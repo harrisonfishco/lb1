@@ -13087,7 +13087,7 @@ void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
                                              Unk6af250Arg *arg);
 extern "C" f32 NuFsqrt(f32 f);
 i32 Hub_FindFreeCharacter();
-u16 FUN_0044c6f0(i32 second, i32 random);
+u16 GetGenericGoon(i32 second, i32 random);
 i32 CharIDFromName(char *name);
 AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators, i32 count,
                                    f32 clip_radius, nuvec_s *position,
@@ -13358,7 +13358,7 @@ i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if (NuStrIStr(params[index], "type=generic_goon") != NULL) {
         if (model_count < 10) {
           i32 in_hub = (g_unk00960894->current_level->flags >> 24) & 1;
-          i16 model = FUN_0044c6f0(1, in_hub);
+          i16 model = GetGenericGoon(1, in_hub);
           if (model != -1) {
             models[model_count++] = model;
           }

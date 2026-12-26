@@ -775,7 +775,7 @@ void Unk_005d5050();
 void FUN_00434120(void);
 void FUN_0060f830();
 void NuVideoSetBrightness(float value);
-void NuPadUnk006d57e0(int slot, int state);
+void NuPadSetStatus(int slot, int state);
 i32 GameAudio_GetSfxId(i32 sfx);
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 
@@ -813,7 +813,7 @@ void FUN_004b2f10(MENU *menu) {
 
   for (i32 player = 0; player < 2; ++player) {
     if ((GamePad[player].buttons_held & g_unk0095f724) != 0) {
-      NuPadUnk006d57e0(GamePad[player].bound_pad->device, 1);
+      NuPadSetStatus(GamePad[player].bound_pad->device, 1);
     }
     if (GamePad[player].input_ready == 0 ||
         (GamePad[player].bound_pad->flags & 4) == 0) {
@@ -1266,7 +1266,7 @@ extern char GameMenu[];
 extern const f32 g_unk_00851108;
 extern const f32 g_unk_00851120;
 i32 FUN_004e5ae0(void *world);
-void FUN_00434630(void);
+void ReCalculateCompletionPoints(void);
 void *
 InteractiveDisplayManager_IsDisplayOfClassInteractiveMode(const char *name);
 void MenuRememberCursor(menu_s *menu);
@@ -1276,7 +1276,8 @@ void Hint_Reset(void);
 extern f32 g_unk00a96020;
 extern i32 g_unk009cacc4;
 extern i32 saveload_savepresent;
-i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
+i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2,
+                            i32 check);
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void PcInput_SetCtrlStringPlayer(signed char v);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
@@ -1322,7 +1323,7 @@ void FUN_004b3c60(MENU *menu) {
     return;
   }
   PcInput_SetCtrlStringPlayer(0);
-  i32 port = Unk_00522300(0, 26, &kind, &value, 1);
+  i32 port = PcInput_ScanForAnyInput(0, 26, &kind, &value, 1);
   if (port < 0) {
     return;
   }
@@ -1590,7 +1591,7 @@ extern i16 g_unk009cd8c4;
 void FUN_0060f100(LEVELDATA_s *cur, i32 b, i32 c);
 extern LEVELDATA_s *(*g_unk009638ac)(i32);
 void NuPadResetState(int keep);
-void NuPadUnk006d57e0(int slot, int state);
+void NuPadSetStatus(int slot, int state);
 struct FadeSystem {
   i32 SetFade(FADETYPE const &type, u32 frames);
 };
@@ -1637,8 +1638,8 @@ void FUN_004b4480(MENU *menu) {
           }
         } else {
           NuPadResetState(0);
-          NuPadUnk006d57e0(0, 0);
-          NuPadUnk006d57e0(1, 0);
+          NuPadSetStatus(0, 0);
+          NuPadSetStatus(1, 0);
           ((LoadLevelFn004b4480)FUN_0060f100)((LEVELDATA_s *)g_unk00aca8a8, -1,
                                               -1, 0);
         }
@@ -1731,7 +1732,7 @@ void FUN_004b49e0(void) {
   }
   MenuRememberCursor((menu_s *)(GameMenu + g_unk0099e384 * 0xe0));
   MenuReset();
-  FUN_00434630();
+  ReCalculateCompletionPoints();
   Hint_Reset();
 }
 
@@ -1828,7 +1829,7 @@ void FUN_004b4a70(MENU *menu) {
       char *saved = *(char **)(world + 0x53c4);
       *(f32 *)(saved + 0x7be4) = *(f32 *)(g_unk009c59cc + 0x7be4);
       if (memcmp(saved, g_unk009c59cc, 0x7e18) != 0) {
-        FUN_00434630();
+        ReCalculateCompletionPoints();
         goto save;
       }
     }
@@ -1965,7 +1966,7 @@ void MenuDrawMiniKit(MENU *menu) {
 
 struct WORLDINFO_s;
 struct nuvec_s;
-void FUN_0060eff0(WORLDINFO_s *world);
+void CompleteLevel(WORLDINFO_s *world);
 void PlaySfx(char *name, struct nuvec_s *position);
 
 // GLOBAL: LEGOBATMAN 0x009cd9a4
@@ -2016,7 +2017,7 @@ void *Unk_InlineUser_004b54b0() { return (void *)FUN_004b54b0; }
 // FUNCTION: LEGOBATMAN 0x004b5790
 void FUN_004b5790(MENU *menu) {
   if (menu->menu_time >= 5.0f) {
-    FUN_0060eff0((WORLDINFO_s *)g_unk00960894);
+    CompleteLevel((WORLDINFO_s *)g_unk00960894);
   } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
     PlaySfx("Victory", 0);
     BonusWinFlag = 1;
@@ -2053,7 +2054,7 @@ extern char **TTab;
 // FUNCTION: LEGOBATMAN 0x004b58c0
 void FUN_004b58c0(MENU *menu) {
   if (menu->menu_time >= 5.0f) {
-    FUN_0060eff0((WORLDINFO_s *)g_unk00960894);
+    CompleteLevel((WORLDINFO_s *)g_unk00960894);
   } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
     PlaySfx("Victory", 0);
     BonusWinFlag = 1;

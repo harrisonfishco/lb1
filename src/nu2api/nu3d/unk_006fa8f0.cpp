@@ -344,10 +344,10 @@ NUMTX *NuCameraGetViewportMtx(void);
 NUMTX *NuCameraGetScissorMtx(void);
 void FUN_00692d50(i32 a, i32 b, i32 c, i32 d);
 struct ShaderPair;
-void FUN_006930d0(ShaderPair *s);
+void NuShaderManagerBindShader(ShaderPair *s);
 void FUN_006ea9b0();
 void FUN_006f5590(void);
-void Unk_0051fd20(void);
+void NudxInput_Clearflags(void);
 void DrawBucketFlush_007330f0(i32 idx, u8 flag);
 bool IsUnk720790Positive(i32 index);
 NUNATIVETEX *NuTextureGetDimensions(i32 tex_id);
@@ -462,7 +462,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   PCDeviceSetStreamSource(3, 0, 0, 0);
   PCDeviceSetTransform(2, NuCameraGetViewportMtx());
   PCDeviceSetTransform(3, NuCameraGetScissorMtx());
-  FUN_006930d0(0);
+  NuShaderManagerBindShader(0);
   g_nutex_029dcbec = 0;
   g_nutex_029dcbf0 = 0;
   if (g_unk029d1040) {
@@ -622,9 +622,9 @@ i32 NuRndrSwapScreen(i32 mode) {
       s->clear_depth = 0;
     }
     if (done) {
-      FUN_006930d0(0);
+      NuShaderManagerBindShader(0);
       FUN_006ff7c0(i == last);
-      FUN_006930d0(0);
+      NuShaderManagerBindShader(0);
       PCDeviceResetSamplerDefaults();
     }
     if (s->bucket != -1 && IsUnk720790Positive(s->bucket))
@@ -663,7 +663,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   PcInputEndFrame();
   ((CD3DCorePresent *)&g_d3dCoreGrab)->FUN_0052e170(0, 0, 0, 0);
   NudxFw_D3DEndCriticalSection();
-  Unk_0051fd20();
+  NudxInput_Clearflags();
   NuTimeBarSlotEnd(-1, 4);
   g_unk029df988 = 0;
   NuPostFiltersResetAll();

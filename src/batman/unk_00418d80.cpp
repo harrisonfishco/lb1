@@ -981,7 +981,7 @@ void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-void FUN_006f1e80(i32 a);
+void NuCameraSet(i32 a);
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 
 // Saga's MoveGameCamera by its caller; saga-pc has no source for it.
@@ -1038,7 +1038,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     cam->render_mtx = numtx_identity;
     cam->mtx = cam->render_mtx;
     pNuCam->mtx = cam->render_mtx;
-    FUN_006f1e80((i32)pNuCam);
+    NuCameraSet((i32)pNuCam);
     CamResetFloats_005a1720(cam);
     return;
   }
@@ -1059,7 +1059,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
         pNuCam->fov = pNuCam->fov * 0.75f;
       }
     }
-    FUN_006f1e80((i32)pNuCam);
+    NuCameraSet((i32)pNuCam);
     g_unk009c57e8 = cam->render_mtx;
     g_unk00acb764 = 1;
     return;
@@ -1756,7 +1756,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     cam->shaken_up = *(NUVEC *)&cam->render_mtx.m10;
     cam->dir = *(NUVEC *)&cam->render_mtx.m20;
     pNuCam->mtx = cam->render_mtx;
-    FUN_006f1e80((i32)pNuCam);
+    NuCameraSet((i32)pNuCam);
     MakePlayPlanes(cam);
     FUN_004199a0();
   } else {

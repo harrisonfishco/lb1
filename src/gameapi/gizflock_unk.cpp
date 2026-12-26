@@ -1270,7 +1270,7 @@ struct Set00667340 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00667340
-void FUN_00667340(i32 enable, Set00667340 *set, u32 *bits) {
+void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits) {
   Rec00667340 *rec;
   i32 i;
   if (bits == NULL) {
@@ -3082,7 +3082,7 @@ struct FlockEntry {
 };
 
 // FUNCTION: LEGOBATMAN 0x0066b780
-void FUN_0066b780(void *unused, u8 *sys) {
+void GizFlock_Draw(void *unused, u8 *sys) {
   i32 i, j;
   for (i = 0; i < *(u16 *)(sys + 4); i++) {
     if ((*(FlockEntry **)sys)[i].flags & 1)

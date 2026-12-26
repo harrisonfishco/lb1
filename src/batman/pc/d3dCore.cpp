@@ -1452,7 +1452,7 @@ extern i32 g_unk029f3f74, g_unk029f3f78;
 void Unk_0071a200(f32 a, f32 b);
 void NuVpSetPosition(f32 x, f32 y);
 void NuVpSetSize2(f32 width, f32 height);
-void FUN_006ed9a0(void);
+void NuVpUpdate(void);
 extern "C" void NuVpSubmit(const void *viewport);
 
 // FUNCTION: LEGOBATMAN 0x0052b7b0
@@ -1467,7 +1467,7 @@ void CD3DCore::FUN_0052b7b0() {
   f32 y = (f32)viewport.Y * 16.0;
   NuVpSetPosition((f32)viewport.X * 16.0, y);
   NuVpSetSize2(640.0f, 224.0f);
-  FUN_006ed9a0();
+  NuVpUpdate();
   viewport.X = 0;
   viewport.Y = 0;
   viewport.Width = g_unk029f3f74;

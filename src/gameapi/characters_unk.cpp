@@ -869,7 +869,7 @@ char *FUN_00620440(u32 mask) {
   return NULL;
 }
 
-void FUN_004d8b20(struct GameObject_s *object);
+void Move_DEFAULT(struct GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x006204d0
 i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
@@ -886,7 +886,7 @@ i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
     if (g_unk00acad34 != NULL &&
         (i == g_unk00acad34->a || i == g_unk00acad34->b))
       continue;
-    if ((void *)c->move_fn == (void *)FUN_004d8b20)
+    if ((void *)c->move_fn == (void *)Move_DEFAULT)
       continue;
     if ((g->abilities & mask) != mask)
       continue;
@@ -914,7 +914,7 @@ i32 FUN_00620640(u32 mask, i32 want) {
     value4 = g_unk00acad34;
     if (value4 != NULL && (i == value4->a || i == value4->b))
       continue;
-    if ((void *)c->move_fn == (void *)FUN_004d8b20)
+    if ((void *)c->move_fn == (void *)Move_DEFAULT)
       continue;
     if ((g->abilities & mask) == mask && Collection_Got(i) != 0 && n < 500)
       ids[n++] = (i16)i;

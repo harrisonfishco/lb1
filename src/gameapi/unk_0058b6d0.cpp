@@ -1177,7 +1177,7 @@ struct nulstnode_s;
 nulstnode_s *NuLstAllocTail(struct nulsthdr_s *list);
 
 // FUNCTION: LEGOBATMAN 0x0058b120
-int RtlDynamicAllocUnk(void) {
+int rtlDynamicAlloc(void) {
   RtlDynLightUnk *light;
   if (rtl_dynamic_pool == 0) {
     return -1;
@@ -1298,7 +1298,7 @@ i32 rtlDynamicAllocTemplate(char *set, i32 user_id) {
   RTL_LIGHT *light;
   template_id = rtlFindByUserId((RtlDirectionEntry *)set, user_id);
   if (template_id >= 0) {
-    id = RtlDynamicAllocUnk();
+    id = rtlDynamicAlloc();
     if (id >= 0) {
       light = (RTL_LIGHT *)NuLstGetByIdx(rtl_dynamic_pool, id);
       *light = ((RTL_LIGHT *)(set + 4))[template_id];
@@ -1914,7 +1914,7 @@ static inline void RtlVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
 // from saga-pc gameapi/rtl.cpp (rtlLoadSet)
 // FUNCTION: LEGOBATMAN 0x0058bd60
-void *FUN_0058bd60(const char *path, u32 *buffer, void *buffer_end) {
+void *rtlLoadSet(const char *path, u32 *buffer, void *buffer_end) {
   RTL_SET *set;
   i32 i;
   *buffer = (*buffer + 3) & ~3u;

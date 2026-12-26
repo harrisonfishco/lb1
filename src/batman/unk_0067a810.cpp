@@ -130,7 +130,7 @@ numtl_s *DynamicMaterialManager::GetMaterial(char const *a, char const *b,
 }
 
 // FUNCTION: LEGOBATMAN 0x0067aa00
-void Unk_0067aa00(void) {}
+void NuSevereWarning(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0067aa40
 i32 HiresTextureManager::IsLoaded(char *name, WORLDINFO_s *world) {

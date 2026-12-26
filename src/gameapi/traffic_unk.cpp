@@ -208,7 +208,7 @@ void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
 struct NUGSCN_s;
 struct nuvec_s;
 i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
-extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
+extern "C" float NuAnimEndFrameOld(void *animation_data);
 
 // FUNCTION: LEGOBATMAN 0x00659110
 void TrafficAnimSys_Configure(TWorldView *world, char *config) {
@@ -269,7 +269,7 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
       if (animation->animation == NULL) {
         continue;
       }
-      end_frame = NuAnimEndFrame_0070b990(animation->animation);
+      end_frame = NuAnimEndFrameOld(animation->animation);
       *(f32 *)((char *)animation + 0x10) = end_frame;
       *(f32 *)((char *)animation + 0x20) =
           (f32)(((f64)end_frame - 1.0) * (1.0 / 256.0));

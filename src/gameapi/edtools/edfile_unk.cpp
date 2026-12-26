@@ -60,7 +60,7 @@ void Unk0059cb60(void) {}
 void SetUnk00a95798(i32 value) { g_unk00a95798 = value; }
 
 // FUNCTION: LEGOBATMAN 0x0059cb80
-i32 GetUnk00a95798(void) { return g_unk00a95798; }
+i32 edmainQueryLocVec(void) { return g_unk00a95798; }
 
 // FUNCTION: LEGOBATMAN 0x0059cb90
 extern "C" void EdFileSwapEndianess16(void *data) {

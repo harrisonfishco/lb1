@@ -55,7 +55,7 @@ extern i16 g_unk0093641c;
 extern i16 g_unk00936420;
 
 // FUNCTION: LEGOBATMAN 0x0044c6f0
-u16 FUN_0044c6f0(i32 second, i32 random) {
+u16 GetGenericGoon(i32 second, i32 random) {
   i32 ids[3];
   i32 count;
 

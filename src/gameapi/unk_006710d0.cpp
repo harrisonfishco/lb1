@@ -67,7 +67,7 @@ extern "C" void DrawPauseScreenWipe(void);
 
 struct numtl_s;
 
-void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *mtl);
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *mtl);
 void Unk0071ae30(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1,
                  f32 v1, u32 colour, numtl_s *mtl);
 
@@ -266,7 +266,7 @@ void Fade::UpdateFade() {}
 // FUNCTION: LEGOBATMAN 0x00671120
 void Fade::DrawFade() {
   if (info->fade > 0.0f && g_unk00a97cf0 != 0)
-    FUN_0071af80(
+    NuRndrRect2di(
         0, 0, 0x2800, 0xe00,
         (u32)(NuSinApprox((i32)((info->fade - 0.0f) * 16384.0f + 49152.0f) +
                           0x4000) *
@@ -483,7 +483,7 @@ void DrawSpinScreen(i32 clear, f32 t) {
   NuRndrBeginScene(1);
   if (clear != 0)
     NuRndrClear(0x500, 0, 1.0f);
-  FUN_0071af80(0, 0, 0x2800, 0xe00, 0x80000000, 0);
+  NuRndrRect2di(0, 0, 0x2800, 0xe00, 0x80000000, 0);
   i32 pos[8];
   f32 uv[8] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
   t = NuCosApprox((i32)(t * 16384.0 + 32768.0)) + 1.0;

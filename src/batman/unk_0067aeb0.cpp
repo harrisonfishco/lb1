@@ -65,7 +65,7 @@ extern char g_savePath3[];
 extern char g_saveGameName[];
 
 // FUNCTION: LEGOBATMAN 0x0067afa0
-char *FUN_0067afa0(i32 slot) {
+char *fullslotname(i32 slot) {
   i32 i;
   PcCreateUserFolder(g_savePath1);
   strcat(g_savePath1, "Saved Games");
@@ -208,7 +208,7 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   if (saveload_slotused[slot] == 0) {
     FUN_0067af40(slot);
   }
-  name = FUN_0067afa0(slot);
+  name = fullslotname(slot);
   file = fopen(name, "wb");
   memset(&header, 0, sizeof(header));
   header.magic = 0x52474d48;

@@ -64,7 +64,7 @@ struct Unk5d31f0Slot {
 extern Unk5d31f0Slot g_unk00abe3f4[128];
 
 // FUNCTION: LEGOBATMAN 0x005d31f0
-void ClearUnk5d31f0Slots(void) {
+void ResetGameMessages(void) {
   Unk5d31f0Slot *p;
   for (p = g_unk00abe3f4; (i32)p < (i32)(g_unk00abe3f4 + 128); p++) {
     p->active = 0;

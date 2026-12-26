@@ -51,7 +51,7 @@ typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t,
                                       void *user);
 
 // Case-insensitive string compare (lives in the nupad_gen.cpp range).
-extern int StrCaseCmp_006dc3a0(const char *a, const char *b);
+extern int NuStrICmp(const char *a, const char *b);
 
 // GLOBAL: LEGOBATMAN 0x00ad7590
 GCutsceneItemCallback g_cutsceneCallback_ad7590;
@@ -4113,7 +4113,7 @@ void *NuGCutSceneLoadAddr(char *path, CUT_SCENE_LOAD *scene, i32 loaded_size,
 
 // Tail-calls the callback (jmp) with the argument written back to the slot.
 // FUNCTION: LEGOBATMAN 0x006cecf0
-void GCutsceneNotify_ad75a0(GCutscene *cs) {
+void NuGCutSceneDestroy(GCutscene *cs) {
   if (cs->field_18 != 0 && g_cutsceneCallback_ad75a0 != 0)
     g_cutsceneCallback_ad75a0(cs);
 }
@@ -4167,7 +4167,7 @@ static void GCutsceneFireItemCallback(GCutscene *cs, float t, void *user) {
 void SetUnk006ce710Flag(Unk006ce710 *o, const char *key, int bit, int set) {
   Unk006ce710Table *t = o->table;
   for (int i = 0; i < t->count; i++) {
-    if (StrCaseCmp_006dc3a0(t->items[i].name, key) == 0) {
+    if (NuStrICmp(t->items[i].name, key) == 0) {
       unsigned char m = (unsigned char)(1 << (bit - 1));
       if (set)
         o->entries[i].flags2 |= m;
@@ -4184,7 +4184,7 @@ unsigned char *ResetUnk006ce710Entry(Unk006ce710 *o, const char *key) {
   if (o) {
     Unk006ce710Table *t = o->table;
     for (int i = 0; i < t->count; i++) {
-      if (StrCaseCmp_006dc3a0(t->items[i].name, key) == 0) {
+      if (NuStrICmp(t->items[i].name, key) == 0) {
         o->entries[i].flags2 = t->items[i].value_a;
         unsigned char *p = &o->entries[i].flags3;
         *p &= ~1;

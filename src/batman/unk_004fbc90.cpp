@@ -215,7 +215,7 @@ struct Unk004fc450Obj {
 extern u16 g_unk00936474;
 
 // FUNCTION: LEGOBATMAN 0x004fc450
-i32 Unk_004fc450(Unk004fc450Obj *obj) {
+i32 getMaxTorpedos(Unk004fc450Obj *obj) {
   if (obj != 0 && obj->f15b0 == g_unk00936474) {
     return 1;
   }
@@ -259,7 +259,7 @@ static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
 
 extern WORLDINFO_s *WORLD;
 #include "../nu2api/numath/numtx.h"
-extern "C" int FUN_005f7d00(void *);
+extern "C" int PartDraw_Flickerer(void *);
 extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 extern "C" int GizObstacles_Hit(void *world, void *obstacle, void *position,
@@ -1066,7 +1066,7 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
 
 // FUNCTION: LEGOBATMAN 0x004fdf00
 int Unk_004fdf00(numtx_s *mtx) {
-  int r = FUN_005f7d00(mtx);
+  int r = PartDraw_Flickerer(mtx);
   if (r != 0) {
     if (WORLD->lev_objs[0x6e].active != 0) {
       numtx_s tmp = *mtx;
@@ -1268,7 +1268,7 @@ static __declspec(noinline) void Unk_004fe0b0(f32 *dst) {
 void Unk_InlineUser_004fe0b0(f32 *dst) { Unk_004fe0b0(dst); }
 
 // FUNCTION: LEGOBATMAN 0x004fe0c0
-void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
+void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
   if (obj->packet == NULL) {
     return;
   }

@@ -1063,7 +1063,7 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern int g_unk00aca8a8;
 extern Unk5a5330Flags *g_unk00acb71c;
-void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 void FUN_0061ce10(void *p);
 
 // FUNCTION: LEGOBATMAN 0x005a5330
@@ -1091,9 +1091,9 @@ void FUN_005a5330(i32 widescreen) {
   }
   height = (i32)(NuSinApprox((i32)(g_unk00a97d4c * 16384.0)) *
                  (border_scale * 3616.0));
-  FUN_0071af80(-10, -10, 0x2814, height + 10, 0x80ffffff, g_unk00a97ce8);
-  FUN_0071af80(-10, 0xe20 - height, 0x2814, height + 10, 0x80ffffff,
-               g_unk00a97ce8);
+  NuRndrRect2di(-10, -10, 0x2814, height + 10, 0x80ffffff, g_unk00a97ce8);
+  NuRndrRect2di(-10, 0xe20 - height, 0x2814, height + 10, 0x80ffffff,
+                g_unk00a97ce8);
   if (g_unk00acb71c != NULL) {
     FUN_0061ce10(g_unk00acb71c);
   }
@@ -1610,7 +1610,7 @@ extern i32 g_unk00a97d9c;
 extern NUMTX numtx_identity;
 void NuFrameBegin(void);
 f32 NuFrameEnd(void);
-void FUN_006f1e80(i32 a);
+void NuCameraSet(i32 a);
 struct FadeSystem {
   void Draw();
 };
@@ -1622,7 +1622,7 @@ void FinishLoop(i32 frames) {
   }
   if (g_unk00a97d3c != 0) {
     pNuCam->mtx = numtx_identity;
-    FUN_006f1e80((i32)pNuCam);
+    NuCameraSet((i32)pNuCam);
     do {
       NuFrameBegin();
       NuRndrBeginScene(1);

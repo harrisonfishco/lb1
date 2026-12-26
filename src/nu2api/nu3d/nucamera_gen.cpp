@@ -467,7 +467,7 @@ NUMTX *NuCameraGetScissorMtx(void) { return &g_unk009a6f10; }
 extern u8 g_unk009a6f50[];
 
 // FUNCTION: LEGOBATMAN 0x007163d0
-u8 *Unk_007163d0(void) { return g_unk009a6f50; }
+u8 *NuCameraGetClippingMtx(void) { return g_unk009a6f50; }
 
 // GLOBAL: LEGOBATMAN 0x009a6f90
 extern u8 g_unk009a6f90[];
@@ -782,7 +782,7 @@ struct Cam716b20 {
 extern Cam716b20 g_cam29f2de0;
 extern Cam716b20 g_cam29f3d90;
 extern Cam716b20 *g_cam29f3fb8;
-void FUN_006f1e80(i32 a);
+void NuCameraSet(i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00716b20
 void SetCameraUnk716b20(Cam716b20 *cam) {
@@ -791,7 +791,7 @@ void SetCameraUnk716b20(Cam716b20 *cam) {
   }
   if (cam != 0) {
     g_cam29f3d90 = *(Cam716b20 *)&CameraMtx;
-    FUN_006f1e80((i32)&g_cam29f2de0);
+    NuCameraSet((i32)&g_cam29f2de0);
   }
   g_cam29f3fb8 = cam;
 }
@@ -799,14 +799,14 @@ void SetCameraUnk716b20(Cam716b20 *cam) {
 // FUNCTION: LEGOBATMAN 0x00716b80
 void Unk_00716b80(void) {
   if ((i32)g_cam29f3fb8 == 1) {
-    FUN_006f1e80((i32)&g_cam29f3d90);
+    NuCameraSet((i32)&g_cam29f3d90);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00716ba0
 void Unk_00716ba0(void) {
   if ((i32)g_cam29f3fb8 == 1) {
-    FUN_006f1e80((i32)&g_cam29f2de0);
+    NuCameraSet((i32)&g_cam29f2de0);
   }
 }
 

@@ -470,8 +470,8 @@ struct nuhspecial_s;
 static f32 NuSinApprox(i32 angle);
 u64 Cheats_CheckFlags(u64 flags);
 void PartStop_Flickerer(void *);
-void FUN_005f7bb0(void *);
-void FUN_005f7d00(void *);
+void PartImpact_Brick(void *);
+void PartDraw_Flickerer(void *);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 void *CharScene_FindHSpecial(WORLDINFO_s *world, i32 id);
 void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
@@ -549,8 +549,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           params.flags = mode == 0 ? 0x480 : 0x90;
           params.bd4 = 1;
           params.stop = PartStop_Flickerer;
-          params.draw = FUN_005f7d00;
-          params.impact = FUN_005f7bb0;
+          params.draw = PartDraw_Flickerer;
+          params.impact = PartImpact_Brick;
           part = AddPart(&params);
           if (part != 0) {
             *(f32 *)((char *)part + 0x100) =
@@ -595,8 +595,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
       params.flags = mode == 0 ? 0x480 : 0x90;
       params.bd4 = 1;
       params.stop = PartStop_Flickerer;
-      params.draw = FUN_005f7d00;
-      params.impact = FUN_005f7bb0;
+      params.draw = PartDraw_Flickerer;
+      params.impact = PartImpact_Brick;
       part = AddPart(&params);
       if (part != 0) {
         *(f32 *)((char *)part + 0x100) =
@@ -719,8 +719,8 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj,
   if ((f64)obj->speed / obj->cd->gc->run_speed <= 0.25 && g_unk00aca574 == 0) {
     params->flags = 0x90;
     params->stop = PartStop_Flickerer;
-    params->draw = FUN_005f7d00;
-    params->impact = FUN_005f7bb0;
+    params->draw = PartDraw_Flickerer;
+    params->impact = PartImpact_Brick;
     params->gravity = -8.0f;
     params->velocity = velocity;
     AddPart(params);
@@ -731,7 +731,7 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj,
     params->bounce = 0.5f;
     params->flags = 0x191;
     params->kill = FUN_0043d8c0;
-    params->draw = FUN_005f7d00;
+    params->draw = PartDraw_Flickerer;
     params->impact = FUN_0043d9a0;
     params->velocity = velocity;
     break;
@@ -881,7 +881,7 @@ i32 FUN_00597080(APIOBJECT_s *first, APIOBJECT_s *second);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b,
               i32 c, i32 d);
-EXPLOSION *FUN_00415d00(nuvec_s *position, i32 flags, f32 radius);
+EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character);
 i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b);
 extern i16 g_unk009364f4, g_unk009364a0, g_unk00936408;
@@ -953,7 +953,7 @@ i32 PlayDoomedSfx(GameObject_s *object);
 void FUN_005a0200(char *obj);
 void LoseHitPoints(GameObject_s *obj, i32 count);
 i32 Cheat_IsOn(CHEAT_s *cheat);
-i32 FUN_0048dc20(void);
+i32 ReleaseHearts(void);
 void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 f32 FUN_00431ac0(ADAPTIVEDIFFICULTY *c, f32 delta);
@@ -1493,7 +1493,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               }
               if ((attacker && attacker->type15b0 != g_unk00936494) ||
                   target->type15b0 != g_unk00936494) {
-                hearts = FUN_0048dc20();
+                hearts = ReleaseHearts();
               }
             }
             if (coins > 0 || hearts) {
@@ -1590,7 +1590,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
       }
     }
     if (target->type15b0 == g_unk00936494) {
-      FUN_00415d00(&target->position, 7, 1.0f);
+      Detonate(&target->position, 7, 1.0f);
     }
   }
   return result;
@@ -1651,7 +1651,7 @@ i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
         if (info.explodes) {
           KillGameObject(a, 2, 1);
         } else {
-          FUN_00415d00(&a->position, flags, 1.0f);
+          Detonate(&a->position, flags, 1.0f);
         }
         if (b->type15b0 == g_unk009364a0 && b->b9db == g_unk0096058c) {
           ObjHitObj(0, b, -1, 1, 0, 0);
@@ -1666,7 +1666,7 @@ i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
         if (info.explodes) {
           KillGameObject(b, 2, 1);
         } else {
-          FUN_00415d00(&b->position, flags, 1.0f);
+          Detonate(&b->position, flags, 1.0f);
         }
         if (a->type15b0 == g_unk009364a0 && a->b9db == g_unk0096058c) {
           ObjHitObj(0, a, -1, 1, 0, 0);
@@ -4130,7 +4130,7 @@ i32 CanPullLevers(i32 character_id) {
 void ReleaseBuildIt(GameObject_s *object, i32 a);
 void FUN_00659fb0(GameObject_s *object);
 void FUN_00606d20(GameObject_s *object);
-void FUN_00645490(GameObject_s *object);
+void SuperCarry_Release(GameObject_s *object);
 void FUN_0062fc50(GameObject_s *object);
 void ClearInnerFlag4(GameObject_s *object);
 void Unk005f1f50(GameObject_s *object);
@@ -4147,7 +4147,7 @@ void Player_ClearContext(GameObject_s *object, i32 mode) {
   if (Player_ClearContextFn != 0)
     Player_ClearContextFn(object, mode);
   FUN_00606d20(object);
-  FUN_00645490(object);
+  SuperCarry_Release(object);
   FUN_0062fc50(object);
   object->flags1310 &= ~0x6000;
   ClearInnerFlag4(object);

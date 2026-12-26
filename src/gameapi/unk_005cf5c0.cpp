@@ -60,13 +60,13 @@ static void Unk005cf690(char *obj) {
 }
 
 struct Unk5cf760Obj;
-void FUN_00645490(Unk5cf760Obj *o);
+void SuperCarry_Release(Unk5cf760Obj *o);
 void PlayJumpSfx(void *object_, i32 type);
 void ResetAnimPacket(void *packet, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x005cf760
 void FUN_005cf760(char *obj, i32 type, i32 sfx) {
-  FUN_00645490((Unk5cf760Obj *)obj);
+  SuperCarry_Release((Unk5cf760Obj *)obj);
   i32 g = g_unk0096049c;
   if (g != -1) {
     *(f32 *)(obj + 0x98c) = 0.0f;

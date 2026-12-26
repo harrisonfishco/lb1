@@ -1052,7 +1052,7 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 arg);
 void PartCollide_2D(PART_s *part);
 void PartCollide_3D(PART_s *part);
-void FUN_005f7bb0(PART_s *part);
+void PartImpact_Brick(PART_s *part);
 
 extern nuhspecial_s g_unk009ceca0;
 extern nuhspecial_s g_unk009cecac;
@@ -1066,9 +1066,9 @@ struct Unk00492cb0 {
 extern f32 g_unk00851400;
 extern "C" void FUN_005093e0(PART_s *part);
 static void FUN_00509620(PART_s *part);
-extern i32 FUN_005f7d00(PART_s *part);
+extern i32 PartDraw_Flickerer(PART_s *part);
 
-void FUN_004fa2b0(u8 *obj, i32 arg);
+void PartKill_ThermalDetonator(u8 *obj, i32 arg);
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
 void SetFlicker(GameObject_s *object, float duration);
 // GLOBAL: LEGOBATMAN 0x008510bc
@@ -1077,7 +1077,7 @@ extern f32 g_unk008510bc;
 // FUNCTION: LEGOBATMAN 0x00509620
 static void FUN_00509620(PART_s *part) {
   if (part->force_player_mask == 0) {
-    FUN_004fa2b0((u8 *)part, 0);
+    PartKill_ThermalDetonator((u8 *)part, 0);
     if (g_unk009cec98 == 2) {
       PlayerTakeHit(g_unk009cec9c, 0);
       SetFlicker(g_unk009cec9c, g_unk008510bc);
@@ -1130,7 +1130,7 @@ void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
         part.flags = 0x10120310;
         part.f5c =
             *(u32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x910);
-        part.f58 = (u32)FUN_005f7d00;
+        part.f58 = (u32)PartDraw_Flickerer;
         part.fc8 = 0xaab;
         part.fbc = 0x8000;
       } else {
@@ -1528,7 +1528,7 @@ extern CHEAT_s g_unk009370a0;
 extern f32 g_unk0085158c;
 extern double g_unk00851558;
 void AiSetAlert(void *a, void *b, i32 c);
-u8 *FUN_00415d00(void *a, i32 b, f32 c);
+u8 *Detonate(void *a, i32 b, f32 c);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void GizObstacle_PlayForwards(void *obstacle);
@@ -1546,7 +1546,7 @@ void FUN_0050b410(PART_s *obj_) {
     if (p != NULL && (p[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0)) {
       id = 0x1227;
     }
-    u8 *r = FUN_00415d00(obj + 0x30, id, g_unk0085158c);
+    u8 *r = Detonate(obj + 0x30, id, g_unk0085158c);
     if (r != NULL) {
       u8 *q = *(u8 **)(obj + 0xd4);
       if (q != NULL) {
@@ -1606,7 +1606,7 @@ void FUN_0050b530(void) {
   params.flags = 0x8800393;
   params.fade_time = g_unk00851b50;
   params.flags = 0x8800393;
-  params.impact_fn = FUN_005f7bb0;
+  params.impact_fn = PartImpact_Brick;
   params.collide = PartCollide_3D;
 
   AddPart(&params);
@@ -2895,8 +2895,8 @@ void FortBloxHero_B_Init(WORLDINFO_s *wi) {
 }
 
 extern char *g_unk00ab3960[8];
-void FUN_00449a10(struct AISYS *system, nuvec_s *position, void *path_info,
-                  nuvec_s *path_position, struct AIPATH *path);
+void AISysGetPathPos2(struct AISYS *system, nuvec_s *position, void *path_info,
+                      nuvec_s *path_position, struct AIPATH *path);
 // The original pushes a sixth argument (0xff) that the definition never reads.
 typedef void (*Unk00449a10Fn)(struct AISYS *, nuvec_s *, void *, nuvec_s *,
                               struct AIPATH *, i32);
@@ -2907,9 +2907,9 @@ typedef void (*Unk00449a10Fn)(struct AISYS *, nuvec_s *, void *, nuvec_s *,
     locator->pos = *NuSpecialGetDrawPos(&special);                             \
     locator->pos.z -= 1.0;                                                     \
     locator->pos.y = GameShadow(NULL, &locator->pos, 0.2f, -1);                \
-    ((Unk00449a10Fn)FUN_00449a10)((struct AISYS *)world->aiSys2bf8,            \
-                                  &locator->pos, &locator->path,               \
-                                  &locator->pos, NULL, 0xff);                  \
+    ((Unk00449a10Fn)AISysGetPathPos2)((struct AISYS *)world->aiSys2bf8,        \
+                                      &locator->pos, &locator->path,           \
+                                      &locator->pos, NULL, 0xff);              \
   }
 
 // FUNCTION: LEGOBATMAN 0x00502810
@@ -6805,7 +6805,7 @@ extern i32 FreePlay;
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
 
 // FUNCTION: LEGOBATMAN 0x0060eff0
-void FUN_0060eff0(WORLDINFO_s *world) {
+void CompleteLevel(WORLDINFO_s *world) {
   LEVELDATA *level;
 
   level = g_unk00aca89c;
@@ -7052,7 +7052,7 @@ static i32 FUN_0060f420(i32 id, f32 t, i32 idx) {
 // FUNCTION: LEGOBATMAN 0x0060f490
 void FUN_0060f490(i32 id, i32 idx, f32 t) {
   if (FUN_0060f420(id, t, idx)) {
-    FUN_0060eff0(g_unk00960894);
+    CompleteLevel(g_unk00960894);
   }
 }
 

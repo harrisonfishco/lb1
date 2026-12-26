@@ -220,7 +220,7 @@ struct TechnoEnt_005a7310 {
 };
 
 // Stand-in for 0x005a7310 (lives in batman/unk_005a63c0.cpp): gives
-// FUN_005a7e40 its register convention.
+// Technos_LateUpdate its register convention.
 static __declspec(noinline) void FUN_005a7310(TechnoEnt_005a7310 *ent,
                                               i32 index, numtx_s *mtx) {
   i32 off = index * sizeof(TechnoSlotA_005a7310);
@@ -272,7 +272,7 @@ extern i32 LEGOCONTEXT_TECHNO;
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x005a7e40
-void FUN_005a7e40(TechnoArrayWorld_005a7e40 *world) {
+void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world) {
   if (world == 0) {
     return;
   }
@@ -1695,7 +1695,7 @@ void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005aaf40
-void FUN_005aaf40(char *world) {
+void Grapples_Update(char *world) {
   GRAPPLE *g = *(GRAPPLE **)(world + 0x51f4);
   char *occupant;
   f32 ground;

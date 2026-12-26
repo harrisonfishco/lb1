@@ -258,7 +258,8 @@ void Unk_004a6260(i32 a, i32 b);
 // MakeFreePlayModelList): fills the g_unk009ca018 model list, then orders it
 // by category flag.
 // FUNCTION: LEGOBATMAN 0x004a6580
-void FUN_004a6580(i32 model1, i32 model2, i32 area, i32 level, i32 mode) {
+void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
+                           i32 mode) {
   i32 idx;
   u32 flags;
   i32 i;
@@ -606,7 +607,7 @@ extern TitleFade g_unk0093fa28[2];
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
-void FUN_006f1e80(NUCAMERA *cam);
+void NuCameraSet(NUCAMERA *cam);
 // GLOBAL: LEGOBATMAN 0x0093fa38
 extern f32 g_unk0093fa38;
 
@@ -623,7 +624,7 @@ void Titles_Draw(void *world) {
   saved = g_unk00a96128->mtx;
   g_unk00a96128->mtx = numtx_identity;
   g_unk00a96128->fov = 0.75f;
-  FUN_006f1e80(g_unk00a96128);
+  NuCameraSet(g_unk00a96128);
   for (i32 i = 0; i < 2; i++) {
     if (NuSpecialExistsFn(&g_unk009ca300[i]) != 0) {
       NUVEC pos;
@@ -654,7 +655,7 @@ void Titles_Draw(void *world) {
   }
   g_unk00a96128->mtx = saved;
   g_unk00a96128->fov = savedFov;
-  FUN_006f1e80(g_unk00a96128);
+  NuCameraSet(g_unk00a96128);
 }
 
 struct UnkBitWorld {
@@ -1176,7 +1177,7 @@ i32 FUN_0059b990(void *model, void *character_data, void *animation,
                  void *auxiliary, void *object, u32 flags, void *joints,
                  i32 joint_count, i32 paused, f32 frametime, void *output,
                  void *callback, void *debris);
-void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                   i32 anim, u16 angle, nuvec_s *pos, u32 layers,
                   GameObject_s *obj, nuhspecial_s *special, f32 extra_scale);
@@ -1420,12 +1421,12 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
                      0, (i32)g_unk009c9f78);
       }
       if (fading != 0) {
-        FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)((1.0f - fade) * 128.0f) << 24,
-                     (void *)g_unk00a97cf0);
+        NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)((1.0f - fade) * 128.0f) << 24,
+                      (void *)g_unk00a97cf0);
       } else {
         f32 t = (a_time - g_unk009ca978) * 0.6666667f;
         if (t <= 1.0f) {
-          FUN_0071af80(
+          NuRndrRect2di(
               0, 0, 0x2800, 0xe00,
               (u32)((1.0f -
                      NuSinApprox((i32)(t * 16384.0f + 49152.0f) + 0x4000)) *
@@ -1683,13 +1684,13 @@ void LoadAreaData(bgprocinfo_s *) {
 
   if (g_unk009ca1dc != 0) {
     if ((g_unk00aca554_ad[area].flags & 1) != 0)
-      FUN_004a6580(Area_PlayerModelList[0].model_id,
-                   Area_PlayerModelList[1].model_id, area, level, 0);
+      MakeFreePlayModelList(Area_PlayerModelList[0].model_id,
+                            Area_PlayerModelList[1].model_id, area, level, 0);
     else if (Area_PlayerModelCount >= 2 && BonusArea == 0)
-      FUN_004a6580(Area_PlayerModelList[0].model_id,
-                   Area_PlayerModelList[1].model_id, area, level, 0);
+      MakeFreePlayModelList(Area_PlayerModelList[0].model_id,
+                            Area_PlayerModelList[1].model_id, area, level, 0);
     else
-      FUN_004a6580(g_9363b0, g_9363b2, area, level, 0);
+      MakeFreePlayModelList(g_9363b0, g_9363b2, area, level, 0);
     list = g_unk009ca018;
     story = g_unk00aca288;
     g_unk009ca1dc = 0;
@@ -2229,14 +2230,14 @@ void Titles_Draw(void *world);
 void UpdateStatusScreen(void);
 void DrawStatusScreen(void);
 void Credits_Load(WORLDINFO_s *, variptr_u *, variptr_u *);
-void Credits_DrawGame(void);
+void Credits_Draw_Game(void);
 void Credits_DrawPanel(void);
 void Level_Thunk_401cad(void);
-void Level_Thunk_401906(void);
-void Level_Thunk_4017b7(void);
-void Level_Thunk_4026fd(void);
-void Level_Thunk_40190b(void);
-void Level_Thunk_402671(void);
+void Hub_Init(void);
+void Hub_Reset(void);
+void Hub_Update(void);
+void Hub_Draw3D(void);
+void Hub_DrawPanel(void);
 void Level_Thunk_401753(void);
 void Level_Thunk_401299(void);
 void Level_StatusUpdate2(void);
@@ -2402,7 +2403,7 @@ void FixUpLevels(void) {
     CREDITS_LDATA->fns[0] = (void (*)(void))Credits_Load;
     CREDITS_LDATA->fns[1] = (void (*)(void))Credits_InitGame2;
     CREDITS_LDATA->fns[4] = (void (*)(void))Credits_Update_Game;
-    CREDITS_LDATA->fns[6] = (void (*)(void))Credits_DrawGame;
+    CREDITS_LDATA->fns[6] = (void (*)(void))Credits_Draw_Game;
     CREDITS_LDATA->fns[7] = (void (*)(void))Credits_DrawPanel;
   }
   BatcaveLevels[0] = Level_FindByName("batcave_a", 0);
@@ -2417,12 +2418,12 @@ void FixUpLevels(void) {
   for (index = 0; index < LEVELCOUNT; ++index, ++level) {
     if ((level->flags & 0x1000000) != 0) {
       level->fns[0] = Level_Thunk_401cad;
-      level->fns[1] = Level_Thunk_401906;
-      level->fns[2] = Level_Thunk_4017b7;
-      level->fns[4] = Level_Thunk_4026fd;
+      level->fns[1] = Hub_Init;
+      level->fns[2] = Hub_Reset;
+      level->fns[4] = Hub_Update;
       level->fns[5] = 0;
-      level->fns[6] = Level_Thunk_40190b;
-      level->fns[7] = Level_Thunk_402671;
+      level->fns[6] = Hub_Draw3D;
+      level->fns[7] = Hub_DrawPanel;
       level->fns[8] = Level_Thunk_401753;
       level->fns[9] = Level_Thunk_401299;
     } else if ((level->flags & 0x400) != 0 || level == STATUS_LDATA) {
@@ -3763,8 +3764,8 @@ i32 _NuProcessSystemEvents(void);
 extern "C" void NuIsRenderingPossible();
 void ReadPads(void);
 i32 FUN_00535bf0(void);
-i32 Unk_00522300(u32 excluded, u8 kinds, i32 *kind, i32 *value,
-                 i32 skip_active);
+i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value,
+                            i32 skip_active);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void UpdateTimer(TIMER_s *timer);
 void legoSetMusicVolume(float v);
@@ -3900,7 +3901,7 @@ void FUN_004ac000(void) {
       g_unk00a97d6c.SetStage(2);
       g_unk00a97d6c.rate = g_unk00940ee0;
       g_unk00a96128->mtx = numtx_identity;
-      FUN_006f1e80(g_unk00a96128);
+      NuCameraSet(g_unk00a96128);
       time = 0.0f;
       icon_time = 0.0f;
       FRAMETIME = g_unk00a95fe4;
@@ -3992,7 +3993,7 @@ void FUN_004ac000(void) {
   g_unk009ca99c = 1;
   g_unk00a96128->mtx = numtx_identity;
   g_unk00a96128->fov = 0.75f;
-  FUN_006f1e80(g_unk00a96128);
+  NuCameraSet(g_unk00a96128);
   g_unk009ca1b8 = 0.0f;
   g_unk009ca150 = load_type != 2 ? 1.1f : 1.0f;
   g_unk009ca298 = g_unk009ca150;
@@ -4070,7 +4071,7 @@ void FUN_004ac000(void) {
     _NuProcessSystemEvents();
     NuIsRenderingPossible();
     NuFrameBegin();
-    FUN_006f1e80(&CameraMtx);
+    NuCameraSet(&CameraMtx);
     g_unk00a97ba8 = 1;
     ReadPads();
     draw_prompt = 0;
@@ -4083,7 +4084,7 @@ void FUN_004ac000(void) {
                (FUN_00535bf0() == 0 || !(g_unk009ca1b8 < g_unk0093fa9c))) {
       i32 value;
       i32 kind;
-      if (Unk_00522300(0, 0x1a, &kind, &value, 1) >= 0) {
+      if (PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 1) >= 0) {
         skip = 1;
       } else {
         draw_prompt = 1;
@@ -4501,7 +4502,7 @@ GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
                      VARIPTR *end);
 int Unk_InitIdList(IdListInit *o);
 void LoadSpecialSfxFile(WORLDINFO *world);
-void FUN_005c93b0(WORLDINFO *world);
+void WorldInfo_Dump(WORLDINFO *world);
 i32 FUN_005c9620(WORLDINFO *world, i32 level_index);
 void FUN_00632110(FUN_00632110_ctx *w);
 Sys004316f0 *Unk004316f0(Owner004316f0 *o, variptr_u *buf, variptr_u *buf_end,
@@ -4791,7 +4792,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   LoadSpecialSfxFile(world);
   if (g_unk00ab39d0 != 0) {
   abort:
-    FUN_005c93b0(world);
+    WorldInfo_Dump(world);
     FUN_005c9620(world, -1);
     return;
   }

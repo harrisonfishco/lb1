@@ -1284,7 +1284,7 @@ void FUN_0072ffc0(i32 a, i32 b);
 void FUN_0071a710(Unk6f1e80Vp *out);
 
 // FUNCTION: LEGOBATMAN 0x006f1e80
-void FUN_006f1e80(i32 a) {
+void NuCameraSet(i32 a) {
   FUN_0072ffc0(a, 0);
   FUN_0071a710(&g_unk009a6f50);
   NuMtxMulH(&g_unk009a7050, &g_unk009a6fd0, (NUMTX *)&g_unk009a6f50);
@@ -4055,7 +4055,7 @@ extern i32 vport_inval_29de424;
 extern i32 g_unk029f3f74;
 // GLOBAL: LEGOBATMAN 0x029f3f78
 extern i32 g_unk029f3f78;
-void FUN_006ed9a0(void);
+void NuVpUpdate(void);
 
 // FUNCTION: LEGOBATMAN 0x006f5500
 void NuDebrisViewportInit_006f5500(void) {
@@ -4075,7 +4075,7 @@ void NuDebrisViewportInit_006f5500(void) {
   vpDevice_29edbb0.f[7] = 1.0f;
   vpCurrent_29e3ae0 = vpDevice_29edbb0;
   vport_inval_29de424 = 1;
-  FUN_006ed9a0();
+  NuVpUpdate();
 }
 
 extern "C" void PCDeviceClear(u32 count, const void *rectangles, u32 flags,
@@ -4896,7 +4896,7 @@ struct Unk006f6410Obj {
 };
 extern "C" void PCDeviceSetVertexDeclaration(i32);
 void FUN_006964a0(char *, Unk006f6410Obj *);
-void FUN_006930d0(char *);
+void NuShaderManagerBindShader(char *);
 void FUN_006efba0(Unk006f6410Obj *);
 // GLOBAL: LEGOBATMAN 0x029dcbf4
 extern Unk006f6410Obj *g_unk029dcbf4;
@@ -5067,7 +5067,7 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
   bool generic = false;
   bool tail_tex = true;
   if (o->f1f0 & 0x100000) {
-    FUN_006930d0(0);
+    NuShaderManagerBindShader(0);
     PCDeviceSetVertexDeclaration(g_unk029dcd88);
     void *sh = g_unk029dcd5c;
     if (o->f99 != 0x97) {
@@ -5100,7 +5100,7 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
     }
   } else if (o->f1f0 & 0x200000) {
     FUN_006964a0(p, (Unk006f6410Obj *)o);
-    FUN_006930d0(0);
+    NuShaderManagerBindShader(0);
     PCDeviceSetVertexShader(0);
     PCDeviceSetPixelShader(0);
     g_nutex_029dcbec = 0;
@@ -5122,10 +5122,10 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
       FUN_006e7280(g_unkb109d0, g_unk029965b0_raw);
       PCDeviceSetVertexShaderConstantsF(0x10, g_unk0099b548, 4);
     }
-    FUN_006930d0(0);
+    NuShaderManagerBindShader(0);
     FUN_006e7020((void **)g_unk029dcd74);
   } else if (o->f99 == 0xab) {
-    FUN_006930d0(0);
+    NuShaderManagerBindShader(0);
     g_nutex_029dcbec = 0;
     g_nutex_029dcbf0 = 0;
     FUN_006e7020((void **)g_unk029dcd78);
@@ -5146,7 +5146,7 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
   } else if (o->f3c != 0) {
     PCDeviceSetVertexDeclaration(o->f2bc);
     if (o->f99 == 0xa8) {
-      FUN_006930d0(0);
+      NuShaderManagerBindShader(0);
       FUN_006e7020((void **)g_unk029dcd68);
       if (g_unk009d10c4 != 4) {
         FUN_006e7280(g_unkb109d0, g_unk029965b0_raw);
@@ -5158,14 +5158,14 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
   } else {
     PCDeviceSetVertexDeclaration(o->f2bc);
     if (o->f99 == 0xa8) {
-      FUN_006930d0(0);
+      NuShaderManagerBindShader(0);
       FUN_006e7020((void **)g_unk029dcd6c);
     } else {
       generic = true;
     }
   }
   if (generic) {
-    FUN_006930d0(p);
+    NuShaderManagerBindShader(p);
     FUN_006964a0(p, (Unk006f6410Obj *)o);
   }
   if (o->f99 == 0xa8) {
@@ -5215,7 +5215,7 @@ void FUN_006f6410(Unk006f6410Obj *o) {
   g_unk029dcbf4 = o;
   if ((o->f1f0 & 0x300000) == 0 && o->f3c != 0) {
     FUN_006964a0(p, o);
-    FUN_006930d0(p);
+    NuShaderManagerBindShader(p);
     PCDeviceSetVertexDeclaration(o->f2bc);
   }
   u32 m = o->f40 & 0xc000;

@@ -482,7 +482,7 @@ struct FUN_0063b840_hdr {
   u16 count;
 };
 // FUNCTION: LEGOBATMAN 0x0063b840
-void FUN_0063b840(void *unused, FUN_0063b840_hdr *hdr, u32 *bits) {
+void GizDigs_Reset(void *unused, FUN_0063b840_hdr *hdr, u32 *bits) {
   if (hdr == NULL)
     return;
   u8 *obj = hdr->objs;
@@ -648,7 +648,7 @@ extern GameObject_s *g_unk00ab3980;
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s g_unk0095fd20;
 
-i32 FUN_0048dc20(void);
+i32 ReleaseHearts(void);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -718,7 +718,7 @@ void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
 
     if (dig->anim_set->state == 2 && !(dig->flags & 0x8000)) {
       if (dig->score != 0 && !(dig->flags & 0x400)) {
-        i32 hearts = FUN_0048dc20();
+        i32 hearts = ReleaseHearts();
         nuvec_s position;
         NuVecAdd(&position, &dig->v28, &dig->v84);
         nuvec_s direction;
@@ -1336,7 +1336,7 @@ void GameCam_HitJudder(void);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void Hint_SetComplete(i32 id);
 i32 ObjLandReady(char *obj);
-i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
+i32 NetCharMatches(void *obj, i32 context);
 struct Unk0062bf50;
 i32 IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
@@ -1514,7 +1514,7 @@ void FUN_0063ca10(GameObject_s *o_) {
     if (o->db64 != 0 && o->bb82 == 0x1e) {
       tg = (Unk63ca10Target *)FUN_0062c3c0((Unk0062c3c0Obj *)o);
     }
-    if (Unk_objInNetWaitContext004019ba(o, g_unk009604cc)) {
+    if (NetCharMatches(o, g_unk009604cc)) {
       f32 t = o->f98c - g_unk00a95fe0;
       o->f98c = t;
       if (t <= 0.0f) {
@@ -1537,13 +1537,12 @@ void FUN_0063ca10(GameObject_s *o_) {
       }
     }
     if (o->f1fc & 0x80) {
-      if (ObjLandReady((char *)o) == 0 &&
-          !Unk_objInNetWaitContext004019ba(o, g_unk009604cc)) {
+      if (ObjLandReady((char *)o) == 0 && !NetCharMatches(o, g_unk009604cc)) {
         return;
       }
       tg->d9c |= 0x200000;
       if (!pressed) {
-        if (!Unk_objInNetWaitContext004019ba(o, g_unk009604cc)) {
+        if (!NetCharMatches(o, g_unk009604cc)) {
           return;
         }
         if (!held) {

@@ -373,8 +373,8 @@ struct nuanimbuff_s;
 void NuAnimBuffCreateScratch(nuanimbuff_s *buffer);
 void NuAnimBuffDestroyScratch(nuanimbuff_s *buffer);
 struct numtx_s;
-void FUN_00713060(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
-                  numtx_s *matrices);
+void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
+                 numtx_s *matrices);
 
 // FUNCTION: LEGOBATMAN 0x0072ea60
 i32 FUN_0072ea60(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
@@ -385,7 +385,7 @@ i32 FUN_0072ea60(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
   }
   if (anim == NULL) {
     obj->f168 = count;
-    FUN_00713060((NUHGOBJ_EVAL *)obj, 0, anim, (numtx_s *)matrices);
+    NuHGobjEval((NUHGOBJ_EVAL *)obj, 0, anim, (numtx_s *)matrices);
     obj->f168 = joint_count;
     return 1;
   }
@@ -450,9 +450,10 @@ typedef void (*Unk0072eb50RootFn)(NUMTX *, void *, NUVEC *, void *, NUVEC *,
                                   f32);
 
 // FUNCTION: LEGOBATMAN 0x0072eb50
-void FUN_0072eb50(Unk0072eb50Obj *object, Unk0072eb50Anim *animation, f32 time,
-                  i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides,
-                  NUMTX *matrices, Unk0072eb50RootFn root_fn, void *root_data) {
+void NuHGobjEvalAnim2Root(Unk0072eb50Obj *object, Unk0072eb50Anim *animation,
+                          f32 time, i32 override_count,
+                          NUHGOBJ_JOINT_OVERRIDE *overrides, NUMTX *matrices,
+                          Unk0072eb50RootFn root_fn, void *root_data) {
   NUVEC scales[256];
   NUHGOBJ_JOINT_OVERRIDE *joint_overrides[256];
   NUANIM_TIME2 anim_time;
@@ -1941,7 +1942,7 @@ extern int DAT_00adf6d4;
 void _NuMtlUpdatePS(void *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00732530
-Unk00732530Obj *FUN_00732530(char *path, u32 *buf, variptr_u end) {
+Unk00732530Obj *NuGHGRead(char *path, u32 *buf, variptr_u end) {
   int i = 0;
   DAT_00adf6d4 = 1;
   Unk00732530Obj *obj = (Unk00732530Obj *)FUN_00731b70(path, buf, end, 0);
@@ -4585,7 +4586,9 @@ void *FUN_00737780(i32 a, i32 b, i32 c, i32 *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00737910
-void FUN_00737910(i32 a, i32 b, f32 c, i32 d) { FUN_0072d640(a, b, c, d); }
+void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d) {
+  FUN_0072d640(a, b, c, d);
+}
 
 // FUNCTION: LEGOBATMAN 0x00737880
 void FUN_00737880(i32 a, i32 b, i32 c) {
@@ -4967,7 +4970,7 @@ struct PortalScene;
 void SetCameraUnk716b20(void *cam);
 i32 NuPortalVisibility(PortalScene *scene);
 void NuVisiInstTree(void *result, void *scene);
-void FUN_006f1e80(i32 a);
+void NuCameraSet(i32 a);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007380a0
@@ -4995,7 +4998,7 @@ void *FUN_007380a0(void *scene_in, void *context) {
     result->flags |= 1;
   }
   if (g_unk029f3fb8 == 1) {
-    FUN_006f1e80((i32)&g_unk029f3d90);
+    NuCameraSet((i32)&g_unk029f3d90);
   }
   return result;
 }
@@ -5008,7 +5011,7 @@ void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
 f32 NuFloorF(f32 x);
 
 // Stand-in for 0x006fd7b0 (lives in numainfilter_gen_unk.cpp): gives
-// FUN_00738160 its register convention.
+// NuGScnUpdate its register convention.
 static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
   dst[0] = src[0];
   dst[1] = src[1];
@@ -5081,7 +5084,7 @@ struct Gscn738160 {
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuGScnUpdate)
 // FUNCTION: LEGOBATMAN 0x00738160
-void FUN_00738160(void *scene, f32 delta) {
+void NuGScnUpdate(void *scene, f32 delta) {
   Gscn738160 *gscn = (Gscn738160 *)scene;
   u8 *matrix = gscn->matrices;
   f32 frame = 0.0f;
@@ -6823,7 +6826,7 @@ extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 // GLOBAL: LEGOBATMAN 0x009d1020
 extern char g_unk009d1020;
-void FUN_006930d0(struct ShaderPair *s);
+void NuShaderManagerBindShader(struct ShaderPair *s);
 void FUN_006f4a80(void *color, void *depth, u32 level);
 void FUN_006ea560(char flag);
 void NuMovieGrabClear(u32 flags, u32 color, f32 z);
@@ -6835,7 +6838,7 @@ void Pass00739780::FUN_00739780(Set00739780 *set) {
   Set00739780 *set_local = set;
   g_nutex_029dcbec = 0;
   g_nutex_029dcbf0 = 0;
-  FUN_006930d0(0);
+  NuShaderManagerBindShader(0);
   for (i32 i = 0; i < set_local->count; i++) {
     FUN_006f4a80(color[i], depth[i], 0);
     if (g_unk009d1020 == 0) {
@@ -8019,9 +8022,9 @@ void *NuScratchAlloc128(i32 size);
 extern "C" void NuScratchRelease(void);
 
 // FUNCTION: LEGOBATMAN 0x0073ab20
-i32 FUN_0073ab20(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
-                 i16 *render_indices, NUMTX *joints, void **weights,
-                 i32 flags) {
+i32 NuHGobjRndrMtxDwa(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
+                      i16 *render_indices, NUMTX *joints, void **weights,
+                      i32 flags) {
   NUMTX matrix;
   NUVEC min, max;
   i32 scratch_depth = 0;
@@ -8600,8 +8603,8 @@ extern i16 g_unk009a7888[];
 
 // FUNCTION: LEGOBATMAN 0x0073b440
 i32 FUN_0073b440(Unk73b440Eval *eval, NUMTX *world, NUMTX *joints) {
-  return FUN_0073ab20(eval->hier, world, eval->hier->render_count,
-                      g_unk009a7888, joints, NULL, 0);
+  return NuHGobjRndrMtxDwa(eval->hier, world, eval->hier->render_count,
+                           g_unk009a7888, joints, NULL, 0);
 }
 
 static inline void Unk73b470AppendJump(Unk73b470List *list, void *next,

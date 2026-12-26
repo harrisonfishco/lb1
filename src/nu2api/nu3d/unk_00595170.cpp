@@ -98,7 +98,7 @@ extern nucamera_s *NuCameraCreate(void);
 void NuCameraDestroy(NUCAMERA *camera);
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
-void FUN_006f1e80(NUCAMERA *cam);
+void NuCameraSet(NUCAMERA *cam);
 void NuSpecialConstAlpha(i32 enabled, f32 alpha);
 void NuSpecialConstTint(i32 a, nuvec_s *b);
 void FUN_006f5b20(i32 a, i32 b, void *c);
@@ -123,7 +123,7 @@ i32 Unk005951e0Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale,
   if (state == 1) {
     NuRndrBeginScene(1);
     NuRndrClear(0xb00, 0, 1.0f);
-    FUN_006f1e80(&g_unk00a946b8);
+    NuCameraSet(&g_unk00a946b8);
     NuSpecialConstAlpha(0, 0.0f);
     NuSpecialConstTint(0, 0);
     FUN_006f5b20(0x10, 7, material);

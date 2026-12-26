@@ -202,7 +202,7 @@ int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 i32 GetAnimDirection(NUINSTANIM *animation);
-extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
+extern "C" float NuAnimEndFrameOld(void *animation_data);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
 #define SPECIALSFX_WORLD ((SpecialSfxWorld *)WORLD)
@@ -269,7 +269,7 @@ void UpdateSpecialSfx(SpecialSfxWorld *world) {
       continue;
     if (NuSpecialGetVisibilityFn(&entry->special) == 0)
       continue;
-    end_frame = NuAnimEndFrame_0070b990(
+    end_frame = NuAnimEndFrameOld(
         ((SpecialSfxScene *)entry->special.scene)
             ->instance_animation_data[animation->animation_index]);
     frame = animation->ltime;

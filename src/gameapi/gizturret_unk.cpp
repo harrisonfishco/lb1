@@ -1330,7 +1330,7 @@ void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 numtx_s *flag);
 
 // FUNCTION: LEGOBATMAN 0x006619f0
-void FUN_006619f0(Unk006619f0World *world, Unk006619f0Sys *sys) {
+void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys) {
   if (sys != NULL) {
     Unk006619f0Turret *t = sys->turrets;
     for (i32 i = 0; i < sys->count; i++, t++) {

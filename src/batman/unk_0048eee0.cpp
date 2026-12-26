@@ -1188,7 +1188,7 @@ i32 FUN_004910e0(i16 *arg) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00491200
-void FUN_00491200(char *o) {
+void GizPanel_Reset(char *o) {
   nuvec_s *v64 = (nuvec_s *)(o + 0x64);
   nuvec_s t;
   nuvec_s p;

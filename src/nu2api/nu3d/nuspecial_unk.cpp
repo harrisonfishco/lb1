@@ -1152,10 +1152,10 @@ extern i32 nuqfnt_cs_mode;
 extern float g_NuSpecialF_009a6dc8;
 extern float g_NuSpecialF_009a6dcc;
 // FUNCTION: LEGOBATMAN 0x00710270
-float NuSpecialGetF_00710270(void) { return g_NuSpecialF_009a6dc8; }
+float NuQFntGetLengthScale(void) { return g_NuSpecialF_009a6dc8; }
 
 // FUNCTION: LEGOBATMAN 0x00710280
-float NuSpecialGetF_00710280(void) { return g_NuSpecialF_009a6dcc; }
+float NuQFntGetHeightScale(void) { return g_NuSpecialF_009a6dcc; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710290
@@ -1586,7 +1586,7 @@ void NuQFntSetColour(VUFNT *font, u32 colour) {
 }
 
 // FUNCTION: LEGOBATMAN 0x007109d0
-f32 NuQFntVPrintUnk(QFntUtf8Unk *font, const char *fmt, va_list args) {
+f32 NuQFntPrintLenV(QFntUtf8Unk *font, const char *fmt, va_list args) {
   char buf[1024];
   vsprintf(buf, fmt, args);
   return NuQFntStringWidthUTF8Unk(font, buf);
