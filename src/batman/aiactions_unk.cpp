@@ -9555,7 +9555,8 @@ i32 Action_SetTaggable(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 void ComplexSockPosition(SOCKSYS_s *sys, nuvec_s *pos, i32 sock, i32 segment,
                          void *out);
-void ComplexSockAngles(void *angles);
+struct SOCKROT_s;
+void ComplexSockAngles(SOCKROT_s *angles);
 void CurrentStart(GameObject_s *obj, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x0045f830
@@ -9583,7 +9584,7 @@ i32 Action_UseCurrentSpeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (snap != 0) {
         ComplexSockPosition(g_unk00960894->sock_sys, &obj->position,
                             obj->sock_id, obj->sock_segment, &obj->sock_pos870);
-        ComplexSockAngles(obj->sock_angles);
+        ComplexSockAngles((SOCKROT_s *)obj->sock_angles);
       }
     }
     if (snap != 0)

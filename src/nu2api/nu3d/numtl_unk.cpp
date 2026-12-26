@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "numtl.h"
+#include "nutex.h"
 
 extern "C" void NuMtlUpdatePS(NUMTL *mtl);
 
@@ -1644,15 +1645,6 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
 
 // from saga nu2api/nu3d/nu3d_includes.cpp
 typedef struct nugscn_s NUGSCN;
-typedef struct nunativetex_s {
-  i32 width;
-  i32 height;
-  u8 checksum[16];
-  i32 ref_count;
-  void *image_data;
-  u32 size;
-  i32 platform;
-} NUNATIVETEX;
 // GLOBAL: LEGOBATMAN 0x029f1884
 static NUNATIVETEX **g_unk029f1884 = 0;
 

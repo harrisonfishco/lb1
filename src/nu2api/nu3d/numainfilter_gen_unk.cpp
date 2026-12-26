@@ -16,7 +16,8 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void PCDeviceCreateVertexDeclaration(const void *elements,
                                                 void **out);
 struct NUNATIVETEX;
-i32 NuTexCreateNative(NUNATIVETEX *tex);
+struct nunativetex_s;
+i32 NuTexCreateNative(nunativetex_s *tex);
 i32 Unk006fc310(i32 count, ...);
 
 struct Nu360DistortTex {
@@ -78,7 +79,7 @@ extern "C" void Nu360MtlInit(void) {
   memset(tex, 0, 0x80);
   tex->image = g_unk009a1a80;
   tex->size = 0x338;
-  g_unk029dcd94 = NuTexCreateNative((NUNATIVETEX *)tex);
+  g_unk029dcd94 = NuTexCreateNative((nunativetex_s *)tex);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fce60

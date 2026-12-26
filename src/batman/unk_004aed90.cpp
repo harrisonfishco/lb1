@@ -446,7 +446,8 @@ void TerrainPlatformOldUpdate(void);
 void ProcessGizFlow(GIZFLOW *system, f32 delta_time);
 void FUN_00448540(Ai447fb0System *system);
 void FUN_00738160(void *scene, f32 delta);
-void GameAnimSys_Update(GAMEANIMSYS *system);
+struct GAMEANIMSYS_s;
+void GameAnimSys_Update(GAMEANIMSYS_s *system);
 void edanimUpdateObjects(f32 elapsed);
 void NuWindUpdateArray(NuWVec **positions);
 void NuFadeObjUpdateArray(nuvec_s **positions);
@@ -774,7 +775,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     if (world->current_gscn != 0) {
       FUN_00738160(world->current_gscn, FRAMETIME * 60.0f);
     }
-    GameAnimSys_Update(world->game_anim_sys);
+    GameAnimSys_Update((GAMEANIMSYS_s *)world->game_anim_sys);
     edanimUpdateObjects(FRAMETIME);
     if (Grass_Available != 0) {
       NuWindUpdateArray((NuWVec **)wind_objects);

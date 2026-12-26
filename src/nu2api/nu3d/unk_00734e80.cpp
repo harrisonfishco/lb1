@@ -1457,7 +1457,8 @@ u32 NuFileReadUnsignedInt(int file);
 static void FUN_006fcea0(...) {}
 extern void *FUN_006fcec0(...);
 i32 FUN_006f0520(u32 *buf, u32 end, i32 file, char *path, void *scene);
-i32 NuTexCreateNative(void *tex);
+struct nunativetex_s;
+i32 NuTexCreateNative(nunativetex_s *tex);
 struct NuTexAnm;
 NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4);
 struct NUDISPLAY_LIST_VIEW;
@@ -1725,7 +1726,7 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
     if (texture->refcnt < 0) {
       scene->tids[i] = 0xabcdabcd;
     } else {
-      scene->tids[i] = NuTexCreateNative(texture);
+      scene->tids[i] = NuTexCreateNative((nunativetex_s *)texture);
       if (scene->tids[i] == 0) {
         FUN_006fcea0(converted_path);
         goto fail;
