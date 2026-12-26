@@ -728,7 +728,7 @@ DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character);
 void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void Unk_00535c90(void);
-GRAPPLE *DynamicGrapple_Detach(void *object);
+GRAPPLE_s *DynamicGrapple_Detach(void *object);
 void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *obj);
 void Move_CANNON(GameObject_s *object);
 void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
@@ -1190,8 +1190,8 @@ void SetFlicker(GameObject_s *object, float duration);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 
 // FUNCTION: LEGOBATMAN 0x0043c900
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {

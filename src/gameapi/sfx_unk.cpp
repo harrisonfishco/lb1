@@ -2514,7 +2514,7 @@ i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 i32 CharIDFromName(char *name);
-i32 ActionFromName(char *name);
+i32 ActionFromName(const char *name);
 
 typedef struct CHARPIVOT_s {
   i16 action;       // 0x00

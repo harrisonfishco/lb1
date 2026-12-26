@@ -60,7 +60,7 @@ void FUN_006ef490(void);
 void MovieReleaseTextureAndFinish();
 void FUN_006ee350(void);
 void Unk_00560a20(void);
-void ReturnZero_004091d0(void);
+i32 ReturnZero_004091d0(void);
 void NuTexUnk006e6330();
 void NuGScnRestoreDynamicBuffers(void);
 void PCDeviceSetDefaultRenderStates(void);

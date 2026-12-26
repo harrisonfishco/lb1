@@ -270,7 +270,9 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 speed);
-void *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
+struct AIANTINODE;
+struct nuvec_s;
+AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, u32 col, f32 endw, f32 len);
 

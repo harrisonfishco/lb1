@@ -183,14 +183,14 @@ void FixUpCharacters(CHARFIXUP *fixup) {
 
 void SetMoveAndAnimateFunctions(u32 a, u32 b, u32 c, u32 d, i32 type,
                                 void *move, void *animate, void *postanimate);
-void Move_JEDI(void);
-void Animate_JEDI(void);
-void Move_CANNON(void);
+void Move_JEDI(GameObject_s *);
+void Animate_JEDI(GameObject_s *);
+void Move_CANNON(GameObject_s *);
 void Animate_CANNON(GameObject_s *obj);
 void Move_VEHICLE(GameObject_s *go);
-void Animate_VEHICLE(void);
-void Move_BEAST(void);
-void Animate_BEAST(void);
+void Animate_VEHICLE(GameObject_s *);
+void Move_BEAST(GameObject_s *);
+void Animate_BEAST(GameObject_s *);
 void Move_CRITTER(void);
 void Animate_CRITTER(void);
 void Move_DRAGBOMB(GameObject_s *object);
@@ -364,7 +364,9 @@ void ResetPlayerAI(GameObject_s *obj) {
 void ScaleGameObject(char *obj);
 
 struct MISSIONSYS;
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
@@ -1995,7 +1997,7 @@ struct nupad_s;
 struct TECHNO;
 void TakeOverCode(GameObject_s *object, i32 tag_pressed);
 void Tag_Check(GameObject_s *object);
-TECHNO *Technos_FindControllingTechno(GameObject_s *object);
+TECHNO_s *Technos_FindControllingTechno(GameObject_s *object);
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 extern "C" i32 EShadowInfo(void);
@@ -2006,10 +2008,10 @@ extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern "C" void TerrainSetPlatConnectTol(f32 tolerance);
 extern "C" void TerrainSetImpactData(void *impact_data, i32 *impact_count,
                                      i32 maximum_impacts);
-extern "C" void AddVariableShotDebrisEffectTimed5(
+extern void AddVariableShotDebrisEffectTimed5(
     i32 effect_index, nuvec_s *position, nuvec_s *momentum,
     nuvec_s *position_delta, i32 count, f32 duration,
-    NUMTX *emitter_orientation, i32 a, i32 b, i32 c);
+    numtx_s *emitter_orientation, numtx_s *a, u16 b, i8 c);
 u32 Unk_GetByte16_005d4830(const u8 *p);
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
                       i32 weapon, i32 (*fn)(GAMECHARACTERDATA_s *),
@@ -2041,8 +2043,8 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void FUN_004cffa0(void *obj, f32 *a, f32 b, f32 c, f32 *d);
 i32 CannotKill(void *obj);
 i32 NoLayerKill(void *obj);
-void ObjHitObj(GameObject_s *attacker, GameObject_s *victim, i32 a, i32 b,
-               i32 c, i32 d);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *victim, i32 a, i32 b, i32 c,
+              i32 d);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
                  f32 height, f32 duration_scale, i32 animation, i32 use_dest);
 void FUN_00638560(char *target);
@@ -4262,7 +4264,7 @@ void Unk_0061f120(i32 idx);
 void ExtraModels_MakeList(Unk426270Ent *models, i32 count, void *extra,
                           i16 *out, i32 max);
 void IconScenes_Load(Unk426270Ent *list, i32 unused, u32 *b, u32 *c);
-struct NUGSCN *IconScene_FindById(i32 id);
+nugscn_s *IconScene_FindById(i32 id);
 i32 NuSpecialFind(void *scene, void *out, char *name, i32 flags);
 
 struct Unk426270Spec {
@@ -4965,7 +4967,7 @@ extern u64 CharacterMaskAll;
 extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x009c596c
 extern f32 DEFAULT_MOVE_RANGE;
-void BuildObjectStateFlags(char *object);
+void BuildObjectStateFlags(void *object);
 void ResetPlayerAI(char *object);
 i32 CanPullLevers(i32 character_id);
 i32 NuSpecialExistsFn(void *special);
@@ -5693,14 +5695,14 @@ void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(void *special, void *matrix);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
-void FUN_00439de0(void);
+void FUN_00439de0(i32, GameObject_s **);
 f32 FUN_0042e480(void *object);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
                  void *matrix, void *secondary, void *reflection, void *unused,
                  void *auxiliary, void *object, u32 flags, void *joints,
                  i32 joint_count, i32 paused, f32 frametime, void *output,
                  void *callback, void *debris);
-void FUN_007328a0(void *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
+void FUN_007328a0(f32 *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
                   u16 roll);
 
 // GLOBAL: LEGOBATMAN 0x009c5978

@@ -1308,7 +1308,7 @@ void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 }
 
 #include "../nu2api/numath/nuvec.h"
-f32 *NuCameraGetViewportMtx();
+numtx_s *NuCameraGetViewportMtx(void);
 // FUNCTION: LEGOBATMAN 0x005aa2b0
 void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
   f32 *vp = (f32 *)NuCameraGetViewportMtx();

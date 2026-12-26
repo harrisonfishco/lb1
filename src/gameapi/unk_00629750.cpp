@@ -951,9 +951,10 @@ APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void SetZeroLights(void);
 void SetLevelLights(void *set, f32 scale);
-i32 GameDrawCharacterModel(char *model, void *animation, void *matrix,
-                           void *secondary, void *reflection, void *auxiliary,
-                           char *object, u32 flags, void *character_data);
+i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
+                           numtx_s *secondary, numtx_s *reflection,
+                           numtx_s *auxiliary, char *object, u32 flags,
+                           void *character_data);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);

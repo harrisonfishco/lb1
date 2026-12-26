@@ -66,7 +66,7 @@ extern "C" void DrawPauseScreenWipe(void);
 
 struct numtl_s;
 
-void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, numtl_s *mtl);
+void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *mtl);
 void Unk0071ae30(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1,
                  f32 v1, u32 colour, numtl_s *mtl);
 

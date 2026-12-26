@@ -941,7 +941,7 @@ f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void *FUN_005a7dd0(char *obj);
-void KillGameObject(GameObject_s *obj, i32 a, i32 b);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 nuvec_s *FUN_00447740(char *ctx, char *obj);
 void FUN_00415d00(f32 *pos, i32 a, f32 b);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);

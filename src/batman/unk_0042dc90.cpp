@@ -115,7 +115,8 @@ extern void *g_unk009ca890;
 // GLOBAL: LEGOBATMAN 0x009364f8
 extern u16 g_unk009364f8;
 
-void *Mission_Active(MISSIONSYS_s *ms);
+struct MISSIONDATA_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 void AIScriptSetBaseScriptStateByName(struct AISCRIPTPROCESS_s *process,
                                       char *name);
@@ -868,8 +869,8 @@ extern u8 g_unk00aca818[2];
 extern i32 g_unk00ab0938;
 extern void *g_unk0095f624;
 extern "C" void NuPadSetStatus(i32 slot, i32 state);
-extern "C" void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
-                                  i32 volume);
+extern void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
+                              i32 volume);
 extern "C" void ReleaseTakeOver(void *obj, i32 a);
 extern "C" void FUN_004bf8c0(void *obj);
 extern "C" void FUN_0041db30(void *obj, void *p);
@@ -877,7 +878,7 @@ extern "C" void SetPlayerControl(void *obj, i32 on);
 extern "C" void FUN_0041e4f0(void *obj);
 extern "C" void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 extern "C" void FUN_005bdb90(i32 play_sound);
-extern "C" i32 Unk_00499190();
+extern i32 Unk_00499190(void);
 
 // FUNCTION: LEGOBATMAN 0x0042e280
 void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {

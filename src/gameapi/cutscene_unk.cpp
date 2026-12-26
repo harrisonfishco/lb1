@@ -1145,7 +1145,7 @@ extern struct nugscn_s *g_unk00a958c8;
 i32 InStory(void);
 void *FUN_006ce9a0(char *path, VARIPTR *buf, VARIPTR *buf_end, i32 zero);
 void NuGCutSceneFixUp(void *asset, void *gscene, void *extra, i32 mode);
-void NuGCutSceneFixUpExtra(void *asset, void *gscene);
+void NuGCutSceneFixUpExtra(void *asset, nugscn_s *gscene);
 struct instnugcutscene_s *FUN_006ceef0(void *scene, i32 a, i32 b, char *name,
                                        VARIPTR *buf, i32 c, i32 d);
 
@@ -3177,7 +3177,7 @@ struct Unk61d770Save {
   char pad4[8];
 };
 extern Unk61d770Save *Game_AreaSave;
-extern "C" i32 Game_100PercentComplete();
+extern i32 Game_100PercentComplete(void);
 i32 Episode_CountOpenAreas(void *list, i32 *num_done);
 extern char *EDataList;
 

@@ -94,13 +94,13 @@ struct Unk005951e0Obj {
   i32 DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha);
 };
 
-extern "C" NUCAMERA *NuCameraCreate();
+extern nucamera_s *NuCameraCreate(void);
 void NuCameraDestroy(NUCAMERA *camera);
 void NuRndrBeginScene(i32 flags);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void FUN_006f1e80(NUCAMERA *cam);
 void NuSpecialConstAlpha(i32 enabled, f32 alpha);
-void NuSpecialConstTint(i32 a, i32 b);
+void NuSpecialConstTint(i32 a, nuvec_s *b);
 void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);

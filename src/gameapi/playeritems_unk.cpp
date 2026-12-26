@@ -637,7 +637,7 @@ i32 ActionFromName(const char *name);
 i32 PARTLookupType(char *name);
 i32 LookupDebrisEffect(char *name);
 i32 LevelObject_FindIndexFromName(char *name);
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *g_unk00a958ac;
 
@@ -1206,14 +1206,14 @@ struct Unk5f04d0Obj {
 
 extern i32 (*g_unk00ac9ff4)(Unk5f04d0Obj *, i32);
 extern const f64 g_unk008513a0;
-extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags,
-                                      i32 b);
-extern "C" void PartRandomizeSeedsUnk(char *p);
+extern void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags,
+                                  i32 b);
+extern void PartRandomizeSeedsUnk(char *p);
 extern "C" i32 FUN_005ae160(void);
 static f32 NuFabs(f32 f);
 extern "C" i32 Unk_ObjAction00402685(void *a, i32 b, i32 c, i32 d, i32 e,
                                      i32 f);
-extern "C" NUANG NuAngSub(NUANG a, NUANG b);
+extern i32 NuAngSub(i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x005f04d0
 i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v) {
@@ -1760,7 +1760,7 @@ typedef void (*Pk635620Fn)(WORLDINFO_s *, Unk_WorldInfo5220Entry *, i32,
 extern i32 g_unk00aca430;
 void PlaySfx(char *name, nuvec_s *pos);
 struct GAMEPAD_s;
-i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
+i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
                         GameObject_s **operator_);
 
 // GLOBAL: LEGOBATMAN 0x009652e4
@@ -6159,7 +6159,9 @@ i32 CharIDFromName(char *name);
 void NuFParDestroy(NUFPAR *parser);
 
 extern i32 ChallengeMode;
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 i32 Arcade_GetMode(u32 *flags);
 
 struct Unk00636080Obj {

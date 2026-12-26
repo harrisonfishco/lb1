@@ -1596,11 +1596,17 @@ i32 ObjLandReady(char *obj);
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
                                     f32 radius, f32 extent_x, f32 extent_z,
                                     u16 angle, i32 shape, f32 duration);
-GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
-                           char *script_name, void *path_info, void *group,
-                           i32 set_on_surface, void *spline,
-                           NUVEC *spline_offset, i32 spline_mode,
-                           i32 creature_set, void *item);
+struct nuvec_s;
+struct DynPathInfo;
+struct DynGroup;
+struct nugspline_s;
+struct PLAYERITEMTYPE_s;
+GameObject_s *FUN_00448f80(i32 model, nuvec_s *position, i32 angle,
+                           char *script_name, DynPathInfo *path_info,
+                           DynGroup *group, i32 set_on_surface,
+                           nugspline_s *spline, nuvec_s *spline_offset,
+                           i32 spline_mode, i32 creature_set,
+                           PLAYERITEMTYPE_s *item);
 
 // GLOBAL: LEGOBATMAN 0x00960568
 extern i32 g_unk00960568;
@@ -1726,7 +1732,8 @@ typedef struct Unk5d75d0Char_s {
 } Unk5d75d0Char;
 
 typedef struct WorldInfo_s WORLDINFO;
-WORLDINFO *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960e2c
 extern i32 g_unk00960e2c;

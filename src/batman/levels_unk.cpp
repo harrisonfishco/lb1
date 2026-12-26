@@ -73,7 +73,7 @@ extern u16 g_unk009364fc;
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *special);
 extern "C" void NuMtxSetIdentity(numtx_s *m);
-extern "C" void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
+extern void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
@@ -334,7 +334,9 @@ struct FactoryObs {
   u32 flags;
 };
 FactoryObs *GizObstacle_FindByName(GIZOBSTACLESYS_s *sys, char *name);
-void *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius);
+struct AIANTINODE;
+struct nuvec_s;
+AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 // GLOBAL: LEGOBATMAN 0x009ca128
 FactoryObs *g_fa0;
 // GLOBAL: LEGOBATMAN 0x009ca12c
@@ -1035,7 +1037,7 @@ extern f32 FRAMETIME;
 extern const f64 g_unk008513c0;
 extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern "C" void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+extern void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 PART_s *AddPart(Unk50b530Part *part);
 i32 ObjHitObj_Flags(GameObject_s *obj);
@@ -1058,7 +1060,7 @@ struct Unk00492cb0 {
 extern f32 g_unk00851400;
 extern "C" void FUN_005093e0(PART_s *part);
 static void FUN_00509620(PART_s *part);
-extern "C" i32 FUN_005f7d00(PART_s *part);
+extern i32 FUN_005f7d00(PART_s *part);
 
 void FUN_004fa2b0(u8 *obj, i32 arg);
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
@@ -2591,9 +2593,9 @@ extern f32 g_unk00851b4c;
 extern f32 g_unk00851400;
 extern const f64 g_unk00851528;
 extern i32 MiniCutCam;
-extern "C" i32 NuAtan2D(f32 dx, f32 dy);
-extern "C" void NuMtxPreRotateX(numtx_s *m, i32 a);
-extern "C" void NuMtxPreRotateZ(numtx_s *m, i32 a);
+extern i32 NuAtan2D(f32 dx, f32 dy);
+extern void NuMtxPreRotateX(numtx_s *m, i32 a);
+extern void NuMtxPreRotateZ(numtx_s *m, i32 a);
 extern "C" void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *m);
 extern "C" void FUN_00401dca(void);
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
@@ -3139,7 +3141,7 @@ f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuMtxInvLookAtY(numtx_s *m, nuvec_s *pnt);
+extern void NuMtxInvLookAtY(numtx_s *m, nuvec_s *pnt);
 extern "C" void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *m);
 extern char g_unk009ca300[];
 
@@ -4548,7 +4550,7 @@ extern u8 g_unk00945d00[]; // ShopComputer keyword table
 // FUNCTION: LEGOBATMAN 0x00514330
 void Unk_00514330(void) {}
 
-extern char *GetUnk009ccca8Ptr();
+extern i32 *GetUnk009ccca8Ptr(void);
 extern char *GetUnk009ccc48Ptr();
 
 extern f32 g_unk00945d60;
@@ -5858,7 +5860,7 @@ typedef struct nufpcomjmp_s {
 } nufpcomjmp_s;
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
-void NuFParPushCom2(NUFPAR *parser, nufpcomjmp_s *a, nufpcomjmp_s *b);
+i32 NuFParPushCom2(nufpar_s *parser, void *a, void *b);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);

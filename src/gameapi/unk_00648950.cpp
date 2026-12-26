@@ -509,7 +509,8 @@ extern Unk00649250World *WORLD;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
 struct MISSIONDATA;
-MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+struct MISSIONDATA_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 void Mission_Clear(MISSIONSYS *ms);
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern u8 *MissionSys;
@@ -523,7 +524,8 @@ extern i32 g_unk009630ac;
 extern i32 g_unk009630b0;
 
 struct MENU;
-MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+struct menu_s;
+menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void BackupMenu(void);
 
 struct Unk006496c0Level {

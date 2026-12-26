@@ -69,7 +69,7 @@ NuFileDevice_s *NuFileGetDeviceFromPath(char const *name);
 extern NuFileDevice_s *g_unk0099f288; // default file device
 void NuMtlUpdate(numtl_s *mtl);
 u32 NuTexRegisterDimensions(void *tex); // texture -> tid
-void *NuSoundGetUnk009e7b48();          // the DirectSound object
+i32 NuSoundGetUnk009e7b48(void);        // the DirectSound object
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
@@ -90,7 +90,7 @@ i32 FUN_00595670(void *device, void *textures,
 void Unk00530110(u32 width, u32 height, i32 levels, i32 usage, i32 format,
                  i32 pool, IDirect3DTexture9 **out); // d3dCreateTexture
 
-void NuProcessSystemEvents();
+i32 NuProcessSystemEvents(void);
 extern "C" void NuIsRenderingPossible();
 void NudxInput_Clearflags();
 void NuShaderManagerBindShader(void *shader);

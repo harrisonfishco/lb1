@@ -477,7 +477,7 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 c, f32 d, i32 e,
 extern "C" i32 NewRayCastGetImpactTerrainType(void);
 extern "C" void NewRayCastGetImpactNormal(nuvec_s *normal);
 extern "C" i32 TerrainPlatId(void);
-extern "C" i32 Players_BothActive();
+extern i32 Players_BothActive(void);
 void *GizSpinner_Find(void *world, nuvec_s *position, i32 flag);
 void *GizObstacle_FindNearest(void *sys, nuvec_s *position, void *obj,
                               f32 *dist, i32 mask);

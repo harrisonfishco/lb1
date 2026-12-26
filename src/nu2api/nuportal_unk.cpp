@@ -1878,7 +1878,8 @@ void Unk_00719d90Set(i32 v) { g_unk029f4004 = v; }
 // FUNCTION: LEGOBATMAN 0x00719da0
 i32 Unk_00719da0Get(void) { return g_unk029f4004; }
 
-void NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *m, f32 r, i32 z);
+i32 NuCameraClipTestExtents(nuvec_s *min, nuvec_s *max, numtx_s *m, f32 r,
+                            i32 z);
 extern u8 g_unk_029f400c;
 extern u8 g_unk_029f400d;
 

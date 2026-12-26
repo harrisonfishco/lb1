@@ -112,7 +112,7 @@ extern u8 g_unk00891f08[];
 // GLOBAL: LEGOBATMAN 0x00892fc8
 extern u8 g_unk00892fc8[];
 
-void Unk_006e40d0(); // empty in the release build
+void Unk_006e40d0(...); // empty in the release build
 
 struct NuEdgeAAFilterGen : NuPostFilterGen {
   virtual void initResources();

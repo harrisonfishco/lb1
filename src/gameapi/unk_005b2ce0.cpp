@@ -142,8 +142,11 @@ char *NuIToA(i32 value, char *buffer, i32 radix);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a,
-                                   i32 count);
+struct GAMEANIMOBJPOOL_s;
+union variptr_u;
+GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
+                                                variptr_u *buf_end, i32 a,
+                                                i32 count);
 void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
                          struct GAMEANIMSYS_s *anim_sys);
 

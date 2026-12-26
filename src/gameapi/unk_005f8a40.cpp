@@ -570,8 +570,8 @@ u32 SurfaceBit_FindByName(char *name);
 i16 FindGameDebris(void *page, char *name);
 extern "C" double fabs(double);
 #pragma intrinsic(fabs)
-i32 FindNameInTable(char *name);
-i32 FindNameInTable2(char *name);
+i32 FindNameInTable(const char *name);
+i32 FindNameInTable2(const char *name);
 
 // NuFabs through an f32 result: a frame slot of its own.
 static __inline f32 Abs5f95d0(f32 f) {

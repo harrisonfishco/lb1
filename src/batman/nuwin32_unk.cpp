@@ -67,7 +67,7 @@ extern "C" void PcFrameStatsReset(void) {
   memset(&PcFrameStats, 0, sizeof(PcFrameStats));
 }
 
-extern "C" i32 NuLanguageGet(void);
+extern i32 NuLanguageGet(void);
 
 // The fields of the D3D device object (class in pc/d3dCore.cpp) read here.
 struct Unk525eb0Device {

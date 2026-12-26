@@ -567,7 +567,7 @@ void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value,
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
 
-i32 CutScenePlayer_Active(void);
+void *CutScenePlayer_Active(void);
 
 // Batman's form of saga legoapi/items/objects/gameobjects.cpp (two more
 // pass-through arguments, an area flag instead of HUB_ADATA); same as the

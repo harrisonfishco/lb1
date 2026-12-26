@@ -3199,7 +3199,7 @@ DEBRISKEY *FUN_0055e830(i32 id) {
   return NULL;
 }
 
-void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);
+void LinkDmaParticalSets(DEBRIS_PARTICLE_CHUNK **chunks, i32 count);
 extern i16 *freedebkeys;
 
 // from saga-pc gameapi/gameliball.cpp

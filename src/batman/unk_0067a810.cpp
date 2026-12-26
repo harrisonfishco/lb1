@@ -79,7 +79,7 @@ i32 DynamicMaterialManager::IsDynamicMaterial(numtl_s *mtl) {
   return 0;
 }
 
-numtl_s *NuMtlCreateEx3D(i32 count, i32 plane);
+numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x0067a870

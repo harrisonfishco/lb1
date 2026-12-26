@@ -592,12 +592,12 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
 
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
-extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
-                            i32 source);
-extern "C" f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
-extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
+                        i32 source);
+extern f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+extern void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;

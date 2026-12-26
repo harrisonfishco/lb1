@@ -1565,7 +1565,7 @@ extern "C" Unk5e7980Fpar *NuFParCreate(char *filename);
 extern "C" int NuFParGetLine(Unk5e7980Fpar *parser);
 extern "C" int NuFParGetWord(Unk5e7980Fpar *parser);
 extern "C" void NuFParDestroy(Unk5e7980Fpar *parser);
-extern "C" i32 ActionFromName(const char *name);
+extern i32 ActionFromName(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x005e7980
 void Unk_LoadActionIndex(char *filename, char **arena) {

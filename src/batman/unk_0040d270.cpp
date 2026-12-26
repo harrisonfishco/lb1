@@ -683,8 +683,8 @@ struct Unk0040e990Ent {
 };
 extern Unk0040e990Ent g_unk009be7dc[8];
 
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 struct ANIMPACKET_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
@@ -1846,7 +1846,9 @@ i32 qrand(void);
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
                       i32 weapon, i32 (*fn)(struct GAMECHARACTERDATA_s *),
                       i32 require_all);
-i32 FindGameMsgs(i32 a, i32 b, i32 c, i32 d, void *e, void **f);
+struct GAMEMESSAGE_s;
+i32 FindGameMsgs(i32 a, i32 b, i32 c, i32 d, GAMEMESSAGE_s *e,
+                 GAMEMESSAGE_s **f);
 
 static __inline char *Unk410fe0Weapon(char *o) {
   return SB_AT(o, 0x1144, char *);

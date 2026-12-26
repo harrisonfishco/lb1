@@ -2989,7 +2989,8 @@ void instNuGCutSceneAddCleanUpItem(void *handle, i32 enabled) {
   ++g_Defrag_ad75d8;
 }
 
-void FUN_006f5b20(i32 a, i32 b, void *c);
+struct PrimMtl;
+void FUN_006f5b20(u32 a, u32 b, PrimMtl *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 

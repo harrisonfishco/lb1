@@ -124,7 +124,7 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
 void FUN_006ea5f0(void);
 void PCFMVReleaseVideoResources();
 void FUN_006e5300(void);
-void ReturnZero_004091e0(void);
+i32 ReturnZero_004091e0(void);
 void FUN_006eab50();
 void Unk_00560a10(void);
 void NuTexUnk006e6d80();

@@ -328,8 +328,11 @@ void GizSpecial_StoreProgress(void *world_ptr, void *unused,
 i32 GizSpecial_UsingSpecial(GIZMO **result, void *world_ptr, i32 capacity,
                             char *name);
 void *GameBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void *GameAnimSet_CreateObjectPool(VARIPTR *buf, VARIPTR *buf_end, i32 a,
-                                   i32 count);
+struct GAMEANIMOBJPOOL_s;
+union variptr_u;
+GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
+                                                variptr_u *buf_end, i32 a,
+                                                i32 count);
 void *GameAnimSet_Create(VARIPTR *buf, VARIPTR *buf_end, void *pool,
                          struct GAMEANIMSYS_s *sys);
 

@@ -121,7 +121,7 @@ extern GCDATA *GCDataList;
 i32 NuFParGetWord(NUFPAR *parser);
 i32 CharIDFromName(char *name);
 i32 CharVariant_Find(char *name);
-i32 ActionFromName(char *name);
+i32 ActionFromName(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x0062df90
 static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
@@ -885,8 +885,8 @@ extern i32 g_unk00960ea4;
 extern i32 g_unk00960ea8;
 // GLOBAL: LEGOBATMAN 0x00964fb4
 extern f32 g_unk00964fb4;
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void SetWeaponIn(GameObject_s *object);
 void ResetAnimPacket(void *packet, i32 animation);
@@ -1082,8 +1082,7 @@ void FUN_005a0200(char *obj);
 void FUN_005f4550(char *a, char *b, i32 c);
 void GizmoBlowUp_Hit(char *obj, f32 *vec, i32 a, f32 f, char *p0, char *p1,
                      i32 b, i32 c, i32 d);
-void StunGameObject(GameObject_s *target, GameObject_s *by, f32 time,
-                    i32 flags);
+i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 
 static __forceinline void SpecialMoveHitAround(char *obj, char *victim) {
   if (victim != 0) {

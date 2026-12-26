@@ -736,7 +736,7 @@ void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
 void FUN_005ffa50(nuvec_s *a, nuvec_s *b, f32 amount, void *material, f32 t,
                   f32 g, f32 spacing, f32 scale);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,
-                                       f32 time, i32 a, i32 b, i32 c);
+                                       f32 time, i16 a, i16 b, numtx_s *c);
 
 // FUNCTION: LEGOBATMAN 0x00417720
 void FUN_00417720(void) {

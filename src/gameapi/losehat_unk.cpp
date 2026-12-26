@@ -223,8 +223,8 @@ extern f32 g_unk00a96028;
 
 struct KpObj;
 i32 ObjLandReady(char *obj);
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 void LoseHat(GameObject_s *object);
 void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,

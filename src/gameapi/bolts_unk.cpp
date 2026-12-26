@@ -535,9 +535,9 @@ struct BoltSlotFind {
   char pad104[0x138 - 0x104];
 };
 
-extern "C" i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction,
-                                   NUVEC *center, f32 radius_squared,
-                                   f32 *distance_squared);
+extern i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction,
+                               nuvec_s *center, f32 radius_squared,
+                               f32 *distance_squared);
 i32 LineIntersectCircle(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
                         f32 radius_squared);
 
@@ -2242,10 +2242,11 @@ extern "C" f32 NewRayCastGetTOFI(void);
 extern "C" void NewTerrHitInfo(u8 *info);
 extern "C" i32 ShadowInfo(void);
 extern "C" i32 NewShadowOnPlatform(void);
-extern "C" void AddVariableShotDebrisEffectTimed5(
-    i32 effect_index, NUVEC *position, NUVEC *momentum, NUVEC *position_delta,
-    i32 count, f32 duration, NUMTX *emitter_orientation,
-    NUMTX *particle_orientation, u16 render_priority, i8 timed_flags);
+extern void AddVariableShotDebrisEffectTimed5(
+    i32 effect_index, nuvec_s *position, nuvec_s *momentum,
+    nuvec_s *position_delta, i32 count, f32 duration,
+    numtx_s *emitter_orientation, numtx_s *particle_orientation,
+    u16 render_priority, i8 timed_flags);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);

@@ -663,8 +663,10 @@ struct StatusCollect64d2c0 {
 };
 struct MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
-MISSIONDATA *Mission_Active(MISSIONSYS *ms);
-i32 Mission_CurrentState(MISSIONSYS *ms);
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+struct MISSIONSYS_s;
+i32 Mission_CurrentState(MISSIONSYS_s *ms);
 struct AreaList00648de0;
 struct Unk00648d80Obj;
 int Episode_CountOpenAreas(AreaList00648de0 *list, int *num_done);
@@ -1804,7 +1806,8 @@ struct Unk0064f480Info {
 };
 
 struct WORLDINFO;
-WORLDINFO *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern u32 g_unk00aca450;
 extern u32 *g_unk00ad0c10;
 

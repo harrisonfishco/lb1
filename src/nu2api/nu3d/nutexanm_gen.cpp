@@ -573,11 +573,11 @@ i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
 int NuMemFileOpen(void *buf, int buf_size, int mode);
 char *NuStrRChr(char *s, char c);
-NUFPAR *NuFParOpen(int file_handle);
+nufpar_s *NuFParOpen(i32 file_handle);
 NUFPAR *NuFParCreate(char *filename);
-int NuFParGetLine(NUFPAR *parser);
-int NuFParGetWord(NUFPAR *parser);
-void NuFParClose(NUFPAR *parser);
+i32 NuFParGetLine(nufpar_s *parser);
+i32 NuFParGetWord(nufpar_s *parser);
+void NuFParClose(nufpar_s *parser);
 struct NuPadUnk006dd5b0;
 void NuFParDestroy(struct NuPadUnk006dd5b0 *p); // NuFParDestroy
 // 0x006fced0: empty, but called with an argument, so a variadic static.

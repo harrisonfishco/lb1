@@ -163,7 +163,9 @@ extern PickupValue00633910 g_unk0093e358[];
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 Arcade_GetMode(u32 *flags);
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 void PlaySfx(char *name, nuvec_s *position);
 i32 qrand(void);
 void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale);

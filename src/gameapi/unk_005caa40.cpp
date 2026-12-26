@@ -118,8 +118,11 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Player_HasFastBuild(GameObject_s *player);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void GameAnimSet_SetVisibility(void *parts, i32 visible);
-void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a,
-                                   i32 count);
+struct GAMEANIMOBJPOOL_s;
+union variptr_u;
+GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
+                                                variptr_u *buf_end, i32 a,
+                                                i32 count);
 void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
                          struct GAMEANIMSYS_s *anim_sys);
 i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
@@ -175,9 +178,9 @@ static GameObject_s *BuildItFindActiveBuilder(GIZBUILDIT *buildit) {
 }
 
 extern "C" {
-void NuMtxGetXAxis(NUMTX *m, nuvec_s *axis);
-void NuMtxGetYAxis(NUMTX *m, nuvec_s *axis);
-void NuMtxGetZAxis(NUMTX *m, nuvec_s *axis);
+void NuMtxGetXAxis(numtx_s *m, nuvec_s *axis);
+void NuMtxGetYAxis(numtx_s *m, nuvec_s *axis);
+void NuMtxGetZAxis(numtx_s *m, nuvec_s *axis);
 NUMTX *NuSpecialGetDrawMtx(void *special);
 void NuSpecialSetDrawMtx(void *special, NUMTX *mtx);
 }
@@ -358,9 +361,9 @@ void PushAway(nuvec_s *centre, f32 radius, nuvec_s *min, nuvec_s *max,
               GameObject_s *player, void *a, i32 b, f32 c, i32 d);
 
 extern "C" {
-void NuMtxToQuat(NUMTX *m, NUQUAT *q);
-void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
-void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
+void NuMtxToQuat(numtx_s *m, nuquat_s *q);
+void NuQuatSlerp(nuquat_s *out, nuquat_s *from, nuquat_s *to, f32 t);
+void NuQuatToMtx(nuquat_s *quat, numtx_s *out);
 i32 NuSpecialDrawAt(void *sp, NUMTX *mtx);
 void NuRndrStartReflectionRender(i32 value);
 void NuRndrEndReflectionRender(void);
@@ -1072,7 +1075,7 @@ extern KPAddPart Default_ADDPART;
 extern nuvec_s v000;
 extern f32 FRAMETIME;
 KPPart *AddPart(KPAddPart *part);
-extern "C" void PartStop_Flickerer(PART_s *part);
+extern void PartStop_Flickerer(PART_s *part);
 extern "C" void PartDraw_Flickerer(void);
 extern "C" void PartImpact_Brick(void);
 

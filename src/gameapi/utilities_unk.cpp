@@ -76,8 +76,8 @@ extern i32 GAMERAND;
 extern "C" void srand(unsigned int seed);
 void NuRandSeed(unsigned int seed);
 void DebrisSetSeed(i32 seed);
-void NuRandSetSeed(NURAND *rand, int seed);
-void NuPartSetSeed(i32 seed);
+void NuRandSetSeed(NURAND *rand, i32 seed);
+void NuPartSetSeed(u32 seed);
 
 // from saga legoapi/misc/utilities.cpp (srand48 on PC is srand)
 // FUNCTION: LEGOBATMAN 0x005ae190
@@ -494,9 +494,9 @@ void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
 }
 
 extern "C" {
-void NuMtxToQuat(NUMTX *m, NUQUAT *q);
-void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
-void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
+void NuMtxToQuat(numtx_s *m, nuquat_s *q);
+void NuQuatSlerp(nuquat_s *out, nuquat_s *from, nuquat_s *to, f32 t);
+void NuQuatToMtx(nuquat_s *quat, numtx_s *out);
 }
 
 // FUNCTION: LEGOBATMAN 0x005aef70

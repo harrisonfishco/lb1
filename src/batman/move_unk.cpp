@@ -8874,7 +8874,9 @@ extern u32 Unk0095f734;
 // GLOBAL: LEGOBATMAN 0x009371a0
 extern char Unk009371a0;
 void PlaySfx(char *name, nuvec_s *position);
-i32 FindGameMsgs(i32 type, i32 unused, i32 clear, i32 player, void *a, void *b);
+struct GAMEMESSAGE_s;
+i32 FindGameMsgs(i32 type, i32 unused, i32 clear, i32 player, GAMEMESSAGE_s *a,
+                 GAMEMESSAGE_s **b);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 a);
 void PartRandomizeSeedsUnk(char *p);
@@ -15620,7 +15622,7 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 i32 GCData_GetSfxId(i32 index);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 i32 RotDiff(u16 current, u16 target);
-GRAPPLE *DynamicGrapple_Attach(void *object, u8 value);
+GRAPPLE_s *DynamicGrapple_Attach(void *object, u8 value);
 i32 FUN_005de070(void *w, GameObject_s *o);
 
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
@@ -15815,7 +15817,7 @@ void Move_VEHICLE(GameObject_s *go) {
 void FUN_004be910(GameObject_s *o);
 void FUN_005f9b90(GameObject_s *o);
 void FUN_00631960(GameObject_s *o);
-void JumpCode(GameObject_s *o, u32 a, u32 b, i32 c, u32 d, u32 e, i32 f);
+void JumpCode(GameObject_s *o, i32 a, i32 b, u32 c, i32 d, i32 e, i32 f);
 void FUN_00645f20(void *w, GameObject_s *o);
 void FUN_006386f0(char *object, i32 flag);
 i32 NuAtan2D(f32 x, f32 z);

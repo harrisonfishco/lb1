@@ -12,7 +12,7 @@
 #include "../nu2api/numusic/debris_types.h"
 typedef struct debris_info_s debinftype;
 
-i32 LookupDebrisEffectPageIgnore(char *name, i32 page, i32 ignore);
+i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
 
 // from saga legoapi/render/fx/game_deb.cpp
 // FUNCTION: LEGOBATMAN 0x0055fd40

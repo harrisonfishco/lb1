@@ -135,11 +135,12 @@ __int64 PlayerItems_GetField64(char *p);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,
                                        nuvec_s *momentum, nuvec_s *delta,
-                                       i32 count, f32 duration, void *emitter,
-                                       void *particle, u16 priority, i8 flags);
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
-                                                  i32 count, f32 time, i32 a,
-                                                  i32 b, i32 c);
+                                       i32 count, f32 duration,
+                                       numtx_s *emitter, numtx_s *particle,
+                                       u16 priority, i8 flags);
+extern void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
+                                              i32 count, f32 time, i16 a, i16 b,
+                                              numtx_s *c);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 

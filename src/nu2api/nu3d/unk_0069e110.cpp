@@ -2289,7 +2289,7 @@ void PtrVecPushBack::push_back(int *const &val) {
   }
 }
 
-extern "C" i64 NuFileOpenSize(i32 id);
+extern i64 NuFileOpenSize(i32 id);
 int NuFileOpen(char *path, int mode);
 int NuFileRead(int file, void *buf, int size);
 void NuFileClose(int file);

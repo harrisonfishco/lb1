@@ -325,7 +325,7 @@ void Unk_SpecialDrawAtAlpha006edd70(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
-void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz,
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz,
                       f32 scale, f32 alpha, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x005ba620

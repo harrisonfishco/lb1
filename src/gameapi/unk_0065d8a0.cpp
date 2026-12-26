@@ -268,7 +268,7 @@ struct AIANTINODE;
 AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius);
 struct Unk00419830Vec;
 void *GetUnk00936168();
-Unk00419830Vec *GetUnk0093616cPtr();
+nuvec_s *GetUnk0093616cPtr(void);
 
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;

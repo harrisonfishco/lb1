@@ -180,7 +180,7 @@ void NuFileSetAppDirectory(char *dir) { strcpy(g_nuFileAppDirectory, dir); }
 void NuFileGetAppDirectory(char *dir) { strcpy(dir, g_nuFileAppDirectory); }
 
 // Expands a file name through the device layer (dst, src, size).
-void NuFileFormatName(char *dst, char *src, i32 size);
+i32 NuFileFormatName(char *dst, char *src, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x006e33b0
 void NuFileRename(char *to, char *from) {

@@ -346,7 +346,7 @@ extern f32 FRAMETIME;
 extern const f32 g_unk00944024;
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
-              u32 flags, i32 probe, i32 context);
+              i32 flags, i32 probe, i32 context);
 
 #define S g_unk009cce50[index]
 #define SOBJ ((Unk004f3070Obj *)S.obj)

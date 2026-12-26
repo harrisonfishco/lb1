@@ -56,8 +56,8 @@ f32 NuSinApproxRad_006657d0(f32 angle) {
 #define POW3(x) ((x) * POW2(x))
 #define POW4(x) (POW2(x) * POW2(x))
 #define POW5(x) (POW2(x) * POW3(x))
-extern "C" f32 NuFmin(f32 a, f32 b);
-extern "C" f32 NuFmax(f32 a, f32 b);
+extern f32 NuFmin(f32 a, f32 b);
+extern f32 NuFmax(f32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x006658a0
 f32 NuASinRad_006658a0(f32 sin) {

@@ -7310,7 +7310,8 @@ struct SOCKSYS_s {
   SOCK184_s *sock; // 0x00
 };
 
-void *FindSock(SOCKSYS_s *sys, char *name);
+struct SOCK_s;
+SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00450280
 void *Condition_PlayerInSockInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
@@ -7459,7 +7460,9 @@ f32 Condition_Freeplay(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return (f32)FreePlay;
 }
 
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
 // FUNCTION: LEGOBATMAN 0x004506d0
 f32 Condition_MissionMode(AISYS_s *sys, AISCRIPTPROCESS_s *process,

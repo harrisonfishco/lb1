@@ -1283,7 +1283,7 @@ i32 GetMenuID();
 i32 MenuAutosaveBusyCheck(void);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void EndChallenge(i32 mode, i32 b);
-i32 Mission_CurrentState(MISSIONSYS *ms);
+i32 Mission_CurrentState(MISSIONSYS_s *ms);
 void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b);
 void UpdateGameMessages(void);
 i32 qrand(void);

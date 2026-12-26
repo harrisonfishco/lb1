@@ -1266,8 +1266,7 @@ struct AreaGCDataView {
   char pad22c[0x240 - 0x22c];
 };
 
-extern "C" i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id,
-                           i32 *out_index);
+extern i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 // GLOBAL: LEGOBATMAN 0x00aca45c
 extern APICHARACTERMODELLIST_s Area_PlayerModelList[];
 // GLOBAL: LEGOBATMAN 0x00acb82c

@@ -361,7 +361,7 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
                            nugspline_s *spline, NUVEC *spline_offset,
                            i32 spline_mode, i32 creature_set,
                            PLAYERITEMTYPE_s *item);
-void KillGameObject(GameObject_s *object, i32 reason, i32 a);
+i32 KillGameObject(GameObject_s *object, i32 reason, i32 a);
 void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
                      AIPATHINFO *path_info, i32 set_on_surface);
 void InitPlayerAI(char *object);

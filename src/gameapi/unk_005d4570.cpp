@@ -504,7 +504,7 @@ struct Sel005d5150 {
 };
 extern char *Game_AreaSave;
 i32 Game_100PercentComplete();
-int CollectIDUnlocked(int);
+COLLECTID *CollectIDUnlocked(i32);
 int FUN_004e5a30();
 
 // FUNCTION: LEGOBATMAN 0x005d5150

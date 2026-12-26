@@ -28,8 +28,7 @@ extern u8 aicreature_sets_alive[16];
 void Detonate(nuvec_s *pos, i32 type, f32 scale);
 void AddMiscPickups(nuvec_s *pos, i32 player_id, i32 coins, i32 torpedoes,
                     i32 a);
-void StunGameObject(GameObject_s *target, GameObject_s *by, f32 time,
-                    i32 flags);
+i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 
 // Most actions inline this; some (Action_AddPartDebris) call the out-of-line
 // GetNamedGameObject at 0x44c930 instead.
@@ -3333,9 +3332,9 @@ struct GIZSPECIAL_s {
 // GLOBAL: LEGOBATMAN 0x00967aec
 extern i32 gizspecial_gizmotype_id;
 
-void GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
-void GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
-void GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
+i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
+i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
+i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00463060
 i32 Action_PlayGizSpecial(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -3434,7 +3433,7 @@ extern i32 force_gizmotype_id;
 i32 GizForce_Complete(GIZFORCE_s *force);
 
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
-              u16 flags, i32 probe, i32 context);
+              i32 flags, i32 probe, i32 context);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
@@ -4313,7 +4312,7 @@ struct CABLE_s {
 };
 
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
-                     i32 flags);
+                     u8 flags);
 
 // FUNCTION: LEGOBATMAN 0x0046c380
 i32 Action_ProbeDroid(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
@@ -6739,8 +6738,8 @@ i32 Action_RegisterTakeOverObject(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void PlayerItems_DropCurrentItem(GameObject_s *obj, i32 can_pickup_again,
-                                 nuvec_s *vel);
+i32 PlayerItems_DropCurrentItem(GameObject_s *obj, i32 can_pickup_again,
+                                nuvec_s *vel);
 
 // FUNCTION: LEGOBATMAN 0x00453900
 i32 Action_DropCurrentItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -6762,8 +6761,7 @@ i32 Action_DropCurrentItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-extern "C" void SuperCarry_Start(GameObject_s *obj, GIZMOBLOWUP_s *blowup,
-                                 i32 immediate);
+extern void SuperCarry_Start(GameObject_s *obj, void *blowup, i32 immediate);
 
 // GLOBAL: LEGOBATMAN 0x00960550
 extern i32 g_unk00960550;
@@ -12850,7 +12848,7 @@ struct DOOR_s {
 };
 
 DOOR_s *Door_FindByName(WORLDINFO_s *wi, char *name);
-void FUN_006158f0(WORLDINFO_s *wi, DOOR_s *door, i32 a, i32 b);
+void FUN_006158f0(WORLDINFO_s *wi, DOOR_s *door, GameObject_s *a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x008510a8
 extern const f64 g_unk008510a8;

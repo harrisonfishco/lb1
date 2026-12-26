@@ -1073,7 +1073,7 @@ i16 DefinedLocators_FindIX(char *name);
 f32 NuFParGetFloat(NUFPAR *parser);
 f32 Unk00620800(i32 angle);
 typedef struct nufpcomjmp_s NUFPCOMJMP;
-i32 NuFParPushCom(NUFPAR *parser, NUFPCOMJMP *commands);
+i32 NuFParPushCom(nufpar_s *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
@@ -3104,7 +3104,8 @@ void CC_scale(NUFPAR *parser) { g_unk00acb860->scale = NuFParGetFloat(parser); }
 
 i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
 
-void MakeLayerList_Name();
+struct CHARACTERMODEL_s;
+i32 MakeLayerList_Name(CHARACTERMODEL_s *, i16 *, u32);
 
 // FUNCTION: LEGOBATMAN 0x00620d00
 void CC_layer(NUFPAR *parser) {
