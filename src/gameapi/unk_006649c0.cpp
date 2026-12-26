@@ -29,7 +29,6 @@ void Unk_InlineUser_006649c0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-extern const f32 g_unk008510a4;
 extern u8 g_unk009605a4;
 extern i16 g_unk00961b0c;
 extern i32 g_unk00960eb4;
@@ -107,7 +106,7 @@ void Unk_00664c20(char *o, i32 a, i32 *p) {
     *(f32 *)(o + 0x988) = zero;
   }
   if (dur <= zero) {
-    *(f32 *)(o + 0x98c) = g_unk008510a4;
+    *(f32 *)(o + 0x98c) = 0.5f;
   }
   *(f32 *)(o + 0x998) = *(f32 *)(o + 0x98c);
   *(f32 *)(o + 0x970) = zero;
@@ -140,11 +139,6 @@ i32 FUN_00664d00(char *o) {
   return 0;
 }
 
-extern const f32 g_unk008510bc;
-extern const f32 g_unk00851af4;
-extern const f32 g_unk0085158c;
-extern const f32 g_unk008514cc;
-extern const f64 g_unk008510a8;
 extern GameObject_s *Player[8];
 void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
@@ -167,10 +161,9 @@ void FUN_00664e00(char *o) {
   f32 dist;
   char *pos;
   if (*(u8 *)(pl + 0x1fc) & 0x80) {
-    NuSoundAddRumble(**(nupad_s ***)(pl + 0x112c), g_unk00851af4, 0, 0.0f,
-                     g_unk008510bc);
+    NuSoundAddRumble(**(nupad_s ***)(pl + 0x112c), 0.2f, 0, 0.0f, 0.4f);
   }
-  GameCam_NewShake(0, 1.0f, g_unk0085158c, 1.0f);
+  GameCam_NewShake(0, 1.0f, 0.75f, 1.0f);
   GameCam_HitJudder();
   *(u32 *)(blowup + 0xa0) |= 0x800000;
   GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 0, -1, 0, 0, 0);
@@ -184,10 +177,10 @@ void FUN_00664e00(char *o) {
         dist = NuFabs(
             NuVecDist((nuvec_s *)(t + 0x80), (nuvec_s *)pos, (nuvec_s *)d));
         if (dist <
-            *(f32 *)((char *)*p + 0x1dc) + *(f32 *)(o + 0xe0) + g_unk008510a8) {
+            *(f32 *)((char *)*p + 0x1dc) + *(f32 *)(o + 0xe0) + (f64)0.1f) {
           ObjHitObj((GameObject_s *)pl, *p, 2, 0, 0, 1);
-          NewRumble((nupad_s *)(**(void ***)(pl + 0x112c)), g_unk008510a4, 0);
-          NewBuzz((nupad_s *)(**(void ***)(pl + 0x112c)), g_unk008514cc, 0);
+          NewRumble((nupad_s *)(**(void ***)(pl + 0x112c)), 0.5f, 0);
+          NewBuzz((nupad_s *)(**(void ***)(pl + 0x112c)), 0.1f, 0);
         }
       }
       p++;
@@ -239,7 +232,7 @@ void FUN_00664f90(char *o, f32 *m) {
   NuMtxPreRotateX((numtx_s *)m, (i32)((1.0f - t) * -30.0 * 65536.0 / 360.0));
   m[12] = t * (off[0] - pos[0]) + pos[0];
   m[13] = t * (off[1] - pos[1]) + pos[1] +
-          NuSinApprox((i32)(t * 32768.0)) * g_unk008510a8;
+          NuSinApprox((i32)(t * 32768.0)) * (f64)0.1f;
   m[14] = pos[2] + (off[2] - pos[2]) * t;
 }
 
@@ -280,8 +273,7 @@ void FUN_00665120(char *o) {
   Unk00665120Part part;
   char *p;
   if (*(u8 *)(o + 0x1fc) & 0x80) {
-    NuSoundAddRumble(**(nupad_s ***)(o + 0x112c), g_unk008514cc, 0, 0.0f,
-                     g_unk00851af4);
+    NuSoundAddRumble(**(nupad_s ***)(o + 0x112c), 0.1f, 0, 0.0f, 0.2f);
   }
   GameCam_HitJudder();
   FUN_00664f90(o, m);
@@ -326,14 +318,6 @@ void FUN_00665120(char *o) {
   PlayJumpSfx((GameObject_s *)o, 0);
 }
 
-// GLOBAL: LEGOBATMAN 0x00851120
-extern const f32 g_unk00851120;
-// GLOBAL: LEGOBATMAN 0x008510a4
-extern const f32 g_unk008510a4;
-// GLOBAL: LEGOBATMAN 0x008543e8
-extern const f64 g_unk008543e8;
-// GLOBAL: LEGOBATMAN 0x0086e9ec
-extern const f32 g_unk0086e9ec;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 struct WORLDINFO_s;
@@ -371,19 +355,19 @@ void FUN_00665380(GameObject_s *o_) {
       if (*(i32 *)(o + 0x9bc) != 0) {
         i32 ang;
         Hint_SetComplete(g_unk00960eb4);
-        GameCam_NewShake(0, g_unk0085158c, g_unk008510a4, g_unk00851120);
+        GameCam_NewShake(0, 0.75f, 0.5f, 2.0f);
         NuVecSub((nuvec_s *)v, (nuvec_s *)(*(char **)(o + 0x9bc) + 0x58),
                  (nuvec_s *)(o + 0x80));
         ang = NuAtan2D(v[0], v[2]);
         *(u16 *)(o + 0x5a) = ang;
         c[1] = c[0] = 0.0f;
-        c[2] = g_unk008543e8 - *(f32 *)(o + 0xac);
+        c[2] = (f64)-0.1f - *(f32 *)(o + 0xac);
         NuVecRotateY((nuvec_s *)c, (nuvec_s *)c, (u16)ang);
         NuVecAdd((nuvec_s *)c, (nuvec_s *)(*(char **)(o + 0x9bc) + 0x40),
                  (nuvec_s *)c);
         NuVecSub((nuvec_s *)v, (nuvec_s *)c, (nuvec_s *)(o + 0x80));
         v[1] = 0.0f;
-        NuVecScale((nuvec_s *)v, (nuvec_s *)v, g_unk0086e9ec);
+        NuVecScale((nuvec_s *)v, (nuvec_s *)v, 7.0f);
         *(Unk665380V3 *)(o + 0x68) = *(Unk665380V3 *)v;
       }
       if (*(u8 *)(o + 0x9d9) == 1) {

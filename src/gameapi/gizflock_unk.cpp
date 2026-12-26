@@ -1307,11 +1307,8 @@ void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00851344
-extern f32 g_unk00851344; // 1.0e9: "no hit" distance
-
 // Distance along dir d from o to the entry of a sphere at c (radius t, margin
-// x); g_unk00851344 when the ray points away or misses. original takes d/o in
+// x); 1e9f when the ray points away or misses. original takes d/o in
 // eax/ecx.
 // FUNCTION: LEGOBATMAN 0x006673f0
 static f32 FlockRaySphere_006673f0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
@@ -1335,7 +1332,7 @@ static f32 FlockRaySphere_006673f0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
       }
     }
   }
-  return g_unk00851344;
+  return 1e9f;
 }
 // FUNCTION: LEGOBATMAN 0x00667530
 static f32 FlockRayHit(f32 *q, f32 *p, f32 *d, f32 a, f32 x, f32 y) {
@@ -1353,7 +1350,7 @@ static f32 FlockRayHit(f32 *q, f32 *p, f32 *d, f32 a, f32 x, f32 y) {
     disc = FlockSq(b) - disc;
     return NuSqrtSafe(disc) - b;
   }
-  return g_unk00851344;
+  return 1e9f;
 }
 
 // Pushes pos back onto the sphere of radius a + b around center when it left
@@ -1410,11 +1407,11 @@ static f32 FlockRayCircle_00668f60(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
       }
     }
   }
-  return g_unk00851344;
+  return 1e9f;
 }
 
 // Far (exit) hit of a ray from o along d with the xz circle at c, for a point
-// o that lies inside radius t - x: g_unk00851344 otherwise. original takes
+// o that lies inside radius t - x: 1e9f otherwise. original takes
 // o/d in eax/edx.
 // FUNCTION: LEGOBATMAN 0x006690a0
 static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
@@ -1433,7 +1430,7 @@ static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
     disc = FlockSq(b) - disc;
     return NuSqrtSafe(disc) - b;
   }
-  return g_unk00851344;
+  return 1e9f;
 }
 
 static __inline void FlockSetX_00669500(nuvec_s *p, f64 x, const f32 *u) {
@@ -1478,7 +1475,7 @@ static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
     p.z += d.z;
     if ((-h.x > d.x && p.x < -h.x) || (d.x > h.x && p.x > h.x) ||
         (-h.z > d.z && p.z < -h.z) || (d.z > h.z && p.z > h.z)) {
-      return g_unk00851344;
+      return 1e9f;
     }
     if (u[0] > 0.0f) {
       if (d.x < 0.0f) {
@@ -1498,7 +1495,7 @@ static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
     f32 d_b = p.x * p.x + p.y * p.y + p.z * p.z;
     return d_a < d_b ? d_a : d_b;
   }
-  return g_unk00851344;
+  return 1e9f;
 }
 
 static __inline void FlockSetZ_00667aa0(nuvec_s *p, f64 z, const f32 *u) {
@@ -1588,7 +1585,7 @@ static void FUN_006691c0(f32 *q, f32 *p, f32 a, f32 b) {
 }
 
 // Squared distance along (u * len) from point a-b to the entry face of an
-// xz box of half extents ext[0..1] + margin; g_unk00851344 on a miss.
+// xz box of half extents ext[0..1] + margin; 1e9f on a miss.
 // original takes u/a/b in ecx/edx/esi.
 // FUNCTION: LEGOBATMAN 0x00669280
 static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
@@ -1609,7 +1606,7 @@ static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
     p.z += d.z;
     if ((-h.x > d.x && p.x < -h.x) || (d.x > h.x && p.x > h.x) ||
         (-h.z > d.z && p.z < -h.z) || (d.z > h.z && p.z > h.z)) {
-      return g_unk00851344;
+      return 1e9f;
     }
     if (u[0] > 0.0f) {
       if (d.x < 0.0f) {
@@ -1629,7 +1626,7 @@ static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
     f32 d_b = p.x * p.x + p.z * p.z;
     return d_a < d_b ? d_a : d_b;
   }
-  return g_unk00851344;
+  return 1e9f;
 }
 
 // Like FlockRayBox_00669280 but with a single entry face pick per axis, and a
@@ -1644,7 +1641,7 @@ static f32 FlockRayBox2_00669500(f32 *ext, f32 *b, f32 *a, f32 *u, f32 margin) {
   d.x = a[0] - b[0];
   d.z = a[2] - b[2];
   if (NuFabs(u[2] + u[0]) < (f64)0.0001f) {
-    return g_unk00851344;
+    return 1e9f;
   }
   if (u[0] < 0.0f) {
     FlockSetX_00669500(&p, -h.x - d.x, u);

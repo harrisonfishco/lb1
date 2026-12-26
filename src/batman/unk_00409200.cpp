@@ -350,8 +350,6 @@ extern i32 g_unk009604e4;
 extern i32 g_unk009604e8;
 // GLOBAL: LEGOBATMAN 0x00960558
 extern i32 LEGOCONTEXT_TECHNO;
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
 
 struct Object00409a20 { // size 0x1648
   u8 pad0[0x1fc];
@@ -652,7 +650,7 @@ void FUN_00409a20(char *sys) {
             FUN_004098e0((Gizmo004092e0 *)set->gizmos[index])) {
           u16 routes = set->locators[index].path_info.connection->route_mask;
           Locator00409a20 *locator = &set->locators[index];
-          f32 best_distance = g_unk00851344;
+          f32 best_distance = 1e9f;
           i32 best = -1;
           i32 object_index;
           if (routes != 0) {

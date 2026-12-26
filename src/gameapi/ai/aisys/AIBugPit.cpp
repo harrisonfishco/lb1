@@ -8981,11 +8981,9 @@ struct BugPitUnused {
   BugPitVec4 tmp;
 };
 
-extern const double g_unk_008510a8;
-
 // FUNCTION: LEGOBATMAN 0x006af920
 f32 FUN_006af920(f32 lo, f32 hi) {
-  f32 v = NuRandFloat() * (f32)(hi - lo + g_unk_008510a8) + lo;
+  f32 v = NuRandFloat() * (f32)(hi - lo + (f64)0.1f) + lo;
   v = v < lo ? lo : v;
   v = v > hi ? hi : v;
   return v;
@@ -9296,7 +9294,6 @@ void FUN_006b0560(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c) {
   FUN_006b02a0(out, (BugPitPoly4 *)arr + i - 1, t, c);
 }
 
-extern const f64 g_unk008510a8;
 void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 struct BugPitFrame {
@@ -9336,9 +9333,9 @@ int BugPitSeqFrame(BugPitSeq *p, f32 t, BugPitFrame *out, int c) {
   __declspec(align(16)) BugPitPoly4 a;
   BugPitPoly4 b;
   FUN_006b0560((BugPitLerpVec *)&a, (BugPitLerpVec *)p->field80,
-               (f32)(t - g_unk008510a8), p->count - 1, c);
+               (f32)(t - (f64)0.1f), p->count - 1, c);
   FUN_006b0560((BugPitLerpVec *)&b, (BugPitLerpVec *)p->field80,
-               (f32)(t + g_unk008510a8), p->count - 1, c);
+               (f32)(t + (f64)0.1f), p->count - 1, c);
   a.x = b.x - a.x;
   a.y = b.y - a.y;
   a.z = b.z - a.z;
@@ -15820,10 +15817,7 @@ struct BugPitProcOwner {
   Unk006b94c0Grid *cell_grid;
   Unk006b93a0Grid *grid;
 };
-extern const f64 g_unk00851018;
 
-// GLOBAL: LEGOBATMAN 0x00851130
-extern const f64 g_unk00851130;
 // GLOBAL: LEGOBATMAN 0x0099e2c4
 extern i32 g_unk0099e2c4;
 // GLOBAL: LEGOBATMAN 0x00867ec8
@@ -15832,7 +15826,7 @@ f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a);
 
 // FUN_006af920 inlined.
 static __forceinline f32 BugPitRandRange(f32 lo, f32 hi) {
-  f32 v = NuRandFloat() * (f32)(hi - lo + g_unk_008510a8) + lo;
+  f32 v = NuRandFloat() * (f32)(hi - lo + (f64)0.1f) + lo;
   v = v < lo ? lo : v;
   v = v > hi ? hi : v;
   return v;
@@ -15941,7 +15935,7 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
         }
       }
     }
-    f32 half = o->cell_grid->cellSize * g_unk00851018;
+    f32 half = o->cell_grid->cellSize * 0.5;
     f32 rz = FUN_006af920(-half, half);
     f32 rx = FUN_006af920(-half, half);
     if (pick == -1 && n != 0) {
@@ -15956,13 +15950,13 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
       f32 *c = (f32 *)cells[pick];
       AIVec tmp;
       tmp.x = c[0] + rx;
-      tmp.y = c[1] + g_unk00851130;
+      tmp.y = c[1] + 0.0;
       tmp.z = c[2] + rz;
       BugPitCopyVec(p, tmp);
     } else {
       AIVec tmp;
       tmp.x = x + rx;
-      tmp.y = y + g_unk00851130;
+      tmp.y = y + 0.0;
       tmp.z = z + rz;
       BugPitCopyVec(p, tmp);
     }
@@ -16050,7 +16044,7 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
   AIVec p;
   do {
     f32 hi = r;
-    r = (f32)(r * g_unk00851018);
+    r = (f32)(r * 0.5);
     AIVec rnd;
     rnd.x = FUN_006af920(-hi, hi);
     rnd.y = 0.0f;

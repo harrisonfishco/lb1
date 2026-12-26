@@ -980,7 +980,6 @@ struct CutLocAni3Ref {
 struct CutAngVec3 {
   i32 x, y, z;
 };
-extern f64 AIPathAngularScale;
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
                                        char *curve_mask);
 void NuMtxSetRotateXYZUnk(numtx_s *m, CutAngVec3 *a);
@@ -995,9 +994,9 @@ f32 *PCCutLocatorAni3(CutLocAni3Ref *locator, numtx_s *matrix, f32 frame) {
     rotation.x = values[3];
     rotation.y = values[4];
     rotation.z = values[5];
-    angle.x = (i32)(rotation.x * AIPathAngularScale);
-    angle.y = (i32)(rotation.y * AIPathAngularScale);
-    angle.z = (i32)(rotation.z * AIPathAngularScale);
+    angle.x = (i32)(rotation.x * (f64)10430.378f);
+    angle.y = (i32)(rotation.y * (f64)10430.378f);
+    angle.z = (i32)(rotation.z * (f64)10430.378f);
     NuMtxSetRotateXYZUnk(matrix, &angle);
   } else {
     NuMtxSetIdentity(matrix);
@@ -1048,9 +1047,9 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix,
       rotation.z = types[5] == 0
                        ? curves[5].constant
                        : NuAnimCurve2CalcValEx(&curves[5], time, (types)[5]);
-      angle.x = (i32)(rotation.x * AIPathAngularScale);
-      angle.y = (i32)(rotation.y * AIPathAngularScale);
-      angle.z = (i32)(rotation.z * AIPathAngularScale);
+      angle.x = (i32)(rotation.x * (f64)10430.378f);
+      angle.y = (i32)(rotation.y * (f64)10430.378f);
+      angle.z = (i32)(rotation.z * (f64)10430.378f);
       NuMtxSetRotateXYZUnk(matrix, &angle);
     } else {
       NuMtxSetIdentity(matrix);
@@ -1977,9 +1976,9 @@ void PCCutRigidAni3(CutRigAni3Ref *rigid, f32 frame, numtx_s *matrix) {
     rotation.x = values[3];
     rotation.y = values[4];
     rotation.z = values[5];
-    angle.x = (i32)(rotation.x * AIPathAngularScale);
-    angle.y = (i32)(rotation.y * AIPathAngularScale);
-    angle.z = (i32)(rotation.z * AIPathAngularScale);
+    angle.x = (i32)(rotation.x * (f64)10430.378f);
+    angle.y = (i32)(rotation.y * (f64)10430.378f);
+    angle.z = (i32)(rotation.z * (f64)10430.378f);
     NuMtxSetRotateXYZUnk(matrix, &angle);
   } else {
     NuMtxSetIdentity(matrix);
@@ -2031,9 +2030,9 @@ void NuGCutRigidCalcMtx(CUT_LOAD_RIGID *rigid, f32 frame, NUMTX *matrix) {
                    ? curves[5].constant
                    : NuAnimCurve2CalcValEx(&curves[5], &time, (types)[5]);
       CutAngVec3 angle;
-      angle.x = (i32)(rx * AIPathAngularScale);
-      angle.y = (i32)(ry * AIPathAngularScale);
-      angle.z = (i32)(rz * AIPathAngularScale);
+      angle.x = (i32)(rx * (f64)10430.378f);
+      angle.y = (i32)(ry * (f64)10430.378f);
+      angle.z = (i32)(rz * (f64)10430.378f);
       NuMtxSetRotateXYZUnk(matrix, &angle);
     } else {
       NuMtxSetIdentity(matrix);
@@ -2383,13 +2382,12 @@ struct Ani3CurveView {
   char pad0[0x2c];
   i16 *curve_types;
 };
-extern f64 g_unk00851018;
 
 // FUNCTION: LEGOBATMAN 0x006cbe80
 i32 PCCutAni3CurveInteger(Ani3CurveView *animation, f32 *values, i32 index) {
   if (animation->curve_types[index] != 10) {
-    return (i32)(values[index] < 0.0f ? values[index] - g_unk00851018
-                                      : values[index] + g_unk00851018);
+    return (i32)(values[index] < 0.0f ? values[index] - 0.5
+                                      : values[index] + 0.5);
   }
   i32 raw;
   memcpy(&raw, &values[index], sizeof(raw));
@@ -2446,9 +2444,9 @@ void PCCutCharacterAni3(CUT_CHARACTER_ANIMATION *character, f32 frame,
     }
   }
   if (flags & 1) {
-    angle.x = (i32)(values[3] * AIPathAngularScale);
-    angle.y = (i32)(values[4] * AIPathAngularScale);
-    angle.z = (i32)(values[5] * AIPathAngularScale);
+    angle.x = (i32)(values[3] * (f64)10430.378f);
+    angle.y = (i32)(values[4] * (f64)10430.378f);
+    angle.z = (i32)(values[5] * (f64)10430.378f);
     NuMtxSetRotateXYZUnk(matrix, &angle);
   } else {
     NuMtxSetIdentity(matrix);
@@ -2562,9 +2560,9 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
       rotation.z = types[5] == 0
                        ? curves[5].constant
                        : NuAnimCurve2CalcValEx(&curves[5], &time, (types)[5]);
-      angle.x = (i32)(rotation.x * AIPathAngularScale);
-      angle.y = (i32)(rotation.y * AIPathAngularScale);
-      angle.z = (i32)(rotation.z * AIPathAngularScale);
+      angle.x = (i32)(rotation.x * (f64)10430.378f);
+      angle.y = (i32)(rotation.y * (f64)10430.378f);
+      angle.z = (i32)(rotation.z * (f64)10430.378f);
       NuMtxSetRotateXYZUnk(matrix, &angle);
     } else {
       NuMtxSetIdentity(matrix);

@@ -573,7 +573,9 @@ extern "C" i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
 
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00691710
-f32 NuAtan2(f32 x, f32 y) { return (f32)(NuAtan2D(x, y) * PCAtan2RadianScale); }
+f32 NuAtan2(f32 x, f32 y) {
+  return (f32)(NuAtan2D(x, y) * 9.58738019107841e-5);
+}
 
 i32 NuPlnLine(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out);
 

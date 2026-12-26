@@ -123,7 +123,6 @@ extern i32 g_unk00965484;
 extern i32 g_unk00ab3648;
 extern char *g_unk00ab364c;
 extern f32 g_unk00965488;
-extern const f32 g_unk0086e0c8;
 extern char *Player[];
 
 // GLOBAL: LEGOBATMAN 0x00960544
@@ -179,7 +178,7 @@ i32 Tag_FindGameObject_TOGGLE(char *obj) {
 char *Tag_FindGameObject_TRANSFER(char *me) {
   f32 dist2;
   if (g_unk0096058c != -1 && *(i8 *)(me + 0x9db) == g_unk0096058c) {
-    dist2 = g_unk0086e0c8;
+    dist2 = 1.44f;
   } else {
     dist2 = g_unk00965488 * g_unk00965488;
   }

@@ -1482,8 +1482,6 @@ struct Unk004870b0Obj {
   char pad0[0x28];
   Unk004870b0Inner *inner;
 };
-extern f32 g_unk00851344;
-extern f32 g_unk008515ec;
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 
 void GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *centre,
@@ -1620,8 +1618,8 @@ void GizForce_PlayBackwards(GIZFORCE_s *force) {
 // FUNCTION: LEGOBATMAN 0x004870b0
 static f32 GizForce_GetHeight(Unk004870b0Obj *o) {
   if (o != 0 && o->inner != 0) {
-    f32 lo = g_unk00851344;
-    f32 hi = g_unk008515ec;
+    f32 lo = 1e9f;
+    f32 hi = -1e9f;
     for (Unk004870b0Node *n = o->inner->list; n != 0; n = n->next) {
       nuvec_s mn, mx;
       NuSpecialGetBounds(n->special, &mn, &mx);
@@ -2112,7 +2110,6 @@ struct Unk487ca0Player {
   char pad1fd[0x112c - 0x1fd];
   Unk487ca0Pad *pads;
 };
-extern const f32 g_unk008514cc;
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type, nuvec_s *pos);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
@@ -2134,7 +2131,7 @@ static i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world,
     if (player_index != -1) {
       player = (Unk487ca0Player *)Player[player_index];
       if ((player->flags & 0x80) != 0) {
-        NewBuzz(player->pads->pad, g_unk008514cc, 0);
+        NewBuzz(player->pads->pad, 0.1f, 0);
       }
     }
     return 1;
@@ -2162,7 +2159,7 @@ static i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world,
     if (player_index != -1) {
       player = (Unk487ca0Player *)Player[player_index];
       if ((player->flags & 0x80) != 0) {
-        NewBuzz(player->pads->pad, g_unk008514cc, 0);
+        NewBuzz(player->pads->pad, 0.1f, 0);
       }
     }
     return 1;
@@ -2574,8 +2571,6 @@ struct GizForceDebrisSys {
 };
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s g_unk0095fd20;
-// GLOBAL: LEGOBATMAN 0x00852224
-extern const f32 g_unk00852224;
 
 i32 qrand(void);
 i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
@@ -2829,7 +2824,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
           NuVecRotateX(&direction, &g_unk0095fd20, force->s8c);
           NuVecRotateY(&direction, &direction, force->s8e);
           AddPickups(force->score, hearts, 0, 0, &position, &direction, 2.0f,
-                     -1, force->f9c, g_unk00852224, NULL, 1, 0);
+                     -1, force->f9c, 2000000.0f, NULL, 1, 0);
           force->flags |= 0x200;
         }
         force->flags |= 0x4000;
@@ -2996,8 +2991,6 @@ struct Unk489c60Pool {
 extern Unk489c60Target g_unk009c71c0[];
 // GLOBAL: LEGOBATMAN 0x00a9606c
 extern i32 g_unk00a9606c;
-// GLOBAL: LEGOBATMAN 0x00851130
-extern const f64 g_unk00851130;
 // GLOBAL: LEGOBATMAN 0x009370c0
 extern CHEAT_s g_unk009370c0;
 
@@ -3086,7 +3079,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
         draw_position = NuSpecialGetDrawPos(&animation->special);
         distance =
             NuVecDistSqr(draw_position, &object->collision_position, &delta);
-        if (delta.x * facing.x + delta.z * facing.z < g_unk00851130) {
+        if (delta.x * facing.x + delta.z * facing.z < 0.0) {
           continue;
         }
         g_unk009c71c0[count].distance = distance;
@@ -3097,7 +3090,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
         ++count;
       }
     } else {
-      if (delta.x * facing.x + delta.z * facing.z < g_unk00851130) {
+      if (delta.x * facing.x + delta.z * facing.z < 0.0) {
         continue;
       }
       g_unk009c71c0[count].distance = distance;

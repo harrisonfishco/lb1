@@ -406,7 +406,6 @@ struct Unk5fd7a0World {
   Unk5fd7a0Ent *ents;
   i32 count;
 };
-extern f64 g_unk00851338;
 
 extern i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e);
 
@@ -463,7 +462,7 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
             continue;
           }
           i32 other = k != 0;
-          if (e->lim[other] != g_unk00851338) {
+          if (e->lim[other] != 2000000.0) {
             v.y = e->lim[other];
           } else {
             v.y = e->pos[k * 3 + 1];
@@ -1095,8 +1094,6 @@ struct HINT_s {
 };
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00851120
-extern f32 g_unk00851120;
 i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
                         float *distance_squared);
 
@@ -1126,7 +1123,7 @@ i32 ZipUps_UpdateHint(HINT_s *hint) {
         }
       }
     } else if ((ZipUp_State->flags & 2) && zipup->active) {
-      if (ActivePlayerInRange(&zipup->lower_position, g_unk00851120, NULL))
+      if (ActivePlayerInRange(&zipup->lower_position, 2.0f, NULL))
         return 1;
     }
   }

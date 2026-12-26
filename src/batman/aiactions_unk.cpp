@@ -650,8 +650,6 @@ extern u32 g_unk0095f72c;
 extern f32 direction_scale;
 
 i32 SuperCarry_Carrying(GameObject_s *object);
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344; // nearest-player start distance
 
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
@@ -1022,7 +1020,7 @@ i32 Action_SetOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     } else if (NuStrIStr(args[i], "opponent=nearest_enemy") != NULL) {
       obj->opponent = NULL;
     } else if (NuStrIStr(args[i], "opponent=nearest_player") != NULL) {
-      f32 best = g_unk00851344;
+      f32 best = 1e9f;
       GameObject_s *nearest = NULL;
       for (i32 j = 0; j < 8; j++) {
         GameObject_s *player = Player[j];
@@ -3150,7 +3148,7 @@ static Unk00461f70Node *Unk_00461f70(Unk00461f70Path *path, i32 index,
   }
   if (node != NULL && (node->flags & 1))
     return node;
-  *distance = g_unk00851344;
+  *distance = 1e9f;
   return NULL;
 }
 
@@ -6211,7 +6209,7 @@ i32 Action_ForcePush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           return 1;
       } else if (NuStrICmp(args[i], "target=nearestplayer") == 0) {
         GameObject_s *nearest = NULL;
-        f32 best = g_unk00851344;
+        f32 best = 1e9f;
         i32 j;
         for (j = 0; j < 2; j++) {
           if (Player[j] != NULL && (Player[j]->b1fc & 0x80)) {
@@ -6226,7 +6224,7 @@ i32 Action_ForcePush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           process->action_data_3 = nearest;
       } else if (NuStrICmp(args[i], "target=nearestparty") == 0) {
         GameObject_s *nearest = NULL;
-        f32 best = g_unk00851344;
+        f32 best = 1e9f;
         i32 j;
         for (j = 0; j < 8; j++) {
           if (Player[j] != NULL) {
@@ -6766,7 +6764,7 @@ i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                       AIPACKET_s *packet, char **args, int argc, int flags,
                       f32 time) {
   f32 maxrange = 0.0f;
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   i32 release_blowup = 0;
   i32 instant = 0;
   i32 nearest = 0;
@@ -7983,7 +7981,7 @@ i32 Unk00471d90(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
               }
             } else if (NuStrIStr(args[i], "nearest_player") != 0) {
               GameObject_s *nearest = 0;
-              best = g_unk00851344;
+              best = 1e9f;
               GameObject_s **pp = &Player[0];
               do {
                 GameObject_s *player = *pp;
@@ -9809,7 +9807,6 @@ i32 Batman_Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 extern "C++" void InitSurfaceInfo(GameObject_s *obj);
 extern "C++" i32 SetObjOnSurface(struct Unk5f8e80View *o, i32 mode);
 void SetWeaponOut(GameObject_s *object);
-extern f64 g_unk00851018;
 
 // FUNCTION: LEGOBATMAN 0x004741c0
 i32 Action_ZipDown(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
@@ -9854,7 +9851,7 @@ i32 Action_ZipDown(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
       obj->velocity = v000;
       if (!(fall_chance > 0.0f) || !(NuRandFloat() < fall_chance)) {
         *(nuvec_s *)((u8 *)obj + 0x94c) = obj->position;
-        *(f32 *)((u8 *)obj + 0x950) += g_unk00851018;
+        *(f32 *)((u8 *)obj + 0x950) += 0.5;
         obj->b9db = 0x35;
         obj->s9d0 = 0x2a;
         SetWeaponOut(obj);
@@ -12817,8 +12814,6 @@ struct DOOR_s {
 DOOR_s *Door_FindByName(WORLDINFO_s *wi, char *name);
 void FUN_006158f0(WORLDINFO_s *wi, DOOR_s *door, GameObject_s *a, i32 b);
 
-// GLOBAL: LEGOBATMAN 0x008510a8
-extern const f64 g_unk008510a8;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void TakeOverGameObject(GameObject_s *obj, GameObject_s *target, i32 a, i32 b);
 
@@ -12840,7 +12835,7 @@ i32 Unk00475500(i32 a, i32 b, AIPACKET_s *packet) {
           radius = *(f32 *)((u8 *)other + 0x3b0);
           if (*(f32 *)((u8 *)player + 0x3b0) > radius)
             radius = *(f32 *)((u8 *)player + 0x3b0);
-          limit = radius + radius + *(f32 *)((u8 *)obj + 0x3b0) + g_unk008510a8;
+          limit = radius + radius + *(f32 *)((u8 *)obj + 0x3b0) + (f64)0.1f;
           FollowAPIObject((Unk_AIPacketObj *)obj, other, 0, 0.0f);
           if (NuVecXZDistSqr(&packet->pos14c, &other->v80, NULL) <
               limit * limit) {

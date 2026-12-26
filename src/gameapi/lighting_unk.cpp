@@ -509,7 +509,6 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern i32 FUN_00703d20(void *a, nuvec_s *b, nuvec_s *c, nuvec_s *d);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-extern f32 g_unk00850fac;
 
 // FUNCTION: LEGOBATMAN 0x0063e5d0
 void LightGameObject(LgoObj *object, void *set) {
@@ -541,35 +540,29 @@ void LightGameObject(LgoObj *object, void *set) {
     object->st_ambient = object->pk_ambient;
   } else {
     object->st_ambient.x =
-        SeekValF(object->st_ambient.x, object->pk_ambient.x, g_unk00850fac);
+        SeekValF(object->st_ambient.x, object->pk_ambient.x, 5.0f);
     object->st_ambient.y =
-        SeekValF(object->st_ambient.y, object->pk_ambient.y, g_unk00850fac);
+        SeekValF(object->st_ambient.y, object->pk_ambient.y, 5.0f);
     object->st_ambient.z =
-        SeekValF(object->st_ambient.z, object->pk_ambient.z, g_unk00850fac);
+        SeekValF(object->st_ambient.z, object->pk_ambient.z, 5.0f);
   }
   for (index = 0; index < 3; ++index) {
     if (object->flags & 0x800) {
       object->st_intensity[index] = object->pk_intensity[index];
       object->st_direction[index] = object->pk_direction[index];
     } else {
-      object->st_intensity[index].x =
-          SeekValF(object->st_intensity[index].x, object->pk_intensity[index].x,
-                   g_unk00850fac);
-      object->st_intensity[index].y =
-          SeekValF(object->st_intensity[index].y, object->pk_intensity[index].y,
-                   g_unk00850fac);
-      object->st_intensity[index].z =
-          SeekValF(object->st_intensity[index].z, object->pk_intensity[index].z,
-                   g_unk00850fac);
-      object->st_direction[index].x =
-          SeekValF(object->st_direction[index].x, object->pk_direction[index].x,
-                   g_unk00850fac);
-      object->st_direction[index].y =
-          SeekValF(object->st_direction[index].y, object->pk_direction[index].y,
-                   g_unk00850fac);
-      object->st_direction[index].z =
-          SeekValF(object->st_direction[index].z, object->pk_direction[index].z,
-                   g_unk00850fac);
+      object->st_intensity[index].x = SeekValF(
+          object->st_intensity[index].x, object->pk_intensity[index].x, 5.0f);
+      object->st_intensity[index].y = SeekValF(
+          object->st_intensity[index].y, object->pk_intensity[index].y, 5.0f);
+      object->st_intensity[index].z = SeekValF(
+          object->st_intensity[index].z, object->pk_intensity[index].z, 5.0f);
+      object->st_direction[index].x = SeekValF(
+          object->st_direction[index].x, object->pk_direction[index].x, 5.0f);
+      object->st_direction[index].y = SeekValF(
+          object->st_direction[index].y, object->pk_direction[index].y, 5.0f);
+      object->st_direction[index].z = SeekValF(
+          object->st_direction[index].z, object->pk_direction[index].z, 5.0f);
     }
     if (object->st_direction[index].x != 0.0f ||
         object->st_direction[index].y != 0.0f ||
@@ -843,8 +836,6 @@ extern f32 g_unk00ad7560;
 // GLOBAL: LEGOBATMAN 0x00ad7510
 extern nuvec_s g_unk00ad7510;
 
-// GLOBAL: LEGOBATMAN 0x00869e68
-extern f32 g_unk00869e68;
 // GLOBAL: LEGOBATMAN 0x0086e14c
 static const f32 g_unk0086e14c = 22.0f;
 // GLOBAL: LEGOBATMAN 0x008515b0
@@ -867,7 +858,7 @@ void FUN_0063f0f0(void) {
         g_unk00ad0bd4 = g_unk00a97c40;
         g_unk00ad0bc8 = 0;
       }
-      target = g_unk009c5828 != 0 ? g_unk00869e68 : g_unk00a97c40;
+      target = g_unk009c5828 != 0 ? 23.0f : g_unk00a97c40;
       g_unk00ad0bd4 = (target - g_unk00ad0bd4) * 0.00390625 + g_unk00ad0bd4;
       if (g_unk00ad0bd4 > 0.0f && g_unk00ad0bd4 < g_unk0086e14c) {
         blk.f3 = NuVecDist((nuvec_s *)((char *)g_unk0095f624 + 0x11c), &pos, 0);
@@ -2338,14 +2329,8 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   return 1;
 }
 
-// GLOBAL: LEGOBATMAN 0x00864eb0
-extern f32 g_unk00864eb0;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern f32 g_unk0095fd2c[3];
-// GLOBAL: LEGOBATMAN 0x008513a0
-extern f64 g_unk008513a0;
-// GLOBAL: LEGOBATMAN 0x00851130
-extern f64 g_unk00851130;
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 
@@ -2359,7 +2344,7 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
   nuvec_s rot;
   char *e;
   i32 i;
-  res.best = g_unk00864eb0;
+  res.best = 100000.0f;
   NuVecRotateY(&rot, (nuvec_s *)g_unk0095fd2c, OF(obj, u16, 0x5a));
   e = OF(w, char *, 0x5230);
   i = 0;
@@ -2393,9 +2378,9 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
           f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
                                (nuvec_s *)((char *)obj + 0x80), &dv);
           if (d < res.best) {
-            f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + g_unk008513a0;
+            f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
             if (d < r * r) {
-              if (dv.x * rot.x + dv.z * rot.z > g_unk00851130) {
+              if (dv.x * rot.x + dv.z * rot.z > 0.0) {
                 res.best = d;
                 res.found = e;
               } else if ((OF(e, u8, 0xa8) & 4) != 0) {
@@ -2423,8 +2408,8 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
         f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
                              (nuvec_s *)((char *)obj + 0x80), &dv);
         if (d < res.best) {
-          f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + g_unk008513a0;
-          if (d < r * r && rot.z * dv.z + rot.x * dv.x > g_unk00851130) {
+          f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
+          if (d < r * r && rot.z * dv.z + rot.x * dv.x > 0.0) {
             res.found = e;
           }
         }

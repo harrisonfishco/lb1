@@ -201,13 +201,10 @@ extern WORLDINFO_s *WORLD;
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
-
 // FUNCTION: LEGOBATMAN 0x00676580
 PuzzleItemView0094 *FUN_00676580(PuzzleWorldInfoView *info, nuvec_s *pos,
                                  f32 *dist_out, nuvec_s *pos_out) {
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   PuzzleItemView0094 *found = 0;
   if (info->puzzle == 0 || info->puzzle->items == 0) {
     return 0;
@@ -1268,8 +1265,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 extern "C" nuvec_s ShadNorm;
 extern f32 g_unk009ca98c;
-extern const f64 g_unk00851338;
-extern const f64 g_unk00851370;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -1304,8 +1299,8 @@ void Puzzle_InitShadow(PUZZLE *puzzle) {
   NewTerrPlatformsOff();
   f32 h = GameShadow(0, &v->v34, g_unk009ca98c, -1);
   v->v34.y = h;
-  if (h != g_unk00851338) {
-    v->v34.y = h + g_unk00851370;
+  if (h != 2000000.0) {
+    v->v34.y = h + (f64)0.005f;
     FindAnglesZX(&ShadNorm, &v->s5e, &v->s60);
   }
   *(u16 *)((u8 *)puzzle + 0x54) &= 0x3fdb;

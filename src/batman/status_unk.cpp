@@ -985,7 +985,6 @@ struct Unk0064cdd0Entry;
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src);
 extern char dat_0093d7b0[];
 extern char dat_009c621c[];
-extern f32 flt_00851120;
 
 struct Unk4818e0Player {
   char pad0[0xb2];
@@ -1002,7 +1001,6 @@ struct Unk4818e0State {
   f32 t;
   f32 limit;
 };
-extern f32 flt_0085898c;
 i32 MenuAutosaveBusyCheck(void);
 i32 TriggerAutoSave(void);
 void Text_Nop(void);
@@ -1181,7 +1179,7 @@ void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
   case 0:
     s->state = 1;
     s->t = 0.0f;
-    s->limit = flt_0085898c;
+    s->limit = 0.5f;
     return;
   case 1:
     x = dt + s->t;
@@ -1258,7 +1256,7 @@ i32 FUN_0064f480(Unk0064f480Obj *o);
 void FUN_00481af0(void) {
   u32 buf[12];
   memset(buf, 0, sizeof(buf));
-  *(f32 *)&buf[8] = flt_00851120;
+  *(f32 *)&buf[8] = 2.0f;
   buf[0] = (u32)dat_009c621c;
   buf[1] = (u32)FUN_004787b0;
   buf[3] = (u32)FUN_004787a0;

@@ -397,7 +397,6 @@ struct StreamState00ab39d0 {
 // GLOBAL: LEGOBATMAN 0x00ab39d0
 extern StreamState00ab39d0 g_unk00ab39d0;
 extern char *LDataList;
-extern f64 g_unk0086a218, g_unk0086a208, g_unk0085c9d8;
 
 // FUNCTION: LEGOBATMAN 0x005c8670
 void LevelStreaming_DrawDebugText(int idx, float time) {
@@ -413,15 +412,14 @@ void LevelStreaming_DrawDebugText(int idx, float time) {
       r = 0;
       g = 0xff;
     }
-    Text3D(
-        buf,
-        (f32)NuSinApprox(
-            (u16)(i32)(NuFmod(time, 0.479f) / g_unk0086a208 * 65536.0)) *
-            g_unk0085c9d8,
-        NuSinApprox((u16)(i32)(NuFmod(time, 0.43f) / g_unk0086a218 * 65536.0)) *
-                g_unk0085c9d8 -
-            STATSPOSY,
-        1.0f, 0.3f, 0.3f, 0.3f, 0, r, g, 0);
+    Text3D(buf,
+           (f32)NuSinApprox(
+               (u16)(i32)(NuFmod(time, 0.479f) / (f64)0.479f * 65536.0)) *
+               (f64)0.035f,
+           NuSinApprox((u16)(i32)(NuFmod(time, 0.43f) / (f64)0.43f * 65536.0)) *
+                   (f64)0.035f -
+               STATSPOSY,
+           1.0f, 0.3f, 0.3f, 0.3f, 0, r, g, 0);
   }
 }
 
@@ -469,11 +467,11 @@ void LevelStreaming_DrawDebugDestination(WorldView005c9920 *world) {
         NuSPrintf(buf, "''%s''", LDataList + idx * 0x150 + 0x40);
         Text3D(buf,
                (f32)NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff0, 0.479f) /
-                                           g_unk0086a208 * 65536.0)) *
-                   g_unk0085c9d8,
+                                           (f64)0.479f * 65536.0)) *
+                   (f64)0.035f,
                NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff0, 0.43f) /
-                                      g_unk0086a218 * 65536.0)) *
-                       g_unk0085c9d8 -
+                                      (f64)0.43f * 65536.0)) *
+                       (f64)0.035f -
                    STATSPOSY,
                1.0f, 0.3f, 0.3f, 0.3f, 0, 0xff, 0xff, 0xff);
       }

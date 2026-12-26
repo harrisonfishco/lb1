@@ -974,16 +974,6 @@ extern f32 g_unk0093fa14;
 extern f32 g_unk0093fa18;
 // GLOBAL: LEGOBATMAN 0x0093fa1c
 extern i32 g_unk0093fa1c;
-// GLOBAL: LEGOBATMAN 0x0085158c
-extern const f32 g_unk0085158c;
-// GLOBAL: LEGOBATMAN 0x008510e8
-extern const f64 g_unk008510e8;
-// GLOBAL: LEGOBATMAN 0x0085948c
-extern const f32 g_unk0085948c;
-// GLOBAL: LEGOBATMAN 0x0085aa44
-extern const f32 g_unk0085aa44;
-// GLOBAL: LEGOBATMAN 0x0085aa48
-extern const f32 g_unk0085aa48;
 
 // FUNCTION: LEGOBATMAN 0x004a7e70
 static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
@@ -1000,13 +990,13 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
   if (fade > 0.0f && (u16)d->first_line != 0xffff && TTab[d->first_line] != 0) {
     i32 prev = g_unk009ca15c;
     i32 total = 0;
-    i32 blink = NuFmod(clock, g_unk0085158c) <= g_unk008510e8 ? 1 : 0;
+    i32 blink = NuFmod(clock, 0.75f) <= (f64)0.4f ? 1 : 0;
     if (g_unk009ca968 == 0 && g_unk0093fa60 != -1) {
       if (blink == 0)
         return;
-      SmartTextEx(cursor, g_unk0085aa44, g_unk0085aa48, 1.0f, g_unk0093fa58,
-                  g_unk0093fa58, g_unk0093fa58, 3, 0xff, 0xff, 0xff,
-                  g_unk0085948c, g_unk0093fa50, 0, 0, (u8)(fade * 128.0));
+      SmartTextEx(cursor, -0.85f, 0.85f, 1.0f, g_unk0093fa58, g_unk0093fa58,
+                  g_unk0093fa58, 3, 0xff, 0xff, 0xff, 1.2f, g_unk0093fa50, 0, 0,
+                  (u8)(fade * 128.0));
       return;
     }
     i32 lens[3];
@@ -1021,13 +1011,13 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
     } else if (g_unk0093fa5c != 0) {
       PlaySfx(g_unk0093fa5c, 0);
     }
-    f32 y = g_unk0085aa48;
+    f32 y = 0.85f;
     i32 remaining = shown;
     for (i32 i = 0; i < d->line_count && remaining > 0; i++) {
-      SmartTextExLimit(TTab[d->first_line + i], g_unk0085aa44, y, 1.0f,
-                       g_unk0093fa58, g_unk0093fa58, g_unk0093fa58, 3, 0xff,
-                       0xff, 0xff, g_unk0085948c, g_unk0093fa50, box, 0,
-                       (u8)(fade * 128.0), remaining, (u8)(blink ? '_' : ' '));
+      SmartTextExLimit(TTab[d->first_line + i], -0.85f, y, 1.0f, g_unk0093fa58,
+                       g_unk0093fa58, g_unk0093fa58, 3, 0xff, 0xff, 0xff, 1.2f,
+                       g_unk0093fa50, box, 0, (u8)(fade * 128.0), remaining,
+                       (u8)(blink ? '_' : ' '));
       remaining -= lens[i];
       y = y - (box[5] + 0.08f);
     }

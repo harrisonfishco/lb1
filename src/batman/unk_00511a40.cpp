@@ -62,8 +62,6 @@ void Unk00511aa0::Init(Unk00511aa0Arena *arena, i32 n, u32 value) {
 }
 
 extern const f64 g_unk00851130;
-extern const f64 g_unk00851088;
-extern const f32 g_unk00859ad4;
 extern const f32 g_unk00945a0c;
 extern const f32 g_unk00945a08;
 f32 SeekValF(f32 current, f32 target, f32 step);
@@ -93,7 +91,7 @@ struct Unk00511b40 {
 // FUNCTION: LEGOBATMAN 0x00511b40
 void Unk00511b40::Update(f32 dt) {
   for (i32 i = 0; i < count; i++) {
-    fvals[i] = SeekValF(fvals[i], i == f20 ? g_unk00859ad4 : g_unk00945924,
+    fvals[i] = SeekValF(fvals[i], i == f20 ? 1.6f : g_unk00945924,
                         UNK00511B40_RATE(dt * g_unk00945a0c, g_unk00945a0c));
   }
   switch (state) {
@@ -112,7 +110,7 @@ void Unk00511b40::Update(f32 dt) {
     break;
   case 2:
     f1c = 5.0 * dt + f1c;
-    f1c = g_unk00851088 < f1c ? 1.0f : f1c;
+    f1c = 1.0 < f1c ? 1.0f : f1c;
     if (f1c == 1.0f && f8 <= 0.001f)
       state = 0;
     fc = 0.0f;

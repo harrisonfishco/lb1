@@ -1369,10 +1369,6 @@ struct Unk_VtObj2;
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 struct Unk_VtObj;
 i32 FUN_00531520(Unk_VtObj *o);
-// GLOBAL: LEGOBATMAN 0x00851018
-extern f64 g_unk00851018;
-// GLOBAL: LEGOBATMAN 0x00856f30
-extern f64 g_unk00856f30;
 
 // FUNCTION: LEGOBATMAN 0x0052b470
 void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
@@ -1388,8 +1384,8 @@ void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
   i32 n;
   i32 ang;
   if (flag == 0) {
-    half = (f32)(fov * g_unk00851018);
-    ang = (i32)(half * g_unk00856f30);
+    half = (f32)(fov * 0.5);
+    ang = (i32)(half * (f64)182.04445f);
     t = NuSinApprox(ang) * depth;
     half = (f32)(t / NuSinApprox(ang + 0x4000));
     w = half * width;

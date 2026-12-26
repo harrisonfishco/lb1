@@ -30,9 +30,6 @@ void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
   }
 }
 
-extern const f32 g_unk00851af4;
-extern const f32 g_unk0086e040;
-
 extern ADDGAMEMSG AddGameMsg_Default;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
@@ -47,16 +44,16 @@ void ScoreMultiplier_DrawGameMessage(GameObject_s *object,
       object->score_multiplier->level > 1) {
     NuSPrintf(text, "x%i", object->score_multiplier->level);
     msg = AddGameMsg_Default;
-    msg.scale = g_unk008510f4;
+    msg.scale = 1.5f;
     msg.position = &other->v80;
     msg.text = text;
     NuVecSub(&dir, &other->v80, &object->v80);
     NuVecNorm(&dir, &dir);
-    NuVecScale(&dir, &dir, g_unk00851af4);
+    NuVecScale(&dir, &dir, 0.2f);
     NuVecAdd(&dir, &dir, msg.position);
     msg.target_position = &dir;
     msg.flags = 0x8017;
-    msg.duration = g_unk0086e040;
+    msg.duration = 0.1875f;
     AddGameMsg(&msg);
   }
 }

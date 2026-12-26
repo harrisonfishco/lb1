@@ -122,7 +122,6 @@ extern f32 g_unk0096397c;
 
 extern void *g_unk00acb71c;
 extern f32 g_unk00963988;
-extern double g_unk00851460;
 
 struct Unk_00618750_s {
   u8 unk_00[0x34];
@@ -139,11 +138,11 @@ f32 CS_fade_factor(f32 a) {
     return 0.0f;
   }
   if (g_unk00851124 > a) {
-    return *(f32 *)((char *)g_unk00acb71c + 0x1a0) / g_unk00851460;
+    return *(f32 *)((char *)g_unk00acb71c + 0x1a0) / (f64)0.3f;
   }
-  f32 t = (f32)(g_unk00963988 - g_unk00851460);
+  f32 t = (f32)(g_unk00963988 - (f64)0.3f);
   if (t < a) {
-    return (f32)(1.0 - (a - t) / g_unk00851460);
+    return (f32)(1.0 - (a - t) / (f64)0.3f);
   }
   return 1.0f;
 }
@@ -159,8 +158,6 @@ extern f32 g_unk0096398c;
 extern f32 g_unk00963990;
 extern u32 g_unk00963994;
 extern f32 g_unk00963998;
-extern const f32 g_unk008510a4;
-extern const f32 g_unk00858ae4;
 
 // FUNCTION: LEGOBATMAN 0x006187e0
 void CS_DrawSubtitle(void) {
@@ -168,9 +165,8 @@ void CS_DrawSubtitle(void) {
   if (g_unk00acb71c != 0 && *(f32 *)((char *)g_unk00acb71c + 0x1a0) > 0.0f &&
       g_unk00acb7f0 != 0) {
     FUN_00434090(buf);
-    SmartTextEx(buf, g_unk0096398c, g_unk00963990, 1.0f, g_unk008510a4,
-                g_unk008510a4, g_unk008510a4, g_unk00963994, 255, 255, 255,
-                g_unk00858ae4, 1, 0, 0,
+    SmartTextEx(buf, g_unk0096398c, g_unk00963990, 1.0f, 0.5f, 0.5f, 0.5f,
+                g_unk00963994, 255, 255, 255, 1.7f, 1, 0, 0,
                 (i32)(g_unk00963998 * 128.0 *
                       CS_fade_factor(*(f32 *)((char *)g_unk00acb71c + 0x1a0))));
   }

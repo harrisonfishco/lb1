@@ -1406,7 +1406,6 @@ struct NearBoxWorld {
   NearBoxEnt *ents;
   i32 count;
 };
-extern const f32 g_unk00851344;
 
 // FUNCTION: LEGOBATMAN 0x0060b890
 NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
@@ -1422,7 +1421,7 @@ NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
   maximum.y = position->y + range;
   maximum.z = position->z + range;
   NearBoxEnt *nearest = NULL;
-  f32 nearest_distance = g_unk00851344;
+  f32 nearest_distance = 1e9f;
   NearBoxEnt *block = world->ents;
   for (i32 index = 0; index < world->count; ++index, ++block) {
     if ((block->flagse4 & 0x40000) == 0 || (block->flagse4 & 0x1000000) == 0 ||
@@ -1450,8 +1449,6 @@ extern WORLDINFO_s *g_unk00960894;
 extern i16 g_unk00961930;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00851120
-extern const f32 g_851120;
 
 // FUNCTION: LEGOBATMAN 0x0060b9f0
 i32 FUN_0060b9f0(void) {
@@ -1465,7 +1462,7 @@ i32 FUN_0060b9f0(void) {
     if (Player[index] != NULL && (Player[index]->b1fc & 0x80) &&
         ((void **)Player[index]->p50->p0c)[g_unk00961930] != NULL &&
         FUN_0060b890((NearBoxWorld *)g_unk00960894, &Player[index]->v80,
-                     g_851120) != NULL) {
+                     2.0f) != NULL) {
       return 1;
     }
   }

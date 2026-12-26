@@ -1351,7 +1351,6 @@ extern "C" i16 g_unk009cd86c, g_unk009cd884, g_unk009cd948, g_unk009cd8d0,
     g_unk009cd928, g_unk009cd894;
 extern "C" i32 ChallengeMode, SuperStory, GAMEDEMO, MenuA;
 extern "C" u8 g_unkad6970, g_unkad6971, g_unkad6972;
-extern "C" f64 g_unk00851018;
 struct WorldView {
   char pad0[0x12c];
   char *p12c;
@@ -1465,8 +1464,7 @@ void FUN_004b40f0(MENU *menu) {
     if (SuperStory == 0 && ChallengeMode == 0 && Mission_Active(0) == 0) {
       GameDrawMenuEntry(menu, TTab[g_unk009cd948]);
     } else {
-      _DrawMenuEntryEx(menu, TTab[g_unk009cd948],
-                       (u8)(i32)(MenuA * g_unk00851018));
+      _DrawMenuEntryEx(menu, TTab[g_unk009cd948], (u8)(i32)(MenuA * 0.5));
     }
   }
   if (both) {

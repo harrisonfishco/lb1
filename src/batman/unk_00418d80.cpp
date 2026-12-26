@@ -323,7 +323,6 @@ void Unk004198d0(void) {}
 
 #include <stdlib.h>
 i32 RotDiff(u16 current, u16 target);
-extern double g_unk00850ff8;
 
 struct Unk00419f90Obj {
   char pad0[0x246];
@@ -603,7 +602,7 @@ i32 FUN_00419f90(GameObject_s *o_) {
     u16 b = o->f246;
     i32 d = RotDiff(a, b);
     signed char t = o->f9db;
-    f64 k = g_unk00850ff8;
+    f64 k = (f64)0.8f;
     i32 r = abs(d) < 0x4000;
     if (t == 0x2a && o->f98c < o->f998 * k)
       r = 1 - r;

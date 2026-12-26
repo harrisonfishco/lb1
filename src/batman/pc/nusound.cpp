@@ -615,7 +615,6 @@ struct Unk534ac0Mgr {
   void FUN_00534ac0(int i, float *pos, int flag);
 };
 extern const char g_unk008a6aa4[];
-extern const float g_unk00851344;
 
 struct Unk5346b0If;
 struct Unk5346b0Vt {
@@ -898,8 +897,8 @@ void Unk534ac0Mgr::FUN_00534ac0(int i, float *pos, int flag) {
     if (e->obj->vt->query(e->obj, g_unk008a6aa4, &e->obj3d) < 0) {
       return;
     }
-    e->obj3d->vt->f40(e->obj3d, g_unk00851344, imm);
-    e->obj3d->vt->f44(e->obj3d, g_unk00851344, imm);
+    e->obj3d->vt->f40(e->obj3d, 1e9f, imm);
+    e->obj3d->vt->f44(e->obj3d, 1e9f, imm);
     e->obj3d->vt->f48(e->obj3d, 1, imm);
   }
   e->obj3d->vt->f4c(e->obj3d, pos[0], pos[1], pos[2], imm);

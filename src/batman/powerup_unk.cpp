@@ -288,8 +288,7 @@ void FUN_0048bf40(void *unused, char *obj) {
 
 extern f32 g_unk0093e5b8;
 
-extern f32 g_unk0094381c, g_unk00943820, g_unk00943818, g_unk00851120,
-    g_unk009cca80;
+extern f32 g_unk0094381c, g_unk00943820, g_unk00943818, g_unk009cca80;
 extern i32 g_unkaca420;
 extern u8 *g_unk009c59cc;
 extern f32 RedBrickScale;
@@ -651,7 +650,7 @@ void FUN_0048c970(nuvec_s *pos) {
     *(u8 *)((char *)&msg + 0x4d) = 1;
     *(u32 *)((char *)&msg + 0x18) = 0x2112d;
     AddGameMsg(&msg);
-    g_unk009cca80 = g_unk00851120;
+    g_unk009cca80 = 2.0f;
     if (*(i32 *)((char *)WORLD + 0x124) != -1)
       g_unkaca420 = 1;
   }
@@ -878,7 +877,6 @@ struct Unk48d2c0Add {
 extern Unk48d2c0Add Default_ADDPART;
 extern f32 g_unk0093e53c;
 extern f32 g_unk0093e55c;
-extern f32 g_unk00850fac;
 extern f32 AreaPickupGravity;
 struct PART_s;
 struct AddPartParams;
@@ -901,7 +899,7 @@ void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 unused) {
   p.special = &w->lev_objs[0x6c].special;
   p.gravity = AreaPickupGravity;
   if (p.gravity == 0.0f) {
-    p.fade_time = g_unk00850fac;
+    p.fade_time = 5.0f;
   } else {
     p.f50 = (void *)PartStop_Flickerer;
   }

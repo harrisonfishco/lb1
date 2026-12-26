@@ -228,8 +228,6 @@ extern i32 g_unk009ca814;
 extern i32 g_unk009ca870;
 // GLOBAL: LEGOBATMAN 0x009ca878
 extern i32 g_unk009ca878;
-// GLOBAL: LEGOBATMAN 0x00851130
-extern const f64 g_unk00851130;
 
 // NuFabs through an f32 result, as in saga-pc's batarang.cpp: 12 B more frame.
 static __forceinline f32 Unk_Fabs_0040d7a0(f32 f) {
@@ -319,7 +317,7 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
     if (automatic != 0) {
       distance = NuVecDistSqr((nuvec_s *)&candidate->v80,
                               (nuvec_s *)&object->v80, (nuvec_s *)&delta);
-      if (!(delta.x * forward.x + delta.z * forward.z > g_unk00851130))
+      if (!(delta.x * forward.x + delta.z * forward.z > 0.0))
         continue;
       if (distance < nearest_distance) {
         nearest_distance = distance;
@@ -397,7 +395,7 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
     if (automatic != 0) {
       distance = NuVecDistSqr((nuvec_s *)&candidate_blowup->mid,
                               (nuvec_s *)&object->v80, (nuvec_s *)&delta);
-      if (!(delta.x * forward.x + delta.z * forward.z > g_unk00851130))
+      if (!(delta.x * forward.x + delta.z * forward.z > 0.0))
         continue;
       if (distance < nearest_distance) {
         nearest_distance = distance;
@@ -548,8 +546,6 @@ struct Unk0040eee0Obj {
 };
 extern nuvec_s v000;
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00851048
-extern const f64 g_unk00851048;
 
 extern u32 g_unk00ab0570;
 extern u32 g_unk00ab0574;
@@ -885,7 +881,7 @@ i32 FUN_0040eb80(BatarangRicochet40eb80 *batarang, nuvec_s *normal) {
 // FUNCTION: LEGOBATMAN 0x0040eee0
 void Unk_0040eee0(Unk0040eee0Obj *o) {
   if (o && (o->flags & 1)) {
-    if (o->timer < g_unk00851048) {
+    if (o->timer < (f64)0.2f) {
       o->timer += FRAMETIME;
     } else {
       o->flags &= 0xfe;
@@ -1132,13 +1128,12 @@ struct Unk40f480Obj {
   char pad8c[0xb94 - 0x8c];
   u32 *mask;
 };
-extern f32 g_unk00851344;
 extern i32 g_unk00a9606c;
 
 // FUNCTION: LEGOBATMAN 0x0040f480
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
   Unk40f480Sys *sys = (Unk40f480Sys *)sys_;
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   char *bestEnt = 0;
   i32 bestIdx = -1;
   u32 *mask = obj->mask;
@@ -1796,8 +1791,6 @@ extern u32 g_unk009bf2f8[];
 extern u32 g_unk009bfb38[];
 // GLOBAL: LEGOBATMAN 0x0093588c
 extern f32 g_unk0093588c;
-// GLOBAL: LEGOBATMAN 0x008510d4
-extern f32 g_unk008510d4;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 
@@ -1987,7 +1980,7 @@ void FUN_00410fe0(char *pl) {
             msg.text = g_unk00936e70;
             msg.b4f = 4;
           }
-          msg.duration = g_unk008510d4;
+          msg.duration = 0.25f;
           msg.b4e = 8;
           msg.alpha = 0x40;
           AddGameMsg(&msg);

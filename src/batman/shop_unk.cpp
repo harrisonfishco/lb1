@@ -737,8 +737,6 @@ extern f32 g_unk009ccc04;
 extern f32 g_unk009ccbd0;
 // GLOBAL: LEGOBATMAN 0x009ccc30
 extern i32 g_unk009ccc30;
-// GLOBAL: LEGOBATMAN 0x008510bc
-extern f32 g_unk008510bc;
 extern i32 g_unk009ccca0;
 extern i32 g_unk00943cd4;
 extern i32 g_unk009ccce8;
@@ -1174,7 +1172,6 @@ extern i32 g_unk009ccd14;
 extern "C" i32 Collection_Got(i32 id);
 extern "C" i32 CheatUnlocked(i32 cheat);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
-extern const f32 g_unk008510f4;
 extern f32 g_unk009cca78, g_unk009ccc28;
 extern i32 g_unk00acb820, g_unk00acb6c0, g_unk009c96e4;
 extern i32 g_unk00ab08d0, g_unk00ab08f8;
@@ -1258,7 +1255,7 @@ static i32 SelectSubItem(char *shop, ShopListItem *items, i32 idx) {
     char *p;
     if (FUN_0061d770(idx) == 0) {
       PlaySfx("MenuNoEntry", 0);
-      g_unk009ccc28 = g_unk008510f4;
+      g_unk009ccc28 = 1.5f;
       return 0;
     }
     g_unk00acb6c0 = (thunk_FUN_00499cf0(world) != 0) + 1;
@@ -1606,8 +1603,6 @@ extern f32 g_unk009ccbf8;
 extern f32 g_unk009ccbfc;
 // GLOBAL: LEGOBATMAN 0x009ccc00
 extern f32 g_unk009ccc00;
-// GLOBAL: LEGOBATMAN 0x00850fa4
-extern f32 g_unk00850fa4;
 
 void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode);
 i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag);
@@ -1793,10 +1788,10 @@ static i32 FUN_004e94e0(char *shop, char *pos, char *grid, i32 count) {
     *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
     *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
     g_unk009ccbe8 = 0.0f;
-    g_unk009ccbec = g_unk008510bc;
-    g_unk009ccbf0 = g_unk00850fa4;
-    g_unk009ccbf8 = g_unk00850fa4;
-    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccbec = 0.4f;
+    g_unk009ccbf0 = 0.8f;
+    g_unk009ccbf8 = 0.8f;
+    g_unk009ccbfc = 0.4f;
     g_unk009ccc00 = 0.0f;
     return 1;
   }
@@ -1879,10 +1874,10 @@ static i32 FUN_004e9d70(char *shop, char *pos, char *grid, i32 count) {
     *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
     *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
     g_unk009ccbe8 = 0.0f;
-    g_unk009ccbec = g_unk008510bc;
-    g_unk009ccbf0 = g_unk00850fa4;
-    g_unk009ccbf8 = g_unk00850fa4;
-    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccbec = 0.4f;
+    g_unk009ccbf0 = 0.8f;
+    g_unk009ccbf8 = 0.8f;
+    g_unk009ccbfc = 0.4f;
     g_unk009ccc00 = 0.0f;
     return 1;
   }
@@ -1969,10 +1964,10 @@ static i32 FUN_004ea600(char *shop, char *pos, char *grid, i32 count) {
     *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
     *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
     g_unk009ccbe8 = 0.0f;
-    g_unk009ccbec = g_unk008510bc;
-    g_unk009ccbf0 = g_unk00850fa4;
-    g_unk009ccbf8 = g_unk00850fa4;
-    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccbec = 0.4f;
+    g_unk009ccbf0 = 0.8f;
+    g_unk009ccbf8 = 0.8f;
+    g_unk009ccbfc = 0.4f;
     g_unk009ccc00 = 0.0f;
     return 1;
   }
@@ -2059,10 +2054,10 @@ static i32 FUN_004eaf10(char *shop, char *pos, char *grid) {
     *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
     *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
     g_unk009ccbe8 = 0.0f;
-    g_unk009ccbec = g_unk008510bc;
-    g_unk009ccbf0 = g_unk00850fa4;
-    g_unk009ccbf8 = g_unk00850fa4;
-    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccbec = 0.4f;
+    g_unk009ccbf0 = 0.8f;
+    g_unk009ccbf8 = 0.8f;
+    g_unk009ccbfc = 0.4f;
     g_unk009ccc00 = 0.0f;
     return 1;
   }
@@ -2682,7 +2677,6 @@ void Unk004eced0(i32 index) {
   }
 }
 
-extern const f32 g_unk008510d4;
 extern f32 g_unk009ccbe0;
 extern f32 g_unk009ccd1c;
 static i32 g_unk009ccd20 = 0;
@@ -2853,8 +2847,6 @@ extern f32 g_unk00ac6f38;
 extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
-// GLOBAL: LEGOBATMAN 0x008510bc
-extern f32 g_unk008510bc;
 // GLOBAL: LEGOBATMAN 0x009ccca0
 extern i32 g_unk009ccca0;
 extern Unk004e59a0Ent *g_unk009ccd18;
@@ -3627,7 +3619,7 @@ i32 FUN_004ef7a0(i32 a) {
   }
   g_unk009ccce8 = a;
   g_unk009ccd20 = a;
-  g_unk009ccd1c = g_unk008510d4;
+  g_unk009ccd1c = 0.25f;
   g_unk009ccbe0 = 0.0f;
   i32 i = g_unk009ccc90 + 1;
   *(f32 *)(p + 0x1328) = 0.0f;

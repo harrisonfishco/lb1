@@ -518,8 +518,6 @@ static void Signal_ResetAnim(SignalAnimView *signal) {
                         (MINIANIMPACKET_s *)((char *)signal + 0x3ac));
 }
 
-extern f32 g_unk00851344;
-
 extern f32 FRAMETIME;
 extern char *g_unk00ab3960[8];
 i32 qrand(void);
@@ -634,7 +632,7 @@ char *FUN_004f11a0(char *w, nuvec_s *position, char *object, f32 *distance,
   SIGNAL *signal;
   i32 index;
   signal = (SIGNAL *)((Unk4f11a0World *)w)->signals;
-  nearest_distance = g_unk00851344;
+  nearest_distance = 1e9f;
   for (index = 0; index < ((Unk4f11a0World *)w)->signal_count;
        ++index, ++signal) {
     f32 signal_distance;

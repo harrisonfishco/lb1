@@ -69,8 +69,6 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern GAMECAMERA_s *GameCam;
-// GLOBAL: LEGOBATMAN 0x008510a4
-extern const f32 g_unk008510a4;
 
 struct APIDEBRISSYS_s;
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
@@ -93,7 +91,6 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk009370a0;
-extern f32 g_unk0085158c;
 f64 ceil(f64);
 
 struct Unk415c20Set {
@@ -156,9 +153,9 @@ EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
                 position);
   AddPartDebris((partdebrissys_s *)((Unk415d00World *)WORLD)->part_debris, 0,
                 position);
-  NewRumbleAllPlayers(g_unk008510a4, 0.0f, 2, 0);
+  NewRumbleAllPlayers(0.5f, 0.0f, 2, 0);
   GameAudio_PlaySfx(0x86, position, 0, 0);
-  f32 strength = g_unk008510a4;
+  f32 strength = 0.5f;
   if (flags & 0x1000) {
     radius *= 1.75;
     strength = 0.875f;
@@ -182,8 +179,7 @@ static void FUN_00415ef0(u8 *part) {
   if (owner != NULL && (owner[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0)) {
     flags = 0x1227;
   }
-  u8 *explosion =
-      (u8 *)Detonate((nuvec_s *)(part + 0x88), flags, g_unk0085158c);
+  u8 *explosion = (u8 *)Detonate((nuvec_s *)(part + 0x88), flags, 0.75f);
   if (explosion != NULL) {
     u8 *who = *(u8 **)(part + 4);
     if (who != NULL) {

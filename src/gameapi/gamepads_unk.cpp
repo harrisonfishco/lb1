@@ -584,8 +584,6 @@ struct Unk59f6d0Obj {
   f32 f1228;
 };
 
-extern f32 g_unk008510a4;
-extern f32 g_unk00851120;
 extern f32 g_unk0095ed9c;
 extern i32 g_unk00960588;
 extern i32 g_unk00aca580;
@@ -605,9 +603,9 @@ void EngineNoiseCode(Unk59f6d0Obj *obj, i32 flag, i32 amount) {
       f32 rate;
       if ((chr->f14c & 0x20) != 0) {
         lo = 0.0f;
-        rate = g_unk00851120;
+        rate = 2.0f;
       } else {
-        lo = g_unk008510a4;
+        lo = 0.5f;
         rate = 1.0f;
       }
       if (g_unk00aca580 != 0 && obj->f24d == 0) {
@@ -2098,10 +2096,6 @@ extern i32 obstacle_gizmotype_id;
 extern i32 g_unk00960e00;
 // GLOBAL: LEGOBATMAN 0x00a97dbc
 extern f32 g_unk00a97dbc[];
-// GLOBAL: LEGOBATMAN 0x008513f0
-extern f64 g_unk008513f0;
-// GLOBAL: LEGOBATMAN 0x0085158c
-extern f32 g_unk0085158c;
 
 // FUNCTION: LEGOBATMAN 0x005a6750
 // Per-frame update of a techno's analogue control value (t+0x74) from the
@@ -2192,7 +2186,7 @@ void FUN_005a6750(char *t, char *o) {
            (*(u32 *)(*(char **)(o + 0x112c) + 4) &
             (g_unk0095f72c | g_unk0095f730)) != 0) ||
           *(f32 *)(*(char **)(o + 0x112c) + 0x3c) != 0.0f) {
-        step = FRAMETIME * g_unk008513f0;
+        step = FRAMETIME * 3.0;
       } else {
         step = FRAMETIME + FRAMETIME;
       }
@@ -2206,7 +2200,7 @@ void FUN_005a6750(char *t, char *o) {
     if (g[0xc4] != 4 && o != 0 && *(i32 *)(*(char **)(g + 0x34) + 0x18) == 2) {
       o[0x9db] = -1;
       if (*(f32 *)(t + 0x6c) > 0.0f) {
-        GameCam_Blend(GameCam, g_unk0085158c, 0.0f, 1);
+        GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
       }
       if ((t[0x84] & 8) != 0) {
         t[0x8b] &= 0xfe;

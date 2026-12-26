@@ -326,8 +326,6 @@ i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno) {
   return 0;
 }
 
-extern f32 g_unk00851344;
-
 struct Unk5a7140Ent {
   char pad0[0x50];
   f32 p50[3];
@@ -349,7 +347,7 @@ Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
   Unk5a7140Ent *res = 0;
   Unk5a7140Ent *e = world->ents;
   f32 d;
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   for (i32 i = 0; i < world->count; i++, e++) {
     if (tw != 0) {
       if ((e->flags8b & 2) && (e->flags8b & 1) &&

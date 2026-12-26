@@ -1128,8 +1128,6 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
   position->along = (fraction + position->segment) / (points - 1);
 }
 
-extern const f32 g_unk00851344;
-extern const f32 g_unk0085eab8;
 f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta,
                    f32 *tb);
 
@@ -1137,7 +1135,7 @@ f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta,
 // FUNCTION: LEGOBATMAN 0x005b0510
 void Unk005b0510(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
                  i32 looping, i16 first_point, i16 last_point) {
-  f32 nearest = g_unk00851344;
+  f32 nearest = 1e9f;
   i32 logical_count;
   i32 index;
   i32 stride;
@@ -1196,7 +1194,7 @@ void Unk005b0510(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
 // FUNCTION: LEGOBATMAN 0x005b0690
 void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
                          nugspline_s *sb, i32 loop_b, SPLINEPOS_s *pb) {
-  f32 closest = g_unk00851344;
+  f32 closest = 1e9f;
   i32 first_count;
   i32 second_count;
   i32 i;
@@ -1255,12 +1253,12 @@ void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
   first_end = &sa->pts[(pa->segment + 1) % sa->length];
   pa->segment_length = NuVecDist(first_end, first_start, &direction);
   pa->distance *= pa->segment_length;
-  MoveSplinePosition(pa, g_unk0085eab8);
+  MoveSplinePosition(pa, 1e-5f);
   second_start = &sb->pts[pb->segment];
   second_end = &sb->pts[(pb->segment + 1) % sb->length];
   pb->segment_length = NuVecDist(second_end, second_start, &direction);
   pb->distance *= pb->segment_length;
-  MoveSplinePosition(pb, g_unk0085eab8);
+  MoveSplinePosition(pb, 1e-5f);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b0900

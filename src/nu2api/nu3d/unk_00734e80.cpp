@@ -768,7 +768,6 @@ struct Unk00730b40Vert {
   f32 u, v;
 };
 i32 FUN_0071b1e0(f32 *p, void *material, i32 count);
-extern f64 g_unk00851018;
 
 // FUNCTION: LEGOBATMAN 0x00730b40
 static void drawPortalRectangle(NUVEC *minimum, NUVEC *maximum, i32 colour) {
@@ -4241,7 +4240,6 @@ struct ShadowMtx00737410 {
 extern u32 g_unk009a1a7c;
 extern u32 g_unk009696a0[4];
 extern u32 g_unk00b109c0[4];
-extern f32 g_unk008510a4;
 void FUN_006e7280(numtx_s *dst, numtx_s *mtx);
 void PostShadowSelectHandlers(i32 mode);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
@@ -4396,11 +4394,11 @@ void FUN_00737410(ShadowSet00737410 *set) {
   axis.m[7] = 0.0f;
   axis.m[8] = 0.0f;
   axis.m[9] = 0.0f;
-  axis.m[10] = g_unk008510a4;
+  axis.m[10] = 0.5f;
   axis.m[11] = 0.0f;
   axis.m[12] = 0.0f;
   axis.m[13] = 0.0f;
-  axis.m[14] = g_unk008510a4;
+  axis.m[14] = 0.5f;
   axis.m[15] = 1.0f;
   if (set->count <= 0) {
     i32 k;
@@ -5553,7 +5551,6 @@ Unk738b70 *Unk738b70::FUN_00738b70(unsigned int flags) {
   return this;
 }
 
-extern f32 g_unk008570a4;
 extern Pool00734d00 g_pool029f5580;
 
 struct Unk738fb0 {
@@ -6345,7 +6342,7 @@ int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
 
 // FUNCTION: LEGOBATMAN 0x00738fb0
 Unk738fb0 *Unk738fb0::FUN_00738fb0() {
-  f0c0 = g_unk008570a4;
+  f0c0 = 0.01f;
   f2cc = 0;
   f240 = 0;
   f0c4 = 0.0f;
@@ -6422,10 +6419,6 @@ void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuMtxGetPerspectiveD3D(numtx_s *m, f32 *fovy, f32 *aspect, f32 *zn,
                             f32 *zf);
-// GLOBAL: LEGOBATMAN 0x00851018
-extern f64 g_unk00851018;
-// GLOBAL: LEGOBATMAN 0x00856f30
-extern f64 g_unk00856f30;
 
 static inline void SetCorner739020(nuvec_s *v, f32 x, f32 y, f32 z) {
   v->x = x;
@@ -6502,7 +6495,7 @@ void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
       f32 fovy, aspect, zn, zf;
       NuMtxInv(&invm, &item->m0);
       NuMtxGetPerspectiveD3D(&item->proj, &fovy, &aspect, &zn, &zf);
-      i32 ang = (i32)((f32)(fovy * g_unk00851018) * g_unk00856f30);
+      i32 ang = (i32)((f32)(fovy * 0.5) * (f64)182.04445f);
       f32 h = (f32)((NuSinApprox(ang) * zn) / NuSinApprox(ang + 0x4000));
       f32 w = h * aspect;
       f32 r = zf / zn;
@@ -7329,7 +7322,6 @@ void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 extern int nuspecial_clip_state;
 extern i32 nuspecial_nshadowlights;
 extern i32 nuspecial_shadowLightHaveClipOverrides;
-extern f32 g_unk008510a4;
 extern i32 g_unk009d10c4;
 extern u8 g_unkb102c8[];
 // GLOBAL: LEGOBATMAN 0x029f3f60

@@ -719,7 +719,7 @@ void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
                          (f64)0.2f +
                      (f64)0.8f) *
                     (i32)v->f7);
-  f64 rise = scale * g_unk00851460;
+  f64 rise = scale * (f64)0.3f;
   Text3DEx(g_unk00a95800, pos->x, pos->y + rise, pos->z, scale, scale, scale,
            v->f100, v->f4, v->f5, v->f6, alpha);
   Text3DEx(g_unk00a957fc, pos->x, pos->y - rise, pos->z, scale, scale, scale,

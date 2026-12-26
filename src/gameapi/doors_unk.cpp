@@ -368,8 +368,6 @@ extern PLAYERSTARTENTRY PlayerStart[8];
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
 
-extern f32 g_unk0085cae0;
-
 // FUNCTION: LEGOBATMAN 0x00615490
 u8 *FindDoorEntry_00615490(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
   u8 *ctx = (u8 *)ctx_;
@@ -378,7 +376,7 @@ u8 *FindDoorEntry_00615490(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
   if (e == 0) {
     return 0;
   }
-  f32 bestDist = g_unk0085cae0;
+  f32 bestDist = 1000000.0f;
   best = 0;
   for (i32 i = 0; i < *(i32 *)(ctx + 0x47ac); i++, e += 0x128) {
     if (e[0xf9] & 4) {
