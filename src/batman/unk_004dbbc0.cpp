@@ -588,7 +588,6 @@ i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
 
 extern f32 g_unk00965308;
 extern f32 g_unk0094385c;
-extern double g_unk00851110;
 void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
                    i32 show_centiseconds, char *text);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
@@ -612,7 +611,7 @@ void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
     NuStrCpy(text, "(");
     NuStrCat(text, time_buf);
     NuStrCat(text, ")");
-    scale = g_unk00965308 * g_unk00851110;
+    scale = g_unk00965308 * (f64)0.7f;
     f32 x = flag == 0 ? -g_unk0094385c : g_unk0094385c;
     x += y;
     Text3DEx(text, 0.0f, x, 1.0f, scale, scale, scale, 0, 0xff, 0xff, 0xff,
@@ -668,7 +667,7 @@ static i32 FUN_004dd750(i32 source, i32 hide_target) {
         NuStrCpy(text, "(");
         NuStrCat(text, auxiliary);
         NuStrCat(text, ")");
-        f32 s = g_unk00965308 * g_unk00851110;
+        f32 s = g_unk00965308 * (f64)0.7f;
         Text3DEx(text, 0.0f, y + g_unk0094385c, 1.0f, s, s, s, 0, 255, 255, 255,
                  48);
       }
@@ -1464,7 +1463,6 @@ void Panel_Clear() {
   Arcade_ResetPanel();
 }
 
-extern f64 g_unk00851018;
 extern f32 g_unk009cca6c;
 extern i32 g_unk009ccae0;
 extern i32 g_unk009ccadc;
@@ -1485,12 +1483,10 @@ static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,
     if (g_unk00a97d70 == 0.0f) {
       alpha = g_unk009ccae0 != 0 ? 1.0f : g_unk009cca6c;
       if (other != 0) {
-        FUN_0061f8f0(obj->type15b0, 0, -g_unk009606c4 * g_unk00851018,
-                     g_unk009606c0, 0.0f, g_unk009606c4, 0x86, alpha, alpha, 1,
-                     0);
-        FUN_0061f8f0(other->type15b0, 0, g_unk009606c4 * g_unk00851018,
-                     g_unk009606c0, 0.0f, g_unk009606c4, 0x86, alpha, alpha, 1,
-                     0);
+        FUN_0061f8f0(obj->type15b0, 0, -g_unk009606c4 * 0.5, g_unk009606c0,
+                     0.0f, g_unk009606c4, 0x86, alpha, alpha, 1, 0);
+        FUN_0061f8f0(other->type15b0, 0, g_unk009606c4 * 0.5, g_unk009606c0,
+                     0.0f, g_unk009606c4, 0x86, alpha, alpha, 1, 0);
       } else {
         FUN_0061f8f0(obj->type15b0, 0, 0.0f, g_unk009606c0, 0.0f, g_unk009606c4,
                      0x86, alpha, alpha, 1, 0);
@@ -1726,8 +1722,6 @@ u32 TrueHeroBarActive();
 extern f32 g_unk00943888;
 // GLOBAL: LEGOBATMAN 0x00ab0850
 extern f32 g_unk00ab0850;
-// GLOBAL: LEGOBATMAN 0x008510d4
-extern f32 g_unk008510d4;
 
 // FUNCTION: LEGOBATMAN 0x004e07b0
 void FUN_004e07b0(i16 *ids, nuvec_s *flags_, f32 *alphas, i32 count,
@@ -1766,7 +1760,7 @@ void FUN_004e07b0(i16 *ids, nuvec_s *flags_, f32 *alphas, i32 count,
                        alphas[i], 1, normal);
         }
       } else {
-        f32 a = flags[i] != 0 ? g_unk008510d4 : 1.0f;
+        f32 a = flags[i] != 0 ? 0.25f : 1.0f;
         FUN_0061f8f0(ids[i], 0, x, y, 0.0f, icon_scale, 0x86, a, a, 1, 0);
         if (has_special != 0 && flags[i] != 0) {
           FUN_0061f8f0(ids[i], 0, x, y, 0.0f, icon_scale, 0x86, a, a, 1,

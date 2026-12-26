@@ -414,8 +414,6 @@ extern i32 g_unk00963cc8;
 extern i32 g_unk009631b4;
 // GLOBAL: LEGOBATMAN 0x009631b8
 extern i32 g_unk009631b8;
-// GLOBAL: LEGOBATMAN 0x00851088
-extern f64 g_unk00851088;
 
 // FUNCTION: LEGOBATMAN 0x0061f8f0
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
@@ -443,7 +441,7 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
     else
       local = *(NUHSPECIAL *)(world->specials + special_index * 0x10);
     if (NuSpecialExistsFn(&local)) {
-      draw_z = z + g_unk00851088;
+      draw_z = z + 1.0;
       DrawPanel3DObject(x, y, draw_z, scale, scale, scale, 0, 0, 0, &local, 0,
                         alpha_b);
     }
@@ -451,7 +449,7 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
   if (draw_icon == 0)
     return;
   if (special != 0 && NuSpecialExistsFn(special) != 0) {
-    draw_z = z + g_unk00851088;
+    draw_z = z + 1.0;
     DrawPanel3DObject(x, y, draw_z, scale, scale, scale, 0, 0, 0, special, 0,
                       alpha_a);
   } else {
@@ -491,7 +489,7 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
     if (NuSpecialExistsFn(&local) == 0)
       return;
     special = &local;
-    draw_z2 = z + g_unk00851088;
+    draw_z2 = z + 1.0;
     DrawPanel3DObject(x, y, draw_z2, scale, scale, scale, 0, 0, 0, special, 0,
                       alpha_a);
   }
@@ -771,8 +769,6 @@ void initHose() {
   NuMtlUpdate((numtl_s *)g_hoseMtl);
   g_hoseMtlTextured = (HOSEMTL_s *)NuMtlCreate(1);
 }
-// GLOBAL: LEGOBATMAN 0x00851084
-extern f32 g_unk00851084;
 // GLOBAL: LEGOBATMAN 0x00963fb0
 extern f32 g_unk00963fb0;
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
@@ -807,7 +803,7 @@ void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
           o[2] = p->z;
           o[3] = 1.0f;
         }
-        NuRndrCurve(out[0], n, 3, g_unk00851084, g_unk00963fb0, mtl, -1, 0.0f);
+        NuRndrCurve(out[0], n, 3, 10.0f, g_unk00963fb0, mtl, -1, 0.0f);
       }
     }
   }

@@ -174,8 +174,6 @@ found:
 }
 i32 RotDiff(u16 current, u16 target);
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
-// GLOBAL: LEGOBATMAN 0x00850ff8
-extern double g_unk00850ff8;
 
 // FUNCTION: LEGOBATMAN 0x00642c00
 u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
@@ -200,10 +198,10 @@ u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
   NuVecSub(&d, &mx, &mn);
   i16 s = *(i16 *)(obj + 0x9ca);
   if (s == 0x4000 || s == -0x4000) {
-    if (d.x * g_unk00850ff8 > d.z) {
+    if (d.x * (f64)0.8f > d.z) {
       *(i16 *)(obj + 0x9ca) = s + 0x4000;
     }
-  } else if (d.z * g_unk00850ff8 > d.x) {
+  } else if (d.z * (f64)0.8f > d.x) {
     *(i16 *)(obj + 0x9ca) = s + 0x4000;
   }
   if (*rot == 0) {
@@ -235,7 +233,6 @@ u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
 }
 
 extern f32 g_unk009ca98c;
-extern f32 g_unk00850fac;
 extern i32 g_unk00ad10a4;
 extern u32 ClimbTypes[][7];
 extern "C" void NewTerrPlatformsOff(void);
@@ -252,7 +249,6 @@ extern i32 g_unk00960a28;
 extern i16 g_unk00960a2c[];
 // GLOBAL: LEGOBATMAN 0x00960e14
 extern i32 g_unk00960e14;
-extern double g_unk008510a8;
 struct Unk642e40Mtx {
   u32 w[16];
 };
@@ -281,7 +277,7 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
     if (from != 0) {
       i32 i;
       a[0] = from[0];
-      a[1] = from[1] + g_unk008510a8;
+      a[1] = from[1] + (f64)0.1f;
       a[2] = from[2];
       i = 0;
       if (g_unk00960a28 > 0) {
@@ -451,7 +447,7 @@ void FUN_00643460(char *obj) {
   if ((*(u32 *)(obj + 0x148) & 0x10) ||
       ((u32)info <= 0x1f && (ClimbTypes[info][0] & 0x1001)) || layer == 3 ||
       layer == 6) {
-    *(f32 *)(inner + 0xdc) = g_unk00850fac;
+    *(f32 *)(inner + 0xdc) = 5.0f;
     *(u32 *)(inner + 0xa0) |= 0x800000;
     FUN_00642e40(0, inner, inner + 0x40, *(u16 *)(obj + 0x13e), 0);
     GizmoBlowupBlowup(inner, 0, -1, 0, 0, 0);
@@ -470,8 +466,6 @@ void FUN_00643460(char *obj) {
   }
 }
 
-extern f32 g_unk00852224;
-extern double g_unk00850ff8;
 extern "C" f32 EShadY;
 extern u32 g_unk0096274c[][7];
 void KillPart(void *part, i32 reason);
@@ -480,7 +474,7 @@ void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
 
 // FUNCTION: LEGOBATMAN 0x006435c0
 void FUN_006435c0(char *obj) {
-  f32 shady = g_unk00852224;
+  f32 shady = 2000000.0f;
   NewTerrPlatformsOff();
   nuvec_s *pos = (nuvec_s *)(obj + 0x30);
   f32 ground = GameShadow(0, pos, g_unk009ca98c, -1);
@@ -498,8 +492,7 @@ void FUN_006435c0(char *obj) {
       }
     }
   }
-  PushAway(pos, *(f32 *)(obj + 0xe0) * g_unk00850ff8, 0, 0, 0, 0, 0,
-           g_unk00851400, 5);
+  PushAway(pos, *(f32 *)(obj + 0xe0) * (f64)0.8f, 0, 0, 0, 0, 0, 3.0f, 5);
   if (*(f32 *)(obj + 0xfc) >= 6.0f) {
     char *inner = *(char **)(obj + 0x228);
     if (ground != 2000000.0 && shady == 2000000.0) {
@@ -516,8 +509,6 @@ void FUN_006435c0(char *obj) {
 extern u16 g_unk00966754;
 // GLOBAL: LEGOBATMAN 0x00966758
 extern u16 g_unk00966758;
-// GLOBAL: LEGOBATMAN 0x008510a8
-extern double g_unk008510a8;
 
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 g_unk009604fc;
@@ -632,7 +623,7 @@ void FUN_00643aa0(char *obj, void *m, nuvec_s *out) {
                      &mn, &mx);
   NuVecSub(&d, &mx, &mn);
   i32 deg;
-  if ((d.x + d.z) * g_unk008510a8 > d.y) {
+  if ((d.x + d.z) * (f64)0.1f > d.y) {
     deg = g_unk00966754;
   } else {
     deg = g_unk00966758;
@@ -743,10 +734,6 @@ extern f32 g_unk00966710;
 extern f32 g_unk00966714;
 // GLOBAL: LEGOBATMAN 0x00966718
 extern f32 g_unk00966718;
-// GLOBAL: LEGOBATMAN 0x00851338
-extern double g_unk00851338;
-// GLOBAL: LEGOBATMAN 0x008510a8
-extern double g_unk008510a8;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 struct AddPartParams;
@@ -852,9 +839,9 @@ void FUN_00643ec0(char *obj, i32 mode) {
     }
   }
   h = GameShadow(0, (nuvec_s *)&fa[12], 1.0f, -1);
-  if (h != g_unk00851338) {
+  if (h != 2000000.0) {
     if (fa[13] < h) {
-      fa[13] = h + g_unk008510a8;
+      fa[13] = h + (f64)0.1f;
     }
   }
   ADDPART_s part = Default_ADDPART;

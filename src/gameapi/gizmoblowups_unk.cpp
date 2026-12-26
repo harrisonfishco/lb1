@@ -1934,8 +1934,6 @@ GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name) {
   return 0;
 }
 
-extern f32 g_unk00851344;
-
 struct Unk5dda90View {
   char pad0[0x5234];
   i32 list_count;
@@ -1972,7 +1970,7 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
   min.z = pos[2] - radius;
   max.x = pos[0] + radius;
   max.z = radius + pos[2];
-  best = g_unk00851344;
+  best = 1e9f;
   for (i = 0; i < count; i++, blowup++) {
     u32 flags;
     if (((Unk5dda90View *)world)->list_count != 0)
@@ -3128,8 +3126,6 @@ i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 name_id) {
   return -1;
 }
 
-extern f32 g_unk00851344;
-
 struct Unk5dec50Obj {
   char pad0[0x30];
   f32 x;
@@ -3187,7 +3183,7 @@ char *FUN_005de890(WORLDINFO_s *world, nuvec_s *position, f32 range,
 Unk5dec50Obj *FindNearestGizmoBlowUpRadius(Unk5dec50World *world, f32 *pos,
                                            f32 radius) {
   if (world != NULL && pos != NULL && world->count > 0) {
-    f32 best = g_unk00851344;
+    f32 best = 1e9f;
     Unk5dec50Obj *obj = world->objs;
     Unk5dec50Obj *found = NULL;
     for (i32 n = world->count; n != 0; n--, obj++) {

@@ -216,7 +216,6 @@ struct List00632480 {
 };
 extern CharSys00632480 *apicharsys;
 extern f32 FRAMETIME;
-extern const f64 g_unk008522b0;
 extern i32 HIGHGAMEOBJECT;
 extern Obj00632480 *g_objs00632480;
 
@@ -247,13 +246,11 @@ void RailSys_Update(List00632480 *list, f32 blend) {
             if (m != 0xffff) {
               UpdateMiniAnimPacket(
                   (CHARACTERMODEL_s *)(apicharsys->models + (i16)m * 0x6c),
-                  (MINIANIMPACKET_s *)e->pk1, FRAMETIME * g_unk008522b0, 1.0f,
-                  blend);
+                  (MINIANIMPACKET_s *)e->pk1, FRAMETIME * 30.0, 1.0f, blend);
               UpdateMiniAnimPacket(
                   (CHARACTERMODEL_s *)(apicharsys->models +
                                        (i16)apicharsys->map[c] * 0x6c),
-                  (MINIANIMPACKET_s *)e->pk2, FRAMETIME * g_unk008522b0, 1.0f,
-                  blend);
+                  (MINIANIMPACKET_s *)e->pk2, FRAMETIME * 30.0, 1.0f, blend);
             }
           }
         } else {

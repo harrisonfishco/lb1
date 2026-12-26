@@ -114,7 +114,6 @@ struct Unk0062c0f0Obj {
   char padb80[2];
   u8 index;
 };
-extern const f32 g_unk00851af4;
 
 struct Unk0062c070Inner {
   char pad0[0x18];
@@ -207,7 +206,7 @@ Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -226,7 +225,7 @@ Unk0062c070Target *FUN_0062c070(Unk0062c070Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -245,7 +244,7 @@ Unk0062c0f0Target *FUN_0062c0f0(Unk0062c0f0Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -298,7 +297,7 @@ Unk0062c1d0Target *FUN_0062c1d0(Unk0062c1d0Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -408,7 +407,7 @@ Unk0062c240Target *FUN_0062c240(Unk0062c240Obj *o) {
     o->fb68 = 0;
     o->fb70 = 0.0f;
     o->fb7c = 0.0f;
-    o->fb74 = g_unk00851af4;
+    o->fb74 = 0.2f;
   }
   return 0;
 }
@@ -471,7 +470,7 @@ Unk0062c3c0Target *FUN_0062c3c0(Unk0062c3c0Obj *o) {
     o->fb68 = 0;
     o->fb70 = 0.0f;
     o->fb7c = 0.0f;
-    o->fb74 = g_unk00851af4;
+    o->fb74 = 0.2f;
   }
   return 0;
 }
@@ -487,7 +486,7 @@ Unk0062c450Target *FUN_0062c450(Unk0062c450Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -525,7 +524,7 @@ Unk0062c160Target *FUN_0062c160(Unk0062c160Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -562,7 +561,7 @@ Unk0062c4c0Target *FUN_0062c4c0(Unk0062c4c0Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -581,7 +580,7 @@ Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o) {
       o->fb68 = 0;
       o->fb70 = 0.0f;
       o->fb7c = 0.0f;
-      o->fb74 = g_unk00851af4;
+      o->fb74 = 0.2f;
       return 0;
     }
     return t;
@@ -645,7 +644,6 @@ static char *FUN_0062c5e0(char *obj) {
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
 extern "C" i32 TerrainPlatId(void);
-extern const f64 g_unk00851018;
 
 // FUNCTION: LEGOBATMAN 0x0062c690
 static int FUN_0062c690(int target, int idx, char *obj) {
@@ -673,7 +671,7 @@ static int FUN_0062c690(int target, int idx, char *obj) {
         if (ix != 0xff) {
           char *type = (char *)PlayerItemType_FindFromIx((i8)ix);
           if (type != 0 && (*(u64 *)(type + 0x30) & 0x80))
-            scale = g_unk00850fa4;
+            scale = 0.8f;
         }
       }
     }
@@ -696,7 +694,7 @@ static int FUN_0062c690(int target, int idx, char *obj) {
   nuvec_s a;
   nuvec_s d;
   a.x = *(f32 *)(obj + 0x80);
-  a.y = (*(f32 *)(obj + 0x194) + *(f32 *)(obj + 0x84)) * g_unk00851018;
+  a.y = (*(f32 *)(obj + 0x194) + *(f32 *)(obj + 0x84)) * 0.5;
   a.z = *(f32 *)(obj + 0x88);
   NuVecSub(&d, p, &a);
   if (scale < 1.0f)
@@ -809,8 +807,6 @@ extern char *g_unk00ab3960[];
 extern f32 g_unk00a96028;
 extern ADDGAMEMSG AddGameMsg_Default;
 extern Unk62c8e0Rgb g_unk00960694[];
-extern const f32 g_unk00851120;
-extern const f32 g_unk008510cc;
 extern f32 g_unk00960c94;
 extern f32 g_unk009652cc;
 struct WORLDINFO_s;
@@ -836,7 +832,7 @@ void FUN_0062c8e0(char *arg) {
     o->fb64 = 0;
     o->fb7c = 0.0f;
     o->fb68 = 0;
-    o->fb74 = g_unk00851af4;
+    o->fb74 = 0.2f;
     return;
   }
   if (o->fb74 > 0.0f) {
@@ -891,9 +887,9 @@ void FUN_0062c8e0(char *arg) {
       (g_unk00964bd4[o->fb82].v[1] & 0x13) && (pos = FUN_0062c5e0(arg)) != 0) {
     i32 f = g_unk00964bd4[o->fb82].v[1];
     if (f & 1) {
-      Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
-          g_unk00859b84, (nuvec_s *)pos, g_unk00851120, 0, 0.0f, 0xff, 0xff,
-          0xff, 0x10c7, 0.0f);
+      Unk62c8e0Msg *m =
+          (Unk62c8e0Msg *)AddGameMessage(g_unk00859b84, (nuvec_s *)pos, 2.0f, 0,
+                                         0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
       if (m != 0) {
         m->fn110 = FUN_005f25e0;
         if (o->f24c == 0 || o->f24c == 1) {
@@ -917,7 +913,7 @@ void FUN_0062c8e0(char *arg) {
           ADDGAMEMSG msg = AddGameMsg_Default;
           msg.text = g_unk00a95800 ? g_unk00a95800 : txt_UNKNOWN;
           msg.position = (nuvec_s *)pos;
-          msg.scale = g_unk008510cc;
+          msg.scale = 2.5f;
           msg.flags = 0x87;
           msg.b4f = 4;
           if (g_unk00ab3960[0] != 0 && (g_unk00ab3960[0][0x1fc] & 0x80) &&

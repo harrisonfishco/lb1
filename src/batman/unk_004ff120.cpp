@@ -292,17 +292,11 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00851400
-extern f32 g_unk00851400;
 // GLOBAL: LEGOBATMAN 0x009ce749
 extern i8 g_unk009ce749;
 // GLOBAL: LEGOBATMAN 0x009ce74a
 extern i8 g_unk009ce74a;
 
-// GLOBAL: LEGOBATMAN 0x008513fc
-extern f32 g_unk008513fc;
-// GLOBAL: LEGOBATMAN 0x00851120
-extern const f32 g_unk00851120;
 // GLOBAL: LEGOBATMAN 0x00936440
 extern u16 g_unk00936440;
 // GLOBAL: LEGOBATMAN 0x00936454
@@ -326,15 +320,15 @@ static __forceinline GameObject_s *PlayerOfType_004ffa50(u16 type) {
 // FUNCTION: LEGOBATMAN 0x004ffa50
 i32 Unk_004ffa50(u16 *action) {
   TdWorld *world = WorldInfo_CurrentlyActive();
-  f32 range = g_unk008513fc;
+  f32 range = 4.0f;
 
   if (*action == 0x1b7) {
     GameObject_s *p = PlayerOfType_004ffa50(g_unk00936454);
     if (p != 0 && (p->b1fc & 0x80) != 0) {
       Tf450Item *item =
-          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, g_unk00851120);
+          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, 2.0f);
       FzItem *freeze = Transform_FindFreezeObstacleTarget(
-          (FzObj *)p, (FzWorld *)world, &range, g_unk00851120);
+          (FzObj *)p, (FzWorld *)world, &range, 2.0f);
       if ((item != 0 && (item->flags & 0x800000) != 0) ||
           (freeze != 0 && (freeze->flags & 1) != 0)) {
         return 1;
@@ -345,7 +339,7 @@ i32 Unk_004ffa50(u16 *action) {
     GameObject_s *p = PlayerOfType_004ffa50(g_unk00936440);
     if (p != 0 && (p->b1fc & 0x80) != 0) {
       Tf450Item *item =
-          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, g_unk00851120);
+          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, 2.0f);
       if (item != 0 && (item->flags & 0x800000) != 0) {
         return 1;
       }
@@ -391,13 +385,13 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
                                       (numtx_s *)&m, 0, 20000, 0);
     AddVariableShotDebrisEffectTimed1(((DrawBeamWorld *)WORLD)->p138->p8->e5dc,
                                       target, 0x12, FRAMETIME, 0, 0, 0);
-    if (ParticlesPerSecond(g_unk00851400, FRAMETIME) != 0) {
+    if (ParticlesPerSecond(3.0f, FRAMETIME) != 0) {
       PlaySfxById(GetSfxId("FreezeGun_Shoot"), target);
     }
   } else if (kind == g_unk009ce74a) {
     AddVariableShotDebrisEffectTimed5(((DrawBeamWorld *)WORLD)->p138->p8->e348,
                                       from, &v, 0, 5, FRAMETIME, 0, 0, 0, 0);
-    if (ParticlesPerSecond(g_unk00851400, FRAMETIME) != 0) {
+    if (ParticlesPerSecond(3.0f, FRAMETIME) != 0) {
       PlaySfxById(GetSfxId("Jump"), target);
     }
   }
@@ -518,15 +512,13 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x008510bc
-extern f32 g_unk008510bc;
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x00500480
 void GizmoBlowup_TransformDraw_Game(GIZMOBLOWUP_s *blowup) {
   if (!(blowup->flags & 0x80000000) && (blowup->b122 & 6)) {
     Transform_DrawTarget((blowup->b122 >> 1) & 3, 0, &blowup->mid_position,
-                         blowup->fb4 * 1.4f, g_unk008510bc);
+                         blowup->fb4 * 1.4f, 0.4f);
   }
 }
 

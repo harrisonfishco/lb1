@@ -831,8 +831,6 @@ struct Unk40c550Obj {
   u8 built_object_count; // 0x73
 };
 
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, i32 col, f32 endw, f32 len);
@@ -865,7 +863,7 @@ void FUN_0040c550(Unk40c550Obj *obj) {
     entry = obj->entries[obj->built_object_count];
     m = entry->mtx;
     nearest = NULL;
-    best = g_unk00851344;
+    best = 1e9f;
     ATTRACTO *attracto = world->attractos;
     for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
       f32 dist = NuVecDistSqr(&obj->pos, &attracto->pos, NULL);
@@ -917,7 +915,6 @@ static void FUN_0040c920(Unk0040c920Obj *obj) {
   obj->v[2] = v000[2];
 }
 
-extern f32 f_851364;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 struct Unk0040c990Obj {
@@ -940,7 +937,7 @@ struct Unk0040c990Obj {
 static void FUN_0040c990(Unk0040c990Obj *obj) {
   f32 z = 0.0f;
   obj->f98c = z;
-  obj->f998 = f_851364;
+  obj->f998 = 0.2f;
   obj->flags9e4 &= ~0x200;
   obj->b9db = 0x52;
   obj->w9d0 = 0x9a;

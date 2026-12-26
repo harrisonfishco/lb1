@@ -258,7 +258,6 @@ struct Unk5f8e80View {
   f32 f1524;
 };
 
-extern f64 g_unk008510a8;
 // FUNCTION: LEGOBATMAN 0x005f8e80
 i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
   Unk5f8e80View *o = (Unk5f8e80View *)o_;
@@ -266,7 +265,7 @@ i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
   if (o->f21c != 2000000.0) {
     char *w = (char *)WorldInfo_CurrentlyActive();
     if (!(*(u32 *)(*(char **)(w + 0x12c) + 0x64) & 0x40000)) {
-      f64 d = g_unk008510a8;
+      f64 d = (f64)0.1f;
       if (mode == 2) {
         f32 v = o->f17c - o->f1524 * o->fa8 + d;
         o->f60 = v;

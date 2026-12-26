@@ -367,9 +367,6 @@ inline NUVEC4 operator*(f32 s, const NUVEC4 &v) {
   return r;
 }
 
-// GLOBAL: LEGOBATMAN 0x00851130
-extern const f64 g_unk00851130;
-
 // FUNCTION: LEGOBATMAN 0x005e5570
 i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
   if (tube == 0 || player == 0) {
@@ -416,7 +413,7 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
   dir.y = 0.0f;
   dir.z = NuSinApprox(0x4000 - (i32)(tube->f28 * (f64)-182.04445f));
   dir.w = 1.0f;
-  f32 dot = dir.x * delta.x + delta.y * g_unk00851130 + dir.z * delta.z;
+  f32 dot = dir.x * delta.x + delta.y * 0.0 + dir.z * delta.z;
   if (dot < 0.0f || tube->height < dot) {
     return 0;
   }
@@ -912,7 +909,6 @@ void AddFootSteps(HeadObj *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e6150
-extern double g_unk008514b0;
 void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6) {
   if (target != 0) {
@@ -920,7 +916,7 @@ void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
       i32 q = qrand();
       o->target = target;
       o->prio = prio;
-      f32 r = (f32)((f64)q * g_unk008514b0);
+      f32 r = (f32)((f64)q * (f64)(1.0f / 65535.0f));
       f32 v = (1.0f - r) * a5 + r * a6;
       o->f151c = v + a4;
       o->f1520 = v;

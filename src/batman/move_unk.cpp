@@ -3322,7 +3322,6 @@ extern void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos,
                        GameObject_s *obj, i32 e, i32 f);
 extern i32 BonusArea;
 extern i32 g_unk00ad1178;
-extern f32 g_unk00851120;
 extern u32 *g_unk00942cb0;
 extern CHEAT_s g_937030;
 
@@ -3984,7 +3983,7 @@ void GrabVictim(GameObject_s *o_, i32 v) {
     *(f32 *)(o + 0x998) =
         AnimDuration(*(i16 *)(o + 0x15b0), 0x64, 0.0f, 0.0f, 1);
   } else {
-    *(f32 *)(o + 0x998) = g_unk00851120;
+    *(f32 *)(o + 0x998) = 2.0f;
   }
   *(f32 *)(o + 0x98c) = 0.0f;
   *(u32 *)(o + 0x1310) &= ~4u;
@@ -5096,14 +5095,14 @@ i32 FUN_004c1a90(JObj *o) {
     if (o->incoming_bolt != NULL) {
       o->blocked_bolt = o->incoming_bolt;
       o->blocked_part = NULL;
-      o->context_timer = g_unk00851124;
+      o->context_timer = 0.3f;
       o->block_attacker = NULL;
       o->blocked_attack_stage = 0;
     } else {
       o->blocked_bolt = NULL;
       if (o->incoming_part != NULL) {
         o->blocked_part = o->incoming_part;
-        o->context_timer = g_unk00851124;
+        o->context_timer = 0.3f;
         o->block_attacker = NULL;
         o->blocked_attack_stage = 0;
       } else if (o->incoming_special != NULL) {
@@ -5119,7 +5118,7 @@ i32 FUN_004c1a90(JObj *o) {
         o->blocked_attack_stage = o->incoming_melee->combo_stage + 1;
       } else {
         o->blocked_part = NULL;
-        o->context_timer = g_unk00851124;
+        o->context_timer = 0.3f;
         o->block_attacker = NULL;
         o->blocked_attack_stage = 0;
       }
@@ -6181,8 +6180,6 @@ struct Unk4c4d10 {
 
 extern "C" i16 g_unk00941774[][8];
 extern "C" i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
-extern const f64 g_unk00851338;
-extern const f32 g_unk00852224;
 extern "C" f32 FUN_004b8690(void *p);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
@@ -6196,8 +6193,8 @@ f32 FUN_004b87f0(char *p) {
     u8 t = *(u8 *)(p + 0x24f);
     if (t != 7 && t != 0x10) {
       f32 lo = *(f32 *)(p + 0x21c);
-      if (lo != g_unk00851338) {
-        if (*(f32 *)(p + 0x220) != g_unk00851338 && *(f32 *)(p + 0x220) > lo)
+      if (lo != 2000000.0) {
+        if (*(f32 *)(p + 0x220) != 2000000.0 && *(f32 *)(p + 0x220) > lo)
           lo = *(f32 *)(p + 0x220);
         char *w = ((Unk4c3920World *)WORLD)->p12c;
         if (*(f32 *)(w + 0xb0) != 0.0f)
@@ -6205,11 +6202,11 @@ f32 FUN_004b87f0(char *p) {
         return lo + *(f32 *)(*(char **)(*(char **)(p + 0x54) + 0x24) + 0xbc) +
                v;
       }
-      return g_unk00852224;
+      return 2000000.0f;
     }
     return *(f32 *)(p + 0x220) + v;
   }
-  return g_unk00852224;
+  return 2000000.0f;
 }
 
 static inline i32 DebrisType004c3920(char *p) {
@@ -7579,7 +7576,6 @@ struct Unk4c6e90Obj {
   char pad8c[0xbc8 - 0x8c];
   Unk4c6e90Pos tab[1];
 };
-extern f32 g_unk00851344;
 
 struct Unk4c6e90V3 {
   i32 a, b, c;
@@ -7617,8 +7613,6 @@ void AiSetAlert(struct AiAlertObj *obj, struct nuvec_s *pos, i32 flag);
 u16 GizForces_AngleToForce(nuvec_s *position, void *force);
 void FUN_00489c60(void *a, void *b);
 void NewRumble(struct nupad_s *pad, f32 strength, i32 frames);
-extern f64 g_851558;
-extern f64 g_852380;
 #define JF(T, o) (*(T *)(obj + (o)))
 
 // The "use the Force" move: hold to work the targeted object, otherwise look
@@ -7642,7 +7636,7 @@ static void FUN_004c6ae0(char *obj, i32 held, i32 pressed) {
       if (can_use) {
         if ((JF(u8, 0x1fc) & 0x80) && JF(u8, 0x254) != 0 &&
             JF(f32, 0x10f8) > 0.0f &&
-            (JF(f32, 0x10f0) < g_852380 || JF(f32, 0x10f0) > g_851558)) {
+            (JF(f32, 0x10f0) < (f64)-0.85f || JF(f32, 0x10f0) > (f64)0.85f)) {
           can_use = 0;
         }
         if (can_use) {
@@ -7711,7 +7705,7 @@ void ForceLightning_Origin(GameObject_s *obj_, nuvec_s *out_, nuvec_s *p_) {
   char *o = (char *)obj;
   *(Unk4c6e90V3 *)out = *(Unk4c6e90V3 *)(o + 0x80);
   if (p != NULL) {
-    p[1] = g_unk00851344;
+    p[1] = 1e9f;
   }
   if (*(char *)(o + 0x258) != 0) {
     i32 i = obj->p54->p24->i208;
@@ -9454,8 +9448,6 @@ static f32 ForcePushMindTrickDuration = 0.4f;
 static i32 ForcePush_Waft = 0;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
-// GLOBAL: LEGOBATMAN 0x0085cb04
-extern const f32 ForcePushSearchRadiusSquare;
 struct MoveCInfo {
   char pad0[8];
   u64 flags; // 0x08
@@ -9739,7 +9731,7 @@ static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
     if (object->pad->wbits.forced_flag && object->force_action_target != NULL) {
       best = object->force_action_target;
     } else {
-      best_distance = ForcePushSearchRadiusSquare;
+      best_distance = 1.5625f;
       candidate = (MoveObj *)Obj;
       best = NULL;
       selected_direct = 0;
@@ -9941,7 +9933,7 @@ void FindForcePushTarget(MoveObj *object, i32 activate, i32 target_filter) {
       }
     }
 
-    best_distance = ForcePushSearchRadiusSquare;
+    best_distance = 1.5625f;
     candidate = (MoveObj *)Obj;
     best = NULL;
     selected_choke = 0;
@@ -10284,13 +10276,11 @@ struct EXPLOSION {
   u32 flags; // 0x24
 };
 EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
-// GLOBAL: LEGOBATMAN 0x0085158c
-extern f32 g_unk0085158c;
 
 // FUNCTION: LEGOBATMAN 0x004cb2e0
 // from saga-pc legogame/move.cpp BobaRocket_Kill
 void BobaRocket_Kill(MovePart *part) {
-  EXPLOSION *explosion = Detonate(&part->position, 0x27, g_unk0085158c);
+  EXPLOSION *explosion = Detonate(&part->position, 0x27, 0.75f);
   GameObject_s *owner;
   if (explosion == 0 || g_unk00ad1178 == 0) {
     return;
@@ -10677,7 +10667,6 @@ static i32 FUN_004cb870(char *obj, char *other, i32 a, i32 b) {
 
 extern const f64 g_unk00851048;
 extern const f32 g_unk008510d4;
-extern const f64 g_unk00851338;
 extern const f32 g_unk0085425c;
 
 struct MoveUnk4cc880Obj {
@@ -10798,8 +10787,6 @@ float NuRandFloat(void);
 i32 ObjLandReady(char *obj);
 // GLOBAL: LEGOBATMAN 0x00851018
 extern f64 g_unk00851018;
-// GLOBAL: LEGOBATMAN 0x00851088
-extern f64 g_unk00851088;
 // GLOBAL: LEGOBATMAN 0x00942e94
 extern f32 g_unk00942e94;
 // GLOBAL: LEGOBATMAN 0x00936400
@@ -10864,8 +10851,7 @@ static void FUN_004ccc30(char *o) {
         b) {
       *(i16 *)(o + 0x9d0) = 0x1a1;
       *(char *)(o + 0x9db) = 0x79;
-      f32 r = (f32)(((f64)NuRandFloat() * g_unk00851018 + g_unk00851088) *
-                    g_unk00942e94);
+      f32 r = (f32)(((f64)NuRandFloat() * g_unk00851018 + 1.0) * g_unk00942e94);
       *(f32 *)(o + 0x998) = r;
       *(f32 *)(o + 0x98c) = r;
     }
@@ -11254,8 +11240,6 @@ struct EXPLOSION;
 extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
-// GLOBAL: LEGOBATMAN 0x008514cc
-extern const f32 g_unk008514cc;
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 EXPLOSION *AddExplosion(nuvec_s *position, f32 radius, f32 strength,
                         GameObject_s *object, i32 a, i32 flags, i32 b);
@@ -11288,7 +11272,7 @@ static void SmartBombCode(SmartBombObj *object) {
     self->combo_input_timer = 0.0f;
     AddExplosion(&object->collision_position, (f32)((f64)AreaPickupScale * 7.5),
                  1.0f, 0, -1, 0x4021, -1);
-    NewRumbleAllPlayers(1.0f, g_unk008514cc, 0, 0);
+    NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
     f32 sign = qrand() < 0x8000 ? -1.0f : 1.0f;
     GameCam_Judder(GameCam, (f32)((f64)sign * 1.5), 2, 0);
     GameCam_NewShake(GameCam, 2.0f, 1.0f, 1.0f);
@@ -12249,10 +12233,6 @@ extern f32 g_unk00942e10;
 extern f32 g_unk00960be0;
 // GLOBAL: LEGOBATMAN 0x00a95fa4
 extern f32 g_unk00a95fa4;
-// GLOBAL: LEGOBATMAN 0x008514cc
-extern const f32 g_unk008514cc;
-// GLOBAL: LEGOBATMAN 0x00851b4c
-extern const f32 g_unk00851b4c;
 f32 NuSinApprox(i32 angle);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 GetUnk009cf408(void);
@@ -12736,8 +12716,6 @@ done:
 }
 
 extern i32 g_9cb0c0;
-// GLOBAL: LEGOBATMAN 0x00851084
-extern f32 g_unk00851084;
 
 // FUNCTION: LEGOBATMAN 0x004d0f60
 void FUN_004d0f60(GameObject_s *obj) {
@@ -12748,13 +12726,13 @@ void FUN_004d0f60(GameObject_s *obj) {
       if (*(f32 *)(data + 0xbc) > 0.0f) {
         f32 height = FUN_004b8940((JObj *)obj, 0);
         if (height != 0.0f || g_9cb0c0 != 0) {
-          ApplyGravity(obj, 0, height, g_unk00851084, 0);
+          ApplyGravity(obj, 0, height, 10.0f, 0);
           return;
         }
       }
       f32 height =
           obj->b9db == 0x17 ? 0.0f : *(f32 *)((u8 *)obj->p54->p24 + 0xbc);
-      ApplyGravity(obj, 0, height, g_unk00851b4c, 0);
+      ApplyGravity(obj, 0, height, 8.0f, 0);
     }
   } else if (obj->b24d != 0 ||
              *(f32 *)((char *)obj + 0x1210) >=
@@ -12762,9 +12740,9 @@ void FUN_004d0f60(GameObject_s *obj) {
              obj->surface == 0x1a) {
     u8 *data = (u8 *)character->p24;
     if (data[0x22b] == 2 && *(u8 *)((char *)obj + 0x131c) == 1) {
-      ApplyGravity(obj, 0, *(f32 *)(data + 0xbc), g_unk00851b4c, 0);
+      ApplyGravity(obj, 0, *(f32 *)(data + 0xbc), 8.0f, 0);
     } else {
-      ApplyGravity(obj, 0, 0.0f, g_unk00851b4c, 0);
+      ApplyGravity(obj, 0, 0.0f, 8.0f, 0);
     }
   }
 }
@@ -15633,7 +15611,6 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume);
 extern CHEAT_s g_unk00936f10[];
 extern f32 AreaPickupScale;
-extern const f32 g_unk008514cc;
 
 void ObjHitObj(void *a, void *b, i32 c, i32 d, i32 e, i32 f);
 

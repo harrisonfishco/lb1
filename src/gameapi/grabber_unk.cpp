@@ -514,9 +514,6 @@ void *FUN_00601460(Unk00601460 *p, Unk00601460Mtx *out) {
   return (char *)p + 0x58c;
 }
 
-// GLOBAL: LEGOBATMAN 0x00852224
-extern f32 g_unk00852224;
-
 struct Unk601a40Sub {
   char pad0[0x24];
   struct Unk601a40Sub2 *sub24;
@@ -683,8 +680,6 @@ struct Unk601750Obj {
   char padec[0x220 - 0xec];
   char *p220;
 };
-extern f32 g_unk008510bc;
-extern f32 g_unk0085d328;
 extern f32 g_unk00962c44;
 static f32 g_unk00962db0 = 0.5f;
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
@@ -706,7 +701,7 @@ void PartMove_Grabber(Unk601750Obj *obj, f32 dt) {
   temp3 = probe.y;
   temp = temp3 - (f64)0.4f;
   probe.y = temp;
-  PushAway(&probe, g_unk008510bc, 0, 0, 0, 0, 0, g_unk0085d328, 1);
+  PushAway(&probe, 0.4f, 0, 0, 0, 0, 0, 5.5f, 1);
   f32 ground = GameShadow(0, pos, 1.0f, 0);
   nuvec_s probe2 = *pos;
   probe2.y = ground;
@@ -1147,7 +1142,7 @@ void Unk00601f70(char *a, char *b) {
       *(u8 *)(b + 0x281c) = *(u8 *)(p + 0x692);
       *(u8 *)(b + 0x281d) = *(u8 *)(p + 0x693);
     } else {
-      *(f32 *)(b + 0x2814) = g_unk00852224;
+      *(f32 *)(b + 0x2814) = 2000000.0f;
     }
   }
 }

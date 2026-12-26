@@ -209,7 +209,6 @@ i32 RotDiff(u16 current, u16 target);
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk009370a0;
-extern f32 g_unk0085158c;
 void AiSetAlert(void *a, void *b, i32 c);
 u8 *Detonate(void *a, i32 b, f32 c);
 void Unk00501a40(void *a, i32 b);
@@ -231,7 +230,7 @@ void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
     if (p != NULL && (p[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0)) {
       id = 0x1227;
     }
-    u8 *r = Detonate(obj + 0x30, id, g_unk0085158c);
+    u8 *r = Detonate(obj + 0x30, id, 0.75f);
     if (r != NULL) {
       u8 *q = *(u8 **)(obj + 0xd4);
       if (q != NULL) {

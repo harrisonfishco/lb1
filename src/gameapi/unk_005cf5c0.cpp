@@ -539,7 +539,6 @@ extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 struct GAMECAMERA_s;
 extern GAMECAMERA_s *GameCam;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
-extern f32 g_unk008510bc;
 void NewRumble(void *pad, f32 strength, i32 a);
 
 struct Vehicle005cfe60 {
@@ -596,7 +595,7 @@ i32 FUN_005cfe60(char *obj, i32 action) {
       if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) &
           0x800000) {
         GameCam_Judder(GameCam, 0.5f, 0, obj + 0x80);
-        NewRumble(**(void ***)(obj + 0x112c), g_unk008510bc, 0);
+        NewRumble(**(void ***)(obj + 0x112c), 0.4f, 0);
       }
       return 1;
     }
@@ -998,10 +997,6 @@ i32 FUN_005d0ab0(char *obj) {
 extern i32 g_unk009604dc;
 // GLOBAL: LEGOBATMAN 0x009619b4
 extern i16 g_unk009619b4;
-// GLOBAL: LEGOBATMAN 0x008510f4
-extern f32 g_unk008510f4;
-// GLOBAL: LEGOBATMAN 0x00851120
-extern f32 g_unk00851120;
 struct CONTEXTOPPONENT_s;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
                     i32 gizmo_first, CONTEXTOPPONENT_s *ctx, u32 flags);
@@ -1056,9 +1051,9 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
     *(f32 *)(obj + 0x988) =
         AnimSpeedZ((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)), anim);
   } else {
-    *(f32 *)(obj + 0x988) = g_unk008510f4;
+    *(f32 *)(obj + 0x988) = 1.5f;
   }
-  SelectOpponent((GameObject_s *)obj, g_unk00851120, 1.0f, 2, 0,
+  SelectOpponent((GameObject_s *)obj, 2.0f, 1.0f, 2, 0,
                  (CONTEXTOPPONENT_s *)(obj + 0x9a8), mode);
   if (*(u8 *)(*(char **)(obj + 0x54) + 4) & 8) {
     SetWeaponOut((GameObject_s *)obj);

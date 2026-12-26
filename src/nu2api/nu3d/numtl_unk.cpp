@@ -1284,7 +1284,6 @@ extern i32 g_unk029f4630;
 extern i32 g_unk029f2b14;
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC g_unk029f3d50;
-extern const f32 g_unk008514d0;
 
 struct Unk7258f0Cyl;
 struct Unk7272d0Face;
@@ -1327,7 +1326,7 @@ void FUN_00727880(i32 unused0, i32 unused1) {
       visible = 1;
       if (g_unk029e6960[i].direction.x >= 65536.0f) {
         offset.x = 0.0f;
-        offset.y = g_unk008514d0;
+        offset.y = -1.0f;
         offset.z = 0.0f;
         FUN_00727790(&offset);
         offset.y = -4.0f;

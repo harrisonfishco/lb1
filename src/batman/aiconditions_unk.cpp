@@ -938,7 +938,6 @@ i32 NuAngAdd(i32 a, i32 b);
 i32 FUN_0073c990(f32 v);
 // GLOBAL: LEGOBATMAN 0x0099e294
 extern f32 ai_moveradius;
-extern f64 g_unk008543d8;
 
 // FUNCTION: LEGOBATMAN 0x00445760
 void Unk_00445760(void) {}
@@ -967,7 +966,7 @@ static void CreatureInteractionOrbit(Ai2DObj *object, nuvec_s *difference,
     i32 a2 = NuAtan2D(difference_local->x, difference_local->z);
     turn = NuAngSub(a2, angle);
     fraction = ai_moveradius / radius_local;
-    limit = (i32)(fraction * g_unk008543d8);
+    limit = (i32)(fraction * (f64)10430.378f);
     if (turn > limit) {
       turn = limit;
     } else if (turn < -limit) {
@@ -1170,9 +1169,6 @@ i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
 extern u32 g_unk00aca1f0;
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
-// GLOBAL: LEGOBATMAN 0x00851ae8
-extern const f64 g_unk00851ae8;
-extern const f32 g_unk00851344;
 
 // FUNCTION: LEGOBATMAN 0x00446080
 static i32 GameAIWallShuffle(WallShuffleObj *object) {
@@ -1206,16 +1202,16 @@ static i32 GameAIWallShuffle(WallShuffleObj *object) {
                              g_unk009623b4 | g_unk00aca1f0 | 0x5f) != 0) {
       first_distance = NuVecMag(&ray);
     } else {
-      first_distance = g_unk00851344;
+      first_distance = 1e9f;
     }
     ray = opposite;
     if (NewRayCastScaleYMask((nuvec_s *)(node + 4), &ray, 0.0f, 1.0f, 0,
                              g_unk009623b4 | g_unk00aca1f0 | 0x5f) != 0) {
       second_distance = NuVecMag(&ray);
     } else {
-      second_distance = g_unk00851344;
+      second_distance = 1e9f;
     }
-    if (first_distance < g_unk00851ae8 || second_distance < g_unk00851ae8) {
+    if (first_distance < 1e9 || second_distance < 1e9) {
       if (second_distance > first_distance) {
         wall_direction = lateral;
       } else {
@@ -1884,7 +1880,6 @@ extern "C++" u32 Techno_GetFlag25(void *t);
 extern "C++" void ResetPlayerMoves(void *o);
 // GLOBAL: LEGOBATMAN 0x00851120
 static const f32 g_851120 = 2.0f;
-extern f32 g_8510a4;
 extern u32 g_ab056c, g_ab0570, g_ab0574;
 
 // FUNCTION: LEGOBATMAN 0x00447990
@@ -1897,7 +1892,7 @@ i32 FUN_00447990(char *ai) {
         *(u32 *)(*(char **)ai + 0x1158) == 0 &&
         *(f32 *)(ai + 0x1d8) > g_851120 && (*(u32 *)(ai + 0x1fc) & 0x2000)) {
       if (!(*(u32 *)(*(char **)(ai + 0x54) + 4) & 0x200000)) {
-        StartBigJump(*(GameObject_s **)ai, (nuvec_s *)(ai + 0x1cc), 0, g_8510a4,
+        StartBigJump(*(GameObject_s **)ai, (nuvec_s *)(ai + 0x1cc), 0, 0.5f,
                      1.0f, 0, 0);
         return 0;
       }
@@ -2018,7 +2013,6 @@ extern AICONDITIONENTRY_s g_unk0093b148[];
 extern SECURITYDOORTYPE_s g_unk00937be0[];
 extern void *g_unk00ad6948;
 extern void *g_unk00ad694c;
-extern const f32 g_unk00851af4;
 extern f32 g_unk0099e280;
 extern u8 g_unk0099e284;
 extern u8 g_unk00ad52cc;
@@ -2083,7 +2077,7 @@ void FUN_00447d00() {
     g_unk00ad6948 = (void *)FUN_00447180;
     g_unk00ad694c = (void *)FindCharItemByName;
   }
-  g_unk0099e280 = g_unk00851af4;
+  g_unk0099e280 = 0.2f;
   g_unk0099e284 = 1;
   g_unk00ad52cc = 0;
   g_unk00ad68d0 = 0.0f;
@@ -3093,7 +3087,7 @@ void oneAtOnce_MaintainArray(void) {
   for (player_index = 0; player_index < 8; ++player_index) {
     g_unk009c5b68[player_index].ents[attacker_count[player_index]].obj = NULL;
     g_unk009c5b68[player_index].ents[attacker_count[player_index]].distance =
-        g_unk00851344;
+        1e9f;
   }
   for (player_index = 0; player_index < 8; ++player_index) {
     if (Player[player_index] == NULL) {
@@ -5091,7 +5085,6 @@ struct Unk44cf80B {
 };
 
 i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
-extern const f32 g_unk00851344;
 struct AILOCATOR {
   char pad0[0x10];
   nuvec_s position;
@@ -9368,8 +9361,6 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
 // GLOBAL: LEGOBATMAN 0x00960550
 extern i32 g_unk00960550;
-// GLOBAL: LEGOBATMAN 0x008510a4
-extern const f32 g_unk008510a4;
 
 // FUNCTION: LEGOBATMAN 0x00453440
 i32 Action_ThrowItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -9457,7 +9448,7 @@ i32 Action_ThrowItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         object->f98c =
             AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
         if (object->f98c <= 0.0f)
-          object->f98c = g_unk008510a4;
+          object->f98c = 0.5f;
       }
     }
   }

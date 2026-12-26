@@ -6109,10 +6109,6 @@ f32 NearestPlayerView::NearestPlayerDist() {
   return a;
 }
 
-extern f64 g_unk0085e5e0;
-extern f64 g_unk008543d8;
-extern f64 g_unk0086a1e8;
-extern f64 g_unk00866ad0;
 f32 *NuCameraGetAxes(void);
 i32 FUN_0073c990(f64 v);
 
@@ -6123,18 +6119,18 @@ struct __declspec(align(16)) Unk005c63c0V {
 // FUNCTION: LEGOBATMAN 0x005c63c0
 void __stdcall FUN_005c63c0(f32 *m, f32 *out) {
   f32 s1 = NuSinApprox(
-      0x4000 - (i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk0085e5e0));
+      0x4000 - (i32)((f32)(NuCameraGetAxes()[16] * 0.5) * (f64)-10430.378f));
   Unk005c63c0V v[2];
   f32 temp16;
   f64 r;
 
   temp16 =
-      NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk008543d8)) /
+      NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * 0.5) * (f64)10430.378f)) /
       s1;
   r = temp16;
-  v[0].x = r * g_unk0086a1e8;
+  v[0].x = r * (f64)-1.7777778f;
   v[0].y = r;
-  v[1].x = r * g_unk00866ad0;
+  v[1].x = r * (f64)1.7777778f;
   v[1].y = r * (-1.0);
   f32 *p = &v[0].x;
   m[0] = p[0];
@@ -6245,8 +6241,6 @@ void InteractiveDisplay::RenderInterlacePattern() {
 }
 
 // (f64)1.2f in the original's constant pool; a literal narrows to a dword load.
-// GLOBAL: LEGOBATMAN 0x0086a1f8
-extern const f64 g_unk0086a1f8;
 
 // FUNCTION: LEGOBATMAN 0x005c6c80
 void InteractiveDisplay::RenderStrobePattern() {
@@ -6260,7 +6254,7 @@ void InteractiveDisplay::RenderStrobePattern() {
     size.y = y + (f64)0.075f;
     Unk005c47e0(&pos, &size, colour, (numtl_s *)strobe_mtl, f22c, 0);
     t = t + (f64)0.2f;
-  } while (t < g_unk0086a1f8);
+  } while (t < 1.2000000029802322);
 }
 
 // FUNCTION: LEGOBATMAN 0x005c6de0
@@ -6283,10 +6277,10 @@ void InteractiveDisplay::Unk005c6df0(f32 *pos, f32 *target) {
     f32 t = sub0d0.Unk00401e97();
     f32 s1;
     t = t > 0.01f ? t : 0.01f;
-    s1 = NuSinApprox(0x4000 -
-                     (i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk0085e5e0));
+    s1 = NuSinApprox(
+        0x4000 - (i32)((f32)(NuCameraGetAxes()[16] * 0.5) * (f64)-10430.378f));
     t = (f64)t / (NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * 0.5) *
-                                    g_unk008543d8)) /
+                                    (f64)10430.378f)) /
                   s1 * 2.0);
     IDVEC2_s s;
     NuVecScaleInline(&s.x, e0, f220 * t);

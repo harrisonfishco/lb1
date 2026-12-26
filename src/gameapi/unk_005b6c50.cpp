@@ -1402,10 +1402,6 @@ struct GizForceBoltSys {
 extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x009ca8c4
 extern LEVELDATA_s *g_unk009ca8c4;
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
-// GLOBAL: LEGOBATMAN 0x008510bc
-extern f32 g_unk008510bc;
 extern char *WORLD;
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
@@ -1518,7 +1514,7 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
                          i32 hit_type, u8 *hit_flags) {
   OBSTACLEGIZMOSET *set = (OBSTACLEGIZMOSET *)set_ptr;
   GIZOBSTACLE *nearest = NULL;
-  f32 nearest_distance = g_unk00851344;
+  f32 nearest_distance = 1e9f;
   if (set != NULL) {
     for (i32 i = 0; i < set->count; i++) {
       GIZOBSTACLE *obstacle = (GIZOBSTACLE *)set->gizmos[i]->object;
@@ -1561,7 +1557,7 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
                            bolt->owner != NULL ? bolt->owner->b24c : -1,
                            type->b3a)) {
         if (attacker != NULL) {
-          NewRumble(attacker->p112c->pad0, g_unk008510bc, 0);
+          NewRumble(attacker->p112c->pad0, 0.4f, 0);
           GameCam_HitJudder();
         }
       } else {

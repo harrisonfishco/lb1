@@ -1423,7 +1423,6 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 extern "C" i32 ShadowInfo(void);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
-extern f32 g_unk00852224;
 extern f64 g_unk00851338;
 // Raw views for the hub area entry setup.
 struct HubAreaBox {
@@ -1472,7 +1471,7 @@ void Unk_00495f40(HubMkWorld *w) {
       u32 *p;
       i32 ang;
       f32 h;
-      e->y = g_unk00852224;
+      e->y = 2000000.0f;
       e->f0c = 0.0f;
       e->f10 = 0.0f;
       e->shadow = -1;

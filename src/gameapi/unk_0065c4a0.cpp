@@ -91,9 +91,6 @@ f32 Unk_0065c5b0(char *obj) {
   return g_unk00967800;
 }
 
-// GLOBAL: LEGOBATMAN 0x00869f28
-extern const f64 g_unk00869f28;
-
 struct Obj0065c5e0 {
   u8 pad0[0x60];
   f32 f60;
@@ -115,7 +112,7 @@ i32 Obj0065c5e0::Check() {
   if (d > 0.0f) {
     f32 s = Unk_0065c5b0((char *)this);
     y = (y - x) * s;
-    y = y + g_unk00869f28;
+    y = y + (f64)0.0125f;
     return y < d;
   }
   return 0;
@@ -149,9 +146,6 @@ struct Obj65c720 {
   Obj65c720Aux *p112c;
 };
 
-// GLOBAL: LEGOBATMAN 0x00851038
-extern const f64 g_unk00851038;
-
 // FUNCTION: LEGOBATMAN 0x0065c6a0
 static f32 Unk_0065c6a0(char *obj) {
   f32 s;
@@ -164,7 +158,7 @@ static f32 Unk_0065c6a0(char *obj) {
     s = g_unk00967800;
   t = *(f32 *)(obj + 0x220) -
       (*(f32 *)(obj + 0x188) - *(f32 *)(obj + 0x17c)) * s;
-  t = t - (*(f32 *)(obj + 0x21c) + g_unk00851038);
+  t = t - (*(f32 *)(obj + 0x21c) + (f64)0.05f);
   if (t > 1.0f)
     t = 1.0f;
   return t;

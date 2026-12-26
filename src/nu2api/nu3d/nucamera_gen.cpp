@@ -111,10 +111,6 @@ struct CamSrcView {
 };
 extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
 #include "../numath/nutrig_unk.h"
-extern double g_unk00851018;
-extern double g_unk008543d8;
-extern double g_unk00852290;
-extern double g_unk0085ca08;
 extern NUMTX g_unk02a10b60;
 void FUN_006922f0(NUMTX *m, NUMTX *m0);
 
@@ -124,8 +120,8 @@ void FUN_00715200(CamProjView *c, CamSrcView *src, int skip) {
     f32 a = c->near_z;
     c->flags |= 1;
     f32 b = c->far_z;
-    f32 h = src->fov * g_unk00851018;
-    i32 ang = (i32)(h * g_unk008543d8);
+    f32 h = src->fov * 0.5;
+    i32 ang = (i32)(h * (f64)10430.378f);
     f32 cs = NuSinApprox(ang + 0x4000);
     f32 s = cs / NuSinApprox(ang);
     f32 x = c->f8c * src->aspect * s;
@@ -133,9 +129,9 @@ void FUN_00715200(CamProjView *c, CamSrcView *src, int skip) {
     FUN_0073cb80(&c->m[0], 0, 0x40);
     c->m[0] = x;
     c->m[5] = y;
-    c->m[10] = g_unk00852290 / (a - b);
+    c->m[10] = 2.0 / (a - b);
     c->m[11] = 1.0f;
-    c->m[14] = (b * g_unk0085ca08) / (a - b);
+    c->m[14] = (b * -2.0) / (a - b);
   }
   FUN_006922f0(&g_unk02a10b60, (NUMTX *)src);
   NuMtxMulVU0((NUMTX *)c, &g_unk02a10b60, (NUMTX *)&c->m[0]);
@@ -881,7 +877,7 @@ i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *center, nuvec_s *extent,
 f32 NuCameraFocalLenToFOV(f32 focal_length) {
   // 17.5 here; TCS (saga-pc) has 18.0
   f32 ratio = (f32)(17.5 / focal_length);
-  f32 result = (f32)(NuAtan2DAF(ratio, 1.0f) * PCAtan2RadianScale * 2.0);
+  f32 result = (f32)(NuAtan2DAF(ratio, 1.0f) * 9.58738019107841e-5 * 2.0);
   return result;
 }
 

@@ -1799,8 +1799,6 @@ extern struct {
   u32 flags;
   char pad[24];
 } ClimbTypes[];
-extern f32 g_unk00852224;
-extern f32 DAT_00851120;
 i32 Unk_006370f0(void *a, void *b);
 void FUN_0043eab0(void *o, int a, f32 f);
 u32 FUN_0048df00(void *o, i32 type);
@@ -1842,8 +1840,8 @@ cont:
   FUN_0043eab0(obj, 1, 0.0f);
   if ((*(u8 *)(obj + 0x1fc) & 0x80) && BonusWinner == -1) {
     u32 t = FUN_0048df00(obj, 1);
-    AddPickups(t, 0, 0, 0, (nuvec_s *)(obj + 0x80), 0, DAT_00851120, -1, 1.0f,
-               g_unk00852224, (GameObject_s *)obj, 1, 0);
+    AddPickups(t, 0, 0, 0, (nuvec_s *)(obj + 0x80), 0, 2.0f, -1, 1.0f,
+               2000000.0f, (GameObject_s *)obj, 1, 0);
   }
   KillPlayer((GameObject_s *)obj, 2, 1, 0);
   return 1;
@@ -3071,8 +3069,6 @@ void TerrainPlayer(GameObject_s *obj) {
   NuVecSinCosScale(object->facing_direction, 1.0f, object->movement_angle);
 }
 
-// GLOBAL: LEGOBATMAN 0x00852270
-extern f32 g_unk00852270;
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 g_unk00960528;
 // GLOBAL: LEGOBATMAN 0x0096052c
@@ -3370,7 +3366,7 @@ void FUN_00424090(char *obj) {
     return;
   f32 sign = 1.0f;
   if (*(u32 *)(obj + 0x1410) & 0x40000)
-    sign = g_unk00852270;
+    sign = -1.0f;
   f32 s10;
   if ((*(void ***)(*(char **)(obj + 0x50) + 0xc))[*(i16 *)(obj + 0x162c)] ==
       0) {

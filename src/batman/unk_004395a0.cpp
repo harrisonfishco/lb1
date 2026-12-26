@@ -2551,14 +2551,6 @@ void FUN_004396c0(void) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00851338
-extern const f64 g_unk00851338;
-// GLOBAL: LEGOBATMAN 0x00851018
-extern const f64 g_unk00851018;
-// GLOBAL: LEGOBATMAN 0x008539f8
-extern const f64 g_unk008539f8;
-// GLOBAL: LEGOBATMAN 0x008514b0
-extern const f64 g_unk008514b0;
 // GLOBAL: LEGOBATMAN 0x0096274c
 extern i32 g_unk0096274c[];
 extern f32 FRAMETIME;
@@ -2581,7 +2573,7 @@ void FUN_00439850(char *obj) {
   if (c != -1 && (g_unk0096274c[c * 7] & 1) != 0) {
     return;
   }
-  if (*(f32 *)(obj + 0x21c) == g_unk00851338 || c != 4 ||
+  if (*(f32 *)(obj + 0x21c) == 2000000.0 || c != 4 ||
       !(*(f32 *)(obj + 0x17c) < *(f32 *)(obj + 0x220))) {
     return;
   }
@@ -2590,8 +2582,7 @@ void FUN_00439850(char *obj) {
   f32 speed = AnimSpeedZ(*(CHARACTERMODEL_s **)(obj + 0x50), 0xe0);
   f32 zero = 0.0f;
   if (speed <= zero) {
-    speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0) *
-            g_unk00851018;
+    speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0) * 0.5;
   }
   f32 top = *(f32 *)(obj + 0x220);
   if (*(i32 *)(*(char **)(*(char **)(world + 0x138) + 8) + 0x71c) == -1) {
@@ -2599,12 +2590,12 @@ void FUN_00439850(char *obj) {
   }
   if (!(speed <= zero)) {
     f32 scale = 1.0f;
-    f32 rate = (amount / speed) * g_unk008539f8;
+    f32 rate = (amount / speed) * 50.0;
     if (rate < zero) {
       rate = zero;
     }
     rate *= scale;
-    if (g_unk00851338 != top) {
+    if (2000000.0 != top) {
       pos.x = *(f32 *)(obj + 0x5c);
       pos.y = *(f32 *)(obj + 0x220);
       pos.z = *(f32 *)(obj + 0x64);
@@ -2618,7 +2609,7 @@ void FUN_00439850(char *obj) {
     a.x = *(f32 *)(obj + 0x5c);
     a.y = *(f32 *)(obj + 0x21c);
     a.z = *(f32 *)(obj + 0x64);
-    if (*(f32 *)(obj + 0x218) != g_unk00851338) {
+    if (*(f32 *)(obj + 0x218) != 2000000.0) {
       b.x = *(f32 *)(obj + 0x8c);
       b.y = *(f32 *)(obj + 0x218);
       b.z = *(f32 *)(obj + 0x94);
@@ -2630,9 +2621,9 @@ void FUN_00439850(char *obj) {
       f64 dx = a.x - b.x;
       f64 dz = a.z - b.z;
       do {
-        f32 r = qrand() * g_unk008514b0;
+        f32 r = qrand() * (f64)(1.0f / 65535.0f);
         pos.x = dx * r + b.x;
-        if (top == g_unk00851338) {
+        if (top == 2000000.0) {
           pos.y = b.y + r * (a.y - b.y);
         } else {
           pos.y = top;

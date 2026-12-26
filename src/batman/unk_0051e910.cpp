@@ -5382,8 +5382,6 @@ extern PCSettingsManager g_PCSettings;
 extern char g_pcInputName[];
 // FUNCTION: LEGOBATMAN 0x00523740
 void PcInputSaveConfiguration(void) { g_inputRemap->FUN_00522d00(); }
-// GLOBAL: LEGOBATMAN 0x008514cc
-extern const f32 g_unk008514cc;
 // GLOBAL: LEGOBATMAN 0x009cff54
 extern void (*g_unk009cff54)(void *);
 extern char g_unk00945f80[];
@@ -5473,7 +5471,7 @@ pcfull::PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
       devices[k].reset_pairs[m].second = 0;
     }
   }
-  ramp_seconds = g_unk008514cc;
+  ramp_seconds = 0.1f;
   axis_threshold = 0x1fff;
   motion_threshold = 32;
   read_mask = 0;
@@ -5591,8 +5589,6 @@ extern i32 g_unk0094d3a0;
 extern signed char g_pcInputUnk009d02a9;
 // GLOBAL: LEGOBATMAN 0x0094aa9c
 extern i32 PcInputSelectedPort;
-// GLOBAL: LEGOBATMAN 0x00851af4
-extern const f32 g_unk00851af4;
 // GLOBAL: LEGOBATMAN 0x008a70d4
 extern const u8 g_unk008a70d4[16];
 // GLOBAL: LEGOBATMAN 0x008a6f74
@@ -5747,8 +5743,8 @@ void Unk00528e60Obj::FUN_00523ea0(i32 a, i32 b) {
   f->EnumDevices(3, DIEnumDevicesCallback, NULL, 1);
   owner->factory->EnumDevices(2, DIEnumDevicesCallback, NULL, 1);
   owner->factory->EnumDevices(4, DIEnumDevicesCallback, NULL, 1);
-  nu_keyboard_owner.rescan_interval = g_unk00851af4;
-  nu_keyboard_owner.rescan_timer = g_unk00851af4;
+  nu_keyboard_owner.rescan_interval = 0.2f;
+  nu_keyboard_owner.rescan_timer = 0.2f;
   PcInputSelectedPort = -1;
   nu_keyboard_owner.rescan_count = 3;
 }

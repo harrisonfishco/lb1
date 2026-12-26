@@ -188,11 +188,10 @@ struct Unk649b90World {
   char *ropes;
   i32 rope_count;
 };
-extern f32 g_unk00851344;
 
 // FUNCTION: LEGOBATMAN 0x00649b90
 char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
-  f32 best_d = g_unk00851344;
+  f32 best_d = 1e9f;
   char *rope = world->ropes;
   char *best = 0;
   i32 best_j = -1;
@@ -731,9 +730,6 @@ ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// GLOBAL: LEGOBATMAN 0x008514cc
-extern const f32 g_unk008514cc;
-
 // FUNCTION: LEGOBATMAN 0x0064ad30
 // Keeps the player's position on the rope: moves pos onto the rope line, clamps
 // the distance along it to [lim, length - lim] (a is the walk direction) and
@@ -754,7 +750,7 @@ static i32 FUN_0064ad30(nuvec_s *origin, f32 a, char *obj, nuvec_s *pos,
     else
       lim = *(f32 *)(obj + 0x1dc);
   } else {
-    lim = g_unk008514cc;
+    lim = 0.1f;
   }
   if (a > 0.0f && d > rope->length - lim)
     d = (f32)((rope->length - lim) + 0.1f);
@@ -915,7 +911,6 @@ extern i16 g_unk00961a7c, g_unk00961a80, g_unk00961ad4, g_unk00961b1c;
 extern nuvec_s g_unk0095fd20;
 extern i32 g_unk00960dac;
 extern nuvec_s g_unk00ab056c;
-extern const f64 g_unk008513a0;
 extern i32 g_unk009604ec, g_unk009604f0;
 
 struct Flags9e4_64b1f0 {
@@ -944,7 +939,7 @@ static i32 FUN_0064b1f0(char *o, void *world, i32 check) {
                (*(void ***)(*(char **)(o + 0x50) + 0xc))[g_unk00961a7c] != 0 &&
                ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) &
                  0x80000) == 0 ||
-                (*(f32 *)(o + 0x194) - *(f32 *)(o + 0x1a0)) * g_unk008513a0 +
+                (*(f32 *)(o + 0x194) - *(f32 *)(o + 0x1a0)) * 0.25 +
                         *(f32 *)(o + 0x1a0) <
                     pos.y)) {
       *(i16 *)(o + 0x9d0) = g_unk00961a7c;
@@ -1062,10 +1057,6 @@ extern nuvec_s g_unk00ab056c;
 extern i32 (*g_unk00ab08a4)(char *);
 // GLOBAL: LEGOBATMAN 0x00ab08a8
 extern i32 (*g_unk00ab08a8)(char *);
-// GLOBAL: LEGOBATMAN 0x008513a0
-extern const f64 g_unk008513a0;
-// GLOBAL: LEGOBATMAN 0x00851048
-extern const f64 g_unk00851048;
 
 struct Flags1414_64b630 {
   u32 low : 17;
@@ -1209,7 +1200,7 @@ void FUN_0064b630(char *o, i32 jump) {
                     ? (*(TIGHTROPE **)(o + 0x9bc))->position.y
                     : (*(TIGHTROPE **)(o + 0x9bc))->end.y;
         FUN_005cf890(o,
-                     (y + g_unk00851048) -
+                     (y + (f64)0.2f) -
                          (*(f32 *)(o + 0x1524) * *(f32 *)(o + 0xa8) +
                           *(f32 *)(o + 0x60)),
                      0);

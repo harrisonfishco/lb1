@@ -403,7 +403,6 @@ void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target,
                               nuvec_s *intercept);
 static f32 NuSinApprox(i32 angle);
 
-extern f32 g_unk00851344;
 extern i32 HIGHGAMEOBJECT;
 extern char *g_unk00ab364c;
 
@@ -556,7 +555,7 @@ void GizTurrets_ResetAll(TurretResetWorld *world, GIZTURRETSYS_s *system,
 
 // FUNCTION: LEGOBATMAN 0x00660580
 char *GizTurret_FindTargetObject(void *unused, char *turret) {
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   nuvec_s v;
   nuvec_s d;
   char *result = 0;
@@ -1185,8 +1184,6 @@ void Unk_InlineUser_006616b0(GIZTURRET_s *turret, nuvec_s *position) {
   GizTurretPointWithinBounds(turret, position);
 }
 
-extern f32 g_unk00851344;
-
 struct TurretApiObject {
   TurretCandidate *owner;
 };
@@ -1203,7 +1200,7 @@ struct TurretOpponentView {
 void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
                                   TurretApiObject **goodies, i32 baddy_count,
                                   TurretApiObject **baddies) {
-  f32 selected_distance = g_unk00851344;
+  f32 selected_distance = 1e9f;
   TurretCandidate *selected = NULL;
   GIZTURRET_s *turret;
   TurretApiObject **candidates;
@@ -1279,7 +1276,7 @@ GIZTURRET_s *GizTurret_FindNearest(GIZTURRETSYS_s *system, nuvec_s *position,
                                    GameObject_s *, f32 *distance, i32) {
   if (system != NULL) {
     GIZTURRET_s *nearest = NULL;
-    f32 nearest_distance = g_unk00851344;
+    f32 nearest_distance = 1e9f;
     GIZTURRET_s *turret = system->turrets;
     for (i32 i = 0; i < system->count; ++i, ++turret) {
       if (!turret->visible)

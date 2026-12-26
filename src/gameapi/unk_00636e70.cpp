@@ -393,7 +393,6 @@ extern i32 HIGHGAMEOBJECT;
 extern Unk006374f0Obj *g_unk00ab364c;
 extern i32 g_unk00acde90;
 extern i32 g_unk00acde94;
-extern f32 g_unk0085158c;
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(Unk006374f0Obj *object);
 
 // FUNCTION: LEGOBATMAN 0x006374f0
@@ -408,9 +407,9 @@ void FUN_006374f0(i32 a, i32 b) {
         FUN_00636f40(o->pos, 1.0f);
       }
       if (o->slot == a) {
-        FUN_00637020(o->pos2, g_unk0085158c, 1);
+        FUN_00637020(o->pos2, 0.75f, 1);
       } else if (o->slot == b) {
-        FUN_00637020(o->pos2, g_unk0085158c, 2);
+        FUN_00637020(o->pos2, 0.75f, 2);
       }
     }
   }

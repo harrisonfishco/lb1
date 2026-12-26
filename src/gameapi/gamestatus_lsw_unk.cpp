@@ -468,7 +468,6 @@ __declspec(noinline) void Unk_PushPair(char *obj, i32 a, i32 b) {
   *(u8 *)(obj + 0xc5) += 1;
 }
 
-extern const f32 g_unk008510a4;
 extern const f32 g_unk00966b48, g_unk00966b4c;
 extern int g_unk00ad1274;
 extern f32 g_unk00ad1278, g_unk00ad1280;
@@ -1281,7 +1280,6 @@ extern f32 g_unk00943810;
 extern f32 g_unk00943814;
 extern i32 g_unk00967724;
 extern i32 g_unk00967728;
-extern const f32 g_unk008510d4;
 #include "../nu2api/nu3d/nuhspecial.h"
 void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
@@ -1303,7 +1301,7 @@ void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {
     if (o->flags[i] != 0) {
       k = 1.0f;
     } else {
-      k = g_unk008510d4;
+      k = 0.25f;
     }
     FUN_0061f8f0(o->anim[i], 0, x, a, 0.0f, g_unk00943810, c, k * b, k * b, 1,
                  0);
@@ -1325,7 +1323,7 @@ int FUN_0064e810(int unused, f32 *p) {
   if (p[9] > p[10]) {
     p[9] = 0.0f;
     g_unk00ad1274 += 1;
-    g_unk00ad1278 = g_unk008510a4;
+    g_unk00ad1278 = 0.5f;
     g_unk00ad1280 = 1.0f;
     return 1;
   }

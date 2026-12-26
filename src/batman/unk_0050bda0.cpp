@@ -997,9 +997,6 @@ extern nuhspecial_s g_unk009ca318;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s g_unkab056c;
 extern f32 FRAMETIME;
-extern f32 g_unk00851b50;
-extern f32 g_unk008510d4;
-extern f64 g_unk00851018;
 extern "C" void g_unk004028e7(PART_s *part);
 extern "C" void g_unk00402720(PART_s *part);
 void PartCollide_3D(PART_s *part);
@@ -1018,15 +1015,15 @@ static void FUN_0050de30(void *obj) {
     NuSpecialGetRadius(&g_unk009ca318, &centre, &part.start_radius);
     part.special = &g_unk009ca318;
     part.end_radius = part.start_radius;
-    part.start_radius = (f64)part.start_radius * g_unk00851018;
+    part.start_radius = (f64)part.start_radius * 0.5;
     part.pad50 = 0;
     part.kill_fn = g_unk00402720;
     part.flags = 0x8800212;
     part.impact_fn = g_unk004028e7;
     part.collide = PartCollide_3D;
     part.time_step = FRAMETIME;
-    part.fade_time = g_unk00851b50;
-    part.f20 = g_unk008510d4;
+    part.fade_time = 6.0f;
+    part.f20 = 0.25f;
     AddPart((AddPartParams *)&part);
   }
 }

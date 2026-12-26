@@ -890,7 +890,6 @@ struct SpinnerAnimObj5b4870 {
 
 i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
-extern f32 g_unk008510d4;
 
 // FUNCTION: LEGOBATMAN 0x005b4870
 i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
@@ -954,7 +953,7 @@ i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
     p->s7e = p->s7c - step;
   }
   GameAnimSet_Play(p->set, speed, 1);
-  p->f90 = g_unk008510d4;
+  p->f90 = 0.25f;
   p->s80 = p->s7c;
   return 3;
 }

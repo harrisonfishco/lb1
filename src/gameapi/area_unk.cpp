@@ -624,7 +624,6 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
 extern nuvec_s g_unk009c59e4;
 extern f32 g_unk009622fc;
 extern f32 brickimpactwait;
-extern f32 g_unk008514cc;
 void KillPart(PART_s *part, i32 reason);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 i32 FUN_0073c990(f32 v);
@@ -649,7 +648,7 @@ void PartImpact_Brick(PART_s *part) {
       GameAudio_PlaySfxAndSetVolume(
           0x50, (nuvec_s *)((char *)part + 0x30),
           NuSinApprox(0x4000 - (i32)((1.0f - m) * -16384.0)));
-      brickimpactwait = g_unk008514cc;
+      brickimpactwait = 0.1f;
     }
   }
 }

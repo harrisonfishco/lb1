@@ -707,8 +707,6 @@ typedef struct climb_slot_s {   // size 0x20
 } CLIMB_SLOT;
 typedef struct climb_system_s CLIMB_SYSTEM;
 CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, struct AIPATHCNX *connection);
-// GLOBAL: LEGOBATMAN 0x00850fac
-extern const f32 g_unk00850fac;
 
 // from saga-pc legogame/hub.cpp (Indy_PrepareClimb)
 // FUNCTION: LEGOBATMAN 0x00413160
@@ -735,7 +733,7 @@ i32 FUN_00413160(Packet00411d90 *packet, Object00412f80 *object) {
     }
     if ((packet->connection->traversal_flags[packet->direction] & 0x200000) !=
         0) {
-      GameObjectSetCanUse((GameObject_s *)owner, 0, 0xb, 0, g_unk00850fac);
+      GameObjectSetCanUse((GameObject_s *)owner, 0, 0xb, 0, 5.0f);
       if (UAT(owner, 0x9db, u8) != 0x43) {
         packet->movement_destination.x =
             UAT(owner, 0x15f8, CLIMB_SLOT *)->impact_x -

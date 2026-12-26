@@ -444,7 +444,6 @@ struct numtx_s;
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-extern f64 g_unk00851088;
 // GLOBAL: LEGOBATMAN 0x009674d4
 extern i32 g_unk009674d4;
 
@@ -471,8 +470,8 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
     NULISTHDR *active = (NULISTHDR *)((char *)sys + 0x77d8);
     instance = (TrafficDrawLink *)NuListGetHead(active);
     while (instance != NULL) {
-      i32 frame_index = (i32)((instance->frame - g_unk00851088) /
-                              instance->anim->room_frame_interval);
+      i32 frame_index =
+          (i32)((instance->frame - 1.0) / instance->anim->room_frame_interval);
       if (frame_index < 256) {
         u32 animation_rooms;
         u8 r = instance->anim->rooms[frame_index];

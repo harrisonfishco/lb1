@@ -898,7 +898,7 @@ void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width, i32 height,
   if (texture == NULL) {
     return;
   }
-  f32 m = texture->fmt != 1 ? g_unk008510f4 : 1.0f;
+  f32 m = texture->fmt != 1 ? 1.5f : 1.0f;
   i32 sz = (i32)((0u - (u32)texture->w * texture->h) * 4u);
   g_unk029dcbb8 += (u32)(sz * m);
   if (texture->f2c == -1 && texture->a != NULL) {

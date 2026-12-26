@@ -647,7 +647,6 @@ struct WMSquare {
   void FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha);
 };
 
-extern const f64 g_unk00851438;
 extern f32 g_unk00945f28;
 
 // Raw view of WorldMap for the pointer-frame grid.
@@ -698,7 +697,7 @@ void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
   static f32 width = g_unk0085f90c;
   const VuVec &right = g_unk00945e70;
   const VuVec &up = g_unk00945e80;
-  u8 a = (u8)(alpha * g_unk00851438);
+  u8 a = (u8)(alpha * 128.0);
   f32 size =
       (f32)(g_unk00945f28 / (f64)(*(WMGridVFn *)(*(char **)this + 0x44))(this));
   f32 step = (width - size) / 5.0f;
@@ -734,7 +733,7 @@ void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
 
 // FUNCTION: LEGOBATMAN 0x0051ab80
 void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
-  u8 al = (u8)(alpha * g_unk00851438);
+  u8 al = (u8)(alpha * 128.0);
   i32 sel = (a != 0 || b != 0);
   VuVec p = pos;
   WMSquareMtl *mtl = sel ? mtl9d8 : mtl9d4;
@@ -746,7 +745,7 @@ void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
 
 // FUNCTION: LEGOBATMAN 0x0051ad50
 void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
-  u8 a = (u8)(alpha * g_unk00851438);
+  u8 a = (u8)(alpha * 128.0);
   VuVec p = pos;
   WMSquareMtl *mtl = alt ? mtl9e0 : mtl9dc;
   {
@@ -765,7 +764,7 @@ void WorldMap::RenderFadeLayer() {
     pos.x = (f32)(g_unk00945f10.x * 0.5);
     pos.y = (f32)(g_unk00945f10.y * 0.5);
     pos.z = (f32)(g_unk00945f10.z * 0.5);
-    u8 al = (u8)(f9a8 * g_unk00851438);
+    u8 al = (u8)(f9a8 * 128.0);
     u32 color = MtlColour(mtl, 0, 0, 0, al, 0.0);
     WMSquareMtl *m2 = mtl2cc;
     f32 depth_ = depth;

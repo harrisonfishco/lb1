@@ -61,11 +61,9 @@ f32 FUN_00684240(f32 x) {
   return y + term3 + term5 + term7 + term9;
 }
 
-extern const f64 g_unk00850f88;
-
 // FUNCTION: LEGOBATMAN 0x00684310
 f32 FUN_00684310(f32 x) {
-  f32 s = (f32)(x + g_unk00850f88);
+  f32 s = (f32)(x + (f64)1.5707964f);
   return FUN_00684240(s);
 }
 
@@ -2032,15 +2030,11 @@ void NuMtxLookAtInverseD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
   mtx->m33 = 1.0f;
 }
 
-extern const f64 g_unk00851018;
-extern const f64 g_unk00856f30;
-extern const f64 g_unk0086a440;
-
 // FUNCTION: LEGOBATMAN 0x006889b0
 void FUN_006889b0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
-  fovy = fovy * g_unk00851018;
-  f32 s = NuSinApprox((i32)(fovy * g_unk00856f30));
-  f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * g_unk0086a440));
+  fovy = fovy * 0.5;
+  f32 s = NuSinApprox((i32)(fovy * (f64)182.04445f));
+  f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * (f64)-182.04445f));
   mtx->m00 = 1.0f / (t * aspect);
   mtx->m01 = 0.0f;
   mtx->m02 = 0.0f;
@@ -2081,9 +2075,9 @@ void FUN_00688a70(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f) {
 
 // FUNCTION: LEGOBATMAN 0x00688ae0
 void FUN_00688ae0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
-  fovy = fovy * g_unk00851018;
-  f32 s = NuSinApprox((i32)(fovy * g_unk00856f30));
-  f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * g_unk0086a440));
+  fovy = fovy * 0.5;
+  f32 s = NuSinApprox((i32)(fovy * (f64)182.04445f));
+  f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * (f64)-182.04445f));
   mtx->m00 = 1.0f / (t * aspect);
   mtx->m01 = 0.0f;
   mtx->m02 = 0.0f;

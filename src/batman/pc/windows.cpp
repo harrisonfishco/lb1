@@ -230,8 +230,6 @@ extern i32 g_unk009d1370;
 extern void *g_unk009d1170;
 // GLOBAL: LEGOBATMAN 0x009d0888
 extern Unk0051e910 nu_keyboard_owner;
-// GLOBAL: LEGOBATMAN 0x00851120
-extern f32 g_unk00851120;
 // GLOBAL: LEGOBATMAN 0x00850fe4
 extern f32 g_unk00850fe4;
 __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
@@ -328,7 +326,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     return DefWindowProcA(hwnd, 0x281, wparam, 0);
   case 0x219:
     if (wparam == 7 || wparam == 0x8000) {
-      nu_keyboard_owner.Set(g_unk00851120, 3);
+      nu_keyboard_owner.Set(2.0f, 3);
     }
   case 0x104:
     return 1;

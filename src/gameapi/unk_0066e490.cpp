@@ -266,13 +266,10 @@ void Unk_InlineUser_0066e890(Unk66e8b0Ent *e) {
   Unk_0066e890(e + 1);
 }
 
-// GLOBAL: LEGOBATMAN 0x00851344
-extern f32 g_unk00851344;
-
 // FUNCTION: LEGOBATMAN 0x0066e8b0
 Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
                                i32 filter, u32 mask, Unk66e8b0Ent *only) {
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   Unk66e8b0Ent *result = 0;
   if (list != 0) {
     Unk66e8b0Ent *p = list->items;
