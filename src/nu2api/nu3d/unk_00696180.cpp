@@ -146,9 +146,9 @@ void NuShaderObjectBaseUnInit(NuShaderObject *);
 void NuShaderObjectBaseDestroy(NuShaderObject *);
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
-extern i32 g_unk00adf6ec;
-extern i32 g_unk00adf6f0;
-extern i32 g_unk009d094c;
+i32 g_unk00adf6ec;
+i32 g_unk00adf6f0;
+i32 g_unk009d094c;
 
 // FUNCTION: LEGOBATMAN 0x00696340
 static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage,

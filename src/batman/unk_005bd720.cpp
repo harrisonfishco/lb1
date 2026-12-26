@@ -141,7 +141,7 @@ extern GAMEMENU_s GameMenu[10];
 // GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 GameMenuLevel;
 // GLOBAL: LEGOBATMAN 0x00ab094c
-extern void (*ResumeGame_ExtraCodeFn)(void);
+void (*ResumeGame_ExtraCodeFn)(void);
 
 void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);

@@ -47,19 +47,19 @@ extern DEBRIS_INFO **debtab;
 // GLOBAL: LEGOBATMAN 0x00a28cc0
 extern DEBRISKEY *debkeydata;
 // GLOBAL: LEGOBATMAN 0x00ad3998
-extern i32 NuRainTwist;
+i32 NuRainTwist;
 // GLOBAL: LEGOBATMAN 0x00ad399c
-extern i32 NuRainYaw;
+i32 NuRainYaw;
 // GLOBAL: LEGOBATMAN 0x00ad39a0
-extern i32 NuRainTilt;
+i32 NuRainTilt;
 // GLOBAL: LEGOBATMAN 0x00ad39a4
-extern i32 NuRainPitch;
+i32 NuRainPitch;
 // GLOBAL: LEGOBATMAN 0x00ad39a8
-extern i32 NuRainInactive;
+i32 NuRainInactive;
 // GLOBAL: LEGOBATMAN 0x00ad39ac
-extern i32 NuRainWob;
+i32 NuRainWob;
 // GLOBAL: LEGOBATMAN 0x00ad39b0
-extern f32 NuRainFall;
+f32 NuRainFall;
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA CameraMtx;
 

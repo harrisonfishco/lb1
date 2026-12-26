@@ -195,8 +195,8 @@ extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
-extern Unk608c40Vec g_unk00aca774;
-extern i32 g_unk00aca780;
+Unk608c40Vec g_unk00aca774;
+i32 g_unk00aca780;
 
 // FUNCTION: LEGOBATMAN 0x00608c40
 void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
@@ -1979,7 +1979,7 @@ struct Unk60c770World {
 // GLOBAL: LEGOBATMAN 0x00aca780
 extern i32 g_unk00aca780;
 // GLOBAL: LEGOBATMAN 0x00aca784
-extern i32 g_unk00aca784;
+i32 g_unk00aca784;
 // GLOBAL: LEGOBATMAN 0x0096307c
 static f32 g_unk0096307c = -0.006f; // corner inset
 // GLOBAL: LEGOBATMAN 0x00963078

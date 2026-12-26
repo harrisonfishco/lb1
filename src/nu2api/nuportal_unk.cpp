@@ -43,7 +43,7 @@ typedef struct visibility_extent_scratch_s { // size 0x10
 extern NUMTX VisibilityAlternateAbsoluteMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029edbf0
-extern NUMTX VisibilityAlternateWorldMatrix;
+NUMTX VisibilityAlternateWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f2da0
 extern NUMTX VisibilityPrimaryAbsoluteMatrix;
@@ -381,7 +381,7 @@ i32 FUN_00717a90(i32 bar, i32 slot) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3fd8
-extern i32 g_unk029f3fd8;
+i32 g_unk029f3fd8;
 
 // FUNCTION: LEGOBATMAN 0x00717ac0
 void Unk_00717ac0(void) { g_unk029f3fd8 = 1; }
@@ -411,7 +411,7 @@ extern NUMTX vmtx;
 // GLOBAL: LEGOBATMAN 0x029edb70
 extern NUMTX VisibilityPrimaryPlaneMatrix;
 // GLOBAL: LEGOBATMAN 0x029edc30
-extern NUMTX VisibilityAlternatePlaneMatrix;
+NUMTX VisibilityAlternatePlaneMatrix;
 
 // FUNCTION: LEGOBATMAN 0x006fd3a0
 static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
@@ -422,7 +422,7 @@ static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
   NU_FABS_STORE(destination->w, source->w);
 }
 
-extern i32 TreeInitialised;
+i32 TreeInitialised;
 extern f32 g_unk029e640c;
 extern f32 g_unk029f3414;
 extern f32 g_unk029e3c6c;
@@ -433,13 +433,13 @@ void NuMtxSetZero(numtx_s *m);
 void Unk_00717af0(void) {}
 
 // GLOBAL: LEGOBATMAN 0x029f3fd0
-extern i32 g_unk029f3fd0;
+i32 g_unk029f3fd0;
 
 // FUNCTION: LEGOBATMAN 0x00717b00
 void Unk_00717b00(i32 value) { g_unk029f3fd0 = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3fd4
-extern i32 g_unk029f3fd4;
+i32 g_unk029f3fd4;
 
 // FUNCTION: LEGOBATMAN 0x00717b10
 void Unk_00717b10(i32 value) { g_unk029f3fd4 = value; }
@@ -669,7 +669,7 @@ struct VisiClip {
   u8 pad0[0x20];
   u8 *clip_results;
 };
-extern VisiClip *myvisi;
+VisiClip *myvisi;
 
 // FUNCTION: LEGOBATMAN 0x00718250
 static void VisibilityTreeWalk(i32 root_index, VISIBILITY_INSTANCE_TREE *tree) {
@@ -1937,25 +1937,25 @@ void NuHGobjPOIMtx(NUHGOBJ_EVAL *object, u8 index, NUMTX *world_matrix,
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3ff4
-extern i32 g_unk029f3ff4;
+i32 g_unk029f3ff4;
 
 // FUNCTION: LEGOBATMAN 0x00719f70
 void Unk_00719f70(i32 value) { g_unk029f3ff4 = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3ff8
-extern i32 g_unk029f3ff8;
+i32 g_unk029f3ff8;
 
 // FUNCTION: LEGOBATMAN 0x00719f80
 void Unk_00719f80(i32 value) { g_unk029f3ff8 = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3ffc
-extern i32 g_unk029f3ffc;
+i32 g_unk029f3ffc;
 
 // FUNCTION: LEGOBATMAN 0x00719f90
 void Unk_00719f90(i32 value) { g_unk029f3ffc = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f4000
-extern i32 g_unk029f4000;
+i32 g_unk029f4000;
 
 // FUNCTION: LEGOBATMAN 0x00719fa0
 void Unk_00719fa0(i32 value) { g_unk029f4000 = value; }
@@ -1998,7 +1998,7 @@ i32 FUN_0071a020(i32 v) {
 }
 
 extern f32 g_unk029e3af0;
-extern f32 g_unk029e3af4;
+f32 g_unk029e3af4;
 
 struct Unk0071a1c0Node {
   u8 pad0[0x1a4];
@@ -2093,9 +2093,9 @@ void Unk_0071a200(f32 a, f32 b) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029e3af8
-extern f32 g_unk029e3af8;
+f32 g_unk029e3af8;
 // GLOBAL: LEGOBATMAN 0x029e3afc
-extern f32 g_unk029e3afc;
+f32 g_unk029e3afc;
 
 // FUNCTION: LEGOBATMAN 0x0071a220
 void Unk_0071a220(f32 a, f32 b) {

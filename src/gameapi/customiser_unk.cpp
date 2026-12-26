@@ -67,7 +67,7 @@ extern u8 g_unk00aca830;
 // GLOBAL: LEGOBATMAN 0x00aca850
 extern f32 g_unk00aca850;
 // GLOBAL: LEGOBATMAN 0x00acad78
-extern i32 g_unk00acad78;
+i32 g_unk00acad78;
 
 // GLOBAL: LEGOBATMAN 0x009c59d0
 extern u8 *g_unk009c59d0; // the current character settings (0x78 bytes)
@@ -93,12 +93,12 @@ public:
   static void Draw3D();
 };
 
-extern u32 g_unk00acaf84;
-extern u32 g_unk00acaf88;
-extern u32 g_unk00acaf8c;
-extern u32 g_unk00acaf90;
+u32 g_unk00acaf84;
+u32 g_unk00acaf88;
+u32 g_unk00acaf8c;
+u32 g_unk00acaf90;
 
-extern i32 g_unk00acacf4;
+i32 g_unk00acacf4;
 
 // FUNCTION: LEGOBATMAN 0x0060fb00
 static void CustomiserEulerToMtxUnk(f32 *m, i32 *angles) {
@@ -1145,11 +1145,11 @@ struct Mtl006111a0 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acacf0
-extern i32 g_unk00acacf0;
+i32 g_unk00acacf0;
 // GLOBAL: LEGOBATMAN 0x00963594
 extern i32 g_unk00963594;
 // GLOBAL: LEGOBATMAN 0x00acaf80
-extern void *g_unk00acaf80;
+void *g_unk00acaf80;
 #define MTL006111A0 ((Mtl006111a0 *)g_unk00acaf80)
 void Unk_0060f8d0(char *path);
 void *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
@@ -1550,7 +1550,7 @@ extern i32 g_unk00acaea0[6];
 extern f32 g_unk00acacc8[];
 extern f32 g_unk00aca960[];
 extern f32 g_unk00acaca0[];
-extern f32 g_unk00acad58;
+f32 g_unk00acad58;
 extern void *g_unk00a958ac;
 extern CData006118e0 *g_unk00acb81c;
 void ResetAnimPacket(void *packet, i32 animation);
@@ -1652,7 +1652,7 @@ extern u8 HubMissionActive0;
 // GLOBAL: LEGOBATMAN 0x00a96020
 extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00acadac
-extern i32 g_unk00acadac;
+i32 g_unk00acadac;
 f32 NuFmod(f32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x00611d20
@@ -2344,7 +2344,7 @@ extern Hold00612dd0 g_unk00acae30[2];
 // GLOBAL: LEGOBATMAN 0x00acaee4
 extern Near00612dd0 g_unk00acaee4[2];
 // GLOBAL: LEGOBATMAN 0x00acadf8
-extern i32 g_unk00acadf8[2];
+i32 g_unk00acadf8[2];
 extern "C" f32 NuFsqrt(f32 f);
 void *WorldInfo_CurrentlyActive(void);
 
@@ -2427,7 +2427,7 @@ struct Cust006130b0Obj {
 // GLOBAL: LEGOBATMAN 0x00acad30
 extern Cust006130b0Obj g_obj00acad30;
 // GLOBAL: LEGOBATMAN 0x00acafa0
-extern f32 g_unk00acafa0;
+f32 g_unk00acafa0;
 // GLOBAL: LEGOBATMAN 0x00acaee8
 extern f32 g_unk00acaee8[];
 // GLOBAL: LEGOBATMAN 0x00acad00
@@ -2733,7 +2733,7 @@ extern f32 g_unk00acaef0[];
 // GLOBAL: LEGOBATMAN 0x00acaf10
 extern i32 g_unk00acaf10[];
 // GLOBAL: LEGOBATMAN 0x00acafa4
-extern i32 g_unk00acafa4;
+i32 g_unk00acafa4;
 // GLOBAL: LEGOBATMAN 0x00963640
 extern i32 g_unk00963640;
 // GLOBAL: LEGOBATMAN 0x00963644

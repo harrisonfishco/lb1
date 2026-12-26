@@ -367,11 +367,11 @@ f32 Obj_GetAnimSpeed(Obj0065cc10 *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad1db4
-extern i32 g_unk00ad1db4;
+i32 g_unk00ad1db4;
 // GLOBAL: LEGOBATMAN 0x00ad1db8
-extern i32 g_unk00ad1db8;
+i32 g_unk00ad1db8;
 // GLOBAL: LEGOBATMAN 0x00ad1dbc
-extern f32 g_unk00ad1dbc;
+f32 g_unk00ad1dbc;
 // GLOBAL: LEGOBATMAN 0x00ad1dc0
 extern i32 (*g_unk00ad1dc0)(char *obj);
 // GLOBAL: LEGOBATMAN 0x00a96020

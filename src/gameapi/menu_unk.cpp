@@ -60,11 +60,11 @@ static i32 header_g = 0;
 // GLOBAL: LEGOBATMAN 0x0099e3a8
 extern void (*drawslotinfofn)(f32, f32, i32, i32);
 // GLOBAL: LEGOBATMAN 0x00ad7308
-extern i32 MenuFadeEnabled;
+i32 MenuFadeEnabled;
 // GLOBAL: LEGOBATMAN 0x00ad731c
 extern i32 MenuDrawDropShadows;
 // GLOBAL: LEGOBATMAN 0x00ad7330
-extern NUMTL *MenuFadeMtl;
+NUMTL *MenuFadeMtl;
 
 NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
@@ -76,7 +76,7 @@ extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x009d0f08
 extern i32 g_menuMultisampleMode;
 // GLOBAL: LEGOBATMAN 0x009d0f0c
-extern u8 g_menuMultisampleAvailable;
+u8 g_menuMultisampleAvailable;
 // GLOBAL: LEGOBATMAN 0x009d0f10
 extern i32 g_menuMultisampleLevels[5];
 
@@ -489,7 +489,7 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7310
-extern f32 menu_pulsate_speed;
+f32 menu_pulsate_speed;
 
 // FUNCTION: LEGOBATMAN 0x006bf500
 void MenuSetPulsateSpeed(f32 speed) { menu_pulsate_speed = speed; }
@@ -613,7 +613,7 @@ extern i32 MenuStopDraw;
 // GLOBAL: LEGOBATMAN 0x00ad7300
 extern f32 MenuAlpha;
 // GLOBAL: LEGOBATMAN 0x00ad7338
-extern i32 CurrentMenuId;
+i32 CurrentMenuId;
 typedef void (*MENUEXITFN)(MENU *);
 
 // FUNCTION: LEGOBATMAN 0x006bf620
@@ -801,23 +801,23 @@ void MenuRepeat(i32 *held, i32 *repeat, f32 *repeat_time, u8 *repeat_count,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad72d8
-extern i32 MenuResult;
+i32 MenuResult;
 // GLOBAL: LEGOBATMAN 0x00ad730c
-extern i32 menu_pulsate_angle;
+i32 menu_pulsate_angle;
 // GLOBAL: LEGOBATMAN 0x00ad7314
 extern f32 menu_pulsate;
 // GLOBAL: LEGOBATMAN 0x00ad734c
-extern f32 sfx_wait;
+f32 sfx_wait;
 // GLOBAL: LEGOBATMAN 0x0099e3a4
 extern f32 g_menuPromptAlphaMin;
 // GLOBAL: LEGOBATMAN 0x00ad733c
-extern i32 MenuSuppressUpHeld;
+i32 MenuSuppressUpHeld;
 // GLOBAL: LEGOBATMAN 0x00ad7340
-extern i32 MenuSuppressDownHeld;
+i32 MenuSuppressDownHeld;
 // GLOBAL: LEGOBATMAN 0x00ad7344
-extern i32 MenuSuppressLeftHeld;
+i32 MenuSuppressLeftHeld;
 // GLOBAL: LEGOBATMAN 0x00ad7348
-extern i32 MenuSuppressRightHeld;
+i32 MenuSuppressRightHeld;
 // GLOBAL: LEGOBATMAN 0x0099e390
 extern i32 MENUSFX_MENUMOVE;
 
@@ -1101,7 +1101,7 @@ extern i32 memcard_loadstarted;
 
 extern i32 memcard_loadneeded;
 
-extern i32 MenuLoadStarted;
+i32 MenuLoadStarted;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
@@ -1146,9 +1146,9 @@ extern i32 memcard_cardchanged;
 // GLOBAL: LEGOBATMAN 0x00ad7320
 extern i32 Menu_DisableCancel;
 // GLOBAL: LEGOBATMAN 0x00ad72ec
-extern i32 Menu_InSaveFlow;
+i32 Menu_InSaveFlow;
 // GLOBAL: LEGOBATMAN 0x00ad72fc
-extern i32 Menu_LastFlow;
+i32 Menu_LastFlow;
 // GLOBAL: LEGOBATMAN 0x00ad7324
 extern i32 lastslot;
 // GLOBAL: LEGOBATMAN 0x00ad7328
@@ -1245,7 +1245,7 @@ extern i32 g_saveSlotPrev;
 // GLOBAL: LEGOBATMAN 0x00ad72cc
 extern i32 MenuLoadOccurred;
 // GLOBAL: LEGOBATMAN 0x00ad72f0
-extern i32 g_unk00ad72f0;
+i32 g_unk00ad72f0;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0480
@@ -1278,7 +1278,7 @@ void BackupMenu(void);
 void Unk_006c0550(void) { memcard_cardchanged = 0; }
 
 // GLOBAL: LEGOBATMAN 0x00ad72e0
-extern i32 g_unk00ad72e0;
+i32 g_unk00ad72e0;
 
 // FUNCTION: LEGOBATMAN 0x006c0560
 void Unk_006c0560(void) {
@@ -1311,7 +1311,7 @@ void Unk_006c05c0(void) { Menu_InSaveFlow = 0; }
 void Unk_006c05d0(void) { g_unk00ad72f0 = 0; }
 
 // GLOBAL: LEGOBATMAN 0x00ad72f4
-extern i32 g_unk00ad72f4;
+i32 g_unk00ad72f4;
 
 // FUNCTION: LEGOBATMAN 0x006c05e0
 void Unk_006c05e0(void) { g_unk00ad72f4 = 0; }

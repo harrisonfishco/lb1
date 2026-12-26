@@ -5685,7 +5685,7 @@ extern CHEAT_s g_unk00936f60;
 // GLOBAL: LEGOBATMAN 0x0096323c
 extern i32 g_unk0096323c;
 // GLOBAL: LEGOBATMAN 0x009c5980
-extern i32 g_unk009c5980;
+i32 g_unk009c5980;
 // GLOBAL: LEGOBATMAN 0x00a9476c
 extern i32 drawcharactermodel_keepmergeaction;
 // GLOBAL: LEGOBATMAN 0x0095ea64
@@ -5716,7 +5716,7 @@ void FUN_007328a0(f32 *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
                   u16 roll);
 
 // GLOBAL: LEGOBATMAN 0x009c5978
-extern i32 addcreature_override_id_check;
+i32 addcreature_override_id_check;
 // GLOBAL: LEGOBATMAN 0x009368f8
 extern f32 default_mover_extra;
 char *GamePad_Allocate(void);

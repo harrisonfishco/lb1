@@ -24,7 +24,7 @@ struct Unk663db0Entry {
   void *key;
   char pad[0x34];
 };
-extern Unk663db0Entry lbl_00ad2198[4];
+Unk663db0Entry lbl_00ad2198[4];
 
 #include <string.h>
 
@@ -478,9 +478,9 @@ struct Unk663fb0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2278
-extern f32 g_unk00ad2278[2];
+f32 g_unk00ad2278[2];
 // GLOBAL: LEGOBATMAN 0x00ad2280
-extern i32 g_unk00ad2280;
+i32 g_unk00ad2280;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern Unk663fb0Plr *g_unk00ab3980;
 // GLOBAL: LEGOBATMAN 0x00ab3984

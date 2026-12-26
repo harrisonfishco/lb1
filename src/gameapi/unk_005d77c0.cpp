@@ -30,7 +30,7 @@ struct Unk5d83f0B {
 };
 extern Unk5d83f0A *g_unk00ac6f68;
 // GLOBAL: LEGOBATMAN 0x00ac6f60
-extern Unk5d83f0A *g_unk00ac6f60;
+Unk5d83f0A *g_unk00ac6f60;
 struct Unk5d7ee0Node;
 // GLOBAL: LEGOBATMAN 0x00ac6f64
 static Unk5d7ee0Node *g_unk00ac6f64 = 0;
@@ -356,9 +356,9 @@ struct Unk5d7fe0Vtx {
 };
 struct Unk5d8480Mtl;
 // GLOBAL: LEGOBATMAN 0x00ac6f6c
-extern Unk5d8480Mtl *g_unk00ac6f6c;
+Unk5d8480Mtl *g_unk00ac6f6c;
 // GLOBAL: LEGOBATMAN 0x00ac6f54
-extern Unk5d8480Mtl *g_unk00ac6f54;
+Unk5d8480Mtl *g_unk00ac6f54;
 // GLOBAL: LEGOBATMAN 0x00961054
 extern f32 g_unk00961054;
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,

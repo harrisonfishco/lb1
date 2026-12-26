@@ -29,7 +29,7 @@ typedef struct nudisplaymode_s {
 extern NUDISPLAYMODE *g_unk009d0eec; // display mode table
 
 // GLOBAL: LEGOBATMAN 0x009d0ef0
-extern i32 g_unk009d0ef0; // current display mode index
+i32 g_unk009d0ef0; // current display mode index
 
 void NuEffectTexDestroy(void *shader);
 
@@ -48,13 +48,13 @@ i32 NuInstSurfGeom::DestroyPS() {
 // GLOBAL: LEGOBATMAN 0x029dcc11
 extern char g_nuScreenDumpPending;
 // GLOBAL: LEGOBATMAN 0x029d1048
-extern char *g_nuScreenDumpName;
+char *g_nuScreenDumpName;
 // GLOBAL: LEGOBATMAN 0x029d104c
-extern i32 g_nuScreenDumpIndex;
+i32 g_nuScreenDumpIndex;
 // GLOBAL: LEGOBATMAN 0x029d1050
-extern i32 g_nuScreenDumpUnk029d1050;
+i32 g_nuScreenDumpUnk029d1050;
 // GLOBAL: LEGOBATMAN 0x029d1054
-extern i32 g_nuScreenDumpUnk029d1054;
+i32 g_nuScreenDumpUnk029d1054;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(i32 a, i32 b);
 void *NuFileOpen(char *name, i32 mode);
@@ -970,7 +970,7 @@ struct PC_HG_SHADOW_PACKET { // size 0x68
   u8 sequence;               // 0x67
 };
 
-extern i32 PCShadowPacketSequence;
+i32 PCShadowPacketSequence;
 
 extern struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
 
@@ -1440,12 +1440,16 @@ struct SpecState {
   NUVEC colour;
   NUVEC direction;
 };
-extern SpecState PCRndrSpecular; // 0x00b10448
+SpecState PCRndrSpecular; // 0x00b10448
 
 struct numtx_s;
 numtx_s *NuCameraGetViewportMtx(void);
-extern nuvec_s g_unkb102fc, g_unkb10308, g_unkb10314, g_unkb10320, g_unkb1032c,
-    g_unkb10338;
+nuvec_s g_unkb102fc;
+nuvec_s g_unkb10308;
+nuvec_s g_unkb10314;
+nuvec_s g_unkb10320;
+nuvec_s g_unkb1032c;
+nuvec_s g_unkb10338;
 
 // FUNCTION: LEGOBATMAN 0x006eaf90
 void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
@@ -1465,8 +1469,12 @@ void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
   PCRndrAmbientFlag = 0;
 }
 
-extern nuvec_s g_unkb10344, g_unkb10350, g_unkb1035c, g_unkb10368, g_unkb10374,
-    g_unkb10380;
+nuvec_s g_unkb10344;
+nuvec_s g_unkb10350;
+nuvec_s g_unkb1035c;
+nuvec_s g_unkb10368;
+nuvec_s g_unkb10374;
+nuvec_s g_unkb10380;
 
 // FUNCTION: LEGOBATMAN 0x006eb080
 void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
@@ -1492,11 +1500,11 @@ struct Unk_b1038c {
 };
 
 // GLOBAL: LEGOBATMAN 0x00b1038c
-extern Unk_b1038c g_unkb1038c[5];
+Unk_b1038c g_unkb1038c[5];
 // GLOBAL: LEGOBATMAN 0x00b103dc
-extern nuvec_s g_unkb103dc[5];
+nuvec_s g_unkb103dc[5];
 // GLOBAL: LEGOBATMAN 0x00b104a0
-extern u8 g_unkb104a0;
+u8 g_unkb104a0;
 
 // FUNCTION: LEGOBATMAN 0x006eb170
 i32 FUN_006eb170(nuvec4_s *position, nuvec_s *colour, u32 count) {
@@ -1515,15 +1523,15 @@ i32 FUN_006eb170(nuvec4_s *position, nuvec_s *colour, u32 count) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00b10418
-extern nuvec_s g_unkb10418;
+nuvec_s g_unkb10418;
 // GLOBAL: LEGOBATMAN 0x00b10424
-extern nuvec_s g_unkb10424;
+nuvec_s g_unkb10424;
 // GLOBAL: LEGOBATMAN 0x00b10430
-extern f32 g_unkb10430;
+f32 g_unkb10430;
 // GLOBAL: LEGOBATMAN 0x00b10434
-extern nuvec_s g_unkb10434;
+nuvec_s g_unkb10434;
 // GLOBAL: LEGOBATMAN 0x00b10440
-extern f32 g_unkb10440;
+f32 g_unkb10440;
 
 // FUNCTION: LEGOBATMAN 0x006eb200
 void FUN_006eb200(nuvec4_s *position, nuvec4_s *direction, nuvec_s *colour) {
@@ -1600,11 +1608,18 @@ struct DLVertexGroupSource {
 extern DLVertexGroupCursor *NuDisplayListStreamCursor;
 extern void *nuspecial_vertex_states;
 
-extern numtx_s g_unkb104bc;
-extern i32 g_unkb104b8;
-extern f32 g_unkb104fc, g_unkb10500, g_unkb10504, g_unkb10508, g_unkb1050c,
-    g_unkb10510;
-extern f32 g_unkb10538, g_unkb1053c, g_unkb10540, g_unkb10544;
+numtx_s g_unkb104bc;
+i32 g_unkb104b8;
+f32 g_unkb104fc;
+f32 g_unkb10500;
+f32 g_unkb10504;
+f32 g_unkb10508;
+f32 g_unkb1050c;
+f32 g_unkb10510;
+f32 g_unkb10538;
+f32 g_unkb1053c;
+f32 g_unkb10540;
+f32 g_unkb10544;
 extern u16 g_unkb102e0;
 extern i32 g_unk029f3f74, g_unk029f3f78;
 f32 *NuCameraGetScissorMtx(void);
@@ -1679,17 +1694,17 @@ struct RndrGlobal;
 i32 Unk_006eb450(void) { return g_unk00b10518; }
 
 // GLOBAL: LEGOBATMAN 0x00b1051c
-extern f32 g_unk00b1051c;
+f32 g_unk00b1051c;
 // GLOBAL: LEGOBATMAN 0x00b10520
-extern f32 g_unk00b10520;
+f32 g_unk00b10520;
 // GLOBAL: LEGOBATMAN 0x00b10524
-extern u32 g_unk00b10524;
+u32 g_unk00b10524;
 // GLOBAL: LEGOBATMAN 0x00b10528
-extern f32 g_unk00b10528;
+f32 g_unk00b10528;
 // GLOBAL: LEGOBATMAN 0x00b1052c
-extern f32 g_unk00b1052c;
+f32 g_unk00b1052c;
 // GLOBAL: LEGOBATMAN 0x00b10530
-extern f32 g_unk00b10530;
+f32 g_unk00b10530;
 
 // FUNCTION: LEGOBATMAN 0x006eb460
 void NuRndrStateSetFogState(f32 near_distance, f32 far_distance, u32 colour,
@@ -1884,9 +1899,9 @@ u32 *NuDisplayListWriteVertexOffsets(void) {
 extern u8 DAT_00b104a1;
 extern u8 DAT_00b104a2;
 extern f32 DAT_00b104a4;
-extern f32 DAT_00b104ac;
-extern f32 DAT_00b104b0;
-extern f32 DAT_00b104b4;
+f32 DAT_00b104ac;
+f32 DAT_00b104b0;
+f32 DAT_00b104b4;
 extern u16 DAT_00b102d2;
 extern i32 DAT_00b10534;
 

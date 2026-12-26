@@ -69,7 +69,7 @@ WorldOffsetView *WorldInfo_CurrentlyActive(void);
 
 extern u32 LAYER_HOVERIGNORE;
 extern u32 g_unkaca1e8;
-extern u32 g_unkaca1ec;
+u32 g_unkaca1ec;
 struct Ent005f8b30 {
   u8 flags;
   char pad[0x1b];

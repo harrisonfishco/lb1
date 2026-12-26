@@ -54,7 +54,7 @@ extern f32 RedBrickScale;
 
 extern f32 DrawRedBrickTime;
 
-extern f32 redbrickslidetime;
+f32 redbrickslidetime;
 
 extern f32 BuildUpScale;
 
@@ -148,7 +148,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 
 // GLOBAL: LEGOBATMAN 0x009ccad8
-extern i32 g_unk009ccad8;
+i32 g_unk009ccad8;
 
 // FUNCTION: LEGOBATMAN 0x004dbe60
 void Unk_004dbe60(void) { g_unk009ccad8 = 1; }
@@ -777,7 +777,7 @@ struct nuhspecial_s;
 i32 GetMenuID();
 i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha);
 
-extern i32 g_unk009ccadc;
+i32 g_unk009ccadc;
 // GLOBAL: LEGOBATMAN 0x009606b0
 extern f32 g_unk009606b0;
 // GLOBAL: LEGOBATMAN 0x009606b4
@@ -1104,7 +1104,7 @@ extern i32 HudPausePromptRed;
 // GLOBAL: LEGOBATMAN 0x009437c8
 extern i32 HudPausePromptGreen;
 // GLOBAL: LEGOBATMAN 0x009ccacc
-extern u8 HudPausePromptBlue;
+u8 HudPausePromptBlue;
 // GLOBAL: LEGOBATMAN 0x009cd868
 extern i16 g_unk009cd868;
 // GLOBAL: LEGOBATMAN 0x009606a4
@@ -1507,7 +1507,7 @@ static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,
 // GLOBAL: LEGOBATMAN 0x00ab39c4
 extern i32 g_unk_00ab39c4;
 // GLOBAL: LEGOBATMAN 0x00ab39c8
-extern i32 g_unk_00ab39c8;
+i32 g_unk_00ab39c8;
 // FUNCTION: LEGOBATMAN 0x004dfe10
 void Unk_SetPair_004dfe10(i32 a, i32 b) {
   g_unk_00ab39c4 = a;
@@ -1994,7 +1994,7 @@ extern f32 g_unk00ab085c;
 // GLOBAL: LEGOBATMAN 0x00a96074
 extern i32 FPSDISPLAY;
 // GLOBAL: LEGOBATMAN 0x00acb838
-extern i32 g_unk00acb838;
+i32 g_unk00acb838;
 // GLOBAL: LEGOBATMAN 0x00acb83c
 extern i32 g_unk00acb83c;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
@@ -2020,9 +2020,9 @@ extern f32 g_unk00943830;
 // GLOBAL: LEGOBATMAN 0x0094382c
 extern f32 g_unk0094382c;
 // GLOBAL: LEGOBATMAN 0x009ccad4
-extern f32 g_unk009ccad4;
+f32 g_unk009ccad4;
 // GLOBAL: LEGOBATMAN 0x009ccad0
-extern f32 g_unk009ccad0;
+f32 g_unk009ccad0;
 // GLOBAL: LEGOBATMAN 0x00a96128
 extern NUMTX *g_unk00a96128; // pNuCam
 

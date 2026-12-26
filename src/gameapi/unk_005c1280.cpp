@@ -86,7 +86,7 @@ extern char Door_ExitName[];
 // GLOBAL: LEGOBATMAN 0x00acb040
 extern char Door_ExitCameraSplineName[];
 // GLOBAL: LEGOBATMAN 0x00acb064
-extern nugspline_s *Door_CutSpline;
+nugspline_s *Door_CutSpline;
 // GLOBAL: LEGOBATMAN 0x00acb068
 extern i32 Door_UseCutCam;
 // GLOBAL: LEGOBATMAN 0x00acafd4

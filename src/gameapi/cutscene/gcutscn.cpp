@@ -1365,7 +1365,7 @@ void CutSceneLocatorSysReset(INSTNUGCUTSCENE *instance) {
   }
 }
 
-extern i32 CutSceneLookupAllDebrisPages;
+i32 CutSceneLookupAllDebrisPages;
 extern i32 (*LookupLocatorVfxFn)(char *);
 extern u16 (*NuCutSceneRequestSFX)(char *);
 i32 LookupDebrisEffectPage(char *name, i32 page);
@@ -2689,10 +2689,10 @@ extern i32 g_unk00ad75b8;
 void Unk_006cc6b0(i32 value) { g_unk00ad75b8 = value; }
 
 // GLOBAL: LEGOBATMAN 0x00ad75bc
-extern void (*NuCutSceneSFXUpdate)(CUT_LOAD_LOCATOR_SYSTEM *system,
-                                   CUT_LOAD_LOCATOR_INSTANCE *instance,
-                                   CUT_LOAD_LOCATOR *locator, f32 frame,
-                                   NUMTX *parent, i32 paused);
+void (*NuCutSceneSFXUpdate)(CUT_LOAD_LOCATOR_SYSTEM *system,
+                            CUT_LOAD_LOCATOR_INSTANCE *instance,
+                            CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent,
+                            i32 paused);
 
 // FUNCTION: LEGOBATMAN 0x006cc6c0
 void Unk_006cc6c0(void (*update)(CUT_LOAD_LOCATOR_SYSTEM *,
@@ -2932,9 +2932,9 @@ void instNuGCutSceneCalculateAverageCentre(INSTNUGCUTSCENE *instance,
 // GLOBAL: LEGOBATMAN 0x00ad7500
 extern CUT_CLEANUP_ENTRY *g_Defrag_ad7500;
 // GLOBAL: LEGOBATMAN 0x00ad7508
-extern void *g_Defrag_ad7508;
+void *g_Defrag_ad7508;
 // GLOBAL: LEGOBATMAN 0x00ad7524
-extern void *g_Defrag_ad7524;
+void *g_Defrag_ad7524;
 // GLOBAL: LEGOBATMAN 0x00ad7528
 extern void *g_Defrag_ad7528;
 // GLOBAL: LEGOBATMAN 0x00ad752c
@@ -2942,7 +2942,7 @@ extern void *g_Defrag_ad752c;
 // GLOBAL: LEGOBATMAN 0x00ad7530
 extern INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *);
 // GLOBAL: LEGOBATMAN 0x00ad7538
-extern CUT_CLEANUP_ENTRY *g_Defrag_ad7538;
+CUT_CLEANUP_ENTRY *g_Defrag_ad7538;
 // GLOBAL: LEGOBATMAN 0x00ad75d8
 extern i32 g_Defrag_ad75d8;
 // GLOBAL: LEGOBATMAN 0x00ad74f8
@@ -3475,7 +3475,7 @@ CUT_SCRIPT *NuScriptSetLoadBuff(char *file, CutVariPtr *buffer, i32 unused) {
 
 struct CsAppCommand;
 // GLOBAL: LEGOBATMAN 0x00ad75dc
-extern CsAppCommand *g_unk00ad75dc;
+CsAppCommand *g_unk00ad75dc;
 
 // FUNCTION: LEGOBATMAN 0x006cdda0
 void Unk_006cdda0(CsAppCommand *commands) { g_unk00ad75dc = commands; }
@@ -4691,7 +4691,7 @@ void instNuGCutScenePlay(INSTNUGCUTSCENE *instance, i32 forward);
 extern i32 g_Unk0099f174;
 extern volatile INSTNUGCUTSCENE *g_Unk00ad7578;
 // GLOBAL: LEGOBATMAN 0x00ad75cc
-extern i32 g_unk00ad75cc;
+i32 g_unk00ad75cc;
 i32 instNuGCutSceneSwapBuffers(void *instance, i32 force);
 char *NuStrStr(char *haystack, const char *needle);
 // Stand-in for 0x006c8d50 (lives elsewhere, a bare ret): lets

@@ -3438,7 +3438,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt);
 i32 gizmoblowup_Load(void *world_ptr, void *unused);
 
 // GLOBAL: LEGOBATMAN 0x00ac73a4
-extern i32 g_unk00ac73a4;
+i32 g_unk00ac73a4;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
 extern i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x00ac73ac

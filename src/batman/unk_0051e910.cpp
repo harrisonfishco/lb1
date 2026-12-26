@@ -44,7 +44,7 @@ struct Unk0051e910 {
 
 #include <stddef.h>
 
-extern i8 PcInputActionOrder[20];
+i8 PcInputActionOrder[20];
 // GLOBAL: LEGOBATMAN 0x009cff64
 extern i32 (*PcInputCommandFilter)(i32, i32);
 
@@ -149,7 +149,7 @@ void ThresholdView::SetThresholds(f32 threshold, i32 motion, f32 ramp) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cfaec
-extern u8 PcMouseAxisModes[8];
+u8 PcMouseAxisModes[8];
 
 struct PC_INPUT_RUNTIME_MOUSEVIEW {
   void SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode);
@@ -691,7 +691,7 @@ void Unk0051dea0View::GenerateAsciiKeyTable(i32 layout_id) {
   }
 }
 
-extern i32 g_unk009cff60;
+i32 g_unk009cff60;
 
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051df30
@@ -1175,7 +1175,7 @@ void Unk0051e910::Reset() {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d02a9
-extern signed char g_pcInputUnk009d02a9;
+signed char g_pcInputUnk009d02a9;
 
 i32 NuPadGetPort(i32 player);
 
@@ -1259,8 +1259,8 @@ struct PC_DI_MOUSE_STATE {
   i32 axes[3];
   u8 buttons[8];
 };
-extern i8 PcMouseSampleIndex;
-extern PC_DI_MOUSE_STATE PcMouseSamples[2];
+i8 PcMouseSampleIndex;
+PC_DI_MOUSE_STATE PcMouseSamples[2];
 
 struct Unk_0051e9c0_s {
   u8 unk_00[0x40];
@@ -1372,7 +1372,7 @@ static u8 g_unk009cff58;
 extern i32 g_unk009cff5c;
 extern i32 g_unk009cff60;
 // GLOBAL: LEGOBATMAN 0x009cff90
-extern i32 g_unk009cff90;
+i32 g_unk009cff90;
 extern i32 g_unk009cff94;
 
 struct RsKeyboardVt {
@@ -1730,7 +1730,7 @@ PC_INPUT_CONFIG *FindCfgRuntime::FindConfigByName(u8 mask, const char *name) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cff54
-extern void (*g_unk009cff54)(void *);
+void (*g_unk009cff54)(void *);
 
 // FUNCTION: LEGOBATMAN 0x0051f030
 void PcInputSetRuntimeCallback(void (*callback)(void *)) {
@@ -2145,7 +2145,7 @@ extern "C" i32 QueueKeyPress(i32 scan_code, i32 modifiers) {
 
 extern i32 nu_keyboard_key_index;
 extern i32 nu_keyboard_no_key_state;
-extern f32 FmvOverlayTimer;
+f32 FmvOverlayTimer;
 f32 NuTimeGetFrameTime(void);
 
 // The window procedure writes these key states; retail reads each one into a
@@ -2848,7 +2848,7 @@ extern "C" i32 __stdcall XInputGetState(u32 port, void *state);
 extern pcfull::KbOwner nu_keyboard_owner;
 
 // GLOBAL: LEGOBATMAN 0x009cff68
-extern f32 PcMouseAxisIdle[3];
+f32 PcMouseAxisIdle[3];
 // GLOBAL: LEGOBATMAN 0x009cff9c
 static i32 PcMouseCurrentAngle;
 // GLOBAL: LEGOBATMAN 0x009cffa0
@@ -3093,8 +3093,8 @@ struct TextLabels005219d0 {
 };
 // GLOBAL: LEGOBATMAN 0x009cff88
 extern void (*g_unk009cff88)(i32 code, char *text);
-extern TextLabels005219d0 *g_unk009cfb1c;
-extern TextLabels005219d0 *g_unk009cfae8;
+TextLabels005219d0 *g_unk009cfb1c;
+TextLabels005219d0 *g_unk009cfae8;
 // GLOBAL: LEGOBATMAN 0x0094aaa0
 extern u8 g_unk0094aaa0[];
 // GLOBAL: LEGOBATMAN 0x0094ba50
@@ -3891,7 +3891,7 @@ extern i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance,
                                            void *unused);
 // GLOBAL: LEGOBATMAN 0x009cff8c
 static i32 PcXInputDeviceCount = 0;
-extern RsCom *g_nuKeyboardDevice;
+RsCom *g_nuKeyboardDevice;
 
 // FUNCTION: LEGOBATMAN 0x005227b0
 void PcInput_Call520530(i32 a, i32 b) {
@@ -4008,7 +4008,7 @@ struct Unk522d00View {
 };
 
 extern u8 g_unk0094c048;
-extern u8 g_unk009cff50;
+u8 g_unk009cff50;
 
 // FUNCTION: LEGOBATMAN 0x00522be0
 void Unk522d00View::FUN_00522be0(KNOWNJOYPADMAPPINGS *records, i32 count,
@@ -5013,7 +5013,7 @@ struct DiFactory {
 // GLOBAL: LEGOBATMAN 0x0094aa9c
 static i32 PcInputSelectedPort = -1;
 // GLOBAL: LEGOBATMAN 0x009d02d0
-extern DiCaps PcKeyboardCapabilities;
+DiCaps PcKeyboardCapabilities;
 // GLOBAL: LEGOBATMAN 0x00909eb4
 extern u8 PcJoystickDataFormat[];
 // GLOBAL: LEGOBATMAN 0x00909cac
@@ -6077,7 +6077,7 @@ extern u8 g_unk0094c0bb;
 
 extern i32 g_unk009d0ed8;
 extern i32 g_unk009d0edc;
-extern i32 g_unk009d0ee0;
+i32 g_unk009d0ee0;
 
 struct UnkSettingsClamp {
   char pad0[0x40c];

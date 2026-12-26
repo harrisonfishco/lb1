@@ -1439,8 +1439,8 @@ struct Unk005e7ab0Entry {
   short a;
   unsigned short b;
 };
-extern Unk005e7ab0Entry *g_unk00ac7580;
-extern int g_unk00ac7584;
+Unk005e7ab0Entry *g_unk00ac7580;
+int g_unk00ac7584;
 
 struct Unk5e7900Obj {
   char pad0[8];

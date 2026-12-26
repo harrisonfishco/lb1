@@ -38,7 +38,7 @@ extern i32 g_mouseCursorTid; // -1 until created
 // GLOBAL: LEGOBATMAN 0x0094c320
 extern u8 g_mouseCursorBits[0x1080];
 // GLOBAL: LEGOBATMAN 0x009d1368
-extern CURSORMTL_s *g_mouseCursorMtl;
+CURSORMTL_s *g_mouseCursorMtl;
 
 i32 NuTexCreateNative(CURSORTEX_s *tex);
 CURSORMTL_s *NuMtlCreate(i32 count);
@@ -103,7 +103,7 @@ extern PcSettingsSaveView g_PCSettings;
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern void *g_hwnd_0ad31c4;
 // GLOBAL: LEGOBATMAN 0x009d1380
-extern u32 g_pcScreenSaverEnabled;
+u32 g_pcScreenSaverEnabled;
 struct PC_STICKYKEYS_V {
   u32 cbSize;
   u32 dwFlags;

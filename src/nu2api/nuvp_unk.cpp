@@ -273,7 +273,7 @@ void RenderPostViewportReset(void) {
 }
 
 extern i32 g_unk029dcd40;
-extern i32 g_unk029f19d4;
+i32 g_unk029f19d4;
 extern u32 g_unk029f1880;
 void NuRndrRoundDownTo24(u32 *a, i32 b);
 void FUN_006ef3d0(i32 mode);

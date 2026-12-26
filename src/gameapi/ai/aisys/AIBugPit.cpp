@@ -96,7 +96,7 @@ typedef struct AIACTIONENTRY_s {
 } AIACTIONENTRY;
 
 // GLOBAL: LEGOBATMAN 0x00ad4504
-extern AIACTIONENTRY *g_unk00ad4504;
+AIACTIONENTRY *g_unk00ad4504;
 extern AIACTIONENTRY ai_builtin_actions[];
 
 typedef struct AICONDITIONENTRY_s {
@@ -105,7 +105,7 @@ typedef struct AICONDITIONENTRY_s {
 } AICONDITIONENTRY;
 
 // GLOBAL: LEGOBATMAN 0x00ad4500
-extern AICONDITIONENTRY *ai_script_conditions;
+AICONDITIONENTRY *ai_script_conditions;
 // GLOBAL: LEGOBATMAN 0x0099dd28
 extern AICONDITIONENTRY ai_builtin_conditions[];
 struct __declspec(align(16)) AiVecXZ {
@@ -163,7 +163,7 @@ struct ChainOwner {
   }
 };
 struct GMemPool;
-extern GMemPool *g_memPool;
+GMemPool *g_memPool;
 
 // FUNCTION: LEGOBATMAN 0x006a16b0
 char *Unk_006a16b0(i32 size) {
@@ -464,7 +464,7 @@ struct AISCRIPTCONST_s {
 // GLOBAL: LEGOBATMAN 0x00ad43c0
 extern AISCRIPTCONST_s aiscript_const[];
 // GLOBAL: LEGOBATMAN 0x00ad4520
-extern i32 aiscript_const_curr;
+i32 aiscript_const_curr;
 
 i32 NuFParGetInt(NUFPAR *parser);
 
@@ -473,21 +473,21 @@ static VARIPTR *load_buff = 0;
 // GLOBAL: LEGOBATMAN 0x00ad44f4
 static VARIPTR *load_endbuff = 0;
 // GLOBAL: LEGOBATMAN 0x00ad44f8
-extern AISCRIPT *load_aiscript;
+AISCRIPT *load_aiscript;
 // GLOBAL: LEGOBATMAN 0x00ad450c
-extern NULISTHDR *load_conditionshdr;
+NULISTHDR *load_conditionshdr;
 
 typedef i32 nurdpgetvarfn(char *expr, f32 *float_out, i32 *int_out);
 f32 NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn);
 
 // GLOBAL: LEGOBATMAN 0x00ad4528
-extern i32 g_unk00ad4528;
+i32 g_unk00ad4528;
 // GLOBAL: LEGOBATMAN 0x00ad452c
-extern i32 g_unk00ad452c;
+i32 g_unk00ad452c;
 // GLOBAL: LEGOBATMAN 0x00ad4530
-extern i32 g_unk00ad4530;
+i32 g_unk00ad4530;
 // GLOBAL: LEGOBATMAN 0x00ad6928
-extern i32 g_unk00ad6928; // game param lookup callback (set by Unk_006a6210)
+i32 g_unk00ad6928; // game param lookup callback (set by Unk_006a6210)
 typedef i32 AiGameParamToFloatFn(void *, void *, char *name, f32 *value);
 
 // FUNCTION: LEGOBATMAN 0x006a1af0
@@ -575,7 +575,7 @@ struct Unk6a1c90Script {
   i32 f8;
 };
 // GLOBAL: LEGOBATMAN 0x00ad44fc
-extern AISTATE *g_unk00ad44fc;
+AISTATE *g_unk00ad44fc;
 // GLOBAL: LEGOBATMAN 0x00ad4524
 extern i32 g_unk00ad4524;
 void FUN_006a10a0(i32 a, char *b, i32 c);
@@ -809,7 +809,7 @@ extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 // GLOBAL: LEGOBATMAN 0x0099dcb8
 extern char g_unk0099dcb8[];
 // GLOBAL: LEGOBATMAN 0x00ad4508
-extern NULISTHDR *g_unk00ad4508;
+NULISTHDR *g_unk00ad4508;
 // GLOBAL: LEGOBATMAN 0x00ad4510
 extern NULISTHDR *g_unk00ad4510;
 
@@ -1394,9 +1394,9 @@ f32 AIParamToFloat(AISCRIPTPROCESS *processor, char *param) {
 typedef i32 nurdpgetvarfn(char *expr, f32 *float_out, i32 *int_out);
 
 // GLOBAL: LEGOBATMAN 0x00ad4540
-extern AISCRIPTPROCESS *AiEvalExpressionProcessor;
+AISCRIPTPROCESS *AiEvalExpressionProcessor;
 // GLOBAL: LEGOBATMAN 0x00ad453c
-extern AIPACKET_s *AiEvalExpressionPacket;
+AIPACKET_s *AiEvalExpressionPacket;
 
 i32 AiEvalExpressionNameLoopup(char *expr, f32 *float_out, i32 *int_out);
 f32 NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn);
@@ -3018,7 +3018,7 @@ i32 Action_SetMoveRadius(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 // GLOBAL: LEGOBATMAN 0x00ad436c
-extern NULISTHDR global_aiscripts2;
+NULISTHDR global_aiscripts2;
 
 // FUNCTION: LEGOBATMAN 0x006a5c40
 i32 FUN_006a5c40(AISYS_s *sys, char *name) {
@@ -3142,19 +3142,19 @@ extern i32 g_unk00ad4380;
 // GLOBAL: LEGOBATMAN 0x00ad4394
 extern i32 g_unk00ad4394;
 // GLOBAL: LEGOBATMAN 0x00ad4398
-extern i32 g_unk00ad4398;
+i32 g_unk00ad4398;
 // GLOBAL: LEGOBATMAN 0x00ad439c
-extern i32 g_unk00ad439c;
+i32 g_unk00ad439c;
 // GLOBAL: LEGOBATMAN 0x00ad43a0
-extern i32 g_unk00ad43a0;
+i32 g_unk00ad43a0;
 // GLOBAL: LEGOBATMAN 0x00ad43a4
-extern i32 g_unk00ad43a4;
+i32 g_unk00ad43a4;
 // GLOBAL: LEGOBATMAN 0x00ad43a8
-extern i32 g_unk00ad43a8;
+i32 g_unk00ad43a8;
 // GLOBAL: LEGOBATMAN 0x00ad43ac
-extern i32 g_unk00ad43ac;
+i32 g_unk00ad43ac;
 // GLOBAL: LEGOBATMAN 0x00ad43b0
-extern i32 g_unk00ad43b0;
+i32 g_unk00ad43b0;
 
 // GLOBAL: LEGOBATMAN 0x0099e278
 extern i32 Unk_99e278;
@@ -3191,7 +3191,7 @@ extern i32 g_unk00ad68dc;
 void Unk_006a6110(i32 value) { g_unk00ad68dc = value; }
 
 // GLOBAL: LEGOBATMAN 0x00ad68e0
-extern struct AISCRIPTPROCESS_s *g_unk00ad68e0;
+struct AISCRIPTPROCESS_s *g_unk00ad68e0;
 
 // FUNCTION: LEGOBATMAN 0x006a6120
 void Unk_006a6120(i32 value) {
@@ -3232,7 +3232,7 @@ static void *g_ad6904;
 void FUN_006a6190(void *v) { g_ad6904 = v; }
 
 // GLOBAL: LEGOBATMAN 0x00ad6908
-extern i32 g_unk00ad6908;
+i32 g_unk00ad6908;
 
 // FUNCTION: LEGOBATMAN 0x006a61a0
 void Unk_006a61a0(i32 value) { g_unk00ad6908 = value; }
@@ -7864,7 +7864,7 @@ struct Unk6addf0Obj {
   char pad3[0x1d4 - 0x1c8];
   Unk6addf0Sel *sel;
 };
-extern i32 g_ad437c;
+i32 g_ad437c;
 extern i32 g_ad4380;
 extern Unk6addf0Obj *g_ad4394[8];
 
@@ -7878,7 +7878,7 @@ struct Unk6adc10Obj {
   i32 f21c;
 };
 // GLOBAL: LEGOBATMAN 0x00ad4364
-extern i32 g_ad4364;
+i32 g_ad4364;
 
 // FUNCTION: LEGOBATMAN 0x006ad960
 void FUN_006ad960(void *unused, AIPACKET *packet, APIOBJECT *object,
@@ -8625,8 +8625,8 @@ extern "C" i32 NewShadowOnPlatform(void);
 
 extern i32 geom;
 
-extern i32 g_unk00ad6954;
-extern i32 g_unk00ad6958;
+i32 g_unk00ad6954;
+i32 g_unk00ad6958;
 extern i32 g_unk00ad695c;
 extern i32 g_unk00ad6960;
 
@@ -9536,41 +9536,41 @@ f32 FUN_006b0ce0(f32 period, f32 time) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad4384
-extern f32 g_ad4384;
+f32 g_ad4384;
 // GLOBAL: LEGOBATMAN 0x00ad434c
-extern f32 g_ad434c;
+f32 g_ad434c;
 // GLOBAL: LEGOBATMAN 0x00ad43b4
-extern f32 g_ad43b4;
+f32 g_ad43b4;
 // GLOBAL: LEGOBATMAN 0x00ad44ec
-extern f32 g_ad44ec;
+f32 g_ad44ec;
 // GLOBAL: LEGOBATMAN 0x00ad43b8
-extern f32 g_ad43b8;
+f32 g_ad43b8;
 // GLOBAL: LEGOBATMAN 0x00ad4378
-extern f32 g_ad4378;
+f32 g_ad4378;
 // GLOBAL: LEGOBATMAN 0x00ad438c
-extern f32 g_ad438c;
+f32 g_ad438c;
 // GLOBAL: LEGOBATMAN 0x00ad4354
-extern f32 g_ad4354;
+f32 g_ad4354;
 // GLOBAL: LEGOBATMAN 0x00ad43bc
-extern f32 g_ad43bc;
+f32 g_ad43bc;
 // GLOBAL: LEGOBATMAN 0x00ad44e0
-extern f32 g_ad44e0;
+f32 g_ad44e0;
 // GLOBAL: LEGOBATMAN 0x00ad4390
-extern f32 g_ad4390;
+f32 g_ad4390;
 // GLOBAL: LEGOBATMAN 0x00ad4368
-extern f32 g_ad4368;
+f32 g_ad4368;
 // GLOBAL: LEGOBATMAN 0x00ad44e4
-extern f32 g_ad44e4;
+f32 g_ad44e4;
 // GLOBAL: LEGOBATMAN 0x00ad44e8
-extern f32 g_ad44e8;
+f32 g_ad44e8;
 // GLOBAL: LEGOBATMAN 0x00ad4348
-extern f32 g_ad4348;
+f32 g_ad4348;
 // GLOBAL: LEGOBATMAN 0x00ad4358
-extern f32 g_ad4358;
+f32 g_ad4358;
 // GLOBAL: LEGOBATMAN 0x00ad4350
-extern f32 g_ad4350;
+f32 g_ad4350;
 // GLOBAL: LEGOBATMAN 0x00ad4374
-extern f32 g_ad4374;
+f32 g_ad4374;
 
 // Frame-rate independent blend factors for a set of half-lives, from the
 // clamped frame time.
@@ -9808,7 +9808,7 @@ void AIBugPitRangeView::CheckRange(AIBugPitRangeObj *o) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad52ce
-extern u8 g_bugPitParseSkip;
+u8 g_bugPitParseSkip;
 
 // FUNCTION: LEGOBATMAN 0x006b1b40
 i32 __stdcall Unk_006b1b40(i32 a, AIBugPitRangeView *view,
@@ -10371,9 +10371,9 @@ void AIScriptOpenPakFileParse(AISCRIPT_s **script, void *pak, char *name,
                               char *path, VARIPTR *buf, VARIPTR *buf_end);
 
 // GLOBAL: LEGOBATMAN 0x00ad4518
-extern char *load_path;
+char *load_path;
 // GLOBAL: LEGOBATMAN 0x00ad451c
-extern void *load_pakfile;
+void *load_pakfile;
 
 struct XCondNode {
   char pad0[8];
@@ -11094,7 +11094,7 @@ struct AICONDITIONDEF {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad4538
-extern f32 g_unk00ad4538;
+f32 g_unk00ad4538;
 // FUNCTION: LEGOBATMAN 0x006b2650
 i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
                  AIPACKET_s *packet, AICONDITION *condition, i32 stack_index) {
@@ -11531,7 +11531,7 @@ i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param,
                    i32 priority);
 unsigned long __stdcall FUN_006adda0(void *param);
 // GLOBAL: LEGOBATMAN 0x00ad4544
-extern i32 g_ad4544;
+i32 g_ad4544;
 
 // GLOBAL: LEGOBATMAN 0x0099e298
 extern char *AiLevelPathName;
@@ -11574,7 +11574,7 @@ extern f32 AiLoadMinimumRespawnTime;
 // GLOBAL: LEGOBATMAN 0x00ad68d4
 extern f32 AiLoadMaximumRespawnTime;
 // GLOBAL: LEGOBATMAN 0x00ad68d8
-extern f32 AiLoadStartStagger;
+f32 AiLoadStartStagger;
 // GLOBAL: LEGOBATMAN 0x00ad68f0
 extern u8 (*Unk_ad68f0)(char *name);
 // GLOBAL: LEGOBATMAN 0x00ad6900

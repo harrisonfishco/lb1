@@ -158,7 +158,7 @@ struct Unk_007993a0_SceneSlot {
 };
 
 // GLOBAL: LEGOBATMAN 0x02a126d8
-extern i32 g_unk02a126d8;
+i32 g_unk02a126d8;
 // GLOBAL: LEGOBATMAN 0x02a1277c
 extern Unk_007993a0_SceneSlot g_unk02a1277c[32];
 
@@ -1030,7 +1030,7 @@ extern f32 BezierLineTolerance;
 // GLOBAL: LEGOBATMAN 0x009a9230
 extern i32 BezierLineMaxDepth;
 // GLOBAL: LEGOBATMAN 0x02a12608
-extern i32 bezierline_depth;
+i32 bezierline_depth;
 
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end,
                      VuVec &second_control);

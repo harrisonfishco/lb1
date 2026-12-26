@@ -103,9 +103,9 @@ struct Unk4785a0Ent {
 extern Unk4785a0Ent g_unk0093d7bc[];
 extern f32 g_unk0093d774;
 extern f32 g_unk0093d778;
-extern f32 g_unk009c61ec;
-extern f32 g_unk009c61f0;
-extern f32 g_unk009c61f4;
+f32 g_unk009c61ec;
+f32 g_unk009c61f0;
+f32 g_unk009c61f4;
 // GLOBAL: LEGOBATMAN 0x00965318
 extern i32 g_unk00965318;
 // GLOBAL: LEGOBATMAN 0x0096531c
@@ -683,11 +683,11 @@ extern i16 g_unk009cd8d8;
 // GLOBAL: LEGOBATMAN 0x009cd8dc
 extern i16 g_unk009cd8dc;
 // GLOBAL: LEGOBATMAN 0x009cd908
-extern i16 g_unk009cd908;
+i16 g_unk009cd908;
 // GLOBAL: LEGOBATMAN 0x009cd90c
-extern i16 g_unk009cd90c;
+i16 g_unk009cd90c;
 // GLOBAL: LEGOBATMAN 0x009c6204
-extern f32 g_unk009c6204;
+f32 g_unk009c6204;
 // GLOBAL: LEGOBATMAN 0x0093d788
 extern f32 g_unk0093d788;
 // GLOBAL: LEGOBATMAN 0x0093d78c
@@ -1811,7 +1811,7 @@ extern f32 g_unk00965310;
 // GLOBAL: LEGOBATMAN 0x00ad7290
 extern f32 g_unk00ad7290;
 // GLOBAL: LEGOBATMAN 0x009cd910
-extern i16 g_unk009cd910;
+i16 g_unk009cd910;
 
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
@@ -2137,9 +2137,9 @@ struct Unk47d990Packet {
   u8 displayed; // 0xcc
 };
 // GLOBAL: LEGOBATMAN 0x009cd7a4
-extern i16 g_unk009cd7a4;
+i16 g_unk009cd7a4;
 // GLOBAL: LEGOBATMAN 0x009cd7a8
-extern i16 g_unk009cd7a8;
+i16 g_unk009cd7a8;
 // GLOBAL: LEGOBATMAN 0x00ab0930
 extern i32 GOLDBRICKPOINTS;
 void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,

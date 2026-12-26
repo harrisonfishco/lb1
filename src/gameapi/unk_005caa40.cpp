@@ -1539,7 +1539,7 @@ extern u32 g_unk0095f730; // special button
 // GLOBAL: LEGOBATMAN 0x00960a24
 extern f32 GIZBUILDITWOBBLEJUMPHEIGHT;
 // GLOBAL: LEGOBATMAN 0x00abe204
-extern f32 BuilditHopSfxWait;
+f32 BuilditHopSfxWait;
 // GLOBAL: LEGOBATMAN 0x00abe20c
 extern void (*g_unk00abe20c)(GIZBUILDIT *buildit);
 

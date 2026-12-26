@@ -21,10 +21,10 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // GLOBAL: LEGOBATMAN 0x00acd768
-extern char **DefinedLocatorNames;
+char **DefinedLocatorNames;
 
 // GLOBAL: LEGOBATMAN 0x00acd76c
-extern i32 DefinedLocatorCount;
+i32 DefinedLocatorCount;
 
 struct GCDataView {
   u8 pad0[0xc];

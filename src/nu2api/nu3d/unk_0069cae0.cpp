@@ -51,7 +51,7 @@ extern i32 g_unk0099dad8;
 // GLOBAL: LEGOBATMAN 0x0099da20
 extern f32 g_unk0099da20;
 // GLOBAL: LEGOBATMAN 0x00ad4240
-extern Unk0069cb00Material *g_unk00ad4240;
+Unk0069cb00Material *g_unk00ad4240;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobjectbase.cpp

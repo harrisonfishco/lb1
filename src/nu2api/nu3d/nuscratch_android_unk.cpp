@@ -58,15 +58,15 @@ struct BGPROC_HANDLER {
 };
 
 // GLOBAL: LEGOBATMAN 0x009d57fc
-extern i32 PcHandlersRunning;
+i32 PcHandlersRunning;
 // GLOBAL: LEGOBATMAN 0x009d5808
-extern BGPROC_HANDLER *PcFrameHandlers;
+BGPROC_HANDLER *PcFrameHandlers;
 // GLOBAL: LEGOBATMAN 0x009d580c
-extern i32 g_unk009d580c;
+i32 g_unk009d580c;
 // GLOBAL: LEGOBATMAN 0x009d5810
-extern i32 PcVBlankHandlersEnabled;
+i32 PcVBlankHandlersEnabled;
 // GLOBAL: LEGOBATMAN 0x009d5818
-extern BGPROC_HANDLER *PcVBlankHandlers;
+BGPROC_HANDLER *PcVBlankHandlers;
 // GLOBAL: LEGOBATMAN 0x009d5844
 extern volatile i32 g_unk009d5844;
 
@@ -240,7 +240,7 @@ struct DmaTagPc {
 extern DmaTagPc g_dmaTag0094d5a0;
 
 // GLOBAL: LEGOBATMAN 0x009d57b0
-extern u32 *g_dmaPacket009d57b0;
+u32 *g_dmaPacket009d57b0;
 
 // FUNCTION: LEGOBATMAN 0x00528a20
 void Unk_00528a20(void) {}
@@ -273,7 +273,7 @@ u32 *FUN_00528a70(u32 *packet, u32 vif_code0, u32 vif_code1) {
 void Unk_00528ab0(void) {}
 
 // GLOBAL: LEGOBATMAN 0x009d1798
-extern i32 g_unk009d1798;
+i32 g_unk009d1798;
 
 // FUNCTION: LEGOBATMAN 0x00528ac0
 i32 Unk_00528ac0(void) { return g_unk009d1798; }
@@ -285,13 +285,13 @@ void Unk_00528ad0(void) {}
 i32 Unk_00528ae0(void) { return 0; }
 
 // GLOBAL: LEGOBATMAN 0x009d5834
-extern i32 g_unk009d5834;
+i32 g_unk009d5834;
 
 // FUNCTION: LEGOBATMAN 0x00528af0
 void Unk_00528af0(void) { g_unk009d5834 = 1; }
 
 // GLOBAL: LEGOBATMAN 0x009d57b8
-extern NUMTX g_unk009d57b8;
+NUMTX g_unk009d57b8;
 
 // FUNCTION: LEGOBATMAN 0x00528b00
 void Unk_00528b00(NUVEC *out, NUVEC *in) {

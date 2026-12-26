@@ -251,7 +251,7 @@ f32 PcInputAspectRatio(void) {
   return r;
 }
 
-extern u8 pc_flag_009d58f8;
+u8 pc_flag_009d58f8;
 
 extern i32 g_unk009d58f4;
 
@@ -452,7 +452,7 @@ extern "C" void PCDeviceSetWorldIdentity(void) {
 }
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
-extern u32 g_unk009d0978;
+u32 g_unk009d0978;
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);

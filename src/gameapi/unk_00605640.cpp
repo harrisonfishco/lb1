@@ -592,7 +592,7 @@ static void Whipper_PlayObstacle(WhipperView *w) {
   w->data->f78 = w->data->f74;
 }
 
-extern i32 (*g_unk00aca6bc)(i32, i32);
+i32 (*g_unk00aca6bc)(i32, i32);
 extern i32 g_unk00960dec;
 void Hint_SetComplete(i32 id);
 
@@ -1214,7 +1214,7 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
 // GLOBAL: LEGOBATMAN 0x00aca6b4
 extern i32 g_unk00aca6b4;
 // GLOBAL: LEGOBATMAN 0x00aca6b8
-extern i32 g_unk00aca6b8;
+i32 g_unk00aca6b8;
 
 // FUNCTION: LEGOBATMAN 0x00607110
 i32 FUN_00607110(void) {

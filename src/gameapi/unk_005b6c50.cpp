@@ -141,9 +141,9 @@ typedef struct OBSTACLETRIGGER_s {
 } OBSTACLETRIGGER;
 
 // GLOBAL: LEGOBATMAN 0x00ab0650
-extern OBSTACLETRIGGER GizObstacle_Triggers[16];
+OBSTACLETRIGGER GizObstacle_Triggers[16];
 // GLOBAL: LEGOBATMAN 0x00ab06d0
-extern i32 GizObstacle_TriggerCount;
+i32 GizObstacle_TriggerCount;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -530,7 +530,7 @@ extern i32 g_unk00960e50;
 // GLOBAL: LEGOBATMAN 0x00ab06d8
 extern i32 (*g_unk00ab06d8)(GIZOBSTACLE *ob, char *o, i32 z);
 // GLOBAL: LEGOBATMAN 0x00ab06dc
-extern i32 (*g_unk00ab06dc)(GIZOBSTACLE *ob, char *o, i32 z);
+i32 (*g_unk00ab06dc)(GIZOBSTACLE *ob, char *o, i32 z);
 extern f32 FRAMETIME;
 extern "C" f32 NuFsqrt(f32 f);
 void Hint_SetComplete(i32 id);

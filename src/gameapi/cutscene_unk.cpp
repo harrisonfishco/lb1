@@ -182,8 +182,8 @@ struct CutNameEntry_unk {
   i16 id;
   i16 pad2;
 };
-extern CutNameEntry_unk *g_unk00acb7f4;
-extern i32 g_unk00acb7f8;
+CutNameEntry_unk *g_unk00acb7f4;
+i32 g_unk00acb7f8;
 struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
@@ -625,7 +625,7 @@ static CS_WORLDINFO_s *CS_worldinfo;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x00acb768
-extern VARIPTR *CS_buffptr;
+VARIPTR *CS_buffptr;
 
 // FUNCTION: LEGOBATMAN 0x00619e20
 void CS_map_overlay(NUFPAR *fp) {
@@ -727,9 +727,9 @@ extern u8 CUTSUBTITLEDEFAULT_B;
 // GLOBAL: LEGOBATMAN 0x0096396b
 extern u8 CUTSUBTITLEDEFAULT_A;
 // GLOBAL: LEGOBATMAN 0x00acb7bc
-extern u8 CUTSUBTITLEDEFAULT_ALIGN;
+u8 CUTSUBTITLEDEFAULT_ALIGN;
 // GLOBAL: LEGOBATMAN 0x00acb7c0
-extern f32 CUTSUBTITLEDEFAULT_X;
+f32 CUTSUBTITLEDEFAULT_X;
 // GLOBAL: LEGOBATMAN 0x0096396c
 extern f32 CUTSUBTITLEDEFAULT_Y;
 // GLOBAL: LEGOBATMAN 0x00963970
@@ -1137,7 +1137,7 @@ void CutScene_Cb_0061a710(CutLoadSys *scene) {
 
 extern i32 g_unk00acb820;
 extern i32 g_unk00acb7f8;
-extern void (*g_unk00acb7dc)(char *, i32, i32);
+void (*g_unk00acb7dc)(char *, i32, i32);
 void NuStrLwr(char *dst, const char *src);
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 extern f32 g_unk00a95fe4;
@@ -1590,7 +1590,7 @@ struct CutsceneHolder_unk {
 };
 
 extern i32 g_unk00acb798;
-extern i32 g_unk00acb728;
+i32 g_unk00acb728;
 extern f32 g_unk00aca83c;
 extern f32 g_unk00aca890;
 void SetUnk00a28cd0(i32 v);
@@ -1732,7 +1732,7 @@ struct GIZMOSYS_s;
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 extern f32 FRAMETIME;
 
-extern char *g_unkaca56c;
+char *g_unkaca56c;
 extern char *g_unkaca8c0;
 i32 FUN_00648e40(u8 mask, i32 *total);
 
@@ -1849,7 +1849,7 @@ static char *FUN_0061b7a0(char *obj) {
   return g_unkaca8c0;
 }
 
-extern i32 g_unk00acb7ac;
+i32 g_unk00acb7ac;
 // GLOBAL: LEGOBATMAN 0x00acb724
 static u8 g_unk00acb724;
 // GLOBAL: LEGOBATMAN 0x00acb780
@@ -1980,7 +1980,7 @@ struct Unk0061b9d0Surf {
   u32 pad8[5];
 };
 extern Unk0061b9d0Surf TerSurface[32];
-extern i32 (*g_unk00acb800)();
+i32 (*g_unk00acb800)();
 extern f32 g_unk009ca98c;
 struct CutLevelObject {
   nuhspecial_s special;
@@ -2207,10 +2207,9 @@ struct CutDrawItemList {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acb7d8
-extern i32 (*g_unk00acb7d8)(CUTINFO_s *cut, CutDrawCharacter *character);
+i32 (*g_unk00acb7d8)(CUTINFO_s *cut, CutDrawCharacter *character);
 // GLOBAL: LEGOBATMAN 0x00acb7ec
-extern i32 (*g_unk00acb7ec)(CutDrawWorld *world, CUTINFO_s *cut,
-                            i32 character_id);
+i32 (*g_unk00acb7ec)(CutDrawWorld *world, CUTINFO_s *cut, i32 character_id);
 // GLOBAL: LEGOBATMAN 0x00966470
 extern i32 g_unk00966470;
 extern CutDrawItemList *g_unk00965a14;
@@ -3543,7 +3542,7 @@ void FUN_0061e040(CutsceneOwner_s *o) {
   }
 }
 
-extern void (*g_unk00acb7c4)(CUTINFO *);
+void (*g_unk00acb7c4)(CUTINFO *);
 extern i32 g_unk0096399c;
 extern i32 g_unk00adf68c;
 // GLOBAL: LEGOBATMAN 0x00acb784
@@ -3650,13 +3649,13 @@ extern CamResetView *GameCam;
 void GameCam_Reset(CamResetView *cam);
 void FUN_006d1200(void *p);
 extern i32 CutInstEndCount;
-extern i32 g_unk00acb72c;
+i32 g_unk00acb72c;
 extern void *g_unk00acb76c[];
 extern i32 g_unk00a97da0;
 
 extern i32 g_unk009c5a58;
-extern i32 g_unk00acb7b0;
-extern CUTINFO *(*g_unk00acb7d4)(CutWorld *);
+i32 g_unk00acb7b0;
+CUTINFO *(*g_unk00acb7d4)(CutWorld *);
 
 // FUNCTION: LEGOBATMAN 0x0061e350
 void CutScenes_Reset(CutWorld *world) {
@@ -3738,9 +3737,9 @@ extern i32 g_unk00acb78c;
 extern i32 g_unk00acb7e8;
 extern i32 g_unk00a28b4c;
 extern i32 g_unk00a28b50;
-extern void (*g_unk00acb7c8)(CUTINFO *);
-extern void (*g_unk00acb7cc)(void);
-extern void (*g_unk00acb7d0)(CUTINFO *);
+void (*g_unk00acb7c8)(CUTINFO *);
+void (*g_unk00acb7cc)(void);
+void (*g_unk00acb7d0)(CUTINFO *);
 extern i32 (*g_unk009441a0)(void);
 extern i32 g_unk00963984;
 extern LEVELDATA *g_unk00aca8a0;
@@ -3748,7 +3747,7 @@ extern LEVELDATA *g_unk00aca8b8;
 extern LEVELDATA *g_unk00aca8bc;
 extern LEVELDATA *g_unk00aca950;
 extern LEVELDATA *g_unk00aca954;
-extern AREADATA *g_unk00aca568;
+AREADATA *g_unk00aca568;
 extern i32 RenderHubFromCutscenePlayer;
 extern i32 g_unk00ab0898;
 extern i32 g_unk00ab39d0;

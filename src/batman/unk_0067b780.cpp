@@ -16,12 +16,12 @@ void Unk_InlineUser_0067b780(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include <stddef.h>
 
-extern i16 *NuFadeData;
+i16 *NuFadeData;
 
 static i32 NuFadeMaxDataPC;
 
 // GLOBAL: LEGOBATMAN 0x00ad3954
-extern i32 NuFadeObjDataIndex;
+i32 NuFadeObjDataIndex;
 
 // saga-pc nu2api/nu3d/nuobject.h, size 0x40; only `active` has evidence here.
 struct PC_NUFADEGROUP_s {
@@ -42,11 +42,11 @@ static i32 NuFadeMaxGroupsPC;
 struct PC_NUFADEGROUP_s *NuFadeObjGroup = NULL;
 
 // GLOBAL: LEGOBATMAN 0x00ad3958
-extern i32 NuFadeObjDir;
+i32 NuFadeObjDir;
 // GLOBAL: LEGOBATMAN 0x00ad395c
-extern i32 NuFadeObjDir2;
+i32 NuFadeObjDir2;
 // GLOBAL: LEGOBATMAN 0x00ad3950
-extern i32 NuFadeObjWave;
+i32 NuFadeObjWave;
 
 extern "C" struct TERRSET *TerrainGetCur(void);
 extern "C" void TerrainSetCur(void *terrain);
@@ -80,9 +80,9 @@ void NuFadeObjInit(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad3960
-extern i32 g_unk00ad3960;
+i32 g_unk00ad3960;
 // GLOBAL: LEGOBATMAN 0x00ad3964
-extern i32 g_unk00ad3964;
+i32 g_unk00ad3964;
 
 // FUNCTION: LEGOBATMAN 0x0067b860
 void FUN_0067b860(i32 a, i32 b) {
@@ -156,7 +156,7 @@ struct FadeSpecial {
   void *special;
 };
 extern i32 NuFadeObjEnabled;
-extern FadeGrpView *NuFadeObjCurGrp;
+FadeGrpView *NuFadeObjCurGrp;
 extern f32 FadeCamX, FadeCamY, FadeCamZ;
 extern "C" i32 NuSpecialDrawAt(FadeSpecial *sp, numtx_s *mtx);
 
@@ -191,8 +191,8 @@ struct FadeGrpFull {
 };
 
 extern "C" f32 ShadNorm;
-extern f32 g_unk009f7a48;
-extern f32 g_unk009f7a4c;
+f32 g_unk009f7a48;
+f32 g_unk009f7a4c;
 f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
 
 // FUNCTION: LEGOBATMAN 0x0067b920

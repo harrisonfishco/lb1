@@ -853,7 +853,7 @@ extern numtx_s numtx_identity;
 // GLOBAL: LEGOBATMAN 0x009a6ecc
 extern f32 g_unk009a6ecc;
 // GLOBAL: LEGOBATMAN 0x009c57e8
-extern numtx_s g_unk009c57e8;
+numtx_s g_unk009c57e8;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009c59cc

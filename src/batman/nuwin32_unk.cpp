@@ -88,7 +88,7 @@ struct Unk525eb0Device {
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern Unk525eb0Device g_unk009d08d0;
 // GLOBAL: LEGOBATMAN 0x009d10d0
-extern u8 g_unk009d10d0;
+u8 g_unk009d10d0;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 g_unk009d10c4;
 // GLOBAL: LEGOBATMAN 0x009d10c8
@@ -458,9 +458,9 @@ extern "C" i32 PcWriteUserFile(const char *name, const char *prefix,
 }
 
 // GLOBAL: LEGOBATMAN 0x009d1698
-extern char PcFileDirectory[256];
+char PcFileDirectory[256];
 // GLOBAL: LEGOBATMAN 0x009d1598
-extern char PcFilePath[256];
+char PcFilePath[256];
 
 extern "C" __declspec(dllimport) int __stdcall
 SHCreateDirectoryExA(HWND, LPCSTR, void *);
@@ -551,7 +551,7 @@ extern i32 g_unk0094d3a4;
 // GLOBAL: LEGOBATMAN 0x0094d3b0
 extern i32 g_unk0094d3b0;
 // GLOBAL: LEGOBATMAN 0x009d1350
-extern i32 g_unk009d1350;
+i32 g_unk009d1350;
 
 // FUNCTION: LEGOBATMAN 0x00527b10
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {

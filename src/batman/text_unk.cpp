@@ -73,7 +73,7 @@ extern i32 g_unk0093547c;
 // GLOBAL: LEGOBATMAN 0x00a958a0
 extern VARIPTR g_unk00a958a0;
 // GLOBAL: LEGOBATMAN 0x00a9589c
-extern VARIPTR g_unk00a9589c;
+VARIPTR g_unk00a9589c;
 // GLOBAL: LEGOBATMAN 0x00a958d8
 extern VARIPTR g_unk00a958d8;
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -175,12 +175,12 @@ extern char g_unk009be490[];
 extern i32 *g_unk00a96384;
 extern i32 g_unk00a97b88[];
 extern char g_unk008511c0[];
-extern i32 g_unk009be48c;
+i32 g_unk009be48c;
 extern i32 g_unk00a96070;
-extern i32 g_unk009be594;
+i32 g_unk009be594;
 extern i32 g_unk0093546c;
-extern i32 g_unk009be5a0;
-extern i32 g_unk009be59c;
+i32 g_unk009be5a0;
+i32 g_unk009be59c;
 extern i32 g_unk0093555c;
 // GLOBAL: LEGOBATMAN 0x0094bc40
 extern Unk408900Settings g_PCSettings;
@@ -190,9 +190,9 @@ extern char *g_unk00940ef4;
 extern char g_unk00940ef8[];
 extern NUCAMERA *g_unk00a96128;
 extern i32 g_unk00a95fe8;
-extern i32 g_unk00a95fb4;
-extern i32 g_unk00a95fb8;
-extern i32 g_unk00a95fbc;
+i32 g_unk00a95fb4;
+i32 g_unk00a95fb8;
+i32 g_unk00a95fbc;
 
 // FUNCTION: LEGOBATMAN 0x00408900
 extern "C" void InitOnce(i32 argc, char **argv) {
@@ -309,8 +309,11 @@ void FUN_004090c0(void) {
   }
 }
 
-extern f32 DAT_00a97cb0, DAT_00a97cb4, DAT_00a97cb8, DAT_00a97cd8, DAT_00a97cdc;
-extern i32 DAT_00a97cbc;
+f32 DAT_00a97cb0;
+f32 DAT_00a97cd8;
+f32 DAT_00a97cdc;
+extern f32 DAT_00a97cb4, DAT_00a97cb8;
+i32 DAT_00a97cbc;
 void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i);
 
@@ -345,7 +348,7 @@ typedef struct vufnt_s VUFNT;
 // GLOBAL: LEGOBATMAN 0x00ad745c
 extern i32 create_qfont3dz;
 // GLOBAL: LEGOBATMAN 0x00a957f0
-extern VUFNT *app_fnt;
+VUFNT *app_fnt;
 
 VUFNT *LoadGameFont(char *path, char *name, variptr_u *buf, variptr_u *buf_end,
                     i32 render_plane);
@@ -555,13 +558,13 @@ typedef struct textcrawl_s { // size 0x10
   u8 unknown_0e[2];          // 0xe
 } TEXTCRAWL;
 
-extern f32 TextCrawlTime;
+f32 TextCrawlTime;
 
 static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
 
-extern u16 TextCrawlRotateZ;
+u16 TextCrawlRotateZ;
 
-extern u16 TextCrawlRotateY;
+u16 TextCrawlRotateY;
 
 extern u16 TextCrawlRotateX;
 
@@ -638,7 +641,7 @@ extern i32 Arcade_TextCrawlID;
 // GLOBAL: LEGOBATMAN 0x0093f580
 extern i32 Arcade_TextCrawlParagraphs;
 // GLOBAL: LEGOBATMAN 0x00a95894
-extern u32 TextCrawlRed;
+u32 TextCrawlRed;
 // GLOBAL: LEGOBATMAN 0x0095ebc4
 extern u32 TextCrawlGreen;
 // GLOBAL: LEGOBATMAN 0x0095ebc0
@@ -1299,7 +1302,7 @@ extern f32 g_unk00aca890;
 // GLOBAL: LEGOBATMAN 0x00aca458
 extern i32 g_unk00aca458;
 // GLOBAL: LEGOBATMAN 0x00acb078
-extern f32 g_unk00acb078;
+f32 g_unk00acb078;
 // GLOBAL: LEGOBATMAN 0x00acb07c
 extern f32 g_unk00acb07c;
 // GLOBAL: LEGOBATMAN 0x00a96040
@@ -1309,7 +1312,7 @@ extern f32 g_unk00a95fd0;
 // GLOBAL: LEGOBATMAN 0x009cca68
 extern i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a9607c
-extern f32 g_unk00a9607c;
+f32 g_unk00a9607c;
 
 extern i32 g_unk00ab093c;
 extern i32 g_unk00a97d30;
@@ -1454,7 +1457,7 @@ void ResetFrameCounters(void) {
   MainFrameCounters.fourth_frame = -1;
 }
 
-extern i32 do_multiframe_update;
+i32 do_multiframe_update;
 
 // from saga-pc legoapi/timing.cpp
 // FUNCTION: LEGOBATMAN 0x005a15d0

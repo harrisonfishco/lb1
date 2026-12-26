@@ -99,7 +99,7 @@ void Flight_Init(WORLDINFO *world) {
 }
 
 #include "../nu2api/nu3d/nuhspecial.h"
-extern i32 g_unk009ca8b8;
+i32 g_unk009ca8b8;
 extern u8 g_unk00961c48;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);

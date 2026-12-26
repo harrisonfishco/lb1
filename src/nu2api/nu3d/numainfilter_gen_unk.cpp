@@ -35,7 +35,8 @@ extern u8 g_unk00897090[], g_unk008971b8[], g_unk008972b0[], g_unk008974f0[];
 extern u8 g_unk00897590[], g_unk008731b8[], g_unk008733b0[], g_unk00873458[];
 extern u8 g_unk009a1df8[], g_unk009a1dd8[], g_unk009a1db8[], g_unk009a1a80[];
 extern i32 g_unk029dcd58, g_unk029dcd5c, g_unk029dcd60, g_unk029dcd64;
-extern i32 g_unk029dcd68, g_unk029dcd6c, g_unk029dcd70, g_unk029dcd74;
+i32 g_unk029dcd70;
+extern i32 g_unk029dcd68, g_unk029dcd6c, g_unk029dcd74;
 extern i32 g_unk029dcd78, g_unk029dcd7c, g_unk029dcd80, g_unk029dcd84;
 extern void *g_unk029dcd88, *g_unk029dcd8c, *g_unk029dcd90;
 extern i32 g_unk029dcd94;
@@ -2526,7 +2527,7 @@ struct Unk6ff680Dst {
   f32 f0, f4, f8, fc, f10, f14, f18, f1c;
   i32 f20;
 };
-extern Unk6ff680Dst g_unk02a109b0;
+Unk6ff680Dst g_unk02a109b0;
 
 // FUNCTION: LEGOBATMAN 0x006ff680
 void FUN_006ff680(Unk6ff680Params *p) {
@@ -2790,12 +2791,12 @@ void FUN_006f4a80(void *info, i32 zero, void *tex);
 void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
                                           u32 low, u32 high);
 extern u32 g_unk00b09808[2];
-extern u32 g_unk00b09810[2];
+u32 g_unk00b09810[2];
 void Unk_006e5f60(void);
 
-extern Unk006fe540Shaders *g_unk029f3e30;
-extern Unk006fe540Shaders *g_unk029f3e34;
-extern u32 g_unk00b09830[2];
+Unk006fe540Shaders *g_unk029f3e30;
+Unk006fe540Shaders *g_unk029f3e34;
+u32 g_unk00b09830[2];
 
 // FUNCTION: LEGOBATMAN 0x006ffd40
 void FUN_006ffd40(UnkGraphicsRenderTexture *tex0,
@@ -2850,7 +2851,7 @@ void FUN_006ffd40(UnkGraphicsRenderTexture *tex0,
   PCGraphicsBindEffectTexture(0, 5);
 }
 
-extern u32 g_unk00b09818[2];
+u32 g_unk00b09818[2];
 
 // GLOBAL: LEGOBATMAN 0x029f3e34
 extern Unk006fe540Shaders *g_unk029f3e34;
@@ -2967,9 +2968,9 @@ struct UnkPostBlurVec4 {
 };
 void NuTexSetViewport(int x, int y, int w, int h);
 // GLOBAL: LEGOBATMAN 0x02a109d8
-extern f32 g_unk02a109d8; // saga: PostBlurDirectInputBias
+f32 g_unk02a109d8; // saga: PostBlurDirectInputBias
 // GLOBAL: LEGOBATMAN 0x02a109d4
-extern f32 g_unk02a109d4; // saga: PostBlurDirectOutputBias
+f32 g_unk02a109d4; // saga: PostBlurDirectOutputBias
 
 static __forceinline void PostBlurTapSet(UnkPostBlurVec4 *v, f32 x, f32 y,
                                          f32 z, f32 w) {

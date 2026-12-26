@@ -76,7 +76,7 @@ extern EDPP_PARTICLE edpp_ptls[512];
 
 void edanimSoundPlace(i32 sound_index, NUVEC *position);
 
-extern i32 edanim_sound_type;
+i32 edanim_sound_type;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -385,8 +385,8 @@ extern i32 DebrisSuspendDrawObjectSwitch;
 extern i32 freeDmaDebType;
 extern i32 EDPP_MAX_DMADEBTYPES;
 extern i32 *edbits_editor_enabled;
-extern i32 edbits_editmode;
-extern i32 g_renderingDebris;
+i32 edbits_editmode;
+i32 g_renderingDebris;
 extern f32 debris_render_scale;
 extern f32 debris_render_global_time;
 extern f32 debris_render_panel_time;
@@ -1140,12 +1140,12 @@ i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 i32 NuGScnFindSpecialByName(char *name, struct NUGSCN_s *scene);
 extern i32 edanim_params_used;
 extern i32 edanim_next_param;
-extern i32 edbits_anim_page;
+i32 edbits_anim_page;
 extern RiaScene *edanim_page_scene[8];
 extern void *edanim_page_terrain[8];
 extern i32 edanim_nearest;
 extern i32 edanim_nearest_param_id;
-extern i32 edanim_particle_mode;
+i32 edanim_particle_mode;
 extern "C" void EdFileReadNuVec(NUVEC *out);
 extern "C" i16 EdFileReadShort(void);
 extern "C" i32 EdFileReadInt(void);
@@ -1415,9 +1415,9 @@ void NuMtxRotateY(numtx_s *m, i32 a);
 extern numtx_s numtx_identity;
 extern NUVEC nuvec_zero;
 // GLOBAL: LEGOBATMAN 0x009eaeac
-extern i32 edanim_sound_mode;
+i32 edanim_sound_mode;
 // GLOBAL: LEGOBATMAN 0x00a29588
-extern i32 g_unk00a29588;
+i32 g_unk00a29588;
 
 static f32 EdAnimFabs(f32 value) {
   f32 result;
@@ -1669,15 +1669,15 @@ void edanimSoundCreate(NUVEC *position) {
 
 void edgraStartPage(i8 page);
 
-extern i32 edgra_page_vectors_valid[8];
+i32 edgra_page_vectors_valid[8];
 
-extern i32 edgra_page_calculate_done[8];
+i32 edgra_page_calculate_done[8];
 
 void NuFadeObjInit(void);
 
 void NuWindInit(void);
 
-extern i32 edgra_units_used;
+i32 edgra_units_used;
 
 struct EdgraClumpView { // size 0x50
   i32 special_index;    // 0x00
@@ -1728,7 +1728,7 @@ NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count,
                            f32 value20, f32 value24, i32 flags,
                            f32 near_distance, f32 far_distance);
 void edgraCalculatePage(i8 page, i32 arg);
-extern void *edgra_page_terrain[8];
+void *edgra_page_terrain[8];
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00580330
@@ -1852,9 +1852,9 @@ void edgraInitAllClumps(void) {
 }
 
 extern i32 edbits_editmode;
-extern void *edgra_mtxbuffer;
-extern void *edgra_vecbuffer;
-extern void *edgra_free_vecbuffer;
+void *edgra_mtxbuffer;
+void *edgra_vecbuffer;
+void *edgra_free_vecbuffer;
 extern f32 edgra_global_fadein;
 extern f32 edgra_global_fadeout;
 extern i32 edgra_last_clump_in_buffer;
@@ -2170,13 +2170,13 @@ extern i32 edpp_page_used[8];
 extern i32 edpp_instances_used;
 extern i32 EDPP_MAX_TYPES;
 // GLOBAL: LEGOBATMAN 0x00a2954c
-extern i32 EdppUseMemcard;
+i32 EdppUseMemcard;
 // GLOBAL: LEGOBATMAN 0x00a29558
 extern i32 edpp_types_used;
 // GLOBAL: LEGOBATMAN 0x00a29554
-extern i32 edpp_num_orphans;
+i32 edpp_num_orphans;
 // GLOBAL: LEGOBATMAN 0x00a28d10
-extern i32 EdppTypesError;
+i32 EdppTypesError;
 // GLOBAL: LEGOBATMAN 0x00a28cbc
 extern DEBRIS_INFO *effecttypes;
 
@@ -2602,7 +2602,7 @@ void edppPtlDestroy(i32 index) {
   }
 }
 
-extern i32 g_unk009eae90;
+i32 g_unk009eae90;
 extern i32 g_unk00a29558;
 void DebFreeOrphansInstantly(debris_info_s *effect);
 
@@ -2956,9 +2956,9 @@ static i32 TerrShapeAdjCnt;
 // GLOBAL: LEGOBATMAN 0x00a0f874
 static f32 wallover;
 // GLOBAL: LEGOBATMAN 0x009e81b8
-extern NUVEC TerrImpactPos;
+NUVEC TerrImpactPos;
 // GLOBAL: LEGOBATMAN 0x00a0fa10
-extern NUVEC TerrImpactNormal;
+NUVEC TerrImpactNormal;
 
 extern "C" void *NuScratchAlloc32(i32 size);
 extern "C" void NuScratchRelease(void);
@@ -4170,7 +4170,8 @@ struct Unk5835b0Eff {
   i32 f424;
 };
 #define DT ((Unk5835b0Eff **)debtab)
-extern i32 g_unk0095e060, g_unk009eaeec, g_unk00a2958c, EDPP_MAX_TYPES;
+i32 g_unk00a2958c;
+extern i32 g_unk0095e060, g_unk009eaeec, EDPP_MAX_TYPES;
 extern i32 *g_unk00a28cac;
 void FUN_00581ca0(i32 a);
 

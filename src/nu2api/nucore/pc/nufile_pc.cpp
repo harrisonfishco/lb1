@@ -352,7 +352,7 @@ struct nuthread_s {
 extern nuthread_s g_nuThreads[];
 
 // GLOBAL: LEGOBATMAN 0x00b05920
-extern u8 g_nuThreadUsed[16];
+u8 g_nuThreadUsed[16];
 
 static inline i32 NuThreadFindFree(void) {
   i32 i = 0;

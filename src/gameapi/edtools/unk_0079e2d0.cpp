@@ -340,7 +340,7 @@ extern EdClassEntry *g_unk009a930c; // theRegistry.classes
 // GLOBAL: LEGOBATMAN 0x009a9330
 extern i32 g_unk009a9330; // theRegistry.class_count
 // GLOBAL: LEGOBATMAN 0x02a12614
-extern EdSubSystemList g_unk02a12614; // theEdSystem.subsystems
+EdSubSystemList g_unk02a12614; // theEdSystem.subsystems
 struct PlaceableObjectType {
   char *name;
   void *object_interface;
@@ -353,7 +353,7 @@ struct PlaceableHelperView {
   void Initialise();
 };
 // GLOBAL: LEGOBATMAN 0x02a12620
-extern PlaceableHelperView g_unk02a12620; // thePlaceableHelper
+PlaceableHelperView g_unk02a12620; // thePlaceableHelper
 
 // The primary base of SceneObjectHelper (vtable 0x86805c).
 struct SceneObjectClassBase {
@@ -1260,7 +1260,7 @@ static i32 g_unk02a125c0;
 // GLOBAL: LEGOBATMAN 0x02a125c4
 static i32 NewMtl;
 // GLOBAL: LEGOBATMAN 0x02a126c4
-extern i32 g_unk02a126c4;
+i32 g_unk02a126c4;
 
 // Slot 14 draws a scene instance.
 struct SceneInstanceRenderView {
@@ -4193,7 +4193,7 @@ Unk007a4660Entry *Unk_007a4660(const Unk007a4660Entry *key,
 }
 
 // GLOBAL: LEGOBATMAN 0x02a141a8
-extern i32 g_unk02a141a8;
+i32 g_unk02a141a8;
 // GLOBAL: LEGOBATMAN 0x02a141b0
 extern Unk007a4660Entry g_unk02a141b0[];
 

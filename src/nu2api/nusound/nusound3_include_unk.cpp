@@ -14,7 +14,7 @@ typedef struct nusound_filename_info_s nusound_filename_info_s;
 // GLOBAL: LEGOBATMAN 0x0095d910
 extern char *audio_ps2_music_ext;
 // GLOBAL: LEGOBATMAN 0x00a958f0
-extern i16 *ActionPairTab;
+i16 *ActionPairTab;
 // GLOBAL: LEGOBATMAN 0x00a95d84
 extern i16 *AmbientPairTab;
 
@@ -119,29 +119,29 @@ static inline f32 NuFabs(f32 f) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a95d98
-extern f32 g_unk00a95d98;
+f32 g_unk00a95d98;
 // GLOBAL: LEGOBATMAN 0x00a958f4
-extern f32 g_unk00a958f4;
+f32 g_unk00a958f4;
 // GLOBAL: LEGOBATMAN 0x00a958e8
-extern i32 g_unk00a958e8;
+i32 g_unk00a958e8;
 // GLOBAL: LEGOBATMAN 0x00a95ab4
-extern i32 g_unk00a95ab4;
+i32 g_unk00a95ab4;
 // GLOBAL: LEGOBATMAN 0x0095edac
 extern i32 g_unk0095edac;
 // GLOBAL: LEGOBATMAN 0x00a95ab0
-extern i32 g_unk00a95ab0;
+i32 g_unk00a95ab0;
 // GLOBAL: LEGOBATMAN 0x00a958ec
-extern i32 g_unk00a958ec;
+i32 g_unk00a958ec;
 // GLOBAL: LEGOBATMAN 0x00a95dbc
-extern i32 g_unk00a95dbc;
+i32 g_unk00a95dbc;
 // GLOBAL: LEGOBATMAN 0x00a95aa8
-extern i32 g_unk00a95aa8;
+i32 g_unk00a95aa8;
 // GLOBAL: LEGOBATMAN 0x00a95904
-extern i32 g_unk00a95904;
+i32 g_unk00a95904;
 // GLOBAL: LEGOBATMAN 0x0095edb0
 extern i32 g_unk0095edb0;
 // GLOBAL: LEGOBATMAN 0x00a958f8
-extern i32 g_unk00a958f8;
+i32 g_unk00a958f8;
 // GLOBAL: LEGOBATMAN 0x0095edb4
 extern i32 g_unk0095edb4;
 
@@ -188,9 +188,9 @@ static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
 }
 
 extern i32 g_unk00a28b50;
-extern i32 g_unk00a95aac;
+i32 g_unk00a95aac;
 extern i32 g_unk0095edb8;
-extern i32 g_unk00a95d94;
+i32 g_unk00a95d94;
 extern i32 (*g_unk00a95d9c)(void);
 struct Unk5a0960Flag {
   char pad0[7];

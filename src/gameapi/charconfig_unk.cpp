@@ -477,12 +477,12 @@ struct CCTab00621e10 {
 };
 extern CCTab00621e10 *g_unk00942cb0;
 struct CCCharacter_s;
-extern CCCharacter_s *g_unk00acb860;
-extern CCEntry00621e10 *g_unk00acb870;
-extern u32 g_unk00acb874;
-extern i32 g_unk00acb87c;
-extern u16 g_unk00acb888;
-extern i32 *g_unk00acb88c;
+CCCharacter_s *g_unk00acb860;
+CCEntry00621e10 *g_unk00acb870;
+u32 g_unk00acb874;
+i32 g_unk00acb87c;
+u16 g_unk00acb888;
+i32 *g_unk00acb88c;
 extern char g_unk00acb894[][32];
 
 #define CCL ((CCList00621e10 *)g_unk00acb860)
@@ -548,19 +548,19 @@ static f32 CC_get_abs_byte_float(NUFPAR *parser) {
 
 #include "../nu2api/nucore/numem.h"
 // GLOBAL: LEGOBATMAN 0x00acb878
-extern i32 g_unk00acb878;
+i32 g_unk00acb878;
 // GLOBAL: LEGOBATMAN 0x00acb880
-extern void *g_unk00acb880;
+void *g_unk00acb880;
 // GLOBAL: LEGOBATMAN 0x00acb884
-extern i16 g_unk00acb884;
+i16 g_unk00acb884;
 #define W (parser->word_buf)
 
 // GLOBAL: LEGOBATMAN 0x00acd758
-extern i32 g_unk00acd758;
+i32 g_unk00acd758;
 // GLOBAL: LEGOBATMAN 0x00acd75c
-extern i32 g_unk00acd75c;
+i32 g_unk00acd75c;
 // GLOBAL: LEGOBATMAN 0x00acd764
-extern i32 g_unk00acd764;
+i32 g_unk00acd764;
 // GLOBAL: LEGOBATMAN 0x00963fe8
 extern i32 g_unk00963fe8;
 
@@ -828,7 +828,7 @@ struct AnimIncEntry {
 // GLOBAL: LEGOBATMAN 0x00acb858
 static i32 g_unk00acb858;
 // GLOBAL: LEGOBATMAN 0x00acb886
-extern i16 g_unk00acb886;
+i16 g_unk00acb886;
 // GLOBAL: LEGOBATMAN 0x00acd760
 static void *g_unk00acd760;
 
@@ -1779,7 +1779,7 @@ struct CCCharacter_s {
 extern CCCharacter_s *g_unk00acb860;
 
 // GLOBAL: LEGOBATMAN 0x00acb85c
-extern i32 g_unk00acb85c;
+i32 g_unk00acb85c;
 
 i32 LevelObject_FindIndexFromName(char *name);
 i32 LevelObject_AddExtra(char *name, i32 kind);
@@ -2625,7 +2625,7 @@ struct AnimIncSlot {
   char pad4[0x24];
 };
 // GLOBAL: LEGOBATMAN 0x00acb890
-extern VARIPTR *g_unk00acb890;
+VARIPTR *g_unk00acb890;
 // GLOBAL: LEGOBATMAN 0x00aa0568
 extern char ConfigBuffer[];
 NUFPAR *NuFParCreate(char *filename);
@@ -2853,7 +2853,7 @@ extern f32 vehicle_timebase_dist[4];
 // GLOBAL: LEGOBATMAN 0x00963fd8
 extern i32 vehicle_timebase_nframes[4];
 // GLOBAL: LEGOBATMAN 0x00acd754
-extern i32 g_unk00acd754;
+i32 g_unk00acd754;
 
 i32 CharIDFromName(char *name);
 char *GCData_FindName(char *name);

@@ -30,9 +30,9 @@ void InitRippleMtl(char *name, void **material, VARIPTR *buf, VARIPTR *end);
 // GLOBAL: LEGOBATMAN 0x00967130
 extern u8 RippleEffect_ConfigKeywords[];
 // GLOBAL: LEGOBATMAN 0x00ad1bec
-extern WORLDINFO_s *RE_worldinfo;
+WORLDINFO_s *RE_worldinfo;
 // GLOBAL: LEGOBATMAN 0x00ad1bf0
-extern RIPPLEEFFECT_s *RE_rippleeffect;
+RIPPLEEFFECT_s *RE_rippleeffect;
 
 i32 NuFParGetInt(NUFPAR *parser);
 

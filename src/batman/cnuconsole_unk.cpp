@@ -470,7 +470,7 @@ i32 Unk_0052fe90(void) { return g_unk009d10c4; }
 void *Unk_0052fea0(void) { return g_unk009d08d8; }
 
 // GLOBAL: LEGOBATMAN 0x009d08d4
-extern i32 g_unk009d08d4;
+i32 g_unk009d08d4;
 
 // FUNCTION: LEGOBATMAN 0x0052feb0
 i32 Unk_0052feb0(void) { return g_unk009d08d4; }
@@ -1329,7 +1329,7 @@ extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
 extern i32 g_unk009d6970;
 extern i32 g_unk009d6978;
 extern i32 g_unk009d697c;
-extern i32 g_unk009d107c;
+i32 g_unk009d107c;
 extern u8 g_unk0094e324;
 
 // FUNCTION: LEGOBATMAN 0x00530bb0

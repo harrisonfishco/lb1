@@ -58,17 +58,17 @@ extern i16 tNULL;
 // GLOBAL: LEGOBATMAN 0x009cd6c8
 extern i16 tUNKNOWN;
 // GLOBAL: LEGOBATMAN 0x009cd6cc
-extern i16 g_unk009cd6cc;
+i16 g_unk009cd6cc;
 // GLOBAL: LEGOBATMAN 0x009cd6d0
-extern i16 g_unk009cd6d0;
+i16 g_unk009cd6d0;
 // GLOBAL: LEGOBATMAN 0x009cd6d4
-extern i16 g_unk009cd6d4;
+i16 g_unk009cd6d4;
 // GLOBAL: LEGOBATMAN 0x009cd6d8
-extern i16 g_unk009cd6d8;
+i16 g_unk009cd6d8;
 // GLOBAL: LEGOBATMAN 0x009cd6dc
-extern i16 g_unk009cd6dc;
+i16 g_unk009cd6dc;
 // GLOBAL: LEGOBATMAN 0x009cd6e0
-extern i16 g_unk009cd6e0;
+i16 g_unk009cd6e0;
 // GLOBAL: LEGOBATMAN 0x0095eb68
 extern char *txt_NULL;
 // GLOBAL: LEGOBATMAN 0x0095eb6c

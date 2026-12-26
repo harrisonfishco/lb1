@@ -124,9 +124,9 @@ static i32 g_unk009c6210;
 // GLOBAL: LEGOBATMAN 0x009c61f8
 static u32 g_unk009c61f8;
 // GLOBAL: LEGOBATMAN 0x009c6214
-extern i32 g_unk009c6214;
+i32 g_unk009c6214;
 // GLOBAL: LEGOBATMAN 0x009c6218
-extern i32 g_unk009c6218;
+i32 g_unk009c6218;
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern Unk47ea60Table *g_unk00965a14;
 // GLOBAL: LEGOBATMAN 0x009363bc
@@ -673,11 +673,11 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
 // GLOBAL: LEGOBATMAN 0x009cd74c
 extern i16 g_unk009cd74c;
 // GLOBAL: LEGOBATMAN 0x009cd750
-extern i16 g_unk009cd750;
+i16 g_unk009cd750;
 // GLOBAL: LEGOBATMAN 0x009cda78
-extern i16 g_unk009cda78;
+i16 g_unk009cda78;
 // GLOBAL: LEGOBATMAN 0x009cda7c
-extern i16 g_unk009cda7c;
+i16 g_unk009cda7c;
 // GLOBAL: LEGOBATMAN 0x009cd898
 extern i16 g_unk009cd898;
 // GLOBAL: LEGOBATMAN 0x009cd6f4

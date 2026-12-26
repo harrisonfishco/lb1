@@ -32,10 +32,10 @@ void Unk_InlineUser_00594d90(char **pos, const char *a, const char *b,
 }
 
 static i32 g_unk00a946a0;
-extern f32 g_unk00a946a4;
+f32 g_unk00a946a4;
 static f32 *g_unk00a946a8;
-extern f32 *g_unk00a946ac;
-extern i32 g_unk00a946b0;
+f32 *g_unk00a946ac;
+i32 g_unk00a946b0;
 extern f32 g_unk00adf664;
 extern f64 g_unk00858b40;
 extern f32 g_unk00868768;

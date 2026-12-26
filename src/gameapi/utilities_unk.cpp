@@ -1837,7 +1837,7 @@ extern i32 dco_locatorposonly;
 // GLOBAL: LEGOBATMAN 0x00ab059c
 extern i32 dco_normalize;
 // GLOBAL: LEGOBATMAN 0x00ab05a0
-extern i32 DisguiseAdjustFn;
+i32 DisguiseAdjustFn;
 // GLOBAL: LEGOBATMAN 0x00aca8dc
 extern DcoObjTab *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00963964
@@ -2325,7 +2325,7 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
 // GLOBAL: LEGOBATMAN 0x00a958a8
 extern variptr_u things_buffer_end;
 // GLOBAL: LEGOBATMAN 0x00a958b0
-extern void *things_terrain;
+void *things_terrain;
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);

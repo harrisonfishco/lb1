@@ -677,11 +677,11 @@ extern CutUpdateInst_s *g_cutNodeList_ad7534;
 static i32 g_cutCounter_ad754c = 0;
 extern i32 g_cutAnyFlagged_ad7540;
 extern i32 g_cut_ad756c;
-extern i32 g_cut_ad7570;
-extern i32 g_cut_ad7574;
-extern i32 g_cut_ad757c;
+i32 g_cut_ad7570;
+i32 g_cut_ad7574;
+i32 g_cut_ad757c;
 // GLOBAL: LEGOBATMAN 0x00ad7580
-extern i32 g_unk00ad7580;
+i32 g_unk00ad7580;
 // GLOBAL: LEGOBATMAN 0x00ad75c0
 extern void (*g_unk00ad75c0)(CutUpdateInst_s *instance);
 extern CutUpdateInst_s *g_cutSceneLoadingInstance_ad7578;

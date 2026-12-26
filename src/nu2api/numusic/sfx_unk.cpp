@@ -21,7 +21,7 @@ typedef struct nusoundinfo_s {
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
 
 // GLOBAL: LEGOBATMAN 0x009f7a30
-extern i16 *g_soundMap;
+i16 *g_soundMap;
 // GLOBAL: LEGOBATMAN 0x00a0f7e4
 extern NUSOUNDINFO *g_soundInfo;
 
@@ -379,7 +379,7 @@ extern i16 g_groupBuffer[];
 // GLOBAL: LEGOBATMAN 0x00a28b38
 extern i32 g_lenGroupBuffer;
 // GLOBAL: LEGOBATMAN 0x00a28c60
-extern i32 num_reverb_defs;
+i32 num_reverb_defs;
 // GLOBAL: LEGOBATMAN 0x009f5f00
 extern REVERBDEF reverb_defs[];
 // GLOBAL: LEGOBATMAN 0x009e8948
@@ -435,7 +435,7 @@ struct SfxEntryView {
 };
 
 // GLOBAL: LEGOBATMAN 0x009f7a34
-extern SfxEntryView *g_soundInfoDefaults;
+SfxEntryView *g_soundInfoDefaults;
 // GLOBAL: LEGOBATMAN 0x00a28b34
 static i32 g_soundNameIndex = 0;
 // GLOBAL: LEGOBATMAN 0x00a02fa0
@@ -479,7 +479,7 @@ void SfxResetEntry(i32 id) {
 void fnAudioAudio(NUFPAR *fpar) { g_audioVersion = NuFParGetFloat(fpar); }
 
 // GLOBAL: LEGOBATMAN 0x00a0f9b8
-extern SFX_FILE_INFO *g_sfxFileInfo;
+SFX_FILE_INFO *g_sfxFileInfo;
 // GLOBAL: LEGOBATMAN 0x00a28b44
 extern i32 g_sfxFileCount;
 // GLOBAL: LEGOBATMAN 0x00a28b30
@@ -2416,11 +2416,11 @@ DEBRISPARTICLE *FUN_0055cbf0(DEBRISKEY *key, DEBRIS_INFO *effect, f32 time) {
   return GenDebIndex(key, effect, time);
 }
 
-extern i32 debris_sort_this_stack;
+i32 debris_sort_this_stack;
 
 extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
 
-extern i32 debris_update_this_stack;
+i32 debris_update_this_stack;
 
 extern i32 debris_update_delay;
 

@@ -584,7 +584,7 @@ static void NuDebugUnk006fced0(...) {}
 // GLOBAL: LEGOBATMAN 0x009a6e90
 extern i32 g_nuTexAnimUsePakFile;
 // GLOBAL: LEGOBATMAN 0x029f3f54
-extern i32 g_unk029f3f54;
+i32 g_unk029f3f54;
 
 // FUNCTION: LEGOBATMAN 0x007121e0
 // from saga-pc nu2api/nu3d_includes.cpp (NuTexAnimProgReadCFG)
@@ -1701,7 +1701,7 @@ void NuHGobjEvalAnimBlend(NUHGOBJ_EVAL *object,
 
 #include "nucamera.h"
 
-extern NUVEC NuRndrDebRangeInv;
+NUVEC NuRndrDebRangeInv;
 
 extern NUVEC NuRndrDebRange;
 
@@ -1711,7 +1711,7 @@ extern NUVEC debris_box_corners[8];
 
 extern "C" NUCAMERA CameraMtx;
 
-extern NUMTX debris_box_camera_cache;
+NUMTX debris_box_camera_cache;
 
 extern i32 NuRndrStopUpdate;
 
@@ -1824,7 +1824,7 @@ void NuRndrSetDebBox(NUVEC *range) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f90
-extern i32 g_nuRndrUnk029f3f90;
+i32 g_nuRndrUnk029f3f90;
 
 // FUNCTION: LEGOBATMAN 0x00713e40
 extern "C" void NuRndrStartReflectionRender(i32 value) {
@@ -1861,7 +1861,7 @@ static __inline f32 Unk00713f50Phase(u32 seed) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f88
-extern i32 g_unk029f3f88;
+i32 g_unk029f3f88;
 
 // FUNCTION: LEGOBATMAN 0x00713e80
 i32 Unk_00713e80(void) { return g_unk029f3f88; }
@@ -1870,7 +1870,7 @@ i32 Unk_00713e80(void) { return g_unk029f3f88; }
 i32 Unk_00713e90(void) { return g_nuRndrUnk029f3f90; }
 
 // GLOBAL: LEGOBATMAN 0x029f3f8c
-extern i32 g_unk029f3f8c;
+i32 g_unk029f3f8c;
 
 // FUNCTION: LEGOBATMAN 0x00713ea0
 void Unk_00713ea0(void) { g_unk029f3f8c = 1; }
@@ -2159,7 +2159,7 @@ struct Unk714980Block {
 };
 
 // GLOBAL: LEGOBATMAN 0x029f2b88
-extern Unk714980Block g_unk029f2b88;
+Unk714980Block g_unk029f2b88;
 
 // FUNCTION: LEGOBATMAN 0x007147f0
 void Unk_007147f0(void) {
@@ -2177,7 +2177,7 @@ struct Unk714a70Block {
   i32 f10;
   i32 f14;
 };
-extern Unk714a70Block g_unk029f2bdc;
+Unk714a70Block g_unk029f2bdc;
 
 // FUNCTION: LEGOBATMAN 0x00714840
 void Unk_00714840(void) {
@@ -2412,7 +2412,7 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode,
 extern int g_shadowMethod;
 extern char g_shadowsEnabled;
 extern int g_unk0094c0a8;
-extern int g_unk029f2b6c;
+int g_unk029f2b6c;
 
 // FUNCTION: LEGOBATMAN 0x00714cd0
 void UpdateShadowFlag(void) {
@@ -2497,13 +2497,13 @@ void NuLightSpeedBlurOldCameraPos(NUMTX *camera) {
   NuMtxInv(&parameters->current, &parameters->current);
 }
 
-extern i32 g_unk029f2d88;
+i32 g_unk029f2d88;
 
 struct Unk714e50Params {
   i32 v[7];
 };
 extern Unk714e50Params g_unk029f2d6c;
-extern i32 g_unk029f2d84;
+i32 g_unk029f2d84;
 
 // FUNCTION: LEGOBATMAN 0x00714e50
 void SetUnk029f2d6c(Unk714e50Params *p) {
@@ -2515,20 +2515,20 @@ void SetUnk029f2d6c(Unk714e50Params *p) {
 void SetUnk029f2d88(i32 v) { g_unk029f2d88 = v; }
 
 extern i32 g_unk029f2b38;
-extern f32 g_unk029f2b70;
-extern i32 g_unk029f2b54;
-extern i32 g_unk029f2b58;
+f32 g_unk029f2b70;
+i32 g_unk029f2b54;
+i32 g_unk029f2b58;
 extern i32 g_unk029f2b6c;
-extern i32 g_unk029f2b7c;
-extern i32 g_unk029f2b80;
-extern i32 g_unk029f2b84;
-extern i32 g_unk029f2bf4;
-extern i32 g_unk029f2c14;
-extern i32 g_unk029f2c10;
-extern i32 g_unk029f2ca8;
-extern i32 g_unk029f2ca4;
+i32 g_unk029f2b7c;
+i32 g_unk029f2b80;
+i32 g_unk029f2b84;
+i32 g_unk029f2bf4;
+i32 g_unk029f2c14;
+i32 g_unk029f2c10;
+i32 g_unk029f2ca8;
+i32 g_unk029f2ca4;
 extern i32 g_unk029f2cbc;
-extern i32 g_unk029f2d68;
+i32 g_unk029f2d68;
 extern i32 g_unk029f2d84;
 extern i32 g_unk029f2d88;
 extern i32 g_unk029f2b30;
@@ -2660,7 +2660,7 @@ struct Unk714f20Buf {
   Unk714f20Spot spot;
 };
 // GLOBAL: LEGOBATMAN 0x02a10a60
-extern Unk714f20Buf g_unk02a10a60;
+Unk714f20Buf g_unk02a10a60;
 
 // FUNCTION: LEGOBATMAN 0x00714f20
 void FUN_00714f20(i32 a, f32 *v) {

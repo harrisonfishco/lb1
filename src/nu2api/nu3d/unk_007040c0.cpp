@@ -2522,13 +2522,13 @@ extern i32 g_unk029dcd40;
 // GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
 // GLOBAL: LEGOBATMAN 0x029f3e60
-extern struct numtl_s *g_unk029f3e60;
+struct numtl_s *g_unk029f3e60;
 // GLOBAL: LEGOBATMAN 0x029f3e64
-extern struct numtl_s *g_unk029f3e64;
+struct numtl_s *g_unk029f3e64;
 // GLOBAL: LEGOBATMAN 0x029f3e68
-extern struct numtl_s *g_unk029f3e68;
+struct numtl_s *g_unk029f3e68;
 // GLOBAL: LEGOBATMAN 0x029f3e6c
-extern struct numtl_s *g_unk029f3e6c;
+struct numtl_s *g_unk029f3e6c;
 
 void FUN_006ef3d0(i32 cs);
 void FUN_006f5b20(i32 a, i32 b, struct numtl_s *c);

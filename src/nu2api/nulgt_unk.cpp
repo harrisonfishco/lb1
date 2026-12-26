@@ -32,7 +32,7 @@ extern i32 NuLgtArcLaserCnt;
 
 extern i32 NuLgtArcLaserFrame;
 
-extern NULGTLASER NuLgtLaserData[64];
+NULGTLASER NuLgtLaserData[64];
 
 extern i32 NuLgtLaserCnt;
 
@@ -561,8 +561,8 @@ struct Unk71fe90Obj {
   char pad0[0x3c];
   i32 flag;
 };
-extern u32 g_unk029f4468;
-extern Unk71fe90Obj **g_unk029f446c;
+u32 g_unk029f4468;
+Unk71fe90Obj **g_unk029f446c;
 extern u32 g_unk029f44b4;
 extern Unk71fe90Obj **g_unk029f44b8;
 void Unk_006fceb0(void);
@@ -2321,13 +2321,13 @@ extern i32 g_unk029e3ad4;
 // GLOBAL: LEGOBATMAN 0x029ee7f0
 extern i32 g_unk029ee7f0;
 // GLOBAL: LEGOBATMAN 0x029ee7f4
-extern f32 g_unk029ee7f4;
+f32 g_unk029ee7f4;
 // GLOBAL: LEGOBATMAN 0x029ee7f8
-extern f32 g_unk029ee7f8;
+f32 g_unk029ee7f8;
 // GLOBAL: LEGOBATMAN 0x029ee7fc
-extern f32 g_unk029ee7fc;
+f32 g_unk029ee7fc;
 // GLOBAL: LEGOBATMAN 0x029ee800
-extern f32 g_unk029ee800;
+f32 g_unk029ee800;
 // GLOBAL: LEGOBATMAN 0x009a7050
 extern NUMTX g_unk009a7050;
 // GLOBAL: LEGOBATMAN 0x009a6f90

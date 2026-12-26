@@ -30,8 +30,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x0064c310
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
-extern i32 g_unk00ad12b8;
-extern i32 g_unk00ad12bc;
+i32 g_unk00ad12b8;
+i32 g_unk00ad12bc;
 
 // GLOBAL: LEGOBATMAN 0x009d5850
 extern const char *g_pcStringTable[40];
@@ -221,7 +221,7 @@ struct Unk0064cdd0Entry {
   i32 id;
   char pad1[0x2c - 0x10];
 };
-extern Unk0064cdd0Entry *g_unk00ad1880;
+Unk0064cdd0Entry *g_unk00ad1880;
 
 // FUNCTION: LEGOBATMAN 0x0064cdd0
 Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
@@ -419,7 +419,7 @@ void NextStatusStage(StatusPacket64 *packet) {
 }
 
 void AddToGoldBricks();
-extern i32 g_unk00ad12a8;
+i32 g_unk00ad12a8;
 
 #include "gamepads_unk.h"
 extern char *Game_OptionsSave;
@@ -686,8 +686,8 @@ extern u8 *g_unk00ad11c0;
 extern u8 *g_unk00aca594;
 extern StatusPacket64d2c0 g_unk00ad18a8;
 extern f32 STATSPOSY;
-extern f32 g_unk00ad1258;
-extern f32 g_unk00ad127c;
+f32 g_unk00ad1258;
+f32 g_unk00ad127c;
 extern i32 g_unk00ad125c;
 extern f32 g_unk009cca78;
 extern i32 g_unk00ab0898;
@@ -739,7 +739,7 @@ extern i32 g_unk00ad15ac;
 extern u8 *g_unk00ad1160;
 extern u8 *g_unk00ad115c;
 // GLOBAL: LEGOBATMAN 0x00ad1a0c
-extern i16 *g_unk00ad1a0c;
+i16 *g_unk00ad1a0c;
 extern i32 g_unk00ad1270;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)g_unk00aca554)[i])
@@ -1506,7 +1506,7 @@ struct Unk0064f380Entry {
 extern i16 g_unk00aca274[];
 extern i16 g_unk00ad1260[];
 extern Unk0064f380Entry *g_unk00ad0bd8;
-extern u16 g_unk00ad0bde;
+u16 g_unk00ad0bde;
 extern u32 g_unk00ab08d0;
 i32 EpisodeObjMatchesFirst(void *a);
 struct CollectEntry_s;
@@ -1572,7 +1572,7 @@ struct StatusMiniKitRow64 {
   char pad4[0x3c - 4];
 };
 // GLOBAL: LEGOBATMAN 0x00ad12c0
-extern StatusLighting64 g_unk00ad12c0;
+StatusLighting64 g_unk00ad12c0;
 // GLOBAL: LEGOBATMAN 0x009657e8
 extern NUVEC g_unk009657e8[3];
 // GLOBAL: LEGOBATMAN 0x0096580c
@@ -2063,7 +2063,7 @@ extern f32 g_unk00a97d70;
 extern i32 g_unk0085ad44;
 extern i32 g_unk00ab0950;
 extern i32 g_unk0096030c;
-extern i32 g_unk00ad1a10;
+i32 g_unk00ad1a10;
 float NuFmod(float a, float b);
 void NuRndrEndScene(void);
 extern "C" void NuRndrBeginScene(i32 hint);
@@ -2267,15 +2267,15 @@ struct FadeSystem {
 };
 extern StatusWorld64 *g_unk00960894;
 // GLOBAL: LEGOBATMAN 0x00ad18c8
-extern StatusArea64 *g_unk00ad18c8;
+StatusArea64 *g_unk00ad18c8;
 // GLOBAL: LEGOBATMAN 0x00ad1954
-extern i16 g_unk00ad1954;
+i16 g_unk00ad1954;
 // GLOBAL: LEGOBATMAN 0x00ad1956
-extern i16 g_unk00ad1956;
+i16 g_unk00ad1956;
 // GLOBAL: LEGOBATMAN 0x00ad195a
-extern u8 g_unk00ad195a;
+u8 g_unk00ad195a;
 // GLOBAL: LEGOBATMAN 0x00ad195b
-extern u8 g_unk00ad195b;
+u8 g_unk00ad195b;
 // GLOBAL: LEGOBATMAN 0x00ad19d2
 extern i16 g_unk00ad19d2;
 // GLOBAL: LEGOBATMAN 0x00aca894
@@ -2322,7 +2322,8 @@ void FUN_005a57d0(void);
 void InitChallenge(i32 area);
 void InitMission(MISSIONSYS *system, i32 index);
 void Unk_00535b70(void);
-extern u32 g_unk00ad18b0, g_unk00ad1964;
+u32 g_unk00ad18b0;
+extern u32 g_unk00ad1964;
 
 // FUNCTION: LEGOBATMAN 0x00650410
 void FUN_00650410(i32 choice) {
@@ -2392,9 +2393,14 @@ void FUN_00650410(i32 choice) {
 // FUNCTION: LEGOBATMAN 0x006506b0
 void Unk_006506b0(void) {}
 
-extern u32 g_unk00ad18ac, g_unk00ad18b0, g_unk00ad18b4;
-extern u32 g_unk00ad18b8, g_unk00ad18bc, g_unk00ad18c0, g_unk00ad18c4;
-extern f32 g_unk00ad191c;
+u32 g_unk00ad18ac;
+u32 g_unk00ad18b4;
+extern u32 g_unk00ad18b0;
+u32 g_unk00ad18b8;
+u32 g_unk00ad18bc;
+u32 g_unk00ad18c0;
+u32 g_unk00ad18c4;
+f32 g_unk00ad191c;
 
 // FUNCTION: LEGOBATMAN 0x006506c0
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
@@ -2629,11 +2635,11 @@ extern i32 g_unk00ad1a10;
 // GLOBAL: LEGOBATMAN 0x00ad1968
 extern u8 g_unk00ad1968;
 // GLOBAL: LEGOBATMAN 0x00ad1971
-extern u8 g_unk00ad1971;
+u8 g_unk00ad1971;
 // GLOBAL: LEGOBATMAN 0x00ad19d4
-extern u8 g_unk00ad19d4;
+u8 g_unk00ad19d4;
 // GLOBAL: LEGOBATMAN 0x00ad19d0
-extern u16 g_unk00ad19d0;
+u16 g_unk00ad19d0;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern u8 *g_unk00ad11c0;
 // GLOBAL: LEGOBATMAN 0x00ad1964

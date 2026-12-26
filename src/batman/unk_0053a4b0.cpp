@@ -352,8 +352,8 @@ struct SoundQueue {
   i32 CreateBuffer(const SqFormat *format);
 };
 
-extern i32 g_unk009e7c1c;
-extern i32 g_unk009e7c20;
+i32 g_unk009e7c1c;
+i32 g_unk009e7c20;
 
 // FUNCTION: LEGOBATMAN 0x00539290
 i32 SoundQueue::CreateBuffer(const SqFormat *format) {

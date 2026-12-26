@@ -271,7 +271,7 @@ extern "C" void rtlDynamicFree(i32 handle);
 extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
                           i32 scan_flags);
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
-extern NUVEC PartImpactNormalPrivate;
+NUVEC PartImpactNormalPrivate;
 
 // FUNCTION: LEGOBATMAN 0x00583970
 void Unk_00583970(void) {}
@@ -424,7 +424,7 @@ void NuPartSetSeed(u32 seed) { partseed = seed; }
 u32 FUN_00583f10(void) { return partseed; }
 
 // GLOBAL: LEGOBATMAN 0x00a3740c
-extern f32 partglobaltime;
+f32 partglobaltime;
 
 // FUNCTION: LEGOBATMAN 0x00583f20
 void FUN_00583f20(void) { partglobaltime = 0.0f; }
@@ -452,19 +452,19 @@ extern PARTTYPE_s part_types[128];
 // GLOBAL: LEGOBATMAN 0x00a36280
 extern PART_EMIT part_emits[40];
 // GLOBAL: LEGOBATMAN 0x00a37410
-extern i32 g_unk00a37410; // part_types_used
+i32 g_unk00a37410; // part_types_used
 // GLOBAL: LEGOBATMAN 0x00a37414
 extern i32 g_unk00a37414; // part_emits_used
 // GLOBAL: LEGOBATMAN 0x00a37360
-extern i32 g_unk00a37360[8]; // part_page_used
+i32 g_unk00a37360[8]; // part_page_used
 // GLOBAL: LEGOBATMAN 0x00a29590
 extern i32 g_unk00a29590[8]; // part_page_on
 // GLOBAL: LEGOBATMAN 0x00a361c0
-extern i32 g_unk00a361c0[32]; // part_scene_pageid
+i32 g_unk00a361c0[32]; // part_scene_pageid
 // GLOBAL: LEGOBATMAN 0x00a37380
-extern i32 g_unk00a37380[32]; // part_scene
+i32 g_unk00a37380[32]; // part_scene
 // GLOBAL: LEGOBATMAN 0x00a36278
-extern i32 g_unk00a36278; // part_platimpactcnt
+i32 g_unk00a36278; // part_platimpactcnt
 
 // from saga gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00583f60
@@ -1810,8 +1810,8 @@ void AddVariableShotPARTEffect(i32, NUVEC *, f32, f32, NUMTX *);
 
 i32 CreateScaledPARTEffect(i32, f32);
 
-extern i32 g_unk00a37418;
-extern i32 g_unk00a3741c;
+i32 g_unk00a37418;
+i32 g_unk00a3741c;
 
 // FUNCTION: LEGOBATMAN 0x005867a0
 void FUN_005867a0(void) {
@@ -2299,7 +2299,7 @@ i32 rtlDynamicSetPos(i32 id, NUVEC *position);
 void NuMtxLookAtY(NUMTX *m, NUVEC *v);
 
 // GLOBAL: LEGOBATMAN 0x00a37400
-extern i16 g_unk00a37400[4]; // PartPlatformImpactList
+i16 g_unk00a37400[4]; // PartPlatformImpactList
 // GLOBAL: LEGOBATMAN 0x0095e150
 extern f32 g_unk0095e150; // PartCollisionInterval
 // GLOBAL: LEGOBATMAN 0x0095e154

@@ -221,7 +221,7 @@ extern void rtlApplySetScale(void *a, void *b, void *c, i32 d, i32 e, f32 f,
                              i32 g);
 
 extern char LevelLightingData[];
-extern f32 LevelLightingAmbient[3];
+f32 LevelLightingAmbient[3];
 extern nuvec_s g_unk029f3d50;
 f32 rtlSpecularValue(char *p);
 void Unk_0058cbc0(char *p, f32 v);
@@ -637,15 +637,15 @@ extern f32 g_unk00965870;
 // GLOBAL: LEGOBATMAN 0x00965844
 extern f32 g_unk00965844;
 // GLOBAL: LEGOBATMAN 0x00ad0bb4
-extern f32 g_unk00ad0bb4;
+f32 g_unk00ad0bb4;
 // GLOBAL: LEGOBATMAN 0x00ad0bb8
-extern f32 g_unk00ad0bb8;
+f32 g_unk00ad0bb8;
 // GLOBAL: LEGOBATMAN 0x00965840
 extern i32 g_unk00965840;
 // GLOBAL: LEGOBATMAN 0x00ad0bc0
 extern i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *);
 // GLOBAL: LEGOBATMAN 0x00ad0bbc
-extern f32 g_unk00ad0bbc;
+f32 g_unk00ad0bbc;
 // GLOBAL: LEGOBATMAN 0x00965848
 extern f32 g_unk00965848;
 // GLOBAL: LEGOBATMAN 0x0096584c
@@ -823,7 +823,7 @@ extern i32 g_unk009cabf4;
 // GLOBAL: LEGOBATMAN 0x00ad0bc8
 extern i32 g_unk00ad0bc8;
 // GLOBAL: LEGOBATMAN 0x00ad0bd4
-extern f32 g_unk00ad0bd4;
+f32 g_unk00ad0bd4;
 // GLOBAL: LEGOBATMAN 0x00a97c40
 extern f32 g_unk00a97c40;
 // GLOBAL: LEGOBATMAN 0x009c5828
@@ -1002,7 +1002,7 @@ extern f32 g_unk0096594c;
 // GLOBAL: LEGOBATMAN 0x00a96128
 extern void *g_unk00a96128;
 // GLOBAL: LEGOBATMAN 0x00ad0bd0
-extern i32 g_unk00ad0bd0;
+i32 g_unk00ad0bd0;
 
 // from saga-pc legoapi/lighting.cpp SetShadowLight
 // FUNCTION: LEGOBATMAN 0x0063f580
@@ -1440,7 +1440,7 @@ void FreeGameObjectLights() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad0c18
-extern nuhspecial_s snake_hspecials[3];
+nuhspecial_s snake_hspecials[3];
 struct SnakeSegment_s {
   NUVEC position;
   f32 ground_height; // 0x0c
@@ -1468,7 +1468,7 @@ struct SnakeObject_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad0c40
-extern SnakeBody_s snakebodies[4];
+SnakeBody_s snakebodies[4];
 // GLOBAL: LEGOBATMAN 0x00966538
 static f32 SnakeBodyDefaultScale = 1.0f;
 

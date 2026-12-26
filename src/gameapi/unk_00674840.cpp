@@ -45,13 +45,13 @@ void FUN_006748a0(const char *name, char *bik, char *sub) {
 
 // The movie player's state (set here, read by the per-frame callback).
 // GLOBAL: LEGOBATMAN 0x00ad2a40
-extern f32 g_unk00ad2a40;
+f32 g_unk00ad2a40;
 // GLOBAL: LEGOBATMAN 0x00ad2a44
-extern i32 g_unk00ad2a44;
+i32 g_unk00ad2a44;
 // GLOBAL: LEGOBATMAN 0x00ad2a48
-extern i32 (*g_unk00ad2a48)(void);
+i32 (*g_unk00ad2a48)(void);
 // GLOBAL: LEGOBATMAN 0x00ad2a4c
-extern f32 g_unk00ad2a4c;
+f32 g_unk00ad2a4c;
 extern i32 g_unk00a28b4c;
 
 #include "gamepads_unk.h"

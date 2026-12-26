@@ -334,13 +334,13 @@ int NuSpecialExistsFn(nuhspecial_s *sp) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f10
-extern unsigned int nuspecial_draw_state;
+unsigned int nuspecial_draw_state;
 
 // GLOBAL: LEGOBATMAN 0x029f3f68
 extern void **nurndr_forced_mtl_table;
 
 // GLOBAL: LEGOBATMAN 0x029f3f6c
-extern int nurndr_nforced_mtls;
+int nurndr_nforced_mtls;
 
 // FUNCTION: LEGOBATMAN 0x0070f3c0
 void NuSpecialMtlMap(int count, void **materials) {

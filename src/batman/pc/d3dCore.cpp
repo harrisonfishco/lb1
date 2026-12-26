@@ -2533,7 +2533,7 @@ extern u8 g_unk0094c078;
 // GLOBAL: LEGOBATMAN 0x0094d3a0
 extern i32 g_unk0094d3a0;
 // GLOBAL: LEGOBATMAN 0x009d596c
-extern void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters);
+void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters);
 // GLOBAL: LEGOBATMAN 0x009d6970
 extern i32 g_unk009d6970;
 

@@ -634,7 +634,7 @@ struct Unk703f10Obj {
   char pad[0x20c];
   void *f20c;
 };
-extern Unk703f10Obj *g_adf710;
+Unk703f10Obj *g_adf710;
 extern f32 g_adf700, g_adf704, g_adf708;
 extern nuvec_s g_29f1b40;
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
