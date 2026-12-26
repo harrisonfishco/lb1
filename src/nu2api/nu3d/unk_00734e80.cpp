@@ -6430,6 +6430,7 @@ static inline void SetCorner739020(nuvec_s *v, f32 x, f32 y, f32 z) {
 }
 
 #ifdef LB1_GOG
+// Only the GOG build compiles this block: prototype changes must reach it too.
 // 1 when no corner is inside the view on any axis.
 static __forceinline i32 ClipCorners739020(nuvec_s *pts, i32 count,
                                            numtx_s *m) {
