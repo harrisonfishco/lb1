@@ -19,14 +19,6 @@ bytes of the original game code.
 All of the game's code is matched, for both PC builds. The whole executable is
 not.
 
-| | Steam (app 21000) | GOG (the older 2008 build) |
-|---|---:|---:|
-| game code matched | 3,097,133 / 3,097,133 B<br>**100%** | 3,097,095 / 3,097,095 B<br>**100%** |
-| whole exe reproduced by `src/` | 3,217,894 / 7,561,216 B<br>**42.55%** | 3,216,435 / 7,557,120 B<br>**42.56%** |
-| exe linked from `src/` alone | not yet | not yet |
-
-[lb1.dev](https://lb1.dev) keeps the Steam figures current.
-
 "Matched" is a claim about the game's functions: each one in `src/` compiles to
 the original's instructions, apart from the addresses the linker fills in,
 which are checked separately as far as they can be
@@ -39,7 +31,7 @@ What the rest of the exe takes ([full inventory](docs/exe-inventory.md)):
 
 | part | size | what it takes |
 |---|---:|---|
-| data | 1.5 MB | define the game's globals, tables and strings in `src/`: about 7,800 are only declared today |
+| data | 1.5 MB | define the game's globals, tables and strings in `src/`: many are only declared today |
 | library code | 1.1 MB | nothing to decompile: link Microsoft's and NVIDIA's libraries. About 0.7 MB of it is linker filler |
 | resources | 1.5 MB | icons and embedded files, extracted from your own exe at build time |
 | the link | | one signature per function and global ([#35](https://github.com/wasdhjklxyz/lb1/issues/35)), then every object in the original's order |
@@ -124,10 +116,6 @@ projects and sources this one leans on are listed in
 
 Thank you to everyone who has matched a function, fixed a tool or written down
 something they learned. Full credits are on [lb1.dev](https://lb1.dev/#credits).
-
-<a href="https://github.com/wasdhjklxyz/lb1/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=wasdhjklxyz/lb1" alt="LB1 contributors">
-</a>
 
 ## License and legal
 
