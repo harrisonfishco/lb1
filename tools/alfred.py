@@ -387,7 +387,7 @@ def audit():
         if r.returncode:
             failed = failed or last
         log += [f"$ {' '.join(cmd)}  (exit {r.returncode})"]
-        log += [l for l in lines if re.match(r"(DIFF|MISS|LINT|DUP|LAYOUT|STALE)\b", l)][:40] + [last]
+        log += [l for l in lines if re.match(r"(DIFF|MISS|LINT|DUP|LAYOUT|STALE|WRONG|VTABLE|GAP)\b", l)][:40] + [last]
     ok, verdict = not failed, failed or verdict
     log = "\n".join(log)
     print(log)

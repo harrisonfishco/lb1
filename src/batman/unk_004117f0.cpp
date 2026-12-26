@@ -1619,5 +1619,5 @@ void Batman_GameAISysInit(void) {
   LEGO_AIPATHCNX_UNK2000000 = 0x2000000;
   SetUnk00ad6954((i32)Batman_PreparingForSpecialMove);
   SetUnk00ad6958((i32)Batman_MidSpecialMove);
-  g_unkac74ec = 0x402653;
+  g_unkac74ec = (u32)FUN_004151c0;
 }

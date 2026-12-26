@@ -537,6 +537,9 @@ void FUN_00533400() {
   oaDisplayFrame(NuTimeSeconds(&diff));
 }
 
+// FUNCTION: LEGOBATMAN 0x00533440
+void Unk_00533440(void) { OpenAutomate::RunCommandLoop(); }
+
 // FUNCTION: LEGOBATMAN 0x00533450
 void FUN_00533450() {
   NUTIME_ now;

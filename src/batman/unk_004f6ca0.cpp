@@ -755,14 +755,14 @@ struct Slot944158 {
 };
 extern Slot944158 g_slots944158[4];
 extern void *g_unk009ccef8;
-extern void FUN_00732690(void *);
+extern void NuHGobjDestroy(void *);
 
 // FUNCTION: LEGOBATMAN 0x004f5d40
 void FUN_004f5d40() {
   Slot944158 *s = g_slots944158;
   do {
     if (s->p != 0)
-      FUN_00732690(s->p);
+      NuHGobjDestroy(s->p);
     s++;
   } while ((i32)s < (i32)(g_slots944158 + 4));
   if (g_unk009ccef8 != 0) {
@@ -1411,6 +1411,10 @@ public:
 class WorldMapBase : public InteractiveDisplay {
 public:
   WorldMapBase();
+  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
+  virtual void InitializeLevel(WORLDINFO_s *world);
+  virtual void DumpLevel(WORLDINFO_s *world);
+  virtual void LoadSettings(char *name);
   virtual const char *GetClassNameA() const;
   virtual i32 GetUsesInterlacePattern() const;
   virtual i32 IsInteractiveMode() const;
@@ -1434,6 +1438,11 @@ public:
 class WorldMap : public WorldMapBase {
 public:
   WorldMap();
+  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
+  virtual void InitializeLevel(WORLDINFO_s *world);
+  virtual void ActivateLevel(WORLDINFO_s *world);
+  virtual void DumpLevel(WORLDINFO_s *world);
+  virtual char *GetPointerSpecialName(WORLDINFO_s *world, i32 pointer) const;
   virtual i32 GetDoesLevelLoadRender() const;
   virtual const char *GetClassNameA() const;
   virtual i32 GetUsesInterlacePattern() const;
@@ -1456,6 +1465,9 @@ public:
 class SecurityCamera : public InteractiveDisplay {
 public:
   SecurityCamera();
+  virtual void InitializeLevel(WORLDINFO_s *world);
+  virtual void ActivateLevel(WORLDINFO_s *world);
+  virtual void DumpLevel(WORLDINFO_s *world);
   virtual const char *GetClassNameA() const;
   virtual i32 GetUsesInterlacePattern() const;
   virtual i32 GetUsesOverlayTexture() const;
@@ -1486,6 +1498,11 @@ struct ShopSlot_004f7210 {
 class ShopComputer : public InteractiveDisplay {
 public:
   ShopComputer();
+  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
+  virtual void InitializeLevel(WORLDINFO_s *world);
+  virtual void ActivateLevel(WORLDINFO_s *world);
+  virtual void DumpLevel(WORLDINFO_s *world);
+  virtual void LoadSettings(char *name);
   virtual const char *GetClassNameA() const;
   virtual i32 GetUsesWhiteNoise() const;
   virtual i32 GetUsesInterlacePattern() const;
@@ -1512,6 +1529,7 @@ extern i32 g_unk009cf570; // security camera type the camera follows
 class LightFlickerOverlay : public InteractiveDisplay {
 public:
   LightFlickerOverlay();
+  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
   i32 Unk004f74d0() const;
   virtual const char *GetClassNameA() const;
   virtual i32 IsVisible() const;

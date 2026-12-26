@@ -1274,12 +1274,12 @@ NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d9130
-void NuFileGetAppDirectory(char *dest) {
+extern "C" void NuFileGetAppDirectory(char *dest) {
   NuStrCpy(dest, g_unk0099f288->app_dir);
 }
 
 // FUNCTION: LEGOBATMAN 0x006d9160
-void NuFileSetAppDirectory(char *path) {
+extern "C" void NuFileSetAppDirectory(char *path) {
   int length;
   char separator[2] = "\\";
   if (*path != '\0') {
@@ -1414,6 +1414,11 @@ void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src) {
     src++;
   }
   *dst = *src;
+}
+
+// FUNCTION: LEGOBATMAN 0x006d7db0
+int NuVSPrintf(char *buf, const char *fmt, va_list args) {
+  return vsprintf(buf, fmt, args);
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7dc0

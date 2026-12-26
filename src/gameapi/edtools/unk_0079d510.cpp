@@ -656,25 +656,21 @@ void EditorSettings::Serialise(EdStream &stream) {
 
 void NuSpecialClear(nuhspecial_s *special) throw();
 
-extern u8 g_Placeable_CurrentLedFile;
-
-// saga: EdPlaceableBase (also in unk_007994c0.cpp).
-struct EdPlaceableBase {
-  virtual ~EdPlaceableBase();
-  u16 scene_id;
-  u8 led_file;
-  i32 attributes;
-  EdString name;
-  EdString params;
-  i32 reserved_14;
-  EdPlaceableBase()
-      : scene_id(0), led_file(g_Placeable_CurrentLedFile), attributes(0),
-        reserved_14(0) {}
-};
-
-struct SpecialObject : EdPlaceableBase {
+class SpecialObject : public Placeable { // size 0x24
+public:
   nuhspecial_s special; // 0x18
   SpecialObject();
+  virtual const char *GetName() const;
+  virtual f32 GetRadius() const;
+  virtual void GetInitialTransform(struct VuMtx *out) const;
+  virtual void SetInitialTransform(const struct VuMtx *matrix);
+  virtual void GetCurrentTransform(struct VuMtx *out) const;
+  virtual void SetCurrentTransform(const struct VuMtx *matrix);
+  virtual void GetInitialPosition(struct VuVec *out) const;
+  virtual void SetInitialPosition(const struct VuVec *position);
+  virtual void GetCurrentPosition(struct VuVec *out) const;
+  virtual void SetCurrentPosition(const struct VuVec *position);
+  virtual void Render(const struct VuMtx *matrix) const;
 };
 
 // FUNCTION: LEGOBATMAN 0x0079e230
@@ -689,15 +685,18 @@ struct Unk_0079e270 {
 // FUNCTION: LEGOBATMAN 0x0079e270
 i32 *Unk_0079e270::Unk_0079e270_Get() { return &unk18; }
 
+// SYNTHETIC: LEGOBATMAN 0x0079e280 SpecialObject::~SpecialObject
+
 struct EdRefConstruct : EdRef {
   EdRefConstruct(char *type_name, char *member_name, i32 offset,
                  i32 member_size, i32 member_attributes,
                  EdControl *member_control, i32 group);
 };
 
-struct EdRefFog : EdRefConstruct {
-  EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size,
-           i32 member_attributes, EdControl *member_control);
+struct EdRefSpecialObject : EdRefConstruct {
+  EdRefSpecialObject(char *type_name, char *member_name, i32 offset,
+                     i32 member_size, i32 member_attributes,
+                     EdControl *member_control);
   virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
@@ -705,8 +704,9 @@ struct EdRefFog : EdRefConstruct {
 };
 
 // FUNCTION: LEGOBATMAN 0x0079e290
-EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset,
-                   i32 member_size, i32 member_attributes,
-                   EdControl *member_control)
+EdRefSpecialObject::EdRefSpecialObject(char *type_name, char *member_name,
+                                       i32 offset, i32 member_size,
+                                       i32 member_attributes,
+                                       EdControl *member_control)
     : EdRefConstruct(type_name, member_name, offset, member_size,
                      member_attributes, member_control, 0) {}

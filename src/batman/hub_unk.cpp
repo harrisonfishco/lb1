@@ -1510,10 +1510,10 @@ void Unk_00495f40(HubMkWorld *w) {
       e->r1c = qrand();
       e->r24 = qrand();
       e->r2c = qrand();
-      e->r18 = (i32)(i64)(qrand() * (1.0f / 65535.0f) * 5461.0 + 5461.0);
-      e->r20 = (i32)(i64)(qrand() * (1.0f / 65535.0f) * 5461.0 + 5461.0);
-      e->r28 = (i32)(i64)(qrand() * (1.0f / 65535.0f) * 5461.0 + 5461.0);
-      e->r30 = (i32)(i64)(qrand() * (1.0f / 65535.0f) * 10922.0 + 10922.0);
+      e->r18 = (i32)((f32)qrand() * (1.0f / 65535.0f) * 5461.0 + 5461.0);
+      e->r20 = (i32)((f32)qrand() * (1.0f / 65535.0f) * 5461.0 + 5461.0);
+      e->r28 = (i32)((f32)qrand() * (1.0f / 65535.0f) * 5461.0 + 5461.0);
+      e->r30 = (i32)((f32)qrand() * (1.0f / 65535.0f) * 10922.0 + 10922.0);
       e->f74 = 0.0f;
       e->f6c = 0.0f;
       e->f78 = 0.0f;
@@ -1724,6 +1724,9 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
 
+// FUNCTION: LEGOBATMAN 0x00496430
+i32 Unk_00496430(void) { return GetMenuID(); }
+
 int sprintf(char *buf, const char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x00496440
@@ -1742,7 +1745,7 @@ static void Hub_DrawMiniKitCount(i32 count, f32 x, f32 y, i32 total,
   Text3DEx(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
            g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(alpha * 128.0));
   ang = (u16)(i32)((f64)NuFmod(g_unk00a95ff0, g_unk008513fc) * 0.25 * 65536.0);
-  v = NuSinApprox((i32)(i64)(alpha * 16384.0)) * g_unk0096682c;
+  v = NuSinApprox((i32)(alpha * 16384.0)) * g_unk0096682c;
   DrawPanel3DObjectNoAlpha(
       x, g_unk00966830 + y - g_unk00966838, 1.0f, v, v, v,
       (u16)(i32)(NuSinApprox(ang * 2) * 1820.0), ang, 0,
@@ -1776,7 +1779,7 @@ void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
   char text[32];
   u16 rotation =
       (u16)(i32)((f64)NuFmod(g_unk00a95ff0, g_unk008513fc) * 0.25 * 65536.0);
-  f32 scale = NuSinApprox((i32)(i64)(alpha * 16384.0)) * g_unk00943818;
+  f32 scale = NuSinApprox((i32)(alpha * 16384.0)) * g_unk00943818;
   if (object != -1) {
     DrawPanel3DObjectNoAlpha(
         x, g_unk00966830 + y - g_unk00966838, 1.0f, scale, scale, scale,
@@ -1865,7 +1868,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
                       HubTrueJediLabelScale, 0, HubTrueJediLabelRed,
                       HubTrueJediLabelGreen, HubTrueJediLabelBlue,
                       HubTrueJediLabelWidth, 1, NULL, 0,
-                      (i32)(i64)((f32)HubTrueJediTypeAlpha * phase));
+                      (i32)((f32)HubTrueJediTypeAlpha * phase));
         }
         x = HubAreaPanelX[4];
         if (x > -99.0f) {
@@ -1882,7 +1885,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
                       HubTrueJediLabelScale, 0, HubTrueJediLabelRed,
                       HubTrueJediLabelGreen, HubTrueJediLabelBlue,
                       HubTrueJediLabelWidth, 1, NULL, 0,
-                      (i32)(i64)((f32)HubTrueJediTypeAlpha * phase));
+                      (i32)((f32)HubTrueJediTypeAlpha * phase));
         }
       } else {
         x = HubAreaPanelX[1];
@@ -1944,7 +1947,7 @@ static void Hub_DrawCounter(i32 cur, f32 x, f32 y, i32 max, f32 a) {
   Text3DEx(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
            g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(a * 128.0));
   FUN_004dda50(x, g_unk00966830 + y - g_unk00966838, 100, 100,
-               NuSinApprox((i32)(i64)(a * 16384.0)), 1.0f, a, 0);
+               NuSinApprox((i32)(a * 16384.0)), 1.0f, a, 0);
 }
 
 extern f32 HubEpisodeTitleY;
@@ -1961,7 +1964,7 @@ static void Hub_DrawSuperBonusStats(i32 index, f32 phase) {
   char title[128];
   HubAreaInfo_FindFromAreaIndex(index);
   char *area = ADataList + index * 0xbc;
-  const i32 alpha = (i32)(i64)(phase * 128.0);
+  const i32 alpha = (i32)(phase * 128.0);
   f32 scale;
   char *text;
   i32 count;
@@ -2578,7 +2581,7 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
             1.0f, HubTrueJediLabelScale, HubTrueJediLabelScale,
             HubTrueJediLabelScale, 0, HubTrueJediLabelRed,
             HubTrueJediLabelGreen, HubTrueJediLabelBlue, HubTrueJediLabelWidth,
-            1, NULL, 0, (i32)(i64)((f32)HubTrueJediTypeAlpha * phase));
+            1, NULL, 0, (i32)((f32)HubTrueJediTypeAlpha * phase));
       }
       f32 x2 = HubAreaPanelX[4];
       if (x2 > -99.0f) {
@@ -2592,7 +2595,7 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
             1.0f, HubTrueJediLabelScale, HubTrueJediLabelScale,
             HubTrueJediLabelScale, 0, HubTrueJediLabelRed,
             HubTrueJediLabelGreen, HubTrueJediLabelBlue, HubTrueJediLabelWidth,
-            1, NULL, 0, (i32)(i64)((f32)HubTrueJediTypeAlpha * phase));
+            1, NULL, 0, (i32)((f32)HubTrueJediTypeAlpha * phase));
       }
     } else {
       f32 x = HubAreaPanelX[1];
@@ -2859,6 +2862,9 @@ void Unk_00499250(void) {
                         g_unk009cda70);
 }
 
+// FUNCTION: LEGOBATMAN 0x00499850
+void Unk_00499850(void) { FUN_00493660(); }
+
 // FUNCTION: LEGOBATMAN 0x00499860
 void Unk_00499860(void) {
   g_unk009c9170 = 0;
@@ -2870,6 +2876,9 @@ void Unk_00499860(void) {
 
 // FUNCTION: LEGOBATMAN 0x004998c0
 void Unk_004998c0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x004998d0
+void Unk_004998d0(void) { Unk_00494f30(); }
 
 // FUNCTION: LEGOBATMAN 0x004998e0
 void Hub_MakeModelList(AREADATA_s *area) {
@@ -3469,7 +3478,7 @@ void HubDrawArcadeStats(f32 alpha) {
   SmartTextEx(TTab[g_unk009cd7e4], 0.0f, HubEpisodeSubtitleY, 1.0f,
               HubEpisodeSubtitleSize, HubEpisodeSubtitleSize,
               HubEpisodeSubtitleSize, 0, HubEpisodeRed, HubEpisodeGreen,
-              HubEpisodeBlue, 1.7f, 1, NULL, 0, (i32)(i64)alpha_scaled);
+              HubEpisodeBlue, 1.7f, 1, NULL, 0, (i32)alpha_scaled);
   i32 first;
   i32 second;
   if (menu == -1) {
@@ -3510,7 +3519,7 @@ void HubDrawArcadeStats(f32 alpha) {
       .75;
   SmartTextEx(TTab[text], 0.0f, HubEpisodeTitleY, 1.0f, HubEpisodeTitleSize,
               HubEpisodeTitleSize, HubEpisodeTitleSize, 0, 255, 0, 0, 1.7f, 1,
-              NULL, 0, (i32)(i64)(pulse * alpha_scaled));
+              NULL, 0, (i32)(pulse * alpha_scaled));
 }
 
 // GLOBAL: LEGOBATMAN 0x009c9088
@@ -3569,7 +3578,7 @@ void HubDrawBonusModeMenu(i32 selected, f32 alpha) {
                       : -1]);
     count = 1;
   }
-  const i32 full_opacity = (i32)(i64)(alpha * 128.0);
+  const i32 full_opacity = (i32)(alpha * 128.0);
   f32 y = (f32)(HubBonusMenuY - (count - 1) * -0.10000000149011612);
   for (i32 i = 0; i < count; ++i) {
     i32 red;
@@ -3619,7 +3628,7 @@ static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
   char title[128];
   HubAreaInfo_FindFromAreaIndex(index);
   char *area = ADataList + index * 0xbc;
-  const i32 alpha = (i32)(i64)(phase * 128.0);
+  const i32 alpha = (i32)(phase * 128.0);
   f32 scale;
   char *text;
   const char *save = g_unk009c59cc + index * 12;
@@ -7146,3 +7155,9 @@ void HubUpdateBonusMode(void) {
     return;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x004a33d0
+void Unk_004a33d0(void) { HubUpdateSelectMode(); }
+
+// FUNCTION: LEGOBATMAN 0x004a33e0
+void Unk_004a33e0(void) { HubUpdateBonusMode(); }

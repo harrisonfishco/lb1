@@ -600,9 +600,9 @@ void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
   Text3DEx(time_buf, 0.0f, y, 1.0f, scale, scale, scale, 0, 0xff, g, 0, 0x80);
   if (limit > 0.0f) {
     Text_MakeTime(limit, show_hours, 1, 1, time_buf);
-    NuStrCpy(text, (char *)0x854448);
+    NuStrCpy(text, "(");
     NuStrCat(text, time_buf);
-    NuStrCat(text, (char *)0x854444);
+    NuStrCat(text, ")");
     scale = g_unk00965308 * g_unk00851110;
     f32 x = flag == 0 ? -g_unk0094385c : g_unk0094385c;
     x += y;
@@ -656,9 +656,9 @@ static i32 FUN_004dd750(i32 source, i32 hide_target) {
     if (target > 0) {
       if (hide_target == 0) {
         Text_MakeScore(target, auxiliary);
-        NuStrCpy(text, (char *)0x854448);
+        NuStrCpy(text, "(");
         NuStrCat(text, auxiliary);
-        NuStrCat(text, (char *)0x854444);
+        NuStrCat(text, ")");
         f32 s = g_unk00965308 * g_unk00851110;
         Text3DEx(text, 0.0f, y + g_unk0094385c, 1.0f, s, s, s, 0, 255, 255, 255,
                  48);

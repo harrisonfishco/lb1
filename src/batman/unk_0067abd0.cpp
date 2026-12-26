@@ -106,7 +106,7 @@ void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
       PointerMtl_s *mtl = mtls[i];
       Unk005c47e0(&a, &b,
                   RingColour(mtl, base, base, base,
-                             (i16)(i64)(tbl[i] * sc) / g_unk00968de4),
+                             (i16)(i32)(tbl[i] * sc) / g_unk00968de4),
                   mtls[i], depth, angles[i]);
     }
   }

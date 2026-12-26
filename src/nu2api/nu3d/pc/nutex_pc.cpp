@@ -2374,11 +2374,20 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
   NudxFw_D3DEndCriticalSection();
 }
 
+// FUNCTION: LEGOBATMAN 0x006e6f90
+void Unk_006e6f90(void) { Unk_006e40e0(); }
+
 // FUNCTION: LEGOBATMAN 0x006e6fa0
 void NuTexUnk006e6fa0(float f) { NuUnk0069ca10(f); }
 
 // FUNCTION: LEGOBATMAN 0x006e6fb0
 void Unk_006e6fb0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e6fc0
+void FUN_006e6fc0(void) { Unk_006e40e0(); }
+
+// FUNCTION: LEGOBATMAN 0x006e6fd0
+void Unk_006e6fd0(void) { Unk_006e40e0(); }
 
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
                                                   u32 count);
@@ -2738,6 +2747,9 @@ typedef struct vufnt_s VUFNT;
 
 // FUNCTION: LEGOBATMAN 0x006e7580
 void Unk_006e7580(i32 mode, u32 arg) { FUN_006e5bb0(mode, arg); }
+
+// FUNCTION: LEGOBATMAN 0x006e75a0
+void Unk_006e75a0(void) { Unk_006e40d0(); }
 
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
 

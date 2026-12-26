@@ -23,8 +23,30 @@ typedef struct D3DXMATRIX D3DXMATRIX;
 D3DXMATRIX *__stdcall D3DXMatrixMultiply(D3DXMATRIX *, const D3DXMATRIX *,
                                          const D3DXMATRIX *);
 
+typedef struct nuplane_s NUPLANE;
+struct NUANGVEC;
+struct NuAngVecUnk;
+
+i32 NuPlnLine(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out);
+
+// FUNCTION: LEGOBATMAN 0x00691cf0
+i32 Unk_00691cf0(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out) {
+  return NuPlnLine(plane, s, e, out);
+}
+
 // FUNCTION: LEGOBATMAN 0x00691d00
 i32 Unk_00691d00(void) { return 0; }
+
+void NuMtxSetRotateXYZUnk(NUMTX *m, NuAngVecUnk *a);
+void NuMtxScale(NUMTX *m, NUVEC *s);
+
+// FUNCTION: LEGOBATMAN 0x00691d10
+void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *a) {
+  NuMtxSetRotateXYZUnk(m, (NuAngVecUnk *)a);
+}
+
+// FUNCTION: LEGOBATMAN 0x00691d20
+void NuMtxScaleVU0(NUMTX *m, NUVEC *s) { NuMtxScale(m, s); }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
@@ -39,12 +61,22 @@ void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
   }
 }
 
+void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
+
+// FUNCTION: LEGOBATMAN 0x00691d70
+void NuMtxMulRVU0(NUMTX *m, NUMTX *m0, NUMTX *m1) { NuMtxMulR(m, m0, m1); }
+
 void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
 
 // FUNCTION: LEGOBATMAN 0x00691d80
 void Unk_00691d80(NUVEC4 *out, NUVEC4 *input, f32 scale) {
   NuVec4Scale(out, input, scale);
 }
+
+void NuMtxPreScale(NUMTX *m, NUVEC *s);
+
+// FUNCTION: LEGOBATMAN 0x00691da0
+void NuMtxPreScaleVU0(NUMTX *m, NUVEC *s) { NuMtxPreScale(m, s); }
 
 // FUNCTION: LEGOBATMAN 0x00691db0
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m) {
@@ -419,6 +451,11 @@ NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
   return Unk_0076a176(dst, a, b);
 }
 
+// FUNCTION: LEGOBATMAN 0x00692950
+void FUN_00692950(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
+  NuVec4MtxTransformVU0(out, in, m);
+}
+
 // Nothing in the exe calls this one; its callers build the filter in place.
 struct Unk692960Filter : ShaderMtlDescFilter {
   Unk692960Filter(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 a,
@@ -465,8 +502,7 @@ bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
   return key == other.key;
 }
 
-class VirtualStackAllocator {
-public:
+struct VirtualStackAllocator {
   i32 base;    // 0x0
   i32 current; // 0x4
   i32 end;     // 0x8
@@ -492,17 +528,22 @@ i32 VirtualStackAllocator::Alloc(i32 size, i32 align) {
 // FUNCTION: LEGOBATMAN 0x00692a40
 i32 VirtualStackAllocator::GetUsed2() const { return current - start; }
 
-// FUNCTION: LEGOBATMAN 0x00692a50
-void *Unk_00692a50(i32 size, VirtualStackAllocator *allocator, i32 align) {
+void *operator new(size_t size, VirtualStackAllocator &allocator,
+                   i32 align = 0) throw();
+
+// SYNTHETIC: LEGOBATMAN 0x00692a50 operator new
+void *operator new(size_t size, VirtualStackAllocator &allocator,
+                   i32 align) throw() {
   if (align <= 0)
-    align = size < 0x10 ? size : 0x10;
-  i32 result = (allocator->current + align - 1) & ~(align - 1);
-  allocator->current = result + size;
+    align = (i32)size < 0x10 ? (i32)size : 0x10;
+  allocator.current = (allocator.current + align - 1) & ~(align - 1);
+  i32 result = allocator.current;
+  allocator.current += (i32)size;
   return (void *)result;
 }
 
-// FUNCTION: LEGOBATMAN 0x00692a90
-void Unk_00692a90(void) {}
+// SYNTHETIC: LEGOBATMAN 0x00692a90 operator delete
+void operator delete(void *, VirtualStackAllocator &, i32) {}
 
 extern "C" void PCDeviceSetVertexShader(void *shader);
 extern "C" void PCDeviceSetPixelShader(void *shader);
@@ -715,11 +756,10 @@ struct ShaderManagerHLSL {
   void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
                               const char *vertex_text, i32 vertex_length,
                               const char *pixel_text, i32 pixel_length);
+  u8 data[0x1637b0];
 };
 
 extern ShaderManagerHLSL *g_unk00ad3c1c_sm;
-
-inline void *operator new(size_t, void *p, int) { return p; }
 
 // FUNCTION: LEGOBATMAN 0x00692c20
 void Unk_00692c20(void) {}
@@ -759,10 +799,7 @@ i32 *Unk_00692c60_s::Get() { return &value; }
 void FUN_00692c70(char **mem, char *end) {
   NuPadUnk006d7400 a;
   a.setExternalMemoryPool(*mem, end - *mem);
-  a.cur = (char *)((unsigned long)(a.cur + 0xf) & 0xfffffff0);
-  char *p = a.cur;
-  a.cur += 0x1637b0;
-  ShaderManagerHLSL *r = p ? new (p, 0) ShaderManagerHLSL(a) : 0;
+  ShaderManagerHLSL *r = new ((VirtualStackAllocator &)a) ShaderManagerHLSL(a);
   *mem += a.cur - a.start;
   g_unk00ad3c1c_sm = r;
 }

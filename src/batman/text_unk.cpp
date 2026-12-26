@@ -427,8 +427,10 @@ i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 // FUNCTION: LEGOBATMAN 0x00408700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+// The library's copy, which reads its own tables, is in
+// gameapi/unk_005d4570.cpp.
 // FUNCTION: LEGOBATMAN 0x0059dea0
-void Text_ExpandAllButtonStrings(char *src, char *dst) {
+void Batman_Text_ExpandAllButtonStrings(char *src, char *dst) {
   char button[0x40];
   char name[0x100];
   i32 n;
@@ -1023,7 +1025,7 @@ void MenuDrawViewTextStrings(MENU_s *menu) {
                 MenuA);
     if (TTab[i] != NULL) {
       dme_rgb = 1;
-      Text_ExpandAllButtonStrings(TTab[i], text);
+      Batman_Text_ExpandAllButtonStrings(TTab[i], text);
       SmartTextEx(text, -0.74f, y, 1.0f, MenuTextScale, MenuTextScale,
                   MenuTextScale, 2, red, green, blue, 1.59f, 2, NULL, 0, MenuA);
     }

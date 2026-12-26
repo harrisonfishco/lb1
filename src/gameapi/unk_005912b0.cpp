@@ -458,13 +458,11 @@ struct Unk00590650Obj {
   u8 f5bc;
   void Init();
   void Reset();
-  Unk00590650Obj *Reset2();
+  Unk00590650Obj();
 };
 
 struct Unk0058f820Obj {
-  char pad0[0x808];
-  Unk00590650Obj entries[1];
-  char pad_[0x5c810 - 0x808 - 0x5c0];
+  char pad0[0x5c810];
   i32 f5c810;
   i32 f5c814;
   void Init();
@@ -717,18 +715,19 @@ void NuStreamProcessManager_DebugPrintCommandList(void) {
 void Unk_00590550(char *) {}
 #pragma optimize("", on)
 
-struct Unk590590 {
-  int pad0;
-  char a[0x800];
-  int pad804;
-  char b[0x5c0 * 0x100];
-  Unk590590();
+struct Unk005905e0Obj {
+  i32 f0;
+  i32 f4;
+  Unk005905e0Obj();
 };
 
-void __stdcall vector_constructor_iterator(void *p, u32 size, i32 count,
-                                           void *ctor);
-void Unk590590_Elem8Ctor(void);
-void Unk590590_Elem5c0Ctor(void);
+struct Unk590590 {
+  int pad0;
+  Unk005905e0Obj a[0x100];
+  int pad804;
+  Unk00590650Obj b[0x100];
+  Unk590590();
+};
 
 #pragma optimize("", off)
 
@@ -740,12 +739,11 @@ void Unk_00590560(f32 *v, f32 x, f32 y, f32 z, f32 w) {
   v[3] = w;
 }
 
+// Built without inlining: the arrays go through the compiler's helper.
+#pragma inline_depth(0)
 // FUNCTION: LEGOBATMAN 0x00590590
-Unk590590::Unk590590() {
-  vector_constructor_iterator(a, 8, 0x100, (void *)Unk590590_Elem8Ctor);
-  vector_constructor_iterator(b - 0, 0x5c0, 0x100,
-                              (void *)Unk590590_Elem5c0Ctor);
-}
+Unk590590::Unk590590() {}
+#pragma inline_depth()
 #pragma optimize("", on)
 
 struct Unk005907f0Obj {
@@ -756,12 +754,6 @@ struct Unk005907f0Obj {
 };
 
 #pragma optimize("", off)
-
-struct Unk005905e0Obj {
-  i32 f0;
-  i32 f4;
-  Unk005905e0Obj();
-};
 
 // FUNCTION: LEGOBATMAN 0x005905e0
 Unk005905e0Obj::Unk005905e0Obj() {
@@ -946,10 +938,7 @@ void Unk_00590920(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 #pragma optimize("", off)
 
 // FUNCTION: LEGOBATMAN 0x00590950
-Unk00590650Obj *Unk00590650Obj::Reset2() {
-  Reset();
-  return this;
-}
+Unk00590650Obj::Unk00590650Obj() { Reset(); }
 
 // FUNCTION: LEGOBATMAN 0x00590970
 Unk00590650Obj *Unk_00590970(i32 key) { return Unk0058fa50(key); }
@@ -972,9 +961,10 @@ void Unk005909b0Obj::Fn() {
   Unk_00590260(this);
 }
 
-template <typename N> inline N AtlAlignUp(N n, u32 nAlign) {
-  return (N)((n + (nAlign - 1)) & ~(N)(nAlign - 1));
-}
+// ATL's template. Its i32 body is written out below, because the compiler takes
+// the optimize pragma for a template instance from the end of the file.
+template <typename N> N AtlAlignUp(N n, u32 nAlign);
+template <> i32 AtlAlignUp<i32>(i32 n, u32 nAlign);
 
 struct Unk005909e0Chunk {
   i32 size;     // 0x0
@@ -1046,6 +1036,11 @@ void Unk005909e0Obj::Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g) {
     memcpy(chunk->data, src, size);
   }
   index++;
+}
+
+// FUNCTION: LEGOBATMAN 0x00590b70
+template <> i32 AtlAlignUp<i32>(i32 n, u32 nAlign) {
+  return (i32)((n + (nAlign - 1)) & ~(i32)(nAlign - 1));
 }
 
 // FUNCTION: LEGOBATMAN 0x00590b90
@@ -1505,6 +1500,7 @@ struct UnkList00591df0 {
   UnkListObj *head;
   UnkListObj *tail;
   int count;
+  void FUN_00592590(UnkListObj *entry, UnkListObj *position);
   void Clear();
   void InsertAfter(UnkListObj *entry, UnkListObj *position);
 };
@@ -2325,6 +2321,11 @@ Unk5924b0Node *Unk5924b0Node::Find(Unk005925a0Str key) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00592590
+void UnkList00591df0::FUN_00592590(UnkListObj *entry, UnkListObj *position) {
+  InsertAfter(entry, position);
+}
+
 // FUNCTION: LEGOBATMAN 0x005925a0
 Unk005925a0Str::Unk005925a0Str() {
   cap = 0x20;
@@ -2557,6 +2558,7 @@ struct Unk00592df0Obj {
   char pad2[4];
   Unk00591c70Obj buf; // 0x22c
   void FUN_00592b00(Unk00591c70Obj *out);
+  void FUN_00592de0(Unk00591c70Obj *out);
   void Find(i32 *out, char **list);
   void ParseInt(i32 *out);
   void ParseFloat(f32 *out);
@@ -2734,6 +2736,9 @@ void Unk00592df0Obj::ReadFloat2(f32 *out) {
   out[0] = ReadFloat();
   out[1] = ReadFloat();
 }
+
+// FUNCTION: LEGOBATMAN 0x00592de0
+void Unk00592df0Obj::FUN_00592de0(Unk00591c70Obj *out) { FUN_00592b00(out); }
 
 // FUNCTION: LEGOBATMAN 0x00592df0
 void Unk00592df0Obj::Find(i32 *out, char **list) {

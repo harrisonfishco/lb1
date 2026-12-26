@@ -2886,9 +2886,9 @@ void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
   ANI_Ani3ExtractAllNodeCurves((ANI3_PLAYHEADER *)anim, frame - 1.0,
                                (f32 *)values, node, 0);
   if (flags & 1) {
-    angles.x = (i32)(i64)(values->rot[0] * 10430.3779296875);
-    angles.y = (i32)(i64)(values->rot[1] * 10430.3779296875);
-    angles.z = (i32)(i64)(values->rot[2] * 10430.3779296875);
+    angles.x = (i32)(values->rot[0] * 10430.3779296875);
+    angles.y = (i32)(values->rot[1] * 10430.3779296875);
+    angles.z = (i32)(values->rot[2] * 10430.3779296875);
     NuMtxSetRotateXYZUnk(matrix, &angles);
   } else {
     NuMtxSetIdentity(matrix);

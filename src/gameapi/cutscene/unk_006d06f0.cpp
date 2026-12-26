@@ -12,6 +12,7 @@
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "cutscene_types.h"
 #include <stddef.h>
+#include <string.h>
 
 struct CutLocType_s {
   char *name;         // 0x0
@@ -1554,4 +1555,9 @@ void NuGCutSceneSysRender(i32 paused) {
   for (owner = g_unk00ad7534; owner != NULL; owner = owner->next) {
     FUN_006d20a0((CutRenderInst_s *)owner, paused);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x006d24a0
+const char *FUN_006d24a0(const char *text, i32 character) {
+  return strrchr(text, character);
 }

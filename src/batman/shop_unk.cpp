@@ -12,21 +12,20 @@
 #include <stddef.h>
 #include <string.h>
 
-extern "C" void FUN_00691d10(i32 a, void *s);
-
-struct Unk004e5600AngVec {
+struct NUANGVEC {
   i32 x;
   i32 y;
   i32 z;
 };
+void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 
 // FUNCTION: LEGOBATMAN 0x004e5600
 static void FUN_004e5600(i32 matrix, i32 x, i32 y, i32 z) {
-  Unk004e5600AngVec angles;
+  NUANGVEC angles;
   angles.x = x;
   angles.y = y;
   angles.z = z;
-  FUN_00691d10(matrix, &angles);
+  NuMtxSetRotateXYZVU0((numtx_s *)matrix, &angles);
 }
 
 // Keeps FUN_004e5600 alive and static (its callers are not in this file).
@@ -489,7 +488,7 @@ static void Unk004e68c0() {
   }
 }
 
-extern "C" void FUN_00691d20(void *m, void *s);
+void NuMtxScaleVU0(numtx_s *matrix, nuvec_s *scale);
 int NuSpecialExistsFn(void *sp);
 int NuSpecialDrawAt(void *sp, void *mtx);
 
@@ -569,12 +568,12 @@ static void FUN_004e6c90(void *sp, f32 *pos, f32 scale, f32 ypush, u16 xrot,
     r[0] = xrot;
     r[1] = yrot;
     r[2] = zrot;
-    FUN_00691d10((i32)m, r);
+    NuMtxSetRotateXYZVU0((numtx_s *)m, (NUANGVEC *)r);
     s[0] = s[1] = s[2] = scale;
     if (extra != 0.0f) {
       s[0] = extra + scale;
     }
-    FUN_00691d20(m, s);
+    NuMtxScaleVU0((numtx_s *)m, (nuvec_s *)s);
     *(nuvec_s *)(m + 12) = *(nuvec_s *)pos;
     m[13] = m[13] + ypush;
     NuSpecialDrawAt(sp, m);
@@ -590,9 +589,9 @@ static void Shop_DrawItem(char *item, f32 *pos, f32 scale, f32 alpha,
     r[0] = xrot;
     r[1] = yrot;
     r[2] = zrot;
-    FUN_00691d10((i32)m, r);
+    NuMtxSetRotateXYZVU0((numtx_s *)m, (NUANGVEC *)r);
     s[0] = s[1] = s[2] = scale;
-    FUN_00691d20(m, s);
+    NuMtxScaleVU0((numtx_s *)m, (nuvec_s *)s);
     *(nuvec_s *)(m + 12) = *(nuvec_s *)pos;
     m[13] = m[13] + ypush;
     if (opaque != 0) {
@@ -3625,8 +3624,8 @@ i32 FUN_004ef7a0(i32 a) {
     *(i32 *)(p + 0x1320) = 0;
     g_unk009ccd20 = -1;
     g_unk009ccc38 = (Unk4ecaa0Fn)FUN_004ee0a0;
-    g_unk009ccc10 = 0x4eebe0;
-    g_unk009ccc88 = (void (*)())0x4e68c0;
+    g_unk009ccc10 = (i32)FUN_004eebe0;
+    g_unk009ccc88 = Unk004e68c0;
     return 1;
   }
   g_unk009ccc38 = (Unk4ecaa0Fn)FUN_004ed2d0;
@@ -3685,7 +3684,7 @@ i32 FUN_004ef8e0(i32 x) {
       g_unk009ccc2c = 1;
       g_unk009ccce8 = picked;
       g_unk009ccd20 = 0;
-      g_unk009ccc88 = (void (*)())0x4e8b10;
+      g_unk009ccc88 = Unk_004e8b10;
       g_unk009ccc90 = 0;
       g_unk009ccca4 = 0;
       g_unk009ccd00[0] = 0;

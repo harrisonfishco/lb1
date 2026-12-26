@@ -352,6 +352,9 @@ void Unk_00503940(WORLDINFO_s *world) {
   StreetsChase_Reset(world);
 }
 
+// FUNCTION: LEGOBATMAN 0x00503960
+void Unk_00503960(void) { FUN_00503870(); }
+
 // FUNCTION: LEGOBATMAN 0x00503970
 void StreetsChase_C_Reset(WORLDINFO_s *world) {
   g_unk009ce990 = 2;
@@ -368,6 +371,9 @@ void StreetsChase_C_Reset(WORLDINFO_s *world) {
   }
   StreetsChase_Reset(world);
 }
+
+// FUNCTION: LEGOBATMAN 0x00503a30
+void Unk_00503a30(void) { FUN_00503870(); }
 
 // FUNCTION: LEGOBATMAN 0x00503a40
 void StreetsChase_D_Reset(WORLDINFO_s *world) {
@@ -3696,6 +3702,9 @@ extern u16 g_unk009364f0;
       obj->flags &= 0xffffbfff;                                                \
   }
 
+// FUNCTION: LEGOBATMAN 0x00506ae0
+void Unk_00506ae0(void) { FUN_00505b70(); }
+
 // FUNCTION: LEGOBATMAN 0x00506af0
 void FUN_00506af0(void) {
   UNK_PADCHECK(g_fa0, g_unk009ca264, g_unk009364f0);
@@ -4793,9 +4802,8 @@ void SecurityCamera::Update(f32 dt) {
   }
   ((InteractiveDisplay *)this)->InteractiveDisplay::Update(dt);
   ((Unk00513130 *)this)->Update(dt);
-  f32 flick = ((i32)(i64)(*(f32 *)(g_unk009c59cc + 0x7be4) * 2.0f)) % 3 != 0
-                  ? 1.0f
-                  : 0.0f;
+  f32 flick =
+      ((i32)(*(f32 *)(g_unk009c59cc + 0x7be4) * 2.0f)) % 3 != 0 ? 1.0f : 0.0f;
   f32 level = (f32)((f64)b3f8 / (f64)51.2f);
   f32 fade = (f32)(dt * 575.0);
   b3f8 = (u8)(SeekValF(level, flick, fade) * (f64)0.4f * 128.0);
@@ -4818,7 +4826,7 @@ void SecurityCamera::Update(f32 dt) {
 
 static __forceinline f32 Unk005160a0Sin(f64 t) {
   t *= -32768.0;
-  return NuSinApprox(0x4000 - (i32)(i64)t);
+  return NuSinApprox(0x4000 - (i32)t);
 }
 
 // FUNCTION: LEGOBATMAN 0x005160a0
@@ -5022,13 +5030,13 @@ void ShopComputer::Update(f32 dt) {
   ((Unk00511b40 *)menu)->Update(dt);
   f32 a = FUN_004e5960() ? 0.3f : 0.5f;
 #ifdef LB1_GOG // GOG's steps a frame, not by dt
-  f32 rate = 8.0f;
+  f64 rate = 8.0;
 #else
   f32 rate = (f32)(dt * 800.0);
 #endif
   f4a8 = SeekValF(f4a8, a, rate);
   f32 w = (f32)((0.5 - f4a8) / (f64)(1.0f - 0.8f));
-  f32 s = NuFabs(NuSinApprox(0x4000 - (i32)(i64)(w * -32768.0)));
+  f32 s = NuFabs(NuSinApprox(0x4000 - (i32)(w * -32768.0)));
   *(f32 *)(base + 0x4ac) = (f32)((2.0 - (1.0f - s)) * (f64)0.8f);
   if (villain_mode != 0) {
     *(f32 *)(base + 0x234) = 1.0f;
@@ -5045,7 +5053,7 @@ void ShopComputer::Update(f32 dt) {
     }
     char *str = base + 0x4b8;
     NuStrCpy(str, TTab[g_unk009cd700]);
-    i32 n = (i32)(i64)(f4b4 + f4b4) % 4;
+    i32 n = (i32)(f4b4 + f4b4) % 4;
     for (i32 i = 0; i < n; i++)
       NuStrCat(str, g_unk0085f768);
   }
@@ -5365,9 +5373,9 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
   i32 neg = score == -1;
   if (y > 0.5f && f4d4 != 0.0f) {
     mod = 1.0f -
-          NuFabs(NuSinApprox(0x4000 - (i32)(i64)((f4cc * g_unk00851018 / f4d4 +
-                                                  g_unk00851018) *
-                                                 g_unk00851b20)));
+          NuFabs(NuSinApprox(
+              0x4000 - (i32)((f4cc * g_unk00851018 / f4d4 + g_unk00851018) *
+                             g_unk00851b20)));
     mod *= 0.5f;
     mod += 1.0f;
     scale = mod * scale;

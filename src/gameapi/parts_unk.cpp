@@ -93,10 +93,12 @@ struct Unk57faSlot {
   i8 owner;
   char pad2d1[3];
 };
-extern i32 g_unk009f7a10[8];
+// GLOBAL: LEGOBATMAN 0x009f7a10
+extern i32 edanim_page_on[8];
 extern Unk57faSlot g_slots_009f7aa0[64];
 extern i32 g_unk00a28cec;
-extern i32 g_unk00a28ab8[8];
+// GLOBAL: LEGOBATMAN 0x00a28ab8
+extern i32 edanim_page_used[8];
 extern i32 g_unk00a0f8cc[8];
 
 struct DebrisKeyView {
@@ -309,7 +311,7 @@ struct SOUNDINFO_00558580 {
 extern char *g_soundInfo;
 extern u16 g_sfxBits[];
 
-// Stand-in for 0x00558580 (lives in nu2api/gamelib/crc_unk.c): keeps the
+// Stand-in for 0x00558580 (lives in nu2api/gamelib/crc_unk.cpp): keeps the
 // caller's x87 stack live across the call.
 static __declspec(noinline) void SetSfxBitOnByIndex(i32 index) {
   i32 sfx_id;
@@ -1137,7 +1139,6 @@ i32 NuGScnFindSpecialByName(char *name, struct NUGSCN_s *scene);
 extern i32 edanim_params_used;
 extern i32 edanim_next_param;
 extern i32 edbits_anim_page;
-extern i32 edanim_page_on[8];
 extern RiaScene *edanim_page_scene[8];
 extern void *edanim_page_terrain[8];
 extern i32 edanim_nearest;
@@ -1156,7 +1157,7 @@ extern "C" i32 EdFileClose(void);
 static i32 EdAnimFindFreePage(void) {
   i32 i;
   for (i = 0; i < 8; ++i) {
-    if (!edanim_page_on[i]) {
+    if (!edanim_page_used[i]) {
       return i;
     }
   }
@@ -1333,7 +1334,7 @@ i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
       }
       EdFileSetReadWrongEndianess(0);
       EdFileClose();
-      edanim_page_on[page] = 1;
+      edanim_page_used[page] = 1;
       g_unk009f78a0[page] = (i32)terrain;
       edanim_page_scene[page] = (RiaScene *)scene;
       edbits_anim_page = page;
@@ -1356,8 +1357,8 @@ i32 FUN_0057fa30(char *path, struct NUGSCN_s *scene) {
 void FUN_0057fa50(i32 page) {
   i32 count;
   i32 i;
-  if (g_unk009f7a10[page] != 0) {
-    g_unk009f7a10[page] = 0;
+  if (edanim_page_on[page] != 0) {
+    edanim_page_on[page] = 0;
   }
   count = g_unk00a28cec;
   for (i = 0; i < 64; i++) {
@@ -1367,7 +1368,7 @@ void FUN_0057fa50(i32 page) {
     }
   }
   g_unk00a28cec = count;
-  g_unk00a28ab8[page] = 0;
+  edanim_page_used[page] = 0;
   g_unk009f78a0[page] = -1;
   g_unk00a0f8cc[page] = 0;
 }
@@ -1384,8 +1385,6 @@ extern i32 edanim_params_used;
 extern i32 edanim_next_param;
 extern RiaScene *edbits_base_scene;
 extern i32 edbits_anim_page;
-extern i32 edanim_page_used[8];
-extern i32 edanim_page_on[8];
 extern RiaScene *edanim_page_scene[8];
 
 // Flags and lap time of nuinstanim_s, read as one dword here.

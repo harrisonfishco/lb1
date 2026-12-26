@@ -1274,7 +1274,7 @@ void FUN_006f5cc0(i32 type, i32 format, NUMTL *mtl, NUMTX *mtx);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuMtxTranslate(NUMTX *m, nuvec_s *v);
 void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
-void Unk00691d10(NUMTX *m, NUANGVEC *angles); // saga NuMtxSetRotateXYZVU0
+void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
 void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
                  i32 segments, i32 colour, i32 cap_bottom, i32 cap_top);
 
@@ -1397,7 +1397,7 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour,
       radius = max_radius;
     }
     VuVecCopy(*(VuVec *)&position, *(VuVec *)from + delta * 0.4f);
-    Unk00691d10(&matrix, &angles);
+    NuMtxSetRotateXYZVU0(&matrix, &angles);
     NuMtxTranslate(&matrix, (nuvec_s *)&position);
     Unk00797cb0(&matrix, half_length, radius, radius, segments, colour, 1, 0);
     NuMtxTranslateNeg(&matrix, (nuvec_s *)&position);
@@ -1591,11 +1591,6 @@ i32 LevelEditor::GetSceneFlag3(i32 index) {
   return 0;
 }
 
-struct Unk00798d40String {
-  u8 *data;
-  ~Unk00798d40String();
-};
-
 // Empty virtual bodies of the vtable at 0x90b3b0.
 struct Unk_Vt90b3b0Bodies {
   void V4(i32);
@@ -1609,9 +1604,9 @@ void Unk_Vt90b3b0Bodies::V4(i32) {}
 void Unk_Vt90b3b0Bodies::V7(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00798d40
-Unk00798d40String::~Unk00798d40String() {
+EdString::~EdString() {
   if (data != NULL)
-    g_unk02a125cc->Release((ChainNodeB *)data, *data, 0);
+    g_unk02a125cc->Release((ChainNodeB *)data, *(u8 *)data, 0);
 }
 
 // from saga-pc editor/edlevelall.cpp
@@ -1633,50 +1628,32 @@ void EdString::Set(const char *value) {
   }
 }
 
-// Interface whose matrix getters (slots 6 and 8) the functions below wrap.
-struct Unk_MtxSourceView {
-  virtual void V0() = 0;
-  virtual void V1() = 0;
-  virtual void V2() = 0;
-  virtual void V3() = 0;
-  virtual void V4() = 0;
-  virtual void V5() = 0;
-  virtual void V6(NUMTX *m) = 0;
-  virtual void V7() = 0;
-  virtual void V8(NUMTX *m) = 0;
-
-  void Unk798e20(VuVec *out);
-  void Unk798e60(NUVEC *v);
-  void Unk798e90(VuVec *out);
-  void Unk798ed0(NUVEC *v);
-};
-
 // FUNCTION: LEGOBATMAN 0x00798e20
-void Unk_MtxSourceView::Unk798e20(VuVec *out) {
+void Placeable::GetInitialPosition(VuVec *out) const {
   __declspec(align(16)) NUMTX m;
-  V6(&m);
+  GetInitialTransform((VuMtx *)&m);
   VuVecCopy(*out, *(VuVec *)&m.m30);
 }
 
 // FUNCTION: LEGOBATMAN 0x00798e60
-void Unk_MtxSourceView::Unk798e60(NUVEC *v) {
+void Placeable::SetInitialPosition(const VuVec *position) {
   __declspec(align(16)) NUMTX m;
-  V6(&m);
-  NuMtxTranslate(&m, v);
+  GetInitialTransform((VuMtx *)&m);
+  NuMtxTranslate(&m, (NUVEC *)position);
 }
 
 // FUNCTION: LEGOBATMAN 0x00798e90
-void Unk_MtxSourceView::Unk798e90(VuVec *out) {
+void Placeable::GetCurrentPosition(VuVec *out) const {
   __declspec(align(16)) NUMTX m;
-  V8(&m);
+  GetCurrentTransform((VuMtx *)&m);
   VuVecCopy(*out, *(VuVec *)&m.m30);
 }
 
 // FUNCTION: LEGOBATMAN 0x00798ed0
-void Unk_MtxSourceView::Unk798ed0(NUVEC *v) {
+void Placeable::SetCurrentPosition(const VuVec *position) {
   __declspec(align(16)) NUMTX m;
-  V8(&m);
-  NuMtxTranslate(&m, v);
+  GetCurrentTransform((VuMtx *)&m);
+  NuMtxTranslate(&m, (NUVEC *)position);
 }
 
 // FUNCTION: LEGOBATMAN 0x00798f00
@@ -2452,7 +2429,7 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour,
     }
     angles.z = 0;
     VuVecCopy(center, (*end + *start) * 0.5f);
-    Unk00691d10(&transform, &angles);
+    NuMtxSetRotateXYZVU0(&transform, &angles);
     NuMtxTranslate(&transform, &center.xyz);
     half_length = length * 0.5f;
     first_radius = radius * half_length;

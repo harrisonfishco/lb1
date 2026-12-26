@@ -8,7 +8,6 @@
 #include "../nucore/nuthread.h"
 #include "../nufile/nufpar.h"
 #include "../numath/nufloat.h"
-#include "../numath/nurand.h"
 #include "../numath/nutrig.h"
 #include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
@@ -1239,7 +1238,7 @@ void NuTexAnimProcessMask(f32 frame_time, u16 mask) {
   NuThreadCriticalSectionEnd(nutexanm_critical_section);
 }
 
-void NuMtxSetRotateXYZVU0(NUMTX *m, const NUANGVEC *angles);
+void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
 // GLOBAL: LEGOBATMAN 0x029f3eec
 extern NUANGVEC g_unk029f3eec;
 
@@ -1413,6 +1412,11 @@ static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
   result = (polynomial * (f64)t + tangent0) * t + first->value;
   return result;
 }
+
+void AnimationDiagnosticNoOp(...);
+
+// FUNCTION: LEGOBATMAN 0x00713240
+void Unk_00713240(void) { AnimationDiagnosticNoOp(); }
 
 // Its address taken, the stand-in keeps the stack arguments of 0x0070a550.
 f32 (*Unk_CurveEvalUser_00713250(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
@@ -1843,6 +1847,7 @@ extern f32 NuTrigTable[32768];
 extern f32 g_unk00adf694;
 
 float NuRandFloatSeeded(unsigned int *seed);
+extern "C" int qrand(void); // 0x0068b5b0, nu2api's own
 f32 FUN_006fd120(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x009a6e98
@@ -2223,19 +2228,8 @@ typedef struct nurndrlibscene_s { // size 0x218
   f32 burnout_threshold;          // 0x034
   i32 dyn_light_count;            // 0x038
   void *dyn_light_ptr;            // 0x03c
-  i32 light_render_set;           // 0x040
-  u8 opaque_44_48[0x4];           // 0x044
-  u32 deferred_shading_enabled;   // 0x048
-
-  union { // size 0xc
-
-    struct {                // size 0xc
-      f32 clear_alpha_4c;   // 0x04c
-      u8 opaque_50_58[0x8]; // 0x050
-    };
-
-    f32 shadow_coefficients[3];
-  }; // 0x04c
+  f32 shadow_coefficients[3];     // 0x040
+  u8 opaque_4c_58[0xc];           // 0x04c
 
   union { // size 0x54
 
@@ -2264,11 +2258,9 @@ typedef struct nurndrlibscene_s { // size 0x218
   i32 accumulation_frames;             // 0x17c
   f32 accumulation_mode;               // 0x180
   f32 accumulation_blend;              // 0x184
-  NU_POST_SPEED_PARAMETERS speed_blur; // 0x188
-  i32 backbuffer_copy_texture;         // 0x214
+  i32 accumulation_speed_enabled;      // 0x188
+  NU_POST_SPEED_PARAMETERS speed_blur; // 0x18c
 } NURNDRLIBSCENE;
-
-void AnimationDiagnosticNoOp(...);
 
 extern NURNDRLIBSCENE currentScene;
 
@@ -2413,7 +2405,7 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode,
   currentScene.accumulation_effect_set = 1;
   currentScene.accumulation_frames = frames;
   currentScene.accumulation_mode = mode;
-  currentScene.speed_blur.enabled = speed_enabled;
+  currentScene.accumulation_speed_enabled = speed_enabled;
   g_unk029f3f5c = 1;
 }
 
@@ -2567,6 +2559,12 @@ i32 FUN_00713a10(void) {
   g_unk029f2b30 = -1;
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x00713a90
+i32 NuRndrBeginScene(i32) { return FUN_00713a10(); }
+
+// FUNCTION: LEGOBATMAN 0x00713aa0
+i32 FUN_00713aa0(i32, i32, i32) { return FUN_00713a10(); }
 
 // FUNCTION: LEGOBATMAN 0x00713ab0
 void Unk_00713ab0(void) { g_unk029f2b54 = 1; }

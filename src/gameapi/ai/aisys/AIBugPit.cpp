@@ -749,6 +749,12 @@ NUFPAR *NuFParCreate(char *filename);
 // GLOBAL: LEGOBATMAN 0x00ad68dc
 extern i32 g_unk00ad68dc;
 
+void NuFParPopCom(NUFPAR *parser);
+
+// from saga-pc gameapi/aisysall.cpp; keyword "}" in table 0x0099dcb8
+// FUNCTION: LEGOBATMAN 0x006a2190
+void xEndState(NUFPAR *parser) { NuFParPopCom(parser); }
+
 // FUNCTION: LEGOBATMAN 0x006a21a0
 static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path,
                                   VARIPTR *buffer, VARIPTR *end) {
@@ -798,7 +804,6 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path,
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParInterpretWord(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
-void NuFParPopCom(NUFPAR *parser);
 extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 // GLOBAL: LEGOBATMAN 0x0099dcb8
@@ -5453,7 +5458,7 @@ extern i32 g_scriptErrorLevel;
 // FUNCTION: LEGOBATMAN 0x006a17e0
 extern "C" void SetScriptErrorLevel(u32 level) {
   if (level <= 2u) {
-    *(u32 *)0xad4524 = level;
+    g_scriptErrorLevel = level;
   }
 }
 

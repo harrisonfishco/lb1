@@ -762,6 +762,11 @@ void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
   NuPrimFlushCount();
 }
 
+void Unk_006fceb0(void);
+
+// FUNCTION: LEGOBATMAN 0x0071b980
+void Unk_0071b980(void) { Unk_006fceb0(); }
+
 // FUNCTION: LEGOBATMAN 0x0071b990
 void FUN_0071b990(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
                   u32 *colours, void *material) {

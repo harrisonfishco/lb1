@@ -243,18 +243,18 @@ extern "C" i32 EShadowInfo(void);
 f32 GameShadow(struct GameObject_s *object, struct nuvec_s *position,
                f32 probe_height, i32 terrain_mask);
 // GLOBAL: LEGOBATMAN 0x00960894
-// GLOBAL: LEGOBATMAN 0x00960a28
-// GLOBAL: LEGOBATMAN 0x00960a2c
-// GLOBAL: LEGOBATMAN 0x00960e14
-// GLOBAL: LEGOBATMAN 0x009696f0
 extern char *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00960a28
 extern i32 g_unk00960a28;
+// GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
+// GLOBAL: LEGOBATMAN 0x00960e14
 extern i32 g_unk00960e14;
 extern double g_unk008510a8;
 struct Unk642e40Mtx {
   u32 w[16];
 };
+// GLOBAL: LEGOBATMAN 0x009696f0
 extern Unk642e40Mtx g_unk009696f0;
 char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
                        u32 mask, void *only);

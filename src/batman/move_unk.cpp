@@ -4713,6 +4713,11 @@ void FUN_004c0de0(Unk4c0de0Obj *o) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x004c1120
+void FUN_004c1120(GameObject_s *object) {
+  FUN_004c0de0((Unk4c0de0Obj *)object);
+}
+
 // FUNCTION: LEGOBATMAN 0x004c1130
 void FUN_004c1130(JObj *o, f32 elapsed) {
   if (o->character_context != 0x5d || o->context_phase != 2) {
@@ -9384,7 +9389,7 @@ extern i32 lightning_col[2];
 void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary,
                            nuvec_s *secondary);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
-                nuvec_s *dir, u32 col, f32 endw, f32 len);
+                nuvec_s *dir, i32 col, f32 endw, f32 len);
 
 // FUNCTION: LEGOBATMAN 0x004c70e0
 // register-convention static (lightning_index in esi)
@@ -12384,6 +12389,11 @@ struct GravityObj {
   i32 i15f4; // 0x15f4
 };
 
+// FUNCTION: LEGOBATMAN 0x004cff80
+void FUN_004cff80(GameObject_s *object) {
+  FUN_004c5300((Unk4c5300Obj *)object);
+}
+
 // FUNCTION: LEGOBATMAN 0x004cff90
 i32 Unk_004cff90(void) { return 0; }
 
@@ -15061,7 +15071,7 @@ void FUN_004fa390(GameObject_s *object);
 void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx);
 char *FUN_0042f3a0(Unk42f3a0 *o);
 void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,
-                nuvec_s *start, nuvec_s *delta, u32 colour, f32 end_width,
+                nuvec_s *start, nuvec_s *delta, i32 colour, f32 end_width,
                 f32 length);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
@@ -16308,7 +16318,7 @@ void FUN_004d9290(Unk4d9290 *o) {
   if (o->a->c->f1ae != -1) {
     ChatterSfx(o, o->a->c->f1ae, (f32)o->a->c->f233);
   }
-  if (o->a->f18 != 0x401212 && o->f1308 != 0 && !(o->f1312 & 1)) {
+  if (o->a->f18 != (i32)Move_VEHICLE && o->f1308 != 0 && !(o->f1312 & 1)) {
     o->f1308 = 0;
   }
 }

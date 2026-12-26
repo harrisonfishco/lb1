@@ -1098,6 +1098,13 @@ struct Unk006f1c10Packet {
 };
 extern void FUN_00692d30(i32 a, i32 b, i32 c);
 
+struct Unk720f40Special;
+
+// FUNCTION: LEGOBATMAN 0x006f1bc0
+void FUN_006f1bc0(Unk720f40Special *special, NUMTX *m) {
+  Unk_006e40d0(special, m);
+}
+
 struct Unk006f1bd0Packet {
   i32 count;
   i32 pad4;
@@ -2701,6 +2708,7 @@ struct NuMainFilterGen : NuPostFilterGen {
   NuMainFilterGen();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  virtual void reset();
   virtual bool isEnabled();
 
   u8 pad0c[0x58 - 0xc];
@@ -2712,8 +2720,11 @@ struct NuMainFilterGen : NuPostFilterGen {
 
 struct NuMainFilter : NuMainFilterGen {
   NuMainFilter();
+  virtual void initResources();
+  virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  virtual void render();
   void RenderBloom(); // the shader model 1 render path
 
   NUATTACH_s attachment; // 0x134
@@ -2844,6 +2855,11 @@ void PCGraphicsResizeEffectTextureToScreen(Unk6e4dd0Tex *texture, u32 divisor,
                                            i32 levels) {
   PCGraphicsResizeEffectTexture(texture, g_unk009d0a10 / divisor,
                                 g_unk009d0a14 / divisor, levels);
+}
+
+// FUNCTION: LEGOBATMAN 0x006f3b00
+void Unk_006f3b00(Unk6e4dd0Tex *texture, i32 width, i32 height, i32 levels) {
+  PCGraphicsResizeEffectTexture(texture, width, height, levels);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3b10
@@ -4500,9 +4516,11 @@ void FUN_006ef490(void) {
   PCDeviceCreateVertexBuffer(g_unk029dcd4c, 0x208, 0, 0, &g_unk029d106c);
 }
 
+extern u8 NuPortalVisibilityBits[];
+
 // FUNCTION: LEGOBATMAN 0x006ef4b0
 extern "C" void Initialise_PS(void *state) {
-  *(u32 *)((u8 *)state + 0x13c) = 0x2993f80;
+  *(u8 **)((u8 *)state + 0x13c) = NuPortalVisibilityBits;
 }
 
 struct PFR_ROOM {
@@ -5668,6 +5686,12 @@ u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest) {
     }
   }
   return dest;
+}
+
+// FUNCTION: LEGOBATMAN 0x006f6d10
+nueffecttex_s *Unk_006f6d10(i32 width, i32 height, i32 levels, i32 format,
+                            i32 usage) {
+  return NuEffectTexCreate2D(width, height, levels, format, usage);
 }
 
 extern CD3DCore g_d3dCoreGrab;
@@ -7128,7 +7152,7 @@ static __forceinline void Unk6fa6d0Stretch(nueffecttex_s *a0, i32 a1,
   static PC_EFFECT_SURFACE s_dst;
   ((NUATTACH_s *)&s_src)->Unk006e85e0(a2, a3, 0);
   ((NUATTACH_s *)&s_dst)->Unk006e85e0(a0, a1, 0);
-  bool differs = s_src.f14 != s_dst.f14 || s_src.f16 != s_dst.f16;
+  bool differs = s_dst.f14 != s_src.f14 || s_dst.f16 != s_src.f16;
   PCDeviceStretchRect((void *)s_src.f8, 0, (void *)s_dst.f8, 0,
                       differs ? 2 : 0);
 }
@@ -7157,31 +7181,28 @@ extern f32 g_unk009a22d4;
 struct CD3DCoreStretch2 {
   void FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture);
 };
-struct NuSpeedBlurFilterGen {
+struct NuSpeedBlurFilterGen : NuPostFilterGen {
   NUVEC4 computeBlurVec();
 };
 struct Unk6f87d0Cam {
   char pad0[0x88];
   f32 scale; // 0x88
 };
-struct Unk6f87d0Obj {
-  void FUN_006f87d0();
-  char pad0[8];
-  void **pair; // 0x08
+struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
+  virtual void render();
   char pad0c[0x18 - 0xc];
   Unk6f87d0Cam *cam; // 0x18
   u32 reg;           // 0x1c
 };
 
 // FUNCTION: LEGOBATMAN 0x006f87d0
-void Unk6f87d0Obj::FUN_006f87d0() {
+void NuSpeedBlurFilter::render() {
   __declspec(align(16)) NUVEC4 scale;
   scale.x = 0.0f;
   scale.y = cam->scale * g_unk009a22d4;
   i32 mode = g_unk029dcc24;
   Unk6f3d80Tex *src = g_unk009d0fbc;
-  __declspec(align(16)) NUVEC4 blur =
-      ((NuSpeedBlurFilterGen *)this)->computeBlurVec();
+  __declspec(align(16)) NUVEC4 blur = computeBlurVec();
   ((CD3DCoreStretch2 *)&g_d3dCoreGrab)
       ->FUN_0052d240((GRAPHICS_RENDER_TEXTURE *)g_unk029dcc08);
   PCDeviceSetRenderState(0x16, 1);
@@ -7194,7 +7215,7 @@ void Unk6f87d0Obj::FUN_006f87d0() {
     PCGraphicsBindStageTexture(0, (StageTexView *)src);
     g_d3dCoreGrab.FUN_0052b200();
   }
-  FUN_006e7020(pair);
+  FUN_006e7020((void **)program);
   PCDeviceSetVertexShaderConstantsF(reg, &scale.x, 2);
   SetStageFilter6f87d0((StageTexView *)g_unk029dcc08, 2, 2);
   SetStageAddress6f87d0((StageTexView *)g_unk029dcc08, 3, 3);

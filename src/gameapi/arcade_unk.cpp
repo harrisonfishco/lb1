@@ -22,8 +22,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 Arcade;
 
-i32 Arcade_BothPlayersActive();
-
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
 
 f32 FRAMETIME;
@@ -122,7 +120,7 @@ void Arcade_ResetPanel() { Arcade_NeedTwoPlayers_Scale = 1.0f; }
 // from saga legoapi/menus/screens/arcade.cpp
 // FUNCTION: LEGOBATMAN 0x00648200
 void Arcade_UpdatePanel(i32 paused) {
-  if (Arcade == 0 || paused != 0 || Arcade_BothPlayersActive()) {
+  if (Arcade == 0 || paused != 0 || Players_BothActive()) {
     Arcade_NeedTwoPlayers_Scale = 1.0f;
   } else {
     Arcade_NeedTwoPlayers_Scale =

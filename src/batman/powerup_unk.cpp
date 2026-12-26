@@ -68,6 +68,13 @@ struct Unk48b910Msg {
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 extern Unk48b910Msg AddGameMsg_Default;
+// The game message callbacks (gameapi/carrying_unk.cpp).
+struct Unk00647b60Obj;
+void FUN_00647b60(Unk00647b60Obj *o);
+struct Unk00647c10Msg;
+void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
+struct Unk00647dd0Msg;
+void FUN_00647dd0(Unk00647dd0Msg *message);
 extern f32 g_unk00943814, STATSPOSY;
 extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_004dbdd0(i32 index);
@@ -675,7 +682,7 @@ void FUN_0048c970(nuvec_s *pos) {
     *(f32 *)((char *)&msg + 0x1c) = 1.0f;
     msg.position = pos;
     msg.target = &v;
-    *(u32 *)((char *)&msg + 0x3c) = 0x647b60;
+    *(u32 *)((char *)&msg + 0x3c) = (u32)FUN_00647b60;
     *(void **)((char *)&msg + 0x48) = (void *)FUN_0048c8e0;
     *(u8 *)((char *)&msg + 0x4d) = 1;
     *(u32 *)((char *)&msg + 0x18) = 0x2112d;
@@ -735,9 +742,9 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   msg.delay = 1.0f;
   *(i16 *)((char *)&msg + 0x26) = 0xad;
   msg.p2c = (void *)&WORLD->lev_objs[0xad].special;
-  *(u32 *)((char *)&msg + 0x3c) = 0x647b60;
-  *(u32 *)((char *)&msg + 0x44) = 0x647c10;
-  *(u32 *)((char *)&msg + 0x48) = 0x647dd0;
+  *(u32 *)((char *)&msg + 0x3c) = (u32)FUN_00647b60;
+  *(u32 *)((char *)&msg + 0x44) = (u32)FUN_00647c10;
+  *(u32 *)((char *)&msg + 0x48) = (u32)FUN_00647dd0;
   *(u8 *)((char *)&msg + 0x4d) = 1;
   char *queued = (char *)AddGameMsg(&msg);
   if (queued != 0) {
@@ -909,6 +916,10 @@ extern f32 g_unk0093e55c;
 extern f32 g_unk00850fac;
 extern f32 AreaPickupGravity;
 void *AddPart(Unk48d2c0Add *part);
+void PartStop_Flickerer(PART_s *part);
+void PartCollide_2D(PART_s *part);
+void PartCollide_3D(PART_s *part);
+int Unk_004fdf00(numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x0048d2c0
 void FUN_0048d2c0(void *a, void *b, f32 c, f32 d) {
@@ -925,18 +936,18 @@ void FUN_0048d2c0(void *a, void *b, f32 c, f32 d) {
   if (p.gravity == 0.0f) {
     p.fade_time = g_unk00850fac;
   } else {
-    p.f50 = (void *)0x5f7cc0;
+    p.f50 = (void *)PartStop_Flickerer;
   }
   p.f98 = d;
-  p.f40 = (void *)0x5f8a00;
+  p.f40 = (void *)PartCollide_2D;
   if (VehicleArea == 0) {
-    p.f40 = (void *)0x5f8a10;
+    p.f40 = (void *)PartCollide_3D;
   }
-  p.f58 = (void *)0x401ac3;
+  p.f58 = (void *)Unk_004fdf00;
   p.f4c = 0;
   p.flags = 0x256;
   if (p.gravity == 0.0f) {
-    p.f34 = 0x48cf80;
+    p.f34 = (u32)FUN_0048cf80;
   }
   p.time_step = FRAMETIME;
   p.fd0 = c;
@@ -960,8 +971,6 @@ void PartStop_Flickerer(PART_s *part);
 i32 FUN_005f7d00(PART_s *part);
 void FUN_00401a0a(void);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
-void PartCollide_2D(PART_s *part);
-void PartCollide_3D(PART_s *part);
 i32 FUN_006338d0(void *o);
 extern f32 g_unk0093e488;
 extern f32 g_unk0093e4a8;
@@ -1109,17 +1118,17 @@ void FUN_0048d870(void *a, void *b, f32 c, f32 d) {
   p.f28 = 0xb2;
   p.special = &w->lev_objs[0xb2].special;
   p.f98 = d;
-  p.f40 = (void *)0x5f8a00;
+  p.f40 = (void *)PartCollide_2D;
   if (VehicleArea == 0) {
-    p.f40 = (void *)0x5f8a10;
+    p.f40 = (void *)PartCollide_3D;
   }
-  p.f4c = 0x48d720;
-  p.f3c = (void *)0x48d650;
+  p.f4c = (u32)FUN_0048d720;
+  p.f3c = (void *)PowerUp_ImpactPart;
   p.flags = 0x256;
-  p.f50 = (void *)0x5f7cc0;
-  p.f58 = (void *)0x48d800;
+  p.f50 = (void *)PartStop_Flickerer;
+  p.f58 = (void *)FUN_0048d800;
   if (p.gravity == 0.0f) {
-    p.f34 = 0x48cf80;
+    p.f34 = (u32)FUN_0048cf80;
   }
   p.time_step = FRAMETIME;
   p.fd0 = c;
@@ -1628,22 +1637,22 @@ void FUN_0048e780(i32 type_id, void *position, void *velocity, f32 lifetime,
     params.flags = 0x256;
     params.f30 = (u32)FUN_0048cf50;
   } else {
-    params.f54 = 0x48e510;
+    params.f54 = (u32)FUN_0048e510;
   }
   params.f98 = lifetime;
-  params.f40 = (void *)0x5f8a00;
+  params.f40 = (void *)PartCollide_2D;
   if (VehicleArea == 0) {
-    params.f40 = (void *)0x5f8a10;
+    params.f40 = (void *)PartCollide_3D;
   }
   params.time_step = FRAMETIME;
-  params.f50 = (void *)0x4021f3;
+  params.f50 = (void *)FUN_0048e620;
   params.fd0 = scale;
-  params.f3c = (void *)0x48cdc0;
+  params.f3c = (void *)PartImpact_Coin;
   char *part = (char *)AddPart(&params);
   if (part != 0) {
     *(f32 *)(part + 0x100) = 30.0f;
     if (params.gravity == 0.0f) {
-      *(u32 *)(part + 0x1b4) = 0x48cf80;
+      *(u32 *)(part + 0x1b4) = (u32)FUN_0048cf80;
       *(f32 *)(part + 0x104) = (f32)(qrand() * (f64)(1.0f / 65535.0f) + 4.0);
     }
   }

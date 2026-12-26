@@ -446,17 +446,22 @@ void NuCameraSetAxes(NUVEC *axes) { cam_axes = *axes; }
 // FUNCTION: LEGOBATMAN 0x00716370
 void Unk_00716370(NUVEC *out) { *out = cam_axes; }
 
+extern NUCAMERA global_camera;
+
+// The names of the next four are guesses that don't fit; going by the mac
+// names and what each returns, they are NuCameraGetCam, NuCameraGetMtx,
+// NuCameraGetViewMtx and NuCameraGetProjectionMtx.
 // FUNCTION: LEGOBATMAN 0x00716390
-NUVEC *NuCameraGetAxes(void) { return &cam_axes; }
+NUCAMERA *NuCameraGetAxes(void) { return &global_camera; }
 
 // FUNCTION: LEGOBATMAN 0x007163a0
-NUVEC *NuCameraGetAxes2(void) { return &cam_axes; }
+NUMTX *NuCameraGetAxes2(void) { return &global_camera.mtx; }
 
 // FUNCTION: LEGOBATMAN 0x007163b0
-NUMTX *NuCameraGetViewportMtx(void) { return &vpc_vport_mtx; }
+NUMTX *NuCameraGetViewportMtx(void) { return &vmtx; }
 
 // FUNCTION: LEGOBATMAN 0x007163c0
-NUMTX *NuCameraGetScissorMtx(void) { return &vpc_sci_mtx; }
+NUMTX *NuCameraGetScissorMtx(void) { return &g_unk009a6f10; }
 
 // GLOBAL: LEGOBATMAN 0x009a6f50
 extern u8 g_unk009a6f50[];
@@ -506,8 +511,6 @@ void NuCameraGetClipMtx(NUMTX *viewport, NUMTX *scissor) {
 
 // FUNCTION: LEGOBATMAN 0x00716460
 NUMTX *Unk_00716460(void) { return &g_unk009a7150; }
-
-extern NUCAMERA global_camera;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716470

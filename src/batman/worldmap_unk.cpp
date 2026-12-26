@@ -444,7 +444,7 @@ struct Color_00518630 {
   f32 r;
   f32 g;
   f32 b;
-  u32 Pack(u32 a);
+  u32 Pack(u8 a);
 };
 
 struct Unk_005185c0_s {
@@ -466,14 +466,12 @@ u32 __stdcall Unk_005185d0(f32 r, f32 g, f32 b, u8 a) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00518630
-u32 Color_00518630::Pack(u32 a) {
+u32 Color_00518630::Pack(u8 a) {
   struct C3 {
     f32 r, g, b;
   } c = *(C3 *)&r;
-  u8 ab = (u8)(i64)(c.b * 255.0);
-  u16 t = (u16)(ab | ((u8)a << 8));
-  return ((((u32)t << 8 | ((u32)(i64)(c.g * 255.0) & 0xff)) << 8) |
-          ((u32)(i64)(c.r * 255.0) & 0xff));
+  return Unk_Pack((i32)(c.r * 255.0), (i32)(c.g * 255.0), (i32)(c.b * 255.0),
+                  a);
 }
 
 struct Color_005186c0 {
@@ -481,18 +479,16 @@ struct Color_005186c0 {
   f32 r;
   f32 g;
   f32 b;
-  u32 Pack(u32 a);
+  u32 Pack(u8 a);
 };
 
 // FUNCTION: LEGOBATMAN 0x005186c0
-u32 Color_005186c0::Pack(u32 a) {
+u32 Color_005186c0::Pack(u8 a) {
   struct C3 {
     f32 r, g, b;
   } c = *(C3 *)&r;
-  u8 ab = (u8)(i64)(c.b * 255.0);
-  u16 t = (u16)(ab | ((u8)a << 8));
-  return ((((u32)t << 8 | ((u32)(i64)(c.g * 255.0) & 0xff)) << 8) |
-          ((u32)(i64)(c.r * 255.0) & 0xff));
+  return Unk_Pack((i32)(c.r * 255.0), (i32)(c.g * 255.0), (i32)(c.b * 255.0),
+                  a);
 }
 
 extern f32 FRAMETIME;
@@ -1384,9 +1380,3 @@ void Unk_InlineUser_AddSub_00518380(f32 *v) {
 
 // Keeps the vector wrapper copies above alive.
 void Unk_InlineUser_VecWrap_00518410(f32 *v) { NuVec4NormInline(v, v + 4); }
-
-// FUNCTION: LEGOBATMAN 0x0051c6a0
-void Unk_0051c6a0(void) {}
-
-// FUNCTION: LEGOBATMAN 0x0051c6b0
-void Unk_0051c6b0(void) {}

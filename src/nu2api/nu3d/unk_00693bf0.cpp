@@ -343,6 +343,14 @@ void NuShaderObjectInit(char *shader) {
   }
 }
 
+class NuShaderObject;
+void NuShaderObjectDestroy(NuShaderObject *shader);
+
+// FUNCTION: LEGOBATMAN 0x00694290
+void FUN_00694290(void *shader) {
+  NuShaderObjectDestroy((NuShaderObject *)shader);
+}
+
 // FUNCTION: LEGOBATMAN 0x006942a0
 extern "C" PC_SHADER_PARAMETER_LOCAL *
 PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index) {

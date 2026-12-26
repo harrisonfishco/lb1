@@ -3516,7 +3516,7 @@ struct CutsceneOwner_s {
   CutsceneEntry_s *entries;
   i32 count;
 };
-void FUN_00732690(void *p);
+void NuHGobjDestroy(void *p);
 
 // FUNCTION: LEGOBATMAN 0x0061e000
 i32 FUN_0061e000(CutsceneOwner_s *o, i32 id) {
@@ -3531,7 +3531,7 @@ i32 FUN_0061e000(CutsceneOwner_s *o, i32 id) {
 // FUNCTION: LEGOBATMAN 0x0061e040
 void FUN_0061e040(CutsceneOwner_s *o) {
   for (i32 i = 0; i < o->count; i++) {
-    FUN_00732690(o->entries[i].ptr);
+    NuHGobjDestroy(o->entries[i].ptr);
   }
 }
 

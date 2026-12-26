@@ -801,7 +801,7 @@ Unk638900World *WorldInfo_CurrentlyActive(void);
 void *AddGameMsg(Unk638900Msg *message);
 
 // FUNCTION: LEGOBATMAN 0x00638900
-void FUN_00638900(char *o, u8 alpha) {
+void FUN_00638900(char *o, i32 alpha) {
   Unk638900Msg msg;
   Unk638900World *world = WorldInfo_CurrentlyActive();
   nuvec_s pos;

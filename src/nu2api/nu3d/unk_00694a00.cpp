@@ -611,6 +611,8 @@ public:
 HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a)
     : Unk69a610Obj((Unk69a610VSA &)a, 0) {}
 
+// SYNTHETIC: LEGOBATMAN 0x00694a60 HLSLShaderBuilder::~HLSLShaderBuilder
+
 // FUNCTION: LEGOBATMAN 0x00694a70
 i32 Unk_00694a70_s::Get() { return value >= 0; }
 

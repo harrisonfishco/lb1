@@ -1402,9 +1402,9 @@ void ShaderCompilerState::SetTypeArgs(i32 new_type, i32 a, i32 b) {
   arg_a74 = b;
   if (value_a68 == 0) {
     if (new_type == 2 || new_type == 3 || new_type == 4) {
-      suffix = (const char *)0x86fb08;
+      suffix = "_centroid";
     } else {
-      suffix = (const char *)0x851479;
+      suffix = "";
     }
   }
 }

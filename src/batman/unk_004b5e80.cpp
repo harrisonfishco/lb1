@@ -88,11 +88,11 @@ extern void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
                                               i32 count, f32 time, i16 a, i16 b,
                                               numtx_s *c);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
-                nuvec_s *dir, u32 col, f32 endw, f32 len);
+                nuvec_s *dir, i32 col, f32 endw, f32 len);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 // GLOBAL: LEGOBATMAN 0x009caf2c
-extern i32 lightning_type;
+extern i32 g_unk009caf2c; // another lightning_type
 // GLOBAL: LEGOBATMAN 0x00941534
 extern f32 Unk941534;
 // GLOBAL: LEGOBATMAN 0x00941538
@@ -127,10 +127,10 @@ void FUN_004b5f50(WORLDINFO_s *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
   position.z = 0.5 * delta.z + obj->pos.z;
   rtlDynamicSetPos(obj->light, &position);
   if (prob == 0.0f || prob < 2.5f) {
-    NuLgtLaser(lightning_type, Unk941534, Unk941538, Unk94153c, a, &delta,
+    NuLgtLaser(g_unk009caf2c, Unk941534, Unk941538, Unk94153c, a, &delta,
                0xff00f000, Unk941540, radius);
   } else if ((f64)qrand() > (prob - 2.5) / 2.5 * 52428.8f) {
-    NuLgtLaser(lightning_type, Unk941534, Unk941538, Unk94153c, a, &delta,
+    NuLgtLaser(g_unk009caf2c, Unk941534, Unk941538, Unk94153c, a, &delta,
                0xff00f000, Unk941540, radius);
   }
   ray = delta;

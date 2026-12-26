@@ -860,7 +860,7 @@ ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(
 // FUNCTION: LEGOBATMAN 0x00699d00
 ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
   if (data != NULL && owns_memory) {
-    free(data);
+    ::operator delete(data);
     data = NULL;
   }
 }
@@ -868,7 +868,7 @@ ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
 // FUNCTION: LEGOBATMAN 0x00699c90
 ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size,
                                                              bool owns) {
-  data = (char *)malloc(size);
+  data = (char *)::operator new(size);
   capacity = size;
   owns_memory = owns;
   length = 0;
@@ -876,7 +876,7 @@ ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size,
 
 // FUNCTION: LEGOBATMAN 0x00699d20
 char *ShaderCompilerBufferAllocator::CopyTerminated() {
-  char *copy = new char[length + 1];
+  char *copy = (char *)::operator new(length + 1);
   memcpy(copy, data, length);
   copy[length] = 0;
   return copy;
@@ -884,10 +884,10 @@ char *ShaderCompilerBufferAllocator::CopyTerminated() {
 
 // FUNCTION: LEGOBATMAN 0x00699d50
 void ShaderCompilerBufferAllocator::Resize(i32 size) {
-  char *memory = new char[size];
+  char *memory = (char *)::operator new(size);
   i32 copied = length < size ? length : size;
   memcpy(memory, data, copied);
-  delete[] data;
+  ::operator delete(data);
   data = memory;
   capacity = size;
   if (length > size) {

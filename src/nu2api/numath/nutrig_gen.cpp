@@ -47,6 +47,9 @@ static f32 NuSinApprox3(i32 angle) {
   return x + term3 + term5 + term7 + term9;
 }
 
+// FUNCTION: LEGOBATMAN 0x0068f560
+f32 Unk_0068f560(i32 angle) { return NuSinApprox(angle); }
+
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0068f570
 extern "C" f32 NuCosApprox2(i32 angle) { return NuSinApprox3(angle + 0x4000); }

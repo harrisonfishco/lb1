@@ -867,15 +867,16 @@ void edanimParticleCreate(NUVEC *position) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009f7a10
+extern i32 g_unk009f7a10[8];
+
 // FUNCTION: LEGOBATMAN 0x00560c30
-extern "C" void edanimStopPage(i32 page) { ((i32 *)0x9f7a10)[page] = 0; }
+extern "C" void edanimStopPage(i32 page) { g_unk009f7a10[page] = 0; }
 
 // GLOBAL: LEGOBATMAN 0x00a28ab8
 extern i32 g_unk00a28ab8[8];
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
 extern i32 g_unk00a0f8cc[8];
-// GLOBAL: LEGOBATMAN 0x009f7a10
-extern i32 g_unk009f7a10[8];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga legoapi/render/core/gameliball.cpp
@@ -902,7 +903,7 @@ struct EdSlotAt561450 {
   i32 id;
   char pad4[0x2d4 - 4];
 };
-extern EdSlotAt561450 g_slots9f7aa0[];
+extern EdSlotAt561450 g_slots9f7aa0[64];
 // GLOBAL: LEGOBATMAN 0x00a0f878
 extern i32 g_unk00a0f878;
 // GLOBAL: LEGOBATMAN 0x00a28cec
@@ -915,7 +916,7 @@ void EdResetPages(void) {
   do {
     s->id = -1;
     s++;
-  } while ((int)s < 0xa02fa0);
+  } while ((int)s < (int)&g_slots9f7aa0[64]);
   g_unk00a0f878 = 0;
   g_unk00a28cec = 0;
   g_unk00a28ab8[0] = 0;

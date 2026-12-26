@@ -30,6 +30,27 @@ struct NuPostFilterGen {
   i32 program;  // 0x08
 };
 
+struct NuMainFilterGen : NuPostFilterGen {
+  virtual void destroyResources();
+};
+
+struct NuMainFilter : NuMainFilterGen {
+  virtual void destroyResources();
+};
+
+struct NuDeferredFilterGen : NuPostFilterGen {
+  virtual void destroyTextureResources();
+};
+
+struct NuDeferredFilter : NuDeferredFilterGen {
+  virtual void destroyTextureResources();
+};
+
+struct NuSpeedBlurFilter : NuPostFilterGen {
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+};
+
 struct NuEdgeAAFilterGen : NuPostFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
@@ -147,6 +168,14 @@ void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b) {
   g_d3dCoreGrab.FUN_0052b470(a, x, y, z, w, b);
 }
 
+void Unk_006e40d0(...);
+
+// FUNCTION: LEGOBATMAN 0x006e8520
+void Unk_006e8520(void) { Unk_006e40d0(); }
+
+// FUNCTION: LEGOBATMAN 0x006e8530
+void Unk_006e8530(void) { Unk_006e40d0(); }
+
 struct Unk006e8540Obj {
   char pad0[0x54];
   u8 flags[1]; // 0x54
@@ -160,6 +189,9 @@ extern char NuPostFilterGen_vtable[];
 
 // FUNCTION: LEGOBATMAN 0x006e8550
 void __fastcall Unk_006e8550(void **self) { *self = NuPostFilterGen_vtable; }
+
+// FUNCTION: LEGOBATMAN 0x006e8560
+void NuMainFilter::destroyResources() { NuMainFilterGen::destroyResources(); }
 
 // FUNCTION: LEGOBATMAN 0x006e8570
 void __stdcall Unk_006e8570(int a, int b) {}
@@ -303,6 +335,11 @@ void Unk_006e87e0(bool flag) {
     g_unk029f3e88 = g_unk029dcc14;
 }
 
+// FUNCTION: LEGOBATMAN 0x006e8800
+void NuDeferredFilter::destroyTextureResources() {
+  NuDeferredFilterGen::destroyTextureResources();
+}
+
 struct Unk6e4dd0Tex {
   PC_SURFACE_OBJ *a;
   u16 w;
@@ -382,10 +419,10 @@ void Unk6e8810Obj::FUN_006e8810(i32, i32) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8c80
-void __stdcall Unk_006e8c80(int, int) {}
+void NuSpeedBlurFilter::initTextureResources(i32 width, i32 height) {}
 
 // FUNCTION: LEGOBATMAN 0x006e8c90
-void Unk_006e8c90(void) {}
+void NuSpeedBlurFilter::destroyTextureResources() {}
 
 // FUNCTION: LEGOBATMAN 0x006e8ca0
 void __stdcall Unk_006e8ca0(int, int) {}

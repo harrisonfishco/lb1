@@ -8057,8 +8057,10 @@ f32 Condition_EitherPlayerLocatorRangeXZ(AISYS_s *sys,
   return 1.0e9f;
 }
 
+// The game's own copy; the AI library's is in gameapi/ai/aisys/AIBugPit.cpp.
 // FUNCTION: LEGOBATMAN 0x0044ec00
-void *Condition_LocatorRangeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
+void *Batman_Condition_LocatorRangeInit(AISYS_s *sys, char *arg,
+                                        AISCRIPT_s *script) {
   return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
 }
 
