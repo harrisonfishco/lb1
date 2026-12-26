@@ -203,7 +203,7 @@ struct Unk0051e910 {
 // GLOBAL: LEGOBATMAN 0x009d10e8
 extern PcWindowCallback g_pcWindowCallbacks[];
 // GLOBAL: LEGOBATMAN 0x009d137c
-extern i32 g_pcWindowCallbackCount;
+i32 g_pcWindowCallbackCount;
 // GLOBAL: LEGOBATMAN 0x00ad31bc
 extern i32 g_unk00ad31bc;
 // GLOBAL: LEGOBATMAN 0x0094d3a0

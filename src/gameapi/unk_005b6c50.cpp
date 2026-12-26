@@ -1402,7 +1402,7 @@ struct GizForceBoltSys {
 // GLOBAL: LEGOBATMAN 0x00962094
 extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x009ca8c4
-extern LEVELDATA_s *g_unk009ca8c4;
+LEVELDATA_s *g_unk009ca8c4;
 extern WORLDINFO_s *WORLD;
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
@@ -1601,7 +1601,7 @@ struct Unk5b9aaObj {
 extern WORLDINFO_s *WORLD;
 extern i16 g_unk0096193c;
 extern i32 g_unk00aca58c;
-extern u8 g_unk00ab0648;
+u8 g_unk00ab0648;
 
 // FUNCTION: LEGOBATMAN 0x005b98a0
 i32 Unk5b98a0(void) {

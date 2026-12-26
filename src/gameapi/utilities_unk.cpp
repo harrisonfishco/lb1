@@ -1614,7 +1614,7 @@ void NuTexAnimProgReadScript(char *path, variptr_u *buffer, variptr_u end,
                              i32 fps);
 
 // GLOBAL: LEGOBATMAN 0x00a958a4
-extern variptr_u permbuffer_ptr;
+variptr_u permbuffer_ptr;
 
 // GLOBAL: LEGOBATMAN 0x00a95fec
 extern f32 DEFAULTFPS;
@@ -1824,17 +1824,17 @@ extern i32 dco_id;
 // GLOBAL: LEGOBATMAN 0x0095fd64
 extern f32 dco_reflectcoord;
 // GLOBAL: LEGOBATMAN 0x00ab0588
-extern void *dco_gcdata;
+void *dco_gcdata;
 // GLOBAL: LEGOBATMAN 0x00ab058c
 extern DcoModel *dco_cmodel;
 // GLOBAL: LEGOBATMAN 0x00ab0590
-extern i32 dco_reflectaxis;
+i32 dco_reflectaxis;
 // GLOBAL: LEGOBATMAN 0x00ab0594
-extern u16 dco_prerotatez;
+u16 dco_prerotatez;
 // GLOBAL: LEGOBATMAN 0x00ab0598
-extern i32 dco_locatorposonly;
+i32 dco_locatorposonly;
 // GLOBAL: LEGOBATMAN 0x00ab059c
-extern i32 dco_normalize;
+i32 dco_normalize;
 // GLOBAL: LEGOBATMAN 0x00ab05a0
 i32 DisguiseAdjustFn;
 // GLOBAL: LEGOBATMAN 0x00aca8dc

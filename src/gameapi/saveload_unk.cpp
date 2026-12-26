@@ -16,31 +16,31 @@ typedef void (*SAVE_VOID_FN)(void);
 // GLOBAL: LEGOBATMAN 0x0099efd4
 f32 memcard_autosavecanceldelay = 1.5f;
 // GLOBAL: LEGOBATMAN 0x00ad73d0
-extern f32 memcard_loadmessage_delay;
+f32 memcard_loadmessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73e4
-extern f32 memcard_loadresult_delay;
+f32 memcard_loadresult_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73d4
-extern f32 memcard_savemessage_delay;
+f32 memcard_savemessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73e8
-extern f32 memcard_saveresult_delay;
+f32 memcard_saveresult_delay;
 // GLOBAL: LEGOBATMAN 0x00ad7398
-extern f32 memcard_autosavepredelay;
+f32 memcard_autosavepredelay;
 // GLOBAL: LEGOBATMAN 0x00ad739c
 extern f32 memcard_autosavepostdelay;
 // GLOBAL: LEGOBATMAN 0x00ad73a0
 extern i32 memcard_autosaveinprogress;
 // GLOBAL: LEGOBATMAN 0x00ad73d8
-extern f32 memcard_formatmessage_delay;
+f32 memcard_formatmessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73ec
-extern f32 memcard_formatresult_delay;
+f32 memcard_formatresult_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73dc
 f32 memcard_createmessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73f0
 f32 memcard_createresult_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73e0
-extern f32 memcard_deletemessage_delay;
+f32 memcard_deletemessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73f4
-extern f32 memcard_deleteresult_delay;
+f32 memcard_deleteresult_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73f8
 f32 memcard_message_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73fc
@@ -52,7 +52,7 @@ i32 memcard_justformatted;
 // GLOBAL: LEGOBATMAN 0x00ad3434
 i32 saveload_autosavedisabled;
 // GLOBAL: LEGOBATMAN 0x00ad7394
-extern i32 memcard_autosavestarted;
+i32 memcard_autosavestarted;
 // GLOBAL: LEGOBATMAN 0x00ad738c
 extern i32 memcard_savefailed;
 // GLOBAL: LEGOBATMAN 0x00ad7390
@@ -129,7 +129,7 @@ extern i32 MenuA;
 // GLOBAL: LEGOBATMAN 0x0099e3c4
 extern f32 MenuTextScale;
 // GLOBAL: LEGOBATMAN 0x00ad742c
-extern i32 memcard_slotsused;
+i32 memcard_slotsused;
 // GLOBAL: LEGOBATMAN 0x00ad7350
 extern u8 MENUNORMALB;
 // GLOBAL: LEGOBATMAN 0x0099e3d0
@@ -1729,9 +1729,9 @@ extern "C" void PcQuitToWindows(void);
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 
 // GLOBAL: LEGOBATMAN 0x00ad72c0
-extern i32 MenuVideoConfirmWait;
+i32 MenuVideoConfirmWait;
 // GLOBAL: LEGOBATMAN 0x00ad72bc
-extern f32 MenuVideoConfirmDuration;
+f32 MenuVideoConfirmDuration;
 // GLOBAL: LEGOBATMAN 0x0094c0bb
 extern u8 g_unk0094c0bb;
 // GLOBAL: LEGOBATMAN 0x0094c0bc
@@ -1765,7 +1765,7 @@ struct Unk6befa0 {
   void Apply();
 };
 // GLOBAL: LEGOBATMAN 0x00ad7294
-extern Unk6befa0 g_unk00ad7294;
+Unk6befa0 g_unk00ad7294;
 
 // GLOBAL: LEGOBATMAN 0x0099e390
 extern i32 MENUSFX_MENUMOVE;
@@ -2433,7 +2433,7 @@ extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 // GLOBAL: LEGOBATMAN 0x0099eff4
 f32 SmartTextDefaultWidth = 1.5f;
 // GLOBAL: LEGOBATMAN 0x00ad697c
-extern f32 SmartTextLongestWidth;
+f32 SmartTextLongestWidth;
 
 i32 NuStrFindPosU(u8 *, i32);
 
@@ -2806,9 +2806,9 @@ void Unk_006c6420(char *text, i32 red, i32 green, i32 blue) {
 extern f32 dme_sx;
 extern f32 dme_sy;
 f32 g_unk0099e3e4 = 1.25f;
-extern i32 dme_align;
+i32 dme_align;
 extern i32 g_unk00ad6974;
-extern i32 dme_rgb;
+i32 dme_rgb;
 extern u8 MENUFLASH0R, MENUFLASH0G, MENUFLASH0B, MENUFLASH1R, MENUFLASH1G,
     MENUFLASH1B, g_unk00ad6970, g_unk00ad6971, g_unk00ad6972, MENUENTRYR,
     MENUENTRYG, MENUENTRYB;
@@ -3094,7 +3094,7 @@ extern char *apitxt_FAILEDTOLOAD;
 // GLOBAL: LEGOBATMAN 0x0099e4dc
 extern char *g_unk0099e4dc;
 // GLOBAL: LEGOBATMAN 0x00ad7334
-extern i32 g_unk00ad7334;
+i32 g_unk00ad7334;
 
 // FUNCTION: LEGOBATMAN 0x006c6fb0
 void Unk_006c6fb0(void) {

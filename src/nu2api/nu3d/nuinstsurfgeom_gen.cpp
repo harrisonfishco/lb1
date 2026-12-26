@@ -87,7 +87,7 @@ i32 PcGeometryBackendAvailable(void);
 i32 FUN_006e90b0(GeomStrip *g, i32 count);
 
 // GLOBAL: LEGOBATMAN 0x029f3ec8
-extern i32 g_unk029f3ec8;
+i32 g_unk029f3ec8;
 // GLOBAL: LEGOBATMAN 0x029f3ed4
 i32 g_unk029f3ed4;
 
@@ -216,7 +216,7 @@ i32 Unk_0070a0a0(void *key) {
 
 extern i32 NuAnimDataBitCountInitialized;
 
-extern u8 NuAnimDataBitCount[256];
+u8 NuAnimDataBitCount[256];
 
 // from saga nu2api/nu3d/nu3d_includes.cpp
 f32 nu2api_paused = 0.0f;

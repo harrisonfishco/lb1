@@ -600,7 +600,7 @@ struct Unk0040c0d0Shard {
 };
 
 // GLOBAL: LEGOBATMAN 0x0009be5dc
-extern i32 g_unk009be5dc;
+i32 g_unk009be5dc;
 u64 Cheats_CheckFlags(u64 flags);
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 flags, i32 mask);

@@ -407,7 +407,7 @@ extern IconObjTab *IconObjTabList;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern NUGSCN *IconThingsScene;
 // GLOBAL: LEGOBATMAN 0x00acb844
-extern i32 g_unk00acb844;
+i32 g_unk00acb844;
 // GLOBAL: LEGOBATMAN 0x00963cc8
 extern i32 drawcharicon_i_panel;
 // GLOBAL: LEGOBATMAN 0x009631b4

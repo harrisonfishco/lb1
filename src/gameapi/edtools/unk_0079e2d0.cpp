@@ -253,7 +253,7 @@ template <class T> void CSList<T>::InsertAfter(T *entry, T *position) {
 }
 
 // GLOBAL: LEGOBATMAN 0x02a126cd
-extern u8 g_unk02a126cd; // saga: theLevelEditor.destroying_objects
+u8 g_unk02a126cd; // saga: theLevelEditor.destroying_objects
 
 class SceneInstance : public SceneObject, public CSListLink<SceneInstance> {
 public:
@@ -1928,7 +1928,7 @@ void SplineHelper::SerialiseObject(EdStream &stream, void *object) {
 i32 SplineHelper::GetObjectCount() const { return objects.count; }
 
 // GLOBAL: LEGOBATMAN 0x02a1260c
-extern i32 g_unk02a1260c;
+i32 g_unk02a1260c;
 
 // FUNCTION: LEGOBATMAN 0x0079fd60
 void *SplineHelper::GetNextObject(void *current) {

@@ -225,7 +225,7 @@ extern nuvec_s g_unk00945394[4];
 // GLOBAL: LEGOBATMAN 0x009ce790
 static nuvec_s g_unk009ce790;
 // GLOBAL: LEGOBATMAN 0x009ce78c
-extern i32 g_unk009ce78c;
+i32 g_unk009ce78c;
 // GLOBAL: LEGOBATMAN 0x009453e8
 extern i32 g_unk009453e8;
 // GLOBAL: LEGOBATMAN 0x009453c4

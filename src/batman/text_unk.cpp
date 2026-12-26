@@ -175,7 +175,7 @@ void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
 extern variptr_u permbuffer_end;
 extern char g_unk009be490[];
 struct FRAME_PAD;
-extern FRAME_PAD **Game_NuPad;
+FRAME_PAD **Game_NuPad;
 extern i32 g_unk00a97b88[];
 extern char g_unk008511c0[];
 i32 g_unk009be48c;
@@ -193,7 +193,7 @@ extern char *g_unk00940ef4;
 extern char g_unk00940ef8[];
 struct nucamera_s;
 extern nucamera_s *pNuCam;
-extern i32 g_unk00a95fe8;
+i32 g_unk00a95fe8;
 i32 g_unk00a95fb4;
 i32 g_unk00a95fb8;
 i32 g_unk00a95fbc;
@@ -342,7 +342,7 @@ static i32 Text_MaxStrings_Overall = 0;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00a95814
-extern u32 *Text_StringBits;
+u32 *Text_StringBits;
 // GLOBAL: LEGOBATMAN 0x0095eb64
 extern char *Text_ErrString;
 
@@ -1311,7 +1311,7 @@ extern i32 g_unk00aca458;
 // GLOBAL: LEGOBATMAN 0x00acb078
 f32 g_unk00acb078;
 // GLOBAL: LEGOBATMAN 0x00acb07c
-extern f32 g_unk00acb07c;
+f32 g_unk00acb07c;
 // GLOBAL: LEGOBATMAN 0x00a96040
 extern f32 g_unk00a96040;
 // GLOBAL: LEGOBATMAN 0x00a95fd0
@@ -1323,7 +1323,7 @@ f32 g_unk00a9607c;
 
 extern i32 Paused;
 extern i32 screendump;
-extern TIMER PauseTimer;
+TIMER PauseTimer;
 extern u8 LevelTimer[];
 struct TIMER_s;
 extern TIMER_s JoinInTimer;
@@ -1344,7 +1344,7 @@ extern f32 DoubleScoreTime;
 extern f32 g_unk00a95ff0;
 extern f32 g_unk00a95ff8;
 extern i32 menu_flash;
-extern f32 g_unk00a96078;
+f32 g_unk00a96078;
 extern f32 MainRenderTargetTime;
 extern f32 MainRenderTime;
 

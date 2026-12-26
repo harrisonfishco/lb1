@@ -440,7 +440,7 @@ struct Unk534180Desc {
 // GLOBAL: LEGOBATMAN 0x0094eae0
 int g_unk0094eae0 = 1;
 // GLOBAL: LEGOBATMAN 0x009e6de4
-extern int g_nuSoundUnk009e6de4;
+int g_nuSoundUnk009e6de4;
 // GLOBAL: LEGOBATMAN 0x0090ac54
 extern Unk534180Guid g_unk0090ac54;
 extern "C" void NuFileGetAppDirectory(char *dest);

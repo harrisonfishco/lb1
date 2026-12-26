@@ -1369,11 +1369,11 @@ struct MouseSmoothView {
 
 static u8 g_unk009cff58;
 // GLOBAL: LEGOBATMAN 0x009cff5c
-extern i32 nu_keyboard_key_index;
+i32 nu_keyboard_key_index;
 extern i32 g_unk009cff60;
 // GLOBAL: LEGOBATMAN 0x009cff90
 i32 g_unk009cff90;
-extern i32 nu_keyboard_no_key_state;
+i32 nu_keyboard_no_key_state;
 
 struct RsKeyboardVt {
   char p0[0x1c];

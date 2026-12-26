@@ -387,7 +387,7 @@ struct nulstnode_s *bgGetProcActive(void);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
-extern i32 g_unk009cac28;
+i32 g_unk009cac28;
 struct StreamState00ab39d0 {
   i32 abort;            // 0x0
   f32 timer;            // 0x4
@@ -999,7 +999,7 @@ void FUN_005c9860(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cac38
-extern i32 g_unk009cac38;
+i32 g_unk009cac38;
 // GLOBAL: LEGOBATMAN 0x0096089c
 extern i32 g_unk0096089c;
 // GLOBAL: LEGOBATMAN 0x00ab39e4

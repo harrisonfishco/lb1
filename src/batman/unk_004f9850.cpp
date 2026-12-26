@@ -54,9 +54,9 @@ void Text_SetLanguage_Game(i32 language) {
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x009cd6c4
-extern i16 tNULL;
+i16 tNULL;
 // GLOBAL: LEGOBATMAN 0x009cd6c8
-extern i16 tUNKNOWN;
+i16 tUNKNOWN;
 // GLOBAL: LEGOBATMAN 0x009cd6cc
 i16 g_unk009cd6cc;
 // GLOBAL: LEGOBATMAN 0x009cd6d0

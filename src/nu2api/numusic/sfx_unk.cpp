@@ -177,7 +177,7 @@ extern u32 g_nuSoundSeed;
 // GLOBAL: LEGOBATMAN 0x009e7bd8
 extern float nusound_special_positions[3];
 // GLOBAL: LEGOBATMAN 0x00a2957c
-extern nuvec_s g_listenerLoopPosition;
+nuvec_s g_listenerLoopPosition;
 
 #define SFX_INFO(i) (((SfxPlayInfo *)g_soundInfo)[i])
 
@@ -870,7 +870,7 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
 
 // GLOBAL: LEGOBATMAN 0x00a28b40
 struct sfx_file_info_s;
-extern sfx_file_info_s *SfxFileTable;
+sfx_file_info_s *SfxFileTable;
 // GLOBAL: LEGOBATMAN 0x0095d918
 extern char g_sfxConfigFilename[];
 // GLOBAL: LEGOBATMAN 0x00a0f8f0
@@ -2594,7 +2594,7 @@ typedef struct debris_particle_chunk_s DEBRIS_PARTICLE_CHUNK;
 
 extern i32 freechunkcontrolsptr;
 
-extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
+DEBRIS_CHUNK_CONTROL **freechunkcontrols;
 
 extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
 
@@ -3125,7 +3125,7 @@ static __inline f32 DebrisFabs(f32 value) {
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-extern i32 debris_render_group;
+i32 debris_render_group;
 
 // FUNCTION: LEGOBATMAN 0x0055e560
 void SetUnk00a28cd0(i32 v) { debris_render_group = v; }

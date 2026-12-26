@@ -100,7 +100,7 @@ NUFPAR *fpars;
 char *fparbuffers;
 
 // annotated in nufpar_unk.cpp (0x00b038c0)
-extern nufpcomfn *fnInterpreterError;
+nufpcomfn *fnInterpreterError;
 
 // FUNCTION: LEGOBATMAN 0x006d3fe0
 nufpcomfn *NuFParSetInterpreterErrorHandler(nufpcomfn *fn) {

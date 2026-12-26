@@ -509,7 +509,7 @@ i32 FUN_00609660(Unk609660Src *src) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca790
-extern f32 g_unk00aca790;
+f32 g_unk00aca790;
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006096c0

@@ -69,7 +69,7 @@ struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 extern u32 LAYER_HOVERIGNORE;
-extern u32 g_unkaca1e8;
+u32 g_unkaca1e8;
 u32 g_unkaca1ec;
 struct Ent005f8b30 {
   u8 flags;
@@ -145,7 +145,7 @@ extern "C" f32 ShadRoofY;
 extern "C" nuvec_s EShadNorm;
 extern nuvec_s v010;
 extern u32 g_unk009623b4;
-extern u32 g_unk00aca1f0;
+u32 g_unk00aca1f0;
 extern i32 BonusArea;
 extern i32 g_unk00aca574;
 extern i16 temp_zrot;
@@ -888,7 +888,7 @@ void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
 extern f32 g_unk009ca98c;
 
 // GLOBAL: LEGOBATMAN 0x00aca208
-extern i32 g_unk00aca208;
+i32 g_unk00aca208;
 
 // FUNCTION: LEGOBATMAN 0x005f9f10
 i32 Unk_005f9f10(void) { return g_unk00aca208 != 0; }

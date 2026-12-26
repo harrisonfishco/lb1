@@ -218,7 +218,7 @@ extern Unk00737dc0Scene g_unk029e3dc0[];
 // GLOBAL: LEGOBATMAN 0x029df988
 extern i32 g_unk029df988;
 // GLOBAL: LEGOBATMAN 0x029de408
-extern f32 g_unk029de408;
+f32 g_unk029de408[4];
 // GLOBAL: LEGOBATMAN 0x00adf688
 extern f32 g_unk00adf688;
 // GLOBAL: LEGOBATMAN 0x00adf68c
@@ -409,7 +409,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   bool capture =
       NuPostEffectIsInitialised(0x100) && g_unk0094c0b6 && g_unk0094c0b5;
   f32 time = g_unk00adf688;
-  g_unk029de408 += time;
+  g_unk029de408[0] += time;
   g_dwa_limit = 0xef00;
   g_dwa_count = 0x800;
   Unk_006ede20();
@@ -478,7 +478,7 @@ i32 NuRndrSwapScreen(i32 mode) {
       n = 8;
     FUN_00692d50(0x4d, 0, n, nuspecial_vertex_offsets);
   }
-  FUN_00692d10(0x3e, &g_unk029de408);
+  FUN_00692d10(0x3e, g_unk029de408);
   PCDeviceResetSamplerDefaults();
 
   for (i = 0; i < g_unk029df988; i++) {

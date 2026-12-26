@@ -30,7 +30,7 @@ void Cheats_TurnOff(i32 cheat);
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0940
-extern i32 NetPaused;
+i32 NetPaused;
 
 class InteractiveDisplay;
 class InteractiveDisplayManager {
@@ -71,7 +71,7 @@ extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x00ab0948
 extern void (*PauseGame_ExtraCodeFn)(void);
 // GLOBAL: LEGOBATMAN 0x00ab0944
-extern i32 g_unk00ab0944;
+i32 g_unk00ab0944;
 
 // from saga legoapi/menus/screens/gamestructure.cpp
 // FUNCTION: LEGOBATMAN 0x005bd740
@@ -469,7 +469,7 @@ extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
 // GLOBAL: LEGOBATMAN 0x00a95880
-extern i16 *g_unk00a95880;
+i16 *g_unk00a95880;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00ad6974

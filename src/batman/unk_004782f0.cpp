@@ -430,7 +430,7 @@ extern f32 g_unk00966b50;
 // GLOBAL: LEGOBATMAN 0x009cca78
 extern f32 CoinTotalScale;
 // GLOBAL: LEGOBATMAN 0x009cd904
-extern i16 g_unk009cd904;
+i16 g_unk009cd904;
 // GLOBAL: LEGOBATMAN 0x009c61fc
 static u16 g_unk009c61fc;
 // GLOBAL: LEGOBATMAN 0x00a957f8
@@ -1362,7 +1362,7 @@ struct IconDrawName;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern char *g_unk00acb81c;
 // GLOBAL: LEGOBATMAN 0x009cd764
-extern i16 g_unk009cd764;
+i16 g_unk009cd764;
 // GLOBAL: LEGOBATMAN 0x0093d7ac
 f32 g_unk0093d7ac = 0.7f;
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
@@ -1536,7 +1536,7 @@ extern CHEATSYSTEM_s *CheatSystem;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x009cd76c
-extern i16 g_unk009cd76c;
+i16 g_unk009cd76c;
 float NuFmod(float a, float b);
 i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              f32 scale_z, u16 rotate_x, u16 rotate_y,
@@ -1673,7 +1673,7 @@ void FUN_0047c3c0(i32 unused, Unk0047c3c0Obj *obj) {
 // GLOBAL: LEGOBATMAN 0x00ad1270
 extern i32 g_unk00ad1270;
 // GLOBAL: LEGOBATMAN 0x009c6230
-extern i32 g_unk009c6230;
+i32 g_unk009c6230;
 
 // FUNCTION: LEGOBATMAN 0x0047c410
 void FUN_0047c410(Unk0047a600Stage *stage, StatusPacket64 *packet, f32 dt) {

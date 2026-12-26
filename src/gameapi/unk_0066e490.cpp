@@ -444,7 +444,7 @@ struct Unk66ebf0 {
   char pad1[8];
   u16 f2c;
 };
-extern void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32);
+void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32);
 
 // FUNCTION: LEGOBATMAN 0x0066ebf0
 i32 Plug_Plug(Unk66ebf0 *p, i32 a, i32 b) {

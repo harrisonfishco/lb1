@@ -20,7 +20,7 @@ void Unk_InlineUser_0067aeb0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 extern char *fullslotname(i32);
 
-extern i32 saveload_slotcode[6];
+i32 saveload_slotcode[6];
 
 // Defined here: PCSaveSlot only matches when the array is not extern.
 // GLOBAL: LEGOBATMAN 0x00ad33f0

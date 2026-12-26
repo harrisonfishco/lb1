@@ -672,7 +672,7 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cd74c
-extern i16 g_unk009cd74c;
+i16 g_unk009cd74c;
 // GLOBAL: LEGOBATMAN 0x009cd750
 i16 g_unk009cd750;
 // GLOBAL: LEGOBATMAN 0x009cda78

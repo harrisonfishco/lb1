@@ -1211,7 +1211,7 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca6b4
-extern i32 g_unk00aca6b4;
+i32 g_unk00aca6b4;
 // GLOBAL: LEGOBATMAN 0x00aca6b8
 i32 g_unk00aca6b8;
 

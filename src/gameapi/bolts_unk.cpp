@@ -244,9 +244,9 @@ extern bolt_s Bolt[32];
 // GLOBAL: LEGOBATMAN 0x00ac9cc0
 i32 g_unk00ac9cc0;
 // GLOBAL: LEGOBATMAN 0x00ac9cd8
-extern f32 BoltOverridePlayerSpeed;
+f32 BoltOverridePlayerSpeed;
 // GLOBAL: LEGOBATMAN 0x00ac9cdc
-extern f32 BoltOverridePlayerDuration;
+f32 BoltOverridePlayerDuration;
 
 // FUNCTION: LEGOBATMAN 0x005e7ec0
 extern "C" void Bolts_Reset() {
@@ -1608,7 +1608,7 @@ extern i32 i_temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00ab0568
 extern u16 temp_yrot;
 // GLOBAL: LEGOBATMAN 0x00ac9ccc
-extern i32 g_unk00ac9ccc;
+i32 g_unk00ac9ccc;
 i32 qrand();
 BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
                u32 hit_flags);

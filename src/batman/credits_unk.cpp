@@ -95,7 +95,7 @@ struct Unk4a64e0Entry {
   u8 b3;
 };
 extern Unk4a64e0Entry g_unk009ca018[];
-extern i32 FreePlayModelCount;
+i32 FreePlayModelCount;
 extern i16 PlayerList[8];
 
 // GLOBAL: LEGOBATMAN 0x00a958b8
@@ -230,11 +230,11 @@ extern i8 g_unk0093f550;
 // GLOBAL: LEGOBATMAN 0x0093f4f8
 extern Unk4a6580Arcade g_unk0093f4f8[];
 // GLOBAL: LEGOBATMAN 0x009ca014
-extern i32 FreePlayResidentCount;
+i32 FreePlayResidentCount;
 // GLOBAL: LEGOBATMAN 0x009ca158
-extern i32 FreePlayBonusCount;
+i32 FreePlayBonusCount;
 // GLOBAL: LEGOBATMAN 0x009ca1dc
-extern i32 g_unk009ca1dc;
+i32 g_unk009ca1dc;
 // GLOBAL: LEGOBATMAN 0x00aca554
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
@@ -901,7 +901,7 @@ i32 g_unk009ca2bc[8];
 // GLOBAL: LEGOBATMAN 0x009ca2dc
 extern i32 g_unk009ca2dc[8];
 // GLOBAL: LEGOBATMAN 0x009ca95c
-extern i32 g_unk009ca95c;
+i32 g_unk009ca95c;
 // GLOBAL: LEGOBATMAN 0x00aca82c
 extern i32 g_unk00aca82c[4];
 // GLOBAL: LEGOBATMAN 0x00aca880
@@ -1564,7 +1564,7 @@ extern APICHARACTERMODELLIST_s Area_PlayerModelList[];
 // GLOBAL: LEGOBATMAN 0x00aca270
 extern i32 Area_PlayerModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca578
-extern i32 BonusArea;
+i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x009363b0
 extern i16 g_9363b0;
 // GLOBAL: LEGOBATMAN 0x00aca5a0
@@ -1822,11 +1822,18 @@ void FUN_004a9c60(f32 a) {
 
 extern i32 g_unk009629c4;
 extern char *g_unk009c59cc;
-extern i32 g_unk00aca418, g_unk00aca420, g_unk00aca424, g_unk00aca428;
-extern i32 g_unk00aca42c, g_unk00aca430, g_unk00aca434, g_unk00aca43c;
+i32 g_unk00aca418;
+i32 g_unk00aca420;
+i32 g_unk00aca424;
+i32 g_unk00aca428;
+i32 g_unk00aca42c;
+i32 g_unk00aca430;
+i32 g_unk00aca434;
+i32 g_unk00aca43c;
 extern i32 g_unk00aca440, g_unk00aca444, g_unk00aca448, g_unk00aca44c;
 i32 g_unk00aca454;
-extern i32 g_unk00aca450, g_unk00aca458;
+i32 g_unk00aca458;
+extern i32 g_unk00aca450;
 extern i32 g_unk00ab0854, g_unk00ab086c, g_unk00acb068;
 
 // FUNCTION: LEGOBATMAN 0x004a7ad0
@@ -3484,7 +3491,7 @@ void CreditsObjRelease(CreditsObj_s *obj) {
   FUN_005edce0(obj);
 }
 
-extern i32 LSW1;
+i32 LSW1;
 i32 g_unk009c5a0c;
 extern f32 g_unk00960bc4;
 extern i32 Arcade;
@@ -3607,15 +3614,15 @@ struct IconDrawName;
 struct BGPROCREQ;
 
 // GLOBAL: LEGOBATMAN 0x009ca98c
-extern f32 g_unk009ca98c;
+f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x00aca580
-extern i32 g_unk00aca580;
+i32 g_unk00aca580;
 // GLOBAL: LEGOBATMAN 0x00aca584
-extern i32 g_unk00aca584;
+i32 g_unk00aca584;
 // GLOBAL: LEGOBATMAN 0x00aca588
-extern i32 g_unk00aca588;
+i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x00aca58c
-extern i32 g_unk00aca58c;
+i32 g_unk00aca58c;
 // GLOBAL: LEGOBATMAN 0x00aca590
 i32 g_unk00aca590;
 // GLOBAL: LEGOBATMAN 0x00aca574
@@ -3629,7 +3636,7 @@ i32 g_unk009ca994;
 // GLOBAL: LEGOBATMAN 0x009cae34
 extern i32 g_unk009cae34;
 // GLOBAL: LEGOBATMAN 0x009cb34c
-extern i32 g_unk009cb34c;
+i32 g_unk009cb34c;
 // GLOBAL: LEGOBATMAN 0x00ab0898
 extern i32 SuperStory;
 // GLOBAL: LEGOBATMAN 0x009608a8
@@ -3653,7 +3660,7 @@ extern i32 NOMUSIC;
 // GLOBAL: LEGOBATMAN 0x00a95dc0
 extern NuMusic music_man;
 // GLOBAL: LEGOBATMAN 0x00aca564
-extern Unk4a6580Area *g_unk00aca564;
+Unk4a6580Area *g_unk00aca564;
 // GLOBAL: LEGOBATMAN 0x009ca7b8
 extern Unk4a8340Level *g_unk009ca7b8;
 // GLOBAL: LEGOBATMAN 0x009ca7b0
@@ -3679,7 +3686,7 @@ f32 g_unk009ca298; // what is left of it
 // GLOBAL: LEGOBATMAN 0x00a97d4c
 extern f32 g_unk00a97d4c;
 // GLOBAL: LEGOBATMAN 0x009ca990
-extern i32 g_unk009ca990;
+i32 g_unk009ca990;
 // GLOBAL: LEGOBATMAN 0x009cd0d8
 extern f32 g_unk009cd0d8;
 // GLOBAL: LEGOBATMAN 0x0093faa0
@@ -4413,7 +4420,7 @@ i16 g_unk0093647c = -1;
 // GLOBAL: LEGOBATMAN 0x00ad12b4
 extern i32 g_unk00ad12b4;
 // GLOBAL: LEGOBATMAN 0x009c5a00
-extern i32 g_unk009c5a00;
+i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x009cced4
 extern i32 g_unk009cced4;
 // GLOBAL: LEGOBATMAN 0x00940ee4

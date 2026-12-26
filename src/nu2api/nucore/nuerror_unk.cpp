@@ -38,7 +38,7 @@ void (*nusevere_warning_handler)(char *);
 // GLOBAL: LEGOBATMAN 0x00b03c60
 void (*nudebug_handler)(char *);
 // GLOBAL: LEGOBATMAN 0x00b058b8
-extern i32 DisableDebugMsg;
+i32 DisableDebugMsg;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCore.cpp

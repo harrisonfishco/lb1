@@ -327,17 +327,17 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00acb040
 extern char Door_ExitCameraSplineName[];
 // GLOBAL: LEGOBATMAN 0x00acafd4
-extern nuvec_s Door_CutCamPos0;
+nuvec_s Door_CutCamPos0;
 // GLOBAL: LEGOBATMAN 0x00acafe8
-extern nuvec_s Door_CutCamPos1;
+nuvec_s Door_CutCamPos1;
 // GLOBAL: LEGOBATMAN 0x00acafc8
 f32 Door_CutCamWaitTime;
 // GLOBAL: LEGOBATMAN 0x00acafe4
-extern f32 Door_CutCamWait;
+f32 Door_CutCamWait;
 // GLOBAL: LEGOBATMAN 0x00acaff4
-extern f32 Door_CutCamBlendTime;
+f32 Door_CutCamBlendTime;
 // GLOBAL: LEGOBATMAN 0x00acb06c
-extern i32 Door_CutLookAtPlayers;
+i32 Door_CutLookAtPlayers;
 
 // FUNCTION: LEGOBATMAN 0x006151e0
 void Door_SetCutCam(DOOR_s *door) {
@@ -567,11 +567,11 @@ extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
 // GLOBAL: LEGOBATMAN 0x00acafd0
-extern i32 g_unk00acafd0;
+i32 g_unk00acafd0;
 // GLOBAL: LEGOBATMAN 0x00acaff8
 extern DOOR_s *g_unk00acaff8;
 // GLOBAL: LEGOBATMAN 0x00acb070
-extern i32 g_unk00acb070;
+i32 g_unk00acb070;
 // GLOBAL: LEGOBATMAN 0x00acb084
 extern DoorCallback g_unk00acb084;
 // GLOBAL: LEGOBATMAN 0x00acb7a8
@@ -1579,18 +1579,18 @@ void Minicam_CalcCamPos(void) {
 }
 
 extern i32 VehicleArea;
-extern f32 g_unk00acb688;
-extern f32 ObstacleCamEnd;
-extern f32 g_unk00acb108;
-extern f32 ObstacleCamBlendOutTime;
+f32 g_unk00acb688;
+f32 ObstacleCamEnd;
+f32 g_unk00acb108;
+f32 ObstacleCamBlendOutTime;
 // GLOBAL: LEGOBATMAN 0x00acb690
-extern f32 ObstacleCamTime;
+f32 ObstacleCamTime;
 extern i32 ObstacleCamSpl;
 extern u16 g_unk00acb10c;
-extern u8 g_unk00acb10e;
-extern nuvec_s *g_unk00acb694p;
-extern nuvec_s *g_unk00acb698p;
-extern i32 g_unk00acb68c;
+u8 g_unk00acb10e;
+nuvec_s *g_unk00acb694p;
+nuvec_s *g_unk00acb698p;
+i32 g_unk00acb68c;
 void Hint_CancelCurrent(void);
 
 // FUNCTION: LEGOBATMAN 0x006170b0
@@ -1628,7 +1628,7 @@ struct DoorCamState {
   i32 v;
 };
 DoorCamState g_unk00acb120;
-extern nuvec_s g_unk00acb670[2];
+nuvec_s g_unk00acb670[2];
 
 // FUNCTION: LEGOBATMAN 0x006171a0
 void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 target_guid,

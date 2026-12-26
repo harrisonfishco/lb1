@@ -105,9 +105,9 @@ struct Unk004e59a0Ent {
 };
 
 extern Unk004e59a0Ent *g_unk009ccd18;
-extern i32 g_unk009ccca0;
+i32 g_unk009ccca0;
 extern i32 g_unk00ab08fc;
-extern i32 COMPLETIONPOINTS;
+i32 COMPLETIONPOINTS;
 extern i32 g_unk00ab08c8;
 
 // FUNCTION: LEGOBATMAN 0x004e59a0
@@ -721,7 +721,7 @@ extern char *g_unk009c59cc;
 extern char *g_unk00acb81c;
 extern i32 g_unk00acb6c0;
 // GLOBAL: LEGOBATMAN 0x009ccbd4
-extern i32 g_unk009ccbd4;
+i32 g_unk009ccbd4;
 // GLOBAL: LEGOBATMAN 0x009ccbdc
 f32 g_unk009ccbdc;
 // GLOBAL: LEGOBATMAN 0x009ccc14
@@ -738,7 +738,7 @@ f32 g_unk009ccbd0;
 i32 g_unk009ccc30;
 extern i32 g_unk009ccca0;
 i32 g_unk00943cd4 = 128;
-extern i32 g_unk009ccce8;
+i32 g_unk009ccce8;
 extern Unk004e59a0Ent *g_unk009ccd18;
 // GLOBAL: LEGOBATMAN 0x00943ce0
 static f32 g_unk00943ce0 = 0.9f;
@@ -1167,11 +1167,12 @@ static int g_unk009ccc90 = 0;
 extern void (*g_unk009ccc18[])();
 static int g_unk009ccca4 = 0;
 static void (*g_unk009ccc88)() = 0;
-extern i32 g_unk009ccd14;
+i32 g_unk009ccd14;
 extern "C" i32 Collection_Got(i32 id);
 extern "C" i32 CheatUnlocked(i32 cheat);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
-extern f32 g_unk009cca78, g_unk009ccc28;
+f32 g_unk009ccc28;
+extern f32 g_unk009cca78;
 extern i32 g_unk00acb820, g_unk00acb6c0, g_unk009c96e4;
 extern i32 g_unk00ab08d0, g_unk00ab08f8;
 extern u32 g_unk00acb6f0[3], g_unk00acb700[3], g_unk00943dd0[3];
@@ -1340,7 +1341,9 @@ i32 GetUnk009ccbd4() { return g_unk009ccbd4; }
 i16 g_unk009cd940;
 i16 g_unk009cd944;
 i16 g_unk009cd94c;
-extern i16 g_unk009cd724, g_unk009cd948, g_unk009cd830, tUNKNOWN;
+i16 g_unk009cd724;
+i16 g_unk009cd830;
+extern i16 g_unk009cd948, tUNKNOWN;
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x004e8a50
@@ -1488,7 +1491,7 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 extern i32 g_unk009ccce8;
 static i32 g_unk009ccd30 = 0, g_unk009ccd34 = 0, g_unk009ccd38 = 0;
-extern f32 g_unk009ccbe4;
+f32 g_unk009ccbe4;
 extern char g_str00859e14[];
 
 extern "C" i32 FUN_0061d770(i32 index);
@@ -3758,7 +3761,9 @@ extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cd8f4
 i16 g_unk009cd8f4;
 // GLOBAL: LEGOBATMAN 0x009cd8f8
-extern "C" i16 g_unk009cd8f8;
+extern "C" {
+i16 g_unk009cd8f8;
+}
 // GLOBAL: LEGOBATMAN 0x009cda70
 extern "C" i16 g_unk009cda70;
 // GLOBAL: LEGOBATMAN 0x00aca818

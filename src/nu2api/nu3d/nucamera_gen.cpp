@@ -111,7 +111,7 @@ struct CamSrcView {
 };
 extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
 #include "../numath/nutrig_unk.h"
-extern NUMTX g_unk02a10b60;
+NUMTX g_unk02a10b60;
 void FUN_006922f0(NUMTX *m, NUMTX *m0);
 
 // FUNCTION: LEGOBATMAN 0x00715200

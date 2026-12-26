@@ -382,7 +382,9 @@ PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() { memset(this, 0, sizeof(*this)); }
 
 extern u32 ShaderProgramHashPC[4];
 
-extern "C" u8 NuShaderKeyHash[16];
+extern "C" {
+u8 NuShaderKeyHash[16];
+}
 
 class CRC16 {
 public:

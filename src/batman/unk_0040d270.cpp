@@ -221,7 +221,7 @@ extern i16 g_unk00936418;
 // GLOBAL: LEGOBATMAN 0x00936420
 extern i16 g_unk00936420;
 // GLOBAL: LEGOBATMAN 0x009ca814
-extern i32 g_unk009ca814;
+i32 g_unk009ca814;
 // GLOBAL: LEGOBATMAN 0x009ca870
 extern i32 g_unk009ca870;
 // GLOBAL: LEGOBATMAN 0x009ca878
@@ -1109,7 +1109,7 @@ extern GameObject_s *Player[8];
 extern GameObject_s *player;
 extern Unk40f6a0Obj *player2;
 i32 g_unk009ca7bc;
-extern i32 g_unk009ca7c0;
+i32 g_unk009ca7c0;
 extern "C" char *AISysFindArea(Unk40f6a0Sys *sys, const char *name);
 
 struct Unk40f480Sys {
@@ -1761,7 +1761,7 @@ extern char *g_unk00ab3980;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern char *g_unk00ab3984;
 // GLOBAL: LEGOBATMAN 0x009c3500
-extern f32 g_unk009c3500;
+f32 g_unk009c3500;
 // GLOBAL: LEGOBATMAN 0x009363e8
 extern u16 g_unk009363e8;
 // GLOBAL: LEGOBATMAN 0x00936438

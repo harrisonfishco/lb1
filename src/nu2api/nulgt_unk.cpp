@@ -28,13 +28,13 @@ typedef struct nulgtlaser_s { // size 0x38
 
 i32 NuLgtSeed = 12345;
 
-extern i32 NuLgtArcLaserCnt;
+i32 NuLgtArcLaserCnt;
 
 extern i32 NuLgtArcLaserFrame;
 
 NULGTLASER NuLgtLaserData[64];
 
-extern i32 NuLgtLaserCnt;
+i32 NuLgtLaserCnt;
 
 #define NUDLISTITEM_SKIP 0
 #define NUDLISTITEM_CALL 3
@@ -1579,7 +1579,7 @@ struct Unk721800Set {
   i32 *material_indices;          // 0x08
   Unk721800Set *next;             // 0x0c
 };
-extern f32 g_unk02a10c44;
+f32 g_unk02a10c44;
 f32 NuFloorF(f32 x);
 void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u, f32 v);
 
@@ -2305,11 +2305,11 @@ struct Unk00723da0Entry {
   i32 rnd;
 };
 // GLOBAL: LEGOBATMAN 0x029e6520
-extern Unk00723da0Entry g_unk029e6520[16];
+Unk00723da0Entry g_unk029e6520[16];
 extern u32 g_unk029f2d9c;
 
 // GLOBAL: LEGOBATMAN 0x029e3ad4
-extern i32 g_unk029e3ad4;
+i32 g_unk029e3ad4;
 // GLOBAL: LEGOBATMAN 0x029ee7f0
 extern i32 g_unk029ee7f0;
 // GLOBAL: LEGOBATMAN 0x029ee7f4
@@ -2651,7 +2651,7 @@ void FUN_007228d0(i32 paused) {
 // GLOBAL: LEGOBATMAN 0x009a70d0
 extern NUMTX g_unk009a70d0;
 // GLOBAL: LEGOBATMAN 0x029e6408
-extern i32 g_unk029e6408;
+i32 g_unk029e6408;
 struct Unk007233b0Slot {
   i32 material;
   f32 u0, v0, u1, v1;
@@ -3541,7 +3541,7 @@ extern u32 g_unk029f463c;
 // GLOBAL: LEGOBATMAN 0x029f1968
 extern NUVEC g_unk029f1968[8];
 // GLOBAL: LEGOBATMAN 0x029f2b14
-extern i32 g_unk029f2b14;
+i32 g_unk029f2b14;
 
 static f32 Unk726b80Fdiv(f32 a, f32 b) {
   if (a == 0.0f || b == 0.0f)

@@ -569,7 +569,7 @@ static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5e0970Obj *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ac7468
-extern i32 g_unk00ac7468;
+i32 g_unk00ac7468;
 struct Unk5e09e0Obj {
   char pad0[0x1fc];
   u32 f1fc;

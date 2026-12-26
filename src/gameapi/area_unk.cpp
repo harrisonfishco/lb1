@@ -217,9 +217,9 @@ struct WORLDINFO_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca1dc
-extern i32 part_debris_count;
+i32 part_debris_count;
 // GLOBAL: LEGOBATMAN 0x00aca1e0
-extern char **PDebNameList;
+char **PDebNameList;
 
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
@@ -621,7 +621,7 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
 
 extern nuvec_s g_unk009c59e4;
 extern f32 g_unk009622fc;
-extern f32 brickimpactwait;
+f32 brickimpactwait;
 void KillPart(PART_s *part, i32 reason);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 i32 FUN_0073c990(f32 v);
@@ -1425,13 +1425,13 @@ void *Mission_Active(void *ms);
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern void *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00acb7e4
-extern i32 g_unk00acb7e4;
+i32 g_unk00acb7e4;
 // GLOBAL: LEGOBATMAN 0x00a95900
-extern i32 AreaMusic;
+i32 AreaMusic;
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00aca270
-extern i32 Area_PlayerModelCount;
+i32 Area_PlayerModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca274
 extern i16 Area_PlayerIDList[];
 // GLOBAL: LEGOBATMAN 0x00aca288
@@ -1449,7 +1449,7 @@ i32 Area_MissionModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca210
 extern AreaLevelLoad LevelLoad[];
 // GLOBAL: LEGOBATMAN 0x00aca480
-extern i32 LevelLoadCount;
+i32 LevelLoadCount;
 
 // FUNCTION: LEGOBATMAN 0x005fb430
 void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {

@@ -135,7 +135,7 @@ BlackCrossFade g_unk0095f920;
 u8 ScreenGrabNeeded;
 
 // GLOBAL: LEGOBATMAN 0x00a97c54
-extern f32 MainRenderTime;
+f32 MainRenderTime;
 // GLOBAL: LEGOBATMAN 0x00a97bfc
 static numtl_s *pause_rndr_mtl;
 // GLOBAL: LEGOBATMAN 0x00a97db0
@@ -221,7 +221,7 @@ void FadeLoop_DrawObj(float alpha) {
 
 void NuGScnUpdate(void *scene, f32 delta);
 
-extern NUGSCN_s *backdrop_scene;
+NUGSCN_s *backdrop_scene;
 
 // GLOBAL: LEGOBATMAN 0x00a97cfc
 f32 g_backdropColourTarget0;
@@ -308,15 +308,15 @@ void BackDrop_ClearColourTargets(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a97d10
-extern f32 g_unk00a97d10;
+f32 g_unk00a97d10;
 // GLOBAL: LEGOBATMAN 0x00a97d14
-extern f32 g_unk00a97d14;
+f32 g_unk00a97d14;
 // GLOBAL: LEGOBATMAN 0x00a97d18
-extern f32 g_unk00a97d18;
+f32 g_unk00a97d18;
 // GLOBAL: LEGOBATMAN 0x00a97d1c
-extern f32 g_unk00a97d1c;
+f32 g_unk00a97d1c;
 // GLOBAL: LEGOBATMAN 0x00a97d20
-extern f32 g_unk00a97d20;
+f32 g_unk00a97d20;
 // GLOBAL: LEGOBATMAN 0x0095f83c
 extern f32 g_unk0095f83c;
 // GLOBAL: LEGOBATMAN 0x00a97d24
@@ -339,7 +339,7 @@ void BackDrop_ResetColours(void) {
   g_backdropColourBlend = 0.0f;
 }
 
-extern i32 g_unk00a97d28;
+i32 g_unk00a97d28;
 extern f32 FRAMETIME;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 #define RenderBackdropBlack g_unk00a97d28
@@ -412,7 +412,7 @@ void BackDrop_UpdateColours(i32 instant) {
   }
 }
 
-extern nuhspecial_s RenderBackdropSpecials[4];
+nuhspecial_s RenderBackdropSpecials[4];
 NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
 int NuSpecialFind(NUGSCN *scene, nuhspecial_s *out, char *name, int flag);
 
@@ -651,7 +651,7 @@ static GameFog_unk GameFogNew;
 // GLOBAL: LEGOBATMAN 0x00a97ca0
 GameFog_unk GameFog;
 // GLOBAL: LEGOBATMAN 0x00a97c40
-extern f32 dof_fstop;
+f32 dof_fstop;
 // GLOBAL: LEGOBATMAN 0x0095f840
 static f32 GameFogDefaultFStop = 22.0f;
 extern struct nucamera_s *pNuCam;
@@ -1032,7 +1032,7 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 i32 g_unk00a97d58;
-extern i32 g_unk00a97d34;
+i32 g_unk00a97d34;
 
 extern "C" i32 FUN_0073c990(f32 v);
 struct Unk5a5330Flags {
@@ -1341,7 +1341,7 @@ void BackDrop_Draw(f32, i32);
 void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour,
                      f32 alpha);
 
-extern i32 back_rgba[2];
+i32 back_rgba[2];
 
 void NuCameraSet(NUCAMERA *camera);
 
@@ -1367,7 +1367,7 @@ extern i32 g_unk00a97d34; // pause_rndr_on
 // GLOBAL: LEGOBATMAN 0x00a97d58
 extern i32 g_unk00a97d58; // pause_rt
 // GLOBAL: LEGOBATMAN 0x00a97d5c
-extern i32 g_unk00a97d5c; // LevelCompletionFallbackFlagPC
+i32 g_unk00a97d5c; // LevelCompletionFallbackFlagPC
 // GLOBAL: LEGOBATMAN 0x00a97d54
 i32 g_unk00a97d54; // old_pause_state
 // GLOBAL: LEGOBATMAN 0x00a97d30
@@ -1603,7 +1603,7 @@ extern "C" void NoRender(void) {
   NuRndrEndScene();
 }
 
-extern i32 g_unk00a97d3c;
+i32 g_unk00a97d3c;
 extern i32 g_unk00a97d9c;
 extern NUMTX numtx_identity;
 void NuFrameBegin(void);

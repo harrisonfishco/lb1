@@ -2933,15 +2933,15 @@ void *g_Defrag_ad7508;
 // GLOBAL: LEGOBATMAN 0x00ad7524
 void *g_Defrag_ad7524;
 // GLOBAL: LEGOBATMAN 0x00ad7528
-extern void *g_Defrag_ad7528;
+void *g_Defrag_ad7528;
 // GLOBAL: LEGOBATMAN 0x00ad752c
-extern void *g_Defrag_ad752c;
+void *g_Defrag_ad752c;
 // GLOBAL: LEGOBATMAN 0x00ad7530
-extern INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *);
+INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *);
 // GLOBAL: LEGOBATMAN 0x00ad7538
 CUT_CLEANUP_ENTRY *g_Defrag_ad7538;
 // GLOBAL: LEGOBATMAN 0x00ad75d8
-extern i32 g_Defrag_ad75d8;
+i32 g_Defrag_ad75d8;
 // GLOBAL: LEGOBATMAN 0x00ad74f8
 extern INSTNUGCUTSCENE *(*g_Defrag_ad74f8)(void *, CUT_SCENE_LOAD *, VARIPTR *);
 // GLOBAL: LEGOBATMAN 0x00ad753c
@@ -4360,7 +4360,7 @@ extern INSTNUGCUTSCENE *g_unk00ad74d0;
 // GLOBAL: LEGOBATMAN 0x00ad7534
 extern INSTNUGCUTSCENE *g_unk00ad7534;
 // GLOBAL: LEGOBATMAN 0x00ad75f0
-extern numtx_s g_unk00ad75f0;
+numtx_s g_unk00ad75f0;
 
 // FUNCTION: LEGOBATMAN 0x006ceef0
 struct instnugcutscene_s *FUN_006ceef0(void *asset, i32 a, i32 b, char *name,
@@ -4820,7 +4820,7 @@ void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
 // GLOBAL: LEGOBATMAN 0x00ad7490
 extern numtx_s g_unk00ad7490;
 // GLOBAL: LEGOBATMAN 0x00ad7510
-extern nuvec_s g_unk00ad7510;
+nuvec_s g_unk00ad7510;
 // GLOBAL: LEGOBATMAN 0x00ad7554
 extern u8 g_unk00ad7554;
 // GLOBAL: LEGOBATMAN 0x00ad7555

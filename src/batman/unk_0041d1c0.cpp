@@ -399,7 +399,7 @@ void DeactivateGameObject(GameObject_s *obj) {
     obj->b3ce = 4;
   }
 }
-extern i32 FreePlay;
+i32 FreePlay;
 
 // FUNCTION: LEGOBATMAN 0x0041e050
 void DeactivateCharacter(char *name) {
@@ -448,7 +448,7 @@ struct Unk0041e150Rec {
   u32 i;
 };
 // GLOBAL: LEGOBATMAN 0x009c5974
-extern i32 g_unk009c5974;
+i32 g_unk009c5974;
 // GLOBAL: LEGOBATMAN 0x009ca018
 extern u8 g_unk009ca018[];
 // GLOBAL: LEGOBATMAN 0x00ab3658
@@ -1943,7 +1943,7 @@ extern u32 LEGO_AIPATHCNX_BLOCKAGE;
 // GLOBAL: LEGOBATMAN 0x00ab080c
 extern u32 g_unk00ab080c;
 // GLOBAL: LEGOBATMAN 0x00ab0838
-extern u32 g_unk00ab0838;
+u32 g_unk00ab0838;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
 // GLOBAL: LEGOBATMAN 0x009e81c4
@@ -1973,7 +1973,7 @@ extern Unk4208f0Level *g_unk009ca870;
 // GLOBAL: LEGOBATMAN 0x009e9530
 extern "C" i16 TerrImpact;
 // GLOBAL: LEGOBATMAN 0x009cac24
-extern i32 g_unk009cac24;
+i32 g_unk009cac24;
 // GLOBAL: LEGOBATMAN 0x00936918
 i32 g_unk00936918 = 1;
 // GLOBAL: LEGOBATMAN 0x00aca580
@@ -4585,7 +4585,7 @@ struct Unk4269a0Obj {
   i16 s15b0;
 };
 // GLOBAL: LEGOBATMAN 0x009ca894
-extern i32 g_unk009ca894;
+i32 g_unk009ca894;
 // GLOBAL: LEGOBATMAN 0x009363fc
 extern i16 g_unk009363fc;
 i32 FUN_005e76b0(void *obj);
@@ -4952,7 +4952,7 @@ extern u64 CharacterMaskAll;
 // GLOBAL: LEGOBATMAN 0x00962144
 extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x009c596c
-extern f32 DEFAULT_MOVE_RANGE;
+f32 DEFAULT_MOVE_RANGE;
 void BuildObjectStateFlags(void *object);
 void ResetPlayerAI(GameObject_s *object);
 i32 CanPullLevers(i32 character_id);

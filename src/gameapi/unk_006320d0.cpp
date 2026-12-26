@@ -647,7 +647,7 @@ f32 g_unk00965200 = 0.7f;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x00acd99c
-extern f32 g_unk00acd99c;
+f32 g_unk00acd99c;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 

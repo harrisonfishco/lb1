@@ -26,7 +26,7 @@ extern EdType *g_unk009a9308;
 // GLOBAL: LEGOBATMAN 0x009a9328
 extern i32 g_unk009a9328;
 // GLOBAL: LEGOBATMAN 0x02a125fc
-extern i32 g_unk02a125fc; // a type id accepted for g_unk02a12600 (saga: VuVec)
+i32 g_unk02a125fc; // a type id accepted for g_unk02a12600 (saga: VuVec)
 // GLOBAL: LEGOBATMAN 0x02a12600
 i32 g_unk02a12600; // saga: EdType_NuVec
 
@@ -203,7 +203,7 @@ extern i32 g_unk02a125e8;
 // GLOBAL: LEGOBATMAN 0x02a125ec
 i32 g_unk02a125ec;
 // GLOBAL: LEGOBATMAN 0x02a125f0
-extern i32 g_unk02a125f0;
+i32 g_unk02a125f0;
 // GLOBAL: LEGOBATMAN 0x02a125f4
 i32 g_unk02a125f4;
 // GLOBAL: LEGOBATMAN 0x02a125f8

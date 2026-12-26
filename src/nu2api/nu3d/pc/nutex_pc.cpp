@@ -1779,7 +1779,7 @@ extern IDirect3DBaseTexture9 *g_PhongEnvTexture;
 // GLOBAL: LEGOBATMAN 0x00b0988c
 extern IDirect3DTexture9 *g_permTexture2d;
 // GLOBAL: LEGOBATMAN 0x02996568
-extern IDirect3DTexture9 *g_permGradTexture;
+IDirect3DTexture9 *g_permGradTexture;
 
 // FUNCTION: LEGOBATMAN 0x006e6250
 void Unk_006e6250(void) {}
@@ -2235,7 +2235,7 @@ WaterMaterial *g_nutex_029dcbe0;
 // GLOBAL: LEGOBATMAN 0x029dcbe4
 i32 g_nutex_029dcbe4;
 // GLOBAL: LEGOBATMAN 0x00ad31b8
-extern i32 g_unk00ad31b8;
+i32 g_unk00ad31b8;
 // GLOBAL: LEGOBATMAN 0x009a18bc
 f32 g_unk009a18bc = 0.26666668f;
 // GLOBAL: LEGOBATMAN 0x009a18c0
@@ -2451,7 +2451,7 @@ void Unk_InlineUser_006e7020(void **a, void **b, void **c) {
 }
 
 NuTexMat16 g_unk029965f8;
-extern NuTexMat16 g_unk02996118;
+NuTexMat16 g_unk02996118;
 extern u32 g_unk00ad3b80;
 extern u32 g_unk00ad3b84;
 extern u32 g_unk00ad3b88;
@@ -2464,7 +2464,7 @@ extern struct {
   void *p;
   i32 v;
 } g_unk00b09808[16];
-extern u8 g_unk02993f74;
+u8 g_unk02993f74;
 extern char g_unk012449d0[];
 
 // FUNCTION: LEGOBATMAN 0x006e7090
@@ -2716,9 +2716,9 @@ typedef struct nutexbmp_s { // size 0x24
   u32 unknown_18[3];        // 0x18
 } NUTEXBMP;
 
-extern i32 NuQFntScanY;
+i32 NuQFntScanY;
 
-extern i32 NuQFntScanX;
+i32 NuQFntScanX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 

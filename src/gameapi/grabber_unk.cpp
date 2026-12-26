@@ -119,7 +119,7 @@ struct GRABBER_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca69c
-extern GRABBER_s *Grab_grabber;
+GRABBER_s *Grab_grabber;
 
 // FUNCTION: LEGOBATMAN 0x006009e0
 void Grab_radius(NUFPAR *parser) {

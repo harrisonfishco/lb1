@@ -15,7 +15,7 @@ void Unk_InlineUser_004db8b0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 extern i32 LevelHackDataSize;
 
-extern f32 LevelHackSendTimer;
+f32 LevelHackSendTimer;
 
 extern void *LevelHackData;
 

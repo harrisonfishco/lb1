@@ -3273,7 +3273,7 @@ void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
   }
 }
 
-extern unsigned char g_dynamicLightsInit;
+unsigned char g_dynamicLightsInit;
 extern void Unk_006fceb0(void);
 
 // FUNCTION: LEGOBATMAN 0x0072afd0

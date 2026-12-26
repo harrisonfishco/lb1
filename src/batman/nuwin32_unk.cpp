@@ -21,7 +21,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern "C" void *NuDatSet(void *value);
 
 // GLOBAL: LEGOBATMAN 0x009d10cc
-extern i32 StartupDatCount;
+i32 StartupDatCount;
 // GLOBAL: LEGOBATMAN 0x009d109c
 extern void *g_nuWin32Unk009d109c[];
 
@@ -92,7 +92,7 @@ u8 g_unk009d10d0;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x009d10c8
-extern u8 g_unk009d10c8;
+u8 g_unk009d10c8;
 
 // PcWindowOptions.forceshadermodel (the struct is declared further down).
 // GLOBAL: LEGOBATMAN 0x0094c0c0
@@ -269,7 +269,7 @@ extern "C" void NuWin32SetDFS(i32 index) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d1354
-extern i32 g_nuWin32Unk009d1354; // launched from Media Center
+i32 g_nuWin32Unk009d1354; // launched from Media Center
 
 // GLOBAL: LEGOBATMAN 0x02a1a000
 extern HWND g_nuPCWindow;
@@ -574,7 +574,7 @@ u8 *Unk_00527b90(void) { return g_unk009d1154; }
 void Unk_00527ba0(i32 value) { g_unk009d1370 = value; }
 
 // GLOBAL: LEGOBATMAN 0x009d1330
-extern i32 g_unk009d1330;
+i32 g_unk009d1330;
 
 // FUNCTION: LEGOBATMAN 0x00527bb0
 void Unk_00527bb0(i32 value) { g_unk009d1330 = value; }

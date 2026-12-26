@@ -145,7 +145,7 @@ typedef struct nuanimbuff_s {
 // GLOBAL: LEGOBATMAN 0x029f3ef8
 struct ANI3_BUFFER;
 // GLOBAL: LEGOBATMAN 0x029f3ef8
-extern ANI3_BUFFER *globalbuffer;
+ANI3_BUFFER *globalbuffer;
 
 extern "C" void *NuScratchAlloc32(int size);
 extern "C" void NuScratchRelease(void);
@@ -173,7 +173,7 @@ typedef i32 NUANG;
 void GameObjectOrigin(GameObject_s *object);
 
 // GLOBAL: LEGOBATMAN 0x029f3ee8
-extern i32 MaxAnimJoints;
+i32 MaxAnimJoints;
 
 #include "nuhgobj_unk.h"
 
@@ -301,7 +301,7 @@ void NuAnimBuffDestroyScratch(NUANIMBUFF *buffer) {
 extern unsigned char ForceEulerToQuat;
 
 // GLOBAL: LEGOBATMAN 0x029f3f00
-extern int NumQuatPushes;
+int NumQuatPushes;
 
 // GLOBAL: LEGOBATMAN 0x029ee7a0
 extern unsigned char QuatPushes[4];
@@ -4425,13 +4425,13 @@ extern NUMTX g_unk029f19d8;
 // GLOBAL: LEGOBATMAN 0x029f3394
 extern NUMTX g_unk029f3394;
 // GLOBAL: LEGOBATMAN 0x029f3fb0
-extern i32 g_unk029f3fb0;
+i32 g_unk029f3fb0;
 // GLOBAL: LEGOBATMAN 0x029f3fbc
 i32 g_unk029f3fbc;
 // GLOBAL: LEGOBATMAN 0x029f3fc0
 i32 g_unk029f3fc0;
 // GLOBAL: LEGOBATMAN 0x029f3414
-extern f32 zy;
+f32 zy;
 // GLOBAL: LEGOBATMAN 0x029e640c
 extern f32 zx;
 // GLOBAL: LEGOBATMAN 0x029e3c6c

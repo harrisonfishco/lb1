@@ -484,7 +484,7 @@ extern i32 g_unk00960474;
 // GLOBAL: LEGOBATMAN 0x0096058c
 extern i32 g_unk0096058c;
 // GLOBAL: LEGOBATMAN 0x00ac74fc
-extern u16 g_unk00ac74fc;
+u16 g_unk00ac74fc;
 
 // FUNCTION: LEGOBATMAN 0x005e5850
 void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {

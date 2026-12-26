@@ -306,7 +306,7 @@ struct AICHARMODEL_s {
 // Per-creature defaults (0xa8 bytes), indexed by AIPACKET_s::origin_index.
 
 // GLOBAL: LEGOBATMAN 0x00ad435c
-extern NULISTHDR global_aiscripts;
+NULISTHDR global_aiscripts;
 
 // FUNCTION: LEGOBATMAN 0x006a19a0
 AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default,
@@ -698,7 +698,7 @@ NUFPAR *NuFParOpen(i32 file);
 NUFPAR *NuFParCreate(char *filename);
 
 // GLOBAL: LEGOBATMAN 0x00ad68dc
-extern i32 ai_onlyusepackfile;
+i32 ai_onlyusepackfile;
 
 void NuFParPopCom(NUFPAR *parser);
 
@@ -3100,7 +3100,7 @@ i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
 u8 (*SpecialRouteCharacterTypeIDFn)(char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ad4380
-extern i32 g_ad4380;
+i32 g_ad4380;
 // GLOBAL: LEGOBATMAN 0x00ad4394
 extern i32 g_unk00ad4394;
 // GLOBAL: LEGOBATMAN 0x00ad4398
@@ -8197,7 +8197,7 @@ extern "C" i32 AiSysIsCurrentPlatform(char *name) {
 
 extern "C" i32 NewShadowOnPlatform(void);
 
-extern i32 geom;
+i32 geom;
 
 i32 g_unk00ad6954;
 i32 g_unk00ad6958;
@@ -11140,9 +11140,9 @@ extern i8 AiLoadMinimumRespawnCount;
 // GLOBAL: LEGOBATMAN 0x00ad52cd
 extern i8 AiLoadMaximumRespawnCount;
 // GLOBAL: LEGOBATMAN 0x00ad68d0
-extern f32 AiLoadMinimumRespawnTime;
+f32 AiLoadMinimumRespawnTime;
 // GLOBAL: LEGOBATMAN 0x00ad68d4
-extern f32 AiLoadMaximumRespawnTime;
+f32 AiLoadMaximumRespawnTime;
 // GLOBAL: LEGOBATMAN 0x00ad68d8
 f32 AiLoadStartStagger;
 // GLOBAL: LEGOBATMAN 0x00ad68f0

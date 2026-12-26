@@ -362,7 +362,7 @@ struct StatusPacket64 {
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
 void ReCalculateCompletionPoints(void);
 // GLOBAL: LEGOBATMAN 0x00ad1884
-extern i32 g_unk00ad1884;
+i32 g_unk00ad1884;
 
 static inline void StatusStage_Reset64(StatusStage64 *stage) {
   if (stage != 0) {
@@ -465,8 +465,9 @@ __declspec(noinline) void Unk_PushPair(char *obj, i32 a, i32 b) {
 }
 
 extern const f32 g_unk00966b48, g_unk00966b4c;
-extern int g_unk00ad1274;
-extern f32 g_unk00ad1278, g_unk00ad1280;
+int g_unk00ad1274;
+f32 g_unk00ad1278;
+f32 g_unk00ad1280;
 
 struct Unk0064d220Obj {
   int f0, f4, f8;
@@ -732,14 +733,14 @@ extern i16 *g_unk00a9585c;
 extern i32 g_unk00aca420;
 extern i32 hub_from_superstory;
 extern i32 hub_startoutsidebonusdoor_area;
-extern i32 g_unk00ad12b4;
+i32 g_unk00ad12b4;
 extern u8 *g_unk00ad1164;
-extern i32 g_unk00ad15ac;
+i32 g_unk00ad15ac;
 extern u8 *g_unk00ad1160;
 extern u8 *g_unk00ad115c;
 // GLOBAL: LEGOBATMAN 0x00ad1a0c
 i16 *g_unk00ad1a0c;
-extern i32 g_unk00ad1270;
+i32 g_unk00ad1270;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)ADataList)[i])
 #define STATUS_EPISODE(i) (((StatusEpisode64d2c0 *)g_unk00ad11c0)[i])
@@ -2008,7 +2009,7 @@ extern u8 MENUENTRYG;
 // GLOBAL: LEGOBATMAN 0x0099e3d3
 extern u8 MENUENTRYB;
 // GLOBAL: LEGOBATMAN 0x00ad12a4
-extern f32 g_unk00ad12a4;
+f32 g_unk00ad12a4;
 // GLOBAL: LEGOBATMAN 0x00966b60
 f32 g_unk00966b60 = 0.715f;
 // GLOBAL: LEGOBATMAN 0x00966b64

@@ -1152,7 +1152,7 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *, NUANIM_TIME2 *,
 static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame,
                                NUANIM_TIME2 *time);
 
-extern i32 ddmaxjoints;
+i32 ddmaxjoints;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1712,7 +1712,7 @@ extern "C" NUCAMERA CameraMtx;
 
 NUMTX debris_box_camera_cache;
 
-extern i32 NuRndrStopUpdate;
+i32 NuRndrStopUpdate;
 
 i32 g_nuTexAnmUnk009a6ea4 = 1;
 
@@ -1932,7 +1932,7 @@ struct Blk8 {
   i32 v[8];
 };
 extern Blk8 g_unk029f1920;
-extern i32 g_unk029f2b18;
+i32 g_unk029f2b18;
 extern i16 g_unk00b102e8;
 extern i32 g_unk00b10560;
 
@@ -1960,10 +1960,10 @@ void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed) {
   output->m13 = shear_x * input->m03 + input->m13 + shear_z * input->m23;
 }
 
-extern i32 g_unk029f3f84;
+i32 g_unk029f3f84;
 
 // GLOBAL: LEGOBATMAN 0x029f3f80
-extern i32 g_unk029f3f80;
+i32 g_unk029f3f80;
 
 // FUNCTION: LEGOBATMAN 0x007141a0
 i32 Unk_007141a0(void) { return g_unk029f3f80; }
@@ -2393,7 +2393,7 @@ extern "C" void NuAccumulationMotionBlurParams(i32 frames, f32 blend,
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f5c
-extern i32 motionBlurAccumActiveThisFrame;
+i32 motionBlurAccumActiveThisFrame;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714c90
@@ -2575,7 +2575,7 @@ i32 g_unk009a6ea0 = 13;
 void Unk_00714e80(i32 value) { g_unk009a6ea0 = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3f7c
-extern f32 g_unk029f3f7c;
+f32 g_unk029f3f7c;
 
 // FUNCTION: LEGOBATMAN 0x00714e90
 void Unk_00714e90(f32 value) { g_unk029f3f7c = value; }
