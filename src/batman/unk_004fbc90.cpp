@@ -406,9 +406,9 @@ struct TorpObj {
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00944ffc
-extern f32 g_unk00944ffc;
+f32 g_unk00944ffc = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00945000
-extern f32 g_unk00945000;
+f32 g_unk00945000 = 2.0f;
 
 i32 NuAngAdd(i32 a, i32 b);
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
@@ -700,7 +700,7 @@ void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 struct BoltTypeKw_s *BoltType_FindByName(char *name, struct BTWorld_s *world);
 // GLOBAL: LEGOBATMAN 0x009450dc
-extern f32 g_unk009450dc;
+f32 g_unk009450dc = 10.0f;
 
 // FUNCTION: LEGOBATMAN 0x004fd180
 void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
@@ -1001,8 +1001,12 @@ struct Unk004fdce0Bolt {
   u32 f8; // 0xf8
 };
 extern Unk004fdce0BoltSys *g_unk00962094;
-extern i32 g_unk00961c0c, g_unk00961c10, g_unk00961c38, g_unk00961c3c,
-    g_unk00961c40, g_unk00961c44;
+i32 g_unk00961c0c = -1;
+i32 g_unk00961c10 = -1;
+i32 g_unk00961c38 = -1;
+i32 g_unk00961c3c = -1;
+i32 g_unk00961c40 = -1;
+i32 g_unk00961c44 = -1;
 extern u16 g_unk009364c0, g_unk0093648c, g_unk009364c4, g_unk00936548;
 Unk004fdce0Bolt *Bolt_Add(char *owner, nuvec_s *pos, f32 *mtx, i32 type_id,
                           u32 hit_flags);
@@ -1104,7 +1108,7 @@ extern u16 g_unk009364c4;
 // GLOBAL: LEGOBATMAN 0x00936548
 extern u16 g_unk00936548;
 // GLOBAL: LEGOBATMAN 0x00961c34
-extern i32 g_unk00961c34;
+i32 g_unk00961c34 = -1;
 // GLOBAL: LEGOBATMAN 0x00961c38
 extern i32 g_unk00961c38;
 // GLOBAL: LEGOBATMAN 0x00961c3c

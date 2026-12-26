@@ -3298,9 +3298,9 @@ Cam00705500 *NuDynamicLightAlloc(void) {
 // GLOBAL: LEGOBATMAN 0x00adf718
 extern i32 g_unk00adf718;
 // GLOBAL: LEGOBATMAN 0x009a782c
-extern f32 g_unk009a782c;
+f32 g_unk009a782c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a7828
-extern f32 g_unk009a7828;
+f32 g_unk009a7828 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00898390
 extern NUMTX g_unk00898390;
 

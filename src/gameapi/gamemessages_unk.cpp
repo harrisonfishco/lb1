@@ -1206,9 +1206,9 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
 // GLOBAL: LEGOBATMAN 0x00961048
-extern f32 g_unk00961048;
+f32 g_unk00961048 = 0.010000001f;
 // GLOBAL: LEGOBATMAN 0x00961040
-extern f32 g_unk00961040;
+f32 g_unk00961040 = 0.75f;
 // GLOBAL: LEGOBATMAN 0x00960ecc
 extern i32 g_unk00960ecc;
 // GLOBAL: LEGOBATMAN 0x0099e280
@@ -1499,7 +1499,7 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
 // GLOBAL: LEGOBATMAN 0x00ad1fd4
 extern i32 g_unk00ad1fd4;
 // GLOBAL: LEGOBATMAN 0x00961044
-extern f32 g_unk00961044;
+f32 g_unk00961044 = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x005d6ac0
 void Unk_005d6ac0(void *world, Unk5d6ac0Obj *obj) {

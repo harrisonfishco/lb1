@@ -2222,7 +2222,7 @@ struct nuvtx_tc1_s {
 extern "C" void NuRndrLine3d(nuvtx_tc1_s *verts, numtl_s *material, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x0095fe40
-extern i32 g_unk0095fe40;
+i32 g_unk0095fe40 = 3;
 
 // FUNCTION: LEGOBATMAN 0x005b2600
 void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
@@ -2281,7 +2281,7 @@ extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
                             numtl_s *material, u32 colour, f32 d);
 
 // GLOBAL: LEGOBATMAN 0x0095fe44
-extern f32 g_unk0095fe44;
+f32 g_unk0095fe44 = 0.5f;
 
 // FUNCTION: LEGOBATMAN 0x005b2890
 void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,

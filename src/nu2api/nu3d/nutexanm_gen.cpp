@@ -546,7 +546,7 @@ static u32 nta_sig_on = 0;
 
 static u32 nta_sig_old = 0;
 
-extern u16 script_mask;
+u16 script_mask = 65535;
 
 static u16 nta_script_mask = 0;
 
@@ -582,7 +582,7 @@ void NuFParDestroy(nufpar_s *p); // NuFParDestroy
 // 0x006fced0: empty, but called with an argument, so a variadic static.
 static void NuDebugUnk006fced0(...) {}
 // GLOBAL: LEGOBATMAN 0x009a6e90
-extern i32 g_nuTexAnimUsePakFile;
+i32 g_nuTexAnimUsePakFile = 1;
 // GLOBAL: LEGOBATMAN 0x029f3f54
 i32 g_unk029f3f54;
 
@@ -1714,7 +1714,7 @@ NUMTX debris_box_camera_cache;
 
 extern i32 NuRndrStopUpdate;
 
-extern i32 g_nuTexAnmUnk009a6ea4;
+i32 g_nuTexAnmUnk009a6ea4 = 1;
 
 // FUNCTION: LEGOBATMAN 0x007139f0
 void SetUnk009a6ea4(i32 v) { g_nuTexAnmUnk009a6ea4 = v; }
@@ -1850,10 +1850,10 @@ extern "C" int qrand(void); // 0x0068b5b0, nu2api's own
 f32 FUN_006fd120(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x009a6e98
-extern f32 global_windspeed;
+f32 global_windspeed = 1.0f;
 
 // GLOBAL: LEGOBATMAN 0x009a6e94
-extern f32 global_windscale;
+f32 global_windscale = 1.0f;
 
 static __inline f32 Unk00713f50Phase(u32 seed) {
   return NuRandFloatSeeded(&seed) * 3.142f * 2.0;
@@ -2037,7 +2037,7 @@ struct PC_HG_SHADOW_GROUP { // size 0x10
   u8 joint_index;
 };
 // GLOBAL: LEGOBATMAN 0x009a7750
-extern i32 g_unk009a7750; // saga: PCShadowSurfaceSamplingEnabled
+i32 g_unk009a7750 = 1; // saga: PCShadowSurfaceSamplingEnabled
 i32 NuCameraClipTestExtents(NUVEC *mins, NUVEC *maxs, NUMTX *mtx, f32 r, i32 z);
 
 // FUNCTION: LEGOBATMAN 0x007143f0
@@ -2569,7 +2569,7 @@ i32 FUN_00713aa0(i32, i32, i32) { return FUN_00713a10(); }
 void Unk_00713ab0(void) { g_unk029f2b54 = 1; }
 
 // GLOBAL: LEGOBATMAN 0x009a6ea0
-extern i32 g_unk009a6ea0;
+i32 g_unk009a6ea0 = 13;
 
 // FUNCTION: LEGOBATMAN 0x00714e80
 void Unk_00714e80(i32 value) { g_unk009a6ea0 = value; }

@@ -26,7 +26,7 @@ typedef struct nulgtlaser_s { // size 0x38
   i32 seed;                   // 0x34
 } NULGTLASER;
 
-extern i32 NuLgtSeed;
+i32 NuLgtSeed = 12345;
 
 extern i32 NuLgtArcLaserCnt;
 
@@ -1766,7 +1766,7 @@ struct Unk721a80Scene {
 #include "nu3d/nuhspecial.h"
 
 // GLOBAL: LEGOBATMAN 0x009a7274
-extern i32 g_unk009a7274;
+i32 g_unk009a7274 = 1;
 
 // FUNCTION: LEGOBATMAN 0x00721a70
 void Unk_00721a70(i32 value) { g_unk009a7274 = value; }

@@ -571,7 +571,7 @@ struct Unk59f6d0Obj {
   f32 f1228;
 };
 
-extern f32 g_unk0095ed9c;
+f32 g_unk0095ed9c = 1.25f;
 extern i32 g_unk00960588;
 extern i32 g_unk00aca580;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -1326,13 +1326,13 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
 struct numtx_s;
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 // GLOBAL: LEGOBATMAN 0x0095f66c
-extern f32 GameCamShakeRadius;
+f32 GameCamShakeRadius = 0.1f;
 // GLOBAL: LEGOBATMAN 0x0095f670
-extern f32 GameCamShakeRetarget;
+f32 GameCamShakeRetarget = 0.025f;
 // GLOBAL: LEGOBATMAN 0x0095f674
-extern f32 GameCamShakeDirSeek;
+f32 GameCamShakeDirSeek = 10.0f;
 // GLOBAL: LEGOBATMAN 0x0095f678
-extern f32 GameCamShakeOffsetSeek;
+f32 GameCamShakeOffsetSeek = 2.0f;
 
 // FUNCTION: LEGOBATMAN 0x005a1fe0
 void GameCam_UpdateShake(GAMECAMERA_s *camera, f32 ambient_amount) {

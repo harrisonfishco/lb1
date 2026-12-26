@@ -738,7 +738,7 @@ extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x00960474
 extern i32 g_unk00960474;
 // GLOBAL: LEGOBATMAN 0x00960bdc
-extern f32 g_unk00960bdc;
+f32 g_unk00960bdc = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009619bc
 extern i16 g_unk009619bc;
 extern "C" f32 *AnimPlaying(void *packet, i32 animation, i32 target,
@@ -880,8 +880,8 @@ struct ClimbTypeEnt {
 };
 // GLOBAL: LEGOBATMAN 0x009623cc
 extern ClimbTypeEnt ClimbTypes[];
-extern f32 g_unk00960bc8;
-extern f32 g_unk00960bcc;
+f32 g_unk00960bc8 = 1.0f;
+f32 g_unk00960bcc = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00961a40
 extern i16 g_unk00961a40;
 void FUN_005cf890(char *obj, f32 a, i32 b);

@@ -1026,9 +1026,9 @@ inline VuVec VuVec::operator*(f32 scale) const {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a922c
-extern f32 BezierLineTolerance;
+f32 BezierLineTolerance = 0.01f;
 // GLOBAL: LEGOBATMAN 0x009a9230
-extern i32 BezierLineMaxDepth;
+i32 BezierLineMaxDepth = 2;
 // GLOBAL: LEGOBATMAN 0x02a12608
 i32 bezierline_depth;
 

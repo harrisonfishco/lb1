@@ -116,7 +116,7 @@ void *Unk_InlineUser_00415c20(void) { return (void *)FUN_00415c20; }
 // GLOBAL: LEGOBATMAN 0x009364c4
 extern u16 g_unk009364c4;
 // GLOBAL: LEGOBATMAN 0x009364c8
-extern u16 g_unk009364c8;
+u16 g_unk009364c8 = 65535;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
 

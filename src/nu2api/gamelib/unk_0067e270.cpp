@@ -2917,7 +2917,7 @@ struct SockCameraResult { // size 0x64
 };
 
 // GLOBAL: LEGOBATMAN 0x009693f4
-extern i32 LastSingleSockWeWereIn;
+i32 LastSingleSockWeWereIn = -1;
 
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x006839d0

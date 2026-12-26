@@ -109,7 +109,7 @@ void NeedScreenGrab(i32 needed);
 // GLOBAL: LEGOBATMAN 0x00acb7b8
 extern i32 CutInstEndCount;
 // GLOBAL: LEGOBATMAN 0x00963090
-extern i32 g_unk00963090;
+i32 g_unk00963090 = -1;
 
 // from saga legoapi/menus/screens/gamestructure.cpp
 // FUNCTION: LEGOBATMAN 0x005bd980
@@ -566,15 +566,15 @@ extern f32 g_unk0096549c;
 // GLOBAL: LEGOBATMAN 0x0095ed7c
 extern i32 g_unk0095ed7c;
 // GLOBAL: LEGOBATMAN 0x0095ed80
-extern i32 g_unk0095ed80;
+i32 g_unk0095ed80 = -1;
 // GLOBAL: LEGOBATMAN 0x0095ed84
 extern i32 g_unk0095ed84;
 // GLOBAL: LEGOBATMAN 0x0095ed88
-extern i32 g_unk0095ed88;
+i32 g_unk0095ed88 = -1;
 // GLOBAL: LEGOBATMAN 0x0095ed8c
 extern i32 g_unk0095ed8c;
 // GLOBAL: LEGOBATMAN 0x0095ed90
-extern i32 g_unk0095ed90;
+i32 g_unk0095ed90 = -1;
 // GLOBAL: LEGOBATMAN 0x00adf738
 extern f32 g_unk00adf738;
 

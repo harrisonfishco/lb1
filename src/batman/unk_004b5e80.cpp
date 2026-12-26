@@ -94,13 +94,13 @@ i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
 // GLOBAL: LEGOBATMAN 0x009caf2c
 extern i32 g_unk009caf2c; // another lightning_type
 // GLOBAL: LEGOBATMAN 0x00941534
-extern f32 Unk941534;
+f32 Unk941534 = 0.03f;
 // GLOBAL: LEGOBATMAN 0x00941538
-extern f32 Unk941538;
+f32 Unk941538 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x0094153c
-extern f32 Unk94153c;
+f32 Unk94153c = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00941540
-extern f32 Unk941540;
+f32 Unk941540 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 

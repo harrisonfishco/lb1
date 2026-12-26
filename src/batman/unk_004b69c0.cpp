@@ -28,8 +28,8 @@ struct MISSIONSYS {
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
 
-extern f32 MissionIconGap;  // 0x0094162c
-extern f32 MissionIconStep; // 0x00941630
+f32 MissionIconGap = 0.035f; // 0x0094162c
+f32 MissionIconStep = 0.12f; // 0x00941630
 
 static i32 MissionMenuSelection;   // 0x009cb024
 static f32 MissionIconTargetX[20]; // 0x009cafd0
@@ -281,23 +281,23 @@ extern MS_SAVE *g_unk009c59cc;
 // GLOBAL: LEGOBATMAN 0x00ab092c
 extern i32 g_unk00ab092c; // gold brick for mission
 // GLOBAL: LEGOBATMAN 0x00941624
-extern f32 MissionIconBaseSize;
+f32 MissionIconBaseSize = 0.125f;
 // GLOBAL: LEGOBATMAN 0x00941628
-extern f32 MissionIconSelectedSize;
+f32 MissionIconSelectedSize = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00941634
-extern f32 MissionIconY;
+f32 MissionIconY = -0.725f;
 // GLOBAL: LEGOBATMAN 0x00941638
-extern f32 MissionNameY;
+f32 MissionNameY = -0.525f;
 // GLOBAL: LEGOBATMAN 0x0094163c
-extern f32 MissionNameScale;
+f32 MissionNameScale = 0.625f;
 // GLOBAL: LEGOBATMAN 0x00941640
-extern f32 MissionBestBrickX;
+f32 MissionBestBrickX = -0.15f;
 // GLOBAL: LEGOBATMAN 0x00941644
-extern f32 MissionBestTimeX;
+f32 MissionBestTimeX = 0.15f;
 // GLOBAL: LEGOBATMAN 0x00941648
-extern f32 MissionBestTimeY;
+f32 MissionBestTimeY = -0.365f;
 // GLOBAL: LEGOBATMAN 0x0094164c
-extern f32 MissionBestTimeScale;
+f32 MissionBestTimeScale = 0.5f;
 // GLOBAL: LEGOBATMAN 0x0093e9e4
 extern f32 HubEpisodeTitleY;
 // GLOBAL: LEGOBATMAN 0x009437e8

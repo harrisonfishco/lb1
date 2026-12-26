@@ -1271,7 +1271,7 @@ i32 NuMusic::Voice::Play() {
 }
 
 extern const f64 g_unk00851130; // 0.0
-extern f32 g_unk0094eb90;       // PCMusicDuckOverride
+f32 g_unk0094eb90 = 1.0f;       // PCMusicDuckOverride
 void NuSound3SetStreamVolume(int which, int vol);
 
 // Voice::SetStatusFn, expanded in place where it was inlined.

@@ -242,17 +242,17 @@ struct Unk00665120Part {
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern Unk00665120Part g_unk0095e070;
 // GLOBAL: LEGOBATMAN 0x00967cf4
-extern f32 g_unk00967cf4;
+f32 g_unk00967cf4 = 5.5f;
 // GLOBAL: LEGOBATMAN 0x00967cf8
-extern f32 g_unk00967cf8;
+f32 g_unk00967cf8 = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00967cfc
-extern f32 g_unk00967cfc;
+f32 g_unk00967cfc = -9.5f;
 // GLOBAL: LEGOBATMAN 0x00967d00
-extern f32 g_unk00967d00;
+f32 g_unk00967d00 = 6.0f;
 // GLOBAL: LEGOBATMAN 0x00967d04
-extern f32 g_unk00967d04;
+f32 g_unk00967d04 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x00967d08
-extern f32 g_unk00967d08;
+f32 g_unk00967d08 = -5.0f;
 // GLOBAL: LEGOBATMAN 0x00ad10a4
 extern i32 g_unk00ad10a4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0

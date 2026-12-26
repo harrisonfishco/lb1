@@ -629,7 +629,7 @@ extern f32 g_unk0096586c;
 // GLOBAL: LEGOBATMAN 0x00965870
 extern f32 g_unk00965870;
 // GLOBAL: LEGOBATMAN 0x00965844
-extern f32 g_unk00965844;
+f32 g_unk00965844 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00ad0bb4
 f32 g_unk00ad0bb4;
 // GLOBAL: LEGOBATMAN 0x00ad0bb8
@@ -641,9 +641,9 @@ extern i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *);
 // GLOBAL: LEGOBATMAN 0x00ad0bbc
 f32 g_unk00ad0bbc;
 // GLOBAL: LEGOBATMAN 0x00965848
-extern f32 g_unk00965848;
+f32 g_unk00965848 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0096584c
-extern f32 g_unk0096584c;
+f32 g_unk0096584c = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0096583c
 extern i32 g_unk0096583c;
 // GLOBAL: LEGOBATMAN 0x009657e0
@@ -804,7 +804,7 @@ void Unk_007149e0(Unk63f0f0Block *src);
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern i32 g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x00965928
-extern u32 g_unk00965928;
+u32 g_unk00965928 = 1;
 // GLOBAL: LEGOBATMAN 0x00ad7555
 extern u8 g_unk00ad7555;
 // GLOBAL: LEGOBATMAN 0x00ad7556
@@ -824,9 +824,9 @@ extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x029f3d60
 extern f32 g_unk029f3d60;
 // GLOBAL: LEGOBATMAN 0x00965924
-extern f32 g_unk00965924;
+f32 g_unk00965924 = 0.004f;
 // GLOBAL: LEGOBATMAN 0x00965920
-extern f32 g_unk00965920;
+f32 g_unk00965920 = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00ad7568
 extern f32 g_unk00ad7568;
 // GLOBAL: LEGOBATMAN 0x00ad755c
@@ -982,15 +982,15 @@ extern nuvec_s g_unk0096592c;
 // GLOBAL: LEGOBATMAN 0x00965938
 static f32 g_unk00965938 = 5.0f;
 // GLOBAL: LEGOBATMAN 0x0096593c
-extern f32 g_unk0096593c;
+f32 g_unk0096593c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00965940
-extern f32 g_unk00965940;
+f32 g_unk00965940 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x00965944
-extern f32 g_unk00965944;
+f32 g_unk00965944 = 5.0f;
 // GLOBAL: LEGOBATMAN 0x00965948
-extern f32 g_unk00965948;
+f32 g_unk00965948 = 20.0f;
 // GLOBAL: LEGOBATMAN 0x0096594c
-extern f32 g_unk0096594c;
+f32 g_unk0096594c = -2.0f;
 // GLOBAL: LEGOBATMAN 0x00a96128
 extern nucamera_s *pNuCam;
 // GLOBAL: LEGOBATMAN 0x00ad0bd0
@@ -1529,7 +1529,7 @@ void DestroySnakeBody(LightingWorld_s *w) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00966530
-extern f32 g_unk00966530;
+f32 g_unk00966530 = 0.02f;
 i32 NuAngAdd(i32 a, i32 b);
 void FUN_006921e0(NUMTX *m, i32 *a);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
@@ -1541,11 +1541,11 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 
 // GLOBAL: LEGOBATMAN 0x00966524
-extern f32 g_unk00966524;
+f32 g_unk00966524 = 0.15f;
 // GLOBAL: LEGOBATMAN 0x00966528
-extern f32 g_unk00966528;
+f32 g_unk00966528 = 0.15f;
 // GLOBAL: LEGOBATMAN 0x0096652c
-extern f32 g_unk0096652c;
+f32 g_unk0096652c = 5.0f;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
@@ -1681,7 +1681,7 @@ PART_s *AddPart(AddPartParams *params);
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern SnakeAddPart_s Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00966534
-extern f32 g_unk00966534;
+f32 g_unk00966534 = 1.0f;
 
 // from saga-pc legoapi/snake.cpp BlowUpSnakeBody
 // FUNCTION: LEGOBATMAN 0x00641f00
@@ -1824,7 +1824,7 @@ void edppClearPage(i8);
 
 void edppStopPage(i8);
 
-extern i32 DEBPAGE_AREA;
+i32 DEBPAGE_AREA = -1;
 
 // from saga-pc legoapi/particles.cpp
 // FUNCTION: LEGOBATMAN 0x00642460

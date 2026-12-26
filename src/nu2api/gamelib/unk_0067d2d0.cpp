@@ -37,9 +37,9 @@ i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 // GLOBAL: LEGOBATMAN 0x0095dec0
 extern f32 g_debrisSetterF32;
 // GLOBAL: LEGOBATMAN 0x00969210
-extern i32 NuRainKey;
+i32 NuRainKey = -1;
 // GLOBAL: LEGOBATMAN 0x00969214
-extern i32 testrain;
+i32 testrain = 1;
 // GLOBAL: LEGOBATMAN 0x00969218
 extern NUMTX NuRainOldCameraMtx;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
@@ -202,7 +202,8 @@ done:
   NuTimeBarSlotEnd(0, 3);
 }
 
-extern f32 NuRainUVs[8];
+f32 NuRainUVs[8] = {0.7265625f, 0.171875f, 0.75f,      0.20703125f,
+                    0.75f,      0.171875f, 0.7734375f, 0.0087890625f};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c

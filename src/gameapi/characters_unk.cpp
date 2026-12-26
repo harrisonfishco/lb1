@@ -750,7 +750,7 @@ HOSEMTL_s *g_hoseMtl;
 // GLOBAL: LEGOBATMAN 0x00acb818
 HOSEMTL_s *g_hoseMtlTextured;
 // GLOBAL: LEGOBATMAN 0x00963fb4
-extern i32 g_hoseUseCharTexture;
+i32 g_hoseUseCharTexture = 1;
 
 void NuMtlUpdate(numtl_s *mtl);
 numtl_s *NuMtlCreate(i32 count);
@@ -770,7 +770,7 @@ void initHose() {
   g_hoseMtlTextured = (HOSEMTL_s *)NuMtlCreate(1);
 }
 // GLOBAL: LEGOBATMAN 0x00963fb0
-extern f32 g_unk00963fb0;
+f32 g_unk00963fb0 = 0.03f;
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
                             HOSEMTL_s *material, u32 colour, f32 d);
 

@@ -290,7 +290,7 @@ extern "C" i32 TerrainPlatId(void);
 i32 PartRayCastPlatId(void) { return TerrainPlatId(); }
 
 // GLOBAL: LEGOBATMAN 0x0095e158
-extern f32 PARTSCALEUPTIME;
+f32 PARTSCALEUPTIME = 0.5f;
 
 // from saga gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x005839c0
@@ -429,7 +429,7 @@ void FUN_00583f20(void) { partglobaltime = 0.0f; }
 extern PART_s *Part;
 extern i32 MAXPARTS;
 
-extern i32 g_unk0095e14c;
+i32 g_unk0095e14c = -1;
 
 // FUNCTION: LEGOBATMAN 0x00583f30
 void PartsClear(void) {
@@ -2243,9 +2243,9 @@ void NuMtxLookAtY(NUMTX *m, NUVEC *v);
 // GLOBAL: LEGOBATMAN 0x00a37400
 i16 g_unk00a37400[4]; // PartPlatformImpactList
 // GLOBAL: LEGOBATMAN 0x0095e150
-extern f32 g_unk0095e150; // PartCollisionInterval
+f32 g_unk0095e150 = 0.1f; // PartCollisionInterval
 // GLOBAL: LEGOBATMAN 0x0095e154
-extern f32 g_unk0095e154; // PartStopSpeedSquared
+f32 g_unk0095e154 = 0.1f; // PartStopSpeedSquared
 // GLOBAL: LEGOBATMAN 0x0095e160
 extern i32 g_unk0095e160; // PartRaycastsEnabledPrivate
 

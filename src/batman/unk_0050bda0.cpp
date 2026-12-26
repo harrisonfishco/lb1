@@ -412,9 +412,9 @@ static void SlumsB_Update(WORLDINFO_s *world_) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0094582c
-extern f32 g_unk0094582c;
+f32 g_unk0094582c = 2.5f;
 // GLOBAL: LEGOBATMAN 0x00945830
-extern f32 g_unk00945830;
+f32 g_unk00945830 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab3960

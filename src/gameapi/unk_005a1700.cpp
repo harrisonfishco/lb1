@@ -243,7 +243,7 @@ struct PlayCam {
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
 extern NUVEC PlayPlaneCorners[4];
-extern f32 PP_dist;
+f32 PP_dist = 5.0f;
 extern i32 PlayPlanesUseRenderMtx;
 extern KEEP_SCREEN_PLANE PlayPlane[6];
 

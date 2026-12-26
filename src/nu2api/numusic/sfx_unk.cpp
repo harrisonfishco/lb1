@@ -86,13 +86,13 @@ char *FUN_00558e80(i32 sfx_id) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095da18
-extern f32 g_masterVolume;
+f32 g_masterVolume = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x00558ea0
 void SetSfxGlobalF32(f32 v) { g_masterVolume = v; }
 
 // GLOBAL: LEGOBATMAN 0x0095da1c
-extern f32 g_audioFadeLevel;
+f32 g_audioFadeLevel = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x00558eb0
 f32 Unk_00558eb0(void) { return g_masterVolume; }
@@ -1026,7 +1026,7 @@ extern f32 g_unk0095da7c;
 void Unk_0055a790(f32 value) { g_unk0095da7c = value; }
 
 // GLOBAL: LEGOBATMAN 0x0095d908
-extern f32 MusicVolume;
+f32 MusicVolume = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00a28b4c
 extern i32 g_unk00a28b4c;
 void NuSound3SetStreamVolume(int which, int vol);
@@ -1045,7 +1045,7 @@ void SetMusicVolume(f32 volume) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095d90c
-extern f32 g_unk0095d90c;
+f32 g_unk0095d90c = 0.8f;
 
 // FUNCTION: LEGOBATMAN 0x0055a800
 void Unk_0055a800(f32 value) { g_unk0095d90c = value; }
@@ -2416,7 +2416,7 @@ extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
 
 i32 debris_update_this_stack;
 
-extern i32 debris_update_delay;
+i32 debris_update_delay = 3;
 
 // FUNCTION: LEGOBATMAN 0x0055d220
 void RemoveParticleChunkFromRenderStack(struct debris_render_chunk_s *chunk) {
@@ -2442,7 +2442,7 @@ void RemoveParticleChunkFromRenderStack(struct debris_render_chunk_s *chunk) {
   chunk->next = NULL;
 }
 
-extern i32 g_unk0095df3c;
+i32 g_unk0095df3c = 6;
 
 // FUNCTION: LEGOBATMAN 0x0055d280
 void SortDebrisRenderStack(void) {

@@ -407,11 +407,11 @@ struct World00656ce0 {
 World00656ce0 *WorldInfo_CurrentlyActive(void);
 
 // GLOBAL: LEGOBATMAN 0x009672e0
-extern u8 g_unk009672e0;
+u8 g_unk009672e0 = 40;
 // GLOBAL: LEGOBATMAN 0x009672e4
-extern u8 g_unk009672e4;
+u8 g_unk009672e4 = 40;
 // GLOBAL: LEGOBATMAN 0x009672e8
-extern u8 g_unk009672e8;
+u8 g_unk009672e8 = 35;
 void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
                      u32 colour, void *material);
 

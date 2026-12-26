@@ -105,7 +105,7 @@ char *NuSpecialGetName(nuhspecial_s *sp);
 i32 GetSfxId(char *name);
 
 // GLOBAL: LEGOBATMAN 0x009656e0
-extern i32 GizDigSFX_load_version;
+i32 GizDigSFX_load_version = 99999;
 // GLOBAL: LEGOBATMAN 0x00aced24
 WORLDINFO_s *GizDigSFX_worldinfo;
 // GLOBAL: LEGOBATMAN 0x00aced20
@@ -640,9 +640,9 @@ extern i32 g_unk0096663c;
 // GLOBAL: LEGOBATMAN 0x00966640
 extern i32 g_unk00966640;
 // GLOBAL: LEGOBATMAN 0x009657c0
-extern f32 g_unk009657c0;
+f32 g_unk009657c0 = 5.0f;
 // GLOBAL: LEGOBATMAN 0x009657c4
-extern f32 g_unk009657c4;
+f32 g_unk009657c4 = 25.0f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -810,9 +810,9 @@ void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
 
 // GLOBAL: LEGOBATMAN 0x00960df0
-extern i32 g_unk00960df0;
+i32 g_unk00960df0 = -1;
 // GLOBAL: LEGOBATMAN 0x00960df4
-extern i32 g_unk00960df4;
+i32 g_unk00960df4 = -1;
 
 struct HINT_s {
   i16 id; // 0x00
@@ -1178,10 +1178,10 @@ struct Unk63c870Obj {
   char pad1[0x9d0 - 0x54];
   i16 sfx;
 };
-extern i16 g_unk00961a6c;
-extern i16 g_unk00961a70;
-extern i16 g_unk00961a74;
-extern i16 g_unk00961a78;
+i16 g_unk00961a6c = -1;
+i16 g_unk00961a70 = -1;
+i16 g_unk00961a74 = -1;
+i16 g_unk00961a78 = -1;
 
 // FUNCTION: LEGOBATMAN 0x0063c870
 static void FUN_0063c870(Unk63c870Obj *o) {
@@ -1307,9 +1307,9 @@ extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0096570c
-extern f32 g_unk0096570c;
+f32 g_unk0096570c = 1.5f;
 // GLOBAL: LEGOBATMAN 0x009656d4
-extern f32 g_unk009656d4;
+f32 g_unk009656d4 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00966638
 extern i32 g_unk00966638;
 // GLOBAL: LEGOBATMAN 0x009622f4

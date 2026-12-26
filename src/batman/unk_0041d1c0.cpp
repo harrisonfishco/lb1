@@ -894,13 +894,13 @@ void FUN_0041eb50(GameObject_s *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00936908
-extern f32 g_unk00936908; // spline_seek_pos
+f32 g_unk00936908 = 10.0f; // spline_seek_pos
 // GLOBAL: LEGOBATMAN 0x0093690c
-extern f32 g_unk0093690c; // spline_seek_ang
+f32 g_unk0093690c = 10.0f; // spline_seek_ang
 // GLOBAL: LEGOBATMAN 0x00936910
-extern f32 g_unk00936910; // spline_xoffset_speed_seek
+f32 g_unk00936910 = 4.0f; // spline_xoffset_speed_seek
 // GLOBAL: LEGOBATMAN 0x00936914
-extern f32 g_unk00936914; // spline_xoffset_speed_roll
+f32 g_unk00936914 = 16384.0f; // spline_xoffset_speed_roll
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 u16 SeekRot(u16 current, u16 target, f32 rate);
@@ -1962,11 +1962,11 @@ extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00960578
 extern i32 g_unk00960578;
 // GLOBAL: LEGOBATMAN 0x00936904
-extern f32 g_unk00936904;
+f32 g_unk00936904 = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00a29568
 extern "C" i32 IgnoreWallSplines;
 // GLOBAL: LEGOBATMAN 0x0093639c
-extern f32 g_unk0093639c;
+f32 g_unk0093639c = 2.5f;
 // GLOBAL: LEGOBATMAN 0x00960584
 extern i32 g_unk00960584;
 // GLOBAL: LEGOBATMAN 0x009ca870
@@ -1976,7 +1976,7 @@ extern "C" i16 TerrImpact;
 // GLOBAL: LEGOBATMAN 0x009cac24
 extern i32 g_unk009cac24;
 // GLOBAL: LEGOBATMAN 0x00936918
-extern i32 g_unk00936918;
+i32 g_unk00936918 = 1;
 // GLOBAL: LEGOBATMAN 0x00aca580
 extern i32 g_unk00aca580;
 // GLOBAL: LEGOBATMAN 0x00acafd0
@@ -3736,7 +3736,7 @@ void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
 i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
 // GLOBAL: LEGOBATMAN 0x009363f8
-extern u16 g_unk009363f8;
+u16 g_unk009363f8 = 65535;
 // GLOBAL: LEGOBATMAN 0x009364e4
 extern u16 g_unk009364e4;
 
@@ -4186,7 +4186,7 @@ struct UnkShadowObj {
   char pad1[0x21c - 0x88];
   f32 floor_height;
 };
-extern f32 ComplexShadowBase;
+f32 ComplexShadowBase = 25.0f;
 extern i32 VehicleArea;
 void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance,
                         f32 far_distance);
@@ -4233,7 +4233,7 @@ extern i32 g_unk00a9474c;
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern u32 g_unk00a958bc;
 // GLOBAL: LEGOBATMAN 0x0093693c
-extern i32 g_unk0093693c;
+i32 g_unk0093693c = 1;
 // GLOBAL: LEGOBATMAN 0x00936940
 extern i32 g_unk00936940;
 // GLOBAL: LEGOBATMAN 0x009363ac
@@ -5695,7 +5695,7 @@ void FUN_007328a0(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
 // GLOBAL: LEGOBATMAN 0x009c5978
 i32 addcreature_override_id_check;
 // GLOBAL: LEGOBATMAN 0x009368f8
-extern f32 default_mover_extra;
+f32 default_mover_extra = 0.05f;
 GAMEPAD_s *GamePad_Allocate(void);
 void Unk4c51b0_Clear(char *object);
 void FUN_005f1380(char *o);
@@ -6185,7 +6185,7 @@ struct Unk42a440World {
   char *f2b04;
 };
 // GLOBAL: LEGOBATMAN 0x009363cc
-extern u16 g_unk009363cc;
+u16 g_unk009363cc = 65535;
 // GLOBAL: LEGOBATMAN 0x009370c0
 extern CHEAT_s g_unk009370c0;
 void *PlayerItems_CurrentItem(void *player);
@@ -6398,7 +6398,7 @@ extern u16 g_unk00936438;
 // GLOBAL: LEGOBATMAN 0x0093643c
 extern i16 g_unk0093643c;
 // GLOBAL: LEGOBATMAN 0x00936404
-extern i16 g_unk00936404;
+i16 g_unk00936404 = -1;
 
 // FUNCTION: LEGOBATMAN 0x0042ab30
 void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3) {
@@ -6504,9 +6504,9 @@ struct RemoteNumberText_unk {
 // GLOBAL: LEGOBATMAN 0x00935750
 extern RemoteNumberText_unk g_unk00935750[3];
 // GLOBAL: LEGOBATMAN 0x0093691c
-extern i32 g_unk0093691c;
+i32 g_unk0093691c = 1;
 // GLOBAL: LEGOBATMAN 0x00936920
-extern u16 g_unk00936920[6];
+u16 g_unk00936920[6] = {42323, 0, 59038, 65535, 45594, 65535};
 // GLOBAL: LEGOBATMAN 0x0093692c
 extern nuvec_s g_unk0093692c;
 // GLOBAL: LEGOBATMAN 0x00936f30

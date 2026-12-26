@@ -520,13 +520,13 @@ extern i16 LEGOACT_SUPERCARRY_FALLLAND;
 // GLOBAL: LEGOBATMAN 0x00965604
 extern f32 PUNCHGAP;
 // GLOBAL: LEGOBATMAN 0x00966724
-extern i32 SuperCarry_PutDownDrop;
+i32 SuperCarry_PutDownDrop = 1;
 // GLOBAL: LEGOBATMAN 0x00966728
-extern f32 SUPERCARRY_JUMPSPEED;
+f32 SUPERCARRY_JUMPSPEED = 1.4f;
 // GLOBAL: LEGOBATMAN 0x0096672c
-extern f32 g_unk0096672c; // boss lock-on range
+f32 g_unk0096672c = 2.0f; // boss lock-on range
 // GLOBAL: LEGOBATMAN 0x00966730
-extern f32 g_unk00966730; // boss lock-off range
+f32 g_unk00966730 = 2.5f; // boss lock-off range
 // GLOBAL: LEGOBATMAN 0x009696f0
 extern Unk642e40Mtx g_unk009696f0;
 // GLOBAL: LEGOBATMAN 0x009cb0d4
@@ -1530,9 +1530,9 @@ extern f32 g_unk0096681c;
 // GLOBAL: LEGOBATMAN 0x00966820
 extern f32 g_unk00966820;
 // GLOBAL: LEGOBATMAN 0x00966824
-extern f32 g_unk00966824;
+f32 g_unk00966824 = -1.275f;
 // GLOBAL: LEGOBATMAN 0x00966828
-extern f32 g_unk00966828;
+f32 g_unk00966828 = -1.3f;
 extern f32 g_unk0096682c;
 // GLOBAL: LEGOBATMAN 0x00966830
 extern f32 g_unk00966830;

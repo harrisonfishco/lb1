@@ -1164,7 +1164,7 @@ void ClassEditorView::Unk7969f0() {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a9224
-extern f32 g_unk009a9224;
+f32 g_unk009a9224 = 50.0f;
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC g_unk029f3d50;
 

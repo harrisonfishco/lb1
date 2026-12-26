@@ -48,8 +48,8 @@ typedef struct AREAX {
   f32 icon_scale;
 } AREAX;
 
-extern i16 g_unk009629c8;
-extern i16 g_unk009629cc;
+i16 g_unk009629c8 = 300;
+i16 g_unk009629cc = 600;
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);

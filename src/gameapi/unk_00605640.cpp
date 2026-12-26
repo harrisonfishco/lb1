@@ -592,7 +592,7 @@ static void Whipper_PlayObstacle(WhipperView *w) {
 }
 
 i32 (*g_unk00aca6bc)(i32, i32);
-extern i32 g_unk00960dec;
+i32 g_unk00960dec = -1;
 void Hint_SetComplete(i32 id);
 
 extern i16 *g_unk00962eb0;
@@ -733,21 +733,21 @@ static i32 FUN_00606520(PickView00606520 *v) {
 // GLOBAL: LEGOBATMAN 0x009619f4
 extern i16 g_unk009619f4;
 // GLOBAL: LEGOBATMAN 0x00961a08
-extern i16 g_unk00961a08;
+i16 g_unk00961a08 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a10
-extern i16 g_unk00961a10;
+i16 g_unk00961a10 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a14
-extern i16 g_unk00961a14;
+i16 g_unk00961a14 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a18
-extern i16 g_unk00961a18;
+i16 g_unk00961a18 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a2c
-extern i16 g_unk00961a2c;
+i16 g_unk00961a2c = -1;
 // GLOBAL: LEGOBATMAN 0x00961a30
-extern i16 g_unk00961a30;
+i16 g_unk00961a30 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a38
-extern i16 g_unk00961a38;
+i16 g_unk00961a38 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a3c
-extern i16 g_unk00961a3c;
+i16 g_unk00961a3c = -1;
 
 struct Unk606640Tbl {
   char pad0[0xc];
@@ -1150,9 +1150,9 @@ struct WhipPlayerObj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00960de4
-extern i32 g_unk00960de4;
+i32 g_unk00960de4 = -1;
 // GLOBAL: LEGOBATMAN 0x00960de8
-extern i32 g_unk00960de8;
+i32 g_unk00960de8 = -1;
 // FUNCTION: LEGOBATMAN 0x00606f10
 i32 FUN_00606f10(WhipTargetObj *obj) {
   if (obj->b16 != 0) {
@@ -1455,11 +1455,11 @@ extern u32 g_unk0095f730; // special button
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x009619f0
-extern i16 g_unk009619f0;
+i16 g_unk009619f0 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a28
-extern i16 g_unk00961a28;
+i16 g_unk00961a28 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a34
-extern i16 g_unk00961a34;
+i16 g_unk00961a34 = -1;
 extern nuvec_s v001;
 
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);

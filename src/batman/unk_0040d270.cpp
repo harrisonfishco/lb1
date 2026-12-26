@@ -1332,9 +1332,9 @@ void Unk0040fa30(char *obj, ADDGAMEMSG *msg, u8 alpha, f32 scale) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00935884
-extern i32 g_unk00935884;
+i32 g_unk00935884 = 1;
 // GLOBAL: LEGOBATMAN 0x00935888
-extern f32 g_unk00935888;
+f32 g_unk00935888 = 3.25f;
 // GLOBAL: LEGOBATMAN 0x00936e70
 extern char *g_unk00936e70;
 // GLOBAL: LEGOBATMAN 0x00937300
@@ -1773,7 +1773,7 @@ extern i32 g_unk009ca7cc;
 // GLOBAL: LEGOBATMAN 0x009ca80c
 extern i32 g_unk009ca80c;
 // GLOBAL: LEGOBATMAN 0x00935890
-extern f32 g_unk00935890;
+f32 g_unk00935890 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00937310
 extern CHEAT_s g_unk00937310;
 // GLOBAL: LEGOBATMAN 0x00ac7460
@@ -1791,7 +1791,7 @@ extern u32 g_unk009bf2f8[];
 // GLOBAL: LEGOBATMAN 0x009bfb38
 extern u32 g_unk009bfb38[];
 // GLOBAL: LEGOBATMAN 0x0093588c
-extern f32 g_unk0093588c;
+f32 g_unk0093588c = 3.5f;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 

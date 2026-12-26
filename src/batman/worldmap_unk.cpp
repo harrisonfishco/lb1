@@ -648,7 +648,7 @@ struct WMSquare {
   void FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha);
 };
 
-extern f32 g_unk00945f28;
+f32 g_unk00945f28 = 0.08f;
 
 // Raw view of WorldMap for the pointer-frame grid.
 struct WMGrid {
@@ -673,9 +673,9 @@ extern VuVec g_unk00945e70;
 // GLOBAL: LEGOBATMAN 0x00945e80
 extern VuVec g_unk00945e80;
 // GLOBAL: LEGOBATMAN 0x00945f2c
-extern f32 g_unk00945f2c;
+f32 g_unk00945f2c = 0.001f;
 // GLOBAL: LEGOBATMAN 0x00945f30
-extern f32 g_unk00945f30;
+f32 g_unk00945f30 = 0.035f;
 
 typedef f32(__thiscall *WMGridVFn)(void *self);
 
@@ -943,8 +943,8 @@ i32 WorldMap::IsBeaconVisible(int index) const {
   return 0;
 }
 
-extern u8 g_unk00945f61;
-extern u8 g_unk00945f62;
+u8 g_unk00945f61 = 128;
+u8 g_unk00945f62 = 32;
 char *NuIToA(i32 value, char *buffer, i32 radix);
 
 // Mac: InteractiveDisplay::MakeColour32. The material's colour scales r, g, b;

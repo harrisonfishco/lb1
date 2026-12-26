@@ -86,8 +86,8 @@ void NuQFntPrintW(VUFNT *font, u16 *text);
 void Text3DStringEncode(void *text, u16 *out);
 extern u8 g_unk00ad1a18[];
 extern vufnt_s *QFont3DZ;
-extern f32 g_unk00966b6c;
-extern f32 g_unk00966b70;
+f32 g_unk00966b6c = 350.0f;
+f32 g_unk00966b70 = 300.0f;
 extern char *Game_OptionsSave;
 
 // FUNCTION: LEGOBATMAN 0x0064c5d0
@@ -1375,7 +1375,7 @@ extern i32 g_unk00ad1274;
 // GLOBAL: LEGOBATMAN 0x00ad1280
 extern f32 g_unk00ad1280;
 // GLOBAL: LEGOBATMAN 0x00966b74
-extern f32 g_unk00966b74;
+f32 g_unk00966b74 = 0.035f;
 // GLOBAL: LEGOBATMAN 0x009cca74
 extern f32 PANEL3DMULX;
 // GLOBAL: LEGOBATMAN 0x009ccac4
@@ -1725,11 +1725,11 @@ extern i16 *g_unk00a9582c;
 // GLOBAL: LEGOBATMAN 0x00a9584c
 extern i16 *g_unk00a9584c;
 // GLOBAL: LEGOBATMAN 0x00966b80
-extern f32 g_unk00966b80;
+f32 g_unk00966b80 = -0.2f;
 // GLOBAL: LEGOBATMAN 0x00966b78
-extern f32 g_unk00966b78;
+f32 g_unk00966b78 = 0.125f;
 // GLOBAL: LEGOBATMAN 0x00966b7c
-extern f32 g_unk00966b7c;
+f32 g_unk00966b7c = 0.39f;
 // GLOBAL: LEGOBATMAN 0x00960e58
 extern i32 g_unk00960e58;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
@@ -1923,7 +1923,7 @@ void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00966b84
-extern f32 g_unk00966b84;
+f32 g_unk00966b84 = -0.5f;
 // GLOBAL: LEGOBATMAN 0x00a95848
 extern i16 *g_unk00a95848;
 // GLOBAL: LEGOBATMAN 0x00a95850
@@ -1980,9 +1980,9 @@ void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
 // GLOBAL: LEGOBATMAN 0x00a95834
 extern i16 *g_unk00a95834;
 // GLOBAL: LEGOBATMAN 0x00966b88
-extern f32 g_unk00966b88;
+f32 g_unk00966b88 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00966b8c
-extern f32 g_unk00966b8c;
+f32 g_unk00966b8c = -0.425f;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3c4
@@ -2010,17 +2010,17 @@ extern u8 MENUENTRYB;
 // GLOBAL: LEGOBATMAN 0x00ad12a4
 extern f32 g_unk00ad12a4;
 // GLOBAL: LEGOBATMAN 0x00966b60
-extern f32 g_unk00966b60;
+f32 g_unk00966b60 = 0.715f;
 // GLOBAL: LEGOBATMAN 0x00966b64
-extern f32 g_unk00966b64;
+f32 g_unk00966b64 = -0.666f;
 // GLOBAL: LEGOBATMAN 0x00966b68
-extern f32 g_unk00966b68;
+f32 g_unk00966b68 = 0.6f;
 // GLOBAL: LEGOBATMAN 0x0096772c
 extern i32 g_unk0096772c;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00966b44
-extern f32 g_unk00966b44;
+f32 g_unk00966b44 = 6.0f;
 extern f32 FadeSysFade;
 extern i32 g_unk0085ad44;
 extern i32 GAMEDEMO;

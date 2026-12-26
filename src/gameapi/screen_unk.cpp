@@ -143,9 +143,9 @@ i32 g_unk00a97db0; // screen rect x
 // GLOBAL: LEGOBATMAN 0x00a97db4
 i32 g_unk00a97db4; // screen rect y
 // GLOBAL: LEGOBATMAN 0x0095f9f8
-extern i32 g_unk0095f9f8; // screen rect width
+i32 g_unk0095f9f8 = 10240; // screen rect width
 // GLOBAL: LEGOBATMAN 0x0095f9fc
-extern i32 g_unk0095f9fc; // screen rect height
+i32 g_unk0095f9fc = 3584; // screen rect height
 
 i32 NuRndrBeginScene(i32 flags);
 char *NuVpGetCurrentViewport(void);
@@ -233,7 +233,7 @@ f32 g_backdropColourTarget3;
 // GLOBAL: LEGOBATMAN 0x00a97d0c
 f32 g_backdropColourTarget4;
 // GLOBAL: LEGOBATMAN 0x0095f838
-extern f32 g_backdropColourBlend;
+f32 g_backdropColourBlend = 24.0f;
 
 struct FADEMTL_s {
   u8 pad0[0x40];
@@ -1308,7 +1308,9 @@ void Unk_InlineUser_Hs_005a3be0(f32 *v, i32 i) {
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-extern "C" f32 ScreenPauseFadeSpeed;
+extern "C" {
+f32 ScreenPauseFadeSpeed = 2.0f;
+}
 
 extern f32 FRAMETIME;
 

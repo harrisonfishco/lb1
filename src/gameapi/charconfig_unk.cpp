@@ -562,7 +562,7 @@ i32 g_unk00acd75c;
 // GLOBAL: LEGOBATMAN 0x00acd764
 i32 g_unk00acd764;
 // GLOBAL: LEGOBATMAN 0x00963fe8
-extern i32 g_unk00963fe8;
+i32 g_unk00963fe8 = 1;
 
 // Stand-ins for the empty 0x00620780 and 0x00620790 as seen with arguments:
 // calls that survive with both arguments pushed fit an empty (...) function.
@@ -1079,7 +1079,7 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x00963fec
-extern i32 g_unk00963fec;
+i32 g_unk00963fec = -1;
 // GLOBAL: LEGOBATMAN 0x00963ff0
 extern NUFPCOMJMP g_unk00963ff0[];
 
@@ -2853,9 +2853,9 @@ extern char MiniBuffer[];
 // GLOBAL: LEGOBATMAN 0x00964030
 extern char ConfigChar_Keywords[];
 // GLOBAL: LEGOBATMAN 0x00963fc8
-extern f32 vehicle_timebase_dist[4];
+f32 vehicle_timebase_dist[4] = {50.0f, 25.0f, 0.0f, 0.0f};
 // GLOBAL: LEGOBATMAN 0x00963fd8
-extern i32 vehicle_timebase_nframes[4];
+i32 vehicle_timebase_nframes[4] = {4, 2, 0, 0};
 // GLOBAL: LEGOBATMAN 0x00acd754
 i32 g_unk00acd754;
 

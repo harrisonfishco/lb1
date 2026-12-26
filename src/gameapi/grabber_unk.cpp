@@ -1530,9 +1530,9 @@ extern i16 g_unk00961a58; // the carrying idle animation
 // GLOBAL: LEGOBATMAN 0x00961a5c
 extern i16 g_unk00961a5c; // the pickup animation
 // GLOBAL: LEGOBATMAN 0x00962db4
-extern i32 g_unk00962db4;
+i32 g_unk00962db4 = 200;
 // GLOBAL: LEGOBATMAN 0x00962db8
-extern i32 g_unk00962db8;
+i32 g_unk00962db8 = 200;
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x0095f730

@@ -86,7 +86,8 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
 void NuRndrEndScene();
 
 // GLOBAL: LEGOBATMAN 0x00968550
-extern i32 g_unk00968550[4]; // cross fade rect: x, y, width, height
+i32 g_unk00968550[4] = {-32, -12, 10260,
+                        3592}; // cross fade rect: x, y, width, height
 
 // GLOBAL: LEGOBATMAN 0x00a97cf0
 extern numtl_s *g_unk00a97cf0; // fade material
@@ -102,18 +103,18 @@ extern i32 g_unk00a97d34;
 // GLOBAL: LEGOBATMAN 0x00a97da0
 extern i32 g_unk00a97da0;
 // GLOBAL: LEGOBATMAN 0x00968494
-extern i32 FRAMES_TO_WAIT;
+i32 FRAMES_TO_WAIT = 1;
 // GLOBAL: LEGOBATMAN 0x009684a8
-extern f32 SPINFADETIME;
+f32 SPINFADETIME = 1.0f;
 
 // GLOBAL: LEGOBATMAN 0x00968498
-extern i32 g_unk00968498; // spin wipe mode
+i32 g_unk00968498 = 1; // spin wipe mode
 // GLOBAL: LEGOBATMAN 0x0096849c
-extern i32 g_unk0096849c; // spin wipe copy count
+i32 g_unk0096849c = 20; // spin wipe copy count
 // GLOBAL: LEGOBATMAN 0x009684a0
-extern f32 g_unk009684a0; // spin wipe delay between copies
+f32 g_unk009684a0 = 0.005f; // spin wipe delay between copies
 // GLOBAL: LEGOBATMAN 0x009684a4
-extern f32 g_unk009684a4; // spin wipe angle in degrees
+f32 g_unk009684a4 = 720.0f; // spin wipe angle in degrees
 
 void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material);
 

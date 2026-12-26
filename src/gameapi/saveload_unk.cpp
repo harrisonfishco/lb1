@@ -14,7 +14,7 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern i32 SAVESLOTS;
 typedef void (*SAVE_VOID_FN)(void);
 // GLOBAL: LEGOBATMAN 0x0099efd4
-extern f32 memcard_autosavecanceldelay;
+f32 memcard_autosavecanceldelay = 1.5f;
 // GLOBAL: LEGOBATMAN 0x00ad73d0
 extern f32 memcard_loadmessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73e4
@@ -627,11 +627,11 @@ i32 g_unk00ad7470;
 extern VUFNT *SmartTextFont;
 extern void *g_unk00ad7434;
 void *g_unk00ad744c;
-extern f32 g_unk0099f02c;
+f32 g_unk0099f02c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0099eff0
-extern f32 QFONTSCALEY;
+f32 QFONTSCALEY = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0099efec
-extern f32 QFONTSCALEX;
+f32 QFONTSCALEX = 1.0f;
 struct Fnt006c2370 {
   char pad0[0x14];
   f32 f14;
@@ -755,9 +755,9 @@ i32 TextPrintMode;
 // GLOBAL: LEGOBATMAN 0x00ad7464
 i32 followon_line;
 // GLOBAL: LEGOBATMAN 0x0099f024
-extern i32 Unk0099f024;
+i32 Unk0099f024 = 1;
 // GLOBAL: LEGOBATMAN 0x0099f020
-extern u32 Unk0099f020;
+u32 Unk0099f020 = 0x80808080;
 // GLOBAL: LEGOBATMAN 0x0099f070
 extern i32 Unk0099f070;
 // GLOBAL: LEGOBATMAN 0x0099f074
@@ -765,11 +765,11 @@ extern i32 g_unk0099f074;
 // GLOBAL: LEGOBATMAN 0x0099f078
 extern i32 Unk0099f078;
 // GLOBAL: LEGOBATMAN 0x0099effc
-extern u8 text_preset_r[12];
+u8 text_preset_r[12] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0, 0, 0};
 // GLOBAL: LEGOBATMAN 0x0099f008
-extern u8 text_preset_g[12];
+u8 text_preset_g[12] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0, 0, 0};
 // GLOBAL: LEGOBATMAN 0x0099f014
-extern u8 text_preset_b[12];
+u8 text_preset_b[12] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0, 0, 0};
 void NuQFntPushPrintMode(u32 mode);
 void NuQFntPopPrintMode(void);
 f32 NuQFntHeight(VUFNT *font);
@@ -1392,7 +1392,7 @@ void SetQFont2D() {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f028
-extern f32 STCOORDSCALE;
+f32 STCOORDSCALE = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x006c3950
 void SetUnk0099efec(f32 a, f32 b) {
@@ -1592,7 +1592,7 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
 numtx_s *NuCameraGetMtx(void);
 extern void *g_unk00ad7444;
-extern f32 g_unk0099eff8;
+f32 g_unk0099eff8 = 0.004f;
 
 // FUNCTION: LEGOBATMAN 0x006c3d00
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
@@ -2217,7 +2217,7 @@ extern void (*predrawfn)(MENU *menu);
 // GLOBAL: LEGOBATMAN 0x0099e3b0
 extern void (*headerdrawfn)(void);
 // GLOBAL: LEGOBATMAN 0x0099e3a0
-extern i32 g_enableButtonPrompts;
+i32 g_enableButtonPrompts = 1;
 // GLOBAL: LEGOBATMAN 0x0099e3a4
 extern f32 g_menuPromptAlphaMin;
 
@@ -2431,7 +2431,7 @@ extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                                  u8 a18);
 
 // GLOBAL: LEGOBATMAN 0x0099eff4
-extern f32 SmartTextDefaultWidth;
+f32 SmartTextDefaultWidth = 1.5f;
 // GLOBAL: LEGOBATMAN 0x00ad697c
 extern f32 SmartTextLongestWidth;
 
@@ -2805,7 +2805,7 @@ void Unk_006c6420(char *text, i32 red, i32 green, i32 blue) {
 
 extern f32 dme_sx;
 extern f32 dme_sy;
-extern f32 g_unk0099e3e4;
+f32 g_unk0099e3e4 = 1.25f;
 extern i32 dme_align;
 extern i32 g_unk00ad6974;
 extern i32 dme_rgb;

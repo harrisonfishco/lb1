@@ -357,7 +357,7 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
 
 extern "C" void *NuHwParameter33;
 
-extern i32 g_unk0094d3b0;
+i32 g_unk0094d3b0 = 1;
 extern char g_unk009d1490[];
 extern "C" __declspec(dllimport) HRESULT __stdcall
 SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);

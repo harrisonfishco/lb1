@@ -439,8 +439,8 @@ void APIObjectVelocities(GameObject_s *object) {
   }
 }
 
-extern f32 MINFORCEAPART;
-extern f32 MAXFORCEAPART;
+f32 MINFORCEAPART = 0.333f;
+f32 MAXFORCEAPART = 0.666f;
 #define U64_PAIR(x) (x)
 
 // FUNCTION: LEGOBATMAN 0x00596960
@@ -650,7 +650,7 @@ struct Unk_AIPacketObj;
 typedef Unk_AIPacketObj APIOBJECT_s;
 
 // GLOBAL: LEGOBATMAN 0x0095ea60
-extern i32 g_unk0095ea60;
+i32 g_unk0095ea60 = 1;
 // GLOBAL: LEGOBATMAN 0x00a9473c
 extern f32 (*g_unk00a9473c)(f32, f32, f32);
 
@@ -3121,15 +3121,15 @@ void (*APIObjEnableShadowMapRenderingFn)(void);
 // GLOBAL: LEGOBATMAN 0x00a94738
 extern f32 g_unk00a94738;
 // GLOBAL: LEGOBATMAN 0x0095ea48
-extern f32 g_unk0095ea48;
+f32 g_unk0095ea48 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x0095ea4c
-extern f32 g_unk0095ea4c;
+f32 g_unk0095ea4c = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0095ea50
-extern f32 g_unk0095ea50;
+f32 g_unk0095ea50 = 0.3f;
 // GLOBAL: LEGOBATMAN 0x0095ea54
-extern f32 g_unk0095ea54;
+f32 g_unk0095ea54 = 0.75f;
 // GLOBAL: LEGOBATMAN 0x0095ea58
-extern f32 g_unk0095ea58;
+f32 g_unk0095ea58 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x029f3f60
 extern i32 g_unk029f3f60;
 

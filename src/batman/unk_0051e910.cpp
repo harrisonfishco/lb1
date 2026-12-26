@@ -1292,7 +1292,7 @@ PC_DI_MOUSE_STATE *NuKeyboardOwner::PollMouse() {
 void Unk_0051ea60(void) {}
 
 // GLOBAL: LEGOBATMAN 0x0094aab8
-extern i32 g_unk0094aab8;
+i32 g_unk0094aab8 = 20;
 
 // FUNCTION: LEGOBATMAN 0x0051ea70
 i32 Unk_0051ea70(void) { return g_unk0094aab8; }
@@ -6286,7 +6286,7 @@ extern "C" void NuFileGetAppDirectory(char *dest);
 extern char g_pcConfigKeywords[];
 
 // GLOBAL: LEGOBATMAN 0x0094bb90
-extern i32 g_unk0094bb90; // config file version
+i32 g_unk0094bb90 = 2; // config file version
 
 // Writes the settings back to the config file (and the Hires registry value).
 // FUNCTION: LEGOBATMAN 0x00524330

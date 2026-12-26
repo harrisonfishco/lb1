@@ -58,8 +58,14 @@ struct CableWorldInner {
 struct Unk418870World;
 extern CableWorldInner *g_unk009ca900;
 f32 g_unk009c54ac;
-extern f32 g_unk00936028, g_unk0093602c, g_unk00936030, g_unk00936034;
-extern f32 g_unk00936038, g_unk0093603c, g_unk00936040, g_unk00936044;
+f32 g_unk00936028 = 4.0f;
+f32 g_unk0093602c = 5.0f;
+f32 g_unk00936030 = 10.0f;
+f32 g_unk00936034 = 6.0f;
+f32 g_unk00936038 = 4.0f;
+f32 g_unk0093603c = 5.0f;
+f32 g_unk00936044 = 6.0f;
+extern f32 g_unk00936040;
 
 // FUNCTION: LEGOBATMAN 0x004161e0
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
@@ -280,23 +286,23 @@ struct CHEAT_s;
 struct GIZOBSTACLE;
 
 // GLOBAL: LEGOBATMAN 0x00936004
-extern i32 g_unk00936004[4];
+i32 g_unk00936004[4] = {0, 1, 2, 3};
 // GLOBAL: LEGOBATMAN 0x00936014
-extern f32 g_unk00936014;
+f32 g_unk00936014 = 20.0f;
 // GLOBAL: LEGOBATMAN 0x00936018
-extern f32 g_unk00936018;
+f32 g_unk00936018 = 1.75f;
 // GLOBAL: LEGOBATMAN 0x0093601c
-extern f32 g_unk0093601c;
+f32 g_unk0093601c = 0.25f;
 // GLOBAL: LEGOBATMAN 0x00936020
-extern f32 g_unk00936020;
+f32 g_unk00936020 = 2.5f;
 // GLOBAL: LEGOBATMAN 0x00936024
-extern f32 g_unk00936024;
+f32 g_unk00936024 = 5.0f;
 // GLOBAL: LEGOBATMAN 0x00936048
-extern f32 g_unk00936048;
+f32 g_unk00936048 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x0093604c
-extern f32 g_unk0093604c;
+f32 g_unk0093604c = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00936050
-extern f32 g_unk00936050;
+f32 g_unk00936050 = 20.0f;
 // GLOBAL: LEGOBATMAN 0x00936444
 extern u16 g_unk00936444;
 // GLOBAL: LEGOBATMAN 0x00936470
@@ -714,17 +720,17 @@ i32 g_unk009c54a8;
 // GLOBAL: LEGOBATMAN 0x009c54b0
 i32 g_unk009c54b0;
 // GLOBAL: LEGOBATMAN 0x0093605c
-extern f32 g_unk0093605c;
+f32 g_unk0093605c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00936058
-extern f32 g_unk00936058;
+f32 g_unk00936058 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00936054
-extern f32 g_unk00936054;
+f32 g_unk00936054 = 6.0f;
 // GLOBAL: LEGOBATMAN 0x00936134
-extern f32 g_unk00936134;
+f32 g_unk00936134 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00936138
-extern f32 g_unk00936138;
+f32 g_unk00936138 = 0.01f;
 // GLOBAL: LEGOBATMAN 0x0093613c
-extern f32 g_unk0093613c;
+f32 g_unk0093613c = 0.1f;
 // GLOBAL: LEGOBATMAN 0x009c57e4
 i32 g_unk009c57e4;
 // GLOBAL: LEGOBATMAN 0x00aca5b0

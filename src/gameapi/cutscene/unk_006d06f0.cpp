@@ -364,9 +364,9 @@ struct GCutscene;
 struct CutUpdateInst_s;
 
 // GLOBAL: LEGOBATMAN 0x0099f178
-extern i32 g_unk0099f178;
-extern i32 g_unk0099f17c;
-extern i32 g_unk0099f180;
+i32 g_unk0099f178 = 1;
+i32 g_unk0099f17c = 1;
+i32 g_unk0099f180 = 1;
 
 void FUN_006cf820(instnugcutscene_s *instance, f32 frame);
 void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user);
@@ -1285,7 +1285,7 @@ struct CutRenderInst_s {
 };
 extern i32 g_unk0099f17c;
 extern i32 g_unk0099f180;
-extern i32 g_unk0099f184;
+i32 g_unk0099f184 = 1;
 void FUN_006d0eb0(void *inst, f32 frame, i32 paused);
 void GCutsceneFireItemCallback(void *inst, f32 frame, i32 paused);
 

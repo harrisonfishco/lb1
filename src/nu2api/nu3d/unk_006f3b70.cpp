@@ -1190,7 +1190,7 @@ struct Unk006f1cf0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x009a21d4
-extern i32 g_unk009a21d4;
+i32 g_unk009a21d4 = -1;
 i32 NuMotionAccum_Process();
 void FUN_006e7280(void *a, void *b);
 extern "C" void NuVpSubmit(const void *viewport);
@@ -1404,25 +1404,25 @@ struct NUVEC4BLOCK {
 };
 
 // GLOBAL: LEGOBATMAN 0x009a2008
-extern i32 PCClipExtentsEnabled;
+i32 PCClipExtentsEnabled = 1;
 // GLOBAL: LEGOBATMAN 0x009d6c68
 extern i32 CpuHasSse;
 // GLOBAL: LEGOBATMAN 0x009a2020
-extern u32 ClipOutcodeMask32[4];
+u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
 // GLOBAL: LEGOBATMAN 0x009a2030
-extern u32 ClipOutcodeMask16[4];
+u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
 // GLOBAL: LEGOBATMAN 0x009a2040
-extern u32 ClipOutcodeMask1[4];
+u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
 // GLOBAL: LEGOBATMAN 0x009a2050
-extern u32 ClipOutcodeMask2[4];
+u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
 // GLOBAL: LEGOBATMAN 0x009a2060
-extern u32 ClipOutcodeMask8[4];
+u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
 // GLOBAL: LEGOBATMAN 0x009a2070
-extern u32 ClipOutcodeMask4[4];
+u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
 // GLOBAL: LEGOBATMAN 0x009a2080
-extern f32 ClipOutcodeMinusOne[4];
+f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
 // GLOBAL: LEGOBATMAN 0x009a20a0
-extern f32 ClipFarLimits[4];
+f32 ClipFarLimits[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x029e640c
 extern f32 zx;
 // GLOBAL: LEGOBATMAN 0x029f3414
@@ -3121,7 +3121,10 @@ public:
 // GLOBAL: LEGOBATMAN 0x009d0fbc
 extern Unk6f3d80Tex *g_unk009d0fbc;
 // GLOBAL: LEGOBATMAN 0x009a227c
-extern f32 g_unk009a2288, g_unk009a2284, g_unk009a2280, g_unk009a227c;
+f32 g_unk009a227c = 1.0f;
+f32 g_unk009a2280 = 0.99f;
+f32 g_unk009a2284 = 12.0f;
+f32 g_unk009a2288 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00b0980c
 extern u32 g_unk00b09808, g_unk00b0980c;
 // GLOBAL: LEGOBATMAN 0x029de3c8
@@ -4029,7 +4032,7 @@ struct Unk006f6730Iter {
   void **Deref();
 };
 
-extern unsigned int NuDebrisIdealDynamicVBSize;
+unsigned int NuDebrisIdealDynamicVBSize = 0x40000;
 // GLOBAL: LEGOBATMAN 0x029dcd20
 unsigned int NuDebrisMaxVertexCount;
 extern unsigned int NuDebrisVertexBufferSize;
@@ -4864,11 +4867,11 @@ struct Unk006f6660Entry {
 // GLOBAL: LEGOBATMAN 0x00b1ba88
 Unk006f6660Entry g_unk00b1ba88[8];
 // GLOBAL: LEGOBATMAN 0x009a1e5c
-extern i32 g_unk009a1e5c;
+i32 g_unk009a1e5c = 8;
 // GLOBAL: LEGOBATMAN 0x009a1e60
-extern i32 g_unk009a1e60;
+i32 g_unk009a1e60 = -1;
 // GLOBAL: LEGOBATMAN 0x009a1e64
-extern i32 g_unk009a1e64;
+i32 g_unk009a1e64 = -1;
 // GLOBAL: LEGOBATMAN 0x029dcdb8
 extern i32 g_unk029dcdb8;
 // GLOBAL: LEGOBATMAN 0x029dcdbc
@@ -5244,7 +5247,7 @@ u32 g_unk029dcdb0;
 // GLOBAL: LEGOBATMAN 0x029dcdd4
 u32 g_unk029dcdd4;
 // GLOBAL: LEGOBATMAN 0x009a1e50
-extern f32 g_unk009a1e50;
+f32 g_unk009a1e50 = 0.015f;
 // GLOBAL: LEGOBATMAN 0x029965ac
 extern u32 g_unk029965ac;
 // GLOBAL: LEGOBATMAN 0x029dccb8
@@ -5765,7 +5768,7 @@ struct Unk6f6e20Tex {
   i32 f34;
 };
 // GLOBAL: LEGOBATMAN 0x009a228c
-extern u8 g_unk009a228c;
+u8 g_unk009a228c = 1;
 extern void NuEffectTexDestroy(void *tex);
 
 struct Unk6f6e20Com {
@@ -5930,9 +5933,9 @@ extern nueffecttex_s *g_unk029f3e5c; // the blur's work texture
 // GLOBAL: LEGOBATMAN 0x029dcbfc
 extern void **g_unk029dcbfc; // program that clears the work texture's border
 // GLOBAL: LEGOBATMAN 0x009a2290
-extern f32 g_unk009a2290;
+f32 g_unk009a2290 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a2294
-extern f32 g_unk009a2294;
+f32 g_unk009a2294 = -1.0f;
 
 // FUNCTION: LEGOBATMAN 0x006f7080
 void NuPostFilter::blurSM1(nueffecttex_s *src, i32 src_level,
@@ -7171,7 +7174,7 @@ struct Unk6f9820Obj {
   i32 count;    // 0x54
 };
 // GLOBAL: LEGOBATMAN 0x009a22d4
-extern f32 g_unk009a22d4;
+f32 g_unk009a22d4 = 40000.0f;
 
 struct CD3DCoreStretch2 {
   void FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture);
@@ -7546,7 +7549,7 @@ extern f32 g_unk0085caec;
 // GLOBAL: LEGOBATMAN 0x0094c06c
 extern i32 g_unk0094c06c;
 // GLOBAL: LEGOBATMAN 0x009a22d8
-extern char g_unk009a22d8;
+char g_unk009a22d8 = 1;
 // GLOBAL: LEGOBATMAN 0x029dcbf8
 extern nushaderprogram_s *g_unk029dcbf8;
 // GLOBAL: LEGOBATMAN 0x029dcd84

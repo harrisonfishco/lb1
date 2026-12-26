@@ -296,7 +296,7 @@ static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
 
 // GLOBAL: LEGOBATMAN 0x0093ae68
 static i32 g_unk0093ae68 = 200000;
-extern f32 g_unk0093af4c;
+f32 g_unk0093af4c = 0.1f;
 extern f32 g_unk0093af50[];
 extern "C" void AddVariableShotDebrisEffectTimed3(i32 effect, void *pos,
                                                   f32 *vec, i32 count, f32 time,
@@ -1000,9 +1000,9 @@ extern i32 g_unk009604a8;
 // GLOBAL: LEGOBATMAN 0x00960480
 extern i32 g_unk00960480;
 // GLOBAL: LEGOBATMAN 0x0093ae6c
-extern i32 g_unk0093ae6c;
+i32 g_unk0093ae6c = 3;
 // GLOBAL: LEGOBATMAN 0x0093ae70
-extern f32 g_unk0093ae70;
+f32 g_unk0093ae70 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009364a4
 extern i16 id_DRAGBOMBGROUND;
 // GLOBAL: LEGOBATMAN 0x009364d4
@@ -1032,13 +1032,13 @@ extern f32 builduptime;
 // GLOBAL: LEGOBATMAN 0x00937030
 extern CHEAT_s g_937030;
 // GLOBAL: LEGOBATMAN 0x00936e3c
-extern f32 g_unk00936e3c;
+f32 g_unk00936e3c = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00936e40
-extern f32 g_unk00936e40;
+f32 g_unk00936e40 = -0.025f;
 // GLOBAL: LEGOBATMAN 0x009c59d4
 extern ADAPTIVEDIFFICULTY adaptivedifficulty;
 // GLOBAL: LEGOBATMAN 0x0093af60
-extern u8 g_unk0093af60[3];
+u8 g_unk0093af60[3] = {6, 8, 7};
 
 static __forceinline i32 PlayerSlotBits(GameObject_s *object) {
   return object && (object->b24c == 0 || object->b24c == 1) ? 1 << object->b24c
@@ -2204,7 +2204,7 @@ extern f32 g_unk00ab370c;
 // GLOBAL: LEGOBATMAN 0x00acb6b4
 extern f32 g_unk00acb6b4[2];
 // GLOBAL: LEGOBATMAN 0x0093af74
-extern f32 g_unk0093af74;
+f32 g_unk0093af74 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009cf40c
 extern i32 g_unk009cf40c;
 // GLOBAL: LEGOBATMAN 0x00936e68
@@ -2222,7 +2222,7 @@ extern i32 g_unk00aca208;
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0093ae58
-extern i32 g_unk0093ae58;
+i32 g_unk0093ae58 = 1;
 extern CHARCONTEXTINFO *CInfo;
 struct GAMECAMERA_s;
 extern GAMECAMERA_s *GameCam;
@@ -2239,7 +2239,7 @@ extern f32 g_unk009cb0cc;
 // GLOBAL: LEGOBATMAN 0x00942e38
 extern f32 g_unk00942e38;
 // GLOBAL: LEGOBATMAN 0x00942e3c
-extern f32 g_unk00942e3c;
+f32 g_unk00942e3c = 10.0f;
 extern nuvec_s plr_lastpos;
 extern f32 FadeSysFade;
 extern i32 g_unk009cca68;
@@ -2249,7 +2249,7 @@ extern char *g_unk00936e70;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x0093ae60
-extern f32 g_unk0093ae60;
+f32 g_unk0093ae60 = 0.7f;
 extern GameObject_s *g_unk009c9f58;
 extern GameObject_s *g_unk009c9f5c;
 extern f32 g_unk009c9f60;
@@ -4467,7 +4467,7 @@ extern void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x009606a0
-extern f32 TOGGLEREPEATTIME;
+f32 TOGGLEREPEATTIME = 0.25f;
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
 // GLOBAL: LEGOBATMAN 0x0096049c
@@ -5074,9 +5074,9 @@ extern f32 BOSSHEARTY;
 // GLOBAL: LEGOBATMAN 0x009606bc
 extern f32 BOSSHEARTSIZE;
 // GLOBAL: LEGOBATMAN 0x00960710
-extern f32 LOSEHEARTMSGTIME;
+f32 LOSEHEARTMSGTIME = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00960714
-extern f32 LOSEHEARTMSGSCALE2;
+f32 LOSEHEARTMSGSCALE2 = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00ab39c4
 extern GameObject_s *drawbosshitpoints;
 // GLOBAL: LEGOBATMAN 0x00ab093c
@@ -5482,7 +5482,7 @@ void IDProj::Unk005c40b0(f32 *out, f32 *in) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00960820
-extern f32 g_unk00960820[4];
+f32 g_unk00960820[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x005c4310
 void IDProj::Unk005c4310(f32 *out, f32 x, f32 y, f32 z) {
@@ -5580,7 +5580,7 @@ void Unk_RotateScaledAround(f32 *v, f32 *c, i32 angle, f32 k) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00960870
-extern f32 g_unk00960870[4];
+f32 g_unk00960870[4] = {1.0f, 1.0f, 0.0f, 1.0f};
 
 void FUN_006f5cc0(i32 a, i32 b, void *c, void *d);
 void NuPrimFlushCount2(void);
@@ -6160,7 +6160,7 @@ struct IDSTROBEMTL_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00960880
-extern u8 g_unk00960880;
+u8 g_unk00960880 = 8;
 
 // Vertex colour tinted by the material unless it is dynamic.
 static __forceinline u32 TintedColour(IDSTROBEMTL_s *m, u8 r, u8 g, u8 b,
@@ -6507,7 +6507,7 @@ void InteractiveDisplay::Unk005c7400(f32 *a, f32 *b, f32 f, i32 c, void *d,
 void InteractiveDisplay::Render() { RenderWhiteNoise(1.0f); }
 
 // GLOBAL: LEGOBATMAN 0x009607d0
-extern f32 g_unk009607d0[3];
+f32 g_unk009607d0[3] = {1.0f, 0.0f, 0.0f};
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void GetUnk716ae0(nuvec_s *out);

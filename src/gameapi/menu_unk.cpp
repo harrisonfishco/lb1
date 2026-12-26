@@ -34,9 +34,9 @@ typedef struct MENUFNINFO_s {
 // GLOBAL: LEGOBATMAN 0x0099e4e0
 extern MENUFNINFO MenuInfo[0x64]; // first 0x1f reserved
 // GLOBAL: LEGOBATMAN 0x0099e38c
-extern i32 MenusUsed;
+i32 MenusUsed = 31;
 // GLOBAL: LEGOBATMAN 0x0099e388
-extern i32 MenuLanguages;
+i32 MenuLanguages = 1;
 // GLOBAL: LEGOBATMAN 0x00ad7352
 static u8 g_unk00ad7352 = 0;
 extern u8 MENUNORMALB;
@@ -1120,7 +1120,7 @@ extern "C" void MenuRequestSave(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099efd8
-extern i32 SAVESIZE;
+i32 SAVESIZE = 50;
 // GLOBAL: LEGOBATMAN 0x0099efdc
 extern i32 SAVESIZE_ADDITIONAL;
 // GLOBAL: LEGOBATMAN 0x00969014

@@ -3973,7 +3973,7 @@ extern f32 g_unk029f3d68;
 extern f32 g_unk029f3d6c;
 extern f32 g_unk029f3d70;
 extern "C" NUMTX CameraMtx;
-extern f32 g_unk009a7878[3];
+f32 g_unk009a7878[3] = {0.0f, 1.0f, 0.0f};
 extern i32 g_unk00adf718;
 extern i32 g_unk00adf71c;
 void NuMtxTranspose(numtx_s *m, numtx_s *m0);
@@ -4240,7 +4240,7 @@ struct ShadowMtx00737410 {
   f32 m[16];
 };
 extern u32 g_unk009a1a7c;
-extern u32 g_unk009696a0[4];
+u32 g_unk009696a0[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
 extern u32 g_unk00b109c0[4];
 void FUN_006e7280(numtx_s *dst, numtx_s *mtx);
 void PostShadowSelectHandlers(i32 mode);
@@ -5596,7 +5596,7 @@ extern f32 g_unk029f3f28;
 // GLOBAL: LEGOBATMAN 0x029f3f34
 extern i32 g_unk029f3f34;
 // GLOBAL: LEGOBATMAN 0x009a2334
-extern i32 g_unk009a2334;
+i32 g_unk009a2334 = 1;
 
 extern i32 NuRndrDoingScreenGrab;
 extern i32 NuQFntCSModeStack[16];
@@ -5778,16 +5778,16 @@ void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 void FUN_00688cf0(void *m, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x009a2338
-extern f32 g_unk009a2338;
+f32 g_unk009a2338 = 0.02f;
 // GLOBAL: LEGOBATMAN 0x009a233c
-extern f32 g_unk009a233c;
+f32 g_unk009a233c = 0.005f;
 
 void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
 void NuVec4MtxTransformH(nuvec4_s *out, const nuvec4_s *v, const numtx_s *m);
 void FUN_00688a70(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f);
 int FUN_00716930(nuvec_s *pts, int count, numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x009a2340
-extern f32 g_unk009a2340;
+f32 g_unk009a2340 = 110.0f;
 
 static inline void ClipSubTo(NUVEC *r, const NUVEC *a, const NUVEC *b) {
   r->x = a->x - b->x;

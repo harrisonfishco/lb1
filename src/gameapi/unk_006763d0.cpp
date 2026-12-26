@@ -469,11 +469,11 @@ static f32 g_unk00968a70 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00968a74
 static f32 g_unk00968a74 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00960e20
-extern i32 g_unk00960e20;
+i32 g_unk00960e20 = -1;
 // GLOBAL: LEGOBATMAN 0x00960e24
-extern i32 g_unk00960e24;
+i32 g_unk00960e24 = -1;
 // GLOBAL: LEGOBATMAN 0x00960e28
-extern i32 g_unk00960e28;
+i32 g_unk00960e28 = -1;
 // GLOBAL: LEGOBATMAN 0x00961ac8
 extern i16 g_unk00961ac8;
 // GLOBAL: LEGOBATMAN 0x00ad2a70

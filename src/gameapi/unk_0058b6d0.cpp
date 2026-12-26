@@ -1692,7 +1692,7 @@ RTL_FOG_MIGRATION *fogAlloc(void) {
   return NULL;
 }
 
-extern i32 modifier_cnt;
+i32 modifier_cnt = 1;
 
 extern char **modifier_names;
 
@@ -1765,7 +1765,7 @@ static NUVEC g_unk0095e23c = {0.1f, 0.1f, 0.1f};
 void rtlSetShadowFlickerScale(NUVEC *scale) { g_unk0095e23c = *scale; }
 
 // GLOBAL: LEGOBATMAN 0x0095e238
-extern f32 g_unk0095e238;
+f32 g_unk0095e238 = 2.0f;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
@@ -1904,7 +1904,7 @@ void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095e234
-extern i32 g_unk0095e234;
+i32 g_unk0095e234 = 7;
 void Unk_00588c70(char *path);
 extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 
@@ -2224,7 +2224,7 @@ extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
 }
 
 i32 rtltimer1;
-extern f32 rtltimer1adv;
+f32 rtltimer1adv = 2500.0f;
 void NuTimeBarSlotReset(i32 a, i32 b);
 
 static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
@@ -2509,7 +2509,7 @@ void Unk_0058cbc0(char *p, f32 v) {
 // GLOBAL: LEGOBATMAN 0x00a3748c
 i32 g_unk00a3748c; // point and spot tables in use
 // GLOBAL: LEGOBATMAN 0x0095e2e8
-extern f32 rtlwob;
+f32 rtlwob = 0.05f;
 
 // FUNCTION: LEGOBATMAN 0x0058cbe0
 void Unk_0058cbe0(i32 v) { g_unk00a3748c = v; }

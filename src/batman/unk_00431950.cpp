@@ -101,8 +101,8 @@ f32 FUN_00431ac0(Unk431ac0Ctr *c, f32 delta) {
   return 0.0f;
 }
 
-extern f32 g_unk0093a4a8;
-extern f32 g_unk0093a4a4;
+f32 g_unk0093a4a8 = 0.1f;
+f32 g_unk0093a4a4 = 30.0f;
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x00431b90
@@ -228,7 +228,7 @@ extern CHEAT_s g_unk009370c0;
 // GLOBAL: LEGOBATMAN 0x00941774
 extern i16 g_unk00941774;
 // GLOBAL: LEGOBATMAN 0x00941784
-extern i16 g_unk00941784;
+i16 g_unk00941784 = 1;
 // GLOBAL: LEGOBATMAN 0x009417a4
 extern i16 g_unk009417a4;
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -1562,9 +1562,9 @@ extern i16 g_unk009cd6f8;
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 
 // GLOBAL: LEGOBATMAN 0x0093a4ac
-extern i32 g_unk0093a4ac;
+i32 g_unk0093a4ac = 5;
 // GLOBAL: LEGOBATMAN 0x0093a4b0
-extern f32 g_unk0093a4b0;
+f32 g_unk0093a4b0 = 0.5f;
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
@@ -1775,9 +1775,9 @@ extern i16 g_unk009363b8;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern char *g_acb81c;
 // GLOBAL: LEGOBATMAN 0x00937dc0
-extern u32 g_937dc0;
+u32 g_937dc0 = 204;
 // GLOBAL: LEGOBATMAN 0x00937dc4
-extern u32 g_937dc4;
+u32 g_937dc4 = 205;
 struct SaveArea00434120 {
   u8 trueHero[2];
   u8 open;

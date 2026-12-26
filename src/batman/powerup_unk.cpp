@@ -197,8 +197,8 @@ struct Unk0048d210Obj {
   char pad14c[4];
   char special150[4];
 };
-extern f32 g_unk0093e5b4;
-extern f32 g_unk0093e5bc;
+f32 g_unk0093e5b4 = 1.0f;
+f32 g_unk0093e5bc = 5.0f;
 i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
 extern WORLDINFO_s *WORLD;
@@ -206,7 +206,7 @@ struct Unk48be60Tbl {
   char pad0[8];
   i32 *ids;
 };
-extern f32 g_unk0093e344;
+f32 g_unk0093e344 = 5.0f;
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 
@@ -285,7 +285,7 @@ void FUN_0048bf40(void *unused, char *obj) {
   }
 }
 
-extern f32 g_unk0093e5b8;
+f32 g_unk0093e5b8 = 3.0f;
 
 extern f32 g_unk0094381c, g_unk00943820, g_unk00943818, g_unk009cca80;
 extern i32 g_unk00aca420;
@@ -461,8 +461,9 @@ struct CHEAT_s;
 extern CoinPlayerView *g_unkab3960[2];
 extern f32 DoubleScoreTime;
 extern f32 g_unk00acd9c4[2];
+f32 g_unk009437fc = 1.0f;
 extern f32 g_unk00943808, g_unk009437f0, g_unk009437f4, g_unk00943800,
-    g_unk009437fc, g_unk009652c8, g_unk0096530c, g_unk009cca7c, g_unkab0848;
+    g_unk009652c8, g_unk0096530c, g_unk009cca7c, g_unkab0848;
 extern CoinPickupType g_unk0093e358[];
 extern u32 g_unk009cca68;
 extern i32 g_unk009c5a04, g_unk009c5a00, g_unk00960b0c;
@@ -874,7 +875,7 @@ struct Unk48d2c0Add {
   u32 padd4;
 };
 extern Unk48d2c0Add Default_ADDPART;
-extern f32 g_unk0093e53c;
+f32 g_unk0093e53c = 0.1f;
 extern f32 g_unk0093e55c;
 extern f32 AreaPickupGravity;
 struct PART_s;
@@ -936,7 +937,7 @@ i32 PartDraw_Flickerer(PART_s *part);
 void FUN_00401a0a(void);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
 i32 FUN_006338d0(void *o);
-extern f32 g_unk0093e488;
+f32 g_unk0093e488 = 0.1f;
 extern f32 g_unk0093e4a8;
 
 // FUNCTION: LEGOBATMAN 0x0048d480
@@ -1014,7 +1015,7 @@ void Unk_InlineUser_powerup_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-extern u8 CoinTab[4];
+u8 CoinTab[4] = {0, 1, 2, 3};
 
 struct Unk0048dd90Obj {
   char pad0[0x16];
@@ -1065,7 +1066,7 @@ i32 FUN_005b9aa0(void *world);
 i32 GizTurrets_TotalScore(void *world);
 i32 FUN_00449f70(void);
 
-extern f32 g_unk0093e578;
+f32 g_unk0093e578 = 0.125f;
 extern f32 g_unk0093e598;
 // FUNCTION: LEGOBATMAN 0x0048d870
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {

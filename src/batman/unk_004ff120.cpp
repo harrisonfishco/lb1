@@ -120,7 +120,7 @@ extern i8 g_unk009ce749;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x009451c8
-extern i16 g_unk009451c8;
+i16 g_unk009451c8 = 4096;
 
 struct Tf450Item {
   char pad0[0x58];
@@ -440,7 +440,7 @@ extern nucamera_s *pNuCam;
 extern char *GameCam;
 extern char GAMERAND[];
 extern f32 FRAMETIME;
-extern f32 g_unk009451cc;
+f32 g_unk009451cc = 0.3f;
 extern f32 g_unk00ab3708;
 extern f32 g_unk00ab370c;
 extern signed char g_unk009ce749;

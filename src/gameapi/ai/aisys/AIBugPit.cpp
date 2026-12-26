@@ -3119,7 +3119,7 @@ extern i32 g_unk00ad43ac;
 extern i32 g_unk00ad43b0;
 
 // GLOBAL: LEGOBATMAN 0x0099e278
-extern i32 Unk_99e278;
+i32 Unk_99e278 = 1;
 
 // FUNCTION: LEGOBATMAN 0x006a60b0
 void Unk_006a60b0(i32 value) { Unk_99e278 = value; }
@@ -3141,7 +3141,7 @@ void Unk_006a60d0(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e290
-extern i32 ai_usepackfile;
+i32 ai_usepackfile = 1;
 
 // FUNCTION: LEGOBATMAN 0x006a6100
 void Unk_006a6100(i32 value) { ai_usepackfile = value; }
@@ -4057,7 +4057,7 @@ i32 NuAngSub(i32 a, i32 b);
 // GLOBAL: LEGOBATMAN 0x0099e29c
 extern f32 Unk_99e29c;
 // GLOBAL: LEGOBATMAN 0x0099e2a0
-extern f32 Unk_99e2a0;
+f32 Unk_99e2a0 = 1.0f;
 extern f32 ai_moveradius;
 
 // from saga-pc gameapi/aisysall.c
@@ -5130,7 +5130,7 @@ extern "C" void SetScriptErrorLevel(u32 level) {
   }
 }
 
-extern f32 AIPathConnectionMargin;
+f32 AIPathConnectionMargin = 0.05f;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
                         f32 *t);
@@ -6462,9 +6462,9 @@ i32 RowMoveTowards(AIGROUP_s *group, AIROW_s *row, AIROW_s *previous,
 // GLOBAL: LEGOBATMAN 0x00ad691c
 extern i32 (*AIRespawnOnPathFn)(APIOBJECT_s *);
 // GLOBAL: LEGOBATMAN 0x0099e2bc
-extern i32 new_retreat;
+i32 new_retreat = 1;
 // GLOBAL: LEGOBATMAN 0x0099e374
-extern i32 AIPathDefaultChecks;
+i32 AIPathDefaultChecks = 1;
 
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
@@ -6513,7 +6513,7 @@ static f32 AIPathSafeDivide(f32 numerator, f32 denominator) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e2c0
-extern i32 g_aiSysNextGen;
+i32 g_aiSysNextGen = 1;
 
 struct nuvec_s;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
@@ -9967,7 +9967,7 @@ struct XCondScript {
 i32 NuFParGetLine(struct nufpar_s *parser);
 void AIScriptCopyConditions(nulisthdr_s *src, nulisthdr_s *dst, variptr_u *buf,
                             variptr_u *buf_end);
-extern i32 g_unk00ad99dcb4;
+i32 g_unk00ad99dcb4 = 1;
 extern char g_emptystr[];
 
 struct Unk6b2800Rec {
@@ -12374,7 +12374,7 @@ struct nucamera_s;
 nucamera_s *NuCameraGetAxes(void);
 
 // GLOBAL: LEGOBATMAN 0x0099e370
-extern f32 g_bugPitFarDist;
+f32 g_bugPitFarDist = 225.0f;
 
 // FUNCTION: LEGOBATMAN 0x006b90b0
 void __stdcall Unk_006b90b0(i32 a) {}
@@ -14129,9 +14129,9 @@ void FUN_006b7360(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
 struct AIRoutePacketView;
 void AISysFindRoute(AIRoutePacketView *packet);
 // GLOBAL: LEGOBATMAN 0x0099e2b4
-extern f32 AIMovementInstructionPositiveThreshold;
+f32 AIMovementInstructionPositiveThreshold = 0.5f;
 // GLOBAL: LEGOBATMAN 0x0099e2b8
-extern f32 AIMovementInstructionNegativeThreshold;
+f32 AIMovementInstructionNegativeThreshold = -0.5f;
 
 // FUNCTION: LEGOBATMAN 0x006b7880
 void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet,
@@ -15367,7 +15367,7 @@ struct BugPitProcOwner {
 };
 
 // GLOBAL: LEGOBATMAN 0x0099e2c4
-extern i32 g_unk0099e2c4;
+i32 g_unk0099e2c4 = 5;
 // GLOBAL: LEGOBATMAN 0x00867ec8
 extern const f64 g_unk00867ec8;
 f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a);

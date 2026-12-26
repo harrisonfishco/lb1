@@ -121,7 +121,7 @@ static void Lever_SetColour(LEVER *lever) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00960044
-extern f32 g_unk00960044;
+f32 g_unk00960044 = 0.1441f;
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
