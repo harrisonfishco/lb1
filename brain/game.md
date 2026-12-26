@@ -47,7 +47,8 @@ evidence: `docs/recon.md`.
 ## the binary
 
 - [confirmed] `LEGOBatman.exe` is a 2025 re-link of the 2008 code with the
-  same compiler (VC8 SP1, `/O2`-style, x87 floats, static CRT). The 2008
+  same compiler (VC8 SP1, `/O2`-style, x87 floats, static CRT; one file of
+  ours needs VC8 RTM, see [vc8](vc8/README.md)). The 2008
   PC demo (`LEGOBatmanDemo.exe`) has the same Rich header and a debug menu
   whose strings name functions that retail has unnamed.
 - [confirmed] Calls go through incremental-link `jmp` thunks at

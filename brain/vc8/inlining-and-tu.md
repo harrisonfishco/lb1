@@ -48,10 +48,6 @@ Same-TU inlining, header statics, what VC8 knows about the rest of the TU, and T
   is such a hook, called once with a pointer by an unannotated function above the
   caller (0x718570 with 0x6fceb0, 0x6cb1e0, 0x6b19c0). No sink global or volatile
   store is needed.
-- [open] **Empty debug hooks inlined into many copies** are dropped in early
-  functions but kept in later ones in the original; ours keeps no-arg calls
-  everywhere and drops string-arg calls everywhere. Unsolved (0x6d2fe0,
-  NuFilePatchAddress, NuDatFileLoadBuffer).
 - [confirmed] **Identical empty functions may be folded by the linker (ICF)**: declare
   one extern (call kept) and define another in the TU (caller keeps its
   registers); matched 0x6d07b0.

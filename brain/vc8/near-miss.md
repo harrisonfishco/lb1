@@ -188,7 +188,7 @@ the diff shows. Right: what the source was. All seen on the address given.
   `room = limit->addr - cursor->addr` and `data = cursor->void_ptr` (0x007a3550).
 
 - [confirmed] **Two `add esp` in straight-line code**: an `if`/`else` whose arms make the same call; the
-  branch left no code (0x006ec180, kept a stub: nothing confirms the condition). See "Argument pops" in
+  branch left no code (0x006ec180; the condition there is a guess). See "Argument pops" in
   `ref/saga-pc/docs/compiler/calls-and-hooks.md`.
 - [confirmed] **A shared tail and `ret` in the middle, the big arm behind them jumping back**: test a
   second time a local the first `if` set: `light = 0; if (c) {..} else { light = v; .. } if (light != 0)
@@ -450,7 +450,7 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **A sort loop's registers and a list offset off by 4**: the same store in both arms,
   `if (c == 8) out[k++] = v; else if (..) { ..; out[k++] = v; }`, not one shared store (0x004a6580).
 - [confirmed] **Base and index swapped in an address far below a flag test**: test named bitfields
-  (`!e->visible || e->collected`), not `state & 4` (0x00633ef0, still a STUB for another reason).
+  (`!e->visible || e->collected`), not `state & 4` (0x00633ef0).
 - [confirmed] **`edi`/`ebx` swapped between two locals far above an `if`/`else`**: one `return r;`
   after it, not a `return` in each arm (0x00737780).
 - [confirmed] **Frame 4 short, temporaries in the parameter's home slot, and a `void *vp` cast into a

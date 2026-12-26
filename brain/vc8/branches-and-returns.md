@@ -11,10 +11,6 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 - [confirmed] **`mov eax, 1; cmp [local], eax`** (the constant parked in the return
   register) comes from wrapping the body in `if (flags) { ... } return 1;`; an
   early `if (!flags) return 1;` gives `cmp [local], 1`.
-- [open] **Unsolved:** some originals keep a separate epilogue per early return where
-  our build merges them (Action_SetPath, CheckGizAIMessage,
-  GetNamedAPIObject). Possibly a per-file flag difference; worth testing
-  `/Ob`/`/Oy` variants on one of them.
 - [confirmed] **`x = NULL; if ... else if ... x = f(); return x;`** gives a separate
   epilogue per branch.
 - [confirmed] **`if (!p) return 1; ...`** gives one shared epilogue; wrapping the body in

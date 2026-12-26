@@ -32,16 +32,13 @@ Bitfield insert sequences, flag words, global-vs-static behaviour and struct lay
 - [confirmed] **Neighbouring globals with rescheduled stores are one struct** (nuapi at
   0xadf648, 0xf4 bytes); index a global array directly
   (`((T *)g)[i].f`), not through a local pointer.
-- [confirmed] **Batman's AIPATHINFO is 0x1c bytes, not saga's 0x18**: every
-  `AISCRIPTPROCESS_s` field after `path_info` is 4 bytes later than saga's
-  names (workarounds: `timer_a0`, `AIPATHINFO1C`). Fix the struct properly.
 - [confirmed] **nuapi is one `NUAPI` struct** (`nu2api/nucore/nuapi_unk.h`); Batman's
   layout differs from saga's (`time` 0x28, `time2` 0x38, `frame_count`
   0x44, `NUWIND *` 0x84).
 - [confirmed] **GetNamedGameObject 0x44c930 is global** (Mac says static): the 0x45xxxx
   actions call it, the 0x467f50+ actions inline a copy
   (`GetNamedGameObjectInl`).
-- [confirmed] **AIPATHINFO is 0x1c** (`u32 unk_0x18` at the end; Mac AISysGetPathPos2
+- [confirmed] **AIPATHINFO is 0x1c, not saga's 0x18** (`u32 unk_0x18` at the end; Mac AISysGetPathPos2
   copies 7 dwords); `AISCRIPTPROCESS_s` now has saga's names at Batman's
   offsets (`action_timer` 0xa0, area 0xa4, `locator` 0xa8, `locator_set`
   0xac, `creature_set` 0xb4). Use the fields, not `(u8 *)p + 0xa0` casts.

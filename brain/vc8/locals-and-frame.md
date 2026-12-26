@@ -85,14 +85,9 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
   slots.**
 - [confirmed] **A dead pointer local** (`AIPATHINFO *path_info`) moved a store ahead of
   a test (UpdateLastSafePosition).
-- [open] **Dead parameter slots hold locals**: when the original's frame is smaller
-  than ours, it is reusing an unused parameter's stack slot for a local
-  (RotateVec, FullDeflectSize). Still open; reuse the parameter as the
-  variable if it is dead.
-- [confirmed] **VC8 reuses a dead pointer parameter's slot for a float local by itself**
-  once the rest matches (RotateTerrain, DeRotatePoint). RotateVec still
-  doesn't: the original loads `source` into esi between two NuSinApprox
-  calls, freeing the slot.
+- [confirmed] **VC8 reuses a dead parameter's slot for a local by itself** once the rest matches
+  (RotateTerrain, DeRotatePoint, RotateVec, FullDeflectSize; none reuses the parameter in source),
+  so match the rest before reusing one.
 - [confirmed] **Porting saga-pc's C++ to C, keep a mid-function declaration in an
   inner block at the same point**: `{ NUVEC local = *position; ... }` matched,
   while hoisting `local` to the top moved the `position` parameter load one

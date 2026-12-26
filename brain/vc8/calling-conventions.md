@@ -26,7 +26,7 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   static whose only callers inline it is still emitted out of line with the
   custom convention.
 - [confirmed] **Same-TU register-convention statics mostly come out right** (edi in
-  Techno, esi in turret/obstacle); the size/parser-on-stack puzzle remains.
+  Techno, esi in turret/obstacle); for a size or parser on the stack see the parameter order bullets below.
 - [confirmed] **"Called from another file" often means the static already exists there**:
   when a register-convention static's only caller is a *matched* function in another
   file, the static frequently already sits in that caller's TU as an *unannotated*
@@ -35,10 +35,10 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   VisibilityAbsoluteFour were already in nuportal_unk.cpp (callers 0x717f90/0x717d80).
   **CAVEAT — the LAYOUT rule**: only annotate a static there if its address falls in
   that file's range. 0x6fd880/0x6fd3a0 sit in *numainfilter's* range (0x6fcc80-0x7012f0)
-  while nuportal's other functions are 0x717xxx, so annotating them stretched nuportal's
-  matched range across 9 files and failed `make check`'s verify_layout. They were left
-  unannotated (still emitted for their callers). A static whose address is in another
-  file's range needs a LAYOUT_EXEMPT entry or a file-boundary fix before it can count.
+  while nuportal's other functions are 0x717xxx, so annotating them stretches nuportal's
+  matched range across 9 files and fails `make check`'s verify_layout. A static whose address
+  is in another file's range needs a LAYOUT_EXEMPT entry (these two have one) or a
+  file-boundary fix before it can count.
 
 ## `ebx` and arguments that should be on the stack
 
@@ -49,8 +49,7 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   our cl. It is not the compiler version (RTM does the same; SP1 is
   confirmed, see recon).
   The original reads such args from the stack into `ebx` itself
-  (AIScriptCopyString: `mov ebx, [esp+0xc]`), so look for a different
-  parameter split. Stub these for now.
+  (AIScriptCopyString: `mov ebx, [esp+0xc]`); the next bullet is why.
 - [confirmed] **Solved (run 36): no custom-convention arg ever goes in `ebx`** in a TU
   that contains a function with an over-aligned stack local
   (`__declspec(align(8|16))`; plain `double` arrays and aligned globals
@@ -65,7 +64,6 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   esi -> ebx -> stack in GizmoSys_WriteToErrorLog). The caller never
   decides. Ruled out alone: alloca, EH, SEH, varargs, inline asm, /GS
   buffers, i64 math, `_ftol`, setjmp, `<mmintrin.h>`, d3dx9.
-  Still open: spline in edi (ours) vs eax (SplinePointAngles).
 - [confirmed] **The parser/version-in-a-register puzzle also shows as `eax` (ours) vs
   stack (original)** (GizmoPickupsFixDrawDistanceUnk00634880, GizmoPickups_Load), not just `ebx`.
 - [confirmed] **An arg in `ebx` proves the TU does not include common.h** (see the ebx
@@ -78,9 +76,6 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   the original's stack args (read_offset_len/read_literal_len). A char
   array in a struct copied as a local adds /GS and can change a static's
   convention too; removing it restored `eax` (GizFlock).
-- [open] **`ecx`/`edx` + stack with caller cleanup** also exists
-  (GizmoPickupsFixDrawDistanceUnk00634880); `__fastcall` gets the registers but adds
-  `ret N`. Open.
 - [confirmed] **A static's parameter order picks the stack arg**: the first parameter
   went on the stack, later ones in registers (GizmoPickupsFixDrawDistanceUnk00634880);
   order also decides eax vs edx (GizForce).
