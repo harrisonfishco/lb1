@@ -1640,7 +1640,7 @@ void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal,
     temp_yrot +=
         (i16)(u16)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
   }
-  BoltsMtxSetRotationXY(&matrix, i_temp_xrot, (u16)temp_yrot);
+  BoltsMtxSetRotationXY(&matrix, i_temp_xrot, temp_yrot);
   if (type->reflect_type < 0 || type->reflect_type >= BoltSys->count) {
     type_id = bolt->type_id;
   } else {
@@ -2166,7 +2166,8 @@ struct BoltCtxEntry_s {
   u32 flags; // 0x4
 };
 // GLOBAL: LEGOBATMAN 0x00a94780
-extern BoltCtxEntry_s *APIActionInfo;
+struct ACTIONINFO_s;
+extern ACTIONINFO_s *APIActionInfo;
 // GLOBAL: LEGOBATMAN 0x00962144
 extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x00aa0560
@@ -2537,7 +2538,8 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
   heading = BoltSys->shoot_direction(object, &direction, type);
   if ((i8)object->character_context != -1 &&
       object->context_animation != 0xffff) {
-    u32 anim_flags = APIActionInfo[(i16)object->context_animation].flags;
+    u32 anim_flags =
+        ((BoltCtxEntry_s *)APIActionInfo)[(i16)object->context_animation].flags;
     if (anim_flags & 0x4000)
       heading += 0x4000;
     else if (anim_flags & 0x2000)

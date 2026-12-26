@@ -106,11 +106,11 @@ extern PcSettingsSaveView g_PCSettings;
 extern void *g_hwnd_0ad31c4;
 // GLOBAL: LEGOBATMAN 0x009d1380
 extern u32 g_pcScreenSaverEnabled;
-struct PC_STICKYKEYS_V {
+struct PC_STICKYKEYS {
   u32 cbSize;
   u32 dwFlags;
 };
-struct PC_FILTERKEYS_V {
+struct PC_FILTERKEYS {
   u32 cbSize;
   u32 dwFlags;
   u32 iWaitMSec;
@@ -118,9 +118,9 @@ struct PC_FILTERKEYS_V {
   u32 iRepeatMSec;
   u32 iBounceMSec;
 };
-extern PC_STICKYKEYS_V PcStickyKeys;
-extern PC_STICKYKEYS_V PcToggleKeys;
-extern PC_FILTERKEYS_V PcFilterKeys;
+extern PC_STICKYKEYS PcStickyKeys;
+extern PC_STICKYKEYS PcToggleKeys;
+extern PC_FILTERKEYS PcFilterKeys;
 __declspec(dllimport) i32 __stdcall DestroyWindow(void *hwnd);
 __declspec(dllimport) void __stdcall CoUninitialize(void);
 __declspec(dllimport) i32 __stdcall

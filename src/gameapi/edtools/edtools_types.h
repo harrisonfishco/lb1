@@ -121,7 +121,7 @@ struct EdString { // size 0x4
 };
 
 // GLOBAL: LEGOBATMAN 0x02a125bf
-extern u8 g_Placeable_CurrentLedFile;
+extern char Placeable_CurrentLedFile;
 
 class Placeable { // size 0x18
 public:
@@ -133,7 +133,7 @@ public:
   u32 reserved_14; // 0x14
 
   Placeable()
-      : scene_id(0), led_file(g_Placeable_CurrentLedFile), attributes(0),
+      : scene_id(0), led_file((u8)Placeable_CurrentLedFile), attributes(0),
         reserved_14(0) {}
 
   virtual ~Placeable();

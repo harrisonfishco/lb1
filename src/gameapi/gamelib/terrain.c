@@ -420,9 +420,9 @@ static void *TempStackPtr;
 // GLOBAL: LEGOBATMAN 0x0095df70
 static i32 TerrPlatDis = -1;
 // GLOBAL: LEGOBATMAN 0x009eaec4
-static i32 g_unk_009eaec4[8]; // edpp page in use
+i32 edpp_page_used[8]; // edpp page in use
 // GLOBAL: LEGOBATMAN 0x00a0f84c
-static void *g_unk_00a0f84c[8]; // edpp page argument
+struct nugscn_s *EdppPageScenes[8]; // edpp page argument
 // GLOBAL: LEGOBATMAN 0x0095df4c
 i32 g_unk_0095df4c = 2;
 // GLOBAL: LEGOBATMAN 0x00a29578
@@ -510,9 +510,9 @@ static TERRAIN_TRACK_SLOT *CurTrackInfo;
 // GLOBAL: LEGOBATMAN 0x009e953c
 static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
 // GLOBAL: LEGOBATMAN 0x009f7a58
-static NUMTX tertempmat;
+NUMTX tertempmat;
 // GLOBAL: LEGOBATMAN 0x009e956c
-static NUVEC4 tertempvec4;
+NUVEC4 tertempvec4;
 // GLOBAL: LEGOBATMAN 0x0095df9c
 static char *errstr[] = {"ERR_UNKNOWN",   "ERR_NOTERR", "ERR_MAXTERLIST",
                          "ERR_MAXTERR",   "ERR_INOUT",  "ERR_PLATSKINMAX",
@@ -523,14 +523,14 @@ i32 edppGetNewPage(void *arg) {
   i32 i;
   i32 page = -1;
   for (i = 2; i < 8; i++) {
-    if (g_unk_009eaec4[i] == 0) {
+    if (edpp_page_used[i] == 0) {
       page = i;
       break;
     }
   }
   if (page != -1) {
-    g_unk_009eaec4[page] = 1;
-    g_unk_00a0f84c[page] = arg;
+    edpp_page_used[page] = 1;
+    EdppPageScenes[page] = arg;
     g_unk_0095df4c = page;
   }
   return page;

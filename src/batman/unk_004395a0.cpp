@@ -1451,7 +1451,7 @@ extern void *g_unk00a97d68;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00ab0580
-extern void *MatrixReflection_CanOverrideFn;
+extern i32 (*MatrixReflection_CanOverrideFn)(void);
 // GLOBAL: LEGOBATMAN 0x00ab06d4
 extern u32 g_unk00ab06d4;
 // GLOBAL: LEGOBATMAN 0x00ab06e8
@@ -2240,7 +2240,7 @@ void InitGameAfterConfig(void) {
   g_unk00abe2e4 = (void *)Unk_004332d0;
   g_unk00ac73b0 = (void *)Unk_00433570;
   g_unk00acd9cc = 0xf4240;
-  MatrixReflection_CanOverrideFn = (void *)Unk_004332e0;
+  MatrixReflection_CanOverrideFn = Unk_004332e0;
   g_unk00abe2d8 = (void *)Unk_00433300;
   g_unk00aca1fc = (void *)FUN_00433310;
   g_unk00ac6f44 = (void *)Unk_00433420;
@@ -2452,8 +2452,8 @@ void Unk_InlineUser_004395a0(f32 *v, f32 a, i32 i) {
 }
 
 // from saga-pc legogame/game_deb.cpp (exact there, same size)
-extern i16 temp_xrot;
-extern i16 temp_yrot;
+extern u16 temp_xrot;
+extern u16 temp_yrot;
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 
 struct SplashPadView {
@@ -2739,8 +2739,8 @@ void MaterialCreateFromName(char *name, MtlView439e00 **out, i32 *cursor,
 void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16,
                     u16) {
   FindAnglesXY(normal, NULL, NULL);
-  NuMtxSetRotationX(matrix, (u16)temp_xrot);
-  NuMtxRotateY(matrix, (u16)temp_yrot);
+  NuMtxSetRotationX(matrix, temp_xrot);
+  NuMtxRotateY(matrix, temp_yrot);
   NuMtxTranslate(matrix, position);
 }
 

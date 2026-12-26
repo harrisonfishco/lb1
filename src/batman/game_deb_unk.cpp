@@ -25,7 +25,7 @@ extern i32 EDPP_MAX_TYPES;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern debinftype **debtab;
 // GLOBAL: LEGOBATMAN 0x009eaec4
-extern i32 edpp_page_used[8];
+extern "C" i32 edpp_page_used[8];
 
 // from saga legoapi/render/fx/game_deb.cpp
 // FUNCTION: LEGOBATMAN 0x0055fd60

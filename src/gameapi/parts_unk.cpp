@@ -50,7 +50,7 @@ typedef struct edpp_particle_s { // size 0x58
 
 void DebrisSetRoomID(i32, struct NUGSCN_s *);
 
-extern struct NUGSCN_s *EdppPageScenes[8];
+extern "C" struct NUGSCN_s *EdppPageScenes[8];
 
 void DebrisSetFacing(i32, u8, i16, i16);
 
@@ -1385,7 +1385,7 @@ extern "C" i32 FindPlatInst(i32 instance);
 extern "C" void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping);
 extern i32 edanim_params_used;
 extern i32 edanim_next_param;
-extern RiaScene *edbits_base_scene;
+extern void *unk_00a28d00;
 extern i32 edbits_anim_page;
 extern RiaScene *edanim_page_scene[8];
 
@@ -1628,7 +1628,8 @@ i32 edanimParamCreate(i32 instance_id) {
   if (found != 0) {
     AnimParams[edanim_next_param].instance_id = instance_id;
     AnimParams[edanim_next_param].effect_count = 0;
-    NuGScnGetSpecial((PortalRefOut *)&special, edbits_base_scene, instance_id);
+    NuGScnGetSpecial((PortalRefOut *)&special, (RiaScene *)unk_00a28d00,
+                     instance_id);
     AnimParams[edanim_next_param].platform_id =
         FindPlatInst(NuSpecialGetInstanceix(&special));
     AnimParams[edanim_next_param].bounce_impulse = 0.0f;
@@ -1644,7 +1645,7 @@ i32 edanimParamCreate(i32 instance_id) {
     edanim_page_used[edbits_anim_page] = 1;
     edanim_page_on[edbits_anim_page] = 1;
     if (!edanim_page_scene[edbits_anim_page]) {
-      edanim_page_scene[edbits_anim_page] = edbits_base_scene;
+      edanim_page_scene[edbits_anim_page] = (RiaScene *)unk_00a28d00;
     }
     index = edanim_next_param++;
     ++edanim_params_used;
@@ -2166,7 +2167,7 @@ extern "C" char EdFileReadChar(void);
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
                               i8 category);
-extern i32 edpp_page_used[8];
+extern "C" i32 edpp_page_used[8];
 extern i32 edpp_instances_used;
 extern i32 EDPP_MAX_TYPES;
 // GLOBAL: LEGOBATMAN 0x00a2954c
@@ -2670,7 +2671,7 @@ struct PageFreeKey {
   i16 effect_index;
   char pad184[0x330 - 0x184];
 };
-extern i32 edpp_page_used[8];
+extern "C" i32 edpp_page_used[8];
 extern i32 g_unk00a28cb4;
 extern PageFreeEff **g_pf_debtab;
 extern PageFreeLock *g_pf_lock;
@@ -3309,9 +3310,9 @@ static inline SyTrackSlot *SyScanTerrId(void *id) {
 // GLOBAL: LEGOBATMAN 0x0095df74
 static f32 TerConTol = 0.1f;
 // GLOBAL: LEGOBATMAN 0x009f7a58
-extern NUMTX tertempmat;
+extern "C" NUMTX tertempmat;
 // GLOBAL: LEGOBATMAN 0x009e956c
-extern nuvec4_s tertempvec4;
+extern "C" nuvec4_s tertempvec4;
 
 extern "C" void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
 extern "C" i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result);

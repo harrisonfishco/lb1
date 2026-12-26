@@ -758,7 +758,7 @@ extern nuvec_s g_unk0095fd20;
 // GLOBAL: LEGOBATMAN 0x009623a0
 static i32 g_unk009623a0 = 30;
 extern i16 temp_zrot;
-extern i16 temp_xrot;
+extern u16 temp_xrot;
 extern f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);

@@ -149,7 +149,7 @@ extern u32 g_unk00aca1f0;
 extern i32 BonusArea;
 extern i32 g_unk00aca574;
 extern i16 temp_zrot;
-extern i16 temp_xrot;
+extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00aca1fc
 extern void (*g_unk00aca1fc)(GameObject_s *obj);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);

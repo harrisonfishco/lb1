@@ -132,7 +132,7 @@ void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab0568
-i16 temp_yrot;
+u16 temp_yrot;
 
 // GLOBAL: LEGOBATMAN 0x00aa0558
 i32 i_temp_xrot;
@@ -140,7 +140,7 @@ i32 i_temp_xrot;
 // Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
 // is x then z, so pairing its names by address is off by a slot.
 // GLOBAL: LEGOBATMAN 0x00aa0560
-i16 temp_xrot;
+u16 temp_xrot;
 
 // GLOBAL: LEGOBATMAN 0x00aa055c
 i16 temp_zrot;
