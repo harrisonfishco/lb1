@@ -875,7 +875,7 @@ struct Unk48d2c0Add {
   u32 padd4;
 };
 extern Unk48d2c0Add Default_ADDPART;
-f32 g_unk0093e53c = 0.1f;
+extern f32 g_unk0093e53c;
 extern f32 g_unk0093e55c;
 extern f32 AreaPickupGravity;
 struct PART_s;
@@ -937,7 +937,7 @@ i32 PartDraw_Flickerer(PART_s *part);
 void FUN_00401a0a(void);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
 i32 FUN_006338d0(void *o);
-f32 g_unk0093e488 = 0.1f;
+extern f32 g_unk0093e488;
 extern f32 g_unk0093e4a8;
 
 // FUNCTION: LEGOBATMAN 0x0048d480
@@ -1066,7 +1066,7 @@ i32 FUN_005b9aa0(void *world);
 i32 GizTurrets_TotalScore(void *world);
 i32 FUN_00449f70(void);
 
-f32 g_unk0093e578 = 0.125f;
+extern f32 g_unk0093e578;
 extern f32 g_unk0093e598;
 // FUNCTION: LEGOBATMAN 0x0048d870
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {

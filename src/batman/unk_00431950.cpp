@@ -228,7 +228,7 @@ extern CHEAT_s g_unk009370c0;
 // GLOBAL: LEGOBATMAN 0x00941774
 extern i16 g_unk00941774;
 // GLOBAL: LEGOBATMAN 0x00941784
-i16 g_unk00941784 = 1;
+extern i16 g_unk00941784;
 // GLOBAL: LEGOBATMAN 0x009417a4
 extern i16 g_unk009417a4;
 i32 Cheat_IsOn(CHEAT_s *cheat);

@@ -6507,7 +6507,7 @@ void InteractiveDisplay::Unk005c7400(f32 *a, f32 *b, f32 f, i32 c, void *d,
 void InteractiveDisplay::Render() { RenderWhiteNoise(1.0f); }
 
 // GLOBAL: LEGOBATMAN 0x009607d0
-f32 g_unk009607d0[3] = {1.0f, 0.0f, 0.0f};
+f32 g_unk009607d0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void GetUnk716ae0(nuvec_s *out);
