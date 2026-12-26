@@ -330,8 +330,6 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .rec b { font: 600 14px var(--mono); } .rec b small { font: 12px var(--mono); }
 .rec span small { display: inline; font-size: 12.5px; }
 .rec div small { margin-top: 2px; overflow-wrap: anywhere; }
-.claim-h { margin-top: 24px; }
-.claim { margin: 0; color: var(--dim); font-size: 14.5px; }
 .tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .tbl th { text-align: left; font: 700 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding: 6px 10px; border-bottom: 1px solid var(--line); }
 .tbl td { padding: 9px 10px; border-top: 1px solid var(--line); }

@@ -10,35 +10,20 @@ name: progress
 on:
   push:
     branches: [main]
-  # claims (#6) show on the map as soon as they're opened or closed
-  issues:
-    types: [opened, edited, closed, reopened, labeled, unlabeled]
   workflow_dispatch:
 
 permissions:
   contents: read
-  issues: read # the open claims
-  pull-requests: read # merged PRs: what their claimants worked on
+  pull-requests: read # merged PRs: the contributor wall and the credits
   pages: write
   id-token: write
 
 jobs:
   progress:
-    # a label event counts only when the label is `claim`: the other labels a
-    # claim is opened with would each queue one more build of the same thing
-    if: >-
-      github.event_name != 'issues' || github.event.label.name == 'claim' ||
-      (github.event.action != 'labeled' && github.event.action != 'unlabeled' &&
-      contains(github.event.issue.labels.*.name, 'claim'))
-    # on the job, not the workflow: a skipped run (an issue that isn't a
-    # claim) never queues, so it can't cancel a real build
+    # a newer run builds the newest main, so it replaces whatever is running
     concurrency:
       group: progress
-      # A push builds the newest main, so it replaces whatever is running. A
-      # claim event waits its turn instead: the merge that closes a claim
-      # fires a push and, two seconds later, that claim's `closed`, and
-      # cancelling there left every such merge with a cancelled run on main.
-      cancel-in-progress: ${{ github.event_name == 'push' }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -51,14 +36,10 @@ jobs:
       # not checkout's `submodules`: with fetch-depth 0 it clones all of their history too
       - name: ref/saga, ref/saga-pc (the todo list's saga columns)
         run: git submodule update --init --depth 1
-      - name: open claims, merged PRs, contributors
+      - name: contributors and authors
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue list -R "$GITHUB_REPOSITORY" -s open -L 1000 \
-            --json number,author,title,body,labels,createdAt > "$RUNNER_TEMP/claims.json"
-          gh pr list -R "$GITHUB_REPOSITORY" -s merged -L 1000 \
-            --json author,mergedAt,mergeCommit > "$RUNNER_TEMP/merged.json"
           # The contributor wall is decoration: never fail the deploy over it.
           # /contributors only counts commits whose email is linked to the
           # GitHub account, so someone whose squash commit carries an unlinked
@@ -86,8 +67,7 @@ jobs:
                     | from_entries) }' > "$RUNNER_TEMP/authors.json" ||
             echo '{"shas": {}, "prs": {}}' > "$RUNNER_TEMP/authors.json"
       - run: >-
-          python3 tools/progress.py --write _site --claims "$RUNNER_TEMP/claims.json"
-          --merged "$RUNNER_TEMP/merged.json" --contributors "$RUNNER_TEMP/contributors.json"
+          python3 tools/progress.py --write _site --contributors "$RUNNER_TEMP/contributors.json"
           --authors "$RUNNER_TEMP/authors.json"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

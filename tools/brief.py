@@ -14,8 +14,7 @@
 Reads tracked files only (no exe): src/ annotations via tools/progress.py,
 tools/symbols/pc-names.csv and sagapc-names.csv, the call graph in
 tools/symbols/manifest.tsv (relocation targets), ref/saga-pc/matching.json,
-ref/saga, brain/fn/<addr>.md; open claims (#6) via gh, when it's installed
-and logged in.
+ref/saga, brain/fn/<addr>.md.
 
 "Ready" is a heuristic: every function it calls is already matched, so their
 prototypes exist in src/. It says nothing about struct layouts nobody has
@@ -26,7 +25,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import progress  # noqa: E402
-from claims import holders, holdings  # noqa: E402
 
 ROOT = progress.ROOT
 ILT = (0x401005, 0x402996)  # incremental-link jmp thunks: calls go through these
@@ -71,8 +69,7 @@ def manifest():
 
 
 class World:
-    def __init__(self, claims=None):
-        """claims: {addr: (issue, login)} if the caller already has them."""
+    def __init__(self):
         self.funcs, self.lib, self.names, self.state = progress.load()
         self.man, self.thunks = manifest()
         self.saga = progress.saga_bodies()
@@ -87,9 +84,6 @@ class World:
             for a, decl in GLOBAL.findall(text):
                 self.globals.setdefault(int(a, 16), decl.split()[-1].lstrip("*&"))
         self.matched = sorted(a for a, s in self.state.items() if s == progress.MATCHED and a in self.where)
-        if claims is None:  # stays None when GitHub can't be asked (no gh, offline)
-            claims = holders(holdings(self.funcs, self.state, progress.sources()))
-        self.claims = claims
         self.callers, self.takers = {}, {}  # who calls it, who has its address as a value (callbacks)
         for a in self.man:
             for c in self.callees(a):
@@ -177,9 +171,6 @@ def brief(w, a):
         out.append(f"  name: from {src} ({how}{', weak: check the code agrees' if how in progress.WEAK else ''})")
     else:
         out.append("  name: none known (Mac pairing missing); name it by what it does")
-    if w.claims and a in w.claims:
-        n, who = w.claims[a]
-        out.append(f"  claim: #{n} by @{who}: https://github.com/{progress.REPO}/issues/{n}")
     if a in w.where:
         out.append(f"  file: {w.where[a]}")
     else:
@@ -252,8 +243,7 @@ def ranked(w, played=None):
 
     def key(a):
         short = w.name(a).split("(")[0].lstrip("_")
-        return (a in (w.claims or ()), len(w.blockers(a)), w.pc_rank(a), short not in w.saga, -fuzzy.get(a, 0),
-                w.size(a))
+        return (len(w.blockers(a)), w.pc_rank(a), short not in w.saga, -fuzzy.get(a, 0), w.size(a))
     return sorted(todo, key=key), fuzzy
 
 
@@ -270,16 +260,13 @@ def why(w, a, fuzzy):
         out.append("saga has a body")
     if a in fuzzy:
         out.append(f"stub at {int(fuzzy[a])}%")
-    if a in (w.claims or ()):
-        out.append("claimed in #{} by @{}".format(*w.claims[a]))
     return out
 
 
 def next_up(w, n, played=None):
     order, fuzzy = ranked(w, played)
-    taken = "claims unknown without gh: check the claim issues" if w.claims is None else f"{len(w.claims)} claimed, listed last"
     what = "stubs and named todo functions" if played is None else "todo functions that play sessions reached"
-    out = [f"{len(order)} {what} ({taken}); the {min(n, len(order))} most ready "
+    out = [f"{len(order)} {what}; the {min(n, len(order))} most ready "
            "(make brief FUNC=0x... for one):"]
     for a in order[:n]:
         reasons = why(w, a, fuzzy) + ([f"reached in {played[a]}"] if played else [])

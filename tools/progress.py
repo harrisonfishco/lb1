@@ -16,16 +16,9 @@
                                  todo.md. CI publishes it to GitHub Pages
                                  (.github/workflows/progress.yml);
                                  nothing generated is committed.
-        [--claims FILE]          open claims from a `gh issue list --json
-                                 number,author,title,body,labels,createdAt`
-                                 dump (default: ask gh, if it's installed and
-                                 logged in)
-        [--merged FILE]          merged PRs, from a `gh pr list -s merged
-                                 --json author,mergedAt,mergeCommit` dump
-                                 (default: ask gh the same way)
         [--contributors FILE]    a `gh api repos/OWNER/REPO/contributors` dump,
                                  for the site's contributor wall (default: ask
-                                 gh the same way)
+                                 gh, if it's installed and logged in)
         [--authors FILE]         {"shas": {commit sha: login}, "prs": {PR
                                  number: login}}: whose GitHub account each
                                  commit and merged PR is (default: ask gh)
@@ -57,9 +50,9 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from claims import ANNOT, REPO, holders, holdings
-
 ROOT = Path(__file__).resolve().parent.parent
+REPO = "wasdhjklxyz/lb1"  # where the issues and the site live, also for forks
+ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
 # Game code in .text (docs/recon.md). The CRT and the other static libraries
 # lie between the two: the linker put the editor library (gameapi/edtools,
 # gameapi/edlevel) behind them. An annotation outside both is not counted,
@@ -369,7 +362,7 @@ def todo(funcs, state, names, saga):
     return groups
 
 
-def write_todo(out, funcs, state, names, saga, by, claims, pc=None):
+def write_todo(out, funcs, state, names, saga, by, pc=None):
     groups = todo(funcs, state, names, saga)
     pc = pc or {}
 
@@ -391,8 +384,7 @@ def write_todo(out, funcs, state, names, saga, by, claims, pc=None):
         "**stub** = written but not byte-identical yet. **hint** = the name comes",
         "from a weak pairing (Mac order/gapfill, or saga-pc's own guess where TCS's",
         "symbols lack the name): check the code agrees; fix it in",
-        "`tools/symbols/confirmed.txt` or `rejected.txt`. **claimed** = someone's on it",
-        "(that issue): a notice, not a lock. Pick something else, or send the PR anyway.",
+        "`tools/symbols/confirmed.txt` or `rejected.txt`.",
         "",
     ]
     if not by[STUB][0] + by[NAMED][0] + by[UNKNOWN][0]:
@@ -436,8 +428,6 @@ def write_todo(out, funcs, state, names, saga, by, claims, pc=None):
                 tags.append(f"**saga-pc** {'*exact*' if p[1] == 'exact' else p[1]} `{p[0]}`")
             if sg:
                 tags.append(f"**saga** `{sg}`")
-            if a in claims:
-                tags.append(f"**claimed** #{claims[a][0]}")
             lines.append(f"- [ ] `{a:08x}` {s} B `{n}`" + ("  " + " · ".join(tags) if tags else ""))
         lines.append("")
     (out / "todo.md").write_text("\n".join(lines))
@@ -866,11 +856,11 @@ def credits(funcs, lib, people, who=({}, {})):
     return table, recent, sources
 
 
-def ready(claims, n=12):
+def ready(n=12):
     """[[addr, effort, why]]: what `make next` would hand out, for the site."""
     sys.path.insert(0, str(ROOT / "tools"))
     import brief
-    w = brief.World(claims)
+    w = brief.World()
     order, fuzzy = brief.ranked(w)
     return [[a, w.effort(a), "; ".join(brief.why(w, a, fuzzy))] for a in order[:n]]
 
@@ -983,7 +973,7 @@ def split_files():
                        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "LAYOUT_EXEMPT"))
 
 
-def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist, who, paid):
+def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, paid):
     where, src_name = {}, {}
     # the declarator after the annotation: past comments, #if 0 and statements
     # without a "(" (externs, data), up to its { or ;. A SYNTHETIC has no source
@@ -1015,7 +1005,6 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
                "confirmed" if METHOD.get(a) == "confirmed" else
                None if a in src_name else METHOD.get(a),
                fuzzy[a][0] if stub and a in fuzzy else None,
-               claims[a][0] if a in claims else None,
                notes[a][0] if stub else None,
                unit[home[a]] if a in home else None,
                1 if stub and a in fuzzy and not fuzzy[a][1] else None]
@@ -1049,10 +1038,9 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         "text": GAME, "total": total, "pct": pct,
         "counts": {k: by[k][0] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "bytes": {k: by[k][1] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
-        "claims": {n: who for n, who in set(claims.values())},
         # a function row: addr, size, state (m s n u l), name, unit it is
         # annotated in, saga body, how its name was paired, stub's fuzzy %,
-        # claim issue, stub's blocker, unit it probably belongs to, 1 when the
+        # stub's blocker, unit it probably belongs to, 1 when the
         # fuzzy % is from before its file last changed; trailing nulls dropped
         "units": units,
         # the files that are not one run of addresses
@@ -1071,7 +1059,7 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         "recent": paid[1],
         # [name, url, functions, bytes]: code that was someone else's before we matched it
         "sources": paid[2],
-        "next": ready(claims),
+        "next": ready(),
     }
     data["exe"] = exe_progress(funcs, lib, by)
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
@@ -1175,14 +1163,11 @@ def main(argv):
         out.mkdir(parents=True, exist_ok=True)
         saga = saga_bodies()
         pc = saga_pc()
-        dump = argv[argv.index("--claims") + 1] if "--claims" in argv else None
-        merged = argv[argv.index("--merged") + 1] if "--merged" in argv else None
-        claims = holders(holdings(funcs, state, sources(), dump, merged)) or {}
         who = crew(argv[argv.index("--contributors") + 1] if "--contributors" in argv else None)
         accounts = authors(argv[argv.index("--authors") + 1] if "--authors" in argv else None)
-        write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, history(funcs, lib), who,
+        write_site(out, funcs, lib, names, state, saga, total, by, pct, history(funcs, lib), who,
                    credits(funcs, lib, who[0], accounts))
-        write_todo(out, funcs, state, names, saga, by, claims, pc)
+        write_todo(out, funcs, state, names, saga, by, pc)
         print(f"site: {out}/index.html, todo: {out}/todo.md")
 
 

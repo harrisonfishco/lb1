@@ -21,6 +21,3 @@
 - name: "src-only"
   color: "0e8a16"
   description: "Only src/ and brain/ changed: merges itself when CI is green"
-- name: "claim"
-  color: "5319e7"
-  description: "Someone is working on this (expires after 3 days without its owner)"

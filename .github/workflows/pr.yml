@@ -1,8 +1,8 @@
 # On every PR, with write access, so it never checks out or runs the PR's
 # code: it only reads its file list, title and messages through the API, and
 # PR text reaches the shell through env, never through ${{ }} in a script.
-# The one checkout is of main (pull_request_target's default), with its
-# history, for tools/alfred.py.
+# The one checkout is of main (pull_request_target's default), for
+# tools/alfred.py.
 #  - src-only label: every changed file is under src/ or brain/
 #    (.github/labeler.yml). Those merge themselves once CI is green; anything
 #    else waits for a maintainer (CODEOWNERS).
@@ -18,9 +18,8 @@
 # installed on this repo only: Contents, Pull requests and Issues
 # read/write), so the labels and the merge carry its name. Its merges start
 # the push workflows (check, progress) and, with Issues, close the issues a PR
-# `Closes`; the Actions token's merges start nothing and close nothing. A claim
-# needs neither: claims.yml closes it once nothing is left of it. Without the
-# App every step falls back to that token.
+# `Closes`; the Actions token's merges start nothing and close nothing. Without
+# the App every step falls back to that token.
 name: pr
 
 on:
@@ -37,7 +36,7 @@ jobs:
   triage:
     runs-on: ubuntu-latest
     # one writer of Alfred's comments at a time, across PRs and with
-    # alfred.yml and claims.yml (alfred.yml says why)
+    # alfred.yml (alfred.yml says why)
     concurrency:
       group: alfred-notes
       queue: max
@@ -103,7 +102,6 @@ jobs:
       - if: ${{ !cancelled() }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # what a claim holds is read from main's history
           persist-credentials: false
       - name: Alfred's note
         if: ${{ !cancelled() }}

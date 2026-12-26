@@ -38,11 +38,6 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 Comment on the issue ([#55](https://github.com/wasdhjklxyz/lb1/issues/55), [#35](https://github.com/wasdhjklxyz/lb1/issues/35), [#12](https://github.com/wasdhjklxyz/lb1/issues/12),
 [#468](https://github.com/wasdhjklxyz/lb1/issues/468)) before a large change, or open one.
 
-Claims (issues labelled `claim`) were for functions waiting to be matched. A
-claim releases a function once it is matched, so one opened now closes at once;
-they apply again only if a function goes back to being a stub
-(`tools/claims.py`).
-
 ## 3. keep it matching
 
 ```
@@ -129,7 +124,7 @@ that differ. Usual causes: operation order, a field's type (`int` against
 
 ### Alfred
 
-`lb1-alfred[bot]` is the repo's GitHub App. His notes on PRs and claims come
+`lb1-alfred[bot]` is the repo's GitHub App. His notes on PRs come
 from a program (`tools/alfred.py`), not a model: every word of them is in that
 file, and nobody reads a reply to them. He keeps **one comment per PR** and
 edits it as the PR changes, so there is never a second one to look for. A
@@ -170,8 +165,7 @@ The lines he quotes from a red `check` are `make check`'s own:
 - step `format`: run `make fmt` and commit the result.
 
 The section disappears when the next run passes. He also runs the nightly
-audit against the real exe (commit status `exe`, `docs/pipeline.md`) and
-closes claims that are done or quiet (`.github/workflows/claims.yml`).
+audit against the real exe (commit status `exe`, `docs/pipeline.md`).
 
 ### no test files
 

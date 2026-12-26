@@ -48,8 +48,8 @@
   AREA.forEach((r, i) => r[7].forEach(u => unitArea[u] = i));
   const F = D.functions.map(r => ({
     a: r[0], s: r[1], st: r[2], name: r[3] || null, file: unitName(r[4]), saga: r[5] || null, how: r[6] || null,
-    fz: r[7] != null ? r[7] : null, claim: r[8] || null, blk: r[9] || null, home: unitName(r[10]), stale: !!r[11],
-    area: unitArea[r[4] != null ? r[4] : r[10]] ?? AREA.length - 1,
+    fz: r[7] != null ? r[7] : null, blk: r[8] || null, home: unitName(r[9]), stale: !!r[10],
+    area: unitArea[r[4] != null ? r[4] : r[9]] ?? AREA.length - 1,
   }));
   const byAddr = new Map(F.map(f => [f.a, f]));
   const fnHash = /^#0x[0-9a-f]{4,8}$/i; // a link to one function
@@ -898,8 +898,7 @@
     const where = f.file ? f.file.replace(/^src\//, "") : f.u ? "probably " + f.u.key : "";
     tip.innerHTML = `<b>${esc(f.name || short(f))}</b><span><em>${hex(f.a)}</em> · ${num(f.s)} bytes · <em>${describe(f)}</em></span>` +
       (where ? `<span>${esc(where)}</span>` : "") + (f.st !== "l" ? `<span>${esc(place(f))}</span>` : "") +
-      (f.blk && BLK.get(f.blk) ? `<span>in the way: <em>${esc(BLK.get(f.blk).label)}</em></span>` : "") +
-      (f.claim ? `<span>claimed in #${f.claim}</span>` : "");
+      (f.blk && BLK.get(f.blk) ? `<span>in the way: <em>${esc(BLK.get(f.blk).label)}</em></span>` : "");
     tip.style.display = "block";
     tip.style.borderLeftColor = f.st === "m" ? pal.m : f.st === "s" ? pal.s : f.st === "l" ? pal.dim : RAMP[0];
     const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -927,7 +926,6 @@
       f.st === "s" ? (p == null ? "not scored yet" : p.toFixed(1) + "% alike" + (f.stale ? " (scored before its file last changed)" : "")) : "",
       f.file ? link(`${GH}/blob/${REF}/${f.file}`, esc(f.file)) : f.u ? "no file yet; its neighbours are in <code>" + esc(f.u.key) + "</code>" : "",
       f.saga ? link("https://github.com/opensagadev/saga/blob/main/src/" + f.saga, "saga has a body") : "",
-      f.claim ? link(`${GH}/issues/${f.claim}`, "claimed in #" + f.claim) + (D.claims && D.claims[f.claim] ? " by " + esc(D.claims[f.claim]) : "") : "",
       f.how && f.st !== "m" ? "name from: " + esc(f.how) : "",
     ].filter(Boolean);
     el.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h4>${esc(f.name || short(f))}</h4>` +

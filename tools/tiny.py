@@ -3,7 +3,7 @@
 
     tools/tiny.py [--list] [src/FILE...]     JOBS=4 files at a time
 
-Takes every unwritten, unclaimed function of 64 B or less whose matched
+Takes every unwritten function of 64 B or less whose matched
 neighbours are both in one file, matches its bytes against SHAPES (a getter, a
 setter, a flag test, a forwarding call...), inserts the C with tools/new.py's
 insert(), compiles the file and takes out again whatever does not verify. A
@@ -314,7 +314,7 @@ def main(args):
         sys.exit(__doc__ if flags & {"-h", "--help"} else f"unknown option {' '.join(flags)}")
     by, w = defaultdict(list), brief.World()
     for a in sorted(w.funcs):
-        if 0 < w.size(a) <= MOST and w.status(a) == "todo" and a not in (w.claims or ()):
+        if 0 < w.size(a) <= MOST and w.status(a) == "todo":
             file, _, sure = w.home(a).partition(" (matched neighbours ")
             if sure:
                 by[file].append((a, w.size(a)))

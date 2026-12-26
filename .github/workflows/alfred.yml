@@ -1,17 +1,13 @@
 # Alfred's rounds, as the repo's GitHub App (pr.yml says how it is set up;
 # tools/alfred.py has every word he says). Only main's code runs here.
-#  - after a push to main: tend the claims (tools/alfred.py claim), tell the
-#    open PRs that now conflict how to rebase, and bring a red src-only PR that
-#    fell behind up to date (tidy).
+#  - after a push to main: tell the open PRs that now conflict how to rebase,
+#    and bring a red src-only PR that fell behind up to date (tidy).
 #  - after the site has deployed a push: amend his note on the PRs in it, to
 #    say their authors are credited on lb1.dev (credit). A first-time
 #    contributor's welcome and this are the same comment.
 #  - after `check` finished on a PR: amend his note with what failed and what
 #    to do about it, or take that back once it passes (checked). He reads the
 #    log's verdict lines only; nothing of the PR's is run here.
-#  - after a claim is opened or edited: one comment on it with what it holds,
-#    who else is on that and when it closes (claim). One titled `claim` that
-#    GitHub left unlabelled gets the label first.
 # Does nothing without the App: the Actions token's comments and branch
 # updates start no workflow, so a PR it updated would never be checked.
 name: alfred
@@ -22,8 +18,6 @@ on:
   workflow_run:
     workflows: [progress, check]
     types: [completed]
-  issues:
-    types: [opened, labeled, edited] # the form's label makes a new claim `labeled`
 
 permissions: {}
 
@@ -33,15 +27,10 @@ jobs:
       vars.MERGE_APP_CLIENT_ID != '' && (github.event_name == 'push' ||
       (github.event.workflow_run.name == 'progress' && github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push') ||
-      (github.event.workflow_run.name == 'check' && github.event.workflow_run.event == 'pull_request') ||
-      (github.event_name == 'issues' && github.event.issue.state == 'open' &&
-      (github.event.label.name == 'claim' || github.event.action == 'edited' &&
-      contains(github.event.issue.labels.*.name, 'claim') ||
-      github.event.action != 'labeled' && !contains(github.event.issue.labels.*.name, 'claim') &&
-      startsWith(github.event.issue.title, 'claim'))))
+      (github.event.workflow_run.name == 'check' && github.event.workflow_run.event == 'pull_request'))
     runs-on: ubuntu-latest
-    # one writer of his comments at a time, with pr.yml and claims.yml: he
-    # reads, then writes, and two at once would each write a first one. max:
+    # one writer of his comments at a time, with pr.yml: he reads, then
+    # writes, and two at once would each write a first one. max:
     # nothing waiting is dropped for a later one
     concurrency:
       group: alfred-notes
@@ -51,7 +40,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # what a claim holds is read from main's history
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
@@ -78,9 +66,3 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: python3 tools/alfred.py checked "$SHA"
-      - name: claim
-        if: github.event_name == 'issues'
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          NUMBER: ${{ github.event.issue.number }}
-        run: python3 tools/alfred.py claim "$NUMBER"
