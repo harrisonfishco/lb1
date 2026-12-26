@@ -256,7 +256,6 @@ In order.
    Two signs of a wrong file boundary: a `static` function called from another
    of our files (12 pairs of files), and header helpers out of the fixed order
    above (18 files, each likely two originals).
-   1 function is still a stub (0x4208f0).
 6. **Unattributed vendor code.** `nvapi.lib` (1,212 B), 1,287 B unknown, 551 B of
    unlisted code: 90 five-byte `jmp`s and three functions (`0x4087a0`,
    `0x529bd0`, `0x590b70`). Steam's `libcmt.lib` comes from `make steam-crt`; no
