@@ -1589,7 +1589,7 @@ extern volatile i32 g_unk0093fa20;
 i32 FUN_005fa160(i32 area);
 i32 FUN_006115a0();
 extern "C" void NuWin32SetDFS(i32 index);
-extern "C" void *_NuGScnRead(u32 *buf, u32 end, char *path);
+extern "C" void *NuGScnRead(u32 *buf, u32 end, char *path);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 PLAYERITEMTYPESYS_s *PlayerItemTypeSys_Load(char *file, nugscn_s *scene,
                                             variptr_u *buffer,
@@ -1645,7 +1645,7 @@ void LoadAreaData(bgprocinfo_s *) {
       NuStrCat(path, g_unk00aca554_ad[area].file);
       NuStrCat(path, ".gsc");
       NuWin32SetDFS(g_unk00aca554_ad[area].b8e + 1);
-      area_scene = _NuGScnRead((u32 *)&g_unk00a958bc, g_unk00a958c0.addr, path);
+      area_scene = NuGScnRead((u32 *)&g_unk00a958bc, g_unk00a958c0.addr, path);
       NuWin32SetDFS(0);
       Unk_MarkSceneBuild((nugscn_s *)area_scene);
       g_unk00aca554_ad[area].player_item_types = 0;
@@ -1659,15 +1659,15 @@ void LoadAreaData(bgprocinfo_s *) {
     }
     if ((g_unk00aca554_ad[area].flags & 5) != 0 && area != g_unk00aca34c) {
       g_unk00a958bc.addr = (g_unk00a958bc.addr + 3) & ~3;
-      vehicle_scene = _NuGScnRead((u32 *)&g_unk00a958bc, g_unk00a958c0.addr,
-                                  "stuff\\vehicle_things.gsc");
+      vehicle_scene = NuGScnRead((u32 *)&g_unk00a958bc, g_unk00a958c0.addr,
+                                 "stuff\\vehicle_things.gsc");
       Unk_MarkSceneBuild((nugscn_s *)vehicle_scene);
     }
     if ((g_unk00aca554_ad[area].flags & 0x40) != 0 && area != g_unk00aca34c) {
       i32 plane = NuMtlSetCurrentRenderPlane(0);
       g_unk00a958bc.addr = (g_unk00a958bc.addr + 0x3f) & ~0x3f;
       big_icon_scene =
-          _NuGScnRead((u32 *)&g_unk00a958bc, g_unk00a958c0.addr, g_unk00963c98);
+          NuGScnRead((u32 *)&g_unk00a958bc, g_unk00a958c0.addr, g_unk00963c98);
       Unk_MarkSceneBuild((nugscn_s *)big_icon_scene);
       NuMtlSetCurrentRenderPlane(plane);
     }
@@ -2223,14 +2223,14 @@ void DrawStatusScreen(void);
 void Credits_Load(WORLDINFO_s *, variptr_u *, variptr_u *);
 void Credits_Draw_Game(WORLDINFO_s *);
 void Credits_DrawPanel(void);
-void Level_Thunk_401cad(void);
+void FUN_00495d20(void);
 void Hub_Init(void);
 void Hub_Reset(void);
 void Hub_Update(void);
 void Hub_Draw3D(void);
 void Hub_DrawPanel(void);
-void Level_Thunk_401753(void);
-void Level_Thunk_401299(void);
+void Unk_00497e90(void);
+void Unk_00497e30(void);
 void Level_StatusUpdate2(void);
 
 extern i32 GAMEDEMO;
@@ -2313,7 +2313,7 @@ void Credits_Draw_Game(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004ab260
-void FUN_004ab260(WORLDINFO_s *world) {
+void Level_StatusUpdate2(WORLDINFO_s *world) {
   char name[64];
   memset(&g_unk009ca300[0], 0, sizeof(g_unk009ca300[0]));
   if (world->scn148 != 0) {
@@ -2408,15 +2408,15 @@ void FixUpLevels(void) {
   level = LDataList;
   for (index = 0; index < LEVELCOUNT; ++index, ++level) {
     if ((level->flags & 0x1000000) != 0) {
-      level->fns[0] = Level_Thunk_401cad;
+      level->fns[0] = FUN_00495d20;
       level->fns[1] = Hub_Init;
       level->fns[2] = Hub_Reset;
       level->fns[4] = Hub_Update;
       level->fns[5] = 0;
       level->fns[6] = Hub_Draw3D;
       level->fns[7] = Hub_DrawPanel;
-      level->fns[8] = Level_Thunk_401753;
-      level->fns[9] = Level_Thunk_401299;
+      level->fns[8] = Unk_00497e90;
+      level->fns[9] = Unk_00497e30;
     } else if ((level->flags & 0x400) != 0 || level == STATUS_LDATA) {
       level->fns[2] = Level_StatusUpdate2;
       level->fns[4] = (void (*)(void))UpdateStatusScreen;
@@ -3764,7 +3764,7 @@ void BackDrop_UpdateColours(i32 instant);
 void loadsaveCallEachFrame(void);
 void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour,
                      f32 alpha);
-void ScreenSpecialsDrawJitter(f32 alpha, i32 flag);
+void BackDrop_Draw(f32 alpha, i32 flag);
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   NUHSPECIAL *special);
@@ -4178,7 +4178,7 @@ void FUN_004ac000(void) {
       }
       NuRndrGradClear(0xf00, 0x80000000, 0x80000000, 1.0f);
       if (load_type == 1) {
-        ScreenSpecialsDrawJitter(1.0f, 1);
+        BackDrop_Draw(1.0f, 1);
       }
       if (g_unk009ca298 == g_unk009ca150) {
         f32 bob =
@@ -4245,7 +4245,7 @@ void FUN_004ac000(void) {
       } else {
         fade_in = 1.0f;
       }
-      ScreenSpecialsDrawJitter(fade_in, 1);
+      BackDrop_Draw(fade_in, 1);
       if (g_unk0093fa20 != 0) {
         if (!(g_unk009ca298 < 0.1f)) {
           alpha = (g_unk009ca298 - 0.1f) / (g_unk009ca150 - 0.1f);
@@ -4467,8 +4467,9 @@ extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused,
 void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end);
 void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
                             variptr_u *buf, variptr_u *buf_end);
-void *NuQFntLoadPtr(char *name, char *tex_name, i32 unused, i32 unused2,
-                    variptr_u *cursor, variptr_u *limit);
+struct vufnt_s;
+vufnt_s *NuQFntLoadPtr(char *name, char *tex_name, i32 unused, i32 unused2,
+                       variptr_u *cursor, variptr_u *limit);
 void LoadTerrainFile(WORLDINFO *world);
 void LoadGrassFile(WORLDINFO *world);
 void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
@@ -4539,8 +4540,8 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     NuStrCat(path, ".gsc");
     if ((world->current_level->flags & 0x400) == 0)
       NuWin32SetDFS(LEVF(0xaa, i8) + 1);
-    world->scn140 = (nugscn_s *)_NuGScnRead((u32 *)&world->buf104,
-                                            world->bufEnd108.addr, path);
+    world->scn140 = (nugscn_s *)NuGScnRead((u32 *)&world->buf104,
+                                           world->bufEnd108.addr, path);
     if ((world->current_level->flags & 0x400) == 0)
       NuWin32SetDFS(0);
     StoreSceneProgress((SPROG_SCN *)world->scn140, &WF(0x164, SPROG), 1);
@@ -4553,7 +4554,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
       NuStrCat(path, "_cam.gsc");
       NuWin32SetDFS(LEVF(0xaa, i8) + 1);
       WF(0x144, void *) =
-          _NuGScnRead((u32 *)&world->buf104, world->bufEnd108.addr, path);
+          NuGScnRead((u32 *)&world->buf104, world->bufEnd108.addr, path);
       NuWin32SetDFS(0);
     }
     WF(0x296c, u32) = world->buf104.addr - start;
@@ -4584,8 +4585,8 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   LoadEditorSplines(world, path, &world->buf104, &world->bufEnd108);
   if (g_unk00ab0950 == 0 && (world->current_level->flags & 0x1000400) != 0 &&
       big_icon_scene == 0)
-    WF(0x2978, void *) = _NuGScnRead((u32 *)&world->buf104,
-                                     world->bufEnd108.addr, g_unk00963c98);
+    WF(0x2978, void *) =
+        NuGScnRead((u32 *)&world->buf104, world->bufEnd108.addr, g_unk00963c98);
   LevelObjects_InitForLevel((World0060ea60 *)world);
   if (g_unk009c5a00 != 0)
     InitPredefinedBlowupTypes(world);
@@ -4690,16 +4691,16 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     Credits_TitlePath_004a6f40(path);
     NuStrCat(path, ".gsc");
     world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->scn148 = (nugscn_s *)_NuGScnRead((u32 *)&world->buf104,
-                                            world->bufEnd108.addr, path);
+    world->scn148 = (nugscn_s *)NuGScnRead((u32 *)&world->buf104,
+                                           world->bufEnd108.addr, path);
   } else if (g_unk00ab0950 != 0 && (world->current_level->flags & 0x400) != 0) {
     NuStrCpy(path, "stuff\\demoscreen\\");
     DemoLevelPath(cam_path);
     NuStrCat(path, cam_path);
     NuStrCat(path, ".gsc");
     world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->scn148 = (nugscn_s *)_NuGScnRead((u32 *)&world->buf104,
-                                            world->bufEnd108.addr, path);
+    world->scn148 = (nugscn_s *)NuGScnRead((u32 *)&world->buf104,
+                                           world->bufEnd108.addr, path);
   }
   u32 ter_start = world->buf104.addr;
   LoadTerrainFile(world);

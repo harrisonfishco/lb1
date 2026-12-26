@@ -116,7 +116,7 @@ extern "C" NULISTLNK *NuListGetPrev(NULISTHDR *list, NULISTLNK *node) {
 //   return count;
 // }
 //
-// void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node) {
+// void NuListAppend(NULISTHDR *list, NULISTLNK *node) {
 //   node->next = NULL;
 //   node->prev = list->tail;
 //
@@ -174,11 +174,11 @@ extern "C" NULISTLNK *NuListGetPrev(NULISTHDR *list, NULISTLNK *node) {
 //     }
 //     position->next = node;
 //   } else {
-//     NuLinkedListAppend(list, node);
+//     NuListAppend(list, node);
 //   }
 // }
 //
-// void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node) {
+// void NuListRemove(NULISTHDR *list, NULISTLNK *node) {
 //   if (node->next != NULL) {
 //     node->next->prev = node->prev;
 //   } else {

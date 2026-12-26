@@ -261,7 +261,7 @@ i32 NuMusic::StopAll(i32 mode) {
        ++voice_index, ++voice) {
     if (voice->status != NUMUSIC_VOICE_IDLE_PENDING &&
         voice->status != NUMUSIC_VOICE_IDLE) {
-      NuSoundUnk00535660(voice->stream_index * 2);
+      NuSound3StopStereoStream(voice->stream_index * 2);
       voice->SetStatusFn(NUMUSIC_VOICE_IDLE, 0x398);
       voice->track_index = 0;
       memset(voice->tracks, 0, sizeof(voice->tracks));
@@ -295,13 +295,13 @@ i32 NuMusic::StopTrack(u32 class_mask, i32 fade) {
               voice->flags_word |= 1;
               voice->fade_rate = -1.0f;
             } else {
-              NuSoundUnk00535660(voice->stream_index * 2);
+              NuSound3StopStereoStream(voice->stream_index * 2);
               voice->SetStatusFn(0, 0x3c9);
             }
             changed = 1;
           } else if (voice->status == NUMUSIC_VOICE_PAUSED_PENDING ||
                      voice->status == NUMUSIC_VOICE_PAUSED) {
-            NuSoundUnk00535660(voice->stream_index * 2);
+            NuSound3StopStereoStream(voice->stream_index * 2);
             voice->SetStatusFn(0, 0x3cf);
             changed = 1;
           }
@@ -927,7 +927,7 @@ extern "C" f32 numusicGetDuckVolume() {
 
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 
-i32 NuSound3InitV(VARIPTR *, VARIPTR, i32, i32, ...);
+i32 NuSoundInitV(VARIPTR *, VARIPTR, i32, i32, ...);
 
 extern "C" int _NuSoundInitPS(int *params);
 
@@ -1011,8 +1011,8 @@ extern "C" i32 NuSound3InitTable(SFX_FILE_INFO *samples, i32 sample_count,
                                  i32 device_parameter) {
   VARIPTR end;
   end.void_ptr = NULL;
-  return NuSound3InitV(NULL, end, device_parameter, 1, samples, 2, sample_count,
-                       0);
+  return NuSoundInitV(NULL, end, device_parameter, 1, samples, 2, sample_count,
+                      0);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1021,7 +1021,7 @@ extern "C" i32 NuSound3InitTable(SFX_FILE_INFO *samples, i32 sample_count,
 extern "C" i32 NuSound3InitDefault(SFX_FILE_INFO *samples) {
   VARIPTR end;
   end.void_ptr = NULL;
-  return NuSound3InitV(NULL, end, 3, 1, samples, 2, 400, 0);
+  return NuSoundInitV(NULL, end, 3, 1, samples, 2, 400, 0);
 }
 
 f32 NuExp10(f32 x);
@@ -1139,7 +1139,7 @@ i32 NuMusic::Voice::Load(Track *track, i32 subtrack) {
     return 0;
   }
   track_index = track->clazz == 8;
-  NuSoundUnk00535660(stream_index * 2);
+  NuSound3StopStereoStream(stream_index * 2);
   tracks[track_index] = track;
   track_sub[track_index] = subtrack;
   flags_word &= ~2;
@@ -1161,7 +1161,7 @@ i32 NuMusic::Voice::Unload() {
       track_index--;
       if (tracks[track_index] != NULL) {
         gain = 0.0f;
-        NuSoundUnk00535660(stream_index * 2);
+        NuSound3StopStereoStream(stream_index * 2);
         i32 result = FUN_00537b10(
             2, stream_index, 3,
             tracks[track_index]->file_indexes[track_sub[track_index]], 9, 0, 6,
@@ -1208,7 +1208,6 @@ i32 NuMusic::Voice::Cue() {
   return -6;
 }
 
-int NuSoundUnk00535680(int which);
 int NuSoundGetStateUnk(int which);
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1250,7 +1249,7 @@ i32 NuMusic::Voice::Play() {
     status = NUMUSIC_VOICE_IDLE;
   }
   if (status == NUMUSIC_VOICE_PAUSED) {
-    NuSoundUnk00535680(stream_index * 2);
+    NuSound3ResumeStereoStream(stream_index * 2);
     SetStatusFn(NUMUSIC_VOICE_PLAYPENDING, 0x17c);
     return 1;
   }
@@ -1273,8 +1272,7 @@ i32 NuMusic::Voice::Play() {
 
 extern const f64 g_unk00851130; // 0.0
 extern f32 g_unk0094eb90;       // PCMusicDuckOverride
-int NuSoundUnk005356a0(int which);
-void NuSoundUnk005356c0(int which, int vol);
+void NuSound3SetStreamVolume(int which, int vol);
 
 // Voice::SetStatusFn, expanded in place where it was inlined.
 #define VOICE_STOPPED(voice)                                                   \
@@ -1342,7 +1340,7 @@ void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta) {
         if (voice->gain == 0.0f) {
           voice->fade_rate = 0.0f;
           if ((voice->flags_word & 1) != 0) {
-            NuSoundUnk00535660(voice->stream_index * 2);
+            NuSound3StopStereoStream(voice->stream_index * 2);
             VOICE_STOPPED(voice);
             voice->flags_word &= ~1U;
           } else if (current_track->entry_count != 0) {
@@ -1357,7 +1355,7 @@ void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta) {
               voice->SetStatusFn(NUMUSIC_VOICE_SEEKING_PENDING, 0x20b);
             }
           } else {
-            NuSoundUnk005356a0(voice->stream_index * 2);
+            NuSound3PauseStereoStream(voice->stream_index * 2);
             voice->SetStatusFn(NUMUSIC_VOICE_PAUSED, 0x210);
           }
         } else if (voice->gain == 1.0f) {
@@ -1395,7 +1393,7 @@ void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta) {
         if (stream_status == 0) {
           voice->SetStatusFn(NUMUSIC_VOICE_PAUSED, 0x24b);
           if (voice->tracks[voice->track_index] != NULL) {
-            NuSoundUnk00535660(voice->stream_index * 2);
+            NuSound3StopStereoStream(voice->stream_index * 2);
             if (voice->tracks[voice->track_index]->clazz == 8) {
               voice->Unload();
             }
@@ -1420,8 +1418,8 @@ void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta) {
                    music->global_attenuation;
       *(f32 *)voice->pad20 = volume;
       if (voice->last_volume != volume) {
-        NuSoundUnk005356c0(voice->stream_index * 2,
-                           (i32)((f64)volume * 16383.0));
+        NuSound3SetStreamVolume(voice->stream_index * 2,
+                                (i32)((f64)volume * 16383.0));
         voice->last_volume = *(f32 *)voice->pad20;
       }
     }

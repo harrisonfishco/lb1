@@ -448,7 +448,7 @@ extern void (*g_unk00a97d48)(f32 *);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005a44e0
-void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
+void BackDrop_Draw(f32 alpha, i32 flag) {
   if (g_unk00a97cf8 != 0) {
     if (flag == 0 && g_unk00a97d48 != NULL) {
       g_unk00a97d48(&alpha);
@@ -1628,7 +1628,7 @@ void FinishLoop(i32 frames) {
       NuFrameBegin();
       NuRndrBeginScene(1);
       NuRndrClear(0xb00, 0, 1.0f);
-      ScreenSpecialsDrawJitter(1.0f, 1);
+      BackDrop_Draw(1.0f, 1);
       NuRndrEndScene();
       NuFrameEnd();
     } while (--frames > 0);

@@ -1254,11 +1254,11 @@ void instGetLookAtLocatorInfo(LkInstance *instance, LkState *state) {
       (Unk006ca380 *)hierarchy, locator->tertiary_material);
 }
 
-struct ChainOwnerB {
+struct Unk006cc7f0Alloc {
   void *Alloc(i32 size, i32 flags, const char *file, i32 line);
 };
 // GLOBAL: LEGOBATMAN 0x00ad7584
-extern ChainOwnerB *g_Unk00ad7584;
+extern Unk006cc7f0Alloc *g_Unk00ad7584;
 #define CUT_SOURCE_FILE                                                        \
   "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\cutscene\\gcutscn.cpp"
 

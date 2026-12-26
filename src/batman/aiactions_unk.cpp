@@ -7281,7 +7281,7 @@ struct CameraCutMtx_s {
   u8 pad0[0x30];
   nuvec_s translation; // 0x30
 };
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 zero, f32 start,
                       f32 end, f32 blend_in, f32 blend_out, i32 follow,
                       i32 zero2, i32 borders);
@@ -7460,7 +7460,7 @@ i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (target != NULL) {
 
       if (use_current_camera != 0) {
-        matrix = (CameraCutMtx_s *)NuCameraGetAxes2();
+        matrix = (CameraCutMtx_s *)NuCameraGetMtx();
         if (matrix != NULL) {
           camera_position = matrix->translation;
           NuVecAdd(&camera_position, &camera_position, &camera_delta);
@@ -7745,7 +7745,7 @@ i32 Action_DynamicCameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     }
 
     if (use_current_position != 0) {
-      matrix = (CameraCutMtx_s *)NuCameraGetAxes2();
+      matrix = (CameraCutMtx_s *)NuCameraGetMtx();
       if (matrix != NULL) {
         camera_position = matrix->translation;
         have_camera_position = 1;
@@ -11937,8 +11937,8 @@ struct SPINNER;
 f32 GizSpinner_GetNearestTargetPoint(SPINNER *spinner, nuvec_s *origin,
                                      nuvec_s *position, nuvec_s *direction,
                                      i32 check_direction);
-i32 Techno_CheckFlag(struct TechnoViewWorld *world,
-                     struct TechnoViewTech *techno);
+i32 GizTechno_CanUseTechno(struct TechnoViewWorld *world,
+                           struct TechnoViewTech *techno);
 void UnkAIReset(struct UnkAIResetView *o);
 // GLOBAL: LEGOBATMAN 0x0095fe74
 extern i32 spinner_gizmotype_id;
@@ -12104,8 +12104,8 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         object->p112c->buttons8 |= g_unk0095f728;
       }
     } else if (gizmo->type_id == techno_gizmotype_id) {
-      Techno_CheckFlag((TechnoViewWorld *)object,
-                       (TechnoViewTech *)gizmo->object);
+      GizTechno_CanUseTechno((TechnoViewWorld *)object,
+                             (TechnoViewTech *)gizmo->object);
       if (*(void **)((u8 *)object->p50->p0c + 0x174) != NULL) {
         TECHNO_s *techno = (TECHNO_s *)set->triggers[trigger_index]->object;
         dist = NuVecXZDistSqr(&packet->pos14c, &target->position, &offset);
@@ -13029,7 +13029,7 @@ AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *system, char *name);
 void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
                                              Unk6af250Arg *arg);
 extern "C" f32 NuFsqrt(f32 f);
-i32 Hub_FindFreeCharacter();
+i32 Hub_GetRandomCharType();
 u16 GetGenericGoon(i32 second, i32 random);
 i32 CharIDFromName(char *name);
 AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators, i32 count,
@@ -13292,7 +13292,7 @@ i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         }
       } else if (NuStrIStr(params[index], "type=randommap") != NULL) {
         if (WORLD->current_level->flags & 0x1000000) {
-          i16 model = Hub_FindFreeCharacter();
+          i16 model = Hub_GetRandomCharType();
           if (model != -1 && model_count < 10) {
             models[model_count++] = model;
           }

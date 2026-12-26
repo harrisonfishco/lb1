@@ -118,7 +118,7 @@ struct LEVELDATA_s483510 {
 };
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
 void *NewCutScene(void *a, void *cutscene_sys, char *name, i32 b);
-void Level_SetCurrent(i32 idx);
+void GoToNewLevel(i32 idx);
 void CompleteLevel(WORLDINFO_s *world);
 extern i32 FreePlay;
 
@@ -142,7 +142,7 @@ void GizActions_CompleteLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
       NewCutScene(0, WORLD->cutscene_sys, cutscene, 1) != 0)
     return;
   if (FreePlay == 0 && level != 0) {
-    Level_SetCurrent(level->idx);
+    GoToNewLevel(level->idx);
   } else {
     CompleteLevel(WORLD);
   }
@@ -171,11 +171,11 @@ void GizActions_GoToNewLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
     return;
   if (netclient == 0) {
     if (FreePlay != 0 && freeplay_level != 0) {
-      Level_SetCurrent(freeplay_level->idx);
+      GoToNewLevel(freeplay_level->idx);
       return;
     }
     if (level != 0)
-      Level_SetCurrent(level->idx);
+      GoToNewLevel(level->idx);
   }
 }
 
@@ -1878,7 +1878,7 @@ extern GizForceAddPart Default_ADDPART;
 extern f32 FRAMETIME;
 
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
-void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+void MakeThrowVector(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 void PartCollide_3D(PART_s *part);
 void PartKill_ForceThrow(PART_s *part, i32 reason);
 struct AddPartParams;
@@ -1895,9 +1895,9 @@ PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, f32 speed,
   if (object == NULL || *(u8 **)((u8 *)object + 0x11b4) == NULL)
     return NULL;
   nuvec_s velocity;
-  Jump_CalcLaunchVel((f32 *)&velocity, (f32 *)((u8 *)matrix + 0x30),
-                     (f32 *)(*(u8 **)((u8 *)object + 0x11b4) + 0x80),
-                     (f32 *)&v000, speed, gravity);
+  MakeThrowVector((f32 *)&velocity, (f32 *)((u8 *)matrix + 0x30),
+                  (f32 *)(*(u8 **)((u8 *)object + 0x11b4) + 0x80), (f32 *)&v000,
+                  speed, gravity);
   GizForceAddPart params = Default_ADDPART;
   params.f14 = params.f18 = 0.15f;
   params.gravity = gravity;

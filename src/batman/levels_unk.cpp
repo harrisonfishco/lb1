@@ -1504,7 +1504,7 @@ Unk0050b6a0Aim(Unk0050b6a0Obj **light, const Unk0050b6a0V3 &colour, f32 sine) {
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk009370a0;
-void AiSetAlert(void *a, void *b, i32 c);
+void AlertSurroundingCreatures(void *a, void *b, i32 c);
 u8 *Detonate(void *a, i32 b, f32 c);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
@@ -1517,7 +1517,7 @@ void FUN_0050b410(PART_s *obj_) {
   u8 *obj = (u8 *)obj_;
   if (obj != NULL) {
     if (*(u8 **)(obj + 0xd4) != NULL) {
-      AiSetAlert(*(u8 **)(obj + 0xd4), obj + 0x30, 1);
+      AlertSurroundingCreatures(*(u8 **)(obj + 0xd4), obj + 0x30, 1);
     }
     u8 *p = *(u8 **)(obj + 0xd4);
     i32 id = 0x227;
@@ -2254,7 +2254,7 @@ extern nuhspecial_s g_unk009cea98;
 extern nuvec_s v000;
 static void FUN_00508a10(PART_s *part);
 extern "C" void g_unk005f7cc0(PART_s *part);
-void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+void MakeThrowVector(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 
 // GLOBAL: LEGOBATMAN 0x009cea80
 extern u8 g_unk009cea80[];
@@ -2345,8 +2345,8 @@ void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     } else {
       NuMtxSetTranslation(&mtx, &obj->v80);
     }
-    Jump_CalcLaunchVel((f32 *)&vec, (f32 *)&mtx.m30, (f32 *)pos, (f32 *)&v000,
-                       2.0f, -2.0f);
+    MakeThrowVector((f32 *)&vec, (f32 *)&mtx.m30, (f32 *)pos, (f32 *)&v000,
+                    2.0f, -2.0f);
     if (vec.y < -2.0f)
       vec.y = -2.0f;
     part.matrix = &mtx;
@@ -6728,7 +6728,7 @@ extern volatile i32 g_unk00ab39dc;
 extern i32 g_unk00ab39e0;
 extern LEVELDATA *g_unk00aca89c;
 // FUNCTION: LEGOBATMAN 0x0060efc0
-void Level_SetCurrent(i32 level_index) {
+void GoToNewLevel(i32 level_index) {
   g_unk00aca89c = &LDataList[level_index];
   if (g_unk00ab39dc != -1) {
     g_unk00ab39e0 = 1;

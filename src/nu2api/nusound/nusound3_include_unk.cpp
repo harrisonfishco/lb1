@@ -487,7 +487,7 @@ struct SceNumtx {
 extern "C" SceNumtx CameraMtx;
 void NuMtxInvR(numtx_s *m, numtx_s *m0);
 void NuMtxScale(numtx_s *m, nuvec_s *s);
-i32 NuRndrSetFxMtx_006ecb20(SceNumtx *m);
+i32 Unk_ReturnOne_006ecb20(SceNumtx *m);
 
 // FUNCTION: LEGOBATMAN 0x005a23d0
 void GameCam_HitRoll(void) {
@@ -511,7 +511,7 @@ void SetCameraEffectMatrix(void) {
   effect_matrix.m[2][3] = 0.0f;
   effect_matrix.m[1][3] = 0.0f;
   effect_matrix.m[0][3] = 0.0f;
-  NuRndrSetFxMtx_006ecb20(&effect_matrix);
+  Unk_ReturnOne_006ecb20(&effect_matrix);
 }
 
 extern i32 g_specular_flag_029f1be8;

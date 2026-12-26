@@ -317,7 +317,7 @@ void PC_CONTROL_SCREEN::BeginFadeOut(i32) { phase = PC_CONTROL_FADE_OUT; }
 
 extern "C" void PcInputResetMouseMotion();
 
-extern "C" i32 PcInputHashAuxiliaryBindings();
+extern "C" i32 PcInput_HashAuxiliaryBindings();
 
 extern "C" i32 PcInputMixConfigurationHash(i32 previous, i32 value);
 
@@ -325,7 +325,7 @@ extern "C" i32 PcInputMixConfigurationHash(i32 previous, i32 value);
 // from saga-pc legoapi/control_setup.cpp
 // FUNCTION: LEGOBATMAN 0x004047e0
 i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
-  i32 hash = PcInputHashAuxiliaryBindings();
+  i32 hash = PcInput_HashAuxiliaryBindings();
   hash = PcInputMixConfigurationHash(hash, (u32)keyboard_deadzone);
   for (i32 i = 0; i < 4; ++i) {
     hash = PcInputMixConfigurationHash(hash, (u32)deadzone[i]);
@@ -374,7 +374,7 @@ extern "C" void PcInputSetDeadzone(i32 port, i32 value);
 
 extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value);
 
-extern "C" void PcInputCopyBindings(i32 port, i32 to_auxiliary, i32 bank);
+extern "C" void PcInputCopyCapture(i32 port, i32 to_auxiliary, i32 bank);
 
 extern "C" void PcInputStageAuxiliaryConfig(i32 port, i32 bank, i32 key);
 
@@ -395,7 +395,7 @@ void PC_CONTROL_SCREEN::SaveConfiguration(void) {
     if (PcInput_PortIsKeyboard(port)) {
       PcInputSetAlternateDeadzone(port, (i32)keyboard_deadzone);
     }
-    PcInputCopyBindings(port, 0, i);
+    PcInputCopyCapture(port, 0, i);
     PcInputStageAuxiliaryConfig(port, i, i);
   }
   if (changed) {
@@ -1906,7 +1906,7 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
     if (ports[i] == -1) {
       ports[i] = saved_ports[i];
     } else {
-      PcInputCopyBindings(ports[i], 1, i);
+      PcInputCopyCapture(ports[i], 1, i);
       deadzone[i] = (f32)NuPadGetDeadzoneByPortPS(ports[i]);
       if (PcInput_PortIsKeyboard(ports[i])) {
         keyboard_deadzone = (f32)PcInputAlternateDeadzone(ports[i]);

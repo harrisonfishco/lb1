@@ -483,10 +483,10 @@ static void FormatColour4(u32 colour, char *buf) {
 
 class Unk69a610VSA;
 
-class PreInterpretor {
+class Unk69a610Interp {
 public:
-  PreInterpretor(Unk69a610VSA &a, int lang);
-  ~PreInterpretor();
+  Unk69a610Interp(Unk69a610VSA &a, int lang);
+  ~Unk69a610Interp();
   u8 pad[0xca0 - 0x20c];
 };
 
@@ -497,10 +497,10 @@ public:
   u8 pad[0x10];
 };
 
-class NuPadUnk006d7400 {
+class Unk69a610Pool {
 public:
-  NuPadUnk006d7400(int *pool, int size);
-  ~NuPadUnk006d7400();
+  Unk69a610Pool(int *pool, int size);
+  ~Unk69a610Pool();
   u8 pad[4];
 };
 
@@ -512,9 +512,9 @@ public:
   char include_dirs[0x100];
   i32 f204;
   i32 f208;
-  PreInterpretor m20c;
+  Unk69a610Interp m20c;
   Unk69a610Buf mca0;
-  NuPadUnk006d7400 mcb0;
+  Unk69a610Pool mcb0;
 };
 
 // FUNCTION: LEGOBATMAN 0x0069a610
@@ -536,7 +536,7 @@ struct BSGBuf {
   void Resize(i32 size);
 };
 
-struct Unk699740Interp {
+struct BSGInterp {
   char pad0[0x578];
   i32 f578;
   BSGSym *syms[0x1b];
@@ -559,11 +559,11 @@ public:
   virtual void v3();
   virtual void v4();
   virtual void v5();
-  virtual void v6(const void *a, Unk699740Interp *b);
+  virtual void v6(const void *a, BSGInterp *b);
   char pad[0x208 - 4];
   i32 f208;
-  Unk699740Interp interp;
-  char pad2[0xc78 - 0x20c - sizeof(Unk699740Interp)];
+  BSGInterp interp;
+  char pad2[0xc78 - 0x20c - sizeof(BSGInterp)];
   i32 fc78;
   void buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps);
 };
@@ -586,10 +586,10 @@ struct SCPAlloc {
 };
 struct SCPNode;
 struct SCPArena;
-struct ShaderCompilerParser {
+struct SCParser {
   char pad[0x45c];
-  ShaderCompilerParser();
-  ~ShaderCompilerParser();
+  SCParser();
+  ~SCParser();
   void SetIncludeDirectories(const char *src);
   SCPNode *Parse(SCPAlloc *input, i32 offset, u8 emit, SCPArena *memory);
 };
@@ -613,7 +613,7 @@ SCPNode *Unk69a6b0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off,
   for (i32 i = 0; i < off; i += 100) {
     buf->GetData()[i] = 10;
   }
-  ShaderCompilerParser parser;
+  SCParser parser;
   parser.SetIncludeDirectories(dirs);
   return parser.Parse(buf, off, 1, mem);
 }
@@ -623,7 +623,7 @@ void BSGObj::buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps) {
   BSGSym *temp;
   BSGBuf *ps2 = ps;
   i32 temp4;
-  Unk699740Interp *in = &interp;
+  BSGInterp *in = &interp;
   BSGBuf *vs2 = vs;
   const void *filter_local = filter;
   for (i32 i = 0; i < in->count; i++) {

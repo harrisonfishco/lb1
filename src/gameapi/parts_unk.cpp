@@ -399,7 +399,7 @@ i32 NuPortalClipTest(struct NUGSCN_s *, NUVEC *, f32, i16);
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-NUMTX *NuCameraGetAxes2(void);
+NUMTX *NuCameraGetMtx(void);
 void Unk_SetGlobal_006ee540(NUMTX *);
 void NuMtxPreScaleX(NUMTX *matrix, f32 scale_x);
 void FUN_006fb1e0(void *, void *, DdMaterial *, f32, NUMTX *, i32, f32, f32,
@@ -517,7 +517,7 @@ void DebrisDraw(i32 unused, i32 pass) {
           drawn = 1;
           NuMtxTranslate(&matrix, &position);
           if (pass == 4) {
-            NuMtxMulVU0(&matrix, &matrix, NuCameraGetAxes2());
+            NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
             render_time = debris_render_panel_time;
             effect->last_render_time = panelglobaltime;
           } else {

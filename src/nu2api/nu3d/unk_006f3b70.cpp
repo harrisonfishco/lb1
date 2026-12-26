@@ -379,7 +379,7 @@ void PCRebaseNativeScene(NUGSCN *scene, u32 delta) {
   }
 }
 
-f32 NuPowFast(f32, f32);
+f32 NuPow(f32, f32);
 
 void PCDeviceSetGammaRamp(const void *ramp);
 
@@ -543,9 +543,9 @@ void PCApplyGammaTable(u8 *colour, const u8 *table, i32 offset) {
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006f1380
 void PCBuildGammaTable(f32 exponent, f32 scale, u8 *table) {
-  f32 factor = scale * 255.0f / NuPowFast(255.0f, exponent);
+  f32 factor = scale * 255.0f / NuPow(255.0f, exponent);
   for (i32 i = 0; i < 256; i++) {
-    f32 value = NuPowFast(i, exponent) * factor;
+    f32 value = NuPow(i, exponent) * factor;
     if (value > 255.0f) {
       value = 255.0f;
     }
@@ -988,7 +988,7 @@ void *FUN_006f18c0(SkinCursor *buffer, NUMTX *skin, SkinWeights *weights,
 
 f32 NuVecMagSqr(DLVec *v);
 void NuMtxTranspose(DLMtx *m, DLMtx *m0);
-void FUN_00730730(f32 *m, DLVec *dir);
+void FUN_00730730(f32 *m, nuvec_s *dir);
 
 // FUNCTION: LEGOBATMAN 0x006f17b0
 DLMtx *FUN_006f17b0(DLVari *buffer, DLMtx *matrix, DLVec *vec, i32 *flag) {
@@ -1018,7 +1018,7 @@ DLMtx *FUN_006f17b0(DLVari *buffer, DLMtx *matrix, DLVec *vec, i32 *flag) {
   dir.y = ((f32 *)matrix)[5];
   dir.z = ((f32 *)matrix)[6];
   buffer->p = (DLMtx *)((u8 *)next + 0x40);
-  FUN_00730730((f32 *)next, &dir);
+  FUN_00730730((f32 *)next, (nuvec_s *)&dir);
   return result;
 }
 

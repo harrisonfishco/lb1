@@ -312,7 +312,7 @@ void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a70e0
-i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno) {
+i32 GizTechno_CanUseTechno(TechnoViewWorld *world, TechnoViewTech *techno) {
   if (world && techno) {
     u16 flags = techno->type->flags;
     if (flags & 2) {
@@ -353,7 +353,7 @@ Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
     if (tw != 0) {
       if ((e->flags8b & 2) && (e->flags8b & 1) &&
           *(f32 *)((char *)e + 0x60) != 2000000.0 &&
-          Techno_CheckFlag(tw, (TechnoViewTech *)e))
+          GizTechno_CanUseTechno(tw, (TechnoViewTech *)e))
         d = NuVecDistSqr((nuvec_s *)pos, (nuvec_s *)e->p5c, 0);
       else
         continue;
@@ -1157,8 +1157,8 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
         GameAudio_PlaySfx(0xb3, &player->pos, 0, 0);
         if (!(player->pad->pressed & g_unk0095f734)) {
           techno = player->techno;
-          if (Techno_CheckFlag((TechnoViewWorld *)player,
-                               (TechnoViewTech *)techno) &&
+          if (GizTechno_CanUseTechno((TechnoViewWorld *)player,
+                                     (TechnoViewTech *)techno) &&
               techno->in_use) {
             FUN_005a6750(techno, (i32)player);
             return;

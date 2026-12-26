@@ -1830,7 +1830,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 void NewBuzz(nupad_s *pad, float duration, i32 unused);
 void GameCam_HitJudder(void);
 struct FlagView;
-u32 Jump_CheckFlags(FlagView *o);
+u32 ObjBlocking(FlagView *o);
 struct Obj005dfb50;
 i32 CannotKill(Obj005dfb50 *obj);
 struct Unk63a200Obj;
@@ -1945,7 +1945,7 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
   } else if (bolt->owner != NULL && object->ignored_owner == bolt->owner) {
     keep = 1;
   } else if (((bolt->flags & 0x100) == 0 || deflect) &&
-             (Jump_CheckFlags((FlagView *)object) || deflect ||
+             (ObjBlocking((FlagView *)object) || deflect ||
               (CInfo[object->character_context].flags & 0x800000) != 0 ||
               ((CInfo[object->character_context].flags & 0x1000000) != 0 &&
                (object->jump_flags & 1) != 0) ||

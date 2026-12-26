@@ -273,12 +273,13 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
                               i32 frame_selection, i32 include_animated,
                               i32 include_static);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
-GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
-                           char *script_name, DynPathInfo *path_info,
-                           DynGroup *group, i32 set_on_surface,
-                           struct nugspline_s *spline, NUVEC *spline_offset,
-                           i32 spline_mode, i32 creature_set,
-                           struct PLAYERITEMTYPE_s *item);
+GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
+                                 char *script_name, DynPathInfo *path_info,
+                                 DynGroup *group, i32 set_on_surface,
+                                 struct nugspline_s *spline,
+                                 NUVEC *spline_offset, i32 spline_mode,
+                                 i32 creature_set,
+                                 struct PLAYERITEMTYPE_s *item);
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags);
 
@@ -346,11 +347,11 @@ static void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
       NuVecAdd(&position, &position, &Player[index]->v80);
       i32 model = Unk_DragBombModel();
       if (model == id_DRAGBOMBSPACE) {
-        bomb = FUN_00448f80(model, &position, 0, "dragbombbonus", NULL, NULL, 0,
-                            NULL, NULL, 0, 0, NULL);
+        bomb = AddDynamicCreature(model, &position, 0, "dragbombbonus", NULL,
+                                  NULL, 0, NULL, NULL, 0, 0, NULL);
       } else {
-        bomb = FUN_00448f80(model, &position, 0, "dragbomb", NULL, NULL, 0,
-                            NULL, NULL, 0, 0, NULL);
+        bomb = AddDynamicCreature(model, &position, 0, "dragbomb", NULL, NULL,
+                                  0, NULL, NULL, 0, 0, NULL);
       }
     }
     if (bomb != NULL) {
@@ -431,12 +432,12 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
             i32 model = Unk_DragBombModel();
             if (model == id_DRAGBOMBSPACE) {
               generator->bomb =
-                  FUN_00448f80(model, &position, 0, "dragbombbonus", NULL, NULL,
-                               1, NULL, NULL, 0, 0, NULL);
+                  AddDynamicCreature(model, &position, 0, "dragbombbonus", NULL,
+                                     NULL, 1, NULL, NULL, 0, 0, NULL);
             } else {
               generator->bomb =
-                  FUN_00448f80(model, &position, 0, "dragbomb", NULL, NULL, 1,
-                               NULL, NULL, 0, 0, NULL);
+                  AddDynamicCreature(model, &position, 0, "dragbomb", NULL,
+                                     NULL, 1, NULL, NULL, 0, 0, NULL);
             }
             if (Cheat_IsOn(&g_unk00936f60)) {
               AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x40, &position);

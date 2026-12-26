@@ -3186,7 +3186,7 @@ extern u8 g_unk00ad2591;
 extern u16 g_unk00ad2594;
 
 // FUNCTION: LEGOBATMAN 0x0066b970
-sGizFlockSys *FUN_0066b970(WORLDINFO_s *world) {
+sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
   sGizFlockSys *sys;
   sys =
       (sGizFlockSys *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x64);
@@ -3408,7 +3408,7 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
   return 0;
 }
 
-void GizFlock_EarlyUpdate(void *world, void *sys, f32 dt);
+void GizFlock_UpdateAllBoids(void *world, void *sys, f32 dt);
 void GizFlock_Draw(void *world, void *sys, f32 dt);
 void GizFlock_Activate(GIZMO *gizmo, i32 active);
 void GizFlock_StoreProgress(void *world, void *unused, void *progress);
@@ -3442,7 +3442,7 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
   addtype.prefix = "";
   addtype.fns.get_max_gizmos_fn = GizFlock_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = GizFlock_AddGizmos;
-  addtype.fns.early_update_fn = GizFlock_EarlyUpdate;
+  addtype.fns.early_update_fn = GizFlock_UpdateAllBoids;
   addtype.fns.draw_fn = GizFlock_Draw;
   addtype.fns.get_gizmo_name_fn = GizFlock_GetGizmoName;
   addtype.fns.get_output_fn = GizFlock_GetOutput;

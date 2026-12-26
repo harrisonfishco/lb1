@@ -1317,7 +1317,7 @@ struct DwaWeightBlock {
   u32 unknown_00[2];
   f32 values[128];
 };
-extern void NuAnimDataCalcTimeV2(DwaAnim *anim, f32 frame, DwaTime *t);
+extern void NuAnimData2CalcTime(DwaAnim *anim, f32 frame, DwaTime *t);
 extern f32 NuAnimCurve2CalcValEx(void *cell, DwaTime *t, i32 type);
 extern void *NuRndrAllocDWABlock(i32 count);
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
@@ -1502,7 +1502,7 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
   void **result = NULL;
   i32 render;
   if (animation != NULL && count != 0) {
-    NuAnimDataCalcTimeV2(animation, frame, &time);
+    NuAnimData2CalcTime(animation, frame, &time);
     if (indices == NULL) {
       count = 1;
     }
@@ -1563,10 +1563,10 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
   i32 render;
   if ((animation_a != NULL || animation_b != NULL) && count != 0) {
     if (animation_a != NULL) {
-      NuAnimDataCalcTimeV2(animation_a, frame_a, &time_a);
+      NuAnimData2CalcTime(animation_a, frame_a, &time_a);
     }
     if (animation_b != NULL) {
-      NuAnimDataCalcTimeV2(animation_b, frame_b, &time_b);
+      NuAnimData2CalcTime(animation_b, frame_b, &time_b);
     }
     if (indices == NULL) {
       count = 1;

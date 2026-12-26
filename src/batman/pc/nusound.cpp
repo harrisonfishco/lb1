@@ -1063,21 +1063,21 @@ int NuSoundInitPS(UnkNuSoundInitParam *p) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00535660
-int NuSoundUnk00535660(int which) {
+int NuSound3StopStereoStream(int which) {
   if (which)
     which = 1;
   return g_nuSoundObjs[which]->Unk005398d0();
 }
 
 // FUNCTION: LEGOBATMAN 0x00535680
-int NuSoundUnk00535680(int which) {
+int NuSound3ResumeStereoStream(int which) {
   if (which)
     which = 1;
   return g_nuSoundObjs[which]->Unk00539910();
 }
 
 // FUNCTION: LEGOBATMAN 0x005356a0
-int NuSoundUnk005356a0(int which) {
+int NuSound3PauseStereoStream(int which) {
   if (which)
     which = 1;
   return g_nuSoundObjs[which]->Unk005398f0();
@@ -1237,7 +1237,7 @@ void NuSoundUnk00535470(int p1, int p2, int p3, int p4, int p5, float p6,
 }
 
 // FUNCTION: LEGOBATMAN 0x005356c0
-void NuSoundUnk005356c0(int which, int vol) {
+void NuSound3SetStreamVolume(int which, int vol) {
   if (which)
     which = 1;
   int value = (int)NuSoundVolume(vol) + g_unk0094eacc;

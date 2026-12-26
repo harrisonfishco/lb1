@@ -810,11 +810,9 @@ typedef struct music_playback_s { // size 0x24
 // GLOBAL: LEGOBATMAN 0x0095da68
 extern MUSICPLAYBACK Music;
 
-i32 NuSound3PlayStereoV(i32 token, ...);
+i32 NuSoundPlayStereoV(i32 token, ...);
 
 void NuSound3Update(void);
-
-void NuSound3StopStereoStream(i32 index);
 
 extern i32 NOMUSIC;
 
@@ -980,10 +978,10 @@ void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
   if (NOSOUND == 0 && NOMUSIC == 0) {
     NuSound3StopStereoStream(stream);
     NuSound3Update();
-    NuSound3PlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track,
-                        NUSOUND3_TAG_VOLUME, volume,
-                        one_shot != 0 ? 12 : NUSOUND3_TAG_NONE,
-                        NUSOUND3_TAG_END);
+    NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track,
+                       NUSOUND3_TAG_VOLUME, volume,
+                       one_shot != 0 ? 12 : NUSOUND3_TAG_NONE,
+                       NUSOUND3_TAG_END);
     NuSound3Update();
     Music.secondary_stream = (i16)stream;
     Music.transition_frames = 0;
@@ -1008,10 +1006,10 @@ static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset,
   if (NOSOUND == 0 && NOMUSIC == 0) {
     NuSound3StopStereoStream(stream);
     NuSound3Update();
-    NuSound3PlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track,
-                        NUSOUND3_TAG_VOLUME, volume, NUSOUND3_TAG_START_OFFSET,
-                        seek_offset, one_shot != 0 ? 12 : NUSOUND3_TAG_NONE,
-                        NUSOUND3_TAG_END);
+    NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track,
+                       NUSOUND3_TAG_VOLUME, volume, NUSOUND3_TAG_START_OFFSET,
+                       seek_offset, one_shot != 0 ? 12 : NUSOUND3_TAG_NONE,
+                       NUSOUND3_TAG_END);
     NuSound3Update();
     Music.secondary_stream = (i16)stream;
     Music.transition_frames = 0;
@@ -1036,7 +1034,7 @@ extern f32 MusicVolume;
 extern i32 g_unk00a28b4c;
 // GLOBAL: LEGOBATMAN 0x00a28b50
 extern i32 g_unk00a28b50;
-void NuSoundUnk005356c0(int which, int vol);
+void NuSound3SetStreamVolume(int which, int vol);
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055a7a0
@@ -1044,7 +1042,7 @@ void SetMusicVolume(f32 volume) {
   if (g_unk00a28b4c == 0 && g_unk00a28b50 == 0) {
     MusicVolume = volume;
     if (Music.state == MUSIC_PLAYBACK_PLAYING) {
-      NuSoundUnk005356c0(
+      NuSound3SetStreamVolume(
           Music.primary_stream,
           (i32)((f32)g_sfxFileTable[Music.current_track].index * volume));
     }
@@ -1269,14 +1267,12 @@ void SetLinkedCutSceneMusic(void *context, i32 state) {
 
 #define MUSIC_PLAYBACK_SWAP_FADE 5
 
-void NuSound3ResumeStereoStream(i32 index);
+i32 NuSound3ResumeStereoStream(i32 index);
 
 extern i32 PCStereoChannel1B;
 
 void NuSound3PauseStereoStream(i32 index);
-int NuSoundUnk00535680(int which);
 void NuSound3CancelCheckStereo(void);
-int NuSoundUnk005356a0(int which);
 int NuSoundGetStereoStreamStatus(int flag);
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1292,13 +1288,14 @@ i32 PlayCutMusic(i32 track, i32 state, void *context) {
     Music.queued_track = (i16)track;
     (&Music.stream_ready)[1 - Music.primary_stream] = 6;
     NuSound3CancelCheckStereo();
-    NuSoundUnk005356a0(Music.primary_stream);
-    NuSoundUnk005356c0(Music.primary_stream,
-                       (i32)((f32)g_sfxFileTable[track].index * g_unk0095d90c));
+    NuSound3PauseStereoStream(Music.primary_stream);
+    NuSound3SetStreamVolume(
+        Music.primary_stream,
+        (i32)((f32)g_sfxFileTable[track].index * g_unk0095d90c));
     if (Music.requested_track == track && Music.pause_requested == 0 &&
         NuSoundGetStereoStreamStatus(1 - Music.primary_stream) != 2) {
-      NuSoundUnk00535680(1 - Music.primary_stream);
-      NuSoundUnk005356c0(
+      NuSound3ResumeStereoStream(1 - Music.primary_stream);
+      NuSound3SetStreamVolume(
           1 - Music.primary_stream,
           (i32)((f32)g_sfxFileTable[track].index * g_unk0095d90c));
       NuSound3Update();
@@ -1330,9 +1327,10 @@ i32 PlayCutMusic(i32 track, i32 state, void *context) {
 void PlayAltGameMusic(i32 track) {
   Music.update_delay = 1;
   if (Music.requested_track == track && Music.pause_requested == 0) {
-    NuSoundUnk00535680(1 - Music.primary_stream);
-    NuSoundUnk005356c0(1 - Music.primary_stream,
-                       (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
+    NuSound3ResumeStereoStream(1 - Music.primary_stream);
+    NuSound3SetStreamVolume(
+        1 - Music.primary_stream,
+        (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
     NuSound3Update();
     Music.resume_track = -1;
   } else {
@@ -1460,7 +1458,6 @@ void PauseGameSfx(void) {
   NuSound3SetSFXPitch(0);
 }
 
-int NuSoundUnk005356a0(int which);
 // GLOBAL: LEGOBATMAN 0x0094eac0
 extern int g_unk0094eac0;
 
@@ -1491,8 +1488,8 @@ void PlayMusic(i32 track, i32 mode) {
     if (Music.requested_track == track && Music.pause_requested == 0) {
       Music.state =
           mode == 3 ? MUSIC_PLAYBACK_CROSSFADE_FAST : MUSIC_PLAYBACK_CROSSFADE;
-      NuSoundUnk00535680(Music.primary_stream);
-      NuSoundUnk005356c0(Music.primary_stream, 0);
+      NuSound3ResumeStereoStream(Music.primary_stream);
+      NuSound3SetStreamVolume(Music.primary_stream, 0);
       NuSound3Update();
     } else {
       Music.state = mode == 3 ? MUSIC_PLAYBACK_CROSSFADE_FAST_START
@@ -1510,12 +1507,13 @@ void PlayMusic(i32 track, i32 mode) {
       Music.state != MUSIC_PLAYBACK_DUAL_STREAM) {
     Music.primary_stream = (i16)(1 - Music.primary_stream);
   }
-  NuSoundUnk00535660(1 - Music.primary_stream);
+  NuSound3StopStereoStream(1 - Music.primary_stream);
   if (Music.requested_track == track && Music.pause_requested == 0 &&
       NuSoundGetStereoStreamStatus(Music.primary_stream) != 2) {
-    NuSoundUnk00535680(Music.primary_stream);
-    NuSoundUnk005356c0(Music.primary_stream,
-                       (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
+    NuSound3ResumeStereoStream(Music.primary_stream);
+    NuSound3SetStreamVolume(
+        Music.primary_stream,
+        (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
     NuSound3Update();
   } else {
     PlayAMusic(Music.primary_stream, track,
@@ -1542,12 +1540,13 @@ void SwapMusic(i32 mode) {
   Music.current_track = Music.queued_track;
   Music.queued_track = (i16)previous_track;
   track = Music.current_track;
-  NuSoundUnk00535680(Music.primary_stream);
+  NuSound3ResumeStereoStream(Music.primary_stream);
   if (mode == 1) {
-    NuSoundUnk005356c0(Music.primary_stream,
-                       (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
-    NuSoundUnk005356a0(1 - Music.primary_stream);
-    NuSoundUnk005356c0(1 - Music.primary_stream, 0);
+    NuSound3SetStreamVolume(
+        Music.primary_stream,
+        (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
+    NuSound3PauseStereoStream(1 - Music.primary_stream);
+    NuSound3SetStreamVolume(1 - Music.primary_stream, 0);
     Music.transition = 1.0f;
     Music.state = MUSIC_PLAYBACK_PLAYING;
   } else {
@@ -1556,7 +1555,7 @@ void SwapMusic(i32 mode) {
     } else {
       Music.transition = 0.0f;
     }
-    NuSoundUnk005356c0(
+    NuSound3SetStreamVolume(
         Music.primary_stream,
         (i32)((f32)g_sfxFileTable[track].index * Music.transition));
     Music.state = mode == 3 ? 6 : 5;
@@ -1564,7 +1563,6 @@ void SwapMusic(i32 mode) {
   NuSound3Update();
 }
 
-extern "C" void NuSound3SetStreamVolume(i32 stream, i32 vol);
 extern f32 MusicVolume;
 struct INSTNUGCUTSCENE {
   char pad0[0x88];

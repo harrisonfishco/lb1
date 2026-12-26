@@ -746,7 +746,7 @@ i32 AddGameDebrisMomentum(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
                           nuvec_s *particle_momentum);
 void AddPartDebris(PARTDEBRISSYS *sys, i32 index, nuvec_s *position);
 void BlowUpSnakeBody(SnakeObject_s *object);
-void LightingWorldFreeBuf(LightingWorld_s *w);
+void DestroySnakeBody(LightingWorld_s *w);
 void LoseHitPoints(GameObject_s *obj, i32 count);
 void LoseHat(GameObject_s *object);
 void Player_ClearContext(GameObject_s *object, i32 mode);
@@ -863,7 +863,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       }
       BlowUpSnakeBody((SnakeObject_s *)obj);
     } else {
-      LightingWorldFreeBuf((LightingWorld_s *)obj);
+      DestroySnakeBody((LightingWorld_s *)obj);
     }
     if (object->context == 0x2b) {
       object->context = -1;

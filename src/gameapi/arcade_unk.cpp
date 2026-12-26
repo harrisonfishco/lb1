@@ -68,7 +68,7 @@ ARCADEITEM_s ArcadeItem = {&tLEVEL, 0, 1, 0, &tMODE, 0, 7, 0, &tPLAY, 0, 5};
 i32 Players_BothActive();
 
 // FUNCTION: LEGOBATMAN 0x00648140
-bool ArcadeBothPlayersActive(void) { return Players_BothActive() != 0; }
+bool Arcade_BothPlayersActive(void) { return Players_BothActive() != 0; }
 
 struct ArcLevel {
   char pad0[0x84];
@@ -339,7 +339,7 @@ extern u32 g_unk00aca448[];
 void PlaySfx(char *name, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00648740
-void Arcade_PadLight(i32 p) {
+void Arcade_AIKilled(i32 p) {
   if ((p == 0 || p == 1) && (g_unk0093f4f4[g_unk0093f550].flags & 2)) {
     if (Players_BothActive()) {
       g_unk00aca448[p] += 1;

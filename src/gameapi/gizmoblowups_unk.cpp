@@ -2152,7 +2152,7 @@ typedef struct UNK005EE030_s {
   i16 pickup_type; // 0xf8
 } UNK005EE030;
 
-UNK005EE030 *PlayerItemType_FindFromSpecial(nuhspecial_s *special);
+u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x005db7c0
 i32 GizBlowup_InitSingleTerrain(GIZMOBLOWUP_s *blowup) {
@@ -2160,8 +2160,8 @@ i32 GizBlowup_InitSingleTerrain(GIZMOBLOWUP_s *blowup) {
       (blowup->draw_flags & 4)) {
     if (blowup->platform_id == -1) {
       i32 instance = NuSpecialGetInstanceix(&blowup->type->animated_special);
-      UNK005EE030 *info =
-          PlayerItemType_FindFromSpecial(&blowup->type->animated_special);
+      UNK005EE030 *info = (UNK005EE030 *)PlayerItemType_FindFromSpecial(
+          &blowup->type->animated_special);
       if (info != NULL) {
         if (blowup->type->b106 != -1 && info->pickup_type != -1)
           blowup->platform_id = NewPlatPickupInst(blowup, info->pickup_type);

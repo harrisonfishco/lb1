@@ -527,7 +527,7 @@ extern "C" i32 Collection_Got(i32 id);
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 
 // FUNCTION: LEGOBATMAN 0x00493210
-i32 Hub_FindFreeCharacter() {
+i32 Hub_GetRandomCharType() {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     if ((*(u32 *)(GCDataList + i * 0x240 + 0x148) & 0x200000) &&
         !(*(u32 *)(CDataList + i * 0x48 + 4) & 0x4002000) &&
