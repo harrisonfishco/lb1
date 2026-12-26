@@ -970,11 +970,11 @@ extern f32 g_unk00ac7448;
 // GLOBAL: LEGOBATMAN 0x00ac744c
 extern BOLT_s *g_unk00ac744c;
 // GLOBAL: LEGOBATMAN 0x00ac7450
-extern i32 g_unk00ac7450;
+i32 g_unk00ac7450;
 // GLOBAL: LEGOBATMAN 0x00ac7454
 extern i32 g_unk00ac7454;
 // GLOBAL: LEGOBATMAN 0x00ac7458
-extern i32 g_unk00ac7458;
+i32 g_unk00ac7458;
 // GLOBAL: LEGOBATMAN 0x00ac745c
 extern i32 g_unk00ac745c;
 // GLOBAL: LEGOBATMAN 0x00ac7460
@@ -4459,7 +4459,7 @@ struct GAMECHARACTERDATA_s;
 extern struct GAMECHARACTERDATA_s *GCDataList;
 
 // GLOBAL: LEGOBATMAN 0x00ab39b0
-extern i32 FULLDEBUGTOGGLE;
+i32 FULLDEBUGTOGGLE;
 // GLOBAL: LEGOBATMAN 0x00ab39b4
 extern i32 LIFTPLAYER;
 // GLOBAL: LEGOBATMAN 0x00ab39b8
@@ -5178,7 +5178,7 @@ i32 CanPullLeversUnk005c35b0(i32 character_id) {
 // GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
 // GLOBAL: LEGOBATMAN 0x00ab39c0
-extern i32 g_unk00ab39c0;
+i32 g_unk00ab39c0;
 
 // The two customisable character ids (saga CharacterCustomiser).
 // GLOBAL: LEGOBATMAN 0x00acad34

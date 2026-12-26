@@ -43,7 +43,7 @@ extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
 
 extern i8 edbits_what_game;
 
-extern char edbits_level_filename[256];
+char edbits_level_filename[256];
 
 struct SpecialBuf {
   i32 b[3];
@@ -96,17 +96,17 @@ void edbitsRegisterLevel(char *filename, i8 game) {
   edbits_what_game = game;
 }
 
-extern char edbits_level_save_extension[256];
+char edbits_level_save_extension[256];
 
-extern char edbits_level_save_name[256];
+char edbits_level_save_name[256];
 
-extern char edbits_level_save_directory[256];
+char edbits_level_save_directory[256];
 
-extern char edbits_general_save_extension[256];
+char edbits_general_save_extension[256];
 
-extern char edbits_general_save_name[256];
+char edbits_general_save_name[256];
 
-extern char edbits_general_save_directory[256];
+char edbits_general_save_directory[256];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -148,7 +148,7 @@ void edbitsRegisterSaveFormat(char *general_save_directory,
   }
 }
 
-extern char edbits_datapath[256];
+char edbits_datapath[256];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -552,13 +552,13 @@ void Unk_005621d0(void) {}
 void Unk_005621e0(void) {}
 
 // GLOBAL: LEGOBATMAN 0x00a29560
-extern i32 g_unk00a29560;
+i32 g_unk00a29560;
 
 // FUNCTION: LEGOBATMAN 0x005621f0
 void Unk_005621f0(i32 value) { g_unk00a29560 = value; }
 
 // GLOBAL: LEGOBATMAN 0x00a2955c
-extern i32 g_unk00a2955c;
+i32 g_unk00a2955c;
 
 // FUNCTION: LEGOBATMAN 0x00562200
 void Unk_00562200(i32 value) { g_unk00a2955c = value; }

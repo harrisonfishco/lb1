@@ -17,8 +17,8 @@
 struct SpecialSlot {
   u32 v[3];
 };
-extern void *g_unk009ccedc;
-extern SpecialSlot g_unk009ccee0[2];
+void *g_unk009ccedc;
+SpecialSlot g_unk009ccee0[2];
 extern char g_unk009440e8[2][0x20];
 extern "C" int NuSpecialFind(void *scene, SpecialSlot *out, char *name,
                              int flag);
@@ -306,7 +306,7 @@ void FUN_004f4720(f32 t, f32 p) {
 struct SpecialMtx {
   u32 v[16];
 };
-extern void *g_unk009cd0c8;
+void *g_unk009cd0c8;
 // GLOBAL: LEGOBATMAN 0x00944058
 extern char g_unk00944058[];
 extern char g_unk00944078[];
@@ -471,18 +471,27 @@ struct BatIdentChar {
 extern int g_unk00944150;
 extern BatIdentChar g_unk00944158b[4];
 static int g_unk009cd0b8;
-extern void *g_unk009ccf08;
-extern void *g_unk009ccf0c;
-extern void *g_unk009ccefc;
-extern void *g_unk009ccf00;
-extern f32 g_unk009cd078, g_unk009cd07c, g_unk009cd080, g_unk009cd084;
-extern f32 g_unk009cd088, g_unk009cd08c, g_unk009cd090, g_unk009cd094;
-extern u8 g_unk009cd098, g_unk009cd099;
-extern f32 g_unk009ccf68, g_unk009ccf64, g_unk009ccf60;
+void *g_unk009ccf08;
+void *g_unk009ccf0c;
+void *g_unk009ccefc;
+void *g_unk009ccf00;
+f32 g_unk009cd078;
+f32 g_unk009cd07c;
+f32 g_unk009cd080;
+f32 g_unk009cd084;
+f32 g_unk009cd088;
+f32 g_unk009cd08c;
+f32 g_unk009cd090;
+f32 g_unk009cd094;
+u8 g_unk009cd098;
+u8 g_unk009cd099;
+f32 g_unk009ccf60;
+f32 g_unk009ccf64;
+f32 g_unk009ccf68;
 extern f32 g_unk00a95fe4;
-extern i32 g_unk009cd0a0;
-extern f32 g_unk009cd0bc;
-extern void *g_unk009ccef8;
+i32 g_unk009cd0a0;
+f32 g_unk009cd0bc;
+void *g_unk009ccef8;
 void *FUN_006ce9a0(char *name, variptr_u *p, variptr_u *end, i32 flag);
 void *NuGHGRead(char *name, u32 *p, void *end);
 void NuGCutSceneFixUp(void *asset, void *gscene, void *extra_scene, i32 page);
@@ -779,10 +788,10 @@ void FUN_004f5d40() {
 extern f32 g_unk00944148, g_unk0094414c, g_unk0094419c, g_unk00944198;
 extern volatile i32 g_unk009cced8; // set by the loading thread
 extern char *g_unk00944154;
-extern i32 g_unk009ccf04;
+i32 g_unk009ccf04;
 extern i32 g_unk00a28b4c, g_unk00a28b50;
 extern f32 FRAMETIME;
-extern f32 g_unk009cd0b4;
+f32 g_unk009cd0b4;
 #include "../gameapi/gamepads_unk.h"
 extern volatile i32 g_unk00944098;
 extern void Unk_006cf0c0(void *cutscene);
@@ -931,7 +940,7 @@ extern i32 g_unk0095eb8c;
 extern i32 g_unk00a958d8;
 extern i32 g_unk00a958a0;
 extern void *g_unk009cd0c8;
-extern i32 g_unk009cd0c4;
+i32 g_unk009cd0c4;
 extern f32 g_unk009cd0d8;
 
 // FUNCTION: LEGOBATMAN 0x004f5e40
@@ -1065,7 +1074,7 @@ extern NUVEC g_unk029f3d50;
 // GLOBAL: LEGOBATMAN 0x00abe184
 extern i32 Grass_Available;
 // GLOBAL: LEGOBATMAN 0x009cd0cc
-extern UnkMtl4f6230 *g_unk009cd0cc;
+UnkMtl4f6230 *g_unk009cd0cc;
 // GLOBAL: LEGOBATMAN 0x009f79d4
 extern UnkMtl4f6230 *g_unk009f79d4;
 // GLOBAL: LEGOBATMAN 0x009665e4
@@ -1957,7 +1966,7 @@ extern UnkCollection4f7920 g_unk009c58a0;
 // GLOBAL: LEGOBATMAN 0x009c58b8
 extern UnkCollection4f7920 g_unk009c58b8;
 // GLOBAL: LEGOBATMAN 0x009c58d4
-extern UnkCollection4f7920 g_unk009c58d4;
+UnkCollection4f7920 g_unk009c58d4;
 // GLOBAL: LEGOBATMAN 0x009c58ec
 extern UnkCollection4f7920 g_unk009c58ec;
 // GLOBAL: LEGOBATMAN 0x009c5904
@@ -2243,19 +2252,19 @@ extern i16 g_unk009363b4;
 // GLOBAL: LEGOBATMAN 0x009363b8
 extern i16 g_unk009363b8;
 // GLOBAL: LEGOBATMAN 0x009cd834
-extern i16 g_unk009cd834;
+i16 g_unk009cd834;
 // GLOBAL: LEGOBATMAN 0x009cd838
-extern i16 g_unk009cd838;
+i16 g_unk009cd838;
 // GLOBAL: LEGOBATMAN 0x009cd83c
-extern i16 g_unk009cd83c;
+i16 g_unk009cd83c;
 // GLOBAL: LEGOBATMAN 0x009cd840
-extern i16 g_unk009cd840;
+i16 g_unk009cd840;
 // GLOBAL: LEGOBATMAN 0x009cd844
-extern i16 g_unk009cd844;
+i16 g_unk009cd844;
 // GLOBAL: LEGOBATMAN 0x009cd848
-extern i16 g_unk009cd848;
+i16 g_unk009cd848;
 // GLOBAL: LEGOBATMAN 0x009cd84c
-extern i16 g_unk009cd84c;
+i16 g_unk009cd84c;
 // GLOBAL: LEGOBATMAN 0x00942cb0
 extern ACTIONINFO_s *g_unk00942cb0;
 // GLOBAL: LEGOBATMAN 0x00942cb8

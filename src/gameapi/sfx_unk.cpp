@@ -556,15 +556,15 @@ struct DebCollEntry {
 // GLOBAL: LEGOBATMAN 0x00a28c8c
 extern u32 debris_trash_space;
 // GLOBAL: LEGOBATMAN 0x00a28c94
-extern i32 debris_setup_called;
+i32 debris_setup_called;
 // GLOBAL: LEGOBATMAN 0x00a28c98
-extern i32 DebrisArenaInitialized;
+i32 DebrisArenaInitialized;
 // GLOBAL: LEGOBATMAN 0x00a28cb0
 extern i32 maxdebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cb4
 extern i32 debinf_count_a28cb4;
 // GLOBAL: LEGOBATMAN 0x00a0f9d0
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
+DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
 // GLOBAL: LEGOBATMAN 0x00a28cc0
 extern DEBRISKEY *debkeydata;
 // GLOBAL: LEGOBATMAN 0x00a28ca0
@@ -583,7 +583,7 @@ extern DebCollEntry *spherecolldata;
 extern DebCollEntry *toruscolldata;
 struct DebScale;
 // GLOBAL: LEGOBATMAN 0x00a28cc8
-extern DebScale *debscale;
+DebScale *debscale;
 // GLOBAL: LEGOBATMAN 0x0095ded4
 extern i32 EDPP_SCALE_TYPES;
 // GLOBAL: LEGOBATMAN 0x0095da90

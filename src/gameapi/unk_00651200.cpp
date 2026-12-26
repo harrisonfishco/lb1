@@ -71,7 +71,7 @@ CreditsType *CreditsFindType(const char *name) {
 // GLOBAL: LEGOBATMAN 0x00ad1a60
 extern f32 CreditsTime;
 // GLOBAL: LEGOBATMAN 0x00ad1a68
-extern f32 CreditsFinishedTime;
+f32 CreditsFinishedTime;
 extern void *LastLData;
 extern void *STATUS_LDATA;
 void BackDrop_ResetColours(void);
@@ -154,11 +154,11 @@ void Unk_006511f0(char *line);
 // GLOBAL: LEGOBATMAN 0x0095eb8c
 extern i32 g_unk0095eb8c; // language
 // GLOBAL: LEGOBATMAN 0x00ad1a58
-extern CreditsEntry *g_unk00ad1a58; // CreditList
+CreditsEntry *g_unk00ad1a58; // CreditList
 // GLOBAL: LEGOBATMAN 0x00ad1a5c
-extern i32 g_unk00ad1a5c; // CreditCount
+i32 g_unk00ad1a5c; // CreditCount
 // GLOBAL: LEGOBATMAN 0x00ad1a64
-extern f32 CreditsSize;
+f32 CreditsSize;
 
 static f32 CreditsFabs(f32 f) {
   f32 rv;

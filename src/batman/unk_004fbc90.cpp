@@ -361,13 +361,13 @@ extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009ca8c0
 extern u32 g_unk009ca8c0;
 // GLOBAL: LEGOBATMAN 0x009ce590
-extern i8 g_unk009ce590;
+i8 g_unk009ce590;
 // GLOBAL: LEGOBATMAN 0x009ce591
-extern i8 g_unk009ce591;
+i8 g_unk009ce591;
 // GLOBAL: LEGOBATMAN 0x009ce592
-extern i8 g_unk009ce592;
+i8 g_unk009ce592;
 // GLOBAL: LEGOBATMAN 0x009ce593
-extern i8 g_unk009ce593;
+i8 g_unk009ce593;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern Unk004fcca0Obj *Player[8];
 extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);

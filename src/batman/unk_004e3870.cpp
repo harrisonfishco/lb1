@@ -214,7 +214,7 @@ extern LEVELDATA_s *g_unk00aca8c0;
 // GLOBAL: LEGOBATMAN 0x009ca8d8
 extern AREADATA_s *g_unk009ca8d8;
 // GLOBAL: LEGOBATMAN 0x009ca7c4
-extern LEVELDATA_s *g_unk009ca7c4;
+LEVELDATA_s *g_unk009ca7c4;
 // GLOBAL: LEGOBATMAN 0x009ca7cc
 extern LEVELDATA_s *g_unk009ca7cc;
 // GLOBAL: LEGOBATMAN 0x009ca838

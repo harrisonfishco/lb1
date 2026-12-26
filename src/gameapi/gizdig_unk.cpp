@@ -107,9 +107,9 @@ i32 GetSfxId(char *name);
 // GLOBAL: LEGOBATMAN 0x009656e0
 extern i32 GizDigSFX_load_version;
 // GLOBAL: LEGOBATMAN 0x00aced24
-extern WORLDINFO_s *GizDigSFX_worldinfo;
+WORLDINFO_s *GizDigSFX_worldinfo;
 // GLOBAL: LEGOBATMAN 0x00aced20
-extern GIZDIG_s *GizDigSFX_dig;
+GIZDIG_s *GizDigSFX_dig;
 // GLOBAL: LEGOBATMAN 0x009656e4
 extern NUFPCOMJMP GizDigSFX_ConfigKeywords[];
 
@@ -1160,7 +1160,7 @@ struct DigObjView {
 };
 i32 Player_HasFastDig(GameObject_s *object);
 i32 Player_HasFastMech(GameObject_s *object);
-extern f32 g_unk00aced18;
+f32 g_unk00aced18;
 
 struct Unk63c870Tbl {
   char pad0[0xc];

@@ -537,9 +537,9 @@ struct DebrisGlassMtl {
 extern i32 PS2_REZ_W;
 extern i32 PS2_REZ_H;
 // GLOBAL: LEGOBATMAN 0x00a28ae4
-extern f32 DebrisGlassU1;
+f32 DebrisGlassU1;
 // GLOBAL: LEGOBATMAN 0x009e8194
-extern f32 DebrisGlassV1;
+f32 DebrisGlassV1;
 i32 NuPower2(i32 value);
 numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
@@ -700,7 +700,7 @@ void edanimDetermineNearestAnim(f32 distance) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009f797c
-extern i32 edanim_nearest_particle;
+i32 edanim_nearest_particle;
 
 // from saga-pc gameapi/gameliball.cpp (edanimDetermineNearestParticle)
 // FUNCTION: LEGOBATMAN 0x00560e20
@@ -747,7 +747,7 @@ void edanimDetermineNearestParticle(f32 distance) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009e8188
-extern i32 edanim_nearest_sound;
+i32 edanim_nearest_sound;
 
 // from saga-pc gameapi/gameliball.cpp (edanimDetermineNearestSound)
 // FUNCTION: LEGOBATMAN 0x00560fb0
@@ -812,9 +812,9 @@ void edanimSoundPlace(i32 sound_index, NUVEC *position) {
            position, NuSpecialGetPos(&special));
 }
 
-extern i32 edanim_emitroty;
+i32 edanim_emitroty;
 
-extern i32 edanim_emitrotz;
+i32 edanim_emitrotz;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005611c0

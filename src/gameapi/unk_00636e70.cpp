@@ -43,8 +43,8 @@ struct Unk00637020Entry {
   f32 r, r2;
   i32 extra;
 };
-extern Unk00637020Entry g_unk00acdb90[32];
-extern i32 g_unk00acde94;
+Unk00637020Entry g_unk00acdb90[32];
+i32 g_unk00acde94;
 
 struct Unk006370f0Ent {
   u32 x, y, z;
@@ -68,7 +68,7 @@ struct Unk636f40World {
   char pad0[0x5290];
   Unk636f40Aux *aux;
 };
-extern i32 g_unk00acde90;
+i32 g_unk00acde90;
 extern Unk006370f0Ent g_unk00acda50[];
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);

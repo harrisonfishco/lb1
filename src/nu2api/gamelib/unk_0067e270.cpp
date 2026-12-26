@@ -174,13 +174,13 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 void NuFParDestroy(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x02a14dcc
-extern NUGSCN *sockpar_scene;
+NUGSCN *sockpar_scene;
 // GLOBAL: LEGOBATMAN 0x00ad39b8
 static VARIPTR *sockpar_buffer_ptr = 0;
 // GLOBAL: LEGOBATMAN 0x00ad39cc
 static VARIPTR *sockpar_buffer_end = 0;
 // GLOBAL: LEGOBATMAN 0x02a14e2c
-extern SOCK *sockpar_sock;
+SOCK *sockpar_sock;
 // GLOBAL: LEGOBATMAN 0x009693f8
 extern u8 SockSys_ConfigKeywords[];
 
@@ -628,9 +628,9 @@ i32 SockSysTrackInSplineInfo(SOCKSYS *system, SOCKPOSITION *position,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad39c0
-extern NUVEC temp_sockmidpos;
+NUVEC temp_sockmidpos;
 // GLOBAL: LEGOBATMAN 0x00ad39d0
-extern NUVEC temp_sockcampos;
+NUVEC temp_sockcampos;
 
 // FUNCTION: LEGOBATMAN 0x0067f0b0
 static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
@@ -696,7 +696,7 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position,
 i32 TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy);
 f32 FUN_0067e680(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e);
 // GLOBAL: LEGOBATMAN 0x02a14f60
-extern u32 TempSLoc[2];
+u32 TempSLoc[2];
 
 // FUNCTION: LEGOBATMAN 0x0067f3a0
 static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point,
@@ -946,13 +946,13 @@ void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance,
 }
 
 // GLOBAL: LEGOBATMAN 0x02a14f58
-extern SOCKPOSITION *TempBestSPos;
+SOCKPOSITION *TempBestSPos;
 // GLOBAL: LEGOBATMAN 0x02a14e40
-extern SOCKPOSITION TempSPosList[4];
+SOCKPOSITION TempSPosList[4];
 // GLOBAL: LEGOBATMAN 0x02a14e18
-extern i32 TempSPosCount;
+i32 TempSPosCount;
 // GLOBAL: LEGOBATMAN 0x02a14e20
-extern NUVEC temp_pos;
+NUVEC temp_pos;
 
 // FUNCTION: LEGOBATMAN 0x0067fb30
 void ComplexSockAngles(SOCKROT *angles) {

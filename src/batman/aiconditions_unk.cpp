@@ -170,7 +170,7 @@ struct AiAlertObj {
 };
 extern f32 g_alertConstA;
 extern f32 g_alertConstB;
-extern nuvec_s g_unk009c5fc8;
+nuvec_s g_unk009c5fc8;
 extern AiAlertObj *g_alertObjA;
 extern f32 g_unk009c5ffc;
 extern nuvec_s g_alertPosB;
@@ -2018,7 +2018,7 @@ struct SECURITYDOORTYPE_s;
 extern AIACTIONENTRY_s g_unk0093bb98[];
 extern AICONDITIONENTRY_s g_unk0093b148[];
 extern SECURITYDOORTYPE_s g_unk00937be0[];
-extern void *g_unk00ad6948;
+void *g_unk00ad6948;
 extern void *g_unk00ad694c;
 extern f32 g_unk0099e280;
 extern u8 g_unk0099e284;
@@ -4090,21 +4090,21 @@ extern f32 party_follow_offsets[8];
 // GLOBAL: LEGOBATMAN 0x009c5fec
 extern i32 ai_fighting;
 // GLOBAL: LEGOBATMAN 0x009c5ff4
-extern i32 WALKSTEALTH;
+i32 WALKSTEALTH;
 // GLOBAL: LEGOBATMAN 0x009c6008
-extern f32 timetogetlos;
+f32 timetogetlos;
 // GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
 // GLOBAL: LEGOBATMAN 0x009c6010
-extern i32 active_neutral_count;
+i32 active_neutral_count;
 // GLOBAL: LEGOBATMAN 0x009c6014
-extern i32 test_new_interaction;
+i32 test_new_interaction;
 // GLOBAL: LEGOBATMAN 0x009c6018
-extern i32 debug_ignore_players;
+i32 debug_ignore_players;
 // GLOBAL: LEGOBATMAN 0x00ad68e4
-extern i32 active_goody_count;
+i32 active_goody_count;
 // GLOBAL: LEGOBATMAN 0x00ad68e8
-extern i32 active_baddy_count;
+i32 active_baddy_count;
 // GLOBAL: LEGOBATMAN 0x00ab080c
 extern u32 g_unk00ab080c; // wall shuffle
 // GLOBAL: LEGOBATMAN 0x00ab0804
@@ -4112,13 +4112,13 @@ extern u32 g_unk00ab0804;
 // GLOBAL: LEGOBATMAN 0x00ab07fc
 extern u32 g_unk00ab07fc; // climb
 // GLOBAL: LEGOBATMAN 0x00ab0808
-extern u32 g_unk00ab0808;
+u32 g_unk00ab0808;
 // GLOBAL: LEGOBATMAN 0x00ab0800
 extern u32 g_unk00ab0800; // blockage
 // GLOBAL: LEGOBATMAN 0x00ab0810
 extern u32 g_unk00ab0810; // jump
 // GLOBAL: LEGOBATMAN 0x00ab0814
-extern u32 g_unk00ab0814; // glide
+u32 g_unk00ab0814; // glide
 // GLOBAL: LEGOBATMAN 0x00ab0834
 extern u32 g_unk00ab0834; // don't toggle
 // GLOBAL: LEGOBATMAN 0x00ab083c

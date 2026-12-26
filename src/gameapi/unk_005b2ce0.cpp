@@ -154,8 +154,8 @@ GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
-extern nuhspecial_s g_unk00ab05ac;
-extern nuhspecial_s thingsSceneBase;
+nuhspecial_s g_unk00ab05ac;
+nuhspecial_s thingsSceneBase;
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 struct Unk5b2ff0Obj {

@@ -252,75 +252,75 @@ struct CpuVendorWords {
 };
 
 // GLOBAL: LEGOBATMAN 0x009d6c60
-extern i32 CpuVendor;
+i32 CpuVendor;
 // GLOBAL: LEGOBATMAN 0x009d6c64
-extern u32 CpuHas3dNow;
+u32 CpuHas3dNow;
 // GLOBAL: LEGOBATMAN 0x009d6c68
 extern u32 CpuHasSse;
 // GLOBAL: LEGOBATMAN 0x009d6c6c
-extern u32 CpuHasSse2;
+u32 CpuHasSse2;
 // GLOBAL: LEGOBATMAN 0x009d6c70
-extern u32 CpuExtendedLeafMax;
+u32 CpuExtendedLeafMax;
 // GLOBAL: LEGOBATMAN 0x009d6c74
-extern u32 CpuExtendedFeatures;
+u32 CpuExtendedFeatures;
 // GLOBAL: LEGOBATMAN 0x009d6c78
-extern u32 CpuUnk9d6c78;
+u32 CpuUnk9d6c78;
 // GLOBAL: LEGOBATMAN 0x009d6c7c
-extern i32 CpuHasCpuid;
+i32 CpuHasCpuid;
 // GLOBAL: LEGOBATMAN 0x009d6c80
-extern i32 CpuBasicLeafMax;
+i32 CpuBasicLeafMax;
 // GLOBAL: LEGOBATMAN 0x009d6c84
-extern u32 CpuProcessorType;
+u32 CpuProcessorType;
 // GLOBAL: LEGOBATMAN 0x009d6c88
-extern u32 CpuFamily;
+u32 CpuFamily;
 // GLOBAL: LEGOBATMAN 0x009d6c8c
-extern u32 CpuModel;
+u32 CpuModel;
 // GLOBAL: LEGOBATMAN 0x009d6c90
-extern u32 CpuStepping;
+u32 CpuStepping;
 // GLOBAL: LEGOBATMAN 0x009d6c94
-extern u8 CpuBrandIndex;
+u8 CpuBrandIndex;
 // GLOBAL: LEGOBATMAN 0x009d6c98
-extern u32 CpuUnk9d6c98;
+u32 CpuUnk9d6c98;
 // GLOBAL: LEGOBATMAN 0x009d6c9c
-extern u32 CpuHasFpu;
+u32 CpuHasFpu;
 // GLOBAL: LEGOBATMAN 0x009d6ca0
-extern u32 CpuHasVme;
+u32 CpuHasVme;
 // GLOBAL: LEGOBATMAN 0x009d6ca4
-extern u32 CpuHasDe;
+u32 CpuHasDe;
 // GLOBAL: LEGOBATMAN 0x009d6ca8
-extern u32 CpuHasPse;
+u32 CpuHasPse;
 // GLOBAL: LEGOBATMAN 0x009d6cac
-extern u32 CpuHasTsc;
+u32 CpuHasTsc;
 // GLOBAL: LEGOBATMAN 0x009d6cb0
-extern u32 CpuHasMsr;
+u32 CpuHasMsr;
 // GLOBAL: LEGOBATMAN 0x009d6cb4
-extern u32 CpuHasPae;
+u32 CpuHasPae;
 // GLOBAL: LEGOBATMAN 0x009d6cb8
-extern u32 CpuHasMce;
+u32 CpuHasMce;
 // GLOBAL: LEGOBATMAN 0x009d6cbc
-extern u32 CpuHasCx8;
+u32 CpuHasCx8;
 // GLOBAL: LEGOBATMAN 0x009d6cc0
-extern u32 CpuHasApic;
+u32 CpuHasApic;
 // GLOBAL: LEGOBATMAN 0x009d6cc4
-extern u32 CpuHasMtrr;
+u32 CpuHasMtrr;
 // GLOBAL: LEGOBATMAN 0x009d6cc8
-extern u32 CpuHasPge;
+u32 CpuHasPge;
 // GLOBAL: LEGOBATMAN 0x009d6ccc
-extern u32 CpuHasMca;
+u32 CpuHasMca;
 // GLOBAL: LEGOBATMAN 0x009d6cd0
-extern u32 CpuHasCmov;
+u32 CpuHasCmov;
 // GLOBAL: LEGOBATMAN 0x009d6cd4
-extern u32 CpuHasMmx;
+u32 CpuHasMmx;
 // GLOBAL: LEGOBATMAN 0x009d6cd8
-extern u32 CpuUnk9d6cd8;
+u32 CpuUnk9d6cd8;
 // GLOBAL: LEGOBATMAN 0x009d6cdc
-extern u32 CpuUnk9d6cdc;
+u32 CpuUnk9d6cdc;
 // GLOBAL: LEGOBATMAN 0x009d6ce0
-extern u32 CpuUnk9d6ce0;
+u32 CpuUnk9d6ce0;
 // GLOBAL: LEGOBATMAN 0x009d6ce4
-extern u32 CpuUnk9d6ce4;
+u32 CpuUnk9d6ce4;
 // GLOBAL: LEGOBATMAN 0x009d6d08
-extern i32 CpuFeaturesDetected;
+i32 CpuFeaturesDetected;
 // GLOBAL: LEGOBATMAN 0x0094e440
 extern CpuVendorWords CpuVendorAmd;
 // GLOBAL: LEGOBATMAN 0x0094e450

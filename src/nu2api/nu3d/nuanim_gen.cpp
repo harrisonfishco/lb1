@@ -2431,7 +2431,7 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
 typedef void (*Unk0072d000RootFn)(NUMTX *matrix, void *data, NUVEC *values,
                                   NUVEC *out, NUVEC *translation, f32 blend);
 // GLOBAL: LEGOBATMAN 0x02a10c68
-extern NUVEC g_unk02a10c68[256];
+NUVEC g_unk02a10c68[256];
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 void *NuScratchAlloc128(i32 size);
 void NuMtxPreScale(NUMTX *m, NUVEC *s);
@@ -3858,9 +3858,9 @@ extern Unk029f2cbcBlur g_unk029f2cbc;
 // GLOBAL: LEGOBATMAN 0x009a6ea8
 extern i32 g_unk009a6ea8;
 // GLOBAL: LEGOBATMAN 0x02a11868
-extern NUMTX g_unk02a11868;
+NUMTX g_unk02a11868;
 // GLOBAL: LEGOBATMAN 0x02a118a8
-extern NUMTX g_unk02a118a8;
+NUMTX g_unk02a118a8;
 extern NUMTX vmtx;
 extern NUMTX g_unk009a6f10;
 extern f32 g_unk00adf688;
@@ -4282,7 +4282,7 @@ struct Unk0072fd50Result {
   u32 flags; // 0x28
 };
 // GLOBAL: LEGOBATMAN 0x029f3fa8
-extern i32 do_octree;
+i32 do_octree;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072fd50
@@ -4357,7 +4357,7 @@ extern f32 g_unk029e3b18;
 // GLOBAL: LEGOBATMAN 0x029e3b1c
 extern f32 g_unk029e3b1c;
 // GLOBAL: LEGOBATMAN 0x02a11910
-extern f32 g_unk02a11910[16];
+f32 g_unk02a11910[16];
 
 // Scissor clip matrix: rebuilds the cached projection unless `fast` is set.
 // FUNCTION: LEGOBATMAN 0x0072feb0
@@ -4436,9 +4436,9 @@ extern NUMTX g_unk029f3394;
 // GLOBAL: LEGOBATMAN 0x029f3fb0
 extern i32 g_unk029f3fb0;
 // GLOBAL: LEGOBATMAN 0x029f3fbc
-extern i32 g_unk029f3fbc;
+i32 g_unk029f3fbc;
 // GLOBAL: LEGOBATMAN 0x029f3fc0
-extern i32 g_unk029f3fc0;
+i32 g_unk029f3fc0;
 // GLOBAL: LEGOBATMAN 0x029f3414
 extern f32 zy;
 // GLOBAL: LEGOBATMAN 0x029e640c

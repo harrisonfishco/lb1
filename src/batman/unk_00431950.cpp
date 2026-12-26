@@ -269,7 +269,7 @@ extern u8 *g_unk00ad1160;
 // GLOBAL: LEGOBATMAN 0x00ad1164
 extern u8 *g_unk00ad1164;
 // GLOBAL: LEGOBATMAN 0x00ab0934
-extern i32 g_unk00ab0934;
+i32 g_unk00ab0934;
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00a96050
 extern f32 g_unk00a96050;
@@ -1005,7 +1005,7 @@ i32 Unk_00432e50(void) {
 
 extern void *g_unk009ca7a4;
 extern void *g_unk009ca874;
-extern void *g_unk009ca8a0;
+void *g_unk009ca8a0;
 extern void *g_unk009ca838;
 i32 WayneVillainE_DiscoOn(void);
 i32 NastySewersA_DiscoOn();
@@ -1147,8 +1147,8 @@ int ReturnZero_00433140(i32 unused) { return 0; }
 extern i32 Arcade;
 extern i32 g_unk009cca68;
 extern i32 g_unk_00ab39c4;
-extern void *g_unk009ca7f0;
-extern void *g_unk009ca7f4;
+void *g_unk009ca7f0;
+void *g_unk009ca7f4;
 // GLOBAL: LEGOBATMAN 0x009c5a14
 extern f32 g_unk009c5a14;
 extern GameObject_s *Player[8];
@@ -1257,9 +1257,9 @@ i32 Unk_004332f0(void) { return 1; }
 i32 Unk_00433300(void) { return 0; }
 
 // GLOBAL: LEGOBATMAN 0x009ca8a4
-extern char *g_unk009ca8a4;
+char *g_unk009ca8a4;
 // GLOBAL: LEGOBATMAN 0x009ca840
-extern char *g_unk009ca840;
+char *g_unk009ca840;
 extern i32 g_unk009ca23c[8];
 
 struct Unk433310Obj {
@@ -1305,7 +1305,7 @@ f32 Unk_00433420(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca7f8
-extern char *g_unk009ca7f8;
+char *g_unk009ca7f8;
 // GLOBAL: LEGOBATMAN 0x009ca81c
 extern char *g_unk009ca81c;
 extern i32 g_unk00aca574;
@@ -1998,7 +1998,7 @@ struct PointInfo00434630 {
   i32 got[7];
 };
 // GLOBAL: LEGOBATMAN 0x009c5a1c
-extern PointInfo00434630 g_unk009c5a1c;
+PointInfo00434630 g_unk009c5a1c;
 // GLOBAL: LEGOBATMAN 0x00ad0bd8
 extern Collection00434630 g_unk00ad0bd8;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
@@ -2529,7 +2529,7 @@ extern f32 g_unk_00aca844, g_unk_00aca840;
 extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 extern GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
 // GLOBAL: LEGOBATMAN 0x009c5a54
-extern i32 g_unk009c5a54;
+i32 g_unk009c5a54;
 // GLOBAL: LEGOBATMAN 0x009ca1b0
 extern u32 g_unk009ca1b0[2];
 extern nuhspecial_s g_unk009ca300[];

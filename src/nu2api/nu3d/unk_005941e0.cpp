@@ -223,9 +223,9 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x00a94028
-extern u8 g_unk00a94028; // video resources released
+u8 g_unk00a94028; // video resources released
 // GLOBAL: LEGOBATMAN 0x00a94029
-extern u8 g_unk00a94029; // video resources restored
+u8 g_unk00a94029; // video resources restored
 // GLOBAL: LEGOBATMAN 0x00a9402a
 static u8 g_unk00a9402a; // paused while inactive
 // GLOBAL: LEGOBATMAN 0x00a94030
@@ -241,7 +241,7 @@ struct FmvSlot18 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a94670
-extern FmvSlot18 g_unk00a94670[2];
+FmvSlot18 g_unk00a94670[2];
 
 // FUNCTION: LEGOBATMAN 0x005940d0
 void Unk_005940d0(void) {

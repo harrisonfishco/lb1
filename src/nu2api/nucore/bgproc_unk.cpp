@@ -28,13 +28,13 @@ extern int bgProcInitialised;
 // GLOBAL: LEGOBATMAN 0x00b058a0
 extern CRITICAL_SECTION g_bgCritSec;
 // GLOBAL: LEGOBATMAN 0x00b03bd8
-extern HANDLE g_bgWorkToDoEvent;
+HANDLE g_bgWorkToDoEvent;
 // GLOBAL: LEGOBATMAN 0x00b03bdc
-extern HANDLE g_bgFreezeEvent;
+HANDLE g_bgFreezeEvent;
 // GLOBAL: LEGOBATMAN 0x00b058c4
-extern HANDLE g_bgProcThread;
+HANDLE g_bgProcThread;
 // GLOBAL: LEGOBATMAN 0x00b058c8
-extern DWORD g_bgProcThreadId;
+DWORD g_bgProcThreadId;
 
 struct BGPROCREQ {
   void *fn;     // 0x000

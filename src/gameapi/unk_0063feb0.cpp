@@ -568,7 +568,7 @@ extern f32 g_unk00a97d70; // fade
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern char *g_unk00ab0578;
 // GLOBAL: LEGOBATMAN 0x00ad0bfc
-extern i32 g_unk00ad0bfc;
+i32 g_unk00ad0bfc;
 // GLOBAL: LEGOBATMAN 0x00ad0c00
 extern void (*g_unk00ad0c00)(i16 *ids);
 

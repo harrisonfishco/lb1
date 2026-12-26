@@ -45,7 +45,7 @@ extern GameObject_s *Player[8];
 void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
 
 // GLOBAL: LEGOBATMAN 0x009c44c0
-extern CABLE_s g_unk009c44c0[8];
+CABLE_s g_unk009c44c0[8];
 
 struct CableWorldView {
   char pad[0x130];
@@ -57,7 +57,7 @@ struct CableWorldInner {
 };
 struct Unk418870World;
 extern CableWorldInner *g_unk009ca900;
-extern f32 g_unk009c54ac;
+f32 g_unk009c54ac;
 extern f32 g_unk00936028, g_unk0093602c, g_unk00936030, g_unk00936034;
 extern f32 g_unk00936038, g_unk0093603c, g_unk00936040, g_unk00936044;
 
@@ -710,9 +710,9 @@ struct CableDebrisC {
 };
 
 // GLOBAL: LEGOBATMAN 0x009c54a8
-extern i32 g_unk009c54a8;
+i32 g_unk009c54a8;
 // GLOBAL: LEGOBATMAN 0x009c54b0
-extern i32 g_unk009c54b0;
+i32 g_unk009c54b0;
 // GLOBAL: LEGOBATMAN 0x0093605c
 extern f32 g_unk0093605c;
 // GLOBAL: LEGOBATMAN 0x00936058
@@ -726,7 +726,7 @@ extern f32 g_unk00936138;
 // GLOBAL: LEGOBATMAN 0x0093613c
 extern f32 g_unk0093613c;
 // GLOBAL: LEGOBATMAN 0x009c57e4
-extern i32 g_unk009c57e4;
+i32 g_unk009c57e4;
 // GLOBAL: LEGOBATMAN 0x00aca5b0
 extern void *g_unk00aca5b0;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
@@ -912,7 +912,7 @@ void FUN_00417720(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009c54a4
-extern f32 g_cableUnk009c54a4;
+f32 g_cableUnk009c54a4;
 
 struct CableContextInfo {
   u8 pad0[8];
@@ -1054,7 +1054,7 @@ void CableInitScale(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009c54a0
-extern f32 g_cableUnk009c54a0;
+f32 g_cableUnk009c54a0;
 
 // FUNCTION: LEGOBATMAN 0x00418870
 Unk418870Slot *Unk_00418870(char *obj, i32 unused, f32 radius) {

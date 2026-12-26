@@ -111,7 +111,7 @@ struct UnkItemSlot {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ac9ce8
-extern UnkItemSlot g_unk00ac9ce8[32];
+UnkItemSlot g_unk00ac9ce8[32];
 
 struct Unk5edc20World {
   char pad0[0x120];
@@ -168,7 +168,7 @@ char *FUN_005edc20(Unk5edc20World *world, u32 *id) {
   return 0;
 }
 
-extern i32 g_unk00aca008;
+i32 g_unk00aca008;
 
 // FUNCTION: LEGOBATMAN 0x005edc80
 void FUN_005edc80() {
@@ -7763,11 +7763,11 @@ void ScoreMultiplier_DrawGameMessage(GameObject_s *object, GameObject_s *other);
 // GLOBAL: LEGOBATMAN 0x009604ac
 extern i32 g_unk009604ac;
 // GLOBAL: LEGOBATMAN 0x00ace0a0
-extern i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *);
+i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0a4
 extern void (*g_unk00ace0a4)(Unk63a750Obj *, nuvec_s *);
 // GLOBAL: LEGOBATMAN 0x00ace0a8
-extern void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
+void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0ac
 extern i32 g_unk00ace0ac;
 // GLOBAL: LEGOBATMAN 0x00ace0b0

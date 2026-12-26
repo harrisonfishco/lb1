@@ -129,7 +129,7 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab3650
-extern void (*g_unk00ab3650)(GameObject_s *object);
+void (*g_unk00ab3650)(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x005be980
 void GameObjectDimensions(GameObject_s *object) {

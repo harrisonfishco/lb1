@@ -134,7 +134,7 @@ void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
   PCSpecialTransposeMatrix(out, matrix);
 }
 
-extern i32 g_unk009d1018;
+i32 g_unk009d1018;
 
 // FUNCTION: LEGOBATMAN 0x006e43b0
 static void FUN_006e43b0(NUVEC *out, const NUVEC *in, const NUMTX *matrix) {
@@ -1155,17 +1155,17 @@ static void FUN_006e5590(i32 *s) {
 }
 
 extern i32 dat_00b10aa8;
-extern i32 dat_00b10aac;
-extern i32 dat_00b10ab0;
-extern i32 dat_00b10ab4;
-extern i32 dat_00b10ab8;
-extern i32 dat_00b10abc;
-extern i32 dat_00b10ac0;
-extern i32 dat_00b10ac4;
-extern i32 dat_00b10ac8;
-extern i32 dat_00b10acc;
-extern i32 dat_00b10ad0;
-extern i32 dat_00b10ad4;
+i32 dat_00b10aac;
+i32 dat_00b10ab0;
+i32 dat_00b10ab4;
+i32 dat_00b10ab8;
+i32 dat_00b10abc;
+i32 dat_00b10ac0;
+i32 dat_00b10ac4;
+i32 dat_00b10ac8;
+i32 dat_00b10acc;
+i32 dat_00b10ad0;
+i32 dat_00b10ad4;
 
 // FUNCTION: LEGOBATMAN 0x006e5600
 static void FUN_006e5600(i32 *s) {
@@ -1187,14 +1187,14 @@ extern i32 dat_00b10a78;
 extern i32 dat_00b10a7c;
 extern i32 dat_00b10a80;
 extern i32 dat_00b10a84;
-extern i32 dat_00b10a88;
-extern i32 dat_00b10a8c;
-extern i32 dat_00b10a90;
-extern i32 dat_00b10a94;
-extern i32 dat_00b10a98;
-extern i32 dat_00b10a9c;
-extern i32 dat_00b10aa0;
-extern i32 dat_00b10aa4;
+i32 dat_00b10a88;
+i32 dat_00b10a8c;
+i32 dat_00b10a90;
+i32 dat_00b10a94;
+i32 dat_00b10a98;
+i32 dat_00b10a9c;
+i32 dat_00b10aa0;
+i32 dat_00b10aa4;
 
 // FUNCTION: LEGOBATMAN 0x006e5670
 static void FUN_006e5670(i32 *s) {
@@ -1923,7 +1923,7 @@ struct NuTexBmp { // 0x24
 // GLOBAL: LEGOBATMAN 0x029dddf0
 extern char g_unk029dddf0[];
 // GLOBAL: LEGOBATMAN 0x029dde70
-extern NuTexBmpColour g_unk029dde70[256];
+NuTexBmpColour g_unk029dde70[256];
 
 // FUNCTION: LEGOBATMAN 0x006e6490
 i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
@@ -2206,7 +2206,7 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
 }
 
 // GLOBAL: LEGOBATMAN 0x029dcbd8
-extern i32 g_unk029dcbd8;
+i32 g_unk029dcbd8;
 
 // FUNCTION: LEGOBATMAN 0x006e6b90
 void Unk_006e6b90(void) {
@@ -2231,9 +2231,9 @@ struct WaterMaterial {
 };
 
 // GLOBAL: LEGOBATMAN 0x029dcbe0
-extern WaterMaterial *g_nutex_029dcbe0;
+WaterMaterial *g_nutex_029dcbe0;
 // GLOBAL: LEGOBATMAN 0x029dcbe4
-extern i32 g_nutex_029dcbe4;
+i32 g_nutex_029dcbe4;
 // GLOBAL: LEGOBATMAN 0x00ad31b8
 extern i32 g_unk00ad31b8;
 // GLOBAL: LEGOBATMAN 0x009a18bc
@@ -2241,7 +2241,7 @@ extern f32 g_unk009a18bc;
 // GLOBAL: LEGOBATMAN 0x009a18c0
 extern f32 g_unk009a18c0;
 // GLOBAL: LEGOBATMAN 0x029be638
-extern NUVEC4 g_unk029be638[32];
+NUVEC4 g_unk029be638[32];
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUMTX CameraMtx;
 
@@ -2450,7 +2450,7 @@ void Unk_InlineUser_006e7020(void **a, void **b, void **c) {
   FUN_006e7020(0);
 }
 
-extern NuTexMat16 g_unk029965f8;
+NuTexMat16 g_unk029965f8;
 extern NuTexMat16 g_unk02996118;
 extern u32 g_unk00ad3b80;
 extern u32 g_unk00ad3b84;
@@ -2544,11 +2544,11 @@ extern f32 g_unk009a1a20;
 // GLOBAL: LEGOBATMAN 0x009a1a24
 extern f32 g_unk009a1a24;
 // GLOBAL: LEGOBATMAN 0x029de270
-extern NUMTX g_unk029de270;
+NUMTX g_unk029de270;
 // GLOBAL: LEGOBATMAN 0x029de2b0
-extern NUMTX g_unk029de2b0;
+NUMTX g_unk029de2b0;
 // GLOBAL: LEGOBATMAN 0x029de2f0
-extern NUMTX g_unk029de2f0;
+NUMTX g_unk029de2f0;
 
 // FUNCTION: LEGOBATMAN 0x006e7280
 void FUN_006e7280(NUMTX *view, NUMTX *projection) {

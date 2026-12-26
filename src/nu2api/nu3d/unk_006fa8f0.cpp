@@ -290,7 +290,7 @@ extern CD3DCore g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x029dd080
 extern NUNATIVETEX g_Unk029dd080[16];
 // GLOBAL: LEGOBATMAN 0x029dcd08
-extern void (*g_unk029dcd08)(void);
+void (*g_unk029dcd08)(void);
 // GLOBAL: LEGOBATMAN 0x029dcac4
 extern i32 g_unk029dcac4;
 // GLOBAL: LEGOBATMAN 0x029ee87c

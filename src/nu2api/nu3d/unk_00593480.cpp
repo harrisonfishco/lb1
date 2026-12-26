@@ -65,9 +65,9 @@ struct Unk593ff0 {
   Unk5936Slot *buf;      // 0x8
   Unk5936Stream *stream; // 0xc
 };
-extern Unk5934Mtl *g_unk00a94000;
+Unk5934Mtl *g_unk00a94000;
 // GLOBAL: LEGOBATMAN 0x00a94004
-extern Unk593ff0 g_unk00a94004[2];
+Unk593ff0 g_unk00a94004[2];
 struct numtl_s;
 numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 Unk5934Mtl *NuMtlCreateEx3D(i32 count, u32 plane);

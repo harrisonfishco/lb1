@@ -177,9 +177,9 @@ typedef struct GIZFLOCKEXTRA_s {
 } GIZFLOCKEXTRA;
 
 // GLOBAL: LEGOBATMAN 0x00ad258c
-extern GIZFLOCKEXTRA *g_unk00ad258c;
+GIZFLOCKEXTRA *g_unk00ad258c;
 
-extern u8 g_unk00ad2590;
+u8 g_unk00ad2590;
 
 extern "C" f64 FUN_00742510(f64 x);
 
@@ -341,12 +341,12 @@ void Unk_InlineUser_00665eb0(f32 *out, f32 *in, f32 s, f32 c) {
 void SetUnk00ad2590(u8 v) { g_unk00ad2590 = v; }
 
 // GLOBAL: LEGOBATMAN 0x00ad2594
-extern u16 g_unk00ad2594;
+u16 g_unk00ad2594;
 
 // FUNCTION: LEGOBATMAN 0x00665ef0
 void SetUnk00ad2594(u16 v) { g_unk00ad2594 = v; }
 
-extern u8 g_unk00ad2591;
+u8 g_unk00ad2591;
 
 // FUNCTION: LEGOBATMAN 0x00665f00
 void FUN_00665f00(u8 v) { g_unk00ad2591 = v; }
@@ -1697,7 +1697,7 @@ struct Boid0066b400 {
   f32 w;
 };
 // GLOBAL: LEGOBATMAN 0x00ad2288
-extern Boid0066b400 g_unk00ad2288[32];
+Boid0066b400 g_unk00ad2288[32];
 // GLOBAL: LEGOBATMAN 0x00ad2588
 static i32 g_unk00ad2588;
 // GLOBAL: LEGOBATMAN 0x00ab3648

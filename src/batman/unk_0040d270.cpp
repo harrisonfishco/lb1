@@ -1108,7 +1108,7 @@ struct Unk40f6a0Sys {
 extern Unk40f6a0Obj *Player[8];
 extern Unk40f6a0Obj *player;
 extern Unk40f6a0Obj *player2;
-extern i32 g_unk009ca7bc;
+i32 g_unk009ca7bc;
 extern i32 g_unk009ca7c0;
 extern "C" char *AISysFindArea(Unk40f6a0Sys *sys, const char *name);
 
@@ -1782,7 +1782,7 @@ extern f32 g_unk009612e4;
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x009c34fc
-extern i32 g_unk009c34fc;
+i32 g_unk009c34fc;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
 extern i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x009bf2f8

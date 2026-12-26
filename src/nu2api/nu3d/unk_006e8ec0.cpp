@@ -323,7 +323,7 @@ void PC_EFFECT_SURFACE::RestoreResources() {
 // GLOBAL: LEGOBATMAN 0x029dcc14
 extern i32 g_unk029dcc14;
 // GLOBAL: LEGOBATMAN 0x029dcc18
-extern i32 g_unk029dcc18;
+i32 g_unk029dcc18;
 // GLOBAL: LEGOBATMAN 0x029f3e88
 extern i32 g_unk029f3e88;
 

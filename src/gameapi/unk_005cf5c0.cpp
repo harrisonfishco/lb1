@@ -1177,13 +1177,13 @@ extern i16 g_unk009619d8;
 // GLOBAL: LEGOBATMAN 0x009619dc
 extern i16 g_unk009619dc;
 // GLOBAL: LEGOBATMAN 0x00abe2c4
-extern f32 g_unk00abe2c4;
+f32 g_unk00abe2c4;
 // GLOBAL: LEGOBATMAN 0x00abe2c8
-extern i32 g_unk00abe2c8;
+i32 g_unk00abe2c8;
 // GLOBAL: LEGOBATMAN 0x00abe2d0
-extern i32 g_unk00abe2d0;
+i32 g_unk00abe2d0;
 // GLOBAL: LEGOBATMAN 0x00abe2d4
-extern i32 g_unk00abe2d4;
+i32 g_unk00abe2d4;
 // GLOBAL: LEGOBATMAN 0x00abe2d8
 extern i32 (*g_unk00abe2d8)(GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x00abe2dc

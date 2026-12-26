@@ -155,7 +155,7 @@ extern u8 g_unk00874260[];
 extern i32 g_unk009d10c4;
 extern i32 g_unk029f3e2c;
 extern i32 g_unk029f3e38;
-extern i32 g_unk029f3e3c;
+i32 g_unk029f3e3c;
 extern i32 g_unk029f3e44;
 extern i32 g_unk029f3e48;
 extern i32 g_unk029f3e4c;
@@ -163,8 +163,8 @@ extern i32 g_unk029f3e50;
 extern i32 g_unk029f3e54;
 extern i32 g_unk029dcbf8;
 extern i32 g_unk029dcbfc;
-extern i32 g_unk029dcc00;
-extern i32 g_unk029dcc04;
+i32 g_unk029dcc00;
+i32 g_unk029dcc04;
 void Unk_006ffb40(void);
 
 // FUNCTION: LEGOBATMAN 0x006fc350

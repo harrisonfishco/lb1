@@ -55,7 +55,7 @@ extern i32 g_unk00acb714;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 extern FDAREA_s *g_unk00aca8a8;
 // GLOBAL: LEGOBATMAN 0x00ad29f0
-extern i32 g_unk00ad29f0;
+i32 g_unk00ad29f0;
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NeedScreenGrab(i32 a);
@@ -95,7 +95,7 @@ extern numtl_s *g_unk00a97cf0; // fade material
 static f32 NuSinApprox(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x00ad29ec
-extern i32 wait_till_next_frame;
+i32 wait_till_next_frame;
 // GLOBAL: LEGOBATMAN 0x00a97d34
 extern i32 g_unk00a97d34;
 // GLOBAL: LEGOBATMAN 0x00a97da0

@@ -337,7 +337,7 @@ extern i32 EpMiniKitTotal;
 // GLOBAL: LEGOBATMAN 0x00ad118c
 extern i32 EpBuildUpCount;
 // GLOBAL: LEGOBATMAN 0x00ad1190
-extern i32 EpCompleteTotal;
+i32 EpCompleteTotal;
 // GLOBAL: LEGOBATMAN 0x00ad1194
 extern i32 EpGoldBrickCount;
 // GLOBAL: LEGOBATMAN 0x00ad1198

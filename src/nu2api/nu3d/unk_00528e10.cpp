@@ -245,7 +245,7 @@ f32 PcInputAspectRatio(void) {
   return r;
 }
 
-extern u8 pc_flag_009d58f8;
+u8 pc_flag_009d58f8;
 
 extern i32 g_unk009d58f4;
 

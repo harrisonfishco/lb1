@@ -137,9 +137,9 @@ void StreamProcessInit(u32 a) { NuStreamProcessManager_Initialize(a); }
 // FUNCTION: LEGOBATMAN 0x0058f6e0
 i32 CallUnk_0058ff60(void) { return Unk_0058ff60(); }
 
-extern u32 g_unk00a374a0;
+u32 g_unk00a374a0;
 
-extern u32 g_unk00a375d4;
+u32 g_unk00a375d4;
 
 // FUNCTION: LEGOBATMAN 0x0058f6f0
 Unk0058f760Entry *Unk_0058f6f0(i32 key) {
@@ -400,7 +400,7 @@ void Unk_0058fc70(i32 id) {
 i32 Unk0058fce0Obj::GetF5b8() { return f5b8; }
 #pragma optimize("", on)
 
-extern u8 g_unk00a375d0;
+u8 g_unk00a375d0;
 
 #pragma optimize("", off)
 
@@ -469,9 +469,9 @@ struct Unk0058f820Obj {
 };
 
 extern i32 g_unk00a375d8;
-extern u32 g_unk00a93e08;
+u32 g_unk00a93e08;
 extern u32 g_unk00a93dfc[];
-extern u32 g_unk00a93e0c;
+u32 g_unk00a93e0c;
 // GLOBAL: LEGOBATMAN 0x02a17974
 extern u32(__stdcall *g_unk02a17974)(void *, i32, i32, void *);
 void Unk_0058fd30(i32 *arg);
@@ -1658,7 +1658,7 @@ struct Unk_00591c20_s {
 i32 Unk_00591c20_s::Get() { return value == 0; }
 
 // GLOBAL: LEGOBATMAN 0x00a93ff0
-extern char g_Unk00a93ff0;
+char g_Unk00a93ff0;
 
 // FUNCTION: LEGOBATMAN 0x00591c30
 char Unk_00591c30() { return g_Unk00a93ff0; }
@@ -2251,7 +2251,7 @@ struct ChainOwner {
   void WalkChain();
   void Unlink(char *arg, i32 unused);
 };
-extern i32 g_unk00a93ff8;
+i32 g_unk00a93ff8;
 
 struct Unk005925a0Str {
   i32 len;

@@ -106,9 +106,9 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void NuRndrEndScene(void);
 // GLOBAL: LEGOBATMAN 0x00a946b8
-extern NUCAMERA g_unk00a946b8;
+NUCAMERA g_unk00a946b8;
 // GLOBAL: LEGOBATMAN 0x00a94724
-extern u8 g_unk00a94724;
+u8 g_unk00a94724;
 
 // FUNCTION: LEGOBATMAN 0x005951e0
 i32 Unk005951e0Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale,

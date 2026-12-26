@@ -490,7 +490,7 @@ struct GRAPPLEMTL_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a984c0
-extern GRAPPLEMTL_s *GrappleMtls[4];
+GRAPPLEMTL_s *GrappleMtls[4];
 
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
@@ -696,7 +696,7 @@ struct Unk5a9860Tech {
     };
   };
 };
-extern GRAPPLE DynamicGrapple[4];
+GRAPPLE DynamicGrapple[4];
 
 // FUNCTION: LEGOBATMAN 0x005a9860
 __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
@@ -817,7 +817,7 @@ Unk5a9b80Ent *FUN_005a9b80(Unk5a9b80Obj *obj, nuvec_s *pos) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a984d0
-extern i32 g_unk00a984d0;
+i32 g_unk00a984d0;
 
 // Picks the two grapple anchor points for an object into out[0..5] (two
 // nuvec_s) and returns how many are distinct: 1 or 2. Original takes obj in

@@ -750,9 +750,9 @@ void WorldMapBase::LoadSettings(char *name) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca67c
-extern f32 g_unk00aca67c;
+f32 g_unk00aca67c;
 // GLOBAL: LEGOBATMAN 0x00aca680
-extern f32 g_unk00aca680;
+f32 g_unk00aca680;
 
 // FUNCTION: LEGOBATMAN 0x00679c70
 f32 FUN_00679c70() { return g_unk00aca67c - g_unk00aca680; }

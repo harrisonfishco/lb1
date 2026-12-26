@@ -68,7 +68,7 @@ extern u8 g_unk00aca830;
 // GLOBAL: LEGOBATMAN 0x00aca850
 extern f32 g_unk00aca850;
 // GLOBAL: LEGOBATMAN 0x00acad78
-extern i32 g_unk00acad78;
+i32 g_unk00acad78;
 
 // GLOBAL: LEGOBATMAN 0x009c59d0
 extern u8 *g_unk009c59d0; // the current character settings (0x78 bytes)
@@ -99,7 +99,7 @@ extern u32 g_unk00acaf88;
 extern u32 g_unk00acaf8c;
 extern u32 g_unk00acaf90;
 
-extern i32 g_unk00acacf4;
+i32 g_unk00acacf4;
 
 // FUNCTION: LEGOBATMAN 0x0060fb00
 static void CustomiserEulerToMtxUnk(f32 *m, i32 *angles) {
@@ -1146,7 +1146,7 @@ struct Mtl006111a0 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acacf0
-extern i32 g_unk00acacf0;
+i32 g_unk00acacf0;
 // GLOBAL: LEGOBATMAN 0x00963594
 extern i32 g_unk00963594;
 // GLOBAL: LEGOBATMAN 0x00acaf80
@@ -1651,7 +1651,7 @@ extern Hold00612dd0 g_unk00acae30[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 HubMissionActive0;
 // GLOBAL: LEGOBATMAN 0x00acadac
-extern i32 g_unk00acadac;
+i32 g_unk00acadac;
 f32 NuFmod(f32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x00611d20
@@ -2734,7 +2734,7 @@ extern f32 g_unk00acaef0[];
 // GLOBAL: LEGOBATMAN 0x00acaf10
 extern i32 g_unk00acaf10[];
 // GLOBAL: LEGOBATMAN 0x00acafa4
-extern i32 g_unk00acafa4;
+i32 g_unk00acafa4;
 // GLOBAL: LEGOBATMAN 0x00963640
 extern i32 g_unk00963640;
 // GLOBAL: LEGOBATMAN 0x00963644

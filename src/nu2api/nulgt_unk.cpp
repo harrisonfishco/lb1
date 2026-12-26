@@ -32,7 +32,7 @@ extern i32 NuLgtArcLaserCnt;
 
 extern i32 NuLgtArcLaserFrame;
 
-extern NULGTLASER NuLgtLaserData[64];
+NULGTLASER NuLgtLaserData[64];
 
 extern i32 NuLgtLaserCnt;
 

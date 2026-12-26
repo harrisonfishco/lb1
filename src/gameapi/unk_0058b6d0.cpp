@@ -76,11 +76,11 @@ extern nuvec_s g_unk029f1ba0;
 // GLOBAL: LEGOBATMAN 0x029f1bac
 extern nuvec_s g_unk029f1bac;
 // GLOBAL: LEGOBATMAN 0x029f1bb8
-extern nuvec_s g_unk029f1bb8;
+nuvec_s g_unk029f1bb8;
 // GLOBAL: LEGOBATMAN 0x029f1bc4
-extern nuvec_s g_unk029f1bc4;
+nuvec_s g_unk029f1bc4;
 // GLOBAL: LEGOBATMAN 0x029f1bd0
-extern nuvec_s g_unk029f1bd0;
+nuvec_s g_unk029f1bd0;
 
 // FUNCTION: LEGOBATMAN 0x00588d90
 static void FUN_00588d90(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
@@ -166,9 +166,9 @@ struct nulsthdr_s;
 struct nulnkhdr_s;
 
 // GLOBAL: LEGOBATMAN 0x00a37468
-extern struct nulsthdr_s *rtl_dynamic_pool;
+struct nulsthdr_s *rtl_dynamic_pool;
 // GLOBAL: LEGOBATMAN 0x00a3746c
-extern int rtl_dynamic_max;
+int rtl_dynamic_max;
 // GLOBAL: LEGOBATMAN 0x00a37470
 static int rtl_dynamic_cnt = 0;
 
@@ -2041,7 +2041,7 @@ void rtlResetEx(char *o, i32 flag) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a3747c
-extern i32 g_unk00a3747c;
+i32 g_unk00a3747c;
 
 // FUNCTION: LEGOBATMAN 0x0058c0f0
 void Unk_0058c0f0(char *o) { rtlResetEx(o, 0); }
@@ -2223,7 +2223,7 @@ extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
   return 0;
 }
 
-extern i32 rtltimer1;
+i32 rtltimer1;
 extern f32 rtltimer1adv;
 void NuTimeBarSlotReset(i32 a, i32 b);
 
@@ -2507,7 +2507,7 @@ void Unk_0058cbc0(char *p, f32 v) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a3748c
-extern i32 g_unk00a3748c; // point and spot tables in use
+i32 g_unk00a3748c; // point and spot tables in use
 // GLOBAL: LEGOBATMAN 0x0095e2e8
 extern f32 rtlwob;
 
@@ -2860,7 +2860,7 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
   }
 }
 
-extern f32 g_unk00a37484;
+f32 g_unk00a37484;
 f32 NuRandFloat(void);
 
 // from saga-pc gameapi/rtl.cpp (rtlCalcShadow)
@@ -3088,7 +3088,7 @@ static void RtlApplyModifiersToSinglePrivate(RTL_LIGHT *light) {
 }
 
 extern f32 g_unk00a37484;
-extern i32 rtl_light_mask;
+i32 rtl_light_mask;
 struct RtlUpdItem {
   char pad0[0x18];
   f32 f18[3];
@@ -3239,7 +3239,7 @@ void rtlFrameUpdate(f32 frame_time) {
   NuTimeBarSlotReset(0, 6);
 }
 
-extern BURN_SET *edrtl_edit_burnset;
+BURN_SET *edrtl_edit_burnset;
 
 // GLOBAL: LEGOBATMAN 0x00a37488
 extern i32 rtl_light_mask;

@@ -417,7 +417,7 @@ struct Unk65efe0Obj {
   i32 count;
   Unk65efe0Entry *entries;
 };
-extern i32 g_unk00ad1fe4;
+i32 g_unk00ad1fe4;
 extern "C" i32 NuRndrLine3d(Unk65efe0Vtx *vertices, void *material,
                             void *matrix);
 
@@ -450,7 +450,7 @@ void FUN_0065efe0(Unk65efe0Obj *obj) {
   }
 }
 
-extern i32 g_unk00ad1fe8;
+i32 g_unk00ad1fe8;
 extern i32 g_unk009cac60;
 
 struct Unk65f0d0Hdr {

@@ -36,13 +36,13 @@ extern CD3DCore g_unk009d08d0;
 // GLOBAL: LEGOBATMAN 0x0094d3a4
 extern i32 g_unk0094d3a4;
 // GLOBAL: LEGOBATMAN 0x009d1024
-extern i32 g_unk009d1024[10];
+i32 g_unk009d1024[10];
 // GLOBAL: LEGOBATMAN 0x0094c274
 extern char *g_unk0094c274;
 // GLOBAL: LEGOBATMAN 0x0094c270
 extern char *g_unk0094c270;
 // GLOBAL: LEGOBATMAN 0x009d104c
-extern i32 g_unk009d104c;
+i32 g_unk009d104c;
 // GLOBAL: LEGOBATMAN 0x00adf714
 extern i32 g_unk00adf714;
 // GLOBAL: LEGOBATMAN 0x00adf718
@@ -98,7 +98,7 @@ extern i32 g_unk00adf658;
 // GLOBAL: LEGOBATMAN 0x02a17bb4
 extern i32(__stdcall *g_unk02a17bb4)(void *);
 // GLOBAL: LEGOBATMAN 0x009d0f2c
-extern u32 g_unk009d0f2c;
+u32 g_unk009d0f2c;
 
 void NuAPIInit(void);
 void NuFileInitEarly(void);

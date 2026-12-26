@@ -31,8 +31,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x0064c310
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
-extern i32 g_unk00ad12b8;
-extern i32 g_unk00ad12bc;
+i32 g_unk00ad12b8;
+i32 g_unk00ad12bc;
 
 // GLOBAL: LEGOBATMAN 0x009d5850
 extern const char *g_pcStringTable[40];
@@ -223,7 +223,7 @@ struct Unk0064cdd0Entry {
   i32 id;
   char pad1[0x2c - 0x10];
 };
-extern Unk0064cdd0Entry *g_unk00ad1880;
+Unk0064cdd0Entry *g_unk00ad1880;
 
 // FUNCTION: LEGOBATMAN 0x0064cdd0
 Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
@@ -421,7 +421,7 @@ void NextStatusStage(StatusPacket64 *packet) {
 }
 
 void AddToGoldBricks();
-extern i32 g_unk00ad12a8;
+i32 g_unk00ad12a8;
 
 #include "gamepads_unk.h"
 extern char *Game_OptionsSave;
@@ -688,8 +688,8 @@ extern u8 *g_unk00ad11c0;
 extern u8 *g_unk00aca594;
 extern StatusPacket64d2c0 g_unk00ad18a8;
 extern f32 STATSPOSY;
-extern f32 g_unk00ad1258;
-extern f32 g_unk00ad127c;
+f32 g_unk00ad1258;
+f32 g_unk00ad127c;
 extern i32 g_unk00ad125c;
 extern f32 g_unk009cca78;
 extern i32 g_unk00ab0898;
@@ -741,7 +741,7 @@ extern i32 g_unk00ad15ac;
 extern u8 *g_unk00ad1160;
 extern u8 *g_unk00ad115c;
 // GLOBAL: LEGOBATMAN 0x00ad1a0c
-extern i16 *g_unk00ad1a0c;
+i16 *g_unk00ad1a0c;
 extern i32 g_unk00ad1270;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)g_unk00aca554)[i])
@@ -1541,7 +1541,7 @@ struct StatusMiniKitRow64 {
   char pad4[0x3c - 4];
 };
 // GLOBAL: LEGOBATMAN 0x00ad12c0
-extern StatusLighting64 g_unk00ad12c0;
+StatusLighting64 g_unk00ad12c0;
 // GLOBAL: LEGOBATMAN 0x009657e8
 extern NUVEC g_unk009657e8[3];
 // GLOBAL: LEGOBATMAN 0x0096580c
@@ -2034,7 +2034,7 @@ extern f32 g_unk00a97d70;
 extern i32 g_unk0085ad44;
 extern i32 g_unk00ab0950;
 extern i32 g_unk0096030c;
-extern i32 g_unk00ad1a10;
+i32 g_unk00ad1a10;
 float NuFmod(float a, float b);
 void NuRndrEndScene(void);
 extern "C" void NuRndrBeginScene(i32 hint);

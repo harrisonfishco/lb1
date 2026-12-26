@@ -83,7 +83,7 @@ typedef struct AGMSlot {
 
 struct GAMEMESSAGE_s;
 extern GAMEMESSAGE_s GameMsgs[];
-extern i32 GameMessageIndex;
+i32 GameMessageIndex;
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -1607,7 +1607,7 @@ extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x00ac6f4c
-extern f32 g_unk00ac6f4c;
+f32 g_unk00ac6f4c;
 // GLOBAL: LEGOBATMAN 0x00960dbc
 extern i32 g_unk00960dbc;
 // GLOBAL: LEGOBATMAN 0x00960e68

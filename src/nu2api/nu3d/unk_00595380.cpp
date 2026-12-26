@@ -21,9 +21,9 @@ struct Unk595Vtbl {
 struct Unk595Obj {
   Unk595Vtbl *vtbl;
 };
-extern Unk595Obj *g_unk00a94728;
-extern Unk595Obj *g_unk00a9472c;
-extern Unk595Obj *g_unk00a94730;
+Unk595Obj *g_unk00a94728;
+Unk595Obj *g_unk00a9472c;
+Unk595Obj *g_unk00a94730;
 
 // FUNCTION: LEGOBATMAN 0x005953a0
 void Free_Bink_shaders(void) {

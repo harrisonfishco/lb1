@@ -205,7 +205,7 @@ extern i32 g_unk00960db0;
 extern i32 g_unk00960db4;
 extern i32 g_unk00966474;
 extern i32 g_unk00966478;
-extern i32 g_unk00ad0c0c;
+i32 g_unk00ad0c0c;
 
 // FUNCTION: LEGOBATMAN 0x00641450
 void FUN_00641450(Unk641450Obj *o) {

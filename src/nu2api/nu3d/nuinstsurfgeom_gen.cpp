@@ -7,15 +7,15 @@
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 // GLOBAL: LEGOBATMAN 0x029f3ebc
-extern i32 g_nuInstSurfGeomUnk029f3ebc;
+i32 g_nuInstSurfGeomUnk029f3ebc;
 // GLOBAL: LEGOBATMAN 0x029f3ecc
 extern i32 g_nuInstSurfGeomUnk029f3ecc;
 // GLOBAL: LEGOBATMAN 0x029f3ed0
-extern void *g_nuInstSurfGeomUnk029f3ed0;
+void *g_nuInstSurfGeomUnk029f3ed0;
 // GLOBAL: LEGOBATMAN 0x029f3ed8
 extern i32 g_nuInstSurfGeomUnk029f3ed8;
 // GLOBAL: LEGOBATMAN 0x029f3edc
-extern void *g_nuInstSurfGeomUnk029f3edc;
+void *g_nuInstSurfGeomUnk029f3edc;
 
 extern i32 g_nuInstSurfGeomUnk009a2464;
 
@@ -54,9 +54,9 @@ struct InstSurfEntry44 {
   char pad28[0x2c - 0x28];
 };
 // GLOBAL: LEGOBATMAN 0x029f3ec0
-extern i32 g_unk029f3ec0;
+i32 g_unk029f3ec0;
 // GLOBAL: LEGOBATMAN 0x029f3ec4
-extern InstSurfEntry44 *g_unk029f3ec4;
+InstSurfEntry44 *g_unk029f3ec4;
 
 struct RelHolder;
 i32 FUN_006e92a0(RelHolder *h);
@@ -89,7 +89,7 @@ i32 FUN_006e90b0(GeomStrip *g, i32 count);
 // GLOBAL: LEGOBATMAN 0x029f3ec8
 extern i32 g_unk029f3ec8;
 // GLOBAL: LEGOBATMAN 0x029f3ed4
-extern i32 g_unk029f3ed4;
+i32 g_unk029f3ed4;
 
 // NuInstSurfGeom::Add(NUINSTSURFGEOM_s*)
 // FUNCTION: LEGOBATMAN 0x00709e50

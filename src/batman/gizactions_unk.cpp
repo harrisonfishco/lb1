@@ -854,9 +854,9 @@ typedef struct nufpcomjmp_s {
 // GLOBAL: LEGOBATMAN 0x0093e148
 extern i32 GizForceSFX_load_version;
 // GLOBAL: LEGOBATMAN 0x009c6f3c
-extern WORLDINFO_s *GizForceSFX_worldinfo;
+WORLDINFO_s *GizForceSFX_worldinfo;
 // GLOBAL: LEGOBATMAN 0x009c6f38
-extern GIZFORCE_s *GizForceSFX_force;
+GIZFORCE_s *GizForceSFX_force;
 // GLOBAL: LEGOBATMAN 0x0093e14c
 extern NUFPCOMJMP GizForceSFX_ConfigKeywords[];
 

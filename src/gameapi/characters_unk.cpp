@@ -59,7 +59,7 @@ extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 
-extern u32 *g_unk00acb840;
+u32 *g_unk00acb840;
 
 // FUNCTION: LEGOBATMAN 0x0061f100
 void CharacterBitsClear() { memset(g_unk00acb840, 0, 0x2c); }
@@ -746,9 +746,9 @@ struct HOSEMTL_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acb814
-extern HOSEMTL_s *g_hoseMtl;
+HOSEMTL_s *g_hoseMtl;
 // GLOBAL: LEGOBATMAN 0x00acb818
-extern HOSEMTL_s *g_hoseMtlTextured;
+HOSEMTL_s *g_hoseMtlTextured;
 // GLOBAL: LEGOBATMAN 0x00963fb4
 extern i32 g_hoseUseCharTexture;
 

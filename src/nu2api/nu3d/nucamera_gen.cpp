@@ -415,7 +415,7 @@ i32 FUN_00715be0(NUVEC *min, NUVEC *max, NUMTX *world_mtx, f32 far_clip,
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3fc4
-extern i32 g_unk029f3fc4;
+i32 g_unk029f3fc4;
 
 // FUNCTION: LEGOBATMAN 0x007162e0
 void Unk_007162e0(i32 value) { g_unk029f3fc4 = value; }
@@ -997,7 +997,7 @@ void BoxTreeRndrRec(NUVISIBOXTREE *tree, u8 *results, NUVISIBOXTREENODE *node,
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3fc8
-extern i32 g_unk029f3fc8;
+i32 g_unk029f3fc8;
 
 struct NuBoxTreeVisibility {
   i32 instance_count;  // 0x00

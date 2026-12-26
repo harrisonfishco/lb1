@@ -66,8 +66,8 @@ void Cheat_SetArea(i32 cheat, i32 area_id);
 void Unk_005fa130(char *path);
 
 extern AREAX *ADataList;
-extern i32 g_unk00aca598;
-extern i32 g_unk00aca59c;
+i32 g_unk00aca598;
+i32 g_unk00aca59c;
 i32 InStory(void);
 
 // FUNCTION: LEGOBATMAN 0x005fa160

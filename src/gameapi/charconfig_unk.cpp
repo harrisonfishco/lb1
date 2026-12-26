@@ -556,11 +556,11 @@ extern i16 g_unk00acb884;
 #define W (parser->word_buf)
 
 // GLOBAL: LEGOBATMAN 0x00acd758
-extern i32 g_unk00acd758;
+i32 g_unk00acd758;
 // GLOBAL: LEGOBATMAN 0x00acd75c
-extern i32 g_unk00acd75c;
+i32 g_unk00acd75c;
 // GLOBAL: LEGOBATMAN 0x00acd764
-extern i32 g_unk00acd764;
+i32 g_unk00acd764;
 // GLOBAL: LEGOBATMAN 0x00963fe8
 extern i32 g_unk00963fe8;
 
@@ -1779,7 +1779,7 @@ struct CCCharacter_s {
 extern CCCharacter_s *g_unk00acb860;
 
 // GLOBAL: LEGOBATMAN 0x00acb85c
-extern i32 g_unk00acb85c;
+i32 g_unk00acb85c;
 
 i32 LevelObject_FindIndexFromName(char *name);
 i32 LevelObject_AddExtra(char *name, i32 kind);
@@ -2857,7 +2857,7 @@ extern f32 vehicle_timebase_dist[4];
 // GLOBAL: LEGOBATMAN 0x00963fd8
 extern i32 vehicle_timebase_nframes[4];
 // GLOBAL: LEGOBATMAN 0x00acd754
-extern i32 g_unk00acd754;
+i32 g_unk00acd754;
 
 i32 CharIDFromName(char *name);
 char *GCData_FindName(char *name);

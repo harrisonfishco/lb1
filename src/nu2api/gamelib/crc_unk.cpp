@@ -402,7 +402,7 @@ void MaskSounds(const u16 *mask) {
   }
 }
 
-extern i32 g_numGroups;
+i32 g_numGroups;
 extern i32 g_lenGroupBuffer;
 
 // from saga-pc gameapi/gameliball.cpp

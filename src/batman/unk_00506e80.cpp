@@ -157,13 +157,13 @@ struct Unk5073f0Sfx {
 // GLOBAL: LEGOBATMAN 0x009608a0
 extern i32 g_unk009608a0;
 // GLOBAL: LEGOBATMAN 0x009ca804
-extern Unk5073f0Sfx *g_unk009ca804;
+Unk5073f0Sfx *g_unk009ca804;
 // GLOBAL: LEGOBATMAN 0x009ca808
-extern Unk5073f0Sfx *g_unk009ca808;
+Unk5073f0Sfx *g_unk009ca808;
 // GLOBAL: LEGOBATMAN 0x009ca830
-extern Unk5073f0Sfx *g_unk009ca830;
+Unk5073f0Sfx *g_unk009ca830;
 // GLOBAL: LEGOBATMAN 0x009ca834
-extern Unk5073f0Sfx *g_unk009ca834;
+Unk5073f0Sfx *g_unk009ca834;
 i32 InStory();
 
 // FUNCTION: LEGOBATMAN 0x00507330
@@ -568,9 +568,9 @@ extern Unk507d70Anim *g_unk507d70_anims[3];
 // GLOBAL: LEGOBATMAN 0x009c9fd0
 extern GameObject_s *g_unk507d70_boss;
 // GLOBAL: LEGOBATMAN 0x009ceb7c
-extern i32 g_unk507d70_boss_state;
+i32 g_unk507d70_boss_state;
 // GLOBAL: LEGOBATMAN 0x009ceb80
-extern AIAREA_s *g_unk507d70_boss_area;
+AIAREA_s *g_unk507d70_boss_area;
 // GLOBAL: LEGOBATMAN 0x009ceb84
 extern GIZAIMESSAGE_s *g_unk507d70_attack_message;
 
