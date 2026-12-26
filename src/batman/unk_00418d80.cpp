@@ -67,8 +67,9 @@ void *Unk_00606ea0(void *obj, void *out);
 i32 Unk_005ade70(void *obj, Unk418efVec *out);
 struct GameObject_s;
 i32 GizSpinner_LookAtPos(GameObject_s *obj, nuvec_s *pos);
-void GameAnimSet_GetCentreAndRadius(void *a, Unk418efVec *out, i32 b, i32 c,
-                                    i32 d, i32 e, i32 f);
+struct GAMEANIMSET_s;
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *a, nuvec_s *out, f32 *b,
+                                   f32 *c, i32 d, i32 e, i32 f);
 void *FUN_005a7dd0(void *obj);
 void *Detonator_FindOldest(void *obj, f32 range);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
@@ -234,7 +235,8 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
       if (U418_RAW(u8 *, obj, 0x9bc) != 0) {
         void *anim = U418_RAW(void *, U418_RAW(u8 *, obj, 0x9bc), 0x34);
         if (anim != 0) {
-          GameAnimSet_GetCentreAndRadius(anim, &look, 0, 0, 2, 1, 0);
+          GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)anim,
+                                         (nuvec_s *)&look, 0, 0, 2, 1, 0);
           target = &look;
         }
       }

@@ -17,6 +17,7 @@ void Unk_InlineUser_0066ddd0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include <string.h>
 
 #include "../nu2api/numath/numtx.h"
+#include "gameanim_unk.h"
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 typedef struct nuinstanim_s { // size 0x60
@@ -123,22 +124,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" i32 EdFileReadInt(void);
 
-typedef struct GAMEANIMPOOL_s {
-  u8 pad00[0xc];
-  void *free_objects; // 0x0c
-} GAMEANIMPOOL;
-
-typedef struct GAMEANIMOBJ_s { // size 0x28
-  u8 pad00[0x20];
-  u16 serialized_flags; // 0x20
-  u8 pad22[6];
-} GAMEANIMOBJ;
-
-typedef struct GAMEANIMSET_s {
-  u8 pad00[0x1c];
-  GAMEANIMPOOL *object_pool; // 0x1c
-} GAMEANIMSET;
-
 void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
                    void *ptr, char *prefix, char *suffix, i32 d);
 void GameAnimSet_GetFrameRangeUnk00603ea0(GAMEANIMSET *set);
@@ -169,7 +154,7 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
     if (!length) {
       continue;
     }
-    if (!set->object_pool || !set->object_pool->free_objects) {
+    if (!set->pool || !set->pool->free) {
       success = 0;
     }
     object = (GAMEANIMOBJ *)FUN_00605570(

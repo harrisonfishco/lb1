@@ -1517,7 +1517,8 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     i32 (*filter)(GameObject_s *));
 GRVBlowup *FUN_005de890(GRVWorld *world, nuvec_s *position, f32 range,
                         i32 require);
-i32 GameAnimSet_IsAnimationReset(GRVAnimSet *set);
+struct GAMEANIMSET_s;
+i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        numtx_s *particle_orientation);
@@ -1853,7 +1854,8 @@ void Grabber_Update(GRVWorld *world) {
       } else {
         if (grabber->bits.latched && grabber->act != NULL &&
             grabber->act->visible &&
-            GameAnimSet_IsAnimationReset(grabber->act->anim_set) != 0) {
+            GameAnimSet_IsAnimationReset(
+                (GAMEANIMSET_s *)grabber->act->anim_set) != 0) {
           grabber->bits.latched = 0;
         }
         if (grabber->victim == NULL && grabber->blowup == NULL) {
@@ -1898,7 +1900,8 @@ void Grabber_Update(GRVWorld *world) {
     } else {
       if (grabber->bits.latched && grabber->act != NULL &&
           grabber->act->visible &&
-          GameAnimSet_IsAnimationReset(grabber->act->anim_set) != 0) {
+          GameAnimSet_IsAnimationReset(
+              (GAMEANIMSET_s *)grabber->act->anim_set) != 0) {
         grabber->bits.latched = 0;
       }
       if (!grabber->bits.latched && grabber->act != NULL &&

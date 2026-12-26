@@ -20,6 +20,7 @@ void Unk_InlineUser_00662a10(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "gameanim_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -44,10 +45,10 @@ typedef struct GIZSPECIALPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void GameAnimSet_JumpToStart(void *anim_set);
-void GameAnimSet_Play(void *anim_set, f32 speed, i32 a);
-void GameAnimSet_Stop(void *anim_set);
-void GameAnimSet_SetVisibility(void *anim_set, i32 visible);
+i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *anim_set);
+i32 GameAnimSet_Play(GAMEANIMSET_s *anim_set, f32 speed, i32 a);
+i32 GameAnimSet_Stop(GAMEANIMSET_s *anim_set);
+void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
 
 // GLOBAL: LEGOBATMAN 0x00967ae4
 static char gizSpec_prefix[] = "qaz_";
@@ -77,8 +78,9 @@ WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 i32 NuStrNCat(char *dst, const char *src, i32 n);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern f32 g_unk00851344;
-void GameAnimSet_AddObject(void *anim_set, nuhspecial_s *special, f32 a, f32 b,
-                           i32 c, i32 d);
+GAMEANIMOBJ_s *GameAnimSet_AddObject(GAMEANIMSET_s *anim_set,
+                                     nuhspecial_s *special, f32 a, f32 b, i32 c,
+                                     i32 d);
 
 // FUNCTION: LEGOBATMAN 0x00662ac0
 GIZMO_s *createGizSpecial(void *unused, char *name) {
@@ -99,8 +101,8 @@ GIZMO_s *createGizSpecial(void *unused, char *name) {
           world->current_level->max_gizspecials) {
         GIZSPECIAL *entry =
             &world->giz_special_sys->specials[world->giz_special_sys->count];
-        GameAnimSet_AddObject(entry->anim_set, &special, 1.0f, g_unk00851344, 0,
-                              1);
+        GameAnimSet_AddObject((GAMEANIMSET_s *)entry->anim_set, &special, 1.0f,
+                              g_unk00851344, 0, 1);
         world->giz_special_sys->count++;
         NuStrCpy(entry->name, gizSpec_prefix);
         NuStrNCat(entry->name, name, 0x20 - NuStrLen(gizSpec_prefix));
@@ -134,22 +136,6 @@ char *GizSpecial_GetGizmoName(GIZMO *gizmo) {
   return NULL;
 }
 
-typedef struct GAMEANIMSETSPECIAL_s {
-  u8 pad0[4];
-  nuhspecial_s special; // 0x04
-} GAMEANIMSETSPECIAL;
-
-typedef struct GAMEANIMSET_s {
-  u8 pad0[8];
-  u8 loaded; // 0x08
-  u8 pad9;
-  u8 flags; // 0x0a
-  u8 padb[0x18 - 0xb];
-  i32 state; // 0x18
-  u8 pad1c[0x24 - 0x1c];
-  GAMEANIMSETSPECIAL *anim; // 0x24
-} GAMEANIMSET;
-
 int NuSpecialExistsFn(nuhspecial_s *sp);
 void GameAnimSet_EvaluateState(GAMEANIMSET *set);
 
@@ -159,9 +145,9 @@ i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
     if (special != NULL) {
       GAMEANIMSET *set = (GAMEANIMSET *)special->anim_set;
-      if (set->loaded && NuSpecialExistsFn(&set->anim->special) &&
+      if (set->object_count && NuSpecialExistsFn(&set->objects->special) &&
           (special->is_active || query != 0)) {
-        if (!(((GAMEANIMSET *)special->anim_set)->flags & 4))
+        if (!(((GAMEANIMSET *)special->anim_set)->flags_low & 4))
           GameAnimSet_EvaluateState((GAMEANIMSET *)special->anim_set);
         switch (output) {
         case 0:
@@ -197,12 +183,12 @@ void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
   if (special == NULL)
     return;
   if (active != 0) {
-    GameAnimSet_JumpToStart(special->anim_set);
-    GameAnimSet_Play(special->anim_set, 1.0f, 1);
+    GameAnimSet_JumpToStart((GAMEANIMSET_s *)special->anim_set);
+    GameAnimSet_Play((GAMEANIMSET_s *)special->anim_set, 1.0f, 1);
     special->is_active = 1;
     return;
   }
-  GameAnimSet_Stop(special->anim_set);
+  GameAnimSet_Stop((GAMEANIMSET_s *)special->anim_set);
   special->is_active = 0;
 }
 
@@ -216,11 +202,11 @@ i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
   if ((test_only & 1) != 0)
     return special->is_reversed != reversed;
   if (reversed != 0) {
-    GameAnimSet_Play(special->anim_set, -1.0f, 1);
+    GameAnimSet_Play((GAMEANIMSET_s *)special->anim_set, -1.0f, 1);
     special->is_reversed = 1;
     return 1;
   }
-  GameAnimSet_Play(special->anim_set, 1.0f, 1);
+  GameAnimSet_Play((GAMEANIMSET_s *)special->anim_set, 1.0f, 1);
   special->is_reversed = 0;
   return 1;
 }
@@ -230,7 +216,7 @@ void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
     if (special != NULL)
-      GameAnimSet_SetVisibility(special->anim_set, visibility);
+      GameAnimSet_SetVisibility((GAMEANIMSET_s *)special->anim_set, visibility);
   }
 }
 
@@ -241,10 +227,11 @@ GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL) {
     GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
-    if (special != NULL && ((GAMEANIMSET *)special->anim_set)->loaded &&
-        NuSpecialExistsFn(&((GAMEANIMSET *)special->anim_set)->anim->special))
+    if (special != NULL && ((GAMEANIMSET *)special->anim_set)->object_count &&
+        NuSpecialExistsFn(
+            &((GAMEANIMSET *)special->anim_set)->objects->special))
       return NuSpecialGetPos(
-          &((GAMEANIMSET *)special->anim_set)->anim->special);
+          &((GAMEANIMSET *)special->anim_set)->objects->special);
     return NULL;
   }
   return NULL;
@@ -333,8 +320,8 @@ union variptr_u;
 GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
                                                 variptr_u *buf_end, i32 a,
                                                 i32 count);
-void *GameAnimSet_Create(VARIPTR *buf, VARIPTR *buf_end, void *pool,
-                         struct GAMEANIMSYS_s *sys);
+GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
+                                  GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *sys);
 
 // FUNCTION: LEGOBATMAN 0x006630d0
 void *GizSpecial_ReserveBuffer(void *world_ptr) {
@@ -351,8 +338,8 @@ void *GizSpecial_ReserveBuffer(void *world_ptr) {
         buf, buf_end,
         world->current_level->max_gizspecials * sizeof(GIZSPECIAL));
     for (i32 i = 0; i < world->current_level->max_gizspecials; i++)
-      sys->specials[i].anim_set =
-          GameAnimSet_Create(buf, buf_end, sys->pool, world->game_anim_sys);
+      sys->specials[i].anim_set = GameAnimSet_Create(
+          buf, buf_end, (GAMEANIMOBJPOOL_s *)sys->pool, world->game_anim_sys);
     buf->addr = (buf->addr + 3) & ~3;
   }
   return world->giz_special_sys;
