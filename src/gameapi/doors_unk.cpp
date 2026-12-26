@@ -1033,7 +1033,7 @@ struct MINICAM_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acb4b8
-MINICAM_s Minicam;
+extern MINICAM_s Minicam;
 
 // FUNCTION: LEGOBATMAN 0x006163b0
 void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {

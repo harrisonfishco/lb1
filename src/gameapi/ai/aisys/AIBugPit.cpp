@@ -3093,19 +3093,19 @@ extern i32 g_unk00ad4380;
 // GLOBAL: LEGOBATMAN 0x00ad4394
 extern i32 g_unk00ad4394;
 // GLOBAL: LEGOBATMAN 0x00ad4398
-i32 g_unk00ad4398;
+extern i32 g_unk00ad4398;
 // GLOBAL: LEGOBATMAN 0x00ad439c
-i32 g_unk00ad439c;
+extern i32 g_unk00ad439c;
 // GLOBAL: LEGOBATMAN 0x00ad43a0
-i32 g_unk00ad43a0;
+extern i32 g_unk00ad43a0;
 // GLOBAL: LEGOBATMAN 0x00ad43a4
-i32 g_unk00ad43a4;
+extern i32 g_unk00ad43a4;
 // GLOBAL: LEGOBATMAN 0x00ad43a8
-i32 g_unk00ad43a8;
+extern i32 g_unk00ad43a8;
 // GLOBAL: LEGOBATMAN 0x00ad43ac
-i32 g_unk00ad43ac;
+extern i32 g_unk00ad43ac;
 // GLOBAL: LEGOBATMAN 0x00ad43b0
-i32 g_unk00ad43b0;
+extern i32 g_unk00ad43b0;
 
 // GLOBAL: LEGOBATMAN 0x0099e278
 extern i32 Unk_99e278;

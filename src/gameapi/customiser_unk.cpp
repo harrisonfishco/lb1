@@ -94,10 +94,10 @@ public:
   static void Draw3D();
 };
 
-u32 g_unk00acaf84;
-u32 g_unk00acaf88;
-u32 g_unk00acaf8c;
-u32 g_unk00acaf90;
+extern u32 g_unk00acaf84;
+extern u32 g_unk00acaf88;
+extern u32 g_unk00acaf8c;
+extern u32 g_unk00acaf90;
 
 i32 g_unk00acacf4;
 
@@ -1150,7 +1150,7 @@ i32 g_unk00acacf0;
 // GLOBAL: LEGOBATMAN 0x00963594
 extern i32 g_unk00963594;
 // GLOBAL: LEGOBATMAN 0x00acaf80
-void *g_unk00acaf80;
+extern void *g_unk00acaf80;
 #define MTL006111A0 ((Mtl006111a0 *)g_unk00acaf80)
 void Unk_0060f8d0(char *path);
 void *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
@@ -1551,7 +1551,7 @@ extern i32 g_unk00acaea0[6];
 extern f32 g_unk00acacc8[];
 extern f32 g_unk00aca960[];
 extern f32 g_unk00acaca0[];
-f32 g_unk00acad58;
+extern f32 g_unk00acad58;
 extern void *g_unk00a958ac;
 extern CData006118e0 *g_unk00acb81c;
 void ResetAnimPacket(void *packet, i32 animation);
@@ -2345,7 +2345,7 @@ extern Hold00612dd0 g_unk00acae30[2];
 // GLOBAL: LEGOBATMAN 0x00acaee4
 extern Near00612dd0 g_unk00acaee4[2];
 // GLOBAL: LEGOBATMAN 0x00acadf8
-i32 g_unk00acadf8[2];
+extern i32 g_unk00acadf8[2];
 extern "C" f32 NuFsqrt(f32 f);
 void *WorldInfo_CurrentlyActive(void);
 
@@ -2428,7 +2428,7 @@ struct Cust006130b0Obj {
 // GLOBAL: LEGOBATMAN 0x00acad30
 extern Cust006130b0Obj g_obj00acad30;
 // GLOBAL: LEGOBATMAN 0x00acafa0
-f32 g_unk00acafa0;
+extern f32 g_unk00acafa0;
 // GLOBAL: LEGOBATMAN 0x00acaee8
 extern f32 g_unk00acaee8[];
 // GLOBAL: LEGOBATMAN 0x00acad00
