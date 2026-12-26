@@ -6757,14 +6757,16 @@ f32 Condition_IsContextAnimationFinished(AISYS_s *sys,
   return 0.0f;
 }
 
-f32 *AnimPlaying(void *anim, i32 context, i32 a, i32 b);
+struct ANIMPACKET_s;
+f32 *AnimPlaying(ANIMPACKET_s *anim, i32 context, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x00452860
 f32 Condition_ContextAnimationFrame(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                     AIPACKET_s *packet, char *str, void *data) {
   if (packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL) {
     GameObject_s *object = packet->pd0->obj;
-    f32 *frame = AnimPlaying((char *)object + 8, object->s9d0, 1, 0);
+    f32 *frame =
+        AnimPlaying((ANIMPACKET_s *)((char *)object + 8), object->s9d0, 1, 0);
     if (frame != NULL)
       return *frame;
   }

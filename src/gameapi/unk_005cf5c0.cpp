@@ -638,7 +638,7 @@ struct GAMECAMERA_s;
 extern GAMECAMERA_s *GameCam;
 extern f32 FRAMETIME;
 extern i32 g_unk0095f728;
-i32 CurrentAnim(void *packet);
+i32 CurrentAnim(ANIMPACKET_s *packet);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
 
 // FUNCTION: LEGOBATMAN 0x005d0160
@@ -652,7 +652,7 @@ void FUN_005d0160(char *obj) {
       *(f32 *)(obj + 0x98c) = *(f32 *)(0x98c + obj);
       if ((*(i32 **)(*(char **)(obj + 0x50) + 0xc))[*(i16 *)(obj + 0x9d0)] !=
               0 &&
-          CurrentAnim(obj + 8) != *(i16 *)(obj + 0x9d0)) {
+          CurrentAnim((ANIMPACKET_s *)(obj + 8)) != *(i16 *)(obj + 0x9d0)) {
         return;
       }
       *(f32 *)(obj + 0x98c) -= FRAMETIME;
@@ -885,7 +885,8 @@ extern f32 g_unk00960bcc;
 extern i16 g_unk00961a40;
 void FUN_005cf890(char *obj, f32 a, i32 b);
 
-extern f32 AnimSpeedZ(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern f32 g_unk00abe2f0;
 
 // FUNCTION: LEGOBATMAN 0x005d0910
@@ -893,7 +894,7 @@ i32 FUN_005d0910(char *obj) {
   i32 anim = *(i16 *)(obj + 0x9d0);
   f32 speed;
   if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + anim * 4) != 0) {
-    speed = AnimSpeedZ(*(void **)(obj + 0x50), anim);
+    speed = AnimSpeedZ((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)), anim);
   } else if (*(u32 *)(*(char **)(obj + 0x54) + 4) & 0x2000) {
     speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xac);
   } else {
@@ -1052,7 +1053,8 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
   NewBuzzFrames((nupad_s *)(**(void ***)(obj + 0x112c)), 1, 0);
   i32 anim = *(i16 *)(obj + 0x9d0);
   if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + anim * 4) != 0) {
-    *(f32 *)(obj + 0x988) = AnimSpeedZ(*(void **)(obj + 0x50), anim);
+    *(f32 *)(obj + 0x988) =
+        AnimSpeedZ((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)), anim);
   } else {
     *(f32 *)(obj + 0x988) = g_unk008510f4;
   }
@@ -1101,7 +1103,7 @@ i32 RotDiff(u16 current, u16 target);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
                      i32 count, u16 z_rotation, u16 y_rotation);
-f32 AnimListFrame(void *model, i32 animation, i32 frame);
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out);
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 void StartQuickShoot(GameObject_s *o, i32 action);
@@ -1249,7 +1251,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     }
     if (object->character_context == g_unk00960514) {
       if ((object->context_variant_flags & 0x40) == 0) {
-        frame = AnimListFrame(object->character_model,
+        frame = AnimListFrame((CHARACTERMODEL_s *)object->character_model,
                               object->context_animation, 0);
         if (frame > 0.0f) {
           f32 *time =
@@ -1471,8 +1473,8 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
             land_sfx = 1;
           }
           if ((object->character_data->model_flags & 8) == 0 &&
-              AnimListFrame(object->character_model, object->context_animation,
-                            0) == 0.0f) {
+              AnimListFrame((CHARACTERMODEL_s *)object->character_model,
+                            object->context_animation, 0) == 0.0f) {
             Unk005cf690((char *)object);
           }
           no_judder = 1;

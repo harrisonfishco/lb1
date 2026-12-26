@@ -1,5 +1,6 @@
 // batman/, per-level files unknown: small level Init/Reset functions.
 
+#include "../gameapi/anim_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -3816,10 +3817,6 @@ public:
   void InitializeLevel(WORLDINFO_s *world);
   void ActivateLevel(WORLDINFO_s *world);
   void DumpLevel(WORLDINFO_s *world);
-};
-
-struct ANIMPACKET_s {
-  u8 pad[0x48];
 };
 
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);

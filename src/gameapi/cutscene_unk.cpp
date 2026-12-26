@@ -2244,7 +2244,8 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, void *animation_a,
                             f32 frame_a, void *animation_b, f32 frame_b,
                             f32 blend);
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, void *animation, f32 frame);
-f32 AnimEndFrame(CutDrawModel *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
 void StoreLocatorCoordinates(CutDrawModel *model, NUMTX *world, NUMTX *joints,
                              NUVEC *positions, NUMTX *matrices);
 void EnableShadowMapRendering(i32 enable);
@@ -2510,7 +2511,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       if (current_animation == -1) {
         current_animation = instance->animation_b - 1;
       }
-      end_frame = AnimEndFrame(model, current_animation);
+      end_frame = AnimEndFrame((CHARACTERMODEL_s *)model, current_animation);
       instance->frame_b += FRAMETIME * 60.0f * animation_rate;
       if (instance->frame_b > end_frame) {
         CutDrawAnimConfig *animation_info =
@@ -2550,7 +2551,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
     if (current_animation == -1) {
       current_animation = instance->animation_a - 1;
     }
-    end_frame = AnimEndFrame(model, current_animation);
+    end_frame = AnimEndFrame((CHARACTERMODEL_s *)model, current_animation);
     instance->frame_a += FRAMETIME * 60.0f * animation_rate;
     if (instance->frame_a > end_frame) {
       CutDrawAnimConfig *animation_info =

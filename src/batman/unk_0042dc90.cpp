@@ -122,7 +122,8 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
-void ResetAnimPacket(void *packet, i32 animation);
+struct ANIMPACKET_s;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
                               i32 checks, i32 ground);
 void InitSurfaceInfo(GameObject_s *obj);
@@ -149,7 +150,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
       ResetAICreature((GameObject_s *)object, WORLD->ai_sys);
       if (WORLD->level == g_unk009ca890 && object->f15b0 == g_unk009364f8) {
         object->context = -1;
-        ResetAnimPacket((char *)object + 8, 1);
+        ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), 1);
       }
     }
     if (has_angle != 0) {
@@ -652,7 +653,7 @@ struct Unk42ddb0 {
   char pad4[0x9db - 0x9d2];
   u8 f9db;
 };
-i32 CurrentAnim(void *packet);
+i32 CurrentAnim(ANIMPACKET_s *packet);
 
 struct Unk_0042dda0_s {
   u8 unk_00[0x30];
@@ -679,7 +680,7 @@ static __declspec(noinline) void FUN_0042ddb0(Unk42ddb0 *o) {
 // FUNCTION: LEGOBATMAN 0x0042de00
 static void FUN_0042de00(Unk42ddb0 *o) {
   o->f9db = 0x24;
-  i32 anim = CurrentAnim(&o->f8);
+  i32 anim = CurrentAnim((ANIMPACKET_s *)&o->f8);
   o->f98c = 0.0f;
   o->f998 = 0.5f;
   o->f9d0 = (u16)anim;

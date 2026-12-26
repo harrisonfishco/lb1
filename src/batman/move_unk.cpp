@@ -13184,8 +13184,8 @@ void FUN_0062ffc0(Unk4d1100Obj *object);
 void FUN_00630320(Unk4d1100Obj *object);
 void FUN_0042fec0(Unk4d1100Obj *object);
 i32 AnimSpeedXZ(Unk4d1100Model *model, i32 animation, f32 *x, f32 *z);
-f32 AnimSpeedZ(Unk4d1100Model *model, i32 animation);
-f32 AnimStopFrame(Unk4d1100Model *model, i32 animation);
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
+f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation);
 f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 i32 FUN_0063a2f0(Unk4d1100Obj *object);
@@ -13927,7 +13927,8 @@ void FUN_004d1100(Unk4d1100Obj *object) {
         position.x *= g_unk0096560c;
         position.z *= g_unk0096560c;
       }
-      stop_frame = AnimStopFrame(object->character_model, current_animation);
+      stop_frame = AnimStopFrame((CHARACTERMODEL_s *)object->character_model,
+                                 current_animation);
       frame = AnimPlaying(object->anim_packet, current_animation, 1, 0);
       if ((stop_frame > 1.0f && frame != NULL && *frame >= stop_frame) ||
           (frame != NULL && object->ground_flags != 0 &&
@@ -14182,12 +14183,14 @@ void FUN_004d1100(Unk4d1100Obj *object) {
           IsAFallAnim(CurrentAnim(object->anim_packet)) != 0) {
         turn_rate = 0.0f;
       } else if ((object->flags1418 & 0x20000) != 0 &&
-                 (turn_rate = AnimSpeedZ(object->character_model,
-                                         g_unk00961b24)) > 0.0f) {
+                 (turn_rate =
+                      AnimSpeedZ((CHARACTERMODEL_s *)object->character_model,
+                                 g_unk00961b24)) > 0.0f) {
       } else if (object->character_context == 0x4b) {
         turn_rate = Obj_GetAnimSpeed(object);
       } else if (g_unk00967804((GameObject_s *)object)) {
-        turn_rate = AnimSpeedZ(object->character_model, 0xe0);
+        turn_rate =
+            AnimSpeedZ((CHARACTERMODEL_s *)object->character_model, 0xe0);
         if (turn_rate <= 0.0f) {
           turn_rate = object->character_data->game_character->run_speed * 0.5f;
         }
@@ -14234,9 +14237,9 @@ void FUN_004d1100(Unk4d1100Obj *object) {
                                        [object->blend_source_animation]))) {
       if ((object->blend_source_animation >= 0x2e &&
            object->blend_source_animation <= 0x3b) ||
-          ((stop_frame = AnimStopFrame(object->character_model,
-                                       object->blend_source_animation)) >
-               0.0f &&
+          ((stop_frame =
+                AnimStopFrame((CHARACTERMODEL_s *)object->character_model,
+                              object->blend_source_animation)) > 0.0f &&
            object->blend_source_time >= stop_frame)) {
         object->target_velocity.x = 0.0f;
         object->target_velocity.z = 0.0f;

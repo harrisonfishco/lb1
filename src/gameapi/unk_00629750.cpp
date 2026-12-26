@@ -1519,7 +1519,7 @@ extern const f64 g_unk008513c0;
 // GLOBAL: LEGOBATMAN 0x008513a0
 extern const f64 g_unk008513a0;
 f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
-f32 AnimListFrame(void *model, i32 animation, i32 frame);
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 i32 ObjLandReady(GameObject_s *obj);
 
 // FUNCTION: LEGOBATMAN 0x0062b9a0
@@ -1548,7 +1548,8 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
         return;
       }
       if (playing != 0) {
-        AnimListFrame(*(char **)(o + 0x50), *(i16 *)(o + 0x9d0), 0);
+        AnimListFrame((CHARACTERMODEL_s *)(*(char **)(o + 0x50)),
+                      *(i16 *)(o + 0x9d0), 0);
       }
     }
   } else if (*(i8 *)(o + 0x24c) != -1) {

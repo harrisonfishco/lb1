@@ -722,7 +722,8 @@ extern i16 g_unk009364e8;
 extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *g_unk00960894;
-void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, Unk4f1550Anim *packet);
+struct ANIMPACKET_s;
+void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, ANIMPACKET_s *packet);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
                            numtx_s *secondary, numtx_s *reflection,
@@ -813,7 +814,8 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
   NuMtxTranslate((numtx_s *)&m, &pos);
   sv.x = sv.y = sv.z = scale;
   NuMtxPreScale((numtx_s *)&m, &sv);
-  AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)s + 0x3ac), &anim);
+  AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)s + 0x3ac),
+                        (ANIMPACKET_s *)&anim);
   switch (*(i8 *)((char *)s + 0x76)) {
   case 1:
   case 4:

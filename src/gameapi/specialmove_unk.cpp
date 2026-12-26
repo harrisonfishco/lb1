@@ -892,7 +892,7 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void SetWeaponIn(GameObject_s *object);
-void ResetAnimPacket(void *packet, i32 animation);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void Hint_SetComplete(i32 id);
 
 struct SMBit0View {
@@ -957,7 +957,7 @@ void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
       (*(u32 *)(a + 0x130c) & 0x80000) || *(u8 *)(a + 0x131d) == 1 ? 1 : 0;
   SetWeaponIn((GameObject_s *)a);
   if (flag)
-    ResetAnimPacket(a + 8, -1);
+    ResetAnimPacket((ANIMPACKET_s *)(a + 8), -1);
   if (*(u32 *)(*(char **)(*(char **)(a + 0x54) + 0x24) + 0x13c) & 0x800000) {
     Hint_SetComplete(g_unk00960ea4);
   } else {
@@ -992,7 +992,7 @@ void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
   *(f32 *)(b + 0x98c) = (f64)dur / FUN_0062f230(b);
   if (flag) {
     i32 ang;
-    ResetAnimPacket(b + 8, -1);
+    ResetAnimPacket((ANIMPACKET_s *)(b + 8), -1);
     ang = NuAtan2D(*(f32 *)(b + 0x5c) - *(f32 *)(a + 0x5c),
                    *(f32 *)(b + 0x64) - *(f32 *)(a + 0x64));
     *(i16 *)(a + 0x5a) = ang;
@@ -1591,7 +1591,7 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
         return;
     }
     if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x14c) & 0x80))
-      ResetAnimPacket(obj + 8, -1);
+      ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
     if (!(*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) &
           0x20000))
       FUN_005a0200(obj);

@@ -2203,7 +2203,7 @@ struct Unk5abdf0Obj {
   u16 anim;
 };
 extern i16 g_unk00961960, g_unk00961964;
-extern f32 AnimSpeedZ(void *model, i32 animation);
+extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern u64 Cheats_CheckFlags(u64 flags);
 
 // FUNCTION: LEGOBATMAN 0x005abdf0
@@ -2211,7 +2211,7 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   f32 s;
   if (out1 != 0) {
     if (g_unk00961960 != -1 && o->anim == (u16)g_unk00961960) {
-      s = AnimSpeedZ(o->model, (i16)o->anim);
+      s = AnimSpeedZ((CHARACTERMODEL_s *)o->model, (i16)o->anim);
       if (s <= 0.0f) {
         s = 1.0f;
       } else if (s < 0.5f) {
@@ -2227,7 +2227,7 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   }
   if (out2 != 0) {
     if (g_unk00961964 != -1 && o->anim == (u16)g_unk00961964) {
-      s = AnimSpeedZ(o->model, (i16)o->anim);
+      s = AnimSpeedZ((CHARACTERMODEL_s *)o->model, (i16)o->anim);
       if (s <= 0.0f) {
         s = 0.75f;
       } else if (s < 0.5f) {

@@ -134,7 +134,8 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
 extern u16 g_unk009364b8;
 extern i32 g_unk009604ac;
-u32 AnimFlags(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
 
 struct UnkCharSysView {
   char pad0[0xc];
@@ -192,7 +193,9 @@ void FUN_005a0200(char *obj) {
   if ((f64)qrand() * 1.5259021893143654e-05 > 0.5)
     mask = 0;
   if (g_unk009604ac != -1 && *(char *)(obj + 0x9db) == g_unk009604ac &&
-      (AnimFlags(*(void **)(obj + 0x50), *(i16 *)(obj + 0x9d0)) & 0x1000000)) {
+      (AnimFlags((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)),
+                 *(i16 *)(obj + 0x9d0)) &
+       0x1000000)) {
     GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe6),
                           (nuvec_s *)(obj + 0x80), mask, 0);
     return;

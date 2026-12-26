@@ -2167,7 +2167,8 @@ SCSlot *SuperCarry_FindCoopCarryByObj(void *obj);
 
 // GLOBAL: LEGOBATMAN 0x00961984
 extern u16 g_unk00961984;
-f32 AnimSpeedZ(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 #include "gamepads_unk.h"
 
@@ -2240,7 +2241,8 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
     u16 a;
     if (OF(obj, u8, 0x9d9) == 3 && OF(obj, i16, 0x9d0) != -1 &&
         OF(OF(obj, void *, 0x50), void **, 0xc)[OF(obj, i16, 0x9d0)] != NULL) {
-      spd = AnimSpeedZ(OF(obj, void *, 0x50), OF(obj, i16, 0x9d0));
+      spd = AnimSpeedZ((CHARACTERMODEL_s *)OF(obj, void *, 0x50),
+                       OF(obj, i16, 0x9d0));
       if (spd <= 0.0f) {
         spd = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0xb0) * 0.5f;
       }
@@ -2249,7 +2251,8 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
     } else if (OF(obj, u8, 0x9d9) == 6) {
       if ((i16)g_unk00961984 != 0 &&
           OF(OF(obj, void *, 0x50), void **, 0xc)[(i16)g_unk00961984] != NULL) {
-        spd = AnimSpeedZ(OF(obj, void *, 0x50), (i16)g_unk00961984);
+        spd = AnimSpeedZ((CHARACTERMODEL_s *)OF(obj, void *, 0x50),
+                         (i16)g_unk00961984);
       } else {
         spd = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0xb0) * 0.5f;
       }
