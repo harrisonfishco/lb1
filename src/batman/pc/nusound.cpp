@@ -1383,7 +1383,7 @@ struct UnkNuSoundMgr2 {
 // GLOBAL: LEGOBATMAN 0x009e7bd8
 extern float g_nuSoundListenerPos[3];
 // GLOBAL: LEGOBATMAN 0x009e7be4
-float g_nuSoundUnk009e7be4[9];
+extern float g_nuSoundUnk009e7be4[9];
 // GLOBAL: LEGOBATMAN 0x009e6df4
 int g_nuSoundUnk009e6df4;
 

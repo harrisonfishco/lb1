@@ -1235,21 +1235,21 @@ i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
                     nuvec_s *corrected_point, float normal_offset,
                     float *distance_out);
 // GLOBAL: LEGOBATMAN 0x00a960b0
-nuvec_s g_unk00a960b0;
+extern nuvec_s g_unk00a960b0;
 // GLOBAL: LEGOBATMAN 0x00a960bc
-nuvec_s g_unk00a960bc;
+extern nuvec_s g_unk00a960bc;
 // GLOBAL: LEGOBATMAN 0x00a960c8
-nuvec_s g_unk00a960c8;
+extern nuvec_s g_unk00a960c8;
 // GLOBAL: LEGOBATMAN 0x00a960d4
-nuvec_s g_unk00a960d4;
+extern nuvec_s g_unk00a960d4;
 // GLOBAL: LEGOBATMAN 0x00a960e0
-nuvec_s g_unk00a960e0;
+extern nuvec_s g_unk00a960e0;
 // GLOBAL: LEGOBATMAN 0x00a960ec
-nuvec_s g_unk00a960ec;
+extern nuvec_s g_unk00a960ec;
 // GLOBAL: LEGOBATMAN 0x00a960f8
-nuvec_s g_unk00a960f8;
+extern nuvec_s g_unk00a960f8;
 // GLOBAL: LEGOBATMAN 0x00a96104
-nuvec_s g_unk00a96104;
+extern nuvec_s g_unk00a96104;
 
 // The doubled parentheses are the original's (likely a macro): without them the
 // product loads its operands in the other order.
@@ -10793,9 +10793,9 @@ extern i16 g_unk00936400;
 // GLOBAL: LEGOBATMAN 0x009c5fd4
 extern f32 g_unk009c5fd4;
 // GLOBAL: LEGOBATMAN 0x009c5fd8
-f32 g_unk009c5fd8;
+extern f32 g_unk009c5fd8;
 // GLOBAL: LEGOBATMAN 0x009c5fdc
-f32 g_unk009c5fdc;
+extern f32 g_unk009c5fdc;
 // GLOBAL: LEGOBATMAN 0x009c6000
 extern i32 g_unk009c6000;
 
