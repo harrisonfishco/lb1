@@ -3,6 +3,7 @@
 
 #include <string.h>
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -457,8 +458,6 @@ void GizActions_ChangeObstTriggerType(void **flow, void *box, char **params,
 
 struct GAMECAMERA_s;
 struct TechnoTarget_s;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
                         GameObject_s **operator_object);
 void *Technos_FindTgt(TechnoTarget_s *techno);

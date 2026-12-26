@@ -23,6 +23,7 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 struct WORLDINFO_s;
 union variptr_u;
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/nu3d/numtl.h"
 
 NUMTL *NuMtlCreateEx3D(i32 count, u32 plane);
@@ -126,11 +127,10 @@ WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 float NuRandFloat(void);
 u32 NuRandInt(void);
 float NuFmod(float a, float b);
-void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 extra);
+void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 extra);
 void GetUnk716ae0(nuvec_s *out);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern void *GameCam;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern Unk512150Save *g_9c59cc;
 // GLOBAL: LEGOBATMAN 0x00945a70

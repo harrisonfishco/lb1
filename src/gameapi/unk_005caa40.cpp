@@ -744,7 +744,7 @@ f32 GizBuildItMul(GameObject_s *player) {
 void ReleaseBuildIt(GameObject_s *player, i32 blend) {
   if (g_unk009604c8 != -1 && player->b9db == g_unk009604c8) {
     player->b9db = -1;
-    GameCam_Blend(g_unk0095f624, 0.5f, blend ? 0.6f : 0.0f, 1);
+    GameCam_Blend(GameCam, 0.5f, blend ? 0.6f : 0.0f, 1);
   }
 }
 
@@ -1602,7 +1602,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         NuVecAdd(&finish_position, &buildit->position, &buildit->v60);
         GameAudio_PlaySfx(0x4d, &finish_position, 0, 0);
         NewRumbleAllPlayers(0.75f, 0.1f, 0, 0);
-        GameCam_Judder(g_unk0095f624, -0.4f, 0, NULL);
+        GameCam_Judder(GameCam, -0.4f, 0, NULL);
         if (!buildit->b9) {
           buildit->b9 = 1;
           hearts = ReleaseHearts();
@@ -2063,7 +2063,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
     player->techno = (TECHNO_s *)buildit;
     player->b9da = 0;
     GizBuildIt_SetStepTime(buildit, player);
-    GameCam_Blend(g_unk0095f624, 0.5f, 0.0f, 1);
+    GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
     Hint_SetComplete(g_unk00960da4);
   }
   if ((player->b1fc & 0x80) && player->b24d != 0) {

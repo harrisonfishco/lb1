@@ -5,6 +5,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/nustring.h"
@@ -358,17 +359,10 @@ i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance) {
     *distance = 2000000.0f;
   return 0;
 }
-struct GAMECAMERA_s {
-  u8 pad0[0x11c];
-  nuvec_s pos; // 0x11c
-  u8 pad128[0x1bc - 0x128];
-  f32 blend_time;     // 0x1bc
-  f32 blend_duration; // 0x1c0
-};
 
 // FUNCTION: LEGOBATMAN 0x005bf0f0
 void GameObjectToCameraDistances() {
-  nuvec_s camera = g_unk0095f624->pos;
+  nuvec_s camera = GameCam->position;
   GameObject_s *object = Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, object++) {
     if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
@@ -1011,8 +1005,6 @@ extern i32 BonusArea;
 extern i32 LevSafePlatID[2];
 // GLOBAL: LEGOBATMAN 0x00ab3654
 extern i32 (*LastSafePosExtraFn)(GameObject_s *object);
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 i32 NoLayerKill(GameObject_s *object);
 
 // Inlined into UpdateLastSafePosition three times (saga

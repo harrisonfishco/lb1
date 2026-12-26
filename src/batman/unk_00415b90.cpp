@@ -1,6 +1,7 @@
 // batman/unk_00415b90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
@@ -67,8 +68,6 @@ struct Unk415d00World {
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 
 struct APIDEBRISSYS_s;
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
@@ -85,7 +84,6 @@ i32 qrand(void);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 
-struct NUVEC;
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 struct CHEAT_s;

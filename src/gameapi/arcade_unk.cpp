@@ -19,6 +19,7 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00648120
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+#include "gamecamera_unk.h"
 #include "timer_unk.h"
 
 i32 Arcade;
@@ -195,13 +196,13 @@ extern i32 g_unk009630a4;
 extern f32 g_unk00966918;
 extern i32 g_unk009631b0;
 extern i32 g_unk009631ac;
-extern void *GameCam;
 void SetBonusWinner(i32 player);
 struct menu_s;
 menu_s *NewMenuBatte(i32, i32, i32);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flag);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
-void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 extra);
+void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 extra);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00648390

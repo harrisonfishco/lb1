@@ -195,6 +195,7 @@ void Unk_InlineUser_gizdig_unk(f32 *v, f32 a, i32 i) {
 // RegisterGizmo 0x63c750 slot.
 
 #include "../batman/leveldata_unk.h"
+#include "gamecamera_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -1302,8 +1303,6 @@ struct Unk63ca10Obj {
 extern nuvec_s g_unk00965710;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0096570c

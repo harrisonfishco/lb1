@@ -25,6 +25,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static void NuVec4NormInline(f32 *out, f32 *v);
 
 #include "../nu2api/numath/nuvec4.h"
+#include "gamecamera_unk.h"
 
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
 typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
@@ -861,7 +862,7 @@ void FUN_0063f0f0(void) {
       target = MiniCutCam != 0 ? 23.0f : dof_fstop;
       g_unk00ad0bd4 = (target - g_unk00ad0bd4) * 0.00390625 + g_unk00ad0bd4;
       if (g_unk00ad0bd4 > 0.0f && g_unk00ad0bd4 < g_unk0086e14c) {
-        blk.f3 = NuVecDist((nuvec_s *)((char *)g_unk0095f624 + 0x11c), &pos, 0);
+        blk.f3 = NuVecDist(&GameCam->position, &pos, 0);
         blk.f2 = FUN_00716f20(g_unk029f3d60);
         blk.f1 = NuCameraCalcAperture(blk.f2, g_unk00ad0bd4);
         blk.f2 = g_unk00965924 * blk.f2;
@@ -1057,7 +1058,7 @@ void SetShadowLight(void) {
     eye.y -= g_unk00965948 * direction.y;
     eye.z -= g_unk00965948 * direction.z;
   } else {
-    eye = *(nuvec_s *)((char *)g_unk0095f624 + 0x11c);
+    eye = *&GameCam->position;
     eye.x = (f64)eye.x - 1.2000000476837158;
     eye.y = g_unk00965944;
     eye.z = (f64)eye.z - 1.5;
@@ -1066,7 +1067,7 @@ void SetShadowLight(void) {
     secondary_strength = 0.5f;
   }
   if (g_unk00acb71c != 0) {
-    char *game_cam = (char *)g_unk0095f624;
+    char *game_cam = (char *)GameCam;
     f32 forward_y = *(f32 *)(game_cam + 0xdc);
     f32 forward_z = *(f32 *)(game_cam + 0xe0);
     view_direction.x = *(f32 *)(game_cam + 0xd8);
@@ -1076,10 +1077,8 @@ void SetShadowLight(void) {
     camera_position = *(nuvec_s *)(game_cam + 0xe8);
     camera = (void *)pNuCam;
   } else {
-    NuVecSub((nuvec_s *)&view_direction,
-             (nuvec_s *)((char *)g_unk0095f624 + 0x128),
-             (nuvec_s *)((char *)g_unk0095f624 + 0x11c));
-    camera_position = *(nuvec_s *)((char *)g_unk0095f624 + 0x11c);
+    NuVecSub((nuvec_s *)&view_direction, &GameCam->target, &GameCam->position);
+    camera_position = *&GameCam->position;
     camera = (void *)pNuCam;
   }
   NuVecNorm((nuvec_s *)&view_direction, (nuvec_s *)&view_direction);
@@ -1916,11 +1915,6 @@ void Particles_SetDebrisAlwaysOn(char *name, i32 on) {
   }
 }
 
-struct Unk6425e0Cam {
-  char pad0[0x110];
-  f32 f110, f114, f118;
-  u32 v[3];
-};
 struct Unk6425e0Fx {
   char pad0[8];
   i32 (*effects)[5];
@@ -1938,7 +1932,6 @@ struct Unk6425e0Obj {
   char pad1[8];
   Unk6425e0P138 *p138;
 };
-extern Unk6425e0Cam *GameCam;
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
@@ -1947,12 +1940,12 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
 void FUN_006425e0(Unk6425e0Obj *o, i32 i) {
   if (o->p12c->flags & 0x4000) {
     f32 t[3];
-    ((u32 *)t)[0] = GameCam->v[0];
-    ((u32 *)t)[1] = GameCam->v[1];
-    ((u32 *)t)[2] = GameCam->v[2];
-    t[0] = GameCam->f110 * 2.0 + t[0];
-    t[1] = GameCam->f114 * 2.0 + t[1];
-    t[2] = GameCam->f118 * 2.0 + t[2];
+    ((u32 *)t)[0] = ((u32 *)&GameCam->position)[0];
+    ((u32 *)t)[1] = ((u32 *)&GameCam->position)[1];
+    ((u32 *)t)[2] = ((u32 *)&GameCam->position)[2];
+    t[0] = GameCam->dir.x * 2.0 + t[0];
+    t[1] = GameCam->dir.y * 2.0 + t[1];
+    t[2] = GameCam->dir.z * 2.0 + t[2];
     AddVariableShotDebrisEffectTimed1(o->p138->effects[i * 5], t, 0x3c,
                                       FRAMETIME, 0, 0, 0);
   }

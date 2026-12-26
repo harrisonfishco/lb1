@@ -38,6 +38,7 @@ void Unk_InlineUser_004ff120(f32 *v, f32 a, i32 i) {
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_004ff180(f32 a) { return NuASin(a); }
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include <stddef.h>
@@ -437,7 +438,6 @@ extern void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                             u8 green, u8 blue, u32 flags, f32 duration);
 struct nucamera_s;
 extern nucamera_s *pNuCam;
-extern char *GameCam;
 extern char GAMERAND[];
 extern f32 FRAMETIME;
 f32 g_unk009451cc = 0.3f;
@@ -472,7 +472,7 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
       } else {
         AddVariableShotDebrisEffectTimed3(world->inner->effects->snow[10], &p,
                                           0, (i32)(g_unk00ab3708 * 120.0),
-                                          FRAMETIME, GameCam + 0xb8, 0);
+                                          FRAMETIME, (char *)GameCam + 0xb8, 0);
       }
     }
     if (world->inner->effects->snow[0] == -1 &&
@@ -498,7 +498,7 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
       } else {
         AddVariableShotDebrisEffectTimed3(world->inner->effects->leaf[10], &p,
                                           0, (i32)(g_unk00ab370c * 120.0),
-                                          FRAMETIME, GameCam + 0xb8, 0);
+                                          FRAMETIME, (char *)GameCam + 0xb8, 0);
       }
     }
     if (world->inner->effects->leaf[0] == -1 &&
@@ -567,7 +567,8 @@ Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o);
 Unk0062c070Target *FUN_0062c070(Unk0062c070Obj *o);
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
+void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    struct nuvec_s *source);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *obj, i32 flag);
 i32 ObjLandReady(GameObject_s *obj);
@@ -657,8 +658,6 @@ struct Tf590Obj {
   char pad1130[0x15b0 - 0x1130];
   i16 id;
 };
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern void *g_GameCam;
 // GLOBAL: LEGOBATMAN 0x00960e9c
 extern i32 g_unk00960e9c;
 // GLOBAL: LEGOBATMAN 0x00960ed4
@@ -722,7 +721,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
       if (done != 0) {
         obj->flags |= 0x40;
         NewRumble(*obj->pad, 0.7f, 0);
-        GameCam_Judder(g_GameCam, 1.25f, 3, &((Tf590Item *)obj->target)->v58);
+        GameCam_Judder(GameCam, 1.25f, 3, &((Tf590Item *)obj->target)->v58);
         GizmoBlowupBlowup((GIZMOBLOWUP_s *)obj->target, 1, 8, 1, 0, 1);
         goto retarget;
       }
@@ -777,7 +776,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
     obj->glow_target = 0;
     memset(&obj->v58, 0, 0x2c);
     NewRumble(*obj->pad, 0.7f, 0);
-    GameCam_Judder(g_GameCam, 1.25f, 3, &((Tf590Obstacle *)obj->target)->v28);
+    GameCam_Judder(GameCam, 1.25f, 3, &((Tf590Obstacle *)obj->target)->v28);
     return;
   }
   if ((obj->f54->ch->f13c & 0x1000000) == 0) {

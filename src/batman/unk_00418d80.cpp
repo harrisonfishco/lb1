@@ -323,6 +323,7 @@ nuvec_s *GetUnk0093616cPtr() { return &g_unk0093616c; }
 // FUNCTION: LEGOBATMAN 0x004198d0
 void Unk004198d0(void) {}
 
+#include "../gameapi/gamecamera_unk.h"
 #include <stdlib.h>
 i32 RotDiff(u16 current, u16 target);
 
@@ -445,10 +446,6 @@ struct Unk4199a0Obj {
   u8 pad1414[0x1524 - 0x1414];
   f32 f1524;
 };
-struct Unk4199a0Cam {
-  u8 pad0[0x11c];
-  Unk4198e0Vec pos;
-};
 struct Unk4199a0Level {
   u8 pad0[0x64];
   u32 flags64; // 0x64
@@ -470,8 +467,6 @@ extern i32 (*g_unk00ab3998)(void *obj);
 extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00a97d70
 extern f32 FadeSysFade;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern Unk4199a0Cam *GameCam;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -525,8 +520,8 @@ void FUN_004199a0(void) {
         a.x = p->x + a.x;
         a.y = p->f1524 * p->fa8 + p->y + p->f1e0 + a.y;
         a.z = p->z + a.z;
-        NuVecSub(&c, &a, &GameCam->pos);
-        NuVecSub(&e, &GameCam->pos, &a);
+        NuVecSub(&c, &a, &GameCam->position);
+        NuVecSub(&e, &GameCam->position, &a);
         p->fl.grounded = 0;
         i32 plat = -1;
         if (p->f9db == 0x59 || p->f9db == 0x28 || p->f9db == 0x27) {
@@ -561,8 +556,8 @@ void FUN_004199a0(void) {
           }
         }
         if (plat == -1) {
-          p->fl.grounded =
-              NewRayCastScaleYMask(&GameCam->pos, &c, 0.0f, 1.0f, 0, 0);
+          p->fl.grounded = NewRayCastScaleYMask(
+              (Unk4198e0Vec *)&GameCam->position, &c, 0.0f, 1.0f, 0, 0);
         }
       }
       if (Obj_CheckSurfaceHeight(p) != 0 && p->surf != 0 &&
@@ -631,70 +626,7 @@ void FUN_0041a060(nuvec_s *pos, nuvec_s *target) {
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 
-struct Unk41a080Sock { // SOCKPOSITION, size 0x38
-  u8 b0;
-  i8 sock_index;      // 0x01
-  i16 segment;        // 0x02
-  f32 ratio;          // 0x04
-  f32 f8[8];          // 0x08
-  i16 next_segment;   // 0x28
-  i8 candidate_count; // 0x2a
-  u8 flags;           // 0x2b
-  i32 i2c[3];         // 0x2c
-};
-
 // Saga's GAMECAMERA (saga-pc legoapi_types.h) in Batman's order.
-struct GAMECAMERA_s {
-  Unk41a080Sock sock_position;    // 0x000
-  numtx_s mtx;                    // 0x038
-  numtx_s target_mtx;             // 0x078
-  numtx_s render_mtx;             // 0x0b8
-  NUVEC shaken_right;             // 0x0f8
-  NUVEC shaken_up;                // 0x104
-  NUVEC dir;                      // 0x110
-  NUVEC position;                 // 0x11c
-  NUVEC target;                   // 0x128
-  NUVEC blend_start_position;     // 0x134
-  NUVEC desired_position;         // 0x140
-  NUVEC blend_end_position;       // 0x14c
-  NUVEC blend_destination_pos;    // 0x158
-  NUVEC blend_start_target;       // 0x164
-  u8 pad170[0x17c - 0x170];       // 0x170
-  NUVEC blend_end_target;         // 0x17c
-  NUVEC blend_destination_target; // 0x188
-  u8 pad194[0x1bc - 0x194];       // 0x194
-  f32 blend_time;                 // 0x1bc
-  f32 blend_duration;             // 0x1c0
-  f32 blend_curve;                // 0x1c4
-  f32 judder_time;                // 0x1c8
-  f32 judder_duration;            // 0x1cc
-  u8 pad1d0[0x1e0 - 0x1d0];       // 0x1d0
-  f32 position_seek;              // 0x1e0
-  f32 angle_seek;                 // 0x1e4
-  f32 pullback_target;            // 0x1e8
-  f32 pullback;                   // 0x1ec
-  f32 lateral_target;             // 0x1f0
-  f32 lateral;                    // 0x1f4
-  i32 pitch;                      // 0x1f8
-  i32 yaw;                        // 0x1fc
-  i32 roll;                       // 0x200
-  u16 blend_start_pitch;          // 0x204
-  u16 desired_pitch;              // 0x206
-  u16 blend_start_yaw;            // 0x208
-  u16 desired_yaw;                // 0x20a
-  u16 blend_start_roll;           // 0x20c
-  u16 desired_roll;               // 0x20e
-  u8 judder_reverse;              // 0x210
-  u8 judder_axis;                 // 0x211
-  u8 reset_blend;                 // 0x212
-  u8 blend_mode;                  // 0x213
-  i8 mode;                        // 0x214
-  i8 previous_mode;               // 0x215
-  i8 previous_camera_mode;        // 0x216
-  u8 pad217[0x238 - 0x217];       // 0x217
-  f32 adjusted_pitch_offset;      // 0x238
-  f32 adjusted_yaw_offset;        // 0x23c
-};
 
 struct Unk41a080Spline {
   u8 pad0[8];
@@ -973,11 +905,11 @@ void FUN_00611d20(NUVEC *position, NUVEC *target);
 void Minicam_Update(void);
 void ComplexSockPosition(Unk41a080SockSys *sock_sys, NUVEC *position,
                          i32 prior_sock, i32 prior_segment,
-                         Unk41a080Sock *result);
+                         SOCKPOSITION *result);
 i32 SockSysCamera(Unk41a080SockSys *sock_sys, NUVEC *fallback_camera_position,
                   i32 socket_changed, NUVEC *player_camera_positions,
                   NUVEC *player_positions, i32 player_count,
-                  Unk41a080Sock *camera_socket_position, NUVEC *camera_position,
+                  SOCKPOSITION *camera_socket_position, NUVEC *camera_position,
                   NUVEC *camera_target, f32 *overlap_blend, f32 *position_seek,
                   f32 *angle_seek, f32 *camera_shake, f32 *separation_scale);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
@@ -1009,7 +941,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
   u16 heading[2];
   f32 separation;
   numtx_s sum;
-  Unk41a080Sock old_sock;
+  SOCKPOSITION old_sock;
   i32 i;
   i32 n;
   i32 old_mode;
@@ -1539,7 +1471,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     for (i32 j = 0; j < 1; j++) {
       if (cam->reset_blend != 0) {
         cam->reset_blend = 0;
-        cam->blend_destination_pos = pos;
+        cam->blend_destination_position = pos;
         cam->blend_destination_target = target;
       }
       if (cam->blend_time < cam->blend_duration) {
@@ -1565,13 +1497,16 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     }
     if (cam->blend_time < cam->blend_duration) {
       cam->blend_start_position.x =
-          (cam->blend_destination_pos.x - cam->blend_end_position.x) * ratio +
+          (cam->blend_destination_position.x - cam->blend_end_position.x) *
+              ratio +
           cam->blend_end_position.x;
       cam->blend_start_position.y =
-          (cam->blend_destination_pos.y - cam->blend_end_position.y) * ratio +
+          (cam->blend_destination_position.y - cam->blend_end_position.y) *
+              ratio +
           cam->blend_end_position.y;
       cam->blend_start_position.z =
-          (cam->blend_destination_pos.z - cam->blend_end_position.z) * ratio +
+          (cam->blend_destination_position.z - cam->blend_end_position.z) *
+              ratio +
           cam->blend_end_position.z;
       cam->blend_start_target.x =
           (cam->blend_destination_target.x - cam->blend_end_target.x) * ratio +

@@ -550,16 +550,14 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
     u8 t = obstacle->mode;
     if (t == 1 || t == 2 || t == 5 || t == 6) {
       if ((obstacle->flags90 & 0x80000) && (t == 1 || t == 5) &&
-          *(i8 *)((char *)g_unk0095f624 + 0x214) != -1 &&
-          obstacle->bc6 == 0xff && !(obstacle->flags90 & 0x4435) &&
-          !(fl & 0x400000)) {
-        dist = NuVecDistSqr((nuvec_s *)((char *)g_unk0095f624 + 0x11c),
+          *(i8 *)((char *)GameCam + 0x214) != -1 && obstacle->bc6 == 0xff &&
+          !(obstacle->flags90 & 0x4435) && !(fl & 0x400000)) {
+        dist = NuVecDistSqr((nuvec_s *)((char *)GameCam + 0x11c),
                             &obstacle->position2, 0);
         if (dist < best &&
-            FUN_005b7840(obstacle,
-                         (nuvec_s *)((char *)g_unk0095f624 + 0x11c))) {
+            FUN_005b7840(obstacle, (nuvec_s *)((char *)GameCam + 0x11c))) {
           best = dist;
-          winner = (char *)g_unk0095f624 + 0x11c;
+          winner = (char *)GameCam + 0x11c;
         }
       }
       if (!(obstacle->flags90 & 1)) {
@@ -828,7 +826,7 @@ void Unk_005b8360(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005b8370
 void GizObstacle_ShakeUnk005b8370(void) {
-  GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
+  GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
 }
 
 // GLOBAL: LEGOBATMAN 0x0095ff68

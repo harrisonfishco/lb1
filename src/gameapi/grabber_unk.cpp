@@ -625,8 +625,8 @@ struct GAMECAMERA_s;
 struct APIDEBRISSYS_s;
 struct GameObject_s;
 struct EXPLOSION;
-extern GAMECAMERA_s *GameCam;
 void PlaySfx(char *name, nuvec_s *pos);
+extern GAMECAMERA_s *GameCam;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);

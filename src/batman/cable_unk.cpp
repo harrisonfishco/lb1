@@ -79,7 +79,7 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
         cable->source = source;
         cable->target = target;
         if (source == player || source == player2)
-          GameCam_Blend(g_unk0095f624, 1.0f, 0.0f, 1);
+          GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         if (sfx)
           PlaySfx("TowCable_Fire", &source->v80);
         cable->flags1f9 = flags;
@@ -104,7 +104,7 @@ CABLE_s *CreateCable2(GameObject_s *source, GameObject_s *target, i32 sfx,
         cable->source = source;
         cable->target2 = target;
         if (source == player || source == player2)
-          GameCam_Blend(g_unk0095f624, 1.0f, 0.0f, 1);
+          GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
         if (sfx)
           PlaySfx("TowCable_Fire", &source->v80);
         cable->flags1f9 = flags;
@@ -182,7 +182,7 @@ void ReleaseCable(CABLE_s *cable, int snap) {
   else
     GameAudio_PlaySfxById(GetSfxId("TowCable_Detach"), &cable->points[0], 1, 0);
   if (cable->source && (cable->source == player || cable->source == player2))
-    GameCam_Blend(g_unk0095f624, 1.0f, 0.0f, 1);
+    GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
   if ((cable->flags1fa & 4) && cable->source &&
       cable->source->cable157c == cable) {
     cable->source->cable157c = 0;

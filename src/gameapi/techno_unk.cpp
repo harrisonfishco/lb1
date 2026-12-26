@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
@@ -740,7 +741,7 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
               (!e->disabled && t->f84 > e->f28)))
           continue;
         NuVecSub(&v, &t->p190, &e->p30);
-        NuVecRotateY(&v, &v, -*(i32 *)((u8 *)g_unk0095f624 + 0x1fc));
+        NuVecRotateY(&v, &v, -GameCam->yaw);
         f32 side = NuFabs(v.z);
         if (!(side < 0.5f))
           continue;
@@ -2515,13 +2516,6 @@ struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
 struct HeadObj;
 
-struct GrappleCameraView {
-  char pad0[0x11c];
-  nuvec_s position; // 0x11c
-};
-
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -2569,7 +2563,7 @@ void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6);
 
 #define GRAPPLE_PACKET(obj) ((ANIMPACKET_s *)((char *)(obj) + 8))
-#define GRAPPLE_CAMERA ((GrappleCameraView *)GameCam)
+#define GRAPPLE_CAMERA GameCam
 
 // FUNCTION: LEGOBATMAN 0x005ac180
 void Grapple_MoveObject(GrappleMoveObj *obj) {

@@ -4,6 +4,7 @@
 #include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
@@ -694,10 +695,10 @@ i32 Action_BigJump(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
         dest.z = AIParamToFloat(process, value + 2);
       } else if (NuStrIStr(args[i], "to_camera") != NULL) {
         nuvec_s offset;
-        dest = *(nuvec_s *)((u8 *)g_unk0095f624 + 0x11c);
+        dest = *&GameCam->position;
         offset = v001;
         NuVecRotateY(&offset, &offset,
-                     *(i32 *)((u8 *)g_unk0095f624 + 0x1fc) + 0x8000);
+                     *(i32 *)((u8 *)GameCam + 0x1fc) + 0x8000);
         NuVecScale(&offset, &offset, 5.0f);
         NuVecAdd(&dest, &offset, &dest);
       } else if (NuStrICmp(args[i], "check_terrain") == 0) {
@@ -767,9 +768,9 @@ i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     } else if (NuStrICmp(args[i], "BehindCamera") == 0) {
       if (obj != NULL) {
         nuvec_s offset = v001;
-        pos = *(nuvec_s *)((u8 *)g_unk0095f624 + 0x11c);
+        pos = *&GameCam->position;
         NuVecRotateY(&offset, &offset,
-                     *(i32 *)((u8 *)g_unk0095f624 + 0x1fc) + 0x8000);
+                     *(i32 *)((u8 *)GameCam + 0x1fc) + 0x8000);
         NuVecScale(&offset, &offset, 2.0f);
         NuVecAdd(&pos, &offset, &pos);
       }
@@ -2532,8 +2533,6 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void Game_KillPart(char *obj, i32 mode);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
 
@@ -5711,7 +5710,7 @@ i32 Action_ResetGameCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char **args, int argc, int flags,
                            f32 time) {
   if (flags != 0)
-    GameCam_Reset(g_unk0095f624);
+    GameCam_Reset(GameCam);
   return 1;
 }
 
@@ -7249,7 +7248,7 @@ i32 Action_CameraShake(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         speed = AIParamToFloat(process, s + 6);
     }
     // the parsed values are dead: the shake always uses 1, 1, 1
-    GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
+    GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
   }
   return 1;
 }
@@ -9085,7 +9084,7 @@ i32 GizAction_ChangeTechnoTgt(void *unused0, void *unused1, void *unused2,
   NuStrNCpy(techno->target_name, target_name, sizeof(techno->target_name));
   techno->target_mode = (u8)target_kind;
   techno->complete = 0;
-  GameCam_Blend(g_unk0095f624, 0.5f, 0.0f, 1);
+  GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
   if (Technos_FindTgt(techno) == 0) {
     techno->target_mode = 0;
     if (Technos_FindTgt(techno) == 0) {
@@ -11422,7 +11421,7 @@ i32 Action_JudderGameCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     }
     if (axis == 2 && qrand() < 0x8000)
       amount = -amount;
-    GameCam_Judder(g_unk0095f624, amount, axis, 0);
+    GameCam_Judder(GameCam, amount, axis, 0);
   }
   return 1;
 }

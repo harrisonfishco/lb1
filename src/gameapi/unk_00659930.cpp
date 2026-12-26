@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "timer_unk.h"
 #include <stdlib.h>
@@ -757,8 +758,6 @@ extern GameObject_s *Player[8];
 extern i32 g_unk00960e40;
 // GLOBAL: LEGOBATMAN 0x00960da0
 extern i32 g_unk00960da0;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00ad1fd8
 extern i32 g_unk00ad1fd8;
 

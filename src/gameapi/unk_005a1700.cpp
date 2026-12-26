@@ -13,35 +13,30 @@ void Unk_InlineUser_005a1700(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gamecamera_unk.h"
 
 typedef struct KEEP_SCREEN_PLANE { // size 0x18
   NUVEC point;                     // 0x00
   NUVEC normal;                    // 0x0c
 } KEEP_SCREEN_PLANE;
 
-struct CamResetView {
-  u8 pad0[0x218];
-  f32 f218, f21c, f220, f224, f228, f22c, f230, f234, f238, f23c;
-};
-extern CamResetView *GameCam;
-
 struct GAMECAMERA_s;
 // FUNCTION: LEGOBATMAN 0x005a1720
 void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
-  CamResetView *cam = (CamResetView *)cam_;
+  GAMECAMERA_s *cam = (GAMECAMERA_s *)cam_;
   if (cam == 0) {
     cam = GameCam;
   }
-  cam->f238 = 0.0f;
-  cam->f23c = 0.0f;
-  cam->f230 = 0.0f;
-  cam->f234 = 0.0f;
-  cam->f228 = 0.0f;
-  cam->f22c = 0.0f;
-  cam->f218 = 0.0f;
-  cam->f21c = 0.0f;
-  cam->f220 = 0.0f;
-  cam->f224 = 1.0f;
+  cam->adjusted_pitch_offset = 0.0f;
+  cam->adjusted_yaw_offset = 0.0f;
+  cam->look_pitch = 0.0f;
+  cam->look_yaw = 0.0f;
+  cam->look_pitch_target = 0.0f;
+  cam->look_yaw_target = 0.0f;
+  cam->unknown_218[0] = 0.0f;
+  cam->unknown_218[1] = 0.0f;
+  cam->unknown_218[2] = 0.0f;
+  cam->unknown_218[3] = 1.0f;
 }
 
 struct Unk5a1770Raw {
@@ -107,12 +102,12 @@ extern f32 g_unk00851084;
 
 // FUNCTION: LEGOBATMAN 0x005a1770
 void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
-  CamResetView *cam = (CamResetView *)cam_;
+  GAMECAMERA_s *cam = (GAMECAMERA_s *)cam_;
   if (cam == 0) {
     cam = GameCam;
   }
-  cam->f228 = 0.0f;
-  cam->f22c = 0.0f;
+  cam->look_pitch_target = 0.0f;
+  cam->look_yaw_target = 0.0f;
   if (MiniCutCam == 0) {
     f32 n = 0.0f;
     for (i32 i = 0; i < 2; i++) {
@@ -147,10 +142,12 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
             yv = yv * (1.0f / 127.5f);
           }
           Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
-          cam->f228 =
-              (f32)((g_unk0095f630 << 16) / 360) * yv * wx->fc8 + cam->f228;
-          cam->f22c =
-              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->fcc + cam->f22c;
+          cam->look_pitch_target =
+              (f32)((g_unk0095f630 << 16) / 360) * yv * wx->fc8 +
+              cam->look_pitch_target;
+          cam->look_yaw_target =
+              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->fcc +
+              cam->look_yaw_target;
           n = n + 1.0;
         } else if (mode == 1) {
           Unk5a1770Raw *raw = ((Unk5a1770Pl *)Player[i])->pad->raw;
@@ -159,56 +156,61 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
           yv = (f32)(raw->ly - 127.5);
           yv = yv * (1.0f / 127.5f);
           Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
-          cam->f228 =
-              yv * (f32)((g_unk0095f630 << 16) / 360) * wx->fc8 + cam->f228;
-          cam->f22c =
-              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->fcc + cam->f22c;
+          cam->look_pitch_target =
+              yv * (f32)((g_unk0095f630 << 16) / 360) * wx->fc8 +
+              cam->look_pitch_target;
+          cam->look_yaw_target =
+              (f32)((g_unk0095f634 << 16) / 360) * xv * wx->fcc +
+              cam->look_yaw_target;
           n = n + 1.0;
         }
       }
       if (n > 1.0f) {
         f32 inv = 1.0f / n;
-        cam->f228 = cam->f228 * inv;
-        cam->f22c = cam->f22c * inv;
+        cam->look_pitch_target = cam->look_pitch_target * inv;
+        cam->look_yaw_target = cam->look_yaw_target * inv;
       }
     }
   }
   {
-    f32 c1 = cam->f228;
-    f32 c2 = cam->f22c;
+    f32 c1 = cam->look_pitch_target;
+    f32 c2 = cam->look_yaw_target;
 
-    if (NuFabs(cam->f228) < 182.0f && NuFabs(cam->f22c) < 182.0f &&
-        g_unk00ab399c >= 10.0f && g_unk00ab39a0 >= 10.0f) {
-      cam->f218 = cam->f218 + FRAMETIME;
+    if (NuFabs(cam->look_pitch_target) < 182.0f &&
+        NuFabs(cam->look_yaw_target) < 182.0f && g_unk00ab399c >= 10.0f &&
+        g_unk00ab39a0 >= 10.0f) {
+      cam->unknown_218[0] = cam->unknown_218[0] + FRAMETIME;
       if (ParticlesPerSecond(0.333f, FRAMETIME) > 0) {
         f32 a = (g_unk0095f630 << 16) / 360;
-        cam->f21c = qrand() * 1.5259021893143654e-5 * a * 2.0 - a;
+        cam->unknown_218[1] = qrand() * 1.5259021893143654e-5 * a * 2.0 - a;
         f32 b = (g_unk0095f634 << 16) / 360;
-        cam->f220 = qrand() * 1.5259021893143654e-5 * b * 2.0 - b;
-        if (cam->f218 < 10.0f) {
-          f32 s = cam->f218 / 10.0;
-          cam->f21c = cam->f21c * s;
-          cam->f220 = cam->f220 * s;
+        cam->unknown_218[2] = qrand() * 1.5259021893143654e-5 * b * 2.0 - b;
+        if (cam->unknown_218[0] < 10.0f) {
+          f32 s = cam->unknown_218[0] / 10.0;
+          cam->unknown_218[1] = cam->unknown_218[1] * s;
+          cam->unknown_218[2] = cam->unknown_218[2] * s;
         }
       }
-      c1 = cam->f21c;
-      c2 = cam->f220;
+      c1 = cam->unknown_218[1];
+      c2 = cam->unknown_218[2];
       f32 s3 = FRAMETIME * 3.0;
-      cam->f224 = SeekLinearF(cam->f224, 0.075f, s3);
+      cam->unknown_218[3] = SeekLinearF(cam->unknown_218[3], 0.075f, s3);
     } else {
-      cam->f218 = 0.0f;
-      cam->f21c = 0.0f;
-      cam->f220 = 0.0f;
+      cam->unknown_218[0] = 0.0f;
+      cam->unknown_218[1] = 0.0f;
+      cam->unknown_218[2] = 0.0f;
       f32 s3 = FRAMETIME * 1.5;
-      cam->f224 = SeekLinearF(cam->f224, 1.0f, s3);
+      cam->unknown_218[3] = SeekLinearF(cam->unknown_218[3], 1.0f, s3);
     }
-    f32 s3 = cam->f224 * 3.0;
-    cam->f230 = SeekLinearF(cam->f230, c1,
-                            ((g_unk0095f630 << 16) / 360) * FRAMETIME * 2.0f);
-    cam->f234 = SeekLinearF(cam->f234, c2,
-                            ((g_unk0095f634 << 16) / 360) * FRAMETIME * 2.0f);
-    cam->f238 = SeekValF(cam->f238, cam->f230, s3);
-    cam->f23c = SeekValF(cam->f23c, cam->f234, s3);
+    f32 s3 = cam->unknown_218[3] * 3.0;
+    cam->look_pitch = SeekLinearF(
+        cam->look_pitch, c1, ((g_unk0095f630 << 16) / 360) * FRAMETIME * 2.0f);
+    cam->look_yaw = SeekLinearF(
+        cam->look_yaw, c2, ((g_unk0095f634 << 16) / 360) * FRAMETIME * 2.0f);
+    cam->adjusted_pitch_offset =
+        SeekValF(cam->adjusted_pitch_offset, cam->look_pitch, s3);
+    cam->adjusted_yaw_offset =
+        SeekValF(cam->adjusted_yaw_offset, cam->look_yaw, s3);
   }
 }
 
@@ -233,13 +235,6 @@ struct PlayCorner {
   NUVEC far_point;
 };
 #include "../nu2api/numath/numtx.h"
-struct PlayCam {
-  u8 pad0[0x78];
-  numtx_s target_mtx;
-  numtx_s render_mtx;
-  u8 pad_f8[0x24];
-  NUVEC position;
-};
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
 extern NUVEC PlayPlaneCorners[4];
@@ -248,7 +243,7 @@ extern i32 PlayPlanesUseRenderMtx;
 extern KEEP_SCREEN_PLANE PlayPlane[6];
 
 // FUNCTION: LEGOBATMAN 0x005a1e30
-void MakePlayPlanes(PlayCam *camera) {
+void MakePlayPlanes(GAMECAMERA_s *camera) {
   NUVEC ray;
   PlayCorner corners[4];
   i32 i;

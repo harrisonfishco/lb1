@@ -54,23 +54,6 @@ typedef struct SOCKSEGMENT_s { // size 0x80
   f32 distance_from_start;     // 0x7c
 } SOCKSEGMENT;
 
-typedef struct SOCKPOSITION_s { // size 0x38
-  u8 unknown_00;                // 0x00
-  i8 sock_index;                // 0x01
-  i16 segment;                  // 0x02
-  f32 ratio;                    // 0x04
-  NUVEC midpoint;               // 0x08
-  NUVEC camera_position;        // 0x14
-  SOCKROT camera_rotation;      // 0x20
-  SOCKROT midpoint_rotation;    // 0x24
-  i16 next_segment;             // 0x28
-  i8 candidate_count;           // 0x2a
-  u8 flags;                     // 0x2b
-  f32 distance;                 // 0x2c
-  f32 normalized_distance;      // 0x30
-  u32 candidate_mask;           // 0x34
-} SOCKPOSITION;
-
 // LB1 layout: 0x184 bytes, 32 per system. Offsets up to 0xd8 follow saga-pc
 // socksys.h; from 0xdc LB1 has a single overlap mask dword.
 struct SockObject {

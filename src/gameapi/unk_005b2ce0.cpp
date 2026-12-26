@@ -60,6 +60,7 @@ void Unk_InlineUser_2_unk_005b2ce0(f32 *v, f32 a, i32 i) {
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "gameanim_unk.h"
+#include "gamecamera_unk.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -1478,8 +1479,6 @@ void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern struct GAMECAMERA_s *GameCam;
 
 // FUNCTION: LEGOBATMAN 0x005b5ae0
 void GizSpinner_Update(SPINNER *spinner) {

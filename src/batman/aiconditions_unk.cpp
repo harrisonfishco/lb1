@@ -8161,9 +8161,9 @@ f32 Condition_BehindCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     GameObject_s *obj = packet->owner->obj;
     if (obj != NULL) {
       nuvec_s delta;
-      NuVecSub(&delta, &obj->v80, &g_unk0095f624->pos);
-      if (delta.x * g_unk0095f624->dir.x + delta.y * g_unk0095f624->dir.y +
-              delta.z * g_unk0095f624->dir.z <
+      NuVecSub(&delta, &obj->v80, &GameCam->pos);
+      if (delta.x * GameCam->dir.x + delta.y * GameCam->dir.y +
+              delta.z * GameCam->dir.z <
           0.0f)
         return 1.0f;
     }

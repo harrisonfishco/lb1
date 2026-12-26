@@ -231,6 +231,7 @@ static f32 NuCosApprox(i32 angle);
 
 typedef struct nupad_s nupad_s;
 
+#include "gamecamera_unk.h"
 #include "gamepads_unk.h"
 
 struct GruntCharacterData_s;
@@ -326,25 +327,6 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32) {
     PlaySfxById(sfx_id, position);
   }
 }
-
-typedef struct GAMECAMERA_s {
-  u32 pad0[0xb8 / 4];
-  f32 render_mtx[16]; // 0xb8
-  u32 padf8[(0x194 - 0xf8) / 4];
-  nuvec_s shake_offset;    // 0x194
-  nuvec_s shake_direction; // 0x1a0
-  nuvec_s shake_target;    // 0x1ac
-  u32 pad1b8[(0x1d0 - 0x1b8) / 4];
-  f32 shake_amplitude;     // 0x1d0
-  f32 shake_target_amount; // 0x1d4
-  f32 shake_time;          // 0x1d8
-  f32 shake_speed;         // 0x1dc
-  u32 pad1e0[(0x1fc - 0x1e0) / 4];
-  i32 input_yaw; // 0x1fc
-} GAMECAMERA_s;
-
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 
 // from saga legoapi/audio/sfx.cpp
 // FUNCTION: LEGOBATMAN 0x0059f260
@@ -1318,9 +1300,9 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
   if (camera == 0) {
     camera = GameCam;
   }
-  camera->shake_target_amount = amount;
-  camera->shake_time = duration;
-  camera->shake_speed = speed;
+  camera->shake_intensity = amount;
+  camera->shake_decay = duration;
+  camera->shake_freq = speed;
 }
 
 struct numtx_s;
@@ -1342,11 +1324,11 @@ void GameCam_UpdateShake(GAMECAMERA_s *camera, f32 ambient_amount) {
   if (camera == 0) {
     camera = GameCam;
   }
-  if (camera->shake_time > 0.0f) {
-    camera->shake_time -= FRAMETIME;
+  if (camera->shake_decay > 0.0f) {
+    camera->shake_decay -= FRAMETIME;
   }
-  if (camera->shake_time > 0.0f) {
-    amount = camera->shake_target_amount;
+  if (camera->shake_decay > 0.0f) {
+    amount = camera->shake_intensity;
   } else {
     amount = ambient_amount > 0.0f ? ambient_amount : 0.0f;
   }
@@ -1361,22 +1343,22 @@ void GameCam_UpdateShake(GAMECAMERA_s *camera, f32 ambient_amount) {
     camera->shake_target.x *= 4.0f / 3.0f;
   }
   rate = GameCamShakeDirSeek;
-  if (camera->shake_time > 0.0f) {
-    rate = GameCamShakeDirSeek * camera->shake_speed;
+  if (camera->shake_decay > 0.0f) {
+    rate = GameCamShakeDirSeek * camera->shake_freq;
   }
   SeekVec(&camera->shake_direction, &camera->shake_direction,
           &camera->shake_target, rate);
   rate = GameCamShakeOffsetSeek;
-  if (camera->shake_time > 0.0f) {
-    rate = GameCamShakeOffsetSeek * camera->shake_speed;
+  if (camera->shake_decay > 0.0f) {
+    rate = GameCamShakeOffsetSeek * camera->shake_freq;
   }
   SeekVec(&camera->shake_offset, &camera->shake_offset,
           &camera->shake_direction, rate);
   NuVecScale(&offset, &camera->shake_offset, camera->shake_amplitude);
-  NuMtxPreRotateX((numtx_s *)camera->render_mtx,
+  NuMtxPreRotateX(&camera->render_mtx,
                   (i32)(offset.y / GameCamShakeRadius *
                         (camera->shake_amplitude * 910.0f)));
-  NuMtxPreRotateY((numtx_s *)camera->render_mtx,
+  NuMtxPreRotateY(&camera->render_mtx,
                   (i32)(offset.x / GameCamShakeRadius *
                         (camera->shake_amplitude * 910.0f)));
 }

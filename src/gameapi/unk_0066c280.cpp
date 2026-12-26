@@ -26,6 +26,7 @@ void Unk_InlineUser_0066c280(f32 *v, f32 a, i32 i) {
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "area_unk.h"
+#include "gamecamera_unk.h"
 #include <stddef.h>
 
 typedef struct TELEPORT_s {
@@ -566,8 +567,6 @@ i32 g_unk00960dc4 = -1;
 extern i16 g_unk00961a48;
 // GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *g_unk0095f624;
 i32 SuperWeirdo(GameObject_s *object);
 i32 NuAtan2D(f32 dx, f32 dy);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -712,7 +711,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
           pa = t + idx * 12 + 0x40;
           *(nuvec_s *)(o + 0x8c) = *(nuvec_s *)pa;
           *(nuvec_s *)(o + 0x5c) = *(nuvec_s *)pa;
-          GameCam_Blend(g_unk0095f624, 0.5f, 0.0f, 1);
+          GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
           m = ~(O66D(u32, 0x9e4) >> 10) & 1;
           if (O66D(u16, 0x9cc) & (1 << m))
             return;

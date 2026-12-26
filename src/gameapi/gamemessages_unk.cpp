@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -636,7 +637,6 @@ void AddFancyMessageRGB(char *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                         i32 arg5, u8 arg6, u8 arg7, u8 arg8);
 
 struct GAMECAMERA_s;
-extern GAMECAMERA_s *GameCam;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,

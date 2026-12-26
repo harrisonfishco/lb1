@@ -1288,6 +1288,7 @@ void Unk_InlineUser_carrying_unk(f32 *v, f32 a, i32 i) {
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "gamecamera_unk.h"
 #include <stddef.h>
 
 extern "C" void NuRndrEndReflectionRender(void);
@@ -1623,8 +1624,6 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void EndChallenge(i32 mode, i32 b);
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00ad10c8
 extern f32 MiniKitScale;
 // GLOBAL: LEGOBATMAN 0x00aca424

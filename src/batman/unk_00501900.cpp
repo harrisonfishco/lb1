@@ -185,6 +185,7 @@ void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
 // Action_JokerCopter_CathC: per-frame state machine of a scripted character
 // move (seven states in a view at +0x68): it steers the character towards one
 // of four anchor points, with camera shake and a laser beam in between.
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 struct Unk00501c60State {
@@ -259,8 +260,6 @@ static f32 g_unk009454cc = 0.1f;
 static f32 g_unk009454d0 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern void *g_unk0095f624;
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x009cb0b4
@@ -282,7 +281,8 @@ extern Unk00501c60Player *g_unk00ab3984;
 f32 SeekValF(f32 current, f32 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 u16 SeekRot(u16 current, u16 target, f32 rate);
-void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 speed);
+void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 speed);
 struct AIANTINODE;
 struct nuvec_s;
 AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
@@ -359,13 +359,13 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
         s->t70 = 0.0f;
         s->t74 = 0.0f;
         s->state = 5;
-        GameCam_NewShake(g_unk0095f624, 1.0f, 0.0f, 1.0f);
+        GameCam_NewShake(GameCam, 1.0f, 0.0f, 1.0f);
       }
     } else if (*(i8 *)(cb + 0x15c7) < g_unk009ce78c) {
       s->t70 = 0.0f;
       s->t74 = 0.0f;
       s->state = 5;
-      GameCam_NewShake(g_unk0095f624, 1.0f, 0.0f, 1.0f);
+      GameCam_NewShake(GameCam, 1.0f, 0.0f, 1.0f);
     }
     break;
   case 6:
