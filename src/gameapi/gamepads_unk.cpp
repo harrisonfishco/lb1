@@ -267,7 +267,7 @@ typedef struct GameObject_s {
 } GameObject_s;
 
 // GLOBAL: LEGOBATMAN 0x00a95fec
-extern f32 DEFAULTFPS;
+f32 DEFAULTFPS;
 
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];

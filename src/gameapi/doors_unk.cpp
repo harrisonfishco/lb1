@@ -575,7 +575,7 @@ i32 g_unk00acb070;
 // GLOBAL: LEGOBATMAN 0x00acb084
 extern DoorCallback g_unk00acb084;
 // GLOBAL: LEGOBATMAN 0x00acb7a8
-extern void *g_unk00acb7a8;
+void *g_unk00acb7a8;
 
 #include "../nu2api/numath/nurand.h"
 void Player_ClearContext(GameObject_s *object, i32 mode);

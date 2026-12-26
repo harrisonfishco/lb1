@@ -41,7 +41,7 @@ struct APIOBJECTSYS_s;
 void APIObjectDestroyAll(APIOBJECTSYS_s *system);
 
 // GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 HIGHGAMEOBJECT;
+i32 HIGHGAMEOBJECT;
 
 // from saga legoapi/items/base/game_object.cpp
 // FUNCTION: LEGOBATMAN 0x005be6a0

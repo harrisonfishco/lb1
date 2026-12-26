@@ -1912,7 +1912,7 @@ extern u32 g_unk029ee87c;
 // GLOBAL: LEGOBATMAN 0x029f3d18
 extern u32 *g_unk029f3d18;
 // GLOBAL: LEGOBATMAN 0x029dcc12
-extern u8 g_unk029dcc12;
+u8 g_unk029dcc12;
 void FUN_0073a5e0(void *a, u32 *b, u32 c, void *d, i32 *e);
 
 // GLOBAL: LEGOBATMAN 0x009a2344
@@ -2331,7 +2331,7 @@ struct DebrisPlane {
 // GLOBAL: LEGOBATMAN 0x00b097c8
 extern NUMTX NuRndr_DebrisMtx;
 // GLOBAL: LEGOBATMAN 0x00b111d8
-extern DebrisPlane NuRndr_DebrisPlane;
+DebrisPlane NuRndr_DebrisPlane;
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleDraw)

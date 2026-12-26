@@ -29,7 +29,7 @@ typedef struct nudisplaymode_s {
 extern NUDISPLAYMODE *g_unk009d0eec; // display mode table
 
 // GLOBAL: LEGOBATMAN 0x009d0ef0
-i32 g_unk009d0ef0; // current display mode index
+extern i32 g_unk009d0ef0; // current display mode index
 
 void NuEffectTexDestroy(void *shader);
 

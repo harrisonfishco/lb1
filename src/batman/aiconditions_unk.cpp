@@ -6555,7 +6555,7 @@ f32 Condition_PickupBeenTurnedOn(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x009ccb00
-extern i32 radios_playing;
+i32 radios_playing;
 
 // FUNCTION: LEGOBATMAN 0x004523d0
 f32 Condition_CanHearRadio(AISYS_s *sys, AISCRIPTPROCESS_s *process,

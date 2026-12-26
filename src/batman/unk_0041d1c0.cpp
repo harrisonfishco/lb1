@@ -461,7 +461,7 @@ extern u16 g_unk00ab36f8[8];
 // GLOBAL: LEGOBATMAN 0x009c5880
 extern u32 g_unk009c5880[8];
 // GLOBAL: LEGOBATMAN 0x009cdd08
-extern u8 g_unk009cdd08[8];
+u8 g_unk009cdd08[8];
 
 // FUNCTION: LEGOBATMAN 0x0041e150
 i32 FUN_0041e150(i32 count) {
@@ -774,7 +774,7 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x009cae58
 extern i32 g_unk009cae58;
 // GLOBAL: LEGOBATMAN 0x009c582c
-extern i32 g_unk009c582c;
+i32 g_unk009c582c;
 i32 GetMenuID();
 i32 RotDiff(u16 current, u16 target);
 i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
@@ -1420,13 +1420,13 @@ extern f32 ai_moveradius;
 // GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
 // GLOBAL: LEGOBATMAN 0x00a96380
-extern u16 g_unk00a96380[2]; // PlayerPadCurrentAngle
+u16 g_unk00a96380[2]; // PlayerPadCurrentAngle
 // GLOBAL: LEGOBATMAN 0x00a97b90
-extern f32 g_unk00a97b90[2]; // PlayerPadPreviousSpeed
+f32 g_unk00a97b90[2]; // PlayerPadPreviousSpeed
 // GLOBAL: LEGOBATMAN 0x00a97b98
-extern u16 g_unk00a97b98[2]; // PlayerPadPreviousAngle
+u16 g_unk00a97b98[2]; // PlayerPadPreviousAngle
 // GLOBAL: LEGOBATMAN 0x00a97b9c
-extern f32 g_unk00a97b9c[2]; // PlayerPadCurrentSpeed
+f32 g_unk00a97b9c[2]; // PlayerPadCurrentSpeed
 // GLOBAL: LEGOBATMAN 0x00a97bac
 extern f32 g_unk00a97bac[2]; // time left before the pad history may repeat
 // GLOBAL: LEGOBATMAN 0x00a97d70
@@ -4329,7 +4329,7 @@ extern i16 g_unk009364e8;
 // GLOBAL: LEGOBATMAN 0x00936944
 extern f32 g_unk00936944;
 // GLOBAL: LEGOBATMAN 0x009c58d0
-extern f32 g_unk009c58d0;
+f32 g_unk009c58d0;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x029f4018

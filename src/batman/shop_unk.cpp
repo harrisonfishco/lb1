@@ -106,7 +106,7 @@ struct Unk004e59a0Ent {
 
 extern Unk004e59a0Ent *g_unk009ccd18;
 i32 g_unk009ccca0;
-extern i32 g_unk00ab08fc;
+i32 g_unk00ab08fc;
 i32 COMPLETIONPOINTS;
 extern i32 g_unk00ab08c8;
 
@@ -1174,7 +1174,8 @@ extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 f32 g_unk009ccc28;
 extern f32 g_unk009cca78;
 extern i32 g_unk00acb820, g_unk00acb6c0, g_unk009c96e4;
-extern i32 g_unk00ab08d0, g_unk00ab08f8;
+i32 g_unk00ab08f8;
+extern i32 g_unk00ab08d0;
 extern u32 g_unk00acb6f0[3], g_unk00acb700[3], g_unk00943dd0[3];
 extern char *g_unk00ab3960, *g_unk00ab3964;
 static i32 g_unk009ccc94[3] = {0}, g_unk009ccc3c[3] = {0};

@@ -76,7 +76,7 @@ extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x009d0f08
 extern i32 g_menuMultisampleMode;
 // GLOBAL: LEGOBATMAN 0x009d0f0c
-u8 g_menuMultisampleAvailable;
+extern u8 g_menuMultisampleAvailable;
 // GLOBAL: LEGOBATMAN 0x009d0f10
 extern i32 g_menuMultisampleLevels[5];
 
@@ -566,7 +566,7 @@ const char *Unk_InlineUser_006bed90(i32 *ids) {
 
 extern i32 saveload_slotused[6];
 
-extern i32 memcard_slot;
+i32 memcard_slot;
 
 extern i32 MENUSFX_MENUNOENTRY;
 
@@ -1089,13 +1089,13 @@ extern "C" i32 GameMenuIsOpen(void) {
   return GameMenu[GameMenuLevel].menu != -1;
 }
 
-extern i32 memcard_loadcorrupt;
+i32 memcard_loadcorrupt;
 
-extern i32 memcard_loadfailed;
+i32 memcard_loadfailed;
 
-extern i32 memcard_loadstarted;
+i32 memcard_loadstarted;
 
-extern i32 memcard_loadneeded;
+i32 memcard_loadneeded;
 
 i32 MenuLoadStarted;
 
@@ -1239,7 +1239,7 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
 // GLOBAL: LEGOBATMAN 0x0096901c
 extern i32 saveload_autosave;
 // GLOBAL: LEGOBATMAN 0x00ad72cc
-extern i32 MenuLoadOccurred;
+i32 MenuLoadOccurred;
 // GLOBAL: LEGOBATMAN 0x00ad72f0
 i32 g_unk00ad72f0;
 

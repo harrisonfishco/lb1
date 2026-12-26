@@ -6064,7 +6064,7 @@ extern u8 g_unk0094c0bb;
 
 extern i32 g_unk009d0ed8;
 extern i32 g_unk009d0edc;
-i32 g_unk009d0ee0;
+extern i32 g_unk009d0ee0;
 
 struct UnkSettingsClamp {
   char pad0[0x40c];

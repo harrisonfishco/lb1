@@ -108,7 +108,7 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00ab3790
-extern nuvec_s plr_lastpos;
+nuvec_s plr_lastpos;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x009ca890
@@ -319,7 +319,7 @@ extern i16 PlayerList[8];
 // GLOBAL: LEGOBATMAN 0x00aca274
 extern i16 Area_PlayerIDList[];
 // GLOBAL: LEGOBATMAN 0x009ca960
-extern i32 LevelChangesInArea;
+i32 LevelChangesInArea;
 // GLOBAL: LEGOBATMAN 0x00aca288
 extern Unk42d220Story Area_StoryModelList[];
 // GLOBAL: LEGOBATMAN 0x009629c4
@@ -523,7 +523,7 @@ struct Unk0042AiSys {
   i16 reset_flags; // 0x1692
 };
 // GLOBAL: LEGOBATMAN 0x009cac1c
-extern i32 g_unk009cac1c;
+i32 g_unk009cac1c;
 struct Slot006a7200;
 struct AIGROUP_s;
 struct Unk_AIPacketObj;

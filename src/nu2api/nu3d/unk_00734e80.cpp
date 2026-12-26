@@ -539,7 +539,7 @@ struct Unk0072ee60Anim {
 };
 unsigned char ForceEulerToQuat;
 extern int NumQuatPushes;
-extern unsigned char QuatPushes[4];
+unsigned char QuatPushes[4];
 void FUN_0072d530(Unk0072e970Buf *buf, Unk0072ee60Anim *anim, f32 t, i32 a,
                   f32 b, i32 c, Unk0072e970Obj *obj, f32 *v);
 void FUN_0070d900(Unk0072ee60Anim *anim, f32 t, Unk0072e970Buf *buf, f32 w,
@@ -5364,7 +5364,7 @@ struct Unk897c70Filter : NuPostFilterBase {
 inline void *operator new(size_t, void *p) { return p; }
 
 // GLOBAL: LEGOBATMAN 0x029f1960
-extern u32 NuPostEffectInitialisedFlags;
+u32 NuPostEffectInitialisedFlags;
 // GLOBAL: LEGOBATMAN 0x029f3f74
 extern u32 g_unk029f3f74;
 // GLOBAL: LEGOBATMAN 0x029f3f78
@@ -6879,7 +6879,7 @@ struct QFntViewUnk;
 f32 NuQFntPrintLenW(QFntViewUnk *font, u16 *str);
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
 extern int nuspecial_shadowLightClipOverrides[4];
-extern int nuspecial_shadowLightHaveClipOverrides;
+int nuspecial_shadowLightHaveClipOverrides;
 
 // FUNCTION: LEGOBATMAN 0x00739910
 extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
@@ -7278,7 +7278,7 @@ extern i32 nuspecial_shadowLightHaveClipOverrides;
 extern i32 g_unk009d10c4;
 extern u8 g_unkb102c8[];
 // GLOBAL: LEGOBATMAN 0x029f3f60
-extern i32 g_unk029f3f60;
+i32 g_unk029f3f60;
 // GLOBAL: LEGOBATMAN 0x029f3f64
 extern void *nurndr_forced_mtl;
 // GLOBAL: LEGOBATMAN 0x029f3f68

@@ -591,7 +591,7 @@ extern char *g_unk00a958bc;
 // GLOBAL: LEGOBATMAN 0x00a958c0
 extern char *g_unk00a958c0;
 // GLOBAL: LEGOBATMAN 0x009cacc4
-extern i32 g_unk009cacc4;
+i32 g_unk009cacc4;
 // GLOBAL: LEGOBATMAN 0x009cace4
 f32 g_unk009cace4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -1586,7 +1586,7 @@ extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ad1168
 extern i32 g_unk00ad1168[2];
 // GLOBAL: LEGOBATMAN 0x00ad3444
-extern i32 memcard_autosave_blocked;
+i32 memcard_autosave_blocked;
 extern i32 pause_i_pad;
 // GLOBAL: LEGOBATMAN 0x0093f558
 extern char g_unk0093f558;
@@ -1829,7 +1829,7 @@ i32 TriggerAutoSave(void);
 // GLOBAL: LEGOBATMAN 0x009cae78
 i32 g_unk009cae78;
 // GLOBAL: LEGOBATMAN 0x009c96e4
-extern i32 g_unk009c96e4;
+i32 g_unk009c96e4;
 // GLOBAL: LEGOBATMAN 0x009ccbe4
 extern f32 g_unk009ccbe4;
 // GLOBAL: LEGOBATMAN 0x009ccd14
@@ -2150,9 +2150,9 @@ void FUN_004b59c0(MENU *menu) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cd8d8
-extern i16 g_unk009cd8d8;
+i16 g_unk009cd8d8;
 // GLOBAL: LEGOBATMAN 0x009cd8dc
-extern i16 g_unk009cd8dc;
+i16 g_unk009cd8dc;
 
 // FUNCTION: LEGOBATMAN 0x004b5a70
 static void FUN_004b5a70(MENU *menu) {

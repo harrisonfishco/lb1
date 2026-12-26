@@ -733,7 +733,7 @@ void Unk_AdjustVec_005e3730(char *obj, nuvec_s *vec) {
   NuVecSub(vec, vec, (nuvec_s *)(obj + 0x5c));
 }
 
-extern f32 g_unk00ad0c08;
+f32 g_unk00ad0c08;
 
 // FUNCTION: LEGOBATMAN 0x005e3770
 void Unk_AdjustVec_005e3770(char *obj, nuvec_s *vec) {

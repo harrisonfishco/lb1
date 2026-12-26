@@ -143,7 +143,7 @@ void *FUN_00431cb0(char **p) {
 }
 
 extern u8 *g_unk009c59e0;
-extern u8 *g_unk009c59d0;
+u8 *g_unk009c59d0;
 
 // FUNCTION: LEGOBATMAN 0x00431cd0
 void Unk_00431cd0(char **p) {
@@ -256,9 +256,9 @@ extern u8 *Game_CompletionSave;
 // GLOBAL: LEGOBATMAN 0x00acd7fc
 extern u8 *g_unk00acd7fc;
 // GLOBAL: LEGOBATMAN 0x00ab08b0
-extern u8 *g_unk00ab08b0;
+u8 *g_unk00ab08b0;
 // GLOBAL: LEGOBATMAN 0x00ab3994
-extern u8 *g_unk00ab3994;
+u8 *g_unk00ab3994;
 // GLOBAL: LEGOBATMAN 0x00ad0c10
 extern u8 *g_unk00ad0c10;
 extern u8 *g_unk00abe2c0;
@@ -276,7 +276,7 @@ extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00a96050
 extern f32 g_unk00a96050;
 extern i32 Text_Language;
-extern void (*Text_GameSetLanguageFn)(i32 language);
+void (*Text_GameSetLanguageFn)(i32 language);
 // GLOBAL: LEGOBATMAN 0x00a95820
 void *g_unk00a95820;
 extern i16 g_unk009cd6f8;
@@ -1151,7 +1151,7 @@ extern GameObject_s *drawbosshitpoints;
 void *g_unk009ca7f0;
 void *g_unk009ca7f4;
 // GLOBAL: LEGOBATMAN 0x009c5a14
-extern f32 g_unk009c5a14;
+f32 g_unk009c5a14;
 extern GameObject_s *Player[8];
 i32 Cheat_PowerUpActive(i32 index);
 GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
@@ -2304,7 +2304,7 @@ extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x0093e348
 extern CoinType00434f60 g_unk0093e348[];
-extern i32 NewMode;
+i32 NewMode;
 extern i32 g_unk00aca424, g_unk00aca42c, g_unk00aca434;
 // GLOBAL: LEGOBATMAN 0x00aca438
 extern i32 g_unk00aca438;
@@ -2501,9 +2501,9 @@ extern u8 g_unk00aca1f8;
 extern RIPPLE_SET *g_unk009c5b24;
 extern f32 chattersfxwait;
 // GLOBAL: LEGOBATMAN 0x009c5b30
-extern f32 g_unk009c5b30;
+f32 g_unk009c5b30;
 // GLOBAL: LEGOBATMAN 0x009c5b34
-extern f32 g_unk009c5b34;
+f32 g_unk009c5b34;
 extern i32 last_chatter_sfx;
 // GLOBAL: LEGOBATMAN 0x0093a4c8
 extern i32 g_unk0093a4c8;

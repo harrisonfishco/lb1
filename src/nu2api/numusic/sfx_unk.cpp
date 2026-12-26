@@ -1892,11 +1892,11 @@ void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count,
 }
 
 struct debris_particle_chunk_s;
-extern struct debris_particle_chunk_s **freedebchunks;
-extern struct debris_particle_chunk_s **freedebchunksglass;
-extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
+struct debris_particle_chunk_s **freedebchunks;
+struct debris_particle_chunk_s **freedebchunksglass;
+DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
 extern i32 freedebchkptr;
-extern i32 freedebchkptrg;
+i32 freedebchkptrg;
 extern struct debris_part_header_s **DmaDebTypes;
 
 i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);

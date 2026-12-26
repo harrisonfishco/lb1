@@ -1654,7 +1654,7 @@ void SetUnk009a7280(int v) { g_unk_009a7280 = v; }
 
 #include <stddef.h>
 // GLOBAL: LEGOBATMAN 0x029ee878
-extern i32 g_unk029ee878;
+i32 g_unk029ee878;
 // GLOBAL: LEGOBATMAN 0x029f1aac
 static i32 *g_unk029f1aac = 0;
 // GLOBAL: LEGOBATMAN 0x029e6510

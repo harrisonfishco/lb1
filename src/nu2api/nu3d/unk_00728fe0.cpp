@@ -739,7 +739,7 @@ extern NuPostFilterGen *g_unk029f3e20;
 extern NuPostFilterGen *g_unk029f3e24;
 extern u32 g_unk029f464c;
 // GLOBAL: LEGOBATMAN 0x029f4654
-extern u32 g_unk029f4654;
+u32 g_unk029f4654;
 void FUN_006e8480();
 
 static __forceinline void ShutdownPostFilter(NuPostFilterGen *filter) {

@@ -426,7 +426,7 @@ i32 TreeInitialised;
 extern f32 zx;
 extern f32 zy;
 extern f32 g_unk029e3c6c;
-extern f32 g_unk029edc9c;
+f32 g_unk029edc9c;
 void NuMtxSetZero(numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x00717af0
@@ -858,7 +858,7 @@ typedef struct NUPORTAL_FRUSTUM { // size 0xa0
   i16 room_id;                    // 0x9e
 } NUPORTAL_FRUSTUM;
 
-extern NUPLANE NuPortalCameraPlane;
+NUPLANE NuPortalCameraPlane;
 
 extern void Unk_006fceb0(void);
 static i32 *NuPortalFrustumCount;

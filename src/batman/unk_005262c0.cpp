@@ -146,9 +146,9 @@ extern "C" void SetAccessibility(u8 restore) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d1374
-extern u32 g_unk009d1374;
+u32 g_unk009d1374;
 // GLOBAL: LEGOBATMAN 0x009d1378
-extern u32 g_unk009d1378;
+u32 g_unk009d1378;
 void NuLanguageSet(int value);
 void NuRegionSet(int value);
 int NuLanguageGet(void);
@@ -363,11 +363,11 @@ extern char PcExecutableFilename[];
 // GLOBAL: LEGOBATMAN 0x009d1354
 extern i32 g_nuWin32Unk009d1354;
 // GLOBAL: LEGOBATMAN 0x009d1334
-extern i32 g_unk009d1334;
+i32 g_unk009d1334;
 // GLOBAL: LEGOBATMAN 0x009d1338
-extern i32 g_unk009d1338;
+i32 g_unk009d1338;
 // GLOBAL: LEGOBATMAN 0x009d133c
-extern i32 g_unk009d133c;
+i32 g_unk009d133c;
 // GLOBAL: LEGOBATMAN 0x0094c0c4
 extern i32 g_unk0094c0c4;
 

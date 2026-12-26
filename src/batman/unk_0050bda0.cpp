@@ -48,8 +48,6 @@ char g_unk009cf404;
 // FUNCTION: LEGOBATMAN 0x0050c0f0
 i32 FUN_0050c0f0() { return g_unk009cf404 != 0; }
 
-extern char g_unk009cf3bc[];
-extern char g_unk009cf3cc;
 i32 NuRand(struct NURAND *rand);
 
 struct Unk50c100Sp {
@@ -83,18 +81,26 @@ GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type, char *name);
 Unk0050db90Tgt *CheckGizAIMessage(void *sys, const char *name, void *msg);
 extern Unk0050db90Tgt *g_unk009ca264;
 extern void *gizaimessagesys;
+// The disco floor. One object: SlumsB_Init clears its 0x3e8 bytes at once, and
+// a store into tile[] makes the original reload count and select.
+struct DiscoFloor {
+  void *area;                 // 0x000
+  Unk50c100Sp dot_off[16];    // 0x004
+  Unk50c100Sp dot_flash[16];  // 0x0c4
+  Unk50c100Sp dot_select[16]; // 0x184
+  Unk50c100Sp dot_finish[16]; // 0x244
+  Unk50c100Sp dot_on[16];     // 0x304
+  char tile[16];              // 0x3c4
+  char count;                 // 0x3d4
+  char state;                 // 0x3d5
+  char select[2];             // 0x3d6
+  f32 timer;                  // 0x3d8
+  char lit;                   // 0x3dc
+  void *message_3e0;          // 0x3e0
+  void *message_3e4;          // 0x3e4
+};
 // GLOBAL: LEGOBATMAN 0x009ceff8
-void *g_9ceff8;
-// GLOBAL: LEGOBATMAN 0x009ceffc
-Unk50c100Sp g_9ceffc[16];
-// GLOBAL: LEGOBATMAN 0x009cf0bc
-Unk50c100Sp g_9cf0bc[16];
-// GLOBAL: LEGOBATMAN 0x009cf17c
-Unk50c100Sp g_9cf17c[16];
-// GLOBAL: LEGOBATMAN 0x009cf23c
-Unk50c100Sp g_9cf23c[16];
-// GLOBAL: LEGOBATMAN 0x009cf2fc
-Unk50c100Sp g_9cf2fc[16];
+DiscoFloor g_disco;
 // GLOBAL: LEGOBATMAN 0x009cee10
 Unk50c100Sp g_9cee10;
 // GLOBAL: LEGOBATMAN 0x009cee1c
@@ -140,49 +146,51 @@ void SlumsB_Init(WORLDINFO_s *world_) {
     g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "DiscoComplete", 0);
   }
   if (g_unk009ca264 != 0 && *(f32 *)((char *)g_unk009ca264 + 0x28) != 1.0f) {
-    memset(&g_9ceff8 + 0, 0, 0x3e8);
+    memset(&g_disco, 0, sizeof(g_disco));
   }
-  g_unk009cf3cc = 0;
+  g_disco.count = 0;
   do {
-    if (g_unk009cf3cc < 9)
-      sprintf(buf, "dot_off_0%d", g_unk009cf3cc + 1);
+    if (g_disco.count < 9)
+      sprintf(buf, "dot_off_0%d", g_disco.count + 1);
     else
-      sprintf(buf, "dot_off_%d", g_unk009cf3cc + 1);
+      sprintf(buf, "dot_off_%d", g_disco.count + 1);
     NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_9ceffc[g_unk009cf3cc], buf, 1);
-    if (g_unk009cf3cc < 9)
-      sprintf(buf, "dot_flash_0%d", g_unk009cf3cc + 1);
+                  (nuhspecial_s *)&g_disco.dot_off[g_disco.count], buf, 1);
+    if (g_disco.count < 9)
+      sprintf(buf, "dot_flash_0%d", g_disco.count + 1);
     else
-      sprintf(buf, "dot_flash_%d", g_unk009cf3cc + 1);
+      sprintf(buf, "dot_flash_%d", g_disco.count + 1);
     NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_9cf0bc[g_unk009cf3cc], buf, 1);
-    if (g_unk009cf3cc < 9)
-      sprintf(buf, "dot_select_0%d", g_unk009cf3cc + 1);
+                  (nuhspecial_s *)&g_disco.dot_flash[g_disco.count], buf, 1);
+    if (g_disco.count < 9)
+      sprintf(buf, "dot_select_0%d", g_disco.count + 1);
     else
-      sprintf(buf, "dot_select_%d", g_unk009cf3cc + 1);
+      sprintf(buf, "dot_select_%d", g_disco.count + 1);
     NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_9cf17c[g_unk009cf3cc], buf, 1);
-    if (g_unk009cf3cc < 9)
-      sprintf(buf, "dot_finish_0%d", g_unk009cf3cc + 1);
+                  (nuhspecial_s *)&g_disco.dot_select[g_disco.count], buf, 1);
+    if (g_disco.count < 9)
+      sprintf(buf, "dot_finish_0%d", g_disco.count + 1);
     else
-      sprintf(buf, "dot_finish_%d", g_unk009cf3cc + 1);
+      sprintf(buf, "dot_finish_%d", g_disco.count + 1);
     NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_9cf23c[g_unk009cf3cc], buf, 1);
-    if (g_unk009cf3cc < 9)
-      sprintf(buf, "dot_on_0%d", g_unk009cf3cc + 1);
+                  (nuhspecial_s *)&g_disco.dot_finish[g_disco.count], buf, 1);
+    if (g_disco.count < 9)
+      sprintf(buf, "dot_on_0%d", g_disco.count + 1);
     else
-      sprintf(buf, "dot_on_%d", g_unk009cf3cc + 1);
+      sprintf(buf, "dot_on_%d", g_disco.count + 1);
     NuSpecialFind((nugscn_s *)world->scene,
-                  (nuhspecial_s *)&g_9cf2fc[g_unk009cf3cc], buf, 1);
-    if (!NuSpecialExistsFn((nuhspecial_s *)&g_9ceffc[g_unk009cf3cc]) ||
-        !NuSpecialExistsFn((nuhspecial_s *)&g_9cf0bc[g_unk009cf3cc]) ||
-        !NuSpecialExistsFn((nuhspecial_s *)&g_9cf17c[g_unk009cf3cc]) ||
-        !NuSpecialExistsFn((nuhspecial_s *)&g_9cf23c[g_unk009cf3cc])) {
+                  (nuhspecial_s *)&g_disco.dot_on[g_disco.count], buf, 1);
+    if (!NuSpecialExistsFn((nuhspecial_s *)&g_disco.dot_off[g_disco.count]) ||
+        !NuSpecialExistsFn((nuhspecial_s *)&g_disco.dot_flash[g_disco.count]) ||
+        !NuSpecialExistsFn(
+            (nuhspecial_s *)&g_disco.dot_select[g_disco.count]) ||
+        !NuSpecialExistsFn(
+            (nuhspecial_s *)&g_disco.dot_finish[g_disco.count])) {
       break;
     }
-    g_unk009cf3cc++;
-  } while (g_unk009cf3cc < 16);
-  g_9ceff8 = (void *)AISysFindArea(world->ai_sys, "DISCO");
+    g_disco.count++;
+  } while (g_disco.count < 16);
+  g_disco.area = (void *)AISysFindArea(world->ai_sys, "DISCO");
   NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cee10,
                 "walllights1", 1);
   NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cee1c,
@@ -220,18 +228,6 @@ void SlumsB_Init(WORLDINFO_s *world_) {
   g_9cedb8 = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x009cf3cd
-extern char g_unk009cf3cd;
-// GLOBAL: LEGOBATMAN 0x009cf3ce
-extern char g_unk009cf3ce[2];
-// GLOBAL: LEGOBATMAN 0x009cf3d0
-extern f32 g_unk009cf3d0;
-// GLOBAL: LEGOBATMAN 0x009cf3d4
-char g_unk009cf3d4;
-// GLOBAL: LEGOBATMAN 0x009cf3d8
-void *g_unk009cf3d8;
-// GLOBAL: LEGOBATMAN 0x009cf3dc
-void *g_unk009cf3dc;
 // GLOBAL: LEGOBATMAN 0x009cf3f8
 i16 g_unk009cf3f8;
 // GLOBAL: LEGOBATMAN 0x009cf3fa
@@ -278,28 +274,26 @@ void SlumsB_Reset(WORLDINFO_s *world_) {
   if (g_unk009ca264 != 0 && *(f32 *)((char *)g_unk009ca264 + 0x28) == 1.0f) {
     return;
   }
-  memset(g_unk009cf3bc, 0, 16);
-  g_unk009cf3cd = 0;
-  g_unk009cf3ce[0] = -1;
-  g_unk009cf3ce[1] = -1;
-  g_unk009cf3d0 = 0.0f;
-  g_unk009cf3d4 = 0;
+  memset(g_disco.tile, 0, 16);
+  g_disco.state = 0;
+  g_disco.select[0] = -1;
+  g_disco.select[1] = -1;
+  g_disco.timer = 0.0f;
+  g_disco.lit = 0;
   g_unk009cf3fa = 0;
   g_unk009cf3fe = 0;
   g_unk009cf3fc = 0;
   g_unk009cf400 = 0;
   g_unk009cf3f8 = -1;
   g_unk009cf404 = 0;
-  // The dot tables are contiguous: off (0x9ceffc), flash (0x9cf0bc), then the
-  // finish table (0x9cf23c).
-  for (i = 0; i < g_unk009cf3cc; i++) {
-    NuSpecialSetVisibility(&g_9cf0bc[i - 16], 1);
-    NuSpecialSetVisibility(&g_9cf0bc[i], 0);
-    NuSpecialSetVisibility(&g_9cf0bc[i + 32], 0);
+  for (i = 0; i < g_disco.count; i++) {
+    NuSpecialSetVisibility(&g_disco.dot_off[i], 1);
+    NuSpecialSetVisibility(&g_disco.dot_flash[i], 0);
+    NuSpecialSetVisibility(&g_disco.dot_finish[i], 0);
   }
-  g_unk009cf3d8 = ((Unk00663810Fn)SetGizAIMessageValue)(
+  g_disco.message_3e0 = ((Unk00663810Fn)SetGizAIMessageValue)(
       (GIZAIMESSAGESYS_s *)gizaimessagesys, "NextDiscoTile", 0.0f, 0);
-  g_unk009cf3dc = ((Unk00663810Fn)SetGizAIMessageValue)(
+  g_disco.message_3e4 = ((Unk00663810Fn)SetGizAIMessageValue)(
       (GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete", 0.0f, 0);
   for (i = 0; i < 3; i++) {
     NuSpecialSetVisibility(&g_9cef1c[i], 0);
@@ -321,8 +315,8 @@ static i32 PickNextDiscoTile(i32 value, i32 exclude) {
   i32 list[16];
   i32 count = 0;
   i32 i;
-  for (i = 0; i < g_unk009cf3cc; i++) {
-    if (i != exclude && g_unk009cf3bc[i] == value) {
+  for (i = 0; i < g_disco.count; i++) {
+    if (i != exclude && g_disco.tile[i] == value) {
       list[count++] = i;
     }
   }
@@ -349,25 +343,22 @@ void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 visible,
                         i32 b);
 // GLOBAL: LEGOBATMAN 0x009cf402
 i16 g_unk009cf402;
-// GLOBAL: LEGOBATMAN 0x009cf3d4
-extern char g_unk009cf3d4;
 
 // FUNCTION: LEGOBATMAN 0x0050c940
 // compare saga-pc legogame/episodeII.cpp KaminoDiscoUpdateVisuals
 static void SlumsB_Update(WORLDINFO_s *world_) {
   Unk50c100World *world = (Unk50c100World *)world_;
   i32 i;
-  // The five 16-entry special tables are contiguous from g_9ceffc.
-  for (i = 0; i < g_unk009cf3cc; i++) {
+  for (i = 0; i < g_disco.count; i++) {
     i32 bit = 1 << i;
-    NuSpecialSetVisibility(&g_9cf0bc[i - 16], 0);
-    NuSpecialSetVisibility(&g_9cf0bc[i], 0);
-    NuSpecialSetVisibility(&g_9cf0bc[i + 16], 0);
-    NuSpecialSetVisibility(&g_9cf0bc[i + 48], 0);
-    NuSpecialSetVisibility(&g_9cf0bc[i + 32], 0);
+    NuSpecialSetVisibility(&g_disco.dot_off[i], 0);
+    NuSpecialSetVisibility(&g_disco.dot_flash[i], 0);
+    NuSpecialSetVisibility(&g_disco.dot_select[i], 0);
+    NuSpecialSetVisibility(&g_disco.dot_on[i], 0);
+    NuSpecialSetVisibility(&g_disco.dot_finish[i], 0);
     if (bit & g_unk009cf402) {
       PlaySfx("Puzzle_Simon_Light", (nuvec_s *)&NuSpecialGetDrawMtx(
-                                        (Unk0050d330Sp *)&g_9cf0bc[i + 32])
+                                        (Unk0050d330Sp *)&g_disco.dot_finish[i])
                                         ->m[12]);
     }
   }
@@ -387,10 +378,10 @@ static void SlumsB_Update(WORLDINFO_s *world_) {
     NuSpecialSetVisibility(&g_9cedc8, 1);
     NuSpecialSetVisibility(&g_9cef40, 0);
     NuSpecialSetVisibility(&g_9cf3e0, 1);
-    if (g_unk009cf3d4 == 0) {
+    if (g_disco.lit == 0) {
       PlaySfx("Kam_DiscoFloorPanelDone",
-              NuSpecialGetDrawPos((nuhspecial_s *)&g_9ceffc[i]));
-      g_unk009cf3d4 = 1;
+              NuSpecialGetDrawPos((nuhspecial_s *)&g_disco.dot_off[i]));
+      g_disco.lit = 1;
     }
   } else {
     for (i = 0; i < 3; i++) {
@@ -441,18 +432,6 @@ struct Unk0050cc30AiSys {
   Unk0050cc30Obj *p169c; // 0x169c
 };
 
-// The disco floor state is one object: a store into tile[] makes the original
-// reload the count and the selection.
-struct Unk009cf3bc {
-  char tile[16];  // 0x9cf3bc
-  char count;     // 0x9cf3cc
-  char state;     // 0x9cf3cd
-  char select[2]; // 0x9cf3ce
-  f32 timer;      // 0x9cf3d0
-};
-// GLOBAL: LEGOBATMAN 0x009cf3bc
-extern Unk009cf3bc g_disco009cf3bc;
-
 // Both callers in the original test ai->p1698's mask, whichever slot they
 // checked first.
 static __forceinline i32 Unk0050cc30AreaSeen(WORLDINFO_s *world_, void *area) {
@@ -472,29 +451,28 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
   i32 on[2];
   g_unk009cf402 = 0;
   SetGizAIMessageValue((GIZAIMESSAGESYS_s *)gizaimessagesys, "NextDiscoTile",
-                       0.0f, (GIZAIMESSAGE_s *)g_unk009cf3d8);
+                       0.0f, (GIZAIMESSAGE_s *)g_disco.message_3e0);
   SetGizAIMessageValue((GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete",
-                       0.0f, (GIZAIMESSAGE_s *)g_unk009cf3dc);
-  switch (g_disco009cf3bc.state) {
+                       0.0f, (GIZAIMESSAGE_s *)g_disco.message_3e4);
+  switch (g_disco.state) {
   case 2:
     SetGizAIMessageValue((GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete",
-                         1.0f, (GIZAIMESSAGE_s *)g_unk009cf3dc);
+                         1.0f, (GIZAIMESSAGE_s *)g_disco.message_3e4);
     g_unk009cf404 = 1;
-    for (i = 0; i < g_disco009cf3bc.count; i++) {
-      g_disco009cf3bc.tile[i] = 4;
+    for (i = 0; i < g_disco.count; i++) {
+      g_disco.tile[i] = 4;
     }
-    g_disco009cf3bc.timer = g_disco009cf3bc.timer + FRAMETIME;
+    g_disco.timer = g_disco.timer + FRAMETIME;
     break;
   case 1:
     tile = -1;
     for (i = 0; i < 2; i++) {
-      i32 old = g_disco009cf3bc.tile[g_disco009cf3bc.select[i]];
-      g_disco009cf3bc.tile[g_disco009cf3bc.select[i]] = 1;
+      i32 old = g_disco.tile[g_disco.select[i]];
+      g_disco.tile[g_disco.select[i]] = 1;
       on[i] = 0;
-      if ((u8)g_disco009cf3bc.select[0] != 0xff &&
-          (u8)g_disco009cf3bc.select[1] != 0xff) {
+      if ((u8)g_disco.select[0] != 0xff && (u8)g_disco.select[1] != 0xff) {
         pos = NuSpecialGetPos(
-            (nuhspecial_s *)&g_9cf0bc[g_disco009cf3bc.select[i]]);
+            (nuhspecial_s *)&g_disco.dot_flash[g_disco.select[i]]);
       }
       for (i32 j = 0; j < 8; j++) {
         GameObject_s *obj = Player[j];
@@ -506,44 +484,43 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
           f32 dist = dx * dx + dy * dy + dz * dz;
           if (dist < g_unk00945830 * g_unk00945830) {
             on[i] = 1;
-            g_disco009cf3bc.tile[g_disco009cf3bc.select[i]] = 2;
+            g_disco.tile[g_disco.select[i]] = 2;
             if (obj == player) {
-              tile = g_disco009cf3bc.select[i];
+              tile = g_disco.select[i];
             }
             break;
           }
         }
       }
-      if (old != g_disco009cf3bc.tile[g_disco009cf3bc.select[i]] &&
-          g_disco009cf3bc.tile[g_disco009cf3bc.select[i]] == 2) {
-        g_unk009cf402 |= 1 << g_disco009cf3bc.select[i];
+      if (old != g_disco.tile[g_disco.select[i]] &&
+          g_disco.tile[g_disco.select[i]] == 2) {
+        g_unk009cf402 |= 1 << g_disco.select[i];
       }
     }
     if (on[0] != 0 && on[1] != 0) {
-      g_disco009cf3bc.timer = 0.0f;
-      g_disco009cf3bc.tile[g_disco009cf3bc.select[0]] = 3;
-      g_disco009cf3bc.tile[g_disco009cf3bc.select[1]] = 3;
-      g_disco009cf3bc.select[0] = PickNextDiscoTile(0, -1);
-      g_disco009cf3bc.select[1] =
-          PickNextDiscoTile(0, g_disco009cf3bc.select[0]);
-      if (g_disco009cf3bc.select[0] != -1 && g_disco009cf3bc.select[1] != -1) {
-        g_disco009cf3bc.tile[g_disco009cf3bc.select[0]] = 1;
-        g_disco009cf3bc.tile[g_disco009cf3bc.select[1]] = 1;
+      g_disco.timer = 0.0f;
+      g_disco.tile[g_disco.select[0]] = 3;
+      g_disco.tile[g_disco.select[1]] = 3;
+      g_disco.select[0] = PickNextDiscoTile(0, -1);
+      g_disco.select[1] = PickNextDiscoTile(0, g_disco.select[0]);
+      if (g_disco.select[0] != -1 && g_disco.select[1] != -1) {
+        g_disco.tile[g_disco.select[0]] = 1;
+        g_disco.tile[g_disco.select[1]] = 1;
       } else {
-        g_disco009cf3bc.state = 2;
-        for (i = 0; i < g_disco009cf3bc.count; i++) {
-          g_disco009cf3bc.tile[i] = 0;
+        g_disco.state = 2;
+        for (i = 0; i < g_disco.count; i++) {
+          g_disco.tile[i] = 0;
         }
       }
       break;
     }
-    g_disco009cf3bc.timer = g_disco009cf3bc.timer + FRAMETIME;
-    if (g_disco009cf3bc.timer > g_unk0094582c) {
-      g_disco009cf3bc.timer = 0.0f;
+    g_disco.timer = g_disco.timer + FRAMETIME;
+    if (g_disco.timer > g_unk0094582c) {
+      g_disco.timer = 0.0f;
       for (i = 0; i < 2; i++) {
         i32 r = PickNextDiscoTile(3, -1);
         if (r != -1) {
-          g_disco009cf3bc.tile[r] = 0;
+          g_disco.tile[r] = 0;
         }
       }
     }
@@ -553,16 +530,14 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
         other = Player[1];
       }
       if (other != 0) {
-        if (tile == g_disco009cf3bc.select[0]) {
+        if (tile == g_disco.select[0]) {
           SetGizAIMessageValue((GIZAIMESSAGESYS_s *)gizaimessagesys,
-                               "NextDiscoTile",
-                               (f32)(g_disco009cf3bc.select[1] + 1),
-                               (GIZAIMESSAGE_s *)g_unk009cf3d8);
-        } else if (tile == g_disco009cf3bc.select[1]) {
+                               "NextDiscoTile", (f32)(g_disco.select[1] + 1),
+                               (GIZAIMESSAGE_s *)g_disco.message_3e0);
+        } else if (tile == g_disco.select[1]) {
           SetGizAIMessageValue((GIZAIMESSAGESYS_s *)gizaimessagesys,
-                               "NextDiscoTile",
-                               (f32)(g_disco009cf3bc.select[0] + 1),
-                               (GIZAIMESSAGE_s *)g_unk009cf3d8);
+                               "NextDiscoTile", (f32)(g_disco.select[0] + 1),
+                               (GIZAIMESSAGE_s *)g_disco.message_3e0);
         }
       }
     }
@@ -573,20 +548,18 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
         IsByte71Two((Byte71View *)g_9c9fc8)) {
       if ((((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p1698 !=
                0 &&
-           Unk0050cc30AreaSeen(world_, g_9ceff8)) ||
+           Unk0050cc30AreaSeen(world_, g_disco.area)) ||
           (((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p169c !=
                0 &&
-           Unk0050cc30AreaSeen(world_, g_9ceff8))) {
-        g_disco009cf3bc.timer = 0.0f;
+           Unk0050cc30AreaSeen(world_, g_disco.area))) {
+        g_disco.timer = 0.0f;
         g_unk009cf404 = 0;
-        g_disco009cf3bc.state = 1;
-        g_disco009cf3bc.select[0] = PickNextDiscoTile(0, -1);
-        g_disco009cf3bc.select[1] =
-            PickNextDiscoTile(0, g_disco009cf3bc.select[0]);
-        if (g_disco009cf3bc.select[0] != -1 &&
-            g_disco009cf3bc.select[1] != -1) {
-          g_disco009cf3bc.tile[g_disco009cf3bc.select[0]] = 1;
-          g_disco009cf3bc.tile[g_disco009cf3bc.select[1]] = 1;
+        g_disco.state = 1;
+        g_disco.select[0] = PickNextDiscoTile(0, -1);
+        g_disco.select[1] = PickNextDiscoTile(0, g_disco.select[0]);
+        if (g_disco.select[0] != -1 && g_disco.select[1] != -1) {
+          g_disco.tile[g_disco.select[0]] = 1;
+          g_disco.tile[g_disco.select[1]] = 1;
         }
       }
     }
@@ -597,8 +570,8 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
   g_unk009cf3fa = 0;
   g_unk009cf3fc = 0;
   g_unk009cf3fe = 0;
-  for (i = 0; i < g_disco009cf3bc.count; i++) {
-    switch (g_disco009cf3bc.tile[i]) {
+  for (i = 0; i < g_disco.count; i++) {
+    switch (g_disco.tile[i]) {
     case 0:
       g_unk009cf3f8 |= 1 << i;
       break;
@@ -628,9 +601,9 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x0050d330
 void FUN_0050d330(void) {
-  // The five 16-entry special tables are contiguous from g_9ceffc.
-  Unk0050d330Sp(*sp)[16] = (Unk0050d330Sp(*)[16])g_9ceffc;
-  for (i32 i = 0; i < g_unk009cf3cc; i++) {
+  // The five 16-entry special tables are contiguous from dot_off.
+  Unk0050d330Sp(*sp)[16] = (Unk0050d330Sp(*)[16])g_disco.dot_off;
+  for (i32 i = 0; i < g_disco.count; i++) {
     Unk0050d330Mtx m = *NuSpecialGetDrawMtx(&sp[3][i]);
     i32 bit = 1 << i;
     if (bit & g_unk009cf3fe) {

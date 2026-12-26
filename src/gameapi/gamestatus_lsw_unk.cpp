@@ -708,7 +708,7 @@ extern f32 g_unk00a96040;
 extern f32 g_unk00a95fd0;
 extern i32 g_unk00ab0854;
 extern u8 *MissionSys;
-extern u8 *g_unk00acd7fc;
+u8 *g_unk00acd7fc;
 extern u32 g_unk00ab08d4, g_unk00ab08d8, g_unk00ab08dc, g_unk00ab08e0;
 extern u32 g_unk00ab08e4, g_unk00ab08e8, g_unk00ab08ec, g_unk00ab08f0;
 extern u32 g_unk00ab08f4;
@@ -734,10 +734,10 @@ extern i32 g_unk00aca420;
 extern i32 hub_from_superstory;
 extern i32 hub_startoutsidebonusdoor_area;
 i32 g_unk00ad12b4;
-extern u8 *g_unk00ad1164;
+u8 *g_unk00ad1164;
 i32 g_unk00ad15ac;
-extern u8 *g_unk00ad1160;
-extern u8 *g_unk00ad115c;
+u8 *g_unk00ad1160;
+u8 *g_unk00ad115c;
 // GLOBAL: LEGOBATMAN 0x00ad1a0c
 i16 *g_unk00ad1a0c;
 i32 g_unk00ad1270;
@@ -2271,13 +2271,13 @@ extern u32 g_unk00ab087c;
 // GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
 // GLOBAL: LEGOBATMAN 0x00aca570
-extern i32 g_unk00aca570;
+i32 g_unk00aca570;
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern StatusLevel64 *g_unk00aca89c_level;
 // GLOBAL: LEGOBATMAN 0x00aca8c0
 extern LEVELDATA_s *CREDITS_LDATA;
 // GLOBAL: LEGOBATMAN 0x00acb6e0
-extern LEVELDATA_s *g_unk00acb6e0;
+LEVELDATA_s *g_unk00acb6e0;
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 LEVELDATA_s *Area_FindNextPlayLevel(i32 level);
 void NeedScreenGrab(i32 needed);

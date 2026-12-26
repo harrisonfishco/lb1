@@ -111,7 +111,7 @@ struct PickV {
   PickV1 *a;
   PickV2 *b;
 };
-extern i32 g_unk00acd810;
+i32 g_unk00acd810;
 // FUNCTION: LEGOBATMAN 0x006338d0
 i32 FUN_006338d0(PickV *o) {
   if (o->a->flags & 0x80000)

@@ -68,7 +68,7 @@ extern u8 g_unk00aca830;
 // GLOBAL: LEGOBATMAN 0x00aca850
 extern f32 g_unk00aca850;
 // GLOBAL: LEGOBATMAN 0x00acad78
-i32 g_unk00acad78;
+extern i32 g_unk00acad78;
 
 // GLOBAL: LEGOBATMAN 0x009c59d0
 extern u8 *g_unk009c59d0; // the current character settings (0x78 bytes)
@@ -1651,7 +1651,7 @@ extern Hold00612dd0 g_unk00acae30[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 HubMissionActive0;
 // GLOBAL: LEGOBATMAN 0x00acadac
-i32 g_unk00acadac;
+extern i32 g_unk00acadac;
 f32 NuFmod(f32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x00611d20

@@ -555,7 +555,7 @@ struct DebCollEntry {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a28c8c
-extern u32 debris_trash_space;
+u32 debris_trash_space;
 // GLOBAL: LEGOBATMAN 0x00a28c94
 i32 debris_setup_called;
 // GLOBAL: LEGOBATMAN 0x00a28c98
@@ -610,7 +610,7 @@ extern debris_particle_chunk_s **freedebchunks;
 
 void NuRegisterEndFrameCallBackFn(void (*callback)(void));
 void DebrisProcessTimeSlip(void);
-extern u32 debris_trash_size;
+u32 debris_trash_size;
 i32 freedebchkptr;
 extern i32 freedebchkptrg;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];

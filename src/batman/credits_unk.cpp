@@ -244,7 +244,7 @@ extern Unk4a6580Cdata *g_unk00acb81c;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern Unk4a6580Gc *g_unk00acb82c;
 // GLOBAL: LEGOBATMAN 0x00acb834
-extern u32 g_unk00acb834;
+u32 g_unk00acb834;
 // GLOBAL: LEGOBATMAN 0x009363ac
 extern EXTRAMODEL_s *g_unk009363ac;
 // GLOBAL: LEGOBATMAN 0x009c591c
@@ -509,7 +509,7 @@ i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 extern nuhspecial_s g_unk009ca300[];
 extern f32 g_unk009ca25c;
-extern f32 g_unk009ca260;
+f32 g_unk009ca260;
 extern f32 FRAMETIME;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 GetMenuID();
@@ -1044,7 +1044,7 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
 extern i32 HIGHGAMEOBJECT;
 extern char *g_unk00ab364c;
 extern i32 g_unk009629c4;
-extern i32 g_unk00aca34c;
+i32 g_unk00aca34c;
 extern void *vehicle_scene;
 extern nugscn_s *area_scene;
 extern void *big_icon_scene;
@@ -1835,7 +1835,9 @@ extern i32 g_unk00aca440, g_unk00aca444, g_unk00aca448, g_unk00aca44c;
 i32 g_unk00aca454;
 i32 g_unk00aca458;
 extern i32 g_unk00aca450;
-extern i32 g_unk00ab0854, g_unk00ab086c, g_unk00acb068;
+i32 g_unk00ab0854;
+i32 g_unk00ab086c;
+extern i32 g_unk00acb068;
 
 // FUNCTION: LEGOBATMAN 0x004a7ad0
 void FUN_004a7ad0(void) {
@@ -2230,7 +2232,7 @@ extern LEVELDATA_s *STATUS_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
 extern LEVELDATA_s *BatcaveLevels[6];
 extern LEVELDATA_s *BatcaveLevelE;
-extern LEVELDATA_s *BatcaveLevelA;
+LEVELDATA_s *BatcaveLevelA;
 extern LEVELDATA_s *Chapter1IntroALevel;
 extern LEVELDATA_s *GothamStreetsIntroLevel;
 extern LEVELDATA_s *LDataList;
@@ -3510,8 +3512,8 @@ extern Unk14 g_unk00ab3660[8];
 extern TIMER g_unk00a96040;
 extern TIMER g_unk00a95fd0;
 extern f32 g_unk009cb090;
-extern i32 g_unk00ab0840, g_unk00ab0844, g_unk00ab0878, g_unk00ab087c,
-    g_unk00ab0870;
+i32 g_unk00ab0870;
+extern i32 g_unk00ab0840, g_unk00ab0844, g_unk00ab0878, g_unk00ab087c;
 extern i32 g_unk00acaff8;
 extern f32 g_unk00ac9fe8;
 extern i32 g_unk00ac9fec, g_unk009c6234, g_unk009c6238, g_unk00aca8c8;

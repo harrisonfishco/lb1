@@ -1017,7 +1017,7 @@ extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x009cb0b0
-extern i32 g_unk009cb0b0;
+i32 g_unk009cb0b0;
 // GLOBAL: LEGOBATMAN 0x00942e4c
 extern f32 CombatReactionHorizontalScale;
 // GLOBAL: LEGOBATMAN 0x00942e50
@@ -1025,11 +1025,11 @@ extern f32 CombatReactionVerticalScale;
 // GLOBAL: LEGOBATMAN 0x00ab0854
 extern i32 g_unk00ab0854;
 // GLOBAL: LEGOBATMAN 0x00ab0874
-extern f32 BuildUpScale;
+f32 BuildUpScale;
 // GLOBAL: LEGOBATMAN 0x00ab0848
 extern f32 DrawBuildUpTime;
 // GLOBAL: LEGOBATMAN 0x00ab0850
-extern f32 builduptime;
+f32 builduptime;
 // GLOBAL: LEGOBATMAN 0x00937030
 extern CHEAT_s g_937030;
 // GLOBAL: LEGOBATMAN 0x00936e3c
@@ -2189,9 +2189,9 @@ struct UgoObj {
   u8 pad47[0x1648 - 0x162c];
 };
 // GLOBAL: LEGOBATMAN 0x009ce749
-extern i8 g_unk009ce749;
+i8 g_unk009ce749;
 // GLOBAL: LEGOBATMAN 0x009ce74a
-extern i8 g_unk009ce74a;
+i8 g_unk009ce74a;
 // GLOBAL: LEGOBATMAN 0x00ab3708
 extern f32 g_unk00ab3708;
 // GLOBAL: LEGOBATMAN 0x00ab370c
@@ -2244,10 +2244,10 @@ extern char *g_unk00936e70;
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x0093ae60
 f32 g_unk0093ae60 = 0.7f;
-extern GameObject_s *g_unk009c9f58;
-extern GameObject_s *g_unk009c9f5c;
-extern f32 g_unk009c9f60;
-extern i32 g_unk009c9f64;
+GameObject_s *g_unk009c9f58;
+GameObject_s *g_unk009c9f5c;
+f32 g_unk009c9f60;
+i32 g_unk009c9f64;
 extern u8 g_unk00960694[][3];
 extern u8 *MissionSys;
 extern f32 FRAMETIME;
@@ -3089,7 +3089,7 @@ void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab07f4
-extern GIZMOTYPES *gizmotypes;
+GIZMOTYPES *gizmotypes;
 
 typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 
@@ -5989,7 +5989,7 @@ public:
 
 struct vufnt_s;
 typedef struct vufnt_s VUFNT;
-extern VUFNT *InteractiveDisplayQFont3DZ;
+VUFNT *InteractiveDisplayQFont3DZ;
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
 

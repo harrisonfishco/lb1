@@ -193,13 +193,13 @@ void FUN_00799340();
 // GLOBAL: LEGOBATMAN 0x02a125d8
 extern i32 g_unk02a125d8;
 // GLOBAL: LEGOBATMAN 0x02a125dc
-extern i32 g_unk02a125dc;
+i32 g_unk02a125dc;
 // GLOBAL: LEGOBATMAN 0x02a125e0
-extern i32 g_unk02a125e0;
+i32 g_unk02a125e0;
 // GLOBAL: LEGOBATMAN 0x02a125e4
-extern i32 g_unk02a125e4;
+i32 g_unk02a125e4;
 // GLOBAL: LEGOBATMAN 0x02a125e8
-extern i32 g_unk02a125e8;
+i32 g_unk02a125e8;
 // GLOBAL: LEGOBATMAN 0x02a125ec
 i32 g_unk02a125ec;
 // GLOBAL: LEGOBATMAN 0x02a125f0
@@ -209,7 +209,7 @@ i32 g_unk02a125f4;
 // GLOBAL: LEGOBATMAN 0x02a125f8
 i32 g_unk02a125f8;
 // GLOBAL: LEGOBATMAN 0x02a12604
-extern i32 g_unk02a12604;
+i32 g_unk02a12604;
 
 struct Unk_0079d770_s {
   i32 field_00; // 0x0

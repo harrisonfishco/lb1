@@ -4822,19 +4822,19 @@ extern numtx_s g_unk00ad7490;
 // GLOBAL: LEGOBATMAN 0x00ad7510
 nuvec_s g_unk00ad7510;
 // GLOBAL: LEGOBATMAN 0x00ad7554
-extern u8 g_unk00ad7554;
+u8 g_unk00ad7554;
 // GLOBAL: LEGOBATMAN 0x00ad7555
 extern u8 g_unk00ad7555;
 // GLOBAL: LEGOBATMAN 0x00ad7556
-extern u8 g_unk00ad7556;
+u8 g_unk00ad7556;
 // GLOBAL: LEGOBATMAN 0x00ad7558
-extern i32 g_unk00ad7558;
+i32 g_unk00ad7558;
 // GLOBAL: LEGOBATMAN 0x00ad755c
-extern f32 g_unk00ad755c;
+f32 g_unk00ad755c;
 // GLOBAL: LEGOBATMAN 0x00ad7560
-extern f32 g_unk00ad7560;
+f32 g_unk00ad7560;
 // GLOBAL: LEGOBATMAN 0x00ad7568
-extern f32 g_unk00ad7568;
+f32 g_unk00ad7568;
 // GLOBAL: LEGOBATMAN 0x00ad756c
 extern i32 g_cut_ad756c;
 

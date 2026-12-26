@@ -26,9 +26,9 @@ f32 memcard_saveresult_delay;
 // GLOBAL: LEGOBATMAN 0x00ad7398
 f32 memcard_autosavepredelay;
 // GLOBAL: LEGOBATMAN 0x00ad739c
-extern f32 memcard_autosavepostdelay;
+f32 memcard_autosavepostdelay;
 // GLOBAL: LEGOBATMAN 0x00ad73a0
-extern i32 memcard_autosaveinprogress;
+i32 memcard_autosaveinprogress;
 // GLOBAL: LEGOBATMAN 0x00ad73d8
 f32 memcard_formatmessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73ec
@@ -54,15 +54,15 @@ i32 saveload_autosavedisabled;
 // GLOBAL: LEGOBATMAN 0x00ad7394
 i32 memcard_autosavestarted;
 // GLOBAL: LEGOBATMAN 0x00ad738c
-extern i32 memcard_savefailed;
+i32 memcard_savefailed;
 // GLOBAL: LEGOBATMAN 0x00ad7390
-extern i32 memcard_autosaveneeded;
+i32 memcard_autosaveneeded;
 // GLOBAL: LEGOBATMAN 0x00ad73a4
-extern i32 memcard_autosavedisabled;
+i32 memcard_autosavedisabled;
 // GLOBAL: LEGOBATMAN 0x00ad7374
 extern i32 memcard_loadneeded;
 // GLOBAL: LEGOBATMAN 0x00ad341c
-extern i32 saveload_status;
+i32 saveload_status;
 // GLOBAL: LEGOBATMAN 0x00969018
 extern i32 saveload_cardformatted;
 // GLOBAL: LEGOBATMAN 0x00ad7368
@@ -82,19 +82,19 @@ extern i32 MenuLoadOccurred;
 // GLOBAL: LEGOBATMAN 0x00ad7384
 extern i32 memcard_saveneeded;
 // GLOBAL: LEGOBATMAN 0x00ad7388
-extern i32 memcard_savestarted;
+i32 memcard_savestarted;
 // GLOBAL: LEGOBATMAN 0x00ad73a8
-extern i32 memcard_deleteneeded;
+i32 memcard_deleteneeded;
 // GLOBAL: LEGOBATMAN 0x00ad73ac
-extern i32 memcard_deletestarted;
+i32 memcard_deletestarted;
 // GLOBAL: LEGOBATMAN 0x00ad73b0
-extern i32 memcard_deletefailed;
+i32 memcard_deletefailed;
 // GLOBAL: LEGOBATMAN 0x00ad73b4
-extern i32 memcard_formatme;
+i32 memcard_formatme;
 // GLOBAL: LEGOBATMAN 0x00ad73b8
-extern i32 memcard_formatting;
+i32 memcard_formatting;
 // GLOBAL: LEGOBATMAN 0x00ad73bc
-extern i32 memcard_formatfailed;
+i32 memcard_formatfailed;
 // GLOBAL: LEGOBATMAN 0x00ad72d4
 extern i32 MenuSaveOccurred;
 // GLOBAL: LEGOBATMAN 0x00ad7430
@@ -3620,7 +3620,7 @@ struct DisplayMode006c80d0 {
 // GLOBAL: LEGOBATMAN 0x009d0eec
 extern DisplayMode006c80d0 *g_unk009d0eec;
 // GLOBAL: LEGOBATMAN 0x009d0f38
-i32 g_unk009d0f38;
+extern i32 g_unk009d0f38;
 // GLOBAL: LEGOBATMAN 0x00ad7300
 extern f32 MenuAlpha;
 

@@ -209,9 +209,9 @@ extern i32 g_unk00ad31bc;
 // GLOBAL: LEGOBATMAN 0x0094d3a0
 extern i32 g_unk0094d3a0;
 // GLOBAL: LEGOBATMAN 0x009d1360
-extern i32 g_pcClientX;
+i32 g_pcClientX;
 // GLOBAL: LEGOBATMAN 0x009d1364
-extern i32 g_pcClientY;
+i32 g_pcClientY;
 // GLOBAL: LEGOBATMAN 0x0094d3c0
 extern u32 g_unk0094d3c0;
 // GLOBAL: LEGOBATMAN 0x0094d3c4

@@ -13,13 +13,13 @@ void Unk_InlineUser_004db8b0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include <string.h>
 
-extern i32 LevelHackDataSize;
+i32 LevelHackDataSize;
 
 f32 LevelHackSendTimer;
 
-extern void *LevelHackData;
+void *LevelHackData;
 
-extern void *OldLevelHackData;
+void *OldLevelHackData;
 
 // FUNCTION: LEGOBATMAN 0x004db8e0
 void Unk_004db8e0(void) {}

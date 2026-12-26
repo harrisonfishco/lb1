@@ -48,7 +48,7 @@ void Unk_005ed9a0(char *fmt, ...) {
     *fmt = 0;
 }
 // GLOBAL: LEGOBATMAN 0x00aca8f8
-extern i32 g_unk00aca8f8;
+i32 g_unk00aca8f8;
 
 struct Unk5edb40Type {
   char pad0[0x30];
@@ -6070,7 +6070,7 @@ extern f32 HudCoinAdjustY;
 // GLOBAL: LEGOBATMAN 0x009631d4
 extern i32 g_unk009631d4;
 // GLOBAL: LEGOBATMAN 0x00acd9c4
-extern f32 g_unk00acd9c4[2];
+f32 g_unk00acd9c4[2];
 
 // FUNCTION: LEGOBATMAN 0x00635e30
 void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
@@ -6940,7 +6940,7 @@ i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // GLOBAL: LEGOBATMAN 0x00ace08c
-extern i32 WeaponInOut_NoAIJediSfx;
+i32 WeaponInOut_NoAIJediSfx;
 
 static __forceinline void FastWeaponOutSfx(GameObject_s *object) {
   if (object->weapon_scale_state == 1)
