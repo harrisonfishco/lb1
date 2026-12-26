@@ -19,6 +19,7 @@
 # built by CI on push to main (.github/workflows/progress.yml).
 # Install once with `make hooks`. Emergency bypass: git commit --no-verify.
 set -euo pipefail
+[ $# -eq 0 ] || { sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
 
 # need the devshell (lief/pefile/capstone, clang-format, wibo, VC8 env)

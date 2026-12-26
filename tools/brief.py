@@ -4,8 +4,9 @@
     tools/brief.py ADDR...       one function: name and how sure, size, state,
                                  likely file, saga-pc / saga bodies, calls / called by,
                                  globals, brain/ notes      (make brief FUNC=)
-    tools/brief.py --next [N]    the N todo functions most ready to match, and
-                                 why; what the rest wait on  (make next)
+    tools/brief.py --next [N]    the N todo functions and stubs most ready to
+                                 match, and why; what the rest wait on; with
+                                 nothing left to match, what is next  (make next)
         --played                 only those a play session reached (play/logs/,
                                  from make hybrid and make playtest), unnamed
                                  ones too, with the level  (make next PLAYED=1)
@@ -40,6 +41,16 @@ def thunk_rule(man=None):
     inline or a library function aside)."""
     out = {t for a, (_, relocs, _) in (man or manifest()[0]).items() if ILT[0] <= a < ILT[1] for t in relocs}
     return frozenset(out), max(out)
+
+
+def done(funcs, lib, state):
+    """What to say when no game function is left to match, else None."""
+    if any(a not in lib and state.get(a) != progress.MATCHED for a in funcs):
+        return None
+    return (f"Everything is matched: all {len(funcs.keys() - lib)} game functions, 0 stubs, 0 todo "
+            "(the game's code, not the whole exe).\n"
+            "Next: naming and struct cleanup (issues #55, #35), a standalone exe of our own (#468), "
+            "source layout (#12, #375).")
 
 
 def manifest():
@@ -107,9 +118,14 @@ class World:
         return g if g and not g.startswith(("FUN_", "thunk_")) else f"FUN_{a:08x}"
 
     def status(self, a):
-        if a in self.lib:
+        state = self.state.get(a)
+        if state == progress.MATCHED:
+            return "matched"
+        if state == progress.STUB:
+            return "stub"
+        if a in self.lib or not progress.in_game(a):  # a CRT callee is nobody's todo
             return "library"
-        return {progress.MATCHED: "matched", progress.STUB: "stub"}.get(self.state.get(a), "todo")
+        return "todo" if a in self.state else "not listed"  # a thunk, or inside another function
 
     def pc(self, a):
         """(unit, status, size) of this function in saga-pc, or None."""
@@ -223,15 +239,15 @@ def reached():
 
 
 def ranked(w, played=None):
-    """The todo and stub functions, most ready first: the named ones, or every
-    one in `played`."""
-    wanted = w.names if played is None else played
+    """The todo and stub functions, most ready first: the named todo ones and
+    every stub, or every one in `played`."""
     skip = ROOT / "tools/symbols/skip.txt"
     bad = set()
     if skip.exists():
         bad = {int(line.split()[0], 16) for line in skip.read_text().splitlines()
                if line.strip() and not line.startswith("#")}
-    todo = [a for a in w.funcs if a in wanted and a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")]
+    todo = [a for a in w.funcs if a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")
+            and (a in played if played is not None else a in w.names or w.status(a) == "stub")]
     fuzzy = progress.fuzzy_scores()
 
     def key(a):
@@ -262,7 +278,7 @@ def why(w, a, fuzzy):
 def next_up(w, n, played=None):
     order, fuzzy = ranked(w, played)
     taken = "claims unknown without gh: check the claim issues" if w.claims is None else f"{len(w.claims)} claimed, listed last"
-    what = "named todo functions" if played is None else "todo functions that play sessions reached"
+    what = "stubs and named todo functions" if played is None else "todo functions that play sessions reached"
     out = [f"{len(order)} {what} ({taken}); the {min(n, len(order))} most ready "
            "(make brief FUNC=0x... for one):"]
     for a in order[:n]:
@@ -272,8 +288,13 @@ def next_up(w, n, played=None):
 
 
 def main(argv):
+    if {"-h", "--help"} & set(argv):
+        sys.exit(__doc__)
     w = World()
     if argv[:1] == ["--next"]:
+        if msg := done(w.funcs, w.lib, w.state):
+            print(msg)
+            return
         played = None
         if "--played" in argv:
             argv.remove("--played")

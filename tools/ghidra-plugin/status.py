@@ -2,7 +2,7 @@
 """What src/ covers of the exe, range by range, for the Ghidra plugin next to
 this file (make ghidra).
 
-    tools/ghidra-plugin/status.py OUT      needs the exe and VC8
+    tools/ghidra-plugin/status.py OUT      needs Steam's exe and VC8
 
 Rows, tab separated:
 
@@ -146,6 +146,6 @@ def main(out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
         sys.exit(__doc__)
     main(sys.argv[1])

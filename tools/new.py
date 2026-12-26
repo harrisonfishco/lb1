@@ -321,8 +321,12 @@ def pick_random(kind):
     """A random todo function (tools/progress.py's list, computed from src/
     now); by default small, not a stub, saga has it."""
     import random
+    import brief
     import progress
-    funcs, _, names, state = progress.load()
+    funcs, lib, names, state = progress.load()
+    if msg := brief.done(funcs, lib, state):
+        print(msg)
+        sys.exit()
     groups = progress.todo(funcs, state, names, progress.saga_bodies())
     rows = [(a, size, name, st, body) for items in groups.values() for size, a, name, st, body in items]
     skip = ROOT / "tools/symbols/skip.txt"
@@ -340,6 +344,8 @@ def pick_random(kind):
 
 
 def main(argv):
+    if any(a.startswith("-") for a in argv):
+        sys.exit(__doc__)
     sys.stdout.reconfigure(line_buffering=True)
     if argv and argv[0] == "random":
         argv = [f"0x{pick_random(argv[1] if len(argv) > 1 else ''):08x}"]

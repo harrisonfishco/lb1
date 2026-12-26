@@ -7,6 +7,7 @@ tools/symbols/confirmed.txt is the hand-checked truth for names; a
 either way (the pre-commit hook shows this as a warning, not a failure).
 """
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,4 +41,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
     main()

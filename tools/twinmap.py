@@ -63,23 +63,23 @@ def main():
         hi = where[anchors[i]] if i < len(anchors) else ""
         return (lo, "inside") if lo == hi else (lo or hi, f"edge:{hi}")
 
-    for unit, obj in sagapc_match.build().items():
-        for name, (code, _) in match.functions_in_obj(obj).items():
-            if len(code) >= 24:
-                s = mnem(code)
-                PC.append((unit, name, len(code), s, Counter(s)))
+    unmatched = [(a, size) for a, (size, _) in funcs.items()
+                 if a not in lib and state.get(a) != progress.MATCHED and size >= MIN]
+    res = []
+    if unmatched:
+        for unit, obj in sagapc_match.build().items():
+            for name, (code, _) in match.functions_in_obj(obj).items():
+                if len(code) >= 24:
+                    s = mnem(code)
+                    PC.append((unit, name, len(code), s, Counter(s)))
 
-    pe = match.open_exe()
-    base = pe.OPTIONAL_HEADER.ImageBase
-    jobs = []
-    for a, (size, _) in funcs.items():
-        if a in lib or state.get(a) == progress.MATCHED or size < MIN:
-            continue
-        jobs.append((a, mnem(pe.get_data(a - base, size), a)))
-    with get_context("fork").Pool() as pool:  # workers read PC
-        res = pool.map(best, jobs, chunksize=8)
+        pe = match.open_exe()
+        base = pe.OPTIONAL_HEADER.ImageBase
+        jobs = [(a, mnem(pe.get_data(a - base, size), a)) for a, size in unmatched]
+        with get_context("fork").Pool() as pool:  # workers read PC
+            res = pool.map(best, jobs, chunksize=8)
 
-    out = ROOT / "build/sagapc-map.tsv"
+    out = ROOT / "build/sagapc-map.tsv"  # written even when empty: an old one would name matched functions
     with open(out, "w") as f:
         f.write("addr\tsize\tstatus\tname\tfile\tplace\tratio\tpc_obj\tpc_func\tpc_size\n")
         for a, r, k in sorted(res):
@@ -90,7 +90,10 @@ def main():
             st = "stub" if state.get(a) == progress.STUB else "todo"
             f.write(f"{a:08x}\t{funcs[a][0]}\t{st}\t{names.get(a, '')}\t{file}\t{place}\t{r:.3f}\t"
                     f"{unit}\t{name}\t{psize}\n")
-    print(f"{len(jobs)} unmatched >= {MIN} B, {len(PC)} saga-pc functions -> {out}")
+    if not unmatched:
+        print(f"no unmatched function of {MIN} B or more: nothing to pair with saga-pc ({out} is empty)")
+        return
+    print(f"{len(unmatched)} unmatched >= {MIN} B, {len(PC)} saga-pc functions -> {out}")
 
 
 if __name__ == "__main__":

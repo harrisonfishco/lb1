@@ -16,6 +16,8 @@ INC = re.compile(rb'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 
 
 def main(argv):
+    if any(a.startswith("-") for a in argv):
+        sys.exit(__doc__)
     dirs = [Path(d) for d in argv] or [TC / "vc8/INCLUDE", TC / "dxsdk/Include", TC / "winsdk6/Include"]
     dirs = [d for d in dirs if d.is_dir()]
     wanted = set()

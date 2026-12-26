@@ -24,6 +24,7 @@
 #   $PREFIX/vc8-rtm/  Bin/                 (RTM compiler only)
 #   $PREFIX/winsdk6/  Include/ Lib/        (Win32 headers + import libs)
 set -euo pipefail
+[ $# -eq 0 ] || { sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1; }
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 PREFIX=${LB1_TOOLCHAIN:-$(cd "$HERE/.." && pwd)/toolchain}
@@ -110,4 +111,4 @@ if command -v python3 >/dev/null; then
   echo ">> case-alias links for clangd (Windows.h vs windows.h)"
   LB1_TOOLCHAIN="$PREFIX" python3 "$HERE/casefold.py"
 fi
-echo ">> done: $PREFIX/vc8 and $PREFIX/winsdk6"
+echo ">> done: $PREFIX/vc8, $PREFIX/vc8-rtm and $PREFIX/winsdk6"

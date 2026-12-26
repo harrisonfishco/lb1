@@ -109,7 +109,7 @@ def function_starts():
 
 
 def main(argv):
-    if len(argv) != 1:
+    if len(argv) != 1 or argv[0].startswith("-"):
         sys.exit(__doc__)
     out = Path(argv[0]).resolve()
     out.mkdir(parents=True, exist_ok=True)

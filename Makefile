@@ -57,7 +57,7 @@ verify:
 
 # the Ghidra project and the tracked tables are made from Steam's only, whatever
 # VERSION says
-refresh ghidra-import ghidra-sync: export LB1_VERSION := steam
+refresh ghidra-import ghidra-sync ghidra: export LB1_VERSION := steam
 verify-steam:
 	@$(call steam_exe,$(ORIG)/LEGOBatman.exe)
 
@@ -90,7 +90,7 @@ match-v:
 fmt:
 	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format -i {} +
 
-# fail if anything under src/ is not formatted (what CI will run)
+# fail if anything under src/ is not formatted (CI runs this)
 fmt-check:
 	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format --dry-run -Werror {} +
 
@@ -99,8 +99,8 @@ fmt-check:
 new:
 	tools/new.py $(or $(FUNC),random) $(NAME)
 
-# the todo functions most ready to match, and why (N=15; PLAYED=1: only those a
-# play session reached)
+# the todo functions and stubs most ready to match, and why (N=15; PLAYED=1:
+# only those a play session reached)
 next:
 	tools/brief.py --next $(N) $(if $(PLAYED),--played)
 
@@ -135,7 +135,7 @@ hybrid steam-hybrid gog-hybrid:
 playtest:
 	tools/playtest.py $(if $(SECS),--secs $(SECS)) $(if $(BISECT),--bisect) $(HYBRID_OPTS)
 
-# fetch + verify the VC8 SP1 compiler into $(TOOLCHAIN)/ (override: LB1_TOOLCHAIN)
+# fetch + verify the VC8 SP1 and RTM compilers into $(TOOLCHAIN)/ (override: LB1_TOOLCHAIN)
 vc8:
 	LB1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/vc8.sh
 

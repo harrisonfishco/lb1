@@ -453,7 +453,10 @@ def show(mac, twin, note):
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+    p = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    if p.returncode and not (args[0] == "grep" and p.returncode == 1):  # 1: no line matches
+        p.check_returncode()
+    return p.stdout
 
 
 SOURCES = {}
@@ -502,9 +505,13 @@ def declared(source, name):
 
 def table(pairing):
     mac = pairing.mac
+    found = stubs()
+    if not found:
+        print("no // STUB: on origin/main: nothing to pair")
+        return
     print("| PC | ours | file | Mac twin | Mac file | pair | statics the twin uses: ours |")
     print("|---|---|---|---|---|---|---|")
-    for va, ours, path, definition in stubs():
+    for va, ours, path, definition in found:
         twin, how = pairing.pair(va, ours)
         cell = lambda s: str(s).replace("|", "\\|")
         if twin is None:

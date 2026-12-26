@@ -16,6 +16,7 @@
 #   $PREFIX/dist/VS80sp1-KB2538218-v2-X86-INTL.exe   kept so re-runs do not re-download
 #   $PREFIX/steam-crt/                               libcmt.lib libcpmt.lib
 set -euo pipefail
+[ $# -eq 0 ] || { sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1; }
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 PREFIX=${LB1_TOOLCHAIN:-$(cd "$HERE/.." && pwd)/toolchain}

@@ -308,4 +308,6 @@ def main():
     print(f"wrote {OUT} ({len(pairs)} rows)", file=sys.stderr)
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
     main()

@@ -219,6 +219,8 @@ def run_trace(view, src, addr, symbol, copy):
     """Compile under gdb; return (the events as JSON lines, listing text)."""
     if shutil.which("gdb") is None:
         raise TraceError("gdb is required (it is in the `nix develop` shell)")
+    if match.vc8_bin(src) != match.VC8 / "Bin":
+        raise TraceError(f"{src.name} is built with VC8 RTM (match.py RTM_SRCS); only SP1's c2.dll can be traced")
     stem = run_dir() / f"{addr:08x}"
     bin_dir = scratch_compiler()
     obj, listing, events = stem.with_suffix(".obj"), stem.with_suffix(".cod"), stem.with_suffix(f".{view}.json")

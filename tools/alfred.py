@@ -76,7 +76,7 @@ RED_MORE = "\n\nAnd {n} more of the kind, which `make check` will list for you."
 RED_KIND = {
     "DIFF": ("A `DIFF` is a function marked `// FUNCTION:` whose compiled bytes, or the things it refers to, "
              "disagree with the manifest. `make match FUNC=0x<address>` shows the difference at home; should it "
-             "resist, mark it `// STUB:` again rather than leave it claiming a match."),
+             "resist, put that function back as `main` has it rather than leave it claiming a match."),
     "LINT": "Each `LINT` line names a file and says what it wants done to it; do as it asks and it is satisfied.",
     "DUP": ("A `DUP` is something defined already, and each line names both places. If the two are one and "
             "the same, pray keep just one; if yours is another function, it wants another name."),
@@ -107,9 +107,11 @@ CLAIM_LEAVES = ("A function leaves this list once anyone matches it, or once a m
 CLAIM_UNTIL = ("I shall close this after {until:%Y-%m-%d %H:%M} UTC unless I see you at it before then: a comment "
                "here, a PR of yours that mentions `#{n}`, or one merged that works on what it names.")
 CLAIM_NOTHING = ("I find nothing here to hold for you: no address, range or `src/` file under *What are you "
-                 "taking?* names a function I know. Pray edit the claim to name them.")
+                 "taking?* names a function I know. Pray edit the claim to name them. A claim holds functions only "
+                 "until they are matched; for naming or layout work, say so on its issue.")
 CLAIM_DONE = ("Nothing this claim names is left to hold ({matched} matched, {worked} left as stubs by merged work "
-              "of yours), so I have closed it. Much obliged.")
+              "of yours), so I have closed it. A claim holds functions only until they are matched; for naming or "
+              "layout work, say so on its issue. Much obliged.")
 CLAIM_EXPIRED = ("I have seen nothing of you here for {days} days, so I have closed this, and what it held is free "
                  "for anyone. Reopen it, or open a new claim, should you return to it.")
 MERGED = "It is done: merged into `main` as {sha}. The map at " + SITE + " follows within a few minutes."

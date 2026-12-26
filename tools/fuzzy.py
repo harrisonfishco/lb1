@@ -81,7 +81,11 @@ def main(argv):
     names = match.load_names()
     for a in sorted(scores):
         print(f"{a:08x} {scores[a]:5.1f} {names.get(a, '')}")
+    if not scores:
+        print("no // STUB: in src/: nothing to score")
 
 
 if __name__ == "__main__":
+    if set(sys.argv[1:]) - {"--force"}:
+        sys.exit(__doc__)
     main(sys.argv[1:])

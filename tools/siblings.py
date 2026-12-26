@@ -45,6 +45,12 @@ def nearest(stub):
 
 
 def main():
+    out_path = match.ROOT / "build/sib.json"
+    if not any(match.annotations(f, stubs=True) for f in [*match.SRC.rglob("*.c"), *match.SRC.rglob("*.cpp")]):
+        out_path.parent.mkdir(exist_ok=True)
+        out_path.write_text("[]")  # no rows of an earlier run for readers to take as current
+        print("no // STUB: in src/: nothing to compare")
+        return
     pe = match.open_exe()
     base, sizes, stubs = pe.OPTIONAL_HEADER.ImageBase, match.orig_sizes(), []
     for f in sorted([*match.SRC.rglob("*.c"), *match.SRC.rglob("*.cpp")]):
@@ -58,9 +64,11 @@ def main():
             INDEX[k].append((i, c))
     with ProcessPoolExecutor(6, mp_context=multiprocessing.get_context("fork")) as ex:  # they inherit POOL and INDEX
         out = list(ex.map(nearest, stubs, chunksize=8))
-    (match.ROOT / "build/sib.json").write_text(json.dumps(out))
+    out_path.write_text(json.dumps(out))
     print(f"{len(stubs)} stubs against {len(POOL)} matched: {sum(r[2]['O'][0] >= 0.8 for r in out)} at least 0.80 alike")
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
     main()

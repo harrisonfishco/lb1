@@ -547,4 +547,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    if any(a.startswith("-") and a != "-v" for a in sys.argv[1:]):
+        sys.exit(__doc__)
     sys.exit(min(main(sys.argv[1:]), 255))

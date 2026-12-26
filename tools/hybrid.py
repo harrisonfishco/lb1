@@ -282,6 +282,8 @@ def load():
     b.sizes = match.orig_sizes()
     b.zero = sorted(int(a, 16) for a, n, *_ in listed(SYMBOLS / "sizes.tsv") if n == "0")  # no function there
     b.nowhere = set(b.zero)
+    # the CRT and ATL bodies Ghidra names among the game's functions: not decompiling to do
+    b.lib = {int(a, 16) for a, _, n in listed(SYMBOLS / "functions.tsv") if not n.startswith(("FUN_", "thunk_"))}
 
     b.matched, b.stubs = {}, {}
     for tu in tus:
@@ -445,7 +447,7 @@ def link_exe(b, skip=(), no_stubs=False, crash=False, replay=None, limit=0, quie
     jumps[FRAME] = at, erase
 
     missing = [a for a in sorted(sizes) if a not in matched and a not in linked and a not in nowhere
-               and a % 16 == 0 and sizes[a] >= 5]
+               and a not in b.lib and a % 16 == 0 and sizes[a] >= 5]
     for addr in missing:
         text = label(addr, " (not decompiled)" if addr not in stubs else " (stub, not linked)")
         home = there(addr)

@@ -828,9 +828,9 @@ def verify(argv):
 
 if __name__ == "__main__":
     match.set_version("steam")  # the manifest records Steam's exe, whichever one orig/ holds
-    if sys.argv[1:2] == ["generate"]:
+    if sys.argv[1:] == ["generate"]:
         generate()
-    elif sys.argv[1:2] == ["verify"]:
+    elif sys.argv[1:2] == ["verify"] and not any(a.startswith("-") and a != "-s" for a in sys.argv[2:]):
         sys.exit(min(verify(sys.argv[2:]), 125))
     else:
         sys.exit(__doc__)

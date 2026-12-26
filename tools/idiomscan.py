@@ -540,4 +540,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    if any(a.startswith("-") for a in sys.argv[1:]):
+        sys.exit(__doc__)
     sys.exit(main(sys.argv[1:]))

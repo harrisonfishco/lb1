@@ -124,6 +124,9 @@ def targets(argv):
             for a, n in match.annotations(src, stubs=stub):
                 if a in only or n in names or n.split("::")[-1] in names or (stub and not only and not names):
                     out.append((src, a, n, stub))
+    if not argv and not out:
+        print("no // STUB: in src/: nothing to do")
+        sys.exit()
     return out
 
 
@@ -199,4 +202,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    if any(a.startswith("-") for a in sys.argv[1:]):
+        sys.exit(__doc__)
     sys.exit(main(sys.argv[1:]))

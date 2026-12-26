@@ -116,7 +116,7 @@ def bisect(build, secs, replay, skip, no_stubs, linked, moved, target):
         return got == target
 
     pool, out, kind = linked, set(), "stubs"
-    if fails(linked, f"0 of {len(linked)} stubs linked"):
+    if not linked or fails(linked, f"0 of {len(linked)} stubs linked"):  # none linked: straight to the matched
         pool, out, kind = moved, linked, "matched functions"
         if fails(linked | moved, "only the original's code"):
             print("playtest: fails with the original's code too: the harness, or the game itself")

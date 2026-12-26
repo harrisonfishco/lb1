@@ -1447,6 +1447,9 @@ def main():
     p.add_argument("--callee-inline", action="store_true",
                    help="try `inline` on or off the callees defined in the same file (all stubs without FUNC)")
     args = p.parse_args()
+    if not args.func and (args.batch or args.all or args.each or args.shift is not None or args.params
+                          or args.flag_inline or args.callee_inline):
+        diffclass.targets([])  # says so and exits when src/ has no STUB
     if args.params or args.flag_inline or args.callee_inline:
         OUT.mkdir(parents=True, exist_ok=True)
         addrs = [locate(args.func)[1]] if args.func else \

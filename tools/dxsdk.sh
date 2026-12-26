@@ -15,6 +15,7 @@
 #   $PREFIX/dxsdk/Include            d3d9.h, d3dx9*.h, dsound.h, dinput.h, xinput.h, dxerr9.h ...
 #   $PREFIX/dxsdk/Lib                x86 import/static libs (d3dx9.lib, dxerr9.lib, dxguid.lib ...)
 set -euo pipefail
+[ $# -eq 0 ] || { sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1; }
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 PREFIX=${LB1_TOOLCHAIN:-$(cd "$HERE/.." && pwd)/toolchain}

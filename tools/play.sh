@@ -37,9 +37,11 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WINE=${WINE:-wine}
 WINETRICKS=${WINETRICKS:-winetricks}
 
+usage() { sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1; }
 case "${1:-run}" in
-  setup|prepare|run) ;;
-  *) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1 ;;
+  setup|prepare) [ $# -eq 1 ] || usage ;;
+  run) ;;
+  *) usage ;;
 esac
 
 if ! command -v "$WINE" >/dev/null || ! command -v python3 >/dev/null ||
