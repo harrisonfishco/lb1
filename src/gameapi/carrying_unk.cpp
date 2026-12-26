@@ -1611,7 +1611,7 @@ struct Unk00647b60Obj {
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x00647b60
-void FUN_00647b60(Unk00647b60Obj *o) {
+void MiniKit_Tick(Unk00647b60Obj *o) {
   o->fe2 = (u16)(i32)((f32)o->ffa / o->fc0 * FRAMETIME +
                       (FRAMETIME * 16384.0 + (f64)o->fe2));
   o->fe0 = (u16)(i32)(NuSinApprox(o->fe2 * 2) * 1820.0);
@@ -1670,7 +1670,7 @@ struct Unk00647dd0Msg {
 
 // from saga-pc legoapi/minikits.cpp (MiniKit_GameMsg_End)
 // FUNCTION: LEGOBATMAN 0x00647dd0
-void FUN_00647dd0(Unk00647dd0Msg *message) {
+void MiniKit_End(Unk00647dd0Msg *message) {
   g_unk00ad10c8 = 2.0f;
   if (WorldInfo_CurrentlyActive()->area != NULL && (i16)message->icon != -1) {
     if ((i16)message->icon == g_unk009631c0) {

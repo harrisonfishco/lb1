@@ -5646,7 +5646,7 @@ void AIPathNodeBeenMoved(void *context, AIPATH *path, AIPATHNODE *node) {
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006a9f40
-void FUN_006a9f40(void *context, AIPATH *path, AIPATHNODE *node) {
+void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
   i32 node_index;
   i32 connection_index;
   AIPATHCNX *connection;
@@ -5778,12 +5778,12 @@ __declspec(noinline) i32 WithinConnection(
   if (first->has_special != 0 &&
       (path->updated_node_bits[connection->node_indices[0] / 8] &
        (1 << (connection->node_indices[0] % 8))) == 0) {
-    FUN_006a9f40(context, path, first);
+    AIPathNodeUpdatePos(context, path, first);
   }
   if (second->has_special != 0 &&
       (path->updated_node_bits[connection->node_indices[1] / 8] &
        (1 << (connection->node_indices[1] % 8))) == 0) {
-    FUN_006a9f40(context, path, second);
+    AIPathNodeUpdatePos(context, path, second);
   }
 
   delta.x = position->x - first->position.x;
@@ -6953,7 +6953,7 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void NuSpecialClear(nuhspecial_s *special);
 void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object,
                               AIPACKET *packet, i32 checks, i32 ground);
-void FUN_006a9f40(void *system, AIPATH *path, AIPATHNODE *node);
+void AIPathNodeUpdatePos(void *system, AIPATH *path, AIPATHNODE *node);
 void FUN_006b9ae0(AISYS *system, APIOBJECT *object, AIPACKET *packet,
                   AISCRIPTPROCESS_s *processor, f32 elapsed);
 void AISysCharacterMovement(AISYS *system, AIPACKET *packet, APIOBJECT *object,
@@ -15513,13 +15513,13 @@ void FUN_006bc240(AISYS *system, APIOBJECT *object, AIPACKET *packet,
           (path->updated_node_bits
                [packet->path_info.connection->node_indices[0] / 8] &
            (1 << (packet->path_info.connection->node_indices[0] % 8))) == 0) {
-        FUN_006a9f40(system, path, first);
+        AIPathNodeUpdatePos(system, path, first);
       }
       if (second->has_special != 0 &&
           (packet->path_info.path->updated_node_bits
                [packet->path_info.connection->node_indices[1] / 8] &
            (1 << (packet->path_info.connection->node_indices[1] % 8))) == 0) {
-        FUN_006a9f40(system, packet->path_info.path, second);
+        AIPathNodeUpdatePos(system, packet->path_info.path, second);
       }
     }
     if (packet->inside_path_node != -1 && packet->path_info.path != 0) {

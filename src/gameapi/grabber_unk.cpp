@@ -1020,7 +1020,7 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
+void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x0095ea64
@@ -1076,8 +1076,8 @@ void Grabber_Draw(WORLDINFO_s *world) {
         NuMtxTranslate(&reflection, &position);
         NuSpecialDrawAt(&g->shadow_special, &reflection);
       } else {
-        FUN_007328a0(&position.x, g->radius, 0x80, g->shadow_z_angle, 0,
-                     g->shadow_x_angle);
+        FUN_007328a0((nuvec_s *)&position.x, g->radius, 0x80, g->shadow_z_angle,
+                     0, g->shadow_x_angle);
       }
     }
     if (g->shadow_h != 2000000.0f) {
@@ -1509,8 +1509,8 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     i32 character_id, i32 player_index,
                                     f32 *distance_squared, i32 horizontal_only,
                                     i32 (*filter)(GameObject_s *));
-GRVBlowup *FUN_005de890(GRVWorld *world, nuvec_s *position, f32 range,
-                        i32 require);
+char *FUN_005de890(WORLDINFO_s *world, nuvec_s *position, f32 range,
+                   i32 require);
 struct GAMEANIMSET_s;
 i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
@@ -1777,7 +1777,8 @@ void Grabber_Update(GRVWorld *world) {
       if (grabber->victim != NULL) {
         Grabber_GrabVictim(grabber->victim);
       } else {
-        grabber->blowup = FUN_005de890(world, position, 0.25f, 0);
+        grabber->blowup =
+            (GRVBlowup *)FUN_005de890((WORLDINFO_s *)world, position, 0.25f, 0);
         if (grabber->blowup != NULL) {
           grabber->carried_matrix = grabber->blowup->matrix;
           if (!grabber->bits.bit6 && !grabber->bits.bit8) {

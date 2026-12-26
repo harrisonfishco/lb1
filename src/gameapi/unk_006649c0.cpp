@@ -258,7 +258,7 @@ extern i32 g_unk00ad10a4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 NuRandFloat(void);
-void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+void MakeThrowVector(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 struct PART_s;
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *part);
@@ -288,8 +288,8 @@ void FUN_00665120(char *o) {
     vel[2] = -NuSinApprox(*(u16 *)(o + 0x58) + 0x4000) * g_unk00967cf8;
     vel[1] = g_unk00967cf4;
   } else {
-    Jump_CalcLaunchVel(vel, &m[12], (f32 *)(o + 0x94c), (f32 *)&g_unk00ab056c,
-                       g_unk00967cf8, g_unk00967cfc);
+    MakeThrowVector(vel, &m[12], (f32 *)(o + 0x94c), (f32 *)&g_unk00ab056c,
+                    g_unk00967cf8, g_unk00967cfc);
   }
   part.w[2] = (u32)vel;
   part.w[9] = *(u32 *)(*(char **)(o + 0x9bc) + 0xb0) + 0x30;

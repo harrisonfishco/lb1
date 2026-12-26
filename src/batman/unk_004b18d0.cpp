@@ -1793,7 +1793,7 @@ extern "C" i16 g_unk009cd8bc;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 FUN_004ef8e0(i32 x);
 extern "C" void Hub_ClearStats(void);
-void Text_Nop();
+void Text_FillInExtendedSaveInfo();
 void Unk_006506b0(void);
 i32 TriggerAutoSave(void);
 // GLOBAL: LEGOBATMAN 0x009cae78
@@ -1836,7 +1836,7 @@ void FUN_004b4a70(MENU *menu) {
     g_unk009c96e4 = 0;
     ((void (*)(void *))Unk_006506b0)(0);
     Hub_ClearStats();
-    Text_Nop();
+    Text_FillInExtendedSaveInfo();
     if (TriggerAutoSave() != 0) {
       FUN_004b49e0();
       return;

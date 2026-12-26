@@ -2595,7 +2595,7 @@ void GizmoSysReset(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index);
 void List00430f30ClearFlag(List00430f30 *l);
 GIZMOBLOWUPTYPE_s *GizmoBlowup_FindType(char *name, WORLDINFO_s *world);
 void DrawBossHitPoints(i32 a, i32 b);
-void ClearForceBack();
+void ResetForceBack();
 void FUN_0041e3e0();
 void GameAISysReset(AISYS_s *system);
 void FUN_00637e50(i32 restore_progress);
@@ -2744,7 +2744,7 @@ void CheckResetBits() {
   g_unk00ac73a0 = GizmoBlowup_FindType("Mushroom", WORLDINFO00435140);
   if ((ResetBits & 1) != 0) {
     DrawBossHitPoints(0, 0);
-    ClearForceBack();
+    ResetForceBack();
     FUN_0041e3e0();
     GameAISysReset(WORLD00435140->aiSys);
     FUN_00637e50(1);
@@ -2979,7 +2979,7 @@ void KillPart(PART_s *part, i32 reason);
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *parameters);
 void PartCollide_3D(PART_s *part);
-void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+void MakeThrowVector(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 i32 ObjHitObj_Flags(GameObject_s *object);
 struct Unk63a200Obj;
 i32 NewBlockAction(Unk63a200Obj *obj);
@@ -3004,9 +3004,9 @@ void DeflectPart(PART_s *part, Deflector00435ea0 *object, f32 speed,
   KillPart(part, 0);
   if (deflect != 0 && owner != 0) {
     if ((object->flags1fc & 0x80) != 0 && owner->playerIndex == -1) {
-      Jump_CalcLaunchVel((f32 *)&velocity, (f32 *)&matrix.m30,
-                         (f32 *)&owner->position, (f32 *)&owner->velocity,
-                         speed, gravity);
+      MakeThrowVector((f32 *)&velocity, (f32 *)&matrix.m30,
+                      (f32 *)&owner->position, (f32 *)&owner->velocity, speed,
+                      gravity);
     } else {
       velocity.x = velocity.y = 0.0f;
       velocity.z = 2.0f;
@@ -3151,7 +3151,7 @@ struct Obj005dfb50;
 struct PowerObjView;
 struct Unk0048dd90Obj;
 struct BOLT_s;
-u32 Jump_CheckFlags(FlagView *o);
+u32 ObjBlocking(FlagView *o);
 i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v);
 void FUN_0065bac0(char *p);
 void FUN_00659fb0(Unk659fb0Obj *obj);
@@ -3264,7 +3264,7 @@ void PartCollide(PART_s *part, i32 threeDimensional) {
       if ((part->flags & 8) != 0 &&
           !((part->flags & 0x1000000) != 0 && (part->state & 2) != 0) &&
           ((api->flags1fc & 0x80) != 0 || (part->flags & 0x800000) == 0)) {
-        if (Jump_CheckFlags((FlagView *)object)) {
+        if (ObjBlocking((FlagView *)object)) {
           effect =
               object->blade != -1 ? (&g_unk00941774)[object->blade * 8] : -1;
           DeflectPart(part, (Deflector00435ea0 *)object, ForceThrowSpeed,

@@ -909,11 +909,11 @@ void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index,
 }
 
 struct ShaderObjView0069c9f0;
-void NuShaderObjectBaseReset(ShaderObjView0069c9f0 *shader);
+void NuShaderObjectBaseUnInit(ShaderObjView0069c9f0 *shader);
 
 // FUNCTION: LEGOBATMAN 0x00696130
 void FUN_00696130(void *shader) {
-  NuShaderObjectBaseReset((ShaderObjView0069c9f0 *)shader);
+  NuShaderObjectBaseUnInit((ShaderObjView0069c9f0 *)shader);
 }
 
 // GLOBAL: LEGOBATMAN 0x009d0920

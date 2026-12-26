@@ -53,11 +53,9 @@ extern WORLDINFO_s *WORLD;
 extern ADDGAMEMSG AddGameMsg_Default;
 // The game message callbacks (gameapi/carrying_unk.cpp).
 struct Unk00647b60Obj;
-void FUN_00647b60(Unk00647b60Obj *o);
 struct Unk00647c10Msg;
 void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
 struct Unk00647dd0Msg;
-void FUN_00647dd0(Unk00647dd0Msg *message);
 extern f32 g_unk00943814, STATSPOSY;
 extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_004dbdd0(i32 index);
@@ -646,7 +644,7 @@ void FUN_0048c970(nuvec_s *pos) {
     *(f32 *)((char *)&msg + 0x1c) = 1.0f;
     msg.position = pos;
     msg.target_position = &v;
-    *(u32 *)((char *)&msg + 0x3c) = (u32)FUN_00647b60;
+    *(u32 *)((char *)&msg + 0x3c) = (u32)MiniKit_Tick;
     *(void **)((char *)&msg + 0x48) = (void *)FUN_0048c8e0;
     *(u8 *)((char *)&msg + 0x4d) = 1;
     *(u32 *)((char *)&msg + 0x18) = 0x2112d;
@@ -706,9 +704,9 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   msg.duration = 1.0f;
   *(i16 *)((char *)&msg + 0x26) = 0xad;
   msg.special = (nuhspecial_s *)&WORLD->lev_objs[0xad].special;
-  *(u32 *)((char *)&msg + 0x3c) = (u32)FUN_00647b60;
+  *(u32 *)((char *)&msg + 0x3c) = (u32)MiniKit_Tick;
   *(u32 *)((char *)&msg + 0x44) = (u32)FUN_00647c10;
-  *(u32 *)((char *)&msg + 0x48) = (u32)FUN_00647dd0;
+  *(u32 *)((char *)&msg + 0x48) = (u32)MiniKit_End;
   *(u8 *)((char *)&msg + 0x4d) = 1;
   char *queued = (char *)AddGameMsg(&msg);
   if (queued != 0) {

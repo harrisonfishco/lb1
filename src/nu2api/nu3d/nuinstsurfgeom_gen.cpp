@@ -881,8 +881,8 @@ struct AnimHdrView {
 };
 
 // FUNCTION: LEGOBATMAN 0x0070b060
-void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame,
-                          NUANIM_TIME2 *time) {
+void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame,
+                         NUANIM_TIME2 *time) {
   i32 chunk_frame;
   u32 shift;
   if (((*(u32 *)animation) & 0xffffff00) == 0x414e4900) {

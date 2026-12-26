@@ -294,7 +294,7 @@ extern "C" f32 NuFsqrt(f32 f);
 i32 qrand(void);
 i32 Arcade_GetMode(u32 *flags);
 void Arcade_PlayerKilled(i32 player_index, i32 extra);
-void Arcade_PadLight(i32 p);
+void Arcade_AIKilled(i32 p);
 void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
                   BOLT_s *bolt);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
@@ -489,7 +489,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             if (object->b24c == 0 || object->b24c == 1) {
               Arcade_PlayerKilled(object->b24c == 0, 0);
             } else if (object->b24c == -1) {
-              Arcade_PadLight((i8)explosion->field_0x33);
+              Arcade_AIKilled((i8)explosion->field_0x33);
             }
           }
         }

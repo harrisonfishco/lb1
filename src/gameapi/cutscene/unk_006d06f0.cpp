@@ -698,7 +698,7 @@ struct TfAnim;
 struct HoldInst {
   void Hold();
 };
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 void instNuGCutSceneStart(instnugcutscene_s *instance);
 void Unk_006c8d50(char *filename);
 void copyAnims(CUT_SCENE_LOAD *target, CUT_SCENE_LOAD *source);
@@ -862,7 +862,7 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
   }
   instance->elapsed = elapsed;
   if (g_unk00ad75c0 != NULL && (scene->flags & 4) != 0 && instance->sfx_fixup) {
-    numtx_s *camera = (numtx_s *)NuCameraGetAxes2();
+    numtx_s *camera = (numtx_s *)NuCameraGetMtx();
     if (camera != NULL && camera->m30 < instance->bounds_max[0] &&
         camera->m30 > instance->bounds_min[0] &&
         camera->m31 < instance->bounds_max[1] &&
@@ -1178,10 +1178,10 @@ struct CutDtorInst_s {
   i32 *pac;
 };
 struct CutDtorNodeB_s;
-struct CutDtorOwner_s {
+struct ChainOwnerB {
   void Release(CutDtorNodeB_s *node, i32 size, char keep);
 };
-extern CutDtorOwner_s *g_unk00ad7584;
+extern ChainOwnerB *g_unk00ad7584;
 struct CutDestroyChar_s {
   char pad0[0x5c];
   u32 flags;

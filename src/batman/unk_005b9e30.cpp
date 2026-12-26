@@ -315,7 +315,7 @@ extern i32 g_unk009cabf4;
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-f32 Unk_AnimEndFrame0070b990(void *anim);
+f32 NuAnimEndFrameOld(void *anim);
 void EvalAnim(nuhspecial_s *sp, f32 frame, numtx_s *m, i32 a);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
@@ -363,7 +363,7 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
       special[i] = &world->lev_objs[anim_ids[i]].special;
       ia[i] = NuSpecialGetInstAnim(special[i]);
       if (special[i] != NULL && ia[i] != NULL)
-        frames[i] = Unk_AnimEndFrame0070b990(
+        frames[i] = NuAnimEndFrameOld(
             special[i]->scene->instance_animation_data[ia[i]->anim_ix]);
     } else {
       special[i] = NULL;

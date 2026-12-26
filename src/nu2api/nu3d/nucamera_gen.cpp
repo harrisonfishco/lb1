@@ -451,7 +451,7 @@ extern "C" NUCAMERA CameraMtx;
 NUCAMERA *NuCameraGetAxes(void) { return &CameraMtx; }
 
 // FUNCTION: LEGOBATMAN 0x007163a0
-NUMTX *NuCameraGetAxes2(void) { return &CameraMtx.mtx; }
+NUMTX *NuCameraGetMtx(void) { return &CameraMtx.mtx; }
 
 // FUNCTION: LEGOBATMAN 0x007163b0
 NUMTX *NuCameraGetViewportMtx(void) { return &vmtx; }

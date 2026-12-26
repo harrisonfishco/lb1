@@ -244,7 +244,7 @@ i32 FUN_00443cf0(Unk443cf0Obj *a, Unk443cf0Obj *b, f32 dist, u64 mask, f32 dx,
 }
 
 // FUNCTION: LEGOBATMAN 0x00443e60
-void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag) {
+void AlertSurroundingCreatures(AiAlertObj *obj, nuvec_s *pos, int flag) {
   if (obj != 0) {
     if (!(obj->flags1fc & 1) || !(obj->flags1fc & 0x1000) ||
         (obj->p54->p->flags & 0x8000)) {
@@ -1482,7 +1482,7 @@ struct Ai446990Sys {
   u8 pad248[0x1690 - 0x248];
   u8 next_area_check; // 0x1690
 };
-void FUN_006a9f40(Ai446990Sys *system, Ai446990Path *path, u8 *node);
+void AIPathNodeUpdatePos(Ai446990Sys *system, Ai446990Path *path, u8 *node);
 void FUN_006b9ae0(Ai446990Sys *system, void *a, void *b, void *processor,
                   f32 frametime);
 // GLOBAL: LEGOBATMAN 0x009cb33c
@@ -1519,12 +1519,13 @@ void GameAISysStartFrame(Ai446990Sys *system) {
         node = system->path_sys->paths[path_index]->nodes +
                connection[0x10] * 0x5c;
         if (node[0x2a] != 0) {
-          FUN_006a9f40(system, system->path_sys->paths[path_index], node);
+          AIPathNodeUpdatePos(system, system->path_sys->paths[path_index],
+                              node);
         }
         path = system->path_sys->paths[path_index];
         node = path->nodes + connection[0x11] * 0x5c;
         if (node[0x2a] != 0) {
-          FUN_006a9f40(system, path, node);
+          AIPathNodeUpdatePos(system, path, node);
         }
       }
     }
@@ -3021,7 +3022,7 @@ void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a,
                            void *state);
 void LevelScriptReStoreProgress(WORLDINFO_s *world,
                                 LEVELSCRIPTPROCESS_s *process);
-void AISysResetPathCnxs(AISYS_s *sys);
+void AiApplyMask(AISYS_s *sys);
 void AIPathCnxControlSysReset(void *sys);
 void AIPathCnxHelperSysReset(WORLDINFO_s *world, void *sys);
 void InitAICreatures(AISYS_s *sys);
@@ -3396,12 +3397,13 @@ PlayerItems_AddItem(GameObject_s *obj, struct PLAYERITEMTYPE_s *type,
                     i32 def, f32 f);
 
 // FUNCTION: LEGOBATMAN 0x00448f80
-GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
-                           char *script_name, DynPathInfo *path_info,
-                           DynGroup *group, i32 set_on_surface,
-                           struct nugspline_s *spline, NUVEC *spline_offset,
-                           i32 spline_mode, i32 creature_set,
-                           struct PLAYERITEMTYPE_s *item) {
+GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
+                                 char *script_name, DynPathInfo *path_info,
+                                 DynGroup *group, i32 set_on_surface,
+                                 struct nugspline_s *spline,
+                                 NUVEC *spline_offset, i32 spline_mode,
+                                 i32 creature_set,
+                                 struct PLAYERITEMTYPE_s *item) {
   GameObject_s *obj;
   DynCreature *object;
   NUVEC point;
@@ -4904,7 +4906,7 @@ void GameAISysReset(AISYS_s *system) {
     ++g_unk00960894->processor_count;
   }
 
-  AISysResetPathCnxs(system);
+  AiApplyMask(system);
   AIPathCnxControlSysReset(g_unk00960894->ai_path_cnx_control_sys);
   AIPathCnxHelperSysReset(g_unk00960894, g_unk00960894->ai_path_cnx_helper_sys);
   InitAICreatures(system);

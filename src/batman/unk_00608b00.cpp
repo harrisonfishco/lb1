@@ -489,7 +489,7 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
   }
   return (Unk609660Obj *)nearest;
 }
-void AiSetAlert(void *a, void *b, i32 c);
+void AlertSurroundingCreatures(void *a, void *b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x00609660
 i32 FUN_00609660(Unk609660Src *src) {
@@ -499,7 +499,7 @@ i32 FUN_00609660(Unk609660Src *src) {
     if ((f & 0x1000000) != 0) {
       o->flags = f | 1;
       o->p30 = src;
-      AiSetAlert(src, (char *)src + 0x80, 0);
+      AlertSurroundingCreatures(src, (char *)src + 0x80, 0);
       return 1;
     }
   } else {

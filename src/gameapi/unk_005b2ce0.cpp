@@ -1279,8 +1279,8 @@ static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005b52c0
-i32 FUN_005b52c0(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
-                 u8 *hit_flags) {
+i32 GizSpinner_BoltHitPlat(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
+                           u8 *hit_flags) {
   SPINNER *spinner = world->spinners;
   i32 count = world->spinner_count;
   for (i32 i = 0; i < count; i++, spinner++) {
@@ -1314,10 +1314,12 @@ extern nuvec_s v001;
 extern i32 spinner_gizmotype_id;
 
 // FUNCTION: LEGOBATMAN 0x005b53b0
-i32 *FUN_005b53b0(void *unused_set, f32 *unused_point, nuvec_s *result_position,
-                  nuvec_s *result_velocity, void *unused, nuvec_s *position,
-                  nuvec_s *direction, f32 radius, f32 range_squared,
-                  i32 directional, i32 unused_a, i32 bolt_id) {
+i32 *GizSpinner_GetBestBoltTarget(void *unused_set, f32 *unused_point,
+                                  nuvec_s *result_position,
+                                  nuvec_s *result_velocity, void *unused,
+                                  nuvec_s *position, nuvec_s *direction,
+                                  f32 radius, f32 range_squared,
+                                  i32 directional, i32 unused_a, i32 bolt_id) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   GIZMO *result = NULL;
   BoltTypeKw_s *bolt_type = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
@@ -1667,8 +1669,6 @@ void GizSpinner_Update(SPINNER *spinner) {
 i32 GizSpinner_Load(void *world, void *unused);
 void GizSpinners_Update(void *world, void *unused, f32 dt);
 void GizSpinner_Draw(void *world, void *unused, f32 dt);
-void GizSpinner_BoltHitPlat(void);
-void GizSpinner_GetBestBoltTarget(void);
 struct BOLT_s;
 i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
                           i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt,

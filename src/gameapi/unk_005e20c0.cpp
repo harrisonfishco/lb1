@@ -82,7 +82,8 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e2180
-Unk5e2220Entry *FUN_005e2180(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d) {
+Unk5e2220Entry *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b,
+                                             i32 c, u8 d) {
   Unk5e2220Entry *helper = NULL;
   if (t != NULL) {
     if (t->count < t->f0 && id != 0) {

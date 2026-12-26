@@ -336,12 +336,12 @@ struct Unk532ee0Message {
   i32 type;
   const char *text;
 };
-struct Unk532ee0Core {
+struct CD3DCore {
   void SetNextDisplayMode(u32 width, u32 height, u32 depth);
   char HaveVideoChangesPending();
   void BuildDeviceFromResolution(i32 flag);
 };
-struct Unk532ee0Settings {
+struct PCSettingsView2 {
   void SetV(i32 v);
   void FUN_00524330();
 };
@@ -350,9 +350,9 @@ extern "C" void oaInitMessage(Unk532ee0Message *message);
 extern "C" i32 oaSendSignal(i32 signal, Unk532ee0Message *message);
 extern "C" void PcQuitToWindows(void);
 // GLOBAL: LEGOBATMAN 0x009d08d0
-extern Unk532ee0Core g_unk009d08d0;
+extern CD3DCore g_unk009d08d0;
 // GLOBAL: LEGOBATMAN 0x0094bc40
-extern Unk532ee0Settings g_unk0094bc40;
+extern PCSettingsView2 g_unk0094bc40;
 // GLOBAL: LEGOBATMAN 0x0094c064
 extern u32 g_unk0094c064;
 // GLOBAL: LEGOBATMAN 0x009d0f3c

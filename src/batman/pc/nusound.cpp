@@ -268,8 +268,8 @@ struct NuSoundFormat {
   unsigned rate, avg;
   unsigned short align, bits, cb;
 };
-struct Unk53a170Obj {
-  Unk53a170Obj(int a, int b);
+struct SoundQueue {
+  SoundQueue(int a, int b);
   char data[0x400];
 };
 struct Unk535df0If;
@@ -334,10 +334,8 @@ void Unk533eb0Mgr::FUN_00533eb0(int a, unsigned char b, unsigned char c) {
       l->CommitDeferredSettings();
     }
     memset((char *)this + 0xc, 0, 0xd00);
-    g_nuSoundObjs[0] =
-        (UnkNuSoundObj *)new Unk53a170Obj(g_nuSoundUnk009e7b48, 6);
-    g_nuSoundObjs[1] =
-        (UnkNuSoundObj *)new Unk53a170Obj(g_nuSoundUnk009e7b48, 6);
+    g_nuSoundObjs[0] = (UnkNuSoundObj *)new SoundQueue(g_nuSoundUnk009e7b48, 6);
+    g_nuSoundObjs[1] = (UnkNuSoundObj *)new SoundQueue(g_nuSoundUnk009e7b48, 6);
   }
 }
 
@@ -1065,21 +1063,21 @@ int NuSoundInitPS(UnkNuSoundInitParam *p) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00535660
-int NuSoundUnk00535660(int which) {
+int NuSound3StopStereoStream(int which) {
   if (which)
     which = 1;
   return g_nuSoundObjs[which]->Unk005398d0();
 }
 
 // FUNCTION: LEGOBATMAN 0x00535680
-int NuSoundUnk00535680(int which) {
+int NuSound3ResumeStereoStream(int which) {
   if (which)
     which = 1;
   return g_nuSoundObjs[which]->Unk00539910();
 }
 
 // FUNCTION: LEGOBATMAN 0x005356a0
-int NuSoundUnk005356a0(int which) {
+int NuSound3PauseStereoStream(int which) {
   if (which)
     which = 1;
   return g_nuSoundObjs[which]->Unk005398f0();
@@ -1239,7 +1237,7 @@ void NuSoundUnk00535470(int p1, int p2, int p3, int p4, int p5, float p6,
 }
 
 // FUNCTION: LEGOBATMAN 0x005356c0
-void NuSoundUnk005356c0(int which, int vol) {
+void NuSound3SetStreamVolume(int which, int vol) {
   if (which)
     which = 1;
   int value = (int)NuSoundVolume(vol) + g_unk0094eacc;

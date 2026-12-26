@@ -20,14 +20,14 @@ NULISTLNK *NuListGetTail(NULISTHDR *list);
 NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 
 // WARN: Some function names do not match the mac 1.0.1 names i think
-// void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
+// void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 // int NuLinkedListCheck(NULISTHDR *list);
 // void NuLinkedListInsert(NULISTHDR *list, NULISTLNK *node);
 // void NuLinkedListInsertBefore(NULISTHDR *list, NULISTLNK *position,
 //                               NULISTLNK *node);
 // void NuLinkedListInsertAfter(NULISTHDR *list, NULISTLNK *position,
 //                              NULISTLNK *node);
-// void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
+// void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 //
 // NULISTLNK *NuLinkedListGetHead(NULISTHDR *list);
 // NULISTLNK *NuLinkedListGetTail(NULISTHDR *list);

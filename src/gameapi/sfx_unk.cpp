@@ -1277,7 +1277,7 @@ void DebFreeAllPanelEffects(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0057c050
-void SfxResetEntryMtx(i32 index, i16 rot_z, i16 rot_y) {
+void DebrisOrientation(i32 index, i16 rot_z, i16 rot_y) {
   if (index != -1) {
     NuMtxCopyInline(g_unk00a28cc0[index].mtx, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(g_unk00a28cc0[index].mtx, rot_z);
@@ -1287,7 +1287,7 @@ void SfxResetEntryMtx(i32 index, i16 rot_z, i16 rot_y) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0057c0b0
-void SfxResetEntryMtx3(i32 index, i16 rot_z, i16 rot_y, i16 rot_x) {
+void DebrisEmitterOrientation(i32 index, i16 rot_z, i16 rot_y, i16 rot_x) {
   if (index != -1) {
     NuMtxCopyInline((f32 *)((u8 *)&g_unk00a28cc0[index] + 0x80),
                     (f32 *)&vumtx_identity);
@@ -1299,7 +1299,7 @@ void SfxResetEntryMtx3(i32 index, i16 rot_z, i16 rot_y, i16 rot_x) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0057c130
-void SfxSetEntryMtx(i32 index, u8 val, i16 rot_x, i16 rot_y) {
+void DebrisSetFacing(i32 index, u8 val, i16 rot_x, i16 rot_y) {
   if (index != -1) {
     *((u8 *)&g_unk00a28cc0[index] + 0x2fa) = val;
     NuMtxCopyInline(g_unk00a28cc0[index].mtx2, (f32 *)&vumtx_identity);
@@ -2183,8 +2183,8 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
     }
   }
   DebrisEmitterPos(key_index, x, y, z);
-  SfxResetEntryMtx3(key_index, 0, 0, 0);
-  SfxResetEntryMtx(key_index, 0, 0);
+  DebrisEmitterOrientation(key_index, 0, 0, 0);
+  DebrisOrientation(key_index, 0, 0);
   DebrisReflectionOrientation(key_index, 0, 0, 0, 0.9f);
   DebrisSetTrigger(key_index, 0, -1, 0);
   if (newly_allocated) {

@@ -522,8 +522,8 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00660400
-void GizTurrets_ResetAll(TurretResetWorld *world, GIZTURRETSYS_s *system,
-                         void *progress_pointer) {
+void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
+                      void *progress_pointer) {
   GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_pointer;
   GIZTURRET_s *turret = system->turrets;
   for (i32 index = 0; index < system->count; ++index, ++turret) {
@@ -1472,8 +1472,8 @@ struct GIZAIMESSAGESYS_s {
 // GLOBAL: LEGOBATMAN 0x00967b98
 static char gizaimessage_prefix[5] = "msg_";
 
-extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
-extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
 int sprintf(char *buf, const char *fmt, ...);
 
@@ -2074,8 +2074,8 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
       if (node == NULL) {
         node = NuListGetHead(&sys->free_list);
         if (node != NULL) {
-          NuLinkedListRemove(&sys->free_list, node);
-          NuLinkedListAppend(&sys->active_list, node);
+          NuListRemove(&sys->free_list, node);
+          NuListAppend(&sys->active_list, node);
           NuStrNCpy(((GIZAIMESSAGE_s *)node)->name, local, sizeof(local));
         }
       }

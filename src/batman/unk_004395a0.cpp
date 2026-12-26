@@ -292,12 +292,6 @@ struct DynGroup;
 struct nugspline_s;
 struct PLAYERITEMTYPE_s;
 char *NuSpecialGetName(nuhspecial_s *sp);
-GameObject_s *FUN_00448f80(i32 model, nuvec_s *position, i32 angle,
-                           char *script_name, DynPathInfo *path_info,
-                           DynGroup *group, i32 set_on_surface,
-                           struct nugspline_s *spline, nuvec_s *spline_offset,
-                           i32 spline_mode, i32 creature_set,
-                           struct PLAYERITEMTYPE_s *item);
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x009ca904
 extern i32 g_unk009ca904;
@@ -317,8 +311,8 @@ void GameBlowUpBlownUpFn_Batman(GIZMOBLOWUP_s *blowup) {
       char *name = NuSpecialGetName(
           (nuhspecial_s *)(*(char **)((char *)blowup + 0xb0) + 0x30));
       if (name != 0 && NuStrIStr(name, "bin") != 0) {
-        FUN_00448f80(g_unk0093646c, (nuvec_s *)((char *)blowup + 0x30), 0,
-                     "rat", 0, 0, 1, 0, 0, 0, 0x10, 0);
+        AddDynamicCreature(g_unk0093646c, (nuvec_s *)((char *)blowup + 0x30), 0,
+                           "rat", 0, 0, 1, 0, 0, 0, 0x10, 0);
       }
     }
   }
@@ -2709,8 +2703,7 @@ void NuMtlDestroy(MtlView439e00 *mtl);
 i32 NuTexRead(char *path, i32 *cursor, void *tex);
 
 // FUNCTION: LEGOBATMAN 0x00439e00
-void MaterialCreateFromName(char *name, MtlView439e00 **out, i32 *cursor,
-                            void **tex) {
+void InitRippleMtl(char *name, MtlView439e00 **out, i32 *cursor, void **tex) {
   char path[0x40] = "stuff\\";
   if (name != NULL) {
     *out = (MtlView439e00 *)NuMtlCreateEx3D(1, 1);

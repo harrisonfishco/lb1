@@ -85,7 +85,7 @@ struct NuSpeedBlurCam {
   f32 scale;
 };
 
-void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
+void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 // FUNCTION: LEGOBATMAN 0x00701ca0
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
@@ -94,9 +94,9 @@ NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
   NUVEC4 motion;
   NuMtxInvH(&previous_inverse, &cam->view);
   NuMtxInvH(&current_inverse, &cam->proj);
-  NuVec4Mtx4Transform(&motion, (NUVEC4 *)&previous_inverse.m30, &cam->proj);
+  NuVec4MtxTransformH(&motion, (NUVEC4 *)&previous_inverse.m30, &cam->proj);
   if (motion.z < 0.0f) {
-    NuVec4Mtx4Transform(&motion, (NUVEC4 *)&current_inverse.m30, &cam->view);
+    NuVec4MtxTransformH(&motion, (NUVEC4 *)&current_inverse.m30, &cam->view);
     motion.x = motion.x * -1.0;
     motion.y = motion.y * -1.0;
     motion.z = motion.z * -1.0;

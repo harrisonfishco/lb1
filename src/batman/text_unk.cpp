@@ -361,7 +361,7 @@ void MenuLoadTechnicalStrings(char *filepath, char *language, variptr_u *buf,
                               variptr_u buf_end);
 
 // FUNCTION: LEGOBATMAN 0x004f9aa0
-void Text_Nop() {}
+void Text_FillInExtendedSaveInfo() {}
 
 // from saga legoapi/menus/core/text.cpp
 // FUNCTION: LEGOBATMAN 0x004f9ab0
@@ -614,7 +614,7 @@ struct TextCrawlMission {
 struct MISSIONSYS_s;
 
 TextCrawlMission *Mission_Active(MISSIONSYS_s *ms);
-NUMTX *NuCameraGetAxes2(void);
+NUMTX *NuCameraGetMtx(void);
 void NuQFntSet(VUFNT *font);
 void NuQFntSetMtx(VUFNT *font, NUMTX *mtx);
 void NuQFntPushPrintMode(u32 mode);
@@ -758,7 +758,7 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     }
     TextCrawlTime = 0.0f;
   }
-  NuMtxMul(&matrix, &TextCrawlMatrix, NuCameraGetAxes2());
+  NuMtxMul(&matrix, &TextCrawlMatrix, NuCameraGetMtx());
   NuQFntSet(QFont3DZ);
   NuQFntSetMtx(QFont3DZ, &matrix);
   NuQFntPushPrintMode(4);

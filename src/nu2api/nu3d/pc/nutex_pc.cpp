@@ -1817,7 +1817,7 @@ void Unk_006e6320(void) {}
 void NuTexUnk006e6330() {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-int NuTexCreate(NuTex *tex);
+int NuTexCreateNative(NuTex *tex);
 
 // GLOBAL: LEGOBATMAN 0x009a2190
 extern int g_nutex_unresolved_tid; // initialised to -1
@@ -1831,7 +1831,7 @@ int NuTexGetUnresolvedTextureTIDPS() {
     memset(tex, 0, 0x80);
     tex->unk74 = (int)g_nutex_unresolved_bits;
     tex->unk78 = 0x2080;
-    g_nutex_unresolved_tid = NuTexCreate(tex);
+    g_nutex_unresolved_tid = NuTexCreateNative(tex);
   }
   return g_nutex_unresolved_tid;
 }
@@ -1858,20 +1858,20 @@ int NuTexFormatBpp(int format) {
   }
 }
 
-i32 NuTexPixelBits(i32 type);
+i32 NuTexFormatBpp(i32 type);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e6400
 i32 NuTexImageSize(i32 type, i32 width, i32 height) {
-  return NuTexPixelBits(type) * width * height / 8;
+  return NuTexFormatBpp(type) * width * height / 8;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e6430
 i32 NuTexImageSizeMips(i32 type, i32 width, i32 height, i32 mips) {
-  i32 bits = NuTexPixelBits(type);
+  i32 bits = NuTexFormatBpp(type);
   i32 size = (bits * width * height) >> 3;
   i32 level;
 

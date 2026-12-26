@@ -1003,7 +1003,7 @@ struct Unk4818e0State {
 };
 i32 MenuAutosaveBusyCheck(void);
 i32 TriggerAutoSave(void);
-void Text_Nop(void);
+void Text_FillInExtendedSaveInfo(void);
 struct menu_s;
 extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 
@@ -1187,7 +1187,7 @@ void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
     if (s->limit < x) {
       if (MenuAutosaveBusyCheck() == 0) {
         s->state = 2;
-        Text_Nop();
+        Text_FillInExtendedSaveInfo();
         if (TriggerAutoSave() == 0) {
           s->state = 3;
           NewMenuBatte(1000, -1, -1);

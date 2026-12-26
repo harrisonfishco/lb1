@@ -1767,8 +1767,7 @@ struct DcoCutScene {
 };
 extern DcoCutScene *CutSceneSys;
 
-void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame,
-                          NUANIM_TIME2 *time);
+void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time);
 i32 NuGCutLocatorIsVisble(CUT_LOAD_LOCATOR *locator, f32 frame,
                           NUANIM_TIME2 *time, f32 *scale, f32 *rate);
 f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix,
@@ -1780,7 +1779,7 @@ void LocatorFunction_Blaster(void *owner, void *system, void *instance,
                              CUT_LOAD_LOCATOR *locator, f32 frame,
                              NUMTX *parent, i32 unused) {
   NUANIM_TIME2 time;
-  NuAnimDataCalcTimeV2(locator->animation, frame, &time);
+  NuAnimData2CalcTime(locator->animation, frame, &time);
   if (NuGCutLocatorIsVisble(locator, frame, &time, 0, 0) == 0) {
     return;
   }

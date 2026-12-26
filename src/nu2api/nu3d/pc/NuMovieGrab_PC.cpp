@@ -918,11 +918,11 @@ void Unk_006ea580(i32 *width, i32 *height) {
   *width = 0;
 }
 
-struct PcEffSurfReset {
+struct PC_EFFECT_SURFACE {
   void Reset();
 };
-extern PcEffSurfReset g_unk_029dddd0;
-extern PcEffSurfReset g_unk_029ddd94;
+extern PC_EFFECT_SURFACE g_unk_029dddd0;
+extern PC_EFFECT_SURFACE g_unk_029ddd94;
 
 // FUNCTION: LEGOBATMAN 0x006ea5f0
 void FUN_006ea5f0(void) {

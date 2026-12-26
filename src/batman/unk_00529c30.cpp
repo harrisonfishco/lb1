@@ -18,7 +18,7 @@ void NudxFw_ReleaseThumbnailScreenshotData() {
 struct CNuConsoleView {
   void CloseOutputUnk0052e540();
 };
-struct KbView {
+struct NuKeyboardOwner {
   void Shutdown();
 };
 class CD3DCore {
@@ -27,7 +27,7 @@ public:
   void FUN_0052d030();
 };
 extern CNuConsoleView g_nuConsole;
-extern KbView g_unk009d0888;
+extern NuKeyboardOwner g_unk009d0888;
 extern CD3DCore g_d3dCoreGrab;
 void FUN_00528eb0(int);
 

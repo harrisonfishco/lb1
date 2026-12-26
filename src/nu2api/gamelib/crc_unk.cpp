@@ -353,7 +353,7 @@ void NuMemCpy(void *destination, const void *source, u32 count);
 void SfxBitsCopyFromGlobal(u16 *bits) { NuMemCpy(bits, g_unk009e9468, 200); }
 
 // FUNCTION: LEGOBATMAN 0x00558840
-void SfxBitsCopyToGlobal(u16 *bits) { NuMemCpy(g_unk009e9468, bits, 200); }
+void SfxBitsRestore(u16 *bits) { NuMemCpy(g_unk009e9468, bits, 200); }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -514,7 +514,7 @@ void GroupBuffer_RemoveGroup(i32 group_id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00558c20
-i32 AddSoundGroup(i32 sound_index) {
+i32 GroupBuffer_MakeGroup(i32 sound_index) {
   i32 n = g_numGroups;
   if (n != 0xf0 && g_soundInfoGroups != 0 && g_lenGroupBuffer != 0x4b0) {
     NuSound3Groups[n].first_sample = (i16)g_lenGroupBuffer;

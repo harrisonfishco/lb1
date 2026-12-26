@@ -326,7 +326,7 @@ struct LEVER_s;
 struct TechnoViewWorld;
 struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
-i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno);
+i32 GizTechno_CanUseTechno(TechnoViewWorld *world, TechnoViewTech *techno);
 i32 GizForce_GameObjUsingForce(char *obj, char *force);
 i32 GizForce_Complete(char *force);
 
@@ -701,7 +701,7 @@ void FUN_00409a20(char *sys) {
                     continue;
                   }
                 } else if (set->gizmos[index]->type_id == techno_gizmotype_id) {
-                  if (!Techno_CheckFlag(
+                  if (!GizTechno_CanUseTechno(
                           (TechnoViewWorld *)object,
                           (TechnoViewTech *)set->gizmos[index]->techno)) {
                     continue;
