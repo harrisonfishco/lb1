@@ -188,6 +188,7 @@ struct Unk5cfc30Arr {
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "gamecamera_unk.h"
 
 struct Mtx5cfc30 {
   f32 m[12];
@@ -539,8 +540,8 @@ void ResetMiniAnimPacket(void *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 subtract_blend_out);
 struct GAMECAMERA_s;
-extern GAMECAMERA_s *GameCam;
-void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
 void NewRumble(void *pad, f32 strength, i32 a);
 
 struct Vehicle005cfe60 {
@@ -596,7 +597,7 @@ i32 FUN_005cfe60(char *obj, i32 action) {
       *(u32 *)(obj + 0x1310) = (flags & ~0x4000) | ((flags & 0x2000) << 1);
       if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) &
           0x800000) {
-        GameCam_Judder(GameCam, 0.5f, 0, obj + 0x80);
+        GameCam_Judder(GameCam, 0.5f, 0, (nuvec_s *)(obj + 0x80));
         NewRumble(**(void ***)(obj + 0x112c), 0.4f, 0);
       }
       return 1;
@@ -636,11 +637,11 @@ i32 FUN_005d0080(char *obj) {
 }
 
 struct GAMECAMERA_s;
-extern GAMECAMERA_s *GameCam;
 extern f32 FRAMETIME;
 extern i32 g_unk0095f728;
 i32 CurrentAnim(ANIMPACKET_s *packet);
-void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
 
 // FUNCTION: LEGOBATMAN 0x005d0160
 void FUN_005d0160(char *obj) {
@@ -663,7 +664,7 @@ void FUN_005d0160(char *obj) {
       *(u8 *)(obj + 0x9db) = 0xff;
       if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) &
           0x800000) {
-        GameCam_Judder(GameCam, 0.25f, 0, obj + 0x80);
+        GameCam_Judder(GameCam, 0.25f, 0, (nuvec_s *)(obj + 0x80));
         NewRumble(*(void **)(*(char **)(obj + 0x112c)), 0.3f, 0);
       }
       if ((*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728) &&
@@ -1449,7 +1450,8 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         if (g_unk00960514 != -1 && g_unk009619b8 != -1 &&
             object->character_model->list[g_unk009619b8] != 0) {
           if ((object->character_data->config->flags_13c & 0x800000) != 0) {
-            GameCam_Judder(GameCam, 0.5f, 0, &object->collision_position);
+            GameCam_Judder(GameCam, 0.5f, 0,
+                           (nuvec_s *)&object->collision_position);
           }
           NewRumble(object->pad->bound_pad, 0.3f, 0);
           object->character_context = (i8)g_unk00960514;
@@ -1490,7 +1492,8 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       } else if (object->action_movement_state == 4 && g_unk00960518 != -1 &&
                  g_unk009619c0 != -1 &&
                  object->character_model->list[g_unk009619c0] != 0) {
-        GameCam_Judder(GameCam, 0.5f, 0, &object->collision_position);
+        GameCam_Judder(GameCam, 0.5f, 0,
+                       (nuvec_s *)&object->collision_position);
         NewRumble(object->pad->bound_pad, 0.75f, 0);
         object->slam_effect = (u8)hit_effect;
         if (g_unk00abe2e8 != 0) {
@@ -2020,11 +2023,11 @@ void FUN_005d2c50(char *obj) {
         *(f32 *)(obj + 0x98c) = 0.0f;
         if ((*(u32 *)(obj + 0x140c) & 0x80000000) ||
             (*(u32 *)(obj + 0x1410) & 0x20000)) {
-          GameCam_Judder(GameCam, -0.3f, 0, obj + 0x80);
+          GameCam_Judder(GameCam, -0.3f, 0, (nuvec_s *)(obj + 0x80));
           PlayLandSfx((GameObject_s *)obj, 3, 0);
           NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
         } else if (*(u8 *)(obj + 0x1fc) & 0x80) {
-          GameCam_Judder(GameCam, -0.2f, 0, obj + 0x80);
+          GameCam_Judder(GameCam, -0.2f, 0, (nuvec_s *)(obj + 0x80));
           PlayLandSfx((GameObject_s *)obj, 3, 0);
         } else {
           PlayLandSfx((GameObject_s *)obj, 0, 0);

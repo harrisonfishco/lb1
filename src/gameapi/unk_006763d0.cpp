@@ -16,6 +16,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 #include <stddef.h>
@@ -449,7 +450,6 @@ void Hint_SetComplete(i32 id);
 i32 ObjLandReady(GameObject_s *obj);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 struct AIANTINODE;

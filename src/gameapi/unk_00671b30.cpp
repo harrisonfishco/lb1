@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00671d10
 static void MtxCopy_00671d10(f32 *dst, f32 *src) {
@@ -624,7 +625,6 @@ struct Unk672870Vec {
 struct __declspec(align(16)) Unk672870Al {
   f32 x, y, z, w;
 };
-extern char *GameCam;
 
 // FUNCTION: LEGOBATMAN 0x00672870
 void CustomiserInternal::FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd,
@@ -632,9 +632,9 @@ void CustomiserInternal::FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd,
   Unk672870Al v[2];
   Unk672870Al &r = v[0];
   Unk672870Al &t = v[1];
-  t.x = *(f32 *)(GameCam + 0x11c);
-  t.y = *(f32 *)(GameCam + 0x120);
-  t.z = *(f32 *)(GameCam + 0x124);
+  t.x = *(f32 *)((char *)GameCam + 0x11c);
+  t.y = *(f32 *)((char *)GameCam + 0x120);
+  t.z = *(f32 *)((char *)GameCam + 0x124);
   r.x = t.x - pos->x;
   r.y = t.y - pos->y;
   r.z = t.z - pos->z;
@@ -1242,7 +1242,7 @@ void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   __declspec(align(16)) f32 m3[16];
   nuhspecial_s h;
   char name[32];
-  NuMtxCopyInline(cam, (f32 *)(GameCam + 0xb8));
+  NuMtxCopyInline(cam, (f32 *)((char *)GameCam + 0xb8));
   NuMtxSetTransInline(cam, g_unk00968670);
   i32 none = 0;
   if (type < 11) {
@@ -1434,8 +1434,8 @@ void Cls00673be0::Fn(i32 a) {
   dst[0] = src[0];
   dst[1] = src[1];
   dst[2] = src[2];
-  pos.x = *(f32 *)(GameCam + 0x11c);
-  pos.z = *(f32 *)(GameCam + 0x124);
+  pos.x = *(f32 *)((char *)GameCam + 0x11c);
+  pos.z = *(f32 *)((char *)GameCam + 0x124);
   Unk672870Al dir;
   dir.x = pos.x - p0.x;
   dir.z = pos.z - p0.z;
@@ -1529,7 +1529,8 @@ struct Cls00674010 {
     return 0x10;
   }
 };
-void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
+                   i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x00674010
 void Cls00674010::Fn(i32 i) {

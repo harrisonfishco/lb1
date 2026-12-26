@@ -142,6 +142,7 @@ void FUN_004f2bc0(char *world) {
   }
 }
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuvec.h"
 struct Unk004f3110Slot {
   nuvec_s pos;   // 0x00
@@ -173,8 +174,6 @@ __declspec(noinline) static f32 FUN_004f2b60(f32 value) {
   return r;
 }
 
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern char *g_unk0095f624;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 f32 NuRandFloat(void);
@@ -225,7 +224,7 @@ static void FUN_004f2da0(char *target) {
     g_unk009cce50[k].state = 1;
     g_unk009cce50[k].index = 0;
     g_unk009cce50[k].best_dist = 1e9f;
-    g_unk009cce50[k].pos = *(nuvec_s *)(g_unk0095f624 + 0x11c);
+    g_unk009cce50[k].pos = *&GameCam->position;
     g_unk009cce50[k].pos.y += (f64)0.1f;
     g_unk009cce50[k].pos.x += NuRandFloat() * 2.0f - 1.0f;
     o->v28 = g_unk009cce50[k].pos;
@@ -353,7 +352,7 @@ static void FUN_004f3370(u32 index) {
     if (*(u8 *)(S.target + 0x9db) != 0x54) {
       S.state = 3;
       S.f20 = 0.0f;
-      SOBJ->v1c = *(nuvec_s *)(g_unk0095f624 + 0x11c);
+      SOBJ->v1c = *&GameCam->position;
       SOBJ->v1c.y = (f32)(SOBJ->v1c.y + 1.0);
       Unk004f3070Obj *p = SOBJ;
       p->v1c.x = NuRandFloat() * 2.0f - 1.0 + p->v1c.x;

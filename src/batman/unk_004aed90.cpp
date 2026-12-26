@@ -193,13 +193,10 @@ struct MenuInfo004aee90 {
   i32 id;
   u32 pad4[(0x1c - 4) / 4];
 };
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/numtx.h"
 struct NuCam004aee90 {
   numtx_s mtx;
-};
-struct GameCam004aee90 {
-  u8 pad0[0xb8];
-  numtx_s render_mtx; // 0xb8
 };
 struct Cut004aee90 {
   u8 pad0[0x50];
@@ -362,8 +359,6 @@ extern i32 g_unk00a28b4c;
 extern Options004aee90 g_unk009c59f0;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GameSave004aee90 *g_unk009c59cc;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GameCam004aee90 *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a96128
 struct nucamera_s;
 extern nucamera_s *pNuCam;

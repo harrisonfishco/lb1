@@ -11,6 +11,7 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "ai/aisys_alloc.h"
 #include "area_unk.h"
+#include "gamecamera_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -597,8 +598,6 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 g_unk00aca574;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern void *GameCam;
 
 // FUNCTION: LEGOBATMAN 0x00660710
 void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
@@ -1141,8 +1140,7 @@ i32 GizTurrets_UpdateHint(void *hint) {
       if (turret->active && turret->visible &&
           (turret->flags108 & 0x4000) != 0 && (turret->flags108 & 0x10) == 0 &&
           turret->opponent != NULL &&
-          NuVecDistSqr((nuvec_s *)((char *)GameCam + 0x11c), &turret->position,
-                       NULL) < 36.0f) {
+          NuVecDistSqr(&GameCam->position, &turret->position, NULL) < 36.0f) {
         return 1;
       }
     }
@@ -1581,7 +1579,8 @@ struct Unk661d60Player {
   Unk661d60Pad *pad;
 };
 extern "C" i32 FUN_005ae160(void);
-void GameCam_Judder(void *camera, f32 amount, i32 axis, nuvec_s *source);
+void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void GameAnimSet_SetVisibility(void *set, i32 visibility);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);

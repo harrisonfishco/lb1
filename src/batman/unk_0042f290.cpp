@@ -1,6 +1,7 @@
 // batman/unk_0042f290.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/headtarget.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -654,8 +655,6 @@ struct ShockObj {
 extern f32 g_unk00936d48;
 // GLOBAL: LEGOBATMAN 0x00936408
 extern i16 g_unk00936408;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *g_unk0095f624;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
@@ -730,7 +729,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
           if ((f32)qrand() < g_unk00936d48) {
             target->flags9e4 |= 1;
             obj->flags9e4 |= 1;
-            GameCam_NewShake(g_unk0095f624, 1.0f, 0.5f, 1.0f);
+            GameCam_NewShake(GameCam, 1.0f, 0.5f, 1.0f);
           } else {
             target->flags9e4 &= ~1;
             obj->flags9e4 &= ~1;

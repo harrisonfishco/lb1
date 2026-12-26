@@ -13,6 +13,7 @@
 #include "anim_unk.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
 #include "timer_unk.h"
 #include <stdlib.h>
 #include <string.h>
@@ -1537,15 +1538,13 @@ struct Unk5f0ec0Obj {
   Unk5f0ec0Pad **pad;
 };
 struct nuhspecial_s;
-struct MkdCam;
+struct GAMECAMERA_s;
 // GLOBAL: LEGOBATMAN 0x00ac9ffc
 extern void (*g_unk00ac9ffc)(i32, void *, void *, f32);
 // GLOBAL: LEGOBATMAN 0x009631cc
 extern i32 g_unk009631cc;
 // GLOBAL: LEGOBATMAN 0x00966734
 extern f32 g_unk00966734[];
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern MkdCam *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a361b0
 struct PART_s;
 extern PART_s *Part;
@@ -1604,7 +1603,7 @@ i32 FUN_005f0c80(Unk5f0c80Part *p) {
                                  (u16)(NuFmod(GameTimer.time_elapsed, 15.0f) /
                                        15.0 * 65536.0)) *
                       sign));
-            NuMtxMulR(m, m, (numtx_s *)((u8 *)GameCam + 0xb8));
+            NuMtxMulR(m, m, &GameCam->render_mtx);
             NuMtxTranslate(m, (nuvec_s *)((u8 *)p + 0x30));
             NuSpecialDrawAt((nuhspecial_s *)(*(u8 **)((u8 *)WORLD + 0x2b04) +
                                              g_unk009631cc * 0x10),
@@ -5938,13 +5937,8 @@ struct MkdWorld {
   char pad[0x12c];
   MkdLevel *current_level;
 };
-struct MkdCam {
-  char pad[0x11c];
-  nuvec_s position;
-};
 extern const char *g_unk00a957fc;
 extern const char *g_unk00a95800;
-extern MkdCam *GameCam;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -6654,8 +6648,8 @@ static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
             MiniKitDetector(&position);
           }
           if (play_nearby) {
-            distance = NuVecDistSqr(&pickup->position,
-                                    (nuvec_s *)((u8 *)GameCam + 0x11c), NULL);
+            distance =
+                NuVecDistSqr(&pickup->position, &GameCam->position, NULL);
             if (distance < nearest_distance) {
               nearest_distance = distance;
               nearest = &pickup->position;

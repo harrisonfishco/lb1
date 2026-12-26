@@ -32,6 +32,7 @@ void Unk_InlineUser_004efef0(f32 *v, f32 a, i32 i) {
 // legoapi/props/objects/signal.cpp, .. Signals_RegisterGizmo 0x4f2170);
 // callbacks named by their RegisterGizmo slot.
 
+#include "../gameapi/gamecamera_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <math.h>
@@ -248,17 +249,12 @@ void Unk_004f0650(Unk004f0650View *view, const nuvec_s *pos) {
   }
 }
 
-struct Unk4f0c80Cam {
-  char pad0[0x11c];
-  f32 x, y, z;
-};
 struct Unk4f0c80Sig {
   char pad0[0x50];
   f32 x, y, z;
   char pad1[0x76 - 0x5c];
   u8 b76;
 };
-extern Unk4f0c80Cam *GameCam;
 extern u32 PickupFlickerFrame;
 extern const f32 g_unk0085d324;
 extern const f32 g_unk0085d328;
@@ -456,9 +452,9 @@ i32 Unk_004f0a70(i16 *type) {
 
 // FUNCTION: LEGOBATMAN 0x004f0c80
 void FUN_004f0c80(Unk4f0c80Sig *s) {
-  f32 dx = GameCam->x - s->x;
-  f32 dy = GameCam->y - s->y;
-  f32 dz = GameCam->z - s->z;
+  f32 dx = GameCam->position.x - s->x;
+  f32 dy = GameCam->position.y - s->y;
+  f32 dz = GameCam->position.z - s->z;
   f32 d = NuFsqrt(dx * dx + dy * dy + dz * dz);
   if (PickupFlickerFrame > 0) {
     if (d > 5.5f) {
@@ -689,7 +685,7 @@ static void FUN_004f1330(nuvec_s *pos, f32 scale, f32 alpha) {
     NuMtxRotateZInline(
         &mtx.m00,
         -(u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
-    NuMtxMulR(m, m, (numtx_s *)((char *)GameCam + 0xb8));
+    NuMtxMulR(m, m, &GameCam->render_mtx);
     NuMtxTranslate(m, pos);
     NuSpecialDrawAtAlpha(&WORLD->lev_objs[200].special, m, alpha);
   }
@@ -698,7 +694,7 @@ static void FUN_004f1330(nuvec_s *pos, f32 scale, f32 alpha) {
     NuMtxRotateZInline(
         &mtx.m00,
         (u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
-    NuMtxMulR(m, m, (numtx_s *)((char *)GameCam + 0xb8));
+    NuMtxMulR(m, m, &GameCam->render_mtx);
     NuMtxTranslate(m, pos);
     NuSpecialDrawAtAlpha(&WORLD->lev_objs[201].special, m, alpha);
   }
@@ -903,7 +899,7 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
           f32 size = s->f78;
           f32 alpha = 1.0f;
           nuvec_s diff;
-          NuVecSub(&diff, (nuvec_s *)((char *)GameCam + 0x11c), &s->position);
+          NuVecSub(&diff, &GameCam->position, &s->position);
           f32 dot = NuVecDot(&diff, &s->v80);
           f32 mag = NuVecMag(&diff);
           f32 d = mag * mag - dot * dot;

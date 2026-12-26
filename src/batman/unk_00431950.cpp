@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -284,7 +285,6 @@ extern WORLDINFO_s WorldInfo[];
 // GLOBAL: LEGOBATMAN 0x00ab8db0
 extern u8 g_unk00ab8db0[];
 extern u32 ZeroRTL;
-extern void *GameCam;
 // GLOBAL: LEGOBATMAN 0x0093ab10
 extern char *g_unk0093ab10[];
 extern i32 g_unk009c5a00;
@@ -1170,8 +1170,7 @@ i32 FUN_00433150(void) {
     return 1;
   }
   if (w->level != g_unk009ca7f0 && w->level != g_unk009ca7f4) {
-    if (FindNearestBoss((nuvec_s *)((char *)GameCam + 0x11c), 1000000000.0f,
-                        0) != 0) {
+    if (FindNearestBoss(&GameCam->position, 1000000000.0f, 0) != 0) {
       return 1;
     }
   } else if (drawbosshitpoints != 0) {
@@ -2368,7 +2367,7 @@ struct RS_SCN;
 struct RS_PROG;
 struct WORLDINFO_s;
 struct CutWorld;
-struct CamResetView;
+struct GAMECAMERA_s;
 struct Unk63fd30Owner;
 struct List00656910 {
   void Reset();
@@ -2570,7 +2569,7 @@ void ResetExplosions(void);
 void ResetShoveSystem(void);
 void FUN_006374f0(i32 a, i32 b);
 void Panel_Clear();
-void GameCam_Reset(CamResetView *cam);
+void GameCam_Reset(GAMECAMERA_s *cam);
 void ResetGameMessages(void);
 void Tag_ResetTransfers(void);
 void Hint_Reset(void);
@@ -2670,7 +2669,7 @@ void CheckResetBits() {
   ResetShoveSystem();
   FUN_006374f0(-1, -1);
   Panel_Clear();
-  GameCam_Reset((CamResetView *)GameCam);
+  GameCam_Reset((GAMECAMERA_s *)GameCam);
   ResetGameMessages();
   Tag_ResetTransfers();
   Hint_Reset();

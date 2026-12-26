@@ -217,6 +217,7 @@ void FadeLoop_DrawObj(float alpha) {
 #include "../nu2api/numath/nuvec4.h"
 
 #include "../nu2api/nu3d/nugscn_unk.h"
+#include "gamecamera_unk.h"
 
 void NuGScnUpdate(void *scene, f32 delta);
 
@@ -1001,11 +1002,6 @@ void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
   }
 }
 
-struct Unk5a5280Cam {
-  char pad0[0x214];
-  char id;
-};
-extern Unk5a5280Cam *GameCam;
 extern i32 g_unk00acb7e8;
 extern i32 g_unk0095f628;
 extern i32 g_unk0095f62c;
@@ -1019,8 +1015,8 @@ void FUN_005a5280(void) {
     return;
   }
   if (CUTSTOPGAME != 0 ||
-      (g_unk0095f628 != -1 && GameCam->id == g_unk0095f628) ||
-      (g_unk0095f62c != -1 && GameCam->id == g_unk0095f62c &&
+      (g_unk0095f628 != -1 && GameCam->mode == g_unk0095f628) ||
+      (g_unk0095f62c != -1 && GameCam->mode == g_unk0095f62c &&
        g_unk00acb110 != 0)) {
     target = 1.0f;
   } else {

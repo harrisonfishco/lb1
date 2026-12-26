@@ -73,6 +73,7 @@ void Unk_InlineUser_2_unk_006334f0(f32 *v, f32 a, i32 i) {
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "gamecamera_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -367,8 +368,6 @@ struct MISSIONSYS_s;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS_s *MissionSys;
 i32 Missions_PickupsOff(MISSIONSYS_s *ms);
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern u8 *GameCam;
 struct Unk633ef0Bits {
   u16 pad : 4;
   u16 drawn : 1;
@@ -443,8 +442,8 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
     if (type->disabled != 0) {
       continue;
     }
-    dx = pickup->position.x - *(f32 *)(GameCam + 0x11c);
-    dz = pickup->position.z - *(f32 *)(GameCam + 0x124);
+    dx = pickup->position.x - *(f32 *)((u8 *)GameCam + 0x11c);
+    dz = pickup->position.z - *(f32 *)((u8 *)GameCam + 0x124);
     distance_squared = dx * dx + dz * dz;
     if (distance_squared > maximum_distance_squared) {
       continue;
@@ -480,8 +479,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
           NuMtxRotateZInline(
               matrix, -(i32)(u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) /
                                        15.0 * 65536.0));
-          NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix,
-                    (numtx_s *)(GameCam + 0xb8));
+          NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix, &GameCam->render_mtx);
           NuMtxTranslate((numtx_s *)matrix, &pickup->position);
           NuSpecialDrawAt(&world->lev_objs[type->overlay_model_id].special,
                           (numtx_s *)matrix);
@@ -491,8 +489,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
           NuMtxRotateZInline(matrix,
                              (u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) /
                                         15.0 * 65536.0));
-          NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix,
-                    (numtx_s *)(GameCam + 0xb8));
+          NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix, &GameCam->render_mtx);
           NuMtxTranslate((numtx_s *)matrix, &pickup->position);
           NuSpecialDrawAt(&world->lev_objs[type->overlay_model_id2].special,
                           (numtx_s *)matrix);

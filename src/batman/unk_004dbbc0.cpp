@@ -1,6 +1,7 @@
 // batman/unk_004dbbc0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -359,7 +360,6 @@ extern i32 screendump;
 extern i32 MiniCutCam;
 extern i32 CUTSTOPGAME;
 extern i32 g_unk009cae58;
-extern char *g_unk0095f624;
 extern i32 g_unk00ab0854;
 extern i32 g_unk00ab086c;
 struct GameObject_s;
@@ -406,7 +406,7 @@ void FUN_004dbe70(void) {
       g_unk009cae58 == 0 &&
       !(((WorldView04de700 *)WORLD)->f130 != 0 &&
         (((WorldView04de700 *)WORLD)->f130->flags & 0x40) != 0 &&
-        g_unk0095f624[0x214] == 4)) {
+        GameCam->mode == 4)) {
     target = 1.0f;
   } else if (MiniCutCam != 0) {
     target = FindGameMsgs(-1, 1, 0, -1, 0, 0) != 0 ? 1.0f : 0.0f;
@@ -1924,8 +1924,6 @@ struct Unk004e0d90CharData { // size 0x48
 
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a97d30
 extern i32 screendump; // screendump
 // GLOBAL: LEGOBATMAN 0x00ab0888
@@ -2040,9 +2038,8 @@ void DrawPanel(void) {
   i32 menu = GetMenuID();
   SetQFont2D();
   if (CUTSTOPGAME == 0) {
-    FUN_005d39a0((nuvec_s *)((char *)GameCam + 0x11c),
-                 (nuvec_s *)((char *)GameCam + 0xf8),
-                 (nuvec_s *)((char *)GameCam + 0x110));
+    FUN_005d39a0(&GameCam->position, (nuvec_s *)((char *)GameCam + 0xf8),
+                 &GameCam->dir);
   }
   if (screendump != 0) {
     paused = g_unk00ab0888;
@@ -2338,7 +2335,7 @@ draw_menu:
   }
   g_unk009ccad8 = 0;
   if (GameCam != NULL) {
-    *g_unk00a96128 = *(NUMTX *)((char *)GameCam + 0xb8);
+    *g_unk00a96128 = *&GameCam->render_mtx;
   }
   NuCameraSet((i32)g_unk00a96128);
 }

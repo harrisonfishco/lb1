@@ -188,6 +188,7 @@ void PowerupTimerTick(char *obj) {
   }
 }
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/numtx.h"
 struct Unk0048d210Obj {
   char pad0[0x100];
@@ -291,7 +292,6 @@ extern f32 g_unk0094381c, g_unk00943820, g_unk00943818, g_unk009cca80;
 extern i32 g_unk00aca420;
 extern u8 *g_unk009c59cc;
 extern f32 RedBrickScale;
-extern char *GameCam;
 struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
@@ -711,7 +711,8 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   char *queued = (char *)AddGameMsg(&msg);
   if (queued != 0) {
     *(u8 *)(queued + 0x102) = 5;
-    *(u16 *)(queued + 0xe2) = RotDiff(*(u16 *)(GameCam + 0x1fc), rotation);
+    *(u16 *)(queued + 0xe2) =
+        RotDiff(*(u16 *)((char *)GameCam + 0x1fc), rotation);
     *(u16 *)(queued + 0xfa) =
         RotDiff(*(u16 *)(queued + 0xe2),
                 (u16)(NuFmod(g_unk00a95ff0, 4.0f) * 0.25 * 65536.0));

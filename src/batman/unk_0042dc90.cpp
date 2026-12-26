@@ -841,6 +841,7 @@ i32 FUN_0042e010(Unk0042Obj *object) {
   return 0;
 }
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamepads_unk.h"
 struct Unk42e280Slot {
   u8 b0;
@@ -871,7 +872,6 @@ extern Unk42e280Obj *g_unk00ab3960[8];
 extern Unk42e280Slot g_unk00ab3660[8];
 extern u8 g_unk00aca818[2];
 extern i32 g_unk00ab0938;
-extern void *g_unk0095f624;
 extern "C" void NuPadSetStatus(i32 slot, i32 state);
 extern void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                               i32 volume);
@@ -880,7 +880,7 @@ extern "C" void ReleaseEat(void *obj);
 extern "C" void FUN_0041db30(void *obj, void *p);
 extern "C" void SetPlayerControl(void *obj, i32 on);
 extern "C" void FUN_0041e4f0(void *obj);
-extern "C" void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 extern "C" void FUN_005bdb90(i32 play_sound);
 extern i32 Unk_00499190(void);
 
@@ -915,9 +915,9 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
     }
     o->f1278 = 0.0f;
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-      GameCam_Blend(g_unk0095f624, 0.5f, 0.0f, 1);
+      GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
     } else {
-      GameCam_Blend(g_unk0095f624, 1.0f, 0.0f, 1);
+      GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
     }
     if (resume != 0) {
       FUN_005bdb90(1);
@@ -1225,7 +1225,7 @@ i32 PlayersDropInOut() {
       object->f13fc = 0.0f;
       object->f1400 = 0.0f;
       if (MiniCutCam != 2 && (g_unk00aca574 == 0 || g_unk00ab0938 == 0)) {
-        GameCam_Blend(g_unk0095f624, 1.0f, 0.0f, 1);
+        GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       }
       if (g_unk00aca574 != 0 && g_unk00ab0938 != 0 && object->context != 0x24) {
         FUN_0042ddb0((Unk42ddb0 *)object);
