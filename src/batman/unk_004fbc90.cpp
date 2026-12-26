@@ -266,15 +266,15 @@ extern "C" int GizObstacles_Hit(void *world, void *obstacle, void *position,
                                 void *dir, int a);
 extern int GizTurrets_Hit(void *world, void *turret, void *position, void *dir,
                           int a);
-extern int GizmoBlowupBlowup(void *blowup, int effects, int hit_type, int a,
-                             int b, int c);
+extern i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                             i32 a, GameObject_s *b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x004fc520
 static void FUN_004fc520(void *obj, void *pos, void *dir, u8 type) {
   if (obj != NULL) {
     switch (type) {
     case 1:
-      GizmoBlowupBlowup(obj, 1, 0x0b, 1, 0, 1);
+      GizmoBlowupBlowup((GIZMOBLOWUP_s *)obj, 1, 0x0b, 1, 0, 1);
       break;
     case 2:
       GizTurrets_Hit(WORLD, obj, pos, dir, -1);

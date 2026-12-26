@@ -265,7 +265,8 @@ void Plug_MakeDrawMtx(void *plug, void *matrix);
 i32 Plug_Plug(void *p, i32 a, i32 b);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void GizmoBlowup_SetVisibility(void *blowup, i32 vis);
+struct GIZMOBLOWUP_s;
+void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 vis);
 void GizmoBlowUp_AddEffects(char *a, char *b, i32 c, i32 d, i32 e);
 
 // FUNCTION: LEGOBATMAN 0x00642e40
@@ -309,9 +310,9 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
     GizmoBlowUp_AddEffects(hit + 0x10, inner, 0, 3, 0);
     GameAudio_PlaySfx(0x51, (nuvec_s *)(hit + 0x10), 0, 0);
     if (*(u8 *)(hit + 0x26) & 8) {
-      GizmoBlowup_SetVisibility(inner, 1);
+      GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)inner, 1);
     } else {
-      GizmoBlowup_SetVisibility(inner, 0);
+      GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)inner, 0);
     }
     *(u32 *)(inner + 0xa0) = (*(u32 *)(inner + 0xa0) & 0x9fffffff) | 0x10010000;
     return 1;
@@ -325,7 +326,7 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
     }
     NuMtxTranslate((numtx_s *)inner, (nuvec_s *)pos);
     *(u32 *)(inner + 0xa0) = (*(u32 *)(inner + 0xa0) & 0x9fffffff) | 0x800000;
-    GizmoBlowup_SetVisibility(inner, 1);
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)inner, 1);
     *(u32 *)(inner + 0xa0) |= 0x10000;
   }
   return 0;

@@ -1848,7 +1848,8 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *src);
 void FUN_004c1a90(char *obj);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 void Detonator_Explode(char *a, char *b, i32 c);
-i32 GizmoBlowupBlowup(char *g, i32 a, i32 b, i32 c, char *d, i32 e);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *g, i32 a, i32 b, i32 c, GameObject_s *d,
+                      i32 e);
 i32 ParticlesPerSecond(f32 pps, f32 frame_time);
 i32 qrand(void);
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
@@ -1985,7 +1986,7 @@ void FUN_00410fe0(char *pl) {
           } else if (type == 1) {
             Detonator_Explode(pl, tgt, 0);
           } else if (type == 2) {
-            GizmoBlowupBlowup(tgt, 1, 2, 2, 0, 1);
+            GizmoBlowupBlowup((GIZMOBLOWUP_s *)tgt, 1, 2, 2, 0, 1);
           }
         }
       }

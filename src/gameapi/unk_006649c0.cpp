@@ -149,9 +149,11 @@ extern GameObject_s *Player[8];
 void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 void GameCam_HitJudder(void);
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
-                      i32 c);
-void GizmoBlowUp_AddEffects(void *a, void *b, i32 c, i32 d, i32 e);
+struct GIZMOBLOWUP_s;
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 a,
+                      GameObject_s *b, i32 c);
+void GizmoBlowUp_AddEffects(nuvec_s *a, GIZMOBLOWUP_s *b, i32 c, i32 d,
+                            GameObject_s *e);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
@@ -171,9 +173,9 @@ void FUN_00664e00(char *o) {
   GameCam_NewShake(0, 1.0f, g_unk0085158c, 1.0f);
   GameCam_HitJudder();
   *(u32 *)(blowup + 0xa0) |= 0x800000;
-  GizmoBlowupBlowup(blowup, 0, -1, 0, 0, 0);
+  GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 0, -1, 0, 0, 0);
   pos = o + 0x30;
-  GizmoBlowUp_AddEffects(pos, blowup, 1, 3, 0);
+  GizmoBlowUp_AddEffects((nuvec_s *)pos, (GIZMOBLOWUP_s *)blowup, 1, 3, 0);
   if (*(u8 *)(o + 0x10c) & 8) {
     GameObject_s **p = Player;
     do {

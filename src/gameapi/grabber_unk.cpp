@@ -539,9 +539,9 @@ extern Unk601a40Obj *g_unk00ab364c;
 extern i32 g_unk00ab3648;
 
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
-                      i32 c);
-void GizmoBlowup_SetVisibility(void *blowup, i32 visible);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 a,
+                      GameObject_s *b, i32 c);
+void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 extern i32 blowup_gizmotype_id;
 extern const char g_unk0086b268[];
 
@@ -591,8 +591,8 @@ void PartStop_Grabber(Unk6014c0Part *part) {
       if (gizmo != 0) {
         Unk6014c0Blow *nb = gizmo->blowup;
         GizmoActivate((GIZMOSYS_s *)world->gizmo_sys, (GIZMO_s *)gizmo, 1, 0);
-        GizmoBlowupBlowup(blowup, 0, -1, -1, 0, 1);
-        GizmoBlowup_SetVisibility(blowup, 0);
+        GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 0, -1, -1, 0, 1);
+        GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)blowup, 0);
         mtx.m30 = part->x;
         mtx.m31 = part->y;
         mtx.m32 = part->z;
@@ -605,7 +605,7 @@ void PartStop_Grabber(Unk6014c0Part *part) {
     if (!(g & 0x40) && !(g & 0x100)) {
       blowup->flags |= 0x800000;
     }
-    GizmoBlowup_SetVisibility(blowup, 1);
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)blowup, 1);
   }
 }
 
@@ -759,8 +759,8 @@ void PartImpact_Grabber(PART_s *part) {
         blowup - (GrabberImpactBlowup *)world->gizmo_blowups;
     blowup->flags |= 0x10000000;
     if (blowup->flags & 0x800000)
-      GizmoBlowup_SetVisibility(blowup, 1);
-    GizmoBlowupBlowup(blowup, 0, -1, -1, 0, 1);
+      GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)blowup, 1);
+    GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 0, -1, -1, 0, 1);
     blowup->flags122 &= ~0x20;
     KillPart(part, 0);
   }
@@ -770,8 +770,8 @@ void PartImpact_Grabber(PART_s *part) {
     i32 surface = ShadowInfo();
     if (surface == 0xe || surface == 1) {
       if (blowup->flags & 0x800000)
-        GizmoBlowup_SetVisibility(blowup, 1);
-      GizmoBlowupBlowup(blowup, 0, -1, -1, 0, 1);
+        GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)blowup, 1);
+      GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 0, -1, -1, 0, 1);
       blowup->flags122 |= 0x20;
       GizmoBlowupAddDefaultExplosionDebris(position);
       GizmoBlowUp_AddEffects(position, (GIZMOBLOWUP_s *)blowup, 1, 3, 0);
@@ -1788,9 +1788,10 @@ void Grabber_Update(GRVWorld *world) {
         if (grabber->blowup != NULL) {
           grabber->carried_matrix = grabber->blowup->matrix;
           if (!grabber->bits.bit6 && !grabber->bits.bit8) {
-            GizmoBlowupBlowup(grabber->blowup, 0, -1, -1, NULL, 1);
+            GizmoBlowupBlowup((GIZMOBLOWUP_s *)grabber->blowup, 0, -1, -1, NULL,
+                              1);
           } else {
-            GizmoBlowup_SetVisibility(grabber->blowup, 0);
+            GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)grabber->blowup, 0);
           }
           grabber->carried_height_offset =
               grabber->blowup->matrix.m31 - grabber->blowup->mid_position.y;

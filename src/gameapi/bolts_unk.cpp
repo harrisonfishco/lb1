@@ -1714,9 +1714,12 @@ extern BTWorld_s *WORLD;
 extern i32 g_unk00ac7390;
 i32 GizmoSys_BoltHitPlat(void *gizmo_sys, void *world, BOLT *bolt,
                          u8 *processed);
-BoltBlowup_s *GizmoBlowUp_FindFromPlatID(void *world, i32 platform_id);
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 damage,
-                      void *obj, i32 flag);
+struct GIZMOBLOWUP_s;
+GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
+struct GIZMOBLOWUP_s;
+struct GameObject_s;
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *obj, i32 flag);
 void GameCam_HitJudder(void);
 
 // FUNCTION: LEGOBATMAN 0x005e9c00
@@ -1739,7 +1742,8 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
       GizmoSys_BoltHitPlat(*(void **)((u8 *)WORLD + 0x2b0c), WORLD, bolt,
                            processed) != 0)
     return 1;
-  blowup = GizmoBlowUp_FindFromPlatID(WORLD, bolt->hit_platform);
+  blowup = (BoltBlowup_s *)GizmoBlowUp_FindFromPlatID((WORLDINFO_s *)WORLD,
+                                                      bolt->hit_platform);
   if (blowup != 0) {
     if (g_unk00ac7390 == 0 && blowup->f0a8 != 0)
       return 0;
@@ -1754,9 +1758,9 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
       type = bolt->type;
       if ((type->flags & 0x200000000ULL) != 0) {
         dmg = type->damage;
-        GizmoBlowupBlowup(blowup, 1, 0xe, dmg, 0, 1);
-      } else if (GizmoBlowupBlowup(blowup, 1, 3, dmg = type->damage, 0, 1) ==
-                 0) {
+        GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 0xe, dmg, 0, 1);
+      } else if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 3,
+                                   dmg = type->damage, 0, 1) == 0) {
         return 1;
       }
       if (bolt->owner != 0)
