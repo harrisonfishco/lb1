@@ -1,0 +1,31 @@
+# how far src/ is from linking into the whole original file (tools/linkstat.py, make refresh)
+# bytes	section	area	size	done  (done: bytes our objects produce at the original's address)
+bytes	headers	headers	4096	0
+bytes	.text	game	3097095	0
+bytes	.text	libraries	1061835	0
+bytes	.text	thunks	6546	0
+bytes	.text	padding	352412	0
+bytes	.rdata	strings	416322	40731
+bytes	.rdata	functions	264409	5052
+bytes	.rdata	eh	3183	2932
+bytes	.rdata	debug	376	0
+bytes	.rdata	other	244060	9120
+bytes	.rdata	padding	1442	0
+bytes	.data	strings	8937	117
+bytes	.data	functions	17043	96
+bytes	.data	eh	34	0
+bytes	.data	other	539234	61292
+bytes	.idata	all	8318	0
+bytes	.idata	padding	3970	0
+bytes	.shr	all	260	0
+bytes	.shr	padding	3836	0
+bytes	CONST	all	331	0
+bytes	CONST	padding	3765	0
+bytes	.rsrc	RT_RCDATA	883746	0
+bytes	.rsrc	DATA	587076	0
+bytes	.rsrc	RT_ICON	45376	0
+bytes	.rsrc	RT_VERSION	896	0
+bytes	.rsrc	RT_MANIFEST	490	0
+bytes	.rsrc	RT_GROUP_ICON	160	0
+bytes	.rsrc	directory	1872	0
+bytes	.bss	all	33916048	234542

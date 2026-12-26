@@ -224,6 +224,8 @@ refresh:
 	tools/linkmap.py > build/linkmap.md && mv build/linkmap.md docs/linkmap.md
 	tools/progress.py --refresh
 	tools/linkstat.py
+	@if [ -f "$(ORIG)/LEGOBatmanGOG.exe" ]; then LB1_VERSION=gog EXE="$(ORIG)/LEGOBatmanGOG.exe" tools/linkstat.py; \
+	 else echo "refresh: no $(ORIG)/LEGOBatmanGOG.exe, tools/symbols/link-gog.tsv left as it is"; fi
 	@git status --short -- tools/symbols docs/linkmap.md
 
 # once per clone: pre-commit hook (format + match check) and submodules that

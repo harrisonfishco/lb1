@@ -65,6 +65,9 @@ at the original's address, over the size of the file or section. Game code is
 live from `src/`; data, zeroed globals and the symbols a
 link would lack are as of the last `make refresh` (`tools/symbols/link.tsv`;
 `tools/linkstat.py` says how each is counted).
+GOG's share is measured the same way from `src/` compiled with `LB1_GOG`,
+against GOG's exe and its own sections (`tools/symbols/link-gog.tsv`;
+`make progress` prints both).
 `tools/symbols/data.tsv` lists every global whose address is known.
 
 ## written by hand
@@ -93,6 +96,7 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
 | `tools/symbols/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/linkstat.py` |
+| `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/linkstat.py` |
 
 The manifest generator never reads `src/`, so a PR can't change what it is
 judged against, and every PR, one that touches `tools/`, `.github/` or the

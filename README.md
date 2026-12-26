@@ -20,8 +20,8 @@ not.
 
 | | Steam (app 21000) | GOG (the older 2008 build) |
 |---|---:|---:|
-| game code matched | 3,097,208 / 3,097,208 B<br>**100%** | 3,097,170 / 3,097,170 B<br>**100%** |
-| whole exe reproduced by `src/` | 3,217,894 / 7,561,216 B<br>**42.56%** | not measured yet |
+| game code matched | 3,097,133 / 3,097,133 B<br>**100%** | 3,097,095 / 3,097,095 B<br>**100%** |
+| whole exe reproduced by `src/` | 3,217,894 / 7,561,216 B<br>**42.56%** | 3,216,435 / 7,557,120 B<br>**42.56%** |
 | exe linked from `src/` alone | not yet | not yet |
 
 [lb1.dev](https://lb1.dev) keeps the Steam figures current.

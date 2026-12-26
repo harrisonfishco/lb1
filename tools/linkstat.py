@@ -5,6 +5,9 @@
 
 Writes tools/symbols/link.tsv (what tools/progress.py shows on the site) and
 tools/symbols/data.tsv (every global whose address in the original is known).
+Of GOG's build (LB1_VERSION=gog) it writes tools/symbols/link-gog.tsv: src/
+compiled with LB1_GOG against GOG's exe, at GOG's addresses, with the areas cut
+by that file's own sections; no "sym" rows.
 
 The file is cut into areas: PE headers, the parts of .text, .rdata and .data by
 what they hold, .idata, .shr, CONST, the resources by type and the linker's
@@ -24,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coff  # noqa: E402
+import gog  # noqa: E402
 import match  # noqa: E402
 import pefile  # noqa: E402
 import progress  # noqa: E402
@@ -80,16 +84,18 @@ def by_content(img, name, known):
     return areas
 
 
-def areas(img, game_bytes):
+def areas(img, game_bytes, at):
     """[(section, area, size, [(va, va end)])] covering the whole file, in file
-    order; .bss, which takes no room in the file, is last."""
+    order; .bss, which takes no room in the file, is last. at gives the exe's
+    address for Steam's."""
     pe, out = img.pe, []
     out.append(("headers", "headers", pe.OPTIONAL_HEADER.SizeOfHeaders, []))
 
     start, size, rsize, _ = img.sections[".text"]
     thunks = reloccheck.ILT_HI - reloccheck.ILT_LO + 1  # and the int3 before them
-    libs = sum(hi - lo for lo, hi in ((progress.GAME[0][1], progress.GAME[1][0]),
-                                      (progress.GAME[1][1], start + size)))
+    # between the game's two runs and after them (the last byte of the second is
+    # translated, as its end is in no run of gog.tsv)
+    libs = at(progress.GAME[1][0]) - at(progress.GAME[0][1]) + start + size - (at(progress.GAME[1][1] - 1) + 1)
     out.append((".text", "game", game_bytes, []))
     out.append((".text", "libraries", libs, []))
     out.append((".text", "thunks", thunks, []))
@@ -166,7 +172,7 @@ class Data:
 
     def __init__(self, ck, orig, img):
         self.ck, self.orig, self.img = ck, orig, img
-        self.done = []                          # [(va, va end)] we produce
+        self.done = []                          # [(va, va end)] we produce, the exe's own addresses
         self.where = defaultdict(set)           # external name -> {address the original has it}
         self.defined = {}                       # (name, address) -> (size, source file)
         self.seen, self.todo = set(), []
@@ -189,13 +195,15 @@ class Data:
             if len(got) < 4:
                 return None
             sym, addend = r.symbol, struct.unpack_from("<i", sec.content, r.address)[0]
-            target = struct.unpack("<I", got)[0]
             if r.type == coff.REL32:
-                target = (target + base + off + 4) & 0xffffffff
+                target = self.img.steam((struct.unpack("<I", got)[0] + self.img.gog(base + off) + 4) & 0xffffffff)
+            else:
+                target = self.img.pointer(got, 0)
             target = (self.orig.thunk(target) - addend) & 0xffffffff
             if sym.section_idx > 0 and (sym.type != 32 or sym.name.startswith("__ehhandler$")):
                 if sym.name.startswith(("??_C@", "$SG")):
-                    want = reloccheck.literal(o.tu.secs, sym, addend)
+                    # the pointer is right; the string's own bytes are judged by walk()
+                    want = self.img.built(reloccheck.literal(o.tu.secs, sym, addend))
                     if self.img.read((target + addend) & 0xffffffff, len(want)) != want:
                         return None
                 followed.append((sym, target))
@@ -218,14 +226,15 @@ class Data:
         while self.todo:
             o, sym, va = self.todo.pop()
             size = o.extent(sym)
-            if size <= 0 or self.img.section_of(va) is None:
+            at = self.img.gog(va)
+            section = None if at is None else self.img.section_of(at)
+            if size <= 0 or section is None:
                 continue
-            code = self.img.section_of(va) == ".text"
-            if not sym.name.startswith((".", "$", "__ehhandler$", *LITERAL)) and not code:
+            if not sym.name.startswith((".", "$", "__ehhandler$", *LITERAL)) and section != ".text":
                 self.defined[(sym.name, va)] = (size, o.tu.src)
             if sym.section_idx == 0:
                 if not any(self.img.read(va, size)):
-                    self.done.append((va, va + size))
+                    self.done.append((at, at + size))
                 continue
             sec = o.tu.secs[sym.section_idx - 1]
             ours = bytearray(sec.content[sym.value:sym.value + size])
@@ -243,7 +252,7 @@ class Data:
             followed = self.refer(o, va, size, sec, sym.value)
             if followed is None:
                 continue
-            self.done.append((va, va + size))
+            self.done.append((at, at + size))
             self.follow(followed, o)
 
     def run(self, objs):
@@ -376,28 +385,33 @@ def walk():
             tus.append(reloccheck.TU(src, obj))
     reloccheck.demangle_all(tus)
     orig = reloccheck.Exe()
-    pe = pefile.PE(str(match.EXE))
-    img = reloccheck.Image(pe)
     ck = reloccheck.Checker(tus, orig)
     objs = [Obj(tu) for tu in tus]
-    data = Data(ck, orig, img)
+    data = Data(ck, orig, orig.image)
     data.run(objs)
     return objs, ck, data
 
 
 def main():
     objs, ck, data = walk()
-    img, done = data.img, merged(data.done)
+    img, done = reloccheck.Image(pefile.PE(str(match.EXE))), merged(data.done)
+    is_gog = match.VERSION == "gog"
 
     funcs, lib, _, state = progress.load()
     game_bytes = progress.summary(funcs, lib, state)[0]
+    if is_gog:  # a few of its functions are longer or shorter than Steam's
+        game_bytes += sum(n - funcs[a][0] for a, n in gog.Table().differ.items() if a in funcs and a not in lib)
     rows = ["# how far src/ is from linking into the whole original file (tools/linkstat.py, make refresh)",
             "# bytes\tsection\tarea\tsize\tdone  (done: bytes our objects produce at the original's address)"]
     total = 0
-    for section, area, size, spans in areas(img, game_bytes):
+    for section, area, size, spans in areas(img, game_bytes, data.img.gog):
         n = overlap(spans, done)
         total += n if section != ".bss" else 0
         rows.append(f"bytes\t{section}\t{area}\t{size}\t{n}")
+    if is_gog:
+        (SYMBOLS / "link-gog.tsv").write_text("\n".join(rows) + "\n")
+        print(f"linkstat: {total:,} bytes of data produced in GOG's exe")
+        return
     rows.append("# sym\tkind\tstatus\tcount  (symbols our objects refer to)")
     counts = symbols(objs, ck, data)
     rows += [f"sym\t{k}\t{s}\t{n}" for (k, s), n in sorted(counts.items())]

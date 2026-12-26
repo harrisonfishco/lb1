@@ -37,6 +37,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   docs/linkmap.md               leaked source-file anchors
   tools/symbols/link.tsv        how much of the whole exe src/ produces, per
                                 area, and what a link lacks (tools/linkstat.py)
+  tools/symbols/link-gog.tsv    the same areas of GOG's exe
   src/**                        // FUNCTION: / // STUB: annotations
   brain/fn/*.md                 what each stub waits on (the site's stub board)
   git history of src/           the site's progress chart, recent matches, and who matched what
@@ -896,6 +897,7 @@ def ready(n=12):
 
 # --- the whole exe: link.tsv --------------------------------------------------
 LINK = ROOT / "tools/symbols/link.tsv"
+LINK_GOG = ROOT / "tools/symbols/link-gog.tsv"
 ZEROED = ".data zeroed"  # the end of .data that the file doesn't store (.bss)
 AREA_LABELS = {
     ("headers", "headers"): "PE headers",
@@ -925,12 +927,13 @@ AREA_LABELS = {
 }
 
 
-def exe_progress(funcs, lib, by):
+def exe_progress(funcs, lib, by, link=LINK):
     """{areas: [[section, what, size, done]], file: [done, size], steps}:
     what it takes for src/ to link into the original file. Game code is counted
-    now, the rest is as of the last make refresh."""
+    now, the rest is as of the last make refresh. Of LINK_GOG only areas and
+    file mean anything: it counts no symbols."""
     areas, syms = [], defaultdict(int)
-    for line in LINK.read_text(encoding="utf-8").splitlines():
+    for line in link.read_text(encoding="utf-8").splitlines():
         if line.startswith("#"):
             continue
         kind, *row = line.split("\t")
@@ -1091,6 +1094,7 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
         "next": ready(),
     }
     data["exe"] = exe_progress(funcs, lib, by)
+    data["exe"]["gog"] = exe_progress(funcs, lib, by, LINK_GOG)["file"]
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
     badge(out / "badge.json", "game code matched", by[MATCHED][1], total)
@@ -1172,8 +1176,9 @@ def main(argv):
     total, by, pct = summary(funcs, lib, state)
     print(f"{by[MATCHED][0]} functions matched, {by[MATCHED][1]:,} / {total:,} bytes of game code "
           f"({pct:.2f}%); {by[STUB][0]} stubs; {by[NAMED][0]} named todo; {by[UNKNOWN][0]} unnamed todo.")
-    done, size = exe_progress(funcs, lib, by)["file"]
-    print(f"LEGOBatman.exe: {done:,} / {size:,} bytes come out of src/ ({100 * done / size:.2f}%).")
+    for name, link in (("LEGOBatman.exe", LINK), ("LEGOBatmanGOG.exe", LINK_GOG)):
+        done, size = exe_progress(funcs, lib, by, link)["file"]
+        print(f"{name}: {done:,} / {size:,} bytes come out of src/ ({100 * done / size:.2f}%).")
     outside = sorted(a for a in state if a not in funcs)
     if outside:
         print(f"NOT COUNTED: {len(outside)} annotated functions outside the game code this counts "
