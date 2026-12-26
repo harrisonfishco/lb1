@@ -1118,7 +1118,7 @@ void NewBuzzFrames(struct nupad_s *pad, i32 frames, i32);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
 
 // FUNCTION: LEGOBATMAN 0x004a4750
-i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend) {
+i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend, i32 unused) {
   FUN_004c6fa0(obj, 0);
   ReleaseBuildIt((GameObject_s *)obj, 0);
   FUN_00659fb0(obj);

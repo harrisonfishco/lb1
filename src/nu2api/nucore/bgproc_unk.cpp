@@ -271,7 +271,7 @@ int bgProcIsBgThread(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e3010
-void bgSuspendMain(void) {
+void bgSuspendMain(i32 unused) {
   if (bgProcList && (bgProcActive || NuLstGetNext(bgProcList, 0)))
     Sleep(1);
 }

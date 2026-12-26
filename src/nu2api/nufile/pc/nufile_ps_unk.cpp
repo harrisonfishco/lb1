@@ -165,7 +165,7 @@ __int64 NuPSFileLSeek(i32 fh, __int64 offset, i32 whence) {
 // NuFileGetAppDirectory, NuFileRename.
 
 // FUNCTION: LEGOBATMAN 0x006e3360
-void NuPSFileInitDevices(void) {}
+void NuPSFileInitDevices(i32 unused0, i32 unused1, i32 unused2) {}
 
 // GLOBAL: LEGOBATMAN 0x00b03ad8
 static char g_nuFileAppDirectory[256];

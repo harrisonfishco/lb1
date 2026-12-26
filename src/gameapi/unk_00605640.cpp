@@ -390,7 +390,7 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       i32 object1);
 
 // FUNCTION: LEGOBATMAN 0x00605f20
-void Whippers_Draw(WORLDINFO_s *world) {
+void Whippers_Draw(WORLDINFO_s *world, void *unused0, f32 unused1) {
   WHIPPER *w = world->whippers;
   if (w != NULL) {
     for (i32 i = 0; i < world->whipper_count; i++, w++) {

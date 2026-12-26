@@ -75,4 +75,4 @@ void NuLanguageSetPS(void) {}
 void NuRegionSetPS(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e3cb0
-i32 NuLanguageConsoleSelectable(void) { return 1; }
+i32 NuLanguageConsoleSelectable(i32 *unused) { return 1; }

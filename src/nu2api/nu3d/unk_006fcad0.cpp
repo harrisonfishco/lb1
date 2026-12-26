@@ -168,7 +168,8 @@ extern i32 g_unk029dcc04;
 void Unk_006ffb40(void);
 
 // FUNCTION: LEGOBATMAN 0x006fc350
-void InitPostFilterPrograms(void) {
+void InitPostFilterPrograms(u32 *unused0, i32 unused1, u32 unused2,
+                            u32 unused3) {
   Unk_006ffb40();
   g_unk029f3e2c = Unk006fc310(2, g_unk00873120, g_unk00873640);
   g_unk029f3e3c = 0;

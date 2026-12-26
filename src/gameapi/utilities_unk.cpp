@@ -2412,4 +2412,4 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
 void Unk_005b2cc0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005b2cd0
-void Unk_005b2cd0(void) {}
+void Unk_005b2cd0(char *unused0, char *unused1) {}

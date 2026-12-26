@@ -515,7 +515,7 @@ void Unk_InlineUser_numem_unk(f32 *v, f32 a, i32 i) {
 void Unk_006e25a0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e25b0
-void Unk_006e25b0(void) {}
+void Unk_006e25b0(i32 unused) {}
 
 // FUNCTION: LEGOBATMAN 0x006e25c0
 i32 Unk_006e25c0(void) { return 0; }

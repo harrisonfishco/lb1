@@ -304,7 +304,7 @@ extern int NumQuatPushes;
 extern unsigned char QuatPushes[4];
 
 // FUNCTION: LEGOBATMAN 0x0070b740
-void FUN_0070b740(u32 *a, u32 param) {
+void FUN_0070b740(u32 *a, u32 param, u32 unused) {
   u32 ver = *a;
   if ((ver & 0xffffff00) != 0x414e4900 || (ver & 1) != 0)
     return;

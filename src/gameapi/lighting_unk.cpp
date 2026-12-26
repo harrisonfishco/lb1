@@ -1159,7 +1159,7 @@ void NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
 
 // FUNCTION: LEGOBATMAN 0x0063faa0
-void FUN_0063faa0(void) {
+void FUN_0063faa0(i32 unused) {
   if (g_shadowsEnabled != 0 && g_shadowMethod == 2 &&
       PCShadowCurrentLight != NULL &&
       ((ShadowLightView *)PCShadowCurrentLight)->flag != 0) {

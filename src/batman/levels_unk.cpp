@@ -7120,7 +7120,7 @@ void FUN_0060f830() {
 void Unk_0060f8c0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0060f8d0
-void Unk_0060f8d0(void) {}
+void Unk_0060f8d0(char *unused) {}
 
 struct Unk_00509130 {
   char pad[0x6c];

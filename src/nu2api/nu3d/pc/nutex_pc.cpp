@@ -481,7 +481,7 @@ void *Unk_006e4780(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e4790
-void Unk_006e4790(void) {}
+void Unk_006e4790(i32 unused0, i32 unused1) {}
 
 // FUNCTION: LEGOBATMAN 0x006e47a0
 i32 Unk_006e47a0(void) { return 0; }
@@ -1000,7 +1000,7 @@ void FUN_006e5300(void) {
 extern Unk6e4dd0Tex g_unk00b10ad8_tex[32];
 
 // FUNCTION: LEGOBATMAN 0x006e53d0
-void FUN_006e53d0(void) {
+void FUN_006e53d0(i32 unused) {
   for (i32 i = 0; i != 32; i++) {
     Unk6e4dd0Tex *e = &g_unk00b10ad8_tex[i];
     if (g_unk0299656c[i] != 0 && e->f10 - 1 == 0 && e->f2c == -1 && e->a == 0 &&
@@ -1599,16 +1599,16 @@ i32 Unk_006e5ea0(void) { return 0; }
 i32 Unk_006e5eb0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e5ec0
-i32 Unk_006e5ec0(void) { return 0; }
+i32 Unk_006e5ec0(void *unused) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e5ed0
-i32 Unk_006e5ed0(void) { return 0; }
+i32 Unk_006e5ed0(void *unused) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e5ee0
 i32 Unk_006e5ee0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e5ef0
-void Unk_006e5ef0(void) {}
+void Unk_006e5ef0(void *unused0, i32 unused1, i32 *unused2) {}
 
 // FUNCTION: LEGOBATMAN 0x006e5f00
 void Unk_006e5f00(void) {}
@@ -1756,13 +1756,13 @@ void NuTexDestroyPS(NuTex *tex) {
 i32 Unk_006e6210(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e6220
-int NuTexUnk006e6220() { return 0; }
+int NuTexUnk006e6220(i32 unused0, i32 unused1) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e6230
-int NuTexUnk006e6230() { return -1; }
+int NuTexUnk006e6230(i32 unused) { return -1; }
 
 // FUNCTION: LEGOBATMAN 0x006e6240
-void NuTexUnk006e6240() {}
+void NuTexUnk006e6240(i32 unused) {}
 
 extern "C" void D3DUnk00531410(const char *path, IDirect3DBaseTexture9 **out);
 extern "C" void D3DUnk00531230(const char *path, IDirect3DTexture9 **out);
@@ -1802,7 +1802,8 @@ void NuTexInitExPS() {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e6310
-void NuTexUnk006e6310() {}
+void NuTexUnk006e6310(void *unused0, void *unused1, f32 unused2, f32 unused3,
+                      f32 unused4, f32 unused5, f32 unused6) {}
 
 // FUNCTION: LEGOBATMAN 0x006e6320
 void Unk_006e6320(void) {}

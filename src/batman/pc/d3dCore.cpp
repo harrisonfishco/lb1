@@ -3180,4 +3180,4 @@ Unk_0052e4d0_s::Unk_0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_)
 void Unk_0052e4f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0052e500
-void Unk_0052e500(void) {}
+void Unk_0052e500(char *unused) {}

@@ -1133,7 +1133,7 @@ void Unk_00433120(void) {}
 i32 Unk_00433130(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00433140
-int ReturnZero_00433140() { return 0; }
+int ReturnZero_00433140(i32 unused) { return 0; }
 
 extern i32 g_unk00ad1178;
 extern i32 g_unk009cca68;

@@ -1512,7 +1512,7 @@ void Unk_00535a60(void) {}
 void Unk_00535a70(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00535a80
-void Unk_00535a80(void) {}
+void Unk_00535a80(i32 unused0, i32 unused1) {}
 
 // FUNCTION: LEGOBATMAN 0x00535a90
 void Unk_00535a90(void) { Unk_00533c40(); }
@@ -1576,10 +1576,10 @@ void Unk_00533c60();
 void Unk_00535b70(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00535b80
-void Unk_00535b80(void) {}
+void Unk_00535b80(f32 unused) {}
 
 // FUNCTION: LEGOBATMAN 0x00535b90
-void Unk_00535b90(void) {}
+void Unk_00535b90(void *unused0, void *unused1) {}
 
 extern int g_unk009e6e28;
 

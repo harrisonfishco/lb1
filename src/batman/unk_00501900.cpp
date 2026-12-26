@@ -93,7 +93,7 @@ void Cathedral_A_Reset(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00501a40
-void Unk00501a40(Unk00501a40Obj *obj) {
+void Unk00501a40(Unk00501a40Obj *obj, i32 unused) {
   void *v = obj->f_d8;
   if (v == 0)
     return;

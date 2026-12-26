@@ -1891,7 +1891,7 @@ static __inline i32 EdVersionOk(i32 version) {
 
 // FUNCTION: LEGOBATMAN 0x00580690
 i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
-                  VARIPTR *buffer) {
+                  VARIPTR *buffer, void **unused) {
   i32 page;
   i32 version;
   i32 clump_count;

@@ -612,7 +612,7 @@ extern f32 g_unk00943e84;
 extern f32 g_unk009ccd98;
 
 // FUNCTION: LEGOBATMAN 0x004e6e80
-void FUN_004e6e80(char *s) {
+void FUN_004e6e80(char *s, i32 unused) {
   Shop_DrawItem(s + 0x9bc, (f32 *)(s + 0xfc0), *(f32 *)(s + 0x10f4), 1.0f, 1,
                 *(f32 *)(s + 0x10ac) + g_unk00943e84, 0, *(u16 *)(s + 0x13f4),
                 0);

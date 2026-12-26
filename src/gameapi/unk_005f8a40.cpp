@@ -940,4 +940,4 @@ void InitSurfaceInfo(GameObject_s *game_object) {
 void Unk_005fa120(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005fa130
-void Unk_005fa130(void) {}
+void Unk_005fa130(char *unused) {}

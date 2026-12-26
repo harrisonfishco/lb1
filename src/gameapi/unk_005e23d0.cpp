@@ -571,7 +571,7 @@ struct Unk5e30f0World {
 };
 
 // FUNCTION: LEGOBATMAN 0x005e30f0
-void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
+void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
   f32 buf[384];
   SPLINEPOS_s pos;
   nuvec_s best;

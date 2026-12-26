@@ -56,7 +56,7 @@ static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle,
 }
 
 // FUNCTION: LEGOBATMAN 0x0070ee40
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name) {
+int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
   int i;
   nuspecial_s *sp;
   if (!scene || !name) {
@@ -1801,7 +1801,7 @@ i32 Unk_00711070(void) { return 1; }
 i32 Unk_00711080(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00711090
-void Unk_00711090(void) {}
+void Unk_00711090(i32 unused) {}
 
 // FUNCTION: LEGOBATMAN 0x007110a0
 void Unk_007110a0(void) {}

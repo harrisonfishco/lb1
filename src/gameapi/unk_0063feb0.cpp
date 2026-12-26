@@ -510,7 +510,7 @@ struct Unk640aa0List {
 
 // FUNCTION: LEGOBATMAN 0x00640aa0
 i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
-                 i32 *second) {
+                 i32 *second, i32 unused) {
   i32 n = 0;
   if (first != NULL) {
     *first = -1;

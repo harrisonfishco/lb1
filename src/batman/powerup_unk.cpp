@@ -922,7 +922,7 @@ void PartCollide_3D(PART_s *part);
 int Unk_004fdf00(numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x0048d2c0
-void FUN_0048d2c0(void *a, void *b, f32 c, f32 d) {
+void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 unused) {
   Unk48d2c0Add p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   p = Default_ADDPART;
@@ -976,7 +976,7 @@ extern f32 g_unk0093e488;
 extern f32 g_unk0093e4a8;
 
 // FUNCTION: LEGOBATMAN 0x0048d480
-void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e) {
+void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
   Unk48d2c0Add p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   if (a == 0) {
@@ -1106,7 +1106,7 @@ i32 FUN_00449f70(void);
 extern f32 g_unk0093e578;
 extern f32 g_unk0093e598;
 // FUNCTION: LEGOBATMAN 0x0048d870
-void FUN_0048d870(void *a, void *b, f32 c, f32 d) {
+void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
   Unk48d2c0Add p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   p = Default_ADDPART;
@@ -1608,7 +1608,7 @@ void FUN_0048e620(CoinPartView *part) {
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048e780
 void FUN_0048e780(i32 type_id, void *position, void *velocity, f32 lifetime,
-                  f32 scale) {
+                  f32 scale, i32 unused) {
   Unk48d2c0Add params;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   Unk0093e348 *type = &g_unk0093e348[type_id];
