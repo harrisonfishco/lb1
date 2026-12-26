@@ -44,7 +44,7 @@ i32 NuLanguageGet(void);
 
 // Batman's form: the language comes from NuLanguageGet.
 // FUNCTION: LEGOBATMAN 0x0059d6e0
-void Text_SetLanguage(void) {
+void Text_SetLanguage(i32 language, i32 unused) {
   Text_Language = NuLanguageGet();
   if (Text_GameSetLanguageFn != NULL)
     Text_GameSetLanguageFn(Text_Language);

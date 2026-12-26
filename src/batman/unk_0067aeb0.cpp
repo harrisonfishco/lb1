@@ -40,7 +40,7 @@ char *slotname(i32 slot) {
 extern char g_savePath1[];
 extern char g_savePath2[];
 extern void PcCreateUserFolder(char *path);
-extern void _NuFileCreateDir(char *path);
+i32 NuFileCreateDir(char *path);
 
 // FUNCTION: LEGOBATMAN 0x0067af00
 char *FUN_0067af00(void) {
@@ -58,7 +58,7 @@ void FUN_0067af40(i32 slot) {
   do {
     g_savePath2[i] = g_savePath1[i];
   } while (g_savePath1[i++] != 0);
-  _NuFileCreateDir(g_savePath2);
+  NuFileCreateDir(g_savePath2);
 }
 
 extern char g_savePath3[];

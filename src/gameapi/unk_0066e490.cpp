@@ -584,7 +584,7 @@ nuvec_s *Plug_GetPos(GIZMO *gizmo) {
 }
 
 i32 Plugs_Load(void *world, void *unused);
-void Plugs_Update(void *world, void *unused, f32 dt);
+void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1);
 i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b);
 void Plugs_StoreProgress(void *world, void *unused, void *progress);
 void Plugs_Reset(void *world, void *unused, void *progress);
@@ -634,7 +634,7 @@ ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
   addtype.fns.get_max_gizmos_fn = Plugs_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = Plugs_AddGizmos;
   addtype.fns.early_update_fn = NULL;
-  addtype.fns.late_update_fn = Plugs_Update;
+  addtype.fns.late_update_fn = ((void (*)(void *, void *, f32))Plugs_Update);
   addtype.fns.draw_fn = Plugs_Draw;
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = Plug_GetGizmoName;

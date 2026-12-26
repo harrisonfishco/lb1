@@ -29,9 +29,8 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
-void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
-                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
-                  f32 amp);
+void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+               f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void Hint_SetComplete(i32 id);
@@ -80,7 +79,7 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
     if (obj->f1534 > 0.0f || (obj->flags1410 & 0x4000000) != 0) {
       ObjHitObj(attacker, obj, 1, 0, 0, 1);
     } else {
-      FUN_0043de90(obj, -1, -1, 1, 0.0f, 0, 0, 0.0f);
+      KillParts(obj, -1, -1, 1, 0.0f, 0, 0, 0.0f);
       KillGameObject(obj, 2, 0);
       PlaySfxById(GetSfxId("FreezeGun_Hit"), &obj->v80);
     }
@@ -240,9 +239,9 @@ struct World00431190 {
   char pad13c[0x2b04 - 0x13c];
   u8 *special;
 };
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
-                                                  i32 count, f32 time, i32 a,
-                                                  i32 b, i32 c);
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 extern f32 FRAMETIME;
 
@@ -309,8 +308,8 @@ void FUN_00431190(List00430f60 *l) {
             (nuhspecial_s *)(((World00431190 *)WORLD)->special + 0x450), &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              ((World00431190 *)WORLD)->fx->eff->effect, &m.m30, 0x43,
-              FRAMETIME, 0, 0, 0);
+              ((World00431190 *)WORLD)->fx->eff->effect, (nuvec_s *)&m.m30,
+              0x43, FRAMETIME, 0, 0, 0);
         }
         v.x = b;
         v.y = a;
@@ -323,8 +322,8 @@ void FUN_00431190(List00430f60 *l) {
             (nuhspecial_s *)(((World00431190 *)WORLD)->special + 0x460), &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              ((World00431190 *)WORLD)->fx->eff->effect, &m.m30, 0x43,
-              FRAMETIME, 0, 0, 0);
+              ((World00431190 *)WORLD)->fx->eff->effect, (nuvec_s *)&m.m30,
+              0x43, FRAMETIME, 0, 0, 0);
         }
         if (sfx) {
           GameAudio_PlaySfx(0xb9, (nuvec_s *)&m.m30, 0, 0);
@@ -360,11 +359,9 @@ i32 Unk_PlayerHasPickupType(void) {
 }
 
 extern f32 FRAMETIME;
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
-                                                  i32 count, f32 time, i32 a,
-                                                  i32 b, i32 c);
+
 void Hint_SetComplete(i32 id);
-void List00430f60Add(i32 a, void *b);
+i32 List00430f60Add(List00430f60 *l, Src00430f60 *src);
 
 // FUNCTION: LEGOBATMAN 0x004317e0
 void FUN_004317e0(GameObject_s *obj_, f32 dt) {
@@ -384,15 +381,16 @@ void FUN_004317e0(GameObject_s *obj_, f32 dt) {
   }
   f32 *pos = (f32 *)(obj + 0x80);
   AddVariableShotDebrisEffectTimed1(
-      *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x640), pos,
-      0x39, FRAMETIME, 0, 0, 0);
+      *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x640),
+      (nuvec_s *)pos, 0x39, FRAMETIME, 0, 0, 0);
   if (*(f32 *)(obj + 0x988) < 0.0f) {
     if (obj[0x9db] == 0x1e)
       obj[0x9db] = (char)0xff;
     *(u32 *)(obj + 0x1418) &= 0xffffbfff;
-    List00430f60Add(*(i32 *)((char *)WORLD + 0x5300), obj + 0xb8);
+    List00430f60Add((List00430f60 *)(*(i32 *)((char *)WORLD + 0x5300)),
+                    (Src00430f60 *)(obj + 0xb8));
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x62c),
-        pos, 0x43, FRAMETIME, 0, 0, 0);
+        (nuvec_s *)pos, 0x43, FRAMETIME, 0, 0, 0);
   }
 }

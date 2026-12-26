@@ -102,7 +102,7 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
-i32 GetSfxId(char *name);
+extern "C" i32 GetSfxId(char *name);
 
 // GLOBAL: LEGOBATMAN 0x009656e0
 i32 GizDigSFX_load_version = 99999;
@@ -233,9 +233,9 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world,
-                              void (*fn)(GAMEANIMOBJ_s *, u8), u8 version,
-                              char *type_name, char *name);
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
+                             void (*read_data)(GAMEANIMOBJ *, u8), u8 version,
+                             char *prefix, char *suffix);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 void GizDigUnk0063b1e0(GIZDIG_s *dig);
@@ -311,8 +311,9 @@ i32 GizDigs_Load(void *world_ptr, void *sys_ptr) {
         EdFileReadNuVec(&dig->v28);
       dig->f44 = EdFileReadFloat();
       dig->flags58 = EdFileReadInt();
-      GizmoFileReadGameAnimSet(dig->anim_set, world, edgizdig_ReadAnimSetData,
-                               version, "GizDig", dig->name);
+      GizmoFileReadGameAnimSet(dig->anim_set, (char *)world,
+                               edgizdig_ReadAnimSetData, version, "GizDig",
+                               dig->name);
       dig->f48 = EdFileReadFloat();
       dig->f4c = EdFileReadFloat();
       dig->s7c = -1;
@@ -1105,7 +1106,7 @@ u32 GizDig_TotalScore(void *world) {
 }
 
 i32 GizDigs_Load(void *world, void *sys);
-void GizDigs_Reset(void *world, void *sys, void *progress);
+void GizDigs_Reset(void *unused, FUN_0063b840_hdr *hdr, u32 *bits);
 void GizDigs_LateUpdate(void *world, void *sys, f32 dt);
 void GizDigs_Draw(void *world, void *sys, f32 dt);
 
@@ -1141,7 +1142,7 @@ ADDGIZMOTYPE *GizDig_RegisterGizmo(i32 type_id) {
   addtype.fns.allocate_progress_data_fn = GizDigs_AllocateProgressData;
   addtype.fns.clear_progress_fn = GizDigs_ClearProgress;
   addtype.fns.store_progress_fn = GizDigs_StoreProgress;
-  addtype.fns.reset_fn = GizDigs_Reset;
+  addtype.fns.reset_fn = ((void (*)(void *, void *, void *))GizDigs_Reset);
   addtype.fns.reserve_buffer_space_fn = GizDigs_ReserveBufferSpace;
   addtype.fns.load_fn = GizDigs_Load;
   addtype.fns.pre_load_fn = NULL;
@@ -1337,9 +1338,9 @@ void GameCam_HitJudder(void);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void Hint_SetComplete(i32 id);
 i32 ObjLandReady(GameObject_s *obj);
-i32 NetCharMatches(void *obj, i32 context);
+i32 NetCharMatches(struct NetCharView *p, i32 v);
 struct Unk0062bf50;
-i32 IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
+bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 struct Unk0062c3c0Obj;
 struct Unk0062c3c0Target;
@@ -1503,7 +1504,8 @@ void FUN_0063ca10(GameObject_s *o_) {
     } else {
       return;
     }
-    if (IsUnk0062bf50Clear((Unk0062bf50 *)o, 0x1e)) {
+    if (((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)o,
+                                                          0x1e)) {
       void *r = GizDig_FindNearest((Unk0063b970Obj *)o, (Unk0063b970Ctx *)WORLD,
                                    1, sel);
       if (r != NULL) {
@@ -1514,7 +1516,7 @@ void FUN_0063ca10(GameObject_s *o_) {
     if (o->db64 != 0 && o->bb82 == 0x1e) {
       tg = (Unk63ca10Target *)FUN_0062c3c0((Unk0062c3c0Obj *)o);
     }
-    if (NetCharMatches(o, g_unk009604cc)) {
+    if (NetCharMatches((struct NetCharView *)o, g_unk009604cc)) {
       f32 t = o->f98c - FRAMETIME;
       o->f98c = t;
       if (t <= 0.0f) {
@@ -1538,12 +1540,12 @@ void FUN_0063ca10(GameObject_s *o_) {
     }
     if (o->f1fc & 0x80) {
       if (ObjLandReady((GameObject_s *)o) == 0 &&
-          !NetCharMatches(o, g_unk009604cc)) {
+          !NetCharMatches((struct NetCharView *)o, g_unk009604cc)) {
         return;
       }
       tg->d9c |= 0x200000;
       if (!pressed) {
-        if (!NetCharMatches(o, g_unk009604cc)) {
+        if (!NetCharMatches((struct NetCharView *)o, g_unk009604cc)) {
           return;
         }
         if (!held) {

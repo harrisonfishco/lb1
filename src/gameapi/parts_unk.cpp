@@ -413,19 +413,19 @@ extern f32 debris_render_global_time;
 extern f32 debris_render_panel_time;
 NUMTX xzfacingmtx;
 void DebrisFreeOldestDmaDebTypeTable(void);
-void FUN_006eea60(DdEffect *effect);
+void FUN_006eea60(DEBRIS_INFO *effect);
 void DebrisDrawCalculateClipBoxes(debris_info_s *, debris_key_s *);
 i32 NuPortalClipTest(struct NUGSCN_s *, NUVEC *, f32, i16);
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 NUMTX *NuCameraGetMtx(void);
-void Unk_SetGlobal_006ee540(NUMTX *);
+void Unk_SetGlobal_006ee540(i32 value);
 void NuMtxPreScaleX(NUMTX *matrix, f32 scale_x);
 void FUN_006fb1e0(void *, void *, DdMaterial *, f32, NUMTX *, i32, f32, f32,
                   f32, f32);
 void NuRndrSetDebBox(NUVEC *);
-void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *name);
+void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
@@ -446,7 +446,7 @@ void DebrisDraw(i32 unused, i32 pass) {
   if (pass == 4) {
     pass = saved_pass;
   }
-  NuTimeBarSlotBegin(0, 12, "deb");
+  ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(0, 12, "deb");
   DebMat[7]->texture_id = debris_rt;
   chunk = ((DdChunk **)ParticleChunkRenderStack)[pass];
   while (chunk != NULL) {
@@ -469,7 +469,7 @@ void DebrisDraw(i32 unused, i32 pass) {
         if (freeDmaDebType == EDPP_MAX_DMADEBTYPES) {
           DebrisFreeOldestDmaDebTypeTable();
         }
-        FUN_006eea60(effect);
+        FUN_006eea60((DEBRIS_INFO *)effect);
       }
       if (effect->native_data != NULL) {
         visible = 1;
@@ -545,11 +545,11 @@ void DebrisDraw(i32 unused, i32 pass) {
             effect->last_render_time = globaltime;
           }
           if (key != NULL && key->custom_facing != 0) {
-            Unk_SetGlobal_006ee540(&key->particle_orientation);
+            Unk_SetGlobal_006ee540((i32)&key->particle_orientation);
           } else if (effect->camera_facing != 0) {
-            Unk_SetGlobal_006ee540(&xzfacingmtx);
+            Unk_SetGlobal_006ee540((i32)&xzfacingmtx);
           } else {
-            Unk_SetGlobal_006ee540(NULL);
+            Unk_SetGlobal_006ee540((i32)NULL);
           }
           NuMtxPreScaleX(&matrix, debris_render_scale);
           if (effect->particle_type == 7) {
@@ -1400,7 +1400,7 @@ void FUN_0057fa50(i32 page) {
 
 struct PortalRefOut;
 struct RiaScene;
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
+void NuGScnGetSpecial(nuhspecial_s *out_, NUGSCN_s *scene_, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 extern "C" void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping);
@@ -1746,7 +1746,7 @@ struct FadeGrpFull;
 struct NuWSrc;
 struct NuWMtx;
 struct NuWNewGrp;
-FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, FadeMtx *matrices,
+FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, numtx_s *matrices,
                                 i16 count, f32 near_distance, f32 far_distance,
                                 i32 flags);
 NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count,
@@ -1800,7 +1800,8 @@ void edgraStartPage(i8 page) {
             ((EdgraClumpView *)GrassClumps)[i].kind == 3) {
           NuFadeObjCreateMtx(
               (FadeSource *)&special,
-              (FadeMtx *)((EdgraClumpView *)GrassClumps)[i].matrices,
+              (numtx_s *)((FadeMtx *)((EdgraClumpView *)GrassClumps)[i]
+                              .matrices),
               (i16)count, ((EdgraClumpView *)GrassClumps)[i].near_distance,
               ((EdgraClumpView *)GrassClumps)[i].far_distance,
               ((EdgraClumpView *)GrassClumps)[i].flags);
@@ -3002,7 +3003,7 @@ NUVEC TerrImpactNormal;
 
 extern "C" void *NuScratchAlloc32(i32 size);
 extern "C" void NuScratchRelease(void);
-void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags);
+extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags);
 i32 PlatformChecks(i32 count, NUVEC *movement);
 extern "C" void DerotateMovementVector(void);
 extern "C" i32 HitTerrain(void);
@@ -3023,7 +3024,7 @@ __declspec(noinline) static void NewTerrStoreAnyInfo(void) {
   if (query->surface->normal_flags != 0)
     TerrPolyInfo.normal_flags = query->surface->normal_flags;
 }
-i32 TerrainPlatformEmbedded(NUVEC *movement);
+extern "C" i32 TerrainPlatformEmbedded(NUVEC *movement);
 extern "C" i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement,
                                  u8 *hit_flags);
 // GLOBAL: LEGOBATMAN 0x00a0f870
@@ -4033,7 +4034,7 @@ extern "C" void NewTerrainScaleY(NUVEC *position, NUVEC *movement,
                        scan_flags, 0);
 }
 
-i32 NewRayCastScaleYMask(NUVEC *, NUVEC *, f32, f32, i32, u32);
+extern "C" i32 NewRayCastScaleYMask(NUVEC *, NUVEC *, f32, f32, i32, u32);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp

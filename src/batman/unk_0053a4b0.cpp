@@ -55,8 +55,8 @@ struct nudathdr_s {
 };
 
 // Looks a file up in the dat; returns its offset and size.
-i32 NuDatGetFileInfo(nudathdr_s *hdr, char *name, LARGE_INTEGER *offset,
-                     u32 *size);
+int NuDatGetFileInfo(struct NUDATHDR *header, char *name,
+                     union _LARGE_INTEGER *offset, int *length);
 
 // Raw view of the WAVEFORMATEX at 0x18.
 struct WRFORMAT_s {
@@ -1211,7 +1211,8 @@ HRESULT WavReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
   base.QuadPart = 0;
   if (hdr != NULL) {
     u32 size;
-    if (NuDatGetFileInfo(hdr, name, &base, &size)) {
+    if (NuDatGetFileInfo((struct NUDATHDR *)hdr, name,
+                         (union _LARGE_INTEGER *)&base, (i32 *)&size)) {
       WavDebugUnk0053a480(name);
       file = CreateFileA(hdr->file_name, GENERIC_READ, FILE_SHARE_READ, NULL,
                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);

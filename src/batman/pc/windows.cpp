@@ -159,7 +159,7 @@ extern void NuPCProcessCommandLineArguments(char *);
 extern "C" i32 PcPlatformPolicy(u8 report_error);
 extern "C" void CpuDetectFeatures(void);
 extern void NuLanguageSet(i32 value);
-extern "C" void FUN_00401668(void *, void *);
+i32 Batte_main(i32 argc, char **argv);
 extern "C" void Hub_ResetPanel(void);
 extern void *(__stdcall *g_fn_02a17908)(i32);
 extern void(__stdcall *g_fn_02a17904)(void *);
@@ -183,7 +183,7 @@ extern "C" i32 __stdcall FUN_00527f80(void *hinst, void *prev, char *cmdline,
   NuPCProcessCommandLineArguments(cmdline);
   if ((u8)PcPlatformPolicy(1)) {
     g_fn_02a17904(g_fn_02a17908(1));
-    FUN_00401668(g_unk0094d3f4, g_009d11a0);
+    Batte_main((i32)g_unk0094d3f4, (char **)g_009d11a0);
   }
   FUN_00527f00();
   return 0;

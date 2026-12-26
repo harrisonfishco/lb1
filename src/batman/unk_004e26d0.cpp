@@ -38,7 +38,7 @@ struct nuvec_s;
 struct WORLDINFO_s;
 struct GameObject_s;
 i32 ObjHitObj_Flags(GameObject_s *object);
-u8 *Detonate(void *a, i32 b, f32 c);
+struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position,
                                i32 count);
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
@@ -83,7 +83,7 @@ void FUN_004e2810(u8 *desc, u8 *target, u8 *owner) {
       }
       if (owner != NULL)
         flags |= ObjHitObj_Flags((GameObject_s *)owner);
-      u8 *r = Detonate(target + 0x30, flags, 0.5f);
+      u8 *r = (u8 *)Detonate((nuvec_s *)(target + 0x30), flags, 0.5f);
       if (r != NULL && owner != NULL) {
         u8 c = owner[0x24c];
         if (c == 0 || c == 1)
@@ -141,11 +141,11 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 
 struct AiAlertObj;
 struct GIZMOBLOWUP_s;
-void AlertSurroundingCreatures(AiAlertObj *obj, nuvec_s *pos, int flag);
+void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
-void PlayerItem_ReleaseBlowup(u32 *id, u32 flag);
+void PlayerItem_ReleaseBlowup(nuvec_s *pos, u32 flag);
 
 struct Unk_004e29d0_Info {
   u8 pad0[0x30];
@@ -190,7 +190,7 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
   AiAlertObj *alert = obj->alert;
   if ((obj->f21a & 8) != 0) {
     if (alert != NULL) {
-      AlertSurroundingCreatures(alert, (nuvec_s *)obj->pos, 0);
+      AlertSurroundingCreatures((GameObject_s *)alert, (nuvec_s *)obj->pos, 0);
     }
     if (info != NULL) {
       if (obj->platform_id != -1) {
@@ -214,7 +214,7 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
       }
     }
   }
-  PlayerItem_ReleaseBlowup(obj->item_blowup, 1);
+  PlayerItem_ReleaseBlowup((nuvec_s *)obj->item_blowup, 1);
   obj->f148 &= ~1;
 }
 

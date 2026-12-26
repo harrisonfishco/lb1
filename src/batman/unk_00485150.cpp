@@ -75,13 +75,14 @@ extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 type,
-                                   u16 count);
+GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *end,
+                                              i32 object_data_size,
+                                              i32 capacity);
 GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
                                   GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *sys);
-void GizmoFileReadGameAnimSet(void *anim_set, void *world,
-                              void (*read)(void *obj, u8 version), u8 version,
-                              char *type, char *name);
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
+                             void (*read_data)(GAMEANIMOBJ *, u8), u8 version,
+                             char *prefix, char *suffix);
 
 // FUNCTION: LEGOBATMAN 0x00485180
 static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
@@ -111,9 +112,10 @@ i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
         generator->f34 = EdFileReadFloat();
       generator->active = 1;
       generator->visible = 1;
-      GizmoFileReadGameAnimSet(generator->anim_set, world_ptr,
-                               Gizbombgen_ReadAnimSetData, version,
-                               "BombGenerator", generator->name);
+      ((void (*)(void *, void *, void (*)(void *obj, u8 version), u8, char *,
+                 char *))GizmoFileReadGameAnimSet)(
+          generator->anim_set, world_ptr, Gizbombgen_ReadAnimSetData, version,
+          "BombGenerator", generator->name);
     }
   }
   return 1;
@@ -127,9 +129,9 @@ void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
   system->capacity = world->current_level->max_bombgens;
   system->bomb_generators = (GIZBOMBGEN *)GameBufferAlloc(
       &world->buf104, &world->bufEnd108, system->capacity * sizeof(GIZBOMBGEN));
-  system->anim_object_pool =
-      GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108, 4,
-                                   world->current_level->max_bombgen_objects);
+  system->anim_object_pool = (void *)GameAnimSet_CreateObjectPool(
+      &world->buf104, &world->bufEnd108, 4,
+      (u16)world->current_level->max_bombgen_objects);
   for (i32 i = 0; i < system->capacity; i++) {
     system->bomb_generators[i].anim_set = GameAnimSet_Create(
         &world->buf104, &world->bufEnd108,
@@ -274,13 +276,12 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
                               i32 frame_selection, i32 include_animated,
                               i32 include_static);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
-GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
-                                 char *script_name, DynPathInfo *path_info,
-                                 DynGroup *group, i32 set_on_surface,
-                                 struct nugspline_s *spline,
-                                 NUVEC *spline_offset, i32 spline_mode,
-                                 i32 creature_set,
-                                 struct PLAYERITEMTYPE_s *item);
+GameObject_s *
+AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name,
+                   struct AIPATHINFO_s *path_info_, DynGroup *group,
+                   i32 set_on_surface, struct nugspline_s *spline,
+                   NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
+                   struct PLAYERITEMTYPE_s *item);
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags);
 

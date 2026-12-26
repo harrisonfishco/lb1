@@ -42,8 +42,8 @@ struct nudev_s {
 
 char *NuStrStr(char *haystack, const char *needle);
 int NuStrNICmp(const char *a, const char *b, int n);
-void NuFileUpCase(nudev_s *device, char *filepath);
-void NuFileReldirFix(nudev_s *device, char *path);
+void NuFileUpCase(struct NUFILEDEVICE *device, char *filepath);
+void NuFileReldirFix(struct NUFILEDEVICE *device, char *path);
 
 // FUNCTION: LEGOBATMAN 0x006e3080
 i32 DEV_FormatName(nudev_s *device, char *formatted_name, char *path,
@@ -69,8 +69,8 @@ i32 DEV_FormatName(nudev_s *device, char *formatted_name, char *path,
     NuStrCat(buf, device->cur_dir);
     NuStrCat(buf, path);
   }
-  NuFileUpCase(device, buf + NuStrLen(device->root));
-  NuFileReldirFix(device, buf);
+  NuFileUpCase((struct NUFILEDEVICE *)device, buf + NuStrLen(device->root));
+  NuFileReldirFix((struct NUFILEDEVICE *)device, buf);
   if (NuStrLen(buf) < buf_size) {
     NuStrCpy(formatted_name, buf);
     return 1;

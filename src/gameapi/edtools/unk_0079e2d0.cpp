@@ -26,7 +26,7 @@ void NuSpecialSetAppData(nuhspecial_s *sp, void *data);
 i32 NuSpecialGetCollision(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 void NuSpecialSetCollision(nuhspecial_s *sp, i32 on);
-void NuSpecialSetVisibility(nuhspecial_s *sp, i32 on);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 on);
 
 // saga EdRef::EdRef (0x79d330, defined in unk_007994c0.cpp); allocated from the
 // "EdRef" pool.
@@ -532,8 +532,8 @@ inline void SceneInstance::operator delete(void *memory) {
 
 struct PortalRefOut;
 struct RiaScene;
-i32 NuGScnNumSpecials(RiaScene *scene);
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
+i32 NuGScnNumSpecials(struct NUGSCN_s *scene_);
+void NuGScnGetSpecial(nuhspecial_s *out_, struct NUGSCN_s *scene_, i32 idx);
 
 struct SceneSlotEntry {
   RiaScene *scene; // 0x00
@@ -560,7 +560,7 @@ void SceneObjectHelper::LoadSlot(u32 slot) {
   if (scene == NULL) {
     return;
   }
-  i32 count = NuGScnNumSpecials(scene);
+  i32 count = NuGScnNumSpecials((struct NUGSCN_s *)scene);
   slots_9c[slot] = count;
   slots_1c[slot] = (u32)g_unk02a125cc->Alloc(
       count * 4, 1,
@@ -570,7 +570,8 @@ void SceneObjectHelper::LoadSlot(u32 slot) {
   for (i32 index = 0; index < (i32)slots_9c[slot]; index++) {
     SceneObject *object = new SceneObject(0);
     ((SceneObject **)slots_1c[slot])[index] = object;
-    NuGScnGetSpecial((PortalRefOut *)&object->special, scene, index);
+    NuGScnGetSpecial((nuhspecial_s *)&object->special, (struct NUGSCN_s *)scene,
+                     index);
     object->attributes = 0x12400000;
     object->led_file = (char)slot;
     NuSpecialSetAppData(&object->special, object);
@@ -1064,7 +1065,7 @@ public:
   i32 file;                 // 0x19c
 };
 
-i32 NuFilePos(i32 file);
+__int64 NuFilePos(int file);
 i32 NuFileOpen(char *path, i32 mode);
 void NuFileClose(i32 file);
 i32 NuFileWrite(i32 file, void *data, i32 size);
@@ -2107,7 +2108,7 @@ void EdFileInputStream::Open(i32 handle) {
 
 // FUNCTION: LEGOBATMAN 0x007a0290
 char const *EdFileInputStream::BeginBlock(char const *name) {
-  i32 position = NuFilePos(file);
+  i32 position = ((i32 (*)(i32))NuFilePos)(file);
   char *block_name;
   if (blocks.Count() > 0) {
     Block &parent = blocks.Top();
@@ -2140,7 +2141,7 @@ char const *EdFileInputStream::BeginBlock(char const *name) {
 void EdFileInputStream::EndBlock() {
   Block block = blocks.Pop();
   i32 end = block.position + block.size;
-  if (NuFilePos(file) != end) {
+  if (((i32 (*)(i32))NuFilePos)(file) != end) {
     NuFileSeek(file, end, 0);
   }
   name_length = block.name_offset;
@@ -2158,7 +2159,7 @@ void EdFileOutputStream::Open(i32 handle) {
 
 // FUNCTION: LEGOBATMAN 0x007a04a0
 char const *EdFileOutputStream::BeginBlock(char const *name) {
-  i32 position = NuFilePos(file);
+  i32 position = ((i32 (*)(i32))NuFilePos)(file);
   if (block_positions.count < 8) {
     block_positions.items[block_positions.count++] = position;
   } else {
@@ -2178,7 +2179,7 @@ void EdFileOutputStream::EndBlock() {
     Unk007958e0();
   }
   position = block_positions.items[--block_positions.count];
-  end = (i32)NuFilePos(file);
+  end = (i32)((i32 (*)(i32))NuFilePos)(file);
   size = end - position;
   NuFileSeek(file, position, 0);
   SerialiseBuffer(&size, sizeof(size), 1);
@@ -3717,7 +3718,7 @@ i32 LevelEditor::Save() {
           stream.led_file = scene;
           stream.layer = level;
           WriteStream(stream);
-          i32 size = NuFilePos(file);
+          i32 size = ((i32 (*)(i32))NuFilePos)(file);
           stream.Close();
           NuFileClose(file);
           i32 output = NuFileOpen(save_filename, 1);
@@ -3752,7 +3753,7 @@ i32 LevelEditor::SaveState(i32 scene_index, VARIPTR *buffer,
     stream.flags = 0x400000;
     stream.led_file = scene_index;
     WriteStream(stream);
-    size = NuFilePos(file);
+    size = ((i32 (*)(i32))NuFilePos)(file);
     stream.Close();
     NuFileClose(file);
   } else {
@@ -3773,7 +3774,7 @@ i32 LevelEditor::SaveState(VARIPTR *buffer, VARIPTR *buffer_end) {
     stream.Open(file);
     stream.flags = 0x400000;
     result = WriteStream(stream);
-    NuFilePos(file);
+    ((i32 (*)(i32))NuFilePos)(file);
     stream.Close();
     NuFileClose(file);
   } else {

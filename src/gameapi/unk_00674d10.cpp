@@ -105,11 +105,12 @@ void Unk_00674dc0(void) {}
 struct PortalRefOut;
 struct RiaScene;
 struct WORLDINFO_s;
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
+void NuGScnGetSpecial(nuhspecial_s *out_, struct NUGSCN_s *scene_, i32 idx);
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00674dd0
-i32 SpecialSfxLoad(char *path, SpecialSfxWorld *world) {
+i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_) {
+  SpecialSfxWorld *world = (SpecialSfxWorld *)world_;
   i32 version;
   i32 count;
   i32 i;
@@ -213,8 +214,9 @@ i32 FUN_00675030(i32 special_index) {
   SpecialSfxEntry *entry;
 
   if (SPECIALSFX_WORLD->count < 96) {
-    NuGScnGetSpecial((PortalRefOut *)&special,
-                     (RiaScene *)SPECIALSFX_WORLD->current_gscn, special_index);
+    NuGScnGetSpecial((nuhspecial_s *)&special,
+                     (struct NUGSCN_s *)SPECIALSFX_WORLD->current_gscn,
+                     special_index);
     if (NuSpecialExistsFn(&special) != 0) {
       entry = &SPECIALSFX_WORLD->entries[SPECIALSFX_WORLD->count];
       entry->type = 0;

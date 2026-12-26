@@ -575,14 +575,14 @@ i32 CurrentAnim(ANIMPACKET_s *packet);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void PlayGruntSfx(GameObject_s *object);
-bool IsUnk0062bf50Clear(Unk0062bf50 *p);
+bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
-void AlertSurroundingCreatures(void *a, void *b, i32 c);
-i32 NetCharMatches(void *obj, i32 context);
+void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
+i32 NetCharMatches(struct NetCharView *p, i32 v);
 i32 ObjLandReady(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
-char *FUN_0066cc20(char *o, f32 d, void *t);
+TELEPORT *FUN_0066cc20(TpFindObj *object, f32 range, TELEPORT *only);
 
 #define O66D(T, off) (*(T *)(o + (off)))
 
@@ -685,7 +685,8 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
           O66D(f32, 0x98c) = 0.0f;
           O66D(i8, 0x9db) = (i8)0xff;
           done = 1;
-          AlertSurroundingCreatures(o, o + 0x80, 0);
+          AlertSurroundingCreatures((GameObject_s *)o, (nuvec_s *)(o + 0x80),
+                                    0);
         }
       }
       blend = 1.0f - O66D(f32, 0x98c) / O66D(f32, 0x998);
@@ -738,23 +739,23 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       return;
     if (!ObjLandReady((GameObject_s *)o)) {
       if (g_unk009604a4 == -1 || O66D(i8, 0x9db) != g_unk009604a4) {
-        if (!NetCharMatches(o, g_unk00960544))
+        if (!NetCharMatches((struct NetCharView *)o, g_unk00960544))
           return;
       }
     }
     if (((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)o,
                                                           0x23)) {
-      char *r = FUN_0066cc20(o, 0.0f, 0);
+      char *r = (char *)FUN_0066cc20((TpFindObj *)o, 0.0f, 0);
       if (r)
         FUN_0062c880(o, (i32)r, 0x23);
     }
     target = FUN_0062c540((Unk0062c540Obj *)o);
     if (!target)
       return;
-    tgt = FUN_0066cc20(o, 0.0f, target);
+    tgt = (char *)FUN_0066cc20((TpFindObj *)o, 0.0f, (TELEPORT_s *)target);
     if (!tgt)
       return;
-    if (NetCharMatches(o, g_unk00960544)) {
+    if (NetCharMatches((struct NetCharView *)o, g_unk00960544)) {
       f32 rem = O66D(f32, 0x98c) - FRAMETIME;
       O66D(f32, 0x98c) = rem;
       if (rem <= 0.0f) {
@@ -762,7 +763,8 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
         O66D(i32, 0x9c4) = 0;
       }
     }
-    if (!arg2 && !(NetCharMatches(o, g_unk00960544) && O66D(i32, 0x9c4))) {
+    if (!arg2 && !(NetCharMatches((struct NetCharView *)o, g_unk00960544) &&
+                   O66D(i32, 0x9c4))) {
       if (O66D(u8, 0x1fc) & 0x80)
         O66D(u32, 0x1310) |= 0x80;
       return;
@@ -820,7 +822,8 @@ struct ClearFlagObj {
 };
 
 // FUNCTION: LEGOBATMAN 0x0066d9c0
-void ClearInnerFlag4(ClearFlagObj *o) {
+void ClearInnerFlag4(GameObject_s *object) {
+  ClearFlagObj *o = (ClearFlagObj *)object;
   if (g_unk00960544 != -1 && o->id == g_unk00960544) {
     if (o->inner && o->inner->bit2) {
       o->inner->bit2 = 0;
@@ -860,7 +863,7 @@ i32 FUN_0066da00(i16 *id) {
         if (o != NULL && (o->flags1fc & 1) != 0 &&
             (o->flags1fc & 0x1000) != 0 && (o->flags1fc & 0x80) != 0 &&
             (o->data->flags & 0x40000) == 0 &&
-            FUN_0066cc20((TpFindObj *)o, 0.0f, NULL) != NULL) {
+            (char *)FUN_0066cc20((TpFindObj *)o, 0.0f, NULL) != NULL) {
           return 1;
         }
       }
@@ -966,7 +969,7 @@ i32 Teleport_GetVisibility(GIZMO *gizmo) {
   return 0;
 }
 
-void Teleports_Draw(void *world, void *unused, f32 dt);
+void Teleports_Draw(WORLDINFO_s *world);
 void Teleports_Reset(void *world, void *unused, void *progress);
 i32 Teleports_Load(void *world, void *unused);
 
@@ -983,7 +986,7 @@ ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
   addtype.fns.add_gizmos_fn = Teleport_AddGizmos;
   addtype.fns.early_update_fn = NULL;
   addtype.fns.late_update_fn = NULL;
-  addtype.fns.draw_fn = Teleports_Draw;
+  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))Teleports_Draw);
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = Teleport_GetGizmoName;
   addtype.fns.get_output_fn = Teleport_GetOutput;

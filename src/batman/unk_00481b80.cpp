@@ -18,7 +18,7 @@ void Unk_InlineUser_00481b80(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 struct UnkBitWorld;
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
 i32 NuAToI(const char *s);
-char *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 // GLOBAL: LEGOBATMAN 0x009f7808
 extern char g_credits_flags[0x80];
 
@@ -40,8 +40,9 @@ void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
   }
   if (id != -1) {
     g_credits_flags[id] = visible;
-    Unk_SetWorldFlagBit(*(UnkBitWorld **)(WorldInfo_CurrentlyActive() + 0x134),
-                        id, visible);
+    Unk_SetWorldFlagBit(
+        *(UnkBitWorld **)((char *)WorldInfo_CurrentlyActive() + 0x134), id,
+        visible);
   }
 }
 
@@ -64,8 +65,9 @@ void GizAction_ActivatePartEffect(void *flow, void *box, char **params,
   }
   if (id != -1) {
     g_credits_flags[id] = visible;
-    Unk_SetWorldFlagBit(*(UnkBitWorld **)(WorldInfo_CurrentlyActive() + 0x134),
-                        id, visible);
+    Unk_SetWorldFlagBit(
+        *(UnkBitWorld **)((char *)WorldInfo_CurrentlyActive() + 0x134), id,
+        visible);
   }
 }
 
@@ -82,7 +84,7 @@ struct nugscn_s;
 struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
-void NuSpecialSetVisibility(Special00481d70 *special, i32 visible);
+extern "C" void NuSpecialSetVisibility(Special00481d70 *special, i32 visible);
 
 // FUNCTION: LEGOBATMAN 0x00481d70
 void GizAction_SetVisibility(void *a, void *b, char **args, i32 count) {
@@ -315,10 +317,9 @@ void *ActivateCharacter(char *name, void *pos, i32 has_roty, i32 roty);
 void DeactivateCharacter(char *name);
 struct GameObject_s;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
-void GizBuildIt_KillParts(void *p);
+void GizBuildIt_KillParts(struct GIZBUILDIT_s *buildit);
 i32 FUN_0073c990(f32 v);
 i32 NuAToI(const char *s);
-char *WorldInfo_CurrentlyActive(void);
 
 // FUNCTION: LEGOBATMAN 0x00482510
 void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
@@ -327,7 +328,7 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
   i32 has_roty = 0;
   char *buildit = 0;
   char *mechanic = 0;
-  char *world = WorldInfo_CurrentlyActive();
+  char *world = (char *)WorldInfo_CurrentlyActive();
   i32 roty = 0;
   for (i32 i = 0; i < count; i++) {
     char *value = NuStrIStr(params[i], "name=");
@@ -368,7 +369,7 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
       if (mechanic != 0)
         pos = mechanic + 0x10;
       if (ActivateCharacter(name, pos, has_roty, roty) == 0 && buildit != 0)
-        GizBuildIt_KillParts(buildit);
+        GizBuildIt_KillParts((struct GIZBUILDIT_s *)buildit);
     }
   } else if (name != 0) {
     if (((char *)Player[0]) != 0 &&

@@ -251,14 +251,16 @@ extern i32 g_unkadf68c;
 extern i32 g_unk009a246c;
 extern i32 g_unk009a2470;
 extern i32 g_unk009a2474;
-bool FUN_006f4920(void *arg, void *b, void *c, bool d);
-u8 FUN_006e9c90(void *a, void *b, i32 *c);
-i32 PcUpdateGeometryDistances(void *output, void *items, i32 count);
+bool FUN_006f4920(struct Unk006f4920Arg *arg, void *b, void *c, bool d);
+u8 FUN_006e9c90(i32 a, struct Unk006e9c90Arg *b, i32 *c);
+i32 PcUpdateGeometryDistances(PC_GEOMETRY_OUTPUT *output,
+                              struct PC_GEOMETRY_SORT_ITEM *items, i32 count);
 struct MovieSortElem;
 int MovieQuickSort(MovieSortElem *arr, int unused, int lo, int hi);
-i32 FUN_006e9250(void *p, i32 *arg);
-i32 NuMovieGrabCopyEntries(void *src, void *dest, i32 count);
-i32 FUN_006e9280(void *p);
+i32 FUN_006e9250(char *p, i32 arg);
+i32 NuMovieGrabCopyEntries(struct MovieGrabSrc *src, PC_GEOMETRY_OUTPUT *dest,
+                           i32 count);
+i32 FUN_006e9280(char *p);
 
 // FUNCTION: LEGOBATMAN 0x0070a220
 i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
@@ -287,21 +289,25 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
     }
     if (skin != NULL) {
       if (g_unk009a246c == 1 && skin->skin_id != last_skin_id) {
-        if (!FUN_006f4920(skin, palette, morph, flag)) {
+        if (!FUN_006f4920((struct Unk006f4920Arg *)skin, palette, morph,
+                          flag)) {
           return 0;
         }
         last_skin_id = skin->skin_id;
       }
       if (g_unk009a2470 == 1) {
-        if (!FUN_006e9c90(geometry, &format->records[index], (i32 *)&count)) {
+        if (!FUN_006e9c90((i32)geometry,
+                          (struct Unk006e9c90Arg *)&format->records[index],
+                          (i32 *)&count)) {
           return 0;
         }
       }
     }
   }
   count = geometry->f4;
-  if (!PcUpdateGeometryDistances((void *)(*(i32 *)&g_nuInstSurfGeomUnk029f3ed8),
-                                 geometry->fc, count)) {
+  if (!PcUpdateGeometryDistances(
+          (PC_GEOMETRY_OUTPUT *)(*(i32 *)&g_nuInstSurfGeomUnk029f3ed8),
+          (struct PC_GEOMETRY_SORT_ITEM *)geometry->fc, count)) {
     return 0;
   }
   if (g_unk009a2474) {
@@ -311,13 +317,14 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
     }
   }
   void *data = NULL;
-  if (!FUN_006e9250(geometry, (i32 *)&data)) {
+  if (!FUN_006e9250((char *)geometry, (i32)((i32 *)&data))) {
     return 0;
   }
-  if (!NuMovieGrabCopyEntries(geometry, data, count)) {
+  if (!NuMovieGrabCopyEntries((struct MovieGrabSrc *)geometry,
+                              (PC_GEOMETRY_OUTPUT *)data, count)) {
     return 0;
   }
-  if (!FUN_006e9280(geometry)) {
+  if (!FUN_006e9280((char *)geometry)) {
     return 0;
   }
   geometry->f24 = g_unkadf68c;
@@ -743,7 +750,7 @@ typedef struct NUANIM_LEGACY_HEADER {  // size 0x10
   struct NUANIM_LEGACY_CHUNK **chunks; // 0xc
 } NUANIM_LEGACY_HEADER;
 
-f32 NuFloor(f32 value);
+f32 NuFloorF(f32 x);
 
 struct HdrView {
   u32 magic;
@@ -868,7 +875,7 @@ void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame,
     time->chunk = animation->chunk_count - 1;
   }
   time->time_offset = time->time - (i32)((u32)time->chunk << 5);
-  chunk_frame = (i32)NuFloor(time->time_offset) - 1;
+  chunk_frame = (i32)NuFloorF(time->time_offset) - 1;
   time->chunk_frame = chunk_frame;
   time->time_byte = (u8)(chunk_frame / 8);
   shift = (u32)(chunk_frame % 8 + 1);
@@ -883,8 +890,9 @@ struct AnimHdrView {
 };
 
 // FUNCTION: LEGOBATMAN 0x0070b060
-void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame,
+void NuAnimData2CalcTime(struct NUANIMDATA2 *anim, f32 frame,
                          NUANIM_TIME2 *time) {
+  AnimHdrView *animation = (AnimHdrView *)anim;
   i32 chunk_frame;
   u32 shift;
   if (((*(u32 *)animation) & 0xffffff00) == 0x414e4900) {
@@ -916,7 +924,7 @@ void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame,
     time->chunk = animation->chunk_count - 1;
   }
   time->time_offset = time->time - (i32)((u32)time->chunk << 5);
-  chunk_frame = (i32)NuFloor(time->time_offset) - 1;
+  chunk_frame = (i32)NuFloorF(time->time_offset) - 1;
   time->chunk_frame = chunk_frame;
   time->time_byte = (u8)(chunk_frame / 8);
   shift = (u32)(chunk_frame % 8 + 1);

@@ -161,7 +161,7 @@ FadeGrpView *NuFadeObjCurGrp;
 extern NUVEC FadeCamX;
 extern f32 FadeCamY;
 extern f32 FadeCamZ;
-extern "C" i32 NuSpecialDrawAt(FadeSpecial *sp, numtx_s *mtx);
+int NuSpecialDrawAt(struct nuhspecial_s *sp, numtx_s *mtx);
 
 struct FadeDispSpecial {
   u8 pad[0xc0];
@@ -196,7 +196,7 @@ struct FadeGrpFull {
 extern "C" f32 ShadNorm;
 extern f32 g_unk009f7a48;
 extern f32 g_unk009f7a4c;
-f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
+extern "C" f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
 
 // FUNCTION: LEGOBATMAN 0x0067b920
 f32 *FUN_0067b920(f32 *out, void *pos) {
@@ -416,7 +416,7 @@ void NuFadeObjDraw(void) {
           }
           special.scene = group->scene;
           special.special = group->special;
-          if (NuSpecialDrawAt(&special, matrix)) {
+          if (NuSpecialDrawAt((struct nuhspecial_s *)&special, matrix)) {
             group->drawn = 1;
           }
         }

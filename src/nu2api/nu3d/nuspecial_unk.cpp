@@ -84,7 +84,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
 }
 
 extern int special_debug;
-void FUN_006fced0(...);
+void Unk_006fced0(void);
 extern i32 NuStrICmpWC(char *pattern, char *name, char *wildcards);
 
 // FUNCTION: LEGOBATMAN 0x0070eee0
@@ -116,7 +116,7 @@ static int NuSpecialFindMultiWC(nuhspecial_s *dest, nugscn_s *scene,
     }
   }
   if (flags != 0 && special_debug != 0)
-    FUN_006fced0(pattern);
+    ((void (*)(...))Unk_006fced0)(pattern);
   return count;
 }
 // FUNCTION: LEGOBATMAN 0x0070efa0
@@ -157,10 +157,10 @@ int NuSpecialFindWildcards(nugscn_s *scene, nuhspecial_s *dest,
       }
     }
     if (flags != 0 && special_debug != 0)
-      FUN_006fced0(pattern);
+      ((void (*)(...))Unk_006fced0)(pattern);
     return count;
   }
-  FUN_006fced0();
+  ((void (*)(...))Unk_006fced0)();
   return 0;
 }
 
@@ -182,7 +182,7 @@ static int NuSpecialFindMulti(nuhspecial_s *dest, nugscn_s *scene,
     }
   }
   if (flags != 0 && special_debug != 0)
-    FUN_006fced0(pattern);
+    ((void (*)(...))Unk_006fced0)(pattern);
   return count;
 }
 
@@ -211,10 +211,10 @@ int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
       }
     }
     if (flags != 0 && special_debug != 0)
-      FUN_006fced0(pattern);
+      ((void (*)(...))Unk_006fced0)(pattern);
     return count;
   }
-  FUN_006fced0();
+  ((void (*)(...))Unk_006fced0)();
   return 0;
 }
 
@@ -385,8 +385,7 @@ int nuspecial_const_alpha_enabled;
 // GLOBAL: LEGOBATMAN 0x029f3f0c
 int nuspecial_const_tint_enabled;
 
-void RndrStateSetConstAlphaTint(int alpha_enabled, int tint_enabled,
-                                float alpha, nuvec_s *tint);
+void RndrStateSetConstAlphaTint(u8 a, u8 b, f32 c, nuvec_s *v_);
 
 // FUNCTION: LEGOBATMAN 0x0070f430
 void NuSpecialConstAlpha(int enabled, float alpha) {
@@ -398,9 +397,9 @@ void NuSpecialConstAlpha(int enabled, float alpha) {
     nuspecial_draw_state &= ~1;
   }
   nuspecial_const_alpha_enabled = enabled;
-  RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled,
-                             nuspecial_const_tint_enabled,
-                             nuspecial_const_alpha, &nuspecial_const_tint);
+  ((void (*)(int, int, float, nuvec_s *))RndrStateSetConstAlphaTint)(
+      nuspecial_const_alpha_enabled, nuspecial_const_tint_enabled,
+      nuspecial_const_alpha, &nuspecial_const_tint);
 }
 
 // FUNCTION: LEGOBATMAN 0x0070f480
@@ -414,9 +413,9 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
     nuspecial_const_tint_enabled = 0;
     nuspecial_draw_state &= ~2;
   }
-  RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled,
-                             nuspecial_const_tint_enabled,
-                             nuspecial_const_alpha, &nuspecial_const_tint);
+  ((void (*)(int, int, float, nuvec_s *))RndrStateSetConstAlphaTint)(
+      nuspecial_const_alpha_enabled, nuspecial_const_tint_enabled,
+      nuspecial_const_alpha, &nuspecial_const_tint);
 }
 
 void RndrStateSetReflection(i32 reflection);
@@ -563,7 +562,7 @@ int NuSpecialGetNumSpecials(nugscn_s *scene) {
 
 // 0x006fced0 is a lone `ret` (debug report compiled out); extern here keeps
 // the call (the static copy below is only seen after this function).
-void NuErrorUnk006fced0(void);
+void Unk_006fced0(void);
 
 // FUNCTION: LEGOBATMAN 0x0070f7d0
 int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
@@ -583,7 +582,7 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
   special->special = 0;
   special->display_special = 0;
   if (flags != 0)
-    NuErrorUnk006fced0();
+    Unk_006fced0();
   return 0;
 }
 
@@ -1359,7 +1358,8 @@ struct QFntUtf8Unk {
 };
 
 // FUNCTION: LEGOBATMAN 0x007106b0
-f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
+f32 NuQFntStringWidthUTF8Unk(vufnt_s *font_, char *str) {
+  QFntUtf8Unk *font = (QFntUtf8Unk *)font_;
   VUFNT *vufnt;
   f32 length;
   f32 x_scale;
@@ -1538,7 +1538,7 @@ f32 NuQFntPrintLenV(vufnt_s *font_, const char *fmt, va_list args) {
   QFntUtf8Unk *font = (QFntUtf8Unk *)font_;
   char buf[1024];
   vsprintf(buf, fmt, args);
-  return NuQFntStringWidthUTF8Unk(font, buf);
+  return NuQFntStringWidthUTF8Unk((vufnt_s *)font, buf);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp

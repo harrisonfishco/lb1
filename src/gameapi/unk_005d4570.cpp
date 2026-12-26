@@ -453,7 +453,7 @@ void Hint_Draw(i32 viewport) {
   }
 }
 
-void Hint_SetHint(HINT *, i32, i32);
+void Hint_SetHint(HINT *h_, i32 force, i32 arg3);
 
 HINT *Hint_FindHint(i32);
 
@@ -542,7 +542,8 @@ int FUN_005d5150(Sel005d5150 *s) {
 // write it here
 
 // FUNCTION: LEGOBATMAN 0x005d51e0
-void Hint_SetHint(Unk5d51e0Hint *h, i32 force, i32 arg3) {
+void Hint_SetHint(HINT *h_, i32 force, i32 arg3) {
+  Unk5d51e0Hint *h = (Unk5d51e0Hint *)h_;
   if (g_unk00ac6f24 != NULL && (Unk5d51e0Hint *)g_unk00ac6f24 == h) {
     return;
   }
@@ -590,7 +591,7 @@ void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
   }
   hint = Hint_FindHint(hint_id);
   if (hint != NULL) {
-    Hint_SetHint(hint, force, allow_completed);
+    Hint_SetHint((HINT *)hint, force, allow_completed);
   }
 }
 
@@ -686,7 +687,7 @@ void FUN_005d5360(f32 elapsed) {
         ++hint;
         continue;
       }
-      Hint_SetHint((Unk5d51e0Hint *)hint, 0, 0);
+      Hint_SetHint((HINT *)hint, 0, 0);
     }
     ++hint;
   }

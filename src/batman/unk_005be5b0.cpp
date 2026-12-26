@@ -585,7 +585,7 @@ struct RotationObject {
 
 struct Unk631040Obj;
 void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out);
-f32 FUN_004b8940(void *obj, f32 *out);
+f32 FUN_004b8940(GameObject_s *obj, f32 *out);
 void FUN_005adf10(char *obj, f32 *out);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 i32 RotDiff(u16 current, u16 target);
@@ -804,7 +804,7 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
       (((object->character_data->model_flags & 0x100) != 0 && !vehicle) ||
        ((flags & 0x200000) != 0 && !vehicle) || surface_slide || sliding)) {
     f32 hover = (object->character_data->model_flags & 0x2000) != 0
-                    ? FUN_004b8940(object, NULL)
+                    ? FUN_004b8940((GameObject_s *)object, NULL)
                     : game->hover_height;
     if (hover > 0.0f) {
       if (object->floor_height != 2000000.0f) {
@@ -953,8 +953,8 @@ extern nuvec_s v000;
 
 void InitSurfaceInfo(GameObject_s *object);
 i32 SetObjOnSurface(GameObject_s *object, i32 a);
-void AISysGetCharacterPathPos(AISYS_s *sys, APIOBJECT_s *object, AIPACKET_s *ai,
-                              i32 a, i32 b);
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
+                              AIPACKET_s *packet, i32 checks, i32 ground);
 
 // Mac order between PortalGameObject and UpdateLastSafePosition; saga body.
 // FUNCTION: LEGOBATMAN 0x005c0340
@@ -979,7 +979,7 @@ void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
   if (path_info != NULL)
     *(AIPATHINFO *)((u8 *)object + 0x3e8) = *path_info;
   else
-    AISysGetCharacterPathPos(WORLD->aiSys2bf8, (APIOBJECT_s *)object,
+    AISysGetCharacterPathPos(WORLD->aiSys2bf8, (GameObject_s *)object,
                              (AIPACKET_s *)object->process290, 0xff, 1);
 }
 

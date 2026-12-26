@@ -1293,7 +1293,8 @@ static void HeadMovementOrdinary(HeadObj *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e71b0
-void HeadMovement(HeadObj *object) {
+void HeadMovement(GameObject_s *object_) {
+  HeadObj *object = (HeadObj *)object_;
   if ((((HeadCharInfo *)CInfo)[object->context].flags & 0x200000) != 0) {
     return;
   }
@@ -1322,7 +1323,8 @@ static f32 HairMovementFallAngle = -1.8325958f;
 static f32 HairMovementRestAngle = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x005e7210
-void CloakMovement(HeadObj *object) {
+void CloakMovement(GameObject_s *object_) {
+  HeadObj *object = (HeadObj *)object_;
   f32 phase;
 
   if (object->count >= 3 || object->cdata->gc->cloak_joint == -1) {
@@ -1369,7 +1371,8 @@ void CloakMovement(HeadObj *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e7430
-void HairMovement(HeadObj *object) {
+void HairMovement(GameObject_s *object_) {
+  HeadObj *object = (HeadObj *)object_;
   f32 phase;
 
   if (object->count >= 3 || object->cdata->gc->cloak_joint_2 == -1) {
@@ -1477,7 +1480,7 @@ struct Unk5e76b0Obj {
   char packet[0x4c];
   Unk5e76b0Sub *sub;
 };
-extern "C" i32 CurrentAnim(void *packet);
+i32 CurrentAnim(ANIMPACKET_s *packet);
 
 // A range with an end past 1.0 and below its start wraps around; an end up to
 // 1.0 below the start is open.
@@ -1497,7 +1500,7 @@ static __forceinline i32 Unk5e76b0InRange(f32 t, const Unk5e76b0Ent *e,
 i32 FUN_005e76b0(Unk5e76b0Obj *o) {
   if (o->sub->list == 0)
     return 0;
-  i32 cur = CurrentAnim(o->packet);
+  i32 cur = CurrentAnim((ANIMPACKET_s *)o->packet);
   if (cur == -1)
     return 0;
   f32 *pt = AnimPlaying((ANIMPACKET_s *)o->packet, cur, 1, 0);
@@ -1526,7 +1529,7 @@ i32 FUN_005e76b0(Unk5e76b0Obj *o) {
 i32 FUN_005e7810(Unk5e76b0Obj *o) {
   if (o->sub->list == 0)
     return 0;
-  i32 cur = CurrentAnim(o->packet);
+  i32 cur = CurrentAnim((ANIMPACKET_s *)o->packet);
   if (cur == -1)
     return 0;
   f32 *pt = AnimPlaying((ANIMPACKET_s *)o->packet, cur, 1, 0);
@@ -1569,10 +1572,10 @@ struct Unk5e7980Fpar {
   char pad0[0x910];
   char *word;
 };
-extern "C" Unk5e7980Fpar *NuFParCreate(char *filename);
-extern "C" int NuFParGetLine(Unk5e7980Fpar *parser);
-extern "C" int NuFParGetWord(Unk5e7980Fpar *parser);
-extern "C" void NuFParDestroy(Unk5e7980Fpar *parser);
+struct nufpar_s *NuFParCreate(char *filename);
+int NuFParGetLine(struct nufpar_s *parser);
+int NuFParGetWord(struct nufpar_s *parser);
+void NuFParDestroy(struct nufpar_s *p_);
 extern i32 ActionFromName(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x005e7980
@@ -1581,15 +1584,16 @@ void Unk_LoadActionIndex(char *filename, char **arena) {
   g_unk00ac7580 = (Unk005e7ab0Entry *)*arena;
   g_unk00ac7584 = 0;
   if (filename) {
-    Unk5e7980Fpar *parser = NuFParCreate(filename);
+    Unk5e7980Fpar *parser = (Unk5e7980Fpar *)NuFParCreate(filename);
     if (parser) {
-      while (NuFParGetLine(parser)) {
-        if (NuFParGetWord(parser) && NuStrICmp(parser->word, "index") == 0 &&
-            NuFParGetWord(parser)) {
+      while (NuFParGetLine((struct nufpar_s *)parser)) {
+        if (NuFParGetWord((struct nufpar_s *)parser) &&
+            NuStrICmp(parser->word, "index") == 0 &&
+            NuFParGetWord((struct nufpar_s *)parser)) {
           int index = NuAToI(parser->word);
           if (index > 0) {
             g_unk00ac7580[g_unk00ac7584].b = (u16)index;
-            if (NuFParGetWord(parser)) {
+            if (NuFParGetWord((struct nufpar_s *)parser)) {
               int action = ActionFromName(parser->word);
               g_unk00ac7580[g_unk00ac7584].a = action;
               if ((short)action != -1) {
@@ -1599,7 +1603,7 @@ void Unk_LoadActionIndex(char *filename, char **arena) {
           }
         }
       }
-      NuFParDestroy(parser);
+      NuFParDestroy((struct nufpar_s *)parser);
       if (g_unk00ac7584 > 0) {
         *arena = (char *)(g_unk00ac7580 + g_unk00ac7584);
         return;

@@ -303,10 +303,10 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
   parse_worldinfo = NULL;
 }
 
-TrafficLink *NuListGetHead(NULISTHDR *list);
-TrafficLink *NuListGetNext(NULISTHDR *list, TrafficLink *node);
-void NuListRemove(NULISTHDR *list, TrafficLink *node);
-void NuListAppend(NULISTHDR *list, TrafficLink *node);
+extern "C" TrafficLink *NuListGetHead(NULISTHDR *list);
+extern "C" TrafficLink *NuListGetNext(NULISTHDR *list, TrafficLink *node);
+extern "C" void NuListRemove(NULISTHDR *list, TrafficLink *node);
+extern "C" void NuListAppend(NULISTHDR *list, TrafficLink *node);
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x006593a0

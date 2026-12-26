@@ -211,7 +211,8 @@ u32 NuRandInt(void);
 
 #include "gameobject_unk.h"
 
-i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
+extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
+                          i32 scan_flags);
 
 f32 APIObjectSafeDivide(f32 a, f32 b);
 
@@ -1559,7 +1560,7 @@ struct Unk598eb0Sys {
   i32 f2c;
   i32 f30;
 };
-void *FUN_007398c0(void *block, int tag);
+void *FUN_007398c0(struct Hdr00737650 *block, int tag);
 #define SYS598EB0 ((Unk598eb0Sys *)g_unk00a94740)
 
 // FUNCTION: LEGOBATMAN 0x00598eb0
@@ -1573,7 +1574,7 @@ static void *FUN_00598eb0(char *name, void *block, i32 flag, i32 tag,
   if (s->f2c < s->capacity) {
     char *e = s->entries + s->f2c * 0x34;
     NuStrCpy(e, buf);
-    void *r = FUN_007398c0(block, tag);
+    void *r = FUN_007398c0((struct Hdr00737650 *)block, tag);
     *(void **)(e + 0x30) = r;
     if (r != 0) {
       if (flag != 0)
@@ -1587,7 +1588,7 @@ static void *FUN_00598eb0(char *name, void *block, i32 flag, i32 tag,
   return 0;
 }
 
-void *FUN_00737880(char *name, i32 *block, i32 tag);
+void FUN_00737880(i32 a, i32 b, i32 c);
 i32 NuFileExists(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00598f60
@@ -1604,7 +1605,7 @@ static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
     char *e = s->entries + s->f2c * 0x34;
     NuStrCpy(e, buf);
     *block = (*block + 3) & ~3;
-    void *r = FUN_00737880(name, block, tag);
+    void *r = ((void *(*)(char *, i32 *, i32))FUN_00737880)(name, block, tag);
     *(void **)(e + 0x30) = r;
     if (r != 0) {
       if (flag != 0)
@@ -1654,7 +1655,7 @@ struct Unk599260Idx {
   char pad0[8];
   i16 index;
 };
-void *FUN_00737650(u16 tag, char **pp);
+void *FUN_00737650(u16 tag, struct Hdr00737650 **pp);
 
 struct Unk5990d0Entry {
   char *name;
@@ -1714,7 +1715,7 @@ static void FUN_00599260(char *sys, char *name, char *h, u16 tag,
   u32 *magic = (u32 *)(hp + 4);
   char *esi = (*magic & 0xffffff00) == 0x414e4900 ? (char *)magic : hp;
   if (*(u8 *)(esi + 0x12) == 0) {
-    FUN_00737650(tag, &hp);
+    FUN_00737650(tag, (struct Hdr00737650 **)&hp);
     *(u8 *)(esi + 0x12) = 1;
   }
   (*(char ***)(sys + 0xc))[idx->index] = esi;
@@ -1742,12 +1743,12 @@ i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
 i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required);
 i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf);
 i32 NuFilePakCondense(void *hdr_ptr);
-void *NuGHGRead(char *path, VARIPTR *buf, VARIPTR buf_end);
+struct NUHGOBJ_EVAL *NuGHGRead(char *path, variptr_u *buf_, variptr_u end);
 struct NUHGOBJ_POI;
 struct NUHGOBJ_EVAL;
 NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
-void Unk_00595e80(...);
-void Unk_00595e90(...);
+void Unk_00595e80(void);
+void Unk_00595e90(void);
 
 // GLOBAL: LEGOBATMAN 0x00a9474c
 i32 g_unk00a9474c;
@@ -1821,14 +1822,14 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     NuStrCat(directory, character->dir);
     NuStrCat(directory, "\\");
     if (apicharsys->playermodelids[model_id] != -1) {
-      Unk_00595e90(character->name);
+      ((void (*)(...))Unk_00595e90)(character->name);
       ++list;
       continue;
     }
     if (area_models != 0 && list->load != 0)
-      Unk_00595e90(character->name);
+      ((void (*)(...))Unk_00595e90)(character->name);
     else
-      Unk_00595e90(character->name);
+      ((void (*)(...))Unk_00595e90)(character->name);
     model = &apicharsys->models[apicharsys->loaded_model_count];
     APICharacterModelReset(model);
     start = buffer->addr;
@@ -2058,7 +2059,8 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
       }
     }
     if (buffer->addr >= buffer_end.addr)
-      Unk_00595e80((buffer->addr - buffer_end.addr) / 1024, character->name);
+      ((void (*)(...))Unk_00595e80)((buffer->addr - buffer_end.addr) / 1024,
+                                    character->name);
     model->model_id = (u16)model_id;
     model->area = area_models != 0 && list->load != 0 ? 1 : 0;
     model->animation_size = buffer->addr - start;
@@ -2235,8 +2237,9 @@ struct PoiLayersAt59a2c0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x0059a2c0
-void StoreLocatorCoordinates(PoiLayersAt59a2c0 *layers, NUMTX *world,
+void StoreLocatorCoordinates(struct CutDrawModel *model, NUMTX *world,
                              NUMTX *joints, nuvec_s *vecs, NUMTX *mtxs) {
+  PoiLayersAt59a2c0 *layers = (PoiLayersAt59a2c0 *)model;
   NUMTX tmp;
   nuvec_s *vec;
   if (vecs != 0 || mtxs != 0) {
@@ -2339,7 +2342,7 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
   } else {
     NuHGobjEval(model->hierarchy, 0, NULL, joint_matrices);
   }
-  StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, world_matrix,
+  StoreLocatorCoordinates((struct CutDrawModel *)model, world_matrix,
                           joint_matrices, locator_positions, locator_matrices);
 }
 
@@ -2814,9 +2817,10 @@ void AnimPacket_FullToMini(ANIMPACKET_s *packet,
 }
 
 // FUNCTION: LEGOBATMAN 0x0059b310
-void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,
+void UpdateMiniAnimPacket(CHARACTERMODEL_s *model_,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step) {
+  CHARACTER_MODEL_LAYERS *model = (CHARACTER_MODEL_LAYERS *)model_;
   ANIMPACKET_s packet;
   AnimPacket_MiniToFull(mini_packet, &packet);
   UpdateAnimPacket(model, &packet, frame_step, movement_speed, blend_step,
@@ -3055,12 +3059,14 @@ int g_unk00a94774;
 extern void *nurndr_forced_mtl;
 void NuSpecialMtlMap(int count, void **materials);
 void NuSpecialConstAlpha(int enabled, float alpha);
-i32 NuHGobjRndrMtxDwa(void *obj, int a2, int count, short *idx, int a5, int a6,
-                      int a7);
+i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *model, NUMTX *world, i32 render_count,
+                      i16 *render_indices, NUMTX *joints,
+                      struct DWA_WEIGHT_BLOCK **weights_, i32 flags);
 
 // FUNCTION: LEGOBATMAN 0x0059b860
-void FUN_0059b860(char *hierarchy, int world, int render_count, short *indices,
-                  int joints, int weights, int render_flags) {
+void FUN_0059b860(struct CutDrawHier *hierarchy_, int world, int render_count,
+                  short *indices, int joints, int weights, int render_flags) {
+  char *hierarchy = (char *)hierarchy_;
   i32 i;
   i32 six;
   i32 zero;
@@ -3092,8 +3098,9 @@ void FUN_0059b860(char *hierarchy, int world, int render_count, short *indices,
   old = (u8)object[0x1a0];
   object[0x1a0] = 1;
   NuSpecialConstAlpha(1, 0.0f);
-  NuHGobjRndrMtxDwa(hierarchy, world, render_count, indices, joints, weights,
-                    render_flags);
+  NuHGobjRndrMtxDwa((NUHGOBJ_EVAL *)hierarchy, (numtx_s *)world, render_count,
+                    (i16 *)indices, (numtx_s *)joints,
+                    (struct DWA_WEIGHT_BLOCK **)weights, render_flags);
   NuSpecialConstAlpha(0, 0.0f);
   NuSpecialMtlMap(0, NULL);
   nurndr_forced_mtl = NULL;
@@ -3346,7 +3353,7 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
       NuHGobjEval(model->hierarchy, joint_count, joint_overrides,
                   output_matrices);
     evaluated:
-      StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, matrix,
+      StoreLocatorCoordinates((struct CutDrawModel *)model, matrix,
                               output_matrices, locator_positions,
                               locator_matrices);
       drawcharactermodel_locatorsupdated = 1;
@@ -3372,16 +3379,18 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
           if (APIObjResetShadowMapRenderingFn != NULL) {
             APIObjResetShadowMapRenderingFn();
           }
-          FUN_0059b860((char *)model->hierarchy, (i32)matrix, render_count,
-                       render_indices, (i32)output_matrices, (i32)dwa,
-                       render_flags);
+          FUN_0059b860((struct CutDrawHier *)model->hierarchy, (i32)matrix,
+                       render_count, render_indices, (i32)output_matrices,
+                       (i32)dwa, render_flags);
           if (APIObjEnableShadowMapRenderingFn != NULL) {
             APIObjEnableShadowMapRenderingFn();
           }
         }
-        result = NuHGobjRndrMtxDwa(model->hierarchy, (i32)matrix, render_count,
-                                   render_indices, (i32)output_matrices,
-                                   (i32)dwa, render_flags);
+        result = NuHGobjRndrMtxDwa(
+            (NUHGOBJ_EVAL *)model->hierarchy, (numtx_s *)((i32)matrix),
+            render_count, (i16 *)render_indices,
+            (numtx_s *)((i32)output_matrices),
+            (struct DWA_WEIGHT_BLOCK **)((i32)dwa), render_flags);
         if (object != NULL && object->surface_effect_count != 0) {
           NUVEC points[16];
 
@@ -3402,9 +3411,11 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
             g_unk029f3f60 = 1;
           }
           NuRndrStartReflectionRender(result);
-          NuHGobjRndrMtxDwa(model->hierarchy, (i32)reflection, render_count,
-                            render_indices, (i32)output_matrices, (i32)dwa,
-                            render_flags);
+          NuHGobjRndrMtxDwa(
+              (NUHGOBJ_EVAL *)model->hierarchy, (numtx_s *)((i32)reflection),
+              render_count, (i16 *)render_indices,
+              (numtx_s *)((i32)output_matrices),
+              (struct DWA_WEIGHT_BLOCK **)((i32)dwa), render_flags);
           NuRndrEndReflectionRender();
           if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
             g_unk029f3f60 = 0;
@@ -3548,7 +3559,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   i32 length;
   parser = (NUFPAR *)NuFParCreate(file);
   if (parser == NULL) {
-    Unk_00595e80(file);
+    ((void (*)(...))Unk_00595e80)(file);
   }
   if (maximum > 500) {
     maximum = 500;
@@ -3643,7 +3654,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
     }
     return first;
   }
-  Unk_00595e80(file);
+  ((void (*)(...))Unk_00595e80)(file);
   return NULL;
 }
 
@@ -3655,7 +3666,7 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
   i32 i;
   APICHARACTERMODEL *model;
   if (apicharsys != NULL) {
-    Unk_00595e80();
+    ((void (*)(...))Unk_00595e80)();
   }
   apicharsys = (APICHARACTERSYS_s *)((cursor->addr + 15) & ~15u);
   cursor->addr = ((cursor->addr + 15) & ~15u) + sizeof(*apicharsys);

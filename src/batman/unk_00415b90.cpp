@@ -33,14 +33,15 @@ struct Unk415bc0Obj {
   char pad0[0x54];
   Unk415bc0Sub *sub;
 };
-Unk415bc0Mid *PlayerItems_CurrentItem(Unk415bc0Obj *p);
+struct Unk5f1330Mid *PlayerItems_CurrentItem(struct Unk5f1330Obj *p);
 
 struct GameObject_s;
 // FUNCTION: LEGOBATMAN 0x00415bc0
 i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback) {
   Unk415bc0Obj *obj = (Unk415bc0Obj *)obj_;
   if (obj != 0) {
-    Unk415bc0Mid *mid = PlayerItems_CurrentItem(obj);
+    Unk415bc0Mid *mid =
+        (Unk415bc0Mid *)PlayerItems_CurrentItem((struct Unk5f1330Obj *)obj);
     if (mid != 0) {
       signed char v = mid->info->value;
       if (v != -1) {

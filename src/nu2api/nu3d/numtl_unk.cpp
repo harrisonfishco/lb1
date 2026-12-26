@@ -762,7 +762,7 @@ void Unk_006f01c0(void) {}
 void Unk_006f01d0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006f01e0
-void Unk_006f01e0(void) {}
+void Unk_006f01e0(struct QfMtl *mtl, i32 plane) {}
 
 // The fog part of the render state that starts at g_rndr_state_global_id.
 struct RenderStateFogView {
@@ -979,7 +979,8 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
                                           i32 pool, void **resource,
                                           struct HANDLE *shared_handle);
-extern void FUN_006e6920(Unk6f0520Entry *info, void *tex, u32 size, void **out);
+void FUN_006e6920(struct Unk6e6920Info *info, struct Unk6e6920Tex *tex,
+                  u32 size, struct IDirect3DTexture9 **out);
 
 // FUNCTION: LEGOBATMAN 0x006f0500
 void Unk_006f0500(void) {}
@@ -1053,8 +1054,10 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
         i += 5;
       } else {
         SceneVideoResourcesPC.textures[i] = 0;
-        FUN_006e6920(entry, data, entry->size,
-                     &SceneVideoResourcesPC.textures[i]);
+        FUN_006e6920(
+            (struct Unk6e6920Info *)entry, (struct Unk6e6920Tex *)data,
+            entry->size,
+            (struct IDirect3DTexture9 **)&SceneVideoResourcesPC.textures[i]);
       }
       g_unk029dcddc -= entry->size;
     }
@@ -1780,7 +1783,7 @@ void NuMtlDestroy(MtlFlags *material) {
 }
 
 #include <string.h>
-extern "C" void NuTexInitExPS(VARIPTR *buffer);
+void NuTexInitExPS(void);
 
 // FUNCTION: LEGOBATMAN 0x00728110
 void NuShaderMtlDescInit(char *m) {
@@ -1816,7 +1819,7 @@ void NuTexInitEx(VARIPTR *buffer, i32 count) {
   buffer->addr = (a & ~3u) + count * sizeof(*order);
   memset(order, 0, count * sizeof(*order));
   g_unk029e6510 = 0;
-  NuTexInitExPS(buffer);
+  ((void (*)(VARIPTR *))NuTexInitExPS)(buffer);
 }
 
 // Empty in the retail build (lives in pc/nutex_pc.cpp).
@@ -1960,7 +1963,7 @@ extern void NudxFw_D3DEndCriticalSection(void);
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
 struct Unk006fa630Src;
-extern i32 FUN_006fa630(nueffecttex_s *src);
+i32 FUN_006fa630(Unk006fa630Src *src);
 
 // FUNCTION: LEGOBATMAN 0x007284b0
 void FUN_007284b0(i32 a, i32 b) {
@@ -1971,7 +1974,7 @@ void FUN_007284b0(i32 a, i32 b) {
   nueffecttex_s *tex = NuEffectTexCreate2D(w, h, 1, 1, 1);
   NudxFw_D3DEndCriticalSection();
   Unk_006e47a0();
-  FUN_006fa630(tex);
+  FUN_006fa630((Unk006fa630Src *)tex);
 }
 
 struct Unk_00728510_Item {
@@ -2284,7 +2287,7 @@ extern i32 MaxAnimJoints;
 void buildBitCountTable(void);
 
 struct Unk6eaf10;
-void FUN_006eaf10(Unk6eaf10 *o);
+void NuDisplayListResetStateCache(struct nurndrlibstate_s *state);
 
 struct Unk72b080Buf {
   char pad0[8];
@@ -2327,7 +2330,7 @@ void Unk72b080::Init(u32 *mem, u32 end) {
     bufs[i]->f14 = hdr;
     bufs[i]->f8 = srcs[i];
     Unk72b080Buf *bf = bufs[i];
-    FUN_006eaf10(bf->f8);
+    NuDisplayListResetStateCache((struct nurndrlibstate_s *)bf->f8);
     bf->f14 = bf->f10;
   }
   minv[0] = 3.402823466e+38f;
@@ -2346,7 +2349,7 @@ struct Unk005909e0Obj {
 struct Unk005909b0Obj {
   void Fn();
 };
-Unk005909e0Obj *Unk_00590970(i32 key);
+struct Unk00590650Obj *Unk_00590970(i32 key);
 
 // GLOBAL: LEGOBATMAN 0x029f3e98
 i32 g_unk029f3e98;
@@ -2421,7 +2424,7 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
       m[14] = s[14];
       m[15] = s[15];
     }
-    o = Unk_00590970(g_unk029f557c);
+    o = (Unk005909e0Obj *)Unk_00590970(g_unk029f557c);
     o->Add((i32)obj->buf30[(obj->flags74 >> 15) & 1], sz, 0, &obj->f3c, 4, 1,
            1);
     o->Add((i32)((Unk0072bd40Src *)obj->p78)->f12c, n, 0, &obj->count, 4, 1, 0);
@@ -2597,7 +2600,7 @@ void NuMtlInitOverride(int count, VARIPTR *buffer, VARIPTR *end) {
 
 // GLOBAL: LEGOBATMAN 0x029f3ee0
 extern i32 NuAnimDataBitCountInitialized;
-void FUN_0070b740(void *a, u32 base, u32 extra);
+void FUN_0070b740(u32 *a, u32 param, u32 unused);
 
 struct AnimFixHdr0072c390 {
   u32 magic;
@@ -2697,9 +2700,9 @@ AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *data, u32 delta,
   if (anim != NULL) {
     if ((anim->magic & 0xffffff00) == 0x414e4900) {
       if (external_delta != 0) {
-        FUN_0070b740(anim, delta, flags);
+        FUN_0070b740((u32 *)anim, delta, flags);
       } else {
-        FUN_0070b740(anim, (u32)anim, flags);
+        FUN_0070b740((u32 *)anim, (u32)anim, flags);
       }
       return anim;
     }
@@ -2895,9 +2898,9 @@ struct Unk007325c0Obj {
   char pad68[0x110 - 0x68];
   i32 f110;
 };
-void FUN_006f0f50(void *p);
+void FUN_006f0f50(struct Unk6f0f50Arg *arg);
 void FUN_00712d80(i32 key);
-void FUN_00720900(i32 v);
+void FUN_00720900(struct nudisplay_scene_view_s *sc);
 struct Unk00731950List;
 void FUN_00731a50(Unk00731950List *list);
 
@@ -2917,11 +2920,11 @@ void NuGScnRemove(nugscn_s *obj_) {
   }
   if (obj->p40 != 0) {
     for (i32 i = 0; obj->p40[i] != 0; i++) {
-      FUN_00720900(obj->p40[i]->f110);
+      FUN_00720900((struct nudisplay_scene_view_s *)obj->p40[i]->f110);
     }
   }
-  FUN_00720900(obj->f110);
-  FUN_006f0f50(obj);
+  FUN_00720900((struct nudisplay_scene_view_s *)obj->f110);
+  FUN_006f0f50((struct Unk6f0f50Arg *)obj);
 }
 
 // FUNCTION: LEGOBATMAN 0x00732690

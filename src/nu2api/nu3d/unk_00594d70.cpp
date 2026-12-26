@@ -51,18 +51,18 @@ struct SubEntry00594dc0 {
 struct SubPos00594dc0 {
   i32 v[5];
 };
-SubParser00594dc0 *_NuFParCreate(char *filename);
-void NuFParGetPos(SubParser00594dc0 *p, SubPos00594dc0 *pos);
-void NuFParSetPos(SubParser00594dc0 *p, SubPos00594dc0 *pos);
-int _NuFParGetLine(SubParser00594dc0 *p);
-int _NuFParGetWord(SubParser00594dc0 *p);
-f32 _NuFParGetFloatRDP(SubParser00594dc0 *p);
+struct nufpar_s *NuFParCreate(char *filename);
+void NuFParGetPos(struct nufpar_s *parser, struct nufparpos_s *position);
+void NuFParSetPos(struct nufpar_s *parser, struct nufparpos_s *position);
+int NuFParGetLine(struct nufpar_s *parser);
+int NuFParGetWord(struct nufpar_s *parser);
+float NuFParGetFloatRDP(struct nufpar_s *parser);
 struct nufpar_s;
 void NuFParDestroy(nufpar_s *p);
-int _NuStrICmp(const char *a, const char *b);
-int _NuStrLen(const char *s);
-int _NuStrCpy(char *dst, const char *src);
-char *_NuStringTableGetByName(char *name);
+int NuStrICmp(const char *a, const char *b);
+int NuStrLen(const char *s);
+int NuStrCpy(char *dst, const char *src);
+u16 *NuStringTableGetByName(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00594dc0
 void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
@@ -74,34 +74,34 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
   g_unk00a946b0 = arg;
   g_unk00a946a0 = 0;
   if (filename != 0) {
-    SubParser00594dc0 *p = _NuFParCreate(filename);
+    SubParser00594dc0 *p = (SubParser00594dc0 *)NuFParCreate(filename);
     if (p != 0) {
-      NuFParGetPos(p, &pos);
-      _NuFParGetLine(p);
+      NuFParGetPos((nufpar_s *)p, (struct nufparpos_s *)&pos);
+      NuFParGetLine((nufpar_s *)p);
       if (*p->line != 0) {
-        _NuFParGetWord(p);
-        if (_NuStrICmp("FROMSTRINGS", p->word) == 0) {
+        NuFParGetWord((nufpar_s *)p);
+        if (NuStrICmp("FROMSTRINGS", p->word) == 0) {
           from_strings = 1;
         } else {
-          NuFParSetPos(p, &pos);
+          NuFParSetPos((nufpar_s *)p, (struct nufparpos_s *)&pos);
         }
       }
       SubEntry00594dc0 *e = (SubEntry00594dc0 *)mem_end.void_ptr - 1;
-      _NuFParGetLine(p);
+      NuFParGetLine((nufpar_s *)p);
       while (*p->line != 0) {
-        e->time = _NuFParGetFloatRDP(p);
-        _NuFParGetWord(p);
+        e->time = NuFParGetFloatRDP((nufpar_s *)p);
+        NuFParGetWord((nufpar_s *)p);
         if (from_strings != 0) {
-          e->text = _NuStringTableGetByName(p->word);
+          e->text = (char *)NuStringTableGetByName(p->word);
         } else {
           char *src = p->word;
-          int len = _NuStrLen(src);
+          int len = NuStrLen(src);
           char *dst = mem->char_ptr;
           mem->char_ptr = dst + len + 1;
-          _NuStrCpy(dst, src);
+          NuStrCpy(dst, src);
           e->text = dst;
         }
-        _NuFParGetLine(p);
+        NuFParGetLine((nufpar_s *)p);
         g_unk00a946a0++;
         e--;
       }

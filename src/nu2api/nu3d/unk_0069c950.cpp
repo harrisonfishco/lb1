@@ -90,7 +90,8 @@ struct ShaderObjView0069c9f0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x0069c9f0
-void NuShaderObjectBaseUnInit(ShaderObjView0069c9f0 *s) {
+void NuShaderObjectBaseUnInit(struct NuShaderObject *s_) {
+  ShaderObjView0069c9f0 *s = (ShaderObjView0069c9f0 *)s_;
   s->c.d = 0;
   s->c.w.hi = 0;
   s->c.w.lo = 0;

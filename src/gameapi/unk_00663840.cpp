@@ -288,7 +288,8 @@ struct Unk663e30Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x00663e30
-Unk663db0Entry *RideObject_FindAvailable(Unk663e30Obj *obj, int flag) {
+struct RIDEOBJECT_s *RideObject_FindAvailable(GameObject_s *obj_, int flag) {
+  Unk663e30Obj *obj = (Unk663e30Obj *)obj_;
   int i;
   for (i = 0; i < 4; i++) {
 #define E ((Unk663e30Ent *)lbl_00ad2198)[i]
@@ -299,7 +300,7 @@ Unk663db0Entry *RideObject_FindAvailable(Unk663e30Obj *obj, int flag) {
         do {
           if ((short)id != -1 && id == n->id->val) {
             if (flag == 0 || E.f25 != 0)
-              return &lbl_00ad2198[i];
+              return (struct RIDEOBJECT_s *)&lbl_00ad2198[i];
           }
           n = n->next;
         } while (n);
@@ -499,7 +500,7 @@ struct Unk663fb0World {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-Unk663fb0Anim *NuSpecialGetInstAnim(void *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
@@ -538,8 +539,10 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
     dm = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
     NuVecAdd(&tgt, (nuvec_s *)&dm->x, &e->off);
     obj->b15c2 = 5;
-    EvalAnim((nuhspecial_s *)e->special, NuSpecialGetInstAnim(e->special)->f4c,
-             (numtx_s *)obj->mtx1098, 1);
+    EvalAnim(
+        (nuhspecial_s *)e->special,
+        ((Unk663fb0Anim * (*)(void *)) NuSpecialGetInstAnim)(e->special)->f4c,
+        (numtx_s *)obj->mtx1098, 1);
     NuMtxPreRotateY((numtx_s *)obj->mtx1098, e->rot26);
     if (obj->b9d9 != 1 && obj->b9d9 != 0) {
       SeekVec(&obj->pos, &obj->pos, &tgt, 100.0f);
@@ -721,7 +724,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
     nuvec_s dd;
     f32 d;
     Unk663fb0Ent *e =
-        (Unk663fb0Ent *)RideObject_FindAvailable((Unk663e30Obj *)obj, 1);
+        (Unk663fb0Ent *)RideObject_FindAvailable((GameObject_s *)obj, 1);
     if ((obj->flags1fc & 0x80) == 0 || e == 0) {
       return;
     }
@@ -752,7 +755,8 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
 int FUN_00664920(void *unused, Unk663e30Obj *o) {
   Unk664920Obj *obj = (Unk664920Obj *)o;
   f32 d;
-  Unk664920Ent *e = (Unk664920Ent *)RideObject_FindAvailable(o, 1);
+  Unk664920Ent *e =
+      (Unk664920Ent *)RideObject_FindAvailable((GameObject_s *)o, 1);
   if ((obj->flags & 0x80) && e && MiniCutCam == 0) {
     Unk664920Mtx *m =
         (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);

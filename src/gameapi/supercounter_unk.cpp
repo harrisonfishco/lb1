@@ -268,9 +268,8 @@ extern WORLDINFO_s *WORLD;
 struct nuvec_s;
 struct SOCKPOSITION_s;
 i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position);
-SCCounterView *SuperCounters_FindPickup(SCWorldView *world, void *gizmo,
-                                        nuvec_s *position,
-                                        SCPickupView **pickup);
+u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, nuvec_s *position,
+                             u8 **out);
 struct GIZMOSYS_s;
 struct GIZMO_s;
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
@@ -361,8 +360,8 @@ extern "C" void SuperCounter_ActivateGizmoPickup(void *gizmo,
     position = GameCam->position;
   }
   SCPickupView *pickup;
-  SCCounterView *counter = SuperCounters_FindPickup(((SCWorldView *)WORLD),
-                                                    gizmo, &position, &pickup);
+  SCCounterView *counter = (SCCounterView *)SuperCounters_FindPickup(
+      (u8 *)(((SCWorldView *)WORLD)), gizmo, &position, (u8 **)&pickup);
   if (counter != NULL) {
     gizmo_pickup->flags &= (u16)~6;
     if (counter->collected_count < counter->pickup_count) {
@@ -391,8 +390,9 @@ extern "C" void SuperCounter_ActivateGizmoPickup(void *gizmo,
 }
 
 // FUNCTION: LEGOBATMAN 0x006529f0
-SC_COUNTER *SuperCounter_FindFromNameAndLevel(char *name, SC_WORLD2 *world,
+SC_COUNTER *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world_,
                                               SC_PICKUP **pickup_out) {
+  SC_WORLD2 *world = (SC_WORLD2 *)world_;
   if (world->area != NULL && world->area->super_counters != NULL) {
     SC_COUNTER *counter = world->area->super_counters;
     for (i32 counter_index = 0;
@@ -662,7 +662,9 @@ struct SCMsg {
   u8 pad35;
   u16 f36;
 };
-SCMsg *CheckGizAIMessage(void *sys, const char *name, void *out);
+struct GIZAIMESSAGE_s *CheckGizAIMessage(struct GIZAIMESSAGESYS_s *sys,
+                                         char const *name,
+                                         struct GIZAIMESSAGE_s *message);
 struct GIZAIMESSAGESYS_s;
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
@@ -706,7 +708,8 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
             if (NuStrLen(buf) + 5 >= 0x20) {
               buf[26] = 0;
             }
-            SCMsg *m = CheckGizAIMessage(gizaimessagesys, buf, 0);
+            SCMsg *m = (SCMsg *)CheckGizAIMessage(
+                (GIZAIMESSAGESYS_s *)gizaimessagesys, buf, 0);
             if (m != 0) {
               m->f36 |= 1;
               m->f28 = f;

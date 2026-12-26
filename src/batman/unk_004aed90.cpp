@@ -437,7 +437,7 @@ void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options);
 void SetUnk009a7284(f32 v);
 void SetUnk009a6dd8(u16 v);
 void SetUnk029f3f84(i32 v);
-void NuCameraSet(NUCAMERA *cam);
+void NuCameraSet(i32 a);
 void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons);
 void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index);
 void FUN_005836a0(i32 a);
@@ -484,7 +484,7 @@ void FUN_005d6000(void *world);
 void FUN_00410fe0(char *pl);
 void UpdateCables();
 void FUN_0060ef10(Unk0060ef10Obj *obj);
-void Bolts_Update(World004afd60 *world);
+void Bolts_Update(struct BTWorld_s *world);
 void UpdateParts(f32 time);
 void UpdateExplosions(void);
 void FUN_006381c0(i32 effect0, i32 effect1, i32 count);
@@ -569,7 +569,7 @@ extern "C" void SetSpotLightMode(void);
 void FUN_00738df0();
 i32 DrawGameObjectsProcess(void);
 void SetShadowLight(void);
-extern "C" void NuRndrBeginScene(i32 hint);
+i32 NuRndrBeginScene(i32);
 void SetUnk029f2d6c(Unk714e50Params *p);
 void SpeedBlur_Update(void);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
@@ -756,7 +756,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     SetUnk009a6dd8(2);
     SetUnk029f3f84(1);
     ((NuCam004aee90 *)pNuCam)->mtx = GameCam->render_mtx;
-    NuCameraSet((NUCAMERA *)pNuCam);
+    NuCameraSet((i32)((NUCAMERA *)pNuCam));
     FUN_004b3560(GamePad, 1);
     for (i = 0; i < 2; ++i) {
       object = Player[i];
@@ -847,7 +847,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
       FUN_00410fe0((char *)world);
       UpdateCables();
       FUN_0060ef10((Unk0060ef10Obj *)world);
-      Bolts_Update(world);
+      Bolts_Update((struct BTWorld_s *)world);
       UpdateParts(FRAMETIME);
       if (brickimpactwait > 0.0f) {
         brickimpactwait -= FRAMETIME;
@@ -1292,12 +1292,12 @@ void GamePads_Init(void);
 void bgProcInit(void);
 void FinishLoop(i32 frames);
 void Text_InitLanguageList(LANGUAGEDATA_s *language_list);
-void Text_SetLanguage(void);
+void Text_SetLanguage(i32 language, i32 unused);
 void StartPerm(void);
 void FUN_004f84b0(void);
 void EndPerm(void);
 i32 FUN_00674a00(const char *name, void *buffer, void **end, f32 frameTime,
-                 i32 (*callback)(void), f32 volume);
+                 i32 (*callback)(void), f32 volume, i32 flag);
 void Unk004091f0(void);
 void Areas_OpenAll(i32 flag);
 void Hub_MakeModelList(AREADATA_s *area);
@@ -1309,7 +1309,7 @@ void SetUnk00ad2594(u16 v);
 void ResetAndInitGameAISys(void);
 void InitObstacleCallbacks(void);
 extern "C" void NuMemDumpFn(int min_size);
-void ResetGizAIMessageSys(Unk663300Pool *p);
+void ResetGizAIMessageSys(struct gizaimessagesys_s *sys);
 void Unk_ClearListF28(char *obj);
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
                                   GIZAIMESSAGE_s *message);
@@ -1320,7 +1320,7 @@ i32 FUN_0059f0a0(i32 force);
 void CharacterBitsClear();
 void FUN_004ac000(void);
 void FUN_00426ec0(void);
-void FUN_005c9860(void);
+void FUN_005c9860(i32 unused);
 void ClearLevData(void);
 void WorldInfo_Activate(void);
 void FUN_00437280();
@@ -1519,7 +1519,7 @@ i32 Batte_main(i32 argc, char **argv) {
     }
     if (g_unk009629c4 != -1 && g_unk009629c4 != g_unk00aca34c) {
       if (gizaimessagesys != 0) {
-        ResetGizAIMessageSys((Unk663300Pool *)gizaimessagesys);
+        ResetGizAIMessageSys((struct gizaimessagesys_s *)gizaimessagesys);
       }
     } else if (g_unk00aca570 != 0 && gizaimessagesys != 0) {
       Unk_ClearListF28((char *)gizaimessagesys);

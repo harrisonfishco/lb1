@@ -233,7 +233,7 @@ void GameAnimSet_RemoveAllObjects(GAMEANIMSET_s *set);
 GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET_s *set, nuhspecial_s *sp,
                                    f32 start, f32 end, i32 append,
                                    i32 update_range);
-i32 GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world,
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
                              void (*read_data)(GAMEANIMOBJ *, u8), u8 version,
                              char *prefix, char *suffix);
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
@@ -300,8 +300,8 @@ i32 GizSpinner_Load(void *world_ptr, void *unused) {
             (GAMEANIMSET_s *)world->spinners[index].parts);
         if (version >= 5) {
           GizmoFileReadGameAnimSet(
-              (GAMEANIMSET_s *)world->spinners[index].parts, world, NULL,
-              (u8)version, "Spinner", world->spinners[index].name);
+              (GAMEANIMSET_s *)world->spinners[index].parts, (char *)world,
+              NULL, (u8)version, "Spinner", world->spinners[index].name);
           for (object =
                    ((GAMEANIMSET_s *)world->spinners[index].parts)->objects;
                object != NULL; object = object->next) {

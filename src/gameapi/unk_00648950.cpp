@@ -491,7 +491,7 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
 }
 
 struct MENU_s;
-void GameDrawMenuEntry(MENU_s *menu, char *text);
+void GameDrawMenuEntry(struct menu_s *menu_, char *text);
 
 // GLOBAL: LEGOBATMAN 0x00ad11cc
 static i32 g_unk00ad11cc; // episode picked in the goto menu
@@ -601,7 +601,7 @@ void MenuDrawGotoEpisode(MENU_s *menu) {
     } else if (((EpLevelEntry *)EDataList)[i].flags & 2) {
       NuStrCat(text, " ~1(Villain)");
     }
-    GameDrawMenuEntry(menu, text);
+    GameDrawMenuEntry((menu_s *)menu, text);
   }
 }
 
@@ -648,7 +648,7 @@ void MenuDrawGotoEpisodeArea(MENU_s *menu) {
     } else if (area->flags & 0x8000) {
       NuStrCat(text, " ~1(Villain)");
     }
-    GameDrawMenuEntry(menu, text);
+    GameDrawMenuEntry((menu_s *)menu, text);
   }
 }
 
@@ -687,7 +687,7 @@ void Unk_006496c0(MENU_s *menu) {
         ((Unk006496c0Level *)
              LDataList)[((Unk00648d80Area *)ADataList)[g_unk00ad11d0].levels[i]]
             .name);
-    GameDrawMenuEntry(menu, text);
+    GameDrawMenuEntry((menu_s *)menu, text);
   }
 }
 

@@ -591,7 +591,8 @@ struct NarrowSockObj {
 };
 
 // FUNCTION: LEGOBATMAN 0x005a2640
-i32 FUN_005a2640(u8 *obj, SOCKSYS_s *system, i32 level_index) {
+i32 FUN_005a2640(GameObject_s *obj_, SOCKSYS_s *system, i32 level_index) {
+  u8 *obj = (u8 *)obj_;
   NarrowSockObj *object = (NarrowSockObj *)obj;
   NarrowSockObj *other = 0;
   if ((WORLD->current_level->flags & 0x200000) == 0 && VehicleArea == 0) {

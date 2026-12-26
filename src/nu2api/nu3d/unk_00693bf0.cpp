@@ -126,8 +126,9 @@ union Unk693c70Key { // size 0x68
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey_pc.cpp
 // FUNCTION: LEGOBATMAN 0x00693c70
-void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
+void FUN_00693c70(u32 *out, class ShaderMtlDescFilter *filter_,
                   i32 pixel_stage) {
+  PC_SHADER_MATERIAL_FILTER *filter = (PC_SHADER_MATERIAL_FILTER *)filter_;
   const PC_SHADER_MATERIAL_FILTER::Desc *desc = filter->desc;
   Unk693c70Key key;
   u64 layers;
@@ -254,7 +255,7 @@ void FUN_00694070(u32 *key, nushadermtldesc_s const *desc,
                   i32 pixel_stage) {
   ShaderMtlDescFilter filter;
   filter.Init(desc, material, flags, variant);
-  FUN_00693c70(key, (PC_SHADER_MATERIAL_FILTER *)&filter, pixel_stage);
+  FUN_00693c70(key, (ShaderMtlDescFilter *)&filter, pixel_stage);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

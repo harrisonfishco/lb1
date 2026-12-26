@@ -339,8 +339,9 @@ struct GIZOBSTACLE_s;
 void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
-i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
-                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
 
 // FUNCTION: LEGOBATMAN 0x004165a0
 void UpdateCables(void) {
@@ -743,7 +744,7 @@ extern Unk5ff920Mtl *g_unk00aca5b0;
 struct USEFULMTL_s;
 extern USEFULMTL_s *SolidMtl3D;
 f32 NuFmin(f32 a, f32 b);
-i32 NuRndrLine3d(CableDrawVtx *vertices, void *material, void *unused);
+i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, i32 col, f32 endw, f32 len);
 void FUN_005ffa50(nuvec_s *a, nuvec_s *b, f32 amount, void *material, f32 t,
@@ -806,7 +807,7 @@ void FUN_00417720(void) {
           FUN_005ffa50(&vertices[0].pos, &vertices[1].pos, 1.0f, g_unk00aca5b0,
                        fraction, fraction, 10.0f, 5.0f);
         } else {
-          NuRndrLine3d(vertices, SolidMtl3D, 0);
+          NuRndrLine3d((struct RndrVtx3d_s *)vertices, SolidMtl3D, 0);
         }
         if (laser_along < laser_length) {
           length = NuVecDist(&vertices[1].pos, &vertices[0].pos, &delta);
@@ -892,7 +893,7 @@ void FUN_00417720(void) {
             FUN_005ffa50(&vertices[0].pos, &vertices[1].pos, 1.0f,
                          g_unk00aca5b0, sag, sag, 10.0f, 5.0f);
           } else {
-            NuRndrLine3d(vertices, SolidMtl3D, 0);
+            NuRndrLine3d((struct RndrVtx3d_s *)vertices, SolidMtl3D, 0);
           }
           if (laser_along < laser_length) {
             length = NuVecDist(&vertices[1].pos, &vertices[0].pos, &delta);

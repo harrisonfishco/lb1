@@ -104,7 +104,8 @@ extern u8 g_unk00961c48;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 struct nuvec_s *NuSpecialGetPos(struct nuhspecial_s *sp);
-void *GizTurret_FindByName(void *system, char *name);
+struct GIZTURRET_s *GizTurret_FindByName(struct GIZTURRETSYS_s *system,
+                                         char *name);
 struct GIZMOBLOWUP_s;
 struct WORLDINFO_s;
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
@@ -138,7 +139,8 @@ void Flight_Reset(WORLDINFO *world) {
     NuSPrintf(name, "turret%d", i);
     void *sys = *(void **)((char *)world + 0x47cc);
     if (sys != 0) {
-      e->turret = (FLIGHTTURRET *)GizTurret_FindByName(sys, name);
+      e->turret = (FLIGHTTURRET *)GizTurret_FindByName(
+          (struct GIZTURRETSYS_s *)sys, name);
       if (e->turret != 0) {
         NuSPrintf(name, "scare_bup%d", i);
         e->blowup =
@@ -295,9 +297,9 @@ void Flight_C_Reset(WORLDINFO *world) {
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
-                                                  i32 count, f32 time, i32 a,
-                                                  i32 b, i32 c);
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       numtx_s *particle_orientation);
 
 // FUNCTION: LEGOBATMAN 0x005116d0
 void Flight_C_Update(WORLDINFO *world) {
@@ -307,11 +309,11 @@ void Flight_C_Update(WORLDINFO *world) {
       FlightData.boss_chopper->current_hp <= 4) {
     AddVariableShotDebrisEffectTimed1(
         ((FLIGHTWORLD *)WORLD)->p138->effects->smoke,
-        FlightData.boss_chopper->v80, 0x1e, FRAMETIME, 0, 0, 0);
+        (nuvec_s *)FlightData.boss_chopper->v80, 0x1e, FRAMETIME, 0, 0, 0);
     if (FlightData.boss_chopper->current_hp <= 2)
       AddVariableShotDebrisEffectTimed1(
           ((FLIGHTWORLD *)WORLD)->p138->effects->fire,
-          FlightData.boss_chopper->v80, 0x1e, FRAMETIME, 0, 0, 0);
+          (nuvec_s *)FlightData.boss_chopper->v80, 0x1e, FRAMETIME, 0, 0, 0);
   }
 }
 

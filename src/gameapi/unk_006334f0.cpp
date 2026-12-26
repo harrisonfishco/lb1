@@ -571,8 +571,8 @@ char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
 // FUNCTION: LEGOBATMAN 0x00634540
 i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-void SuperCounter_ActivateGizmoPickup(GIZMO *gizmo,
-                                      Unk_WorldInfo5220Entry *pickup);
+extern "C" void
+SuperCounter_ActivateGizmoPickup(GIZMO *gizmo, Unk_WorldInfo5220Entry *pickup);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00634550
@@ -671,8 +671,8 @@ void GizmoPickups_StoreProgress(void *world_ptr, void *unused,
   }
 }
 
-void GizmoPickups_Draw(void *world, void *unused, f32 dt);
-void GizmoPickups_Update(void *world, void *unused, f32 dt);
+void GizmoPickups_Draw(char *obj);
+void GizmoPickups_Update(struct Unk636d00Obj *o, void *unused, f32 dt);
 
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
@@ -821,9 +821,11 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 struct NUGSCN_s;
 struct nuvec_s;
 i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
-void *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world,
-                                        void **pickup);
-i32 SuperCounter_AnyCollected(void *counter, WORLDINFO_s *world);
+struct SC_COUNTER *
+SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world_,
+                                  struct SC_PICKUP **pickup_out);
+i32 SuperCounter_AnyCollected(struct SUPERCOUNTER *counter_,
+                              WORLDINFO_s *world_);
 
 static inline i32 GizmoPickup_FindType(char code) {
   for (i32 i = 0; i < GizmoPickupSys->count; i++) {
@@ -911,7 +913,8 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
         if (!(pickup->state & 0x40)) {
           void *counter =
               SuperCounter_FindFromNameAndLevel(pickup->name, world, NULL);
-          if (counter != NULL && SuperCounter_AnyCollected(counter, world))
+          if (counter != NULL &&
+              SuperCounter_AnyCollected((struct SUPERCOUNTER *)counter, world))
             pickup->state |= 0x40;
         }
       }
@@ -996,8 +999,9 @@ ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
   addtype.fns.get_max_gizmos_fn = GizmoPickups_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = GizmoPickups_AddGizmos;
   addtype.fns.early_update_fn = NULL;
-  addtype.fns.late_update_fn = GizmoPickups_Update;
-  addtype.fns.draw_fn = GizmoPickups_Draw;
+  addtype.fns.late_update_fn =
+      ((void (*)(void *, void *, f32))GizmoPickups_Update);
+  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))GizmoPickups_Draw);
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = GizmoPickup_GetGizmoName;
   addtype.fns.get_output_fn = GizmoPickup_GetOutput;

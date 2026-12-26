@@ -14,7 +14,7 @@ static void NuPrim2DAddCLR(u32 c);
 // FUNCTION: LEGOBATMAN 0x00595110
 static void NuPrim2DAddUVInline(f32 u, f32 v);
 
-void NuHeapDestroy(void *heap);
+extern "C" void NuHeapDestroy(void *heap);
 extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);
 extern "C" void NuHeapFree(void *heap, void *ptr);
 
@@ -98,10 +98,11 @@ extern nucamera_s *NuCameraCreate(void);
 void NuCameraDestroy(NUCAMERA *camera);
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
-void NuCameraSet(NUCAMERA *cam);
+void NuCameraSet(i32 a);
 void NuSpecialConstAlpha(i32 enabled, f32 alpha);
 void NuSpecialConstTint(i32 a, nuvec_s *b);
-void FUN_006f5b20(i32 a, i32 b, void *c);
+void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
+                  struct PrimMtl *material);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void NuRndrEndScene(void);
@@ -123,10 +124,10 @@ i32 Unk005951e0Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale,
   if (state == 1) {
     NuRndrBeginScene(1);
     NuRndrClear(0xb00, 0, 1.0f);
-    NuCameraSet(&g_unk00a946b8);
+    NuCameraSet((i32)&g_unk00a946b8);
     NuSpecialConstAlpha(0, 0.0f);
     NuSpecialConstTint(0, 0);
-    FUN_006f5b20(0x10, 7, material);
+    FUN_006f5b20(0x10, 7, (struct PrimMtl *)material);
     u32 colour = (u8)(alpha * 127.0);
     colour |= (colour | ((0x7f00 | colour) << 8)) << 8;
     NuPrim2DAddUVInline(0.0f, 0.0f);

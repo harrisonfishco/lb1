@@ -60,9 +60,8 @@ void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
 struct GIZMOBLOWUP_s;
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 a,
                       GameObject_s *b, i32 c);
-void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
-                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
-                  f32 amp);
+void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+               f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 struct WORLDINFO_s;
 struct numtx_s;
@@ -121,8 +120,8 @@ void Unk00501a40(Unk00501a40Obj *obj, i32 unused) {
           (GIZMOBLOWUP_s *)((Unk00501a40Gizmo **)&g_unk009ca180)[i]->first, 1,
           -1, 1, 0, 1);
       if (g_unk009c9fd0[i] != 0) {
-        FUN_0043de90((GameObject_s *)g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0,
-                     0.0f);
+        KillParts((GameObject_s *)g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0,
+                  0.0f);
         KillGameObject(g_unk009c9fd0[i], 2, 0);
       }
       return;

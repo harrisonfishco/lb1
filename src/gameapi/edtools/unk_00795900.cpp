@@ -160,7 +160,7 @@ void Unk_InlineUser_Hs_00795ce0(f32 *v, i32 i) {
 
 #define EDDRAW_PRIM_NONE 0
 
-void NuPrim3DEnd(void);
+void NuPrimFlushCount2(void);
 
 extern i32 NewPrim;
 
@@ -1237,7 +1237,7 @@ void EdDrawBegin(i32 mtl) {
 void EdDrawEnd(void) {
   if (NewPrim != EDDRAW_PRIM_NONE) {
     if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-      NuPrim3DEnd();
+      NuPrimFlushCount2();
     }
     NewPrim = EDDRAW_PRIM_NONE;
   }
@@ -1270,19 +1270,20 @@ void Unk00796be0(NUMTX *matrix) {
   NewMtx = matrix;
 }
 
-void FUN_006f5cc0(i32 type, i32 format, NUMTL *mtl, NUMTX *mtx);
+void FUN_006f5cc0(u32 primitive_type, u32 vertex_format,
+                  struct PrimMtl *material, struct DLMtx *world_matrix);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuMtxTranslate(NUMTX *m, nuvec_s *v);
 void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
 void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
-                 i32 segments, i32 colour, i32 cap_bottom, i32 cap_top);
+                 i32 segments, u32 colour, i32 cap_bottom, i32 cap_top);
 
 void NuPrimFlushCount2(void);
 
 // FUNCTION: LEGOBATMAN 0x00796c30
 void Unk00796c30(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
-  FUN_006f5cc0(0xc, 5, EdDrawMtl[0], NewMtx);
+  FUN_006f5cc0(0xc, 5, (struct PrimMtl *)EdDrawMtl[0], (struct DLMtx *)NewMtx);
   u32 vertex_colour = 0xffff0000;
   if (colour != NULL) {
     vertex_colour = *colour;
@@ -1301,7 +1302,8 @@ void Unk00796c30(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
 void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
   i32 vertex_colour = colour;
   if (NewPrim == EDDRAW_PRIM_PENDING) {
-    FUN_006f5cc0(0xc, 5, EdDrawMtl[NewMtl], NewMtx);
+    FUN_006f5cc0(0xc, 5, (struct PrimMtl *)EdDrawMtl[NewMtl],
+                 (struct DLMtx *)NewMtx);
     NewPrim = EDDRAW_PRIM_TRIANGLES;
   }
   NuPrim2DAddCLR(vertex_colour);
@@ -1883,7 +1885,8 @@ void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour);
 void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour) {
   if (Unk796a50(a) && Unk796a50(b)) {
     if (NewPrim == EDDRAW_PRIM_PENDING) {
-      FUN_006f5cc0(0xe, 5, EdDrawMtl[NewMtl], NewMtx);
+      FUN_006f5cc0(0xe, 5, (struct PrimMtl *)EdDrawMtl[NewMtl],
+                   (struct DLMtx *)NewMtx);
       NewPrim = EDDRAW_PRIM_LINES;
     }
     NuPrim2DAddCLR(colour);

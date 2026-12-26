@@ -72,7 +72,9 @@ i32 g_unk00acde90;
 extern Unk006370f0Ent g_unk00acda50[];
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-void *GizFlock_AddDynamicAntinodeSphere(void *o, void *src, f32 r);
+struct Entry006663a0 *
+GizFlock_AddDynamicAntinodeSphere(struct Owner006663a0 *o,
+                                  struct Entry006663a0 *src, f32 val);
 
 // FUNCTION: LEGOBATMAN 0x00636f40
 void FUN_00636f40(f32 *pos, f32 r) {
@@ -89,7 +91,8 @@ void FUN_00636f40(f32 *pos, f32 r) {
     }
     Unk636f40World *w = (Unk636f40World *)WorldInfo_CurrentlyActive();
     if (w != 0) {
-      GizFlock_AddDynamicAntinodeSphere(w, pos, r);
+      GizFlock_AddDynamicAntinodeSphere((struct Owner006663a0 *)w,
+                                        (struct Entry006663a0 *)pos, r);
     }
     Unk636f40Aux *a = w->aux;
     if (a != 0) {
@@ -211,7 +214,7 @@ void Unk006371b0::Update() {
 struct GameObject_s;
 void Player_ClearContext(struct GameObject_s *obj, i32 mode);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(Unk00637080Obj *object);
+unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 
 struct Unk637200Info {
@@ -285,7 +288,7 @@ void FUN_00637200(Unk637200Obj *o) {
   }
   i32 slot = o->slot;
   if (slot == id) {
-    if (PlayerItems_GetAllCarriedItemFlags((Unk00637080Obj *)o) & 0x80) {
+    if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x80) {
       Unk_005f40d0((u8 *)o, 0x80, 0, 0, 1);
       // Written in both arms: c2 counts both stores before merging them.
       o->slot = -1;
@@ -303,7 +306,7 @@ void FUN_00637200(Unk637200Obj *o) {
       (g_unk00960544 == -1 || slot != g_unk00960544) &&
       (g_unk009604a0 == -1 || slot != g_unk009604a0) &&
       (g_unk00960574 == -1 || slot != g_unk00960574) && near != 0) {
-    if ((PlayerItems_GetAllCarriedItemFlags((Unk00637080Obj *)o) & 0x80) != 0) {
+    if ((PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x80) != 0) {
       Unk_005f40d0((u8 *)o, 0x80, 0, 0, 1);
       return;
     }
@@ -399,7 +402,6 @@ extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 extern i32 g_unk00acde90;
 extern i32 g_unk00acde94;
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(Unk006374f0Obj *object);
 
 // FUNCTION: LEGOBATMAN 0x006374f0
 void FUN_006374f0(i32 a, i32 b) {
@@ -409,7 +411,7 @@ void FUN_006374f0(i32 a, i32 b) {
   g_unk00acde94 = 0;
   for (; i < HIGHGAMEOBJECT; i++, o++) {
     if ((o->flags & 1) && (o->flags & 0x1000)) {
-      if (PlayerItems_GetAllCarriedItemFlags(o) & 0x80) {
+      if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x80) {
         FUN_00636f40(o->pos, 1.0f);
       }
       if (o->slot == a) {

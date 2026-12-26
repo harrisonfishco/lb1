@@ -569,7 +569,7 @@ i32 g_unk00963fe8 = 1;
 // calls that survive with both arguments pushed fit an empty (...) function.
 static void CharConfigLimitDiagnostic(...) {}
 static void CharConfigWordDiagnostic(...) {}
-i32 ActionFromName(char *name);
+i32 ActionFromName(const char *name);
 u32 ParseAnimStance(char *name, i32 alternate);
 
 // FUNCTION: LEGOBATMAN 0x00621fd0
@@ -2452,8 +2452,6 @@ void CC_set_timebaseupdate4(NUFPAR *parser) {
   CC_set_timebaseupdatei(parser, 0);
 }
 
-i32 ActionFromName(char *name);
-
 // FUNCTION: LEGOBATMAN 0x00627a60
 void CC_rider_action(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
@@ -3112,7 +3110,7 @@ void CC_maxy(NUFPAR *parser) { g_unk00acb860->maxy = NuFParGetFloat(parser); }
 // FUNCTION: LEGOBATMAN 0x00620ce0
 void CC_scale(NUFPAR *parser) { g_unk00acb860->scale = NuFParGetFloat(parser); }
 
-i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
+i32 LayerFromName(struct GCDATA_s *character, char *name);
 
 struct CHARACTERMODEL_s;
 i32 MakeLayerList_Name(CHARACTERMODEL_s *, i16 *, u32);
@@ -3189,22 +3187,22 @@ void CC_cape_layer_index(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x00620f70
 void CC_hair_layer(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
-    charconfig.runtime->hair_layer =
-        (i8)LayerFromName(charconfig.runtime, parser->word_buf);
+    charconfig.runtime->hair_layer = (i8)LayerFromName(
+        (struct GCDATA_s *)charconfig.runtime, parser->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00620fb0
 void CC_cape_layer(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
-    charconfig.runtime->cape_layer =
-        (i8)LayerFromName(charconfig.runtime, parser->word_buf);
+    charconfig.runtime->cape_layer = (i8)LayerFromName(
+        (struct GCDATA_s *)charconfig.runtime, parser->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00620ff0
 void CC_hat_layer(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
-    charconfig.runtime->hat_layer =
-        (i8)LayerFromName(charconfig.runtime, parser->word_buf);
+    charconfig.runtime->hat_layer = (i8)LayerFromName(
+        (struct GCDATA_s *)charconfig.runtime, parser->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00621030
@@ -3226,7 +3224,8 @@ static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
   i32 count = 0;
   *mask = 0;
   while (NuFParGetWord(parser) != 0) {
-    i32 layer = LayerFromName(charconfig.runtime, parser->word_buf);
+    i32 layer =
+        LayerFromName((struct GCDATA_s *)charconfig.runtime, parser->word_buf);
     if (layer != -1) {
       *mask |= 1u << layer;
       count++;

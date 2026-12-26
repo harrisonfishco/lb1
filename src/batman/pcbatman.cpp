@@ -317,7 +317,7 @@ void PC_CONTROL_SCREEN::BeginFadeOut(i32) { phase = PC_CONTROL_FADE_OUT; }
 
 extern "C" void PcInputResetMouseMotion();
 
-extern "C" i32 PcInput_HashAuxiliaryBindings();
+i32 PcInput_HashAuxiliaryBindings(void);
 
 extern "C" i32 PcInputMixConfigurationHash(i32 previous, i32 value);
 
@@ -374,11 +374,11 @@ extern "C" void PcInputSetDeadzone(i32 port, i32 value);
 
 extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value);
 
-extern "C" void PcInputCopyCapture(i32 port, i32 to_auxiliary, i32 bank);
+void PcInputCopyCapture(i32 idx, i32 flag, i32 slot);
 
 extern "C" void PcInputStageAuxiliaryConfig(i32 port, i32 bank, i32 key);
 
-extern "C" void PcInputSaveConfiguration();
+void PcInputSaveConfiguration(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
@@ -576,7 +576,8 @@ u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
   return ((u32)scaled << 24) | (colour & 0xffffff);
 }
 
-void FUN_006f5b20(i32 a, i32 b, void *c);
+void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
+                  struct PrimMtl *material);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
@@ -585,7 +586,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 alpha,
                                      f32 deadzone_value) {
   u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
-  FUN_006f5b20(13, 5, material);
+  FUN_006f5b20(13, 5, (struct PrimMtl *)material);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - width, y - height, z);
   NuPrim2DAddCLR(colour);
@@ -599,7 +600,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
   f32 half_height = (f32)(height * 0.5);
   f32 offset = 0.0f;
   i32 a = (i32)(alpha * 96.0);
-  FUN_006f5b20(14, 5, material);
+  FUN_006f5b20(14, 5, (struct PrimMtl *)material);
   colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - width, y, z);
@@ -628,7 +629,7 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
   NuPrimFlushCount();
   offset = (f32)(width * deadzone_value / 100.0);
   colour = ScaleColour(brightness, opacity, 0x400000c8);
-  FUN_006f5b20(13, 5, material);
+  FUN_006f5b20(13, 5, (struct PrimMtl *)material);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - offset, y - half_height, z);
   NuPrim2DAddCLR(colour);
@@ -640,7 +641,6 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
   NuPrimFlushCount();
 }
 
-void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
@@ -649,7 +649,7 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 bars, f32 level) {
   f32 base = height * 0.5f;
   u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
-  FUN_006f5b20(13, 5, material);
+  FUN_006f5b20(13, 5, (struct PrimMtl *)material);
   NuPrim2DAddCLR(colour);
   NuPrim2DAddXYZ(x - width, y - base, z);
   NuPrim2DAddCLR(colour);
@@ -668,7 +668,7 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
   for (; i < count; ++i) {
     colour = ScaleColour((i * 0.05000000074505806 + brightness), opacity,
                          0x804040c8);
-    FUN_006f5b20(13, 5, material);
+    FUN_006f5b20(13, 5, (struct PrimMtl *)material);
     NuPrim2DAddCLR(colour);
     NuPrim2DAddXYZ(left, y - base, z);
     NuPrim2DAddCLR(colour);

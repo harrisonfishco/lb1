@@ -70,7 +70,7 @@ Unk5934Mtl *g_unk00a94000;
 Unk593ff0 g_unk00a94004[2];
 struct numtl_s;
 numtl_s *NuMtlCreateEx(i32 count, u32 plane);
-Unk5934Mtl *NuMtlCreateEx3D(i32 count, u32 plane);
+numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 
@@ -79,8 +79,8 @@ void FUN_005934c0(void) {
   g_unk00a94004[0].open = 0;
   g_unk00a94004[1].open = 0;
   g_unk00a94000 = (Unk5934Mtl *)NuMtlCreateEx(1, 10);
-  g_unk00a94004[0].mtl = NuMtlCreateEx3D(1, 10);
-  g_unk00a94004[1].mtl = NuMtlCreateEx3D(1, 10);
+  g_unk00a94004[0].mtl = (Unk5934Mtl *)NuMtlCreateEx3D(1, 10);
+  g_unk00a94004[1].mtl = (Unk5934Mtl *)NuMtlCreateEx3D(1, 10);
   for (i32 i = 0; i < 3; i++) {
     Unk5934Mtl *g = g_unk00a94000;
     Unk5934Mtl *m;

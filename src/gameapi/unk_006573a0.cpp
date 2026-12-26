@@ -59,7 +59,7 @@ typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 struct GIZMOSYS_s;
 struct GIZMO_s;
 struct WORLDINFO_s;

@@ -767,7 +767,7 @@ struct Unk672b80World {
   char pad134[0x5294 - 0x134];
   char *arr5294[1];
 };
-Unk672b80World *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -787,7 +787,7 @@ i32 Unk672b80View::Exists(i32 a, i32 b) {
   if (a == 3 || a == 4) {
     return 1;
   }
-  Unk672b80World *w = WorldInfo_CurrentlyActive();
+  Unk672b80World *w = (Unk672b80World *)WorldInfo_CurrentlyActive();
   if (w == 0 || w->p130 == 0 || !(w->p130[0x7c] & 0x40)) {
     return 1;
   }
@@ -851,7 +851,7 @@ struct Cls00672ed0 {
   Tab00672ed0 *p4;
   i32 Fn(i32 x);
 };
-Ent00672ed0 *Unk_0060ff90(i32 x, i32 y);
+u8 *Unk_0060ff90(i32 idx, i32 saved);
 struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
@@ -951,7 +951,7 @@ i32 Cls00672e50::Fn(i32 start, i32 cat, i32 step) {
 
 // FUNCTION: LEGOBATMAN 0x00672ed0
 i32 Cls00672ed0::Fn(i32 x) {
-  Ent00672ed0 *e = Unk_0060ff90(x, 0);
+  Ent00672ed0 *e = (Ent00672ed0 *)Unk_0060ff90(x, 0);
   i32 v = -1;
   if (e->b3a != 0 && !(p4->t2c[e->w0].f12 & 0x20) &&
       !(p4->t34[e->w4].f12 & 1)) {
@@ -1134,7 +1134,7 @@ struct Pl00673130 {
   i16 f15b0;
 };
 
-i32 NewPlayerCharacter(void *obj, i32 a, i32 b, i32 c);
+i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
 
 void Unk_0060ff20(i32 i, i32 v);
 // FUNCTION: LEGOBATMAN 0x00673130
@@ -1169,7 +1169,7 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
   } else {
     slots[a].timer = g_unk0086ed4c;
   }
-  NewPlayerCharacter((Unk6723e0Player *)Player[idx], slots[a].f190,
+  NewPlayerCharacter((char *)Player[idx], slots[a].f190,
                      ((Pl00673130 *)Player[idx])->f15b0, 0);
   ((Pl00673130 *)Player[idx])->pos = slots[a].v1a0;
   ((Pl00673130 *)Player[idx])->a58 = slots[a].f1b0;
@@ -1832,8 +1832,9 @@ void Cls00674610::Fn(i32 a) {
   if (((i16 *)(p4 + 0x84))[a] != cur) {
     i16 *temp17 = (i16 *)(p4 + 0x84);
 
-    if (NewPlayerCharacter(((Unk6723e0Player *)Player[idx]), (temp17)[a],
-                           ((Pl00674610 *)Player[idx])->f15b0, 0) == 0) {
+    if (NewPlayerCharacter((char *)(((Unk6723e0Player *)Player[idx])),
+                           (temp17)[a], ((Pl00674610 *)Player[idx])->f15b0,
+                           0) == 0) {
       ((Cls00673370 *)this)->FUN_00673130(a, 0);
       return;
     }

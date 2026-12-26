@@ -83,8 +83,8 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e2180
-Unk5e2220Entry *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b,
-                                             i32 c, u8 d) {
+struct AIPATHCNXHELPER_s *
+AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d) {
   Unk5e2220Entry *helper = NULL;
   if (t != NULL) {
     if (t->count < t->f0 && id != 0) {
@@ -95,7 +95,7 @@ Unk5e2220Entry *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b,
           if (existing->b0c != b) {
             existing->b0c = 0xff;
           }
-          return existing;
+          return (struct AIPATHCNXHELPER_s *)existing;
         }
       }
       helper = &t->entries[t->count];
@@ -106,12 +106,13 @@ Unk5e2220Entry *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b,
       helper->b0d = d;
     }
   }
-  return helper;
+  return (struct AIPATHCNXHELPER_s *)helper;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e2220
-Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
-                             u8 b, Unk5e2220Cb cb) {
+struct Ai445Entry *FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id,
+                                u8 a, u8 b, Unk5e2220Cb cb) {
+  Unk5e22c0 *p = (Unk5e22c0 *)p_;
   if (id == 0 && p != 0) {
     id = p->f3ec;
     a = p->f3f0;
@@ -121,7 +122,7 @@ Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
     for (i32 i = 0; i < t->count; i++, e++) {
       if (e->id == id && (e->b0c == 0xff || e->b0c == a) && b == e->b0d) {
         if (cb == 0 || !cb(e, p, id, a, b))
-          return e;
+          return (struct Ai445Entry *)e;
       }
     }
   }
@@ -129,7 +130,8 @@ Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
 }
 
 // FUNCTION: LEGOBATMAN 0x005e22c0
-i32 FUN_005e22c0(Unk5e22c0 *p, u8 v) {
+i32 FUN_005e22c0(struct Ai445Obj *p_, u8 v) {
+  Unk5e22c0 *p = (Unk5e22c0 *)p_;
   Unk5e22c0Inner *in = p->inner;
   if (in != 0 && p->f3ec == in->id && (in->b0c == 0xff || p->f3f0 == in->b0c)) {
     return v == in->b0d;

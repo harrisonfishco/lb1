@@ -111,7 +111,7 @@ void NuWindAnimate(NUWIND *wind, f32 frame_time) {
 }
 
 struct Unk6eaf10;
-void FUN_006eaf10(Unk6eaf10 *o);
+void NuDisplayListResetStateCache(struct nurndrlibstate_s *state);
 void NuMemSet128(void *dst, u8 value, i32 count);
 
 #include "nu3d/numtl.h"
@@ -291,7 +291,7 @@ static void ResetSceneBeforeFramePC(NUDISPLAY_LIST_VIEW *scene, i32 force) {
       list->scene_buffer = list->scene_buffer == 0;
     }
     list->scene_next = list->scene_first[list->scene_buffer];
-    FUN_006eaf10((Unk6eaf10 *)list->state);
+    NuDisplayListResetStateCache((nurndrlibstate_s *)list->state);
   }
   scene->render_flags &= ~14u;
 }
@@ -339,7 +339,7 @@ extern "C" void NuDisplayListCreate(NUDISPLAY_LIST_VIEW *scene, u32 *buffer,
     lists->state = (struct nurndrlibstate_s *)((*buffer + 3) & ~3u);
     *buffer = ((*buffer + 3) & ~3u) + 0x24;
     lists->first = &first[i];
-    FUN_006eaf10((Unk6eaf10 *)lists->state);
+    NuDisplayListResetStateCache((nurndrlibstate_s *)lists->state);
     ++lists;
   }
   scene->local_state = NULL;
@@ -542,13 +542,13 @@ extern "C" void NuDisplayListEndCriticalSection() {
 extern i32 g_unk029f44ac;
 struct NUMTL_PS;
 extern NUMTL_PS **g_unk029f44b0;
-void Unk_006fceb0(void);
+void AnimationDiagnosticNoOp(void);
 
 // FUNCTION: LEGOBATMAN 0x0071fe40
 void NuDisplayListCreateMtl(NUMTL *material) {
   NuThreadCriticalSectionBegin(g_unk029f45f4);
   if (g_unk029f44ac == 0x80) {
-    Unk_006fceb0();
+    AnimationDiagnosticNoOp();
     return;
   }
   ((NUMTL **)g_unk029f44b0)[g_unk029f44ac++] = material;
@@ -571,8 +571,8 @@ extern u32 g_unk029f4468;
 extern Unk71fe90Obj **g_unk029f446c;
 extern u32 g_unk029f44b4;
 extern Unk71fe90Obj **g_unk029f44b8;
-void Unk_006fceb0(void);
-#define Unk006fceb0Ret() ((i32 (*)(void))Unk_006fceb0)()
+
+#define Unk006fceb0Ret() ((i32 (*)(void))AnimationDiagnosticNoOp)()
 
 // FUNCTION: LEGOBATMAN 0x0071fe90
 void NuDisplayListDestroyMtl(Unk71fe90Obj *obj) {
@@ -594,7 +594,7 @@ void NuDisplayListDestroyMtl(Unk71fe90Obj *obj) {
     return;
   }
   if (g_unk029f44b4 == 0x80) {
-    Unk_006fceb0();
+    AnimationDiagnosticNoOp();
     NuThreadCriticalSectionEnd(g_unk029f45f4);
     return;
   }
@@ -1062,7 +1062,7 @@ void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
       }
     }
     if (!found) {
-      Unk_006fceb0();
+      AnimationDiagnosticNoOp();
       for (;;) {
       }
     }
@@ -1402,7 +1402,7 @@ struct Unk007213d0 {
   u32 flags;
 };
 
-extern void NuSetInnerClamped(void *a, void *b, f32 v);
+void NuSetInnerClamped(struct Unk006f1c80Obj *obj, i32, f32 v);
 
 // FUNCTION: LEGOBATMAN 0x00721340
 void FUN_00721340(NUDISPLAY_LIST_VIEW *scene) {
@@ -1458,7 +1458,7 @@ static void FUN_007213d0(Unk007213d0 *self) {
         if ((b >> sh) & 3) {
           for (i32 s = 0; s < cnt[i]; s++) {
             char *q = self->verts + idx[s] * 16;
-            NuSetInnerClamped(q - 0x10, q, v);
+            NuSetInnerClamped((struct Unk006f1c80Obj *)(q - 0x10), (i32)q, v);
           }
         }
         i++;
@@ -1713,17 +1713,17 @@ struct Unk006f1c80Obj;
 struct Unk006f1cd0Obj;
 struct numtx_s;
 
-VARIPTR *NuDisplayListLinkItems(Unk006f16d0Item *item, i32 count);
+void NuDisplayListLinkItems(Unk006f16d0Item *item, i32 count);
 void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
                                        void *material, void *geometry,
                                        void *existing);
-i32 Unk_006f18b0(i32 a, i32 b, i32 c);
-void *FUN_006f18c0(SkinCursor *buffer, numtx_s *skin, SkinWeights *weights,
+i32 Unk_006f18b0(i32 a, i32 b);
+void *FUN_006f18c0(SkinCursor *buffer, NUMTX *skin, SkinWeights *weights,
                    SkinGeometry *geometry_in, void **render_geometry,
                    void *unused);
 DLMtx *FUN_006f17b0(DLVari *buffer, DLMtx *matrix, DLVec *vec, i32 *flag);
 i32 Unk_006f1b10(i32 a, i32 b, i32 c);
-void NuSetInnerClamped(Unk006f1c80Obj *obj, i32 b, f32 v);
+
 void Unk_006f1cd0(Unk006f1cd0Obj *obj, i32 b, i32 c);
 
 static __forceinline NUDISPLAYLISTITEM *
@@ -1744,7 +1744,7 @@ static __forceinline void *DisplayListItemGetNext(NUDISPLAYLISTITEM *item) {
        ->display_materials[(list)->material_id])
 
 #define DisplayListSetAlphaPS(first, last, alpha)                              \
-  NuSetInnerClamped((Unk006f1c80Obj *)(first), (i32)(last), alpha)
+  NuSetInnerClamped((Unk006f1c80Obj *)(first), (i32)((i32)(last)), alpha)
 
 #define DisplayListSetShadowCasterFlagPS(first, last, shadow)                  \
   Unk_006f1cd0((Unk006f1cd0Obj *)(first), (i32)(last), shadow)
@@ -1828,7 +1828,8 @@ void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count,
         (u8)(1 << (list->material_id % 8));
     FUN_006f4d60((PartList_s *)list, ((u8 *)&DAT_00b102c8));
     VARIPTR *buffer =
-        NuDisplayListLinkItems((Unk006f16d0Item *)list, visible_count * 2);
+        ((VARIPTR * (*)(Unk006f16d0Item *, i32)) NuDisplayListLinkItems)(
+            (Unk006f16d0Item *)list, visible_count * 2);
     u32 i;
     if (scene->items[object->item_indices[material]].type != 0x8f) {
       void *geometry_data = scene->items[object->item_indices[material]].next;
@@ -1889,10 +1890,11 @@ static void DisplayListProcessGeomPC(NUDISPLAYLIST *list,
                                      NUDISPLAYLISTITEM *geometry,
                                      NUDISPLAYLISTITEM **output, void *matrix,
                                      void **packet, f32 alpha, i32 shadow) {
-  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 2);
+  VARIPTR *buffer = ((VARIPTR * (*)(Unk006f16d0Item *, i32))
+                         NuDisplayListLinkItems)((Unk006f16d0Item *)list, 2);
   void *next = geometry->next;
-  void *prepared = (void *)Unk_006f18b0((i32)buffer, (i32)next,
-                                        (i32)DisplayListMaterial(list));
+  void *prepared = (void *)((i32 (*)(i32, i32, i32))Unk_006f18b0)(
+      (i32)buffer, (i32)next, (i32)DisplayListMaterial(list));
   void *transform = DisplayListCreateGeomTransformPS(
       (DLVari *)buffer, (DLMtx *)matrix, DisplayListMaterial(list), prepared,
       *packet);
@@ -1911,7 +1913,8 @@ static void DisplayListProcessLightmappedPC(NUDISPLAYLIST *list,
                                             f32 alpha) {
   *(char **)NuDisplayListStreamCursor =
       (char *)(((u32) * (char **)NuDisplayListStreamCursor + 15) & ~15);
-  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 3);
+  VARIPTR *buffer = ((VARIPTR * (*)(Unk006f16d0Item *, i32))
+                         NuDisplayListLinkItems)((Unk006f16d0Item *)list, 3);
   void *next = geometry->next;
   void *lightmap = geometry[-2].next;
   output[0] = DisplayListAppendCall(list, geometry[-2].type, lightmap);
@@ -1932,7 +1935,8 @@ static void DisplayListProcessSkinPC(NUDISPLAYLIST *list,
                                      void *weights, i32 shadow) {
   *(char **)NuDisplayListStreamCursor =
       (char *)(((u32) * (char **)NuDisplayListStreamCursor + 15) & ~15);
-  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 3);
+  VARIPTR *buffer = ((VARIPTR * (*)(Unk006f16d0Item *, i32))
+                         NuDisplayListLinkItems)((Unk006f16d0Item *)list, 3);
   void *next = geometry->next;
   void *render_geometry;
   void *skin_packet =
@@ -1954,7 +1958,8 @@ static void DisplayListProcessFaceonPC(NUDISPLAYLIST *list,
                                        NUDISPLAYLISTITEM *geometry,
                                        NUDISPLAYLISTITEM **output, void *matrix,
                                        f32 alpha) {
-  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 2);
+  VARIPTR *buffer = ((VARIPTR * (*)(Unk006f16d0Item *, i32))
+                         NuDisplayListLinkItems)((Unk006f16d0Item *)list, 2);
   void *packet = FUN_006f17b0((DLVari *)buffer, (DLMtx *)matrix,
                               (DLVec *)DisplayListMaterial(list),
                               (i32 *)DisplayListItemGetNext(geometry));
@@ -2154,7 +2159,7 @@ void FUN_00722430(void) {
   NUDISPLAY_LIST_VIEW **p;
   i32 i;
   i32 j;
-  FUN_006eaf10((Unk6eaf10 *)&state);
+  NuDisplayListResetStateCache((nurndrlibstate_s *)&state);
   sort = (Unk722430Node *)g_unk029f452c;
   last_local = NULL;
   for (; sort != NULL; sort = sort->next) {
@@ -2352,7 +2357,8 @@ extern i32 PS2_VREZ_H;
 #include "numath/nuinline_unk.h"
 #undef NuASin
 #undef NuPrim2DAddCLR
-void FUN_006f5b20(i32 a, i32 b, void *c);
+void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
+                  struct PrimMtl *material);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void *NuScratchAlloc128(i32 size);
@@ -2631,7 +2637,7 @@ void FUN_007228d0(i32 paused) {
       vertices[2].z = vertices[5].z;
       ++g_unk029dcd40;
       FUN_006ef3d0(0);
-      FUN_006f5b20(13, 7, (void *)(*(i32 *)g_arr029ee7f0));
+      FUN_006f5b20(13, 7, (struct PrimMtl *)(*(i32 *)g_arr029ee7f0));
       for (k = 0; k < 4; ++k) {
         NuPrim2DAddCLRLocal(
             (alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
@@ -2888,7 +2894,7 @@ void FUN_007233b0(i32 paused) {
         vertices[2].z = vertices[5].z;
         ++g_unk029dcd40;
         FUN_006ef3d0(0);
-        FUN_006f5b20(13, 7, (void *)(*(i32 *)g_arr029ee7f0));
+        FUN_006f5b20(13, 7, (struct PrimMtl *)(*(i32 *)g_arr029ee7f0));
         for (k = 0; k < 4; ++k) {
           NuPrim2DAddCLRLocal(e->color);
           Unk029dcd34 *vertex = *g_unk029dcd34;

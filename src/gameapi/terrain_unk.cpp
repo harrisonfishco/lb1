@@ -127,7 +127,7 @@ struct WorldScene_s {
 };
 
 i32 NuFileExists(char *name);
-i32 edanimLoadPage(char *path, void *scene, i32 unk);
+i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain);
 
 // GLOBAL: LEGOBATMAN 0x00ab39e8
 extern WORLDINFO WorldInfo[]; // 0xa790 bytes in all
@@ -198,8 +198,8 @@ void WorldInfo_LoadObjectAnimFile(WORLDINFO *world) {
     char path[256];
     sprintf(path, "%s.anm", world->config_file);
     if (NuFileExists(path)) {
-      world->page_anim =
-          edanimLoadPage(path, world->current_gscn, world->page_pp);
+      world->page_anim = ((i32 (*)(char *, void *, i32))edanimLoadPage)(
+          path, world->current_gscn, world->page_pp);
     }
   }
 }
@@ -238,7 +238,7 @@ struct WorldView140 {
 };
 extern i32 g_unk00acb764;
 void NuPortalInit(void);
-void NuPortalVisibility(WorldScene110 *);
+i32 NuPortalVisibility(struct PortalScene *scene);
 struct nugscn_s;
 void FUN_006f04f0(nugscn_s *);
 
@@ -247,7 +247,7 @@ void FUN_005c82d0(WorldView140 *w) {
   if (w->scene != 0) {
     if (g_unk00acb764 == 0 && w->scene->f110 == 0) {
       NuPortalInit();
-      NuPortalVisibility(w->scene);
+      NuPortalVisibility((struct PortalScene *)w->scene);
       WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
     }
     FUN_006f04f0((nugscn_s *)w->scene);
@@ -586,7 +586,7 @@ extern "C" void TerrainSetCur(void *terrain);
 extern "C" void TerrSetPlatScanDist(f32 dist);
 void edgraStartPage(i8 page);
 void TerrainPlatformOldUpdate(void);
-void TerrainPlatformNewUpdate(void);
+extern "C" void TerrainPlatformNewUpdate(void);
 extern "C" void TerrainSetWallDeflectYScale(f32 scale);
 void LevObj_FixUpPlatIDs(WORLDINFO_s *scene);
 void Unk_006ece40(void);
@@ -596,7 +596,7 @@ void BoltSys_FixUpBoltTypes(BTWorld_s *world);
 void Doors_Init(WORLDINFO_s *world);
 void Players_InitPositions(WORLDINFO_s *world);
 void ClearGameObjects(APIOBJECTSYS_s *api_object_sys);
-void FUN_005e30f0(WORLDINFO_s *w, u32 *buffer, void **buffer_end);
+void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused);
 void FUN_005edf00(BTWorld_s *world);
 void Players_Init(void);
 i32 rtlResetDynamic(void);
@@ -737,7 +737,8 @@ void WorldInfo_Init(WORLDINFO *world) {
   Players_InitPositions(world);
   Obj = (GameObject_s *)(world->object_sys->objects);
   ClearGameObjects(world->object_sys);
-  FUN_005e30f0(world, &world->giz_buffer, &world->giz_buffer_end);
+  FUN_005e30f0((Unk5e30f0World *)world, &world->giz_buffer,
+               &world->giz_buffer_end);
   FUN_005edf00((BTWorld_s *)world);
   Players_Init();
   if (g_unk00a28b4c == 0) {
@@ -982,7 +983,7 @@ extern void PCDeviceSetDefaultRenderStates(void);
 extern i32 FUN_005fa160(i32 area);
 void WorldInfo_Load(WORLDINFO_s *w);
 // FUNCTION: LEGOBATMAN 0x005c9860
-void FUN_005c9860(void) {
+void FUN_005c9860(i32 unused) {
   NudxFw_D3DBeginCriticalSection();
   PCDeviceSetDefaultRenderStates();
   NudxFw_D3DEndCriticalSection();

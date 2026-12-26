@@ -586,9 +586,10 @@ void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
-                              i32 checks, i32 ground);
-void *NewCutScene(void *info, void *system, char *name, i32 extra);
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
+                              struct AIPACKET_s *packet, i32 checks,
+                              i32 ground);
+void *NewCutScene(void *info, struct cutsys_s *system, char *name);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
@@ -601,7 +602,7 @@ extern f32 g_unk009630d0;
 extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3e0
 extern f32 dme_sy;
-void GameDrawMenuEntry(MENU_s *menu, char *text);
+void GameDrawMenuEntry(struct menu_s *menu_, char *text);
 
 // FUNCTION: LEGOBATMAN 0x00615790
 void MenuDrawGotoDoor(MENU_s *menu) {
@@ -619,7 +620,7 @@ void MenuDrawGotoDoor(MENU_s *menu) {
       NuStrCat(text, "~2 >>> ~0");
       NuStrCat(text, LDataList[WORLD->doors[i].level].name);
     }
-    GameDrawMenuEntry(menu, text);
+    GameDrawMenuEntry((struct menu_s *)menu, text);
   }
 }
 
@@ -647,7 +648,8 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       object->pos = door->spline->pts[4];
       object->vel_z = object->vel_x = 0.0f;
       object->pos3dc = object->pos;
-      AISysGetCharacterPathPos(WORLD->aisys, object, object->packet, 0xff, 1);
+      AISysGetCharacterPathPos(WORLD->aisys, (GameObject_s *)object,
+                               (struct AIPACKET_s *)object->packet, 0xff, 1);
       if (door->teleport_out == 1) {
         object->angle5a = object->angle58 = object->angle246 =
             NuAtan2D(pts[5].x - pts[4].x, pts[5].z - pts[4].z);
@@ -671,8 +673,8 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
     }
     if (cutscene != NULL) {
       if (g_unk00acafcc != 0) {
-        NewCutScene(cutscene, WorldInfo_CurrentlyActive()->cutscene_sys, NULL,
-                    0);
+        ((void *(*)(void *, void *, char *, i32))NewCutScene)(
+            cutscene, WorldInfo_CurrentlyActive()->cutscene_sys, NULL, 0);
       } else {
         g_unk00acb7a8 = cutscene;
         StartDoorPositions();
@@ -906,7 +908,7 @@ void D_level_freeplay(NUFPAR *parser) {
 }
 
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
-void *CutScene_Find(void *cutscene_sys, char *name);
+struct CUTINFO_s *CutScene_Find(struct cutsys_s *system, char *name);
 
 // annotated in batman/aiactions_unk.cpp (0x00ad68ec)
 // GLOBAL: LEGOBATMAN 0x0095fd48
@@ -949,8 +951,9 @@ void D_teleport_player(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x00614bb0
 void D_cut_scene(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
-    D_door->cutscene = CutScene_Find(WorldInfo_CurrentlyLoading()->cutscene_sys,
-                                     parser->word_buf);
+    D_door->cutscene = (void *)CutScene_Find(
+        (struct cutsys_s *)(WorldInfo_CurrentlyLoading()->cutscene_sys),
+        parser->word_buf);
   }
 }
 

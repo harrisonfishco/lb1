@@ -18,7 +18,7 @@
 struct RTL_SET;
 // GLOBAL: LEGOBATMAN 0x00a37420
 extern RTL_SET *curr_set;
-void FUN_0058b970(char *light);
+void FUN_0058b970(struct Unk0058b970Elem *e);
 
 extern ChainOwnerB *g_unk02a125cc;
 // GLOBAL: LEGOBATMAN 0x02a125bf
@@ -106,7 +106,7 @@ void __stdcall FUN_0058f640(char *light, int unused) {
   char *p = g_unk0095e39c[light[0x38]];
   (*(char **)&curr_set) = p;
   if (p) {
-    FUN_0058b970(light);
+    FUN_0058b970((struct Unk0058b970Elem *)light);
   }
 }
 #pragma optimize("", off)
@@ -480,7 +480,8 @@ u32 g_unk00a93e0c;
 // GLOBAL: LEGOBATMAN 0x02a17974
 extern u32(__stdcall *g_unk02a17974)(void *, i32, i32, void *);
 void Unk_0058fd30(i32 *arg);
-i32 NuThreadCreate(void *func, void *param, i32 priority);
+i32 NuThreadCreate(unsigned long(__stdcall *)(void *), void *param,
+                   i32 priority);
 
 // FUNCTION: LEGOBATMAN 0x0058fe00
 i32 NuStreamProcessManager_Initialize(u32 count) {
@@ -496,8 +497,9 @@ i32 NuStreamProcessManager_Initialize(u32 count) {
   g_unk00a375d0 = 1;
   g_unk00a93e08 = count;
   for (u32 i = 0; i < count; i++) {
-    g_unk00a93dfc[i] =
-        NuThreadCreate((void *)Unk_0058fd30, &g_unk00a93dfc[i], 1);
+    g_unk00a93dfc[i] = NuThreadCreate(
+        (unsigned long(__stdcall *)(void *))((void *)Unk_0058fd30),
+        &g_unk00a93dfc[i], 1);
   }
   g_unk00a93e0c = g_unk02a17974(0, 0, 8, 0);
   printf("Initialized NuStreamProcessManager [%ukB]", 0x172);
@@ -956,14 +958,14 @@ struct Unk005909b0Obj {
   u8 flag;
   void Fn();
 };
-void Unk_00590260(Unk005909b0Obj *p);
+i32 Unk_00590260(Unk0058f800Obj *p);
 
 // FUNCTION: LEGOBATMAN 0x005909b0
 void Unk005909b0Obj::Fn() {
   if (flag) {
     Unk_005902c0();
   }
-  Unk_00590260(this);
+  Unk_00590260((Unk0058f800Obj *)this);
 }
 
 // ATL's template. Its i32 body is written out below, because the compiler takes
@@ -1126,10 +1128,10 @@ public:
   i32 show_timing;         // 0x114
 };
 
-void NuTimeBarSlotBegin(i32 timer, i32 colour, const char *label);
+void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 timer, i32 colour);
 i32 NuTimeBarCreateSet(i32 *colours);
-void NuTimeBarSetRender(i32 set);
+extern "C" void NuTimeBarSetRender(i32 set);
 
 // GLOBAL: LEGOBATMAN 0x00a93ffc
 ThingManager *theThingManager;
@@ -2115,7 +2117,7 @@ void ThingManager::ResetThings(ThingResetData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 3) & 1)) {
       if (things[i]->timed)
-        NuTimeBarSlotBegin(timer, 4, "Res");
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 4, "Res");
       things[i]->Reset(data);
       if (things[i]->timed)
         NuTimeBarSlotEnd(timer, 4);
@@ -2145,7 +2147,8 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
   for (i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 5) & 1)) {
       if (things[i]->timed)
-        NuTimeBarSlotBegin(timer, 0, "PROC");
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
+                                                               "PROC");
       things[i]->ProcessEvenWhenPaused(data);
       if (things[i]->timed)
         NuTimeBarSlotEnd(timer, 0);
@@ -2155,7 +2158,8 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
     for (i = 0; i < count; i++) {
       if (things[i] != 0 && (~(things[i]->flags >> 6) & 1)) {
         if (things[i]->timed)
-          NuTimeBarSlotBegin(timer, 0, "PROC");
+          ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
+                                                                 "PROC");
         things[i]->ProcessOnlyWhenPaused(data);
         if (things[i]->timed)
           NuTimeBarSlotEnd(timer, 0);
@@ -2165,7 +2169,8 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
     for (i = 0; i < count; i++) {
       if (things[i] != 0 && (~(things[i]->flags >> 4) & 1)) {
         if (things[i]->timed)
-          NuTimeBarSlotBegin(timer, 0, "PROC");
+          ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
+                                                                 "PROC");
         things[i]->Process(data);
         if (things[i]->timed)
           NuTimeBarSlotEnd(timer, 0);
@@ -2179,7 +2184,7 @@ void ThingManager::RenderThings(ThingRenderData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 7) & 1)) {
       if (things[i]->timed)
-        NuTimeBarSlotBegin(timer, 1, "Rnd");
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 1, "Rnd");
       things[i]->Render(data);
       if (things[i]->timed)
         NuTimeBarSlotEnd(timer, 1);
@@ -2192,7 +2197,7 @@ void ThingManager::DisplayThings(ThingRenderData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 8) & 1)) {
       if (things[i]->timed)
-        NuTimeBarSlotBegin(timer, 3, "Dis");
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 3, "Dis");
       things[i]->Display(data);
       if (things[i]->timed)
         NuTimeBarSlotEnd(timer, 3);
@@ -2227,7 +2232,7 @@ void ThingManager::EffectsThings(ThingRenderData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 9) & 1)) {
       if (things[i]->timed)
-        NuTimeBarSlotBegin(timer, 5, "Fx");
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 5, "Fx");
       things[i]->Effects(data);
       if (things[i]->timed)
         NuTimeBarSlotEnd(timer, 5);

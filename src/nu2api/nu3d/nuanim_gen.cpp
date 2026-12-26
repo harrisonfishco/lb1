@@ -2344,7 +2344,7 @@ typedef struct nuspecial_legacy_s { // size 0x4c
 void NuDisplayListBurstRndrSpecial(struct nuhspecial_s *handle, u32 count,
                                    struct numtx_s *matrices, i32 clip);
 
-i32 NuRndrGobj(void *object, struct numtx_s *matrix);
+void *NuRndrGobj(void *object, numtx_s *matrix);
 
 struct SpecialEndInstance {
   char pad0[0x48];
@@ -2438,7 +2438,7 @@ NUVEC g_unk02a10c68[256];
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 void *NuScratchAlloc128(i32 size);
 void NuMtxPreScale(NUMTX *m, NUVEC *s);
-void Unk_006fceb0(void);
+void AnimationDiagnosticNoOp(void);
 NUVEC NuMtxGetScale(NUMTX *m);
 void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
@@ -2523,9 +2523,9 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
   scales = (NUVEC *)NuScratchAlloc32((count + 2) * sizeof(NUVEC));
   if (quaternions == NULL || scales == NULL) {
     if (((u32)scales & 3) != 0) {
-      Unk_006fceb0();
+      AnimationDiagnosticNoOp();
     } else {
-      Unk_006fceb0();
+      AnimationDiagnosticNoOp();
     }
   }
   identity.x = identity.y = identity.z = 0.0f;
@@ -2881,7 +2881,7 @@ struct Unk0072d640Vals {
 struct Unk0072d640Ang {
   i32 x, y, z;
 };
-void NuMtxSetRotateXYZUnk(numtx_s *m, Unk0072d640Ang *a);
+void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles);
 void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 
 // FUNCTION: LEGOBATMAN 0x0072d640
@@ -2896,7 +2896,7 @@ void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
     angles.x = (i32)(values->rot[0] * 10430.3779296875);
     angles.y = (i32)(values->rot[1] * 10430.3779296875);
     angles.z = (i32)(values->rot[2] * 10430.3779296875);
-    NuMtxSetRotateXYZUnk(matrix, &angles);
+    NuMtxSetRotateXYZUnk(matrix, (struct CutAngVec3 *)&angles);
   } else {
     NuMtxSetIdentity(matrix);
   }
@@ -3048,7 +3048,9 @@ struct SetMtxSpecial {
 };
 
 // FUNCTION: LEGOBATMAN 0x0072d820
-void NuSpecialSetDrawMtx(SetMtxSpecial *special, SetMtxM *matrix) {
+void NuSpecialSetDrawMtx(nuhspecial_s *special_, numtx_s *mtx) {
+  SetMtxSpecial *special = (SetMtxSpecial *)special_;
+  SetMtxM *matrix = (SetMtxM *)mtx;
   SetMtxLegacy *legacy;
   SetMtxDisplay *display;
   SetMtxList *display_list;
@@ -3099,7 +3101,8 @@ struct SetPosSpecial {
 };
 
 // FUNCTION: LEGOBATMAN 0x0072d880
-void NuSpecialSetDrawPos(SetPosSpecial *special, nuvec_s *position_) {
+void NuSpecialSetDrawPos(nuhspecial_s *special_, nuvec_s *position_) {
+  SetPosSpecial *special = (SetPosSpecial *)special_;
   f32 *position = (f32 *)position_;
   SetPosList *display_list;
   if (special == NULL || special->scene == NULL) {
@@ -3179,7 +3182,7 @@ struct QFntDestroyView {
   char pad1[0x39];
   char *material;
 };
-void NuMtlDestroy(void *material);
+void NuMtlDestroy(struct MtlFlags *material);
 void NuTexDestroy(int);
 
 // FUNCTION: LEGOBATMAN 0x0072d950
@@ -3187,7 +3190,7 @@ void NuQFntDestroy(VUFNT *fontp) {
   QFntDestroyView *font = (QFntDestroyView *)fontp;
   if (font != NULL) {
     i32 texture_id = *(i16 *)(font->material + 0x74);
-    NuMtlDestroy(font->material);
+    NuMtlDestroy((struct MtlFlags *)font->material);
     if ((font->flags & 1) == 0) {
       NuTexDestroy(texture_id);
     }
@@ -3651,7 +3654,7 @@ struct PrimMtl;
 extern f32 nuqfnt_space_width;
 void FUN_006ef3d0(i32 mode);
 void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
-                  NUMTX *matrix);
+                  struct DLMtx *world_matrix);
 void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material);
 // Stand-in for 0x007103f0 (lives in nuspecial_unk.cpp): gives the copy below
 // its x87 usage.
@@ -3757,7 +3760,7 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
     is_3d = flags & 4;
     if (is_3d) {
       FUN_006f5cc0(12, 7, (PrimMtl *)font->material,
-                   (NUMTX *)font->platform_data->pad);
+                   (struct DLMtx *)font->platform_data->pad);
     } else {
       FUN_006f5b20(16, 7, (PrimMtl *)font->material);
     }
@@ -3900,7 +3903,7 @@ void NuMtxGetTranslation(NUMTX *matrix, NUVEC *translation);
 
 NUMTX *NuCameraGetMtx(void);
 
-void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 #include "nucamera.h"
 extern NUCAMERA global_camera;
@@ -3930,7 +3933,7 @@ void NuRndrInitGeneric(void) {
     material->word = (material->word & 0x806fbff2u) | 0x00608002;
   }
   if (saved_plane >= 24 || saved_plane < 0) {
-    Unk_006fceb0();
+    AnimationDiagnosticNoOp();
   }
   numtl_renderplane = saved_plane;
   RenderPostViewportReset();
@@ -4679,7 +4682,6 @@ extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
   m->m32 = position->z;
 }
 
-void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
 extern NUVEC g_unk029f3d40;
 
 // FUNCTION: LEGOBATMAN 0x00730730
@@ -4795,7 +4797,7 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours,
       goto found;
     }
   }
-  Unk_006fceb0();
+  AnimationDiagnosticNoOp();
   set = 0;
 found:
   if (colours != NULL) {

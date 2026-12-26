@@ -244,7 +244,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b,
               i32 c, i32 d);
 void GameCam_HitJudder(void);
 i32 qrand(void);
-void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
+void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out);
 void FUN_004b5f50(WORLDINFO_s *world, Zap4e0Obj *obj, nuvec_s *a, nuvec_s *b,
                   f32 dist);
 i32 ObjLandReady(GameObject_s *obj);
@@ -252,10 +252,11 @@ i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 void SetWeaponOut(GameObject_s *object);
-extern "C" f32 NuFloatRand(NURAND_s *rand);
+float NuFloatRand(struct NURAND *rand);
 
 // FUNCTION: LEGOBATMAN 0x0042f4e0
-void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
+void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
+  Zap4e0Obj *obj = (Zap4e0Obj *)obj_;
   f32 temp;
   i32 event = 0;
   nuvec_s end;
@@ -344,16 +345,19 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
             ((i32 *)&origin)[2] = ((i32 *)&obj->pos190)[2];
           }
           if (target != 0) {
-            GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (Unk4b5ed0Vec *)&end);
+            GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (nuvec_s *)&end);
           } else {
             end.x = end.y = 0.0f;
             end.z = 0.36f * 0.8f;
             offset.x =
-                (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
+                (f32)((f64)0.1f -
+                      (f64)NuFloatRand((struct NURAND *)&GAMERAND) * (f64)0.2f);
             offset.y =
-                (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
+                (f32)((f64)0.1f -
+                      (f64)NuFloatRand((struct NURAND *)&GAMERAND) * (f64)0.2f);
             offset.z =
-                (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
+                (f32)((f64)0.1f -
+                      (f64)NuFloatRand((struct NURAND *)&GAMERAND) * (f64)0.2f);
             NuVecRotateY(&end, &end, obj->facing);
             NuVecAdd(&end, &end, &origin);
             NuVecAdd(&end, &end, &offset);
@@ -450,7 +454,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
           ((i32 *)&origin)[2] = ((i32 *)&obj->pos190)[2];
         }
       }
-      GetUnk4b5ed0Pos((Unk4b5ed0Obj *)cand, (Unk4b5ed0Vec *)&candpos);
+      GetUnk4b5ed0Pos((Unk4b5ed0Obj *)cand, (nuvec_s *)&candpos);
       f32 dsq = NuVecDistSqr(&candpos, &origin, &end);
       if (dsq < nearest && offset.z * end.z + offset.x * end.x > 0.0) {
         nearest = dsq;
@@ -662,9 +666,8 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        NUMTX *particle_orientation);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
-void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
-                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
-                  f32 amp);
+void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+               f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void Hint_SetComplete(i32 id);
 void Player_ClearContext(GameObject_s *obj, i32 mode);
@@ -748,7 +751,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
           } else {
             i32 points;
             target->flags9e4 &= ~1;
-            FUN_0043de90((GameObject_s *)target, -1, -1, 0, 0.0f, 0, 0, 0.0f);
+            KillParts((GameObject_s *)target, -1, -1, 0, 0.0f, 0, 0, 0.0f);
             KillGameObject((GameObject_s *)target, 2, 0);
             points = target->b9da * 100;
             if (points > 0) {

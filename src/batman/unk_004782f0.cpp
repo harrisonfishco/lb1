@@ -119,7 +119,8 @@ struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
-void NuSpecialGetBounds(Unk4785a0Special *special, f32 *min, f32 *max);
+extern "C" void NuSpecialGetBounds(Unk4785a0Special *special, f32 *min,
+                                   f32 *max);
 
 // FUNCTION: LEGOBATMAN 0x004785a0
 void FUN_004785a0(char *obj) {
@@ -445,9 +446,9 @@ extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x0085231c
 extern char g_emptystr[];
 
-void FUN_0064f500(Unk47e300Player *player, i32 mode, f32 value);
-void FUN_0064e8a0(f32 a, f32 b, f32 c, f32 d, f32 e, i32 index,
-                  Unk47e300Player *player, f32 f);
+void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha);
+void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
+                  i32 max_pieces, StatusPacket64 *packet, f32 phase);
 void FUN_00650790(f32 a, f32 b, f32 c, f32 d, f32 e, i32 index,
                   Unk47e300Player *player, f32 f, i32 g);
 void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember, f32 phase,
@@ -472,7 +473,7 @@ extern f32 g_unk00966b4c;
 
 struct Unk0047c3c0Obj;
 void NextStatusStage(Unk0047c3c0Obj *obj);
-void SetDrawGoldBrick(void *packet, i32 mode);
+char *SetDrawGoldBrick(struct STATUSPACKET_s *packet, i32 unused);
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
 void PlaySfx(char *name, nuvec_s *pos);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -561,7 +562,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     }
     break;
   case 5:
-    SetDrawGoldBrick(pkt, 3);
+    SetDrawGoldBrick((struct STATUSPACKET_s *)pkt, 3);
     if ((*(u32 *)(raw + 0xbc) & 4) == 0) {
       now = *(f32 *)(raw + 0x5c) * 100.0 / *(f32 *)(raw + 0x60);
       if (now > 99.0f) {
@@ -1139,7 +1140,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     }
     break;
   case 5: {
-    SetDrawGoldBrick(pkt, 5);
+    SetDrawGoldBrick((struct STATUSPACKET_s *)pkt, 5);
     f32 previous = stage->time;
     stage->time += dt;
     if (stage->duration <= stage->time) {
@@ -1325,7 +1326,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
   }
   if (ctx->state < 5 || ctx->time < ctx->duration) {
     FUN_0064e8a0(0.0f, 0.0f, 1.1f, 0.333f, (f32)(g_unk0093d7a8 * (f64)0.333f),
-                 idx, player, d);
+                 idx, (StatusPacket64 *)player, d);
   }
 }
 
@@ -2377,11 +2378,11 @@ void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
   case 0:
     if (ctx->time < 0.5f) {
       x = NuSinApprox((i32)(ctx->time * 2.0f * 16384.0));
-      FUN_0064f500(player, 0, x);
+      FUN_0064f500((StatusPacket64 *)player, 0, x);
     } else {
       static const f32 full_scale = 1.0f;
       x = full_scale;
-      FUN_0064f500(player, 1, x);
+      FUN_0064f500((StatusPacket64 *)player, 1, x);
       DrawPlayerIconPrompts(player->prompt0, g_unk009cd8bc, 1.0f, -1, -1, -1,
                             -1, player->prompt1, g_unk009cd8bc, 1.0f, -1, -1,
                             -1, -1);
@@ -2393,7 +2394,7 @@ void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
       g_unk00ad1274 = ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd];
       FUN_0064e8a0(-0.62f, -0.65f, 1.1f, y, y,
                    ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd],
-                   player, 0.0f);
+                   (StatusPacket64 *)player, 0.0f);
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
                    ((u8 *)(u8 *)Game_)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
                    g_unk00ad12b4);
@@ -2405,14 +2406,14 @@ void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
   case 1:
   case 2:
     x = 1.0f - NuSinApprox((i32)(ctx->time / ctx->duration * 16384.0));
-    FUN_0064f500(player, 0, x);
+    FUN_0064f500((StatusPacket64 *)player, 0, x);
     y = NuSinApprox((i32)(x * 16384.0));
     if (x > 0.0f ? 1 : 0) {
       y = (f32)(y * (f64)0.2f);
       g_unk00ad1274 = ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd];
       FUN_0064e8a0(-0.62f, -0.65f, 1.1f, y, y,
                    ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd],
-                   player, 0.0f);
+                   (StatusPacket64 *)player, 0.0f);
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
                    ((u8 *)(u8 *)Game_)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
                    g_unk00ad12b4);

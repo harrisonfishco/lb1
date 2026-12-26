@@ -1034,7 +1034,8 @@ struct NuAngVecUnk {
   i32 x, y, z;
 };
 // FUNCTION: LEGOBATMAN 0x006863f0
-void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a) {
+void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles) {
+  NuAngVecUnk *a = (NuAngVecUnk *)angles;
   f32 cosx = NuSinApprox(a->x + 0x4000);
   f32 sinx = NuSinApprox(a->x);
   f32 cosy = NuSinApprox(a->y + 0x4000);

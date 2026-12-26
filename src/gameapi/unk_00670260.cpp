@@ -162,7 +162,7 @@ struct World006704c0 {
   char pad5264[4];
   i32 item_count;
 };
-GIZMO *GizmoFindByName(void *gizmo_sys, i32 type_id, void *name);
+GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 
 // FUNCTION: LEGOBATMAN 0x006704c0
 i32 GizMiniCut_UsingSpecial(GIZMO **out, World006704c0 *world, i32 max,
@@ -175,7 +175,8 @@ i32 GizMiniCut_UsingSpecial(GIZMO **out, World006704c0 *world, i32 max,
     Item006704c0 *item = &world->items[i];
     for (j = 0; j < item->count; j++) {
       if (NuStrICmp(item->names + j * 0x44, name) == 0) {
-        out[found] = GizmoFindByName(world->gizmo_sys, -1, item);
+        out[found] = (GIZMO *)GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
+                                              -1, (char *)item);
         found++;
         if (found >= max)
           return -1;
@@ -326,7 +327,7 @@ void GizMiniCut_ResetAll(void *world_ptr, void *a, void *b) {
 }
 
 i32 GizMiniCut_Load(void *world, void *unused);
-void MiniCut_UpdateStates(void *world, void *unused, f32 dt);
+void MiniCut_UpdateStates(struct MiniCutWorld *world);
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active);
 i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
@@ -447,7 +448,8 @@ ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id) {
   addtype.prefix = "";
   addtype.fns.get_max_gizmos_fn = GizMiniCut_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = GizMiniCut_AddGizmos;
-  addtype.fns.late_update_fn = MiniCut_UpdateStates;
+  addtype.fns.late_update_fn =
+      ((void (*)(void *, void *, f32))MiniCut_UpdateStates);
   addtype.fns.get_gizmo_name_fn = GizMiniCut_GetGizmoName;
   addtype.fns.get_output_fn = GizMiniCut_GetOutput;
   addtype.fns.get_output_name_fn = GizMiniCut_GetOutputName;

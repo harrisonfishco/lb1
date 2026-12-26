@@ -10,15 +10,16 @@ struct nueffecttex_s;
 void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
-void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, i32 a,
-                                          i32 b); // NuEffectTexSetLODs
+void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, u32 low,
+                                          u32 high); // NuEffectTexSetLODs
 void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 a,
                                           i32 b); // NuEffectTexSetAddressing2D
 void PCGraphicsEffectTextureSetSamplerExtra(
     nueffecttex_s *tex, i32 colour); // NuEffectTexSetBorderColour
 void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 a, i32 b,
-                                            i32 c);    // NuEffectTexSetFilters
-i32 PCGraphicsEffectTextureWidth(nueffecttex_s *tex);  // NuEffectTexGetWidth
+                                            i32 c); // NuEffectTexSetFilters
+i32 PCGraphicsEffectTextureWidth(
+    struct GRAPHICS_RENDER_TEXTURE *);                 // NuEffectTexGetWidth
 i32 PCGraphicsEffectTextureHeight(nueffecttex_s *tex); // NuEffectTexGetHeight
 i32 NuEffectTexGetLevels(nueffecttex_s *tex);          // NuEffectTexGetLevels
 
@@ -127,7 +128,7 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
     nueffecttex_s *tex = tex0c;
     i32 h = PCGraphicsEffectTextureHeight(tex);
     tex = tex0c;
-    i32 w = PCGraphicsEffectTextureWidth(tex);
+    i32 w = PCGraphicsEffectTextureWidth((struct GRAPHICS_RENDER_TEXTURE *)tex);
     i10 = NuEffectTexCreate2D(w, h, 1, 0x21, 2);
   } else
     i10 = 0;
@@ -456,7 +457,8 @@ struct DeferredItem {
   i32 pad0;
   char flag;
 };
-void FUN_00706d40(DeferredItem *item, i32 a, i32 b, i32 c);
+void FUN_00706d40(DeferredItem *, PCEffectTexView *, PCEffectTexView *,
+                  PCEffectTexView *);
 struct DeferredItemList {
   char pad0[0x4c];
   DeferredItem **items;
@@ -528,7 +530,7 @@ void DeferredItemList::FUN_00708c80(i32 a, i32 b, i32 c) {
   for (i32 i = 0; i != count; i++) {
     DeferredItem *item = items[i];
     if (item->flag != 0) {
-      FUN_00706d40(item, a, b, c);
+      ((void (*)(DeferredItem *, i32, i32, i32))FUN_00706d40)(item, a, b, c);
     }
   }
 }

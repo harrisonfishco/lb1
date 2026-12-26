@@ -51,7 +51,7 @@ extern i32 g_unk0085e0b0;
 struct nugscn_s;
 struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
-Obj00501100 *NuDynamicLightAlloc(void);
+struct Cam00705500 *NuDynamicLightAlloc(void);
 // FUNCTION: LEGOBATMAN 0x00500ee0
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00501070
@@ -123,7 +123,7 @@ void FUN_00501100(World00501100 *world) {
   NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&g_unk009ce754,
                 "Big_T", 0);
   if (NuSpecialExistsFn((nuhspecial_s *)&g_unk009ce754)) {
-    g_unk009ce750 = NuDynamicLightAlloc();
+    g_unk009ce750 = (Obj00501100 *)NuDynamicLightAlloc();
     g_unk009ce750->b5 = 1;
     g_unk009ce750->b6 = 0;
     g_unk009ce750->i0 = 2;

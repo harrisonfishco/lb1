@@ -86,7 +86,7 @@ typedef struct nucamerareflect_s { // size 0x84
   u32 unknown_44[16];              // 0x44
 } NUCAMERAREFLECT;
 
-void NuCameraSet(NUCAMERA *camera);
+void NuCameraSet(i32 a);
 
 extern NUCAMERAREFLECT global_reflect;
 
@@ -432,7 +432,7 @@ void GetUnk7162f0(Unk7162f0Block *out) {
 // FUNCTION: LEGOBATMAN 0x00716310
 extern "C" void NuCameraSetReflect(NUCAMERA *camera, NUCAMERAREFLECT *reflect) {
   global_reflect = *reflect;
-  NuCameraSet(camera);
+  NuCameraSet((i32)camera);
   *reflect = global_reflect;
 }
 
@@ -466,7 +466,9 @@ struct Unk6f1e80Vp;
 extern Unk6f1e80Vp g_unk009a6f50;
 
 // FUNCTION: LEGOBATMAN 0x007163d0
-u8 *NuCameraGetClippingMtx(void) { return ((u8 *)&g_unk009a6f50); }
+numtx_s *NuCameraGetClippingMtx(void) {
+  return (numtx_s *)(((u8 *)&g_unk009a6f50));
+}
 
 // GLOBAL: LEGOBATMAN 0x009a6f90
 extern NUMTX g_unk009a6f90;
@@ -771,7 +773,6 @@ struct Cam716b20 {
 extern Cam716b20 g_cam29f2de0;
 extern Cam716b20 g_cam29f3d90;
 extern Cam716b20 *g_cam29f3fb8;
-void NuCameraSet(i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00716b20
 void SetCameraUnk716b20(Cam716b20 *cam) {
@@ -780,7 +781,7 @@ void SetCameraUnk716b20(Cam716b20 *cam) {
   }
   if (cam != 0) {
     g_cam29f3d90 = *(Cam716b20 *)&global_camera;
-    NuCameraSet((i32)&g_cam29f2de0);
+    NuCameraSet((i32)((i32)&g_cam29f2de0));
   }
   g_cam29f3fb8 = cam;
 }
@@ -788,14 +789,14 @@ void SetCameraUnk716b20(Cam716b20 *cam) {
 // FUNCTION: LEGOBATMAN 0x00716b80
 void Unk_00716b80(void) {
   if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)&g_cam29f3d90);
+    NuCameraSet((i32)((i32)&g_cam29f3d90));
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00716ba0
 void Unk_00716ba0(void) {
   if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)&g_cam29f2de0);
+    NuCameraSet((i32)((i32)&g_cam29f2de0));
   }
 }
 
@@ -1022,7 +1023,7 @@ void NuVisiBoxTree(NuBoxTreeVisibility *visibility, NUGSCN *scene) {
 struct TbView;
 // GLOBAL: LEGOBATMAN 0x029f1a60
 extern TbView *g_timeBarTable[16];
-void Unk_006fceb0(void);
+void AnimationDiagnosticNoOp(void);
 
 // FUNCTION: LEGOBATMAN 0x00717370
 i32 TimeBarAddSet(void *timebar) {
@@ -1032,7 +1033,7 @@ i32 TimeBarAddSet(void *timebar) {
       return i - 1;
     }
   }
-  Unk_006fceb0();
+  AnimationDiagnosticNoOp();
   return 0;
 }
 

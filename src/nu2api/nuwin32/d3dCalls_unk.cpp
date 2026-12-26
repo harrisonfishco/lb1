@@ -16,8 +16,8 @@ extern "C" i32 __stdcall D3DXCreateTextureFromFileInMemoryEx(
 
 extern "C" i32 __stdcall Unk_0076a146(void *device, u32 a, u32 b, u32 c);
 
-extern "C" i64 NuFileSize(char *filepath);
-extern "C" void *NuFileLoad(char *filepath);
+__int64 NuFileSize(char *filepath);
+void *NuFileLoad(char *filepath);
 extern "C" void NuMemFreeFn(void *p, const char *file, i32 line);
 extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
@@ -114,8 +114,6 @@ extern "C" void PCDeviceUnk005313f0(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = Unk_0076a164(g_unk009d08d8, a, b, c);
 }
 
-extern "C" i64 NuFileSize(char *filepath);
-extern "C" void *NuFileLoad(char *filepath);
 extern "C" void NuMemFreeFn(void *p, const char *file, i32 line);
 
 // FUNCTION: LEGOBATMAN 0x00531410

@@ -644,7 +644,7 @@ GIZFLOCK *GizFlock_FindByName(const char *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006662d0
-Ent006662d0 *GizFlock_FindAntinodeByName(char *name) {
+struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
   WORLDINFO_s *wi = WorldInfo_CurrentlyActive();
   List006662d0 *l;
   i32 i;
@@ -653,12 +653,12 @@ Ent006662d0 *GizFlock_FindAntinodeByName(char *name) {
     if (l != 0) {
       for (i = 0; i < l->a_count; i++) {
         if (NuStrCmp(l->a[i].name, name) == 0) {
-          return &l->a[i];
+          return (struct sGizFlockAntinode *)&l->a[i];
         }
       }
       for (i = 0; i < l->b_count; i++) {
         if (NuStrCmp(l->b[i].name, name) == 0) {
-          return &l->b[i];
+          return (struct sGizFlockAntinode *)&l->b[i];
         }
       }
       return 0;
@@ -668,7 +668,8 @@ Ent006662d0 *GizFlock_FindAntinodeByName(char *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00666380
-void GizFlock_ActivateAntinode(char *p, int on) {
+void GizFlock_ActivateAntinode(struct sGizFlockAntinode *antinode, int on) {
+  char *p = (char *)antinode;
   if (p) {
     if (on)
       p[0x1d] |= 4;
@@ -798,9 +799,9 @@ nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
-i32 edSpline_GetNumSplines(char *p);
-i32 edSpline_GetSplineType(char *p, i32 i);
-i16 *edSpline_GetSplinePtr(char *p, i32 i);
+i32 edSpline_GetNumSplines(WORLDINFO_s *p_);
+i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i);
+i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i);
 extern i32 dat_00ad1fd0[4];
 
 // FUNCTION: LEGOBATMAN 0x00666610
@@ -809,11 +810,11 @@ void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
   if (p != 0) {
     char *s = *(char **)(p + 0x4818);
     if (s != 0) {
-      u32 n = edSpline_GetNumSplines(p);
+      u32 n = edSpline_GetNumSplines((WORLDINFO_s *)p);
       f32 *acc = *(f32 **)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0[0]) {
-          i16 *e = edSpline_GetSplinePtr(p, i);
+        if (edSpline_GetSplineType((WORLDINFO_s *)p, i) == dat_00ad1fd0[0]) {
+          i16 *e = (i16 *)edSpline_GetSplinePtr((WORLDINFO_s *)p, i);
           *acc++ = 0.0f;
           if (e[0] > 1) {
             for (u32 j = 0; j < (u32)(e[0] - 1);) {
@@ -842,11 +843,11 @@ void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
   if (p != 0) {
     char *s = *(char **)(p + 0x4818);
     if (s != 0) {
-      u32 n = edSpline_GetNumSplines(p);
+      u32 n = edSpline_GetNumSplines((WORLDINFO_s *)p);
       i32 acc = *(i32 *)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0[0]) {
-          i16 *e = edSpline_GetSplinePtr(p, i);
+        if (edSpline_GetSplineType((WORLDINFO_s *)p, i) == dat_00ad1fd0[0]) {
+          i16 *e = (i16 *)edSpline_GetSplinePtr((WORLDINFO_s *)p, i);
           if ((i16 *)q[0] == e) {
             q[1] = acc;
             return;
@@ -1246,12 +1247,10 @@ extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-i32 edSpline_GetNumSplines(WORLDINFO_s *world);
-i32 edSpline_GetSplineType(WORLDINFO_s *world, i32 index);
-i16 *edSpline_GetSplinePtr(WORLDINFO_s *world, i32 index);
+
 void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 void GizFlock_CalcSplineLengths(WORLDINFO_s *world);
-void GizFlockSpline_SetLengthPtr(WORLDINFO_s *world, void **p);
+void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q);
 // GLOBAL: LEGOBATMAN 0x00ad68fc
 extern i32 (*g_unk00ad68fc)(i32 id);
 // GLOBAL: LEGOBATMAN 0x00ad6904
@@ -1702,8 +1701,8 @@ static i32 g_unk00ad2588;
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-void FUN_006696e0(void *a, void *flock);
-void FUN_00667c60(void *a, void *flock);
+void FUN_006696e0(void *world, GIZFLOCK *f);
+void FUN_00667c60(void *world, GIZFLOCK *f);
 #define GFO(p, T, o) (*(T *)((char *)(p) + (o)))
 
 // FUNCTION: LEGOBATMAN 0x0066b400
@@ -1830,14 +1829,16 @@ extern i16 g_unk00961a54;
 extern f32 FRAMETIME;
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
-void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,
+void UpdateMiniAnimPacket(CHARACTERMODEL_s *model_,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step);
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 SetRndrBlock(Blk8 *src, i32 value);
-void GameDrawCharacterModel(void *a, void *b, void *c, i32 d, i32 e, i32 f,
-                            i32 g, i32 h, void *i);
+i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
+                           numtx_s *secondary, numtx_s *reflection,
+                           numtx_s *auxiliary, char *object, u32 flags,
+                           void *character_data);
 
 struct FlockCharModel {
   u32 pad0[3];
@@ -1897,9 +1898,6 @@ struct FlockDrawView {
   u8 pad1d1[3];
   u32 pad1d4;
 };
-
-void FUN_00667c60(void *world, GIZFLOCK *f);
-void FUN_006696e0(void *world, GIZFLOCK *f);
 
 struct FlockCreature_00667c60 {
   nuvec_s pos; // 0x00
@@ -2983,9 +2981,11 @@ static void FUN_0066ad60(FlockDrawView *f) {
     per = (i32)f->count / 5;
     pk = &f->packets[0];
     b = 0;
-    UpdateMiniAnimPacket((CHARACTER_MODEL_LAYERS *)&apicharsys
-                             ->models[apicharsys->model_ids[(i16)f->char_id]],
-                         pk, FRAMETIME * 30.0, 1.0f, FRAMETIME);
+    UpdateMiniAnimPacket(
+        (CHARACTERMODEL_s
+             *)((CHARACTER_MODEL_LAYERS *)&apicharsys
+                    ->models[apicharsys->model_ids[(i16)f->char_id]]),
+        pk, FRAMETIME * 30.0, 1.0f, FRAMETIME);
     AnimPacket_MiniToFull(pk, &full);
     for (i = 0; i < f->count; i++) {
       if ((f->creatures[i].flags & 1) && !(f->creatures[i].flags & 2)) {
@@ -2995,8 +2995,9 @@ static void FUN_0066ad60(FlockDrawView *f) {
         mtx.m31 = c->pos.y;
         mtx.m32 = c->pos.z;
         GameDrawCharacterModel(
-            &apicharsys->models[apicharsys->model_ids[(i16)f->char_id]], &full,
-            &mtx, 0, 0, 0, 0,
+            (char *)(&apicharsys
+                          ->models[apicharsys->model_ids[(i16)f->char_id]]),
+            &full, (numtx_s *)&mtx, 0, 0, 0, 0,
             *(i32 *)(*(u8 **)(apicharsys->char_data + (i16)f->char_id * 0x48 +
                               0x24) +
                      0x160),
@@ -3006,8 +3007,9 @@ static void FUN_0066ad60(FlockDrawView *f) {
           b++;
           if (b < 5) {
             UpdateMiniAnimPacket(
-                (CHARACTER_MODEL_LAYERS *)&apicharsys
-                    ->models[apicharsys->model_ids[(i16)f->char_id]],
+                (CHARACTERMODEL_s
+                     *)((CHARACTER_MODEL_LAYERS *)&apicharsys
+                            ->models[apicharsys->model_ids[(i16)f->char_id]]),
                 &f->packets[b], FRAMETIME * 30.0, 1.0f, FRAMETIME);
             AnimPacket_MiniToFull(&f->packets[b], &full);
           }
@@ -3293,11 +3295,11 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
   GIZFLOCKPOINT *point;
 
   if (sys->count == 0) {
-    count = edSpline_GetNumSplines(world);
+    count = edSpline_GetNumSplines((WORLDINFO_s *)world);
     total = 0;
     for (i = 0; i < count; i++) {
-      if (edSpline_GetSplineType(world, i) == dat_00ad1fd0[0])
-        total += *edSpline_GetSplinePtr(world, i);
+      if (edSpline_GetSplineType((WORLDINFO_s *)world, i) == dat_00ad1fd0[0])
+        total += *(i16 *)edSpline_GetSplinePtr((WORLDINFO_s *)world, i);
     }
     if (total > 0) {
       sys->p30 = GameBufferAlloc(&world->buf104, &world->bufEnd108, total * 4);
@@ -3371,7 +3373,7 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
         name[n] = 0;
         flock->pac = edSpline_SplineFind(world, name);
         if (flock->pac != NULL)
-          GizFlockSpline_SetLengthPtr(world, &flock->pac);
+          GizFlockSpline_SetLengthPtr(world, (i32 *)&flock->pac);
       }
       flock->fb4 = EdFileReadFloat();
       flock->fb8 = EdFileReadFloat();
@@ -3411,12 +3413,12 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
   return 0;
 }
 
-void GizFlock_UpdateAllBoids(void *world, void *sys, f32 dt);
-void GizFlock_Draw(void *world, void *sys, f32 dt);
+void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys);
+void GizFlock_Draw(void *unused, u8 *sys);
 void GizFlock_Activate(GIZMO *gizmo, i32 active);
-void GizFlock_StoreProgress(void *world, void *unused, void *progress);
+void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits);
 void GizFlock_Reset(void *world, void *unused, void *progress);
-void *GizFlock_ReserveBufferSpace(void *world);
+sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world);
 
 // GLOBAL: LEGOBATMAN 0x00967db4
 i32 flock_gizmotype_id = -1;
@@ -3445,8 +3447,9 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
   addtype.prefix = "";
   addtype.fns.get_max_gizmos_fn = GizFlock_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = GizFlock_AddGizmos;
-  addtype.fns.early_update_fn = GizFlock_UpdateAllBoids;
-  addtype.fns.draw_fn = GizFlock_Draw;
+  addtype.fns.early_update_fn =
+      ((void (*)(void *, void *, f32))GizFlock_UpdateAllBoids);
+  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))GizFlock_Draw);
   addtype.fns.get_gizmo_name_fn = GizFlock_GetGizmoName;
   addtype.fns.get_output_fn = GizFlock_GetOutput;
   addtype.fns.get_output_name_fn = GizFlock_GetOutputName;
@@ -3455,9 +3458,11 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
   addtype.fns.get_pos_fn = GizFlock_GetPos;
   addtype.fns.allocate_progress_data_fn = GizFlock_AllocateProgressData;
   addtype.fns.clear_progress_fn = GizFlock_ClearProgress;
-  addtype.fns.store_progress_fn = GizFlock_StoreProgress;
+  addtype.fns.store_progress_fn =
+      ((void (*)(void *, void *, void *))GizFlock_StoreProgress);
   addtype.fns.reset_fn = GizFlock_Reset;
-  addtype.fns.reserve_buffer_space_fn = GizFlock_ReserveBufferSpace;
+  addtype.fns.reserve_buffer_space_fn =
+      ((void *(*)(void *))GizFlock_ReserveBufferSpace);
   addtype.fns.load_fn = GizFlock_Load;
   return &addtype;
 }

@@ -220,8 +220,8 @@ struct PcGlobalLightingState {
 extern nuvec_s PCGlobalLightingState;
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
-i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *,
-                                 const NUVEC *, const NUVEC *, const NUVEC *);
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
+                                  nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 
 // from saga gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00583800
@@ -1488,7 +1488,7 @@ extern i32 g_unk00a37410;
 extern i32 g_unk00a37360[];
 extern i32 g_unk00a361c0[];
 extern i32 g_unk00a37380[];
-void KillPartsByScene(i32 a);
+void KillPartsByScene(void *scene);
 
 // FUNCTION: LEGOBATMAN 0x00585e20
 void FUN_00585e20(char page) {
@@ -1515,7 +1515,7 @@ void FUN_00585e20(char page) {
   }
   for (i32 i = 0; i < 32; i++) {
     if (g_unk00a361c0[i] == pg) {
-      KillPartsByScene(g_unk00a37380[i]);
+      ((void (*)(i32))KillPartsByScene)(g_unk00a37380[i]);
       g_unk00a37380[i] = 0;
       g_unk00a361c0[i] = -1;
     }
@@ -1549,7 +1549,7 @@ struct AddPartLightData {
 i32 CreateScaledEffect(i32 effect, f32 scale);
 void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_0057dd70(i32 handle, f32 value);
-i32 rtlDynamicAllocTemplate(void *set, i32 user_id);
+i32 rtlDynamicAllocTemplate(char *set, i32 user_id);
 extern f32 PARTSCALEUPTIME;
 
 // GLOBAL: LEGOBATMAN 0x00969630
@@ -1731,7 +1731,7 @@ PART_s *AddPart(AddPartParams *parameters) {
       PartRTL != NULL) {
     part->lighting_handle = parameters->lighting_handle;
     *parameters->lighting_handle =
-        rtlDynamicAllocTemplate(PartRTL, parameters->lighting_id);
+        rtlDynamicAllocTemplate((char *)PartRTL, parameters->lighting_id);
   }
   if (++g_unk0095e14c == MAXPARTS) {
     g_unk0095e14c = 0;

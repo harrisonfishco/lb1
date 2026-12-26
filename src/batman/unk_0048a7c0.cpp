@@ -241,7 +241,7 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
   return 0;
 }
 
-void Move_BEAST(void *object);
+void Move_BEAST(GameObject_s *go);
 
 // FUNCTION: LEGOBATMAN 0x0048ae10
 i32 FUN_0048ae10(char *obstacle, char *object) {
@@ -250,8 +250,8 @@ i32 FUN_0048ae10(char *obstacle, char *object) {
       *(u8 *)(*(char **)(*(char **)(object + 0x54) + 0x24) + 0x22b) != 5) {
     return 1;
   }
-  if ((flags & 2) &&
-      *(void (**)(void *))(*(char **)(object + 0x54) + 0x18) != Move_BEAST) {
+  if ((flags & 2) && *(void (**)(void *))(*(char **)(object + 0x54) + 0x18) !=
+                         ((void (*)(void *))Move_BEAST)) {
     return 1;
   }
   return 0;
@@ -268,7 +268,7 @@ void Unk_0048ae60(char *obstacle, i32 on) {
   }
 }
 
-void Unk0048af80(void *world, void *obstacle);
+void Unk0048af80(void *unused, char *obj);
 
 extern void (*g_unk00ab06d8)(void *world, void *obstacle);
 extern void (*g_unk00ab06e4)(void *world, void *obstacle);
@@ -362,7 +362,7 @@ void Unk0048af80(void *unused, char *obj) {
 // FUNCTION: LEGOBATMAN 0x0048b190
 void InitObstacleCallbacks(void) {
   g_unk00ab06d8 = (void (*)(void *, void *))Unk_0048aea0;
-  g_unk00ab06e4 = Unk0048af80;
+  g_unk00ab06e4 = ((void (*)(void *, void *))Unk0048af80);
 }
 
 struct WORLDINFO_s;

@@ -265,10 +265,10 @@ struct Unk649e40Mtl {
   f32 f70;
   u16 tex_id;
 };
-extern "C" Unk649e40Mtl *NuMtlCreate3D(i32 count);
+struct numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
-i32 NuTexRead(void *a, u32 *cursor, i32 c);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 static Unk649e40Mtl *g_unk00ad11d4;
 
 // FUNCTION: LEGOBATMAN 0x00649e40
@@ -276,12 +276,12 @@ void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
   g_unk00ad11d4 = 0;
   if (a != 0) {
     *cursor = (*cursor + 15) & ~15;
-    i32 tex = NuTexRead(a, cursor, *c);
+    i32 tex = ((i32 (*)(void *, u32 *, i32))NuTexRead)(a, cursor, *c);
     if (tex == 0) {
       g_unk00ad11d4 = 0;
       return;
     }
-    g_unk00ad11d4 = NuMtlCreate3D(1);
+    g_unk00ad11d4 = (Unk649e40Mtl *)NuMtlCreate3D(1);
     g_unk00ad11d4->f70 = 1.0f;
     g_unk00ad11d4->attrib = (g_unk00ad11d4->attrib & 0xfffe20d0) | 0x22010;
     g_unk00ad11d4->tex_id = (u16)tex;
@@ -335,8 +335,9 @@ void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-void TightRopes_LateUpdate(void *world, void *unused, f32 dt);
-void TightRopes_Draw(void *world, void *unused, f32 dt);
+void TightRopes_LateUpdate(struct Unk64a070World *w, void *unused0,
+                           f32 unused1);
+void TightRopes_Draw(struct Unk64a130World *world, void *unused0, f32 unused1);
 
 struct Unk64a130Char {
   char pad0[0x13c];
@@ -700,8 +701,9 @@ ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
   addtype.fns.get_max_gizmos_fn = TightRopes_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = TightRopes_AddGizmos;
   addtype.fns.early_update_fn = TightRopes_EarlyUpdate;
-  addtype.fns.late_update_fn = TightRopes_LateUpdate;
-  addtype.fns.draw_fn = TightRopes_Draw;
+  addtype.fns.late_update_fn =
+      ((void (*)(void *, void *, f32))TightRopes_LateUpdate);
+  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))TightRopes_Draw);
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = TightRope_GetGizmoName;
   addtype.fns.get_output_fn = TightRope_GetOutput;
@@ -1021,15 +1023,15 @@ i32 FUN_0064b500(GameObject_s *object, nuvec_s *position) {
 struct Unk64b630Cam;
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-void ResetAnimPacket(void *packet, i32 animation);
-void ResetAnimPacket(void *packet, i32 animation);
+void ResetAnimPacket(struct ANIMPACKET_s *packet, i32 animation);
+
 void PlayJumpSfx(GameObject_s *object_, i32 type);
 i32 RotDiff(u16 current, u16 target);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void Hint_SetComplete(i32 id);
 TIGHTROPE *FUN_00649c50(char *o, void *world, nuvec_s *pos);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
-i32 FUN_005cfe60(char *obj, i32 v);
+i32 FUN_005cfe60(struct MoveObj *obj_, i32 action);
 i32 FUN_005cfdc0(char *obj);
 void FUN_005cf890(char *obj, f32 y, i32 a);
 struct ANIMPACKET_s;
@@ -1124,7 +1126,7 @@ void FUN_0064b630(char *o, i32 jump) {
           TightRope_Release((GameObject_s *)o);
           *(u32 *)(o + 0x1310) |= 0x2000;
           if (!(g_unk009618d0 != -1 && *(i16 *)(o + 0x9d0) == g_unk009618d0) ||
-              FUN_005cfe60(o, -1) == 0)
+              FUN_005cfe60((struct MoveObj *)o, -1) == 0)
             FUN_005cfdc0(o);
           *(u32 *)(o + 0x1310) &= 0xffffdfff;
         }
@@ -1149,7 +1151,7 @@ void FUN_0064b630(char *o, i32 jump) {
         *(f32 *)(o + 0x998) = dur;
         if (dur <= 0.0f)
           *(f32 *)(o + 0x998) = 1.0f;
-        ResetAnimPacket(o + 8, -1);
+        ResetAnimPacket((ANIMPACKET_s *)(o + 8), -1);
         PlayJumpSfx((GameObject_s *)o, 0);
       } else {
         FUN_005cf760(o, 0, -1);

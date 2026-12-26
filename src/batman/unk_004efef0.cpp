@@ -1015,10 +1015,10 @@ void Signals_ClearProgress(void *world, void *progress_data) {
   }
 }
 
-void Signals_LateUpdate(void *world, void *unused, f32 dt);
+void Signals_LateUpdate(WORLDINFO_s *world);
 static void Signals_Draw(void *world, void *unused, f32 dt);
 void Signals_StoreProgress(void *world, void *unused, void *progress);
-void Signals_Reset(void *world, void *unused, void *progress);
+void Signals_Reset(PickupHolder_s *w, i32 unused, char *data);
 i32 Signals_Load(void *world, void *unused);
 
 struct SignalWorldView {
@@ -1077,7 +1077,8 @@ ADDGIZMOTYPE *Signals_RegisterGizmo(i32 type_id) {
   addtype.fns.get_max_gizmos_fn = Signals_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = Signals_AddGizmos;
   addtype.fns.early_update_fn = Signals_EarlyUpdate;
-  addtype.fns.late_update_fn = Signals_LateUpdate;
+  addtype.fns.late_update_fn =
+      ((void (*)(void *, void *, f32))Signals_LateUpdate);
   addtype.fns.draw_fn = Signals_Draw;
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = Signal_GetGizmoName;
@@ -1096,7 +1097,7 @@ ADDGIZMOTYPE *Signals_RegisterGizmo(i32 type_id) {
   addtype.fns.allocate_progress_data_fn = Signals_AllocateProgressData;
   addtype.fns.clear_progress_fn = Signals_ClearProgress;
   addtype.fns.store_progress_fn = Signals_StoreProgress;
-  addtype.fns.reset_fn = Signals_Reset;
+  addtype.fns.reset_fn = ((void (*)(void *, void *, void *))Signals_Reset);
   addtype.fns.reserve_buffer_space_fn = Signals_ReserveBufferSpace;
   addtype.fns.load_fn = Signals_Load;
   addtype.fns.pre_load_fn = NULL;
@@ -1236,7 +1237,8 @@ struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 
 // FUNCTION: LEGOBATMAN 0x004f2340
-void Signal_MoveCode(char *world, SignalObject *object) {
+void Signal_MoveCode(char *world, GameObject_s *object_) {
+  SignalObject *object = (SignalObject *)object_;
   if (object->context == 0x4c) {
     f32 *animation_time = 0;
     if (object->model->animations[object->context_animation] == 0 ||
@@ -1335,7 +1337,7 @@ void Signal_MoveCode(char *world, SignalObject *object) {
 
 // Stands in for the unmatched callers (Move_JEDI and 0x004dabe0).
 void Unk_StandIn_004f2340(char *world, SignalObject *object) {
-  Signal_MoveCode(world, object);
+  Signal_MoveCode(world, (GameObject_s *)object);
 }
 
 struct Unk004f2810Target {

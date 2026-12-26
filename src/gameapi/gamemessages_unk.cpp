@@ -434,8 +434,8 @@ void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
     if (message->active == 0 || message->has_start != 0) {
       continue;
     }
-    NuCameraTransformScreenClip(&message->start_position, &message->position, 1,
-                                NULL);
+    NuCameraTransformScreenClip((nuvec_s *)&message->start_position,
+                                (nuvec_s *)&message->position, 1, NULL);
     y = message->position.y;
     if (((message->position.x - camera_position->x) * camera_direction->x) +
             (y - camera_position->y) * camera_direction->y +
@@ -449,7 +449,8 @@ void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
         target.x = message->position.x + camera_right->x * message->scale_start;
         target.y = message->position.y + camera_right->y * message->scale_start;
         target.z = message->position.z + camera_right->z * message->scale_start;
-        NuCameraTransformScreenClip(&transformed, &target, 1, NULL);
+        NuCameraTransformScreenClip((nuvec_s *)&transformed, (nuvec_s *)&target,
+                                    1, NULL);
         x = transformed.x;
         width = GameMessagesFabs(message->start_position.x - x);
         message->scale_current = (f32)(width * 0.5249999761581421);
@@ -1099,8 +1100,8 @@ struct Unk5d6000Det {
 };
 
 struct SPLINEPOS_s;
-void InitSplinePosition(SPLINEPOS_s *position, void *spline, f32 start,
-                        i32 flags);
+void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
+                        f32 distance, i32 looping);
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
 struct GravityLevel;
@@ -1140,8 +1141,8 @@ static void Unk_005d5e80(Unk5d6000Det *d, void *hit) {
     }
     {
       NUVEC dir;
-      InitSplinePosition((SPLINEPOS_s *)&d->spline, d->spline, d->f58 * dist,
-                         0);
+      InitSplinePosition((SPLINEPOS_s *)&d->spline, (nugspline_s *)d->spline,
+                         d->f58 * dist, 0);
       d->character->flags1418 |= 0x10000;
       d->flags |= 0x14;
       NuVecSub(&dir, &d->target, &d->character->p80);
@@ -1173,8 +1174,9 @@ struct Unk5d5f70Obj {
   Unk5d5f70P *p;
   i32 FUN_005d5f70();
 };
-i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
-                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
 
 // FUNCTION: LEGOBATMAN 0x005d5f70
 i32 Unk5d5f70Obj::FUN_005d5f70() {
@@ -1191,7 +1193,6 @@ i32 Unk5d5f70Obj::FUN_005d5f70() {
   return z;
 }
 
-void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
 void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
 extern "C" void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
@@ -1204,7 +1205,8 @@ void GameAntinode_FindGridPosition(void *world, nuvec_s *node, f32 a, f32 b,
                                    u8 *c, u8 *d, u8 *e, u8 *f);
 void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
-void *FindNearestGizmoBlowUpRadius(void *world, f32 *pos, f32 radius);
+struct Unk5dec50Obj *FindNearestGizmoBlowUpRadius(struct Unk5dec50World *world,
+                                                  f32 *pos, f32 radius);
 void Hint_SetComplete(i32 id);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
@@ -1222,8 +1224,8 @@ extern f32 default_path_heighttol;
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x00ad1fd4
 extern i32 g_unk00ad1fd4;
-void *FUN_0065f4b0(void *ctx, NUVEC *pos, f32 *dist, NUVEC *pt, i32 mode,
-                   void **entry);
+void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
+                   i32 mode, void **outEntry);
 struct Unk5dec50Hit {
   u8 pad0[0xa4];
   u8 fa4;
@@ -1239,7 +1241,8 @@ void FUN_005d6000(void *world) {
         if (d->type > Detonator->bomb_count)
           continue;
         d->timer = FRAMETIME + d->timer;
-        NuCameraTransformScreenClip((f32 *)&d->screen, (f32 *)&d->pos2, 1, 0);
+        NuCameraTransformScreenClip((nuvec_s *)&d->screen, (nuvec_s *)&d->pos2,
+                                    1, 0);
         if (d->timer >= Detonator->bombs[d->type].f00 + (f64)0.7f) {
           Detonator_Explode((DETWORLD_s *)world, (DETONATOR_s *)d, 0);
         } else {
@@ -1265,8 +1268,9 @@ void FUN_005d6000(void *world) {
                 f32 dist;
                 if (d->spline == 0) {
                   if (!(d->flags & 0x10)) {
-                    hit = FUN_0065f4b0(world, &d->character->p80, &dist, &v,
-                                       g_unk00ad1fd4, 0);
+                    hit = FUN_0065f4b0((char *)world,
+                                       (nuvec_s *)&d->character->p80, &dist,
+                                       (nuvec_s *)&v, g_unk00ad1fd4, 0);
                     if (hit != 0 && dist < g_unk00961048) {
                       NuVecSub(&v, &v, &d->character->p80);
                       if (NuVecDot(&d->character->v68, &v) > 0.0f)
@@ -1348,7 +1352,7 @@ void FUN_005d6000(void *world) {
               }
               if (moved != 0) {
                 Unk5dec50Hit *h = (Unk5dec50Hit *)FindNearestGizmoBlowUpRadius(
-                    world, (f32 *)&d->character->p80,
+                    (struct Unk5dec50World *)world, (f32 *)&d->character->p80,
                     (d->character->f1dc + (f64)0.1f));
                 if (h != 0 && (h->fa4 & 2)) {
                   Detonator_Explode((DETWORLD_s *)world, (DETONATOR_s *)d, 0);
@@ -1496,8 +1500,7 @@ struct Unk5d6ac0Obj {
   char pad2e[6];
   Unk5d5f70P *p;
 };
-void *FUN_0065f4b0(void *ctx, NUVEC *pos, f32 *dist, NUVEC *pt, i32 mode,
-                   void **entry);
+
 struct GIZMOBLOWUP_s;
 GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
                             u32 require, u32 exclude);
@@ -1513,7 +1516,8 @@ void Unk_005d6ac0(void *world, Unk5d6ac0Obj *obj) {
   NUVEC d;
   f32 dist;
   NuVecRotateY(&dir, &v001, obj->angle);
-  if (FUN_0065f4b0(world, &obj->p->pos, &dist, &pt, g_unk00ad1fd4, 0) != 0 &&
+  if (FUN_0065f4b0((char *)world, (nuvec_s *)&obj->p->pos, &dist,
+                   (nuvec_s *)&pt, g_unk00ad1fd4, 0) != 0 &&
       dist < g_unk00961044) {
     f64 dot;
     NuVecSub(&d, &pt, (NUVEC *)obj);
@@ -1598,12 +1602,12 @@ struct DynPathInfo;
 struct DynGroup;
 struct nugspline_s;
 struct PLAYERITEMTYPE_s;
-GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle,
-                                 char *script_name, DynPathInfo *path_info,
-                                 DynGroup *group, i32 set_on_surface,
-                                 nugspline_s *spline, nuvec_s *spline_offset,
-                                 i32 spline_mode, i32 creature_set,
-                                 PLAYERITEMTYPE_s *item);
+GameObject_s *
+AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name,
+                   struct AIPATHINFO_s *path_info_, DynGroup *group,
+                   i32 set_on_surface, struct nugspline_s *spline,
+                   NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
+                   struct PLAYERITEMTYPE_s *item);
 
 // GLOBAL: LEGOBATMAN 0x00960568
 extern i32 g_unk00960568;

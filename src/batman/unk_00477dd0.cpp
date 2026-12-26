@@ -89,7 +89,7 @@ extern i32 g_unk00960e88;
 extern i32 LEGOHINT_FREEPLAYTOGGLE;
 extern i32 g_unk00960ecc;
 extern i32 g_unk00960ed4;
-void HintSys_Setup_005d4d90(void *fn, void *a, void *b, i32 c);
+void HintSys_Setup_005d4d90(void *fn, i32 a, i32 b, i32 c);
 HINT *Hint_FindHint(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x00477ec0
@@ -136,6 +136,6 @@ void FUN_00477ec0(void) {
   g_unk00960ecc = 0x1bb;
   g_unk00960ed0 = 0x1bc;
   g_unk00960ed4 = 0x1b9;
-  HintSys_Setup_005d4d90(0, g_unk0093cde8, (u8 *)Game_ + 0x7bc4, 3);
+  HintSys_Setup_005d4d90(0, (i32)g_unk0093cde8, (i32)((u8 *)Game_ + 0x7bc4), 3);
   (*(void **)&g_unk00ac6f3c) = Hint_FindHint(g_unk00960e88);
 }

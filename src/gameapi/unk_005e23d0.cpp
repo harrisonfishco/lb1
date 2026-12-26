@@ -220,8 +220,8 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
-extern "C" f32 AnimSpeedZ(void *model, i32 animation);
-u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+f32 AnimSpeedZ(struct CHARACTERMODEL_s *model, i32 animation);
+u16 GamePad_InputAngle(GameObject_s *object, struct GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
@@ -287,14 +287,15 @@ void FUN_005e25e0(GameObject_s *object) {
     if (o->phase == 0)
       return;
     if (o->pad->magnitude > 0.0f) {
-      input = GamePad_InputAngle(object, o->pad);
+      input = GamePad_InputAngle(object, (struct GAMEPAD_s *)o->pad);
       sideways = o->facing + 0x4000;
       push = PushingTowardsAngle(input, sideways);
       threshold = NuSinApprox(0x6aaa);
       if (push > threshold) {
         if (g_unk00961904 != -1 && o->model->slots[g_unk00961904] != 0) {
           o->animation = g_unk00961904;
-          speed = NuFabs(AnimSpeedZ(o->model, o->animation));
+          speed = NuFabs(
+              AnimSpeedZ((struct CHARACTERMODEL_s *)o->model, o->animation));
         } else {
           if (g_unk00961718 != 0)
             return;
@@ -303,7 +304,8 @@ void FUN_005e25e0(GameObject_s *object) {
       } else if (push < -threshold) {
         if (g_unk00961900 != -1 && o->model->slots[g_unk00961900] != 0) {
           o->animation = g_unk00961900;
-          speed = -NuFabs(AnimSpeedZ(o->model, o->animation));
+          speed = -NuFabs(
+              AnimSpeedZ((struct CHARACTERMODEL_s *)o->model, o->animation));
         } else {
           if (g_unk00961718 != 0)
             return;
@@ -345,8 +347,10 @@ void FUN_005e25e0(GameObject_s *object) {
     return;
   if (!(o->pad->magnitude > 0.0f))
     return;
-  if (LedgeTerrain_Attach((LedgeObj_s *)o, GamePad_InputAngle(object, o->pad),
-                          &position, &wall_angle) == 0)
+  if (LedgeTerrain_Attach(
+          (LedgeObj_s *)o,
+          GamePad_InputAngle(object, (struct GAMEPAD_s *)o->pad), &position,
+          &wall_angle) == 0)
     return;
   o->context = g_unk00960490;
   o->velocity = v000;
@@ -431,9 +435,9 @@ void SeekRotToFacing(RotSeekView *o) {
 
 extern f32 FRAMETIME;
 extern i32 g_unk00966648;
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
-                                                  i32 count, f32 time, i32 a,
-                                                  i32 b, i32 c);
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
 
 struct Unk5e2de0Inner {
   char pad0[0x174];
@@ -466,14 +470,16 @@ void FUN_005e2de0(Unk5e2de0A *a, Unk5e2de0B *b, f32 rate) {
     for (i32 i = 0; i < 20; i++) {
       if ((b->mid->inner->mask & (1 << i)) && b->flags[i + 5] != 0) {
         AddVariableShotDebrisEffectTimed1(a->p138->effects[g_unk00966648 * 5],
-                                          b->pos[i], 0x5f, FRAMETIME, 0, 0, 0);
+                                          (nuvec_s *)b->pos[i], 0x5f, FRAMETIME,
+                                          0, 0, 0);
       }
     }
   }
 }
 
 extern u32 g_unk009623b4;
-i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z,
+                                    u32 mask);
 extern "C" i32 NewRayCastGetImpactTerrainType(void);
 
 struct Unk5e2e90Ent {
@@ -556,8 +562,8 @@ void FUN_005e2e90(Unk5e2e90World *w) {
       } while (a < 0x1680000);
       if (bestd != 10.0f) {
         AddVariableShotDebrisEffectTimed1(w->p138->effects[g_unk0096664c * 5],
-                                          (f32 *)&best, 0x35, FRAMETIME, 0, 0,
-                                          0);
+                                          (nuvec_s *)&best, 0x35, FRAMETIME, 0,
+                                          0, 0);
       }
     }
   }
@@ -686,7 +692,7 @@ void FUN_005e3410(Unk5e30f0World *w) {
       i32 k = (i32)(NuRandFloat() * w->tbl[i].n);
       AddVariableShotDebrisEffectTimed1(
           ((Unk5e2e90World *)w)->p138->effects[g_unk0096664c * 5],
-          (f32 *)&w->tbl[i].pts[k], 0x35, FRAMETIME, 0, 0, 0);
+          (nuvec_s *)&w->tbl[i].pts[k], 0x35, FRAMETIME, 0, 0, 0);
     }
   }
   for (i32 j = 0; j < 8; j++) {
@@ -881,15 +887,15 @@ extern u32 g_unk0095f728;
 struct GameObject_s;
 struct WORLDINFO_s;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
-u16 GamePad_InputAngle(struct GameObject_s *object, struct GAMEPAD_s *pad);
+
 i32 RotDiff(u16 current, u16 target);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void FUN_005cf890(char *obj, f32 a, i32 b);
-void *FUN_0065f4b0(void *ctx, nuvec_s *pos, f32 *dist, nuvec_s *pt, i32 mode,
-                   void **entry);
+void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
+                   i32 mode, void **outEntry);
 i32 ClimbType_Allowed(void *obj, u32 type);
 
 // FUNCTION: LEGOBATMAN 0x005e3850
@@ -932,7 +938,7 @@ void FUN_005e3850(Unk5e3850Obj *o) {
       return;
     }
   read_input:
-    ang = GamePad_InputAngle((GameObject_s *)o, o->info);
+    ang = GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->info);
     if ((o->b24d & 2) && o->b251 == o->b9dd) {
       o->b9db = -1;
     } else if ((o->b24d & 2) && o->b251 != o->b9dd && o->info->f28 > 0.0f &&
@@ -981,7 +987,8 @@ void FUN_005e3850(Unk5e3850Obj *o) {
     if (o->info->f28 > 0.0f) {
       if (o->surf != 0) {
         f32 pa = PushingTowardsAngle(
-            GamePad_InputAngle((GameObject_s *)o, o->info), o->angle);
+            GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->info),
+            o->angle);
         f32 s = NuSinApprox(0x6aaa);
         if (pa > s) {
           o->s9d0 = g_unk00961914;
@@ -991,8 +998,9 @@ void FUN_005e3850(Unk5e3850Obj *o) {
           o->s9d0 = g_unk00961910;
         }
       } else {
-        i32 d = abs(
-            RotDiff(o->angle, GamePad_InputAngle((GameObject_s *)o, o->info)));
+        i32 d =
+            abs(RotDiff(o->angle, GamePad_InputAngle((GameObject_s *)o,
+                                                     (GAMEPAD_s *)o->info)));
         if (d <= 0x4000) {
           o->s9d0 = g_unk00961914;
         } else {
@@ -1094,7 +1102,8 @@ try_enter:
     o->v958 = o->v8a8;
     FindAnglesXY(&o->v94c, &o->a9c8, 0);
     o->f68 = o->f70 = 0.0f;
-    if (FUN_0065f4b0(WORLD, &o->pos80, &dist, 0, g_unk00ad1fdc, &entry) &&
+    if (FUN_0065f4b0((char *)WORLD, &o->pos80, &dist, 0, g_unk00ad1fdc,
+                     &entry) &&
         dist < (f64)0.2f) {
       o->surf = entry;
     } else {
@@ -1130,7 +1139,6 @@ struct Unk5e4790Anims {
   i32 *slots;
 };
 
-extern "C" f32 AnimSpeedZ(void *model, i32 animation);
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -1200,8 +1208,8 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
        o->anim == (u16)g_unk0096191c || o->anim == (u16)g_unk00961920 ||
        o->anim == (u16)ClimbOverride) &&
       ((Unk5e4790Anims *)o->model)->slots[(i16)o->anim] != 0 &&
-      (speed = AnimSpeedZ(o->model, (i16)o->anim), speed = NuFabs(speed),
-       speed != 0.0f)) {
+      (speed = AnimSpeedZ((struct CHARACTERMODEL_s *)o->model, (i16)o->anim),
+       speed = NuFabs(speed), speed != 0.0f)) {
     if (Cheat_IsOn(&g_unk00936f10[g_unk00960b04]) && o->b9dd == 5)
       speed = g_unk00961714 * speed;
   } else {
@@ -1365,7 +1373,8 @@ void FUN_005e4500(Unk5e4500Obj *o) {
   o->v94c = o->normal;
   f32 dist;
   void *entry;
-  if (FUN_0065f4b0(WORLD, &o->pos, &dist, 0, g_unk00ad1fdc, &entry) != 0 &&
+  if (FUN_0065f4b0((char *)WORLD, &o->pos, &dist, 0, g_unk00ad1fdc, &entry) !=
+          0 &&
       dist < 0.2f)
     o->surf = entry;
 }
@@ -1383,7 +1392,7 @@ i32 Unk_ClimbVelocity_005e4790(Unk5e4790Obj *o) {
         ((Unk5e4790Anims *)o->model)->slots[o->anim] == 0) {
       speed = 0.3f;
     } else {
-      speed = AnimSpeedZ(o->model, o->anim);
+      speed = AnimSpeedZ((struct CHARACTERMODEL_s *)o->model, o->anim);
       if (speed < 0.25f)
         speed = 0.25f;
     }
@@ -1424,7 +1433,7 @@ void *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end, i32 count) {
   return system;
 }
 
-void ClimbObject_FindNormal(CLIMB_SLOT *object);
+void ClimbObject_FindNormal(climb_slot_s *object);
 
 extern NUVEC v001;
 
@@ -1453,7 +1462,8 @@ i32 g_unk00961730 = 8;
 extern "C" NUVEC ShadNorm;
 
 // FUNCTION: LEGOBATMAN 0x005e49d0
-void ClimbObject_FindNormal(char *p) {
+void ClimbObject_FindNormal(climb_slot_s *object) {
+  char *p = (char *)object;
   u8 *info = *(u8 **)(p + 0x14);
   char *tab = *(char **)(*(char **)(p + 0x18) + 0x7c);
   char *e0 = tab + info[0x10] * 0x5c;
@@ -1535,7 +1545,7 @@ void FUN_005e4b30(Unk5e4b30World *w) {
             w->buf->count++;
             *(u32 **)(slot + 0x14) = e;
             *(Unk5e4b30Item **)(slot + 0x18) = it;
-            ClimbObject_FindNormal(slot);
+            ClimbObject_FindNormal((climb_slot_s *)slot);
           }
         }
       }
@@ -1544,8 +1554,10 @@ void FUN_005e4b30(Unk5e4b30World *w) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e4c60
-void AddClimbHelper(World005e4c60 *world, AIPATHCNX_s *connection,
-                    ClimbInfo005e4c60 *info) {
+void AddClimbHelper(WORLDINFO_s *world_, AIPATHCNX_s *connection,
+                    struct AILOCATOR_s *locator) {
+  World005e4c60 *world = (World005e4c60 *)world_;
+  ClimbInfo005e4c60 *info = (ClimbInfo005e4c60 *)locator;
   if (world != 0 && world->f2bf8 != 0 && world->climb != 0) {
     if (connection != 0 && info != 0) {
       CLIMB_SLOT *object = 0;
@@ -1590,7 +1602,7 @@ CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection) {
       if (object->flags & 1) {
         return object;
       }
-      ClimbObject_FindNormal(object);
+      ClimbObject_FindNormal((climb_slot_s *)object);
       if (object->flags & 1) {
         return object;
       }

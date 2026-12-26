@@ -74,7 +74,7 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 Unk0050d450Area *AISysFindArea(void *sys, char *name);
-void *FUN_005cab70(void *world, const char *name);
+char *FUN_005cab70(struct Unk005cab70Obj *obj, const char *name);
 struct GIZMO_s;
 struct GIZMOSYS_s;
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type, char *name);
@@ -219,9 +219,12 @@ void SlumsB_Init(WORLDINFO_s *world_) {
                 "discorm_wall_on", 1);
   NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef40,
                 "discorm_wall_off", 1);
-  (*(void **)&g_unk009c9fc0) = FUN_005cab70(world, "build_discoball");
-  (*(void **)&g_unk009c9fc4) = FUN_005cab70(world, "build_column1");
-  (*(void **)&g_unk009c9fc8) = FUN_005cab70(world, "build_column2");
+  (*(void **)&g_unk009c9fc0) =
+      (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_discoball");
+  (*(void **)&g_unk009c9fc4) =
+      (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_column1");
+  (*(void **)&g_unk009c9fc8) =
+      (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_column2");
   i32 i;
   for (i = 0; i < 3; i++) {
     sprintf(buf, "disco_on_spin%d", i + 3);
@@ -342,7 +345,7 @@ struct Unk0050d330Sp {
 struct Unk0050d330Mtx {
   f32 m[16];
 };
-Unk0050d330Mtx *NuSpecialGetDrawMtx(Unk0050d330Sp *sp);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 struct nuhspecial_s;
 struct GIZMOSYS_s;
 struct GIZMO_s;
@@ -367,9 +370,11 @@ static void SlumsB_Update(WORLDINFO_s *world_) {
     NuSpecialSetVisibility(&g_disco.dot_on[i], 0);
     NuSpecialSetVisibility(&g_disco.dot_finish[i], 0);
     if (bit & g_unk009cf402) {
-      PlaySfx("Puzzle_Simon_Light", (nuvec_s *)&NuSpecialGetDrawMtx(
-                                        (Unk0050d330Sp *)&g_disco.dot_finish[i])
-                                        ->m[12]);
+      PlaySfx("Puzzle_Simon_Light",
+              (nuvec_s *)&((Unk0050d330Mtx * (*)(Unk0050d330Sp *))
+                               NuSpecialGetDrawMtx)(
+                  (Unk0050d330Sp *)&g_disco.dot_finish[i])
+                  ->m[12]);
     }
   }
   if (g_unk009cf404 != 0) {
@@ -609,7 +614,7 @@ extern i16 g_unk009cf3fa;
 extern i16 g_unk009cf3fc;
 extern i16 g_unk009cf3fe;
 extern i16 g_unk009cf400;
-Unk0050d330Mtx *NuSpecialGetDrawMtx(Unk0050d330Sp *sp);
+
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x0050d330
@@ -617,7 +622,8 @@ void FUN_0050d330(void) {
   // The five 16-entry special tables are contiguous from dot_off.
   Unk0050d330Sp(*sp)[16] = (Unk0050d330Sp(*)[16])g_disco.dot_off;
   for (i32 i = 0; i < g_disco.count; i++) {
-    Unk0050d330Mtx m = *NuSpecialGetDrawMtx(&sp[3][i]);
+    Unk0050d330Mtx m = *((Unk0050d330Mtx * (*)(Unk0050d330Sp *))
+                             NuSpecialGetDrawMtx)(&sp[3][i]);
     i32 bit = 1 << i;
     if (bit & g_unk009cf3fe) {
       if (i != 5 && i != 6 && i != 9 && i != 10)
@@ -990,8 +996,8 @@ extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x009ca318
 extern nuhspecial_s g_unk009ca318;
 extern f32 FRAMETIME;
-extern "C" void g_unk004028e7(PART_s *part);
-extern "C" void g_unk00402720(PART_s *part);
+void FUN_0050dcd0(Unk0050dcd0Obj *obj);
+void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
 void PartCollide_3D(PART_s *part);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 struct AddPartParams;
@@ -1010,9 +1016,9 @@ static void FUN_0050de30(void *obj) {
     part.end_radius = part.start_radius;
     part.start_radius = (f64)part.start_radius * 0.5;
     part.pad50 = 0;
-    part.kill_fn = g_unk00402720;
+    part.kill_fn = ((void (*)(PART_s *))PartKill_ThermalDetonator);
     part.flags = 0x8800212;
-    part.impact_fn = g_unk004028e7;
+    part.impact_fn = ((void (*)(PART_s *))FUN_0050dcd0);
     part.collide = PartCollide_3D;
     part.time_step = FRAMETIME;
     part.fade_time = 6.0f;
@@ -1102,9 +1108,9 @@ struct Unk4b5ed0Vec;
 struct Unk4b5f50Obj;
 struct GAMEANIMSET;
 struct SetPosSpecial;
-void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
-void FUN_004b5f50(WORLDINFO_s *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
-                  f32 prob);
+void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out);
+void FUN_004b5f50(WORLDINFO_s *world, struct Zap4e0Obj *obj_, nuvec_s *a,
+                  nuvec_s *b, f32 prob);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix,
@@ -1117,7 +1123,7 @@ struct GAMEANIMSET_s;
 i32 GameAnimSet_PlayToFrame(GAMEANIMSET_s *set, f32 target, f32 a, f32 b);
 struct GAMEANIMSET_s;
 f32 GameAnimSet_GetCurrentFrame(GAMEANIMSET_s *set);
-void NuSpecialSetDrawPos(SetPosSpecial *special, f32 *position);
+void NuSpecialSetDrawPos(nuhspecial_s *special_, nuvec_s *position_);
 i32 qrand(void);
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
@@ -1184,8 +1190,8 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
           pos = hatter->upper_position;
         }
         nuvec_s target;
-        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)Player[found], (Unk4b5ed0Vec *)&target);
-        FUN_004b5f50(world, (Unk4b5f50Obj *)hatter, &pos, &target, dist);
+        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)Player[found], (nuvec_s *)&target);
+        FUN_004b5f50(world, (struct Zap4e0Obj *)hatter, &pos, &target, dist);
       } else {
         *(u16 *)((char *)hatter + 0x1644) += FRAMETIME * 65536.0;
       }
@@ -1269,7 +1275,7 @@ sliders_done:
       NuSpecialExistsFn(&g_unk009ca30c) != 0) {
     nuvec_s *draw_pos = NuSpecialGetDrawPos(&g_unk5081e0_lights[0]);
     NuVecAdd(&draw, draw_pos, &g_unk009cefe4);
-    NuSpecialSetDrawPos((SetPosSpecial *)&g_unk009ca30c, &draw.x);
+    NuSpecialSetDrawPos((nuhspecial_s *)&g_unk009ca30c, (nuvec_s *)&draw.x);
   }
 }
 

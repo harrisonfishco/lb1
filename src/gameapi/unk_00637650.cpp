@@ -362,12 +362,12 @@ struct DynPathInfo;
 struct DynGroup;
 struct PLAYERITEMTYPE_s;
 struct AIPATHINFO;
-GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
-                                 char *script_name, DynPathInfo *path_info,
-                                 DynGroup *group, i32 set_on_surface,
-                                 nugspline_s *spline, NUVEC *spline_offset,
-                                 i32 spline_mode, i32 creature_set,
-                                 PLAYERITEMTYPE_s *item);
+GameObject_s *
+AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name,
+                   struct AIPATHINFO_s *path_info_, DynGroup *group,
+                   i32 set_on_surface, struct nugspline_s *spline,
+                   NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
+                   struct PLAYERITEMTYPE_s *item);
 i32 KillGameObject(GameObject_s *object, i32 reason, i32 a);
 struct GameObject_s;
 struct nuvec_s;

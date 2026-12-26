@@ -228,7 +228,7 @@ extern "C" i32 FUN_00525eb0(void) {
   }
   return 1;
 }
-extern "C" void FUN_00528e60(void *a, void *b);
+void FUN_00528e60(i32 a, i32 b);
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 // GLOBAL: LEGOBATMAN 0x00ad31c0
@@ -238,7 +238,7 @@ extern HWND g_hwnd;
 // FUNCTION: LEGOBATMAN 0x00526160
 i32 NuKeyboardPlatformStartup(void) {
   FUN_00525eb0();
-  FUN_00528e60(g_hwnd, g_hinstance);
+  FUN_00528e60((i32)g_hwnd, (i32)g_hinstance);
   SetCursor(NULL);
   PCDeviceShowCursor(0);
   PCDeviceSetRenderState(0x16, 1);
@@ -248,7 +248,7 @@ i32 NuKeyboardPlatformStartup(void) {
 // FUNCTION: LEGOBATMAN 0x005261a0
 extern "C" void NuIsRenderingPossible() {}
 
-extern void *NuDatOpen(const char *filepath, void *buf, i32 *unused);
+struct nudathdr_s *NuDatOpen(char *filepath, variptr_u *buf, i32 *unused);
 extern void NuSoundSetUnk009e6e18(int value);
 
 // FUNCTION: LEGOBATMAN 0x005261b0
@@ -258,7 +258,8 @@ void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
   StartupDatCount = count;
   if (names != NULL && count > 0) {
     for (index = 0; index < StartupDatCount; index++) {
-      g_nuWin32Unk009d109c[index] = NuDatOpen(names[index], arena, NULL);
+      g_nuWin32Unk009d109c[index] =
+          (void *)NuDatOpen((char *)names[index], (variptr_u *)arena, NULL);
     }
     NuDatSet(g_nuWin32Unk009d109c[0]);
     NuSoundSetUnk009e6e18((int)g_nuWin32Unk009d109c[0]);

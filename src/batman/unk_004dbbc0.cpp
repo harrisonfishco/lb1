@@ -814,9 +814,11 @@ extern u32 g_unk009606f8;
 
 // from saga-pc legogame/panel.cpp DrawHitPoints
 // FUNCTION: LEGOBATMAN 0x004ddc80
-i32 DrawHitPoints(PanelObjView_004dfc30 *obj, f32 x, f32 y, f32 scale,
-                  f32 scale_factor, i32 alignment, f32 alpha, i32 pulse_enabled,
-                  void *slot_pointer) {
+i32 DrawHitPoints(GameObject_s *obj_, f32 x, f32 y, f32 scale, f32 scale_factor,
+                  i32 alignment, f32 alpha, i32 pulse_enabled,
+                  struct HEARTPOS_s *pos) {
+  PanelObjView_004dfc30 *obj = (PanelObjView_004dfc30 *)obj_;
+  void *slot_pointer = (void *)pos;
   HeartSlot_004ddc80 *slot = (HeartSlot_004ddc80 *)slot_pointer;
   i32 two_rows;
   if ((obj->flags140c & 0x80000000) != 0) {
@@ -1071,7 +1073,7 @@ void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
 struct MISSIONDATA_s;
 struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
-u32 TrueHeroBarActive();
+i32 TrueHeroBarActive(void);
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 // GLOBAL: LEGOBATMAN 0x00943814
@@ -1297,8 +1299,9 @@ void FUN_004de8f0(i32 paused) {
         } else {
           y = status_y + PANEL_HEARTY;
         }
-        DrawHitPoints(object, x, y, HEARTSIZE, 1.0f, alignment, alpha, 1,
-                      &(&g_unk009606c8)[player]);
+        DrawHitPoints((GameObject_s *)object, x, y, HEARTSIZE, 1.0f, alignment,
+                      alpha, 1,
+                      (struct HEARTPOS_s *)(&(&g_unk009606c8)[player]));
       } else if (paused == 0 && CUTSTOPGAME == 0) {
         y = NuFmod((*(f32 *)&JoinInTimer), 1.5f) >= 0.5f ? MissionDropInAlpha
                                                          : 0.0f;
@@ -1380,7 +1383,7 @@ void FUN_004de8f0(i32 paused) {
   }
   if (MenuAutosaveBusyCheck() == 0) {
     if (((WorldView04de700 *)WORLD)->f130 != NULL) {
-      u32 maximum = TrueHeroBarActive();
+      u32 maximum = ((u32 (*)())TrueHeroBarActive)();
       if (maximum > 0) {
         status_y = (STATSPOSY - g_unk0094380c) *
                        NuSinApprox((i32)(builduptime * 16384.0)) +
@@ -1502,8 +1505,8 @@ static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,
         FUN_0061f8f0(obj->type15b0, 0, 0.0f, g_unk009606c0, 0.0f, g_unk009606c4,
                      0x86, alpha, alpha, 1, 0);
       }
-      DrawHitPoints(obj, 0.0f, BOSSHEARTY, BOSSHEARTSIZE, 1.0f, 0, alpha, 1,
-                    &g_unk009606f8);
+      DrawHitPoints((GameObject_s *)obj, 0.0f, BOSSHEARTY, BOSSHEARTSIZE, 1.0f,
+                    0, alpha, 1, (struct HEARTPOS_s *)&g_unk009606f8);
       return 1;
     }
     g_unk009ccadc = 0;
@@ -1726,7 +1729,7 @@ void FUN_004e0060(i16 *targets, u8 *counts, i32 count, u8 reset,
 
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *special);
-u32 TrueHeroBarActive();
+
 // GLOBAL: LEGOBATMAN 0x00943888
 f32 g_unk00943888 = -0.1f;
 
@@ -1750,7 +1753,7 @@ void FUN_004e07b0(i16 *ids, nuvec_s *flags_, f32 *alphas, i32 count,
     step = g_unk00943878 * g_unk00943880;
     base = STATSPOSY;
     y = base;
-    if (TrueHeroBarActive() > 0) {
+    if (((u32 (*)())TrueHeroBarActive)() > 0) {
       f32 sine = NuSinApprox(0x4000 - (i32)(builduptime * -32768.0));
       y = (f32)((1.0 - (sine + 1.0) * 0.5) *
                     ((f32)(g_unk00943888 + STATSPOSY) - base) +
@@ -1876,7 +1879,8 @@ void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 extern "C" void DrawPauseFade(void);
 void DrawPanel(void);
 void FUN_006ef3d0(i32 mode);
-void FUN_006f5b20(i32 a, i32 b, i32 c);
+void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
+                  struct PrimMtl *material);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
@@ -2399,7 +2403,7 @@ void FUN_004e2520(void) {
     i32 colour = (i32)((1.0f - g_unk009cadec) * 255.0);
     NuRndrBeginScene(1);
     NuPrimPushCoordSystemInline(2);
-    FUN_006f5b20(16, 5, (i32)g_unk00a97cec);
+    FUN_006f5b20(16, 5, (struct PrimMtl *)((i32)g_unk00a97cec));
     colour <<= 24;
     NuPrim2DAddCLR(colour);
     NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);

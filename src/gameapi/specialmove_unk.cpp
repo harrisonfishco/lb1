@@ -770,7 +770,7 @@ void FUN_0062f420(i32 idx, char *obj, f32 *out) {
 }
 
 extern u32 g_unk009623b4;
-i32 NewRayCastScaleYMask(nuvec_s *, nuvec_s *, f32, f32, i32, u32);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *, nuvec_s *, f32, f32, i32, u32);
 
 // FUNCTION: LEGOBATMAN 0x0062f480
 static i32 FUN_0062f480(char *obj, char *other) {
@@ -862,7 +862,7 @@ extern i32 g_unk00ac745c;
 void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
                                          i32 max, f32 time);
 void ScoreMultiplier_DrawGameMessage(GameObject_s *a, GameObject_s *b);
-i32 Player_HasInvincibility(void *object);
+extern "C" i32 Player_HasInvincibility(void *object);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
               i32 context);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
@@ -1033,7 +1033,8 @@ static inline i32 InContext0062fc50(char *obj, i32 context) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0062fc50
-i32 FUN_0062fc50(char *obj) {
+i32 FUN_0062fc50(GameObject_s *object) {
+  char *obj = (char *)object;
   if (LEGOCONTEXT_SPECIALMOVE != -1 &&
       *(char *)(obj + 0x9db) == LEGOCONTEXT_SPECIALMOVE &&
       *(char *)(obj + 0x9de) != -1 && *(char **)(obj + 0x9a8) != 0 &&
@@ -1080,9 +1081,10 @@ static __forceinline u32 SpecialMoveObjFlag(char *obj, u32 mask) {
 extern f32 FRAMETIME;
 i32 PlayDoomedSfx(GameObject_s *object);
 void FUN_005a0200(char *obj);
-void FUN_005f4550(char *a, char *b, i32 c);
-void GizmoBlowUp_Hit(char *obj, f32 *vec, i32 a, f32 f, char *p0, char *p1,
-                     i32 b, i32 c, i32 d);
+i32 FUN_005f4550(struct Unk5f4550Obj *a, u8 *b, i32 c);
+i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
+                    nuvec_s *minimum, nuvec_s *maximum, struct bolt_s *bolt_ptr,
+                    i32 as_bolt, u8 *hit_flags);
 i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 
 static __forceinline void SpecialMoveHitAround(char *obj, char *victim) {
@@ -1097,7 +1099,8 @@ static __forceinline void SpecialMoveHitAround(char *obj, char *victim) {
     mx[2] = *(f32 *)(obj + 0x88) + s;
     mn[1] = *(f32 *)(obj + 0x84) - s;
     mx[1] = *(f32 *)(obj + 0x84) + s;
-    GizmoBlowUp_Hit(victim, pos, 1, s, (char *)mn, (char *)mx, 0, 6, 0);
+    GizmoBlowUp_Hit((GameObject_s *)victim, (nuvec_s *)pos, 1, s, (nuvec_s *)mn,
+                    (nuvec_s *)mx, 0, 6, 0);
   }
 }
 
@@ -1123,7 +1126,8 @@ void FUN_0062fd70(char *obj) {
                     0);
       if (*(f32 *)(obj + 0x98c) <= 0.0f) {
         if (*(char *)(obj + 0x9e1) == 0) {
-          FUN_005f4550(*(char **)(obj + 0x9a8), obj, -1);
+          FUN_005f4550((struct Unk5f4550Obj *)(*(char **)(obj + 0x9a8)),
+                       (u8 *)obj, -1);
           *(char *)(obj + 0x9e1) = 1;
         }
         if (*(f32 *)(obj + 0x98c) <= 0.0f) {
@@ -1511,7 +1515,7 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
         SpecialMove_Start(obj, *(char **)(obj + 0x9a8), next, 0);
       } else {
         if (has_flag)
-          FUN_0062fc50(obj);
+          FUN_0062fc50((GameObject_s *)obj);
         *(i8 *)(obj + 0x9db) = -1;
         if (SpecialMoveObjFlag(obj, 8)) {
           char *other = *(char **)(obj + 0x9a8);

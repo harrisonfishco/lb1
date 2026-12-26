@@ -31,21 +31,21 @@ extern "C" void PCDeviceSetPixelShader(void *shader);
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
-void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
-                                            i32 first, i32 second, i32 third);
-void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
-                                          u32 first, u32 second);
-void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 first,
+                                            i32 second, i32 third);
+void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, u32 low,
+                                          u32 high);
+void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first,
                                           i32 second);
 void FUN_006f49e0(i32 mode);
 void FUN_006e84b0();
 void FUN_006e84a0();
-void Unk_006fceb0();
+void AnimationDiagnosticNoOp(void);
 void FUN_006ea620();
 struct nuvec_s;
-void Unk_006e5f60();
+void Unk_006e5f60(i32 unused1, u8 unused2);
 i32 Unk_006e5eb0();
-void Unk_006e5fc0();
+void Unk_006e5fc0(void *p);
 f32 NuPowCached(f32 x, f32 y);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
@@ -335,7 +335,7 @@ void NuMainFilterGen::render() {
     program = programs[11];
     break;
   default:
-    Unk_006fceb0();
+    AnimationDiagnosticNoOp();
     break;
   }
   Nu3dSetShaders(program);
@@ -345,11 +345,10 @@ void NuMainFilterGen::render() {
                      0.0f};
     PCDeviceSetVertexShaderConstantsF(0x80, params, 1);
     PCDeviceSetVertexShaderConstantsF(0x81, jitter, 1);
-    PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)blur_texture,
-                                           2, 2, 2);
-    PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)blur_texture, 2,
-                                         2);
-    PCGraphicsEffectTextureSetLowNibbles(blur_texture, 0, 13);
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)blur_texture, 2, 2,
+                                           2);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)blur_texture, 2, 2);
+    PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)blur_texture, 0, 13);
     BindEffectTexture(blur_texture, 1);
   }
   if (bloom_enabled) {
@@ -384,29 +383,27 @@ void NuMainFilterGen::render() {
       direction.w = bloom->direction_bias;
       PCDeviceSetVertexShaderConstantsF(0x8a, &direction.x, 1);
     }
-    PCGraphicsEffectTextureSetFilterFields(
-        (UnkRenderTexFilter *)downsample_texture, 2, 2, 0);
-    PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)downsample_texture,
-                                         2, 2);
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)downsample_texture,
+                                           2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)downsample_texture, 2,
+                                         2);
     BindEffectTexture(downsample_texture, 3);
   }
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)color, 2, 2, 0);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)color, 2, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 0);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
   BindEffectTexture(color, 0);
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)texture64, 2, 2,
-                                         2);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)texture64, 2, 2);
-  PCGraphicsEffectTextureSetLowNibbles(texture64, 0, texture64_levels);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)texture64, 2, 2, 2);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)texture64, 2, 2);
+  PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)texture64, 0,
+                                       texture64_levels);
   BindEffectTexture(texture64, 4);
   if (normal != 0) {
-    PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)normal, 2, 2,
-                                           0);
-    PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)normal, 2, 2);
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)normal, 2, 2, 0);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)normal, 2, 2);
     BindEffectTexture((UnkGraphicsRenderTexture *)g_unk029dcc0c, 5);
   }
   if (depth != 0) {
-    PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)depth, 1, 1,
-                                           0);
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 1, 1, 0);
     BindEffectTexture(depth, 2);
   }
   if (mode != 3) {
@@ -474,14 +471,13 @@ void NuMotionFilterGen::render() {
   params[3] = params[2] = 0.0f;
   PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
   PCDeviceSetPixelShaderConstantsF(0x8b, &weights[0][0], 7);
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)color_texture, 2,
-                                         2, 2);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)color_texture, 2, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color_texture, 2, 2,
+                                         2);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color_texture, 2, 2);
   BindEffectTexture(color_texture, 0);
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)velocity_texture,
-                                         2, 2, 0);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)velocity_texture, 2,
-                                       2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)velocity_texture, 2,
+                                         2, 0);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)velocity_texture, 2, 2);
   BindEffectTexture(velocity_texture, 2);
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
@@ -851,16 +847,14 @@ extern "C" void PostBlurGaussianChain(GraphicsRenderTexture *source,
                      g_unk02a10c60 / (f32)height};
       FUN_006f4a80((Unk006f4a80Tex *)output, 0, output_lod);
       NuTexSetViewport(0, 0, output_width, output_height);
-      PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)input, 2, 2);
+      PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)input, 2, 2);
       if (width <= output_width && height <= output_height) {
-        PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)input, 1,
-                                               1, 1);
+        PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)input, 1, 1, 1);
       } else {
-        PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)input, 2,
-                                               2, 1);
+        PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)input, 2, 2, 1);
       }
-      PCGraphicsEffectTextureSetLowNibbles((UnkGraphicsRenderTexture *)input,
-                                           input_lod, input_lod);
+      PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)input, input_lod,
+                                           input_lod);
       BindEffectTexture((UnkGraphicsRenderTexture *)input, 0);
       PCDeviceSetVertexShaderConstantsF(0xa0, &taps[0].x, 13);
       PCDeviceSetVertexShaderConstantsF(0xad, bias, 1);
@@ -905,12 +899,12 @@ void NuSpeedBlurFilterGen::render() {
   PCDeviceSetRenderState(0x34, 0);
   Nu3dSetShaders(shaders);
   PCDeviceSetVertexShaderConstantsF(0x80, &values.zero, 2);
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)color, 2, 2, 1);
-  PCGraphicsEffectTextureSetLowNibbles(color, 0, 2);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)color, 2, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 1);
+  PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)color, 0, 2);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
   BindEffectTexture(color, 0);
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)depth, 2, 2, 1);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)depth, 2, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 2, 2, 1);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)depth, 2, 2);
   BindEffectTexture(depth, 4);
   BindEffectTexture(texture != 0 ? texture : color, 9);
   FUN_006f49e0(mode);

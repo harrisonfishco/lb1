@@ -24,7 +24,7 @@ typedef struct WORLDINFO_s {
 } WORLDINFO;
 
 i32 NuFileExists(char *name);
-void SpecialSfxLoad(char *path, WORLDINFO *world);
+i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_);
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -488,12 +488,12 @@ struct CopyMtl {
   u8 pad9a[0x1f0 - 0x9a];
   u32 vertex_format; // 0x1f0
 };
-CopyMtl *NuMtlCreate3D(i32 count);
-CopyMtl *NuMtlCreateEx3D(i32 count, u32 plane);
+numtl_s *NuMtlCreate3D(i32 count);
+numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
 CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
                        i32 depth_mode, i32 filter_mode);
-i32 NuTexRead(char *path, variptr_u *buf, variptr_u buf_end);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
 // The copy of CreateCopyMat (0x55cd50) that is inlined into DebrisSetup2.
 static __forceinline CopyMtl *
@@ -504,7 +504,7 @@ CreateCopyMatInline(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
   if (source == NULL) {
     return NULL;
   }
-  material = NuMtlCreate3D(1);
+  material = (CopyMtl *)NuMtlCreate3D(1);
   material->dx = 1.0f;
   material->dy = 1.0f;
   material->dz = 1.0f;
@@ -529,9 +529,10 @@ static __forceinline CopyMtl *
 CreateAlphaBlendTexture(variptr_u *buffer, variptr_u buffer_end, char *name,
                         i32 disable_depth_write, i32 alpha_mode,
                         i32 sort_priority, i32 depth_mode) {
-  i32 texture_id = NuTexRead(name, buffer, buffer_end);
+  i32 texture_id = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(
+      name, buffer, buffer_end);
   buffer->addr = (buffer->addr + 15) & ~15;
-  CopyMtl *material = NuMtlCreate3D(1);
+  CopyMtl *material = (CopyMtl *)NuMtlCreate3D(1);
   material->dx = 1.0f;
   material->dy = 1.0f;
   material->dz = 1.0f;
@@ -615,9 +616,9 @@ u32 debris_trash_size;
 i32 freedebchkptr;
 extern i32 freedebchkptrg;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
-struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
-struct debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory,
-                                                          i32 *size);
+struct DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSet(void *memory, i32 *size);
+struct DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSetGlass(void *memory,
+                                                        i32 *size);
 struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
 
 // The trash space's overflow report, compiled out. The test in front of it is
@@ -652,11 +653,14 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
   memset(ParticleChunkToRender, 0,
          (debrischunks + debrischunksglass) * sizeof(DEBRIS_RENDER_CHUNK));
   for (i = 0; i < debrischunks; ++i) {
-    freedebchunks[i] = CreateDmaParticleSet((void *)cursor, &size);
+    freedebchunks[i] = (struct debris_particle_chunk_s *)CreateDmaParticleSet(
+        (void *)cursor, &size);
     cursor += size;
   }
   for (i = 0; i < debrischunksglass; ++i) {
-    freedebchunksglass[i] = CreateDmaParticleSetGlass((void *)cursor, &size);
+    freedebchunksglass[i] =
+        (struct debris_particle_chunk_s *)CreateDmaParticleSetGlass(
+            (void *)cursor, &size);
     cursor += size;
   }
   freedebchkptr = 0;
@@ -785,7 +789,7 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
   ((CopyMtl **)DebMat)[2]->tex = texture_id;
   ((CopyMtl **)DebMat)[1]->tex = texture_id;
   ((CopyMtl **)DebMat)[0]->tex = texture_id;
-  ((CopyMtl **)DebMat)[7] = NuMtlCreateEx3D(1, 2);
+  ((CopyMtl **)DebMat)[7] = (CopyMtl *)NuMtlCreateEx3D(1, 2);
   ((CopyMtl **)DebMat)[7]->dx = 1.0f;
   ((CopyMtl **)DebMat)[7]->dy = 1.0f;
   ((CopyMtl **)DebMat)[7]->dz = 1.0f;
@@ -884,7 +888,7 @@ extern f32 globaltime;
 extern f32 panelglobaltime;
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk,
                            DEBRIS_RENDER_CHUNK **stack);
-void LinkDmaParticalSets(debris_particle_chunk_s **chunks, i32 count);
+void LinkDmaParticalSets(struct DEBRIS_PARTICLE_CHUNK **chunks, i32 count);
 
 // FUNCTION: LEGOBATMAN 0x0057af60
 void DebReAlloc2(DEBRISKEY *key) {
@@ -936,7 +940,8 @@ void DebReAlloc2(DEBRISKEY *key) {
         key->particle_count += 12;
       }
       freedebchkptrg += extra;
-      LinkDmaParticalSets(key->particle_chunks, key->allocated_chunk_count);
+      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
+                          key->allocated_chunk_count);
     } else {
       if (freedebchkptr + extra >= debrischunks) {
         return;
@@ -976,7 +981,8 @@ void DebReAlloc2(DEBRISKEY *key) {
         key->particle_count += 32;
       }
       freedebchkptr += extra;
-      LinkDmaParticalSets(key->particle_chunks, key->allocated_chunk_count);
+      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
+                          key->allocated_chunk_count);
     }
     return;
   }
@@ -1025,7 +1031,9 @@ void DebReAlloc2(DEBRISKEY *key) {
     }
   } else {
     LinkDmaParticalSets(
-        &key->particle_chunks[key->allocated_chunk_count + extra], -extra);
+        (struct DEBRIS_PARTICLE_CHUNK **)&key
+            ->particle_chunks[key->allocated_chunk_count + extra],
+        -extra);
     for (i = 0; i < debrischunksglass + debrischunks; ++i) {
       if (ParticleChunkToRender[i].particle_chunk == NULL) {
         ParticleChunkToRender[i].particle_chunk =
@@ -1052,7 +1060,7 @@ void DebReAlloc2(DEBRISKEY *key) {
   key->allocated_chunk_count = key->previous_allocated_chunk_count;
   key->particle_count = key->previous_particle_count;
   if (key->previous_particle_count != 0) {
-    LinkDmaParticalSets(key->particle_chunks,
+    LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
                         key->previous_allocated_chunk_count);
   }
 }
@@ -1711,7 +1719,8 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
         ++key->allocated_chunk_count;
       }
       key->allocated_chunk_count = (i16)required_chunks;
-      LinkDmaParticalSets(key->particle_chunks, required_chunks);
+      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
+                          required_chunks);
       if (required_chunks == new_chunk_count) {
         for (j = 0; j < debrischunks + debrischunksglass; ++j) {
           if (NULL == ParticleChunkToRender[j].particle_chunk) {
@@ -1756,7 +1765,8 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
         ++key->allocated_chunk_count;
       }
       key->allocated_chunk_count = (i16)required_chunks;
-      LinkDmaParticalSets(key->particle_chunks, required_chunks);
+      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
+                          required_chunks);
       if (required_chunks == new_chunk_count) {
         for (j = 0; j < debrischunksglass + debrischunks; ++j) {
           if (NULL == ParticleChunkToRender[j].particle_chunk) {
@@ -2319,8 +2329,9 @@ f32 NuVecNorm(NUVEC *out, NUVEC *v);
 i32 ClimbType_Allowed(void *obj, u32 type);
 f32 Obj_GetAnimSpeed(Obj0065cc10 *obj);
 extern "C" i32 NewRayCastGetImpactTerrainType(void);
-i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
-                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 void FUN_00643e20(char *obj, f32 *out, f32 *add);
 void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
@@ -2539,7 +2550,7 @@ static CHARPIVOT *CharPivot;
 
 #include "anim_unk.h"
 
-void Unk631040(char *obj, i32 mode, f32 *out);
+void Unk631040(struct Unk631040Obj *obj, f32 *m, nuvec_s *out);
 
 struct Unk6757a0Ctx {
   char pad0[0xa8];
@@ -2559,7 +2570,8 @@ struct Unk6757a0Data {
   Unk6757a0Ctx *ctx;
 };
 // FUNCTION: LEGOBATMAN 0x006757a0
-void FUN_006757a0(char *obj, NUVEC *out) {
+void FUN_006757a0(struct JObj *object, NUVEC *out) {
+  char *obj = (char *)object;
   NUVEC a;
   NUVEC b;
   f32 bb[12];
@@ -2572,7 +2584,7 @@ void FUN_006757a0(char *obj, NUVEC *out) {
   s = 0;
   if (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state != 0 &&
       (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->flags & 0x200000) != 0) {
-    Unk631040(obj, 0, bb);
+    Unk631040((struct Unk631040Obj *)obj, 0, (nuvec_s *)bb);
     b.x = (bb[0] + bb[3]) * 0.5;
     s = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state;
     b.z = (bb[2] + bb[5]) * 0.5;
@@ -2705,7 +2717,7 @@ void CharPivot_Init(char *file, VARIPTR *buf) {
 #include "../nu2api/nu3d/nuhspecial.h"
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
-nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
+extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);

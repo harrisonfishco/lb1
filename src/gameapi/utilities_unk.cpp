@@ -78,7 +78,7 @@ extern NURAND_s GAMERAND;
 extern "C" void srand(unsigned int seed);
 void NuRandSeed(unsigned int seed);
 void DebrisSetSeed(i32 seed);
-void NuRandSetSeed(NURAND *rand, i32 seed);
+void NuRandSetSeed(NURAND *rand, int seed);
 void NuPartSetSeed(u32 seed);
 
 // from saga legoapi/misc/utilities.cpp (srand48 on PC is srand)
@@ -1436,8 +1436,7 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 // Names after saga (0x737910, 0x72d910).
-void NuAnimData2CalcMatrix(void *animation, i32 unused, f32 frame,
-                           numtx_s *matrix);
+void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d);
 void NuSpecialUpdate(nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x005b0f90
@@ -1452,7 +1451,7 @@ void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix,
     void *animation =
         special->scene->instance_animation_data[instance_animation->anim_ix];
     if (animation != NULL) {
-      NuAnimData2CalcMatrix(animation, 0, frame, matrix);
+      NuAnimData2CalcMatrix((i32)animation, 0, frame, (i32)matrix);
       if (include_instance_translation != 0) {
         numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
         if (instance_matrix != NULL) {
@@ -1483,7 +1482,8 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
   if (animation == NULL || instance_animation->prev_eval_time == frame)
     return;
   numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
-  NuAnimData2CalcMatrix(animation, 0, frame, &instance_animation->mtx);
+  NuAnimData2CalcMatrix((i32)animation, 0, frame,
+                        (i32)&instance_animation->mtx);
   instance_animation->prev_eval_time = frame;
   i32 instance_index = instance_animation - scene->instance_animations;
   scene->instance_animation_matrices[instance_index] = instance_animation->mtx;
@@ -1525,7 +1525,7 @@ void SetAnimFrame(nuhspecial_s *special, f32 frame) {
     return;
   }
   if (*animation != NULL) {
-    NuAnimData2CalcMatrix(*animation, 0, frame, &matrix);
+    NuAnimData2CalcMatrix((i32)(*animation), 0, frame, (i32)&matrix);
   }
   instance_animation->mtx = matrix;
   instance_matrix = NuSpecialGetInstanceMtx(special);
@@ -2221,7 +2221,7 @@ struct nuvtx_tc1_s {
   u32 pad1c[(0x24 - 0x1c) / 4];
 };
 
-extern "C" void NuRndrLine3d(nuvtx_tc1_s *verts, numtl_s *material, i32 a);
+i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 // GLOBAL: LEGOBATMAN 0x0095fe40
 i32 g_unk0095fe40 = 3;
@@ -2246,7 +2246,7 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
   previous.z = ((f64)current->pnt.z - start->z) * 0.5 + start->z;
   line[0].pnt = *start;
   line[1].pnt = previous;
-  NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
+  NuRndrLine3d((struct RndrVtx3d_s *)line, (numtl_s *)SolidMtl3D, 0);
   f32 step = 1.0 / g_unk0095fe40;
   for (index = 0; index < count - 1; ++index) {
     next = &verts[index + 1];
@@ -2269,14 +2269,14 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
       line[1].pnt.z =
           ((f64)phase_squared * previous.z + current->pnt.z * mixed) +
           (f64)complement_squared * middle.z;
-      NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
+      NuRndrLine3d((struct RndrVtx3d_s *)line, (numtl_s *)SolidMtl3D, 0);
       line[0] = line[1];
     }
     previous = middle;
     current = next;
   }
   line[1].pnt = verts[index].pnt;
-  NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
+  NuRndrLine3d((struct RndrVtx3d_s *)line, (numtl_s *)SolidMtl3D, 0);
 }
 
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
@@ -2309,7 +2309,7 @@ void *things_terrain;
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);
-void Unk00564210(char *path, void **terrain);
+extern "C" void terrainpickupinit(char *path, void **terrain);
 
 // FUNCTION: LEGOBATMAN 0x005b2a40
 void LoadThingsScene() {
@@ -2328,7 +2328,7 @@ void LoadThingsScene() {
   permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3;
   things_terrain = TerrainInitEx(-1, &permbuffer_ptr, permbuffer_end.void_ptr,
                                  0, path, things_scene, 0, 0x14, 0x14, 0x14);
-  Unk00564210(path, &things_terrain);
+  terrainpickupinit(path, &things_terrain);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b2b30

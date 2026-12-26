@@ -133,8 +133,8 @@ struct AddPartParams;
 PART_s *AddPart(AddPartParams *p);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
 void FUN_0065bb40(void *);
-void PartStop_Flickerer(void *);
-void PartImpact_Brick(void *);
+void PartStop_Flickerer(PART_s *part);
+void PartImpact_Brick(PART_s *part);
 struct PART_s;
 void PartCollide_3D(PART_s *part);
 
@@ -334,9 +334,9 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   params.f48 = (void (*)(void *))FUN_0065bb40;
   params.owner_byte = *(u8 *)((char *)o + 0x259);
   params.fd4 = 0x22;
-  params.f50 = PartStop_Flickerer;
+  params.f50 = ((void (*)(void *))PartStop_Flickerer);
   params.f58 = (void (*)(void *))FUN_0065bed0;
-  params.f3c = PartImpact_Brick;
+  params.f3c = ((void (*)(void *))PartImpact_Brick);
   params.f40 = (void (*)(void *))PartCollide_3D;
   char *r = (char *)AddPart((AddPartParams *)&params);
   if (r != 0)

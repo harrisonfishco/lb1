@@ -143,7 +143,7 @@ struct NuShaderObject {                         // size 0x4d8
 
 void NuShaderObjectBaseUnInit(NuShaderObject *);
 
-void NuShaderObjectBaseDestroy(NuShaderObject *);
+void NuShaderObjectBaseDestroy(struct nushaderobjectbase_s *shader);
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 extern i32 g_unk00adf6ec;
@@ -178,7 +178,7 @@ static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage,
 // FUNCTION: LEGOBATMAN 0x006963c0
 void NuShaderObjectDestroy(NuShaderObject *shader) {
   NuShaderObjectBaseUnInit(shader);
-  NuShaderObjectBaseDestroy(shader);
+  NuShaderObjectBaseDestroy((struct nushaderobjectbase_s *)shader);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

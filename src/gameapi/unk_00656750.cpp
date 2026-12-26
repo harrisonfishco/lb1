@@ -29,8 +29,8 @@ struct World00656990 {
   void *scn140;
 };
 
-extern "C" int NuSpecialFind(void *scene, Special00656990 *out, char *name,
-                             int flag);
+int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *out, char *name,
+                  i32 unused);
 extern "C" void NuSpecialSetVisibility(Special00656990 *special, int visible);
 
 struct SpecialList00656990 {
@@ -42,7 +42,7 @@ struct SpecialList00656990 {
   void AddHidden(World00656990 *world, char *name);
 };
 
-extern "C" int NuSpecialExistsFn(void *sp);
+int NuSpecialExistsFn(struct nuhspecial_s *sp);
 
 struct List00656910 {
   char pad1;
@@ -90,8 +90,8 @@ struct Colour006567d0 {
 };
 
 struct NUMTL_P;
-extern "C" NUMTL_P *NuMtlCreate(int n);
-extern "C" void NuMtlUpdate(NUMTL_P *mtl);
+struct numtl_s *NuMtlCreate(i32 count);
+void NuMtlUpdate(struct numtl_s *mtl);
 struct InitMtl;
 // GLOBAL: LEGOBATMAN 0x029edb64
 extern InitMtl *g_defaultMtl29edb64;
@@ -135,18 +135,18 @@ void Lightning006567d0::Init() {
   white.b = 0.25f;
   white.r = 0.25f;
   white.g = 0.25f;
-  m3dc = NuMtlCreate(1);
-  m3e0 = NuMtlCreate(1);
+  m3dc = (NUMTL_P *)NuMtlCreate(1);
+  m3e0 = (NUMTL_P *)NuMtlCreate(1);
   NuMemCpy((char *)m3dc + 0x40, (char *)g_defaultMtl29edb64 + 0x40, 8);
   NuMemCpy((char *)m3e0 + 0x40, (char *)g_defaultMtl29edb64 + 0x40, 8);
   m3dc->flags = (m3dc->flags & 0xfffffff2) | 2;
   m3dc->f70 = 0.0f;
   m3dc->col = white;
-  NuMtlUpdate(m3dc);
+  NuMtlUpdate((struct numtl_s *)m3dc);
   m3e0->flags = (m3e0->flags & 0xfffffff3) | 3;
   m3e0->f70 = 0.0f;
   m3e0->col = white;
-  NuMtlUpdate(m3e0);
+  NuMtlUpdate((struct numtl_s *)m3e0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00656910
@@ -160,7 +160,7 @@ void List00656910::Reset() {
   }
   for (i = 0; i < count3; i++) {
     b[i].b0 = 0;
-    if (NuSpecialExistsFn(&b[i].sp)) {
+    if (NuSpecialExistsFn((struct nuhspecial_s *)&b[i].sp)) {
       NuSpecialSetVisibility(&b[i].sp, 0);
     }
   }
@@ -169,7 +169,8 @@ void List00656910::Reset() {
 // FUNCTION: LEGOBATMAN 0x00656990
 void SpecialList00656990::AddHidden(World00656990 *world, char *name) {
   if (count < 16) {
-    NuSpecialFind(world->scn140, &specials[count], name, 0);
+    NuSpecialFind((struct nugscn_s *)world->scn140,
+                  (struct nuhspecial_s *)&specials[count], name, 0);
     NuSpecialSetVisibility(&specials[count], 0);
     count++;
   }
@@ -180,7 +181,7 @@ struct WORLDINFO {
   char pad0[0x53b4];
   SpecialList00656990 *hidden;
 };
-extern "C" i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetWord(struct nufpar_s *);
 WORLDINFO *WorldInfo_CurrentlyLoading(void);
 
 struct ParserView {
@@ -292,7 +293,7 @@ struct Obj00656ab0 {
 
 // FUNCTION: LEGOBATMAN 0x00656ab0
 void Obj00656ab0::Start(Obj00656ab0Arg *arg) {
-  if (NuSpecialExistsFn(&arg->sp)) {
+  if (NuSpecialExistsFn((struct nuhspecial_s *)&arg->sp)) {
     special = &arg->sp;
   }
   NuSpecialSetVisibility(special, 1);
@@ -406,7 +407,7 @@ struct World00656ce0 {
   char pad0[0x2af0];
   World00656ce0List *list;
 };
-World00656ce0 *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 // GLOBAL: LEGOBATMAN 0x009672e0
 u8 g_unk009672e0 = 40;
@@ -419,7 +420,8 @@ void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
 
 // FUNCTION: LEGOBATMAN 0x00656ce0
 void Obj00656ce0::Trigger() {
-  World00656ce0List *list = WorldInfo_CurrentlyActive()->list;
+  World00656ce0List *list =
+      ((World00656ce0 * (*)()) WorldInfo_CurrentlyActive)()->list;
   if (list != 0) {
     i32 n = list->count;
     i32 i = 0;
@@ -435,7 +437,7 @@ void Obj00656ce0::Trigger() {
       } while (i < n);
       for (i32 j = 0; j < count; j++) {
         if (e[j].on == 0 && *(f32 *)(w->p4 + 0x90) >= (f32)e[j].value) {
-          if (NuSpecialExistsFn(&e[j].sp))
+          if (NuSpecialExistsFn((struct nuhspecial_s *)&e[j].sp))
             cur = &e[j].sp;
           NuSpecialSetVisibility(cur, 1);
           e[j].on = 1;
@@ -537,7 +539,7 @@ void Unk_00657110(void) {
 
 // FUNCTION: LEGOBATMAN 0x00657120
 void ParseHiddenSpecial(ParserView *parser) {
-  if (NuFParGetWord((NUFPAR *)parser)) {
+  if (NuFParGetWord((struct nufpar_s *)parser)) {
     WorldInfo_CurrentlyLoading()->hidden->AddHidden(
         (World00656990 *)WorldInfo_CurrentlyLoading(), parser->name);
   }

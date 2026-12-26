@@ -136,7 +136,7 @@ struct TbView {
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
-void Unk_006fceb0(void);
+void AnimationDiagnosticNoOp(void);
 // GLOBAL: LEGOBATMAN 0x029f1a60
 static TbView *g_timeBarTable[16] = {0};
 extern i32 g_timeBarEngineColours[];
@@ -202,7 +202,7 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours,
       goto found;
     }
   }
-  Unk_006fceb0();
+  AnimationDiagnosticNoOp();
   set = 0;
 found:
   if (colours != NULL) {
@@ -860,7 +860,6 @@ typedef struct NUPORTAL_FRUSTUM { // size 0xa0
 
 NUPLANE NuPortalCameraPlane;
 
-extern void Unk_006fceb0(void);
 static i32 *NuPortalFrustumCount;
 static NUPORTAL_FRUSTUM **NuPortalFrusta;
 static void Hook_006fceb0(...) {}
@@ -1640,7 +1639,8 @@ static void Hook_006fced0(...) {}
 void Unk_HookUser_006fced0(void *p) { Hook_006fced0(p); }
 
 // FUNCTION: LEGOBATMAN 0x00719950
-i32 StateAnimEvaluate(Unk719950Table *tbl, u8 *idx, u8 *out, f32 t) {
+i32 StateAnimEvaluate(struct TfAnim *animation, u8 *idx, u8 *out, f32 t) {
+  Unk719950Table *tbl = (Unk719950Table *)animation;
   i32 changed = 0;
   if (*idx < tbl->count) {
     while (tbl->times[*idx] <= t) {
@@ -1693,7 +1693,7 @@ void *NuMemFileAddr(int file);
 
 i32 NuFileReadInt(int file);
 
-extern "C" void *Unk_006f04e0(i32 size, i32 align);
+i32 Unk_006f04e0(void);
 struct RiaAnim {
   numtx_s matrix;
   char pad40[0x1e];
@@ -1751,8 +1751,8 @@ extern "C" void ReadInstAnimBlockDlist(NUFILE file, RiaScene *scene) {
     }
   }
   if (scene->num_instance_animations != 0) {
-    scene->matrices =
-        Unk_006f04e0((i16)scene->num_instance_animations * 64, 0x10);
+    scene->matrices = ((void *(*)(i32, i32))Unk_006f04e0)(
+        (i16)scene->num_instance_animations * 64, 0x10);
   }
 }
 
@@ -1796,14 +1796,16 @@ extern "C" void ReadInstAnimBlock(NUFILE file, NUGSCN *scene) {
   }
   if (scene->num_instance_animations != 0) {
     scene->instance_animation_matrices =
-        (numtx_s *)Unk_006f04e0(scene->num_instance_animations * 64, 0x10);
+        (numtx_s *)((void *(*)(i32, i32))Unk_006f04e0)(
+            scene->num_instance_animations * 64, 0x10);
   }
 }
 
 extern volatile i32 g_unk029f4004;
 
 // FUNCTION: LEGOBATMAN 0x00719c70
-i32 NuGScnNumSpecials(RiaScene *scene) {
+i32 NuGScnNumSpecials(NUGSCN_s *scene_) {
+  RiaScene *scene = (RiaScene *)scene_;
   if (scene != NULL) {
     if (scene->display_list != NULL) {
       return scene->display_list->special_count;
@@ -1820,7 +1822,9 @@ struct PortalRefOut {
 };
 
 // FUNCTION: LEGOBATMAN 0x00719c90
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx) {
+void NuGScnGetSpecial(nuhspecial_s *out_, NUGSCN_s *scene_, i32 idx) {
+  PortalRefOut *out = (PortalRefOut *)out_;
+  RiaScene *scene = (RiaScene *)scene_;
   if (scene != NULL && out != NULL) {
     char *dl = (char *)scene->display_list;
     if (dl != NULL && idx < *(i32 *)(dl + 0x6c)) {

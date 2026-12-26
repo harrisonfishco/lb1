@@ -315,7 +315,7 @@ extern i32 editor_active;
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-f32 NuAnimEndFrameOld(void *anim);
+extern "C" f32 NuAnimEndFrameOld(void *anim);
 void EvalAnim(nuhspecial_s *sp, f32 frame, numtx_s *m, i32 a);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
@@ -856,12 +856,12 @@ extern i32 g_unk00960e08;
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
-i32 NetCharMatches(void *obj, i32 context);
+i32 NetCharMatches(struct NetCharView *p, i32 v);
 i32 ObjLandReady(GameObject_s *obj);
 NULISTLNK *NuListGetHead(NULISTHDR *list);
-i32 IsUnk0062bf50Clear(void *obj, i32 kind);
-void FUN_0062c880(void *obj, LEVER *lever, i32 kind);
-LEVER *Unk0062c340_Func(void *obj);
+bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
+void FUN_0062c880(char *obj, int a, int b);
+struct LEVER_s *Unk0062c340_Func(struct Unk0062c340 *p);
 void Hint_SetComplete(i32 hint);
 
 // FUNCTION: LEGOBATMAN 0x005bb620
@@ -920,7 +920,8 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     return;
   if (obj->context == g_unk009605c0)
     return;
-  if (!ObjLandReady((GameObject_s *)obj) && !NetCharMatches(obj, g_unk00960540))
+  if (!ObjLandReady((GameObject_s *)obj) &&
+      !NetCharMatches((struct NetCharView *)obj, g_unk00960540))
     return;
   if (!(obj->b1fc & 0x80) && obj->b1420 != 10)
     return;
@@ -930,21 +931,21 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
       return;
   }
   LEVER *lever;
-  if (IsUnk0062bf50Clear(obj, 0x1d)) {
+  if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(obj, 0x1d)) {
     lever = Lever_FindNearest(world, &obj->lower_pos, object, &distance);
     if (lever != NULL) {
       f32 range = (obj->radius + 0.25f) * lever->f84;
       range = range * range;
       if (distance < range)
-        FUN_0062c880(obj, lever, 0x1d);
+        FUN_0062c880((char *)obj, (i32)lever, 0x1d);
     }
   }
   if (obj->b1420 != 10) {
     lever = NULL;
     if (obj->pb64 != NULL && obj->bb82 == 0x1d)
-      lever = Unk0062c340_Func(obj);
+      lever = (LEVER *)Unk0062c340_Func((struct Unk0062c340 *)obj);
   }
-  if (NetCharMatches(obj, g_unk00960540)) {
+  if (NetCharMatches((struct NetCharView *)obj, g_unk00960540)) {
     obj->f98c -= FRAMETIME;
     if (obj->f98c <= 0.0f) {
       obj->context = -1;
@@ -954,7 +955,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   if (lever == NULL)
     return;
   if (!(obj->pad->buttons8 & g_unk0095f730) &&
-      !NetCharMatches(obj, g_unk00960540))
+      !NetCharMatches((struct NetCharView *)obj, g_unk00960540))
     return;
   obj->context = g_unk00960540;
   obj->lever = lever;

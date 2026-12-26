@@ -71,14 +71,14 @@ struct SpecialObj0065e720 {
   i16 pad16;
 };
 
-extern "C" int NuSpecialExistsFn(void *sp);
-extern "C" void *NuSpecialGetDrawMtx(void *sp);
+int NuSpecialExistsFn(struct nuhspecial_s *sp);
+numtx_s *NuSpecialGetDrawMtx(struct nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x0065e720
 static void edSpline_UpdateFromOffset(SpecialObj0065e720 *o) {
   if (o) {
-    if (NuSpecialExistsFn(o->special)) {
-      void *m = NuSpecialGetDrawMtx(o->special);
+    if (NuSpecialExistsFn((struct nuhspecial_s *)o->special)) {
+      void *m = (void *)NuSpecialGetDrawMtx((struct nuhspecial_s *)o->special);
       for (int i = 0; i < o->src->count; i++) {
         NuVecMtxTransform((nuvec_s *)(o->src->verts + i * 12),
                           (nuvec_s *)(o->dst->verts + i * 12), (numtx_s *)m);
@@ -180,7 +180,7 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
           has_offset = 0;
         }
 
-        NuSpecialGetDrawMtx(world->splines[i].special);
+        NuSpecialGetDrawMtx((nuhspecial_s *)world->splines[i].special);
         for (i32 p = 0; p < world->splines[i].src->count; p++) {
           nuvec_s *v = has_offset
                            ? &((nuvec_s *)world->splines[i].dst->verts)[p]
@@ -245,9 +245,9 @@ i32 edSpline_SplineFindType(WORLDINFO_s *world, i32 type, VtxSet0065e720 **out,
   return count;
 }
 
-extern "C" void *NuSpecialGetInstAnim(void *sp);
+struct nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
-extern "C" void *NuSplineFind(void *scene, char *name);
+struct nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
 struct Unk0065ecb0Item {
   char pad0[4];
@@ -280,7 +280,7 @@ void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
     }
   }
   if (scene != 0) {
-    return NuSplineFind(scene, name);
+    return (void *)NuSplineFind((nugscn_s *)scene, name);
   }
   return 0;
 }
@@ -290,8 +290,8 @@ void FUN_0065ed40(char *obj) {
   char *e = *(char **)(obj + 0x481c);
   if (e != 0) {
     for (int i = 0; i < *(int *)(obj + 0x4820); i++) {
-      if (NuSpecialExistsFn(e + 8)) {
-        char *anim = (char *)NuSpecialGetInstAnim(e + 8);
+      if (NuSpecialExistsFn((nuhspecial_s *)(e + 8))) {
+        char *anim = (char *)NuSpecialGetInstAnim((nuhspecial_s *)(e + 8));
         if ((*(u8 *)(e + 0x16) & 1) ||
             (anim != 0 && (*(u8 *)(anim + 0x50) & 1))) {
           edSpline_UpdateFromOffset((SpecialObj0065e720 *)e);
@@ -418,8 +418,7 @@ struct Unk65efe0Obj {
   Unk65efe0Entry *entries;
 };
 i32 g_unk00ad1fe4;
-extern "C" i32 NuRndrLine3d(Unk65efe0Vtx *vertices, void *material,
-                            void *matrix);
+i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 // FUNCTION: LEGOBATMAN 0x0065efe0
 void FUN_0065efe0(Unk65efe0Obj *obj) {
@@ -442,7 +441,7 @@ void FUN_0065efe0(Unk65efe0Obj *obj) {
           v[1].y = ((u32 *)p)[1];
           v[1].z = ((u32 *)p)[2];
           v[1].color = 0xffffffff;
-          NuRndrLine3d(v, 0, 0);
+          NuRndrLine3d((struct RndrVtx3d_s *)v, 0, 0);
           v[0] = v[1];
         }
       } while (n != 0);
@@ -484,7 +483,7 @@ void FUN_0065f0d0(char *obj) {
         v[1].y = ((u32 *)p)[1];
         v[1].z = ((u32 *)p)[2];
         v[1].color = 0xffffffff;
-        NuRndrLine3d(v, 0, 0);
+        NuRndrLine3d((struct RndrVtx3d_s *)v, 0, 0);
         v[0] = v[1];
       }
     }

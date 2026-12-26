@@ -1838,7 +1838,7 @@ i32 Unk_0051f240(void) { return 0; }
 i32 Unk_0051f250(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x0051f2e0
-void NuPadInitPS(void) {}
+void NuPadInitPS(struct NuPad *pad) {}
 
 // FUNCTION: LEGOBATMAN 0x0051f2f0
 extern "C" i32 PcInputKeyboardDeadzone(void) {

@@ -59,7 +59,7 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
 
 extern f32 debris_render_global_time;
 
-void Unk_00557d10(const char *name);
+extern "C" void Unk_00557d10(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x00558e20
 i32 FindSfxByName(const char *name, i32 n) {
@@ -354,9 +354,9 @@ i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetInt(NUFPAR *parser);
-void *NuSoundParseReverbEffect(NUFPAR *parser, void *buffer, void *ptr);
-void *NuSoundCreateReverbEffect(void *buffer, void *ptr);
-i32 GroupBuffer_MakeGroup(i32 sfx_id);
+int NuSoundParseReverbEffect(struct nufpar_s *parser, void *buffer, void *ptr);
+int NuSoundCreateReverbEffect(void *buffer, void *ptr);
+extern "C" i32 GroupBuffer_MakeGroup(i32 sfx_id);
 
 typedef struct SoundGroup {
   i16 first_sample;
@@ -724,9 +724,10 @@ void fnReverb(NUFPAR *fpar) {
   NuFParGetWord(fpar);
   if (num_reverb_defs < 0x40) {
     NuStrNCpy(reverb_defs[num_reverb_defs].name, fpar->word_buf, 0x20);
-    void *effect = NuSoundParseReverbEffect(fpar, reverb_buffer, plathitid);
-    if (effect != 0 ||
-        (effect = NuSoundCreateReverbEffect(reverb_buffer, plathitid)) != 0) {
+    void *effect = (void *)NuSoundParseReverbEffect((nufpar_s *)fpar,
+                                                    reverb_buffer, plathitid);
+    if (effect != 0 || (effect = (void *)NuSoundCreateReverbEffect(
+                            reverb_buffer, plathitid)) != 0) {
       reverb_defs[num_reverb_defs++].effect = effect;
     }
   }
@@ -811,7 +812,7 @@ typedef struct music_playback_s { // size 0x24
 // GLOBAL: LEGOBATMAN 0x0095da68
 extern MUSICPLAYBACK Music;
 
-i32 NuSoundPlayStereoV(i32 token, ...);
+extern "C" i32 NuSoundPlayStereoV(i32 token, ...);
 
 void NuSound3Update(void);
 
@@ -838,8 +839,8 @@ NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void FUN_00534c90(SFX_FILE_INFO *e, i32 a, i32 b);
-void NuSoundUnk00535970(char *p, i32 n);
+void FUN_00534c90(int a, int b, int c);
+void NuSoundUnk00535970(int value, int count);
 
 // FUNCTION: LEGOBATMAN 0x0055a2a0
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
@@ -863,10 +864,10 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
   g_sfxFileInfo[count].pitch = 0;
   g_sfxFileInfo[count].static_sample = 0;
   g_sfxFileInfo[count].index = -1;
-  FUN_00534c90(g_sfxFileInfo, a, b);
+  FUN_00534c90((i32)g_sfxFileInfo, a, b);
   memset(((char *)SfxBits), 0, 0xc8);
   if (g_unk00a28b4c == 0) {
-    NuSoundUnk00535970(((char *)SfxBits), 100);
+    NuSoundUnk00535970((i32)(((char *)SfxBits)), 100);
   }
   NuSound3Update();
 }
@@ -1266,7 +1267,7 @@ i32 NuSound3ResumeStereoStream(i32 index);
 
 extern i32 PCStereoChannel1B;
 
-void NuSound3PauseStereoStream(i32 index);
+int NuSound3PauseStereoStream(int which);
 void NuSound3CancelCheckStereo(void);
 int NuSoundGetStereoStreamStatus(int flag);
 
@@ -1386,8 +1387,6 @@ void RestoreGameMusic(void) {
     }
   }
 }
-
-void NuSound3PauseStereoStream(i32 index);
 
 void NuSound3CancelCheckStereo(void);
 
@@ -1902,13 +1901,14 @@ extern i32 freedebchkptr;
 i32 freedebchkptrg;
 extern struct debris_part_header_s **DmaDebTypes;
 
-i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
 // FUNCTION: LEGOBATMAN 0x0055d0c0
 static CopyMtl *FUN_0055d0c0(char *path, VARIPTR *buffer, VARIPTR buffer_end,
                              i32 disable_depth_write, i32 alpha_mode,
                              i32 sort_priority, i32 depth_mode) {
-  i32 texture_id = NuTexRead(path, buffer, buffer_end);
+  i32 texture_id = ((i32 (*)(char *, VARIPTR *, VARIPTR))NuTexRead)(
+      path, buffer, buffer_end);
   CopyMtl *material;
   buffer->addr = (buffer->addr + 15) & ~15;
   material = (CopyMtl *)NuMtlCreate3D(1);
@@ -2000,7 +2000,7 @@ void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
 float NuRandFloatSeeded(unsigned int *seed);
 // GLOBAL: LEGOBATMAN 0x0095dedc
 extern i32 debrisseed;
-extern void FUN_006eea60(DEBRIS_INFO *);
+void FUN_006eea60(DEBRIS_INFO *effect);
 
 // FUNCTION: LEGOBATMAN 0x0055bc40
 // from saga-pc gameapi/gameliball.cpp
@@ -3581,7 +3581,7 @@ void DebrisResetGlobalTime(void) {
 #define DEBRIS_GENERATOR_RADIAL 6
 #define DEBRIS_GENERATOR_IMPROVED_RADIAL 11
 #define DEBRIS_GENERATOR_STAR_RADIAL 12
-extern void FUN_006eea60(DEBRIS_INFO *);
+
 // FUNCTION: LEGOBATMAN 0x0055f880
 // from saga-pc gameapi/gameliball.cpp
 void DebrisReScale(i32 effect_index, f32 scale) {

@@ -30,7 +30,7 @@ struct AIPATHCNX_s;
 struct AISYS_s;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
-void Ledge_AttachTo(void *o, i32 hit, f32 *pos, i32 v);
+i32 Ledge_AttachTo(struct Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle);
 void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
                               i32 checks, i32 ground);
 struct nuhspecial_s;
@@ -46,9 +46,10 @@ i32 FUN_00411890(GameObject_s *o);
 i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
                  i32 (*callback)(GameObject_s *));
 i32 FUN_004121f0(void *self, void *p2, void *p3);
-Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
-                             u8 b, Unk5e2220Cb cb);
-i32 FUN_005e22c0(Unk5e22c0 *p, u8 v);
+struct Ai445Entry *
+FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
+             i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
+i32 FUN_005e22c0(struct Ai445Obj *p_, u8 v);
 i32 BugPitPosInCylinder(nuvec_s *pos, BugPitCyl *cyl);
 i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
 void UnkAISet(UnkAIResetView *o, u32 a, u32 b, u8 c);
@@ -91,13 +92,13 @@ extern nuvec_s v000;
     UAT(o, 0x8c, nuvec_s) = UAT(o, 0x80, nuvec_s);                             \
     UAT(o, 0x68, nuvec_s) = v000;                                              \
     if (UAT(o, 0x15d0, i32) != 0) {                                            \
-      if (FUN_005e22c0((Unk5e22c0 *)o, 2) == 0)                                \
+      if (FUN_005e22c0((struct Ai445Obj *)o, 2) == 0)                          \
         UAT(o, 0x15d0, i32) = 0;                                               \
     }                                                                          \
     if (UAT(o, 0x15d0, i32) == 0)                                              \
-      UAT(o, 0x15d0, void *) =                                                 \
-          FUN_005e2220(UAT(WORLD, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)o,   \
-                       UAT(o, 0x3ec, i32), UAT(o, 0x3f0, u8), 2, 0);           \
+      UAT(o, 0x15d0, void *) = (Unk5e2220Entry *)FUN_005e2220(                 \
+          UAT(WORLD, 0x4784, Unk5e2220Table *), (struct Ai445Obj *)o,          \
+          UAT(o, 0x3ec, i32), UAT(o, 0x3f0, u8), 2, 0);                        \
     if (UAT(o, 0x15d0, i32) != 0)                                              \
       GameObjectSetCanUse(go,                                                  \
                           UAT(UAT(o, 0x15d0, char *),                          \
@@ -108,7 +109,7 @@ extern nuvec_s v000;
     loc[2] = UAT(o, 0x88, u32);                                                \
     hit = Ledge_AttachPoint(o, WORLD, (f32 *)loc, 0, 0, &out, 0, 0, 0);        \
     if (hit != 0)                                                              \
-      Ledge_AttachTo(o, hit, (f32 *)loc, out);                                 \
+      Ledge_AttachTo((struct Unk5e1230Obj *)o, hit, (nuvec_s *)loc, out);      \
     AISysGetCharacterPathPos(UAT(WORLD, 0x2bf8, AISYS_s *), o, o + 0x290,      \
                              0xff, 1);                                         \
     return 1;                                                                  \
@@ -219,13 +220,13 @@ i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
   packet->movement_look_target = look;
   if (capabilities & 0x1000000) {
     if (UAT(go, 0x15d0, i32) != 0) {
-      if (FUN_005e22c0((Unk5e22c0 *)go, 2) == 0)
+      if (FUN_005e22c0((struct Ai445Obj *)go, 2) == 0)
         UAT(go, 0x15d0, i32) = 0;
     }
     if (UAT(go, 0x15d0, i32) == 0)
-      UAT(go, 0x15d0, void *) =
-          FUN_005e2220(UAT(WORLD, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)go,
-                       UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
+      UAT(go, 0x15d0, void *) = (Unk5e2220Entry *)FUN_005e2220(
+          UAT(WORLD, 0x4784, Unk5e2220Table *), (struct Ai445Obj *)go,
+          UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, char *) != 0)
       GameObjectSetCanUse((GameObject_s *)go,
                           UAT(UAT(go, 0x15d0, char *),
@@ -787,7 +788,7 @@ i32 FUN_00413330(void *system, Packet00411d90 *packet, Object00412f80 *object) {
   i32 angle;
   i32 hit = Ledge_AttachPoint(owner, WORLD, &pos.x, 0, 0, &angle, 0, 0, 0);
   if (hit != 0)
-    Ledge_AttachTo(owner, hit, &pos.x, angle);
+    Ledge_AttachTo((struct Unk5e1230Obj *)owner, hit, (nuvec_s *)&pos.x, angle);
   return 0;
 }
 
@@ -811,13 +812,13 @@ i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
                      FUN_00411890))
       return 1;
     if (UAT(go, 0x15d0, i32) != 0) {
-      if (FUN_005e22c0((Unk5e22c0 *)go, 2) == 0)
+      if (FUN_005e22c0((struct Ai445Obj *)go, 2) == 0)
         UAT(go, 0x15d0, i32) = 0;
     }
     if (UAT(go, 0x15d0, i32) == 0)
-      UAT(go, 0x15d0, void *) =
-          FUN_005e2220(UAT(WORLD, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)go,
-                       UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
+      UAT(go, 0x15d0, void *) = (Unk5e2220Entry *)FUN_005e2220(
+          UAT(WORLD, 0x4784, Unk5e2220Table *), (struct Ai445Obj *)go,
+          UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, i32) != 0) {
       void *other = UAT(UAT(go, 0x15d0, char *),
                         4 + (packet->direction == 0) * 4, void *);
@@ -1315,7 +1316,7 @@ i32 Batman_MidSpecialMove(void *system, void *packet, Object00412f80 *object) {
   return 0;
 }
 
-i32 NuRndrLine3d(void *vertices, i32 a, i32 b);
+i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 struct LineVertex004148f0 {
   nuvec_s position;
@@ -1344,18 +1345,18 @@ void Batman_PathCnxCallback(nuvec_s *start, f32 size, nuvec_s *end, u32 flags,
   vertices[0].colour = colour;
   vertices[1].position = *end;
   vertices[1].colour = colour;
-  NuRndrLine3d(vertices, 0, 0);
+  NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   NuVecScale(&vertices[0].position, &direction, size * 0.5);
   vertices[0].position.y = 0.0f;
   NuVecAdd(&vertices[0].position, &vertices[0].position, start);
   vertices[1].position = *start;
   vertices[1].position.x += size * direction.z * 0.5;
   vertices[1].position.z -= size * direction.x * 0.5;
-  NuRndrLine3d(vertices, 0, 0);
+  NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   vertices[1].position = *start;
   vertices[1].position.x -= size * direction.z * 0.5;
   vertices[1].position.z += size * direction.x * 0.5;
-  NuRndrLine3d(vertices, 0, 0);
+  NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   if (flags & 2) {
     nuvec_s centre = vertices[0].position;
     NuVecScale(&vertices[0].position, &direction, size);
@@ -1364,51 +1365,51 @@ void Batman_PathCnxCallback(nuvec_s *start, f32 size, nuvec_s *end, u32 flags,
     vertices[1].position = centre;
     vertices[1].position.x += size * direction.z * 0.5;
     vertices[1].position.z -= size * direction.x * 0.5;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
     vertices[1].position = centre;
     vertices[1].position.x -= size * direction.z * 0.5;
     vertices[1].position.z += size * direction.x * 0.5;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   } else if (flags & 4) {
     nuvec_s centre = vertices[0].position;
     vertices[1].position = centre;
     vertices[1].position.x += size * direction.z * 0.25;
     vertices[1].position.z -= size * direction.x * 0.25;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
     vertices[1].position = centre;
     vertices[1].position.x -= size * direction.z * 0.25;
     vertices[1].position.z += size * direction.x * 0.25;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   } else if (flags & 8) {
     nuvec_s centre = vertices[0].position;
     vertices[1].position = centre;
     vertices[1].position.x += size * direction.z * 0.25;
     vertices[1].position.z -= size * direction.x * 0.25;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
     vertices[1].position = centre;
     vertices[1].position.x -= size * direction.z * 0.25;
     vertices[1].position.z += size * direction.x * 0.25;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   } else if (flags & 0x10) {
     nuvec_s centre = vertices[0].position;
     vertices[1].position = centre;
     vertices[1].position.x += size * direction.z * 0.25;
     vertices[1].position.z -= size * direction.x * 0.25;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
     vertices[1].position = centre;
     vertices[1].position.x -= size * direction.z * 0.25;
     vertices[1].position.z += size * direction.x * 0.25;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   } else if (flags & 0x40) {
     nuvec_s centre = vertices[0].position;
     vertices[1].position = centre;
     vertices[1].position.x += size * direction.z * 0.25;
     vertices[1].position.z -= size * direction.x * (f64)0.15f;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
     vertices[1].position = centre;
     vertices[1].position.x -= size * direction.z * 0.25;
     vertices[1].position.z += size * direction.x * (f64)0.15f;
-    NuRndrLine3d(vertices, 0, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)vertices, 0, 0);
   }
 }
 
@@ -1469,7 +1470,8 @@ void BuildObjectStateFlags(void *obj) {
 }
 
 i32 RotDiff(u16 current, u16 target);
-void *AIPathCnxHelperSys_AddHelper(void *t, void *id, u8 b, i32 c, u8 d);
+struct AIPATHCNXHELPER_s *
+AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
 // GLOBAL: LEGOBATMAN 0x008515ec
 extern const f32 g_unk008515ec;
 // GLOBAL: LEGOBATMAN 0x00851344
@@ -1519,8 +1521,9 @@ void FUN_004151c0(void *ent) {
               mx.y = UAT(a, 0x20, f32);
               i32 r2 = Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0,
                                          0, 0);
-              void *n = AIPathCnxHelperSys_AddHelper(UAT(ent, 0x4784, void *),
-                                                     e, 0xff, r1, 2);
+              void *n = (void *)AIPathCnxHelperSys_AddHelper(
+                  (Unk5e2220Table *)UAT(ent, 0x4784, void *), (i32)e, 0xff, r1,
+                  2);
               if (n != 0) {
                 UAT(n, 0xe, u8) = flag;
                 UAT(n, 8, i32) = r2;

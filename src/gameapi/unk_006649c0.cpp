@@ -32,7 +32,8 @@ void Unk_InlineUser_006649c0(f32 *v, f32 a, i32 i) {
 extern i32 g_unk009605a4;
 extern i16 g_unk00961b0c;
 extern i32 g_unk00960eb4;
-extern "C" f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                 f32 end_frame, i32 subtract_blend_out);
 struct GameObject_s;
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
@@ -95,7 +96,7 @@ void Unk_00664c20(char *o, i32 a, i32 *p) {
   *(u8 *)(o + 0x9d9) = 1;
   *(u8 *)(o + 0x9df) = 0;
   *(i16 *)(o + 0x9d0) = g_unk00961b0c;
-  dur = _AnimDuration(*(i16 *)(o + 0x15b0), *(i16 *)(o + 0x9d0), zero, zero, 1);
+  dur = AnimDuration(*(i16 *)(o + 0x15b0), *(i16 *)(o + 0x9d0), zero, zero, 1);
   *(f32 *)(o + 0x98c) = dur;
   if (p) {
     *(f32 *)(o + 0x988) = 1.0f;
@@ -262,7 +263,8 @@ extern i32 g_unk00ad10a4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 NuRandFloat(void);
-void MakeThrowVector(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
+                     f32 spd, f32 grav);
 struct PART_s;
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *part);
@@ -292,8 +294,9 @@ void FUN_00665120(char *o) {
     vel[2] = -NuSinApprox(*(u16 *)(o + 0x58) + 0x4000) * g_unk00967cf8;
     vel[1] = g_unk00967cf4;
   } else {
-    MakeThrowVector(vel, &m[12], (f32 *)(o + 0x94c), (f32 *)(u32 *)&v000,
-                    g_unk00967cf8, g_unk00967cfc);
+    MakeThrowVector((nuvec_s *)vel, (nuvec_s *)&m[12], (nuvec_s *)(o + 0x94c),
+                    (nuvec_s *)((f32 *)(u32 *)&v000), g_unk00967cf8,
+                    g_unk00967cfc);
   }
   part.w[2] = (u32)vel;
   part.w[9] = *(u32 *)(*(char **)(o + 0x9bc) + 0xb0) + 0x30;
@@ -327,8 +330,8 @@ extern u32 g_unk0095f730;
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void *FUN_00664ab0(void *world, char *player);
-void Unk_00664c20(char *o, void *a, i32 b);
-void FUN_0062c880(char *o, void *a, i32 b);
+void Unk_00664c20(char *o, i32 a, i32 *p);
+void FUN_0062c880(char *obj, int a, int b);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 struct Unk665380V3 {
@@ -349,9 +352,9 @@ void FUN_00665380(GameObject_s *o_) {
       void *p = FUN_00664ab0(WorldInfo_CurrentlyActive(), o);
       if (p != 0) {
         if (*(u32 *)(*(char **)(o + 0x112c) + 4) & g_unk0095f730) {
-          Unk_00664c20(o, p, 0);
+          Unk_00664c20(o, (i32)p, 0);
         } else {
-          FUN_0062c880(o, p, 0x26);
+          FUN_0062c880(o, (i32)p, 0x26);
         }
       }
     }

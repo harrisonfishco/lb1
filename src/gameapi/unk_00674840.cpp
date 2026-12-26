@@ -110,7 +110,7 @@ i32 NuFmvPlayV(i32 option, ...);
 
 // FUNCTION: LEGOBATMAN 0x00674a00
 i32 FUN_00674a00(const char *name, void *buffer, void **end, f32 frameTime,
-                 i32 (*callback)(void), f32 volume) {
+                 i32 (*callback)(void), f32 volume, i32 flag) {
   char bik[0x80];
   char sub[0x80];
 

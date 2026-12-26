@@ -49,7 +49,7 @@ extern Unk004f2bc0Slot g_unk009cce68[2];
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 extern nuvec_s g_unk0095fd38;
-char *FUN_0066b920(char *world, i32 value);
+char *FUN_0066b920(struct GizFlockAllocOwner *owner, u16 value);
 i32 Unk006661b0(char *world, nuhspecial_s *special, char *name);
 
 extern "C" f32 NuFsqrt(f32 f);
@@ -94,7 +94,7 @@ f32 FUN_004f29c0(f32 value) {
 // FUNCTION: LEGOBATMAN 0x004f2bc0
 void FUN_004f2bc0(char *world) {
   for (i32 i = 0; i < 2; i++) {
-    char *o = FUN_0066b920(world, 10);
+    char *o = FUN_0066b920((struct GizFlockAllocOwner *)world, 10);
     g_unk009cce68[i].obj = o;
     if (o == 0)
       continue;
@@ -165,8 +165,9 @@ struct Unk004f3110Obj {
   char raw[0x1648];
 };
 #define OBJ(n) (((Unk004f3110Obj *)Obj)[n])
-i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
-                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
 
 // FUNCTION: LEGOBATMAN 0x004f2b60
 __declspec(noinline) static f32 FUN_004f2b60(f32 value) {

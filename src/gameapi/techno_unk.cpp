@@ -123,7 +123,7 @@ i32 FUN_005a7d80(Unk5a7d80Obj *object) {
 struct nuhspecial_s;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo);
-void Technos_FindTgt(char *obj);
+void *Technos_FindTgt(struct TechnoTarget_s *techno);
 struct TechnoWorldView {
   char pad0[0x2b0c];
   GIZMOSYS_s *gizmo_sys;
@@ -136,7 +136,7 @@ void *FUN_005a7dd0(char *obj) {
     return 0;
   }
   if (*(void **)(obj + 0xb8) == 0) {
-    Technos_FindTgt(obj);
+    Technos_FindTgt((struct TechnoTarget_s *)obj);
   }
   switch (*(u8 *)(obj + 0x83)) {
   case 1:
@@ -271,7 +271,8 @@ extern i32 LEGOCONTEXT_TECHNO;
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x005a7e40
-void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world) {
+void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world, void *unused,
+                        f32 dt) {
   if (world == 0) {
     return;
   }
@@ -446,8 +447,9 @@ extern i32 LEGOCONTEXT_TECHNO;
 extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x005a7bd0
-i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
+i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
                         GameObject_s **operator_object) {
+  Unk_GameObject112c **pad = (Unk_GameObject112c **)pad_;
   if (LEGOCONTEXT_TECHNO == -1)
     return 0;
   for (i32 index = 0; index < 8; ++index) {
@@ -495,8 +497,8 @@ GRAPPLEMTL_s *GrappleMtls[4];
 
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
-void NuMtlDestroy(GRAPPLEMTL_s *mtl);
-i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
+void NuMtlDestroy(struct MtlFlags *material);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
 struct Unk5a9830Inner {
   char pad0[0xa0];
@@ -870,7 +872,8 @@ void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
   g_unk00a984bc = 0;
   if (name != 0) {
     buffer->addr = (buffer->addr + 0xf) & ~0xf;
-    i32 tid = NuTexRead(name, buffer, *buffer_end);
+    i32 tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(name, buffer,
+                                                                   *buffer_end);
     if (tid == 0) {
       g_unk00a984bc = 0;
     } else {
@@ -908,9 +911,10 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
       mtl->attrib16 = 2;
       sprintf(name, "stuff\\Rope%i", i + 1);
       buffer->addr = (buffer->addr + 0xf) & ~0xf;
-      i32 tid = NuTexRead(name, buffer, *buffer_end);
+      i32 tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(
+          name, buffer, *buffer_end);
       if (tid == 0) {
-        NuMtlDestroy(mtl);
+        NuMtlDestroy((struct MtlFlags *)mtl);
       } else {
         mtl->tid = tid;
         GrappleMtls[i] = mtl;
@@ -946,8 +950,8 @@ typedef struct GRAPPLEPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-i32 FindGameObjectByOwner(GRAPPLE *grapple, i32 a, i32 b);
-void Grapples_Update(void *world, void *unused, f32 dt);
+char *FindGameObjectByOwner(i32 a, char *skip, i32 c);
+void Grapples_Update(char *world);
 void Grapples_Draw(void *world, void *unused, f32 dt);
 
 extern "C" i32 EdFileReadInt(void);
@@ -1203,7 +1207,8 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
                           &m);
         }
         if (g->active) {
-          if (g->disabled && FindGameObjectByOwner((i32)g, 0, 0) == 0) {
+          if (g->disabled &&
+              (i32)FindGameObjectByOwner((i32)((i32)g), 0, 0) == 0) {
             nuvtx_tc1_s start[2];
             start[0].pnt = g->hook_position;
             f32 a = 12.5f;
@@ -1349,7 +1354,7 @@ extern USEFULMTL_s *SolidMtl3D;
 // GLOBAL: LEGOBATMAN 0x00961974
 extern i16 g_unk00961974;
 i32 FUN_0073c990(f32 v);
-i32 NuRndrLine3d(void *vertices, void *material, void *unused);
+i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 #define UNK5AA370_GRAPPLE(object) (*(GRAPPLE **)((object) + 0x9bc))
 
@@ -1491,17 +1496,17 @@ void FUN_005aa370(i32 a, i32 b) {
       }
     }
   } else {
-    NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
     if (cnt[0] == 2) {
       vtx[0].pos = vtx[1].pos;
       vtx[1].pos = ends[0][1];
-      NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
+      NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
     }
-    NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
+    NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
     if (cnt[0] == 2) {
       vtx[0].pos = vtx[1].pos;
       vtx[1].pos = ends[0][1];
-      NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
+      NuRndrLine3d((struct RndrVtx3d_s *)&vtx[0], SolidMtl3D, 0);
     }
   }
 }
@@ -1572,12 +1577,12 @@ i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
   default:
     return 1;
   case 1:
-    if (FindGameObjectByOwner(grapple, 0, 0)) {
+    if ((i32)FindGameObjectByOwner((i32)grapple, 0, 0)) {
       return 1;
     }
     break;
   case 2:
-    if (FindGameObjectByOwner(grapple, 0, 0)) {
+    if ((i32)FindGameObjectByOwner((i32)grapple, 0, 0)) {
       return 1;
     }
     break;
@@ -1876,7 +1881,7 @@ ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
   addtype.fns.get_max_gizmos_fn = Grapples_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = Grapples_AddGizmos;
   addtype.fns.early_update_fn = NULL;
-  addtype.fns.late_update_fn = Grapples_Update;
+  addtype.fns.late_update_fn = ((void (*)(void *, void *, f32))Grapples_Update);
   addtype.fns.draw_fn = Grapples_Draw;
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = Grapple_GetGizmoName;
@@ -3086,7 +3091,7 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
           obj->ai_target != found) {
         found = 0;
       }
-      if (FindGameObjectByOwner((i32)found, (char *)obj, 0) != 0) {
+      if ((i32)FindGameObjectByOwner((i32)((i32)found), (char *)obj, 0) != 0) {
         found = 0;
       }
     }

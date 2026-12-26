@@ -645,8 +645,8 @@ extern nuvec_s PCGlobalLightingState;
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 // GLOBAL: LEGOBATMAN 0x029f1b4c
 extern nuvec_s g_credits_v[6];
-void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
-                  nuvec_s *a4, nuvec_s *a5);
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
+                                  nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 // Stand-in for 0x006fd220 (lives in numainfilter_gen_unk.cpp): gives
 // FUN_00703f10 its register convention.
 static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1,
@@ -657,7 +657,7 @@ static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1,
   g_credits_v[3] = *a3;
   g_credits_v[4] = *a4;
   g_credits_v[5] = *a5;
-  FUN_006eaf90(a0, a1, a2, a3, a4, a5);
+  NuRndrSetDirectionalLightsPS(a0, a1, a2, a3, a4, a5);
 }
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
 

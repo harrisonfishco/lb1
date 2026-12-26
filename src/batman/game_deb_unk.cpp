@@ -65,7 +65,7 @@ void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
 extern NUGSCN_s *edanim_page_scene[8];
 
-NUVEC *edmainQueryLocVec(void);
+i32 edmainQueryLocVec(void);
 
 extern struct debris_key_s *debkeydata;
 
@@ -645,12 +645,13 @@ i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene) {
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560c40
 float edanimPlayerAnimDistance(i32 parameter_index) {
-  if (edmainQueryLocVec() != NULL) {
+  if ((NUVEC *)edmainQueryLocVec() != NULL) {
     nuhspecial_s special;
     NuGScnGetSpecial(&special,
                      edanim_page_scene[AnimParams[parameter_index].page],
                      AnimParams[parameter_index].instance_id);
-    return NuVecDist(NuSpecialGetPos(&special), edmainQueryLocVec(), NULL);
+    return NuVecDist(NuSpecialGetPos(&special), (NUVEC *)edmainQueryLocVec(),
+                     NULL);
   }
   return 0.0f;
 }

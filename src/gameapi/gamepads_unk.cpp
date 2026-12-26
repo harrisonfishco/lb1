@@ -921,7 +921,7 @@ void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
   }
 }
 
-void SfxBitsRestore(void *tab);
+extern "C" void SfxBitsRestore(void *tab);
 i32 NuSound3SetReverb(i32 on);
 
 // GLOBAL: LEGOBATMAN 0x00a95cb8

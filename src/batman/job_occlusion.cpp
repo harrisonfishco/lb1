@@ -217,7 +217,7 @@ unsigned char JobOccPointInQuad(const float *p, JobOccVecB *quad) {
   return (unsigned char)count;
 }
 
-void Unk006e2090(void *ptr, const char *file, int line);
+extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 struct JobOccSrc {
   const JobOccVec *verts; // 0x0, 4 clip-space points per item
   int unk4;
@@ -386,7 +386,7 @@ void JobOccRun(JobOccJob *job) {
     n++;
     pos++;
   }
-  Unk006e2090(buffer, ".\\job_occlusion.cpp", 0x124);
+  NuMemFreeFn(buffer, ".\\job_occlusion.cpp", 0x124);
 }
 
 // Empty functions at the end of the TU's address neighbourhood.

@@ -118,7 +118,7 @@ static void FUN_0048b9d0(void *message) {
 extern i32 ONEPLAYERPOWERUPS;
 extern f32 g_unk009437d4;
 extern u16 g_unk009c8f2c[2];
-u16 FUN_005a28f0(struct Unk5a28f0 *camera);
+u16 FUN_005a28f0(GAMECAMERA_s *camera);
 i32 RotDiff(u16 current, u16 target);
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
@@ -203,7 +203,7 @@ struct Unk0048d210Obj {
 };
 f32 g_unk0093e5b4 = 1.0f;
 f32 g_unk0093e5bc = 5.0f;
-i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 extern WORLDINFO_s *WORLD;
 struct Unk48be60Tbl {
@@ -217,8 +217,8 @@ void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
 extern f32 g_unk0096681c, g_unk00966820, g_unk00966830, g_unk0096682c;
 extern f32 DrawMiniKitTime;
 extern i32 g_unk00aca434;
-void MiniKit_Tick(void *);
-void MiniKit_End(void *);
+void MiniKit_Tick(Unk00647b60Obj *o);
+void MiniKit_End(Unk00647dd0Msg *message);
 
 // from saga-pc legogame/gizmopickup.cpp (_Pup_CollectCharKit)
 // FUNCTION: LEGOBATMAN 0x0048bd00
@@ -498,7 +498,7 @@ void PlaySfx(char *name, nuvec_s *position);
 i32 CoinsGoToMainTotal(void);
 void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
                                          i32 max, f32 time);
-void GameMsg_DrawAdjustNewPos_CoinToTotal(void *);
+void GameMsg_DrawAdjustNewPos_CoinToTotal(struct Unk00636060Msg *msg);
 
 // FUNCTION: LEGOBATMAN 0x0048c2e0
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
@@ -863,7 +863,7 @@ i32 FUN_0048d210(Unk0048d210Obj *o) {
     v.z = v.x;
     v.y = v.x;
     NuMtxPreScale(&m, &v);
-    if (NuSpecialDrawAt(o->special150, &m)) {
+    if (NuSpecialDrawAt((nuhspecial_s *)o->special150, &m)) {
       o->flags148 |= 0x600;
     }
   }
@@ -963,9 +963,9 @@ struct numtx_s;
 struct PART_s;
 void PartStop_Flickerer(PART_s *part);
 i32 PartDraw_Flickerer(PART_s *part);
-void FUN_00401a0a(void);
+void AddOffsetToVec80(char *obj);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
-i32 FUN_006338d0(void *o);
+i32 FUN_006338d0(struct PickV *o);
 extern f32 g_unk0093e488;
 extern f32 g_unk0093e4a8;
 
@@ -990,9 +990,9 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
     p.f40 = (void *)PartCollide_3D;
   }
   p.f4c = (u32)PartUpdate_Heart;
-  p.f3c = (void *)FUN_00401a0a;
+  p.f3c = (void *)AddOffsetToVec80;
   p.flags = 0x256;
-  if (FUN_006338d0(w) != 0 &&
+  if (FUN_006338d0((struct PickV *)w) != 0 &&
       (VehicleArea != 0 ||
        !(*(u32 *)(*(char **)((char *)w + 0x130) + 0x7c) & 0x100))) {
     p.flags |= 0x400;
@@ -1056,7 +1056,6 @@ struct Unk0048dd90Obj {
 extern u8 g_unk0048dd90Tab[];
 
 i32 PartDraw_Flickerer(numtx_s *m);
-i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
 struct Unk0048d720Obj {
   char pad0[0x30];
@@ -1081,7 +1080,7 @@ i32 FUN_0048d800(numtx_s *m) {
   if (r != 0) {
     if (WORLD->lev_objs[0xb3].active != 0) {
       numtx_s tmp = *m;
-      NuSpecialDrawAt(&WORLD->lev_objs[0xb3].special, &tmp);
+      NuSpecialDrawAt((nuhspecial_s *)&WORLD->lev_objs[0xb3].special, &tmp);
     }
   }
   return r;
@@ -1091,8 +1090,8 @@ u32 GizmoPickups_TotalScore(void *world);
 u32 GizmoBlowups_TotalScore(void *world);
 u32 GizBuildIts_TotalScore(void *world);
 u32 GizForce_TotalScore(void *world);
-i32 FUN_005b9aa0(void *world);
-i32 GizTurrets_TotalScore(void *world);
+i32 FUN_005b9aa0(struct Unk5b9aaObj *obj);
+i32 GizTurrets_TotalScore(struct TurretOwnerView *owner);
 i32 FUN_00449f70(void);
 
 extern f32 g_unk0093e578;
@@ -1149,11 +1148,11 @@ i32 FUN_0048da20(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5,
   total += v;
   if (o4)
     *o4 = v;
-  v = FUN_005b9aa0(world);
+  v = FUN_005b9aa0((struct Unk5b9aaObj *)world);
   total += v;
   if (o5)
     *o5 = v;
-  v = GizTurrets_TotalScore(world);
+  v = GizTurrets_TotalScore((struct TurretOwnerView *)world);
   total += v;
   if (o6)
     *o6 = v;
@@ -1360,7 +1359,7 @@ extern i8 *g_unk00936e68;
 extern "C" i32 Player_HasInvincibility(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
-i32 FUN_006338d0(struct PickV *o);
+
 struct Unk0048df00Obj {
   char pad0[0x54];
   struct {
@@ -1385,7 +1384,7 @@ u32 FUN_0048df00(Unk0048df00Obj *obj, i32 type) {
   if (obj->pb88 == 0) {
     return 0;
   }
-  i32 half = FUN_006338d0(WORLD);
+  i32 half = FUN_006338d0((PickV *)WORLD);
   u32 amount;
   switch (type) {
   case 1:
@@ -1505,9 +1504,10 @@ void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
 }
 
 void MakePartVector(nuvec_s *out, nuvec_s *a, f32 f);
-void FUN_0048e780(int a, int b, nuvec_s *v, float f1, float f2, int c);
+void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
+                  f32 scale, i32 unused);
 
-extern "C" void FUN_00401de8(i32 a, void *out);
+void FUN_0048dd90(i32 id, Unk0048dd90Obj *o);
 
 // FUNCTION: LEGOBATMAN 0x0048e510
 void FUN_0048e510(char *obj) {
@@ -1526,7 +1526,7 @@ void FUN_0048e510(char *obj) {
       return;
     }
     if (p) {
-      FUN_00401de8(*(i16 *)(obj + 0x142), buf);
+      FUN_0048dd90(*(i16 *)(obj + 0x142), (Unk0048dd90Obj *)buf);
       GizmoPickup_CollectCoin(WORLD, (nuvec_s *)(obj + 0x30),
                               *(u8 *)(buf + 0x25), *(u8 *)(buf + 0x16),
                               (GameObject_s *)p, 1);
@@ -1661,7 +1661,7 @@ extern f32 g_unk00acd9a0[];
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048e9e0
 void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
-                  void *owner, i32 random_types) {
+                  void *owner, i32 random_types, i32 panel) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 remainder;
   i32 remaining;
@@ -1778,7 +1778,8 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
     for (int j = 0; j < counts[idx]; j++) {
       nuvec_s v;
       MakePartVector(&v, (nuvec_s *)a2, f4);
-      FUN_0048e780(idx, a3, &v, f5, f6, 1);
+      ((void (*)(int, int, nuvec_s *, float, float, int))FUN_0048e780)(
+          idx, a3, &v, f5, f6, 1);
     }
   }
 }

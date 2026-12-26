@@ -77,8 +77,8 @@ void FUN_00409230(char *p) {
 
 extern i32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id,
     force_gizmotype_id, grapple_gizmotype_id, techno_gizmotype_id;
-char *FindGameObjectByOwner(char *a, char *skip, i32 c);
-i32 Unk5a7b30(char *obj);
+char *FindGameObjectByOwner(i32 a, char *skip, i32 c);
+i32 Unk5a7b30(struct Unk5a7b30Obj *obj);
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
@@ -303,11 +303,11 @@ static i32 FUN_004098e0(Gizmo004092e0 *gizmo) {
     }
   } else if (gizmo->type_id == grapple_gizmotype_id) {
     void *grapple = gizmo->object;
-    if (FindGameObjectByOwner((char *)grapple, 0, 0) == 0) {
+    if (FindGameObjectByOwner((i32)((char *)grapple), 0, 0) == 0) {
       return 1;
     }
   } else if (gizmo->type_id == techno_gizmotype_id) {
-    if (Unk5a7b30((char *)gizmo->object)) {
+    if (Unk5a7b30((struct Unk5a7b30Obj *)gizmo->object)) {
       return 1;
     }
   }
@@ -326,9 +326,9 @@ struct LEVER_s;
 struct TechnoViewWorld;
 struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
-i32 GizTechno_CanUseTechno(TechnoViewWorld *world, TechnoViewTech *techno);
-i32 GizForce_GameObjUsingForce(char *obj, char *force);
-i32 GizForce_Complete(char *force);
+i32 GizTechno_CanUseTechno(GameObject_s *obj, struct TECHNO_s *techno_);
+i32 GizForce_GameObjUsingForce(GameObject_s *o_, struct GIZFORCE_s *p_);
+i32 GizForce_Complete(struct GIZFORCE_s *force);
 
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
@@ -560,14 +560,17 @@ void FUN_00409a20(char *sys) {
           }
         } else if (set->gizmos[index]->type_id == force_gizmotype_id) {
           char *force = (char *)set->gizmos[index]->object;
-          if (GizForce_GameObjUsingForce((char *)player, force)) {
+          if (GizForce_GameObjUsingForce((GameObject_s *)player,
+                                         (struct GIZFORCE_s *)force)) {
             set->occupied |= 1 << index;
           } else if (GizForce_GameObjUsingForce(
-                         (char *)(struct Object00409a20 *)player2, force)) {
+                         (GameObject_s *)((
+                             char *)(struct Object00409a20 *)player2),
+                         (struct GIZFORCE_s *)force)) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
-          } else if (GizForce_Complete(force)) {
+          } else if (GizForce_Complete((struct GIZFORCE_s *)force)) {
             if (set->trigger_indices[index] != -1) {
               system->assigned_set[set->trigger_indices[index]] = -1;
               system->assigned_trigger[set->trigger_indices[index]] = -1;
@@ -597,8 +600,8 @@ void FUN_00409a20(char *sys) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
-          } else if (FindGameObjectByOwner((char *)grapple, (char *)object,
-                                           0) != 0) {
+          } else if (FindGameObjectByOwner((i32)((char *)grapple),
+                                           (char *)object, 0) != 0) {
             if (set->trigger_indices[index] != -1) {
               system->assigned_set[set->trigger_indices[index]] = -1;
               system->assigned_trigger[set->trigger_indices[index]] = -1;
@@ -714,8 +717,8 @@ void FUN_00409a20(char *sys) {
                   }
                 } else if (set->gizmos[index]->type_id == techno_gizmotype_id) {
                   if (!GizTechno_CanUseTechno(
-                          (TechnoViewWorld *)object,
-                          (TechnoViewTech *)set->gizmos[index]->techno)) {
+                          (GameObject_s *)object,
+                          (struct TECHNO_s *)set->gizmos[index]->techno)) {
                     continue;
                   }
                 }
@@ -751,7 +754,7 @@ void FUN_00409a20(char *sys) {
   }
 }
 
-extern "C" void FUN_004016d1(void *p);
+void FUN_00409230(char *p);
 
 struct FlowBoxData0040a6b0 {
   i32 gizmo_count;
@@ -831,7 +834,7 @@ void FUN_0040a6b0(char *a, char *objs) {
 // FUNCTION: LEGOBATMAN 0x0040a820
 void *FUN_0040a820(void *a, void *b) {
   void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x4b04);
-  FUN_004016d1(p);
+  FUN_00409230((char *)p);
   return p;
 }
 

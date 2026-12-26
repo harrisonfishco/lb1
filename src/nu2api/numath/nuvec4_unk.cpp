@@ -37,12 +37,12 @@ i32 Unk_00691cf0(NUPLANE *plane, NUVEC *s, NUVEC *e, NUVEC *out) {
 // FUNCTION: LEGOBATMAN 0x00691d00
 i32 Unk_00691d00(void) { return 0; }
 
-void NuMtxSetRotateXYZUnk(NUMTX *m, NuAngVecUnk *a);
+void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles);
 void NuMtxScale(NUMTX *m, NUVEC *s);
 
 // FUNCTION: LEGOBATMAN 0x00691d10
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *a) {
-  NuMtxSetRotateXYZUnk(m, (NuAngVecUnk *)a);
+  NuMtxSetRotateXYZUnk((numtx_s *)m, (struct CutAngVec3 *)a);
 }
 
 // FUNCTION: LEGOBATMAN 0x00691d20
@@ -481,7 +481,8 @@ static __declspec(noinline) i32 Unk_006929a0(i32 *a, i32 *b) {
 // Keeps Unk_006929a0 alive and static: it has no direct caller in the exe.
 i32 Unk_InlineUser_006929a0(i32 *a, i32 *b) { return Unk_006929a0(a, b); }
 
-void FUN_00693c70(u32 *key, ShaderMtlDescFilter *filter, i32 c);
+void FUN_00693c70(u32 *out, class ShaderMtlDescFilter *filter_,
+                  i32 pixel_stage);
 
 class ShaderObjectKey {
 public:
@@ -1079,7 +1080,6 @@ public:
   ShaderSlotEntry *Retrieve(nushadermtldesc_s const *desc, numtl_s const *mtl,
                             i32 a, i32 b, char c);
 };
-void FUN_00693c70(u32 *key, ShaderMtlDescFilter *filter, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x00693130
 ShaderSlotEntry *ShaderSlotsRetr::Retrieve(nushadermtldesc_s const *desc,

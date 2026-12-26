@@ -84,7 +84,8 @@ void Obj0065c570::Tick() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0065c5b0
-f32 Unk_0065c5b0(char *obj) {
+f32 Unk_0065c5b0(struct JObj *object) {
+  char *obj = (char *)object;
   char *a = *(char **)(obj + 0x54);
   if ((*(u32 *)(a + 4) & 0x2000) == 0 &&
       (*(u32 *)(*(char **)(a + 0x24) + 0x148) & 0x10000000) == 0)
@@ -111,7 +112,7 @@ i32 Obj0065c5e0::Check() {
   f32 y = f1528 * fa8 + f60;
   f32 d = f220 - x;
   if (d > 0.0f) {
-    f32 s = Unk_0065c5b0((char *)this);
+    f32 s = Unk_0065c5b0((struct JObj *)this);
     y = (y - x) * s;
     y = y + (f64)0.0125f;
     return y < d;
@@ -328,7 +329,8 @@ extern nuvec_s v000;
 extern i32 (*g_unk00967808)(char *obj, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x0065cad0
-i32 FUN_0065cad0(char *obj) {
+i32 FUN_0065cad0(struct JObj *object) {
+  char *obj = (char *)object;
   nuvec_s v;
   if ((*(u8 *)(obj + 0x1fc) & 0x80) != 0 && g_unk00960574 != -1 &&
       *(signed char *)(obj + 0x9db) == g_unk00960574) {
@@ -415,9 +417,10 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
-void FUN_0063a750(char *obj, void *target, f32 a, f32 b);
-void FUN_00439bf0(char *obj, f32 *pos, i32 flag);
-void FUN_004c6fa0(char *obj, i32 flag);
+nuvec_s *FUN_0063a750(struct Unk63a750Obj *attacker,
+                      struct Unk63a750Obj *target, f32 unused, f32 gap);
+void FUN_00439bf0(struct SplashObjView *obj, nuvec_s *pos, i32 flag);
+void FUN_004c6fa0(GameObject_s *obj_, i32 arg);
 struct Opp0065cc60 {
   u32 a, b, c, d;
 };
@@ -492,7 +495,7 @@ void FUN_0065cc60(char *o) {
           *(f32 *)(o + 0x6c) = g_unk00ad1dbc;
         *(u32 *)(o + 0x1310) |= 0x8000;
         O65_DEBRIS(hang ? g_unk009665f0 : g_unk009665f8);
-        FUN_00439bf0(o, (f32 *)(o + 0x80), 1);
+        FUN_00439bf0((struct SplashObjView *)o, (nuvec_s *)(o + 0x80), 1);
         if (g_unk00ad1dc0 != 0 && g_unk00ad1dc0(o) != 0)
           *(u32 *)(o + 0x9e4) |= 0x40000;
       } else {
@@ -550,7 +553,9 @@ void FUN_0065cc60(char *o) {
           }
           if (done) {
             *(u32 *)(o + 0x9e4) = flags | 0x40;
-            FUN_0063a750(o, *(void **)(o + 0x9a8), 0.5f, 0.5f);
+            FUN_0063a750((struct Unk63a750Obj *)o,
+                         (struct Unk63a750Obj *)(*(void **)(o + 0x9a8)), 0.5f,
+                         0.5f);
           }
         }
       } else {
@@ -672,7 +677,7 @@ void FUN_0065cc60(char *o) {
     *(u8 *)(o + 0x9d9) = 0;
     FUN_0065c720((Obj65c720 *)o);
     FastWeaponIn((GameObject_s *)o, 0);
-    FUN_004c6fa0(o, 0);
+    FUN_004c6fa0((GameObject_s *)o, 0);
     if (GameTimer.time_elapsed >= 0.1f) {
       FUN_0065c900((Obj0065c900 *)o);
       if (g_unk00aca588 != 0) {

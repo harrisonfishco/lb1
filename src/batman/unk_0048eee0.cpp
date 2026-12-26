@@ -291,12 +291,12 @@ struct SwOther {
   char pad0[0x61];
   u8 f61;
 };
-extern "C++" i32 SuperWeirdo(void *object);
+i32 SuperWeirdo(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x0048f520
 i32 Unk_ObjectWeirdTest(SwObj *obj, SwOther *other) {
   if (other != 0 && obj != 0) {
-    if (SuperWeirdo(obj) != 0) {
+    if (SuperWeirdo((GameObject_s *)obj) != 0) {
       return 1;
     }
     if (other->f61 == 0 && (obj->inner->f->flags & 1)) {
@@ -375,7 +375,7 @@ struct HatFindWorld {
   char pad0[0x51e4];
   HatFindSys *sys;
 };
-extern "C" i32 Unk_ObjectWeirdTest(void *obj, void *other);
+i32 Unk_ObjectWeirdTest(SwObj *obj, SwOther *other);
 
 // FUNCTION: LEGOBATMAN 0x0048f580
 HatFindPanel *FUN_0048f580(HatFindWorld *world, const char *name) {
@@ -403,7 +403,7 @@ HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
       if (obj != NULL) {
         if ((p->flags & 8) && (p->flags & 4) && !(p->flags & 3) &&
             p->f68 != 2000000.0 &&
-            (!check || Unk_ObjectWeirdTest(obj, p) != 0)) {
+            (!check || Unk_ObjectWeirdTest((SwObj *)obj, (SwOther *)p) != 0)) {
           nuvec_s target;
           ((void (*)(HATMACHINE *, nuvec_s *, i32))Hat_GetAbsTargetPos)(
               (HATMACHINE *)p, &target, 0);

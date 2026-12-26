@@ -224,7 +224,7 @@ i32 getMaxTorpedos(Unk004fc450Obj *obj) {
 
 struct nuvec_s;
 struct nuhspecial_s;
-extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x004fc480
@@ -260,13 +260,13 @@ static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
 extern WORLDINFO_s *WORLD;
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/numtx.h"
-extern "C" int PartDraw_Flickerer(void *);
+i32 PartDraw_Flickerer(PART_s *part);
 extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-extern "C" int GizObstacles_Hit(void *world, void *obstacle, void *position,
-                                void *dir, int a);
-extern int GizTurrets_Hit(void *world, void *turret, void *position, void *dir,
-                          int a);
+i32 GizObstacles_Hit(void *world, struct GIZOBSTACLE_s *obstacle,
+                     nuvec_s *position, i32 player, i32 unk);
+i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
+                   i32 player, i32 damage);
 extern i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                              i32 a, GameObject_s *b, i32 c);
 
@@ -278,10 +278,11 @@ static void FUN_004fc520(void *obj, void *pos, void *dir, u8 type) {
       GizmoBlowupBlowup((GIZMOBLOWUP_s *)obj, 1, 0x0b, 1, 0, 1);
       break;
     case 2:
-      GizTurrets_Hit(WORLD, obj, pos, dir, -1);
+      GizTurrets_Hit(WORLD, (GIZTURRET_s *)obj, (nuvec_s *)pos, (i32)dir, -1);
       break;
     case 3:
-      GizObstacles_Hit(WORLD, obj, pos, dir, -1);
+      GizObstacles_Hit(WORLD, (struct GIZOBSTACLE_s *)obj, (nuvec_s *)pos,
+                       (i32)dir, -1);
       break;
     }
   }
@@ -372,7 +373,6 @@ i8 g_unk009ce592;
 i8 g_unk009ce593;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern Unk004fcca0Obj *Player[8];
-extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 struct TorpObj {
   char pad0[0x50];
@@ -415,7 +415,8 @@ i32 NuAngAdd(i32 a, i32 b);
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
-                                       f32 time, u16 a, u16 b, void *c);
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
 
 // The twin's object is the parameter itself (a local copy changes operand
 // order), but GameObject_s is the shared header's type: view it in place.
@@ -654,8 +655,6 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
 extern NUVEC v000;
 
 void FUN_006858d0(numtx_s *m, i32 angle, NUVEC *axis);
-void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
-                                       f32 time, u16 a, u16 b, void *c);
 
 struct TorpBoltOwner {
   char pad0[0x80];
@@ -1009,8 +1008,8 @@ i32 g_unk00961c3c = -1;
 i32 g_unk00961c40 = -1;
 i32 g_unk00961c44 = -1;
 extern u16 g_unk009364c0, g_unk0093648c, g_unk009364c4, g_unk00936548;
-Unk004fdce0Bolt *Bolt_Add(char *owner, nuvec_s *pos, f32 *mtx, i32 type_id,
-                          u32 hit_flags);
+bolt_s *Bolt_Add(struct BoltObj_s *owner, NUVEC *position, NUMTX *matrix,
+                 i32 type_id, u32 hit_flags);
 void Hint_SetComplete(i32 id);
 
 struct Unk004fdce0Obj {
@@ -1043,21 +1042,28 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
   NuMtxSetRotationYInline(m, angle);
   bolt = 0;
   if (obj->f1600 >= 0) {
-    bolt = Bolt_Add((char *)obj, &pos, m, obj->f1600, 0);
+    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
+                                       (numtx_s *)m, obj->f1600, 0);
   } else if (WORLD != 0 && WORLD->area != 0 &&
              (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
-    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c0c, 0);
+    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
+                                       (numtx_s *)m, g_unk00961c0c, 0);
   } else if (obj->f15b0 == g_unk009364c0) {
-    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c38, 0);
+    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
+                                       (numtx_s *)m, g_unk00961c38, 0);
   } else if (obj->f15b0 == g_unk00936474) {
-    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c3c, 0);
+    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
+                                       (numtx_s *)m, g_unk00961c3c, 0);
   } else if (obj->f15b0 == g_unk0093648c) {
-    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c40, 0);
+    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
+                                       (numtx_s *)m, g_unk00961c40, 0);
   } else if (obj->f15b0 == g_unk009364c4 || obj->f15b0 == g_unk00936548) {
-    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c44, 0);
+    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
+                                       (numtx_s *)m, g_unk00961c44, 0);
   }
   if (bolt == 0) {
-    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c10, 0);
+    bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
+                                       (numtx_s *)m, g_unk00961c10, 0);
   }
   if (bolt != 0) {
     bolt->f0 |= 0x400000000ULL;
@@ -1074,7 +1080,7 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
 
 // FUNCTION: LEGOBATMAN 0x004fdf00
 int Unk_004fdf00(numtx_s *mtx) {
-  int r = PartDraw_Flickerer(mtx);
+  int r = PartDraw_Flickerer((PART_s *)mtx);
   if (r != 0) {
     if (WORLD->lev_objs[0x6e].active != 0) {
       numtx_s tmp = *mtx;
@@ -1151,7 +1157,7 @@ struct Entry004919b0 {
 };
 Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
                                           f32 *out_dist);
-void FUN_005d4220(void);
+void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
 // GLOBAL: LEGOBATMAN 0x009371d0
 extern CHEAT_s g_unk009371d0;
 // GLOBAL: LEGOBATMAN 0x0093e824

@@ -1143,7 +1143,7 @@ void CD3DCore::FUN_0052ac00() {
   }
 }
 
-extern void NuEffectTexDestroy(void *p);
+void NuEffectTexDestroy(struct nueffecttex_s *t_);
 
 #define D3DC_REL(o)                                                            \
   if (*(IUnknown **)((char *)this + o) != 0) {                                 \
@@ -1168,13 +1168,15 @@ void CD3DCore::FUN_0052ada0() {
   D3DC_REL(0x6b8);
   for (int i = 0; i < 4; i++) {
     D3DC_REL(0x6fc + i * 4);
-    NuEffectTexDestroy(*(void **)((char *)this + 0x6ec + i * 4));
+    NuEffectTexDestroy(
+        (struct nueffecttex_s *)(*(void **)((char *)this + 0x6ec + i * 4)));
     *(void **)((char *)this + 0x6ec + i * 4) = 0;
     *(int *)((char *)this + 0x730 + i * 4) = 0;
   }
   *(int *)((char *)this + 0x740) = -1;
   D3DC_REL(0x72c);
-  NuEffectTexDestroy(*(void **)((char *)this + 0x728));
+  NuEffectTexDestroy(
+      (struct nueffecttex_s *)(*(void **)((char *)this + 0x728)));
   *(void **)((char *)this + 0x728) = 0;
 }
 
@@ -2115,7 +2117,7 @@ void CD3DCore::FUN_0052c230() {
 
   for (i = 0; i != 4; i++) {
     D3DC_REL(0x6fc + i * 4);
-    NuEffectTexDestroy(*(void **)(p + 0x6ec + i * 4));
+    NuEffectTexDestroy((nueffecttex_s *)(*(void **)(p + 0x6ec + i * 4)));
     *(void **)(p + 0x6ec + i * 4) = 0;
     *(i32 *)(p + 0x730 + i * 4) = 0;
   }
@@ -2156,7 +2158,7 @@ void CD3DCore::FUN_0052c230() {
   }
 
   D3DC_REL(0x72c);
-  NuEffectTexDestroy(*(void **)(p + 0x728));
+  NuEffectTexDestroy((nueffecttex_s *)(*(void **)(p + 0x728)));
   *(void **)(p + 0x728) = 0;
   if (*(i32 *)(p + 0x744) != 0) {
     void **tex = (void **)Unk006f3990(1, 1, 0xd);
@@ -2547,7 +2549,7 @@ void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters);
 // GLOBAL: LEGOBATMAN 0x009d6970
 extern i32 PCDeviceLastResult;
 
-void FUN_00528eb0(void);
+void FUN_00528eb0(i32 unused);
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 void FUN_00529c90(int mode);

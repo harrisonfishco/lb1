@@ -102,9 +102,9 @@ typedef struct GIZTURRETPROGRESS_s {
   u8 shots[0x40]; // 0x30
 } GIZTURRETPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void GameAnimSet_SetVisibility(void *parts, i32 visible);
+void GameAnimSet_SetVisibility(struct GAMEANIMSET_s *set, i32 visibility);
 i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
@@ -142,12 +142,12 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-void GizmoFileReadGameAnimSet(void *set, void *world,
-                              void (*fn)(TURRETANIMOBJ *, u8), u8 version,
-                              char *type_name, char *name);
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, char *world,
+                             void (*)(struct GAMEANIMOBJ_s *, u8), u8 version,
+                             char *prefix, char *suffix);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
-i32 BoltType_FindIDByName(char *name, void *world);
+i32 BoltType_FindIDByName(char *name, struct BTWorld_s *world);
 
 void FUN_006921e0(numtx_s *m, i32 *a);
 
@@ -222,8 +222,10 @@ i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
   for (i32 i = 0; i < sys->count; i++, turret++) {
     GizTurret_ClearUnk0065fac0(turret);
     EdFileRead(turret->name, 0x10);
-    GizmoFileReadGameAnimSet(turret->parts, world, GizTurret_ReadAnimSetData,
-                             version, "GizTurret", turret->name);
+    ((void (*)(void *, void *, void (*)(TURRETANIMOBJ *, u8), u8, char *,
+               char *))GizmoFileReadGameAnimSet)(
+        turret->parts, world, GizTurret_ReadAnimSetData, version, "GizTurret",
+        turret->name);
     EdFileReadNuVec(&turret->position);
     EdFileReadNuVec(&turret->v30);
     EdFileReadNuVec(&turret->v3c);
@@ -261,7 +263,7 @@ i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
       turret->s128 = EdFileReadShort();
     }
     if (GizmoFileReadName(name))
-      turret->b12d = BoltType_FindIDByName(name, world);
+      turret->b12d = BoltType_FindIDByName(name, (struct BTWorld_s *)world);
     if (GizmoFileReadName(name))
       turret->sfx12a = GetSfxId(name);
     if (GizmoFileReadName(name))
@@ -379,7 +381,7 @@ i32 GizTurret_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
 // FUNCTION: LEGOBATMAN 0x006601c0
 static void GizTurret_SetVisible(GIZTURRET_s *turret, i32 visible) {
   if (turret != NULL) {
-    GameAnimSet_SetVisibility(turret->parts, visible);
+    GameAnimSet_SetVisibility((GAMEANIMSET_s *)turret->parts, visible);
     turret->visible = visible != 0;
   }
 }
@@ -1585,11 +1587,11 @@ struct Unk661d60Player {
   char pad200[0x112c - 0x200];
   Unk661d60Pad *pad;
 };
-extern "C" i32 FUN_005ae160(void);
+i32 qrand(void);
 void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
-void GameAnimSet_SetVisibility(void *set, i32 visibility);
+
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *a, f32 *b,
@@ -1628,14 +1630,14 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
   }
   if ((i8)t[0x12e] <= 0) {
     t[0x12e] = 0;
-    judder = FUN_005ae160() < 0x8000 ? 0.4f : -0.4f;
+    judder = qrand() < 0x8000 ? 0.4f : -0.4f;
     GameCam_Judder(GameCam, judder, 2, NULL);
     NewRumbleAllPlayers(1.0f, 0.0f, 0, 0);
     if (*(u32 *)(t + 0x108) & 0x2000) {
       *(u16 *)(t + 0x13a) |= 0x10;
     } else {
       *(u16 *)(t + 0x13a) |= 0x20;
-      GameAnimSet_SetVisibility(*(void **)(t + 0x18), 0);
+      GameAnimSet_SetVisibility((GAMEANIMSET_s *)(*(void **)(t + 0x18)), 0);
       Unk661d60Set *set = *(Unk661d60Set **)(t + 0x18);
       if (set != NULL) {
         for (object = set->objects; object != NULL; object = object->next) {
@@ -2109,8 +2111,6 @@ extern GIZAIMESSAGESYS_s *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x00967b94
 i32 gizaimessage_gizmotype_id = -1;
 
-void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
-
 // FUNCTION: LEGOBATMAN 0x00663540
 i32 GizAIMessage_GetMaxGizmos(void *world) { return 0x40; }
 
@@ -2218,10 +2218,11 @@ void Unk_InlineUser_gizturret_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-void GizTurrets_Draw(void *world, void *sys, f32 dt);
+void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys);
 void GizTurrets_StoreProgress(void *world, void *sys, void *progress);
-void GizTurrets_Reset(void *world, void *sys, void *progress);
-void *GizTurrets_ReserveBufferSpace(void *world);
+void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
+                      void *progress_pointer);
+void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world);
 i32 GizTurrets_Load(void *world, void *sys);
 void GizTurrets_AddLevelSfx(void *world, void *sys, i32 *sfx_ids,
                             i32 *sfx_count, i32 max_sfx);
@@ -2244,7 +2245,7 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
   addtype.fns.add_gizmos_fn = GizTurrets_AddGizmos;
   addtype.fns.early_update_fn = NULL;
   addtype.fns.late_update_fn = GizTurrets_Update;
-  addtype.fns.draw_fn = GizTurrets_Draw;
+  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))GizTurrets_Draw);
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = GizTurret_GetGizmoName;
   addtype.fns.get_output_fn = GizTurret_GetOutput;
@@ -2262,8 +2263,9 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
   addtype.fns.allocate_progress_data_fn = GizTurrets_AllocateProgressData;
   addtype.fns.clear_progress_fn = GizTurrets_ClearProgress;
   addtype.fns.store_progress_fn = GizTurrets_StoreProgress;
-  addtype.fns.reset_fn = GizTurrets_Reset;
-  addtype.fns.reserve_buffer_space_fn = GizTurrets_ReserveBufferSpace;
+  addtype.fns.reset_fn = ((void (*)(void *, void *, void *))GizTurrets_Reset);
+  addtype.fns.reserve_buffer_space_fn =
+      ((void *(*)(void *))GizTurrets_ReserveBufferSpace);
   addtype.fns.load_fn = GizTurrets_Load;
   addtype.fns.pre_load_fn = NULL;
   addtype.fns.post_load_fn = GizTurrets_PostLoad;

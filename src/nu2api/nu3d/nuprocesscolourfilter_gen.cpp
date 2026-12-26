@@ -24,11 +24,11 @@ extern "C" void PCDeviceSetPixelShader(void *shader);
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
-void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
+void PCGraphicsEffectTextureSetFilterFields(struct nueffecttex_s *tex,
                                             i32 first, i32 second, i32 third);
-void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
-                                          u32 low, u32 high);
-void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+void PCGraphicsEffectTextureSetLowNibbles(struct nueffecttex_s *tex, u32 low,
+                                          u32 high);
+void PCGraphicsEffectTextureSetWrapFields(struct nueffecttex_s *tex, i32 first,
                                           i32 second);
 void FUN_006f49e0(i32 mode);
 void FUN_006e84a0();
@@ -225,14 +225,15 @@ void NuProcessColourFilterGen::render() {
   Nu3dSetShaders((Unk006fe540Shaders *)program);
   PCDeviceSetPixelShaderConstantsF(0xa0, constants, 1);
   PCDeviceSetPixelShaderConstantsF(0xa1, constants + 4, 1);
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)scene, 2, 2, 1);
-  PCGraphicsEffectTextureSetLowNibbles(scene, 0, 2);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)scene, 2, 2);
+  PCGraphicsEffectTextureSetFilterFields((struct nueffecttex_s *)scene, 2, 2,
+                                         1);
+  PCGraphicsEffectTextureSetLowNibbles((struct nueffecttex_s *)scene, 0, 2);
+  PCGraphicsEffectTextureSetWrapFields((struct nueffecttex_s *)scene, 2, 2);
   BindEffectTexture(scene, 0);
   if (texture != 0) {
-    PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)texture, 2, 2,
-                                           1);
-    PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)texture, 2, 2);
+    PCGraphicsEffectTextureSetFilterFields((struct nueffecttex_s *)texture, 2,
+                                           2, 1);
+    PCGraphicsEffectTextureSetWrapFields((struct nueffecttex_s *)texture, 2, 2);
     BindEffectTexture(texture, 1);
   }
   FUN_006f49e0(mode);

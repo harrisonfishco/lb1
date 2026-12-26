@@ -206,7 +206,7 @@ void CharScenes_LevelLoad(CSWORLD *world) {
 
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 i32 NuSpecialDrawAt(NUHSPECIAL *sp, struct numtx_s *mtx);
-extern "C" void NuGScnRemove(NUGSCN *scene);
+void NuGScnRemove(nugscn_s *obj_);
 
 struct CharSysView {
   char pad0[0x10];
@@ -238,7 +238,8 @@ void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
 
 // from saga legoapi/characters/core/characters.cpp
 // FUNCTION: LEGOBATMAN 0x0061f4f0
-NUHSPECIAL *CharScene_FindHSpecial(CSWORLD *world, i32 id) {
+NUHSPECIAL *CharScene_FindHSpecial(struct WORLDINFO_s *world_, i32 id) {
+  CSWORLD *world = (CSWORLD *)world_;
   NUHSPECIAL *special;
   if (CharScene_Area != NULL && CharScene_Area[id].scene != NULL) {
     special = &CharScene_Area[id].special;
@@ -257,7 +258,7 @@ NUHSPECIAL *CharScene_FindHSpecial(CSWORLD *world, i32 id) {
 // FUNCTION: LEGOBATMAN 0x0061f540
 void CharScene_Draw(CSWORLD *world, i32 id, struct numtx_s *mtx,
                     struct numtx_s *reflection_mtx) {
-  NUHSPECIAL *special = CharScene_FindHSpecial(world, id);
+  NUHSPECIAL *special = CharScene_FindHSpecial((struct WORLDINFO_s *)world, id);
   if (special != NULL) {
     if (mtx != NULL)
       NuSpecialDrawAt(special, mtx);

@@ -384,4 +384,4 @@ void Unk_InlineUser_hubareainfo_unk(f32 *v, f32 a, i32 i) {
 void Unk_006186f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00618700
-void Unk_00618700(void) {}
+void Unk_00618700(char *name, char *unused2, char *unused3) {}

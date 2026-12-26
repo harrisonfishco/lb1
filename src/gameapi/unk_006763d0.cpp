@@ -442,7 +442,7 @@ struct Unk0062bf50;
 struct Unk0062c450Obj;
 struct Unk0062c450Target;
 struct Unk5f10f0View;
-bool IsUnk0062bf50Clear(Unk0062bf50 *p);
+bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 Unk0062c450Target *FUN_0062c450(Unk0062c450Obj *o);
 i64 GetUnk5f10f0(GameObject_s *p);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);

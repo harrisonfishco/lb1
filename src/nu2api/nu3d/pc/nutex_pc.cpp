@@ -44,15 +44,15 @@ static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
 static f32 NuVecMagSqrInline(f32 *v);
 
 // d3dCalls.cpp / d3dApiCalls.cpp wrappers (batman/), not yet named.
-extern "C" void NudxFw_D3DBeginCriticalSection();
-extern "C" void NudxFw_D3DEndCriticalSection();
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 extern "C" void d3dxCreateTextureFromFileInMemory(int a, int b,
                                                   IDirect3DTexture9 **out);
-extern "C" void D3DUnk005314d0(IDirect3DTexture9 **tex);
-extern "C" void D3DUnk00531110(D3DVIEWPORT9 *vp);
-extern "C" void D3DUnk00531060(void *p);
-extern "C" void D3DUnk00530bf0(void *p);
-extern "C" void NuUnk0069ca10(float f);
+extern "C" void PCDeviceReleaseTexture(IDirect3DTexture9 **tex);
+extern "C" void NuVpSubmit(D3DVIEWPORT9 *vp);
+extern "C" void PCDeviceSetVertexShader(void *p);
+extern "C" void PCDeviceSetPixelShader(void *p);
+extern "C" void NuShaderObjectBaseSetWaterSpeed(float f);
 
 struct NuTex {
   int width;
@@ -586,16 +586,17 @@ typedef struct Unk_006e4970_s {
 i32 Unk_006e4970(Unk_006e4970_t *p) { return p->value; }
 
 // FUNCTION: LEGOBATMAN 0x006e4980
-void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
-                                          u32 low, u32 high) {
+void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, u32 low,
+                                          u32 high) {
+  UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)tex;
   texture->flags =
       (texture->flags & 0xffffff00) | ((high & 0xf) << 4) | (low & 0xf);
 }
 
 // from saga-pc nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e49b0
-void PCGraphicsEffectTextureSetSamplerExtra(UnkGraphicsRenderTexture *texture,
-                                            i32 value) {
+void PCGraphicsEffectTextureSetSamplerExtra(nueffecttex_s *tex, i32 value) {
+  UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)tex;
   texture->sampler_extra = (u32)value;
 }
 
@@ -608,8 +609,9 @@ struct UnkRenderTexFilter {
 };
 
 // FUNCTION: LEGOBATMAN 0x006e49c0
-void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
-                                            i32 first, i32 second, i32 third) {
+void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 first,
+                                            i32 second, i32 third) {
+  UnkRenderTexFilter *texture = (UnkRenderTexFilter *)tex;
   texture->min_filter = PCGraphicsFilterMode(first);
   texture->mag_filter = PCGraphicsFilterMode(second);
   texture->mip_filter = PCGraphicsFilterMode(third);
@@ -629,8 +631,9 @@ void PCGraphicsTextureSetAddressU(UnkRenderTexWrap *texture, i32 mode) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e4b90
-void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first,
                                           i32 second) {
+  UnkRenderTexWrap *texture = (UnkRenderTexWrap *)tex;
   texture->address_u = PCGraphicsAddressMode(first);
   texture->address_v = PCGraphicsAddressMode(second);
 }
@@ -736,7 +739,7 @@ struct Unk6e5060Src {
   IDirect3DTexture9 *d3dtex;
 };
 struct NuTexUnk006e6880Tex;
-NuTexUnk006e6880Tex *NuTextureGetDimensions(i32 tex_id);
+struct nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
 extern i32 g_menuMultisampleMode;
 extern i32 g_menuMultisampleLevels[5];
@@ -814,7 +817,9 @@ void Unk_006e5050(void) {}
 // FUNCTION: LEGOBATMAN 0x006e5060
 void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
   IDirect3DTexture9 *tex =
-      ((Unk6e5060Src *)NuTextureGetDimensions(tex_id))->d3dtex;
+      ((Unk6e5060Src *)((NuTexUnk006e6880Tex * (*)(i32))
+                            NuTextureGetDimensions)(tex_id))
+          ->d3dtex;
   out->tex = tex;
   if (tex == 0) {
     memset(out, 0, 0x38);
@@ -1641,7 +1646,7 @@ void Unk_006e5f40(void) {}
 void Unk_006e5f50(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e5f60
-void Unk_006e5f60(void) {}
+void Unk_006e5f60(i32 unused1, u8 unused2) {}
 
 // FUNCTION: LEGOBATMAN 0x006e5f70
 void Unk_006e5f70(void) {}
@@ -1659,7 +1664,7 @@ void Unk_006e5fa0(void) {}
 void Unk_006e5fb0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e5fc0
-void Unk_006e5fc0(void) {}
+void Unk_006e5fc0(void *p) {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
@@ -1713,7 +1718,7 @@ void Unk_006e6040(void) {}
 void Unk_006e6050(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e6060
-int NuTexRead(char *path, Unk6e6060Tex **cursor) {
+int NuTexRead(char *path, Unk6e6060Tex **cursor, void *buf_end) {
   char buf[0x400];
   if (*path == 0) {
     return 0;
@@ -1741,7 +1746,8 @@ int NuTexRead(char *path, Unk6e6060Tex **cursor) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e6170
-void NuTexCreatePS(NuTex *tex) {
+void NuTexCreatePS(nunativetex_s *tex_) {
+  NuTex *tex = (NuTex *)tex_;
   D3DSURFACE_DESC desc;
   if (tex && tex->unk74 && tex->unk78) {
     NudxFw_D3DBeginCriticalSection();
@@ -1757,10 +1763,11 @@ void NuTexCreatePS(NuTex *tex) {
 void Unk_006e61d0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e61e0
-void NuTexDestroyPS(NuTex *tex) {
+void NuTexDestroyPS(nunativetex_s *tex_) {
+  NuTex *tex = (NuTex *)tex_;
   if (tex && tex->unk74 && tex->unk78) {
     NudxFw_D3DBeginCriticalSection();
-    D3DUnk005314d0(&tex->d3dtex);
+    PCDeviceReleaseTexture(&tex->d3dtex);
     NudxFw_D3DEndCriticalSection();
   }
 }
@@ -1777,8 +1784,10 @@ int NuTexUnk006e6230(i32 unused) { return -1; }
 // FUNCTION: LEGOBATMAN 0x006e6240
 void NuTexUnk006e6240(i32 unused) {}
 
-extern "C" void D3DUnk00531410(const char *path, IDirect3DBaseTexture9 **out);
-extern "C" void D3DUnk00531230(const char *path, IDirect3DTexture9 **out);
+extern "C" void PCDeviceLoadFileUnk(const char *path,
+                                    IDirect3DBaseTexture9 **out);
+extern "C" void PCDeviceLoadFileLockedUnk(const char *path,
+                                          IDirect3DTexture9 **out);
 
 // GLOBAL: LEGOBATMAN 0x029dcbbc
 IDirect3DBaseTexture9 *g_LegoEnvTexture;
@@ -1802,15 +1811,19 @@ i32 Unk_006e6280(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e6290
 void NuTexInitExPS() {
-  D3DUnk00531410("pc\\stuff\\LegoCubeMap.dds", &g_LegoEnvTexture);
-  D3DUnk00531410("pc\\stuff\\PhongMap.dds", &g_PhongEnvTexture);
-  D3DUnk00531230("c:\\cutviewer\\permTexture2d.dds", &g_permTexture2d);
+  PCDeviceLoadFileUnk("pc\\stuff\\LegoCubeMap.dds", &g_LegoEnvTexture);
+  PCDeviceLoadFileUnk("pc\\stuff\\PhongMap.dds", &g_PhongEnvTexture);
+  PCDeviceLoadFileLockedUnk("c:\\cutviewer\\permTexture2d.dds",
+                            &g_permTexture2d);
   if (g_permTexture2d == 0) {
-    D3DUnk00531230("c:\\_PC GSCs\\permTexture2d.dds", &g_permTexture2d);
+    PCDeviceLoadFileLockedUnk("c:\\_PC GSCs\\permTexture2d.dds",
+                              &g_permTexture2d);
   }
-  D3DUnk00531230("c:\\cutviewer\\permGradTexture.dds", &g_permGradTexture);
+  PCDeviceLoadFileLockedUnk("c:\\cutviewer\\permGradTexture.dds",
+                            &g_permGradTexture);
   if (g_permGradTexture == 0) {
-    D3DUnk00531230("c:\\_PC GSCs\\permGradTexture.dds", &g_permGradTexture);
+    PCDeviceLoadFileLockedUnk("c:\\_PC GSCs\\permGradTexture.dds",
+                              &g_permGradTexture);
   }
 }
 
@@ -2082,7 +2095,6 @@ struct NuTexUnk006e6880Tex {
   char pad0[0x7c];
   IDirect3DTexture9 *d3dtex;
 };
-NuTexUnk006e6880Tex *NuTextureGetDimensions(i32 tex_id);
 
 static inline void *Alloc(u32 *p, i32 size) {
   void *r = (void *)((*p + 0x7f) & ~0x7f);
@@ -2094,7 +2106,8 @@ static inline void *Alloc(u32 *p, i32 size) {
 u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
                      i32 mode) {
   u32 ret = 0;
-  IDirect3DTexture9 *tex = NuTextureGetDimensions(tex_id)->d3dtex;
+  IDirect3DTexture9 *tex =
+      ((NuTexUnk006e6880Tex * (*)(i32)) NuTextureGetDimensions)(tex_id)->d3dtex;
   D3DLOCKED_RECT lr;
   tex->LockRect(0, &lr, 0, 0x10);
   switch (mode) {
@@ -2393,7 +2406,7 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
 void Unk_006e6f90(void) { Unk_006e40e0(); }
 
 // FUNCTION: LEGOBATMAN 0x006e6fa0
-void NuTexUnk006e6fa0(float f) { NuUnk0069ca10(f); }
+void NuTexUnk006e6fa0(float f) { NuShaderObjectBaseSetWaterSpeed(f); }
 
 // FUNCTION: LEGOBATMAN 0x006e6fb0
 void Unk_006e6fb0(void) {}
@@ -2435,16 +2448,16 @@ void Unk_InlineUser_006e7000(u32 reg, i32 floats, const f32 *data) {
 static void FUN_006e7020(void **pair) {
   if (pair) {
     if (g_nutex_029dcbec != pair[0]) {
-      D3DUnk00531060(pair[0]);
+      PCDeviceSetVertexShader(pair[0]);
       g_nutex_029dcbec = pair[0];
     }
     if (g_nutex_029dcbf0 != pair[1]) {
-      D3DUnk00530bf0(pair[1]);
+      PCDeviceSetPixelShader(pair[1]);
       g_nutex_029dcbf0 = pair[1];
     }
   } else {
-    D3DUnk00531060(0);
-    D3DUnk00530bf0(0);
+    PCDeviceSetVertexShader(0);
+    PCDeviceSetPixelShader(0);
     g_nutex_029dcbec = 0;
     g_nutex_029dcbf0 = 0;
   }
@@ -2530,7 +2543,7 @@ void NuTexSetViewport(int x, int y, int w, int h) {
   g_nutex_viewport.Height = h;
   g_nutex_viewport.MinZ = 0.0f;
   g_nutex_viewport.MaxZ = 1.0f;
-  D3DUnk00531110(&g_nutex_viewport);
+  NuVpSubmit(&g_nutex_viewport);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e7250
@@ -3326,7 +3339,9 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
     }
     {
       D3DLOCKED_RECT locked;
-      IDirect3DTexture9 *resource = NuTextureGetDimensions(texture_id)->d3dtex;
+      IDirect3DTexture9 *resource =
+          ((NuTexUnk006e6880Tex * (*)(i32)) NuTextureGetDimensions)(texture_id)
+              ->d3dtex;
       if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
         u8 *source = bitmap->data;
         i32 row_size = bitmap->width * 4;
@@ -3336,7 +3351,9 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
           destination += locked.Pitch;
           source += row_size;
         }
-        resource = NuTextureGetDimensions(texture_id)->d3dtex;
+        resource = ((NuTexUnk006e6880Tex * (*)(i32))
+                        NuTextureGetDimensions)(texture_id)
+                       ->d3dtex;
         resource->UnlockRect(0);
       }
     }

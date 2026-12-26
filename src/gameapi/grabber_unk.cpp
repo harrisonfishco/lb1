@@ -687,8 +687,9 @@ extern f32 g_unk00962c44;
 static f32 g_unk00962db0 = 0.5f;
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
-Unk601750Hit *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist,
-                               i32 filter, u32 mask, void *only);
+struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *list, nuvec_s *pos,
+                                      f32 *out_dist, i32 filter, u32 mask,
+                                      struct Unk66e8b0Ent *only);
 extern "C++" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x00601750
@@ -708,8 +709,9 @@ void PartMove_Grabber(Unk601750Obj *obj, f32 dt) {
   f32 ground = GameShadow(0, pos, 1.0f, 0);
   nuvec_s probe2 = *pos;
   probe2.y = ground;
-  Unk601750Hit *hit = Plug_FindNearest(world->plug_sys, &probe2, &dist, 1,
-                                       *(u16 *)(info + 0xaa), 0);
+  Unk601750Hit *hit = (Unk601750Hit *)Plug_FindNearest(
+      (struct Unk66e8b0List *)world->plug_sys, &probe2, &dist, 1,
+      *(u16 *)(info + 0xaa), 0);
   if (hit != 0) {
     if (dist < hit->f40 * hit->f40 * g_unk00962c44) {
       obj->vel.x += (hit->x10 - pos->x) * g_unk00962db0 * dt;
@@ -749,8 +751,9 @@ void PartImpact_Grabber(PART_s *part) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   nuvec_s *position = &((GrabberPart *)part)->position;
   f32 dist;
-  Unk601750Hit *hit = Plug_FindNearest(world->plug_sys, position, &dist, 1,
-                                       blowup->plug_mask, 0);
+  Unk601750Hit *hit = (Unk601750Hit *)Plug_FindNearest(
+      (struct Unk66e8b0List *)world->plug_sys, position, &dist, 1,
+      blowup->plug_mask, 0);
   if (hit != 0 && dist < hit->f40 * hit->f40 * g_unk00962c44) {
     Plug_Plug((Unk66ebf0 *)hit, 0, blowup->plug_mask);
     *(i32 *)((u8 *)hit + 0x28) =
@@ -1006,7 +1009,8 @@ static __forceinline nuvec_s *Grabber_GetGrabPos(GRV *g) {
 
 void rtlResetEx(char *o, i32 flag);
 void FUN_0058c440(char *obj);
-void rtlApplySetScale(void *a, void *b, void *c, i32 d, i32 e, f32 f, i32 g);
+void rtlApplySetScale(void *a, struct RtlSrchView *p, void *c, i32 d, void *e,
+                      f32 f, i32 g);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
@@ -1056,7 +1060,8 @@ void Grabber_Draw(WORLDINFO_s *world) {
   if (g->model != 0) {
     grab_position = (nuvec_s *)Grabber_GetGrabPos(g);
     rtlResetEx((char *)&lights, 1);
-    rtlApplySetScale(WORLD->rtl_set, &lights, grab_position, 0, -1, 1.0f, 0);
+    ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
+        WORLD->rtl_set, &lights, grab_position, 0, -1, 1.0f, 0);
     FUN_0058c440((char *)&lights);
   } else if (!NuSpecialGetVisibilityFn(&g->special)) {
     return;
@@ -1368,9 +1373,9 @@ struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
-void FUN_006014c0(void);
-void FUN_00601630(void);
-void FUN_006018d0(void);
+void PartStop_Grabber(Unk6014c0Part *part);
+void PartKill_Grabber(PART_s *part_in, i32 unused);
+void PartImpact_Grabber(PART_s *part);
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *params);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
@@ -1426,20 +1431,20 @@ void Grabber_Drop(GRD *grabber, nuvec_s *previous) {
     if (grabber->flags & 0x40) {
       params.flags = 0x291;
       params.fade_time = 10.0f;
-      params.fn50 = (void *)FUN_006014c0;
+      params.fn50 = (void *)PartStop_Grabber;
     } else {
       params.flags = 0x311;
       if (grabber->flags & 0x100) {
         params.fade_time = 10.0f;
-        params.fn50 = (void *)FUN_006014c0;
+        params.fn50 = (void *)PartStop_Grabber;
       } else {
         params.fade_time = 3.0f;
-        params.fn44 = (void *)FUN_00601630;
+        params.fn44 = (void *)PartKill_Grabber;
       }
     }
     if ((grabber->flags & 0x80)) {
       params.fn34 = (void *)PartMove_Grabber;
-      params.fn3c = (void *)FUN_006018d0;
+      params.fn3c = (void *)PartImpact_Grabber;
     }
     params.time_step = FRAMETIME;
     part = (GRDPart *)AddPart((AddPartParams *)&params);
@@ -1491,24 +1496,25 @@ struct CHARACTERMODEL_s;
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 u16 GamePad_InputAngle(GameObject_s *object, struct GAMEPAD_s *pad);
-i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
+i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
                         GameObject_s **operator_object);
 i32 Cheat_PowerUpActive(i32 index);
 int qrand(void);
 void ConstantRumble(GameObject_s *object, float strength, float phase);
 void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 void NuMtxPreRotateY(numtx_s *m, i32 a);
-void NuSpecialSetDrawMtx(void *special, void *matrix);
+void NuSpecialSetDrawMtx(nuhspecial_s *special_, numtx_s *mtx);
 void NuSpecialUpdate(nuhspecial_s *special);
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
-void UpdateAnimPacket(void *model, ANIMPACKET_s *packet, f32 frame_step,
-                      f32 movement_speed, f32 blend_step,
-                      f32 backwards_multiplier);
-GRVPickupSys *GetGizmoPickupSys();
-GRVPickup *GizmoPickup_InBox(void *area, i32 player, f32 *centre, f32 *half);
+void UpdateAnimPacket(struct CHARACTER_MODEL_LAYERS *model,
+                      ANIMPACKET_s *packet, f32 frame_step, f32 movement_speed,
+                      f32 blend_step, f32 backwards_multiplier);
+struct GIZMOPICKUPSYS_s *GetGizmoPickupSys(void);
+struct GRVPickup *GizmoPickup_InBox(struct Pk635180Area *area, i32 player,
+                                    f32 *centre, f32 *half);
 i32 IsGrabbable(GameObject_s *object);
 GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     u32 required_flags, f32 radius,
@@ -1615,8 +1621,7 @@ void Grabber_Update(GRVWorld *world) {
       control->yaw58 = SeekRot(control->yaw58, grabber->start_ang, 1.0f);
     }
   } else {
-    Techno_FindOperator(&grabber->special, (Unk_GameObject112c **)&pad,
-                        &control);
+    Techno_FindOperator(&grabber->special, (GAMEPAD_s **)&pad, &control);
     if (pad == NULL) {
       grabber->bits.held = 0;
     }
@@ -1766,17 +1771,19 @@ void Grabber_Update(GRVWorld *world) {
     high.y = position->y + 0.5f;
     low.z = position->z - 0.5f;
     high.z = position->z + 0.5f;
-    pickup =
-        GizmoPickup_InBox(world, GetGizmoPickupSys()->type, &low.x, &high.x);
+    pickup = GizmoPickup_InBox(
+        (struct Pk635180Area *)world,
+        ((GRVPickupSys * (*)()) GetGizmoPickupSys)()->type, &low.x, &high.x);
     if (pickup != NULL) {
       pickup->flags = (pickup->flags & 0xfff9) | 8;
       if ((pickup->flags & 0x40) != 0) {
-        type = GetGizmoPickupSys()->alternate_type;
+        type = ((GRVPickupSys * (*)()) GetGizmoPickupSys)()->alternate_type;
       } else {
-        type = GetGizmoPickupSys()->type;
+        type = ((GRVPickupSys * (*)()) GetGizmoPickupSys)()->type;
       }
       if (type != -1) {
-        GetGizmoPickupSys()->types[type].collect(world, pickup, -1, control, 1);
+        ((GRVPickupSys * (*)()) GetGizmoPickupSys)()->types[type].collect(
+            world, pickup, -1, control, 1);
       }
       NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
       Hint_SetComplete(g_unk00960dd8);
@@ -1972,8 +1979,9 @@ void Grabber_Update(GRVWorld *world) {
       grabber->requested_animation = g_unk00961a54;
       break;
     }
-    UpdateAnimPacket(grabber->model, (ANIMPACKET_s *)grabber->anim,
-                     FRAMETIME * 30.0f, grabber->speed, FRAMETIME, 0.0f);
+    UpdateAnimPacket((struct CHARACTER_MODEL_LAYERS *)grabber->model,
+                     (ANIMPACKET_s *)grabber->anim, FRAMETIME * 30.0f,
+                     grabber->speed, FRAMETIME, 0.0f);
   }
   if (grabber->victim != NULL) {
     grabber->victim->ctx_timer += FRAMETIME;

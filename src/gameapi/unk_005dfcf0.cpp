@@ -953,7 +953,7 @@ extern u32 g_unk009623b4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
-void FUN_005cf760(void *obj, i32 a, i32 b);
+void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
@@ -964,8 +964,9 @@ struct GAMEPAD_s;
 u16 GamePad_InputAngle(GameObject_s *obj, GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 a, u16 b);
 extern "C" f32 NuFsqrt(f32 f);
-i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
-                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 
@@ -1104,7 +1105,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
     i32 held = 0;
     if (ledge->active && ledge->visible) {
       if (g_unk0095f728 & obj->pad->pressed) {
-        FUN_005cf760(obj, 0, -1);
+        FUN_005cf760((char *)obj, 0, -1);
         obj->flags1310 |= 0x8000;
         obj->velocity.x = 0.0f;
         obj->velocity.z = 0.0f;
@@ -1371,10 +1372,11 @@ struct Unk5e2220Entry {
 struct Unk5e2220Table;
 struct Unk5e22c0;
 typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
-Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
-                             u8 b, Unk5e2220Cb cb);
-Unk5e2220Entry *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b,
-                                             i32 c, u8 d);
+struct Ai445Entry *
+FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
+             i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
+struct AIPATHCNXHELPER_s *
+AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 // GLOBAL: LEGOBATMAN 0x00961664
@@ -1413,8 +1415,9 @@ void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
       if (hit != 0 && RotDiff(link->angle12, (u16)angle) < 0)
         mode = 1;
     }
-    e = FUN_005e2220(world->tbl4784, 0, (i32)link, id, g_unk00961664, 0);
-    if (e != 0 || (e = AIPathCnxHelperSys_AddHelper(
+    e = (Unk5e2220Entry *)FUN_005e2220(world->tbl4784, 0, (i32)link, id,
+                                       g_unk00961664, 0);
+    if (e != 0 || (e = (Unk5e2220Entry *)AIPathCnxHelperSys_AddHelper(
                        world->tbl4784, (i32)link, id, a, g_unk00961664)) != 0) {
       e->b0e = (u8)mode;
       e->f4 = a;

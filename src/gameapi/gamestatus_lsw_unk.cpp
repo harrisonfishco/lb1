@@ -56,7 +56,8 @@ void Unk_InlineUser_0064c580(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0064c5a0
-char *SetDrawGoldBrick(char *o, i32 unused) {
+char *SetDrawGoldBrick(struct STATUSPACKET_s *packet, i32 unused) {
+  char *o = (char *)packet;
   i32 i = *(signed char *)(o + 0xc6);
   if (*(char *)(o + i + 0xfe) != 0) {
     o = *(char **)(o + 0x138);
@@ -83,7 +84,7 @@ f32 NuQFntHeight(VUFNT *font);
 f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
 void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
-void Text3DStringEncode(void *text, u16 *out);
+void Text3DStringEncode(char *source, u16 *destination);
 extern u8 g_unk00ad1a18[];
 extern vufnt_s *QFont3DZ;
 f32 g_unk00966b6c = 350.0f;
@@ -122,7 +123,7 @@ void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
   NuQFntSetCoordinateSystem(4);
   NuQFntSetColour(QFont3DZ, c);
   NuQFntSetScale(QFont3DZ, scale, scale);
-  Text3DStringEncode(text, encoded);
+  Text3DStringEncode((char *)text, encoded);
   switch (mode) {
   case 2:
     NuQFntMove(QFont3DZ, 0.0f, (f32)(-NuQFntHeight(QFont3DZ) * 0.5), 0.0f);
@@ -167,7 +168,7 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
   NuQFntSetColour(QFont3DZ, colour);
   NuQFntSetScale(QFont3DZ, scale, scale);
   sprintf(text, "%i/%i", current, total);
-  Text3DStringEncode(text, encoded);
+  Text3DStringEncode((char *)text, encoded);
   full_width = NuQFntPrintLenW(QFont3DZ, encoded);
   height = NuQFntHeight(QFont3DZ);
   NuQFntMove(QFont3DZ, (f32)(-full_width * 0.5), (f32)(-height * 0.5), 0.0f);
@@ -185,14 +186,14 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
     f64 half_full_width;
     f64 current_center;
     sprintf(text, "/%i", total);
-    Text3DStringEncode(text, encoded);
+    Text3DStringEncode((char *)text, encoded);
     half_full_width = full_width * 0.5;
     f32 suffix_x = (f32)((full_width - NuQFntPrintLenW(QFont3DZ, encoded)) -
                          half_full_width);
     NuQFntMove(QFont3DZ, suffix_x, (f32)(-NuQFntHeight(QFont3DZ) * 0.5), 0.0f);
     NuQFntPrintW(QFont3DZ, encoded);
     sprintf(text, "%i", current);
-    Text3DStringEncode(text, encoded);
+    Text3DStringEncode((char *)text, encoded);
     f32 current_width = NuQFntPrintLenW(QFont3DZ, encoded);
     NuQFntSetScale(QFont3DZ, large_scale, large_scale);
     current_center = (f64)current_width * 0.5 - half_full_width;
@@ -208,7 +209,7 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
                0.0f);
     NuQFntPrintW(QFont3DZ, encoded);
   } else {
-    Text3DStringEncode(text, encoded);
+    Text3DStringEncode((char *)text, encoded);
     NuQFntPrintW(QFont3DZ, encoded);
   }
   NuQFntPopPrintMode();
@@ -425,7 +426,7 @@ i32 g_unk00ad12a8;
 extern double g_unk00850fd8;
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
 i32 FUN_0073c990(f32 v);
-void NuPadSetMotors(void *pad, i32 a, i32 b);
+void NuPadSetMotors(int *slot);
 
 // FUNCTION: LEGOBATMAN 0x0064cf80
 void Unk_UpdateAllRumble() {
@@ -440,10 +441,12 @@ void Unk_UpdateAllRumble() {
       } else {
         motor1 = 0;
       }
-      NuPadSetMotors(GamePad[player].bound_pad,
-                     packet->f3 > 0.0f || packet->b > 0, motor1);
+      ((void (*)(void *, i32, i32))NuPadSetMotors)(
+          GamePad[player].bound_pad, packet->f3 > 0.0f || packet->b > 0,
+          motor1);
     } else {
-      NuPadSetMotors(GamePad[player].bound_pad, 0, 0);
+      ((void (*)(void *, i32, i32))NuPadSetMotors)(GamePad[player].bound_pad, 0,
+                                                   0);
     }
   }
 }
@@ -1532,7 +1535,7 @@ struct Collection00434630;
 extern Collection00434630 g_unk00ad0bd8;
 extern u16 g_unk00ad0bde;
 extern i32 g_unk00ab08d0;
-i32 EpisodeObjMatchesFirst(void *a);
+i32 EpisodeObjMatchesFirst(struct EpisodeCheckObj *obj);
 struct CollectEntry_s;
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 void AddToCompletionPoints(u32 points);
@@ -1604,17 +1607,17 @@ struct PART_s;
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *part);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
-extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void FUN_0063e140(f32 intensity);
 void FUN_0064eea0(void *message);
-void GameMsg_DrawAdjustNewPos_CoinToTotal(void);
-void EndScoreMessage(void);
+void GameMsg_DrawAdjustNewPos_CoinToTotal(struct Unk00636060Msg *msg);
+void EndScoreMessage(struct Unk48bf70Msg *message);
 
 // FUNCTION: LEGOBATMAN 0x0064eea0
 void FUN_0064eea0(void *message) {
   NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
-  AddGameDebris(*(void **)((char *)WORLD + 0x138), g_unk00966618,
-                (NUVEC *)((char *)message + 0x7c));
+  AddGameDebris((APIDEBRISSYS_s *)(*(void **)((char *)WORLD + 0x138)),
+                g_unk00966618, (nuvec_s *)((char *)message + 0x7c));
 }
 
 // FUNCTION: LEGOBATMAN 0x0064ef10
@@ -1684,8 +1687,9 @@ void FUN_0064ef10(i32 count, i32 id) {
       AddGameMsg(&message);
       if (delay == 0.0f) {
         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
-        AddGameDebris(((StatusWorldObjects64 *)WORLD)->debris, g_unk00966618,
-                      &position);
+        AddGameDebris(
+            (APIDEBRISSYS_s *)(((StatusWorldObjects64 *)WORLD)->debris),
+            g_unk00966618, (nuvec_s *)&position);
       }
       delay = (f64)delay + (f64)0.1f;
     }
@@ -1711,7 +1715,7 @@ int FUN_0064f380(u8 *p) {
       }
       if (k == n) {
         if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 1) == 0 ||
-            EpisodeObjMatchesFirst(p) != 0) {
+            EpisodeObjMatchesFirst((struct EpisodeCheckObj *)p) != 0) {
           i32 idx = InCollectList_Index(
               id, (CollectEntry_s *)(*(Unk0064f380Entry **)&g_unk00ad0bd8),
               g_unk00ad0bde);
@@ -2063,7 +2067,7 @@ extern i32 g_unk0096030c;
 i32 g_unk00ad1a10;
 float NuFmod(float a, float b);
 void NuRndrEndScene(void);
-extern "C" void NuRndrBeginScene(i32 hint);
+i32 NuRndrBeginScene(i32);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);

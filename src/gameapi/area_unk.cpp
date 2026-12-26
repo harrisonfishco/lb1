@@ -35,7 +35,7 @@ typedef struct nugscn_s NUGSCN;
 void NuGScnRemove(NUGSCN *scene);
 i32 Customiser_GetUnk00acacf4(void);
 void CustomiserFlushMaterials(i32 a);
-void FUN_00612c20(i32 a);
+void FUN_00612c20(struct CustOwner00612c20 *owner);
 void IconScenes_Dump(void);
 void CharScenes_AreaDump(void);
 void APIDumpCharacterModels(i32 mode);
@@ -299,8 +299,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
 struct Obj005dfb50;
 i32 CannotKill(Obj005dfb50 *obj);
-i32 Player_HasInvincibility(GameObject_s *object);
-i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
+extern "C" i32 Player_HasInvincibility(GameObject_s *object);
+i32 GizmoBlowUp_Hit(GameObject_s *obj, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
                     i32 as_bolt, u8 *hit_flags);
 BoltPart_s *Bolt_HitParts(BOLT *bolt, nuvec_s *points, nuvec_s *minimum,
@@ -506,8 +506,8 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     } else {
       hit_type = (explosion->field_0x24 & 0x8000) != 0 ? 9 : 2;
     }
-    if (GizmoBlowUp_Hit((BoltObj_s *)explosion->object, &explosion->position, 1,
-                        radius, &minimum, &maximum, 0, hit_type, 0)) {
+    if (GizmoBlowUp_Hit((GameObject_s *)explosion->object, &explosion->position,
+                        1, radius, &minimum, &maximum, 0, hit_type, 0)) {
       FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
       return;
     }
@@ -808,9 +808,10 @@ struct TargeterView {
 };
 
 // FUNCTION: LEGOBATMAN 0x005f80c0
-Part8380 *FUN_005f80c0(TargeterView *object, nuvec_s *position,
+Part8380 *FUN_005f80c0(GameObject_s *object_, nuvec_s *position,
                        nuvec_s *direction, f32 radius, f32 range_squared,
                        i32 directional, i32 bolt_id) {
+  TargeterView *object = (TargeterView *)object_;
   Part8380 *previous = 0;
   nuvec_s aim = *direction;
   nuvec_s delta;
@@ -1421,7 +1422,7 @@ i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 i32 CharIDFromName(char *name);
-void *Mission_Active(void *ms);
+struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *ms);
 
 struct MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
@@ -1478,7 +1479,7 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
     AreaMusic = -1;
   }
 
-  if (Mission_Active((void *)MissionSys) != 0 &&
+  if ((void *)Mission_Active((struct MISSIONSYS_s *)MissionSys) != 0 &&
       ((AreaMissionSys *)(void *)MissionSys)->party_count > 0) {
     i16 mission_characters[48];
     NuMemCpy(mission_characters, ((AreaMissionSys *)(void *)MissionSys)->party,
@@ -1903,7 +1904,8 @@ i16 *g_AreaIdList_aca5a8;
 i32 g_AreaIdCount_aca5ac;
 
 // FUNCTION: LEGOBATMAN 0x005fc400
-void FUN_005fc400(u32 *cursor) {
+void FUN_005fc400(variptr_u *cursor_, variptr_u end) {
+  u32 *cursor = (u32 *)cursor_;
   i32 i;
   *cursor = (*cursor + 3) & ~3;
   g_AreaIdList_aca5a8 = (i16 *)*cursor;
@@ -2041,8 +2043,8 @@ extern i32 g_unk009629c4;
 extern i32 ChallengeMode;
 
 extern LEVELDATA *LDataList;
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
-void Mission_Clear(void *ms);
+
+void Mission_Clear(struct MISSIONSYS_s *);
 void BackupMenu(void);
 void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d);
 
@@ -2065,9 +2067,9 @@ static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
   v->s8 = (i16)(v->f34 + v->sc);
   v->sa = (i16)(v->f38 + v->se);
   if (v->f64 != 0) {
-    if (Mission_Active((void *)MissionSys) != 0) {
+    if ((void *)Mission_Active((struct MISSIONSYS_s *)MissionSys) != 0) {
       g_unk009629c4 = -1;
-      Mission_Clear((void *)MissionSys);
+      Mission_Clear((struct MISSIONSYS_s *)MissionSys);
     }
     ChallengeMode = 0;
     FUN_0060f100(&LDataList[((AreaEntView5fc4d0 *)ADataList)[id].s60[v->f38]],

@@ -92,9 +92,9 @@ struct UnkRenderTexWrap;
 struct UnkGraphicsRenderTexture;
 struct PCEffectTexView;
 struct Unk006f4a80Tex;
-void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
-                                            i32 first, i32 second, i32 third);
-void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 first,
+                                            i32 second, i32 third);
+void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first,
                                           i32 second);
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
@@ -151,9 +151,8 @@ static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
 // By reference: the member is re-read for each call.
 template <class T>
 static inline void MotionAccumSetSampling(T *const &texture) {
-  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)texture, 1, 1,
-                                         0);
-  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)texture, 2, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)texture, 1, 1, 0);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)texture, 2, 2);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

@@ -10,7 +10,7 @@
 
 struct nueffecttex_s;
 struct nushaderprogram_s;
-void Unk00530ca0(i32 state, i32 value); // render state
+extern "C" void PCDeviceSetRenderState(i32 state, i32 value); // render state
 
 struct NuPostFilter {
   static void blurSM1(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
@@ -114,11 +114,11 @@ void NuMainFilter::render() {
 
 // FUNCTION: LEGOBATMAN 0x006fa8f0
 void NuDeferredFilter::template_blurLuminanceMap() {
-  Unk00530ca0(0x16, 1);
-  Unk00530ca0(0xf, 0);
-  Unk00530ca0(0x1b, 0);
-  Unk00530ca0(7, 0);
-  Unk00530ca0(0x34, 0);
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
   NuPostFilter::blur7x7(tex14, 0, tex18, 0, 1, program, true, 1.0f,
                         g_unk029f3e48);
 }
@@ -930,23 +930,24 @@ static inline Unk006fbCat Unk006fbPtrCat() {
 struct Unk006fb6a0Tag {
   char c;
 };
-void FillPairs(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat,
-               Unk006fb6a0Tag t);
-void FillPairs2(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat,
-                Unk006fb6a0Tag t);
+void FillPairs(u32 *dest, u32 count, u32 *src);
+void FillPairs2(u32 *dest, u32 count, u32 *src);
 
 // FUNCTION: LEGOBATMAN 0x006fb560
 void FUN_006fb560(u32 *dest, u32 count, u32 *src, void *al) {
   Unk006fb6a0Tag t;
   t.c = 0;
-  FillPairs(dest, count, src, al, Unk006fbPtrCat(), t);
+  ((void (*)(u32 *, u32, u32 *, void *, Unk006fbCat, Unk006fb6a0Tag))FillPairs)(
+      dest, count, src, al, Unk006fbPtrCat(), t);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fb590
 void FUN_006fb590(u32 *dest, u32 count, u32 *src, void *al) {
   Unk006fb6a0Tag t;
   t.c = 0;
-  FillPairs2(dest, count, src, al, Unk006fbPtrCat(), t);
+  ((void (*)(u32 *, u32, u32 *, void *, Unk006fbCat,
+             Unk006fb6a0Tag))FillPairs2)(dest, count, src, al, Unk006fbPtrCat(),
+                                         t);
 }
 
 struct VecTidy006fb7d0 {
@@ -987,10 +988,8 @@ Elem8_006fb5d0 *MoveBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
 struct Unk006fb800Tag {
   char c;
 };
-u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
-               Unk006fb800Tag t);
-u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
-                Unk006fb800Tag t);
+u32 *CopyPairs(u32 *first, u32 *last, u32 *dest);
+u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest);
 
 // VC8 <memory>: _Unchecked_uninitialized_move passes _Move_cat(dest) and a tag
 // to _Uninit_move, which drops both for unchecked_uninitialized_copy.
@@ -1002,13 +1001,15 @@ static inline u32 *Unk006fbCopyCat(u32 *first, u32 *last, u32 *dest, void *al,
                                    Unk006fbCat cat) {
   Unk006fb800Tag t;
   t.c = 0;
-  return CopyPairs(first, last, dest, al, cat, t);
+  return ((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat, Unk006fb800Tag))
+              CopyPairs)(first, last, dest, al, cat, t);
 }
 static inline u32 *Unk006fbCopyCat2(u32 *first, u32 *last, u32 *dest, void *al,
                                     Unk006fbCat cat) {
   Unk006fb800Tag t;
   t.c = 0;
-  return CopyPairs2(first, last, dest, al, cat, t);
+  return ((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat, Unk006fb800Tag))
+              CopyPairs2)(first, last, dest, al, cat, t);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fb660
@@ -1031,7 +1032,8 @@ struct Unk006fb6a0Obj {
 u32 *Unk006fb6a0Obj::Run(u32 *a, u32 b, u32 *c) {
   Unk006fb6a0Tag t;
   t.c = 0;
-  FillPairs(a, b, c, this, Unk006fbPtrCat(), t);
+  ((void (*)(u32 *, u32, u32 *, void *, Unk006fbCat, Unk006fb6a0Tag))FillPairs)(
+      a, b, c, this, Unk006fbPtrCat(), t);
   return a + b * 2;
 }
 
@@ -1043,7 +1045,8 @@ struct Unk006fb6e0Obj {
 u32 *Unk006fb6e0Obj::Run(u32 *a, u32 b, u32 *c) {
   Unk006fb6a0Tag t;
   t.c = 0;
-  FillPairs2(a, b, c, this, Unk006fbPtrCat(), t);
+  ((void (*)(u32 *, u32, u32 *, void *, Unk006fbCat,
+             Unk006fb6a0Tag))FillPairs2)(a, b, c, this, Unk006fbPtrCat(), t);
   return a + b * 2;
 }
 
@@ -1065,7 +1068,8 @@ static inline u32 *Unk006fbUninitCopy(u32 *first, u32 *last, u32 *dest,
                                       void *al) {
   Unk006fb800Tag t;
   t.c = 0;
-  return CopyPairs(first, last, dest, al, Unk006fbPtrCat(), t);
+  return ((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat, Unk006fb800Tag))
+              CopyPairs)(first, last, dest, al, Unk006fbPtrCat(), t);
 }
 static inline u32 *Unk006fbUninitMove(u32 *first, u32 *last, u32 *dest,
                                       void *al, Unk006fbCat) {
@@ -1075,7 +1079,8 @@ static inline u32 *Unk006fbUninitCopy2(u32 *first, u32 *last, u32 *dest,
                                        void *al) {
   Unk006fb800Tag t;
   t.c = 0;
-  return CopyPairs2(first, last, dest, al, Unk006fbPtrCat(), t);
+  return ((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat, Unk006fb800Tag))
+              CopyPairs2)(first, last, dest, al, Unk006fbPtrCat(), t);
 }
 static inline u32 *Unk006fbUninitMove2(u32 *first, u32 *last, u32 *dest,
                                        void *al, Unk006fbCat) {
@@ -1120,7 +1125,8 @@ struct Unk006fb800Obj {
 u32 *Unk006fb800Obj::Run(u32 *a, u32 *b, u32 *c) {
   Unk006fb800Tag t;
   t.c = 0;
-  return CopyPairs(a, b, c, this, Unk006fbPtrCat(), t);
+  return ((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat, Unk006fb800Tag))
+              CopyPairs)(a, b, c, this, Unk006fbPtrCat(), t);
 }
 
 struct Unk006fb830Obj {
@@ -1131,7 +1137,8 @@ struct Unk006fb830Obj {
 u32 *Unk006fb830Obj::Run(u32 *a, u32 *b, u32 *c) {
   Unk006fb800Tag t;
   t.c = 0;
-  return CopyPairs2(a, b, c, this, Unk006fbPtrCat(), t);
+  return ((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat, Unk006fb800Tag))
+              CopyPairs2)(a, b, c, this, Unk006fbPtrCat(), t);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fb860
@@ -1299,8 +1306,9 @@ __forceinline Pair006fc060 *Vec006fc060::Umove006fba60(Pair006fc060 *f,
                                                        Pair006fc060 *dest) {
   Unk006fb800Tag t;
   t.c = 0;
-  return (Pair006fc060 *)CopyPairs((u32 *)f, (u32 *)l, (u32 *)dest, this,
-                                   Unk006fbPtrCat(), t);
+  return (Pair006fc060 *)((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat,
+                                     Unk006fb800Tag)) CopyPairs)(
+      (u32 *)f, (u32 *)l, (u32 *)dest, this, Unk006fbPtrCat(), t);
 }
 
 __forceinline Pair006fc060 *Vec006fc060::Umove006fbcc0(Pair006fc060 *f,
@@ -1308,8 +1316,9 @@ __forceinline Pair006fc060 *Vec006fc060::Umove006fbcc0(Pair006fc060 *f,
                                                        Pair006fc060 *dest) {
   Unk006fb800Tag t;
   t.c = 0;
-  return (Pair006fc060 *)CopyPairs2((u32 *)f, (u32 *)l, (u32 *)dest, this,
-                                    Unk006fbPtrCat(), t);
+  return (Pair006fc060 *)((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fbCat,
+                                     Unk006fb800Tag)) CopyPairs2)(
+      (u32 *)f, (u32 *)l, (u32 *)dest, this, Unk006fbPtrCat(), t);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fba60
@@ -1364,9 +1373,10 @@ void Vec006fc060::FUN_006fba60(Iter006fc060 where, u32 n, u32 *val) {
   }
 }
 
-void FUN_006fa4a0(Pair8 *first, Pair8 *last, const Pair8 *value);
-Elem8_006fb5d0 *CopyBackward8b(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
-                               Elem8_006fb5d0 *dest_end);
+void FUN_006fa4a0(struct Pair8B *first, struct Pair8B *last,
+                  const struct Pair8B *value);
+Elem8_006fb5d0 *MoveBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
+                              Elem8_006fb5d0 *dest_end);
 
 // FUNCTION: LEGOBATMAN 0x006fbcc0
 void Vec006fc060::FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val) {
@@ -1406,7 +1416,8 @@ void Vec006fc060::FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val) {
       ((Unk006fb6e0Obj *)this)
           ->Run((u32 *)last, n - (u32)(last - where.ptr), (u32 *)&tmp);
       last += n;
-      FUN_006fa4a0((Pair8 *)where.ptr, (Pair8 *)(last - n), (Pair8 *)&tmp);
+      FUN_006fa4a0((struct Pair8B *)where.ptr, (struct Pair8B *)(last - n),
+                   (const struct Pair8B *)&tmp);
     } catch (...) {
       throw;
     }
@@ -1414,9 +1425,10 @@ void Vec006fc060::FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val) {
     Pair006fc060 *oldend = last;
     last = (Pair006fc060 *)((Unk006fb830Obj *)this)
                ->Run((u32 *)(oldend - n), (u32 *)oldend, (u32 *)last);
-    CopyBackward8b((Elem8_006fb5d0 *)where.ptr, (Elem8_006fb5d0 *)(oldend - n),
-                   (Elem8_006fb5d0 *)oldend);
-    FUN_006fa4a0((Pair8 *)where.ptr, (Pair8 *)(where.ptr + n), (Pair8 *)&tmp);
+    MoveBackward8((Elem8_006fb5d0 *)where.ptr, (Elem8_006fb5d0 *)(oldend - n),
+                  (Elem8_006fb5d0 *)oldend);
+    FUN_006fa4a0((struct Pair8B *)where.ptr, (struct Pair8B *)(where.ptr + n),
+                 (const struct Pair8B *)&tmp);
   }
 }
 
@@ -1470,7 +1482,9 @@ void Vec006fc060::FUN_006fc060(u32 *val) {
     Pair006fc060 *w = last;
     Unk006fb6a0Tag t;
     t.c = 0;
-    FillPairs((u32 *)w, 1, val, this, Unk006fbPtrCat(), t);
+    ((void (*)(u32 *, u32, u32 *, void *, Unk006fbCat,
+               Unk006fb6a0Tag))FillPairs)((u32 *)w, 1, val, this,
+                                          Unk006fbPtrCat(), t);
     last = w + 1;
     return;
   }
@@ -1490,7 +1504,9 @@ void Vec006fc060::FUN_006fc0f0(u32 *val) {
     Pair006fc060 *w = last;
     Unk006fb6a0Tag t;
     t.c = 0;
-    FillPairs2((u32 *)w, 1, val, this, Unk006fbPtrCat(), t);
+    ((void (*)(u32 *, u32, u32 *, void *, Unk006fbCat,
+               Unk006fb6a0Tag))FillPairs2)((u32 *)w, 1, val, this,
+                                           Unk006fbPtrCat(), t);
     last = w + 1;
     return;
   }

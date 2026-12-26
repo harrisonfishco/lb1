@@ -313,7 +313,9 @@ void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a70e0
-i32 GizTechno_CanUseTechno(TechnoViewWorld *world, TechnoViewTech *techno) {
+i32 GizTechno_CanUseTechno(GameObject_s *obj, TECHNO_s *techno_) {
+  TechnoViewWorld *world = (TechnoViewWorld *)obj;
+  TechnoViewTech *techno = (TechnoViewTech *)techno_;
   if (world && techno) {
     u16 flags = techno->type->flags;
     if (flags & 2) {
@@ -354,7 +356,7 @@ Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
     if (tw != 0) {
       if ((e->flags8b & 2) && (e->flags8b & 1) &&
           *(f32 *)((char *)e + 0x60) != 2000000.0 &&
-          GizTechno_CanUseTechno(tw, (TechnoViewTech *)e))
+          GizTechno_CanUseTechno((GameObject_s *)tw, (TECHNO_s *)e))
         d = NuVecDistSqr((nuvec_s *)pos, (nuvec_s *)e->p5c, 0);
       else
         continue;
@@ -688,13 +690,14 @@ nuvec_s *Techno_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
-void Technos_EarlyUpdate(void *world, void *unused, f32 dt);
-void Technos_LateUpdate(void *world, void *unused, f32 dt);
-void Technos_Draw(void *world, void *unused, f32 dt);
+void Technos_EarlyUpdate(Unk5a7010World *world);
+void Technos_LateUpdate(struct TechnoArrayWorld_005a7e40 *world, void *unused,
+                        f32 dt);
+void Technos_Draw(Unk5a73d0World *world);
 i32 Techno_GetOutput(GIZMO *gizmo, i32 output, i32 b);
 void Techno_SetVisibility(GIZMO *gizmo, i32 visible);
-void Technos_Reset(void *world, void *unused, void *progress);
-void *Technos_ReserveBufferSpace(void *world);
+void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask);
+void *Technos_ReserveBufferSpace(WORLDINFO_s *world);
 i32 Technos_Load(void *world, void *unused);
 
 // GLOBAL: LEGOBATMAN 0x0095fb5c
@@ -709,7 +712,7 @@ struct GameObject_s;
 struct nuvec_s;
 i32 StartBigJump(GameObject_s *obj, nuvec_s *dest, i32 mode, f32 height_scale,
                  f32 b, i32 c, i32 d);
-void FUN_005a6750(void *a, i32 b);
+void FUN_005a6750(char *t, char *o);
 struct Unk5a78f0Inner {
   char pad0[0x12];
   u8 flags;
@@ -744,7 +747,7 @@ static void Unk5a78f0(Unk5a78f0Obj *obj) {
     if (t->inner->flags & 1) {
       obj->f5a += 0x8000;
     }
-    FUN_005a6750(t, 0);
+    FUN_005a6750((char *)t, 0);
   }
 }
 
@@ -759,7 +762,7 @@ struct Unk5a7b30Target {
   u32 flags;
 };
 
-void Technos_FindTgt(char *obj);
+void *Technos_FindTgt(struct TechnoTarget_s *techno);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 struct Unk5a7970Vt {
@@ -852,7 +855,7 @@ i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
 i32 Unk5a7b30(Unk5a7b30Obj *obj) {
   if (obj) {
     if (obj->target == 0) {
-      Technos_FindTgt((char *)obj);
+      Technos_FindTgt((struct TechnoTarget_s *)obj);
     }
     switch (obj->kind) {
     case 1: {
@@ -893,9 +896,11 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
   addtype.progress_size = sizeof(TECHNOPROGRESS);
   addtype.fns.get_max_gizmos_fn = Technos_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = Technos_AddGizmos;
-  addtype.fns.early_update_fn = Technos_EarlyUpdate;
-  addtype.fns.late_update_fn = Technos_LateUpdate;
-  addtype.fns.draw_fn = Technos_Draw;
+  addtype.fns.early_update_fn =
+      ((void (*)(void *, void *, f32))Technos_EarlyUpdate);
+  addtype.fns.late_update_fn =
+      ((void (*)(void *, void *, f32))Technos_LateUpdate);
+  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))Technos_Draw);
   addtype.fns.panel_draw_fn = NULL;
   addtype.fns.get_gizmo_name_fn = Techno_GetGizmoName;
   addtype.fns.get_output_fn = Techno_GetOutput;
@@ -913,8 +918,9 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
   addtype.fns.allocate_progress_data_fn = Technos_AllocateProgressData;
   addtype.fns.clear_progress_fn = Technos_ClearProgress;
   addtype.fns.store_progress_fn = Technos_StoreProgress;
-  addtype.fns.reset_fn = Technos_Reset;
-  addtype.fns.reserve_buffer_space_fn = Technos_ReserveBufferSpace;
+  addtype.fns.reset_fn = ((void (*)(void *, void *, void *))Technos_Reset);
+  addtype.fns.reserve_buffer_space_fn =
+      ((void *(*)(void *))Technos_ReserveBufferSpace);
   addtype.fns.load_fn = Technos_Load;
   addtype.fns.pre_load_fn = NULL;
   addtype.fns.post_load_fn = NULL;
@@ -944,15 +950,15 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void *FUN_005a7dd0(char *obj);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 nuvec_s *FUN_00447740(char *ctx, char *obj);
-void Detonate(f32 *pos, i32 a, f32 b);
+struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
-char *FUN_0062c4c0(char *obj);
+struct Unk0062c4c0Target *FUN_0062c4c0(struct Unk0062c4c0Obj *o);
 i32 ObjLandReady(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
-i32 IsUnk0062bf50Clear(void *obj, i32 item);
+bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
 
 struct TechnoHoldPlayer;
 struct TechnoHoldType {
@@ -1139,7 +1145,7 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
             AddVariableShotDebrisEffect(world->effects->list[g_unk00966624].id,
                                         (nuvec_s *)&techno->partner->pos.x, 1,
                                         0, 0);
-            Detonate(&techno->partner->pos.x, 7, 1.0f);
+            Detonate((nuvec_s *)&techno->partner->pos.x, 7, 1.0f);
             KillGameObject((GameObject_s *)techno->partner, 4, 0);
             techno->partner->kill_pos = *pos;
             techno->partner->f1544 = 1.0f;
@@ -1157,10 +1163,10 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
         GameAudio_PlaySfx(0xb3, &player->pos, 0, 0);
         if (!(player->pad->pressed & g_unk0095f734)) {
           techno = player->techno;
-          if (GizTechno_CanUseTechno((TechnoViewWorld *)player,
-                                     (TechnoViewTech *)techno) &&
+          if (GizTechno_CanUseTechno((GameObject_s *)player,
+                                     (TECHNO_s *)techno) &&
               techno->in_use) {
-            FUN_005a6750(techno, (i32)player);
+            FUN_005a6750((char *)techno, (char *)((i32)player));
             return;
           }
         }
@@ -1176,7 +1182,7 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
   }
   radius = (f32)(player->radius + 0.25);
   near_radius = (f32)(radius * 2.5);
-  if (IsUnk0062bf50Clear(player, 0x20)) {
+  if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(player, 0x20)) {
     techno = (TechnoHoldTarget *)FindNearestTechno(
         (Unk5a7140World *)world, &player->reach_pos.x,
         (TechnoViewWorld *)player, &dist);
@@ -1202,7 +1208,7 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
     }
   }
   if (player->fb64 != NULL && player->b82 == 0x20) {
-    techno = (TechnoHoldTarget *)FUN_0062c4c0((char *)player);
+    techno = (TechnoHoldTarget *)FUN_0062c4c0((struct Unk0062c4c0Obj *)player);
     if (techno != NULL && player->b24d != 0 &&
         ObjLandReady((GameObject_s *)player)) {
       dist = NuVecDistSqr((nuvec_s *)(char *)&player->reach_pos,

@@ -544,7 +544,9 @@ i32 GetMenuID();
 extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
 extern GameObject_s *Obj;
-extern "C" Unk4b7890Player *FindGameObject(i32 id, u32 a, u32 b, u32 c, u32 d);
+GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
+                             i32 alive_only, i32 vehicle_only,
+                             i32 non_level_only);
 
 // FUNCTION: LEGOBATMAN 0x004b7950
 void FUN_004b7950(Unk4b7950Arg *system) {
@@ -552,7 +554,7 @@ void FUN_004b7950(Unk4b7950Arg *system) {
   Unk4b7890Player *candidate;
   u64 mask;
   i32 index;
-  target = FindGameObject(*system->p4, 0, 0, 1, 0);
+  target = (Unk4b7890Player *)FindGameObject(*system->p4, 0, 0, 1, 0);
   if (system->f8 < 3.0f) {
     return;
   }

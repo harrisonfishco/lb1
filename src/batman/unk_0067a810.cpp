@@ -21,7 +21,7 @@ struct HTWORLD_s {
   variptr_u buf_end; // 0x108
 };
 
-i32 NuTexRead(char *name, variptr_u *buf, variptr_u buf_end);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 void NuTexDestroy(i32 tid);
 
 class DynamicMaterialManager {
@@ -184,7 +184,8 @@ i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
     tex->world = 0;
     tex->tid = 0;
     tex->name = "";
-    tid = NuTexRead(name, buf, w->buf_end);
+    tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(name, buf,
+                                                               w->buf_end);
     tex->tid = tid;
     if (tid != 0) {
       tex->name = name;

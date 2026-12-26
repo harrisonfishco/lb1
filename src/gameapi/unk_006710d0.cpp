@@ -69,8 +69,8 @@ extern "C" void DrawPauseScreenWipe(void);
 struct numtl_s;
 
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *mtl);
-void Unk0071ae30(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1,
-                 f32 v1, u32 colour, numtl_s *mtl);
+extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0,
+                           f32 u1, f32 v1, u32 colour, numtl_s *mtl);
 
 // numtl_s view: the alpha the cross fade writes.
 struct FDMTL_s {
@@ -81,8 +81,8 @@ struct FDMTL_s {
 numtl_s *GetPauseRndrMtl(void); // returns the pause/still-screen material
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
-void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
-                         f32 u1, f32 v1, i32 *colours, FDMTL_s *material);
+void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
+                         f32 v1, u32 *colours, numtl_s *material);
 void NuRndrEndScene();
 
 // GLOBAL: LEGOBATMAN 0x00968550
@@ -156,7 +156,8 @@ void DrawStillScreenWithAlpha(i32 clear, f32 alpha) {
   i32 colour = ((i32)(alpha * 128.0f) << 24) | 0x808080;
   i32 colours[4] = {colour, colour, colour, colour};
   NuRndrGradRectUV2di(g_unk00968550[0], g_unk00968550[1], g_unk00968550[2],
-                      g_unk00968550[3], 0.0f, 0.0f, 1.0f, 1.0f, colours, mtl);
+                      g_unk00968550[3], 0.0f, 0.0f, 1.0f, 1.0f, (u32 *)colours,
+                      (numtl_s *)mtl);
   NuRndrEndScene();
 }
 
@@ -165,8 +166,8 @@ void DrawCurrentScreenWithAlpha(i32 clear, f32 alpha) {
   NuRndrBeginScene(1);
   if (clear != 0)
     NuRndrClear(0x500, 0, 1.0f);
-  Unk0071ae30(-48.0f, -28.0f, 1.0f, 10260.0f, 3592.0f, 0.0f, 0.0f, 1.0f, 1.0f,
-              (u32)((1.0f - alpha) * 128.0f) << 24, g_unk00a97cf0);
+  NuRndrRect(-48.0f, -28.0f, 1.0f, 10260.0f, 3592.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+             (u32)((1.0f - alpha) * 128.0f) << 24, g_unk00a97cf0);
   NuRndrEndScene();
 }
 

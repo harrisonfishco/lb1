@@ -85,7 +85,7 @@ GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
 i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 i32 GameAnimSet_Stop(GAMEANIMSET_s *parts);
 i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *parts);
-void Unk00604b40(GAMEANIMSET *parts);
+i32 GameAnimSet_JumpToStart(GAMEANIMSET *set);
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -93,9 +93,9 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-void GizmoFileReadGameAnimSet(GAMEANIMSET *set, void *world,
-                              void (*fn)(GAMEANIMOBJ *, u8), u8 version,
-                              char *type_name, char *name);
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
+                             void (*read_data)(GAMEANIMOBJ *, u8), u8 version,
+                             char *prefix, char *suffix);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 
@@ -170,8 +170,9 @@ i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
         obs->bc6 = EdFileReadChar();
       else
         obs->bc6 = 0xff;
-      GizmoFileReadGameAnimSet(obs->parts, world, Gizobstacle_ReadAnimSetData,
-                               version, "GizObstacle", obs->name);
+      GizmoFileReadGameAnimSet((GAMEANIMSET_s *)obs->parts, (char *)world,
+                               Gizobstacle_ReadAnimSetData, version,
+                               "GizObstacle", obs->name);
       if (version >= 4)
         obs->f60 = EdFileReadFloat();
       else
@@ -324,8 +325,8 @@ typedef struct OBSTACLEANIMOBJ_s {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
-i16 FindPlatInst(i32 ix);
-extern "C" i32 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
+extern "C" i16 FindPlatInst(i32 ix);
+i16 NuPortalWhichRoom(struct NUGSCN_s *scene, NUVEC *position);
 i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *out, i32 a, i32 b,
                               i32 c);
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
@@ -364,10 +365,10 @@ static void GizObstacle_ResetUnk005b7390(GIZOBSTACLE *obstacle,
     if (data[0] & 2)
       obstacle->flags |= 0x10000;
   }
-  obstacle->sba =
-      world->scn140 != NULL
-          ? (i16)NuPortalWhichRoom(world->scn140, &obstacle->position)
-          : -1;
+  obstacle->sba = world->scn140 != NULL
+                      ? (i16)NuPortalWhichRoom((struct NUGSCN_s *)world->scn140,
+                                               &obstacle->position)
+                      : -1;
   if (obstacle->flags90 & 2)
     GameAnimSet_GetAveragePos(obstacle->parts, &obstacle->position2, 0, 1, 1);
   GameAnimSet_EvaluateState(obstacle->parts);
@@ -1233,7 +1234,7 @@ GIZOBSTACLE *GizObstacle_FindByName(GIZOBSTACLESYS *sys, char *name) {
 // FUNCTION: LEGOBATMAN 0x005b8f20
 void GizObstacle_JumpToStart(GIZOBSTACLE *obstacle) {
   if (obstacle != NULL && obstacle->parts != NULL)
-    Unk00604b40(obstacle->parts);
+    GameAnimSet_JumpToStart(obstacle->parts);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b8f40

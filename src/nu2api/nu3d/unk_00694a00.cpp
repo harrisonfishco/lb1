@@ -727,7 +727,8 @@ void NuShaderObject::InitHLSL(const u32 *key, i32 index,
                            vertex_length, pixel_source, pixel_length, version);
 }
 
-void FUN_00693c70(u32 *key, ShaderMtlDescFilter *filter, i32 c);
+void FUN_00693c70(u32 *out, class ShaderMtlDescFilter *filter_,
+                  i32 pixel_stage);
 
 struct Unk694f70Slot {
   char pad0[0x5ac];

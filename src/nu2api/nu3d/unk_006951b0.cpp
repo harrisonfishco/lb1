@@ -284,7 +284,8 @@ struct Unk6954e0Ent {
 struct ShaderUniformRecord;
 // GLOBAL: LEGOBATMAN 0x0099af10
 extern ShaderUniformRecord ShaderUniformRecords[118];
-void ShaderParamSetValuesByIndex(void *table, i32 index, i32 first, i32 count,
+void ShaderParamSetValuesByIndex(struct ShaderParamTableView *table, i32 index,
+                                 i32 first_element, i32 count,
                                  const f32 *values);
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
                                                   u32 count);
@@ -305,7 +306,8 @@ void Unk695430Mgr::FUN_006954e0(u32 idx, f32 *data) {
     if ((uniform->mode == 0 || uniform->mode == 2) && FUN_006930a0() != NULL) {
       char *bound = FUN_006930a0();
       if (*(i16 *)(bound + idx * 12 + 0x1c) >= 0) {
-        ShaderParamSetValuesByIndex(FUN_006930a0(), idx, 0, 1, data);
+        ShaderParamSetValuesByIndex(
+            (struct ShaderParamTableView *)FUN_006930a0(), idx, 0, 1, data);
       }
     }
     return;
@@ -347,7 +349,8 @@ void Unk695430Mgr::FUN_00695610(u32 idx, u32 off, f32 *data) {
     if (e->mode == 0 || e->mode == 2) {
       if (FUN_006930a0() != 0 &&
           *(i16 *)(FUN_006930a0() + idx * 12 + 0x1c) >= 0) {
-        ShaderParamSetValuesByIndex(FUN_006930a0(), idx, off, 1, data);
+        ShaderParamSetValuesByIndex(
+            (struct ShaderParamTableView *)FUN_006930a0(), idx, off, 1, data);
       }
     }
     return;
@@ -388,7 +391,9 @@ void Unk695430Mgr::FUN_00695760(u32 idx, u32 first, i32 count, f32 *data) {
     if (e->mode == 0 || e->mode == 2) {
       if (FUN_006930a0() != 0 &&
           *(i16 *)(FUN_006930a0() + idx * 12 + 0x1c) >= 0) {
-        ShaderParamSetValuesByIndex(FUN_006930a0(), idx, first, count, data);
+        ShaderParamSetValuesByIndex(
+            (struct ShaderParamTableView *)FUN_006930a0(), idx, first, count,
+            data);
       }
     }
     return;
@@ -419,8 +424,8 @@ void Unk695430Mgr::FUN_00695760(u32 idx, u32 first, i32 count, f32 *data) {
   }
 }
 
-void FUN_00694740(void *table, i32 index, i32 first, i32 count,
-                  const f32 *values);
+void FUN_00694740(struct ShaderParamTableView *t, i32 index, i32 first_element,
+                  i32 count, const f32 *values);
 
 // FUNCTION: LEGOBATMAN 0x00695920
 void Unk695430Mgr::FUN_00695920(u32 idx, u32 first, i32 count, f32 *data) {
@@ -436,7 +441,8 @@ void Unk695430Mgr::FUN_00695920(u32 idx, u32 first, i32 count, f32 *data) {
     if (e->mode == 0 || e->mode == 2) {
       if (FUN_006930a0() != 0 &&
           *(i16 *)(FUN_006930a0() + idx * 12 + 0x1c) >= 0) {
-        FUN_00694740(FUN_006930a0(), idx, first, count, data);
+        FUN_00694740((struct ShaderParamTableView *)FUN_006930a0(), idx, first,
+                     count, data);
       }
     }
     return;
@@ -915,11 +921,11 @@ void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index,
 }
 
 struct ShaderObjView0069c9f0;
-void NuShaderObjectBaseUnInit(ShaderObjView0069c9f0 *shader);
+void NuShaderObjectBaseUnInit(struct NuShaderObject *s_);
 
 // FUNCTION: LEGOBATMAN 0x00696130
 void FUN_00696130(void *shader) {
-  NuShaderObjectBaseUnInit((ShaderObjView0069c9f0 *)shader);
+  NuShaderObjectBaseUnInit((NuShaderObject *)shader);
 }
 
 // GLOBAL: LEGOBATMAN 0x009d0920

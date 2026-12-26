@@ -10,7 +10,7 @@ extern NUCAMERA global_camera;
 extern i32 VehicleArea;
 f32 DrawGameObjectsVehicleFarClip = 50.0f;
 f32 DrawGameObjectsFarClip = 20.0f;
-extern "C" void NuCameraSet(void *cam);
+void NuCameraSet(i32 a);
 extern "C" void DrawGameObjectsDraw(i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0042ce40
@@ -21,10 +21,10 @@ void DrawGameObjects() {
   if (global_camera.far_clip_override > saved_far_clip) {
     global_camera.far_clip_override = saved_far_clip;
   }
-  NuCameraSet(&global_camera);
+  NuCameraSet((i32)&global_camera);
   DrawGameObjectsDraw(0);
   global_camera.far_clip_override = saved_far_clip;
-  NuCameraSet(&global_camera);
+  NuCameraSet((i32)&global_camera);
 }
 
 struct GameObject_s;
@@ -125,8 +125,9 @@ i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
 struct ANIMPACKET_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
-void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
-                              i32 checks, i32 ground);
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
+                              struct AIPACKET_s *packet, i32 checks,
+                              i32 ground);
 void InitSurfaceInfo(GameObject_s *obj);
 struct Unk5f8e80View;
 i32 SetObjOnSurface(GameObject_s *o, i32 mode);
@@ -159,7 +160,8 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
     }
     if (pos != 0) {
       object->position = *(nuvec_s *)pos;
-      AISysGetCharacterPathPos(WORLD->ai_sys, object, (char *)object + 0x290,
+      AISysGetCharacterPathPos(WORLD->ai_sys, (GameObject_s *)object,
+                               (struct AIPACKET_s *)((char *)object + 0x290),
                                0xff, 1);
       object->collision_position = object->position;
       object->initial_position = object->position;
@@ -360,7 +362,7 @@ struct TORPEDOPACKET *GetTorpedoPacket(void);
 i32 GetMaxHitPoints(GameObject_s *obj);
 void SetHitPoints(GameObject_s *obj, i32 hp);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
-extern "C" void SetPlayerControl(void *obj, i32 on);
+void SetPlayerControl(GameObject_s *object, i32 on);
 
 // FUNCTION: LEGOBATMAN 0x0042d220
 void Players_Init() {
@@ -428,7 +430,7 @@ void Players_Init() {
       object->attract_count = 0;
       if (UsePlayerList != 0) {
         SetPlayerControl(
-            object,
+            (GameObject_s *)object,
             ((Unk42d220Progress *)PlayerProgress)[object->player_index].active);
         if (g_unk009629c4 != g_unk00aca34c) {
           object->weapon_out = 0;
@@ -454,9 +456,9 @@ void Players_Init() {
         }
       } else {
         if (object->object_id == 0) {
-          SetPlayerControl(object, 1);
+          SetPlayerControl((GameObject_s *)object, 1);
         } else {
-          SetPlayerControl(object, 0);
+          SetPlayerControl((GameObject_s *)object, 0);
         }
         ((Unk42d220Progress *)PlayerProgress)[object->object_id].hitpoints =
             object->hitpoints;
@@ -779,7 +781,7 @@ struct Unk42def0C {
   char pad3[0x140c - 0x131d];
   u32 f140c;
 };
-extern "C" i32 TagCharacter(void *a, void *b, i32 c);
+i32 TagCharacter(char *a, char *b, i32 c);
 
 // from saga-pc legogame/dropinout.cpp
 // FUNCTION: LEGOBATMAN 0x0042dfc0
@@ -809,7 +811,7 @@ void FUN_0042def0() {
           if (((Unk42def0C *)o)->f24d != 0 ||
               (((Unk42def0C *)o)->f131c == 1 &&
                (((Unk42def0B *)o)->f54->p24->f_bc > 0.0f))) {
-            TagCharacter(*i, o, 1);
+            TagCharacter((char *)(*i), (char *)o, 1);
           }
         }
       }
@@ -841,7 +843,7 @@ void ResetPlayerMoves(GameObject_s *object);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
-extern "C" i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+i32 AddGameDebris(struct APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x0042e010
 i32 FUN_0042e010(Unk0042Obj *object) {
@@ -871,7 +873,8 @@ i32 FUN_0042e010(Unk0042Obj *object) {
       InitSurfaceInfo((GameObject_s *)object);
       SetObjOnSurface((GameObject_s *)object, 1);
       GameObjectOrigin((GameObject_s *)object);
-      AddGameDebris(WORLD->debris, g_unk00966620, &object->collision_position);
+      AddGameDebris((struct APIDEBRISSYS_s *)WORLD->debris, g_unk00966620,
+                    &object->collision_position);
       return 1;
     }
   }
@@ -911,16 +914,16 @@ extern Unk14 g_unk00ab3660[8];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[2];
 extern i32 g_unk00ab0938;
-extern "C" void NuPadSetStatus(i32 slot, i32 state);
+void NuPadSetStatus(int slot, int state);
 extern void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                               i32 volume);
-extern "C" void ReleaseTakeOver(void *obj, i32 a);
-extern "C" void ReleaseEat(void *obj);
-extern "C" void FUN_0041db30(void *obj, void *p);
-extern "C" void SetPlayerControl(void *obj, i32 on);
-extern "C" void FUN_0041e4f0(void *obj);
+void ReleaseTakeOver(GameObject_s *obj, i32 a);
+void ReleaseEat(GameObject_s *o_);
+void FUN_0041db30(GameObject_s *obj, void *unused);
+
+void FUN_0041e4f0(char *obj);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-extern "C" void FUN_005bdb90(i32 play_sound);
+void ResumeGame(i32 play_sound);
 extern i32 Unk_00499190(void);
 
 // FUNCTION: LEGOBATMAN 0x0042e280
@@ -931,19 +934,19 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
       NuPadSetStatus(o->f112c - GamePad, 0);
       GameAudio_PlaySfx(0x30, &o->pos80, 0, 0);
     }
-    ReleaseTakeOver(o, 1);
+    ReleaseTakeOver((GameObject_s *)o, 1);
     i32 a = o->f1306;
     i32 b = o->f1304;
     i32 c = o->f1308;
-    ReleaseEat(o);
+    ReleaseEat((GameObject_s *)o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-      FUN_0041db30(o, o->f54);
+      FUN_0041db30((GameObject_s *)o, o->f54);
       o->f1306 = a;
       o->f1304 = b;
       o->f1308 = c;
     }
-    SetPlayerControl(o, 0);
-    FUN_0041e4f0(o);
+    SetPlayerControl((GameObject_s *)o, 0);
+    FUN_0041e4f0((char *)o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
       FUN_0042de00((Unk42ddb0 *)o);
     }
@@ -959,7 +962,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
       GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
     }
     if (resume != 0) {
-      FUN_005bdb90(1);
+      ResumeGame(1);
     }
     if (Unk_00499190() != 0) {
       MissionPacket[player] = 0;
@@ -1241,7 +1244,7 @@ i32 PlayersDropInOut() {
             ON_SCREEN(target)) {
           tag = 1;
         }
-        if (tag && TagCharacter(object, target, 1)) {
+        if (tag && TagCharacter((char *)object, (char *)target, 1)) {
           object = target;
           join = 1;
           break;
@@ -1249,7 +1252,7 @@ i32 PlayersDropInOut() {
       }
     }
     if (join) {
-      SetPlayerControl(object, 1);
+      SetPlayerControl((GameObject_s *)object, 1);
       object->f120c = 2.0f;
       object->f1234 = TOGGLEHOLDTIME;
       NuSound3StopRumble();

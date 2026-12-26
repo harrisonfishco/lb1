@@ -152,8 +152,8 @@ char *NuVpGetCurrentViewport(void);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void NuRndrRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
                      f32 u1, f32 v1, u32 colour, void *material);
-void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
-                         f32 u1, f32 v1, i32 *colours, numtl_s *material);
+void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
+                         f32 v1, u32 *colours, numtl_s *material);
 void NuRndrEndScene();
 
 #include "../nu2api/nu3d/nuspecial.h"
@@ -186,15 +186,14 @@ void Unk_005a3e90(void) {}
 // FUNCTION: LEGOBATMAN 0x005a3ea0
 void Unk_005a3ea0(void) {}
 
-int NuSpecialFind(struct NUGSCN_s *scene, nuhspecial_s *out, char *name,
-                  int flag);
+int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused);
 
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a3eb0
 void FadeLoop_SetObj(struct NUGSCN_s *scene, char *name) {
   FadeLoop_ObjScene = scene;
   if (scene != NULL &&
-      NuSpecialFind(scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
+      NuSpecialFind((nugscn_s *)scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
     FadeLoop_ObjScene = NULL;
   }
 }
@@ -253,7 +252,7 @@ struct FADEMTL_s {
   u16 sort_priority;
 };
 numtl_s *NuMtlCreate(i32 count);
-void NuMtlUpdate(FADEMTL_s *mtl);
+void NuMtlUpdate(numtl_s *);
 // GLOBAL: LEGOBATMAN 0x00a97ce8
 extern FADEMTL_s *g_unk00a97ce8;
 // GLOBAL: LEGOBATMAN 0x00a97cec
@@ -271,7 +270,7 @@ extern "C" void CreateFadeMaterials(void) {
   g_unk00a97ce8->b10 = 1;
   g_unk00a97ce8->b18 = 1;
   g_unk00a97ce8->b0 = 3;
-  NuMtlUpdate(g_unk00a97ce8);
+  NuMtlUpdate((numtl_s *)g_unk00a97ce8);
 
   g_unk00a97cec = (FADEMTL_s *)NuMtlCreate(1);
   g_unk00a97cec->b14 = 3;
@@ -281,7 +280,7 @@ extern "C" void CreateFadeMaterials(void) {
   g_unk00a97cec->b10 = 1;
   g_unk00a97cec->b18 = 1;
   g_unk00a97cec->b0 = 1;
-  NuMtlUpdate(g_unk00a97cec);
+  NuMtlUpdate((numtl_s *)g_unk00a97cec);
 
   g_unk00a97cf0 = (numtl_s *)((FADEMTL_s *)NuMtlCreate(1));
   ((FADEMTL_s *)g_unk00a97cf0)->b14 = 3;
@@ -294,7 +293,7 @@ extern "C" void CreateFadeMaterials(void) {
   ((FADEMTL_s *)g_unk00a97cf0)->b0 = 1;
   ((FADEMTL_s *)g_unk00a97cf0)->texture_id = 0;
   ((FADEMTL_s *)g_unk00a97cf0)->sort_priority = 0x7ffe;
-  NuMtlUpdate((FADEMTL_s *)g_unk00a97cf0);
+  NuMtlUpdate((numtl_s *)g_unk00a97cf0);
 }
 
 // FUNCTION: LEGOBATMAN 0x005a4140
@@ -413,8 +412,7 @@ void BackDrop_UpdateColours(i32 instant) {
 }
 
 nuhspecial_s RenderBackdropSpecials[4];
-NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
-int NuSpecialFind(NUGSCN *scene, nuhspecial_s *out, char *name, int flag);
+extern "C" NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
 
 // FUNCTION: LEGOBATMAN 0x005a4410
 void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
@@ -427,10 +425,14 @@ void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
   if (scene == NULL) {
     return;
   }
-  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[0], "ball1", 1);
-  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[1], "ball2", 1);
-  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[2], "ball3", 1);
-  NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[3], "ball4", 1);
+  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[0], "ball1",
+                1);
+  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[1], "ball2",
+                1);
+  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[2], "ball3",
+                1);
+  NuSpecialFind((nugscn_s *)backdrop_scene, &RenderBackdropSpecials[3], "ball4",
+                1);
 }
 
 // from saga-pc legoapi/screen.cpp
@@ -511,7 +513,8 @@ struct Unk005a4620Obj {
   i32 count;
   char *specials;
 };
-extern i32 NuSpecialFindSubstr(void *a, void *buf, i32 b, i32 c, i32 d);
+int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
+                        int capacity, int flags);
 // GLOBAL: LEGOBATMAN 0x00a97da4
 static i32 g_unk00a97da4 = 0;
 // GLOBAL: LEGOBATMAN 0x00a97da8
@@ -521,7 +524,8 @@ static i32 g_unk00a97da8 = 0;
 void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg) {
   i32 buf[0xc0];
   if (obj->specials == 0) {
-    i32 n = NuSpecialFindSubstr(obj->f140, buf, arg, 0x40, 0);
+    i32 n = NuSpecialFindSubstr((nugscn_s *)obj->f140, (nuhspecial_s *)buf,
+                                (char *)arg, 0x40, 0);
     g_unk00a97da8 = n;
     i32 size = n * 12;
     g_unk00a97da4 = size;
@@ -1029,10 +1033,10 @@ void FUN_005a5280(void) {
 
 #include "../nu2api/nu3d/numtl.h"
 
-extern "C" i32 FUN_007284b0(i32 a, i32 b);
+void FUN_007284b0(i32 a, i32 b);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern numtl_s *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(numtl_s *mtl);
+
 i32 g_unk00a97d58;
 i32 g_unk00a97d34;
 
@@ -1097,7 +1101,7 @@ void FUN_005a5330(i32 widescreen) {
 
 // FUNCTION: LEGOBATMAN 0x005a5470
 void FUN_005a5470(i32 a, i32 b) {
-  g_unk00a97d58 = FUN_007284b0(a, b);
+  g_unk00a97d58 = ((i32 (*)(i32, i32))FUN_007284b0)(a, b);
   i32 plane = NuMtlSetCurrentRenderPlane(0x14);
   numtl_s *material = NuMtlCreate3D(1);
   material->tex_id = (i16)g_unk00a97d58;
@@ -1111,7 +1115,7 @@ void FUN_005a5470(i32 a, i32 b) {
   material->shader.diffuse_colours[0] = 0xffffffff;
   material->shader.texture_unit_count = 1;
   material->shader.vertex_format = vertex_format;
-  NuMtlUpdate(material);
+  NuMtlUpdate((numtl_s *)material);
   NuMtlSetCurrentRenderPlane(plane);
   g_unk00a97d34 = 0;
 }
@@ -1161,7 +1165,7 @@ extern "C" void DrawPauseScreenWipe(void) {
         u0 = 1.0f - (*(PauseFadeView *)&FadeSys).fade;
         width -= x;
         NuRndrGradRectUV2di(x - 0x402, y, 0x402, height, u0 - 0.1f, 0.0f, u0,
-                            1.0f, (i32 *)colours_left, pause_rndr_mtl);
+                            1.0f, (u32 *)colours_left, pause_rndr_mtl);
       } else {
         colours_right[0] = 0x80808080;
         colours_right[1] = 0x808080;
@@ -1170,7 +1174,7 @@ extern "C" void DrawPauseScreenWipe(void) {
         width = (i32)((*(PauseFadeView *)&FadeSys).fade * 10260.0f);
         u1 = (*(PauseFadeView *)&FadeSys).fade;
         NuRndrGradRectUV2di(width - 0x20, -0xc, 0x402, 0xe08, u1, 0.0f,
-                            u1 + 0.1f, 1.0f, (i32 *)colours_right,
+                            u1 + 0.1f, 1.0f, (u32 *)colours_right,
                             pause_rndr_mtl);
       }
     } else if (((*(PauseFadeView *)&FadeSys).direction & 0xc) != 0) {
@@ -1183,7 +1187,7 @@ extern "C" void DrawPauseScreenWipe(void) {
         v0 = 1.0f - (*(PauseFadeView *)&FadeSys).fade;
         height -= y;
         NuRndrGradRectUV2di(-0x20, y - 0x167, 0x2814, 0x167, 0.0f, v0 - 0.1f,
-                            1.0f, v0, (i32 *)colours_top, pause_rndr_mtl);
+                            1.0f, v0, (u32 *)colours_top, pause_rndr_mtl);
       } else {
         colours_bottom[0] = 0x80808080;
         colours_bottom[1] = 0x80808080;
@@ -1192,7 +1196,7 @@ extern "C" void DrawPauseScreenWipe(void) {
         height = (i32)((*(PauseFadeView *)&FadeSys).fade * 3592.0f);
         v1 = (*(PauseFadeView *)&FadeSys).fade;
         NuRndrGradRectUV2di(-0x20, height - 0xc, 0x2814, 0x167, 0.0f, v1, 1.0f,
-                            v1 + 0.1f, (i32 *)colours_bottom, pause_rndr_mtl);
+                            v1 + 0.1f, (u32 *)colours_bottom, pause_rndr_mtl);
       }
     }
   }
@@ -1278,7 +1282,7 @@ void DrawStillScreen(i32 clear) {
     i32 colour = ((i32)(MainRenderTime * 128.0f) << 24) | 0x808080;
     i32 colours[4] = {colour, colour, colour, colour};
     NuRndrGradRectUV2di(g_unk00a97db0, g_unk00a97db4, g_unk0095f9f8,
-                        g_unk0095f9fc, 0.0f, 0.0f, 1.0f, 1.0f, colours,
+                        g_unk0095f9fc, 0.0f, 0.0f, 1.0f, 1.0f, (u32 *)colours,
                         pause_rndr_mtl);
   } else {
     NuRndrRectUV2di(g_unk00a97db0, g_unk00a97db4, g_unk0095f9f8, g_unk0095f9fc,
@@ -1346,13 +1350,13 @@ void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour,
 
 i32 back_rgba[2];
 
-void NuCameraSet(NUCAMERA *camera);
+void NuCameraSet(i32 a);
 
 extern struct nucamera_s *pNuCam;
 
 struct FadeMtlOpaque;
 void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *mtl);
-void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, i32 colour, void *mtl);
+
 // GLOBAL: LEGOBATMAN 0x00a97d70
 extern f32 FadeSysFade;
 
@@ -1590,7 +1594,7 @@ extern "C" void DrawFadeScreenWipe(void) {
 // FUNCTION: LEGOBATMAN 0x005a5fb0
 extern "C" void NoRender(void) {
   pNuCam->mtx = NuMtxSetIdentityTemplate;
-  NuCameraSet(pNuCam);
+  NuCameraSet((i32)pNuCam);
   NuRndrBeginScene(1);
   if (back_rgba[0] == back_rgba[1]) {
     NuRndrClear(0xf00, back_rgba[0], 1.0f);
@@ -1608,7 +1612,7 @@ extern i32 g_unk00a97d9c;
 extern NUMTX numtx_identity;
 void NuFrameBegin(void);
 f32 NuFrameEnd(void);
-void NuCameraSet(i32 a);
+
 struct FadeSystem {
   void Draw();
 };
@@ -1620,7 +1624,7 @@ void FinishLoop(i32 frames) {
   }
   if (g_unk00a97d3c != 0) {
     pNuCam->mtx = numtx_identity;
-    NuCameraSet((i32)pNuCam);
+    NuCameraSet((i32)((i32)pNuCam));
     do {
       NuFrameBegin();
       NuRndrBeginScene(1);

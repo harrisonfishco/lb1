@@ -397,7 +397,7 @@ void UpdateRippleSet(RIPPLE_SET *set) {
   RippleEraseCount = 0;
 }
 
-void NuMtlDestroy(void *material);
+void NuMtlDestroy(struct MtlFlags *material);
 void NuTexDestroy(int);
 
 struct RippleMtlEntry {
@@ -485,7 +485,7 @@ void FUN_00656610(RippleMtlOwner *owner) {
     char *m = owner->entries[i].mtl;
     if (m != NULL) {
       NuTexDestroy(*(short *)(m + 0x74));
-      NuMtlDestroy(owner->entries[i].mtl);
+      NuMtlDestroy((struct MtlFlags *)owner->entries[i].mtl);
     }
   }
 }
@@ -630,8 +630,6 @@ extern u8 Lightning_ConfigKeywords[];
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void NuMtlDestroy(struct MtlFlags *material);
-
 struct LightningMtlView {
   char pad0[0x3dc];
   void *mtl_a;
@@ -645,10 +643,10 @@ LightningManager::LightningManager() { Init(); }
 // FUNCTION: LEGOBATMAN 0x00657270
 void LightningMtlView::DestroyMtls() {
   if (mtl_b != NULL) {
-    NuMtlDestroy(mtl_b);
+    NuMtlDestroy((MtlFlags *)mtl_b);
   }
   if (mtl_a != NULL) {
-    NuMtlDestroy(mtl_a);
+    NuMtlDestroy((MtlFlags *)mtl_a);
   }
 }
 

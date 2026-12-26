@@ -64,7 +64,7 @@ struct NuFileDevice_s {
   u8 pad00[0x22c];
   void (*get_path)(NuFileDevice_s *dev, char *out, char const *name, i32 size);
 };
-NuFileDevice_s *NuFileGetDeviceFromPath(char const *name);
+struct NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);
 // GLOBAL: LEGOBATMAN 0x0099f288
 extern NuFileDevice_s *g_unk0099f288; // default file device
 void NuMtlUpdate(numtl_s *mtl);
@@ -82,22 +82,23 @@ __declspec(dllimport) void *__stdcall BinkOpenDirectSound(u32 param);
 __declspec(dllimport) void __stdcall BinkSetSoundTrack(u32 total, u32 *tracks);
 }
 
-void NudxFw_D3DBeginCriticalSection();                     // render lock
-void NudxFw_D3DEndCriticalSection();                       // render unlock
-void FUN_00595520(void *device, void *textures, bool all); // Free_Bink_textures
-void Unk005314d0(IDirect3DTexture9 **tex);
-i32 FUN_00595670(void *device, void *textures,
-                 bool all); // Create_Bink_textures
-void Unk00530110(u32 width, u32 height, i32 levels, i32 usage, i32 format,
-                 i32 pool, IDirect3DTexture9 **out); // d3dCreateTexture
+void NudxFw_D3DBeginCriticalSection();                 // render lock
+void NudxFw_D3DEndCriticalSection();                   // render unlock
+void FUN_00595520(int a, char *p, unsigned char flag); // Free_Bink_textures
+extern "C" void PCDeviceReleaseTexture(IDirect3DTexture9 **tex);
+i32 FUN_00595670(struct Unk595670Dev *dev, char *obj,
+                 u8 flag); // Create_Bink_textures
+extern "C" void
+PCDeviceCreateTexture(u32 width, u32 height, i32 levels, i32 usage, i32 format,
+                      i32 pool, IDirect3DTexture9 **out); // d3dCreateTexture
 
 i32 NuProcessSystemEvents(void);
 extern "C" void NuIsRenderingPossible();
 void NudxInput_Clearflags();
-void NuShaderManagerBindShader(void *shader);
-void FUN_00595910(void *textures); // Lock_Bink_textures
-void FUN_00595a20(void *device, void *textures,
-                  FMVBINK_s *bink); // Unlock_Bink_textures
+void NuShaderManagerBindShader(struct ShaderPair *s);
+void FUN_00595910(char *obj); // Lock_Bink_textures
+void FUN_00595a20(void *a1, char *obj,
+                  FMVBINK_s *rects_); // Unlock_Bink_textures
 
 // GLOBAL: LEGOBATMAN 0x0094d3a0
 extern i32 g_unk0094d3a0; // app active
@@ -343,9 +344,9 @@ bool NuFmvStreamPCBink::TrackExists(u32 track) {
 void NuFmvStreamPCBink::ReleaseTextures(bool all) {
   NudxFw_D3DBeginCriticalSection();
   if (PCDeviceHardwareVertexProcessingPC >= 4)
-    FUN_00595520(g_unk009d08d8, &textures, all);
+    FUN_00595520((i32)g_unk009d08d8, (char *)&textures, all);
   else
-    Unk005314d0(&sm1.d3dtex);
+    PCDeviceReleaseTexture(&sm1.d3dtex);
   NudxFw_D3DEndCriticalSection();
 }
 
@@ -493,7 +494,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
   if (g_unk00a9402a && g_unk00a94028 && !g_unk00a94029)
     return 1;
   if (PCDeviceHardwareVertexProcessingPC >= 4) {
-    FUN_00595910(&textures);
+    FUN_00595910((char *)&textures);
     BinkRegisterFrameBuffers(bink, &textures.total_frames);
   }
   if (g_unk00a9402a && g_unk00a94028 && g_unk00a94029) {
@@ -508,7 +509,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
     BinkDoFrame(bink);
   }
   if (PCDeviceHardwareVertexProcessingPC >= 4)
-    FUN_00595a20(g_unk009d08d8, &textures, bink);
+    FUN_00595a20(g_unk009d08d8, (char *)&textures, bink);
   else
     BlitSM1Texture();
   if (BinkWait(bink))
@@ -540,12 +541,14 @@ bool NuFmvStreamPCBink::CreateTextures(bool all) {
       memset(&textures, 0, sizeof(textures));
     }
     BinkGetFrameBuffersInfo(bink, &textures.total_frames);
-    if (!FUN_00595670(g_unk009d08d8, &textures, all))
+    if (!FUN_00595670((struct Unk595670Dev *)g_unk009d08d8, (char *)&textures,
+                      all))
       BinkClose(bink);
     else
       BinkRegisterFrameBuffers(bink, &textures.total_frames);
   } else {
-    Unk00530110(bink->width, bink->height, 1, 0x200, 0x15, 0, &sm1.d3dtex);
+    PCDeviceCreateTexture(bink->width, bink->height, 1, 0x200, 0x15, 0,
+                          &sm1.d3dtex);
   }
   MapBinkTexturesToTIDs();
   NudxFw_D3DEndCriticalSection();
@@ -599,7 +602,7 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language,
     tracks[4] = track + 4;
     BinkSetSoundTrack(maxAudioTracks, tracks);
   }
-  NuFileDevice_s *dev = NuFileGetDeviceFromPath(name);
+  NuFileDevice_s *dev = (NuFileDevice_s *)NuFileGetDeviceFromPath((char *)name);
   if (dev == NULL)
     dev = g_unk0099f288;
   dev->get_path(dev, path, name, 260);

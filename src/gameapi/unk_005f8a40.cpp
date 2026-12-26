@@ -568,8 +568,8 @@ struct Fpar005f95d0 {
 };
 struct nufpar_s;
 nufpar_s *NuFParCreateMem(char *name, char *buffer, i32 size);
-i32 NuFParGetLine(Fpar005f95d0 *parser);
-i32 NuFParGetWord(Fpar005f95d0 *parser);
+int NuFParGetLine(nufpar_s *parser);
+int NuFParGetWord(nufpar_s *parser);
 struct nufpar_s;
 f32 NuFParGetFloat(nufpar_s *parser);
 void NuFParDestroy(nufpar_s *parser);
@@ -599,13 +599,14 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
   if (fp == 0) {
     return;
   }
-  for (i32 line = NuFParGetLine(fp); line != 0; line = NuFParGetLine(fp)) {
-    if (NuFParGetWord(fp) == 0) {
+  for (i32 line = NuFParGetLine((nufpar_s *)fp); line != 0;
+       line = NuFParGetLine((nufpar_s *)fp)) {
+    if (NuFParGetWord((nufpar_s *)fp) == 0) {
       continue;
     }
     char *ent = 0;
     if (NuStrICmp(fp->word, "surface") == 0) {
-      if (NuFParGetWord(fp) == 0) {
+      if (NuFParGetWord((nufpar_s *)fp) == 0) {
         continue;
       }
       i32 idx = FindNameInTable(fp->word);
@@ -622,7 +623,8 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
       }
       ent = *(char **)(world + 0x5390) + idx * 0x1c;
     } else {
-      if (NuStrICmp(fp->word, "layer") != 0 || NuFParGetWord(fp) == 0) {
+      if (NuStrICmp(fp->word, "layer") != 0 ||
+          NuFParGetWord((nufpar_s *)fp) == 0) {
         continue;
       }
       i32 idx = FindNameInTable2(fp->word);
@@ -642,16 +644,17 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
     if (ent == 0) {
       continue;
     }
-    for (i32 more = NuFParGetWord(fp); more != 0; more = NuFParGetWord(fp)) {
+    for (i32 more = NuFParGetWord((nufpar_s *)fp); more != 0;
+         more = NuFParGetWord((nufpar_s *)fp)) {
       if (NuStrICmp(fp->word, "turn_on") == 0) {
-        if (NuFParGetWord(fp) != 0) {
+        if (NuFParGetWord((nufpar_s *)fp) != 0) {
           u32 bit = SurfaceBit_FindByName(fp->word);
           if (bit != 0) {
             *(u32 *)(ent + 0x14) |= bit;
           }
         }
       } else if (NuStrICmp(fp->word, "turn_off") == 0) {
-        if (NuFParGetWord(fp) != 0) {
+        if (NuFParGetWord((nufpar_s *)fp) != 0) {
           u32 bit = SurfaceBit_FindByName(fp->word);
           if (bit != 0) {
             *(u32 *)(ent + 0x14) &= ~bit;
@@ -660,7 +663,7 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
       } else if (NuStrICmp(fp->word, "friction") == 0) {
         *(f32 *)(ent + 0x10) = Abs5f95d0(NuFParGetFloat((nufpar_s *)fp));
       } else if (NuStrICmp(fp->word, "debris") == 0) {
-        if (NuFParGetWord(fp) != 0) {
+        if (NuFParGetWord((nufpar_s *)fp) != 0) {
           *(i16 *)(ent + 0x18) = FindGameDebris(
               (APIDEBRISSYS_s *)(*(void **)(world + 0x138)), fp->word);
         }
@@ -869,7 +872,8 @@ i32 FUN_005f9ce0(Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005f9e70
-void FUN_005f9e70(char *obj, f32 *vec) {
+void FUN_005f9e70(struct JObj *object, f32 *vec) {
+  char *obj = (char *)object;
   if (*(u8 *)(obj + 0x24d) != 0 && *(u8 *)(obj + 0x251) != 0xff &&
       (*(u32 *)(obj + 0x1414) & 0x2000) == 0) {
     f32 s;

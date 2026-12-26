@@ -321,7 +321,7 @@ extern "C" NULISTLNK *NuListGetHead(NULISTHDR *list);
 extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 extern "C" NULISTLNK *NuListGetTail(NULISTHDR *list);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-extern "C" i32 NuSpecialDrawAt(void *sp, void *mtx);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
 i32 qrand(void);
 
@@ -587,7 +587,8 @@ void Unk00658dc0(u8 *obj) {
     for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
       NULISTHDR *list = (NULISTHDR *)(obj + 0xeb0 + i * 0x4ec);
       for (NULISTLNK *n = NuListGetHead(list); n; n = NuListGetNext(list, n)) {
-        NuSpecialDrawAt(*(void **)((u8 *)n + 8), (u8 *)n + 0x10);
+        NuSpecialDrawAt((nuhspecial_s *)(*(void **)((u8 *)n + 8)),
+                        (numtx_s *)((u8 *)n + 0x10));
       }
     }
   }

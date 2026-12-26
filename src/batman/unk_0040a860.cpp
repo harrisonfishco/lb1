@@ -344,8 +344,8 @@ extern f32 g_unk00a96078;
 i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 angle_z,
                       u16 angle_x, f32 scale, f32 alpha, i32 a, i32 b);
-void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
-                 i32 f, u32 colour, numtx_s *mtx, i32 g);
+extern "C" void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d,
+                           f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
 
 // FUNCTION: LEGOBATMAN 0x0040b3c0
 void Attractos_Draw(void *context, void *unused, f32 dt) {
@@ -377,11 +377,11 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
         NuSPrintf(text, "0%i", remaining);
       numtx_s text_mtx = attracto->transform;
       NuMtxPreRotateY(&text_mtx, 0x8000);
-      Unk006c3d00(InteractiveDisplayQFont3DZ, text, 0.0002f, 0.52f, -0.35f,
-                  0.75f, 0.75f, 0,
-                  ((u8)((g_unk00a96078 * 0.2f + 0.6f) * 128.0f) << 24) |
-                      0xffffff,
-                  &text_mtx, 0);
+      MatrixText(InteractiveDisplayQFont3DZ, text, 0.0002f, 0.52f, -0.35f,
+                 0.75f, 0.75f, 0,
+                 ((u8)((g_unk00a96078 * 0.2f + 0.6f) * 128.0f) << 24) |
+                     0xffffff,
+                 &text_mtx, 0);
     }
     f32 t = GameTimer.time_elapsed;
     i32 shard = attracto->f62;
@@ -602,8 +602,9 @@ struct Unk0040c0d0Shard {
 // GLOBAL: LEGOBATMAN 0x0009be5dc
 i32 g_unk009be5dc;
 u64 Cheats_CheckFlags(u64 flags);
-i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
-                         f32 scale_y, i32 flags, i32 mask);
+extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement,
+                                    f32 radius, f32 scale_y, i32 flags,
+                                    i32 mask);
 
 // FUNCTION: LEGOBATMAN 0x0040c0d0
 static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
@@ -955,7 +956,7 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 ObjLandReady(GameObject_s *obj);
 u64 Cheats_CheckFlags(u64 flags);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-void Shard_Collect(void *shard, void *obj);
+void Shard_Collect(SHARD_s *shard, GameObject_s *obj);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
 void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
@@ -1122,7 +1123,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
           if (ParticlesPerSecond(Cheats_CheckFlags(0x80000000) != 0 ? 10.0f
                                                                     : 3.0f,
                                  FRAMETIME) > 0) {
-            Shard_Collect(shard, obj);
+            Shard_Collect((SHARD_s *)shard, (GameObject_s *)obj);
           } else {
             shard->f3c_5 = 1;
             NewRumble((nupad_s *)obj->pad->pad,

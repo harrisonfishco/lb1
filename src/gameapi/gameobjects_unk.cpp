@@ -262,7 +262,7 @@ void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
 }
 
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
-f32 NuAnimEndFrameOld(void *animation);
+extern "C" f32 NuAnimEndFrameOld(void *animation);
 struct NUGSCN_s;
 void NuPortalSetActive(NUGSCN_s *scene, i32 portal_id, i32 active);
 

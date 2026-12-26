@@ -126,9 +126,9 @@ extern AddPartParams Default_ADDPART;
 extern i32 g_unk00936e34;
 extern f32 g_unk008514cc;
 extern f32 FRAMETIME;
-extern "C" void g_unk004025f4(void);
-extern "C" void g_unk0040162c(void);
-extern "C" void g_unk004018c0(void);
+i32 FUN_0043aae0(CC_Part_s *part);
+void FUN_0043aa90(CC_Part_s *part, f32 elapsed);
+void CreatureCrate_Stop(PART_s *part);
 struct PART_s;
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *part);
@@ -157,9 +157,9 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
   parameters.gravity = -2.0f;
   parameters.flags = 0x313;
   parameters.obj = obj;
-  parameters.fn58 = (void *)g_unk004025f4;
-  parameters.fn34 = (void *)g_unk0040162c;
-  parameters.fn50 = (void *)g_unk004018c0;
+  parameters.fn58 = (void *)FUN_0043aae0;
+  parameters.fn34 = (void *)FUN_0043aa90;
+  parameters.fn50 = (void *)CreatureCrate_Stop;
   part = (CC_Part_s *)AddPart((AddPartParams *)&parameters);
   if (part == NULL) {
     return;
@@ -373,9 +373,10 @@ typedef Unk_AIPacketObj APIOBJECT_s;
 struct AIPACKET;
 struct AIPACKET_s;
 struct AISCRIPTPROCESS_s;
-void FUN_006b9ae0(AISYS *system, APIOBJECT *object, AIPACKET *packet,
-                  AISCRIPTPROCESS_s *processor, f32 elapsed);
-void AISysGetCharacterPathPos(AISYS_s *system, APIOBJECT_s *object,
+void AIScriptProcess(AISYS_s *system_, GameObject_s *object,
+                     AIPACKET_s *packet_, AISCRIPTPROCESS_s *processor,
+                     f32 elapsed);
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
                               AIPACKET_s *packet, i32 checks, i32 ground);
 void ResetAICreature(GameObject_s *object, AISYS_s *system);
 void ResetPlayerMoves(GameObject_s *object);
@@ -387,7 +388,7 @@ void GameObjectOrigin(GameObject_s *object);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 struct Vec3_004a3fc0;
 struct Obj_004a3fc0;
-void Obj_GetSlotPos_004a3fc0(Obj_004a3fc0 *o, Vec3_004a3fc0 *out);
+void Obj_GetSlotPos_004a3fc0(Obj_004a3fc0 *o, nuvec_s *out);
 void PlaySfx(char *name, struct nuvec_s *position);
 void TakeOverGameObject(struct GameObject_s *rider,
                         struct GameObject_s *vehicle, i32 blend_camera,
@@ -418,9 +419,9 @@ static __forceinline void RemoveAIObject(MGO_Obj_s *object) {
 
 static __forceinline void ProcessAIScript(MGO_Sys_s *system,
                                           MGO_Obj_s *object) {
-  FUN_006b9ae0((AISYS *)system, (APIOBJECT *)object,
-               (AIPACKET *)object->process290,
-               (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
+  AIScriptProcess((AISYS_s *)system, (GameObject_s *)object,
+                  (AIPACKET_s *)object->process290,
+                  (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
 }
 
 #define MGO_SYS ((MGO_Sys_s *)WORLD->aiSys2bf8)
@@ -588,7 +589,7 @@ void FUN_0043acd0(void) {
               }
             }
             AISysGetCharacterPathPos((AISYS_s *)WORLD->aiSys2bf8,
-                                     (APIOBJECT_s *)object,
+                                     (GameObject_s *)object,
                                      (AIPACKET_s *)object->process290, 0xff, 1);
             MGO_Obj_s *vehicle = object->last_takeover;
             if (vehicle != 0 &&
@@ -596,7 +597,7 @@ void FUN_0043acd0(void) {
                 (vehicle->flags1fc & 0x1000) != 0 && vehicle->context != 0x2b &&
                 vehicle->dead == 0) {
               Obj_GetSlotPos_004a3fc0((Obj_004a3fc0 *)vehicle,
-                                      (Vec3_004a3fc0 *)&object->position);
+                                      (nuvec_s *)&object->position);
               TakeOverGameObject((GameObject_s *)object,
                                  (GameObject_s *)object->last_takeover, 0, 1);
             }
@@ -753,7 +754,7 @@ i32 AddGameDebrisMomentum(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
                           nuvec_s *particle_momentum);
 void AddPartDebris(PARTDEBRISSYS *sys, i32 index, nuvec_s *position);
 void BlowUpSnakeBody(SnakeObject_s *object);
-void DestroySnakeBody(LightingWorld_s *w);
+void DestroySnakeBody(GameObject_s *object);
 void LoseHitPoints(GameObject_s *obj, i32 count);
 void LoseHat(GameObject_s *object);
 void Player_ClearContext(GameObject_s *object, i32 mode);
@@ -763,7 +764,7 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
-void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg);
+void FUN_004c6fa0(GameObject_s *obj_, i32 arg);
 i32 qrand(void);
 void DebFreeInstantly(i32 *handle);
 
@@ -870,7 +871,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       }
       BlowUpSnakeBody((SnakeObject_s *)obj);
     } else {
-      DestroySnakeBody((LightingWorld_s *)obj);
+      DestroySnakeBody((GameObject_s *)obj);
     }
     if (object->context == 0x2b) {
       object->context = -1;
@@ -924,14 +925,14 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
             (object->last_takeover->rider == NULL ||
              object->last_takeover->rider == object)) {
           Obj_GetSlotPos_004a3fc0((Obj_004a3fc0 *)object->last_takeover,
-                                  (Vec3_004a3fc0 *)&position);
+                                  (nuvec_s *)&position);
           object->saved_position = object->position = object->v8c = position;
         } else {
           SetToLastSafePos(obj);
         }
       }
       GameObjectOrigin(obj);
-      AISysGetCharacterPathPos((AISYS_s *)MGO_SYS, (APIOBJECT_s *)obj,
+      AISysGetCharacterPathPos((AISYS_s *)MGO_SYS, (GameObject_s *)obj,
                                (AIPACKET_s *)object->process290, 0xff, 1);
     }
     object->death_timer = 0.0f;
@@ -1030,7 +1031,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
         continue;
       }
       if (candidate->context == 0x1b && candidate->force_target == object) {
-        FUN_004c6fa0((Unk4c6fa0Obj *)candidate, 0);
+        FUN_004c6fa0((GameObject_s *)candidate, 0);
       }
       if (candidate->force_target == object) {
         candidate->force_target = NULL;

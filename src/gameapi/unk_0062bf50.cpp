@@ -41,7 +41,7 @@ void Unk0062bf20_Init(Unk0062bf20 *p) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0062bf50
-bool IsUnk0062bf50Clear(Unk0062bf50 *p) { return p->field_b68 == 0; }
+bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item) { return p->field_b68 == 0; }
 
 typedef struct MISSIONDATA_s MISSIONDATA;
 
@@ -91,7 +91,7 @@ struct SHADOWMTL_s {
 extern SHADOWMTL_s *CharShadowMtl;
 
 numtl_s *NuMtlCreate3D(i32 count);
-u16 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 void NuMtlUpdate(numtl_s *mtl);
 
 struct Unk_0062c5b0Entry {
@@ -180,12 +180,13 @@ struct Unk0062bf60Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x0062bf60
-Unk0062bf60Target *FUN_0062bf60(Unk0062bf60Obj *o) {
+struct MoveGlowTarget *FUN_0062bf60(struct MoveObj *object) {
+  Unk0062bf60Obj *o = (Unk0062bf60Obj *)object;
   Unk0062bf60Target *t = o->target;
   if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 1) {
     if ((t->flags & 1) && (t->flags & 0x1000) && t->b257 == 0 &&
         !(t->f1544 > 0.0f)) {
-      return t;
+      return (struct MoveGlowTarget *)t;
     }
     o->fb6c = 0.0f;
     o->target = 0;
@@ -387,7 +388,7 @@ struct GameObject_s;
 extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x0062c240
-Unk0062c240Target *FUN_0062c240(Unk0062c240Obj *o) {
+struct GIZBUILDIT_s *FUN_0062c240(Unk0062c240Obj *o) {
   if (o->target &&
       ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 8) {
     Unk0062c240Target *r = o->target;
@@ -404,7 +405,7 @@ Unk0062c240Target *FUN_0062c240(Unk0062c240Obj *o) {
           }
         }
       }
-      return r;
+      return (struct GIZBUILDIT_s *)r;
     }
     o->target = 0;
     o->fb6c = 0.0f;
@@ -417,13 +418,13 @@ Unk0062c240Target *FUN_0062c240(Unk0062c240Obj *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0062c340
-Unk0062c340Target *Unk0062c340_Func(Unk0062c340 *p) {
+struct LEVER_s *Unk0062c340_Func(Unk0062c340 *p) {
   Unk0062c340Target *t = p->target;
   f32 zero = 0.0f;
   if (t != 0 && g_unk0062c340Table[p->idx].a == 9) {
     u16 fl = t->flags;
     if ((fl & 0x80) && (fl & 0x10) != 0 && (fl & 3) == 0 && t->f78 == zero) {
-      return t;
+      return (struct LEVER_s *)t;
     }
     p->f6c = zero;
     p->target = 0;
@@ -458,7 +459,7 @@ struct Unk0062c3c0Obj {
   u8 index;
 };
 
-extern i32 GizDig_ObjAnimComplete(void *obj);
+i32 GizDig_ObjAnimComplete(struct DigUserView_s *obj);
 
 // FUNCTION: LEGOBATMAN 0x0062c3c0
 Unk0062c3c0Target *FUN_0062c3c0(Unk0062c3c0Obj *o) {
@@ -467,7 +468,7 @@ Unk0062c3c0Target *FUN_0062c3c0(Unk0062c3c0Obj *o) {
       ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0xa) {
     u32 f = t->flags;
     if ((f & 1) && (f & 2) && t->f70 == 0 && t->f3c == 0 && t->f40 == 0 &&
-        GizDig_ObjAnimComplete(t) == 0) {
+        GizDig_ObjAnimComplete((struct DigUserView_s *)t) == 0) {
       return t;
     }
     o->target = 0;
@@ -554,7 +555,7 @@ struct Unk0062c4c0Obj {
   char padb80[2];
   u8 index;
 };
-i32 Unk5a7b30(Unk0062c4c0Target *t);
+i32 Unk5a7b30(struct Unk5a7b30Obj *obj);
 
 // FUNCTION: LEGOBATMAN 0x0062c4c0
 Unk0062c4c0Target *FUN_0062c4c0(Unk0062c4c0Obj *o) {
@@ -562,7 +563,8 @@ Unk0062c4c0Target *FUN_0062c4c0(Unk0062c4c0Obj *o) {
   if (t != 0 &&
       ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0xc) {
     u8 f = t->flags;
-    if ((f & 1) == 0 || (f & 2) == 0 || Unk5a7b30(t) == 0) {
+    if ((f & 1) == 0 || (f & 2) == 0 ||
+        Unk5a7b30((struct Unk5a7b30Obj *)t) == 0) {
       o->target = 0;
       o->fb6c = 0.0f;
       o->fb68 = 0;
@@ -612,7 +614,7 @@ static char *FUN_0062c5e0(char *obj) {
     switch (
         ((Unk_0062c5b0Entry *)g_unk0062c340Table)[*(u8 *)(obj + 0xb82)].v[0]) {
     case 1: {
-      char *t = (char *)FUN_0062bf60((Unk0062bf60Obj *)obj);
+      char *t = (char *)FUN_0062bf60((struct MoveObj *)obj);
       if (t != 0)
         return t + 0x80;
       break;
@@ -652,7 +654,8 @@ static char *FUN_0062c5e0(char *obj) {
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
-i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z,
+                                    u32 mask);
 extern "C" i32 TerrainPlatId(void);
 
 // FUNCTION: LEGOBATMAN 0x0062c690
@@ -721,7 +724,7 @@ int FUN_0062c810(Unk0062bf60Obj *o) {
   if (o->target != 0) {
     switch (((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0]) {
     case 1:
-      if (FUN_0062bf60(o))
+      if (FUN_0062bf60((struct MoveObj *)o))
         return 1;
       break;
     case 2:
@@ -806,8 +809,8 @@ void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      nuvec_s *target_position, f32 target_scale, u8 red,
                      u8 green, u8 blue, u32 flags, f32 duration);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
-void FUN_005f25e0(void *msg);
-void FUN_005d4220(void *msg);
+void FUN_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);
+void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
 extern char g_unk00859b84[];
 extern f32 FadeSysFade;
 extern f32 ForceGlowTime;
@@ -902,7 +905,7 @@ void FUN_0062c8e0(char *arg) {
           (Unk62c8e0Msg *)AddGameMessage(g_unk00859b84, (nuvec_s *)pos, 2.0f, 0,
                                          0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
       if (m != 0) {
-        m->fn110 = FUN_005f25e0;
+        m->fn110 = ((void (*)(void *))FUN_005f25e0);
         if (o->f24c == 0 || o->f24c == 1) {
           m->fF4 = g_unk00960694[o->f24c].r;
           m->fF5 = g_unk00960694[o->f24c].g;
@@ -963,7 +966,7 @@ void FUN_0062c8e0(char *arg) {
                   g_unk00960c94,
               0, 0.0f, 0xff, 0xbf, 0, 0x10c7, 0.0f);
           if (m != 0) {
-            m->fn110 = FUN_005d4220;
+            m->fn110 = ((void (*)(void *))FUN_005d4220);
             if (((char **)Player)[0] != 0 &&
                 (((char **)Player)[0][0x1fc] & 0x80) &&
                 ((char **)Player)[1] != 0 &&
@@ -1007,7 +1010,8 @@ void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   CharShadowMtl->attrib20 = 1;
   CharShadowMtl->w76 = 0xff;
   CharShadowMtl->attrib16 = 2;
-  CharShadowMtl->tid = NuTexRead("stuff\\gradient", buffer, buffer_end);
+  CharShadowMtl->tid = ((u16 (*)(char *, variptr_u *, variptr_u))NuTexRead)(
+      "stuff\\gradient", buffer, buffer_end);
   CharShadowMtl->flags270 |= 0x100000;
   CharShadowMtl->flags270 |= 0x4000;
   NuMtlUpdate((numtl_s *)CharShadowMtl);

@@ -155,7 +155,7 @@ extern "C" void NuOcclusionManagerInit(u32 capacity, VARIPTR *buffer,
                                        VARIPTR buffer_end);
 void FUN_005934c0(void);
 void PCCreateMouseCursorMaterial();
-extern "C" void NuRndrBeginScene(i32 hint);
+i32 NuRndrBeginScene(i32);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void NuRndrEndScene(void);
 extern i32 NuRndrSwapScreen(i32 mode);

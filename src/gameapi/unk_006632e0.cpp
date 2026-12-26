@@ -28,7 +28,8 @@ struct GIZAIMESSAGE_s;
 extern GIZAIMESSAGE_s *g_unk00ad2110;
 
 // FUNCTION: LEGOBATMAN 0x00663300
-void ResetGizAIMessageSys(Unk663300Pool *p) {
+void ResetGizAIMessageSys(struct gizaimessagesys_s *sys) {
+  Unk663300Pool *p = (Unk663300Pool *)sys;
   i32 i;
   if (p != 0) {
     memset(&p->list, 0, sizeof(p->list));

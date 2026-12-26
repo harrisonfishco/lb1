@@ -30,7 +30,7 @@ i32 g_unk02a125fc; // a type id accepted for g_unk02a12600 (saga: VuVec)
 // GLOBAL: LEGOBATMAN 0x02a12600
 i32 g_unk02a12600; // saga: EdType_NuVec
 
-i32 Unk_007958e0(char *a, ...); // empty in the release build
+void Unk_007958e0(void); // empty in the release build
 
 static inline EdType *GetType(i32 id) {
   if (id >= 0 && id < g_unk009a9328)
@@ -45,7 +45,7 @@ void EdRef::CheckType(i32 requested_type) {
     return;
   EdType *requested = GetType(requested_type);
   EdType *own = GetType(type_id);
-  Unk_007958e0(requested->name, own->name);
+  ((i32 (*)(char *, ...))Unk_007958e0)(requested->name, own->name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0079d580
@@ -55,7 +55,8 @@ i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
   if (type_size <= 0)
     type_size = GetType(type_id)->size;
   if (data_size > 0 && type_size > data_size)
-    type_size = Unk_007958e0(GetType(type_id)->name, type_size);
+    type_size =
+        ((i32 (*)(char *, ...))Unk_007958e0)(GetType(type_id)->name, type_size);
   return type_size;
 }
 
@@ -105,7 +106,7 @@ void EdRefConverted::GetConvertedData(void *object, i32 requested_type,
       ((EdTypeConvertFn)own->extra)(requested_type, data, requested->size,
                                     buffer, own->size);
     else
-      Unk_007958e0(own->name, requested->name);
+      ((i32 (*)(char *, ...))Unk_007958e0)(own->name, requested->name);
   }
 }
 
@@ -176,19 +177,19 @@ struct EdRegistry {
   }
 };
 
-void SerialiseChar();
-void SerialiseShort();
-void FUN_00799230();
-void SerialiseConvertedInt();
-void Unk007992a0();
-void Unk_0079d2f0();
-void Unk_0079d310();
-void SerialiseString();
-void Unk_00799380();
-void Unk_007993a0();
-void FUN_00799300();
-void FUN_00799320();
-void FUN_00799340();
+void SerialiseChar(EdStream &stream, void *data, i32);
+void SerialiseShort(EdStream &stream, void *data, i32);
+void FUN_00799230(i32 type, void *dst, i32 unused, void *src);
+void SerialiseConvertedInt(EdStream &stream, void *data, i32 unused, i32 type);
+void Unk007992a0(i32 type, void *dst, i32 unused, void *src, i32 size);
+void Unk_0079d2f0(EdStream &stream, void *data, i32);
+void Unk_0079d310(EdStream &stream, void *data, i32);
+void SerialiseString(EdStream &stream, void *data, i32 count);
+void Unk_00799380(EdStream &stream, void *data, i32);
+void Unk_007993a0(EdStream &stream, void *data, i32);
+void FUN_00799300(EdStream &stream, void *data, i32);
+void FUN_00799320(EdStream &stream, void *data, i32);
+void FUN_00799340(EdStream &stream, void *data, i32);
 
 // GLOBAL: LEGOBATMAN 0x02a125d8
 extern i32 g_unk02a125d8;
@@ -227,18 +228,21 @@ Unk_0079d770_s::Unk_0079d770_s() {
 
 // FUNCTION: LEGOBATMAN 0x0079d780
 void EdRegistry::RegisterBaseTypes() {
-  g_unk02a125d8 = RegisterType("Char", 1, SerialiseChar, 0);
-  g_unk02a125dc = RegisterType("Short", 2, SerialiseShort, FUN_00799230);
-  g_unk02a125e0 = RegisterType("Int", 4, SerialiseConvertedInt, Unk007992a0);
-  g_unk02a125e4 = RegisterType("Int64", 8, Unk_0079d2f0, 0);
-  g_unk02a125e8 = RegisterType("Float", 4, Unk_0079d310, 0);
-  g_unk02a125ec = RegisterType("Enum", 4, SerialiseConvertedInt, 0);
-  g_unk02a125f0 = RegisterType("String", -1, SerialiseString, 0);
-  g_unk02a125f4 = RegisterType("Colour3", 12, Unk_00799380, 0);
-  g_unk02a125f8 = RegisterType("NuHSpecial", 12, Unk_007993a0, 0);
-  g_unk02a125fc = RegisterType("Vec3", 12, FUN_00799300, 0);
-  g_unk02a12600 = RegisterType("Vec4", 16, FUN_00799320, 0);
-  g_unk02a12604 = RegisterType("Mtx", 64, FUN_00799340, 0);
+  g_unk02a125d8 = RegisterType("Char", 1, ((void (*)())SerialiseChar), 0);
+  g_unk02a125dc = RegisterType("Short", 2, ((void (*)())SerialiseShort),
+                               ((void (*)())FUN_00799230));
+  g_unk02a125e0 = RegisterType("Int", 4, ((void (*)())SerialiseConvertedInt),
+                               ((void (*)())Unk007992a0));
+  g_unk02a125e4 = RegisterType("Int64", 8, ((void (*)())Unk_0079d2f0), 0);
+  g_unk02a125e8 = RegisterType("Float", 4, ((void (*)())Unk_0079d310), 0);
+  g_unk02a125ec =
+      RegisterType("Enum", 4, ((void (*)())SerialiseConvertedInt), 0);
+  g_unk02a125f0 = RegisterType("String", -1, ((void (*)())SerialiseString), 0);
+  g_unk02a125f4 = RegisterType("Colour3", 12, ((void (*)())Unk_00799380), 0);
+  g_unk02a125f8 = RegisterType("NuHSpecial", 12, ((void (*)())Unk_007993a0), 0);
+  g_unk02a125fc = RegisterType("Vec3", 12, ((void (*)())FUN_00799300), 0);
+  g_unk02a12600 = RegisterType("Vec4", 16, ((void (*)())FUN_00799320), 0);
+  g_unk02a12604 = RegisterType("Mtx", 64, ((void (*)())FUN_00799340), 0);
   RegisterAlias("NuVec", "Vec3");
   RegisterAlias("VuVec", "Vec4");
   RegisterAlias("NuMtx", "Mtx");

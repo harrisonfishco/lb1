@@ -58,9 +58,10 @@ u8 NuFileReadUnsignedChar(int file) {
 
 struct nudathdr_s;
 
-nudathdr_s *NuDatOpenEx(char *filepath, variptr_u *buf, i32 *unused, i16 mode);
+struct NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out,
+                             short mode);
 
 // FUNCTION: LEGOBATMAN 0x006df610
 nudathdr_s *NuDatOpen(char *filepath, variptr_u *buf, i32 *unused) {
-  return NuDatOpenEx(filepath, buf, unused, 0);
+  return (nudathdr_s *)NuDatOpenEx(filepath, buf, unused, 0);
 }

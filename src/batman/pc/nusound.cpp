@@ -1222,7 +1222,8 @@ void NuSoundUnk005352a0(int chan, int vol, int p3, int p4, float p5, int p6,
     g_nuSoundMgr.Unk005347c0(handle, 0, NuSoundVolume(vol), 0);
 }
 
-void NuSoundUnk00535360(int, int, int, int, int, float, int, float, float, int);
+void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
+                        float p6, int p7, float p8, float p9, int p10);
 
 // FUNCTION: LEGOBATMAN 0x00535320
 void NuSoundUnk00535320(int p1, int p2, int p3, int p4, float p5, int p6,
@@ -1233,7 +1234,7 @@ void NuSoundUnk00535320(int p1, int p2, int p3, int p4, float p5, int p6,
 // FUNCTION: LEGOBATMAN 0x00535470
 void NuSoundUnk00535470(int p1, int p2, int p3, int p4, int p5, float p6,
                         int p7, float p8, float p9) {
-  NuSoundUnk00535360(p1, p2, p3, p4, p5, p6, p7, p8, p9, 0);
+  NuSoundUnk00535360((const f32 *)p1, p2, p3, p4, p5, p6, p7, p8, p9, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x005356c0
@@ -1246,7 +1247,7 @@ void NuSound3SetStreamVolume(int which, int vol) {
   ((UnkNuSoundObjVol *)g_nuSoundObjs[which])->Unk00539930(value);
 }
 
-void *Unk006e1d50(int size, const char *file, int line);
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 void Unk_00533c40();
 
 // GLOBAL: LEGOBATMAN 0x009e6dd0
@@ -1271,7 +1272,7 @@ void NuSoundUnk00535970(int value, int count) {
   if (g_nuSoundUnk009e6dd8 != count) {
     if (g_nuSoundUnk009e6ddc)
       Unk_00533c40();
-    g_nuSoundUnk009e6ddc = (volatile unsigned short *)Unk006e1d50(
+    g_nuSoundUnk009e6ddc = (volatile unsigned short *)NuMemAllocFn(
         count * 2, ".\\pc\\nusound.cpp", 0x8c4);
     memset((void *)g_nuSoundUnk009e6ddc, 0, count * 2);
   }
@@ -1335,7 +1336,7 @@ void NuSoundUnk00535780(UnkNuSoundRequest *req) {
 
 #include <windows.h>
 
-void Unk006e2090(void *ptr, const char *file, int line);
+extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 struct UnkNuSoundObjDtor {
   ~UnkNuSoundObjDtor();
 };
@@ -1368,7 +1369,7 @@ void NuSoundShutdown() {
       g_nuSoundThreadRunning = 0;
     }
     if (g_nuSoundUnk009e6ddc)
-      Unk006e2090((void *)g_nuSoundUnk009e6ddc, ".\\pc\\nusound.cpp", 0x72f);
+      NuMemFreeFn((void *)g_nuSoundUnk009e6ddc, ".\\pc\\nusound.cpp", 0x72f);
     g_nuSoundUnk009e6ddc = 0;
     g_nuSoundInitialised = 0;
   }
@@ -1484,7 +1485,7 @@ void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
 void Unk_005359e0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005359f0
-void NuSound3SetSFXPitch(void) {}
+void NuSound3SetSFXPitch(i32 pitch) {}
 
 // FUNCTION: LEGOBATMAN 0x00535a00
 void NuSound3FlushLoops(void) {}
@@ -1658,7 +1659,7 @@ extern "C" int NuSoundDiagGetVoiceInfo(int voice, int stereo, char *text,
 i32 Unk_00535d70(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00535d80
-int NuSoundCreateReverbEffect(void) { return 0; }
+int NuSoundCreateReverbEffect(void *buffer, void *ptr) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00535d90
 i32 Unk_00535d90(void) { return 0; }
@@ -1667,7 +1668,9 @@ i32 Unk_00535d90(void) { return 0; }
 i32 Unk_00535da0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00535db0
-int NuSoundParseReverbEffect(void) { return 0; }
+int NuSoundParseReverbEffect(struct nufpar_s *parser, void *buffer, void *ptr) {
+  return 0;
+}
 
 struct Unk535df0If {
   virtual long __stdcall QueryInterface(const void *iid, void **out);

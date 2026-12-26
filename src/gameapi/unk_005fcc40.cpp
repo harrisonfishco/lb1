@@ -153,9 +153,11 @@ typedef struct ZIPUPSTATE_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-i32 AvailableToPlayer(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
-i16 Unk00573e30(numtx_s *mtx, i32 sfx);
-void Unk00574270(i32 handle);
+i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
+                      i32 weapon, i32 (*)(struct GAMECHARACTERDATA_s *),
+                      i32 require_all);
+extern "C" i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
+extern "C" void DeletePlatinst(i32 handle);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -175,18 +177,18 @@ static char *ZipUp_OutputNames[2] = {"Active", "InUse"};
 // FUNCTION: LEGOBATMAN 0x005fd040
 static void ZipUp_RestartSfx(ZIPUP *zipup) {
   if (zipup->lower_sfx != -1) {
-    Unk00574270(zipup->lower_sfx);
+    DeletePlatinst(zipup->lower_sfx);
     zipup->lower_sfx = -1;
   }
   if (zipup->upper_sfx != -1) {
-    Unk00574270(zipup->upper_sfx);
+    DeletePlatinst(zipup->upper_sfx);
     zipup->upper_sfx = -1;
   }
   if (zipup->config5 && ZipUp_State->sfx != -1) {
     if (zipup->lower_b100 != 2 && zipup->lower_sfx == -1)
-      zipup->lower_sfx = Unk00573e30(&zipup->lower_mtx, ZipUp_State->sfx);
+      zipup->lower_sfx = NewPlatPickupInst(&zipup->lower_mtx, ZipUp_State->sfx);
     if (zipup->has_upper && zipup->upper_b101 != 2 && zipup->upper_sfx == -1)
-      zipup->upper_sfx = Unk00573e30(&zipup->upper_mtx, ZipUp_State->sfx);
+      zipup->upper_sfx = NewPlatPickupInst(&zipup->upper_mtx, ZipUp_State->sfx);
   }
 }
 
@@ -586,11 +588,11 @@ struct ZipUpMoveObj {
 };
 
 i32 ObjLandReady(GameObject_s *obj);
-i32 FUN_005cfe60(char *obj, i32 action);
+i32 FUN_005cfe60(struct MoveObj *obj_, i32 action);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
                  f32 height, f32 duration_scale, i32 animation, i32 use_dest);
-i32 NetCharMatches(void *obj, i32 context);
+i32 NetCharMatches(struct NetCharView *p, i32 v);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlayJumpSfx(GameObject_s *object, i32 type);
@@ -599,8 +601,8 @@ i32 RotDiff(u16 current, u16 target);
 i32 SuperWeirdo(GameObject_s *object);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void Hint_SetComplete(i32 id);
-void SetHeadTarget(GameObject_s *object, nuvec_s *target, i8 flag, f32 a, f32 b,
-                   f32 c);
+void SetHeadTarget(struct HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                   f32 a6);
 void FastWeaponOut(GameObject_s *object, i32 force_sound);
 void SetWeaponIn(GameObject_s *object);
 struct ANIMPACKET_s;
@@ -775,7 +777,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
           object->velocity.z = 0.0f;
           object->character_context = -1;
           if (object->input->f28 == 0.0f) {
-            FUN_005cfe60((char *)object, object->land_animation);
+            FUN_005cfe60((struct MoveObj *)object, object->land_animation);
           }
         }
         break;
@@ -888,7 +890,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     return;
   }
   if (!ObjLandReady((GameObject_s *)object) &&
-      !NetCharMatches(object, g_unk0096055c)) {
+      !NetCharMatches((struct NetCharView *)object, g_unk0096055c)) {
     return;
   }
   player_active = object->player_active;
@@ -910,7 +912,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
   zipup = (ZIPUP *)FUN_005fd7a0(
       (Unk5fd7a0World *)WORLD, &object->lower_position,
       object->collision_radius, NULL, &endpoint, (u8 *)object);
-  if (NetCharMatches(object, g_unk0096055c)) {
+  if (NetCharMatches((struct NetCharView *)object, g_unk0096055c)) {
     object->context_timer -= FRAMETIME;
     if (object->context_timer <= 0.0f) {
       object->character_context = -1;
@@ -925,7 +927,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                     NuAtan2D(zipup->hook_origin.x - object->position.x,
                              zipup->hook_origin.z - object->position.z))) <
             0x4000) ||
-       NetCharMatches(object, g_unk0096055c)) &&
+       NetCharMatches((struct NetCharView *)object, g_unk0096055c)) &&
       ZipUpFree(zipup)) {
     if ((object->character_data->model_flags & 0x100000) == 0) {
       destination =
@@ -1043,7 +1045,8 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                &object->zipup->rider_target_position);
     }
   } else {
-    SetHeadTarget(object_, &zipup->hook_origin, 5, 2.0f, 1.0f, 2.0f);
+    SetHeadTarget((struct HeadObj *)object_, &zipup->hook_origin, 5, 2.0f, 1.0f,
+                  2.0f);
   }
 }
 
@@ -1335,16 +1338,16 @@ static void ZipUp_SetVisible(ZIPUP *zipup, i32 visible) {
     if (ZipUp_State->sfx == -1)
       return;
     if (zipup->lower_sfx == -1 && zipup->lower_b100 != 2)
-      zipup->lower_sfx = Unk00573e30(&zipup->lower_mtx, ZipUp_State->sfx);
+      zipup->lower_sfx = NewPlatPickupInst(&zipup->lower_mtx, ZipUp_State->sfx);
     if (zipup->has_upper && zipup->upper_sfx == -1 && zipup->upper_b101 != 2)
-      zipup->upper_sfx = Unk00573e30(&zipup->upper_mtx, ZipUp_State->sfx);
+      zipup->upper_sfx = NewPlatPickupInst(&zipup->upper_mtx, ZipUp_State->sfx);
   } else {
     if (zipup->lower_sfx != -1) {
-      Unk00574270(zipup->lower_sfx);
+      DeletePlatinst(zipup->lower_sfx);
       zipup->lower_sfx = -1;
     }
     if (zipup->upper_sfx != -1) {
-      Unk00574270(zipup->upper_sfx);
+      DeletePlatinst(zipup->upper_sfx);
       zipup->upper_sfx = -1;
     }
   }
@@ -1514,7 +1517,7 @@ struct numtl_s;
 numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
-i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
 // FUNCTION: LEGOBATMAN 0x005ff920
 void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
@@ -1523,7 +1526,7 @@ void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
   if (name != 0) {
     NuStrCat(path, name);
     buffer->addr = (buffer->addr + 0xf) & ~0xf;
-    i32 id = NuTexRead(path, buffer, *tex);
+    i32 id = NuTexRead(path, (struct Unk6e6060Tex **)buffer, *tex);
     if (id == 0) {
       g_unk00aca5b0 = 0;
       return;

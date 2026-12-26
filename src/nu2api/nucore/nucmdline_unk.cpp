@@ -133,13 +133,13 @@ void PrintStartupString(int colour, char *fmt, ...) {
   g_nuStartupStringY += 0x14;
 }
 
-char *GetPCStartupMessage(void);
+const char *GetPCStartupMessage(void);
 
 // Prints a pending message on the startup screen (name unknown).
 // FUNCTION: LEGOBATMAN 0x006d5500
 void NuUnk006d5500(void) {
-  if (GetPCStartupMessage() != 0)
-    PrintStartupString(-1, GetPCStartupMessage());
+  if ((char *)GetPCStartupMessage() != 0)
+    PrintStartupString(-1, (char *)GetPCStartupMessage());
 }
 
 // FUNCTION: LEGOBATMAN 0x006d5520

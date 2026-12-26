@@ -44,7 +44,7 @@ static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 // Keeps NuACos alive and static until its caller is known.
 i32 Unk_InlineUser_00507070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 
-void FreeTorpedoPacket(void *);
+void FreeTorpedoPacket(struct TORPEDOPACKET **packet);
 
 struct nuvec_s;
 void *AddGameMessage(char *text, nuvec_s *position, float scale,
@@ -53,7 +53,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      u32 flags, float duration);
 extern f32 AreaPickupScale;
 extern char g_unk00859b84[];
-void FUN_005d4220(void);
+void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
 
 struct Obj00507460A {
   char pad0[0x130];
@@ -87,8 +87,8 @@ extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
 extern GameObject_s *Obj;
 extern "C" i32 Player_HasInvincibility(void *object);
-extern "C" void ObjHitObj(void *a, void *target, i32 damage, i32 b, i32 c,
-                          i32 context);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
+              i32 flags, i32 probe, i32 ignored);
 
 // FUNCTION: LEGOBATMAN 0x00507100
 void FUN_00507100(void) {
@@ -96,7 +96,7 @@ void FUN_00507100(void) {
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o++) {
     if (o && (o->f1fc & 1) && o->f257 == 0 && o->f251 == 10 &&
         !(o->a->c->f13c & 0x4000000) && Player_HasInvincibility(o) == 0) {
-      ObjHitObj(0, o, 4, 1, 0, 1);
+      ObjHitObj(0, (GameObject_s *)o, 4, 1, 0, 1);
     }
   }
 }
@@ -286,7 +286,7 @@ static void SearchLight_UpdateTarget(Obj00507520 *self, Obj00507460A *o) {
 }
 
 struct TORPEDOPACKET;
-void FreeTorpedoPacket(TORPEDOPACKET **packet);
+
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cebf4
@@ -301,7 +301,7 @@ struct GIZAIMESSAGESYS_s;
 
 GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
-TORPEDOPACKET_s *GetTorpedoPacket(void);
+TORPEDOPACKET *GetTorpedoPacket(void);
 struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
                                              char *name);
 
@@ -422,7 +422,7 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
   g_unk009ceba0 = AISysFindArea(world->aiSys2bf8, "Spot1");
   NuSpecialFind(world->scn140, &g_unk009ceb94, "detect1", 1);
   if (g_unk009ceba4 == 0) {
-    g_unk009ceba4 = GetTorpedoPacket();
+    g_unk009ceba4 = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
   g_unk009cebb0 = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "BEAM_TERR2");
@@ -432,7 +432,7 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
   g_unk009cebc8 = AISysFindArea(world->aiSys2bf8, "Spot2");
   NuSpecialFind(world->scn140, &g_unk009cebbc, "detect2", 1);
   if (g_unk009cebcc == 0) {
-    g_unk009cebcc = GetTorpedoPacket();
+    g_unk009cebcc = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
 }
 
@@ -509,8 +509,8 @@ void EvilHarbourB_Update(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x00507d50
 void EvilHarbourB_End(void *) {
-  FreeTorpedoPacket(&g_unk009ceba4);
-  FreeTorpedoPacket(&g_unk009cebcc);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk009ceba4);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk009cebcc);
 }
 
 struct Unk507d70Anim {
@@ -522,7 +522,7 @@ i32 NuSpecialExistsFn(nuhspecial_s *special);
 struct nuinstanim_s;
 struct nuhspecial_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
-void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
 // A searchlight turret of the harbour boss fight, 0x28 bytes.
 struct Unk507d70Turret {
@@ -589,7 +589,7 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
   g_unk507d70_area1 = AISysFindArea(world->aiSys2bf8, "Spot1");
   NuSpecialFind(world->scn140, &g_unk507d70_detect1, "detect1", 1);
   if (g_unk507d70_packet1 == 0) {
-    g_unk507d70_packet1 = GetTorpedoPacket();
+    g_unk507d70_packet1 = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
   g_unk507d70_turret2 = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret4");
@@ -598,7 +598,7 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
   g_unk507d70_area2 = AISysFindArea(world->aiSys2bf8, "Spot2");
   NuSpecialFind(world->scn140, &g_unk507d70_detect2, "detect2", 1);
   if (g_unk507d70_packet2 == 0) {
-    g_unk507d70_packet2 = GetTorpedoPacket();
+    g_unk507d70_packet2 = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
   g_unk507d70_turret3 = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret3");
@@ -607,7 +607,7 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
   g_unk507d70_area3 = AISysFindArea(world->aiSys2bf8, "Spot3");
   NuSpecialFind(world->scn140, &g_unk507d70_detect3, "detect3", 1);
   if (g_unk507d70_packet3 == 0) {
-    g_unk507d70_packet3 = GetTorpedoPacket();
+    g_unk507d70_packet3 = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
   g_unk009c9fd0[0] = GetNamedGameObject(world->aiSys2bf8, "boss");
   NuSpecialFind(world->scn140, &g_unk5081e0_lights[0], "beam1", 0);
@@ -817,7 +817,7 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
       Unk5081e0Blowup *boss_blowup = g_unk5081e0_boss_blowup;
       if (boss_blowup != 0 && (boss_blowup->flags & 0x800)) {
         if (g_unk009c9fd0[0] != 0) {
-          ObjHitObj(0, g_unk009c9fd0[0], 1, 1, 1, 1);
+          ObjHitObj(0, (GameObject_s *)g_unk009c9fd0[0], 1, 1, 1, 1);
           g_unk5081e0_boss_blowup->flags &= 0xfffff7ff;
           entry->turret->fe4 = 0;
           entry->turret->flags &= 0xfffd;
@@ -828,7 +828,7 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
     } else {
       Unk5081e0Blowup *blowup = ((Unk5081e0Blowup **)&g_unk009ca23c)[index];
       if (blowup != 0 && (blowup->flags & 0x800) && g_unk009c9fd0[0] != 0) {
-        ObjHitObj(0, g_unk009c9fd0[0], 1, 1, 1, 1);
+        ObjHitObj(0, (GameObject_s *)g_unk009c9fd0[0], 1, 1, 1, 1);
         ((Unk5081e0Blowup **)&g_unk009ca23c)[index]->flags &= 0xfffff7ff;
       }
     }
@@ -837,9 +837,9 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
 
 // FUNCTION: LEGOBATMAN 0x005086f0
 void EvilHarbourC_End(void *) {
-  FreeTorpedoPacket(&g_unk507d70_packet1);
-  FreeTorpedoPacket(&g_unk507d70_packet2);
-  FreeTorpedoPacket(&g_unk507d70_packet3);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_packet1);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_packet2);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_packet3);
 }
 
 // FUNCTION: LEGOBATMAN 0x00508720

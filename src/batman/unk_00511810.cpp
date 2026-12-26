@@ -37,8 +37,9 @@ void fairgroundBad_a_Init(WORLDINFO_s *world) {
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 // Called here with a sixth argument the definition does not take.
-void AISysGetPathPos2(AISYS_s *system, nuvec_s *position, void *path_info,
-                      nuvec_s *path_position, AIPATH_s *path, i32 mask);
+void AISysGetPathPos2(AISYS_s *system, nuvec_s *position,
+                      struct AIPATHINFO_s *info, nuvec_s *path_position,
+                      AIPATH_s *path, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00511870
 void FUN_00511870(WORLDINFO_s *world) {
@@ -74,8 +75,8 @@ void FUN_00511870(WORLDINFO_s *world) {
   g_unk009cf568->position.y =
       GameShadow(NULL, &g_unk009cf568->position, 0.2f, -1);
   AISysGetPathPos2((AISYS_s *)world->aiSys2bf8, &g_unk009cf568->position,
-                   g_unk009cf568->path_info, &g_unk009cf568->position, NULL,
-                   0xff);
+                   (struct AIPATHINFO_s *)g_unk009cf568->path_info,
+                   &g_unk009cf568->position, NULL, 0xff);
 }
 
 // FUNCTION: LEGOBATMAN 0x00511a10

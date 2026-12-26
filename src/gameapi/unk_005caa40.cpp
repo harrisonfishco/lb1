@@ -117,7 +117,7 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Player_HasFastBuild(GameObject_s *player);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-void GameAnimSet_SetVisibility(void *parts, i32 visible);
+void GameAnimSet_SetVisibility(struct GAMEANIMSET_s *set, i32 visibility);
 struct GAMEANIMOBJPOOL_s;
 union variptr_u;
 GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
@@ -297,13 +297,11 @@ int IsByte71Two(Byte71View *p) {
   return 0;
 }
 
-void GameAnimSet_SetVisibility(void *set, i32 visibility);
-
 // FUNCTION: LEGOBATMAN 0x005caf10
 void Unk_005caf10(GIZBUILDIT *buildit) {
   if (buildit != NULL) {
     if (buildit->p18 == NULL) {
-      GameAnimSet_SetVisibility(buildit->parts, 0);
+      GameAnimSet_SetVisibility((GAMEANIMSET_s *)buildit->parts, 0);
     }
     buildit->visible = 0;
   }
@@ -323,8 +321,8 @@ struct Unk5caf40Obj {
   u8 index;
 };
 
-extern void SetHeadTarget(void *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
-                          f32 a6);
+void SetHeadTarget(struct HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                   f32 a6);
 
 // FUNCTION: LEGOBATMAN 0x005caf40
 void FUN_005caf40(Unk5caf40Obj *self, void *o) {
@@ -332,7 +330,8 @@ void FUN_005caf40(Unk5caf40Obj *self, void *o) {
     i32 i = self->index;
     if (i >= (i32)self->count)
       i = self->count - 1;
-    SetHeadTarget(o, (nuvec_s *)(self->entries[i]->p24 + 0x30), 0, 2.0f, 1.0f,
+    SetHeadTarget((struct HeadObj *)o,
+                  (nuvec_s *)(self->entries[i]->p24 + 0x30), 0, 2.0f, 1.0f,
                   2.0f);
   }
 }
@@ -360,8 +359,9 @@ struct BuildItPiece {
 
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 void NuSpecialGetRadius(nuhspecial_s *special, nuvec_s *center, f32 *radius);
-void PushAway(nuvec_s *centre, f32 radius, nuvec_s *min, nuvec_s *max,
-              GameObject_s *player, void *a, i32 b, f32 c, i32 d);
+void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
+              i32 object_, i32 excluded, i32 excluded_count,
+              f32 speed_multiplier, i32 flags);
 
 extern "C" {
 void NuMtxToQuat(numtx_s *m, nuquat_s *q);
@@ -619,7 +619,8 @@ void GizBuildItPushAwayFromStart(GameObject_s *player, GIZBUILDIT *buildit) {
   maximum.z += centre.z;
   minimum.x += centre.x;
   minimum.z += centre.z;
-  PushAway(&centre, radius, &minimum, &maximum, player, NULL, 0, 1.0f, 0);
+  PushAway(&centre, radius, (i32)&minimum, (i32)&maximum, (i32)player,
+           (i32)NULL, 0, 1.0f, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x005cbd70
@@ -714,7 +715,8 @@ void GizBuildItPushAwayFromEnd(GameObject_s *player) {
     minimum.x += centre.x;
     minimum.y = centre.y;
     minimum.z += centre.z;
-    PushAway(&centre, radius, &minimum, &maximum, player, NULL, 0, 1.0f, 0);
+    PushAway(&centre, radius, (i32)&minimum, (i32)&maximum, (i32)player,
+             (i32)NULL, 0, 1.0f, 0);
   }
 }
 
@@ -787,7 +789,7 @@ void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
 // FUNCTION: LEGOBATMAN 0x005cc340
 void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible) {
   if (buildit != NULL) {
-    GameAnimSet_SetVisibility(buildit->parts, visible);
+    GameAnimSet_SetVisibility((GAMEANIMSET_s *)buildit->parts, visible);
     buildit->visible = visible != 0;
   }
 }
@@ -1094,8 +1096,8 @@ struct PART_s;
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *part);
 extern void PartStop_Flickerer(PART_s *part);
-extern "C" void PartDraw_Flickerer(void);
-extern "C" void PartImpact_Brick(void);
+i32 PartDraw_Flickerer(PART_s *part);
+void PartImpact_Brick(PART_s *part);
 
 // FUNCTION: LEGOBATMAN 0x005cc940
 void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
@@ -1238,7 +1240,7 @@ void GizBuildIt_Finish(GIZBUILDIT *buildit) {
   buildit->build_state = 2;
   if (buildit->turn_off_when_complete) {
     if (buildit->p18 == NULL)
-      GameAnimSet_SetVisibility(buildit->parts, 0);
+      GameAnimSet_SetVisibility((GAMEANIMSET_s *)buildit->parts, 0);
     buildit->visible = 0;
   }
   if ((*(void (*(*))(GIZBUILDIT *buildit))&GizBuildIt_FinishFn) != NULL)
@@ -1259,8 +1261,9 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-void GizmoFileReadGameAnimSet(void *set, void *world, void *fn, u8 version,
-                              char *type_name, char *name);
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, char *world,
+                             void (*)(struct GAMEANIMOBJ_s *, u8), u8 version,
+                             char *prefix, char *suffix);
 i32 GizmoBlowupGetNameTableId(char *name);
 
 struct Unk5cd0b0Mat {
@@ -1341,7 +1344,7 @@ void GizBuildIt_SetToStart(Unk5ccee0Obj *obj, i32 a, i32 b) {
       data->draw_mtx = data->start_mtx;
     }
   } else {
-    GameAnimSet_SetVisibility(obj->set, 1);
+    GameAnimSet_SetVisibility((GAMEANIMSET_s *)obj->set, 1);
     for (i = restored_count; i < obj->count; ++i) {
       obj->parts[i]->instance_animation->flags &= ~1;
       obj->parts[i]->instance_animation->ltime = obj->parts[i]->start_frame;
@@ -1365,7 +1368,7 @@ void FUN_005cd0b0(GIZBUILDIT *buildit) {
       *(Unk5cd0b0Mat *)((u8 *)m + 0x80) = *m;
     }
   } else {
-    GameAnimSet_SetVisibility(buildit->parts, 1);
+    GameAnimSet_SetVisibility((GAMEANIMSET_s *)buildit->parts, 1);
     GameAnimSet_JumpToEnd((GAMEANIMSET_s *)buildit->parts);
     buildit->step_timer = buildit->step_duration = 0.3f;
   }
@@ -1377,7 +1380,7 @@ void FUN_005cd0b0(GIZBUILDIT *buildit) {
   buildit->build_state = 2;
   if (buildit->turn_off_when_complete) {
     if (buildit->p18 == NULL)
-      GameAnimSet_SetVisibility(buildit->parts, 0);
+      GameAnimSet_SetVisibility((GAMEANIMSET_s *)buildit->parts, 0);
     buildit->visible = 0;
   }
   if ((*(void (*(*))(GIZBUILDIT *buildit))&GizBuildIt_FinishFn) != NULL)
@@ -1398,8 +1401,9 @@ i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
     for (i32 i = 0; i < sys->count; i++, b++) {
       EdFileRead(b->name, 0x10);
       EdFileReadNuVec(&b->v1c);
-      GizmoFileReadGameAnimSet(b->parts, world, NULL, version, "GizBuildit",
-                               b->name);
+      GizmoFileReadGameAnimSet((GAMEANIMSET_s *)b->parts, (char *)world,
+                               (void (*)(struct GAMEANIMOBJ_s *, u8))NULL,
+                               version, "GizBuildit", b->name);
       b->f4c = EdFileReadFloat();
       if (version <= 6)
         EdFileReadFloat();
@@ -1477,7 +1481,7 @@ i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
   return 1;
 }
 struct SetPosSpecial;
-void NuSpecialSetDrawPos(SetPosSpecial *special, f32 *position);
+void NuSpecialSetDrawPos(nuhspecial_s *special_, nuvec_s *position_);
 i32 GameAnimSet_JumpToStart(struct GAMEANIMSET_s *set);
 
 // FUNCTION: LEGOBATMAN 0x005cd460
@@ -1508,8 +1512,10 @@ void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
       *(nuvec_s *)&data->draw_mtx.m30 = position;
     } else {
       NuSpecialSetDrawPos(
-          (SetPosSpecial *)&((BUILDITANIMOBJ **)buildit->p14)[i]->special,
-          &position.x);
+          (nuhspecial_s *)((SetPosSpecial *)&(
+                               (BUILDITANIMOBJ **)buildit->p14)[i]
+                               ->special),
+          (nuvec_s *)&position.x);
     }
     AddGameDebris((APIDEBRISSYS_s *)WORLD->p138,
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
@@ -1621,7 +1627,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         }
         if (buildit->s7c != -1) {
           GizmoBlowUpTypeBlowUp(world, buildit->s7c, &buildit->position);
-          GameAnimSet_SetVisibility(buildit->parts, 0);
+          GameAnimSet_SetVisibility((GAMEANIMSET_s *)buildit->parts, 0);
         }
         progress = 1.0f;
       } else {
@@ -1650,8 +1656,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         if (buildit->p18 != NULL) {
           *(nuvec_s *)&data->draw_mtx.m30 = finish_position;
         } else {
-          NuSpecialSetDrawPos((SetPosSpecial *)&piece->special,
-                              &finish_position.x);
+          NuSpecialSetDrawPos((nuhspecial_s *)&piece->special,
+                              (nuvec_s *)&finish_position.x);
         }
       }
     } else if (buildit->build_state == 0) {
@@ -1702,8 +1708,9 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                         piece->instance_animation->ltime);
             }
             GameAudio_PlaySfx(0x4e, NuSpecialGetDrawPos(&piece->special), 0, 0);
-            NuSpecialSetDrawPos((SetPosSpecial *)&piece->special,
-                                &NuSpecialGetPos(&piece->special)->x);
+            NuSpecialSetDrawPos(
+                (nuhspecial_s *)&piece->special,
+                (nuvec_s *)(&NuSpecialGetPos(&piece->special)->x));
           }
           ++buildit->built_object_count;
           if (buildit->built_object_count == buildit->anim_object_count) {
@@ -1952,12 +1959,12 @@ extern i16 g_unk00961944; // build animation
 // GLOBAL: LEGOBATMAN 0x00abe210
 extern i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit,
                                             GameObject_s *player);
-i32 NetCharMatches(void *obj, i32 context);
+i32 NetCharMatches(struct NetCharView *p, i32 v);
 i32 ObjLandReady(GameObject_s *obj);
-i32 IsUnk0062bf50Clear(void *obj, i32 kind);
+bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
 GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 a);
-void FUN_0062c880(void *obj, void *buildit, i32 kind);
-GIZBUILDIT *FUN_0062c240(void *obj);
+void FUN_0062c880(char *obj, int a, int b);
+struct GIZBUILDIT_s *FUN_0062c240(struct Unk0062c240Obj *o);
 
 struct ANIMPACKET_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
@@ -2024,21 +2031,22 @@ void BuildIt_MoveCode(GameObject_s *player) {
   if (player->b24d == 0) {
     return;
   }
-  if (ObjLandReady(player) == 0 && NetCharMatches(player, g_unk009604c8) == 0) {
+  if (ObjLandReady(player) == 0 &&
+      NetCharMatches((struct NetCharView *)player, g_unk009604c8) == 0) {
     return;
   }
-  if (IsUnk0062bf50Clear(player, 0x1c)) {
+  if (((i32 (*)(void *, i32))IsUnk0062bf50Clear)(player, 0x1c)) {
     target = FUN_005cac90(WORLD, player, 1);
     if (target != NULL && !(target->flags76 & 0x40)) {
-      FUN_0062c880(player, target, 0x1c);
+      FUN_0062c880((char *)player, (i32)target, 0x1c);
     }
   }
   buildit = NULL;
   if (BI_OFS(void *, player, 0xb64) != NULL &&
       BI_OFS(u8, player, 0xb82) == 0x1c) {
-    buildit = FUN_0062c240(player);
+    buildit = (GIZBUILDIT *)FUN_0062c240((struct Unk0062c240Obj *)player);
   }
-  if (NetCharMatches(player, g_unk009604c8) != 0) {
+  if (NetCharMatches((struct NetCharView *)player, g_unk009604c8) != 0) {
     timer = (f64)player->f98c - FRAMETIME;
     player->f98c = timer;
     if (timer <= 0.0f) {
@@ -2056,7 +2064,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
   FUN_005caf40((Unk5caf40Obj *)buildit, player);
   BI_OFS(u16, buildit, 0x7e) |= 4;
   if ((BI_OFS(u32, player->p112c, 8) & g_unk0095f730) ||
-      (NetCharMatches(player, g_unk009604c8) != 0 &&
+      (NetCharMatches((struct NetCharView *)player, g_unk009604c8) != 0 &&
        (BI_OFS(u32, player->p112c, 4) & g_unk0095f730))) {
     if (GizBuildIt_CanStartBuildingFn != NULL &&
         GizBuildIt_CanStartBuildingFn(buildit, player) == 0) {

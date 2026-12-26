@@ -89,8 +89,9 @@ extern void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
                                               numtx_s *c);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, i32 col, f32 endw, f32 len);
-i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
-                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
 // GLOBAL: LEGOBATMAN 0x009caf2c
 extern i32 g_unk009caf2c; // another lightning_type
 // GLOBAL: LEGOBATMAN 0x00941534
@@ -108,8 +109,9 @@ struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x004b5f50
 // Force-lightning bolt between two points: dynamic light, laser, debris at
 // each end.
-void FUN_004b5f50(WORLDINFO_s *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
-                  f32 prob) {
+void FUN_004b5f50(WORLDINFO_s *world, struct Zap4e0Obj *obj_, nuvec_s *a,
+                  nuvec_s *b, f32 prob) {
+  Unk4b5f50Obj *obj = (Unk4b5f50Obj *)obj_;
   nuvec_s delta;
   nuvec_s colour;
   nuvec_s position;
@@ -161,7 +163,8 @@ struct Unk4b63a0View {
 };
 
 void Lever_Release(GameObject_s *obj);
-f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                 f32 end_frame, i32 subtract_blend_out);
 struct Unk4b62e0Mid {
   char pad0[0x564];
   i32 f564;
@@ -184,7 +187,7 @@ void FUN_004b62e0(GameObject_s *obj) {
       *(char *)(o + 0x9db) = 0x77;
       *(u16 *)(o + 0x9d0) = 0x159;
       *(f32 *)(o + 0x98c) =
-          _AnimDuration(*(i16 *)(o + 0x15b0), 0x159, 0.0f, 0.0f, 1);
+          AnimDuration(*(i16 *)(o + 0x15b0), 0x159, 0.0f, 0.0f, 1);
     }
   }
 }
@@ -225,7 +228,7 @@ i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 unused0, i32 unused1) {
     *(char *)(pb + 0x9db) = 0x77;
     *(u16 *)(pb + 0x9d0) = 0x15a;
     *(f32 *)(pb + 0x98c) =
-        _AnimDuration(*(i16 *)(pb + 0x15b0), 0x15a, 0.0f, 0.0f, 1);
+        AnimDuration(*(i16 *)(pb + 0x15b0), 0x15a, 0.0f, 0.0f, 1);
   }
   c = *(char *)(pa + 0x1f8) & 5;
   *(char *)(pa + 0x15ae) = c;
@@ -295,7 +298,7 @@ i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 c, i32 d);
 i32 ObjLandReady(GameObject_s *obj);
 void FUN_0062c880(char *obj, i32 a, i32 b);
 struct Unk5e6150Obj;
-void SetHeadTarget(Unk5e6150Obj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+void SetHeadTarget(struct HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -368,7 +371,7 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
           ((i32 *)&own)[2] = ((i32 *)&obj->pos190)[2];
         }
         GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (nuvec_s *)&other);
-        FUN_004b5f50(world, (Unk4b5f50Obj *)obj, &own, &other, dist);
+        FUN_004b5f50(world, (struct Zap4e0Obj *)obj, &own, &other, dist);
       }
       return;
     }
@@ -400,7 +403,7 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
   if (best_target == 0)
     return;
   FUN_0062c880((char *)obj, (i32)best_target, 2);
-  SetHeadTarget((Unk5e6150Obj *)obj, &best_target->pos, 2, 2.0f, 5.0f, 10.0f);
+  SetHeadTarget((struct HeadObj *)obj, &best_target->pos, 2, 2.0f, 5.0f, 10.0f);
   if (flag == 0)
     return;
   if (obj->b68 != obj->b64)

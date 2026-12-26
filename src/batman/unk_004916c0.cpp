@@ -50,7 +50,7 @@ extern "C" i32 EdFileReadInt(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(f32 *v);
+extern "C" void EdFileReadNuVec(f32 *v);
 extern "C" u8 EdFileReadUnsignedChar(void);
 
 // FUNCTION: LEGOBATMAN 0x004916f0

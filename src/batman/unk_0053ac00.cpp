@@ -47,10 +47,10 @@ struct OGGMEM_s {
 };
 
 extern "C" i32 ov_clear(OggVorbis_File *vf);
-i32 ov_raw_seek(OggVorbis_File *vf, __int64 pos);
-__int64 ov_pcm_total(OggVorbis_File *vf, i32 i);
+extern "C" i32 ov_raw_seek(OggVorbis_File *vf, __int64 pos);
+extern "C" __int64 ov_pcm_total(OggVorbis_File *vf, i32 i);
 extern "C" i32 ov_time_seek(OggVorbis_File *vf, f64 seconds);
-__int64 ov_pcm_tell(OggVorbis_File *vf);
+extern "C" __int64 ov_pcm_tell(OggVorbis_File *vf);
 extern "C" long ov_read(OggVorbis_File *vf, char *buffer, i32 length,
                         i32 bigendianp, i32 word, i32 sgned, i32 *bitstream);
 extern "C" unsigned int NuTimeGetTime(void);
@@ -252,8 +252,8 @@ struct ov_callbacks_s {
   void *close_func;
   void *tell_func;
 };
-int ov_open_callbacks(void *f, OggVorbis_File *vf, char *initial, long ibytes,
-                      ov_callbacks_s callbacks);
+extern "C" int ov_open_callbacks(void *f, OggVorbis_File *vf, char *initial,
+                                 long ibytes, ov_callbacks_s callbacks);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *p, const char *file, int line);
 struct vorbis_info_s {
@@ -261,7 +261,7 @@ struct vorbis_info_s {
   i32 channels;
   i32 rate;
 };
-vorbis_info_s *ov_info(OggVorbis_File *vf, int link);
+extern "C" vorbis_info_s *ov_info(OggVorbis_File *vf, int link);
 u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource);
 i32 ovcb_seek(void *datasource, __int64 offset, i32 whence);
 i32 ovcb_close(void *datasource);

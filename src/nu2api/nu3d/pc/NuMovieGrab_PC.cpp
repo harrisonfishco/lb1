@@ -31,7 +31,7 @@ extern NUDISPLAYMODE *g_unk009d0eec; // display mode table
 // GLOBAL: LEGOBATMAN 0x009d0ef0
 extern i32 g_unk009d0ef0; // current display mode index
 
-void NuEffectTexDestroy(void *shader);
+void NuEffectTexDestroy(struct nueffecttex_s *t_);
 
 struct nueffecttex_s;
 // GLOBAL: LEGOBATMAN 0x029f1b38
@@ -59,11 +59,11 @@ i32 g_nuScreenDumpUnk029d1050;
 i32 g_nuScreenDumpUnk029d1054;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(i32 a, i32 b);
-void *NuFileOpen(char *name, i32 mode);
+int NuFileOpen(char *path, int mode);
 i32 PcGetValue009d5900();
 i32 PcGetValue009d58fc();
-void NuFileWrite(void *file, i32 a, i32 b);
-void NuFileClose(void *file);
+int NuFileWrite(int file, void *data, int size);
+void NuFileClose(int file);
 void NudxFw_ReleaseThumbnailScreenshotData();
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
@@ -453,7 +453,8 @@ extern Unk006e9c90Arg *g_unk029f1b18;
 extern i32 g_unk029f1b1c;
 extern Unk006e9c90Item g_unk029f1ad0[];
 extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
-void NuMovieGrabRunThreads(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
+i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
+                          u32(__stdcall *)(void *));
 
 static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
   result.x = a.x + b.x;
@@ -596,7 +597,8 @@ u8 FUN_006e9c90(i32 a, Unk006e9c90Arg *b, i32 *c) {
   g_unk029f1b14 = (PC_DYNAMIC_GEOMETRY *)a;
   g_unk029f1b18 = b;
   g_unk029f1b1c = *c;
-  NuMovieGrabRunThreads(0, b->f8, 0x64, FUN_006e9550);
+  ((void (*)(i32, i32, i32, i32(__stdcall *)(void *)))NuMovieGrabRunThreads)(
+      0, b->f8, 0x64, FUN_006e9550);
   for (i32 i = 0; i < g_unk029f1ab0; i++) {
     if (g_unk029f1ad0[i].v > 0) {
       *c += g_unk029f1ad0[i].v;
@@ -709,10 +711,11 @@ extern "C" void NuScreenDump(void) {
     sprintf(name, "%s_%d.bmp", g_nuScreenDumpName, g_nuScreenDumpIndex);
     NudxFw_GrabThumbnailScreenshotAsBMP(g_nuScreenDumpUnk029d1050,
                                         g_nuScreenDumpUnk029d1054);
-    void *file = NuFileOpen(name, 1);
+    void *file = (void *)NuFileOpen(name, 1);
     if (file != NULL) {
-      NuFileWrite(file, PcGetValue009d58fc(), PcGetValue009d5900());
-      NuFileClose(file);
+      ((void (*)(void *, i32, i32))NuFileWrite)(file, PcGetValue009d58fc(),
+                                                PcGetValue009d5900());
+      NuFileClose((i32)file);
     }
     NudxFw_ReleaseThumbnailScreenshotData();
     g_nuScreenDumpPending = 0;
@@ -1423,7 +1426,8 @@ void Unk_InlineUser_006eaec0(PcDlItem *item, u8 *op, void **next) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006eaf10
-void FUN_006eaf10(Unk6eaf10 *o) {
+void NuDisplayListResetStateCache(struct nurndrlibstate_s *state) {
+  Unk6eaf10 *o = (Unk6eaf10 *)state;
   o->f0 = 0;
   o->f4 = -1;
   o->fc = -1;
@@ -1461,8 +1465,8 @@ extern nuvec_s g_unkb102fc, g_unkb10308, g_unkb10314, g_unkb10320, g_unkb1032c,
     g_unkb10338;
 
 // FUNCTION: LEGOBATMAN 0x006eaf90
-void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
-                  nuvec_s *a4, nuvec_s *a5) {
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
+                                  nuvec_s *a3, nuvec_s *a4, nuvec_s *a5) {
   void *vp = (void *)NuCameraGetViewportMtx();
   g_unkb10320 = *a1;
   g_unkb1032c = *a3;

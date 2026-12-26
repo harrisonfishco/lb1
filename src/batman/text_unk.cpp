@@ -10,7 +10,7 @@
 #include <string.h>
 
 extern char **TTab;
-char *getbutton(i32 button, char *a, char *b);
+extern "C" char *getbutton(i32 button, char *a, char *b);
 
 struct Unk_00408730_s {
   u8 unk_00[0x430];
@@ -129,16 +129,16 @@ extern "C" char __ImageBase;
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuFileSetAppDirectory(char *path);
 extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...);
-extern "C" i32 NuRegionGet(void);
+int NuRegionGet(void);
 extern "C" void InitPadDescriptors(const u16 *first, const u16 *second,
                                    const u16 *third, const u16 *fourth,
                                    const i8 *order);
 void InitGameBeforeConfig(void);
 void InitPanel(i32 widescreen);
-void Unk_006f11e0(f32 a, f32 b, i32 c);
+void Unk_006f11e0(void);
 void NuTimeBarInit(void);
 struct NUCAMERA;
-extern "C" NUCAMERA *NuCameraCreate();
+struct nucamera_s *NuCameraCreate(void);
 i32 NuTimeBarCreateSet(i32 *colours);
 struct OPTIONSSAVE_s {
   u8 pad0[4];
@@ -210,7 +210,7 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   InitGameBeforeConfig();
   NuFileSetAppDirectory(g_unk009be490);
   NuFileSetAppDirectory(g_unk009be490);
-  Unk_006f11e0(1.0f, 0.5f, 0);
+  ((void (*)(f32, f32, i32))Unk_006f11e0)(1.0f, 0.5f, 0);
   Game_NuPad = (FRAME_PAD **)(g_unk00a97b88);
   i16 first[] = {0x1e, 0x20, 0x11, 0x1f, -1,   -1,   -1,   -1, -1,
                  -1,   0x1d, 0x39, 0x25, 0x24, 0x16, 0x23, -1, -1,
@@ -364,7 +364,7 @@ VUFNT *LoadGameFont(char *path, char *name, variptr_u *buf, variptr_u *buf_end,
 VUFNT *LoadButtonFont(char *path, char *name, variptr_u *buf,
                       variptr_u *buf_end, i32 render_plane);
 
-void TextRegisterButtonMapFn(void (*fn)(char *, char *));
+void TextRegisterButtonMapFn(i32 v);
 char *Text_GetLanguagePath(i32 language);
 void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
                               char **table, i32 count);
@@ -382,7 +382,8 @@ void Text_LoadStrings(variptr_u *buf, variptr_u *buf_end) {
   char language[32];
   char path[256];
 
-  TextRegisterButtonMapFn(Text_DecodeButtons);
+  ((void (*)(void (*)(char *, char *)))TextRegisterButtonMapFn)(
+      Text_DecodeButtons);
   NuStrCpy(language, Text_GetLanguagePath(Text_Language));
   NuStrCpy(path, "stuff\\text\\");
   NuStrCat(path, language);
@@ -625,7 +626,7 @@ struct TextCrawlMission {
 };
 struct MISSIONSYS_s;
 
-TextCrawlMission *Mission_Active(MISSIONSYS_s *ms);
+struct MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 NUMTX *NuCameraGetMtx(void);
 void NuQFntSet(VUFNT *font);
 void NuQFntSetMtx(VUFNT *font, NUMTX *mtx);
@@ -714,7 +715,7 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     lines[0] = text;
     body_text_id = -1;
   } else {
-    mission = Mission_Active(NULL);
+    mission = (TextCrawlMission *)Mission_Active(NULL);
     if (mission != NULL) {
       i32 name_id = mission->name_id;
       if (name_id != -1 && TTab[name_id] != NULL) {
@@ -962,7 +963,7 @@ extern f32 MenuTextScale;
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 
-void GameDrawMenuEntry(MENU_s *menu, char *text);
+void GameDrawMenuEntry(struct menu_s *menu_, char *text);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
@@ -985,7 +986,7 @@ void MenuDrawViewTextStrings(MENU_s *menu) {
     dme_sx = 0.6f;
     dme_sy = menu->item_scale;
     dme_align = 0;
-    GameDrawMenuEntry(menu, " ");
+    GameDrawMenuEntry((struct menu_s *)menu, " ");
     y = menu->draw_y - menu->centre_offset;
     if (MenuStopDraw != 0) {
       continue;

@@ -204,14 +204,14 @@ void NuMainFilter::destroyResources() { NuMainFilterGen::destroyResources(); }
 // FUNCTION: LEGOBATMAN 0x006e8570
 void __stdcall Unk_006e8570(int a, int b) {}
 
-extern void NuEffectTexDestroy(PC_EFFECT_TEXTURE *tex);
+void NuEffectTexDestroy(nueffecttex_s *t_);
 extern void FUN_006ffb50();
 
 // FUNCTION: LEGOBATMAN 0x006e8480
 void FUN_006e8480() {
   FUN_006ffb50();
-  NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029dcc08);
-  NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029dcc0c);
+  NuEffectTexDestroy((nueffecttex_s *)g_unk029dcc08);
+  NuEffectTexDestroy((nueffecttex_s *)g_unk029dcc0c);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8580
@@ -224,7 +224,7 @@ void PC_EFFECT_SURFACE::Reset() {
     surface = 0;
   }
   if (texture != 0 && owns_texture) {
-    NuEffectTexDestroy(texture);
+    NuEffectTexDestroy((nueffecttex_s *)texture);
   }
   texture = 0;
   owns_texture = 0;

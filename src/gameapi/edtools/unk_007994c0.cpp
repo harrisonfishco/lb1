@@ -683,7 +683,7 @@ public:
 };
 
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, i32 index);
-extern "C" void _NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 void NuSpecialSetMtx(nuhspecial_s *sp, numtx_s *matrix);
 void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *matrix);
@@ -719,7 +719,7 @@ void *SpecialObject::GetMtl(i32 index) {
 
 // FUNCTION: LEGOBATMAN 0x00799e60
 void SpecialObject::SetVisibility(i32 visible) {
-  _NuSpecialSetVisibility(&special, visible);
+  NuSpecialSetVisibility(&special, visible);
 }
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
@@ -3577,7 +3577,7 @@ void Unk_0079d310(EdStream &stream, void *data, i32) {
 // theRegistry
 // GLOBAL: LEGOBATMAN 0x009a92f0
 extern EdRegistry theRegistry;
-void Unk_007958e0(char *a, ...); // empty in the release build
+void Unk_007958e0(void); // empty in the release build
 
 // saga: EdRef::EdRef; edref_unk.h has no constructor declaration yet.
 struct EdRefLink {
@@ -3629,7 +3629,7 @@ EdRefConstruct::EdRefConstruct(char *type_name, char *member_name, i32 offset,
                    ? theRegistry.table_18 + type_id * 0x10
                    : NULL;
     if (*(i32 *)(type + 4) < 0 && member_size <= 0) {
-      Unk_007958e0(*(char **)type);
+      ((void (*)(char *, ...))Unk_007958e0)(*(char **)type);
     }
   } else {
     type_id = theRegistry.FindTable1cIndex(type_name);

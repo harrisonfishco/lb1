@@ -454,10 +454,10 @@ struct Unk5d8480Mtl {
   char pad9a[0x270 - 0x9a];
   u32 flags270;
 };
-extern "C" Unk5d8480Mtl *NuMtlCreate3D(i32 count);
+struct numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
-i32 NuTexRead(char *path, u32 *cursor, void *tex);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
 extern u32 g_unk00ac6f50_u;
 
@@ -466,7 +466,7 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f50_u = (*cursor + 3) & 0xfffffffc;
   (*(u32 *)&g_unk00ac6f68) = (g_unk00ac6f50_u + 0x7403) & 0xfffffffc;
   *cursor = (*(u32 *)&g_unk00ac6f68) + 0x400;
-  g_unk00ac6f6c = NuMtlCreate3D(1);
+  g_unk00ac6f6c = (Unk5d8480Mtl *)NuMtlCreate3D(1);
   g_unk00ac6f6c->flags40 &= 0xfffffcff;
   g_unk00ac6f6c->flags40 &= 0xfffff3ff;
   g_unk00ac6f6c->f70 = 1.0f;
@@ -479,11 +479,11 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   *cursor = (*cursor + 3) & 0xfffffffc;
   g_unk00ac6f6c->b99 = 0x90;
   g_unk00ac6f6c->f64 = 5.0f;
-  g_unk00ac6f6c->s74 = NuTexRead(path, cursor, tex);
+  g_unk00ac6f6c->s74 = NuTexRead(path, (struct Unk6e6060Tex **)cursor, tex);
   g_unk00ac6f6c->flags270 |= 0x100000;
   g_unk00ac6f6c->flags270 |= 0x4000;
   NuMtlUpdate((numtl_s *)g_unk00ac6f6c);
-  g_unk00ac6f54 = NuMtlCreate3D(1);
+  g_unk00ac6f54 = (Unk5d8480Mtl *)NuMtlCreate3D(1);
   g_unk00ac6f54->flags40 &= 0xfffffcff;
   g_unk00ac6f54->flags40 &= 0xfffff3ff;
   g_unk00ac6f54->f70 = 1.0f;

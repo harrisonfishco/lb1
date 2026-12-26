@@ -82,7 +82,7 @@ void NuFParDestroy(NUFPAR *parser);
 i32 CharIDFromName(char *name);
 struct AREADATA_s;
 AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
-void CollectionConfigDiagnostic(char *file, ...);
+void CollectionConfigDiagnostic(void);
 i32 g_unk00ad0bf8;
 
 // FUNCTION: LEGOBATMAN 0x0063ffe0
@@ -91,7 +91,7 @@ void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
   CollectCfg_s *entry;
   i32 area;
   if (parser == 0) {
-    CollectionConfigDiagnostic(file);
+    ((void (*)(char *, ...))CollectionConfigDiagnostic)(file);
     return;
   }
 
@@ -112,7 +112,8 @@ void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
       continue;
     }
     if (InCollectList_Index(entry->id, g_unk00ad0bf4, g_unk00ad0bf0) != -1) {
-      CollectionConfigDiagnostic(file, parser->word_buf);
+      ((void (*)(char *, ...))CollectionConfigDiagnostic)(file,
+                                                          parser->word_buf);
       continue;
     }
 
@@ -185,7 +186,7 @@ void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
     buffer->void_ptr = entry;
   } else {
     g_unk00ad0bf4 = 0;
-    CollectionConfigDiagnostic(file);
+    ((void (*)(char *, ...))CollectionConfigDiagnostic)(file);
   }
 }
 

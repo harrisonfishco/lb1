@@ -367,9 +367,9 @@ struct DrawRailSparksWorld {
   char pad0[0x138];
   char *p138;
 };
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
-                                                  i32 count, f32 time, i32 a,
-                                                  i32 b, i32 c);
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
 struct GameObject_s;
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
@@ -397,22 +397,22 @@ void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
   if ((mask & 1) && *(i32 *)(*(char **)(obj + 0x50) + 0x1c) != 0) {
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (f32 *)(obj + 0xc48), 0x28, FRAMETIME, 0, 0, 0);
+        (nuvec_s *)(obj + 0xc48), 0x28, FRAMETIME, 0, 0, 0);
   }
   if ((mask & 2) && *(i32 *)(*(char **)(obj + 0x50) + 0x20) != 0) {
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (f32 *)(obj + 0xc88), 0x28, FRAMETIME, 0, 0, 0);
+        (nuvec_s *)(obj + 0xc88), 0x28, FRAMETIME, 0, 0, 0);
   }
   if ((mask & 4) && *(i32 *)(*(char **)(obj + 0x50) + 0x24) != 0) {
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (f32 *)(obj + 0xcc8), 0x28, FRAMETIME, 0, 0, 0);
+        (nuvec_s *)(obj + 0xcc8), 0x28, FRAMETIME, 0, 0, 0);
   }
   if ((mask & 8) && *(i32 *)(*(char **)(obj + 0x50) + 0x28) != 0) {
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-        (f32 *)(obj + 0xd08), 0x28, FRAMETIME, 0, 0, 0);
+        (nuvec_s *)(obj + 0xd08), 0x28, FRAMETIME, 0, 0, 0);
   }
   if (mask != 0) {
     ConstantRumble((GameObject_s *)obj, 0.25f, 0.0f);
