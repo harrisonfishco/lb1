@@ -113,8 +113,7 @@ that differ. Usual causes: operation order, a field's type (`int` against
   message with the function names and the saga files they came from.
 - Smaller PRs merge faster: one file or subsystem is ideal.
 - Title it `area: what changed` (`gameapi: one definition of GIZMO_s`); it
-  becomes the commit subject. PRs touching only `src/` (and `brain/`) merge
-  themselves when CI is green; anything else waits for a maintainer.
+  becomes the commit subject. Every PR waits for a maintainer's review.
 - CI re-checks every match without the exe (`make check`, same thing locally;
   how: `docs/manifest.md`). Red means something doesn't match; Alfred's
   comment on the PR says what and how to fix it (below).
@@ -139,14 +138,12 @@ What his comment can say, and what to do:
 | he says | meaning | you do |
 |---|---|---|
 | welcome | your first PR here | nothing |
-| "nobody need review them" | only `src/` and `brain/` changed (label `src-only`); he merges it when `check` is green | wait |
-| "marked a draft" | he will not merge a draft | mark it ready when it is |
-| "reaches beyond `src/` and `brain/`" | it touches tools, CI, docs or the site; he requests a maintainer's review, and they merge it | wait for review |
+| "waits for the maintainer's review" | he requests it; the maintainer merges | wait for review |
+| "marked a draft" | no review is asked for yet | mark it ready when it is |
 | "the title wants attention" | not `area: what changed`; the `pr` check stays red | `gh pr edit N --title "area: what changed"` |
 | "no longer merges cleanly" | conflict with main | `git fetch origin && git rebase origin/main`, fix, `git push --force-with-lease` |
 | "`check` did not pass" | CI failed; he names the step and quotes the lines | see below |
 | "N commits behind `main`" | CI checks your branch merged with main, so rules newer than your branch apply | rebase, then `make check` shows the same locally |
-| "bringing your branch up to date" | he merged main into your red `src-only` branch so CI runs again | `git pull` before your next push |
 | "merged into `main` as ..." / "on the map" | done; you are credited on [lb1.dev](https://lb1.dev/#credits) | nothing |
 
 The lines he quotes from a red `check` are `make check`'s own:

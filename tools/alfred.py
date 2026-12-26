@@ -3,8 +3,7 @@
 
     tools/alfred.py note PR      write or amend his one comment on a pull request
     tools/alfred.py tidy         after a push to main: bring his note on every open
-                                 PR up to date (conflicts, a red one now behind), and
-                                 bring a red src-only one that fell behind up to date
+                                 PR up to date (conflicts, a red one now behind)
     tools/alfred.py checked SHA  after `check` finished on SHA: amend his note on
                                  the PR whose head it is (what failed, what to do)
     tools/alfred.py credit SHA   after the site deployed SHA: tell the authors of
@@ -42,13 +41,9 @@ DRY = False
 
 WELCOME = ("Good day, @{who}, and welcome to the household. Thank you for the contribution; "
            "a first visit is always an occasion.")
-AUTO = ("Your changes keep to `src/` and `brain/`, so nobody need review them. I shall merge this myself the "
-        "moment `check` is green. Should it turn red, its log names every function at fault (`DIFF`, `LINT`, "
-        "`DUP`, `LAYOUT`), and `make check` shows the same at home.")
-DRAFT = ("This is marked a draft, so I shall leave it be. Mark it ready for review and I shall merge it the "
-         "moment `check` is green.")
-HUMAN = ("This reaches beyond `src/` and `brain/` ({paths}), which is the maintainer's province: it waits for "
-         "a review there, and I am not permitted to merge it.")
+REVIEW = ("It waits for the maintainer's review, and he merges it. Should `check` turn red, its log names every "
+          "function at fault (`DIFF`, `LINT`, `DUP`, `LAYOUT`), and `make check` shows the same at home.")
+DRAFT = "This is marked a draft, so I shall leave it be. Mark it ready for review when it is."
 BAD_TITLE = ("If I may, the title wants attention. It becomes the commit's subject on `main` and must read "
              "`area: what changed`, for instance `gameapi: match Door_RegisterGizmo`. "
              "`gh pr edit {n} --title \"area: what changed\"` will set it right; until then the `pr` check "
@@ -56,8 +51,6 @@ BAD_TITLE = ("If I may, the title wants attention. It becomes the commit's subje
 CONFLICT = ("I regret to report that this no longer merges cleanly with `main`. "
             "`git fetch origin && git rebase origin/main`, settle the conflicts, then "
             "`git push --force-with-lease`, and I shall carry on from there.")
-UPDATED = ("`main` moved on while `check` was red here, so I have taken the liberty of bringing your branch up "
-           "to date ({sha}). Do `git pull` before you push to it again.")
 RED = "I am sorry to say `check` did not pass on {sha}: it fell at the step `{step}` ([the log]({url}))."
 RED_LINES = "What it had to say:\n\n```\n{lines}\n```"
 RED_MORE = "\n\nAnd {n} more of the kind, which `make check` will list for you."
@@ -96,8 +89,8 @@ EXE_BAD = "I regret that main is at odds with the original: {verdict}"
 AUDIT_TITLE = "The nightly audit finds main at odds with the original"
 AUDIT_BODY = ("I regret to report that `main` at {sha} does not stand up against the original executable. "
               "CI cannot see this: it compares against the manifest, and the manifest is evidently behind "
-              "or mistaken.\n\n```\n{log}\n```\n\nI ran `tools/match.py` and "
-              "`make check` where `orig/` has the exe; the commit carries the status `exe`. I shall close "
+              "or mistaken.\n\n```\n{log}\n```\n\nI ran `tools/match.py` (for GOG's build too where `orig/` "
+              "has its exe) and `make check`; the commit carries the status `exe`. I shall close "
               "this myself on the first night all is in order again.")
 AUDIT_AGAIN = "Still amiss as of {sha}, I am afraid.\n\n```\n{log}\n```"
 AUDIT_FIXED = "All is in order again as of {sha}: {verdict}. I have taken the liberty of closing this."
@@ -153,13 +146,6 @@ def settled(n):
             break
         time.sleep(2)
     return pr
-
-
-def brought_up_to_date(pr):
-    """The head commit's short sha if it is Alfred's own merge of main (tidy), else None."""
-    head = api(f"commits/{pr['head']['sha']}")
-    mine = (head.get("author") or {}).get("login") == BOT and len(head["parents"]) == 2
-    return head["sha"][:7] if mine else None
 
 
 def behind(pr):
@@ -300,7 +286,7 @@ def ask_review(pr):
 def note(n, credited=False):
     """Compose Alfred's comment on PR n from what the PR is now, and write it
     if it differs from what is there. He stays silent on a pull request that
-    needs nothing said: a returning contributor's src-only PR in good order.
+    needs nothing said: a returning contributor's PR in good order.
     A red `check` is read out on a draft as on any other."""
     pr = settled(n)
     labels = {l["name"] for l in pr["labels"]}
@@ -324,17 +310,8 @@ def note(n, credited=False):
         if pr["mergeable"] is False:
             said.append(CONFLICT)
             speak = True
-        elif up := brought_up_to_date(pr):
-            said.append(UPDATED.format(sha=up))
-            speak = True
-        # from the files, not the src-only label: pr.yml may not have set it yet (tidy gets here too)
-        out = sorted({f["filename"] for f in changed(n) if not f["filename"].startswith(("src/", "brain/"))})
-        if not out:
-            said.append(DRAFT if pr["draft"] else AUTO)
-        else:
-            said.append(HUMAN.format(paths=", ".join(f"`{p}`" for p in out[:3]) + (" and more" if out[3:] else "")))
-            speak = True
-            ask_review(pr)
+        said.append(DRAFT if pr["draft"] else REVIEW)
+        ask_review(pr)
         if shared := overlaps(pr):
             said += shared
             speak = True
@@ -350,18 +327,6 @@ def tidy():
         # main moved: what his note says of every open PR (conflicts, how far
         # behind a red one is) may have changed. note() is silent where it has not.
         note(p["number"])
-        pr = settled(p["number"])
-        if pr["mergeable"] is False or pr["draft"] or "src-only" not in {l["name"] for l in pr["labels"]} \
-                or brought_up_to_date(pr):
-            continue
-        runs = api(f"commits/{pr['head']['sha']}/check-runs?check_name=check")["check_runs"]
-        # only a red one: a green or running one merges as it is, and a second
-        # CI run for every PR on every merge would hold them all up
-        if runs and runs[0]["conclusion"] == "failure" and behind(pr):
-            try:
-                write(f"pulls/{pr['number']}/update-branch", "PUT", expected_head_sha=pr["head"]["sha"])
-            except Refused as e:  # a fork that does not let maintainers push
-                print(e)
 
 
 def checked(sha):
@@ -394,6 +359,8 @@ def sh(*cmd, check=True):
 # each check of the audit, and the line it prints once it has judged src/
 JUDGES = ((["tools/match.py"], r"\d+/\d+ bytes matched, \d+ function\(s\) differ"),
           (["make", "-s", "check"], r"\d+ functions match the manifest, \d+ differ"))
+# EXE= so that the build's own exe is read, whatever $EXE says
+GOG_JUDGE = (["make", "-s", "match", "VERSION=gog", "EXE="], r"GOG: \d+/\d+ bytes matched, \d+ function\(s\) differ")
 
 
 def audit():
@@ -407,17 +374,21 @@ def audit():
     if any(s["context"] == "exe" for s in api(f"commits/{sha}/statuses?per_page=100")):
         print(f"alfred: {sha[:7]} is already audited")
         return
-    log, ok, verdict = [], True, ""
-    for cmd, judged in JUDGES:
+    gog = (ROOT / "orig/LEGOBatmanGOG.exe").exists()
+    log = [] if gog else ["GOG's build: not judged, there is no orig/LEGOBatmanGOG.exe"]
+    verdict, failed = "", ""
+    for cmd, judged in JUDGES + ((GOG_JUDGE,) if gog else ()):
         r = sh(*cmd, check=False)
         lines = (r.stdout + r.stderr).strip().splitlines() or ["(no output)"]
         last = next((l for l in lines if re.match(judged, l)), None)
         if last is None:
             sys.exit(f"alfred: {' '.join(cmd)} judged nothing (exit {r.returncode}), so I post nothing: {lines[-1]}")
         verdict = verdict or last
-        ok = ok and r.returncode == 0
+        if r.returncode:
+            failed = failed or last
         log += [f"$ {' '.join(cmd)}  (exit {r.returncode})"]
         log += [l for l in lines if re.match(r"(DIFF|MISS|LINT|DUP|LAYOUT|STALE)\b", l)][:40] + [last]
+    ok, verdict = not failed, failed or verdict
     log = "\n".join(log)
     print(log)
     sha7 = sha[:7]

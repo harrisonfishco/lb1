@@ -1,15 +1,14 @@
 # Alfred's rounds, as the repo's GitHub App (pr.yml says how it is set up;
 # tools/alfred.py has every word he says). Only main's code runs here.
-#  - after a push to main: tell the open PRs that now conflict how to rebase,
-#    and bring a red src-only PR that fell behind up to date (tidy).
+#  - after a push to main: tell the open PRs that now conflict how to rebase
+#    (tidy).
 #  - after the site has deployed a push: amend his note on the PRs in it, to
 #    say their authors are credited on lb1.dev (credit). A first-time
 #    contributor's welcome and this are the same comment.
 #  - after `check` finished on a PR: amend his note with what failed and what
 #    to do about it, or take that back once it passes (checked). He reads the
 #    log's verdict lines only; nothing of the PR's is run here.
-# Does nothing without the App: the Actions token's comments and branch
-# updates start no workflow, so a PR it updated would never be checked.
+# Does nothing without the App.
 name: alfred
 
 on:
@@ -46,7 +45,7 @@ jobs:
         with:
           client-id: ${{ vars.MERGE_APP_CLIENT_ID }}
           private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
-          permission-contents: write # update a PR's branch
+          permission-contents: read
           permission-pull-requests: write
           permission-issues: write # his note is an issue comment
       - name: tidy

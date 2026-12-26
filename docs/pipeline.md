@@ -75,8 +75,9 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/linkstat.py` |
 
 The manifest generator never reads `src/`, so a PR can't change what it is
-judged against, and a PR that touches `tools/`, `.github/` or the `Makefile`
-needs the maintainer (`.github/CODEOWNERS`). `src/` does reach the next
+judged against, and every PR, one that touches `tools/`, `.github/` or the
+`Makefile` above all, needs the maintainer (`.github/CODEOWNERS`). `src/` does
+reach the next
 refresh: `make ghidra-import` seeds Ghidra with the function starts and matched
 sizes in `src/`, so `functions.tsv`, and the manifest made from it, follow
 merged code. Read their diffs before committing them.
@@ -123,10 +124,12 @@ they feed the site and `make next`:
 CI has no exe, so it judges `src/` against the manifest. Once a night the
 maintainer's machine judges main against the exe itself:
 `tools/alfred.py audit` runs `tools/match.py` and `make check` on main's
-head, then, as the repo's GitHub App (Alfred):
+head, and `make match VERSION=gog` where `orig/LEGOBatmanGOG.exe` exists (the
+log says when it was skipped), then, as the repo's GitHub App (Alfred):
 
 - posts the commit status `exe` on that commit, with `tools/match.py`'s
-  last line: it shows beside the commit on GitHub.
+  last line (on failure, that of the check that failed): it shows beside the
+  commit on GitHub.
 - on failure, opens an issue labelled `audit` (or adds to the open one) with
   the `DIFF`/`MISS`/`LINT`/`LAYOUT` lines; on the next success, closes it.
 - on success, runs `make refresh`. If a tracked file changed, the diff
@@ -142,8 +145,9 @@ what `.github/workflows/pr.yml` lists.
 Setup, once, on the machine that has `orig/` and the toolchain:
 
 - a checkout of its own that nothing else uses (the audit resets it to
-  main's head each night), with `orig/LEGOBatman.exe`, the Ghidra project
-  and the toolchain reachable as in `CONTRIBUTING.md`;
+  main's head each night), with `orig/LEGOBatman.exe` (and
+  `orig/LEGOBatmanGOG.exe` to judge GOG's build), the Ghidra project and the
+  toolchain reachable as in `CONTRIBUTING.md`;
 - the App's private key in `~/.config/lb1-alfred/key.pem` (mode 600) and its
   client id in `~/.config/lb1-alfred/client-id`;
 - a timer that runs, in that checkout, `git fetch` and
