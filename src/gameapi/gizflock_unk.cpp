@@ -1815,9 +1815,6 @@ void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys) {
 
 #include "../nu2api/numath/numtx.h"
 
-struct ANIMPACKET_s {
-  u32 words[0x12];
-};
 struct CHARACTER_MODEL_LAYERS;
 struct Blk8 {
   f32 weight; // 0x00

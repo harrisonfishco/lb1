@@ -15,60 +15,6 @@
 #include <stddef.h>
 #include <string.h>
 
-struct ANIMPACKET_s {
-  union {
-    f32 current_time;
-    f32 field_0x00;
-  };
-  union {
-    f32 previous_time;
-    f32 field_0x04;
-  };
-  f32 blend_elapsed;  // 0x08
-  f32 blend_duration; // 0x0c
-  union {
-    f32 blend_source_time;
-    f32 time;
-  };
-  union {
-    f32 blend_target_time;
-    f32 time2;
-  };
-  u32 pad_0x18[(0x20 - 0x18) / 4];
-  union {
-    f32 field_0x20;
-    f32 time_secondary;
-  }; // 0x20
-  u32 pad_0x24[(0x30 - 0x24) / 4];
-  union {
-    u8 flags;
-    u8 field_0x30;
-  };
-  u8 blending;           // 0x31
-  i16 blend_animation_a; // 0x32
-  i16 blend_animation_b; // 0x34
-  i16 animation_index;   // 0x36
-  union {
-    i16 previous_animation;
-    i16 field_0x38;
-  };
-  union {
-    i16 requested_animation;
-    i16 field_0x3a;
-  };
-  u8 blend_source_reversed; // 0x3c
-  u8 blend_target_reversed; // 0x3d
-  u8 current_reversed;      // 0x3e
-  u8 pad_0x3f;
-  u8 event_mask; // 0x40
-  u8 pad_0x41;
-  union {
-    i16 overlay_animation; // -1 when no overlay is active
-    u16 frame;
-  }; // 0x42
-  f32 field_0x44; // 0x44
-};
-
 struct CHARACTERANIM_s {
   char *name;       // 0x00
   u32 flags;        // 0x04
@@ -101,13 +47,6 @@ struct CHARACTERDATA {
   f32 model_scale;             // 0x3c
   u32 ai_path_capabilities;    // 0x40
   u32 extra_flags;             // 0x44
-};
-
-struct CHARACTERMODEL_s {
-  u32 pad00;
-  struct NUHGOBJ *hierarchy; // 0x04
-  void **model_data_a;       // 0x08
-  void **model_data_b;       // 0x0c
 };
 
 struct APICHARACTERMODEL {

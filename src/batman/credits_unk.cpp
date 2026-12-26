@@ -1168,8 +1168,8 @@ struct Unk42a990Mtx;
 Unk4a84c0Model *APICharacterLoaded(i32 character_id);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 flag);
-void ResetAnimPacket(void *packet, i32 animation);
-void SetAnimTimeRandom(void *model, void *packet);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet);
 void UpdateAnimPacket(void *model, void *packet, f32 a, f32 b, f32 frametime,
                       f32 c);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
@@ -1333,9 +1333,10 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
           if (g_unk0093fa64 != -1) {
             g_unk009cabbc =
                 AnimDuration(g_unk0093fa60, g_unk0093fa64, 0.0f, 0.0f, 1);
-            ResetAnimPacket(g_unk009ca0e0, g_unk0093fa64);
-            ResetAnimPacket(g_unk009c9f78, -1);
-            SetAnimTimeRandom(g_unk009ca968, g_unk009ca0e0);
+            ResetAnimPacket((ANIMPACKET_s *)g_unk009ca0e0, g_unk0093fa64);
+            ResetAnimPacket((ANIMPACKET_s *)g_unk009c9f78, -1);
+            SetAnimTimeRandom((CHARACTERMODEL_s *)g_unk009ca968,
+                              (ANIMPACKET_s *)g_unk009ca0e0);
           }
         }
         g_unk009ca118 = g_unk009ca116;

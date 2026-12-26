@@ -3587,7 +3587,7 @@ struct PlayerItemOwnerView {
   PlayerItemCountView *item;
 };
 extern int g_playeritem_960550;
-void ResetAnimPacket(void *packet, i32 animation);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x005f3b10
 static i32 FUN_005f3b10(u8 *obj, u8 *item, i32 a) {
@@ -3651,13 +3651,13 @@ void FUN_005f3bf0(u8 *obj) {
       *(u8 **)(obj + 0x9bc) = NULL;
     }
     *(char *)(obj + 0x9db) = -1;
-    ResetAnimPacket(obj + 8, -1);
+    ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
   } else if (t == 5) {
     if (*(u8 **)(obj + 0x9bc) != NULL) {
       (*(u8 **)(obj + 0x9bc))[0x26] = 2;
       FUN_005f11e0(obj);
       *(char *)(obj + 0x9db) = -1;
-      ResetAnimPacket(obj + 8, -1);
+      ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
     }
   }
 }

@@ -6493,9 +6493,9 @@ void FUN_006458d0(GameObject_s *obj);
 void Unk_004fecd0(void *obj);
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 void Transform_DrawBeam(void *obj, nuvec_s *target);
-void FUN_00425ed0(i32 slot, void *model, void *packet, i32 anim, u16 angle,
-                  nuvec_s *pos, u32 layers, void *obj, nuhspecial_s *special,
-                  f32 extra_scale);
+void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
+                  i32 anim, u16 angle, nuvec_s *pos, u32 layers,
+                  GameObject_s *obj, nuhspecial_s *special, f32 extra_scale);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 void DrawHose(GameObject_s *object);
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
@@ -7016,9 +7016,11 @@ drawn:
     }
   }
   if (OF(i16, obj, 0x15b0) == g_unk009363e0) {
-    FUN_00425ed0(OF(i16, obj, 0x15b0), OF(void *, obj, 0x50), obj + 8,
-                 OF(i16, obj, 0x162c), OF(u16, obj, 0x246),
-                 (nuvec_s *)(obj + 0xbc8), OF(u32, obj, 0x1584), obj, 0, 0.0f);
+    FUN_00425ed0(OF(i16, obj, 0x15b0),
+                 (CHARACTERMODEL_s *)OF(void *, obj, 0x50),
+                 (ANIMPACKET_s *)(obj + 8), OF(i16, obj, 0x162c),
+                 OF(u16, obj, 0x246), (nuvec_s *)(obj + 0xbc8),
+                 OF(u32, obj, 0x1584), (GameObject_s *)obj, 0, 0.0f);
   }
   if (OF(i16, obj, 0x15b0) == g_unk00936498) {
     f32 *frame = AnimPlaying((ANIMPACKET_s *)(obj + 8), 0xd2, 0, 0);

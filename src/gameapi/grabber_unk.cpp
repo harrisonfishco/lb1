@@ -992,7 +992,8 @@ extern i32 obstacle_gizmotype_id;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern GRVLevelEnt *LevelProgressData;
-void ResetAnimPacket(void *packet, i32 animation);
+struct ANIMPACKET_s;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
 
@@ -1227,7 +1228,7 @@ void Grabber_Reset(GRVWorld *world) {
     grabber->gz = grabber->iz;
   }
   grabber->shadow_h = grabber->floor_h = 2000000.0f;
-  ResetAnimPacket(&grabber->anim, -1);
+  ResetAnimPacket((ANIMPACKET_s *)&grabber->anim, -1);
   grabber->state = 0;
   if (grabber->victim != NULL) {
     Grabber_SetVictimPos(grabber);

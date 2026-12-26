@@ -338,7 +338,8 @@ struct Unk00637430Obj {
   char pad1444[4];
   f32 f1448;
 };
-f32 AnimSpeedZ(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x00637430
 i32 FUN_00637430(Unk00637430Obj *o) {
@@ -346,7 +347,7 @@ i32 FUN_00637430(Unk00637430Obj *o) {
   u16 a = o->anim;
   if ((i16)a != -1 && o->model->tab[(i16)o->anim] != 0) {
     Unk00637430Model *m = o->model;
-    speed = AnimSpeedZ(m, (i16)o->anim);
+    speed = AnimSpeedZ((CHARACTERMODEL_s *)m, (i16)o->anim);
   } else if (o->anim == (u16)g_unk00961a68) {
     speed = o->mid->in24->fac;
   } else {

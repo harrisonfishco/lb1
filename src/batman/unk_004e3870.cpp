@@ -22,6 +22,7 @@ struct MISSIONDATA;
 struct MISSIONSYS;
 struct LEVEL_SFX_PULSE;
 
+#include "../gameapi/anim_unk.h"
 #include "leveldata_unk.h"
 
 struct AREADATA_s {
@@ -155,12 +156,6 @@ struct CHARACTERDATA_s {
   PLAYERCHARACTERCONFIG *config; // 0x24
   CHARACTEREFFECT *effects;      // 0x28
   u8 pad2c[0x48 - 0x2c];
-};
-
-struct CHARACTERMODEL_s {
-  u8 pad00[2];
-  u8 flags; // 0x02
-  u8 pad03[0x6c - 3];
 };
 
 struct APICHARSYS_s {

@@ -324,7 +324,7 @@ struct Obj0065cc10 {
 };
 
 extern i16 g_anim0065cc10;
-f32 AnimSpeedZ(void *model, i32 animation);
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 extern u8 g_unk0096274c[];
 #include "../nu2api/numath/nuvec.h"
@@ -359,7 +359,7 @@ i32 FUN_0065cad0(char *obj) {
 
 // FUNCTION: LEGOBATMAN 0x0065cc10
 f32 Obj_GetAnimSpeed(Obj0065cc10 *obj) {
-  f32 speed = AnimSpeedZ(obj->model, g_anim0065cc10);
+  f32 speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->model, g_anim0065cc10);
   if (!(speed <= 0.0f)) {
     return speed;
   }

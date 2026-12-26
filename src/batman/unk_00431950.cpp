@@ -212,7 +212,8 @@ struct AnimSfxObj {
   char position[0x9d0 - 0x80];
   i16 anim;
 };
-u32 AnimFlags(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 struct CHEAT_s;
@@ -974,7 +975,7 @@ void FUN_00432c60(Unk432c60Obj *obj, i32 flag) {
 
 // FUNCTION: LEGOBATMAN 0x00432df0
 void AnimSfxPlay_00432df0(AnimSfxObj *obj, void *position) {
-  if (AnimFlags(obj->model, obj->anim) & 0x1000000) {
+  if (AnimFlags((CHARACTERMODEL_s *)obj->model, obj->anim) & 0x1000000) {
     if (position != 0) {
       GameAudio_PlaySfx(0x70, (nuvec_s *)position, 0, 0);
     } else {

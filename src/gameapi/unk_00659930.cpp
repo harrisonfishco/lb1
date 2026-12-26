@@ -262,7 +262,8 @@ extern i16 g_unk00961924;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
-f32 AnimSpeedZ(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x00659d40
 i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
@@ -278,7 +279,7 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
     if (a > lim) {
       if (g_unk0096192c != -1 && obj->f50->anims[g_unk0096192c] != 0) {
         obj->f9d0 = g_unk0096192c;
-        speed = AnimSpeedZ(obj->f50, g_unk0096192c);
+        speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->f50, g_unk0096192c);
       } else {
         speed = 0.5f;
       }
@@ -286,7 +287,7 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
     } else if (a < -lim) {
       if (g_unk00961928 != -1 && obj->f50->anims[g_unk00961928] != 0) {
         obj->f9d0 = g_unk00961928;
-        speed = -AnimSpeedZ(obj->f50, g_unk00961928);
+        speed = -AnimSpeedZ((CHARACTERMODEL_s *)obj->f50, g_unk00961928);
       } else {
         speed = (-0.5f);
       }

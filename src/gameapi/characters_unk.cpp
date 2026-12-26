@@ -137,6 +137,7 @@ i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST *animation,
 typedef struct nugscn_s NUGSCN;
 
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "anim_unk.h"
 
 typedef struct CHARSCENE_s {
   NUGSCN *scene;      // 0x00
@@ -505,10 +506,6 @@ i32 LayerFromName(GCDATA *character, char *name) {
   }
   return -1;
 }
-
-struct CHARACTERMODEL_s {
-  i16 model_id;
-};
 
 // from saga legoapi/characters/core/charconfig.cpp
 // FUNCTION: LEGOBATMAN 0x0061fc90
