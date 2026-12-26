@@ -8436,7 +8436,8 @@ struct MoveObj {
 
 // FUNCTION: LEGOBATMAN 0x004ca100
 // from saga-pc legogame/move.cpp DrawForceGlowSprite
-void DrawForceGlowSprite(nuvec_s *position, f32 radius, i32 model, f32 alpha) {
+void DrawForceGlowSprite(nuvec_s *position, f32 radius, i32 model, f32 alpha,
+                         void *unused) {
   WORLDINFO_s *world;
   nuvec_s direction;
   nuvec_s draw_position;
@@ -9216,7 +9217,7 @@ extern i32 g_unk00960ec8;
 extern u32 g_unk009c61d4;
 
 // FUNCTION: LEGOBATMAN 0x004cc1e0
-void FUN_004cc1e0(GameObject_s *object, i32 flag) {
+void FUN_004cc1e0(GameObject_s *object, i32 flag, f32 unused) {
   GameObject_s *a;
   GameObject_s *b;
   i16 type;

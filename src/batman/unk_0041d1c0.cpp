@@ -254,7 +254,7 @@ extern nuvec_s g_unk0095fd20;
 // Batman's version of saga legoapi/characters/core/creature.cpp
 // ResetPlayerPacket (the original's character argument is unused).
 // FUNCTION: LEGOBATMAN 0x0041db30
-void FUN_0041db30(GameObject_s *obj) {
+void FUN_0041db30(GameObject_s *obj, void *unused) {
   i32 i;
   obj->b9ed_lo = 0;
   obj->f11c0 = 0.0f;

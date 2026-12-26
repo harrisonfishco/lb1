@@ -3816,7 +3816,7 @@ void MenuDrawQuit(MENU *menu) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006c8d20
-void Unk_006c8d20(void) {}
+void Unk_006c8d20(char *unused) {}
 
 // FUNCTION: LEGOBATMAN 0x006c8d30
 void Unk_006c8d30(void) {}
@@ -3825,4 +3825,4 @@ void Unk_006c8d30(void) {}
 void Unk_006c8d40(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006c8d50
-void Unk_006c8d50(void) {}
+void Unk_006c8d50(i32 unused) {}

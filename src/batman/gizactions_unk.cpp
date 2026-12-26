@@ -1917,7 +1917,7 @@ void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
 
 // FUNCTION: LEGOBATMAN 0x00487670
 PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, f32 speed,
-                       f32 gravity) {
+                       f32 gravity, i32 unused) {
   nuhspecial_s *special = (nuhspecial_s *)force->anim_set->objects->special;
   numtx_s *matrix = NuSpecialGetMtx(special);
   if (object == NULL || *(u8 **)((u8 *)object + 0x11b4) == NULL)

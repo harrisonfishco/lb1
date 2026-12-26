@@ -1994,4 +1994,4 @@ void Grabber_Update(GRVWorld *world) {
 void Unk_00603a10(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00603a20
-void Unk_00603a20(void) {}
+void Unk_00603a20(char *unused) {}

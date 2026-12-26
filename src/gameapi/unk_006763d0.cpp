@@ -1611,4 +1611,4 @@ ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00678b90
-void Unk_00678b90(void) {}
+void Unk_00678b90(char *unused) {}

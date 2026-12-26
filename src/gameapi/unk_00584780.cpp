@@ -550,7 +550,7 @@ void PartTimeSlip(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005845c0
-void PartsRunCallback_005845c0(void) {
+void PartsRunCallback_005845c0(f32 unused) {
   PART_s *part = Part;
   for (i32 i = 0; i < MAXPARTS; i++, part++) {
     if ((part->flags148 & 1) != 0) {
@@ -2765,7 +2765,7 @@ void AddScaledVariableShotPARTEffect(i32 effect, NUVEC *position, f32 rate,
 }
 
 // FUNCTION: LEGOBATMAN 0x00588c70
-void Unk_00588c70(void) {}
+void Unk_00588c70(char *unused) {}
 
 // FUNCTION: LEGOBATMAN 0x00588c80
 void Unk_00588c80(void) {}

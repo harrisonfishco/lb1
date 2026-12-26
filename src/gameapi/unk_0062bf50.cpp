@@ -1276,7 +1276,7 @@ void FUN_0062d440(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0062d7b0
-void Unk_0062d7b0(void) {}
+void Unk_0062d7b0(char *unused) {}
 
 // FUNCTION: LEGOBATMAN 0x0062db70
 void Mission_Clear(MISSIONSYS *ms) {

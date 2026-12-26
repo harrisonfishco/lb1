@@ -494,7 +494,7 @@ void NetStatCounters::Clear() {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e40c0
-void Unk_006e40c0(void) {}
+void Unk_006e40c0(void *unused) {}
 
 // FUNCTION: LEGOBATMAN 0x006e40d0
 void Unk_006e40d0(...) {}

@@ -60,7 +60,8 @@ struct Unk006f0bb0Obj {
 extern i32 *g_unk_00b109bc;
 
 // FUNCTION: LEGOBATMAN 0x006f0bb0
-i32 NuInitItemLinks(Unk006f0bb0Obj *obj) {
+i32 NuInitItemLinks(Unk006f0bb0Obj *obj, u32 *unused0, u32 unused1,
+                    char *unused2) {
   u32 i;
   for (i = 0; i != obj->count; ++i) {
     obj->items[i]->f7c = g_unk_00b109bc[i];
@@ -1038,7 +1039,7 @@ void Unk_006f1ae0(void) {}
 void Unk_006f1af0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006f1b00
-void Unk_006f1b00(void) {}
+void Unk_006f1b00(void *unused) {}
 
 // FUNCTION: LEGOBATMAN 0x006f1b10
 i32 Unk_006f1b10(i32 a, i32 b) { return b; }
@@ -1063,7 +1064,7 @@ struct Unk006f1c80Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x006f1b50
-void Unk_006f1b50(void) {}
+void Unk_006f1b50(void *unused) {}
 
 extern void (*PCDisplayItemHandlerPrefix[])(void *);
 extern void (*PCDisplayShadowItemHandlers[])(void *);

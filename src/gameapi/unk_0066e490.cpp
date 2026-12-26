@@ -368,7 +368,7 @@ struct Unk66e9c0Techno {
 };
 
 // FUNCTION: LEGOBATMAN 0x0066e9c0
-void Plugs_Update(Unk66e9c0World *world) {
+void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
   Unk66e9c0Plug *plug;
   Unk66e9c0Sys *sys;
   GameObject_s **pp;

@@ -1288,7 +1288,7 @@ void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, nuvec4_s *verts,
                   NUVEC *light);
 
 // FUNCTION: LEGOBATMAN 0x00727880
-void FUN_00727880() {
+void FUN_00727880(i32 unused0, i32 unused1) {
   NUVEC offset;
   f32 near_value;
   f32 far_value;

@@ -2169,7 +2169,7 @@ extern "C" void PcKeyDown(i32 scan_code) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0051fd10
-void Unk_0051fd10(void) {}
+void Unk_0051fd10(i32 unused) {}
 
 // FUNCTION: LEGOBATMAN 0x0051fd20
 void Unk_0051fd20(void) {}

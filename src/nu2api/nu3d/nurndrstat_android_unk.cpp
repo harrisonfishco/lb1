@@ -1243,7 +1243,7 @@ void NuRndrFxApplyHeight(i32 restore) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006ed0e0
-void NuRndrFx(i32 paused) {
+void NuRndrFx(i32 paused, nuvec_s *unused) {
   FUN_007228d0(paused);
   FUN_007233b0(paused);
   if (NuRndrFxHeightOverride != 0.0f) {
@@ -1539,7 +1539,7 @@ void Unk_006ed660(void) {}
 void Unk_ClearOut_006ed670(i32 *out) { *out = 0; }
 
 // FUNCTION: LEGOBATMAN 0x006ed680
-void Unk_006ed680(void) {}
+void Unk_006ed680(i32 *unused) {}
 
 struct VpDevView {
   i32 x, y, width, height, min_z, max_z;

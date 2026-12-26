@@ -234,7 +234,7 @@ void Unk_0067dc80(void) {}
 void Unk_0067dc90(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0067dca0
-void Unk_0067dca0(void) {}
+void Unk_0067dca0(i32 unused) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c

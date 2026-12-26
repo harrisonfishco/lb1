@@ -209,7 +209,7 @@ void FUN_004b63e0(Unk4b63e0View *p) {
 void TakeOverGameObject(GameObject_s *obj, GameObject_s *target, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x004b6410
-i32 FUN_004b6410(GameObject_s *a, GameObject_s *b) {
+i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 unused0, i32 unused1) {
   char *pa = (char *)a;
   char *pb = (char *)b;
   char c;

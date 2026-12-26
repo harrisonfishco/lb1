@@ -1698,4 +1698,4 @@ void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
 void Unk_005a63a0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005a63b0
-void Unk_005a63b0(void) {}
+void Unk_005a63b0(char *unused) {}

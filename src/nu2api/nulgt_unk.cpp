@@ -3536,7 +3536,7 @@ extern u32 g_unk029e3c58;
 extern void *g_unk029ee870;
 
 // FUNCTION: LEGOBATMAN 0x00725880
-void FUN_00725880(u32 *cursor) {
+void FUN_00725880(u32 *cursor, i32 unused) {
   g_unk029f4638 = (*cursor + 3) & ~3;
   *cursor = ((*cursor + 3) & ~3) + 0x3d860;
   g_unk029e3c58 = (*cursor + 3) & ~3;

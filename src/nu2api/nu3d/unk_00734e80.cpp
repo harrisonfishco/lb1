@@ -4833,7 +4833,7 @@ void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
 }
 
 // FUNCTION: LEGOBATMAN 0x00737e10
-void FUN_00737e10(void) { NuRndrEndScene(); }
+void FUN_00737e10(i32 unused) { NuRndrEndScene(); }
 
 // Also defined static in nuanim_gen.cpp, which creates both materials. Static
 // is needed for the match: FUN_00737e20 does not reload after storing through.

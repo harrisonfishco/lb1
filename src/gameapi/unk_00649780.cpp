@@ -373,7 +373,7 @@ extern i32 HIGHGAMEOBJECT;
 extern Unk64a070Obj *g_unk00ab364c;
 
 // FUNCTION: LEGOBATMAN 0x0064a070
-void TightRopes_LateUpdate(Unk64a070World *w) {
+void TightRopes_LateUpdate(Unk64a070World *w, void *unused0, f32 unused1) {
   TIGHTROPE *rope = w->ropes;
   if (rope == NULL)
     return;
@@ -433,7 +433,7 @@ i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
 i32 NuRndrLine3d(void *vertices, void *material, void *unused);
 
 // FUNCTION: LEGOBATMAN 0x0064a130
-void TightRopes_Draw(Unk64a130World *world) {
+void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
   Unk64a130Vtx strip[132];
   Unk64a130Vtx line[66];
   nuvec_s *pos[64];

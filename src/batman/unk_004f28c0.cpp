@@ -695,4 +695,4 @@ i32 FUN_004f4280(char *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f4330
-void Unk_004f4330(void) {}
+void Unk_004f4330(char *unused) {}

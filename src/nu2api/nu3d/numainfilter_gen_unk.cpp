@@ -96,7 +96,7 @@ i32 Unk_InlineUser_006fce70(const u8 *a, const u8 *b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006fcea0
-void Unk_006fcea0(void) {}
+void Unk_006fcea0(char *unused) {}
 
 // FUNCTION: LEGOBATMAN 0x006fceb0
 void Unk_006fceb0(void) {}
@@ -2680,7 +2680,7 @@ void FUN_006ffa60(UnkGraphicsRenderTexture *texture, f32 x, f32 y) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006ffb10
-void Unk_006ffb10(void) {
+void Unk_006ffb10(u32 unused0, u32 unused1) {
   i32 w = g_unk009a18e8;
   i32 h = g_unk009a18ec;
   g_unk029f3e5c = NuEffectTexCreate2D(w, h, 1, 0x11, 2);

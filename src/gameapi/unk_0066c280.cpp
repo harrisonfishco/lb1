@@ -553,7 +553,7 @@ void FUN_0066cfc0(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0066d180
-void Unk_0066d180(void) {}
+void Unk_0066d180(GameObject_s *unused) {}
 
 struct GameObject_s;
 struct ANIMPACKET_s;

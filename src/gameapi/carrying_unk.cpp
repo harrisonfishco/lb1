@@ -273,7 +273,7 @@ void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 
 // FUNCTION: LEGOBATMAN 0x00645660
-void FUN_00645660(Unk645660Obj *obj) {
+void FUN_00645660(Unk645660Obj *obj, i32 unused) {
   Unk645660Item *item = obj->item;
   nuvec_s out, add, diff, mx, mn, pt;
   if (LEGOCONTEXT_SUPERCARRY == -1)

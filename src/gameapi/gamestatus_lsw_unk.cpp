@@ -55,7 +55,7 @@ void Unk_InlineUser_0064c580(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0064c5a0
-char *Unk_0064c5a0(char *o) {
+char *Unk_0064c5a0(char *o, i32 unused) {
   i32 i = *(signed char *)(o + 0xc6);
   if (*(char *)(o + i + 0xfe) != 0) {
     o = *(char **)(o + 0x138);
@@ -2787,4 +2787,4 @@ void FUN_00650df0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006511f0
-void Unk_006511f0(void) {}
+void Unk_006511f0(char *unused) {}
