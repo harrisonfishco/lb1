@@ -13,7 +13,7 @@
                                  ghidra-import, make fid): its rows in GAME
     tools/progress.py --write [DIR]   also build the progress site into DIR
                                  (default build/site): site/ plus data.json,
-                                 badge.json, report.json (an objdiff report,
+                                 badge*.json, report.json (an objdiff report,
                                  recomp.fyi's source for the match %) and
                                  todo.md. CI publishes it to GitHub Pages
                                  (.github/workflows/progress.yml);
@@ -1090,6 +1090,12 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
     badge(out / "badge.json", "game code matched", by[MATCHED][1], total)
+    badge(out / "badge-exe.json", "whole exe", *data["exe"]["file"])
+    for name, label, sections, area in (("data", "data", (".rdata", ".data"), None),
+                                        ("libraries", "library code", (".text",), AREA_LABELS[".text", "libraries"]),
+                                        ("resources", "resources", (".rsrc",), None)):
+        got = [a for a in data["exe"]["areas"] if a[0] in sections and area in (None, a[1])]
+        badge(out / f"badge-{name}.json", label, sum(a[3] for a in got), sum(a[2] for a in got))
     write_report(out, funcs, lib, names, state, where, home, src_name, fuzzy)
 
 

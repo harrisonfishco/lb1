@@ -1,8 +1,11 @@
 # LB1
 
 [![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge)](https://lb1.dev)
-[![check](https://img.shields.io/github/actions/workflow/status/wasdhjklxyz/lb1/check.yml?branch=main&label=check&style=for-the-badge)](https://github.com/wasdhjklxyz/lb1/actions/workflows/check.yml)
-[![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
+[![whole exe](https://img.shields.io/endpoint?url=https://lb1.dev/badge-exe.json&style=for-the-badge)](https://lb1.dev/#exe)
+
+[![data](https://img.shields.io/endpoint?url=https://lb1.dev/badge-data.json&style=for-the-badge)](https://lb1.dev/#exe)
+[![library code](https://img.shields.io/endpoint?url=https://lb1.dev/badge-libraries.json&style=for-the-badge)](https://lb1.dev/#exe)
+[![resources](https://img.shields.io/endpoint?url=https://lb1.dev/badge-resources.json&style=for-the-badge)](https://lb1.dev/#exe)
 
 LB1 is a matching decompilation of **LEGO® Batman™: The Videogame** (Windows,
 2008): C and C++ source that the original compiler turns back into the exact
@@ -21,7 +24,7 @@ not.
 | | Steam (app 21000) | GOG (the older 2008 build) |
 |---|---:|---:|
 | game code matched | 3,097,133 / 3,097,133 B<br>**100%** | 3,097,095 / 3,097,095 B<br>**100%** |
-| whole exe reproduced by `src/` | 3,217,894 / 7,561,216 B<br>**42.56%** | 3,216,435 / 7,557,120 B<br>**42.56%** |
+| whole exe reproduced by `src/` | 3,217,894 / 7,561,216 B<br>**42.55%** | 3,216,435 / 7,557,120 B<br>**42.56%** |
 | exe linked from `src/` alone | not yet | not yet |
 
 [lb1.dev](https://lb1.dev) keeps the Steam figures current.
@@ -33,6 +36,15 @@ which are checked separately as far as they can be
 Statically linked libraries, static initialisers, data, resources and the link
 layout are not reproduced, so `src/` does not yet build a standalone exe
 ([#468](https://github.com/wasdhjklxyz/lb1/issues/468)).
+
+What the rest of the exe takes ([full inventory](docs/exe-inventory.md)):
+
+| part | size | what it takes |
+|---|---:|---|
+| data | 1.5 MB | define the game's globals, tables and strings in `src/`: about 7,800 are only declared today |
+| library code | 1.1 MB | nothing to decompile: link Microsoft's and NVIDIA's libraries. About 0.7 MB of it is linker filler |
+| resources | 1.5 MB | icons and embedded files, extracted from your own exe at build time |
+| the link | | one signature per function and global ([#35](https://github.com/wasdhjklxyz/lb1/issues/35)), then every object in the original's order |
 
 | | |
 |---|---|
