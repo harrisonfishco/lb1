@@ -1260,7 +1260,7 @@ extern i32 g_unk0085fb04[3];
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00945f64
 extern char *g_unk00945f64[];
-char *GetNamedGameObject(void *aisys, char *name);
+GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
 i32 Episode_CountOpenAreas(i32 episode, i32 filter);
 
 // FUNCTION: LEGOBATMAN 0x0051b540
@@ -1317,8 +1317,8 @@ void WorldMap::Update(f32 dt) {
   if (((char *)WORLD) != 0) {
     char *obj = obj9bc;
     if (obj == 0) {
-      obj = GetNamedGameObject(*(void **)(((char *)WORLD) + 0x2bf8),
-                               g_unk00945f64[episode_id]);
+      obj = (char *)GetNamedGameObject(*(AISYS_s **)(((char *)WORLD) + 0x2bf8),
+                                       g_unk00945f64[episode_id]);
     }
     obj9bc = obj;
     if (obj != 0 && *(char **)(obj + 0x54) != 0 &&

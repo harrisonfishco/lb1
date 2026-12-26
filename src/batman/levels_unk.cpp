@@ -1,3 +1,5 @@
+
+struct AIPATH_s;
 // batman/, per-level files unknown: small level Init/Reset functions.
 
 #include "../gameapi/anim_unk.h"
@@ -2857,11 +2859,11 @@ void FortBloxHero_B_Init(WORLDINFO_s *wi) {
 }
 
 extern char *g_unk00ab3960[8];
-void AISysGetPathPos2(struct AISYS *system, nuvec_s *position, void *path_info,
-                      nuvec_s *path_position, struct AIPATH *path);
+void AISysGetPathPos2(AISYS_s *system, nuvec_s *position, void *path_info,
+                      nuvec_s *path_position, AIPATH_s *path);
 // The original pushes a sixth argument (0xff) that the definition never reads.
-typedef void (*Unk00449a10Fn)(struct AISYS *, nuvec_s *, void *, nuvec_s *,
-                              struct AIPATH *, i32);
+typedef void (*Unk00449a10Fn)(AISYS_s *, nuvec_s *, void *, nuvec_s *,
+                              AIPATH_s *, i32);
 
 // A macro: the original reads the locator global again for every access.
 #define UNK_00502810_LANE(special, locator)                                    \
@@ -2869,7 +2871,7 @@ typedef void (*Unk00449a10Fn)(struct AISYS *, nuvec_s *, void *, nuvec_s *,
     locator->pos = *NuSpecialGetDrawPos(&special);                             \
     locator->pos.z -= 1.0;                                                     \
     locator->pos.y = GameShadow(NULL, &locator->pos, 0.2f, -1);                \
-    ((Unk00449a10Fn)AISysGetPathPos2)((struct AISYS *)world->aiSys2bf8,        \
+    ((Unk00449a10Fn)AISysGetPathPos2)((AISYS_s *)world->aiSys2bf8,             \
                                       &locator->pos, &locator->path,           \
                                       &locator->pos, NULL, 0xff);              \
   }
