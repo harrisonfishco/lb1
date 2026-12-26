@@ -199,7 +199,7 @@ already has its `exe` status.
 - `build/sagapc-map.tsv` (`tools/decomp.py twinmap`), `build/sib.json`
   (`tools/decomp.py siblings`), `build/statics.jsonl` (`tools/decomp.py statics`) and
   `build/rows/`: what `tools/lb.py` shows about a function (`docs/agents.md`).
-- The site, `todo.md`, `data.json`, `badge.json`: CI builds them on every
+- The site, `todo.md`, `data.json`, `badges/`: CI builds them on every
   push to main (`.github/workflows/progress.yml`). `make progress` builds the
   same into `build/site/`, from tracked files only, so it shows what CI
   will.

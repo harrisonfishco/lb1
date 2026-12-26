@@ -1,4 +1,4 @@
-# Builds the progress site (site/ + data.json + badge.json + report.json +
+# Builds the progress site (site/ + data.json + badges/ + report.json +
 # todo.md, tools/progress.py --write) on every push to main and publishes it to GitHub
 # Pages. Nothing generated is committed, so PRs never conflict on it and
 # nothing but humans' merges ever writes to main. No exe or compiler here:
@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0 # the chart is main's history
           persist-credentials: false
       # not checkout's `submodules`: with fetch-depth 0 it clones all of their history too
-      - name: ref/saga, ref/saga-pc (the todo list's saga columns)
+      - name: ref/saga, ref/saga-pc (the todo list's saga columns), decomp-tools (the badges)
         run: git submodule update --init --depth 1
       - name: contributors and authors
         env:
