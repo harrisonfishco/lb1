@@ -1092,8 +1092,7 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
     badge(out / "badge.json", "game code matched", by[MATCHED][1], total)
     badge(out / "badge-exe.json", "whole exe", *data["exe"]["file"])
     for name, label, sections, area in (("data", "data", (".rdata", ".data"), None),
-                                        ("libraries", "library code", (".text",), AREA_LABELS[".text", "libraries"]),
-                                        ("resources", "resources", (".rsrc",), None)):
+                                        ("libraries", "library code", (".text",), AREA_LABELS[".text", "libraries"])):
         got = [a for a in data["exe"]["areas"] if a[0] in sections and area in (None, a[1])]
         badge(out / f"badge-{name}.json", label, sum(a[3] for a in got), sum(a[2] for a in got))
     write_report(out, funcs, lib, names, state, where, home, src_name, fuzzy)
