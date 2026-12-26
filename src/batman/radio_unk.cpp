@@ -69,7 +69,8 @@ char *NuSpecialGetName(NUHSPECIAL *sp);
 numtx_s *NuSpecialGetMtx(NUHSPECIAL *sp);
 numtx_s *NuSpecialGetInstanceMtx(NUHSPECIAL *sp);
 void NuSpecialUpdate(NUHSPECIAL *sp);
-void GizmoBlowupUpdateMatrix(RADIOBLOWUP *blowup);
+struct GIZMOBLOWUP_s;
+void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
@@ -122,7 +123,7 @@ void UpdateRadios() {
     f32 phase = NuFmod(radio->time, g_unk00943b08);
     i32 angle = (i32)((f64)phase * 65536.0);
     if (radio->blowup != NULL) {
-      GizmoBlowupUpdateMatrix(radio->blowup);
+      GizmoBlowupUpdateMatrix((GIZMOBLOWUP_s *)radio->blowup);
       scale.x = NuSinApprox(angle) * g_unk00943b0c + 1.0;
       scale.y = scale.z = scale.x;
       NuMtxPreScale(&radio->blowup->transform, &scale);
@@ -181,7 +182,7 @@ void PlayRadio(char *special_name, char *blowup_name, i32 play) {
     if (blowup_name != NULL) {
       if (radio->blowup != NULL &&
           NuStrICmp(radio->blowup->name, blowup_name) == 0) {
-        GizmoBlowupUpdateMatrix(radio->blowup);
+        GizmoBlowupUpdateMatrix((GIZMOBLOWUP_s *)radio->blowup);
         radio->blowup->flags |= 0x10000;
         memset(radio, 0, sizeof(*radio));
         return;

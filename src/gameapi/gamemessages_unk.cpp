@@ -1514,8 +1514,9 @@ struct Unk5d6ac0Obj {
 };
 void *FUN_0065f4b0(void *ctx, NUVEC *pos, f32 *dist, NUVEC *pt, i32 mode,
                    void **entry);
-f32 *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
-                  u32 require, u32 exclude);
+struct GIZMOBLOWUP_s;
+GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
+                            u32 require, u32 exclude);
 // GLOBAL: LEGOBATMAN 0x00ad1fd4
 extern i32 g_unk00ad1fd4;
 // GLOBAL: LEGOBATMAN 0x00961044
@@ -1540,7 +1541,7 @@ void Unk_005d6ac0(void *world, Unk5d6ac0Obj *obj) {
     }
   }
   {
-    f32 *b = FUN_005dda90((f32 *)obj, (f32 *)&dir, 8.0f, 0xe38, 0, 2, 0);
+    f32 *b = (f32 *)FUN_005dda90((f32 *)obj, (f32 *)&dir, 8.0f, 0xe38, 0, 2, 0);
     if (b != 0)
       obj->angle = (u16)NuAtan2D(b[0x58 / 4] - obj->x, b[0x60 / 4] - obj->z);
   }

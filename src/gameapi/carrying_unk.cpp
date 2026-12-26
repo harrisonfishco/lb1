@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include "gizmoblowup_unk.h"
 #include <string.h>
 
 // GLOBAL: LEGOBATMAN 0x009604fc
@@ -18,13 +19,6 @@ i32 SuperCarry_Carrying(GameObject_s *object) {
   }
   return 0;
 }
-
-struct GIZMOBLOWUPTYPE_s;
-
-struct GIZMOBLOWUP_s {
-  u8 pad0[0xb0];
-  GIZMOBLOWUPTYPE_s *type; // 0xb0
-};
 
 struct Unk645490Tech {
   char pad0[0xa0];

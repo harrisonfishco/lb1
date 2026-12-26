@@ -2,6 +2,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gizmoblowup_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1172,10 +1173,6 @@ struct AILOCATORSET_s {
   i8 locator_count;
   u8 pad11[3];
   u8 *locator_entries;
-};
-struct GIZMOBLOWUP_s {
-  u8 pad0[0xa0];
-  u32 flags;
 };
 i32 qrand(void);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);

@@ -5,6 +5,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/gizmoblowup_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -6152,21 +6153,6 @@ struct GIZMOBLOWUPTYPE_s {
   i8 b106; // 0x106
 };
 
-struct GIZMOBLOWUP_s {
-  u8 pad0[0x58];
-  nuvec_s pos58; // 0x58
-  u8 pad64[0xa0 - 0x64];
-  union {
-    u8 output_flags; // 0xa0, bit 0: already blown up
-    u32 flags;       // 0xa0
-  };
-  u8 pada4[0xa8 - 0xa4];
-  u16 sa8; // 0xa8
-  u8 padaa[0xb0 - 0xaa];
-  GIZMOBLOWUPTYPE_s *type; // 0xb0
-  f32 fb4;                 // 0xb4
-};
-
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
 
@@ -6841,8 +6827,8 @@ i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         GIZMOBLOWUP_s *b =
             (GIZMOBLOWUP_s *)((u8 *)g_unk00960894->gizmo_blowups + i * 0x12c);
         if ((b->flags & 0x800000) && b->type->b106 != -1) {
-          f32 dist =
-              NuVecXZDistSqr(&b->pos58, (nuvec_s *)((u8 *)obj + 0x80), &d);
+          f32 dist = NuVecXZDistSqr(&b->mid_position,
+                                    (nuvec_s *)((u8 *)obj + 0x80), &d);
           if (dist < best) {
             best = dist;
             blowup = (GIZMOBLOWUP_s *)((u8 *)g_unk00960894->gizmo_blowups +
@@ -6860,7 +6846,7 @@ i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         return 1;
       }
       process->action_data_3 = blowup;
-      process->action_pos = blowup->pos58;
+      process->action_pos = blowup->mid_position;
       f32 h = GameShadow(0, &process->action_pos, g_unk009ca98c, -1);
       if (h != 2000000.0 && process->action_pos.y < h)
         process->action_pos.y = h;

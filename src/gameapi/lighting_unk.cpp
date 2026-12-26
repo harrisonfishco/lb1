@@ -2008,7 +2008,7 @@ struct Unk644650Player {
   i8 b9db;
 };
 extern i32 LEGOCONTEXT_SUPERCARRY;
-extern void GizmoBlowup_SetVisibility(Unk644650Gizmo *blowup, i32 visible);
+extern void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 
 // FUNCTION: LEGOBATMAN 0x00644650
 void FUN_00644650(void) {
@@ -2021,7 +2021,7 @@ void FUN_00644650(void) {
           p->gizmo->f_a0 &= ~0x20000000;
           p->gizmo->f_a0 &= ~0x40000000;
           p->gizmo->f_a0 |= 0x800000;
-          GizmoBlowup_SetVisibility(p->gizmo, 1);
+          GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)p->gizmo, 1);
         }
         p->b9db = -1;
       }

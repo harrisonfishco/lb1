@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gizmoblowup_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx.h"
@@ -167,13 +168,6 @@ void Episodes_CompleteAllSuperStories(void) {
 
 extern i32 g_unk009c5a64;
 
-struct GIZMOBLOWUP_s {
-  char pad0[0x58];
-  nuvec_s mid_position;
-  char pad64[0xfa - 0x64];
-  u16 pickup_x_rotation;
-  u16 pickup_y_rotation;
-};
 struct SplashWorldView;
 struct BLOWUPOBJ_s {
   char pad0[0x54];
