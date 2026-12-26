@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "gameanim_unk.h"
 #include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -41,26 +42,6 @@ typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
-
-struct GAMEANIMOBJ_s {
-  GAMEANIMOBJ_s *next; // 0x00
-  u32 special[3];      // 0x04, nuhspecial_s
-  void *p10;           // 0x10
-  void *p14;           // 0x14
-  u8 pad18[0x20 - 0x18];
-  u8 flags20; // 0x20
-  u8 pad21[0x24 - 0x21];
-  void *object_data; // 0x24
-};
-
-struct GAMEANIMSET_s {
-  u8 pad0[8];
-  u8 count8; // 0x08
-  u8 pad9[0x18 - 9];
-  i32 state; // 0x18
-  u8 pad1c[0x24 - 0x1c];
-  GAMEANIMOBJ_s *objects; // 0x24
-};
 
 struct GIZDIG_s {
   char name[0x10];  // 0x00
@@ -141,8 +122,7 @@ static GIZDIG_s *GizDigFindByNameUnk0063af70(WORLDINFO_s *world, char *name) {
       if (dig->anim_set != 0) {
         for (GAMEANIMOBJ_s *object = dig->anim_set->objects; object != 0;
              object = object->next) {
-          char *special_name =
-              NuSpecialGetName((nuhspecial_s *)object->special);
+          char *special_name = NuSpecialGetName(&object->special);
           if (special_name != 0 && NuStrICmp(name, special_name) == 0)
             return dig;
         }
@@ -241,8 +221,9 @@ union variptr_u;
 GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
                                                 variptr_u *buf_end, i32 a,
                                                 i32 count);
-void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
-                         struct GAMEANIMSYS_s *anim_sys);
+GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
+                                  GAMEANIMOBJPOOL_s *pool,
+                                  GAMEANIMSYS_s *anim_sys);
 i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
 extern "C" i32 EdFileReadInt(void);
@@ -359,7 +340,7 @@ i32 GizDigs_Load(void *world_ptr, void *sys_ptr) {
       dig->p38 = &((void **)sys->p18)[total];
       for (GAMEANIMOBJ_s *obj = dig->anim_set->objects; obj != NULL;
            obj = obj->next) {
-        if (obj->p14 != NULL && obj->p10 != NULL) {
+        if (obj->animation != NULL && obj->instance_anim != NULL) {
           ((void **)dig->p38)[dig->b98] = obj;
           dig->b98++;
           total++;
@@ -414,7 +395,8 @@ void *GizDigs_ReserveBufferSpace(void *world_ptr) {
   sys->p18 = GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x200);
   for (i32 i = 0; i < 128; i++)
     sys->digs[i].anim_set = (GAMEANIMSET_s *)GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108, sys->pool, world->game_anim_sys);
+        &world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool,
+        world->game_anim_sys);
   world->giz_dig_sys = sys;
   return sys;
 }
@@ -850,7 +832,8 @@ i32 GizDig_UpdateHint(HINT_s *hint) {
         (g_unk009604cc == -1 || p->b9db != g_unk009604cc)) {
       GIZDIG_s *dig = (GIZDIG_s *)GizDig_FindNearest(
           (Unk0063b970Obj *)p, (Unk0063b970Ctx *)world, 3, 2);
-      if (dig != NULL && dig->anim_set != NULL && dig->anim_set->count8 > 0) {
+      if (dig != NULL && dig->anim_set != NULL &&
+          dig->anim_set->object_count > 0) {
         if (g_unk00960df0 != -1 && hint->id == g_unk00960df0) {
           if (dig->u72 == 0)
             return 1;
@@ -1691,8 +1674,7 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
         if (animation->flags20 & 1) {
           continue;
         }
-        nuvec_s *draw_position =
-            NuSpecialGetDrawPos((nuhspecial_s *)animation->special);
+        nuvec_s *draw_position = NuSpecialGetDrawPos(&animation->special);
         distance = NuVecDistSqr(draw_position, &object->position, &delta);
         if (delta.x * facing.x + delta.z * facing.z < 0.0) {
           continue;
@@ -1734,8 +1716,7 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
         object->los->clear_bits[oldest->index >> 5] &=
             ~(1u << (oldest->index & 31));
         if (oldest->anim != NULL) {
-          nuvec_s *draw_position =
-              NuSpecialGetDrawPos((nuhspecial_s *)oldest->anim->special);
+          nuvec_s *draw_position = NuSpecialGetDrawPos(&oldest->anim->special);
           NuVecSub(&direction, draw_position, &object->position);
           if (NewRayCastScaleYMask(&object->position, &direction, 0.0f, 1.0f, 0,
                                    0) != 0) {

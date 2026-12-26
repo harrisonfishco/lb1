@@ -123,8 +123,11 @@ union variptr_u;
 GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
                                                 variptr_u *buf_end, i32 a,
                                                 i32 count);
-void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
-                         struct GAMEANIMSYS_s *anim_sys);
+struct GAMEANIMSET_s;
+struct GAMEANIMSYS_s;
+GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
+                                  GAMEANIMOBJPOOL_s *pool,
+                                  GAMEANIMSYS_s *anim_sys);
 i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
 struct Byte71View {
@@ -774,8 +777,9 @@ void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
   sys->p10 =
       GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max_parts * 4);
   for (i32 i = 0; i < sys->max; i++)
-    sys->buildits[i].parts = GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108, sys->p0c, world->game_anim_sys);
+    sys->buildits[i].parts =
+        GameAnimSet_Create(&world->buf104, &world->bufEnd108,
+                           (GAMEANIMOBJPOOL_s *)sys->p0c, world->game_anim_sys);
   world->giz_buildit_sys = sys;
   return sys;
 }
@@ -1260,7 +1264,7 @@ struct Unk5cd0b0Obj {
   u8 pad0[0x24];
   Unk5cd0b0Mat *mat;
 };
-i32 GameAnimSet_JumpToEnd(void *set);
+i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 
 struct Unk5ccee0InstAnim {
   u8 pad0[0x4c];
@@ -1356,7 +1360,7 @@ void FUN_005cd0b0(GIZBUILDIT *buildit) {
     }
   } else {
     GameAnimSet_SetVisibility(buildit->parts, 1);
-    GameAnimSet_JumpToEnd(buildit->parts);
+    GameAnimSet_JumpToEnd((GAMEANIMSET_s *)buildit->parts);
     buildit->step_timer = buildit->step_duration = 0.3f;
   }
   buildit->built_object_count = 0;

@@ -462,9 +462,9 @@ extern "C" i32 FindPlatInst(i32 instance);
 struct NUGSCN_s;
 struct nuvec_s;
 i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
-i32 GameAnimSet_GetAveragePos(void *set, nuvec_s *position, i32 a, i32 b,
-                              i32 c);
-void GameAnimSet_EvaluateState(void *set);
+i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 a,
+                              i32 b, i32 c);
+void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x00660250
@@ -503,14 +503,14 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
                 : -1;
   if (t->flags108 & 2) {
     t->v30 = t->position;
-    GameAnimSet_GetAveragePos(t->set, &t->v30, 0, 1, 1);
+    GameAnimSet_GetAveragePos((GAMEANIMSET_s *)t->set, &t->v30, 0, 1, 1);
     t->v3c = t->v30;
   }
   if (t->flags108 & 0x800) {
     t->ff0 = t->fec;
     t->v3c = t->v30;
   }
-  GameAnimSet_EvaluateState(t->set);
+  GameAnimSet_EvaluateState((GAMEANIMSET_s *)t->set);
   if (t->obj1c != NULL &&
       NuSpecialExistsFn((nuhspecial_s *)t->obj1c->special) &&
       t->obj20 != NULL &&
@@ -1326,7 +1326,8 @@ struct Unk006619f0World {
   char *flags;
 };
 
-void GameAnimSet_DrawReflection(void *set, i32 axis, f32 offset, i32 flag);
+void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
+                                numtx_s *flag);
 
 // FUNCTION: LEGOBATMAN 0x006619f0
 void FUN_006619f0(Unk006619f0World *world, Unk006619f0Sys *sys) {
@@ -1336,7 +1337,7 @@ void FUN_006619f0(Unk006619f0World *world, Unk006619f0Sys *sys) {
       if (t->b13a & 4) {
         if ((short)t->s10e < 0 || world->flags[(short)t->s10e] != 0) {
           if (t->flags108 & 0x1000) {
-            GameAnimSet_DrawReflection(t->set18, 2, t->fF4, 0);
+            GameAnimSet_DrawReflection((GAMEANIMSET_s *)t->set18, 2, t->fF4, 0);
           }
         }
       }
@@ -1588,8 +1589,8 @@ void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void GameAnimSet_SetVisibility(void *set, i32 visibility);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
-void GameAnimSet_GetCentreAndRadius(void *set, nuvec_s *a, void *b, i32 c,
-                                    i32 d, i32 e, i32 f);
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *a, f32 *b,
+                                   f32 *c, i32 d, i32 e, i32 f);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
@@ -1647,8 +1648,8 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
           NuSpecialGetDrawPos((nuhspecial_s *)(*(char **)(t + 0x1c) + 4)));
     }
     centre = *(nuvec_s *)(t + 0x24);
-    GameAnimSet_GetCentreAndRadius(*(void **)(t + 0x18), &centre, NULL, 0, 2, 1,
-                                   1);
+    GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)(*(void **)(t + 0x18)),
+                                   &centre, NULL, 0, 2, 1, 1);
     if (*(u16 *)(t + 0x138) != 0xffff) {
       GameAudio_PlaySfxById(*(i16 *)(t + 0x138), &centre, 0, 0);
     }
