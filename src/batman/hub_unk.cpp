@@ -588,7 +588,7 @@ struct HubSpecialView {
 extern "C" void NuSpecialSetVisibility(void *special, i32 visible);
 
 extern char *g_unk009c59cc;
-extern void **g_unk009ca180;
+extern GIZMO_s *g_unk009ca180;
 void FUN_005cd0b0(void *buildit);
 
 struct HubE64 {
@@ -616,7 +616,7 @@ void HubBuildits_Update() {
   }
   if (*(u8 *)(g_unk009c59cc + 0x7bd8) & 0x80) {
     if (g_unk009ca180 != 0)
-      FUN_005cd0b0(*g_unk009ca180);
+      FUN_005cd0b0(*(void **)g_unk009ca180);
   }
 }
 
@@ -1714,7 +1714,7 @@ extern f32 g_unk008513fc;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
+extern TIMER GameTimer;
 // GLOBAL: LEGOBATMAN 0x009c974c
 extern i32 g_unk009c974c;
 struct nuhspecial_s;
@@ -1754,14 +1754,15 @@ static void Hub_DrawMiniKitCount(i32 count, f32 x, f32 y, i32 total,
     if (*(u8 *)(p + 0xaee) != 0) {
       DrawPanel3DObjectNoAlpha(
           x, g_unk00966830 + y - g_unk00966838, 1.0f, v, v, v, 0, 0,
-          (u16)(i32)((f64)(NuFmod(g_unk00a96020, 15.0f)) / 15.0 * -65536.0),
+          (u16)(i32)((f64)(NuFmod(*(f32 *)&GameTimer, 15.0f)) / 15.0 *
+                     -65536.0),
           (nuhspecial_s *)(p + 0xae0), 2);
     }
     p = (char *)WORLD->lev_objs;
     if (*(u8 *)(p + 0xafe) != 0) {
       DrawPanel3DObjectNoAlpha(
           x, g_unk00966830 + y - g_unk00966838, 1.0f, v, v, v, 0, 0,
-          (u16)(i32)((f64)(NuFmod(g_unk00a96020, 15.0f)) / 15.0 * 65536.0),
+          (u16)(i32)((f64)(NuFmod(*(f32 *)&GameTimer, 15.0f)) / 15.0 * 65536.0),
           (nuhspecial_s *)(p + 0xaf0), 2);
     }
   }
@@ -4758,7 +4759,7 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
       continue;
     }
     if (kit->displayed_count != kit->target_count &&
-        (i32)(g_unk00a96020 / (f64)0.15f) !=
+        (i32)(*(f32 *)&GameTimer / (f64)0.15f) !=
             (i32)(g_unk00a96024 / (f64)0.15f)) {
       if (kit->displayed_count < kit->target_count) {
         kit->displayed_count++;
@@ -4966,13 +4967,13 @@ void Hub_DrawMiniKits(WORLDINFO_s *wi) {
     NuMtxRotateZInline((f32 *)&matrix, (i32)(RotDiff(0, phase_z) * scale));
     matrix_b = matrix;
     matrix_c = matrix;
-    NuMtxRotateZInline(
-        (f32 *)&matrix_c,
-        ((index * 20) << 16) / 360 -
-            (u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0));
+    NuMtxRotateZInline((f32 *)&matrix_c,
+                       ((index * 20) << 16) / 360 -
+                           (u16)(i32)((f64)NuFmod(*(f32 *)&GameTimer, 15.0f) /
+                                      15.0 * 65536.0));
     NuMtxRotateZInline(
         (f32 *)&matrix_b,
-        (u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0) -
+        (u16)(i32)((f64)NuFmod(*(f32 *)&GameTimer, 15.0f) / 15.0 * 65536.0) -
             ((index * 20) << 16) / 360);
     NuMtxRotateYInline((f32 *)&matrix_c,
                        RotDiff(0, *(i32 *)((u8 *)g_unk0095f624 + 0x1fc)));
@@ -5365,7 +5366,7 @@ void Hub_Init(WORLDINFO_s *wi) {
   CutScenePlayer_Reset();
   g_unk009c9fc0 =
       (HubSpecialView *)FUN_005cab70((struct Unk005cab70Obj *)wi, "fountain");
-  g_unk009ca180 = (void **)GizmoFindByName(wi->gizmoSys2b0c, -1, "fountain");
+  g_unk009ca180 = (GIZMO_s *)GizmoFindByName(wi->gizmoSys2b0c, -1, "fountain");
   if (g_unk009c9fc0 == 0 || g_unk009ca180 == 0) {
     g_unk009c9fc0 = 0;
     g_unk009ca180 = 0;
@@ -5462,11 +5463,12 @@ void Hub_Draw3D(WORLDINFO_s *world) {
   FUN_004efba0((char *)world);
   Hub_DrawMiniKits(world);
   if (QFont3DZ != NULL) {
-    const i32 spin = (i32)((f64)NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0);
+    const i32 spin =
+        (i32)((f64)NuFmod(*(f32 *)&GameTimer, 5.0f) / 5.0 * 65536.0);
     const u16 angle = (u16)(i32)((f64)NuSinApprox(spin) * 2730.0 +
                                  (f32)((g_unk0093f5c8 << 16) / 360));
     const i32 pulse =
-        (i32)((f64)NuFmod(g_unk00a96020, 3.21f) / (f64)3.21f * 65536.0);
+        (i32)((f64)NuFmod(*(f32 *)&GameTimer, 3.21f) / (f64)3.21f * 65536.0);
     const f32 bob = NuSinApprox(pulse) * g_unk0093f5cc;
     const i32 alpha = (i32)((f64)g_unk009c96dc * 15.0 + 56.0);
     char text[128];
@@ -6539,9 +6541,9 @@ void Hub_Update(WORLDINFO_s *world) {
         if (*(u8 *)(g_unk009c59cc + 0x7bd6) < 160.0) {
           GizmoSetVisibility(world->gizmoSys2b0c, (GIZMO_s *)g_unk009ca180, 0,
                              0);
-          Hub_SetSpecialsVisible((HubSpecialView *)*g_unk009ca180,
+          Hub_SetSpecialsVisible((HubSpecialView *)*(void **)g_unk009ca180,
                                  (i32)(*(u8 *)(g_unk009c59cc + 0x7bd6) * 0.5));
-        } else if (!(*((u8 *)*g_unk009ca180 + 0x7e) & 1)) {
+        } else if (!(*((u8 *)*(void **)g_unk009ca180 + 0x7e) & 1)) {
           GizmoActivate(world->gizmoSys2b0c, (GIZMO_s *)g_unk009ca180, 1, 0);
         }
       } else if (GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)g_unk009ca180,

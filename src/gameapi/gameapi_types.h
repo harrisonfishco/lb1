@@ -269,7 +269,7 @@ extern i32 CHARCOUNT;
 extern i32 CUTSTOPGAME;
 extern i32 EPISODECOUNT;
 extern i32 EdgraMaxClumps;
-extern i32 IgnoreWallSplines;
+extern "C" i32 IgnoreWallSplines;
 extern i32 LEGOCONTEXT_TECHNO;
 extern i32 MenuStopDraw;
 extern i32 Menu_Overwriteflag;

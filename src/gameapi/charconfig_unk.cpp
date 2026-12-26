@@ -2280,7 +2280,8 @@ struct TRANSFORMATRONTYPE_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ac73b8
-extern TRANSFORMATRONTYPE_s *TransformTypes;
+struct TRANSFORM_TYPE_s;
+extern TRANSFORM_TYPE_s *TransformTypes;
 
 // FUNCTION: LEGOBATMAN 0x00627240
 void CC_transformatron(NUFPAR *parser) {
@@ -2288,9 +2289,12 @@ void CC_transformatron(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
     charconfig.runtime->gcdata_flags &= ~0x1000000;
   charconfig.runtime->transformatron_type = 0;
-  if (TransformTypes != 0 && parser->word_buf[0] != '\0') {
-    for (i32 i = 0; TransformTypes[i].name != 0; i++) {
-      if (NuStrICmp(parser->word_buf, TransformTypes[i].name) == 0) {
+  if (((TRANSFORMATRONTYPE_s *)TransformTypes) != 0 &&
+      parser->word_buf[0] != '\0') {
+    for (i32 i = 0; ((TRANSFORMATRONTYPE_s *)TransformTypes)[i].name != 0;
+         i++) {
+      if (NuStrICmp(parser->word_buf,
+                    ((TRANSFORMATRONTYPE_s *)TransformTypes)[i].name) == 0) {
         charconfig.runtime->transformatron_type = i + 1;
         return;
       }

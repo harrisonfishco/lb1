@@ -1350,7 +1350,8 @@ extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00a94780
-extern ActInfo004a4b70 *APIActionInfo;
+struct ACTIONINFO_s;
+extern ACTIONINFO_s *APIActionInfo;
 // GLOBAL: LEGOBATMAN 0x009ca868
 extern void *g_unk009ca868;
 // GLOBAL: LEGOBATMAN 0x00936490
@@ -1402,7 +1403,8 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     object->position.z =
         (dest.z - object->start.z) * fraction + object->start.z;
     f32 height = target->height;
-    if ((APIActionInfo[object->anim].flags & 0x400) || object->anim == 0xca) {
+    if ((((ActInfo004a4b70 *)APIActionInfo)[object->anim].flags & 0x400) ||
+        object->anim == 0xca) {
       if (object->data->game->jump_height > height) {
         height = object->data->game->jump_height;
       }

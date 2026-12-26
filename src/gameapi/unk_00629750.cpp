@@ -411,7 +411,7 @@ void SecurityDoor_SetVisibility(GIZMO *gizmo, i32 visible) {
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
-extern f32 g_unk009f7a44[];
+extern "C" nuvec_s ShadNorm;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern char *g_unk00a94740;
 // GLOBAL: LEGOBATMAN 0x00acd774
@@ -480,8 +480,7 @@ static void FUN_00629fa0(char *o) {
   *(f32 *)(o + 0x178) = shadow;
   if (shadow != 2000000.0) {
     *(f32 *)(o + 0x178) = shadow + (f64)0.005f;
-    FindAnglesZX((nuvec_s *)g_unk009f7a44, (u16 *)(o + 0x18c),
-                 (u16 *)(o + 0x18e));
+    FindAnglesZX(&ShadNorm, (u16 *)(o + 0x18c), (u16 *)(o + 0x18e));
   }
   *(f32 *)(o + 0x1c0) = 1.0f;
   *(f32 *)(o + 0x1bc) = 0.0f;

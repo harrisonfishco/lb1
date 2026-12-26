@@ -3,6 +3,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -326,28 +327,18 @@ void FUN_00503870(void) {
     FUN_004e07b0(b, (NUVEC *)c, a, g_unk009cea00, 0, 0);
   }
 }
-struct FactoryObsInfo {
-  char pad0[0xa];
-  u8 flag;
-};
-struct FactoryObs {
-  char pad0[0x34];
-  FactoryObsInfo *info;
-  char pad38[0xc8 - 0x38];
-  u32 flags;
-};
-FactoryObs *GizObstacle_FindByName(GIZOBSTACLESYS_s *sys, char *name);
+GIZOBSTACLE *GizObstacle_FindByName(GIZOBSTACLESYS_s *sys, char *name);
 struct AIANTINODE;
 struct nuvec_s;
 AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 // GLOBAL: LEGOBATMAN 0x009ca128
-FactoryObs *g_fa0;
+GIZOBSTACLE *g_fa0;
 // GLOBAL: LEGOBATMAN 0x009ca12c
-FactoryObs *g_fa1;
+GIZOBSTACLE *g_fa1;
 // GLOBAL: LEGOBATMAN 0x009ca130
-static FactoryObs *g_fa2;
+static GIZOBSTACLE *g_fa2;
 // GLOBAL: LEGOBATMAN 0x009ca134
-static FactoryObs *g_fa3;
+static GIZOBSTACLE *g_fa3;
 
 // FUNCTION: LEGOBATMAN 0x00503940
 void Unk_00503940(WORLDINFO_s *world) {
@@ -557,10 +548,10 @@ void Factory_A_Update(WORLDINFO_s *world) {
   if (g_fa3 == 0) {
     g_fa3 = GizObstacle_FindByName(world->giz_obstacle_sys, "obstGFloor");
   }
-  if ((FACT_ACT(g_fa0) && (g_fa0->info->flag & 1)) ||
-      (FACT_ACT(g_fa1) && (g_fa1->info->flag & 1)) ||
-      (FACT_ACT(g_fa2) && (g_fa2->info->flag & 1)) ||
-      (FACT_ACT(g_fa3) && (g_fa3->info->flag & 1))) {
+  if ((FACT_ACT(g_fa0) && (g_fa0->parts->flags_low & 1)) ||
+      (FACT_ACT(g_fa1) && (g_fa1->parts->flags_low & 1)) ||
+      (FACT_ACT(g_fa2) && (g_fa2->parts->flags_low & 1)) ||
+      (FACT_ACT(g_fa3) && (g_fa3->parts->flags_low & 1))) {
     NUVEC pos;
     pos.x = -3.28f;
     pos.y = -3.5f;

@@ -87,7 +87,7 @@ f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
 // GLOBAL: LEGOBATMAN 0x009623cc
 extern u32 g_unk009623cc[][7];
 // GLOBAL: LEGOBATMAN 0x009f7a44
-extern nuvec_s ShadNorm;
+extern "C" NUVEC ShadNorm;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
@@ -1444,7 +1444,7 @@ struct ClimbType_s {
 };
 extern ClimbType_s ClimbTypes[32];
 extern i32 g_unk00961730;
-extern nuvec_s ShadNorm;
+extern "C" NUVEC ShadNorm;
 
 // FUNCTION: LEGOBATMAN 0x005e49d0
 void ClimbObject_FindNormal(char *p) {

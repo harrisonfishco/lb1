@@ -75,7 +75,7 @@ void FUN_00409230(char *p) {
   }
 }
 
-extern u32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id,
+extern i32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id,
     force_gizmotype_id, grapple_gizmotype_id, techno_gizmotype_id;
 char *FindGameObjectByOwner(char *a, char *skip, i32 c);
 i32 Unk5a7b30(char *obj);

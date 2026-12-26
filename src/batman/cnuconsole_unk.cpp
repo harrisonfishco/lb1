@@ -25,7 +25,7 @@ extern void *g_unk009d08d8;
 // GLOBAL: LEGOBATMAN 0x009d5970
 static char g_error_msg[0x800];
 // GLOBAL: LEGOBATMAN 0x009d6170
-static char g_error_text[0x800];
+static char PCNativeDebugFormatBuffer[0x800];
 
 void Unk_0052e500(char *msg);
 void NuFileWriteString(void *output, char *msg);
@@ -66,13 +66,13 @@ void CNuConsole::SendError(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
     va_start(args, fmt);
-    vsprintf(g_error_text, fmt, args);
+    vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
 
   sprintf(g_error_msg,
           "Important. Do not ignore!\n\n%s\n\n(Your application has generated "
           "an error message)\n\n",
-          g_error_text);
+          PCNativeDebugFormatBuffer);
   Unk_0052e500(g_error_msg);
 
   switch (MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "Nu2Api Runtime Error!",
@@ -84,7 +84,7 @@ void CNuConsole::SendError(char *fmt, ...) {
     DebugBreak();
   }
 
-  sprintf(g_error_msg, "NUERROR: %s\r\n", g_error_text);
+  sprintf(g_error_msg, "NUERROR: %s\r\n", PCNativeDebugFormatBuffer);
   OutputDebugStringA(g_error_msg);
 
   if (output_enabled && output != NULL) {
@@ -97,9 +97,9 @@ void CNuConsole::SendDebugText(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
     va_start(args, fmt);
-    vsprintf(g_error_text, fmt, args);
+    vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
-  sprintf(g_error_msg, "NUDEBUG: %s", g_error_text);
+  sprintf(g_error_msg, "NUDEBUG: %s", PCNativeDebugFormatBuffer);
   if (debug_enabled)
     OutputDebugStringA(g_error_msg);
 }
@@ -109,9 +109,9 @@ void CNuConsole::ExitNow(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
     va_start(args, fmt);
-    vsprintf(g_error_text, fmt, args);
+    vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
-  sprintf(g_error_msg, "\n%s\n", g_error_text);
+  sprintf(g_error_msg, "\n%s\n", PCNativeDebugFormatBuffer);
   MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "Fatal Error!", MB_ICONERROR);
   raise(SIGABRT);
   _exit(3);
@@ -124,9 +124,9 @@ void CNuConsole_WarningBox(CNuConsole *console, char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
     va_start(args, fmt);
-    vsprintf(g_error_text, fmt, args);
+    vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
-  sprintf(g_error_msg, "\n%s\n", g_error_text);
+  sprintf(g_error_msg, "\n%s\n", PCNativeDebugFormatBuffer);
   MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "", MB_ICONWARNING);
 }
 
@@ -135,9 +135,9 @@ void CNuConsole::SendWarning(char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
     va_start(args, fmt);
-    vsprintf(g_error_text, fmt, args);
+    vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
-  sprintf(g_error_msg, "NUWARNING: %s\r\n", g_error_text);
+  sprintf(g_error_msg, "NUWARNING: %s\r\n", PCNativeDebugFormatBuffer);
   OutputDebugStringA(g_error_msg);
   if (output_enabled && output != NULL)
     NuFileWriteString(output, g_error_msg);
@@ -196,8 +196,6 @@ typedef struct PC_NATIVE_DEBUG_STATE {    // size 0x508
 #endif
 } PC_NATIVE_DEBUG_STATE;
 
-extern char PCNativeDebugFormatBuffer[];
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nudebug_pc.cpp
 // FUNCTION: LEGOBATMAN 0x0052e820
@@ -229,10 +227,11 @@ void CNuConsole::SendD3DWarning(long hr, char *fmt, ...) {
   if (fmt != NULL) {
     va_list args;
     va_start(args, fmt);
-    vsprintf(g_error_text, fmt, args);
+    vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "NUD3DWARNING: %s, DirectDescription: %s, %s\r\n",
-          g_error_text, DXGetErrorString9A(hr), DXGetErrorDescription9A(hr));
+          PCNativeDebugFormatBuffer, DXGetErrorString9A(hr),
+          DXGetErrorDescription9A(hr));
   OutputDebugStringA(g_error_msg);
   if (output_enabled && output != NULL)
     NuFileWriteString(output, g_error_msg);

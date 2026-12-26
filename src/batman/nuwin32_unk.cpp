@@ -347,11 +347,8 @@ void Unk_InlineUser_nuwin32_unk(f32 *v, f32 a, i32 i) {
 
 static i32 NuWindowsConfigValues[19] = {0};
 
-// GLOBAL: LEGOBATMAN 0x009d1108
-extern u8 g_unk009d1108[];
-
 // FUNCTION: LEGOBATMAN 0x00527120
-u8 *Unk_00527120(void) { return g_unk009d1108; }
+u8 *Unk_00527120(void) { return (u8 *)NuWindowsConfigValues; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin.c

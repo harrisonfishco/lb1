@@ -1360,7 +1360,8 @@ extern u8 g_unk00a97d6c;
 // GLOBAL: LEGOBATMAN 0x00a97d74
 extern f32 g_unk00a97d74;
 // GLOBAL: LEGOBATMAN 0x00ab05a4
-extern void *SolidMtl;
+struct USEFULMTL_s;
+extern USEFULMTL_s *SolidMtl;
 
 // GLOBAL: LEGOBATMAN 0x00a97d9c
 extern i32 g_unk00a97d9c; // FadeSys.pending_type
@@ -1582,7 +1583,8 @@ extern "C" void DrawFadeScreenWipe(void) {
                       g_unk00a97cec);
   }
   if (skip_solid == 0) {
-    NuRndrRect2di(x - 0x10, y - 0x10, width + 0x10, height + 0x10, 0, SolidMtl);
+    NuRndrRect2di(x - 0x10, y - 0x10, width + 0x10, height + 0x10, 0,
+                  ((void *)SolidMtl));
   }
   NuRndrEndScene();
 }

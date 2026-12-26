@@ -564,7 +564,7 @@ const char *Unk_InlineUser_006bed90(i32 *ids) {
   return a != 0 ? a : b;
 }
 
-extern "C" i32 saveload_slotused[];
+extern i32 saveload_slotused[6];
 
 extern i32 memcard_slot;
 
@@ -1587,7 +1587,7 @@ void FUN_006c0bc0(MENU *menu) {
 
 void FUN_006c0480(MENU *menu);
 // GLOBAL: LEGOBATMAN 0x00ad33f0
-extern i32 saveload_slotused[];
+extern i32 saveload_slotused[6];
 // GLOBAL: LEGOBATMAN 0x00ad7368
 extern i32 g_unk00ad7368;
 

@@ -383,7 +383,8 @@ void GameObjectToCameraDistances() {
 // (GameObjectOrigin, UpdateLastSafePosition); a plain extern is CSE'd and
 // loaded first.
 // GLOBAL: LEGOBATMAN 0x00a95fe0
-extern volatile f32 FRAMETIME;
+extern f32 FRAMETIME;
+#define VOLATILE_FRAMETIME (*(volatile f32 *)&FRAMETIME)
 // A character-context id (saga LEGOCONTEXT_*; which one is not proven).
 // GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
@@ -402,13 +403,13 @@ void GameObjectOrigin(GameObject_s *object) {
       object->p50 != NULL && object->p50->locator_present[locator] != NULL) {
     if (object->flags1310 & 0x20) {
       object->v80.x = object->locator_mtx[locator].m[12] +
-                      object->previous_velocity.x * FRAMETIME;
+                      object->previous_velocity.x * VOLATILE_FRAMETIME;
       object->v80.y =
           object->locator_mtx[locator].m[13] +
-          object->previous_velocity.y * FRAMETIME +
+          object->previous_velocity.y * VOLATILE_FRAMETIME +
           (object->bottom1524 + object->top1528) * object->scale * 0.5f;
       object->v80.z = object->locator_mtx[locator].m[14] +
-                      object->previous_velocity.z * FRAMETIME;
+                      object->previous_velocity.z * VOLATILE_FRAMETIME;
     } else {
       object->v80.x = 0.0f;
       object->v80.y = -object->bottom1524;
@@ -417,9 +418,9 @@ void GameObjectOrigin(GameObject_s *object) {
                      (numtx_s *)((u8 *)object + 0xb8));
       NuVecAdd(&object->v80, &object->v80, &object->position);
     }
-    object->v80.x += object->previous_velocity.x * FRAMETIME;
-    object->v80.y += object->previous_velocity.y * FRAMETIME;
-    object->v80.z += object->previous_velocity.z * FRAMETIME;
+    object->v80.x += object->previous_velocity.x * VOLATILE_FRAMETIME;
+    object->v80.y += object->previous_velocity.y * VOLATILE_FRAMETIME;
+    object->v80.z += object->previous_velocity.z * VOLATILE_FRAMETIME;
   } else if (object->b15c1 > 0 && object->f11cc == 1.0f &&
              object->p54->p24->collision_locator != -1 &&
              object->p50
@@ -432,12 +433,12 @@ void GameObjectOrigin(GameObject_s *object) {
   } else {
     object->flags1f8 ^= 0x100;
     object->v80.x =
-        (object->previous_velocity.x * FRAMETIME) + object->position.x;
+        (object->previous_velocity.x * VOLATILE_FRAMETIME) + object->position.x;
     object->v80.y =
-        object->position.y + object->previous_velocity.y * FRAMETIME +
+        object->position.y + object->previous_velocity.y * VOLATILE_FRAMETIME +
         (object->bottom1524 + object->top1528) * object->scale * 0.5f;
     object->v80.z =
-        object->position.z + object->previous_velocity.z * FRAMETIME;
+        object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
   }
   object->collision_min.x = object->v80.x - object->radius;
   object->collision_max.x = object->v80.x + object->radius;
@@ -448,20 +449,21 @@ void GameObjectOrigin(GameObject_s *object) {
   f32 top = object->height + object->v80.y;
   object->collision_max.y = top;
   object->upper_position.x =
-      object->position.x + object->previous_velocity.x * FRAMETIME;
+      object->position.x + object->previous_velocity.x * VOLATILE_FRAMETIME;
   object->upper_position.y = top;
   object->upper_position.z =
-      object->position.z + object->previous_velocity.z * FRAMETIME;
+      object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
   object->lower_position.x =
-      object->position.x + object->previous_velocity.x * FRAMETIME;
+      object->position.x + object->previous_velocity.x * VOLATILE_FRAMETIME;
   object->lower_position.y = bottom;
   object->lower_position.z =
-      object->position.z + object->previous_velocity.z * FRAMETIME;
+      object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
   object->collision_origin.x =
-      object->position.x + object->previous_velocity.x * FRAMETIME;
-  object->collision_origin.y = bottom + object->previous_velocity.y * FRAMETIME;
+      object->position.x + object->previous_velocity.x * VOLATILE_FRAMETIME;
+  object->collision_origin.y =
+      bottom + object->previous_velocity.y * VOLATILE_FRAMETIME;
   object->collision_origin.z =
-      object->position.z + object->previous_velocity.z * FRAMETIME;
+      object->position.z + object->previous_velocity.z * VOLATILE_FRAMETIME;
   ((AIPACKET_s *)object->process290)->pos14c = object->collision_origin;
   if (g_unk00960494 != -1 && object->b9db == g_unk00960494 &&
       object->b9dd == 5) {
@@ -625,7 +627,7 @@ extern i16 g_unk00961a88;
 // GLOBAL: LEGOBATMAN 0x009623cc
 extern u32 g_unk009623cc[][7];
 // GLOBAL: LEGOBATMAN 0x00aa0560
-extern i16 temp_xrot;
+extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00aa055c
 extern i16 temp_zrot;
 // GLOBAL: LEGOBATMAN 0x00ab056c
@@ -660,8 +662,9 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
     nuvec_s sample;
     RotationSuspension *suspension = object->suspension;
     f32 drop = object->position.y - object->start_position.y;
-    f32 rate = drop / (const f32 &)FRAMETIME;
-    f32 gravity = (VehicleArea != 0 ? -10.0f : -5.0f) * (const f32 &)FRAMETIME;
+    f32 rate = drop / (const f32 &)VOLATILE_FRAMETIME;
+    f32 gravity =
+        (VehicleArea != 0 ? -10.0f : -5.0f) * (const f32 &)VOLATILE_FRAMETIME;
     f32 height;
     f32 size;
     f32 width;
@@ -686,11 +689,12 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
       height = GameShadow((GameObject_s *)object, &sample, size, -1);
       if (height == 2000000.0f) {
         suspension->height = base.y;
-        suspension->velocity = drop / (const f32 &)FRAMETIME;
+        suspension->velocity = drop / (const f32 &)VOLATILE_FRAMETIME;
       } else {
         suspension->height = suspension->height + drop;
         suspension->velocity = suspension->velocity + gravity;
-        suspension->height += suspension->velocity * (const f32 &)FRAMETIME;
+        suspension->height +=
+            suspension->velocity * (const f32 &)VOLATILE_FRAMETIME;
         if (suspension->height < height) {
           suspension->height = height;
           suspension->velocity = rate;
@@ -1103,7 +1107,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
           (TerLayer[edge_layer].flags & 1) && !NoLayerKill(object)) {
         if (object->fall_recovery_timer <= 0.0f)
           object->fall_hover_height = object->position.y;
-        object->fall_recovery_timer += FRAMETIME;
+        object->fall_recovery_timer += VOLATILE_FRAMETIME;
       } else {
         object->fall_recovery_timer = 0.0f;
       }

@@ -3135,7 +3135,7 @@ i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
   return total;
 }
 
-static void *g_ad68f0;
+u8 (*SpecialRouteCharacterTypeIDFn)(char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ad4380
 extern i32 g_unk00ad4380;
@@ -3201,15 +3201,18 @@ void Unk_006a6120(i32 value) {
 // FUNCTION: LEGOBATMAN 0x006a6130
 void FUN_006a6130(u8 (*v)(char *name)) {
   g_unk00ad68ec = v;
-  g_ad68f0 = (void *)v;
+  SpecialRouteCharacterTypeIDFn = v;
 }
 
 // FUNCTION: LEGOBATMAN 0x006a6140
-void FUN_006a6140(void *v) { g_ad68f0 = v; }
+void FUN_006a6140(void *v) {
+  SpecialRouteCharacterTypeIDFn = (u8 (*)(char *))v;
+}
 
-// FUNCTION: LEGOBATMAN 0x006a6150
 static void *g_ad68f4;
 static void *g_ad68f8;
+
+// FUNCTION: LEGOBATMAN 0x006a6150
 void FUN_006a6150(void *v) {
   g_ad68f4 = v;
   g_ad68f8 = v;
@@ -3219,17 +3222,23 @@ void FUN_006a6150(void *v) {
 
 void FUN_006a6160(void *v) { g_ad68f8 = v; }
 
+// GLOBAL: LEGOBATMAN 0x00ad68fc
+i32 (*g_unk00ad68fc)(i32 id);
+
 // FUNCTION: LEGOBATMAN 0x006a6170
-static void *g_ad68fc;
-void FUN_006a6170(void *v) { g_ad68fc = v; }
+void FUN_006a6170(void *v) { g_unk00ad68fc = (i32 (*)(i32))v; }
+
+// GLOBAL: LEGOBATMAN 0x00ad6900
+i32 (*g_unk00ad6900)(char *name);
 
 // FUNCTION: LEGOBATMAN 0x006a6180
-static void *g_ad6900;
-void FUN_006a6180(void *v) { g_ad6900 = v; }
+void FUN_006a6180(void *v) { g_unk00ad6900 = (i32 (*)(char *))v; }
+
+// GLOBAL: LEGOBATMAN 0x00ad6904
+char *(*g_unk00ad6904)(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x006a6190
-static void *g_ad6904;
-void FUN_006a6190(void *v) { g_ad6904 = v; }
+void FUN_006a6190(void *v) { g_unk00ad6904 = (char *(*)(i32))v; }
 
 // GLOBAL: LEGOBATMAN 0x00ad6908
 extern i32 g_unk00ad6908;
@@ -3237,12 +3246,14 @@ extern i32 g_unk00ad6908;
 // FUNCTION: LEGOBATMAN 0x006a61a0
 void Unk_006a61a0(i32 value) { g_unk00ad6908 = value; }
 
-// FUNCTION: LEGOBATMAN 0x006a61b0
 static void *g_ad690c;
+
+// FUNCTION: LEGOBATMAN 0x006a61b0
 void FUN_006a61b0(void *v) { g_ad690c = v; }
 
-// FUNCTION: LEGOBATMAN 0x006a61c0
 static void *g_ad6910;
+
+// FUNCTION: LEGOBATMAN 0x006a61c0
 void FUN_006a61c0(void *v) { g_ad6910 = v; }
 
 f32 (*g_ad692c)(struct APIOBJECT *);
@@ -3257,13 +3268,25 @@ void FUN_006a61e0(void *v) {
   g_ad6940 = (i32 (*)(struct AISYS_s *, nuhspecial_s *))v;
 }
 
+struct Unk6af250Ret;
+
+// GLOBAL: LEGOBATMAN 0x00ad6944
+Unk6af250Ret *(*g_unk00ad6944)(int);
+
 // FUNCTION: LEGOBATMAN 0x006a61f0
-static void *g_ad6944;
-void FUN_006a61f0(void *v) { g_ad6944 = v; }
+void FUN_006a61f0(void *v) { g_unk00ad6944 = (Unk6af250Ret * (*)(int)) v; }
+
+struct AISYS;
+struct nugscn_s;
+
+// GLOBAL: LEGOBATMAN 0x00ad6924
+void (*GameAILoadFn)(AISYS *system, i32 version, nugscn_s *scene,
+                     VARIPTR *buffer, VARIPTR *buffer_end);
 
 // FUNCTION: LEGOBATMAN 0x006a6200
-static void *g_ad6924;
-void FUN_006a6200(void *v) { g_ad6924 = v; }
+void FUN_006a6200(void *v) {
+  GameAILoadFn = (void (*)(AISYS *, i32, nugscn_s *, VARIPTR *, VARIPTR *))v;
+}
 
 // GLOBAL: LEGOBATMAN 0x00ad6928
 extern i32 g_unk00ad6928;
@@ -3272,37 +3295,65 @@ extern i32 g_unk00ad6928;
 void Unk_006a6210(i32 value) { g_unk00ad6928 = value; }
 
 // GLOBAL: LEGOBATMAN 0x00ad6914
-static void *g_ad6914;
+struct AISYS_s;
+struct AIPACKET_s;
+struct AISCRIPTPROCESS_s;
+void (*ScriptProcessFirstTimeActionFn)(AISYS_s *, AIPACKET_s *,
+                                       AISCRIPTPROCESS_s *);
 // FUNCTION: LEGOBATMAN 0x006a6220
-void FUN_006a6220(void *v) { g_ad6914 = v; }
+void FUN_006a6220(void *v) {
+  ScriptProcessFirstTimeActionFn =
+      (void (*)(AISYS_s *, AIPACKET_s *, AISCRIPTPROCESS_s *))v;
+}
+
+// GLOBAL: LEGOBATMAN 0x00ad6918
+i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 // FUNCTION: LEGOBATMAN 0x006a6230
-static void *g_ad6918;
-void FUN_006a6230(void *v) { g_ad6918 = v; }
+void FUN_006a6230(void *v) { AIActionParseSpeedFn = (i32 (*)(char *, u8 *))v; }
+
+struct APIOBJECT;
+
+// GLOBAL: LEGOBATMAN 0x00ad691c
+i32 (*AIRespawnOnPathFn)(APIOBJECT *);
 
 // FUNCTION: LEGOBATMAN 0x006a6240
-static void *g_ad691c;
-void FUN_006a6240(void *v) { g_ad691c = v; }
+void FUN_006a6240(void *v) { AIRespawnOnPathFn = (i32 (*)(APIOBJECT *))v; }
+
+struct APIOBJECT;
+struct nuvec_s;
+
+// GLOBAL: LEGOBATMAN 0x00ad6920
+i32 (*AIBigJumpToDestinationFn)(APIOBJECT *, nuvec_s *);
 
 // FUNCTION: LEGOBATMAN 0x006a6250
-static void *g_ad6920;
-void FUN_006a6250(void *v) { g_ad6920 = v; }
+void FUN_006a6250(void *v) {
+  AIBigJumpToDestinationFn = (i32 (*)(APIOBJECT *, nuvec_s *))v;
+}
+
+// GLOBAL: LEGOBATMAN 0x00ad6930
+f32 (*GetViewRangeFn)(i32 model_id);
 
 // FUNCTION: LEGOBATMAN 0x006a6260
-static void *g_ad6930;
-void FUN_006a6260(void *v) { g_ad6930 = v; }
+void FUN_006a6260(void *v) { GetViewRangeFn = (f32 (*)(i32))v; }
+
+// GLOBAL: LEGOBATMAN 0x00ad6934
+f32 (*GetHearDistanceFn)(i32 model_id);
 
 // FUNCTION: LEGOBATMAN 0x006a6270
-static void *g_ad6934;
-void FUN_006a6270(void *v) { g_ad6934 = v; }
+void FUN_006a6270(void *v) { GetHearDistanceFn = (f32 (*)(i32))v; }
+
+// GLOBAL: LEGOBATMAN 0x00ad6938
+f32 (*GetMaxViewHeightFn)(i32 model_id);
 
 // FUNCTION: LEGOBATMAN 0x006a6280
-static void *g_ad6938;
-void FUN_006a6280(void *v) { g_ad6938 = v; }
+void FUN_006a6280(void *v) { GetMaxViewHeightFn = (f32 (*)(i32))v; }
+
+// GLOBAL: LEGOBATMAN 0x00ad693c
+f32 (*GetMinViewHeightFn)(i32 model_id);
 
 // FUNCTION: LEGOBATMAN 0x006a6290
-static void *g_ad693c;
-void FUN_006a6290(void *v) { g_ad693c = v; }
+void FUN_006a6290(void *v) { GetMinViewHeightFn = (f32 (*)(i32))v; }
 
 // GLOBAL: LEGOBATMAN 0x0099e280
 extern f32 Unk_99e280;
@@ -3761,7 +3812,7 @@ struct nugscn_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
 // GLOBAL: LEGOBATMAN 0x00ad68f0
-extern u8 (*Unk_ad68f0)(char *name);
+extern u8 (*SpecialRouteCharacterTypeIDFn)(char *name);
 
 // FUNCTION: LEGOBATMAN 0x006a6620
 static AIPATHSYSW *AISysLoadPaths(VARIPTR *cursor, i32 version, nugscn_s *scene,
@@ -3946,8 +3997,8 @@ static AIPATHSYSW *AISysLoadPaths(VARIPTR *cursor, i32 version, nugscn_s *scene,
               for (row = 0; row < character_count; ++row) {
                 length = EdFileReadChar();
                 EdFileRead(special_name, length);
-                if (Unk_ad68f0 != NULL) {
-                  i32 type = Unk_ad68f0(special_name);
+                if (SpecialRouteCharacterTypeIDFn != NULL) {
+                  i32 type = SpecialRouteCharacterTypeIDFn(special_name);
                   if (type >= 0) {
                     if (type < 64) {
                       *(u64 *)&route->character_mask[0] |= (u64)1 << type;
@@ -5359,10 +5410,10 @@ struct AIPATHCNXTYPE_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad4548
-static AIPATHCNXTYPE_s aipathcnxtypes[32];
+AIPATHCNXTYPE_s aipathcnxtypes[32];
 
 // GLOBAL: LEGOBATMAN 0x00ad52c8
-static i32 naipathcnxtypes;
+i32 naipathcnxtypes;
 
 // FUNCTION: LEGOBATMAN 0x006a5fe0
 void AISysClearAllPathCnxTypes(void) {
@@ -11585,7 +11636,7 @@ extern f32 AiLoadMaximumRespawnTime;
 // GLOBAL: LEGOBATMAN 0x00ad68d8
 extern f32 AiLoadStartStagger;
 // GLOBAL: LEGOBATMAN 0x00ad68f0
-extern u8 (*Unk_ad68f0)(char *name);
+extern u8 (*SpecialRouteCharacterTypeIDFn)(char *name);
 // GLOBAL: LEGOBATMAN 0x00ad6900
 extern i32 (*g_unk00ad6900)(char *name);
 // GLOBAL: LEGOBATMAN 0x00ad6924

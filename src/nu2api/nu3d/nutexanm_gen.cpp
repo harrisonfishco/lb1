@@ -1020,7 +1020,7 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 
 void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
 
-static i32 nutexanm_critical_section = -1;
+i32 nutexanm_critical_section = -1;
 
 extern u16 g_unk009a6dd8;
 

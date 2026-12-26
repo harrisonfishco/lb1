@@ -9586,7 +9586,7 @@ struct GoToLocatorLoc_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad6920
-extern i32 (*AIBigJumpToDestinationFn)(Unk_AIPacketObj *obj, nuvec_s *pos);
+extern i32 (*AIBigJumpToDestinationFn)(struct APIOBJECT *object, nuvec_s *pos);
 // GLOBAL: LEGOBATMAN 0x0099e294
 extern f32 ai_moveradius;
 
@@ -9787,7 +9787,8 @@ i32 Batman_Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     } else if ((packet->movement_event_flags & 0x400000) != 0 &&
                (process->action_data_1 & 0x10) != 0 &&
                AIBigJumpToDestinationFn != NULL &&
-               AIBigJumpToDestinationFn(packet->pd0, &locator->position) != 0) {
+               AIBigJumpToDestinationFn((APIOBJECT *)packet->pd0,
+                                        &locator->position) != 0) {
       return 1;
     }
   }

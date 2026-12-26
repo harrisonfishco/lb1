@@ -2679,7 +2679,7 @@ struct Unk448a10Row {
   Unk448a10Ent ents[17];
 };
 extern Unk448a10Row g_unk009c5b68[9];
-extern i32 g_unk0093af7c;
+static i32 AtOnce_attackersPerRow = 32;
 extern f32 g_unk0093af80;
 extern f32 g_unk0093af84;
 
@@ -2699,7 +2699,7 @@ f32 oneAtOnce_GetHoldRange(GameObject_s *owner_) {
       if (o->slot == 0xff) {
         n++;
       }
-      if (n >= g_unk0093af7c) {
+      if (n >= AtOnce_attackersPerRow) {
         row++;
         n = 0;
       }
@@ -2722,8 +2722,6 @@ void oneAtOnce_SetNumAttackers(i32 attackers) {
   }
   AtOnce_maxAttackers = attackers;
 }
-
-static i32 AtOnce_attackersPerRow = 32;
 
 // from saga-pc legogame/gameai.cpp
 // FUNCTION: LEGOBATMAN 0x00448b20
@@ -3344,7 +3342,7 @@ extern i16 id_DRAGBOMBLAND;
 // GLOBAL: LEGOBATMAN 0x009364b4
 extern i16 id_DRAGBOMBSPACE;
 // GLOBAL: LEGOBATMAN 0x009693f0
-extern i32 g_unk009693f0;
+extern i32 complexsockposition_forcesock;
 // GLOBAL: LEGOBATMAN 0x009c5a58
 extern i32 g_unk009c5a58;
 // GLOBAL: LEGOBATMAN 0x009c5b57
@@ -3542,7 +3540,7 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
       if (Door_NextSock != -1 &&
           ((DynWorld *)g_unk00960894)->sock_sys->socks[Door_NextSock].valid !=
               0) {
-        g_unk009693f0 = Door_NextSock;
+        complexsockposition_forcesock = Door_NextSock;
       }
       ComplexSockPosition(
           (struct SOCKSYS *)((DynWorld *)g_unk00960894)->sock_sys,

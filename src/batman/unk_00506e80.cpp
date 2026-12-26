@@ -101,7 +101,8 @@ void FUN_00507100(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca180
-extern u8 **g_unk009ca180;
+struct GIZMO_s;
+extern GIZMO_s *g_unk009ca180;
 // GLOBAL: LEGOBATMAN 0x009ca23c
 extern GIZMOBLOWUP_s *g_unk507d70_blowups[];
 // GLOBAL: LEGOBATMAN 0x009455e4
@@ -118,8 +119,8 @@ void TheHarbourC_Reset(WORLDINFO_s *world) {
   g_unk507d70_blowups[3] = GizmoBlowUp_FindByName(world, "PS_Torp_BU4");
   g_unk507d70_blowups[4] = GizmoBlowUp_FindByName(world, "PS_Shoot_BU1");
   g_unk507d70_blowups[5] = GizmoBlowUp_FindByName(world, "PS_Shoot_BU2");
-  g_unk009ca180 = (u8 **)GizmoFindByName(world->gizmoSys2b0c, door_gizmotype_id,
-                                         "Harbour_C_to_B1");
+  g_unk009ca180 = (GIZMO_s *)GizmoFindByName(
+      world->gizmoSys2b0c, door_gizmotype_id, "Harbour_C_to_B1");
   g_unk009455e4 = 6;
   g_unk507d70_boss = GetNamedGameObject(world->aiSys2bf8, "boss");
   if (g_unk507d70_blowups[0] != 0 &&
@@ -167,7 +168,7 @@ i32 InStory();
 
 // FUNCTION: LEGOBATMAN 0x00507330
 void FUN_00507330(void) {
-  if (g_unk009ca180 != 0 && *g_unk009ca180 != 0 && g_unk009ca804 != 0 &&
+  if (g_unk009ca180 != 0 && *(u8 **)g_unk009ca180 != 0 && g_unk009ca804 != 0 &&
       g_unk009ca808 != 0 && g_unk507d70_boss != 0 &&
       *((u8 *)g_unk507d70_boss + 0x15c7) == 0) {
     if (InStory()) {
@@ -183,14 +184,14 @@ void Unk_005073b0(void) { FUN_00507100(); }
 
 // FUNCTION: LEGOBATMAN 0x005073c0
 void EvilDocks_C_Reset(WORLDINFO_s *world) {
-  g_unk009ca180 = (u8 **)GizmoFindByName(world->gizmoSys2b0c, door_gizmotype_id,
-                                         "door_c_to_b1");
+  g_unk009ca180 = (GIZMO_s *)GizmoFindByName(world->gizmoSys2b0c,
+                                             door_gizmotype_id, "door_c_to_b1");
 }
 
 // FUNCTION: LEGOBATMAN 0x005073f0
 void EvilDocks_C_AlwaysUpdate(WORLDINFO_s *world) {
   u8 *o;
-  if (g_unk009ca180 != 0 && (o = *g_unk009ca180) != 0 && o[0xfb] != 0 &&
+  if (g_unk009ca180 != 0 && (o = *(u8 **)g_unk009ca180) != 0 && o[0xfb] != 0 &&
       g_unk009ca830 != 0 && g_unk009ca834 != 0) {
     if (InStory()) {
       g_unk009608a0 = g_unk009ca830->id62;

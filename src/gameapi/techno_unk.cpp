@@ -1342,7 +1342,8 @@ extern f32 g_unk0095fd00;
 // GLOBAL: LEGOBATMAN 0x009631c0
 extern i32 g_unk009631c0;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
-extern void *SolidMtl3D;
+struct USEFULMTL_s;
+extern USEFULMTL_s *SolidMtl3D;
 // GLOBAL: LEGOBATMAN 0x00961974
 extern i16 g_unk00961974;
 i32 FUN_0073c990(f32 v);
