@@ -1022,7 +1022,8 @@ struct WhipObjView0 {
 void FUN_00643ec0(void *obj, i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x00606d20
-void FUN_00606d20(WhipObjView0 *o) {
+void FUN_00606d20(GameObject_s *o_) {
+  WhipObjView0 *o = (WhipObjView0 *)o_;
   if (g_unk00960534 != -1) {
     if (o->f9db == g_unk00960534 && o->f9e1 == 6 && o->f9bc != 0) {
       FUN_00643ec0(o, 2);

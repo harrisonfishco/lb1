@@ -1039,7 +1039,8 @@ struct Unk0040ca00Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x0040ca00
-void FUN_0040ca00(WORLDINFO_s *world, Unk0040ca00Obj *obj) {
+void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
+  Unk0040ca00Obj *obj = (Unk0040ca00Obj *)obj_;
   i32 held;
   f32 x;
   f32 y;

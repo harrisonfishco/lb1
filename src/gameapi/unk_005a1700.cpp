@@ -25,8 +25,10 @@ struct CamResetView {
 };
 extern CamResetView *GameCam;
 
+struct GAMECAMERA_s;
 // FUNCTION: LEGOBATMAN 0x005a1720
-void CamResetFloats_005a1720(CamResetView *cam) {
+void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
+  CamResetView *cam = (CamResetView *)cam_;
   if (cam == 0) {
     cam = GameCam;
   }
@@ -106,7 +108,8 @@ extern f32 g_unk00859dc4;
 extern f32 g_unk0085cc50;
 
 // FUNCTION: LEGOBATMAN 0x005a1770
-void CamPadSway_005a1770(CamResetView *cam) {
+void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
+  CamResetView *cam = (CamResetView *)cam_;
   if (cam == 0) {
     cam = GameCam;
   }

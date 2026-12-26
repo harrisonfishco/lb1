@@ -4431,7 +4431,8 @@ struct instnugcutscene_s *FUN_006ceef0(void *asset, i32 a, i32 b, char *name,
 }
 
 // FUNCTION: LEGOBATMAN 0x006cf080
-void instNuGCutSceneStop(InstCutView *owner) {
+void instNuGCutSceneStop(instnugcutscene_s *owner_) {
+  InstCutView *owner = (InstCutView *)owner_;
   InstCutView *instance = owner;
   instance->flags_88 &= ~0x1006U;
   if (instance->character_instance != 0) {

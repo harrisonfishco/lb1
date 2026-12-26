@@ -303,7 +303,8 @@ struct SCFWorld {
 };
 
 // FUNCTION: LEGOBATMAN 0x00652780
-u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, void *position, u8 **out) {
+u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, nuvec_s *position,
+                             u8 **out) {
   SCFArea *area = *(SCFArea **)(world + 0x130);
   u8 *counter;
   if (area == 0 || (counter = area->counters) == 0) {
@@ -576,7 +577,7 @@ i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
 }
 
 // FUNCTION: LEGOBATMAN 0x00653000
-i32 SuperCounter_AreaStatus(i32 id, Unk00653000Obj *obj, u16 *mask) {
+i32 SuperCounter_AreaStatus(i32 id, SUPERCOUNTER *obj, u16 *mask) {
   if (id != -1 && obj != NULL) {
     Unk00653000Entry *e = (Unk00653000Entry *)obj;
     for (i32 i = 0; i < (i32)obj->count; i++, e++) {

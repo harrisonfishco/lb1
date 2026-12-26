@@ -1370,7 +1370,8 @@ static void FUN_0063c990(Unk63ca10Obj *o, i32 debris, i32 part) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0063ca10
-void FUN_0063ca10(Unk63ca10Obj *o) {
+void FUN_0063ca10(GameObject_s *o_) {
+  Unk63ca10Obj *o = (Unk63ca10Obj *)o_;
   i32 anim_hit = 0;
   u32 held = o->pad->held & g_unk0095f730;
   u32 pressed = o->pad->pressed & g_unk0095f730;

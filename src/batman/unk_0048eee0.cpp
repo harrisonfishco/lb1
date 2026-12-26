@@ -951,7 +951,8 @@ struct Obj00490af0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00490af0
-void Obj00490af0ClearFlag(Obj00490af0 *o) {
+void Obj00490af0ClearFlag(GameObject_s *o_) {
+  Obj00490af0 *o = (Obj00490af0 *)o_;
   if (o && o->f9db == 0xb && o->f9bc) {
     o->f9bc->f62 &= 0xfe;
   }

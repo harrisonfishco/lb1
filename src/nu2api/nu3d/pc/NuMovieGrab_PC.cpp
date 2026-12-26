@@ -1923,7 +1923,8 @@ void FUN_006eb8c0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006eb920
-void RndrStateSetConstAlphaTint(u8 a, u8 b, f32 c, f32 *v) {
+void RndrStateSetConstAlphaTint(u8 a, u8 b, f32 c, nuvec_s *v_) {
+  f32 *v = (f32 *)v_;
   DAT_00b104a4 = c;
   DAT_00b104a1 = a;
   DAT_00b104a2 = b;

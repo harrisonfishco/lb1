@@ -590,8 +590,10 @@ void Unk_00419f70(void) {}
 // FUNCTION: LEGOBATMAN 0x00419f80
 void Unk_00419f80(void) {}
 
+struct GameObject_s;
 // FUNCTION: LEGOBATMAN 0x00419f90
-i32 FUN_00419f90(Unk00419f90Obj *o) {
+i32 FUN_00419f90(GameObject_s *o_) {
+  Unk00419f90Obj *o = (Unk00419f90Obj *)o_;
   if (o->f1325 != 0) {
     u16 a = o->f896;
     u16 b = o->f246;

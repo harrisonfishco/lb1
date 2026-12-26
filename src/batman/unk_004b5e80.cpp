@@ -16,8 +16,10 @@ struct Unk4b5eb0View {
   u32 flags;
 };
 
+struct GAMECHARACTERDATA_s;
 // FUNCTION: LEGOBATMAN 0x004b5eb0
-u32 GetUnk4b5eb0Flag(Unk4b5eb0View *p) {
+u32 GetUnk4b5eb0Flag(GAMECHARACTERDATA_s *p_) {
+  Unk4b5eb0View *p = (Unk4b5eb0View *)p_;
   if (p != 0)
     return (p->flags >> 26) & 1;
   return 0;
@@ -102,10 +104,11 @@ extern f32 Unk941540;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
+struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x004b5f50
 // Force-lightning bolt between two points: dynamic light, laser, debris at
 // each end.
-void FUN_004b5f50(void *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
+void FUN_004b5f50(WORLDINFO_s *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
                   f32 prob) {
   nuvec_s delta;
   nuvec_s colour;
@@ -310,7 +313,8 @@ extern i32 g_unk00960e8c;
 extern u32 g_unk009c61d4;
 
 // FUNCTION: LEGOBATMAN 0x004b6540
-void FUN_004b6540(Unk4b6540Obj *obj, i32 flag) {
+void FUN_004b6540(GameObject_s *obj_, i32 flag) {
+  Unk4b6540Obj *obj = (Unk4b6540Obj *)obj_;
   WORLDINFO_s *world;
   Unk4b6540Obj *best_target = 0;
   Unk4b6540Obj *target;

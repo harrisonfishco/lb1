@@ -1314,7 +1314,8 @@ i32 Unk5e1e80_Calc(Unk5e1e80 *p) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e1ed0
-void FUN_005e1ed0(Unk5e1ed0 *p, f32 *out) {
+void FUN_005e1ed0(Unk5e1ed0 *p, nuvec_s *out_) {
+  f32 *out = (f32 *)out_;
   out[0] = p->f958;
   out[1] = p->f95c - (p->f188 - p->f17c);
   out[2] = p->f960;

@@ -977,7 +977,10 @@ i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005b49d0
-i32 GizSpinner_FillRingPoints(char *obj, f32 *out, f32 *out2) {
+i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
+  char *obj = (char *)obj_;
+  f32 *out = (f32 *)out_;
+  f32 *out2 = (f32 *)out2_;
   if (obj == NULL)
     return 0;
   i32 mode = *(u32 *)(obj + 0x84) & 6;
@@ -1729,7 +1732,7 @@ struct HINT_s;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-i32 GizSpinner_FillRingPoints(SPINNER *s, nuvec_s *p, nuvec_s *d);
+i32 GizSpinner_FillRingPoints(SPINNER_s *s, nuvec_s *p, nuvec_s *d);
 
 struct SpinnerDebris {
   i32 effect;

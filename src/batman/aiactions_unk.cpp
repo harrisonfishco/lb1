@@ -6440,7 +6440,8 @@ struct LEVELSCRIPTPROCESS_s {
 };
 
 struct GIZFLOW_s;
-void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow, void *world);
+void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow,
+                       WORLDINFO_s *world);
 void LevelScriptReStoreProgress(WORLDINFO_s *world,
                                 LEVELSCRIPTPROCESS_s *process);
 AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default,

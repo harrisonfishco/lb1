@@ -1696,8 +1696,9 @@ extern f32 g_unk00ab0850;
 extern f32 g_unk008510d4;
 
 // FUNCTION: LEGOBATMAN 0x004e07b0
-void FUN_004e07b0(i16 *ids, u8 *flags, f32 *alphas, i32 count, void *normal,
-                  void *special) {
+void FUN_004e07b0(i16 *ids, nuvec_s *flags_, f32 *alphas, i32 count,
+                  void *normal, void *special) {
+  u8 *flags = (u8 *)flags_;
   i32 i = 0;
   i32 has_special = 0;
   f32 y;

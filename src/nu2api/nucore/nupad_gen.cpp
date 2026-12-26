@@ -703,7 +703,8 @@ NUWCHAR *NuStringTableGetByName(char *name) {
 i32 Unk_006dcbb0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006dd5b0
-void NuFParDestroy(NuPadUnk006dd5b0 *p) {
+void NuFParDestroy(nufpar_s *p_) {
+  NuPadUnk006dd5b0 *p = (NuPadUnk006dd5b0 *)p_;
   p->a = 0;
   NuFileClose(p->b);
 }

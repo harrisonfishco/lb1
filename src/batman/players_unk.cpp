@@ -3973,7 +3973,7 @@ void ResetGizFlowPointers(GIZFLOW_s *giz_flow);
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 // FUNCTION: LEGOBATMAN 0x005bd480
 void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow,
-                       void *world) {
+                       WORLDINFO_s *world) {
   if (gizmotypes != NULL && gizmo_sys != NULL) {
     GIZMOTYPE *type = gizmotypes->types;
     GIZMOSET *set = gizmo_sys->sets;

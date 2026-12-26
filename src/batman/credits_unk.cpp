@@ -3441,7 +3441,8 @@ void FUN_004abac0(i32 area, i32 flag) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004abc30
-void FUN_004abc30(char *edi, char *esi, i32 flag) {
+void FUN_004abc30(CreditsObj_s *edi_, char *esi, i32 flag) {
+  char *edi = (char *)edi_;
   i32 idx;
   if (edi == 0)
     return;
@@ -4495,7 +4496,8 @@ extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
 void RippleEffects_Configure(WORLDINFO_s *world, char *config);
 void PortalDoors_Configure(WORLDINFO_s *world, char *config);
 void Surfaces_ConfigureOverrides(char *world, char *buffer);
-void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow, void *world);
+void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow,
+                       WORLDINFO_s *world);
 GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
                      VARIPTR *end);
 int Unk_InitIdList(IdListInit *o);

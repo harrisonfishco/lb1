@@ -14,16 +14,23 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_0065e670(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x0065e690
-i32 edSpline_GetNumSplines(char *p) { return *(i32 *)(p + 0x4820); }
+i32 edSpline_GetNumSplines(WORLDINFO_s *p_) {
+  char *p = (char *)p_;
+  return *(i32 *)(p + 0x4820);
+}
 
 // FUNCTION: LEGOBATMAN 0x0065e6a0
-i32 edSpline_GetSplineType(char *p, i32 i) {
+i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i) {
+  char *p = (char *)p_;
   return *(i16 *)(*(char **)(p + 0x481c) + i * 24 + 0x14);
 }
 
+struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x0065e6c0
-i32 edSpline_GetSplinePtr(char *p, i32 i) {
+i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i) {
+  char *p = (char *)p_;
   return *(i32 *)(*(char **)(p + 0x481c) + i * 24);
 }
 
@@ -261,7 +268,8 @@ struct Unk0065ecb0Owner {
 };
 
 // FUNCTION: LEGOBATMAN 0x0065ecb0
-void *edSpline_SplineFind(Unk0065ecb0Owner *owner, char *name) {
+void *edSpline_SplineFind(WORLDINFO_s *owner_, char *name) {
+  Unk0065ecb0Owner *owner = (Unk0065ecb0Owner *)owner_;
   void *scene = owner->scene;
   i32 i;
   if (owner->slots != 0) {
@@ -603,8 +611,8 @@ struct Unk65f4b0Entry {
 // (ctx+0x481c, 0x18-byte entries, id at +0x14) and the extra 12-byte path
 // list at pos-object+0x34. Returns the winning path, writes distance, point
 // and the table entry (NULL for the extra list).
-void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
-                   void **outEntry) {
+void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
+                   i32 mode, void **outEntry) {
   char *obj = *(char **)(ctx + 0x140);
   void *winner = 0;
   char *winnerEntry = 0;

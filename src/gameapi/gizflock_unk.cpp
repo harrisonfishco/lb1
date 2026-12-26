@@ -802,7 +802,8 @@ i16 *edSpline_GetSplinePtr(char *p, i32 i);
 extern i32 g_unk00ad1fd0;
 
 // FUNCTION: LEGOBATMAN 0x00666610
-void GizFlock_CalcSplineLengths(char *p) {
+void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
+  char *p = (char *)p_;
   if (p != 0) {
     char *s = *(char **)(p + 0x4818);
     if (s != 0) {
@@ -834,7 +835,8 @@ void GizFlock_CalcSplineLengths(char *p) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00666750
-void GizFlockSpline_SetLengthPtr(char *p, i32 *q) {
+void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
+  char *p = (char *)p_;
   if (p != 0) {
     char *s = *(char **)(p + 0x4818);
     if (s != 0) {
