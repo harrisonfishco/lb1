@@ -354,9 +354,9 @@ i32 ClampPositiveF32(f32 x);
 // GLOBAL: LEGOBATMAN 0x009d0920
 extern u32 g_unk009d0920;
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x00adf68c
-extern i32 g_unk00adf68c;
+extern i32 g_unkadf68c;
 // GLOBAL: LEGOBATMAN 0x00adf6cc
 extern NUWIND *g_unk00adf6cc;
 // GLOBAL: LEGOBATMAN 0x00b109d0
@@ -944,10 +944,11 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
     // environment cube sampler
     case 46: {
       void *texture;
-      if (g_unk009d10c4 == 1 &&
+      if (PCDeviceHardwareVertexProcessingPC == 1 &&
           ((desc->flags & 8) != 0 || (desc->flags & 0x50000) != 0)) {
         texture = g_PhongEnvTexture;
-      } else if (g_unk009d10c4 != 1 && (desc->flags & 0x50000) != 0) {
+      } else if (PCDeviceHardwareVertexProcessingPC != 1 &&
+                 (desc->flags & 0x50000) != 0) {
         texture = g_LegoEnvTexture;
       } else {
         texture = desc->envmap_cubic_tid > 0
@@ -1035,7 +1036,7 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
     }
     // back buffer sampler
     case 60: {
-      FUN_006ea520(g_unk00adf68c);
+      FUN_006ea520(g_unkadf68c);
       PCGraphicsBindEffectTexture(g_unk029dcc08, parameter->register_index);
       PCDeviceSetSamplerState(parameter->register_index, 1, 3);
       PCDeviceSetSamplerState(parameter->register_index, 2, 3);

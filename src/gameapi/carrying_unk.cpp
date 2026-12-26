@@ -547,7 +547,7 @@ extern i32 g_unk00ad10b0; // bashing allowed
 extern i32 g_unk00ad10b4; // jumping allowed
 // GLOBAL: LEGOBATMAN 0x00ad10bc
 extern i32 g_unk00ad10bc;
-extern void *Player[];
+extern GameObject_s *Player[8];
 
 char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
                        u32 mask, void *only);
@@ -696,8 +696,8 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
     } while (i < n);
   }
   if (Player[0] != 0 && Player[1] != 0 &&
-      ((void *)obj == Player[0] || (void *)obj == Player[1])) {
-    void *o = Player[OF(obj, i8, 0x24c) == 0];
+      ((void *)obj == Player[0] || (void *)obj == (void *)Player[1])) {
+    void *o = (void *)Player[OF(obj, i8, 0x24c) == 0];
     if (OF(o, i8, 0x9db) == LEGOCONTEXT_SUPERCARRY) {
       e = OF(o, char *, 0x9bc);
       if ((OF(e, u8, 0xa8) & 2) != 0) {
@@ -1354,7 +1354,7 @@ i32 g_unk00ad10cc;
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern i32 g_unk00a958bc;
 // GLOBAL: LEGOBATMAN 0x00a958c0
-extern variptr_u g_unk00a958c0;
+extern variptr_u characterbuffer_end;
 // GLOBAL: LEGOBATMAN 0x00ad1158
 extern MINIKIT **Char_MiniKit;
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
@@ -1395,7 +1395,7 @@ void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
     buf->addr = (buf->addr + 3) & ~3;
     if (i >= 18) {
       (*(MINIKIT ***)(world + 0x29c8))[id]->gscn =
-          NuGScnRead((variptr_u *)&g_unk00a958bc, g_unk00a958c0, path);
+          NuGScnRead((variptr_u *)&g_unk00a958bc, characterbuffer_end, path);
     } else {
       (*(MINIKIT ***)(world + 0x29c8))[id]->gscn =
           NuGScnRead(buf, *buf_end, path);
@@ -1417,7 +1417,8 @@ struct AreaData006477f0 {
   u32 flags;
   char pad1[0xbc - 0x80];
 };
-extern AreaData006477f0 *ADataList;
+struct AREADATA_s;
+extern AREADATA_s *ADataList;
 extern int AREACOUNT;
 
 struct Unk647660Flags {
@@ -1476,7 +1477,7 @@ void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
     if (count != NULL)
       *count = 0;
     for (i32 i = 0; i < AREACOUNT; i++) {
-      if (ADataList[i].flags & 0x10) {
+      if (((AreaData006477f0 *)ADataList)[i].flags & 0x10) {
         save[i].minikit_complete = 1;
         save[i].pad_0x4[1] = 10;
         if (count != NULL) {
@@ -1499,7 +1500,8 @@ int AllMiniKitsDone(char *p, u32 mask) {
   }
   u32 m = mask | 0x10;
   for (int i = 0; i < AREACOUNT; i++) {
-    if ((m & ADataList[i].flags) == m && p[6 + i * 12] == 0) {
+    if ((m & ((AreaData006477f0 *)ADataList)[i].flags) == m &&
+        p[6 + i * 12] == 0) {
       return 0;
     }
   }
@@ -1624,7 +1626,7 @@ void EndChallenge(i32 mode, i32 b);
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00ad10c8
-extern f32 g_unk00ad10c8;
+extern f32 MiniKitScale;
 // GLOBAL: LEGOBATMAN 0x00aca424
 extern i32 g_unk00aca424;
 // GLOBAL: LEGOBATMAN 0x00aca42c
@@ -1671,7 +1673,7 @@ struct Unk00647dd0Msg {
 // from saga-pc legoapi/minikits.cpp (MiniKit_GameMsg_End)
 // FUNCTION: LEGOBATMAN 0x00647dd0
 void MiniKit_End(Unk00647dd0Msg *message) {
-  g_unk00ad10c8 = 2.0f;
+  MiniKitScale = 2.0f;
   if (WorldInfo_CurrentlyActive()->area != NULL && (i16)message->icon != -1) {
     if ((i16)message->icon == g_unk009631c0) {
       ++g_unk00aca42c;
@@ -1719,16 +1721,17 @@ struct Unk00647f80Entry {
   u8 n;
   char pad51[3];
 };
-extern Unk00647f80Save *g_unk00aca594;
+extern AREASAVE_s *Game_AreaSave;
 extern Unk00647f80Entry *g_unk00aca8fc;
 extern Unk00647f80Rec g_unk00ad10e0[];
 
 // FUNCTION: LEGOBATMAN 0x00647f80
 void FUN_00647f80(i32 idx) {
-  if (idx != -1 && g_unk00aca594 != 0 && g_unk00aca8fc != 0) {
+  if (idx != -1 && ((Unk00647f80Save *)Game_AreaSave) != 0 &&
+      g_unk00aca8fc != 0) {
     for (i32 i = 0; i < g_unk00aca428; i++) {
-      if (g_unk00aca594[idx].count5 < 10)
-        g_unk00aca594[idx].count5++;
+      if (((Unk00647f80Save *)Game_AreaSave)[idx].count5 < 10)
+        ((Unk00647f80Save *)Game_AreaSave)[idx].count5++;
       i32 k = g_unk00ad10e0[i].idx;
       if (g_unk00aca8fc[k].n < 10) {
         NuStrCpy(g_unk00aca8fc[k].names + g_unk00aca8fc[k].n * 8,

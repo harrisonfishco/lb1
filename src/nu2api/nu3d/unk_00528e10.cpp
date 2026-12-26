@@ -49,7 +49,7 @@ struct Unk00528e60Obj {
   void FUN_00523ea0(i32 a, i32 b);
 };
 extern char g_unk_0094c078;
-extern i32 g_unk_009d58f4;
+extern i32 g_unk009d58f4;
 extern CNuConsole g_nuConsole;
 extern Unk00528e60Core g_d3dCoreGrab;
 extern Unk00528e60Obj g_unk_009d0888;
@@ -85,7 +85,7 @@ i32 *Unk_00528e50_s::Get() { return &value; }
 // FUNCTION: LEGOBATMAN 0x00528e60
 void FUN_00528e60(i32 a, i32 b) {
   if (g_unk_0094c078 == 0) {
-    g_unk_009d58f4 = NuThreadCreateCriticalSection();
+    g_unk009d58f4 = NuThreadCreateCriticalSection();
   }
   g_d3dCoreGrab.FUN_0052e2d0();
   g_unk_009d0888.FUN_00523ea0(a, b);
@@ -183,10 +183,10 @@ extern "C" void PCDeviceRequestWindowed(i32 windowed) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d0f08
-extern i32 g_unk009d0f08;
+extern i32 g_menuMultisampleMode;
 
 // FUNCTION: LEGOBATMAN 0x00528fe0
-i32 Unk_00528fe0(void) { return g_unk009d0f08 != 0; }
+i32 Unk_00528fe0(void) { return g_menuMultisampleMode != 0; }
 
 // FUNCTION: LEGOBATMAN 0x00528ff0
 i32 Unk_00528ff0(void) { return 0; }
@@ -246,8 +246,6 @@ f32 PcInputAspectRatio(void) {
 }
 
 u8 pc_flag_009d58f8;
-
-extern i32 g_unk009d58f4;
 
 // GLOBAL: LEGOBATMAN 0x009d0a14
 extern i32 g_unk009d0a14;
@@ -533,7 +531,7 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
   PCDeviceSetGammaRamp(ramp);
 }
 
-extern i32 pc_value_009d5900;
+extern int g_unk009d5900;
 
 struct NuKeyboardOwner {
   i32 SetMouseCooperative(i32 value);
@@ -547,7 +545,6 @@ struct GammaRampView {
   unsigned short blue[256];
 };
 extern "C" void PCDeviceSetGammaRamp(const struct D3DGAMMARAMP *ramp);
-extern i32 g_unk009d58f4;
 
 // FUNCTION: LEGOBATMAN 0x005299b0
 void SetGamma_005299b0(f32 gamma) {
@@ -695,7 +692,7 @@ void FUN_00529bf0(void) { g_d3dCoreGrab.FUN_0052d040(); }
 void FUN_00529c00(void) { g_d3dCoreGrab.FUN_0052e160(); }
 
 // FUNCTION: LEGOBATMAN 0x00529c10
-i32 PcGetValue009d5900(void) { return pc_value_009d5900; }
+i32 PcGetValue009d5900(void) { return g_unk009d5900; }
 
 extern i32 pc_value_009d58fc;
 

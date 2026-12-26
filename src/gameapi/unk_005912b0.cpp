@@ -20,6 +20,7 @@ void FUN_0058b970(char *light);
 
 extern ChainOwnerB *g_unk02a125cc;
 extern char g_unk02a125bf;
+// GLOBAL: LEGOBATMAN 0x00ad3b60
 extern i32 nuvec_zero[3];
 
 struct RtlFog0058f540 {

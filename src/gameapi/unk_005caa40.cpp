@@ -192,14 +192,14 @@ extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
                                         nuvec_s *result, u16 *angle);
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 
 // FUNCTION: LEGOBATMAN 0x005cac20
 static f32 FUN_005cac20(nuvec_s *axis) {
   nuvec_s normal;
   f32 vertical;
   NuVecNorm(&normal, axis);
-  vertical = NuFabs(NuVecDot(&normal, &g_unk0095fd20));
+  vertical = NuFabs(NuVecDot(&normal, &v010));
   f32 product =
       (1.0f - NuSinApprox(0x4000 - (i32)(vertical * -16384.0))) * vertical;
   f32 factor = 1.0f - product;
@@ -1607,7 +1607,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           buildit->b9 = 1;
           hearts = ReleaseHearts();
           if (buildit->completion_score > 0 || hearts != 0) {
-            NuVecRotateX(&reward_direction, &g_unk0095fd20, (u16)buildit->s5c);
+            NuVecRotateX(&reward_direction, &v010, (u16)buildit->s5c);
             NuVecRotateY(&reward_direction, &reward_direction,
                          (u16)buildit->s5e);
             AddPickups(buildit->completion_score, hearts, 0, 0,

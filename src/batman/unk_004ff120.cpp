@@ -435,7 +435,8 @@ extern "C" void AddVariableShotDebrisEffectTimed3(i32 effect, nuvec_s *pos,
 extern void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                             nuvec_s *target_position, f32 target_scale, u8 red,
                             u8 green, u8 blue, u32 flags, f32 duration);
-extern char *pNuCam;
+struct nucamera_s;
+extern nucamera_s *pNuCam;
 extern char *GameCam;
 extern char GAMERAND[];
 extern f32 FRAMETIME;
@@ -451,7 +452,7 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
   f32 d2;
   nuvec_s p;
   nuvec_s dir;
-  NuVecSub(&dir, pos, (nuvec_s *)(pNuCam + 0x30));
+  NuVecSub(&dir, pos, (nuvec_s *)(((char *)pNuCam) + 0x30));
   d2 = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
   NuFsqrt(d2);
   NuVecNorm(&dir, &dir);

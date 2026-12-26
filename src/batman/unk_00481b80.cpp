@@ -18,7 +18,7 @@ struct UnkBitWorld;
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
 i32 NuAToI(const char *s);
 char *WorldInfo_CurrentlyActive(void);
-extern u8 g_unk009f7808[0x80];
+extern u8 debris_object_switches[];
 
 // FUNCTION: LEGOBATMAN 0x00481bb0
 void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
@@ -37,7 +37,7 @@ void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
     }
   }
   if (id != -1) {
-    g_unk009f7808[id] = visible;
+    debris_object_switches[id] = visible;
     Unk_SetWorldFlagBit(*(UnkBitWorld **)(WorldInfo_CurrentlyActive() + 0x134),
                         id, visible);
   }
@@ -61,7 +61,7 @@ void GizAction_ActivatePartEffect(void *flow, void *box, char **params,
     }
   }
   if (id != -1) {
-    g_unk009f7808[id] = visible;
+    debris_object_switches[id] = visible;
     Unk_SetWorldFlagBit(*(UnkBitWorld **)(WorldInfo_CurrentlyActive() + 0x134),
                         id, visible);
   }
@@ -307,7 +307,8 @@ void GizAction_ActivateGizmo(void **sys, void *b, char **args, i32 count) {
 
 extern i32 buildit_gizmotype_id;
 extern i32 dig_gizmotype_id;
-extern char *g_unk00ab3960[2];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 void *ActivateCharacter(char *name, void *pos, i32 has_roty, i32 roty);
 void DeactivateCharacter(char *name);
 struct GameObject_s;
@@ -368,23 +369,23 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
         GizBuildIt_KillParts(buildit);
     }
   } else if (name != 0) {
-    if (g_unk00ab3960[0] != 0 &&
-        (*(u32 *)(g_unk00ab3960[0] + 0x1fc) & 0x1000) &&
-        *(u8 *)(g_unk00ab3960[0] + 0x257) == 0 &&
-        *(u8 *)(g_unk00ab3960[0] + 0x3c8) != 0xff) {
+    if (((char *)Player[0]) != 0 &&
+        (*(u32 *)(((char *)Player[0]) + 0x1fc) & 0x1000) &&
+        *(u8 *)(((char *)Player[0]) + 0x257) == 0 &&
+        *(u8 *)(((char *)Player[0]) + 0x3c8) != 0xff) {
       char *c = (char *)(*(char **)(*(char **)(world + 0x2bf8) + 0x224)) +
-                *(u8 *)(g_unk00ab3960[0] + 0x3c8) * 0xa8;
+                *(u8 *)(((char *)Player[0]) + 0x3c8) * 0xa8;
       if (c != 0 && NuStrICmp(c, name) == 0)
-        ReleaseTakeOver((GameObject_s *)g_unk00ab3960[0], 0);
+        ReleaseTakeOver((GameObject_s *)Player[0], 0);
     }
-    if (g_unk00ab3960[1] != 0 &&
-        (*(u32 *)(g_unk00ab3960[1] + 0x1fc) & 0x1000) &&
-        *(u8 *)(g_unk00ab3960[1] + 0x257) == 0 &&
-        *(u8 *)(g_unk00ab3960[1] + 0x3c8) != 0xff) {
+    if (((char *)Player[1]) != 0 &&
+        (*(u32 *)(((char *)Player[1]) + 0x1fc) & 0x1000) &&
+        *(u8 *)(((char *)Player[1]) + 0x257) == 0 &&
+        *(u8 *)(((char *)Player[1]) + 0x3c8) != 0xff) {
       char *c = (char *)(*(char **)(*(char **)(world + 0x2bf8) + 0x224)) +
-                *(u8 *)(g_unk00ab3960[0] + 0x3c8) * 0xa8;
+                *(u8 *)(((char *)Player[0]) + 0x3c8) * 0xa8;
       if (c != 0 && NuStrICmp(c, name) == 0)
-        ReleaseTakeOver((GameObject_s *)g_unk00ab3960[1], 0);
+        ReleaseTakeOver((GameObject_s *)Player[1], 0);
     }
     DeactivateCharacter(name);
   }

@@ -341,7 +341,8 @@ struct nuhspecial_s;
 extern GizPanelModelInfo g_unk0093e71c[];
 // GLOBAL: LEGOBATMAN 0x0093e74c
 extern char *g_unk0093e74c;
-extern GizPanelPlayer *Player[8];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 struct nugscn_s;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
@@ -474,7 +475,7 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
       nearest_player = NULL;
       maximum_distance = panel->b62_4 ? 1.21f : 0.80999994f;
       for (player_index = 0; player_index < 8; ++player_index) {
-        GizPanelPlayer *player = Player[player_index];
+        GizPanelPlayer *player = (GizPanelPlayer *)Player[player_index];
         if (player != NULL && (player->flags & 0x1000) != 0 &&
             player->dead == 0) {
           f32 distance;
@@ -483,7 +484,7 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
           if (distance < nearest_distance && distance < maximum_distance) {
             nearest_distance = distance;
             nearest_direction = direction;
-            nearest_player = Player[player_index];
+            nearest_player = (GizPanelPlayer *)Player[player_index];
           }
         }
       }
@@ -562,7 +563,7 @@ extern f32 g_unk0093e704;
 // GLOBAL: LEGOBATMAN 0x0093e708
 extern f32 g_unk0093e708;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 
 void EnableShadowMapRendering(i32 mode);
 void ResetShadowMapRendering(void);
@@ -593,7 +594,7 @@ void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
   for (i32 i = 0; i < system->count; i++) {
     GIZPANEL *panel = &system->panels[i];
     GizPanelDrawInfo *info = &g_unk0093e714[panel->model_variant];
-    if (!panel->b62_2 && g_unk009cabf4 == 0) {
+    if (!panel->b62_2 && editor_active == 0) {
       continue;
     }
     if (!panel->no_shadow_reset) {
@@ -614,7 +615,7 @@ void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
       }
     }
     if (!panel->hide_base &&
-        (panel->activation_time > 0.0f || g_unk009cabf4 != 0) &&
+        (panel->activation_time > 0.0f || editor_active != 0) &&
         info->animated != -1 && world->lev_objs[info->animated].active) {
       nuvec_s picture_offset;
       nuvec_s transition_offset;
@@ -632,7 +633,7 @@ void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
       transition_base = base_matrix;
       NuMtxTranslate(&base_matrix, &picture_offset);
       NuMtxTranslate(&transition_base, &transition_offset);
-      if (panel->activation_time < 1.2f && g_unk009cabf4 == 0 &&
+      if (panel->activation_time < 1.2f && editor_active == 0 &&
           info->transition != -1 && world->lev_objs[info->transition].active) {
         f32 progress = panel->activation_time / 1.2f;
         frame = panel->activation_time / 1.2f * 23.0 + 1.0;
@@ -1165,13 +1166,13 @@ i32 FUN_004910e0(i16 *arg) {
     return 0;
   }
   for (i32 i = 0; i < 8; i++) {
-    GizPanelPlayer *p = Player[i];
+    GizPanelPlayer *p = (GizPanelPlayer *)Player[i];
     if (p && (p->flags & 0x80) && p->character->data->b22b == 0xb) {
       f32 dist;
       HatFindPanel *panel =
           FUN_0048f5f0((HatFindWorld *)WORLD, &p->position, p, &dist, 0);
       if (panel && (panel->flags & 8) && !(panel->flags & 3)) {
-        f32 range = (Player[i]->f1dc + 1.0) * panel->f8c;
+        f32 range = (((GizPanelPlayer *)Player[i])->f1dc + 1.0) * panel->f8c;
         f32 temp3;
         temp3 = range * range;
         if (dist < temp3 && panel->f61 == 0) {

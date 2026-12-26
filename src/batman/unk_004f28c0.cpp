@@ -157,13 +157,13 @@ struct Unk004f3110Slot {
 // GLOBAL: LEGOBATMAN 0x009cce50
 extern Unk004f3110Slot g_unk009cce50[2];
 // GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 g_unk00ab3648;
+extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern char *g_unk00ab364c;
+extern GameObject_s *Obj;
 struct Unk004f3110Obj {
   char raw[0x1648];
 };
-#define OBJ(n) (((Unk004f3110Obj *)g_unk00ab364c)[n])
+#define OBJ(n) (((Unk004f3110Obj *)Obj)[n])
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 
@@ -285,7 +285,7 @@ i32 FUN_004f3110(u32 index) {
     return -1;
   }
   i32 i = g_unk009cce50[index].index;
-  if (i < g_unk00ab3648) {
+  if (i < HIGHGAMEOBJECT) {
     do {
       if ((*(u32 *)((char *)&OBJ(i) + 0x1fc) & 0x1000) != 0 &&
           *(u8 *)((char *)&OBJ(i) + 0x257) == 0 &&
@@ -303,9 +303,9 @@ i32 FUN_004f3110(u32 index) {
                                    0, 0) == 0) {
             g_unk009cce50[index].best_dist = d;
             g_unk009cce50[index].hit =
-                *(nuvec_s *)(g_unk00ab364c + i * 0x1648 + 0x5c);
+                *(nuvec_s *)(((char *)Obj) + i * 0x1648 + 0x5c);
             g_unk009cce50[index].index++;
-            if (g_unk009cce50[index].index >= g_unk00ab3648) {
+            if (g_unk009cce50[index].index >= HIGHGAMEOBJECT) {
               goto finish;
             }
             break;
@@ -314,9 +314,9 @@ i32 FUN_004f3110(u32 index) {
       }
       i++;
 
-    } while (i < g_unk00ab3648);
+    } while (i < HIGHGAMEOBJECT);
   }
-  if (i != g_unk00ab3648) {
+  if (i != HIGHGAMEOBJECT) {
     return 0;
   }
 finish:
@@ -363,7 +363,7 @@ static void FUN_004f3370(u32 index) {
     char *found = 0;
     i32 i = 0;
     f32 best = 1e9f;
-    if (g_unk00ab3648 > 0) {
+    if (HIGHGAMEOBJECT > 0) {
       do {
         char *o = (char *)&OBJ(i);
         if ((*(u32 *)(o + 0x1fc) & 0x1000) != 0 && *(u8 *)(o + 0x257) == 0 &&
@@ -383,7 +383,7 @@ static void FUN_004f3370(u32 index) {
           }
         }
         i++;
-      } while (i < g_unk00ab3648);
+      } while (i < HIGHGAMEOBJECT);
     }
     if (found != 0) {
       SOBJ->v1c = *(nuvec_s *)(found + 0x5c);
@@ -468,7 +468,8 @@ struct Unk004f37e0CInfo {
   u64 flags;
 };
 // GLOBAL: LEGOBATMAN 0x0094176c
-extern Unk004f37e0CInfo *g_unk0094176c;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 
 #define F32(o, off) (*(f32 *)((o) + (off)))
 #define U16(o, off) (*(u16 *)((o) + (off)))
@@ -528,15 +529,16 @@ void FUN_004f37e0(void *w, GameObject_s *o2) {
       hi.y = F32(obj, 0x84) + 1.1f;
       hi.z = F32(obj, 0x88) + 1.1f;
       n = 0;
-      o = g_unk00ab364c;
-      for (i = 0; i < g_unk00ab3648; i++, o += 0x1648) {
+      o = (char *)Obj;
+      for (i = 0; i < HIGHGAMEOBJECT; i++, o += 0x1648) {
         if (!(*(u32 *)(o + 0x1fc) & 1) || !(*(u32 *)(o + 0x1fc) & 0x1000))
           continue;
         if (U8(o, 0x257) != 0 || (*(u32 *)(o + 0x140c) & 0x80000000) ||
             U8(o, 0x24c) != 0xff || *(i32 *)(o + 0x1158) != 0 ||
             U8(o, 0x24d) == 0)
           continue;
-        if (g_unk0094176c[(i8)U8(o, 0x9db)].flags & 0x432008000ULL)
+        if (((Unk004f37e0CInfo *)CInfo)[(i8)U8(o, 0x9db)].flags &
+            0x432008000ULL)
           continue;
         if (F32(o, 0x80) < lo.x || F32(o, 0x80) > hi.x || F32(o, 0x88) < lo.z ||
             F32(o, 0x88) > hi.z || F32(o, 0x84) < lo.y || F32(o, 0x84) > hi.y)

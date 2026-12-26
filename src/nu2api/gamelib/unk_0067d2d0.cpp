@@ -35,7 +35,7 @@ void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 
 // GLOBAL: LEGOBATMAN 0x0095dec0
-extern f32 debris_time_increment;
+extern f32 g_debrisSetterF32;
 // GLOBAL: LEGOBATMAN 0x00969210
 extern i32 NuRainKey;
 // GLOBAL: LEGOBATMAN 0x00969214
@@ -160,7 +160,7 @@ void NuRainProcess(i32 paused) {
               &debkeydata[NuRainKey]
                    .particle_chunks[debkeydata[NuRainKey].particle_cursor / 32]
                    ->particles[debkeydata[NuRainKey].particle_cursor % 32];
-          particle->start_time = globaltime + debris_time_increment;
+          particle->start_time = globaltime + g_debrisSetterF32;
           particle->inverse_lifetime = 106.666664f;
           // The (f32) casts here and on distance change no code of their own;
           // they shift the x87 operand order of the momentum.x term below.

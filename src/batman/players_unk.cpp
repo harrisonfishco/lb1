@@ -700,7 +700,7 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
   }
 }
 
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 extern nuvec_s v000;
 void PlaySfx(char *name, nuvec_s *position);
 
@@ -764,7 +764,7 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj,
     params->flags = 0x11;
     params->kill = FUN_0043d950;
     params->fade_time = FRAMETIME;
-    params->velocity = &g_unk0095fd20;
+    params->velocity = &v010;
     break;
   }
   AddPart(params);
@@ -969,7 +969,8 @@ extern f32 g_unk00ac7444;
 // GLOBAL: LEGOBATMAN 0x00ac7448
 extern f32 g_unk00ac7448;
 // GLOBAL: LEGOBATMAN 0x00ac744c
-extern BOLT_s *g_unk00ac744c;
+struct bolt_s;
+extern bolt_s *g_unk00ac744c;
 // GLOBAL: LEGOBATMAN 0x00ac7450
 i32 g_unk00ac7450;
 // GLOBAL: LEGOBATMAN 0x00ac7454
@@ -983,7 +984,7 @@ extern i32 g_unk00ac7460;
 // GLOBAL: LEGOBATMAN 0x00ac7464
 extern i16 *g_unk00ac7464;
 // GLOBAL: LEGOBATMAN 0x00960528
-extern i32 g_unk00960528;
+extern i32 LEGOCONTEXT_SPECIALMOVE;
 // GLOBAL: LEGOBATMAN 0x00acb68c
 extern i32 g_unk00acb68c;
 // GLOBAL: LEGOBATMAN 0x00936e34
@@ -1003,7 +1004,7 @@ extern i32 g_unk0093ae6c;
 // GLOBAL: LEGOBATMAN 0x0093ae70
 extern f32 g_unk0093ae70;
 // GLOBAL: LEGOBATMAN 0x009364a4
-extern i16 g_unk009364a4;
+extern i16 id_DRAGBOMBGROUND;
 // GLOBAL: LEGOBATMAN 0x009364d4
 extern i16 g_unk009364d4;
 // GLOBAL: LEGOBATMAN 0x00936494
@@ -1027,9 +1028,9 @@ extern f32 BuildUpScale;
 // GLOBAL: LEGOBATMAN 0x00ab0848
 extern f32 DrawBuildUpTime;
 // GLOBAL: LEGOBATMAN 0x00ab0850
-extern f32 g_unk00ab0850;
+extern f32 builduptime;
 // GLOBAL: LEGOBATMAN 0x00937030
-extern CHEAT_s g_unk00937030;
+extern CHEAT_s g_937030;
 // GLOBAL: LEGOBATMAN 0x00936e3c
 extern f32 g_unk00936e3c;
 // GLOBAL: LEGOBATMAN 0x00936e40
@@ -1098,8 +1099,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   g_unk00ac745c = 0;
   g_unk00ac7464 = NULL;
   g_unk00ac7460 = 0;
-  bolt = g_unk00ac744c;
-  g_unk00ac744c = NULL;
+  bolt = (BOLT_s *)g_unk00ac744c;
+  g_unk00ac744c = (bolt_s *)(NULL);
   amplitude = 0.0f;
   if (vertical_scale == 0.0f && (target->p54->p24->flags14c & 0x80000000)) {
     vertical_scale = 2.25f;
@@ -1128,8 +1129,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
       return 0;
     }
   }
-  if (g_unk00960528 != -1 && (target->flags1fc & 0x80) &&
-      target->b9db == g_unk00960528 && target->special_move != -1) {
+  if (LEGOCONTEXT_SPECIALMOVE != -1 && (target->flags1fc & 0x80) &&
+      target->b9db == LEGOCONTEXT_SPECIALMOVE && target->special_move != -1) {
     return 0;
   }
   if (CInfo[target->b9db].flags & 0x400000000ULL) {
@@ -1234,7 +1235,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   } else if (!(flags & 1)) {
     if ((flags & 2) && !(target->flags1fc & 0x80) &&
         !(((Unk0043ee70Level *)WORLD->current_level)->flags & 0x1000000) &&
-        !Unk_005d7750(target) && target->type15b0 != g_unk009364a4) {
+        !Unk_005d7750(target) && target->type15b0 != id_DRAGBOMBGROUND) {
       if (!(target->flags140c & 0x80000000) && !(flags & 0x10000) &&
           g_unk0093ae6c != 0 && attacker && attacker->b24c != -1 &&
           target->b24c == -1 && !(target->flags1fc & 2) &&
@@ -1474,12 +1475,12 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
                   BuildUpScale = 1.5f;
                 }
                 DrawBuildUpTime = 1.0f;
-                g_unk00ab0850 = 1.0f;
+                builduptime = 1.0f;
               }
             } else if (!(target->flags1fc & 0x80)) {
               if (BonusArea) {
                 coins = *(u16 *)&target->p54->p24->pad2[0];
-              } else if (Cheat_IsOn(&g_unk00937030)) {
+              } else if (Cheat_IsOn(&g_937030)) {
                 coins = 350;
               } else if (g_unk00960578 != -1 &&
                          (target->b9db == g_unk00960578 ||
@@ -1803,10 +1804,8 @@ struct Unk440fd0Obj {
 
 extern CHARCONTEXTINFO *CInfo;
 extern i32 HIGHGAMEOBJECT;
-extern GameObject_s *g_unk00ab364c;
+extern GameObject_s *Obj;
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00960528
-extern i32 g_unk00960528;
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
 void APIObjectCollisions(i32 count, APIOBJECT_s **objects, nuvec_s *minimums,
                          nuvec_s *maximums,
@@ -1841,8 +1840,8 @@ void CollideGameObjects(WORLDINFO_s *world) {
   if (world->i124 != -1 && (world->area->flags & 0x80)) {
     return;
   }
-  for (index = 0, object = (Unk440fd0Obj *)g_unk00ab364c;
-       index < HIGHGAMEOBJECT; ++index, ++object) {
+  for (index = 0, object = (Unk440fd0Obj *)Obj; index < HIGHGAMEOBJECT;
+       ++index, ++object) {
     flags = object->flags1fc;
     if (!(flags & 1)) {
       continue;
@@ -1873,8 +1872,8 @@ void CollideGameObjects(WORLDINFO_s *world) {
   object_cursor = collision_objects;
   minimum_cursor = collision_minimums;
   maximum_cursor = collision_maximums;
-  for (index = 0, object = (Unk440fd0Obj *)g_unk00ab364c;
-       index < HIGHGAMEOBJECT; ++index, ++object) {
+  for (index = 0, object = (Unk440fd0Obj *)Obj; index < HIGHGAMEOBJECT;
+       ++index, ++object) {
     object->flags1f8 &= ~0x100000;
     if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
         object->dead == 0 && object->model_draw_result != 0 &&
@@ -1948,8 +1947,8 @@ void CollideGameObjects(WORLDINFO_s *world) {
           if (object->sb54 != -1 && object->bb57 != 0) {
             object->collision_exclusion_bits = (unsigned __int64)-1;
           }
-          if (object->context == g_unk00960528 && object->special_move != -1 &&
-              object->force_target != 0) {
+          if (object->context == LEGOCONTEXT_SPECIALMOVE &&
+              object->special_move != -1 && object->force_target != 0) {
             object->collision_exclusion_bits |=
                 (unsigned __int64)1 << object->force_target->object_id;
           }
@@ -2221,7 +2220,6 @@ extern f32 g_unk009657e4;
 // GLOBAL: LEGOBATMAN 0x00aca208
 extern i32 g_unk00aca208;
 extern i32 HIGHGAMEOBJECT;
-extern GameObject_s *g_unk00ab364c;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0093ae58
 extern i32 g_unk0093ae58;
@@ -2243,7 +2241,7 @@ extern f32 g_unk00942e38;
 // GLOBAL: LEGOBATMAN 0x00942e3c
 extern f32 g_unk00942e3c;
 extern nuvec_s plr_lastpos;
-extern f32 g_unk00a97d70;
+extern f32 FadeSysFade;
 extern i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a96003
 extern i8 g_unk00a96003;
@@ -2476,7 +2474,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     g_unk009657e4 = (f32)(qrand() * (1.0f / 65535.0f) * 0.5 + 0.75);
   g_unk00aca208 = 0;
 
-  object = (UgoObj *)g_unk00ab364c;
+  object = (UgoObj *)Obj;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if (!object->b1fc_0 || !object->b1fc_12)
       continue;
@@ -2531,7 +2529,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
   GameAntinode_Update(*(void **)((u8 *)world + 0x5280));
   FUN_00449ff0();
 
-  object = (UgoObj *)g_unk00ab364c;
+  object = (UgoObj *)Obj;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if (!object->b1fc_0 || !object->b1fc_12 || !object->b1f8_10)
       continue;
@@ -2622,7 +2620,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
   g_unk009cb0cc = -1000.0f;
   Jump_AvgPlayerValue();
 
-  object = (UgoObj *)g_unk00ab364c;
+  object = (UgoObj *)Obj;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if (object->b1fc_0 && object->b1fc_12 && object->b1f8_10) {
       if (!object->b1418_16) {
@@ -2730,7 +2728,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     FUN_0041eb50(UGO_GAME(object));
     Doors_Check(world, UGO_GAME(object));
     UgoScale(object);
-    if (object->b1fc_7 && g_unk00a97d70 == 0.0f && FUN_004de700((char *)object))
+    if (object->b1fc_7 && FadeSysFade == 0.0f && FUN_004de700((char *)object))
       g_unk009cca68 |= 1 << object->player_index;
     UpdateCoinPacket(object->coin_packet, object->b1fc_7, object->player_index);
     if (object->b1fc_7 && object->dead == 0 && UgoCanCollect(object))
@@ -2747,7 +2745,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     start = 0;
   else
     start = g_unk00a96003 * HIGHGAMEOBJECT / 3;
-  object = (UgoObj *)g_unk00ab364c;
+  object = (UgoObj *)Obj;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if (world->p2ad8[object->room] == 0 || !object->b1fc_0 || !object->b1fc_12)
       continue;
@@ -4227,7 +4225,6 @@ i32 MovingBackwards(GameObject_s *object) {
 
 extern CHARCONTEXTINFO *CInfo;
 extern i32 HIGHGAMEOBJECT;
-extern GameObject_s *g_unk00ab364c;
 f32 SeekValF(f32 current, f32 target, f32 rate);
 
 // from saga-pc legoapi/players.cpp (PushAway)
@@ -4241,7 +4238,7 @@ void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
   nuvec_s bounds_max;
   nuvec_s target;
   if (object == NULL) {
-    object = g_unk00ab364c;
+    object = Obj;
     count = HIGHGAMEOBJECT;
   } else {
     count = 1;
@@ -4467,8 +4464,6 @@ extern i32 LIFTPLAYER;
 extern i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 // GLOBAL: LEGOBATMAN 0x00ab39bc
 extern void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 g_unk00a97d70;
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x009606a0
@@ -4494,7 +4489,8 @@ extern Unk005c2250FreePlay g_unk009ca018[];
 // GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00aca594
-extern u8 *g_unk00aca594;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
 // GLOBAL: LEGOBATMAN 0x0096274c
 extern Unk005c2250TerLayer g_unk0096274c[];
 
@@ -4523,7 +4519,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   if ((world->area != NULL && (world->area->flags7c & 0x40) &&
        Customiser_GetSlotState_00610300(0) != 2 &&
        Customiser_GetSlotState_00610300(1) != 2) ||
-      g_unk00a97d70 != 0.0f || (CInfo[object->b9db].flags & 0x100) != 0 ||
+      FadeSysFade != 0.0f || (CInfo[object->b9db].flags & 0x100) != 0 ||
       FUN_00631c30((Unk631c30Obj *)object) != 0 || object->p1158 != NULL ||
       (object->p54->p24->flags148 & 0x20000000) != 0 || FreePlay == 0) {
     return;
@@ -4653,8 +4649,8 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
       if (BonusArea != 0) {
         area = AreaFromMiniKitID(id);
         if (area != -1) {
-          if (g_unk00aca594 == NULL ||
-              ((Unk005c2250AreaSave *)g_unk00aca594)[area].minikit_complete ==
+          if (((u8 *)Game_AreaSave) == NULL ||
+              ((Unk005c2250AreaSave *)Game_AreaSave)[area].minikit_complete ==
                   0) {
             continue;
           }
@@ -5062,7 +5058,7 @@ typedef struct HEARTPOS_s {
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x009cca6c
-extern f32 g_unk009cca6c;
+extern f32 statstime;
 // GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
 // GLOBAL: LEGOBATMAN 0x0094380c
@@ -5108,8 +5104,7 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
   delay = 0.0f;
   msg = AddGameMsg_Default;
   bob = g_unk0094380c;
-  bob += (STATSPOSY - g_unk0094380c) *
-         NuSinApprox((i32)(g_unk009cca6c * 16384.0f));
+  bob += (STATSPOSY - g_unk0094380c) * NuSinApprox((i32)(statstime * 16384.0f));
   coins = CanDrawCoins(WORLD);
   heart.index = -1;
   if (obj == Player[0] && (obj->flags1fc & 0x80)) {
@@ -6432,7 +6427,7 @@ VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 render_plane, variptr_u *buf,
 // GLOBAL: LEGOBATMAN 0x00ab39cc
 extern VUFNT *InteractiveDisplayQFont3DZ;
 // GLOBAL: LEGOBATMAN 0x00ad7434
-extern VUFNT *g_unk00ad7434;
+extern vufnt_s *QFont2D;
 
 // GLOBAL: LEGOBATMAN 0x00969630
 extern f32 g_unk00969630[16];
@@ -6446,9 +6441,8 @@ extern DynamicMaterialManager g_dynamicMaterialManager;
 // FUNCTION: LEGOBATMAN 0x005c71d0
 void InteractiveDisplay::InitializePerm(char *name, variptr_u *buf,
                                         variptr_u *end) {
-  if (InteractiveDisplayQFont3DZ == 0 && g_unk00ad7434 != 0)
-    InteractiveDisplayQFont3DZ =
-        NuQFntDuplicate(g_unk00ad7434, 0x4c, 2, buf, end);
+  if (InteractiveDisplayQFont3DZ == 0 && QFont2D != 0)
+    InteractiveDisplayQFont3DZ = NuQFntDuplicate(QFont2D, 0x4c, 2, buf, end);
   if (GetUsesWhiteNoise())
     white_noise_mtl = (IDMTL_s *)g_dynamicMaterialManager.GetMaterial(0, 0, 4);
   if (GetUsesStrobePattern())

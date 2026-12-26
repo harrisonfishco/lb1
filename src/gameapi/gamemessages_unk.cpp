@@ -1212,7 +1212,7 @@ extern f32 g_unk00961040;
 // GLOBAL: LEGOBATMAN 0x00960ecc
 extern i32 g_unk00960ecc;
 // GLOBAL: LEGOBATMAN 0x0099e280
-extern f32 g_unk0099e280;
+extern f32 default_path_heighttol;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x00ad1fd4
@@ -1393,8 +1393,8 @@ void FUN_005d6000(void *world) {
             else
               d->node->f0c = 0.08f;
             d->node->pos = d->pos2;
-            d->node->f10 = d->pos2.y - g_unk0099e280;
-            d->node->f14 = d->pos2.y + g_unk0099e280;
+            d->node->f10 = d->pos2.y - default_path_heighttol;
+            d->node->f14 = d->pos2.y + default_path_heighttol;
             GameAntinode_FindGridPosition(
                 world, (nuvec_s *)d->node, d->node->f0c, d->node->f0c,
                 &d->node->c33, &d->node->c34, &d->node->c35, &d->node->c36);

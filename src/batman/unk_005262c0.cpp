@@ -359,9 +359,9 @@ extern char g_unk009d1388[];
 // GLOBAL: LEGOBATMAN 0x009d11a0
 extern char *g_unk009d11a0[];
 // GLOBAL: LEGOBATMAN 0x00ad2db8
-extern char g_unk00ad2db8[];
+extern char PcExecutableFilename[];
 // GLOBAL: LEGOBATMAN 0x009d1354
-extern i32 g_unk009d1354;
+extern i32 g_nuWin32Unk009d1354;
 // GLOBAL: LEGOBATMAN 0x009d1334
 extern i32 g_unk009d1334;
 // GLOBAL: LEGOBATMAN 0x009d1338
@@ -381,10 +381,10 @@ void NuPCProcessCommandLineArguments(char *cmd) {
   i = 0;
   do {
     c = g_unk009d1388[i];
-    g_unk00ad2db8[i] = c;
+    PcExecutableFilename[i] = c;
     i++;
   } while (c != 0);
-  g_unk009d1354 = 0;
+  g_nuWin32Unk009d1354 = 0;
   g_unk009d1334 = 0;
   char *cursor = cmd;
   while (*cursor != 0) {
@@ -395,7 +395,7 @@ void NuPCProcessCommandLineArguments(char *cmd) {
       cursor = ParseArgumentToken(cursor, ' ', &g_unk009d11a0[g_unk0094d3f4]);
     }
     if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-RelaunchMCE") == 0) {
-      g_unk009d1354 = 1;
+      g_nuWin32Unk009d1354 = 1;
     } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-NoFocus_Pause") == 0) {
       g_unk009d1334 = 0;
     } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-NoFocus_Process") ==
@@ -441,7 +441,6 @@ void NuPCProcessCommandLineArguments(char *cmd) {
 
 extern const GUID PcPlatformPolicyClassId;
 extern const GUID PcPlatformPolicyInterfaceId;
-extern char PcExecutableFilename[];
 extern HWND g_hwnd_0ad31c4;
 int NuLanguageGet(void);
 

@@ -657,9 +657,9 @@ f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *tmp);
 f32 NuFmax(f32 a, f32 b);
 f32 NuFmin(f32 a, f32 b);
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
-extern char *g_unk00ab3960[8];
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00acb714
-extern i32 g_unk00acb714;
+extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
 // GLOBAL: LEGOBATMAN 0x00ac74f4
@@ -675,7 +675,7 @@ extern f32 g_unk0096172c;
 void FUN_005e3410(Unk5e30f0World *w) {
   f32 rate = FRAMETIME / (1.0f / 60.0f);
   nuvec_s tmp;
-  if (g_unk00acb714 != 0)
+  if (CUTSTOPGAME != 0)
     return;
   FUN_005e2e90((Unk5e2e90World *)w);
   if (w->tblcount == 0)
@@ -689,19 +689,19 @@ void FUN_005e3410(Unk5e30f0World *w) {
     }
   }
   for (i32 j = 0; j < 8; j++) {
-    if (g_unk00ab3960[j] != 0 &&
-        (*(u8 *)(g_unk00ab3960[j] + 0x1fc) & 0x80) != 0 &&
-        *(i8 *)(g_unk00ab3960[j] + 0x9db) != g_unk00960494 &&
-        g_unk00ac74f4 != 0 && g_unk00ac74f4(g_unk00ab3960[j]) != 0) {
+    if (((char *)Player[j]) != 0 &&
+        (*(u8 *)(((char *)Player[j]) + 0x1fc) & 0x80) != 0 &&
+        *(i8 *)(((char *)Player[j]) + 0x9db) != g_unk00960494 &&
+        g_unk00ac74f4 != 0 && g_unk00ac74f4((char *)Player[j]) != 0) {
       f32 best = 1000000000.0f;
       for (i32 i = 0; i < w->tblcount; i++) {
-        f32 d = NuVecDist(w->tbl[i].pts, (nuvec_s *)(g_unk00ab3960[j] + 0x80),
-                          &tmp);
+        f32 d = NuVecDist(w->tbl[i].pts,
+                          (nuvec_s *)(((char *)Player[j]) + 0x80), &tmp);
         if (d < best)
           best = d;
         if (w->tbl[i].n != 1) {
           d = NuVecDist(&w->tbl[i].pts[w->tbl[i].n - 1],
-                        (nuvec_s *)(g_unk00ab3960[j] + 0x80), &tmp);
+                        (nuvec_s *)(((char *)Player[j]) + 0x80), &tmp);
           if (d < best)
             best = d;
         }
@@ -709,10 +709,10 @@ void FUN_005e3410(Unk5e30f0World *w) {
       if (best < g_unk00961724) {
         if (best <= 0.0f)
           best = 0.0001f;
-        FUN_005e2de0((Unk5e2de0A *)w, (Unk5e2de0B *)g_unk00ab3960[j],
+        FUN_005e2de0((Unk5e2de0A *)w, (Unk5e2de0B *)Player[j],
                      NuFmin(0.2f, NuFmax(0.05f / best, 0.001f)));
         if (best < g_unk00961728)
-          ConstantRumble((GameObject_s *)g_unk00ab3960[j],
+          ConstantRumble((GameObject_s *)Player[j],
                          (1.0f - best / g_unk00961728) * g_unk0096172c, 0.0f);
       }
     }

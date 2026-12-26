@@ -1618,7 +1618,7 @@ void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
 }
 
 struct CableTargetView;
-extern CableTargetView *g_unk00ab364c;
+extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00960560
 extern i32 g_unk00960560;
@@ -1626,7 +1626,7 @@ extern i32 g_unk00960560;
 // FUNCTION: LEGOBATMAN 0x005ffe80
 void FUN_005ffe80() {
   Unk5ffa50Vtx vtx[3];
-  GameObject_s *obj = (GameObject_s *)g_unk00ab364c;
+  GameObject_s *obj = (GameObject_s *)Obj;
 
   for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++obj) {
     if (g_unk0096055c != -1 && obj->b9db == g_unk0096055c) {

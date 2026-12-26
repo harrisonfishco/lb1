@@ -9,7 +9,7 @@ extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00960528
-extern i32 g_unk00960528;
+extern i32 LEGOCONTEXT_SPECIALMOVE;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
@@ -21,8 +21,8 @@ void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index) {
     return;
   if (active != 0) {
     packet->scale = SeekLinearF(packet->scale, 1.0f, FRAMETIME * 3.0f);
-    if (packet->double_score_timer > 0.0f && g_unk00960528 != -1 &&
-        Player[player_index]->b9db != g_unk00960528) {
+    if (packet->double_score_timer > 0.0f && LEGOCONTEXT_SPECIALMOVE != -1 &&
+        Player[player_index]->b9db != LEGOCONTEXT_SPECIALMOVE) {
       packet->double_score_timer -= FRAMETIME;
       if (packet->double_score_timer <= 0.0f)
         packet->active = 1;

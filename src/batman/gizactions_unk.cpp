@@ -433,7 +433,7 @@ void SetGizActionDefs(GIZACTIONDEFN_s *defs);
 extern GIZACTIONDEFN_s g_gizActionDefs;
 
 struct Unk00487280Player;
-extern Unk00487280Player *Player[];
+extern GameObject_s *Player[8];
 struct Unk483f20ItemTable {
   char pad0[4];
   i32 count;
@@ -456,8 +456,12 @@ void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
   char *obj = FindPickupByName(WORLD, name);
   if (obj != 0) {
     char *pp[2];
-    pp[0] = Player[0] ? *(char **)((char *)Player[0] + 0x1144) : 0;
-    pp[1] = Player[1] ? *(char **)((char *)Player[1] + 0x1144) : 0;
+    pp[0] = ((Unk00487280Player *)Player[0])
+                ? *(char **)((char *)((Unk00487280Player *)Player[0]) + 0x1144)
+                : 0;
+    pp[1] = ((Unk00487280Player *)Player[1])
+                ? *(char **)((char *)((Unk00487280Player *)Player[1]) + 0x1144)
+                : 0;
     *(char **)(obj + 0x8c) = Unk_NextItem(*(char **)(obj + 0x8c));
     i32 n = g_itemTable->count;
     for (i32 k = 1; k < n; k++) {
@@ -1465,7 +1469,6 @@ struct Unk00487280Player {
   char padb70[0xb82 - 0xb70];
   u8 b82;
 };
-extern Unk00487280Player *Player[];
 
 #include "../nu2api/numath/nuvec.h"
 struct Unk004870b0Node {
@@ -1682,7 +1685,7 @@ i32 FUN_00487280() {
       !(((Unk00487280World *)WORLD)->cam->flags & 0x40)) {
     index = 0;
     while (!found && index < 2) {
-      Unk00487280Player *object = Player[index];
+      Unk00487280Player *object = (Unk00487280Player *)Player[index];
       if (object != 0 && (object->flags & 0x80) != 0 && object->b6c > 0.0f &&
           object->b64 != 0 && object->b82 == 0) {
         found = 1;
@@ -2567,7 +2570,7 @@ struct GizForceDebrisSys {
   } *entries; // 0x08
 };
 // GLOBAL: LEGOBATMAN 0x0095fd20
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 
 i32 qrand(void);
 i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
@@ -2818,7 +2821,7 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
         if (force->score != 0 && (force->flags & 0x200) == 0) {
           i32 hearts = ReleaseHearts();
           NuVecAdd(&position, &force->position, &force->v90);
-          NuVecRotateX(&direction, &g_unk0095fd20, force->s8c);
+          NuVecRotateX(&direction, &v010, force->s8c);
           NuVecRotateY(&direction, &direction, force->s8e);
           AddPickups(force->score, hearts, 0, 0, &position, &direction, 2.0f,
                      -1, force->f9c, 2000000.0f, NULL, 1, 0);

@@ -808,7 +808,8 @@ extern i32 SuperStory;
 // GLOBAL: LEGOBATMAN 0x00aca8fc
 extern PICKUPLEVELLIST_s *g_unk00aca8fc;
 // GLOBAL: LEGOBATMAN 0x00aca594
-extern u8 *g_unk00aca594;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
 
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -910,8 +911,9 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
       }
       if (GizmoPickupSys->type_d != -1 &&
           pickup->type_index == GizmoPickupSys->type_d) {
-        if (SuperStory != 0 || (g_unk00aca594 != NULL &&
-                                (g_unk00aca594[world->i124 * 12 + 7] & 1)))
+        if (SuperStory != 0 ||
+            (((u8 *)Game_AreaSave) != NULL &&
+             (((u8 *)Game_AreaSave)[world->i124 * 12 + 7] & 1)))
           pickup->state |= 0x100;
       }
     }

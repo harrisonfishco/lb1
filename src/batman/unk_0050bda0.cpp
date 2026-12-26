@@ -122,11 +122,11 @@ void *g_9cf3ec[3];
 // GLOBAL: LEGOBATMAN 0x009c9fc0
 extern void *g_9c9fc0;
 // GLOBAL: LEGOBATMAN 0x009c9fc4
-extern void *g_9c9fc4;
+extern void *g_unk009c9fc4;
 // GLOBAL: LEGOBATMAN 0x009c9fc8
 extern void *g_9c9fc8;
 // GLOBAL: LEGOBATMAN 0x009cb33c
-extern i32 g_9cb33c;
+extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x0093e144
 extern i32 force_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x009cedb8
@@ -204,14 +204,14 @@ void SlumsB_Init(WORLDINFO_s *world_) {
   NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef40,
                 "discorm_wall_off", 1);
   g_9c9fc0 = FUN_005cab70(world, "build_discoball");
-  g_9c9fc4 = FUN_005cab70(world, "build_column1");
+  g_unk009c9fc4 = FUN_005cab70(world, "build_column1");
   g_9c9fc8 = FUN_005cab70(world, "build_column2");
   i32 i;
   for (i = 0; i < 3; i++) {
     sprintf(buf, "disco_on_spin%d", i + 3);
     NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef1c[i], buf,
                   1);
-    if (g_9cb33c == 0) {
+    if (netclient == 0) {
       sprintf(buf, "disco_off%d", i + 1);
       g_9cf3ec[i] = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
                                     force_gizmotype_id, buf);
@@ -303,7 +303,7 @@ void SlumsB_Reset(WORLDINFO_s *world_) {
       (GIZAIMESSAGESYS_s *)gizaimessagesys, "DiscoComplete", 0.0f, 0);
   for (i = 0; i < 3; i++) {
     NuSpecialSetVisibility(&g_9cef1c[i], 0);
-    if (g_9cb33c == 0) {
+    if (netclient == 0) {
       GizmoSetVisibility((GIZMOSYS_s *)world->gizmo_sys, (GIZMO_s *)g_9cf3ec[i],
                          1, 0);
       if (g_9cf3ec[i] != 0 &&
@@ -569,7 +569,7 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
     break;
   case 0:
     if (IsByte71Two((Byte71View *)g_9c9fc0) &&
-        IsByte71Two((Byte71View *)g_9c9fc4) &&
+        IsByte71Two((Byte71View *)g_unk009c9fc4) &&
         IsByte71Two((Byte71View *)g_9c9fc8)) {
       if ((((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p1698 !=
                0 &&
@@ -995,8 +995,6 @@ struct Unk50de30Part {
 extern Unk50de30Part Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x009ca318
 extern nuhspecial_s g_unk009ca318;
-// GLOBAL: LEGOBATMAN 0x00ab056c
-extern nuvec_s g_unkab056c;
 extern f32 FRAMETIME;
 extern "C" void g_unk004028e7(PART_s *part);
 extern "C" void g_unk00402720(PART_s *part);
@@ -1008,7 +1006,7 @@ PART_s *AddPart(AddPartParams *part);
 // FUNCTION: LEGOBATMAN 0x0050de30
 static void FUN_0050de30(void *obj) {
   if (obj != 0 && WORLD->lev_objs[0xd3].active != 0) {
-    nuvec_s vel = g_unkab056c;
+    nuvec_s vel = v000;
     nuvec_s centre;
     Unk50de30Part part = Default_ADDPART;
     part.obj = obj;

@@ -70,7 +70,8 @@ struct PlayerObj005a2b30 {
   char pad0[0x112c];
   GAMEPAD_s *pad;
 };
-extern PlayerObj005a2b30 *Player[2];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 extern f32 FRAMETIME;
 extern f32 g_unk00a97b9c[2];
 extern f32 g_unk00a97b90[2];
@@ -92,9 +93,9 @@ f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
   i32 index;
   i32 current_delta;
   i32 previous_delta;
-  if (object == Player[0]) {
+  if (object == (PlayerObj005a2b30 *)Player[0]) {
     index = 0;
-  } else if (object == Player[1]) {
+  } else if (object == (PlayerObj005a2b30 *)Player[1]) {
     index = 1;
   } else {
     return 0.0f;

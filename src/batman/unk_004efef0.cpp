@@ -272,7 +272,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
 void FUN_0063e260(void *c, void *b, void *a);
 extern "C" nuvec_s ShadNorm;
 extern "C" f32 ShadRoofY;
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 extern f32 g_unk009ca98c;
 extern f32 g_unk00943e94;
 extern i16 g_unk009363bc;
@@ -303,7 +303,7 @@ static void FUN_004f0700(SIGNAL *s) {
   }
   s->f78 = 0.85f;
   s->f7c = 1.0f;
-  NuVecRotateZ(&s->v80, &g_unk0095fd20, s->ang6c);
+  NuVecRotateZ(&s->v80, &v010, s->ang6c);
   NuVecRotateX(&s->v80, &s->v80, s->ang6a);
   NuVecScale(&s->v90, &s->v80, 0.6f);
   NuVecAdd(&s->v90, &s->v90, &s->position);
@@ -388,7 +388,7 @@ struct Unk4f0a70Item {
   char padb0[0x3d8 - 0xb0];
 };
 
-#define UNK_4F0A70_PLAYER(j) ((Unk4f0a70Object *)g_unk00ab3960[j])
+#define UNK_4F0A70_PLAYER(j) ((Unk4f0a70Object *)Player[j])
 
 struct Unk4f0a70Object {
   char pad0[0x80];
@@ -403,7 +403,7 @@ struct Unk4f0a70Object {
   i16 id;
 };
 
-extern char *g_unk00ab3960[8];
+extern GameObject_s *Player[8];
 char *Unk_FindItemByIds(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x004f0a70
@@ -520,7 +520,6 @@ static void Signal_ResetAnim(SignalAnimView *signal) {
 }
 
 extern f32 FRAMETIME;
-extern char *g_unk00ab3960[8];
 i32 qrand(void);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -551,7 +550,7 @@ void Signals_LateUpdate(WORLDINFO_s *world) {
         if (s->b77_2) {
           i32 j = 0;
           do {
-            char *p = g_unk00ab3960[j];
+            char *p = (char *)Player[j];
             if (p != 0 && (*(u32 *)(p + 0x1fc) & 1) != 0 &&
                 (*(u32 *)(p + 0x1fc) & 0x1000) != 0) {
               char *q = s->item8c;
@@ -1225,9 +1224,10 @@ struct SignalObject {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca450
-extern u32 g_unk00aca450;
+extern u32 g_itemMask;
 // GLOBAL: LEGOBATMAN 0x0094176c
-extern SignalContextInfo *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 
 // FUNCTION: LEGOBATMAN 0x004f2340
 void Signal_MoveCode(char *world, SignalObject *object) {
@@ -1264,7 +1264,7 @@ void Signal_MoveCode(char *world, SignalObject *object) {
         object->capabilities |= object->suit->character_flags;
         for (i32 i = 0; i < ((SignalSuitTable *)g_unk00965a14)->count; i++) {
           if (object->suit == &((SignalSuitTable *)g_unk00965a14)->items[i]) {
-            g_unk00aca450 |= 1 << i;
+            g_itemMask |= 1 << i;
             break;
           }
         }
@@ -1304,7 +1304,8 @@ void Signal_MoveCode(char *world, SignalObject *object) {
         }
         if (object->context == 0x4c || object->context == 0x1f ||
             object->context == 0x2b || object->context == 0x4b ||
-            (CInfo[object->context].flags & 0x800) != 0) {
+            (((SignalContextInfo *)CInfo)[object->context].flags & 0x800) !=
+                0) {
           return;
         }
       }

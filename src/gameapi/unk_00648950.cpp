@@ -180,7 +180,7 @@ struct Unk00648d80Obj {
   i16 ids[10];
   u8 count;
 };
-extern Unk00648d80Area *ADataList;
+extern AREADATA_s *ADataList;
 
 struct EpLevelEntry {
   i16 name_id;
@@ -236,7 +236,8 @@ struct AreaSaveEntry00648de0 {
   u8 challenge_complete : 1;
   f32 time_trial_time;
 };
-extern AreaSaveEntry00648de0 *Game_AreaSave;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
 
 struct AreaList00648de0 {
   char pad0[4];
@@ -248,10 +249,10 @@ struct AreaList00648de0 {
 // FUNCTION: LEGOBATMAN 0x00648de0
 int Episode_CountOpenAreas(AreaList00648de0 *list, int *num_done) {
   int n = 0;
-  if (list && Game_AreaSave) {
+  if (list && ((AreaSaveEntry00648de0 *)Game_AreaSave)) {
     int i;
     for (i = 0; i < list->count; i++) {
-      if (Game_AreaSave[list->idx[i]].done) {
+      if (((AreaSaveEntry00648de0 *)Game_AreaSave)[list->idx[i]].done) {
         n++;
       }
     }
@@ -276,10 +277,10 @@ i32 FUN_00648e40(u8 mask, i32 *total) {
       (*total)++;
       AreaList00648de0 *l = (AreaList00648de0 *)&EDataList[i];
       i32 n = 0;
-      if (l && Game_AreaSave) {
+      if (l && ((AreaSaveEntry00648de0 *)Game_AreaSave)) {
         i32 j;
         for (j = 0; j < l->count; j++) {
-          if (Game_AreaSave[l->idx[j]].done) {
+          if (((AreaSaveEntry00648de0 *)Game_AreaSave)[l->idx[j]].done) {
             n++;
           }
         }
@@ -363,7 +364,7 @@ extern i32 EpCompleteCount;
 
 // FUNCTION: LEGOBATMAN 0x00648f60
 i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
-  AreaSaveEntry00648de0 *saves = Game_AreaSave;
+  AreaSaveEntry00648de0 *saves = (AreaSaveEntry00648de0 *)Game_AreaSave;
   i32 open = 0;
   EpCompleteCount = EpCompleteTotal = 0;
   EpMiniKitCount = EpMiniKitTotal = 0;
@@ -388,10 +389,10 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
     if (area_index != -1 && id != area_index) {
       continue;
     }
-    if ((ADataList[id].flags & 0x62) != 0) {
+    if ((((Unk00648d80Area *)ADataList)[id].flags & 0x62) != 0) {
       continue;
     }
-    if ((ADataList[id].flags & 0x100) != 0) {
+    if ((((Unk00648d80Area *)ADataList)[id].flags & 0x100) != 0) {
       if (EpisodeGoldBrickForSuperBonus != 0) {
         ++EpGoldBrickTotal;
         if (saves[i].done != 0) {
@@ -400,10 +401,11 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
       }
       continue;
     }
-    if ((ADataList[id].flags & 4) != 0) {
+    if ((((Unk00648d80Area *)ADataList)[id].flags & 4) != 0) {
       if (g_unk00ab0928 != 0) {
         ++EpGoldBrickTotal;
-        if (saves[id].time_trial_time < (f32)ADataList[id].time_trial_time) {
+        if (saves[id].time_trial_time <
+            (f32)((Unk00648d80Area *)ADataList)[id].time_trial_time) {
           ++EpGoldBrickCount;
         }
       }
@@ -424,7 +426,7 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
         ++EpGoldBrickCount;
       }
     }
-    if ((ADataList[id].flags & 0x10) == 0) {
+    if ((((Unk00648d80Area *)ADataList)[id].flags & 0x10) == 0) {
       continue;
     }
     if (g_unk00ab0914 != 0) {
@@ -628,7 +630,8 @@ void MenuUpdateGotoEpisodeArea(MENU_s *menu) {
 void MenuDrawGotoEpisodeArea(MENU_s *menu) {
   char text[0x80];
   for (i32 i = 0; i < EDataList[g_unk00ad11cc].level_count; i++) {
-    Unk00648d80Area *area = &ADataList[EDataList[g_unk00ad11cc].levels[i]];
+    Unk00648d80Area *area =
+        &((Unk00648d80Area *)ADataList)[EDataList[g_unk00ad11cc].levels[i]];
     NuSPrintf(text, "%i. %s", i + 1, area->name);
     if (area->flags & 0x4000) {
       NuStrCat(text, " ~2(Hero)");
@@ -642,7 +645,7 @@ void MenuDrawGotoEpisodeArea(MENU_s *menu) {
 // FUNCTION: LEGOBATMAN 0x006495f0
 void Unk_006495f0(MENU_s *menu) {
   if (menu->confirm != 0) {
-    i32 count = ADataList[g_unk00ad11d0].level_count;
+    i32 count = ((Unk00648d80Area *)ADataList)[g_unk00ad11d0].level_count;
     i32 row = menu->selected_row - menu->first_row;
     menu->last_row = (i16)(menu->first_row + count - 1);
     if (row > count - 1) {
@@ -656,8 +659,8 @@ void Unk_006495f0(MENU_s *menu) {
     }
     ChallengeMode = 0;
     FUN_0060f100(
-        (LEVELDATA *)&((
-            Unk006496c0Level *)LDataList)[ADataList[g_unk00ad11d0].levels[row]],
+        (LEVELDATA *)&((Unk006496c0Level *)LDataList)
+            [((Unk00648d80Area *)ADataList)[g_unk00ad11d0].levels[row]],
         -1, -1, 1);
   } else if (menu->cancel != 0) {
     BackupMenu();
@@ -667,10 +670,13 @@ void Unk_006495f0(MENU_s *menu) {
 // FUNCTION: LEGOBATMAN 0x006496c0
 void Unk_006496c0(MENU_s *menu) {
   char text[0x80];
-  for (i32 i = 0; i < ADataList[g_unk00ad11d0].level_count; i++) {
-    NuStrCpy(text,
-             ((Unk006496c0Level *)LDataList)[ADataList[g_unk00ad11d0].levels[i]]
-                 .name);
+  for (i32 i = 0; i < ((Unk00648d80Area *)ADataList)[g_unk00ad11d0].level_count;
+       i++) {
+    NuStrCpy(
+        text,
+        ((Unk006496c0Level *)
+             LDataList)[((Unk00648d80Area *)ADataList)[g_unk00ad11d0].levels[i]]
+            .name);
     GameDrawMenuEntry(menu, text);
   }
 }

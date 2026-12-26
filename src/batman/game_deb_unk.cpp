@@ -21,7 +21,7 @@ i32 LookupDebrisEffectPage(char *name, i32 page) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a28cb4
-extern i32 EDPP_MAX_TYPES;
+extern i32 debinf_count;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern debinftype **debtab;
 // GLOBAL: LEGOBATMAN 0x009eaec4
@@ -33,13 +33,13 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page) {
   if (name == NULL)
     return -1;
   if ((u8)page <= 7 && edpp_page_used[page] != 0) {
-    for (i32 i = 1; i < EDPP_MAX_TYPES; ++i) {
+    for (i32 i = 1; i < debinf_count; ++i) {
       if (debtab[i] != NULL && debtab[i]->page == (u8)page &&
           NuStrICmp(debtab[i]->name, name) == 0)
         return i;
     }
   }
-  for (i32 i = 1; i < EDPP_MAX_TYPES; ++i) {
+  for (i32 i = 1; i < debinf_count; ++i) {
     if (debtab[i] != NULL &&
         ((debtab[i]->page == 0 && edpp_page_used[0] != 0) ||
          (debtab[i]->page == 1 && edpp_page_used[1] != 0)) &&
@@ -63,7 +63,7 @@ nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
 void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
-extern NUGSCN *edanim_page_scene[8];
+extern NUGSCN_s *edanim_page_scene[8];
 
 NUVEC *edmainQueryLocVec(void);
 
@@ -595,9 +595,9 @@ void DebrisSetUserData(i32 handle, void *user_data) {
 extern f32 debris_thinning_level;
 
 // GLOBAL: LEGOBATMAN 0x00a28c68
-extern i32 g_unk_00a28c68;
+extern i32 DebrisCutSceneMode;
 // FUNCTION: LEGOBATMAN 0x00560b50
-void Unk_SetGlobal_00560b50(i32 v) { g_unk_00a28c68 = v; }
+void Unk_SetGlobal_00560b50(i32 v) { DebrisCutSceneMode = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -607,16 +607,16 @@ void DebrisSetThinningLevel(f32 level) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a28cd4
-extern i32 g_unk_00a28cd4;
+extern i32 forced_debris_thinning;
 
 // GLOBAL: LEGOBATMAN 0x0095dee8
-extern i32 g_unk0095dee8;
+extern i32 debris_detail_level;
 
 // FUNCTION: LEGOBATMAN 0x00560b90
-void Unk_00560b90(i32 value) { g_unk0095dee8 = value; }
+void Unk_00560b90(i32 value) { debris_detail_level = value; }
 
 // FUNCTION: LEGOBATMAN 0x00560ba0
-void Unk_SetGlobal_00560ba0(i32 v) { g_unk_00a28cd4 = v; }
+void Unk_SetGlobal_00560ba0(i32 v) { forced_debris_thinning = v; }
 
 // FUNCTION: LEGOBATMAN 0x00560bb0
 void Unk_00560bb0(void) {}
@@ -868,15 +868,15 @@ void edanimParticleCreate(NUVEC *position) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009f7a10
-extern i32 g_unk009f7a10[8];
+extern i32 edanim_page_on[8];
 
 // FUNCTION: LEGOBATMAN 0x00560c30
-extern "C" void edanimStopPage(i32 page) { g_unk009f7a10[page] = 0; }
+extern "C" void edanimStopPage(i32 page) { edanim_page_on[page] = 0; }
 
 // GLOBAL: LEGOBATMAN 0x00a28ab8
-extern i32 g_unk00a28ab8[8];
+extern i32 edanim_page_used[8];
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
-extern i32 g_unk00a0f8cc[8];
+struct NUGSCN_s;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga legoapi/render/core/gameliball.cpp
@@ -905,9 +905,7 @@ struct EdSlotAt561450 {
 };
 extern EdSlotAt561450 g_slots9f7aa0[64];
 // GLOBAL: LEGOBATMAN 0x00a0f878
-extern i32 g_unk00a0f878;
-// GLOBAL: LEGOBATMAN 0x00a28cec
-extern i32 g_unk00a28cec;
+extern i32 edanim_next_param;
 
 // FUNCTION: LEGOBATMAN 0x00561450
 void EdResetPages(void) {
@@ -917,39 +915,39 @@ void EdResetPages(void) {
     s->id = -1;
     s++;
   } while ((int)s < (int)&g_slots9f7aa0[64]);
-  g_unk00a0f878 = 0;
-  g_unk00a28cec = 0;
-  g_unk00a28ab8[0] = 0;
+  edanim_next_param = 0;
+  edanim_params_used = 0;
+  edanim_page_used[0] = 0;
   g_unk009f78a0[0] = -1;
-  g_unk009f7a10[0] = 0;
-  g_unk00a28ab8[1] = 0;
+  edanim_page_on[0] = 0;
+  edanim_page_used[1] = 0;
   g_unk009f78a0[1] = -1;
-  g_unk009f7a10[1] = 0;
-  g_unk00a28ab8[2] = 0;
+  edanim_page_on[1] = 0;
+  edanim_page_used[2] = 0;
   g_unk009f78a0[2] = -1;
-  g_unk009f7a10[2] = 0;
-  g_unk00a28ab8[3] = 0;
+  edanim_page_on[2] = 0;
+  edanim_page_used[3] = 0;
   g_unk009f78a0[3] = -1;
-  g_unk009f7a10[3] = 0;
-  g_unk00a28ab8[4] = 0;
+  edanim_page_on[3] = 0;
+  edanim_page_used[4] = 0;
   g_unk009f78a0[4] = -1;
-  g_unk009f7a10[4] = 0;
-  g_unk00a28ab8[5] = 0;
+  edanim_page_on[4] = 0;
+  edanim_page_used[5] = 0;
   g_unk009f78a0[5] = -1;
-  g_unk009f7a10[5] = 0;
-  g_unk00a28ab8[6] = 0;
+  edanim_page_on[5] = 0;
+  edanim_page_used[6] = 0;
   g_unk009f78a0[6] = -1;
-  g_unk009f7a10[6] = 0;
-  g_unk00a28ab8[7] = 0;
+  edanim_page_on[6] = 0;
+  edanim_page_used[7] = 0;
   g_unk009f78a0[7] = -1;
-  g_unk009f7a10[7] = 0;
+  edanim_page_on[7] = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00561500
 extern "C" void edanimStartPage(i32 page) {
-  if (g_unk00a28ab8[page] != 0 && g_unk00a0f8cc[page] != 0 &&
-      g_unk009f7a10[page] == 0) {
-    g_unk009f7a10[page] = 1;
+  if (edanim_page_used[page] != 0 && ((i32 *)edanim_page_scene)[page] != 0 &&
+      edanim_page_on[page] == 0) {
+    edanim_page_on[page] = 1;
   }
 }
 

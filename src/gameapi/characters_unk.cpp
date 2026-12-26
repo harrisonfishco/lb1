@@ -409,7 +409,7 @@ extern NUGSCN *IconThingsScene;
 // GLOBAL: LEGOBATMAN 0x00acb844
 extern i32 g_unk00acb844;
 // GLOBAL: LEGOBATMAN 0x00963cc8
-extern i32 g_unk00963cc8;
+extern i32 drawcharicon_i_panel;
 // GLOBAL: LEGOBATMAN 0x009631b4
 extern i32 g_unk009631b4;
 // GLOBAL: LEGOBATMAN 0x009631b8
@@ -431,7 +431,7 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
   world = (IconDrawWorld *)WorldInfo_CurrentlyActive();
   saved = g_unk00acb844;
   g_unk00acb844 = 0;
-  g_unk00963cc8 = -1;
+  drawcharicon_i_panel = -1;
   if (IconObjTabList == 0 || world == 0)
     return;
   if (special_index != -1) {

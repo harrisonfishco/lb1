@@ -444,9 +444,11 @@ void GizObstacle_StopLooping(GIZOBSTACLE *obstacle, i32 looping) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0094176c
-extern char *g_unk0094176c;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern char *g_unk00ab364c;
+struct GameObject_s;
+extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x00960e50
@@ -575,7 +577,7 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
         }
       }
     }
-    char *o = g_unk00ab364c;
+    char *o = (char *)Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o += 0x1648) {
       u32 b = *(u32 *)(o + 0x1fc);
       if (!(b & 1) || !(b & 0x1000) || *(u8 *)(o + 0x257) != 0) {
@@ -602,7 +604,7 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
       if ((d & 0x20) && !(b & 0x80)) {
         continue;
       }
-      if (*(u64 *)(g_unk0094176c + (*(i8 *)(o + 0x9db) << 4) + 8) & 0x8000) {
+      if (*(u64 *)(((char *)CInfo) + (*(i8 *)(o + 0x9db) << 4) + 8) & 0x8000) {
         continue;
       }
       if ((d & 0x400) && *(i32 *)(o + 0x1158) == 0) {
@@ -832,9 +834,9 @@ void GizObstacle_ShakeUnk005b8370(void) {
 // GLOBAL: LEGOBATMAN 0x0095ff68
 extern void (*GizObstacleUpdateFns[])(GIZOBSTACLE *obstacle);
 // GLOBAL: LEGOBATMAN 0x0095fd20
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 // GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 g_unk00a9602c;
+extern u32 PickupFlickerFrame;
 extern i32 obstacle_gizmotype_id;
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
@@ -966,7 +968,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
             nuvec_s position;
             nuvec_s direction;
             NuVecAdd(&position, &obstacle->v28, &obstacle->va4);
-            NuVecRotateX(&direction, &g_unk0095fd20, (u16)obstacle->sb4);
+            NuVecRotateX(&direction, &v010, (u16)obstacle->sb4);
             NuVecRotateY(&direction, &direction, (u16)obstacle->sb6);
             AddPickups((u16)obstacle->sbe, 0, 0, 0, &position, &direction, 2.0f,
                        -1, obstacle->fb0, 2000000.0f, NULL, 1, 0);
@@ -996,7 +998,8 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
               GameAnimSet_SetVisibility(obstacle->parts, 0);
             }
           } else {
-            GameAnimSet_SetVisibility(obstacle->parts, g_unk00a9602c % 6 < 3);
+            GameAnimSet_SetVisibility(obstacle->parts,
+                                      PickupFlickerFrame % 6 < 3);
           }
         }
       }

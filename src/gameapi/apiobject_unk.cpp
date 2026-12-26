@@ -967,7 +967,7 @@ struct DEBRISTYPE_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a28cb4
-extern i32 EDPP_MAX_TYPES;
+extern i32 debinf_count;
 
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRISTYPE_s **debtab;
@@ -998,7 +998,7 @@ APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
         sys->entries[i].effect =
             LookupDebrisEffectPage(sys->entries[i].name, page);
       }
-      for (i32 j = 1; i < sys->capacity && j < EDPP_MAX_TYPES; j++) {
+      for (i32 j = 1; i < sys->capacity && j < debinf_count; j++) {
         sys->entries[i].effect = -1;
         if (debtab[j] != 0) {
           NuStrCpy(sys->entries[i].name, debtab[j]->name);
@@ -1081,7 +1081,7 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, nuvec_s *position,
                                      numtx_s *orientation, numtx_s *matrix);
 
 // GLOBAL: LEGOBATMAN 0x00ad3b60
-extern nuvec_s nuvec_zero;
+extern nuvec_s APIObjectZeroMomentumPC;
 
 // FUNCTION: LEGOBATMAN 0x00598130
 i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
@@ -1092,8 +1092,8 @@ i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
     NuMtxSetRotationX(&orientation, 0x4000);
     NuMtxMulR(&orientation, &orientation, matrix);
     AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position,
-                                    &nuvec_zero, count, &orientation,
-                                    &numtx_identity);
+                                    &APIObjectZeroMomentumPC, count,
+                                    &orientation, &numtx_identity);
     return 1;
   }
   return 0;
@@ -1666,14 +1666,14 @@ struct Unk5990d0Tab {
   void **b;
   void **c;
 };
-extern i32 DAT_00a9475c;
+extern i32 g_unk00a9475c;
 extern char DAT_00869030[];
 
 // FUNCTION: LEGOBATMAN 0x005990d0
 static void FUN_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
                          Unk5990d0Entry *e, i32 flag, i32 tag, char *str2) {
   char buf[0x60];
-  if (DAT_00a9475c == 0)
+  if (g_unk00a9475c == 0)
     return;
   u32 f = e->flags;
   if (flag != 0) {

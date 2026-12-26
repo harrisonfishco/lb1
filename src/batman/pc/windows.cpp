@@ -149,7 +149,7 @@ extern "C" __declspec(noinline) void FUN_00527f00(void) {
 
 extern void *g_hinst_00ad31c0;
 extern i32 g_ncmdshow_00ad31c8;
-extern void *g_0094d3f4;
+extern void *g_unk0094d3f4;
 extern char g_009d11a0[];
 extern "C" void SetAccessibility(u8 restore);
 extern void NuPCProcessCommandLineArguments(char *);
@@ -180,7 +180,7 @@ extern "C" i32 __stdcall FUN_00527f80(void *hinst, void *prev, char *cmdline,
   NuPCProcessCommandLineArguments(cmdline);
   if ((u8)PcPlatformPolicy(1)) {
     g_fn_02a17904(g_fn_02a17908(1));
-    FUN_00401668(g_0094d3f4, g_009d11a0);
+    FUN_00401668(g_unk0094d3f4, g_009d11a0);
   }
   FUN_00527f00();
   return 0;

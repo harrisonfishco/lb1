@@ -71,19 +71,21 @@ u32 PC_DEVICE_BACKEND::GetAspectMode() {
 // GLOBAL: LEGOBATMAN 0x0093547c
 extern i32 g_unk0093547c;
 // GLOBAL: LEGOBATMAN 0x00a958a0
-extern VARIPTR g_unk00a958a0;
+union variptr_u;
+extern variptr_u permbuffer_base;
 // GLOBAL: LEGOBATMAN 0x00a9589c
 VARIPTR g_unk00a9589c;
 // GLOBAL: LEGOBATMAN 0x00a958d8
-extern VARIPTR g_unk00a958d8;
+extern variptr_u superbuffer_end;
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 // from saga-pc legogame/pcbatman.cpp
 // FUNCTION: LEGOBATMAN 0x004087e0
 void FUN_004087e0(void) {
-  g_unk00a958a0.void_ptr = NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
-  g_unk00a958d8.addr = g_unk00a958a0.addr + (u32)g_unk0093547c;
-  g_unk00a9589c = g_unk00a958a0;
+  permbuffer_base.void_ptr =
+      NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
+  superbuffer_end.addr = permbuffer_base.addr + (u32)g_unk0093547c;
+  g_unk00a9589c = permbuffer_base;
 }
 
 // FUNCTION: LEGOBATMAN 0x00408820
@@ -170,9 +172,10 @@ f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
 void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
                   const char *icon, const char *title, i32 flags);
 
-extern VARIPTR g_unk00a958a8;
+extern variptr_u permbuffer_end;
 extern char g_unk009be490[];
-extern i32 *g_unk00a96384;
+struct FRAME_PAD;
+extern FRAME_PAD **Game_NuPad;
 extern i32 g_unk00a97b88[];
 extern char g_unk008511c0[];
 i32 g_unk009be48c;
@@ -188,7 +191,8 @@ extern i32 g_unk009d0efc;
 extern Unk408900Game *g_unk009c59cc;
 extern char *g_unk00940ef4;
 extern char g_unk00940ef8[];
-extern NUCAMERA *g_unk00a96128;
+struct nucamera_s;
+extern nucamera_s *pNuCam;
 extern i32 g_unk00a95fe8;
 i32 g_unk00a95fb4;
 i32 g_unk00a95fb8;
@@ -196,14 +200,15 @@ i32 g_unk00a95fbc;
 
 // FUNCTION: LEGOBATMAN 0x00408900
 extern "C" void InitOnce(i32 argc, char **argv) {
-  g_unk00a958a0.void_ptr = NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
-  g_unk00a958d8.addr = g_unk00a958a0.addr + (u32)g_unk0093547c;
-  g_unk00a9589c = g_unk00a958a0;
+  permbuffer_base.void_ptr =
+      NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
+  superbuffer_end.addr = permbuffer_base.addr + (u32)g_unk0093547c;
+  g_unk00a9589c = permbuffer_base;
   InitGameBeforeConfig();
   NuFileSetAppDirectory(g_unk009be490);
   NuFileSetAppDirectory(g_unk009be490);
   Unk_006f11e0(1.0f, 0.5f, 0);
-  g_unk00a96384 = g_unk00a97b88;
+  Game_NuPad = (FRAME_PAD **)(g_unk00a97b88);
   i16 first[] = {0x1e, 0x20, 0x11, 0x1f, -1,   -1,   -1,   -1, -1,
                  -1,   0x1d, 0x39, 0x25, 0x24, 0x16, 0x23, -1, -1,
                  -1,   0x1c, -1,   -1,   -1,   -1,   -1};
@@ -214,13 +219,14 @@ extern "C" void InitOnce(i32 argc, char **argv) {
                 23, 4, 5, 6, 7,  8,  10, 11, 9,  -1};
   InitPadDescriptors((const u16 *)first, NULL, (const u16 *)third, NULL, order);
 
-  NuInitHardware(&g_unk00a958a0, &g_unk00a958d8, 4, g_unk009be59c, 0x18,
+  NuInitHardware(&permbuffer_base, &superbuffer_end, 4, g_unk009be59c, 0x18,
                  &g_unk0093555c, 7, 6, g_unk0093546c, 7, g_unk009be5a0, 0x19,
                  "game.dat", 8, &__ImageBase, 0x12, g_unk00a96070 ? 8 : 0, 0x21,
                  0x200, g_unk00a96070 ? 0x100 : 0xe0, 0x1a, 0x602, 0x15, 1, 5,
                  &g_unk009be594, g_unk00a28b4c ? 0x1c : 0xa, 0, 0x640, 0, 0,
-                 0xb, 5, 0x1fff, 0xe, g_unk00a96384, 0xf, g_unk00a96384 + 1,
-                 0x2e, g_unk008511c0, 0x2d, g_unk008511c0, 0x2f,
+                 0xb, 5, 0x1fff, 0xe, (i32 *)Game_NuPad, 0xf,
+                 ((i32 *)Game_NuPad) + 1, 0x2e, g_unk008511c0, 0x2d,
+                 g_unk008511c0, 0x2f,
                  "Warner Bros Interactive Entertainment\\LEGOBatman", 0x30,
                  "Warner Bros. Interactive Entertainment", 0x31, "LEGO Batman",
                  0x35, g_unk009be48c, 0x33, 0, 0x48, 1, 0x49, 1, 0x4b, 1, 0x4d,
@@ -235,7 +241,7 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   }
   g_unk009c59cc->options_save.widescreen = (m != 0);
   NuTimeBarInit();
-  g_unk00a96128 = NuCameraCreate();
+  pNuCam = (nucamera_s *)(NuCameraCreate());
   InitPanel(g_unk009c59cc->options_save.widescreen);
   g_unk00a95fe8 = NuTimeBarCreateSet(NULL);
   g_unk00a95fb4 = NuTimeBarCreateSet(NULL);
@@ -248,7 +254,7 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   g_unk009c59cc->options_save.music_enabled = (g_PCSettings.music_enabled != 0);
   SetSfxVolumeFromOptions0059f430(&g_unk009c59cc->options_save);
   SetMusicVolumeFromOptions0059f3c0(&g_unk009c59cc->options_save);
-  saveloadInit(&g_unk00a958a0, g_unk00a958a8, 0x7e18, g_unk009cabdc,
+  saveloadInit(&permbuffer_base, permbuffer_end, 0x7e18, g_unk009cabdc,
                g_unk00940ef4, g_unk00940ef8, 4);
 }
 
@@ -628,7 +634,8 @@ void NuQFntPrintW(VUFNT *font, u16 *text);
 f32 NuQFntHeight(VUFNT *font);
 
 // GLOBAL: LEGOBATMAN 0x00aca554
-extern TextCrawlArea *ADataList;
+struct AREADATA_s;
+extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern TextCrawlEpisode *EDataList;
 // GLOBAL: LEGOBATMAN 0x00ad1178
@@ -681,7 +688,7 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
     return;
   }
   if (TextCrawlCurrent->area != -1) {
-    area = &ADataList[TextCrawlCurrent->area];
+    area = &((TextCrawlArea *)ADataList)[TextCrawlCurrent->area];
     body_text_id = area->text_id;
     episode_index = area->episode_index;
     area_index = area->area_index;
@@ -902,7 +909,7 @@ void MenuUpdateViewTextStrings(MENU_s *menu) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e3cc
-extern f32 g_unk0099e3cc;
+extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3dc
 extern f32 dme_sx;
 // GLOBAL: LEGOBATMAN 0x0099e3e0
@@ -958,7 +965,7 @@ void MenuDrawViewTextStrings(MENU_s *menu) {
   char text[2048];
   i32 i;
   menu->item_scale = 2.0f;
-  menu->centre_offset = g_unk0099e3cc * 2.0f;
+  menu->centre_offset = MENUDY * 2.0f;
   menu->draw_x = -0.75f;
   menu->draw_y = (f32)-menu->selected_row * menu->centre_offset;
   for (i = 0; i < Text_MaxStrings_Overall; ++i) {
@@ -1311,12 +1318,13 @@ extern i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a9607c
 f32 g_unk00a9607c;
 
-extern i32 g_unk00ab093c;
-extern i32 g_unk00a97d30;
+extern i32 Paused;
+extern i32 screendump;
 extern TIMER PauseTimer;
 extern u8 LevelTimer[];
-extern TIMER JoinInTimer;
-extern i32 g_unk00acb714;
+struct TIMER_s;
+extern TIMER_s JoinInTimer;
+extern i32 CUTSTOPGAME;
 extern i32 g_unk00a97d34;
 extern GameObject_s *Player[8];
 extern f32 g_unk00a95fa4;
@@ -1325,7 +1333,8 @@ extern i32 BonusWinner;
 extern TIMER SuperStoryTimer;
 extern i32 ChallengeMode;
 extern TIMER ChallengeTimer;
-extern u8 *g_unk00aca594;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
 extern u8 *MissionSys;
 extern i32 netclient;
 extern f32 DoubleScoreTime;
@@ -1366,8 +1375,8 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
   }
   g_unk00acb07c = SeekLinearF(g_unk00acb07c, target, FRAMETIME + FRAMETIME);
 
-  if (g_unk00ab093c != 0) {
-    if (g_unk00a97d30 == 0) {
+  if (Paused != 0) {
+    if (screendump == 0) {
       UpdateTimer(&PauseTimer);
       if (g_unk00aca83c < 0.5f)
         g_unk00aca83c = 0.5f;
@@ -1380,7 +1389,7 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
     UpdateTimer((TIMER *)LevelTimer);
     UpdateTimer((TIMER *)&g_unk00a96040);
     UpdateTimer(&JoinInTimer);
-    if (g_unk00acb714 != 0) {
+    if (CUTSTOPGAME != 0) {
       DoubleScoreTime = 0.0f;
     } else {
       if (world->current_level != 0 && (world->current_level->flags & 2) != 0 &&
@@ -1397,9 +1406,10 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
         if (world->area != 0 && (world->area->flags & 0x10) != 0) {
           if (ChallengeMode == 1) {
             UpdateTimer(&ChallengeTimer);
-            if (g_unk00aca594 != 0 &&
+            if (((u8 *)Game_AreaSave) != 0 &&
                 ChallengeTimer.time_elapsed >=
-                    ((GameTimingAreaSave *)g_unk00aca594)[world->area_index]
+                    ((GameTimingAreaSave *)((
+                        u8 *)Game_AreaSave))[world->area_index]
                         .challenge_time)
               EndChallenge(3, 1);
           } else if (Mission_CurrentState(0) == 1) {

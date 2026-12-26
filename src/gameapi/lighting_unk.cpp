@@ -213,7 +213,7 @@ void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1,
   LightingSetAmbientLight(ambient);
 }
 
-extern NUVEC APIObjectZeroMomentumPC;
+extern nuvec_s APIObjectZeroMomentumPC;
 
 extern NUVEC LightingUnitDirection;
 
@@ -300,7 +300,7 @@ void SetLevelLights(void *set, f32 scale) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009657e8
-extern NUVEC PanelLightingColours[3];
+extern nuvec_s PanelLightingColours[3];
 // GLOBAL: LEGOBATMAN 0x0096580c
 extern NUVEC g_unk0096580c;
 // GLOBAL: LEGOBATMAN 0x00965818
@@ -308,7 +308,7 @@ extern NUVEC g_unk00965818;
 // GLOBAL: LEGOBATMAN 0x00965824
 extern NUVEC g_unk00965824;
 // GLOBAL: LEGOBATMAN 0x00965830
-extern NUVEC PanelLightingAmbient;
+extern nuvec_s PanelLightingAmbient;
 // GLOBAL: LEGOBATMAN 0x00965854
 extern NUVEC g_unk00965854;
 // GLOBAL: LEGOBATMAN 0x029f1bdc
@@ -440,7 +440,8 @@ struct ShadowObjView {
   ShadowModeView *info;
 };
 
-extern void *Player[];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 struct Unk63f480Player {
   char pad0[0x1fc];
   u32 flags;
@@ -448,7 +449,6 @@ struct Unk63f480Player {
   nuvec_s pos;
   f32 f808;
 };
-extern nuvec_s nuvec_zero;
 
 extern i32 SetUnk0095e230(i32 value);
 void FUN_0058c440(char *obj);
@@ -812,15 +812,15 @@ extern u8 g_unk00ad7556;
 // GLOBAL: LEGOBATMAN 0x00ad7558
 extern i32 g_unk00ad7558;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00ad0bc8
 extern i32 g_unk00ad0bc8;
 // GLOBAL: LEGOBATMAN 0x00ad0bd4
 f32 g_unk00ad0bd4;
 // GLOBAL: LEGOBATMAN 0x00a97c40
-extern f32 g_unk00a97c40;
+extern f32 dof_fstop;
 // GLOBAL: LEGOBATMAN 0x009c5828
-extern i32 g_unk009c5828;
+extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x029f3d60
 extern f32 g_unk029f3d60;
 // GLOBAL: LEGOBATMAN 0x00965924
@@ -853,12 +853,12 @@ void FUN_0063f0f0(void) {
   }
   blk.f5 = (g_unk00acb71c == 0);
   if (g_unk00ad7555 == 0 && g_unk00ad7558 <= 0) {
-    if (Players_AveragePos(&pos, 0) != 0 || g_unk009cabf4 != 0) {
+    if (Players_AveragePos(&pos, 0) != 0 || editor_active != 0) {
       if (g_unk00ad0bc8 != 0) {
-        g_unk00ad0bd4 = g_unk00a97c40;
+        g_unk00ad0bd4 = dof_fstop;
         g_unk00ad0bc8 = 0;
       }
-      target = g_unk009c5828 != 0 ? 23.0f : g_unk00a97c40;
+      target = MiniCutCam != 0 ? 23.0f : dof_fstop;
       g_unk00ad0bd4 = (target - g_unk00ad0bd4) * 0.00390625 + g_unk00ad0bd4;
       if (g_unk00ad0bd4 > 0.0f && g_unk00ad0bd4 < g_unk0086e14c) {
         blk.f3 = NuVecDist((nuvec_s *)((char *)g_unk0095f624 + 0x11c), &pos, 0);
@@ -915,10 +915,11 @@ void FUN_0063f340(void) {
 
 // FUNCTION: LEGOBATMAN 0x0063f480
 static i32 FUN_0063f480(nuvec_s *out, f32 *min_val) {
-  *out = nuvec_zero;
+  *out = APIObjectZeroMomentumPC;
   *min_val = -1.0f;
   i32 n = 0;
-  for (void **pp = Player; (i32)pp < (i32)(Player + 2); pp++) {
+  for (void **pp = (void **)Player; (i32)pp < (i32)(((void **)Player) + 2);
+       pp++) {
     if (*pp != 0 && (((Unk63f480Player *)*pp)->flags & 0x80) != 0) {
       NuVecAdd(out, out, &((Unk63f480Player *)*pp)->pos);
       f32 v = (*min_val > ((Unk63f480Player *)*pp)->f808)
@@ -991,7 +992,7 @@ extern f32 g_unk00965948;
 // GLOBAL: LEGOBATMAN 0x0096594c
 extern f32 g_unk0096594c;
 // GLOBAL: LEGOBATMAN 0x00a96128
-extern void *g_unk00a96128;
+extern nucamera_s *pNuCam;
 // GLOBAL: LEGOBATMAN 0x00ad0bd0
 i32 g_unk00ad0bd0;
 
@@ -1073,13 +1074,13 @@ void SetShadowLight(void) {
     view_direction.z = forward_z;
     view_direction.w = 1.0f;
     camera_position = *(nuvec_s *)(game_cam + 0xe8);
-    camera = g_unk00a96128;
+    camera = (void *)pNuCam;
   } else {
     NuVecSub((nuvec_s *)&view_direction,
              (nuvec_s *)((char *)g_unk0095f624 + 0x128),
              (nuvec_s *)((char *)g_unk0095f624 + 0x11c));
     camera_position = *(nuvec_s *)((char *)g_unk0095f624 + 0x11c);
-    camera = g_unk00a96128;
+    camera = (void *)pNuCam;
   }
   NuVecNorm((nuvec_s *)&view_direction, (nuvec_s *)&view_direction);
   view_direction.w = 1.0f;
@@ -1090,7 +1091,7 @@ void SetShadowLight(void) {
   NuPowCached(weight32, g_unk00965940);
   f32 splits[3];
   if (g_unk00acb71c != 0) {
-    splits[0] = *(f32 *)((char *)g_unk00a96128 + 0x4c);
+    splits[0] = *(f32 *)((char *)((void *)pNuCam) + 0x4c);
     splits[1] = SHADOW_WORLD->shadow_editor->distance20;
   } else {
     splits[0] = g_unk0096593c;
@@ -1859,15 +1860,14 @@ struct UnkWorldPage2 {
   char pad1[7];
   i32 startPage;
 };
-extern i32 g_unk009665ec;
 void FUN_005818d0(i32 v);
 void SetUnk00a28cd0(i32 v);
 extern "C" void edanimStartPage(i32 page);
 
 // FUNCTION: LEGOBATMAN 0x006424c0
 void FUN_006424c0(UnkWorldPage2 *w) {
-  if (g_unk009665ec != -1) {
-    FUN_005818d0(g_unk009665ec);
+  if (DEBPAGE_AREA != -1) {
+    FUN_005818d0(DEBPAGE_AREA);
   }
   if (*(i32 *)&w->page != -1) {
     FUN_005818d0(w->page);
@@ -1898,8 +1898,8 @@ void FUN_00642510(UnkWorldPage2 *w) {
   if (g_unk009665e4 != -1) {
     edppStopPage(g_unk009665e4);
   }
-  if (g_unk009665ec != -1) {
-    edppStopPage(g_unk009665ec);
+  if (DEBPAGE_AREA != -1) {
+    edppStopPage(DEBPAGE_AREA);
   }
   DebFreeAllCreatedEffects();
 }
@@ -2400,8 +2400,8 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
     } while (i < n);
   }
   if (Player[0] != 0 && Player[1] != 0 &&
-      ((void *)obj == Player[0] || (void *)obj == Player[1])) {
-    void *o = Player[OF(obj, i8, 0x24c) == 0];
+      ((void *)obj == Player[0] || (void *)obj == (void *)Player[1])) {
+    void *o = (void *)Player[OF(obj, i8, 0x24c) == 0];
     if (OF(o, i8, 0x9db) == LEGOCONTEXT_SUPERCARRY) {
       e = OF(o, char *, 0x9bc);
       if ((OF(e, u8, 0xa8) & 2) != 0) {

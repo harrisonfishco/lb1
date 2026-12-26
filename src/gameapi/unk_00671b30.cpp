@@ -400,7 +400,8 @@ struct Unk6723e0Player {
   u32 flags1fc;
   u32 Bit7() const { return (flags1fc >> 7) & 1; }
 };
-extern Unk6723e0Player *Player[2];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 
 struct Unk6723e0View {
   char pad0[0x7c];
@@ -410,13 +411,13 @@ struct Unk6723e0View {
 
 // FUNCTION: LEGOBATMAN 0x006723e0
 i32 Unk6723e0View::Select(i32 arg) {
-  u32 p1 = Player[0]->Bit7();
-  Unk6723e0Player *q = Player[1];
+  u32 p1 = ((Unk6723e0Player *)Player[0])->Bit7();
+  Unk6723e0Player *q = (Unk6723e0Player *)Player[1];
 
   if (p1 && (q->flags1fc & 0x80)) {
     return arg;
   }
-  if (Player[0]->Bit7()) {
+  if (((Unk6723e0Player *)Player[0])->Bit7()) {
     if (f7c && arg == 1) {
       return 0;
     }
@@ -424,7 +425,7 @@ i32 Unk6723e0View::Select(i32 arg) {
       return 0;
     }
   }
-  if (Player[1]->Bit7()) {
+  if (((Unk6723e0Player *)Player[1])->Bit7()) {
     if (f7c && arg == 0) {
       return 1;
     }
@@ -744,7 +745,8 @@ static __declspec(noinline) i32 FUN_00672b50(i32 index) {
 // in this file.
 i32 Unk_InlineUser_00672b50(i32 *p) { return FUN_00672b50(p[0]); }
 
-extern char *Game_AreaSave;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
 i32 AllMiniKitsDone(char *p, u32 mask);
 i32 Game_100PercentComplete();
 
@@ -804,10 +806,10 @@ i32 Unk672b80View::Exists(i32 a, i32 b) {
 
 // FUNCTION: LEGOBATMAN 0x00672c00
 i32 Cls00672d90::Check(Unk672c00View *p) {
-  if (p->mode28 == 1 && !AllMiniKitsDone(Game_AreaSave, 0x4000)) {
+  if (p->mode28 == 1 && !AllMiniKitsDone((char *)Game_AreaSave, 0x4000)) {
     return 0;
   }
-  if (p->mode28 == 2 && !AllMiniKitsDone(Game_AreaSave, 0x8000)) {
+  if (p->mode28 == 2 && !AllMiniKitsDone((char *)Game_AreaSave, 0x8000)) {
     return 0;
   }
   if ((p->flags12 & 0x180) && !Game_100PercentComplete()) {
@@ -1159,7 +1161,7 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
   } else {
     slots[a].timer = g_unk0086ed4c;
   }
-  NewPlayerCharacter(Player[idx], slots[a].f190,
+  NewPlayerCharacter((Unk6723e0Player *)Player[idx], slots[a].f190,
                      ((Pl00673130 *)Player[idx])->f15b0, 0);
   ((Pl00673130 *)Player[idx])->pos = slots[a].v1a0;
   ((Pl00673130 *)Player[idx])->a58 = slots[a].f1b0;
@@ -1283,9 +1285,9 @@ struct GameObject_s;
 char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
                       i32 use_file_name);
 i32 NuVideoGetAspect(void);
-extern f32 g_unk00943814;
-extern f32 g_unk00943808;
-extern f32 g_unk00943810;
+extern f32 ICONX;
+extern f32 STATSPOSY;
+extern f32 MissionPlayerIconSize;
 extern char *g_unk00936e70;
 extern i32 g_unk009631a8;
 extern i32 g_unk00ad6974;
@@ -1308,10 +1310,10 @@ struct Cls00673610 {
 
 // FUNCTION: LEGOBATMAN 0x00673610
 void Cls00673610::MenuDrawNames() {
-  static f32 sx = g_unk00943814 - 0.1f;
-  static f32 sy = -g_unk00943808;
-  static f32 sx2 = g_unk00943814;
-  static f32 sy2 = -g_unk00943808;
+  static f32 sx = ICONX - 0.1f;
+  static f32 sy = -STATSPOSY;
+  static f32 sx2 = ICONX;
+  static f32 sy2 = -STATSPOSY;
   f32 scale = 0.5f;
   static f32 sc = scale * 0.75f;
   i32 red[2] = {0, 0x7f};
@@ -1385,7 +1387,8 @@ void Cls00673610::MenuDrawNames() {
     }
     f32 alpha = (1.0f - f18[pl]) * f28;
     DrawPanel3DObject(
-        px, sy2, 1.0f, g_unk00943810, g_unk00943810, g_unk00943810, 0, 0, 0,
+        px, sy2, 1.0f, MissionPlayerIconSize, MissionPlayerIconSize,
+        MissionPlayerIconSize, 0, 0, 0,
         (nuhspecial_s *)((void *)(g_unk009631a8 * 0x10 +
                                   *(i32 *)(((char *)WORLD) + 0x2b04))),
         0, alpha);
@@ -1395,7 +1398,8 @@ void Cls00673610::MenuDrawNames() {
         sel++;
       }
       DrawPanel3DObject(
-          px, sy2, 1.0f, g_unk00943810, g_unk00943810, g_unk00943810, 0, 0, 0,
+          px, sy2, 1.0f, MissionPlayerIconSize, MissionPlayerIconSize,
+          MissionPlayerIconSize, 0, 0, 0,
           (nuhspecial_s *)((void *)(sel * 0x10 +
                                     *(i32 *)(((char *)WORLD) + 0x2b04))),
           0, alpha);
@@ -1547,7 +1551,10 @@ void Cls00674010::Fn(i32 i) {
     FUN_00672490(0, 0xd);
     FUN_00672490(1, 0xd);
     GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
-    NewBuzzFrames((nupad_s *)(**(void ***)((char *)Player[i] + 0x112c)), 1, 0);
+    NewBuzzFrames(
+        (nupad_s *)(**(void ***)((char *)((Unk6723e0Player *)Player[i]) +
+                                 0x112c)),
+        1, 0);
     break;
   case 14:
     fc8[i] = 1;
@@ -1677,7 +1684,7 @@ void Cls00674230::Fn(i32 i, i32 d) {
   GameAudio_PlaySfx(0x42, (nuvec_s *)&g_unk00acae30[i], 0, 0);
 }
 
-extern f32 g_unk00ad29f4[8];
+extern f32 HubBlipL[8];
 extern u32 g_unk0095f72c;
 extern u32 g_unk0095f740;
 extern u32 g_unk0095f744;
@@ -1711,14 +1718,14 @@ static __inline i32 Unk_Slot00674420(i32 k, i32 solo) {
 // FUNCTION: LEGOBATMAN 0x00674420
 void Cls00674420::Fn() {
   u32 held = g_unk0095f72c;
-  g_unk00ad29f4[7] = 0.0f;
-  g_unk00ad29f4[6] = 0.0f;
-  g_unk00ad29f4[5] = 0.0f;
-  g_unk00ad29f4[4] = 0.0f;
-  g_unk00ad29f4[3] = 0.0f;
-  g_unk00ad29f4[2] = 0.0f;
-  g_unk00ad29f4[1] = 0.0f;
-  g_unk00ad29f4[0] = 0.0f;
+  HubBlipL[7] = 0.0f;
+  HubBlipL[6] = 0.0f;
+  HubBlipL[5] = 0.0f;
+  HubBlipL[4] = 0.0f;
+  HubBlipL[3] = 0.0f;
+  HubBlipL[2] = 0.0f;
+  HubBlipL[1] = 0.0f;
+  HubBlipL[0] = 0.0f;
   for (i32 k = 0; k < 2; k++) {
     u32 b = GamePad[k].left_held | GamePad[k].buttons_held;
     u32 a = GamePad[k].left_pressed | GamePad[k].buttons_pressed;
@@ -1816,7 +1823,7 @@ void Cls00674610::Fn(i32 a) {
   if (((i16 *)(p4 + 0x84))[a] != cur) {
     i16 *temp17 = (i16 *)(p4 + 0x84);
 
-    if (NewPlayerCharacter(Player[idx], (temp17)[a],
+    if (NewPlayerCharacter(((Unk6723e0Player *)Player[idx]), (temp17)[a],
                            ((Pl00674610 *)Player[idx])->f15b0, 0) == 0) {
       ((Cls00673370 *)this)->FUN_00673130(a, 0);
       return;

@@ -1614,7 +1614,7 @@ void NuTexAnimProgReadScript(char *path, variptr_u *buffer, variptr_u end,
                              i32 fps);
 
 // GLOBAL: LEGOBATMAN 0x00a958a4
-extern variptr_u things_buffer;
+extern variptr_u permbuffer_ptr;
 
 // GLOBAL: LEGOBATMAN 0x00a95fec
 extern f32 DEFAULTFPS;
@@ -1637,7 +1637,7 @@ void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
       NuStrCpy(names[count], dir);
       NuStrCat(names[count], "\\");
       NuStrCat(names[count], parser->word_buf);
-      things_buffer.addr = (buffer->addr + 3) & ~3;
+      permbuffer_ptr.addr = (buffer->addr + 3) & ~3;
       count++;
     }
   }
@@ -2301,7 +2301,7 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
 }
 
 // GLOBAL: LEGOBATMAN 0x00a958a8
-extern variptr_u things_buffer_end;
+extern variptr_u permbuffer_end;
 // GLOBAL: LEGOBATMAN 0x00a958b0
 void *things_terrain;
 
@@ -2312,10 +2312,10 @@ void Unk00564210(char *path, void **terrain);
 // FUNCTION: LEGOBATMAN 0x005b2a40
 void LoadThingsScene() {
   char path[0x40];
-  things_buffer.addr = (things_buffer.addr + 3) & ~3;
+  permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3;
   i32 plane = NuMtlSetCurrentRenderPlane(0);
   things_scene =
-      NuGScnRead(&things_buffer, things_buffer_end, "stuff\\things.gsc");
+      NuGScnRead(&permbuffer_ptr, permbuffer_end, "stuff\\things.gsc");
   NuStrCpy(path, "stuff\\things");
   NuMtlSetCurrentRenderPlane(plane);
   if (things_scene != NULL) {
@@ -2323,8 +2323,8 @@ void LoadThingsScene() {
     if (things_scene->display_list != NULL)
       *(u32 *)((u8 *)things_scene->display_list + 0x74) |= 0x10;
   }
-  things_buffer.addr = (things_buffer.addr + 3) & ~3;
-  things_terrain = TerrainInitEx(-1, &things_buffer, things_buffer_end.void_ptr,
+  permbuffer_ptr.addr = (permbuffer_ptr.addr + 3) & ~3;
+  things_terrain = TerrainInitEx(-1, &permbuffer_ptr, permbuffer_end.void_ptr,
                                  0, path, things_scene, 0, 0x14, 0x14, 0x14);
   Unk00564210(path, &things_terrain);
 }

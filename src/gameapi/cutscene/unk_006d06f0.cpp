@@ -264,7 +264,7 @@ struct CutEndInst_s {
 void FUN_006d0ce0(void *inst, f32 t, i32 a);
 void CutSceneEndCharactersPC(void *inst, f32 frame);
 
-extern u8 g_unk029f3e01;
+extern u8 ForcePlayEndFrame;
 void instNuGCutSceneEndButNotSystems(void *cs);
 
 struct StEndVoice_s {
@@ -438,7 +438,7 @@ void FUN_006d1200(CutEndInst_s *inst) {
   inst->f90 = scene->f8;
   inst->flags_8c &= 0xffffffbf;
   inst->flags_88 = (inst->flags_88 & 0xfffffffd) | 0x1000;
-  g_unk029f3e01 = 1;
+  ForcePlayEndFrame = 1;
   if (inst->flags_88 & 0x40000) {
     if (scene->i14 != 0) {
       FUN_006d0ce0(inst, (f32)(inst->scene->f8 - inst->f90), 0);
@@ -458,7 +458,7 @@ void FUN_006d1200(CutEndInst_s *inst) {
   if (ia8 != NULL) {
     FUN_006ca890((StEndStates_s *)ia8, (StEndSys_s *)scene->i1c);
   }
-  g_unk029f3e01 = 0;
+  ForcePlayEndFrame = 0;
   {
     u8 *q = inst->p9c;
     if (q != NULL && (i8)q[9] >= 0) {
@@ -505,7 +505,7 @@ static void FUN_006d13f0(CutEndInst_s *inst, u16 flag) {
   inst->f90 = scene->f8;
   inst->flags_88 = flags;
   inst->flags_8c = (inst->flags_8c & 0xffffffbf) | ((flag & 1) << 6);
-  g_unk029f3e01 = 1;
+  ForcePlayEndFrame = 1;
   if (inst->flags_88 & 0x40000) {
     if (scene->i14 != 0) {
       FUN_006d0ce0(inst, (f32)(inst->scene->f8 - inst->f90), 0);
@@ -518,7 +518,7 @@ static void FUN_006d13f0(CutEndInst_s *inst, u16 flag) {
   if (inst->ia8 != NULL) {
     FUN_006ca890((StEndStates_s *)inst->ia8, (StEndSys_s *)scene->i1c);
   }
-  g_unk029f3e01 = 0;
+  ForcePlayEndFrame = 0;
   u8 *q = inst->p9c;
   if (q != NULL && (i8)q[9] >= 0) {
     g_unk00ad7555 = 0;

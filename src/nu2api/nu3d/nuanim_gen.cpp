@@ -143,7 +143,9 @@ typedef struct nuanimbuff_s {
 } NUANIMBUFF;
 
 // GLOBAL: LEGOBATMAN 0x029f3ef8
-extern NUANIMBUFF *globalbuffer;
+struct ANI3_BUFFER;
+// GLOBAL: LEGOBATMAN 0x029f3ef8
+extern ANI3_BUFFER *globalbuffer;
 
 extern "C" void *NuScratchAlloc32(int size);
 extern "C" void NuScratchRelease(void);
@@ -269,14 +271,15 @@ ANI3_BUFFER *NuAnimBuffCreate(i32 max_joints, VARIPTR *buffer, VARIPTR) {
 // FUNCTION: LEGOBATMAN 0x0070b660
 void NuAnimBuffInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
   MaxAnimJoints = max_joints;
-  globalbuffer = (NUANIMBUFF *)NuAnimBuffCreate(max_joints, buffer, end);
+  globalbuffer =
+      (ANI3_BUFFER *)((NUANIMBUFF *)NuAnimBuffCreate(max_joints, buffer, end));
 }
 
 // FUNCTION: LEGOBATMAN 0x0070b6c0
 void NuAnimBuffCreateScratch(NUANIMBUFF *buffer) {
   if (buffer == 0)
     return;
-  buffer->max_joints = globalbuffer->max_joints;
+  buffer->max_joints = ((NUANIMBUFF *)globalbuffer)->max_joints;
   buffer->joint_count = 0;
   buffer->joints = NuScratchAlloc32((buffer->max_joints * 3 + 3) * 0x10);
   buffer->joints = (void *)(((unsigned int)buffer->joints + 0xf) & ~0xf);
@@ -3152,7 +3155,7 @@ struct QFntView {
 };
 u16 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode);
 void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale);
-extern u32 g_unk029f3f38;
+extern u32 NuQFntMode;
 extern QFntView *g_unk029f3f30;
 
 static inline u16 QFntEncodeM(QFntView *font) {
@@ -3423,7 +3426,7 @@ void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height) {
     x_scale = y_scale / height;
   }
   *font->scale_x = x_scale;
-  if (g_unk029f3f38 & 4) {
+  if (NuQFntMode & 4) {
     *font->scale_y = y_scale;
   } else {
     *font->scale_y = (f32)(y_scale * 0.5);
@@ -3459,10 +3462,10 @@ extern f32 g_unk029f2b4c;
 extern f32 g_unk029f2b50;
 extern i32 g_unk029e3ae8;
 extern i32 g_unk029e3aec;
-extern i32 g_unk029f3f74;
-extern i32 g_unk029f3f78;
-extern i32 g_unk009a1e40;
-extern i32 g_unk009a1e44;
+extern i32 PS2_REZ_W;
+extern i32 PS2_REZ_H;
+extern i32 PS2_VREZ_W;
+extern i32 PS2_VREZ_H;
 
 struct QfMtl {
   char pad0[0x40];
@@ -3639,7 +3642,7 @@ static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 
 struct PrimMtl;
 // GLOBAL: LEGOBATMAN 0x029f3f2c
-extern f32 g_unk029f3f2c;
+extern f32 nuqfnt_space_width;
 void FUN_006ef3d0(i32 mode);
 void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
                   NUMTX *matrix);
@@ -3737,8 +3740,8 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
     }
 
     height = font->height * *font->y_scale;
-    if (g_unk029f3f2c != 0.0f) {
-      space_width = g_unk029f3f2c * *font->x_scale;
+    if (nuqfnt_space_width != 0.0f) {
+      space_width = nuqfnt_space_width * *font->x_scale;
     } else {
       space_width = font->space_width * *font->x_scale;
     }
@@ -3840,10 +3843,8 @@ void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
   g_unk029f2b38 |= clear_flags;
   g_unk029f2b3c = background_colour;
   NuVpGetPosition2(&g_unk029f2b44, &g_unk029f2b48);
-  g_unk029f2b4c =
-      (f32)(g_unk029e3ae8 * 0.0625 / ((f64)g_unk029f3f74 / g_unk009a1e40));
-  g_unk029f2b50 =
-      (f32)(g_unk029e3aec * 0.0625 / ((f64)g_unk029f3f78 / g_unk009a1e44));
+  g_unk029f2b4c = (f32)(g_unk029e3ae8 * 0.0625 / ((f64)PS2_REZ_W / PS2_VREZ_W));
+  g_unk029f2b50 = (f32)(g_unk029e3aec * 0.0625 / ((f64)PS2_REZ_H / PS2_VREZ_H));
 }
 
 struct Unk029f2cbcBlur {
@@ -3962,14 +3963,6 @@ struct ScreenGrabBmpInfoHeader {
 static i32 dump_state = -1;
 // GLOBAL: LEGOBATMAN 0x029f3f9c
 extern i32 NuRndrDoingScreenGrab;
-// GLOBAL: LEGOBATMAN 0x029f3f74
-extern i32 PS2_REZ_W;
-// GLOBAL: LEGOBATMAN 0x029f3f78
-extern i32 PS2_REZ_H;
-// GLOBAL: LEGOBATMAN 0x009a1e40
-extern i32 PS2_VREZ_W;
-// GLOBAL: LEGOBATMAN 0x009a1e44
-extern i32 PS2_VREZ_H;
 
 float NuFmod(float a, float b);
 __int64 NuFileSize(char *filepath);
@@ -4411,8 +4404,6 @@ void FUN_00715310();
 int Unk_ReturnZero_006edfd0(void);
 i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 void FUN_006eb340(void);
-// GLOBAL: LEGOBATMAN 0x009a6ed0
-extern NUMTX vmtx;
 // GLOBAL: LEGOBATMAN 0x009a6f10
 extern NUMTX g_unk009a6f10;
 // GLOBAL: LEGOBATMAN 0x009a6f90
@@ -4420,9 +4411,9 @@ extern NUMTX g_unk009a6f90;
 // GLOBAL: LEGOBATMAN 0x009a6fd0
 extern NUMTX g_unk009a6fd0;
 // GLOBAL: LEGOBATMAN 0x009a7010
-extern NUMTX g_unk009a7010;
+extern numtx_s vpc_sci_mtx;
 // GLOBAL: LEGOBATMAN 0x009a7050
-extern NUMTX g_unk009a7050;
+extern numtx_s vpc_vport_mtx;
 // GLOBAL: LEGOBATMAN 0x009a70d0
 extern NUMTX g_unk009a70d0;
 // GLOBAL: LEGOBATMAN 0x009a7110
@@ -4451,10 +4442,6 @@ extern f32 g_unk029edc9c;
 extern i32 g_unk009a1e48;
 // GLOBAL: LEGOBATMAN 0x009a1e4c
 extern i32 g_unk009a1e4c;
-// GLOBAL: LEGOBATMAN 0x029f3f74
-extern i32 g_unk029f3f74;
-// GLOBAL: LEGOBATMAN 0x029f3f78
-extern i32 g_unk029f3f78;
 // GLOBAL: LEGOBATMAN 0x029f1be8
 extern i32 g_unk029f1be8;
 // GLOBAL: LEGOBATMAN 0x029f1bfc
@@ -4501,15 +4488,15 @@ void FUN_0072ffc0(Unk0072fd90Cam *camera, i32 fast) {
                        global_camera->f50);
     }
   }
-  FUN_0072fd90(&g_unk009a7050, &vmtx, global_camera, fast);
+  FUN_0072fd90(&vpc_vport_mtx, &vmtx, global_camera, fast);
   if (g_unk029f3fbc != g_unk029f3fc0) {
     fast = 0;
     g_unk029f3fc0 = g_unk029f3fbc;
   }
   if (g_unk029f3fbc != 0) {
-    FUN_0072fd90(&g_unk009a7010, &vmtx, global_camera, fast);
+    FUN_0072fd90(&vpc_sci_mtx, &vmtx, global_camera, fast);
   } else {
-    FUN_0072feb0(&g_unk009a7010, &vmtx, global_camera, fast);
+    FUN_0072feb0(&vpc_sci_mtx, &vmtx, global_camera, fast);
   }
   g_unk009a6f90 = g_unk029f19d8;
   NuMtxMulH(&g_unk009a6fd0, &vmtx, &g_unk009a6f10);
@@ -4523,8 +4510,8 @@ void FUN_0072ffc0(Unk0072fd90Cam *camera, i32 fast) {
     f32 reciprocal;
     zy = NuSinApprox(angle) / NuSinApprox(angle + 0x4000);
     zx = zy / global_camera->f48;
-    g_unk029e3c6c = g_unk009a1e48 * zx / g_unk029f3f74;
-    g_unk029edc9c = zy * g_unk009a1e4c / g_unk029f3f78;
+    g_unk029e3c6c = g_unk009a1e48 * zx / PS2_REZ_W;
+    g_unk029edc9c = zy * g_unk009a1e4c / PS2_REZ_H;
     g_unk009a7150.m02 = 0.0f;
     g_unk009a7150.m12 = NuSinApprox(angle + 0x4000);
     g_unk009a7150.m22 = NuSinApprox(angle);
@@ -4547,7 +4534,7 @@ void FUN_0072ffc0(Unk0072fd90Cam *camera, i32 fast) {
     FUN_00715310();
   }
   ((int (*)(NUMTX *, NUMTX *, NUMTX *))Unk_ReturnZero_006edfd0)(
-      &g_unk009a70d0, &g_unk009a7050, &g_unk009a7010);
+      &g_unk009a70d0, &vpc_vport_mtx, &vpc_sci_mtx);
   g_unk029f1be8 = 1;
   g_unk029f1bfc = 0;
   NuRndrSetSpecularLightPS(NULL, NULL);

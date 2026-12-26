@@ -76,7 +76,7 @@ extern u8 *g_unk009c59d0; // the current character settings (0x78 bytes)
 extern u8 *g_unk00acad30; // the settings as last saved
 
 // GLOBAL: LEGOBATMAN 0x00ab0950
-extern i32 g_unk00ab0950;
+extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x00acad64
 extern i32 g_unk00acad64;
 
@@ -1835,7 +1835,7 @@ i32 CustomiserCharactersLoaded() {
 void Customiser::MenuSaveAndExit() {
   PlaySfx("menuBack", 0);
   g_unk00acad64 = 1;
-  if (g_unk00ab0950 == 0 && HasChangedSinceSave()) {
+  if (GAMEDEMO == 0 && HasChangedSinceSave()) {
     Hub_ClearStats();
     Text_FillInExtendedSaveInfo();
     if (TriggerAutoSave() != 0) {
@@ -1850,7 +1850,7 @@ void Customiser::MenuSaveAndExit() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad72c8
-extern i32 g_unk00ad72c8;
+extern i32 MenuStopDraw;
 // GLOBAL: LEGOBATMAN 0x00aca814
 extern i16 HubFreePlayModel[2];
 // GLOBAL: LEGOBATMAN 0x00aca819
@@ -1858,19 +1858,19 @@ extern u8 HubMissionActive1;
 // GLOBAL: LEGOBATMAN 0x00acadac
 extern i32 g_unk00acadac;
 // GLOBAL: LEGOBATMAN 0x009437e8
-extern f32 g_unk009437e8;
+extern f32 MissionDropInAlpha;
 // GLOBAL: LEGOBATMAN 0x00943808
 extern f32 STATSPOSY;
 // GLOBAL: LEGOBATMAN 0x00943810
-extern f32 g_unk00943810;
+extern f32 MissionPlayerIconSize;
 // GLOBAL: LEGOBATMAN 0x00943814
-extern f32 g_unk00943814;
+extern f32 ICONX;
 // GLOBAL: LEGOBATMAN 0x009631b0
 extern i32 g_unk009631b0;
 // GLOBAL: LEGOBATMAN 0x009cd8bc
 extern i16 g_unk009cd8bc;
 // GLOBAL: LEGOBATMAN 0x009cd8c0
-extern i16 g_unk009cd8c0;
+extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cdb54
 extern i16 g_unk009cdb54;
 // GLOBAL: LEGOBATMAN 0x009cda70
@@ -1891,7 +1891,7 @@ void FUN_00612340() {
   i32 select[2] = {1, 1};
   i32 cancel[2] = {1, 1};
   i32 action[2] = {1, 1};
-  if (g_unk00ad72c8 != 0) {
+  if (MenuStopDraw != 0) {
     return;
   }
   for (i32 i = 0; i < 2; i++) {
@@ -1904,9 +1904,9 @@ void FUN_00612340() {
       side = i;
     }
     // HubMissionActive0/1 lie right after HubFreePlayModel[2].
-    alpha = ((u8 *)&HubFreePlayModel[2])[i] != 0 ? 1.0f : g_unk009437e8;
-    FUN_0061f8f0(HubFreePlayModel[i], 0, (i != 0 ? 1 : -1) * g_unk00943814,
-                 STATSPOSY, 0.0f, g_unk00943810, g_unk009631b0, alpha, alpha, 1,
+    alpha = ((u8 *)&HubFreePlayModel[2])[i] != 0 ? 1.0f : MissionDropInAlpha;
+    FUN_0061f8f0(HubFreePlayModel[i], 0, (i != 0 ? 1 : -1) * ICONX, STATSPOSY,
+                 0.0f, MissionPlayerIconSize, g_unk009631b0, alpha, alpha, 1,
                  0);
     i32 type = ((Unk672520View *)&g_unk00acad30)->Get(i);
     cancel[i] &= type != 16;
@@ -1917,11 +1917,11 @@ void FUN_00612340() {
                 select[i];
   }
   DrawPlayerIconPrompts(HubMissionActive0, select[0] ? g_unk009cd8bc : -1, 1.0f,
-                        action[0] ? g_unk009cdb54 : -1,
-                        cancel[0] ? g_unk009cd8c0 : -1, -1, g_unk009cda70,
-                        HubMissionActive1, select[1] ? g_unk009cd8bc : -1, 1.0f,
-                        action[1] ? g_unk009cdb54 : -1,
-                        cancel[1] ? g_unk009cd8c0 : -1, -1, g_unk009cda70);
+                        action[0] ? g_unk009cdb54 : -1, cancel[0] ? tBACK : -1,
+                        -1, g_unk009cda70, HubMissionActive1,
+                        select[1] ? g_unk009cd8bc : -1, 1.0f,
+                        action[1] ? g_unk009cdb54 : -1, cancel[1] ? tBACK : -1,
+                        -1, g_unk009cda70);
   ((CustomiserInternal *)&g_unk00acad30)->MenuDrawNames();
 }
 
@@ -2340,8 +2340,6 @@ struct WorldHdr00612dd0 {
   char *level;
 };
 #define PL00612DD0(n) ((Pl00612dd0 *)Player[n])
-// GLOBAL: LEGOBATMAN 0x00acae30
-extern Hold00612dd0 g_unk00acae30[2];
 // GLOBAL: LEGOBATMAN 0x00acaee4
 extern Near00612dd0 g_unk00acaee4[2];
 // GLOBAL: LEGOBATMAN 0x00acadf8

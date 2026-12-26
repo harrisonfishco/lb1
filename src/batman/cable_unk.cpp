@@ -308,15 +308,15 @@ extern CHEAT_s g_unk00937210;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x009623cc
-extern u32 g_unk009623cc[][7];
+extern u32 ClimbTypes[][7];
 // GLOBAL: LEGOBATMAN 0x009ca8c0
 extern void *g_unk009ca8c0;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 g_unk00ab3648;
+extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern CableTargetView *g_unk00ab364c;
+extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00aca1f0
 extern u32 g_unk00aca1f0;
 // GLOBAL: LEGOBATMAN 0x00aca580
@@ -473,14 +473,14 @@ void UpdateCables(void) {
                   (cable->source->context == 0x70 ||
                    (cable->target->surface >= 0 &&
                     cable->target->surface < 32 &&
-                    (g_unk009623cc[cable->target->surface][0] & 0x200)))) {
+                    (ClimbTypes[cable->target->surface][0] & 0x200)))) {
                 return;
               }
               release = 1;
               snapped = 1;
             } else {
-              for (i = 0; i < g_unk00ab3648; i++) {
-                CableTargetView *object = &g_unk00ab364c[i];
+              for (i = 0; i < HIGHGAMEOBJECT; i++) {
+                CableTargetView *object = &((CableTargetView *)Obj)[i];
                 f32 line_distance;
                 f32 squared;
                 if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
@@ -924,7 +924,8 @@ struct CableTargetWorld {
   i32 level2; // 0x130
 };
 // GLOBAL: LEGOBATMAN 0x0094176c
-extern CableContextInfo *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 // GLOBAL: LEGOBATMAN 0x00936e34
 extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x009c5a04
@@ -941,7 +942,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
                            f32 radius) {
   f32 radius_squared = radius * radius;
   CableTargetView *nearest = 0;
-  CableTargetView *candidate = g_unk00ab364c;
+  CableTargetView *candidate = (CableTargetView *)Obj;
   f32 nearest_distance = 100000000.0f;
   nuvec_s minimum;
   nuvec_s maximum;
@@ -950,7 +951,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
   minimum.z = position->z - radius;
   maximum.x = position->x + radius;
   maximum.z = position->z + radius;
-  for (i = 0; i < g_unk00ab3648; ++i, ++candidate) {
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
     if (candidate == (CableTargetView *)source ||
         !(candidate->flags1fc & 0x1000) || candidate->dead ||
         candidate == (CableTargetView *)Player[0] ||
@@ -958,7 +959,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
       continue;
     }
     i8 context = candidate->context;
-    if (CInfo[context].flags & 0x8000) {
+    if (((CableContextInfo *)CInfo)[context].flags & 0x8000) {
       continue;
     }
     if (g_unk009c5a04 != 0) {

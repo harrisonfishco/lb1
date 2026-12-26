@@ -161,11 +161,11 @@ struct MENU_s {
 
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern struct GameObject_s *Players[8];
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab093c
-extern i32 g_unk00ab093c;
+extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, struct GameObject_s *object,
@@ -180,9 +180,8 @@ void FUN_006161c0(MENU_s *menu) {
   if (menu->confirm != 0) {
     DOOR_s *door = &WORLD->doors[menu->selected_row - menu->first_row];
     if (door->flags & 0x20) {
-      if (g_unk00ab093c != 0 && pause_i_pad != -1 &&
-          Players[pause_i_pad] != NULL) {
-        FUN_006158f0(WORLD, door, Players[pause_i_pad], 1);
+      if (Paused != 0 && pause_i_pad != -1 && Player[pause_i_pad] != NULL) {
+        FUN_006158f0(WORLD, door, Player[pause_i_pad], 1);
         MenuReset();
         ResumeGame(0);
       } else {
@@ -557,8 +556,6 @@ struct Unk5f8e80View;
 
 typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *Players[8];
 // GLOBAL: LEGOBATMAN 0x00ab3661
 extern Unk3661Entry g_unk00ab3661[8];
 // GLOBAL: LEGOBATMAN 0x00aca89c
@@ -597,7 +594,7 @@ void NewGameMode(void);
 // GLOBAL: LEGOBATMAN 0x009630d0
 extern f32 g_unk009630d0;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
-extern f32 g_unk0099e3cc;
+extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3e0
 extern f32 dme_sy;
 void GameDrawMenuEntry(MENU_s *menu, char *text);
@@ -608,8 +605,8 @@ void MenuDrawGotoDoor(MENU_s *menu) {
   i32 i;
   menu->scale = g_unk009630d0;
   menu->row_step =
-      (menu->last_row - menu->first_row) * g_unk0099e3cc * menu->scale * 0.5;
-  menu->y = -menu->selected_row * g_unk0099e3cc * menu->scale;
+      (menu->last_row - menu->first_row) * MENUDY * menu->scale * 0.5;
+  menu->y = -menu->selected_row * MENUDY * menu->scale;
   for (i = 0; i < WORLD->door_count; i++) {
     dme_sy = menu->scale;
     NuStrCpy(text, WORLD->doors[i].name);
@@ -631,8 +628,8 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
   i32 i;
 
   if (door->flags & 0x10) {
-    if (Players[0] == NULL || !(Players[0]->flags1fc & 0x80) ||
-        Players[1] == NULL || !(Players[1]->flags1fc & 0x80)) {
+    if (Player[0] == NULL || !(Player[0]->flags1fc & 0x80) ||
+        Player[1] == NULL || !(Player[1]->flags1fc & 0x80)) {
       return;
     }
   }
@@ -697,9 +694,9 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       StartDoorPositions();
       NewGameMode();
       for (i = 0; i < 8; i++) {
-        if (Players[i] != NULL) {
-          g_unk00ab3661[i].flag = Players[i]->b131c == 1;
-          g_unk00ab3661[i].value = Players[i]->b257 ? 4 : Players[i]->b1322;
+        if (Player[i] != NULL) {
+          g_unk00ab3661[i].flag = Player[i]->b131c == 1;
+          g_unk00ab3661[i].value = Player[i]->b257 ? 4 : Player[i]->b1322;
         }
       }
       g_unk00acb070 = 1;
@@ -782,8 +779,8 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
   if ((object->flags1418 & 0x800) != 0) {
     allow = 0;
   }
-  two_players = Players[0] != NULL && (Players[0]->flags1fc & 0x80) != 0 &&
-                Players[1] != NULL && (Players[1]->flags1fc & 0x80) != 0;
+  two_players = Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0 &&
+                Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0;
   centre_height = (object->bottom + object->top) * object->origin_scale * 0.5;
   previous.x = object->start_pos.x;
   previous.y = object->start_pos.y + centre_height;
@@ -909,13 +906,13 @@ void *CutScene_Find(void *cutscene_sys, char *name);
 
 // annotated in batman/aiactions_unk.cpp (0x00ad68ec)
 // GLOBAL: LEGOBATMAN 0x0095fd48
-extern u64 g_unk0095fd48;
+extern u64 CharacterMaskAll;
 
 // FUNCTION: LEGOBATMAN 0x00614b10
 void D_vehicle(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "all") == 0) {
-      D_door->takeover_character_mask = g_unk0095fd48;
+      D_door->takeover_character_mask = CharacterMaskAll;
     } else {
       i32 type = g_unk00ad68ec(parser->word_buf);
       if (type < 64)
@@ -1603,11 +1600,11 @@ extern f32 g_unk00acb108;
 extern f32 ObstacleCamBlendOutTime;
 // GLOBAL: LEGOBATMAN 0x00acb690
 extern f32 ObstacleCamTime;
-extern i32 g_unk00acb114;
+extern i32 ObstacleCamSpl;
 extern u16 g_unk00acb10c;
 extern u8 g_unk00acb10e;
-extern i32 g_unk00acb694;
-extern i32 g_unk00acb698;
+extern nuvec_s *g_unk00acb694p;
+extern nuvec_s *g_unk00acb698p;
 extern i32 g_unk00acb68c;
 void Hint_CancelCurrent(void);
 
@@ -1618,12 +1615,12 @@ void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {
     ObstacleCamEnd = a2;
     i32 v = VehicleArea != 0 ? 0 : a6;
     ObstacleCamTime = 0.0f;
-    g_unk00acb114 = a0;
+    ObstacleCamSpl = a0;
     g_unk00acb108 = a3;
     g_unk00acb10c = 0;
     ObstacleCamBlendOutTime = a4;
-    g_unk00acb694 = 0;
-    g_unk00acb698 = 0;
+    g_unk00acb694p = 0;
+    g_unk00acb698p = 0;
     g_unk00acb110 = a5;
     g_unk00acb68c = v;
     if (a5 != 0 && a1 == 0.0f && a3 <= 0.0f) {
@@ -1647,8 +1644,6 @@ struct DoorCamState {
 };
 DoorCamState g_unk00acb120;
 extern nuvec_s g_unk00acb670[2];
-extern nuvec_s *g_unk00acb694p;
-extern nuvec_s *g_unk00acb698p;
 
 // FUNCTION: LEGOBATMAN 0x006171a0
 void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 target_guid,

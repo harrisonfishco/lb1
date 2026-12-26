@@ -241,7 +241,7 @@ void Attractos_Reset(void *context, void *unused, void *data) {
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00960a28
 extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
@@ -290,7 +290,7 @@ void Attractos_Update(void *context, void *unused, f32 dt) {
       attracto->timer -= FRAMETIME;
     }
     f32 target;
-    if (g_unk009cabf4 != 0)
+    if (editor_active != 0)
       target = 1.0f;
     else if (attracto->active && attracto->visible && !attracto->filled)
       target = 1.0f;
@@ -769,7 +769,7 @@ struct Unk40c450Player {
   char pad1148[0x15ac - 0x1148];
   u16 f15ac;
 };
-extern Unk40c450Player *Player[8];
+extern GameObject_s *Player[8];
 struct Unk40c450Ent {
   char pad0[0x63];
   u8 b0 : 1;
@@ -788,7 +788,7 @@ i32 FUN_0040c450(Unk40c450Obj *o) {
     for (i = 0; i < w->count; i++, e++) {
       if (e->b0 && e->b1 && !e->b2) {
         for (i = 0; i < 8; i++) {
-          Unk40c450Player *p = Player[i];
+          Unk40c450Player *p = (Unk40c450Player *)Player[i];
           if (p != 0 && (p->f1fc & 0x80) && p->f15ac != 0 && p->sub != 0 &&
               (p->sub->f14 & 0x80)) {
             if (NuVecDistSqr(&p->pos, &e->pos, 0) < 0.4f * 0.4f) {

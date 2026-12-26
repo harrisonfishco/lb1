@@ -8,7 +8,7 @@ void Arcade_PlayerKilled(i32 player, i32 flag);
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *g_unk00ab3960[2];
+extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x0043d380
 i32 KillPlayer(GameObject_s *obj, i32 a, i32 force, nuvec_s *pos) {
@@ -21,7 +21,7 @@ i32 KillPlayer(GameObject_s *obj, i32 a, i32 force, nuvec_s *pos) {
   if (Arcade) {
     i32 flag = 0;
     i32 other = obj->b24c == 0 ? 1 : (obj->b24c == 1 ? 0 : -1);
-    if (g_unk00ab3960[other] && (g_unk00ab3960[other]->flags1f8 & 0x40000))
+    if (Player[other] && (Player[other]->flags1f8 & 0x40000))
       flag = 1;
     if (other != -1)
       Arcade_PlayerKilled(other, flag);

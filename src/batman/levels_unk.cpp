@@ -442,7 +442,7 @@ void StreetsChase_VanParticles(char *obj, i32 idx) {
 }
 
 struct PlayerView_0060cfb0;
-extern PlayerView_0060cfb0 *Player[];
+extern GameObject_s *Player[8];
 extern GIZMOBLOWUP_s *g_unk009ca23c;
 extern u16 g_unk00936540;
 extern u32 g_unk0095f72c;
@@ -466,8 +466,8 @@ void WayneVillainD_Reset(WORLDINFO_s *wi) {
 
 // FUNCTION: LEGOBATMAN 0x00503d50
 void FUN_00503d50(void) {
-  for (char **pp = (char **)Player; (i32)pp < (i32)((char **)Player + 2);
-       pp++) {
+  for (char **pp = (char **)Player;
+       (i32)pp < (i32)((char **)((PlayerView_0060cfb0 **)Player) + 2); pp++) {
     if (*pp != NULL && *(u8 *)(*pp + 0x257) == 0 &&
         (*(u32 *)(*pp + 0x1fc) & 0x1000) &&
         *(u16 *)(*pp + 0x15b0) == g_unk00936540 &&
@@ -683,7 +683,7 @@ struct Unk509160Light {
 };
 struct Unk5103a0Obj;
 Unk5103a0Obj *FUN_0072afd0(void);
-extern Unk509160Light *g_unk009cecf4_light;
+extern NuDynamicLight *g_unk009cecf4_light;
 
 // FUNCTION: LEGOBATMAN 0x00509160
 void FUN_00509160(void) {
@@ -698,13 +698,13 @@ void FUN_00509160(void) {
   v.x = 0.0f;
   v.y = 0.0f;
   v.z = 2.0f;
-  g_unk009cecf4_light = (Unk509160Light *)FUN_0072afd0();
-  g_unk009cecf4_light->b5 = 1;
-  g_unk009cecf4_light->b6 = 0;
-  g_unk009cecf4_light->mode = 1;
-  NUVEC *p = &g_unk009cecf4_light->pos;
+  g_unk009cecf4_light = (NuDynamicLight *)((Unk509160Light *)FUN_0072afd0());
+  ((Unk509160Light *)g_unk009cecf4_light)->b5 = 1;
+  ((Unk509160Light *)g_unk009cecf4_light)->b6 = 0;
+  ((Unk509160Light *)g_unk009cecf4_light)->mode = 1;
+  NUVEC *p = &((Unk509160Light *)g_unk009cecf4_light)->pos;
   *p = v;
-  Unk509160Light *l = g_unk009cecf4_light;
+  Unk509160Light *l = (Unk509160Light *)g_unk009cecf4_light;
   l->f30 = 1.0f;
   l->f34 = 1.5f;
 }
@@ -977,7 +977,7 @@ void RoofBottoms_B_Reset(WORLDINFO_s *world) {
 }
 
 extern void *g_unk00acb71c;
-extern u8 g_unk009f7808[4];
+extern u8 debris_object_switches[];
 
 struct Unk50b530Part {
   numtx_s *matrix;
@@ -1422,10 +1422,10 @@ void FUN_0050a950(DETONATOR_s *obj_, f32 *out) {
 // FUNCTION: LEGOBATMAN 0x0050a920
 void FUN_0050a920(void) {
   if (g_unk00acb71c != NULL) {
-    g_unk009f7808[0] = 0;
-    g_unk009f7808[1] = 0;
-    g_unk009f7808[2] = 0;
-    g_unk009f7808[3] = 0;
+    debris_object_switches[0] = 0;
+    debris_object_switches[1] = 0;
+    debris_object_switches[2] = 0;
+    debris_object_switches[3] = 0;
   }
 }
 
@@ -2858,7 +2858,6 @@ void FortBloxHero_B_Init(WORLDINFO_s *wi) {
   g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "InLaserRoom", 0);
 }
 
-extern char *g_unk00ab3960[8];
 void AISysGetPathPos2(AISYS_s *system, nuvec_s *position, void *path_info,
                       nuvec_s *path_position, AIPATH_s *path);
 // The original pushes a sixth argument (0xff) that the definition never reads.
@@ -2883,7 +2882,7 @@ void FortBloxHero_B_Update(WORLDINFO_s *world) {
   if (g_unk009ce9f0 != NULL && g_unk009ce9f4 != NULL && g_unk009ce9f8 != NULL &&
       g_unk009ce9fc != NULL) {
     for (i32 i = 0; i < 8; ++i) {
-      GameObject_s *player = (GameObject_s *)g_unk00ab3960[i];
+      GameObject_s *player = (GameObject_s *)Player[i];
       if (player != NULL) {
         u32 flags = player->flags1fc;
         if ((flags & 0x1000) && player->b257 == 0 && (flags & 0x80)) {
@@ -3098,7 +3097,6 @@ AILOCATOR_s *GetPlantLocator(char *name) {
 extern u16 g_unk009363fc;
 extern i32 blowup_gizmotype_id;
 extern GIZMOBLOWUP_s *g_unk009ca25c;
-extern char *g_unk00ab3960[8];
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 GIZMO_s *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data);
 
@@ -3225,7 +3223,8 @@ void FUN_005051d0(char *self) {
       FUN_004015eb(WORLD, op, &tgt, &pos, 0.0f);
     }
   } else {
-    for (char **pp = g_unk00ab3960; (i32)pp < (i32)(g_unk00ab3960 + 2); pp++) {
+    for (char **pp = (char **)Player; (i32)pp < (i32)(((char **)Player) + 2);
+         pp++) {
       char *p = *pp;
       if (p != 0) {
         u32 fl = *(u32 *)(p + 0x1fc);
@@ -3271,7 +3270,8 @@ void BotanicVillain_B_Update(WORLDINFO_s *world) {
           world->gizmoSys2b0c,
           GizmoFindByData(world->gizmoSys2b0c, blowup_gizmotype_id, blowup), 0,
           0) == 0) {
-    for (char **pp = g_unk00ab3960; (i32)pp < (i32)(g_unk00ab3960 + 8); pp++) {
+    for (char **pp = (char **)Player; (i32)pp < (i32)(((char **)Player) + 8);
+         pp++) {
       char *p = *pp;
       if (p != NULL && *(u16 *)(p + 0x15b0) == g_unk009363fc &&
           *(u8 *)(p + 0x257) == 0 && (*(u32 *)(p + 0x1fc) & 0x1000) &&
@@ -3298,7 +3298,7 @@ void BotanicVillain_B_Update(WORLDINFO_s *world) {
                                       GizmoFindByData(world->gizmoSys2b0c,
                                                       blowup_gizmotype_id, *bp),
                                       0, 0) == 0) {
-      for (char **pp = g_unk00ab3960; (i32)pp < (i32)(g_unk00ab3960 + 8);
+      for (char **pp = (char **)Player; (i32)pp < (i32)(((char **)Player) + 8);
            pp++) {
         char *p = *pp;
         if (p != NULL && *(u16 *)(p + 0x15b0) == g_unk009363fc &&
@@ -5578,7 +5578,7 @@ struct Unk517d90 {
   void FUN_00517d90();
   void FUN_00517d40();
 };
-extern i16 *DAT_00ac6f24;
+extern i16 *g_unk00ac6f24;
 extern char **TTab;
 i32 FUN_004021a8();
 i32 FUN_00401ff5();
@@ -5594,7 +5594,7 @@ void Unk517d90::FUN_00517d40() {
 
 // FUNCTION: LEGOBATMAN 0x00517d90
 void Unk517d90::FUN_00517d90() {
-  if (DAT_00ac6f24 != 0 && *DAT_00ac6f24 >= 0) {
+  if (g_unk00ac6f24 != 0 && *g_unk00ac6f24 >= 0) {
     Unk517d90Vec v;
     v.x = 0.5f;
     v.y = 0.75f;
@@ -5603,10 +5603,10 @@ void Unk517d90::FUN_00517d90() {
     f22c = (f32)(f22c + (f64)0.05f);
     i32 alpha;
     *(u8 *)&alpha = menu ? (u8)(i32)(menu->f8 * 128.0) : 0;
-    i32 r = RenderText(TTab[*DAT_00ac6f24], &v, 0.036000002f, 0, 0x80, 0x80,
+    i32 r = RenderText(TTab[*g_unk00ac6f24], &v, 0.036000002f, 0, 0x80, 0x80,
                        0x80, alpha, 0x38, 1);
     v.y = v.y - (f32)r * 0.018000001087784767;
-    RenderText(TTab[*DAT_00ac6f24], &v, 0.036000002f, 0, 0x80, 0x80, 0x80,
+    RenderText(TTab[*g_unk00ac6f24], &v, 0.036000002f, 0, 0x80, 0x80, 0x80,
                alpha, 0x38, 0);
   } else {
     i32 a = FUN_004021a8();
@@ -5733,7 +5733,6 @@ struct PlayerView_0060cfb0 {
   char pad1[0x15b0 - 0x200];
   u16 w;
 };
-extern PlayerView_0060cfb0 *Player[];
 extern u16 g_unk00aca814[];
 extern u8 g_unk00aca818[];
 extern u8 g_unk00aca81a[];
@@ -5742,7 +5741,7 @@ extern u8 g_unk00aca81a[];
 void MakeMenuPacket() {
   i32 i = 0;
   do {
-    PlayerView_0060cfb0 *p = Player[i];
+    PlayerView_0060cfb0 *p = (PlayerView_0060cfb0 *)Player[i];
     if (p != NULL) {
       g_unk00aca814[i] = p->w;
       g_unk00aca818[i] = (p->flags >> 7) & 1;
@@ -5970,7 +5969,8 @@ i32 EXTRALEVELOBJECTCOUNT;
 
 void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 // GLOBAL: LEGOBATMAN 0x00aca554
-extern AREADATA *g_unk00aca554_ad;
+struct AREADATA_s;
+extern AREADATA_s *ADataList;
 
 struct LEVELSPLINE {
   struct nugscn_s **scene;
@@ -6062,8 +6062,7 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
       name[0] = '\0';
       if (Mission_Active(NULL) != NULL) {
         NuStrCpy(name, "bounty_start");
-      } else if (world->i124 != -1 &&
-                 (g_unk00aca554_ad[world->i124].flags & 0x40) &&
+      } else if (world->i124 != -1 && (ADataList[world->i124].flags & 0x40) &&
                  RenderHubFromCutscenePlayer != 0) {
         NuStrCpy(name, "shop_start");
       }
@@ -6818,7 +6817,7 @@ extern i32 g_unk00963274;
 extern i32 g_unk00aca900;
 extern i32 SuperStory;
 extern i32 SuperStoryEpisode;
-extern i32 g_unk0096389c;
+extern i32 hub_from_superstory;
 extern i32 g_unk009638a0;
 extern i32 g_unk00aca8a0;
 void Unk_00719d90Set(i32 v);
@@ -6843,7 +6842,7 @@ void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c) {
   g_unk00aca8a0 = 0;
   if (WORLD->area == NULL || !(WORLD->area->flags & 0x40)) {
     if (SuperStory != 0) {
-      g_unk0096389c = SuperStoryEpisode;
+      hub_from_superstory = SuperStoryEpisode;
     } else {
       Unk60f100Mission *m = Mission_Active(NULL);
       if (m != NULL && g_unk00aca89c != NULL &&
@@ -6941,7 +6940,7 @@ struct Unk0060f330Menu {
 // GLOBAL: LEGOBATMAN 0x009630d0
 extern f32 g_unk009630d0;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
-extern f32 g_unk0099e3cc;
+extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3e0
 extern f32 dme_sy;
 
@@ -6949,8 +6948,8 @@ extern f32 dme_sy;
 void FUN_0060f330(Unk0060f330Menu *menu) {
   char buf[0x100];
   menu->f90 = g_unk009630d0;
-  menu->fa4 = (f32)(menu->s12 - menu->s0e) * g_unk0099e3cc * menu->f90 * 0.5;
-  menu->f98 = (f32)(-menu->s0a) * g_unk0099e3cc * menu->f90;
+  menu->fa4 = (f32)(menu->s12 - menu->s0e) * MENUDY * menu->f90 * 0.5;
+  menu->f98 = (f32)(-menu->s0a) * MENUDY * menu->f90;
   for (i32 i = 0; i < LEVELCOUNT; i++) {
     if (*(i8 *)((u8 *)&LDataList[i] + 0xab) == -1) {
       dme_sy = menu->f90;

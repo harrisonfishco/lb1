@@ -387,7 +387,7 @@ extern f32 g_unk00960b18;
 // GLOBAL: LEGOBATMAN 0x00960b1c
 extern f32 g_unk00960b1c;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
-extern f32 g_unk0099e3cc;
+extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3e0
 extern f32 dme_sy;
 // GLOBAL: LEGOBATMAN 0x00a9586c
@@ -405,11 +405,12 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00aca594
-extern u8 *g_unk00aca594;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
 // GLOBAL: LEGOBATMAN 0x00aca81c
-extern i32 g_unk00aca81c;
+extern i32 PauseMenus_Align;
 // GLOBAL: LEGOBATMAN 0x00aca820
-extern f32 g_unk00aca820;
+extern f32 PauseMenus_X;
 // GLOBAL: LEGOBATMAN 0x00ad6970
 extern u8 dme_b;
 // GLOBAL: LEGOBATMAN 0x00ad6971
@@ -427,14 +428,14 @@ extern i32 dme_align;
 void MenuDrawExtras(MENU *menu) {
   char text[256];
   char number[64];
-  menu->draw_y = -menu->selected_row * g_unk0099e3cc * menu->item_scale;
+  menu->draw_y = -menu->selected_row * MENUDY * menu->item_scale;
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
     if (CheatHasFlag(i, 0x6000000))
       continue;
     f32 alpha;
     CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
     if (!CheatUnlocked(i) && CheatSystem->cheats[i].b0f != -1 &&
-        !(g_unk00aca594[CheatSystem->cheats[i].b0f * 12 + 7] & 1)) {
+        !(((u8 *)Game_AreaSave)[CheatSystem->cheats[i].b0f * 12 + 7] & 1)) {
       alpha = 0.5f;
       NuStrCpy(text, g_unk00a9586c ? TTab[*g_unk00a9586c] : "Power Brick");
       NuSPrintf(number, " %i: ",
@@ -482,8 +483,8 @@ void MenuDrawExtras(MENU *menu) {
                  (magnitude - g_unk00960b18) / (g_unk00960b1c - g_unk00960b18);
     }
     if (Paused) {
-      dme_align = g_unk00aca81c;
-      menu->draw_x = g_unk00aca820;
+      dme_align = PauseMenus_Align;
+      menu->draw_x = PauseMenus_X;
     }
     if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000))
       _DrawMenuEntryEx(menu, text, (u8)(MenuA * alpha));

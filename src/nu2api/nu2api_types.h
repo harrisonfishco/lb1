@@ -99,6 +99,7 @@ typedef struct numtx_s NUMTX;
 typedef struct nuvec_s NUVEC;
 typedef struct vufnt_s VUFNT;
 
+// GLOBAL: LEGOBATMAN 0x009696f0
 extern NUMTX NuMtxSetIdentityTemplate;
 extern NUMTX vmtx;
 extern NUVEC NuPortalWorldCamera;

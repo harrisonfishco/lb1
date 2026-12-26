@@ -65,7 +65,8 @@ i32 Cheat_FindByName(char *name);
 void Cheat_SetArea(i32 cheat, i32 area_id);
 void Unk_005fa130(char *path);
 
-extern AREAX *ADataList;
+struct AREADATA_s;
+extern AREADATA_s *ADataList;
 i32 g_unk00aca598;
 i32 g_unk00aca59c;
 i32 InStory(void);
@@ -76,10 +77,10 @@ i32 FUN_005fa160(i32 area) {
     if (g_unk00aca598 != 0 && !InStory()) {
       return 0;
     }
-    if (g_unk00aca59c != 0 && (ADataList[area].flags & 0x40)) {
+    if (g_unk00aca59c != 0 && (((AREAX *)ADataList)[area].flags & 0x40)) {
       return 0;
     }
-    if (ADataList[area].flags & 0x400000) {
+    if (((AREAX *)ADataList)[area].flags & 0x400000) {
       return 0;
     }
   }
@@ -309,7 +310,7 @@ AREAX *Areas_ConfigureList(char *path, variptr_u *buffer, variptr_u *buffer_end,
   return 0;
 }
 
-extern i32 g_unk00aca560;
+extern i32 AREACOUNT;
 i32 CharIDFromName(char *name);
 
 typedef struct AreaModelEntry {
@@ -359,12 +360,12 @@ void Areas_ConfigurePlayersAndResidents(variptr_u *buffer) {
   AreaModelEntry *res;
   i32 id;
 
-  if (ADataList == 0) {
+  if (((AREAX *)ADataList) == 0) {
     return;
   }
   *(u32 *)buffer = (*(u32 *)buffer + 3) & ~3u;
-  area = ADataList;
-  for (a = 0; a < g_unk00aca560; a++, area++) {
+  area = (AREAX *)ADataList;
+  for (a = 0; a < AREACOUNT; a++, area++) {
     area->padA8 = 0;
     area->padAC = 0;
     if (area->flags & 2) {

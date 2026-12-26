@@ -505,7 +505,7 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 
 // FUNCTION: LEGOBATMAN 0x005b3ce0
 SPINNER *GizSpinner_FindBySpecialName(void *world_ptr, char *name) {
@@ -530,7 +530,7 @@ void GizSpinner_Draw(void *world_ptr, void *unused, f32 dt) {
   for (i32 i = 0; i < world->current_level->max_spinners; i++) {
     EnableShadowMapRendering(0);
     SPINNER *spinner = &world->spinners[i];
-    if (!spinner->add_gizmo || (spinner->baa_2 && g_unk009cabf4 == 0))
+    if (!spinner->add_gizmo || (spinner->baa_2 && editor_active == 0))
       continue;
     numtx_s *mtx;
     if (NuSpecialExistsFn(&spinner->special308))

@@ -508,7 +508,7 @@ void PC_CONTROL_SCREEN::AdvanceSelection(PC_CONTROL_ROW *row) {
 struct vufnt_s;
 typedef struct vufnt_s VUFNT;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
-extern VUFNT *g_unk029f3f30;
+extern vufnt_s *system_qfont;
 struct PcFontGlyph {
   u32 a;
   u32 b;
@@ -524,7 +524,7 @@ struct PcFontView {
 extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx,
                                    f32 *sy) {
   if (!fontp) {
-    fontp = g_unk029f3f30;
+    fontp = system_qfont;
   }
   if (!fontp) {
     return;

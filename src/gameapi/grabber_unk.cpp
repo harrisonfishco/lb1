@@ -532,8 +532,8 @@ struct Unk601a40Obj {
   char padc14[0x1648 - 0xc14];
 };
 extern Unk601a40Obj *g_unk009ca220;
-extern Unk601a40Obj *g_unk00ab364c;
-extern i32 g_unk00ab3648;
+extern GameObject_s *Obj;
+extern i32 HIGHGAMEOBJECT;
 
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 a,
@@ -784,8 +784,8 @@ Unk601a40Obj *Grabber_FindControllerObj(void) {
     }
     g_unk009ca220 = 0;
   }
-  o = g_unk00ab364c;
-  for (i = 0; i < g_unk00ab3648; i++, o++) {
+  o = (Unk601a40Obj *)Obj;
+  for (i = 0; i < HIGHGAMEOBJECT; i++, o++) {
     if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) &&
         (o->sub54->sub24->flags148 & 0x8000000)) {
       g_unk009ca220 = o;
@@ -1978,8 +1978,8 @@ void Grabber_Update(GRVWorld *world) {
   }
   mask = 0;
   found = 0;
-  object = (GameObject_s *)g_unk00ab364c;
-  for (i = 0; i < g_unk00ab3648; ++i, ++object) {
+  object = (GameObject_s *)Obj;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0) {
       continue;
     }

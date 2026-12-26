@@ -108,7 +108,8 @@ struct WMCDATA_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern WMPLAYER_s *g_unk00ab3960[2];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0096067c
 extern i32 PlayerID[2];
 // GLOBAL: LEGOBATMAN 0x00acb81c
@@ -923,9 +924,10 @@ void WorldMap::UpdateOverallMode() {
 // FUNCTION: LEGOBATMAN 0x00518aa0
 void UpdatePlayerCharacterIcons() {
   for (i32 i = 0; i < 2; i++) {
-    if (g_unk00ab3960[i] && g_unk00ab3960[i]->p54 && PlayerID[i] >= 0 &&
-        CDataList && NuStrIStr(g_unk00ab3960[i]->p54->file, "dummychar"))
-      g_unk00ab3960[i]->p54->icon = CDataList[PlayerID[i]].icon;
+    if (((WMPLAYER_s *)Player[i]) && ((WMPLAYER_s *)Player[i])->p54 &&
+        PlayerID[i] >= 0 && CDataList &&
+        NuStrIStr(((WMPLAYER_s *)Player[i])->p54->file, "dummychar"))
+      ((WMPLAYER_s *)Player[i])->p54->icon = CDataList[PlayerID[i]].icon;
   }
 }
 
@@ -1127,7 +1129,7 @@ void WorldMap::RenderPointer() {
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern u8 *g_unk009c59cc;
 // GLOBAL: LEGOBATMAN 0x00a957f8
-extern char **g_unk00a957f8;
+extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern struct SUPERCOUNTER *g_unk00ab096c;
 u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, void *mtl, i32 z);
@@ -1231,7 +1233,7 @@ void WorldMap::RenderSelectedLocationInfo() {
   c.y = ref.y - height * 0.5f + text;
   c.z = 0.0f;
   c.w = 1.0f;
-  RenderText(g_unk00a957f8[area->name], &c, text, 0, 0x80, 0x80, 0x80,
+  RenderText(TTab[area->name], &c, text, 0, 0x80, 0x80, 0x80,
              (u8)(f9ac * 100.0), 0, 0);
   f32 alpha = (f32)(f9ac * 100.0 * 0.0078125);
   c.y = height * 0.5f + ref.y - text;
@@ -1247,9 +1249,10 @@ void WorldMap::RenderSelectedLocationInfo() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca560
-extern i32 g_unk00aca560;
+extern i32 AREACOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca594
-extern u8 *g_unk00aca594;
+struct AREASAVE_s;
+extern AREASAVE_s *Game_AreaSave;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern u8 *g_unk009c59cc;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -1265,9 +1268,9 @@ i32 Episode_CountOpenAreas(i32 episode, i32 filter);
 
 // FUNCTION: LEGOBATMAN 0x0051b540
 void WorldMap::Update(f32 dt) {
-  for (i32 i = 0; i < g_unk00aca560; i++) {
+  for (i32 i = 0; i < AREACOUNT; i++) {
     ((WorldMapBase *)this)
-        ->SetAreaOpenComplete(i, g_unk00aca594[i * 12 + 2],
+        ->SetAreaOpenComplete(i, ((u8 *)Game_AreaSave)[i * 12 + 2],
                               g_unk009c59cc[i * 12 + 0x77db]);
   }
   UpdateOverallMode();

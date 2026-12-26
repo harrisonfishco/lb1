@@ -30,13 +30,13 @@ extern VARIPTR permbuffer_ptr;
 extern u32 g_unk00a958b8;
 // GLOBAL: LEGOBATMAN 0x00a958c0
 extern u32 g_unk00a958c0;
-extern i32 g_unk00935480;
+extern i32 CHARACTERBUFFERSIZE;
 
 // FUNCTION: LEGOBATMAN 0x0059ef70
 u32 FUN_0059ef70(void) { return g_unk00a958c0 - g_unk00a958b8; }
 
 // FUNCTION: LEGOBATMAN 0x0059ef80
-i32 FUN_0059ef80(void) { return g_unk00935480; }
+i32 FUN_0059ef80(void) { return CHARACTERBUFFERSIZE; }
 
 // from saga-pc legoapi/buffers.cpp
 // FUNCTION: LEGOBATMAN 0x0059ef90
@@ -59,7 +59,6 @@ extern u32 g_wi1_start;
 extern u32 g_wi1_giz;
 extern u32 g_wi1_end;
 VARIPTR editbuffer_end;
-extern i32 CHARACTERBUFFERSIZE;
 i32 EDITBUFFERENDSIZE;
 
 // FUNCTION: LEGOBATMAN 0x0059efb0
@@ -87,18 +86,6 @@ void EndPerm(void) {
   g_wi1_end = superbuffer_end.addr;
   editbuffer_end.addr = superbuffer_end.addr - (u32)EDITBUFFERENDSIZE;
 }
-// GLOBAL: LEGOBATMAN 0x00ab3ae8
-extern u32 g_unk00ab3ae8;
-// GLOBAL: LEGOBATMAN 0x00ab3aec
-extern u32 g_unk00ab3aec;
-// GLOBAL: LEGOBATMAN 0x00ab3af0
-extern u32 g_unk00ab3af0;
-// GLOBAL: LEGOBATMAN 0x00ab8eb0
-extern u32 g_unk00ab8eb0;
-// GLOBAL: LEGOBATMAN 0x00ab8eb4
-extern u32 g_unk00ab8eb4;
-// GLOBAL: LEGOBATMAN 0x00ab8eb8
-extern u32 g_unk00ab8eb8;
 
 // FUNCTION: LEGOBATMAN 0x0059f030
 void SetupWorldBuffers(i32 size, i32 mode) {
@@ -107,13 +94,12 @@ void SetupWorldBuffers(i32 size, i32 mode) {
   }
   u32 end = size + g_unk00a958b8;
   g_unk00a958c0 = end;
-  g_unk00ab3ae8 = end;
-  g_unk00ab3aec = end;
+  g_wi0_start = end;
+  g_wi0_giz = end;
   if (mode == 1) {
-    g_unk00ab8eb4 = g_unk00ab8eb0 = g_unk00ab3af0 = g_unk00ab8eb8;
+    g_wi1_giz = g_wi1_start = g_wi0_end = g_wi1_end;
   } else {
-    g_unk00ab8eb4 = g_unk00ab8eb0 = g_unk00ab3af0 =
-        ((g_unk00ab8eb8 - end) >> 1) + end;
+    g_wi1_giz = g_wi1_start = g_wi0_end = ((g_wi1_end - end) >> 1) + end;
   }
 }
 
@@ -150,7 +136,6 @@ struct UnkCharSysView {
 extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
 extern i32 g_unk009629c4;
 extern i32 g_unk00aca34c;
-extern i32 g_unk00935480;
 extern u32 g_unk00a958bc;
 extern UnkCharSysView *apicharsys;
 
@@ -159,20 +144,20 @@ i32 FUN_0059f0a0(i32 force) {
   if (force == 0 && g_unk009629c4 != -1 && g_unk009629c4 == g_unk00aca34c) {
     return 0;
   }
-  i32 size = g_unk00935480;
+  i32 size = CHARACTERBUFFERSIZE;
   u32 base = g_unk00a958b8;
   g_unk00a958bc = base;
   if (size <= 0x100000) {
     size = 0x100000;
   }
   u32 end = size + base;
-  u32 mid = ((g_unk00ab8eb8 - end) >> 1) + end;
+  u32 mid = ((g_wi1_end - end) >> 1) + end;
   g_unk00a958c0 = end;
-  g_unk00ab3ae8 = end;
-  g_unk00ab3aec = end;
-  g_unk00ab3af0 = mid;
-  g_unk00ab8eb0 = mid;
-  g_unk00ab8eb4 = mid;
+  g_wi0_start = end;
+  g_wi0_giz = end;
+  g_wi0_end = mid;
+  g_wi1_start = mid;
+  g_wi1_giz = mid;
   FUN_0073cb80((void *)base, 0, end - base);
   apicharsys->f10 = apicharsys->f0c;
   apicharsys->f30 = apicharsys->f28;
@@ -457,12 +442,12 @@ typedef struct WORLDINFO_s {
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
-extern LEVELDATA_s *g_unk00aca8a8;
+extern LEVELDATA_s *TITLES_LDATA;
 
 // FUNCTION: LEGOBATMAN 0x0059f3c0
 f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options) {
   f32 volume = GameGetMusicVolume(options);
-  if (options->b7 == 0 && ((WORLDINFO *)WORLD)->current_level == g_unk00aca8a8)
+  if (options->b7 == 0 && ((WORLDINFO *)WORLD)->current_level == TITLES_LDATA)
     volume = 0.0f;
   legoSetMusicVolume(volume);
   return volume;
@@ -488,7 +473,7 @@ void ResetLevSfx(WORLDINFO_s *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad3b60
-extern nuvec_s nuvec_zero;
+extern nuvec_s APIObjectZeroMomentumPC;
 
 // FUNCTION: LEGOBATMAN 0x0059f4e0
 void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
@@ -513,7 +498,8 @@ void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
     if (position != 0)
       world->level_sfx[world->level_sfx_count].position = *position;
     else
-      world->level_sfx[world->level_sfx_count].position = nuvec_zero;
+      world->level_sfx[world->level_sfx_count].position =
+          APIObjectZeroMomentumPC;
     world->level_sfx[world->level_sfx_count].id = (i16)sfx;
     world->level_sfx[world->level_sfx_count].references = 1;
     world->level_sfx_count++;
@@ -1080,7 +1066,7 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x0094eaa8
 extern f32 g_unk0094eaa8;
 // GLOBAL: LEGOBATMAN 0x0094eaac
-extern f32 g_unk0094eaac;
+extern f32 g_nuSoundFadeStart;
 
 // FUNCTION: LEGOBATMAN 0x005a0700
 void SetDefaultAudioOptions005a0700(i32 a, OPTIONSSAVE_s *options) {
@@ -1089,10 +1075,10 @@ void SetDefaultAudioOptions005a0700(i32 a, OPTIONSSAVE_s *options) {
   options->b5 = 6;
   if ((fn = g_unk00a95d90) == 0 || fn(a) == 0) {
     if (VehicleArea != 0) {
-      g_unk0094eaac = 10.0f;
+      g_nuSoundFadeStart = 10.0f;
       g_unk0094eaa8 = 80.0f;
     } else {
-      g_unk0094eaac = 2.0f;
+      g_nuSoundFadeStart = 2.0f;
       g_unk0094eaa8 = 15.0f;
     }
   }
@@ -1552,7 +1538,7 @@ i32 GamePad_InputAllowed(i32 player, i32 check_active) {
 extern i32 g_unk00963088;
 extern i32 g_unk00963094;
 extern i32 g_unk00aca89c;
-extern f32 g_unk00a97d70;
+extern f32 FadeSysFade;
 extern i32 (*g_unk00a97bb4)(void *);
 extern i32 MiniCutCam;
 
@@ -1588,7 +1574,7 @@ void FUN_005a3160(i32 pad, PlrView *plr) {
     return;
   if (NewMode != 0 || g_unk00aca89c != 0)
     return;
-  if (g_unk00a97d70 != 0.0f)
+  if (FadeSysFade != 0.0f)
     return;
   if (g_unk00a97bb4 != 0 && g_unk00a97bb4(plr) != 0)
     return;
@@ -1611,7 +1597,7 @@ i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
 // GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00aca8c0
-extern LEVELDATA_s *g_unk00aca8c0;
+extern LEVELDATA_s *CREDITS_LDATA;
 // GLOBAL: LEGOBATMAN 0x00a97ba4
 FRAME_PAD *g_unk00a97ba4;
 // GLOBAL: LEGOBATMAN 0x0095f724
@@ -1650,8 +1636,8 @@ i32 ReadPad(i32 port) {
   if (g_unk00a97bb4 != 0 && g_unk00a97bb4(world) != 0) {
     mode = 1;
   } else if (readpads_always != 0 || world == 0 || world->current_level == 0 ||
-             world->current_level == g_unk00aca8a8 ||
-             world->current_level == g_unk00aca8c0 ||
+             world->current_level == TITLES_LDATA ||
+             world->current_level == CREDITS_LDATA ||
              (world->current_level->flags & 0x400) != 0) {
     mode = 2;
   } else {
@@ -1767,8 +1753,6 @@ i32 NuKeyboard_db(i32 key);
 i32 PlayersDropInOut(void);
 void ResumeGame(i32 play_sound);
 void RestoreOptions(void);
-// GLOBAL: LEGOBATMAN 0x00acb714
-extern i32 g_unk00acb714;
 // GLOBAL: LEGOBATMAN 0x00ab39dc
 extern volatile i32 g_unk00ab39dc; // waiting_for_level
 // GLOBAL: LEGOBATMAN 0x00acb7a4
@@ -1780,7 +1764,7 @@ extern i32 g_unk00960484;
 // GLOBAL: LEGOBATMAN 0x009cae30
 extern "C" i32 g_unk009cae30;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 GameMenuLevel;
 // GLOBAL: LEGOBATMAN 0x00ad69e4
@@ -1822,10 +1806,10 @@ void DoInput(WORLDINFO_s *world) {
   for (index = 0; index < 2; ++index) {
     DoInputPlayer *player = (DoInputPlayer *)Player[index];
     FRAME_PAD *pad = GamePad[index].bound_pad;
-    if (g_unk00acb714 == 0 && (g_unk00ab39dc == -1 || g_unk00acb7a4 == 0) &&
+    if (CUTSTOPGAME == 0 && (g_unk00ab39dc == -1 || g_unk00acb7a4 == 0) &&
         MiniCutCam == 0) {
-      if (world != 0 && (world->current_level == g_unk00aca8a8 ||
-                         world->current_level == g_unk00aca8c0 ||
+      if (world != 0 && (world->current_level == TITLES_LDATA ||
+                         world->current_level == CREDITS_LDATA ||
                          (world->current_level->flags & 0x4e0) ||
                          !(world->current_level->flags & 2))) {
         g_unk00ab399c[index] = 0.0f;
@@ -1889,13 +1873,13 @@ void DoInput(WORLDINFO_s *world) {
       continue;
     }
     if (player == 0 || NewMode != 0 || g_unk00aca89c != 0 ||
-        g_unk00a97d70 != 0.0f || g_unk009cabf4 != 0 ||
+        FadeSysFade != 0.0f || editor_active != 0 ||
         !(GameTimer.time_elapsed > 0.0f) || world == 0 ||
-        world->current_level == g_unk00aca8a8) {
+        world->current_level == TITLES_LDATA) {
       continue;
     }
     if (Paused == 0 && g_unk00ad69e4[GameMenuLevel].menu == -1 &&
-        g_unk00acb788 == 0 && g_unk00acb714 == 0 && MiniCutCam == 0 &&
+        g_unk00acb788 == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 &&
         memcard_autosavestarted == 0 && !(memcard_autosavepostdelay > 0.0f) &&
         !(memcard_autosavepredelay > 0.0f) && PickupFlickerFrame > 0) {
       PauseGame(player->gamepad - GamePad);
@@ -1930,7 +1914,7 @@ i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2,
                             i32 check);
 void NudxInput_Clearflags(void);
 i32 NuKeyboard_db(i32 key);
-extern i32 g_unk00ab0950;
+extern i32 GAMEDEMO;
 extern i32 g_unk00a97ba8;
 
 // FUNCTION: LEGOBATMAN 0x005a39b0
@@ -1945,8 +1929,8 @@ i32 FUN_005a39b0(void) {
     ReadPad(port);
   }
   readpads_always = 0;
-  if ((world == 0 && g_unk00ab0950 != 0) ||
-      (world != 0 && world->current_level == g_unk00aca8a8)) {
+  if ((world == 0 && GAMEDEMO != 0) ||
+      (world != 0 && world->current_level == TITLES_LDATA)) {
     if (PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 1) >= 0) {
       pressed_device = 1;
     }

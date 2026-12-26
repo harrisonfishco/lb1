@@ -863,7 +863,7 @@ bool Unk534980Obj::FUN_00534980(int a, int b, int *out) {
 }
 
 extern float g_unk0094eaa8;
-extern float g_unk0094eaac;
+extern f32 g_nuSoundFadeStart;
 // FUNCTION: LEGOBATMAN 0x005349f0
 static int FUN_005349f0(NUVEC *out, NUVEC *v, int n) {
   NUMTX *m = (NUMTX *)g_unk009e6e20;
@@ -872,15 +872,15 @@ static int FUN_005349f0(NUVEC *out, NUVEC *v, int n) {
     g_unk009e6e20 = (void *)m;
   }
   g_unk0094eaa8 =
-      g_unk0094eaa8 <= g_unk0094eaac ? g_unk0094eaac : g_unk0094eaa8;
+      g_unk0094eaa8 <= g_nuSoundFadeStart ? g_nuSoundFadeStart : g_unk0094eaa8;
   NuVecInvMtxTransform(out, v, m);
   float d = NuVecMagSqr(out);
   if (d > g_unk0094eaa8 * g_unk0094eaa8) {
     return 0;
   }
   d = NuFsqrt(d);
-  if (d > g_unk0094eaac) {
-    d = (g_unk0094eaa8 - d) / (g_unk0094eaa8 - g_unk0094eaac);
+  if (d > g_nuSoundFadeStart) {
+    d = (g_unk0094eaa8 - d) / (g_unk0094eaa8 - g_nuSoundFadeStart);
   } else {
     d = 1.0f;
   }
@@ -915,7 +915,6 @@ struct Unk534600Obj {
   void FUN_00534600();
 };
 extern char g_unk009e6d98[];
-extern int g_unk009e6de4;
 
 // FUNCTION: LEGOBATMAN 0x00534600
 void Unk534600Obj::FUN_00534600() {
@@ -927,7 +926,7 @@ void Unk534600Obj::FUN_00534600() {
       ents[i].obj = 0;
     }
   }
-  for (i = 0; i < g_unk009e6de4; i++) {
+  for (i = 0; i < g_nuSoundUnk009e6de4; i++) {
     if (slots[i].obj) {
       slots[i].obj->Release();
       slots[i].obj = 0;
@@ -1016,7 +1015,6 @@ struct UnkNuSoundInitParam {
 };
 struct UnkNuSoundChannel;
 extern UnkNuSoundChannel *g_nuSoundChannels;
-extern int g_nuSoundUnk009e6de4;
 extern HANDLE g_nuSoundThreadEvent;
 extern int g_nuSoundThreadRunning;
 
@@ -1304,7 +1302,7 @@ struct Unk009e6db0Record {
 // GLOBAL: LEGOBATMAN 0x0094eab8
 extern int g_unk0094eab8;
 // GLOBAL: LEGOBATMAN 0x0094eac0
-extern int g_unk0094eac0;
+extern i32 PCStereoChannel1B;
 // GLOBAL: LEGOBATMAN 0x009e6db0
 static Unk009e6db0Record *g_nuSoundUnk009e6db0;
 
@@ -1313,7 +1311,7 @@ void NuSoundUnk00535780(UnkNuSoundRequest *req) {
   int a, b;
   if (req->which) {
     a = g_unk0094eabc;
-    b = g_unk0094eac0;
+    b = PCStereoChannel1B;
   } else {
     a = g_nuSoundUnk009e6de0;
     b = g_unk0094eab8;
@@ -1381,7 +1379,7 @@ struct UnkNuSoundMgr2 {
 };
 
 // GLOBAL: LEGOBATMAN 0x009e7bd8
-extern float g_nuSoundListenerPos[3];
+extern float nusound_special_positions[3];
 // GLOBAL: LEGOBATMAN 0x009e7be4
 extern float g_nuSoundUnk009e7be4[9];
 // GLOBAL: LEGOBATMAN 0x009e6df4
@@ -1393,8 +1391,9 @@ void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
   NUVEC local;
   if (((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan) &&
       (pos < g_nuSoundUnk009e7be4 || pos > g_nuSoundUnk009e7be4 + 9 ||
-       pos[0] != g_nuSoundListenerPos[0] || pos[1] != g_nuSoundListenerPos[1] ||
-       pos[2] != g_nuSoundListenerPos[2])) {
+       pos[0] != nusound_special_positions[0] ||
+       pos[1] != nusound_special_positions[1] ||
+       pos[2] != nusound_special_positions[2])) {
     if (g_nuSoundVolumeScale != 0x4000)
       vol = g_nuSoundVolumeScale * vol >> 15;
     int v = FUN_005349f0(&local, (NUVEC *)pos, vol);
@@ -1446,8 +1445,9 @@ void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
   if (!Unk_00534e00Active(chan))
     return;
   if (pos >= g_nuSoundUnk009e7be4 && pos <= g_nuSoundUnk009e7be4 + 9 &&
-      pos[0] == g_nuSoundListenerPos[0] && pos[1] == g_nuSoundListenerPos[1] &&
-      pos[2] == g_nuSoundListenerPos[2])
+      pos[0] == nusound_special_positions[0] &&
+      pos[1] == nusound_special_positions[1] &&
+      pos[2] == nusound_special_positions[2])
     return;
   if (g_nuSoundVolumeScale != 0x4000)
     scaled_volume = g_nuSoundVolumeScale * vol >> 15;
@@ -1460,7 +1460,7 @@ void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
   if (h <= -1)
     return;
   ((Unk534940Obj *)&g_nuSoundMgr)
-      ->FUN_00534940(h, (int)pos, chan, g_unk0094eaac, g_unk0094eaa8,
+      ->FUN_00534940(h, (int)pos, chan, g_nuSoundFadeStart, g_unk0094eaa8,
                      scaled_volume);
   if (!r) {
     ((Unk534ac0Mgr *)&g_nuSoundMgr)->FUN_00534ac0(h, (float *)&local, 1);
@@ -1766,8 +1766,6 @@ DWORD WINAPI FUN_00534e00(LPVOID p) {
   g_nuSoundThreadRunning = 0;
   return 0;
 }
-// GLOBAL: LEGOBATMAN 0x009e6de4
-extern int g_nuSoundUnk009e6de4;
 // GLOBAL: LEGOBATMAN 0x009e6e1c
 extern Unk535df0If *g_nuSoundUnk009e6e1c;
 

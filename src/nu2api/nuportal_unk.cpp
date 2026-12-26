@@ -423,8 +423,8 @@ static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
 }
 
 i32 TreeInitialised;
-extern f32 g_unk029e640c;
-extern f32 g_unk029f3414;
+extern f32 zx;
+extern f32 zy;
 extern f32 g_unk029e3c6c;
 extern f32 g_unk029edc9c;
 void NuMtxSetZero(numtx_s *m);
@@ -456,8 +456,8 @@ void VisibilityTreeInitialise(void) {
     f32 squared;
     f32 inverse_horizontal;
     f32 inverse_vertical;
-    horizontal = g_unk029e640c * near_distance;
-    vertical = near_distance * g_unk029f3414;
+    horizontal = zx * near_distance;
+    vertical = near_distance * zy;
     squared = horizontal * horizontal + near_squared;
     inverse_horizontal = 1.0f / NuFsqrt(squared);
     squared = vertical * vertical + near_squared;
@@ -1576,10 +1576,10 @@ i32 Action_SetSide(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                    char **args, int argc, int flags, f32 time);
 
 // GLOBAL: LEGOBATMAN 0x029f3fec
-extern i32 g_unk029f3fec;
+extern i32 NuPortalDebugEnabled;
 
 // FUNCTION: LEGOBATMAN 0x00719880
-void Unk_00719880(i32 value) { g_unk029f3fec = value; }
+void Unk_00719880(i32 value) { NuPortalDebugEnabled = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3ff0
 extern i32 g_unk029f3ff0;
@@ -1997,7 +1997,7 @@ i32 FUN_0071a020(i32 v) {
   return old;
 }
 
-extern f32 g_unk029e3af0;
+extern f32 g_vpCurrentMinZ;
 extern f32 g_unk029e3af4;
 
 struct Unk0071a1c0Node {
@@ -2088,7 +2088,7 @@ i32 FUN_0071a1c0(Unk0071a1c0Node *node, i32 index, f32 value) {
 // FUNCTION: LEGOBATMAN 0x0071a200
 void Unk_0071a200(f32 a, f32 b) {
   vport_inval = 1;
-  g_unk029e3af0 = a;
+  g_vpCurrentMinZ = a;
   g_unk029e3af4 = b;
 }
 

@@ -1369,11 +1369,11 @@ struct MouseSmoothView {
 
 static u8 g_unk009cff58;
 // GLOBAL: LEGOBATMAN 0x009cff5c
-extern i32 g_unk009cff5c;
+extern i32 nu_keyboard_key_index;
 extern i32 g_unk009cff60;
 // GLOBAL: LEGOBATMAN 0x009cff90
 i32 g_unk009cff90;
-extern i32 g_unk009cff94;
+extern i32 nu_keyboard_no_key_state;
 
 struct RsKeyboardVt {
   char p0[0x1c];
@@ -1437,12 +1437,12 @@ u8 *Unk009d0888Obj::Fn51eb90() {
       return g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100;
     }
     page_index = g_nuKeyboardPageIndex;
-    g_unk009cff90 = g_unk009cff5c;
+    g_unk009cff90 = nu_keyboard_key_index;
     next_key_index = 0;
     pressed = 0;
     for (i = 0; i < g_unk009d0888.key_count; ++i) {
       if (g_nuKeyboardPages[page_index * 0x100 + i] != 0 &&
-          g_unk009cff5c != i) {
+          nu_keyboard_key_index != i) {
         next_key_index = i;
         break;
       }
@@ -1456,15 +1456,15 @@ u8 *Unk009d0888Obj::Fn51eb90() {
       memset(g_nuKeyboardPages + page_index * 0x100, 0,
              g_unk009d0888.key_count);
     } else if (next_key_index != 0) {
-      g_unk009cff5c = next_key_index;
+      nu_keyboard_key_index = next_key_index;
       pressed = 1;
     }
-    if (!pressed && g_unk009cff5c != 0 &&
-        g_nuKeyboardPages[page_index * 0x100 + g_unk009cff5c] == 0) {
-      g_unk009cff5c = 0;
+    if (!pressed && nu_keyboard_key_index != 0 &&
+        g_nuKeyboardPages[page_index * 0x100 + nu_keyboard_key_index] == 0) {
+      nu_keyboard_key_index = 0;
     }
-    if (g_unk009cff5c == 0) {
-      g_unk009cff94 = 0;
+    if (nu_keyboard_key_index == 0) {
+      nu_keyboard_no_key_state = 0;
     }
     return g_nuKeyboardPages + page_index * 0x100;
   }
@@ -2143,8 +2143,6 @@ extern "C" i32 QueueKeyPress(i32 scan_code, i32 modifiers) {
   return 0;
 }
 
-extern i32 nu_keyboard_key_index;
-extern i32 nu_keyboard_no_key_state;
 f32 FmvOverlayTimer;
 f32 NuTimeGetFrameTime(void);
 
@@ -2233,7 +2231,7 @@ i32 NuKeyboard_db(i32 key) {
 i32 NuKeyboardGetPreviousKeyIndex(void) { return g_unk009cff90; }
 
 // FUNCTION: LEGOBATMAN 0x0051fe70
-i32 NuKeyboardGetKeyIndex(void) { return g_unk009cff5c; }
+i32 NuKeyboardGetKeyIndex(void) { return nu_keyboard_key_index; }
 
 // GLOBAL: LEGOBATMAN 0x009d02b0
 static i32 PcKeyboardPressedKey = 0;

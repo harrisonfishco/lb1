@@ -626,7 +626,7 @@ extern i16 LEGOACT_FALL;
 // GLOBAL: LEGOBATMAN 0x00961a88
 extern i16 g_unk00961a88;
 // GLOBAL: LEGOBATMAN 0x009623cc
-extern u32 g_unk009623cc[][7];
+extern u32 ClimbTypes[][7];
 // GLOBAL: LEGOBATMAN 0x00aa0560
 extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00aa055c
@@ -749,7 +749,7 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
       (object->character_data->game_character->flags14c & 0x2000) != 0 &&
       !vehicle) {
     if (object->surface >= 0 && object->surface < 0x20 &&
-        (g_unk009623cc[object->surface][0] & 0x200) != 0)
+        (ClimbTypes[object->surface][0] & 0x200) != 0)
       surface_slide = 1;
     else if (g_unk009604f8 != -1 && object->character_context == g_unk009604f8)
       surface_slide = 1;

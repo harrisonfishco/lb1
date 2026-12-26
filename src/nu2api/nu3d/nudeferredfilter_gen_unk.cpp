@@ -1090,10 +1090,10 @@ void Unk_00709d70(i32 value) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a2464
-extern i32 g_unk009a2464;
+extern i32 g_nuInstSurfGeomUnk009a2464;
 
 // FUNCTION: LEGOBATMAN 0x00709da0
-void Unk_00709da0(i32 value) { g_unk009a2464 = value; }
+void Unk_00709da0(i32 value) { g_nuInstSurfGeomUnk009a2464 = value; }
 
 // GLOBAL: LEGOBATMAN 0x009a2460
 extern i32 g_unk009a2460;

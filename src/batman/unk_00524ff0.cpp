@@ -56,9 +56,9 @@ extern u32 g_unk009a1a78;
 // GLOBAL: LEGOBATMAN 0x0099f270
 extern int g_unk0099f270;
 // GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_unk0094c0a4;
+extern u8 g_shadowsEnabled;
 // GLOBAL: LEGOBATMAN 0x0094c097
-extern u8 g_unk0094c097b;
+extern u8 g_unk0094c097;
 // GLOBAL: LEGOBATMAN 0x0094c09a
 extern u8 g_unk0094c09a;
 // GLOBAL: LEGOBATMAN 0x0094c0b2
@@ -70,7 +70,7 @@ extern i32 g_unk009d133c;
 // GLOBAL: LEGOBATMAN 0x009d0f34
 extern u8 g_unk009d0f34;
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x0094c0bb
 extern u8 g_unk0094c0bb;
 // GLOBAL: LEGOBATMAN 0x0094c0bc
@@ -84,9 +84,9 @@ extern i32 g_unk009d0ea4;
 // GLOBAL: LEGOBATMAN 0x009d0ea8
 extern i32 g_unk009d0ea8;
 // GLOBAL: LEGOBATMAN 0x009d0f40
-extern i32 g_unk009d0f40;
+extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
-extern i32 g_unk00ad31c8;
+extern i32 g_ncmdshow_00ad31c8;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 extern HINSTANCE g_unk00ad31c0;
 // GLOBAL: LEGOBATMAN 0x0094c070
@@ -282,7 +282,7 @@ struct Unk_005250d0_s {
 void Unk_005250d0_s::Set(i32 v) { value = v; }
 
 // FUNCTION: LEGOBATMAN 0x005250e0
-i32 Unk_005250e0(void) { return g_unk009d10c4; }
+i32 Unk_005250e0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
 // FUNCTION: LEGOBATMAN 0x005250f0
 i32 Unk_005250f0(void) { return 0; }
@@ -607,8 +607,8 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
       ->FUN_00524d80((void *)registry_key, windowed == 1, flag);
   g_PCSettings.FUN_00524df0();
   if (flags == 0) {
-    g_unk0094c0a4 = 0;
-    g_unk0094c097b = 0;
+    g_shadowsEnabled = 0;
+    g_unk0094c097 = 0;
     g_unk0094c09a = 0;
     g_unk0094c0b2 = 0;
   }
@@ -629,7 +629,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
     show = 0;
   }
   g_unk009d0f34 = show == 1;
-  if (g_unk009d10c4 < 4) {
+  if (PCDeviceHardwareVertexProcessingPC < 4) {
     PcDisableHires();
   }
   if (g_unk0094c079 == 0) {
@@ -674,18 +674,18 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
     }
   }
   if (g_unk0094c0bb != 0) {
-    g_unk009d0f40 = 0;
+    g_menuShadowsLocked = 0;
   }
   NuFileInitEx(hostfs, reboot, eject);
   if (window == NULL) {
     if (show == 0) {
-      g_unk00ad31c8 = 0;
+      g_ncmdshow_00ad31c8 = 0;
     }
-    if (!NuPCCreateWindow(g_unk00ad31c0, g_unk00ad31c8, icon)) {
+    if (!NuPCCreateWindow(g_unk00ad31c0, g_ncmdshow_00ad31c8, icon)) {
       exit(1);
     }
   } else {
-    if (!NuPCCreateWindowFromHWnd(window, g_unk00ad31c8)) {
+    if (!NuPCCreateWindowFromHWnd(window, g_ncmdshow_00ad31c8)) {
       exit(1);
     }
   }

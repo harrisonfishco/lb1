@@ -698,7 +698,7 @@ NUFPAR *NuFParOpen(i32 file);
 NUFPAR *NuFParCreate(char *filename);
 
 // GLOBAL: LEGOBATMAN 0x00ad68dc
-extern i32 g_unk00ad68dc;
+extern i32 ai_onlyusepackfile;
 
 void NuFParPopCom(NUFPAR *parser);
 
@@ -735,7 +735,7 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path,
       } else {
         AIDebugUnk006a10a0(filename);
       }
-      if (file == 0 && g_unk00ad68dc != 0) {
+      if (file == 0 && ai_onlyusepackfile != 0) {
         if (g_unk00ad4524 == 1) {
           AIDebugUnk006a10b0(filename);
         } else {
@@ -3100,7 +3100,7 @@ i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
 u8 (*SpecialRouteCharacterTypeIDFn)(char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ad4380
-extern i32 g_unk00ad4380;
+extern i32 g_ad4380;
 // GLOBAL: LEGOBATMAN 0x00ad4394
 extern i32 g_unk00ad4394;
 // GLOBAL: LEGOBATMAN 0x00ad4398
@@ -3129,7 +3129,7 @@ i32 Unk_006a60c0(void) { return Unk_99e278; }
 
 // FUNCTION: LEGOBATMAN 0x006a60d0
 void Unk_006a60d0(void) {
-  g_unk00ad4380 = 0;
+  g_ad4380 = 0;
   g_unk00ad4394 = 0;
   g_unk00ad4398 = 0;
   g_unk00ad439c = 0;
@@ -3141,16 +3141,13 @@ void Unk_006a60d0(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e290
-extern i32 g_unk0099e290;
+extern i32 ai_usepackfile;
 
 // FUNCTION: LEGOBATMAN 0x006a6100
-void Unk_006a6100(i32 value) { g_unk0099e290 = value; }
-
-// GLOBAL: LEGOBATMAN 0x00ad68dc
-extern i32 g_unk00ad68dc;
+void Unk_006a6100(i32 value) { ai_usepackfile = value; }
 
 // FUNCTION: LEGOBATMAN 0x006a6110
-void Unk_006a6110(i32 value) { g_unk00ad68dc = value; }
+void Unk_006a6110(i32 value) { ai_onlyusepackfile = value; }
 
 // GLOBAL: LEGOBATMAN 0x00ad68e0
 struct AISCRIPTPROCESS_s *g_unk00ad68e0;
@@ -3314,10 +3311,10 @@ f32 (*GetMinViewHeightFn)(i32 model_id);
 void FUN_006a6290(void *v) { GetMinViewHeightFn = (f32 (*)(i32))v; }
 
 // GLOBAL: LEGOBATMAN 0x0099e280
-extern f32 Unk_99e280;
+extern f32 default_path_heighttol;
 
 // FUNCTION: LEGOBATMAN 0x006a62a0
-void Unk_006a62a0(f32 value) { Unk_99e280 = value; }
+void Unk_006a62a0(f32 value) { default_path_heighttol = value; }
 
 // FUNCTION: LEGOBATMAN 0x006a62b0
 i32 AIScriptSetInterrupt(AISCRIPTPROCESS *processor, u8 priority, u8 id,
@@ -3574,8 +3571,8 @@ static AIPATHSYS_s *AISysLoadPaths(VARIPTR *cursor, i32 version,
               node->min_height = EdFileReadFloat();
               node->max_height = EdFileReadFloat();
             } else {
-              node->min_height = node->position.y - Unk_99e280;
-              node->max_height = node->position.y + Unk_99e280;
+              node->min_height = node->position.y - default_path_heighttol;
+              node->max_height = node->position.y + default_path_heighttol;
             }
             node->min_height_offset = node->min_height - node->position.y;
             node->max_height_offset = node->max_height - node->position.y;
@@ -3820,10 +3817,10 @@ f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAngAdd(i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x0099e298
-extern i32 g_unk0099e298;
+extern i32 AiLevelPathName;
 
 // FUNCTION: LEGOBATMAN 0x006a7430
-void Unk_006a7430(i32 value) { g_unk0099e298 = value; }
+void Unk_006a7430(i32 value) { AiLevelPathName = value; }
 
 // FUNCTION: LEGOBATMAN 0x006a7440
 void FUN_006a7440(AISYS_s *system, APIOBJECT_s *player_1,
@@ -7443,7 +7440,6 @@ struct Unk6addf0Obj {
   Unk6addf0Sel *sel;
 };
 i32 g_ad437c;
-extern i32 g_ad4380;
 extern Unk6addf0Obj *g_ad4394[8];
 
 struct Unk6adc10Obj {
@@ -8519,14 +8515,12 @@ i32 BugPitPosInCylinder(BugPitPos *pos, BugPitCyl *cyl) {
 void Unk_006af8b0(void) {}
 
 f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
-// GLOBAL: LEGOBATMAN 0x00ad6964
-extern i32 g_unk00ad6964;
 
 // FUNCTION: LEGOBATMAN 0x006af8c0
 f32 FUN_006af8c0(NUVEC *position, f32 height_above, f32 height_below,
                  i32 terrain_mask) {
   f32 height;
-  if (g_unk00ad6964 == 0) {
+  if (geom == 0) {
     height = NewShadow(position, height_above, height_below, terrain_mask);
   }
   return height;
@@ -9941,9 +9935,6 @@ void AIBugPitBufferB::Free() {
 
 struct AISYS_s;
 
-// GLOBAL: LEGOBATMAN 0x0099e290
-extern i32 ai_usepackfile;
-
 i64 NuFileSize(char *filepath);
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                     i32 alignment);
@@ -10329,7 +10320,6 @@ static char *AIScriptLoadPakFile(void *pak, char *path, void *a1, void *a2,
                                  void *a3);
 i32 AIScriptBuildDerivedScript(AISCRIPT_s *script, variptr_u *buffer,
                                variptr_u *end, AISYS_s *sys);
-extern i32 ai_onlyusepackfile;
 
 struct XRefScript {
   char pad0[8];
@@ -11121,9 +11111,6 @@ unsigned long __stdcall FUN_006adda0(void *param);
 // GLOBAL: LEGOBATMAN 0x00ad4544
 i32 g_ad4544;
 
-// GLOBAL: LEGOBATMAN 0x0099e298
-extern char *AiLevelPathName;
-
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" void EdFileSetPakFile(void *pak);
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
@@ -11138,11 +11125,6 @@ extern "C" void EdFileMovePointer(i32 length);
 void AIPathCalcExtents(AIPATH_s *path);
 int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *dest, char *name,
                   int flags);
-
-// GLOBAL: LEGOBATMAN 0x0099e278
-extern i32 Unk_99e278;
-// GLOBAL: LEGOBATMAN 0x0099e280
-extern f32 Unk_99e280;
 
 // FUNCTION: LEGOBATMAN 0x006b4fc0
 void Unk_006b4fc0(void) {
@@ -12705,7 +12687,6 @@ struct FaiObj {
   u8 pad0[4];
   u8 *ai;
 };
-extern i32 g_aiFollowUnk99e278;
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
                                   f32 stopping_distance, AIPATHINFO *path_info,
                                   i32 mode, f32 movement_parameter);
@@ -13122,7 +13103,7 @@ void FollowAPIObject(APIOBJECT_s *api, void *target_, u8 flags,
         destination = (nuvec_s *)(target->ai + 0x14c);
       } else if (AIP(object)->connection != 0 && AIP(target)->connection != 0 &&
                  (*(u32 *)(object->ai + 0x1f0) & 0x100000) == 0 &&
-                 (g_aiFollowUnk99e278 > 1 ||
+                 (Unk_99e278 > 1 ||
                   (AIP(object)->path->route_matrix
                            [AIP(object)->connection->node_indices[0]]
                            [AIP(target)->connection->node_indices[0]] != 0xff ||

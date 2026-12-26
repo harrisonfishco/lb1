@@ -341,7 +341,8 @@ struct Unk659fb0Obj {
   char pad9dc[0x1250 - 0x9dc];
   f32 f1250;
 };
-extern Unk659fb0Info *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 extern i32 g_unk009604bc;
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
@@ -354,7 +355,7 @@ static __inline void EndForce_00659fb0(Unk659fb0Obj *obj) {
 // FUNCTION: LEGOBATMAN 0x00659fb0
 void FUN_00659fb0(Unk659fb0Obj *obj) {
   i32 id = obj->b9db;
-  if (CInfo[id].flags & 0x2000) {
+  if (((Unk659fb0Info *)CInfo)[id].flags & 0x2000) {
     if (g_unk009604bc != -1 && id == g_unk009604bc) {
       GameCam_Blend(0, 0.5f, 0.0f, 1);
     } else if (g_unk009604b4 != -1 && id == g_unk009604b4) {
@@ -447,14 +448,12 @@ extern i32 g_unk009604b8;
 extern i32 g_unk009604bc;
 // GLOBAL: LEGOBATMAN 0x00ad1d60
 extern Unk65a100Entry g_unk65a100_entries[];
-// GLOBAL: LEGOBATMAN 0x0094176c
-extern Unk659fb0Info *CInfo;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x009618ac
 extern u16 g_unk009618ac;
 // GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 g_unk00a9602c;
+extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
@@ -497,7 +496,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
   } else if ((obj->f1fc & 0x80) == 0 ||
              (obj->f54->f24->flags13c & 0x800000) == 0 ||
              ObjLandReady((GameObject_s *)obj) == 0 ||
-             (CInfo[obj->b9db].flags & 0x2000)) {
+             (((Unk659fb0Info *)CInfo)[obj->b9db].flags & 0x2000)) {
     e->timer = 0.0f;
   } else {
     if (e->timer > 0.0f) {
@@ -513,7 +512,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
     }
     i32 both = Players_BothActive();
     if (obj->b24d != 0 &&
-        (!both || (i32)(g_unk00a9602c & 1) == (i32)obj->b24c)) {
+        (!both || (i32)(PickupFlickerFrame & 1) == (i32)obj->b24c)) {
       nuvec_s a;
       nuvec_s b;
       a.x = obj->f5c;
@@ -753,7 +752,7 @@ extern i16 g_unk00961958;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern PushObj *Player[8];
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960e40
 extern i32 g_unk00960e40;
 // GLOBAL: LEGOBATMAN 0x00960da0
@@ -870,7 +869,7 @@ void PushCode(PushObj *object, i32 allow_push) {
     }
   }
 
-  if (CInfo[object->character_context].flags & 0x2000) {
+  if (((Unk659fb0Info *)CInfo)[object->character_context].flags & 0x2000) {
     if (g_unk009604dc != -1 && object->character_context == g_unk009604dc) {
       if (object->pad->buttons_pressed & g_unk0095f728) {
         object->landing_followup = 1;
@@ -950,9 +949,10 @@ void PushCode(PushObj *object, i32 allow_push) {
           if (spinner->room_index == -1 && spinner->spin_timer <= 0.0f) {
             i32 i;
             for (i = 0; i < 8; i++) {
-              if (Player[i] != NULL && Player[i] != object &&
-                  Player[i]->character_context == g_unk009604b4 &&
-                  Player[i]->spinner == spinner) {
+              if (((PushObj *)Player[i]) != NULL &&
+                  ((PushObj *)Player[i]) != object &&
+                  ((PushObj *)Player[i])->character_context == g_unk009604b4 &&
+                  ((PushObj *)Player[i])->spinner == spinner) {
                 break;
               }
             }
@@ -1247,7 +1247,7 @@ void PushCode(PushObj *object, i32 allow_push) {
     }
   }
   if (object->character_context != saved_context &&
-      (CInfo[object->character_context].flags & 0x2000)) {
+      (((Unk659fb0Info *)CInfo)[object->character_context].flags & 0x2000)) {
     FastWeaponIn((GameObject_s *)object, 0);
     if (g_unk009604dc != -1 && object->character_context == g_unk009604dc) {
       PlayLandSfx((GameObject_s *)object, 0, 0);

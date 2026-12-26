@@ -8617,7 +8617,7 @@ extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x009652d4
 extern i32 g_unk009652d4; // GizmoPickupSys type index
 // GLOBAL: LEGOBATMAN 0x0095fd20
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 
 i32 SuperCounter_AreaCheck(nuvec_s *pos, i32 area, SUPERCOUNTER *counter,
                            SUPERCOUNTERSAVE *save, i32 a);
@@ -8665,7 +8665,7 @@ i32 Action_SetSuperCounter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
               (SUPERCOUNTERSAVE *)((u8 *)g_unk009c59cc + 0x7e10), 1) == 1 &&
           g_unk009652d4 != -1)
         AddPickups(GizmoPickupSys->types[g_unk009652d4].score, 0, 0, 0, pos,
-                   &g_unk0095fd20, 0.0f, -1, 2.0f, 2000000.0f, 0, 0, 0);
+                   &v010, 0.0f, -1, 2.0f, 2000000.0f, 0, 0, 0);
     }
   }
   return 1;
@@ -9583,10 +9583,6 @@ i32 SpecialMove_Check(GameObject_s *obj, GameObject_s *opponent, i32 flags,
                       i32 a);
 void SpecialMove_Start(GameObject_s *obj, GameObject_s *opponent, i32 move,
                        i32 a);
-// GLOBAL: LEGOBATMAN 0x0093b110
-extern f32 g_unk0093b110;
-// GLOBAL: LEGOBATMAN 0x0093b114
-extern f32 g_unk0093b114;
 
 f32 NuRandFloat(void);
 
@@ -9881,8 +9877,8 @@ i32 Action_EngageBlowup(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     return 1;
   obj = packet->owner->obj;
   if (flags != 0) {
-    packet->movement_instruction_parameter = g_unk0093b110;
-    process->action_data_5 = g_unk0093b114;
+    packet->movement_instruction_parameter = idealgoalrange;
+    process->action_data_5 = engagefiretime;
     for (i32 i = 0; i < argc; i++) {
       char *s = NuStrIStr(args[i], "name");
       if (s != NULL)
@@ -9929,8 +9925,8 @@ i32 Action_EngageLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     return 1;
   obj = packet->owner->obj;
   if (flags != 0) {
-    packet->movement_instruction_parameter = g_unk0093b110;
-    process->action_data_5 = g_unk0093b114;
+    packet->movement_instruction_parameter = idealgoalrange;
+    process->action_data_5 = engagefiretime;
     if (packet->process.locator->name != NULL)
       name = packet->process.locator->name;
     if (argc != 0) {
@@ -9980,8 +9976,8 @@ i32 Action_StartSpecialMove(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     return 1;
   GameObject_s *obj = packet->owner->obj;
   if (flags != 0) {
-    packet->movement_instruction_parameter = g_unk0093b110;
-    *(f32 *)((u8 *)process + 0x74) = g_unk0093b114;
+    packet->movement_instruction_parameter = idealgoalrange;
+    *(f32 *)((u8 *)process + 0x74) = engagefiretime;
     for (i32 i = 0; i < argc; i++) {
       char *s;
       if (NuStrICmp(args[i], "opponent=myopponent") == 0) {
@@ -12157,7 +12153,7 @@ Unk00ad1080 *SuperCarry_FindCoopCarryByObj(void *key);
 i32 RotDiff(u16 current, u16 target);
 struct CableTargetView;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern CableTargetView *g_unk00ab364c;
+extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x0093b140
 extern f32 g_unk0093b140;
 
@@ -12166,7 +12162,7 @@ i32 FUN_00469d80(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet) {
   if (packet == NULL || packet->owner == NULL || packet->owner->obj == NULL)
     return 0;
   u8 *obj = (u8 *)packet->owner->obj;
-  u8 *other = (u8 *)g_unk00ab364c;
+  u8 *other = (u8 *)Obj;
   if (obj == other)
     other += 0x1648;
   Unk00ad1080 *carry = SuperCarry_FindCoopCarryByObj(other);
