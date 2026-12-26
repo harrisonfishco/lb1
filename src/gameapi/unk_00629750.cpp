@@ -81,7 +81,7 @@ typedef struct SECURITYDOORTYPE_s {
 // GLOBAL: LEGOBATMAN 0x00acd774
 static SECURITYDOORTYPE *SecurityDoorTypes = 0;
 
-extern i32 g_unk00964b04;
+i32 g_unk00964b04 = -1;
 
 // FUNCTION: LEGOBATMAN 0x00629810
 void SecurityDoorType_SetTable(SECURITYDOORTYPE *types) {

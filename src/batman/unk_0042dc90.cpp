@@ -7,8 +7,8 @@
 #include "../nu2api/nu3d/nucamera.h"
 extern "C" NUCAMERA CameraMtx;
 extern i32 VehicleArea;
-extern f32 DrawGameObjectsVehicleFarClip;
-extern f32 DrawGameObjectsFarClip;
+f32 DrawGameObjectsVehicleFarClip = 50.0f;
+f32 DrawGameObjectsFarClip = 20.0f;
 extern "C" void NuCameraSet(void *cam);
 extern "C" void DrawGameObjectsDraw(i32 a);
 
@@ -1001,9 +1001,9 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
 // GLOBAL: LEGOBATMAN 0x00936c58
-extern u8 g_unk00936c58[2];
+u8 g_unk00936c58[2] = {5, 5};
 // GLOBAL: LEGOBATMAN 0x00936c5c
-extern i16 g_unk00936c5c[2];
+i16 g_unk00936c5c[2] = {-1, -1};
 // GLOBAL: LEGOBATMAN 0x00936b7c
 extern i8 DropInPendingPlayer;
 // GLOBAL: LEGOBATMAN 0x00936b7d

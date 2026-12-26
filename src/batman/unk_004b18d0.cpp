@@ -291,7 +291,7 @@ void FUN_004b1d00(f32 x, f32 y, i32 highlight, i32 slot) {
 
 // from saga-pc legogame/menu.cpp
 // GLOBAL: LEGOBATMAN 0x00941064
-extern f32 MenuSaveSlotsWidth;
+f32 MenuSaveSlotsWidth = 0.5f;
 // GLOBAL: LEGOBATMAN 0x009cae4c
 f32 MenuSaveSlotsStepY;
 void FUN_004b1d00(f32 x, f32 y, i32 highlight, i32 slot);
@@ -409,7 +409,7 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 extern i32 g_unk00aca8a8;
 // GLOBAL: LEGOBATMAN 0x0094106c
-extern f32 g_unk0094106c;
+f32 g_unk0094106c = 1.5f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cae50
@@ -698,9 +698,9 @@ f32 g_unk009cae6c;
 // GLOBAL: LEGOBATMAN 0x009cae70
 f32 g_unk009cae70;
 // GLOBAL: LEGOBATMAN 0x00941074
-extern f32 g_unk00941074;
+f32 g_unk00941074 = 0.225f;
 // GLOBAL: LEGOBATMAN 0x00941078
-extern f32 g_unk00941078;
+f32 g_unk00941078 = 0.225f;
 // GLOBAL: LEGOBATMAN 0x009ca25c
 extern f32 g_unk009ca25c;
 // GLOBAL: LEGOBATMAN 0x009ca260
@@ -770,7 +770,7 @@ extern u32 g_unk0095f748;
 // GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
 // GLOBAL: LEGOBATMAN 0x00941070
-extern i32 g_unk00941070;
+i32 g_unk00941070 = -1;
 // GLOBAL: LEGOBATMAN 0x00960310
 extern i32 g_unk00960310;
 extern "C" i32 g_unk00ab0950;
@@ -1384,9 +1384,9 @@ struct WorldView {
 #define WORLD_V ((WorldView *)WORLD)
 
 // GLOBAL: LEGOBATMAN 0x0094107c
-extern f32 g_unk0094107c;
+f32 g_unk0094107c = -0.675f;
 // GLOBAL: LEGOBATMAN 0x00941080
-extern f32 g_unk00941080;
+f32 g_unk00941080 = -0.65f;
 // GLOBAL: LEGOBATMAN 0x0099e4a8
 extern char *g_unk0099e4a8;
 
@@ -1807,11 +1807,11 @@ f32 g_unk009cae48;
 // GLOBAL: LEGOBATMAN 0x009c96fc
 extern f32 g_unk009c96fc;
 // GLOBAL: LEGOBATMAN 0x00941084
-extern f32 g_unk00941084;
+f32 g_unk00941084 = -0.175f;
 // GLOBAL: LEGOBATMAN 0x00941088
-extern f32 g_unk00941088;
+f32 g_unk00941088 = -0.275f;
 // GLOBAL: LEGOBATMAN 0x0094108c
-extern f32 g_unk0094108c;
+f32 g_unk0094108c = -0.375f;
 // GLOBAL: LEGOBATMAN 0x009cd8bc
 extern "C" i16 g_unk009cd8bc;
 
@@ -2237,9 +2237,9 @@ static void FUN_004b5d20(MENU *menu) {
 void *Unk_InlineUser_004b5d20() { return (void *)FUN_004b5d20; }
 
 // GLOBAL: LEGOBATMAN 0x00941528
-extern f32 g_unk00941528;
+f32 g_unk00941528 = -0.07f;
 // GLOBAL: LEGOBATMAN 0x0094152c
-extern f32 g_unk0094152c;
+f32 g_unk0094152c = 0.6f;
 
 // FUNCTION: LEGOBATMAN 0x004b5d80
 void MenuE3DrawConfirmReset(MENU *menu) {

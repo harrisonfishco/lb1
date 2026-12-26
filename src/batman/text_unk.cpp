@@ -69,7 +69,7 @@ u32 PC_DEVICE_BACKEND::GetAspectMode() {
 }
 
 // GLOBAL: LEGOBATMAN 0x0093547c
-extern i32 g_unk0093547c;
+i32 g_unk0093547c = 157286400;
 // GLOBAL: LEGOBATMAN 0x00a958a0
 union variptr_u;
 extern variptr_u permbuffer_base;
@@ -181,7 +181,7 @@ extern char g_unk008511c0[];
 i32 g_unk009be48c;
 extern i32 g_unk00a96070;
 i32 g_unk009be594;
-extern i32 g_unk0093546c;
+i32 g_unk0093546c = 1;
 i32 g_unk009be5a0;
 i32 g_unk009be59c;
 extern i32 g_unk0093555c;
@@ -521,7 +521,7 @@ void NuQFntSetSpaceWidth(VUFNT *, f32);
 
 void SetQFont2D(void);
 
-extern i32 INTROTEXT_ID;
+i32 INTROTEXT_ID = -1;
 
 // from saga-pc legoapi/text.cpp
 // FUNCTION: LEGOBATMAN 0x0059e050
@@ -569,7 +569,7 @@ u16 TextCrawlRotateZ;
 
 u16 TextCrawlRotateY;
 
-extern u16 TextCrawlRotateX;
+u16 TextCrawlRotateX = 13107;
 
 static NUMTX TextCrawlMatrix = {0};
 
@@ -647,17 +647,17 @@ extern i32 Arcade_TextCrawlParagraphs;
 // GLOBAL: LEGOBATMAN 0x00a95894
 u32 TextCrawlRed;
 // GLOBAL: LEGOBATMAN 0x0095ebc4
-extern u32 TextCrawlGreen;
+u32 TextCrawlGreen = 111;
 // GLOBAL: LEGOBATMAN 0x0095ebc0
-extern u32 TextCrawlBlue;
+u32 TextCrawlBlue = 255;
 // GLOBAL: LEGOBATMAN 0x0095eba4
-extern f32 TextCrawlScaleX;
+f32 TextCrawlScaleX = 0.01f;
 // GLOBAL: LEGOBATMAN 0x0095eba8
-extern f32 TextCrawlScaleY;
+f32 TextCrawlScaleY = 0.01f;
 // GLOBAL: LEGOBATMAN 0x0095ebac
-extern f32 TextCrawlLineWidth;
+f32 TextCrawlLineWidth = 7.0f;
 // GLOBAL: LEGOBATMAN 0x0095ebb0
-extern f32 TextCrawlLineSpacing;
+f32 TextCrawlLineSpacing = 1.3f;
 
 // from saga-pc legoapi/text.cpp
 // FUNCTION: LEGOBATMAN 0x0059e210
@@ -1044,7 +1044,9 @@ struct TextResetView {
   i32 enabled;
 };
 extern i32 g_unk00ad7434;
-extern f32 g_unk0095ebcc, g_unk0095ebd0, g_unk0099efe4, g_unk0099efe8;
+f32 g_unk0095ebcc = 1.0f;
+f32 g_unk0095ebd0 = 1.0f;
+extern f32 g_unk0099efe4, g_unk0099efe8;
 extern i32 g_unk0099f070, g_unk0099f074, g_unk0099f078;
 void SetUnk00ad7448(i32 v);
 
@@ -1052,7 +1054,8 @@ struct TextFontView {
   char pad0[0x53ac];
   VUFNT *font;
 };
-extern f32 g_unk0095ebd4, g_unk0095ebd8;
+f32 g_unk0095ebd4 = 1.0f;
+f32 g_unk0095ebd8 = 1.0f;
 void NuQFntSet(VUFNT *font);
 
 // FUNCTION: LEGOBATMAN 0x0059ee70

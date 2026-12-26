@@ -559,9 +559,9 @@ struct GizPanelDrawInfo {
 // GLOBAL: LEGOBATMAN 0x0093e714
 extern GizPanelDrawInfo g_unk0093e714[];
 // GLOBAL: LEGOBATMAN 0x0093e704
-extern f32 g_unk0093e704;
+f32 g_unk0093e704 = -0.123f;
 // GLOBAL: LEGOBATMAN 0x0093e708
-extern f32 g_unk0093e708;
+f32 g_unk0093e708 = 0.0775f;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 
@@ -1029,13 +1029,13 @@ struct GizPanelMoveObject {
 };
 
 // GLOBAL: LEGOBATMAN 0x00936c64
-extern f32 g_unk00936c64;
+f32 g_unk00936c64 = 0.02f;
 // GLOBAL: LEGOBATMAN 0x00936c68
-extern f32 g_unk00936c68;
+f32 g_unk00936c68 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00936c6c
-extern f32 g_unk00936c6c;
+f32 g_unk00936c6c = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00936c70
-extern f32 g_unk00936c70;
+f32 g_unk00936c70 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x009c59c8
 extern i32 g_unk009c59c8;
 // GLOBAL: LEGOBATMAN 0x00ab056c

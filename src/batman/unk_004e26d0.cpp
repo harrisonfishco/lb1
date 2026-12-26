@@ -112,15 +112,15 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009439c4
-extern i32 g_unk009439c4;
+i32 g_unk009439c4 = 60;
 // GLOBAL: LEGOBATMAN 0x009439c8
-extern i32 g_unk009439c8;
+i32 g_unk009439c8 = 5;
 // GLOBAL: LEGOBATMAN 0x009439cc
-extern i32 g_unk009439cc;
+i32 g_unk009439cc = 30;
 // GLOBAL: LEGOBATMAN 0x009439d0
-extern i32 g_unk009439d0;
+i32 g_unk009439d0 = 30;
 // GLOBAL: LEGOBATMAN 0x009439d4
-extern f32 g_unk009439d4;
+f32 g_unk009439d4 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00963230
 extern i32 g_unk00963230;
 __int64 PlayerItems_GetField64(char *p);

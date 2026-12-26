@@ -134,7 +134,7 @@ typedef struct TURRETANIMSET_s {
 } TURRETANIMSET;
 
 // GLOBAL: LEGOBATMAN 0x00967a18
-extern u8 g_unk00967a18; // turret file version
+u8 g_unk00967a18 = 7; // turret file version
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -398,7 +398,7 @@ nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
 }
 
 struct numtx_s;
-extern i32 g_unk00967a1c;
+i32 g_unk00967a1c = 3640;
 void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target,
                               nuvec_s *velocity, f32 speed, nuvec_s *direction,
                               nuvec_s *intercept);
@@ -710,9 +710,9 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x00967a20
-extern f32 g_unk00967a20;
+f32 g_unk00967a20 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00967ad0
-extern u16 g_unk00967ad0;
+u16 g_unk00967ad0 = 1024;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00aa0560

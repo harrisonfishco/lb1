@@ -183,13 +183,13 @@ extern f32 g_unk00965068;
 // GLOBAL: LEGOBATMAN 0x0096506c
 extern f32 g_unk0096506c;
 // GLOBAL: LEGOBATMAN 0x00965070
-extern f32 g_unk00965070;
+f32 g_unk00965070 = 1.25f;
 // GLOBAL: LEGOBATMAN 0x00965074
-extern f32 g_unk00965074;
+f32 g_unk00965074 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x00965078
-extern f32 g_unk00965078;
+f32 g_unk00965078 = 8.0f;
 // GLOBAL: LEGOBATMAN 0x0096507c
-extern f32 g_unk0096507c;
+f32 g_unk0096507c = 6.0f;
 
 struct GameObject_s;
 i32 ObjLandReady(GameObject_s *obj);

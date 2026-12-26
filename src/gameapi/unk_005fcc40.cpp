@@ -633,11 +633,11 @@ extern i32 g_unk00960ddc; // the zipup hint
 // GLOBAL: LEGOBATMAN 0x009619e4
 extern i16 g_unk009619e4;
 // GLOBAL: LEGOBATMAN 0x00961a1c
-extern i16 g_unk00961a1c;
+i16 g_unk00961a1c = -1;
 // GLOBAL: LEGOBATMAN 0x00961a20
-extern i16 g_unk00961a20;
+i16 g_unk00961a20 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a24
-extern i16 g_unk00961a24;
+i16 g_unk00961a24 = -1;
 
 // GLOBAL: LEGOBATMAN 0x00962b60
 static f32 ZipUpRiderOffsetScale = 0.9f;
@@ -1549,9 +1549,9 @@ struct Unk5ffa50Vtx {
 };
 
 // GLOBAL: LEGOBATMAN 0x00962ab4
-extern f32 g_unk00962ab4;
+f32 g_unk00962ab4 = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00962b70
-extern u32 g_unk00962b70;
+u32 g_unk00962b70 = 0xff505050;
 // GLOBAL: LEGOBATMAN 0x00aca634
 f32 g_unk00aca634;
 

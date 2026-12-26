@@ -43,15 +43,18 @@ f32 CurrentHintAlpha(void) {
 extern u8 *g_unk009c59cc;
 extern char g_unk0093cde8[];
 extern void *g_unk00ac6f3c;
+i32 g_unk00960eac = -1;
+i32 g_unk00960eb0 = -1;
+i32 g_unk00960eb8 = -1;
+i32 g_unk00960ed0 = -1;
 extern i32 g_unk00960da8, g_unk00960dac, g_unk00960db0, g_unk00960db4,
     g_unk00960dbc, g_unk00960e38, g_unk00960e3c, g_unk00960da4, g_unk00960dc8,
     g_unk00960dcc, g_unk00960d9c, g_unk00960e0c, g_unk00960e08, g_unk00960e68,
     g_unk00960e6c, g_unk00960e70, g_unk00960e74, g_unk00960e78, g_unk00960e7c,
     g_unk00960e80, g_unk00960e84, g_unk00960e8c, g_unk00960e90, g_unk00960e94,
     g_unk00960e98, g_unk00960e9c, g_unk00960ea0, g_unk00960ea4, g_unk00960ea8,
-    g_unk00960eac, g_unk00960eb0, g_unk00960eb4, g_unk00960eb8, g_unk00960ebc,
-    g_unk00960ec0, g_unk00960ec8, g_unk00960ec4, g_unk00960e88, g_unk00960db8,
-    g_unk00960ecc, g_unk00960ed0, g_unk00960ed4;
+    g_unk00960eb4, g_unk00960ebc, g_unk00960ec0, g_unk00960ec8, g_unk00960ec4,
+    g_unk00960e88, g_unk00960db8, g_unk00960ecc, g_unk00960ed4;
 void HintSys_Setup_005d4d90(void *fn, void *a, void *b, i32 c);
 HINT *Hint_FindHint(i32 id);
 

@@ -514,9 +514,9 @@ struct Unk42fec0Obj {
   f32 f1448;
 };
 
-extern i32 g_unk00936c74;
+i32 g_unk00936c74 = 1033476506;
 extern i32 g_unk00936c78;
-extern i32 g_unk00936c7c;
+i32 g_unk00936c7c = 1053609165;
 
 // FUNCTION: LEGOBATMAN 0x0042fec0
 void FUN_0042fec0(Unk42fec0Obj *obj) {
@@ -652,7 +652,7 @@ struct ShockObj {
   char pad1636[0x1648 - 0x1636];
 };
 // GLOBAL: LEGOBATMAN 0x00936d48
-extern f32 g_unk00936d48;
+f32 g_unk00936d48 = 32768.0f;
 // GLOBAL: LEGOBATMAN 0x00936408
 extern i16 g_unk00936408;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,

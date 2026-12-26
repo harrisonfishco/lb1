@@ -168,8 +168,8 @@ struct AiAlertObj {
   char pad15b8[0x15e8 - 0x15b8];
   AiAlertObj *forced_opponent; // 0x15e8
 };
-extern f32 g_alertConstA;
-extern f32 g_alertConstB;
+f32 g_alertConstA = 10.0f;
+f32 g_alertConstB = 2.0f;
 nuvec_s g_unk009c5fc8;
 extern AiAlertObj *g_alertObjA;
 extern f32 g_unk009c5ffc;
@@ -292,7 +292,7 @@ extern i16 id_DRAGBOMBSPACE;
 // GLOBAL: LEGOBATMAN 0x00936494
 extern i16 g_unk00936494;
 // GLOBAL: LEGOBATMAN 0x0093b0a4
-extern f32 g_unk0093b0a4; // OpponentSelectionHysteresis
+f32 g_unk0093b0a4 = 0.5f; // OpponentSelectionHysteresis
 // GLOBAL: LEGOBATMAN 0x009c5ff0
 extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
 extern i32 nbaddies_can_see_players;
@@ -2684,8 +2684,8 @@ struct Unk448a10Row {
 };
 extern Unk448a10Row g_unk009c5b68[9];
 static i32 AtOnce_attackersPerRow = 32;
-extern f32 g_unk0093af80;
-extern f32 g_unk0093af84;
+f32 g_unk0093af80 = 0.75f;
+f32 g_unk0093af84 = 0.75f;
 
 // FUNCTION: LEGOBATMAN 0x00448a10
 f32 oneAtOnce_GetHoldRange(GameObject_s *owner_) {
@@ -4062,13 +4062,13 @@ void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x0093afa4
-extern f32 draw_attention_distance;
+f32 draw_attention_distance = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0093afa8
 static f32 GameAiPartyFollowSpacing = 0.2f;
 // GLOBAL: LEGOBATMAN 0x0093afa0
 extern f32 jump_stuck_time;
 // GLOBAL: LEGOBATMAN 0x0093af90
-extern i32 GameAiLosDivisor;
+i32 GameAiLosDivisor = 2;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x0095f724
@@ -4934,11 +4934,11 @@ extern i32 g_unk009ca7dc;
 // GLOBAL: LEGOBATMAN 0x0093af9c
 extern f32 g_unk0093af9c;
 // GLOBAL: LEGOBATMAN 0x00936550
-extern i16 g_unk00936550;
+i16 g_unk00936550 = -1;
 // GLOBAL: LEGOBATMAN 0x00936554
-extern i16 g_unk00936554;
+i16 g_unk00936554 = -1;
 // GLOBAL: LEGOBATMAN 0x00936558
-extern i16 g_unk00936558;
+i16 g_unk00936558 = -1;
 extern f32 drop_back_in_timer;
 i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 extern "C++" i32 FUN_0064b500(GameObject_s *obj, nuvec_s *pos);

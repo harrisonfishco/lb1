@@ -39,8 +39,8 @@ i32 Unk_0065c500(char *obj) {
   return 0;
 }
 
-extern f32 g_unk009677fc;
-extern f32 g_unk00967800;
+f32 g_unk009677fc = 0.625f;
+f32 g_unk00967800 = 0.2f;
 
 struct nuvec_s;
 struct GameObject_s;

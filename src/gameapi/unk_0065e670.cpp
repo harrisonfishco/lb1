@@ -38,7 +38,7 @@ struct IndexEntryView {
   char *name;
   i32 *idx;
 };
-extern i32 g_unk00967968;
+i32 g_unk00967968 = -2;
 extern i32 g_unk0096796c;
 static IndexEntryView *g_unk00ad1fc8;
 extern i32 g_unk00ad1fcc;

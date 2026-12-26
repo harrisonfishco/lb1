@@ -670,7 +670,7 @@ i32 FUN_00638620(char *obj, char *player) {
 }
 
 extern f32 FRAMETIME;
-extern i32 g_unk00960e4c;
+i32 g_unk00960e4c = -1;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void Hint_SetComplete(i32 id);
 
@@ -770,7 +770,7 @@ extern i32 g_unk00aca574;
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
 // GLOBAL: LEGOBATMAN 0x009654a0
-extern f32 g_unk009654a0;
+f32 g_unk009654a0 = 0.125f;
 // GLOBAL: LEGOBATMAN 0x00943810
 extern f32 MissionPlayerIconSize;
 // GLOBAL: LEGOBATMAN 0x00a95800

@@ -70,11 +70,11 @@ i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
                       NUVEC *intersection);
 
 // GLOBAL: LEGOBATMAN 0x00965124
-extern f32 ShoveMaximumSpeed;
+f32 ShoveMaximumSpeed = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00965128
-extern f32 ShoveMaximumPenetration;
+f32 ShoveMaximumPenetration = 0.1f;
 // GLOBAL: LEGOBATMAN 0x0096512c
-extern f32 ShoveCollisionExpansion;
+f32 ShoveCollisionExpansion = 0.1f;
 
 // GameObject_s fields that gameobject_unk.h does not name yet.
 struct ShoveGameObjectView {

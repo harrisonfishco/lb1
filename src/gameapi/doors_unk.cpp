@@ -735,7 +735,7 @@ extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
 // GLOBAL: LEGOBATMAN 0x00960548
-extern i32 g_unk00960548;
+i32 g_unk00960548 = -1;
 
 // FUNCTION: LEGOBATMAN 0x00615d00
 void Doors_SetLastDoor(DOOR_s *door) {

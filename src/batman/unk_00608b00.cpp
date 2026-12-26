@@ -311,7 +311,7 @@ struct Unk608fc0Obj {
 // GLOBAL: LEGOBATMAN 0x009604b0
 extern i32 g_unk009604b0;
 // GLOBAL: LEGOBATMAN 0x00963050
-extern u16 g_unk00963050;
+u16 g_unk00963050 = 910;
 // GLOBAL: LEGOBATMAN 0x00962f84
 static f32 g_unk00962f84 = 0.01f;
 int NuSpecialGetOnScreenFn(nuhspecial_s *sp);
@@ -681,9 +681,9 @@ struct Unk609cc0Pl {
 f32 NuFmod(f32 a, f32 b);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 // GLOBAL: LEGOBATMAN 0x00963058
-extern f32 g_unk00963058;
+f32 g_unk00963058 = 0.25f;
 // GLOBAL: LEGOBATMAN 0x00963054
-extern f32 g_unk00963054;
+f32 g_unk00963054 = 0.1f;
 void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta);
 
@@ -1979,7 +1979,7 @@ i32 g_unk00aca784;
 // GLOBAL: LEGOBATMAN 0x0096307c
 static f32 g_unk0096307c = -0.006f; // corner inset
 // GLOBAL: LEGOBATMAN 0x00963078
-extern f32 g_unk00963078;
+f32 g_unk00963078 = -0.001f;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 extern "C" float NuAnimEndFrameOld(void *animation_data);

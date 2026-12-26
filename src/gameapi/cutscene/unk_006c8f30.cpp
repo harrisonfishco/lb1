@@ -252,9 +252,9 @@ f32 instNuGCutSceneTotalTime(CsTimeInst *instance) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f18c
-extern i32 g_unk0099f18c;
+i32 g_unk0099f18c = 100;
 // GLOBAL: LEGOBATMAN 0x0099f190
-extern i32 g_unk0099f190;
+i32 g_unk0099f190 = 30;
 
 // FUNCTION: LEGOBATMAN 0x006c9370
 void FUN_006c9370(i32 a, i32 b) {
@@ -921,7 +921,7 @@ i32 instNuGCutSceneSwapBuffers(Unk006c9a80Obj *o, i32 arg) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f194
-extern i32 g_unk0099f194;
+i32 g_unk0099f194 = -1;
 
 // FUNCTION: LEGOBATMAN 0x006c9b10
 void Unk_006c9b10(i32 v) { g_unk0099f194 = v; }

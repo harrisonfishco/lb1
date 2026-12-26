@@ -34,7 +34,7 @@ struct CURSORMTL_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x0094d3c8
-extern i32 g_mouseCursorTid; // -1 until created
+i32 g_mouseCursorTid = -1; // -1 until created
 // GLOBAL: LEGOBATMAN 0x0094c320
 extern u8 g_mouseCursorBits[0x1080];
 // GLOBAL: LEGOBATMAN 0x009d1368

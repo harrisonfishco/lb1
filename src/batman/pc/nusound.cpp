@@ -24,7 +24,7 @@ UnkNuSoundObj *g_nuSoundObjs[2];
 // GLOBAL: LEGOBATMAN 0x009e6e18
 int g_nuSoundUnk009e6e18;
 // GLOBAL: LEGOBATMAN 0x0094eabc
-extern int g_unk0094eabc;
+int g_unk0094eabc = 2;
 
 int g_nuSoundUnk009e7b48;
 
@@ -52,7 +52,7 @@ void NuSoundSystemResume(void) {
   }
 }
 
-extern int g_unk0094ead0;
+int g_unk0094ead0 = -300;
 struct NuSoundVolVtbl {
   char pad[0x3c];
   void(__stdcall *set_volume)(void *self, int value);
@@ -438,7 +438,7 @@ struct Unk534180Desc {
   Unk534180Guid guid;
 };
 // GLOBAL: LEGOBATMAN 0x0094eae0
-extern int g_unk0094eae0;
+int g_unk0094eae0 = 1;
 // GLOBAL: LEGOBATMAN 0x009e6de4
 extern int g_nuSoundUnk009e6de4;
 // GLOBAL: LEGOBATMAN 0x0090ac54
@@ -1171,11 +1171,11 @@ struct UnkNuSoundObjVol {
 // GLOBAL: LEGOBATMAN 0x009e7b3c
 UnkNuSoundChannel *g_nuSoundChannels;
 // GLOBAL: LEGOBATMAN 0x0094eae4
-extern int g_nuSoundVolumeScale;
+int g_nuSoundVolumeScale = 16384;
 // GLOBAL: LEGOBATMAN 0x009e6e30
 UnkNuSoundMgr g_nuSoundMgr;
 // GLOBAL: LEGOBATMAN 0x0094eacc
-extern int g_unk0094eacc;
+int g_unk0094eacc = -300;
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -1300,7 +1300,7 @@ struct Unk009e6db0Record {
 };
 
 // GLOBAL: LEGOBATMAN 0x0094eab8
-extern int g_unk0094eab8;
+int g_unk0094eab8 = 1;
 // GLOBAL: LEGOBATMAN 0x0094eac0
 extern i32 PCStereoChannel1B;
 // GLOBAL: LEGOBATMAN 0x009e6db0

@@ -3318,7 +3318,7 @@ Placeable *SceneObject::Clone(i32 new_attributes) const {
 // SYNTHETIC: LEGOBATMAN 0x007a22c0 SceneInstance::`scalar deleting destructor'
 
 // GLOBAL: LEGOBATMAN 0x009a9234
-extern f32 g_unk009a9234; // saga: SplineMinStep
+f32 g_unk009a9234 = 0.1f; // saga: SplineMinStep
 
 // FUNCTION: LEGOBATMAN 0x007a2310
 void SceneObjectHelper::Initialise() {

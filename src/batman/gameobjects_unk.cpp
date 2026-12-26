@@ -564,7 +564,7 @@ extern struct GameObject_s *g_unk009c9f5c;
 extern f32 g_unk009c9f60;
 extern i32 g_unk009c9f64;
 extern f32 g_unk0096548c;
-extern f32 g_unk00965494;
+f32 g_unk00965494 = 1.0f;
 extern f32 FRAMETIME;
 extern void (*g_unk00ab08a0)(struct GameObject_s *obj);
 
@@ -1340,9 +1340,9 @@ extern i32 g_unk00960dc8;
 // GLOBAL: LEGOBATMAN 0x00960dcc
 extern i32 g_unk00960dcc;
 // GLOBAL: LEGOBATMAN 0x00960dd0
-extern i32 g_unk00960dd0;
+i32 g_unk00960dd0 = -1;
 // GLOBAL: LEGOBATMAN 0x00960dd4
-extern i32 g_unk00960dd4;
+i32 g_unk00960dd4 = -1;
 // GLOBAL: LEGOBATMAN 0x00965498
 extern i32 g_unk00965498;
 // GLOBAL: LEGOBATMAN 0x0095f728
@@ -1809,7 +1809,7 @@ extern f32 g_unk009c9f60;
 // GLOBAL: LEGOBATMAN 0x009c9f64
 extern i32 g_unk009c9f64;
 // GLOBAL: LEGOBATMAN 0x00965490
-extern f32 g_unk00965490;
+f32 g_unk00965490 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00a9600c
 extern TIMER_s JoinInTimer;
 // GLOBAL: LEGOBATMAN 0x00ace074

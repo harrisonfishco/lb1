@@ -733,7 +733,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s v010;
 // GLOBAL: LEGOBATMAN 0x00961108
-extern i32 g_unk00961108;
+i32 g_unk00961108 = 60;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00961220
@@ -1377,7 +1377,7 @@ extern i32 g_unk00966628;
 // GLOBAL: LEGOBATMAN 0x0096662c
 extern i32 g_unk0096662c;
 // GLOBAL: LEGOBATMAN 0x00961224
-extern f32 g_unk00961224;
+f32 g_unk00961224 = 10.0f;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00960c94
@@ -2869,7 +2869,7 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 
 // GLOBAL: LEGOBATMAN 0x0096110c
-extern i32 g_unk0096110c;
+i32 g_unk0096110c = 1;
 // GLOBAL: LEGOBATMAN 0x00ac73b4
 extern i32 g_unk00ac73b4;
 // GLOBAL: LEGOBATMAN 0x00960e30

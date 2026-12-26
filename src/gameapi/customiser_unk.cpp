@@ -251,7 +251,7 @@ i32 Customiser_BothPlayersActive(void) {
          Player[1] != NULL && (Player[1]->flags_1fc & 0x80) != 0;
 }
 
-extern i32 g_unk00963504;
+i32 g_unk00963504 = -1;
 
 // FUNCTION: LEGOBATMAN 0x0060fec0
 i32 Unk_0060fec0(void) { return g_unk00963504; }
@@ -265,7 +265,7 @@ void Unk_0060fee0(i32 flags) { g_unk00acacf4 &= ~flags; }
 // FUNCTION: LEGOBATMAN 0x0060fef0
 i32 Customiser_GetUnk00acacf4(void) { return g_unk00acacf4; }
 
-extern i32 g_unk00963594;
+i32 g_unk00963594 = 1;
 
 // FUNCTION: LEGOBATMAN 0x0060ff00
 void Unk_0060ff00(i32 v) { g_unk00963594 = v; }
@@ -379,7 +379,7 @@ extern CustomiserChars *g_unk00acad34;
 CustomiserModel *APICharacterLoaded(i32 character_id);
 
 extern i32 g_unk009c5874;
-extern i32 g_unk00963508;
+i32 g_unk00963508 = -1;
 struct CustomiserOwnerView {
   char pad0[0x2b08];
   i32 *table;
@@ -566,7 +566,7 @@ struct Customiser00610360 {
 extern CustomSet00963510 g_unk00963510[11];
 extern i32 g_unk00963504;
 extern i32 g_unk00963508;
-extern i32 g_unk0096350c;
+i32 g_unk0096350c = -1;
 struct CustomiserInternal {
   void MenuDrawNames();
   i32 FindSetFromName(char *name);
@@ -2452,11 +2452,11 @@ extern u16 g_unk0096195c;
 // GLOBAL: LEGOBATMAN 0x00963504
 extern i32 g_unk00963504;
 // GLOBAL: LEGOBATMAN 0x009635a0
-extern f32 g_unk009635a0[3];
+f32 g_unk009635a0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009635b0
-extern f32 g_unk009635b0[3];
+f32 g_unk009635b0[4] = {0.0f, 1.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009635c0
-extern f32 g_unk009635c0[3];
+f32 g_unk009635c0[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
 extern f32 g_unk00acad68[];
 void UpdateAnimPacket(void *model, void *anim, f32 a, f32 b, f32 c, f32 d);
@@ -2734,9 +2734,9 @@ extern i32 g_unk00acaf10[];
 // GLOBAL: LEGOBATMAN 0x00acafa4
 i32 g_unk00acafa4;
 // GLOBAL: LEGOBATMAN 0x00963640
-extern i32 g_unk00963640;
+i32 g_unk00963640 = -5000;
 // GLOBAL: LEGOBATMAN 0x00963644
-extern i32 g_unk00963644;
+i32 g_unk00963644 = -9000;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00acaf80

@@ -118,10 +118,10 @@ f32 NuAToF(char *string);
 static i32 g_unk00acb75c;
 
 // GLOBAL: LEGOBATMAN 0x0096397c
-extern f32 g_unk0096397c;
+f32 g_unk0096397c = 0.6f;
 
 extern void *g_unk00acb71c;
-extern f32 g_unk00963988;
+f32 g_unk00963988 = 2.6f;
 
 struct Unk_00618750_s {
   u8 unk_00[0x34];
@@ -154,10 +154,10 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 void FUN_00434090(char *buf);
 i32 FUN_0073c990(f32 v);
 extern i32 g_unk00acb7f0;
-extern f32 g_unk0096398c;
-extern f32 g_unk00963990;
-extern u32 g_unk00963994;
-extern f32 g_unk00963998;
+f32 g_unk0096398c = 0.775f;
+f32 g_unk00963990 = -0.745f;
+u32 g_unk00963994 = 8;
+f32 g_unk00963998 = 0.75f;
 
 // FUNCTION: LEGOBATMAN 0x006187e0
 void CS_DrawSubtitle(void) {
@@ -3545,7 +3545,7 @@ void FUN_0061e040(CutsceneOwner_s *o) {
 }
 
 void (*g_unk00acb7c4)(CUTINFO *);
-extern i32 g_unk0096399c;
+i32 g_unk0096399c = -1;
 extern i32 g_unkadf68c;
 // GLOBAL: LEGOBATMAN 0x00acb784
 static i32 g_unk00acb784;
@@ -3742,7 +3742,7 @@ void (*g_unk00acb7c8)(CUTINFO *);
 void (*g_unk00acb7cc)(void);
 void (*g_unk00acb7d0)(CUTINFO *);
 extern i32 (*g_unk009441a0)(void);
-extern i32 g_unk00963984;
+i32 g_unk00963984 = 1;
 extern LEVELDATA *g_unk00aca8a0;
 extern LEVELDATA_s *BatcaveLevelA;
 extern LEVELDATA_s *STATUS_LDATA;

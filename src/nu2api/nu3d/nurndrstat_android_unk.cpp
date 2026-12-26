@@ -952,8 +952,11 @@ void NuRndrSetSize(RndrSizePacket *p) {
 extern i32 g_dwa_limit;
 extern i32 g_dwa_count;
 i32 DwaBlockCount;
-extern i32 DwaWeightCapacity, DwaPointerCapacity, DwaBlockCapacity, DwaEnabled,
-    DwaStreamCapacity;
+i32 DwaWeightCapacity = 16384;
+i32 DwaPointerCapacity = 16384;
+i32 DwaBlockCapacity = 8192;
+i32 DwaEnabled = 1;
+i32 DwaStreamCapacity = 8192;
 extern char DwaBlockTable[0x400];
 // FUNCTION: LEGOBATMAN 0x006ecb70
 void NuRndrDwaInit(void) {
@@ -1215,7 +1218,7 @@ void NuRndrFxSet(f32 height, u32 colour) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a19dc
-extern i32 g_unk009a19dc;
+i32 g_unk009a19dc = 1;
 
 // FUNCTION: LEGOBATMAN 0x006ed080
 void Unk_006ed080(i32 value) { g_unk009a19dc = value; }

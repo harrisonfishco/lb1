@@ -561,7 +561,7 @@ i32 WorldMapBase::GetLocationId(char *name) const {
 }
 
 // GLOBAL: LEGOBATMAN 0x00968c60
-extern f32 g_unk00968c60[4];
+f32 g_unk00968c60[4] = {1.0f, 1.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00852290
 extern const f64 g_unk00852290;
 

@@ -63,7 +63,7 @@ struct Unk5edb40Item {
 };
 
 // GLOBAL: LEGOBATMAN 0x00962148
-extern f32 g_playeritem_962148;
+f32 g_playeritem_962148 = 0.5f;
 
 // FUNCTION: LEGOBATMAN 0x005edb00
 static i32 Unk_005edb00(Unk5edb40Item *item) {
@@ -1413,13 +1413,13 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage,
                       GameObject_s *obj, i32 c);
 i32 Plug_Plug(void *p, i32 a, i32 b);
 // GLOBAL: LEGOBATMAN 0x00962154
-extern f32 g_unk00962154;
+f32 g_unk00962154 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00962158
-extern f32 g_unk00962158;
+f32 g_unk00962158 = 2.8f;
 // GLOBAL: LEGOBATMAN 0x0096215c
-extern f32 g_unk0096215c;
+f32 g_unk0096215c = 720.0f;
 // GLOBAL: LEGOBATMAN 0x00962160
-extern u32 g_unk00962160;
+u32 g_unk00962160 = 1;
 
 struct Unk5f08a0Type {
   char pad0[0x30];
@@ -3467,7 +3467,7 @@ struct nuvec_s;
 int PlayerItems_DropItem(GameObject_s *, PLAYERITEM_s *, int, nuvec_s *);
 
 static f32 NuSinApprox(i32 angle);
-extern f32 g_unk0096216c;
+f32 g_unk0096216c = 1.5f;
 
 // FUNCTION: LEGOBATMAN 0x005f3720
 int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop,
@@ -4433,9 +4433,9 @@ struct Unk5f52c0Obj {
 };
 i32 CurrentAnim(ANIMPACKET_s *packet);
 // GLOBAL: LEGOBATMAN 0x0096214c
-extern f32 g_unk0096214c;
+f32 g_unk0096214c = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00962150
-extern i32 g_unk00962150;
+i32 g_unk00962150 = 1;
 // GLOBAL: LEGOBATMAN 0x00960584
 extern i8 g_unk00960584b;
 struct Unk63a200Ent;
@@ -4736,15 +4736,15 @@ struct Unk5f5350Obj {
   i16 f15b0;
 };
 // GLOBAL: LEGOBATMAN 0x00963238
-extern i32 g_unk00963238;
+i32 g_unk00963238 = -1;
 // GLOBAL: LEGOBATMAN 0x00961ab0
-extern i16 g_unk00961ab0;
+i16 g_unk00961ab0 = -1;
 // GLOBAL: LEGOBATMAN 0x00961ab4
-extern i16 g_unk00961ab4;
+i16 g_unk00961ab4 = -1;
 // GLOBAL: LEGOBATMAN 0x00961ab8
-extern i16 g_unk00961ab8;
+i16 g_unk00961ab8 = -1;
 // GLOBAL: LEGOBATMAN 0x00961abc
-extern i16 g_unk00961abc;
+i16 g_unk00961abc = -1;
 
 static __forceinline f32 Unk5f5350Dur(Unk5f5350Obj *o) {
   return AnimDuration(o->f15b0, o->f9d0, 0.0f, 0.0f, 1);
@@ -4986,13 +4986,13 @@ struct PIObj {
 // GLOBAL: LEGOBATMAN 0x00961990
 extern i16 LEGOACT_SUPERCARRY_BASH;
 // GLOBAL: LEGOBATMAN 0x00961aac
-extern i16 g_unk00961aac;
+i16 g_unk00961aac = -1;
 // GLOBAL: LEGOBATMAN 0x00961ad8
 extern i16 g_unk00961ad8;
 // GLOBAL: LEGOBATMAN 0x00962170
-extern f32 g_unk00962170;
+f32 g_unk00962170 = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00962174
-extern f32 g_unk00962174;
+f32 g_unk00962174 = 0.6f;
 // GLOBAL: LEGOBATMAN 0x00965604
 extern f32 PUNCHGAP;
 
@@ -5788,7 +5788,7 @@ struct Pk6352d0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x009652e0
-extern f32 g_unk009652e0;
+f32 g_unk009652e0 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00acd9c0

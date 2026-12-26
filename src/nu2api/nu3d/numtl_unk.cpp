@@ -303,7 +303,7 @@ __declspec(noinline) inline void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer,
 }
 
 extern f32 FrameShaderMaterialAnimationTime;
-extern i32 FrameShaderMaterialFirstCall;
+i32 FrameShaderMaterialFirstCall = 1;
 struct UnkAnimMtl {
   char pad[0x1d0];
   f32 animation_offsets[4][2];
@@ -491,7 +491,7 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
   }
   g_unk009d6b64 = mode;
 }
-extern u32 g_unk009a21c4[4];
+u32 g_unk009a21c4[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
 extern u32 g_unk00b109c0[4];
 extern i32 g_unk029dcd9c;
 extern f32 g_unk009a195c;

@@ -93,7 +93,7 @@ i32 g_unk00a958e8;
 // GLOBAL: LEGOBATMAN 0x00a95ab4
 i32 g_unk00a95ab4;
 // GLOBAL: LEGOBATMAN 0x0095edac
-extern i32 g_unk0095edac;
+i32 g_unk0095edac = -1;
 // GLOBAL: LEGOBATMAN 0x00a95ab0
 i32 g_unk00a95ab0;
 // GLOBAL: LEGOBATMAN 0x00a958ec
@@ -105,11 +105,11 @@ i32 g_unk00a95aa8;
 // GLOBAL: LEGOBATMAN 0x00a95904
 i32 g_unk00a95904;
 // GLOBAL: LEGOBATMAN 0x0095edb0
-extern i32 g_unk0095edb0;
+i32 g_unk0095edb0 = 1;
 // GLOBAL: LEGOBATMAN 0x00a958f8
 i32 g_unk00a958f8;
 // GLOBAL: LEGOBATMAN 0x0095edb4
-extern i32 g_unk0095edb4;
+i32 g_unk0095edb4 = -1;
 
 struct Unk5a08a0Obj {
   char pad0[0x64];
@@ -157,7 +157,7 @@ static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
 
 extern i32 NOMUSIC;
 i32 g_unk00a95aac;
-extern i32 g_unk0095edb8;
+i32 g_unk0095edb8 = -1;
 i32 g_unk00a95d94;
 extern i32 (*g_unk00a95d9c)(void);
 struct Unk5a0960Flag {

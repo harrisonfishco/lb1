@@ -526,9 +526,9 @@ extern i32 g_unk009629c4;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x009630ac
-extern i32 g_unk009630ac;
+i32 g_unk009630ac = -1;
 // GLOBAL: LEGOBATMAN 0x009630b0
-extern i32 g_unk009630b0;
+i32 g_unk009630b0 = -1;
 
 struct MENU;
 struct menu_s;

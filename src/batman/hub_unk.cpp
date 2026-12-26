@@ -491,7 +491,7 @@ void ResetForceBack(void);
 
 void SetForceBack(GameObject_s *object, NUVEC *position, f32 radius, i32 type);
 
-extern f32 HubForceBackRadius;
+f32 HubForceBackRadius = 2.3f;
 
 extern NUVEC HubForceBackPosition;
 
@@ -1050,7 +1050,7 @@ extern u8 g_unk009cade8[2];
 u8 g_unk009cacc8[2];
 // GLOBAL: LEGOBATMAN 0x009cac8c
 extern u8 g_unk009cac8c[2];
-extern f32 g_unk0093f584;
+f32 g_unk0093f584 = 0.75f;
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 extern i32 fpcount;
@@ -1409,7 +1409,7 @@ void Unk_00495d30(HubMkWorld *w, variptr_u *buf, variptr_u *end) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0096685c
-extern f32 g_unk0096685c;
+f32 g_unk0096685c = 0.333f;
 extern char *CDataList;
 i32 FUN_0073c990(f64 v);
 i32 NuAtan2D(f32 dx, f32 dy);
@@ -1702,7 +1702,7 @@ void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
 extern f32 g_unk00966830;
 extern f32 g_unk00966834;
 extern f32 g_unk00966838;
-extern f32 g_unk0093ea0c;
+f32 g_unk0093ea0c = 1.0f;
 
 // GLOBAL: LEGOBATMAN 0x0096682c
 extern f32 g_unk0096682c;
@@ -1805,19 +1805,19 @@ extern char *ADataList;
 extern char *g_unk009c59cc;
 extern f32 *HubAreaPanelX;
 extern f32 HubEpisodeTitleY;
-extern f32 HubEpisodeTitleSize;
+f32 HubEpisodeTitleSize = 0.5f;
 extern f32 HubEpisodeSubtitleY;
-extern f32 HubEpisodeSubtitleSize;
-extern u8 HubEpisodeRed;
-extern u8 HubEpisodeGreen;
+f32 HubEpisodeSubtitleSize = 0.6f;
+u8 HubEpisodeRed = 255;
+u8 HubEpisodeGreen = 191;
 u8 HubEpisodeBlue;
-extern f32 HubTrueJediLabelOffset;
-extern f32 HubTrueJediLabelScale;
-extern f32 HubTrueJediLabelWidth;
-extern u8 HubTrueJediLabelRed;
-extern u8 HubTrueJediLabelGreen;
-extern u8 HubTrueJediLabelBlue;
-extern i32 HubTrueJediTypeAlpha;
+f32 HubTrueJediLabelOffset = 0.235f;
+f32 HubTrueJediLabelScale = 0.45f;
+f32 HubTrueJediLabelWidth = 0.4f;
+u8 HubTrueJediLabelRed = 255;
+u8 HubTrueJediLabelGreen = 255;
+u8 HubTrueJediLabelBlue = 255;
+i32 HubTrueJediTypeAlpha = 96;
 extern i16 g_unk009cd8d8;
 extern i16 g_unk009cd8dc;
 i16 g_unk009cd728;
@@ -2725,7 +2725,7 @@ i32 g_unk009c98cc;
 // GLOBAL: LEGOBATMAN 0x009c98d0
 f32 g_unk009c98d0;
 // GLOBAL: LEGOBATMAN 0x0093f924
-extern f32 g_unk0093f924;
+f32 g_unk0093f924 = 0.25f;
 // GLOBAL: LEGOBATMAN 0x009437e8
 extern f32 MissionDropInAlpha;
 // GLOBAL: LEGOBATMAN 0x00943814
@@ -3183,7 +3183,7 @@ void FUN_00499f20(i32 unused, i32 *a, i32 *b) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0093ea30
-extern f32 HubSelectMenuY;
+f32 HubSelectMenuY = 0.125f;
 // GLOBAL: LEGOBATMAN 0x009cd8d8
 extern i16 g_unk009cd8d8;
 // GLOBAL: LEGOBATMAN 0x009cd8dc
@@ -3522,7 +3522,7 @@ i16 g_unk009cd744;
 // GLOBAL: LEGOBATMAN 0x009cd748
 i16 g_unk009cd748;
 // GLOBAL: LEGOBATMAN 0x0093ea34
-extern f32 HubBonusMenuY;
+f32 HubBonusMenuY = 0.125f;
 i32 FUN_00648d80(char *o, u32 mask, u32 value);
 i32 FUN_00640aa0(void *list, u32 mask, u32 value, void *out, void *a, void *b,
                  i32 c);
@@ -4128,17 +4128,17 @@ enum HubFreePlayMenuMode {
 // GLOBAL: LEGOBATMAN 0x009c98d8
 extern APICHARACTERMODELLIST HubFreePlayDrawList[];
 // GLOBAL: LEGOBATMAN 0x0093ea50
-extern f32 HubFreePlayFinalSize;
+f32 HubFreePlayFinalSize = 0.35f;
 // GLOBAL: LEGOBATMAN 0x0093ea54
-extern f32 HubFreePlayBigY;
+f32 HubFreePlayBigY = 0.35f;
 // GLOBAL: LEGOBATMAN 0x0093ea58
-extern f32 HubFreePlayBigSize;
+f32 HubFreePlayBigSize = 0.35f;
 // GLOBAL: LEGOBATMAN 0x0093ea5c
-extern f32 HubFreePlayNameY;
+f32 HubFreePlayNameY = 0.125f;
 // GLOBAL: LEGOBATMAN 0x0093ea60
-extern f32 HubFreePlayNameSize;
+f32 HubFreePlayNameSize = 0.45f;
 // GLOBAL: LEGOBATMAN 0x0093ea64
-extern i32 HubFreePlayNameAlign;
+i32 HubFreePlayNameAlign = 1;
 // GLOBAL: LEGOBATMAN 0x00965954
 extern f32 g_unk00965954; // icon dx
 // GLOBAL: LEGOBATMAN 0x00965958
@@ -4836,7 +4836,7 @@ extern HubTerSurface TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x00964e54
 extern i32 g_unk00964e54;
 // GLOBAL: LEGOBATMAN 0x00966860
-extern f32 g_unk00966860;
+f32 g_unk00966860 = 0.025f;
 extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x0093ea44
 static f32 HubMiniKitViewerBaseY = 0.143f;
@@ -5273,7 +5273,7 @@ struct nugspline_s;
 HubUpdateView9114 *g_unk009c9114;
 extern HubSpecialView *g_unk009c9fc0;
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-extern f32 g_unk0093ea10;
+f32 g_unk0093ea10 = 1.0f;
 extern f32 g_unk0093f5a0[];
 extern i32 obstacle_gizmotype_id;
 extern f32 g_unk00aca840;
@@ -5414,13 +5414,13 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 // GLOBAL: LEGOBATMAN 0x0093f5c8
-extern i32 g_unk0093f5c8;
+i32 g_unk0093f5c8 = 45;
 // GLOBAL: LEGOBATMAN 0x0093f5cc
-extern f32 g_unk0093f5cc;
+f32 g_unk0093f5cc = 0.01f;
 // GLOBAL: LEGOBATMAN 0x0093f5d0
-extern u32 g_unk0093f5d0;
+u32 g_unk0093f5d0 = 127;
 // GLOBAL: LEGOBATMAN 0x0093f5d4
-extern u32 g_unk0093f5d4;
+u32 g_unk0093f5d4 = 255;
 // GLOBAL: LEGOBATMAN 0x009c9760
 u8 g_unk009c9760;
 // GLOBAL: LEGOBATMAN 0x0093ea00
@@ -5846,7 +5846,7 @@ extern const nuvec_s g_unk00859ee0;
 // GLOBAL: LEGOBATMAN 0x0093ea2c
 extern i32 HubTrueJediTypeAlpha;
 // GLOBAL: LEGOBATMAN 0x0093ea6c
-extern f32 g_unk0093ea6c;
+f32 g_unk0093ea6c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0093f928
 static f32 g_unk0093f928 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0095fd2c

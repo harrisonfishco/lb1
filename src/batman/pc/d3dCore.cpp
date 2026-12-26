@@ -815,7 +815,7 @@ typedef struct PC_DEVICE_BACKEND { // size 0x700
 } PC_DEVICE_BACKEND;
 
 // GLOBAL: LEGOBATMAN 0x0094e040
-extern u32 PCGraphicsMultisampleTypes[5];
+u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
 
 typedef struct GRAPHICS_DISPLAY_MODE { // size 0x10
   u32 width;                           // 0x0

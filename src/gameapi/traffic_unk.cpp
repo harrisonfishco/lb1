@@ -445,7 +445,7 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x009674d4
-extern i32 g_unk009674d4;
+i32 g_unk009674d4 = 1;
 
 // FUNCTION: LEGOBATMAN 0x00659770
 void FUN_00659770(TRAFFICANIMSYS_s *sys) {

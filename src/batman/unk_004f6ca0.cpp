@@ -19,7 +19,11 @@ struct SpecialSlot {
 };
 void *g_unk009ccedc;
 SpecialSlot g_unk009ccee0[2];
-extern char g_unk009440e8[2][0x20];
+char g_unk009440e8[2][0x20] = {
+    98,  105, 112, 108, 97, 110, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,   0,   0,   0,   0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+    112, 114, 111, 112, 0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,   0,   0,   0,   0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0};
 extern "C" int NuSpecialFind(void *scene, SpecialSlot *out, char *name,
                              int flag);
 
@@ -212,11 +216,11 @@ extern f32 g_unk00944140;
 // GLOBAL: LEGOBATMAN 0x0094413c
 extern f32 g_unk0094413c;
 // GLOBAL: LEGOBATMAN 0x00944134
-extern u16 g_unk00944134;
+u16 g_unk00944134 = 2730;
 // GLOBAL: LEGOBATMAN 0x00944138
-extern u16 g_unk00944138;
+u16 g_unk00944138 = 24576;
 // GLOBAL: LEGOBATMAN 0x00944144
-extern f32 g_unk00944144;
+f32 g_unk00944144 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00944128
 extern nuvec_s g_unk00944128;
 // GLOBAL: LEGOBATMAN 0x009440dc
@@ -328,7 +332,8 @@ extern f32 pc_aspect_3;
 
 struct nugscn_s;
 extern void NuGScnRemove(nugscn_s *);
-extern f32 g_unk00944148, g_unk0094414c;
+f32 g_unk00944148 = 0.3f;
+f32 g_unk0094414c = 0.2f;
 
 // FUNCTION: LEGOBATMAN 0x004f4e40
 void FUN_004f4e40() {
@@ -469,7 +474,7 @@ struct BatIdentChar {
   char *file;
   int pad;
 };
-extern int g_unk00944150;
+int g_unk00944150 = 1;
 extern BatIdentChar g_unk00944158b[4];
 static int g_unk009cd0b8;
 void *g_unk009ccf08;
@@ -786,7 +791,9 @@ void FUN_004f5d40() {
   }
 }
 
-extern f32 g_unk00944148, g_unk0094414c, g_unk0094419c, g_unk00944198;
+f32 g_unk00944198 = 3.0f;
+f32 g_unk0094419c = -1.0f;
+extern f32 g_unk00944148, g_unk0094414c;
 extern volatile i32 g_unk009cced8; // set by the loading thread
 extern char *g_unk00944154;
 i32 g_unk009ccf04;

@@ -202,8 +202,8 @@ struct Unk641450Obj {
 void Hint_SetComplete(i32 id);
 extern i32 g_unk00960db0;
 extern i32 g_unk00960db4;
-extern i32 g_unk00966474;
-extern i32 g_unk00966478;
+i32 g_unk00966474 = -1;
+i32 g_unk00966478 = -1;
 i32 g_unk00ad0c0c;
 
 // FUNCTION: LEGOBATMAN 0x00641450

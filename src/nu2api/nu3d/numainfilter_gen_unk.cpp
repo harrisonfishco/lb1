@@ -1352,7 +1352,7 @@ extern Unk006fe540Shaders *g_unk029f3e2c;
 extern nushaderprogram_s *g_unk029f3e48;
 extern nueffecttex_s *g_unk029dcc0c;
 // GLOBAL: LEGOBATMAN 0x009a7620
-extern f32 g_unk009a7620[4];
+f32 g_unk009a7620[4] = {1.0f, 1.0f, 0.0f, 0.0f};
 
 // FUNCTION: LEGOBATMAN 0x006fe730
 void NuMainFilterGen::preprocessBlurTextures(nueffecttex_s *color,
@@ -1401,7 +1401,7 @@ void FUN_006f4a80(void *info, i32 zero, void *tex);
 void FUN_006e84a0();
 extern NUMTX g_unk029965b0;
 // GLOBAL: LEGOBATMAN 0x009a7630
-extern f32 g_unk009a7630;
+f32 g_unk009a7630 = 1.5f;
 
 // FUNCTION: LEGOBATMAN 0x006fe8b0
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -2978,9 +2978,9 @@ static __forceinline void PostBlurTapSet(UnkPostBlurVec4 *v, f32 x, f32 y,
 }
 
 // GLOBAL: LEGOBATMAN 0x009a7654
-extern f32 g_unk009a7654; // saga: PostBlurHighInputBias
+f32 g_unk009a7654 = -0.5f; // saga: PostBlurHighInputBias
 // GLOBAL: LEGOBATMAN 0x009a7650
-extern f32 g_unk009a7650; // saga: PostBlurHighOutputBias
+f32 g_unk009a7650 = 1.0f; // saga: PostBlurHighOutputBias
 // GLOBAL: LEGOBATMAN 0x029f3e40
 extern Unk006fe540Shaders *g_unk029f3e40; // saga: PostCombineProgram
 

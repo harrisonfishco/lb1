@@ -175,7 +175,7 @@ void Cheats_TurnOff(i32 cheat) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00960af8
-extern f32 CHEAT_POWERUPTIME;
+f32 CHEAT_POWERUPTIME = 20.0f;
 // GLOBAL: LEGOBATMAN 0x00abe2bc
 extern i16 POWERUP_TEXTID;
 // GLOBAL: LEGOBATMAN 0x00a957f8
@@ -383,9 +383,9 @@ i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 
 // GLOBAL: LEGOBATMAN 0x00960b18
-extern f32 g_unk00960b18;
+f32 g_unk00960b18 = 0.15f;
 // GLOBAL: LEGOBATMAN 0x00960b1c
-extern f32 g_unk00960b1c;
+f32 g_unk00960b1c = 0.6f;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3e0

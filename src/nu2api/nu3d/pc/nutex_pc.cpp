@@ -2237,9 +2237,9 @@ i32 g_nutex_029dcbe4;
 // GLOBAL: LEGOBATMAN 0x00ad31b8
 extern i32 g_unk00ad31b8;
 // GLOBAL: LEGOBATMAN 0x009a18bc
-extern f32 g_unk009a18bc;
+f32 g_unk009a18bc = 0.26666668f;
 // GLOBAL: LEGOBATMAN 0x009a18c0
-extern f32 g_unk009a18c0;
+f32 g_unk009a18c0 = 0.7f;
 // GLOBAL: LEGOBATMAN 0x029be638
 NUVEC4 g_unk029be638[32];
 // GLOBAL: LEGOBATMAN 0x029f3d20

@@ -287,7 +287,7 @@ i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00967060
-extern u8 g_unk00967060;
+u8 g_unk00967060 = 1;
 
 // FUNCTION: LEGOBATMAN 0x006536a0
 u8 FUN_006536a0(void) {

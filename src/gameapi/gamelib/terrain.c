@@ -2347,7 +2347,7 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
   return result;
 }
 
-extern i32 SkinFlipTab[8];
+i32 SkinFlipTab[8] = {0, 1, 2, 3, 0, 2, 1, 3};
 
 // FUNCTION: LEGOBATMAN 0x00566b60
 void SkinPlatform(TERRAIN_GROUP *group, TERRAIN_SKIN_STREAM *output,

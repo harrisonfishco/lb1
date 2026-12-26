@@ -20,8 +20,8 @@ void Unk_InlineUser_00636e70(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-extern i16 g_unk00961a64;
-extern i16 g_unk00961a68;
+i16 g_unk00961a64 = -1;
+i16 g_unk00961a68 = -1;
 
 struct Unk006371b0Aux {
   char pad0[0x28];

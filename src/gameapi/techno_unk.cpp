@@ -1337,9 +1337,9 @@ struct Unk5aa370Vtx {
 };
 
 // GLOBAL: LEGOBATMAN 0x0095fc2c
-extern u32 g_unk0095fc2c;
+u32 g_unk0095fc2c = 0xffffffff;
 // GLOBAL: LEGOBATMAN 0x0095fd00
-extern f32 g_unk0095fd00;
+f32 g_unk0095fd00 = 0.20000002f;
 // GLOBAL: LEGOBATMAN 0x009631c0
 extern i32 g_unk009631c0;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
@@ -1669,7 +1669,7 @@ i32 FUN_005aae80(void) {
 
 extern f32 FRAMETIME;
 extern const f64 g_unk00869f28;
-extern f32 g_unk0095fc38[6];
+f32 g_unk0095fc38[6] = {24.0f, 12.0f, 8.0f, 6.0f, 4.5f, 3.0f};
 extern i32 g_unk009604c0;
 f32 NuFmod(f32 a, f32 b);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
@@ -2306,7 +2306,7 @@ struct TechnoView_005abf70 {
   char pad4[0x15be - 0x1130];
   u8 f15be;
 };
-extern i32 g_95fc34;
+i32 g_95fc34 = 1;
 
 // FUNCTION: LEGOBATMAN 0x005abf70
 static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
@@ -2521,11 +2521,11 @@ extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095fc24
-extern i32 g_unk0095fc24;
+i32 g_unk0095fc24 = 1;
 // GLOBAL: LEGOBATMAN 0x0095fc28
-extern u16 g_unk0095fc28;
+u16 g_unk0095fc28 = 21845;
 // GLOBAL: LEGOBATMAN 0x0095fc50
-extern i32 g_unk0095fc50;
+i32 g_unk0095fc50 = 45;
 // GLOBAL: LEGOBATMAN 0x00960478
 extern i32 g_unk00960478;
 // GLOBAL: LEGOBATMAN 0x009618fc
