@@ -1,11 +1,18 @@
-# Every PR, and main: format, then compile src/ with VC8 and compare it with
-# tools/symbols/manifest.tsv (make check, docs/manifest.md). There is no game
-# exe here, ever. A PR can change its own judge (tools/, .github/, the
-# manifest), so every PR also needs a maintainer's review (CODEOWNERS).
+# Every PR, and main: the format, src/ compiled with VC8 as each build of the
+# game and compared with tools/symbols/manifest.tsv (make check VERSION=...,
+# docs/manifest.md; `make check` at home is both), and that every game function
+# is matched. The jobs run side by side; the last one, `check`, is the required
+# status and passes only if they all did. There is no game exe here, ever.
+# A PR that keeps to src/ (or brain/, from a maintainer) is merged by
+# tools/alfred.py on the strength of this alone, with nobody reading it. Any
+# other can change its own judge (tools/, .github/, the manifest), so it needs
+# the maintainer's review (CODEOWNERS). tools/alfred.py reads the jobs and steps
+# by name for his note on the PR.
 name: check
 
 on:
   pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,24 +25,88 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # A change to docs alone can't alter the verdict of make fmt-check or make
+  # check, so those jobs are skipped. Not by a `paths` filter, which would leave
+  # the required status pending. Anything that can't be told is a full run.
+  changes:
     runs-on: ubuntu-latest
-    # a cold cache downloads ~1.7 GB (archive.org is slow); warm runs take minutes
-    timeout-minutes: 75
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.changed.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # a PR's merge commit and its base
+      - id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          build=true
+          # HEAD^1: of the merge commit checked out. A push to main always
+          # builds: it cancels the run of the push before it.
+          if [ "$EVENT" = pull_request ] && files=$(git diff --name-only --no-renames HEAD^1 HEAD) && [ -n "$files" ] &&
+             ! grep -qvE '^(docs/|site/|[^/]*\.md$|LICENSE$)' <<<"$files"; then
+            build=false
+            echo "only docs changed: not compiling"
+          fi
+          echo "build=$build" >>"$GITHUB_OUTPUT"
+
+  format:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # else the token sits in .git/config, where a build could read it
-
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: format
+        run: nix develop .#ci --command make fmt-check
+
+  match:
+    name: ${{ matrix.version }}
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    strategy:
+      fail-fast: false # say what is wrong with both
+      matrix:
+        version: [steam, gog]
+    runs-on: ubuntu-latest
+    # a cold cache downloads ~1.7 GB (archive.org is slow); warm runs take minutes
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read # the list of caches
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      # A run of this PR may have saved a toolchain of its own, which the next
+      # step would prefer to main's. Green here has to mean main's compiler, so
+      # none may exist; if GitHub doesn't say, that is a failure too.
+      - name: no cache of its own
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/caches?ref=$GITHUB_REF" --jq .total_count)
+          if [ "$count" != 0 ]; then
+            echo "::error::$GITHUB_REF has ${count:-an unknown number of} caches of its own: a maintainer has to delete them (gh cache list --ref $GITHUB_REF)"
+            exit 1
+          fi
 
       # VC8 + Windows SDK from Microsoft's ISO, DirectX SDK from the archive
       # (both hash-checked by the scripts): 1.7 GB of downloads, 360 MB kept.
-      # Runs on main fill the cache; PRs read it.
+      # Runs on main fill the cache; a PR only reads it: its own code ran
+      # before a cache would be saved, and its next run would trust that.
       - id: toolchain
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
+          path: &toolchain |
             toolchain/vc8
             toolchain/vc8-rtm
             toolchain/winsdk6
@@ -46,13 +117,51 @@ jobs:
         if: steps.toolchain.outputs.cache-hit != 'true'
         run: nix develop .#ci --command bash -c 'make vc8 dxsdk && rm -rf toolchain/dist'
 
-      - name: format
-        run: nix develop .#ci --command make fmt-check
+      - if: github.ref == 'refs/heads/main' && steps.toolchain.outputs.cache-hit != 'true' && matrix.version == 'steam'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *toolchain
+          key: ${{ steps.toolchain.outputs.cache-primary-key }}
 
       - name: matches
-        run: nix develop .#ci --command make check
+        run: nix develop .#ci --command make check VERSION=${{ matrix.version }}
 
-      # what progress.yml runs after the merge: fail here instead of on main.
-      # Every game function is matched and has to stay so.
+  # Every game function is matched and has to stay so. And what progress.yml
+  # does after the merge: fail here instead of on main. For docs too, which it
+  # reads.
+  completeness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the site's chart is the history
       - name: progress
         run: python3 tools/progress.py --complete
+      - name: ref/saga, ref/saga-pc (the todo list's saga columns)
+        run: git submodule update --init --depth 1
+      - name: site
+        run: |
+          echo '[]' >"$RUNNER_TEMP/contributors.json"
+          echo '{"shas": {}, "prs": {}}' >"$RUNNER_TEMP/authors.json"
+          python3 tools/progress.py --write "$RUNNER_TEMP/site" --contributors "$RUNNER_TEMP/contributors.json" \
+            --authors "$RUNNER_TEMP/authors.json"
+
+  # The required status. always(): were it skipped because a job before it
+  # failed, GitHub would count it as passed.
+  check:
+    needs: [changes, format, match, completeness]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: every job passed, or had only docs to judge
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e '{"true": "success", "false": "skipped"}[.changes.outputs.build // ""] as $want
+            | $want != null and .changes.result == "success" and .completeness.result == "success"
+              and .format.result == $want and .match.result == $want' <<<"$NEEDS" >/dev/null

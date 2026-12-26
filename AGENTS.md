@@ -58,6 +58,10 @@ Commit through the hooks, never `--no-verify`. Title it `area: what changed`.
 `lb1-alfred[bot]` keeps one comment on the PR: read it after every push, it
 says how to fix what is red. He is a
 program; nobody reads replies (`CONTRIBUTING.md`, "Alfred").
+A PR that changes only `src/` merges itself once `check` is green and the
+branch has all of `main` (he updates it if he can: `git pull` before you push
+again). Anything else, `brain/` from outside contributors included, waits for
+the maintainer; keep it in a PR of its own.
 
 ## hard rules
 
@@ -70,7 +74,7 @@ program; nobody reads replies (`CONTRIBUTING.md`, "Alfred").
    read it, `.github/agent-trailers.txt`). Say so in the body of issues you
    open too. If a maintainer has to decide, assign @wasdhjklxyz; outside
    contributors can't assign, so mention him in the body instead. On a PR,
-   Alfred requests his review.
+   Alfred requests his review where one is needed.
 4. Generated files (`tools/symbols/*.tsv`, `*.csv`, `docs/linkmap.md`) are
    never edited by hand or changed in a matching PR (`docs/pipeline.md`).
 5. No test files, harnesses or CI steps. `make match` and `make check` are

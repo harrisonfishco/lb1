@@ -14,7 +14,8 @@ NRELOC_OVFL = 0x01000000
 
 Symbol = namedtuple("Symbol", "name value section_idx type storage_class")
 Reloc = namedtuple("Reloc", "address symbol type")
-Section = namedtuple("Section", "name content relocations flags")
+# selection: how the linker treats a second copy of a COMDAT section (1 refuses it, 2 takes any); 0 otherwise
+Section = namedtuple("Section", "name content relocations flags selection")
 Object = namedtuple("Object", "sections symbols")
 
 
@@ -23,7 +24,7 @@ def parse(path):
     _, nsecs, _, symoff, nsyms, optsize, _ = struct.unpack_from("<HHIIIHH", data)
     strtab = symoff + 18 * nsyms
 
-    symbols, by_index, i = [], {}, 0
+    symbols, by_index, selection, i = [], {}, {}, 0
     while i < nsyms:
         raw, value, section, type_, cls, aux = struct.unpack_from("<8sIhHBB", data, symoff + 18 * i)
         if raw[:4] == b"\0\0\0\0":
@@ -32,6 +33,8 @@ def parse(path):
         sym = Symbol(raw.rstrip(b"\0").decode("utf-8", "replace"), value, section, type_, cls)
         symbols.append(sym)
         by_index[i] = sym
+        if aux and cls == STATIC and not value and not type_:  # a section's own symbol
+            selection.setdefault(section, data[symoff + 18 * (i + 1) + 14])
         i += 1 + aux
 
     sections = []
@@ -44,7 +47,7 @@ def parse(path):
         relocs = [Reloc(at, by_index.get(s), t)
                   for at, s, t in struct.iter_unpack("<IIH", data[rptr:rptr + 10 * nrel])]
         sections.append(Section(data[head:head + 8].rstrip(b"\0").decode("utf-8", "replace"),
-                                data[ptr:ptr + size] if ptr else bytes(size), relocs, flags))
+                                data[ptr:ptr + size] if ptr else bytes(size), relocs, flags, selection.get(k + 1, 0)))
     return Object(sections, symbols)
 
 
@@ -98,7 +101,8 @@ def _type(t, records, complete):
     if leaf in (0x1001, 0x1205):  # const/volatile, bit field
         return _type(struct.unpack_from("<I", rec, 2)[0], records, complete)
     if leaf == 0x1002:            # pointer
-        return (struct.unpack_from("<I", rec, 6)[0] >> 13) & 0x3F, None
+        # cl leaves the size field 0 in some records: a plain 32-bit pointer
+        return (struct.unpack_from("<I", rec, 6)[0] >> 13) & 0x3F or 4, None
     if leaf == 0x1503:            # array
         elem = _type(struct.unpack_from("<I", rec, 2)[0], records, complete)
         return _number(rec, 10)[0], elem and elem[1]

@@ -9,9 +9,9 @@ is out of date.
 One thing decides whether a function is matched: **`make check`**
 (`tools/manifest.py verify -s`). It compiles `src/` with VC8 and compares
 every `// FUNCTION:` with `tools/symbols/manifest.tsv`, hashes of the
-original (`docs/manifest.md`). It needs no exe, so CI runs exactly that: on
-every PR, on every push to main and once a day, from a fresh checkout with
-nothing cached. CI's answer is the final one.
+original (`docs/manifest.md`). It needs no exe, so CI runs exactly that, one
+job for each build of the game: on every PR and every push to main, from a
+fresh checkout with only the compiler cached. CI's answer is the final one.
 
 The rest are closer or faster looks at the same question:
 
@@ -19,7 +19,7 @@ The rest are closer or faster looks at the same question:
 |---|---|---|
 | `make match FUNC=0x...` | the diff against the real bytes, instruction by instruction, and wrong globals and callees | VC8, exe |
 | `make match` (no `FUNC`) | what only the whole tree shows: vtable slots, and game code no matched function has (see below) | VC8, exe |
-| `tools/reloccheck.py` | what each relocation points at, and the initial value of every variable of ours it points at (by the type the compiler recorded), read from the exe. `make check` has no exe and does not check values | VC8, exe |
+| `tools/reloccheck.py` | what each relocation points at, and the initial value of every variable of ours it points at (by the type the compiler recorded), read from the exe. `make check` runs the same against `tools/symbols/recorded*.tsv` | VC8, exe |
 | the pre-commit hook | both of those and `make check`, on the files you staged (every file when a header is staged) | VC8, exe |
 
 `make match` (either `VERSION`) exits nonzero on any of:
@@ -34,17 +34,22 @@ The rest are closer or faster looks at the same question:
 - `GAP`: bytes in the game's ranges that are neither padding, the thunk table,
   a matched function nor the nvapi assembly.
 
-**What CI cannot see**, having no exe: vtables, gaps, the initial values of
-variables, import and library-function addresses, strings whose address is
-typed as a number, and GOG's build. Nothing checks static initialisers,
-destructors or EH funclets, the address (as opposed to the value) of a float
-constant, a symbol with a single use and no annotation (the run prints how
-many), or a vtable slot on a symbol nothing annotates (also printed).
+**What CI cannot see**, having no exe: nothing that `make match` (either
+build) fails on, as of the last `make refresh`. What a refresh has not recorded
+(a new or resized variable, a new vtable) fails instead of passing. Neither
+compares the address (as opposed to the value) of a float constant, exception
+tables and funclets, unannotated functions, or whether a symbol nothing
+annotates is the right name for the original's address (a library function
+outside `CRT` in `tools/reloccheck.py`, a vtable slot; the run prints how
+many). Except for the first, `make check` holds these as they were when the
+maintainer last reviewed `tools/unchecked.tsv` (`docs/manifest.md`): it can't
+tell that they are right, only that they haven't changed.
 
 A function in `src/` is in one of two states: `// FUNCTION:` (byte-exact,
 counted) or `// STUB:` (compiles, not exact, not counted; the site shows how
 close it is and what its note says is in the way). There is no third. A stub
-that plays correctly is a stub.
+that plays correctly is a stub. `make check` refuses stubs, so only
+`// FUNCTION:` merges.
 
 ## what is counted
 
@@ -90,7 +95,8 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 |---|---|---|
 | `tools/symbols/functions.tsv` | Ghidra's stats dump: its rows inside the game code (`GAME` in `tools/progress.py`) | `tools/progress.py --functions` (skipped without the Ghidra project) |
 | `tools/symbols/pc-names.csv` | exe, Mac binary, `mac-1.0.1.nm`, `functions.tsv`, `confirmed.txt`, `rejected.txt` | `tools/macnames.py` (skipped without the Mac binary) |
-| `tools/symbols/manifest.tsv`, `consts.tsv` | exe, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
+| `tools/symbols/manifest.tsv`, `consts.tsv` (and `-gog`) | the exes, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
+| `tools/symbols/recorded.tsv` (and `-gog`) | the exes, `src/` | `tools/manifest.py generate` |
 | `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/linkmap.py` (skipped without the Ghidra project) |
 | `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
@@ -98,10 +104,11 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/linkstat.py` |
 
 The manifest generator never reads `src/`, so a PR can't change what it is
-judged against, and every PR, one that touches `tools/`, `.github/` or the
-`Makefile` above all, needs the maintainer (`.github/CODEOWNERS`). `src/` does
-reach the next
-refresh: `make ghidra-import` seeds Ghidra with the function starts and matched
+judged against. A PR that changes only `src/` merges itself when `check` is
+green (`tools/alfred.py`; `brain/` too, if a maintainer wrote it); one that
+touches anything else, `tools/`, `.github/` or the `Makefile` say, needs the
+maintainer (`.github/CODEOWNERS`). `src/` does reach the next refresh:
+`make ghidra-import` seeds Ghidra with the function starts and matched
 sizes in `src/`, so `functions.tsv`, and the manifest made from it, follow
 merged code. Read their diffs before committing them.
 

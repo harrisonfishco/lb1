@@ -7,9 +7,9 @@
 #    on every run, so it drops off once an earlier PR of theirs has merged.
 #  - title check: it becomes the squash commit's subject, "area: what".
 #  - Alfred's note: one comment per PR, kept current (tools/alfred.py note):
-#    a welcome on a first PR and what is in the way. He also requests the
-#    maintainer's review.
-# Nothing here merges: every PR waits for a maintainer (CODEOWNERS).
+#    a welcome on a first PR, whether it merges itself and what is in the way.
+#    He also requests the maintainer's review where one is needed.
+# Nothing here merges: alfred.yml does, once `check` and this are through.
 # GitHub blocks pull_request_target by default (2026-12-02): this file is
 # allowed under Settings > Actions > Policies.
 # All of it is done as the repo's GitHub App (lb1-alfred) when the repo has

@@ -39,7 +39,7 @@ they are read from the exe (Exe); tools/manifest.py verify, which runs with no
 exe, feeds the same checks from the manifest's recorded operands and the
 hashes in tools/symbols/consts.tsv (docs/manifest.md).
 """
-import hashlib, re, struct, sys
+import hashlib, os, re, struct, sys
 from collections import defaultdict
 from functools import cached_property
 from pathlib import Path
@@ -74,6 +74,15 @@ ABSOLUTE = ("__except_list", "__tls_array", "__tls_index")
 
 def sources():
     return sorted(list(match.SRC.rglob("*.cpp")) + list(match.SRC.rglob("*.c")))
+
+
+def source_path(want):
+    """Is the string want what __FILE__ says in some file of src/?"""
+    s = want.decode(errors="replace").replace("\\", "/")
+    if not s.startswith("Z:/") or not s.endswith("\0") or "\0" in s[:-1]:
+        return False
+    s = s[2:-1]
+    return os.path.normpath(s) == s and s.startswith(f"{match.SRC}/") and match.on_disk(s) is not None
 
 
 def decl_name(line):
@@ -242,6 +251,24 @@ class Image:
 class Exe:
     """The original's operands, from the exe."""
 
+    unread = "run past the original's section"
+
+    def original(self, va, size, ours, slots):
+        """The original's `size` bytes at va, or None. ours and slots (the
+        offsets of our relocations in them) are what tools/manifest.py's
+        Recorded needs to know them by their hash."""
+        b = self.image.read(va, size)
+        return bytearray(b) if len(b) == size else None
+
+    def pointer(self, content, off):
+        return self.image.pointer(content, off)
+
+    def string_at(self, v):
+        """What a number v in code would be the address of, or None."""
+        if self.section(v) == ".rdata" and re.match(rb"\0[ -~]", self.image.read(v - 1, 2)):
+            return "a string"
+        return None
+
     def __init__(self):
         self.pe = match.open_exe()
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
@@ -316,7 +343,7 @@ class Exe:
     def holds(self, va, want, tag):
         """None if the original's bytes at va are want, else what is there."""
         want = self.image.built(want)
-        have = self.read(va, len(want))
+        have = self.image.read(va, len(want))
         return None if have == want else f"holds {have[:40].hex() if tag in '48' else repr(have[:40])}"
 
 
@@ -384,6 +411,11 @@ class Checker:
         self.values = {}     # (object, symbol, address) -> value()
         self.external = {}   # name -> [(TU, symbol)] that define it
         self.variables = set()  # (name, address) of those compared
+        self.files = {}  # an address the original must have a __FILE__ at -> where src/ says so
+        # (symbol, address) no annotation settles -> where src/ says so (the
+        # exe can't tell either: tools/unchecked.tsv pins them)
+        self.loose = {}
+        self.compared = set()   # (object, symbol name) whose initial value was
 
     @cached_property
     def definers(self):
@@ -441,43 +473,45 @@ class Checker:
             sec = tu.secs[sym.section_idx - 1]
             content, relocs, start = sec.content, sec.relocations, sym.value
         ours = bytearray(content[start:start + size])
-        theirs = bytearray(self.orig.image.read(va, size))
         name = data_key(tu.dem.get(sym.name, sym.name), sym.name)
         where = f"[{tu.src.relative_to(match.ROOT).as_posix()}]"
         self.variables.add((sym.name, va))
-        if len(theirs) < size:
-            return [f"{name} {where}: {size} B at {va:#x} run past the original's section"], []
+        self.compared.add((tu.path, sym.name))
+        relocs = [r for r in relocs if 0 <= r.address - start <= size - 4 and r.type == coff.DIR32]
+        theirs = self.orig.original(va, size, ours, [r.address - start for r in relocs])
+        if theirs is None:
+            return [f"{name} {where}: {size} B at {va:#x} {self.orig.unread}"], []
         bad, more = [], []
         for r in relocs:
             off = r.address - start
-            if not 0 <= off <= size - 4 or r.type != coff.DIR32:
-                continue
             to, addend = r.symbol, struct.unpack_from("<i", content, r.address)[0]
-            got = self.orig.image.pointer(theirs, off)
+            got = self.orig.pointer(theirs, off)
             ours[off:off + 4] = theirs[off:off + 4] = bytes(4)
             slot = f"{name}+{off:#x} {where}: points at {tu.dem.get(to.name, to.name)}, original at {va + off:#x}"
             if to.name.startswith(("??_C@", "$SG")) and to.section_idx > 0:
                 want = literal(tu.secs, to, addend)
                 if str(match.ROOT).encode() in want.replace(b"\\", b"/"):
+                    if not source_path(want):
+                        bad.append(f"{name}+{off:#x} {where}: {want[:60]!r} is a path under the repo that no file has")
+                    self.files.setdefault(got, (tu, va, name, None))
                     continue
-                there = self.orig.image.built(want)
-                have = self.orig.image.read(got, len(there))
-                if have != there:
+                if why := self.orig.holds(got, want, "w" if to.name.startswith("??_C@_1") else "s"):
                     bad.append(f"{name}+{off:#x} {where}: ours points at {want[:40]!r}, original at "
-                               f"{va + off:#x} points at {got:#x} holding {have[:40]!r}")
+                               f"{va + off:#x} points at {got:#x}, which {why}")
                 continue
             if not got:
                 bad.append(f"{slot} is null")
                 continue
             got = self.orig.thunk(got)
-            if to.section_idx == 0 or to.type == 32:
-                exp = self.candidates(tu, to)
-                if len(exp) == 1 and got != (next(iter(exp)) + addend) & 0xffffffff:
-                    bad.append(f"{slot} has {got:#x}, not {(next(iter(exp)) + addend) & 0xffffffff:#x}")
-                    continue
-                if wrong := self.misfit(tu, to, (got - addend) & 0xffffffff, exp):
-                    bad.append(f"{slot} has {got:#x}: {wrong}")
-                    continue
+            exp = self.candidates(tu, to)
+            if len(exp) == 1 and got != (next(iter(exp)) + addend) & 0xffffffff:
+                bad.append(f"{slot} has {got:#x}, not {(next(iter(exp)) + addend) & 0xffffffff:#x}")
+                continue
+            if wrong := self.misfit(tu, to, (got - addend) & 0xffffffff, exp):
+                bad.append(f"{slot} has {got:#x}: {wrong}")
+                continue
+            if len(exp) != 1 and not to.name.startswith("__imp_"):
+                self.loose.setdefault((to.name, (got - addend) & 0xffffffff), (tu, va, name, off))
             if to.type != 32 and not to.name.startswith(COMPILER):
                 more += [(t, s, (got - addend) & 0xffffffff) for t, s in self.definitions(tu, to)]
         if ours != theirs and not (sym in tu.runtime and not any(ours)):
@@ -631,10 +665,12 @@ class Checker:
                 if not bases and raw.endswith("@@6B@"):
                     bases = set(self.orig.rtti.get(".?AV" + raw[4:-5] + "@@", ())
                                 or self.orig.rtti.get(".?AU" + raw[4:-5] + "@@", ()))
+                sec = tu.secs[table.section_idx - 1]
                 if not bases:
                     unplaced.add(raw)
+                    holds = " ".join(r.symbol.name for r in sec.relocations)
+                    self.loose.setdefault((f"{raw} {holds}", 0), (tu, 0, tu.dem.get(raw, raw), 0))
                     continue
-                sec = tu.secs[table.section_idx - 1]
                 for r in sec.relocations:
                     slot = r.address - table.value
                     if slot < 0 or slot % 4 or r.type != coff.DIR32:
@@ -645,13 +681,22 @@ class Checker:
                     want = self.candidates(tu, to) if to.name in tu.dem else self.mangled.get(to.name, set())
                     for va in bases:
                         got = self.orig.pointer_at(va + slot)
-                        if got is None or (va, slot, to.name) in said:
+                        if (va, slot, to.name) in said:
                             continue
                         said.add((va, slot, to.name))
+                        if got is None:
+                            if want:
+                                d = tu.dem.get(raw, raw)
+                                bad.append((tu, va, d, None, f"slot {slot // 4} of {d} at {va:#x}: no pointer of the "
+                                            "original's is known there (tools/symbols/recorded.tsv: make refresh)"))
+                            else:
+                                self.loose.setdefault((to.name, 0), (tu, va, tu.dem.get(raw, raw), slot))
+                            continue
                         got = self.orig.thunk(got)
                         self.stats["slots"] += 1
                         if not want:
                             self.stats["slots unnamed"] += 1
+                            self.loose.setdefault((to.name, got), (tu, va, tu.dem.get(raw, raw), slot))
                         elif got not in want:
                             d = tu.dem.get(raw, raw)
                             theirs = ", ".join(sorted(n for n, a in self.by_name.items() if got in a)) or "nothing annotated"
@@ -680,31 +725,53 @@ class Checker:
         """Every address annotated for a function or a variable."""
         return set().union(*self.mangled.values(), *self.stubs.values(), *self.glob.values(), *self.local.values())
 
+    @cached_property
+    def fourth_byte(self):
+        """Finds where 4 bytes could be an address: by their last (top) byte,
+        any of the image's or of an annotated one's."""
+        tops = {0, 1, 2} | {a >> 24 for a in self.addresses}
+        return re.compile(rb"(?=...[" + b"".join(rb"\x%02x" % t for t in sorted(tops) if t < 256) + rb"])", re.S)
+
+    def address_of(self, v):
+        """What v is the address of in the original, or None."""
+        if ILT_LO <= v < ILT_HI and (v - ILT_LO) % 5 == 0:
+            return "a thunk"
+        if v in self.addresses:
+            return "an annotated function or variable"
+        return self.orig.string_at(v)
+
     def literals(self, addr, code, relocated):
         """[(offset, what)] of the numbers without a relocation in code that are
         addresses in the original: a thunk, an annotated function or variable,
         or the start of a string."""
         out, covered = [], {o + k for o in relocated for k in range(4)}
-        for i in match.MD.disasm(code, addr):
+        # decoding operands is slow, so first find the offsets that hold such a
+        # number, then decode only the instructions one of them lies in
+        hits = {}
+        for m in self.fourth_byte.finditer(code):
+            at = m.start()
+            if at not in covered:
+                v = int.from_bytes(code[at:at + 4], "little")
+                if what := self.address_of(v):
+                    hits[at] = f"the number {v:#x} is the address of {what}, so it has to be a symbol"
+        if not hits:
+            return out
+        order, k = list(hits), 0
+        for address, length, mnemonic, _ in match.MD.disasm_lite(code, addr):
+            start = address - addr
+            while k < len(order) and order[k] < start:
+                k += 1
+            if k == len(order):
+                break
             # a jump's displacement is relative; a bit mask is no address
-            if i.mnemonic.startswith(("j", "call")) or i.mnemonic in ("test", "and", "or", "xor"):
+            if (order[k] > start + length - 4 or mnemonic.startswith(("j", "call"))
+                    or mnemonic in ("test", "and", "or", "xor")):
                 continue
+            i = next(match.MD.disasm(code[start:start + length], address))
             for o, size in ((i.encoding.imm_offset, i.encoding.imm_size),
                             (i.encoding.disp_offset, i.encoding.disp_size)):
-                at = i.address - addr + o
-                if size != 4 or at in covered:
-                    continue
-                v = int.from_bytes(i.bytes[o:o + 4], "little")
-                if ILT_LO <= v < ILT_HI and (v - ILT_LO) % 5 == 0:
-                    what = "a thunk"
-                elif v in self.addresses:
-                    what = "an annotated function or variable"
-                elif isinstance(self.orig, Exe) and self.orig.section(v) == ".rdata" \
-                        and re.match(rb"\0[ -~]", self.orig.image.read(v - 1, 2)):
-                    what = "a string"
-                else:
-                    continue
-                out.append((at, f"the number {v:#x} is the address of {what}, so it has to be a symbol"))
+                if size == 4 and start + o in hits:
+                    out.append((start + o, hits[start + o]))
         return out
 
     def check(self, tu, addr, name, verbose):
@@ -741,6 +808,9 @@ class Checker:
                 want = literal(tu.secs, sym, addend)
                 if str(match.ROOT).encode() in want.replace(b"\\", b"/"):
                     self.stats["file"] += 1
+                    if not source_path(want):
+                        bad.append((off, f"string {want[:60]!r}: a path under the repo that no file has"))
+                    self.files.setdefault(target, (tu, addr, name, off))
                     continue
                 self.stats["string"] += 1
                 why = orig.holds(target, want, "w" if raw.startswith("??_C@_1") else "s")
@@ -751,13 +821,14 @@ class Checker:
                 a = self.candidates(tu, sym)
                 base = (target - addend) & 0xffffffff
                 self.site(tu, sym, base, (addr, name, off))
-                if (isinstance(orig, Exe) and sym.type != 32 and not sym.name.startswith(COMPILER)
-                        and (len(a) != 1 or base in a)):
+                if sym.type != 32 and not sym.name.startswith(COMPILER) and (len(a) != 1 or base in a):
                     bad += [(off, msg) for msg in self.initial(tu, sym, base)]
                 if wrong := self.misfit(tu, sym, base, a):
                     bad.append((off, wrong))
                     continue
                 if len(a) != 1:
+                    if not raw.startswith("__imp_"):  # misfit() knows those by name
+                        self.loose.setdefault((raw, base), (tu, addr, name, off))
                     kind = "ambiguous" if a else "unverified"
                     self.stats[kind] += 1
                     if verbose:

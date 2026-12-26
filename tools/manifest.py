@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Match manifest: check matches without the exe (CI, or anyone without one).
 
-    tools/manifest.py generate              write tools/symbols/manifest.tsv (needs orig/)
-    tools/manifest.py verify [-s] [file...] compile src/ and check every // FUNCTION:
-                                            against the manifest (needs VC8, not the
-                                            exe); -s also reports // STUB:s.
-                                            Exit code = number of problems.
+    tools/manifest.py generate              write the data below (needs orig/ and VC8)
+    tools/manifest.py verify [-s] [--steam|--gog] [file...]
+                                            compile src/ for Steam and for GOG (or the
+                                            one named) and check it against that data
+                                            (needs VC8, not an exe); -s also reports
+                                            // STUB:s. Exit code = number of problems.
+    tools/manifest.py allow                 rewrite tools/unchecked.tsv: a maintainer's
+                                            word for what src/ compiles unchecked
 
 docs/manifest.md says for humans what the manifest publishes and what it
 proves. One line per plausible (start, length) of a function in the game:
@@ -33,26 +36,37 @@ reject a correct match, never accept a wrong one.
 
 A full verify also resolves each relocation's target without the exe and
 compares it with the recorded operand (reloccheck.Checker, fed by Recorded;
-floats and strings by the hashes in tools/symbols/consts.tsv), and checks that
-no address is annotated twice (duplicate_addresses) and that no two files'
-matched address ranges interleave (verify_layout).
+floats and strings by the hashes in tools/symbols/consts.tsv; variables,
+vtable slots, imports and class names by tools/symbols/recorded.tsv), that the
+matched functions leave no game code out, that no address is annotated twice
+(duplicate_addresses), that no two files' matched address ranges interleave
+(verify_layout), and that src/ compiles nothing that escapes all of this
+(tools/surface.py). manifest-gog.tsv, consts-gog.tsv and recorded-gog.tsv are the
+same for the GOG build (LB1_GOG), at Steam's addresses (tools/gog.py).
 """
-import bisect, hashlib, os, re, sys
+import bisect, hashlib, os, re, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import builds  # noqa: E402
+import gog  # noqa: E402
 import match  # noqa: E402
+import progress  # noqa: E402
 import reloccheck  # noqa: E402
+import surface  # noqa: E402
 from reloccheck import digest8  # noqa: E402
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32  # noqa: E402
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM  # noqa: E402
 
 ROOT = match.ROOT
-MANIFEST = ROOT / "tools/symbols/manifest.tsv"
-CONSTS = ROOT / "tools/symbols/consts.tsv"
+SYMBOLS = ROOT / "tools/symbols"
+MANIFEST = SYMBOLS / "manifest.tsv"
+CONSTS = SYMBOLS / "consts.tsv"
+MANIFEST_GOG = SYMBOLS / "manifest-gog.tsv"  # the rows GOG's exe has differently
+CONSTS_GOG = SYMBOLS / "consts-gog.tsv"      # likewise; hash "-": Steam has one, GOG none
+DATA = {"steam": SYMBOLS / "recorded.tsv", "gog": SYMBOLS / "recorded-gog.tsv"}
 PAD = (0xCC, 0x90)
 STRMAX = 0x1000       # longest string or constant run hashed in consts.tsv
 MAXLEN = 0x8000       # longest region considered for a strong start
@@ -119,8 +133,9 @@ def layout(insns, addr, n):
     return [i for i in insns if i.off < data_at and i.off + i.size <= n], data_at, tables
 
 
-def operands(code, insns, addr, img):
-    """({offset: target} that must be relocations, {offset: value} that may be)."""
+def operands(code, insns, addr, img, mark=0):
+    """({offset: target} that must be relocations, {offset: value} that may be).
+    mark: a bit that an address may carry (gog.ONLY_GOG, in GOG's operands)."""
     lo, hi = img
     n, end = len(code), addr + len(code)
     body, _, tables = layout(insns, addr, n)
@@ -131,9 +146,9 @@ def operands(code, insns, addr, img):
             if i.branch:
                 if i.mnem == "call" or not (addr <= v < end):
                     relocs[so] = v
-            elif lo <= v < hi:
+            elif lo <= v & ~mark < hi:
                 values[so] = v
-        if i.disp and lo <= i.disp[1] < hi:
+        if i.disp and lo <= i.disp[1] & ~mark < hi:
             values[i.disp[0]] = i.disp[1]
     for t in tables:  # jump-table entries: addresses inside the function
         while t + 4 <= n and addr <= (v := int.from_bytes(code[t:t + 4], "little")) < end:
@@ -288,7 +303,23 @@ def ends(region, insns, addr, starts_set, gbytes, capped):
     return out
 
 
-def generate():
+def entry(code, insns, a, img, mark=0):
+    """(hash, relocs, values) of a function of len(code) bytes at a."""
+    r, v = operands(code, insns, a, img, mark)
+    return digest(masked(code, set(r) | set(v))), r, v
+
+
+def manifest_row(a, n, e):
+    h, r, v = e
+    return (f"{a:x}\t{n}\t{h}\t" + ",".join(f"{o:x}:{x:x}" for o, x in sorted(r.items())) + "\t"
+            + ",".join(f"{o:x}:{x:x}" for o, x in sorted(v.items())) + "\n")
+
+
+def header(what):
+    return f"# {what}   what this is: docs/manifest.md; regenerate: tools/manifest.py generate\n"
+
+
+def generate_manifest():
     import pefile
     if builds.build_of(match.EXE) != "steam":
         match.die(f"manifest.py generate: {match.EXE} is missing or not Steam's exe, which the manifest records")
@@ -301,8 +332,7 @@ def generate():
     rows = found = 0
     targets = set()  # addresses operands point at, for consts.tsv
     with open(MANIFEST, "w") as out:
-        out.write("# addr\tlen\thash\trelocs (off:target)\tvalues (off:value)   what this is: docs/manifest.md; "
-                  "regenerate: tools/manifest.py generate\n")
+        out.write(header("addr\tlen\thash\trelocs (off:target)\tvalues (off:value)"))
         for a in sorted(every):
             k = bisect.bisect_right(cut, a)
             nxt = cut[k] if k < len(cut) else text_hi
@@ -314,42 +344,94 @@ def generate():
             ns = ends(region, insns, a, every, gbytes, capped)
             found += bool(ns)
             for n in ns:
-                code = region[:n]
-                r, v = operands(code, insns, a, img)
-                h = digest(masked(code, set(r) | set(v)))
-                targets.update(v.values())
-                out.write(f"{a:x}\t{n}\t{h}\t" + ",".join(f"{o:x}:{x:x}" for o, x in sorted(r.items())) + "\t"
-                          + ",".join(f"{o:x}:{x:x}" for o, x in sorted(v.items())) + "\n")
+                e = entry(region[:n], insns, a, img)
+                targets.update(e[2].values())
+                out.write(manifest_row(a, n, e))
                 rows += 1
     print(f"manifest: {rows} entries for {found} of {len(every)} possible function starts -> {MANIFEST.relative_to(ROOT)}")
-    write_consts(pe, base, targets)
+    consts = constants(pe, base, targets)
+    with open(CONSTS, "w") as out:
+        out.write(header("addr\tkind\thash"))
+        out.writelines(f"{a:x}\t{kind}\t{h}\n" for (a, kind), h in consts.items())
+    print(f"manifest: {len(consts)} constants -> {CONSTS.relative_to(ROOT)}")
 
 
-def write_consts(pe, base, targets):
-    """Hashes of what read-only data operands point at, for reloccheck's float
+def generate_gog(path):
+    """What tools/manifest.py verify reads differently for GOG's exe: the same
+    rows and constants, read through tools/gog.py's View of it. An operand that
+    GOG's exe holds as another address than Steam's must be a relocation."""
+    import pefile
+    if builds.build_of(path) != "gog":
+        match.die(f"manifest.py generate: {path} is not the GOG exe")
+    pe = gog.View(pefile.PE(str(path), fast_load=True))
+    base = pe.OPTIONAL_HEADER.ImageBase
+    img = (base, base + pe.OPTIONAL_HEADER.SizeOfImage)
+    man = load()
+    lines, targets = [], set()
+    for a, steam in sorted(man.items()):
+        at = pe.gog(a)
+        lengths = [pe.table.differ[a]] if a in pe.table.differ else sorted(steam)
+        out = {}
+        for n in lengths if at is not None else ():
+            code = pe.get_data(a - base, n)
+            if len(code) != n:
+                continue
+            h, r, v = entry(code, decode(code, a), a, img, gog.ONLY_GOG)
+            targets.update(v.values())
+            raw = pe.real.get_data(at - base, n)
+            for o in [o for o in set(v) | set(gog.table_entries(raw, at)) if o not in r and raw[o:o + 4] != code[o:o + 4]]:
+                v.pop(o, None)
+                r[o] = int.from_bytes(code[o:o + 4], "little")
+                h = digest(masked(code, set(r) | set(v)))
+            out[n] = h, r, v
+        if out == {n: gog_entry(e) for n, e in steam.items()}:
+            continue
+        for n, e in sorted(out.items()):
+            if n in steam and set(e[2]) <= set(steam[n][2]) and e == gog_entry(steam[n], e[2]):
+                lines.append(f"{a:x}\t{n}\t=\t" + ",".join(f"{o:x}" for o in sorted(e[2])) + "\n")
+            else:
+                lines.append(manifest_row(a, n, e))
+        if not out:
+            lines.append(f"{a:x}\t-\n")
+    with open(MANIFEST_GOG, "w") as f:
+        f.write(header("GOG's rows where they aren't manifest.tsv's with every value a relocation; "
+                       "`=`: that row's, the values at these offsets staying numbers; `-`: no function there"))
+        f.writelines(lines)
+    steam, ours = read_consts("steam"), constants(pe, base, targets)
+    diff = {k: h for k, h in ours.items() if steam.get(k) != h} | {k: "-" for k in steam.keys() - ours.keys()}
+    with open(CONSTS_GOG, "w") as f:
+        f.write(header("GOG's constants where they differ from consts.tsv's"))
+        f.writelines(f"{a:x}\t{kind}\t{h}\n" for (a, kind), h in sorted(diff.items()))
+    print(f"manifest: GOG differs in {len(lines)} entries and {len(diff)} constants "
+          f"-> {MANIFEST_GOG.relative_to(ROOT)}, {CONSTS_GOG.relative_to(ROOT)}")
+
+
+def constants(pe, base, targets):
+    """{(address, kind): hash} of what read-only data operands point at, for reloccheck's float
     constants and string literals: the bytes themselves stay out of the repo.
     One line per (address, kind): 4/8 = that many bytes (float, double),
     s/w = a NUL-terminated (narrow/wide) string, terminator included."""
     secs = [(base + s.VirtualAddress, base + s.VirtualAddress + s.Misc_VirtualSize) for s in pe.sections
             if s.Name.rstrip(b"\0") in (b".rdata", b"CONST")]
-    n = 0
-    with open(CONSTS, "w") as out:
-        out.write("# addr\tkind\thash   what this is: docs/manifest.md; regenerate: tools/manifest.py generate\n")
-        for a in sorted(t for t in targets if any(lo <= t < hi for lo, hi in secs)):
-            hi = next(hi for lo, hi in secs if lo <= a < hi)
-            data = pe.get_data(a - base, min(hi - a, STRMAX))
-            want = {"4": data[:4], "8": data[:8]}
-            if (k := data.find(b"\0")) >= 0:
-                want["s"] = data[:k + 1]
-            for k in range(0, len(data) - 1, 2):
-                if data[k:k + 2] == b"\0\0":
-                    want["w"] = data[:k + 2]
-                    break
-            for kind, b in want.items():
-                if len(b) >= (int(kind) if kind.isdigit() else 1):
-                    out.write(f"{a:x}\t{kind}\t{digest8(b)}\n")
-                    n += 1
-    print(f"manifest: {n} constants -> {CONSTS.relative_to(ROOT)}")
+    real = getattr(pe, "gog", lambda va: va)  # where a target is in pe's sections (a gog.View's are GOG's)
+    out = {}
+    for a in sorted(targets):
+        at = real(a)
+        hi = next((hi for lo, hi in secs if at is not None and lo <= at < hi), None)
+        if hi is None:
+            continue
+        data = pe.get_data(a - base, min(hi - at, STRMAX))
+        want = {"4": data[:4], "8": data[:8]}
+        if (k := data.find(b"\0")) >= 0:
+            want["s"] = data[:k + 1]
+        for k in range(0, len(data) - 1, 2):
+            if data[k:k + 2] == b"\0\0":
+                want["w"] = data[:k + 2]
+                break
+        for kind, b in want.items():
+            if len(b) >= (int(kind) if kind.isdigit() else 1):
+                out[a, kind] = digest8(b)
+    return out
 
 
 # --- verify ----------------------------------------------------------------------
@@ -357,33 +439,137 @@ def parse_pairs(s):
     return {int(o, 16): int(x, 16) for o, x in (p.split(":") for p in s.split(",") if p)}
 
 
-def load():
+def rows(path):
+    with open(path) as f:
+        for line in f:
+            if not line.startswith("#"):
+                yield line.rstrip("\n").split("\t")
+
+
+def gog_entry(e, keep=()):
+    """A manifest.tsv entry as GOG's exe has it: all but the values at keep are
+    other numbers there than Steam's, so they have to be symbols."""
+    h, r, v = e
+    return h, {**r, **{o: x for o, x in v.items() if o not in keep}}, {o: v[o] for o in keep}
+
+
+def load(version="steam"):
     man = {}
-    for line in open(MANIFEST):
-        if line.startswith("#"):
-            continue
-        a, n, h, r, v = line.rstrip("\n").split("\t")
+    for a, n, h, r, v in rows(MANIFEST):
         man.setdefault(int(a, 16), {})[int(n)] = (h, parse_pairs(r), parse_pairs(v))
-    return man
+    if version != "gog":
+        return man
+    steam, seen = man, set()  # the first row for an address replaces what there was
+    man = {a: {n: gog_entry(e) for n, e in es.items()} for a, es in steam.items()}
+    for a, n, *rest in rows(MANIFEST_GOG):
+        a = int(a, 16)
+        if a not in seen:
+            seen.add(a)
+            man[a] = {}
+        if n == "-":
+            continue
+        if rest[0] == "=":
+            keep = [int(o, 16) for o in rest[1].split(",") if o]
+            man[a][int(n)] = gog_entry(steam[a][int(n)], keep)
+        else:
+            h, r, v = rest
+            man[a][int(n)] = (h, parse_pairs(r), parse_pairs(v))
+    return {a: e for a, e in man.items() if e}
+
+
+def read_consts(version):
+    out = {}
+    for path in (CONSTS, CONSTS_GOG)[:1 + (version == "gog")]:
+        for a, kind, h in rows(path):
+            out[int(a, 16), kind] = h
+    return {k: h for k, h in out.items() if h != "-"}
+
+
+def holes(placed):
+    """[(start, end)] of the game's ranges that no function of placed, [(start,
+    end)], has; the thunk table counts as had."""
+    have = sorted([(reloccheck.ILT_LO, reloccheck.ILT_HI), *placed])
+    out = []
+    for lo, hi in progress.GAME:
+        at = lo
+        for start, end in have:
+            if end <= at or start >= hi:
+                continue
+            if start > at:
+                out.append((at, start))
+            at = end
+        if at < hi:
+            out.append((at, hi))
+    return out
+
+
+def within(ranges, lo, hi):
+    """Whether one of the sorted, disjoint ranges has all of [lo, hi)."""
+    k = bisect.bisect_right(ranges, (lo, float("inf"))) - 1
+    return k >= 0 and hi <= ranges[k][1]
 
 
 class Recorded:
-    """The original's operands as the manifest records them (reloccheck.Exe's
+    """The original as the files under tools/symbols/ record it (reloccheck.Exe's
     counterpart for runs without the exe)."""
 
-    def __init__(self, man):
+    unread = "don't match what tools/symbols/recorded.tsv records (a new or resized variable needs `make refresh`)"
+
+    def __init__(self, man, version):
         self.man = man
         # the incremental-link thunks (5-byte jmp rel32): a row there may run on
         # over several of them, each recorded as a call/jump target at off+1
         self.text_end = max(man)  # the last function start: data lies after it
-        self.imports = None  # names are in the exe only
         self.thunks = {a + o - 1: t for a, es in man.items() if reloccheck.ILT_LO <= a < reloccheck.ILT_HI
                        for _, r, _ in es.values() for o, t in r.items()}
-        self.consts = {}
-        for line in open(CONSTS):
-            if not line.startswith("#"):
-                a, kind, h = line.rstrip("\n").split("\t")
-                self.consts[int(a, 16), kind] = h
+        self.consts = read_consts(version)
+        self.built = gog.built if version == "gog" else lambda s: s
+        self.zeros, self.padding, self.vars, self.slots, self.imports, self.rtti = [], [], {}, {}, {}, {}
+        self.rdata = (0, 0)
+        for kind, a, *rest in rows(DATA[version]):
+            if kind == "t":
+                self.rtti.setdefault(a, []).append(int(rest[0], 16))
+                continue
+            a = int(a, 16)
+            if kind == "d":
+                size, h, ptrs = rest
+                self.vars[a, int(size, 16)] = h, parse_pairs(ptrs)
+            elif kind == "p":
+                self.slots[a] = int(rest[0], 16)
+            elif kind == "s":
+                self.consts[a, rest[0]] = rest[1]
+            elif kind == "i":
+                self.imports[a] = rest[0]
+            elif kind == "r":
+                self.rdata = a, int(rest[0], 16)
+            else:
+                {"z": self.zeros, "g": self.padding}[kind].append((a, int(rest[0], 16)))
+        self.zeros.sort()
+        self.padding.sort()
+
+    def original(self, va, size, ours, slots):
+        """The original's bytes at va if they can be told: zeros where it has
+        only zeros, else ours with its pointers put in, if that hashes right."""
+        if within(self.zeros, va, va + size):
+            return bytearray(size)
+        h, ptrs = self.vars.get((va, size), (None, {}))
+        got = bytearray(ours)
+        for o, t in ptrs.items():
+            got[o:o + 4] = struct.pack("<I", t)
+        return got if len(got) == size and digest(got) == h else None
+
+    def pointer(self, content, off):
+        return struct.unpack_from("<I", content, off)[0]
+
+    def pointer_at(self, va):
+        return self.slots.get(va)
+
+    def string_at(self, v):
+        lo, hi = self.rdata
+        return "a string or constant in .rdata" if lo <= v < hi else None
+
+    def gaps(self, placed):
+        return [(lo, hi - lo) for lo, hi in holes(placed) if not within(self.padding, lo, hi)]
 
     def operand(self, addr, n, off, rel32):
         e = self.man.get(addr, {}).get(n)
@@ -403,8 +589,75 @@ class Recorded:
     def holds(self, va, want, tag):
         h = self.consts.get((va, tag))
         if h is None:
-            return "isn't read-only data the original uses that way"
-        return None if h == digest8(want) else "hashes differently"
+            return "isn't data the original uses that way"
+        return None if h == digest8(self.built(want)) else "hashes differently"
+
+
+class Recording(reloccheck.Exe):
+    """The exe, noting what a verify asks it that Recorded must answer."""
+
+    def __init__(self, version):
+        super().__init__()
+        self.version = version
+        self.known = read_consts(version)
+        self.vars, self.slots, self.strings, self.padding = {}, {}, {}, []
+        opt = self.pe.OPTIONAL_HEADER
+        self.span = (opt.ImageBase, opt.ImageBase + opt.SizeOfImage)
+        # .data's runs of zeros, the .bss at its end among them, at Steam's addresses
+        start, size, _, raw = self.image.sections[".data"]
+        runs = [(start + m.start(), start + m.end()) for m in re.finditer(rb"\0{16,}", raw)]
+        if runs and runs[-1][1] == start + len(raw):
+            runs[-1] = runs[-1][0], start + size
+        else:
+            runs.append((start + len(raw), start + size))
+        steam = self.image.steam
+        self.zeros = sorted((steam(a), steam(a) + b - a) for a, b in runs if steam(b - 1) - steam(a) == b - 1 - a)
+
+    def original(self, va, size, ours, slots):
+        got = super().original(va, size, ours, slots)
+        if got is not None and not within(self.zeros, va, va + size):
+            _, ptrs = self.vars.setdefault((va, size), (bytes(got), {}))
+            lo, hi = self.span
+            ptrs.update({o: self.pointer(got, o) for o in slots
+                         if not (v := struct.unpack_from("<I", got, o)[0]) or lo <= v < hi})
+        return got
+
+    def pointer_at(self, va):
+        got = super().pointer_at(va)
+        if got is not None:
+            self.slots[va] = got
+        return got
+
+    def holds(self, va, want, tag):
+        why = super().holds(va, want, tag)
+        if why is None and tag in "sw" and (va, tag) not in self.known:
+            self.strings[va, tag] = digest8(self.image.built(want))
+        return why
+
+    def gaps(self, placed):
+        out = match.uncovered(self.pe, self.base, placed, match.orig_sizes())
+        self.padding = [(lo, hi) for lo, hi in holes(placed) if not any(a < hi and lo < a + n for a, n in out)]
+        return out
+
+    def write(self):
+        start, size, _, _ = self.image.sections[".rdata"]
+        out = [f"r\t{start:x}\t{start + size:x}\n"]  # Steam's addresses in both files
+        out += [f"z\t{a:x}\t{b:x}\n" for a, b in self.zeros]
+        out += [f"g\t{a:x}\t{b:x}\n" for a, b in self.padding]
+        out += [f"i\t{a:x}\t{name}\n" for a, name in sorted(self.imports.items())]
+        out += [f"t\t{name}\t{a:x}\n" for name, at in sorted(self.rtti.items()) for a in sorted(at)]
+        out += [f"p\t{a:x}\t{t:x}\n" for a, t in sorted(self.slots.items())]
+        out += [f"s\t{a:x}\t{tag}\t{h}\n" for (a, tag), h in sorted(self.strings.items())]
+        for (va, n), (got, ptrs) in sorted(self.vars.items()):
+            b = bytearray(got)
+            for o, t in ptrs.items():
+                b[o:o + 4] = struct.pack("<I", t)
+            out.append(f"d\t{va:x}\t{n:x}\t{digest(b)}\t" + ",".join(f"{o:x}:{t:x}" for o, t in sorted(ptrs.items())) + "\n")
+        with open(DATA[self.version], "w") as f:
+            f.write(header("kind\taddr ..."))
+            f.writelines(out)
+        print(f"manifest: {len(self.vars)} variables, {len(self.slots)} vtable slots -> "
+              f"{DATA[self.version].relative_to(ROOT)}")
 
 
 def check(entries, code, relocs):
@@ -473,7 +726,9 @@ def pinned_asm(text):
             if hashlib.sha256(f.encode()).hexdigest() == digest]
 
 
-def lint(src):
+def lint(src, pins, found=None):
+    """Why src's text is refused, or None. found: collects its dead branches
+    for tools/unchecked.tsv instead of refusing those that aren't in pins."""
     rel = src.relative_to(ROOT).as_posix()
     if not SAFE_PATH.fullmatch(rel):
         return f"{rel}: file names may only use A-Z a-z 0-9 _ . / -"
@@ -490,6 +745,21 @@ def lint(src):
     for k, line in enumerate(code.splitlines(), 1):
         if FORBIDDEN.search(line.split("//", 1)[0]):
             return f"{rel}:{k}: inline asm, naked functions and custom code sections aren't allowed in src/; {NO_ASM}"
+    bare = surface.uncommented(code)
+    for k, line in enumerate(bare.split("\n"), 1):
+        if why := surface.pragma(line):
+            return f"{rel}:{k}: {why}"
+    for k, pin, line in surface.pasted(bare):
+        if found is not None:
+            found.add(("pp", pin, rel, line))
+        elif ("pp", pin) not in pins:
+            return f"{rel}:{k}: a new token paste isn't allowed in src/ (tools/unchecked.tsv)"
+    for k, pin, directive in surface.branches(bare, src.suffix == ".cpp"):
+        if found is not None:
+            found.add(("pp", pin, rel, directive))
+        elif ("pp", pin) not in pins:
+            return (f"{rel}:{k}: `#{directive}` is a branch neither the Steam nor the GOG build compiles; delete it "
+                    "(tools/unchecked.tsv)")
     # tools/progress.py counts every annotation it sees, so each one must be
     # one this check compiles and verifies
     loose = sorted(int(a, 16) for _, a in LOOSE.findall(text))
@@ -517,11 +787,13 @@ def known_starts():
     return _STARTS
 
 
-def lint_expanded(src):
+def lint_expanded(src, pins, found=None):
     """After the preprocessor: every line comes from src/ or the toolchain's
     headers (nothing else on the machine gets read into a build log), and
     lint()'s code check holds for the src/ ones, so a macro can't paste a
-    forbidden keyword together. The headers have asm of their own."""
+    forbidden keyword together. The headers have asm of their own. What of src/
+    then holds the checkout's path or the time has to be pinned or gone; found
+    as in lint()."""
     norm = lambda p: os.path.realpath(p).lower() + "/"  # noqa: E731
     tools = tuple(norm(d) for d in (match.VC8, match.DXSDK, match.WINSDK6))
     root = norm(match.SRC)
@@ -535,6 +807,7 @@ def lint_expanded(src):
     except LookupError as e:
         return f"{rel}: {e}"
     where = {}  # origin as cl spells it -> where it really is, normalized
+    ours = []   # the text of src/ files
     for f, text in lines:
         if f not in where:
             p = match.on_disk(f) if f else None
@@ -546,13 +819,27 @@ def lint_expanded(src):
             continue
         if not f.startswith(root):
             return f"{rel}: includes {f[:-1]}, which is outside src/ and the toolchain"
-        for line in text.splitlines() if FORBIDDEN.search(text) else ():
+        ours.append(text)
+        if dated := surface.DATED.search(text):
+            return f"{rel}: after macros: {dated[0]} may be the time of the build, which would differ from day to day"
+        for line in text.splitlines() if FORBIDDEN.search(text) or "pragma" in text else ():
             code = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)  # not inside string literals
+            if why := surface.pragma(code):
+                return f"{rel}: after macros: {why}"
             if FORBIDDEN.search(code):
                 if pinned[line.strip()]:
                     pinned[line.strip()] -= 1
                     continue
                 return f"{rel}: after macros, inline asm / naked / code sections: {line.strip()[:80]}; {NO_ASM}"
+    for pin, statement in surface.path_uses("\n".join(ours), ROOT):
+        if pin is None:
+            return (f"{rel}: after macros: `{statement[:200]}` holds the checkout's path (__FILE__), which may only be "
+                    "an argument of a function called by its plain name (docs/manifest.md)")
+        if found is not None:
+            found.add(("path", pin, rel.as_posix(), statement[:200]))
+        elif ("path", pin) not in pins:
+            return (f"{rel}: after macros: `{statement[:200]}` holds the checkout's path (__FILE__), so its code could "
+                    "differ from machine to machine; a use not in tools/unchecked.tsv isn't allowed (docs/manifest.md)")
     return None
 
 
@@ -721,10 +1008,16 @@ def stale_notes(matched):
                         "holds and add a line `- [confirmed] matched: <what did it>`")
 
 
-def verify(argv):
+def verify(argv, orig=None, found=None):
+    """The problems with src/ as match.VERSION's build. orig: a Recording to
+    fill, else what was recorded. found: collects what tools/unchecked.tsv has
+    to pin instead of refusing what it doesn't."""
     stubs = "-s" in argv
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
-    man = load()
+    version = match.VERSION
+    man = load(version)
+    orig = orig or Recorded(man, version)
+    pins = surface.pins()
     good = bad = other = stub_good = stub_bad = 0  # bad: functions; other: LINT, DUP, LAYOUT
     fails = []
     # all of src/, or the files asked for and every header they could include
@@ -732,11 +1025,15 @@ def verify(argv):
              if not files or p.suffix not in (".c", ".cpp") or p.resolve() in files]
     for src in every:  # lint first, headers included: they get compiled too
         # a symlink could pull any file on the machine into a build log
-        why = f"{src.relative_to(ROOT)}: no symlinks in src/" if src.is_symlink() else lint(src) if src.is_file() else None
+        why = surface.stray(src) or (lint(src, pins, found) if src.is_file() else None)
         if why:
             other += 1
             fails.append((0, "-", src.relative_to(ROOT), why))
             print(f"LINT  {why}")
+    for why in () if files else filter(None, map(surface.stray, sorted((ROOT / "brain").rglob("*")))):
+        other += 1
+        fails.append((0, "-", "brain", why))
+        print(f"LINT  {why}")
     complete = not other  # every file in src/ gets compiled
     srcs = [] if other else [p for p in every if p.suffix in (".c", ".cpp")]  # never compile a refused tree
     placed = {}  # file -> [(start, end, name)] of the matched functions
@@ -746,16 +1043,22 @@ def verify(argv):
         if files and src.resolve() not in files:
             continue
         ann = [(a, n, False) for a, n in match.annotations(src)]
+        unmatched = match.annotations(src, stubs=True)
+        if unmatched:  # tools/hybrid.py would run them, compared with nothing
+            other += 1
+            why = (f"{src.relative_to(ROOT)}: // STUB: isn't allowed ("
+                   + ", ".join(f"{a:#010x}" for a, _ in unmatched) + "): what CI merges has to match")
+            fails.append((0, "-", src.relative_to(ROOT), why))
+            print(f"LINT  {why}")
         if stubs:
-            ann += [(a, n, True) for a, n in match.annotations(src, stubs=True)]
-        if ann:
-            todo.append((src, ann))
+            ann += [(a, n, True) for a, n in unmatched]
+        todo.append((src, ann))  # one without annotations is compiled too
     for rel, why in stale_notes({a for _, ann in todo for a, _, is_stub in ann if not is_stub}):
         other += 1
         fails.append((0, "-", rel, why))
         print(f"LINT  {why}")
     with ThreadPoolExecutor(os.cpu_count()) as ex:
-        refused = dict(zip((src for src, _ in todo), ex.map(lint_expanded, (src for src, _ in todo))))
+        refused = dict(zip((src for src, _ in todo), ex.map(lambda t: lint_expanded(t[0], pins, found), todo)))
     match.compile_all([src for src, _ in todo if not refused[src]])  # never compile a refused file
     tus = {src: reloccheck.TU(src, match.compile_tu(src)) for src, _ in todo if not refused[src]}
     reloccheck.demangle_all(tus.values())
@@ -803,7 +1106,7 @@ def verify(argv):
             other += 1
             fails.append((0, "-", "layout", why))
             print(f"LAYOUT  {why}")
-        ck = reloccheck.Checker([tu for tu, _ in built], Recorded(man))
+        ck = reloccheck.Checker([tu for tu, _ in built], orig)
         for tu, ok in built:
             for addr, name in ok:
                 for off, msg in ck.check(tu, addr, name, False):
@@ -828,6 +1131,82 @@ def verify(argv):
                 bad += 1
                 fails.append((addr, name, rel, why))
                 print(f"DIFF  {addr:08x} {name}: {why}   [{rel}]")
+        for tu, va, name, _, msg in ck.vtables():
+            other += 1
+            fails.append((va, name, tu.src.relative_to(ROOT), msg))
+            print(f"VTABLE  {msg}   [{tu.src.relative_to(ROOT).as_posix()}]")
+        for a, n in orig.gaps([(start, end) for fs in placed.values() for start, end, _ in fs]):
+            other += 1
+            fails.append((a, "-", "gap", f"{n} B of game code that no matched function has"))
+            print(f"GAP   {a:08x} {n:5d} B  no matched function has this code")
+        for t, (tu, at, name, _) in sorted(ck.files.items()):
+            pin = f"{version}:{t:x}"  # the address: only the original's own __FILE__ operands may be one
+            rel = tu.src.relative_to(ROOT).as_posix()
+            if found is not None:
+                found.add(("file", pin, rel, name))
+            elif ("file", pin) not in pins:
+                other += 1
+                why = (f"__FILE__ is passed where the original has {t:#x}, which isn't known to be a __FILE__ "
+                       "(tools/unchecked.tsv)")
+                fails.append((at, name, rel, why))
+                print(f"LINT  {rel}: {name}: {why}")
+        for (raw, t), (tu, at, name, off) in sorted(ck.loose.items(), key=lambda i: i[0]):
+            pin = f"{version}:{t:x}:{surface.stable(raw)}"
+            rel = tu.src.relative_to(ROOT).as_posix()
+            if found is not None:
+                found.add(("ref", pin, rel, tu.dem.get(raw, tu.dem.get(raw.split()[0], raw))))
+            elif ("ref", pin) not in pins:
+                other += 1
+                shown = tu.dem.get(raw, tu.dem.get(raw.split()[0], raw))
+                why = (f"+{off:#x}: the original has {f'{t:#x}' if t else 'nothing known'} here; no annotation says "
+                       f"that is {shown}, and it is no pair of tools/unchecked.tsv")
+                fails.append((at, name, rel, why))
+                print(f"LINT  {rel}: {name}: {why}")
+        try:
+            for src in surface.moved([tu for tu, _ in built]):
+                other += 1
+                why = "compiles differently from another directory: __FILE__ may only be passed on as it is"
+                fails.append((0, "-", src.relative_to(ROOT), why))
+                print(f"LINT  {src.relative_to(ROOT).as_posix()}: {why}")
+        except LookupError as e:
+            other += 1
+            fails.append((0, "-", "__FILE__", str(e)))
+            print(f"LINT  {e}")
+        same, links = set(), {}
+        for tu, _ in built:
+            annotated = {m for _, _, m in tu.mangled()}
+            same.update(pin for s, pin in surface.functions(tu) if s.name in annotated)
+            for raw in surface.defined(tu):
+                links.setdefault(raw, []).append(tu.src.relative_to(ROOT).as_posix())
+        for raw, where in sorted(links.items()):
+            if len(where) > 1 and not raw.startswith(reloccheck.COMPILER):
+                pin = surface.digest(surface.stable(raw), sorted(where))
+                if found is not None:
+                    found.add(("dup", pin, " ".join(sorted(where)), raw))
+                    continue
+                if ("dup", pin) in pins:
+                    continue
+                other += 1
+                why = f"{reloccheck.match.demangle([raw]).get(raw, raw)} is defined in {' and '.join(where)}"
+                fails.append((0, "-", "duplicate", why))
+                print(f"DUP  {why}")
+        for tu, _ in built:  # last: the checks above say which variables were compared
+            rel = tu.src.relative_to(ROOT).as_posix()
+            bad_links, unseen = surface.unchecked(tu, {m for _, _, m in tu.mangled()}, ck.compared, same)
+            why = [f"{rel}: {w}" for w in bad_links]
+            if found is not None:
+                found.update((kind, pin, rel, tu.dem.get(name, name)) for kind, pin, name in unseen)
+            else:
+                why += [f"{rel}: {tu.dem.get(name, name)}: " + {
+                    "fn": "a function no // FUNCTION: covers, and no copy of one that is",
+                    "data": "a variable with a value that no matched function refers to",
+                    "eh": "what it does when something is thrown",
+                    "sec": "a section the game's code has no need for"}[kind] + "; nothing compares it with the "
+                    "original (tools/unchecked.tsv)" for kind, pin, name in unseen if (kind, pin) not in pins]
+            for w in why:
+                other += 1
+                fails.append((0, "-", rel, w))
+                print(f"LINT  {w}")
         s = ck.stats
         print(f"relocation targets: {s['checked']} symbol, {s['const']} constant, {s['string']} string checked; "
               f"{s['unverified']} unverified, {s['ambiguous']} ambiguous, {s['file']} __FILE__ skipped")
@@ -849,11 +1228,90 @@ def verify(argv):
     return bad + other
 
 
+def versions():
+    for version in ("steam", "gog"):
+        match.set_version(version)
+        if version == "gog":
+            print("\n== the GOG build (LB1_GOG), against GOG's exe ==", flush=True)
+        yield version
+
+
+def verify_both(argv):
+    """verify() of each of versions() side by side: GOG's in a process of its
+    own, whose output and job summary follow Steam's. The exit code."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    with tempfile.TemporaryDirectory() as tmp:
+        out, notes = Path(tmp, "out"), Path(tmp, "summary")
+        env = {**os.environ, **({"GITHUB_STEP_SUMMARY": str(notes)} if summary else {})}
+        with open(out, "w") as f:
+            other = subprocess.Popen([sys.executable, __file__, "verify", "--gog", *argv], stdout=f, env=env)
+        try:
+            problems = verify(argv)
+            code = other.wait()
+        finally:
+            other.kill()  # nothing once it is done
+        sys.stdout.write(out.read_text())
+        if summary and notes.exists():
+            with open(summary, "a") as s:
+                s.write(notes.read_text())
+    if code < 0:
+        sys.exit(f"manifest: the GOG build's verify died of signal {-code}")
+    return min(problems + code, 125)
+
+
+def generate():
+    generate_manifest()
+    global _STARTS
+    _STARTS = None
+    path = builds.exe_for("gog")
+    have_gog = builds.build_of(path) == "gog"
+    if have_gog:
+        generate_gog(path)
+    else:
+        print("manifest: WARNING: no GOG exe in orig/: manifest-gog.tsv, consts-gog.tsv and recorded-gog.tsv are left as "
+              "they are; refresh with both exes before merging what they would change", file=sys.stderr)
+    for version in versions():
+        if version == "gog" and not have_gog:
+            continue
+        if version == "gog":
+            match.EXE = path
+        orig = Recording(version)
+        if verify([], orig, found=set()):  # what's unpinned is verify's and `allow`'s business
+            print(f"manifest: src/ has problems (above): {version}'s data may lack what they hide", file=sys.stderr)
+        if not orig.vars:
+            match.die(f"manifest.py generate: src/ didn't build, so {DATA[version].name} is left as it was")
+        orig.imports, orig.rtti  # read them before writing
+        orig.write()
+
+
+def allow():
+    found = set()
+    for _ in versions():
+        verify([], found=found)
+    with open(surface.ALLOW, "w") as out:
+        out.write("# kind\tdigest\tfile\tname   what src/ compiles that nothing compares with the original; "
+                  "tools/surface.py, docs/manifest.md\n# regenerate: tools/manifest.py allow (never automatically: "
+                  "a new line is a maintainer's word for it)\n")
+        rows_ = {}
+        for kind, pin, rel, name in sorted(found, key=lambda f: (f[0], f[2], f[3], f[1])):
+            rows_.setdefault((kind, pin), f"{kind}\t{pin}\t{rel}\t{name}\n")
+        out.writelines(rows_.values())
+    print(f"manifest: {len(rows_)} entries -> {surface.ALLOW.relative_to(ROOT)}")
+
+
 if __name__ == "__main__":
     match.set_version("steam")  # the manifest records Steam's exe, whichever one orig/ holds
     if sys.argv[1:] == ["generate"]:
+        if builds.build_of(match.EXE) != "steam":
+            match.EXE = builds.exe_for("steam")
         generate()
-    elif sys.argv[1:2] == ["verify"] and not any(a.startswith("-") and a != "-s" for a in sys.argv[2:]):
-        sys.exit(min(verify(sys.argv[2:]), 125))
+    elif sys.argv[1:] == ["allow"]:
+        allow()
+    elif sys.argv[1:2] == ["verify"] and not {a for a in sys.argv[2:] if a.startswith("-")} - {"-s", "--steam", "--gog"}:
+        args = [a for a in sys.argv[2:] if a not in ("--steam", "--gog")]
+        only = {a[2:] for a in sys.argv[2:]} & {"steam", "gog"}
+        if len(only) == 1:
+            sys.exit(min(sum(verify(args) for version in versions() if version in only), 125))
+        sys.exit(verify_both(args))
     else:
         sys.exit(__doc__)

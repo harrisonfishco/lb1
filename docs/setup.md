@@ -39,8 +39,8 @@ definition of "the binary"; if yours is neither, stop and find out why.
 ### GOG
 
 Steam's exe is the reference: the annotations in `src/` and the tables in
-`tools/symbols/` use its addresses, and CI checks only it. GOG's is the 2008
-build (`docs/recon.md`), and `make match`, `make new` and `tools/lb.py` work
+`tools/symbols/` use its addresses. GOG's is the 2008 build (`docs/recon.md`),
+which CI checks as well, and `make match`, `make new` and `tools/lb.py` work
 with it too:
 
 - With only GOG's, put it at `orig/LEGOBatman.exe` or

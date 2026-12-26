@@ -1,13 +1,22 @@
 # Alfred's rounds, as the repo's GitHub App (pr.yml says how it is set up;
 # tools/alfred.py has every word he says). Only main's code runs here.
-#  - after a push to main: tell the open PRs that now conflict how to rebase
-#    (tidy).
+#  - after a push to main: tell the open PRs that now conflict how to rebase,
+#    and merge main into the branches of those that would otherwise merge
+#    themselves (tidy).
 #  - after the site has deployed a push: amend his note on the PRs in it, to
 #    say their authors are credited on lb1.dev (credit). A first-time
 #    contributor's welcome and this are the same comment.
 #  - after `check` finished on a PR: amend his note with what failed and what
 #    to do about it, or take that back once it passes (checked). He reads the
-#    log's verdict lines only; nothing of the PR's is run here.
+#    log's verdict lines only; nothing of the PR's is run here. And merge the
+#    PR if it is green, has all of main and needs no review: src/ alone, or
+#    brain/ from a maintainer (needs_review and carry_on in tools/alfred.py).
+#    After `pr` too: a new title, or a draft marked ready, can be the last
+#    thing a green PR waited for.
+# This is the only place where anything merges without the maintainer, and the
+# only token with `contents: write`. It has no `workflows`: GitHub then refuses
+# to update a branch when main's new commits touch .github/workflows, and his
+# note asks the author to rebase instead.
 # Does nothing without the App.
 name: alfred
 
@@ -15,7 +24,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: [progress, check]
+    workflows: [progress, check, pr]
     types: [completed]
 
 permissions: {}
@@ -26,7 +35,8 @@ jobs:
       vars.MERGE_APP_CLIENT_ID != '' && (github.event_name == 'push' ||
       (github.event.workflow_run.name == 'progress' && github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push') ||
-      (github.event.workflow_run.name == 'check' && github.event.workflow_run.event == 'pull_request'))
+      (github.event.workflow_run.name == 'check' && github.event.workflow_run.event == 'pull_request') ||
+      (github.event.workflow_run.name == 'pr' && github.event.workflow_run.event == 'pull_request_target'))
     runs-on: ubuntu-latest
     # one writer of his comments at a time, with pr.yml: he reads, then
     # writes, and two at once would each write a first one. max:
@@ -45,7 +55,7 @@ jobs:
         with:
           client-id: ${{ vars.MERGE_APP_CLIENT_ID }}
           private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
-          permission-contents: read
+          permission-contents: write # merge, and update a branch that is behind
           permission-pull-requests: write
           permission-issues: write # his note is an issue comment
       - name: tidy
@@ -60,7 +70,7 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: python3 tools/alfred.py credit "$SHA"
       - name: checked
-        if: github.event.workflow_run.name == 'check'
+        if: github.event.workflow_run.name == 'check' || github.event.workflow_run.name == 'pr'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}

@@ -113,7 +113,12 @@ that differ. Usual causes: operation order, a field's type (`int` against
   message with the function names and the saga files they came from.
 - Smaller PRs merge faster: one file or subsystem is ideal.
 - Title it `area: what changed` (`gameapi: one definition of GIZMO_s`); it
-  becomes the commit subject. Every PR waits for a maintainer's review.
+  becomes the commit subject.
+- A PR that changes only `src/` needs no review: Alfred merges it once `check`
+  is green and the branch has all of `main`. One that touches anything else
+  waits for the maintainer, `brain/` included unless a maintainer wrote it. So
+  does one whose code `make check` can't judge: it is red until the maintainer
+  has pinned that (`docs/manifest.md`, "what src/ may not carry").
 - CI re-checks every match without the exe (`make check`, same thing locally;
   how: `docs/manifest.md`). Red means something doesn't match; Alfred's
   comment on the PR says what and how to fix it (below).
@@ -127,7 +132,8 @@ that differ. Usual causes: operation order, a field's type (`int` against
 from a program (`tools/alfred.py`), not a model: every word of them is in that
 file, and nobody reads a reply to them. He keeps **one comment per PR** and
 edits it as the PR changes, so there is never a second one to look for. A
-returning contributor's PR that needs nothing said gets no comment at all.
+returning contributor's PR that merges itself and needs nothing said gets no
+comment at all.
 
 Comments signed "Alfred, by Claude" are different: an AI that keeps the issues
 (status, labels, links, closing) wrote them, and replies to those are read
@@ -138,11 +144,16 @@ What his comment can say, and what to do:
 | he says | meaning | you do |
 |---|---|---|
 | welcome | your first PR here | nothing |
-| "waits for the maintainer's review" | he requests it; the maintainer merges | wait for review |
+| "I shall merge this myself" | only `src/` changed (or `brain/`, by a maintainer) | nothing; it merges when `check` is green |
+| "I may not merge this myself: ..." | why it needs the maintainer; he requests the review | wait for review, or take out what is named |
+| "brought your branch up to date" | he merged `main` into your branch; `check` runs again | `git pull` before you push to it |
+| "would not let me bring your branch up to date" | GitHub refused him that | `git fetch origin && git rebase origin/main`, `git push --force-with-lease` |
+| "would not let me merge this" | GitHub refused, for the reason he quotes | nothing, unless the reason names something of yours |
+| "holds the CI of newcomers back" | the maintainer has to allow your first CI run | wait |
 | "marked a draft" | no review is asked for yet | mark it ready when it is |
 | "the title wants attention" | not `area: what changed`; the `pr` check stays red | `gh pr edit N --title "area: what changed"` |
 | "no longer merges cleanly" | conflict with main | `git fetch origin && git rebase origin/main`, fix, `git push --force-with-lease` |
-| "`check` did not pass" | CI failed; he names the step and quotes the lines | see below |
+| "`check` passed" / "did not pass" | CI is done: a table of how each of its jobs ended, and the lines of those that failed | see below |
 | "N commits behind `main`" | CI checks your branch merged with main, so rules newer than your branch apply | rebase, then `make check` shows the same locally |
 | "merged into `main` as ..." / "on the map" | done; you are credited on [lb1.dev](https://lb1.dev/#credits) | nothing |
 
@@ -159,10 +170,18 @@ The lines he quotes from a red `check` are `make check`'s own:
 - `DUP  ...` the function or address is already defined at the place named.
   Edit that one. If yours is a different function, give it a different name
   (names need not be exact); never add a second annotation for one address.
-- step `format`: run `make fmt` and commit the result.
+- `VTABLE  ...` a class has another virtual function in that slot than the
+  original: check their order and which ones it overrides.
+- `GAP  ...` a stretch of the game no matched function has any longer: a
+  function was changed or removed.
+- job `format`: run `make fmt` and commit the result.
+- job `completeness`: a `// FUNCTION:` is gone; put the function back.
 
-The section disappears when the next run passes. He also runs the nightly
-audit against the real exe (commit status `exe`, `docs/pipeline.md`).
+`[steam]` or `[gog]` before a line means only that build says so:
+`make check VERSION=gog` shows GOG's.
+
+The next run's result replaces this one's. He also runs the nightly audit
+against the real exe (commit status `exe`, `docs/pipeline.md`).
 
 ### no test files
 

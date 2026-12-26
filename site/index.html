@@ -166,7 +166,7 @@
         <li><b>Set up</b><p>Bring your own copy of the game, then follow <a href="https://github.com/wasdhjklxyz/lb1/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></li>
         <li><b>Pick a job</b><p>Take one from the list, and say so on its issue, so two people don't do the same work. Everything known about a function:</p><pre>make brief FUNC=0x…</pre></li>
         <li><b>Keep it matching</b><p>Names, types and files may change; the bytes may not.</p><pre>make check</pre></li>
-        <li><b>Open a pull request</b><p>A maintainer reviews it and merges it once CI is green.</p></li>
+        <li><b>Open a pull request</b><p>If it only changes <code>src/</code>, it merges itself once CI is green. A maintainer reviews anything else.</p></li>
       </ol>
       <div class="btns">
         <a class="btn" href="https://github.com/wasdhjklxyz/lb1/issues">Open issues</a>
@@ -190,7 +190,7 @@
 make brief FUNC=0x…</pre></li>
         <li><b>Match it</b><p>Put it in its file, write it, and check until it says matched.</p><pre>make new FUNC=0x…
 make match FUNC=0x…</pre></li>
-        <li><b>Open a pull request</b><p>A maintainer reviews it and merges it once CI is green.</p></li>
+        <li><b>Open a pull request</b><p>If it only changes <code>src/</code>, it merges itself once CI is green. A maintainer reviews anything else.</p></li>
       </ol>
       <div class="btns">
         <a class="btn ghost" href="todo.md">Full todo list</a>

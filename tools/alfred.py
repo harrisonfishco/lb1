@@ -3,9 +3,11 @@
 
     tools/alfred.py note PR      write or amend his one comment on a pull request
     tools/alfred.py tidy         after a push to main: bring his note on every open
-                                 PR up to date (conflicts, a red one now behind)
-    tools/alfred.py checked SHA  after `check` finished on SHA: amend his note on
-                                 the PR whose head it is (what failed, what to do)
+                                 PR up to date (conflicts, a red one now behind),
+                                 and the branch of one that would merge itself
+    tools/alfred.py checked SHA  after `check` or `pr` finished on SHA: amend his note
+                                 on the PR whose head it is (what failed, what to do),
+                                 and merge that PR if it may merge itself
     tools/alfred.py credit SHA   after the site deployed SHA: tell the authors of
                                  the PRs in it that they are on lb1.dev
     tools/alfred.py audit        the nightly audit, where orig/ has the exe (the
@@ -20,11 +22,15 @@ of a new one per event: note() composes it from the PR's state alone, so running
 it twice changes nothing. Every word he says is in this file. Keep his voice:
 an English butler, and exact about what to type, since most readers are agents.
 
+He merges a PR himself only if nobody need review it (needs_review) and `check`
+is green on a head that has all of main. Whatever he can't tell goes to the
+maintainer.
+
 Workflows run this from main's checkout, never a PR's, with the App's token in
 GH_TOKEN (pr.yml, alfred.yml). Without GH_TOKEN it mints one from the App's key
 in ~/.config/lb1-alfred/ (key.pem, client-id), so he never speaks as you.
 """
-import base64, json, os, re, subprocess, sys, time
+import base64, json, os, re, subprocess, sys, time, traceback
 from functools import lru_cache
 from pathlib import Path
 
@@ -41,9 +47,30 @@ DRY = False
 
 WELCOME = ("Good day, @{who}, and welcome to the household. Thank you for the contribution; "
            "a first visit is always an occasion.")
-REVIEW = ("It waits for the maintainer's review, and he merges it. Should `check` turn red, its log names every "
-          "function at fault (`DIFF`, `LINT`, `DUP`, `LAYOUT`), and `make check` shows the same at home.")
+AUTO = ("Your changes keep to {roots}, so nobody need review them: I shall merge this myself once `check` is green "
+        "and the branch has all of `main`.")
+REVIEW = "I may not merge this myself: {why}. It waits for the maintainer's review, and he merges it."
+# why not
+BEYOND = "it reaches beyond {roots} ({paths})"
+NOTES = "`brain/` is what agents here are told, so changes to it are read first unless a maintainer made them"
+MANY = "it changes more files than GitHub will list for me"
+MODES = "{path} is not an ordinary file (mode 100644)"
+CACHED = "one of its CI runs left a cache of its own, which a later run would trust (`gh cache list --ref {ref}`)"
+OBJECTED = "@{who} has asked for changes"
+SILENCED = "its title would keep CI from running on `main`"
+ELSEWHERE = "it is not aimed at `main`"
+UNRELATED = "its branch shares no history with `main`"
 DRAFT = "This is marked a draft, so I shall leave it be. Mark it ready for review when it is."
+APPROVAL = "GitHub holds the CI of newcomers back until the maintainer allows it to run, so `check` waits for him."
+BEHIND = ("`check` is green, but `main` has moved on by {n} commit{s}, and only a branch that has them all may merge. "
+          "I shall bring yours up to date.")
+UPDATING = ("`check` was green, but `main` had moved on, so I have taken the liberty of bringing your branch up to "
+            "date. `check` now runs again. Do `git pull` before you push to it.")
+UPDATED = "I brought your branch up to date with `main` ({sha}). Do `git pull` before you push to it."
+STUCK = ("`check` is green, but `main` has moved on, and GitHub would not let me bring your branch up to date "
+         "(\"{why}\"). Pray do it yourself, and I shall merge it once `check` is green again: "
+         "`git fetch origin && git rebase origin/main`, then `git push --force-with-lease`.")
+HELD = "`check` is green, but GitHub would not let me merge this (\"{why}\"). I shall try again when anything changes."
 BAD_TITLE = ("If I may, the title wants attention. It becomes the commit's subject on `main` and must read "
              "`area: what changed`, for instance `gameapi: match Door_RegisterGizmo`. "
              "`gh pr edit {n} --title \"area: what changed\"` will set it right; until then the `pr` check "
@@ -51,22 +78,44 @@ BAD_TITLE = ("If I may, the title wants attention. It becomes the commit's subje
 CONFLICT = ("I regret to report that this no longer merges cleanly with `main`. "
             "`git fetch origin && git rebase origin/main`, settle the conflicts, then "
             "`git push --force-with-lease`, and I shall carry on from there.")
-RED = "I am sorry to say `check` did not pass on {sha}: it fell at the step `{step}` ([the log]({url}))."
+# the jobs of check.yml, by name, and what each looks at; and those of their
+# steps worth naming. Nothing else of the run's own wording is repeated: a PR's
+# run uses the PR's copy of the workflow.
+JOBS = {
+    "changes": "what the PR touches",
+    "format": "`make fmt-check`",
+    "steam": "`make check VERSION=steam`",
+    "gog": "`make check VERSION=gog`",
+    "completeness": "every game function matched, and the site builds",
+}
+STEPS = ("format", "no cache of its own", "fetch the compiler", "matches", "progress", "site")
+GREEN = "`check` passed on {sha}, every part of it:"
+RED = "I am sorry to say `check` did not pass on {sha}:"
 RED_LINES = "What it had to say:\n\n```\n{lines}\n```"
 RED_MORE = "\n\nAnd {n} more of the kind, which `make check` will list for you."
 RED_KIND = {
     "DIFF": ("A `DIFF` is a function marked `// FUNCTION:` whose compiled bytes, or the things it refers to, "
              "disagree with the manifest. `make match FUNC=0x<address>` shows the difference at home; should it "
              "resist, put that function back as `main` has it rather than leave it claiming a match."),
-    "LINT": "Each `LINT` line names a file and says what it wants done to it; do as it asks and it is satisfied.",
+    "LINT": ("Each `LINT` line names a file and says what it wants done to it; do as it asks and it is satisfied. "
+             "One that points to `tools/unchecked.tsv` has found something nothing compares with the original: "
+             "take it out or annotate it, or say in the PR why it must stay, for only the maintainer can allow it."),
     "DUP": ("A `DUP` is something defined already, and each line names both places. If the two are one and "
             "the same, pray keep just one; if yours is another function, it wants another name."),
     "LAYOUT": ("A `LAYOUT` line is a matched function sitting in a file whose address range it falls outside. "
                "`make brief FUNC=0x<address>` names the file it belongs in; pray move it there."),
+    "GAP": ("A `GAP` is a stretch of the game that no matched function has any longer: the function that did is "
+            "changed or gone. Mend it, or put it back as `main` has it."),
+    "VTABLE": ("A `VTABLE` line names a slot holding another function than the original's. Look to the order of the "
+               "class's virtual functions, and to which of them it overrides."),
 }
+RED_ONE = ("A line marked `[{build}]` comes from the {name} build alone; "
+           "`make check VERSION={build}` shows it at home.")
 RED_FORMAT = ("The formatting is not as the house keeps it{files}. `make fmt` inside `nix develop` puts it "
               "right; commit what it changes.")
-RED_OTHER = ("I cannot read that step for you, I regret; the log will say more. If nothing in it is of your "
+RED_LEFT = ("Every game function is matched on `main` and has to stay so. Pray put back the `// FUNCTION:` "
+            "of those named, with the code `main` has for them.")
+RED_OTHER = ("Of {jobs} I cannot tell you more, I regret; the log linked above will. If nothing in it is of your "
              "making, it wants the maintainer.")
 RED_BEHIND = ("Mind, too, that your branch is {n} commit{s} behind `main`, and `check` judges it as merged with "
               "`main`: rules that arrived since apply here, though not yet at home. "
@@ -103,8 +152,24 @@ REFRESH_BODY = ("The nightly audit found `main` at {sha} in order against the or
 REFRESH_STALE = "`main` has caught up with this, so it is no longer wanted. I have closed it."
 
 
+# what merges without review: src/ is judged by `check`, whoever wrote it.
+# Nothing judges brain/, which agents take instructions from
+ROOTS = ("src/",)
+TRUSTED_ROOTS = ("src/", "brain/")
+TRUSTED = ("OWNER", "MEMBER", "COLLABORATOR")
+# what makes GitHub start no workflow for a commit
+SKIP = re.compile(r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks", re.I)
+# the lines of a PR's commit messages that the squash keeps (tools/progress.py models_of)
+TRAILER = re.compile(r"^(?:co-authored-by: [^<>\n]{1,100} <[^<>\s]{1,200}>|generated-by: [\w .,/()+-]{1,100})(?=\s*$)",
+                     re.I | re.M)
+
+
 class Refused(Exception):
-    pass
+    """What GitHub answered instead."""
+
+    def __str__(self):
+        said = re.findall(r"gh: (.*)$", self.args[0], re.M)  # after the answer's JSON, on the same line
+        return re.sub(r"[`<>\"]", "'", said[-1] if said else self.args[0])[:300]
 
 
 def api(path, method="GET", **body):
@@ -113,7 +178,8 @@ def api(path, method="GET", **body):
     r = subprocess.run(cmd + (["--input", "-"] if body else []), input=json.dumps(body) if body else None,
                        capture_output=True, text=True)
     if r.returncode:
-        raise Refused(f"{method} {path}: {(r.stdout + r.stderr).strip()}")
+        print(f"{method} {path}: {(r.stdout + r.stderr).strip()}", file=sys.stderr)
+        raise Refused((r.stdout + r.stderr).strip())
     return json.loads(r.stdout) if r.stdout.strip() else None
 
 
@@ -148,12 +214,25 @@ def settled(n):
     return pr
 
 
-def behind(pr):
-    """How many commits of its base the PR's branch lacks."""
+def against_base(pr):
+    """GitHub's comparison of the PR's head commit with its base branch, or
+    None if they have no commit in common."""
+    try:
+        return api(f"compare/{pr['base']['ref']}...{pr['head']['sha']}?per_page=1")
+    except Refused as e:
+        if "HTTP 404" in e.args[0]:
+            return None
+        raise
+
+
+def check_run(pr):
+    """The newest run of check.yml on the PR's head commit, or None. Another PR
+    can have the same head commit: its run may have used a cache of its own."""
     head = pr["head"]
-    if not head["repo"]:  # the fork is gone
-        return 0
-    return api(f"compare/{pr['base']['ref']}...{head['repo']['owner']['login']}:{head['ref']}")["behind_by"]
+    runs = api(f"actions/workflows/check.yml/runs?event=pull_request&head_sha={head['sha']}&per_page=100")
+    where = lambda h: (h or {}).get("full_name")  # None: the fork is gone
+    return next((r for r in runs["workflow_runs"] if where(head["repo"]) and
+                 (r["head_branch"], where(r["head_repository"])) == (head["ref"], where(head["repo"]))), None)
 
 
 def log_of(job):
@@ -165,31 +244,60 @@ def log_of(job):
     return re.sub(r"\x1b\[[0-9;]*m", "", r.stdout)
 
 
-def red(pr):
-    """What to say of a failed `check` on the PR's head, or None: the step it
-    fell at, the lines of its log that name a fault, what each kind wants
-    done, and whether the branch is behind main. The log is the PR author's
-    text: only lines of a known shape are quoted, inside a code fence."""
+def judged(pr, run, against):
+    """(what to say of `check` on the PR's head, whether it failed), or None
+    while run has yet to finish: how each of its jobs ended, and of those that
+    failed the lines of their logs that name a fault, what each kind wants done,
+    and whether the branch is behind main. The logs are the PR author's text:
+    only lines of a known shape are quoted, inside a code fence."""
     sha = pr["head"]["sha"]
-    runs = api(f"commits/{sha}/check-runs?check_name=check")["check_runs"]
-    if not runs or runs[0]["conclusion"] != "failure":
+    if not run or run["status"] != "completed":
         return None
-    job = runs[0]["id"]  # an Actions check run and its job share an id
-    step = next((s["name"] for s in api(f"actions/jobs/{job}")["steps"] if s["conclusion"] == "failure"), "?")
-    said = [RED.format(sha=sha[:7], step=step, url=runs[0]["html_url"])]
-    log = log_of(job)
-    if step == "format":
-        files = sorted(set(re.findall(r"^\S+ (src/[\w./-]+):\d+:\d+: error: code should be clang-formatted", log, re.M)))
-        said.append(RED_FORMAT.format(files=" in " + ", ".join(f"`{f}`" for f in files[:10]) if files else ""))
-    elif step == "matches" and (lines := re.findall(r"^\S+ ((?:DIFF|LINT|DUP|LAYOUT)  .*)$", log, re.M)):
-        quoted = "\n".join(l[:300].replace("```", "'''") for l in lines[:30])
-        said.append(RED_LINES.format(lines=quoted) + (RED_MORE.format(n=len(lines) - 30) if lines[30:] else ""))
+    jobs = {j["name"]: j for j in api(f"actions/runs/{run['id']}/jobs?per_page=100")["jobs"]}
+    if not jobs.keys() & JOBS.keys():  # it ran before check.yml had these jobs
+        return None
+    bad = run["conclusion"] != "success"
+    rows, notes, unread, lines = ["| job | looks at | result |", "|---|---|---|"], [], [], {}
+    for name, what in JOBS.items():
+        job = jobs.get(name) or {"conclusion": "skipped"}
+        ended = job["conclusion"]
+        if ended == "skipped":
+            rows.append(f"| {name} | {what} | " + ("not run |" if bad else "skipped: only docs changed |"))
+            continue
+        step = next((s["name"] for s in job["steps"] if s["conclusion"] == "failure" and s["name"] in STEPS), None)
+        result = {"success": "passed", "failure": "**failed**" + (f" at `{step}`" if step else "")}.get(
+            ended, "**did not finish**")
+        rows.append(f"| {name} | {what} | [{result}]({job['html_url']}) |")
+        if ended == "success":
+            continue
+        log = log_of(job["id"]) if step else ""
+        if step == "format":
+            files = sorted(set(re.findall(r"^\S+ (src/[\w./-]+):\d+:\d+: error: code should be clang-formatted", log, re.M)))
+            notes.append(RED_FORMAT.format(files=" in " + ", ".join(f"`{f}`" for f in files[:10]) if files else ""))
+        elif step == "matches" and (new := re.findall(r"^\S+ ((?:DIFF|LINT|DUP|LAYOUT|GAP|VTABLE) +.*)$", log, re.M)):
+            for line in new:
+                lines.setdefault(line, set()).add(name)
+        elif step == "progress" and (left := re.search(
+                r"^\S+ (progress: \d+ game functions are not matched: 0x[0-9a-f]+(?:, 0x[0-9a-f]+)*(?: \.\.\.)?)$", log, re.M)):
+            notes.append(RED_LINES.format(lines=left[1]) + "\n\n" + RED_LEFT)
+        else:
+            unread.append(f"`{name}`")
+    said = [(RED if bad else GREEN).format(sha=sha[:7]), "\n".join(rows)]
+    if lines:
+        # Steam's job and GOG's mostly say the same: once then, else whose it is
+        marked = [("" if len(by) == 2 else f"[{min(by)}] ") + line for line, by in lines.items()]
+        # neither the end of the fence nor one of his own markers (CREDITED)
+        quoted = "\n".join(l[:300].replace("```", "'''").replace("<!--", "< !--") for l in marked[:30])
+        said.append(RED_LINES.format(lines=quoted) + (RED_MORE.format(n=len(marked) - 30) if marked[30:] else ""))
+        said += [RED_ONE.format(build=build, name=name) for build, name in (("steam", "Steam"), ("gog", "GOG"))
+                 if {build} in lines.values()]
         said += [RED_KIND[k] for k in RED_KIND if any(l.startswith(k) for l in lines)]
-    else:
-        said.append(RED_OTHER)
-    if n := behind(pr):
+    said += notes
+    if unread:
+        said.append(RED_OTHER.format(jobs=" and ".join(unread)))
+    if bad and against and (n := against["behind_by"]):
         said.append(RED_BEHIND.format(n=n, s="" if n == 1 else "s"))
-    return "\n\n".join(said)
+    return "\n\n".join(said), bad
 
 
 # an annotation line a patch adds or takes away
@@ -245,7 +353,13 @@ def overlaps(pr):
     n, mine = pr["number"], written(pr["number"])
     said = []
     for p in open_prs():
-        if p["number"] != n and (both := mine.keys() & written(p["number"]).keys()):
+        if p["number"] == n:
+            continue
+        try:
+            both = mine.keys() & written(p["number"]).keys()
+        except Refused:  # GitHub can't list its files: no reason to say nothing of this one
+            continue
+        if both:
             said.append(ALSO_PR.format(which=some(both), n=p["number"], who=p["user"]["login"]))
     return said
 
@@ -277,17 +391,116 @@ def ask_review(pr):
     owner, n = REPO.split("/")[0], pr["number"]
     if pr["draft"] or pr["user"]["login"] == owner or owner in {r["login"] for r in pr["requested_reviewers"]}:
         return
-    if any(r["user"]["login"] == owner and r["commit_id"] == pr["head"]["sha"]
+    if any(r["user"] and r["user"]["login"] == owner and r["commit_id"] == pr["head"]["sha"]
            for r in api(f"pulls/{n}/reviews?per_page=100")):
         return
     write(f"pulls/{n}/requested_reviewers", "POST", reviewers=[owner])
 
 
-def note(n, credited=False):
+def tree(sha):
+    """{path: (mode, blob)} of a commit, or None where GitHub cuts it short."""
+    got = api(f"git/trees/{sha}?recursive=1")
+    return None if got["truncated"] else {e["path"]: (e["mode"], e["sha"]) for e in got["tree"] if e["type"] != "tree"}
+
+
+def named(roots):
+    return " and ".join(f"`{r}`" for r in roots)
+
+
+def roots_for(pr):
+    return TRUSTED_ROOTS if pr["author_association"] in TRUSTED else ROOTS
+
+
+def needs_review(pr, against):
+    """Why PR pr may not merge without the maintainer, or None. against:
+    against_base(pr). The head's tree is compared too, not only the list of
+    files: that one is of whatever the head is by now, the tree is of the
+    commit that would merge."""
+    n, roots = pr["number"], roots_for(pr)
+    if pr["base"]["ref"] != "main" or pr["base"]["repo"]["full_name"] != REPO:
+        return ELSEWHERE
+    if not against:
+        return UNRELATED
+    if SKIP.search(pr["title"]):
+        return SILENCED
+    files = pages(f"pulls/{n}/files")
+    old, new = tree(against["merge_base_commit"]["sha"]), tree(pr["head"]["sha"])
+    if len(files) != pr["changed_files"] or len(files) >= 3000 or old is None or new is None:
+        return MANY
+    changes = {p for p in old.keys() | new.keys() if old.get(p) != new.get(p)}
+    # a rename has two paths
+    paths = changes | {f["filename"] for f in files} | {f["previous_filename"] for f in files if "previous_filename" in f}
+    shown = lambda p: "`" + re.sub(r"[^\w./+-]", "?", p)[:120] + "`"
+    if out := sorted(p for p in paths if not p.startswith(roots)):
+        if all(p.startswith(TRUSTED_ROOTS) for p in out):
+            return NOTES
+        return BEYOND.format(roots=named(roots), paths=", ".join(map(shown, out[:3])) + (" and more" if out[3:] else ""))
+    if odd := sorted(p for p in changes if p in new and new[p][0] != "100644"):
+        return MODES.format(path=shown(odd[0]))
+    ref = f"refs/pull/{n}/merge"
+    if api(f"actions/caches?ref={ref}")["total_count"]:
+        return CACHED.format(ref=ref)
+    last = {}
+    for r in pages(f"pulls/{n}/reviews"):
+        if r["user"] and r["author_association"] in TRUSTED and r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            last[r["user"]["login"]] = r["state"]
+    if objected := [who for who, state in last.items() if state == "CHANGES_REQUESTED"]:
+        return OBJECTED.format(who=objected[0])
+    return None
+
+
+def brought_up_to_date(pr):
+    """The head commit's short sha if it is Alfred's own merge of main, else None."""
+    head = api(f"commits/{pr['head']['sha']}")
+    mine = (head.get("author") or {}).get("login") == BOT and len(head["parents"]) == 2
+    return head["sha"][:7] if mine else None
+
+
+def co_authors(pr):
+    """The squash commit's message: who else wrote the PR's commits, and the
+    models they name. Nothing more of their messages: a [skip ci] in one would
+    keep `check` from running on main."""
+    lines = {}
+    for c in pages(f"pulls/{pr['number']}/commits"):
+        by, login = c["commit"]["author"], (c["author"] or {}).get("login")
+        said = c["commit"]["message"]
+        if login not in (pr["user"]["login"], BOT):
+            said += f"\nCo-authored-by: {by['name']} <{by['email']}>"
+        for line in TRAILER.findall(said):
+            if not SKIP.search(line):
+                lines.setdefault(line.lower(), line)
+    return "\n".join(lines.values())
+
+
+def carry_on(pr, run, against):
+    """Merge PR pr, which needs no review, or bring its branch up to date, if
+    it has come to that. What to say of it (None: it is merged), or "" if it
+    has not."""
+    n, sha = pr["number"], pr["head"]["sha"]
+    if pr["draft"] or pr["mergeable"] is not True or not TITLE.match(pr["title"]) or not run or \
+            (run["head_sha"], run["event"], run["status"], run["conclusion"]) != (
+                sha, "pull_request", "completed", "success"):
+        return ""
+    if against["behind_by"]:
+        try:
+            write(f"pulls/{n}/update-branch", "PUT", expected_head_sha=sha)
+        except Refused as e:  # a fork that lets no maintainer push, or main's workflows changed (alfred.yml)
+            return STUCK.format(why=e)
+        return UPDATING
+    try:
+        write(f"pulls/{n}/merge", "PUT", sha=sha, merge_method="squash", commit_title=f"{pr['title']} (#{n})",
+              commit_message=co_authors(pr))
+    except Refused as e:  # main or the branch moved meanwhile: that starts another round
+        return HELD.format(why=e)
+    return None
+
+
+def note(n, credited=False, act=False):
     """Compose Alfred's comment on PR n from what the PR is now, and write it
     if it differs from what is there. He stays silent on a pull request that
-    needs nothing said: a returning contributor's PR in good order.
-    A red `check` is read out on a draft as on any other."""
+    needs nothing said: a returning contributor's that merges itself.
+    How `check` ended is in it, and a red one is read out on a draft as on any
+    other. act: merge the PR, or update its branch, if it is ready for that."""
     pr = settled(n)
     labels = {l["name"] for l in pr["labels"]}
     notes = my_comments(n)
@@ -310,29 +523,61 @@ def note(n, credited=False):
         if pr["mergeable"] is False:
             said.append(CONFLICT)
             speak = True
-        said.append(DRAFT if pr["draft"] else REVIEW)
-        ask_review(pr)
+        run, against = check_run(pr), against_base(pr)
+        if pr["draft"]:
+            said.append(DRAFT)
+        elif why := needs_review(pr, against):
+            said.append(REVIEW.format(why=why))
+            speak = True
+            ask_review(pr)
+        else:
+            done = carry_on(pr, run, against) if act else ""
+            if done is None:
+                if not DRY:
+                    note(n)  # it is merged: say so
+                return
+            said.append(AUTO.format(roots=named(roots_for(pr))))
+            if done:
+                said.append(done)
+                speak = True
+            elif run and run["conclusion"] == "success" and (late := against["behind_by"]):
+                said.append(BEHIND.format(n=late, s="" if late == 1 else "s"))
+            elif sha := brought_up_to_date(pr):
+                said.append(UPDATED.format(sha=sha))
+                speak = True
+        if run and run["conclusion"] == "action_required":
+            said.append(APPROVAL)
         if shared := overlaps(pr):
             said += shared
             speak = True
-        if why := red(pr):
-            said.append(why)
-            speak = True
+        if verdict := judged(pr, run, against):
+            said.append(verdict[0])
+            speak = speak or verdict[1]
     if speak:
         post(n, notes, said)
 
 
+def attend(prs):
+    """note() each of prs, and act. One that fails keeps none of the others waiting."""
+    failed = []
+    for p in prs:
+        try:
+            note(p["number"], act=True)
+        except Exception:
+            traceback.print_exc()
+            failed.append(f"#{p['number']}")
+    if failed:
+        sys.exit("could not see to " + ", ".join(failed))
+
+
 def tidy():
-    for p in open_prs():
-        # main moved: what his note says of every open PR (conflicts, how far
-        # behind a red one is) may have changed. note() is silent where it has not.
-        note(p["number"])
+    # main moved: what his note says of every open PR (conflicts, how far
+    # behind a red one is) may have changed. note() is silent where it has not.
+    attend(open_prs())
 
 
 def checked(sha):
-    for p in open_prs():
-        if p["head"]["sha"] == sha:
-            note(p["number"])
+    attend([p for p in open_prs() if p["head"]["sha"] == sha])
 
 
 def credit(sha):

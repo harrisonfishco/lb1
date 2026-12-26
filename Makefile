@@ -78,9 +78,10 @@ match:
 	tools/match.py $(FUNC)
 
 # check src/ against tools/symbols/manifest.tsv, as CI does (no exe needed):
-# this is the judge, see docs/pipeline.md
+# this is the judge, see docs/pipeline.md. Both builds of the game, or the one
+# VERSION names (CI runs them as two jobs)
 check:
-	tools/manifest.py verify -s
+	tools/manifest.py verify -s $(VERSION:%=--%)
 
 # same, verbose: side-by-side disassembly even for matches
 match-v:
@@ -90,9 +91,12 @@ match-v:
 fmt:
 	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format -i {} +
 
-# fail if anything under src/ is not formatted (CI runs this)
+# fail if anything under src/ is not formatted (CI runs this): quietly on all
+# cores, and only a failure is run again for its report, one file after another
+FMT_SRC = find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \)
 fmt-check:
-	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format --dry-run -Werror {} +
+	@$(FMT_SRC) -print0 | xargs -0 -n 8 -P "$$(nproc)" clang-format --dry-run -Werror 2>/dev/null \
+		|| $(FMT_SRC) -exec clang-format --dry-run -Werror {} +
 
 # start a function (FUNC=0x... or a random easy todo): pick its file, insert
 # saga's body (or a TODO), try to match

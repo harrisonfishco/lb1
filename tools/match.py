@@ -293,6 +293,13 @@ def tu_key(src, deps):
 def obj_path(src):
     return BUILD / (src.relative_to(SRC).as_posix().replace("/", "__") + ".obj")
 
+def obj_deps(obj):
+    """The files cl read to build obj, as build() noted them."""
+    try:
+        return json.loads(obj.with_suffix(".d").read_text())[1]
+    except (OSError, ValueError):
+        return []
+
 def obj_key(obj):
     """The tu_key an object was built under; None if it can't be reused."""
     try:
