@@ -529,7 +529,8 @@ Slot006a7200 *FUN_006a7200(char *obj, i32 type, f32 a, f32 b, f32 c);
 void AddToAIGroup(AIGROUP *group, APIOBJECT *object);
 
 // FUNCTION: LEGOBATMAN 0x0042d990
-void InitAICreatures(Unk0042AiSys *system) {
+void InitAICreatures(AISYS_s *system_) {
+  Unk0042AiSys *system = (Unk0042AiSys *)system_;
   if (g_unk009cac1c != 0 || Mission_Active((MISSIONSYS_s *)0) != 0 ||
       netclient != 0 || system == 0) {
     return;

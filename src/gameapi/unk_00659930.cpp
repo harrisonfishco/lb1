@@ -794,8 +794,8 @@ void GizObstacle_SetPushControlled(GIZOBSTACLE *obstacle, GameObject_s *pusher,
 i32 FUN_005b46a0(SPINNER *spinner, i32 context);
 void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused);
 i32 FUN_00609660(Unk609660Src *src);
-void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
-                   void **outEntry);
+void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
+                   i32 mode, void **outEntry);
 
 // from saga-pc legoapi/pushing.cpp PushCode; Batman adds the wall shuffle
 // context, slopes that force a push and the obstacle animation while pushing

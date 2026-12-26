@@ -1434,7 +1434,8 @@ char *FUN_004e8c40(i32 kind, i32 index, char *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004e8d00
-i32 Unk004e8d00(i32 kind, char *obj) {
+i32 Unk004e8d00(i32 kind, WORLDINFO_s *obj_) {
+  char *obj = (char *)obj_;
   char *p = *(char **)(obj + 0x53b0);
   if (p == 0) {
     return 0;

@@ -3719,7 +3719,8 @@ struct Obj005dfba0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x005dfba0
-i32 NoLayerKill(Obj005dfba0 *o) {
+i32 NoLayerKill(GameObject_s *o_) {
+  Obj005dfba0 *o = (Obj005dfba0 *)o_;
   if ((o->f54->f24->f148 & 8) && o->f24f == 6) {
     return 1;
   }

@@ -399,7 +399,8 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004fff00
-void Unk_ResetGlowState(Unk4fff00Obj *o) {
+void Unk_ResetGlowState(GameObject_s *o_) {
+  Unk4fff00Obj *o = (Unk4fff00Obj *)o_;
   if (o->b83 == 0x25 || o->b83 == 0x24) {
     o->b83 = 0xff;
     o->f6c = 0.0f;

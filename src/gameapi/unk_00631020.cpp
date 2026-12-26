@@ -508,7 +508,8 @@ void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
 // FUNCTION: LEGOBATMAN 0x00631960
-void FUN_00631960(Unk631670Obj *object) {
+void FUN_00631960(GameObject_s *object_) {
+  Unk631670Obj *object = (Unk631670Obj *)object_;
   Unk631670Obj *nearest = NULL;
   if (object->b9db != g_unk00960590) {
     return;

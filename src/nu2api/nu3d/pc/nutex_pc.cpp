@@ -512,8 +512,10 @@ i32 Unk_006e47d0(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x006e47e0
 i32 Unk_006e47e0(void) { return 0; }
 
+struct nueffecttex_s;
 // FUNCTION: LEGOBATMAN 0x006e47f0
-void NuEffectTexDestroy(Unk6e47f0Tex *t) {
+void NuEffectTexDestroy(nueffecttex_s *t_) {
+  Unk6e47f0Tex *t = (Unk6e47f0Tex *)t_;
   if (t == 0) {
     return;
   }
@@ -554,7 +556,8 @@ i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e4950
-i32 NuEffectTexGetLevels(UnkGraphicsRenderTexture *texture) {
+i32 NuEffectTexGetLevels(nueffecttex_s *texture_) {
+  UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)texture_;
   return texture->mip_count;
 }
 

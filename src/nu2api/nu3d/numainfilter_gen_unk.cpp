@@ -588,7 +588,7 @@ struct nueffecttex_s;
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
-u32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
+i32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
 void NuEffectTexDestroy(nueffecttex_s *tex);  // releases the effect texture
 
 struct NuPostFilterGen {
@@ -2915,8 +2915,9 @@ void FUN_006ffee0(UnkGraphicsRenderTexture *tex0,
 
 // FUNCTION: LEGOBATMAN 0x007000d0
 void FUN_007000d0(void *info, void *src, UnkGraphicsRenderTexture *tex0,
-                  i32 nib, Unk006fe540Shaders *shaders,
+                  i32 nib, nushaderprogram_s *shaders_,
                   UnkGraphicsRenderTexture *tex1) {
+  Unk006fe540Shaders *shaders = (Unk006fe540Shaders *)shaders_;
   i32 w, h;
   PCGraphicsEffectTextureDimensions(info, src, &w, &h);
   FUN_006f4a80(info, 0, src);

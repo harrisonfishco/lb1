@@ -434,8 +434,10 @@ struct Unk595a20Obj {
 };
 extern i32(__stdcall *g_unk02a17c84)(void *, i32);
 
+struct FMVBINK_s;
 // FUNCTION: LEGOBATMAN 0x00595a20
-void FUN_00595a20(void *a1, char *obj, char *rects) {
+void FUN_00595a20(void *a1, char *obj, FMVBINK_s *rects_) {
+  char *rects = (char *)rects_;
   i32 i;
   Unk595a20Obj *dev = (Unk595a20Obj *)a1;
   i = 0;

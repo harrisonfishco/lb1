@@ -2323,8 +2323,10 @@ void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
 // Vehicle/beast/cannon contact pass: gathers up to 8 contact points (the held
 // object, the grabbed item, the linked object's hit points) and pushes the
 // object away from each one with a ray cast.
+struct GameObject_s;
 // FUNCTION: LEGOBATMAN 0x00675b60
-void FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
+void FUN_00675b60(GameObject_s *obj_, i32 a2, i32 a3, i32 a4) {
+  char *obj = (char *)obj_;
   f32 vals[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   void *ptrs[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   i32 flags[8] = {0, 0, 0, 0, 0, 0, 0, 0};

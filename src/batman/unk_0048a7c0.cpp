@@ -142,11 +142,13 @@ typedef i32 (*UnkGizmoBoltHitFn)(void *world, void *data, void *owner,
                                  nuvec_s *minimum, nuvec_s *maximum,
                                  Unk0048acaBolt *bolt, i32 a, u8 *hit_flags);
 
+struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x0048a980
-i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *system, void *world, char *object,
-                               nuvec_s *position, nuvec_s *direction,
-                               f32 radius, f32 range_squared, i32 directional,
-                               i32 planar, i32 bolt_id) {
+i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *system, WORLDINFO_s *world,
+                               char *object, nuvec_s *position,
+                               nuvec_s *direction, f32 radius,
+                               f32 range_squared, i32 directional, i32 planar,
+                               i32 bolt_id) {
   GIZMOTYPE *type;
   GIZMOSET *set;
   void *best = NULL;

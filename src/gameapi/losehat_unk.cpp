@@ -372,7 +372,8 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0065c1e0
-void HatTimerUpdate(HatObjView *o) {
+void HatTimerUpdate(GameObject_s *o_) {
+  HatObjView *o = (HatObjView *)o_;
   if (o->slot != DAT_009605a0)
     return;
   o->timer = o->timer - FRAMETIME;

@@ -706,7 +706,8 @@ extern CharAnimEnt41e930 *g_unk00942cb0;
 // FUNCTION: LEGOBATMAN 0x0041e930
 // UpdateCharacterIdle; LB1 has no weapon-idle special case, 0x162c holds the
 // forced default idle (-1 when none).
-void FUN_0041e930(char *obj) {
+void FUN_0041e930(GameObject_s *obj_) {
+  char *obj = (char *)obj_;
   i32 alternate = 0x19;
   i32 default_idle;
   i32 anim;

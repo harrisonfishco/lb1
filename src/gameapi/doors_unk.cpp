@@ -371,7 +371,8 @@ extern LEVELDATA *LDataList;
 extern f32 g_unk0085cae0;
 
 // FUNCTION: LEGOBATMAN 0x00615490
-u8 *FindDoorEntry_00615490(u8 *ctx, i32 level, i32 id, nuvec_s *pos) {
+u8 *FindDoorEntry_00615490(WORLDINFO_s *ctx_, i32 level, i32 id, nuvec_s *pos) {
+  u8 *ctx = (u8 *)ctx_;
   u8 *e = *(u8 **)(ctx + 0x47a8);
   u8 *best;
   if (e == 0) {

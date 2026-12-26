@@ -489,7 +489,8 @@ extern i32 g_unk0096058c;
 extern u16 g_unk00ac74fc;
 
 // FUNCTION: LEGOBATMAN 0x005e5850
-void FUN_005e5850(Unk5e5850Obj *obj, WORLDINFO_s *world) {
+void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
+  Unk5e5850Obj *obj = (Unk5e5850Obj *)obj_;
   i32 i;
   if (obj == 0 || (obj->flags1418 & 0x8000000) != 0) {
     return;

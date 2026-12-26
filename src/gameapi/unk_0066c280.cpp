@@ -594,7 +594,8 @@ extern nuvec_s g_unkab056c;
 #define O66D(T, off) (*(T *)(o + (off)))
 
 // FUNCTION: LEGOBATMAN 0x0066d190
-void FUN_0066d190(char *o, i32 arg2) {
+void FUN_0066d190(GameObject_s *o_, i32 arg2) {
+  char *o = (char *)o_;
   char *p;
   i32 start, end;
   f32 blend;

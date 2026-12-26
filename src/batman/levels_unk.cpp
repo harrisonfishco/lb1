@@ -1420,8 +1420,10 @@ struct Unk0050a950Obj {
   Unk0050a950Char *p24; // 0x24
 };
 
+struct DETONATOR_s;
 // FUNCTION: LEGOBATMAN 0x0050a950
-void FUN_0050a950(Unk0050a950Obj *obj, f32 *out) {
+void FUN_0050a950(DETONATOR_s *obj_, f32 *out) {
+  Unk0050a950Obj *obj = (Unk0050a950Obj *)obj_;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (g_unk009ca80c != 0 && world != NULL &&
       *(i32 *)((u8 *)world + 0x12c) == g_unk009ca80c && obj->p24 != NULL &&
@@ -1527,7 +1529,8 @@ void GizObstacle_PlayForwards(void *obstacle);
 extern void **g_unk009cec60;
 
 // FUNCTION: LEGOBATMAN 0x0050b410
-void FUN_0050b410(u8 *obj) {
+void FUN_0050b410(PART_s *obj_) {
+  u8 *obj = (u8 *)obj_;
   if (obj != NULL) {
     if (*(u8 **)(obj + 0xd4) != NULL) {
       AiSetAlert(*(u8 **)(obj + 0xd4), obj + 0x30, 1);
@@ -6899,8 +6902,8 @@ void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c) {
 i32 Players_AveragePos(struct nuvec_s *position,
                        struct SOCKPOSITION_s *socket_position);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-extern void *FindDoorEntry_00615490(WORLDINFO_s *world, i32 a, i32 b,
-                                    nuvec_s *pos);
+extern u8 *FindDoorEntry_00615490(WORLDINFO_s *world, i32 a, i32 b,
+                                  nuvec_s *pos);
 extern i32 g_unk009608a0;
 
 // FUNCTION: LEGOBATMAN 0x0060f1d0

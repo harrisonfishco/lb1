@@ -2349,7 +2349,8 @@ struct Unk4bc530World {
 };
 
 // FUNCTION: LEGOBATMAN 0x004bc530
-void FUN_004bc530(Unk4bc530Obj *o, i32 a, i32 b) {
+void FUN_004bc530(GameObject_s *o_, i32 a, i32 b) {
+  Unk4bc530Obj *o = (Unk4bc530Obj *)o_;
   void *w = (void *)WorldInfo_CurrentlyActive();
   f32 zero = 0.0f;
   o->f10e0 = zero;
@@ -6944,7 +6945,8 @@ void FUN_004c51e0(Unk4c51e0 *p) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004c52d0
-void FUN_004c52d0(Unk4c52d0 *p) {
+void FUN_004c52d0(GameObject_s *p_) {
+  Unk4c52d0 *p = (Unk4c52d0 *)p_;
   if (p != 0) {
     if (p->a != 0) {
       p->a->flag = 0;
@@ -16066,18 +16068,18 @@ struct TechnoHoldPlayer;
 void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player);
 void BuildIt_MoveCode(GameObject_s *o);
 void FUN_0063ca10(GameObject_s *o);
-void FUN_00676fc0(GameObject_s *o, u32 a);
+void FUN_00676fc0(GameObject_s *o, i32 a);
 void Lever_MoveCode(void *w, GameObject_s *o);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void FUN_005d6d10(void *w, GameObject_s *o);
 void FUN_004f37e0(void *w, GameObject_s *o);
 void FUN_00500590(void *w, GameObject_s *o, u32 a, f32 b);
-void FUN_0066d190(GameObject_s *o, u32 a);
+void FUN_0066d190(GameObject_s *o, i32 a);
 u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *o);
 void FUN_0040ca00(void *w, GameObject_s *o);
 void FUN_0040fc20(GameObject_s *o);
 void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed);
-void FUN_004b6540(GameObject_s *o, u32 a);
+void FUN_004b6540(GameObject_s *o, i32 a);
 void FUN_0042f4e0(GameObject_s *o, u32 a, u32 b);
 void FUN_00675b60(GameObject_s *o, i32 a, i32 b, i32 c);
 void HeadMovement(GameObject_s *o);

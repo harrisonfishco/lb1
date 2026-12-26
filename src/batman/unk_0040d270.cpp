@@ -1130,7 +1130,8 @@ extern f32 g_unk00851344;
 extern i32 g_unk00a9606c;
 
 // FUNCTION: LEGOBATMAN 0x0040f480
-void Unk_0040f480(Unk40f480Sys *sys, Unk40f480Obj *obj) {
+void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
+  Unk40f480Sys *sys = (Unk40f480Sys *)sys_;
   f32 best = g_unk00851344;
   char *bestEnt = 0;
   i32 bestIdx = -1;
@@ -1381,7 +1382,8 @@ struct Unk40fc20Msg {
 };
 
 // FUNCTION: LEGOBATMAN 0x0040fc20
-void FUN_0040fc20(char *o) {
+void FUN_0040fc20(GameObject_s *o_) {
+  char *o = (char *)o_;
   i32 i;
   Unk40fc20Msg msg;
   nuvec_s vec;

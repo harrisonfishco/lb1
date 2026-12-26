@@ -1333,7 +1333,8 @@ extern f32 g_NuSpecialF_009a6dc8;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
 // FUNCTION: LEGOBATMAN 0x007105a0
-f32 NuQFntPrintLenW(QFntViewUnk *font, u16 *str) {
+f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
+  QFntViewUnk *font = (QFntViewUnk *)font_;
   VUFNT *vufnt;
   f32 length;
   f32 x_scale;

@@ -259,7 +259,8 @@ void ClearTakeOverObjectSys(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00637c00
-void RegisterTakeOverObject(char *obj) {
+void RegisterTakeOverObject(GameObject_s *obj_) {
+  char *obj = (char *)obj_;
   if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) & 0x80) &&
       (*(u32 *)(obj + 0x1f8) & 0x4000) && !(WORLD->p12c->f64 & 0x100000)) {
     i32 v = WORLD->p12c->b_d8;

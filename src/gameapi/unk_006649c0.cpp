@@ -345,7 +345,8 @@ struct Unk665380V3 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00665380
-void FUN_00665380(char *o) {
+void FUN_00665380(GameObject_s *o_) {
+  char *o = (char *)o_;
   f32 v[3];
   f32 c[3];
   i8 st = *(i8 *)(o + 0x9db);

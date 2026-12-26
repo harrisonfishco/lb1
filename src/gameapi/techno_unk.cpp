@@ -3316,7 +3316,8 @@ i32 Unk_005ade70(Unk005ade70 *o, f32 *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005adeb0
-void FUN_005adeb0(char *o, f32 *out) {
+void FUN_005adeb0(char *o, nuvec_s *out_) {
+  f32 *out = (f32 *)out_;
   if (*(u8 *)(o + 0x9d9) == 1 && *(i8 *)(o + 0x9db) == g_unk009604e0) {
     out[0] = *(f32 *)(o + 0x94c);
     out[1] = *(f32 *)(o + 0x950) - (*(f32 *)(o + 0x188) - *(f32 *)(o + 0x17c));

@@ -457,7 +457,7 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-f32 NuSpecialGetAnimEndFrame(void *special);
+f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flag);
 void FUN_005de070(char *a, char *b);
 

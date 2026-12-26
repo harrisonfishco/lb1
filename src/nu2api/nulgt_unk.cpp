@@ -1257,8 +1257,10 @@ void xxxNuDisplayListUpdateSpecial(Unk720f40Special *special) {
   FUN_006f1bc0(special, &matrix);
 }
 
+struct nuhspecial_s;
 // FUNCTION: LEGOBATMAN 0x00720f40
-void NuDisplayListUpdateSpecial(Unk720f40Special *special) {
+void NuDisplayListUpdateSpecial(nuhspecial_s *special_) {
+  Unk720f40Special *special = (Unk720f40Special *)special_;
   Unk720f40Disp *display = special->disp;
   Unk720f40List *display_scene = special->scene->list;
   NUMTX *src;

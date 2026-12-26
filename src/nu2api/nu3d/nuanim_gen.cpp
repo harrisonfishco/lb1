@@ -509,8 +509,11 @@ struct InstAnimEndFrameView {
 };
 
 // FUNCTION: LEGOBATMAN 0x0070b9d0
-f32 NuGScnInstanceAnimEndFrame(GScnEndFrameView *scene,
-                               InstAnimEndFrameView *animation_instance) {
+f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene_,
+                               nuinstanim_s *animation_instance_) {
+  GScnEndFrameView *scene = (GScnEndFrameView *)scene_;
+  InstAnimEndFrameView *animation_instance =
+      (InstAnimEndFrameView *)animation_instance_;
   void *animation_data;
   if (animation_instance == NULL) {
     return 0.0f;
@@ -2359,7 +2362,8 @@ struct SpecialEndView {
 };
 
 // FUNCTION: LEGOBATMAN 0x0072c7f0
-f32 NuSpecialGetAnimEndFrame(SpecialEndView *special) {
+f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
+  SpecialEndView *special = (SpecialEndView *)special_;
   SpecialEndLegacy *legacy;
   SpecialEndDisplay *display;
   InstAnimEndFrameView *animation_instance;
