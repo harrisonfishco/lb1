@@ -89,12 +89,10 @@ typedef struct RADIO_ENTRY {  // size 0x14
   f32 time;                   // 0x10
 } RADIO_ENTRY;
 
-extern RADIO_ENTRY RadioEntries[8];
-
 // from saga-pc legogame/radio.cpp
 // FUNCTION: LEGOBATMAN 0x004e3480
 void ResetRadios(void) {
-  memset(RadioEntries, 0, sizeof(RadioEntries));
+  memset(radios, 0, sizeof(radios));
   radios_playing = 0;
 }
 

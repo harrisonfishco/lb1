@@ -112,12 +112,14 @@ struct GameObject_s;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0096067c
 extern i32 PlayerID[2];
+struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
-extern WMCDATA_s *CDataList;
+extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009c5870
 extern i32 g_unk009c5870;
+struct Hub4988f0Obj;
 // GLOBAL: LEGOBATMAN 0x00acb6c8
-extern i16 *g_unk00acb6c8;
+extern Hub4988f0Obj *g_unk00acb6c8;
 // GLOBAL: LEGOBATMAN 0x00945e54
 extern char *g_unk00945e54[]; // per-episode cutscene names
 
@@ -903,14 +905,14 @@ void WorldMap::DumpLevel(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x005189c0
 void WorldMap::UpdateOverallMode() {
   if (g_unk009c5870 == 0 && GetMenuID() == 0x10 &&
-      *g_unk00acb6c8 == episode_id) {
+      *(i16 *)g_unk00acb6c8 == episode_id) {
     if (!IsInteractiveMode()) {
       Hub_SetLevelSelectedCutscene(g_unk00945e54[episode_id]);
       ToggleInteractive(1, 0);
     }
     return;
   }
-  if (MenuHasParentWithId(0x10) && *g_unk00acb6c8 == episode_id) {
+  if (MenuHasParentWithId(0x10) && *(i16 *)g_unk00acb6c8 == episode_id) {
     i990 = 1;
     mode = 2;
     return;
@@ -925,9 +927,10 @@ void WorldMap::UpdateOverallMode() {
 void UpdatePlayerCharacterIcons() {
   for (i32 i = 0; i < 2; i++) {
     if (((WMPLAYER_s *)Player[i]) && ((WMPLAYER_s *)Player[i])->p54 &&
-        PlayerID[i] >= 0 && CDataList &&
+        PlayerID[i] >= 0 && (WMCDATA_s *)CDataList &&
         NuStrIStr(((WMPLAYER_s *)Player[i])->p54->file, "dummychar"))
-      ((WMPLAYER_s *)Player[i])->p54->icon = CDataList[PlayerID[i]].icon;
+      ((WMPLAYER_s *)Player[i])->p54->icon =
+          ((WMCDATA_s *)CDataList)[PlayerID[i]].icon;
   }
 }
 
@@ -1126,8 +1129,9 @@ void WorldMap::RenderPointer() {
   }
 }
 
+struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
-extern u8 *g_unk009c59cc;
+extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00ab096c
@@ -1219,7 +1223,7 @@ void WorldMap::RenderSelectedLocationInfo() {
   WMAREA_s *where = (WMAREA_s *)loc->area;
   u8 a = (u8)(f9ac * 0.65f * 128.0);
   i32 status = SuperCounter_AreaStatus(where->id, g_unk00ab096c,
-                                       (u16 *)(g_unk009c59cc + 0x7e10));
+                                       (u16 *)((u8 *)Game_ + 0x7e10));
   if (status & 2) {
     u32 color = Unk_00512cf0(0x80, 0x80, 0x80, a, mtl9a4, 0);
     RenderSquare(icon, size, color, mtl9a4, depth);
@@ -1238,13 +1242,12 @@ void WorldMap::RenderSelectedLocationInfo() {
   f32 alpha = (f32)(f9ac * 100.0 * 0.0078125);
   c.y = height * 0.5f + ref.y - text;
   c.x = ref.x - width * 0.2f;
-  FUN_004016a9(c, ((WMAREASAVE_s *)(g_unk009c59cc + 0x77d8))[area->id].b5,
-               alpha);
+  FUN_004016a9(c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b5, alpha);
   c.x = ref.x;
-  FUN_004019d8(c, ((WMAREASAVE_s *)(g_unk009c59cc + 0x77d8))[area->id].b0,
-               ((WMAREASAVE_s *)(g_unk009c59cc + 0x77d8))[area->id].b1, alpha);
+  FUN_004019d8(c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b0,
+               ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b1, alpha);
   c.x = width * 0.2f + ref.x;
-  FUN_004027f7(c, ((WMAREASAVE_s *)(g_unk009c59cc + 0x77d8))[area->id].b7 & 1,
+  FUN_004027f7(c, ((WMAREASAVE_s *)((u8 *)Game_ + 0x77d8))[area->id].b7 & 1,
                alpha);
 }
 
@@ -1253,8 +1256,7 @@ extern i32 AREACOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-// GLOBAL: LEGOBATMAN 0x009c59cc
-extern u8 *g_unk009c59cc;
+
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0085fb04
@@ -1271,7 +1273,7 @@ void WorldMap::Update(f32 dt) {
   for (i32 i = 0; i < AREACOUNT; i++) {
     ((WorldMapBase *)this)
         ->SetAreaOpenComplete(i, ((u8 *)Game_AreaSave)[i * 12 + 2],
-                              g_unk009c59cc[i * 12 + 0x77db]);
+                              ((u8 *)Game_)[i * 12 + 0x77db]);
   }
   UpdateOverallMode();
   UpdatePlayerCharacterIcons();

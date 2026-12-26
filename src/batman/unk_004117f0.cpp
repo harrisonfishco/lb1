@@ -20,7 +20,7 @@ void Unk_InlineUser_004117f0(f32 *v, f32 a, i32 i) {
 }
 
 #define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
-extern u16 DAT_009618fc;
+extern i16 g_unk009618fc;
 
 struct GameObject_s;
 #include "../nu2api/numath/nuvec.h"
@@ -146,7 +146,7 @@ struct AIPATHNODE_s;
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 void AIPathNodeUpdatePos(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node);
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" void *CurTerr;
+extern "C" struct TERRAIN_SET *CurrentTerrain;
 
 struct PathNode00411d90 { // 0x5c
   char pad0[4];
@@ -255,10 +255,11 @@ i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
         AIPathNodeUpdatePos((AISYS_s *)system, (AIPATH_s *)path,
                             (AIPATHNODE_s *)node);
     }
-    if (UAT(go, 0x24d, u8) != 0 && UAT(go, 0x24a, i16) != -1 && CurTerr != 0 &&
+    if (UAT(go, 0x24d, u8) != 0 && UAT(go, 0x24a, i16) != -1 &&
+        CurrentTerrain != 0 &&
         NuSpecialGetInstanceix(
             (nuhspecial_s *)UAT(go, 0x418, PathNode00411d90 *)
-                ->special_handle) == UAT(UAT(CurTerr, 0x68, char *),
+                ->special_handle) == UAT(UAT(CurrentTerrain, 0x68, char *),
                                          UAT(go, 0x24a, i16) * 0x6c + 0x4a,
                                          i16))
       skip_inside = 0;
@@ -1462,7 +1463,7 @@ void BuildObjectStateFlags(void *obj) {
     UAT(obj, 0x48c, u32) |= 0x20000;
   if (UAT(UAT(s, 0x24, void *), 0x13c, u32) & 0x4000000)
     UAT(obj, 0x48c, u32) |= 0x800000;
-  u16 idx = DAT_009618fc;
+  u16 idx = g_unk009618fc;
   if ((short)idx != -1 && UAT(UAT(d, 0xc, void *), (short)idx * 4, i32) != 0)
     UAT(obj, 0x48c, u32) |= 0x1000000;
 }
@@ -1532,19 +1533,29 @@ void FUN_004151c0(void *ent) {
   }
 }
 
-extern u32 LEGO_AIPATHCNX_VARIANT_FLAG0, LEGO_AIPATHCNX_VARIANT_FLAG1;
-extern u32 LEGO_AIPATHCNX_BLOCKAGE, LEGO_AIPATHCNX_WALLSHUFFLE;
+extern u32 LEGO_AIPATHCNX_VARIANT_FLAG0;
+// GLOBAL: LEGOBATMAN 0x00ab07fc
+extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1;
+extern u32 LEGO_AIPATHCNX_BLOCKAGE;
+// GLOBAL: LEGOBATMAN 0x00ab080c
+extern u32 LEGO_AIPATHCNX_WALLSHUFFLE;
 u32 LEGO_AIPATHCNX_FORBADDIES;
 u32 LEGO_AIPATHCNX_FORGOODIES;
+// GLOBAL: LEGOBATMAN 0x00ab0810
 extern u32 LEGO_AIPATHCNX_JUMP;
 u32 LEGO_AIPATHCNX_BIGJUMP;
 u32 LEGO_AIPATHCNX_REQUIRESPERMISSION;
 u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK;
 u32 LEGO_AIPATHCNX_JUMP_NOW;
 u32 LEGO_AIPATHCNX_DONT_JUMP_NOW;
-extern u32 LEGO_AIPATHCNX_UNK1000000, LEGO_AIPATHCNX_UNK8,
-    LEGO_AIPATHCNX_UNK2000000;
-extern u32 g_unkac74ec;
+// GLOBAL: LEGOBATMAN 0x00ab0804
+extern u32 LEGO_AIPATHCNX_UNK1000000;
+// GLOBAL: LEGOBATMAN 0x00ab083c
+extern u32 LEGO_AIPATHCNX_UNK8;
+// GLOBAL: LEGOBATMAN 0x00ab0834
+extern u32 LEGO_AIPATHCNX_UNK2000000;
+// GLOBAL: LEGOBATMAN 0x00ac74ec
+extern i32 g_unkac74ec;
 void AISysClearAllPathCnxTypes(void);
 void AISysRegisterDefaultPathCnxTypes(void);
 void AISysRegisterPathCnxType(char *name, char *short_name, u32 connection_flag,

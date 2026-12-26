@@ -31,7 +31,8 @@ struct Unk5a6520Obj {
   char pad0[0x78];
   Unk5a6520Inner *inner;
 };
-extern i32 g_unk0095fb48;
+struct TECHNOTYPE;
+extern TECHNOTYPE **g_unk0095fb48;
 
 struct Unk5a64b0Entry {
   i32 f0;
@@ -48,7 +49,7 @@ struct Unk5a64b0Block {
 // FUNCTION: LEGOBATMAN 0x005a64b0
 void FUN_005a64b0(Unk5a64b0Block *b) {
   if (b != 0 && b->entries != 0 && b->entries->f0 != 0) {
-    g_unk0095fb48 = (i32)b;
+    (*(i32 *)&g_unk0095fb48) = (i32)b;
     Unk5a64b0Entry *e = b->entries;
     while (e != 0 && e->f0 != 0) {
       e->sfx1 = e->name1 ? GetSfxId((char *)e->name1) : -1;
@@ -60,7 +61,7 @@ void FUN_005a64b0(Unk5a64b0Block *b) {
 
 // FUNCTION: LEGOBATMAN 0x005a6520
 u8 Unk5a6520_TestBits(Unk5a6520Obj *obj, u8 mask) {
-  if (g_unk0095fb48 != 0 && obj != 0)
+  if ((*(i32 *)&g_unk0095fb48) != 0 && obj != 0)
     return obj->inner->f12 & mask;
   return 0;
 }

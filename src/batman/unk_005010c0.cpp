@@ -30,7 +30,10 @@ struct Slot005010c0 {
   char pad44[4];
   i32 v48[3];
 };
-extern f32 g_unk0095fd2c, g_unk0095fd30, g_unk0095fd34;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+extern f32 g_unk0095fd30;
+extern f32 g_unk0095fd34;
 extern Slot005010c0 *g_unk009ce750;
 extern int g_unk009ce754;
 struct nuhspecial_s;
@@ -135,7 +138,7 @@ void FUN_00501100(World00501100 *world) {
 
 // FUNCTION: LEGOBATMAN 0x00501270
 void FUN_00501270(void) {
-  nuvec_s v = *(nuvec_s *)&g_unk0095fd2c;
+  nuvec_s v = *(nuvec_s *)&v001;
   if (NuSpecialExistsFn((nuhspecial_s *)&g_unk009ce754)) {
     NuVecMtxRotate(&v, &v,
                    (numtx_s *)NuSpecialGetMtx((nuhspecial_s *)&g_unk009ce754));
@@ -226,8 +229,9 @@ struct Unk005014a0Wld {
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern Unk005014a0Obj *g_ab3960[8];
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0093655c
 u16 g_unk0093655c = 65535;
 // GLOBAL: LEGOBATMAN 0x00936560
@@ -235,7 +239,7 @@ u16 g_unk00936560 = 65535;
 // GLOBAL: LEGOBATMAN 0x00936540
 extern u16 g_unk00936540;
 // GLOBAL: LEGOBATMAN 0x009363fc
-extern u16 g_unk009363fc;
+extern i16 g_unk009363fc;
 // GLOBAL: LEGOBATMAN 0x00936564
 u16 g_unk00936564 = 65535;
 // GLOBAL: LEGOBATMAN 0x009ce780
@@ -249,7 +253,7 @@ u8 g_unk009ce74e;
 // GLOBAL: LEGOBATMAN 0x009ce74f
 u8 g_unk009ce74f;
 // GLOBAL: LEGOBATMAN 0x009ce760
-extern u32 g_aabGhostCount;
+extern i32 g_aabGhostCount;
 // GLOBAL: LEGOBATMAN 0x009ce764
 extern Unk005014a0Obj *g_aabGhosts[7];
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -276,7 +280,8 @@ void Unk_005014a0(Unk005014a0World *world) {
   c = 0;
   d = 0;
   e = 0;
-  for (pp = g_ab3960; (i32)pp < (i32)&g_ab3960[8]; pp++) {
+  for (pp = ((Unk005014a0Obj **)Player);
+       (i32)pp < (i32) & ((Unk005014a0Obj **)Player)[8]; pp++) {
     Unk005014a0Obj *p = *pp;
     if (p != 0 && (p->f1fc & 0x1000) && p->b257 == 0 && p->b24c >= 0 &&
         p->f1158 != 0 && p->f1158->b9db == 0x3b) {
@@ -290,7 +295,7 @@ void Unk_005014a0(Unk005014a0World *world) {
       } else if (t == g_unk00936540) {
         c = ~g_unk009ce74e;
         fc = 0xff;
-      } else if (t == g_unk009363fc) {
+      } else if (t == (u16)g_unk009363fc) {
         d = ~g_unk009ce74c;
         fd = 0xff;
       } else if (t == g_unk00936564) {

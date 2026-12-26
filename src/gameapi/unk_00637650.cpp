@@ -294,7 +294,8 @@ struct Unk00637cf0Area {
   char pad0[0x108];
   u64 mask;
 };
-extern Unk00637cf0Area *g_unk00acaff8;
+struct DOOR_s;
+extern DOOR_s *g_unk00acaff8;
 extern "C" i8 Area_CharIDInCurrentList(i32 character_id);
 
 // g_unk00acde98 as the take-over store and restore passes see it.
@@ -333,11 +334,13 @@ void FUN_00637cf0(void) {
     takeoverobjects[index].heading = object->u246;
     if (object->p1158 != NULL && g_unk009604c0 != -1 &&
         object->p1158->b9db == g_unk009604c0 && object->b24c != -1 &&
-        g_unk00acaff8 != NULL && g_unk00acaff8->mask != 0 &&
-        (g_unk00acaff8->mask == CharacterMaskAll ||
+        (Unk00637cf0Area *)g_unk00acaff8 != NULL &&
+        ((Unk00637cf0Area *)g_unk00acaff8)->mask != 0 &&
+        (((Unk00637cf0Area *)g_unk00acaff8)->mask == CharacterMaskAll ||
          ((character_index =
                (u8)Area_CharIDInCurrentList((i16)object->type15b0)) < 63 &&
-          (g_unk00acaff8->mask & ((u64)1 << character_index)) != 0))) {
+          (((Unk00637cf0Area *)g_unk00acaff8)->mask &
+           ((u64)1 << character_index)) != 0))) {
       takeoverobjects[index].contact_index =
           takeoverobjects[index].object->b24c;
     } else {
@@ -762,11 +765,11 @@ struct Unk638900World {
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x009631b0
-extern u32 g_unk009631b0;
+extern i32 g_unk009631b0;
 // GLOBAL: LEGOBATMAN 0x009631ac
-extern u32 g_unk009631ac;
+extern i32 g_unk009631ac;
 // GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 g_unk00aca574;
+extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
 // GLOBAL: LEGOBATMAN 0x009654a0
@@ -775,8 +778,9 @@ f32 g_unk009654a0 = 0.125f;
 extern f32 MissionPlayerIconSize;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
+struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
-extern char *CDataList;
+extern CHARACTERDATA *CDataList;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
@@ -825,7 +829,7 @@ void FUN_00638900(char *o, i32 alpha) {
     if (*(f32 *)(o + 0x1e0) > half) {
       half = *(f32 *)(o + 0x1e0);
     }
-    half = half + (g_unk00aca574 != 0 ? 3.0f : 1.0f);
+    half = half + (VehicleArea != 0 ? 3.0f : 1.0f);
     lo.x = ((nuvec_s *)(o + 0x80))->x - half;
     lo.y = ((nuvec_s *)(o + 0x80))->y - half;
     lo.z = ((nuvec_s *)(o + 0x80))->z - half;
@@ -872,7 +876,7 @@ void FUN_00638900(char *o, i32 alpha) {
   pos.y = g_unk009654a0 * factor * 0.5 + pos.y;
   msg.scale = factor * MissionPlayerIconSize;
   {
-    msg.icon = *(i16 *)(CDataList + *(i16 *)(o + 0x15b0) * 0x48 + 0x16);
+    msg.icon = *(i16 *)((char *)CDataList + *(i16 *)(o + 0x15b0) * 0x48 + 0x16);
     if (msg.icon != -1) {
       msg.special =
           (nuhspecial_s *)(*(char **)((char *)world + 0x2b04) + msg.icon * 16);

@@ -125,7 +125,9 @@ struct HatAddPart {
   u8 padd5b;
   u8 padd5c;
 };
-extern HatAddPart Default_ADDPART;
+struct AddPartParams;
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern AddPartParams Default_ADDPART;
 struct PART_s;
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *p);
@@ -173,7 +175,7 @@ extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" void *CurTerr;
+extern "C" struct TERRAIN_SET *CurrentTerrain;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -186,8 +188,9 @@ extern i16 ClimbDefault;
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
+struct Unk62c8e0Rgb;
 // GLOBAL: LEGOBATMAN 0x00960694
-extern u8 g_unk00960694[][3];
+extern Unk62c8e0Rgb g_unk00960694[];
 
 struct KpObj;
 i32 ObjLandReady(GameObject_s *obj);
@@ -205,7 +208,7 @@ void FUN_0065bb40(void *vp) {
   HatPartHit *p = (HatPartHit *)vp;
   GameObject_s *other = 0;
   i32 found = 0;
-  if (p->pos.y < *(i32 *)((char *)CurTerr + 0x1bac) - 5.0)
+  if (p->pos.y < *(i32 *)((char *)CurrentTerrain + 0x1bac) - 5.0)
     p->flags &= ~1;
   if ((p->flags & 2) && g_unk009605a0 != -1) {
     for (i32 i = 0; i < 8; i++) {
@@ -257,9 +260,9 @@ void FUN_0065bb40(void *vp) {
       if (Player[0] != 0 && (Player[0]->flags1fc & 0x80) && Player[1] != 0 &&
           (Player[1]->flags1fc & 0x80))
         msg.b4f = (other->b24c ? 2 : 8) | 4;
-      msg.red = g_unk00960694[other->b24c][0];
-      msg.green = g_unk00960694[other->b24c][1];
-      msg.blue = g_unk00960694[other->b24c][2];
+      msg.red = ((u8(*)[3])g_unk00960694)[other->b24c][0];
+      msg.green = ((u8(*)[3])g_unk00960694)[other->b24c][1];
+      msg.blue = ((u8(*)[3])g_unk00960694)[other->b24c][2];
       msg.alpha =
           (u8)(i32)(NuSinApprox(
                         (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
@@ -319,7 +322,7 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
     NuVecRotateX(&dir, &dir, qrand());
     vel = &dir;
   }
-  HatAddPart params = Default_ADDPART;
+  HatAddPart params = (*(HatAddPart *)&Default_ADDPART);
   params.f14 = 0.1f;
   params.f18 = 0.1f;
   params.gravity = -5.0f;

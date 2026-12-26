@@ -686,7 +686,8 @@ void Ptr64Holder::Release() {
   p = 0;
 }
 
-extern void(__stdcall *g_unk02a1790c)(i32);
+// GLOBAL: LEGOBATMAN 0x02a1790c
+extern void(__stdcall *g_nuSoundSleepFn)(int);
 extern void(__stdcall *g_unk02a17958)(void *);
 extern void(__stdcall *g_unk02a17954)(i32);
 struct Unk539b10Obj;
@@ -732,7 +733,7 @@ void Unk539b10::Shutdown() {
       }
       ((Unk5393a0 *)this)->Push(6, 0);
       if (f68 != 0) {
-        void(__stdcall * sleep)(i32) = g_unk02a1790c;
+        void(__stdcall * sleep)(i32) = g_nuSoundSleepFn;
         do {
           sleep(10);
         } while (f68 != 0);

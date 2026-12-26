@@ -40,21 +40,55 @@ f32 CurrentHintAlpha(void) {
   return alpha * hintsys.alpha;
 }
 
-extern u8 *g_unk009c59cc;
+struct GAMESAVE_s;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern GAMESAVE_s *Game_;
 extern char g_unk0093cde8[];
-extern void *g_unk00ac6f3c;
+extern const u8 *g_unk00ac6f3c;
 i32 g_unk00960eac = -1;
 i32 g_unk00960eb0 = -1;
 i32 g_unk00960eb8 = -1;
 i32 g_unk00960ed0 = -1;
-extern i32 g_unk00960da8, g_unk00960dac, g_unk00960db0, g_unk00960db4,
-    g_unk00960dbc, g_unk00960e38, g_unk00960e3c, g_unk00960da4, g_unk00960dc8,
-    g_unk00960dcc, g_unk00960d9c, g_unk00960e0c, g_unk00960e08, g_unk00960e68,
-    g_unk00960e6c, g_unk00960e70, g_unk00960e74, g_unk00960e78, g_unk00960e7c,
-    g_unk00960e80, g_unk00960e84, g_unk00960e8c, g_unk00960e90, g_unk00960e94,
-    g_unk00960e98, g_unk00960e9c, g_unk00960ea0, g_unk00960ea4, g_unk00960ea8,
-    g_unk00960eb4, g_unk00960ebc, g_unk00960ec0, g_unk00960ec8, g_unk00960ec4,
-    g_unk00960e88, g_unk00960db8, g_unk00960ecc, g_unk00960ed4;
+extern i32 g_unk00960da8;
+extern i32 g_unk00960dac;
+extern i32 g_unk00960db0;
+extern i32 g_unk00960db4;
+extern i32 g_unk00960dbc;
+extern i32 g_unk00960e38;
+extern i32 g_unk00960e3c;
+extern i32 g_unk00960da4;
+extern i32 g_unk00960dc8;
+extern i32 g_unk00960dcc;
+// GLOBAL: LEGOBATMAN 0x00960d9c
+extern i32 PushBlockHintId;
+extern i32 g_unk00960e0c;
+extern i32 g_unk00960e08;
+extern i32 g_unk00960e68;
+extern i32 g_unk00960e6c;
+extern i32 g_unk00960e70;
+extern i32 g_unk00960e74;
+extern i32 g_unk00960e78;
+extern i32 g_unk00960e7c;
+extern i32 g_unk00960e80;
+extern i32 g_unk00960e84;
+extern i32 g_unk00960e8c;
+extern i32 g_unk00960e90;
+extern i32 g_unk00960e94;
+extern i32 g_unk00960e98;
+extern i32 g_unk00960e9c;
+extern i32 g_unk00960ea0;
+extern i32 g_unk00960ea4;
+extern i32 g_unk00960ea8;
+extern i32 g_unk00960eb4;
+extern i32 g_unk00960ebc;
+extern i32 g_unk00960ec0;
+extern i32 g_unk00960ec8;
+extern i32 g_unk00960ec4;
+extern i32 g_unk00960e88;
+// GLOBAL: LEGOBATMAN 0x00960db8
+extern i32 LEGOHINT_FREEPLAYTOGGLE;
+extern i32 g_unk00960ecc;
+extern i32 g_unk00960ed4;
 void HintSys_Setup_005d4d90(void *fn, void *a, void *b, i32 c);
 HINT *Hint_FindHint(i32 id);
 
@@ -70,7 +104,7 @@ void FUN_00477ec0(void) {
   g_unk00960da4 = 0x1a4;
   g_unk00960dc8 = 0x1a5;
   g_unk00960dcc = 0x1a6;
-  g_unk00960d9c = 0x1a8;
+  PushBlockHintId = 0x1a8;
   g_unk00960e0c = 0x1a9;
   g_unk00960e08 = 0x1aa;
   g_unk00960e68 = 0x196;
@@ -98,10 +132,10 @@ void FUN_00477ec0(void) {
   g_unk00960ec8 = 0x1ec;
   g_unk00960ec4 = 0x1ef;
   g_unk00960e88 = 0x1b1;
-  g_unk00960db8 = 0x190;
+  LEGOHINT_FREEPLAYTOGGLE = 0x190;
   g_unk00960ecc = 0x1bb;
   g_unk00960ed0 = 0x1bc;
   g_unk00960ed4 = 0x1b9;
-  HintSys_Setup_005d4d90(0, g_unk0093cde8, g_unk009c59cc + 0x7bc4, 3);
-  g_unk00ac6f3c = Hint_FindHint(g_unk00960e88);
+  HintSys_Setup_005d4d90(0, g_unk0093cde8, (u8 *)Game_ + 0x7bc4, 3);
+  (*(void **)&g_unk00ac6f3c) = Hint_FindHint(g_unk00960e88);
 }

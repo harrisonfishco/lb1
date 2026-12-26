@@ -333,7 +333,7 @@ i32 GizForce_Complete(char *force);
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
-extern struct Object00409a20 *g_unk00ab3984;
+extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00ab3648
@@ -341,7 +341,7 @@ extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x00ab083c
-extern u32 g_unk00ab083c;
+extern u32 LEGO_AIPATHCNX_UNK8;
 // GLOBAL: LEGOBATMAN 0x009604e0
 extern i32 g_unk009604e0;
 // GLOBAL: LEGOBATMAN 0x009604e4
@@ -496,9 +496,10 @@ void FUN_00409a20(char *sys) {
           if (((Object00409a20 *)player)->character_context == 0x4a &&
               ((Object00409a20 *)player)->grapple == lever) {
             set->occupied |= 1 << index;
-          } else if (g_unk00ab3984 != 0 &&
-                     (g_unk00ab3984->character_context == 0x4a &&
-                      g_unk00ab3984->grapple == lever)) {
+          } else if ((struct Object00409a20 *)player2 != 0 &&
+                     (((struct Object00409a20 *)player2)->character_context ==
+                          0x4a &&
+                      ((struct Object00409a20 *)player2)->grapple == lever)) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0 &&
                      !Lever_BeingPulled(lever)) {
@@ -520,8 +521,8 @@ void FUN_00409a20(char *sys) {
           if (((Object00409a20 *)player) ==
               set->gizmos[index]->obstacle->triggering_object) {
             set->occupied |= 1 << index;
-          } else if (g_unk00ab3984 != 0 &&
-                     g_unk00ab3984 ==
+          } else if ((struct Object00409a20 *)player2 != 0 &&
+                     (struct Object00409a20 *)player2 ==
                          set->gizmos[index]->obstacle->triggering_object) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
@@ -548,9 +549,10 @@ void FUN_00409a20(char *sys) {
           } else if (((Object00409a20 *)player)->character_context == 0x28 &&
                      ((Object00409a20 *)player)->grapple == spinner) {
             set->occupied |= 1 << index;
-          } else if (g_unk00ab3984 != 0 &&
-                     g_unk00ab3984->character_context == 0x28 &&
-                     g_unk00ab3984->grapple == spinner) {
+          } else if ((struct Object00409a20 *)player2 != 0 &&
+                     ((struct Object00409a20 *)player2)->character_context ==
+                         0x28 &&
+                     ((struct Object00409a20 *)player2)->grapple == spinner) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0 &&
                      spinner->room_index == -1) {
@@ -560,7 +562,8 @@ void FUN_00409a20(char *sys) {
           char *force = (char *)set->gizmos[index]->object;
           if (GizForce_GameObjUsingForce((char *)player, force)) {
             set->occupied |= 1 << index;
-          } else if (GizForce_GameObjUsingForce((char *)g_unk00ab3984, force)) {
+          } else if (GizForce_GameObjUsingForce(
+                         (char *)(struct Object00409a20 *)player2, force)) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
@@ -581,12 +584,16 @@ void FUN_00409a20(char *sys) {
                    g_unk009604e8) &&
               ((Object00409a20 *)player)->grapple == grapple) {
             set->occupied |= 1 << index;
-          } else if (g_unk00ab3984 != 0 &&
-                     g_unk00ab3984->character_context != -1 &&
-                     (g_unk00ab3984->character_context == g_unk009604e0 ||
-                      g_unk00ab3984->character_context == g_unk009604e4 ||
-                      g_unk00ab3984->character_context == g_unk009604e8) &&
-                     g_unk00ab3984->grapple == grapple) {
+          } else if ((struct Object00409a20 *)player2 != 0 &&
+                     ((struct Object00409a20 *)player2)->character_context !=
+                         -1 &&
+                     (((struct Object00409a20 *)player2)->character_context ==
+                          g_unk009604e0 ||
+                      ((struct Object00409a20 *)player2)->character_context ==
+                          g_unk009604e4 ||
+                      ((struct Object00409a20 *)player2)->character_context ==
+                          g_unk009604e8) &&
+                     ((struct Object00409a20 *)player2)->grapple == grapple) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
@@ -606,9 +613,11 @@ void FUN_00409a20(char *sys) {
                   LEGOCONTEXT_TECHNO &&
               ((Object00409a20 *)player)->grapple == techno) {
             set->occupied |= 1 << index;
-          } else if (g_unk00ab3984 != 0 && LEGOCONTEXT_TECHNO != -1 &&
-                     g_unk00ab3984->character_context == LEGOCONTEXT_TECHNO &&
-                     g_unk00ab3984->grapple == techno) {
+          } else if ((struct Object00409a20 *)player2 != 0 &&
+                     LEGOCONTEXT_TECHNO != -1 &&
+                     ((struct Object00409a20 *)player2)->character_context ==
+                         LEGOCONTEXT_TECHNO &&
+                     ((struct Object00409a20 *)player2)->grapple == techno) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
@@ -630,7 +639,7 @@ void FUN_00409a20(char *sys) {
         }
       }
     }
-    player_count = (g_unk00ab3984 != 0) + 1;
+    player_count = ((struct Object00409a20 *)player2 != 0) + 1;
     if ((set->occupied != 0 || (set->flags_word & 2) != 0) && complete == 0) {
       if (has_assignments != 0 && set->occupied == 0) {
         for (index = 0; index < set->trigger_count; ++index) {
@@ -700,7 +709,7 @@ void FUN_00409a20(char *sys) {
               if (set->gizmos[index]->type_id != force_gizmotype_id &&
                   set->gizmos[index]->type_id != obstacle_gizmotype_id) {
                 if (set->gizmos[index]->type_id == grapple_gizmotype_id) {
-                  if ((object->capabilities & g_unk00ab083c) == 0) {
+                  if ((object->capabilities & LEGO_AIPATHCNX_UNK8) == 0) {
                     continue;
                   }
                 } else if (set->gizmos[index]->type_id == techno_gizmotype_id) {

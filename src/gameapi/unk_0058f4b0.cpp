@@ -21,7 +21,8 @@ struct Unk0058f4b0Set {
   RTL_SET *GetIndexedSet(u32 index);
 };
 
-extern RTL_LIGHT *g_Unk00a37420;
+// GLOBAL: LEGOBATMAN 0x00a37420
+extern RTL_SET *curr_set;
 
 struct ChainOwnerB;
 extern ChainOwnerB *g_unk02a125cc;
@@ -31,7 +32,7 @@ struct Unk58f350IV3 {
   i32 a, b, c;
 };
 // GLOBAL: LEGOBATMAN 0x00ad3b60
-extern Unk58f350IV3 nuvec_zero;
+extern nuvec_s APIObjectZeroMomentumPC;
 extern Unk58f350IV3 g_unk00969610;
 i32 g_unk00a37464;
 
@@ -70,10 +71,10 @@ struct Unk58f350Set {
 
 static inline Unk58f350Light *rtlAlloc(void) {
   i32 i;
-  if (g_Unk00a37420 != NULL) {
+  if ((*(RTL_LIGHT **)&curr_set) != NULL) {
     for (i = 0; i < 128; ++i) {
-      if (((Unk58f350Set *)g_Unk00a37420)->lights[i].type == 0) {
-        return &((Unk58f350Set *)g_Unk00a37420)->lights[i];
+      if (((Unk58f350Set *)(*(RTL_LIGHT **)&curr_set))->lights[i].type == 0) {
+        return &((Unk58f350Set *)(*(RTL_LIGHT **)&curr_set))->lights[i];
       }
     }
   }
@@ -91,11 +92,11 @@ Unk58f350Light *Unk0058f4b0Set::Create(i32 a, i32 b, i32 c) {
         0x16d);
     *(i32 *)((char *)slots[slot] + 0x4f84) = 0;
   }
-  g_Unk00a37420 = slots[slot];
+  (*(RTL_LIGHT **)&curr_set) = slots[slot];
   Unk58f350Light *light = rtlAlloc();
   if (light != NULL) {
     g_unk00a37464 = 0;
-    light->pos = nuvec_zero;
+    light->pos = (*(Unk58f350IV3 *)&APIObjectZeroMomentumPC);
     light->f3c = g_unk0095e22c;
     light->f40 = g_unk0095e228;
     light->colour.x = 1.0f;
@@ -122,7 +123,7 @@ Unk58f350Light *Unk0058f4b0Set::Create(i32 a, i32 b, i32 c) {
     light->b79 = -1;
     light->b7a = -1;
     light->b7b = 0;
-    light->chain = ((Unk58f350Set *)g_Unk00a37420)->lights;
+    light->chain = ((Unk58f350Set *)(*(RTL_LIGHT **)&curr_set))->lights;
     light->slot = Placeable_CurrentLedFile;
   }
   return light;
@@ -131,8 +132,8 @@ Unk58f350Light *Unk0058f4b0Set::Create(i32 a, i32 b, i32 c) {
 // FUNCTION: LEGOBATMAN 0x0058f4b0
 void Unk0058f4b0Set::Release(char *light, int unused) {
   char c = light[0x80];
-  g_Unk00a37420 = slots[c];
-  if (g_Unk00a37420) {
+  (*(RTL_LIGHT **)&curr_set) = slots[c];
+  if ((*(RTL_LIGHT **)&curr_set)) {
     rtlFree((RTL_LIGHT *)light);
   }
 }
@@ -140,7 +141,7 @@ void Unk0058f4b0Set::Release(char *light, int unused) {
 // FUNCTION: LEGOBATMAN 0x0058f4e0
 RTL_SET *Unk0058f4b0Set::GetIndexedSet(u32 i) {
   if (i <= 31 && slots[i] != 0) {
-    g_Unk00a37420 = slots[i];
+    (*(RTL_LIGHT **)&curr_set) = slots[i];
     if (GetNumObjects() > 0) {
       // The lookup grid is taken from the slot array itself, not slots[i].
       u8 *set = (u8 *)slots;

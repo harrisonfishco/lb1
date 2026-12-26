@@ -260,7 +260,7 @@ void Grab_drop_when_disabled(NUFPAR *parser) { Grab_grabber->flags |= 0x1000; }
 // GLOBAL: LEGOBATMAN 0x00962c48
 extern char g_unk00962c48[];
 // GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 g_unk00aca574;
+extern i32 VehicleArea;
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
@@ -277,7 +277,7 @@ void Grabber_Configure(WORLDINFO_s *world, char *config) {
   nuhspecial_s special;
   NUFPAR *parser;
   u8 active;
-  if (g_unk00aca574 != 0 || (world->current_level->flags & 0xe0) != 0 ||
+  if (VehicleArea != 0 || (world->current_level->flags & 0xe0) != 0 ||
       world->grabber_sys != 0)
     return;
   if (NuSpecialFind(world->scn140, &special, "grabber", 1) == 0)
@@ -409,9 +409,9 @@ struct GameObject_s;
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void Hint_SetComplete(i32 id);
-extern i16 LEGOACT_FALL;
+extern i16 g_unk009618d0;
 // GLOBAL: LEGOBATMAN 0x0096054c
-extern u8 g_unk0096054c;
+extern i32 g_unk0096054c;
 // GLOBAL: LEGOBATMAN 0x00961a4c
 extern i16 g_unk00961a4c;
 // GLOBAL: LEGOBATMAN 0x00960dd8
@@ -423,7 +423,7 @@ static void Grabber_GrabVictim(GRVVictim *victim) {
   victim->b9db = g_unk0096054c;
   victim->ctx_anim = g_unk00961a4c;
   if (victim->vmodel->anims[victim->ctx_anim] == 0)
-    victim->ctx_anim = LEGOACT_FALL;
+    victim->ctx_anim = g_unk009618d0;
   NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
   victim->ctx_timer = 0.0f;
   victim->ctx_duration = 0.75f;
@@ -463,9 +463,12 @@ struct ClimbTypeEnt {
   u32 flags;
   char pad4[0x18];
 };
-extern ClimbTypeEnt ClimbTypes[];
+struct ClimbType_s;
+// GLOBAL: LEGOBATMAN 0x009623cc
+extern ClimbType_s ClimbTypes[32];
 extern f32 g_unk009ca98c;
-extern f32 ShadNorm[];
+// GLOBAL: LEGOBATMAN 0x009f7a44
+extern "C" nuvec_s ShadNorm;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 extern "C" i32 ShadowInfo(void);
@@ -484,10 +487,10 @@ static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
   if (h != 2000000.0) {
     u32 idx = ShadowInfo();
     if (idx <= 0x1f) {
-      ClimbTypeEnt *c = &ClimbTypes[idx];
+      ClimbTypeEnt *c = &((ClimbTypeEnt *)ClimbTypes)[idx];
       if ((c->flags & 0x200) || (g->flags694 & 0x200)) {
         g->f660 = h;
-        FindAnglesZX((nuvec_s *)ShadNorm, &g->a678, &g->a67a);
+        FindAnglesZX((nuvec_s *)((f32 *)&ShadNorm), &g->a678, &g->a67a);
         if (c->flags & 2) {
           g->f668 = h;
         } else {
@@ -1024,11 +1027,13 @@ void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x0095ea64
-extern i32 g_unk0095ea64;
+extern i32 MakeLayerList;
+struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
-extern GRVCData *CDataList;
+extern CHARACTERDATA *CDataList;
+struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
-extern GRVGCData *g_unk00acb82c;
+extern GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -1087,7 +1092,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
   }
   if (g->model != 0) {
     g->flags &= ~1;
-    g_unk0095ea64 = g_unk00acb82c[g->model->id].make_layer_list;
+    MakeLayerList = ((GRVGCData *)GCDataList)[g->model->id].make_layer_list;
     if (g->flags & 0x20) {
       g->model->hierarchy->suppress_shadow_points = 0;
       EnableShadowMapRendering(0);
@@ -1101,8 +1106,8 @@ void Grabber_Draw(WORLDINFO_s *world) {
       matrix.m31 = grabbed->yc08;
       matrix.m32 = grabbed->zc08;
     }
-    if (FUN_0059b990(g->model, &CDataList[g->model->id], g->anim, &matrix, 0,
-                     g->shadow_h != 2000000.0f ? &reflection : 0, 0,
+    if (FUN_0059b990(g->model, &((GRVCData *)CDataList)[g->model->id], g->anim,
+                     &matrix, 0, g->shadow_h != 2000000.0f ? &reflection : 0, 0,
                      &g->grab_matrix, 0, 0xffff, 0, 0, Paused, FRAMETIME,
                      joints, 0, WORLD->p138)) {
       g->flags |= 1;
@@ -1173,7 +1178,7 @@ static void Grabber_SetVictimPos(GRV *g) {
       PlaySfxById(g->sfx[6], (nuvec_s *)&position);
       g->victim->ctx_phase = 1;
     }
-  } else if (victim->ctx_anim == LEGOACT_FALL) {
+  } else if (victim->ctx_anim == g_unk009618d0) {
     g->victim->x = position.x - NuSinApprox(victim->angle) * g->victim->half_h;
     g->victim->y = position.y;
     victim = g->victim;
@@ -1359,7 +1364,9 @@ struct GRDAddPart {
   u8 padd6;
   u8 padd7;
 };
-extern GRDAddPart Default_ADDPART;
+struct AddPartParams;
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 void FUN_006014c0(void);
 void FUN_00601630(void);
@@ -1395,7 +1402,7 @@ void Grabber_Drop(GRD *grabber, nuvec_s *previous) {
     grabber->victim->b9db = 0xff;
     grabber->victim = NULL;
   } else if (grabber->blowup != NULL) {
-    params = Default_ADDPART;
+    params = (*(GRDAddPart *)&Default_ADDPART);
     matrix = *(GRDMtx *)((char *)grabber + 0x540);
     pos = (grabber->carried != NULL && (grabber->flags & 1) &&
            grabber->carried->f14 != 0)

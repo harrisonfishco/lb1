@@ -877,7 +877,7 @@ extern i32 g_unk0096049c;
 // GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
 // GLOBAL: LEGOBATMAN 0x00ab056c
-extern u32 g_unkab056c[3];
+extern nuvec_s v000;
 
 // FUNCTION: LEGOBATMAN 0x005e1230
 i32 Ledge_AttachTo(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle) {
@@ -921,9 +921,9 @@ use8:
   ResetAnimPacket((ANIMPACKET_s *)&obj->f8, -1);
 done:
   obj->b9db = (u8)g_unk0096048c;
-  obj->f68 = g_unkab056c[0];
-  obj->f6c = g_unkab056c[1];
-  obj->f70 = g_unkab056c[2];
+  obj->f68 = ((u32 *)&v000)[0];
+  obj->f6c = ((u32 *)&v000)[1];
+  obj->f70 = ((u32 *)&v000)[2];
   Ledge_SetPlayerAttach((Unk5e0870Obj *)obj, pos, (u16)(angle + 0x8000));
   *(u16 *)((char *)obj + 0x246) = obj->f5a;
   obj->f58 = obj->f5a;
@@ -1378,7 +1378,7 @@ Unk5e2220Entry *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b,
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 // GLOBAL: LEGOBATMAN 0x00961664
-extern u8 g_unk00961664;
+extern i32 g_unk00961664;
 
 // FUNCTION: LEGOBATMAN 0x005e1f10
 void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,

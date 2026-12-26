@@ -29,7 +29,7 @@ void Unk_InlineUser_006649c0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-extern u8 g_unk009605a4;
+extern i32 g_unk009605a4;
 extern i16 g_unk00961b0c;
 extern i32 g_unk00960eb4;
 extern "C" f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
@@ -42,7 +42,7 @@ extern const f64 g_unk00851130;
 // GLOBAL: LEGOBATMAN 0x00ab0648
 extern u8 g_unk00ab0648;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
-extern f32 g_unk0095fd2c[3];
+extern nuvec_s v001;
 
 // Nearest valid target in the world's 0x12c-byte entry array, in front of the
 // player (a pickup/grab candidate).
@@ -71,7 +71,7 @@ void *FUN_00664ab0(void *world, char *player) {
           if (best > d) {
             radius = *(f32 *)(player + 0x1dc) + (f64)0.35f;
             if (d < radius * radius) {
-              NuVecRotateY(&dir, (nuvec_s *)g_unk0095fd2c,
+              NuVecRotateY(&dir, (nuvec_s *)((f32 *)&v001),
                            *(u16 *)(player + 0x58));
               if (diff.x * dir.x + diff.z * dir.z > 0.0f) {
                 best = d;
@@ -189,7 +189,10 @@ void FUN_00664e00(char *o) {
   GizmoBlowupAddDefaultExplosionDebris((nuvec_s *)pos);
 }
 
-extern u32 g_unk00ab056c, g_unk00ab0570, g_unk00ab0574;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s v000;
+extern u32 g_unk00ab0570;
+extern u32 g_unk00ab0574;
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
 
 // FUNCTION: LEGOBATMAN 0x00664f90
@@ -202,7 +205,7 @@ void FUN_00664f90(char *o, f32 *m) {
   f32 t;
   u32 *src;
   f32 w;
-  vec[0] = g_unk00ab056c;
+  vec[0] = (*(u32 *)&v000);
   vec[1] = g_unk00ab0570;
   vec[2] = g_unk00ab0574;
   u32 *q = (u32 *)(*(char **)(o + 0x9bc) + 0x30);
@@ -239,8 +242,9 @@ void FUN_00664f90(char *o, f32 *m) {
 struct Unk00665120Part {
   u32 w[0x36];
 };
+struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
-extern Unk00665120Part g_unk0095e070;
+extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00967cf4
 f32 g_unk00967cf4 = 5.5f;
 // GLOBAL: LEGOBATMAN 0x00967cf8
@@ -277,7 +281,7 @@ void FUN_00665120(char *o) {
   }
   GameCam_HitJudder();
   FUN_00664f90(o, m);
-  part = g_unk0095e070;
+  part = (*(Unk00665120Part *)&Default_ADDPART);
   part.w[0] = (u32)m;
   *(i8 *)(*(char **)(o + 0x9bc) + 0x11e) = (i8)g_unk00967d08;
   *(i8 *)(*(char **)(o + 0x9bc) + 0x11f) = (i8)(NuRandFloat() * g_unk00967d00);
@@ -288,7 +292,7 @@ void FUN_00665120(char *o) {
     vel[2] = -NuSinApprox(*(u16 *)(o + 0x58) + 0x4000) * g_unk00967cf8;
     vel[1] = g_unk00967cf4;
   } else {
-    MakeThrowVector(vel, &m[12], (f32 *)(o + 0x94c), (f32 *)&g_unk00ab056c,
+    MakeThrowVector(vel, &m[12], (f32 *)(o + 0x94c), (f32 *)(u32 *)&v000,
                     g_unk00967cf8, g_unk00967cfc);
   }
   part.w[2] = (u32)vel;

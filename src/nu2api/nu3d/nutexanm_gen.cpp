@@ -764,7 +764,7 @@ void TexAnmResetByID_712620(i32 id, TexAnmObj712620 *skip) {
 struct NURAND;
 i32 NuRand(NURAND *rand);
 // GLOBAL: LEGOBATMAN 0x029ee874
-extern NURAND g_texanim_rand;
+extern NURAND texanim_rand;
 
 struct Unk007126c0Material {
   u8 pad00[0x74];
@@ -853,8 +853,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
             program->ops[env->instruction_index + 1];
         if (program->ops[env->instruction_index + 2] != 0) {
           env->loop_counts[env->loop_depth] +=
-              NuRand(&g_texanim_rand) %
-              program->ops[env->instruction_index + 2];
+              NuRand(&texanim_rand) % program->ops[env->instruction_index + 2];
         }
         env->instruction_index += 3;
         env->loop_starts[env->loop_depth] = env->instruction_index;
@@ -900,20 +899,20 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
         env->instruction_index += 2;
         env->wait_remaining += env->wait_base;
         if (env->wait_random != 0) {
-          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+          env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
         }
         done = 1;
         break;
       case 1:
         env->texture_index =
-            NuRand(&g_texanim_rand) % program->ops[env->instruction_index + 1];
+            NuRand(&texanim_rand) % program->ops[env->instruction_index + 1];
         material->tex_id = env->texture_ids[env->texture_index];
         material->diffuse_map_tex_id =
             env->texture_ids[env->texture_index] & 0x7fff;
         env->instruction_index += 2;
         env->wait_remaining += env->wait_base;
         if (env->wait_random != 0) {
-          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+          env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
         }
         done = 1;
         break;
@@ -929,7 +928,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
         env->instruction_index += 4;
         env->wait_remaining += env->wait_base;
         if (env->wait_random != 0) {
-          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+          env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
         }
         done = 1;
         break;
@@ -937,7 +936,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
         i32 range = program->ops[env->instruction_index + 2] -
                     program->ops[env->instruction_index + 1] + 1;
         i32 texture = program->ops[env->instruction_index + 1] +
-                      NuRand(&g_texanim_rand) % range;
+                      NuRand(&texanim_rand) % range;
         env->texture_index = UNK_007126C0_MIN(
             program->ops[env->instruction_index + 4],
             UNK_007126C0_MAX(program->ops[env->instruction_index + 3],
@@ -948,7 +947,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
         env->instruction_index += 5;
         env->wait_remaining += env->wait_base;
         if (env->wait_random != 0) {
-          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+          env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
         }
         done = 1;
         break;
@@ -956,8 +955,8 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
       case 4:
         env->wait_remaining += program->ops[env->instruction_index + 1];
         if (program->ops[env->instruction_index + 2] != 0) {
-          env->wait_remaining += NuRand(&g_texanim_rand) %
-                                 program->ops[env->instruction_index + 2];
+          env->wait_remaining +=
+              NuRand(&texanim_rand) % program->ops[env->instruction_index + 2];
         }
         env->instruction_index += 3;
         done = 1;
@@ -1708,7 +1707,7 @@ NUVEC NuRndrDebBase;
 
 extern NUVEC debris_box_corners[8];
 
-extern "C" NUCAMERA CameraMtx;
+extern NUCAMERA global_camera;
 
 NUMTX debris_box_camera_cache;
 
@@ -1744,7 +1743,7 @@ void NuRndrSetDebBox(NUVEC *range) {
   NUVEC base;
   i32 i;
   if (NuRndrStopUpdate == 0) {
-    debris_box_camera_cache = CameraMtx.mtx;
+    debris_box_camera_cache = global_camera.mtx;
   }
   size = *range;
   minimum.x = (f32)(((debris_box_corners[0].x *
@@ -2261,6 +2260,7 @@ typedef struct nurndrlibscene_s { // size 0x218
   NU_POST_SPEED_PARAMETERS speed_blur; // 0x18c
 } NURNDRLIBSCENE;
 
+// GLOBAL: LEGOBATMAN 0x029f2b30
 extern NURNDRLIBSCENE currentScene;
 
 // name is a pairing hint (saga-pc twin)
@@ -2409,7 +2409,8 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode,
 }
 
 extern int g_shadowMethod;
-extern char g_shadowsEnabled;
+// GLOBAL: LEGOBATMAN 0x0094c0a4
+extern u8 g_shadowsEnabled;
 extern int g_unk0094c0a8;
 extern int g_unk029f2b6c;
 
@@ -2513,7 +2514,7 @@ void SetUnk029f2d6c(Unk714e50Params *p) {
 // FUNCTION: LEGOBATMAN 0x00714e70
 void SetUnk029f2d88(i32 v) { g_unk029f2d88 = v; }
 
-extern i32 g_unk029f2b38;
+extern u32 g_unk029f2b38;
 extern f32 g_unk029f2b70;
 extern i32 g_unk029f2b54;
 extern i32 g_unk029f2b58;
@@ -2526,11 +2527,11 @@ extern i32 g_unk029f2c14;
 extern i32 g_unk029f2c10;
 extern i32 g_unk029f2ca8;
 extern i32 g_unk029f2ca4;
-extern i32 g_unk029f2cbc;
+struct Unk029f2cbcBlur;
+extern Unk029f2cbcBlur g_unk029f2cbc;
 extern i32 g_unk029f2d68;
 extern i32 g_unk029f2d84;
 extern i32 g_unk029f2d88;
-extern i32 g_unk029f2b30;
 
 // FUNCTION: LEGOBATMAN 0x00713a10
 i32 FUN_00713a10(void) {
@@ -2551,11 +2552,11 @@ i32 FUN_00713a10(void) {
   g_unk029f2c10 = 0;
   g_unk029f2ca8 = 0;
   g_unk029f2ca4 = 0;
-  g_unk029f2cbc = 0;
+  (*(i32 *)&g_unk029f2cbc) = 0;
   g_unk029f2d68 = 0;
   g_unk029f2d84 = 0;
   g_unk029f2d88 = 0;
-  g_unk029f2b30 = -1;
+  (*(i32 *)&currentScene) = -1;
   return 1;
 }
 

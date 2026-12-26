@@ -121,7 +121,8 @@ struct Unk65dc50Box {
   char pad15c[4];
   f32 z1;
 };
-extern Unk65dc50Player *Player;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x0065dc50
 void FUN_0065dc50(Unk65dc50Box *b) {
@@ -135,20 +136,20 @@ void FUN_0065dc50(Unk65dc50Box *b) {
   for (i = 0.0f; i < 64.0f; i++) {
     x = i * cell_x + b->x0;
     start.x = x;
-    start.y = Player->y;
+    start.y = ((Unk65dc50Player *)Player[0])->y;
     start.z = b->z0;
     end.x = x;
-    end.y = Player->y;
+    end.y = ((Unk65dc50Player *)Player[0])->y;
     end.z = b->z1;
     NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff0000ff);
   }
   for (i = 0.0f; i < 64.0f; i++) {
     start.x = b->x0;
-    start.y = Player->y;
+    start.y = ((Unk65dc50Player *)Player[0])->y;
     z = i * cell_z + b->z0;
     start.z = z;
     end.x = b->x1;
-    end.y = Player->y;
+    end.y = ((Unk65dc50Player *)Player[0])->y;
     end.z = z;
     NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff00ff00);
   }

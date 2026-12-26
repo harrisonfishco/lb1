@@ -246,8 +246,9 @@ struct Unk485540CharSys {
   i16 *playermodelids; // 0x1c
 };
 
+struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
-extern Unk485540CharSys *apicharsys;
+extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x009364a4
 extern i16 id_DRAGBOMBGROUND;
 // GLOBAL: LEGOBATMAN 0x009364a8
@@ -286,7 +287,7 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00ab3988
-extern i32 PLAYERCOUNT;
+extern i32 g_unk00ab3988;
 struct CHEAT_s;
 // GLOBAL: LEGOBATMAN 0x00936f60
 extern CHEAT_s g_unk00936f60;
@@ -296,15 +297,15 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
 static __forceinline i32 Unk_DragBombModel() {
-  if (apicharsys->playermodelids[id_DRAGBOMBGROUND] != -1)
+  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBGROUND] != -1)
     return id_DRAGBOMBGROUND;
-  if (apicharsys->playermodelids[id_DRAGBOMBAIR] != -1)
+  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBAIR] != -1)
     return id_DRAGBOMBAIR;
-  if (apicharsys->playermodelids[id_DRAGBOMBWATER] != -1)
+  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBWATER] != -1)
     return id_DRAGBOMBWATER;
-  if (apicharsys->playermodelids[id_DRAGBOMBLAND] != -1)
+  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBLAND] != -1)
     return id_DRAGBOMBLAND;
-  if (apicharsys->playermodelids[id_DRAGBOMBSPACE] != -1)
+  if (((Unk485540CharSys *)apicharsys)->playermodelids[id_DRAGBOMBSPACE] != -1)
     return id_DRAGBOMBSPACE;
   return id_DRAGBOMBGROUND;
 }
@@ -388,7 +389,7 @@ void Unk_InlineUser_00485890(GAMEANIMSET_s **sets, i32 *visible) {
 
 static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
   f32 range = generator->f34 * generator->f34;
-  for (i32 i = 0; i < PLAYERCOUNT; i++) {
+  for (i32 i = 0; i < g_unk00ab3988; i++) {
     GameObject_s *player = Player[i];
     if (player != NULL && (player->flags1fc & 1) &&
         (player->flags1fc & 0x1000) &&

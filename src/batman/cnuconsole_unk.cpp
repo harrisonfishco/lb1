@@ -19,7 +19,7 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
-extern HWND g_hwnd_0ad31c4;
+extern HWND g_hwnd;
 // GLOBAL: LEGOBATMAN 0x009d08d8
 extern void *g_unk009d08d8;
 // GLOBAL: LEGOBATMAN 0x009d5970
@@ -75,7 +75,7 @@ void CNuConsole::SendError(char *fmt, ...) {
           PCNativeDebugFormatBuffer);
   Unk_0052e500(g_error_msg);
 
-  switch (MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "Nu2Api Runtime Error!",
+  switch (MessageBoxA(g_hwnd, g_error_msg, "Nu2Api Runtime Error!",
                       MB_ICONERROR | MB_ABORTRETRYIGNORE)) {
   case IDABORT:
     raise(SIGABRT);
@@ -112,7 +112,7 @@ void CNuConsole::ExitNow(char *fmt, ...) {
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "\n%s\n", PCNativeDebugFormatBuffer);
-  MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "Fatal Error!", MB_ICONERROR);
+  MessageBoxA(g_hwnd, g_error_msg, "Fatal Error!", MB_ICONERROR);
   raise(SIGABRT);
   _exit(3);
 }
@@ -127,7 +127,7 @@ void CNuConsole_WarningBox(CNuConsole *console, char *fmt, ...) {
     vsprintf(PCNativeDebugFormatBuffer, fmt, args);
   }
   sprintf(g_error_msg, "\n%s\n", PCNativeDebugFormatBuffer);
-  MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "", MB_ICONWARNING);
+  MessageBoxA(g_hwnd, g_error_msg, "", MB_ICONWARNING);
 }
 
 // FUNCTION: LEGOBATMAN 0x0052e7b0
@@ -431,7 +431,8 @@ void Unk_InlineUser_0052fe40(f32 *out, f32 x, f32 y, f32 z, f32 w) {
   Unk_0052fe40(out, x, y, z, w);
 }
 
-extern i32 g_unk009d08d0;
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern CD3DCoreGrab g_d3dCoreGrab;
 
 struct Unk_0052fe60_s {
   i32 value; // 0x0
@@ -475,7 +476,7 @@ extern i32 g_unk009d08d4;
 i32 Unk_0052feb0(void) { return g_unk009d08d4; }
 
 // FUNCTION: LEGOBATMAN 0x0052fec0
-i32 GetUnk009d08d0() { return g_unk009d08d0; }
+i32 GetUnk009d08d0() { return (*(i32 *)&g_d3dCoreGrab); }
 
 // FUNCTION: LEGOBATMAN 0x0052fed0
 void Unk_0052fed0(void) {}
@@ -483,12 +484,11 @@ void Unk_0052fed0(void) {}
 // FUNCTION: LEGOBATMAN 0x0052fee0
 i32 FUN_0052fee0() { return g_unk009d08d8 == 0; }
 
-extern CD3DCoreGrab g_d3dCoreGrab;
-extern PC_DEVICE_STATE_CACHE g_unk009d6978_cache;
+extern PC_DEVICE_STATE_CACHE g_unk009d6978;
 
 // FUNCTION: LEGOBATMAN 0x0052fef0
 void FUN_0052fef0() {
-  g_unk009d6978_cache.Invalidate();
+  g_unk009d6978.Invalidate();
   g_d3dCoreGrab.FUN_0052af60();
 }
 
@@ -1145,12 +1145,13 @@ submit:
 // does not compile yet: C2065: 'PCDeviceSamplerInvalidation' : undeclared
 // identifier
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
-  extern i32 g_unk00b09808[][2];
+  // GLOBAL: LEGOBATMAN 0x00b09808
+  extern i32 PCDeviceSamplerInvalidation[][2];
   extern u8 PCDeviceStateCacheEnabled;
   extern i32 g_unk009d69a4[8][14];
   extern i32 PCDeviceLastResult;
-  g_unk00b09808[stage][0] = -1;
-  g_unk00b09808[stage][1] = -1;
+  PCDeviceSamplerInvalidation[stage][0] = -1;
+  PCDeviceSamplerInvalidation[stage][1] = -1;
   if (PCDeviceStateCacheEnabled != 0 && stage < 8 && state < 14 && state != 4) {
     if ((u32)g_unk009d69a4[stage][state] == value) {
       return;
@@ -1330,7 +1331,6 @@ extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
   device->GetGammaRamp(0, ramp);
 }
 
-extern i32 g_unk009d6978;
 extern i32 g_unk009d697c;
 extern i32 g_unk009d107c;
 extern u8 PCDeviceStateCacheEnabled;
@@ -1457,7 +1457,7 @@ extern "C" void PCDeviceSetTransform(D3DTRANSFORMSTATETYPE state,
 // FUNCTION: LEGOBATMAN 0x00530b00
 extern "C" void PCDeviceSetFVFPc(DWORD fvf) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
-  g_unk009d6978 = 0;
+  (*(i32 *)&g_unk009d6978) = 0;
   PCDeviceLastResult = device->SetFVF(fvf);
 }
 
@@ -1533,9 +1533,9 @@ extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
 extern "C" void
 PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl) {
   if (PCDeviceStateCacheEnabled) {
-    if ((IDirect3DVertexDeclaration9 *)g_unk009d6978 == decl)
+    if ((IDirect3DVertexDeclaration9 *)(*(i32 *)&g_unk009d6978) == decl)
       return;
-    g_unk009d6978 = (i32)decl;
+    (*(i32 *)&g_unk009d6978) = (i32)decl;
   }
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
   PCDeviceLastResult = device->SetVertexDeclaration(decl);

@@ -23,7 +23,9 @@ struct GCData00631be0 {
   char pad3[0x240 - 0x1b8];
 };
 
-extern GCData00631be0 *GCDataList;
+struct GAMECHARACTERDATA_s;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GAMECHARACTERDATA_s *GCDataList;
 i32 GameAudio_GetSfxId(i32 id);
 
 struct Unk631040Inner {
@@ -156,8 +158,9 @@ struct Unk631120ClimbType {
   u32 flags;
   char pad[24];
 };
+struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623cc
-extern Unk631120ClimbType ClimbTypes[];
+extern ClimbType_s ClimbTypes[32];
 // GLOBAL: LEGOBATMAN 0x00960588
 extern i32 g_unk00960588;
 // GLOBAL: LEGOBATMAN 0x00960574
@@ -173,7 +176,7 @@ extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x00acd814
 extern u32 g_unk00acd814;
 // GLOBAL: LEGOBATMAN 0x00936444
-extern i16 g_unk00936444;
+extern u16 g_unk00936444;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00965064
@@ -203,7 +206,8 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 
 #define UNK631120_CLIMB_200(o)                                                 \
-  ((o)->b251 >= 0 && (o)->b251 < 0x20 && (ClimbTypes[(o)->b251].flags & 0x200))
+  ((o)->b251 >= 0 && (o)->b251 < 0x20 &&                                       \
+   (((Unk631120ClimbType *)ClimbTypes)[(o)->b251].flags & 0x200))
 
 // FUNCTION: LEGOBATMAN 0x00631120
 void FUN_00631120(Unk631120Obj *obj) {
@@ -231,7 +235,7 @@ void FUN_00631120(Unk631120Obj *obj) {
           obj->f6c = g_unk00965074;
         }
         if (obj->a != 0 && obj->a->b != 0) {
-          if (obj->f15b0 == g_unk00936444)
+          if (obj->f15b0 == (i16)g_unk00936444)
             obj->a->b->c->fe4 = 0;
           obj->a->b->f6c = g_unk0096507c;
         }
@@ -565,11 +569,11 @@ void FUN_00631960(GameObject_s *object_) {
 
 // FUNCTION: LEGOBATMAN 0x00631be0
 i32 GCData_GetSfxId(i32 index) {
-  if ((i16)GCDataList[index].sfx != -1) {
-    return (i16)GCDataList[index].sfx;
+  if ((i16)((GCData00631be0 *)GCDataList)[index].sfx != -1) {
+    return (i16)((GCData00631be0 *)GCDataList)[index].sfx;
   }
-  if ((GCDataList[index].flags13c & 0x100000) &&
-      !(GCDataList[index].flags14c & 0x100)) {
+  if ((((GCData00631be0 *)GCDataList)[index].flags13c & 0x100000) &&
+      !(((GCData00631be0 *)GCDataList)[index].flags14c & 0x100)) {
     return GameAudio_GetSfxId(0x6e);
   }
   return 0;

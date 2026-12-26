@@ -23,7 +23,7 @@ i32 NuStrNICmp(const char *a, const char *b, i32 n);
 // GLOBAL: LEGOBATMAN 0x009f7a30
 i16 *g_soundMap;
 // GLOBAL: LEGOBATMAN 0x00a0f7e4
-extern NUSOUNDINFO *g_soundInfo;
+extern "C" NUSOUNDINFO *g_soundInfo;
 
 // FUNCTION: LEGOBATMAN 0x00558d90
 // close: block layout only; orig puts the map/flag "return -1" inline and
@@ -173,9 +173,9 @@ extern f32 g_nuSoundFadeStart;
 // GLOBAL: LEGOBATMAN 0x0094eaa8
 extern f32 g_unk0094eaa8;
 // GLOBAL: LEGOBATMAN 0x0095d914
-extern u32 g_nuSoundSeed;
+extern "C" u32 nusound_seed;
 // GLOBAL: LEGOBATMAN 0x009e7bd8
-extern float nusound_special_positions[3];
+extern NUVEC nusound_special_positions[5];
 // GLOBAL: LEGOBATMAN 0x00a2957c
 nuvec_s g_listenerLoopPosition;
 
@@ -273,8 +273,8 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
 
   if (SFX_INFO(sfx_id).pitch_rnd != 0.0f) {
     f32 pitch_variation =
-        NuRandFloatSeeded(&g_nuSoundSeed) * SFX_INFO(sfx_id).pitch_rnd;
-    if ((NuRandIntSeeded(&g_nuSoundSeed) & 1u) != 0) {
+        NuRandFloatSeeded(&nusound_seed) * SFX_INFO(sfx_id).pitch_rnd;
+    if ((NuRandIntSeeded(&nusound_seed) & 1u) != 0) {
       pitch_variation = 1.0f + pitch_variation;
     } else {
       pitch_variation = (f32)(1.0 - (f64)pitch_variation * 0.5);
@@ -286,7 +286,7 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
   }
   if (SFX_INFO(sfx_id).volume_rnd != 0.0f) {
     f32 volume_factor =
-        1.0f + NuRandFloatSeeded(&g_nuSoundSeed) * SFX_INFO(sfx_id).volume_rnd;
+        1.0f + NuRandFloatSeeded(&nusound_seed) * SFX_INFO(sfx_id).volume_rnd;
     voice_volume = (i32)((f64)volume_factor * (f64)voice_volume);
   }
 
@@ -372,12 +372,13 @@ typedef struct reverbdef_s {
 
 // GLOBAL: LEGOBATMAN 0x00a28b48
 static f32 g_audioVersion;
+struct SFX_GROUP;
 // GLOBAL: LEGOBATMAN 0x009e81c8
-extern SoundGroup g_groups[];
+extern "C" SFX_GROUP NuSound3Groups[128];
 // GLOBAL: LEGOBATMAN 0x009e8a08
-extern i16 g_groupBuffer[];
+extern "C" i16 NuSound3GroupSampleIds[512];
 // GLOBAL: LEGOBATMAN 0x00a28b38
-extern i32 g_lenGroupBuffer;
+extern "C" i32 g_lenGroupBuffer;
 // GLOBAL: LEGOBATMAN 0x00a28c60
 i32 num_reverb_defs;
 // GLOBAL: LEGOBATMAN 0x009f5f00
@@ -481,7 +482,7 @@ void fnAudioAudio(NUFPAR *fpar) { g_audioVersion = NuFParGetFloat(fpar); }
 // GLOBAL: LEGOBATMAN 0x00a0f9b8
 SFX_FILE_INFO *g_sfxFileInfo;
 // GLOBAL: LEGOBATMAN 0x00a28b44
-extern i32 SfxFileCount;
+extern "C" i32 g_sfxFileCount;
 // GLOBAL: LEGOBATMAN 0x00a28b30
 static i32 g_numSfxNames = 0;
 // GLOBAL: LEGOBATMAN 0x00a0fa50
@@ -576,7 +577,7 @@ void fnAudioSample(NUFPAR *fpar) {
           g_sfxFileInfo[g_unk00a28b2c].filename =
               g_sfxFilenameSlots[g_numSfxNames];
           g_sfxFileInfo[g_unk00a28b2c].pitch = 0x75a;
-          g_sfxFileInfo[g_unk00a28b2c].index = i - SfxFileCount + 0x1000;
+          g_sfxFileInfo[g_unk00a28b2c].index = i - g_sfxFileCount + 0x1000;
           g_sfxFileInfo[g_unk00a28b2c].static_sample = 0;
           NuStrNCpy(g_sfxFilenameSlots[g_numSfxNames++], path, 0x40);
           g_sfxRefCounts[g_unk00a28b2c] = 1;
@@ -710,9 +711,9 @@ void fnAudioGroup(NUFPAR *fpar) {
     } else {
       sfx_id = GetSfxId(fpar->word_buf);
       if (sfx_id != -1 && g_lenGroupBuffer != 1200) {
-        g_groupBuffer[g_lenGroupBuffer++] = sfx_id;
-        g_groups[group_id].sample_count++;
-        g_groups[group_id].field_0x4 = 0;
+        NuSound3GroupSampleIds[g_lenGroupBuffer++] = sfx_id;
+        ((SoundGroup *)NuSound3Groups)[group_id].sample_count++;
+        ((SoundGroup *)NuSound3Groups)[group_id].field_0x4 = 0;
       }
     }
   }
@@ -816,7 +817,8 @@ void NuSound3Update(void);
 
 extern i32 NOMUSIC;
 
-extern i32 NOSOUND;
+// GLOBAL: LEGOBATMAN 0x00a28b4c
+extern i32 g_unk00a28b4c;
 
 void NuSound3SetSFXPitch(i32 pitch);
 
@@ -826,11 +828,12 @@ typedef struct sfxent_s {
   i32 a, b, c, d, e, f, g;
 } SFXENT;
 extern char g_reverbBase[];
-extern char *g_reverbBufPtr;
+
 extern char g_audioCom2[];
 extern i32 g_sfxEntIdx;
-extern i32 g_sfxFlag;
-extern char g_sfxClear[];
+
+// GLOBAL: LEGOBATMAN 0x009e9468
+extern "C" u16 SfxBits[100];
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
@@ -842,7 +845,7 @@ void NuSoundUnk00535970(char *p, i32 n);
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
   NUFPAR *fpar;
   i32 count;
-  g_reverbBufPtr = g_reverbBase;
+  (*(char **)reverb_buffer) = g_reverbBase;
   num_reverb_defs = 0;
   fpar = NuFParCreate(filename);
   if (fpar != 0) {
@@ -861,9 +864,9 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
   g_sfxFileInfo[count].static_sample = 0;
   g_sfxFileInfo[count].index = -1;
   FUN_00534c90(g_sfxFileInfo, a, b);
-  memset(g_sfxClear, 0, 0xc8);
-  if (g_sfxFlag == 0) {
-    NuSoundUnk00535970(g_sfxClear, 100);
+  memset(((char *)SfxBits), 0, 0xc8);
+  if (g_unk00a28b4c == 0) {
+    NuSoundUnk00535970(((char *)SfxBits), 100);
   }
   NuSound3Update();
 }
@@ -874,9 +877,7 @@ sfx_file_info_s *SfxFileTable;
 // GLOBAL: LEGOBATMAN 0x0095d918
 extern char g_sfxConfigFilename[];
 // GLOBAL: LEGOBATMAN 0x00a0f8f0
-extern u16 g_globalSfxBits[];
-// GLOBAL: LEGOBATMAN 0x009e9468
-extern u16 SfxBits[];
+extern "C" u16 g_globalSfxBits[100];
 
 // FUNCTION: LEGOBATMAN 0x0055a3b0
 void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
@@ -900,7 +901,7 @@ void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
   }
   g_sfxEntIdx = 0;
   g_soundNameIndex = 0;
-  for (i = 0; i < SfxFileCount; ++i) {
+  for (i = 0; i < g_sfxFileCount; ++i) {
     g_sfxFileInfo[i] = SfxFileTable[i];
     g_sfxFileInfo[i].index = i;
     NuStrCpy(g_sfxFilenameSlots[i], g_sfxFileInfo[i].filename);
@@ -923,14 +924,14 @@ void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
       }
     }
   }
-  NuMemCpy(SfxBits, g_globalSfxBits, 200);
+  NuMemCpy(((u16 *)SfxBits), g_globalSfxBits, 200);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055a600
 void PauseGameAudio(i32 ignored) {
-  if (NOSOUND == 0) {
+  if (g_unk00a28b4c == 0) {
     NuSound3StopSFX();
     NuSound3SetSFXPitch(0);
   }
@@ -956,7 +957,7 @@ void SfxSetFileTable(SFX_FILE_INFO *records) {
   i32 index;
 
   SfxFileTable = records;
-  SfxFileCount = 0;
+  g_sfxFileCount = 0;
   if (records == NULL) {
     return;
   }
@@ -965,14 +966,14 @@ void SfxSetFileTable(SFX_FILE_INFO *records) {
   while (records[index].filename != NULL) {
     NuStrLen(records[index].filename);
     index++;
-    SfxFileCount++;
+    g_sfxFileCount++;
   }
 }
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055a710
 void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
-  if (NOSOUND == 0 && NOMUSIC == 0) {
+  if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
     NuSound3StopStereoStream(stream);
     NuSound3Update();
     NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track,
@@ -1000,7 +1001,7 @@ void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
 // FUNCTION: LEGOBATMAN 0x0055a6a0
 static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset,
                             i32 one_shot) {
-  if (NOSOUND == 0 && NOMUSIC == 0) {
+  if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
     NuSound3StopStereoStream(stream);
     NuSound3Update();
     NuSoundPlayStereoV(NUSOUND3_TAG_STREAM, stream, NUSOUND3_TAG_SAMPLE, track,
@@ -1027,8 +1028,7 @@ void Unk_0055a790(f32 value) { g_unk0095da7c = value; }
 
 // GLOBAL: LEGOBATMAN 0x0095d908
 f32 MusicVolume = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00a28b4c
-extern i32 g_unk00a28b4c;
+
 void NuSound3SetStreamVolume(int which, int vol);
 
 // from saga-pc gameapi/gameliball.cpp
@@ -1071,10 +1071,10 @@ void ResetPreSeek(void) {
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055a860
 void MusicPreSeek(i32 track) {
-  if (NOSOUND != 0 || NOMUSIC != 0 || track < 0) {
+  if (g_unk00a28b4c != 0 || NOMUSIC != 0 || track < 0) {
     return;
   }
-  if (track <= SfxFileCount - 1 &&
+  if (track <= g_sfxFileCount - 1 &&
       (Music.state == MUSIC_PLAYBACK_PLAYING ||
        Music.state == MUSIC_PLAYBACK_STOPPED) &&
       (Music.requested_track != track || Music.pause_requested != 0)) {
@@ -1091,7 +1091,7 @@ void MusicPreSeek(i32 track) {
       Music.seek_offset = 0.0f;
     }
   }
-  if (track <= SfxFileCount - 1 &&
+  if (track <= g_sfxFileCount - 1 &&
       (Music.state == MUSIC_PLAYBACK_DUAL_STREAM ||
        Music.state == MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP ||
        Music.state == MUSIC_PLAYBACK_DUAL_STREAM_PENDING) &&
@@ -1116,7 +1116,7 @@ void MusicPreSeek(i32 track) {
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055a9f0
 void MusicPreSeekNow(i32 track) {
-  if (track < 0 || track > SfxFileCount - 1) {
+  if (track < 0 || track > g_sfxFileCount - 1) {
     return;
   }
   Music.queued_track = (i16)track;
@@ -1137,7 +1137,7 @@ void MusicSeekOffset(i32 track, f32 seek_offset) {
   if (track < 0) {
     return;
   }
-  if (track <= SfxFileCount - 1 &&
+  if (track <= g_sfxFileCount - 1 &&
       (Music.state == MUSIC_PLAYBACK_DUAL_STREAM ||
        Music.state == MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP ||
        Music.state == MUSIC_PLAYBACK_DUAL_STREAM_PENDING)) {
@@ -1160,7 +1160,7 @@ void MusicSeekOffset(i32 track, f32 seek_offset) {
     }
     return;
   }
-  if (track <= SfxFileCount - 1) {
+  if (track <= g_sfxFileCount - 1) {
     Music.current_track = (i16)track;
     Music.queued_track = (i16)track;
     Music.requested_track = (i16)track;
@@ -1178,7 +1178,7 @@ void MusicSeekOffset(i32 track, f32 seek_offset) {
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055ac40
 void SoundStopMusic(void) {
-  if (NOSOUND == 0 && NOMUSIC == 0) {
+  if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
     NuSound3StopStereoStream(0);
     NuSound3StopStereoStream(1);
 
@@ -1221,7 +1221,7 @@ i32 PlayingCutMusic(void) {
     --*delay;
     return 0;
   }
-  if (NOSOUND != 0 || NOMUSIC != 0) {
+  if (g_unk00a28b4c != 0 || NOMUSIC != 0) {
     return 0;
   }
   return NuSoundGetStereoStreamStatus(1 - Music.primary_stream) != 2;
@@ -1278,7 +1278,7 @@ i32 PlayCutMusic(i32 track, i32 state, void *context) {
   if (g_unk00a28b4c != 0 || NOMUSIC != 0) {
     return 0;
   }
-  if (track >= 0 && track <= SfxFileCount - 1) {
+  if (track >= 0 && track <= g_sfxFileCount - 1) {
     Music.transition_frames = 0;
     Music.queued_track = (i16)track;
     (&Music.stream_ready)[1 - Music.primary_stream] = 6;
@@ -1340,7 +1340,7 @@ void NuSound3CancelCheckStereo(void);
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055af60
 void PauseGameMusic(void) {
-  if (NOMUSIC == 0 && NOSOUND == 0 && PCStereoChannel1B != -1 &&
+  if (NOMUSIC == 0 && g_unk00a28b4c == 0 && PCStereoChannel1B != -1 &&
       Music.state != MUSIC_PLAYBACK_DUAL_STREAM &&
       Music.state != MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP &&
       Music.state != MUSIC_PLAYBACK_DUAL_STREAM_PENDING) {
@@ -1364,7 +1364,7 @@ void PauseGameMusic(void) {
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055afe0
 void RestoreGameMusic(void) {
-  if ((NOMUSIC == 0 || NOSOUND == 0) && PCStereoChannel1B != -1) {
+  if ((NOMUSIC == 0 || g_unk00a28b4c == 0) && PCStereoChannel1B != -1) {
     if (Music.transition_frames <= 0x18) {
       Music.restore_requested = 1;
       return;
@@ -1410,7 +1410,7 @@ void StopAltGameMusic(void) {
 // FUNCTION: LEGOBATMAN 0x0055b1b0
 void PauseGameCut(void) {
   struct music_playback_s *music;
-  if (NOMUSIC != 0 || NOSOUND != 0 || PCStereoChannel1B == -1) {
+  if (NOMUSIC != 0 || g_unk00a28b4c != 0 || PCStereoChannel1B == -1) {
     return;
   }
 
@@ -1429,7 +1429,7 @@ void PauseGameCut(void) {
 void RestoreGameCut(void) {
   MUSICPLAYBACK *music = &Music;
 
-  if (NOMUSIC != 0 && NOSOUND != 0) {
+  if (NOMUSIC != 0 && g_unk00a28b4c != 0) {
     return;
   }
   if (PCStereoChannel1B == -1) {
@@ -1460,7 +1460,7 @@ void PlayMusic(i32 track, i32 mode) {
   if (g_unk00a28b4c != 0 || NOMUSIC != 0) {
     return;
   }
-  if (track < 0 || track > SfxFileCount - 1) {
+  if (track < 0 || track > g_sfxFileCount - 1) {
     Music.primary_stream = (i16)(1 - Music.primary_stream);
     Music.restore_requested = 0;
     Music.state =
@@ -1524,7 +1524,7 @@ void PlayMusic(i32 track, i32 mode) {
 void SwapMusic(i32 mode) {
   i32 previous_track;
   i32 track;
-  if (NOSOUND != 0 || NOMUSIC != 0) {
+  if (g_unk00a28b4c != 0 || NOMUSIC != 0) {
     return;
   }
   previous_track = Music.current_track;
@@ -1674,10 +1674,12 @@ i32 Unk_0055ba10(void) { return Music.state; }
 i32 Unk_0055ba20(void) { return 0; }
 
 // GLOBAL: LEGOBATMAN 0x02a1790c
-extern void(__stdcall *g_unk02a1790c)(void *);
+extern void(__stdcall *g_nuSoundSleepFn)(int);
 
 // FUNCTION: LEGOBATMAN 0x0055ba30
-static __declspec(noinline) void Unk_0055ba30(void *p) { g_unk02a1790c(p); }
+static __declspec(noinline) void Unk_0055ba30(void *p) {
+  (*(void(__stdcall * (*))(void *)) & g_nuSoundSleepFn)(p);
+}
 
 // Keeps Unk_0055ba30 alive and static until its caller is in this file.
 void Unk_InlineUser_0055ba30(void *p) { Unk_0055ba30(p); }
@@ -1728,7 +1730,8 @@ void FUN_0055bb40() {
 // FUNCTION: LEGOBATMAN 0x0055bb70
 void Unk_0055bb70(void) { g_unk00a28c74 = 0; }
 
-extern DEBRIS_INFO *g_debrisInfo_a28cbc;
+// GLOBAL: LEGOBATMAN 0x00a28cbc
+extern DEBRIS_INFO *effecttypes;
 
 struct Unk0055bb80Entry {
   char pad0[0x185];
@@ -1755,16 +1758,16 @@ void FUN_0055bbc0(i32 index) {
 
 // FUNCTION: LEGOBATMAN 0x0055bbe0
 void DebrisInfoLock(i32 index) {
-  if (g_debrisInfo_a28cbc[index].disabled != 0) {
+  if (effecttypes[index].disabled != 0) {
     do {
       Sleep(1);
-    } while (g_debrisInfo_a28cbc[index].disabled != 0);
+    } while (effecttypes[index].disabled != 0);
   }
-  g_debrisInfo_a28cbc[index].disabled = 1;
+  effecttypes[index].disabled = 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0055bc20
-void FUN_0055bc20(i32 index) { g_debrisInfo_a28cbc[index].disabled = 0; }
+void FUN_0055bc20(i32 index) { effecttypes[index].disabled = 0; }
 
 // FUNCTION: LEGOBATMAN 0x0055cc10
 void FUN_0055cc10(DEBRISKEY *key, DEBRIS_INFO *effect,
@@ -1995,7 +1998,8 @@ void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk,
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
 float NuRandFloatSeeded(unsigned int *seed);
-extern u32 debrisseed;
+// GLOBAL: LEGOBATMAN 0x0095dedc
+extern i32 debrisseed;
 extern void FUN_006eea60(DEBRIS_INFO *);
 
 // FUNCTION: LEGOBATMAN 0x0055bc40
@@ -2020,29 +2024,29 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
   NuVecScale(&displacement, &effect->emitter_velocity,
              time - key->emission_time);
 
-  random_position.x =
-      NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x -
-      effect->emitter_random_extent.x;
-  random_position.y =
-      NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y -
-      effect->emitter_random_extent.y;
-  random_position.z =
-      NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.z -
-      effect->emitter_random_extent.z;
+  random_position.x = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                          effect->emitter_random_extent.x -
+                      effect->emitter_random_extent.x;
+  random_position.y = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                          effect->emitter_random_extent.y -
+                      effect->emitter_random_extent.y;
+  random_position.z = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                          effect->emitter_random_extent.z -
+                      effect->emitter_random_extent.z;
   FUN_006928c0(&random_position, &random_position, &key->emitter_orientation);
   particle->position.x = random_position.x + displacement.x;
   particle->position.y = random_position.y + displacement.y;
   particle->position.z = random_position.z + displacement.z;
 
   random_position.x =
-      NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
+      NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->momentum_random_x -
       effect->momentum_random_x;
   random_position.y =
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x -
+      (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_x -
        effect->rotor_speed_x) +
       effect->momentum_base;
   random_position.z =
-      NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y -
+      NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_y -
       effect->rotor_speed_y;
   FUN_006928c0(&random_position, &random_position, &key->emitter_orientation);
   particle->momentum.x = random_position.x;
@@ -2099,11 +2103,11 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
   key->emission_epoch = time;
   particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
   i32 angle_y = static_cast<i32>(
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x -
+      (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_x -
        effect->rotor_speed_x) +
       effect->emitter_random_extent.y);
   i32 angle_z = static_cast<i32>(
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y -
+      (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_y -
        effect->rotor_speed_y) +
       effect->emitter_random_extent.z);
   NUVEC vector;
@@ -2120,10 +2124,10 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->position.x = vector.x;
   particle->position.y = vector.y;
   particle->position.z = vector.z;
-  vector.y =
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
-       effect->momentum_random_x) +
-      effect->momentum_base;
+  vector.y = (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                  effect->momentum_random_x -
+              effect->momentum_random_x) +
+             effect->momentum_base;
   vector.z = 0.0f;
   vector.x = 0.0f;
   NuVecRotateZ(&vector, &vector, angle_z);
@@ -2192,10 +2196,10 @@ DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->position.x = vector.x;
   particle->position.y = vector.y;
   particle->position.z = vector.z;
-  vector.y =
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
-       effect->momentum_random_x) +
-      effect->momentum_base;
+  vector.y = (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                  effect->momentum_random_x -
+              effect->momentum_random_x) +
+             effect->momentum_base;
   vector.z = 0.0f;
   vector.x = 0.0f;
   NuVecRotateZ(&vector, &vector, angle_z);
@@ -2263,14 +2267,14 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
   NuVecScale(&displacement, &effect->emitter_velocity,
              time - key->emission_time);
   NuVecAdd(&displacement, &displacement, &effect->emitter_random_extent);
-  i32 random_angle =
-      static_cast<i32>(NuRandFloatSeeded(&debrisseed) * 65536.0 - 32768.0);
+  i32 random_angle = static_cast<i32>(
+      NuRandFloatSeeded((u32 *)&debrisseed) * 65536.0 - 32768.0);
   f32 lower_sine =
       NuSinApprox(static_cast<i32>(displacement.z - effect->rotor_speed_y));
   f32 upper_sine =
       NuSinApprox(static_cast<i32>(effect->rotor_speed_y + displacement.z));
-  f32 sine =
-      NuRandFloatSeeded(&debrisseed) * (upper_sine - lower_sine) + lower_sine;
+  f32 sine = NuRandFloatSeeded((u32 *)&debrisseed) * (upper_sine - lower_sine) +
+             lower_sine;
   i32 angle_z = static_cast<i16>(NuASin(sine));
   i32 angle_y = static_cast<i32>(displacement.y) +
                 static_cast<i32>(static_cast<f32>(random_angle) *
@@ -2285,10 +2289,10 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->position.x = vector.x;
   particle->position.y = vector.y;
   particle->position.z = vector.z;
-  vector.x =
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
-       effect->momentum_random_x) +
-      effect->momentum_base;
+  vector.x = (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                  effect->momentum_random_x -
+              effect->momentum_random_x) +
+             effect->momentum_base;
   vector.z = 0.0f;
   vector.y = 0.0f;
   NuVecRotateZ(&vector, &vector, angle_z);
@@ -2339,11 +2343,11 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
   NUVEC vector;
   i32 angle_y = static_cast<i32>(
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x -
+      (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_x -
        effect->rotor_speed_x) +
       effect->emitter_random_extent.y);
   i32 angle_z = static_cast<i32>(
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y -
+      (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_y -
        effect->rotor_speed_y) +
       effect->emitter_random_extent.z);
   if (effect->scale_in_time != 0.0f &&
@@ -2368,10 +2372,10 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->position.x = vector.x;
   particle->position.y = vector.y;
   particle->position.z = vector.z;
-  vector.y =
-      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
-       effect->momentum_random_x) +
-      effect->momentum_base;
+  vector.y = (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                  effect->momentum_random_x -
+              effect->momentum_random_x) +
+             effect->momentum_base;
   vector.z = 0.0f;
   vector.x = 0.0f;
   NuVecRotateZ(&vector, &vector, angle_z);
@@ -2897,8 +2901,6 @@ void DebrisReflectionOrientation(i32 handle, i16 x, i16 y, f32 plane,
 
 float NuRandFloatSeeded(unsigned int *seed);
 
-extern u32 debrisseed;
-
 extern struct debris_info_s **debtab;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2947,7 +2949,7 @@ void DebrisStartOffsetEx(DEBRISKEY *key, f32 offset) {
     key->emission_time = now;
   }
   key->emission_end_time =
-      NuRandFloatSeeded(&debrisseed) * effect->emission_period_random +
+      NuRandFloatSeeded((u32 *)&debrisseed) * effect->emission_period_random +
       (effect->emission_period + key->emission_time);
   key->previous_emission_time = -10.0f;
 }
@@ -3534,6 +3536,7 @@ void DebrisProcessTimeSlip(void) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00a28c88
 extern i32 globalframes;
 
 // from saga-pc gameapi/gameliball.cpp

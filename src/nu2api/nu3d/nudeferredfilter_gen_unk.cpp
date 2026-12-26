@@ -193,7 +193,7 @@ struct CD3DCoreView {
 };
 
 // GLOBAL: LEGOBATMAN 0x0094e324
-extern char g_unk0094e324;
+extern u8 PCDeviceStateCacheEnabled;
 // GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 // GLOBAL: LEGOBATMAN 0x009d08d0
@@ -207,13 +207,13 @@ extern Unk006fe540Shaders *g_unk029f3e88;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
 // GLOBAL: LEGOBATMAN 0x00b09808
-extern i32 g_unk00b09808[][2];
+extern i32 PCDeviceSamplerInvalidation[][2];
 
 static void Unk_BindSampled(PCEffectTexView *tex, u32 stage) {
   if (tex != 0) {
     u32 *s = PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)tex);
-    if (g_unk00b09808[stage][0] != (i32)s[0] ||
-        g_unk00b09808[stage][1] != (i32)s[1]) {
+    if (PCDeviceSamplerInvalidation[stage][0] != (i32)s[0] ||
+        PCDeviceSamplerInvalidation[stage][1] != (i32)s[1]) {
       PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(
                                            (UnkGraphicsRenderTexture *)tex));
     }
@@ -488,7 +488,7 @@ void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  if (g_unk0094e324 == 0 || g_unk009d6b64 != 1) {
+  if (PCDeviceStateCacheEnabled == 0 || g_unk009d6b64 != 1) {
     PCDeviceSetRenderState(0xce, 0);
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(0xab, 1);

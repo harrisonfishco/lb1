@@ -1475,7 +1475,7 @@ void TerrSetPlatScanDist(f32 dist) { TerrPlatScanDist = dist; }
 // GLOBAL: LEGOBATMAN 0x009e8950
 i32 cntrots;
 // GLOBAL: LEGOBATMAN 0x029f3d20
-NUMTX CameraMtx;
+NUMTX global_camera;
 
 static f32 NuFabsX(f32 f) {
   f32 rv;
@@ -1517,66 +1517,66 @@ void TerrainPlatformNewUpdate(void) {
   if (CurTerr == NULL) {
     return;
   }
-  min_x = -TerrPlatScanDist * CameraMtx.m00 * 0.25 -
-          CameraMtx.m20 * TerrPlatScanDist * 0.25;
-  max_x = -TerrPlatScanDist * CameraMtx.m00 * 0.25 -
-          CameraMtx.m20 * TerrPlatScanDist * 0.25;
-  min_z = -TerrPlatScanDist * CameraMtx.m02 * 0.25 -
-          CameraMtx.m22 * TerrPlatScanDist * 0.25;
-  max_z = -TerrPlatScanDist * CameraMtx.m02 * 0.25 -
-          CameraMtx.m22 * TerrPlatScanDist * 0.25;
-  x = CameraMtx.m20 * TerrPlatScanDist -
-      CameraMtx.m00 * TerrPlatScanDist * (f64)0.35f;
+  min_x = -TerrPlatScanDist * global_camera.m00 * 0.25 -
+          global_camera.m20 * TerrPlatScanDist * 0.25;
+  max_x = -TerrPlatScanDist * global_camera.m00 * 0.25 -
+          global_camera.m20 * TerrPlatScanDist * 0.25;
+  min_z = -TerrPlatScanDist * global_camera.m02 * 0.25 -
+          global_camera.m22 * TerrPlatScanDist * 0.25;
+  max_z = -TerrPlatScanDist * global_camera.m02 * 0.25 -
+          global_camera.m22 * TerrPlatScanDist * 0.25;
+  x = global_camera.m20 * TerrPlatScanDist -
+      global_camera.m00 * TerrPlatScanDist * (f64)0.35f;
   if (x < min_x) {
     min_x = x;
   }
   if (max_x < x) {
     max_x = x;
   }
-  x = CameraMtx.m22 * TerrPlatScanDist -
-      CameraMtx.m02 * TerrPlatScanDist * (f64)0.35f;
+  x = global_camera.m22 * TerrPlatScanDist -
+      global_camera.m02 * TerrPlatScanDist * (f64)0.35f;
   if (x < min_z) {
     min_z = x;
   }
   if (max_z < x) {
     max_z = x;
   }
-  x = CameraMtx.m20 * TerrPlatScanDist +
-      CameraMtx.m00 * TerrPlatScanDist * (f64)0.35f;
+  x = global_camera.m20 * TerrPlatScanDist +
+      global_camera.m00 * TerrPlatScanDist * (f64)0.35f;
   if (x < min_x) {
     min_x = x;
   }
   if (max_x < x) {
     max_x = x;
   }
-  x = CameraMtx.m22 * TerrPlatScanDist +
-      CameraMtx.m02 * TerrPlatScanDist * (f64)0.35f;
+  x = global_camera.m22 * TerrPlatScanDist +
+      global_camera.m02 * TerrPlatScanDist * (f64)0.35f;
   if (x < min_z) {
     min_z = x;
   }
   if (max_z < x) {
     max_z = x;
   }
-  x = CameraMtx.m00 * TerrPlatScanDist * 0.25 -
-      CameraMtx.m20 * TerrPlatScanDist * 0.25;
+  x = global_camera.m00 * TerrPlatScanDist * 0.25 -
+      global_camera.m20 * TerrPlatScanDist * 0.25;
   if (x < min_x) {
     min_x = x;
   }
   if (max_x < x) {
     max_x = x;
   }
-  x = CameraMtx.m02 * TerrPlatScanDist * 0.25 -
-      CameraMtx.m22 * TerrPlatScanDist * 0.25;
+  x = global_camera.m02 * TerrPlatScanDist * 0.25 -
+      global_camera.m22 * TerrPlatScanDist * 0.25;
   if (x < min_z) {
     min_z = x;
   }
   if (max_z < x) {
     max_z = x;
   }
-  min_x += CameraMtx.m30 - 1.0f;
-  max_x += CameraMtx.m30 + 1.0f;
-  min_z += CameraMtx.m32 - 1.0f;
-  max_z += CameraMtx.m32 + 1.0f;
+  min_x += global_camera.m30 - 1.0f;
+  max_x += global_camera.m30 + 1.0f;
+  min_z += global_camera.m32 - 1.0f;
+  max_z += global_camera.m32 + 1.0f;
   CurTerr->platform_query_min_x = min_x;
   CurTerr->platform_query_max_x = max_x;
   CurTerr->platform_query_min_z = min_z;
@@ -9697,9 +9697,9 @@ void TerrShowCamTerr(void) {
   query->collision_radius = 0.1f;
   query->inverse_collision_radius = 10.0f;
   query->collision_radius_sq = 0.1f * 0.1f;
-  query->start_position.x = query->position.x = CameraMtx.m30 - 2.0;
-  query->start_position.y = query->position.y = CameraMtx.m31 - 2.0;
-  query->start_position.z = query->position.z = CameraMtx.m32 - 2.0;
+  query->start_position.x = query->position.x = global_camera.m30 - 2.0;
+  query->start_position.y = query->position.y = global_camera.m31 - 2.0;
+  query->start_position.z = query->position.z = global_camera.m32 - 2.0;
   query->start_movement.x = query->movement.x = 4.0f;
   query->start_movement.y = query->movement.y = 4.0f;
   query->start_movement.z = query->movement.z = 4.0f;
@@ -10175,10 +10175,12 @@ typedef struct SOUND_REGISTRY {
 i32 GetSfxId(const char *name);
 
 // GLOBAL: LEGOBATMAN 0x00969630
-extern f32 g_unk00969630[16];
+extern struct numtx_s vumtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x00579690
-static void Unk_00579690(f32 *dst) { NuMtxCopyInline(dst, g_unk00969630); }
+static void Unk_00579690(f32 *dst) {
+  NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
+}
 
 // Keeps Unk_00579690 alive until its callers are in this file.
 void Unk_InlineUser_00579690(f32 *dst) { Unk_00579690(dst); }
@@ -10205,8 +10207,9 @@ typedef struct TerrSndGroup8 {
   i32 pad4;
 } TerrSndGroup8;
 extern TerrSndInfo40 *g_soundInfo;
-extern TerrSndGroup8 g_groups[];
-extern i16 g_groupBuffer[];
+extern TerrSndGroup8 NuSound3Groups[];
+// GLOBAL: LEGOBATMAN 0x009e8a08
+extern i16 NuSound3GroupSampleIds[512];
 
 // FUNCTION: LEGOBATMAN 0x005796f0
 void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
@@ -10227,9 +10230,9 @@ void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
       cb(id);
       g = g_soundInfo[id].group;
       if (g != -1) {
-        n = g_groups[g].count;
+        n = NuSound3Groups[g].count;
         for (i = 0; i < n; i++) {
-          cb(g_groupBuffer[g_groups[g].start + i]);
+          cb(NuSound3GroupSampleIds[NuSound3Groups[g].start + i]);
         }
       }
     }
@@ -10253,8 +10256,8 @@ void TerrainForSoundId(i32 id, void (*cb)(i32)) {
   if (g == -1) {
     return;
   }
-  n = g_groups[g].count;
+  n = NuSound3Groups[g].count;
   for (i = 0; i < n; i++) {
-    cb(g_groupBuffer[g_groups[g].start + i]);
+    cb(NuSound3GroupSampleIds[NuSound3Groups[g].start + i]);
   }
 }

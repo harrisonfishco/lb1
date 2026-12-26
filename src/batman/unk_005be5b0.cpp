@@ -616,11 +616,12 @@ extern i32 g_unk009604f4;
 // GLOBAL: LEGOBATMAN 0x009604f8
 extern i32 g_unk009604f8;
 // GLOBAL: LEGOBATMAN 0x009618d0
-extern i16 LEGOACT_FALL;
+extern i16 g_unk009618d0;
 // GLOBAL: LEGOBATMAN 0x00961a88
 extern i16 g_unk00961a88;
+struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623cc
-extern u32 ClimbTypes[][7];
+extern ClimbType_s ClimbTypes[32];
 // GLOBAL: LEGOBATMAN 0x00aa0560
 extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00aa055c
@@ -743,7 +744,7 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
       (object->character_data->game_character->flags14c & 0x2000) != 0 &&
       !vehicle) {
     if (object->surface >= 0 && object->surface < 0x20 &&
-        (ClimbTypes[object->surface][0] & 0x200) != 0)
+        (((u32(*)[7])ClimbTypes)[object->surface][0] & 0x200) != 0)
       surface_slide = 1;
     else if (g_unk009604f8 != -1 && object->character_context == g_unk009604f8)
       surface_slide = 1;
@@ -790,7 +791,7 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
        object->character_context == g_unk009604f0 ||
        object->character_context == g_unk009604f4) &&
       (g_unk00961a88 == -1 || object->context_animation != g_unk00961a88) &&
-      (LEGOACT_FALL == -1 || object->context_animation != LEGOACT_FALL) &&
+      (g_unk009618d0 == -1 || object->context_animation != g_unk009618d0) &&
       object->techno != NULL) {
     if ((object->techno->b5e & 4) != 0)
       magnet = 1;
@@ -855,7 +856,8 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
       if (magnet) {
         if ((g_unk00961a88 != -1 &&
              object->context_animation == g_unk00961a88) ||
-            (LEGOACT_FALL != -1 && object->context_animation == LEGOACT_FALL)) {
+            (g_unk009618d0 != -1 &&
+             object->context_animation == g_unk009618d0)) {
           object->pitch_angle = 0;
           object->roll_angle = 0;
         } else {
@@ -889,7 +891,8 @@ void GameObjectRotation(RotationObject *object, i32 mode) {
       if (magnet) {
         if ((g_unk00961a88 != -1 &&
              object->context_animation == g_unk00961a88) ||
-            (LEGOACT_FALL != -1 && object->context_animation == LEGOACT_FALL)) {
+            (g_unk009618d0 != -1 &&
+             object->context_animation == g_unk009618d0)) {
           object->pitch_angle = target_x = 0;
           object->roll_angle = target_z = 0;
         } else {
@@ -1298,8 +1301,9 @@ struct CHARACTERDATA_s {
   u8 pad10[0x48 - 0x10];
 };
 
+struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA_s *CDataList;
+extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
@@ -1363,19 +1367,22 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
     }
   }
   if (use_file_name && buffer != NULL) {
-    if (CDataList[model].name_id < 0 ||
-        CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
-        TTab[CDataList[model].name_id] == NULL ||
-        (g_unk00a9581c != NULL && CDataList[model].name_id == *g_unk00a9581c)) {
-      NuStrCpy(buffer, CDataList[model].file);
+    if (((CHARACTERDATA_s *)CDataList)[model].name_id < 0 ||
+        ((CHARACTERDATA_s *)CDataList)[model].name_id >=
+            Text_GetMaxOverallStrings() ||
+        TTab[((CHARACTERDATA_s *)CDataList)[model].name_id] == NULL ||
+        (g_unk00a9581c != NULL &&
+         ((CHARACTERDATA_s *)CDataList)[model].name_id == *g_unk00a9581c)) {
+      NuStrCpy(buffer, ((CHARACTERDATA_s *)CDataList)[model].file);
       return buffer;
     }
   }
-  if (CDataList[model].name_id < 0 ||
-      CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
-      TTab[CDataList[model].name_id] == NULL)
+  if (((CHARACTERDATA_s *)CDataList)[model].name_id < 0 ||
+      ((CHARACTERDATA_s *)CDataList)[model].name_id >=
+          Text_GetMaxOverallStrings() ||
+      TTab[((CHARACTERDATA_s *)CDataList)[model].name_id] == NULL)
     return txt_UNKNOWN;
-  i32 name_id = CDataList[model].name_id;
+  i32 name_id = ((CHARACTERDATA_s *)CDataList)[model].name_id;
   if (object != NULL && buffer != NULL && object->p1144 != NULL &&
       object->p1144->i14 != 0 && object->p1144->p10 != NULL &&
       *object->p1144->p10 > 0 && TTab[*object->p1144->p10] != NULL) {

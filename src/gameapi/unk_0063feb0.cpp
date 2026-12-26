@@ -42,7 +42,9 @@ struct GCDataView_s {
   char pad1ca[0x240 - 0x1ca];
 };
 static CollectEntry_s *g_unk00ad0bf4;
-extern GCDataView_s *GCDataList;
+struct GAMECHARACTERDATA_s;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GAMECHARACTERDATA_s *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x0063ff70
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
@@ -57,7 +59,7 @@ i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
   }
   if (!g_unk00ad0bf4)
     return -1;
-  return GCDataList[id].s1c8;
+  return ((GCDataView_s *)GCDataList)[id].s1c8;
 }
 
 struct CollectCfg_s {
@@ -212,7 +214,7 @@ void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
   c->count_y = n;
   c->w14 = n;
   for (i = 0; i < c->count_y; i++) {
-    GCDataList[c->list[i].id].s1c8 = (u16)i;
+    ((GCDataView_s *)GCDataList)[c->list[i].id].s1c8 = (u16)i;
   }
 }
 
@@ -231,7 +233,9 @@ struct CDATA48_s {
   u8 pad8[0x48 - 8];
 };
 extern APICHARSYS_s *apicharsys;
-extern CDATA48_s *CDataList;
+struct CHARACTERDATA;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern CHARACTERDATA *CDataList;
 extern i32 CHARCOUNT;
 
 struct UnkCollection4f7920 {
@@ -273,14 +277,15 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
           (((COLLECTID *)g_unk00ad0bf4)[i].can_buy & 2) == 0) {
         continue;
       }
-      if (game_mask != 0 && (GCDataList[id].f13c & game_mask) != game_mask) {
+      if (game_mask != 0 &&
+          (((GCDataView_s *)GCDataList)[id].f13c & game_mask) != game_mask) {
         continue;
       }
       if (check != 0 && check(id) == 0) {
         continue;
       }
-      if (model_mask != 0 &&
-          (CDataList[id].model_flags & model_mask) != model_mask) {
+      if (model_mask != 0 && (((CDATA48_s *)CDataList)[id].model_flags &
+                              model_mask) != model_mask) {
         continue;
       }
       collection->list[collection->count] = ((COLLECTID *)g_unk00ad0bf4)[i];
@@ -295,11 +300,12 @@ void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
           (apicharsys->char_data[i].model_flags & excluded_mask) != 0) {
         continue;
       }
-      if (game_mask != 0 && (GCDataList[i].f13c & game_mask) != game_mask) {
+      if (game_mask != 0 &&
+          (((GCDataView_s *)GCDataList)[i].f13c & game_mask) != game_mask) {
         continue;
       }
-      if (model_mask != 0 &&
-          (CDataList[i].model_flags & model_mask) != model_mask) {
+      if (model_mask != 0 && (((CDATA48_s *)CDataList)[i].model_flags &
+                              model_mask) != model_mask) {
         continue;
       }
       memset(&collection->list[collection->count], 0, sizeof(COLLECTID));
@@ -341,8 +347,11 @@ extern i32 AllMiniKitsDone(char *p, u32 mask);
 extern i32 Game_100PercentComplete(void);
 // GLOBAL: LEGOBATMAN 0x00aca594
 extern AREASAVE_s *Game_AreaSave;
-extern CompletionView *Game_CompletionSave;
-extern i32 g_unk00ab096c;
+struct STATUSCOLLECT_s;
+// GLOBAL: LEGOBATMAN 0x00ab08ac
+extern STATUSCOLLECT_s *Game_CompletionSave;
+struct SUPERCOUNTER;
+extern SUPERCOUNTER *g_unk00ab096c;
 extern Rec6 *g_unk00ab09b0;
 extern i32 g_unk00ab09b4;
 
@@ -400,10 +409,10 @@ static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
     }
     return 1;
   case 10:
-    if (Game_CompletionSave == 0) {
+    if ((CompletionView *)Game_CompletionSave == 0) {
       return 0;
     }
-    if ((u16)Game_CompletionSave->b2 < e->gold_bricks) {
+    if ((u16)((CompletionView *)Game_CompletionSave)->b2 < e->gold_bricks) {
       return 0;
     }
     return 1;
@@ -434,14 +443,14 @@ i32 AreaFromMiniKitID(i32 minikitId);
 static inline i32 Unk_InList(i32 id) {
   if (id == -1 || g_unk00ad0bf4 == 0)
     return -1;
-  return GCDataList[id].s1c8;
+  return ((GCDataView_s *)GCDataList)[id].s1c8;
 }
 
 // FUNCTION: LEGOBATMAN 0x006408d0
 i32 Collection_Got(i32 id) {
   i32 result;
   i32 area;
-  if ((CDataList[id].model_flags & 0x4000000) &&
+  if ((((CDATA48_s *)CDataList)[id].model_flags & 0x4000000) &&
       (area = AreaFromMiniKitID(id)) != -1) {
     if (Game_AreaSave == 0 || Game_AreaSave[area].minikit_complete == 0)
       return 0;
@@ -463,9 +472,11 @@ i32 FUN_00640950(i32 a, u32 mask) {
   }
   for (i32 i = 0; i < g_unk00ad0bf0; i++) {
     i32 id = *(i16 *)((char *)g_unk00ad0bf4 + i * 0x1c);
-    if (a == -1 || *((i8 *)GCDataList + id * 0x240 + 0x22b) == a) {
+    if (a == -1 ||
+        *((i8 *)(GCDataView_s *)GCDataList + id * 0x240 + 0x22b) == a) {
       if (mask == 0 ||
-          (*(u32 *)((char *)CDataList + id * 0x48 + 4) & mask) == mask) {
+          (*(u32 *)((char *)(CDATA48_s *)CDataList + id * 0x48 + 4) & mask) ==
+              mask) {
         if (Collection_Got(id) != 0) {
           return 1;
         }
@@ -520,7 +531,8 @@ i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, i32 *first,
   }
   for (i32 i = 0; i < list->count; i++) {
     i32 id = *(i16 *)(list->entries + i * 0x1c);
-    if ((*(u32 *)((char *)CDataList + id * 0x48 + 4) & mask) == value &&
+    if ((*(u32 *)((char *)(CDATA48_s *)CDataList + id * 0x48 + 4) & mask) ==
+            value &&
         Collection_Got(id) != 0) {
       if (out != NULL) {
         out[n] = (i16)id;
@@ -564,19 +576,21 @@ extern i32 g_unk009631b0; // blue frame
 // GLOBAL: LEGOBATMAN 0x00a95ff8
 extern f32 g_unk00a95ff8;
 // GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 g_unk00a97d70; // fade
+extern f32 FadeSysFade; // fade
+struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
-extern char *g_unk00ab0578;
+extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00ad0bfc
 i32 g_unk00ad0bfc;
 // GLOBAL: LEGOBATMAN 0x00ad0c00
-extern void (*g_unk00ad0c00)(i16 *ids);
+extern void *g_unk00ad0c00;
 
 struct PC_DEVICE_BACKEND {
   f32 GetActiveAspect();
 };
+struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
-extern PC_DEVICE_BACKEND g_unk009d08d0;
+extern CD3DCoreGrab g_d3dCoreGrab;
 
 struct Unk00640b80Collection {
   COLLECTID *list;
@@ -604,7 +618,7 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
   f32 size = g_unk00965960 * scale;
   i32 saved = g_unk00ad0bfc;
   g_unk00ad0bfc = 0;
-  if (collection->list == 0 || g_unk00a97d70 > 0.0f) {
+  if (collection->list == 0 || FadeSysFade > 0.0f) {
     return;
   }
   const i32 count = collection->count;
@@ -614,8 +628,9 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
   }
   const i32 rows = DivCeil(count, columns);
   const i32 layout_rows = DivCeil(collection->layout_count, columns);
-  if (g_unk00ab0578 != 0 && g_unk00ab0578[0xc] != 0) {
-    dx = (f32)(1.3333333730697632 / g_unk009d08d0.GetActiveAspect() * dx);
+  if ((char *)Game_OptionsSave != 0 && ((char *)Game_OptionsSave)[0xc] != 0) {
+    dx = (f32)(1.3333333730697632 /
+               (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetActiveAspect() * dx);
     size = (f32)(size * .875);
   }
   i32 found = 0;
@@ -623,9 +638,9 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
   i32 selected_y[2];
   selected_x[0] = selected_x[1] = -1;
   selected_y[0] = selected_y[1] = -1;
-  if (models != 0 && g_unk00ad0c00 != 0) {
+  if (models != 0 && (*(void (*(*))(i16 *ids))&g_unk00ad0c00) != 0) {
     i16 ids[2] = {-1, -1};
-    g_unk00ad0c00(ids);
+    (*(void (*(*))(i16 *ids))&g_unk00ad0c00)(ids);
     if (ids[0] != -1 || ids[1] != -1) {
       for (i32 row = 0; row < rows; ++row) {
         for (i32 col = 0; col < columns; ++col) {

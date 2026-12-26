@@ -635,22 +635,28 @@ struct Unk703f10Obj {
   void *f20c;
 };
 extern Unk703f10Obj *g_adf710;
-extern f32 g_adf700, g_adf704, g_adf708;
+// GLOBAL: LEGOBATMAN 0x00adf700
+extern f32 g_unkadf700;
+// GLOBAL: LEGOBATMAN 0x00adf704
+extern f32 g_unkadf704;
+// GLOBAL: LEGOBATMAN 0x00adf708
+extern f32 g_unkadf708;
 extern nuvec_s PCGlobalLightingState;
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
-extern nuvec_s g_29f1b4c[6];
+// GLOBAL: LEGOBATMAN 0x029f1b4c
+extern nuvec_s g_credits_v[6];
 void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
                   nuvec_s *a4, nuvec_s *a5);
 // Stand-in for 0x006fd220 (lives in numainfilter_gen_unk.cpp): gives
 // FUN_00703f10 its register convention.
 static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1,
                               nuvec_s *a4, nuvec_s *a2, nuvec_s *a5) {
-  g_29f1b4c[0] = *a0;
-  g_29f1b4c[1] = *a1;
-  g_29f1b4c[2] = *a2;
-  g_29f1b4c[3] = *a3;
-  g_29f1b4c[4] = *a4;
-  g_29f1b4c[5] = *a5;
+  g_credits_v[0] = *a0;
+  g_credits_v[1] = *a1;
+  g_credits_v[2] = *a2;
+  g_credits_v[3] = *a3;
+  g_credits_v[4] = *a4;
+  g_credits_v[5] = *a5;
   FUN_006eaf90(a0, a1, a2, a3, a4, a5);
 }
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
@@ -839,9 +845,9 @@ void FUN_00703f10(char *a) {
   if (g_adf710 != 0 && g_adf710->f20c != 0) {
     nuvec_s v[7];
     FUN_00703d20(g_adf710->f20c, (nuvec_s *)(a + 0x30), &v[4], &v[1]);
-    v[0].x = g_adf700;
-    v[0].y = g_adf704;
-    v[0].z = g_adf708;
+    v[0].x = g_unkadf700;
+    v[0].y = g_unkadf704;
+    v[0].z = g_unkadf708;
     SetGlobalsAndCall(&v[1], &v[4], &v[2], &v[5], &v[3], &v[6]);
     PCGlobalLightingState = v[0];
     NuRndrSetAmbientLightPS(&v[0]);
@@ -871,8 +877,8 @@ void FUN_00703fc0(char *a, nuvec_s *out) {
       z += p[2].z;
       out->z = z * (f64)0.33333f;
     }
-    out->x += g_adf700;
-    out->y += g_adf704;
-    out->z += g_adf708;
+    out->x += g_unkadf700;
+    out->y += g_unkadf704;
+    out->z += g_unkadf708;
   }
 }

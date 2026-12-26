@@ -215,7 +215,9 @@ struct List00632480 {
   char pad4[2];
   i16 count;
 };
-extern CharSys00632480 *apicharsys;
+struct APICHARSYS_s;
+// GLOBAL: LEGOBATMAN 0x00a94740
+extern APICHARSYS_s *apicharsys;
 extern f32 FRAMETIME;
 extern i32 HIGHGAMEOBJECT;
 struct GameObject_s;
@@ -243,14 +245,16 @@ void RailSys_Update(List00632480 *list, f32 blend) {
             e->flags = flags & ~4;
           } else {
             i32 c = e->chr;
-            u16 m = apicharsys->map[c];
+            u16 m = ((CharSys00632480 *)apicharsys)->map[c];
             if (m != 0xffff) {
               UpdateMiniAnimPacket(
-                  (CHARACTERMODEL_s *)(apicharsys->models + (i16)m * 0x6c),
+                  (CHARACTERMODEL_s *)(((CharSys00632480 *)apicharsys)->models +
+                                       (i16)m * 0x6c),
                   (MINIANIMPACKET_s *)e->pk1, FRAMETIME * 30.0, 1.0f, blend);
               UpdateMiniAnimPacket(
-                  (CHARACTERMODEL_s *)(apicharsys->models +
-                                       (i16)apicharsys->map[c] * 0x6c),
+                  (CHARACTERMODEL_s
+                       *)(((CharSys00632480 *)apicharsys)->models +
+                          (i16)((CharSys00632480 *)apicharsys)->map[c] * 0x6c),
                   (MINIANIMPACKET_s *)e->pk2, FRAMETIME * 30.0, 1.0f, blend);
             }
           }
@@ -430,7 +434,7 @@ f32 g_unk009651f0 = 1.5f;
 // GLOBAL: LEGOBATMAN 0x009652b0
 f32 g_unk009652b0 = 40.0f;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern char *g_unk00ab3960;
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 struct GameObject_s;
@@ -513,7 +517,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
         } else if (*(u8 *)((char *)object + 0x24c) != 0xff) {
           nuvec_s d;
           NuVecDist((nuvec_s *)((char *)object + 0x80),
-                    (nuvec_s *)(g_unk00ab3960 + 0x80), &d);
+                    (nuvec_s *)((char *)Player[0] + 0x80), &d);
           NuVecRotateY(&d, &d, *(u16 *)((char *)object + 0x246));
           step = g_unk009651e4 * FRAMETIME;
           sys->entries[idx].g = SeekLinearF(sys->entries[idx].g, 0.0f, step);
@@ -530,7 +534,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
         } else {
           nuvec_s d;
           NuVecDist((nuvec_s *)((char *)object + 0x80),
-                    (nuvec_s *)(g_unk00ab3960 + 0x80), &d);
+                    (nuvec_s *)((char *)Player[0] + 0x80), &d);
           NuVecRotateY(&d, &d, *(u16 *)((char *)object + 0x246));
           if (d.z < 0.0f) {
             step = g_unk009651e4 * FRAMETIME;

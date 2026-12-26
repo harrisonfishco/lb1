@@ -153,7 +153,7 @@ struct WORLDINFO_s;
 char *Text_GetLanguagePath(i32 language);
 void Unk_006511f0(char *line);
 // GLOBAL: LEGOBATMAN 0x0095eb8c
-extern i32 g_unk0095eb8c; // language
+extern i32 Text_Language; // language
 // GLOBAL: LEGOBATMAN 0x00ad1a58
 CreditsEntry *g_unk00ad1a58; // CreditList
 // GLOBAL: LEGOBATMAN 0x00ad1a5c
@@ -188,25 +188,25 @@ static __forceinline i32 CreditsCheckCondition(NUFPAR *parser) {
     return 2;
   }
   if (NuStrICmp(parser->word_buf, "english_only") == 0) {
-    return g_unk0095eb8c == 2 ? 1 : 2;
+    return Text_Language == 2 ? 1 : 2;
   }
   if (NuStrICmp(parser->word_buf, "american_only") == 0) {
-    return g_unk0095eb8c == 3 ? 1 : 2;
+    return Text_Language == 3 ? 1 : 2;
   }
   if (NuStrICmp(parser->word_buf, "french_only") == 0) {
-    return g_unk0095eb8c == 5 ? 1 : 2;
+    return Text_Language == 5 ? 1 : 2;
   }
   if (NuStrICmp(parser->word_buf, "german_only") == 0) {
-    return g_unk0095eb8c == 4 ? 1 : 2;
+    return Text_Language == 4 ? 1 : 2;
   }
   if (NuStrICmp(parser->word_buf, "italian_only") == 0) {
-    return g_unk0095eb8c == 7 ? 1 : 2;
+    return Text_Language == 7 ? 1 : 2;
   }
   if (NuStrICmp(parser->word_buf, "spanish_only") == 0) {
-    return g_unk0095eb8c == 6 ? 1 : 2;
+    return Text_Language == 6 ? 1 : 2;
   }
   if (NuStrICmp(parser->word_buf, "danish_only") == 0) {
-    return g_unk0095eb8c == 10 ? 1 : 2;
+    return Text_Language == 10 ? 1 : 2;
   }
   return 0;
 }
@@ -231,7 +231,7 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
     CreditsTypes[i].colour[3] = CreditsTypes[i].default_colour[3];
   }
   NuStrCpy(filename, "stuff\\text\\");
-  NuStrCat(filename, Text_GetLanguagePath(g_unk0095eb8c));
+  NuStrCat(filename, Text_GetLanguagePath(Text_Language));
   NuStrCat(filename, "_credits.txt");
   g_unk00ad1a58 = (CreditsEntry *)GameBufferAlloc(buffer, end, 24000);
   credit = g_unk00ad1a58;
@@ -385,7 +385,9 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-extern void *Game_CompletionSave;
+struct STATUSCOLLECT_s;
+// GLOBAL: LEGOBATMAN 0x00ab08ac
+extern STATUSCOLLECT_s *Game_CompletionSave;
 extern i32 COMPLETIONPOINTS;
 
 // FUNCTION: LEGOBATMAN 0x00651cd0
@@ -457,14 +459,15 @@ struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
+struct LEVELDATA;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA_s *g_unk00aca89c; // NewLData
+extern LEVELDATA *NewLData; // NewLData
 // GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
 // GLOBAL: LEGOBATMAN 0x00acb6e0
 extern LEVELDATA_s *g_unk00acb6e0;
 // GLOBAL: LEGOBATMAN 0x00a97d6c
-extern FadeSystem g_unk00a97d6c;
+extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x0095f750
 extern i32 g_unk0095f750; // skip buttons
 
@@ -512,13 +515,13 @@ void Credits_UpdateMenu(MENU_s *menu) {
       if (CreditsTime >= 1.1f) {
         FADETYPE fade_type;
         if (g_unk00acb6e0 != NULL) {
-          g_unk00aca89c = g_unk00acb6e0;
+          (*(LEVELDATA_s **)&NewLData) = g_unk00acb6e0;
           g_unk00acb6e0 = NULL;
         } else {
-          g_unk00aca89c = BatcaveLevelE;
+          (*(LEVELDATA_s **)&NewLData) = BatcaveLevelE;
         }
         fade_type.type = 3;
-        g_unk00a97d6c.SetFade(fade_type, 0);
+        FadeSys.SetFade(fade_type, 0);
       }
       progress = 1.0f - CreditsTime;
       if (progress < 0.0f) {
@@ -528,7 +531,7 @@ void Credits_UpdateMenu(MENU_s *menu) {
     }
     CreditsAlpha = NuSinApprox((i32)(progress * 16384.0));
   } else {
-    if (g_unk00a97d6c.fade == 0.0f) {
+    if (FadeSys.fade == 0.0f) {
       CreditsTime += FRAMETIME;
     }
     if (CreditsFinishedTime > 0.0f) {

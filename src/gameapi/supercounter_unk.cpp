@@ -663,8 +663,12 @@ struct SCMsg {
   u16 f36;
 };
 SCMsg *CheckGizAIMessage(void *sys, const char *name, void *out);
-extern void *gizaimessagesys;
-extern char *CDataList;
+struct GIZAIMESSAGESYS_s;
+// GLOBAL: LEGOBATMAN 0x00ad210c
+extern GIZAIMESSAGESYS_s *gizaimessagesys;
+struct CHARACTERDATA;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern CHARACTERDATA *CDataList;
 
 // FUNCTION: LEGOBATMAN 0x00653250
 void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
@@ -698,7 +702,7 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
               }
             }
             NuSPrintf(buf, "supercount_%s",
-                      *(char **)(CDataList + (i16)id * 0x48 + 0xc));
+                      *(char **)((char *)CDataList + (i16)id * 0x48 + 0xc));
             if (NuStrLen(buf) + 5 >= 0x20) {
               buf[26] = 0;
             }

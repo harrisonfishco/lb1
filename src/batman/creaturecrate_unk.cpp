@@ -120,7 +120,9 @@ struct CC_Obj_s {
   u8 pad200[0x3ce - 0x200];
   u8 b3ce;
 };
-extern CC_AddPart_s Default_ADDPART;
+struct AddPartParams;
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern AddPartParams Default_ADDPART;
 extern i32 g_unk00936e34;
 extern f32 g_unk008514cc;
 extern f32 FRAMETIME;
@@ -145,7 +147,7 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
   }
   NuMtxSetTranslation(&matrix, &obj->v80);
   matrix.m31 += y_offset;
-  parameters = Default_ADDPART;
+  parameters = (*(CC_AddPart_s *)&Default_ADDPART);
   parameters.matrix = &matrix;
   parameters.velocity = &velocity;
   parameters.f14 = 0.1f;
@@ -355,8 +357,9 @@ extern GameObject_s *Obj;
 extern u8 aicreature_sets_alive[16];
 // GLOBAL: LEGOBATMAN 0x009cb340
 i32 g_unk009cb340;
+struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
-extern u8 *g_unk009c59cc;
+extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00966620
@@ -461,7 +464,7 @@ void FUN_0043acd0(void) {
           case 0:
             switch (creature->activation_type) {
             case 0:
-              if (g_unk009c59cc[1] >= creature->activation_difficulty)
+              if (((u8 *)Game_)[1] >= creature->activation_difficulty)
                 ResetAICreature((GameObject_s *)object, (AISYS_s *)system);
               else
                 object->reset_mode = 4;
@@ -472,7 +475,7 @@ void FUN_0043acd0(void) {
                   i32 area = creature->activate_area - system->areas;
                   unsigned __int64 mask = (unsigned __int64)1 << area;
                   if ((player->area_mask & mask) != 0) {
-                    if (g_unk009c59cc[1] >= creature->activation_difficulty) {
+                    if (((u8 *)Game_)[1] >= creature->activation_difficulty) {
                       if (creature->count > 1 &&
                           creature->start_stagger > 0.0f &&
                           object->group_index != 0) {
@@ -493,7 +496,7 @@ void FUN_0043acd0(void) {
               }
               break;
             case 2:
-              if (g_unk009c59cc[1] >= creature->activation_difficulty)
+              if (((u8 *)Game_)[1] >= creature->activation_difficulty)
                 ProcessAIScript(system, object);
               break;
             }
@@ -508,7 +511,7 @@ void FUN_0043acd0(void) {
                   (player->area_mask &
                    ((unsigned __int64)1
                     << (i32)(creature->activate_area - system->areas))) == 0 ||
-                  g_unk009c59cc[1] < creature->activation_difficulty)
+                  ((u8 *)Game_)[1] < creature->activation_difficulty)
                 alive = 0;
             }
             if (alive) {
@@ -621,7 +624,7 @@ void FUN_0043acd0(void) {
                   if (creature->max_respawn_count != -1 &&
                       object->respawn_locator == 0) {
                     limit = creature->min_respawn_count +
-                            (g_unk009c59cc[1] - 1) *
+                            (((u8 *)Game_)[1] - 1) *
                                 (creature->max_respawn_count -
                                  creature->min_respawn_count) /
                                 9 +
@@ -641,7 +644,7 @@ void FUN_0043acd0(void) {
                   object->flags1fc &= ~0x1000;
                   object->reset_mode = 1;
                   object->spawn_delay =
-                      1.0 - ((f64)g_unk009c59cc[1] - 1.0) / 9.0;
+                      1.0 - ((f64)((u8 *)Game_)[1] - 1.0) / 9.0;
                   object->spawn_delay =
                       creature->max_respawn_time * object->spawn_delay +
                       creature->min_respawn_time * (1.0f - object->spawn_delay);
@@ -717,8 +720,9 @@ extern nuvec_s v000;
 extern f32 g_unk009c5a14;
 // GLOBAL: LEGOBATMAN 0x00ab08a0
 extern void (*g_unk00ab08a0)(GameObject_s *object);
+struct bolt_s;
 // GLOBAL: LEGOBATMAN 0x00ac75c0
-extern BOLT Bolt[32];
+extern bolt_s Bolt[32];
 // GLOBAL: LEGOBATMAN 0x00a361b0
 extern PART_s *Part;
 // GLOBAL: LEGOBATMAN 0x0095e148
@@ -1036,7 +1040,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       }
     }
     if (object->b24c == -1) {
-      BOLT *bolt = Bolt;
+      BOLT *bolt = ((BOLT *)Bolt);
       for (i = 0; i < 32; ++i, ++bolt) {
         if (bolt->active != 0 && bolt->owner == obj) {
           bolt->owner = NULL;
@@ -1100,7 +1104,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
               limit =
                   creature->min_respawn_count +
                   ((creature->max_respawn_count - creature->min_respawn_count) *
-                   (g_unk009c59cc[1] - 1)) /
+                   (((u8 *)Game_)[1] - 1)) /
                       9 +
                   1;
             } else {
@@ -1117,7 +1121,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
         if (respawn && creature != NULL) {
           object->flags1fc &= ~0x1000;
           object->reset_mode = 1;
-          f32 delay = (f32)(1.0 - ((f64)g_unk009c59cc[1] - 1.0) / 9.0);
+          f32 delay = (f32)(1.0 - ((f64)((u8 *)Game_)[1] - 1.0) / 9.0);
           object->spawn_delay = delay;
           if (creature->min_respawn_time > 0.0f &&
               creature->max_respawn_time > 0.0f) {

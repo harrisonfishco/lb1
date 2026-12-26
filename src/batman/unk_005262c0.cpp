@@ -357,7 +357,7 @@ static i32 g_unk0094d3f4 = 1;
 // GLOBAL: LEGOBATMAN 0x009d1388
 extern char g_unk009d1388[];
 // GLOBAL: LEGOBATMAN 0x009d11a0
-extern char *g_unk009d11a0[];
+extern char g_009d11a0[];
 // GLOBAL: LEGOBATMAN 0x00ad2db8
 extern char PcExecutableFilename[];
 // GLOBAL: LEGOBATMAN 0x009d1354
@@ -377,7 +377,7 @@ void NuPCProcessCommandLineArguments(char *cmd) {
   char c;
   g_unk0094d3f4 = 1;
   GetModuleFileNameA(GetModuleHandleA(0), g_unk009d1388, 0x104);
-  g_unk009d11a0[0] = g_unk009d1388;
+  ((char **)g_009d11a0)[0] = g_unk009d1388;
   i = 0;
   do {
     c = g_unk009d1388[i];
@@ -390,49 +390,55 @@ void NuPCProcessCommandLineArguments(char *cmd) {
   while (*cursor != 0) {
     cursor = (char *)SkipArgumentSpaces(cursor);
     if (*cursor == '"') {
-      cursor = ParseArgumentToken(cursor, '"', &g_unk009d11a0[g_unk0094d3f4]);
+      cursor = ParseArgumentToken(cursor, '"',
+                                  &((char **)g_009d11a0)[g_unk0094d3f4]);
     } else {
-      cursor = ParseArgumentToken(cursor, ' ', &g_unk009d11a0[g_unk0094d3f4]);
+      cursor = ParseArgumentToken(cursor, ' ',
+                                  &((char **)g_009d11a0)[g_unk0094d3f4]);
     }
-    if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-RelaunchMCE") == 0) {
+    if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4], "-RelaunchMCE") == 0) {
       g_nuWin32Unk009d1354 = 1;
-    } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-NoFocus_Pause") == 0) {
+    } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+                         "-NoFocus_Pause") == 0) {
       g_unk009d1334 = 0;
-    } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-NoFocus_Process") ==
-               0) {
+    } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+                         "-NoFocus_Process") == 0) {
       g_unk009d1334 = 1;
-    } else if (NuStrIStr(g_unk009d11a0[g_unk0094d3f4], "/timeout:") != 0) {
+    } else if (NuStrIStr(((char **)g_009d11a0)[g_unk0094d3f4], "/timeout:") !=
+               0) {
       i32 t;
-      if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "/timeout:") == 0) {
-        cursor = ParseArgumentToken(cursor, ' ', &g_unk009d11a0[g_unk0094d3f4]);
+      if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4], "/timeout:") == 0) {
+        cursor = ParseArgumentToken(cursor, ' ',
+                                    &((char **)g_009d11a0)[g_unk0094d3f4]);
       } else {
-        g_unk009d11a0[g_unk0094d3f4] += 9;
+        ((char **)g_009d11a0)[g_unk0094d3f4] += 9;
       }
       t = 0x5a;
-      if (g_unk009d11a0[g_unk0094d3f4] != 0) {
-        t = NuAToI(g_unk009d11a0[g_unk0094d3f4]);
+      if (((char **)g_009d11a0)[g_unk0094d3f4] != 0) {
+        t = NuAToI(((char **)g_009d11a0)[g_unk0094d3f4]);
       }
       if (errno == ERANGE || t > 0x5a || t < 0) {
         t = 0x5a;
       }
       g_unk0094c0c4 = t;
-    } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-AllowCrashDump") !=
-               0) {
-      if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-Windowed") == 0) {
+    } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+                         "-AllowCrashDump") != 0) {
+      if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4], "-Windowed") == 0) {
         g_unk009d1338 = 1;
-      } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-Fullscreen") == 0) {
+      } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+                           "-Fullscreen") == 0) {
         g_unk009d133c = 1;
-      } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-openautomate") ==
-                 0) {
+      } else if (NuStrICmp(((char **)g_009d11a0)[g_unk0094d3f4],
+                           "-openautomate") == 0) {
         cursor = (char *)SkipArgumentSpaces(cursor);
         if (*cursor == '"') {
-          cursor =
-              ParseArgumentToken(cursor, '"', &g_unk009d11a0[g_unk0094d3f4]);
+          cursor = ParseArgumentToken(cursor, '"',
+                                      &((char **)g_009d11a0)[g_unk0094d3f4]);
         } else {
-          cursor =
-              ParseArgumentToken(cursor, ' ', &g_unk009d11a0[g_unk0094d3f4]);
+          cursor = ParseArgumentToken(cursor, ' ',
+                                      &((char **)g_009d11a0)[g_unk0094d3f4]);
         }
-      } else if (g_unk009d11a0[g_unk0094d3f4] != 0) {
+      } else if (((char **)g_009d11a0)[g_unk0094d3f4] != 0) {
         g_unk0094d3f4++;
       }
     }
@@ -441,7 +447,7 @@ void NuPCProcessCommandLineArguments(char *cmd) {
 
 extern const GUID PcPlatformPolicyClassId;
 extern const GUID PcPlatformPolicyInterfaceId;
-extern HWND g_hwnd_0ad31c4;
+extern HWND g_hwnd;
 int NuLanguageGet(void);
 
 // FUNCTION: LEGOBATMAN 0x00526e40
@@ -503,7 +509,7 @@ extern "C" i32 PcPlatformPolicy(u8 report_error) {
   }
   if (!allowed && report_error) {
     NuLanguageGet();
-    MessageBoxA(g_hwnd_0ad31c4,
+    MessageBoxA(g_hwnd,
                 "You do not have sufficient permissions to play this game.",
                 "Insufficient Permissions", MB_ICONERROR);
   }

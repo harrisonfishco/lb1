@@ -301,7 +301,7 @@ extern i8 g_unk009ce74a;
 // GLOBAL: LEGOBATMAN 0x00936440
 extern u16 g_unk00936440;
 // GLOBAL: LEGOBATMAN 0x00936454
-extern u16 g_unk00936454;
+extern i16 g_unk00936454;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
@@ -324,7 +324,7 @@ i32 Unk_004ffa50(u16 *action) {
   f32 range = 4.0f;
 
   if (*action == 0x1b7) {
-    GameObject_s *p = PlayerOfType_004ffa50(g_unk00936454);
+    GameObject_s *p = PlayerOfType_004ffa50((u16)g_unk00936454);
     if (p != 0 && (p->b1fc & 0x80) != 0) {
       Tf450Item *item =
           FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, 2.0f);
@@ -438,7 +438,9 @@ extern void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                             u8 green, u8 blue, u32 flags, f32 duration);
 struct nucamera_s;
 extern nucamera_s *pNuCam;
-extern char GAMERAND[];
+struct NURAND_s;
+// GLOBAL: LEGOBATMAN 0x0095fd58
+extern NURAND_s GAMERAND;
 extern f32 FRAMETIME;
 f32 g_unk009451cc = 0.3f;
 extern f32 g_unk00ab3708;
@@ -479,9 +481,9 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
         world->inner->effects->snow[5] == -1 &&
         world->inner->effects->snow[10] == -1) {
       nuvec_s q;
-      q.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
-      q.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
-      q.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
+      q.x = (NuFloatRand(((char *)&GAMERAND)) - 0.5) * 0.15f + pos->x;
+      q.y = (NuFloatRand(((char *)&GAMERAND)) - 0.5) * 0.15f + pos->y;
+      q.z = (NuFloatRand(((char *)&GAMERAND)) - 0.5) * 0.15f + pos->z;
       AddGameMessage("!!snow!!!", &q, 1.0f, 0, 0.0f, 200, 200, 200, 0x87, 0.0f);
     }
   } else if (type == g_unk009ce74a) {
@@ -505,9 +507,9 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
         world->inner->effects->leaf[5] == -1 &&
         world->inner->effects->leaf[10] == -1) {
       nuvec_s q;
-      q.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
-      q.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
-      q.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
+      q.x = (NuFloatRand(((char *)&GAMERAND)) - 0.5) * 0.15f + pos->x;
+      q.y = (NuFloatRand(((char *)&GAMERAND)) - 0.5) * 0.15f + pos->y;
+      q.z = (NuFloatRand(((char *)&GAMERAND)) - 0.5) * 0.15f + pos->z;
       AddGameMessage("!!leaf!!!", &q, 1.0f, 0, 0.0f, 0, 200, 0, 0x87, 0.0f);
     }
   }
@@ -837,7 +839,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
     }
     obj->f5a = NuAtan2D(((Tf590Item *)obj->target)->v58.x - obj->x,
                         ((Tf590Item *)obj->target)->v58.z - obj->z);
-    if ((u16)obj->id == g_unk00936454) {
+    if ((u16)obj->id == (u16)g_unk00936454) {
       Hint_SetComplete(g_unk00960e9c);
       return;
     }

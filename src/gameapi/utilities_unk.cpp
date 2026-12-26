@@ -71,8 +71,9 @@ i32 getqseed(void) { return qseed; }
 
 typedef struct nurand_s NURAND;
 
+struct NURAND_s;
 // GLOBAL: LEGOBATMAN 0x0095fd58
-extern i32 GAMERAND;
+extern NURAND_s GAMERAND;
 
 extern "C" void srand(unsigned int seed);
 void NuRandSeed(unsigned int seed);
@@ -85,7 +86,7 @@ void NuPartSetSeed(u32 seed);
 void ResetSeeds(void) {
   srand(0);
   qseed = 0x3039;
-  GAMERAND = 0x1f3ad27f;
+  (*(i32 *)&GAMERAND) = 0x1f3ad27f;
   NuRandSeed(0);
   DebrisSetSeed(0);
   NuRandSetSeed(NULL, 0);
@@ -1837,8 +1838,9 @@ i32 dco_locatorposonly;
 i32 dco_normalize;
 // GLOBAL: LEGOBATMAN 0x00ab05a0
 i32 DisguiseAdjustFn;
+struct LEVELOBJECT;
 // GLOBAL: LEGOBATMAN 0x00aca8dc
-extern DcoObjTab *ObjTabList;
+extern LEVELOBJECT *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00963964
 extern DcoCutScene *CutSceneSys;
 void NuMtxPreRotateZ(numtx_s *m, u32 angle);
@@ -1949,8 +1951,8 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   use_alpha = 0;
   if (object_id != -1) {
     special = &world->lev_objs[object_id].special;
-    if (ObjTabList != NULL) {
-      use_alpha = ObjTabList[object_id].use_alpha;
+    if ((DcoObjTab *)ObjTabList != NULL) {
+      use_alpha = ((DcoObjTab *)ObjTabList)[object_id].use_alpha;
     }
   }
   if (scale != 1.0f) {

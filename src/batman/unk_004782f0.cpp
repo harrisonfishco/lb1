@@ -38,8 +38,12 @@ struct Unk478810Obj {
   u8 pad0[0x84];
   u8 b84;
 };
-extern Unk478810Ent *EDataList;
-extern u8 *g_unk009c59cc;
+struct EDATA_s;
+// GLOBAL: LEGOBATMAN 0x00ad11c0
+extern EDATA_s *EDataList;
+struct GAMESAVE_s;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern GAMESAVE_s *Game_;
 
 struct WORLDINFO_s;
 
@@ -107,7 +111,7 @@ f32 g_unk009c61ec;
 f32 g_unk009c61f0;
 f32 g_unk009c61f4;
 // GLOBAL: LEGOBATMAN 0x00965318
-extern i32 g_unk00965318;
+extern i32 g_unk00965318[];
 // GLOBAL: LEGOBATMAN 0x0096531c
 extern i32 g_unk0096531c;
 struct nugscn_s;
@@ -186,7 +190,7 @@ void FUN_004787a0(i32 **obj) { **obj = 0; }
 // FUNCTION: LEGOBATMAN 0x004787b0
 i32 FUN_004787b0(void) {
   g_unk009c61ec = -g_unk0093d774;
-  g_unk00965318 = g_unk0096531c = 0xa2;
+  g_unk00965318[0] = g_unk0096531c = 0xa2;
   g_unk009c61f0 = -g_unk0093d778;
   g_unk009c61f4 = -3.0f;
   return 0;
@@ -207,15 +211,18 @@ void FUN_00478810(Unk478810Obj *obj) {
   i = 0;
   k = -1;
   for (; i < n; i++) {
-    if (EDataList[i].flags1b & 1) {
+    if (((Unk478810Ent *)EDataList)[i].flags1b & 1) {
       k++;
-      if ((i16)EDataList[i].w[EDataList[i].b19 + 1] == obj->b84) {
+      if ((i16)((Unk478810Ent *)EDataList)[i]
+              .w[((Unk478810Ent *)EDataList)[i].b19 + 1] == obj->b84) {
         i32 j = -1;
         for (i = 0; i < n; i++) {
-          if (EDataList[i].flags1b & 2) {
+          if (((Unk478810Ent *)EDataList)[i].flags1b & 2) {
             j++;
             if (j == k) {
-              g_unk009c59cc[((i16 *)EDataList)[i * 16 + 2] * 12 + 0x77da] = 1;
+              ((u8 *)
+                   Game_)[((i16 *)(Unk478810Ent *)EDataList)[i * 16 + 2] * 12 +
+                          0x77da] = 1;
               return;
             }
           }
@@ -434,9 +441,9 @@ i16 g_unk009cd904;
 // GLOBAL: LEGOBATMAN 0x009c61fc
 static u16 g_unk009c61fc;
 // GLOBAL: LEGOBATMAN 0x00a957f8
-extern void **g_unk00a957f8;
+extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x0085231c
-extern char g_unk0085231c[];
+extern char g_emptystr[];
 
 void FUN_0064f500(Unk47e300Player *player, i32 mode, f32 value);
 void FUN_0064e8a0(f32 a, f32 b, f32 c, f32 d, f32 e, i32 index,
@@ -915,17 +922,15 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
     return;
   }
   if (world->p130->flags & 0x4000) {
-    NuStrCpy(text, (char *)g_unk00a957f8[g_unk009cd6ec]);
+    NuStrCpy(text, (char *)TTab[g_unk009cd6ec]);
   } else {
-    NuStrCpy(text, (char *)g_unk00a957f8[g_unk009cd6f0]);
+    NuStrCpy(text, (char *)TTab[g_unk009cd6f0]);
   }
   colour = PANEL_COLOUR((u8)(title_alpha * 255.0));
   FUN_0064c5d0(text, title_angle, title_scale * g_unk009c6204,
                g_unk00966b50 * title_scale, title_scale, colour, 0);
-  NuStrCpy(
-      text,
-      (char *)g_unk00a957f8[(*(u32 *)(raw + 0xbc) & 0x40) ? g_unk009cd8dc
-                                                          : g_unk009cd8d8]);
+  NuStrCpy(text, (char *)TTab[(*(u32 *)(raw + 0xbc) & 0x40) ? g_unk009cd8dc
+                                                            : g_unk009cd8d8]);
   FUN_0064c5d0(text, mode_angle, mode_scale * g_unk009c6204,
                -g_unk00966b50 * mode_scale, mode_scale,
                PANEL_COLOUR((u8)(title_alpha * 255.0)), 0);
@@ -965,12 +970,11 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
       f32 t = (f32)(percent_alpha * 0.333f);
       FUN_00650790(0.0f, 0.0f, kPanelZ, t, t, raw[0xc2] + *(i32 *)(raw + 0xa4),
                    (Unk47e300Player *)raw, extra, g_unk00ad12b4);
-      FUN_0064c5d0(
-          g_unk00a957f8[((*(Unk479990Flags **)(raw + 0x20))->flags & 0x4000)
+      FUN_0064c5d0(TTab[((*(Unk479990Flags **)(raw + 0x20))->flags & 0x4000)
                             ? (i32)g_unk009cd908
                             : (i32)g_unk009cd90c],
-          (u16)(percent_alpha * 196608.0), 0.0f, -g_unk00966b50, percent_alpha,
-          PANEL_COLOUR(-1), 0);
+                   (u16)(percent_alpha * 196608.0), 0.0f, -g_unk00966b50,
+                   percent_alpha, PANEL_COLOUR(-1), 0);
     }
   }
   if (stage->state != 9) {
@@ -1040,10 +1044,10 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
   case 0:
     g_unk00ad125c = *(i32 *)(raw + 0xa0);
     if (g_unk00ad125c <= 0) {
-      g_unk00ad1274 = g_unk009c59cc[(*(u8 **)(raw + 0x20))[0x84] * 12 + 0x77dd];
+      g_unk00ad1274 = ((u8 *)Game_)[(*(u8 **)(raw + 0x20))[0x84] * 12 + 0x77dd];
     } else {
       g_unk00ad1274 =
-          g_unk009c59cc[(*(u8 **)(raw + 0x20))[0x84] * 12 + 0x77dd] -
+          ((u8 *)Game_)[(*(u8 **)(raw + 0x20))[0x84] * 12 + 0x77dd] -
           g_unk00ad125c;
     }
     stage->time = 0.0f;
@@ -1057,7 +1061,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     if (stage->duration <= stage->time) {
       stage->time = 0.0f;
       if (g_unk00ad125c == 0 &&
-          g_unk009c59cc[(*(u8 **)(raw + 0x20))[0x84] * 12 + 0x77de] == 0) {
+          ((u8 *)Game_)[(*(u8 **)(raw + 0x20))[0x84] * 12 + 0x77de] == 0) {
         PlaySfx("TrueJedi_NOT", 0);
         stage->duration = 1.0f;
         stage->state = 4;
@@ -1194,7 +1198,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
           (f32)(1.0 + (1.0 - (1.0 - (s + 1.0) * 0.5)) * g_unk0093d7a0);
     }
     if (player->fa0 <= 0) {
-      idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+      idx = ((u8 *)Game_)[player->chr->index * 12 + 0x77dd];
     } else {
       idx = g_unk00ad1274;
     }
@@ -1219,7 +1223,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
       }
     }
     if (player->fa0 <= 0) {
-      idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+      idx = ((u8 *)Game_)[player->chr->index * 12 + 0x77dd];
     } else {
       idx = g_unk00ad1274;
     }
@@ -1240,7 +1244,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
       g_unk0093d7a8 = 1.0f;
     }
     if (player->fa0 <= 0) {
-      idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+      idx = ((u8 *)Game_)[player->chr->index * 12 + 0x77dd];
     } else {
       idx = g_unk00ad1274;
     }
@@ -1261,7 +1265,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
     a = NuFabs(q);
     c = 1.0f;
     if (player->fa0 <= 0) {
-      idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+      idx = ((u8 *)Game_)[player->chr->index * 12 + 0x77dd];
     } else {
       idx = t;
     }
@@ -1282,7 +1286,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
       b = (f32)(1.0f - r);
       g_unk0093d7a8 = 1.0f;
       if (player->fa0 <= 0) {
-        idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+        idx = ((u8 *)Game_)[player->chr->index * 12 + 0x77dd];
       } else {
         idx = g_unk00ad1274;
       }
@@ -1308,14 +1312,14 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
     u32 colour = ((u32)(u8)(i32)(b * 255.0) << 24) |
                  ((u32)(u8)g_unk00ad1a08 << 16) |
                  ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58;
-    FUN_0064c5d0(g_unk00a957f8[g_unk009cd904], g_unk009c61fc, 0.0f,
-                 c * g_unk00966b50, c, colour, 0);
+    FUN_0064c5d0(TTab[g_unk009cd904], g_unk009c61fc, 0.0f, c * g_unk00966b50, c,
+                 colour, 0);
   }
   if (idx == 0) {
     u32 colour = ((u32)(u8)(i32)(a * 255.0) << 24) |
                  ((u32)(u8)g_unk00ad1a08 << 16) |
                  ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58;
-    FUN_0064c5d0(g_unk0085231c, idx, 0.0f, 0.0f, (f32)(c * (f64)1.2f), colour,
+    FUN_0064c5d0(g_emptystr, idx, 0.0f, 0.0f, (f32)(c * (f64)1.2f), colour,
                  idx);
     return;
   }
@@ -1359,8 +1363,9 @@ void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
 
 struct IconDrawName;
 #include "../nu2api/nu3d/nuhspecial.h"
+struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
-extern char *g_unk00acb81c;
+extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009cd764
 i16 g_unk009cd764;
 // GLOBAL: LEGOBATMAN 0x0093d7ac
@@ -1407,18 +1412,17 @@ void FUN_0047b790(Unk47e300State *stage, void *packet, i32 current) {
                  : 0.0f) +
             0.225f,
         0.0f, 0.4f, 0x86, icon_alpha, icon_alpha, 1, NULL);
-    SmartTextEx((char *)g_unk00a957f8[*(i32 *)(g_unk00acb81c - 0x48)], 0.0f,
-                -0.1f, 1.0f, 0.5f, 0.5f, 0.5f, 0, (u8)g_unk00966b58,
-                (u8)g_unk00966b5c, (u8)g_unk00ad1a08, 1.7f, 1, NULL, 0,
+    SmartTextEx((char *)TTab[*(i32 *)((char *)CDataList - 0x48)], 0.0f, -0.1f,
+                1.0f, 0.5f, 0.5f, 0.5f, 0, (u8)g_unk00966b58, (u8)g_unk00966b5c,
+                (u8)g_unk00ad1a08, 1.7f, 1, NULL, 0,
                 (i32)(icon_alpha * 128.0f));
   }
   if (title_alpha > 0.0f) {
-    FUN_0064c5d0(g_unk00a957f8[g_unk009cd764], g_unk009c61fc, 0.0f, 0.225f,
-                 g_unk0093d7ac,
-                 ((u32)(title_alpha * 255.0) << 24) |
-                     ((u32)(u8)g_unk00ad1a08 << 16) |
-                     ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
-                 0);
+    FUN_0064c5d0(
+        TTab[g_unk009cd764], g_unk009c61fc, 0.0f, 0.225f, g_unk0093d7ac,
+        ((u32)(title_alpha * 255.0) << 24) | ((u32)(u8)g_unk00ad1a08 << 16) |
+            ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
+        0);
   }
 }
 
@@ -1634,18 +1638,18 @@ void FUN_0047be50(Unk47e300State *stage, Unk47be50Packet *packet, i32 current) {
     brick_scale = title_alpha;
     break;
   }
-  FUN_0064c5d0(
-      g_unk00a957f8[*CheatSystem->cheats[packet->area->cheat].text->id],
-      cheat_angle, 0.0f, cheat_scale * g_unk00966b50, cheat_scale,
-      ((u32)(cheat_alpha * 255.0) << 24) | ((u32)(u8)g_unk00ad1a08 << 16) |
-          ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
-      0);
+  FUN_0064c5d0(TTab[*CheatSystem->cheats[packet->area->cheat].text->id],
+               cheat_angle, 0.0f, cheat_scale * g_unk00966b50, cheat_scale,
+               ((u32)(cheat_alpha * 255.0) << 24) |
+                   ((u32)(u8)g_unk00ad1a08 << 16) |
+                   ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
+               0);
   u16 rotation = (u16)(NuFmod(g_unk00a95ff0, 4.0f) * 0.25 * 65536.0);
   DrawPanel3DObjectNoAlpha(
       0.0f, 0.0f, kPanelZ, brick_scale, brick_scale, brick_scale,
       (u16)(NuSinApprox(rotation * 2) * 1820.0), rotation, 0,
       (nuhspecial_s *)(((Unk47c860World *)WORLD)->panels + 180), 2);
-  FUN_0064c5d0(g_unk00a957f8[g_unk009cd76c], title_angle, 0.0f,
+  FUN_0064c5d0(TTab[g_unk009cd76c], title_angle, 0.0f,
                title_scale * -g_unk00966b50, title_scale,
                ((u32)(title_alpha * 255.0) << 24) |
                    ((u32)(u8)g_unk00ad1a08 << 16) |
@@ -1952,12 +1956,12 @@ void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
     coin_scale = total_scale * 1.5;
     coin_size =
         g_unk0096530c * coin_scale * NuSinApprox((i32)(title_alpha * 16384.0));
-    if (((Unk47c860World *)WORLD)->panels[g_unk00965318].on != 0) {
+    if (((Unk47c860World *)WORLD)->panels[g_unk00965318[0]].on != 0) {
       DrawPanel3DObject(
           -(text3d_width * 0.5) - coin_scale * g_unk00965310, 0.0f, 1.0f,
           coin_size, coin_size, coin_size, 0, 0, 0,
-          (nuhspecial_s *)&((Unk47c860World *)WORLD)->panels[g_unk00965318], 0,
-          1.0f);
+          (nuhspecial_s *)&((Unk47c860World *)WORLD)->panels[g_unk00965318[0]],
+          0, 1.0f);
     }
     if (((Unk47c860World *)WORLD)->panels[g_unk0096531c].on != 0) {
       DrawPanel3DObject(
@@ -1975,7 +1979,7 @@ void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
   } else if (title_alpha > 1.0f) {
     title_alpha = 1.0f;
   }
-  FUN_0064c5d0(g_unk00a957f8[g_unk009cd910], title_angle, 0.0f,
+  FUN_0064c5d0(TTab[g_unk009cd910], title_angle, 0.0f,
                total_scale * g_unk00966b50, total_scale,
                PACK_COLOUR((u32)(title_alpha * 255.0), (u8)g_unk00ad1a08,
                            (u8)g_unk00966b5c, (u8)g_unk00966b58),
@@ -1984,7 +1988,7 @@ void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
 
 // FUNCTION: LEGOBATMAN 0x0047d280
 void FUN_0047d280(i32 unused, StatusPacket64 *packet) {
-  if (g_unk009c59cc[0x7bd6] <= 0x3c) {
+  if (((u8 *)Game_)[0x7bd6] <= 0x3c) {
     NextStatusStage(packet);
   }
 }
@@ -2064,7 +2068,7 @@ void FUN_0047d2a0(Unk47e300State *stage, Unk47d2a0Packet *packet, f32 elapsed) {
   case 6:
     g_unk009c61fc = 0;
     if (stage->duration <= accumulated) {
-      if (packet->displayed < g_unk009c59cc[0x7bd6]) {
+      if (packet->displayed < ((u8 *)Game_)[0x7bd6]) {
         stage->time = 0.0f;
         stage->duration = 2.5f;
         stage->state = 6;
@@ -2084,15 +2088,14 @@ void FUN_0047d2a0(Unk47e300State *stage, Unk47d2a0Packet *packet, f32 elapsed) {
       position.z = 1.0f;
       message_id = packet->messages[packet->displayed];
       if (message_id == g_unk009cd6ec || message_id == g_unk009cd6f0) {
-        NuStrCpy(text, (char *)g_unk00a957f8[message_id]);
+        NuStrCpy(text, (char *)TTab[message_id]);
         NuStrCat(text, " - ");
-        NuStrCat(
-            text,
-            (char *)g_unk00a957f8[(packet->flags & 0x40) != 0 ? g_unk009cd8dc
-                                                              : g_unk009cd8d8]);
+        NuStrCat(text,
+                 (char *)TTab[(packet->flags & 0x40) != 0 ? g_unk009cd8dc
+                                                          : g_unk009cd8d8]);
         message = text;
       } else {
-        message = (char *)g_unk00a957f8[message_id];
+        message = (char *)TTab[message_id];
       }
       AddGameMessage(message, &position, 0.7f, &position, 0.7f, 255, 0, 127,
                      0x4020, 2.0f);
@@ -2237,11 +2240,11 @@ void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
   }
   i32 displayed = packet->displayed;
   if (displayed > 1) {
-    FUN_0064c5d0(g_unk00a957f8[g_unk009cd7a8], title_angle, 0.0f,
+    FUN_0064c5d0(TTab[g_unk009cd7a8], title_angle, 0.0f,
                  title_scale * g_unk00966b50, title_scale,
                  ((u32)(title_alpha * 255.0) << 24) | 0xc8ff, 0);
   } else {
-    FUN_0064c5d0(g_unk00a957f8[g_unk009cd7a4], title_angle, 0.0f,
+    FUN_0064c5d0(TTab[g_unk009cd7a4], title_angle, 0.0f,
                  title_scale * g_unk00966b50, title_scale,
                  ((u32)(title_alpha * 255.0) << 24) | 0xc8ff, 0);
   }
@@ -2258,7 +2261,7 @@ void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
                  count_angle, count_scale,
                  ((u32)(count_alpha * 255.0) << 24) | 0xc8ff, 0.0f, 0.0f);
   }
-  if (g_unk009c59cc[0x7bd6] > 0x3c) {
+  if (((u8 *)Game_)[0x7bd6] > 0x3c) {
     static const f32 phase = 1.0f;
     CoinTotal_Draw(*packet->total,
                    (STATSPOSY - g_unk0094380c) * title_alpha + g_unk0094380c,
@@ -2317,7 +2320,7 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
           } else if ((!(packet->flags & 0x40) && (packet->flags & 8) &&
                       (packet->next_area == -1 ||
                        (packet->area->flags & 2) != 0 ||
-                       ((Unk47e030Save *)(g_unk009c59cc +
+                       ((Unk47e030Save *)((u8 *)Game_ +
                                           0x77da))[packet->next_area]
                                .complete != 0)) ||
                      (packet->flags & 0x100) || packet->challenge != 0 ||
@@ -2340,7 +2343,7 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
       if (selected != 0) {
         if ((packet->flags & 8) && packet->next_area != -1 &&
             !(packet->area->flags & 2) &&
-            ((Unk47e030Save *)(g_unk009c59cc + 0x77da))[packet->next_area]
+            ((Unk47e030Save *)((u8 *)Game_ + 0x77da))[packet->next_area]
                     .complete == 0) {
           packet->choice = 1;
         } else {
@@ -2387,12 +2390,12 @@ void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
     if (x > 0.0f ? 1 : 0) {
       g_unk00ad1280 = 0.0f;
       y = (f32)(y * (f64)0.2f);
-      g_unk00ad1274 = ((u8 *)g_unk009c59cc)[player->chr->index * 12 + 0x77dd];
+      g_unk00ad1274 = ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd];
       FUN_0064e8a0(-0.62f, -0.65f, 1.1f, y, y,
-                   ((u8 *)g_unk009c59cc)[player->chr->index * 12 + 0x77dd],
+                   ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd],
                    player, 0.0f);
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
-                   ((u8 *)g_unk009c59cc)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
+                   ((u8 *)(u8 *)Game_)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
                    g_unk00ad12b4);
       CoinTotal_Draw(*player->total,
                      (STATSPOSY - g_unk0094380c) + g_unk0094380c, 1.0f, 1, x,
@@ -2406,12 +2409,12 @@ void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
     y = NuSinApprox((i32)(x * 16384.0));
     if (x > 0.0f ? 1 : 0) {
       y = (f32)(y * (f64)0.2f);
-      g_unk00ad1274 = ((u8 *)g_unk009c59cc)[player->chr->index * 12 + 0x77dd];
+      g_unk00ad1274 = ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd];
       FUN_0064e8a0(-0.62f, -0.65f, 1.1f, y, y,
-                   ((u8 *)g_unk009c59cc)[player->chr->index * 12 + 0x77dd],
+                   ((u8 *)(u8 *)Game_)[player->chr->index * 12 + 0x77dd],
                    player, 0.0f);
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
-                   ((u8 *)g_unk009c59cc)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
+                   ((u8 *)(u8 *)Game_)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
                    g_unk00ad12b4);
       CoinTotal_Draw(*player->total,
                      (STATSPOSY - g_unk0094380c) + g_unk0094380c, 1.0f, 1, x,

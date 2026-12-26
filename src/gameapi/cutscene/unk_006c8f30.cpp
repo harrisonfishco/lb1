@@ -90,26 +90,26 @@ void Unk_006c9050(i32 v) {
 
 struct ChainOwnerB;
 // GLOBAL: LEGOBATMAN 0x00ad7584
-extern ChainOwnerB *g_unk00ad7584_6c9ca0;
+extern ChainOwnerB *g_unk00ad7584;
 
 // FUNCTION: LEGOBATMAN 0x006c9080
-void Unk_006c9080(ChainOwnerB *alloc) { g_unk00ad7584_6c9ca0 = alloc; }
+void Unk_006c9080(ChainOwnerB *alloc) { g_unk00ad7584 = alloc; }
 
 // GLOBAL: LEGOBATMAN 0x00ad7520
-extern i32 g_unk00ad7520;
+extern i32 (*LookupLocatorVfxFn)(char *);
 // GLOBAL: LEGOBATMAN 0x00ad7504
-extern i32 g_unk00ad7504;
+extern i32 (*TriggerLocatorVfxFn)(i32, NUMTX *);
 // GLOBAL: LEGOBATMAN 0x00ad750c
-extern i32 g_unk00ad750c;
+extern i32 ReleaseLocatorVfxFn;
 // GLOBAL: LEGOBATMAN 0x00ad74fc
-extern i32 g_unk00ad74fc;
+extern i32 UpdateLocatorVfxFn;
 
 // FUNCTION: LEGOBATMAN 0x006c9090
 void Unk_006c9090(i32 a, i32 b, i32 c, i32 d) {
-  g_unk00ad7520 = a;
-  g_unk00ad7504 = b;
-  g_unk00ad750c = c;
-  g_unk00ad74fc = d;
+  (*(i32 *)&LookupLocatorVfxFn) = a;
+  (*(i32 *)&TriggerLocatorVfxFn) = b;
+  ReleaseLocatorVfxFn = c;
+  UpdateLocatorVfxFn = d;
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7540
@@ -123,11 +123,14 @@ struct FlagNodeView {
   char pad0[0x84];
   u32 flags;
 };
-extern FlagNodeView *g_flagList_ad7534;
+struct INSTNUGCUTSCENE;
+// GLOBAL: LEGOBATMAN 0x00ad7534
+extern INSTNUGCUTSCENE *active_cutscene_instances;
 
 // FUNCTION: LEGOBATMAN 0x006c90d0
 i32 AnyNodeFlagged(void) {
-  for (FlagNodeView *n = g_flagList_ad7534; n != 0; n = n->next) {
+  for (FlagNodeView *n = (FlagNodeView *)active_cutscene_instances; n != 0;
+       n = n->next) {
     u32 f = n->flags;
     if ((f & 2) && !(f & 4) && !(f & 0x1000) && (f & 0x400)) {
       return 1;
@@ -550,7 +553,7 @@ struct ActInst {
   int pad4;
   char name[1];
 };
-extern ActInst *active_cutscene_instances;
+
 void Unk_006c8d40(char *name);
 
 // FUNCTION: LEGOBATMAN 0x006c94f0
@@ -559,7 +562,7 @@ void Unk_006c94f0(void) {}
 // FUNCTION: LEGOBATMAN 0x006c9500
 ActInst *instNuGCutSceneFindActive(char *name) {
   ActInst *instance;
-  for (instance = active_cutscene_instances; instance != NULL;
+  for (instance = (ActInst *)active_cutscene_instances; instance != NULL;
        instance = instance->next) {
     if (NuStrICmp(name, instance->name) == 0) {
       return instance;
@@ -602,11 +605,10 @@ struct Unk006c9570Node {
   Unk006c9570Entry **entries; // 0xa0
 };
 
-extern Unk006c9570Node *g_unk00ad7534;
-
 // FUNCTION: LEGOBATMAN 0x006c9570
 Unk006c9570Node *FUN_006c9570(CsUserView *key) {
-  for (Unk006c9570Node *node = g_unk00ad7534; node != NULL; node = node->next) {
+  for (Unk006c9570Node *node = (Unk006c9570Node *)active_cutscene_instances;
+       node != NULL; node = node->next) {
     if (node->scene != NULL && node->scene->table != NULL) {
       for (i32 i = 0; i < node->scene->table->count; i++) {
         CsUserView *entry = (CsUserView *)&(*node->entries)[i];
@@ -888,14 +890,16 @@ struct Unk006c9a80Obj {
 // FUNCTION: LEGOBATMAN 0x006c9a50
 i32 Unk_006c9a50(void) { return 1; }
 
-extern int g_cutSceneLoadingInstance_ad7578;
+struct INSTNUGCUTSCENE;
+// GLOBAL: LEGOBATMAN 0x00ad7578
+extern volatile INSTNUGCUTSCENE *g_cutSceneLoadingInstance;
 
 // FUNCTION: LEGOBATMAN 0x006c9a60
 i32 instNuGCutScenePreload(i32 inst) {
-  if (g_cutSceneLoadingInstance_ad7578 != 0) {
+  if ((*(int *)&g_cutSceneLoadingInstance) != 0) {
     return 0;
   }
-  g_cutSceneLoadingInstance_ad7578 = inst;
+  (*(int *)&g_cutSceneLoadingInstance) = inst;
   return 1;
 }
 
@@ -996,17 +1000,17 @@ static Unk006c9ca0Out *Unk_006c9ca0(u32 *arena, i32 *count) {
       *arena += *count * 4;
       memset((void *)out->data, 0, *count * 4);
     } else {
-      out = (Unk006c9ca0Out *)g_unk00ad7584_6c9ca0->Alloc(
+      out = (Unk006c9ca0Out *)g_unk00ad7584->Alloc(
           0x10, 1,
           "c:\\tt\\legobatman1_clean\\batman_"
           "resub2\\gameapi\\cutscene\\gcutscn."
           "cpp",
           0xbb4);
-      out->data = (u32)g_unk00ad7584_6c9ca0->Alloc(
-          *count * 4, 1,
-          "c:\\tt\\legobatman1_clean\\batman_"
-          "resub2\\gameapi\\cutscene\\gcutscn.cpp",
-          0xbb5);
+      out->data =
+          (u32)g_unk00ad7584->Alloc(*count * 4, 1,
+                                    "c:\\tt\\legobatman1_clean\\batman_"
+                                    "resub2\\gameapi\\cutscene\\gcutscn.cpp",
+                                    0xbb5);
     }
   }
   return out;

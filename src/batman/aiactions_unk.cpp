@@ -2599,8 +2599,9 @@ void FUN_0045f340(Unk0045ef10Part *part) {
   PartRandomizeSeedsUnk((char *)part);
 }
 
+struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
-extern ADDPART_s Default_ADDPART;
+extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x0093b130
 f32 test_missile_scale = 8.0f;
 
@@ -2651,7 +2652,7 @@ i32 Action_LaunchGuidedMissile(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       direction.y = direction.x = 0.0f;
       direction.z = 1.0f;
       NuVecMtxRotate(&direction, &direction, &matrix);
-      part = Default_ADDPART;
+      part = (*(ADDPART_s *)&Default_ADDPART);
       part.matrix = &matrix;
       part.velocity = &direction;
       NuSpecialGetRadius(&WORLD->lev_objs[0xcf].special, &centre, &part.f14);
@@ -6843,7 +6844,7 @@ i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // GLOBAL: LEGOBATMAN 0x00961394
 extern i32 ledge_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00ab0804
-extern u32 g_unk00ab0804;
+extern u32 LEGO_AIPATHCNX_UNK1000000;
 // GLOBAL: LEGOBATMAN 0x0095f73c
 extern u32 g_unk0095f73c;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
@@ -6920,7 +6921,7 @@ i32 Action_UseLedge(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   u8 *use = (u8 *)process->action_data_3;
   if (use == 0)
     return 0;
-  if ((*(u32 *)((u8 *)obj + 0x48c) & g_unk00ab0804) == 0) {
+  if ((*(u32 *)((u8 *)obj + 0x48c) & LEGO_AIPATHCNX_UNK1000000) == 0) {
     if (FreePlay != 0) {
       process->action_timer -= time;
       if (process->action_timer < 0.0f) {
@@ -8574,7 +8575,8 @@ struct GIZMOPICKUPSYS_s {
   GIZMOPICKUPTYPE_s *types; // 0x00
 };
 
-extern GAMESAVE_s *g_unk009c59cc;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x009652d4
@@ -8623,9 +8625,9 @@ i32 Action_SetSuperCounter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     GameObject_s *obj = packet->owner->obj;
     if (obj != 0) {
       nuvec_s *pos = &obj->v80;
-      if (SuperCounter_AreaCheck(
-              pos, WORLD->i124, g_unk00ab096c,
-              (SUPERCOUNTERSAVE *)((u8 *)g_unk009c59cc + 0x7e10), 1) == 1 &&
+      if (SuperCounter_AreaCheck(pos, WORLD->i124, g_unk00ab096c,
+                                 (SUPERCOUNTERSAVE *)((u8 *)Game_ + 0x7e10),
+                                 1) == 1 &&
           g_unk009652d4 != -1)
         AddPickups(GizmoPickupSys->types[g_unk009652d4].score, 0, 0, 0, pos,
                    &v010, 0.0f, -1, 2.0f, 2000000.0f, 0, 0, 0);
@@ -11615,7 +11617,7 @@ i32 Action_AddPart(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
       MakeThrowVector(&vel, &pos, &player->v80, &player->velocity,
                       ForceThrowSpeed, ForceThrowGravity);
       NuMtxSetTranslation(&mtx, &pos);
-      ADDPART_s part = Default_ADDPART;
+      ADDPART_s part = (*(ADDPART_s *)&Default_ADDPART);
       part.f14 = 0.1f;
       part.f18 = 0.1f;
       part.gravity = ForceThrowGravity;
@@ -12390,7 +12392,7 @@ i32 Action_UseTechno(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab083c
-extern u32 g_unk00ab083c;
+extern u32 LEGO_AIPATHCNX_UNK8;
 
 // FUNCTION: LEGOBATMAN 0x0046a920
 // Walks to a grapple gizmo (name=) or a locator (locator=) and uses it.
@@ -12442,7 +12444,7 @@ i32 Action_UseGrapple(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     } else {
       AIMoveInstruction(packet, &process->action_pos, 0.0f, &process->path_info,
                         1, 0.0f);
-      if ((*(u32 *)((u8 *)obj + 0x48c) & g_unk00ab083c) == 0) {
+      if ((*(u32 *)((u8 *)obj + 0x48c) & LEGO_AIPATHCNX_UNK8) == 0) {
         if (FreePlay != 0) {
           f32 left = process->action_timer - time;
           process->action_timer = left;

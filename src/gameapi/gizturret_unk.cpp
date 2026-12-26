@@ -597,7 +597,7 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 // GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 g_unk00aca574;
+extern i32 VehicleArea;
 
 // FUNCTION: LEGOBATMAN 0x00660710
 void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
@@ -722,7 +722,7 @@ extern u16 temp_yrot;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern TurretCandidate *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
-extern TurretCandidate *player2;
+extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x00ac9ccc
 extern i32 g_unk00ac9ccc;
 
@@ -1021,14 +1021,21 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                                    delta_z * delta_z <
                                9.0f &&
                            player->model_draw_result != 0;
-                  if (!nearby && player2 != NULL) {
-                    f32 delta_x = position->x - player2->collision_position.x;
-                    f32 delta_y = position->y - player2->collision_position.y;
-                    f32 delta_z = position->z - player2->collision_position.z;
-                    nearby = delta_x * delta_x + delta_y * delta_y +
-                                     delta_z * delta_z <
-                                 9.0f &&
-                             player2->model_draw_result != 0;
+                  if (!nearby && (TurretCandidate *)player2 != NULL) {
+                    f32 delta_x =
+                        position->x -
+                        ((TurretCandidate *)player2)->collision_position.x;
+                    f32 delta_y =
+                        position->y -
+                        ((TurretCandidate *)player2)->collision_position.y;
+                    f32 delta_z =
+                        position->z -
+                        ((TurretCandidate *)player2)->collision_position.z;
+                    nearby =
+                        delta_x * delta_x + delta_y * delta_y +
+                                delta_z * delta_z <
+                            9.0f &&
+                        ((TurretCandidate *)player2)->model_draw_result != 0;
                   }
                 }
                 // These are absolute differences of unsigned angles, not
@@ -1131,7 +1138,7 @@ i32 GizTurrets_UpdateHint(void *hint) {
   if (world->area != NULL && (*((u8 *)world->area + 0x7c) & 0x40) != 0) {
     return 0;
   }
-  if (g_unk00aca574 != 0) {
+  if (VehicleArea != 0) {
     return 0;
   }
   if (system != NULL) {
@@ -1910,8 +1917,9 @@ struct GizTurretBoltSys {
   u8 pad0[0xc];
   void (*stop_targeting)(void *object, nuvec_s *points, i32 a); // 0x0c
 };
+struct GizForceBoltSys;
 // GLOBAL: LEGOBATMAN 0x00962094
-extern GizTurretBoltSys *BoltSys;
+extern GizForceBoltSys *BoltSys;
 struct BTWorld_s;
 struct bolt_s;
 struct BoltTypeKw_s;
@@ -2014,8 +2022,8 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
       Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal,
                             hit_flags);
     }
-    if (BoltSys->stop_targeting != 0) {
-      BoltSys->stop_targeting(object, points, 1);
+    if (((GizTurretBoltSys *)BoltSys)->stop_targeting != 0) {
+      ((GizTurretBoltSys *)BoltSys)->stop_targeting(object, points, 1);
     }
     return 1;
   }

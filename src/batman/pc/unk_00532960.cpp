@@ -245,7 +245,7 @@ extern u8 g_unk0094c068;
 // GLOBAL: LEGOBATMAN 0x0094c06c
 extern i32 g_unk0094c06c;
 // GLOBAL: LEGOBATMAN 0x0094c070
-extern i32 g_unk0094c070;
+extern u32 pc_aspect_mode;
 // GLOBAL: LEGOBATMAN 0x0094c074
 extern i32 g_unk0094c074;
 // GLOBAL: LEGOBATMAN 0x0094c0bb
@@ -296,7 +296,7 @@ add_resolution:
   oaAddOptionValue("Resolution", 4, &val);
   val.v = g_unk0094c068 != 0;
   oaAddOptionValue("VSync", 5, &val);
-  val.v = g_unk0094c070 != 0;
+  val.v = pc_aspect_mode != 0;
   oaAddOptionValue("Widescreen", 5, &val);
   val.v = g_unk0094c074 == 1;
   oaAddOptionValue("HiresTextures", 5, &val);
@@ -349,10 +349,12 @@ extern "C" const Unk532ee0Option *oaGetNextOption();
 extern "C" void oaInitMessage(Unk532ee0Message *message);
 extern "C" i32 oaSendSignal(i32 signal, Unk532ee0Message *message);
 extern "C" void PcQuitToWindows(void);
+struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
-extern CD3DCore g_unk009d08d0;
+extern CD3DCoreGrab g_d3dCoreGrab;
+struct PcCfgLoadView;
 // GLOBAL: LEGOBATMAN 0x0094bc40
-extern PCSettingsView2 g_unk0094bc40;
+extern PcCfgLoadView g_PCSettings;
 // GLOBAL: LEGOBATMAN 0x0094c064
 extern u32 g_unk0094c064;
 // GLOBAL: LEGOBATMAN 0x009d0f3c
@@ -373,22 +375,27 @@ void SetOptions() {
   while ((opt = oaGetNextOption()) != 0) {
     if (NuStrICmp(opt->name, "Resolution") == 0) {
       if (NuStrICmp(opt->value.s, "800x600") == 0) {
-        g_unk009d08d0.SetNextDisplayMode(800, 600, g_unk0094c064);
+        (*(CD3DCore *)&g_d3dCoreGrab)
+            .SetNextDisplayMode(800, 600, g_unk0094c064);
       } else if (NuStrICmp(opt->value.s, "1024x768") == 0) {
-        g_unk009d08d0.SetNextDisplayMode(1024, 768, g_unk0094c064);
+        (*(CD3DCore *)&g_d3dCoreGrab)
+            .SetNextDisplayMode(1024, 768, g_unk0094c064);
       } else if (NuStrICmp(opt->value.s, "1280x1024") == 0) {
-        g_unk009d08d0.SetNextDisplayMode(1280, 1024, g_unk0094c064);
+        (*(CD3DCore *)&g_d3dCoreGrab)
+            .SetNextDisplayMode(1280, 1024, g_unk0094c064);
       } else if (NuStrICmp(opt->value.s, "1600x1200") == 0) {
-        g_unk009d08d0.SetNextDisplayMode(1600, 1200, g_unk0094c064);
+        (*(CD3DCore *)&g_d3dCoreGrab)
+            .SetNextDisplayMode(1600, 1200, g_unk0094c064);
       } else {
-        g_unk009d08d0.SetNextDisplayMode(1024, 768, g_unk0094c064);
+        (*(CD3DCore *)&g_d3dCoreGrab)
+            .SetNextDisplayMode(1024, 768, g_unk0094c064);
       }
     } else if (NuStrICmp(opt->name, "VSync") == 0) {
       g_unk009d0f3c = opt->value.i == 1;
     } else if (NuStrICmp(opt->name, "Widescreen") == 0) {
-      g_unk0094bc40.SetV(opt->value.i == 1);
-      g_unk0094bc40.FUN_00524330();
-      i32 t = g_unk0094c070;
+      (*(PCSettingsView2 *)&g_PCSettings).SetV(opt->value.i == 1);
+      (*(PCSettingsView2 *)&g_PCSettings).FUN_00524330();
+      i32 t = pc_aspect_mode;
       if (t == 3) {
         t = g_unk009d0efc;
       }
@@ -419,13 +426,13 @@ void SetOptions() {
       g_unk0094c09a = opt->value.i == 1;
     }
   }
-  if (g_unk009d08d0.HaveVideoChangesPending()) {
+  if ((*(CD3DCore *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
     Unk532ee0Message msg;
     oaInitMessage(&msg);
     msg.type = 2;
     msg.text = "Rebuilding D3D device due to options changes!";
     oaSendSignal(1, &msg);
-    g_unk009d08d0.BuildDeviceFromResolution(0);
+    (*(CD3DCore *)&g_d3dCoreGrab).BuildDeviceFromResolution(0);
   }
   if (g_unk0094c0bc == g_unk0094c0bb) {
     return;

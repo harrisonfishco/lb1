@@ -474,7 +474,7 @@ i32 g_unk00ad2280;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
-extern Unk663fb0Plr *g_unk00ab3984;
+extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f734
@@ -599,9 +599,9 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       found = 1;
       inArea = 0;
       pa = (Unk663fb0Plr *)player;
-      if (pa != 0 && g_unk00ab3984 != 0) {
+      if (pa != 0 && (Unk663fb0Plr *)player2 != 0) {
         g_unk00ad2280 = 1;
-        other = g_unk00ab3984;
+        other = (Unk663fb0Plr *)player2;
         if (e->owner != (Unk663fb0Obj *)pa) {
           other = pa;
         }

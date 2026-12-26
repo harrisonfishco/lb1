@@ -337,8 +337,9 @@ int NuSpecialExistsFn(nuhspecial_s *sp) {
 // GLOBAL: LEGOBATMAN 0x029f3f10
 unsigned int nuspecial_draw_state;
 
+struct Unk73a000Material;
 // GLOBAL: LEGOBATMAN 0x029f3f68
-extern void **nurndr_forced_mtl_table;
+extern Unk73a000Material **nurndr_forced_mtl_table;
 
 // GLOBAL: LEGOBATMAN 0x029f3f6c
 int nurndr_nforced_mtls;
@@ -346,11 +347,11 @@ int nurndr_nforced_mtls;
 // FUNCTION: LEGOBATMAN 0x0070f3c0
 void NuSpecialMtlMap(int count, void **materials) {
   if (count == 0) {
-    nurndr_forced_mtl_table = 0;
+    (*(void ***)&nurndr_forced_mtl_table) = 0;
     nuspecial_draw_state &= ~4;
   } else {
     nuspecial_draw_state |= 4;
-    nurndr_forced_mtl_table = materials;
+    (*(void ***)&nurndr_forced_mtl_table) = materials;
     nurndr_nforced_mtls = count;
   }
 }
@@ -1048,21 +1049,21 @@ void NuSplineGetRandomPoint(nugspline_s *spline, nuvec_s *point) {
   NuVecLerp(point, start, end, (f32)((rand() & 0x7fff) * (1.0 / 32768.0)));
 }
 
-extern u32 NuQFntModeStack[16];
+extern i32 g_unk029edb20[16];
 
-extern i32 NuQFntModeStackIndex;
+extern i32 g_unk029f3f40;
 
 // GLOBAL: LEGOBATMAN 0x029f3f38
-extern i32 g_unk029f3f38;
+extern u32 NuQFntMode;
 
 // FUNCTION: LEGOBATMAN 0x007101c0
-void Unk_007101c0(i32 value) { g_unk029f3f38 = value; }
+void Unk_007101c0(i32 value) { NuQFntMode = value; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007101d0
 void NuQFntPushPrintMode(u32 mode) {
-  if (NuQFntModeStackIndex < 16) {
-    NuQFntModeStack[NuQFntModeStackIndex++] = NuQFntMode;
+  if (g_unk029f3f40 < 16) {
+    g_unk029edb20[g_unk029f3f40++] = NuQFntMode;
   }
   NuQFntMode = mode;
 }
@@ -1070,13 +1071,13 @@ void NuQFntPushPrintMode(u32 mode) {
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710210
 void NuQFntPopPrintMode(void) {
-  if (NuQFntModeStackIndex > 0) {
-    NuQFntMode = NuQFntModeStack[--NuQFntModeStackIndex];
+  if (g_unk029f3f40 > 0) {
+    NuQFntMode = g_unk029edb20[--g_unk029f3f40];
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00710230
-i32 Unk_00710230(void) { return g_unk029f3f38; }
+i32 Unk_00710230(void) { return NuQFntMode; }
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
@@ -1327,7 +1328,7 @@ f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
     case '7':
     case '8':
     case '9':
-      if ((g_unk029f3f38 & 1) != 0) {
+      if ((NuQFntMode & 1) != 0) {
         width = vufnt->glyphs[NuQFntEncodeUnicodeChar(vufnt, '0')].width;
       } else {
         width = vufnt->glyphs[c].width;
@@ -1398,7 +1399,7 @@ f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
     case 0x37:
     case 0x38:
     case 0x39:
-      if ((g_unk029f3f38 & 1) != 0) {
+      if ((NuQFntMode & 1) != 0) {
         idx = NuQFntEncodeUnicodeChar(vufnt, '0');
         w = vufnt->glyphs[idx].width;
       } else {

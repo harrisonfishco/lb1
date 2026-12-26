@@ -217,7 +217,7 @@ struct PcGlobalLightingState {
   NUVEC intensity[3];
 };
 // GLOBAL: LEGOBATMAN 0x029f1b40
-extern PcGlobalLightingState PCGlobalLightingState;
+extern nuvec_s PCGlobalLightingState;
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
 i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *,
@@ -229,19 +229,19 @@ static void
 PartRuntimeDirectionalLightsPrivate(NUVEC *direction0, NUVEC *colour0,
                                     NUVEC *direction1, NUVEC *colour1,
                                     NUVEC *direction2, NUVEC *colour2) {
-  PCGlobalLightingState.direction[0] = *direction0;
-  PCGlobalLightingState.direction[1] = *direction1;
-  PCGlobalLightingState.direction[2] = *direction2;
-  PCGlobalLightingState.intensity[0] = *colour0;
-  PCGlobalLightingState.intensity[1] = *colour1;
-  PCGlobalLightingState.intensity[2] = *colour2;
+  (*(PcGlobalLightingState *)&PCGlobalLightingState).direction[0] = *direction0;
+  (*(PcGlobalLightingState *)&PCGlobalLightingState).direction[1] = *direction1;
+  (*(PcGlobalLightingState *)&PCGlobalLightingState).direction[2] = *direction2;
+  (*(PcGlobalLightingState *)&PCGlobalLightingState).intensity[0] = *colour0;
+  (*(PcGlobalLightingState *)&PCGlobalLightingState).intensity[1] = *colour1;
+  (*(PcGlobalLightingState *)&PCGlobalLightingState).intensity[2] = *colour2;
   NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1,
                                direction2, colour2);
 }
 
 // FUNCTION: LEGOBATMAN 0x005838c0
 static __declspec(noinline) i32 Unk_005838c0(NUVEC *colour) {
-  PCGlobalLightingState.ambient = *colour;
+  (*(PcGlobalLightingState *)&PCGlobalLightingState).ambient = *colour;
   // Returns the callee's result (`add esp, 4`, not `pop ecx`).
   return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)(colour);
 }
@@ -1553,11 +1553,11 @@ i32 rtlDynamicAllocTemplate(void *set, i32 user_id);
 extern f32 PARTSCALEUPTIME;
 
 // GLOBAL: LEGOBATMAN 0x00969630
-extern f32 g_unk00969630[16];
+extern "C" struct numtx_s vumtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x00585f90
 static __declspec(noinline) void FUN_00585f90(f32 *dst) {
-  NuMtxCopyInline(dst, g_unk00969630);
+  NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
 }
 
 // Keeps FUN_00585f90 alive and static; no caller is known.
@@ -1798,7 +1798,7 @@ extern "C" void SetSfxBitOnByIndex(i32 index);
 f32 CameraEmitterDistance(NUVEC *pos);
 extern NUMTX numtx_identity;
 // GLOBAL: LEGOBATMAN 0x009f7808
-extern u8 g_unk009f7808[0x80]; // debris_object_switches
+extern char g_credits_flags[0x80]; // debris_object_switches
 
 // from saga-pc gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00586870
@@ -1836,7 +1836,7 @@ void UpdatePartEmits(f32 time) {
     interval = (1.0f / type->emission_rate);
     if (emitter->trigger_type == 1 && emitter->state != 2) {
       if (emitter->trigger_id != -1) {
-        switch (g_unk009f7808[emitter->trigger_id]) {
+        switch (((u8 *)g_credits_flags)[emitter->trigger_id]) {
         case 0:
           emitter->state = 0;
           break;
@@ -2075,7 +2075,7 @@ void UpdatePartEmits(f32 time) {
     }
   }
   for (i = 0; i <= last_switch_change; ++i) {
-    g_unk009f7808[switch_changes[i][0]] = switch_changes[i][1];
+    ((u8 *)g_credits_flags)[switch_changes[i][0]] = switch_changes[i][1];
   }
 }
 
@@ -2572,10 +2572,12 @@ void DrawParts(i32 keep_offscreen) {
       PartRuntimeDirectionalLightsPrivate(
           &part->lighting[3], &part->lighting[0], &part->lighting[4],
           &part->lighting[1], &part->lighting[5], &part->lighting[2]);
-      PCGlobalLightingState.ambient = part->lighting[6];
+      (*(PcGlobalLightingState *)&PCGlobalLightingState).ambient =
+          part->lighting[6];
       NuRndrSetAmbientLightPS(&part->lighting[6]);
     } else if ((part->active & PART_STATE_LIGHT_SCALE) != 0) {
-      PCGlobalLightingState.ambient = part->lighting[6];
+      (*(PcGlobalLightingState *)&PCGlobalLightingState).ambient =
+          part->lighting[6];
       NuRndrSetAmbientLightPS(&part->lighting[6]);
     }
     part->active &= ~PART_STATE_DRAWN;

@@ -438,7 +438,9 @@ struct Unk483f20ItemTable {
   char pad0[4];
   i32 count;
 };
-extern Unk483f20ItemTable *g_itemTable;
+struct SuitRouteList;
+// GLOBAL: LEGOBATMAN 0x00965a14
+extern SuitRouteList *g_itemTable;
 char *FindPickupByName(void *world, char *name);
 i32 Unk_ItemMaskTest(char *item);
 char *Unk_NextItem(char *obj);
@@ -463,7 +465,7 @@ void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
                 ? *(char **)((char *)((Unk00487280Player *)Player[1]) + 0x1144)
                 : 0;
     *(char **)(obj + 0x8c) = Unk_NextItem(*(char **)(obj + 0x8c));
-    i32 n = g_itemTable->count;
+    i32 n = ((Unk483f20ItemTable *)g_itemTable)->count;
     for (i32 k = 1; k < n; k++) {
       i32 mask = Unk_ItemMaskTest(*(char **)(obj + 0x8c));
       char *item = *(char **)(obj + 0x8c);
@@ -987,8 +989,9 @@ struct SUPERCOUNTER;
 struct SUPERCOUNTERSAVE;
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern SUPERCOUNTER *g_unk00ab096c;
+struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
-extern char *g_unk009c59cc;
+extern GAMESAVE_s *Game_;
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 i32 SuperCounter_CharCheck(i32 id1, void *pos, i32 id3, SUPERCOUNTER *counter,
                            SUPERCOUNTERSAVE *save, i32 count);
@@ -1045,7 +1048,7 @@ void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
     out = teleport + 0x40 + teleport_index * 12;
   if (char_id != -1 && out != 0)
     SuperCounter_CharCheck(char_id, out, WORLD->level_idx, g_unk00ab096c,
-                           (SUPERCOUNTERSAVE *)(g_unk009c59cc + 0x7e10), 1);
+                           (SUPERCOUNTERSAVE *)((char *)Game_ + 0x7e10), 1);
 }
 
 // from saga legoapi/gizmo/gizmos/gizactions.cpp
@@ -1869,8 +1872,9 @@ __declspec(align(8)) struct GizForceAddPart {
   u32 pada4[(0xd8 - 0xa4) / 4];
 };
 
+struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
-extern GizForceAddPart Default_ADDPART;
+extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
@@ -1895,7 +1899,7 @@ PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, f32 speed,
   MakeThrowVector((f32 *)&velocity, (f32 *)((u8 *)matrix + 0x30),
                   (f32 *)(*(u8 **)((u8 *)object + 0x11b4) + 0x80), (f32 *)&v000,
                   speed, gravity);
-  GizForceAddPart params = Default_ADDPART;
+  GizForceAddPart params = (*(GizForceAddPart *)&Default_ADDPART);
   params.f14 = params.f18 = 0.15f;
   params.gravity = gravity;
   params.time_step = FRAMETIME;

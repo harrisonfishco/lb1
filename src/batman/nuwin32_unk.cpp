@@ -85,8 +85,9 @@ struct Unk525eb0Device {
   i32 GetDeviceId() { return device_id; }
   void SetForceSoftware(u8 value) { force_software = value; }
 };
+struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
-extern Unk525eb0Device g_unk009d08d0;
+extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d10d0
 u8 g_unk009d10d0;
 // GLOBAL: LEGOBATMAN 0x009d10c4
@@ -110,8 +111,8 @@ extern "C" i32 FUN_00525eb0(void) {
   if (g_unk009d10d0) {
     return 1;
   }
-  u32 vertex = g_unk009d08d0.vertex_shader_version;
-  u32 pixel = g_unk009d08d0.pixel_shader_version;
+  u32 vertex = (*(Unk525eb0Device *)&g_d3dCoreGrab).vertex_shader_version;
+  u32 pixel = (*(Unk525eb0Device *)&g_d3dCoreGrab).pixel_shader_version;
   g_unk009d10d0 = 1;
   if (vertex >= 0xfffe0101 && pixel >= 0xffff0101) {
     PCDeviceHardwareVertexProcessingPC = 1;
@@ -127,21 +128,21 @@ extern "C" i32 FUN_00525eb0(void) {
   }
   if (!PCDeviceHardwareVertexProcessingPC) {
     if (pixel >= 0xffff0100) {
-      g_unk009d08d0.SetForceSoftware(1);
+      (*(Unk525eb0Device *)&g_d3dCoreGrab).SetForceSoftware(1);
       PCDeviceHardwareVertexProcessingPC = 1;
-    } else if (g_unk009d08d0.GetVendorId() == 0x8086) {
-      g_unk009d08d0.SetForceSoftware(1);
+    } else if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetVendorId() == 0x8086) {
+      (*(Unk525eb0Device *)&g_d3dCoreGrab).SetForceSoftware(1);
       PCDeviceHardwareVertexProcessingPC = 1;
-      if (g_unk009d08d0.GetDeviceId() == 0x2572 ||
-          g_unk009d08d0.GetDeviceId() == 0x3582 ||
-          g_unk009d08d0.GetDeviceId() == 0x2562 ||
-          g_unk009d08d0.GetDeviceId() == 0x3577) {
+      if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x2572 ||
+          (*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x3582 ||
+          (*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x2562 ||
+          (*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId() == 0x3577) {
         g_unk009d10c8 = 1;
       }
     }
   }
-  if (g_unk009d08d0.GetVendorId() == 0x10de) {
-    switch (g_unk009d08d0.GetDeviceId()) {
+  if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetVendorId() == 0x10de) {
+    switch ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId()) {
     case 0x311:
     case 0x312:
     case 0x314:
@@ -158,8 +159,8 @@ extern "C" i32 FUN_00525eb0(void) {
       }
       break;
     }
-  } else if (g_unk009d08d0.GetVendorId() == 0x8086) {
-    switch (g_unk009d08d0.GetDeviceId()) {
+  } else if ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetVendorId() == 0x8086) {
+    switch ((*(Unk525eb0Device *)&g_d3dCoreGrab).GetDeviceId()) {
     case 0x2582:
     case 0x2772:
     case 0x29b2:
@@ -230,12 +231,14 @@ extern "C" i32 FUN_00525eb0(void) {
 extern "C" void FUN_00528e60(void *a, void *b);
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern void *g_in_0ad31c0;
-extern void *g_in_0ad31c4;
+// GLOBAL: LEGOBATMAN 0x00ad31c0
+extern HINSTANCE g_hinstance;
+// GLOBAL: LEGOBATMAN 0x00ad31c4
+extern HWND g_hwnd;
 // FUNCTION: LEGOBATMAN 0x00526160
 i32 NuKeyboardPlatformStartup(void) {
   FUN_00525eb0();
-  FUN_00528e60(g_in_0ad31c4, g_in_0ad31c0);
+  FUN_00528e60(g_hwnd, g_hinstance);
   SetCursor(NULL);
   PCDeviceShowCursor(0);
   PCDeviceSetRenderState(0x16, 1);
@@ -273,8 +276,6 @@ i32 g_nuWin32Unk009d1354; // launched from Media Center
 
 // GLOBAL: LEGOBATMAN 0x02a1a000
 extern HWND g_nuPCWindow;
-// GLOBAL: LEGOBATMAN 0x00ad31c4
-extern HWND g_hwnd_0ad31c4;
 
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
 typedef struct nudathdr_s NUDATHDR;
@@ -323,7 +324,7 @@ int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
   g_nuPCWindow = hwnd;
   ShowWindow(hwnd, show);
   UpdateWindow(hwnd);
-  g_hwnd_0ad31c4 = hwnd;
+  g_hwnd = hwnd;
   return 1;
 }
 
@@ -355,7 +356,8 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
   NuWindowsConfigValues[index] = value;
 }
 
-extern "C" void *NuHwParameter33;
+// GLOBAL: LEGOBATMAN 0x009d136c
+extern i32 NuHwParameter33;
 
 i32 g_unk0094d3b0 = 1;
 extern char g_unk009d1490[];
@@ -364,7 +366,8 @@ SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 
 extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
-extern MSG g_unk009d1184;
+// GLOBAL: LEGOBATMAN 0x009d1184
+extern MSG g_pcWindowMessage;
 
 // FUNCTION: LEGOBATMAN 0x00527140
 i32 NuWindowsGetConfigValue(i32 index) { return NuWindowsConfigValues[index]; }
@@ -372,10 +375,10 @@ i32 NuWindowsGetConfigValue(i32 index) { return NuWindowsConfigValues[index]; }
 // FUNCTION: LEGOBATMAN 0x00527150
 i32 NuProcessSystemEvents(void) {
   NudxFw_D3DBeginCriticalSection();
-  while (PeekMessageA(&g_unk009d1184, NULL, 0, 0, PM_REMOVE)) {
-    TranslateMessage(&g_unk009d1184);
-    DispatchMessageA(&g_unk009d1184);
-    if (g_unk009d1184.message == WM_QUIT) {
+  while (PeekMessageA(&g_pcWindowMessage, NULL, 0, 0, PM_REMOVE)) {
+    TranslateMessage(&g_pcWindowMessage);
+    DispatchMessageA(&g_pcWindowMessage);
+    if (g_pcWindowMessage.message == WM_QUIT) {
       NudxFw_D3DEndCriticalSection();
       return 0;
     }
@@ -517,8 +520,6 @@ i32 Unk_00527af0(void) { return 1; }
 // FUNCTION: LEGOBATMAN 0x00527b00
 void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = v; }
 
-extern i32 g_unk009d136c;
-
 // FUNCTION: LEGOBATMAN 0x00527b50
 void FUN_00527b50(void *src) {
   if (src)
@@ -526,7 +527,7 @@ void FUN_00527b50(void *src) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00527b70
-void SetUnk009d136c(i32 v) { g_unk009d136c = v; }
+void SetUnk009d136c(i32 v) { NuHwParameter33 = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/save_folder.cpp
@@ -564,11 +565,12 @@ i32 g_unk009d1370;
 extern i32(__stdcall *g_unk02a17ba4)(i32);
 extern i32(__stdcall *g_unk02a17bb4)(void *);
 
+struct PC_WNDCLASSEXA;
 // GLOBAL: LEGOBATMAN 0x009d1154
-extern u8 g_unk009d1154[];
+extern PC_WNDCLASSEXA g_pcWindowClass;
 
 // FUNCTION: LEGOBATMAN 0x00527b90
-u8 *Unk_00527b90(void) { return g_unk009d1154; }
+u8 *Unk_00527b90(void) { return ((u8 *)&g_pcWindowClass); }
 
 // FUNCTION: LEGOBATMAN 0x00527ba0
 void Unk_00527ba0(i32 value) { g_unk009d1370 = value; }

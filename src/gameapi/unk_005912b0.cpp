@@ -15,13 +15,17 @@
 
 #pragma optimize("", off)
 #pragma optimize("", on)
-extern char *g_unk00a37420;
+struct RTL_SET;
+// GLOBAL: LEGOBATMAN 0x00a37420
+extern RTL_SET *curr_set;
 void FUN_0058b970(char *light);
 
 extern ChainOwnerB *g_unk02a125cc;
-extern char g_unk02a125bf;
+// GLOBAL: LEGOBATMAN 0x02a125bf
+extern char Placeable_CurrentLedFile;
+struct nuvec_s;
 // GLOBAL: LEGOBATMAN 0x00ad3b60
-extern i32 nuvec_zero[3];
+extern nuvec_s APIObjectZeroMomentumPC;
 
 struct RtlFog0058f540 {
   f32 start;
@@ -51,7 +55,7 @@ struct RtlSet0058f540 {
 };
 
 static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
-  i32 slot = g_unk02a125bf;
+  i32 slot = Placeable_CurrentLedFile;
   if (g_unk0095e39c[slot] == 0) {
     g_unk0095e39c[slot] =
         g_unk02a125cc->Alloc(0x6fac, 1,
@@ -60,11 +64,11 @@ static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
                              0x16d);
     *(i32 *)(g_unk0095e39c[slot] + 0x4f84) = 0;
   }
-  g_unk00a37420 = g_unk0095e39c[slot];
-  if (g_unk00a37420 != 0) {
+  (*(char **)&curr_set) = g_unk0095e39c[slot];
+  if ((*(char **)&curr_set) != 0) {
     for (i32 i = 0; i < 32; ++i) {
-      if (((RtlSet0058f540 *)g_unk00a37420)->fog[i].type == 0) {
-        return &((RtlSet0058f540 *)g_unk00a37420)->fog[i];
+      if (((RtlSet0058f540 *)(*(char **)&curr_set))->fog[i].type == 0) {
+        return &((RtlSet0058f540 *)(*(char **)&curr_set))->fog[i];
       }
     }
   }
@@ -76,9 +80,9 @@ char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
   RtlFog0058f540 *fog = fogAlloc0058f540();
   if (fog != 0) {
     fog->type = 1;
-    fog->position[0] = nuvec_zero[0];
-    fog->position[1] = nuvec_zero[1];
-    fog->position[2] = nuvec_zero[2];
+    fog->position[0] = ((i32 *)&APIObjectZeroMomentumPC)[0];
+    fog->position[1] = ((i32 *)&APIObjectZeroMomentumPC)[1];
+    fog->position[2] = ((i32 *)&APIObjectZeroMomentumPC)[2];
     fog->radius = g_unk0095e22c;
     fog->start = 10.0f;
     fog->end = 100.0f;
@@ -92,7 +96,7 @@ char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
     fog->f40 = 0.0f;
     fog->f44 = 1.0f;
     fog->depth_of_field_fstop = 1;
-    fog->led_file = g_unk02a125bf;
+    fog->led_file = Placeable_CurrentLedFile;
   }
   return (char *)fog;
 }
@@ -100,7 +104,7 @@ char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
 // FUNCTION: LEGOBATMAN 0x0058f640
 void __stdcall FUN_0058f640(char *light, int unused) {
   char *p = g_unk0095e39c[light[0x38]];
-  g_unk00a37420 = p;
+  (*(char **)&curr_set) = p;
   if (p) {
     FUN_0058b970(light);
   }
@@ -2505,14 +2509,14 @@ struct Unk00592870Obj : Unk00592790Link {
   Unk00592870Obj(Unk00592870Obj *p);
 };
 
-extern const char g_Unk00851479[];
+extern const char g_str00851479[];
 
 // FUNCTION: LEGOBATMAN 0x00592870
 Unk00592870Obj::Unk00592870Obj(Unk00592870Obj *p) {
   f3c = 0;
   f40 = 0;
   f44 = 0;
-  Unk005925a0Str tmp(g_Unk00851479);
+  Unk005925a0Str tmp(g_str00851479);
   ((Unk00591bc0Obj *)&str)->Copy((Unk00591bc0Obj *)&tmp);
   f38 = p;
   if (p && !g_Unk00a93ff0) {

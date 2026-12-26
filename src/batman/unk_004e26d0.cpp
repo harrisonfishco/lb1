@@ -179,8 +179,7 @@ struct Unk_004e29d0_Blowup {
 // GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00aca004
-extern void (*g_unk00aca004)(Unk_004e29d0_Info *, Unk_004e29d0_Obj *,
-                             AiAlertObj *);
+extern void *g_unk00aca004;
 
 // FUNCTION: LEGOBATMAN 0x004e29d0
 void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
@@ -208,8 +207,10 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
           }
         }
       }
-      if (g_unk00aca004 != NULL) {
-        g_unk00aca004(info, obj, alert);
+      if ((*(void (*(*))(Unk_004e29d0_Info *, Unk_004e29d0_Obj *,
+                         AiAlertObj *))&g_unk00aca004) != NULL) {
+        (*(void (*(*))(Unk_004e29d0_Info *, Unk_004e29d0_Obj *,
+                       AiAlertObj *))&g_unk00aca004)(info, obj, alert);
       }
     }
   }
@@ -365,9 +366,8 @@ void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
 // FUNCTION: LEGOBATMAN 0x004e3370
 int Unk_ReturnZero_004e3370() { return 0; }
 
-extern short g_Unk_009ccafc;
 // FUNCTION: LEGOBATMAN 0x004e27e0
-void Unk_ClearShort_004e27e0(void) { g_Unk_009ccafc = 0; }
+void Unk_ClearShort_004e27e0(void) { (*(short *)g_Unk_009ccafc_bytes) = 0; }
 
 // FUNCTION: LEGOBATMAN 0x004e3380
 i32 Unk_004e3380(void) { return 0; }

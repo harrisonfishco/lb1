@@ -359,10 +359,12 @@ extern i32 PCDeviceHardwareVertexProcessingPC;
 extern i32 g_unkadf68c;
 // GLOBAL: LEGOBATMAN 0x00adf6cc
 extern NUWIND *g_unk00adf6cc;
+struct NuTexMat16;
 // GLOBAL: LEGOBATMAN 0x00b109d0
-extern u8 g_unk00b109d0[];
+extern NuTexMat16 g_unk00b109d0;
+struct nueffecttex_s;
 // GLOBAL: LEGOBATMAN 0x029dcc08
-extern PCEffectTexView *g_unk029dcc08;
+extern nueffecttex_s *g_unk029dcc08;
 // GLOBAL: LEGOBATMAN 0x029f3f7c
 extern f32 g_unk029f3f7c;
 struct IDirect3DBaseTexture9;
@@ -660,7 +662,7 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
     case 106: {
       if (desc->rotation[0] == 0.0f && desc->rotation[1] == 0.0f &&
           desc->rotation[2] == 0.0f) {
-        parameter->SetMatrixValues(0, 1, (f32 *)g_unk00b109d0);
+        parameter->SetMatrixValues(0, 1, (f32 *)((u8 *)&g_unk00b109d0));
       } else {
         NuAngVecUnk angles;
         NUMTX rotation;
@@ -669,7 +671,7 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
         angles.y = (i32)(desc->rotation[1] * 182.04444885253906);
         angles.z = (i32)(desc->rotation[2] * 182.04444885253906);
         NuMtxSetRotateXYZUnk2(&rotation, &angles);
-        NuMtxMulH(&result, &rotation, (NUMTX *)g_unk00b109d0);
+        NuMtxMulH(&result, &rotation, (NUMTX *)((u8 *)&g_unk00b109d0));
         parameter->SetMatrixValues(0, 1, (f32 *)&result);
       }
       break;
@@ -1037,7 +1039,8 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
     // back buffer sampler
     case 60: {
       FUN_006ea520(g_unkadf68c);
-      PCGraphicsBindEffectTexture(g_unk029dcc08, parameter->register_index);
+      PCGraphicsBindEffectTexture((PCEffectTexView *)g_unk029dcc08,
+                                  parameter->register_index);
       PCDeviceSetSamplerState(parameter->register_index, 1, 3);
       PCDeviceSetSamplerState(parameter->register_index, 2, 3);
       PCDeviceSetSamplerState(parameter->register_index, 7, 0);

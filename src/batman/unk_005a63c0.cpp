@@ -445,9 +445,10 @@ struct Unk5a73d0World {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern Unk5a73d0Player *g_unk00ab3960;
+extern GameObject_s *Player[8];
+struct JObj;
 // GLOBAL: LEGOBATMAN 0x00ab3964
-extern Unk5a73d0Player *g_unk00ab3964;
+extern JObj *g_ab3964;
 
 f32 NuFmod(f32 a, f32 b);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -599,8 +600,8 @@ void Technos_Draw(Unk5a73d0World *world) {
       }
     }
     if (ent->fc0 > 0.0f) {
-      if (Unk5a73d0_Wants(g_unk00ab3960, ent) ||
-          Unk5a73d0_Wants(g_unk00ab3964, ent)) {
+      if (Unk5a73d0_Wants((Unk5a73d0Player *)Player[0], ent) ||
+          Unk5a73d0_Wants((Unk5a73d0Player *)g_ab3964, ent)) {
         FloorTarget_Draw((WORLDINFO_s *)world, &ent->p5c, ent->s7e, ent->s80,
                          ent->fc0, 1.0f, -1, -1);
       }
@@ -927,7 +928,7 @@ extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x00960550
-extern u8 g_unk00960550;
+extern i32 g_unk00960550;
 // GLOBAL: LEGOBATMAN 0x00960dfc
 extern i32 g_unk00960dfc;
 // GLOBAL: LEGOBATMAN 0x00961acc

@@ -92,7 +92,7 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab399c
-extern f32 g_unk00ab399c;
+extern f32 g_unk00ab399c[2];
 // GLOBAL: LEGOBATMAN 0x00ab39a0
 extern f32 g_unk00ab39a0;
 // GLOBAL: LEGOBATMAN 0x00869d58
@@ -177,7 +177,7 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
     f32 c2 = cam->look_yaw_target;
 
     if (NuFabs(cam->look_pitch_target) < 182.0f &&
-        NuFabs(cam->look_yaw_target) < 182.0f && g_unk00ab399c >= 10.0f &&
+        NuFabs(cam->look_yaw_target) < 182.0f && g_unk00ab399c[0] >= 10.0f &&
         g_unk00ab39a0 >= 10.0f) {
       cam->unknown_218[0] = cam->unknown_218[0] + FRAMETIME;
       if (ParticlesPerSecond(0.333f, FRAMETIME) > 0) {

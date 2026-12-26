@@ -76,8 +76,8 @@ void FUN_006ef3d0(i32 cs);
 void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0,
                            f32 u1, f32 v1, u32 col, void *mtl);
 extern f32 NuTimeBarSlotWidth;
-extern i32 NuPrimCSPos;
-extern i32 NuPrimCoordSystemStack[];
+extern i32 g_unk029dcd40;
+extern i32 g_unk00b0bab8[];
 
 // FUNCTION: LEGOBATMAN 0x00527e40
 extern "C" void PCRenderMouseCursor(f32 size) {
@@ -86,11 +86,11 @@ extern "C" void PCRenderMouseCursor(f32 size) {
   f32 width;
   size = (f32)(size * (f64)0.025f);
   width = size / PcInputAspectRatio();
-  ++NuPrimCSPos;
+  ++g_unk029dcd40;
   FUN_006ef3d0(2);
   NuRndrRectUV2dNoScale(x, y, 0.0f, width, size, 0.0f, 0.0f, 1.0f, 1.0f, -1,
                         g_mouseCursorMtl);
-  FUN_006ef3d0(NuPrimCoordSystemStack[--NuPrimCSPos]);
+  FUN_006ef3d0(g_unk00b0bab8[--g_unk029dcd40]);
 }
 
 // from saga-pc nu2api/pc_window.cpp
@@ -100,10 +100,11 @@ const char *GetPCStartupMessage(void) { return NULL; }
 struct PcSettingsSaveView {
   void FUN_00524330();
 };
+struct PcCfgLoadView;
 // GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcSettingsSaveView g_PCSettings;
+extern PcCfgLoadView g_PCSettings;
 // GLOBAL: LEGOBATMAN 0x00ad31c4
-extern void *g_hwnd_0ad31c4;
+extern void *g_hwnd;
 // GLOBAL: LEGOBATMAN 0x009d1380
 u32 g_pcScreenSaverEnabled;
 struct PC_STICKYKEYS {
@@ -133,8 +134,8 @@ void RelaunchMediaCenterIfNecessary();
 
 // FUNCTION: LEGOBATMAN 0x00527f00
 extern "C" __declspec(noinline) void FUN_00527f00(void) {
-  g_PCSettings.FUN_00524330();
-  DestroyWindow(g_hwnd_0ad31c4);
+  (*(PcSettingsSaveView *)&g_PCSettings).FUN_00524330();
+  DestroyWindow(g_hwnd);
   NudxFw_ReleaseThumbnailScreenshotData();
   NuRndrShutdown_00528ea0();
   PcDestroyPlatform();
@@ -147,7 +148,9 @@ extern "C" __declspec(noinline) void FUN_00527f00(void) {
   SetThreadExecutionState(0x80000000);
 }
 
-extern void *g_hinst_00ad31c0;
+struct HINSTANCE;
+// GLOBAL: LEGOBATMAN 0x00ad31c0
+extern HINSTANCE g_hinstance;
 extern i32 g_ncmdshow_00ad31c8;
 extern void *g_unk0094d3f4;
 extern char g_009d11a0[];
@@ -165,7 +168,7 @@ extern void(__stdcall *g_fn_02a17d80)(i32, i32);
 // FUNCTION: LEGOBATMAN 0x00527f80
 extern "C" i32 __stdcall FUN_00527f80(void *hinst, void *prev, char *cmdline,
                                       i32 ncmdshow) {
-  g_hinst_00ad31c0 = hinst;
+  (*(void **)&g_hinstance) = hinst;
   g_ncmdshow_00ad31c8 = ncmdshow;
   SystemParametersInfoA(0x3a, 8, &PcStickyKeys, 0);
   SystemParametersInfoA(0x34, 8, &PcToggleKeys, 0);
@@ -228,8 +231,9 @@ extern f32 g_pcMouseY;
 extern i32 g_unk009d1370;
 // GLOBAL: LEGOBATMAN 0x009d1170
 extern void *g_unk009d1170;
+struct NuKeyboardOwner;
 // GLOBAL: LEGOBATMAN 0x009d0888
-extern Unk0051e910 nu_keyboard_owner;
+extern NuKeyboardOwner nu_keyboard_owner;
 // GLOBAL: LEGOBATMAN 0x00850fe4
 extern f32 g_unk00850fe4;
 __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
@@ -326,7 +330,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     return DefWindowProcA(hwnd, 0x281, wparam, 0);
   case 0x219:
     if (wparam == 7 || wparam == 0x8000) {
-      nu_keyboard_owner.Set(2.0f, 3);
+      (*(Unk0051e910 *)&nu_keyboard_owner).Set(2.0f, 3);
     }
   case 0x104:
     return 1;
@@ -384,8 +388,9 @@ extern "C" void *memset(void *dst, int value, unsigned int size);
 i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
 // GLOBAL: LEGOBATMAN 0x009d1154
 extern PC_WNDCLASSEXA g_pcWindowClass;
+struct MSG;
 // GLOBAL: LEGOBATMAN 0x009d1184
-extern PC_MSG g_pcWindowMessage;
+extern MSG g_pcWindowMessage;
 // GLOBAL: LEGOBATMAN 0x009d0a30
 extern i32 g_unk009d0a30;
 // GLOBAL: LEGOBATMAN 0x009d0ed8
@@ -403,7 +408,8 @@ extern i32 g_unk0094d3a4;
 // FUNCTION: LEGOBATMAN 0x00528460
 i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
   void *icon = LoadIconA(instance, (const char *)(u32)(u16)icon_resource);
-  memset(&g_pcWindowMessage, 0, sizeof(g_pcWindowMessage));
+  memset((PC_MSG *)&g_pcWindowMessage, 0,
+         sizeof((*(PC_MSG *)&g_pcWindowMessage)));
   g_pcWindowClass.cbSize = sizeof(g_pcWindowClass);
   g_pcWindowClass.style = 3;
   g_pcWindowClass.lpfnWndProc = FUN_00528060;

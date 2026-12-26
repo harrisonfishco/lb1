@@ -616,8 +616,10 @@ char *__stdcall CustomiserInternal::MenuGetItemName(MenuItemType type) {
   return "!UNKNOWN!";
 }
 
-extern char g_flag_00aca818;
-extern char g_flag_00aca819;
+// GLOBAL: LEGOBATMAN 0x00aca818
+extern u8 MissionPacket[2];
+// GLOBAL: LEGOBATMAN 0x00aca819
+extern u8 HubMissionActive1;
 
 struct Unk672870Vec {
   f32 x, y, z, w;
@@ -666,7 +668,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      nuvec_s *target_position, float target_scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
-extern char *g_unk00936e6c;
+extern char *g_unk00936e6c[5];
 
 // FUNCTION: LEGOBATMAN 0x00672980
 void CustomiserInternal::FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
@@ -685,8 +687,8 @@ void CustomiserInternal::FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
     p.x = pos->x + d.x;
     p.y = d.y + pos->y;
     p.z = pos->z + d.z;
-    AddGameMessage(g_unk00936e6c, (nuvec_s *)&p, 0.75f, 0, 0.75f, 255, 255, 255,
-                   0x87, 0.0f);
+    AddGameMessage(g_unk00936e6c[0], (nuvec_s *)&p, 0.75f, 0, 0.75f, 255, 255,
+                   255, 0x87, 0.0f);
     Unk672870Vec q;
     q.x = pos->x - d.x;
     q.y = pos->y - d.y;
@@ -706,13 +708,13 @@ struct Obj00672ad0 {
 
 // FUNCTION: LEGOBATMAN 0x00672ad0
 void Obj00672ad0::GetModes(i32 *a, i32 *b) {
-  if (g_flag_00aca818) {
-    if (!g_flag_00aca819) {
+  if (MissionPacket[0]) {
+    if (!HubMissionActive1) {
       *a = 0;
       *b = 1;
       return;
     }
-  } else if (g_flag_00aca819) {
+  } else if (HubMissionActive1) {
     *a = 1;
     *b = 1;
     return;
@@ -850,7 +852,9 @@ struct Cls00672ed0 {
   i32 Fn(i32 x);
 };
 Ent00672ed0 *Unk_0060ff90(i32 x, i32 y);
-extern Cd00672ed0 *CDataList;
+struct CHARACTERDATA;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern CHARACTERDATA *CDataList;
 
 i16 PlayerItemType_FindIXFromName(char *name);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
@@ -963,12 +967,13 @@ i32 Cls00672ed0::Fn(i32 x) {
     }
   }
   if (v != -1) {
-    return CDataList[v].s16;
+    return ((Cd00672ed0 *)CDataList)[v].s16;
   }
   return g_unk009631b8;
 }
 
-extern f32 g_unk00969630[16];
+// GLOBAL: LEGOBATMAN 0x00969630
+extern "C" struct numtx_s vumtx_identity;
 
 struct Mtx00672f60 {
   f32 m[16];
@@ -976,7 +981,9 @@ struct Mtx00672f60 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00672f60
-void Mtx00672f60::FUN_00672f60() { MtxCopy_00671d10(m, g_unk00969630); }
+void Mtx00672f60::FUN_00672f60() {
+  MtxCopy_00671d10(m, ((f32 *)&vumtx_identity));
+}
 
 // GLOBAL: LEGOBATMAN 0x00acaea4
 extern i32 g_unk00acaea4[];
@@ -992,7 +999,8 @@ extern f32 g_unk0086ede8[];
 struct Vec00674140 {
   char pad[0x40];
 };
-extern Vec00674140 g_unk00acae30[];
+struct Hold00612dd0;
+extern Hold00612dd0 g_unk00acae30[2];
 i32 Customiser_GetSlotState_00610300(i32 i);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
@@ -1027,7 +1035,7 @@ void Cls00672f80::Fn(f32 dt, i32 i) {
   f64 h = t * 0.5;
   f32 s = NuSinApprox(0x4000 - (i32)(h * -32768.0));
   f32 f = 1.0f - (s + 1.0f) * 0.5;
-  f32 *g = (f32 *)&g_unk00acae30[i];
+  f32 *g = (f32 *)&((Vec00674140 *)g_unk00acae30)[i];
   a[0] = g[0];
   a[1] = g[1];
   a[2] = g[2];
@@ -1185,12 +1193,12 @@ void Cls00673370::Fn() {
   }
   fb8 = 0;
   fbc = 0;
-  if (g_flag_00aca818 != 0) {
-    if (g_flag_00aca819 != 0) {
+  if (MissionPacket[0] != 0) {
+    if (HubMissionActive1 != 0) {
       goto set;
     }
   } else {
-    if (g_flag_00aca819 == 0) {
+    if (HubMissionActive1 == 0) {
     set:
       fb4 = 0;
     }
@@ -1203,7 +1211,7 @@ void Cls00673370::Fn() {
 
 extern f32 g_unk00968670[3];
 extern char *g_unk00968568[];
-extern f32 g_unk00969630[16];
+
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 #include "../nu2api/nu3d/nuhspecial.h"
@@ -1259,7 +1267,7 @@ void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   }
   if (NuSpecialFind(*(nugscn_s **)(((char *)WORLD) + 0x52ec), &h, name, 1) !=
       0) {
-    MtxCopy_00671d10(m1, g_unk00969630);
+    MtxCopy_00671d10(m1, ((f32 *)&vumtx_identity));
     m1[0] = scale;
     m1[5] = scale;
     m1[10] = scale;
@@ -1290,7 +1298,8 @@ extern f32 STATSPOSY;
 extern f32 MissionPlayerIconSize;
 extern char *g_unk00936e70;
 extern i32 g_unk009631a8;
-extern i32 g_unk00ad6974;
+// GLOBAL: LEGOBATMAN 0x00ad6974
+extern i32 menu_flash;
 
 struct Cls00673610 {
   char pad0[4];
@@ -1357,9 +1366,9 @@ void Cls00673610::MenuDrawNames() {
         i32 ci = pl != 0 ? rev - 1 : 12 - rev;
         c[0] = ((char *)Unk_0060ff90(pl, 0))[0x18 + ci];
         if (ci == f2c[pl]) {
-          u32 sh = g_unk00ad6974 != 0 ? 0xff - 0x40 : 0xff;
-          SmartTextEx(g_unk00936e6c, cx, sy + 0.075f, 1.0f, sc, sc, sc, align,
-                      sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
+          u32 sh = menu_flash != 0 ? 0xff - 0x40 : 0xff;
+          SmartTextEx(g_unk00936e6c[0], cx, sy + 0.075f, 1.0f, sc, sc, sc,
+                      align, sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
           SmartTextEx(g_unk00936e70, cx, sy - 0.075f, 1.0f, sc, sc, sc, align,
                       sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
         } else if (ci > f2c[pl] && ci >= last && c[0] == ' ') {
@@ -1429,7 +1438,7 @@ void Cls00673be0::Fn(i32 a) {
   i32 n = ((Unk6723b0View *)this)->Sum();
   Unk672870Al p0;
   Unk672870Al pos;
-  f32 *src = (f32 *)&g_unk00acae30[a];
+  f32 *src = (f32 *)&((Vec00674140 *)g_unk00acae30)[a];
   f32 *dst = &p0.x;
   dst[0] = src[0];
   dst[1] = src[1];
@@ -1471,7 +1480,7 @@ void Cls00673be0::Fn(i32 a) {
 
 // FUNCTION: LEGOBATMAN 0x00673ef0
 void Cls00673ef0::RandomizeCharacter(i32 i) {
-  PlaySfx("ToggleChar", (nuvec_s *)&g_unk00acae30[i]);
+  PlaySfx("ToggleChar", (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i]);
   i32 j;
   if (f7c != 0) {
     j = (i + 1) % 2;
@@ -1566,7 +1575,7 @@ void Cls00674010::Fn(i32 i) {
   default:
     return;
   }
-  GameAudio_PlaySfx(0x43, (nuvec_s *)&g_unk00acae30[i], 0, 0);
+  GameAudio_PlaySfx(0x43, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00674140
@@ -1597,7 +1606,7 @@ void Cls00674140::Fn(i32 i, i32 d) {
   }
   f2c[i] %= 12;
 sfx:
-  GameAudio_PlaySfx(0x6c, (nuvec_s *)&g_unk00acae30[i], 0, 0);
+  GameAudio_PlaySfx(0x6c, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
 }
 
 extern char g_unk0086ed24[];
@@ -1682,7 +1691,7 @@ void Cls00674230::Fn(i32 i, i32 d) {
     k %= 0x26;
     *p = g_unk0086ed24[k];
   }
-  GameAudio_PlaySfx(0x42, (nuvec_s *)&g_unk00acae30[i], 0, 0);
+  GameAudio_PlaySfx(0x42, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
 }
 
 extern f32 HubBlipL[8];
@@ -1706,11 +1715,9 @@ struct Cls00674420 {
 };
 
 extern i16 HubFreePlayModel[2];
-extern u8 HubMissionActive0;
-extern u8 HubMissionActive1;
 
 static __inline i32 Unk_Slot00674420(i32 k, i32 solo) {
-  if ((!HubMissionActive0 || !HubMissionActive1) && solo != 0) {
+  if ((!MissionPacket[0] || !HubMissionActive1) && solo != 0) {
     return (k + 1) % 2;
   }
   return k;
@@ -1755,7 +1762,8 @@ void Cls00674420::Fn() {
         } else {
           fc0[sl] = 1;
         }
-        GameAudio_PlaySfx(0x44, (nuvec_s *)&g_unk00acae30[sl], 0, 0);
+        GameAudio_PlaySfx(0x44, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[sl],
+                          0, 0);
       }
     }
   }
@@ -1831,7 +1839,7 @@ void Cls00674610::Fn(i32 a) {
     }
   }
   __declspec(align(16)) f32 t[4];
-  f32 *g = (f32 *)&g_unk00acae30[a];
+  f32 *g = (f32 *)&((Vec00674140 *)g_unk00acae30)[a];
   t[0] = g[0];
   t[1] = g[1];
   t[2] = g[2];

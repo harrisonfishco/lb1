@@ -75,17 +75,21 @@ i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 a, i32 b);
 HUBAREAINFO *g_unk00acb6e4;
 // GLOBAL: LEGOBATMAN 0x00acb6e8
 HUBEPISODEINFO *g_unk00acb6e8;
+struct AREASAVE_s;
 // GLOBAL: LEGOBATMAN 0x00aca594
-extern u8 *g_unk00aca594; // per-area progress, 12 bytes each
+extern AREASAVE_s *Game_AreaSave; // per-area progress, 12 bytes each
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
+struct EDATA_s;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
-extern HILEVELDATA_s *g_unk00ad11c0; // level data list, 0x20 bytes each
+extern EDATA_s *EDataList; // level data list, 0x20 bytes each
 
-extern i32 g_unk00aca8b4;
+struct LEVELDATA_s;
+// GLOBAL: LEGOBATMAN 0x00aca8b4
+extern LEVELDATA_s *BatcaveLevelE;
 
 // FUNCTION: LEGOBATMAN 0x00618090
-i32 GetUnk00aca8b4() { return g_unk00aca8b4; }
+i32 GetUnk00aca8b4() { return (i32)BatcaveLevelE; }
 
 // FUNCTION: LEGOBATMAN 0x006180a0
 void HubAreaInfo_Set(HUBAREAINFO *info) { g_unk00acb6e4 = info; }
@@ -141,7 +145,7 @@ HUBAREAINFO *HubAreaInfo_FindFromAreaIndex(i32 index) {
 
 // FUNCTION: LEGOBATMAN 0x00618210
 i32 HubAreaInfo_IsAreaOpen(WORLDINFO_s *world, HUBAREAINFO *info) {
-  if (g_unk00aca594[info->areadata->index * 12 + 2])
+  if (((u8 *)Game_AreaSave)[info->areadata->index * 12 + 2])
     return 1;
   if (info->gizmo2_ptr != NULL &&
       GizmoGetOutput(world->gizmoSys2b0c, info->gizmo2_ptr, 0, 0))
@@ -162,7 +166,7 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world) {
     HUBEPISODEINFO *e = info;
     do {
       if (e->episode >= 0 && e->episode < EPISODECOUNT)
-        e->level = &g_unk00ad11c0[e->episode];
+        e->level = &((HILEVELDATA_s *)EDataList)[e->episode];
       else
         e->level = NULL;
       e->gizmo_ptr = e->gizmo != NULL
@@ -355,15 +359,17 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
   return players;
 }
 
-extern HUBEPISODEINFO *g_unk00acb6c8; // current hub episode (worldmap_unk.cpp)
+struct Hub4988f0Obj;
+extern Hub4988f0Obj *g_unk00acb6c8; // current hub episode (worldmap_unk.cpp)
 
 // FUNCTION: LEGOBATMAN 0x00618690
 i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
-  if (g_unk00acb6c8 != NULL && g_unk00acb6c8->spline_ptr != NULL) {
+  if ((HUBEPISODEINFO *)g_unk00acb6c8 != NULL &&
+      ((HUBEPISODEINFO *)g_unk00acb6c8)->spline_ptr != NULL) {
     if (start != NULL)
-      *start = g_unk00acb6c8->spline_ptr->pts[0];
+      *start = ((HUBEPISODEINFO *)g_unk00acb6c8)->spline_ptr->pts[0];
     if (next != NULL)
-      *next = g_unk00acb6c8->spline_ptr->pts[1];
+      *next = ((HUBEPISODEINFO *)g_unk00acb6c8)->spline_ptr->pts[1];
   }
   return 1;
 }

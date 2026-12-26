@@ -36,7 +36,9 @@ struct Unk0065a0a0Entry {
   f32 d;
   char pad[0x18];
 };
-extern Unk0065a0a0Entry g_unk00ad1d60[];
+struct Unk65a100Entry;
+// GLOBAL: LEGOBATMAN 0x00ad1d60
+extern Unk65a100Entry g_unk65a100_entries[];
 
 struct Unk0065a0a0Obj {
   char pad0[0x5c];
@@ -124,7 +126,9 @@ extern i32 g_unk009604bc;
 extern i32 g_unk009604b8;
 extern i16 g_unk00961928;
 extern i16 g_unk0096192c;
-extern Unk659a20Climb ClimbTypes[];
+struct ClimbType_s;
+// GLOBAL: LEGOBATMAN 0x009623cc
+extern ClimbType_s ClimbTypes[32];
 i32 ClimbType_Allowed(void *obj, u32 type);
 struct GameObject_s;
 struct GAMEPAD_s;
@@ -150,7 +154,7 @@ i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
       (obj->f112c->f28 > 0.0f || pushing_obstacle) && obj->b15c0 &&
       ClimbType_Allowed(obj, obj->b8c0) == 0 &&
       !(obj->b8c0 >= 0 && obj->b8c0 < 0x20 &&
-        (ClimbTypes[obj->b8c0].flags & 0x800000)) &&
+        (((Unk659a20Climb *)ClimbTypes)[obj->b8c0].flags & 0x800000)) &&
       NuFabs(obj->f8b8) < NuSinApprox(0x78e3)) {
     input_angle =
         pushing_obstacle
@@ -374,7 +378,7 @@ void FUN_00659fb0(Unk659fb0Obj *obj) {
 int FUN_0065a0a0(Unk0065a0a0Obj *obj) {
   char k = obj->kind;
   if (k == 0 || k == 1) {
-    Unk0065a0a0Entry *e = &g_unk00ad1d60[k];
+    Unk0065a0a0Entry *e = &((Unk0065a0a0Entry *)g_unk65a100_entries)[k];
     if (e->a > 0.0f) {
       obj->o1440 = (e->b - obj->f5c) * 5.0;
       obj->o1448 = (e->d - obj->f64) * 5.0;
@@ -447,12 +451,11 @@ struct Unk65a100World {
 extern i32 g_unk009604b8;
 // GLOBAL: LEGOBATMAN 0x009604bc
 extern i32 g_unk009604bc;
-// GLOBAL: LEGOBATMAN 0x00ad1d60
-extern Unk65a100Entry g_unk65a100_entries[];
+
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x009618ac
-extern u16 g_unk009618ac;
+extern i16 g_unk009618ac;
 // GLOBAL: LEGOBATMAN 0x00a9602c
 extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00a95800
@@ -461,8 +464,9 @@ extern char *g_unk00a95800;
 extern char *txt_UNKNOWN;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
+struct Unk62c8e0Rgb;
 // GLOBAL: LEGOBATMAN 0x00960694
-extern u8 g_unk00960694[][3];
+extern Unk62c8e0Rgb g_unk00960694[];
 // GLOBAL: LEGOBATMAN 0x00ab06d4
 extern u32 g_unk00ab06d4;
 
@@ -569,9 +573,9 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
         if (both) {
           msg.b4f = ((obj->b24c ? 2 : 8) | 4);
         }
-        msg.red = g_unk00960694[obj->b24c][0];
-        msg.green = g_unk00960694[obj->b24c][1];
-        msg.blue = g_unk00960694[obj->b24c][2];
+        msg.red = ((u8(*)[3])g_unk00960694)[obj->b24c][0];
+        msg.green = ((u8(*)[3])g_unk00960694)[obj->b24c][1];
+        msg.blue = ((u8(*)[3])g_unk00960694)[obj->b24c][2];
         u8 s =
             (u8)(i32)(NuSinApprox(
                           (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
@@ -820,9 +824,10 @@ void PushCode(PushObj *object, i32 allow_push) {
   } else {
     always_push = allow_push;
   }
-  terrain_flags = object->floor_surface >= 0 && object->floor_surface < 0x20
-                      ? ClimbTypes[object->floor_surface].flags
-                      : 0;
+  terrain_flags =
+      object->floor_surface >= 0 && object->floor_surface < 0x20
+          ? ((Unk659a20Climb *)ClimbTypes)[object->floor_surface].flags
+          : 0;
   if (object->character_context == g_unk009604a4 && !object->player_active &&
       object->use_action != 7) {
     FUN_00659c90((Unk659d40Obj *)object);
@@ -1014,7 +1019,8 @@ void PushCode(PushObj *object, i32 allow_push) {
                     object->action_movement_state == 9;
     if ((object->data->character->flags13c & 0x8000000) &&
         g_unk009604dc != -1 && object->supporting_platform_id == -1 &&
-        !((u32)surface <= 31 && (ClimbTypes[surface].flags & 0x810581)) &&
+        !((u32)surface <= 31 &&
+          (((Unk659a20Climb *)ClimbTypes)[surface].flags & 0x810581)) &&
         (object->pad->input_magnitude == object->data->character->run_speed ||
          jump_nine) &&
         pushing && abs(angle_difference) > 0x6aaa &&

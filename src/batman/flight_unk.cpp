@@ -156,7 +156,7 @@ void Flight_Reset(WORLDINFO *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca8c0
-extern void *g_unk009ca8c0;
+extern u32 g_unk009ca8c0;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -190,8 +190,8 @@ void Flight_Update(WORLDINFO *world) {
         e->index = 0;
         if (world->area == (void *)g_unk009ca8b8) {
           e->turret->flags |= 1;
-        } else if (world->area == g_unk009ca8c0 && !MiniCutCam && i < 2 &&
-                   FlightData.mad_turret[i] != NULL) {
+        } else if (world->area == (void *)g_unk009ca8c0 && !MiniCutCam &&
+                   i < 2 && FlightData.mad_turret[i] != NULL) {
           FlightData.mad_turret[i]->value = 1.0f;
           if (FlightData.ent[i ^ 1].blowup != NULL) {
             FlightData.ent[i ^ 1].blowup->flags &= ~0x800000;
@@ -202,7 +202,7 @@ void Flight_Update(WORLDINFO *world) {
       }
     } else if (e->state == 1) {
       if (e->blowup != NULL) {
-        if (world->area == g_unk009ca8c0) {
+        if (world->area == (void *)g_unk009ca8c0) {
           if (!(e->turret->flags & 0x20)) {
             if (i < 2 && FlightData.mad_turret[i] != NULL &&
                 FlightData.mad_turret[i]->value == 2.0f) {
@@ -316,11 +316,11 @@ void Flight_C_Update(WORLDINFO *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca8a8
-extern void *g_unk009ca8a8; // the crane level's area
+extern i32 g_unk009ca8a8; // the crane level's area
 
 // FUNCTION: LEGOBATMAN 0x005117b0
 i32 TurnOnCraneDirtyHack() {
-  return ((FLIGHTWORLD *)WORLD)->area == g_unk009ca8a8;
+  return ((FLIGHTWORLD *)WORLD)->area == (void *)g_unk009ca8a8;
 }
 
 // GLOBAL: LEGOBATMAN 0x00936538

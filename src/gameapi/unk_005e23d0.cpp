@@ -88,8 +88,9 @@ struct LedgeObj_s {
 i32 RotDiff(u16 current, u16 target);
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
+struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623cc
-extern u32 g_unk009623cc[][7];
+extern ClimbType_s ClimbTypes[32];
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" NUVEC ShadNorm;
 // GLOBAL: LEGOBATMAN 0x009ca98c
@@ -101,7 +102,7 @@ static i32 LedgeTerrain_Attach(LedgeObj_s *object, u16 facing,
   if (object->contact_count == 0)
     return 0;
   if (object->surface >= 0 && object->surface < 32 &&
-      (g_unk009623cc[object->surface][0] & 0x581) != 0)
+      (((u32(*)[7])ClimbTypes)[object->surface][0] & 0x581) != 0)
     return 0;
   if (object->contact_position.y <= object->collision_position.y - (f64)0.05f)
     return 0;
@@ -663,7 +664,7 @@ extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00960494
 extern i32 g_unk00960494;
 // GLOBAL: LEGOBATMAN 0x00ac74f4
-extern i32 (*g_unk00ac74f4)(char *);
+extern i32 (*ClimbCheckFn)(char *);
 // GLOBAL: LEGOBATMAN 0x00961724
 f32 g_unk00961724 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00961728
@@ -692,7 +693,8 @@ void FUN_005e3410(Unk5e30f0World *w) {
     if (((char *)Player[j]) != 0 &&
         (*(u8 *)(((char *)Player[j]) + 0x1fc) & 0x80) != 0 &&
         *(i8 *)(((char *)Player[j]) + 0x9db) != g_unk00960494 &&
-        g_unk00ac74f4 != 0 && g_unk00ac74f4((char *)Player[j]) != 0) {
+        (*(i32(*(*))(char *)) & ClimbCheckFn) != 0 &&
+        (*(i32(*(*))(char *)) & ClimbCheckFn)((char *)Player[j]) != 0) {
       f32 best = 1000000000.0f;
       for (i32 i = 0; i < w->tblcount; i++) {
         f32 d = NuVecDist(w->tbl[i].pts,
@@ -1446,7 +1448,7 @@ struct ClimbType_s {
   u32 flags; // 0x00
   u8 pad4[0x1c - 4];
 };
-extern ClimbType_s ClimbTypes[32];
+
 i32 g_unk00961730 = 8;
 extern "C" NUVEC ShadNorm;
 
@@ -1511,8 +1513,10 @@ struct Unk5e4b30World {
   char pad2bfc[0x478c - 0x2bfc];
   Unk5e4b30Buf *buf;
 };
-extern u32 g_unk00ab07f8;
-extern u32 g_unk00ab07fc;
+// GLOBAL: LEGOBATMAN 0x00ab07f8
+extern u32 LEGO_AIPATHCNX_VARIANT_FLAG0;
+// GLOBAL: LEGOBATMAN 0x00ab07fc
+extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1;
 
 // FUNCTION: LEGOBATMAN 0x005e4b30
 void FUN_005e4b30(Unk5e4b30World *w) {
@@ -1525,7 +1529,8 @@ void FUN_005e4b30(Unk5e4b30World *w) {
         u32 *e = it->entries;
         for (i32 j = 0; j < it->count; j++, e += 10) {
           if (w->buf->count < w->buf->cap &&
-              ((g_unk00ab07f8 | g_unk00ab07fc) & (e[1] | e[0]))) {
+              ((LEGO_AIPATHCNX_VARIANT_FLAG0 | LEGO_AIPATHCNX_VARIANT_FLAG1) &
+               (e[1] | e[0]))) {
             char *slot = w->buf->data + (w->buf->count << 5);
             w->buf->count++;
             *(u32 **)(slot + 0x14) = e;
@@ -1595,16 +1600,13 @@ CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection) {
   return NULL;
 }
 
-// GLOBAL: LEGOBATMAN 0x00ac74f4
-extern i32 (*ClimbCheckFn)(void *obj);
-
 // FUNCTION: LEGOBATMAN 0x005e2ce0
 i32 ClimbType_Allowed(void *obj, u32 type) {
   if (type <= 0x1f && (ClimbTypes[type].flags & 0x10000)) {
     if (type == 5) {
-      if (ClimbCheckFn == NULL)
+      if ((*(i32(*(*))(void *obj)) & ClimbCheckFn) == NULL)
         return 0;
-      if (ClimbCheckFn(obj) == 0)
+      if ((*(i32(*(*))(void *obj)) & ClimbCheckFn)(obj) == 0)
         return 0;
     }
     return 1;

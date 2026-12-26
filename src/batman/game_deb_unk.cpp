@@ -69,6 +69,7 @@ NUVEC *edmainQueryLocVec(void);
 
 extern struct debris_key_s *debkeydata;
 
+// GLOBAL: LEGOBATMAN 0x00a28c9c
 extern nuvec_s *g_cameraEmitterPos;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -76,10 +77,8 @@ extern nuvec_s *g_cameraEmitterPos;
 // FUNCTION: LEGOBATMAN 0x0055fe40
 i32 LookupDebrisEffect(char *name) { return LookupDebrisEffectPage(name, 0); }
 
-// GLOBAL: LEGOBATMAN 0x00a28c9c
-extern i32 g_unk_00a28c9c;
 // FUNCTION: LEGOBATMAN 0x0055fe60
-void Unk_SetGlobal_0055fe60(i32 v) { g_unk_00a28c9c = v; }
+void Unk_SetGlobal_0055fe60(i32 v) { (*(i32 *)&g_cameraEmitterPos) = v; }
 
 // FUNCTION: LEGOBATMAN 0x0055fe70
 f32 CameraEmitterDistance(nuvec_s *pos) {
@@ -315,18 +314,20 @@ struct TorusCollData {
   i32 key_index;
   u32 flags;
 };
-extern TorusCollData *toruscolldata;
+struct DebCollEntry;
+// GLOBAL: LEGOBATMAN 0x00a28b10
+extern DebCollEntry *toruscolldata;
 // FUNCTION: LEGOBATMAN 0x00560530
 // from saga-pc gameapi/gameliball.cpp
 i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *position, f32 radius,
                                         f32 y_scale, u8 flags) {
   i32 i;
   for (i = 0; i < numtoruscolldata; ++i) {
-    if ((toruscolldata[i].flags & flags) != 0 &&
-        DebrisSingleTorusCollisionCheckScaleYFlag(toruscolldata[i].key_index,
-                                                  position, radius, y_scale,
-                                                  flags) != 0) {
-      return toruscolldata[i].key_index;
+    if ((((TorusCollData *)toruscolldata)[i].flags & flags) != 0 &&
+        DebrisSingleTorusCollisionCheckScaleYFlag(
+            ((TorusCollData *)toruscolldata)[i].key_index, position, radius,
+            y_scale, flags) != 0) {
+      return ((TorusCollData *)toruscolldata)[i].key_index;
     }
   }
   return -1;
@@ -423,18 +424,20 @@ struct SphereCollEntry {
   i32 key_index;
   u32 flags;
 };
-extern SphereCollEntry *spherecolldata;
+struct DebCollEntry;
+// GLOBAL: LEGOBATMAN 0x009f7a50
+extern DebCollEntry *spherecolldata;
 
 // FUNCTION: LEGOBATMAN 0x00560870
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale,
                                    u8 flags) {
   i32 i;
   for (i = 0; i < numspherecolldata; ++i) {
-    if ((spherecolldata[i].flags & flags) != 0 &&
-        DebrisSingleCollisionCheckScaleYFlag(spherecolldata[i].key_index,
-                                             position, radius, y_scale,
-                                             flags) != 0) {
-      return spherecolldata[i].key_index;
+    if ((((SphereCollEntry *)spherecolldata)[i].flags & flags) != 0 &&
+        DebrisSingleCollisionCheckScaleYFlag(
+            ((SphereCollEntry *)spherecolldata)[i].key_index, position, radius,
+            y_scale, flags) != 0) {
+      return ((SphereCollEntry *)spherecolldata)[i].key_index;
     }
   }
   return -1;
@@ -482,7 +485,7 @@ struct MtlFlags;
 void NuMtlDestroy(MtlFlags *material);
 void NuTexDestroy(i32 tex_id);
 // GLOBAL: LEGOBATMAN 0x00a28ccc
-extern i32 g_unk00a28ccc;
+extern i32 debris_rt;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -493,9 +496,9 @@ void DebrisGlassClose(void) {
       NuMtlDestroy((MtlFlags *)DebrisGlassCopyMaterial);
       DebrisGlassCopyMaterial = NULL;
     }
-    if (g_unk00a28ccc != 0) {
-      NuTexDestroy(g_unk00a28ccc);
-      g_unk00a28ccc = 0;
+    if (debris_rt != 0) {
+      NuTexDestroy(debris_rt);
+      debris_rt = 0;
     }
     DebrisGlassInitialized = 0;
   }
@@ -508,7 +511,7 @@ void Unk_00560a10(void) {}
 void Unk_00560a20(void) {}
 
 // GLOBAL: LEGOBATMAN 0x0095dedc
-extern i32 g_unk_0095dedc;
+extern i32 debrisseed;
 
 struct DebrisGlassAttribs {
   u32 alpha_mode : 4;    // 0x000:0
@@ -578,10 +581,10 @@ void DebrisGlassInit(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00560b00
-void DebrisSetSeed(i32 v) { g_unk_0095dedc = v; }
+void DebrisSetSeed(i32 v) { debrisseed = v; }
 
 // FUNCTION: LEGOBATMAN 0x00560b10
-i32 Unk_00560b10(void) { return g_unk_0095dedc; }
+i32 Unk_00560b10(void) { return debrisseed; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -903,18 +906,19 @@ struct EdSlotAt561450 {
   i32 id;
   char pad4[0x2d4 - 4];
 };
-extern EdSlotAt561450 g_slots9f7aa0[64];
+// GLOBAL: LEGOBATMAN 0x009f7aa0
+extern EDANIM_PARAM AnimParams[64];
 // GLOBAL: LEGOBATMAN 0x00a0f878
 extern i32 edanim_next_param;
 
 // FUNCTION: LEGOBATMAN 0x00561450
 void EdResetPages(void) {
   EdSlotAt561450 *s;
-  s = g_slots9f7aa0;
+  s = ((EdSlotAt561450 *)AnimParams);
   do {
     s->id = -1;
     s++;
-  } while ((int)s < (int)&g_slots9f7aa0[64]);
+  } while ((int)s < (int)&((EdSlotAt561450 *)AnimParams)[64]);
   edanim_next_param = 0;
   edanim_params_used = 0;
   edanim_page_used[0] = 0;

@@ -403,8 +403,8 @@ struct Unk0051ccb0 {
 extern "C" void *PcOpenPlatformFile(const char *name, const char *prefix, int a,
                                     const char *mode);
 extern "C" size_t FUN_0073dae0(void *, size_t, size_t, void *);
-extern char g_unk00851479[];
-extern u8 g_unk0094c048;
+extern const char g_str00851479[];
+extern char g_unk0094c048;
 
 // FUNCTION: LEGOBATMAN 0x0051cb80
 void __stdcall Unk_0051cb80(i32 a) {}
@@ -418,7 +418,7 @@ void Unk0051ccb0::FUN_0051cb90(void *dest, const char *path) {
     NuStrCpy(name, path);
     NuStrCat(name, "Mappings.dat");
     FUN_0073cb80(dest, 0, 0x2700);
-    FILE *f = (FILE *)PcOpenPlatformFile(name, g_unk00851479, 0, "rb");
+    FILE *f = (FILE *)PcOpenPlatformFile(name, g_str00851479, 0, "rb");
     if (f != NULL) {
       int size;
       fseek(f, 0, 2);
@@ -704,7 +704,8 @@ void PC_INPUT_RUNTIME::SetKeyboardUiOverride(i32 value) {
   }
 }
 
-extern i32 g_PcInputValue_009cff88;
+// GLOBAL: LEGOBATMAN 0x009cff88
+extern i32 g_PcInputValue;
 
 // FUNCTION: LEGOBATMAN 0x0051df60
 void Unk_0051df60(void) {}
@@ -716,7 +717,7 @@ void PC_INPUT_RUNTIME::ClearMouseAccumulation() {
 
 // FUNCTION: LEGOBATMAN 0x0051dfd0
 extern "C" i32 PcInput_SetValue_0051dfd0(i32 value) {
-  g_PcInputValue_009cff88 = value;
+  g_PcInputValue = value;
   return value;
 }
 
@@ -1202,7 +1203,8 @@ struct MouseDeviceVtbl {
 struct MouseDevice {
   MouseDeviceVtbl *methods;
 };
-extern void *g_hwnd_0ad31c4;
+// GLOBAL: LEGOBATMAN 0x00ad31c4
+extern HWND g_hwnd;
 
 struct ShutCom;
 struct NuKeyboardOwner {
@@ -1244,9 +1246,9 @@ i32 NuKeyboardOwner::SetMouseCooperative(i32 value) {
   if (mouse != 0) {
     mouse->methods->unacquire(mouse);
     if (value) {
-      mouse->methods->set_cooperative_level(mouse, g_hwnd_0ad31c4, 5);
+      mouse->methods->set_cooperative_level(mouse, g_hwnd, 5);
     } else {
-      mouse->methods->set_cooperative_level(mouse, g_hwnd_0ad31c4, 6);
+      mouse->methods->set_cooperative_level(mouse, g_hwnd, 6);
     }
     mouse->methods->acquire(mouse);
   }
@@ -2295,13 +2297,13 @@ extern i32 g_PcInputValue_0094aa98;
 // FUNCTION: LEGOBATMAN 0x0051ff60
 extern "C" i32 PcInput_GetValue_0051ff60() { return g_PcInputValue_0094aa98; }
 
-extern i32 g_PcInputValue_009cff64;
-
 // FUNCTION: LEGOBATMAN 0x0051ff70
-void PcInput_SetValue_0051ff70(i32 v) { g_PcInputValue_009cff64 = v; }
+void PcInput_SetValue_0051ff70(i32 v) { (*(i32 *)&PcInputCommandFilter) = v; }
 
 // FUNCTION: LEGOBATMAN 0x0051ff80
-extern "C" i32 PcInput_GetValue_0051ff80() { return g_PcInputValue_009cff64; }
+extern "C" i32 PcInput_GetValue_0051ff80() {
+  return (*(i32 *)&PcInputCommandFilter);
+}
 
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051ff90
@@ -2337,7 +2339,7 @@ void InputRemapClass::DebugSaveMappingAsText(char *dir,
     FILE *f;
     FUN_0051cd40(m->name, name);
     sprintf(path, "%s%s_v%d.txt", dir, name, m->version);
-    f = (FILE *)PcOpenPlatformFile(path, g_unk00851479, 0, "w");
+    f = (FILE *)PcOpenPlatformFile(path, g_str00851479, 0, "w");
     if (f != 0) {
       DebugGenMappingText(text, m);
       i32 len = NuStrLen(text);
@@ -3089,8 +3091,7 @@ struct TextLabels005219d0 {
   char *hat_format;            // 0xb8
   char *unknown_name;          // 0xbc
 };
-// GLOBAL: LEGOBATMAN 0x009cff88
-extern void (*g_unk009cff88)(i32 code, char *text);
+
 TextLabels005219d0 *g_unk009cfb1c;
 TextLabels005219d0 *g_unk009cfae8;
 // GLOBAL: LEGOBATMAN 0x0094aaa0
@@ -3099,8 +3100,7 @@ extern u8 g_unk0094aaa0[];
 extern i8 g_unk0094ba50[];
 // GLOBAL: LEGOBATMAN 0x0094ba40
 extern i8 g_unk0094ba40[];
-extern char **g_unk0094aa98;
-extern const char g_str00851479[];
+
 int NuStrLen(const char *s);
 int NuLanguageGet(void);
 extern "C" int sprintf(char *, const char *, ...);
@@ -3115,8 +3115,9 @@ i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
   i32 close = 0;
   char name[16];
   if (button >= 256) {
-    if (g_unk009cff88 != NULL) {
-      g_unk009cff88(button, destination);
+    if ((*(void (*(*))(i32 code, char *text))&g_PcInputValue) != NULL) {
+      (*(void (*(*))(i32 code, char *text))&g_PcInputValue)(button,
+                                                            destination);
     } else {
       NuStrCpy(destination, "GFX?");
     }
@@ -3152,8 +3153,9 @@ i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
   case PC_BINDING_JOYSTICK_BUTTON: {
     *destination = 0;
     if (simple != 0) {
-      if (g_unk009cff88 != NULL && use_callback != 0) {
-        g_unk009cff88(value, name);
+      if ((*(void (*(*))(i32 code, char *text))&g_PcInputValue) != NULL &&
+          use_callback != 0) {
+        (*(void (*(*))(i32 code, char *text))&g_PcInputValue)(value, name);
         if (name[0] != 0) {
           if (open != 0) {
             --destination;
@@ -3190,7 +3192,8 @@ i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
       if (command->active == expected) {
         ++value;
       }
-      void (*callback)(i32, char *) = g_unk009cff88;
+      void (*callback)(i32, char *) =
+          (*(void (*(*))(i32 code, char *text))&g_PcInputValue);
       *destination = 0;
       if (callback != NULL) {
         if (value == 13 || value == 14) {
@@ -3280,7 +3283,7 @@ i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
   case 8:
   case 9:
     if (value >= 1) {
-      NuStrCpy(destination, g_unk0094aa98[value]);
+      NuStrCpy(destination, (*(char ***)&g_PcInputValue_0094aa98)[value]);
     }
     break;
   default:
@@ -3998,7 +4001,6 @@ struct Unk522d00View {
   void FUN_00522d00();
 };
 
-extern u8 g_unk0094c048;
 u8 g_unk009cff50;
 
 // FUNCTION: LEGOBATMAN 0x00522be0
@@ -5100,7 +5102,7 @@ i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused) {
           devices[port].button_count -= 2;
         }
         device->SetDataFormat(PcJoystickDataFormat);
-        device->SetCooperativeLevel(g_hwnd_0ad31c4, 9);
+        device->SetCooperativeLevel(g_hwnd, 9);
         device->Acquire();
         ConfigureJoystickRanges(device);
         ((BindCfgView *)state)->BindPreferredConfig(7, port);
@@ -5116,8 +5118,7 @@ i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused) {
     return 1;
   }
   PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
-  ((DiDevice *)nu_keyboard_owner.device)
-      ->SetCooperativeLevel(g_hwnd_0ad31c4, 22);
+  ((DiDevice *)nu_keyboard_owner.device)->SetCooperativeLevel(g_hwnd, 22);
   ((DiDevice *)nu_keyboard_owner.device)->SetDataFormat(PcKeyboardDataFormat);
   ((DiDevice *)nu_keyboard_owner.device)->Acquire();
   ((DiDevice *)nu_keyboard_owner.device)
@@ -5366,8 +5367,9 @@ struct PCSettingsManager {
   static void xReadForceShaderModel(NUFPAR *parser);
 };
 
+struct PcCfgLoadView;
 // GLOBAL: LEGOBATMAN 0x0094bc40
-extern PCSettingsManager g_PCSettings;
+extern PcCfgLoadView g_PCSettings;
 
 // GLOBAL: LEGOBATMAN 0x009d0300
 extern char g_pcInputName[];
@@ -5412,7 +5414,7 @@ i32 NuLanguageGet(void);
 #define SET_TEXT_INPUT_TABLES(names, labels)                                   \
   g_unk009cfae8 = (TextLabels005219d0 *)names;                                 \
   g_unk009cfb1c = (TextLabels005219d0 *)names;                                 \
-  g_unk0094aa98 = (char **)labels;                                             \
+  (*(char ***)&g_PcInputValue_0094aa98) = (char **)labels;                     \
   break
 
 // FUNCTION: LEGOBATMAN 0x00523750
@@ -5829,7 +5831,8 @@ struct PCSettingsView2 {
   i32 v430;
   void SetV(i32 v);
 };
-extern i32 g_unk0094c070;
+// GLOBAL: LEGOBATMAN 0x0094c070
+extern u32 pc_aspect_mode;
 extern i32 g_unk009d0efc;
 extern i32 g_unk00adf658;
 
@@ -5868,7 +5871,7 @@ u8 Unk_00524120_s::Get(i32 mode) {
 // FUNCTION: LEGOBATMAN 0x005246d0
 void PCSettingsView2::SetV(i32 v) {
   v430 = v;
-  i32 t = g_unk0094c070;
+  i32 t = pc_aspect_mode;
   if (t == 3)
     t = g_unk009d0efc;
   g_unk00adf658 = t;
@@ -5883,172 +5886,191 @@ void PCSettingsView::SetFlag(bool v) {
 
 // FUNCTION: LEGOBATMAN 0x00524720
 void PCSettingsManager::xReadFileVersion(NUFPAR *parser) {
-  g_PCSettings.file_version = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).file_version = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524740
 void PCSettingsManager::xReadScreenWidth(NUFPAR *parser) {
-  g_PCSettings.screen_width = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).screen_width = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524760
 void PCSettingsManager::xReadScreenHeight(NUFPAR *parser) {
-  g_PCSettings.screen_height = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).screen_height = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524780
 void PCSettingsManager::xReadWindowWidth(NUFPAR *parser) {
-  g_PCSettings.window_width = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).window_width = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x005247a0
 void PCSettingsManager::xReadWindowHeight(NUFPAR *parser) {
-  g_PCSettings.window_height = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).window_height = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x005247c0
 void PCSettingsManager::xReadWindowLeft(NUFPAR *parser) {
-  g_PCSettings.window_left = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).window_left = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x005247e0
 void PCSettingsManager::xReadWindowTop(NUFPAR *parser) {
-  g_PCSettings.window_top = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).window_top = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524800
 void PCSettingsManager::xReadScreenRefreshRate(NUFPAR *parser) {
-  g_PCSettings.screen_refresh_rate = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).screen_refresh_rate =
+      NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524820
 void PCSettingsManager::xReadVerticalSync(NUFPAR *parser) {
-  g_PCSettings.vertical_sync = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).vertical_sync =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524840
 void PCSettingsManager::xReadFSAA(NUFPAR *parser) {
-  g_PCSettings.fsaa = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).fsaa = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524860
 void PCSettingsManager::xReadWidescreen(NUFPAR *parser) {
-  g_PCSettings.widescreen = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).widescreen = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524880
 void PCSettingsManager::xReadTextureQuality(NUFPAR *parser) {
-  g_PCSettings.texture_quality = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).texture_quality =
+      NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x005248a0
 void PCSettingsManager::xReadForceMultithreadedD3D(NUFPAR *parser) {
-  g_PCSettings.force_multithreaded_d3_d = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).force_multithreaded_d3_d =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005248c0
 void PCSettingsManager::xReadIgnoreVendorPresets(NUFPAR *parser) {
-  g_PCSettings.ignore_vendor_presets = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).ignore_vendor_presets =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005248e0
 void PCSettingsManager::xReadSFXVolume(NUFPAR *parser) {
-  g_PCSettings.sfxvolume = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).sfxvolume = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524900
 void PCSettingsManager::xReadMusicVolume(NUFPAR *parser) {
-  g_PCSettings.music_volume = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).music_volume = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524920
 void PCSettingsManager::xReadMasterVolume(NUFPAR *parser) {
-  g_PCSettings.master_volume = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).master_volume = NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524940
 void PCSettingsManager::xReadMusicEnabled(NUFPAR *parser) {
-  g_PCSettings.music_enabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).music_enabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524960
 void PCSettingsManager::xReadMouseSensitivity(NUFPAR *parser) {
-  g_PCSettings.mouse_sensitivity = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).mouse_sensitivity =
+      NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524980
 void PCSettingsManager::xReadInvertY(NUFPAR *parser) {
-  g_PCSettings.invert_y = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).invert_y = NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005249a0
 void PCSettingsManager::xReadVibration(NUFPAR *parser) {
-  g_PCSettings.vibration = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).vibration = NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005249c0
 void PCSettingsManager::xReadBloomEnabled(NUFPAR *parser) {
-  g_PCSettings.bloom_enabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).bloom_enabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005249e0
 void PCSettingsManager::xReadDofEnabled(NUFPAR *parser) {
-  g_PCSettings.dof_enabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).dof_enabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524a00
 void PCSettingsManager::xReadDesiredShadowMethod(NUFPAR *parser) {
-  g_PCSettings.desired_shadow_method = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).desired_shadow_method =
+      NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524a20
 void PCSettingsManager::xReadShadowsEnabled(NUFPAR *parser) {
-  g_PCSettings.shadows_enabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).shadows_enabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524a40
 void PCSettingsManager::xReadDesiredDynamicLightQuality(NUFPAR *parser) {
-  g_PCSettings.desired_dynamic_light_quality = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).desired_dynamic_light_quality =
+      NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524a60
 void PCSettingsManager::xReadSpeedBlurEnabled(NUFPAR *parser) {
-  g_PCSettings.speed_blur_enabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).speed_blur_enabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524a80
 void PCSettingsManager::xReadProcessColourEnabled(NUFPAR *parser) {
-  g_PCSettings.process_colour_enabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).process_colour_enabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524aa0
 void PCSettingsManager::xReadEdgeAAEnabled(NUFPAR *parser) {
-  g_PCSettings.edge_aaenabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).edge_aaenabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524ac0
 void PCSettingsManager::xReadSSAOEnabled(NUFPAR *parser) {
-  g_PCSettings.ssaoenabled = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).ssaoenabled =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524ae0
 void PCSettingsManager::xReadAllowVendorExtensions(NUFPAR *parser) {
-  g_PCSettings.allow_vendor_extensions = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).allow_vendor_extensions =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524b00
 void PCSettingsManager::xReadUseHires(NUFPAR *parser) {
-  g_PCSettings.use_hires = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).use_hires = NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524b20
 void PCSettingsManager::xReadUseHiresPending(NUFPAR *parser) {
-  g_PCSettings.use_hires_pending = NuFParGetIntRDP(parser) > 0;
+  (*(PCSettingsManager *)&g_PCSettings).use_hires_pending =
+      NuFParGetIntRDP(parser) > 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524b40
 void PCSettingsManager::xReadForceShaderModel(NUFPAR *parser) {
-  g_PCSettings.force_shader_model = NuFParGetIntRDP(parser);
+  (*(PCSettingsManager *)&g_PCSettings).force_shader_model =
+      NuFParGetIntRDP(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524b60
@@ -6193,7 +6215,9 @@ struct PcCfgLoadView {
 };
 
 // FUNCTION: LEGOBATMAN 0x00524ce0
-void FUN_00524ce0(void) { ((PcCfgLoadView *)&g_PCSettings)->FUN_00524330(); }
+void FUN_00524ce0(void) {
+  ((PcCfgLoadView *)(PCSettingsManager *)&g_PCSettings)->FUN_00524330();
+}
 
 // FUNCTION: LEGOBATMAN 0x00524cf0
 bool IsUnk0094c0bbSet(void) { return g_unk0094c0bb != 0; }
@@ -6396,8 +6420,9 @@ struct CD3DCore {
   i32 DetermineNominalAspectRatio(unsigned int width,
                                   unsigned int height) const;
 };
+struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
-extern CD3DCore g_d3dCoreGrab;
+extern CD3DCoreGrab g_d3dCoreGrab;
 
 struct PcCfgDefaultsView {
   char pad0[0x404];
@@ -6481,8 +6506,8 @@ void PcCfgDefaultsView::FUN_00524140() {
   f424 = g_unk009d0ee0;
   f428 = 0;
   f42c = 0;
-  f430 =
-      g_d3dCoreGrab.DetermineNominalAspectRatio(g_unk009d0ed8, g_unk009d0edc);
+  f430 = (*(CD3DCore *)&g_d3dCoreGrab)
+             .DetermineNominalAspectRatio(g_unk009d0ed8, g_unk009d0edc);
   f440 = 10;
   f448 = 10;
   f450 = 10;

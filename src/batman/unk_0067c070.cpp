@@ -98,9 +98,13 @@ struct NuWSpecial {
   void *display_special; // 0x08
 };
 NuWGrp *g_nuWindCur;
-extern f32 g_nuWindCamX;
-extern f32 g_nuWindCamY;
-extern f32 g_nuWindCamZ;
+struct NUVEC;
+// GLOBAL: LEGOBATMAN 0x029f3d50
+extern NUVEC FadeCamX;
+// GLOBAL: LEGOBATMAN 0x029f3d54
+extern f32 FadeCamY;
+// GLOBAL: LEGOBATMAN 0x029f3d58
+extern f32 FadeCamZ;
 struct nuhspecial_s;
 struct numtx_s;
 extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -248,12 +252,10 @@ void NuWindUpdateArray(NuWVec **positions) {
   any_interaction = 0;
   for (index = 0; index < g_nuWindCount; ++index, ++group) {
     if (group->in_use != 0) {
-      if (((group->center.x - g_nuWindCamX) *
-           (group->center.x - g_nuWindCamX)) +
-              ((group->center.y - g_nuWindCamY) *
-               (group->center.y - g_nuWindCamY)) +
-              ((group->center.z - g_nuWindCamZ) *
-               (group->center.z - g_nuWindCamZ)) <
+      if (((group->center.x - (*(f32 *)&FadeCamX)) *
+           (group->center.x - (*(f32 *)&FadeCamX))) +
+              ((group->center.y - FadeCamY) * (group->center.y - FadeCamY)) +
+              ((group->center.z - FadeCamZ) * (group->center.z - FadeCamZ)) <
           group->extended_radius_squared) {
         group->visible = 1;
         if (group->drawn != 0 && group->value20 > 0.0f) {
@@ -479,10 +481,10 @@ void NuWindDraw(void) {
         saved_m23 = matrix->m23;
         saved_m33 = matrix->m33;
         matrix->m33 = 1.0f;
-        distance_squared =
-            (matrix->m30 - g_nuWindCamX) * (matrix->m30 - g_nuWindCamX) +
-            (matrix->m31 - g_nuWindCamY) * (matrix->m31 - g_nuWindCamY) +
-            (matrix->m32 - g_nuWindCamZ) * (matrix->m32 - g_nuWindCamZ);
+        distance_squared = (matrix->m30 - (*(f32 *)&FadeCamX)) *
+                               (matrix->m30 - (*(f32 *)&FadeCamX)) +
+                           (matrix->m31 - FadeCamY) * (matrix->m31 - FadeCamY) +
+                           (matrix->m32 - FadeCamZ) * (matrix->m32 - FadeCamZ);
         if (distance_squared < far_squared) {
           if (near_squared > distance_squared) {
             matrix->m23 = 0.0f;

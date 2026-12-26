@@ -801,7 +801,7 @@ nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
 i32 edSpline_GetNumSplines(char *p);
 i32 edSpline_GetSplineType(char *p, i32 i);
 i16 *edSpline_GetSplinePtr(char *p, i32 i);
-extern i32 dat_00ad1fd0;
+extern i32 dat_00ad1fd0[4];
 
 // FUNCTION: LEGOBATMAN 0x00666610
 void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
@@ -812,7 +812,7 @@ void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
       u32 n = edSpline_GetNumSplines(p);
       f32 *acc = *(f32 **)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0) {
+        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0[0]) {
           i16 *e = edSpline_GetSplinePtr(p, i);
           *acc++ = 0.0f;
           if (e[0] > 1) {
@@ -845,7 +845,7 @@ void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
       u32 n = edSpline_GetNumSplines(p);
       i32 acc = *(i32 *)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0) {
+        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0[0]) {
           i16 *e = edSpline_GetSplinePtr(p, i);
           if ((i16 *)q[0] == e) {
             q[1] = acc;
@@ -1860,9 +1860,10 @@ struct FlockPlayerView {
   u32 flags; // 0x1fc
 };
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern FlockPlayerView *g_unk00ab3960;
+extern GameObject_s *Player[8];
+struct JObj;
 // GLOBAL: LEGOBATMAN 0x00ab3964
-extern FlockPlayerView *g_unk00ab3964;
+extern JObj *g_ab3964;
 
 struct FlockCreatureView {
   nuvec_s pos; // 0x00
@@ -3017,12 +3018,16 @@ static void FUN_0066ad60(FlockDrawView *f) {
     c = f->creatures;
     p1 = 0;
     p2 = 0;
-    if (g_unk00ab3960 != 0 && (g_unk00ab3960->flags & 1) &&
-        (g_unk00ab3960->flags & 0x1000) && (g_unk00ab3960->flags & 0x80))
-      p1 = g_unk00ab3960;
-    if (g_unk00ab3964 != 0 && (g_unk00ab3964->flags & 1) &&
-        (g_unk00ab3964->flags & 0x1000) && (g_unk00ab3964->flags & 0x80))
-      p2 = g_unk00ab3964;
+    if ((FlockPlayerView *)Player[0] != 0 &&
+        (((FlockPlayerView *)Player[0])->flags & 1) &&
+        (((FlockPlayerView *)Player[0])->flags & 0x1000) &&
+        (((FlockPlayerView *)Player[0])->flags & 0x80))
+      p1 = (FlockPlayerView *)Player[0];
+    if ((FlockPlayerView *)g_ab3964 != 0 &&
+        (((FlockPlayerView *)g_ab3964)->flags & 1) &&
+        (((FlockPlayerView *)g_ab3964)->flags & 0x1000) &&
+        (((FlockPlayerView *)g_ab3964)->flags & 0x80))
+      p2 = (FlockPlayerView *)g_ab3964;
     per = (i32)f->count / 5;
     b = 0;
     SetRndrBlock(&blks[0], 1);
@@ -3291,7 +3296,7 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
     count = edSpline_GetNumSplines(world);
     total = 0;
     for (i = 0; i < count; i++) {
-      if (edSpline_GetSplineType(world, i) == dat_00ad1fd0)
+      if (edSpline_GetSplineType(world, i) == dat_00ad1fd0[0])
         total += *edSpline_GetSplinePtr(world, i);
     }
     if (total > 0) {

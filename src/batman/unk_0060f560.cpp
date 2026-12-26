@@ -21,18 +21,21 @@ struct Unk60f560Obj {
   char *f130;
 };
 extern Unk60f560Entry *g_unk00aca90c;
-extern i8 *GameCam;
+struct GAMECAMERA_s;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
 extern char **TTab;
-extern u16 *g_unk00a9581c;
+extern i16 *g_unk00a9581c;
 
 static __forceinline char *Unk60f560Find(Unk60f560Obj *obj) {
   Unk60f560Entry *e = g_unk00aca90c;
   if (e) {
-    if (GameCam[1] >= 0 && GameCam[1] < 32) {
-      u32 bit = 1 << GameCam[1];
+    if (((i8 *)GameCam)[1] >= 0 && ((i8 *)GameCam)[1] < 32) {
+      u32 bit = 1 << ((i8 *)GameCam)[1];
       for (; e->key; e++) {
         if (*(i32 *)&obj->f12c == *e->key && (e->mask & bit) &&
-            (i16)e->idx != -1 && (!g_unk00a9581c || e->idx != *g_unk00a9581c) &&
+            (i16)e->idx != -1 &&
+            (!(u16 *)g_unk00a9581c || e->idx != *(u16 *)g_unk00a9581c) &&
             TTab[(i16)e->idx] != 0)
           return TTab[(i16)e->idx];
       }
@@ -48,11 +51,12 @@ char *FUN_0060f560(Unk60f560Obj *obj) {
     return r;
   char *o = obj->f12c;
   u16 i = *(u16 *)(o + 0x60);
-  if (i == 0xffff || (g_unk00a9581c && i == *g_unk00a9581c) ||
+  if (i == 0xffff || ((u16 *)g_unk00a9581c && i == *(u16 *)g_unk00a9581c) ||
       TTab[(i16)i] == 0) {
     if (obj->f130) {
       u16 j = *(u16 *)(obj->f130 + 0x78);
-      if (j != 0xffff && (!g_unk00a9581c || j != *g_unk00a9581c) &&
+      if (j != 0xffff &&
+          (!(u16 *)g_unk00a9581c || j != *(u16 *)g_unk00a9581c) &&
           TTab[(i16)j] != 0)
         return TTab[(i16)j];
     }

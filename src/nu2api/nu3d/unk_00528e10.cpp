@@ -48,11 +48,15 @@ struct Unk00528e60Core {
 struct Unk00528e60Obj {
   void FUN_00523ea0(i32 a, i32 b);
 };
-extern char g_unk_0094c078;
+extern u8 g_unk_0094c078;
 extern i32 g_unk009d58f4;
 extern CNuConsole g_nuConsole;
-extern Unk00528e60Core g_d3dCoreGrab;
-extern Unk00528e60Obj g_unk_009d0888;
+struct CD3DCoreGrab;
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern CD3DCoreGrab g_d3dCoreGrab;
+struct NuKeyboardOwner;
+// GLOBAL: LEGOBATMAN 0x009d0888
+extern NuKeyboardOwner nu_keyboard_owner;
 void FUN_006ef490(void);
 
 struct Unk_00528e30_s {
@@ -87,8 +91,8 @@ void FUN_00528e60(i32 a, i32 b) {
   if (g_unk_0094c078 == 0) {
     g_unk009d58f4 = NuThreadCreateCriticalSection();
   }
-  g_d3dCoreGrab.FUN_0052e2d0();
-  g_unk_009d0888.FUN_00523ea0(a, b);
+  (*(Unk00528e60Core *)&g_d3dCoreGrab).FUN_0052e2d0();
+  (*(Unk00528e60Obj *)&nu_keyboard_owner).FUN_00523ea0(a, b);
   FUN_006ef490();
   g_nuConsole.Initialize();
 }
@@ -108,7 +112,8 @@ struct Unk00528eb0Vt {
   virtual void v4();
 };
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
-extern Unk00528eb0Vt *g_unk029f3e18;
+struct NuPostFilterGen;
+extern NuPostFilterGen *g_unk029f3e18;
 struct PC_EFFECT_SURFACE {
   static void ReleaseResources();
 };
@@ -138,10 +143,10 @@ void FUN_00528eb0(void) {
     PCDeviceSetStreamSource(3, 0, 0, 0);
   }
   FUN_006ea5f0();
-  if (g_unk029f3e18) {
-    g_unk029f3e18->v4();
+  if ((Unk00528eb0Vt *)g_unk029f3e18) {
+    ((Unk00528eb0Vt *)g_unk029f3e18)->v4();
   }
-  g_d3dCoreGrab.FUN_0052ada0();
+  (*(Unk00528e60Core *)&g_d3dCoreGrab).FUN_0052ada0();
   PCFMVReleaseVideoResources();
   PC_EFFECT_SURFACE::ReleaseResources();
   FUN_006e5300();
@@ -166,14 +171,17 @@ extern u8 g_unk009d0f34;
 // FUNCTION: LEGOBATMAN 0x00528f70
 extern "C" void PCDeviceSetMode(u32 width, u32 height, u32 refresh,
                                 i32 windowed, i32 reposition_window) {
-  ((CD3DCore *)&g_d3dCoreGrab)->SetNextDisplayMode(width, height, refresh);
+  ((CD3DCore *)(Unk00528e60Core *)&g_d3dCoreGrab)
+      ->SetNextDisplayMode(width, height, refresh);
   g_unk009d0f34 = windowed == 1;
-  ((CD3DCore *)&g_d3dCoreGrab)->BuildDeviceFromResolution(reposition_window);
+  ((CD3DCore *)(Unk00528e60Core *)&g_d3dCoreGrab)
+      ->BuildDeviceFromResolution(reposition_window);
 }
 
 // FUNCTION: LEGOBATMAN 0x00528fb0
 void Unk_00528fb0(u32 width, u32 height, u32 depth) {
-  ((CD3DCore *)&g_d3dCoreGrab)->SetNextDisplayMode(width, height, depth);
+  ((CD3DCore *)(Unk00528e60Core *)&g_d3dCoreGrab)
+      ->SetNextDisplayMode(width, height, depth);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -204,13 +212,13 @@ extern i32 g_unk009d0a30;
 i32 Unk_00529020(void) { return g_unk009d0a30 == 0; }
 
 // GLOBAL: LEGOBATMAN 0x009d0a10
-extern i32 g_unk009d0a10;
+extern u32 g_unk009d0a10;
 
 // FUNCTION: LEGOBATMAN 0x00529030
 i32 Unk_00529030(void) { return g_unk009d0a10; }
 
 // GLOBAL: LEGOBATMAN 0x009d0efc
-extern u32 g_unk009d0efc;
+extern i32 g_unk009d0efc;
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00529040
@@ -248,7 +256,7 @@ f32 PcInputAspectRatio(void) {
 u8 pc_flag_009d58f8;
 
 // GLOBAL: LEGOBATMAN 0x009d0a14
-extern i32 g_unk009d0a14;
+extern u32 g_unk009d0a14;
 
 // FUNCTION: LEGOBATMAN 0x005290b0
 i32 Unk_005290b0(void) { return g_unk009d0a14; }
@@ -366,7 +374,7 @@ struct PC_FRAME_STATS {
   u32 pad30[6];                // 0x30
 };
 // GLOBAL: LEGOBATMAN 0x009d1054
-extern PC_FRAME_STATS g_unk009d1054;
+extern PC_FRAME_STATS PcFrameStats;
 
 // name from the Mac build
 // FUNCTION: LEGOBATMAN 0x00529440
@@ -384,25 +392,25 @@ extern "C" void NudxFw_DrawFrameStats(f32 x, f32 y) {
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "FPS %3.1f", fps);
   y += line_height;
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "Scene Gobj drawn %d of %d",
-                   g_unk009d1054.scene_gobjs_drawn, g_unk009d1054.scene_gobjs);
+                   PcFrameStats.scene_gobjs_drawn, PcFrameStats.scene_gobjs);
   y += line_height;
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "Opaque Geoms drawn %d",
-                   g_unk009d1054.opaque_geoms_drawn);
+                   PcFrameStats.opaque_geoms_drawn);
   y += line_height;
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "Trans Geoms drawn %d",
-                   g_unk009d1054.trans_geoms_drawn);
+                   PcFrameStats.trans_geoms_drawn);
   y += line_height;
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "Total 3d geoms drawn %d",
-                   g_unk009d1054.geoms_drawn);
+                   PcFrameStats.geoms_drawn);
   y += line_height;
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "Total DIP calls %d",
-                   g_unk009d1054.indexed_primitive_calls);
+                   PcFrameStats.indexed_primitive_calls);
   y += line_height;
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "Total DP calls %d",
-                   g_unk009d1054.primitive_calls);
+                   PcFrameStats.primitive_calls);
   y += line_height;
   PcDrawDebugTextf(0x80008080, x, y, 0x10, "Blank 3d Gobjs drawn %d",
-                   g_unk009d1054.blank_gobjs_drawn);
+                   PcFrameStats.blank_gobjs_drawn);
   NuQFntPopPrintMode();
   NuQFntPopCoordinateSystem();
   PcFrameStatsReset();
@@ -537,7 +545,6 @@ struct NuKeyboardOwner {
   i32 SetMouseCooperative(i32 value);
   void FUN_0051eb40();
 };
-extern NuKeyboardOwner g_unk009d0888;
 
 struct GammaRampView {
   unsigned short red[256];
@@ -654,7 +661,9 @@ PCTextureGetLevelDesc(PC_TEXTURE_RESOURCE *texture, u32 level) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00529b90
-void FUN_00529b90(void) { g_unk009d0888.FUN_0051eb40(); }
+void FUN_00529b90(void) {
+  (*(NuKeyboardOwner *)&nu_keyboard_owner).FUN_0051eb40();
+}
 
 // FUNCTION: LEGOBATMAN 0x00529ba0
 void Unk_00529ba0(void) {}
@@ -669,7 +678,7 @@ i32 FUN_00529bb0(void) {
 
 // FUNCTION: LEGOBATMAN 0x00529bc0
 extern "C" i32 NudxInput_SetMouseExclusive(i32 value) {
-  return g_unk009d0888.SetMouseCooperative(value);
+  return (*(NuKeyboardOwner *)&nu_keyboard_owner).SetMouseCooperative(value);
 }
 
 struct CD3DCorePresent {
@@ -680,21 +689,22 @@ void NudxInput_Clearflags(void);
 
 // FUNCTION: LEGOBATMAN 0x00529bd0
 i32 Unk_00529bd0(void) {
-  ((CD3DCorePresent *)&g_d3dCoreGrab)->FUN_0052e170(0, 0, 0, 0);
+  ((CD3DCorePresent *)(Unk00528e60Core *)&g_d3dCoreGrab)
+      ->FUN_0052e170(0, 0, 0, 0);
   NudxInput_Clearflags();
   return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00529bf0
-void FUN_00529bf0(void) { g_d3dCoreGrab.FUN_0052d040(); }
+void FUN_00529bf0(void) { (*(Unk00528e60Core *)&g_d3dCoreGrab).FUN_0052d040(); }
 
 // FUNCTION: LEGOBATMAN 0x00529c00
-void FUN_00529c00(void) { g_d3dCoreGrab.FUN_0052e160(); }
+void FUN_00529c00(void) { (*(Unk00528e60Core *)&g_d3dCoreGrab).FUN_0052e160(); }
 
 // FUNCTION: LEGOBATMAN 0x00529c10
 i32 PcGetValue009d5900(void) { return g_unk009d5900; }
 
-extern i32 pc_value_009d58fc;
+extern void *pc_value_009d58fc;
 
 // FUNCTION: LEGOBATMAN 0x00529c20
-i32 PcGetValue009d58fc(void) { return pc_value_009d58fc; }
+i32 PcGetValue009d58fc(void) { return (i32)pc_value_009d58fc; }

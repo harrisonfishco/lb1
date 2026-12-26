@@ -380,6 +380,7 @@ public:
 // FUNCTION: LEGOBATMAN 0x00693af0
 PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() { memset(this, 0, sizeof(*this)); }
 
+// GLOBAL: LEGOBATMAN 0x0099a98c
 extern u32 ShaderProgramHashPC[4];
 
 extern "C" {
@@ -391,7 +392,7 @@ public:
   static u32 hash(const unsigned char *, i32);
   static u32 hashInverse(const unsigned char *, i32);
 };
-extern u32 g_unk0099a98c;
+
 extern u32 g_unk0099a990;
 
 struct Unk693b10Key {
@@ -408,7 +409,7 @@ void FUN_00693b10(u32 *out, u32 a, u32 b) {
   u32 tmp[2];
   Unk693b10Key key;
   memset(&key, 0, sizeof(key));
-  key.wc = g_unk0099a98c;
+  key.wc = ShaderProgramHashPC[0];
   key.w10 = g_unk0099a990;
   tmp[0] = a;
   key.b14 = 1;

@@ -741,7 +741,8 @@ struct Unk0040c920Obj {
   u32 v[3];
 };
 
-extern u32 v000[3];
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s v000;
 void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
                                  numtx_s *clip);
 
@@ -908,9 +909,9 @@ static void FUN_0040c920(Unk0040c920Obj *obj) {
   Unk0040c390((Unk0040c390Obj *)obj, tmp);
   NuCameraTransformScreenClip((nuvec_s *)obj->screen, (nuvec_s *)tmp, 1, 0);
   obj->screen[2] = 1.0f;
-  obj->v[0] = v000[0];
-  obj->v[1] = v000[1];
-  obj->v[2] = v000[2];
+  obj->v[0] = ((u32 *)&v000)[0];
+  obj->v[1] = ((u32 *)&v000)[1];
+  obj->v[2] = ((u32 *)&v000)[2];
 }
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);

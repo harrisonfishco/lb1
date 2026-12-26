@@ -157,7 +157,10 @@ struct FadeSpecial {
 };
 extern i32 NuFadeObjEnabled;
 FadeGrpView *NuFadeObjCurGrp;
-extern f32 FadeCamX, FadeCamY, FadeCamZ;
+// GLOBAL: LEGOBATMAN 0x029f3d50
+extern NUVEC FadeCamX;
+extern f32 FadeCamY;
+extern f32 FadeCamZ;
 extern "C" i32 NuSpecialDrawAt(FadeSpecial *sp, numtx_s *mtx);
 
 struct FadeDispSpecial {
@@ -320,7 +323,8 @@ void NuFadeObjUpdateArray(nuvec_s **positions) {
   terrain = TerrainGetCur();
   for (g = 0; g < NuFadeMaxGroupsPC; ++g, ++group) {
     if (group->active) {
-      if ((group->cx - FadeCamX) * (group->cx - FadeCamX) +
+      if ((group->cx - (*(f32 *)&FadeCamX)) *
+                  (group->cx - (*(f32 *)&FadeCamX)) +
               (group->cy - FadeCamY) * (group->cy - FadeCamY) +
               (group->cz - FadeCamZ) * (group->cz - FadeCamZ) <
           group->cull_distance_squared) {
@@ -400,7 +404,8 @@ void NuFadeObjDraw(void) {
         continue;
       }
       for (i = 0; i < group->count; ++i, ++matrix) {
-        distance_squared = (matrix->m30 - FadeCamX) * (matrix->m30 - FadeCamX) +
+        distance_squared = (matrix->m30 - (*(f32 *)&FadeCamX)) *
+                               (matrix->m30 - (*(f32 *)&FadeCamX)) +
                            (matrix->m31 - FadeCamY) * (matrix->m31 - FadeCamY) +
                            (matrix->m32 - FadeCamZ) * (matrix->m32 - FadeCamZ);
         if (distance_squared < far_squared) {

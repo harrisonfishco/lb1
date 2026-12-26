@@ -76,7 +76,8 @@ f32 NuAtan2DAF(f32 dx, f32 dy);
 
 extern numtx_s vpc_sci_mtx;
 
-extern NUMTX vpc_vport_mtx;
+// GLOBAL: LEGOBATMAN 0x009a7050
+extern numtx_s vpc_vport_mtx;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct nucamerareflect_s { // size 0x84
@@ -92,7 +93,8 @@ extern NUCAMERAREFLECT global_reflect;
 struct Unk7162f0Block {
   u32 d[27];
 };
-extern Unk7162f0Block g_unk029f3d20;
+// GLOBAL: LEGOBATMAN 0x029f3d20
+extern NUCAMERA global_camera;
 
 struct CamProjView {
   char pad0[0x40];
@@ -281,7 +283,7 @@ void FUN_00715310() {
   TransposePlanes(g_unk029e3c70, pa);
   AbsTable(g_unk029e3c70 + 52, g_unk029e3c70);
 
-  NUCAMERA *camera = (NUCAMERA *)&g_unk029f3d20;
+  NUCAMERA *camera = (NUCAMERA *)(Unk7162f0Block *)&global_camera;
   BuildNearFarPlanes(g_unk029e3c70 + 32, &camera->mtx, g_unk029f3d6c,
                      g_unk029f3d70);
   g_unk029e3c70[34] = NuFabs(g_unk029e3c70[32]);
@@ -421,7 +423,9 @@ i32 g_unk029f3fc4;
 void Unk_007162e0(i32 value) { g_unk029f3fc4 = value; }
 
 // FUNCTION: LEGOBATMAN 0x007162f0
-void GetUnk7162f0(Unk7162f0Block *out) { *out = g_unk029f3d20; }
+void GetUnk7162f0(Unk7162f0Block *out) {
+  *out = (*(Unk7162f0Block *)&global_camera);
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -442,16 +446,14 @@ void NuCameraSetAxes(NUVEC *axes) { cam_axes = *axes; }
 // FUNCTION: LEGOBATMAN 0x00716370
 void Unk_00716370(NUVEC *out) { *out = cam_axes; }
 
-extern "C" NUCAMERA CameraMtx;
-
 // The names of the next four are guesses that don't fit; going by the mac
 // names and what each returns, they are NuCameraGetCam, NuCameraGetMtx,
 // NuCameraGetViewMtx and NuCameraGetProjectionMtx.
 // FUNCTION: LEGOBATMAN 0x00716390
-NUCAMERA *NuCameraGetAxes(void) { return &CameraMtx; }
+NUCAMERA *NuCameraGetAxes(void) { return &global_camera; }
 
 // FUNCTION: LEGOBATMAN 0x007163a0
-NUMTX *NuCameraGetMtx(void) { return &CameraMtx.mtx; }
+NUMTX *NuCameraGetMtx(void) { return &global_camera.mtx; }
 
 // FUNCTION: LEGOBATMAN 0x007163b0
 NUMTX *NuCameraGetViewportMtx(void) { return &vmtx; }
@@ -459,29 +461,27 @@ NUMTX *NuCameraGetViewportMtx(void) { return &vmtx; }
 // FUNCTION: LEGOBATMAN 0x007163c0
 NUMTX *NuCameraGetScissorMtx(void) { return &g_unk009a6f10; }
 
+struct Unk6f1e80Vp;
 // GLOBAL: LEGOBATMAN 0x009a6f50
-extern u8 g_unk009a6f50[];
+extern Unk6f1e80Vp g_unk009a6f50;
 
 // FUNCTION: LEGOBATMAN 0x007163d0
-u8 *NuCameraGetClippingMtx(void) { return g_unk009a6f50; }
+u8 *NuCameraGetClippingMtx(void) { return ((u8 *)&g_unk009a6f50); }
 
 // GLOBAL: LEGOBATMAN 0x009a6f90
-extern u8 g_unk009a6f90[];
+extern NUMTX g_unk009a6f90;
 
 // FUNCTION: LEGOBATMAN 0x007163e0
-u8 *Unk_007163e0(void) { return g_unk009a6f90; }
+u8 *Unk_007163e0(void) { return ((u8 *)&g_unk009a6f90); }
 
 // GLOBAL: LEGOBATMAN 0x009a70d0
-extern u8 g_unk009a70d0[];
+extern NUMTX g_unk009a70d0;
 
 // FUNCTION: LEGOBATMAN 0x007163f0
-u8 *Unk_007163f0(void) { return g_unk009a70d0; }
-
-// GLOBAL: LEGOBATMAN 0x009a7050
-extern u8 g_unk009a7050[];
+u8 *Unk_007163f0(void) { return ((u8 *)&g_unk009a70d0); }
 
 // FUNCTION: LEGOBATMAN 0x00716400
-u8 *Unk_00716400(void) { return g_unk009a7050; }
+u8 *Unk_00716400(void) { return ((u8 *)&vpc_vport_mtx); }
 
 // FUNCTION: LEGOBATMAN 0x00716410
 NUMTX *Unk_00716410(void) { return &g_unk009a6fd0; }
@@ -514,7 +514,7 @@ extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
   point->x = x * zx;
   point->y = y * zy;
   point->z = 1.0f;
-  NuVecMtxRotate(point, point, &CameraMtx.mtx);
+  NuVecMtxRotate(point, point, &global_camera.mtx);
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3fb4
@@ -566,18 +566,18 @@ i32 FUN_007164c0(void) {
     index = g_unk029f3fb4++;
     state = &CameraSavedStates[index];
     state->zx = zx;
-    state->camera = CameraMtx;
+    state->camera = global_camera;
     state->zy = zy;
     state->zxs = g_unk029e3c6c;
     state->zys = g_unk029edc9c;
     state->view = g_unk009a6ed0;
     state->projection = g_unk009a6f10;
-    state->screen = *(NUMTX *)g_unk009a6f90;
+    state->screen = *(NUMTX *)((u8 *)&g_unk009a6f90);
     state->view_projection = g_unk009a6fd0;
     state->view_projection_scissor = vpc_sci_mtx;
-    state->view_projection_viewport = *(NUMTX *)g_unk009a7050;
+    state->view_projection_viewport = *(NUMTX *)((u8 *)&vpc_vport_mtx);
     state->viewport = g_unk009a7090;
-    state->view_projection_screen = *(NUMTX *)g_unk009a70d0;
+    state->view_projection_screen = *(NUMTX *)((u8 *)&g_unk009a70d0);
     state->projection_screen = g_unk009a7110;
     state->effects = g_unk029f3fb0;
     state->planes = *(CameraClipPlanesBlock *)g_unk029e3c70;
@@ -602,7 +602,8 @@ void NuCameraTransformView(NUVEC *view, NUVEC *world, i32 count,
   }
 }
 
-extern nuvec_s g_unk029f3d50;
+// GLOBAL: LEGOBATMAN 0x029f3d50
+extern NUVEC FadeCamX;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716660
@@ -643,9 +644,9 @@ void FUN_00716770(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix) {
   NUMTX transform;
   NUVEC *end = world + count;
   if (matrix != NULL) {
-    NuMtxMulH(&transform, matrix, (NUMTX *)g_unk009a70d0);
+    NuMtxMulH(&transform, matrix, (NUMTX *)((u8 *)&g_unk009a70d0));
   } else {
-    transform = *(NUMTX *)g_unk009a70d0;
+    transform = *(NUMTX *)((u8 *)&g_unk009a70d0);
   }
   while (world < end) {
     NuVecMtxTransformH(screen++, world++, &transform);
@@ -663,9 +664,9 @@ extern "C" void NuCameraTransformScreenVU0(NUVEC4 *screen, NUVEC4 *world,
   NUMTX transform;
   NUVEC4 *end = world + count;
   if (matrix != NULL) {
-    NuMtxMulVU0(&transform, matrix, (NUMTX *)g_unk009a70d0);
+    NuMtxMulVU0(&transform, matrix, (NUMTX *)((u8 *)&g_unk009a70d0));
   } else {
-    transform = *(NUMTX *)g_unk009a70d0;
+    transform = *(NUMTX *)((u8 *)&g_unk009a70d0);
   }
   while (world < end) {
     FUN_00692950(screen++, world++, &transform);
@@ -735,7 +736,7 @@ int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
 // FUNCTION: LEGOBATMAN 0x00716a40
 i32 Unk_00716a40(const void *a) {
   return ((i32 (*)(const void *, const void *))Unk_00691d00)(
-             a, g_unk009a7050) == 0;
+             a, ((u8 *)&vpc_vport_mtx)) == 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00716a60
@@ -745,18 +746,16 @@ i32 Unk_00716a60(const void *a) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00716a80
-f32 DistSqrToUnk716a80(nuvec_s *a) {
-  return NuVecDistSqr(a, &g_unk029f3d50, 0);
-}
+f32 DistSqrToUnk716a80(nuvec_s *a) { return NuVecDistSqr(a, &FadeCamX, 0); }
 
 // FUNCTION: LEGOBATMAN 0x00716aa0
-f32 DistToUnk716aa0(nuvec_s *a) { return NuVecDist(a, &g_unk029f3d50, 0); }
+f32 DistToUnk716aa0(nuvec_s *a) { return NuVecDist(a, &FadeCamX, 0); }
 
 // FUNCTION: LEGOBATMAN 0x00716ac0
-void GetUnk716ac0(nuvec_s *out) { *out = g_unk029f3d50; }
+void GetUnk716ac0(nuvec_s *out) { *out = FadeCamX; }
 
 // FUNCTION: LEGOBATMAN 0x00716ae0
-void GetUnk716ae0(nuvec_s *out) { *out = g_unk029f3d50; }
+void GetUnk716ae0(nuvec_s *out) { *out = FadeCamX; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -777,10 +776,10 @@ void NuCameraSet(i32 a);
 // FUNCTION: LEGOBATMAN 0x00716b20
 void SetCameraUnk716b20(Cam716b20 *cam) {
   if (cam != g_cam29f3fb8 && g_cam29f3fb8 == 0) {
-    g_cam29f2de0 = *(Cam716b20 *)&CameraMtx;
+    g_cam29f2de0 = *(Cam716b20 *)&global_camera;
   }
   if (cam != 0) {
-    g_cam29f3d90 = *(Cam716b20 *)&CameraMtx;
+    g_cam29f3d90 = *(Cam716b20 *)&global_camera;
     NuCameraSet((i32)&g_cam29f2de0);
   }
   g_cam29f3fb8 = cam;
@@ -933,7 +932,7 @@ void FUN_00717030(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far,
                   NUCAMERA *cam) {
   NUVEC a, b;
   if (cam == 0) {
-    cam = (NUCAMERA *)&g_unk029f3d20;
+    cam = (NUCAMERA *)(Unk7162f0Block *)&global_camera;
   }
   f32 half = cam->fov * 0.5;
   i32 ang = (i32)(half * 10430.3779296875);
@@ -1020,14 +1019,16 @@ void NuVisiBoxTree(NuBoxTreeVisibility *visibility, NUGSCN *scene) {
   }
 }
 
-extern void *g_timeBarTable[16];
+struct TbView;
+// GLOBAL: LEGOBATMAN 0x029f1a60
+extern TbView *g_timeBarTable[16];
 void Unk_006fceb0(void);
 
 // FUNCTION: LEGOBATMAN 0x00717370
 i32 TimeBarAddSet(void *timebar) {
   for (i32 i = 0; i < 16; ++i) {
-    if (g_timeBarTable[i] == NULL) {
-      g_timeBarTable[i] = timebar;
+    if (((void **)g_timeBarTable)[i] == NULL) {
+      ((void **)g_timeBarTable)[i] = timebar;
       return i - 1;
     }
   }
@@ -1038,7 +1039,7 @@ i32 TimeBarAddSet(void *timebar) {
 // g_timeBarTable[0] is the slot TimeBarAddSet reports as -1.
 // FUNCTION: LEGOBATMAN 0x007173a0
 static __declspec(noinline) void TimeBarRemoveSet(i32 set) {
-  g_timeBarTable[set + 1] = NULL;
+  ((void **)g_timeBarTable)[set + 1] = NULL;
 }
 
 // Keeps TimeBarRemoveSet alive and static: its callers are not known.
@@ -1046,7 +1047,7 @@ void Unk_InlineUser_007173a0(i32 set) { TimeBarRemoveSet(set); }
 
 // FUNCTION: LEGOBATMAN 0x007173b0
 static __declspec(noinline) void *TimeBarGetSet(i32 set) {
-  return g_timeBarTable[set + 1];
+  return ((void **)g_timeBarTable)[set + 1];
 }
 
 // Keeps TimeBarGetSet alive and static: its callers are not known.

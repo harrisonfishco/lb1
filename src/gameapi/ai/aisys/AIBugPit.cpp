@@ -762,7 +762,7 @@ extern char g_unk0099dcb8[];
 // GLOBAL: LEGOBATMAN 0x00ad4508
 NULISTHDR *g_unk00ad4508;
 // GLOBAL: LEGOBATMAN 0x00ad4510
-extern NULISTHDR *g_unk00ad4510;
+extern NULISTHDR *load_actionshdr;
 
 // keyword "STATE" in table 0x0099dce0
 // FUNCTION: LEGOBATMAN 0x006a22e0
@@ -797,14 +797,14 @@ void xState(NUFPAR *parser) {
   while (NuFParGetLine(parser) != 0) {
     NuFParGetWord(parser);
     load_conditionshdr = &g_unk00ad44fc->conditions;
-    g_unk00ad4510 = &g_unk00ad44fc->actions;
+    load_actionshdr = &g_unk00ad44fc->actions;
     NuFParInterpretWord(parser);
   }
   NuFParPopCom(parser);
   g_unk00ad4508 = NULL;
   g_unk00ad44fc = NULL;
   load_conditionshdr = NULL;
-  g_unk00ad4510 = NULL;
+  load_actionshdr = NULL;
 }
 
 // keyword "PARAM" in table 0x0099dce0
@@ -3101,8 +3101,9 @@ u8 (*SpecialRouteCharacterTypeIDFn)(char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ad4380
 i32 g_ad4380;
+struct Unk6addf0Obj;
 // GLOBAL: LEGOBATMAN 0x00ad4394
-extern i32 g_unk00ad4394;
+extern Unk6addf0Obj *g_ad4394[8];
 // GLOBAL: LEGOBATMAN 0x00ad4398
 extern i32 g_unk00ad4398;
 // GLOBAL: LEGOBATMAN 0x00ad439c
@@ -3130,7 +3131,7 @@ i32 Unk_006a60c0(void) { return Unk_99e278; }
 // FUNCTION: LEGOBATMAN 0x006a60d0
 void Unk_006a60d0(void) {
   g_ad4380 = 0;
-  g_unk00ad4394 = 0;
+  g_ad4394[0] = 0;
   g_unk00ad4398 = 0;
   g_unk00ad439c = 0;
   g_unk00ad43a0 = 0;
@@ -4055,7 +4056,7 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngSub(i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x0099e29c
-extern f32 Unk_99e29c;
+extern f32 g_unk0099e29c;
 // GLOBAL: LEGOBATMAN 0x0099e2a0
 f32 Unk_99e2a0 = 1.0f;
 extern f32 ai_moveradius;
@@ -4085,9 +4086,9 @@ void AISysCheckAntinode_Circle(APIOBJECT_s *object, AIANTINODE *antinode,
         if (((!object->ai->path_info.on_path &&
               object->ai->path_info.was_on_path) ||
              object->respawn_timer > 1.0f) &&
-            object->ai->antinode_timer < Unk_99e29c) {
+            object->ai->antinode_timer < g_unk0099e29c) {
           object->ai->antinode_clockwise = !object->ai->antinode_clockwise;
-          object->ai->antinode_timer = Unk_99e29c + Unk_99e2a0;
+          object->ai->antinode_timer = g_unk0099e29c + Unk_99e2a0;
         }
         if (object->ai->antinode_clockwise) {
           if (turn < 0) {
@@ -4104,8 +4105,8 @@ void AISysCheckAntinode_Circle(APIOBJECT_s *object, AIANTINODE *antinode,
         }
       }
       if ((antinode->game_flags & 2) == 0 &&
-          object->ai->antinode_timer < Unk_99e29c) {
-        object->ai->antinode_timer = Unk_99e29c;
+          object->ai->antinode_timer < g_unk0099e29c) {
+        object->ai->antinode_timer = g_unk0099e29c;
       }
       turn_fraction = ai_moveradius / radius;
       max_turn = (i32)(turn_fraction * (f64)10430.378f);
@@ -4192,9 +4193,9 @@ void FUN_006a7c50(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
           if (((!object->ai->path_info.on_path &&
                 object->ai->path_info.was_on_path) ||
                object->respawn_timer > 1.0f) &&
-              object->ai->antinode_timer < Unk_99e29c) {
+              object->ai->antinode_timer < g_unk0099e29c) {
             object->ai->antinode_clockwise = !object->ai->antinode_clockwise;
-            object->ai->antinode_timer = Unk_99e29c + Unk_99e2a0;
+            object->ai->antinode_timer = g_unk0099e29c + Unk_99e2a0;
           }
           if (object->ai->antinode_clockwise) {
             if (turn < 0) {
@@ -4209,8 +4210,8 @@ void FUN_006a7c50(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
           object->ai->antinode_clockwise = 0;
         }
         if ((antinode->game_flags & 2) == 0 &&
-            object->ai->antinode_timer < Unk_99e29c) {
-          object->ai->antinode_timer = Unk_99e29c;
+            object->ai->antinode_timer < g_unk0099e29c) {
+          object->ai->antinode_timer = g_unk0099e29c;
         }
         gradient.x = NuCosApprox(object_angle) * antinode->base_radius;
         gradient.z = -NuSinApprox(object_angle) * antinode->base_height;
@@ -4287,9 +4288,9 @@ void FUN_006a8080(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
         if (((!object->ai->path_info.on_path &&
               object->ai->path_info.was_on_path) ||
              object->respawn_timer > 1.0f) &&
-            object->ai->antinode_timer < Unk_99e29c) {
+            object->ai->antinode_timer < g_unk0099e29c) {
           object->ai->antinode_clockwise = !object->ai->antinode_clockwise;
-          object->ai->antinode_timer = Unk_99e29c + Unk_99e2a0;
+          object->ai->antinode_timer = g_unk0099e29c + Unk_99e2a0;
         }
         if (object->ai->antinode_clockwise) {
           if (turn < 0) {
@@ -4304,8 +4305,8 @@ void FUN_006a8080(APIOBJECT_s *object, AIANTINODE *antinode, NUVEC *difference,
         object->ai->antinode_clockwise = 0;
       }
       game_flags = antinode->game_flags;
-      if ((game_flags & 2) == 0 && object->ai->antinode_timer < Unk_99e29c) {
-        object->ai->antinode_timer = Unk_99e29c;
+      if ((game_flags & 2) == 0 && object->ai->antinode_timer < g_unk0099e29c) {
+        object->ai->antinode_timer = g_unk0099e29c;
       }
       corner_angle = NuAtan2D(antinode->base_radius, antinode->base_height);
       angle = NuAngAdd(object_angle, 0);
@@ -4550,8 +4551,8 @@ void FUN_006a8800(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
         NuVecSub(&second->ai->movement_position, &second->ai->movement_position,
                  &difference);
       }
-      if (first->ai->antinode_timer > Unk_99e29c &&
-          second->ai->antinode_timer > Unk_99e29c) {
+      if (first->ai->antinode_timer > g_unk0099e29c &&
+          second->ai->antinode_timer > g_unk0099e29c) {
         if (first->ai->antinode_timer > second->ai->antinode_timer) {
           second->ai->antinode_timer = first->ai->antinode_timer;
           second->ai->antinode_clockwise = first->ai->antinode_clockwise;
@@ -4559,7 +4560,7 @@ void FUN_006a8800(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
           first->ai->antinode_timer = second->ai->antinode_timer;
           first->ai->antinode_clockwise = second->ai->antinode_clockwise;
         }
-      } else if (second->ai->antinode_timer > Unk_99e29c) {
+      } else if (second->ai->antinode_timer > g_unk0099e29c) {
         first->ai->antinode_timer = second->ai->antinode_timer;
         first->ai->antinode_clockwise = second->ai->antinode_clockwise;
       } else if (first->ai->antinode_timer > 0.0f) {
@@ -4676,8 +4677,8 @@ void FUN_006a8cb0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
         NuVecSub(&second->ai->movement_position, &second->ai->movement_position,
                  &difference);
       }
-      if (first->ai->antinode_timer > Unk_99e29c &&
-          second->ai->antinode_timer > Unk_99e29c) {
+      if (first->ai->antinode_timer > g_unk0099e29c &&
+          second->ai->antinode_timer > g_unk0099e29c) {
         if (first->ai->antinode_timer > second->ai->antinode_timer) {
           second->ai->antinode_timer = first->ai->antinode_timer;
           second->ai->antinode_clockwise = first->ai->antinode_clockwise;
@@ -4685,7 +4686,7 @@ void FUN_006a8cb0(AISYS_s *system, i32 object_count, APIOBJECT_s **objects,
           first->ai->antinode_timer = second->ai->antinode_timer;
           first->ai->antinode_clockwise = second->ai->antinode_clockwise;
         }
-      } else if (second->ai->antinode_timer > Unk_99e29c) {
+      } else if (second->ai->antinode_timer > g_unk0099e29c) {
         first->ai->antinode_timer = second->ai->antinode_timer;
         first->ai->antinode_clockwise = second->ai->antinode_clockwise;
       } else if (first->ai->antinode_timer > 0.0f) {
@@ -5120,13 +5121,10 @@ void Unk_InlineUser_Hs_006a1130(f32 *v, i32 i) {
   v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad4524
-extern i32 g_scriptErrorLevel;
-
 // FUNCTION: LEGOBATMAN 0x006a17e0
 extern "C" void SetScriptErrorLevel(u32 level) {
   if (level <= 2u) {
-    g_scriptErrorLevel = level;
+    g_unk00ad4524 = level;
   }
 }
 
@@ -7440,7 +7438,6 @@ struct Unk6addf0Obj {
   Unk6addf0Sel *sel;
 };
 i32 g_ad437c;
-extern Unk6addf0Obj *g_ad4394[8];
 
 struct Unk6adc10Obj {
   char pad0[0xd0];
@@ -8201,8 +8198,8 @@ i32 geom;
 
 i32 g_unk00ad6954;
 i32 g_unk00ad6958;
-extern i32 g_unk00ad695c;
-extern i32 g_unk00ad6960;
+// GLOBAL: LEGOBATMAN 0x00ad695c
+extern AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
 
 struct Unk6af250Inner {
   char pad0[0xa8];
@@ -8478,10 +8475,10 @@ void SetUnk00ad6954(i32 v) { g_unk00ad6954 = v; }
 void SetUnk00ad6958(i32 v) { g_unk00ad6958 = v; }
 
 // FUNCTION: LEGOBATMAN 0x006af820
-void SetUnk00ad695c(i32 v) { g_unk00ad695c = v; }
+void SetUnk00ad695c(i32 v) { (*(i32 *)&GetNamedAPIObjectFn) = v; }
 
 // FUNCTION: LEGOBATMAN 0x006af830
-void SetUnk00ad6960(i32 v) { g_unk00ad6960 = v; }
+void SetUnk00ad6960(i32 v) { (*(i32 *)&GetAICreatureOriginFn) = v; }
 
 struct BugPitPos {
   f32 x, y, z;
@@ -9968,6 +9965,7 @@ i32 NuFParGetLine(struct nufpar_s *parser);
 void AIScriptCopyConditions(nulisthdr_s *src, nulisthdr_s *dst, variptr_u *buf,
                             variptr_u *buf_end);
 i32 g_unk00ad99dcb4 = 1;
+// GLOBAL: LEGOBATMAN 0x0085231c
 extern char g_emptystr[];
 
 struct Unk6b2800Rec {
@@ -10194,7 +10192,6 @@ struct XActAction {
   i32 param_count;
   void *definition;
 };
-extern void *load_actionshdr;
 
 // FUNCTION: LEGOBATMAN 0x006b2d00
 void xActions(struct nufpar_s *parser) {
@@ -11136,9 +11133,9 @@ void Unk_006b4fc0(void) {
 // GLOBAL: LEGOBATMAN 0x0099e284
 extern u8 AiLoadActivationDifficulty;
 // GLOBAL: LEGOBATMAN 0x00ad52cc
-extern i8 AiLoadMinimumRespawnCount;
+extern u8 AiLoadMinimumRespawnCount;
 // GLOBAL: LEGOBATMAN 0x00ad52cd
-extern i8 AiLoadMaximumRespawnCount;
+extern u8 AiLoadMaximumRespawnCount;
 // GLOBAL: LEGOBATMAN 0x00ad68d0
 f32 AiLoadMinimumRespawnTime;
 // GLOBAL: LEGOBATMAN 0x00ad68d4
@@ -13231,7 +13228,6 @@ f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 #define PLAYER_AI(sys, n) ((AIPACKET_s *)PLAYER(sys, n)->ai)
 
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
-extern nuvec_s *(*GetAICreatureOriginFn)(AISYS_s *sys, AIPACKET_s *packet);
 
 // FUNCTION: LEGOBATMAN 0x006ba190
 i32 Action_Circle(AISYS_s *sys, AISCRIPTPROCESS_s *processor,

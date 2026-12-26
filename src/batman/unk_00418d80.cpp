@@ -38,10 +38,12 @@ struct Unk00419830Player {
   nuvec_s pos;
 };
 
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern Unk00419830Player *g_unk00ab3980;
+extern GameObject_s *player;
+struct Unk41a080ViewCam;
 // GLOBAL: LEGOBATMAN 0x00936168
-extern void *g_unk00936168;
+extern Unk41a080ViewCam g_unk00936168v;
 // GLOBAL: LEGOBATMAN 0x0093616c
 extern nuvec_s g_unk0093616c;
 // GLOBAL: LEGOBATMAN 0x0093618c
@@ -51,7 +53,7 @@ extern i32 g_unk0093618c;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 g_unk00aca574;
+extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
 // GLOBAL: LEGOBATMAN 0x009c5834
@@ -94,10 +96,10 @@ struct Unk_00418ed0_s {
 f32 Unk_00418ed0_s::Get() { return value; }
 
 // GLOBAL: LEGOBATMAN 0x00aca638
-extern u8 g_unk00aca638[];
+extern u8 m_oSingleton[];
 
 // FUNCTION: LEGOBATMAN 0x00418ee0
-u8 *Unk_00418ee0(void) { return g_unk00aca638; }
+u8 *Unk_00418ee0(void) { return m_oSingleton; }
 
 // FUNCTION: LEGOBATMAN 0x00418ef0
 // Camera look-at point for one player object (custom convention: obj in eax).
@@ -126,7 +128,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
       *out = U418_RAW(Unk418efVec, obj, 0x1c0);
     }
     out->y += height;
-    if (g_unk00aca574 != 0 && (U418_RAW(u8, obj, 0x1fc) & 0x80) &&
+    if (VehicleArea != 0 && (U418_RAW(u8, obj, 0x1fc) & 0x80) &&
         U418_RAW(f32, obj, 0x1544) > 0.0f) {
       k = 1.0 - U418_RAW(f32, obj, 0x1544) * 0.5;
       if (k < 0.5f) {
@@ -179,8 +181,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
     target = &mid;
   }
   u8 *hook = U418_RAW(u8 *, obj, 0x157c);
-  if (hook != 0 && (hook = U418_RAW(u8 *, hook, 4)) != 0 &&
-      g_unk00aca574 != 0) {
+  if (hook != 0 && (hook = U418_RAW(u8 *, hook, 4)) != 0 && VehicleArea != 0) {
     target = (Unk418efVec *)(hook + 0x80);
   } else if (Unk_00606ea0(obj, out) != 0) {
     target = (Unk418efVec *)(U418_RAW(u8 *, obj, 0x9bc) + 0x10);
@@ -300,19 +301,19 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
 
 // FUNCTION: LEGOBATMAN 0x00419830
 void ViewCamSetActive(void *cam, i32 flag) {
-  if (g_unk00ab3980 == 0)
+  if ((Unk00419830Player *)player == 0)
     return;
-  g_unk00936168 = cam;
+  (*(void **)&g_unk00936168v) = cam;
   if (cam != 0) {
     g_unk0093618c = flag;
-    g_unk0093616c = g_unk00ab3980->pos;
+    g_unk0093616c = ((Unk00419830Player *)player)->pos;
   } else {
     g_unk0093618c = 0;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x004198a0
-void *GetUnk00936168() { return g_unk00936168; }
+void *GetUnk00936168() { return (*(void **)&g_unk00936168v); }
 
 // FUNCTION: LEGOBATMAN 0x004198b0
 i32 GetUnk0093618c() { return g_unk0093618c; }
@@ -458,8 +459,7 @@ struct Unk4199a0World {
 
 struct WORLDINFO_s;
 struct Unk608fc0Obj;
-// GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 VehicleArea;
+
 // GLOBAL: LEGOBATMAN 0x00ab0938
 extern i32 g_unk00ab0938;
 // GLOBAL: LEGOBATMAN 0x00ab3998
@@ -620,7 +620,7 @@ public:
 
 // FUNCTION: LEGOBATMAN 0x0041a060
 void FUN_0041a060(nuvec_s *pos, nuvec_s *target) {
-  ((InteractiveDisplayManager *)g_unk00aca638)
+  ((InteractiveDisplayManager *)m_oSingleton)
       ->UpdateCamera_Internal(*pos, *target);
 }
 
@@ -734,8 +734,6 @@ struct Unk41a080ViewCam {
   f32 f20;        // 0x20
   GAMEPAD_s *pad; // 0x24
 };
-// GLOBAL: LEGOBATMAN 0x00936168
-extern Unk41a080ViewCam g_unk00936168v;
 
 struct CHEAT_s;
 // GLOBAL: LEGOBATMAN 0x00937270
@@ -784,8 +782,9 @@ extern f32 g_unk009a6ecc;
 numtx_s g_unk009c57e8;
 // GLOBAL: LEGOBATMAN 0x009c5828
 i32 MiniCutCam;
+struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
-extern Unk41a080Save *g_unk009c59cc;
+extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x009c5a10
@@ -807,18 +806,19 @@ extern f32 g_unk00a97d4c;
 extern NUVEC v000;
 // GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
+struct PLAYERSTARTENTRY;
 // GLOBAL: LEGOBATMAN 0x00ab3710
-extern NUVEC *g_unk00ab3710;
-// GLOBAL: LEGOBATMAN 0x00ab3980
-extern GameObject_s *player;
+extern PLAYERSTARTENTRY PlayerStart[8];
+
 // GLOBAL: LEGOBATMAN 0x00ab3984
-extern Unk41a080Obj *player2;
+extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x00ab3988
-extern i32 PLAYERCOUNT;
+extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00aca880
-extern u8 g_unk00aca880[2];
+extern i32 g_unk00aca880[4];
+struct LEVELDATA;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern i32 g_unk00aca89c;
+extern LEVELDATA *NewLData;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
@@ -837,7 +837,7 @@ extern i32 Door_CutLookAtPlayers;
 // GLOBAL: LEGOBATMAN 0x00acb108
 extern f32 g_unk00acb108;
 // GLOBAL: LEGOBATMAN 0x00acb10c
-extern u16 g_unk00acb10c;
+extern u16 ObstacleCamRotZ;
 // GLOBAL: LEGOBATMAN 0x00acb10e
 extern u8 g_unk00acb10e;
 // GLOBAL: LEGOBATMAN 0x00acb114
@@ -972,7 +972,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     ((Unk41a080Camera *)pNuCam)->mtx = cam->render_mtx;
     if (g_unk00ad755c > 0.0f) {
       ((Unk41a080Camera *)pNuCam)->fov = NuCameraFocalLenToFOV(g_unk00ad755c);
-      if (g_unk009c59cc->b10 != 0) {
+      if (((Unk41a080Save *)Game_)->b10 != 0) {
         ((Unk41a080Camera *)pNuCam)->fov =
             ((Unk41a080Camera *)pNuCam)->fov * 0.75f;
       }
@@ -982,7 +982,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     g_unk00acb764 = 1;
     return;
   }
-  if (CUTSTOPGAME == 0 && NewMode == 0 && g_unk00aca89c == 0) {
+  if (CUTSTOPGAME == 0 && NewMode == 0 && NewLData == 0) {
     old_mode = cam->mode;
     cam->previous_mode = cam->mode;
     old_sock = cam->sock_position;
@@ -1055,7 +1055,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
       } else if (WORLD41A080->level == ((Unk41a080Level *)TITLES_LDATA) &&
                  WORLD41A080->splines->spline8 != 0) {
         cam->mode = 3;
-      } else if (PLAYERCOUNT > 0 && WORLD41A080->sock_sys != 0) {
+      } else if (g_unk00ab3988 > 0 && WORLD41A080->sock_sys != 0) {
         cam->mode = 1;
       }
     }
@@ -1101,7 +1101,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
         MiniCutCam = 4;
       }
     }
-    pos = *g_unk00ab3710;
+    pos = *(*(NUVEC **)PlayerStart);
     position_seek = WORLD41A080->level->position_seek;
     angle_seek = WORLD41A080->level->angle_seek;
     yaw = -1;
@@ -1309,8 +1309,8 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
       if (g_unk00acb10e != 0) {
         angle_seek = position_seek = 10.0f;
       }
-      if (g_unk00acb10c != 0) {
-        roll = g_unk00acb10c;
+      if (ObstacleCamRotZ != 0) {
+        roll = ObstacleCamRotZ;
       }
       Hint_CancelCurrent();
       break;
@@ -1394,11 +1394,11 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
                0.025f;
       break;
     case 12: {
-      tmp = g_unk00aca880[0] == 2 ? g_unk00936158 : 6.0f;
+      tmp = ((u8 *)g_unk00aca880)[0] == 2 ? g_unk00936158 : 6.0f;
       tmp = (g_unk00a95fa4 + tmp) / 100.0f;
       f32 t2 = tmp;
       if (g_unk00936148 < tmp) {
-        g_unk00aca880[1] = 1;
+        ((u8 *)g_unk00aca880)[1] = 1;
         tmp = g_unk00936148;
       }
       PointAlongSpline(WORLD41A080->sock_sys->socks->mid, tmp, &target,
@@ -1670,7 +1670,8 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     else if (Cheat_IsOn(&g_unk00937270) != 0 &&
              ((((Unk41a080Obj *)player) != 0 &&
                ((Unk41a080Obj *)player)->b9db == 0x54) ||
-              (player2 != 0 && player2->b9db == 0x54)))
+              ((Unk41a080Obj *)player2 != 0 &&
+               ((Unk41a080Obj *)player2)->b9db == 0x54)))
       shake = 0.5f;
     GameCam_UpdateShake(cam, shake);
     cam->shaken_right = *(NUVEC *)&cam->render_mtx.m00;

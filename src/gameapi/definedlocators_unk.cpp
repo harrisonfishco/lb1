@@ -33,14 +33,16 @@ struct GCDataView {
   u8 pad1[0x240 - 0x14];
 };
 
-extern GCDataView *GCDataList;
+struct GAMECHARACTERDATA_s;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GAMECHARACTERDATA_s *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x006208d0
 char *GCData_FindName(char *name) {
   for (i32 i = 0; i < CHARCOUNT; i++) {
-    char *s = GCDataList[i].names;
+    char *s = ((GCDataView *)GCDataList)[i].names;
     if (s) {
-      for (i32 j = 0; j < GCDataList[i].name_count; j++) {
+      for (i32 j = 0; j < ((GCDataView *)GCDataList)[i].name_count; j++) {
         if (NuStrCmp(s, name) == 0)
           return s;
         s += NuStrLen(s) + 1;

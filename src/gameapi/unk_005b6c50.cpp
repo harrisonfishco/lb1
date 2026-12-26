@@ -100,9 +100,9 @@ i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ab06e0
-extern void (*g_unk00ab06e0)(void *world, GIZOBSTACLE *obstacle);
+extern void (*g_unk00ab06e0)();
 // GLOBAL: LEGOBATMAN 0x00ab06e8
-extern void (*g_unk00ab06e8)(GIZOBSTACLE *obstacle, i32 version);
+extern void *g_unk00ab06e8;
 
 // FUNCTION: LEGOBATMAN 0x005b6d20
 static void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ *object, u8 version) {
@@ -211,8 +211,11 @@ i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
       if (version >= 13) {
         if (GizmoFileReadName(sfx_name))
           obs->sfx[0] = GetSfxId(sfx_name);
-      } else if (g_unk00ab06e0 != NULL) {
-        g_unk00ab06e0(world, obs);
+      } else if ((*(void (*(*))(void *world,
+                                GIZOBSTACLE *obstacle))&g_unk00ab06e0) !=
+                 NULL) {
+        (*(void (*(*))(void *world, GIZOBSTACLE *obstacle))&g_unk00ab06e0)(
+            world, obs);
       }
       if (version >= 14) {
         if (GizmoFileReadName(sfx_name))
@@ -229,8 +232,10 @@ i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
       } else {
         obs->i9c = obs->ia0 = 1;
       }
-      if (g_unk00ab06e8 != NULL)
-        g_unk00ab06e8(obs, version);
+      if ((*(void (*(*))(GIZOBSTACLE *obstacle, i32 version))&g_unk00ab06e8) !=
+          NULL)
+        (*(void (*(*))(GIZOBSTACLE *obstacle, i32 version))&g_unk00ab06e8)(
+            obs, version);
     }
   }
   return 1;
@@ -1071,7 +1076,7 @@ GIZOBSTACLE *GizObstacle_FindNearest(GIZOBSTACLESYS *sys, nuvec_s *position,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab06e4
-extern void (*g_unk00ab06e4)(void *world, GIZOBSTACLE *obstacle);
+extern void (*g_unk00ab06e4)(void *world, void *obstacle);
 
 void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 numtx_s *unk);

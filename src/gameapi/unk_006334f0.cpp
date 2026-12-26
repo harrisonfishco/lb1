@@ -150,18 +150,18 @@ extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00acd9ac
 extern i32 (*g_unk00acd9ac)(void);
 // GLOBAL: LEGOBATMAN 0x00acd9b0
-extern void (*g_unk00acd9b0)(i32 coins, u8 *counts);
+extern void *g_unk00acd9b0;
 // GLOBAL: LEGOBATMAN 0x00acd9b4
-extern void (*g_unk00acd9b4)(u8 *counts, nuvec_s *direction, nuvec_s *position,
-                             f32 speed, f32 lifetime, f32 scale);
+extern void *g_unk00acd9b4;
 
 struct PickupValue00633910 {
   i16 icon;
   u16 score;
   char pad4[0x3c - 4];
 };
+struct CoinPickupType;
 // GLOBAL: LEGOBATMAN 0x0093e358
-extern PickupValue00633910 g_unk0093e358[];
+extern CoinPickupType g_unk0093e358[];
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 Arcade_GetMode(u32 *flags);
@@ -244,13 +244,13 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
       i32 score;
       do {
         type = g_unk00acd9ac();
-        score = g_unk0093e358[type].score;
+        score = ((PickupValue00633910 *)g_unk0093e358)[type].score;
       } while (remaining - score < 0);
       ++counts[type];
       remaining -= score;
     }
-  } else if (g_unk00acd9b0) {
-    g_unk00acd9b0(coins, counts);
+  } else if ((*(void (*(*))(i32 coins, u8 *counts))&g_unk00acd9b0)) {
+    (*(void (*(*))(i32 coins, u8 *counts))&g_unk00acd9b0)(coins, counts);
   }
   if (player_id != 0 && player_id != 1) {
     player_id = -1;
@@ -261,8 +261,12 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
       DrawBuildUpTime = (f32)(g_unk009652c8 + 1.0);
     }
     FUN_0048e9e0(coins, position, player_id, speed, owner, random_types, 1);
-  } else if (g_unk00acd9b4) {
-    g_unk00acd9b4(counts, direction, position, speed, lifetime, scale);
+  } else if ((*(void (*(*))(u8 *counts, nuvec_s *direction, nuvec_s *position,
+                            f32 speed, f32 lifetime,
+                            f32 scale))&g_unk00acd9b4)) {
+    (*(void (*(*))(u8 *counts, nuvec_s *direction, nuvec_s *position, f32 speed,
+                   f32 lifetime, f32 scale))&g_unk00acd9b4)(
+        counts, direction, position, speed, lifetime, scale);
   }
   i32 both_players;
   if (hearts > 0 && VehicleArea && Player[0] &&
@@ -365,8 +369,9 @@ Unk_WorldInfo5220Entry *FUN_00633e70(WORLDINFO_s *world, nuvec_s *position,
   return nearest;
 }
 struct MISSIONSYS_s;
+struct MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
-extern MISSIONSYS_s *MissionSys;
+extern MISSIONSYS *MissionSys;
 i32 Missions_PickupsOff(MISSIONSYS_s *ms);
 struct Unk633ef0Bits {
   u16 pad : 4;
@@ -412,7 +417,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
   f32 dz;
   f32 distance_squared;
   f32 factor;
-  if (pickup == NULL || Missions_PickupsOff(MissionSys)) {
+  if (pickup == NULL || Missions_PickupsOff((MISSIONSYS_s *)MissionSys)) {
     return;
   }
   NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
@@ -802,8 +807,9 @@ extern f32 g_unk009ca98c;
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 // GLOBAL: LEGOBATMAN 0x00ab0898
 extern i32 SuperStory;
+struct SC_LEVELSAVE;
 // GLOBAL: LEGOBATMAN 0x00aca8fc
-extern PICKUPLEVELLIST_s *g_unk00aca8fc;
+extern SC_LEVELSAVE *g_unk00aca8fc;
 // GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
@@ -890,10 +896,13 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
       if (value27 != -1 && pickup->type_index == value27) {
         if (SuperStory != 0) {
           pickup->state |= 0x40;
-        } else if (g_unk00aca8fc != NULL) {
-          for (i32 j = 0; j < g_unk00aca8fc[world->level_idx].count; j++) {
+        } else if ((PICKUPLEVELLIST_s *)g_unk00aca8fc != NULL) {
+          for (i32 j = 0;
+               j < ((PICKUPLEVELLIST_s *)g_unk00aca8fc)[world->level_idx].count;
+               j++) {
             if (NuStrICmp(pickup->name,
-                          g_unk00aca8fc[world->level_idx].names[j]) == 0) {
+                          ((PICKUPLEVELLIST_s *)g_unk00aca8fc)[world->level_idx]
+                              .names[j]) == 0) {
               pickup->state |= 0x40;
               break;
             }

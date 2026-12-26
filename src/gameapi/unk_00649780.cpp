@@ -423,7 +423,7 @@ extern numtx_s numtx_identity;
 // GLOBAL: LEGOBATMAN 0x00961a88
 extern i16 g_unk00961a88;
 // GLOBAL: LEGOBATMAN 0x009618d0
-extern i16 LEGOACT_FALL;
+extern i16 g_unk009618d0;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void MtxCalcCheapFaceY(f32 *m, f32 *pos);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
@@ -475,7 +475,7 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
              (g_unk009604f0 != -1 && o->b9db == g_unk009604f0) ||
              (g_unk009604f4 != -1 && o->b9db == g_unk009604f4)) &&
             (g_unk00961a88 == -1 || o->s9d0 != g_unk00961a88) &&
-            (LEGOACT_FALL == -1 || o->s9d0 != LEGOACT_FALL) &&
+            (g_unk009618d0 == -1 || o->s9d0 != g_unk009618d0) &&
             o->rope == rope) {
           pos[n] = (o->cdata->character->flags13c & 0x80000) || o->rope->steep
                        ? &o->lower_position
@@ -1107,14 +1107,14 @@ void FUN_0064b630(char *o, i32 jump) {
   if ((*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f730) &&
       !((i8) * (u8 *)(o + 0x9db) == g_unk009604ec &&
         ((g_unk00961a88 != -1 && *(i16 *)(o + 0x9d0) == g_unk00961a88) ||
-         (LEGOACT_FALL != -1 && *(i16 *)(o + 0x9d0) == LEGOACT_FALL)))) {
+         (g_unk009618d0 != -1 && *(i16 *)(o + 0x9d0) == g_unk009618d0)))) {
     TightRope_Release((GameObject_s *)o);
     *(u32 *)(o + 0x1310) |= 0x1000000;
     *(u8 *)(o + 0x9db) = 0xff;
     GameCam_Blend(0, 0.5f, 0.0f, 1);
   } else if ((i8) * (u8 *)(o + 0x9db) == g_unk009604ec) {
     if ((g_unk00961a88 != -1 && *(i16 *)(o + 0x9d0) == g_unk00961a88) ||
-        (LEGOACT_FALL != -1 && *(i16 *)(o + 0x9d0) == LEGOACT_FALL)) {
+        (g_unk009618d0 != -1 && *(i16 *)(o + 0x9d0) == g_unk009618d0)) {
       TIGHTROPE *rope = *(TIGHTROPE **)(o + 0x9bc);
       *(f32 *)(o + 0x98c) = FRAMETIME + *(f32 *)(o + 0x98c);
       if (*(f32 *)(o + 0x6c) <= 0.0f) {
@@ -1123,7 +1123,7 @@ void FUN_0064b630(char *o, i32 jump) {
         } else if (*(u8 *)(o + 0x24d) != 0) {
           TightRope_Release((GameObject_s *)o);
           *(u32 *)(o + 0x1310) |= 0x2000;
-          if (!(LEGOACT_FALL != -1 && *(i16 *)(o + 0x9d0) == LEGOACT_FALL) ||
+          if (!(g_unk009618d0 != -1 && *(i16 *)(o + 0x9d0) == g_unk009618d0) ||
               FUN_005cfe60(o, -1) == 0)
             FUN_005cfdc0(o);
           *(u32 *)(o + 0x1310) &= 0xffffdfff;
@@ -1239,7 +1239,7 @@ i32 FUN_0064bfd0(char *o) {
       (f32)((f32)((f32)((f32)(0.5 - d) * 2.0f) * (f64)0.1f) *
             (f32)(*(TIGHTROPE **)(o + 0x9bc))->users);
   if ((g_unk00961a88 != -1 && *(i16 *)(o + 0x9d0) == g_unk00961a88) ||
-      (LEGOACT_FALL != -1 && *(i16 *)(o + 0x9d0) == LEGOACT_FALL)) {
+      (g_unk009618d0 != -1 && *(i16 *)(o + 0x9d0) == g_unk009618d0)) {
     return 0;
   }
   return 1;

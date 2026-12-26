@@ -26,6 +26,7 @@ typedef struct shader_uniform_record_s { // size 0x5c
 #endif
 } ShaderUniformRecord;
 
+// GLOBAL: LEGOBATMAN 0x0099af10
 extern ShaderUniformRecord ShaderUniformRecords[118];
 
 // name is a pairing hint (saga-pc-guess): verify

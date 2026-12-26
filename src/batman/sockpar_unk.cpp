@@ -58,7 +58,9 @@ struct SockOwnerView {
   char pad0[0x29cc];
   SockSlotView **slots;
 };
-extern i32 player2;
+struct GameObject_s;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
 
 static void SockSlotApply(SockSlotView *e) {
   if (e->bits & 1) {

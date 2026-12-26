@@ -54,7 +54,9 @@ struct Unk005f78a0PartType_s {
   i8 flag;
   u8 pad[0x198 - 0xb1];
 };
-extern Unk005f78a0PartType_s part_types[128];
+struct PARTTYPE_s;
+// GLOBAL: LEGOBATMAN 0x00a295b0
+extern PARTTYPE_s part_types[128];
 i32 PARTLookupTypePageOnly(char *name, i32 page);
 
 // FUNCTION: LEGOBATMAN 0x005f78a0
@@ -85,8 +87,9 @@ PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
       }
       for (type = 0; i < system->capacity && type < 128; ++type) {
         system->entries[i].id = -1;
-        if (part_types[type].flag > 0) {
-          NuStrCpy(system->entries[i].name, part_types[type].name);
+        if (((Unk005f78a0PartType_s *)part_types)[type].flag > 0) {
+          NuStrCpy(system->entries[i].name,
+                   ((Unk005f78a0PartType_s *)part_types)[type].name);
           system->entries[i].id =
               PARTLookupTypePageOnly(system->entries[i].name, page);
           ++i;

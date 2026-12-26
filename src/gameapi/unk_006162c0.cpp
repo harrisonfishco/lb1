@@ -17,7 +17,9 @@ void Unk_InlineUser_006162c0(f32 *v, f32 a, i32 i) {
 }
 
 #include <string.h>
-extern char g_unk00acb130[0x540];
+struct MINICAM;
+// GLOBAL: LEGOBATMAN 0x00acb130
+extern MINICAM MiniCam;
 
 // FUNCTION: LEGOBATMAN 0x00616390
-void FUN_00616390(void) { memset(g_unk00acb130, 0, 0x540); }
+void FUN_00616390(void) { memset(((char *)&MiniCam), 0, 0x540); }

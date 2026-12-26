@@ -92,7 +92,9 @@ struct Colour006567d0 {
 struct NUMTL_P;
 extern "C" NUMTL_P *NuMtlCreate(int n);
 extern "C" void NuMtlUpdate(NUMTL_P *mtl);
-extern char *g_defaultMtl29edb64;
+struct InitMtl;
+// GLOBAL: LEGOBATMAN 0x029edb64
+extern InitMtl *g_defaultMtl29edb64;
 
 struct NUMTL_P {
   char pad0[0x40];
@@ -135,8 +137,8 @@ void Lightning006567d0::Init() {
   white.g = 0.25f;
   m3dc = NuMtlCreate(1);
   m3e0 = NuMtlCreate(1);
-  NuMemCpy((char *)m3dc + 0x40, g_defaultMtl29edb64 + 0x40, 8);
-  NuMemCpy((char *)m3e0 + 0x40, g_defaultMtl29edb64 + 0x40, 8);
+  NuMemCpy((char *)m3dc + 0x40, (char *)g_defaultMtl29edb64 + 0x40, 8);
+  NuMemCpy((char *)m3e0 + 0x40, (char *)g_defaultMtl29edb64 + 0x40, 8);
   m3dc->flags = (m3dc->flags & 0xfffffff2) | 2;
   m3dc->f70 = 0.0f;
   m3dc->col = white;

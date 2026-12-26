@@ -1456,12 +1456,13 @@ i32 SockParCamCutPlayerReset(NUFPAR *parser, void *) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad39dc
-extern void (*g_unk00ad39dc)(NUFPAR *parser, SOCK *sock);
+extern void *g_unk00ad39dc;
 
 // FUNCTION: LEGOBATMAN 0x00680bc0
 void Unk_00680bc0(NUFPAR *parser, void *) {
-  if (g_unk00ad39dc) {
-    g_unk00ad39dc(parser, sockpar_sock);
+  if ((*(void (*(*))(NUFPAR *parser, SOCK *sock))&g_unk00ad39dc)) {
+    (*(void (*(*))(NUFPAR *parser, SOCK *sock))&g_unk00ad39dc)(parser,
+                                                               sockpar_sock);
   }
 }
 

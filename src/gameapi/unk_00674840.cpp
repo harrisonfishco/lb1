@@ -13,14 +13,16 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00674840(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-extern char *g_unk00936e80[6][2];
+struct Trailer004b01d0;
+extern Trailer004b01d0 g_unk00936e80[];
 
 // FUNCTION: LEGOBATMAN 0x00674860
 i32 FUN_00674860(const char *name) {
   if (name == 0)
     return -1;
   for (i32 i = 0; i < 6; i++) {
-    if (g_unk00936e80[i][0] != 0 && NuStrICmp(g_unk00936e80[i][0], name) == 0)
+    if (((char *(*)[2])g_unk00936e80)[i][0] != 0 &&
+        NuStrICmp(((char *(*)[2])g_unk00936e80)[i][0], name) == 0)
       return i;
   }
   return -1;
@@ -75,8 +77,9 @@ struct GameThings004afd60 {
   virtual void f7();
   virtual void ProcessThings(void *p);
 };
+struct SfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
-extern GameThings004afd60 *g_unk00ad2a50;
+extern SfxThingManager *g_sfxThingManager;
 
 // FUNCTION: LEGOBATMAN 0x00674960
 i32 FUN_00674960(void) {
@@ -95,7 +98,7 @@ i32 FUN_00674960(void) {
   frame.paused = Paused;
   frame.pads = pads;
   frame.controller_count = 2;
-  g_unk00ad2a50->ProcessThings(&frame);
+  ((GameThings004afd60 *)g_sfxThingManager)->ProcessThings(&frame);
   g_unk00ad2a40 = g_unk00ad2a4c + g_unk00ad2a40;
   return skipped;
 }

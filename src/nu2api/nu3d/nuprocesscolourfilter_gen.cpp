@@ -36,11 +36,11 @@ extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 
 // GLOBAL: LEGOBATMAN 0x009d0fbc
-extern UnkGraphicsRenderTexture *g_unk009d0fbc;
+extern PCEffectTexView *g_unk009d0fbc;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x00b09808
-extern i32 g_unk00b09808[][2];
+extern i32 PCDeviceSamplerInvalidation[][2];
 
 // Stand-in for 0x006fe540 (lives in numainfilter_gen_unk.cpp): gives render
 // its register convention.
@@ -66,8 +66,8 @@ static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture,
                                             u32 stage) {
   if (texture != 0) {
     u32 *s = PCGraphicsEffectTextureSampler(texture);
-    if (g_unk00b09808[stage][0] != (i32)s[0] ||
-        g_unk00b09808[stage][1] != (i32)s[1]) {
+    if (PCDeviceSamplerInvalidation[stage][0] != (i32)s[0] ||
+        PCDeviceSamplerInvalidation[stage][1] != (i32)s[1]) {
       PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
     }
   }
@@ -215,7 +215,7 @@ void NuProcessColourFilterGen::destroyTextureResources() {}
 
 // FUNCTION: LEGOBATMAN 0x00702000
 void NuProcessColourFilterGen::render() {
-  UnkGraphicsRenderTexture *scene = g_unk009d0fbc;
+  UnkGraphicsRenderTexture *scene = (UnkGraphicsRenderTexture *)g_unk009d0fbc;
   i32 mode = g_unk029dcc24;
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);

@@ -13,13 +13,14 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_0060d0d0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+struct nufpcomjmp_s;
 // GLOBAL: LEGOBATMAN 0x00aca8cc
-extern i32 g_unk_00aca8cc;
+extern nufpcomjmp_s *g_unk00aca8cc;
 // GLOBAL: LEGOBATMAN 0x00aca8d0
 i32 g_unk_00aca8d0;
 // FUNCTION: LEGOBATMAN 0x0060d0f0
 void Unk_SetPair_0060d0f0(i32 a, i32 b) {
-  g_unk_00aca8cc = a;
+  (*(i32 *)&g_unk00aca8cc) = a;
   g_unk_00aca8d0 = b;
 }
 

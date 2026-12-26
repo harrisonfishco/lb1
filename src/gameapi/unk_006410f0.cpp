@@ -26,8 +26,9 @@ struct Item {
   char pad4c[4];
 };
 
+struct SuitRouteList;
 // GLOBAL: LEGOBATMAN 0x00965a14
-extern ItemTable *g_itemTable;
+extern SuitRouteList *g_itemTable;
 // GLOBAL: LEGOBATMAN 0x00aca450
 extern u32 g_itemMask;
 
@@ -36,25 +37,27 @@ extern i32 CharIDFromName(char *name);
 // FUNCTION: LEGOBATMAN 0x00641110
 void Unk_InitItemTable(char *items, i32 count) {
   if (items != 0 && count >= 1) {
-    g_itemTable->items = items;
-    g_itemTable->count = count;
-    if (g_itemTable->count > 0x20) {
-      g_itemTable->count = 0x20;
+    ((ItemTable *)g_itemTable)->items = items;
+    ((ItemTable *)g_itemTable)->count = count;
+    if (((ItemTable *)g_itemTable)->count > 0x20) {
+      ((ItemTable *)g_itemTable)->count = 0x20;
     }
-    for (i32 i = 0; i < g_itemTable->count; i++) {
-      char *it = g_itemTable->items + i * 0x50;
-      *(u8 *)(g_itemTable->items + i * 0x50 + 0x4c) = (u8)i;
-      *(i16 *)(g_itemTable->items + i * 0x50 + 0x48) =
-          (i16)CharIDFromName(*(char **)(g_itemTable->items + i * 0x50));
-      *(i16 *)(g_itemTable->items + i * 0x50 + 0x4a) =
-          (i16)CharIDFromName(*(char **)(g_itemTable->items + i * 0x50 + 4));
+    for (i32 i = 0; i < ((ItemTable *)g_itemTable)->count; i++) {
+      char *it = ((ItemTable *)g_itemTable)->items + i * 0x50;
+      *(u8 *)(((ItemTable *)g_itemTable)->items + i * 0x50 + 0x4c) = (u8)i;
+      *(i16 *)(((ItemTable *)g_itemTable)->items + i * 0x50 + 0x48) =
+          (i16)CharIDFromName(
+              *(char **)(((ItemTable *)g_itemTable)->items + i * 0x50));
+      *(i16 *)(((ItemTable *)g_itemTable)->items + i * 0x50 + 0x4a) =
+          (i16)CharIDFromName(
+              *(char **)(((ItemTable *)g_itemTable)->items + i * 0x50 + 4));
     }
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006411c0
 i32 Unk_FindItemIndex(char *item) {
-  ItemTable *t = g_itemTable;
+  ItemTable *t = (ItemTable *)g_itemTable;
   i32 count = t->count;
   i32 i = 0;
   char *p;
@@ -72,7 +75,7 @@ i32 Unk_FindItemIndex(char *item) {
 
 // FUNCTION: LEGOBATMAN 0x006411f0
 char *Unk_FindItemByByte19(char key) {
-  ItemTable *t = g_itemTable;
+  ItemTable *t = (ItemTable *)g_itemTable;
   i32 count = t->count;
   i32 i = 0;
   char *p;
@@ -91,11 +94,12 @@ char *Unk_FindItemByByte19(char key) {
 
 // FUNCTION: LEGOBATMAN 0x00641230
 char *Unk_FindItemByIdsMask(i32 id, u32 mask) {
-  ItemTable *t = g_itemTable;
+  ItemTable *t = (ItemTable *)g_itemTable;
   for (i32 i = 0; i < t->count; i++) {
     Item *p;
     if (id == -1 || (p = &((Item *)t->items)[i])->id0 == id || p->id1 == id) {
-      if ((((Item *)g_itemTable->items)[i].flags & mask) == mask) {
+      if ((((Item *)((ItemTable *)g_itemTable)->items)[i].flags & mask) ==
+          mask) {
         return (char *)&((Item *)t->items)[i];
       }
     }
@@ -105,7 +109,7 @@ char *Unk_FindItemByIdsMask(i32 id, u32 mask) {
 
 // FUNCTION: LEGOBATMAN 0x006412a0
 char *Unk_FindItemByIds(i32 id) {
-  ItemTable *t = g_itemTable;
+  ItemTable *t = (ItemTable *)g_itemTable;
   i32 i;
   i32 count = t->count;
   char *items;
@@ -147,14 +151,15 @@ extern u32 *g_unk00ad0c10;
 // FUNCTION: LEGOBATMAN 0x00641360
 char *Suits_CollectedFlags(u32 mask) {
   i32 i = 0;
-  i32 count = g_itemTable->count;
+  i32 count = ((ItemTable *)g_itemTable)->count;
   if (count > 0) {
     u32 bits = *g_unk00ad0c10;
     i32 off = 0;
     do {
       if ((bits & (1 << i)) &&
-          (mask & *(u32 *)(g_itemTable->items + off + 0x14)) == mask)
-        return g_itemTable->items + i * 0x50;
+          (mask & *(u32 *)(((ItemTable *)g_itemTable)->items + off + 0x14)) ==
+              mask)
+        return ((ItemTable *)g_itemTable)->items + i * 0x50;
       i++;
       off += 0x50;
     } while (i < count);
@@ -164,13 +169,13 @@ char *Suits_CollectedFlags(u32 mask) {
 
 // FUNCTION: LEGOBATMAN 0x006413c0
 char *Unk_NextItem(char *obj) {
-  return g_itemTable->items +
-         ((*(u8 *)(obj + 0x4c) + 1) % g_itemTable->count) * 0x50;
+  return ((ItemTable *)g_itemTable)->items +
+         ((*(u8 *)(obj + 0x4c) + 1) % ((ItemTable *)g_itemTable)->count) * 0x50;
 }
 
 // FUNCTION: LEGOBATMAN 0x006413e0
 char *Unk_FindItemByIdReverse(i32 id, i32 useMask) {
-  ItemTable *t = g_itemTable;
+  ItemTable *t = (ItemTable *)g_itemTable;
   i32 i = t->count - 1;
   if (i >= 0) {
     i32 off = i * 0x50;
@@ -299,7 +304,7 @@ extern i32 g_unk00960e68;
 // GLOBAL: LEGOBATMAN 0x00960dbc
 extern i32 g_unk00960dbc;
 // GLOBAL: LEGOBATMAN 0x00936438
-extern u16 g_unk00936438;
+extern i16 g_unk00936438;
 
 // FUNCTION: LEGOBATMAN 0x00641560
 i32 FUN_00641560(i16 *id) {
@@ -336,7 +341,7 @@ i32 FUN_00641560(i16 *id) {
           Unk641500Player *p = (Unk641500Player *)Player[j];
           if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 &&
               (p->flags & 0x80)) {
-            if ((*id == g_unk00960ecc && p->s15b0 == g_unk00936438) ||
+            if ((*id == g_unk00960ecc && p->s15b0 == (u16)g_unk00936438) ||
                 (*id == g_unk00960e68 && p->inner != 0 &&
                  (p->inner->mask & 4))) {
               if (NuVecDistSqr((nuvec_s *)g->pos, (nuvec_s *)p->pos, 0) <

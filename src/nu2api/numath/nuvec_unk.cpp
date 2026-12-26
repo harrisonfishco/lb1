@@ -77,7 +77,8 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
   return a / b;
 }
 
-extern struct numtx_s vumtx_identity;
+// GLOBAL: LEGOBATMAN 0x00969630
+extern "C" struct numtx_s vumtx_identity;
 
 struct NuVec4Sse {
   __m128 v;

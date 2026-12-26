@@ -108,7 +108,7 @@ extern PCEffectTexView *g_unk009d0fbc;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x00b09808
-extern u32 g_unk00b09808[][2];
+extern i32 PCDeviceSamplerInvalidation[][2];
 extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 
@@ -139,7 +139,8 @@ static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
   if (texture != 0) {
     u32 *t =
         PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)texture);
-    if (g_unk00b09808[stage][0] != t[0] || g_unk00b09808[stage][1] != t[1]) {
+    if (PCDeviceSamplerInvalidation[stage][0] != t[0] ||
+        PCDeviceSamplerInvalidation[stage][1] != t[1]) {
       PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler((
                                            UnkGraphicsRenderTexture *)texture));
     }

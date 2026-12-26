@@ -61,14 +61,14 @@ i32 NuRainWob;
 // GLOBAL: LEGOBATMAN 0x00ad39b0
 f32 NuRainFall;
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern "C" NUCAMERA CameraMtx;
+extern NUCAMERA global_camera;
 
 // from saga-pc nu2api/nurain.c
 // FUNCTION: LEGOBATMAN 0x0067d3c0
 void NuRainProcess(i32 paused) {
   NuTimeBarSlotBegin(0, 3, (i32) "cre");
   if (NuRainOldCameraMtx.m00 == 123456.0) {
-    NuRainOldCameraMtx = CameraMtx.mtx;
+    NuRainOldCameraMtx = global_camera.mtx;
   }
   if (testrain != 0) {
     if (NuRainKey == -1) {
@@ -106,15 +106,15 @@ void NuRainProcess(i32 paused) {
           debkeydata[NuRainKey].allocated_chunk_count) {
         DebReAlloc2(&debkeydata[NuRainKey]);
       }
-      if (NuFabs(CameraMtx.mtx.m30 - NuRainOldCameraMtx.m30) > 1.0f ||
-          NuFabs(CameraMtx.mtx.m31 - NuRainOldCameraMtx.m31) > 1.0f ||
-          NuFabs(CameraMtx.mtx.m32 - NuRainOldCameraMtx.m32) > 1.0f) {
+      if (NuFabs(global_camera.mtx.m30 - NuRainOldCameraMtx.m30) > 1.0f ||
+          NuFabs(global_camera.mtx.m31 - NuRainOldCameraMtx.m31) > 1.0f ||
+          NuFabs(global_camera.mtx.m32 - NuRainOldCameraMtx.m32) > 1.0f) {
         NUVEC delta;
-        delta.x = CameraMtx.mtx.m30 + CameraMtx.mtx.m20 * 3.5 -
+        delta.x = global_camera.mtx.m30 + global_camera.mtx.m20 * 3.5 -
                   NuRainOldCameraMtx.m30 - NuRainOldCameraMtx.m20 * 3.5;
-        delta.y = CameraMtx.mtx.m31 + CameraMtx.mtx.m21 * 3.5 -
+        delta.y = global_camera.mtx.m31 + global_camera.mtx.m21 * 3.5 -
                   NuRainOldCameraMtx.m31 - NuRainOldCameraMtx.m21 * 3.5;
-        delta.z = CameraMtx.mtx.m32 + CameraMtx.mtx.m22 * 3.5 -
+        delta.z = global_camera.mtx.m32 + global_camera.mtx.m22 * 3.5 -
                   NuRainOldCameraMtx.m32 - NuRainOldCameraMtx.m22 * 3.5;
         for (i = 0; i < debkeydata[NuRainKey].allocated_chunk_count * 32; i++) {
           DEBRISPARTICLE *particle =
@@ -123,9 +123,9 @@ void NuRainProcess(i32 paused) {
           particle->position.y += delta.y;
           particle->position.z += delta.z;
         }
-        NuRainOldCameraMtx.m30 = CameraMtx.mtx.m30;
-        NuRainOldCameraMtx.m31 = CameraMtx.mtx.m31;
-        NuRainOldCameraMtx.m32 = CameraMtx.mtx.m32;
+        NuRainOldCameraMtx.m30 = global_camera.mtx.m30;
+        NuRainOldCameraMtx.m31 = global_camera.mtx.m31;
+        NuRainOldCameraMtx.m32 = global_camera.mtx.m32;
       }
       if (debkeydata[NuRainKey].allocated_chunk_count > 0 && paused == 0) {
         if (NuRainFall < 0.25f) {
@@ -138,8 +138,10 @@ void NuRainProcess(i32 paused) {
         }
         NuRainWob += 0x2db;
         NuRainTwist += 0x377;
-        NuRainPitch = 0x4000 - NuAtan2D(CameraMtx.mtx.m11, CameraMtx.mtx.m21);
-        NuRainYaw = NuAtan2D(-CameraMtx.mtx.m20, -CameraMtx.mtx.m22) - 0x8000;
+        NuRainPitch =
+            0x4000 - NuAtan2D(global_camera.mtx.m11, global_camera.mtx.m21);
+        NuRainYaw =
+            NuAtan2D(-global_camera.mtx.m20, -global_camera.mtx.m22) - 0x8000;
         NuRainTilt = NuRainPitch * 15 / 8;
         if (NuRainTilt > 0x4000) {
           NuRainTilt = 0x4000;
@@ -176,29 +178,31 @@ void NuRainProcess(i32 paused) {
           particle->momentum.z =
               qrand() / 131070.0 + NuCosApprox(NuRainPitch) * 3.0 - 0.25;
           particle->position.x =
-              CameraMtx.mtx.m30 + distance * NuSinApprox(NuRainYaw + angle) -
+              global_camera.mtx.m30 +
+              distance * NuSinApprox(NuRainYaw + angle) -
               NuSinApprox(NuRainYaw) * 2.0 *
                   (NuCosApprox(NuRainTilt) * 0.75 + 0.25) +
               height * particle->momentum.x / particle->momentum.y;
-          particle->position.y = CameraMtx.mtx.m31 + height;
+          particle->position.y = global_camera.mtx.m31 + height;
           particle->position.z =
-              CameraMtx.mtx.m32 + distance * NuCosApprox(NuRainYaw + angle) -
+              global_camera.mtx.m32 +
+              distance * NuCosApprox(NuRainYaw + angle) -
               NuCosApprox(NuRainYaw) * 2.0 *
                   (NuCosApprox(NuRainTilt) * 0.75 + 0.25) +
               height * particle->momentum.z / particle->momentum.y;
           particle->momentum.x +=
-              (CameraMtx.mtx.m30 - NuRainOldCameraMtx.m30) * 60.0;
+              (global_camera.mtx.m30 - NuRainOldCameraMtx.m30) * 60.0;
           particle->momentum.y +=
-              (CameraMtx.mtx.m31 - NuRainOldCameraMtx.m31) * 60.0;
+              (global_camera.mtx.m31 - NuRainOldCameraMtx.m31) * 60.0;
           particle->momentum.z +=
-              (CameraMtx.mtx.m32 - NuRainOldCameraMtx.m32) * 60.0;
+              (global_camera.mtx.m32 - NuRainOldCameraMtx.m32) * 60.0;
           debkeydata[NuRainKey].particle_cursor++;
         }
       }
     }
   }
 done:
-  NuRainOldCameraMtx = CameraMtx.mtx;
+  NuRainOldCameraMtx = global_camera.mtx;
   NuTimeBarSlotEnd(0, 3);
 }
 

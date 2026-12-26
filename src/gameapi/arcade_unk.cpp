@@ -185,8 +185,12 @@ struct ArcPlayer;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 extern ADDGAMEMSG AddGameMsg_Default;
-extern ArcCData *CDataList;
-extern ArcGCData *GCDataList;
+struct CHARACTERDATA;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern CHARACTERDATA *CDataList;
+struct GAMECHARACTERDATA_s;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GAMECHARACTERDATA_s *GCDataList;
 extern WORLDINFO_s *WORLD;
 extern i32 g_unk00ad1168[2];
 extern i32 HubArcadeScore[2];
@@ -273,11 +277,12 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
     return;
   }
   character_id = *(i16 *)((char *)((ArcPlayer *)Player[player_index]) + 0x15b0);
-  icon = CDataList[character_id].icon_model;
+  icon = ((ArcCData *)CDataList)[character_id].icon_model;
   if (icon == -1) {
     return;
   }
-  if (GCDataList[character_id].variant == 0 && icon != g_unk009631b8) {
+  if (((ArcGCData *)GCDataList)[character_id].variant == 0 &&
+      icon != g_unk009631b8) {
     icon++;
   }
   position.x = 0.0f;
@@ -338,7 +343,7 @@ extern signed char g_unk0093f550;
 // GLOBAL: LEGOBATMAN 0x00966914
 static f32 g_unk00966914 = 1.0f;
 
-extern u32 g_unk00aca448[];
+extern i32 g_unk00aca448[2];
 void PlaySfx(char *name, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00648740

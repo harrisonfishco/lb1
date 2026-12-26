@@ -706,14 +706,18 @@ struct Unk005d4220Opts {
   char pad0[0xc];
   u8 fc;
 };
+struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
-extern Unk005d4220Opts *g_unk00ab0578;
+extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00a957fc
 extern char *g_unk00a957fc;
 
 // FUNCTION: LEGOBATMAN 0x005d4220
 void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
-  f32 size = g_unk00ab0578 != 0 && g_unk00ab0578->fc != 0 ? 0.85f : 1.0f;
+  f32 size = (Unk005d4220Opts *)Game_OptionsSave != 0 &&
+                     ((Unk005d4220Opts *)Game_OptionsSave)->fc != 0
+                 ? 0.85f
+                 : 1.0f;
   f32 width = size * 0.25;
   i32 alpha =
       (i32)((NuSinApprox(
@@ -948,7 +952,7 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
-extern void (*g_unk00ab08a0)(DETONATOR_s *det);
+extern void (*g_unk00ab08a0)(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x005d5c70
 void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char) {
@@ -963,8 +967,8 @@ void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char) {
 
     if (clear_char != 0)
       det->character = 0;
-    if (g_unk00ab08a0 != 0)
-      g_unk00ab08a0(det);
+    if ((*(void (*(*))(DETONATOR_s *det))&g_unk00ab08a0) != 0)
+      (*(void (*(*))(DETONATOR_s *det))&g_unk00ab08a0)(det);
     pos = (nuvec_s *)((u8 *)det + 0xc);
     for (i = 0; i < 3; i++) {
       AddGameDebris((APIDEBRISSYS_s *)world->debris, (&Detonator->param_c8)[i],
@@ -1099,8 +1103,9 @@ void InitSplinePosition(SPLINEPOS_s *position, void *spline, f32 start,
                         i32 flags);
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
+struct GravityLevel;
 // GLOBAL: LEGOBATMAN 0x009ca80c
-extern i32 g_unk009ca80c;
+extern GravityLevel *g_unk009ca80c;
 
 struct DetDrawWorld {
   u8 pad0[0x12c];
@@ -1129,7 +1134,7 @@ static void Unk_005d5e80(Unk5d6000Det *d, void *hit) {
     d->spline = (Unk5d6000Spl *)hit;
     FUN_0065f200(hit, (nuvec_s *)d, 0, 0, 0, 0, &d->f58, &dist);
     d->b3 = d->f58 >= 0.5f ? 1 : 0;
-    if (((DetDrawWorld *)WORLD)->f12c == g_unk009ca80c && (d->flags & 8)) {
+    if (((DetDrawWorld *)WORLD)->f12c == (i32)g_unk009ca80c && (d->flags & 8)) {
       d->spline = 0;
       return;
     }
@@ -1973,7 +1978,8 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
           ~(i32) * ((u8 *)det->character + 0x259);
     det->flags &= 0xeb;
     det->spline = 0;
-    if (*(i32 *)((u8 *)world + 0x12c) == g_unk009ca80c && det->character != 0 &&
+    if (*(i32 *)((u8 *)world + 0x12c) == (i32)g_unk009ca80c &&
+        det->character != 0 &&
         (*(u32 *)((u8 *)det->character + 0x1fc) & 0x80) != 0)
       det->flags |= 0x10;
     {

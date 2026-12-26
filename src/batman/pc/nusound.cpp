@@ -29,7 +29,9 @@ int g_unk0094eabc = 2;
 int g_nuSoundUnk009e7b48;
 
 void *g_unk009e6e20;
-extern char g_unk029f3d20[];
+struct NUCAMERA;
+// GLOBAL: LEGOBATMAN 0x029f3d20
+extern NUCAMERA global_camera;
 
 struct UnkNuSoundObjResume {
   void FUN_00539a60();
@@ -120,7 +122,7 @@ void Unk_00533d80(void *mtx) { g_unk009e6e20 = mtx; }
 
 // FUNCTION: LEGOBATMAN 0x00533d90
 void *FUN_00533d90(void) {
-  return g_unk009e6e20 ? g_unk009e6e20 : g_unk029f3d20;
+  return g_unk009e6e20 ? g_unk009e6e20 : ((char *)&global_camera);
 }
 
 struct Unk533e40If {
@@ -276,7 +278,7 @@ struct Unk535df0If;
 extern "C" int __stdcall DirectSoundCreate(void *guid, NuDSound **ds,
                                            void *outer);
 // GLOBAL: LEGOBATMAN 0x00ad31c4
-extern void *g_hwnd_0ad31c4;
+extern HWND g_hwnd;
 // GLOBAL: LEGOBATMAN 0x009e6e1c
 Unk535df0If *g_nuSoundUnk009e6e1c;
 // GLOBAL: LEGOBATMAN 0x008a6ab4
@@ -303,7 +305,7 @@ void Unk533eb0Mgr::FUN_00533eb0(int a, unsigned char b, unsigned char c) {
   int hr = 0;
   hr = DirectSoundCreate(0, &ds, 0);
   if (hr >= 0) {
-    ds->SetCooperativeLevel(g_hwnd_0ad31c4, 2);
+    ds->SetCooperativeLevel(g_hwnd, 2);
     capsSize = 0x60;
     ds->GetCaps(&capsSize);
     ds->GetSpeakerConfig(&speaker);
@@ -868,7 +870,7 @@ extern f32 g_nuSoundFadeStart;
 static int FUN_005349f0(NUVEC *out, NUVEC *v, int n) {
   NUMTX *m = (NUMTX *)g_unk009e6e20;
   if (!m) {
-    m = (NUMTX *)g_unk029f3d20;
+    m = (NUMTX *)((char *)&global_camera);
     g_unk009e6e20 = (void *)m;
   }
   g_unk0094eaa8 =
@@ -1379,7 +1381,7 @@ struct UnkNuSoundMgr2 {
 };
 
 // GLOBAL: LEGOBATMAN 0x009e7bd8
-extern float nusound_special_positions[3];
+extern NUVEC nusound_special_positions[5];
 // GLOBAL: LEGOBATMAN 0x009e7be4
 extern float g_nuSoundUnk009e7be4[9];
 // GLOBAL: LEGOBATMAN 0x009e6df4
@@ -1391,9 +1393,9 @@ void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
   NUVEC local;
   if (((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan) &&
       (pos < g_nuSoundUnk009e7be4 || pos > g_nuSoundUnk009e7be4 + 9 ||
-       pos[0] != nusound_special_positions[0] ||
-       pos[1] != nusound_special_positions[1] ||
-       pos[2] != nusound_special_positions[2])) {
+       pos[0] != ((float *)nusound_special_positions)[0] ||
+       pos[1] != ((float *)nusound_special_positions)[1] ||
+       pos[2] != ((float *)nusound_special_positions)[2])) {
     if (g_nuSoundVolumeScale != 0x4000)
       vol = g_nuSoundVolumeScale * vol >> 15;
     int v = FUN_005349f0(&local, (NUVEC *)pos, vol);
@@ -1445,9 +1447,9 @@ void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
   if (!Unk_00534e00Active(chan))
     return;
   if (pos >= g_nuSoundUnk009e7be4 && pos <= g_nuSoundUnk009e7be4 + 9 &&
-      pos[0] == nusound_special_positions[0] &&
-      pos[1] == nusound_special_positions[1] &&
-      pos[2] == nusound_special_positions[2])
+      pos[0] == ((float *)nusound_special_positions)[0] &&
+      pos[1] == ((float *)nusound_special_positions)[1] &&
+      pos[2] == ((float *)nusound_special_positions)[2])
     return;
   if (g_nuSoundVolumeScale != 0x4000)
     scaled_volume = g_nuSoundVolumeScale * vol >> 15;

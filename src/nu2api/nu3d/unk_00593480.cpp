@@ -22,10 +22,10 @@ struct Unk_005934a0_s {
 void Unk_005934a0_s::Clear() { flag = 0; }
 
 // GLOBAL: LEGOBATMAN 0x02a1790c
-extern void(__stdcall *g_unk02a1790c)(u32); // imported Sleep
+extern void(__stdcall *g_nuSoundSleepFn)(int); // imported Sleep
 
 // FUNCTION: LEGOBATMAN 0x005934b0
-static __declspec(noinline) void Unk_005934b0(u32 ms) { g_unk02a1790c(ms); }
+static __declspec(noinline) void Unk_005934b0(u32 ms) { g_nuSoundSleepFn(ms); }
 
 // Keeps Unk_005934b0 alive and static; no caller of it is known.
 void Unk_InlineUser_005934b0(u32 ms) { Unk_005934b0(ms); }
@@ -164,7 +164,7 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
 // GLOBAL: LEGOBATMAN 0x00a94000
 extern void *g_unk00a94000_mtl;
 // GLOBAL: LEGOBATMAN 0x00adf6fc
-extern i32 g_unk00adf6fc;
+extern volatile i32 g_unk00adf6fc;
 
 static __forceinline void Unk_FmvLockAll(void) {
   if (g_unk0095e610[0] == -1) {

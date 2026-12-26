@@ -96,7 +96,7 @@ void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
 NUMTX VisibilityPrimaryWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern "C" NUCAMERA CameraMtx;
+extern NUCAMERA global_camera;
 
 // GLOBAL: LEGOBATMAN 0x029f2b20
 NUPLANE VisibilityDepthPlane;
@@ -497,14 +497,14 @@ void VisibilityTreeInitialise(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC g_unk029f3d50;
+extern NUVEC FadeCamX;
 
 // FUNCTION: LEGOBATMAN 0x00717d10
 void NuSortByCameraDistance(i32 *index, NUVEC *position, f32 *distances) {
   NUVEC delta;
   f32 distance;
   if (distances[*index] != 0.0f) {
-    NuVecSub(&delta, position, &g_unk029f3d50);
+    NuVecSub(&delta, position, &FadeCamX);
     distance = NuVecMagSqr(&delta);
     while (distances[*index] > distance) {
       ++*index;
@@ -519,10 +519,10 @@ void VisibilityTreePrepare(void) {
             &VisibilityPrimaryPlaneMatrix);
   NuMtxMulH(&VisibilityAlternateWorldMatrix, &vmtx,
             &VisibilityAlternatePlaneMatrix);
-  *(NUVEC *)&VisibilityDepthPlane = *(NUVEC *)&CameraMtx.mtx.m20;
-  distance = CameraMtx.mtx.m30 * CameraMtx.mtx.m20 +
-             CameraMtx.mtx.m21 * CameraMtx.mtx.m31 +
-             CameraMtx.mtx.m22 * CameraMtx.mtx.m32;
+  *(NUVEC *)&VisibilityDepthPlane = *(NUVEC *)&global_camera.mtx.m20;
+  distance = global_camera.mtx.m30 * global_camera.mtx.m20 +
+             global_camera.mtx.m21 * global_camera.mtx.m31 +
+             global_camera.mtx.m22 * global_camera.mtx.m32;
   VisibilityDepthPlane.d = -distance;
   NU_FABS_STORE(VisibilityAbsoluteDepthPlane.a, VisibilityDepthPlane.a);
   NU_FABS_STORE(VisibilityAbsoluteDepthPlane.b, VisibilityDepthPlane.b);
@@ -581,7 +581,7 @@ i32 VisibilityTreeClipNode(NUVEC *center, NUVEC *extent, f32 far_distance,
              center->z * VisibilityDepthPlane.c;
   distance += VisibilityDepthPlane.d;
   far_side = distance - far_distance;
-  near_side = distance - CameraMtx.near_clip;
+  near_side = distance - global_camera.near_clip;
   if (far_side > radius || near_side < -radius) {
     return 0;
   }
@@ -679,7 +679,7 @@ static void VisibilityTreeWalk(i32 root_index, VISIBILITY_INSTANCE_TREE *tree) {
   work[0] = &tree->nodes[tree->root_indices[root_index]];
   far_distance = tree->root_far_distance[root_index];
   if (far_distance == 0.0f) {
-    far_distance = CameraMtx.far_clip;
+    far_distance = global_camera.far_clip;
   }
   do {
     VISIBILITY_TREE_NODE *node = *--cursor;
@@ -764,12 +764,12 @@ void NuVisiInstTree(Unk7183e0Result *result, void *scene) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a7214
-extern i32 PCPortalsEnabled;
+extern i32 g_unk009a7214;
 
 // FUNCTION: LEGOBATMAN 0x00718450
 i32 Unk_00718450(i32 enabled) {
-  i32 previous = PCPortalsEnabled;
-  PCPortalsEnabled = enabled;
+  i32 previous = g_unk009a7214;
+  g_unk009a7214 = enabled;
   return previous;
 }
 
@@ -1237,7 +1237,8 @@ struct NuPortalLocalViewPos {
   f32 pad[12];
   f32 m30, m31, m32;
 };
-extern NuPortalLocalViewPos NuPortalLocalView;
+// GLOBAL: LEGOBATMAN 0x029df930
+extern NUMTX NuPortalLocalView;
 static NUCAMERA *NuPortalCamera = 0;
 void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
@@ -1582,10 +1583,10 @@ i32 NuPortalDebugEnabled;
 void Unk_00719880(i32 value) { NuPortalDebugEnabled = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3ff0
-extern i32 g_unk029f3ff0;
+extern NUVEC *NuPortalOverrideCamera;
 
 // FUNCTION: LEGOBATMAN 0x00719890
-void Unk_00719890(i32 value) { g_unk029f3ff0 = value; }
+void Unk_00719890(i32 value) { (*(i32 *)&NuPortalOverrideCamera) = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3e03
 u8 g_unk029f3e03;
@@ -1799,7 +1800,7 @@ extern "C" void ReadInstAnimBlock(NUFILE file, NUGSCN *scene) {
   }
 }
 
-extern i32 g_unk029f4004;
+extern volatile i32 g_unk029f4004;
 
 // FUNCTION: LEGOBATMAN 0x00719c70
 i32 NuGScnNumSpecials(RiaScene *scene) {
@@ -1979,7 +1980,9 @@ i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object) {
 
 extern i32 vport_inval;
 
-extern NUVPCURRENT vpCurrent;
+struct VpDevViewF;
+// GLOBAL: LEGOBATMAN 0x029e3ae0
+extern VpDevViewF vpCurrent_29e3ae0;
 
 extern i32 g_unk00adf6d0;
 // FUNCTION: LEGOBATMAN 0x0071a010
@@ -2022,7 +2025,7 @@ Unk0071a1c0Node *FUN_0071a030(Unk0071a1c0Node *node, char *mtx, i32 *count,
     NuVecAdd(&centre, &node->min, &node->max);
     NuVecScale(&centre, &centre, 0.5f);
     NuVecAdd(&centre, &centre, (NUVEC *)(mtx + 0x30));
-    f32 len = NuVecDist(&centre, &g_unk029f3d50, 0);
+    f32 len = NuVecDist(&centre, &FadeCamX, 0);
     d = len - node->f1a4 * (f64)3.0f;
     f32 t = d;
     t = t < 0.0f ? 0.0f : t;
@@ -2107,7 +2110,7 @@ void Unk_0071a220(f32 a, f32 b) {
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0071a240
 void NuVpSetCurrentPortal(NUVPCURRENT *viewport) {
-  vpCurrent = *viewport;
+  (*(NUVPCURRENT *)&vpCurrent_29e3ae0) = *viewport;
   vport_inval = 1;
 }
 
@@ -2115,8 +2118,6 @@ struct VpDevViewF {
   i32 x, y, width, height;
   f32 f[12];
 };
-// GLOBAL: LEGOBATMAN 0x029e3ae0
-extern VpDevViewF vpCurrent_29e3ae0;
 
 // FUNCTION: LEGOBATMAN 0x0071a260
 void Unk_0071a260(VpDevViewF *out) { *out = vpCurrent_29e3ae0; }

@@ -110,7 +110,7 @@ typedef struct GIZBUILDITPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x009604c8
 extern i32 g_unk009604c8; // the build-it special move
 // GLOBAL: LEGOBATMAN 0x00abe218
-extern void (*GizBuildIt_FinishFn)(GIZBUILDIT *buildit);
+extern void *GizBuildIt_FinishFn;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -990,8 +990,7 @@ i32 FUN_005cc900(Unk5cc900Obj *obj) {
 void GameAnimSet_DrawReflection(struct GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 NUMTX *matrix);
 // GLOBAL: LEGOBATMAN 0x00abe214
-extern void (*g_unk00abe214)(WORLDINFO_s *world, GIZBUILDIT *buildit,
-                             i32 reflect);
+extern void *g_unk00abe214;
 
 // FUNCTION: LEGOBATMAN 0x005cca60
 void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
@@ -1009,8 +1008,11 @@ void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
       ResetShadowMapRendering();
     else
       EnableShadowMapRendering(0);
-    if (g_unk00abe214 != NULL)
-      g_unk00abe214(world, buildit, buildit->flags76 & 0x100);
+    if ((*(void (*(*))(WORLDINFO_s *world, GIZBUILDIT *buildit,
+                       i32 reflect))&g_unk00abe214) != NULL)
+      (*(void (*(*))(WORLDINFO_s *world, GIZBUILDIT *buildit,
+                     i32 reflect))&g_unk00abe214)(world, buildit,
+                                                  buildit->flags76 & 0x100);
     if (buildit->p18 != NULL) {
       BUILDITANIMSET *set = (BUILDITANIMSET *)buildit->parts;
       if (set == NULL)
@@ -1083,7 +1085,9 @@ struct KPPart {
   char pad0[0x100];
   f32 time_remaining;
 };
-extern KPAddPart Default_ADDPART;
+struct AddPartParams;
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern AddPartParams Default_ADDPART;
 extern nuvec_s v000;
 extern f32 FRAMETIME;
 struct PART_s;
@@ -1108,7 +1112,7 @@ void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
   while (object != NULL) {
     KPPart *part;
     numtx_s matrix;
-    KPAddPart params = Default_ADDPART;
+    KPAddPart params = (*(KPAddPart *)&Default_ADDPART);
     KPAnimData *data = object->data;
     matrix = data->end_mtx;
     params.matrix = &matrix;
@@ -1237,8 +1241,8 @@ void GizBuildIt_Finish(GIZBUILDIT *buildit) {
       GameAnimSet_SetVisibility(buildit->parts, 0);
     buildit->visible = 0;
   }
-  if (GizBuildIt_FinishFn != NULL)
-    GizBuildIt_FinishFn(buildit);
+  if ((*(void (*(*))(GIZBUILDIT *buildit))&GizBuildIt_FinishFn) != NULL)
+    (*(void (*(*))(GIZBUILDIT *buildit))&GizBuildIt_FinishFn)(buildit);
 }
 
 // FUNCTION: LEGOBATMAN 0x005cceb0
@@ -1376,8 +1380,8 @@ void FUN_005cd0b0(GIZBUILDIT *buildit) {
       GameAnimSet_SetVisibility(buildit->parts, 0);
     buildit->visible = 0;
   }
-  if (GizBuildIt_FinishFn != NULL)
-    GizBuildIt_FinishFn(buildit);
+  if ((*(void (*(*))(GIZBUILDIT *buildit))&GizBuildIt_FinishFn) != NULL)
+    (*(void (*(*))(GIZBUILDIT *buildit))&GizBuildIt_FinishFn)(buildit);
 }
 
 // FUNCTION: LEGOBATMAN 0x005cd170
@@ -1547,7 +1551,7 @@ f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
 // GLOBAL: LEGOBATMAN 0x00abe204
 f32 BuilditHopSfxWait;
 // GLOBAL: LEGOBATMAN 0x00abe20c
-extern void (*g_unk00abe20c)(GIZBUILDIT *buildit);
+extern void *g_unk00abe20c;
 
 // A set piece with its running animation (Unk5ccee0Part with the special).
 struct BuildItAnimPiece {
@@ -1714,8 +1718,9 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                   g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                   (nuvec_s *)&data->end_mtx.m30);
             }
-          } else if (g_unk00abe20c != NULL) {
-            g_unk00abe20c(buildit);
+          } else if ((*(void (*(*))(GIZBUILDIT *buildit))&g_unk00abe20c) !=
+                     NULL) {
+            (*(void (*(*))(GIZBUILDIT *buildit))&g_unk00abe20c)(buildit);
           }
         } else {
           BuildItAnimPiece *piece =
@@ -1939,8 +1944,9 @@ struct BuildItMoveBoltSys {
   void (*stop_targeting)(GameObject_s *player, nuvec_s *position,
                          i32 flag); // 0x0c
 };
+struct GizForceBoltSys;
 // GLOBAL: LEGOBATMAN 0x00962094
-extern BuildItMoveBoltSys *BoltSys;
+extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00961944
 extern i16 g_unk00961944; // build animation
 // GLOBAL: LEGOBATMAN 0x00abe210
@@ -1970,8 +1976,8 @@ void BuildIt_MoveCode(GameObject_s *player) {
     return;
   }
   if (player->b9db == g_unk009604c8) {
-    if (BoltSys->stop_targeting != NULL) {
-      BoltSys->stop_targeting(player, &player->v80, 1);
+    if (((BuildItMoveBoltSys *)BoltSys)->stop_targeting != NULL) {
+      ((BuildItMoveBoltSys *)BoltSys)->stop_targeting(player, &player->v80, 1);
     }
     if (player->techno == NULL) {
       return;

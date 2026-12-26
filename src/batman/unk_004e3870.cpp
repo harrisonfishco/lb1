@@ -208,7 +208,7 @@ extern "C" void TerrainForEachSoundId(i32 *list, void (*cb)(i32));
 // GLOBAL: LEGOBATMAN 0x00ac6f48
 extern DETONATORSYS_s *Detonator;
 // GLOBAL: LEGOBATMAN 0x00aca8bc
-extern LEVELDATA_s *g_unk00aca8bc; // the status level
+extern LEVELDATA_s *STATUS_LDATA; // the status level
 // GLOBAL: LEGOBATMAN 0x00aca8c0
 extern LEVELDATA_s *CREDITS_LDATA;
 // GLOBAL: LEGOBATMAN 0x009ca8d8
@@ -225,8 +225,9 @@ extern i32 Arcade;
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
+struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
-extern CHARACTERDATA_s *CDataList;
+extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009363f4
 extern i16 g_unk009363f4;
 // GLOBAL: LEGOBATMAN 0x00936408
@@ -375,7 +376,7 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
     AddLevelSfxFromId(world->current_level->sfx_ambient, sfx_ids, &sfx_count,
                       0x400);
   }
-  if (world->current_level == g_unk00aca8bc ||
+  if (world->current_level == STATUS_LDATA ||
       (world->current_level->flags & 0x400) != 0) {
     AddLevelSfxFromName("Status_GoldBarDec", sfx_ids, &sfx_count, 0x400);
     AddLevelSfxFromName("TrueJedi_NOT", sfx_ids, &sfx_count, 0x400);
@@ -433,7 +434,8 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
     if (apicharsys->playermodelids[character_id] != -1 &&
         (apicharsys->models[apicharsys->playermodelids[character_id]].flags &
          1) != 0) {
-      CHARACTERDATA_s *character = &CDataList[character_id];
+      CHARACTERDATA_s *character =
+          &((CHARACTERDATA_s *)CDataList)[character_id];
       PLAYERCHARACTERCONFIG *config = character->config;
       if ((character->model_flags & 0x2000) != 0) {
         AddSfxIdUnique0059f2d0(0xbc, sfx_ids, &sfx_count, 0x400);

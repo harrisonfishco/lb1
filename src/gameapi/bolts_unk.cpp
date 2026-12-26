@@ -1068,8 +1068,9 @@ struct BTCharData_s {
 
 // GLOBAL: LEGOBATMAN 0x00acb820
 extern i32 CHARCOUNT;
+struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
-extern BTCharData_s *g_unk00acb82c;
+extern GAMECHARACTERDATA_s *GCDataList;
 
 // GLOBAL: LEGOBATMAN 0x00962094
 extern BTSys_s *BoltSys;
@@ -1177,10 +1178,13 @@ void BoltSys_FixUpBoltTypes(BTWorld_s *world) {
     }
   }
   for (i32 i = 0; i < CHARCOUNT; i++) {
-    g_unk00acb82c[i].bolt_type = g_unk00acb82c[i].bolt_type_config;
-    if (world != 0 && g_unk00acb82c[i].bolt_type_config != -1)
-      g_unk00acb82c[i].bolt_type = BoltType_FindIDByName(
-          BoltType_FindByID(g_unk00acb82c[i].bolt_type_config, world)->name,
+    ((BTCharData_s *)GCDataList)[i].bolt_type =
+        ((BTCharData_s *)GCDataList)[i].bolt_type_config;
+    if (world != 0 && ((BTCharData_s *)GCDataList)[i].bolt_type_config != -1)
+      ((BTCharData_s *)GCDataList)[i].bolt_type = BoltType_FindIDByName(
+          BoltType_FindByID(((BTCharData_s *)GCDataList)[i].bolt_type_config,
+                            world)
+              ->name,
           world);
   }
 }
@@ -1190,8 +1194,9 @@ i32 NuFileOpen(char *path, i32 mode);
 void NuFileClose(i32 file);
 void NuFParClose(NUFPAR *parser);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+struct APIDEBRISSYS_s;
 // GLOBAL: LEGOBATMAN 0x00ab057c
-extern i32 g_unk00ab057c;
+extern APIDEBRISSYS_s *perm_debrissys;
 
 // FUNCTION: LEGOBATMAN 0x005e9790
 void BoltSys_Init(char *path, BTSys_s *system, void *buf, void *buf_end) {
@@ -1246,7 +1251,7 @@ void BoltSys_Init(char *path, BTSys_s *system, void *buf, void *buf_end) {
                   }
                 } else if (NuStrICmp(parser->word_buf, "bolttype_start") == 0) {
                   inside = 1;
-                  perm_debris = g_unk00ab057c;
+                  perm_debris = (i32)perm_debrissys;
                   BT_worldinfo = 0;
                   BT_scene = things_scene;
                   BT_bolttype = &BoltSys->types[BoltSys->count];
@@ -1523,8 +1528,9 @@ struct BoltPart_s {
   u8 pad149[0x250 - 0x149];
 };
 
+struct PART_s;
 // GLOBAL: LEGOBATMAN 0x00a361b0
-extern BoltPart_s *Part;
+extern PART_s *Part;
 // GLOBAL: LEGOBATMAN 0x0095e148
 extern i32 MAXPARTS;
 
@@ -1546,7 +1552,7 @@ i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
 // FUNCTION: LEGOBATMAN 0x005e93a0
 BoltPart_s *Bolt_HitParts(BOLT *bolt, NUVEC *points, NUVEC *minimum,
                           NUVEC *maximum, f32 radius, i32 reason) {
-  BoltPart_s *part = Part;
+  BoltPart_s *part = (BoltPart_s *)Part;
   i32 i;
   i32 point;
 
@@ -1601,8 +1607,9 @@ struct BoltTerSurface_s {
   u32 flags; // 0x4
   u32 pad8[5];
 };
+struct TERRSURFACE_s;
 // GLOBAL: LEGOBATMAN 0x009623c8
-extern BoltTerSurface_s TerSurface[32];
+extern TERRSURFACE_s TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x00aa0558
 extern i32 i_temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00ab0568

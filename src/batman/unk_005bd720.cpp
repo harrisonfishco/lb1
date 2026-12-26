@@ -69,7 +69,7 @@ extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x00ab0948
-extern void (*PauseGame_ExtraCodeFn)(void);
+extern void *PauseGame_ExtraCodeFn;
 // GLOBAL: LEGOBATMAN 0x00ab0944
 i32 g_unk00ab0944;
 
@@ -100,8 +100,8 @@ void PauseGame(i32 pad_index) {
       Player[i]->f1400 = 0.0f;
     }
   }
-  if (PauseGame_ExtraCodeFn != NULL)
-    PauseGame_ExtraCodeFn();
+  if ((*(void (*(*))(void))&PauseGame_ExtraCodeFn) != NULL)
+    (*(void (*(*))(void))&PauseGame_ExtraCodeFn)();
   g_unk00ab0944 = 1;
 }
 
@@ -134,14 +134,14 @@ void NetworkSyncPause() {
       Player[i]->f1400 = 0.0f;
     }
   }
-  if (PauseGame_ExtraCodeFn != NULL)
-    PauseGame_ExtraCodeFn();
+  if ((*(void (*(*))(void))&PauseGame_ExtraCodeFn) != NULL)
+    (*(void (*(*))(void))&PauseGame_ExtraCodeFn)();
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
 // GLOBAL: LEGOBATMAN 0x0099e384
-extern i32 GameMenuLevel;
+extern i32 g_unk0099e384;
 // GLOBAL: LEGOBATMAN 0x00ab094c
 void (*ResumeGame_ExtraCodeFn)(void);
 
@@ -156,7 +156,7 @@ void ResumeGame(i32 play_sound) {
   Paused = 0;
   NetPaused = 0;
   NuPause(0);
-  MenuRememberCursor((menu_s *)&GameMenu[GameMenuLevel]);
+  MenuRememberCursor((menu_s *)&GameMenu[g_unk0099e384]);
   MenuReset();
   music_man.SetFader(1.0f, 0.5f);
   music_man.ResumeTrack(0x10);
@@ -321,9 +321,9 @@ extern i32 COMPLETIONPOINTS;
 // GLOBAL: LEGOBATMAN 0x00ab0930
 i32 GOLDBRICKPOINTS;
 // GLOBAL: LEGOBATMAN 0x00ab0960
-extern void (*Game_100PercentFn)(void);
+extern void *Game_100PercentFn;
 // GLOBAL: LEGOBATMAN 0x00ab0964
-extern void (*Game_AllGoldBricksFn)(void);
+extern void *Game_AllGoldBricksFn;
 
 // FUNCTION: LEGOBATMAN 0x005bde60
 void AddToCompletionPoints(u32 points) {
@@ -333,8 +333,8 @@ void AddToCompletionPoints(u32 points) {
     if (Game_CompletionSave->completion_points >= COMPLETIONPOINTS) {
       Game_CompletionSave->completion_points = COMPLETIONPOINTS;
       if ((Game_CompletionSave->flags & 1) == 0) {
-        if (Game_100PercentFn != NULL)
-          Game_100PercentFn();
+        if ((*(void (*(*))(void))&Game_100PercentFn) != NULL)
+          (*(void (*(*))(void))&Game_100PercentFn)();
         Game_CompletionSave->flags |= 1;
       }
     }
@@ -355,8 +355,8 @@ void AddToGoldBricks() {
     Game_CompletionSave->gold_bricks++;
     if (Game_CompletionSave->gold_bricks == GOLDBRICKPOINTS &&
         (Game_CompletionSave->flags & 2) == 0) {
-      if (Game_AllGoldBricksFn != NULL)
-        Game_AllGoldBricksFn();
+      if ((*(void (*(*))(void))&Game_AllGoldBricksFn) != NULL)
+        (*(void (*(*))(void))&Game_AllGoldBricksFn)();
       Game_CompletionSave->flags |= 2;
     }
   }
@@ -563,7 +563,7 @@ i32 g_unk00ab09b4;
 // GLOBAL: LEGOBATMAN 0x0096549c
 extern f32 g_unk0096549c;
 // GLOBAL: LEGOBATMAN 0x0095ed7c
-extern i32 g_unk0095ed7c;
+extern i32 g_unk0095ed7c[];
 // GLOBAL: LEGOBATMAN 0x0095ed80
 extern i32 g_unk0095ed80;
 // GLOBAL: LEGOBATMAN 0x0095ed84
@@ -613,7 +613,7 @@ void Game_Configure(char *file, variptr_u *buf, variptr_u buf_end,
         g_unk0096549c = NuFabs(NuFParGetFloat(parser));
       } else if (NuStrICmp(parser->word_buf, "music") == 0) {
         if (NuFParGetWord(parser) != 0) {
-          g_unk0095ed7c = g_unk0095ed80 =
+          g_unk0095ed7c[0] = g_unk0095ed80 =
               music_man.GetTrackHandle(1, parser->word_buf);
           g_unk0095ed84 = g_unk0095ed88 =
               music_man.GetTrackHandle(2, parser->word_buf);

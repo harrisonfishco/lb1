@@ -138,14 +138,16 @@ struct Unk00637080Obj {
   u32 flags1418;
 };
 
-extern u32 g_unk0096274c[][7];
+struct Unk005c2250TerLayer;
+// GLOBAL: LEGOBATMAN 0x0096274c
+extern Unk005c2250TerLayer TerLayer[];
 
 // FUNCTION: LEGOBATMAN 0x00637080
 static i32 Unk_00637080(Unk00637080Obj *o) {
   if (!(o->flags1418 & 0x100)) {
     u8 b = o->mid54->info24->b232;
     if (b) {
-      u32 m = g_unk0096274c[o->b24f][0];
+      u32 m = ((u32(*)[7])TerLayer)[o->b24f][0];
       if (m & 0x700000) {
         if ((m & 0x100000) && (b & 1)) {
           return 1;
@@ -162,7 +164,9 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
   return 0;
 }
 
-extern u32 ClimbTypes[][7];
+struct ClimbType_s;
+// GLOBAL: LEGOBATMAN 0x009623cc
+extern ClimbType_s ClimbTypes[32];
 extern i32 g_unk00960e34;
 void Hint_SetComplete(i32 id);
 
@@ -180,7 +184,8 @@ i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
         if (o != 0 && Unk_00637080(o)) {
           if (*(i8 *)((char *)o + 0x251) >= 0 &&
               *(i8 *)((char *)o + 0x251) < 0x20 &&
-              (ClimbTypes[*(i8 *)((char *)o + 0x251)][0] & 0x80000)) {
+              (((u32(*)[7])ClimbTypes)[*(i8 *)((char *)o + 0x251)][0] &
+               0x80000)) {
             Hint_SetComplete(g_unk00960e34);
           }
         }

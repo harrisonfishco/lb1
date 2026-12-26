@@ -112,7 +112,8 @@ void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
 void FUN_006eea60(SpEff *);
-extern i32 g_unk_0095dedc;
+// GLOBAL: LEGOBATMAN 0x0095dedc
+extern i32 debrisseed;
 
 #include "../nu2api/numusic/debris_types.h"
 
@@ -141,11 +142,10 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
   key->epoch = time;
   particle->inv = 64.0f / effect->lifetime;
 
-  vector.x = NuFsqrt(NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc));
+  vector.x = NuFsqrt(NuRandFloatSeeded((unsigned int *)&debrisseed));
   vector.y = vector.z = 0.0f;
-  angle_y =
-      (i32)(NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 65536.0f);
-  random = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc);
+  angle_y = (i32)(NuRandFloatSeeded((unsigned int *)&debrisseed) * 65536.0f);
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
   sine = random + random - 1.0f;
   angle_z = (i16)NuASin(sine);
   NuVecRotateZ(&vector, &vector, angle_z);
@@ -160,11 +160,11 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
   particle->position.x = vector.x;
   particle->position.y = vector.y;
   particle->position.z = vector.z;
-  random = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc);
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
   vector.x = (random + random) * effect->mrx - effect->mrx;
-  random = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc);
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
   vector.y = (random + random) * effect->rsx - effect->rsx + effect->mbase;
-  random = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc);
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
   vector.z = (random + random) * effect->rsy - effect->rsy;
   FUN_006928c0(&vector, &vector, &key->emitter);
   particle->momentum.x = vector.x;
@@ -265,27 +265,27 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
 
   NUVEC vector;
-  vector.x = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.x -
              effect->emitter_random_extent.x;
-  vector.y = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.y -
              effect->emitter_random_extent.y;
-  vector.z = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.z -
              effect->emitter_random_extent.z;
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->position.x = vector.x;
   particle->position.y = vector.y;
   particle->position.z = vector.z;
-  vector.x = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->momentum_random_x -
              effect->momentum_random_x;
-  vector.y = (NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.y = (NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                   effect->rotor_speed_x -
               effect->rotor_speed_x) +
              effect->momentum_base;
-  vector.z = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->rotor_speed_y -
              effect->rotor_speed_y;
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
@@ -362,27 +362,27 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->inverse_lifetime = 64.0 / effect_local->particle_lifetime;
 
   NUVEC vector;
-  vector.x = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.x -
              effect->emitter_random_extent.x;
-  vector.y = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.y -
              effect->emitter_random_extent.y;
-  vector.z = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->emitter_random_extent.z -
              effect->emitter_random_extent.z;
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->position.x = vector.x;
   particle->position.y = vector.y;
   particle->position.z = vector.z;
-  vector.x = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->momentum_random_x -
              effect->momentum_random_x;
-  vector.y = (NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.y = (NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                   effect->rotor_speed_x -
               effect->rotor_speed_x) +
              effect->momentum_base;
-  vector.z = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
                  effect->rotor_speed_y -
              effect->rotor_speed_y;
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
@@ -593,8 +593,9 @@ extern i32 numspherecolldata;
 extern i32 numtoruscolldata;
 // GLOBAL: LEGOBATMAN 0x00a29558
 extern i32 edpp_types_used;
+struct DdMaterial;
 // GLOBAL: LEGOBATMAN 0x009f79c0
-extern CopyMtl *DebMat[];
+extern DdMaterial *DebMat[];
 // GLOBAL: LEGOBATMAN 0x009eaeec
 extern i32 freeDmaDebType;
 // GLOBAL: LEGOBATMAN 0x00a28c6c
@@ -755,64 +756,70 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
   numspherecolldata = maxdebkeys;
   numtoruscolldata = maxdebkeys;
   edpp_types_used = 1;
-  DebMat[0] =
+  ((CopyMtl **)DebMat)[0] =
       CreateAlphaBlendTexture(buffer, buffer_end, texture_name, 1, 2, 256, 0);
-  texture_id = DebMat[0]->tex;
-  DebMat[0]->z_mode = 1;
-  DebMat[0]->alpha_test = 1;
-  NuMtlUpdate((numtl_s *)DebMat[0]);
-  DebMat[1] = CreateCopyMat(DebMat[0], 1, 0, 3, 0);
-  DebMat[2] = CreateCopyMat(DebMat[0], 1, 1, 1, 1);
-  DebMat[3] = CreateCopyMat(DebMat[0], 1, 3, 1, 1);
-  DebMat[4] = CreateCopyMatInline(DebMat[0], 0, 1, 1, 1);
-  DebMat[5] = CreateCopyMatInline(DebMat[0], 0, 2, 1, 1);
-  DebMat[6] = CreateCopyMatInline(DebMat[0], 0, 0, 0, 1);
-  DebMat[0]->vertex_format |= 0x100000;
-  DebMat[1]->vertex_format |= 0x100000;
-  DebMat[2]->vertex_format |= 0x100000;
-  DebMat[3]->vertex_format |= 0x100000;
-  DebMat[4]->vertex_format |= 0x100000;
-  DebMat[5]->vertex_format |= 0x100000;
-  DebMat[6]->vertex_format |= 0x100000;
-  DebMat[6]->tex = texture_id;
-  DebMat[5]->tex = texture_id;
-  DebMat[4]->tex = texture_id;
-  DebMat[3]->tex = texture_id;
-  DebMat[2]->tex = texture_id;
-  DebMat[1]->tex = texture_id;
-  DebMat[0]->tex = texture_id;
-  DebMat[7] = NuMtlCreateEx3D(1, 2);
-  DebMat[7]->dx = 1.0f;
-  DebMat[7]->dy = 1.0f;
-  DebMat[7]->dz = 1.0f;
-  DebMat[7]->cull_mode = 2;
-  DebMat[7]->z_mode = 1;
-  DebMat[7]->filter_mode = 0;
-  DebMat[7]->lighting = 2;
-  DebMat[7]->vertex_colour = 1;
-  DebMat[7]->u_address = 1;
-  DebMat[7]->v_address = 1;
-  DebMat[7]->opacity = 0.999f;
-  DebMat[7]->alpha_mode = 1;
-  DebMat[7]->alpha_fail = 1;
-  DebMat[7]->tex = 1;
-  DebMat[7]->prio = 128;
-  DebMat[7]->vertex_format |= 0x100000;
-  DebMat[7]->transform_scale = 0.25f;
-  DebMat[7]->material_kind = 0x97;
-  NuMtlUpdate((numtl_s *)DebMat[7]);
-  DebMat[8] = CreateCopyMatInline(DebMat[0], 0, 6, 0, 1);
-  DebMat[10] = CreateCopyMatInline(DebMat[2], 0, 1, 1, 1);
-  DebMat[11] = CreateCopyMatInline(DebMat[3], 0, 3, 1, 1);
-  DebMat[12] = CreateCopyMat(DebMat[0], 1, 2, 1, 1);
-  DebMat[13] = CreateCopyMat(DebMat[0], 1, 1, 1, 1);
-  DebMat[14] = CreateCopyMat(DebMat[0], 1, 3, 1, 1);
-  DebMat[12]->vertex_format |= 0x100000;
-  DebMat[13]->vertex_format |= 0x100000;
-  DebMat[14]->vertex_format |= 0x100000;
-  DebMat[14]->tex = texture_id;
-  DebMat[13]->tex = texture_id;
-  DebMat[12]->tex = texture_id;
+  texture_id = ((CopyMtl **)DebMat)[0]->tex;
+  ((CopyMtl **)DebMat)[0]->z_mode = 1;
+  ((CopyMtl **)DebMat)[0]->alpha_test = 1;
+  NuMtlUpdate((numtl_s *)((CopyMtl **)DebMat)[0]);
+  ((CopyMtl **)DebMat)[1] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 0, 3, 0);
+  ((CopyMtl **)DebMat)[2] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 1, 1, 1);
+  ((CopyMtl **)DebMat)[3] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 3, 1, 1);
+  ((CopyMtl **)DebMat)[4] =
+      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 1, 1, 1);
+  ((CopyMtl **)DebMat)[5] =
+      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 2, 1, 1);
+  ((CopyMtl **)DebMat)[6] =
+      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 0, 0, 1);
+  ((CopyMtl **)DebMat)[0]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[1]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[2]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[3]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[4]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[5]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[6]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[6]->tex = texture_id;
+  ((CopyMtl **)DebMat)[5]->tex = texture_id;
+  ((CopyMtl **)DebMat)[4]->tex = texture_id;
+  ((CopyMtl **)DebMat)[3]->tex = texture_id;
+  ((CopyMtl **)DebMat)[2]->tex = texture_id;
+  ((CopyMtl **)DebMat)[1]->tex = texture_id;
+  ((CopyMtl **)DebMat)[0]->tex = texture_id;
+  ((CopyMtl **)DebMat)[7] = NuMtlCreateEx3D(1, 2);
+  ((CopyMtl **)DebMat)[7]->dx = 1.0f;
+  ((CopyMtl **)DebMat)[7]->dy = 1.0f;
+  ((CopyMtl **)DebMat)[7]->dz = 1.0f;
+  ((CopyMtl **)DebMat)[7]->cull_mode = 2;
+  ((CopyMtl **)DebMat)[7]->z_mode = 1;
+  ((CopyMtl **)DebMat)[7]->filter_mode = 0;
+  ((CopyMtl **)DebMat)[7]->lighting = 2;
+  ((CopyMtl **)DebMat)[7]->vertex_colour = 1;
+  ((CopyMtl **)DebMat)[7]->u_address = 1;
+  ((CopyMtl **)DebMat)[7]->v_address = 1;
+  ((CopyMtl **)DebMat)[7]->opacity = 0.999f;
+  ((CopyMtl **)DebMat)[7]->alpha_mode = 1;
+  ((CopyMtl **)DebMat)[7]->alpha_fail = 1;
+  ((CopyMtl **)DebMat)[7]->tex = 1;
+  ((CopyMtl **)DebMat)[7]->prio = 128;
+  ((CopyMtl **)DebMat)[7]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[7]->transform_scale = 0.25f;
+  ((CopyMtl **)DebMat)[7]->material_kind = 0x97;
+  NuMtlUpdate((numtl_s *)((CopyMtl **)DebMat)[7]);
+  ((CopyMtl **)DebMat)[8] =
+      CreateCopyMatInline(((CopyMtl **)DebMat)[0], 0, 6, 0, 1);
+  ((CopyMtl **)DebMat)[10] =
+      CreateCopyMatInline(((CopyMtl **)DebMat)[2], 0, 1, 1, 1);
+  ((CopyMtl **)DebMat)[11] =
+      CreateCopyMatInline(((CopyMtl **)DebMat)[3], 0, 3, 1, 1);
+  ((CopyMtl **)DebMat)[12] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 2, 1, 1);
+  ((CopyMtl **)DebMat)[13] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 1, 1, 1);
+  ((CopyMtl **)DebMat)[14] = CreateCopyMat(((CopyMtl **)DebMat)[0], 1, 3, 1, 1);
+  ((CopyMtl **)DebMat)[12]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[13]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[14]->vertex_format |= 0x100000;
+  ((CopyMtl **)DebMat)[14]->tex = texture_id;
+  ((CopyMtl **)DebMat)[13]->tex = texture_id;
+  ((CopyMtl **)DebMat)[12]->tex = texture_id;
   for (i = 0; debtab[i] != NULL; ++i) {
     if (debtab[i]->frame_divisor == 0) {
       debtab[i]->frame_divisor = 1;
@@ -1312,8 +1319,6 @@ void DebrisSetFacing(i32 index, u8 val, i16 rot_x, i16 rot_y) {
   }
 }
 
-extern DEBRIS_INFO *g_debrisInfo_a28cbc;
-
 typedef struct DebScale {
   i32 base_effect_index;   // 0x0
   i32 scaled_effect_index; // 0x4
@@ -1403,7 +1408,7 @@ i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
         for (i = 1; i < debinf_count; ++i) {
           if (debtab[i] == NULL) {
             result = i;
-            debtab[result] = &g_debrisInfo_a28cbc[result];
+            debtab[result] = &effecttypes[result];
             *debtab[result] = *debtab[effect_index];
             debtab[result]->native_data = NULL;
             for (i = 0; i < 8; ++i) {
@@ -1476,7 +1481,7 @@ i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
   for (i = 1; i < debinf_count; ++i) {
     if (debtab[i] == NULL) {
       result = i;
-      debtab[i] = &g_debrisInfo_a28cbc[i];
+      debtab[i] = &effecttypes[i];
       *debtab[i] = *debtab[effect_index];
       debtab[i]->native_data = NULL;
       debtab[i]->particle_keys[0] = -1;
@@ -1543,7 +1548,7 @@ extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[];
 
 #define DEB5_RETURN()                                                          \
   {                                                                            \
-    g_debrisInfo_a28cbc[effect_index].disabled = 0;                            \
+    effecttypes[effect_index].disabled = 0;                                    \
     return;                                                                    \
   }
 
@@ -1863,7 +1868,6 @@ struct DebrisTabEntry {
   char pad0[0x2e];
   i8 particle_type;
 };
-extern DebrisTabEntry **g_unk00a28cb8;
 
 // FUNCTION: LEGOBATMAN 0x0057d4a0
 void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
@@ -1871,10 +1875,10 @@ void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                        NUMTX *emitter_orientation,
                                        NUMTX *particle_orientation) {
   u16 priority;
-  if (effect < 0 || g_unk00a28cb8[effect] == NULL) {
+  if (effect < 0 || debtab[effect] == NULL) {
     return;
   }
-  switch (g_unk00a28cb8[effect]->particle_type) {
+  switch (debtab[effect]->particle_type) {
   case 2:
     priority = 40000;
     break;
@@ -1899,10 +1903,10 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position,
                                      NUMTX *emitter_orientation,
                                      NUMTX *particle_orientation) {
   u16 priority;
-  if (effect < 0 || g_unk00a28cb8[effect] == NULL) {
+  if (effect < 0 || debtab[effect] == NULL) {
     return;
   }
-  switch (g_unk00a28cb8[effect]->particle_type) {
+  switch (debtab[effect]->particle_type) {
   case 2:
     priority = 40000;
     break;
@@ -2103,7 +2107,7 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   DebrisInfoLock(effect_index);
   effect = debtab[effect_index];
   if (effect == NULL) {
-    g_debrisInfo_a28cbc[effect_index].disabled = 0;
+    effecttypes[effect_index].disabled = 0;
     return;
   }
 
@@ -2113,7 +2117,7 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   }
   key_index = *handle;
   if (key_index == -1) {
-    g_debrisInfo_a28cbc[effect_index].disabled = 0;
+    effecttypes[effect_index].disabled = 0;
     return;
   }
 
@@ -2193,7 +2197,7 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
     AddDebrisEffectToStack(debkeydata + key_index);
   }
   debkeydata[key_index].allocation_locked = 0;
-  g_debrisInfo_a28cbc[effect_index].disabled = 0;
+  effecttypes[effect_index].disabled = 0;
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).

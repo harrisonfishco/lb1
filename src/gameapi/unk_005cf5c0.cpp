@@ -638,7 +638,7 @@ i32 FUN_005d0080(char *obj) {
 
 struct GAMECAMERA_s;
 extern f32 FRAMETIME;
-extern i32 g_unk0095f728;
+extern u32 g_unk0095f728;
 i32 CurrentAnim(ANIMPACKET_s *packet);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
@@ -874,13 +874,14 @@ struct Unk005c2250TerLayer {
   u32 pad4[6];
 };
 // GLOBAL: LEGOBATMAN 0x0096274c
-extern Unk005c2250TerLayer g_unk0096274c[];
+extern Unk005c2250TerLayer TerLayer[];
 struct ClimbTypeEnt {
   u32 flags;
   char pad4[0x18];
 };
+struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbTypeEnt ClimbTypes[];
+extern ClimbType_s ClimbTypes[32];
 f32 g_unk00960bc8 = 1.0f;
 f32 g_unk00960bcc = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00961a40
@@ -969,7 +970,7 @@ i32 FUN_005d0ab0(char *obj) {
   }
   if ((*(u8 *)(obj + 0x24d) & 2) && *(i8 *)(obj + 0x251) >= 0 &&
       *(i8 *)(obj + 0x251) < 0x20 &&
-      (ClimbTypes[*(i8 *)(obj + 0x251)].flags & 0x40000)) {
+      (((ClimbTypeEnt *)ClimbTypes)[*(i8 *)(obj + 0x251)].flags & 0x40000)) {
     i32 r;
     if (*(i8 *)(obj + 0x9db) == g && *(f32 *)(obj + 0x978) > 0.0f) {
       r = 1;
@@ -1084,7 +1085,7 @@ extern i16 g_unk009618d0;
 // GLOBAL: LEGOBATMAN 0x00960bd8
 extern i16 (*g_unk00960bd8)(char *);
 // GLOBAL: LEGOBATMAN 0x00abe2e0
-extern void (*g_unk00abe2e0)(char *);
+extern void *g_unk00abe2e0;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 struct SplashObjView;
@@ -1191,7 +1192,7 @@ i32 g_unk00abe2d4;
 // GLOBAL: LEGOBATMAN 0x00abe2d8
 extern i32 (*g_unk00abe2d8)(GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x00abe2dc
-extern void (*g_unk00abe2dc)(GameObject_s *);
+extern void *g_unk00abe2dc;
 // GLOBAL: LEGOBATMAN 0x00abe2e8
 extern i32 (*g_unk00abe2e8)(GameObject_s *, i32);
 // GLOBAL: LEGOBATMAN 0x00abe2ec
@@ -1317,8 +1318,8 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     }
     object->context_timer -= FRAMETIME;
     if (object->context_timer <= 0.0f) {
-      if (g_unk00abe2dc != 0) {
-        g_unk00abe2dc(object);
+      if ((*(void (*(*))(GameObject_s *))&g_unk00abe2dc) != 0) {
+        (*(void (*(*))(GameObject_s *))&g_unk00abe2dc)(object);
       }
       if (object->character_context == g_unk00960520) {
         if (object->landing_followup == 2) {
@@ -1953,7 +1954,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     object->jump_press_timer = 0.0f;
     object->flags_1310 &= ~0x800000;
     if (object->ground_layer >= 0 && object->ground_layer < 0x11 &&
-        (g_unk0096274c[object->ground_layer].flags & 8) != 0 &&
+        (TerLayer[object->ground_layer].flags & 8) != 0 &&
         object->collision_min_y < object->water_height && object->b253 != 0) {
       FUN_00439bf0((SplashObjView *)object,
                    (nuvec_s *)&object->collision_position, 1);
@@ -1990,8 +1991,8 @@ void FUN_005d2c50(char *obj) {
     *(f32 *)(obj + 0x98c) += FRAMETIME;
     if (*(f32 *)(obj + 0x98c) >= *(f32 *)(obj + 0x998)) {
       *(i8 *)(obj + 0x9db) = -1;
-      if (g_unk00abe2e0 != 0)
-        g_unk00abe2e0(obj);
+      if ((*(void (*(*))(char *))&g_unk00abe2e0) != 0)
+        (*(void (*(*))(char *))&g_unk00abe2e0)(obj);
     }
   } else if (*(u8 *)(obj + 0x9d9) == 1) {
     *(f32 *)(obj + 0x98c) += FRAMETIME;

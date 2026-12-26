@@ -58,7 +58,7 @@ void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
 void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
                   nuvec_s *a4, nuvec_s *a5);
 // GLOBAL: LEGOBATMAN 0x029f1b4c
-extern nuvec_s g_unk029f1b4c;
+extern nuvec_s g_credits_v[6];
 // GLOBAL: LEGOBATMAN 0x029f1b58
 extern nuvec_s g_unk029f1b58;
 // GLOBAL: LEGOBATMAN 0x029f1b64
@@ -85,7 +85,7 @@ nuvec_s g_unk029f1bd0;
 // FUNCTION: LEGOBATMAN 0x00588d90
 static void FUN_00588d90(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
                          nuvec_s *q4, nuvec_s *q5) {
-  g_unk029f1b4c = *q0;
+  g_credits_v[0] = *q0;
   g_unk029f1b58 = *q2;
   g_unk029f1b64 = *q4;
   g_unk029f1b70 = *q1;
@@ -673,7 +673,9 @@ void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
 }
 
 struct Unk0079dac0Obj;
-extern Unk0079dac0Obj g_unk009a92f0;
+struct EdRegistry;
+// GLOBAL: LEGOBATMAN 0x009a92f0
+extern EdRegistry theRegistry;
 struct EdRegistry {
   u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
 };
@@ -684,7 +686,7 @@ struct Unk0079df00Table {
 // FUNCTION: LEGOBATMAN 0x00589920
 void __fastcall FUN_00589920(u32 *prev) {
   Unk0079df00Table *table =
-      (Unk0079df00Table *)((EdRegistry *)&g_unk009a92f0)
+      (Unk0079df00Table *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
           ->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
   table->FUN_0079df00(
       new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
@@ -841,7 +843,7 @@ char *Counter0058a240::FindNext(char *prev) {
 struct Unk0079dac0Obj {
   void FUN_0079dac0(void *a, char *b, i32 c, i32 d);
 };
-extern Unk0079dac0Obj g_unk009a92f0;
+
 extern char g_unk0095e41c[];
 extern char g_unk0095e390[];
 
@@ -860,7 +862,7 @@ void Counter0058a390::Flush(i32 pi) {
     i32 *b = (i32 *)(p + 0x5c);
     for (; j < 0x80; j++, b = (i32 *)((char *)b + 0x8c), a += 0x8c) {
       if (*(char *)b != 0) {
-        g_unk009a92f0.FUN_0079dac0(g_unk0095e390, a, 0, 0);
+        (*(Unk0079dac0Obj *)&theRegistry).FUN_0079dac0(g_unk0095e390, a, 0, 0);
         j--;
         b = (i32 *)((char *)b - 0x8c);
         a -= 0x8c;
@@ -991,7 +993,7 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
 // FUNCTION: LEGOBATMAN 0x0058a880
 void __fastcall FUN_0058a880(u32 *prev) {
   Unk0079df00Table *table =
-      (Unk0079df00Table *)((EdRegistry *)&g_unk009a92f0)
+      (Unk0079df00Table *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
           ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
   table->FUN_0079df00(
       new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
@@ -1087,7 +1089,7 @@ void __stdcall FUN_0058af00(i32 pi) {
     i32 *b = (i32 *)(p + 0x4618);
     for (; j < 32; j++, b = (i32 *)((char *)b + 0x4c), a += 0x4c) {
       if (*b != 0) {
-        g_unk009a92f0.FUN_0079dac0(g_unk0095e41c, a, 0, 0);
+        (*(Unk0079dac0Obj *)&theRegistry).FUN_0079dac0(g_unk0095e41c, a, 0, 0);
         j--;
         b = (i32 *)((char *)b - 0x4c);
         a -= 0x4c;
@@ -1556,6 +1558,7 @@ typedef struct RTL_SET { // size 0x4f84
   RTL_FOG_MIGRATION fog[32]; // 0x4604
 } RTL_SET;
 
+// GLOBAL: LEGOBATMAN 0x00a37420
 extern RTL_SET *curr_set;
 
 struct nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer,
@@ -1742,13 +1745,13 @@ struct Unk0058b970Elem {
 struct Unk0058b970Owner {
   char pad[0x4f84];
 };
-extern Unk0058b970Owner *g_unk00a37420;
 
 // FUNCTION: LEGOBATMAN 0x0058b970
 void FUN_0058b970(Unk0058b970Elem *e) {
   *(i32 *)(e->d + 0x14) = 0;
   Unk0058b970Elem *n = e + 1;
-  while (n < (Unk0058b970Elem *)((char *)g_unk00a37420 + 0x4f84)) {
+  while (n <
+         (Unk0058b970Elem *)((char *)(Unk0058b970Owner *)curr_set + 0x4f84)) {
     *e = *n;
     n++;
     e++;
@@ -1991,7 +1994,7 @@ void rtlSaveSet(char *path, RTL_SET *set) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058bf60
-Unk0058b970Owner *Unk_0058bf60(void) { return g_unk00a37420; }
+Unk0058b970Owner *Unk_0058bf60(void) { return (Unk0058b970Owner *)curr_set; }
 
 // FUNCTION: LEGOBATMAN 0x0058bf70
 void rtlResetEx(char *o, i32 flag) {
@@ -2229,7 +2232,6 @@ void NuTimeBarSlotReset(i32 a, i32 b);
 
 static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
-extern "C" i32 dat_029f1b40;
 extern "C" i32 dat_029f1b44;
 extern "C" i32 dat_029f1b48;
 // FUNCTION: LEGOBATMAN 0x0058c440
@@ -2238,7 +2240,7 @@ void FUN_0058c440(char *obj) {
                (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
                (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
   i32 *amb = (i32 *)(obj + 0xf8);
-  dat_029f1b40 = amb[0];
+  (*(i32 *)&PCGlobalLightingState) = amb[0];
   dat_029f1b44 = amb[1];
   dat_029f1b48 = amb[2];
   NuRndrSetAmbientLightPS((NUVEC *)amb);
@@ -2258,8 +2260,9 @@ void FUN_0058c4f0(char *obj) {
   }
 }
 
+#include "../nu2api/nu3d/nucamera.h"
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern "C" NUMTX CameraMtx;
+extern NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00969604
 extern NUVEC g_unk00969604;
 // GLOBAL: LEGOBATMAN 0x00ad3b80
@@ -2325,7 +2328,7 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
                      &lighting_data->direction[slot],
                      lighting_data->directional_lights[slot]->yaw);
         NuVecMtxRotate(&lighting_data->direction[slot],
-                       &lighting_data->direction[slot], &CameraMtx);
+                       &lighting_data->direction[slot], &global_camera.mtx);
         lighting_data->directional_strengths[slot] = 1.0f;
         break;
       }
@@ -3566,7 +3569,8 @@ BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
 // FUNCTION: LEGOBATMAN 0x0058f040
 i32 Unk_0058f040(void) { return 0; }
 
-extern f32 g_unk00969630[16];
+// GLOBAL: LEGOBATMAN 0x00969630
+extern "C" struct numtx_s vumtx_identity;
 
 struct Unk0058f050 {
   f32 m[16];
@@ -3575,10 +3579,14 @@ struct Unk0058f050 {
 };
 
 // FUNCTION: LEGOBATMAN 0x0058f050
-void Unk0058f050::CopyFromGlobal() { NuMtxCopyInline(m, g_unk00969630); }
+void Unk0058f050::CopyFromGlobal() {
+  NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
+}
 
 // FUNCTION: LEGOBATMAN 0x0058f060
-void Unk0058f050::CopyFromGlobal2() { NuMtxCopyInline(m, g_unk00969630); }
+void Unk0058f050::CopyFromGlobal2() {
+  NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
+}
 
 // SYNTHETIC: LEGOBATMAN 0x0058f070 Unk0058f070::`scalar deleting destructor'
 

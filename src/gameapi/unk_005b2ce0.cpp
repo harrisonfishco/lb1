@@ -238,16 +238,17 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world,
                              char *prefix, char *suffix);
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
                               char *name);
-extern void *g_unk00a958ac;
+// GLOBAL: LEGOBATMAN 0x00a958ac
+extern nugscn_s *things_scene;
 
 // FUNCTION: LEGOBATMAN 0x005b30f0
 i32 GizSpinner_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   f32 longest = 0.0f;
   if (world->spinners != NULL) {
-    NuSpecialFind((nugscn_s *)g_unk00a958ac, &thingsSceneBase,
+    NuSpecialFind((nugscn_s *)things_scene, &thingsSceneBase,
                   "Spinner_default_Base", 0);
-    NuSpecialFind((nugscn_s *)g_unk00a958ac, &g_unk00ab05ac,
+    NuSpecialFind((nugscn_s *)things_scene, &g_unk00ab05ac,
                   "Spinner_default_Arm", 0);
     if (world->spinner_count == 0) {
       i32 version = EdFileReadInt();
@@ -275,7 +276,7 @@ i32 GizSpinner_Load(void *world_ptr, void *unused) {
         EdFileRead(special_name, length);
         NuSpecialFind(world->scn140, &special, special_name, 0);
         if (NuSpecialExistsFn(&special) == 0) {
-          NuSpecialFind((nugscn_s *)g_unk00a958ac, &special, special_name, 0);
+          NuSpecialFind((nugscn_s *)things_scene, &special, special_name, 0);
           if (NuSpecialExistsFn(&special) == 0)
             special_missing = 1;
         }
@@ -1695,7 +1696,7 @@ static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
   if (NuSpecialExistsFn(special) != 0) {
     return 1;
   }
-  NuSpecialFind((nugscn_s *)g_unk00a958ac, special, name, 0);
+  NuSpecialFind((nugscn_s *)things_scene, special, name, 0);
   return NuSpecialExistsFn(special) != 0;
 }
 

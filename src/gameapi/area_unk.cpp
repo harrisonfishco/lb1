@@ -167,12 +167,10 @@ i32 ObjHitObj_Flags(GameObject_s *object);
 
 #include <string.h>
 
-extern EXPLOSION Explosions[8];
-
 // from saga-pc legoapi/explosions.cpp
 // FUNCTION: LEGOBATMAN 0x005f6dd0
 void ResetExplosions(void) {
-  memset(Explosions, 0, sizeof(Explosions));
+  memset(Explosion, 0, sizeof(Explosion));
   i_explosion = 0;
 }
 
@@ -538,7 +536,7 @@ struct ExplOwner5f7710 {
 // FUNCTION: LEGOBATMAN 0x005f7710
 void UpdateExplosions(void) {
   i32 i;
-  EXPLOSION *explosion = Explosions;
+  EXPLOSION *explosion = Explosion;
   f32 time;
   for (i = 0; i < 8; ++i, ++explosion) {
     if (explosion->field_0x1c < explosion->field_0x20) {
@@ -986,11 +984,12 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
 // GLOBAL: LEGOBATMAN 0x0095ea64
-extern void *g_unk0095ea64;
+extern i32 MakeLayerList;
+struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
-extern KpPartParams Default_ADDPART;
+extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00ad05d8
-extern u32 ZeroRTL;
+extern char ZeroRTL[];
 extern "C" {
 void SetKillPartMom(nuvec_s *momentum);
 u32 FUN_004269a0(u32 bits, void *obj);
@@ -1025,7 +1024,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
   } else if (excluded != -1) {
     layers &= ~(1u << excluded);
   }
-  g_unk0095ea64 = obj->cd->gc->make_layer_list;
+  (*(void **)&MakeLayerList) = obj->cd->gc->make_layer_list;
   EvalModelAnim(obj->model, obj->packet, &obj->world, joints, 0, 0, 0, layers);
   count = ((i32 (*)(KpModel *, i16 *, u32))obj->cd->gc->make_layer_list)(
       obj->model, render_indices, layers);
@@ -1056,7 +1055,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 6.0;
-          params = Default_ADDPART;
+          params = (*(KpPartParams *)&Default_ADDPART);
           momentum.x += obj->vx * 0.75;
           momentum.y += obj->vy * 0.75;
           momentum.z += obj->vz * 0.75;
@@ -1072,7 +1071,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
-          params = Default_ADDPART;
+          params = (*(KpPartParams *)&Default_ADDPART);
           momentum.x += obj->vx * 0.75;
           momentum.y += obj->vy * 0.75;
           momentum.z += obj->vz * 0.75;
@@ -1087,7 +1086,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
-          params = Default_ADDPART;
+          params = (*(KpPartParams *)&Default_ADDPART);
           momentum.x += obj->vx * 0.75;
           momentum.y += obj->vy * 0.75;
           momentum.z += obj->vz * 0.75;
@@ -1115,7 +1114,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
             momentum.z += NuCosApprox(*angle) * amp;
           }
           NuMtxMul(&matrix, &joints[joint], &obj->world);
-          params = Default_ADDPART;
+          params = (*(KpPartParams *)&Default_ADDPART);
           params.matrix = &matrix;
           params.velocity = &momentum;
           params.f14 = 0.1f;
@@ -1256,8 +1255,9 @@ struct AreaGCDataView {
 extern i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 // GLOBAL: LEGOBATMAN 0x00aca45c
 extern APICHARACTERMODELLIST_s Area_PlayerModelList[];
+struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
-extern AreaGCDataView *GCDataList;
+extern GAMECHARACTERDATA_s *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x005fb300
 static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
@@ -1287,7 +1287,8 @@ static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
           if (*m != -1 && id == *m) {
             sel = v;
           }
-        } else if (GCDataList[id].movement_type == extra->type) {
+        } else if (((AreaGCDataView *)GCDataList)[id].movement_type ==
+                   extra->type) {
           sel = v;
         }
         if (sel != -1 && *count < max) {
@@ -1422,8 +1423,9 @@ LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 i32 CharIDFromName(char *name);
 void *Mission_Active(void *ms);
 
+struct MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
-extern void *MissionSys;
+extern MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00acb7e4
 i32 g_unk00acb7e4;
 // GLOBAL: LEGOBATMAN 0x00a95900
@@ -1476,29 +1478,32 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
     AreaMusic = -1;
   }
 
-  if (Mission_Active(MissionSys) != 0 &&
-      ((AreaMissionSys *)MissionSys)->party_count > 0) {
+  if (Mission_Active((void *)MissionSys) != 0 &&
+      ((AreaMissionSys *)(void *)MissionSys)->party_count > 0) {
     i16 mission_characters[48];
-    NuMemCpy(mission_characters, ((AreaMissionSys *)MissionSys)->party,
-             ((AreaMissionSys *)MissionSys)->party_count * sizeof(i16));
-    const u8 shuffle_count = ((AreaMissionSys *)MissionSys)->party_count;
+    NuMemCpy(mission_characters, ((AreaMissionSys *)(void *)MissionSys)->party,
+             ((AreaMissionSys *)(void *)MissionSys)->party_count * sizeof(i16));
+    const u8 shuffle_count =
+        ((AreaMissionSys *)(void *)MissionSys)->party_count;
     if (shuffle_count > 2) {
       for (index = 0; index < shuffle_count * 3; ++index) {
         const i32 first =
             qrand() /
-            (0xffff / ((AreaMissionSys *)MissionSys)->party_count + 1);
+            (0xffff / ((AreaMissionSys *)(void *)MissionSys)->party_count + 1);
         const i32 second =
             (qrand() /
-                 (0xffff / (((AreaMissionSys *)MissionSys)->party_count - 1) +
+                 (0xffff /
+                      (((AreaMissionSys *)(void *)MissionSys)->party_count -
+                       1) +
                   1) +
              first) %
-            ((AreaMissionSys *)MissionSys)->party_count;
+            ((AreaMissionSys *)(void *)MissionSys)->party_count;
         const i16 held = mission_characters[first];
         mission_characters[first] = mission_characters[second];
         mission_characters[second] = held;
       }
     }
-    for (index = 0; index < ((AreaMissionSys *)MissionSys)->party_count;
+    for (index = 0; index < ((AreaMissionSys *)(void *)MissionSys)->party_count;
          ++index) {
       if (Area_MissionModelCount < 0x30) {
         Area_MissionModelList[Area_MissionModelCount].model_id =
@@ -1515,7 +1520,7 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
     }
     if (Area_MissionModelCount < 0x30) {
       Area_MissionModelList[Area_MissionModelCount].model_id =
-          ((AreaMissionSys *)MissionSys)->mission->find_character;
+          ((AreaMissionSys *)(void *)MissionSys)->mission->find_character;
       Area_MissionModelList[Area_MissionModelCount].load = 1;
       ++Area_MissionModelCount;
     }
@@ -2034,7 +2039,7 @@ struct AreaMenuView5fc600 {
 };
 extern i32 g_unk009629c4;
 extern i32 ChallengeMode;
-extern void *MissionSys;
+
 extern LEVELDATA *LDataList;
 struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 void Mission_Clear(void *ms);
@@ -2060,9 +2065,9 @@ static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
   v->s8 = (i16)(v->f34 + v->sc);
   v->sa = (i16)(v->f38 + v->se);
   if (v->f64 != 0) {
-    if (Mission_Active(MissionSys) != 0) {
+    if (Mission_Active((void *)MissionSys) != 0) {
       g_unk009629c4 = -1;
-      Mission_Clear(MissionSys);
+      Mission_Clear((void *)MissionSys);
     }
     ChallengeMode = 0;
     FUN_0060f100(&LDataList[((AreaEntView5fc4d0 *)ADataList)[id].s60[v->f38]],
@@ -2112,7 +2117,7 @@ struct AreaMark5fc730 {
 // GLOBAL: LEGOBATMAN 0x009630d0
 extern f32 g_unk009630d0;
 // GLOBAL: LEGOBATMAN 0x00ad6974
-extern i32 g_unk00ad6974;
+extern i32 menu_flash;
 // GLOBAL: LEGOBATMAN 0x00ad7314
 extern f32 menu_pulsate;
 // GLOBAL: LEGOBATMAN 0x00ad7351
@@ -2196,7 +2201,7 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
       i32 blue;
       if (menu->selected_column - (i32)menu->first_column == col &&
           menu->selected_row - (i32)menu->first_row == row) {
-        if (g_unk00ad6974 != 0) {
+        if (menu_flash != 0) {
           red = MENUFLASH0R;
           green = MENUFLASH0G;
           blue = MENUFLASH0B;

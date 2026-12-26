@@ -23,7 +23,7 @@
 struct EdClass;
 struct numtx_s;
 // GLOBAL: LEGOBATMAN 0x00969630
-extern f32 g_unk00969630[16];
+extern "C" struct numtx_s vumtx_identity;
 
 // LB1 view of the editor object-class interface (saga EdClassInterface).
 class EdClassInterface {
@@ -159,12 +159,13 @@ struct Unk_007993a0_SceneSlot {
 
 // GLOBAL: LEGOBATMAN 0x02a126d8
 i32 g_unk02a126d8;
+struct SceneSlotEntry;
 // GLOBAL: LEGOBATMAN 0x02a1277c
-extern Unk_007993a0_SceneSlot g_unk02a1277c[32];
+extern SceneSlotEntry g_unk02a1277c[32];
 
 static inline nugscn_s *Unk_007993a0_GetScene(i32 index) {
   if ((u32)index <= 31) {
-    return g_unk02a1277c[index].scene;
+    return ((Unk_007993a0_SceneSlot *)g_unk02a1277c)[index].scene;
   }
   return NULL;
 }
@@ -2754,7 +2755,9 @@ struct Unk_0079c5f0_Mtx {
 };
 
 // FUNCTION: LEGOBATMAN 0x0079c5f0
-void Unk_0079c5f0_Mtx::SetIdentity() { NuMtxCopyInline(m, g_unk00969630); }
+void Unk_0079c5f0_Mtx::SetIdentity() {
+  NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
+}
 
 // FUNCTION: LEGOBATMAN 0x0079c600
 EdInputStreamUnk::EdInputStreamUnk(MemoryBuffer *buffer,
@@ -2962,12 +2965,12 @@ void Placeable::SetName(const char *value) { name.Set(value); }
 
 // FUNCTION: LEGOBATMAN 0x0079c950
 void Placeable::GetInitialTransform(VuMtx *out) const {
-  NuMtxCopyInline((f32 *)out, g_unk00969630);
+  NuMtxCopyInline((f32 *)out, ((f32 *)&vumtx_identity));
 }
 
 // FUNCTION: LEGOBATMAN 0x0079c970
 void Placeable::GetCurrentTransform(VuMtx *out) const {
-  NuMtxCopyInline((f32 *)out, g_unk00969630);
+  NuMtxCopyInline((f32 *)out, ((f32 *)&vumtx_identity));
 }
 
 // SYNTHETIC: LEGOBATMAN 0x0079c990 Placeable::`scalar deleting destructor'
@@ -3573,7 +3576,7 @@ void Unk_0079d310(EdStream &stream, void *data, i32) {
 
 // theRegistry
 // GLOBAL: LEGOBATMAN 0x009a92f0
-extern EdRegistry g_unk009a92f0;
+extern EdRegistry theRegistry;
 void Unk_007958e0(char *a, ...); // empty in the release build
 
 // saga: EdRef::EdRef; edref_unk.h has no constructor declaration yet.
@@ -3620,16 +3623,16 @@ EdRefConstruct::EdRefConstruct(char *type_name, char *member_name, i32 offset,
     direct_type[length - 1] = '\0';
     type_name = direct_type;
   }
-  type_id = g_unk009a92f0.FindTable18Index(g_unk009a92f0.MapName(type_name));
+  type_id = theRegistry.FindTable18Index(theRegistry.MapName(type_name));
   if (type_id >= 0) {
-    u8 *type = type_id < g_unk009a92f0.table_18_count
-                   ? g_unk009a92f0.table_18 + type_id * 0x10
+    u8 *type = type_id < theRegistry.table_18_count
+                   ? theRegistry.table_18 + type_id * 0x10
                    : NULL;
     if (*(i32 *)(type + 4) < 0 && member_size <= 0) {
       Unk_007958e0(*(char **)type);
     }
   } else {
-    type_id = g_unk009a92f0.FindTable1cIndex(type_name);
+    type_id = theRegistry.FindTable1cIndex(type_name);
     attributes |= 0x80000000;
   }
   name = member_name;

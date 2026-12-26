@@ -969,8 +969,9 @@ struct DEBRISTYPE_s {
 // GLOBAL: LEGOBATMAN 0x00a28cb4
 extern i32 debinf_count;
 
+struct DEBRIS_INFO;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
-extern DEBRISTYPE_s **debtab;
+extern DEBRIS_INFO **debtab;
 
 i32 LookupDebrisEffectPage(char *name, i32 page);
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
@@ -1000,8 +1001,8 @@ APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,
       }
       for (i32 j = 1; i < sys->capacity && j < debinf_count; j++) {
         sys->entries[i].effect = -1;
-        if (debtab[j] != 0) {
-          NuStrCpy(sys->entries[i].name, debtab[j]->name);
+        if (((DEBRISTYPE_s **)debtab)[j] != 0) {
+          NuStrCpy(sys->entries[i].name, ((DEBRISTYPE_s **)debtab)[j]->name);
           sys->entries[i].effect =
               LookupDebrisEffectPageOnly(sys->entries[i].name, page);
           i++;
@@ -2258,7 +2259,7 @@ void StoreLocatorCoordinates(PoiLayersAt59a2c0 *layers, NUMTX *world,
 
 struct DwaAnim;
 // GLOBAL: LEGOBATMAN 0x0095ea64
-extern i32 (*MakeLayerList)(CHARACTER_MODEL_LAYERS *, i16 *, u32);
+extern i32 MakeLayerList;
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
                             f32 frame_a, DwaAnim *animation_b, f32 frame_b,
                             f32 blend);
@@ -2283,7 +2284,8 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
                    void ***dwa_output, nuvec_s *locator_positions,
                    NUMTX *locator_matrices, u32 layer_mask) {
   i16 render_indices[32];
-  i32 render_count = MakeLayerList(model, render_indices, layer_mask);
+  i32 render_count = (*(i32(*(*))(CHARACTER_MODEL_LAYERS *, i16 *, u32)) &
+                      MakeLayerList)(model, render_indices, layer_mask);
   if (render_count < 1) {
     return;
   }
@@ -3256,7 +3258,8 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
     }
 
     i16 render_indices[32];
-    i32 render_count = MakeLayerList(model, render_indices, flags);
+    i32 render_count = (*(i32(*(*))(CHARACTER_MODEL_LAYERS *, i16 *, u32)) &
+                        MakeLayerList)(model, render_indices, flags);
     if (render_count >= 1) {
 
       if (evaluate_only == 0) {

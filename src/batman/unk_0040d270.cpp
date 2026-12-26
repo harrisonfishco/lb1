@@ -53,7 +53,7 @@ void Unk_InlineUser_0040d270(f32 *v, f32 a, i32 i) {
 i32 Unk_InlineUser_NuASin_0040d320(f32 a) { return NuASin(a); }
 
 extern i16 g_unk009363c0;
-extern i16 g_unk009364e4;
+extern u16 g_unk009364e4;
 
 struct Unk0040e190Inner {
   char pad0[0x208];
@@ -89,6 +89,7 @@ struct Group40d5f0 {
   char pad189[0x190 - 0x189];
 };
 
+// GLOBAL: LEGOBATMAN 0x009be678
 extern Group40d5f0 DAT_009be678[8];
 
 // FUNCTION: LEGOBATMAN 0x0040d5f0
@@ -222,10 +223,12 @@ extern i16 g_unk00936418;
 extern i16 g_unk00936420;
 // GLOBAL: LEGOBATMAN 0x009ca814
 i32 g_unk009ca814;
+struct Unk4208f0Level;
 // GLOBAL: LEGOBATMAN 0x009ca870
-extern i32 g_unk009ca870;
+extern Unk4208f0Level *g_unk009ca870;
+struct GravityLevel;
 // GLOBAL: LEGOBATMAN 0x009ca878
-extern i32 g_unk009ca878;
+extern GravityLevel *g_unk009ca878;
 
 // NuFabs through an f32 result, as in saga-pc's batarang.cpp: 12 B more frame.
 static __forceinline f32 Unk_Fabs_0040d7a0(f32 f) {
@@ -307,10 +310,11 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
       continue;
     if (world->level == g_unk009ca814 && (candidate->flags140c & 0x80000000))
       continue;
-    if (world->level == g_unk009ca878 && (candidate->flags140c & 0x80000000))
+    if (world->level == (i32)g_unk009ca878 &&
+        (candidate->flags140c & 0x80000000))
       continue;
-    if (world->level == g_unk009ca870 && (candidate->flags140c & 0x80000000) &&
-        context == 0x5b)
+    if (world->level == (i32)g_unk009ca870 &&
+        (candidate->flags140c & 0x80000000) && context == 0x5b)
       continue;
     if (automatic != 0) {
       distance = NuVecDistSqr((nuvec_s *)&candidate->v80,
@@ -793,14 +797,14 @@ struct Unk40eb00Plr {
   u16 chr;
 };
 extern WORLDINFO_s *WORLD;
-extern u16 g_unk009363bc;
-extern u16 g_unk009364e8;
+extern i16 g_unk009363bc;
+extern i16 g_unk009364e8;
 void _AddVariableShotDebrisEffect(i32 a, i32 b, i32 c, i32 d, i32 e);
 
 // FUNCTION: LEGOBATMAN 0x0040eb00
 static void FUN_0040eb00(Unk40eb00Plr *plr, i32 arg) {
   u16 c = plr->chr;
-  if (c == g_unk009363bc || c == g_unk009364e8) {
+  if (c == (u16)g_unk009363bc || c == (u16)g_unk009364e8) {
     _AddVariableShotDebrisEffect(((Unk40eb00Mid *)WORLD->p138)->p8->e384, arg,
                                  3, 0, 0);
   } else {
@@ -1034,7 +1038,7 @@ void FUN_0040f1e0(void *data) {
 
 // FUNCTION: LEGOBATMAN 0x0040f330
 void SelectModeValues(i32 mode, i16 *a, i16 *b) {
-  if (mode == g_unk009363c0 || mode == g_unk009364e4) {
+  if (mode == g_unk009363c0 || mode == (i16)g_unk009364e4) {
     if (a) {
       *a = 0x21;
     }
@@ -1055,7 +1059,7 @@ extern char g_unk00851574[];
 
 // FUNCTION: LEGOBATMAN 0x0040f3a0
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name) {
-  if (mode == g_unk009363c0 || mode == g_unk009364e4) {
+  if (mode == g_unk009363c0 || mode == (i16)g_unk009364e4) {
     *a = 0xff;
     *b = 0;
     *c = 0x1f;
@@ -1106,8 +1110,10 @@ struct Unk40f6a0Sys {
   char *f244;
 };
 extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
-extern Unk40f6a0Obj *player2;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
 i32 g_unk009ca7bc;
 i32 g_unk009ca7c0;
 extern "C" char *AISysFindArea(Unk40f6a0Sys *sys, const char *name);
@@ -1196,7 +1202,8 @@ i32 Batarang_UpdateHint(void *hint) {
               ((1ULL << idx) & ((Unk40f6a0Obj *)player)->f278) != 0) {
             return 1;
           }
-          if (player2 != 0 && ((1ULL << idx) & player2->f278) != 0) {
+          if ((Unk40f6a0Obj *)player2 != 0 &&
+              ((1ULL << idx) & ((Unk40f6a0Obj *)player2)->f278) != 0) {
             return 1;
           }
         }
@@ -1754,24 +1761,20 @@ struct Unk410fe0Ent {
   u32 pad18c;
 };
 
-// GLOBAL: LEGOBATMAN 0x009be678
-extern Unk410fe0Ent g_unk009be678[8];
-// GLOBAL: LEGOBATMAN 0x00ab3980
-extern char *g_unk00ab3980;
-// GLOBAL: LEGOBATMAN 0x00ab3984
-extern char *g_unk00ab3984;
 // GLOBAL: LEGOBATMAN 0x009c3500
 f32 g_unk009c3500;
 // GLOBAL: LEGOBATMAN 0x009363e8
 extern u16 g_unk009363e8;
 // GLOBAL: LEGOBATMAN 0x00936438
-extern u16 g_unk00936438;
+extern i16 g_unk00936438;
 // GLOBAL: LEGOBATMAN 0x009363fc
-extern u16 g_unk009363fc;
+extern i16 g_unk009363fc;
+struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x009ca7cc
-extern i32 g_unk009ca7cc;
+extern LEVELDATA_s *g_unk009ca7cc;
+struct GravityLevel;
 // GLOBAL: LEGOBATMAN 0x009ca80c
-extern i32 g_unk009ca80c;
+extern GravityLevel *g_unk009ca80c;
 // GLOBAL: LEGOBATMAN 0x00935890
 f32 g_unk00935890 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00937310
@@ -1830,19 +1833,19 @@ void FUN_00410fe0(char *pl) {
   Unk410fe0Ent *e;
   i32 n;
   i32 cnt;
-  if ((g_unk00ab3980 != 0 && (SB_AT(g_unk00ab3980, 0x9db, u8) == 0x4d ||
-                              SB_AT(g_unk00ab3980, 0x9db, u8) == 0x6b ||
-                              SB_AT(g_unk00ab3980, 0x9db, u8) == 0x6e)) ||
-      (g_unk00ab3984 != 0 && (SB_AT(g_unk00ab3984, 0x9db, u8) == 0x4d ||
-                              SB_AT(g_unk00ab3984, 0x9db, u8) == 0x6b ||
-                              SB_AT(g_unk00ab3984, 0x9db, u8) == 0x6e))) {
+  if ((player != 0 &&
+       (SB_AT(player, 0x9db, u8) == 0x4d || SB_AT(player, 0x9db, u8) == 0x6b ||
+        SB_AT(player, 0x9db, u8) == 0x6e)) ||
+      ((char *)player2 != 0 && (SB_AT((char *)player2, 0x9db, u8) == 0x4d ||
+                                SB_AT((char *)player2, 0x9db, u8) == 0x6b ||
+                                SB_AT((char *)player2, 0x9db, u8) == 0x6e))) {
     target = 1.0f;
   } else {
     target = 0.0f;
   }
   step = FRAMETIME * 3.0;
   g_unk009c3500 = SeekLinearF(g_unk009c3500, target, step);
-  for (n = 0, e = g_unk009be678; n < 8; n++, e++) {
+  for (n = 0, e = ((Unk410fe0Ent *)DAT_009be678); n < 8; n++, e++) {
     if (e->active) {
       f32 t;
       GameAudio_PlaySfx(0x7e, (nuvec_s *)((char *)e + 0xc8), 0, 0);
@@ -1897,7 +1900,7 @@ void FUN_00410fe0(char *pl) {
           e->timer = 0.0f;
           e->idx++;
           if (type == 0) {
-            i32 gb = g_unk009ca7cc;
+            i32 gb = (i32)g_unk009ca7cc;
             if (SB_AT(tgt, 0x15b0, u16) == g_unk009363e8 &&
                 SB_AT(pl, 0x12c, i32) == gb && SB_AT(tgt, 0x24c, u8) == 0xff) {
               SB_AT(tgt, 0x140c, u32) |= 2;
@@ -1908,14 +1911,14 @@ void FUN_00410fe0(char *pl) {
               SB_AT(tgt, 0x140c, u32) |= 1;
               StunGameObject((GameObject_s *)tgt, (GameObject_s *)e->owner,
                              g_unk00935890, 0);
-            } else if (SB_AT(pl, 0x12c, i32) == g_unk009ca80c &&
-                       SB_AT(tgt, 0x15b0, u16) == g_unk00936438 &&
+            } else if (SB_AT(pl, 0x12c, i32) == (i32)g_unk009ca80c &&
+                       SB_AT(tgt, 0x15b0, u16) == (u16)g_unk00936438 &&
                        (SB_AT(tgt, 0x140c, u32) & 0x80000000) &&
                        SB_AT(tgt, 0x24c, u8) == 0xff &&
                        (SB_AT(e->owner, 0x1fc, u8) & 0x80)) {
               SB_AT(tgt, 0x140c, u32) |= 2;
             } else if (SB_AT(pl, 0x12c, i32) == gb &&
-                       SB_AT(tgt, 0x15b0, u16) == g_unk009363fc &&
+                       SB_AT(tgt, 0x15b0, u16) == (u16)g_unk009363fc &&
                        SB_AT(tgt, 0x24c, u8) == 0xff) {
               SB_AT(tgt, 0x140c, u32) |= 2;
             } else if (SB_AT(tgt, 0x140c, u32) & 0x80000000) {

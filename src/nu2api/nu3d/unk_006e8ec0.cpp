@@ -114,15 +114,19 @@ struct PC_EFFECT_SURFACE {
   static void RestoreResources();
 };
 
-extern CD3DCoreGrabView g_d3dCoreGrab;
+struct CD3DCoreGrab;
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern CD3DCoreGrab g_d3dCoreGrab;
 
 struct Unk6e4dd0Tex;
 extern void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width,
                                           i32 height, i32 levels);
 extern u32 g_unk009a18e8;
 extern u32 g_unk009a18ec;
-extern Unk6e4dd0Tex *g_unk029f3e5c;
-extern nueffecttex_s *g_unk029dcc0c;
+extern nueffecttex_s *g_unk029f3e5c;
+struct PCEffectTexView;
+// GLOBAL: LEGOBATMAN 0x029dcc0c
+extern PCEffectTexView *g_unk029dcc0c;
 
 // FUNCTION: LEGOBATMAN 0x006e83b0
 void FUN_006e83b0(u32 width, u32 height) {
@@ -144,7 +148,7 @@ void FUN_006e83b0(u32 width, u32 height) {
     h >>= 1;
     g_unk009a18ec = h;
   }
-  PCGraphicsResizeEffectTexture(g_unk029f3e5c, w, h, -1);
+  PCGraphicsResizeEffectTexture((Unk6e4dd0Tex *)g_unk029f3e5c, w, h, -1);
   PCGraphicsResizeEffectTexture((Unk6e4dd0Tex *)g_unk029dcc08, g_unk009a18e8,
                                 g_unk009a18ec, -1);
   PCGraphicsResizeEffectTexture((Unk6e4dd0Tex *)g_unk029dcc0c, width, height,
@@ -152,20 +156,24 @@ void FUN_006e83b0(u32 width, u32 height) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e84a0
-void FUN_006e84a0() { g_d3dCoreGrab.FUN_0052b200(); }
+void FUN_006e84a0() { (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b200(); }
 
 // FUNCTION: LEGOBATMAN 0x006e84b0
-void FUN_006e84b0() { g_d3dCoreGrab.FUN_0052b2a0(); }
+void FUN_006e84b0() { (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b2a0(); }
 
 // FUNCTION: LEGOBATMAN 0x006e84c0
-void FUN_006e84c0(char flag) { g_d3dCoreGrab.FUN_0052b2f0(flag); }
+void FUN_006e84c0(char flag) {
+  (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b2f0(flag);
+}
 
 // FUNCTION: LEGOBATMAN 0x006e84d0
-void FUN_006e84d0(char flag) { g_d3dCoreGrab.FUN_0052b3f0(flag); }
+void FUN_006e84d0(char flag) {
+  (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b3f0(flag);
+}
 
 // FUNCTION: LEGOBATMAN 0x006e84e0
 void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b) {
-  g_d3dCoreGrab.FUN_0052b470(a, x, y, z, w, b);
+  (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b470(a, x, y, z, w, b);
 }
 
 void Unk_006e40d0(...);
@@ -198,8 +206,6 @@ void __stdcall Unk_006e8570(int a, int b) {}
 
 extern void NuEffectTexDestroy(PC_EFFECT_TEXTURE *tex);
 extern void FUN_006ffb50();
-// GLOBAL: LEGOBATMAN 0x029dcc0c
-extern nueffecttex_s *g_unk029dcc0c;
 
 // FUNCTION: LEGOBATMAN 0x006e8480
 void FUN_006e8480() {
@@ -324,15 +330,16 @@ void PC_EFFECT_SURFACE::RestoreResources() {
 i32 g_unk029dcc14;
 // GLOBAL: LEGOBATMAN 0x029dcc18
 i32 g_unk029dcc18;
+struct Unk006fe540Shaders;
 // GLOBAL: LEGOBATMAN 0x029f3e88
-extern i32 g_unk029f3e88;
+extern Unk006fe540Shaders *g_unk029f3e88;
 
 // FUNCTION: LEGOBATMAN 0x006e87e0
 void Unk_006e87e0(bool flag) {
   if (flag)
-    g_unk029f3e88 = g_unk029dcc18;
+    (*(i32 *)&g_unk029f3e88) = g_unk029dcc18;
   else
-    g_unk029f3e88 = g_unk029dcc14;
+    (*(i32 *)&g_unk029f3e88) = g_unk029dcc14;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8800

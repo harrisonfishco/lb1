@@ -68,7 +68,7 @@ i32 PcVBlankHandlersEnabled;
 // GLOBAL: LEGOBATMAN 0x009d5818
 BGPROC_HANDLER *PcVBlankHandlers;
 // GLOBAL: LEGOBATMAN 0x009d5844
-extern volatile i32 g_unk009d5844;
+extern volatile i32 nuapi_forced_frame_time;
 
 // FUNCTION: LEGOBATMAN 0x00528760
 i32 BgProcRunHandlers(void) {
@@ -99,7 +99,7 @@ i32 PcRunVBlankHandlers(void) {
   BGPROC_HANDLER *handler;
 
   PcHandlersRunning = 1;
-  ++g_unk009d5844;
+  ++nuapi_forced_frame_time;
   if (PcVBlankHandlersEnabled) {
     for (handler = PcVBlankHandlers; handler != NULL; handler = handler->next) {
       handler->handler();

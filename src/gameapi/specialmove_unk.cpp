@@ -69,7 +69,7 @@ static SPECIALMOVE_s *SpecialMoves;
 extern i32 LEGOCONTEXT_SPECIALMOVE;
 
 // GLOBAL: LEGOBATMAN 0x0096052c
-extern i32 LEGOCONTEXT_SPECIALMOVE2;
+extern i32 g_unk0096052c;
 
 // FUNCTION: LEGOBATMAN 0x0062dea0
 i32 SpecialMove_HasNextPhase(GameObject_s *object) {
@@ -84,7 +84,7 @@ i32 SpecialMove_HasNextPhase(GameObject_s *object) {
 i32 SpecialMove_IsInMultiPhase(GameObject_s *object) {
   if (object != 0 &&
       (object->b9db == LEGOCONTEXT_SPECIALMOVE ||
-       object->b9db == LEGOCONTEXT_SPECIALMOVE2) &&
+       object->b9db == g_unk0096052c) &&
       object->special_move != -1 &&
       SpecialMoves[object->special_move].next_phase != -1)
     return 1;
@@ -97,8 +97,7 @@ void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits) {
     return;
   if ((LEGOCONTEXT_SPECIALMOVE != -1 &&
        object->b9db == LEGOCONTEXT_SPECIALMOVE) ||
-      (LEGOCONTEXT_SPECIALMOVE2 != -1 &&
-       object->b9db == LEGOCONTEXT_SPECIALMOVE2))
+      (g_unk0096052c != -1 && object->b9db == g_unk0096052c))
     bits |= SpecialMoves[object->special_move].layer_bits;
 }
 
@@ -118,7 +117,9 @@ typedef struct GCDATA_s {
   u8 pad22c[0x240 - 0x22c];
 } GCDATA;
 
-extern GCDATA *GCDataList;
+struct GAMECHARACTERDATA_s;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GAMECHARACTERDATA_s *GCDataList;
 i32 NuFParGetWord(NUFPAR *parser);
 i32 CharIDFromName(char *name);
 i32 CharVariant_Find(char *name);
@@ -162,7 +163,7 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
       bits[i] = (u32)-1;
   }
   if (girls) {
-    GCDATA *g = GCDataList;
+    GCDATA *g = (GCDATA *)GCDataList;
     for (i = 0; i < CHARCOUNT; i++, g++) {
       if (g->flags13c & 0x20000) {
         if (except)
@@ -173,7 +174,7 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
     }
   }
   if (boys) {
-    GCDATA *g = GCDataList;
+    GCDATA *g = (GCDATA *)GCDataList;
     for (i = 0; i < CHARCOUNT; i++, g++) {
       if (!(g->flags13c & 0x20000)) {
         if (except)
@@ -190,7 +191,7 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
       bits[character / 32] |= (1 << (character % 32));
   }
   if (variant != -1) {
-    GCDATA *g = GCDataList;
+    GCDATA *g = (GCDATA *)GCDataList;
     for (i = 0; i < CHARCOUNT; i++, g++) {
       if (g->weapon22b == variant) {
         if (except)
@@ -706,9 +707,6 @@ u32 FUN_0062f2e0(i32 idx, u32 mask) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x0096052c
-extern i32 g_unk0096052c;
-
 extern i32 nbaddies_can_see_players;
 extern u16 g_unk00936530;
 extern i32 g_unk009ca8a8;
@@ -791,7 +789,7 @@ static i32 FUN_0062f480(char *obj, char *other) {
   return 0;
 }
 
-extern i32 g_unk00960594;
+extern char g_unk00960594;
 int qrand(void);
 
 static inline i32 RandMod_0062f510(i32 n) { return qrand() % n; }
@@ -807,7 +805,8 @@ i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type) {
     return -1;
   if (LEGOCONTEXT_SPECIALMOVE == -1 || g_unk0096052c == -1)
     return -1;
-  if (g_unk00960594 != -1 && *(char *)(target + 0x9db) == g_unk00960594)
+  if ((*(i32 *)&g_unk00960594) != -1 &&
+      *(char *)(target + 0x9db) == (*(i32 *)&g_unk00960594))
     return -1;
   if (*(f32 *)(target + 0x1534) > 0.0f ||
       (*(u32 *)(target + 0x1410) & 0x4000000) ||
@@ -1385,7 +1384,7 @@ extern f32 g_unk00965608;
 extern f32 g_unk00965614;
 // GLOBAL: LEGOBATMAN 0x00850fb4
 extern f32 g_unk00850fb4;
-extern i32 g_unk0096052c;
+
 // GLOBAL: LEGOBATMAN 0x00965604
 extern f32 PUNCHGAP;
 

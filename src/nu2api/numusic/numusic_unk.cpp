@@ -946,7 +946,7 @@ struct PC_SOUND_INIT_CONFIG {
 };
 
 // GLOBAL: LEGOBATMAN 0x009e7bd8
-extern NUVEC g_nuSoundListenerPos[5];
+extern NUVEC nusound_special_positions[5];
 
 // FUNCTION: LEGOBATMAN 0x00537950
 int NuSoundInitV(int cursor, int end, int device_parameter, int token, ...) {
@@ -957,9 +957,9 @@ int NuSoundInitV(int cursor, int end, int device_parameter, int token, ...) {
     return 1;
   }
   for (i = 0; i < 5; ++i) {
-    g_nuSoundListenerPos[i].x = FLT_MAX;
-    g_nuSoundListenerPos[i].y = FLT_MAX;
-    g_nuSoundListenerPos[i].z = FLT_MAX;
+    nusound_special_positions[i].x = FLT_MAX;
+    nusound_special_positions[i].y = FLT_MAX;
+    nusound_special_positions[i].z = FLT_MAX;
   }
   config.cursor = cursor;
   config.end = end;

@@ -281,7 +281,9 @@ struct Unk6954e0Ent {
   i32 mode;
   char data[0x40];
 };
-extern Unk6954e0Ent g_unk0099af10[];
+struct ShaderUniformRecord;
+// GLOBAL: LEGOBATMAN 0x0099af10
+extern ShaderUniformRecord ShaderUniformRecords[118];
 void ShaderParamSetValuesByIndex(void *table, i32 index, i32 first, i32 count,
                                  const f32 *values);
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
@@ -291,7 +293,7 @@ extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
 
 // FUNCTION: LEGOBATMAN 0x006954e0
 void Unk695430Mgr::FUN_006954e0(u32 idx, f32 *data) {
-  Unk6954e0Ent *uniform = &g_unk0099af10[idx];
+  Unk6954e0Ent *uniform = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   if (*(i32 *)(dev + 0xc70) != 4) {
     if (uniform->mode != 0 || FUN_006930a0() == NULL) {
       if (uniform->count <= 4) {
@@ -332,7 +334,7 @@ void Unk695430Mgr::FUN_006954e0(u32 idx, f32 *data) {
 
 // FUNCTION: LEGOBATMAN 0x00695610
 void Unk695430Mgr::FUN_00695610(u32 idx, u32 off, f32 *data) {
-  Unk6954e0Ent *e = &g_unk0099af10[idx];
+  Unk6954e0Ent *e = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   f32 tmp[16];
   if (*(i32 *)(dev + 0xc70) != 4) {
     if (e->mode != 0 || FUN_006930a0() == 0) {
@@ -373,7 +375,7 @@ void Unk695430Mgr::FUN_00695610(u32 idx, u32 off, f32 *data) {
 
 // FUNCTION: LEGOBATMAN 0x00695760
 void Unk695430Mgr::FUN_00695760(u32 idx, u32 first, i32 count, f32 *data) {
-  Unk6954e0Ent *e = &g_unk0099af10[idx];
+  Unk6954e0Ent *e = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   f32 tmp[16][16];
   if (*(i32 *)(dev + 0xc70) != 4) {
     if (e->mode != 0 || FUN_006930a0() == 0) {
@@ -422,7 +424,7 @@ void FUN_00694740(void *table, i32 index, i32 first, i32 count,
 
 // FUNCTION: LEGOBATMAN 0x00695920
 void Unk695430Mgr::FUN_00695920(u32 idx, u32 first, i32 count, f32 *data) {
-  Unk6954e0Ent *e = &g_unk0099af10[idx];
+  Unk6954e0Ent *e = &((Unk6954e0Ent *)ShaderUniformRecords)[idx];
   if (*(i32 *)(dev + 0xc70) != 4) {
     if (e->mode != 0 || FUN_006930a0() == 0) {
       if (e->count <= 4) {
@@ -623,7 +625,7 @@ struct ShaderUniformRecord {
   i32 binding_scope;  // 0x18
   u8 pad1c[0x5c - 0x1c];
 };
-extern ShaderUniformRecord ShaderUniformRecords[118];
+
 extern "C" PC_SHADER_PARAMETER_LOCAL *
 PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index);
 
@@ -688,17 +690,19 @@ Unk_00695ca0_s *Unk_00695ca0_s::Get() { return this; }
 // FUNCTION: LEGOBATMAN 0x00695cb0
 i32 Unk_00695cb0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
+struct NuTexMat16;
 // GLOBAL: LEGOBATMAN 0x00b109d0
-extern u8 g_unk00b109d0[];
+extern NuTexMat16 g_unk00b109d0;
 
 // FUNCTION: LEGOBATMAN 0x00695cc0
-u8 *Unk_00695cc0(void) { return g_unk00b109d0; }
+u8 *Unk_00695cc0(void) { return ((u8 *)&g_unk00b109d0); }
 
+struct nueffecttex_s;
 // GLOBAL: LEGOBATMAN 0x029dcc08
-extern i32 g_unk029dcc08;
+extern nueffecttex_s *g_unk029dcc08;
 
 // FUNCTION: LEGOBATMAN 0x00695cd0
-i32 Unk_00695cd0(void) { return g_unk029dcc08; }
+i32 Unk_00695cd0(void) { return (i32)g_unk029dcc08; }
 
 // FUNCTION: LEGOBATMAN 0x00695ce0
 void Unk_00695ce0(void) {}

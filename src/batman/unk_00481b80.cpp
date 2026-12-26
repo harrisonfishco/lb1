@@ -19,7 +19,8 @@ struct UnkBitWorld;
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
 i32 NuAToI(const char *s);
 char *WorldInfo_CurrentlyActive(void);
-extern u8 debris_object_switches[];
+// GLOBAL: LEGOBATMAN 0x009f7808
+extern char g_credits_flags[0x80];
 
 // FUNCTION: LEGOBATMAN 0x00481bb0
 void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
@@ -38,7 +39,7 @@ void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
     }
   }
   if (id != -1) {
-    debris_object_switches[id] = visible;
+    g_credits_flags[id] = visible;
     Unk_SetWorldFlagBit(*(UnkBitWorld **)(WorldInfo_CurrentlyActive() + 0x134),
                         id, visible);
   }
@@ -62,7 +63,7 @@ void GizAction_ActivatePartEffect(void *flow, void *box, char **params,
     }
   }
   if (id != -1) {
-    debris_object_switches[id] = visible;
+    g_credits_flags[id] = visible;
     Unk_SetWorldFlagBit(*(UnkBitWorld **)(WorldInfo_CurrentlyActive() + 0x134),
                         id, visible);
   }

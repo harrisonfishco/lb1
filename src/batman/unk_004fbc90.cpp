@@ -999,7 +999,9 @@ struct Unk004fdce0Bolt {
   u64 f0; // 0xf0
   u32 f8; // 0xf8
 };
-extern Unk004fdce0BoltSys *g_unk00962094;
+struct GizForceBoltSys;
+// GLOBAL: LEGOBATMAN 0x00962094
+extern GizForceBoltSys *BoltSys;
 i32 g_unk00961c0c = -1;
 i32 g_unk00961c10 = -1;
 i32 g_unk00961c38 = -1;
@@ -1036,7 +1038,8 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
   u16 angle;
   nuvec_s dir;
   pos = *(nuvec_s *)(obj->f114c + (*(u8 *)obj->f114c + 4) * 0xc);
-  angle = g_unk00962094->shoot_direction((char *)obj, &dir, 0);
+  angle =
+      ((Unk004fdce0BoltSys *)BoltSys)->shoot_direction((char *)obj, &dir, 0);
   NuMtxSetRotationYInline(m, angle);
   bolt = 0;
   if (obj->f1600 >= 0) {
@@ -1093,7 +1096,7 @@ i32 RotDiff(u16 current, u16 target);
 i32 FUN_0073c990(f64 v);
 
 // GLOBAL: LEGOBATMAN 0x00969630
-extern numtx_s vumtx_identity;
+extern "C" struct numtx_s vumtx_identity;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
 // GLOBAL: LEGOBATMAN 0x009364c0
@@ -1221,7 +1224,8 @@ struct Unk004fdfa0Obj {
   char pad1150[0x15b0 - 0x1150];
   u16 model; // 0x15b0
 };
-extern i32 g_unk00aca574;
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 VehicleArea;
 
 #define UNK_PLAYER(i) ((Unk004fdfa0Obj *)Player[i])
 static __forceinline i32 Unk_AnyPlayerTargeting(u16 model) {
@@ -1241,22 +1245,22 @@ static __forceinline i32 Unk_AnyPlayerTargeting(u16 model) {
 i32 FUN_004fdfa0(i16 *id) {
   switch (*id) {
   case 0x1f2:
-    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk0093648c)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk0093648c)) {
       return 1;
     }
     break;
   case 0x1ed:
-    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk00936474)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk00936474)) {
       return 1;
     }
     break;
   case 0x1ee:
-    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk009364c0)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk009364c0)) {
       return 1;
     }
     break;
   case 0x1f0:
-    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk009364c4)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk009364c4)) {
       return 1;
     }
     break;

@@ -128,8 +128,9 @@ static u32 g_unk009c61f8;
 i32 g_unk009c6214;
 // GLOBAL: LEGOBATMAN 0x009c6218
 i32 g_unk009c6218;
+struct SuitRouteList;
 // GLOBAL: LEGOBATMAN 0x00965a14
-extern Unk47ea60Table *g_unk00965a14;
+extern SuitRouteList *g_itemTable;
 // GLOBAL: LEGOBATMAN 0x009363bc
 extern i16 g_unk009363bc;
 // GLOBAL: LEGOBATMAN 0x009363c0
@@ -309,7 +310,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 found = (1 << i) & g_unk009c61f8;
       i32 id;
       if (found) {
-        if (g_unk00965a14->items[i].type == 0x62) {
+        if (((Unk47ea60Table *)g_itemTable)->items[i].type == 0x62) {
           id = g_unk009363bc;
         } else {
           id = g_unk009363c0;
@@ -329,14 +330,14 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
         turn = i / 10.0;
         x = NuSinApprox((i32)(turn * 65536.0)) * radius;
         y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * radius;
-        FUN_0061f8f0(id, found ? &g_unk00965a14->items[i] : 0, x, y, 0.0f,
-                     alpha * 0.2f, 0x86, alpha, alpha, 1, 0);
+        FUN_0061f8f0(id, found ? &((Unk47ea60Table *)g_itemTable)->items[i] : 0,
+                     x, y, 0.0f, alpha * 0.2f, 0x86, alpha, alpha, 1, 0);
       } else {
         turn = i / 10.0;
         x = NuSinApprox((i32)(turn * 65536.0)) * g_unk0093dd60;
         y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * g_unk0093dd60;
-        FUN_0061f8f0(id, found ? &g_unk00965a14->items[i] : 0, x, y, 0.0f, 0.2f,
-                     0x86, 1.0f, 1.0f, 1, 0);
+        FUN_0061f8f0(id, found ? &((Unk47ea60Table *)g_itemTable)->items[i] : 0,
+                     x, y, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
       }
     }
     break;
@@ -346,7 +347,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 found = (1 << i) & g_unk009c61f8;
       i32 id;
       if (found) {
-        if (g_unk00965a14->items[i].type == 0x62) {
+        if (((Unk47ea60Table *)g_itemTable)->items[i].type == 0x62) {
           id = g_unk009363bc;
         } else {
           id = g_unk009363c0;
@@ -358,13 +359,13 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       x = NuSinApprox((i32)(turn * 65536.0)) * radius;
       y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * radius;
       if (i != g_unk009c6210 || stage->timer < 2.5f) {
-        FUN_0061f8f0(id, found ? &g_unk00965a14->items[i] : 0, x, y, 0.0f, 0.2f,
-                     0x86, 1.0f, 1.0f, 1, 0);
+        FUN_0061f8f0(id, found ? &((Unk47ea60Table *)g_itemTable)->items[i] : 0,
+                     x, y, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
       }
     }
     i32 id;
-    IconDrawName *item = &g_unk00965a14->items[g_unk009c6210];
-    if (g_unk00965a14->items[g_unk009c6210].type == 0x62) {
+    IconDrawName *item = &((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210];
+    if (((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210].type == 0x62) {
       id = g_unk009363bc;
     } else {
       id = g_unk009363c0;
@@ -375,14 +376,18 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       alpha = NuSinApprox((i32)(alpha * 16384.0 + 32768.0) + 0x4000) + 1.0;
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, scale * 0.2f, 0x86, alpha, alpha,
                    1, 0);
-      SmartTextEx(TTab[g_unk00965a14->items[g_unk009c6210].name->text], 0.0f,
-                  -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+      SmartTextEx(TTab[((Unk47ea60Table *)g_itemTable)
+                           ->items[g_unk009c6210]
+                           .name->text],
+                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
                   (u16)(alpha * 128.0));
     } else if (stage->timer < 2.0f) {
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
-      SmartTextEx(TTab[g_unk00965a14->items[g_unk009c6210].name->text], 0.0f,
-                  -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+      SmartTextEx(TTab[((Unk47ea60Table *)g_itemTable)
+                           ->items[g_unk009c6210]
+                           .name->text],
+                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0, 0x80);
     } else if (stage->timer < 2.5f) {
       f32 time = stage->timer - 2.0;
@@ -403,8 +408,10 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       }
       time =
           NuSinApprox((i32)((1.0f - time) * 16384.0 + 32768.0) + 0x4000) + 1.0;
-      SmartTextEx(TTab[g_unk00965a14->items[g_unk009c6210].name->text], 0.0f,
-                  -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+      SmartTextEx(TTab[((Unk47ea60Table *)g_itemTable)
+                           ->items[g_unk009c6210]
+                           .name->text],
+                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
                   (u16)(time * 128.0));
       if (!g_unk009c6218) {
@@ -423,8 +430,8 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
         PlaySfx("Char_Icon_App", 0);
         g_unk009c6214 = 1;
       }
-      FUN_0061f8f0(id, &g_unk00965a14->items[g_unk009c6210], x, y, 0.0f, scale,
-                   0x86, 1.0f, 1.0f, 1, 0);
+      FUN_0061f8f0(id, &((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210],
+                   x, y, 0.0f, scale, 0x86, 1.0f, 1.0f, 1, 0);
     }
     break;
   }
@@ -433,7 +440,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 found = (1 << i) & g_unk009c61f8;
       i32 id;
       if (found) {
-        if (g_unk00965a14->items[i].type == 0x62) {
+        if (((Unk47ea60Table *)g_itemTable)->items[i].type == 0x62) {
           id = g_unk009363bc;
         } else {
           id = g_unk009363c0;
@@ -445,8 +452,8 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       turn = i / 10.0;
       x = NuSinApprox((i32)(turn * 65536.0)) * g_unk0093dd60;
       y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * g_unk0093dd60;
-      FUN_0061f8f0(id, found ? &g_unk00965a14->items[i] : 0, x, y, 0.0f, 0.2f,
-                   0x86, alpha, alpha, 1, 0);
+      FUN_0061f8f0(id, found ? &((Unk47ea60Table *)g_itemTable)->items[i] : 0,
+                   x, y, 0.0f, 0.2f, 0x86, alpha, alpha, 1, 0);
     }
     break;
   }
@@ -484,12 +491,14 @@ extern COLLECTION_s g_unk009c58b8;
 extern f32 g_unk00965968;
 // GLOBAL: LEGOBATMAN 0x00943810
 extern f32 MissionPlayerIconSize;
+struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
-extern u8 *g_unk00ab0578;
+extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern struct WORLDINFO_s *WORLD;
+struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
-extern Unk4a6580Cdata *g_unk00acb81c;
+extern CHARACTERDATA *CDataList;
 
 // FUNCTION: LEGOBATMAN 0x0047f9b0
 void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
@@ -565,7 +574,7 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
                               collection->count_y) != -1) {
         Collection_GetPos(collection, id, &px, &py);
         f32 target = collection->unknown_10 * MissionPlayerIconSize;
-        if (g_unk00ab0578 != 0 && g_unk00ab0578[0xc] != 0)
+        if ((u8 *)Game_OptionsSave != 0 && ((u8 *)Game_OptionsSave)[0xc] != 0)
           target = (f32)(target * 0.875);
         x = x + (px - x) * t;
         y = y + (py - y) * t;
@@ -574,9 +583,9 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
     }
     FUN_0061f8f0(id, 0, x, y, 0.0f, size, 0x86, alpha, alpha, 1, 0);
     Text_SelectFont((TextFontView *)WORLD);
-    SmartTextEx(TTab[g_unk00acb81c[id].f0], 0.0f, 0.06f, 1.0f, 0.5f, 0.5f, 0.5f,
-                0, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
-                FUN_0073c990(fade * 128.0));
+    SmartTextEx(TTab[((Unk4a6580Cdata *)CDataList)[id].f0], 0.0f, 0.06f, 1.0f,
+                0.5f, 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c,
+                g_unk00ad1a08, 1.7f, 1, 0, 0, FUN_0073c990(fade * 128.0));
     TextResetState_0059ef00((TextResetView *)WORLD);
     break;
   }

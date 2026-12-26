@@ -475,7 +475,8 @@ struct CCTab00621e10 {
   i32 f0;
   u32 flags;
 };
-extern CCTab00621e10 *g_unk00942cb0;
+struct SGO_Action_s;
+extern SGO_Action_s *g_unk00942cb0;
 struct CCCharacter_s;
 extern CCCharacter_s *g_unk00acb860;
 extern CCEntry00621e10 *g_unk00acb870;
@@ -494,7 +495,7 @@ static __inline CCEntry00621e10 *CCEntries00621e10() {
 
 // FUNCTION: LEGOBATMAN 0x00621e10
 static void FUN_00621e10(CCEntry00621e10 *src, char *name) {
-  g_unk00942cb0[*(i16 *)((char *)src + 8)].flags |= 0x40000;
+  ((CCTab00621e10 *)g_unk00942cb0)[*(i16 *)((char *)src + 8)].flags |= 0x40000;
   if (g_unk00acb874 & 0x40) {
     g_unk00acb87c += NuStrLen(name) + 1;
     NuStrCpy(g_unk00acb894[g_unk00acb888], name);
@@ -2466,12 +2467,13 @@ void CC_dance_action(NUFPAR *parser) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00acd770
-extern u8 (*g_unk00acd770)(char *name);
+extern void *g_unk00acd770;
 
 // FUNCTION: LEGOBATMAN 0x00627ac0
 void CC_phobia(NUFPAR *parser) {
-  if (NuFParGetWord(parser) != 0 && g_unk00acd770 != 0) {
-    u8 phobia = g_unk00acd770(parser->word_buf);
+  if (NuFParGetWord(parser) != 0 &&
+      (*(u8(*(*))(char *name)) & g_unk00acd770) != 0) {
+    u8 phobia = (*(u8(*(*))(char *name)) & g_unk00acd770)(parser->word_buf);
     if (phobia != 0) {
       if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
         charconfig.runtime->phobias &= ~phobia;
@@ -2745,7 +2747,9 @@ void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
   }
 }
 
-extern CHARCONFIG_RUNTIME_s *g_unk00acb82c;
+struct GAMECHARACTERDATA_s;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GAMECHARACTERDATA_s *GCDataList;
 
 #include <stddef.h>
 
@@ -2773,13 +2777,13 @@ void CharConfig_CalculateJumpStats(float jump_speed, float gravity,
 // FUNCTION: LEGOBATMAN 0x006289f0
 void CharConfig_SetGCDataFlagsOnAll(u32 flags) {
   for (i32 i = 0; i < CHARCOUNT; i++)
-    g_unk00acb82c[i].gcdata_flags |= flags;
+    ((CHARCONFIG_RUNTIME_s *)GCDataList)[i].gcdata_flags |= flags;
 }
 
 // FUNCTION: LEGOBATMAN 0x00628a30
 void CharConfig_ClearGCDataFlagsOnAll(u32 flags) {
   for (i32 i = 0; i < CHARCOUNT; i++)
-    g_unk00acb82c[i].gcdata_flags &= ~flags;
+    ((CHARCONFIG_RUNTIME_s *)GCDataList)[i].gcdata_flags &= ~flags;
 }
 
 struct CCAnim00628a70 {
@@ -2845,8 +2849,10 @@ struct CCState00628a70 {
 #define CCS (*(CCState00628a70 *)&g_unk00acb860)
 
 struct CharData00629270;
-extern CharData00629270 *CDataList;
-#define CCDATA ((CCData00628a70 *)CDataList)
+struct CHARACTERDATA;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern CHARACTERDATA *CDataList;
+#define CCDATA ((CCData00628a70 *)(CharData00629270 *)CDataList)
 
 // GLOBAL: LEGOBATMAN 0x00a98558
 extern char MiniBuffer[];
@@ -3413,8 +3419,10 @@ struct CharSys00629270 {
   char pad0[0x1c];
   i16 *playermodelids;
 };
-extern CharData00629270 *CDataList;
-extern CharSys00629270 *apicharsys;
+
+struct APICHARSYS_s;
+// GLOBAL: LEGOBATMAN 0x00a94740
+extern APICHARSYS_s *apicharsys;
 extern variptr_u superbuffer_end;
 extern variptr_u permbuffer_ptr;
 extern variptr_u permbuffer_end;
@@ -3448,13 +3456,14 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
   } else {
     pak = NULL;
   }
-  CharData00629270 *character = CDataList;
+  CharData00629270 *character = (CharData00629270 *)CDataList;
   for (i32 id = 0; id < CHARCOUNT; ++id, ++character) {
     i32 item;
     i32 result;
     i32 end;
     char saved;
-    if (permanent == 0 && apicharsys->playermodelids[id] == -1) {
+    if (permanent == 0 &&
+        ((CharSys00629270 *)apicharsys)->playermodelids[id] == -1) {
       continue;
     }
     NuStrCpy(path, "chars\\");

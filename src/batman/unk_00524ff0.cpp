@@ -31,8 +31,9 @@ struct NUPAD;
 
 // GLOBAL: LEGOBATMAN 0x0094bc40
 extern PcCfgLoadView g_PCSettings;
+struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
-extern CD3DCore g_unk009d08d0;
+extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x0094d3a4
 extern i32 g_unk0094d3a4;
 // GLOBAL: LEGOBATMAN 0x009d1024
@@ -88,9 +89,9 @@ extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
 i32 g_ncmdshow_00ad31c8;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
-extern HINSTANCE g_unk00ad31c0;
+extern HINSTANCE g_hinstance;
 // GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 g_unk0094c070;
+extern u32 pc_aspect_mode;
 // GLOBAL: LEGOBATMAN 0x009d0efc
 extern i32 g_unk009d0efc;
 // GLOBAL: LEGOBATMAN 0x00adf658
@@ -602,7 +603,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   if (publisher != 0 && game_title != 0) {
     PcRegisterSaveFolder(publisher, game_title, title, parameter33);
   }
-  g_unk009d08d0.PreInitialize();
+  (*(CD3DCore *)&g_d3dCoreGrab).PreInitialize();
   ((PcCfgView *)&g_PCSettings)
       ->FUN_00524d80((void *)registry_key, windowed == 1, flag);
   g_PCSettings.FUN_00524df0();
@@ -681,7 +682,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
     if (show == 0) {
       g_ncmdshow_00ad31c8 = 0;
     }
-    if (!NuPCCreateWindow(g_unk00ad31c0, g_ncmdshow_00ad31c8, icon)) {
+    if (!NuPCCreateWindow(g_hinstance, g_ncmdshow_00ad31c8, icon)) {
       exit(1);
     }
   } else {
@@ -693,7 +694,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   ((void (*)(VARIPTR *, u32))FUN_006f3720)(buffer, end->addr);
   Unk_0068f4b0();
   NuKeyboardPlatformStartup();
-  u32 mode = g_unk0094c070;
+  u32 mode = pc_aspect_mode;
   if (mode == 3) {
     mode = g_unk009d0efc;
   }

@@ -861,8 +861,7 @@ extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00ad10a4
 extern i32 g_unk00ad10a4;
 // GLOBAL: LEGOBATMAN 0x00aca000
-extern void (*g_unk00aca000)(i32, i32, GIZMOBLOWUP_s *, UNK005EE1A0 *, f32, i32,
-                             i32);
+extern void *g_unk00aca000;
 
 typedef struct BLOWUPPLUG_s {
   u8 pad0[0x28];
@@ -914,9 +913,9 @@ typedef struct BLOWUPHITOBJ_s {
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ac738c
-extern void (*g_unk00ac738c)(GIZMOBLOWUP_s *blowup);
+extern void *g_unk00ac738c;
 // GLOBAL: LEGOBATMAN 0x00ab08a0
-extern void (*g_unk00ab08a0)(GIZMOBLOWUP_s *blowup);
+extern void (*g_unk00ab08a0)(GameObject_s *object);
 
 i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
               i32 context);
@@ -1062,10 +1061,11 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
     }
     if (blowup->draw_flags & 0x800)
       GizmoBlowupCreateStuff(blowup);
-    if (g_unk00ac738c != NULL)
-      g_unk00ac738c(blowup);
-    if ((blowup->flags & 1) && g_unk00ab08a0 != NULL)
-      g_unk00ab08a0(blowup);
+    if ((*(void (*(*))(GIZMOBLOWUP_s *blowup))&g_unk00ac738c) != NULL)
+      (*(void (*(*))(GIZMOBLOWUP_s *blowup))&g_unk00ac738c)(blowup);
+    if ((blowup->flags & 1) &&
+        (*(void (*(*))(GIZMOBLOWUP_s *blowup))&g_unk00ab08a0) != NULL)
+      (*(void (*(*))(GIZMOBLOWUP_s *blowup))&g_unk00ab08a0)(blowup);
     if (blowup->type->b106 != -1 && (blowup->sa8 & 4)) {
       blowup->respawn_timer = 5.0f;
       blowup->position = blowup->initial_position;
@@ -1314,10 +1314,14 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
                                             &blowup->mid_position, 60,
                                             FRAMETIME, 0, 0, NULL);
       }
-      if (g_unk00aca000 != NULL && blowup->type->b106 != -1) {
+      if ((*(void (*(*))(i32, i32, GIZMOBLOWUP_s *, UNK005EE1A0 *, f32, i32,
+                         i32))&g_unk00aca000) != NULL &&
+          blowup->type->b106 != -1) {
         UNK005EE1A0 *info = Unk005ee1a0(blowup->type->b106);
         if (info != NULL)
-          g_unk00aca000(0, 0, blowup, info, 1000000000.0f, 0, i);
+          (*(void (*(*))(i32, i32, GIZMOBLOWUP_s *, UNK005EE1A0 *, f32, i32,
+                         i32))&g_unk00aca000)(0, 0, blowup, info, 1000000000.0f,
+                                              0, i);
         if ((info->flags & 0x20000000000ULL) && blowup->platform_id == -1) {
           f32 r = blowup->fb4 * 0.5f;
           PushAway(&blowup->mid_position, r, NULL, NULL, NULL, NULL, NULL, 3.0f,
@@ -3317,9 +3321,9 @@ i32 g_unk00ac73a4;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
 i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x00ac73ac
-extern void (*g_unk00ac73ac)(GIZMOBLOWUP_s *blowup);
+extern void *g_unk00ac73ac;
 // GLOBAL: LEGOBATMAN 0x00ac9ffc
-extern void (*g_unk00ac9ffc)(i32, numtx_s *, UNK005EE1A0 *, f32);
+extern void (*g_unkac9ffc)(char *, numtx_s *, char *, f32);
 // GLOBAL: LEGOBATMAN 0x009631cc
 extern i32 g_unk009631cc;
 // GLOBAL: LEGOBATMAN 0x00966734
@@ -3458,15 +3462,18 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt) {
           NuCameraTransformScreenClip(&blowup->screen_pos, &blowup->position, 1,
                                       NULL);
       }
-      if (g_unk00ac9ffc != NULL && blowup->b15 && blowup->type->b106 != -1) {
+      if ((*(void (*(*))(i32, numtx_s *, UNK005EE1A0 *, f32))&g_unkac9ffc) !=
+              NULL &&
+          blowup->b15 && blowup->type->b106 != -1) {
         UNK005EE1A0 *item = Unk005ee1a0(blowup->type->b106);
         if (item != NULL)
-          g_unk00ac9ffc(0, &m, item, 1000000000.0f);
+          (*(void (*(*))(i32, numtx_s *, UNK005EE1A0 *, f32))&g_unkac9ffc)(
+              0, &m, item, 1000000000.0f);
       }
       ResetShadowMapRendering();
       if (blowup->activated && blowup->b15 && (blowup->draw_flags & 0x10) &&
-          g_unk00ac73ac != NULL)
-        g_unk00ac73ac(blowup);
+          (*(void (*(*))(GIZMOBLOWUP_s *blowup))&g_unk00ac73ac) != NULL)
+        (*(void (*(*))(GIZMOBLOWUP_s *blowup))&g_unk00ac73ac)(blowup);
       if (blowup->draw_flags & 0x40000000) {
         f32 y = draw_m.m31 + blowup->reflect_y;
         if (MatrixReflection(&draw_m, 2, y, blowup->reflect_y, &draw_m)) {

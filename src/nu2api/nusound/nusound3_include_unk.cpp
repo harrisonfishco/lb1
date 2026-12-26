@@ -252,7 +252,8 @@ extern GameObject_s *Player[8];
 extern i32 Paused;
 extern f32 FRAMETIME;
 extern f32 sticky_attack_timeout[];
-extern MusicCutInfo005a0af0 *g_unk00acb71c;
+struct CutStopInfo_unk;
+extern CutStopInfo_unk *g_unk00acb71c;
 struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 
@@ -305,8 +306,8 @@ void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
     g_unk00a95d94 = g_unk00a95ab4;
     g_unk00a95d98 = sticky_attack_timeout[g_unk00a95ab4];
   }
-  if (g_unk00acb71c != 0) {
-    MusicCutInfo005a0af0 *cut = g_unk00acb71c;
+  if ((MusicCutInfo005a0af0 *)g_unk00acb71c != 0) {
+    MusicCutInfo005a0af0 *cut = (MusicCutInfo005a0af0 *)g_unk00acb71c;
     if (cut->skip_level != -1 && (LDataList[cut->skip_level].flags & 1) != 0) {
       level = (Unk5a08a0Obj *)&LDataList[cut->skip_level];
     }
@@ -371,8 +372,12 @@ struct SfxNamePair005a0e40 {
   char *name;
   u32 idx;
 };
-extern GameAudioView005a0e40 *GameAudio;
-extern GameAudioView005a0e40 GameAudio_Default;
+struct GAMEAUDIO;
+// GLOBAL: LEGOBATMAN 0x0095ed94
+extern GAMEAUDIO *GameAudio;
+struct GAMEAUDIO;
+// GLOBAL: LEGOBATMAN 0x00a95908
+extern GAMEAUDIO GameAudio_Default;
 extern SfxNamePair005a0e40 g_sfxNames005a0e40[];
 nufpar_s *NuFParCreate(char *filename);
 i32 NuFParGetLine(nufpar_s *p);
@@ -383,12 +388,13 @@ void MenuRegisterSoundFX(i32 a, i32 b, i32 c, i32 d);
 // FUNCTION: LEGOBATMAN 0x005a0e40
 void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
   char buf[64];
-  GameAudio = &GameAudio_Default;
-  memset(&GameAudio_Default, 0, 0x19c);
+  (*(GameAudioView005a0e40 **)&GameAudio) =
+      (GameAudioView005a0e40 *)&GameAudio_Default;
+  memset((GameAudioView005a0e40 *)&GameAudio_Default, 0, 0x19c);
   for (i32 i = 0; i < 201; i++)
-    GameAudio_Default.sfx[i] = -1;
-  GameAudio_Default.a = a;
-  GameAudio_Default.b = b;
+    (*(GameAudioView005a0e40 *)&GameAudio_Default).sfx[i] = -1;
+  (*(GameAudioView005a0e40 *)&GameAudio_Default).a = a;
+  (*(GameAudioView005a0e40 *)&GameAudio_Default).b = b;
   NuFParView005a0e40 *p = (NuFParView005a0e40 *)NuFParCreate(filename);
   if (p != 0) {
     while (NuFParGetLine((nufpar_s *)p)) {
@@ -400,7 +406,8 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
             if (NuStrICmp(buf, e->name) == 0) {
               u32 idx = e->idx;
               if (idx <= 200)
-                GameAudio->sfx[idx] = GetSfxId(p->word_buf);
+                (*(GameAudioView005a0e40 **)&GameAudio)->sfx[idx] =
+                    GetSfxId(p->word_buf);
             }
           }
         }
@@ -408,8 +415,10 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
     }
     NuFParDestroy((nufpar_s *)p);
   }
-  MenuRegisterSoundFX(GameAudio->sfx[66], GameAudio->sfx[67],
-                      GameAudio->sfx[68], GameAudio->sfx[69]);
+  MenuRegisterSoundFX((*(GameAudioView005a0e40 **)&GameAudio)->sfx[66],
+                      (*(GameAudioView005a0e40 **)&GameAudio)->sfx[67],
+                      (*(GameAudioView005a0e40 **)&GameAudio)->sfx[68],
+                      (*(GameAudioView005a0e40 **)&GameAudio)->sfx[69]);
 }
 
 // FUNCTION: LEGOBATMAN 0x005a21e0
@@ -458,7 +467,8 @@ struct SceNumtx {
   f32 m[4][4];
 };
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern "C" SceNumtx CameraMtx;
+struct nucamera_s;
+extern nucamera_s global_camera;
 void NuMtxInvR(numtx_s *m, numtx_s *m0);
 void NuMtxScale(numtx_s *m, nuvec_s *s);
 i32 Unk_ReturnOne_006ecb20(SceNumtx *m);
@@ -476,7 +486,7 @@ void SetCameraEffectMatrix(void) {
   scale.x = 0.5f;
   scale.y = 0.5f;
   scale.z = 0.5f;
-  NuMtxInvR((numtx_s *)&effect_matrix, (numtx_s *)&CameraMtx);
+  NuMtxInvR((numtx_s *)&effect_matrix, (numtx_s *)&global_camera);
   NuMtxScale((numtx_s *)&effect_matrix, &scale);
   effect_matrix.m[3][0] = 0.5f;
   effect_matrix.m[3][1] = 0.5f;
@@ -621,7 +631,9 @@ struct CamResetWorld {
   CamResetLevel *level;
 };
 extern i32 MiniCutCam;
-extern i32 ObstacleCamSpl;
+struct Unk41a080Spline;
+// GLOBAL: LEGOBATMAN 0x00acb114
+extern Unk41a080Spline *ObstacleCamSpl;
 extern void CamResetFloats_005a1720(GAMECAMERA_s *cam);
 extern void FUN_00616390(void);
 

@@ -1163,8 +1163,9 @@ GRAPPLE *DynamicGrapple_FindByName(char *name) {
 extern i32 g_unk009631ec;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
+struct Unk005c2250TerLayer;
 // GLOBAL: LEGOBATMAN 0x0096274c
-extern u32 g_unk0096274c[][7];
+extern Unk005c2250TerLayer TerLayer[];
 extern "C" f32 EShadY;
 extern "C" i32 EShadowInfo(void);
 struct nuvtx_tc1_s {
@@ -1222,7 +1223,7 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
             if (pos.y != 2000000.0) {
               i32 layer = EShadowInfo();
               if (EShadY == 2000000.0 || (u32)layer > 0x10 ||
-                  (g_unk0096274c[layer][0] & 1) == 0) {
+                  (((u32(*)[7])TerLayer)[layer][0] & 1) == 0) {
                 pos.y = pos.y + 0.004999999888241291;
                 u32 xr;
                 u32 zr;
@@ -2531,7 +2532,7 @@ extern i32 g_unk00960478;
 // GLOBAL: LEGOBATMAN 0x009618fc
 extern i16 g_unk009618fc;
 // GLOBAL: LEGOBATMAN 0x0096195c
-extern i16 g_unk0096195c;
+extern u16 g_unk0096195c;
 // GLOBAL: LEGOBATMAN 0x00961968
 extern i16 g_unk00961968;
 // GLOBAL: LEGOBATMAN 0x0096196c
@@ -2629,7 +2630,7 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
            obj->pad->stick_angle < 0xa000) ||
           pressed || obj->unk15be_bit1) {
         obj->state = 0;
-        obj->animation = g_unk0096195c;
+        obj->animation = (i16)g_unk0096195c;
         obj->swing_phase = 0x2000;
         obj->timer998 = 0.0f;
         obj->swing = 0;
@@ -2759,14 +2760,14 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
       }
       if (AnimBlendingFromTo((CHARACTERMODEL_s *)obj->model,
                              GRAPPLE_PACKET(obj), g_unk00961968,
-                             g_unk0096195c) ||
+                             (i16)g_unk0096195c) ||
           AnimBlendingFromTo((CHARACTERMODEL_s *)obj->model,
                              GRAPPLE_PACKET(obj), g_unk009618fc,
-                             g_unk0096195c)) {
+                             (i16)g_unk0096195c)) {
         obj->angle5a = obj->target->angle + 0x8000;
       }
       if (obj->context != g_unk009604e4 && obj->animation != g_unk00961974) {
-        obj->animation = g_unk0096195c;
+        obj->animation = (i16)g_unk0096195c;
       }
       i32 lower = 0;
       i32 raise = 0;
@@ -2850,7 +2851,7 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
               }
             } else {
               obj->flags1310 |= 0x400;
-              obj->animation = g_unk0096195c;
+              obj->animation = (i16)g_unk0096195c;
               obj->timer998 += FRAMETIME;
               if (obj->timer998 >= 0.5f && (obj->flags1fc & 0x80)) {
                 obj->timer998 = 0.0f;
@@ -3106,7 +3107,7 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
           obj->throw_timer =
               AnimDuration(obj->character_id, obj->animation, 0.0f, 0.0f, 1);
         } else {
-          obj->animation = g_unk0096195c;
+          obj->animation = (i16)g_unk0096195c;
           obj->throw_timer = 0.3f;
         }
         obj->timer998 = 0.0f;

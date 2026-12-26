@@ -65,7 +65,8 @@ struct Unk5e2130Buf {
   short count;
   void *data;
 };
-extern void (*g_unk00ac74ec)(void *);
+// GLOBAL: LEGOBATMAN 0x00ac74ec
+extern i32 g_unkac74ec;
 
 struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x005e2130
@@ -75,8 +76,8 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
       memset(b->data, 0, b->count * 20);
       b->count = 0;
     }
-    if (g_unk00ac74ec != 0) {
-      g_unk00ac74ec(ctx);
+    if ((*(void (*(*))(void *))&g_unkac74ec) != 0) {
+      (*(void (*(*))(void *))&g_unkac74ec)(ctx);
     }
   }
 }
