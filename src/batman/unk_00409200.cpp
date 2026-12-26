@@ -327,8 +327,8 @@ struct TechnoViewWorld;
 struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
 i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno);
-i32 FUN_00487630(char *obj, char *force);
-i32 Giz_Check_004875b0(char *force);
+i32 GizForce_GameObjUsingForce(char *obj, char *force);
+i32 GizForce_Complete(char *force);
 
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern struct Object00409a20 *g_unk00ab3980;
@@ -560,13 +560,13 @@ void FUN_00409a20(char *sys) {
           }
         } else if (set->gizmos[index]->type_id == force_gizmotype_id) {
           char *force = (char *)set->gizmos[index]->object;
-          if (FUN_00487630((char *)g_unk00ab3980, force)) {
+          if (GizForce_GameObjUsingForce((char *)g_unk00ab3980, force)) {
             set->occupied |= 1 << index;
-          } else if (FUN_00487630((char *)g_unk00ab3984, force)) {
+          } else if (GizForce_GameObjUsingForce((char *)g_unk00ab3984, force)) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
-          } else if (Giz_Check_004875b0(force)) {
+          } else if (GizForce_Complete(force)) {
             if (set->trigger_indices[index] != -1) {
               system->assigned_set[set->trigger_indices[index]] = -1;
               system->assigned_trigger[set->trigger_indices[index]] = -1;

@@ -479,7 +479,7 @@ extern "C" float NuAnimEndFrame(void *animation_data) {
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
 // FUNCTION: LEGOBATMAN 0x0070b990
-extern "C" float NuAnimEndFrame_0070b990(void *animation_data) {
+extern "C" float NuAnimEndFrameOld(void *animation_data) {
   ANI3_ANIMHEADER *animation = (ANI3_ANIMHEADER *)animation_data;
   if ((animation->magic & 0xffffff00) == 0x414e4900) {
     unsigned short override_end = *(unsigned short *)((char *)animation + 0x16);
@@ -521,7 +521,7 @@ f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene_,
   animation_data =
       scene->instance_animation_data[animation_instance->animation_index];
   if (animation_data != NULL) {
-    return NuAnimEndFrame_0070b990(animation_data);
+    return NuAnimEndFrameOld(animation_data);
   }
   if ((animation_instance->flags >> 22) == 0 ||
       scene->end_frame_lookup == NULL) {
@@ -2395,7 +2395,7 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
       special->scene
           ->instance_animation_data[animation_instance->animation_index];
   if (animation_data != NULL) {
-    return NuAnimEndFrame_0070b990(animation_data);
+    return NuAnimEndFrameOld(animation_data);
   }
 
   animation_index = animation_instance->flags >> 22;
@@ -3092,7 +3092,8 @@ struct SetPosSpecial {
 };
 
 // FUNCTION: LEGOBATMAN 0x0072d880
-void NuSpecialSetDrawPos(SetPosSpecial *special, f32 *position) {
+void NuSpecialSetDrawPos(SetPosSpecial *special, nuvec_s *position_) {
+  f32 *position = (f32 *)position_;
   SetPosList *display_list;
   if (special == NULL || special->scene == NULL) {
     return;
@@ -3193,7 +3194,8 @@ extern char g_unk009a2490[];
 QFntLoadResult *FUN_0072db00(const char **path, i32 a, i32 b);
 
 extern void *NuPtrBlockFix(void *block);
-i32 NuTexCreateNative(void *tex);
+struct nunativetex_s;
+i32 NuTexCreateNative(nunativetex_s *tex);
 QFntLoadResult *NuQFntReadPS(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
 extern Mtl727b60 *g_unk029ee864;
@@ -3351,7 +3353,7 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   *pp = tex + 0x80;
   *(i32 *)(tex + 0x74) = v;
   *(i32 *)(tex + 0x78) = 0x200000;
-  i32 id = NuTexCreateNative((void *)tex);
+  i32 id = NuTexCreateNative((nunativetex_s *)tex);
   NuQFntReadPS(font, id, 4, 0, pp, b);
   return font;
 }
@@ -4398,7 +4400,7 @@ struct Unk0072ffc0Occlusion {
 };
 
 void Unk_006edfe0(void);
-void FUN_006ed9a0(void);
+void NuVpUpdate(void);
 void FUN_006922f0(NUMTX *m, NUMTX *m0);
 void NuMtxInv(NUMTX *m, NUMTX *m0);
 void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
@@ -4468,7 +4470,7 @@ void FUN_0072ffc0(Unk0072fd90Cam *camera, i32 fast) {
   ((void (*)(i32))Unk_006edfe0)(
       NuAtan2D(-global_camera->mtx.m20, -global_camera->mtx.m22));
   if (fast == 0) {
-    FUN_006ed9a0();
+    NuVpUpdate();
   }
   if (g_unk029f3fb0 == 0) {
     FUN_006922f0(&vmtx, &global_camera->mtx);
@@ -4741,8 +4743,8 @@ extern i32 g_timeBarDefaultColours[];
 #define TB_FILE                                                                \
   "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\nutimebar_gen.cpp"
 
-// Stand-in for 0x007173c0 (lives in nuportal_unk.cpp): gives FUN_00730810 its
-// register convention.
+// Stand-in for 0x007173c0 (lives in nuportal_unk.cpp): gives NuTimeBarInitEx
+// its register convention.
 static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours,
                          i32 slot_count) {
   TbView *timebar;
@@ -4814,7 +4816,7 @@ found:
 }
 
 // FUNCTION: LEGOBATMAN 0x00730810
-void FUN_00730810(i32 a, i32 b) {
+void NuTimeBarInitEx(i32 a, i32 b) {
   memset(g_unk029f1a60, 0, 0x40);
   CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 10);
   CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 0x10);

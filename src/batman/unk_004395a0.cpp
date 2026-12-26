@@ -397,7 +397,7 @@ i16 g_unk009cdaa0;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 
-void FUN_00434630();
+void ReCalculateCompletionPoints();
 void FUN_00434da0();
 void AddFancyMessageRGB(char *text, f32 x, f32 y, f32 scale, f32 duration,
                         i32 message_id, u8 red, u8 green, u8 blue);
@@ -412,7 +412,7 @@ void FUN_004374e0(void *buildit) {
     AddFancyMessageRGB(TTab[g_unk009cdaa0], 0.0f, 0.0f, 0.6f, 1.25f, 1, 255, 0,
                        0);
     FUN_00434da0();
-    FUN_00434630();
+    ReCalculateCompletionPoints();
     AddPartDebris(((WorldView004374e0 *)WORLD)->part_debris_sys, 2,
                   &((BuildItView004374e0 *)g_9c9fc0)->position);
   }
@@ -2576,7 +2576,7 @@ extern const f64 g_unk008514b0;
 // GLOBAL: LEGOBATMAN 0x0096274c
 extern i32 g_unk0096274c[];
 extern f32 FRAMETIME;
-char *WorldInfo_CurrentlyActive(void);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 anim);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
@@ -2587,7 +2587,7 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 
 // FUNCTION: LEGOBATMAN 0x00439850
 void FUN_00439850(char *obj) {
-  char *world = WorldInfo_CurrentlyActive();
+  char *world = (char *)WorldInfo_CurrentlyActive();
   if (*(i8 *)(obj + 0x257) != 0 || *(i8 *)(obj + 0x9db) == 0x2b) {
     return;
   }
@@ -2725,7 +2725,7 @@ struct MtlView439e00 {
   u16 s74;
 };
 
-MtlView439e00 *NuMtlCreateEx3D(i32 count, u32 plane);
+numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(MtlView439e00 *mtl);
 i32 NuTexRead(char *path, i32 *cursor, void *tex);
@@ -2735,7 +2735,7 @@ void MaterialCreateFromName(char *name, MtlView439e00 **out, i32 *cursor,
                             void **tex) {
   char path[0x40] = "stuff\\";
   if (name != NULL) {
-    *out = NuMtlCreateEx3D(1, 1);
+    *out = (MtlView439e00 *)NuMtlCreateEx3D(1, 1);
     (*out)->f40 &= 0xfffffcff;
     (*out)->f40 &= 0xfffff3ff;
     (*out)->f70 = 1.0f;

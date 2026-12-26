@@ -951,11 +951,12 @@ static void FUN_0040c990(Unk0040c990Obj *obj) {
 
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
+struct ANIMPACKET_s;
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 c);
 void Hint_SetComplete(i32 id);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 u64 Cheats_CheckFlags(u64 flags);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void Shard_Collect(void *shard, void *obj);
@@ -1052,7 +1053,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
   if (obj->state == 0x53) {
     GameAudio_PlaySfx(0xb1, &obj->pos, 0, 0);
     if (obj->model->animations[obj->animation] == NULL ||
-        AnimPlaying(obj->anim_packet, obj->animation, 1, 0)) {
+        AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->animation, 1, 0)) {
       if (obj->pad->held & g_unk0095f730) {
         obj->f98c += FRAMETIME;
         obj->f998 -= FRAMETIME;
@@ -1098,7 +1099,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
       obj->b9d9 = 1;
     } else {
       if (obj->model->animations[obj->animation] == NULL ||
-          AnimPlaying(obj->anim_packet, obj->animation, 1, 0)) {
+          AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->animation, 1, 0)) {
         obj->f98c += FRAMETIME;
         x = obj->pad->stick_x * 1.25;
         y = obj->pad->stick_y * 1.25;
@@ -1148,7 +1149,8 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
       }
       GameAudio_PlaySfx(0xad, &obj->pos, 0, 0);
     }
-  } else if (held != 0 && obj->b24d != 0 && ObjLandReady((char *)obj) != 0) {
+  } else if (held != 0 && obj->b24d != 0 &&
+             ObjLandReady((GameObject_s *)obj) != 0) {
     f32 reach = obj->radius + 0.25;
     ATTRACTO *attracto = Attracto_FindNearest(world, &obj->collision_pos,
                                               (GameObject_s *)obj, &distance);

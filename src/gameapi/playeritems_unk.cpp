@@ -1212,8 +1212,7 @@ extern void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags,
 extern void PartRandomizeSeedsUnk(char *p);
 extern "C" i32 FUN_005ae160(void);
 static f32 NuFabs(f32 f);
-extern "C" i32 Unk_ObjAction00402685(void *a, i32 b, i32 c, i32 d, i32 e,
-                                     i32 f);
+extern "C" i32 ObjHitObj(void *a, i32 b, i32 c, i32 d, i32 e, i32 f);
 extern i32 NuAngSub(i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x005f04d0
@@ -1228,9 +1227,8 @@ i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v) {
     return 1;
   }
   if ((flags & 0x8000) || (flags & 0x100) ||
-      Unk_ObjAction00402685(*(void **)((u8 *)p + 0xd4), v,
-                            *(u16 *)((u8 *)p + 0x214),
-                            *(i32 *)((u8 *)p + 0x228), 0, 1) != 2 ||
+      ObjHitObj(*(void **)((u8 *)p + 0xd4), v, *(u16 *)((u8 *)p + 0x214),
+                *(i32 *)((u8 *)p + 0x228), 0, 1) != 2 ||
       (*(u64 *)((u8 *)p->f244 + 0x30) & 0x2020000) == 0) {
     if (p->f244->fe8 != 0xffff) {
       GameAudio_PlaySfxById((i16)p->f244->fe8, (nuvec_s *)((u8 *)p + 0x30), 0,
@@ -1552,7 +1550,7 @@ extern f32 g_unk00a96020;
 extern MkdCam *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a361b0
 extern u8 *Part;
-i32 FUN_005f7d00(PART_s *p);
+i32 PartDraw_Flickerer(PART_s *p);
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 NuFmod(f32 a, f32 b);
@@ -1582,7 +1580,7 @@ struct Unk5f0c80Part {
 
 // FUNCTION: LEGOBATMAN 0x005f0c80
 i32 FUN_005f0c80(Unk5f0c80Part *p) {
-  i32 r = FUN_005f7d00((PART_s *)p);
+  i32 r = PartDraw_Flickerer((PART_s *)p);
   if (r != 0) {
     if (g_unk00ac9ffc != 0)
       g_unk00ac9ffc(0, p, p->type, p->f21c);
@@ -1722,7 +1720,8 @@ struct Unk5f10f0View {
 };
 
 // FUNCTION: LEGOBATMAN 0x005f10f0
-__int64 GetUnk5f10f0(Unk5f10f0View *p) {
+__int64 GetUnk5f10f0(GameObject_s *p_) {
+  Unk5f10f0View *p = (Unk5f10f0View *)p_;
   if (p != 0 && p->mid != 0 && p->mid->inner != 0)
     return p->mid->inner->f30;
   return 0;
@@ -3588,7 +3587,7 @@ struct PlayerItemOwnerView {
   PlayerItemCountView *item;
 };
 extern int g_playeritem_960550;
-void ResetAnimPacket(void *packet, i32 animation);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x005f3b10
 static i32 FUN_005f3b10(u8 *obj, u8 *item, i32 a) {
@@ -3652,13 +3651,13 @@ void FUN_005f3bf0(u8 *obj) {
       *(u8 **)(obj + 0x9bc) = NULL;
     }
     *(char *)(obj + 0x9db) = -1;
-    ResetAnimPacket(obj + 8, -1);
+    ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
   } else if (t == 5) {
     if (*(u8 **)(obj + 0x9bc) != NULL) {
       (*(u8 **)(obj + 0x9bc))[0x26] = 2;
       FUN_005f11e0(obj);
       *(char *)(obj + 0x9db) = -1;
-      ResetAnimPacket(obj + 8, -1);
+      ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
     }
   }
 }
@@ -5026,7 +5025,7 @@ Unk0062c0f0Target *FUN_0062c0f0(Unk0062c0f0Obj *o);
 Unk0062c160Target *FUN_0062c160(Unk0062c160Obj *o);
 i32 Unk_0062c5b0(char *obj);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void KillPart(PART_s *part, i32 reason);
 void FUN_005a7d20(ViewA_005a7d20 *a, ViewB_005a7d20 *b);
 i32 FUN_004c56e0(char *obj);
@@ -5037,8 +5036,10 @@ void ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
 i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
                           f32 range);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+struct GameObject_s;
+struct CONTEXTOPPONENT_s;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
-                    i32 gizmo_first, CONTEXTOPPONENT *ctx, u32 flags);
+                    i32 gizmo_first, CONTEXTOPPONENT_s *ctx, u32 flags);
 
 // The carried items' move and its buttons. While the move runs it steps the
 // stage: 0 / 1 pick up a blowup / a part, 2 throw, 3 swing, 4 put away, 5 take
@@ -5388,7 +5389,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       }
     }
   } else {
-    if (PIOBJ(obj)->ground_flags != 0 && ObjLandReady((char *)obj)) {
+    if (PIOBJ(obj)->ground_flags != 0 && ObjLandReady((GameObject_s *)obj)) {
       if (attack_pressed) {
         attack = 1;
       } else if (use_pressed) {
@@ -5397,7 +5398,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
     }
     if (mode == 0) {
       if ((PIOBJ(obj)->flags & 0x80) && PIOBJ(obj)->ground_flags != 0 &&
-          ObjLandReady((char *)obj)) {
+          ObjLandReady((GameObject_s *)obj)) {
         if (IsUnk0062bf50Clear((Unk0062bf50 *)obj, 0xe)) {
           plug_flags = GetUnk5f1810((Unk5f1810View *)obj);
           if ((u16)plug_flags) {
@@ -5463,7 +5464,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         if (PlayerItems_GetAllCarriedItemFlags(obj) & 4) {
           PITargets targets;
           SelectOpponent(obj, g_unk00962170, g_unk00962174, 1,
-                         PIOBJ(obj)->b1420 == 5, (CONTEXTOPPONENT *)&targets,
+                         PIOBJ(obj)->b1420 == 5, (CONTEXTOPPONENT_s *)&targets,
                          3);
           item = NULL;
           if (targets.opponent != NULL || targets.blowup != NULL) {
@@ -5510,7 +5511,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         need = 0x10000000;
       }
       if ((carried & need) && PIOBJ(obj)->ground_flags != 0 &&
-          ObjLandReady((char *)obj)) {
+          ObjLandReady((GameObject_s *)obj)) {
         i32 kind = 0xb;
         WorldInfo_CurrentlyActive();
         FUN_005f1850((u8 *)obj, need);
@@ -5595,7 +5596,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
   }
   if (mode == 0) {
     if ((PIOBJ(obj)->flags & 0x80) && PIOBJ(obj)->ground_flags != 0 &&
-        ObjLandReady((char *)obj)) {
+        ObjLandReady((GameObject_s *)obj)) {
       if (IsUnk0062bf50Clear((Unk0062bf50 *)obj, 0xd)) {
         u8 *part = FUN_005f2270((u8 *)obj, NULL);
         if (part != NULL) {
@@ -6309,7 +6310,7 @@ struct MiniKitWorld {
 };
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C++" void *NuSpecialGetInstAnim(void *sp);
-extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
+extern "C" float NuAnimEndFrameOld(void *animation_data);
 
 // FUNCTION: LEGOBATMAN 0x00636200
 void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
@@ -6376,7 +6377,7 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
       if (cursor->inst_anim != NULL) {
         cursor->anim_data =
             cursor->special.scene->anim_data[cursor->inst_anim->anim_index];
-        cursor->end_frame = NuAnimEndFrame_0070b990(cursor->anim_data);
+        cursor->end_frame = NuAnimEndFrameOld(cursor->anim_data);
       }
     }
     ++temporary.count;
@@ -6549,7 +6550,7 @@ void SpecialMiniKits_Draw(MiniKitWorld *world) {
 
 struct nuvec_s;
 extern nuvec_s g_unk0095fd20;
-int FUN_0048dc20(void);
+int ReleaseHearts(void);
 void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel,
                 f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
 
@@ -6559,8 +6560,8 @@ void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e) {
     AddPickups(type, 0, b, 0, pos, &g_unk0095fd20, DAT_00850fac, d, 1.0f,
                2000000.0f, 0, e, 0);
   } else {
-    AddPickups(type, FUN_0048dc20(), 0, 0, pos, &g_unk0095fd20, DAT_00850fac, d,
-               1.0f, 2000000.0f, 0, e, 0);
+    AddPickups(type, ReleaseHearts(), 0, 0, pos, &g_unk0095fd20, DAT_00850fac,
+               d, 1.0f, 2000000.0f, 0, e, 0);
   }
 }
 
@@ -6707,7 +6708,7 @@ static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
 }
 
 // FUNCTION: LEGOBATMAN 0x00636d00
-void FUN_00636d00(Unk636d00Obj *o) {
+void GizmoPickups_Update(Unk636d00Obj *o) {
   if (o != 0) {
     FUN_00636930(o, (Unk636930Item *)o->sys->a, o->sys->c, 1);
     FUN_00636930(o, (Unk636930Item *)o->sys->b, 0x40, 0);

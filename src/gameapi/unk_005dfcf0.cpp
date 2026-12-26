@@ -860,8 +860,10 @@ struct Unk5e1230Obj {
 };
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-f32 AnimListFrame(void *model, i32 anim, i32 frame);
-void ResetAnimPacket(void *packet, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 anim, i32 frame);
+struct ANIMPACKET_s;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 void PlayGruntSfx(GameObject_s *obj);
 
@@ -892,18 +894,18 @@ i32 Ledge_AttachTo(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle) {
         g_unk009619c4 != -1 && obj->s9d0 == g_unk009619c4) {
       obj->s9d0 = g_unk009618f4;
       obj->f988 = AnimDuration(obj->s15b0, obj->s9d0, 0.0f, 0.0f, 1);
-      ResetAnimPacket(&obj->f8, -1);
+      ResetAnimPacket((ANIMPACKET_s *)&obj->f8, -1);
       obj->f9e4 |= 0x200;
       goto done;
     }
     if (has8)
       goto use8;
-    f32 frame = AnimListFrame(obj->model, g_unk009618f4, 0);
+    f32 frame = AnimListFrame((CHARACTERMODEL_s *)obj->model, g_unk009618f4, 0);
     if (frame >= 1.0f) {
       f32 dur = AnimDuration(obj->s15b0, g_unk009618f4, frame, 0.0f, 1);
       if (dur > 0.0f) {
         obj->s9d0 = g_unk009618f4;
-        ResetAnimPacket(&obj->f8, obj->s9d0);
+        ResetAnimPacket((ANIMPACKET_s *)&obj->f8, obj->s9d0);
         obj->f9e4 |= 0x200;
         obj->f988 = dur;
         obj->f8 = frame;
@@ -913,13 +915,13 @@ i32 Ledge_AttachTo(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle) {
   }
   obj->s9d0 = g_unk009618fc;
   obj->f9e4 &= 0xfffffdff;
-  ResetAnimPacket(&obj->f8, -1);
+  ResetAnimPacket((ANIMPACKET_s *)&obj->f8, -1);
   goto done;
 use8:
   obj->s9d0 = g_unk009618f8;
   obj->f988 = AnimDuration(obj->s15b0, obj->s9d0, 0.0f, 0.0f, 1);
   obj->f9e4 |= 0x200;
-  ResetAnimPacket(&obj->f8, -1);
+  ResetAnimPacket((ANIMPACKET_s *)&obj->f8, -1);
 done:
   obj->b9db = (u8)g_unk0096048c;
   obj->f68 = g_unkab056c[0];
@@ -957,8 +959,9 @@ void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 void FUN_005cf760(void *obj, i32 a, i32 b);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
-i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
-f32 AnimSpeedZ(void *model, i32 anim);
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 anim);
 struct GameObject_s;
 struct GAMEPAD_s;
 u16 GamePad_InputAngle(GameObject_s *obj, GAMEPAD_s *pad);
@@ -1130,7 +1133,8 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
         }
         if (held) {
           if (obj->grabbing) {
-            if (AnimPlaying(obj->anim_packet, obj->anim, 1, 0)) {
+            if (AnimPlaying((ANIMPACKET_s *)obj->anim_packet, obj->anim, 1,
+                            0)) {
               obj->grab_time -= FRAMETIME;
               if (obj->grab_time <= 0.0f) {
                 obj->grabbing = 0;
@@ -1173,7 +1177,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
         } else {
           obj->anim = g_unk00961904;
         }
-        speed = AnimSpeedZ(obj->model, obj->anim);
+        speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->model, obj->anim);
       } else {
         speed = 0.5f;
       }
@@ -1184,7 +1188,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
         } else {
           obj->anim = g_unk00961900;
         }
-        speed = -AnimSpeedZ(obj->model, obj->anim);
+        speed = -AnimSpeedZ((CHARACTERMODEL_s *)obj->model, obj->anim);
       } else {
         speed = -0.5f;
       }
@@ -1385,8 +1389,9 @@ extern const f32 g_unk00851344;
 extern u8 g_unk00961664;
 
 // FUNCTION: LEGOBATMAN 0x005e1f10
-void FUN_005e1f10(Unk5e1f10World *world, Unk5e1f10Link *link, i32 id, i32 a,
-                  i32 b, i32 mode) {
+void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
+                    i32 b, i32 mode) {
+  Unk5e1f10World *world = (Unk5e1f10World *)world_;
   f32 pos[3], dir[3], c[3];
   i32 angle;
   Unk5e1f10Node *nodes, *n1, *n0;

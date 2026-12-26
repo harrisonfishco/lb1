@@ -9,64 +9,11 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "ai/aisys_alloc.h"
+#include "anim_unk.h"
 #include "apiobject_load.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
-
-struct ANIMPACKET_s {
-  union {
-    f32 current_time;
-    f32 field_0x00;
-  };
-  union {
-    f32 previous_time;
-    f32 field_0x04;
-  };
-  f32 blend_elapsed;  // 0x08
-  f32 blend_duration; // 0x0c
-  union {
-    f32 blend_source_time;
-    f32 time;
-  };
-  union {
-    f32 blend_target_time;
-    f32 time2;
-  };
-  u32 pad_0x18[(0x20 - 0x18) / 4];
-  union {
-    f32 field_0x20;
-    f32 time_secondary;
-  }; // 0x20
-  u32 pad_0x24[(0x30 - 0x24) / 4];
-  union {
-    u8 flags;
-    u8 field_0x30;
-  };
-  u8 blending;           // 0x31
-  i16 blend_animation_a; // 0x32
-  i16 blend_animation_b; // 0x34
-  i16 animation_index;   // 0x36
-  union {
-    i16 previous_animation;
-    i16 field_0x38;
-  };
-  union {
-    i16 requested_animation;
-    i16 field_0x3a;
-  };
-  u8 blend_source_reversed; // 0x3c
-  u8 blend_target_reversed; // 0x3d
-  u8 current_reversed;      // 0x3e
-  u8 pad_0x3f;
-  u8 event_mask; // 0x40
-  u8 pad_0x41;
-  union {
-    i16 overlay_animation; // -1 when no overlay is active
-    u16 frame;
-  }; // 0x42
-  f32 field_0x44; // 0x44
-};
 
 struct CHARACTERANIM_s {
   char *name;       // 0x00
@@ -100,13 +47,6 @@ struct CHARACTERDATA {
   f32 model_scale;             // 0x3c
   u32 ai_path_capabilities;    // 0x40
   u32 extra_flags;             // 0x44
-};
-
-struct CHARACTERMODEL_s {
-  u32 pad00;
-  struct NUHGOBJ *hierarchy; // 0x04
-  void **model_data_a;       // 0x08
-  void **model_data_b;       // 0x0c
 };
 
 struct APICHARACTERMODEL {
@@ -1829,7 +1769,7 @@ i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
 i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required);
 i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf);
 i32 NuFilePakCondense(void *hdr_ptr);
-void *FUN_00732530(char *path, VARIPTR *buf, VARIPTR buf_end);
+void *NuGHGRead(char *path, VARIPTR *buf, VARIPTR buf_end);
 struct NUHGOBJ_POI;
 struct NUHGOBJ_EVAL;
 NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
@@ -1928,7 +1868,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     NuStrCat(directory_pack, ".fpk");
     buffer->addr = (buffer->addr + 3) & ~3;
     NuStrCat(path, ".ghg");
-    model->hierarchy = FUN_00732530(path, buffer, buffer_end);
+    model->hierarchy = NuGHGRead(path, buffer, buffer_end);
     if (model->hierarchy == 0) {
       ++list;
       continue;
@@ -2352,7 +2292,7 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
                             f32 blend);
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
                            f32 frame);
-void FUN_00713060(NUHGOBJ_EVAL *, i32, void *, NUMTX *);
+void NuHGobjEval(NUHGOBJ_EVAL *, i32, void *, NUMTX *);
 void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
                   i32 i);
 struct ANI3_HEADER;
@@ -2423,7 +2363,7 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
     NuHGobjEvalAnim2(model->hierarchy, ANIB(packet->animation_index),
                      packet->current_time, 0, NULL, joint_matrices);
   } else {
-    FUN_00713060(model->hierarchy, 0, NULL, joint_matrices);
+    NuHGobjEval(model->hierarchy, 0, NULL, joint_matrices);
   }
   StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, world_matrix,
                           joint_matrices, locator_positions, locator_matrices);
@@ -2465,22 +2405,6 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
   packet->blend_source_reversed = 0;
   packet->blend_target_reversed = 0;
 }
-
-struct MINIANIMPACKET_s {
-  f32 current_time;           // 0x00
-  f32 previous_time;          // 0x04
-  f32 blend_elapsed;          // 0x08
-  f32 blend_duration;         // 0x0c
-  f32 blend_source_time;      // 0x10
-  f32 blend_target_time;      // 0x14
-  u8 flags;                   // 0x18
-  u8 blending;                // 0x19
-  i16 blend_animation_a;      // 0x1a
-  i16 blend_animation_b;      // 0x1c
-  i16 current_animation_id;   // 0x1e
-  i16 previous_animation_id;  // 0x20
-  i16 requested_animation_id; // 0x22
-};
 
 // FUNCTION: LEGOBATMAN 0x0059a770
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {
@@ -3121,12 +3045,12 @@ struct TransMtlView {
 };
 TransMtlView *g_unk02a14dc0;
 TransMtlView *g_unk02a14dc4;
-TransMtlView *NuMtlCreate3D(i32 count);
+numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x0059b710
 void APITransparentInit(void) {
-  g_unk02a14dc0 = NuMtlCreate3D(1);
+  g_unk02a14dc0 = (TransMtlView *)NuMtlCreate3D(1);
   g_unk02a14dc0->u_addr = 1;
   g_unk02a14dc0->v_addr = 1;
   g_unk02a14dc0->r = 0.0f;
@@ -3139,7 +3063,7 @@ void APITransparentInit(void) {
   g_unk02a14dc0->sort_priority = 0;
   NuMtlUpdate((numtl_s *)g_unk02a14dc0);
 
-  g_unk02a14dc4 = NuMtlCreate3D(1);
+  g_unk02a14dc4 = (TransMtlView *)NuMtlCreate3D(1);
   g_unk02a14dc4->u_addr = 1;
   g_unk02a14dc4->v_addr = 1;
   g_unk02a14dc4->r = 0.0f;
@@ -3157,8 +3081,8 @@ int g_unk00a94774;
 extern void *nurndr_forced_mtl;
 void NuSpecialMtlMap(int count, void **materials);
 void NuSpecialConstAlpha(int enabled, float alpha);
-i32 FUN_0073ab20(void *obj, int a2, int count, short *idx, int a5, int a6,
-                 int a7);
+i32 NuHGobjRndrMtxDwa(void *obj, int a2, int count, short *idx, int a5, int a6,
+                      int a7);
 
 // FUNCTION: LEGOBATMAN 0x0059b860
 void FUN_0059b860(char *hierarchy, int world, int render_count, short *indices,
@@ -3194,8 +3118,8 @@ void FUN_0059b860(char *hierarchy, int world, int render_count, short *indices,
   old = (u8)object[0x1a0];
   object[0x1a0] = 1;
   NuSpecialConstAlpha(1, 0.0f);
-  FUN_0073ab20(hierarchy, world, render_count, indices, joints, weights,
-               render_flags);
+  NuHGobjRndrMtxDwa(hierarchy, world, render_count, indices, joints, weights,
+                    render_flags);
   NuSpecialConstAlpha(0, 0.0f);
   NuSpecialMtlMap(0, NULL);
   nurndr_forced_mtl = NULL;
@@ -3444,8 +3368,8 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
           goto evaluated;
         }
       }
-      FUN_00713060(model->hierarchy, joint_count, joint_overrides,
-                   output_matrices);
+      NuHGobjEval(model->hierarchy, joint_count, joint_overrides,
+                  output_matrices);
     evaluated:
       StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, matrix,
                               output_matrices, locator_positions,
@@ -3480,9 +3404,9 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
             APIObjEnableShadowMapRenderingFn();
           }
         }
-        result = FUN_0073ab20(model->hierarchy, (i32)matrix, render_count,
-                              render_indices, (i32)output_matrices, (i32)dwa,
-                              render_flags);
+        result = NuHGobjRndrMtxDwa(model->hierarchy, (i32)matrix, render_count,
+                                   render_indices, (i32)output_matrices,
+                                   (i32)dwa, render_flags);
         if (object != NULL && object->surface_effect_count != 0) {
           NUVEC points[16];
 
@@ -3503,9 +3427,9 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
             g_unk029f3f60 = 1;
           }
           NuRndrStartReflectionRender(result);
-          FUN_0073ab20(model->hierarchy, (i32)reflection, render_count,
-                       render_indices, (i32)output_matrices, (i32)dwa,
-                       render_flags);
+          NuHGobjRndrMtxDwa(model->hierarchy, (i32)reflection, render_count,
+                            render_indices, (i32)output_matrices, (i32)dwa,
+                            render_flags);
           NuRndrEndReflectionRender();
           if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
             g_unk029f3f60 = 0;
@@ -3624,7 +3548,8 @@ struct NUFPAR {
   char pad0[0x910];
   char *word_buffer_ptr;
 };
-NUFPAR *NuFParCreate(char *filename);
+struct nufpar_s;
+nufpar_s *NuFParCreate(char *filename);
 struct nufpar_s;
 i32 NuFParGetLine(nufpar_s *parser);
 i32 NuFParGetWord(nufpar_s *parser);
@@ -3646,7 +3571,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   i32 inside;
   i32 index;
   i32 length;
-  parser = NuFParCreate(file);
+  parser = (NUFPAR *)NuFParCreate(file);
   if (parser == NULL) {
     Unk_00595e80(file);
   }

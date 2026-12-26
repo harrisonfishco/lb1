@@ -809,9 +809,9 @@ extern u32 g_unk009606f8;
 
 // from saga-pc legogame/panel.cpp DrawHitPoints
 // FUNCTION: LEGOBATMAN 0x004ddc80
-i32 FUN_004ddc80(PanelObjView_004dfc30 *obj, f32 x, f32 y, f32 scale,
-                 f32 scale_factor, i32 alignment, f32 alpha, i32 pulse_enabled,
-                 void *slot_pointer) {
+i32 DrawHitPoints(PanelObjView_004dfc30 *obj, f32 x, f32 y, f32 scale,
+                  f32 scale_factor, i32 alignment, f32 alpha, i32 pulse_enabled,
+                  void *slot_pointer) {
   HeartSlot_004ddc80 *slot = (HeartSlot_004ddc80 *)slot_pointer;
   i32 two_rows;
   if ((obj->flags140c & 0x80000000) != 0) {
@@ -1286,8 +1286,8 @@ void FUN_004de8f0(i32 paused) {
         } else {
           y = status_y + PANEL_HEARTY;
         }
-        FUN_004ddc80(object, x, y, HEARTSIZE, 1.0f, alignment, alpha, 1,
-                     &(&g_unk009606c8)[player]);
+        DrawHitPoints(object, x, y, HEARTSIZE, 1.0f, alignment, alpha, 1,
+                      &(&g_unk009606c8)[player]);
       } else if (paused == 0 && g_unk00acb714 == 0) {
         y = NuFmod(g_unk00a9600c, 1.5f) >= 0.5f ? MissionDropInAlpha : 0.0f;
         i32 drop_alpha = (i32)(y * 128.0);
@@ -1495,8 +1495,8 @@ static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,
         FUN_0061f8f0(obj->type15b0, 0, 0.0f, g_unk009606c0, 0.0f, g_unk009606c4,
                      0x86, alpha, alpha, 1, 0);
       }
-      FUN_004ddc80(obj, 0.0f, BOSSHEARTY, BOSSHEARTSIZE, 1.0f, 0, alpha, 1,
-                   &g_unk009606f8);
+      DrawHitPoints(obj, 0.0f, BOSSHEARTY, BOSSHEARTSIZE, 1.0f, 0, alpha, 1,
+                    &g_unk009606f8);
       return 1;
     }
     g_unk009ccadc = 0;
@@ -1509,7 +1509,7 @@ extern i32 g_unk_00ab39c4;
 // GLOBAL: LEGOBATMAN 0x00ab39c8
 i32 g_unk_00ab39c8;
 // FUNCTION: LEGOBATMAN 0x004dfe10
-void Unk_SetPair_004dfe10(i32 a, i32 b) {
+void DrawBossHitPoints(i32 a, i32 b) {
   g_unk_00ab39c4 = a;
   g_unk_00ab39c8 = b;
 }
@@ -1808,7 +1808,7 @@ void FUN_004e0af0(i32 value, i32 flag, i32 reset) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004e0cc0
-void Unk_SetPanel3DMul_004e0cc0(i32 flag) {
+void InitPanel(i32 flag) {
   f32 w;
   f32 h;
   if (flag) {
@@ -2045,7 +2045,7 @@ void DebrisDraw(i32 unused, i32 pass);
 void GizmoSysPanelDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 void Hint_Draw(i32 viewport);
 void DrawMenu(i32 paused);
-void FUN_006f1e80(i32 a);
+void NuCameraSet(i32 a);
 
 #define PLAYER(object) ((Unk004e0d90Player *)(object))
 #define LEVEL (*(Unk004e0d90Level **)((char *)WORLD + 0x12c))
@@ -2365,7 +2365,7 @@ draw_menu:
   if (GameCam != NULL) {
     *g_unk00a96128 = *(NUMTX *)((char *)GameCam + 0xb8);
   }
-  FUN_006f1e80((i32)g_unk00a96128);
+  NuCameraSet((i32)g_unk00a96128);
 }
 
 // FUNCTION: LEGOBATMAN 0x004e2520

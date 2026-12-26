@@ -1244,8 +1244,8 @@ extern NUANGVEC g_unk029f3eec;
 
 // FUNCTION: LEGOBATMAN 0x00713060
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEval)
-void FUN_00713060(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
-                  NUMTX *matrices) {
+void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
+                 NUMTX *matrices) {
   NUHGOBJ_JOINT_OVERRIDE *overrides = (NUHGOBJ_JOINT_OVERRIDE *)override_data;
   NUHGOBJ_JOINT_OVERRIDE *override_by_joint[256];
   u8 i;

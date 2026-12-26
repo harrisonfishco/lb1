@@ -491,7 +491,7 @@ extern nuvec_s plr_lastpos;
 extern nuvec_s v000;
 
 void InitSurfaceInfo(GameObject_s *obj);
-void SetObjOnSurface(GameObject_s *obj, i32 a);
+i32 SetObjOnSurface(GameObject_s *obj, i32 a);
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
@@ -1086,7 +1086,7 @@ extern f32 FRAMETIME;
 i32 SpecialMove_IsInMultiPhase(GameObject_s *object);
 i32 oneAtOnce_CanAttack(GameObject_s *object, GameObject_s *opponent);
 f32 oneAtOnce_GetHoldRange(GameObject_s *object);
-unsigned __int64 GetUnk5f10f0(GameObject_s *object);
+i64 GetUnk5f10f0(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x00458c40
 static i32 OpponentShouldntBeAttacked(GameObject_s *opponent) {
@@ -5109,7 +5109,7 @@ struct Unk00470ae0Node {
   Unk00470ae0Info *info;
   NULISTHDR inner;
 };
-void AddLevSfx(i32 a, i32 b, char *s, i32 c);
+void AddLevSfx(WORLDINFO_s *a, nuvec_s *b, char *s, i32 c);
 i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                    char **args, int argc, int flags, f32 time);
 
@@ -5128,7 +5128,7 @@ void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
           for (i32 i = 0; i < n->argc; i++) {
             char *s = NuStrIStr(n->args[i], "name=");
             if (s != NULL)
-              AddLevSfx(a, 0, s + 5, -1);
+              AddLevSfx((WORLDINFO_s *)a, 0, s + 5, -1);
           }
         }
         n = (Unk00470ae0Node *)NuListGetNext(h, (NULISTLNK *)n);
@@ -5352,7 +5352,7 @@ i32 Action_PlayerSpeederHack(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 extern void (*SetPlayerControlFn)(GameObject_s *object);
-void AIScriptSetBaseScriptStateByName(AIPACKET_s *packet, char *name);
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *packet, char *name);
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
 
 // FUNCTION: LEGOBATMAN 0x00453a10
@@ -5384,7 +5384,7 @@ i32 Action_Activate(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           if (SetPlayerControlFn != NULL)
             SetPlayerControlFn(o);
           else
-            AIScriptSetBaseScriptStateByName((AIPACKET_s *)o->process290,
+            AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)o->process290,
                                              "Base");
         } else {
           ResetAICreature(o, sys);
@@ -5400,7 +5400,8 @@ i32 Action_Activate(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (SetPlayerControlFn != NULL)
         SetPlayerControlFn(obj);
       else
-        AIScriptSetBaseScriptStateByName((AIPACKET_s *)obj->process290, "Base");
+        AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)obj->process290,
+                                         "Base");
     } else {
       ResetAICreature(obj, sys);
     }
@@ -9555,7 +9556,8 @@ i32 Action_SetTaggable(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 void ComplexSockPosition(SOCKSYS_s *sys, nuvec_s *pos, i32 sock, i32 segment,
                          void *out);
-void ComplexSockAngles(void *angles);
+struct SOCKROT_s;
+void ComplexSockAngles(SOCKROT_s *angles);
 void CurrentStart(GameObject_s *obj, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x0045f830
@@ -9583,7 +9585,7 @@ i32 Action_UseCurrentSpeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (snap != 0) {
         ComplexSockPosition(g_unk00960894->sock_sys, &obj->position,
                             obj->sock_id, obj->sock_segment, &obj->sock_pos870);
-        ComplexSockAngles(obj->sock_angles);
+        ComplexSockAngles((SOCKROT_s *)obj->sock_angles);
       }
     }
     if (snap != 0)
@@ -13086,7 +13088,7 @@ void AILocatorSet_CheckLocatorsStillAssigned(Unk6af250Obj *obj,
                                              Unk6af250Arg *arg);
 extern "C" f32 NuFsqrt(f32 f);
 i32 Hub_FindFreeCharacter();
-u16 FUN_0044c6f0(i32 second, i32 random);
+u16 GetGenericGoon(i32 second, i32 random);
 i32 CharIDFromName(char *name);
 AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators, i32 count,
                                    f32 clip_radius, nuvec_s *position,
@@ -13357,7 +13359,7 @@ i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if (NuStrIStr(params[index], "type=generic_goon") != NULL) {
         if (model_count < 10) {
           i32 in_hub = (g_unk00960894->current_level->flags >> 24) & 1;
-          i16 model = FUN_0044c6f0(1, in_hub);
+          i16 model = GetGenericGoon(1, in_hub);
           if (model != -1) {
             models[model_count++] = model;
           }

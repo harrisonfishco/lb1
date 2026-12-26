@@ -70,7 +70,8 @@ struct Unk636f40World {
 };
 i32 g_unk00acde90;
 extern Unk006370f0Ent g_unk00acda50[];
-Unk636f40World *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void *GizFlock_AddDynamicAntinodeSphere(void *o, void *src, f32 r);
 
 // FUNCTION: LEGOBATMAN 0x00636f40
@@ -86,7 +87,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
       g_unk00acde90 = i + 1;
       g_unk00acda50[i].r2 = r2;
     }
-    Unk636f40World *w = WorldInfo_CurrentlyActive();
+    Unk636f40World *w = (Unk636f40World *)WorldInfo_CurrentlyActive();
     if (w != 0) {
       GizFlock_AddDynamicAntinodeSphere(w, pos, r);
     }
@@ -337,7 +338,8 @@ struct Unk00637430Obj {
   char pad1444[4];
   f32 f1448;
 };
-f32 AnimSpeedZ(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x00637430
 i32 FUN_00637430(Unk00637430Obj *o) {
@@ -345,7 +347,7 @@ i32 FUN_00637430(Unk00637430Obj *o) {
   u16 a = o->anim;
   if ((i16)a != -1 && o->model->tab[(i16)o->anim] != 0) {
     Unk00637430Model *m = o->model;
-    speed = AnimSpeedZ(m, (i16)o->anim);
+    speed = AnimSpeedZ((CHARACTERMODEL_s *)m, (i16)o->anim);
   } else if (o->anim == (u16)g_unk00961a68) {
     speed = o->mid->in24->fac;
   } else {

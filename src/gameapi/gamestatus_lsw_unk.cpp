@@ -55,7 +55,7 @@ void Unk_InlineUser_0064c580(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0064c5a0
-char *Unk_0064c5a0(char *o, i32 unused) {
+char *SetDrawGoldBrick(char *o, i32 unused) {
   i32 i = *(signed char *)(o + 0xc6);
   if (*(char *)(o + i + 0xfe) != 0) {
     o = *(char **)(o + 0x138);
@@ -363,7 +363,7 @@ struct StatusPacket64 {
   StatusStage64 *next;
 };
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
-void FUN_00434630(void);
+void ReCalculateCompletionPoints(void);
 // GLOBAL: LEGOBATMAN 0x00ad1884
 extern i32 g_unk00ad1884;
 
@@ -414,7 +414,7 @@ void NextStatusStage(StatusPacket64 *packet) {
     ResetRumble((RUMBLE_PACKET_RESOURCE *)packet->rumble1);
   }
   if (packet->stage != 0 && packet->stage->type == 11) {
-    FUN_00434630();
+    ReCalculateCompletionPoints();
   }
 }
 
@@ -672,7 +672,7 @@ struct Unk00648d80Obj;
 int Episode_CountOpenAreas(AreaList00648de0 *list, int *num_done);
 i32 FUN_00648d80(Unk00648d80Obj *o, u32 mask, u32 value);
 int AllMiniKitsDone(char *p, u32 mask);
-i32 FUN_006409e0(i32 id);
+i32 AddToCollection(i32 id);
 void FUN_00647f80(i32 idx);
 void FUN_005fcbd0(i32 v);
 void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
@@ -1241,7 +1241,7 @@ void FUN_0064d2c0(void *world) {
       if (p->flags.minikit_gold &&
           AllMiniKitsDone((char *)g_unk00aca594, 0) != 0 &&
           g_unk00ad1a0c != 0 && *g_unk00ad1a0c != -1) {
-        FUN_006409e0(*g_unk00ad1a0c);
+        AddToCollection(*g_unk00ad1a0c);
         Unk_PushPair((char *)p, 0x11, 0);
       }
     }
@@ -2083,7 +2083,7 @@ static inline char *PCString64(i32 id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0064fca0
-void FUN_0064fca0(void) {
+void DrawStatusScreen(void) {
   if (g_unk0085ad44 != 0) {
     return;
   }
@@ -2316,12 +2316,12 @@ extern StatusLevel64 *g_unk00aca8c0;
 // GLOBAL: LEGOBATMAN 0x00acb6e0
 extern StatusLevel64 *g_unk00acb6e0;
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
-StatusLevel64 *Area_FindNextPlayLevel(i32 level);
+LEVELDATA_s *Area_FindNextPlayLevel(i32 level);
 void NeedScreenGrab(i32 needed);
 void FUN_005a57d0(void);
 void InitChallenge(i32 area);
 void InitMission(MISSIONSYS *system, i32 index);
-void Unk_00535b70(void);
+void NuSound3StopRumble(void);
 u32 g_unk00ad18b0;
 extern u32 g_unk00ad1964;
 
@@ -2336,8 +2336,8 @@ void FUN_00650410(i32 choice) {
   i16 next = g_unk00ad19d2;
   if (choice == 0 && ((g_unk00ad1964 & 0x100) != 0 || g_unk00ad195a != 0 ||
                       g_unk00ad195b != 0)) {
-    g_unk00aca89c_level =
-        Area_FindNextPlayLevel(g_unk00aca554[g_unk00ad18c8->index].level);
+    g_unk00aca89c_level = (StatusLevel64 *)Area_FindNextPlayLevel(
+        g_unk00aca554[g_unk00ad18c8->index].level);
     g_unk00ab089c = 0xffffffbf;
     g_unk00aca570 = 1;
     FADETYPE fade;
@@ -2387,7 +2387,7 @@ void FUN_00650410(i32 choice) {
     g_unk00ab0840 = g_unk00ab0878;
     g_unk00ab0844 = g_unk00ab087c;
   }
-  Unk_00535b70();
+  NuSound3StopRumble();
 }
 
 // FUNCTION: LEGOBATMAN 0x006506b0
@@ -2675,7 +2675,7 @@ struct StatusStage650df0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00650df0
-void FUN_00650df0(void) {
+void UpdateStatusScreen(void) {
   f32 elapsed = FRAMETIME;
   i32 select = 0;
   i32 up = 0;

@@ -173,7 +173,8 @@ int rtl_dynamic_max;
 static int rtl_dynamic_cnt = 0;
 
 struct nulnkhdr_s *NuLstGetByIdx(struct nulsthdr_s *list, int index);
-void NuLstFree(struct nulnkhdr_s *node);
+struct nulstnode_s;
+void NuLstFree(nulstnode_s *node);
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
@@ -1176,7 +1177,7 @@ struct nulstnode_s;
 nulstnode_s *NuLstAllocTail(struct nulsthdr_s *list);
 
 // FUNCTION: LEGOBATMAN 0x0058b120
-int RtlDynamicAllocUnk(void) {
+int rtlDynamicAlloc(void) {
   RtlDynLightUnk *light;
   if (rtl_dynamic_pool == 0) {
     return -1;
@@ -1233,7 +1234,7 @@ extern "C" void rtlDynamicFree(int id) {
   if (rtl_dynamic_pool != 0 && id >= 0 && id < rtl_dynamic_max) {
     struct nulnkhdr_s *light = NuLstGetByIdx(rtl_dynamic_pool, id);
     if (light != 0) {
-      NuLstFree(light);
+      NuLstFree((nulstnode_s *)light);
       --rtl_dynamic_cnt;
     }
   }
@@ -1297,7 +1298,7 @@ i32 rtlDynamicAllocTemplate(char *set, i32 user_id) {
   RTL_LIGHT *light;
   template_id = rtlFindByUserId((RtlDirectionEntry *)set, user_id);
   if (template_id >= 0) {
-    id = RtlDynamicAllocUnk();
+    id = rtlDynamicAlloc();
     if (id >= 0) {
       light = (RTL_LIGHT *)NuLstGetByIdx(rtl_dynamic_pool, id);
       *light = ((RTL_LIGHT *)(set + 4))[template_id];
@@ -1592,7 +1593,7 @@ i32 rtlResetDynamic(void) {
     NULNKHDR *entry = NuLstGetNext(rtl_dynamic_pool, NULL);
     while (entry != NULL) {
       NULNKHDR *next = NuLstGetNext(rtl_dynamic_pool, entry);
-      NuLstFree(entry);
+      NuLstFree((nulstnode_s *)entry);
       entry = next;
     }
     rtl_dynamic_cnt = 0;
@@ -1913,7 +1914,8 @@ static inline void RtlVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
 // from saga-pc gameapi/rtl.cpp (rtlLoadSet)
 // FUNCTION: LEGOBATMAN 0x0058bd60
-void *FUN_0058bd60(const char *path, u32 *buffer, void *buffer_end) {
+void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
+  u32 *buffer = (u32 *)buffer_;
   RTL_SET *set;
   i32 i;
   *buffer = (*buffer + 3) & ~3u;

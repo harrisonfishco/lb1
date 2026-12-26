@@ -1481,7 +1481,7 @@ i32 FUN_005f1580(Src005f1580 *src, Dst005f1580 *dst);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void SuperCarry_Start(GameObject_s *obj, void *blowup, i32 immediate);
 i32 FUN_005cfdc0(char *obj);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 __int64 PlayerItems_GetField64(char *p);
 i32 IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
@@ -1500,7 +1500,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
                                f32 range_squared, u32 model_mask, i32 a, i32 b,
                                i32 c, f32 d, GameObject_s *only, i32 e);
 Unk0062bf60Target *FUN_0062bf60(Unk0062bf60Obj *o);
-i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type);
+i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type);
 i32 Unk_0062c5b0(char *obj);
 void SetWeaponIn(GameObject_s *object);
 void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag);
@@ -1746,7 +1746,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     return;
   }
   if ((WHIP(object)->flags & 0x80) && WHIP(object)->ground_flags != 0 &&
-      ObjLandReady((char *)object)) {
+      ObjLandReady((GameObject_s *)object)) {
     nuvec_s dir;
     i32 kind = -1;
     i32 anim = g_unk009619f0;
@@ -2039,8 +2039,8 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
                 object, &WHIP(object)->collision_position, &dir, 1.0f, 1.0f, 0,
                 1, 1, -1, 0.0576f, (GameObject_s *)0, 1);
             if (near_target != NULL &&
-                FUN_0062f510((char *)object, (char *)near_target, 0x200, 0) !=
-                    -1) {
+                SpecialMove_Check((char *)object, (char *)near_target, 0x200,
+                                  0) != -1) {
               FUN_0062c880((char *)object, (i32)near_target, 0x1b);
             }
           }

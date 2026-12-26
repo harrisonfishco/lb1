@@ -68,7 +68,7 @@ typedef struct HUBEPISODEINFO_s {
 
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
-HIAREADATA_s *Area_FindByName(char *name, i32 *index);
+AREADATA_s *Area_FindByName(char *name, i32 *index);
 i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x00acb6e4
@@ -115,7 +115,7 @@ void HubAreaInfo_Init(WORLDINFO_s *world) {
         if (e->camera_spline != NULL && e->camera_spline->len < 2)
           e->camera_spline = NULL;
       }
-      e->areadata = Area_FindByName(e->area, NULL);
+      e->areadata = (HIAREADATA_s *)Area_FindByName(e->area, NULL);
       if (e->special != NULL)
         NuSpecialFind(world->scn140, (nuhspecial_s *)e->sp_dummy, e->special,
                       1);

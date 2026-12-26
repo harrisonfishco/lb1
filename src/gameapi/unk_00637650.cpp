@@ -370,7 +370,7 @@ struct nuvec_s;
 struct AIPATHINFO_s;
 void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
                      AIPATHINFO_s *path_info, i32 set_on_surface);
-void InitPlayerAI(char *object);
+void InitPlayerAI(GameObject_s *object);
 void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle,
                         i32 blend_camera, i32 immediate);
 
@@ -429,7 +429,7 @@ void FUN_00637e50(i32 restore_progress) {
         SnapCreaturePos(
             takeover[i].object, &controller->position, controller->u246,
             (AIPATHINFO_s *)((AIPATHINFO *)((char *)controller + 0x3e8)), 1);
-        InitPlayerAI((char *)controller);
+        InitPlayerAI((GameObject_s *)controller);
         TakeOverGameObject(controller, takeover[i].object, 0, 1);
       }
     }
@@ -802,13 +802,13 @@ extern f32 g_unk00943810;
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern char *CDataList;
-Unk638900World *WorldInfo_CurrentlyActive(void);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void *AddGameMsg(Unk638900Msg *message);
 
 // FUNCTION: LEGOBATMAN 0x00638900
 void FUN_00638900(char *o, i32 alpha) {
   Unk638900Msg msg;
-  Unk638900World *world = WorldInfo_CurrentlyActive();
+  Unk638900World *world = (Unk638900World *)WorldInfo_CurrentlyActive();
   nuvec_s pos;
   f32 half;
   nuvec_s hi, lo;

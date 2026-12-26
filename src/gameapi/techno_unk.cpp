@@ -220,7 +220,7 @@ struct TechnoEnt_005a7310 {
 };
 
 // Stand-in for 0x005a7310 (lives in batman/unk_005a63c0.cpp): gives
-// FUN_005a7e40 its register convention.
+// Technos_LateUpdate its register convention.
 static __declspec(noinline) void FUN_005a7310(TechnoEnt_005a7310 *ent,
                                               i32 index, numtx_s *mtx) {
   i32 off = index * sizeof(TechnoSlotA_005a7310);
@@ -272,7 +272,7 @@ extern i32 LEGOCONTEXT_TECHNO;
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x005a7e40
-void FUN_005a7e40(TechnoArrayWorld_005a7e40 *world) {
+void Technos_LateUpdate(TechnoArrayWorld_005a7e40 *world) {
   if (world == 0) {
     return;
   }
@@ -495,7 +495,7 @@ struct GRAPPLEMTL_s {
 // GLOBAL: LEGOBATMAN 0x00a984c0
 GRAPPLEMTL_s *GrappleMtls[4];
 
-GRAPPLEMTL_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(GRAPPLEMTL_s *mtl);
 i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
@@ -904,7 +904,7 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
   if (GrappleMtls[0] != 0)
     GrappleMtls[0]->head = 0x04040404;
   for (i32 i = 0; i < 4; i++) {
-    GRAPPLEMTL_s *mtl = NuMtlCreate(1);
+    GRAPPLEMTL_s *mtl = (GRAPPLEMTL_s *)NuMtlCreate(1);
     if (mtl != 0) {
       mtl->f70 = 1.0f;
       mtl->filter_mode = 1;
@@ -1695,7 +1695,7 @@ void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005aaf40
-void FUN_005aaf40(char *world) {
+void Grapples_Update(char *world) {
   GRAPPLE *g = *(GRAPPLE **)(world + 0x51f4);
   char *occupant;
   f32 ground;
@@ -2203,7 +2203,7 @@ struct Unk5abdf0Obj {
   u16 anim;
 };
 extern i16 g_unk00961960, g_unk00961964;
-extern f32 AnimSpeedZ(void *model, i32 animation);
+extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern u64 Cheats_CheckFlags(u64 flags);
 
 // FUNCTION: LEGOBATMAN 0x005abdf0
@@ -2211,7 +2211,7 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   f32 s;
   if (out1 != 0) {
     if (g_unk00961960 != -1 && o->anim == (u16)g_unk00961960) {
-      s = AnimSpeedZ(o->model, (i16)o->anim);
+      s = AnimSpeedZ((CHARACTERMODEL_s *)o->model, (i16)o->anim);
       if (s <= 0.0f) {
         s = 1.0f;
       } else if (s < 0.5f) {
@@ -2227,7 +2227,7 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   }
   if (out2 != 0) {
     if (g_unk00961964 != -1 && o->anim == (u16)g_unk00961964) {
-      s = AnimSpeedZ(o->model, (i16)o->anim);
+      s = AnimSpeedZ((CHARACTERMODEL_s *)o->model, (i16)o->anim);
       if (s <= 0.0f) {
         s = 0.75f;
       } else if (s < 0.5f) {
@@ -2584,7 +2584,7 @@ void PlayGruntSfx(GameObject_s *object);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 extern "C" float NuAnimEndFrame(void *animation_data);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void SetWeaponIn(GameObject_s *object);
 void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6);
@@ -3100,7 +3100,7 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
     return;
   if (!(obj->flags1fc & 0x80) && obj->ai_action != 1)
     return;
-  if (ObjLandReady((char *)obj) || (obj->flags1310 & 0x800000) ||
+  if (ObjLandReady((GameObject_s *)obj) || (obj->flags1310 & 0x800000) ||
       (g_unk0096049c != -1 && obj->context == g_unk0096049c) ||
       (g_unk00960478 != -1 && obj->context == g_unk00960478 &&
        g_unk00961978 != -1 && obj->animation == g_unk00961978 &&

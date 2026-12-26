@@ -445,10 +445,10 @@ struct Unk0062c450Target;
 struct Unk5f10f0View;
 bool IsUnk0062bf50Clear(Unk0062bf50 *p);
 Unk0062c450Target *FUN_0062c450(Unk0062c450Obj *o);
-__int64 GetUnk5f10f0(Unk5f10f0View *p);
+i64 GetUnk5f10f0(GameObject_s *p);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void Hint_SetComplete(i32 id);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 extern GAMECAMERA_s *GameCam;
@@ -847,10 +847,11 @@ void FUN_00676fc0(GameObject_s *obj_, i32 hold) {
       if (had == 0) {
         Unk_005f40d0((u8 *)obj, 0x100000, 0, 1, 0);
       }
-      if (hold != 0 && SF_AT(obj, 0x24d, u8) != 0 && ObjLandReady(obj) != 0 &&
+      if (hold != 0 && SF_AT(obj, 0x24d, u8) != 0 &&
+          ObjLandReady((GameObject_s *)obj) != 0 &&
           (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) &
            0x100000) != 0) {
-        if ((GetUnk5f10f0((Unk5f10f0View *)obj) & 0x100000) == 0) {
+        if ((GetUnk5f10f0((GameObject_s *)obj) & 0x100000) == 0) {
           Unk_005f40d0((u8 *)obj, 0x100000, 0, 1, 1);
           return;
         }

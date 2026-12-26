@@ -1448,7 +1448,7 @@ extern i32 g_unk00961730;
 extern nuvec_s ShadNorm;
 
 // FUNCTION: LEGOBATMAN 0x005e49d0
-void FUN_005e49d0(char *p) {
+void ClimbObject_FindNormal(char *p) {
   u8 *info = *(u8 **)(p + 0x14);
   char *tab = *(char **)(*(char **)(p + 0x18) + 0x7c);
   char *e0 = tab + info[0x10] * 0x5c;
@@ -1527,7 +1527,7 @@ void FUN_005e4b30(Unk5e4b30World *w) {
             w->buf->count++;
             *(u32 **)(slot + 0x14) = e;
             *(Unk5e4b30Item **)(slot + 0x18) = it;
-            FUN_005e49d0(slot);
+            ClimbObject_FindNormal(slot);
           }
         }
       }
@@ -1536,8 +1536,8 @@ void FUN_005e4b30(Unk5e4b30World *w) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e4c60
-void FUN_005e4c60(World005e4c60 *world, AIPATHCNX *connection,
-                  ClimbInfo005e4c60 *info) {
+void AddClimbHelper(World005e4c60 *world, AIPATHCNX *connection,
+                    ClimbInfo005e4c60 *info) {
   if (world != 0 && world->f2bf8 != 0 && world->climb != 0) {
     if (connection != 0 && info != 0) {
       CLIMB_SLOT *object = 0;

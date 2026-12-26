@@ -1221,7 +1221,8 @@ i32 FUN_004145c0(Packet00411d90 *packet, Object00412f80 *object) {
 }
 
 struct Unk006be0e0Proc;
-i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
+struct AISCRIPTPROCESS_s;
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 // GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
 typedef i32 (*PrepareSpecialMoveFn00414670)(Packet00411d90 *, Object00412f80 *,
@@ -1253,8 +1254,9 @@ i32 Batman_PreparingForSpecialMove(Packet00411d90 *packet,
             0 &&
         UAT(owner, 0x13bc, void *) == 0 && UAT(owner, 0x9db, u8) != 0x3c &&
         (capabilities & 0xffff7fff) == 0) {
-      AIScriptSetBaseScriptStateByName(UAT(object, 4, Unk006be0e0Proc *),
-                                       "TakeOverJump");
+      AIScriptSetBaseScriptStateByName(
+          (AISCRIPTPROCESS_s *)UAT(object, 4, Unk006be0e0Proc *),
+          "TakeOverJump");
       return 1;
     }
     if (capabilities != 0 &&

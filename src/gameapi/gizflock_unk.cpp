@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "anim_unk.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "sfx_unk.h"
@@ -1269,7 +1270,7 @@ struct Set00667340 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00667340
-void FUN_00667340(i32 enable, Set00667340 *set, u32 *bits) {
+void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits) {
   Rec00667340 *rec;
   i32 i;
   if (bits == NULL) {
@@ -1814,24 +1815,6 @@ void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys) {
 
 #include "../nu2api/numath/numtx.h"
 
-struct MINIANIMPACKET_s {
-  f32 current_time;           // 0x00
-  f32 previous_time;          // 0x04
-  f32 blend_elapsed;          // 0x08
-  f32 blend_duration;         // 0x0c
-  f32 blend_source_time;      // 0x10
-  f32 blend_target_time;      // 0x14
-  u8 flags;                   // 0x18
-  u8 blending;                // 0x19
-  i16 blend_animation_a;      // 0x1a
-  i16 blend_animation_b;      // 0x1c
-  i16 current_animation_id;   // 0x1e
-  i16 previous_animation_id;  // 0x20
-  i16 requested_animation_id; // 0x22
-};
-struct ANIMPACKET_s {
-  u32 words[0x12];
-};
 struct CHARACTER_MODEL_LAYERS;
 struct Blk8 {
   f32 weight; // 0x00
@@ -3096,7 +3079,7 @@ struct FlockEntry {
 };
 
 // FUNCTION: LEGOBATMAN 0x0066b780
-void FUN_0066b780(void *unused, u8 *sys) {
+void GizFlock_Draw(void *unused, u8 *sys) {
   i32 i, j;
   for (i = 0; i < *(u16 *)(sys + 4); i++) {
     if ((*(FlockEntry **)sys)[i].flags & 1)

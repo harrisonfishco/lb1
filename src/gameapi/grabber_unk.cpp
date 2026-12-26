@@ -992,7 +992,8 @@ extern i32 obstacle_gizmotype_id;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern GRVLevelEnt *LevelProgressData;
-void ResetAnimPacket(void *packet, i32 animation);
+struct ANIMPACKET_s;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
 
@@ -1227,7 +1228,7 @@ void Grabber_Reset(GRVWorld *world) {
     grabber->gz = grabber->iz;
   }
   grabber->shadow_h = grabber->floor_h = 2000000.0f;
-  ResetAnimPacket(&grabber->anim, -1);
+  ResetAnimPacket((ANIMPACKET_s *)&grabber->anim, -1);
   grabber->state = 0;
   if (grabber->victim != NULL) {
     Grabber_SetVictimPos(grabber);
@@ -1517,7 +1518,8 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     i32 (*filter)(GameObject_s *));
 GRVBlowup *FUN_005de890(GRVWorld *world, nuvec_s *position, f32 range,
                         i32 require);
-i32 GameAnimSet_IsAnimationReset(GRVAnimSet *set);
+struct GAMEANIMSET_s;
+i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        numtx_s *particle_orientation);
@@ -1853,7 +1855,8 @@ void Grabber_Update(GRVWorld *world) {
       } else {
         if (grabber->bits.latched && grabber->act != NULL &&
             grabber->act->visible &&
-            GameAnimSet_IsAnimationReset(grabber->act->anim_set) != 0) {
+            GameAnimSet_IsAnimationReset(
+                (GAMEANIMSET_s *)grabber->act->anim_set) != 0) {
           grabber->bits.latched = 0;
         }
         if (grabber->victim == NULL && grabber->blowup == NULL) {
@@ -1898,7 +1901,8 @@ void Grabber_Update(GRVWorld *world) {
     } else {
       if (grabber->bits.latched && grabber->act != NULL &&
           grabber->act->visible &&
-          GameAnimSet_IsAnimationReset(grabber->act->anim_set) != 0) {
+          GameAnimSet_IsAnimationReset(
+              (GAMEANIMSET_s *)grabber->act->anim_set) != 0) {
         grabber->bits.latched = 0;
       }
       if (!grabber->bits.latched && grabber->act != NULL &&

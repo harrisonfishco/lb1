@@ -804,7 +804,7 @@ extern "C" f32 FUN_00716f20(f32 x);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 struct nucamera_s;
 nucamera_s *NuCameraGetAxes(void);
-nuvec_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetAxes2(void);
 void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void Unk_007149e0(Unk63f0f0Block *src);
 
@@ -1363,7 +1363,7 @@ void FUN_0063fe20(void *set) {
 void Unk_0063fe90(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0063fea0
-void Unk_0063fea0(void) {}
+void CollectionConfigDiagnostic(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00641800
 static f32 NuFabs(f32 f);
@@ -1681,8 +1681,8 @@ struct SnakeAddPart_s {
 };
 
 extern "C" void g_unk005f7cc0(PART_s *part);
-extern "C" void FUN_005f7d00(PART_s *part);
-void FUN_005f7bb0(PART_s *part);
+extern "C" void PartDraw_Flickerer(PART_s *part);
+void PartImpact_Brick(PART_s *part);
 void SetKillPartMom(NUVEC *momentum);
 PART_s *AddPart(SnakeAddPart_s *params);
 // GLOBAL: LEGOBATMAN 0x0095e070
@@ -1730,8 +1730,8 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
       params.lighting_data = &object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = g_unk005f7cc0;
-      params.draw_fn = FUN_005f7d00;
-      params.impact_fn = FUN_005f7bb0;
+      params.draw_fn = PartDraw_Flickerer;
+      params.impact_fn = PartImpact_Brick;
       AddPart(&params);
     }
   }
@@ -1783,8 +1783,8 @@ void SnakeBeenHit(SnakeObject_s *object) {
       params.lighting_data = &object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = g_unk005f7cc0;
-      params.draw_fn = FUN_005f7d00;
-      params.impact_fn = FUN_005f7bb0;
+      params.draw_fn = PartDraw_Flickerer;
+      params.impact_fn = PartImpact_Brick;
       AddPart(&params);
     }
   }
@@ -1887,7 +1887,7 @@ void FUN_006424c0(UnkWorldPage2 *w) {
 }
 
 extern "C" void edanimStopPage(i32 page);
-void FUN_005819e0(i8 page);
+void edppStopPage(i8 page);
 void DebFreeAllCreatedEffects(void);
 extern i32 g_unk009665e8;
 extern i32 g_unk009665e4;
@@ -1898,16 +1898,16 @@ void FUN_00642510(UnkWorldPage2 *w) {
     edanimStopPage(w->startPage);
   }
   if (*(i32 *)&w->page != -1) {
-    FUN_005819e0(w->page);
+    edppStopPage(w->page);
   }
   if (g_unk009665e8 != -1) {
-    FUN_005819e0(g_unk009665e8);
+    edppStopPage(g_unk009665e8);
   }
   if (g_unk009665e4 != -1) {
-    FUN_005819e0(g_unk009665e4);
+    edppStopPage(g_unk009665e4);
   }
   if (g_unk009665ec != -1) {
-    FUN_005819e0(g_unk009665ec);
+    edppStopPage(g_unk009665ec);
   }
   DebFreeAllCreatedEffects();
 }
@@ -2167,7 +2167,8 @@ SCSlot *SuperCarry_FindCoopCarryByObj(void *obj);
 
 // GLOBAL: LEGOBATMAN 0x00961984
 extern u16 g_unk00961984;
-f32 AnimSpeedZ(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 #include "gamepads_unk.h"
 
@@ -2240,7 +2241,8 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
     u16 a;
     if (OF(obj, u8, 0x9d9) == 3 && OF(obj, i16, 0x9d0) != -1 &&
         OF(OF(obj, void *, 0x50), void **, 0xc)[OF(obj, i16, 0x9d0)] != NULL) {
-      spd = AnimSpeedZ(OF(obj, void *, 0x50), OF(obj, i16, 0x9d0));
+      spd = AnimSpeedZ((CHARACTERMODEL_s *)OF(obj, void *, 0x50),
+                       OF(obj, i16, 0x9d0));
       if (spd <= 0.0f) {
         spd = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0xb0) * 0.5f;
       }
@@ -2249,7 +2251,8 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
     } else if (OF(obj, u8, 0x9d9) == 6) {
       if ((i16)g_unk00961984 != 0 &&
           OF(OF(obj, void *, 0x50), void **, 0xc)[(i16)g_unk00961984] != NULL) {
-        spd = AnimSpeedZ(OF(obj, void *, 0x50), (i16)g_unk00961984);
+        spd = AnimSpeedZ((CHARACTERMODEL_s *)OF(obj, void *, 0x50),
+                         (i16)g_unk00961984);
       } else {
         spd = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0xb0) * 0.5f;
       }

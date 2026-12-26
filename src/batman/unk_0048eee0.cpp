@@ -905,7 +905,7 @@ void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
     AddLevelSfxFromName(g_unk0093e74c, sfx_ids, sfx_count, max_sfx);
 }
 
-void GizPanel_Reset(GIZPANEL *panel);
+void GizPanel_Reset(GIZPANEL_s *panel);
 
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
@@ -1188,7 +1188,8 @@ i32 FUN_004910e0(i16 *arg) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00491200
-void FUN_00491200(char *o) {
+void GizPanel_Reset(GIZPANEL_s *o_) {
+  char *o = (char *)o_;
   nuvec_s *v64 = (nuvec_s *)(o + 0x64);
   nuvec_s t;
   nuvec_s p;

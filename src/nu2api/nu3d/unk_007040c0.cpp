@@ -3089,7 +3089,7 @@ void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0072aec0
-void OcclusionManagerEndFrame_0072aec0(void) {
+void NuOcclusionManagerBeginFrame(void) {
   if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
     OccluderSet *old_building = g_OcclusionManager.building_set;
     OccluderSet *s = g_OcclusionManager.current_set;

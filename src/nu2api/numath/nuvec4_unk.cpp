@@ -1040,7 +1040,7 @@ struct RenderState {
 extern "C" void PCDeviceSetVertexShader(void *shader);
 extern "C" void PCDeviceSetPixelShader(void *shader);
 // FUNCTION: LEGOBATMAN 0x006930d0
-void FUN_006930d0(ShaderPair *s) {
+void NuShaderManagerBindShader(ShaderPair *s) {
   RenderState *r = (RenderState *)g_unk00ad3c1c;
   if (r->cur != s) {
     r->cur = s;

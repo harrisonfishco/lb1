@@ -896,7 +896,7 @@ struct CutLoadSys {
   i32 **f1c;           // 0x1c
 };
 i32 Unk_00618700(char *name);
-void *FUN_0061a460(char *name, i32 flag, i32 *out);
+void *CutSceneFindModel(char *name, i32 flag, i32 *out);
 
 // GLOBAL: LEGOBATMAN 0x009639a0
 extern char CutScene_ConfigKeywords[];
@@ -1052,7 +1052,7 @@ extern CutCharData *CDataList;
 extern CutPlayerObj *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x0061a460
-static void *FUN_0061a460(char *name, i32 flag, i32 *out) {
+static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
   CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
   i32 i;
   if (out != NULL) {
@@ -1109,7 +1109,7 @@ static void *FUN_0061a460(char *name, i32 flag, i32 *out) {
 static void FUN_0061a680(CUTSYS *sys, CutLoadEnt *e, CutLoadSys *ls) {
   i32 idx;
   e->flags5c |= 2;
-  e->f50 = (i32)FUN_0061a460((char *)e->f40, e->flags5c & 2, &idx);
+  e->f50 = (i32)CutSceneFindModel((char *)e->f40, e->flags5c & 2, &idx);
   if (e->f50 == 0) {
     Unk_00618700((char *)e->f40);
   } else if (idx != -1) {
@@ -1934,8 +1934,8 @@ void GCutsceneSetCallback_ad75a4(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75a8(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75b4(GCutsceneCallback fn);
 void CutScene_Cb_0061bb10(int index, GCutscene *cs, float t, i32 paused);
-void CutScene_Cb_0061b750(void *p);
-void CutScene_Cb_0061b290(void *p);
+void CutScene_ResetCharacters(void *p);
+void CutScene_EvalCharacter(void *p);
 void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix);
 
 // GLOBAL: LEGOBATMAN 0x00ad7578
@@ -1945,7 +1945,7 @@ extern volatile int g_streamCutIssued_acb7fc;
 void bgLoadStreamCutScene_0061b970(void *);
 void bgAckStreamCutScene_0061b960(void *);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
-void NuGCutSceneSysPostBackgroundLoad_006c91b0();
+void ListMoveAllToFront();
 
 // FUNCTION: LEGOBATMAN 0x0061b960
 void bgAckStreamCutScene_0061b960(void *param) { g_streamCutIssued_acb7fc = 0; }
@@ -1969,7 +1969,7 @@ void CutScenes_BGLoadManager() {
     bgPostRequest((void *)bgLoadStreamCutScene_0061b970,
                   (void *)bgAckStreamCutScene_0061b960, 0, 0);
   }
-  NuGCutSceneSysPostBackgroundLoad_006c91b0();
+  ListMoveAllToFront();
 }
 
 struct CamResetView;
@@ -2237,13 +2237,14 @@ void NuHGobjEvalAnim2(CutDrawHier *hierarchy, void *animation, f32 time,
                       i32 override_count, void *overrides, NUMTX *matrices);
 struct NUHGOBJ_EVAL;
 struct numtx_s;
-void FUN_00713060(NUHGOBJ_EVAL *hierarchy, i32 override_count, void *overrides,
-                  numtx_s *matrices);
+void NuHGobjEval(NUHGOBJ_EVAL *hierarchy, i32 override_count, void *overrides,
+                 numtx_s *matrices);
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, void *animation_a,
                             f32 frame_a, void *animation_b, f32 frame_b,
                             f32 blend);
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, void *animation, f32 frame);
-f32 AnimEndFrame(CutDrawModel *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
 void StoreLocatorCoordinates(CutDrawModel *model, NUMTX *world, NUMTX *joints,
                              NUVEC *positions, NUMTX *matrices);
 void EnableShadowMapRendering(i32 enable);
@@ -2256,8 +2257,9 @@ void FUN_0059b860(CutDrawHier *hierarchy, NUMTX *world, i32 render_count,
                   i16 *indices, NUMTX *joints, void **weights,
                   i32 render_flags);
 void SetUnk029f400c(u8 a, u8 b);
-i32 FUN_0073ab20(CutDrawHier *hierarchy, NUMTX *world, i32 render_count,
-                 i16 *indices, NUMTX *joints, void **weights, i32 render_flags);
+i32 NuHGobjRndrMtxDwa(CutDrawHier *hierarchy, NUMTX *world, i32 render_count,
+                      i16 *indices, NUMTX *joints, void **weights,
+                      i32 render_flags);
 void CharScene_Draw(CutDrawWorld *world, i32 id, NUMTX *mtx,
                     NUMTX *reflection_mtx);
 f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha);
@@ -2490,7 +2492,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       NuHGobjEvalAnim2(hierarchy, animation_b, instance->frame_b, 0, NULL,
                        joint_matrices);
     } else {
-      FUN_00713060((NUHGOBJ_EVAL *)hierarchy, 0, NULL, joint_matrices);
+      NuHGobjEval((NUHGOBJ_EVAL *)hierarchy, 0, NULL, joint_matrices);
     }
 
     if (dwa_animation_a != NULL && dwa_animation_b != NULL) {
@@ -2508,7 +2510,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       if (current_animation == -1) {
         current_animation = instance->animation_b - 1;
       }
-      end_frame = AnimEndFrame(model, current_animation);
+      end_frame = AnimEndFrame((CHARACTERMODEL_s *)model, current_animation);
       instance->frame_b += FRAMETIME * 60.0f * animation_rate;
       if (instance->frame_b > end_frame) {
         CutDrawAnimConfig *animation_info =
@@ -2525,7 +2527,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       NuHGobjEvalAnim2(hierarchy, animation_a, instance->frame_a, 0, NULL,
                        joint_matrices);
     } else {
-      FUN_00713060((NUHGOBJ_EVAL *)hierarchy, 0, NULL, joint_matrices);
+      NuHGobjEval((NUHGOBJ_EVAL *)hierarchy, 0, NULL, joint_matrices);
     }
     if (dwa_animation_a != NULL) {
       dwa = NuHGobjEvalDwaBlend(render_count, render_indices, dwa_animation_a,
@@ -2548,7 +2550,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
     if (current_animation == -1) {
       current_animation = instance->animation_a - 1;
     }
-    end_frame = AnimEndFrame(model, current_animation);
+    end_frame = AnimEndFrame((CHARACTERMODEL_s *)model, current_animation);
     instance->frame_a += FRAMETIME * 60.0f * animation_rate;
     if (instance->frame_a > end_frame) {
       CutDrawAnimConfig *animation_info =
@@ -2585,8 +2587,8 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   if (hierarchy->layer_count > 1) {
     SetUnk029f400c(cutscene->unknown_41, 1);
   }
-  FUN_0073ab20(hierarchy, &world_matrix, render_count, render_indices,
-               joint_matrices, dwa, character->flags & 8);
+  NuHGobjRndrMtxDwa(hierarchy, &world_matrix, render_count, render_indices,
+                    joint_matrices, dwa, character->flags & 8);
 
   NUMTX *attachment_matrix = NULL;
   if ((game_data->flags_144 & 0x400) != 0) {
@@ -2707,8 +2709,9 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
                            *(f32 *)(*(char **)(WORLD + 0x12c) + 0xd0),
                            &reflection_matrix) != 0) {
         NuRndrStartReflectionRender(0);
-        FUN_0073ab20(hierarchy, &reflection_matrix, render_count,
-                     render_indices, joint_matrices, dwa, character->flags & 8);
+        NuHGobjRndrMtxDwa(hierarchy, &reflection_matrix, render_count,
+                          render_indices, joint_matrices, dwa,
+                          character->flags & 8);
         if (attachment_matrix != NULL) {
           NUMTX attachment_reflection;
           if (MatrixReflection(attachment_matrix, 2, ground_height,
@@ -2781,8 +2784,8 @@ void CutScenes_InitSystem(i32 system) {
   GCutsceneSetCallback_ad759c((GCutsceneCallback)CutScene_Cb_0061a710);
   GCutsceneSetCallback_ad75a8(
       (GCutsceneCallback)CutScene_CreateCharacterInstance);
-  GCutsceneSetCallback_ad75a4(CutScene_Cb_0061b750);
-  GCutsceneSetCallback_ad7598(CutScene_Cb_0061b290);
+  GCutsceneSetCallback_ad75a4(CutScene_ResetCharacters);
+  GCutsceneSetCallback_ad7598(CutScene_EvalCharacter);
   GCutsceneSetCallback_ad75b4((GCutsceneCallback)CutScene_Cb_0061b9d0);
 }
 
@@ -2868,7 +2871,7 @@ struct CutFadeCut {
 
 // GLOBAL: LEGOBATMAN 0x00a97cf0
 extern void *g_unk00a97cf0;
-void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 
 // FUNCTION: LEGOBATMAN 0x0061ce10
 void FUN_0061ce10(void *p) {
@@ -2893,8 +2896,8 @@ void FUN_0061ce10(void *p) {
       if (s.value == 0.0f) {
         return;
       }
-      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
-                   g_unk00a97cf0);
+      NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
+                    g_unk00a97cf0);
       return;
     }
   }
@@ -2907,8 +2910,8 @@ void FUN_0061ce10(void *p) {
       if (s.value < 0.0f || s.value == 0.0f) {
         return;
       }
-      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
-                   g_unk00a97cf0);
+      NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
+                    g_unk00a97cf0);
       return;
     }
   }
@@ -2934,8 +2937,8 @@ void FUN_0061ce10(void *p) {
           } else {
             return;
           }
-          FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
-                       g_unk00a97cf0);
+          NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
+                        g_unk00a97cf0);
           return;
         }
       }
@@ -3441,7 +3444,7 @@ void *APICharacterLoaded(i32 id);
 struct NUHGOBJ_POI;
 struct NUHGOBJ_EVAL;
 NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
-void *FUN_00732530(char *name, u32 *p, void *end);
+void *NuGHGRead(char *name, u32 *p, void *end);
 
 // FUNCTION: LEGOBATMAN 0x0061dd40
 void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
@@ -3482,7 +3485,7 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
         NuStrCat(path, ".ghg");
         start = world->buffptr;
         world->buffptr = (start + 3) & ~3U;
-        entry->obj = FUN_00732530(path, &world->buffptr, world->buffend);
+        entry->obj = NuGHGRead(path, &world->buffptr, world->buffend);
         if (entry->obj != NULL) {
           entry->flags &= 0xfe;
           entry->id = (i16)id;

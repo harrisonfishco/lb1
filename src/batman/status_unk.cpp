@@ -221,7 +221,7 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
 
 // GLOBAL: LEGOBATMAN 0x00ad1260
 extern i16 g_unk00ad1260[];
-i32 FUN_006409e0(i32 id);
+i32 AddToCollection(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x0047f700
 void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
@@ -229,7 +229,7 @@ void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     stage->state = 1;
   }
   while (g_unk00ad1260[stage->state - 1] != -1) {
-    FUN_006409e0(g_unk00ad1260[stage->state - 1]);
+    AddToCollection(g_unk00ad1260[stage->state - 1]);
     stage->state++;
   }
   NextStatusStage((i32)packet);
@@ -269,7 +269,7 @@ void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   default:
     stage->timer += dt;
     if (stage->timer >= stage->duration) {
-      FUN_006409e0(g_unk00ad1260[stage->state - 1]);
+      AddToCollection(g_unk00ad1260[stage->state - 1]);
       PlaySfx("LegoClicks", 0);
       stage->state++;
       stage->timer = 0.0f;

@@ -1039,8 +1039,9 @@ void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 FUN_005cfe60(char *obj, i32 v);
 i32 FUN_005cfdc0(char *obj);
 void FUN_005cf890(char *obj, f32 y, i32 a);
-f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
-f32 AnimListFrame(void *model, i32 animation, i32 frame);
+struct ANIMPACKET_s;
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 // GLOBAL: LEGOBATMAN 0x0096049c
 extern i32 g_unk0096049c;
 // GLOBAL: LEGOBATMAN 0x00961a80
@@ -1175,10 +1176,11 @@ void FUN_0064b630(char *o, i32 jump) {
       *(u32 *)(o + 0x1310) |= 0x1000000;
     } else {
       if (g_unk00961a7c != -1 && *(i16 *)(o + 0x9d0) == g_unk00961a7c) {
-        f32 *pl = AnimPlaying(o + 8, *(i16 *)(o + 0x9d0), 1, 0);
+        f32 *pl =
+            AnimPlaying((ANIMPACKET_s *)(o + 8), *(i16 *)(o + 0x9d0), 1, 0);
         if (pl) {
-          f32 frame =
-              AnimListFrame(*(void **)(o + 0x50), *(i16 *)(o + 0x9d0), 0);
+          f32 frame = AnimListFrame((CHARACTERMODEL_s *)(*(void **)(o + 0x50)),
+                                    *(i16 *)(o + 0x9d0), 0);
           GAMEPAD_s *pad = *(GAMEPAD_s **)(o + 0x112c);
           if (frame >= 1.0f && *pl >= frame &&
               *(f32 *)((char *)pad + 0x28) > 0.0f &&

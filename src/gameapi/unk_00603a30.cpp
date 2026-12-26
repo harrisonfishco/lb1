@@ -20,6 +20,7 @@ void Unk_InlineUser_00603a30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
+#include "gameanim_unk.h"
 #include <stddef.h>
 
 typedef struct nuinstanim_s {
@@ -39,52 +40,7 @@ typedef struct nuinstanim_s {
   f32 fparam1; // 0x54
 } NUINSTANIM;
 
-typedef struct GAMEANIMOBJ_s {
-  struct GAMEANIMOBJ_s *next;  // 0x00
-  nuhspecial_s special;        // 0x04
-  nuinstanim_s *instance_anim; // 0x10
-  void *animation;             // 0x14
-  f32 start_frame;             // 0x18
-  f32 end_frame;               // 0x1c
-  u16 f0 : 3;                  // 0x20
-  u16 check_visibility : 1;    // 0x20 bit 3
-  u16 f4 : 12;                 // 0x20
-  u16 no_visi_test : 1;        // 0x22 bit 0
-  void *object_data;           // 0x24
-} GAMEANIMOBJ;
-
-typedef struct GAMEANIMOBJPOOL_s {
-  u16 object_data_size; // 0x00
-  u16 active_count;     // 0x02
-  u16 capacity;         // 0x04
-  u16 pad6;             // 0x06
-  GAMEANIMOBJ *objects; // 0x08
-  GAMEANIMOBJ *free;    // 0x0c
-  void *object_data;    // 0x10
-} GAMEANIMOBJPOOL;
-
 struct GAMEANIMSET_s;
-
-typedef struct GAMEANIMSYS_s {
-  NULISTHDR active;            // 0x00
-  NULISTHDR stopped;           // 0x08
-  i32 set_count;               // 0x10
-  struct GAMEANIMSET_s **sets; // 0x14
-} GAMEANIMSYS;
-
-typedef struct GAMEANIMSET_s {
-  NULISTLNK links;       // 0x00
-  u8 object_count;       // 0x08
-  u8 animated_count;     // 0x09
-  u16 flags;             // 0x0a: 1, 2 stop requested, 4 active, 8 stopped
-  f32 fc;                // 0x0c
-  f32 min_frame;         // 0x10
-  f32 max_frame;         // 0x14
-  i32 state;             // 0x18
-  GAMEANIMOBJPOOL *pool; // 0x1c
-  GAMEANIMSYS *system;   // 0x20
-  GAMEANIMOBJ *objects;  // 0x24
-} GAMEANIMSET;
 
 typedef struct GAMEANIMSYSPROGRESS_s {
   i32 count;      // 0x00
@@ -1153,8 +1109,9 @@ void GameAnimSys_ReStoreProgress(GAMEANIMSYS *system, i32 index) {
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
                         i32 report, GIZMOSYS_s *ptr, char *prefix,
                         char *suffix);
-void *GameAnimSet_AddObject(void *anim_set, nuhspecial_s *special, f32 a, f32 b,
-                            i32 c, i32 d);
+GAMEANIMOBJ_s *GameAnimSet_AddObject(GAMEANIMSET_s *anim_set,
+                                     nuhspecial_s *special, f32 a, f32 b, i32 c,
+                                     i32 d);
 
 // FUNCTION: LEGOBATMAN 0x00605570
 void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
@@ -1162,7 +1119,7 @@ void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
   nuhspecial_s special;
   if (set && Gizmo_FindNuSpecial((nugscn_s *)scene, &special, name, 1,
                                  (GIZMOSYS_s *)ptr, prefix, suffix))
-    return GameAnimSet_AddObject(set, &special, a, b, c, d);
+    return GameAnimSet_AddObject((GAMEANIMSET *)set, &special, a, b, c, d);
   return 0;
 }
 

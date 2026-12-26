@@ -2020,8 +2020,8 @@ void SetKillPartMom(nuvec_s *v);
 void *AddPart(AddPart00612960 *p);
 u64 Cheats_CheckFlags(u64 flags);
 void PartStop_Flickerer(void *);
-void FUN_005f7bb0(void *);
-void FUN_005f7d00(void *);
+void PartImpact_Brick(void *);
+void PartDraw_Flickerer(void *);
 
 struct ModelRef006125f0 {
   i16 id;
@@ -2223,8 +2223,8 @@ void FUN_00612960(Obj00612960 *o, i32 a, i32 b, f32 off) {
             p.time_step = FRAMETIME;
             p.flags = (b != 0 ? 0xfffffc10 : 0) + 0x480;
             p.f50 = PartStop_Flickerer;
-            p.f58 = FUN_005f7d00;
-            p.f3c = FUN_005f7bb0;
+            p.f58 = PartDraw_Flickerer;
+            p.f3c = PartImpact_Brick;
             AddPart(&p);
           }
         }

@@ -802,7 +802,7 @@ struct Unk0050d800Locator {
 };
 void InitSurfaceInfo(GameObject_s *game_object);
 struct Unk5f8e80View;
-i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 extern nuvec_s v000;
 
 // FUNCTION: LEGOBATMAN 0x0050d800
@@ -837,7 +837,7 @@ void ChemicalWorks_A_Update(WORLDINFO_s *world_) {
           hover->respawn_position = hover->position;
       hover->velocity = v000;
       InitSurfaceInfo(hover);
-      SetObjOnSurface((Unk5f8e80View *)hover, 0);
+      SetObjOnSurface((GameObject_s *)hover, 0);
     }
   }
 }
@@ -1121,8 +1121,10 @@ void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      nuvec_s *target_position, f32 target_scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, f32 duration);
-i32 GameAnimSet_PlayToFrame(GAMEANIMSET *set, f32 target, f32 a, f32 b);
-f32 GameAnimSet_GetCurrentFrame(GAMEANIMSET *set);
+struct GAMEANIMSET_s;
+i32 GameAnimSet_PlayToFrame(GAMEANIMSET_s *set, f32 target, f32 a, f32 b);
+struct GAMEANIMSET_s;
+f32 GameAnimSet_GetCurrentFrame(GAMEANIMSET_s *set);
 void NuSpecialSetDrawPos(SetPosSpecial *special, f32 *position);
 i32 qrand(void);
 // GLOBAL: LEGOBATMAN 0x009c5828
@@ -1212,9 +1214,9 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
     {
       Unk0050e0d0Set *&set = ((Unk0050e0d0Obstacle *)g_unk009ca128)->set;
       if (((Unk0050e0d0Obstacle *)g_unk009ca128)->set->playing &&
-          GameAnimSet_GetCurrentFrame((GAMEANIMSET *)((
+          GameAnimSet_GetCurrentFrame((GAMEANIMSET_s *)((GAMEANIMSET *)((
               Unk0050e0d0Set *&)(((Unk0050e0d0Obstacle *)g_unk009ca128)
-                                     ->set))) !=
+                                     ->set)))) !=
               ((Unk0050e0d0Set *&)(((Unk0050e0d0Obstacle *)g_unk009ca128)->set))
                   ->frame) {
         goto sliders_done;
@@ -1262,7 +1264,7 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
           g_unk009ceff0 = Unk0050e0d0Rand(5.0f, -0.0f);
         }
         Unk0050e0d0Obstacle *obstacle = (Unk0050e0d0Obstacle *)g_unk009ca128;
-        GameAnimSet_PlayToFrame((GAMEANIMSET *)obstacle->set, frame,
+        GameAnimSet_PlayToFrame((GAMEANIMSET_s *)obstacle->set, frame,
                                 obstacle->f60, obstacle->f64);
         g_unk009ceff5 = 1;
         g_unk00aca840 = 1.0f;

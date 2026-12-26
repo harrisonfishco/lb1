@@ -1069,7 +1069,7 @@ struct MSGMTL_s {
   u32 b16 : 2;
   u32 b18 : 1;
 };
-MSGMTL_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(struct numtl_s *mtl);
 MSGMTL_s *MessageMtl;
 i32 MessageMtlInit;
@@ -1245,7 +1245,7 @@ i32 FindNearestBreak(u8 *text, i32 index) {
 
 // FUNCTION: LEGOBATMAN 0x006c3500
 void MessageBoxInitMtl(void) {
-  MessageMtl = NuMtlCreate(1);
+  MessageMtl = (MSGMTL_s *)NuMtlCreate(1);
   MessageMtl->b14 = 3;
   MessageMtl->b4 = 1;
   MessageMtl->b16 = 2;
@@ -1262,9 +1262,9 @@ extern const f64 g_unk00851018;
 
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
-void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
-void FUN_0071b990(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
-                  u32 *colours, void *material);
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
+                         f32 v1, u32 *colours, void *material);
 
 #define DRAW_MESSAGE_EDGE(x, y, w, h, u0, v0, u1, v1, c0, c1, c2, c3)          \
   do {                                                                         \
@@ -1273,7 +1273,7 @@ void FUN_0071b990(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
     colours[1] = c1;                                                           \
     colours[2] = c2;                                                           \
     colours[3] = c3;                                                           \
-    FUN_0071b990(x, y, w, h, u0, v0, u1, v1, colours, MessageMtl);             \
+    NuRndrGradRectUV2di(x, y, w, h, u0, v0, u1, v1, colours, MessageMtl);      \
   } while (0)
 
 // FUNCTION: LEGOBATMAN 0x006c35a0
@@ -1292,8 +1292,8 @@ void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
   box_height = height * 3584.0 * g_unk00851018;
   screen_x = -(box_width / 2) - (i32)((x + 1.0f) * g_unk00851018 * -10240.0);
   screen_y = -(box_height / 2) - (i32)((y + 1.0f) * g_unk00851018 * -3584.0);
-  FUN_0071af80(screen_x, screen_y, box_width, box_height, 0x80808080,
-               MessageMtl);
+  NuRndrRect2di(screen_x, screen_y, box_width, box_height, 0x80808080,
+                MessageMtl);
   DRAW_MESSAGE_EDGE(screen_x - 30, screen_y, 60, box_height, 0.0f, 0.0f, 0.0f,
                     1.0f, 0x808080, 0x80808080, 0x808080, 0x80808080);
   DRAW_MESSAGE_EDGE(screen_x + box_width, screen_y, 60, box_height, 1.0f, 0.0f,
@@ -2775,7 +2775,7 @@ void *FUN_006c6110(void *a1, void *a2, void *a3, void *a4, void *a5,
 }
 
 // FUNCTION: LEGOBATMAN 0x006c6170
-void *FUN_006c6170(void *a1, void *a2, void *a3, void *a4, void *a5) {
+void *LoadButtonFont(void *a1, void *a2, void *a3, void *a4, void *a5) {
   g_unk0099f02c = 1.0f;
   void *r = g_unk00ad744c;
   if (r == NULL) {

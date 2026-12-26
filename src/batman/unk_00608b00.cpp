@@ -1986,7 +1986,7 @@ static f32 g_unk0096307c = -0.006f; // corner inset
 extern f32 g_unk00963078;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
+extern "C" float NuAnimEndFrameOld(void *animation_data);
 extern "C" void PlatOnOff(i32 id, i32 on);
 extern "C" i32 ShadowInfo(void);
 extern "C" i32 EShadowInfo(void);
@@ -2016,7 +2016,7 @@ void FUN_0060c770(Unk60c770World *opaque, void *progress) {
     Unk60c770Anim *animation =
         (Unk60c770Anim *)NuSpecialGetInstAnim(&block->special);
     if (animation != NULL) {
-      i32 end_frame = (i32)NuAnimEndFrame_0070b990(
+      i32 end_frame = (i32)NuAnimEndFrameOld(
           ((Unk60c770Special *)&block->special)
               ->scene->animations[animation->animation_index]);
       block->anim_count = end_frame;

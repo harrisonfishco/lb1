@@ -1208,13 +1208,13 @@ void SoundStopMusic(void) {
 
 i32 NuSoundGetStereoStreamStatus(i32 stream);
 
-void Unk_00535a00(void);
+void NuSound3FlushLoops(void);
 void NuSoundMgrUnk00536140(void);
 
 // FUNCTION: LEGOBATMAN 0x0055acd0
 void FUN_0055acd0(void) {
   SoundStopMusic();
-  Unk_00535a00();
+  NuSound3FlushLoops();
   NuSoundMgrUnk00536140();
   NuSound3Update();
 }
@@ -1275,9 +1275,9 @@ extern i32 PCStereoChannel1B;
 
 void NuSound3PauseStereoStream(i32 index);
 int NuSoundUnk00535680(int which);
-void Unk_00535c00(void);
+void NuSound3CancelCheckStereo(void);
 int NuSoundUnk005356a0(int which);
-int NuSoundUnk00535740(int flag);
+int NuSoundGetStereoStreamStatus(int flag);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -1291,12 +1291,12 @@ i32 PlayCutMusic(i32 track, i32 state, void *context) {
     Music.transition_frames = 0;
     Music.queued_track = (i16)track;
     (&Music.stream_ready)[1 - Music.primary_stream] = 6;
-    Unk_00535c00();
+    NuSound3CancelCheckStereo();
     NuSoundUnk005356a0(Music.primary_stream);
     NuSoundUnk005356c0(Music.primary_stream,
                        (i32)((f32)g_sfxFileTable[track].index * g_unk0095d90c));
     if (Music.requested_track == track && Music.pause_requested == 0 &&
-        NuSoundUnk00535740(1 - Music.primary_stream) != 2) {
+        NuSoundGetStereoStreamStatus(1 - Music.primary_stream) != 2) {
       NuSoundUnk00535680(1 - Music.primary_stream);
       NuSoundUnk005356c0(
           1 - Music.primary_stream,
@@ -1512,7 +1512,7 @@ void PlayMusic(i32 track, i32 mode) {
   }
   NuSoundUnk00535660(1 - Music.primary_stream);
   if (Music.requested_track == track && Music.pause_requested == 0 &&
-      NuSoundUnk00535740(Music.primary_stream) != 2) {
+      NuSoundGetStereoStreamStatus(Music.primary_stream) != 2) {
     NuSoundUnk00535680(Music.primary_stream);
     NuSoundUnk005356c0(Music.primary_stream,
                        (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
@@ -1848,7 +1848,8 @@ struct CopyMtl {
   u16 tex;
   u16 prio;
 };
-CopyMtl *NuMtlCreate3D(i32 count);
+struct numtl_s;
+numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 // FUNCTION: LEGOBATMAN 0x0055cd50
@@ -1859,7 +1860,7 @@ CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
   if (source == NULL) {
     return NULL;
   }
-  material = NuMtlCreate3D(1);
+  material = (CopyMtl *)NuMtlCreate3D(1);
   material->dx = 1.0f;
   material->dy = 1.0f;
   material->dz = 1.0f;
@@ -1914,7 +1915,7 @@ static CopyMtl *FUN_0055d0c0(char *path, VARIPTR *buffer, VARIPTR buffer_end,
   i32 texture_id = NuTexRead(path, buffer, buffer_end);
   CopyMtl *material;
   buffer->addr = (buffer->addr + 15) & ~15;
-  material = NuMtlCreate3D(1);
+  material = (CopyMtl *)NuMtlCreate3D(1);
   material->dx = 1.0f;
   material->dy = 1.0f;
   material->dz = 1.0f;

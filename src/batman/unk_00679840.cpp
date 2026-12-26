@@ -448,7 +448,8 @@ void WorldMapBase::FadeOut(f32 duration) {
 
 // GLOBAL: LEGOBATMAN 0x0086f028
 extern const f32 g_unk0086f028;
-f32 *NuSpecialGetPos(void *sp);
+struct nuhspecial_s;
+nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x00679170
 void WorldMapBase::Unk00679170(f32 dt) {
@@ -463,7 +464,7 @@ void WorldMapBase::Unk00679170(f32 dt) {
   camera_pos = v;
   Unk005c40b0(&out, &v);
   if (Unk00000054()) {
-    f32 *pos = NuSpecialGetPos((char *)this + 0x90);
+    f32 *pos = (f32 *)NuSpecialGetPos((nuhspecial_s *)((char *)this + 0x90));
     tmp.x = pos[0];
     tmp.y = pos[1];
     tmp.z = pos[2];
@@ -909,7 +910,8 @@ void WorldMapBase::ToggleInteractive(int a, int b) {
   Unk00679170(0.0f);
 }
 
-WMAREA_s *Area_FindByName(char *name, i32 *unk);
+struct AREADATA_s;
+AREADATA_s *Area_FindByName(char *name, i32 *unk);
 
 struct WorldMapInfoView {
   i32 cur; // 0x360
@@ -953,7 +955,7 @@ void WorldMapBase::parse_location(NUFPAR *fp) {
       loc->v10.y = NuFParGetFloat(fp);
     } else if (NuStrICmp(fp->word_buf, "levelfilename") == 0 &&
                NuFParGetWord(fp) != 0) {
-      loc->area = Area_FindByName(fp->word_buf, 0);
+      loc->area = (WMAREA_s *)Area_FindByName(fp->word_buf, 0);
       if (loc->area != 0 && (loc->area->flags & 0x40) != 0)
         info->cur = info->count - 1;
     } else if (NuStrICmp(fp->word_buf, "levelloadtime") == 0) {

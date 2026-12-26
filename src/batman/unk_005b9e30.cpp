@@ -321,7 +321,7 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 f32 Unk_AnimEndFrame0070b990(void *anim);
 void EvalAnim(nuhspecial_s *sp, f32 frame, numtx_s *m, i32 a);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void Unk_SpecialDrawAtAlpha006edd70(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 struct APIDEBRISSYS_s;
@@ -446,8 +446,8 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
         status = g_unk0096322c;
       if (!(lever->state & 3) && lever->pull == 0.0f) {
         if (world->lev_objs[g_unk00963224].active)
-          Unk_SpecialDrawAtAlpha006edd70(
-              &world->lev_objs[g_unk00963224].special, &mtx_c, ready_alpha);
+          NuSpecialDrawAtAlpha(&world->lev_objs[g_unk00963224].special, &mtx_c,
+                               ready_alpha);
       }
     } else {
       status = g_unk0096322c;
@@ -857,9 +857,9 @@ extern u32 g_unk0095f730; // special button
 extern i32 g_unk00960e08;
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-void Unk_ObjAction00402685(void *a, void *obj, i32 b, i32 c, i32 d, i32 e);
-i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
-i32 Unk_ObjLandReady005cfd10(void *obj);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
+i32 NetCharMatches(void *obj, i32 context);
+i32 ObjLandReady(GameObject_s *obj);
 NULISTLNK *NuListGetHead(NULISTHDR *list);
 i32 IsUnk0062bf50Clear(void *obj, i32 kind);
 void FUN_0062c880(void *obj, LEVER *lever, i32 kind);
@@ -897,7 +897,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
           if (obj->p1144 == NULL || !(obj->p1144[0x14] & 1)) {
             Lever_Reset(obj->lever);
             obj->context = -1;
-            Unk_ObjAction00402685(NULL, obj, 1, 0, 0, 1);
+            ObjHitObj(NULL, (GameObject_s *)obj, 1, 0, 0, 1);
           }
         }
       } else if (obj->f98c >= 0.25f) {
@@ -922,8 +922,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     return;
   if (obj->context == g_unk009605c0)
     return;
-  if (!Unk_ObjLandReady005cfd10(obj) &&
-      !Unk_objInNetWaitContext004019ba(obj, g_unk00960540))
+  if (!ObjLandReady((GameObject_s *)obj) && !NetCharMatches(obj, g_unk00960540))
     return;
   if (!(obj->b1fc & 0x80) && obj->b1420 != 10)
     return;
@@ -947,7 +946,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     if (obj->pb64 != NULL && obj->bb82 == 0x1d)
       lever = Unk0062c340_Func(obj);
   }
-  if (Unk_objInNetWaitContext004019ba(obj, g_unk00960540)) {
+  if (NetCharMatches(obj, g_unk00960540)) {
     obj->f98c -= FRAMETIME;
     if (obj->f98c <= 0.0f) {
       obj->context = -1;
@@ -957,7 +956,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   if (lever == NULL)
     return;
   if (!(obj->pad->buttons8 & g_unk0095f730) &&
-      !Unk_objInNetWaitContext004019ba(obj, g_unk00960540))
+      !NetCharMatches(obj, g_unk00960540))
     return;
   obj->context = g_unk00960540;
   obj->lever = lever;

@@ -34,8 +34,10 @@ struct Unk415bc0Obj {
 };
 Unk415bc0Mid *PlayerItems_CurrentItem(Unk415bc0Obj *p);
 
+struct GameObject_s;
 // FUNCTION: LEGOBATMAN 0x00415bc0
-i32 PlayerItems_GetSlotValue(Unk415bc0Obj *obj, i32 fallback) {
+i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback) {
+  Unk415bc0Obj *obj = (Unk415bc0Obj *)obj_;
   if (obj != 0) {
     Unk415bc0Mid *mid = PlayerItems_CurrentItem(obj);
     if (mid != 0) {
@@ -145,7 +147,7 @@ static i32 FUN_00415c60(char *object, i32 kind) {
 void *Unk_InlineUser_00415c60(void) { return (void *)FUN_00415c60; }
 
 // FUNCTION: LEGOBATMAN 0x00415d00
-EXPLOSION *FUN_00415d00(nuvec_s *position, i32 flags, f32 radius) {
+EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
   AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x26,
                 position);
   AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x27,
@@ -181,7 +183,7 @@ static void FUN_00415ef0(u8 *part) {
     flags = 0x1227;
   }
   u8 *explosion =
-      (u8 *)FUN_00415d00((nuvec_s *)(part + 0x88), flags, g_unk0085158c);
+      (u8 *)Detonate((nuvec_s *)(part + 0x88), flags, g_unk0085158c);
   if (explosion != NULL) {
     u8 *who = *(u8 **)(part + 4);
     if (who != NULL) {

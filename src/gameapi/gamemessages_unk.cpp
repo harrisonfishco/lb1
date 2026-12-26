@@ -64,7 +64,7 @@ struct Unk5d31f0Slot {
 extern Unk5d31f0Slot g_unk00abe3f4[128];
 
 // FUNCTION: LEGOBATMAN 0x005d31f0
-void ClearUnk5d31f0Slots(void) {
+void ResetGameMessages(void) {
   Unk5d31f0Slot *p;
   for (p = g_unk00abe3f4; (i32)p < (i32)(g_unk00abe3f4 + 128); p++) {
     p->active = 0;
@@ -1604,7 +1604,7 @@ f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
                                     f32 radius, f32 extent_x, f32 extent_z,
                                     u16 angle, i32 shape, f32 duration);
@@ -1823,7 +1823,8 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
   if (o->ctx != g_unk0096056c && o->ctx != g_unk00960568) {
     if (((o->flags1fc & 0x80) != 0 || (o->flags140c & 0x80000000) != 0) &&
         (o->ground != 0 || o->f11c0 > 0.0f || o->jump == 1) &&
-        (ObjLandReady((char *)o) != 0 || (CInfo[o->ctx].flags & 0x2000) != 0)) {
+        (ObjLandReady((GameObject_s *)o) != 0 ||
+         (CInfo[o->ctx].flags & 0x2000) != 0)) {
       oldest = Detonator_FindOldest((GameObject_s *)o, 0.0f);
       if (oldest != 0 && (o->pad->held & g_unk0095f730) != 0) {
         if (o->hold > 0.0f || (o->flags130c & 0x20000) == 0) {

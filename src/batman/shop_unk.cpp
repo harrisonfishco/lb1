@@ -640,7 +640,7 @@ void FUN_004e6e80(char *s, i32 unused) {
 
 struct Unk5d51e0Hint;
 void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
-void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);
+void Hint_SetHint(Unk5d51e0Hint *h, i32 force, i32 arg3);
 // GLOBAL: LEGOBATMAN 0x00943cd8
 static f32 g_unk00943cd8 = 0.35f;
 extern f32 g_unk00ac6f34;
@@ -692,7 +692,7 @@ i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
             [(*(ShopListItem **)(shop + 0xc80))[*(i32 *)(shop + 0x1344)].id]
                 .id,
         6.0f, 2.0f);
-    FUN_005d51e0(g_unk00ac6f24, 1, 1);
+    Hint_SetHint(g_unk00ac6f24, 1, 1);
   }
   if (charge != 0) {
     PlaySfx("Shop_BuyCheat", 0);
@@ -1159,7 +1159,7 @@ static __declspec(noinline) i32 FUN_004e83f0(Unk4e83f0Obj *o) {
 }
 
 extern "C" void FUN_005bde60(i32 pts);
-extern "C" i32 FUN_006409e0(i32 id);
+extern "C" i32 AddToCollection(i32 id);
 extern "C" i32 FUN_0061d770(i32 index);
 i32 FUN_0061d8d0(i32 index);
 extern "C" i32 thunk_FUN_00499cf0(void *world);
@@ -1208,7 +1208,7 @@ static i32 SelectSubItem(char *shop, ShopListItem *items, i32 idx) {
       g_unk009cca78 = 1.5f;
       return -1;
     }
-    bought = FUN_006409e0(id);
+    bought = AddToCollection(id);
     if (bought != 0) {
       FUN_005bde60(g_unk00ab08d0);
     }
@@ -2839,7 +2839,7 @@ extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 extern i32 g_unk009ccce8;
 void FUN_004eb810(char *shop);
 void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
-void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);
+void Hint_SetHint(Unk5d51e0Hint *h, i32 force, i32 arg3);
 void Hint_CancelCurrent(void);
 struct APIDEBRISSYS_s;
 struct nuvec_s;
@@ -2907,7 +2907,7 @@ i32 FUN_004ed2d0(void) {
                 .id,
             6.0f, 2.0f);
       }
-      FUN_005d51e0((Unk5d51e0Hint *)&g_unk00ac6f04, 1, 1);
+      Hint_SetHint((Unk5d51e0Hint *)&g_unk00ac6f04, 1, 1);
     } else {
       Hint_CancelCurrent();
     }
@@ -3154,7 +3154,7 @@ extern i32 g_unk00ab08f0;
 extern u8 *Game_CharacterSave;
 extern "C" u32 CRC_ProcessStringIgnoreCase(const char *str);
 void AddToCompletionPoints(u32 points);
-extern "C" i32 FUN_006409e0(i32 id);
+extern "C" i32 AddToCollection(i32 id);
 extern "C" i32 CheatUnlocked(i32 cheat);
 extern "C" void UnlockCheat(i32 cheat);
 extern "C" i32 Cheat_SetOn(void *cheat, i32 on, i32 unused);
@@ -3322,7 +3322,7 @@ i32 FUN_004ee0a0(void) {
           if (Game_CharacterSave != 0 &&
               (Game_CharacterSave[(*(ShopListItem **)(s + 0xc7c))[i].id] & 2) ==
                   0) {
-            if (FUN_006409e0((*(ShopListItem **)(s + 0xc7c))[i].id) != 0) {
+            if (AddToCollection((*(ShopListItem **)(s + 0xc7c))[i].id) != 0) {
               AddToCompletionPoints(g_unk00ab08d0);
             }
             PlaySfx("Shop_BuyCheat", 0);

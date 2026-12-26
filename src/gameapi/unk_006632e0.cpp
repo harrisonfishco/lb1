@@ -27,7 +27,7 @@ extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 extern i32 g_unk00ad2110;
 
 // FUNCTION: LEGOBATMAN 0x00663300
-void Unk_InitPool663300(Unk663300Pool *p) {
+void ResetGizAIMessageSys(Unk663300Pool *p) {
   i32 i;
   if (p != 0) {
     memset(&p->list, 0, sizeof(p->list));

@@ -585,13 +585,13 @@ extern void *g_unk00acb7a8;
 #include "../nu2api/numath/nurand.h"
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
-i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
                               i32 checks, i32 ground);
 void *NewCutScene(void *info, void *system, char *name, i32 extra);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-HIDOORLEVEL_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
+LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
                           HIDOORLEVEL_s **level);
 void NewGameMode(void);
@@ -654,7 +654,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
             NuAtan2D(pts[5].x - pts[4].x, pts[5].z - pts[4].z);
         Player_ClearContext(object, 1);
         Player_ResetContexts(object);
-        SetObjOnSurface((Unk5f8e80View *)object, 0);
+        SetObjOnSurface((GameObject_s *)object, 0);
       } else {
         object->angle5a = object->angle58 = object->angle246 = qrand();
         object->vel_y = 0.0f;
@@ -685,7 +685,8 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
     if (dest != world->level_idx) {
       g_unk00aca89c = (HIDOORLEVEL_s *)&LDataList[dest];
       if (FreePlay != 0 && (g_unk00aca89c->flags & 0x80)) {
-        g_unk00aca89c = Area_FindStatusLevel(WORLD->area, NULL);
+        g_unk00aca89c =
+            (HIDOORLEVEL_s *)Area_FindStatusLevel(WORLD->area, NULL);
         if (g_unk00aca89c != NULL) {
           if (ChallengeMode != 0) {
             ChallengeMode = 4;
@@ -850,13 +851,15 @@ f32 NuFParGetFloat(NUFPAR *parser);
 
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 
-DOORSPLINE_s *NuSplineFind(struct nugscn_s *scene, char *name);
+struct nugspline_s;
+nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00614840
 void D_spline(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 64) {
     NuStrCpy(D_door->name, parser->word_buf);
-    D_door->spline = NuSplineFind(D_worldinfo->scn140, D_door->name);
+    D_door->spline =
+        (DOORSPLINE_s *)NuSplineFind(D_worldinfo->scn140, D_door->name);
     if (D_door->spline == 0 || D_door->spline->length < 4) {
       D_door->spline = 0;
     } else {
@@ -956,8 +959,8 @@ void D_cut_scene(NUFPAR *parser) {
 void D_cam_spline(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
     NuStrCpy(D_door->camera_spline_name, parser->word_buf);
-    D_door->camera_spline =
-        NuSplineFind(D_worldinfo->scn140, D_door->camera_spline_name);
+    D_door->camera_spline = (DOORSPLINE_s *)NuSplineFind(
+        D_worldinfo->scn140, D_door->camera_spline_name);
     if (D_door->camera_spline != 0 && D_door->camera_spline->length != 2) {
       D_door->camera_spline = 0;
       D_door->camera_spline_name[0] = '\0';

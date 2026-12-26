@@ -476,7 +476,7 @@ i32 FUN_00640950(i32 a, u32 mask) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006409e0
-i32 FUN_006409e0(i32 id) {
+i32 AddToCollection(i32 id) {
   if (id > 0 && id < CHARCOUNT && Unk_InList(id) != -1 &&
       Collection_Got(id) == 0) {
     if (Game_CharacterSave != 0) {

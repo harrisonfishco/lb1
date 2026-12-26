@@ -134,7 +134,8 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
 extern u16 g_unk009364b8;
 extern i32 g_unk009604ac;
-u32 AnimFlags(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
 
 struct UnkCharSysView {
   char pad0[0xc];
@@ -192,7 +193,9 @@ void FUN_005a0200(char *obj) {
   if ((f64)qrand() * 1.5259021893143654e-05 > 0.5)
     mask = 0;
   if (g_unk009604ac != -1 && *(char *)(obj + 0x9db) == g_unk009604ac &&
-      (AnimFlags(*(void **)(obj + 0x50), *(i16 *)(obj + 0x9d0)) & 0x1000000)) {
+      (AnimFlags((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)),
+                 *(i16 *)(obj + 0x9d0)) &
+       0x1000000)) {
     GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe6),
                           (nuvec_s *)(obj + 0x80), mask, 0);
     return;
@@ -943,7 +946,7 @@ void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
 }
 
 void SfxBitsRestore(void *tab);
-void NuSound3SetReverb(i32 on);
+i32 NuSound3SetReverb(i32 on);
 
 // GLOBAL: LEGOBATMAN 0x00a95cb8
 extern u8 CurrentSFXTAB[];
@@ -1928,8 +1931,9 @@ socket_relative:
          pad->input_angle;
 }
 
-i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
-void Unk_0051fd20(void);
+i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2,
+                            i32 check);
+void NudxInput_Clearflags(void);
 i32 NuKeyboard_db(i32 key);
 extern i32 g_unk00ab0950;
 extern i32 g_unk00a97ba8;
@@ -1948,7 +1952,7 @@ i32 FUN_005a39b0(void) {
   readpads_always = 0;
   if ((world == 0 && g_unk00ab0950 != 0) ||
       (world != 0 && world->current_level == g_unk00aca8a8)) {
-    if (Unk_00522300(0, 0x1a, &kind, &value, 1) >= 0) {
+    if (PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 1) >= 0) {
       pressed_device = 1;
     }
   }
@@ -1956,7 +1960,7 @@ i32 FUN_005a39b0(void) {
       (GamePad[1].buttons_held & g_unk0095f750) != 0) {
     skipped = 1;
   }
-  Unk_0051fd20();
+  NudxInput_Clearflags();
   if (NuKeyboard_db(0x1c) != 0 || NuKeyboard_db(0x39) != 0) {
     skipped = 1;
   } else if (0 != NuKeyboard_db(1)) {

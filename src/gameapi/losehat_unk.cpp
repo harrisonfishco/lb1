@@ -130,7 +130,7 @@ void *AddPart(HatAddPart *p);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
 void FUN_0065bb40(void *);
 void PartStop_Flickerer(void *);
-void FUN_005f7bb0(void *);
+void PartImpact_Brick(void *);
 struct PART_s;
 void PartCollide_3D(PART_s *part);
 
@@ -156,7 +156,7 @@ extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x008514d0
 extern f32 g_unk008514d0;
 
-i32 FUN_005f7d00(PART_s *part);
+i32 PartDraw_Flickerer(PART_s *part);
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 float NuFmod(float a, float b);
@@ -222,7 +222,7 @@ extern u8 g_unk00960694[][3];
 extern f32 g_unk00a96028;
 
 struct KpObj;
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void LoseHat(GameObject_s *object);
@@ -244,7 +244,7 @@ void FUN_0065bb40(void *vp) {
       GameObject_s *obj = Player[i];
       if (obj != 0 && (obj->flags1fc & 1) && (obj->flags1fc & 0x1000) &&
           obj->b257 == 0 && (obj->flags1fc & 0x80) && obj->b24d != 0 &&
-          ObjLandReady((char *)obj)) {
+          ObjLandReady((GameObject_s *)obj)) {
         nuvec_s delta;
         f32 dist = NuVecXZDistSqr(&p->pos, &obj->v80, &delta);
         f32 range = obj->radius + p->radius + 0.2f;
@@ -308,7 +308,7 @@ void FUN_0065bb40(void *vp) {
 i32 FUN_0065bed0(HatPartDraw *p) {
   numtx_s m;
   f32 sign;
-  i32 r = FUN_005f7d00((PART_s *)p);
+  i32 r = PartDraw_Flickerer((PART_s *)p);
   if (r != 0 && (p->flags & 2) != 0 && (p->f21a & 0x20) != 0) {
     p->flags &= ~0x200;
     if (p->hasLight != 0) {
@@ -364,7 +364,7 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   params.fd4 = 0x22;
   params.f50 = PartStop_Flickerer;
   params.f58 = (void (*)(void *))FUN_0065bed0;
-  params.f3c = FUN_005f7bb0;
+  params.f3c = PartImpact_Brick;
   params.f40 = (void (*)(void *))PartCollide_3D;
   char *r = (char *)AddPart(&params);
   if (r != 0)

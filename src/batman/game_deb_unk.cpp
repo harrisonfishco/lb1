@@ -541,7 +541,7 @@ f32 DebrisGlassU1;
 // GLOBAL: LEGOBATMAN 0x009e8194
 f32 DebrisGlassV1;
 i32 NuPower2(i32 value);
-DebrisGlassMtl *NuMtlCreateEx(i32 count, u32 plane);
+numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00560a30
@@ -557,7 +557,7 @@ void DebrisGlassInit(void) {
   size = (f32)NuPower2(PS2_REZ_H);
   DebrisGlassV1 = (f32)((PS2_REZ_H - 1.0) / size);
   if (DebrisGlassCopyMaterial == 0) {
-    material = NuMtlCreateEx(1, 14);
+    material = (DebrisGlassMtl *)NuMtlCreateEx(1, 14);
     material->r = 1.0f;
     material->g = 1.0f;
     material->b = 1.0f;

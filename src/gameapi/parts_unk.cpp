@@ -2613,7 +2613,7 @@ struct Unk5819e0Eff {
 extern i32 EDPP_MAX_TYPES;
 
 // FUNCTION: LEGOBATMAN 0x005819e0
-void FUN_005819e0(i8 page) {
+void edppStopPage(i8 page) {
   g_unk00a0fa1c[page] = 0;
   g_unk009e8954[page] = 0;
   g_unk009e89a8 = 0;
@@ -2679,7 +2679,7 @@ extern i32 g_unk009eaeec;
 extern i32 *g_unk00a28cac;
 
 // FUNCTION: LEGOBATMAN 0x00581b20
-void FUN_00581b20(i8 page) {
+void edppClearPage(i8 page) {
   i32 i;
   i32 k;
   i32 key;

@@ -585,7 +585,7 @@ struct ZipUpMoveObj {
   i16 land_animation; // 0x1642
 };
 
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 FUN_005cfe60(char *obj, i32 action);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
@@ -603,9 +603,11 @@ void SetHeadTarget(GameObject_s *object, nuvec_s *target, i8 flag, f32 a, f32 b,
                    f32 c);
 void FastWeaponOut(GameObject_s *object, i32 force_sound);
 void SetWeaponIn(GameObject_s *object);
-f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
-f32 AnimListFrame(void *model, i32 animation, i32 frame);
-f32 AnimEndFrame(void *model, i32 animation);
+struct ANIMPACKET_s;
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+struct CHARACTERMODEL_s;
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
 
@@ -682,8 +684,8 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
 
       playing = NULL;
       if (((void **)object->model->p0c)[object->context_animation] == NULL ||
-          (playing = AnimPlaying(object->anim_packet, object->context_animation,
-                                 1, 0)) != NULL) {
+          (playing = AnimPlaying((ANIMPACKET_s *)object->anim_packet,
+                                 object->context_animation, 1, 0)) != NULL) {
         object->context_timer += FRAMETIME;
         if (object->context_timer >= object->context_duration) {
           object->context_timer = object->context_duration;
@@ -695,9 +697,11 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
         if (playing != NULL && *playing > 0.0f) {
           f32 frame;
 
-          frame = AnimListFrame(object->model, object->context_animation, 0);
+          frame = AnimListFrame((CHARACTERMODEL_s *)object->model,
+                                object->context_animation, 0);
           if (frame > 1.0f &&
-              frame < AnimEndFrame(object->model, object->context_animation)) {
+              frame < AnimEndFrame((CHARACTERMODEL_s *)object->model,
+                                   object->context_animation)) {
             fraction = (*playing - 1.0f) / (frame - 1.0f);
             if (fraction > 1.0f) {
               fraction = 1.0f;
@@ -883,7 +887,8 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     }
     return;
   }
-  if (!ObjLandReady((char *)object) && !NetCharMatches(object, g_unk0096055c)) {
+  if (!ObjLandReady((GameObject_s *)object) &&
+      !NetCharMatches(object, g_unk0096055c)) {
     return;
   }
   player_active = object->player_active;
@@ -1511,7 +1516,8 @@ struct Unk5ff920Mtl {
   i16 s74;
 };
 extern Unk5ff920Mtl *g_unk00aca5b0;
-Unk5ff920Mtl *NuMtlCreate3D(i32 count);
+struct numtl_s;
+numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
@@ -1528,7 +1534,7 @@ void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
       g_unk00aca5b0 = 0;
       return;
     }
-    g_unk00aca5b0 = NuMtlCreate3D(1);
+    g_unk00aca5b0 = (Unk5ff920Mtl *)NuMtlCreate3D(1);
     g_unk00aca5b0->flags40 &= 0xfffffcff;
     g_unk00aca5b0->flags40 &= 0xfffff3ff;
     g_unk00aca5b0->f70 = 1.0f;

@@ -52,8 +52,8 @@ struct Unk00642b70Slot {
 extern char g_unk00ad1080[];
 #define g_slots ((Unk00642b70Slot *)g_unk00ad1080)
 
-// Stand-in for 0x00642b70 (lives in unk_00642690.cpp): gives FUN_00645490 its
-// register convention.
+// Stand-in for 0x00642b70 (lives in unk_00642690.cpp): gives SuperCarry_Release
+// its register convention.
 static i32 FUN_00642b70(void *key) {
   i32 i;
   i32 which;
@@ -83,7 +83,7 @@ found:
 void FUN_00643ec0(void *obj, i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x00645490
-void FUN_00645490(Unk645490Obj *o) {
+void SuperCarry_Release(Unk645490Obj *o) {
   if (LEGOCONTEXT_SUPERCARRY != -1) {
     if (o->b9db == LEGOCONTEXT_SUPERCARRY) {
       Unk645490Tech *t = o->tech;
@@ -742,8 +742,8 @@ done:
 
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 a, i32 b);
-JObj *FUN_004bfee0(JObj *object, f32 range, f32 extra_radius,
-                   i32 allow_untargeted, i32 mode, i32 player_filter);
+JObj *ObjOpponent(JObj *object, f32 range, f32 extra_radius,
+                  i32 allow_untargeted, i32 mode, i32 player_filter);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
@@ -757,7 +757,7 @@ GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
                               GameObject_s *exclude);
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
                          u8 action2, f32 parameter);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 FUN_0062b910(void *world, void *obj);
 i32 IsUnk0062bf50Clear(void *obj, i32 item);
 char *FUN_0062bff0(void *obj);
@@ -798,7 +798,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
     if (OF(object, CarryFlags1fc, 0x1fc).active_player) {
       GameObjectSetCanUse(object, 0, 8, 0, 0.5f);
     } else if (object->use_action != 8) {
-      FUN_00645490((Unk645490Obj *)object);
+      SuperCarry_Release((Unk645490Obj *)object);
       return;
     }
     if (g_unk00ad10bc != 0 &&
@@ -932,11 +932,11 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               LEGOACT_SUPERCARRY_BASH != -1 &&
               HAS_ANIM(object, LEGOACT_SUPERCARRY_BASH)) {
             g_unk009cb0d4 = 1;
-            object->force_target = (GameObject_s *)FUN_004bfee0(
+            object->force_target = (GameObject_s *)ObjOpponent(
                 (JObj *)object, 1.0f, PUNCHGAP, 1, 0, 1);
             if (object->force_target == 0) {
               g_unk009cb0d4 = 1;
-              object->force_target = (GameObject_s *)FUN_004bfee0(
+              object->force_target = (GameObject_s *)ObjOpponent(
                   (JObj *)object, 1.0f, PUNCHGAP, 1, 0, 2);
             }
             if (object->force_target != 0) {
@@ -1198,7 +1198,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
     if ((object->b1fc & 0x80) == 0) {
       return;
     }
-    if (object->b24d == 0 || ObjLandReady((char *)object) == 0) {
+    if (object->b24d == 0 || ObjLandReady((GameObject_s *)object) == 0) {
       return;
     }
     if (SuperCarry_FindCoopCarryByObj(object)) {

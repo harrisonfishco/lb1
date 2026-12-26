@@ -142,7 +142,7 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
     part->flags148 |= 0x8000;
 }
 
-i32 FUN_005f7d00(PART_s *part);
+i32 PartDraw_Flickerer(PART_s *part);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
 extern "C" void NuRndrStartReflectionRender(i32 value);
@@ -152,7 +152,7 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 // FUNCTION: LEGOBATMAN 0x004fa120
 i32 PartDraw_ThermalDetonator(PART_s *part) {
   numtx_s matrix;
-  i32 draw = FUN_005f7d00(part);
+  i32 draw = PartDraw_Flickerer(part);
   numtx_s reflection;
   i32 reflected = 0;
   i32 level_index;
@@ -211,7 +211,7 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk009370a0;
 extern f32 g_unk0085158c;
 void AiSetAlert(void *a, void *b, i32 c);
-u8 *FUN_00415d00(void *a, i32 b, f32 c);
+u8 *Detonate(void *a, i32 b, f32 c);
 void Unk00501a40(void *a, i32 b);
 struct WorldInfoView {
   char pad0[0x12c];
@@ -220,7 +220,8 @@ struct WorldInfoView {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // FUNCTION: LEGOBATMAN 0x004fa2b0
-void FUN_004fa2b0(u8 *obj, i32 arg) {
+void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
+  u8 *obj = (u8 *)obj_;
   if (obj != NULL) {
     if (*(u8 **)(obj + 0xd4) != NULL) {
       AiSetAlert(*(u8 **)(obj + 0xd4), obj + 0x30, 1);
@@ -230,7 +231,7 @@ void FUN_004fa2b0(u8 *obj, i32 arg) {
     if (p != NULL && (p[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0)) {
       id = 0x1227;
     }
-    u8 *r = FUN_00415d00(obj + 0x30, id, g_unk0085158c);
+    u8 *r = Detonate(obj + 0x30, id, g_unk0085158c);
     if (r != NULL) {
       u8 *q = *(u8 **)(obj + 0xd4);
       if (q != NULL) {

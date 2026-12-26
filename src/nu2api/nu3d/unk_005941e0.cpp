@@ -68,8 +68,9 @@ NuFileDevice_s *NuFileGetDeviceFromPath(char const *name);
 // GLOBAL: LEGOBATMAN 0x0099f288
 extern NuFileDevice_s *g_unk0099f288; // default file device
 void NuMtlUpdate(numtl_s *mtl);
-u32 NuTexRegisterDimensions(void *tex); // texture -> tid
-i32 NuSoundGetUnk009e7b48(void);        // the DirectSound object
+struct nunativetex_s;
+i32 NuTexRegisterDimensions(nunativetex_s *tex); // texture -> tid
+i32 NuSoundGetUnk009e7b48(void);                 // the DirectSound object
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
@@ -579,11 +580,11 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language,
   NuThreadCriticalSectionBegin(ms_OpenCriticalSection);
   if (!b31c) {
     if (g_unk009d10c4 >= 4) {
-      u10c = NuTexRegisterDimensions(&tex[0]);
-      u110 = NuTexRegisterDimensions(&tex[1]);
-      u114 = NuTexRegisterDimensions(&tex[2]);
+      u10c = NuTexRegisterDimensions((nunativetex_s *)&tex[0]);
+      u110 = NuTexRegisterDimensions((nunativetex_s *)&tex[1]);
+      u114 = NuTexRegisterDimensions((nunativetex_s *)&tex[2]);
     } else {
-      u298 = NuTexRegisterDimensions(&sm1);
+      u298 = NuTexRegisterDimensions((nunativetex_s *)&sm1);
     }
     b31c = 1;
   }

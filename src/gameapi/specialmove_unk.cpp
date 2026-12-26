@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "anim_unk.h"
+#include "contextopponent_unk.h"
 #include "gameapi_types.h"
 #include <string.h>
 
@@ -751,7 +752,8 @@ i32 SpecialMove_CanUse_0062f320(i32 idx, char *obj, char *player, u32 flags) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0062f3e0
-i32 SpecialMove_VictimIgnoreAttacks(char *obj) {
+i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *obj_) {
+  char *obj = (char *)obj_;
   if (obj != 0 && *(char *)(obj + 0x9db) == g_unk0096052c &&
       *(u8 *)(obj + 0x9de) != 0xff) {
     if (*(u16 *)((char *)SpecialMoves + *(char *)(obj + 0x9de) * 0x9c + 0x74) &
@@ -801,7 +803,7 @@ int qrand(void);
 static inline i32 RandMod_0062f510(i32 n) { return qrand() % n; }
 
 // FUNCTION: LEGOBATMAN 0x0062f510
-i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type) {
+i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type) {
   i32 i = 0;
   u64 mask = 0;
   i32 count = 0;
@@ -890,7 +892,7 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void SetWeaponIn(GameObject_s *object);
-void ResetAnimPacket(void *packet, i32 animation);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void Hint_SetComplete(i32 id);
 
 struct SMBit0View {
@@ -898,7 +900,7 @@ struct SMBit0View {
 };
 
 // FUNCTION: LEGOBATMAN 0x0062f750
-void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
+void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
   i32 i;
   char *o;
   char *move;
@@ -955,7 +957,7 @@ void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
       (*(u32 *)(a + 0x130c) & 0x80000) || *(u8 *)(a + 0x131d) == 1 ? 1 : 0;
   SetWeaponIn((GameObject_s *)a);
   if (flag)
-    ResetAnimPacket(a + 8, -1);
+    ResetAnimPacket((ANIMPACKET_s *)(a + 8), -1);
   if (*(u32 *)(*(char **)(*(char **)(a + 0x54) + 0x24) + 0x13c) & 0x800000) {
     Hint_SetComplete(g_unk00960ea4);
   } else {
@@ -990,7 +992,7 @@ void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
   *(f32 *)(b + 0x98c) = (f64)dur / FUN_0062f230(b);
   if (flag) {
     i32 ang;
-    ResetAnimPacket(b + 8, -1);
+    ResetAnimPacket((ANIMPACKET_s *)(b + 8), -1);
     ang = NuAtan2D(*(f32 *)(b + 0x5c) - *(f32 *)(a + 0x5c),
                    *(f32 *)(b + 0x64) - *(f32 *)(a + 0x64));
     *(i16 *)(a + 0x5a) = ang;
@@ -1365,11 +1367,6 @@ void FUN_00630320(char *obj) {
 }
 
 struct BlowupTarget_s;
-typedef struct CONTEXTOPPONENT_s {
-  GameObject_s *object;
-  BlowupTarget_s *blowup;
-  u32 pad08[2];
-} CONTEXTOPPONENT;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
                     i32 gizmo_first, CONTEXTOPPONENT *ctx, u32 flags);
 void FastWeaponOut(GameObject_s *obj, i32 force_sound);
@@ -1510,11 +1507,11 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
     if (*(i8 *)(move + 0x98) != -1 && *(i32 *)(obj + 0x9a8) != 0) {
       u8 phase = *(u8 *)(obj + 0x9d6);
       i32 type = phase == 1 ? 0 : ((phase != 2 ? 0x200 : 0) + 0x200);
-      i32 next = FUN_0062f510(obj, *(char **)(obj + 0x9a8), type,
-                              *(i8 *)(move + 0x98) + 1);
+      i32 next = SpecialMove_Check(obj, *(char **)(obj + 0x9a8), type,
+                                   *(i8 *)(move + 0x98) + 1);
       if (next != -1 && ((void **)*(char **)(*(char **)(obj + 0x50) + 0xc))[*(
                             i16 *)((char *)SpecialMoves + next * 0x9c)] != 0) {
-        FUN_0062f750(obj, *(char **)(obj + 0x9a8), next, 0);
+        SpecialMove_Start(obj, *(char **)(obj + 0x9a8), next, 0);
       } else {
         if (has_flag)
           FUN_0062fc50(obj);
@@ -1575,10 +1572,10 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
       if (*(u32 *)((char *)ctx.object + 0x1418) & 0x4000)
         return;
     }
-    if (m1 && (idx = FUN_0062f510(obj, (char *)ctx.object, 0, 0)) != -1) {
+    if (m1 && (idx = SpecialMove_Check(obj, (char *)ctx.object, 0, 0)) != -1) {
       anim = FUN_0062f130(idx);
     } else if (m3) {
-      idx = FUN_0062f510(obj, (char *)ctx.object, 0x200, 0);
+      idx = SpecialMove_Check(obj, (char *)ctx.object, 0x200, 0);
       if (idx == -1)
         return;
       anim = FUN_0062f130(idx);
@@ -1594,10 +1591,10 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
         return;
     }
     if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x14c) & 0x80))
-      ResetAnimPacket(obj + 8, -1);
+      ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
     if (!(*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) &
           0x20000))
       FUN_005a0200(obj);
-    FUN_0062f750(obj, (char *)ctx.object, idx, 1);
+    SpecialMove_Start(obj, (char *)ctx.object, idx, 1);
   }
 }

@@ -207,7 +207,7 @@ void FUN_0071a730(NUMTX *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0071a750
-char *NuVp_GetUnk029e3ae0(void) { return (char *)&vpCurrent_29e3ae0; }
+char *NuVpGetCurrentViewport(void) { return (char *)&vpCurrent_29e3ae0; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0071a760
@@ -467,7 +467,7 @@ extern "C" void NuRndrRect2d(f32 x, f32 y, f32 z, f32 width, f32 height,
 }
 
 // FUNCTION: LEGOBATMAN 0x0071af80
-void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
   f32 fx = (f32)(x * 0.0625);
   f32 fy = (f32)(y * 0.0625);
   FUN_006f5b20(16, 7, material);
@@ -516,8 +516,8 @@ void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 // FUNCTION: LEGOBATMAN 0x0071b100
-void FUN_0071b100(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
-                  u32 colour, void *material) {
+void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
+                     u32 colour, void *material) {
   f32 fx = (f32)(x * 0.0625);
   f32 fy = (f32)(y * 0.0625);
   FUN_006f5b20(16, 7, material);
@@ -589,7 +589,8 @@ void FUN_0071b270(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0071b3d0
-void FUN_0071b3d0(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material) {
+void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours,
+                       void *material) {
   f32 sx = (f32)((f64)x * 0.0625);
   f32 sy = (f64)y * 0.0625;
   f32 sw = (f64)w * 0.0625;
@@ -768,8 +769,8 @@ void Unk_006fceb0(void);
 void Unk_0071b980(void) { Unk_006fceb0(); }
 
 // FUNCTION: LEGOBATMAN 0x0071b990
-void FUN_0071b990(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
-                  u32 *colours, void *material) {
+void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
+                         f32 v1, u32 *colours, numtl_s *material) {
   f64 k = 0.0625;
   f32 fx = (f32)(x * k);
   f32 fy = (f32)(y * k);

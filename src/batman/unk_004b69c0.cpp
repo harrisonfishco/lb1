@@ -445,7 +445,7 @@ struct MENU {
 };
 
 struct WORLDINFO_s;
-void FUN_0060eff0(WORLDINFO_s *world);
+void CompleteLevel(WORLDINFO_s *world);
 void PlaySfx(char *name, nuvec_s *position);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
@@ -455,7 +455,7 @@ extern i32 BonusWinFlag;
 // FUNCTION: LEGOBATMAN 0x004b7640
 void MenuUpdateEndMission(MENU *menu) {
   if (menu->menu_time >= 5.0f) {
-    FUN_0060eff0(WORLD);
+    CompleteLevel(WORLD);
   } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
     PlaySfx("Victory", 0);
     BonusWinFlag = 1;
@@ -499,7 +499,7 @@ struct Unk4b7890Obj {
 void SetBonusWinner(i32 player);
 struct menu_s;
 extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
-void ClearUnk5d31f0Slots(void);
+void ResetGameMessages(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // FUNCTION: LEGOBATMAN 0x004b7890
@@ -511,7 +511,7 @@ void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b) {
       BonusWinner = BonusWinner == 0;
     BonusWinFlag = 0;
     NewMenuBatte(9, -1, -1);
-    ClearUnk5d31f0Slots();
+    ResetGameMessages();
     if (mode == 3)
       GameAudio_PlaySfx(0x39, 0, 0, 0);
   }
@@ -569,7 +569,7 @@ void FUN_004b7950(Unk4b7950Arg *system) {
       }
       BonusWinFlag = 0;
       NewMenuBatte(9, -1, -1);
-      ClearUnk5d31f0Slots();
+      ResetGameMessages();
       return;
     }
   }

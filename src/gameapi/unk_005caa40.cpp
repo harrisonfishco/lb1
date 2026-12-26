@@ -123,8 +123,11 @@ union variptr_u;
 GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
                                                 variptr_u *buf_end, i32 a,
                                                 i32 count);
-void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
-                         struct GAMEANIMSYS_s *anim_sys);
+struct GAMEANIMSET_s;
+struct GAMEANIMSYS_s;
+GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
+                                  GAMEANIMOBJPOOL_s *pool,
+                                  GAMEANIMSYS_s *anim_sys);
 i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
 struct Byte71View {
@@ -774,8 +777,9 @@ void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
   sys->p10 =
       GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max_parts * 4);
   for (i32 i = 0; i < sys->max; i++)
-    sys->buildits[i].parts = GameAnimSet_Create(
-        &world->buf104, &world->bufEnd108, sys->p0c, world->game_anim_sys);
+    sys->buildits[i].parts =
+        GameAnimSet_Create(&world->buf104, &world->bufEnd108,
+                           (GAMEANIMOBJPOOL_s *)sys->p0c, world->game_anim_sys);
   world->giz_buildit_sys = sys;
   return sys;
 }
@@ -1260,7 +1264,7 @@ struct Unk5cd0b0Obj {
   u8 pad0[0x24];
   Unk5cd0b0Mat *mat;
 };
-i32 GameAnimSet_JumpToEnd(void *set);
+i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 
 struct Unk5ccee0InstAnim {
   u8 pad0[0x4c];
@@ -1356,7 +1360,7 @@ void FUN_005cd0b0(GIZBUILDIT *buildit) {
     }
   } else {
     GameAnimSet_SetVisibility(buildit->parts, 1);
-    GameAnimSet_JumpToEnd(buildit->parts);
+    GameAnimSet_JumpToEnd((GAMEANIMSET_s *)buildit->parts);
     buildit->step_timer = buildit->step_duration = 0.3f;
   }
   buildit->built_object_count = 0;
@@ -1523,14 +1527,14 @@ void NewBuzz(nupad_s *pad, f32 duration, i32);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
-i32 FUN_0048dc20(void); // Mac: ReleaseHearts
+i32 ReleaseHearts(void); // Mac: ReleaseHearts
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
                 i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
                 i32 random_types, i32 flags);
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index,
                            nuvec_s *position);
-void Unk_ObjAction00402685(void *a, void *obj, i32 b, i32 c, i32 d, i32 e);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 
 // GLOBAL: LEGOBATMAN 0x00960da4
 extern i32 g_unk00960da4; // the build-it hint
@@ -1599,7 +1603,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         GameCam_Judder(g_unk0095f624, -0.4f, 0, NULL);
         if (!buildit->b9) {
           buildit->b9 = 1;
-          hearts = FUN_0048dc20();
+          hearts = ReleaseHearts();
           if (buildit->completion_score > 0 || hearts != 0) {
             NuVecRotateX(&reward_direction, &g_unk0095fd20, (u16)buildit->s5c);
             NuVecRotateY(&reward_direction, &reward_direction,
@@ -1781,7 +1785,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                    !(*((u8 *)builder->p1144 + 0x14) & 1))) {
                 BUILDIT_OF(builder)->b72 = 0;
                 --BUILDIT_OF(builder)->built_object_count;
-                Unk_ObjAction00402685(NULL, builder, 1, 0, 0, 1);
+                ObjHitObj(NULL, builder, 1, 0, 0, 1);
               }
             }
           }
@@ -1940,8 +1944,8 @@ extern i16 g_unk00961944; // build animation
 // GLOBAL: LEGOBATMAN 0x00abe210
 extern i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit,
                                             GameObject_s *player);
-i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
-i32 Unk_ObjLandReady005cfd10(void *obj);
+i32 NetCharMatches(void *obj, i32 context);
+i32 ObjLandReady(GameObject_s *obj);
 i32 IsUnk0062bf50Clear(void *obj, i32 kind);
 GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 a);
 void FUN_0062c880(void *obj, void *buildit, i32 kind);
@@ -1984,7 +1988,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
         if (player->p1144 == NULL || !(BI_OFS(u8, player->p1144, 0x14) & 1)) {
           player->b9db = -1;
           buildit->b72 = 0;
-          Unk_ObjAction00402685(NULL, player, 1, 0, 0, 1);
+          ObjHitObj(NULL, player, 1, 0, 0, 1);
         }
       }
       player->f98c = 0.2f;
@@ -2012,8 +2016,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
   if (player->b24d == 0) {
     return;
   }
-  if (Unk_ObjLandReady005cfd10(player) == 0 &&
-      Unk_objInNetWaitContext004019ba(player, g_unk009604c8) == 0) {
+  if (ObjLandReady(player) == 0 && NetCharMatches(player, g_unk009604c8) == 0) {
     return;
   }
   if (IsUnk0062bf50Clear(player, 0x1c)) {
@@ -2027,7 +2030,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
       BI_OFS(u8, player, 0xb82) == 0x1c) {
     buildit = FUN_0062c240(player);
   }
-  if (Unk_objInNetWaitContext004019ba(player, g_unk009604c8) != 0) {
+  if (NetCharMatches(player, g_unk009604c8) != 0) {
     timer = (f64)player->f98c - FRAMETIME;
     player->f98c = timer;
     if (timer <= 0.0f) {
@@ -2045,7 +2048,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
   FUN_005caf40((Unk5caf40Obj *)buildit, player);
   BI_OFS(u16, buildit, 0x7e) |= 4;
   if ((BI_OFS(u32, player->p112c, 8) & g_unk0095f730) ||
-      (Unk_objInNetWaitContext004019ba(player, g_unk009604c8) != 0 &&
+      (NetCharMatches(player, g_unk009604c8) != 0 &&
        (BI_OFS(u32, player->p112c, 4) & g_unk0095f730))) {
     if (GizBuildIt_CanStartBuildingFn != NULL &&
         GizBuildIt_CanStartBuildingFn(buildit, player) == 0) {

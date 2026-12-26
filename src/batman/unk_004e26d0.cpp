@@ -38,7 +38,7 @@ struct nuvec_s;
 struct WORLDINFO_s;
 struct GameObject_s;
 i32 ObjHitObj_Flags(GameObject_s *object);
-u8 *FUN_00415d00(void *a, i32 b, f32 c);
+u8 *Detonate(void *a, i32 b, f32 c);
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position,
                                i32 count);
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
@@ -83,7 +83,7 @@ void FUN_004e2810(u8 *desc, u8 *target, u8 *owner) {
       }
       if (owner != NULL)
         flags |= ObjHitObj_Flags((GameObject_s *)owner);
-      u8 *r = FUN_00415d00(target + 0x30, flags, 0.5f);
+      u8 *r = Detonate(target + 0x30, flags, 0.5f);
       if (r != NULL && owner != NULL) {
         u8 c = owner[0x24c];
         if (c == 0 || c == 1)

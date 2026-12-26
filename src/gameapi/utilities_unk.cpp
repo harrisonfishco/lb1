@@ -1576,7 +1576,7 @@ void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
 struct numtl_s;
 // Name after saga (0x71af80).
 void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, u32 colour,
-                   numtl_s *material);
+                   void *material);
 
 // FUNCTION: LEGOBATMAN 0x005b12c0
 void DrawRectRGBA(float x, float y, float width, float height, u32 colour,
@@ -1784,8 +1784,8 @@ struct USEFULMTL_s {
 };
 
 // Names after saga (0x727d90, 0x727dd0).
-USEFULMTL_s *NuMtlCreate(i32 count);
-USEFULMTL_s *NuMtlCreate3D(i32 count);
+numtl_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 
 // GLOBAL: LEGOBATMAN 0x00ab05a4
@@ -1978,13 +1978,13 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
 
 // FUNCTION: LEGOBATMAN 0x005b1e50
 void CreateUsefulMaterials(void) {
-  SolidMtl = NuMtlCreate(1);
+  SolidMtl = (USEFULMTL_s *)NuMtlCreate(1);
   SolidMtl->z_mode = 0;
   SolidMtl->filter_mode = 0;
   SolidMtl->attrib18 = 1;
   NuMtlUpdate((numtl_s *)SolidMtl);
 
-  SolidMtl3D = NuMtlCreate3D(1);
+  SolidMtl3D = (USEFULMTL_s *)NuMtlCreate3D(1);
   SolidMtl3D->z_mode = 0;
   SolidMtl3D->filter_mode = 0;
   SolidMtl3D->attrib18 = 1;

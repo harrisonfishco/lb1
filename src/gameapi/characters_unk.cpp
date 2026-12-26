@@ -137,6 +137,7 @@ i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST *animation,
 typedef struct nugscn_s NUGSCN;
 
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "anim_unk.h"
 
 typedef struct CHARSCENE_s {
   NUGSCN *scene;      // 0x00
@@ -396,7 +397,8 @@ struct IconObjTab {
   u32 pad0;
   char *name; // 0x04, 8 per entry
 };
-IconDrawWorld *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
@@ -428,7 +430,7 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
   NUGSCN *scene;
   IconDrawWorld *world;
 
-  world = WorldInfo_CurrentlyActive();
+  world = (IconDrawWorld *)WorldInfo_CurrentlyActive();
   saved = g_unk00acb844;
   g_unk00acb844 = 0;
   g_unk00963cc8 = -1;
@@ -504,10 +506,6 @@ i32 LayerFromName(GCDATA *character, char *name) {
   }
   return -1;
 }
-
-struct CHARACTERMODEL_s {
-  i16 model_id;
-};
 
 // from saga legoapi/characters/core/charconfig.cpp
 // FUNCTION: LEGOBATMAN 0x0061fc90
@@ -757,12 +755,12 @@ HOSEMTL_s *g_hoseMtlTextured;
 extern i32 g_hoseUseCharTexture;
 
 void NuMtlUpdate(numtl_s *mtl);
-HOSEMTL_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate(i32 count);
 
 // same as the Mac's initHose
 // FUNCTION: LEGOBATMAN 0x006200e0
 void initHose() {
-  g_hoseMtl = NuMtlCreate(1);
+  g_hoseMtl = (HOSEMTL_s *)NuMtlCreate(1);
   g_hoseMtl->r = 1.0f;
   g_hoseMtl->g = 1.0f;
   g_hoseMtl->b = 1.0f;
@@ -771,7 +769,7 @@ void initHose() {
   g_hoseMtl->alpha = 1.0f;
   g_hoseMtl->attrib_lo = 0;
   NuMtlUpdate((numtl_s *)g_hoseMtl);
-  g_hoseMtlTextured = NuMtlCreate(1);
+  g_hoseMtlTextured = (HOSEMTL_s *)NuMtlCreate(1);
 }
 // GLOBAL: LEGOBATMAN 0x00851084
 extern f32 g_unk00851084;
@@ -869,7 +867,7 @@ char *FUN_00620440(u32 mask) {
   return NULL;
 }
 
-void FUN_004d8b20(struct GameObject_s *object);
+void Move_DEFAULT(struct GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x006204d0
 i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
@@ -886,7 +884,7 @@ i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
     if (g_unk00acad34 != NULL &&
         (i == g_unk00acad34->a || i == g_unk00acad34->b))
       continue;
-    if ((void *)c->move_fn == (void *)FUN_004d8b20)
+    if ((void *)c->move_fn == (void *)Move_DEFAULT)
       continue;
     if ((g->abilities & mask) != mask)
       continue;
@@ -914,7 +912,7 @@ i32 FUN_00620640(u32 mask, i32 want) {
     value4 = g_unk00acad34;
     if (value4 != NULL && (i == value4->a || i == value4->b))
       continue;
-    if ((void *)c->move_fn == (void *)FUN_004d8b20)
+    if ((void *)c->move_fn == (void *)Move_DEFAULT)
       continue;
     if ((g->abilities & mask) == mask && Collection_Got(i) != 0 && n < 500)
       ids[n++] = (i16)i;

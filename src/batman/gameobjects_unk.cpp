@@ -537,8 +537,8 @@ struct Unk486120View;
 struct Obj0040f450;
 struct Unk0062bf20;
 void Unk0062bf20_Init(Unk0062bf20 *p);
-void FUN_00486120(Unk486120View *p);
-void FUN_0040f450(Obj0040f450 *o);
+void FUN_00486120(GameObject_s *p);
+void FUN_0040f450(GameObject_s *o);
 void FUN_0041e4f0(char *obj);
 void FUN_004c6fa0(char *obj, i32 a);
 void ReleaseBuildIt(struct GameObject_s *player, i32 blend);
@@ -639,13 +639,13 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
     void *los = source->los_info;
     source->los_info = destination->los_info;
     destination->los_info = los;
-    FUN_00486120((Unk486120View *)source);
-    FUN_00486120((Unk486120View *)destination);
+    FUN_00486120((GameObject_s *)source);
+    FUN_00486120((GameObject_s *)destination);
     void *link = source->pb94;
     source->pb94 = destination->pb94;
     destination->pb94 = link;
-    FUN_0040f450((Obj0040f450 *)source);
-    FUN_0040f450((Obj0040f450 *)destination);
+    FUN_0040f450((GameObject_s *)source);
+    FUN_0040f450((GameObject_s *)destination);
     mask = takeover != 0 ? 0x146fd : 0x46f8;
     Tag_SwapFlags((u32 *)&source->flags1f8, (u32 *)&destination->flags1f8,
                   mask);
@@ -774,7 +774,7 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
    ((*(u32 *)((o) + 0x1fc) & 0x80) == 0) && !(*(u8 *)((o) + 0x9ed) & 2))
 
 // FUNCTION: LEGOBATMAN 0x004a3e80
-i32 FUN_004a3e80(char *a, char *b, i32 c) {
+i32 TagCharacter(char *a, char *b, i32 c) {
   i32 index;
   i32 found;
   char *candidate;
@@ -1145,7 +1145,7 @@ i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend, i32 unused) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004a48a0
-void FUN_004a48a0(char *a, char *b, i32 c) {
+void TakeOverGameObject2(char *a, char *b, i32 c) {
   if (a && (a[0x1fc] & 1)) {
     if (b && (b[0x1fc] & 1) && *(i32 *)(a + 0x1158) == 0 &&
         *(i32 *)(b + 0x1158) == 0) {
@@ -1176,7 +1176,7 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void PlayJumpSfx(struct GameObject_s *object_, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x004a4970
-void FUN_004a4970(char *a, char *b) {
+void TakeOver2GetIn(char *a, char *b) {
   i32 i;
   char *o = g_unk00ab364c;
   for (i = 0; i < HIGHGAMEOBJECT; i++) {
@@ -1335,7 +1335,7 @@ i32 RotDiff(u16 current, u16 target);
 i32 FUN_00631c30(Unk631c30Obj *o);
 i32 TagHasEntry(TagObj *obj);
 i32 Unk_0065c4c0(char *obj);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 TurnOnCraneDirtyHack();
 i32 CraneDirtyHackCheck(FLIGHTOBJ *obj, FLIGHTOBJ *other);
 i32 Grabber_IsActiveGrabber(GameObject_s *object);
@@ -1397,7 +1397,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
         PlayLandSfx(object_, 0, 0);
       }
       NewBuzz(object->pad->pad, g_unk008514cc, 0);
-      FUN_004a48a0((char *)object, (char *)object->entry_target, 1);
+      TakeOverGameObject2((char *)object, (char *)object->entry_target, 1);
       return;
     }
     f32 fraction = timer / object->duration998;
@@ -1468,7 +1468,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
   }
   i32 special;
   if (Unk_0065c4c0((char *)object) != 0 && object->f127c > 0.0f &&
-      ObjLandReady((char *)object) != 0) {
+      ObjLandReady((GameObject_s *)object) != 0) {
     special = 1;
   } else {
     special = object->context == 0x4b;
@@ -1541,7 +1541,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
         nearest->flags1310 |= 2;
       }
     } else {
-      FUN_004a4970((char *)object, (char *)nearest);
+      TakeOver2GetIn((char *)object, (char *)nearest);
     }
   }
 }
@@ -1970,7 +1970,7 @@ void Tag_Check(GameObject_s *object) {
 
         if (from != NULL && to != NULL) {
           if ((to->flags1414 & 0x10) != 0) {
-            FUN_004a4970((char *)to, (char *)from);
+            TakeOver2GetIn((char *)to, (char *)from);
           } else if ((from->flags1fc & 0x80) != 0 &&
                      (to->flags1fc & 0x80) != 0) {
             if (g_unk009c9f60 > 0.0f && g_unk009c9f58 == from &&

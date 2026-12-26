@@ -396,7 +396,7 @@ struct Unk633ef0Level {
 #include "../nu2api/numath/nuvec.h"
 f32 NuFmod(f32 a, f32 b);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
+void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 i32 FUN_0073c990(f32 v);
 
 // from saga-pc legoapi/gizmopickups.cpp (GizmoPickups_DrawList)
@@ -512,7 +512,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
       shadow_position.z = pickup->position.z;
       factor = 1.0f - distance_squared / shadow_distance_squared;
       FUN_007328a0(
-          (f32 *)&shadow_position, type->shadow_radius_x,
+          (nuvec_s *)&shadow_position, type->shadow_radius_x,
           (i32)(factor * ((Unk633ef0Level *)world->current_level)->intensity),
           pickup->rot_x, 0, pickup->rot_z);
     }
@@ -520,7 +520,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
 }
 
 // FUNCTION: LEGOBATMAN 0x00634420
-void FUN_00634420(char *obj) {
+void GizmoPickups_Draw(char *obj) {
   if (obj != 0) {
     if (CUTSTOPGAME == 0 ||
         (*(unsigned char *)(*(char **)(obj + 0x12c) + 0x64) & 0xe0) == 0) {

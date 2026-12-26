@@ -1622,13 +1622,13 @@ f32 g_unkb10540;
 f32 g_unkb10544;
 extern u16 g_unkb102e0;
 extern i32 g_unk029f3f74, g_unk029f3f78;
-f32 *NuCameraGetScissorMtx(void);
+numtx_s *NuCameraGetScissorMtx(void);
 void NuVpGetPosition2(f32 *x, f32 *y);
 void NuVpGetSize2(f32 *width, f32 *height);
 
 // FUNCTION: LEGOBATMAN 0x006eb340
 void FUN_006eb340(void) {
-  f32 *scissor = NuCameraGetScissorMtx();
+  f32 *scissor = (f32 *)NuCameraGetScissorMtx();
   g_unkb104bc = *NuCameraGetViewportMtx();
   g_unkb104fc = scissor[0];
   g_unkb10500 = scissor[5];
@@ -1755,7 +1755,8 @@ void *FUN_006eb4c0(RndrGlobal *g) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006eb5c0
-void *FUN_006eb5c0(char *o) {
+void *FUN_006eb5c0(RndrGlobal *o_) {
+  char *o = (char *)o_;
   NuDisplayListStreamCursor->addr =
       (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
   DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
@@ -1782,7 +1783,8 @@ void *FUN_006eb5c0(char *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006eb650
-void *FUN_006eb650(char *o) {
+void *FUN_006eb650(RndrGlobal *o_) {
+  char *o = (char *)o_;
   NuDisplayListStreamCursor->addr =
       (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
   DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
@@ -1793,7 +1795,7 @@ void *FUN_006eb650(char *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006eb680
-void *FUN_006eb680(char *o) {
+void *FUN_006eb680(RndrGlobal *o) {
   MovieRndrState *state = (MovieRndrState *)o;
   DLVertexGroupCursor *cursor;
   void *packet;

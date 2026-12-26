@@ -116,7 +116,7 @@ struct CutRigidInst_s {
   f32 alpha; // 0xe8
 };
 
-i32 FUN_00719950(void *animation, u8 *index, u8 *out, f32 frame);
+i32 StateAnimEvaluate(void *animation, u8 *index, u8 *out, f32 frame);
 extern "C" void NuSpecialSetVisibility(void *special, int visible);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 void NuGCutRigidCalcMtx(CutRigid_s *rigid, f32 frame, numtx_s *matrix);
@@ -148,8 +148,8 @@ void FUN_006d0ce0(void *inst_p, f32 frame, i32 paused) {
       continue;
     }
     if (rigid->state_animation != NULL &&
-        FUN_00719950(rigid->state_animation, &object->state_index, &visible,
-                     frame) != 0) {
+        StateAnimEvaluate(rigid->state_animation, &object->state_index,
+                          &visible, frame) != 0) {
       if (visible != 0) {
         NuSpecialSetVisibility(&object->special, 1);
       } else {
@@ -204,8 +204,8 @@ void FUN_006d0eb0(void *inst_p, f32 frame, i32 paused) {
       continue;
     }
     if (rigid->state_animation != NULL &&
-        FUN_00719950(rigid->state_animation, &object->state_index, &visible,
-                     frame) != 0) {
+        StateAnimEvaluate(rigid->state_animation, &object->state_index,
+                          &visible, frame) != 0) {
       object->visible = visible != 0;
     }
     if (object->visible == 0) {
@@ -1220,7 +1220,7 @@ static void CutSceneDestroyCharactersPC(CutDestroyInst_s *instance) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d1ee0
-void FUN_006d1ee0(CutDtorInst_s *inst) {
+void instNuGCutSceneDestroy(CutDtorInst_s *inst) {
   inst->sub58 = inst->sub5c;
   if (inst->flags88 & 2) {
     FUN_006d1200((CutEndInst_s *)inst);
@@ -1509,7 +1509,8 @@ u32 FUN_006d2270(void) {
   }
 
   for (entry = g_Defrag_ad7500; entry < end; ++entry) {
-    FUN_006d1ee0((CutDtorInst_s *)g_Defrag_ad7530((void *)entry->handle));
+    instNuGCutSceneDestroy(
+        (CutDtorInst_s *)g_Defrag_ad7530((void *)entry->handle));
   }
 
   cursor = (u32)g_Defrag_ad7528;

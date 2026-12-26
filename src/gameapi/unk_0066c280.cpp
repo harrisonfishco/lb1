@@ -585,8 +585,8 @@ bool IsUnk0062bf50Clear(Unk0062bf50 *p);
 Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 void AiSetAlert(void *a, void *b, i32 c);
-i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
-i32 ObjLandReady(char *obj);
+i32 NetCharMatches(void *obj, i32 context);
+i32 ObjLandReady(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
 char *FUN_0066cc20(char *o, f32 d, void *t);
 extern nuvec_s g_unkab056c;
@@ -743,9 +743,9 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       return;
     if (!(O66D(u8, 0x1fc) & 0x80) && O66D(u8, 0x1420) != 3)
       return;
-    if (!ObjLandReady(o)) {
+    if (!ObjLandReady((GameObject_s *)o)) {
       if (g_unk009604a4 == -1 || O66D(i8, 0x9db) != g_unk009604a4) {
-        if (!Unk_objInNetWaitContext004019ba(o, g_unk00960544))
+        if (!NetCharMatches(o, g_unk00960544))
           return;
       }
     }
@@ -761,7 +761,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
     tgt = FUN_0066cc20(o, 0.0f, target);
     if (!tgt)
       return;
-    if (Unk_objInNetWaitContext004019ba(o, g_unk00960544)) {
+    if (NetCharMatches(o, g_unk00960544)) {
       f32 rem = O66D(f32, 0x98c) - FRAMETIME;
       O66D(f32, 0x98c) = rem;
       if (rem <= 0.0f) {
@@ -769,8 +769,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
         O66D(i32, 0x9c4) = 0;
       }
     }
-    if (!arg2 && !(Unk_objInNetWaitContext004019ba(o, g_unk00960544) &&
-                   O66D(i32, 0x9c4))) {
+    if (!arg2 && !(NetCharMatches(o, g_unk00960544) && O66D(i32, 0x9c4))) {
       if (O66D(u8, 0x1fc) & 0x80)
         O66D(u32, 0x1310) |= 0x80;
       return;

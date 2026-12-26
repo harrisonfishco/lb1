@@ -328,7 +328,8 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);
 void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
-i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
+struct AISCRIPTPROCESS_s;
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 
@@ -519,7 +520,7 @@ void UpdateCables(void) {
               if (cable->target && cable->target->id != 0) {
                 cable->target->flags1414 |= 0x1000;
                 AIScriptSetBaseScriptStateByName(
-                    (Unk006be0e0Proc *)cable->target->script_processor,
+                    (AISCRIPTPROCESS_s *)cable->target->script_processor,
                     "BeingTowed");
               }
               if (distance > g_unk00936044 * g_unk00936044) {

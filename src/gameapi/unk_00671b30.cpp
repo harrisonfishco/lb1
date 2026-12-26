@@ -1790,7 +1790,8 @@ struct Cls00674610 {
 };
 
 void FUN_00612090();
-void ResetAnimPacket(void *packet, i32 animation);
+struct ANIMPACKET_s;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 
@@ -1833,7 +1834,8 @@ void Cls00674610::Fn(i32 a) {
   *(nuvec_s *)((Pl00674610 *)Player[idx])->vel = *(nuvec_s *)g_unk00968670;
   fc0[idx] = 1;
   u16 anim = *(u16 *)(p4 + 0xc2 + a * 0x48);
-  ResetAnimPacket(((Pl00674610 *)Player[idx])->anim, (i16)anim);
+  ResetAnimPacket((ANIMPACKET_s *)(((Pl00674610 *)Player[idx])->anim),
+                  (i16)anim);
   ((Pl00674610 *)Player[idx])->f9d0 = anim;
   ((Pl00674610 *)Player[idx])->f98c = AnimDuration(
       ((Pl00674610 *)Player[idx])->f15b0, (i16)anim, 0.0f, 0.0f, 1);

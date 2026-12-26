@@ -760,7 +760,7 @@ int g_nuPadUnk0b038f4;
 int g_nuPadUnk0b038f8;
 
 // FUNCTION: LEGOBATMAN 0x006d57e0
-void NuPadUnk006d57e0(int slot, int state) {
+void NuPadSetStatus(int slot, int state) {
   int pad = g_nuPadUnk0aecb64[slot].value;
   if (pad >= 0) {
     if (state)
@@ -4534,13 +4534,13 @@ short PlayerLastPort[4] = {-1, -1, -1, -1};
 void NuPadMapPlayerToPort(int player, int port) {
   if (port >= 0) {
     Unk0051f900();
-    NuPadUnk006d57e0(player, 0);
+    NuPadSetStatus(player, 0);
     NuPadMapPortToPS2Port(player, port);
-    NuPadUnk006d57e0(player, 1);
+    NuPadSetStatus(player, 1);
     PlayerLastPort[player] = port;
     PcInput_EnableKeyboards(PlayerLastPort, 8);
   } else {
-    NuPadUnk006d57e0(player, 0);
+    NuPadSetStatus(player, 0);
   }
 }
 

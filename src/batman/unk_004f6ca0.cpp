@@ -494,11 +494,11 @@ i32 g_unk009cd0a0;
 f32 g_unk009cd0bc;
 void *g_unk009ccef8;
 void *FUN_006ce9a0(char *name, variptr_u *p, variptr_u *end, i32 flag);
-void *FUN_00732530(char *name, u32 *p, void *end);
+void *NuGHGRead(char *name, u32 *p, void *end);
 void NuGCutSceneFixUp(void *asset, void *gscene, void *extra_scene, i32 page);
 void *FUN_006ceef0(void *asset, int a, int b, const char *name, u32 *p, int c,
                    int d);
-void *FUN_0058bd60(const char *name, u32 *p, void *end);
+void *rtlLoadSet(const char *name, variptr_u *p, void *end);
 void *edrtlBurnoutLoad(const char *name, u32 *p, void *end);
 
 struct ShModel {
@@ -553,7 +553,7 @@ extern void NuGCutCharAnimProcess(void *rec, f32 t, void *mtx, i32 *flag,
                                   void *a, void *b, void *c, f32 *scale,
                                   u32 *mask);
 struct NUHGOBJ_EVAL;
-extern void FUN_00713060(NUHGOBJ_EVAL *model, i32 a, void *b, numtx_s *buf);
+extern void NuHGobjEval(NUHGOBJ_EVAL *model, i32 a, void *b, numtx_s *buf);
 extern void NuHGobjEvalAnim2(void *model, void *anim, f32 t, i32 a, i32 b,
                              void *buf);
 extern void *NuHGobjEvalDwaBlend(i32 count, u16 *list, void *shadow, f32 t);
@@ -561,8 +561,8 @@ extern void EnableShadowMapRendering(i32 enable);
 extern void ResetShadowMapRendering(void);
 extern void FUN_0063e330(void *c, f32 f, void *a, void *buf);
 extern void SetUnk029f400c(u8 a, u8 b);
-extern void FUN_0073ab20(void *model, void *mtx, i32 count, u16 *list,
-                         void *buf, void *shadow, u32 flag);
+extern void NuHGobjRndrMtxDwa(void *model, void *mtx, i32 count, u16 *list,
+                              void *buf, void *shadow, u32 flag);
 
 // FUNCTION: LEGOBATMAN 0x004f5110
 static __declspec(noinline) i32 FUN_004f5110(ShModel *model, u16 *list,
@@ -624,7 +624,7 @@ void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
           if (anim != 0) {
             NuHGobjEvalAnim2(model, anim, t, 0, 0, c1044);
           } else {
-            FUN_00713060((NUHGOBJ_EVAL *)model, 0, 0, (numtx_s *)c1044);
+            NuHGobjEval((NUHGOBJ_EVAL *)model, 0, 0, (numtx_s *)c1044);
           }
           if (data != 0) {
             shadow = NuHGobjEvalDwaBlend(count, list, data, ent->t);
@@ -639,7 +639,8 @@ void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
           if ((obj->f88 & 0x80) != 0) {
             NuMtxMul((numtx_s *)mtx, (numtx_s *)mtx, (numtx_s *)obj->mtx);
           }
-          FUN_0073ab20(model, mtx, count, list, c1044, shadow, rec->f5c & 8);
+          NuHGobjRndrMtxDwa(model, mtx, count, list, c1044, shadow,
+                            rec->f5c & 8);
           ResetShadowMapRendering();
         }
       }
@@ -691,7 +692,7 @@ static void LoadPermData(u32 *p, i32 end) {
         NuStrCat(buf, "\\");
         NuStrCat(buf, c->file);
         NuStrCat(buf, ".ghg");
-        c->result = FUN_00732530(buf, p, AsPtr_004f5440(end));
+        c->result = NuGHGRead(buf, p, AsPtr_004f5440(end));
       }
       g_unk009cd0b8 = 3;
       *p = (*p + 3) & ~3;
@@ -705,8 +706,8 @@ static void LoadPermData(u32 *p, i32 end) {
       } else {
         g_unk009cd0b8 = 4;
         g_unk009ccefc =
-            FUN_0058bd60("levels\\ttbatident\\ttbatident\\ttbatident.rtl", p,
-                         AsPtr_004f5440(end));
+            rtlLoadSet("levels\\ttbatident\\ttbatident\\ttbatident.rtl",
+                       (variptr_u *)p, AsPtr_004f5440(end));
         g_unk009ccf00 =
             edrtlBurnoutLoad("levels\\ttbatident\\ttbatident\\ttbatident.bur",
                              p, AsPtr_004f5440(end));
@@ -797,7 +798,7 @@ extern volatile i32 g_unk00944098;
 extern void Unk_006cf0c0(void *cutscene);
 extern void instNuGCutSceneStart(void *cutscene);
 extern void rtlFrameUpdate(f32 frame_time);
-extern void FUN_00738160(void *scene, f32 t);
+extern void NuGScnUpdate(void *scene, f32 t);
 extern void FUN_006d1e40(i32 a, i32 b, f32 c);
 extern i32 instNuGCutSceneIsFinished(void *cutscene);
 extern void FUN_006d1200(void *cutscene);
@@ -840,7 +841,7 @@ void Unk_004f5740(f32 a, f32 b) {
       *(f32 *)((char *)g_unk009ccf0c + 0x98) = g_unk009ccf68 * FRAMETIME;
     }
     if (g_unk009ccef8 != 0) {
-      FUN_00738160(g_unk009ccef8, FRAMETIME * 60.0);
+      NuGScnUpdate(g_unk009ccef8, FRAMETIME * 60.0);
     }
     FUN_006d1e40(0, 0, 1.0f);
     if (instNuGCutSceneIsFinished(g_unk009ccf0c) != 0) {
@@ -878,12 +879,12 @@ extern f32 g_unk00ad755c;
 extern f32 g_unk008570a4, g_unk0085d59c, g_unk0085d410;
 extern i32 g_unk00a97cf0;
 extern f32 NuCameraFocalLenToFOV(f32 focal_length);
-extern void FUN_006f1e80(void *cam);
+extern void NuCameraSet(void *cam);
 extern void FUN_0063e140(f32 v);
 extern void NuGCutSceneSysRender(i32 a);
 extern void FUN_006f04f0(nugscn_s *p);
 extern void FUN_0061ce10(void *p);
-void FUN_0071af80(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
+void NuRndrRect2di(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
 
 struct F90View {
   char pad[0x90];
@@ -908,7 +909,7 @@ void Unk_004f5ae0(void) {
     FUN_004f4ea0();
     ((Cam4f5ae0 *)pNuCam)->f4c = g_unk008570a4;
     ((Cam4f5ae0 *)pNuCam)->f50 = g_unk0085d59c;
-    FUN_006f1e80(pNuCam);
+    NuCameraSet(pNuCam);
     FUN_0063e140(1.0f);
     NuGCutSceneSysRender(0);
     if (g_unk009ccef8 != 0) {
@@ -917,7 +918,7 @@ void Unk_004f5ae0(void) {
     }
     f32 lim = 30.0;
     if (((F90View *)g_unk009ccf0c)->f90 < 30.0) {
-      FUN_0071af80(
+      NuRndrRect2di(
           0, 0, 0x2800, 0xe00,
           (u32)((1.0 - (((F90View *)g_unk009ccf0c)->f90 - 1.0) / 29.0) * 128.0)
               << 24,
@@ -925,7 +926,7 @@ void Unk_004f5ae0(void) {
     } else {
       f32 e = ((F8View *)g_unk009ccf08)->f8 - lim;
       if (((F90View *)g_unk009ccf0c)->f90 > e) {
-        FUN_0071af80(
+        NuRndrRect2di(
             0, 0, 0x2800, 0xe00,
             (u32)(((((F90View *)g_unk009ccf0c)->f90 - e) / lim) * 128.0) << 24,
             g_unk00a97cf0);
@@ -1220,12 +1221,12 @@ extern f32 g_unk00944148;
 extern f32 g_unk0094414c;
 
 extern i32 g_unk00a97ce8;
-void FUN_0071af80(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
+void NuRndrRect2di(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
 
 // FUNCTION: LEGOBATMAN 0x004f6860
 void FUN_004f6860(i32 unused, i32 unused2, f32 v) {
   u32 c = ((u32)(i32)(v * 100.0) << 24) | 0xffffff;
-  FUN_0071af80(0, 0, 0x2800, 0xe20, c, g_unk00a97ce8);
+  NuRndrRect2di(0, 0, 0x2800, 0xe20, c, g_unk00a97ce8);
 }
 
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
@@ -2411,7 +2412,7 @@ struct BGPROCREQ;
 extern "C" void CreateFadeMaterials(void);
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end);
 void Unk_005a0e30(void);
-void Unk_SetPanel3DMul_004e0cc0(i32 flag);
+void InitPanel(i32 flag);
 i32 NuQFntSetCoordinateSystem(i32 mode);
 BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void NuFrameBegin(void);
@@ -2505,8 +2506,8 @@ void FUN_004f84b0(void) {
     *(SpecialMtx *)pNuCam = g_unk009696f0;
     ((Cam4f5ae0 *)pNuCam)->f4c = 0.15f;
     ((Cam4f5ae0 *)pNuCam)->f50 = 10000.0f;
-    FUN_006f1e80(pNuCam);
-    Unk_SetPanel3DMul_004e0cc0(g_unk009c59cc->f10);
+    NuCameraSet(pNuCam);
+    InitPanel(g_unk009c59cc->f10);
     NuQFntSetCoordinateSystem(3);
     memset(&save_icon, 0, sizeof(save_icon));
     scale.x = scale.y = scale.z = 0.125f;
@@ -2650,7 +2651,7 @@ void FUN_004f84b0(void) {
       FUN_004f4ea0();
       ((Cam4f5ae0 *)pNuCam)->f4c = 0.15f;
       ((Cam4f5ae0 *)pNuCam)->f50 = 10000.0f;
-      FUN_006f1e80(pNuCam);
+      NuCameraSet(pNuCam);
       if (fade_out >= 0.1f && g_unk0094419c > 0.0f) {
         if (fade_out < g_unk0094414c) {
           alpha = (fade_out - 0.1f) / (g_unk0094414c - 0.1f);

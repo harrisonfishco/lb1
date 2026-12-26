@@ -1304,7 +1304,7 @@ i32 Unk_0051ea80(void) { return g_unk0094aab8; }
 void Unk_0051ea90(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0051eaa0
-void Unk_0051eaa0(void) {}
+void NuMouseRead(void) {}
 
 // GLOBAL: LEGOBATMAN 0x009cfb20
 static u32 mbuttons = 0;
@@ -1836,7 +1836,7 @@ i32 Unk_0051f240(void) { return 0; }
 i32 Unk_0051f250(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x0051f2e0
-void Unk_0051f2e0(void) {}
+void NuPadInitPS(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0051f2f0
 extern "C" i32 PcInputKeyboardDeadzone(void) {
@@ -2181,7 +2181,7 @@ extern "C" void PcKeyDown(i32 scan_code) {
 void Unk_0051fd10(i32 unused) {}
 
 // FUNCTION: LEGOBATMAN 0x0051fd20
-void Unk_0051fd20(void) {}
+void NudxInput_Clearflags(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0051fd30
 void Unk_0051fd30(void) {}
@@ -3493,8 +3493,8 @@ struct Unk522300View {
 };
 
 // FUNCTION: LEGOBATMAN 0x00522300
-i32 Unk_00522300(u32 excluded, u8 kinds, i32 *kind, i32 *value,
-                 i32 skip_active) {
+i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value,
+                            i32 skip_active) {
   Unk522300View *runtime = (Unk522300View *)g_inputRemap;
   runtime->f4e08 = (u32)-1;
   i32 selected_kind = 0;
@@ -5381,7 +5381,7 @@ extern PCSettingsManager g_PCSettings;
 // GLOBAL: LEGOBATMAN 0x009d0300
 extern char g_pcInputName[];
 // FUNCTION: LEGOBATMAN 0x00523740
-void FUN_00523740(void) { g_inputRemap->FUN_00522d00(); }
+void PcInputSaveConfiguration(void) { g_inputRemap->FUN_00522d00(); }
 // GLOBAL: LEGOBATMAN 0x008514cc
 extern const f32 g_unk008514cc;
 // GLOBAL: LEGOBATMAN 0x009cff54

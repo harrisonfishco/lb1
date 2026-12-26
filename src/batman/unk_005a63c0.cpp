@@ -291,7 +291,7 @@ struct Unk5a7010World {
   i32 count;
 };
 // FUNCTION: LEGOBATMAN 0x005a7010
-void FUN_005a7010(Unk5a7010World *world, i32 unused, u32 *mask) {
+void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask) {
   if (world) {
     TECHNO *t = world->ents;
     if (t) {
@@ -472,7 +472,7 @@ struct Unk5a7210Obj {
 extern Unk5a7210Obj *g_unk00ab364c;
 
 // FUNCTION: LEGOBATMAN 0x005a7210
-void FUN_005a7210(Unk5a7010World *world) {
+void Technos_EarlyUpdate(Unk5a7010World *world) {
   if (world && world->ents) {
     i32 i;
     TECHNO *t = world->ents;
@@ -552,7 +552,7 @@ static i32 Unk5a73d0_Wants(Unk5a73d0Player *p, Unk5a73d0Ent *ent) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a73d0
-void FUN_005a73d0(Unk5a73d0World *world) {
+void Technos_Draw(Unk5a73d0World *world) {
   Unk5a73d0Ent *ent = world->ents;
   f32 mtx[16];
   f32 pulse;
@@ -946,13 +946,13 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void *FUN_005a7dd0(char *obj);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 nuvec_s *FUN_00447740(char *ctx, char *obj);
-void FUN_00415d00(f32 *pos, i32 a, f32 b);
+void Detonate(f32 *pos, i32 a, f32 b);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 char *FUN_0062c4c0(char *obj);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
 i32 IsUnk0062bf50Clear(void *obj, i32 item);
 
@@ -1141,7 +1141,7 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
             AddVariableShotDebrisEffect(world->effects->list[g_unk00966624].id,
                                         (nuvec_s *)&techno->partner->pos.x, 1,
                                         0, 0);
-            FUN_00415d00(&techno->partner->pos.x, 7, 1.0f);
+            Detonate(&techno->partner->pos.x, 7, 1.0f);
             KillGameObject((GameObject_s *)techno->partner, 4, 0);
             techno->partner->kill_pos = *pos;
             techno->partner->f1544 = 1.0f;
@@ -1205,7 +1205,8 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
   }
   if (player->fb64 != NULL && player->b82 == 0x20) {
     techno = (TechnoHoldTarget *)FUN_0062c4c0((char *)player);
-    if (techno != NULL && player->b24d != 0 && ObjLandReady((char *)player)) {
+    if (techno != NULL && player->b24d != 0 &&
+        ObjLandReady((GameObject_s *)player)) {
       dist = NuVecDistSqr((nuvec_s *)(char *)&player->reach_pos,
                           (nuvec_s *)(char *)&techno->stand_pos, 0);
       if (techno->built && dist < radius * radius &&

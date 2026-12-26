@@ -119,15 +119,16 @@ extern u16 g_unk009364f8;
 struct MISSIONDATA_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-void AIScriptSetBaseScriptStateByName(struct AISCRIPTPROCESS_s *process,
-                                      char *name);
+struct AISCRIPTPROCESS_s;
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
-void ResetAnimPacket(void *packet, i32 animation);
+struct ANIMPACKET_s;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
                               i32 checks, i32 ground);
 void InitSurfaceInfo(GameObject_s *obj);
 struct Unk5f8e80View;
-i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 struct LgoObj;
 void LightGameObject(LgoObj *object, void *set);
 
@@ -149,7 +150,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
       ResetAICreature((GameObject_s *)object, WORLD->ai_sys);
       if (WORLD->level == g_unk009ca890 && object->f15b0 == g_unk009364f8) {
         object->context = -1;
-        ResetAnimPacket((char *)object + 8, 1);
+        ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), 1);
       }
     }
     if (has_angle != 0) {
@@ -169,7 +170,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
       object->reset_velocity = v000;
       object->velocity = object->reset_velocity;
       InitSurfaceInfo((GameObject_s *)object);
-      SetObjOnSurface((Unk5f8e80View *)object, 0);
+      SetObjOnSurface((GameObject_s *)object, 0);
     }
     LightGameObject((LgoObj *)object, WORLD->rtl_set);
     return object;
@@ -346,7 +347,7 @@ extern char *g_unk00965a14;
 i32 InitCreature(char *object, i32 id, i32 parameter);
 void FUN_004b8eb0(GameObject_s *go);
 struct Unk4d9290;
-void FUN_004d9290(Unk4d9290 *o);
+void FUN_004d9290(GameObject_s *o);
 struct TORPEDOPACKET_s;
 struct TORPEDOPACKET *GetTorpedoPacket(void);
 i32 GetMaxHitPoints(GameObject_s *obj);
@@ -402,7 +403,7 @@ void Players_Init() {
       }
       InitCreature((char *)object, id, 1);
       FUN_004b8eb0((GameObject_s *)object);
-      FUN_004d9290((Unk4d9290 *)object);
+      FUN_004d9290((GameObject_s *)object);
       PLAYER(PLAYERCOUNT) = object;
       object->batarang = g_unk00ab37a0[PLAYERCOUNT];
       PLAYER(PLAYERCOUNT)->player_index = (i8)PLAYERCOUNT;
@@ -652,7 +653,7 @@ struct Unk42ddb0 {
   char pad4[0x9db - 0x9d2];
   u8 f9db;
 };
-i32 CurrentAnim(void *packet);
+i32 CurrentAnim(ANIMPACKET_s *packet);
 
 struct Unk_0042dda0_s {
   u8 unk_00[0x30];
@@ -679,14 +680,14 @@ static __declspec(noinline) void FUN_0042ddb0(Unk42ddb0 *o) {
 // FUNCTION: LEGOBATMAN 0x0042de00
 static void FUN_0042de00(Unk42ddb0 *o) {
   o->f9db = 0x24;
-  i32 anim = CurrentAnim(&o->f8);
+  i32 anim = CurrentAnim((ANIMPACKET_s *)&o->f8);
   o->f98c = 0.0f;
   o->f998 = 0.5f;
   o->f9d0 = (u16)anim;
 }
 
 // FUNCTION: LEGOBATMAN 0x0042de40
-void FUN_0042de40(Unk42de40 *o) {
+void DropInOutCode(Unk42de40 *o) {
   if (o->type == 0x23 || o->type == 0x24) {
     o->timer = o->timer + FRAMETIME;
     if (o->timer >= o->limit) {
@@ -742,7 +743,7 @@ struct Unk42def0C {
   char pad3[0x140c - 0x131d];
   u32 f140c;
 };
-extern "C" i32 FUN_004a3e80(void *a, void *b, i32 c);
+extern "C" i32 TagCharacter(void *a, void *b, i32 c);
 
 // from saga-pc legogame/dropinout.cpp
 // FUNCTION: LEGOBATMAN 0x0042dfc0
@@ -772,7 +773,7 @@ void FUN_0042def0() {
           if (((Unk42def0C *)o)->f24d != 0 ||
               (((Unk42def0C *)o)->f131c == 1 &&
                (((Unk42def0B *)o)->f54->p24->f_bc > 0.0f))) {
-            FUN_004a3e80(*i, o, 1);
+            TagCharacter(*i, o, 1);
           }
         }
       }
@@ -799,7 +800,7 @@ extern i32 g_unk00966620;
 extern numtx_s numtx_identity;
 extern i32 g_unk00ab0938;
 i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
-void ResetPlayerMoves(char *object);
+void ResetPlayerMoves(GameObject_s *object);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
@@ -820,17 +821,17 @@ i32 FUN_0042e010(Unk0042Obj *object) {
     }
     if (NuCameraClipTestSphere(&position, object->radius, &numtx_identity) ==
         0) {
-      ResetPlayerMoves((char *)object);
+      ResetPlayerMoves((GameObject_s *)object);
       Player_ClearContext((GameObject_s *)object, 1);
       Player_ResetContexts((GameObject_s *)object);
       object->start_position = position;
       object->position = position;
       object->velocity = v000;
       object->angle = ((Unk0042Obj *)player)->angle;
-      ResetPlayerMoves((char *)object);
+      ResetPlayerMoves((GameObject_s *)object);
       object->respawn_timer = 0.0f;
       InitSurfaceInfo((GameObject_s *)object);
-      SetObjOnSurface((Unk5f8e80View *)object, 1);
+      SetObjOnSurface((GameObject_s *)object, 1);
       GameObjectOrigin((GameObject_s *)object);
       AddGameDebris(WORLD->debris, g_unk00966620, &object->collision_position);
       return 1;
@@ -874,7 +875,7 @@ extern "C" void NuPadSetStatus(i32 slot, i32 state);
 extern void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                               i32 volume);
 extern "C" void ReleaseTakeOver(void *obj, i32 a);
-extern "C" void FUN_004bf8c0(void *obj);
+extern "C" void ReleaseEat(void *obj);
 extern "C" void FUN_0041db30(void *obj, void *p);
 extern "C" void SetPlayerControl(void *obj, i32 on);
 extern "C" void FUN_0041e4f0(void *obj);
@@ -894,7 +895,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
     i32 a = o->f1306;
     i32 b = o->f1304;
     i32 c = o->f1308;
-    FUN_004bf8c0(o);
+    ReleaseEat(o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
       FUN_0041db30(o, o->f54);
       o->f1306 = a;
@@ -1027,7 +1028,8 @@ extern TIMER_s g_unk00a9600c;
 
 i32 NuPadGetPort(i32 player);
 void NuPadMapPlayerToPort(int player, int port);
-i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
+i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2,
+                            i32 check);
 extern "C" i32 PcInput_GetFirstKeyboardPort(void);
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
@@ -1037,10 +1039,10 @@ void PcControlInit(i32 a, i32 b, i32 c, u8 d);
 menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 i32 PC_CtrlConfigGetPlayerPort(i32 player);
 i32 GetMenuID();
-void Unk_00535b70(void);
+void NuSound3StopRumble(void);
 void ResetTimer(TIMER_s *timer, f32 reset_time);
-void FUN_00486120(Unk486120View *p);
-void FUN_0040f450(Obj0040f450 *o);
+void FUN_00486120(GameObject_s *p);
+void FUN_0040f450(GameObject_s *o);
 
 #define PLAYERS ((Unk42e500Obj **)Player)
 #define ON_SCREEN(o)                                                           \
@@ -1053,7 +1055,7 @@ void FUN_0040f450(Obj0040f450 *o);
 
 // Drops players in and out (saga PlayersDropInOut).
 // FUNCTION: LEGOBATMAN 0x0042e500
-i32 FUN_0042e500() {
+i32 PlayersDropInOut() {
   Unk42e500Obj *object;
   i32 force_join = 0;
   i32 changed = 0;
@@ -1115,7 +1117,7 @@ i32 FUN_0042e500() {
         --g_unk00936c58[index];
         if (g_unk00936c5c[index] >= 0) {
           u32 mask = 1u << g_unk00936c5c[index];
-          port = Unk_00522300(~mask, 0x1a, &kind, &value, 1);
+          port = PcInput_ScanForAnyInput(~mask, 0x1a, &kind, &value, 1);
           if (port >= 0) {
             g_unk00936c58[index] = 5;
           }
@@ -1131,7 +1133,7 @@ i32 FUN_0042e500() {
           excluded |= 1u << port1;
         }
         excluded &= ~(1u << PcInput_GetFirstKeyboardPort());
-        port = Unk_00522300(excluded, 0x1a, &kind, &value, 1);
+        port = PcInput_ScanForAnyInput(excluded, 0x1a, &kind, &value, 1);
         if (port >= 0 && port != port0 && port != port1) {
           g_unk00936c5c[index] = (i16)port;
           g_unk00936c58[index] = 5;
@@ -1200,7 +1202,7 @@ i32 FUN_0042e500() {
             ON_SCREEN(target)) {
           tag = 1;
         }
-        if (tag && FUN_004a3e80(object, target, 1)) {
+        if (tag && TagCharacter(object, target, 1)) {
           object = target;
           join = 1;
           break;
@@ -1211,12 +1213,12 @@ i32 FUN_0042e500() {
       SetPlayerControl(object, 1);
       object->f120c = 2.0f;
       object->f1234 = TOGGLEHOLDTIME;
-      Unk_00535b70();
+      NuSound3StopRumble();
       ResetTimer(&g_unk00a9600c, 0.0f);
       changed = 1;
       SetHitPoints((GameObject_s *)object, g_unk00ab3660[index].b0);
-      FUN_00486120((Unk486120View *)object);
-      FUN_0040f450((Obj0040f450 *)object);
+      FUN_00486120((GameObject_s *)object);
+      FUN_0040f450((GameObject_s *)object);
       object->flags1410 &= 0xfe7fffff;
       object->f13fc = 0.0f;
       object->f1400 = 0.0f;

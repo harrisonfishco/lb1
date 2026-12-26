@@ -40,8 +40,10 @@ extern u8 g_mouseCursorBits[0x1080];
 // GLOBAL: LEGOBATMAN 0x009d1368
 CURSORMTL_s *g_mouseCursorMtl;
 
-i32 NuTexCreateNative(CURSORTEX_s *tex);
-CURSORMTL_s *NuMtlCreate(i32 count);
+struct nunativetex_s;
+i32 NuTexCreateNative(nunativetex_s *tex);
+struct numtl_s;
+numtl_s *NuMtlCreate(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 
@@ -52,9 +54,9 @@ void PCCreateMouseCursorMaterial() {
     memset(tex, 0, 0x80);
     tex->bits = g_mouseCursorBits;
     tex->size = 0x1080;
-    g_mouseCursorTid = NuTexCreateNative(tex);
+    g_mouseCursorTid = NuTexCreateNative((nunativetex_s *)tex);
   }
-  g_mouseCursorMtl = NuMtlCreate(1);
+  g_mouseCursorMtl = (CURSORMTL_s *)NuMtlCreate(1);
   g_mouseCursorMtl->f54 = 1.0f;
   g_mouseCursorMtl->f58 = 1.0f;
   g_mouseCursorMtl->f5c = 1.0f;

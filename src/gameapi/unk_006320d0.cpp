@@ -116,7 +116,8 @@ struct RailSys00632230 {
 struct Rail00632230World;
 struct Big006326e0;
 extern Big006326e0 *g_unk00ab364c;
-Rail00632230World *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 NewPlayerCharacter(char *obj, i32 a, i32 b, i32 c);
 struct WORLDINFO_s;
 void *edSpline_SplineFind(WORLDINFO_s *owner, char *name);
@@ -124,7 +125,7 @@ void *edSpline_SplineFind(WORLDINFO_s *owner, char *name);
 // FUNCTION: LEGOBATMAN 0x00632230
 i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
   char name[32];
-  Rail00632230World *world = WorldInfo_CurrentlyActive();
+  Rail00632230World *world = (Rail00632230World *)WorldInfo_CurrentlyActive();
   if (sys != 0 && sys->count != 0 && obj != 0) {
     i32 i;
     char *e = 0;

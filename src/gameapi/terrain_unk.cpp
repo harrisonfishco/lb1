@@ -563,8 +563,8 @@ void FUN_00648040(Unk00648040Obj *o);
 void CharScenes_LevelDump(CSWORLD_s *world);
 void CutScenes_Destroy(cutsys_s *system);
 void NuGScnRemove(nugscn_s *obj);
-void FUN_005819e0(i8 page);
-void FUN_00581b20(i8 page);
+void edppStopPage(i8 page);
+void edppClearPage(i8 page);
 void edpartStopPage(char page);
 void FUN_00585e20(char page);
 void edgraStopPage(i8 page);
@@ -578,7 +578,7 @@ void FUN_00656610(RippleMtlOwner *owner);
 void ShadowLightSetFlag(ShadowObjView *obj);
 void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world);
 extern "C" void SfxBitsCopyGlobalToGlobal(void);
-void SetLevelSfxBits(i32 a);
+void SetLevelSfxBits(WORLDINFO_s *a);
 void NuSound3Update();
 void FUN_005818d0(i32 page);
 void edpartStartPage(char page);
@@ -591,7 +591,7 @@ void TerrainPlatformNewUpdate(void);
 extern "C" void TerrainSetWallDeflectYScale(f32 scale);
 void LevObj_FixUpPlatIDs(WORLDINFO_s *scene);
 void Unk_006ece40(void);
-void FUN_00738160(void *scene, f32 t);
+void NuGScnUpdate(void *scene, f32 t);
 void FUN_00663910(void);
 void BoltSys_FixUpBoltTypes(BTWorld_s *world);
 void Doors_Init(WORLDINFO_s *world);
@@ -660,7 +660,7 @@ extern int g_unk00940f40;
 extern char g_unk00ab8db0[];
 
 void WorldInfo_Init(WORLDINFO *);
-void FUN_005c93b0(WORLDINFO *world);
+void WorldInfo_Dump(WORLDINFO *world);
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Init
 // FUNCTION: LEGOBATMAN 0x005c8fd0
@@ -683,7 +683,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   ShadowLightSetFlag((ShadowObjView *)world);
   GizmoPickups_SetAreaGlobals(world);
   SfxBitsCopyGlobalToGlobal();
-  SetLevelSfxBits((i32)world);
+  SetLevelSfxBits((WORLDINFO_s *)((i32)world));
   g_unk00ab089c |= 1;
   if (g_unk00a28b4c == 0) {
     NuSound3Update();
@@ -713,7 +713,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   Unk_006ece40();
   TerrainPlatformOldUpdate();
   if (world->current_gscn != NULL) {
-    FUN_00738160(world->current_gscn, 0.0f);
+    NuGScnUpdate(world->current_gscn, 0.0f);
   }
   TerrainPlatformNewUpdate();
   if (g_unk00a28b4c == 0) {
@@ -805,7 +805,7 @@ void WorldInfo_Init(WORLDINFO *world) {
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Dump
 // FUNCTION: LEGOBATMAN 0x005c93b0
-void FUN_005c93b0(WORLDINFO *world) {
+void WorldInfo_Dump(WORLDINFO *world) {
   if (world->unk110 == 0) {
     return;
   }
@@ -839,8 +839,8 @@ void FUN_005c93b0(WORLDINFO *world) {
     world->icons_scene = NULL;
   }
   if (world->page_pp != -1) {
-    FUN_005819e0((i8)(u8)world->page_pp);
-    FUN_00581b20((i8)(u8)world->page_pp);
+    edppStopPage((i8)(u8)world->page_pp);
+    edppClearPage((i8)(u8)world->page_pp);
   }
   if (world->page_part != -1) {
     edpartStopPage((u8)world->page_part);
@@ -858,8 +858,8 @@ void FUN_005c93b0(WORLDINFO *world) {
   if (g_unk00940f40 == 0) {
     for (i32 i = 2; i < 8; ++i) {
       if (g_unk00a0fa1c[i] != 0) {
-        FUN_005819e0((i8)i);
-        FUN_00581b20((i8)i);
+        edppStopPage((i8)i);
+        edppClearPage((i8)i);
       }
     }
     for (i32 j = 1; j < 8; ++j) {
@@ -906,12 +906,12 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
       g_unk009cae34 == 0) {
     return 0;
   }
-  FUN_005c93b0(world);
+  WorldInfo_Dump(world);
   if (g_unk009cae34 != 0) {
     WORLDINFO *other =
         world == &WorldInfo[0] ? (WORLDINFO *)g_unk00ab8db0 : &WorldInfo[0];
     if (other->loaded != 0 && other->level_idx == level_index) {
-      FUN_005c93b0(other);
+      WorldInfo_Dump(other);
     }
   }
   u32 start = world->buffer_start;

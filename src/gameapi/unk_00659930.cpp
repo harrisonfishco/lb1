@@ -262,7 +262,8 @@ extern i16 g_unk00961924;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
-f32 AnimSpeedZ(void *model, i32 animation);
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 // FUNCTION: LEGOBATMAN 0x00659d40
 i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
@@ -278,7 +279,7 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
     if (a > lim) {
       if (g_unk0096192c != -1 && obj->f50->anims[g_unk0096192c] != 0) {
         obj->f9d0 = g_unk0096192c;
-        speed = AnimSpeedZ(obj->f50, g_unk0096192c);
+        speed = AnimSpeedZ((CHARACTERMODEL_s *)obj->f50, g_unk0096192c);
       } else {
         speed = 0.5f;
       }
@@ -286,7 +287,7 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
     } else if (a < -lim) {
       if (g_unk00961928 != -1 && obj->f50->anims[g_unk00961928] != 0) {
         obj->f9d0 = g_unk00961928;
-        speed = -AnimSpeedZ(obj->f50, g_unk00961928);
+        speed = -AnimSpeedZ((CHARACTERMODEL_s *)obj->f50, g_unk00961928);
       } else {
         speed = (-0.5f);
       }
@@ -489,7 +490,7 @@ extern i32 Players_BothActive(void);
 void *GizSpinner_Find(void *world, nuvec_s *position, i32 flag);
 void *GizObstacle_FindNearest(void *sys, nuvec_s *position, void *obj,
                               f32 *dist, i32 mask);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void *AddGameMsg(Unk65a100Msg *message);
 
 // FUNCTION: LEGOBATMAN 0x0065a100
@@ -510,7 +511,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
     }
   } else if ((obj->f1fc & 0x80) == 0 ||
              (obj->f54->f24->flags13c & 0x800000) == 0 ||
-             ObjLandReady((char *)obj) == 0 ||
+             ObjLandReady((GameObject_s *)obj) == 0 ||
              (CInfo[obj->b9db].flags & 0x2000)) {
     e->timer = 0.0f;
   } else {

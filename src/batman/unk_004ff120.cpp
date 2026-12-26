@@ -572,7 +572,8 @@ struct nupad_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET *set);
+struct GAMEANIMSET_s;
+f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
 void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
 void GizObstacle_PlayBackwards(GIZOBSTACLE *obstacle);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
@@ -584,7 +585,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 damage,
                       void *obj, i32 flag);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 NuAtan2D(f32 dx, f32 dy);
 void Hint_SetComplete(i32 id);
 extern "C" void *memset(void *dst, int c, unsigned int n);
@@ -721,7 +722,8 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
       obj->glow_target = 0;
       if (obj->mode == 5) {
         if (GameAnimSet_GetCompletionRatio(
-                (GAMEANIMSET *)((Tf590Obstacle *)obj->target)->set) < 0.5f) {
+                (GAMEANIMSET_s *)((GAMEANIMSET *)((Tf590Obstacle *)obj->target)
+                                      ->set)) < 0.5f) {
           GizObstacle_PlayBackwards((GIZOBSTACLE *)obj->target);
         } else {
           GizObstacle_PlayForwards((GIZOBSTACLE *)obj->target);
@@ -802,7 +804,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
   if (obj->f24d == 0) {
     return;
   }
-  if (ObjLandReady((char *)obj) == 0 && obj->state != 0xa) {
+  if (ObjLandReady((GameObject_s *)obj) == 0 && obj->state != 0xa) {
     return;
   }
   if (!((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,

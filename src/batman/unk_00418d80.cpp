@@ -61,14 +61,16 @@ struct Unk418efVec {
 };
 #define U418_RAW(T, p, off) (*(T *)((u8 *)(p) + (off)))
 
-u8 *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 f32 NuVecMagVU0(nuvec_s *v);
 void *Unk_00606ea0(void *obj, void *out);
 i32 Unk_005ade70(void *obj, Unk418efVec *out);
 struct GameObject_s;
 i32 GizSpinner_LookAtPos(GameObject_s *obj, nuvec_s *pos);
-void GameAnimSet_GetCentreAndRadius(void *a, Unk418efVec *out, i32 b, i32 c,
-                                    i32 d, i32 e, i32 f);
+struct GAMEANIMSET_s;
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *a, nuvec_s *out, f32 *b,
+                                   f32 *c, i32 d, i32 e, i32 f);
 void *FUN_005a7dd0(void *obj);
 void *Detonator_FindOldest(void *obj, f32 range);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
@@ -108,7 +110,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
              U418_RAW(f32, U418_RAW(u8 *, obj, 0x54), 0x34)) *
             U418_RAW(f32, U418_RAW(u8 *, obj, 0x54), 0x3c) * 0.5);
   k = 0.0f;
-  world = WorldInfo_CurrentlyActive();
+  world = (u8 *)WorldInfo_CurrentlyActive();
   if ((U418_RAW(u8, obj, 0x257) != 0 || U418_RAW(i8, obj, 0x9db) == 0x2b) &&
       !(U418_RAW(u32, U418_RAW(u8 *, g_unk00960894, 0x12c), 0x64) & 0x40000)) {
     if (U418_RAW(u8, obj, 0x257) != 0) {
@@ -234,7 +236,8 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
       if (U418_RAW(u8 *, obj, 0x9bc) != 0) {
         void *anim = U418_RAW(void *, U418_RAW(u8 *, obj, 0x9bc), 0x34);
         if (anim != 0) {
-          GameAnimSet_GetCentreAndRadius(anim, &look, 0, 0, 2, 1, 0);
+          GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)anim,
+                                         (nuvec_s *)&look, 0, 0, 2, 1, 0);
           target = &look;
         }
       }
@@ -979,7 +982,7 @@ void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-void FUN_006f1e80(i32 a);
+void NuCameraSet(i32 a);
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 
 // Saga's MoveGameCamera by its caller; saga-pc has no source for it.
@@ -1036,7 +1039,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     cam->render_mtx = numtx_identity;
     cam->mtx = cam->render_mtx;
     pNuCam->mtx = cam->render_mtx;
-    FUN_006f1e80((i32)pNuCam);
+    NuCameraSet((i32)pNuCam);
     CamResetFloats_005a1720(cam);
     return;
   }
@@ -1057,7 +1060,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
         pNuCam->fov = pNuCam->fov * 0.75f;
       }
     }
-    FUN_006f1e80((i32)pNuCam);
+    NuCameraSet((i32)pNuCam);
     g_unk009c57e8 = cam->render_mtx;
     g_unk00acb764 = 1;
     return;
@@ -1754,7 +1757,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     cam->shaken_up = *(NUVEC *)&cam->render_mtx.m10;
     cam->dir = *(NUVEC *)&cam->render_mtx.m20;
     pNuCam->mtx = cam->render_mtx;
-    FUN_006f1e80((i32)pNuCam);
+    NuCameraSet((i32)pNuCam);
     MakePlayPlanes(cam);
     FUN_004199a0();
   } else {
