@@ -2,6 +2,7 @@
 
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -206,7 +207,6 @@ void Byte5Setter::Set(char c) { v = c; }
 static i32 g_unk009c9130;
 
 struct GAMECAMERA_s;
-extern GAMECAMERA_s *g_unk0095f624;
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
 struct Unk00492d90 {
@@ -333,7 +333,7 @@ i32 Hub_AnyCustomiserSlotState2() {
 
 // FUNCTION: LEGOBATMAN 0x00492e70
 void Unk_00492e70(f32 duration, i32 mode) {
-  GameCam_Blend(g_unk0095f624, duration, 0.0f, mode);
+  GameCam_Blend(GameCam, duration, 0.0f, mode);
 }
 
 extern i32 g_unk009cf570;
@@ -362,7 +362,7 @@ void FUN_00492ec0(i32 a, i32 b) {
     if (a == 0) {
       m_noFocusCameraTime = 0.0f;
     }
-    GameCam_Blend(g_unk0095f624, 1.2f, 0.0f, 1);
+    GameCam_Blend(GameCam, 1.2f, 0.0f, 1);
   }
   g_unk009cf570 = a;
   g_unk009cf574 = b;
@@ -4583,14 +4583,14 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
       if (g_unk00acb6b4[1] > 0.0f) {
         speed = (g_unk00acb6b4[0] + g_unk00acb6b4[1]) * 0.5;
         angle = (i32)((f64)RotDiff(g_unk00acb6a0[0], g_unk00acb6a0[1]) * 0.5 +
-                      g_unk00acb6a0[0] + *(i32 *)((u8 *)g_unk0095f624 + 0x1fc));
+                      g_unk00acb6a0[0] + *(i32 *)((u8 *)GameCam + 0x1fc));
       } else {
         speed = g_unk00acb6b4[0];
-        angle = g_unk00acb6a0[0] + *(i32 *)((u8 *)g_unk0095f624 + 0x1fc);
+        angle = g_unk00acb6a0[0] + *(i32 *)((u8 *)GameCam + 0x1fc);
       }
     } else if (g_unk00acb6b4[1] > 0.0f) {
       speed = g_unk00acb6b4[1];
-      angle = g_unk00acb6a0[1] + *(i32 *)((u8 *)g_unk0095f624 + 0x1fc);
+      angle = g_unk00acb6a0[1] + *(i32 *)((u8 *)GameCam + 0x1fc);
     }
   }
   HubMkWorld *world = (HubMkWorld *)wi;
@@ -4962,9 +4962,9 @@ void Hub_DrawMiniKits(WORLDINFO_s *wi) {
         (u16)(i32)((f64)NuFmod(*(f32 *)&GameTimer, 15.0f) / 15.0 * 65536.0) -
             ((index * 20) << 16) / 360);
     NuMtxRotateYInline((f32 *)&matrix_c,
-                       RotDiff(0, *(i32 *)((u8 *)g_unk0095f624 + 0x1fc)));
+                       RotDiff(0, *(i32 *)((u8 *)GameCam + 0x1fc)));
     NuMtxRotateYInline((f32 *)&matrix_b,
-                       RotDiff(0, *(i32 *)((u8 *)g_unk0095f624 + 0x1fc)));
+                       RotDiff(0, *(i32 *)((u8 *)GameCam + 0x1fc)));
     NuMtxRotateYInline((f32 *)&matrix, rotation);
     *(NUVEC *)&matrix.m30 = position;
     matrix.m30 += kit->offset_x;

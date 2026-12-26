@@ -293,7 +293,7 @@ i32 FUN_0065bed0(HatPartDraw *p) {
           t = (u16)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0);
           i32 ang = (i32)((((i32)(idx & 3) << 14) - t) * sign);
           NuMtxSetRotationZ(&m, ang);
-          NuMtxMulR(&m, &m, (numtx_s *)((u8 *)g_unk0095f624 + 0xb8));
+          NuMtxMulR(&m, &m, (numtx_s *)((u8 *)GameCam + 0xb8));
           NuMtxTranslate(&m, &p->pos);
           NuSpecialDrawAt(&WORLD->lev_objs[g_unk009631cc].special, &m);
         }

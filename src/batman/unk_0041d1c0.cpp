@@ -7,6 +7,7 @@
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
@@ -769,8 +770,6 @@ extern Unk41eb50Plane PlayPlane[6];
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x009cae58
 extern i32 g_unk009cae58;
 // GLOBAL: LEGOBATMAN 0x009c582c
@@ -2752,7 +2751,7 @@ void TerrainPlayer(GameObject_s *obj) {
           object->position.y < object->start_position.y &&
           entry_vertical_velocity < 0.0f &&
           object->surface_normal.y > NuSinApprox(0x438e)) {
-        GameCam_Judder(g_unk0095f624, 0.2f, 0, NULL);
+        GameCam_Judder(GameCam, 0.2f, 0, NULL);
         nuvec_s *position = &object->collision_position;
         GameAudio_PlaySfx(0xbc, position, 0, 0);
         object->velocity.y = -10.0f;

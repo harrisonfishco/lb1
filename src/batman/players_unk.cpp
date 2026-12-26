@@ -886,6 +886,7 @@ extern i16 g_unk009364f4, g_unk009364a0, g_unk00936408;
 extern i32 g_unk0096058c;
 extern WORLDINFO_s *WORLD;
 
+#include "../gameapi/gamecamera_unk.h"
 #include <stdlib.h>
 
 struct CHEAT_s;
@@ -958,7 +959,6 @@ f32 FUN_00431ac0(ADAPTIVEDIFFICULTY *c, f32 delta);
 void Arcade_Kill(i32 player_index, i32 killed_player);
 
 extern CHARCONTEXTINFO *CInfo;
-extern GAMECAMERA_s *GameCam;
 extern i32 Arcade;
 extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00aca8f8
@@ -2225,7 +2225,6 @@ extern GameObject_s *Player[8];
 extern i32 g_unk0093ae58;
 extern CHARCONTEXTINFO *CInfo;
 struct GAMECAMERA_s;
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x009c5b30
 extern f32 g_unk009c5b30;
 // GLOBAL: LEGOBATMAN 0x009c5b34
@@ -2499,8 +2498,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       } else if (object->b24d == 0) {
         interval = 1;
       } else {
-        f32 distance = NuVecDistSqr(&object->v80,
-                                    (nuvec_s *)((u8 *)GameCam + 0x11c), &delta);
+        f32 distance = NuVecDistSqr(&object->v80, &GameCam->position, &delta);
         for (i32 tier = 0; tier < 4; ++tier) {
           if (object->cd->cfg->update_interval[tier] == 0)
             break;
@@ -4198,14 +4196,6 @@ void SetPlayerControl(GameObject_s *object, i32 on) {
   if ((object->flags1fc & 0x80) && (object->b24c == 0 || object->b24c == 1))
     g_unk00ab399c[object->b24c] = 0.0f;
 }
-
-struct GAMECAMERA_s {
-  u8 pad0[0x1fc];
-  u16 input_yaw; // 0x1fc
-};
-
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 
 i32 RotDiff(u16 current, u16 target);
 

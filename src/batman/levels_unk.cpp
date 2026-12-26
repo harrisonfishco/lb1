@@ -3726,6 +3726,7 @@ void FUN_00506c50(void) {
   FUN_00505b70();
 }
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -4888,7 +4889,6 @@ void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
 
 struct GAMECAMERA_s;
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-extern i8 *GameCam;
 extern i32 g_unk009ccce8;
 extern i32 g_unk009ccbd4;
 extern i32 g_unk00aca68c;

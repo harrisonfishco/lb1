@@ -69,47 +69,13 @@ nusound_filename_info_s *ConfigureMusic(char *file, VARIPTR *bufferStart,
 #include "../numath/nuvec.h"
 #include "../numath/nuvec_api.h"
 
-struct GAMECAMERA_s {
-  u8 pad0[0x11c];
-  NUVEC pos;                // 0x11c
-  NUVEC desired_position;   // 0x128
-  NUVEC blend_start_target; // 0x134
-  NUVEC target;             // 0x140
-  NUVEC blend_end_target;   // 0x14c
-  u8 pad158[0x164 - 0x158];
-  NUVEC blend_start_position; // 0x164
-  u8 pad170[0x17c - 0x170];
-  NUVEC blend_end_position; // 0x17c
-  u8 pad188[0x1bc - 0x188];
-  f32 blend_time;      // 0x1bc
-  f32 blend_duration;  // 0x1c0
-  f32 blend_curve;     // 0x1c4
-  f32 judder_time;     // 0x1c8
-  f32 judder_duration; // 0x1cc
-  u8 pad1d0[0x204 - 0x1d0];
-  u16 blend_start_pitch;   // 0x204
-  u16 desired_pitch;       // 0x206
-  u16 blend_start_yaw;     // 0x208
-  u16 desired_yaw;         // 0x20a
-  u16 blend_start_roll;    // 0x20c
-  u16 desired_roll;        // 0x20e
-  u8 judder_reverse;       // 0x210
-  u8 judder_axis;          // 0x211
-  u8 reset_blend;          // 0x212
-  u8 blend_mode;           // 0x213
-  i8 mode;                 // 0x214
-  u8 previous_mode;        // 0x215
-  u8 previous_camera_mode; // 0x216
-};
-
 #include "../../batman/leveldata_unk.h"
 
 #include "../../batman/worldinfo_unk.h"
+#include "../../gameapi/gamecamera_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
@@ -453,7 +419,7 @@ void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source) {
   if (!(absolute_amount > camera->judder_time))
     return;
   if (source != 0) {
-    f32 distance = NuVecDist(&camera->pos, source, 0);
+    f32 distance = NuVecDist(&camera->position, source, 0);
     f32 maximum_distance = (f32)(u8)WORLD->current_level->reflect_range;
     if (distance < maximum_distance) {
       f32 attenuated_amount =
@@ -657,21 +623,6 @@ i32 FUN_005a2640(u8 *obj, SndBank *system, i32 level_index) {
   return 0;
 }
 
-struct CamResetView {
-  u8 pad0[1];
-  i8 b1;
-  i16 w2;
-  u8 pad4[0x1b8 - 4];
-  i32 f1b8;
-  f32 f1bc, f1c0;
-  u8 pad1c4[4];
-  f32 f1c8;
-  u8 pad1cc[4];
-  f32 f1d0, f1d4, f1d8, f1dc, f1e0, f1e4, f1e8, f1ec, f1f0, f1f4;
-  u8 pad1f8[0x214 - 0x1f8];
-  i8 b214;
-  i8 b215;
-};
 struct CamResetLevel {
   u8 pad0[0xdb];
   u8 b0db;
@@ -683,35 +634,35 @@ struct CamResetWorld {
 };
 extern i32 MiniCutCam;
 extern i32 ObstacleCamSpl;
-extern void CamResetFloats_005a1720(CamResetView *cam);
+extern void CamResetFloats_005a1720(GAMECAMERA_s *cam);
 extern void FUN_00616390(void);
 
 // FUNCTION: LEGOBATMAN 0x005a26f0
 void GameCam_Reset(GAMECAMERA_s *cam_) {
-  CamResetView *cam = (CamResetView *)cam_;
+  GAMECAMERA_s *cam = cam_;
   if (cam == 0) {
-    cam = (CamResetView *)GameCam;
+    cam = GameCam;
   }
-  cam->f1c8 = 0.0f;
-  cam->b215 = -1;
-  cam->f1d0 = 0.0f;
-  cam->b214 = -1;
-  cam->f1d4 = 0.0f;
-  cam->w2 = -1;
-  cam->f1d8 = 0.0f;
-  cam->b1 = -1;
-  cam->f1dc = 1.0f;
-  cam->f1c0 = 0.0f;
-  cam->f1bc = 0.0f;
+  cam->judder_time = 0.0f;
+  cam->previous_mode = -1;
+  cam->shake_amplitude = 0.0f;
+  cam->mode = -1;
+  cam->shake_intensity = 0.0f;
+  cam->sock_position.segment = -1;
+  cam->shake_decay = 0.0f;
+  cam->sock_position.sock_index = -1;
+  cam->shake_freq = 1.0f;
+  cam->blend_duration = 0.0f;
+  cam->blend_time = 0.0f;
   ObstacleCamSpl = 0;
   MiniCutCam = 0;
-  cam->f1e0 = (f32)((CamResetWorld *)WORLD)->level->b0db;
-  cam->f1e4 = (f32)((CamResetWorld *)WORLD)->level->b0dc;
-  cam->f1b8 = 0;
-  cam->f1ec = 0.0f;
-  cam->f1e8 = 0.0f;
-  cam->f1f4 = 0.0f;
-  cam->f1f0 = 0.0f;
+  cam->position_seek = (f32)((CamResetWorld *)WORLD)->level->b0db;
+  cam->angle_seek = (f32)((CamResetWorld *)WORLD)->level->b0dc;
+  cam->seek_override = 0;
+  cam->pullback = 0.0f;
+  cam->pullback_target = 0.0f;
+  cam->lateral = 0.0f;
+  cam->lateral_target = 0.0f;
   CamResetFloats_005a1720(cam);
   FUN_00616390();
 }
@@ -732,23 +683,16 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode) {
   camera->blend_curve = curve;
   camera->blend_time = 0.0f;
   camera->blend_duration = duration;
-  camera->blend_start_target = camera->target;
   camera->blend_start_position = camera->desired_position;
-  camera->blend_end_target = camera->target;
+  camera->blend_start_target = camera->target;
   camera->blend_end_position = camera->desired_position;
+  camera->blend_end_target = camera->target;
 }
 
-struct Unk5a28f0 {
-  u8 pad0[0x1fc];
-  i32 input_yaw; // 0x1fc
-  u8 pad200[0x23c - 0x200];
-  f32 adjusted_yaw_offset; // 0x23c
-};
-
 // FUNCTION: LEGOBATMAN 0x005a28f0
-u16 FUN_005a28f0(Unk5a28f0 *camera) {
+u16 FUN_005a28f0(GAMECAMERA_s *camera) {
   if (camera == 0) {
-    camera = (Unk5a28f0 *)GameCam;
+    camera = GameCam;
   }
   return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
 }

@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "addpart_unk.h"
+#include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gizmo_unk.h"
 #include "gizmoblowup_unk.h"
@@ -731,8 +732,6 @@ extern f32 FRAMETIME;
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s v010;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00961108
 extern i32 g_unk00961108;
 // GLOBAL: LEGOBATMAN 0x0095e070
@@ -3007,7 +3006,7 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
   if (state > 0) {
     if (state == 2)
       Hint_SetComplete(g_unk00960e30);
-    GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
+    GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
     GameCam_HitJudder();
     NewBuzzFrames(esi->p112c->pad0, 2, 0);
     NewRumble(esi->p112c->pad0, 0.7f, 0);
@@ -3339,7 +3338,7 @@ i32 MatrixReflection(numtx_s *m, i32 axis, f32 a, f32 b, numtx_s *out);
 extern "C" void NuRndrStartReflectionRender(i32 a);
 extern "C" void NuRndrEndReflectionRender(void);
 
-#define CAM_F(o) (*(f32 *)((u8 *)g_unk0095f624 + (o)))
+#define CAM_F(o) (*(f32 *)((u8 *)GameCam + (o)))
 
 // FUNCTION: LEGOBATMAN 0x005df0d0
 // x87 operand order only: orig `fld draw_m.m31; fadd reflect_y` for the
@@ -3396,7 +3395,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt) {
                            (u16)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0f *
                                  65536.0f)) *
                           sign));
-            NuMtxMulR(&m, &m, (numtx_s *)((u8 *)g_unk0095f624 + 0xb8));
+            NuMtxMulR(&m, &m, &GameCam->render_mtx);
             NuMtxTranslate(&m, &blowup->mid_position);
             NuSpecialDrawAt(&world->lev_objs[g_unk009631cc].special, &m);
           }

@@ -1,6 +1,7 @@
 // batman/, file unknown: CreatureCrate_Stop and its TU's NuSinApprox copy.
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
@@ -47,7 +48,7 @@ void CreatureCrate_Stop(PART_s *part) {
     obj->flags1fc |= 0x1000;
     obj->b3ce = 2;
     GameAudio_PlaySfx(0x83, &part->pos, 0, 0);
-    GameCam_Judder(g_unk0095f624, 0.1f, 0, 0);
+    GameCam_Judder(GameCam, 0.1f, 0, 0);
     NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
   }
 }
@@ -706,8 +707,6 @@ extern i32 g_unk009ca95c;
 extern i16 g_unk00936408;
 // GLOBAL: LEGOBATMAN 0x009363fc
 extern i16 g_unk009363fc;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00936f60

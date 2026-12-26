@@ -3,6 +3,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -921,8 +922,6 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *g_unk0095f624;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095f734
@@ -1165,7 +1164,7 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
           }
         }
         if (player->techno->camera_time > 0.0f) {
-          GameCam_Blend(g_unk0095f624, 0.75f, 0.0f, 1);
+          GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
         }
         Unk5a78f0((Unk5a78f0Obj *)player);
         return;
@@ -1227,7 +1226,7 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
           player->techno->player = player;
           player->angle = player->techno->angle;
           if (player->techno->camera_time > 0.0f) {
-            GameCam_Blend(g_unk0095f624, 0.75f, 0.0f, 1);
+            GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
           }
           if (player->player == 0 || player->player == 1) {
             g_unk00a97dbc[player->player] = 0.0f;

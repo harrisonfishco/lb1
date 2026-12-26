@@ -1542,6 +1542,7 @@ void Minicam_ClearDeltas(void) {
   MiniCam.focus_offset = MiniCam.focus_velocity = v000;
 }
 
+#include "gamecamera_unk.h"
 #include <string.h>
 
 // from saga-pc legoapi/minicamcut.cpp
@@ -1577,22 +1578,6 @@ void Minicam_CalcCamPos(void) {
   }
 }
 
-struct ObsCamGameCamView {
-  char pad0[0xe8];
-  NUVEC fe8;
-  char padf4[0x11c - 0xf4];
-  NUVEC f11c;
-  char pad128[0x1bc - 0x128];
-  f32 f1bc;
-  f32 f1c0;
-  char pad1c4[0x1f8 - 0x1c4];
-  u16 f1f8;
-  char pad1fa[0x1fc - 0x1fa];
-  u16 f1fc;
-  char pad1fe[0x214 - 0x1fe];
-  u8 b214;
-};
-extern ObsCamGameCamView *GameCam;
 extern i32 VehicleArea;
 extern f32 g_unk00acb688;
 extern f32 ObstacleCamEnd;
@@ -1627,8 +1612,8 @@ void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {
       g_unk00a97d4c = 1.0f;
     }
     if (a1 <= 0.0f && a3 <= 0.0f) {
-      GameCam->b214 = 0xff;
-      GameCam->f1bc = GameCam->f1c0;
+      GameCam->mode = 0xff;
+      GameCam->blend_time = GameCam->blend_duration;
     }
     Hint_CancelCurrent();
     g_unk00acb10e = 0;
@@ -1791,7 +1776,7 @@ void Minicam_Update(void) {
     Minicam_CalcCamPos();
     ObstacleCamEnd = 0.0f;
     if (ObstacleCamBlendOutTime == 0.0f) {
-      GameCam->b214 = 0xff;
+      GameCam->mode = 0xff;
       Minicam_ResetForNextCommand();
     }
     if (MiniCutCam == 0) {
@@ -1810,13 +1795,14 @@ void Minicam_Update(void) {
       MiniCam.delta_time += FRAMETIME;
     } else {
       NUVEC delta;
-      MiniCam.distance = NuVecDist(&GameCam->fe8, MiniCam.focus, &delta);
+      MiniCam.distance =
+          NuVecDist((nuvec_s *)&GameCam->render_mtx.m30, MiniCam.focus, &delta);
       MiniCam.start_distance = MiniCam.distance;
-      MiniCam.pitch = GameCam->f1f8 + 0x8000;
+      MiniCam.pitch = GameCam->pitch + 0x8000;
       MiniCam.start_pitch = MiniCam.pitch;
-      MiniCam.yaw = GameCam->f1fc;
+      MiniCam.yaw = GameCam->input_yaw;
       MiniCam.start_yaw = MiniCam.yaw;
-      MiniCam.position = GameCam->f11c;
+      MiniCam.position = GameCam->position;
       Minicam_ResetForNextCommand();
     }
     return;
@@ -1832,7 +1818,7 @@ void Minicam_Update(void) {
     Minicam_CalcCamPos();
     ObstacleCamEnd = ObstacleCamTime;
     if (ObstacleCamBlendOutTime == 0.0f) {
-      GameCam->b214 = 0xff;
+      GameCam->mode = 0xff;
       Minicam_ResetForNextCommand();
     }
     Minicam_ResetForNextCommand();
@@ -1848,7 +1834,7 @@ void Minicam_Update(void) {
       MiniCam.yaw = yaw;
       MiniCam.roll = roll;
       Minicam_ClearDeltas();
-      GameCam->b214 = 0xff;
+      GameCam->mode = 0xff;
     } else {
       if (pitch_rate == 0) {
         MiniCam.target_pitch = pitch;
@@ -1900,7 +1886,7 @@ void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw,
                             f32 blend_time, f32 hold_time, f32 max_time,
                             i32 borders, i32 spline, i8 mode, i8 easing) {
   f32 remaining;
-  GameCam->f1bc = GameCam->f1c0;
+  GameCam->blend_time = GameCam->blend_duration;
   MiniCam.borders = borders;
   if (flags & 0x200) {
     if ((flags & 0x80) && focus != NULL) {

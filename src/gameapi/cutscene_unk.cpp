@@ -524,6 +524,7 @@ void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
 }
 
 #include "../batman/leveldata_unk.h"
+#include "gamecamera_unk.h"
 
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
@@ -1967,8 +1968,7 @@ void CutScenes_BGLoadManager() {
   ListMoveAllToFront();
 }
 
-struct CamResetView;
-extern CamResetView *GameCam;
+struct GAMECAMERA_s;
 struct Unk0061b9d0Surf {
   u32 pad0;
   u32 flags;
@@ -3646,9 +3646,8 @@ void CutScenes_Start(CutWorld *world) {
   g_unk00acb7b4 = 0;
 }
 
-struct CamResetView;
-extern CamResetView *GameCam;
-void GameCam_Reset(CamResetView *cam);
+struct GAMECAMERA_s;
+void GameCam_Reset(GAMECAMERA_s *cam);
 void FUN_006d1200(void *p);
 extern i32 CutInstEndCount;
 i32 g_unk00acb72c;

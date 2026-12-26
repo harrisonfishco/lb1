@@ -242,6 +242,7 @@ void SuperCounters_FixUpGizmos(u8 *wp) {
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "gamecamera_unk.h"
 struct SCPickupView {
   u8 pad0[4];
   void *position_gizmo;
@@ -259,15 +260,10 @@ struct SCCounterView {
   u16 collected_count;
   u8 red, green, blue;
 };
-struct SCCamView {
-  u8 pad0[0x11c];
-  nuvec_s position;
-};
 struct SCWorldView {
   u8 pad0[0x2b0c];
   void *gizmo_sys;
 };
-extern SCCamView *GameCam;
 extern WORLDINFO_s *WORLD;
 struct nuvec_s;
 struct SOCKPOSITION_s;

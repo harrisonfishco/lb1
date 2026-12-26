@@ -42,6 +42,7 @@ void NuPause(i32 a);
 void NuSound3StopRumble(void);
 struct menu_s;
 extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
 void ResetTimer(TIMER *timer, f32 reset_time);
 struct nuvec_s;
@@ -385,8 +386,6 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a96370
 extern i32 LookAtBoth;
 

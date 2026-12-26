@@ -258,6 +258,7 @@ static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
 }
 
 extern WORLDINFO_s *WORLD;
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/numtx.h"
 extern "C" int PartDraw_Flickerer(void *);
 extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -974,8 +975,6 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 i32 qrand(void);
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 
 // FUNCTION: LEGOBATMAN 0x004fdc00
 void FUN_004fdc00(TorpBolt *bolt) {

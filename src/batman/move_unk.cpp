@@ -3298,6 +3298,7 @@ static void FUN_004be680(GameObject_s *go) {
                object->movement_angle);
 }
 
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuvec.h"
 struct CHEAT_s;
 extern f32 FRAMETIME;
@@ -6956,8 +6957,6 @@ struct Unk4c6980Obj {
 };
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 
 struct nuvec_s;
 i32 GameAudio_GetSfxId(i32 sfx);
@@ -8073,10 +8072,6 @@ extern u16 g_unk00936490;
 #include "../nu2api/numath/nutrig_unk.h"
 
 typedef numtx_s MoveMtx;
-struct MoveGameCam {
-  char pad0[0xb8];
-  MoveMtx render_mtx; // 0xb8
-};
 struct MoveNuCam {
   char pad0[0x30];
   nuvec_s translation; // 0x30
@@ -8084,8 +8079,6 @@ struct MoveNuCam {
 
 // GLOBAL: LEGOBATMAN 0x009cb0ec
 i32 Unk009cb0ec = 0;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a96128
 struct nucamera_s;
 extern nucamera_s *pNuCam;
@@ -8461,7 +8454,7 @@ void DrawForceGlowSprite(nuvec_s *position, f32 radius, i32 model, f32 alpha,
   angle =
       (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 20.0f) / 20.0 * 65536.0);
   NuMtxRotateZInline(&matrix.m00, -angle);
-  NuMtxMulR(&matrix, &matrix, &((MoveGameCam *)GameCam)->render_mtx);
+  NuMtxMulR(&matrix, &matrix, &((GAMECAMERA_s *)GameCam)->render_mtx);
   NuMtxTranslate(&matrix, &draw_position);
   NuSpecialDrawAtAlpha(&WORLD->lev_objs[model].special, &matrix, alpha);
   model++;
@@ -8470,7 +8463,7 @@ void DrawForceGlowSprite(nuvec_s *position, f32 radius, i32 model, f32 alpha,
     angle = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 16.777f) /
                        16.777000427246094 * 65536.0);
     NuMtxRotateZInline(&matrix.m00, angle);
-    NuMtxMulR(&matrix, &matrix, &((MoveGameCam *)GameCam)->render_mtx);
+    NuMtxMulR(&matrix, &matrix, &((GAMECAMERA_s *)GameCam)->render_mtx);
     NuMtxTranslate(&matrix, &draw_position);
     NuSpecialDrawAtAlpha(&WORLD->lev_objs[model].special, &matrix, alpha);
   }
@@ -11219,8 +11212,6 @@ struct SmartBombObj {
 struct GAMECAMERA_s;
 struct CollectEntry_s;
 struct EXPLOSION;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
@@ -12881,12 +12872,6 @@ struct Unk4d1100World {
   u8 pad13c[0x4800 - 0x13c];
   Unk4d1100Grabber *grabber; // 0x4800
 };
-struct Unk4d1100Camera {
-  u8 pad00[0x11c];
-  nuvec_s position; // 0x11c
-  u8 pad128[0x1fc - 0x128];
-  u16 input_yaw; // 0x1fc
-};
 struct Unk4d1100Level {
   u8 pad00[0x148];
   f32 f148; // 0x148
@@ -13339,7 +13324,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
     }
   } else if ((context_flags & 0x4000) != 0) {
     object->movement_facing_angle =
-        ((Unk4d1100Camera *)GameCam)->input_yaw + 0x8000;
+        ((GAMECAMERA_s *)GameCam)->input_yaw + 0x8000;
   } else if ((object->character_data->game_character->flags148 & 0x8000000) !=
              0) {
     if (WORLD_4D1100->grabber != NULL) {
@@ -13571,9 +13556,9 @@ void FUN_004d1100(Unk4d1100Obj *object) {
                                                focus->z - object->position.z);
     } else if (object->player_index != -1 &&
                object->player_index == BonusWinner) {
-      object->movement_facing_angle = NuAtan2D(
-          ((Unk4d1100Camera *)GameCam)->position.x - object->position.x,
-          ((Unk4d1100Camera *)GameCam)->position.z - object->position.z);
+      object->movement_facing_angle =
+          NuAtan2D(((GAMECAMERA_s *)GameCam)->position.x - object->position.x,
+                   ((GAMECAMERA_s *)GameCam)->position.z - object->position.z);
     } else if (pad->input_magnitude > 0.0f &&
                ((((CInfo[object->character_context].flags & 1) == 0 ||
                   ((object->id15b0 == g_unk00936440 ||
@@ -14778,8 +14763,6 @@ extern f32 g_unk00942e64;
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern char *player;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
 i32 qrand(void);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
