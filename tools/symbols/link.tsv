@@ -9,7 +9,7 @@ bytes	.rdata	strings	418462	41927
 bytes	.rdata	functions	264306	5086
 bytes	.rdata	eh	3183	2932
 bytes	.rdata	debug	408	0
-bytes	.rdata	other	244047	9311
+bytes	.rdata	other	244047	9395
 bytes	.rdata	padding	3482	0
 bytes	.data	strings	8933	117
 bytes	.data	functions	17037	96
@@ -28,13 +28,13 @@ bytes	.rsrc	RT_VERSION	896	0
 bytes	.rsrc	RT_MANIFEST	490	0
 bytes	.rsrc	RT_GROUP_ICON	160	0
 bytes	.rsrc	directory	2124	0
-bytes	.bss	all	33916048	234542
+bytes	.bss	all	33916048	340549
 # sym	kind	status	count  (symbols our objects refer to)
 sym	data	library	109
-sym	data	missing	7770
-sym	data	ours	1041
-sym	data	spelled	294
+sym	data	missing	6466
+sym	data	ours	2221
+sym	data	spelled	94
 sym	function	library	101
-sym	function	missing	478
-sym	function	ours	5763
-sym	function	spelled	1883
+sym	function	missing	209
+sym	function	ours	5879
+sym	function	spelled	1566

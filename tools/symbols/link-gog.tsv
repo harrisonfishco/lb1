@@ -9,7 +9,7 @@ bytes	.rdata	strings	416322	40731
 bytes	.rdata	functions	264409	5052
 bytes	.rdata	eh	3183	2932
 bytes	.rdata	debug	376	0
-bytes	.rdata	other	244060	9120
+bytes	.rdata	other	244060	9204
 bytes	.rdata	padding	1442	0
 bytes	.data	strings	8937	117
 bytes	.data	functions	17043	96
@@ -28,4 +28,4 @@ bytes	.rsrc	RT_VERSION	896	0
 bytes	.rsrc	RT_MANIFEST	490	0
 bytes	.rsrc	RT_GROUP_ICON	160	0
 bytes	.rsrc	directory	1872	0
-bytes	.bss	all	33916048	234542
+bytes	.bss	all	33916048	340549
