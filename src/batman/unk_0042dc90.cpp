@@ -112,7 +112,7 @@ extern nuvec_s plr_lastpos;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x009ca890
-extern void *g_unk009ca890;
+void *g_unk009ca890;
 // GLOBAL: LEGOBATMAN 0x009364f8
 extern u16 g_unk009364f8;
 
@@ -313,7 +313,7 @@ extern Unk42d220Progress PlayerProgress[];
 // GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 PLAYERCOUNT;
 // GLOBAL: LEGOBATMAN 0x00ab398c
-extern i32 UsePlayerList;
+i32 UsePlayerList;
 // GLOBAL: LEGOBATMAN 0x00ab36f8
 extern i16 PlayerList[8];
 // GLOBAL: LEGOBATMAN 0x00aca274

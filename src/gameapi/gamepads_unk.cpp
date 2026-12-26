@@ -46,7 +46,7 @@ void StartPerm(void) {
 }
 
 extern VARIPTR permbuffer_ptr;
-extern i32 permbuffer_size;
+i32 permbuffer_size;
 extern VARIPTR characterbuffer_ptr;
 extern VARIPTR characterbuffer_base;
 extern VARIPTR characterbuffer_end;
@@ -490,7 +490,7 @@ void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a95da4
-extern f32 chattersfxwait;
+f32 chattersfxwait;
 // GLOBAL: LEGOBATMAN 0x0095ed98
 extern i32 last_chatter_sfx;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -1480,7 +1480,7 @@ typedef struct TECHNO_s {
   u8 padbc[0xcc - 0xbc];
 } TECHNO;
 
-extern i32 readpads_always;
+i32 readpads_always;
 
 i32 ReadPad(i32 port);
 

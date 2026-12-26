@@ -147,7 +147,7 @@ struct DsChunk {
 };
 extern DsEff **g_unk00a28cb8;
 extern DsCtl *g_unk009f7890[2];
-extern i32 freechunkcontrolsptr;
+i32 freechunkcontrolsptr;
 struct debris_chunk_control_s;
 extern debris_chunk_control_s **freechunkcontrols;
 struct debris_render_chunk_s;
@@ -2172,7 +2172,7 @@ extern i32 debinf_count;
 // GLOBAL: LEGOBATMAN 0x00a2954c
 i32 EdppUseMemcard;
 // GLOBAL: LEGOBATMAN 0x00a29558
-extern i32 edpp_types_used;
+i32 edpp_types_used;
 // GLOBAL: LEGOBATMAN 0x00a29554
 i32 edpp_num_orphans;
 // GLOBAL: LEGOBATMAN 0x00a28d10
@@ -2490,7 +2490,7 @@ void DebFreeInstantly(i32 *);
 
 i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
 void DebFree(i32 *);
-extern i32 g_unk00a29564;
+i32 g_unk00a29564;
 
 struct Unk581730Eff {
   char pad0[0x34];

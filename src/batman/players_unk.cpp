@@ -966,24 +966,24 @@ extern i32 BonusArea;
 extern i32 g_unk00aca8f8;
 // One-shot arguments of the next ObjHitObj call.
 // GLOBAL: LEGOBATMAN 0x00ac7444
-extern f32 g_unk00ac7444;
+f32 g_unk00ac7444;
 // GLOBAL: LEGOBATMAN 0x00ac7448
-extern f32 g_unk00ac7448;
+f32 g_unk00ac7448;
 // GLOBAL: LEGOBATMAN 0x00ac744c
 struct bolt_s;
-extern bolt_s *g_unk00ac744c;
+bolt_s *g_unk00ac744c;
 // GLOBAL: LEGOBATMAN 0x00ac7450
 i32 g_unk00ac7450;
 // GLOBAL: LEGOBATMAN 0x00ac7454
-extern i32 g_unk00ac7454;
+i32 g_unk00ac7454;
 // GLOBAL: LEGOBATMAN 0x00ac7458
 i32 g_unk00ac7458;
 // GLOBAL: LEGOBATMAN 0x00ac745c
-extern i32 g_unk00ac745c;
+i32 g_unk00ac745c;
 // GLOBAL: LEGOBATMAN 0x00ac7460
-extern i32 g_unk00ac7460;
+i32 g_unk00ac7460;
 // GLOBAL: LEGOBATMAN 0x00ac7464
-extern i16 *g_unk00ac7464;
+i16 *g_unk00ac7464;
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;
 // GLOBAL: LEGOBATMAN 0x00acb68c
@@ -2229,7 +2229,7 @@ extern i32 g_unk00ab0938;
 extern i32 FreePlay;
 extern i32 g_unk00aca574;
 // GLOBAL: LEGOBATMAN 0x009cb0cc
-extern f32 g_unk009cb0cc;
+f32 g_unk009cb0cc;
 // GLOBAL: LEGOBATMAN 0x00942e38
 extern f32 g_unk00942e38;
 // GLOBAL: LEGOBATMAN 0x00942e3c
@@ -4441,7 +4441,7 @@ extern struct GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x00ab39b0
 i32 FULLDEBUGTOGGLE;
 // GLOBAL: LEGOBATMAN 0x00ab39b4
-extern i32 LIFTPLAYER;
+i32 LIFTPLAYER;
 // GLOBAL: LEGOBATMAN 0x00ab39b8
 extern i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 // GLOBAL: LEGOBATMAN 0x00ab39bc

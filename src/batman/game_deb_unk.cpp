@@ -197,7 +197,7 @@ i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 
-extern NUVEC debris_collide_pt;
+NUVEC debris_collide_pt;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005601b0
@@ -658,7 +658,7 @@ extern void *unk_00a28d00;
 
 i32 NuGScnNumSpecials(NUGSCN *);
 
-extern NUVEC edanim_cam_pos;
+NUVEC edanim_cam_pos;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560cb0
@@ -791,7 +791,7 @@ void edanimDetermineNearestSound(f32 distance) {
   }
 }
 
-extern i32 edanim_params_used;
+i32 edanim_params_used;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -849,7 +849,7 @@ void edanimParticlePlace(i32 particle_index, NUVEC *position) {
 
 #include <string.h>
 
-extern i32 edanim_particle_type;
+i32 edanim_particle_type;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005612f0

@@ -1041,7 +1041,7 @@ extern i32 ai_fighting;
 // GLOBAL: LEGOBATMAN 0x0093b118
 f32 aitol = 0.5f;
 extern i32 MiniCutCam;
-extern i32 g_unk009c61c4;
+i32 g_unk009c61c4;
 extern f32 FRAMETIME;
 i32 SpecialMove_IsInMultiPhase(GameObject_s *object);
 i32 oneAtOnce_CanAttack(GameObject_s *object, GameObject_s *opponent);
@@ -10169,7 +10169,7 @@ int NuSplineFindAllBeg(nugscn_s *scene, char *name,
                        struct nugspline_s **results, int max);
 
 // GLOBAL: LEGOBATMAN 0x009c61c8
-extern struct nugspline_s *script_spline_selected;
+struct nugspline_s *script_spline_selected;
 
 // FUNCTION: LEGOBATMAN 0x0045c570
 i32 Action_SelectRandomSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,

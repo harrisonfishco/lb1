@@ -358,7 +358,7 @@ i32 NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 // GLOBAL: LEGOBATMAN 0x00ad2614
-extern i32 g_unk00ad2614;
+i32 g_unk00ad2614;
 
 struct TpFindObj {
   u8 pad0[0xac];

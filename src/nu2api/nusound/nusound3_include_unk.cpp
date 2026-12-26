@@ -16,7 +16,7 @@ extern char *audio_ps2_music_ext;
 // GLOBAL: LEGOBATMAN 0x00a958f0
 i16 *ActionPairTab;
 // GLOBAL: LEGOBATMAN 0x00a95d84
-extern i16 *AmbientPairTab;
+i16 *AmbientPairTab;
 
 // FUNCTION: LEGOBATMAN 0x005a0780
 i32 ActionFromQuiet(i32 idx) {
@@ -568,7 +568,7 @@ static i32 NarrowSockPositionAllowed(SOCKSYS_s *system,
   return 1;
 }
 
-extern i32 g_unk00a9637c;
+i32 g_unk00a9637c;
 struct GameObject_s;
 
 struct NarrowSockObj {

@@ -815,7 +815,7 @@ extern i32 g_unk00ad7558;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00ad0bc8
-extern i32 g_unk00ad0bc8;
+i32 g_unk00ad0bc8;
 // GLOBAL: LEGOBATMAN 0x00ad0bd4
 f32 g_unk00ad0bd4;
 // GLOBAL: LEGOBATMAN 0x00a97c40

@@ -797,7 +797,7 @@ struct Unk006ea580Surface {
   u16 width;
   u16 height;
 };
-extern i32 g_unk029dcc24;
+i32 g_unk029dcc24;
 extern Unk006ea580Surface *g_unk_029dcc28;
 extern i32 g_unk_009d0a10;
 extern i32 g_unk_009d0a14;
@@ -976,15 +976,15 @@ extern struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
 
 extern i32 PCShadowPacketCount;
 
-extern i32 g_unk029dcc50;
+i32 g_unk029dcc50;
 extern "C" void PCDeviceReleaseTexture(void **texture);
 extern void *g_unk029dcc44;
 
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, void *data,
                                           u32 stride);
-extern i32 g_unk029f4634;
+i32 g_unk029f4634;
 extern char *g_unk029f4638;
-extern u32 g_unk029f463c;
+u32 g_unk029f463c;
 extern u32 *g_unk029e3c58;
 extern i32 *g_unk029ee870;
 
@@ -1896,9 +1896,9 @@ void FUN_006eb840(char *p);
 void FUN_006eb8a0(void) { FUN_006eb840((char *)&DAT_00b102c8); }
 
 // GLOBAL: LEGOBATMAN 0x029960d0
-extern NUMTX RndrStateTransform;
+NUMTX RndrStateTransform;
 // GLOBAL: LEGOBATMAN 0x00b05940
-extern NUMTX RndrStateScaledTransform;
+NUMTX RndrStateScaledTransform;
 // GLOBAL: LEGOBATMAN 0x009a1958
 extern f32 RndrStateTransformScale;
 extern i32 g_i00b10514, g_i00b10518;

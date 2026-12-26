@@ -355,7 +355,7 @@ struct Unk4198e0Player {
 };
 extern GameObject_s *Player[8];
 extern i32 LookAtBoth;
-extern i32 g_unk009c5830;
+i32 g_unk009c5830;
 void NuVecAdd(Unk4198e0Vec *out, Unk4198e0Vec *a, Unk4198e0Vec *b);
 void NuVecScale(Unk4198e0Vec *out, Unk4198e0Vec *v, f32 s);
 
@@ -463,7 +463,7 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00ab0938
 extern i32 g_unk00ab0938;
 // GLOBAL: LEGOBATMAN 0x00ab3998
-extern i32 (*g_unk00ab3998)(void *obj);
+i32 (*g_unk00ab3998)(void *obj);
 // GLOBAL: LEGOBATMAN 0x00a9602c
 extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00a97d70
@@ -783,7 +783,7 @@ extern f32 g_unk009a6ecc;
 // GLOBAL: LEGOBATMAN 0x009c57e8
 numtx_s g_unk009c57e8;
 // GLOBAL: LEGOBATMAN 0x009c5828
-extern i32 MiniCutCam;
+i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern Unk41a080Save *g_unk009c59cc;
 // GLOBAL: LEGOBATMAN 0x009c5a00
@@ -793,7 +793,7 @@ extern i32 NewMode;
 // GLOBAL: LEGOBATMAN 0x009c9718
 extern f32 *g_unk009c9718;
 // GLOBAL: LEGOBATMAN 0x009cb344
-extern i32 g_unk009cb344;
+i32 g_unk009cb344;
 // GLOBAL: LEGOBATMAN 0x00a95fa4
 extern f32 g_unk00a95fa4;
 // GLOBAL: LEGOBATMAN 0x00a96128

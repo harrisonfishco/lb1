@@ -33,7 +33,7 @@ struct Unk58f350IV3 {
 // GLOBAL: LEGOBATMAN 0x00ad3b60
 extern Unk58f350IV3 nuvec_zero;
 extern Unk58f350IV3 g_unk00969610;
-extern i32 g_unk00a37464;
+i32 g_unk00a37464;
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"

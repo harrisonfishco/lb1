@@ -41,7 +41,7 @@ struct IndexEntryView {
 i32 g_unk00967968 = -2;
 extern i32 g_unk0096796c;
 static IndexEntryView *g_unk00ad1fc8;
-extern i32 g_unk00ad1fcc;
+i32 g_unk00ad1fcc;
 
 // FUNCTION: LEGOBATMAN 0x0065e6e0
 void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
@@ -451,7 +451,7 @@ void FUN_0065efe0(Unk65efe0Obj *obj) {
 }
 
 i32 g_unk00ad1fe8;
-extern i32 g_unk009cac60;
+i32 g_unk009cac60;
 
 struct Unk65f0d0Hdr {
   short count;

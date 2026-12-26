@@ -296,11 +296,11 @@ extern i16 g_unk00936494;
 f32 g_unk0093b0a4 = 0.5f; // OpponentSelectionHysteresis
 // GLOBAL: LEGOBATMAN 0x009c5ff0
 extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
-extern i32 nbaddies_can_see_players;
+i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x009c5b54
 extern i32 g_unk009c5b54;
 // GLOBAL: LEGOBATMAN 0x009c5b4c
-extern i32 g_unk009c5b4c;
+i32 g_unk009c5b4c;
 
 // Ages who is aware of whom and picks an opponent for every creature
 // (saga-pc GameCreatureOpponentSelection).
@@ -4917,7 +4917,7 @@ struct TeleportNodeView {
 #define TELEPORT_AT(type, base, off) (*(type *)((char *)(base) + (off)))
 
 // GLOBAL: LEGOBATMAN 0x009ca7dc
-extern i32 g_unk009ca7dc;
+i32 g_unk009ca7dc;
 // GLOBAL: LEGOBATMAN 0x0093af9c
 extern f32 g_unk0093af9c;
 // GLOBAL: LEGOBATMAN 0x00936550

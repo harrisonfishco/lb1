@@ -676,7 +676,7 @@ extern CutUpdateInst_s *g_cutNodeList_ad7534;
 // GLOBAL: LEGOBATMAN 0x00ad754c
 static i32 g_cutCounter_ad754c = 0;
 extern i32 g_cutAnyFlagged_ad7540;
-extern i32 g_cut_ad756c;
+i32 g_cut_ad756c;
 i32 g_cut_ad7570;
 i32 g_cut_ad7574;
 i32 g_cut_ad757c;

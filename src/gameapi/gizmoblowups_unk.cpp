@@ -1362,7 +1362,7 @@ static u8 *g_unk00ac7398;
 // GLOBAL: LEGOBATMAN 0x00ac739c
 extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 // GLOBAL: LEGOBATMAN 0x00ac73a0
-extern GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
+GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
 // GLOBAL: LEGOBATMAN 0x00960e1c
 extern i32 g_unk00960e1c;
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -1638,11 +1638,11 @@ typedef struct BlowupOpponentObj_s {
 struct BlowupTarget_s;
 
 // GLOBAL: LEGOBATMAN 0x00ac7380
-extern i32 g_unk00ac7380;
+i32 g_unk00ac7380;
 // GLOBAL: LEGOBATMAN 0x00ac7384
-extern f32 g_unk00ac7384;
+f32 g_unk00ac7384;
 // GLOBAL: LEGOBATMAN 0x00ac7390
-extern i32 g_unk00ac7390;
+i32 g_unk00ac7390;
 // GLOBAL: LEGOBATMAN 0x009618e0
 extern i16 g_unk009618e0;
 
@@ -2871,7 +2871,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 // GLOBAL: LEGOBATMAN 0x0096110c
 i32 g_unk0096110c = 1;
 // GLOBAL: LEGOBATMAN 0x00ac73b4
-extern i32 g_unk00ac73b4;
+i32 g_unk00ac73b4;
 // GLOBAL: LEGOBATMAN 0x00960e30
 extern i32 g_unk00960e30;
 
@@ -3315,7 +3315,7 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused);
 // GLOBAL: LEGOBATMAN 0x00ac73a4
 i32 g_unk00ac73a4;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
-extern i32 g_unk00ac73a8;
+i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x00ac73ac
 extern void (*g_unk00ac73ac)(GIZMOBLOWUP_s *blowup);
 // GLOBAL: LEGOBATMAN 0x00ac9ffc

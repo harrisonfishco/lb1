@@ -2982,7 +2982,7 @@ f32 g_unk009a7654 = -0.5f; // saga: PostBlurHighInputBias
 // GLOBAL: LEGOBATMAN 0x009a7650
 f32 g_unk009a7650 = 1.0f; // saga: PostBlurHighOutputBias
 // GLOBAL: LEGOBATMAN 0x029f3e40
-extern Unk006fe540Shaders *g_unk029f3e40; // saga: PostCombineProgram
+Unk006fe540Shaders *g_unk029f3e40; // saga: PostCombineProgram
 
 // from saga-pc nu2api/nu3d_includes.cpp (PostFilterCombineTextures)
 // FUNCTION: LEGOBATMAN 0x00700200

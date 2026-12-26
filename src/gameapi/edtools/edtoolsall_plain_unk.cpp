@@ -41,7 +41,7 @@ extern i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
 
 extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
 
-extern i8 edbits_what_game;
+i8 edbits_what_game;
 
 char edbits_level_filename[256];
 

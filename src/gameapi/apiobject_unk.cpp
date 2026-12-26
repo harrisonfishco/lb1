@@ -1666,7 +1666,7 @@ struct Unk5990d0Tab {
   void **b;
   void **c;
 };
-extern i32 g_unk00a9475c;
+i32 g_unk00a9475c;
 extern char DAT_00869030[];
 
 // FUNCTION: LEGOBATMAN 0x005990d0
@@ -1749,9 +1749,9 @@ void Unk_00595e80(...);
 void Unk_00595e90(...);
 
 // GLOBAL: LEGOBATMAN 0x00a9474c
-extern i32 g_unk00a9474c;
+i32 g_unk00a9474c;
 // GLOBAL: LEGOBATMAN 0x00a94750
-extern i32 g_unk00a94750;
+i32 g_unk00a94750;
 // FUNCTION: LEGOBATMAN 0x00599350
 void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                             VARIPTR *buffer, VARIPTR buffer_end,
@@ -3111,15 +3111,15 @@ i32 drawcharactermodel_noani;
 // GLOBAL: LEGOBATMAN 0x00a94768
 i32 drawcharactermodel_restpose;
 // GLOBAL: LEGOBATMAN 0x00a9476c
-extern i32 drawcharactermodel_keepmergeaction;
+i32 drawcharactermodel_keepmergeaction;
 // GLOBAL: LEGOBATMAN 0x00a94770
-extern i32 drawcharactermodel_locatorsupdated;
+i32 drawcharactermodel_locatorsupdated;
 // GLOBAL: LEGOBATMAN 0x00a94778
 void (*APIObjResetShadowMapRenderingFn)(void);
 // GLOBAL: LEGOBATMAN 0x00a9477c
 void (*APIObjEnableShadowMapRenderingFn)(void);
 // GLOBAL: LEGOBATMAN 0x00a94738
-extern f32 g_unk00a94738;
+f32 g_unk00a94738;
 // GLOBAL: LEGOBATMAN 0x0095ea48
 f32 g_unk0095ea48 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x0095ea4c

@@ -33,7 +33,7 @@ extern i32 numtl_renderplane;
 extern "C" void NuMtlUpdatePS(NUMTL *material);
 
 #include "../nucore/nuthread.h"
-extern i32 g_unk029f45f4;
+i32 g_unk029f45f4;
 extern i32 g_unk029f44ac;
 struct QFntLoadMtl;
 extern QFntLoadMtl **g_unk029f44b0;
@@ -537,7 +537,7 @@ struct Unk0072ee60Anim {
   char pad6[0xd];
   u8 flag;
 };
-extern unsigned char ForceEulerToQuat;
+unsigned char ForceEulerToQuat;
 extern int NumQuatPushes;
 extern unsigned char QuatPushes[4];
 void FUN_0072d530(Unk0072e970Buf *buf, Unk0072ee60Anim *anim, f32 t, i32 a,
@@ -1180,7 +1180,7 @@ extern NUCAMERA *NuPortalCamera;
 // GLOBAL: LEGOBATMAN 0x029df930
 extern NUMTX NuPortalLocalView;
 // GLOBAL: LEGOBATMAN 0x029f1d00
-extern NUPLANE NuPortalNearPlane;
+NUPLANE NuPortalNearPlane;
 // GLOBAL: LEGOBATMAN 0x029e3c48
 extern NUPLANE NuPortalCameraPlane;
 // GLOBAL: LEGOBATMAN 0x009695ec
@@ -2348,7 +2348,7 @@ extern i32 g_unk029f4528;
 // GLOBAL: LEGOBATMAN 0x029f452c
 extern int g_unk029f452c;
 // GLOBAL: LEGOBATMAN 0x029f4530
-extern i32 g_unk029f4530;
+i32 g_unk029f4530;
 void *g_unk029f4534[24];
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListAddRenderScene)
@@ -4926,7 +4926,7 @@ struct Unk00737dc0Scene {
 };
 extern Unk00737dc0Scene g_unk029f2b30;
 extern Unk00737dc0Scene g_unk029e3dc0[];
-extern i32 g_unk029df988;
+i32 g_unk029df988;
 i32 NuDisplayListAddRenderScene(void);
 
 // FUNCTION: LEGOBATMAN 0x00737dc0
@@ -4965,7 +4965,7 @@ struct Unk7380a0Scene {
 extern i32 g_unk009a6eb8;
 // GLOBAL: LEGOBATMAN 0x009a7210
 extern i32 do_InstTree;
-extern void *g_unk029f3fac;
+void *g_unk029f3fac;
 extern i32 g_unk029f3d90;
 struct PortalScene;
 void SetCameraUnk716b20(void *cam);
@@ -5396,9 +5396,9 @@ u32 g_unk029df984;
 // GLOBAL: LEGOBATMAN 0x029f2d98
 u32 g_unk029f2d98;
 // GLOBAL: LEGOBATMAN 0x029f3dfc
-extern i32 NuPostEffectsRan;
+i32 NuPostEffectsRan;
 // GLOBAL: LEGOBATMAN 0x029f3e00
-extern u8 NuPostLastFrameEffect;
+u8 NuPostLastFrameEffect;
 void Unk_006e4790(u32 *a, i32 b);
 i32 Unk_006e47a0(void);
 void FUN_006f6f50(u32 a, u32 b);
@@ -5599,7 +5599,7 @@ extern i32 g_unk029f3f34;
 i32 g_unk009a2334 = 1;
 
 extern i32 NuRndrDoingScreenGrab;
-extern i32 NuQFntCSModeStack[16];
+i32 NuQFntCSModeStack[16];
 extern i32 NuQFntCSModeStackIndex;
 void NuQFntPushPrintMode(u32 mode);
 i32 NuQFntSetCoordinateSystem(i32 mode);
@@ -6873,7 +6873,7 @@ void *FUN_007398c0(Hdr00737650 *block, int tag) {
   return r;
 }
 
-extern int nuspecial_nshadowlights;
+int nuspecial_nshadowlights;
 extern struct nulight_s *nuspecial_shadowlights[4];
 struct QFntViewUnk;
 f32 NuQFntPrintLenW(QFntViewUnk *font, u16 *str);

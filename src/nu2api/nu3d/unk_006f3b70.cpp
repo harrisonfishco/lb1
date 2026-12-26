@@ -869,8 +869,9 @@ static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix) {
 }
 // GLOBAL: LEGOBATMAN 0x009a1a24
 extern f32 g_unk009a1a18, g_unk009a1a1c, g_unk009a1a20, g_unk009a1a24;
+DLMtx g_unk029de348;
 // GLOBAL: LEGOBATMAN 0x029de388
-extern DLMtx g_unk029de348, g_unk029de388;
+extern DLMtx g_unk029de388;
 
 // FUNCTION: LEGOBATMAN 0x006f1720
 void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
@@ -4382,7 +4383,7 @@ extern u8 DAT_00b104a2;
 // GLOBAL: LEGOBATMAN 0x00b10534
 extern void *g_unkb10534;
 // GLOBAL: LEGOBATMAN 0x029dcd38
-extern i32 g_unk029dcd38;
+i32 g_unk029dcd38;
 // GLOBAL: LEGOBATMAN 0x029dcd3c
 static i32 *g_unk029dcd3c = 0;
 // GLOBAL: LEGOBATMAN 0x009a1a2c
@@ -4873,9 +4874,9 @@ i32 g_unk009a1e60 = -1;
 // GLOBAL: LEGOBATMAN 0x009a1e64
 i32 g_unk009a1e64 = -1;
 // GLOBAL: LEGOBATMAN 0x029dcdb8
-extern i32 g_unk029dcdb8;
+i32 g_unk029dcdb8;
 // GLOBAL: LEGOBATMAN 0x029dcdbc
-extern i32 g_unk029dcdbc;
+i32 g_unk029dcdbc;
 
 struct Unk006f6410Obj {
   char pad0[0x3c];
@@ -5014,7 +5015,7 @@ extern void *g_unk029dcd78;
 // GLOBAL: LEGOBATMAN 0x029dcd94
 extern i32 g_unk029dcd94;
 // GLOBAL: LEGOBATMAN 0x029dcd9c
-extern i32 g_unk029dcd9c;
+i32 g_unk029dcd9c;
 // GLOBAL: LEGOBATMAN 0x00b08080
 extern char g_unkb08080[];
 // GLOBAL: LEGOBATMAN 0x0099c740
@@ -6701,7 +6702,7 @@ void NuRndrParticleSetRepeat(NUVEC *position);
 i32 FUN_006ee460(void);
 
 // GLOBAL: LEGOBATMAN 0x00b097c8
-extern NUMTX NuRndr_DebrisMtx;
+NUMTX NuRndr_DebrisMtx;
 // GLOBAL: LEGOBATMAN 0x00b111d8
 extern DebrisPlane NuRndr_DebrisPlane;
 // GLOBAL: LEGOBATMAN 0x029dcd10

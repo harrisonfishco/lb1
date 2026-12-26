@@ -325,7 +325,7 @@ extern int NuPowFirstTime;
 extern f32 NuPowKeyX[];
 extern f32 NuPowKeyY[];
 extern f32 NuPowVal[];
-extern int NuPowHead;
+int NuPowHead;
 
 // FUNCTION: LEGOBATMAN 0x0068fd60
 f32 NuPowCached(f32 base, f32 exponent) {

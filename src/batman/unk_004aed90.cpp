@@ -522,7 +522,7 @@ extern i32 screendump;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 g_unk009cabf4;
 // GLOBAL: LEGOBATMAN 0x009cabc0
-extern BlurParams004afd60 g_unk009cabc0;
+BlurParams004afd60 g_unk009cabc0;
 // GLOBAL: LEGOBATMAN 0x00abe184
 extern i32 Grass_Available;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
@@ -1192,13 +1192,13 @@ extern i32 g_unk0094d3a0;
 // GLOBAL: LEGOBATMAN 0x00a97d34
 extern i32 g_unk00a97d34;
 // GLOBAL: LEGOBATMAN 0x009cac30
-extern i32 g_unk009cac30;
+i32 g_unk009cac30;
 // GLOBAL: LEGOBATMAN 0x0095f84c
 extern i32 g_unk0095f84c;
 // GLOBAL: LEGOBATMAN 0x009cac58
-extern i32 g_unk009cac58;
+i32 g_unk009cac58;
 // GLOBAL: LEGOBATMAN 0x00b05984
-extern i32 g_unk00b05984;
+i32 g_unk00b05984;
 // GLOBAL: LEGOBATMAN 0x009cabf8
 i32 g_unk009cabf8;
 // GLOBAL: LEGOBATMAN 0x009cabfc
@@ -1224,7 +1224,7 @@ extern i32 hub_from_arcade;
 // GLOBAL: LEGOBATMAN 0x00ad18a8
 extern StatusPacket004b01d0 g_unk00ad18a8;
 // GLOBAL: LEGOBATMAN 0x00ad12ac
-extern u8 g_unk00ad12ac[8];
+u8 g_unk00ad12ac[8];
 // GLOBAL: LEGOBATMAN 0x00ab3658
 extern PlayerProgress004b01d0 g_unk00ab3658[8];
 // GLOBAL: LEGOBATMAN 0x00ab36f8

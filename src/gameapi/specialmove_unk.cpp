@@ -215,7 +215,7 @@ struct SPECIALMOVEFIXUP_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acd804
-extern i32 SpecialMoveCount;
+i32 SpecialMoveCount;
 
 // FUNCTION: LEGOBATMAN 0x0062e360
 void SpecialMoves_Configure(char *filename, variptr_u *buffer,

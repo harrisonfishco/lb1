@@ -499,7 +499,7 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
 typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x009ca8cc
-extern void *g_unk009ca8cc;
+void *g_unk009ca8cc;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00ab3648

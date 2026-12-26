@@ -2837,7 +2837,7 @@ extern i32 g_unk009608a0;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x009ca84c
-extern LEVELDATA_s *g_unk009ca84c;
+LEVELDATA_s *g_unk009ca84c;
 
 // FUNCTION: LEGOBATMAN 0x005101e0
 void Fairground_C_AlwaysUpdate(WORLDINFO_s *world) {
@@ -3766,7 +3766,7 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00aca81c
 extern i32 PauseMenus_Align;
 // GLOBAL: LEGOBATMAN 0x00aca820
-extern f32 PauseMenus_X;
+f32 PauseMenus_X;
 // GLOBAL: LEGOBATMAN 0x00ad735c
 extern i32 dme_align;
 // GLOBAL: LEGOBATMAN 0x00ad7304
@@ -5828,7 +5828,7 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x00aca828
-extern LEVELDATA *levelconfig_ldata;
+LEVELDATA *levelconfig_ldata;
 // GLOBAL: LEGOBATMAN 0x0096324c
 extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[];
 
@@ -5955,7 +5955,7 @@ typedef struct LEVELOBJECT {
 } LEVELOBJECT;
 
 // GLOBAL: LEGOBATMAN 0x00aca8e0
-extern i32 LEVELOBJECTCOUNT;
+i32 LEVELOBJECTCOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca8e4
 static i32 LEVELOBJECTMAX;
 // GLOBAL: LEGOBATMAN 0x00aca8ec
@@ -6758,7 +6758,7 @@ void CompleteLevel(WORLDINFO_s *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00acb710
-extern GameObject_s *g_unk00acb710; // CutDeadVehiclePlayer
+GameObject_s *g_unk00acb710; // CutDeadVehiclePlayer
 // GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -6816,7 +6816,7 @@ extern i32 g_unk00ab39d0;
 extern WORLDINFO_s *WORLD;
 extern i32 g_unk009cae34;
 extern i32 g_unk00963274;
-extern i32 g_unk00aca900;
+i32 g_unk00aca900;
 extern i32 SuperStory;
 extern i32 SuperStoryEpisode;
 extern i32 hub_from_superstory;

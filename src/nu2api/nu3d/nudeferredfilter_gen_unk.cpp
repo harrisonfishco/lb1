@@ -449,7 +449,7 @@ void NuDeferredFilterGen::template_blurLuminanceMap() {
 i32 NuFileWrite(i32 file, void *data, i32 size);
 i32 NuFileWriteInt(i32 file, i32 value);
 __int64 NuFilePos(i32 file);
-extern i32 g_unk029e6518;
+i32 g_unk029e6518;
 extern i32 g_unk029f18a0[];
 
 struct DeferredItem {
@@ -739,7 +739,7 @@ i32 NuMovieGrabAttachFrameBuffer(numoviegrabinfo_s *info);
 void NuMovieGrabDetachFrameBuffer(numoviegrabinfo_s *info);
 i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
 // GLOBAL: LEGOBATMAN 0x029f1940
-extern numoviegrabinfo_s g_unk029f1940;
+numoviegrabinfo_s g_unk029f1940;
 // GLOBAL: LEGOBATMAN 0x029f1898
 static i32 g_unk029f1898 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3eb4
@@ -763,13 +763,13 @@ i32 g_unk029df928;
 // GLOBAL: LEGOBATMAN 0x029df92c
 i32 g_unk029df92c;
 // GLOBAL: LEGOBATMAN 0x029ee86c
-extern i32 g_unk029ee86c;
+i32 g_unk029ee86c;
 // GLOBAL: LEGOBATMAN 0x029f1a18
-extern i32 g_unk029f1a18;
+i32 g_unk029f1a18;
 // GLOBAL: LEGOBATMAN 0x029ee7a4
-extern u32 *g_unk029ee7a4;
+u32 *g_unk029ee7a4;
 // GLOBAL: LEGOBATMAN 0x029edc94
-extern u32 *g_unk029edc94;
+u32 *g_unk029edc94;
 
 // FUNCTION: LEGOBATMAN 0x00709080
 extern "C" i32 NuMovieGrabBegin(void) {

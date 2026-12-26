@@ -1175,7 +1175,7 @@ i32 NuQFntSetCoordinateSystem(i32 mode) {
 
 extern i32 NuQFntCSModeStack[16];
 
-extern i32 NuQFntCSModeStackIndex;
+i32 NuQFntCSModeStackIndex;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

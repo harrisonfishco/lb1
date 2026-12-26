@@ -1164,7 +1164,7 @@ void PlayerItem_ReleaseBlowup(u32 *id, u32 flag) {
 extern f32 FRAMETIME;
 extern i32 g_unk00aca8f8;
 extern f32 g_unk00ac9fe8;
-extern i32 g_unk00ac9fec;
+i32 g_unk00ac9fec;
 
 // FUNCTION: LEGOBATMAN 0x005f0420
 void FUN_005f0420(void) {
@@ -3050,7 +3050,7 @@ Unk5f3520Res *FUN_005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f,
                            i32 g, void *h, f32 i);
 
 // GLOBAL: LEGOBATMAN 0x00ac9ff8
-extern void *g_unk00ac9ff8;
+void *g_unk00ac9ff8;
 // GLOBAL: LEGOBATMAN 0x00963234
 extern i32 g_unk00963234;
 void FUN_005f0650(Unk5f0650Obj *);
@@ -7758,9 +7758,9 @@ extern void (*g_unk00ace0a4)(Unk63a750Obj *, nuvec_s *);
 // GLOBAL: LEGOBATMAN 0x00ace0a8
 void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0ac
-extern i32 g_unk00ace0ac;
+i32 g_unk00ace0ac;
 // GLOBAL: LEGOBATMAN 0x00ace0b0
-extern i32 g_unk00ace0b0;
+i32 g_unk00ace0b0;
 // GLOBAL: LEGOBATMAN 0x009364b8
 extern u16 g_unk009364b8;
 // GLOBAL: LEGOBATMAN 0x00ac7454

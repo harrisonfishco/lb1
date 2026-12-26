@@ -278,7 +278,7 @@ extern f32 g_unk00a96050;
 extern i32 Text_Language;
 extern void (*Text_GameSetLanguageFn)(i32 language);
 // GLOBAL: LEGOBATMAN 0x00a95820
-extern void *g_unk00a95820;
+void *g_unk00a95820;
 extern i16 g_unk009cd6f8;
 struct WORLDINFO_s;
 extern WORLDINFO_s WorldInfo[];
@@ -1004,10 +1004,10 @@ i32 Unk_00432e50(void) {
 }
 
 extern void *g_unk009ca7a4;
-extern void *g_unk009ca874;
+void *g_unk009ca874;
 void *g_unk009ca8a0;
 struct LEVELDATA_s;
-extern LEVELDATA_s *g_unk009ca838;
+LEVELDATA_s *g_unk009ca838;
 i32 WayneVillainE_DiscoOn(void);
 i32 NastySewersA_DiscoOn();
 i32 FUN_0050c0f0();
@@ -1307,7 +1307,7 @@ f32 Unk_00433420(void) {
 // GLOBAL: LEGOBATMAN 0x009ca7f8
 char *g_unk009ca7f8;
 // GLOBAL: LEGOBATMAN 0x009ca81c
-extern char *g_unk009ca81c;
+char *g_unk009ca81c;
 extern i32 g_unk00aca574;
 
 // FUNCTION: LEGOBATMAN 0x00433460
@@ -1626,7 +1626,7 @@ i32 Unk_00433de0(void) { return -1; }
 // FUNCTION: LEGOBATMAN 0x00433df0
 i32 Unk_00433df0(void) { return 0; }
 
-extern i32 g_unk00ab0938;
+i32 g_unk00ab0938;
 extern f32 FadeSysFade;
 extern i32 (*g_unk00ace078)(void *obj);
 void FUN_00638900(char *obj, i32 alpha);
@@ -1825,7 +1825,7 @@ u8 *Unk_0060ff90(i32 a, i32 b);
 void Unk004ecdb0();
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-extern char *g_unk009ca880;
+char *g_unk009ca880;
 
 // FUNCTION: LEGOBATMAN 0x004340d0
 i32 Unk_004340d0(Unk432480Obj *obj) {
@@ -2032,27 +2032,27 @@ extern i32 g_unk00ab08f8; // points per cheat
 // GLOBAL: LEGOBATMAN 0x00ab08fc
 extern i32 g_unk00ab08fc; // points per hint
 // GLOBAL: LEGOBATMAN 0x00ab0900
-extern i32 g_unk00ab0900; // points per gold brick
+i32 g_unk00ab0900; // points per gold brick
 // GLOBAL: LEGOBATMAN 0x00ab0908
-extern i32 g_unk00ab0908; // gold bricks in the shop
+i32 g_unk00ab0908; // gold bricks in the shop
 // GLOBAL: LEGOBATMAN 0x00ab090c
-extern i32 g_unk00ab090c; // both true hero bricks count
+i32 g_unk00ab090c; // both true hero bricks count
 // GLOBAL: LEGOBATMAN 0x00ab0910
-extern i32 g_unk00ab0910; // gold brick for story
+i32 g_unk00ab0910; // gold brick for story
 // GLOBAL: LEGOBATMAN 0x00ab0914
-extern i32 g_unk00ab0914; // gold brick for minikit
+i32 g_unk00ab0914; // gold brick for minikit
 // GLOBAL: LEGOBATMAN 0x00ab0918
-extern i32 g_unk00ab0918; // gold brick for true hero
+i32 g_unk00ab0918; // gold brick for true hero
 // GLOBAL: LEGOBATMAN 0x00ab091c
-extern i32 EpisodeGoldBrickForSuperBonus;
+i32 EpisodeGoldBrickForSuperBonus;
 // GLOBAL: LEGOBATMAN 0x00ab0920
-extern i32 EpisodeGoldBrickForSuperStory;
+i32 EpisodeGoldBrickForSuperStory;
 // GLOBAL: LEGOBATMAN 0x00ab0924
-extern i32 g_unk00ab0924; // gold brick for challenge
+i32 g_unk00ab0924; // gold brick for challenge
 // GLOBAL: LEGOBATMAN 0x00ab0928
-extern i32 g_unk00ab0928; // gold brick for time trial
+i32 g_unk00ab0928; // gold brick for time trial
 // GLOBAL: LEGOBATMAN 0x00ab092c
-extern i32 g_unk00ab092c; // gold brick for mission
+i32 g_unk00ab092c; // gold brick for mission
 void AddToCompletionPoints(u32 points);
 void AddToGoldBricks();
 i32 CheatUnlocked(i32 cheat);
@@ -2517,7 +2517,7 @@ extern i32 g_unk00aca458;
 extern f32 g_unk00aca83c;
 // GLOBAL: LEGOBATMAN 0x00ad08c8
 extern u8 g_unk00ad08c8[0x2ec];
-extern i32 g_unk009c5a58;
+i32 g_unk009c5a58;
 extern i32 party_under_cover;
 extern i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x009c5b54
@@ -2538,12 +2538,12 @@ extern u8 g_unk009c59f4;
 extern u8 g_unk009c59f5;
 // GLOBAL: LEGOBATMAN 0x009c59f6
 extern u8 TempOptions_master_volume;
-extern i32 g_unk009c5a60;
+i32 g_unk009c5a60;
 extern i32 g_unk00acb070;
 extern i32 g_unk00acafd0;
 extern void *g_unk00acb7a8;
 // GLOBAL: LEGOBATMAN 0x009c5a5c
-extern i32 g_unk009c5a5c;
+i32 g_unk009c5a5c;
 extern f32 g_unk00936944;
 extern i32 LookAtBoth;
 extern SUPERCOUNTER *g_unk00ab096c;

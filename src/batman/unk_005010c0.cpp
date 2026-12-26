@@ -239,15 +239,15 @@ extern u16 g_unk009363fc;
 // GLOBAL: LEGOBATMAN 0x00936564
 u16 g_unk00936564 = 65535;
 // GLOBAL: LEGOBATMAN 0x009ce780
-extern u8 g_unk009ce780;
+u8 g_unk009ce780;
 // GLOBAL: LEGOBATMAN 0x009ce74c
-extern u8 g_unk009ce74c;
+u8 g_unk009ce74c;
 // GLOBAL: LEGOBATMAN 0x009ce74d
-extern u8 g_unk009ce74d;
+u8 g_unk009ce74d;
 // GLOBAL: LEGOBATMAN 0x009ce74e
-extern u8 g_unk009ce74e;
+u8 g_unk009ce74e;
 // GLOBAL: LEGOBATMAN 0x009ce74f
-extern u8 g_unk009ce74f;
+u8 g_unk009ce74f;
 // GLOBAL: LEGOBATMAN 0x009ce760
 extern u32 g_aabGhostCount;
 // GLOBAL: LEGOBATMAN 0x009ce764

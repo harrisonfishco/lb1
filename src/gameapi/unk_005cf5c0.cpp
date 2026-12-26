@@ -889,7 +889,7 @@ void FUN_005cf890(char *obj, f32 a, i32 b);
 
 struct CHARACTERMODEL_s;
 extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
-extern f32 g_unk00abe2f0;
+f32 g_unk00abe2f0;
 
 // FUNCTION: LEGOBATMAN 0x005d0910
 i32 FUN_005d0910(char *obj) {

@@ -508,7 +508,7 @@ void _MenuSetTopBottom(f32 top, f32 bottom) {
 struct menu_s;
 
 // GLOBAL: LEGOBATMAN 0x00ad7318
-extern void (*predrawfn)(menu_s *menu);
+void (*predrawfn)(menu_s *menu);
 // GLOBAL: LEGOBATMAN 0x0099e3b0
 extern void (*headerdrawfn)(void);
 
@@ -572,7 +572,7 @@ extern i32 MENUSFX_MENUNOENTRY;
 
 extern i32 SAVESLOTS;
 
-extern i32 Menu_InHeaderSave;
+i32 Menu_InHeaderSave;
 
 extern i32 MENUSFX_MENUMOVE;
 extern i32 g_unk0099e394;
@@ -605,11 +605,11 @@ void MenuRememberCursor(MENU *menu) {
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 // GLOBAL: LEGOBATMAN 0x00ad72e8
-extern i32 MenuValidated;
+i32 MenuValidated;
 // GLOBAL: LEGOBATMAN 0x00ad72c8
 extern i32 MenuStopDraw;
 // GLOBAL: LEGOBATMAN 0x00ad7300
-extern f32 MenuAlpha;
+f32 MenuAlpha;
 // GLOBAL: LEGOBATMAN 0x00ad7338
 i32 CurrentMenuId;
 typedef void (*MENUEXITFN)(MENU *);
@@ -803,7 +803,7 @@ i32 MenuResult;
 // GLOBAL: LEGOBATMAN 0x00ad730c
 i32 menu_pulsate_angle;
 // GLOBAL: LEGOBATMAN 0x00ad7314
-extern f32 menu_pulsate;
+f32 menu_pulsate;
 // GLOBAL: LEGOBATMAN 0x00ad734c
 f32 sfx_wait;
 // GLOBAL: LEGOBATMAN 0x0099e3a4
@@ -1130,17 +1130,17 @@ extern i32 saveload_cardtype;
 // GLOBAL: LEGOBATMAN 0x00969018
 extern i32 saveload_cardformatted;
 // GLOBAL: LEGOBATMAN 0x00ad3440
-extern i32 saveload_filecorrupt;
+i32 saveload_filecorrupt;
 // GLOBAL: LEGOBATMAN 0x00ad342c
 extern i32 saveload_savepresent;
 // GLOBAL: LEGOBATMAN 0x00ad742c
 extern i32 memcard_slotsused;
 // GLOBAL: LEGOBATMAN 0x00ad72d4
-extern i32 MenuSaveOccurred;
+i32 MenuSaveOccurred;
 // GLOBAL: LEGOBATMAN 0x00ad7404
 extern i32 memcard_cardchanged;
 // GLOBAL: LEGOBATMAN 0x00ad7320
-extern i32 Menu_DisableCancel;
+i32 Menu_DisableCancel;
 // GLOBAL: LEGOBATMAN 0x00ad72ec
 i32 Menu_InSaveFlow;
 // GLOBAL: LEGOBATMAN 0x00ad72fc
@@ -1218,7 +1218,7 @@ extern i32 memcard_autosavedisabled;
 
 extern i32 memcard_autosaveenabled;
 
-extern i32 MenuASCancelFinished;
+i32 MenuASCancelFinished;
 
 // FUNCTION: LEGOBATMAN 0x006c0440
 void Unk_006c0440(void) {
@@ -1904,7 +1904,7 @@ i32 Menu_CurrentId(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7478
-extern i32 MenuMemCardFade;
+i32 MenuMemCardFade;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c1140

@@ -70,7 +70,7 @@ struct RndrMatView {
   u32 flags_270;
 };
 extern RndrMatView *g_rndr_mat_b1ba7c;
-extern f32 g_rndr_f_29de330;
+f32 g_rndr_f_29de330[4];
 extern i32 g_unk009a1960;
 struct RndrSizePacket;
 
@@ -87,7 +87,7 @@ i32 g_stream_29dcc58;
 // GLOBAL: LEGOBATMAN 0x00b05ffc
 extern char g_unk00b05ffc[];
 // GLOBAL: LEGOBATMAN 0x02993f78
-extern u32 g_stream_used_2993f78;
+u32 g_stream_used_2993f78;
 // GLOBAL: LEGOBATMAN 0x029d1060
 u32 g_stream_max_used_29d1060;
 // Stand-in for 0x006e40d0 (lives in nucore/pc/nufile_pc.cpp): the empty error
@@ -96,7 +96,7 @@ static void Unk_006e40d0(...) {}
 void Unk_HookUser_006e40d0_rndr(void *p) { Unk_006e40d0(p); }
 extern "C" __declspec(dllimport) void __stdcall DebugBreak(void);
 // GLOBAL: LEGOBATMAN 0x029dcac4
-extern int g_unk029dcac4;
+int g_unk029dcac4;
 
 // FUNCTION: LEGOBATMAN 0x006ebba0
 void NuRndrResetStreamBuffer(void) {
@@ -166,7 +166,7 @@ void NuRndrStreamInit(i32 size, VARIPTR *buffer) {
 // FUNCTION: LEGOBATMAN 0x006ec120
 void NuRndrSetState006ec120(i32 value) {
   RndrMatView *m;
-  g_rndr_f_29de330 = 1.0f;
+  g_rndr_f_29de330[0] = 1.0f;
   m = g_rndr_mat_b1ba7c;
   if (m == NULL || !(m->flags_26c & 0x4000000)) {
     u32 f = m->flags_270;
@@ -174,9 +174,9 @@ void NuRndrSetState006ec120(i32 value) {
       goto skip;
     }
   }
-  g_rndr_f_29de330 = 0.0f;
+  g_rndr_f_29de330[0] = 0.0f;
 skip:
-  FUN_00692d10(0x62, &g_rndr_f_29de330);
+  FUN_00692d10(0x62, g_rndr_f_29de330);
   g_unk009a1960 = value;
 }
 
@@ -268,7 +268,7 @@ struct Unk6ebe80Mat {
 };
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern void *g_unk029d106c;
+void *g_unk029d106c;
 extern u8 *g_unk029dcbf4;
 
 struct Unk006ebd10Prim {
@@ -936,8 +936,8 @@ struct RndrSizePacket {
   i32 b8;
   i32 bc;
 };
-extern i32 g_rndr_size_c;
-extern i32 g_rndr_size_8;
+i32 g_rndr_size_c;
+i32 g_rndr_size_8;
 
 // FUNCTION: LEGOBATMAN 0x006ecb30
 void Unk_006ecb30(void) {}
@@ -957,7 +957,7 @@ i32 DwaPointerCapacity = 16384;
 i32 DwaBlockCapacity = 8192;
 i32 DwaEnabled = 1;
 i32 DwaStreamCapacity = 8192;
-extern char DwaBlockTable[0x400];
+char DwaBlockTable[0x400];
 // FUNCTION: LEGOBATMAN 0x006ecb70
 void NuRndrDwaInit(void) {
   DwaWeightCapacity = 0x4000;
@@ -1067,7 +1067,7 @@ void PCFogSetRange(u32 start, u32 end) {
 void Unk_006ecd40(u32 value) { PCDeviceSetRenderState(0x26, value); }
 
 // GLOBAL: LEGOBATMAN 0x029dccb4
-extern i32 PCFogEnabled;
+i32 PCFogEnabled;
 
 // FUNCTION: LEGOBATMAN 0x006ecd50
 i32 PCFogSetEnabled(i32 enable) {
@@ -1124,7 +1124,7 @@ void Unk_006ece40(void) {}
 void FUN_007228d0(i32 paused);
 void FUN_007233b0(i32 paused);
 extern f32 NuRndrFxHeightOverride, NuRndrFxHeight, NuRndrFxPreviousHeight;
-extern u32 NuRndrFxColour;
+u32 NuRndrFxColour;
 extern i32 NuRndrFxClearFlags;
 
 // FUNCTION: LEGOBATMAN 0x006ece50
@@ -1643,13 +1643,13 @@ void NuVpBuildScalingTemplate(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029d1278
-extern f32 g_unk029d1278;
+f32 g_unk029d1278;
 // GLOBAL: LEGOBATMAN 0x00b0bab0
-extern f32 g_unk00b0bab0;
+f32 g_unk00b0bab0;
 // GLOBAL: LEGOBATMAN 0x00b0baf8
-extern f32 g_unk00b0baf8;
+f32 g_unk00b0baf8;
 // GLOBAL: LEGOBATMAN 0x00b1bf6c
-extern f32 g_unk00b1bf6c;
+f32 g_unk00b1bf6c;
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 
@@ -2155,7 +2155,7 @@ void Unk_ResetRndrState(void) {
   NuDebrisFrameVertexCount = 0;
 }
 
-extern unsigned int NuDebrisSystemBuffers[8];
+unsigned int NuDebrisSystemBuffers[8];
 extern i32 g_unk029dcd1c;
 
 // FUNCTION: LEGOBATMAN 0x006ee460

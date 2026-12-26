@@ -54,7 +54,7 @@ struct SfxMtxEntry {
   char pad304[0x330 - 0x304];
 };
 struct debris_key_s;
-extern debris_key_s *debkeydata;
+debris_key_s *debkeydata;
 void DebFreeInstantly(i32 *handle);
 
 void DebrisSetup2(VARIPTR *, VARIPTR, VARIPTR *, VARIPTR, char *, i32, i32, i32,
@@ -563,11 +563,11 @@ i32 DebrisArenaInitialized;
 // GLOBAL: LEGOBATMAN 0x00a28cb0
 extern i32 maxdebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cb4
-extern i32 debinf_count;
+i32 debinf_count;
 // GLOBAL: LEGOBATMAN 0x00a0f9d0
 DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
 // GLOBAL: LEGOBATMAN 0x00a28ca0
-extern i16 *freedebkeys;
+i16 *freedebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cbc
 extern DEBRIS_INFO *effecttypes;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
@@ -611,7 +611,7 @@ extern debris_particle_chunk_s **freedebchunks;
 void NuRegisterEndFrameCallBackFn(void (*callback)(void));
 void DebrisProcessTimeSlip(void);
 extern u32 debris_trash_size;
-extern i32 freedebchkptr;
+i32 freedebchkptr;
 extern i32 freedebchkptrg;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
@@ -1518,7 +1518,7 @@ extern i32 debris_suspended;
 // GLOBAL: LEGOBATMAN 0x0095deb8
 extern i32 update_debris_enabled;
 // GLOBAL: LEGOBATMAN 0x00a28cd4
-extern i32 forced_debris_thinning;
+i32 forced_debris_thinning;
 // GLOBAL: LEGOBATMAN 0x0095dee4
 extern f32 debris_thinning_level;
 // GLOBAL: LEGOBATMAN 0x009e89a4

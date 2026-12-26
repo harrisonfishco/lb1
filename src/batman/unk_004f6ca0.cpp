@@ -1993,7 +1993,7 @@ extern i32 g_unk00a94750;
 // GLOBAL: LEGOBATMAN 0x0096595c
 extern f32 g_unk0096595c;
 // GLOBAL: LEGOBATMAN 0x00acd808
-extern SPECIALMOVEFIXUP_s *g_unk00acd808;
+SPECIALMOVEFIXUP_s *g_unk00acd808;
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00aca8a4
@@ -2184,7 +2184,7 @@ extern char g_unk009443b8[];
 // GLOBAL: LEGOBATMAN 0x009cd0d4
 extern volatile i32 g_unk009cd0d4;
 // GLOBAL: LEGOBATMAN 0x00a958fc
-extern nusound_filename_info_s *g_unk00a958fc;
+nusound_filename_info_s *g_unk00a958fc;
 // GLOBAL: LEGOBATMAN 0x009cb1ec
 extern void *OldLevelHackData;
 // GLOBAL: LEGOBATMAN 0x009cb1e4
@@ -2434,9 +2434,9 @@ void IntroText_Draw(f32 alpha);
 void CutScenes_InitSystem(i32 system);
 
 // GLOBAL: LEGOBATMAN 0x009cced4
-extern i32 g_unk009cced4;
+i32 g_unk009cced4;
 // GLOBAL: LEGOBATMAN 0x009cced0
-extern APIOBJECTSYS_s *g_unk009cced0;
+APIOBJECTSYS_s *g_unk009cced0;
 // GLOBAL: LEGOBATMAN 0x00940f40
 extern i32 g_unk00940f40;
 // GLOBAL: LEGOBATMAN 0x009cac38

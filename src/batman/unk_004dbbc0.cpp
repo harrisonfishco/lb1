@@ -44,15 +44,15 @@ void Unk_InlineUser_Hs_004dbd60(f32 *v, i32 i) {
 
 void Arcade_ResetPanel();
 
-extern f32 goldbricktime;
+f32 goldbricktime;
 
 extern f32 CoinTotalScale;
 
-extern f32 cointotaltime;
+f32 cointotaltime;
 
 extern f32 DrawCoinTotalTime;
 
-extern f32 RedBrickScale;
+f32 RedBrickScale;
 
 extern f32 DrawRedBrickTime;
 
@@ -68,7 +68,7 @@ extern f32 MiniKitScale;
 
 extern f32 DrawMiniKitTime;
 
-extern f32 statstime;
+f32 statstime;
 
 extern i32 dat_00aca904;
 extern f32 g_unk00aca890;
@@ -793,9 +793,9 @@ extern void *g_unk009ca870;
 // GLOBAL: LEGOBATMAN 0x009453e8
 extern i32 g_unk009453e8;
 // GLOBAL: LEGOBATMAN 0x009cca74
-extern f32 PANEL3DMULX;
+f32 PANEL3DMULX;
 // GLOBAL: LEGOBATMAN 0x009ccac4
-extern f32 PANEL3DMULY;
+f32 PANEL3DMULY;
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x009606c8
 extern HeartSlot_004ddc80 g_unk009606c8;
@@ -1008,7 +1008,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 f32 g_unk009437cc = -0.5f;
 extern f32 g_unk009437d0;
 extern char **TTab;
-extern i16 g_unk009cd9d4;
+i16 g_unk009cd9d4;
 
 // FUNCTION: LEGOBATMAN 0x004de7a0
 f32 FUN_004de7a0(void) {
@@ -1105,7 +1105,7 @@ i32 HudPausePromptGreen = 191;
 // GLOBAL: LEGOBATMAN 0x009ccacc
 u8 HudPausePromptBlue;
 // GLOBAL: LEGOBATMAN 0x009cd868
-extern i16 g_unk009cd868;
+i16 g_unk009cd868;
 // GLOBAL: LEGOBATMAN 0x009606a4
 extern f32 PANEL_HITPOINTSX;
 // GLOBAL: LEGOBATMAN 0x009606a8
@@ -1461,7 +1461,7 @@ void Panel_Clear() {
   Arcade_ResetPanel();
 }
 
-extern i32 g_unk009ccae0;
+i32 g_unk009ccae0;
 extern i32 g_unk009ccadc;
 extern f32 BOSSHEARTY;
 extern f32 BOSSHEARTSIZE;
@@ -1952,7 +1952,7 @@ extern i32 g_unk009cae74;
 // GLOBAL: LEGOBATMAN 0x00acb07c
 extern f32 g_unk00acb07c;
 // GLOBAL: LEGOBATMAN 0x009cda88
-extern i16 g_unk009cda88;
+i16 g_unk009cda88;
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ab0880
@@ -1965,11 +1965,11 @@ extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00ab085c
 extern f32 g_unk00ab085c;
 // GLOBAL: LEGOBATMAN 0x00a96074
-extern i32 FPSDISPLAY;
+i32 FPSDISPLAY;
 // GLOBAL: LEGOBATMAN 0x00acb838
 i32 g_unk00acb838;
 // GLOBAL: LEGOBATMAN 0x00acb83c
-extern i32 g_unk00acb83c;
+i32 g_unk00acb83c;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern Unk004e0d90MissionSys *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -1981,7 +1981,7 @@ extern Unk004e0d90CharSys *apicharsys;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern Unk004e0d90CharData *CDataList;
 // GLOBAL: LEGOBATMAN 0x009cae2c
-extern i32 g_unk009cae2c; // ShowPlayerCoordinate
+i32 g_unk009cae2c; // ShowPlayerCoordinate
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00a95ff0

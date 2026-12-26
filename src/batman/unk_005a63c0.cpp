@@ -935,7 +935,7 @@ extern i16 g_unk00961acc;
 // GLOBAL: LEGOBATMAN 0x00966624
 extern i32 g_unk00966624;
 // GLOBAL: LEGOBATMAN 0x00a97dbc
-extern f32 g_unk00a97dbc[2];
+f32 g_unk00a97dbc[2];
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);

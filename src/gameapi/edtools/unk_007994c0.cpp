@@ -1413,7 +1413,7 @@ void Unk_0079b390(void) {}
 
 extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 // GLOBAL: LEGOBATMAN 0x02a12610
-extern i32 g_unk02a12610;
+i32 g_unk02a12610;
 
 // FUNCTION: LEGOBATMAN 0x0079b3a0
 f32 Unk_0079b3a0(NUVEC *position, f32 height_above, f32 height_below,

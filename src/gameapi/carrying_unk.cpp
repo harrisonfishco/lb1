@@ -94,7 +94,7 @@ void SuperCarry_Release(Unk645490Obj *o) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad10b8
-extern i32 g_unk00ad10b8;
+i32 g_unk00ad10b8;
 
 // FUNCTION: LEGOBATMAN 0x006454f0
 i32 FUN_006454f0(void) { return g_unk00ad10b8 != 0; }
@@ -536,17 +536,17 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ad10a0
 extern i32 (*CanSuperCarryFn)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00ad10a4
-extern i32 g_unk00ad10a4;
+i32 g_unk00ad10a4;
 // GLOBAL: LEGOBATMAN 0x00ad10a8
 i32 g_unk00ad10a8; // SuperCarry_UseActionButton
 // GLOBAL: LEGOBATMAN 0x00ad10ac
-extern i32 g_unk00ad10ac; // throwing allowed
+i32 g_unk00ad10ac; // throwing allowed
 // GLOBAL: LEGOBATMAN 0x00ad10b0
-extern i32 g_unk00ad10b0; // bashing allowed
+i32 g_unk00ad10b0; // bashing allowed
 // GLOBAL: LEGOBATMAN 0x00ad10b4
-extern i32 g_unk00ad10b4; // jumping allowed
+i32 g_unk00ad10b4; // jumping allowed
 // GLOBAL: LEGOBATMAN 0x00ad10bc
-extern i32 g_unk00ad10bc;
+i32 g_unk00ad10bc;
 extern GameObject_s *Player[8];
 
 char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
@@ -1625,7 +1625,7 @@ struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void EndChallenge(i32 mode, i32 b);
 // GLOBAL: LEGOBATMAN 0x00ad10c8
-extern f32 MiniKitScale;
+f32 MiniKitScale;
 // GLOBAL: LEGOBATMAN 0x00aca424
 extern i32 g_unk00aca424;
 // GLOBAL: LEGOBATMAN 0x00aca42c

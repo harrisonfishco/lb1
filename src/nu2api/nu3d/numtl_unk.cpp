@@ -302,7 +302,7 @@ __declspec(noinline) inline void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer,
   mtl->shader.animation_offsets[layer][1] = v;
 }
 
-extern f32 FrameShaderMaterialAnimationTime;
+f32 FrameShaderMaterialAnimationTime;
 i32 FrameShaderMaterialFirstCall = 1;
 struct UnkAnimMtl {
   char pad[0x1d0];
@@ -831,8 +831,8 @@ struct StartupMtl {
 };
 __declspec(noinline) NUMTL *NuMtlCreate(i32 count);
 __declspec(noinline) void NuMtlUpdate(NUMTL *mtl);
-extern StartupMtl *PCStartupMaterial1;
-extern StartupMtl *PCStartupMaterial2;
+StartupMtl *PCStartupMaterial1;
+StartupMtl *PCStartupMaterial2;
 
 // FUNCTION: LEGOBATMAN 0x006f02a0
 void Unk_006f02a0(void) {}
@@ -844,9 +844,9 @@ void Unk_006f02b0(void) {}
 void Unk_006f02c0(void) {}
 
 // GLOBAL: LEGOBATMAN 0x00b097c0
-extern f32 g_unk00b097c0;
+f32 g_unk00b097c0;
 // GLOBAL: LEGOBATMAN 0x02995e4c
-extern f32 g_unk02995e4c;
+f32 g_unk02995e4c;
 
 // FUNCTION: LEGOBATMAN 0x006f02d0
 void Unk_006f02d0(f32 a, f32 b) {
@@ -2330,11 +2330,11 @@ struct Unk005909b0Obj {
 Unk005909e0Obj *Unk_00590970(i32 key);
 
 // GLOBAL: LEGOBATMAN 0x029f3e98
-extern i32 g_unk029f3e98;
+i32 g_unk029f3e98;
 // GLOBAL: LEGOBATMAN 0x029f557c
 extern i32 g_unk029f557c;
 // GLOBAL: LEGOBATMAN 0x029f82b0
-extern f32 g_unk029f82b0[16];
+f32 g_unk029f82b0[16];
 // GLOBAL: LEGOBATMAN 0x00897c08
 extern i32 g_unk00897c08;
 

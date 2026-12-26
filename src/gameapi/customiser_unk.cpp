@@ -378,7 +378,7 @@ struct CustomiserModel {
 extern CustomiserChars *g_unk00acad34;
 CustomiserModel *APICharacterLoaded(i32 character_id);
 
-extern i32 g_unk009c5874;
+i32 g_unk009c5874;
 i32 g_unk00963508 = -1;
 struct CustomiserOwnerView {
   char pad0[0x2b08];
@@ -1307,7 +1307,7 @@ struct CData00611850 {
   char pad18[0x48 - 0x18];
 };
 extern char **TTab;
-extern i16 g_unk009cdaac;
+i16 g_unk009cdaac;
 
 struct Unk611640Mtl {
   char pad0[0x74];
@@ -1872,7 +1872,7 @@ extern i16 g_unk009cd8bc;
 // GLOBAL: LEGOBATMAN 0x009cd8c0
 extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cdb54
-extern i16 g_unk009cdb54;
+i16 g_unk009cdb54;
 // GLOBAL: LEGOBATMAN 0x009cda70
 extern i16 g_unk009cda70;
 

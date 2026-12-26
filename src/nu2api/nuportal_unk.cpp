@@ -40,13 +40,13 @@ typedef struct visibility_extent_scratch_s { // size 0x10
 } VISIBILITY_EXTENT_SCRATCH;
 
 // GLOBAL: LEGOBATMAN 0x029f1a20
-extern NUMTX VisibilityAlternateAbsoluteMatrix;
+NUMTX VisibilityAlternateAbsoluteMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029edbf0
 NUMTX VisibilityAlternateWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f2da0
-extern NUMTX VisibilityPrimaryAbsoluteMatrix;
+NUMTX VisibilityPrimaryAbsoluteMatrix;
 
 // FUNCTION: LEGOBATMAN 0x006fd880
 static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
@@ -93,16 +93,16 @@ void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029ee7b0
-extern NUMTX VisibilityPrimaryWorldMatrix;
+NUMTX VisibilityPrimaryWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA CameraMtx;
 
 // GLOBAL: LEGOBATMAN 0x029f2b20
-extern NUPLANE VisibilityDepthPlane;
+NUPLANE VisibilityDepthPlane;
 
 // GLOBAL: LEGOBATMAN 0x029ee840
-extern NUPLANE VisibilityAbsoluteDepthPlane;
+NUPLANE VisibilityAbsoluteDepthPlane;
 
 #include "nucore/nuapi_unk.h"
 
@@ -409,7 +409,7 @@ extern "C" void NuTimeBarSetRender() {}
 // GLOBAL: LEGOBATMAN 0x009a6ed0
 extern NUMTX vmtx;
 // GLOBAL: LEGOBATMAN 0x029edb70
-extern NUMTX VisibilityPrimaryPlaneMatrix;
+NUMTX VisibilityPrimaryPlaneMatrix;
 // GLOBAL: LEGOBATMAN 0x029edc30
 NUMTX VisibilityAlternatePlaneMatrix;
 
@@ -1576,7 +1576,7 @@ i32 Action_SetSide(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                    char **args, int argc, int flags, f32 time);
 
 // GLOBAL: LEGOBATMAN 0x029f3fec
-extern i32 NuPortalDebugEnabled;
+i32 NuPortalDebugEnabled;
 
 // FUNCTION: LEGOBATMAN 0x00719880
 void Unk_00719880(i32 value) { NuPortalDebugEnabled = value; }
@@ -1588,7 +1588,7 @@ extern i32 g_unk029f3ff0;
 void Unk_00719890(i32 value) { g_unk029f3ff0 = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3e03
-extern u8 g_unk029f3e03;
+u8 g_unk029f3e03;
 
 // FUNCTION: LEGOBATMAN 0x007198a0
 void Unk_007198a0(u8 value) { g_unk029f3e03 = value; }

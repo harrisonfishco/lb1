@@ -498,7 +498,7 @@ float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad3b90
-extern numtx_s numtx_zero;
+numtx_s numtx_zero;
 
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006851d0

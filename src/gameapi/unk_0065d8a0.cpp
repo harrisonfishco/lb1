@@ -278,7 +278,7 @@ extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ad1dc8
-extern u64 GameAntinodeGrid[64];
+u64 GameAntinodeGrid[64];
 
 // from saga-pc legoapi/gameantinode.cpp
 // FUNCTION: LEGOBATMAN 0x0065de00

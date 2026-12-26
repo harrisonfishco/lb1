@@ -354,7 +354,7 @@ extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x009c5b58
 extern u8 aicreature_sets_alive[16];
 // GLOBAL: LEGOBATMAN 0x009cb340
-extern i32 g_unk009cb340;
+i32 g_unk009cb340;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern u8 *g_unk009c59cc;
 // GLOBAL: LEGOBATMAN 0x00ab3980

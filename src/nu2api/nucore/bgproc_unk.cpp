@@ -24,9 +24,9 @@ nulst_s *NuLstCreate(int element_count, int element_size);
 static DWORD WINAPI bgThreadMain(LPVOID param);
 
 // GLOBAL: LEGOBATMAN 0x00b05930
-extern int bgProcInitialised;
+int bgProcInitialised;
 // GLOBAL: LEGOBATMAN 0x00b058a0
-extern CRITICAL_SECTION g_bgCritSec;
+CRITICAL_SECTION g_bgCritSec;
 // GLOBAL: LEGOBATMAN 0x00b03bd8
 HANDLE g_bgWorkToDoEvent;
 // GLOBAL: LEGOBATMAN 0x00b03bdc

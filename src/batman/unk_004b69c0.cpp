@@ -307,7 +307,7 @@ extern f32 g_unk00943810; // player icon size
 // GLOBAL: LEGOBATMAN 0x00943814
 extern f32 g_unk00943814; // player icon x
 // GLOBAL: LEGOBATMAN 0x009cda80
-extern i16 MissionMenuInstructionText;
+i16 MissionMenuInstructionText;
 // GLOBAL: LEGOBATMAN 0x009cd8bc
 extern i16 g_unk009cd8bc;
 // GLOBAL: LEGOBATMAN 0x009cd878

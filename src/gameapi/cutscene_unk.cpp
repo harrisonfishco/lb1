@@ -899,7 +899,7 @@ void *CutSceneFindModel(char *name, i32 flag, i32 *out);
 extern char CutScene_ConfigKeywords[];
 // GLOBAL: LEGOBATMAN 0x00acb718
 static VARIPTR *CS_buffend;
-extern i32 g_unk00acb7e0;
+i32 g_unk00acb7e0;
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 void NuFParDestroy(NUFPAR *parser);
@@ -1373,7 +1373,7 @@ void instNuGCutSceneDestroy(struct instnugcutscene_s *);
 
 extern void *g_unk00acb71c;
 extern void *g_unk00acb73c[];
-extern i32 g_unk00acb7b4;
+i32 g_unk00acb7b4;
 
 extern u32 texanimbits;
 
@@ -1586,7 +1586,7 @@ struct CutsceneHolder_unk {
   struct instnugcutscene_s *inst;
 };
 
-extern i32 g_unk00acb798;
+i32 g_unk00acb798;
 i32 g_unk00acb728;
 extern f32 g_unk00aca83c;
 extern f32 g_unk00aca890;
@@ -3549,7 +3549,7 @@ i32 g_unk0096399c = -1;
 extern i32 g_unkadf68c;
 // GLOBAL: LEGOBATMAN 0x00acb784
 static i32 g_unk00acb784;
-extern i32 g_unk00acb7a4;
+i32 g_unk00acb7a4;
 void Panel_Clear(void);
 void PauseGameAudio(i32 ignored);
 void SetLinkedCutSceneMusic(void *context, i32 state);
@@ -3649,7 +3649,7 @@ void CutScenes_Start(CutWorld *world) {
 struct GAMECAMERA_s;
 void GameCam_Reset(GAMECAMERA_s *cam);
 void FUN_006d1200(void *p);
-extern i32 CutInstEndCount;
+i32 CutInstEndCount;
 i32 g_unk00acb72c;
 extern void *g_unk00acb76c[];
 extern i32 g_unk00a97da0;
@@ -3732,9 +3732,9 @@ void FUN_0061e4a0() {
 }
 
 extern i32 g_unk0095f750;
-extern i32 g_unk00acb760;
-extern i32 g_unk00acb764;
-extern i32 g_unk00acb78c;
+i32 g_unk00acb760;
+i32 g_unk00acb764;
+i32 g_unk00acb78c;
 extern i32 g_unk00acb7e8;
 extern i32 g_unk00a28b4c;
 extern i32 NOMUSIC;

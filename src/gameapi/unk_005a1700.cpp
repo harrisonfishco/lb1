@@ -239,7 +239,7 @@ extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
 extern NUVEC PlayPlaneCorners[4];
 f32 PP_dist = 5.0f;
-extern i32 PlayPlanesUseRenderMtx;
+i32 PlayPlanesUseRenderMtx;
 extern KEEP_SCREEN_PLANE PlayPlane[6];
 
 // FUNCTION: LEGOBATMAN 0x005a1e30

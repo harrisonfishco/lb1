@@ -126,13 +126,13 @@ static __declspec(noinline) i32 FUN_00588f10(nuvec_s *colour) {
 void Unk_InlineUser_00588f10(nuvec_s *colour) { FUN_00588f10(colour); }
 
 // GLOBAL: LEGOBATMAN 0x029f1bdc
-extern NUVEC g_unk029f1bdc;
+NUVEC g_unk029f1bdc;
 // GLOBAL: LEGOBATMAN 0x029f1be8
-extern i32 g_unk029f1be8;
+i32 g_unk029f1be8;
 // GLOBAL: LEGOBATMAN 0x029f1bec
-extern NUVEC4 g_unk029f1bec;
+NUVEC4 g_unk029f1bec;
 // GLOBAL: LEGOBATMAN 0x029f1bfc
-extern i32 g_unk029f1bfc;
+i32 g_unk029f1bfc;
 
 // FUNCTION: LEGOBATMAN 0x00588f40
 static void FUN_00588f40(const NUVEC *direction, const NUVEC4 *intensity) {

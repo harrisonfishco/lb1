@@ -187,7 +187,7 @@ struct PLAYERITEMTYPE_s;
 char *NuSpecialGetName(nuhspecial_s *sp);
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x009ca904
-extern i32 g_unk009ca904;
+i32 g_unk009ca904;
 // GLOBAL: LEGOBATMAN 0x009c5b67
 extern u8 g_unk009c5b67;
 // GLOBAL: LEGOBATMAN 0x0093646c
@@ -1209,15 +1209,15 @@ extern i16 g_unk009cd6f4;
 // GLOBAL: LEGOBATMAN 0x009cd6f8
 extern i16 g_unk009cd6f8;
 // GLOBAL: LEGOBATMAN 0x009cd708
-extern i16 g_unk009cd708;
+i16 g_unk009cd708;
 // GLOBAL: LEGOBATMAN 0x009cd710
 extern i16 g_unk009cd710;
 // GLOBAL: LEGOBATMAN 0x009cd71c
 i16 g_unk009cd71c;
 // GLOBAL: LEGOBATMAN 0x009cd720
-extern i16 g_unk009cd720;
+i16 g_unk009cd720;
 // GLOBAL: LEGOBATMAN 0x009cd738
-extern i16 g_unk009cd738;
+i16 g_unk009cd738;
 // GLOBAL: LEGOBATMAN 0x009cd74c
 extern i16 g_unk009cd74c;
 // GLOBAL: LEGOBATMAN 0x009cd758
@@ -1225,19 +1225,19 @@ i16 g_unk009cd758;
 // GLOBAL: LEGOBATMAN 0x009cd760
 i16 g_unk009cd760;
 // GLOBAL: LEGOBATMAN 0x009cd768
-extern i16 g_unk009cd768;
+i16 g_unk009cd768;
 // GLOBAL: LEGOBATMAN 0x009cd770
 extern i16 g_unk009cd770;
 // GLOBAL: LEGOBATMAN 0x009cd790
-extern i16 g_unk009cd790;
+i16 g_unk009cd790;
 // GLOBAL: LEGOBATMAN 0x009cd7b8
 i16 g_unk009cd7b8;
 // GLOBAL: LEGOBATMAN 0x009cd7bc
 i16 g_unk009cd7bc;
 // GLOBAL: LEGOBATMAN 0x009cd7ec
-extern i16 g_unk009cd7ec;
+i16 g_unk009cd7ec;
 // GLOBAL: LEGOBATMAN 0x009cd870
-extern i16 g_unk009cd870;
+i16 g_unk009cd870;
 // GLOBAL: LEGOBATMAN 0x009cd878
 extern i16 g_unk009cd878;
 // GLOBAL: LEGOBATMAN 0x009cd8ac
@@ -1271,39 +1271,39 @@ void *g_unk00a95818;
 // GLOBAL: LEGOBATMAN 0x00a9581c
 extern i16 *g_unk00a9581c;
 // GLOBAL: LEGOBATMAN 0x00a95824
-extern i16 *g_unk00a95824;
+i16 *g_unk00a95824;
 // GLOBAL: LEGOBATMAN 0x00a95828
 void *g_unk00a95828;
 // GLOBAL: LEGOBATMAN 0x00a9582c
-extern i16 *g_unk00a9582c;
+i16 *g_unk00a9582c;
 // GLOBAL: LEGOBATMAN 0x00a95830
-extern i16 *g_unk00a95830;
+i16 *g_unk00a95830;
 // GLOBAL: LEGOBATMAN 0x00a95834
 extern void *g_unk00a95834;
 // GLOBAL: LEGOBATMAN 0x00a95838
-extern i16 *g_unk00a95838;
+i16 *g_unk00a95838;
 // GLOBAL: LEGOBATMAN 0x00a9583c
 void *g_unk00a9583c;
 // GLOBAL: LEGOBATMAN 0x00a95840
-extern i16 *g_unk00a95840;
+i16 *g_unk00a95840;
 // GLOBAL: LEGOBATMAN 0x00a95844
-extern i16 *g_unk00a95844;
+i16 *g_unk00a95844;
 // GLOBAL: LEGOBATMAN 0x00a95848
-extern i16 *g_unk00a95848;
+i16 *g_unk00a95848;
 // GLOBAL: LEGOBATMAN 0x00a9584c
-extern i16 *g_unk00a9584c;
+i16 *g_unk00a9584c;
 // GLOBAL: LEGOBATMAN 0x00a95850
-extern i16 *g_unk00a95850;
+i16 *g_unk00a95850;
 // GLOBAL: LEGOBATMAN 0x00a95854
-extern i16 *g_unk00a95854;
+i16 *g_unk00a95854;
 // GLOBAL: LEGOBATMAN 0x00a95858
-extern i16 *g_unk00a95858;
+i16 *g_unk00a95858;
 // GLOBAL: LEGOBATMAN 0x00a9585c
-extern i16 *g_unk00a9585c;
+i16 *g_unk00a9585c;
 // GLOBAL: LEGOBATMAN 0x00a95860
-extern i16 *g_unk00a95860;
+i16 *g_unk00a95860;
 // GLOBAL: LEGOBATMAN 0x00a95868
-extern i16 *g_unk00a95868;
+i16 *g_unk00a95868;
 // GLOBAL: LEGOBATMAN 0x00a9586c
 extern void *g_unk00a9586c;
 // GLOBAL: LEGOBATMAN 0x00a95870
@@ -1437,7 +1437,7 @@ extern void *GizBuildIt_FinishFn;
 // GLOBAL: LEGOBATMAN 0x00abe2bc
 extern i16 POWERUP_TEXTID;
 // GLOBAL: LEGOBATMAN 0x00abe2cc
-extern i32 g_unk00abe2cc;
+i32 g_unk00abe2cc;
 // GLOBAL: LEGOBATMAN 0x00abe2d8
 extern void *g_unk00abe2d8;
 // GLOBAL: LEGOBATMAN 0x00abe2dc
@@ -1501,7 +1501,7 @@ extern void *g_unk00aca1fc;
 // GLOBAL: LEGOBATMAN 0x00aca560
 extern i32 AREACOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca78c
-extern void *g_unk00aca78c;
+void *g_unk00aca78c;
 // GLOBAL: LEGOBATMAN 0x00aca8a4
 extern i32 LEVELCOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca904

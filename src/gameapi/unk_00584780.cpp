@@ -455,7 +455,7 @@ extern i32 part_emits_used; // part_emits_used
 // GLOBAL: LEGOBATMAN 0x00a37360
 i32 g_unk00a37360[8]; // part_page_used
 // GLOBAL: LEGOBATMAN 0x00a29590
-extern i32 edpart_page_stop[8]; // part_page_on
+i32 edpart_page_stop[8]; // part_page_on
 // GLOBAL: LEGOBATMAN 0x00a361c0
 i32 g_unk00a361c0[32]; // part_scene_pageid
 // GLOBAL: LEGOBATMAN 0x00a37380
