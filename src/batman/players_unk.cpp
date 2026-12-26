@@ -887,6 +887,7 @@ extern i32 g_unk0096058c;
 extern WORLDINFO_s *WORLD;
 
 #include "../gameapi/gamecamera_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include <stdlib.h>
 
 struct CHEAT_s;
@@ -1430,7 +1431,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
                              target->v80.z - attacker->v80.z);
             speed = (qrand() * 1.5259021893143654e-05 * 0.2f + 0.9f) *
                     CombatReactionHorizontalScale;
-            *(f32 *)&target->pad8a0[0x94c - 0x8a0] = NuSinApprox(angle) * speed;
+            target->f94c = NuSinApprox(angle) * speed;
             *(f32 *)&target->pad954[0] = NuSinApprox(angle + 0x4000) * speed;
             *(u16 *)&target->facing_angle = angle + 0x8000;
             if (attacker->b24c == 0 || attacker->b24c == 1) {
@@ -1442,7 +1443,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             target->velocity.y =
                 (qrand() * 1.5259021893143654e-05 * 0.3f + 0.2f) *
                 CombatReactionVerticalScale;
-            *(f32 *)&target->pad8a0[0x94c - 0x8a0] *= 2.0;
+            target->f94c *= 2.0;
             *(f32 *)&target->pad954[0] *= 2.0;
             ResetAnimPacket((ANIMPACKET_s *)target->pad08, -1);
             SetFlicker(target, 0.4f);
@@ -2024,12 +2025,6 @@ struct UgoGroup {
   u8 flags; // 0x50
   u8 pad1[0x54 - 0x51];
 };
-struct UgoSock {
-  u8 pad0[0x1 - 0x0];
-  i8 index;    // 0x1
-  i16 segment; // 0x2
-  u8 pad1[0x38 - 0x4];
-};
 struct UgoLocator {
   u8 pad0[0x30 - 0x0];
   nuvec_s pos; // 0x30
@@ -2081,7 +2076,7 @@ struct UgoObj {
   u8 pad11[0x3d4 - 0x25a];
   UgoGroup *group; // 0x3d4
   u8 pad12[0x870 - 0x3d8];
-  UgoSock sock; // 0x870
+  SOCKPOSITION_s sock; // 0x870
   u8 pad13[0x9d9 - 0x8a8];
   u8 b9d9; // 0x9d9
   u8 pad14[0x9db - 0x9da];
@@ -2099,8 +2094,8 @@ struct UgoObj {
   u8 pad20[0x10f0 - 0x10d8];
   nuvec_s screen_position; // 0x10f0
   u8 pad21[0x112c - 0x10fc];
-  char *pad112c;          // 0x112c
-  UgoSock *previous_sock; // 0x1130
+  char *pad112c;                 // 0x112c
+  SOCKPOSITION_s *previous_sock; // 0x1130
   u8 pad22[0x1158 - 0x1134];
   void *p1158; // 0x1158
   u8 pad23[0x11d0 - 0x115c];
@@ -2310,10 +2305,7 @@ i32 FUN_004de700(char *object);
 void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index);
 void ResetCoinPacket(COINPACKET_s *packet);
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *rumble);
-void ComplexSockPosition(SOCKSYS_s *sock_sys, nuvec_s *position, i32 sock,
-                         i32 segment, SOCKPOSITION_s *result);
 struct SOCKROT_s;
-void ComplexSockAngles(SOCKROT_s *angles);
 void LightGameObject(LgoObj *object, void *lights);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -2643,13 +2635,13 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       FUN_00424090((char *)object);
       object->p13c4 = 0;
       if (world->sock_sys != 0 && object->b140c_18) {
-        ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
-                            object->sock.index, object->sock.segment,
-                            (SOCKPOSITION_s *)&object->sock);
+        ComplexSockPosition(world->sock_sys, &object->position,
+                            object->sock.sock_index, object->sock.segment,
+                            &object->sock);
         ComplexSockAngles((SOCKROT_s *)object->sock_angles);
       } else {
         object->sock.segment = -1;
-        object->sock.index = -1;
+        object->sock.sock_index = -1;
       }
       if (UgoMustDie(object))
         object->b1414_5 = 1;
@@ -2691,22 +2683,22 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     if (object->previous_sock != 0)
       *object->previous_sock = object->sock;
     if (world->sock_sys != 0 && (object->b1fc_7 || g_unk00aca574 != 0)) {
-      ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
-                          object->sock.index, object->sock.segment,
-                          (SOCKPOSITION_s *)&object->sock);
+      ComplexSockPosition(world->sock_sys, &object->position,
+                          object->sock.sock_index, object->sock.segment,
+                          &object->sock);
       ComplexSockAngles((SOCKROT_s *)object->sock_angles);
     } else {
       object->sock.segment = -1;
-      object->sock.index = -1;
+      object->sock.sock_index = -1;
       if (object->previous_sock != 0) {
         object->previous_sock->segment = -1;
-        object->previous_sock->index = -1;
+        object->previous_sock->sock_index = -1;
       }
     }
     if (object == (UgoObj *)Player[0]) {
-      if (object->sock.index != -1)
+      if (object->sock.sock_index != -1)
         g_unk00942e38 = *(f32 *)(*(u8 **)world->sock_sys +
-                                 object->sock.index * 0x184 + 0x70);
+                                 object->sock.sock_index * 0x184 + 0x70);
       g_unk00942e3c = g_unk00942e38;
       if (g_unk009cb0cc != -1000.0f)
         g_unk00942e38 = g_unk009cb0cc;
@@ -2716,9 +2708,9 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     UpdateLastSafePosition(UGO_GAME(object));
     if (UgoMustDie(object))
       UgoDie(object);
-    if (object->sock.index != -1) {
+    if (object->sock.sock_index != -1) {
       plr_lastpos = object->v8c;
-      if (object->previous_sock != 0 && object->previous_sock->index == -1)
+      if (object->previous_sock != 0 && object->previous_sock->sock_index == -1)
         *object->previous_sock = object->sock;
     } else {
       plr_lastpos = object->position;

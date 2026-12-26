@@ -1,6 +1,7 @@
 // gameapi/unk_005c1280.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
@@ -31,7 +32,6 @@ struct DOOR_s {
   nugspline_s *spline; // 0xa0
 };
 struct nugscn_s;
-struct SOCKSYS;
 struct WORLDINFO_s {
   u8 pad0[0x124];
   i32 area_index; // 0x124
@@ -54,7 +54,6 @@ union PLAYER_POSITION_SOCK {
   i32 sock[14];
   PLAYER_SOCK_START start;
 };
-struct SOCKPOSITION;
 struct Unk00648d80Obj;
 
 // GLOBAL: LEGOBATMAN 0x00ab3710
@@ -105,8 +104,6 @@ DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
 int NuStrCpy(char *dst, const char *src);
 i32 StartDoorPositions(void);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
-void ComplexSockPosition(SOCKSYS *sock_sys, nuvec_s *position, i32 prior_sock,
-                         i32 prior_segment, SOCKPOSITION *result);
 
 // from saga-pc legoapi/players.cpp
 // FUNCTION: LEGOBATMAN 0x005c12a0

@@ -231,6 +231,7 @@ static f32 NuCosApprox(i32 angle);
 
 typedef struct nupad_s nupad_s;
 
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "gamecamera_unk.h"
 #include "gamepads_unk.h"
 
@@ -1479,18 +1480,6 @@ typedef struct TECHNO_s {
   u8 padbc[0xcc - 0xbc];
 } TECHNO;
 
-typedef struct SOCK_s {
-  u8 pad0[0x68];
-  u8 flags; // 0x68
-  u8 pad69[0x6e - 0x69];
-  u16 input_yaw; // 0x6e
-  u8 pad70[0x184 - 0x70];
-} SOCK;
-
-typedef struct SOCKSYS_s {
-  SOCK *sock;
-} SOCKSYS;
-
 extern i32 readpads_always;
 
 i32 ReadPad(i32 port);
@@ -1879,7 +1868,7 @@ u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad) {
   if ((object->flags_low & 0x80) == 0 || object->sock_id == -1) {
     goto camera_relative;
   }
-  if ((((WORLDINFO *)WORLD)->sock_sys->sock[object->sock_id].flags & 0x40) !=
+  if ((((WORLDINFO *)WORLD)->sock_sys->socks[object->sock_id].flags & 0x40) !=
       0) {
     goto socket_relative;
   }
@@ -1888,7 +1877,7 @@ camera_relative:
   return pad->input_angle + GameCam->input_yaw;
 
 socket_relative:
-  return ((WORLDINFO *)WORLD)->sock_sys->sock[object->sock_id].input_yaw +
+  return ((WORLDINFO *)WORLD)->sock_sys->socks[object->sock_id].input_yaw +
          object->yrot + pad->input_angle;
 }
 

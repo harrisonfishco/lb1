@@ -324,6 +324,7 @@ nuvec_s *GetUnk0093616cPtr() { return &g_unk0093616c; }
 void Unk004198d0(void) {}
 
 #include "../gameapi/gamecamera_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include <stdlib.h>
 i32 RotDiff(u16 current, u16 target);
 
@@ -632,16 +633,6 @@ struct Unk41a080Spline {
   u8 pad0[8];
   NUVEC *pts; // 0x08
 };
-struct Unk41a080Socket { // size 0x184
-  u8 pad0[0x14];
-  struct nugspline_s *spline; // 0x14
-  u8 pad18[0x68 - 0x18];
-  u16 flags; // 0x68
-  u8 pad6a[0x184 - 0x6a];
-};
-struct Unk41a080SockSys {
-  Unk41a080Socket *sockets; // 0x00
-};
 struct Unk41a080Splines {
   u8 pad0[8];
   Unk41a080Spline *spline8; // 0x08
@@ -666,7 +657,7 @@ struct Unk41a080World {
   u8 pad0[0x12c];
   Unk41a080Level *level; // 0x12c
   u8 pad130[0x29cc - 0x130];
-  Unk41a080SockSys *sock_sys; // 0x29cc
+  SOCKSYS_s *sock_sys; // 0x29cc
   u8 pad29d0[0x2b08 - 0x29d0];
   Unk41a080Splines *splines; // 0x2b08
 };
@@ -903,15 +894,6 @@ i32 Cheat_PowerUpActive(i32 index);
 void Hint_CancelCurrent(void);
 void FUN_00611d20(NUVEC *position, NUVEC *target);
 void Minicam_Update(void);
-void ComplexSockPosition(Unk41a080SockSys *sock_sys, NUVEC *position,
-                         i32 prior_sock, i32 prior_segment,
-                         SOCKPOSITION *result);
-i32 SockSysCamera(Unk41a080SockSys *sock_sys, NUVEC *fallback_camera_position,
-                  i32 socket_changed, NUVEC *player_camera_positions,
-                  NUVEC *player_positions, i32 player_count,
-                  SOCKPOSITION *camera_socket_position, NUVEC *camera_position,
-                  NUVEC *camera_target, f32 *overlap_blend, f32 *position_seek,
-                  f32 *angle_seek, f32 *camera_shake, f32 *separation_scale);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
@@ -1248,7 +1230,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
             diff = RotDiff(direction, angle);
             push = 0.0f;
             if (cam->sock_position.sock_index == -1 ||
-                (WORLD41A080->sock_sys->sockets[cam->sock_position.sock_index]
+                (WORLD41A080->sock_sys->socks[cam->sock_position.sock_index]
                      .flags &
                  0x1000) == 0) {
               if (abs(diff) > 0x4000) {
@@ -1266,7 +1248,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
           tmp = 0.0f;
           if (count > 0 &&
               (cam->sock_position.sock_index == -1 ||
-               (WORLD41A080->sock_sys->sockets[cam->sock_position.sock_index]
+               (WORLD41A080->sock_sys->socks[cam->sock_position.sock_index]
                     .flags &
                 0x1000) == 0)) {
             tmp = 1.0f - abs(0x4000 - abs(diff)) * (1.0f / 16384.0f);
@@ -1419,13 +1401,12 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
         g_unk00aca880[1] = 1;
         tmp = g_unk00936148;
       }
-      PointAlongSpline(WORLD41A080->sock_sys->sockets->spline, tmp, &target,
+      PointAlongSpline(WORLD41A080->sock_sys->socks->mid, tmp, &target,
                        (u16 *)&angle, 0, 0);
       if (t2 > 1.0f) {
         t2 = 1.0f;
       }
-      PointAlongSpline(WORLD41A080->sock_sys->sockets->spline, t2, &along, 0, 0,
-                       0);
+      PointAlongSpline(WORLD41A080->sock_sys->socks->mid, t2, &along, 0, 0, 0);
       NuVecRotateY(&v8c, &v001, (u16)angle);
       NuVecRotateY(&v8c, &v8c, 0x4000);
       v50.x = v50.z = 0.0f;

@@ -8,6 +8,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -3185,14 +3186,6 @@ struct DynCharSys {
   i16 *playermodelids;    // 0x1c
   DynCharData *char_data; // 0x20
 };
-struct DynSock {
-  u8 pad0[0x32];
-  u8 valid; // 0x32
-  u8 pad33[0x184 - 0x33];
-};
-struct DynSockSys {
-  DynSock *socks;
-};
 struct DynW130 {
   u8 pad0[0x7c];
   u32 flags7c; // 0x7c
@@ -3203,7 +3196,7 @@ struct DynWorld {
   u8 pad134[0x140 - 0x134];
   struct nugscn_s *current_gscn; // 0x140
   u8 pad144[0x29cc - 0x144];
-  DynSockSys *sock_sys; // 0x29cc
+  SOCKSYS_s *sock_sys; // 0x29cc
   u8 pad29d0[0x2af4 - 0x29d0];
   void *rtl_set; // 0x2af4
   u8 pad2af8[0x2bf8 - 0x2af8];
@@ -3286,14 +3279,12 @@ struct DynCreature {
   u8 pad484[0xac];
   u8 lighting_packet; // 0x530
   u8 pad531[0x33f];
-  u8 sock_position; // 0x870
-  i8 sock_index;    // 0x871
-  i16 sock_segment; // 0x872
-  u8 pad874[0x167];
+  SOCKPOSITION_s sock_position; // 0x870
+  u8 pad8a8[0x133];
   u8 character_context; // 0x9db
   u8 pad9dc[0x18];
-  u8 sock_angles; // 0x9f4
-  u8 pad9f5[0x737];
+  SOCKROT_s sock_angles; // 0x9f4
+  u8 pad9f8[0x734];
   u8 *pad112c; // 0x112c
   u8 pad1130[0x168];
   i32 dynamic_light_id; // 0x1298
@@ -3369,10 +3360,6 @@ extern "C++" void AISysGetCharacterPathPos(AISYS_s *system, APIOBJECT_s *object,
 extern "C++" void FUN_0063e260(void *c, void *b, void *a);
 extern "C++" void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
 extern "C++" void ResetRumble(struct RUMBLE_PACKET_RESOURCE *packet);
-extern "C++" void ComplexSockPosition(struct SOCKSYS *sock_sys, NUVEC *position,
-                                      i32 prior_sock, i32 prior_segment,
-                                      struct SOCKPOSITION *result);
-extern "C++" void ComplexSockAngles(struct SOCKROT *angles);
 extern "C++" void AISysCharacterSetPathCnx(AIPACKET_s *packet, NUVEC *position,
                                            AIPATHCNX_s *connection,
                                            i32 direction);
@@ -3536,19 +3523,19 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     ResetRumble((struct RUMBLE_PACKET_RESOURCE *)(object->pad112c + 0x40));
     FUN_0063e260(&object->position, &object->lighting_packet,
                  ((DynWorld *)g_unk00960894)->rtl_set);
-    object->sock_index = -1;
-    object->sock_segment = -1;
+    object->sock_position.sock_index = -1;
+    object->sock_position.segment = -1;
     if (((DynWorld *)g_unk00960894)->sock_sys != NULL) {
       if (Door_NextSock != -1 &&
           ((DynWorld *)g_unk00960894)->sock_sys->socks[Door_NextSock].valid !=
               0) {
         complexsockposition_forcesock = Door_NextSock;
       }
-      ComplexSockPosition(
-          (struct SOCKSYS *)((DynWorld *)g_unk00960894)->sock_sys,
-          &object->position, object->sock_index, object->sock_segment,
-          (struct SOCKPOSITION *)&object->sock_position);
-      ComplexSockAngles((struct SOCKROT *)&object->sock_angles);
+      ComplexSockPosition(((DynWorld *)g_unk00960894)->sock_sys,
+                          &object->position, object->sock_position.sock_index,
+                          object->sock_position.segment,
+                          &object->sock_position);
+      ComplexSockAngles(&object->sock_angles);
     }
     NuVecSinCosScale(&object->facing_direction.x, 1.0f, object->movement_angle);
     object->flags_ef0 &= ~0x400000;
@@ -7281,14 +7268,6 @@ f32 Condition_CutScenePlaying(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-struct SOCK184_s {
-  u8 pad0[0x184];
-};
-
-struct SOCKSYS_s {
-  SOCK184_s *sock; // 0x00
-};
-
 struct SOCK_s;
 SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
 
@@ -7301,23 +7280,23 @@ void *Condition_PlayerInSockInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
 f32 Condition_PlayerInSock(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char *str, void *argument) {
   if (argument != NULL && g_unk00960894->sock_sys != NULL &&
-      &g_unk00960894->sock_sys->sock[player->sock_id] == argument)
+      &g_unk00960894->sock_sys->socks[player->sock_position.sock_index] ==
+          argument)
     return 1.0f;
   return 0.0f;
 }
-
-f32 MidDistanceFromSockStart(struct SOCKSYS_s *sys, u8 *pos);
 
 // FUNCTION: LEGOBATMAN 0x00450300
 f32 Condition_SockDistanceToPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str, void *data) {
   if (packet != NULL && packet->owner != NULL && player != NULL) {
     GameObject_s *obj = packet->owner->obj;
-    if (player->sock_id != -1 && player->sock_id == obj->sock_id)
+    if (player->sock_position.sock_index != -1 &&
+        player->sock_position.sock_index == obj->sock_position.sock_index)
       return MidDistanceFromSockStart(g_unk00960894->sock_sys,
-                                      &player->sock_pos870) -
+                                      &player->sock_position) -
              MidDistanceFromSockStart(g_unk00960894->sock_sys,
-                                      &obj->sock_pos870);
+                                      &obj->sock_position);
   }
   return 0.0f;
 }
@@ -7329,12 +7308,13 @@ f32 Condition_SockDistanceToOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (packet != NULL && packet->owner != NULL && packet->opponent != NULL) {
     GameObject_s *obj = packet->owner->obj;
     GameObject_s *opponent = packet->opponent->obj;
-    if (obj != NULL && opponent != NULL && opponent->sock_id != -1 &&
-        opponent->sock_id == obj->sock_id)
+    if (obj != NULL && opponent != NULL &&
+        opponent->sock_position.sock_index != -1 &&
+        opponent->sock_position.sock_index == obj->sock_position.sock_index)
       return MidDistanceFromSockStart(g_unk00960894->sock_sys,
-                                      &opponent->sock_pos870) -
+                                      &opponent->sock_position) -
              MidDistanceFromSockStart(g_unk00960894->sock_sys,
-                                      &obj->sock_pos870);
+                                      &obj->sock_position);
   }
   return 0.0f;
 }
@@ -7346,11 +7326,15 @@ f32 Condition_SockXDistanceToPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   nuvec_s object_offset;
   if (packet != NULL && packet->owner != NULL && player != NULL) {
     GameObject_s *obj = packet->owner->obj;
-    if (player->sock_id != -1 && player->sock_id == obj->sock_id) {
-      NuVecSub(&player_offset, &player->position, &player->sock_mid);
-      NuVecRotateY(&player_offset, &player_offset, -player->sock_mid_rot_y);
-      NuVecSub(&object_offset, &obj->position, &obj->sock_mid);
-      NuVecRotateY(&object_offset, &object_offset, -obj->sock_mid_rot_y);
+    if (player->sock_position.sock_index != -1 &&
+        player->sock_position.sock_index == obj->sock_position.sock_index) {
+      NuVecSub(&player_offset, &player->position,
+               &player->sock_position.midpoint);
+      NuVecRotateY(&player_offset, &player_offset,
+                   -player->sock_position.midpoint_rotation.y);
+      NuVecSub(&object_offset, &obj->position, &obj->sock_position.midpoint);
+      NuVecRotateY(&object_offset, &object_offset,
+                   -obj->sock_position.midpoint_rotation.y);
       return player_offset.x - object_offset.x;
     }
   }
@@ -7362,7 +7346,7 @@ f32 Condition_PlayerDistanceAlongSock(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                       AIPACKET_s *packet, char *str,
                                       void *data) {
   if (player != NULL)
-    return player->sock_distance;
+    return player->sock_position.distance;
   return 0.0f;
 }
 
@@ -7372,9 +7356,10 @@ f32 Condition_FurthestPlayerDistanceAlongSock(AISYS_s *sys,
                                               AIPACKET_s *packet, char *str,
                                               void *data) {
   if (player != NULL) {
-    if (player2 != NULL && player2->sock_distance > player->sock_distance)
-      return player2->sock_distance;
-    return player->sock_distance;
+    if (player2 != NULL &&
+        player2->sock_position.distance > player->sock_position.distance)
+      return player2->sock_position.distance;
+    return player->sock_position.distance;
   }
   return 0.0f;
 }

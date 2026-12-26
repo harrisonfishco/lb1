@@ -126,7 +126,7 @@
 
     $("#bar").innerHTML = `<u data-w="${D.pct.toFixed(2)}"></u><u data-w="${(100 * B.stub / D.total).toFixed(2)}"></u>`;
     const [gogDone, gogSize] = D.exe.gog;
-    $("#allexe").innerHTML = `<code>LEGOBatman.exe</code> as a whole is ${down(100 * exeDone / exeSize, 1)}% from source (GOG's: ${down(100 * gogDone / gogSize, 1)}%): <a href="#exe">what is left</a>.`;
+    //$("#allexe").innerHTML = `<code>LEGOBatman.exe</code> as a whole is ${down(100 * exeDone / exeSize, 1)}% from source (GOG's: ${down(100 * gogDone / gogSize, 1)}%): <a href="#exe">what is left</a>.`;
 
     const stats = done ? [
       ["m", C.matched, "functions matched", "all of them, byte for byte"],

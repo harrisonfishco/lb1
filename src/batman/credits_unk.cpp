@@ -2,6 +2,7 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nulist.h"
@@ -4379,7 +4380,6 @@ struct MiniKitCollection00647430;
 struct MiniKitWorld;
 struct Owner004316f0;
 struct RtlDirectionEntry;
-struct SOCKSYS;
 struct SockSysBlock;
 struct Sys004316f0;
 struct TWorldView;
@@ -4686,11 +4686,10 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   }
   if (world->sock_sys != 0) {
     if (world->config_count > 0)
-      SockSys_Configure((SOCKSYS *)world->sock_sys, ConfigBuffer, 0,
-                        &world->buf104, &world->bufEnd108, world->scn140);
+      SockSys_Configure(world->sock_sys, ConfigBuffer, 0, &world->buf104,
+                        &world->bufEnd108, world->scn140);
     world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    SockSys_GenerateData((SOCKSYS *)world->sock_sys, &world->buf104,
-                         world->bufEnd108);
+    SockSys_GenerateData(world->sock_sys, &world->buf104, world->bufEnd108);
     if (g_unk00ab39d0 != 0)
       goto abort;
   }

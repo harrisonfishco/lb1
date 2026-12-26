@@ -2,6 +2,7 @@
 // GameObject_s: only fields with evidence; size 0x1648 from the stride of the
 // object array walked in Condition_CharacterTypeExists.
 
+#include "../nu2api/gamelib/sock_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
 struct CABLE_s;
@@ -238,16 +239,13 @@ struct GameObject_s {
   u32 capabilities; // 0x48c, Action_SetCapability
   u32 u490;         // 0x490, ResetPlayerAI: 0
   u8 pad494[0x870 - 0x494];
-  u8 sock_pos870;   // 0x870, ComplexSockPosition out
-  char sock_id;     // 0x871, -1 = none
-  i16 sock_segment; // 0x872
-  u8 pad874[0x878 - 0x874];
-  nuvec_s sock_mid; // 0x878, ComplexSockPosition midpoint
-  u8 pad884[0x896 - 0x884];
-  u16 sock_mid_rot_y; // 0x896
-  u8 pad898[0x89c - 0x898];
-  f32 sock_distance; // 0x89c, distance along the current sock
-  u8 pad8a0[0x950 - 0x8a0];
+  SOCKPOSITION_s sock_position; // 0x870, ComplexSockPosition out
+  nuvec_s contact_position;     // 0x8a8
+  nuvec_s contact_normal;       // 0x8b4
+  i8 contact_material[4];       // 0x8c0
+  i32 contact_platform;         // 0x8c4, TerrainPlatId
+  u8 pad8c8[0x94c - 0x8c8];
+  f32 f94c; // 0x94c
   f32 f950; // 0x950, GameObjectOrigin: terrain origin y for one context
   u8 pad954[0x958 - 0x954];
   nuvec_s v958; // 0x958, GameObjectOrigin: terrain origin for one context
@@ -291,7 +289,7 @@ struct GameObject_s {
   u8 tag_disabled : 1; // 0x9ed bit 1, Action_SetTaggable
   u8 b9ed_hi : 6;
   u8 pad9ee[0x9f4 - 0x9ee];
-  u8 sock_angles[4]; // 0x9f4, ComplexSockAngles out
+  SOCKROT_s sock_angles; // 0x9f4, ComplexSockAngles out
   u8 pad12[0xb38 - 0x9f8];
   unsigned __int64
       carried_item_flags; // 0xb38, PlayerItems_GetAllCarriedItemFlags

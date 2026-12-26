@@ -73,6 +73,7 @@ nusound_filename_info_s *ConfigureMusic(char *file, VARIPTR *bufferStart,
 
 #include "../../batman/worldinfo_unk.h"
 #include "../../gameapi/gamecamera_unk.h"
+#include "../gamelib/socksys_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
@@ -514,20 +515,6 @@ void FUN_005a2500(NUVEC *center, NUVEC *player_a, NUVEC *player_b,
   center->z = (player_b->z - player_a->z) * blend + player_a->z;
 }
 
-struct SndRec {
-  char pad0[0x68];
-  u16 flags;
-  char pad6a[0x184 - 0x6a];
-};
-struct SndBank {
-  SndRec *recs;
-};
-struct SndInst {
-  char pad0[1];
-  i8 slot;
-  char pad2[0x2c - 2];
-  f32 f2c;
-};
 struct NARROWSOCKEXCEPTION {
   const char *level_name; // 0x0
   i16 level_index;        // 0x4
@@ -553,14 +540,15 @@ void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a25c0
-static i32 NarrowSockPositionAllowed(SndBank *system, SndInst *position,
+static i32 NarrowSockPositionAllowed(SOCKSYS_s *system,
+                                     SOCKPOSITION_s *position,
                                      i32 level_index) {
   NARROWSOCKEXCEPTION *exception;
   NARROWSOCKEXCEPTION *list;
-  if (system == 0 || position->slot == -1) {
+  if (system == 0 || position->sock_index == -1) {
     return 0;
   }
-  if ((system->recs[position->slot].flags & 0x800) == 0) {
+  if ((system->socks[position->sock_index].flags & 0x800) == 0) {
     return 0;
   }
   list = NarrowSockException;
@@ -568,11 +556,11 @@ static i32 NarrowSockPositionAllowed(SndBank *system, SndInst *position,
     for (exception = list; exception->level_name != 0; ++exception) {
       if (exception->level_index == -1 ||
           exception->level_index != level_index ||
-          position->slot != exception->sock_index) {
+          position->sock_index != exception->sock_index) {
         continue;
       }
-      if (position->f2c >= exception->start_distance &&
-          position->f2c <= exception->end_distance) {
+      if (position->distance >= exception->start_distance &&
+          position->distance <= exception->end_distance) {
         return 0;
       }
     }
@@ -589,11 +577,11 @@ struct NarrowSockObj {
   u8 pad1fd[0x24c - 0x1fd];
   i8 player_index; // 0x24c
   u8 pad24d[0x870 - 0x24d];
-  SndInst sock_position; // 0x870
+  SOCKPOSITION_s sock_position; // 0x870
 };
 
 // FUNCTION: LEGOBATMAN 0x005a2640
-i32 FUN_005a2640(u8 *obj, SndBank *system, i32 level_index) {
+i32 FUN_005a2640(u8 *obj, SOCKSYS_s *system, i32 level_index) {
   NarrowSockObj *object = (NarrowSockObj *)obj;
   NarrowSockObj *other = 0;
   if ((WORLD->current_level->flags & 0x200000) == 0 && VehicleArea == 0) {
