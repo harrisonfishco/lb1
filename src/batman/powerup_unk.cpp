@@ -29,7 +29,7 @@ extern f32 AreaPickupScale;
 extern struct nuvec_s g_unk009c59e4;
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 extern f32 FRAMETIME;
 extern i32 VehicleArea;
 
@@ -37,13 +37,13 @@ extern i32 VehicleArea;
 void FUN_0048b7b0(char *world, nuvec_s *pos) {
   if (VehicleArea == 0) {
     if (ParticlesPerSecond(10.0f, FRAMETIME) > 0) {
-      AddGameDebris(*(void **)(world + 0x138),
+      AddGameDebris((APIDEBRISSYS_s *)(*(void **)(world + 0x138)),
                     g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], pos);
     }
   }
 }
 
-void ConstantRumble(void *obj, f32 a, f32 b);
+void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 
 extern WORLDINFO_s *WORLD;
 struct Unk48b910Msg {
@@ -202,7 +202,8 @@ void PowerupTimerTick(char *obj) {
       return;
     }
     GameAudio_PlaySfx(0x74, 0, 0, 0);
-    ConstantRumble(obj, (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.5), 0.0f);
+    ConstantRumble((GameObject_s *)obj,
+                   (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.5), 0.0f);
   }
 }
 
@@ -239,7 +240,7 @@ void MiniKit_End(void *);
 void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
                   i32 flags) {
   NewBuzz(**(nupad_s ***)(object + 0x112c), 0.2f, 0);
-  AddGameDebris(WORLD->p138, 0xc, (nuvec_s *)(pickup + 8));
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0xc, (nuvec_s *)(pickup + 8));
   if (WORLD->lev_objs[0xb1].active != 0) {
     nuvec_s target;
     Unk48b910Msg msg;
@@ -665,7 +666,8 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
 
 // FUNCTION: LEGOBATMAN 0x0048c970
 void FUN_0048c970(nuvec_s *pos) {
-  AddGameDebris(*(void **)((char *)WORLD + 0x138), (VehicleArea != 0) + 9, pos);
+  AddGameDebris((APIDEBRISSYS_s *)(*(void **)((char *)WORLD + 0x138)),
+                (VehicleArea != 0) + 9, pos);
   GameAudio_PlaySfx(0x38, pos, 3, 0);
   i32 i = *(i32 *)((char *)WORLD + 0x124);
   if (i == -1 || !(g_unk009c59cc[i * 12 + 0x77df] & 1)) {
@@ -772,7 +774,8 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
       }
     }
   }
-  AddGameDebris(*(void **)((char *)WORLD + 0x138), 0xc, position);
+  AddGameDebris((APIDEBRISSYS_s *)(*(void **)((char *)WORLD + 0x138)), 0xc,
+                position);
   GameAudio_PlaySfx(0x38, position, 3, 0);
 }
 
@@ -1184,7 +1187,7 @@ struct PowerObjView {
   u8 b15c6;
   i8 b15c7;
 };
-i32 AddGameDebrisMom(void *system, i32 type, nuvec_s *position, i32 a,
+i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 a,
                      nuvec_s *b);
 void NewBuzz(nupad_s *pad, f32 duration, i32);
 
@@ -1200,9 +1203,11 @@ void FUN_0048db00(PowerObjView *obj, nuvec_s *pos) {
   }
   if (*(u32 *)(obj->p54 + 4) & 0x2000) {
     NuVecScale(&tmp, &obj->v68, 0.5f);
-    AddGameDebrisMom(*(void **)((char *)WORLD + 0x138), 10, pos, 15, &tmp);
+    AddGameDebrisMom((APIDEBRISSYS_s *)(*(void **)((char *)WORLD + 0x138)), 10,
+                     pos, 15, &tmp);
   } else {
-    AddGameDebris(*(void **)((char *)WORLD + 0x138), 9, pos);
+    AddGameDebris((APIDEBRISSYS_s *)(*(void **)((char *)WORLD + 0x138)), 9,
+                  pos);
   }
   GameAudio_PlaySfx(0x3a, pos, 0, 0);
   NewBuzz(**(void ***)((char *)obj + 0x112c), 0.1f, 0);
@@ -1473,14 +1478,15 @@ struct PupPickupView {
   char position[14];
   unsigned char model_variant;
 };
-void GizmoPickup_CollectCoin(void *world, void *pos, int type, int variant,
-                             void *object, int flags);
+void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *pos, i32 type,
+                             i32 variant, GameObject_s *object, i32 flags);
 
 // FUNCTION: LEGOBATMAN 0x0048e400
 void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
                      int flags) {
-  GizmoPickup_CollectCoin(world, &pickup->position, type, pickup->model_variant,
-                          object, flags);
+  GizmoPickup_CollectCoin((WORLDINFO_s *)world, (nuvec_s *)&pickup->position,
+                          type, pickup->model_variant, (GameObject_s *)object,
+                          flags);
 }
 
 // from saga-pc legogame/gizmopickup.cpp (Pup_CollectRedBrick)
@@ -1535,8 +1541,9 @@ void FUN_0048e510(char *obj) {
     }
     if (p) {
       FUN_00401de8(*(i16 *)(obj + 0x142), buf);
-      GizmoPickup_CollectCoin(WORLD, obj + 0x30, *(u8 *)(buf + 0x25),
-                              *(u8 *)(buf + 0x16), p, 1);
+      GizmoPickup_CollectCoin(WORLD, (nuvec_s *)(obj + 0x30),
+                              *(u8 *)(buf + 0x25), *(u8 *)(buf + 0x16),
+                              (GameObject_s *)p, 1);
     }
   }
 }
@@ -1571,7 +1578,8 @@ struct CoinPartView {
   u32 active; // 0x148
 };
 struct nugscn_s;
-i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
+struct NUGSCN_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
 
 // from saga-pc legogame/gizmopickup.cpp (PartStop_Coin)
 // FUNCTION: LEGOBATMAN 0x0048e620
@@ -1594,9 +1602,10 @@ void FUN_0048e620(CoinPartView *part) {
   pickup->flags = (pickup->flags & 0xfff7) | 0x17;
   pickup->position = part->position;
   pickup->rotation = 0;
-  pickup->room = WORLD->scn140 != 0
-                     ? NuPortalWhichRoom(WORLD->scn140, &pickup->position)
-                     : -1;
+  pickup->room =
+      WORLD->scn140 != 0
+          ? NuPortalWhichRoom((NUGSCN_s *)WORLD->scn140, &pickup->position)
+          : -1;
   pickup->floor = 2000000.0f;
   pickup->timer = 5.0f;
   pickup->shadow_x = 0;

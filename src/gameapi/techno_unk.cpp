@@ -495,7 +495,7 @@ struct GRAPPLEMTL_s {
 extern GRAPPLEMTL_s *GrappleMtls[4];
 
 GRAPPLEMTL_s *NuMtlCreate(i32 count);
-void NuMtlUpdate(GRAPPLEMTL_s *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(GRAPPLEMTL_s *mtl);
 i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 
@@ -892,7 +892,7 @@ void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
       mtl->z_mode = 0;
       mtl->attrib16 = 2;
       mtl->tid = tid;
-      NuMtlUpdate(mtl);
+      NuMtlUpdate((numtl_s *)mtl);
     }
   }
 }
@@ -921,7 +921,7 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
       } else {
         mtl->tid = tid;
         GrappleMtls[i] = mtl;
-        NuMtlUpdate(mtl);
+        NuMtlUpdate((numtl_s *)mtl);
       }
     }
   }
@@ -1186,7 +1186,7 @@ struct nuvtx_tc1_s {
 };
 struct numtl_s;
 struct Unk5a73d0World;
-void FloorTarget_Draw(Unk5a73d0World *world, nuvec_s *position, u16 x_rotation,
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
@@ -1237,14 +1237,14 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
                 u32 xr;
                 u32 zr;
                 FindAnglesZX(&ShadNorm, (u16 *)&xr, (u16 *)&zr);
-                FloorTarget_Draw((Unk5a73d0World *)world, &pos, xr, zr, 1.0f,
+                FloorTarget_Draw((WORLDINFO_s *)world, &pos, xr, zr, 1.0f,
                                  0.333f, -1, -1);
               }
             }
           }
           if ((!g->disabled || g_unk009cabf4 != 0) &&
               (g->has_terrain_platform == 0 || g->b4)) {
-            FloorTarget_Draw((Unk5a73d0World *)world, &g->ground_position,
+            FloorTarget_Draw((WORLDINFO_s *)world, &g->ground_position,
                              g->ground_x_rotation, g->ground_z_rotation, 1.0f,
                              1.0f, -1, -1);
           }
@@ -1466,7 +1466,7 @@ void FUN_005aa370(i32 a, i32 b) {
     if (shadow.y != 2000000.0) {
       shadow.y += 0.005f;
       FindAnglesZX(&ShadNorm, &xr, &zr);
-      FloorTarget_Draw((Unk5a73d0World *)g_unk00960894, &shadow, xr, zr, 1.0f,
+      FloorTarget_Draw((WORLDINFO_s *)g_unk00960894, &shadow, xr, zr, 1.0f,
                        0.333f, -1, -1);
     }
     if (g_unk00a984d0 != 0 && g_unk009631c0 != -1 &&
@@ -2140,7 +2140,9 @@ void Hint_SetComplete(i32 id);
 extern i32 g_unk00960da8;
 extern const f64 g_unk0085ca08;
 extern f32 FRAMETIME;
-u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+struct GameObject_s;
+struct GAMEPAD_s;
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // FUNCTION: LEGOBATMAN 0x005abbd0
@@ -2175,7 +2177,7 @@ static void Unk5abbd0(Unk5abbd0Obj *o) {
       v.z *= sc;
     }
     if (o->p112c->f28 > 0.0f) {
-      u16 ang = GamePad_InputAngle((GameObject_s *)o, o->p112c);
+      u16 ang = GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->p112c);
       f32 s = NuSinApprox(ang) * o->p112c->f28;
       v.x = (s + v.x) * g_unk00851018;
       s = NuSinApprox(ang + 0x4000) * o->p112c->f28;

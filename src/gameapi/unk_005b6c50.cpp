@@ -157,7 +157,7 @@ GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
                                                 i32 count);
 void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
                          struct GAMEANIMSYS_s *anim_sys);
-i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
+i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 void GameAnimSet_Stop(GAMEANIMOBJ *parts);
 void GameAnimSet_JumpToEnd(GAMEANIMOBJ *parts);
 void Unk00604b40(GAMEANIMOBJ *parts);
@@ -319,7 +319,8 @@ void GizObstacles_PostLoad(void *world, void *sys_ptr) {
   GIZOBSTACLE *obstacle = sys->obstacles;
   for (i32 i = 0; i < sys->count; i++, obstacle++) {
     if (obstacle->flags & 0x1000) {
-      obstacle->sbc = GizmoBlowupGetTypeFromNameTableId(world, obstacle->sbc);
+      obstacle->sbc = GizmoBlowupGetTypeFromNameTableId((WORLDINFO_s *)world,
+                                                        obstacle->sbc);
       obstacle->flags &= ~0x1000;
     }
   }

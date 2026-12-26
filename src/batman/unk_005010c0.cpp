@@ -33,9 +33,10 @@ struct Slot005010c0 {
 extern f32 g_unk0095fd2c, g_unk0095fd30, g_unk0095fd34;
 extern Slot005010c0 *g_unk009ce750;
 extern int g_unk009ce754;
-int NuSpecialExistsFn(void *sp);
-void *NuSpecialGetMtx(void *sp);
-nuvec_s *NuSpecialGetPos(void *sp);
+struct nuhspecial_s;
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
 struct World00501100 {
   char pad0[0x140];
@@ -44,7 +45,9 @@ struct World00501100 {
 typedef Slot005010c0 Obj00501100;
 extern i32 g_unk009ce758, g_unk009ce75c;
 extern i32 g_unk0085e0b0;
-int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
+struct nugscn_s;
+struct nuhspecial_s;
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 Obj00501100 *NuDynamicLightAlloc(void);
 // FUNCTION: LEGOBATMAN 0x00500ee0
 static i16 NuASin(f32 sin);
@@ -114,13 +117,14 @@ void Unk_005010f0_s::Set(u8 v) { value = v; }
 // FUNCTION: LEGOBATMAN 0x00501100
 void FUN_00501100(World00501100 *world) {
   memset(&g_unk009ce750, 0, 16);
-  NuSpecialFind(world->scn140, &g_unk009ce754, "Big_T", 0);
-  if (NuSpecialExistsFn(&g_unk009ce754)) {
+  NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&g_unk009ce754,
+                "Big_T", 0);
+  if (NuSpecialExistsFn((nuhspecial_s *)&g_unk009ce754)) {
     g_unk009ce750 = NuDynamicLightAlloc();
     g_unk009ce750->b5 = 1;
     g_unk009ce750->b6 = 0;
     g_unk009ce750->i0 = 2;
-    nuvec_s *pos = NuSpecialGetPos(&g_unk009ce754);
+    nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)&g_unk009ce754);
     Vec4SetP_005010c0(&g_unk009ce750, pos->x, pos->y, pos->z, 1.0f);
     Aim_005010c0(&g_unk009ce750, g_unk0085e09c, g_unk0085e0ac);
     Slot005010c0 *o = g_unk009ce750;
@@ -132,10 +136,11 @@ void FUN_00501100(World00501100 *world) {
 // FUNCTION: LEGOBATMAN 0x00501270
 void FUN_00501270(void) {
   nuvec_s v = *(nuvec_s *)&g_unk0095fd2c;
-  if (NuSpecialExistsFn(&g_unk009ce754)) {
-    NuVecMtxRotate(&v, &v, (numtx_s *)NuSpecialGetMtx(&g_unk009ce754));
+  if (NuSpecialExistsFn((nuhspecial_s *)&g_unk009ce754)) {
+    NuVecMtxRotate(&v, &v,
+                   (numtx_s *)NuSpecialGetMtx((nuhspecial_s *)&g_unk009ce754));
     Vec4Set_005010c0(g_unk009ce750->b, v.x, v.y, v.z, 1.0f);
-    nuvec_s *pos = NuSpecialGetPos(&g_unk009ce754);
+    nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)&g_unk009ce754);
     nuvec_s p;
     p.x = pos->x;
     p.y = pos->y;

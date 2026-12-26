@@ -449,7 +449,7 @@ void FUN_00738160(void *scene, f32 delta);
 void GameAnimSys_Update(GAMEANIMSYS *system);
 void edanimUpdateObjects(f32 elapsed);
 void NuWindUpdateArray(NuWVec **positions);
-void NuFadeObjUpdateArray(FadePos **positions);
+void NuFadeObjUpdateArray(nuvec_s **positions);
 void FUN_0058e6f0(RtlUpdView *view, f32 v);
 void FUN_006391b0(Unk639100Sys *sys);
 void FUN_006374f0(i32 a, i32 b);
@@ -778,7 +778,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     edanimUpdateObjects(FRAMETIME);
     if (Grass_Available != 0) {
       NuWindUpdateArray((NuWVec **)wind_objects);
-      NuFadeObjUpdateArray((FadePos **)wind_objects);
+      NuFadeObjUpdateArray((nuvec_s **)wind_objects);
     }
     FUN_0058e6f0((RtlUpdView *)world->rtl_set, FRAMETIME);
     FUN_006391b0((Unk639100Sys *)world->f2bec);

@@ -43,17 +43,19 @@ struct GAMEMENU_e0 {
 };
 extern GAMEMENU_e0 GameMenu[];
 extern TIMER JoinInTimer;
-void MenuRememberCursor(void *menu);
+struct menu_s;
+void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
-void ResetTimer(TIMER *timer, f32 reset_time);
+struct TIMER_s;
+void ResetTimer(TIMER_s *timer, f32 reset_time);
 
 // FUNCTION: LEGOBATMAN 0x004b6a10
 __declspec(noinline) void EndMissionsMenu() {
   LevLock[3] = 1;
   LevTime[3] = 0.6f;
-  MenuRememberCursor(&GameMenu[g_unk0099e384]);
+  MenuRememberCursor((menu_s *)&GameMenu[g_unk0099e384]);
   MenuReset();
-  ResetTimer(&JoinInTimer, 0.0f);
+  ResetTimer((TIMER_s *)&JoinInTimer, 0.0f);
 }
 
 // from saga-pc legogame/missions.cpp

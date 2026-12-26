@@ -2512,8 +2512,8 @@ i32 NuAtan2D(f32 dx, f32 dy);
 i32 NuAngAdd(i32 a, i32 b);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time);
-i32 AddGameDebrisMom(void *system, i32 type, nuvec_s *position, i32 count,
-                     nuvec_s *momentum);
+i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
+                     i32 count, nuvec_s *momentum);
 
 struct APIDEBRISSYS_s;
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
@@ -2573,8 +2573,8 @@ void GuidedMissile_Move(Unk0045ef10Part *part, f32 time) {
       momentum.x = -part->velocity.x;
       momentum.y = -part->velocity.y;
       momentum.z = -part->velocity.z;
-      AddGameDebrisMom(*(void **)((u8 *)WORLD + 0x138), 5, &position, count,
-                       &momentum);
+      AddGameDebrisMom((APIDEBRISSYS_s *)(*(void **)((u8 *)WORLD + 0x138)), 5,
+                       &position, count, &momentum);
     }
   }
 }
@@ -7305,7 +7305,7 @@ struct CameraCutMtx_s {
   u8 pad0[0x30];
   nuvec_s translation; // 0x30
 };
-nuvec_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetAxes2(void);
 void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 zero, f32 start,
                       f32 end, f32 blend_in, f32 blend_out, i32 follow,
                       i32 zero2, i32 borders);

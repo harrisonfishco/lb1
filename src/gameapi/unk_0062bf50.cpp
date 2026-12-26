@@ -90,7 +90,7 @@ extern SHADOWMTL_s *CharShadowMtl;
 
 SHADOWMTL_s *NuMtlCreate3D(i32 count);
 u16 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
-void NuMtlUpdate(SHADOWMTL_s *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 
 struct Unk_0062c5b0Entry {
   i32 v[3];
@@ -1007,7 +1007,7 @@ void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   CharShadowMtl->tid = NuTexRead("stuff\\gradient", buffer, buffer_end);
   CharShadowMtl->flags270 |= 0x100000;
   CharShadowMtl->flags270 |= 0x4000;
-  NuMtlUpdate(CharShadowMtl);
+  NuMtlUpdate((numtl_s *)CharShadowMtl);
 }
 
 #include "../nu2api/numath/nuvec.h"

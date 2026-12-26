@@ -127,8 +127,8 @@ float NuRandFloat(void);
 u32 NuRandInt(void);
 float NuFmod(float a, float b);
 void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 extra);
-void GetUnk716ae0(Unk512150Vec *out);
-void GameAudio_PlaySfx(i32 sfx, Unk512150Vec *position, i32 flags, i32 volume);
+void GetUnk716ae0(nuvec_s *out);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern void *GameCam;
 // GLOBAL: LEGOBATMAN 0x009c59cc
@@ -168,7 +168,7 @@ void LightFlickerOverlay::Update(f32 dt) {
       f348 = b * (f64)0.1f + (f64)0.1f;
       GameCam_NewShake(GameCam, f348 * 4.0, a * 1.5, 3.0f);
       __declspec(align(16)) Unk512150Vec pos = g_945a70;
-      GetUnk716ae0(&pos);
+      GetUnk716ae0((nuvec_s *)&pos);
       i32 r = NuRandInt();
       f32 cosine = NuSinApprox(r + 0x4000);
       f32 sine = NuSinApprox(r);
@@ -176,7 +176,7 @@ void LightFlickerOverlay::Update(f32 dt) {
       NuVec4Set(&d.x, sine, 0.0f, cosine, 1.0f);
       NuVecScaleInline(&d.x, &d.x, (f64)0.2f / f348);
       NuVecAddInline(&pos.x, &pos.x, &d.x);
-      GameAudio_PlaySfx(0x83, &pos, 0, 0);
+      GameAudio_PlaySfx(0x83, (nuvec_s *)&pos, 0, 0);
     }
   }
   f32 w = (NuSinApprox((i32)(NuFmod(g_9c59cc->f7be4 * 35.0, 360.0f) *

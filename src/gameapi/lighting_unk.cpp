@@ -231,7 +231,7 @@ void SetLights_Specular_RTLDATA(void *a, f32 b);
 struct LvlAmbient4 {
   f32 x, y, z, w;
 };
-i32 NuRndrSetAmbientLightSpecular(const LvlAmbient4 *colour);
+i32 NuRndrSetAmbientLightSpecular(const nuvec4_s *colour);
 
 struct Unk63de30Buf {
   int d[0xbb];
@@ -295,7 +295,7 @@ void SetLevelLights(void *set, f32 scale) {
   ambient.y = LevelLightingAmbient[1] * scale;
   ambient.z = LevelLightingAmbient[2] * scale;
   ambient.w = 128.0f;
-  NuRndrSetAmbientLightSpecular(&ambient);
+  NuRndrSetAmbientLightSpecular((const nuvec4_s *)&ambient);
 }
 
 // GLOBAL: LEGOBATMAN 0x009657e8
@@ -800,9 +800,10 @@ i32 Players_AveragePos(struct nuvec_s *position,
                        struct SOCKPOSITION_s *socket_position);
 extern "C" f32 FUN_00716f20(f32 x);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
-nuvec_s *NuCameraGetAxes(void);
+struct nucamera_s;
+nucamera_s *NuCameraGetAxes(void);
 nuvec_s *NuCameraGetAxes2(void);
-void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, nuvec_s *m);
+void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void Unk_007149e0(Unk63f0f0Block *src);
 
 // GLOBAL: LEGOBATMAN 0x00acb71c
@@ -884,7 +885,7 @@ void FUN_0063f0f0(void) {
     blk.f2 = g_unk00ad755c;
     if (g_unk00ad7556 != 0) {
       NuVecInvMtxRotateTranslate_00692400(&pos, &g_unk00ad7510,
-                                          NuCameraGetAxes2());
+                                          (numtx_s *)NuCameraGetAxes2());
       blk.f3 = pos.z;
     } else {
       blk.f3 = g_unk00ad7560 * 10.0;
@@ -1155,7 +1156,7 @@ struct Shadow73b470View {
 int NuSpecialSetClipping(int enabled, int state);
 void NuSpecialClearShadowLights(void);
 void NuSpecialClearShadowClipTestResults(void);
-void NuRndrBeginScene(i32 flags);
+i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
 
 // FUNCTION: LEGOBATMAN 0x0063faa0
@@ -1512,7 +1513,8 @@ SnakeBody_s *FUN_00641a40(SnakeObject_s *object, i32 segment_count) {
   return NULL;
 }
 
-i32 edppLoadPage(char *path, i32 a, nugscn_s *scene);
+struct NUGSCN_s;
+i32 edppLoadPage(char *path, i8 a, NUGSCN_s *scene);
 void *InitGameDebris(variptr_u *buffer, variptr_u *buffer_end, i32 count,
                      i32 flags, char **debris_name, i32 page);
 
@@ -1796,7 +1798,7 @@ void Particles_Load(WORLDINFO_s *world, char **debris_name, i32 count,
   world->page_pp = -1;
   sprintf(path, "%s.ptl", world->config_file);
   if (NuFileExists(path) != 0) {
-    world->page_pp = edppLoadPage(path, 1, world->scn140);
+    world->page_pp = edppLoadPage(path, 1, (NUGSCN_s *)world->scn140);
   }
 
   world->p138 = InitGameDebris(&world->buf104, &world->bufEnd108, count, flags,

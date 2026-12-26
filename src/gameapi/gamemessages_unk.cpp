@@ -110,7 +110,8 @@ typedef struct AGMSlot {
 struct GAMEMESSAGE_s;
 extern GAMEMESSAGE_s GameMsgs[];
 extern i32 GameMessageIndex;
-int NuSpecialExistsFn(void *sp);
+struct nuhspecial_s;
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005d3210
 void *AddGameMsg(ADDGAMEMSG *message) {
@@ -165,7 +166,7 @@ found:
   slot->text = NULL;
   text_index = 0;
   if (message->special != NULL) {
-    if (!NuSpecialExistsFn(message->special)) {
+    if (!NuSpecialExistsFn((nuhspecial_s *)message->special)) {
       return NULL;
     }
   } else if (message->text != NULL) {
@@ -574,7 +575,7 @@ void DrawGameMessages(void) {
       continue;
     }
 
-    if (NuSpecialExistsFn(&message->special) != 0) {
+    if (NuSpecialExistsFn((nuhspecial_s *)&message->special) != 0) {
       u32 draw_flags = message->flags;
       if ((draw_flags & 0x20000) != 0) {
         DrawPanel3DObjectNoAlpha(position.x, position.y, position.z, scale,
@@ -662,7 +663,7 @@ void AddFancyMessageRGB(char *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
 
 struct GAMECAMERA_s;
 extern GAMECAMERA_s *GameCam;
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
@@ -963,8 +964,8 @@ struct DETWORLD_s {
 struct EXPLOSION;
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
-void AddPartDebris(void *sys, i32 index, nuvec_s *position);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
 extern void (*g_unk00ab08a0)(DETONATOR_s *det);
@@ -986,13 +987,15 @@ void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char) {
       g_unk00ab08a0(det);
     pos = (nuvec_s *)((u8 *)det + 0xc);
     for (i = 0; i < 3; i++) {
-      AddGameDebris(world->debris, (&Detonator->param_c8)[i], pos);
+      AddGameDebris((APIDEBRISSYS_s *)world->debris, (&Detonator->param_c8)[i],
+                    pos);
     }
-    AddPartDebris(world->part_debris, *(i16 *)((u8 *)Detonator + 0xce), pos);
+    AddPartDebris((partdebrissys_s *)world->part_debris,
+                  *(i16 *)((u8 *)Detonator + 0xce), pos);
     NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
     sfx = Detonator->bombs[det->pad28].u26;
     if (sfx >= 0)
-      GameAudio_PlaySfx(sfx, det, 0, 0);
+      GameAudio_PlaySfx(sfx, (nuvec_s *)det, 0, 0);
     GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
     radius = 0.75f;
     if (Detonator->callback != 0)
@@ -1208,10 +1211,11 @@ void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
 extern "C" void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
 extern "C" i32 NewRayCastGetImpactTerrainType(void);
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 flags);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 flags);
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
-void GameAntinode_FindGridPosition(void *world, Unk5d6000Node *node, f32 a,
-                                   f32 b, u8 *c, u8 *d, u8 *e, u8 *f);
+void GameAntinode_FindGridPosition(void *world, nuvec_s *node, f32 a, f32 b,
+                                   u8 *c, u8 *d, u8 *e, u8 *f);
 void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 void *FindNearestGizmoBlowUpRadius(void *world, f32 *pos, f32 radius);
@@ -1260,11 +1264,11 @@ void FUN_005d6000(void *world) {
                d->owner->f126c >= g_unk00960f94)) {
             sfx = Detonator->bombs[d->type].u24;
             if (sfx >= 0)
-              GameAudio_PlaySfx(sfx, d, 0, 0);
+              GameAudio_PlaySfx(sfx, (nuvec_s *)d, 0, 0);
           } else {
             sfx = Detonator->bombs[d->type].u20;
             if (sfx >= 0)
-              GameAudio_PlaySfx(sfx, d, 0, 0);
+              GameAudio_PlaySfx(sfx, (nuvec_s *)d, 0, 0);
           }
           flags = Detonator->bombs[d->type].u08;
           if ((flags & 1) && d->character != 0) {
@@ -1383,8 +1387,8 @@ void FUN_005d6000(void *world) {
             }
           } else {
             if (d->character != 0) {
-              f32 y = GameShadow(d->character, &d->character->p5c,
-                                 g_unk009ca98c, 0);
+              f32 y = GameShadow((GameObject_s *)d->character,
+                                 &d->character->p5c, g_unk009ca98c, 0);
               d->character->p5c.y = y;
               d->pos.y = y;
               d->pos2.x = d->pos2.z = 0.0f;
@@ -1412,13 +1416,13 @@ void FUN_005d6000(void *world) {
             d->node->f10 = d->pos2.y - g_unk0099e280;
             d->node->f14 = d->pos2.y + g_unk0099e280;
             GameAntinode_FindGridPosition(
-                world, d->node, d->node->f0c, d->node->f0c, &d->node->c33,
-                &d->node->c34, &d->node->c35, &d->node->c36);
+                world, (nuvec_s *)d->node, d->node->f0c, d->node->f0c,
+                &d->node->c33, &d->node->c34, &d->node->c35, &d->node->c36);
             if (Detonator->bombs[d->type].u08 & 2) {
               d->node->pos = d->pos2;
               GameAntinode_FindGridPosition(
-                  world, d->node, d->node->f0c, d->node->f0c, &d->node->c33,
-                  &d->node->c34, &d->node->c35, &d->node->c36);
+                  world, (nuvec_s *)d->node, d->node->f0c, d->node->f0c,
+                  &d->node->c33, &d->node->c34, &d->node->c35, &d->node->c36);
             }
           }
         }
@@ -1441,7 +1445,7 @@ struct DetDrawOwner {
 extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
-char NuSpecialDrawAt(void *sp, f32 *m);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x005d6870
 void FUN_005d6870() {
@@ -1456,8 +1460,10 @@ void FUN_005d6870() {
           NuMtxRotateZ((numtx_s *)mtx, *(u16 *)((u8 *)d + 0x2e));
           NuMtxRotateX((numtx_s *)mtx, *(u16 *)((u8 *)d + 0x2a));
           NuMtxTranslate((numtx_s *)mtx, (nuvec_s *)d);
-          NuSpecialDrawAt(&WORLD->specials[(i16)Detonator->bombs[d->pad28].u0a],
-                          mtx);
+          NuSpecialDrawAt(
+              (nuhspecial_s
+                   *)(&WORLD->specials[(i16)Detonator->bombs[d->pad28].u0a]),
+              (numtx_s *)mtx);
           NuMtxPreTranslate((numtx_s *)mtx,
                             (nuvec_s *)&Detonator->bombs[d->pad28].v10);
         }
@@ -1468,11 +1474,12 @@ void FUN_005d6870() {
           u16 l = Detonator->bombs[d->pad28].light;
           if (l != 0xffff) {
             if (WORLD->specials[(i16)l].fe != 0) {
-              u8 c = NuSpecialDrawAt(&WORLD->specials[(i16)l], mtx);
+              u8 c = NuSpecialDrawAt((nuhspecial_s *)(&WORLD->specials[(i16)l]),
+                                     (numtx_s *)mtx);
               ((DetDrawFlags *)&d->flags)->drawn = c;
               i16 sfx = Detonator->bombs[d->pad28].u22;
               if (sfx >= 0)
-                GameAudio_PlaySfx(sfx, d, 0, 0);
+                GameAudio_PlaySfx(sfx, (nuvec_s *)d, 0, 0);
               if (d->owner != 0)
                 ((DetDrawOwner *)d->owner)->flags_130c |= 0x40000;
             }
@@ -1481,7 +1488,8 @@ void FUN_005d6870() {
           u16 l = Detonator->bombs[d->pad28].u0e;
           if (l != 0xffff) {
             if (WORLD->specials[(i16)l].fe != 0) {
-              u8 c = NuSpecialDrawAt(&WORLD->specials[(i16)l], mtx);
+              u8 c = NuSpecialDrawAt((nuhspecial_s *)(&WORLD->specials[(i16)l]),
+                                     (numtx_s *)mtx);
               ((DetDrawFlags *)&d->flags)->drawn = c;
             }
           }
@@ -1986,7 +1994,7 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
     {
       i16 sfx = *(u16 *)((u8 *)Detonator + (det->type << 6) + 0x22);
       if (sfx >= 0)
-        GameAudio_PlaySfx(sfx, det, 0, 0);
+        GameAudio_PlaySfx(sfx, (nuvec_s *)det, 0, 0);
     }
     {
       void (*fn)(void *) =

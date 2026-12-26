@@ -1512,7 +1512,8 @@ struct Unk5ff920Mtl {
 };
 extern Unk5ff920Mtl *g_unk00aca5b0;
 Unk5ff920Mtl *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(Unk5ff920Mtl *mtl);
+struct numtl_s;
+void NuMtlUpdate(numtl_s *mtl);
 i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
 
 // FUNCTION: LEGOBATMAN 0x005ff920
@@ -1536,7 +1537,7 @@ void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
     g_unk00aca5b0->flags40 = (g_unk00aca5b0->flags40 & 0xffffffdf) | 0x10;
     g_unk00aca5b0->flags40 &= 0xfffcffff;
     g_unk00aca5b0->s74 = (i16)id;
-    NuMtlUpdate(g_unk00aca5b0);
+    NuMtlUpdate((numtl_s *)g_unk00aca5b0);
   }
 }
 

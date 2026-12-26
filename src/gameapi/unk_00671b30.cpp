@@ -764,7 +764,8 @@ struct Unk672b80World {
   char *arr5294[1];
 };
 Unk672b80World *WorldInfo_CurrentlyActive(void);
-int NuSpecialExistsFn(void *sp);
+struct nuhspecial_s;
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 struct Unk672b80Entry {
   char pad0[4];
@@ -792,7 +793,7 @@ i32 Unk672b80View::Exists(i32 a, i32 b) {
   }
   char *sp = base + b * 0x24;
   if (p4[a]->b4 != 0) {
-    if (NuSpecialExistsFn(sp + 4) == 0) {
+    if (NuSpecialExistsFn((nuhspecial_s *)(sp + 4)) == 0) {
       return 0;
     }
   } else if (*(i32 *)(sp + 0x14) == 0) {
@@ -1274,7 +1275,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
-                      void *special, i32 rotate_order, f32 alpha);
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha);
 struct GameObject_s;
 char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
                       i32 use_file_name);
@@ -1383,8 +1384,9 @@ void Cls00673610::MenuDrawNames() {
     f32 alpha = (1.0f - f18[pl]) * f28;
     DrawPanel3DObject(
         px, sy2, 1.0f, g_unk00943810, g_unk00943810, g_unk00943810, 0, 0, 0,
-        (void *)(g_unk009631a8 * 0x10 + *(i32 *)(g_unk00960894 + 0x2b04)), 0,
-        alpha);
+        (nuhspecial_s *)((void *)(g_unk009631a8 * 0x10 +
+                                  *(i32 *)(g_unk00960894 + 0x2b04))),
+        0, alpha);
     i32 sel = ((Cls00672ed0 *)this)->Fn(pl);
     if (sel != -1) {
       if (sel != g_unk009631b8) {
@@ -1392,7 +1394,9 @@ void Cls00673610::MenuDrawNames() {
       }
       DrawPanel3DObject(
           px, sy2, 1.0f, g_unk00943810, g_unk00943810, g_unk00943810, 0, 0, 0,
-          (void *)(sel * 0x10 + *(i32 *)(g_unk00960894 + 0x2b04)), 0, alpha);
+          (nuhspecial_s *)((void *)(sel * 0x10 +
+                                    *(i32 *)(g_unk00960894 + 0x2b04))),
+          0, alpha);
     }
     pl++;
   }

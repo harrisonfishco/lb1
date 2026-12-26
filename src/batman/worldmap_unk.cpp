@@ -41,7 +41,8 @@ struct WMMTL_s {
   u16 u74; // 0x74
 };
 
-void NuMtlUpdate(WMMTL_s *mtl);
+struct numtl_s;
+void NuMtlUpdate(numtl_s *mtl);
 void NuGScnRemove(nugscn_s *scene);
 
 // Mac: class VuVec (16-byte aligned).
@@ -519,7 +520,7 @@ void Unk_00518750_s::FUN_00518750(i32 unused) {
 }
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 i32 GetMenuID();
 
 struct Unk_005187e0_s {
@@ -590,10 +591,10 @@ void WorldMap::RenderTrueHeroInfo(f32 dt) {
   if ((i32)loc != i9b4) {
     if (loc != 0) {
       FUN_005c40b0(&pos, loc);
-      GameAudio_PlaySfx(0xbf, &pos, 0, 0);
+      GameAudio_PlaySfx(0xbf, (nuvec_s *)&pos, 0, 0);
     } else if (loc9b0 != 0) {
       FUN_005c40b0(&pos, loc9b0);
-      GameAudio_PlaySfx(0xc0, &pos, 0, 0);
+      GameAudio_PlaySfx(0xc0, (nuvec_s *)&pos, 0, 0);
     }
     i9b4 = (i32)loc;
   }
@@ -785,23 +786,23 @@ void WorldMap::InitializeLevel(WORLDINFO_s *world) {
       mtl998->u74 = HiresTextureManager::m_oSingleton.GetTexture_Internal(
           "stuff/interactivedisplay/worldmap/map_locations/map_location_outer",
           world);
-      NuMtlUpdate(mtl998);
+      NuMtlUpdate((numtl_s *)mtl998);
     }
     if (mtl99c != 0) {
       mtl99c->u74 = HiresTextureManager::m_oSingleton.GetTexture_Internal(
           "stuff/interactivedisplay/worldmap/map_locations/map_location_inner",
           world);
-      NuMtlUpdate(mtl99c);
+      NuMtlUpdate((numtl_s *)mtl99c);
     }
     if (mtl9a0 != 0) {
       mtl9a0->u74 = HiresTextureManager::m_oSingleton.GetTexture_Internal(
           "stuff/interactivedisplay/worldmap/map_icons/rescue_no", world);
-      NuMtlUpdate(mtl9a0);
+      NuMtlUpdate((numtl_s *)mtl9a0);
     }
     if (mtl9a4 != 0) {
       mtl9a4->u74 = HiresTextureManager::m_oSingleton.GetTexture_Internal(
           "stuff/interactivedisplay/worldmap/map_icons/rescue_yes", world);
-      NuMtlUpdate(mtl9a4);
+      NuMtlUpdate((numtl_s *)mtl9a4);
     }
     i32 plane = NuMtlSetCurrentRenderPlane(3);
     scene = NuGScnRead(
@@ -878,19 +879,19 @@ void WorldMap::DumpLevel(WORLDINFO_s *world) {
       mtl994 = 0;
     if (mtl998 != 0) {
       mtl998->u74 = 0;
-      NuMtlUpdate(mtl998);
+      NuMtlUpdate((numtl_s *)mtl998);
     }
     if (mtl99c != 0) {
       mtl99c->u74 = 0;
-      NuMtlUpdate(mtl99c);
+      NuMtlUpdate((numtl_s *)mtl99c);
     }
     if (mtl9a0 != 0) {
       mtl9a0->u74 = 0;
-      NuMtlUpdate(mtl9a0);
+      NuMtlUpdate((numtl_s *)mtl9a0);
     }
     if (mtl9a4 != 0) {
       mtl9a4->u74 = 0;
-      NuMtlUpdate(mtl9a4);
+      NuMtlUpdate((numtl_s *)mtl9a4);
     }
     if (scene != 0) {
       NuGScnRemove(scene);
@@ -1300,7 +1301,7 @@ void WorldMap::Update(f32 dt) {
       if (IsInteractiveMode() != 0 && beacons[j].f4 == 0.0f) {
         VuVec pos;
         FUN_005c40b0(&pos, beacons[j].location);
-        GameAudio_PlaySfx(0xc1, &pos, 0, 0);
+        GameAudio_PlaySfx(0xc1, (nuvec_s *)&pos, 0, 0);
       }
     }
   }

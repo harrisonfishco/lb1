@@ -5091,7 +5091,8 @@ struct AILOCATOR {
   nuvec_s position;
 };
 
-i16 NuPortalWhichRoom(nugscn_s *, nuvec_s *);
+struct NUGSCN_s;
+i16 NuPortalWhichRoom(NUGSCN_s *, nuvec_s *);
 i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x0044caf0
@@ -5125,8 +5126,8 @@ AILOCATOR *LocalGetRandomLocator(AILOCATOR **locators, i32 count,
       if (clip_radius > 0.0f) {
         if (NuCameraClipTestSphere(&locators[i]->position, clip_radius,
                                    &numtx_identity) == 0) {
-          const i16 room =
-              NuPortalWhichRoom(g_unk00960894->scn140, &locators[i]->position);
+          const i16 room = NuPortalWhichRoom((NUGSCN_s *)g_unk00960894->scn140,
+                                             &locators[i]->position);
           valid = 0;
           if (room >= 0 && g_unk00960894->p2ad8[room] == 0) {
             valid = 1;

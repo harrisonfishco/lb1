@@ -574,7 +574,8 @@ extern f32 g_unk00a97d70;
 extern i32 g_unk009c90a4;
 extern i32 g_unk009cac58;
 void MenuReset(void);
-void ResetTimer(TIMER *timer, f32 reset_time);
+struct TIMER_s;
+void ResetTimer(TIMER_s *timer, f32 reset_time);
 i32 StartDoorPositions(void);
 void NewGameMode();
 
@@ -690,7 +691,7 @@ static void FUN_00493470(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x004935c0
 void FUN_004935c0() {
   MenuReset();
-  ResetTimer(&JoinInTimer, 0.0f);
+  ResetTimer((TIMER_s *)&JoinInTimer, 0.0f);
   NuStrCpy(Door_ExitName, g_unk00acaff8);
   StartDoorPositions();
   NewGameMode();

@@ -2975,7 +2975,7 @@ extern f32 g_unkadf700;
 extern f32 g_unkadf704;
 // GLOBAL: LEGOBATMAN 0x00adf708
 extern f32 g_unkadf708;
-i32 FUN_00703d20(void *obj, void *v, void *out, void *axes);
+i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 
 // FUNCTION: LEGOBATMAN 0x0058df00
 i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
@@ -3004,7 +3004,7 @@ i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
     }
   }
   if (obj != 0) {
-    hit = FUN_00703d20(obj, v, out, axes);
+    hit = FUN_00703d20(obj, (nuvec_s *)v, out, axes);
     if (hit != 0) {
       for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {

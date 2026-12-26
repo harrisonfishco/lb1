@@ -1001,7 +1001,7 @@ extern f32 g_unk008510f4;
 extern f32 g_unk00851120;
 void SelectOpponent(void *obj, f32 range, f32 extra_radius, i32 mode,
                     i32 gizmo_first, void *ctx, u32 flags);
-void SetWeaponOut(void *object);
+void SetWeaponOut(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x005d0bf0
 void FUN_005d0bf0(char *obj, f32 x, f32 y) {
@@ -1055,7 +1055,7 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
   }
   SelectOpponent(obj, g_unk00851120, 1.0f, 2, 0, obj + 0x9a8, mode);
   if (*(u8 *)(*(char **)(obj + 0x54) + 4) & 8) {
-    SetWeaponOut(obj);
+    SetWeaponOut((GameObject_s *)obj);
   }
 }
 

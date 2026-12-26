@@ -204,8 +204,10 @@ NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 void NuFParDestroy(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
 void *GameBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void EvalAnim(nuhspecial_s *special, f32 frame, TMtx *m, i32 flag);
-u16 NuPortalWhichRoom(nugscn_s *scene, f32 *pos);
+void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
+struct NUGSCN_s;
+struct nuvec_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
 extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
 
 // FUNCTION: LEGOBATMAN 0x00659110
@@ -274,13 +276,14 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
       for (frame = 0; frame < 256; ++frame) {
         EvalAnim(&animation->special,
                  (f32)((f32)frame * *(f32 *)((char *)animation + 0x20) + 1.0),
-                 &matrix, 1);
+                 (numtx_s *)&matrix, 1);
         {
           f32 yo = animation->y_offset;
           matrix.m[3][1] = yo + matrix.m[3][1];
         }
         *((i8 *)animation + 0x38 + frame) = -1;
-        room = NuPortalWhichRoom(world->current_gscn, &matrix.m[3][0]);
+        room = NuPortalWhichRoom((NUGSCN_s *)world->current_gscn,
+                                 (nuvec_s *)&matrix.m[3][0]);
         if ((int)(unsigned int)(i16)room < 64) {
           if ((i16)room >= 0) {
             *((i8 *)animation + 0x38 + frame) = (i8)room;
@@ -484,7 +487,8 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
 
         if (animation_rooms == 0xffffffff ||
             (visible_rooms & animation_rooms) != 0) {
-          EvalAnim(&instance->anim->special, instance->frame, &matrix, 1);
+          EvalAnim(&instance->anim->special, instance->frame,
+                   (numtx_s *)&matrix, 1);
           matrix.m[3][1] += instance->anim->y_offset;
           NuSpecialDrawAt((nuhspecial_s *)((char *)sys + 0x5000) +
                               instance->vehicle_index,
@@ -501,7 +505,7 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
     while (instance != NULL) {
       TrafficDrawAnim *animation = instance->anim;
       if (animation->disabled == 0) {
-        EvalAnim(&animation->special, instance->frame, &matrix, 1);
+        EvalAnim(&animation->special, instance->frame, (numtx_s *)&matrix, 1);
         matrix.m[3][1] += instance->anim->y_offset;
         NuSpecialDrawAt((nuhspecial_s *)((char *)sys + 0x5000) +
                             instance->vehicle_index,

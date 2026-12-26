@@ -42,7 +42,7 @@ extern "C" i32 EShadowInfo(void);
 void KillPart(PART_s *part, i32 unk);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PartImpact_Brick(PART_s *part);
-void AddGameDebris(void *page, i32 id, nuvec_s *pos);
+i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
 
 // GLOBAL: LEGOBATMAN 0x00aca1e4
 extern f32 brickimpactwait;
@@ -102,7 +102,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
       trail.x = part->impact_position.x - part->impact_normal.x * part->radius;
       trail.y = part->impact_position.y - part->impact_normal.y * part->radius;
       trail.z = part->impact_position.z - part->impact_normal.z * part->radius;
-      AddGameDebris(g_unk00960894->p138, 0, &trail);
+      AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0, &trail);
     }
   }
 }
@@ -201,7 +201,9 @@ struct TdPad {
 extern u8 *CInfo;
 extern i32 DAT_00965618;
 extern nuvec_s v001;
-u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+struct GameObject_s;
+struct GAMEPAD_s;
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 
 struct CHEAT_s;
@@ -746,8 +748,9 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   nuvec_s forward;
   nuvec_s delta;
   if (TAT(object, 0x112c, TdPad *)->f28 > 0.0f) {
-    NuVecRotateY(&forward, &v001,
-                 GamePad_InputAngle(object, TAT(object, 0x112c, void *)));
+    NuVecRotateY(
+        &forward, &v001,
+        GamePad_InputAngle(object, (GAMEPAD_s *)TAT(object, 0x112c, void *)));
   }
   f32 best_dist = 100000000.0f;
   GameObject_s *best = NULL;

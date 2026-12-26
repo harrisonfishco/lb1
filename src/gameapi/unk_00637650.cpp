@@ -363,8 +363,11 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
                            i32 spline_mode, i32 creature_set,
                            PLAYERITEMTYPE_s *item);
 i32 KillGameObject(GameObject_s *object, i32 reason, i32 a);
+struct GameObject_s;
+struct nuvec_s;
+struct AIPATHINFO_s;
 void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
-                     AIPATHINFO *path_info, i32 set_on_surface);
+                     AIPATHINFO_s *path_info, i32 set_on_surface);
 void InitPlayerAI(char *object);
 void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle,
                         i32 blend_camera, i32 immediate);
@@ -421,9 +424,9 @@ void FUN_00637e50(i32 restore_progress) {
         takeover[i].object->flags1fc |= 0x1000;
         takeover[i].object->flags1fc |= 1;
         takeover[i].object->b3ce = 2;
-        SnapCreaturePos(takeover[i].object, &controller->position,
-                        controller->u246,
-                        (AIPATHINFO *)((char *)controller + 0x3e8), 1);
+        SnapCreaturePos(
+            takeover[i].object, &controller->position, controller->u246,
+            (AIPATHINFO_s *)((AIPATHINFO *)((char *)controller + 0x3e8)), 1);
         InitPlayerAI((char *)controller);
         TakeOverGameObject(controller, takeover[i].object, 0, 1);
       }
@@ -586,7 +589,7 @@ struct Unk00638420Inner {
   f32 fc8;
 };
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
-void PlayGruntSfx(void *object);
+void PlayGruntSfx(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x00638420
 void FUN_00638420(char *obj, char *target) {
@@ -606,7 +609,7 @@ void FUN_00638420(char *obj, char *target) {
        0x20000000) &&
       g_unk00960530 != -1 && *(i8 *)(target + 0x9db) == g_unk00960530) {
     h += g_unk0096549c;
-    PlayGruntSfx(target);
+    PlayGruntSfx((GameObject_s *)target);
   }
   h -= *(f32 *)(obj + 0x1a0);
   h += 0.1f;
@@ -668,7 +671,7 @@ i32 FUN_00638620(char *obj, char *player) {
 extern f32 FRAMETIME;
 extern i32 g_unk00960e4c;
 extern char *Player[];
-void ReleaseTakeOver(char *obj, i32 a);
+void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void Hint_SetComplete(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x006386f0
@@ -691,7 +694,7 @@ void FUN_006386f0(char *obj, i32 flag) {
         playing) {
       i32 idx = *(i8 *)(obj + 0x24c);
       *(u32 *)(obj + 0x9e4) |= 0x40;
-      ReleaseTakeOver(obj, 1);
+      ReleaseTakeOver((GameObject_s *)obj, 1);
       if (idx != -1) {
         char *pl = Player[idx];
         if (pl != 0 && g_unk0096049c != -1 &&

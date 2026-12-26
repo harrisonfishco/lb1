@@ -1049,14 +1049,14 @@ extern void *vehicle_scene;
 extern void *area_scene;
 extern void *big_icon_scene;
 void FreeTorpedoPacket(void **packet);
-void RemoveGameObject(char *object, i32 unused);
+void RemoveGameObject(GameObject_s *object, i32 unused);
 i32 Customiser_GetUnk00acacf4(void);
 void CustomiserFlushMaterials(i32 a);
 void FUN_00612c20(struct CustOwner00612c20 *owner);
 void APIDumpCharacterModels(i32 mode);
 void IconScenes_Dump();
 void CharScenes_AreaDump();
-void NuGScnRemove(void *scene);
+void NuGScnRemove(nugscn_s *scene);
 void Particles_DumpAreaPage();
 
 struct Obj4a9b20 {
@@ -1782,7 +1782,7 @@ void FUN_004a9b20() {
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
     if (g_unk00ab364c_arr[i].f1fc & 1) {
       FreeTorpedoPacket(&g_unk00ab364c_arr[i].f114c);
-      RemoveGameObject((char *)&g_unk00ab364c_arr[i], 1);
+      RemoveGameObject((GameObject_s *)((char *)&g_unk00ab364c_arr[i]), 1);
     }
   }
   if (g_unk009629c4 == -1 || g_unk009629c4 != g_unk00aca34c) {
@@ -1796,15 +1796,15 @@ void FUN_004a9b20() {
     IconScenes_Dump();
     CharScenes_AreaDump();
     if (big_icon_scene) {
-      NuGScnRemove(big_icon_scene);
+      NuGScnRemove((nugscn_s *)big_icon_scene);
     }
     big_icon_scene = 0;
     if (area_scene) {
-      NuGScnRemove(area_scene);
+      NuGScnRemove((nugscn_s *)area_scene);
     }
     area_scene = 0;
     if (vehicle_scene) {
-      NuGScnRemove(vehicle_scene);
+      NuGScnRemove((nugscn_s *)vehicle_scene);
     }
     vehicle_scene = 0;
     Particles_DumpAreaPage();
@@ -3515,7 +3515,8 @@ extern f32 g_unk00ac9fe8;
 extern i32 g_unk00ac9fec, g_unk009c6234, g_unk009c6238, g_unk00aca8c8;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void SuperCounters_Reset(i32 area);
-void ResetTimer(TIMER *timer, f32 reset_time);
+struct TIMER_s;
+void ResetTimer(TIMER_s *timer, f32 reset_time);
 void NewAreaMusicChanges(void);
 void ClearTakeOverObjectSys(void);
 void Door_Reset(void);
@@ -3552,7 +3553,7 @@ void FUN_004abda0(void) {
       q++;
     } while ((i32)p < (i32)&g_unk00ab3660[8]);
   }
-  ResetTimer(&g_unk00a96040, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a96040, 0.0f);
   memcpy(g_unk009c59e0, g_unk009c59cc, 0x7e18);
   NewAreaMusicChanges();
   g_unk009cb090 = 0.0f;
@@ -3560,7 +3561,7 @@ void FUN_004abda0(void) {
   g_unk00ab0878 = g_unk00ab0840;
   g_unk00ab087c = g_unk00ab0844;
   g_unk00ab0870 = 0;
-  ResetTimer(&g_unk00a95fd0, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a95fd0, 0.0f);
   g_unk00acaff8 = 0;
   Door_Reset();
   g_unk00ac9fe8 = 0.0f;
@@ -3767,7 +3768,7 @@ i32 FUN_00535bf0(void);
 i32 Unk_00522300(u32 excluded, u8 kinds, i32 *kind, i32 *value,
                  i32 skip_active);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void UpdateTimer(TIMER *timer);
+void UpdateTimer(TIMER_s *timer);
 void legoSetMusicVolume(float v);
 void BackDrop_Update(f32 dt);
 void BackDrop_UpdateColours(i32 instant);
@@ -3851,7 +3852,7 @@ void FUN_004ac000(void) {
   g_unk009ca998 = 0;
   g_unk009ca994 = 0;
   g_unk009ca224 = 0;
-  ResetTimer((TIMER *)&g_unk00a96020, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a96020, 0.0f);
   if (!(g_unk009629c4 != -1 && g_unk009629c4 != g_unk00aca34c &&
         (g_unk00aca554_ad[g_unk009629c4].flags & 2) == 0 &&
         g_unk009cae34 == 0 &&
@@ -4104,7 +4105,7 @@ void FUN_004ac000(void) {
         g_unk009cd0d8 += g_unk00a95fe0;
       }
     }
-    UpdateTimer((TIMER *)&g_unk00a95ff0);
+    UpdateTimer((TIMER_s *)&g_unk00a95ff0);
     *(f32 *)(g_unk009c59cc + 0x7be4) =
         *(f32 *)(g_unk009c59cc + 0x7be4) + g_unk00a95fe0;
     g_unk009ca1b8 += g_unk00a95fe0;
@@ -4478,7 +4479,7 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end);
 void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
                             variptr_u *buf, variptr_u *buf_end);
 void *NuQFntLoadPtr(char *name, char *tex_name, i32 unused, i32 unused2,
-                    u32 *cursor, u32 *limit);
+                    variptr_u *cursor, variptr_u *limit);
 void LoadTerrainFile(WORLDINFO *world);
 void LoadGrassFile(WORLDINFO *world);
 void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
@@ -4693,9 +4694,9 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   }
   if ((world->current_level->flags & 0x400) != 0 ||
       world->current_level == g_unk00aca8c0)
-    WF(0x53ac, void *) =
-        NuQFntLoadPtr("stuff\\text\\font2", "stuff\\text\\font2", 4, 1,
-                      (u32 *)&world->buf104, (u32 *)&world->bufEnd108);
+    WF(0x53ac, void *) = NuQFntLoadPtr(
+        "stuff\\text\\font2", "stuff\\text\\font2", 4, 1,
+        (variptr_u *)&world->buf104, (variptr_u *)&world->bufEnd108);
   if (world->current_level == g_unk00aca8a8) {
     Credits_TitlePath_004a6f40(path);
     NuStrCat(path, ".gsc");

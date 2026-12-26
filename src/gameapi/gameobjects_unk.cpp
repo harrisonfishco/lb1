@@ -264,7 +264,8 @@ void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
 
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 f32 NuAnimEndFrameOld(void *animation);
-void NuPortalSetActive(nugscn_s *scene, i32 portal_id, i32 active);
+struct NUGSCN_s;
+void NuPortalSetActive(NUGSCN_s *scene, i32 portal_id, i32 active);
 
 // FUNCTION: LEGOBATMAN 0x005c8b60
 void PortalDoors_Update(WORLDINFO_s *world) {
@@ -286,11 +287,11 @@ void PortalDoors_Update(WORLDINFO_s *world) {
       closed = !(anim->ltime > 1.0f);
     if (!closed) {
       if (!(flags & 2)) {
-        NuPortalSetActive(world->scn140, door->portal_id, 1);
+        NuPortalSetActive((NUGSCN_s *)world->scn140, door->portal_id, 1);
         door->flags = (door->flags & ~4) | 2;
       }
     } else if ((flags & 2) || !(flags & 4)) {
-      NuPortalSetActive(world->scn140, door->portal_id, 0);
+      NuPortalSetActive((NUGSCN_s *)world->scn140, door->portal_id, 0);
       door->flags = (door->flags & ~2) | 4;
     }
   }

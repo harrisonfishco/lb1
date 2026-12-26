@@ -863,7 +863,7 @@ f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 f32 AnimListFrame(void *model, i32 anim, i32 frame);
 void ResetAnimPacket(void *packet, i32 animation);
 void NewBuzzFrames(i32 *pad, i32 frames, i32 unused);
-void PlayGruntSfx(void *obj);
+void PlayGruntSfx(GameObject_s *obj);
 
 // GLOBAL: LEGOBATMAN 0x009618f4
 extern i16 g_unk009618f4;
@@ -929,7 +929,7 @@ done:
   *(u16 *)((char *)obj + 0x246) = obj->f5a;
   obj->f58 = obj->f5a;
   NewBuzzFrames(obj->pad112c->pad, 2, 0);
-  PlayGruntSfx(obj);
+  PlayGruntSfx((GameObject_s *)obj);
   return 0;
 }
 
@@ -953,19 +953,21 @@ extern u32 g_unk00aca1f0;
 extern u32 g_unk009623b4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-void GameObjectSetCanUse(void *obj, void *user, u8 a, u8 b, f32 time);
+void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 void FUN_005cf760(void *obj, i32 a, i32 b);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 f32 AnimSpeedZ(void *model, i32 anim);
-u16 GamePad_InputAngle(void *obj, void *pad);
+struct GameObject_s;
+struct GAMEPAD_s;
+u16 GamePad_InputAngle(GameObject_s *obj, GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 a, u16 b);
 extern "C" f32 NuFsqrt(f32 f);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 void GameCam_Blend(Unk5e0970Cam *camera, f32 duration, f32 curve, i32 mode);
-void ObjHitObj(i32 a, void *obj, i32 b, i32 c, i32 d, i32 e);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 
 struct Unk5e1490Type {
   char pad0[0xb8];
@@ -1095,7 +1097,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
   ground = is_player ? obj->ground : 0;
   if (obj->context == g_unk0096048c) {
     if (is_player) {
-      GameObjectSetCanUse(obj, 0, 6, 0, 1.0f);
+      GameObjectSetCanUse((GameObject_s *)obj, 0, 6, 0, 1.0f);
     }
     ledge = obj->ledge;
     f32 magnitude = obj->pad->magnitude;
@@ -1153,7 +1155,8 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
     f32 push;
     f32 speed;
     if (magnitude > 0.0f && !obj->grabbing) {
-      u16 input = GamePad_InputAngle(obj, obj->pad);
+      u16 input =
+          GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->pad);
       angle = obj->angle + 0x4000;
       push = PushingTowardsAngle(input, angle);
     } else {
@@ -1237,7 +1240,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
           }
         } else {
           Ledge_Drop(obj);
-          ObjHitObj(0, obj, 1, 0, 0, 1);
+          ObjHitObj(0, (GameObject_s *)obj, 1, 0, 0, 1);
         }
       } else {
         obj->anim = g_unk009618fc;

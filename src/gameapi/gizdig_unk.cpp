@@ -243,7 +243,7 @@ GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
                                                 i32 count);
 void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
                          struct GAMEANIMSYS_s *anim_sys);
-i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
+i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -378,7 +378,8 @@ void GizDigs_PostLoad(void *world, void *sys_ptr) {
   GIZDIG_s *dig = sys->digs;
   for (i32 i = 0; i < sys->count; i++, dig++) {
     if (dig->flags & 0x800) {
-      dig->s7c = GizmoBlowupGetTypeFromNameTableId(world, dig->s7c);
+      dig->s7c =
+          GizmoBlowupGetTypeFromNameTableId((WORLDINFO_s *)world, dig->s7c);
       dig->flags &= ~0x800;
     }
   }
@@ -1332,8 +1333,12 @@ extern i32 g_unk009622f4;
 extern i16 g_unk00961948;
 struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
-void AddPartDebris(void *sys, i32 index, nuvec_s *position);
+struct APIDEBRISSYS_s;
+struct nuvec_s;
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+struct partdebrissys_s;
+struct nuvec_s;
+void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
@@ -1362,10 +1367,13 @@ static void FUN_0063c990(Unk63ca10Obj *o, i32 debris, i32 part) {
   NuVecRotateY(&v, &g_unk00965710, o->angle);
   NuVecAdd(&v, &v, &o->pos19c);
   if (debris != -1) {
-    AddGameDebris(((Unk63c990World *)g_unk00960894)->debris, debris, &v);
+    AddGameDebris((APIDEBRISSYS_s *)(((Unk63c990World *)g_unk00960894)->debris),
+                  debris, &v);
   }
   if (part != -1) {
-    AddPartDebris(((Unk63c990World *)g_unk00960894)->part_debris, part, &v);
+    AddPartDebris(
+        (partdebrissys_s *)(((Unk63c990World *)g_unk00960894)->part_debris),
+        part, &v);
   }
 }
 

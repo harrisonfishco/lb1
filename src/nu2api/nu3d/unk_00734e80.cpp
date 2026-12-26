@@ -754,7 +754,7 @@ typedef struct PortalScene {
   i32 portal_instance_count; // 0xf4
   char *spheres;             // 0xf8
 } PortalScene;
-void NuRndrSphere(void *center, f32 radius, u32 colour, f32 a);
+void NuRndrSphere(nuvec_s *center, f32 radius, i32 colour, f32 a);
 
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecScale(NUVEC *out, NUVEC *v, float s);
@@ -919,7 +919,7 @@ static void drawPartialPortal(NUPORTAL *portal, NUGSCNROOM *room,
 static void drawSceneSphere(PortalScene *scene, i32 sphere_index) {
   if (sphere_index != -1 && sphere_index < scene->sphere_count) {
     char *sphere = scene->spheres + sphere_index * 16;
-    NuRndrSphere(sphere, *(f32 *)(sphere + 0xc), 0x400000, 1.0f);
+    NuRndrSphere((nuvec_s *)sphere, *(f32 *)(sphere + 0xc), 0x400000, 1.0f);
   }
 }
 
@@ -1191,7 +1191,9 @@ extern "C" void Initialise_PS(void *state);
 struct SAIV_SCN;
 void SetAllInstancesVisible(SAIV_SCN *scene);
 void SetAllInstancesHidden(SAIV_SCN *scene);
-i16 NuPortalWhichRoom(PortalScene *scene, NUVEC *position);
+struct NUGSCN_s;
+struct nuvec_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00731560
 i32 NuPortalVisibility(PortalScene *scene) {
@@ -1220,7 +1222,8 @@ i32 NuPortalVisibility(PortalScene *scene) {
   NuPortalLocalView = global_camera.mtx;
   NuPortalWorldCamera = *(NUVEC *)&global_camera.mtx.m30;
   near_clip = global_camera.near_clip;
-  camera_room = NuPortalCameraRoom = NuPortalWhichRoom(scene, camera_position);
+  camera_room = NuPortalCameraRoom =
+      NuPortalWhichRoom((NUGSCN_s *)scene, camera_position);
   scene->camera_room = camera_room;
   if (camera_room == -1) {
     return 0;
@@ -3092,7 +3095,8 @@ extern i32 PCPortalsEnabled;
 extern NUVEC g_unk029f3d50;
 extern f32 g_unk029f3d54;
 extern f32 g_unk029f3d58;
-i32 NuCameraClipTestExtentsAxisAligned(NUVEC4 *min, NUVEC4 *max, f32 far_clip);
+i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *min, nuvec_s *max,
+                                       f32 far_clip);
 f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end);
 struct Unk0072bd40Obj;
 void FUN_0072bd40(Unk0072bd40Obj *obj);
@@ -3168,8 +3172,8 @@ static void FUN_007338b0(ClipScene7338b0 *scene,
         far_clip = scene->fade_ranges[instance_index * 2 + 1];
       }
       i32 result = NuCameraClipTestExtentsAxisAligned(
-          &scene->clip_bounds[instance_index * 2],
-          &scene->clip_bounds[instance_index * 2 + 1], far_clip);
+          (nuvec_s *)(&scene->clip_bounds[instance_index * 2]),
+          (nuvec_s *)(&scene->clip_bounds[instance_index * 2 + 1]), far_clip);
       if (result != 0) {
         if (scene->alpha_values != NULL) {
           scene->alpha_values[clip_index] = 1.0f;
@@ -4236,7 +4240,7 @@ extern u32 g_unk009a1a7c;
 extern u32 g_unk009696a0[4];
 extern u32 g_unk00b109c0[4];
 extern f32 g_unk008510a4;
-void FUN_006e7280(void *dst, void *mtx);
+void FUN_006e7280(numtx_s *dst, numtx_s *mtx);
 void PostShadowSelectHandlers(i32 mode);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
@@ -4408,7 +4412,7 @@ void FUN_00737410(ShadowSet00737410 *set) {
     return;
   }
 go:
-  FUN_006e7280(set->mtx, &axis);
+  FUN_006e7280((numtx_s *)set->mtx, (numtx_s *)&axis);
   PostShadowSelectHandlers(1);
   for (i32 i = 0; i < 2; i++) {
     if (set->lists[i]->last != set->lists[i]->first) {
@@ -5776,8 +5780,8 @@ extern f32 g_unk009a2338;
 // GLOBAL: LEGOBATMAN 0x009a233c
 extern f32 g_unk009a233c;
 
-void NuVec4MtxTransform(ClipV4 *out, const NUVEC *v, const NUMTX *m);
-void NuVec4Mtx4Transform(ClipV4 *out, const ClipV4 *v, const NUMTX *m);
+void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
+void NuVec4Mtx4Transform(nuvec4_s *out, const nuvec4_s *v, const numtx_s *m);
 void FUN_00688a70(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f);
 int FUN_00716930(nuvec_s *pts, int count, numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x009a2340
@@ -5956,7 +5960,8 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     mx.Set(-3.4028234663852886e+38f);
     for (i32 k = 0; k != 8; k++) {
       ClipV4 p;
-      NuVec4Mtx4Transform(&p, &corner[k], &viewproj);
+      NuVec4Mtx4Transform((nuvec4_s *)&p, (const nuvec4_s *)&corner[k],
+                          &viewproj);
       if (p.w < 0.0f) {
         mx.w = -1.0f;
         break;
@@ -6017,7 +6022,8 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     corner2[7].w = 1.0f;
     for (i32 k = 0; k != 8; k++) {
       ClipV4 p;
-      NuVec4Mtx4Transform(&p, &corner2[k], &viewproj);
+      NuVec4Mtx4Transform((nuvec4_s *)&p, (const nuvec4_s *)&corner2[k],
+                          &viewproj);
       if (p.w < 0.0f) {
         mn2.w = -1.0f;
         break;
@@ -6085,7 +6091,8 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     mx.Set(-3.4028234663852886e+38f);
     for (i32 k = 0; k != 8; k++) {
       ClipV4 p;
-      NuVec4MtxTransform(&p, (NUVEC *)&corner[k], &light->items[best].view);
+      NuVec4MtxTransform((nuvec4_s *)&p, (NUVEC *)&corner[k],
+                         &light->items[best].view);
       ClipV4 lo;
       mn = *ClipVec4Min(&lo, &mn, &p);
       ClipV4 hi;
@@ -6428,7 +6435,7 @@ static __forceinline i32 ClipCorners739020(nuvec_s *pts, i32 count,
                                            numtx_s *m) {
   for (i32 i = 0; i != count; i++) {
     Vec4_739020 p;
-    NuVec4MtxTransform((ClipV4 *)&p, (NUVEC *)&pts[i], (NUMTX *)m);
+    NuVec4MtxTransform((nuvec4_s *)&p, (NUVEC *)&pts[i], (NUMTX *)m);
     if (ClipFabs(p.x / p.w) <= 1.0f || ClipFabs(p.y / p.w) <= 1.0f ||
         p.z >= 0.0f || p.z / p.w <= 1.0) {
       return 0;
@@ -6846,7 +6853,7 @@ void Pass00739780::FUN_00739780(Set00739780 *set) {
     }
   }
   PCDeviceSetRenderState(0x34, 0);
-  FUN_006e7280(&saved_a, &saved_b);
+  FUN_006e7280((numtx_s *)&saved_a, (numtx_s *)&saved_b);
 }
 
 // FUNCTION: LEGOBATMAN 0x007398c0

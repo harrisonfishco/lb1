@@ -212,8 +212,8 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                            void **resource);
 // GLOBAL: LEGOBATMAN 0x029dcde8
 extern Unk6f0f50Arg *g_unk029dcde8[100];
-void NuMtlUpdate(void *mtl);
-void NuPortalMaxDepth(void *scene, i32 depth);
+void NuMtlUpdate(numtl_s *mtl);
+void NuPortalMaxDepth(NUGSCN_s *scene, i32 depth);
 
 // FUNCTION: LEGOBATMAN 0x006f0da0
 void FUN_006f0da0(Unk006f0da0Scene *scene) {
@@ -262,9 +262,9 @@ void FUN_006f0da0(Unk006f0da0Scene *scene) {
   memcpy(native->vertex_buffers, g_unkb109ac, g_unkb109a8 * 4);
   memcpy(native->index_buffers, g_unkb109b4, g_unkb109b0 * 4);
   for (i32 m = 0; m < scene->material_count; ++m) {
-    NuMtlUpdate(scene->materials[m]);
+    NuMtlUpdate((numtl_s *)scene->materials[m]);
   }
-  NuPortalMaxDepth(scene, scene->max_portals);
+  NuPortalMaxDepth((NUGSCN_s *)scene, scene->max_portals);
 }
 
 struct Unk6f0f50Sub {
@@ -838,7 +838,7 @@ struct DLVari {
 };
 NUMTX *NuCameraGetScissorMtx(void);
 DLMtx *NuCameraGetViewportMtx(void);
-void NuMtxSetScale(DLMtx *m, DLVec *s);
+void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 void NuMtxSetTranslation(DLMtx *m, DLVec *v);
 // The original's 0x6e4320 (annotated in pc/nutex_pc.cpp, where its address
 // lies): a static of the TU this caller came from, so it takes its arguments
@@ -886,7 +886,7 @@ void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
   translation.z = translation.y = translation.x = 0.0f;
   scale.x = g_unk009a1a18;
   scale.y = g_unk009a1a1c;
-  NuMtxSetScale(&g_unk029de388, &scale);
+  NuMtxSetScale((numtx_s *)&g_unk029de388, (nuvec_s *)&scale);
   translation.x = g_unk009a1a20;
   translation.y = g_unk009a1a24;
   NuMtxSetTranslation(&g_unk029de348, &translation);

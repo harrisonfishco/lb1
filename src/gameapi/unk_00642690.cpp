@@ -258,11 +258,11 @@ struct Unk642e40Mtx {
 extern Unk642e40Mtx g_unk009696f0;
 char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
                        u32 mask, void *only);
-void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 void Plug_MakeDrawMtx(void *plug, void *matrix);
 i32 Plug_Plug(void *p, i32 a, i32 b);
 void Hint_SetComplete(i32 id);
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GizmoBlowup_SetVisibility(void *blowup, i32 vis);
 void GizmoBlowUp_AddEffects(char *a, char *b, i32 c, i32 d, i32 e);
 
@@ -290,11 +290,11 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
           AddVariableShotDebrisEffect(
               *(i32 *)(*(char **)(*(char **)(g_unk00960894 + 0x138) + 8) +
                        g_unk00960a2c[i] * 0x14),
-              c, 1, 0, 0);
+              (nuvec_s *)c, 1, 0, 0);
           AddVariableShotDebrisEffect(
               *(i32 *)(*(char **)(*(char **)(g_unk00960894 + 0x138) + 8) +
                        g_unk00960a2c[i] * 0x14),
-              a, 1, 0, 0);
+              (nuvec_s *)a, 1, 0, 0);
           i++;
         } while (i < g_unk00960a28);
       }
@@ -305,7 +305,7 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
         (i32)(inner - *(char **)(g_unk00960894 + 0x5230)) / 300;
     Hint_SetComplete(g_unk00960e14);
     GizmoBlowUp_AddEffects(hit + 0x10, inner, 0, 3, 0);
-    GameAudio_PlaySfx(0x51, hit + 0x10, 0, 0);
+    GameAudio_PlaySfx(0x51, (nuvec_s *)(hit + 0x10), 0, 0);
     if (*(u8 *)(hit + 0x26) & 8) {
       GizmoBlowup_SetVisibility(inner, 1);
     } else {
@@ -351,7 +351,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
 void FUN_006430b0(char *obj) {
   f32 speed = NuVecMag((nuvec_s *)(obj + 0x80));
   char *inner = *(char **)(obj + 0x228);
-  GameAudio_PlaySfx(0x97, obj + 0x30, 0, 0);
+  GameAudio_PlaySfx(0x97, (nuvec_s *)(obj + 0x30), 0, 0);
   if (*(u32 *)(obj + 0x148) & 0x8000) {
     KillPart(obj, 0);
     if (inner != 0) {
@@ -524,8 +524,8 @@ extern i32 g_unk0096671c;
 extern i32 g_unk00ab3648;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern char *g_unk00ab364c;
-void QuatInterpolateRotationMatrix(void *result, void *first, void *second,
-                                   f32 t);
+void QuatInterpolateRotationMatrix(numtx_s *result, numtx_s *first,
+                                   numtx_s *second, f32 t);
 void NewRumble(void *pad, f32 strength, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00643720
@@ -582,7 +582,8 @@ i32 SuperCarry_BlowUp(i32 key, i32 arg) {
           fc[12] = fc[13] = fc[14] = 0.0f;
           B = *(Unk642e40Mtx *)(b + idx * 0x40 + 0xb98);
           fb[12] = fb[13] = fb[14] = 0.0f;
-          QuatInterpolateRotationMatrix(&A, &C, &B, 0.5f);
+          QuatInterpolateRotationMatrix((numtx_s *)&A, (numtx_s *)&C,
+                                        (numtx_s *)&B, 0.5f);
         }
         fa[12] = (*(f32 *)(b + idx * 0x40 + 0xbc8) + *(f32 *)&sv[0]) * 0.5;
         fa[13] = (*(f32 *)(b + idx * 0x40 + 0xbcc) + *(f32 *)&sv[1]) * 0.5;
@@ -812,7 +813,8 @@ void FUN_00643ec0(char *obj, i32 mode) {
           fc[12] = fc[13] = fc[14] = 0.0f;
           B = *(Unk642e40Mtx *)(obj + idx[1] * 0x40 + 0xb98);
           fb[12] = fb[13] = fb[14] = 0.0f;
-          QuatInterpolateRotationMatrix(&A, &C, &B, 0.5f);
+          QuatInterpolateRotationMatrix((numtx_s *)&A, (numtx_s *)&C,
+                                        (numtx_s *)&B, 0.5f);
         }
         fa[12] = (*(f32 *)(obj + idx[1] * 0x40 + 0xbc8) + pos.x) * 0.5;
         fa[13] = (*(f32 *)(obj + idx[1] * 0x40 + 0xbcc) + pos.y) * 0.5;
@@ -893,7 +895,7 @@ void FUN_00643ec0(char *obj, i32 mode) {
     *(u32 *)((char *)ps + 0x228) = *(u32 *)(obj + 0x9bc);
     *(u16 *)((char *)ps + 0x13e) = *(u16 *)(obj + 0x9ca) + *(u16 *)(obj + 0x5a);
   }
-  GameAudio_PlaySfx(0x91, obj + 0x80, 0, 0);
+  GameAudio_PlaySfx(0x91, (nuvec_s *)(obj + 0x80), 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00644560

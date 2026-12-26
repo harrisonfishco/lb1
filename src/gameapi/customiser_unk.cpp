@@ -902,7 +902,8 @@ struct CustomiserCfg611070 {
 };
 extern CustSlot611070 g_unkaca988[2][11];
 extern CustApiChars611070 *apicharsys;
-void NuGScnRemove(void *p);
+struct nugscn_s;
+void NuGScnRemove(nugscn_s *p);
 void NuTexDestroy(void *p);
 void NuMtlUpdate(CustSlotMtl611070 *mtl);
 
@@ -928,7 +929,7 @@ void CustomiserFlushMaterials(i32 a) {
         continue;
       }
       if (resource->ptr0 != 0) {
-        NuGScnRemove((void *)resource->ptr0);
+        NuGScnRemove((nugscn_s *)resource->ptr0);
         resource->ptr0 = 0;
       } else if (resource->p14 != 0) {
         i32 material_index = resource->idx1c;
@@ -1004,10 +1005,11 @@ struct World00610df0 {
 extern Res00610df0 g_unk00aca988[];
 // GLOBAL: LEGOBATMAN 0x00969630
 extern f32 g_unk00969630[16];
-i32 NuSpecialExistsFn(void *special);
-i32 NuSpecialDrawAt(void *special, f32 *mtx);
-i32 MatrixReflection(f32 *matrix, i32 axis, f32 plane, f32 override_plane,
-                     f32 *out);
+struct nuhspecial_s;
+i32 NuSpecialExistsFn(nuhspecial_s *special);
+i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
+                     numtx_s *out);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
@@ -1052,7 +1054,7 @@ void FUN_00610df0(Obj00610df0 *obj, f32 *matrices) {
           if (Unk_0060ff90(side, 0)[0x3a] != 0)
             continue;
         }
-        if (NuSpecialExistsFn(res->special) != 0) {
+        if (NuSpecialExistsFn((nuhspecial_s *)res->special) != 0) {
           __declspec(align(16)) f32 draw[16];
           __declspec(align(16)) f32 trans[16];
           __declspec(align(16)) f32 tmp[16];
@@ -1073,13 +1075,13 @@ void FUN_00610df0(Obj00610df0 *obj, f32 *matrices) {
           trans[15] = 1.0f;
           CustomiserMtxMulUnk(tmp, trans, draw);
           NuMtxCopyInline(draw, tmp);
-          NuSpecialDrawAt(res->special, draw);
+          NuSpecialDrawAt((nuhspecial_s *)res->special, (numtx_s *)draw);
           if (obj->f15c4 != 0 &&
-              MatrixReflection(draw, obj->f15c3, obj->f1548,
+              MatrixReflection((numtx_s *)draw, obj->f15c3, obj->f1548,
                                ((World00610df0 *)WORLD)->level->f_d0,
-                               refl) != 0) {
+                               (numtx_s *)refl) != 0) {
             NuRndrStartReflectionRender(0);
-            NuSpecialDrawAt(res->special, refl);
+            NuSpecialDrawAt((nuhspecial_s *)res->special, (numtx_s *)refl);
             NuRndrEndReflectionRender();
           }
         }
@@ -2014,7 +2016,7 @@ struct Cv00612960 {
 extern AddPart00612960 Default_ADDPART;
 extern f32 FRAMETIME;
 extern char DAT_00ad05d8[];
-void SetKillPartMom(f32 *v);
+void SetKillPartMom(nuvec_s *v);
 void *AddPart(AddPart00612960 *p);
 u64 Cheats_CheckFlags(u64 flags);
 void PartStop_Flickerer(void *);
@@ -2200,10 +2202,10 @@ void FUN_00612960(Obj00612960 *o, i32 a, i32 b, f32 off) {
                 0x40)
               continue;
           }
-          if (NuSpecialExistsFn(r->special) != 0) {
+          if (NuSpecialExistsFn((nuhspecial_s *)r->special) != 0) {
             f32 mom[3];
             AddPart00612960 p;
-            SetKillPartMom(mom);
+            SetKillPartMom((nuvec_s *)mom);
             mom[1] = mom[1] + off;
             if (a != -1)
               mom[1] += 1.0;
@@ -2275,7 +2277,7 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
              j++, it++) {
           if (it->ptr0 != 0) {
             if (it->ptr0 != owner->slots[i]) {
-              NuGScnRemove((void *)it->ptr0);
+              NuGScnRemove((nugscn_s *)it->ptr0);
             }
             it->ptr0 = 0;
           } else if (it->p14 != 0) {
@@ -2283,7 +2285,7 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
           }
         }
         if (owner->slots[i] != 0) {
-          NuGScnRemove((void *)owner->slots[i]);
+          NuGScnRemove((nugscn_s *)owner->slots[i]);
           owner->slots[i] = 0;
         }
       }
@@ -2292,7 +2294,7 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
       NuMtlDestroy(g_unk00acaf80);
     }
     if (owner->f52ec != 0) {
-      NuGScnRemove((void *)owner->f52ec);
+      NuGScnRemove((nugscn_s *)owner->f52ec);
       owner->f52ec = 0;
     }
     g_unk00acad30 = NULL;
@@ -2459,7 +2461,7 @@ extern f32 g_unk009635c0[3];
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
 extern f32 g_unk00acad68[];
 void UpdateAnimPacket(void *model, void *anim, f32 a, f32 b, f32 c, f32 d);
-void PushAway(void *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
+void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 float SeekLinearF(float current, float target, float step);
@@ -2634,7 +2636,8 @@ void FUN_006130b0(CustomiserOwnerView *world) {
     }
     radius = g_unk00acad78 != 0 ? 1.5f : 0.5f;
     if (Customiser_GetSlotState_00610300(side) != 2 && radius > 0.0f) {
-      PushAway(g_unk00acae30_pos[side], radius, 0, 0, 0, 0, 0, 2.5f, 5);
+      PushAway((nuvec_s *)g_unk00acae30_pos[side], radius, 0, 0, 0, 0, 0, 2.5f,
+               5);
     }
   }
   g_unk00acad58 = SeekLinearF(
@@ -2701,7 +2704,7 @@ struct __declspec(align(16)) VuMtx {
 struct Unk5a73d0World;
 struct nuvec_s;
 struct Unk429060Mtx;
-void FloorTarget_Draw(Unk5a73d0World *world, nuvec_s *position, u16 x_rotation,
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 void rtlResetEx(void *a, i32 b);
@@ -2710,13 +2713,13 @@ void FUN_0063de30(void *a, f32 b);
 void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag);
 void _NuRndrCurve(f32 *pts, i32 n, i32 flag, f32 w, f32 a, void *mtl, i32 z,
                   f32 f);
-i32 GameDrawCharacterModel(char *model, void *animation, Unk429060Mtx *matrix,
-                           Unk429060Mtx *secondary, Unk429060Mtx *reflection,
-                           Unk429060Mtx *auxiliary, char *object, u32 flags,
+i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
+                           numtx_s *secondary, numtx_s *reflection,
+                           numtx_s *auxiliary, char *object, u32 flags,
                            void *character_data);
-void NuMtxPreRotateZ(void *m, i32 a);
+void NuMtxPreRotateZ(numtx_s *m, i32 a);
 void NuMtxSetRotateXYZUnk(void *m, void *angles);
-char *NuSpecialGetName(void *sp);
+char *NuSpecialGetName(nuhspecial_s *sp);
 i32 NuStrICmp(const char *a, const char *b);
 i32 GetMenuID();
 void SetLevelLights(void *set, f32 scale);
@@ -2798,9 +2801,8 @@ void Customiser::Draw3D() {
         static const f32 scale = 1.0f;
         f32 s = g_unk00acadf8[(i + 1) % 2] != 0 ? pulse : scale;
         f32 d = s - 1.0f;
-        FloorTarget_Draw((Unk5a73d0World *)WORLD,
-                         (nuvec_s *)g_unk00acae30_pos[i], 0, 0, 1.0f + d, scale,
-                         -1, -1);
+        FloorTarget_Draw((WORLDINFO_s *)WORLD, (nuvec_s *)g_unk00acae30_pos[i],
+                         0, 0, 1.0f + d, scale, -1, -1);
         continue;
       }
       i32 id = CUST006137E0->ids[i];
@@ -2850,8 +2852,8 @@ void Customiser::Draw3D() {
         m[14] = p[2];
         m[15] = 1.0f;
         drawn = GameDrawCharacterModel(
-            (char *)model, CUST006137E0->anim[i], (Unk429060Mtx *)m, 0, 0,
-            (Unk429060Mtx *)CUST006137E0->mtx[i * 20], 0, r[j],
+            (char *)model, CUST006137E0->anim[i], (numtx_s *)m, 0, 0,
+            (numtx_s *)((Unk429060Mtx *)CUST006137E0->mtx[i * 20]), 0, r[j],
             (void *)(((u8 *)g_unk00acb81c) + id * 0x48));
         if (j != 0) {
           SetLevelLights(world->lights, 1.0f);
@@ -2906,7 +2908,7 @@ void Customiser::Draw3D() {
           continue;
         }
         Res006137e0 *res = &set[((u16 *)row)[k]];
-        if (NuSpecialExistsFn(res->special) == 0) {
+        if (NuSpecialExistsFn((nuhspecial_s *)res->special) == 0) {
           continue;
         }
         memcpy(draw, CUST006137E0->mtx[i * 20 + joint], 0x40);
@@ -2922,7 +2924,7 @@ void Customiser::Draw3D() {
         if (k == sel) {
           SetLevelLights(world->lights, pulse);
         }
-        NuSpecialDrawAt(res->special, draw);
+        NuSpecialDrawAt((nuhspecial_s *)res->special, (numtx_s *)draw);
         if (k == sel) {
           SetLevelLights(world->lights, 1.0f);
         }
@@ -2957,22 +2959,22 @@ void Customiser::Draw3D() {
         NuMtxSetRotateXYZUnk(rot, item + 0x6c);
       }
       CustomiserMtxMulUnk(rot, rot, m);
-      if (item == NULL &&
-          NuStrICmp(NuSpecialGetName(special), "MachineGun") == 0) {
+      if (item == NULL && NuStrICmp(NuSpecialGetName((nuhspecial_s *)special),
+                                    "MachineGun") == 0) {
         NuMtxPreRotateX((numtx_s *)rot, -5000);
       }
       static VuVec00612dd0 offset(0.01f, -0.01f, 0.005f, 1.0f);
-      if (item == NULL &&
-          NuStrICmp(NuSpecialGetName(special), "batarang") == 0) {
-        NuMtxPreRotateZ(rot, g_unk00963644);
+      if (item == NULL && NuStrICmp(NuSpecialGetName((nuhspecial_s *)special),
+                                    "batarang") == 0) {
+        NuMtxPreRotateZ((numtx_s *)rot, g_unk00963644);
         NuMtxPreRotateY((numtx_s *)rot, g_unk00963640);
-        NuMtxPreRotateZ(rot, g_unk00acafa4);
+        NuMtxPreRotateZ((numtx_s *)rot, g_unk00acafa4);
         NuMtxCopyInline(tmp, g_unk00969630);
         ((VuMtx *)tmp)->SetTranslation(*(VuVector *)&offset);
         CustomiserMtxMulUnk(tmp2, tmp, rot);
         NuMtxCopyInline(rot, tmp2);
       }
-      NuSpecialDrawAt(special, rot);
+      NuSpecialDrawAt((nuhspecial_s *)special, (numtx_s *)rot);
       if (sel != 3) {
         continue;
       }

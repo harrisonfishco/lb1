@@ -42,7 +42,8 @@ extern CURSORMTL_s *g_mouseCursorMtl;
 
 i32 NuTexCreateNative(CURSORTEX_s *tex);
 CURSORMTL_s *NuMtlCreate(i32 count);
-void NuMtlUpdate(CURSORMTL_s *mtl);
+struct numtl_s;
+void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00527d60
 void PCCreateMouseCursorMaterial() {
@@ -63,7 +64,7 @@ void PCCreateMouseCursorMaterial() {
   g_mouseCursorMtl->filter_mode = 1;
   g_mouseCursorMtl->attrib18 = 1;
   g_mouseCursorMtl->tid = g_mouseCursorTid;
-  NuMtlUpdate(g_mouseCursorMtl);
+  NuMtlUpdate((numtl_s *)g_mouseCursorMtl);
 }
 
 extern "C" f32 PcInputMouseX(void);

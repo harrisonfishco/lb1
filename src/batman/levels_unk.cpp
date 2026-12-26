@@ -1529,8 +1529,8 @@ extern f32 g_unk0085158c;
 extern double g_unk00851558;
 void AiSetAlert(void *a, void *b, i32 c);
 u8 *FUN_00415d00(void *a, i32 b, f32 c);
-void *GizmoGetPos(void *gizmo_sys, void *gizmo);
-f32 NuVecXZDist(void *a, void *b, void *d);
+void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
+f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void GizObstacle_PlayForwards(void *obstacle);
 extern void **g_unk009cec60;
 
@@ -1560,9 +1560,11 @@ void FUN_0050b410(PART_s *obj_) {
       f32 x, y, z;
     } tmp;
     void *pos =
-        GizmoGetPos(*(void **)((char *)WorldInfo_CurrentlyActive() + 0x2b0c),
-                    g_unk009cec60);
-    if (NuVecXZDist(pos, obj + 0x30, &tmp) < g_unk00851558) {
+        GizmoGetPos((GIZMOSYS_s *)(*(
+                        void **)((char *)WorldInfo_CurrentlyActive() + 0x2b0c)),
+                    (GIZMO_s *)g_unk009cec60);
+    if (NuVecXZDist((nuvec_s *)pos, (nuvec_s *)(obj + 0x30), (nuvec_s *)&tmp) <
+        g_unk00851558) {
       GizObstacle_PlayForwards(*g_unk009cec60);
     }
   }
@@ -2660,8 +2662,8 @@ void Unk0050b7f0(WORLDINFO_s *world) {
         }
       }
       void *gpos = GizmoGetPos(WorldInfo_CurrentlyActive()->gizmoSys2b0c,
-                               (void *)g_unk009cec60);
-      f32 dist = NuVecXZDist(&g_unk009cec1c, gpos, &tmp);
+                               (GIZMO_s *)g_unk009cec60);
+      f32 dist = NuVecXZDist(&g_unk009cec1c, (nuvec_s *)gpos, &tmp);
       if (dist < g_unk009455ec && MiniCutCam == 0) {
         g_unk009cec44 = g_unk00851b4c;
         g_unk009cec48 = g_unk00851400;
@@ -3384,11 +3386,11 @@ extern const f32 g_unk00851344;
 void FUN_00416380(CABLE_s *c);
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 void KillGameObject(GameObject_s *obj, i32 a, i32 b);
-void FUN_004cc1e0(GameObject_s *obj, u32 flags, f32 f);
+void FUN_004cc1e0(GameObject_s *obj, i32 flags, f32 f);
 i32 FUN_004fb660(GameObject_s *object, i32 alt);
 struct nuinstanim_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-void NuMtxTranslate(f32 *m, void *v);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
 i32 FUN_0073c990(f64 v);
 
@@ -3632,7 +3634,7 @@ static void FUN_00505b70() {
     break;
   }
   m = g_unk009ce9a0;
-  NuMtxTranslate((f32 *)&m, &g_unk009ce8d4);
+  NuMtxTranslate((numtx_s *)&m, &g_unk009ce8d4);
   NuSpecialSetDrawMtx(&g_unk009ce908, &m);
   ((f32 *)&m)[12] = pos.x;
   ((f32 *)&m)[13] = pos.y - 0.2f;
@@ -3651,11 +3653,11 @@ static void FUN_00505b70() {
   ((f32 *)&m)[12] = g_unk009ce9d0;
   ((f32 *)&m)[13] = g_unk009ce9d4 - 3.7f;
   ((f32 *)&m)[14] = g_unk009ce9d8;
-  NuMtxTranslate((f32 *)&m, &g_unk009ce8d4);
+  NuMtxTranslate((numtx_s *)&m, &g_unk009ce8d4);
   NuSpecialSetDrawMtx(&g_unk009ce8f8, &m);
   if (g_unk009ce8ec >= 0) {
     if (g_unk009ce8f0 >= 2) {
-      NuMtxTranslate((f32 *)&m, &g_unk009ce8e0);
+      NuMtxTranslate((numtx_s *)&m, &g_unk009ce8e0);
       pos.x = ((f32 *)&m)[12];
       pos.y = 0.5f;
       pos.z = ((f32 *)&m)[14];
@@ -4267,7 +4269,7 @@ struct SCMTL_s {
   u16 tid_b8; // 0xb8
 };
 
-void NuMtlUpdate(SCMTL_s *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00513580
 void SecurityCamera::InitializeLevel(WORLDINFO_s *world) {
@@ -4276,13 +4278,13 @@ void SecurityCamera::InitializeLevel(WORLDINFO_s *world) {
     SCMTL_s *mtl = NuSpecialGetMtl(&screen, 0);
     if (mtl != NULL) {
       mtl->flags |= 0xc000;
-      NuMtlUpdate(mtl);
+      NuMtlUpdate((numtl_s *)mtl);
     }
     if (mtl3f4 != NULL) {
       ((SCMTL_s *)mtl3f4)->tid =
           HiresTextureManager::m_oSingleton.GetTexture_Internal(
               "Stuff\\interactivedisplay\\securitycamera\\icon_play", world);
-      NuMtlUpdate((SCMTL_s *)mtl3f4);
+      NuMtlUpdate((numtl_s *)mtl3f4);
     }
     ResetAnimPacket(&anim340, 1);
     ResetAnimPacket(&anim388, 1);
@@ -4347,7 +4349,7 @@ void SecurityCamera::DumpLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0) {
     if (mtl3f4 != NULL) {
       ((SCMTL_s *)mtl3f4)->tid = 0;
-      NuMtlUpdate((SCMTL_s *)mtl3f4);
+      NuMtlUpdate((numtl_s *)mtl3f4);
     }
     lever = NULL;
     m_noFocusCameraTime = 1000.0f;
@@ -4721,7 +4723,7 @@ void ShopComputer::FUN_00515dd0() {
       (*(Unk00515dd0Mtl **)(base + 0x4f4))->col =
           *(Unk00515dd0Col *)&g_unk0085f688;
       (*(Unk00515dd0Mtl **)(base + 0x4f4))->f70 = icon->f70;
-      NuMtlUpdate(*(SCMTL_s **)(base + 0x4f4));
+      NuMtlUpdate((numtl_s *)(*(SCMTL_s **)(base + 0x4f4)));
     }
   }
   u8 bg = Unk00515dd0Byte(0.0f);
@@ -4741,7 +4743,7 @@ void ShopComputer::FUN_00515dd0() {
 
 // GLOBAL: LEGOBATMAN 0x009cf698
 extern i32 g_unk009cf698;
-void *NuSpecialGetPos(void *sp);
+nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
 // GLOBAL: LEGOBATMAN 0x009c59cc
@@ -4851,7 +4853,8 @@ void ShopComputer::FUN_005160a0() {
     out = 0.5f + out * 0.5;
     if ((f32)q > 0.5f && g_unk009cf698 == 0) {
       g_unk009cf698 = 1;
-      GameAudio_PlaySfx(0xc2, NuSpecialGetPos(base + 0x90), 0, 0);
+      GameAudio_PlaySfx(0xc2, NuSpecialGetPos((nuhspecial_s *)(base + 0x90)), 0,
+                        0);
     }
   } else {
     if (IsInteractiveMode() != 0)
@@ -4861,7 +4864,8 @@ void ShopComputer::FUN_005160a0() {
   if (IsInteractiveMode() == 0 && f4b0 < 2.0f) {
     if (g_unk009cf698 == 0) {
       g_unk009cf698 = 1;
-      GameAudio_PlaySfx(0xc2, NuSpecialGetPos(base + 0x90), 0, 0);
+      GameAudio_PlaySfx(0xc2, NuSpecialGetPos((nuhspecial_s *)(base + 0x90)), 0,
+                        0);
     }
     f32 s = NuFabs(Unk005160a0Sin(f4b0 * 0.5));
     out = 1.0f - s;
@@ -5046,7 +5050,8 @@ void ShopComputer::Update(f32 dt) {
       f4b0 = f4b0 + dt;
     if (IsInteractiveMode() && villain_mode != 0) {
       if (f4b4 == 0.0f)
-        GameAudio_PlaySfx(0xc2, NuSpecialGetPos(base + 0x90), 0, 0);
+        GameAudio_PlaySfx(0xc2, NuSpecialGetPos((nuhspecial_s *)(base + 0x90)),
+                          0, 0);
       f4b4 = f4b4 + dt;
     } else {
       f4b4 = 0.0f;
@@ -5268,8 +5273,8 @@ void ShopComputer::ActivateLevel(WORLDINFO_s *world) {
       mtl518->v54 = mtl51c->v54;
       mtl51c->f70 = frame->f70;
       mtl518->f70 = mtl51c->f70;
-      NuMtlUpdate(mtl518);
-      NuMtlUpdate(mtl51c);
+      NuMtlUpdate((numtl_s *)mtl518);
+      NuMtlUpdate((numtl_s *)mtl51c);
     }
     f4d4 = 0.0f;
     i344 = 0;
@@ -5287,15 +5292,15 @@ void ShopComputer::DumpLevel(WORLDINFO_s *world) {
     }
     if (mtl518 != NULL) {
       mtl518->tid = 0;
-      NuMtlUpdate(mtl518);
+      NuMtlUpdate((numtl_s *)mtl518);
     }
     if (mtl51c != NULL) {
       mtl51c->tid = 0;
-      NuMtlUpdate(mtl51c);
+      NuMtlUpdate((numtl_s *)mtl51c);
     }
     for (i32 i = 0; i < 9; i++) {
       mtls[i]->tid = 0;
-      NuMtlUpdate(mtls[i]);
+      NuMtlUpdate((numtl_s *)mtls[i]);
     }
     i4c8 = 0;
   }
@@ -5337,7 +5342,7 @@ extern f32 g_unk00969630[16];
 extern i16 g_unk009cd720;
 i32 FUN_0073c990(f32 v);
 void Text_MakeScore(u32 score, char *text);
-i32 NuSpecialDrawAt(void *sp, numtx_s *m);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *m);
 // This file's copy of the header static at 0x005145f0 (unk_00514340.cpp).
 static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
   __declspec(align(16)) f32 t[16];
@@ -5414,12 +5419,14 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     m1.m31 = ends[0][1];
     m1.m32 = ends[0][2];
     m1.m33 = 1.0f;
-    NuSpecialDrawAt(*(char **)((char *)WORLD + 0x2b04) + 0x9e0, &m1);
+    NuSpecialDrawAt(
+        (nuhspecial_s *)(*(char **)((char *)WORLD + 0x2b04) + 0x9e0), &m1);
     m1.m30 = ends[1][0];
     m1.m31 = ends[1][1];
     m1.m32 = ends[1][2];
     m1.m33 = 1.0f;
-    NuSpecialDrawAt(*(char **)((char *)WORLD + 0x2b04) + 0x9e0, &m1);
+    NuSpecialDrawAt(
+        (nuhspecial_s *)(*(char **)((char *)WORLD + 0x2b04) + 0x9e0), &m1);
   }
 }
 
@@ -5490,7 +5497,7 @@ void ShopComputer::FUN_00517290() {
               (tmp != 0) ? *(Unk00515dd0Col *)&g_unk0085f688 : g_unk0085f694;
           ((Unk00515dd0Mtl *)mtls[k])->f70 = ic->f70;
           ((Unk00515dd0Mtl *)mtls[k])->s74 = (ic->s74 != 0) ? ic->s74 : ic->fb8;
-          NuMtlUpdate(mtls[k]);
+          NuMtlUpdate((numtl_s *)mtls[k]);
         }
       }
       f32 x = i * (0.13f / 1.8f);

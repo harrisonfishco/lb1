@@ -442,7 +442,7 @@ void BackDrop_Update(f32 dt) {
   }
 }
 
-void NuGScnRemove(NUGSCN *);
+void NuGScnRemove(nugscn_s *);
 
 extern nuhspecial_s g_unk00a97bc0[4];
 extern i32 g_unk00a97cf8;
@@ -481,7 +481,7 @@ void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
 // FUNCTION: LEGOBATMAN 0x005a4600
 void BackDrop_Dump(void) {
   if (backdrop_scene != NULL) {
-    NuGScnRemove(backdrop_scene);
+    NuGScnRemove((nugscn_s *)backdrop_scene);
   }
 }
 
@@ -549,7 +549,7 @@ void HideAllSpecials(Unk005a46b0Obj *obj) {
 extern f32 g_unk00a97cb8;
 void FUN_00409140(void);
 void *NuSpecialGetDrawMtx(void *sp);
-i32 NuSpecialDrawAt(void *sp, void *mtx);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x005a4700
 void FUN_005a4700(char *obj) {
@@ -562,7 +562,8 @@ void FUN_005a4700(char *obj) {
       i32 off = 0;
       do {
         void *m = NuSpecialGetDrawMtx(*(char **)(obj + 0x53bc) + off);
-        NuSpecialDrawAt(*(char **)(obj + 0x53bc) + off, m);
+        NuSpecialDrawAt((nuhspecial_s *)(*(char **)(obj + 0x53bc) + off),
+                        (numtx_s *)m);
         i++;
         off += 12;
       } while (i < *(i32 *)(obj + 0x53b8));

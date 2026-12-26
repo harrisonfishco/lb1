@@ -213,7 +213,7 @@ struct AnimSfxObj {
   i16 anim;
 };
 u32 AnimFlags(void *model, i32 animation);
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 struct CHEAT_s;
 struct Unk432380Obj {
@@ -296,7 +296,8 @@ extern "C" void SaveSystemInitialiseEx(i32 slots, i32 (*make_save_hash)(void),
 extern "C" void *memset(void *dst, int c, unsigned int n);
 void Unk_004dbe60(void);
 void ResetSeeds(void);
-void ResetTimer(TIMER *timer, f32 reset_time);
+struct TIMER_s;
+void ResetTimer(TIMER_s *timer, f32 reset_time);
 void SetAnimBlendMode(i32 mode);
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *));
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
@@ -309,7 +310,7 @@ void Text_SetLanguage_Game(i32 language);
 i32 NuLanguageGet(void);
 void Text_SetLanguage(i32 language, i32 unused);
 void SetGizActionDefsDefault(void);
-i32 FUN_005c9620(void *world, int index);
+i32 FUN_005c9620(WORLDINFO_s *world, i32 index);
 extern "C" void UnlockCheat(i32 cheat);
 void InitPartTable(char **names);
 void GameAudio_Reset();
@@ -360,8 +361,8 @@ void InitGameBeforeConfig(void) {
   g_unk00ab0934 = 1;
   g_unk00ad1164 = SAVE_AT(0x7bdc);
   ResetSeeds();
-  ResetTimer((TIMER *)&g_unk00a95ff0, 0.0f);
-  ResetTimer((TIMER *)&g_unk00a96050, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a95ff0, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a96050, 0.0f);
   SetAnimBlendMode(2);
   SetAPIObjPlaySfxByIdFn(PlaySfxById);
   SetUnk009a6ea4(0);
@@ -392,7 +393,7 @@ void InitGameBeforeConfig(void) {
   g_unk00a95820 = &g_unk009cd6f8;
   SetGizActionDefsDefault();
   FUN_005c9620(WorldInfo, -1);
-  FUN_005c9620(g_unk00ab8db0, -1);
+  FUN_005c9620((WORLDINFO_s *)g_unk00ab8db0, -1);
   UnlockCheat(0x35);
   memset(&ZeroRTL, 0, 0x2ec);
   memset(GameCam, 0, 0x240);
@@ -974,9 +975,9 @@ void FUN_00432c60(Unk432c60Obj *obj, i32 flag) {
 void AnimSfxPlay_00432df0(AnimSfxObj *obj, void *position) {
   if (AnimFlags(obj->model, obj->anim) & 0x1000000) {
     if (position != 0) {
-      GameAudio_PlaySfx(0x70, position, 0, 0);
+      GameAudio_PlaySfx(0x70, (nuvec_s *)position, 0, 0);
     } else {
-      GameAudio_PlaySfx(0x71, obj->position, 0, 0);
+      GameAudio_PlaySfx(0x71, (nuvec_s *)obj->position, 0, 0);
     }
   }
 }
@@ -1354,7 +1355,7 @@ i32 Unk_00433570(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00433580
 void FUN_00433580(i32 a, void *position) {
-  GameAudio_PlaySfx(0x46, position, 0, 0);
+  GameAudio_PlaySfx(0x46, (nuvec_s *)position, 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x004335a0
@@ -1827,7 +1828,7 @@ extern char *g_ab096c;
 extern i32 g_ab09b4;
 void Cheats_TurnOff(i32 cheat);
 void UnlockCheat(i32 cheat);
-i32 Cheat_SetOn(void *cheat, i32 on, i32 unused);
+i32 Cheat_SetOn(CHEAT_s *cheat, i32 on, i32 unused);
 void Unk_005d4ee0();
 void FUN_004090c0();
 void Customiser_CopyNames_006145d0();
@@ -1871,7 +1872,7 @@ void FUN_00434120() {
     ((char *)g_unk009c59cc)[0x77da] = 1;
   }
   Cheats_TurnOff(0);
-  i32 c = Cheat_SetOn(g_937260, 1, 1);
+  i32 c = Cheat_SetOn((CHEAT_s *)g_937260, 1, 1);
   if (c != -1) {
     UnlockCheat(c);
   }
@@ -2275,7 +2276,7 @@ void Cheats_UnlockFlagged_00434e90() {
       Unk004eced0(n);
       c = *(char **)((char *)CheatSystem->entries + i * 0x1c);
       if ((*(u64 *)(c + 8)) & 0x2000000) {
-        Cheat_SetOn(c, 1, 1);
+        Cheat_SetOn((CHEAT_s *)c, 1, 1);
       }
       n++;
     }
@@ -2690,10 +2691,10 @@ void CheckResetBits() {
   Backdrop_initLists(WORLD00435140->backdrop);
   Pulses_Reset(WORLD00435140->pulses);
   Unk_00535b70();
-  ResetTimer((TIMER *)&g_unk00a96020, 0.0f);
-  ResetTimer((TIMER *)&g_unk00a95fa4, 0.0f);
-  ResetTimer(&PauseTimer, 0.0f);
-  ResetTimer((TIMER *)&g_unk00a9600c, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a96020, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a95fa4, 0.0f);
+  ResetTimer((TIMER_s *)&PauseTimer, 0.0f);
+  ResetTimer((TIMER_s *)&g_unk00a9600c, 0.0f);
   Unk_ClearShort_004e27e0();
   memset(&g_unk009c59e4, 0, sizeof(g_unk009c59e4));
   if (WORLD00435140->list53b4 != 0) {
@@ -2702,7 +2703,7 @@ void CheckResetBits() {
   FUN_0063fd30((Unk63fd30Owner *)g_unk00960894);
   g_unk00ad10bc = 0;
   if ((ResetBits & 0x20) != 0 && g_unk00acd7f8 != 0) {
-    ResetTimer((TIMER *)((char *)g_unk00acd7f8 + 8), 0.0f);
+    ResetTimer((TIMER_s *)((TIMER *)((char *)g_unk00acd7f8 + 8)), 0.0f);
   }
   Hint_SetHintFromId(-1, 0, 0);
   ResetRepeatSfx();
