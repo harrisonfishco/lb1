@@ -1,10 +1,10 @@
-# LEGO® Batman™: The Videogame decompilation
+# LB1
 
 [![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json)](https://lb1.dev)
 [![check](https://github.com/wasdhjklxyz/lb1/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/wasdhjklxyz/lb1/actions/workflows/check.yml)
 [![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-LB1 is a matching decompilation of **LEGO Batman: The Videogame** (Windows,
+LB1 is a matching decompilation of **LEGO® Batman™: The Videogame** (Windows,
 2008): C and C++ source that the original compiler turns back into the exact
 bytes of the original game code.
 
@@ -15,12 +15,16 @@ bytes of the original game code.
 
 ## Status
 
-All of the game's code is matched, for both PC builds.
+All of the game's code is matched, for both PC builds. The whole executable is
+not.
 
-| build | game code matched |
-|---|---|
-| Steam (app 21000) | 3,097,208 / 3,097,208 bytes (100%) |
-| GOG (the older 2008 build) | 3,097,170 / 3,097,170 bytes (100%) |
+| | Steam (app 21000) | GOG (the older 2008 build) |
+|---|---:|---:|
+| game code matched | 3,097,208 / 3,097,208 B<br>**100%** | 3,097,170 / 3,097,170 B<br>**100%** |
+| whole exe reproduced by `src/` | 3,217,894 / 7,561,216 B<br>**42.56%** | not measured yet |
+| exe linked from `src/` alone | not yet | not yet |
+
+[lb1.dev](https://lb1.dev) keeps the Steam figures current.
 
 "Matched" is a claim about the game's functions: each one in `src/` compiles to
 the original's instructions, apart from the addresses the linker fills in,
