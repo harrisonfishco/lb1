@@ -802,7 +802,7 @@ int qrand(void);
 static inline i32 RandMod_0062f510(i32 n) { return qrand() % n; }
 
 // FUNCTION: LEGOBATMAN 0x0062f510
-i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type) {
+i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type) {
   i32 i = 0;
   u64 mask = 0;
   i32 count = 0;
@@ -899,7 +899,7 @@ struct SMBit0View {
 };
 
 // FUNCTION: LEGOBATMAN 0x0062f750
-void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
+void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
   i32 i;
   char *o;
   char *move;
@@ -1506,11 +1506,11 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
     if (*(i8 *)(move + 0x98) != -1 && *(i32 *)(obj + 0x9a8) != 0) {
       u8 phase = *(u8 *)(obj + 0x9d6);
       i32 type = phase == 1 ? 0 : ((phase != 2 ? 0x200 : 0) + 0x200);
-      i32 next = FUN_0062f510(obj, *(char **)(obj + 0x9a8), type,
-                              *(i8 *)(move + 0x98) + 1);
+      i32 next = SpecialMove_Check(obj, *(char **)(obj + 0x9a8), type,
+                                   *(i8 *)(move + 0x98) + 1);
       if (next != -1 && ((void **)*(char **)(*(char **)(obj + 0x50) + 0xc))[*(
                             i16 *)((char *)SpecialMoves + next * 0x9c)] != 0) {
-        FUN_0062f750(obj, *(char **)(obj + 0x9a8), next, 0);
+        SpecialMove_Start(obj, *(char **)(obj + 0x9a8), next, 0);
       } else {
         if (has_flag)
           FUN_0062fc50(obj);
@@ -1571,10 +1571,10 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
       if (*(u32 *)((char *)ctx.object + 0x1418) & 0x4000)
         return;
     }
-    if (m1 && (idx = FUN_0062f510(obj, (char *)ctx.object, 0, 0)) != -1) {
+    if (m1 && (idx = SpecialMove_Check(obj, (char *)ctx.object, 0, 0)) != -1) {
       anim = FUN_0062f130(idx);
     } else if (m3) {
-      idx = FUN_0062f510(obj, (char *)ctx.object, 0x200, 0);
+      idx = SpecialMove_Check(obj, (char *)ctx.object, 0x200, 0);
       if (idx == -1)
         return;
       anim = FUN_0062f130(idx);
@@ -1594,6 +1594,6 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
     if (!(*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) &
           0x20000))
       FUN_005a0200(obj);
-    FUN_0062f750(obj, (char *)ctx.object, idx, 1);
+    SpecialMove_Start(obj, (char *)ctx.object, idx, 1);
   }
 }

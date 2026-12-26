@@ -338,7 +338,7 @@ struct menu_s;
 menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
 void SetBonusWinner(i32 player);
-void ClearUnk5d31f0Slots(void);
+void ResetGameMessages(void);
 void FUN_00648850(i32 player_index, u32 *score, u32 previous_score);
 void PlayRepeatSfx(char *name, i32 sfx_id, f32 initial_delay, char play_count,
                    f32 interval, nuvec_s *position);
@@ -405,7 +405,7 @@ void EndScoreMessage(Unk48bf70Msg *message) {
             BonusWinFlag = 0;
             NewMenuBatte(0x16, -1, -1);
             GameAudio_PlaySfx(0x39, 0, 0, 0);
-            ClearUnk5d31f0Slots();
+            ResetGameMessages();
           }
         }
       } else {
@@ -435,7 +435,7 @@ void EndScoreMessage(Unk48bf70Msg *message) {
         BonusWinFlag = 0;
         NewMenuBatte(0x15, -1, -1);
         GameAudio_PlaySfx(0x39, 0, 0, 0);
-        ClearUnk5d31f0Slots();
+        ResetGameMessages();
       }
     }
   }
@@ -971,7 +971,7 @@ void AddOffsetToVec80(char *obj) {
 struct numtx_s;
 struct PART_s;
 void PartStop_Flickerer(PART_s *part);
-i32 FUN_005f7d00(PART_s *part);
+i32 PartDraw_Flickerer(PART_s *part);
 void FUN_00401a0a(void);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
 i32 FUN_006338d0(void *o);
@@ -1011,7 +1011,7 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
     p.f58 = (void *)FUN_0048d210;
   } else {
     p.f50 = (void *)PartStop_Flickerer;
-    p.f58 = (void *)FUN_005f7d00;
+    p.f58 = (void *)PartDraw_Flickerer;
     if (p.gravity == 0.0f) {
       p.f34 = (u32)FUN_0048cf80;
     }
@@ -1064,7 +1064,7 @@ struct Unk0048dd90Obj {
 
 extern u8 g_unk0048dd90Tab[];
 
-i32 FUN_005f7d00(numtx_s *m);
+i32 PartDraw_Flickerer(numtx_s *m);
 i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
 extern f32 g_unk00a96020;
@@ -1088,7 +1088,7 @@ void FUN_0048d720(Unk0048d720Obj *o) {
 
 // FUNCTION: LEGOBATMAN 0x0048d800
 i32 FUN_0048d800(numtx_s *m) {
-  i32 r = FUN_005f7d00(m);
+  i32 r = PartDraw_Flickerer(m);
   if (r != 0) {
     if (WORLD->lev_objs[0xb3].active != 0) {
       numtx_s tmp = *m;
@@ -1238,7 +1238,7 @@ struct HeartPartView {
 };
 
 // FUNCTION: LEGOBATMAN 0x0048dc20
-i32 FUN_0048dc20(void) {
+i32 ReleaseHearts(void) {
   HeartPlayerView *player = (HeartPlayerView *)Player[0];
   i32 missing_hitpoints = 0;
   i32 total_hitpoints = 0;

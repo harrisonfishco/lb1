@@ -1363,7 +1363,7 @@ void FUN_0063fe20(void *set) {
 void Unk_0063fe90(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0063fea0
-void Unk_0063fea0(void) {}
+void CollectionConfigDiagnostic(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00641800
 static f32 NuFabs(f32 f);
@@ -1681,8 +1681,8 @@ struct SnakeAddPart_s {
 };
 
 extern "C" void g_unk005f7cc0(PART_s *part);
-extern "C" void FUN_005f7d00(PART_s *part);
-void FUN_005f7bb0(PART_s *part);
+extern "C" void PartDraw_Flickerer(PART_s *part);
+void PartImpact_Brick(PART_s *part);
 void SetKillPartMom(NUVEC *momentum);
 PART_s *AddPart(SnakeAddPart_s *params);
 // GLOBAL: LEGOBATMAN 0x0095e070
@@ -1730,8 +1730,8 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
       params.lighting_data = &object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = g_unk005f7cc0;
-      params.draw_fn = FUN_005f7d00;
-      params.impact_fn = FUN_005f7bb0;
+      params.draw_fn = PartDraw_Flickerer;
+      params.impact_fn = PartImpact_Brick;
       AddPart(&params);
     }
   }
@@ -1783,8 +1783,8 @@ void SnakeBeenHit(SnakeObject_s *object) {
       params.lighting_data = &object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = g_unk005f7cc0;
-      params.draw_fn = FUN_005f7d00;
-      params.impact_fn = FUN_005f7bb0;
+      params.draw_fn = PartDraw_Flickerer;
+      params.impact_fn = PartImpact_Brick;
       AddPart(&params);
     }
   }
@@ -1887,7 +1887,7 @@ void FUN_006424c0(UnkWorldPage2 *w) {
 }
 
 extern "C" void edanimStopPage(i32 page);
-void FUN_005819e0(i8 page);
+void edppStopPage(i8 page);
 void DebFreeAllCreatedEffects(void);
 extern i32 g_unk009665e8;
 extern i32 g_unk009665e4;
@@ -1898,16 +1898,16 @@ void FUN_00642510(UnkWorldPage2 *w) {
     edanimStopPage(w->startPage);
   }
   if (*(i32 *)&w->page != -1) {
-    FUN_005819e0(w->page);
+    edppStopPage(w->page);
   }
   if (g_unk009665e8 != -1) {
-    FUN_005819e0(g_unk009665e8);
+    edppStopPage(g_unk009665e8);
   }
   if (g_unk009665e4 != -1) {
-    FUN_005819e0(g_unk009665e4);
+    edppStopPage(g_unk009665e4);
   }
   if (g_unk009665ec != -1) {
-    FUN_005819e0(g_unk009665ec);
+    edppStopPage(g_unk009665ec);
   }
   DebFreeAllCreatedEffects();
 }

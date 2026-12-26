@@ -774,7 +774,7 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
    ((*(u32 *)((o) + 0x1fc) & 0x80) == 0) && !(*(u8 *)((o) + 0x9ed) & 2))
 
 // FUNCTION: LEGOBATMAN 0x004a3e80
-i32 FUN_004a3e80(char *a, char *b, i32 c) {
+i32 TagCharacter(char *a, char *b, i32 c) {
   i32 index;
   i32 found;
   char *candidate;
@@ -1145,7 +1145,7 @@ i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend, i32 unused) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004a48a0
-void FUN_004a48a0(char *a, char *b, i32 c) {
+void TakeOverGameObject2(char *a, char *b, i32 c) {
   if (a && (a[0x1fc] & 1)) {
     if (b && (b[0x1fc] & 1) && *(i32 *)(a + 0x1158) == 0 &&
         *(i32 *)(b + 0x1158) == 0) {
@@ -1176,7 +1176,7 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void PlayJumpSfx(struct GameObject_s *object_, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x004a4970
-void FUN_004a4970(char *a, char *b) {
+void TakeOver2GetIn(char *a, char *b) {
   i32 i;
   char *o = g_unk00ab364c;
   for (i = 0; i < HIGHGAMEOBJECT; i++) {
@@ -1397,7 +1397,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
         PlayLandSfx(object_, 0, 0);
       }
       NewBuzz(object->pad->pad, g_unk008514cc, 0);
-      FUN_004a48a0((char *)object, (char *)object->entry_target, 1);
+      TakeOverGameObject2((char *)object, (char *)object->entry_target, 1);
       return;
     }
     f32 fraction = timer / object->duration998;
@@ -1541,7 +1541,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
         nearest->flags1310 |= 2;
       }
     } else {
-      FUN_004a4970((char *)object, (char *)nearest);
+      TakeOver2GetIn((char *)object, (char *)nearest);
     }
   }
 }
@@ -1970,7 +1970,7 @@ void Tag_Check(GameObject_s *object) {
 
         if (from != NULL && to != NULL) {
           if ((to->flags1414 & 0x10) != 0) {
-            FUN_004a4970((char *)to, (char *)from);
+            TakeOver2GetIn((char *)to, (char *)from);
           } else if ((from->flags1fc & 0x80) != 0 &&
                      (to->flags1fc & 0x80) != 0) {
             if (g_unk009c9f60 > 0.0f && g_unk009c9f58 == from &&

@@ -470,7 +470,7 @@ extern f32 g_unk00966b4c;
 
 struct Unk0047c3c0Obj;
 void NextStatusStage(Unk0047c3c0Obj *obj);
-void Unk_0064c5a0(void *packet, i32 mode);
+void SetDrawGoldBrick(void *packet, i32 mode);
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
 void PlaySfx(char *name, nuvec_s *pos);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -560,7 +560,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     }
     break;
   case 5:
-    Unk_0064c5a0(pkt, 3);
+    SetDrawGoldBrick(pkt, 3);
     if ((*(u32 *)(raw + 0xbc) & 4) == 0) {
       now = *(f32 *)(raw + 0x5c) * 100.0 / *(f32 *)(raw + 0x60);
       if (now > 99.0f) {
@@ -1141,7 +1141,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     }
     break;
   case 5: {
-    Unk_0064c5a0(pkt, 5);
+    SetDrawGoldBrick(pkt, 5);
     f32 previous = stage->time;
     stage->time += dt;
     if (stage->duration <= stage->time) {
@@ -1334,11 +1334,11 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
 // GLOBAL: LEGOBATMAN 0x00851108
 extern f32 g_unk00851108;
 
-i32 FUN_006409e0(i32 id);
+i32 AddToCollection(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x0047b640
 void FUN_0047b640(i32 unused, StatusPacket64 *packet) {
-  FUN_006409e0(-1);
+  AddToCollection(-1);
   NextStatusStage(packet);
 }
 

@@ -121,7 +121,7 @@ struct Unk512150Save {
   char pad0[0x7be4];
   f32 f7be4;
 };
-i32 Unk_CheckWorld401b72(WORLDINFO_s *w);
+i32 Hub_CheckPlayerFlag(WORLDINFO_s *w);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 float NuRandFloat(void);
 u32 NuRandInt(void);
@@ -141,7 +141,7 @@ void LightFlickerOverlay::Update(f32 dt) {
   InteractiveDisplay::Update(dt);
   f234 = 0.0f;
   f34c += dt;
-  if (Unk_CheckWorld401b72(WorldInfo_CurrentlyActive()) == 0) {
+  if (Hub_CheckPlayerFlag(WorldInfo_CurrentlyActive()) == 0) {
     return;
   }
   f32 v = 0.0f;

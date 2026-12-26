@@ -1320,7 +1320,7 @@ i32 fun_005fe910(void *owner, i32 value, void *items, void *packets) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006ed210
-void *Unk_CallReturnNull_006ed210(void) {
+void *NuRndrGobj(void) {
   Unk_006e40d0();
   return NULL;
 }
@@ -1471,13 +1471,15 @@ void Unk_006ed4a0(void) { Unk_006e40d0(); }
 struct Unk73ab20Hier;
 struct numtx_s;
 typedef numtx_s NUMTX;
-i32 FUN_0073ab20(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
-                 i16 *render_indices, NUMTX *joints, void **weights, i32 flags);
+i32 NuHGobjRndrMtxDwa(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
+                      i16 *render_indices, NUMTX *joints, void **weights,
+                      i32 flags);
 
 // FUNCTION: LEGOBATMAN 0x006ed4b0
 i32 Unk_006ed4b0(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
                  i16 *render_indices, NUMTX *joints) {
-  return FUN_0073ab20(hier, world, render_count, render_indices, joints, 0, 0);
+  return NuHGobjRndrMtxDwa(hier, world, render_count, render_indices, joints, 0,
+                           0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006ed4e0
@@ -1508,7 +1510,7 @@ void Unk_006ed550(void) {}
 void Unk_006ed560(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006ed570
-void Unk_006ed570(void) {}
+void NuLightSpotFadeSet(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006ed580
 void Unk_006ed580(void) {}
@@ -1659,7 +1661,7 @@ void NudxFw_D3DEndCriticalSection(void);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuVpUpdate)
 // FUNCTION: LEGOBATMAN 0x006ed9a0
-void FUN_006ed9a0(void) {
+void NuVpUpdate(void) {
   VpRestoreViewport viewport;
   i32 x;
   i32 y;

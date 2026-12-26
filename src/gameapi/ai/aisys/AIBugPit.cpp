@@ -6389,8 +6389,8 @@ u32 NuRandInt(void);
 static void AisysallVecZero(NUVEC *v) { v->z = v->y = v->x = 0.0f; }
 
 // FUNCTION: LEGOBATMAN 0x006ab640
-i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
-                 APIOBJECT *leader) {
+i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous,
+                  APIOBJECT *leader) {
   i32 i;
   NUVEC offset;
   NUVEC rotated;
@@ -6577,8 +6577,8 @@ i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
 }
 
 // FUNCTION: LEGOBATMAN 0x006abb60
-i32 FUN_006abb60(AIGROUP *group, AIROW *row, AIROW *previous,
-                 APIOBJECT *leader) {
+i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous,
+                   APIOBJECT *leader) {
   i32 i;
   i32 reverse;
   AIPATHCNX *next;
@@ -8732,8 +8732,9 @@ extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 extern numtx_s numtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x006af2e0
-void FUN_006af2e0(Unk6af2e0Obj *obj, Unk6af250Arg *arg, Unk6af2e0Ent *ent,
-                  f32 r, nuvec_s *pos, nuvec_s *pos2, f32 radius, int flag) {
+void AILocatorSet_AssignNearestLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
+                                       Unk6af2e0Ent *ent, f32 r, nuvec_s *pos,
+                                       nuvec_s *pos2, f32 radius, int flag) {
   f32 best = (f32)3.4028234663852886e+38;
   int bi = -1;
   f32 rsq;
@@ -8776,8 +8777,9 @@ void FUN_006af2e0(Unk6af2e0Obj *obj, Unk6af250Arg *arg, Unk6af2e0Ent *ent,
   }
 }
 // FUNCTION: LEGOBATMAN 0x006af480
-void FUN_006af480(Unk6af2e0Obj *obj, Unk6af250Arg *arg, Unk6af2e0Ent *ent,
-                  f32 r, nuvec_s *pos, nuvec_s *pos2, f32 radius, int flag) {
+void AILocatorSet_AssignFurthestLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
+                                        Unk6af2e0Ent *ent, f32 r, nuvec_s *pos,
+                                        nuvec_s *pos2, f32 radius, int flag) {
   f32 best = 0.0f;
   int bi = -1;
   nuvec_s tmp;
@@ -8825,8 +8827,9 @@ void FUN_006af480(Unk6af2e0Obj *obj, Unk6af250Arg *arg, Unk6af2e0Ent *ent,
 extern "C++" unsigned int NuRandInt(void);
 
 // FUNCTION: LEGOBATMAN 0x006af620
-void FUN_006af620(Unk6af2e0Obj *obj, Unk6af250Arg *arg, Unk6af2e0Ent *ent,
-                  f32 r, nuvec_s *pos, f32 radius, int flag) {
+void AILocatorSet_AssignRandomLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
+                                      Unk6af2e0Ent *ent, f32 r, nuvec_s *pos,
+                                      f32 radius, int flag) {
   f32 best = (f32)3.4028234663852886e+38;
   nuvec_s tmp;
   int n;
@@ -12634,7 +12637,8 @@ void FUN_006b8b40(AISYS *system, AIPACKET *packet, APIOBJECT *object,
 }
 
 // FUNCTION: LEGOBATMAN 0x006b8c30
-void FUN_006b8c30(void *a, Unk6b8c30Self *self, Unk6b8c30Tgt *tgt, f32 d) {
+void AISysCharacterMovement(void *a, Unk6b8c30Self *self, Unk6b8c30Tgt *tgt,
+                            f32 d) {
   self->flags &= 0xdfffffff;
   if (g_unk00ad6958 &&
       ((int (*)(void *, void *, void *))g_unk00ad6958)(a, self, tgt)) {

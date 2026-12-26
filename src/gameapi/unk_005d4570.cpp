@@ -543,7 +543,7 @@ int FUN_005d5150(Sel005d5150 *s) {
 // write it here
 
 // FUNCTION: LEGOBATMAN 0x005d51e0
-void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3) {
+void Hint_SetHint(Unk5d51e0Hint *h, i32 force, i32 arg3) {
   if (g_unk00ac6f24 != NULL && (Unk5d51e0Hint *)g_unk00ac6f24 == h) {
     return;
   }
@@ -688,7 +688,7 @@ void FUN_005d5360(f32 elapsed) {
         ++hint;
         continue;
       }
-      FUN_005d51e0((Unk5d51e0Hint *)hint, 0, 0);
+      Hint_SetHint((Unk5d51e0Hint *)hint, 0, 0);
     }
     ++hint;
   }

@@ -828,8 +828,8 @@ struct AddPartParams { // size 0xd8
 
 PART_s *AddPart(AddPartParams *parameters);
 void PartStop_Flickerer(PART_s *part);
-i32 FUN_005f7d00(PART_s *part);
-i32 FUN_0048dc20(void);
+i32 PartDraw_Flickerer(PART_s *part);
+i32 ReleaseHearts(void);
 struct EXPLOSION;
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
@@ -895,7 +895,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
     NuVecRotateX(&direction, &direction, blowup->sfa);
     NuVecRotateY(&direction, &direction, blowup->sfc);
     if (blowup->b118 != 0xff)
-      hearts = coins > 0 ? FUN_0048dc20() : 0;
+      hearts = coins > 0 ? ReleaseHearts() : 0;
     if (blowup->b124 & 1) {
       hearts = 0;
       coins *= 0.1f;
@@ -943,7 +943,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
         part.matrix = &matrix;
         part.velocity = &velocity;
         part.flicker_flags = 1;
-        part.draw_fn = FUN_005f7d00;
+        part.draw_fn = PartDraw_Flickerer;
         part.stop_fn = PartStop_Flickerer;
         part.gravity = type->f94;
         part.flags |= 0x80;
@@ -1006,11 +1006,11 @@ extern void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position,
                                               i16 z_rotation, i16 y_rotation,
                                               numtx_s *particle_orientation);
 i32 IsSfxLooping(i32 sfx);
-void *GameAntiNode_Add(void *sys, nuvec_s *pos, u16 rot, void *data, f32 f,
-                       i32 flag);
-void GameAntiNode_Update(void *sys, void *node, nuvec_s *pos, u16 rot,
-                         void *data, f32 f, i32 flag);
-void GameAntiNode_Remove(void *sys, void *node);
+void *GameAntinode_RegisterAntiNodeUsingData(void *sys, nuvec_s *pos, u16 rot,
+                                             void *data, f32 f, i32 flag);
+void GameAntinode_UpdateAntiNodeUsingData(void *sys, void *node, nuvec_s *pos,
+                                          u16 rot, void *data, f32 f, i32 flag);
+void GameAntinode_UnregisterAntiNode(void *sys, void *node);
 
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
@@ -1037,7 +1037,7 @@ extern void (*g_unk00ab08a0)(GIZMOBLOWUP_s *blowup);
 
 i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
               i32 context);
-void Unk_GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup);
+void GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup);
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
 
@@ -1176,7 +1176,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
       blowup->flags |= 0x20000;
     }
     if (blowup->draw_flags & 0x800)
-      Unk_GizmoBlowupCreateStuff(blowup);
+      GizmoBlowupCreateStuff(blowup);
     if (g_unk00ac738c != NULL)
       g_unk00ac738c(blowup);
     if ((blowup->flags & 1) && g_unk00ab08a0 != NULL)
@@ -1192,7 +1192,8 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
     if (blowup->draw_flags & 0x40000)
       effect_flags = 0x13;
     if (blowup->antinode != NULL) {
-      GameAntiNode_Remove(g_unk00960894->game_antinode_sys, blowup->antinode);
+      GameAntinode_UnregisterAntiNode(g_unk00960894->game_antinode_sys,
+                                      blowup->antinode);
       blowup->antinode = NULL;
     }
     shake = 1;
@@ -1443,14 +1444,14 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     if (blowup->visible) {
       if (blowup->antinode != NULL) {
         if (updated)
-          GameAntiNode_Update(
+          GameAntinode_UpdateAntiNodeUsingData(
               g_unk00960894->game_antinode_sys, blowup->antinode, &blowup->f58,
               blowup->rot_z + blowup->rot_y, blowup->type->anti_node_data, 0.0f,
               !((blowup->draw_flags >> 14) & 1));
       } else {
         if (!updated)
           UpdateMidPos(blowup);
-        blowup->antinode = GameAntiNode_Add(
+        blowup->antinode = GameAntinode_RegisterAntiNodeUsingData(
             g_unk00960894->game_antinode_sys, &blowup->f58,
             blowup->rot_z + blowup->rot_y, blowup->type->anti_node_data, 0.0f,
             !((blowup->draw_flags >> 14) & 1));
@@ -1458,7 +1459,8 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
           ((u8 *)blowup->antinode)[0x37] |= 1;
       }
     } else if (blowup->antinode != NULL) {
-      GameAntiNode_Remove(g_unk00960894->game_antinode_sys, blowup->antinode);
+      GameAntinode_UnregisterAntiNode(g_unk00960894->game_antinode_sys,
+                                      blowup->antinode);
       blowup->antinode = NULL;
     }
   }

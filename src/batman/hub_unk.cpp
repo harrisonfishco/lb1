@@ -416,7 +416,7 @@ void HubSelectLevelFromEvent(void) {
 // write it here
 
 // FUNCTION: LEGOBATMAN 0x00493060
-void Unk_SetCutscene(char *name) {
+void Hub_SetLevelSelectedCutscene(char *name) {
   if (name) {
     g_unk009c971c = CutScene_Find(g_unk00960894->cutscene_sys, name);
   } else {
@@ -3017,12 +3017,12 @@ i32 Hub_CheckPlayerArea(HubObjView *o) {
   return 0;
 }
 
-extern i32 Hub_Unk4017c6(HubObjView *o);
+extern i32 Hub_CheckPlayerArea(HubObjView *o);
 
 // FUNCTION: LEGOBATMAN 0x00499cf0
 i32 Hub_CheckPlayerFlag(HubObjView *o) {
   if (o->info->flags & 0x1000000) {
-    if (!Hub_Unk4017c6(o)) {
+    if (!Hub_CheckPlayerArea(o)) {
       return 1;
     }
   }
@@ -5240,7 +5240,7 @@ extern i32 g_unk009c5974;
 extern i16 HubFreePlayModel[2];
 void InitSuperStory(i32 episode);
 void Arcade_AwardPoint(i32 player_index, i32 reset_streak, i32 amount);
-void FUN_004a6580(i32 a, i32 b, i32 area, i32 c, i32 d);
+void MakeFreePlayModelList(i32 a, i32 b, i32 area, i32 c, i32 d);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 
 // GLOBAL: LEGOBATMAN 0x00aca844
@@ -6805,8 +6805,9 @@ void HubUpdateSelectMode(void) {
     if (!(g_unk009c9184 >= g_unk009c909c)) {
       return;
     }
-    FUN_004a6580(HubFreePlayModel[0], HubFreePlayModel[1],
-                 *(i8 *)(LDataList + hub_new_level * 0x150 + 0xab), -1, 1);
+    MakeFreePlayModelList(HubFreePlayModel[0], HubFreePlayModel[1],
+                          *(i8 *)(LDataList + hub_new_level * 0x150 + 0xab), -1,
+                          1);
     g_unk009c5974 = 2;
     g_unk00ab0884 = 1;
     g_unk00ab0894 = 1;
@@ -7133,8 +7134,9 @@ void HubUpdateBonusMode(void) {
     if (!(g_unk009c90a8 >= g_unk009c96d0)) {
       return;
     }
-    FUN_004a6580(HubFreePlayModel[0], HubFreePlayModel[1],
-                 *(i8 *)(LDataList + hub_new_level * 0x150 + 0xab), -1, 1);
+    MakeFreePlayModelList(HubFreePlayModel[0], HubFreePlayModel[1],
+                          *(i8 *)(LDataList + hub_new_level * 0x150 + 0xab), -1,
+                          1);
     g_unk00a97d70 = 1.0f;
     NextArea_FreePlay = 1;
     FreePlay = 1;

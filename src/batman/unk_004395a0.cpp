@@ -397,7 +397,7 @@ extern i16 g_unk009cdaa0;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 
-void FUN_00434630();
+void ReCalculateCompletionPoints();
 void FUN_00434da0();
 void AddFancyMessageRGB(char *text, f32 x, f32 y, f32 scale, f32 duration,
                         i32 message_id, u8 red, u8 green, u8 blue);
@@ -412,7 +412,7 @@ void FUN_004374e0(void *buildit) {
     AddFancyMessageRGB(TTab[g_unk009cdaa0], 0.0f, 0.0f, 0.6f, 1.25f, 1, 255, 0,
                        0);
     FUN_00434da0();
-    FUN_00434630();
+    ReCalculateCompletionPoints();
     AddPartDebris(((WorldView004374e0 *)WORLD)->part_debris_sys, 2,
                   &((BuildItView004374e0 *)g_9c9fc0)->position);
   }

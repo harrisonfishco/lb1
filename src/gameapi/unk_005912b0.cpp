@@ -1209,8 +1209,8 @@ struct QFntFile_s;
 void NuQFntMove2d(QFntFile_s *font, f32 x, f32 y, f32 z);
 void NuQFntSetColour2d(vufnt_s *font, u32 colour);
 void NuQFntPrint2dU(vufnt_s *font, char *text);
-float NuSpecialGetF_00710270(void);
-float NuSpecialGetF_00710280(void);
+float NuQFntGetLengthScale(void);
+float NuQFntGetHeightScale(void);
 
 struct FreeNode00590df0 {
   FreeNode00590df0 *next;
@@ -1386,8 +1386,8 @@ void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
     NuQFntMove2d(0, x, y, 0.0f);
     NuQFntSetColour2d(0, 0x80000000);
     NuQFntPrint2dU(0, text);
-    x += NuSpecialGetF_00710270() * 2;
-    y = y - NuSpecialGetF_00710280();
+    x += NuQFntGetLengthScale() * 2;
+    y = y - NuQFntGetHeightScale();
     NuQFntMove2d(0, x, y, 0.0f);
     NuQFntSetColour2d(0, colour);
     NuQFntPrint2dU(0, text);

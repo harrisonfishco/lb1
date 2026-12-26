@@ -130,7 +130,7 @@ void *AddPart(HatAddPart *p);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
 void FUN_0065bb40(void *);
 void PartStop_Flickerer(void *);
-void FUN_005f7bb0(void *);
+void PartImpact_Brick(void *);
 struct PART_s;
 void PartCollide_3D(PART_s *part);
 
@@ -156,7 +156,7 @@ extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x008514d0
 extern f32 g_unk008514d0;
 
-i32 FUN_005f7d00(PART_s *part);
+i32 PartDraw_Flickerer(PART_s *part);
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 float NuFmod(float a, float b);
@@ -308,7 +308,7 @@ void FUN_0065bb40(void *vp) {
 i32 FUN_0065bed0(HatPartDraw *p) {
   numtx_s m;
   f32 sign;
-  i32 r = FUN_005f7d00((PART_s *)p);
+  i32 r = PartDraw_Flickerer((PART_s *)p);
   if (r != 0 && (p->flags & 2) != 0 && (p->f21a & 0x20) != 0) {
     p->flags &= ~0x200;
     if (p->hasLight != 0) {
@@ -364,7 +364,7 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   params.fd4 = 0x22;
   params.f50 = PartStop_Flickerer;
   params.f58 = (void (*)(void *))FUN_0065bed0;
-  params.f3c = FUN_005f7bb0;
+  params.f3c = PartImpact_Brick;
   params.f40 = (void (*)(void *))PartCollide_3D;
   char *r = (char *)AddPart(&params);
   if (r != 0)

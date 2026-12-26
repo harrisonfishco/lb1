@@ -145,7 +145,7 @@ static i32 FUN_00415c60(char *object, i32 kind) {
 void *Unk_InlineUser_00415c60(void) { return (void *)FUN_00415c60; }
 
 // FUNCTION: LEGOBATMAN 0x00415d00
-EXPLOSION *FUN_00415d00(nuvec_s *position, i32 flags, f32 radius) {
+EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
   AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x26,
                 position);
   AddGameDebris((APIDEBRISSYS_s *)((Unk415d00World *)WORLD)->debris, 0x27,
@@ -181,7 +181,7 @@ static void FUN_00415ef0(u8 *part) {
     flags = 0x1227;
   }
   u8 *explosion =
-      (u8 *)FUN_00415d00((nuvec_s *)(part + 0x88), flags, g_unk0085158c);
+      (u8 *)Detonate((nuvec_s *)(part + 0x88), flags, g_unk0085158c);
   if (explosion != NULL) {
     u8 *who = *(u8 **)(part + 4);
     if (who != NULL) {

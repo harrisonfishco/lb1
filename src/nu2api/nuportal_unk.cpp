@@ -1639,7 +1639,7 @@ static void Hook_006fced0(...) {}
 void Unk_HookUser_006fced0(void *p) { Hook_006fced0(p); }
 
 // FUNCTION: LEGOBATMAN 0x00719950
-i32 FUN_00719950(Unk719950Table *tbl, u8 *idx, u8 *out, f32 t) {
+i32 StateAnimEvaluate(Unk719950Table *tbl, u8 *idx, u8 *out, f32 t) {
   i32 changed = 0;
   if (*idx < tbl->count) {
     while (tbl->times[*idx] <= t) {

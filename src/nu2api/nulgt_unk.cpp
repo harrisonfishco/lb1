@@ -1584,7 +1584,7 @@ f32 NuFloorF(f32 x);
 void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u, f32 v);
 
 // FUNCTION: LEGOBATMAN 0x00721800
-void FUN_00721800(f32 frame_time) {
+void NuDisplayListAnimateMtls(f32 frame_time) {
   Unk721800Set *set;
   g_unk02a10c44 += frame_time;
   NuThreadCriticalSectionBegin(g_unk029f45f4);

@@ -347,7 +347,7 @@ struct Unk4f0970Sig {
 };
 
 // FUNCTION: LEGOBATMAN 0x004f0970
-void FUN_004f0970(PickupHolder_s *w, i32 unused, char *data) {
+void Signals_Reset(PickupHolder_s *w, i32 unused, char *data) {
   char *s;
   i32 i;
   if (w == NULL) {
@@ -530,7 +530,7 @@ void UpdateMiniAnimPacket(CHARACTERMODEL_s *model,
                           f32 movement_speed, f32 blend_step);
 
 // FUNCTION: LEGOBATMAN 0x004f0db0
-void FUN_004f0db0(WORLDINFO_s *world) {
+void Signals_LateUpdate(WORLDINFO_s *world) {
   SIGNAL *s = world->signals;
   i32 i = 0;
   if (world->signal_count > 0) {

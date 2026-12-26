@@ -520,7 +520,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
 }
 
 // FUNCTION: LEGOBATMAN 0x00634420
-void FUN_00634420(char *obj) {
+void GizmoPickups_Draw(char *obj) {
   if (obj != 0) {
     if (CUTSTOPGAME == 0 ||
         (*(unsigned char *)(*(char **)(obj + 0x12c) + 0x64) & 0xe0) == 0) {
