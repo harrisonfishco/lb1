@@ -178,9 +178,9 @@ struct Unk0058f780Obj {
 };
 struct Unk00590650Obj;
 // GLOBAL: LEGOBATMAN 0x00a93de8
-Unk00590650Obj *g_unk00a93de8;
+extern Unk00590650Obj *g_unk00a93de8;
 // GLOBAL: LEGOBATMAN 0x00a93dec
-Unk0058f780Obj *g_unk00a93dec;
+extern Unk0058f780Obj *g_unk00a93dec;
 
 // FUNCTION: LEGOBATMAN 0x0058f780
 void Unk_0058f780(Unk0058f780Obj *obj) {
@@ -202,7 +202,7 @@ void Unk0058f800Obj::SetB4(i32 v) { *(i32 *)GetB4Addr() = v; }
 char *Unk0058f800Obj::GetB4Addr() { return &fb4; }
 #pragma optimize("", on)
 
-i32 g_unk00a93de0;
+extern i32 g_unk00a93de0;
 
 #pragma optimize("", off)
 
@@ -213,7 +213,7 @@ struct Unk0058fab0Obj {
 };
 i32 Unk_0058f9a0(void);
 i32 *Unk_0058f9b0(void);
-unsigned __int64 g_unk00a93df0;
+extern unsigned __int64 g_unk00a93df0;
 extern "C" int printf(const char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x0058f8a0
@@ -242,7 +242,7 @@ void DebugPrintJobStatuses(void) {
 i32 Unk_0058f9a0(void) { return g_unk00a93de0; }
 #pragma optimize("", on)
 
-i32 g_unk00a375d8;
+extern i32 g_unk00a375d8;
 
 #pragma optimize("", off)
 // FUNCTION: LEGOBATMAN 0x0058f9b0
@@ -575,7 +575,7 @@ extern void(__stdcall *g_unk02a17978)(u32, i32, i32);
 
 #pragma optimize("", off)
 
-i32 g_unk00a93df8;
+extern i32 g_unk00a93df8;
 
 // FUNCTION: LEGOBATMAN 0x005900a0
 i32 Unk_005900a0(i32 *out) {

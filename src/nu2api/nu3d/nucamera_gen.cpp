@@ -148,15 +148,15 @@ extern i32 g_unk029f3f78;
 // GLOBAL: LEGOBATMAN 0x009a6f10
 extern NUMTX g_unk009a6f10;
 // GLOBAL: LEGOBATMAN 0x029e3c70
-f32 g_unk029e3c70[16];
+extern f32 g_unk029e3c70[16];
 // GLOBAL: LEGOBATMAN 0x029e3cb0
-f32 g_unk029e3cb0[16];
+extern f32 g_unk029e3cb0[16];
 // GLOBAL: LEGOBATMAN 0x029e3cf0
-f32 g_unk029e3cf0[16];
+extern f32 g_unk029e3cf0[16];
 // GLOBAL: LEGOBATMAN 0x029e3d40
-f32 g_unk029e3d40[16];
+extern f32 g_unk029e3d40[16];
 // GLOBAL: LEGOBATMAN 0x029e3d80
-f32 g_unk029e3d80[16];
+extern f32 g_unk029e3d80[16];
 // GLOBAL: LEGOBATMAN 0x029f3d40
 extern f32 g_unk029f3d40[3];
 // GLOBAL: LEGOBATMAN 0x029f3d6c

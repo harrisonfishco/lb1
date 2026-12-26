@@ -2159,7 +2159,7 @@ struct Unk714980Block {
 };
 
 // GLOBAL: LEGOBATMAN 0x029f2b88
-Unk714980Block g_unk029f2b88;
+extern Unk714980Block g_unk029f2b88;
 
 // FUNCTION: LEGOBATMAN 0x007147f0
 void Unk_007147f0(void) {
@@ -2177,7 +2177,7 @@ struct Unk714a70Block {
   i32 f10;
   i32 f14;
 };
-Unk714a70Block g_unk029f2bdc;
+extern Unk714a70Block g_unk029f2bdc;
 
 // FUNCTION: LEGOBATMAN 0x00714840
 void Unk_00714840(void) {
@@ -2412,7 +2412,7 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode,
 extern int g_shadowMethod;
 extern char g_shadowsEnabled;
 extern int g_unk0094c0a8;
-int g_unk029f2b6c;
+extern int g_unk029f2b6c;
 
 // FUNCTION: LEGOBATMAN 0x00714cd0
 void UpdateShadowFlag(void) {
@@ -2503,7 +2503,7 @@ struct Unk714e50Params {
   i32 v[7];
 };
 extern Unk714e50Params g_unk029f2d6c;
-i32 g_unk029f2d84;
+extern i32 g_unk029f2d84;
 
 // FUNCTION: LEGOBATMAN 0x00714e50
 void SetUnk029f2d6c(Unk714e50Params *p) {
@@ -2515,20 +2515,20 @@ void SetUnk029f2d6c(Unk714e50Params *p) {
 void SetUnk029f2d88(i32 v) { g_unk029f2d88 = v; }
 
 extern i32 g_unk029f2b38;
-f32 g_unk029f2b70;
-i32 g_unk029f2b54;
-i32 g_unk029f2b58;
+extern f32 g_unk029f2b70;
+extern i32 g_unk029f2b54;
+extern i32 g_unk029f2b58;
 extern i32 g_unk029f2b6c;
-i32 g_unk029f2b7c;
-i32 g_unk029f2b80;
-i32 g_unk029f2b84;
-i32 g_unk029f2bf4;
-i32 g_unk029f2c14;
-i32 g_unk029f2c10;
-i32 g_unk029f2ca8;
-i32 g_unk029f2ca4;
+extern i32 g_unk029f2b7c;
+extern i32 g_unk029f2b80;
+extern i32 g_unk029f2b84;
+extern i32 g_unk029f2bf4;
+extern i32 g_unk029f2c14;
+extern i32 g_unk029f2c10;
+extern i32 g_unk029f2ca8;
+extern i32 g_unk029f2ca4;
 extern i32 g_unk029f2cbc;
-i32 g_unk029f2d68;
+extern i32 g_unk029f2d68;
 extern i32 g_unk029f2d84;
 extern i32 g_unk029f2d88;
 extern i32 g_unk029f2b30;

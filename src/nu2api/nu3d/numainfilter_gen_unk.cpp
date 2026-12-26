@@ -2792,12 +2792,12 @@ void FUN_006f4a80(void *info, i32 zero, void *tex);
 void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
                                           u32 low, u32 high);
 extern u32 g_unk00b09808[2];
-u32 g_unk00b09810[2];
+extern u32 g_unk00b09810[2];
 void Unk_006e5f60(void);
 
 Unk006fe540Shaders *g_unk029f3e30;
 Unk006fe540Shaders *g_unk029f3e34;
-u32 g_unk00b09830[2];
+extern u32 g_unk00b09830[2];
 
 // FUNCTION: LEGOBATMAN 0x006ffd40
 void FUN_006ffd40(UnkGraphicsRenderTexture *tex0,
@@ -2852,7 +2852,7 @@ void FUN_006ffd40(UnkGraphicsRenderTexture *tex0,
   PCGraphicsBindEffectTexture(0, 5);
 }
 
-u32 g_unk00b09818[2];
+extern u32 g_unk00b09818[2];
 
 // GLOBAL: LEGOBATMAN 0x029f3e34
 extern Unk006fe540Shaders *g_unk029f3e34;

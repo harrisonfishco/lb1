@@ -60,21 +60,21 @@ void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
 // GLOBAL: LEGOBATMAN 0x029f1b4c
 extern nuvec_s g_unk029f1b4c;
 // GLOBAL: LEGOBATMAN 0x029f1b58
-nuvec_s g_unk029f1b58;
+extern nuvec_s g_unk029f1b58;
 // GLOBAL: LEGOBATMAN 0x029f1b64
-nuvec_s g_unk029f1b64;
+extern nuvec_s g_unk029f1b64;
 // GLOBAL: LEGOBATMAN 0x029f1b70
-nuvec_s g_unk029f1b70;
+extern nuvec_s g_unk029f1b70;
 // GLOBAL: LEGOBATMAN 0x029f1b7c
-nuvec_s g_unk029f1b7c;
+extern nuvec_s g_unk029f1b7c;
 // GLOBAL: LEGOBATMAN 0x029f1b88
-nuvec_s g_unk029f1b88;
+extern nuvec_s g_unk029f1b88;
 // GLOBAL: LEGOBATMAN 0x029f1b94
-nuvec_s g_unk029f1b94;
+extern nuvec_s g_unk029f1b94;
 // GLOBAL: LEGOBATMAN 0x029f1ba0
-nuvec_s g_unk029f1ba0;
+extern nuvec_s g_unk029f1ba0;
 // GLOBAL: LEGOBATMAN 0x029f1bac
-nuvec_s g_unk029f1bac;
+extern nuvec_s g_unk029f1bac;
 // GLOBAL: LEGOBATMAN 0x029f1bb8
 nuvec_s g_unk029f1bb8;
 // GLOBAL: LEGOBATMAN 0x029f1bc4
@@ -2230,12 +2230,8 @@ void NuTimeBarSlotReset(i32 a, i32 b);
 static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
 extern "C" i32 dat_029f1b40;
-extern "C" {
-i32 dat_029f1b44;
-}
-extern "C" {
-i32 dat_029f1b48;
-}
+extern "C" i32 dat_029f1b44;
+extern "C" i32 dat_029f1b48;
 // FUNCTION: LEGOBATMAN 0x0058c440
 void FUN_0058c440(char *obj) {
   FUN_00588d90((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0),

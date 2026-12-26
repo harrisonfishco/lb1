@@ -1500,7 +1500,7 @@ struct Unk0064f380Entry {
 extern i16 g_unk00aca274[];
 extern i16 g_unk00ad1260[];
 extern Unk0064f380Entry *g_unk00ad0bd8;
-u16 g_unk00ad0bde;
+extern u16 g_unk00ad0bde;
 extern u32 g_unk00ab08d0;
 i32 EpisodeObjMatchesFirst(void *a);
 struct CollectEntry_s;
@@ -2238,15 +2238,15 @@ struct FadeSystem {
 };
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ad18c8
-StatusArea64 *g_unk00ad18c8;
+extern StatusArea64 *g_unk00ad18c8;
 // GLOBAL: LEGOBATMAN 0x00ad1954
-i16 g_unk00ad1954;
+extern i16 g_unk00ad1954;
 // GLOBAL: LEGOBATMAN 0x00ad1956
-i16 g_unk00ad1956;
+extern i16 g_unk00ad1956;
 // GLOBAL: LEGOBATMAN 0x00ad195a
-u8 g_unk00ad195a;
+extern u8 g_unk00ad195a;
 // GLOBAL: LEGOBATMAN 0x00ad195b
-u8 g_unk00ad195b;
+extern u8 g_unk00ad195b;
 // GLOBAL: LEGOBATMAN 0x00ad19d2
 extern i16 g_unk00ad19d2;
 // GLOBAL: LEGOBATMAN 0x00aca894
@@ -2293,8 +2293,7 @@ void FUN_005a57d0(void);
 void InitChallenge(i32 area);
 void InitMission(MISSIONSYS *system, i32 index);
 void NuSound3StopRumble(void);
-u32 g_unk00ad18b0;
-extern u32 g_unk00ad1964;
+extern u32 g_unk00ad18b0, g_unk00ad1964;
 
 // FUNCTION: LEGOBATMAN 0x00650410
 void FUN_00650410(i32 choice) {
@@ -2365,14 +2364,9 @@ void FUN_00650410(i32 choice) {
 // FUNCTION: LEGOBATMAN 0x006506b0
 void Unk_006506b0(void) {}
 
-u32 g_unk00ad18ac;
-u32 g_unk00ad18b4;
-extern u32 g_unk00ad18b0;
-u32 g_unk00ad18b8;
-u32 g_unk00ad18bc;
-u32 g_unk00ad18c0;
-u32 g_unk00ad18c4;
-f32 g_unk00ad191c;
+extern u32 g_unk00ad18ac, g_unk00ad18b0, g_unk00ad18b4;
+extern u32 g_unk00ad18b8, g_unk00ad18bc, g_unk00ad18c0, g_unk00ad18c4;
+extern f32 g_unk00ad191c;
 
 // FUNCTION: LEGOBATMAN 0x006506c0
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
@@ -2603,11 +2597,11 @@ extern i32 g_unk00ad1a10;
 // GLOBAL: LEGOBATMAN 0x00ad1968
 extern u8 g_unk00ad1968;
 // GLOBAL: LEGOBATMAN 0x00ad1971
-u8 g_unk00ad1971;
+extern u8 g_unk00ad1971;
 // GLOBAL: LEGOBATMAN 0x00ad19d4
-u8 g_unk00ad19d4;
+extern u8 g_unk00ad19d4;
 // GLOBAL: LEGOBATMAN 0x00ad19d0
-u16 g_unk00ad19d0;
+extern u16 g_unk00ad19d0;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern u8 *g_unk00ad11c0;
 // GLOBAL: LEGOBATMAN 0x00ad1964

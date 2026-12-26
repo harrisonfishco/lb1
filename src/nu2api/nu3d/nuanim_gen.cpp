@@ -364,9 +364,9 @@ typedef void (*Unk0072d000JointFn)(NUMTX *matrix, void *data, void *extra);
 // GLOBAL: LEGOBATMAN 0x029f3eec
 extern Unk0072d000JointFn g_unk029f3eec;
 // GLOBAL: LEGOBATMAN 0x029f3ef0
-void **g_unk029f3ef0;
+extern void **g_unk029f3ef0;
 // GLOBAL: LEGOBATMAN 0x029f3ef4
-i32 *g_unk029f3ef4;
+extern i32 *g_unk029f3ef4;
 
 // FUNCTION: LEGOBATMAN 0x0070b840
 void NuAnimBuffEvaluateCallback(Unk0072d000JointFn callback, void **data,
@@ -3451,14 +3451,14 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
 void NuVpGetPosition2(f32 *x, f32 *y);
 
 extern u32 g_unk029f2b38;
-i32 g_unk029f2b3c;
-f32 g_unk029f2b40;
-f32 g_unk029f2b44;
-f32 g_unk029f2b48;
-f32 g_unk029f2b4c;
-f32 g_unk029f2b50;
-i32 g_unk029e3ae8;
-i32 g_unk029e3aec;
+extern i32 g_unk029f2b3c;
+extern f32 g_unk029f2b40;
+extern f32 g_unk029f2b44;
+extern f32 g_unk029f2b48;
+extern f32 g_unk029f2b4c;
+extern f32 g_unk029f2b50;
+extern i32 g_unk029e3ae8;
+extern i32 g_unk029e3aec;
 extern i32 g_unk029f3f74;
 extern i32 g_unk029f3f78;
 extern i32 g_unk009a1e40;
@@ -4298,8 +4298,8 @@ void NuVisiOctree(Unk0072fd50Result *result) {
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 extern f32 g_unk009a6ecc;
-f32 g_unk029e3b10;
-f32 g_unk029e3b14;
+extern f32 g_unk029e3b10;
+extern f32 g_unk029e3b14;
 // GLOBAL: LEGOBATMAN 0x009a7090
 NUMTX g_unk009a7090 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                        0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
@@ -4353,9 +4353,9 @@ void FUN_0072fd90(NUMTX *out, NUMTX *in, Unk0072fd90Cam *cam, i32 flag) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029e3b18
-f32 g_unk029e3b18;
+extern f32 g_unk029e3b18;
 // GLOBAL: LEGOBATMAN 0x029e3b1c
-f32 g_unk029e3b1c;
+extern f32 g_unk029e3b1c;
 // GLOBAL: LEGOBATMAN 0x02a11910
 f32 g_unk02a11910[16];
 
@@ -4432,7 +4432,7 @@ extern NUMTX g_unk009a7150;
 // GLOBAL: LEGOBATMAN 0x029f19d8
 extern NUMTX g_unk029f19d8;
 // GLOBAL: LEGOBATMAN 0x029f3394
-NUMTX g_unk029f3394;
+extern NUMTX g_unk029f3394;
 // GLOBAL: LEGOBATMAN 0x029f3fb0
 extern i32 g_unk029f3fb0;
 // GLOBAL: LEGOBATMAN 0x029f3fbc
@@ -4686,7 +4686,7 @@ extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
 }
 
 void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
-NUVEC g_unk029f3d40;
+extern NUVEC g_unk029f3d40;
 
 // FUNCTION: LEGOBATMAN 0x00730730
 void FUN_00730730(f32 *m, NUVEC *dir) {

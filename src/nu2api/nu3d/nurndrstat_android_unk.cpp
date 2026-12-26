@@ -13,9 +13,9 @@ extern i32 g_rndr_state_global_id;
 // GLOBAL: LEGOBATMAN 0x00b102e6
 extern u16 g_rndr_state_reflection_id;
 // GLOBAL: LEGOBATMAN 0x00b10548
-i32 g_rndr_state_reflection;
+extern i32 g_rndr_state_reflection;
 // GLOBAL: LEGOBATMAN 0x00b1054c
-void *g_rndr_state_reflection_state;
+extern void *g_rndr_state_reflection_state;
 
 // FUNCTION: LEGOBATMAN 0x006ebae0
 void RndrStateSetReflection(i32 reflection) {
@@ -27,9 +27,9 @@ void RndrStateSetReflection(i32 reflection) {
 
 void NuRndrClear(i32 clear_flags, i32 bg_colour, f32 alpha);
 
-f32 g_rndr_fog_far_b10550;
-f32 g_rndr_fog_b10554;
-f32 g_rndr_fog_b10558;
+extern f32 g_rndr_fog_far_b10550;
+extern f32 g_rndr_fog_b10554;
+extern f32 g_rndr_fog_b10558;
 
 // FUNCTION: LEGOBATMAN 0x006ebb10
 void Unk_006ebb10(f32 a, f32 b, f32 c) {
@@ -183,10 +183,7 @@ skip:
 struct RndrQ4 {
   u32 a, b, c, d;
 };
-u32 g_rndr_b109c4;
-u32 g_rndr_b109c8;
-u32 g_rndr_b109cc;
-extern u32 g_rndr_b109c0;
+extern u32 g_rndr_b109c0, g_rndr_b109c4, g_rndr_b109c8, g_rndr_b109cc;
 extern i32 g_rndr_29dcbf4;
 void FUN_006ebe80(f32 a, RndrQ4 q);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
@@ -989,7 +986,7 @@ struct RndrV3 {
 extern RndrV3 g_rndr_29dcc34;
 extern f32 g_rndr_29f4628, g_rndr_29f462c;
 extern u32 g_rndr_299658c;
-RndrEntry28 g_rndr_entries_b0bb20[32];
+extern RndrEntry28 g_rndr_entries_b0bb20[32];
 
 // FUNCTION: LEGOBATMAN 0x006ecbd0
 void NuRndrStateInit006ecbd0(void) {
@@ -1914,7 +1911,7 @@ extern void *nuspecial_shadow_manager;
 // GLOBAL: LEGOBATMAN 0x029e6384
 extern void *g_unk029e6384[];
 // GLOBAL: LEGOBATMAN 0x029e6404
-i32 g_unk029e6404;
+extern i32 g_unk029e6404;
 // GLOBAL: LEGOBATMAN 0x029ee87c
 extern u32 g_unk029ee87c;
 // GLOBAL: LEGOBATMAN 0x029f3d18

@@ -222,7 +222,7 @@ extern void rtlApplySetScale(void *a, void *b, void *c, i32 d, i32 e, f32 f,
                              i32 g);
 
 extern char LevelLightingData[];
-f32 LevelLightingAmbient[3];
+extern f32 LevelLightingAmbient[3];
 extern nuvec_s g_unk029f3d50;
 f32 rtlSpecularValue(char *p);
 void Unk_0058cbc0(char *p, f32 v);

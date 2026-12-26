@@ -119,7 +119,7 @@ i32 Hint_isAvailable(i32 id) {
   return 0;
 }
 
-i32 g_unk00ac6f20;
+extern i32 g_unk00ac6f20;
 
 // FUNCTION: LEGOBATMAN 0x005d4800
 u32 Hint_isComplete(i32 id) {
@@ -277,10 +277,8 @@ extern "C" void HintSys_Dismiss(void) {
 
 // from saga-pc legoapi/hint.cpp
 void *g_unk00ac6f00;
-i32 g_unk00ac6f2c;
-i32 g_unk00ac6f30;
-extern i32 g_unk00ac6f20;
-u8 g_unk00ac6f29;
+extern i32 g_unk00ac6f20, g_unk00ac6f2c, g_unk00ac6f30;
+extern u8 g_unk00ac6f29;
 extern f32 g_unk00ac6f34;
 
 // FUNCTION: LEGOBATMAN 0x005d4d90
