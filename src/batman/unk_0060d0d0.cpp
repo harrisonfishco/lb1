@@ -26,7 +26,7 @@ void Unk_SetPair_0060d0f0(i32 a, i32 b) {
 #include "leveldata_unk.h"
 
 struct NuPadUnk006dd5b0;
-void NuFParDestroy(struct NuPadUnk006dd5b0 *p);
+void NuFParDestroy(nufpar_s *p);
 NUFPAR *NuFParCreate(char *filename);
 int NuFParGetLine(NUFPAR *parser);
 int NuFParGetWord(NUFPAR *parser);
@@ -216,7 +216,7 @@ LEVELDATA *Levels_ConfigureList(char *path, VARIPTR *buffer,
     }
   }
 
-  NuFParDestroy((struct NuPadUnk006dd5b0 *)parser);
+  NuFParDestroy((nufpar_s *)((struct NuPadUnk006dd5b0 *)parser));
   if (level_count > 0) {
     buffer->void_ptr = current_level;
     if (count_out != 0) {

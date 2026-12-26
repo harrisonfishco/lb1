@@ -622,7 +622,7 @@ struct CS_WORLDINFO_s {
 // GLOBAL: LEGOBATMAN 0x00acb790
 static CS_WORLDINFO_s *CS_worldinfo;
 
-i32 NuSpecialFind(struct nugscn_s *scene, void *out, char *name, i32 a);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x00acb768
 extern VARIPTR *CS_buffptr;
@@ -1863,7 +1863,7 @@ static f32 g_unk00acb734;
 static f32 g_unk00acb730;
 void SetLevelLights(void *set, f32 scale);
 void NuGCutSceneSysRender(i32 paused);
-void FUN_006f04f0(void *scene);
+void FUN_006f04f0(nugscn_s *scene);
 
 struct CutDrawWorld {
   u8 pad0[0x12c];
@@ -1907,7 +1907,7 @@ void FUN_0061b7f0(char *w) {
   NuGCutSceneSysRender(Paused);
   if (g_unk00acb798 != 0 && world->current_gscn != NULL) {
     SetLevelLights(world->rtl_set, 1.0f);
-    FUN_006f04f0(world->current_gscn);
+    FUN_006f04f0((nugscn_s *)world->current_gscn);
   }
 }
 
@@ -1991,7 +1991,10 @@ struct CutReflectWorld {
   u8 pad0[0x2b04];
   CutLevelObject *level_objects; // 0x2b04
 };
-f32 GameShadow(void *object, void *position, f32 probe_height, i32 mask);
+struct GameObject_s;
+struct nuvec_s;
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 mask);
 extern "C" i32 ShadowInfo(void);
 char *NuSpecialGetName(nuhspecial_s *sp);
 i32 LevelObject_FindIndexFromName_RefOnly(char *name);
@@ -2234,8 +2237,10 @@ void FUN_00737d60(CutDrawHier *hierarchy, void *animation_a, f32 frame_a,
                   void *overrides, NUMTX *matrices);
 void NuHGobjEvalAnim2(CutDrawHier *hierarchy, void *animation, f32 time,
                       i32 override_count, void *overrides, NUMTX *matrices);
-void FUN_00713060(CutDrawHier *hierarchy, i32 override_count, void *overrides,
-                  NUMTX *matrices);
+struct NUHGOBJ_EVAL;
+struct numtx_s;
+void FUN_00713060(NUHGOBJ_EVAL *hierarchy, i32 override_count, void *overrides,
+                  numtx_s *matrices);
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, void *animation_a,
                             f32 frame_a, void *animation_b, f32 frame_b,
                             f32 blend);
@@ -2246,7 +2251,7 @@ void StoreLocatorCoordinates(CutDrawModel *model, NUMTX *world, NUMTX *joints,
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
-i32 Cheat_IsOn(void *cheat);
+i32 Cheat_IsOn(CHEAT_s *cheat);
 void SetZeroLights(void);
 void FUN_0063e330(void *position, f32 scale, void *set, void *buf);
 void FUN_0059b860(CutDrawHier *hierarchy, NUMTX *world, i32 render_count,
@@ -2273,7 +2278,8 @@ void DrawObjectOnCharacter(struct WORLDINFO_s *world, struct GameObject_s *gobj,
                            struct nuvec_s *translation, f32 alpha, f32 scale,
                            i32 extra, struct numtx_s *out);
 void *APICharacterLoaded(i32 id);
-i32 NuHGobjRndr(CutDrawHier *hierarchy, NUMTX *matrix, i32 count, i16 *layers);
+i32 NuHGobjRndr(NUHGOBJ_EVAL *hierarchy, numtx_s *matrix, i32 count,
+                i16 *layers);
 void FUN_006d0ba0(GCutscene *inst, CutDrawLocatorSys *system,
                   CutDrawLocatorInst *state, CutDrawLocator *locator, f32 frame,
                   NUMTX *matrix, i32 paused);
@@ -2486,7 +2492,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       NuHGobjEvalAnim2(hierarchy, animation_b, instance->frame_b, 0, NULL,
                        joint_matrices);
     } else {
-      FUN_00713060(hierarchy, 0, NULL, joint_matrices);
+      FUN_00713060((NUHGOBJ_EVAL *)hierarchy, 0, NULL, joint_matrices);
     }
 
     if (dwa_animation_a != NULL && dwa_animation_b != NULL) {
@@ -2521,7 +2527,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       NuHGobjEvalAnim2(hierarchy, animation_a, instance->frame_a, 0, NULL,
                        joint_matrices);
     } else {
-      FUN_00713060(hierarchy, 0, NULL, joint_matrices);
+      FUN_00713060((NUHGOBJ_EVAL *)hierarchy, 0, NULL, joint_matrices);
     }
     if (dwa_animation_a != NULL) {
       dwa = NuHGobjEvalDwaBlend(render_count, render_indices, dwa_animation_a,
@@ -2654,7 +2660,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
         }
         if (shadow_radius > 0.0f) {
           ground_height =
-              GameShadow(NULL, &world_matrix.m30, g_unk009ca98c, -1);
+              GameShadow(NULL, (nuvec_s *)&world_matrix.m30, g_unk009ca98c, -1);
           shadow_sampled = 1;
           if (ground_height != 2000000.0f) {
             platform = NewShadowOnPlatform();
@@ -2683,7 +2689,8 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       NuVecDistSqr((nuvec_s *)&world_matrix.m30,
                    (nuvec_s *)((char *)GameCam + 0xe8), NULL) < g_unk00acb730) {
     if (shadow_sampled == 0) {
-      ground_height = GameShadow(NULL, &world_matrix.m30, g_unk009ca98c, -1);
+      ground_height =
+          GameShadow(NULL, (nuvec_s *)&world_matrix.m30, g_unk009ca98c, -1);
       if (ground_height != 2000000.0f) {
         platform = NewShadowOnPlatform();
         surface = ShadowInfo();
@@ -2719,7 +2726,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
 
   if (((CutDrawSystem *)g_unk00963964)->object_id != -1 &&
       ((CutDrawSystem *)g_unk00963964)->cheat != NULL &&
-      Cheat_IsOn(((CutDrawSystem *)g_unk00963964)->cheat) != 0) {
+      Cheat_IsOn((CHEAT_s *)(((CutDrawSystem *)g_unk00963964)->cheat)) != 0) {
     dco_id = character_id;
     dco_gcdata = game_data;
     dco_cmodel = model;
@@ -2738,8 +2745,8 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       i32 count = g_unk00acb82c[extra_id].make_layer_list(
           extra_model, render_indices, layer_mask);
       if (count > 0) {
-        NuHGobjRndr(extra_model->hierarchy, &world_matrix, count,
-                    render_indices);
+        NuHGobjRndr((NUHGOBJ_EVAL *)extra_model->hierarchy, &world_matrix,
+                    count, render_indices);
       }
     }
   }
@@ -3431,9 +3438,11 @@ struct CutLCListEntry {
   i16 id;
   i16 pad;
 };
-i32 InModelList(CutLCListEntry *list, i32 id, i32 *out_index);
+i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 void *APICharacterLoaded(i32 id);
-void *NuHGobjGetPOI(void *object, u8 index);
+struct NUHGOBJ_POI;
+struct NUHGOBJ_EVAL;
+NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
 void *FUN_00732530(char *name, u32 *p, void *end);
 
 // FUNCTION: LEGOBATMAN 0x0061dd40
@@ -3464,7 +3473,7 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
         NuFParGetWord(fp) != 0) {
       id = CharIDFromName(fp->word_buf);
       if (id != -1 && APICharacterLoaded(id) == 0 &&
-          InModelList(list, id, NULL) == 0 &&
+          InModelList((APICHARACTERMODELLIST_s *)list, id, NULL) == 0 &&
           (InStory() != 0 || (NuFParGetWord(fp) != 0 &&
                               NuStrICmp(fp->word_buf, "always_load") == 0))) {
         u32 start;
@@ -3485,7 +3494,7 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
           entry->size = world->buffptr - start;
           entry->z68 = 0;
           for (i32 i = 0; i < 20; i++) {
-            entry->poi[i] = NuHGobjGetPOI(entry->obj, (u8)i);
+            entry->poi[i] = NuHGobjGetPOI((NUHGOBJ_EVAL *)entry->obj, (u8)i);
           }
           list[count].id = (i16)id;
           count++;

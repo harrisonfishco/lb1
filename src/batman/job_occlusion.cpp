@@ -69,14 +69,20 @@ int JobOccGet2Bits(const unsigned char *bits, unsigned int index) {
   return (bits[index >> 2] >> ((index & 3) << 1)) & 3;
 }
 
-void NuVecMax(float *, float *, float *);
-void NuVecMin(float *, float *, float *);
+struct nuvec_s;
+void NuVecMax(nuvec_s *, nuvec_s *, nuvec_s *);
+struct nuvec_s;
+void NuVecMin(nuvec_s *, nuvec_s *, nuvec_s *);
 
 // FUNCTION: LEGOBATMAN 0x0073bd60
-void JobOccUnk0073bd60(float *a, float *b, float *c) { NuVecMin(a, b, c); }
+void JobOccUnk0073bd60(float *a, float *b, float *c) {
+  NuVecMin((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
+}
 
 // FUNCTION: LEGOBATMAN 0x0073bd80
-void JobOccUnk0073bd80(float *a, float *b, float *c) { NuVecMax(a, b, c); }
+void JobOccUnk0073bd80(float *a, float *b, float *c) {
+  NuVecMax((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
+}
 
 // Transform a 3-vector by a 4x4 matrix (16 floats, m[col*4+row]) into a
 // 4-vector. FUNCTION: LEGOBATMAN 0x0073be70

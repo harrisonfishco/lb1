@@ -864,12 +864,13 @@ i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type) {
 extern i32 g_unk0096561c;
 extern f32 g_unk00965620;
 extern i32 g_unk00ac745c;
-void ScoreMultiplier_IncrementMultiplier(void *object, i32 amount, i32 max,
-                                         f32 time);
-void ScoreMultiplier_DrawGameMessage(void *a, void *b);
+void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
+                                         i32 max, f32 time);
+void ScoreMultiplier_DrawGameMessage(GameObject_s *a, GameObject_s *b);
 i32 Player_HasInvincibility(void *object);
-void ObjHitObj(void *a, void *target, i32 damage, i32 b, i32 c, i32 context);
-void AddMiscPickups(void *pos, i32 d, i32 type, i32 b, i32 e);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
+              i32 context);
+void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 g_unk00ab3648;
@@ -1014,8 +1015,9 @@ static void FUN_0062fb60(char *obj) {
   u8 t = *(u8 *)((char *)SpecialMoves + *(char *)(obj + 0x9de) * 0x9c + 0x98);
   i32 score = (t != 0xff ? 0x5a : 0) + 10;
   if (p != 0 && *(u8 *)(*(char **)(p + 0xb88) + 0xa) > 1) {
-    ScoreMultiplier_IncrementMultiplier(p, 1, g_unk0096561c, g_unk00965620);
-    ScoreMultiplier_DrawGameMessage(p, obj);
+    ScoreMultiplier_IncrementMultiplier((GameObject_s *)p, 1, g_unk0096561c,
+                                        g_unk00965620);
+    ScoreMultiplier_DrawGameMessage((GameObject_s *)p, (GameObject_s *)obj);
   }
   i32 dmg;
   if ((*(u8 *)(*(char **)(obj + 0x9a8) + 0x1fc) & 0x80) &&
@@ -1024,9 +1026,10 @@ static void FUN_0062fb60(char *obj) {
   } else {
     dmg = -1;
   }
-  ObjHitObj(*(char **)(obj + 0x9a8), obj, dmg, 0x1000, 0, 1);
+  ObjHitObj((GameObject_s *)(*(char **)(obj + 0x9a8)), (GameObject_s *)obj, dmg,
+            0x1000, 0, 1);
   if (score > 0) {
-    AddMiscPickups(obj + 0x80, -1, score, 0, 1);
+    AddMiscPickups((nuvec_s *)(obj + 0x80), -1, score, 0, 1);
   }
 }
 

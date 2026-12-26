@@ -901,10 +901,11 @@ void NuRndrInitStartupMaterials(void) {
 i32 Unk_006f04e0(void) { return 0; }
 
 typedef struct nugscn_s NUGSCN;
-void NuGScnRndr(NUGSCN *scene);
+struct NUGSCN_s;
+void NuGScnRndr(NUGSCN_s *scene);
 
 // FUNCTION: LEGOBATMAN 0x006f04f0
-void FUN_006f04f0(NUGSCN *scene) { NuGScnRndr(scene); }
+void FUN_006f04f0(NUGSCN *scene) { NuGScnRndr((NUGSCN_s *)scene); }
 
 // Scene upload buffer (nugscn_dlist.cpp): start / cursor / end of the
 // temporary read buffer.

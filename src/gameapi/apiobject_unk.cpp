@@ -1830,7 +1830,9 @@ i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required);
 i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf);
 i32 NuFilePakCondense(void *hdr_ptr);
 void *FUN_00732530(char *path, VARIPTR *buf, VARIPTR buf_end);
-void *NuHGobjGetPOI(void *object, u8 index);
+struct NUHGOBJ_POI;
+struct NUHGOBJ_EVAL;
+NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
 void Unk_00595e80(...);
 void Unk_00595e90(...);
 
@@ -1934,7 +1936,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     model->geometry_size = buffer->addr - start;
     for (i = 0; i < 20; ++i)
       ((void **)model->points_of_interest)[i] =
-          NuHGobjGetPOI(model->hierarchy, (u8)i);
+          NuHGobjGetPOI((NUHGOBJ_EVAL *)model->hierarchy, (u8)i);
     start = buffer->addr;
     if (g_unk00a94750 == 0 && list->load != 0) {
       NuStrCpy(pak_path, directory_pack);
@@ -3120,7 +3122,7 @@ struct TransMtlView {
 extern TransMtlView *g_unk02a14dc0;
 extern TransMtlView *g_unk02a14dc4;
 TransMtlView *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(TransMtlView *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x0059b710
 void APITransparentInit(void) {
@@ -3135,7 +3137,7 @@ void APITransparentInit(void) {
   g_unk02a14dc0->z_mode = 0;
   g_unk02a14dc0->alpha_ref = 0;
   g_unk02a14dc0->sort_priority = 0;
-  NuMtlUpdate(g_unk02a14dc0);
+  NuMtlUpdate((numtl_s *)g_unk02a14dc0);
 
   g_unk02a14dc4 = NuMtlCreate3D(1);
   g_unk02a14dc4->u_addr = 1;
@@ -3148,7 +3150,7 @@ void APITransparentInit(void) {
   g_unk02a14dc4->z_mode = 1;
   g_unk02a14dc4->alpha_ref = 0;
   g_unk02a14dc4->sort_priority = 0;
-  NuMtlUpdate(g_unk02a14dc4);
+  NuMtlUpdate((numtl_s *)g_unk02a14dc4);
 }
 
 extern int g_unk00a94774;
@@ -3623,9 +3625,10 @@ struct NUFPAR {
   char *word_buffer_ptr;
 };
 NUFPAR *NuFParCreate(char *filename);
-i32 NuFParGetLine(NUFPAR *parser);
-i32 NuFParGetWord(NUFPAR *parser);
-void NuFParDestroy(NUFPAR *parser);
+struct nufpar_s;
+i32 NuFParGetLine(nufpar_s *parser);
+i32 NuFParGetWord(nufpar_s *parser);
+void NuFParDestroy(nufpar_s *parser);
 
 // FUNCTION: LEGOBATMAN 0x0059c5a0
 CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
@@ -3658,8 +3661,8 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   strings[0] = 0;
   offset = 0;
   inside = 0;
-  while (NuFParGetLine(parser) != 0) {
-    NuFParGetWord(parser);
+  while (NuFParGetLine((nufpar_s *)parser) != 0) {
+    NuFParGetWord((nufpar_s *)parser);
     if (*parser->word_buffer_ptr == 0) {
       continue;
     }
@@ -3671,7 +3674,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
           ++current;
         }
       } else if (NuStrICmp(parser->word_buffer_ptr, "dir") == 0) {
-        if (NuFParGetWord(parser) != 0) {
+        if (NuFParGetWord((nufpar_s *)parser) != 0) {
           length = NuStrLen(parser->word_buffer_ptr);
           if (offset + length + 1 < 10000) {
             NuStrLwr(strings + offset, parser->word_buffer_ptr);
@@ -3680,7 +3683,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
           }
         }
       } else if (NuStrICmp(parser->word_buffer_ptr, "file") == 0) {
-        if (NuFParGetWord(parser) != 0) {
+        if (NuFParGetWord((nufpar_s *)parser) != 0) {
           length = NuStrLen(parser->word_buffer_ptr);
           if (offset + length + 1 < 10000) {
             NuStrLwr(strings + offset, parser->word_buffer_ptr);
@@ -3714,7 +3717,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
       current->extra_flags = 0;
     }
   }
-  NuFParDestroy(parser);
+  NuFParDestroy((nufpar_s *)parser);
   if (count > 0) {
     buffer_start->void_ptr = current;
     NuMemCpy(buffer_start->void_ptr, strings, (u32)offset);

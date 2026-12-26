@@ -102,7 +102,7 @@ int NuFParGetLine(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 struct NuPadUnk006dd5b0;
-void NuFParDestroy(NuPadUnk006dd5b0 *p);
+void NuFParDestroy(nufpar_s *p);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -219,7 +219,7 @@ void Pulses_Configure(WORLDINFO_s *info, char *config) {
     }
   }
 
-  NuFParDestroy((struct NuPadUnk006dd5b0 *)parser);
+  NuFParDestroy((nufpar_s *)((struct NuPadUnk006dd5b0 *)parser));
   if (pulse_sys.pulse_count <= 0) {
     return;
   }

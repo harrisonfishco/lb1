@@ -69,7 +69,7 @@ struct numtx_s;
 struct nuvec_s;
 struct VUFNT;
 void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
-struct nuvec_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetAxes2(void);
 void NuQFntSet(VUFNT *font);
 void NuQFntSetMtx(VUFNT *font, struct numtx_s *mtx);
 void NuQFntPushPrintMode(u32 mode);

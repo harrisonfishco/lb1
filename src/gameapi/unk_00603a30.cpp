@@ -1150,8 +1150,9 @@ void GameAnimSys_ReStoreProgress(GAMEANIMSYS *system, i32 index) {
   }
 }
 
-i32 Gizmo_FindNuSpecial(void *scene, nuhspecial_s *special, char *name,
-                        i32 report, void *ptr, char *prefix, char *suffix);
+i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
+                        i32 report, GIZMOSYS_s *ptr, char *prefix,
+                        char *suffix);
 void *GameAnimSet_AddObject(void *anim_set, nuhspecial_s *special, f32 a, f32 b,
                             i32 c, i32 d);
 
@@ -1159,7 +1160,8 @@ void *GameAnimSet_AddObject(void *anim_set, nuhspecial_s *special, f32 a, f32 b,
 void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
                    void *ptr, char *prefix, char *suffix, i32 d) {
   nuhspecial_s special;
-  if (set && Gizmo_FindNuSpecial(scene, &special, name, 1, ptr, prefix, suffix))
+  if (set && Gizmo_FindNuSpecial((nugscn_s *)scene, &special, name, 1,
+                                 (GIZMOSYS_s *)ptr, prefix, suffix))
     return GameAnimSet_AddObject(set, &special, a, b, c, d);
   return 0;
 }

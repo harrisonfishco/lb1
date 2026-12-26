@@ -455,7 +455,8 @@ struct Unk5d8480Mtl {
   u32 flags270;
 };
 extern "C" Unk5d8480Mtl *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(Unk5d8480Mtl *mtl);
+struct numtl_s;
+void NuMtlUpdate(numtl_s *mtl);
 i32 NuTexRead(char *path, u32 *cursor, void *tex);
 extern u32 g_unk00ac6f68_u;
 extern u32 g_unk00ac6f50_u;
@@ -481,7 +482,7 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f6c->s74 = NuTexRead(path, cursor, tex);
   g_unk00ac6f6c->flags270 |= 0x100000;
   g_unk00ac6f6c->flags270 |= 0x4000;
-  NuMtlUpdate(g_unk00ac6f6c);
+  NuMtlUpdate((numtl_s *)g_unk00ac6f6c);
   g_unk00ac6f54 = NuMtlCreate3D(1);
   g_unk00ac6f54->flags40 &= 0xfffffcff;
   g_unk00ac6f54->flags40 &= 0xfffff3ff;
@@ -495,7 +496,7 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f54->f64 = 5.0f;
   g_unk00ac6f54->s76 = 1;
   g_unk00ac6f54->s74 = g_unk00ac6f6c->s74;
-  NuMtlUpdate(g_unk00ac6f54);
+  NuMtlUpdate((numtl_s *)g_unk00ac6f54);
 }
 
 // FUNCTION: LEGOBATMAN 0x005d8670

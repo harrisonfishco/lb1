@@ -277,8 +277,9 @@ struct DrawBeamObj {
 };
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,
                                        nuvec_s *momentum, nuvec_s *delta,
-                                       i32 count, f32 duration, void *emitter,
-                                       void *particle, u16 priority, i8 flags);
+                                       i32 count, f32 duration,
+                                       numtx_s *emitter, numtx_s *particle,
+                                       u16 priority, i8 flags);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
@@ -381,9 +382,9 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
     NuMtxSetRotationX((numtx_s *)&m, ang + 0x4000);
     NuMtxRotateY((numtx_s *)&m, obj->f246);
     AddVariableShotDebrisEffectTimed5(WORLD->p138->p8->e870, from, &v, &v, 0x40,
-                                      FRAMETIME, &m, 0, 20000, 0);
+                                      FRAMETIME, (numtx_s *)&m, 0, 20000, 0);
     AddVariableShotDebrisEffectTimed5(WORLD->p138->p8->e870, from, &v, &v, 0x40,
-                                      FRAMETIME, &m, 0, 20000, 0);
+                                      FRAMETIME, (numtx_s *)&m, 0, 20000, 0);
     AddVariableShotDebrisEffectTimed1(WORLD->p138->p8->e5dc, target, 0x12,
                                       FRAMETIME, 0, 0, 0);
     if (ParticlesPerSecond(g_unk00851400, FRAMETIME) != 0) {

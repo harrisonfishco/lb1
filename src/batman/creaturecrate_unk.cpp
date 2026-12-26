@@ -20,8 +20,8 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0043a950
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-i16 FindGameDebris(void *page, char *name);
-void AddGameDebris(void *page, i32 id, nuvec_s *pos);
+i32 FindGameDebris(APIDEBRISSYS_s *page, char *name);
+i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
 i32 PARTLookupType(char *name);
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 void GameCam_Judder(GAMECAMERA_s *cam, f32 amount, i32 a, nuvec_s *pos);
@@ -38,9 +38,10 @@ f32 Unk_CreatureCrate_NuSinApproxUser(i32 angle) { return NuSinApprox(angle); }
 void CreatureCrate_Stop(PART_s *part) {
   GameObject_s *obj = part->objd4;
   if (obj) {
-    i16 debris = FindGameDebris(g_unk00960894->p138, "CRATE_POP");
+    i16 debris =
+        FindGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, "CRATE_POP");
     if (debris != -1)
-      AddGameDebris(g_unk00960894->p138, debris, &part->pos);
+      AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, debris, &part->pos);
     i32 type = PARTLookupType("CRATE_PART");
     if (type != -1)
       AddFiniteShotPART(type, &part->pos, 1);
@@ -127,7 +128,7 @@ extern "C" void g_unk004025f4(void);
 extern "C" void g_unk0040162c(void);
 extern "C" void g_unk004018c0(void);
 CC_Part_s *AddPart(CC_AddPart_s *part);
-u32 ObjHitObj_Flags(void *obj);
+i32 ObjHitObj_Flags(GameObject_s *obj);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x0043ab10
@@ -159,7 +160,7 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
   if (part == NULL) {
     return;
   }
-  part->f228 = ObjHitObj_Flags(obj);
+  part->f228 = ObjHitObj_Flags((GameObject_s *)obj);
   if (arg3 > 0.0f) {
     part->f21c = arg3;
   } else {
@@ -568,7 +569,8 @@ void FUN_0043acd0(void) {
             object->context = -1;
             if (object->b24c != -1) {
               object->f1534 = 2.5f;
-              AddGameDebris(g_unk00960894->p138, g_unk00966620, &object->v80);
+              AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138,
+                            g_unk00966620, &object->v80);
               if (object->b1fc & 0x80) {
                 i32 sfx =
                     (f32)qrand() * (f64)(1.0f / 65535.0f) < 0.5 ? 0x34 : 0x35;
@@ -851,7 +853,8 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
                                   debris[i], &object->v80, &momentum,
                                   &momentum);
           } else {
-            AddGameDebris(g_unk00960894->p138, debris[i], &object->v80);
+            AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, debris[i],
+                          &object->v80);
           }
         }
       }

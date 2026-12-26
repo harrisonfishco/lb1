@@ -30,7 +30,9 @@ struct CHEAT_s;
 extern i32 g_unk009cceb4;
 extern CHEAT_s g_unk00937280;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-u16 GamePad_InputAngle(char *object, void *pad);
+struct GameObject_s;
+struct GAMEPAD_s;
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 
@@ -684,7 +686,8 @@ i32 FUN_004f4280(char *obj) {
   if (g_unk009cceb4 != 0 && Cheat_IsOn(&g_unk00937280) == 0) {
     char *pad = *(char **)(obj + 0x112c);
     if (*(f32 *)(pad + 0x28) > 0.0f)
-      *(u16 *)(obj + 0x5a) = GamePad_InputAngle(obj, pad);
+      *(u16 *)(obj + 0x5a) =
+          GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)pad);
   }
   *(u16 *)(obj + 0x58) =
       TurnRot(*(u16 *)(obj + 0x58), *(u16 *)(obj + 0x5a), 0x8000, 0);

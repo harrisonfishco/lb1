@@ -3149,7 +3149,7 @@ struct QFntView {
   QFntGlyphView *glyphs;
   void *unicode_map;
 };
-u16 UnicodeToIndexFast(void *map, i32 count, u16 unicode);
+u16 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode);
 void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale);
 extern u32 g_unk029f3f38;
 extern QFntView *g_unk029f3f30;
@@ -3161,7 +3161,7 @@ static inline u16 QFntEncodeM(QFntView *font) {
   if (font == NULL) {
     return 0xffff;
   }
-  return UnicodeToIndexFast(font->unicode_map, font->count, 'M');
+  return UnicodeToIndexFast((vucharidx_s *)font->unicode_map, font->count, 'M');
 }
 
 struct QFntDestroyView {

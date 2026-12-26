@@ -391,7 +391,7 @@ struct Unk5f9090View {
   f32 f220;
 };
 
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // FUNCTION: LEGOBATMAN 0x005f9090
 void FUN_005f9090(Unk5f9090View *o, i32 flag) {
@@ -402,8 +402,8 @@ void FUN_005f9090(Unk5f9090View *o, i32 flag) {
   } else {
     r = 0;
   }
-  GameAudio_PlaySfx(flag == 0 ? (r ? 0x67 : 0x65) : (r ? 0x68 : 0x66), o->v80,
-                    0, 0);
+  GameAudio_PlaySfx(flag == 0 ? (r ? 0x67 : 0x65) : (r ? 0x68 : 0x66),
+                    (nuvec_s *)o->v80, 0, 0);
 }
 
 extern f32 FRAMETIME;
@@ -564,10 +564,12 @@ struct Fpar005f95d0 {
 Fpar005f95d0 *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParGetLine(Fpar005f95d0 *parser);
 i32 NuFParGetWord(Fpar005f95d0 *parser);
-f32 NuFParGetFloat(Fpar005f95d0 *parser);
-void NuFParDestroy(Fpar005f95d0 *parser);
+struct nufpar_s;
+f32 NuFParGetFloat(nufpar_s *parser);
+void NuFParDestroy(nufpar_s *parser);
 u32 SurfaceBit_FindByName(char *name);
-i16 FindGameDebris(void *page, char *name);
+struct APIDEBRISSYS_s;
+i32 FindGameDebris(APIDEBRISSYS_s *page, char *name);
 extern "C" double fabs(double);
 #pragma intrinsic(fabs)
 i32 FindNameInTable(const char *name);
@@ -650,16 +652,16 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
           }
         }
       } else if (NuStrICmp(fp->word, "friction") == 0) {
-        *(f32 *)(ent + 0x10) = Abs5f95d0(NuFParGetFloat(fp));
+        *(f32 *)(ent + 0x10) = Abs5f95d0(NuFParGetFloat((nufpar_s *)fp));
       } else if (NuStrICmp(fp->word, "debris") == 0) {
         if (NuFParGetWord(fp) != 0) {
-          *(i16 *)(ent + 0x18) =
-              FindGameDebris(*(void **)(world + 0x138), fp->word);
+          *(i16 *)(ent + 0x18) = FindGameDebris(
+              (APIDEBRISSYS_s *)(*(void **)(world + 0x138)), fp->word);
         }
       }
     }
   }
-  NuFParDestroy(fp);
+  NuFParDestroy((nufpar_s *)fp);
 }
 
 extern u32 g_climbTypes_9623cc[][7];
@@ -804,7 +806,7 @@ void FUN_005f9b90(char *obj) {
     }
   }
   if (*(u8 *)(obj + 0x24d) != 0) {
-    GameAudio_PlaySfx(0x98, obj + 0x19c, 0, 0);
+    GameAudio_PlaySfx(0x98, (nuvec_s *)(obj + 0x19c), 0, 0);
   }
 }
 

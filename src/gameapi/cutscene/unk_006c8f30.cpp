@@ -653,8 +653,9 @@ struct SwClipInstance {
   f32 radius_squared;
   u32 flags;
 };
-f32 DistSqrToUnk716a80(f32 *a);
-i32 NuCameraClipTestExtents(SwBounds *b, f32 *min, f32 *mtx, f32 r, i32 z);
+f32 DistSqrToUnk716a80(nuvec_s *a);
+i32 NuCameraClipTestExtents(nuvec_s *b, nuvec_s *min, numtx_s *mtx, f32 r,
+                            i32 z);
 
 // FUNCTION: LEGOBATMAN 0x006c9620
 static void instNuGCutSceneClipTest(SwClipInstance *instance) {
@@ -664,7 +665,7 @@ static void instNuGCutSceneClipTest(SwClipInstance *instance) {
     return;
   }
   if ((instance->flags & 0x200) != 0) {
-    f32 distance = DistSqrToUnk716a80(instance->center);
+    f32 distance = DistSqrToUnk716a80((nuvec_s *)instance->center);
     if (distance > instance->radius_squared) {
       instance->flags &= ~0x400;
       return;
@@ -672,12 +673,14 @@ static void instNuGCutSceneClipTest(SwClipInstance *instance) {
   }
   if ((instance->flags & 0x100) != 0) {
     if ((instance->flags & 0x80) != 0) {
-      if (NuCameraClipTestExtents(scene->bounds, scene->bounds->min,
-                                  instance->matrix, 0.0f, 0) == 0) {
+      if (NuCameraClipTestExtents((nuvec_s *)scene->bounds,
+                                  (nuvec_s *)scene->bounds->min,
+                                  (numtx_s *)instance->matrix, 0.0f, 0) == 0) {
         instance->flags &= ~0x400;
       }
-    } else if (NuCameraClipTestExtents(scene->bounds, scene->bounds->min,
-                                       &numtx_identity.m00, 0.0f, 0) == 0) {
+    } else if (NuCameraClipTestExtents(
+                   (nuvec_s *)scene->bounds, (nuvec_s *)scene->bounds->min,
+                   (numtx_s *)&numtx_identity.m00, 0.0f, 0) == 0) {
       instance->flags &= ~0x400;
     }
   }

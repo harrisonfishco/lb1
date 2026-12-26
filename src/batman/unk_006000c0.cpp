@@ -93,7 +93,7 @@ extern i32 Paused;
 
 void Unk0067aaa0(WORLDINFO_s *world);
 
-void NuRndrBeginScene(i32 flags);
+i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene();
 void FUN_006ef3d0(i32 cs); // Mac: NuPrimSetCoordinateSystem at this spot
 

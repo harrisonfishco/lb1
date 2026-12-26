@@ -5041,7 +5041,7 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
                       i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides,
                       NUMTX *matrices);
 void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
-void NuMtlUpdate(NUMTL *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x006cfdf0
 static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance,
@@ -5197,7 +5197,7 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance,
   if (selected_frame < hierarchy->textures[state->texture - 1].frame_count) {
     material->texture_id =
         hierarchy->textures[state->texture - 1].frames[selected_frame];
-    NuMtlUpdate(material);
+    NuMtlUpdate((numtl_s *)material);
   }
 }
 

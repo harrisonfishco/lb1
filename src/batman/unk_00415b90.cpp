@@ -69,8 +69,10 @@ extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x008510a4
 extern const f32 g_unk008510a4;
 
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
-void AddPartDebris(void *sys, i32 index, nuvec_s *position);
+struct APIDEBRISSYS_s;
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+struct partdebrissys_s;
+void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
@@ -83,7 +85,7 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 
 struct NUVEC;
-void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -104,7 +106,7 @@ struct Unk415c20Debris {
 static void FUN_00415c20(char *part) {
   AddVariableShotDebrisEffect(
       ((Unk415c20Debris *)g_unk00960894->debris)->set->effect,
-      (NUVEC *)(part + 0x88), 2, 0, 0);
+      (nuvec_s *)((NUVEC *)(part + 0x88)), 2, 0, 0);
 }
 
 // Keeps FUN_00415c20 alive and static until its address-taking user is in this
@@ -143,10 +145,10 @@ void *Unk_InlineUser_00415c60(void) { return (void *)FUN_00415c60; }
 
 // FUNCTION: LEGOBATMAN 0x00415d00
 EXPLOSION *FUN_00415d00(nuvec_s *position, i32 flags, f32 radius) {
-  AddGameDebris(g_unk00960894->debris, 0x26, position);
-  AddGameDebris(g_unk00960894->debris, 0x27, position);
-  AddGameDebris(g_unk00960894->debris, 0x28, position);
-  AddPartDebris(g_unk00960894->part_debris, 0, position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->debris, 0x26, position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->debris, 0x27, position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->debris, 0x28, position);
+  AddPartDebris((partdebrissys_s *)g_unk00960894->part_debris, 0, position);
   NewRumbleAllPlayers(g_unk008510a4, 0.0f, 2, 0);
   GameAudio_PlaySfx(0x86, position, 0, 0);
   f32 strength = g_unk008510a4;

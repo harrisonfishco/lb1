@@ -63,8 +63,10 @@ typedef void *(*Unk00659cc0Fn)(void *, void *);
 extern Unk00659cc0Fn g_unk00ad1d58;
 extern i32 obstacle_gizmotype_id;
 extern Unk00659cc0World *g_unk00960894;
-void *GizmoFindByData(Unk00659cc0Sys *sys, i32 type_id, void *data);
-i32 GizmoGetOutput(Unk00659cc0Sys *sys, void *gizmo, i32 a, i32 b);
+struct GIZMO_s;
+struct GIZMOSYS_s;
+GIZMO_s *GizmoFindByData(GIZMOSYS_s *sys, i32 type_id, void *data);
+i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 a, i32 b);
 
 struct Unk659c10Inner {
   char pad0[0x84];
@@ -120,7 +122,9 @@ extern i16 g_unk00961928;
 extern i16 g_unk0096192c;
 extern Unk659a20Climb ClimbTypes[];
 i32 ClimbType_Allowed(void *obj, u32 type);
-u16 GamePad_InputAngle(void *object, void *pad);
+struct GameObject_s;
+struct GAMEPAD_s;
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 
 // FUNCTION: LEGOBATMAN 0x00659a20
@@ -145,7 +149,9 @@ i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
         (ClimbTypes[obj->b8c0].flags & 0x800000)) &&
       NuFabs(obj->f8b8) < NuSinApprox(0x78e3)) {
     input_angle =
-        pushing_obstacle ? obj->f5a : GamePad_InputAngle(obj, obj->f112c);
+        pushing_obstacle
+            ? obj->f5a
+            : GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->f112c);
     angle = NuAtan2D(obj->f8b4, obj->f8bc);
     difference = RotDiff(input_angle, angle);
     if (out_diff != NULL) {
@@ -238,8 +244,8 @@ i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
     dst = (void **)&out;
   }
   if (g_unk00ad1d58 == 0 || (*dst = g_unk00ad1d58(a, data)) != 0) {
-    if (GizmoGetOutput(g_unk00960894->gizmoSys,
-                       GizmoFindByData(g_unk00960894->gizmoSys,
+    if (GizmoGetOutput((GIZMOSYS_s *)g_unk00960894->gizmoSys,
+                       GizmoFindByData((GIZMOSYS_s *)g_unk00960894->gizmoSys,
                                        obstacle_gizmotype_id, data),
                        0, 1) == 0 ||
         data->f_c4 != 0) {
@@ -1072,7 +1078,8 @@ void PushCode(PushObj *object, i32 allow_push) {
       }
       object->context_animation = g_unk00961934;
       if (object->pad->input_magnitude > 0.0f) {
-        u16 input_angle = GamePad_InputAngle(object, object->pad);
+        u16 input_angle = GamePad_InputAngle((GameObject_s *)object,
+                                             (GAMEPAD_s *)object->pad);
         i32 difference =
             abs(RotDiff(input_angle, object->takeover_start_angle));
         if (difference < 0x31c7) {
@@ -1089,7 +1096,8 @@ void PushCode(PushObj *object, i32 allow_push) {
       } else if (object->pad->buttons_held & g_unk0095f730) {
         u16 input_angle;
         direction = 1.0f;
-        input_angle = GamePad_InputAngle(object, object->pad);
+        input_angle = GamePad_InputAngle((GameObject_s *)object,
+                                         (GAMEPAD_s *)object->pad);
         RotDiff(input_angle, object->takeover_start_angle);
         object->context_animation = g_unk0096193c;
       }

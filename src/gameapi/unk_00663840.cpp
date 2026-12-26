@@ -513,7 +513,7 @@ struct Unk663fb0World {
 extern Unk663fb0World *g_unk00960894;
 
 Unk663fb0Anim *NuSpecialGetInstAnim(void *sp);
-void EvalAnim(void *special, f32 frame, numtx_s *m, i32 flag);
+void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 rate);
@@ -529,7 +529,8 @@ AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 void Hint_SetComplete(i32 id);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 f32 NuFmax(f32 a, f32 b);
-void ConstantRumble(Unk663fb0Obj *obj, f32 a, f32 b);
+struct GameObject_s;
+void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 a, f32 b, f32 c);
 void FUN_00663ad0_4(Unk663fb0Obj *obj, f32 scale, f32 intensity,
                     const char *text);
@@ -550,7 +551,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
     dm = NuSpecialGetDrawMtx(e->special);
     NuVecAdd(&tgt, (nuvec_s *)&dm->x, &e->off);
     obj->b15c2 = 5;
-    EvalAnim(e->special, NuSpecialGetInstAnim(e->special)->f4c,
+    EvalAnim((nuhspecial_s *)e->special, NuSpecialGetInstAnim(e->special)->f4c,
              (numtx_s *)obj->mtx1098, 1);
     NuMtxPreRotateY((numtx_s *)obj->mtx1098, e->rot26);
     if (obj->b9d9 != 1 && obj->b9d9 != 0) {
@@ -652,7 +653,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
                                         g_unk00ad2278[obj->b24c]);
         ang = (i32)(NuFmax(g_unk00967c44, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     49152.0);
-        ConstantRumble(obj, NuSinApprox(ang + 0x4000), 0.0f);
+        ConstantRumble((GameObject_s *)obj, NuSinApprox(ang + 0x4000), 0.0f);
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
         sh = NuSinApprox(ang + 0x4000);
@@ -665,7 +666,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
             SeekLinearF(g_unk00ad2278[obj->b24c], -1.0f, FRAMETIME * 2.5);
         GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)obj->f9bc,
                                         g_unk00ad2278[obj->b24c]);
-        ConstantRumble(obj, g_unk00967c44, 0.0f);
+        ConstantRumble((GameObject_s *)obj, g_unk00967c44, 0.0f);
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
         sh = NuSinApprox(ang + 0x4000);

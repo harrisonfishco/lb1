@@ -75,8 +75,10 @@ struct World00481d70 {
   void *scn140;
 };
 extern World00481d70 *WORLD;
-int NuSpecialFind(void *scene, Special00481d70 *out, char *name, i32 flags);
-int NuSpecialExistsFn(Special00481d70 *sp);
+struct nugscn_s;
+struct nuhspecial_s;
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
 void NuSpecialSetVisibility(Special00481d70 *special, i32 visible);
 
 // FUNCTION: LEGOBATMAN 0x00481d70
@@ -88,18 +90,21 @@ void GizAction_SetVisibility(void *a, void *b, char **args, i32 count) {
     char *s = NuStrIStr(args[i], "name=");
     if (s != 0) {
       s += NuStrLen("name=");
-      NuSpecialFind(WORLD->scn140, &special, s, 1);
+      NuSpecialFind((nugscn_s *)WORLD->scn140, (nuhspecial_s *)&special, s, 1);
     } else if (NuStrIStr(args[i], "FALSE") != 0) {
       visible = 0;
     }
   }
-  if (NuSpecialExistsFn(&special) != 0)
+  if (NuSpecialExistsFn((nuhspecial_s *)&special) != 0)
     NuSpecialSetVisibility(&special, visible);
 }
 
-i32 GizmoGetTypeIDByName(void *gizmo_sys, char *name);
-void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
-void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 a);
+struct GIZMOSYS_s;
+i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name);
+struct GIZMO_s;
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
+void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 visible,
+                        i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00481e60
 void GizAction_SetGizmoVisibility(void **sys, void *b, char **args, i32 count) {
@@ -113,19 +118,19 @@ void GizAction_SetGizmoVisibility(void **sys, void *b, char **args, i32 count) {
       name = s + NuStrLen("name=");
     } else if ((s = NuStrIStr(args[i], "type=")) != 0) {
       s += NuStrLen("name=");
-      type_id = GizmoGetTypeIDByName(*sys, s);
+      type_id = GizmoGetTypeIDByName((GIZMOSYS_s *)(*sys), s);
     } else if (NuStrIStr(args[i], "FALSE") != 0) {
       visible = 0;
     }
   }
   if (name != 0) {
-    void *gizmo = GizmoFindByName(*sys, type_id, name);
+    void *gizmo = GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
     if (gizmo != 0)
-      GizmoSetVisibility(*sys, gizmo, visible, 1);
+      GizmoSetVisibility((GIZMOSYS_s *)(*sys), (GIZMO_s *)gizmo, visible, 1);
   }
 }
 
-void GizmoActivate(void *gizmo_sys, void *gizmo, i32 active, i32 b);
+void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
 
 struct Entry00482180 {
   char pad0[0xa];
@@ -286,15 +291,15 @@ void GizAction_ActivateGizmo(void **sys, void *b, char **args, i32 count) {
       name = s + NuStrLen("name=");
     } else if ((s = NuStrIStr(args[i], "type=")) != 0) {
       s += NuStrLen("type=");
-      type_id = GizmoGetTypeIDByName(*sys, s);
+      type_id = GizmoGetTypeIDByName((GIZMOSYS_s *)(*sys), s);
     } else if (NuStrIStr(args[i], "FALSE") != 0) {
       active = 0;
     }
   }
   if (name != 0) {
-    void *gizmo = GizmoFindByName(*sys, type_id, name);
+    void *gizmo = GizmoFindByName((GIZMOSYS_s *)(*sys), type_id, name);
     if (gizmo != 0)
-      GizmoActivate(*sys, gizmo, active, 1);
+      GizmoActivate((GIZMOSYS_s *)(*sys), (GIZMO_s *)gizmo, active, 1);
   }
 }
 
@@ -303,7 +308,8 @@ extern i32 g_unk009656d8;
 extern char *g_unk00ab3960[2];
 void *ActivateCharacter(char *name, void *pos, i32 has_roty, i32 roty);
 void DeactivateCharacter(char *name);
-void ReleaseTakeOver(void *obj, i32 a);
+struct GameObject_s;
+void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void GizBuildIt_KillParts(void *p);
 i32 FUN_0073c990(f32 v);
 i32 NuAToI(const char *s);
@@ -328,12 +334,14 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
       activate = 0;
     } else if ((value = NuStrIStr(params[i], "buildit=")) != 0) {
       value += NuStrLen("buildit=");
-      void **gizmo = (void **)GizmoFindByName(*flow, g_unk00960a3c, value);
+      void **gizmo =
+          (void **)GizmoFindByName((GIZMOSYS_s *)(*flow), g_unk00960a3c, value);
       if (gizmo != 0 && *gizmo != 0)
         buildit = (char *)*gizmo;
     } else if ((value = NuStrIStr(params[i], "mechanic=")) != 0) {
       value += NuStrLen("mechanic=");
-      void **gizmo = (void **)GizmoFindByName(*flow, g_unk009656d8, value);
+      void **gizmo =
+          (void **)GizmoFindByName((GIZMOSYS_s *)(*flow), g_unk009656d8, value);
       if (gizmo != 0 && *gizmo != 0)
         mechanic = (char *)*gizmo;
     } else if ((value = NuStrIStr(params[i], "roty=")) != 0) {
@@ -365,7 +373,7 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
       char *c = (char *)(*(char **)(*(char **)(world + 0x2bf8) + 0x224)) +
                 *(u8 *)(g_unk00ab3960[0] + 0x3c8) * 0xa8;
       if (c != 0 && NuStrICmp(c, name) == 0)
-        ReleaseTakeOver(g_unk00ab3960[0], 0);
+        ReleaseTakeOver((GameObject_s *)g_unk00ab3960[0], 0);
     }
     if (g_unk00ab3960[1] != 0 &&
         (*(u32 *)(g_unk00ab3960[1] + 0x1fc) & 0x1000) &&
@@ -374,7 +382,7 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
       char *c = (char *)(*(char **)(*(char **)(world + 0x2bf8) + 0x224)) +
                 *(u8 *)(g_unk00ab3960[0] + 0x3c8) * 0xa8;
       if (c != 0 && NuStrICmp(c, name) == 0)
-        ReleaseTakeOver(g_unk00ab3960[1], 0);
+        ReleaseTakeOver((GameObject_s *)g_unk00ab3960[1], 0);
     }
     DeactivateCharacter(name);
   }
@@ -437,7 +445,8 @@ void GizActions_ChangeObstTriggerType(void **flow, void *box, char **params,
   if (name == NULL || mode == -1) {
     return;
   }
-  void **gizmo = (void **)GizmoFindByName(*flow, obstacle_gizmotype_id, name);
+  void **gizmo = (void **)GizmoFindByName((GIZMOSYS_s *)(*flow),
+                                          obstacle_gizmotype_id, name);
   if (gizmo != NULL && *gizmo != NULL) {
     ((u8 *)*gizmo)[0xc5] = (u8)mode;
   }
@@ -491,8 +500,9 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
     return;
   }
   void **gizmo = (void **)GizmoFindByName(
-      ((GizWorld00482aa0 *)WORLD)->gizmo_sys,
-      GizmoGetTypeIDByName(((GizWorld00482aa0 *)WORLD)->gizmo_sys, "Techno"),
+      (GIZMOSYS_s *)(((GizWorld00482aa0 *)WORLD)->gizmo_sys),
+      GizmoGetTypeIDByName(
+          (GIZMOSYS_s *)(((GizWorld00482aa0 *)WORLD)->gizmo_sys), "Techno"),
       techno_name);
   Techno00482aa0 *techno = (Techno00482aa0 *)(gizmo != 0 ? *gizmo : 0);
   if (techno == 0) {

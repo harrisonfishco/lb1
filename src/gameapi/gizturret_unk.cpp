@@ -104,7 +104,7 @@ typedef struct GIZTURRETPROGRESS_s {
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void GameAnimSet_SetVisibility(void *parts, i32 visible);
-i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
+i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -298,7 +298,8 @@ void GizTurrets_PostLoad(void *world, void *sys_ptr) {
   GIZTURRET_s *turret = sys->turrets;
   for (i32 i = 0; i < sys->count; i++, turret++) {
     if (turret->b8) {
-      turret->s124 = GizmoBlowupGetTypeFromNameTableId(world, turret->s124);
+      turret->s124 =
+          GizmoBlowupGetTypeFromNameTableId((WORLDINFO_s *)world, turret->s124);
       turret->b8 = 0;
     }
   }
@@ -458,7 +459,9 @@ struct TurretResetView {
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
 extern "C" i32 FindPlatInst(i32 instance);
-i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
+struct NUGSCN_s;
+struct nuvec_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
 i32 GameAnimSet_GetAveragePos(void *set, nuvec_s *position, i32 a, i32 b,
                               i32 c);
 void GameAnimSet_EvaluateState(void *set);
@@ -496,7 +499,7 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
     }
   }
   t->s10e = world->scn140 != NULL
-                ? NuPortalWhichRoom(world->scn140, &t->position)
+                ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &t->position)
                 : -1;
   if (t->flags108 & 2) {
     t->v30 = t->position;
@@ -1583,8 +1586,8 @@ extern "C" i32 FUN_005ae160(void);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, nuvec_s *source);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void GameAnimSet_SetVisibility(void *set, i32 visibility);
-nuvec_s *NuSpecialGetDrawPos(void *sp);
-void GizmoBlowUpTypeBlowUp(void *world, i32 type_index, nuvec_s *pos);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
 void GameAnimSet_GetCentreAndRadius(void *set, nuvec_s *a, void *b, i32 c,
                                     i32 d, i32 e, i32 f);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
@@ -1639,8 +1642,9 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
       }
     }
     if (*(i16 *)(t + 0x124) != -1) {
-      GizmoBlowUpTypeBlowUp(world, *(i16 *)(t + 0x124),
-                            NuSpecialGetDrawPos(*(char **)(t + 0x1c) + 4));
+      GizmoBlowUpTypeBlowUp(
+          (WORLDINFO_s *)world, *(i16 *)(t + 0x124),
+          NuSpecialGetDrawPos((nuhspecial_s *)(*(char **)(t + 0x1c) + 4)));
     }
     centre = *(nuvec_s *)(t + 0x24);
     GameAnimSet_GetCentreAndRadius(*(void **)(t + 0x18), &centre, NULL, 0, 2, 1,
@@ -1831,7 +1835,7 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
           turret->anim1c == 0 || (turret->flags108 & 0x280000)) {
         continue;
       }
-      position = NuSpecialGetDrawPos(turret->anim1c + 4);
+      position = NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4));
       if (position == 0) {
         continue;
       }
@@ -1945,7 +1949,7 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
       }
       turret_radius =
           NuSpecialGetOriginRadius((nuhspecial_s *)(turret->anim1c + 4));
-      centre = NuSpecialGetDrawPos(turret->anim1c + 4);
+      centre = NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4));
       if (maximum->x < centre->x - turret_radius) {
         continue;
       }

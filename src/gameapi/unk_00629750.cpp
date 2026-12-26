@@ -135,7 +135,7 @@ struct DrawMtxView {
   char pad2c[4];
   f32 pos[3];
 };
-int NuSpecialExistsFn(void *sp);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
 DrawMtxView *NuSpecialGetDrawMtx(void *sp);
 
 // FUNCTION: LEGOBATMAN 0x006298a0
@@ -153,14 +153,14 @@ static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos,
                                               i16 *rot) {
   *(nuvec_s *)pos = *(nuvec_s *)o->pos;
   *rot = o->rot;
-  if (NuSpecialExistsFn(o->special)) {
+  if (NuSpecialExistsFn((nuhspecial_s *)o->special)) {
     DrawMtxView *m = NuSpecialGetDrawMtx(o->special);
     *rot = (i16)NuAtan2D(m->f20, m->f28);
     *(nuvec_s *)pos = *(nuvec_s *)m->pos;
   }
 }
 
-void EvalAnim(void *special, f32 frame, void *matrix, i32 flags);
+void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 
 struct Unk629950Type {
   char *name; // 0x00
@@ -213,7 +213,8 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
   {
     i16 a = DT.anim3;
     if (a != -1) {
-      EvalAnim(world->anims + (a << 4), frame_b, m + 0xc0, 0);
+      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_b,
+               (numtx_s *)(m + 0xc0), 0);
       v.x = DT.b[0];
       v.y = DT.b[1];
       v.z = DT.b[2];
@@ -225,7 +226,8 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
   {
     i16 a = DT.anim4;
     if (a != -1) {
-      EvalAnim(world->anims + (a << 4), frame_b, m + 0x100, 0);
+      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_b,
+               (numtx_s *)(m + 0x100), 0);
       v.x = -DT.b[0];
       v.y = DT.b[1];
       v.z = DT.b[2];
@@ -237,7 +239,8 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
   {
     i16 a = DT.anim1;
     if (a != -1) {
-      EvalAnim(world->anims + (a << 4), frame_a, m + 0x40, 0);
+      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_a,
+               (numtx_s *)(m + 0x40), 0);
       if (DT.anim3 != -1) {
         v.x = DT.a[0] - DT.b[0];
         v.y = DT.a[1] - DT.b[0];
@@ -258,7 +261,8 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
   {
     i16 a = DT.anim2;
     if (a != -1) {
-      EvalAnim(world->anims + (a << 4), frame_a, m + 0x80, 0);
+      EvalAnim((nuhspecial_s *)(world->anims + (a << 4)), frame_a,
+               (numtx_s *)(m + 0x80), 0);
       if (DT.anim4 != -1) {
         v.x = -DT.a[0] - -DT.b[0];
         v.y = DT.a[1] - DT.b[1];
@@ -431,8 +435,9 @@ extern i16 g_unk00961b04;
 // GLOBAL: LEGOBATMAN 0x00961b08
 extern i16 g_unk00961b08;
 extern "C" void NewTerrPlatformsOff(void);
-f32 GameShadow(void *object, void *position, f32 probe_height, i32 a);
-void FindAnglesZX(void *normal, u16 *x_rotation, u16 *z_rotation);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 a);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern "C" void PlatInstRotate(i32 index, i32 rotate);
 void ResetMiniAnimPacket(void *packet, i32 animation);
 
@@ -473,12 +478,13 @@ static void FUN_00629fa0(char *o) {
   NuVecAdd((nuvec_s *)(o + 0x174), (nuvec_s *)(o + 0x174),
            (nuvec_s *)(o + 0x150));
   NewTerrPlatformsOff();
-  shadow = GameShadow(0, o + 0x174, g_unk009ca98c, -1);
+  shadow = GameShadow(0, (nuvec_s *)(o + 0x174), g_unk009ca98c, -1);
   i = 0;
   *(f32 *)(o + 0x178) = shadow;
   if (shadow != g_unk00851338) {
     *(f32 *)(o + 0x178) = shadow + g_unk00851370;
-    FindAnglesZX(g_unk009f7a44, (u16 *)(o + 0x18c), (u16 *)(o + 0x18e));
+    FindAnglesZX((nuvec_s *)g_unk009f7a44, (u16 *)(o + 0x18c),
+                 (u16 *)(o + 0x18e));
   }
   *(f32 *)(o + 0x1c0) = 1.0f;
   *(f32 *)(o + 0x1bc) = 0.0f;
@@ -543,7 +549,7 @@ struct Unk62a250Anim {
   char padf;
 };
 Unk62a250InstAnim *NuSpecialGetInstAnim(nuhspecial_s *sp);
-f32 NuSpecialGetAnimEndFrame(SpecialEndView *special);
+f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 i32 GetSfxId(const char *name);
 
 #define ANIM_PTR(ix) (&((Unk62a250Anim *)world->anims)[ix])
@@ -565,14 +571,16 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
          t != NULL && t->name != NULL; t++) {
       t->f7c = t->f78 = 1.0f;
       if (t->anim3 != -1 && ANIM_PTR(t->anim3)->exists) {
-        t->f78 = NuSpecialGetAnimEndFrame((SpecialEndView *)ANIM_PTR(t->anim3));
+        t->f78 = NuSpecialGetAnimEndFrame(
+            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim3)));
         Unk62a250InstAnim *a =
             NuSpecialGetInstAnim((nuhspecial_s *)ANIM_PTR(t->anim3));
         if (a != NULL)
           t->f7c = a->tfactor;
       }
       if (t->anim4 != -1 && ANIM_PTR(t->anim4)->exists) {
-        frame = NuSpecialGetAnimEndFrame((SpecialEndView *)ANIM_PTR(t->anim4));
+        frame = NuSpecialGetAnimEndFrame(
+            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim4)));
         Unk62a250InstAnim *a =
             NuSpecialGetInstAnim((nuhspecial_s *)ANIM_PTR(t->anim4));
         if (a != NULL)
@@ -582,14 +590,16 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
         t->f78 = frame;
       t->f74 = t->f70 = 1.0f;
       if (t->anim1 != -1 && ANIM_PTR(t->anim1)->exists) {
-        t->f70 = NuSpecialGetAnimEndFrame((SpecialEndView *)ANIM_PTR(t->anim1));
+        t->f70 = NuSpecialGetAnimEndFrame(
+            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim1)));
         Unk62a250InstAnim *a =
             NuSpecialGetInstAnim((nuhspecial_s *)ANIM_PTR(t->anim1));
         if (a != NULL)
           t->f74 = a->tfactor;
       }
       if (t->anim2 != -1 && ANIM_PTR(t->anim2)->exists) {
-        frame = NuSpecialGetAnimEndFrame((SpecialEndView *)ANIM_PTR(t->anim2));
+        frame = NuSpecialGetAnimEndFrame(
+            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim2)));
         Unk62a250InstAnim *a =
             NuSpecialGetInstAnim((nuhspecial_s *)ANIM_PTR(t->anim2));
         if (a != NULL)
@@ -606,7 +616,8 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
             NuSpecialGetInstAnim((nuhspecial_s *)ANIM_PTR(t->anim5));
         if (a != NULL)
           t->f88 = a->tfactor;
-        t->f84 = NuSpecialGetAnimEndFrame((SpecialEndView *)ANIM_PTR(t->anim5));
+        t->f84 = NuSpecialGetAnimEndFrame(
+            (nuhspecial_s *)((SpecialEndView *)ANIM_PTR(t->anim5)));
       }
     }
     SECURITYDOOR *door = sys->doors;
@@ -1113,7 +1124,8 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
                        door->target_zrot, door->target_alpha, 1.0f, -1, -1);
     if (type->anim5 != -1 && (door->flags & 0x40) &&
         door->frame < type->frame_max && world->specials[type->anim5].active) {
-      EvalAnim(&world->specials[type->anim5], door->frame, &mtx, 0);
+      EvalAnim((nuhspecial_s *)&world->specials[type->anim5], door->frame, &mtx,
+               0);
       NuMtxTranslate(&mtx, &type->offset);
       NuMtxRotateY(&mtx, rot);
       NuMtxTranslate(&mtx, &pos);

@@ -45,7 +45,7 @@ struct HatObjView {
 };
 extern i32 DAT_009605a0;
 extern f32 FRAMETIME;
-void KillPart(void *part, i32 reason);
+void KillPart(PART_s *part, i32 reason);
 
 i32 NuAngSub(i32 a, i32 b);
 void PartRandomizeSeedsUnk(char *p);
@@ -156,7 +156,7 @@ extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x008514d0
 extern f32 g_unk008514d0;
 
-i32 FUN_005f7d00(void *part);
+i32 FUN_005f7d00(PART_s *part);
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 float NuFmod(float a, float b);
@@ -308,7 +308,7 @@ void FUN_0065bb40(void *vp) {
 i32 FUN_0065bed0(HatPartDraw *p) {
   numtx_s m;
   f32 sign;
-  i32 r = FUN_005f7d00(p);
+  i32 r = FUN_005f7d00((PART_s *)p);
   if (r != 0 && (p->flags & 2) != 0 && (p->f21a & 0x20) != 0) {
     p->flags &= ~0x200;
     if (p->hasLight != 0) {
@@ -385,7 +385,7 @@ void HatTimerUpdate(GameObject_s *o_) {
   if ((a > 1.0f && p != 0 && *p >= a) || o->timer <= 0.0f) {
     if (o->part != 0) {
       o->f1574 = o->part->f240;
-      KillPart(o->part, 2);
+      KillPart((PART_s *)o->part, 2);
       o->part = 0;
     }
     if (o->timer <= 0.0f)

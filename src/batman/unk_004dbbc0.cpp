@@ -574,8 +574,10 @@ void PanelAddWobble(f32 *value) {
 }
 
 struct NUGSPLINE;
-i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end,
-                      NUVEC *a, i32 b);
+struct nuvec_s;
+struct nugspline_s;
+i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
+                      nuvec_s *a, i32 b);
 
 extern f32 g_unk00965308;
 extern f32 g_unk0094385c;
@@ -682,9 +684,10 @@ extern f32 g_unk00943868;
 extern f32 g_unk0094386c;
 extern f32 g_unk00943870;
 extern f32 g_unk00a95ff8;
+struct nuhspecial_s;
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
-                      void *special, i32 rotate_order, f32 alpha);
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha);
 
 // FUNCTION: LEGOBATMAN 0x004dda50
 void FUN_004dda50(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y,
@@ -712,8 +715,8 @@ void FUN_004dda50(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y,
     const f32 size = g_unk0094386c * g_unk00943870 * scale_x * scale_y;
     DrawPanel3DObject(
         cursor, y, (f32)((g_unk00943864 - i - 1) * .0010000000474974513 + 1.0),
-        size, size, size, 0, 0, 0, WORLD->level_objects + object * 16, 0,
-        alpha);
+        size, size, size, 0, 0, 0,
+        (nuhspecial_s *)(WORLD->level_objects + object * 16), 0, alpha);
     cursor += spacing;
   }
 }
@@ -975,7 +978,8 @@ i32 FUN_004de700(char *obj) {
   for (i32 i = 19; i <= 23; ++i) {
     if (WORLD->splines->camera_splines[i] != 0) {
       if (OutSideSplineArea((NUVEC *)(obj + 0x80),
-                            WORLD->splines->camera_splines[i], 0, 0, 0) == 0) {
+                            (nugspline_s *)WORLD->splines->camera_splines[i], 0,
+                            0, 0) == 0) {
         return 1;
       }
     }
@@ -1300,8 +1304,9 @@ void FUN_004de8f0(i32 paused) {
           if (*(u8 *)(WORLD->level_objects + model * 16 + 0xe) != 0) {
             packet = object->coin_packet;
             scale = packet->scale * PANEL_COINSCALE_END;
-            DrawPanel3DObject(x, y, 1.0f, scale, scale, scale, 0, 0, 0,
-                              WORLD->level_objects + model * 16, 0, alpha);
+            DrawPanel3DObject(
+                x, y, 1.0f, scale, scale, scale, 0, 0, 0,
+                (nuhspecial_s *)(WORLD->level_objects + model * 16), 0, alpha);
           }
         } else {
           if (object->coin_packet == NULL) {
@@ -1327,8 +1332,9 @@ void FUN_004de8f0(i32 paused) {
           }
           if (*(u8 *)(WORLD->level_objects + model * 16 + 0xe) != 0) {
             scale = packet->scale * PANEL_COINSCALE_END;
-            DrawPanel3DObject(x, y, 1.0f, scale, scale, scale, 0, 0, 0,
-                              WORLD->level_objects + model * 16, 0, alpha);
+            DrawPanel3DObject(
+                x, y, 1.0f, scale, scale, scale, 0, 0, 0,
+                (nuhspecial_s *)(WORLD->level_objects + model * 16), 0, alpha);
           }
         }
       }
@@ -1828,7 +1834,7 @@ extern i32 g_unk00b0bab8[];
 extern f32 FRAMETIME;
 extern f32 g_unk009cadec;
 extern i32 g_unk00a97cec;
-void NuRndrBeginScene(i32 flags);
+i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
 void SetQFont2D(void);
 void FUN_0063e140(f32 a);
@@ -2314,7 +2320,7 @@ draw_menu:
                 0.01f +
             g_unk009ccad0,
         bob * 0.01f - 0.05f + g_unk009ccad4, 1.0f, g_unk0094382c, g_unk0094382c,
-        g_unk0094382c, 0, 0, 0, WORLD->level_objects, 0,
+        g_unk0094382c, 0, 0, 0, (nuhspecial_s *)WORLD->level_objects, 0,
         (NuSinApprox((i32)(NuFmod(g_unk00a95ff8, 0.5f) * 2.0f * 65536.0)) *
              0.2f +
          0.8f) *

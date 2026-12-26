@@ -1786,7 +1786,7 @@ struct USEFULMTL_s {
 // Names after saga (0x727d90, 0x727dd0).
 USEFULMTL_s *NuMtlCreate(i32 count);
 USEFULMTL_s *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(USEFULMTL_s *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 
 // GLOBAL: LEGOBATMAN 0x00ab05a4
 USEFULMTL_s *SolidMtl;
@@ -1982,13 +1982,13 @@ void CreateUsefulMaterials(void) {
   SolidMtl->z_mode = 0;
   SolidMtl->filter_mode = 0;
   SolidMtl->attrib18 = 1;
-  NuMtlUpdate(SolidMtl);
+  NuMtlUpdate((numtl_s *)SolidMtl);
 
   SolidMtl3D = NuMtlCreate3D(1);
   SolidMtl3D->z_mode = 0;
   SolidMtl3D->filter_mode = 0;
   SolidMtl3D->attrib18 = 1;
-  NuMtlUpdate(SolidMtl3D);
+  NuMtlUpdate((numtl_s *)SolidMtl3D);
 }
 
 struct Unk5b1ec0Ent {

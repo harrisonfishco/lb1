@@ -143,7 +143,7 @@ extern i32 GameMenuLevel;
 // GLOBAL: LEGOBATMAN 0x00ab094c
 extern void (*ResumeGame_ExtraCodeFn)(void);
 
-void MenuRememberCursor(GAMEMENU_s *menu);
+void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
 void Unk_ClearHintFloat_005d50e0(void);
 void FUN_00647eb0(void);
@@ -154,7 +154,7 @@ void ResumeGame(i32 play_sound) {
   Paused = 0;
   NetPaused = 0;
   NuPause(0);
-  MenuRememberCursor(&GameMenu[GameMenuLevel]);
+  MenuRememberCursor((menu_s *)&GameMenu[GameMenuLevel]);
   MenuReset();
   music_man.SetFader(1.0f, 0.5f);
   music_man.ResumeTrack(0x10);

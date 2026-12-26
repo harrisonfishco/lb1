@@ -1849,7 +1849,8 @@ struct CopyMtl {
   u16 prio;
 };
 CopyMtl *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(CopyMtl *mtl);
+struct numtl_s;
+void NuMtlUpdate(numtl_s *mtl);
 // FUNCTION: LEGOBATMAN 0x0055cd50
 CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
                        i32 depth_mode, i32 filter_mode) {
@@ -1875,7 +1876,7 @@ CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
   material->tex = original->tex;
   material->prio = original->prio;
   material->flags = (material->flags & 0xfffffffd) | 1;
-  NuMtlUpdate(material);
+  NuMtlUpdate((numtl_s *)material);
   return material;
 }
 
@@ -1926,7 +1927,7 @@ static CopyMtl *FUN_0055d0c0(char *path, VARIPTR *buffer, VARIPTR buffer_end,
   }
   material->tex = (u16)texture_id;
   material->prio = (u16)sort_priority;
-  NuMtlUpdate(material);
+  NuMtlUpdate((numtl_s *)material);
   return material;
 }
 

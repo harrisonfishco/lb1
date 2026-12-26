@@ -803,7 +803,7 @@ struct HeadObj {
 
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern HeadApiCharSys *g_headApiCharSys;
-void PlayFootStepSfx(HeadObj *object);
+void PlayFootStepSfx(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x005e5e90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -907,7 +907,7 @@ void AddFootSteps(HeadObj *object) {
     }
   }
   if (crossed) {
-    PlayFootStepSfx(object);
+    PlayFootStepSfx((GameObject_s *)object);
   }
 }
 

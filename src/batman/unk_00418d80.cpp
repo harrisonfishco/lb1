@@ -65,7 +65,8 @@ u8 *WorldInfo_CurrentlyActive(void);
 f32 NuVecMagVU0(nuvec_s *v);
 void *Unk_00606ea0(void *obj, void *out);
 i32 Unk_005ade70(void *obj, Unk418efVec *out);
-i32 GizSpinner_LookAtPos(void *obj, Unk418efVec *pos);
+struct GameObject_s;
+i32 GizSpinner_LookAtPos(GameObject_s *obj, nuvec_s *pos);
 void GameAnimSet_GetCentreAndRadius(void *a, Unk418efVec *out, i32 b, i32 c,
                                     i32 d, i32 e, i32 f);
 void *FUN_005a7dd0(void *obj);
@@ -220,7 +221,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
       break;
     case 40:
       if (U418_RAW(f32, U418_RAW(u8 *, obj, 0x9bc), 0x300) > 0.0f &&
-          GizSpinner_LookAtPos(obj, &look) != 0) {
+          GizSpinner_LookAtPos((GameObject_s *)obj, (nuvec_s *)&look) != 0) {
         k = U418_RAW(f32, U418_RAW(u8 *, obj, 0x9bc), 0x300);
         target = &look;
       }

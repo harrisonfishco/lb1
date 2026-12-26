@@ -34,10 +34,11 @@ struct EpisodeRec {
 };
 extern "C++" {
 EpNufpar *NuFParCreate(char *filename);
-i32 NuFParGetLine(EpNufpar *parser);
-i32 NuFParGetWord(EpNufpar *parser);
-i32 NuFParGetInt(EpNufpar *parser);
-void NuFParDestroy(EpNufpar *parser);
+struct nufpar_s;
+i32 NuFParGetLine(nufpar_s *parser);
+i32 NuFParGetWord(nufpar_s *parser);
+i32 NuFParGetInt(nufpar_s *parser);
+void NuFParDestroy(nufpar_s *parser);
 EpArea *Area_FindByName(char *name, i32 *indexDest);
 }
 // Stand-in for the empty report function at 0x00648940 (arcade_unk.cpp): the
@@ -68,8 +69,8 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
   episode_count = 0;
   in_episode = 0;
 
-  while (NuFParGetLine(parser) != 0) {
-    NuFParGetWord(parser);
+  while (NuFParGetLine((nufpar_s *)parser) != 0) {
+    NuFParGetWord((nufpar_s *)parser);
     if (parser->word[0] == '\0') {
       continue;
     }
@@ -82,7 +83,8 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
           episode++;
         }
       } else if (NuStrICmp(parser->word, "area") == 0) {
-        if (episode->area_count < 10 && NuFParGetWord(parser) != 0) {
+        if (episode->area_count < 10 &&
+            NuFParGetWord((nufpar_s *)parser) != 0) {
           EpArea *area;
           i32 area_index;
           i32 i;
@@ -119,9 +121,9 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
           }
         }
       } else if (NuStrICmp(parser->word, "name_id") == 0) {
-        episode->name_id = (i16)NuFParGetInt(parser);
+        episode->name_id = (i16)NuFParGetInt((nufpar_s *)parser);
       } else if (NuStrICmp(parser->word, "text_id") == 0) {
-        episode->text_id = (i16)NuFParGetInt(parser);
+        episode->text_id = (i16)NuFParGetInt((nufpar_s *)parser);
       } else if (NuStrICmp(parser->word, "hero_episode") == 0 ||
                  NuStrICmp(parser->word, "hero") == 0) {
         episode->flags |= 1;
@@ -129,7 +131,7 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
                  NuStrICmp(parser->word, "villain") == 0) {
         episode->flags |= 2;
       } else if (NuStrICmp(parser->word, "intro_area") == 0) {
-        if (NuFParGetWord(parser) != 0) {
+        if (NuFParGetWord((nufpar_s *)parser) != 0) {
           episode->intro_area = Area_FindByName(parser->word, 0);
         }
       }
@@ -147,7 +149,7 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
     }
   }
 
-  NuFParDestroy(parser);
+  NuFParDestroy((nufpar_s *)parser);
   if (episode_count > 0) {
     buffer->void_ptr = episode;
     if (count_out != 0) {

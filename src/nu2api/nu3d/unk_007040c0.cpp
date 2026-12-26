@@ -75,7 +75,10 @@ struct __declspec(align(16)) NUVEC4 {
     return result;
   }
 };
-void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
+struct nuvec4_s;
+struct nuvec_s;
+struct numtx_s;
+void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -1408,13 +1411,13 @@ struct Unk707da0Mtx {
   f32 f[16];
 };
 
-void NuMtxSetIdentity(Unk707da0Mtx *m);
-void NuMtxInv(Unk707da0Mtx *m, Unk707da0Mtx *m0);
+void NuMtxSetIdentity(numtx_s *m);
+void NuMtxInv(numtx_s *m, numtx_s *m0);
 
-void NuMtxTranspose(Unk707da0Mtx *m, Unk707da0Mtx *m0);
-void NuVecMtxRotate(NUVEC *out, NUVEC *v, Unk707da0Mtx *m);
-void NuMtxMulH(Unk707da0Mtx *out, Unk707da0Mtx *a, Unk707da0Mtx *b);
-void NuMtxInvH(Unk707da0Mtx *mi, Unk707da0Mtx *m0);
+void NuMtxTranspose(numtx_s *m, numtx_s *m0);
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+numtx_s *NuMtxMulH(numtx_s *out, const numtx_s *a, const numtx_s *b);
+void NuMtxInvH(numtx_s *mi, const numtx_s *m0);
 
 // Views of the light and of the shader-constant block this fills.
 struct Unk707840Face {
@@ -1569,7 +1572,7 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
       proj.f[15] = 1.0f;
     } else if (p->mode == 2) {
       Unk707da0Mtx tm;
-      NuMtxTranspose(&tm, &p->m58);
+      NuMtxTranspose((numtx_s *)&tm, (numtx_s *)&p->m58);
       f32 hh = p->f44;
       f32 ang = p->f48 * 0.5;
       f32 s = NuSinApprox((i32)(ang * 182.04444885253906));
@@ -1594,7 +1597,7 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
       NuMtxMulH((NUMTX *)&proj, (NUMTX *)&tm, (NUMTX *)&d);
     }
     Unk707da0Mtx vp;
-    NuMtxTranspose(&vp, &g_unkb08080);
+    NuMtxTranspose((numtx_s *)&vp, (numtx_s *)&g_unkb08080);
     PCDeviceSetVertexShaderConstantsF(0, vp.f, 4);
     PCDeviceSetVertexShaderConstantsF(0x10, proj.f, 4);
     g_unk009d08d0.FUN_0052bb00(1, 1, 0);
@@ -1713,14 +1716,14 @@ static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
   f32 far_plane;
   Unk707840Face *src;
   if (light->type == 0) {
-    NuMtxInv(&inv, &light->me0);
+    NuMtxInv((numtx_s *)&inv, (numtx_s *)&light->me0);
     dest->f12c = 0.0f;
     dir = (NUVEC *)&dest->f12c;
     dest->f130 = 0.0f;
     dest->f134 = -1.0f;
     dest->f138 = 0.0f;
-    NuVecMtxRotate(dir, dir, &inv);
-    NuVecMtxRotate(dir, dir, &light->m60);
+    NuVecMtxRotate(dir, dir, (numtx_s *)&inv);
+    NuVecMtxRotate(dir, dir, (numtx_s *)&light->m60);
     NuVecNorm(dir, dir);
   } else {
     struct V4 {
@@ -1761,11 +1764,11 @@ static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
   for (i = 0; i < dest->count; i++) {
     Unk707840View *view = dest->views[i];
     src = light->type == 1 ? &light->faces[face] : &light->faces[i];
-    NuMtxInv(&tmp, &src->m);
-    NuMtxTranspose(&dest->entries[i].m, &view->m50);
-    NuMtxMulH(&inv, &tmp, &view->m10);
-    NuMtxMulH(&inv, &inv, &bias);
-    NuMtxInvH(&inv, &inv);
+    NuMtxInv((numtx_s *)&tmp, (numtx_s *)&src->m);
+    NuMtxTranspose((numtx_s *)&dest->entries[i].m, (numtx_s *)&view->m50);
+    NuMtxMulH((NUMTX *)&inv, (const NUMTX *)&tmp, (const NUMTX *)&view->m10);
+    NuMtxMulH((NUMTX *)&inv, (const NUMTX *)&inv, (const NUMTX *)&bias);
+    NuMtxInvH((numtx_s *)&inv, (const numtx_s *)&inv);
     dest->entries[i].a[0] = inv.f[2];
     dest->entries[i].a[1] = inv.f[6];
     dest->entries[i].a[2] = inv.f[10];
@@ -1826,7 +1829,7 @@ NUVEC *Unk_InlineUser_00707b30(NUVEC *out, NUVEC *v, NUMTX *m) {
 // FUNCTION: LEGOBATMAN 0x00707b40
 static __declspec(noinline) Unk707da0Mtx *Unk_00707b40(Unk707da0Mtx *mi,
                                                        Unk707da0Mtx *m0) {
-  NuMtxInvH(mi, m0);
+  NuMtxInvH((numtx_s *)mi, (const numtx_s *)m0);
   return mi;
 }
 
@@ -1837,7 +1840,7 @@ Unk707da0Mtx *Unk_InlineUser_00707b40(Unk707da0Mtx *mi, Unk707da0Mtx *m0) {
 // FUNCTION: LEGOBATMAN 0x00707b50
 static __declspec(noinline) Unk707da0Mtx *Unk_00707b50(Unk707da0Mtx *m,
                                                        Unk707da0Mtx *m0) {
-  NuMtxInv(m, m0);
+  NuMtxInv((numtx_s *)m, (numtx_s *)m0);
   return m;
 }
 
@@ -1930,7 +1933,7 @@ void Unk_00707ca0(void) {}
 static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,
                                   Unk707da0Mtx *out) {
   Unk707da0Mtx inv;
-  NuMtxSetIdentity(m);
+  NuMtxSetIdentity((numtx_s *)m);
   NUVEC *r0 = (NUVEC *)&m->f[0];
   NUVEC *r1 = (NUVEC *)&m->f[4];
   NUVEC *r2 = (NUVEC *)&m->f[8];
@@ -1954,7 +1957,7 @@ static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,
     NuVecCross(&n, r1, r2);
     *r0 = n;
   }
-  NuMtxInv(&inv, m);
+  NuMtxInv((numtx_s *)&inv, (numtx_s *)m);
   *out = inv;
 }
 
@@ -2258,7 +2261,7 @@ void OccluderSet::PrepareForQueries(const NUMTX *query,
     record.depth = -1000000.0f;
     bool valid = true;
     for (u32 vertex = 0; vertex != 4; ++vertex) {
-      NuVec4MtxTransform(&record.transformed[vertex],
+      NuVec4MtxTransform((nuvec4_s *)&record.transformed[vertex],
                          (NUVEC *)&record.vertices[vertex], &projection_matrix);
       if (!(record.transformed[vertex].w > 0.0f)) {
         valid = false;
@@ -2342,7 +2345,7 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
     return false;
   }
   NUVEC4 projected;
-  NuVec4MtxTransform(&projected, center, &projection_matrix);
+  NuVec4MtxTransform((nuvec4_s *)&projected, center, &projection_matrix);
   if (projected.w < radius) {
     return false;
   }
@@ -2424,7 +2427,8 @@ bool OccluderSet::IsOccludedOBB(const NUVEC *minimum, const NUVEC *maximum,
     NuMtxCopyRaw(&transform, &projection_matrix);
   }
   for (u32 i = 0; i != 8; ++i) {
-    NuVec4MtxTransform(&corners[i], (NUVEC *)&corners[i], &transform);
+    NuVec4MtxTransform((nuvec4_s *)&corners[i], (NUVEC *)&corners[i],
+                       &transform);
     if (corners[i].w <= 0.0f) {
       return false;
     }
@@ -2731,9 +2735,9 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b,
   }
   if (occluder_dot_threshold > 0.0f || occluder_screen_threshold > 0.0f) {
     __declspec(align(16)) NUVEC4 projected[4];
-    NuVec4MtxTransform(&projected[0], a, &g_unk009a6fd0);
-    NuVec4MtxTransform(&projected[1], b, &g_unk009a6fd0);
-    NuVec4MtxTransform(&projected[2], c, &g_unk009a6fd0);
+    NuVec4MtxTransform((nuvec4_s *)&projected[0], a, &g_unk009a6fd0);
+    NuVec4MtxTransform((nuvec4_s *)&projected[1], b, &g_unk009a6fd0);
+    NuVec4MtxTransform((nuvec4_s *)&projected[2], c, &g_unk009a6fd0);
     if (occluder_dot_threshold > 0.0f) {
       __declspec(align(16)) NUVEC normal;
       OccluderCross(&normal, projected[1] - projected[0],
@@ -2743,7 +2747,7 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b,
         return;
       }
     }
-    NuVec4MtxTransform(&projected[3], d, &g_unk009a6fd0);
+    NuVec4MtxTransform((nuvec4_s *)&projected[3], d, &g_unk009a6fd0);
     f32 min_x = 1000000.0f;
     f32 min_y = 1000000.0f;
     f32 max_x = -1000000.0f;
@@ -3414,7 +3418,7 @@ static inline NUVEC ShadowVecTransformH(const NUVEC &v, const NUMTX &m) {
 
 static inline NUMTX ShadowMtxInv(const NUMTX &m) {
   NUMTX result;
-  NuMtxInv((Unk707da0Mtx *)&result, (Unk707da0Mtx *)&m);
+  NuMtxInv((numtx_s *)&result, (numtx_s *)&m);
   return result;
 }
 

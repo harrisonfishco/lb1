@@ -401,9 +401,9 @@ extern GameAudioView005a0e40 *GameAudio;
 extern GameAudioView005a0e40 GameAudio_Default;
 extern SfxNamePair005a0e40 g_sfxNames005a0e40[];
 NuFParView005a0e40 *NuFParCreate(char *filename);
-i32 NuFParGetLine(NuFParView005a0e40 *p);
-i32 NuFParGetWord(NuFParView005a0e40 *p);
-void NuFParDestroy(NuFParView005a0e40 *p);
+i32 NuFParGetLine(nufpar_s *p);
+i32 NuFParGetWord(nufpar_s *p);
+void NuFParDestroy(nufpar_s *p);
 void MenuRegisterSoundFX(i32 a, i32 b, i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x005a0e40
@@ -417,10 +417,10 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
   GameAudio_Default.b = b;
   NuFParView005a0e40 *p = NuFParCreate(filename);
   if (p != 0) {
-    while (NuFParGetLine(p)) {
-      if (NuFParGetWord(p)) {
+    while (NuFParGetLine((nufpar_s *)p)) {
+      if (NuFParGetWord((nufpar_s *)p)) {
         NuStrCpy(buf, p->word_buf);
-        if (NuFParGetWord(p)) {
+        if (NuFParGetWord((nufpar_s *)p)) {
           GetSfxId(p->word_buf);
           for (SfxNamePair005a0e40 *e = g_sfxNames005a0e40; e->name != 0; e++) {
             if (NuStrICmp(buf, e->name) == 0) {
@@ -432,7 +432,7 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
         }
       }
     }
-    NuFParDestroy(p);
+    NuFParDestroy((nufpar_s *)p);
   }
   MenuRegisterSoundFX(GameAudio->sfx[66], GameAudio->sfx[67],
                       GameAudio->sfx[68], GameAudio->sfx[69]);
@@ -485,8 +485,8 @@ struct SceNumtx {
 };
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern SceNumtx g_camera_mtx_029f3d20;
-void NuMtxInvR(SceNumtx *m, SceNumtx *m0);
-void NuMtxScale(SceNumtx *m, nuvec_s *s);
+void NuMtxInvR(numtx_s *m, numtx_s *m0);
+void NuMtxScale(numtx_s *m, nuvec_s *s);
 i32 NuRndrSetFxMtx_006ecb20(SceNumtx *m);
 
 // FUNCTION: LEGOBATMAN 0x005a23d0
@@ -502,8 +502,8 @@ void SetCameraEffectMatrix(void) {
   scale.x = 0.5f;
   scale.y = 0.5f;
   scale.z = 0.5f;
-  NuMtxInvR(&effect_matrix, &g_camera_mtx_029f3d20);
-  NuMtxScale(&effect_matrix, &scale);
+  NuMtxInvR((numtx_s *)&effect_matrix, (numtx_s *)&g_camera_mtx_029f3d20);
+  NuMtxScale((numtx_s *)&effect_matrix, &scale);
   effect_matrix.m[3][0] = 0.5f;
   effect_matrix.m[3][1] = 0.5f;
   effect_matrix.m[3][2] = 0.0f;

@@ -363,7 +363,8 @@ struct Unk665f10 {
   char pad0[0x4818];
   Unk6665f10Inner *inner;
 };
-extern void NuGScnRemove(void *p);
+struct nugscn_s;
+extern void NuGScnRemove(nugscn_s *p);
 
 // FUNCTION: LEGOBATMAN 0x00665f10
 void FUN_00665f10(Unk665f10 *o) {
@@ -372,7 +373,7 @@ void FUN_00665f10(Unk665f10 *o) {
     if (in != 0) {
       for (i32 i = 0; i < in->count; i++) {
         if (in->ents[i].ptr != 0) {
-          NuGScnRemove(in->ents[i].ptr);
+          NuGScnRemove((nugscn_s *)in->ents[i].ptr);
           in->ents[i].ptr = 0;
         }
       }

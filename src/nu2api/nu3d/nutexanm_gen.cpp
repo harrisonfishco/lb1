@@ -578,7 +578,7 @@ i32 NuFParGetLine(nufpar_s *parser);
 i32 NuFParGetWord(nufpar_s *parser);
 void NuFParClose(nufpar_s *parser);
 struct NuPadUnk006dd5b0;
-void NuFParDestroy(struct NuPadUnk006dd5b0 *p); // NuFParDestroy
+void NuFParDestroy(nufpar_s *p); // NuFParDestroy
 // 0x006fced0: empty, but called with an argument, so a variadic static.
 static void NuDebugUnk006fced0(...) {}
 // GLOBAL: LEGOBATMAN 0x009a6e90
@@ -694,7 +694,7 @@ i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
       list.char_ptr -= NuStrLen(parser->word_buf) + 1;
       NuStrCpy(list.char_ptr, parser->word_buf);
     }
-    NuFParDestroy((struct NuPadUnk006dd5b0 *)parser);
+    NuFParDestroy((nufpar_s *)((struct NuPadUnk006dd5b0 *)parser));
   }
   for (cursor = list; *cursor.char_ptr != '\0';
        cursor.char_ptr += NuStrLen(cursor.char_ptr) + 1) {

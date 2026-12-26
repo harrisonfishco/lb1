@@ -377,7 +377,7 @@ i16 PlayerItemType_FindIXFromName(char *name) {
   return -1;
 }
 
-extern i32 NuSpecialCompare(void *a, void *b);
+extern i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 // FUNCTION: LEGOBATMAN 0x005edfb0
 u8 *FUN_005edfb0(i32 level_object) {
@@ -415,7 +415,7 @@ u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special) {
     if (area != 0) {
       u8 *t = area->types;
       for (i32 i = 0; i < area->count; i++, t += 0x118) {
-        if (NuSpecialCompare(special, t + 0x100) != 0) {
+        if (NuSpecialCompare(special, (nuhspecial_s *)(t + 0x100)) != 0) {
           return t;
         }
       }
@@ -424,7 +424,7 @@ u8 *PlayerItemType_FindFromSpecial(nuhspecial_s *special) {
   if (PlayerItemTypeSys != 0) {
     u8 *t = PlayerItemTypeSys->types;
     for (i32 i = 0; i < PlayerItemTypeSys->count; i++, t += 0x118) {
-      if (NuSpecialCompare(special, t + 0x100) != 0) {
+      if (NuSpecialCompare(special, (nuhspecial_s *)(t + 0x100)) != 0) {
         return t;
       }
     }
@@ -1551,7 +1551,7 @@ extern f32 g_unk00a96020;
 extern MkdCam *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a361b0
 extern u8 *Part;
-i32 FUN_005f7d00(void *p);
+i32 FUN_005f7d00(PART_s *p);
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 NuFmod(f32 a, f32 b);
@@ -1581,7 +1581,7 @@ struct Unk5f0c80Part {
 
 // FUNCTION: LEGOBATMAN 0x005f0c80
 i32 FUN_005f0c80(Unk5f0c80Part *p) {
-  i32 r = FUN_005f7d00(p);
+  i32 r = FUN_005f7d00((PART_s *)p);
   if (r != 0) {
     if (g_unk00ac9ffc != 0)
       g_unk00ac9ffc(0, p, p->type, p->f21c);
@@ -2427,13 +2427,14 @@ struct Unk005f1fa0Obj {
   char pad9da[0x112c - 0x9da];
   void *pad;
 };
-u16 GamePad_InputAngle(void *object, void *pad);
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 
 // FUNCTION: LEGOBATMAN 0x005f1fa0
 i32 Unk005f1fa0(Unk005f1fa0Obj *obj) {
   if (obj->b9d9 == 1) {
     if (obj->id9d0 == obj->ref->info->id) {
-      obj->angle = GamePad_InputAngle(obj, obj->pad);
+      obj->angle =
+          GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->pad);
     }
     return 1;
   }
@@ -3164,7 +3165,7 @@ struct Unk5f2d70Part {
 extern Unk5f2d70Add Default_ADDPART;
 Unk5f2d70Part *AddPart(Unk5f2d70Add *params);
 i32 ObjHitObj_Flags(GameObject_s *object);
-void NuSpecialGetRadius(void *sp, nuvec_s *center, f32 *radius);
+void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
 // FUNCTION: LEGOBATMAN 0x005f2d70
 Unk5f3520Res *FUN_005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f,
@@ -3179,7 +3180,7 @@ Unk5f3520Res *FUN_005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f,
     giz = FUN_005edc20(WORLD, (u32 *)e);
     p.matrix = b;
     p.velocity = c;
-    NuSpecialGetRadius(type->special, &center, &p.start_radius);
+    NuSpecialGetRadius((nuhspecial_s *)type->special, &center, &p.start_radius);
     p.end_radius = p.start_radius;
     p.start_radius = p.start_radius * 0.75;
     p.special = type->special;
@@ -6072,7 +6073,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
-                      void *special, i32 rotate_order, f32 alpha);
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha);
 static f32 NuSinApprox(i32 angle);
 extern f32 g_unk00965308, g_unk0096530c, g_unk00965310, g_unk00ad7290;
 extern i32 g_unk00965318, g_unk0096531c;
@@ -6104,8 +6105,9 @@ void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
     }
     DrawPanel3DObject(
         x, y, 1.0f, size, size, size, 0, 0, 0,
-        &(*(Unk00635e30Obj **)((char *)world + 0x2b04))[g_unk00965318], 0,
-        1.0f);
+        (nuhspecial_s *)(&(
+            *(Unk00635e30Obj **)((char *)world + 0x2b04))[g_unk00965318]),
+        0, 1.0f);
   }
   i32 object = g_unk0096531c;
   if ((*(Unk00635e30Obj **)((char *)world + 0x2b04))[object].active != 0) {
@@ -6116,7 +6118,8 @@ void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
       object = g_unk009631d4;
     }
     DrawPanel3DObject(x, y, 1.0f, size, size, size, 0, 0, 0,
-                      &(*(Unk00635e30Obj **)((char *)world + 0x2b04))[object],
+                      (nuhspecial_s *)(&(*(Unk00635e30Obj **)((char *)world +
+                                                              0x2b04))[object]),
                       0, 1.0f);
   }
 }
@@ -6262,7 +6265,7 @@ struct PlatWorld {
   char pad2b10[0x51c8 - 0x2b10];
   PlatSys3c *sys;
 };
-void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 extern i32 pickup_gizmotype_id;
 
 struct MiniKitScene {
@@ -6391,9 +6394,10 @@ void FUN_00636520(PlatWorld *world) {
   if (world->sys != NULL && ((u8 *)GizmoPickupSys)[0xb] != 0xff) {
     PlatEnt3c *e = world->sys->items;
     for (i32 i = 0; i < world->sys->count; i++, e++) {
-      e->g34 = GizmoFindByName(world->gizmo_sys, pickup_gizmotype_id, e->name);
+      e->g34 = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
+                               pickup_gizmotype_id, e->name);
       if (e->f38 & 0x20) {
-        e->g30 = GizmoFindByName(world->gizmo_sys, -1, e->name2);
+        e->g30 = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys, -1, e->name2);
       }
     }
   }
@@ -6792,7 +6796,7 @@ struct Unk639100Sys {
 extern i32 HIGHGAMEOBJECT;
 extern Unk639100Obj *g_unk00ab364c;
 extern "C" i32 FindPlatInst(i32 instance);
-extern i32 NuSpecialGetInstanceix(void *handle);
+extern i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
@@ -6812,7 +6816,7 @@ void FUN_00639100(Unk639100Sys *sys) {
       Unk639100Entry *e = sys->entries;
       do {
         NuSpecialSetVisibility(e, 0);
-        e->plat = (i16)FindPlatInst(NuSpecialGetInstanceix(e));
+        e->plat = (i16)FindPlatInst(NuSpecialGetInstanceix((nuhspecial_s *)e));
         e->object = 0;
         if (e->plat != -1) {
           GameObject_s *g = FindGameObject(e->id, 0, 0, 0, 1);
@@ -6847,7 +6851,7 @@ struct Unk6391b0Obj {
 
 extern f32 g_unk00a96020;
 extern numtx_s *NuSpecialGetDrawMtx(void *sp);
-extern void NuSpecialUpdate(void *sp);
+extern void NuSpecialUpdate(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006391b0
 void FUN_006391b0(Unk639100Sys *sys) {
@@ -6882,7 +6886,7 @@ void FUN_006391b0(Unk639100Sys *sys) {
           if (t < 1.0f) {
             m->m31 = m->m31 - (1.0f - t);
           }
-          NuSpecialUpdate(e);
+          NuSpecialUpdate((nuhspecial_s *)e);
         }
         vis = 1;
         break;

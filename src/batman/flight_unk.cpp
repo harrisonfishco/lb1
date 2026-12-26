@@ -101,7 +101,7 @@ void Flight_Init(WORLDINFO *world) {
 #include "../nu2api/nu3d/nuhspecial.h"
 extern i32 g_unk009ca8b8;
 extern u8 g_unk00961c48;
-int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, int flags);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 struct nuvec_s *NuSpecialGetPos(struct nuhspecial_s *sp);
 void *GizTurret_FindByName(void *system, char *name);
@@ -121,7 +121,8 @@ void Flight_Reset(WORLDINFO *world) {
     do {
       i++;
       NuSPrintf(name, "MAD_turret%02d", i);
-      NuSpecialFind(*(void **)((char *)world + 0x140), &sp, name, 0);
+      NuSpecialFind((nugscn_s *)(*(void **)((char *)world + 0x140)), &sp, name,
+                    0);
       if (NuSpecialExistsFn(&sp)) {
         *v = *(nuvec_s *)NuSpecialGetPos(&sp);
         FlightData.vcount++;

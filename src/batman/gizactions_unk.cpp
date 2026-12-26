@@ -1154,7 +1154,7 @@ GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
                                                 i32 count);
 void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
                          struct GAMEANIMSYS_s *anim_sys);
-i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
+i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -1167,7 +1167,7 @@ void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world,
                               char *type_name, char *name);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
-int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, i32 a);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00484760
 void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
@@ -1258,7 +1258,7 @@ static void GizForceUnk004864f0(GIZFORCE_s *force) {
       memset(name, 0, sizeof(name));
       if (GizForceUnk004864a0(name, special_name, sizeof(name))) {
         NuStrCat(name, "b");
-        if (NuSpecialFind(*(void **)obj->special,
+        if (NuSpecialFind((nugscn_s *)(*(void **)obj->special),
                           (nuhspecial_s *)force->special2c, name, 1))
           return;
       }
@@ -1382,7 +1382,8 @@ void GizForces_PostLoad(void *world, void *sys_ptr) {
   GIZFORCE_s *force = sys->forces;
   for (i32 i = 0; i < sys->count; i++, force++) {
     if (force->flags & 0x400) {
-      force->s88 = GizmoBlowupGetTypeFromNameTableId(world, force->s88);
+      force->s88 =
+          GizmoBlowupGetTypeFromNameTableId((WORLDINFO_s *)world, force->s88);
       force->flags &= ~0x400;
     }
   }
@@ -1534,7 +1535,9 @@ struct GizForceAnimData {
 };
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
-i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
+struct NUGSCN_s;
+struct nuvec_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
 void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -1560,9 +1563,10 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
         force->flags |= 0x100;
     }
   }
-  force->room_id = world->scn140 != NULL
-                       ? NuPortalWhichRoom(world->scn140, &force->v10)
-                       : -1;
+  force->room_id =
+      world->scn140 != NULL
+          ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &force->v10)
+          : -1;
   GameAnimSet_SetOffset(force->anim_set, &v000);
   FUN_00486d20(force, 2);
   GameAnimSet_EvaluateState(force->anim_set);

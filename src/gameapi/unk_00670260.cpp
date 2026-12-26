@@ -288,9 +288,9 @@ struct Special006708d0 {
   int a, b, c;
 };
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-int NuSpecialFind(nugscn_s *scene, Special006708d0 *out, char *name, i32 flags);
-int NuSpecialExistsFn(Special006708d0 *sp);
-nuvec_s *NuSpecialGetDrawPos(Special006708d0 *sp);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006708d0
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
@@ -302,13 +302,13 @@ void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
     MINICUTPART *part = &minicut->parts[i];
     char *object = (char *)GetNamedGameObject(world->aiSys2bf8, part->name);
     if (object == NULL) {
-      NuSpecialFind(world->scn140, &special, part->name, 0);
-      if (NuSpecialExistsFn(&special) == 0) {
+      NuSpecialFind(world->scn140, (nuhspecial_s *)&special, part->name, 0);
+      if (NuSpecialExistsFn((nuhspecial_s *)&special) == 0) {
         char *locator = (char *)AIPathFindLocator(world->aiSys2bf8, part->name);
         if (locator != NULL)
           part->resolved_position = (nuvec_s *)(locator + 0x10);
       } else {
-        part->resolved_position = NuSpecialGetDrawPos(&special);
+        part->resolved_position = NuSpecialGetDrawPos((nuhspecial_s *)&special);
       }
     } else {
       part->resolved_position = (nuvec_s *)(object + 0x80);

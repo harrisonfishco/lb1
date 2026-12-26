@@ -188,7 +188,7 @@ struct FLOWBOXGIZMODATA {
   i32 capacity;
   FLOWBOXGIZMO **gizmos;
 };
-void GizmoActivate(void *gizmo_sys, void *gizmo, i32 active, i32 b);
+void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
 
 extern TIMER GameTimer;
 extern i32 FreePlay;
@@ -258,7 +258,8 @@ void ResetGizmoFlowBox(GIZFLOW *system, FLOWBOX *box) {
     return;
   }
   for (i = 0; i < data->gizmo_count; ++i) {
-    GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+    GizmoActivate((GIZMOSYS_s *)system->gizmo_sys,
+                  (GIZMO_s *)data->gizmos[i]->gizmo, 0, 1);
   }
 }
 
@@ -336,7 +337,8 @@ void ResetForLoopEx(GIZFLOW *flow, FLOWBOX *root, FLOWBOX *box, i32 checksum) {
   if (box->type == 0 && (box->state_flags & 0x1000) == 0 && box->data != NULL) {
     data = (FLOWBOXGIZMODATA *)box->data;
     for (i = 0; i < data->gizmo_count; ++i) {
-      GizmoActivate(flow->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+      GizmoActivate((GIZMOSYS_s *)flow->gizmo_sys,
+                    (GIZMO_s *)data->gizmos[i]->gizmo, 0, 1);
     }
   }
   for (i = 0; i < box->child_count; ++i) {
@@ -523,7 +525,8 @@ extern "C" void CheckIfParentsFinished(GIZFLOW *system, FLOWBOX *box) {
       FLOWBOXGIZMODATA *data = (FLOWBOXGIZMODATA *)parent->data;
       i32 j;
       for (j = 0; j < data->gizmo_count; ++j) {
-        GizmoActivate(system->gizmo_sys, data->gizmos[j]->gizmo, 0, 1);
+        GizmoActivate((GIZMOSYS_s *)system->gizmo_sys,
+                      (GIZMO_s *)data->gizmos[j]->gizmo, 0, 1);
       }
     }
     flags = parent->state_flags;
@@ -535,7 +538,7 @@ extern "C" void CheckIfParentsFinished(GIZFLOW *system, FLOWBOX *box) {
   }
 }
 
-void GizmoActivateReverse(void *gizmo_sys, void *gizmo, i32 reverse,
+void GizmoActivateReverse(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 reverse,
                           i32 visibility, i32 c);
 
 // from saga-pc legoapi/gizflow.cpp
@@ -554,7 +557,8 @@ static void FlowBoxActivationFeedback(GIZFLOW *system, FLOWBOX *box) {
   }
   data = (FLOWBOXGIZMODATA *)box->data;
   for (i = 0; i < data->gizmo_count; ++i) {
-    GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 0,
+    GizmoActivateReverse((GIZMOSYS_s *)system->gizmo_sys,
+                         (GIZMO_s *)data->gizmos[i]->gizmo, 0,
                          box->reverse_invisible, 1);
   }
   return;
@@ -562,7 +566,8 @@ static void FlowBoxActivationFeedback(GIZFLOW *system, FLOWBOX *box) {
 parent_failed:
   data = (FLOWBOXGIZMODATA *)box->data;
   for (i = 0; i < data->gizmo_count; ++i) {
-    GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 1,
+    GizmoActivateReverse((GIZMOSYS_s *)system->gizmo_sys,
+                         (GIZMO_s *)data->gizmos[i]->gizmo, 1,
                          box->reverse_invisible, 1);
   }
 }
@@ -641,7 +646,8 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
           }
         } else if (box->end_deactivated) {
           for (i = 0; i < data->gizmo_count; ++i) {
-            GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+            GizmoActivate((GIZMOSYS_s *)system->gizmo_sys,
+                          (GIZMO_s *)data->gizmos[i]->gizmo, 0, 1);
           }
         }
         box->state_flags &= (u16)~0x20;
@@ -1533,7 +1539,8 @@ i32 ProcessGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
   }
   data = (FLOWBOXGIZMODATA *)box->data;
   for (i = 0; i < data->gizmo_count; ++i) {
-    GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 1, 1);
+    GizmoActivate((GIZMOSYS_s *)system->gizmo_sys,
+                  (GIZMO_s *)data->gizmos[i]->gizmo, 1, 1);
   }
   return 1;
 }

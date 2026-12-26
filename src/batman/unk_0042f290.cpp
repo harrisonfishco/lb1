@@ -236,7 +236,7 @@ f32 AnimListFrame(struct CHARACTERMODEL_s *model, i32 animation, i32 frame);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 extern "C" float NuAnimEndFrame(void *animation_data);
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b,
               i32 c, i32 d);
@@ -313,7 +313,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
             }
           }
         } else {
-          AddGameDebris(WORLD->p138, 0x34, zap_origin);
+          AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x34, zap_origin);
         }
       }
     }
@@ -360,7 +360,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
           FUN_004b5f50(WORLD, obj, &origin, &end, temp);
           if (event != 0) {
             if (target != 0) {
-              AddGameDebris(WORLD->p138, 0x88, &end);
+              AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x88, &end);
             }
             GameAudio_PlaySfxById(GetSfxId("Riddler_MindControl_Zap"),
                                   &obj->pos80, GameAudio_GetPlrSfxBits(obj), 1);
@@ -740,7 +740,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
       }
       if (obj->timer <= 0.0f) {
         obj->state = 0xff;
-        AddGameDebris(WORLD->p138, 2, hand);
+        AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 2, hand);
         NewBuzz(obj->padh->pad, 0.1f, 0);
         GameAudio_PlaySfxById(GetSfxId("Joker_Elec_Hand_end"), &obj->pos80,
                               GameAudio_GetPlrSfxBits(obj), 1);
@@ -761,7 +761,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
             GameCam_HitJudder();
           }
         } else {
-          AddGameDebris(WORLD->p138, 0x34, hand);
+          AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x34, hand);
         }
       } else {
         GameAudio_PlaySfxById(GetSfxId("Joker_Elec_Hand_Loop"), &obj->pos80,

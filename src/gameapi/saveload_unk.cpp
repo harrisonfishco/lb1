@@ -1589,7 +1589,7 @@ void NuQFntSetColour(VUFNT *font, u32 colour);
 void NuQFntSetICGap(VUFNT *font, f32 gap);
 void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
-struct nuvec_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetAxes2(void);
 extern void *g_unk00ad7444;
 extern f32 g_unk0099eff8;
 

@@ -110,9 +110,11 @@ extern f32 g_unk009c61f4;
 extern i32 g_unk00965318;
 // GLOBAL: LEGOBATMAN 0x0096531c
 extern i32 g_unk0096531c;
-i32 NuSpecialFind(void *scene, Unk4785a0Special *dest, char *name, i32 flags);
-i32 NuSpecialExistsFn(Unk4785a0Special *sp);
-i32 NuSpecialCompare(Unk4785a0Special *a, Unk4785a0Special *b);
+struct nugscn_s;
+struct nuhspecial_s;
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 void NuSpecialGetBounds(Unk4785a0Special *special, f32 *min, f32 *max);
 
 // FUNCTION: LEGOBATMAN 0x004785a0
@@ -131,12 +133,13 @@ void FUN_004785a0(char *obj) {
     Unk4785a0Special *specials = *(Unk4785a0Special **)(obj + 0x53c0);
     for (i32 k = 0; g_unk0093d7bc[k].id != -1; k++) {
       memset(&found, 0, sizeof found);
-      if (NuSpecialFind(*(void **)(obj + 0x140), &found, g_unk0093d7bc[k].name,
-                        0)) {
+      if (NuSpecialFind((nugscn_s *)(*(void **)(obj + 0x140)),
+                        (nuhspecial_s *)&found, g_unk0093d7bc[k].name, 0)) {
         i32 j = 0;
         do {
-          if (NuSpecialExistsFn(&specials[j])) {
-            if (NuSpecialCompare(&specials[j], &found) != 0) {
+          if (NuSpecialExistsFn((nuhspecial_s *)&specials[j])) {
+            if (NuSpecialCompare((nuhspecial_s *)&specials[j],
+                                 (nuhspecial_s *)&found) != 0) {
               g_unk0093d7bc[k].special = &specials[j];
               break;
             }
@@ -245,7 +248,7 @@ extern f32 g_unk009c61f4;
 extern f32 g_unk00a95fe0;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-i32 NuSpecialDrawAtAlpha(Unk4785a0Special *handle, numtx_s *matrix, f32 alpha);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 struct Unk47c410Kind {
@@ -318,7 +321,7 @@ void FUN_00478900(Unk478900Obj *obj) {
       v.y = col * g_unk0093d778 - g_unk009c61f0;
       v.z = (f32)(0.88f - g_unk009c61f4);
       NuMtxTranslate(&m, &v);
-      NuSpecialDrawAtAlpha(g_unk0093d7bc[i].special, &m, w);
+      NuSpecialDrawAtAlpha((nuhspecial_s *)g_unk0093d7bc[i].special, &m, w);
     }
   }
   if (obj->p138->i20 == -1) {
@@ -1812,7 +1815,7 @@ extern i16 g_unk009cd910;
 
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
-                      void *special, i32 rotate_order, f32 alpha);
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 void Text_MakeScore(u32 score, char *text);
@@ -1925,7 +1928,8 @@ void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
     if (g_unk00960894->panels[object_index].on != 0) {
       DrawPanel3DObject(coin_x, y_offset - (f64)0.04f, 1.0f, g_unk00943800,
                         g_unk00943800, g_unk00943800, 0, 0, 0,
-                        &g_unk00960894->panels[object_index], 0, alpha);
+                        (nuhspecial_s *)&g_unk00960894->panels[object_index], 0,
+                        alpha);
     }
     Text_MakeScore(packet->score[player], text);
     FUN_0064c5d0(text, 0, (player != 0 ? 0.12f : -0.12f) + text_x, players_y,
@@ -1959,12 +1963,14 @@ void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
     if (g_unk00960894->panels[g_unk00965318].on != 0) {
       DrawPanel3DObject(-(g_unk00ad7290 * 0.5) - coin_scale * g_unk00965310,
                         0.0f, 1.0f, coin_size, coin_size, coin_size, 0, 0, 0,
-                        &g_unk00960894->panels[g_unk00965318], 0, 1.0f);
+                        (nuhspecial_s *)&g_unk00960894->panels[g_unk00965318],
+                        0, 1.0f);
     }
     if (g_unk00960894->panels[g_unk0096531c].on != 0) {
       DrawPanel3DObject(coin_scale * g_unk00965310 + g_unk00ad7290 * 0.5, 0.0f,
                         1.0f, coin_size, coin_size, coin_size, 0, 0, 0,
-                        &g_unk00960894->panels[g_unk0096531c], 0, 1.0f);
+                        (nuhspecial_s *)&g_unk00960894->panels[g_unk0096531c],
+                        0, 1.0f);
     }
   } else {
     CoinTotal_Draw(*packet->total, 0.0f, total_scale * 1.5, 1, title_alpha,
