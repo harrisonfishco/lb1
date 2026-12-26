@@ -1,9 +1,8 @@
 # LB1
 
 [![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge)](https://lb1.dev)
-[![whole exe](https://img.shields.io/endpoint?url=https://lb1.dev/badge-exe.json&style=for-the-badge)](https://lb1.dev/#exe)
-
 [![data](https://img.shields.io/endpoint?url=https://lb1.dev/badge-data.json&style=for-the-badge)](https://lb1.dev/#exe)
+[![whole exe](https://img.shields.io/endpoint?url=https://lb1.dev/badge-exe.json&style=for-the-badge)](https://lb1.dev/#exe)
 
 LB1 is a matching decompilation of **LEGO® Batman™: The Videogame** (Windows,
 2008): C and C++ source that the original compiler turns back into the exact
