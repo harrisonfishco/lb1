@@ -1538,7 +1538,7 @@ extern i32 g_unk00adf6d8;
 // GLOBAL: LEGOBATMAN 0x029f3f48
 static Unk00731b70Prog *g_texAnmProgs = 0;
 // GLOBAL: LEGOBATMAN 0x00adf6d4
-int DAT_00adf6d4;
+extern int DAT_00adf6d4;
 
 static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
   Unk00731b70Node *node;
@@ -2201,11 +2201,11 @@ static i32 g_unk009a7268 = 6;
 // GLOBAL: LEGOBATMAN 0x009a7830
 extern char *g_unk009a7830;
 // GLOBAL: LEGOBATMAN 0x029f4424
-DynItem732a40 *g_unk029f4424;
+extern DynItem732a40 *g_unk029f4424;
 // GLOBAL: LEGOBATMAN 0x029f4470
-DynList732a40 **g_unk029f4470;
+extern DynList732a40 **g_unk029f4470;
 // GLOBAL: LEGOBATMAN 0x029f447c
-i32 g_unk029f447c;
+extern i32 g_unk029f447c;
 extern u32 g_unk029f4490;
 extern i32 g_unk029f44ac;
 // GLOBAL: LEGOBATMAN 0x029f44b4
@@ -2213,18 +2213,18 @@ extern u32 g_unk029f44b4;
 // GLOBAL: LEGOBATMAN 0x029f44b8
 extern u32 g_unk029f44b8;
 // GLOBAL: LEGOBATMAN 0x029f44bc
-u8 *g_unk029f44bc;
+extern u8 *g_unk029f44bc;
 // GLOBAL: LEGOBATMAN 0x029f44c4
-u32 g_unk029f44c4;
+extern u32 g_unk029f44c4;
 // GLOBAL: LEGOBATMAN 0x029f44c8
-u32 g_unk029f44c8;
+extern u32 g_unk029f44c8;
 // GLOBAL: LEGOBATMAN 0x029f44cc
-u8 *g_unk029f44cc;
+extern u8 *g_unk029f44cc;
 // GLOBAL: LEGOBATMAN 0x029f44d8
-Unk6eaf10 *g_unk029f44d8;
+extern Unk6eaf10 *g_unk029f44d8;
 extern DynItem732a40 *g_unk029f44e0;
 // GLOBAL: LEGOBATMAN 0x029f44e4
-DynItem732a40 *g_unk029f44e4;
+extern DynItem732a40 *g_unk029f44e4;
 // Declared as PrimMtl** further down.
 struct PrimMtl;
 struct QFntLoadMtl;
@@ -3967,13 +3967,13 @@ struct Frustum00736e20 {
 extern u32 **g_unk029f3d18;
 extern u32 g_unk029ee87c;
 extern f32 g_unk029f3d60;
-f32 g_unk029f3d68;
+extern f32 g_unk029f3d68;
 extern f32 g_unk029f3d6c;
 extern f32 g_unk029f3d70;
 extern "C" NUMTX CameraMtx;
 extern f32 g_unk009a7878[3];
 extern i32 g_unk00adf718;
-i32 g_unk00adf71c;
+extern i32 g_unk00adf71c;
 void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 void NuMtxInv(numtx_s *m, numtx_s *m0);
 void NuMtxLookAtD3D(void *m, f32 *from, f32 *to, f32 *up);

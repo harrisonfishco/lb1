@@ -446,7 +446,7 @@ extern "C" void PCDeviceSetWorldIdentity(void) {
 }
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
-u32 g_unk009d0978;
+extern u32 g_unk009d0978;
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);

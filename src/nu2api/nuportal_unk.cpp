@@ -1998,7 +1998,7 @@ i32 FUN_0071a020(i32 v) {
 }
 
 extern f32 g_unk029e3af0;
-f32 g_unk029e3af4;
+extern f32 g_unk029e3af4;
 
 struct Unk0071a1c0Node {
   u8 pad0[0x1a4];
@@ -2093,9 +2093,9 @@ void Unk_0071a200(f32 a, f32 b) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029e3af8
-f32 g_unk029e3af8;
+extern f32 g_unk029e3af8;
 // GLOBAL: LEGOBATMAN 0x029e3afc
-f32 g_unk029e3afc;
+extern f32 g_unk029e3afc;
 
 // FUNCTION: LEGOBATMAN 0x0071a220
 void Unk_0071a220(f32 a, f32 b) {

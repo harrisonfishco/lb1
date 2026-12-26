@@ -57,7 +57,7 @@ struct Unk006f0bb0Obj {
   Unk006f0bb0Item **items;
 };
 // GLOBAL: LEGOBATMAN 0x00b109bc
-i32 *g_unk_00b109bc;
+extern i32 *g_unk_00b109bc;
 
 // FUNCTION: LEGOBATMAN 0x006f0bb0
 i32 NuInitItemLinks(Unk006f0bb0Obj *obj, u32 *unused0, u32 unused1,
@@ -199,11 +199,11 @@ struct Unk006f0da0Scene {
 // GLOBAL: LEGOBATMAN 0x00b109a8
 extern u16 g_unkb109a8;
 // GLOBAL: LEGOBATMAN 0x00b109ac
-void **g_unkb109ac;
+extern void **g_unkb109ac;
 // GLOBAL: LEGOBATMAN 0x00b109b0
-u16 g_unkb109b0;
+extern u16 g_unkb109b0;
 // GLOBAL: LEGOBATMAN 0x00b109b4
-void **g_unkb109b4;
+extern void **g_unkb109b4;
 struct Unk6f0f50Arg;
 extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
@@ -623,7 +623,7 @@ extern int g_unk029dcac4;
 // GLOBAL: LEGOBATMAN 0x029f4490
 extern unsigned int g_unk029f4490;
 // GLOBAL: LEGOBATMAN 0x029f4498
-int g_unk029f4498;
+extern int g_unk029f4498;
 struct Unk006f16d0Cursor;
 // GLOBAL: LEGOBATMAN 0x029f3d18
 extern Unk006f16d0Cursor *g_unk029f3d18;
@@ -2781,7 +2781,7 @@ extern u32 g_unk009d0a10;
 extern u32 g_unk009d0a14;
 
 // GLOBAL: LEGOBATMAN 0x009d0a18
-i32 g_unk009d0a18;
+extern i32 g_unk009d0a18;
 
 static __forceinline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels,
                                                  i32 usage) {
@@ -3125,8 +3125,7 @@ extern Unk6f3d80Tex *g_unk009d0fbc;
 // GLOBAL: LEGOBATMAN 0x009a227c
 extern f32 g_unk009a2288, g_unk009a2284, g_unk009a2280, g_unk009a227c;
 // GLOBAL: LEGOBATMAN 0x00b0980c
-u32 g_unk00b0980c;
-extern u32 g_unk00b09808;
+extern u32 g_unk00b09808, g_unk00b0980c;
 // GLOBAL: LEGOBATMAN 0x029de3c8
 char g_unk029de3c8;
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
@@ -5746,7 +5745,7 @@ struct Unk006f6dc0Pool {
   i32 cursor;
 };
 // GLOBAL: LEGOBATMAN 0x029dd980
-Unk006f6dc0Pool g_unk029dd980;
+extern Unk006f6dc0Pool g_unk029dd980;
 
 // FUNCTION: LEGOBATMAN 0x006f6dc0
 void FUN_006f6dc0(void *, i32 texture_id) {
