@@ -4930,9 +4930,9 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
 void InitSurfaceInfo(GameObject_s *obj);
 i32 SetObjOnSurface(struct Unk5f8e80View *o, i32 mode);
 void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
-void AISysCharacterSetPath(void *packet, void *path);
-void AISysCharacterSetPathCnx(void *packet, NUVEC *position, void *connection,
-                              i32 direction);
+void AISysCharacterSetPath(AIPACKET_s *packet, AIPATH_s *path);
+void AISysCharacterSetPathCnx(AIPACKET_s *packet, nuvec_s *position,
+                              AIPATHCNX_s *connection, i32 direction);
 void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
                               i32 checks, i32 ground);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
@@ -5554,9 +5554,11 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   OF(u16, object, 0x5a) = OF(u16, object, 0x58) = OF(u16, object, 0x246) =
       (u16)angle;
   NuVecSinCosScale(&OF(f32, object, 0x1464), 1.0f, (u16)angle);
-  AISysCharacterSetPath(object + 0x290, OF(void *, path_info, 0));
-  AISysCharacterSetPathCnx(object + 0x290, &OF(NUVEC, object, 0x5c),
-                           OF(void *, path_info, 4), OF(u8, path_info, 8));
+  AISysCharacterSetPath((AIPACKET_s *)(object + 0x290),
+                        (AIPATH_s *)OF(void *, path_info, 0));
+  AISysCharacterSetPathCnx(
+      (AIPACKET_s *)(object + 0x290), &OF(NUVEC, object, 0x5c),
+      (AIPATHCNX_s *)OF(void *, path_info, 4), OF(u8, path_info, 8));
   OF(u8, object, 0x257) = 0;
   AIScriptProcessorInit(WORLD->aiSys2bf8, object + 0x290, object + 0x290,
                         creature, creature + 0x10, 0, 1, 0, 0);

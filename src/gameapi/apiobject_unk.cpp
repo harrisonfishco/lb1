@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "ai/aisys_alloc.h"
+#include "ai/aisys_unk.h"
 #include "anim_unk.h"
 #include "apiobject_load.h"
 #include "gameapi_types.h"
@@ -116,34 +117,9 @@ void SetAnimBlendMode(i32 mode) { AnimBlendMode = mode; }
 // FUNCTION: LEGOBATMAN 0x00596030
 i32 GetAnimBlendMode(void) { return AnimBlendMode; }
 
-struct APIOBJECT {
-  u32 pad000[0x80 / 4];
-  NUVEC collision_position; // 0x80
-  u32 pad8c[(0x1dc - 0x8c) / 4];
-  f32 bounds_radius;      // 0x1dc
-  f32 bounds_half_height; // 0x1e0
-  u32 pad1e4;
-  unsigned __int64 collision_identity_mask; // 0x1e8
-  unsigned __int64 collision_contact_mask;  // 0x1f0
-  u32 pad1f8;
-  u32 flags; // 0x1fc, bit 0 = in use
-  u32 pad200[(0x230 - 0x200) / 4];
-  f32 view_distance; // 0x230
-  u32 pad234;
-  f32 max_view_height;         // 0x238
-  f32 min_view_height;         // 0x23c
-  f32 ai_visibility_extension; // 0x240
-  u32 pad244[(0x258 - 0x244) / 4];
-  u8 pad258;
-  u8 index; // 0x259
-  u8 pad25a[0x264 - 0x25a];
-  APIOBJECT *collision_link;                 // 0x264
-  unsigned __int64 collision_exclusion_mask; // 0x268
-};
-
 struct APIOBJECTSYS_s {
   u32 object_size;                    // 0x00
-  APIOBJECT *objects;                 // 0x04
+  APIOBJECT_s *objects;               // 0x04
   unsigned __int64 line_of_sight[64]; // 0x08
   i32 los_cursor_source;              // 0x208
   i32 los_cursor_target;              // 0x20c
@@ -158,7 +134,8 @@ APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
   if (system != 0) {
     memset(system, 0, sizeof(*system));
     if (size != 0) {
-      system->objects = (APIOBJECT *)AISysBufferAlloc(buf, buf_end, size * 64);
+      system->objects =
+          (APIOBJECT_s *)AISysBufferAlloc(buf, buf_end, size * 64);
       if (system->objects != 0) {
         system->object_size = size;
         memset(system->objects, 0, size * 64);
@@ -169,27 +146,27 @@ APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005960b0
-void FUN_005960b0(APIOBJECT *object, u8 index, i32 enable) {
+void FUN_005960b0(APIOBJECT_s *object, u8 index, i32 enable) {
   if (enable != 0) {
     object->flags |= 1;
-    object->index = index;
+    object->object_id = index;
   } else {
     object->flags &= ~1;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x005960e0
-APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
+APIOBJECT_s *APIObjectCreate(APIOBJECTSYS_s *system) {
   i32 index;
-  APIOBJECT *object;
+  APIOBJECT_s *object;
   if (system != 0 && system->object_size != 0) {
     object = system->objects;
-    for (index = 0; index < 64;
-         ++index, object = (APIOBJECT *)((u8 *)object + system->object_size)) {
+    for (index = 0; index < 64; ++index,
+        object = (APIOBJECT_s *)((u8 *)object + system->object_size)) {
       if ((object->flags & 1) == 0) {
         memset(object, 0, system->object_size);
         object->flags |= 1;
-        object->index = index;
+        object->object_id = index;
         return object;
       }
     }
@@ -198,26 +175,26 @@ APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00596130
-void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT *source,
-                                 APIOBJECT *target) {
+void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT_s *source,
+                                 APIOBJECT_s *target) {
   if (source != 0) {
-    system->line_of_sight[source->index] &=
-        ~((unsigned __int64)1 << target->index);
+    system->line_of_sight[source->object_id] &=
+        ~((unsigned __int64)1 << target->object_id);
   } else {
-    system->line_of_sight[target->index] = 0;
+    system->line_of_sight[target->object_id] = 0;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00596180
-void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT *object) {
+void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT_s *object) {
   if (system == 0 || object == 0 || system->object_size == 0)
     return;
   if (system->line_of_sight != 0) {
-    APIOBJECT *other = system->objects;
+    APIOBJECT_s *other = system->objects;
     for (i32 i = 0; i < 64; i++) {
       if ((other->flags & 1) != 0)
         APIObjectRemoveFromLOSTable(system, other, object);
-      other = (APIOBJECT *)((u8 *)other + system->object_size);
+      other = (APIOBJECT_s *)((u8 *)other + system->object_size);
     }
     APIObjectRemoveFromLOSTable(system, 0, object);
   }
@@ -287,14 +264,14 @@ i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
 // from saga-pc gameapi/apiobject.c
 // FUNCTION: LEGOBATMAN 0x00596400
 void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count,
-                        APIOBJECT **sources, i32 target_count,
-                        APIOBJECT **targets, f32 ray_step) {
+                        APIOBJECT_s **sources, i32 target_count,
+                        APIOBJECT_s **targets, f32 ray_step) {
   i32 source_visible;
   i32 target_visible;
   i32 initial_target;
   i32 initial_source;
-  APIOBJECT *target;
-  APIOBJECT *source;
+  APIOBJECT_s *target;
+  APIOBJECT_s *source;
   i32 target_index;
   i32 source_index;
   NUVEC difference;
@@ -315,10 +292,10 @@ void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count,
   initial_source = system->los_cursor_source;
   do {
     target = targets[system->los_cursor_target];
-    target_index = target->index;
+    target_index = target->object_id;
     do {
       source = sources[system->los_cursor_source];
-      source_index = source->index;
+      source_index = source->object_id;
       NuVecSub(&difference, &target->collision_position,
                &source->collision_position);
       distance_squared =
@@ -330,7 +307,7 @@ void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count,
         source_visible = 1;
       } else if (((source->flags & 0x4000) || (target->flags & 0x4000)) &&
                  (system->line_of_sight[source_index] &
-                  ((unsigned __int64)1 << target->index)) != 0 &&
+                  ((unsigned __int64)1 << target->object_id)) != 0 &&
                  distance_squared < source_range * source_range) {
         source_visible = 1;
       } else if (distance_squared < source_range * source_range &&
@@ -346,7 +323,7 @@ void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count,
         target_visible = 1;
       } else if (((target->flags & 0x4000) || (source->flags & 0x4000)) &&
                  (system->line_of_sight[target_index] &
-                  ((unsigned __int64)1 << source->index)) != 0 &&
+                  ((unsigned __int64)1 << source->object_id)) != 0 &&
                  distance_squared < target_range * target_range) {
         target_visible = 1;
       } else if (distance_squared < target_range * target_range &&
@@ -669,7 +646,8 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-struct APIOBJECT_s;
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
 
 // GLOBAL: LEGOBATMAN 0x0095ea60
 extern i32 g_unk0095ea60;
@@ -873,13 +851,13 @@ i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00597a90
-void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums,
+void APIObjectCollisions(i32 count, APIOBJECT_s **objects, NUVEC *minimums,
                          NUVEC *maximums,
-                         i32 (*collide)(APIOBJECT *, APIOBJECT *)) {
+                         i32 (*collide)(APIOBJECT_s *, APIOBJECT_s *)) {
   i32 outer;
   i32 inner;
-  APIOBJECT **first;
-  APIOBJECT **second;
+  APIOBJECT_s **first;
+  APIOBJECT_s **second;
   NUVEC *first_min;
   NUVEC *first_max;
   NUVEC *second_min;
@@ -905,11 +883,11 @@ void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums,
           (*second)->collision_link == *first) {
         goto no_collision;
       }
-      if (((unsigned __int64)1 << (*second)->index) &
+      if (((unsigned __int64)1 << (*second)->object_id) &
           (*first)->collision_exclusion_mask) {
         goto no_collision;
       }
-      if (((unsigned __int64)1 << (*first)->index) &
+      if (((unsigned __int64)1 << (*first)->object_id) &
           (*second)->collision_exclusion_mask) {
         goto no_collision;
       }
