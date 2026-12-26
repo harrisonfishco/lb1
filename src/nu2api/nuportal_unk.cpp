@@ -115,7 +115,7 @@ typedef struct NUTIMEBAR { // partial layout
 } NUTIMEBAR;
 
 // GLOBAL: LEGOBATMAN 0x029f3fcc
-static i32 g_nuTimeBarEnabled = 0;
+i32 g_nuTimeBarEnabled = 0;
 
 void NuTimeGet(NUTIME *t);
 

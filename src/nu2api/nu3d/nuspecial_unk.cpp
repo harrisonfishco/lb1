@@ -1855,10 +1855,13 @@ void Unk_00711190(void) {}
 // FUNCTION: LEGOBATMAN 0x007111a0
 i32 Unk_007111a0(void) { return 0; }
 
-extern i32 g_unk009a6ddc;
+// GLOBAL: LEGOBATMAN 0x009a6ddc
+extern i32 nutexanm_critical_section;
 
 // FUNCTION: LEGOBATMAN 0x007111b0
-void Unk_007111b0(void) { g_unk009a6ddc = NuThreadCreateCriticalSection(); }
+void Unk_007111b0(void) {
+  nutexanm_critical_section = NuThreadCreateCriticalSection();
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

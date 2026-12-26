@@ -33,12 +33,12 @@ struct CutLocScene_s {
 struct CutLocStates_s {
   char *locators;
 };
-struct INSTNUGCUTSCENE {
-  INSTNUGCUTSCENE *next;
+typedef struct instnugcutscene_s {
+  struct instnugcutscene_s *next;
   char pad4[0x14];
   char matrix[0x40]; // 0x18
   char pad58[0x58 - 0x58];
-};
+} INSTNUGCUTSCENE;
 struct INSTNUGCUTSCENE_V {
   char pad0[0x18];
   char matrix[0x40];

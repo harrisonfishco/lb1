@@ -477,7 +477,7 @@ struct DebrisGlassMtl;
 // GLOBAL: LEGOBATMAN 0x00a28ce4
 static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
 // GLOBAL: LEGOBATMAN 0x00a28ce8
-static i32 DebrisGlassInitialized = 0;
+i32 DebrisGlassInitialized = 0;
 struct MtlFlags;
 void NuMtlDestroy(MtlFlags *material);
 void NuTexDestroy(i32 tex_id);

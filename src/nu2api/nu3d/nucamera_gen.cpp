@@ -487,10 +487,10 @@ u8 *Unk_00716400(void) { return g_unk009a7050; }
 NUMTX *Unk_00716410(void) { return &g_unk009a6fd0; }
 
 // GLOBAL: LEGOBATMAN 0x009a7090
-extern u8 g_unk009a7090[];
+extern NUMTX g_unk009a7090;
 
 // FUNCTION: LEGOBATMAN 0x00716420
-u8 *Unk_00716420(void) { return g_unk009a7090; }
+u8 *Unk_00716420(void) { return (u8 *)&g_unk009a7090; }
 
 extern NUMTX g_unk009a7150;
 
@@ -576,7 +576,7 @@ i32 FUN_007164c0(void) {
     state->view_projection = g_unk009a6fd0;
     state->view_projection_scissor = g_unk009a7010;
     state->view_projection_viewport = *(NUMTX *)g_unk009a7050;
-    state->viewport = *(NUMTX *)g_unk009a7090;
+    state->viewport = g_unk009a7090;
     state->view_projection_screen = *(NUMTX *)g_unk009a70d0;
     state->projection_screen = g_unk009a7110;
     state->effects = g_unk029f3fb0;

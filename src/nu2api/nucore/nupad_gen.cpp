@@ -3853,7 +3853,7 @@ extern int nuapi_min_delay;
 // GLOBAL: LEGOBATMAN 0x00af6500
 extern f32 elapsedShaderTimeAPI;
 // GLOBAL: LEGOBATMAN 0x029f3ee4
-extern f32 g_unk029f3ee4;
+extern f32 nu2api_paused;
 
 extern void NuTimeGetTicksPS(u32 *low, u32 *high);
 
@@ -3945,7 +3945,7 @@ f32 NuFrameEnd(void) {
   }
   nuapi.nuframe_begin_cnt--;
   nuapi.disable_os_menu_freeze = 0;
-  if (g_unk029f3ee4 == 0.0f)
+  if (nu2api_paused == 0.0f)
     nuapi.unk4c += nuapi.frametime;
   NuScreenDump();
   nuspecial_shadow_manager.ResetUnk0070a470();

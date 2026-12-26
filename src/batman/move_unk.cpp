@@ -8093,7 +8093,7 @@ struct MoveNuCam {
 };
 
 // GLOBAL: LEGOBATMAN 0x009cb0ec
-static i32 Unk009cb0ec = 0;
+i32 Unk009cb0ec = 0;
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a96128
@@ -9432,9 +9432,9 @@ static void DrawLightningBolts(MoveObj *object, MoveObj *target,
 }
 
 // GLOBAL: LEGOBATMAN 0x00942e4c
-static f32 CombatReactionHorizontalScale = 2.0f;
+f32 CombatReactionHorizontalScale = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00942e50
-static f32 CombatReactionVerticalScale = 6.0f;
+f32 CombatReactionVerticalScale = 6.0f;
 // GLOBAL: LEGOBATMAN 0x00942e68
 static f32 ForcePushDuration = 0.8f;
 // GLOBAL: LEGOBATMAN 0x00942e6c
@@ -12712,8 +12712,6 @@ done:
   return;
 }
 
-extern i32 g_9cb0c0;
-
 // FUNCTION: LEGOBATMAN 0x004d0f60
 void FUN_004d0f60(GameObject_s *obj) {
   Unk_GameObject54 *character = obj->p54;
@@ -12722,7 +12720,7 @@ void FUN_004d0f60(GameObject_s *obj) {
     if ((*(u32 *)(data + 0x144) & 0x20000) == 0) {
       if (*(f32 *)(data + 0xbc) > 0.0f) {
         f32 height = FUN_004b8940((JObj *)obj, 0);
-        if (height != 0.0f || g_9cb0c0 != 0) {
+        if (height != 0.0f || g_unk009cb0c0 != 0) {
           ApplyGravity(obj, 0, height, 10.0f, 0);
           return;
         }

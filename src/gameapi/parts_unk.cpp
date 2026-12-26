@@ -1064,7 +1064,7 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
   return numspherecolldata + numtoruscolldata;
 }
 
-extern i32 g_unk00a28ce8;
+extern i32 DebrisGlassInitialized;
 extern i32 g_unk00a28ccc;
 extern i32 g_unk0095da8c;
 extern i32 g_unk00a0f9c4;
@@ -1077,7 +1077,7 @@ void NuRndrEndScene(void);
 
 // FUNCTION: LEGOBATMAN 0x0057f370
 void FUN_0057f370(i32 flicker) {
-  if (g_unk00a28ce8 != 0) {
+  if (DebrisGlassInitialized != 0) {
     int h = NuTexUnk006e6230(NuTexUnk006e6220(g_unk00a28ccc, 0));
     g_unk0095da8c = h;
     // Both arms are the same call: only a branch here keeps the argument pops
@@ -1098,7 +1098,7 @@ void FUN_0057f370(i32 flicker) {
 
 // FUNCTION: LEGOBATMAN 0x0057f3e0
 void FUN_0057f3e0(void) {
-  if (g_unk00a28ce8 != 0) {
+  if (DebrisGlassInitialized != 0) {
     int h = NuTexUnk006e6230(NuTexUnk006e6220(g_unk00a28ccc, 0));
     g_unk0095da8c = h;
     FUN_00713aa0(1, 2, 1);
