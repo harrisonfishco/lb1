@@ -122,6 +122,7 @@ void Unk_00663930(Unk663930Ref *key, Unk663930Ref *other, const char *name,
 }
 
 #include "../nu2api/numath/nuvec.h"
+#include "gamecamera_unk.h"
 struct Unk663ad0Obj {
   char pad0[0x5c];
   nuvec_s pos;
@@ -481,11 +482,9 @@ extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x00960e54
 extern i32 g_unk00960e54;
 // GLOBAL: LEGOBATMAN 0x00967c44
-extern f32 g_unk00967c44;
+f32 g_unk00967c44 = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00967c48
-extern f32 g_unk00967c48;
-// GLOBAL: LEGOBATMAN 0x0095f624
-extern GAMECAMERA_s *GameCam;
+f32 g_unk00967c48 = 0.7f;
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00a95fe0

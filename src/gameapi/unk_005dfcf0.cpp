@@ -23,6 +23,7 @@ void Unk_InlineUser_005dfcf0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
+#include "gamecamera_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -510,12 +511,7 @@ struct Unk5e0970Obj {
   char pad68[0x1dc - 0x68];
   f32 f1dc;
 };
-struct Unk5e0970Cam {
-  char pad0[0x1fc];
-  i32 angle;
-};
-extern Unk5e0970Cam *GameCam;
-extern f32 g_unk009615a0;
+f32 g_unk009615a0 = 2.0f;
 
 #include <math.h>
 
@@ -562,7 +558,7 @@ static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5e0970Obj *obj) {
   nuvec_s v;
   v.x = pos->x - obj->f5c;
   v.z = pos->z - obj->f64;
-  NuVecRotateY(&v, &v, -GameCam->angle);
+  NuVecRotateY(&v, &v, -GameCam->input_yaw);
   f32 a = v.x;
   u32 bits = *(u32 *)&a;
   bits &= 0x7fffffff;
@@ -941,7 +937,7 @@ extern i16 g_unk00961900;
 // GLOBAL: LEGOBATMAN 0x00961904
 extern i16 g_unk00961904;
 // GLOBAL: LEGOBATMAN 0x009615a4
-extern i32 g_unk009615a4;
+i32 g_unk009615a4 = 1;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -970,7 +966,7 @@ f32 PushingTowardsAngle(u16 a, u16 b);
 extern "C" f32 NuFsqrt(f32 f);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
-void GameCam_Blend(Unk5e0970Cam *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 
 struct Unk5e1490Type {
