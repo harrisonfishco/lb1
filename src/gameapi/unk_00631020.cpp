@@ -320,7 +320,7 @@ struct WORLDINFO_s {
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern Unk631120Obj *Player[8];
+extern GameObject_s *Player[8];
 
 struct Unk00631610Obj {
   char pad0[0x16];
@@ -334,7 +334,8 @@ i32 FUN_00631610(Unk00631610Obj *obj) {
   if (obj->b16 != 0)
     return 0;
   for (i32 i = 0; i < 8; i++) {
-    if (Player[i] != 0 && (Player[i]->f1310 & 0x4000000))
+    if (((Unk631120Obj *)Player[i]) != 0 &&
+        (((Unk631120Obj *)Player[i])->f1310 & 0x4000000))
       return 1;
   }
   return 0;
@@ -500,9 +501,9 @@ extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x009ca8cc
 extern void *g_unk009ca8cc;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern Unk631670Obj *g_unk00ab364c;
+extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 g_unk00ab3648;
+extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 struct GameObject_s;
@@ -519,8 +520,8 @@ void FUN_00631960(GameObject_s *object_) {
     return;
   }
   f32 nearest_distance = 1000000000.0f;
-  Unk631670Obj *candidate = g_unk00ab364c;
-  for (i32 i = 0; i < g_unk00ab3648; i++, candidate++) {
+  Unk631670Obj *candidate = (Unk631670Obj *)Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, candidate++) {
     if ((candidate->flags1fc & 1) == 0 || (candidate->flags1fc & 0x1000) == 0 ||
         candidate->dead != 0 || (candidate->mid->inner->f13c & 0x1000) == 0 ||
         (CInfo[candidate->b9db].flags & 0x8000) != 0) {

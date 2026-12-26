@@ -78,7 +78,7 @@ HUBEPISODEINFO *g_unk00acb6e8;
 // GLOBAL: LEGOBATMAN 0x00aca594
 extern u8 *g_unk00aca594; // per-area progress, 12 bytes each
 // GLOBAL: LEGOBATMAN 0x00ad11c4
-extern i32 g_unk00ad11c4;
+extern i32 EPISODECOUNT;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern HILEVELDATA_s *g_unk00ad11c0; // level data list, 0x20 bytes each
 
@@ -161,7 +161,7 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world) {
   if (info != NULL && info->episode != -1) {
     HUBEPISODEINFO *e = info;
     do {
-      if (e->episode >= 0 && e->episode < g_unk00ad11c4)
+      if (e->episode >= 0 && e->episode < EPISODECOUNT)
         e->level = &g_unk00ad11c0[e->episode];
       else
         e->level = NULL;
@@ -194,7 +194,7 @@ HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index) {
       if (e->level != NULL) {
         if (e->level->episode == e->episode && e->episode == index)
           return e;
-      } else if (e->episode >= g_unk00ad11c4 && e->episode == index) {
+      } else if (e->episode >= EPISODECOUNT && e->episode == index) {
         return e;
       }
       e++;
@@ -256,7 +256,7 @@ struct HIDOORLEVEL_s {
   i8 area_index; // 0xab
 };
 struct DOOR_s;
-extern HIADATA_s *ADataList;
+extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00963898
 i32 last_hub_area = -1;
 // GLOBAL: LEGOBATMAN 0x00963894
@@ -266,9 +266,9 @@ extern i32 g_unk009630b4; // door menu for bonus areas
 // GLOBAL: LEGOBATMAN 0x009630b8
 extern i32 g_unk009630b8; // door menu otherwise
 // GLOBAL: LEGOBATMAN 0x00acb6ac
-extern f32 hub_episode_time;
+extern f32 HubAreaTime;
 // GLOBAL: LEGOBATMAN 0x00acb6a4
-extern f32 hub_area_time;
+extern f32 HubEpisodeTime;
 // GLOBAL: LEGOBATMAN 0x00a97c58
 extern f32 MainRenderTargetTime;
 void MakeMenuPacket();
@@ -296,14 +296,15 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
     *level = NULL;
     return;
   }
-  menu = (ADataList[area].flags & 4) ? g_unk009630b4 : g_unk009630b8;
+  menu = (((HIADATA_s *)ADataList)[area].flags & 4) ? g_unk009630b4
+                                                    : g_unk009630b8;
   if (menu == -1)
     return;
   MakeMenuPacket();
-  hub_new_level = ADataList[area].levels[0];
+  hub_new_level = ((HIADATA_s *)ADataList)[area].levels[0];
   *level = NULL;
-  hub_episode_time = 0.0f;
-  hub_area_time = 0.0f;
+  HubAreaTime = 0.0f;
+  HubEpisodeTime = 0.0f;
   MainRenderTargetTime = 0.0f;
   NeedScreenGrab(1);
   BackDrop_ResetColours();

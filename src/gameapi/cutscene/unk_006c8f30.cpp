@@ -113,10 +113,10 @@ void Unk_006c9090(i32 a, i32 b, i32 c, i32 d) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7540
-extern i32 g_unk00ad7540;
+extern i32 g_cutAnyFlagged_ad7540;
 
 // FUNCTION: LEGOBATMAN 0x006c90c0
-i32 Unk_006c90c0(void) { return g_unk00ad7540; }
+i32 Unk_006c90c0(void) { return g_cutAnyFlagged_ad7540; }
 
 struct FlagNodeView {
   FlagNodeView *next;

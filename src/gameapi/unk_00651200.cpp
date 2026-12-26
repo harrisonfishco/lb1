@@ -72,8 +72,9 @@ CreditsType *CreditsFindType(const char *name) {
 extern f32 CreditsTime;
 // GLOBAL: LEGOBATMAN 0x00ad1a68
 f32 CreditsFinishedTime;
-extern void *LastLData;
-extern void *STATUS_LDATA;
+struct LEVELDATA_s;
+extern LEVELDATA_s *LastLData;
+extern LEVELDATA_s *STATUS_LDATA;
 void BackDrop_ResetColours(void);
 
 struct CreditsEntry {
@@ -369,7 +370,7 @@ void Credits_Init(void) {
   CreditsTime = 0.0f;
   CreditsFinishedTime = 0.0f;
   CreditsFlag = 0;
-  if (LastLData != STATUS_LDATA) {
+  if (LastLData != (void *)STATUS_LDATA) {
     BackDrop_ResetColours();
   }
 }
@@ -459,7 +460,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA_s *g_unk00aca89c; // NewLData
 // GLOBAL: LEGOBATMAN 0x00aca8b4
-extern LEVELDATA_s *g_unk00aca8b4;
+extern LEVELDATA_s *BatcaveLevelE;
 // GLOBAL: LEGOBATMAN 0x00acb6e0
 extern LEVELDATA_s *g_unk00acb6e0;
 // GLOBAL: LEGOBATMAN 0x00a97d6c
@@ -514,7 +515,7 @@ void Credits_UpdateMenu(MENU_s *menu) {
           g_unk00aca89c = g_unk00acb6e0;
           g_unk00acb6e0 = NULL;
         } else {
-          g_unk00aca89c = g_unk00aca8b4;
+          g_unk00aca89c = BatcaveLevelE;
         }
         fade_type.type = 3;
         g_unk00a97d6c.SetFade(fade_type, 0);

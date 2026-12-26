@@ -114,11 +114,11 @@ extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
 i32 NuRndrSetAmbientLightPS(NUVEC *colour);
 
 // GLOBAL: LEGOBATMAN 0x029f1b40
-extern nuvec_s g_unk029f1b40;
+extern nuvec_s PCGlobalLightingState;
 
 // FUNCTION: LEGOBATMAN 0x00588f10
 static __declspec(noinline) i32 FUN_00588f10(nuvec_s *colour) {
-  g_unk029f1b40 = *colour;
+  PCGlobalLightingState = *colour;
   return NuRndrSetAmbientLightPS((NUVEC *)colour);
 }
 
@@ -494,7 +494,7 @@ Unk00589550Obj *Unk00589550Make() { return new Unk00589550Obj; }
 struct ChainOwner {
   void Unlink(char *arg, i32 unused);
 };
-extern ChainOwner *g_chain_owner;
+extern ChainOwnerB *g_unk02a125cc;
 
 struct ChainPool : ChainOwnerB {
   // Release() with a constant size, as inlined into the class deletes.
@@ -780,7 +780,7 @@ void Counter0058a1e0::Release() {
   do {
     char *t = *p;
     if (t) {
-      ((ChainOwner3 *)g_chain_owner)->Drop(t);
+      ((ChainOwner3 *)g_unk02a125cc)->Drop(t);
       *p = 0;
     }
     p++;
@@ -1973,7 +1973,7 @@ void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
   return set;
 }
 
-extern nuvec_s g_unk009695f8;
+extern nuvec_s LightingUnitDirection;
 
 int NuFileOpen(char *path, int mode);
 int NuFileWrite(int file, void *data, int size);
@@ -2024,7 +2024,7 @@ void rtlResetEx(char *o, i32 flag) {
   I(0x80) = 0;
   for (i32 q = 0; q < 3; q++) {
     ((nuvec_s *)(o + 0xb0))[q] = zero;
-    ((nuvec_s *)(o + 0xd4))[q] = g_unk009695f8;
+    ((nuvec_s *)(o + 0xd4))[q] = LightingUnitDirection;
   }
   F(0x2dc) = 1.0f;
   F(0x2e0) = 0.0f;

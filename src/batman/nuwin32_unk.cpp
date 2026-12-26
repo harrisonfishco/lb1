@@ -21,7 +21,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern "C" void *NuDatSet(void *value);
 
 // GLOBAL: LEGOBATMAN 0x009d10cc
-extern i32 g_nuWin32Unk009d10cc;
+extern i32 StartupDatCount;
 // GLOBAL: LEGOBATMAN 0x009d109c
 extern void *g_nuWin32Unk009d109c[];
 
@@ -90,7 +90,7 @@ extern Unk525eb0Device g_unk009d08d0;
 // GLOBAL: LEGOBATMAN 0x009d10d0
 u8 g_unk009d10d0;
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x009d10c8
 extern u8 g_unk009d10c8;
 
@@ -114,24 +114,24 @@ extern "C" i32 FUN_00525eb0(void) {
   u32 pixel = g_unk009d08d0.pixel_shader_version;
   g_unk009d10d0 = 1;
   if (vertex >= 0xfffe0101 && pixel >= 0xffff0101) {
-    g_unk009d10c4 = 1;
+    PCDeviceHardwareVertexProcessingPC = 1;
   }
   if (vertex >= 0xfffe0200 && pixel >= 0xffff0200) {
-    g_unk009d10c4 = 2;
+    PCDeviceHardwareVertexProcessingPC = 2;
   }
   if (vertex > 0xfffe0200 && pixel > 0xffff0200) {
-    g_unk009d10c4 = 3;
+    PCDeviceHardwareVertexProcessingPC = 3;
   }
   if (vertex >= 0xfffe0300 && pixel >= 0xffff0300) {
-    g_unk009d10c4 = 4;
+    PCDeviceHardwareVertexProcessingPC = 4;
   }
-  if (!g_unk009d10c4) {
+  if (!PCDeviceHardwareVertexProcessingPC) {
     if (pixel >= 0xffff0100) {
       g_unk009d08d0.SetForceSoftware(1);
-      g_unk009d10c4 = 1;
+      PCDeviceHardwareVertexProcessingPC = 1;
     } else if (g_unk009d08d0.GetVendorId() == 0x8086) {
       g_unk009d08d0.SetForceSoftware(1);
-      g_unk009d10c4 = 1;
+      PCDeviceHardwareVertexProcessingPC = 1;
       if (g_unk009d08d0.GetDeviceId() == 0x2572 ||
           g_unk009d08d0.GetDeviceId() == 0x3582 ||
           g_unk009d08d0.GetDeviceId() == 0x2562 ||
@@ -153,8 +153,8 @@ extern "C" i32 FUN_00525eb0(void) {
     case 0x342:
     case 0x343:
     case 0x344:
-      if (g_unk009d10c4 > 1) {
-        g_unk009d10c4 = 1;
+      if (PCDeviceHardwareVertexProcessingPC > 1) {
+        PCDeviceHardwareVertexProcessingPC = 1;
       }
       break;
     }
@@ -164,22 +164,22 @@ extern "C" i32 FUN_00525eb0(void) {
     case 0x2772:
     case 0x29b2:
     case 0x2e22:
-      g_unk009d10c4 = 1;
+      PCDeviceHardwareVertexProcessingPC = 1;
       break;
     }
   }
   switch (g_unk0094c0c0) {
   case 1:
-    g_unk009d10c4 = 1;
+    PCDeviceHardwareVertexProcessingPC = 1;
     break;
   case 2:
-    g_unk009d10c4 = 2;
+    PCDeviceHardwareVertexProcessingPC = 2;
     break;
   case 3:
-    g_unk009d10c4 = 4;
+    PCDeviceHardwareVertexProcessingPC = 4;
     break;
   }
-  if (!g_unk009d10c4) {
+  if (!PCDeviceHardwareVertexProcessingPC) {
     switch (NuLanguageGet()) {
     case 5: // French
       g_nuConsole.ExitNow(
@@ -252,9 +252,9 @@ extern void NuSoundSetUnk009e6e18(int value);
 void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
   i32 index;
 
-  g_nuWin32Unk009d10cc = count;
+  StartupDatCount = count;
   if (names != NULL && count > 0) {
-    for (index = 0; index < g_nuWin32Unk009d10cc; index++) {
+    for (index = 0; index < StartupDatCount; index++) {
       g_nuWin32Unk009d109c[index] = NuDatOpen(names[index], arena, NULL);
     }
     NuDatSet(g_nuWin32Unk009d109c[0]);
@@ -264,7 +264,7 @@ void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
 
 // FUNCTION: LEGOBATMAN 0x00526230
 extern "C" void NuWin32SetDFS(i32 index) {
-  if (g_nuWin32Unk009d10cc > 0 && g_nuWin32Unk009d109c[0] != NULL)
+  if (StartupDatCount > 0 && g_nuWin32Unk009d109c[0] != NULL)
     NuDatSet(g_nuWin32Unk009d109c[index]);
 }
 
@@ -280,8 +280,6 @@ extern HWND g_hwnd_0ad31c4;
 typedef struct nudathdr_s NUDATHDR;
 
 extern NUDATHDR *StartupDatList[7];
-
-extern i32 StartupDatCount;
 
 extern PC_WINDOW_OPTIONS PcWindowOptions;
 
@@ -610,18 +608,18 @@ void NuPCShowWinCursor(i32 show) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d1358
-extern f32 g_unk009d1358;
+extern f32 g_pcMouseX;
 
 // GLOBAL: LEGOBATMAN 0x009d135c
-extern f32 g_unk009d135c;
+extern f32 g_pcMouseY;
 
 // FUNCTION: LEGOBATMAN 0x00527c50
 void Unk_00527c50(f32 *a, f32 *b) {
   if (a) {
-    *a = g_unk009d1358;
+    *a = g_pcMouseX;
   }
   if (b) {
-    *b = g_unk009d135c;
+    *b = g_pcMouseY;
   }
 }
 
@@ -638,8 +636,8 @@ extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y);
 // Moves the system and device cursors to a position given as screen fractions.
 // FUNCTION: LEGOBATMAN 0x00527c80
 void Unk_00527c80(f32 x, f32 y) {
-  g_unk009d1358 = x;
-  g_unk009d135c = y;
+  g_pcMouseX = x;
+  g_pcMouseY = y;
   i32 px = (u32)(g_unk0094d3c0 * x) + g_pcClientX;
   i32 py = (u32)(g_unk0094d3c4 * y) + g_pcClientY;
   SetCursorPos(px, py);
@@ -647,7 +645,7 @@ void Unk_00527c80(f32 x, f32 y) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00527d40
-f32 Unk_00527d40(void) { return g_unk009d1358; }
+f32 Unk_00527d40(void) { return g_pcMouseX; }
 
 // FUNCTION: LEGOBATMAN 0x00527d50
-f32 Unk_00527d50(void) { return g_unk009d135c; }
+f32 Unk_00527d50(void) { return g_pcMouseY; }

@@ -773,10 +773,10 @@ struct Unk_00694bc0_s {
 i32 Unk_00694bc0_s::Get() { return value; }
 
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 // FUNCTION: LEGOBATMAN 0x00694bd0
-i32 Unk_00694bd0(void) { return g_unk009d10c4; }
+i32 Unk_00694bd0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
 // after saga-pc nu2api/ShaderObjectKey_pc.cpp
 // FUNCTION: LEGOBATMAN 0x00694be0

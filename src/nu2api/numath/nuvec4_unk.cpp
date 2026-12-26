@@ -974,8 +974,6 @@ void FUN_00693080(i32 value) {
   *(i32 *)((char *)g_unk00ad3c1c_sm + 0x163788) = value;
 }
 
-extern f32 g_nuvec4Unk00969f00;
-
 extern char *g_unk00ad3c1c;
 // FUNCTION: LEGOBATMAN 0x006930a0
 char *FUN_006930a0(void) { return *(char **)(g_unk00ad3c1c + 0x163788); }
@@ -1055,7 +1053,7 @@ void NuShaderManagerBindShader(ShaderPair *s) {
 void Unk_00693110(f32 value) { g_unk00969f00 = value; }
 
 // FUNCTION: LEGOBATMAN 0x00693120
-f32 NuVec4Unk00969f00(void) { return g_nuvec4Unk00969f00; }
+f32 NuVec4Unk00969f00(void) { return g_unk00969f00; }
 
 struct PcShaderSlotsView {
   void *Retrieve(const void *desc, const void *mtl, i32 a, i32 b, bool c);

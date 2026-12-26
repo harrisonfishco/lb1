@@ -1735,8 +1735,6 @@ static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc,
 extern "C" void NuVec4MtxTransformVU0(CurveV4 *out, CurveV4 *in, void *m);
 // GLOBAL: LEGOBATMAN 0x009a7050
 extern u8 g_unk009a7050[64];
-// GLOBAL: LEGOBATMAN 0x009a1e40
-extern i32 g_unk009a1e40;
 // GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
@@ -1767,7 +1765,7 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h,
   }
   g_unk029dcd40++;
   FUN_006ef3d0(1);
-  width = width / (f32)(g_unk009a1e40 >> 1);
+  width = width / (f32)(PS2_VREZ_W >> 1);
   CurveV4 *out = 0;
   FUN_006f5b20(12, 7, material);
 

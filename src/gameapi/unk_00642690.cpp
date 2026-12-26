@@ -508,13 +508,13 @@ extern u16 g_unk00966754;
 extern u16 g_unk00966758;
 
 // GLOBAL: LEGOBATMAN 0x009604fc
-extern i32 g_unk009604fc;
+extern i32 LEGOCONTEXT_SUPERCARRY;
 // GLOBAL: LEGOBATMAN 0x0096671c
 extern i32 g_unk0096671c;
 // GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 g_unk00ab3648;
+extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern char *g_unk00ab364c;
+extern GameObject_s *Obj;
 void QuatInterpolateRotationMatrix(numtx_s *result, numtx_s *first,
                                    numtx_s *second, f32 t);
 struct nupad_s;
@@ -536,10 +536,10 @@ i32 SuperCarry_BlowUp(i32 key, i32 arg) {
   if (key == 0) {
     return 0;
   }
-  for (i = 0; i < g_unk00ab3648; i++) {
-    b = g_unk00ab364c + i * 0x1648;
+  for (i = 0; i < HIGHGAMEOBJECT; i++) {
+    b = ((char *)Obj) + i * 0x1648;
     p = b + 0x9bc;
-    if (!(*(i8 *)(p + 0x1f) == g_unk009604fc && *(i32 *)p == key)) {
+    if (!(*(i8 *)(p + 0x1f) == LEGOCONTEXT_SUPERCARRY && *(i32 *)p == key)) {
       continue;
     }
     idx = *(i8 *)(*(char **)(*(char **)(b + 0x54) + 0x24) + 0x208);

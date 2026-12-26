@@ -304,7 +304,7 @@ WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern Unk4b6540Obj *Obj;
+extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00960578
 extern i32 g_unk00960578;
 // GLOBAL: LEGOBATMAN 0x00960e8c
@@ -381,7 +381,7 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
     return;
   if (ObjLandReady((GameObject_s *)obj) == 0)
     return;
-  candidate = Obj;
+  candidate = (Unk4b6540Obj *)Obj;
   for (index = 0; index < HIGHGAMEOBJECT; index++, candidate++) {
     if ((candidate->flags1fc & 0x1000) && candidate->b257 == 0 &&
         candidate->b254 != 0 && (candidate->flags1418 & 0x2000) &&

@@ -227,7 +227,7 @@ void PC_EFFECT_SURFACE::Reset() {
   height = width = 0;
 }
 
-extern i32 g_unk00adf68c;
+extern i32 g_unkadf68c;
 
 // FUNCTION: LEGOBATMAN 0x006e85e0
 void PC_EFFECT_SURFACE::Set(PC_EFFECT_TEXTURE *tex, u32 lvl, char owns) {
@@ -256,7 +256,7 @@ void PC_EFFECT_SURFACE::Set(PC_EFFECT_TEXTURE *tex, u32 lvl, char owns) {
       height = (u16)description.height;
     }
     if (texture != 0)
-      texture->stamp = g_unk00adf68c;
+      texture->stamp = g_unkadf68c;
   }
 }
 

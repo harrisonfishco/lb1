@@ -1339,7 +1339,7 @@ i32 GetUnk009ccbd4() { return g_unk009ccbd4; }
 i16 g_unk009cd940;
 i16 g_unk009cd944;
 i16 g_unk009cd94c;
-extern i16 g_unk009cd724, g_unk009cd948, g_unk009cd830, g_unk009cd6c8;
+extern i16 g_unk009cd724, g_unk009cd948, g_unk009cd830, tUNKNOWN;
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x004e8a50
@@ -1362,7 +1362,7 @@ char *FUN_004e8a50(i32 n) {
   if (n == 5) {
     return TTab[g_unk009cd94c];
   }
-  return TTab[g_unk009cd6c8];
+  return TTab[tUNKNOWN];
 }
 
 // FUNCTION: LEGOBATMAN 0x004e8b10
@@ -1605,7 +1605,7 @@ f32 g_unk009ccc00;
 
 void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode);
 i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag);
-extern i16 g_unk009cd6c8;
+extern i16 tUNKNOWN;
 extern i16 g_unk009cd770;
 
 // Fills the name and subtitle lines of the highlighted shelf item and notes
@@ -1671,7 +1671,7 @@ static void DrawSubItemMenu2D(void) {
     i32 id = item->id;
     NuStrCpy(subtitle, TTab[CheatSystem->cheats[id].data->text
                                 ? *CheatSystem->cheats[id].data->text
-                                : g_unk009cd6c8]);
+                                : tUNKNOWN]);
     name = subtitle;
     if (item->unlocked == 1) {
       show_name = 1;
@@ -1711,11 +1711,11 @@ static void DrawSubItemMenu2D(void) {
     g_unk009ccbd4 = idx;
     NuStrCpy(title,
              TTab[CheatSystem->cheats[id].desc ? *CheatSystem->cheats[id].desc
-                                               : g_unk009cd6c8]);
+                                               : tUNKNOWN]);
     sub = title;
     NuStrCpy(subtitle, TTab[CheatSystem->cheats[id].data->text
                                 ? *CheatSystem->cheats[id].data->text
-                                : g_unk009cd6c8]);
+                                : tUNKNOWN]);
     name = subtitle;
     if (item->unlocked == 1) {
       show_name = 1;
@@ -2722,10 +2722,10 @@ struct ShopStickEdges {
   u8 menu_b;
 };
 extern f32 FRAMETIME;
-extern i32 g_unkaca68c;
-extern i32 g_unkaca690;
-extern f32 g_unkaca684;
-extern f32 g_unkaca688;
+extern i32 g_unk00aca68c;
+extern i32 g_unk00aca690;
+extern f32 g_unk00aca684;
+extern f32 g_unk00aca688;
 extern f32 g_unk008510a4;
 extern i32 FUN_0040268a(void);
 
@@ -2734,9 +2734,6 @@ struct ShopRepeatDelay {
   f32 time;
   ShopRepeatDelay() : time(0.0f) {}
 };
-
-// GLOBAL: LEGOBATMAN 0x00aca684
-extern f32 g_unk00aca684;
 
 // FUNCTION: LEGOBATMAN 0x004ecf90
 void FUN_004ecf90(void) {
@@ -2756,9 +2753,6 @@ void FUN_004ecfc0(i32 i) {
 // FUNCTION: LEGOBATMAN 0x004ecff0
 f32 Unk_004ecff0(void) { return g_unk00aca684; }
 
-// GLOBAL: LEGOBATMAN 0x00aca688
-extern f32 g_unk00aca688;
-
 // FUNCTION: LEGOBATMAN 0x004ed000
 f32 Unk_004ed000(void) { return g_unk00aca688; }
 
@@ -2768,10 +2762,10 @@ static void ShopStickEdges_Get(ShopStickEdges *out) {
   static f32 timer;
   static ShopRepeatDelay delay;
   timer = FRAMETIME + timer;
-  out->menu_a = g_unkaca68c != 0;
-  out->menu_b = g_unkaca690 != 0;
-  f32 x = g_unkaca684;
-  f32 y = g_unkaca688;
+  out->menu_a = g_unk00aca68c != 0;
+  out->menu_b = g_unk00aca690 != 0;
+  f32 x = g_unk00aca684;
+  f32 y = g_unk00aca688;
   if (timer >= delay.time && FUN_0040268a() == 0) {
     if (x < 0.0f) {
       out->pressed[0] = 1;
@@ -3150,7 +3144,6 @@ void Shop_BuyCheatFx();
 extern i32 g_unk00ab08d0, g_unk00ab08f8;
 extern char **g_unk00960af4;
 extern char *g_unk009c59cc;
-extern i16 g_unk009cd6c8;
 extern char **TTab;
 extern char *CDataList;
 
@@ -3347,7 +3340,7 @@ i32 FUN_004ee0a0(void) {
           if (tp) {
             *(char **)(s + 0x1320) = TTab[*tp];
           } else {
-            *(char **)(s + 0x1320) = TTab[g_unk009cd6c8];
+            *(char **)(s + 0x1320) = TTab[tUNKNOWN];
           }
         } else if (i < *(i32 *)(s + 0x1400)) {
           i32 id = *(u16 *)(*(char **)(s + 0xc8c) +
@@ -3375,7 +3368,7 @@ i32 FUN_004ee0a0(void) {
           if (tp) {
             *(char **)(s + 0x1320) = TTab[*tp];
           } else {
-            *(char **)(s + 0x1320) = TTab[g_unk009cd6c8];
+            *(char **)(s + 0x1320) = TTab[tUNKNOWN];
           }
         }
         accepted = 1;
@@ -3750,7 +3743,7 @@ extern "C" i16 g_unk009cd878;
 // GLOBAL: LEGOBATMAN 0x009cd8bc
 extern "C" i16 g_unk009cd8bc;
 // GLOBAL: LEGOBATMAN 0x009cd8c0
-extern i16 g_unk009cd8c0;
+extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cd8f4
 i16 g_unk009cd8f4;
 // GLOBAL: LEGOBATMAN 0x009cd8f8
@@ -3788,9 +3781,9 @@ void FUN_004efca0(void) {
     if (!FUN_004ecb80(s)) {
       alpha = 0.25f;
     }
-    back = g_unk009cd8c0;
+    back = tBACK;
   } else if (g_unk009ccc38 == (Unk4ecaa0Fn)FUN_004ee0a0) {
-    back = g_unk009cd8c0;
+    back = tBACK;
     select = g_unk009cd8bc;
   }
   if (select != -1 || back != -1) {

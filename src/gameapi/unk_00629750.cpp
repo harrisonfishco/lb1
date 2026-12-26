@@ -711,7 +711,7 @@ struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x0096059c
 extern i32 g_unk0096059c;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -883,7 +883,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           (MINIANIMPACKET_s *)&door->mini, (f32)(FRAMETIME * 30.0), 1.0f,
           FRAMETIME);
     }
-    if (g_unk009cabf4 != 0) {
+    if (editor_active != 0) {
       want = 1.0f;
     } else if ((door->flags & 1) && (door->flags & 2) && !(door->flags & 4) &&
                door->state != 0 && door->state != 1 && door->state != 6 &&
@@ -1339,9 +1339,8 @@ struct SecObj_0062b540 {
 };
 extern SecCharSys_0062b540 *apicharsys;
 extern i16 DAT_00961ae0;
-extern i16 DAT_00961ae4;
 extern i16 DAT_00961af8;
-extern i16 DAT_00961b00;
+extern i16 g_unk00961b00;
 extern char DAT_00853230[];
 extern char DAT_00853264[];
 
@@ -1354,9 +1353,9 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
   *out1 = -1;
   *out2 = -1;
   if (door->type == SecurityDoor_FindTypeIX(DAT_00853230)) {
-    if (DAT_00961b00 != -1 && door->c1b8 >= 0 &&
-        apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961b00] != 0) {
-      *out1 = DAT_00961b00;
+    if (g_unk00961b00 != -1 && door->c1b8 >= 0 &&
+        apicharsys->ents[apicharsys->map[door->c1b8]].tab[g_unk00961b00] != 0) {
+      *out1 = g_unk00961b00;
     }
   } else if (door->type == SecurityDoor_FindTypeIX(DAT_00853264)) {
     if (DAT_00961af8 != -1 && door->c1b8 >= 0 &&
@@ -1364,9 +1363,9 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
       *out1 = DAT_00961af8;
     }
   }
-  if (*out1 == -1 && DAT_00961ae4 != -1 && door->c1b8 >= 0 &&
-      apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961ae4] != 0) {
-    *out1 = DAT_00961ae4;
+  if (*out1 == -1 && g_unk00961ae4 != -1 && door->c1b8 >= 0 &&
+      apicharsys->ents[apicharsys->map[door->c1b8]].tab[g_unk00961ae4] != 0) {
+    *out1 = g_unk00961ae4;
   }
   if (DAT_00961ae0 != -1 && a->ent->tab[DAT_00961ae0] != 0) {
     *out2 = DAT_00961ae0;
@@ -1396,8 +1395,6 @@ static i32 FUN_0062b680(SecPlayer_0062b680 *pl, SecDoorView_0062b680 *door) {
 extern i32 g_unk0096059c;
 // GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
-// GLOBAL: LEGOBATMAN 0x00961ae8
-extern i16 DAT_00961ae8;
 extern "C" f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
@@ -1442,7 +1439,7 @@ static void FUN_0062b6e0(char *pl, char *door) {
   }
   if (*(u16 *)(door + 0x16c) & 0x1000) {
     *(i16 *)(door + 0x16e) = 4;
-    *(i16 *)(door + 0x1b6) = DAT_00961ae8;
+    *(i16 *)(door + 0x1b6) = g_unk00961ae8;
     if (ClimbDefault != -1 &&
         (*(i32 **)(*(char **)(pl + 0x50) + 0xc))[ClimbDefault] != 0) {
       *(u8 *)(pl + 0x9db) = (u8)g_unk0096059c;

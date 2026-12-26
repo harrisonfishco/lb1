@@ -187,7 +187,8 @@ QFNTFILE *NuQFntDuplicate(QFNTFILE *font, i32 flags, i32 plane, VARIPTR *buffer,
 void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR end);
 
 void NuQFntMoveRS(void *stream, QFNTFILE *font, f32 x, f32 y, f32 z);
-extern QFNTFILE *g_unk029f3f30;
+struct vufnt_s;
+extern vufnt_s *system_qfont;
 extern i32 g_unk029f3f38;
 
 // The platform data NuQFntLoadPtr appends to a font.
@@ -291,7 +292,7 @@ void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z) {
   }
   g_unk029f3f38 = 2;
   if (font == NULL) {
-    font = g_unk029f3f30;
+    font = (QFNTFILE *)system_qfont;
   }
   if (font != NULL) {
     NuQFntMoveRS(0, font, x, y, z);
@@ -319,7 +320,8 @@ struct Unk0072e970Glob {
   char pad0[4];
   i16 count;
 };
-extern Unk0072e970Glob *globalbuffer;
+struct ANI3_BUFFER;
+extern ANI3_BUFFER *globalbuffer;
 extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *,
                                void *);
 extern "C" void *NuScratchAlloc32(i32 size);
@@ -351,7 +353,7 @@ void FUN_0072e970(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
   NUVEC root_translation;
   f32 adjusted_time;
   root_translation.x = root_translation.y = root_translation.z = 0.0f;
-  buffer.max_joints = globalbuffer->count;
+  buffer.max_joints = ((Unk0072e970Glob *)globalbuffer)->count;
   buffer.joint_count = 0;
   buffer.joints =
       (void *)(((u32)NuScratchAlloc32((buffer.max_joints + 1) * 48) + 15u) &
@@ -550,7 +552,7 @@ void FUN_0072ee60(Unk0072e970Obj *obj, Unk0072ee60Anim *a1, f32 t1,
   Unk0072e970Buf buf;
   NUVEC root;
   __declspec(align(16)) f32 blend[12];
-  buf.max_joints = globalbuffer->count;
+  buf.max_joints = ((Unk0072e970Glob *)globalbuffer)->count;
   buf.joint_count = 0;
   void *p = NuScratchAlloc32((buf.max_joints + 1) * 0x30);
   buf.joints = (void *)(((u32)p + 0xf) & ~0xf);
@@ -2696,7 +2698,7 @@ void FUN_007200b0(void);
 void Unk_006f1af0(void);
 void FUN_00722430(void);
 extern volatile i32 g_unk00adf6fc;
-extern i32 g_unk029f4018;
+extern i32 PCDisplaySceneList;
 // GLOBAL: LEGOBATMAN 0x029f401c
 extern Unk007213d0 *g_unk029f401c[];
 // GLOBAL: LEGOBATMAN 0x029f441c
@@ -3020,7 +3022,7 @@ Scene733170 *NuDisplaySceneClone(Scene733170 *source, VARIPTR *buffer,
     goto fail;
   }
   {
-    SceneList733170 *list = (SceneList733170 *)&g_unk029f4018;
+    SceneList733170 *list = (SceneList733170 *)&PCDisplaySceneList;
     list->scenes[list->count] = scene;
     list->count++;
   }
@@ -3317,7 +3319,7 @@ void FUN_00733f50(void) {
     Unk_006f1af0();
     FUN_00722300((Unk722300 *)g_unk029f441c);
     i32 i = 0;
-    if (i < g_unk029f4018) {
+    if (i < PCDisplaySceneList) {
       Unk007213d0 **slot = g_unk029f401c;
       do {
         Unk007213d0 *scene = *slot;
@@ -3330,7 +3332,7 @@ void FUN_00733f50(void) {
         }
         i++;
         slot++;
-      } while (i < g_unk029f4018);
+      } while (i < PCDisplaySceneList);
     }
     FUN_00722430();
   }
@@ -4964,7 +4966,6 @@ extern i32 g_unk009a6eb8;
 // GLOBAL: LEGOBATMAN 0x009a7210
 extern i32 do_InstTree;
 extern void *g_unk029f3fac;
-extern i32 g_unk029f3fb8;
 extern i32 g_unk029f3d90;
 struct PortalScene;
 void SetCameraUnk716b20(void *cam);
@@ -4997,7 +4998,7 @@ void *FUN_007380a0(void *scene_in, void *context) {
     NuVisiInstTree(result, scene);
     result->flags |= 1;
   }
-  if (g_unk029f3fb8 == 1) {
+  if (NuPortalCameraSelect == 1) {
     NuCameraSet((i32)&g_unk029f3d90);
   }
   return result;
@@ -5363,7 +5364,7 @@ struct Unk897c70Filter : NuPostFilterBase {
 inline void *operator new(size_t, void *p) { return p; }
 
 // GLOBAL: LEGOBATMAN 0x029f1960
-extern u32 g_unk029f1960;
+extern u32 NuPostEffectInitialisedFlags;
 // GLOBAL: LEGOBATMAN 0x029f3f74
 extern u32 g_unk029f3f74;
 // GLOBAL: LEGOBATMAN 0x029f3f78
@@ -5395,9 +5396,9 @@ u32 g_unk029df984;
 // GLOBAL: LEGOBATMAN 0x029f2d98
 u32 g_unk029f2d98;
 // GLOBAL: LEGOBATMAN 0x029f3dfc
-extern i32 g_unk029f3dfc;
+extern i32 NuPostEffectsRan;
 // GLOBAL: LEGOBATMAN 0x029f3e00
-extern u8 g_unk029f3e00;
+extern u8 NuPostLastFrameEffect;
 void Unk_006e4790(u32 *a, i32 b);
 i32 Unk_006e47a0(void);
 void FUN_006f6f50(u32 a, u32 b);
@@ -5410,7 +5411,7 @@ void InitPostFilterPrograms(u32 *a, i32 b, u32 w, u32 h);
 void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
   u32 w = g_unk029f3f74;
   u32 h = g_unk029f3f78;
-  g_unk029f1960 = flags;
+  NuPostEffectInitialisedFlags = flags;
   if (flags & 0xc) {
     PFALIGN;
     void *m = (void *)PFPTR;
@@ -5533,8 +5534,8 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
     g_unk029f3e08->initResources();
   }
   g_unk029f3e24->initResources();
-  g_unk029f3dfc = 0;
-  g_unk029f3e00 = 0;
+  NuPostEffectsRan = 0;
+  NuPostLastFrameEffect = 0;
 }
 
 struct Unk738b70 {
@@ -6923,9 +6924,9 @@ extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
 }
 
 // GLOBAL: LEGOBATMAN 0x009a6dd0
-extern f32 g_unk009a6dd0;
+extern f32 qfnt_justify_squash;
 // GLOBAL: LEGOBATMAN 0x009a6dd4
-extern f32 g_unk009a6dd4;
+extern f32 qfnt_justify_stretch;
 
 static inline void SetICGap739a50(VUFNT *font, f32 ic_gap) {
   if (font == NULL) {
@@ -7060,7 +7061,7 @@ f32 NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, u16 *text, f32 x, f32 y,
       if (words == 0 || (f32)(words + punctuation_spaces + extra_spaces) *
                                     printed_space_width +
                                 (word_width + words_width) <=
-                            width * g_unk009a6dd0) {
+                            width * qfnt_justify_squash) {
         words_width += word_width;
         ++words;
         punctuation_spaces += extra_spaces;
@@ -7095,10 +7096,10 @@ f32 NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, u16 *text, f32 x, f32 y,
     } else if (words == 1) {
       scale = width / words_width;
     } else {
-      scale =
-          MIN(g_unk009a6dd4, width / ((f32)(words - 1 + punctuation_spaces) *
-                                          printed_space_width +
-                                      words_width));
+      scale = MIN(
+          qfnt_justify_stretch,
+          width / ((f32)(words - 1 + punctuation_spaces) * printed_space_width +
+                   words_width));
     }
     SetScale739a50(stream, font, sx * scale, sy);
     words_width *= scale;

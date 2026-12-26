@@ -49,8 +49,8 @@ struct PC_EFFECT_SURFACE {
   static void RestoreResources();
 };
 extern Unk529c90Obj *g_unk029f3e18;
-extern int g_unk029f3f74;
-extern int g_unk029f3f78;
+extern i32 PS2_REZ_W;
+extern i32 PS2_REZ_H;
 void FUN_006ff9c0();
 void FUN_006e53d0(int a);
 void Unk_006ea610(void);
@@ -75,7 +75,7 @@ void FUN_00529c90(int mode) {
   PC_EFFECT_SURFACE::RestoreResources();
   Unk_006ea610();
   if (g_unk029f3e18) {
-    g_unk029f3e18->m3(g_unk029f3f74, g_unk029f3f78);
+    g_unk029f3e18->m3(PS2_REZ_W, PS2_REZ_H);
   }
   PCFMVRestoreVideoResources();
   FUN_006ef490();

@@ -477,7 +477,8 @@ struct HeadCharInfo {
   u64 flags; // 0x08
 };
 // GLOBAL: LEGOBATMAN 0x0094176c
-extern HeadCharInfo *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 // GLOBAL: LEGOBATMAN 0x00960474
 extern i32 g_unk00960474;
 // GLOBAL: LEGOBATMAN 0x0096058c
@@ -507,7 +508,7 @@ void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
     }
     return;
   }
-  if ((CInfo[obj->slot].flags & 0x400000) != 0) {
+  if ((((HeadCharInfo *)CInfo)[obj->slot].flags & 0x400000) != 0) {
     return;
   }
   TUBE *t = world->tubes;
@@ -596,7 +597,7 @@ struct GAMECHARACTERDATA_s {
 };
 extern GAMECHARACTERDATA_s *GCDataList;
 struct CableTargetView;
-extern CableTargetView *g_unk00ab364c;
+extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
@@ -630,7 +631,7 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
     if (tube->b2 && tube->active && tube->visible) {
       TubeObj *object;
       GameAudio_PlaySfx(0x41, &tube->position, 0, 0);
-      object = (TubeObj *)g_unk00ab364c;
+      object = (TubeObj *)Obj;
       for (j = 0; j < HIGHGAMEOBJECT; ++j, ++object) {
         f32 distance;
         f32 tx;
@@ -1283,7 +1284,7 @@ static void HeadMovementOrdinary(HeadObj *object) {
 
 // FUNCTION: LEGOBATMAN 0x005e71b0
 void HeadMovement(HeadObj *object) {
-  if ((CInfo[object->context].flags & 0x200000) != 0) {
+  if ((((HeadCharInfo *)CInfo)[object->context].flags & 0x200000) != 0) {
     return;
   }
   if ((object->cdata->gc->flags148 & 0x400) != 0) {

@@ -62,9 +62,10 @@ char *FUN_0060f560(Unk60f560Obj *obj) {
 }
 
 extern f32 g_unk00aca890;
-extern char *g_unk00aca8a8;
-extern char *g_unk00aca8c0;
-extern f32 g_unk00a97d70;
+struct LEVELDATA_s;
+extern LEVELDATA_s *TITLES_LDATA;
+extern LEVELDATA_s *CREDITS_LDATA;
+extern f32 FadeSysFade;
 extern f32 g_unk00963450;
 extern f32 g_unk00963454;
 extern f32 g_unk00963458;
@@ -79,13 +80,13 @@ void FUN_0060f640(void) {
   GetMenuID();
   if (g_unk00aca890 > 0.0f) {
     if ((*(u8 *)(((Unk60f560Obj *)WORLD)->f12c + 0x64) & 0xe0) == 0 &&
-        ((Unk60f560Obj *)WORLD)->f12c != g_unk00aca8a8 &&
-        ((Unk60f560Obj *)WORLD)->f12c != g_unk00aca8c0) {
+        ((Unk60f560Obj *)WORLD)->f12c != ((char *)TITLES_LDATA) &&
+        ((Unk60f560Obj *)WORLD)->f12c != (char *)CREDITS_LDATA) {
       char *text = FUN_0060f560((Unk60f560Obj *)WORLD);
       if (text != 0) {
         f32 s = NuSinApprox((i32)(g_unk00aca890 * 16384.0));
-        if (g_unk00a97d70 > 0.0f) {
-          s = (f32)((1.0 - (g_unk00a97d70 - 0.0)) * s);
+        if (FadeSysFade > 0.0f) {
+          s = (f32)((1.0 - (FadeSysFade - 0.0)) * s);
         }
         u8 alpha = (u8)(s * 64.0);
         SmartTextEx(text, 0.0f, g_unk00963450, 1.0f,

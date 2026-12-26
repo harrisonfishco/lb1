@@ -1105,8 +1105,8 @@ struct Unk40f6a0Sys {
   u8 pad0[0x244];
   char *f244;
 };
-extern Unk40f6a0Obj *Player[8];
-extern Unk40f6a0Obj *player;
+extern GameObject_s *Player[8];
+extern GameObject_s *player;
 extern Unk40f6a0Obj *player2;
 i32 g_unk009ca7bc;
 extern i32 g_unk009ca7c0;
@@ -1182,7 +1182,7 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
 i32 Batarang_UpdateHint(void *hint) {
   WorldInfo_CurrentlyActive();
   for (i32 i = 0; i < 8; i++) {
-    Unk40f6a0Obj *p = Player[i];
+    Unk40f6a0Obj *p = (Unk40f6a0Obj *)Player[i];
     i32 fl;
     if (p != 0 && (fl = p->f1fc, (fl & 0x80)) && (fl & 0x1000) &&
         p->f257 == 0 && p->f1144 != 0) {
@@ -1192,7 +1192,8 @@ i32 Batarang_UpdateHint(void *hint) {
             AISysFindArea(((Unk40f6a0Sys *)WORLD->aiSys2bf8), "SniperArea");
         i32 idx = (area - ((Unk40f6a0Sys *)WORLD->aiSys2bf8)->f244) >> 6;
         if (area != 0) {
-          if (player != 0 && ((1ULL << idx) & player->f278) != 0) {
+          if (((Unk40f6a0Obj *)player) != 0 &&
+              ((1ULL << idx) & ((Unk40f6a0Obj *)player)->f278) != 0) {
             return 1;
           }
           if (player2 != 0 && ((1ULL << idx) & player2->f278) != 0) {
@@ -1778,7 +1779,7 @@ extern CHEAT_s g_unk00937310;
 // GLOBAL: LEGOBATMAN 0x00ac7460
 extern i32 g_unk00ac7460;
 // GLOBAL: LEGOBATMAN 0x009612e4
-extern f32 g_unk009612e4;
+extern f32 Unk009612e4;
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x009c34fc
@@ -1929,7 +1930,7 @@ void FUN_00410fe0(char *pl) {
             } else if (Cheat_IsOn(&g_unk00937360) && e->owner != 0 &&
                        Unk410fe0Weapon(e->owner) != 0 &&
                        (SB_AT(Unk410fe0Weapon(e->owner), 0x14, u8) & 0x10)) {
-              if (!FreezePlayer((GameObject_s *)tgt, g_unk009612e4,
+              if (!FreezePlayer((GameObject_s *)tgt, Unk009612e4,
                                 (GameObject_s *)e->owner)) {
                 ObjHitObj((GameObject_s *)e->owner, (GameObject_s *)tgt, 1, 0,
                           0, 1);

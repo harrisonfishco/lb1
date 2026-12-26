@@ -321,15 +321,15 @@ extern char g_saveGameName[];
 // GLOBAL: LEGOBATMAN 0x00ad3408
 extern i32 saveload_slotid;
 // GLOBAL: LEGOBATMAN 0x0096901c
-extern i32 g_saveSlotPrev;
+extern i32 saveload_autosave;
 
 // FUNCTION: LEGOBATMAN 0x0067b6d0
 void SaveGame_SetSlotName(i32 slot) {
   sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
   Unk_00743174(g_saveGameName);
   saveload_slotid = slot;
-  if (g_saveSlotPrev == slot) {
-    g_saveSlotPrev = -1;
+  if (saveload_autosave == slot) {
+    saveload_autosave = -1;
   }
 }
 

@@ -264,9 +264,9 @@ extern void *g_unk0095f624;
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x009cb0b4
-extern i32 g_unk009cb0b4;
+extern i32 lightning_type;
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern Unk00501c60Player *g_unk00ab3980;
+extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern Unk00501c60Player *g_unk00ab3984;
 // GLOBAL: LEGOBATMAN 0x00851018 (0.5f as double)
@@ -458,14 +458,15 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
         t = NuVecDist((nuvec_s *)(cb + 0xbc8 + (g_unk009454d8 << 6)),
                       (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv) *
             0.5;
-        NuLgtLaser(g_unk009cb0b4, g_unk009454c4, g_unk009454c8, g_unk009454cc,
+        NuLgtLaser(lightning_type, g_unk009454c4, g_unk009454c8, g_unk009454cc,
                    (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv, (u32)-1,
                    g_unk009454d0, t);
       }
     }
   }
-  nuvec_s *pv = (g_unk00ab3984 != 0 && s->flip != 0) ? &g_unk00ab3984->v19c
-                                                     : &g_unk00ab3980->v19c;
+  nuvec_s *pv = (g_unk00ab3984 != 0 && s->flip != 0)
+                    ? &g_unk00ab3984->v19c
+                    : &((Unk00501c60Player *)player)->v19c;
   t = g_unk009453dc * FRAMETIME;
   s->pos78.x = SeekLinearF(s->pos78.x, pv->x, t);
   s->pos78.y = pv->y;

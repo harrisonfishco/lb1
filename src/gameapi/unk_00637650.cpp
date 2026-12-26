@@ -113,17 +113,18 @@ struct Unk637a70Info {
   i32 pad0[2];
   u64 f8;
 };
-extern Unk637a70Info *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 extern i32 g_unk0096058c;
 extern i32 g_unk00960590;
 char *g_unk00ace07c;
 extern const f32 g_unk0085948c;
 
 extern i32 g_unk00965484;
-extern i32 g_unk00ab3648;
-extern char *g_unk00ab364c;
+extern i32 HIGHGAMEOBJECT;
+extern GameObject_s *Obj;
 extern f32 g_unk00965488;
-extern char *Player[];
+extern GameObject_s *Player[8];
 
 // GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
@@ -133,7 +134,7 @@ extern i32 g_unk00960544;
 // the object table round-robin from obj+0x259 for the next valid target and
 // returns its obj+0x24c; -1 when none qualifies.
 i32 Tag_FindGameObject_TOGGLE(char *obj) {
-  i32 n = g_unk00ab3648 - 1;
+  i32 n = HIGHGAMEOBJECT - 1;
   i32 idx = *(u8 *)(obj + 0x259);
   if (*(i8 *)(obj + 0x9ef) != -1) {
     u16 r = *(i8 *)(obj + 0x9ef);
@@ -143,10 +144,10 @@ i32 Tag_FindGameObject_TOGGLE(char *obj) {
   if (n > 0) {
     do {
       idx++;
-      if (idx == g_unk00ab3648)
+      if (idx == HIGHGAMEOBJECT)
         idx = 0;
       n--;
-      char *o = g_unk00ab364c + idx * 0x1648;
+      char *o = ((char *)Obj) + idx * 0x1648;
       if (o == 0 || o == obj)
         continue;
       u32 flags = *(u32 *)(o + 0x1fc);
@@ -159,7 +160,7 @@ i32 Tag_FindGameObject_TOGGLE(char *obj) {
         continue;
       if ((*(u8 *)(o + 0x9ed) & 2) || (*(u8 *)(o + 0x1414) & 0x10))
         continue;
-      if (CInfo[*(i8 *)(o + 0x9db)].f8 & 0x8800ULL)
+      if (((Unk637a70Info *)CInfo)[*(i8 *)(o + 0x9db)].f8 & 0x8800ULL)
         continue;
       if (g_unk00ace06c > 0.0f) {
         f64 range = g_unk00ace06c;
@@ -187,22 +188,22 @@ char *Tag_FindGameObject_TRANSFER(char *me) {
   char *best2 = 0;
   i32 n;
   if (g_unk00965484 == 3) {
-    n = g_unk00ab3648;
+    n = HIGHGAMEOBJECT;
   } else {
     n = 8;
   }
   for (i32 i = 0; i < n; i++) {
     char *o;
     if (g_unk00965484 == 3) {
-      o = g_unk00ab364c + i * 0x1648;
+      o = ((char *)Obj) + i * 0x1648;
     } else {
-      o = Player[i];
+      o = (char *)Player[i];
     }
     if (o != 0 && (*(u32 *)(o + 0x1fc) & 1) && (*(u32 *)(o + 0x1fc) & 0x1000) &&
         o != me && *(u8 *)(o + 0x257) == 0 && !(*(u8 *)(o + 0x9ed) & 2) &&
         (g_unk0096058c == -1 || *(i8 *)(o + 0x9db) != g_unk0096058c) &&
         (g_unk00960590 == -1 || *(i8 *)(o + 0x9db) != g_unk00960590) &&
-        !(CInfo[*(i8 *)(o + 0x9db)].f8 & 0x8800ULL) &&
+        !(((Unk637a70Info *)CInfo)[*(i8 *)(o + 0x9db)].f8 & 0x8800ULL) &&
         !(*(u8 *)(o + 0x1414) & 0x10)) {
       NUVEC d;
       f32 dist = NuVecDistSqr((NUVEC *)(me + 0x5c), (NUVEC *)(o + 0x5c), &d);
@@ -236,7 +237,7 @@ char *Tag_FindGameObject_HUBTOGGLE(char *src) {
         o != src && *(u8 *)(o + 0x257) == 0 && !(*(u8 *)(o + 0x9ed) & 2) &&
         (g_unk0096058c == -1 || *(i8 *)(o + 0x9db) != g_unk0096058c) &&
         (g_unk00960590 == -1 || *(i8 *)(o + 0x9db) != g_unk00960590) &&
-        !(CInfo[*(i8 *)(o + 0x9db)].f8 & 0x8800ULL) &&
+        !(((Unk637a70Info *)CInfo)[*(i8 *)(o + 0x9db)].f8 & 0x8800ULL) &&
         !(*(u8 *)(o + 0x1414) & 0x10) && Collection_Got(*(i16 *)(o + 0x15b0))) {
       NUVEC d;
       if (NuVecDistSqr((NUVEC *)(src + 0x5c), (NUVEC *)(o + 0x5c), &d) < 1.2f) {
@@ -287,7 +288,7 @@ void RegisterTakeOverObject(GameObject_s *obj_) {
   }
 }
 
-extern u64 g_unk0095fd48;
+extern u64 CharacterMaskAll;
 extern i32 g_unk009604c0;
 struct Unk00637cf0Area {
   char pad0[0x108];
@@ -333,7 +334,7 @@ void FUN_00637cf0(void) {
     if (object->p1158 != NULL && g_unk009604c0 != -1 &&
         object->p1158->b9db == g_unk009604c0 && object->b24c != -1 &&
         g_unk00acaff8 != NULL && g_unk00acaff8->mask != 0 &&
-        (g_unk00acaff8->mask == g_unk0095fd48 ||
+        (g_unk00acaff8->mask == CharacterMaskAll ||
          ((character_index =
                (u8)Area_CharIDInCurrentList((i16)object->type15b0)) < 63 &&
           (g_unk00acaff8->mask & ((u64)1 << character_index)) != 0))) {
@@ -395,8 +396,8 @@ void FUN_00637e50(i32 restore_progress) {
                 0, 0);
           }
         } else {
-          GameObject_s *candidate = (GameObject_s *)g_unk00ab364c;
-          for (i32 j = 0; j < g_unk00ab3648; ++j, ++candidate) {
+          GameObject_s *candidate = (GameObject_s *)Obj;
+          for (i32 j = 0; j < HIGHGAMEOBJECT; ++j, ++candidate) {
             if (candidate->b3c8 == takeover[i].source_creature) {
               takeover[i].object = candidate;
               break;
@@ -417,8 +418,8 @@ void FUN_00637e50(i32 restore_progress) {
       takeover[i].object->current_hp = takeover[i].hitpoints;
       GameObject_s *controller;
       if (!(takeover[i].contact_index != 0xff &&
-            (controller = (GameObject_s *)Player[takeover[i].contact_index]) !=
-                0)) {
+            (controller = (GameObject_s *)((
+                 char **)Player)[takeover[i].contact_index]) != 0)) {
         SnapCreaturePos(takeover[i].object, &takeover[i].position,
                         takeover[i].heading, 0, 1);
       } else {
@@ -478,9 +479,6 @@ struct TagObj {
 
 extern i32 g_unk00960530;
 extern i16 g_unk009619e8;
-
-extern i32 HIGHGAMEOBJECT;
-extern char *dat_00ab364c;
 
 struct Unk006380a0Entry {
   void *src;
@@ -542,7 +540,7 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
   f32 phase;
   TAG_TRANSFER *transfer = Tag_Transfer;
   for (i32 player = 0; player < 2; ++player, ++transfer) {
-    if (Player[player] == 0) {
+    if (((char *)Player[player]) == 0) {
       transfer->elapsed = Tag_TransferResetTimer;
       continue;
     }
@@ -561,7 +559,8 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
       NUVEC to;
       TagGetPoint((char *)transfer->source, &from,
                   transfer->height_fraction[particle]);
-      TagGetPoint(Player[player], &to, transfer->height_fraction[particle]);
+      TagGetPoint((char *)Player[player], &to,
+                  transfer->height_fraction[particle]);
       if (particle == 1) {
         phase = NuSinApprox((i32)(phase * 16384.0));
       } else if (particle == 2) {
@@ -625,7 +624,7 @@ void FUN_00638420(char *obj, char *target) {
 void FUN_00638560(char *target) {
   if (target != 0 && (*(u8 *)(target + 0x140f) & 1) == 0) {
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
-      char *o = dat_00ab364c + i * 0x1648;
+      char *o = ((char *)Obj) + i * 0x1648;
       if (o != 0 && (*(u8 *)(o + 0x1580) & 8) == 0) {
         u32 f = *(u32 *)(o + 0x1fc);
         if ((f & 1) != 0 && (f & 0x1000) != 0 &&
@@ -672,7 +671,6 @@ i32 FUN_00638620(char *obj, char *player) {
 
 extern f32 FRAMETIME;
 extern i32 g_unk00960e4c;
-extern char *Player[];
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void Hint_SetComplete(i32 id);
 
@@ -698,7 +696,7 @@ void FUN_006386f0(char *obj, i32 flag) {
       *(u32 *)(obj + 0x9e4) |= 0x40;
       ReleaseTakeOver((GameObject_s *)obj, 1);
       if (idx != -1) {
-        char *pl = Player[idx];
+        char *pl = (char *)Player[idx];
         if (pl != 0 && g_unk0096049c != -1 &&
             *(i8 *)(pl + 0x9db) == g_unk0096049c) {
           i32 a = *(u16 *)(pl + 0x5a);
@@ -724,7 +722,7 @@ extern i32 g_unk00960e48;
 // FUNCTION: LEGOBATMAN 0x00638860
 i32 FUN_00638860(i16 *sfx) {
   for (i32 i = 0; i < 8; i++) {
-    char *obj = Player[i];
+    char *obj = (char *)Player[i];
     if (obj != 0 && (*(u8 *)(obj + 0x1fc) & 0x80) &&
         *(i32 *)(obj + 0x1158) != 0) {
       char *info = *(char **)(obj + 0x54);
@@ -774,7 +772,7 @@ extern i32 g_unk009604c0;
 // GLOBAL: LEGOBATMAN 0x009654a0
 extern f32 g_unk009654a0;
 // GLOBAL: LEGOBATMAN 0x00943810
-extern f32 g_unk00943810;
+extern f32 MissionPlayerIconSize;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x00acb81c
@@ -872,7 +870,7 @@ void FUN_00638900(char *o, i32 alpha) {
   msg.text = 0;
   msg.flags = 0x11087;
   pos.y = g_unk009654a0 * factor * 0.5 + pos.y;
-  msg.scale = factor * g_unk00943810;
+  msg.scale = factor * MissionPlayerIconSize;
   {
     msg.icon = *(i16 *)(CDataList + *(i16 *)(o + 0x15b0) * 0x48 + 0x16);
     if (msg.icon != -1) {

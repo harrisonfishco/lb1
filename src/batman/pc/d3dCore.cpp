@@ -584,7 +584,7 @@ struct PCSettingsView2 {
 };
 extern PCSettingsView2 g_PCSettings;
 extern i32 g_unk0094c070;
-extern i32 g_unkadf658;
+extern i32 g_unk00adf658;
 
 // FUNCTION: LEGOBATMAN 0x0052a280
 void CD3DCore::ApplyAspectMode(i32 mode) {
@@ -594,7 +594,7 @@ void CD3DCore::ApplyAspectMode(i32 mode) {
   if (v == 3) {
     v = nominal_aspect2;
   }
-  g_unkadf658 = v;
+  g_unk00adf658 = v;
 }
 
 struct Unk_0052a2c0_s {
@@ -643,10 +643,10 @@ u16 PC_EFFECT_SURFACE::GetWidth() { return width; }
 u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
 
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 // FUNCTION: LEGOBATMAN 0x0052a320
-i32 FUN_0052a320() { return g_unk009d10c4; }
+i32 FUN_0052a320() { return PCDeviceHardwareVertexProcessingPC; }
 
 u32 FUN_00532460(void);
 
@@ -1044,7 +1044,7 @@ struct Unk_0052abe0_s {
 
 // FUNCTION: LEGOBATMAN 0x0052abe0
 u16 Unk_0052abe0_s::Unk_0052abe0() {
-  if (f638 == 0 && g_unk009d10c4 >= 2) {
+  if (f638 == 0 && PCDeviceHardwareVertexProcessingPC >= 2) {
     return f100;
   }
   return 1;
@@ -1543,7 +1543,7 @@ void CD3DCore::FUN_0052b8b0() {
     g_unk0094c098 = 0;
     g_unk0094c0b3 = 0;
   }
-  if (g_unk009d10c4 <= 2) {
+  if (PCDeviceHardwareVertexProcessingPC <= 2) {
     if (g_shadowMethod > 1) {
       g_shadowMethod = 1;
     }
@@ -1628,8 +1628,6 @@ i32 CD3DCore::FUN_0052bae0() {
   return r;
 }
 
-extern i32 g_unk009d10c4;
-
 // FUNCTION: LEGOBATMAN 0x0052bb00
 void CD3DCore::FUN_0052bb00(char a, char b, i32 mode) {
   if (mode == 0 || *(u16 *)((u8 *)this + 0x71c) != 1) {
@@ -1660,7 +1658,8 @@ void CD3DCore::FUN_0052bb00(char a, char b, i32 mode) {
 // FUNCTION: LEGOBATMAN 0x0052bb90
 void CD3DCore::FUN_0052bb90(i32 index, IDirect3DSurface9 *surface) {
   u16 count;
-  if (*(i32 *)((u8 *)this + 0x638) == 0 && g_unk009d10c4 >= 2) {
+  if (*(i32 *)((u8 *)this + 0x638) == 0 &&
+      PCDeviceHardwareVertexProcessingPC >= 2) {
     count = *(u16 *)((u8 *)this + 0x100);
   } else {
     count = 1;
@@ -2395,7 +2394,7 @@ void CD3DCore::FUN_0052d040() {
   *(IDirect3DSurface9 **)(p + 0x720) = *(IDirect3DSurface9 **)(p + 0x6e8);
   for (i32 i = 1; i != 4; i++) {
     u16 count;
-    if (*(i32 *)(p + 0x638) == 0 && g_unk009d10c4 >= 2) {
+    if (*(i32 *)(p + 0x638) == 0 && PCDeviceHardwareVertexProcessingPC >= 2) {
       count = *(u16 *)(p + 0x100);
     } else {
       count = 1;
@@ -2525,13 +2524,13 @@ extern u8 g_unk0094c068;
 // GLOBAL: LEGOBATMAN 0x0094c06c
 extern i32 g_unk0094c06c;
 // GLOBAL: LEGOBATMAN 0x0094c078
-extern u8 g_unk0094c078;
+extern u8 g_unk_0094c078;
 // GLOBAL: LEGOBATMAN 0x0094d3a0
 extern i32 g_unk0094d3a0;
 // GLOBAL: LEGOBATMAN 0x009d596c
 void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters);
 // GLOBAL: LEGOBATMAN 0x009d6970
-extern i32 g_unk009d6970;
+extern i32 PCDeviceLastResult;
 
 void FUN_00528eb0(void);
 void NudxFw_D3DBeginCriticalSection(void);
@@ -2687,7 +2686,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   if (s->force_software == 0) {
     s->creation_flags = D3DCREATE_PUREDEVICE;
   }
-  if (g_unk0094c078 != 0) {
+  if (g_unk_0094c078 != 0) {
     s->creation_flags |= D3DCREATE_MULTITHREADED;
   }
   if (s->force_software == 0) {
@@ -2753,14 +2752,14 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
     s->pp.EnableAutoDepthStencil = 0;
   }
   if (s->device == 0) {
-    g_unk009d6970 =
+    PCDeviceLastResult =
         s->d3d->CreateDevice(s->adapter, s->device_type, s->pp.hDeviceWindow,
                              s->creation_flags, &s->pp, &s->device);
     i32 retries = 5;
-    while (g_unk009d6970 < 0 && retries != 0) {
+    while (PCDeviceLastResult < 0 && retries != 0) {
       Sleep(500);
       --retries;
-      g_unk009d6970 =
+      PCDeviceLastResult =
           s->d3d->CreateDevice(s->adapter, s->device_type, s->pp.hDeviceWindow,
                                s->creation_flags, &s->pp, &s->device);
     }
@@ -2768,11 +2767,11 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
       s->pp.BackBufferWidth = 640;
       s->pp.BackBufferHeight = 480;
       s->pp.FullScreen_RefreshRateInHz = 60;
-      g_unk009d6970 =
+      PCDeviceLastResult =
           s->d3d->CreateDevice(s->adapter, s->device_type, s->pp.hDeviceWindow,
                                s->creation_flags, &s->pp, &s->device);
       if (s->device == 0) {
-        switch (g_unk009d6970) {
+        switch (PCDeviceLastResult) {
         case (i32)0x8876017c:
           g_nuConsole.ExitNow("Out of Video Memory. Application will now exit");
           break;
@@ -2784,11 +2783,11 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
               "d3d device unavailable. Application will now exit");
           break;
         default:
-          g_nuConsole.SendD3DWarning(g_unk009d6970,
+          g_nuConsole.SendD3DWarning(PCDeviceLastResult,
                                      "Failed to create d3d device!");
           g_nuConsole.ExitNow("Failed to create d3d device. Application will "
                               "now exit.\nError = 0x%x",
-                              g_unk009d6970);
+                              PCDeviceLastResult);
           break;
         }
       }
@@ -2860,7 +2859,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   if (g_unk0094c070 != 3) {
     aspect_mode = g_unk0094c070;
   }
-  g_unkadf658 = aspect_mode;
+  g_unk00adf658 = aspect_mode;
   if (s->pp.Windowed != 0) {
     s->current_mode =
         FindNearestMode(s->pp.BackBufferWidth, s->pp.BackBufferHeight,
@@ -2883,7 +2882,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
     PCDeviceSetSamplerState(i, D3DSAMP_MINFILTER, 2);
     PCDeviceSetSamplerState(i, D3DSAMP_MIPFILTER, 2);
   }
-  if (g_unk009d10c4 == 0) {
+  if (PCDeviceHardwareVertexProcessingPC == 0) {
     PCDeviceSetSoftwareVertexProcessing(0);
   }
   PCDeviceSetRenderState(D3DRS_MULTISAMPLEANTIALIAS, s->multisample_index != 0);
@@ -3067,7 +3066,7 @@ void CD3DCoreRes::FUN_0052e230() {
   if (v == 3) {
     v = f62c;
   }
-  g_unkadf658 = v;
+  g_unk00adf658 = v;
   BuildDeviceFromResolution(1);
 }
 

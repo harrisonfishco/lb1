@@ -310,7 +310,7 @@ extern i32 g_unk0096661c; // debris type
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
@@ -372,7 +372,7 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
   }
 
   for (i = 0; i < world->lever_count; i++, lever++) {
-    if (g_unk009cabf4 == 0) {
+    if (editor_active == 0) {
       if (NuSpecialExistsFn(&lever->special)) {
         if (!NuSpecialGetVisibilityFn(&lever->special))
           continue;
@@ -714,7 +714,7 @@ void Levers_Update(void *world_ptr, void *unused, f32 dt) {
       lever->s8e = 0;
     }
     f32 target;
-    if (g_unk009cabf4 != 0 || (lever->active && lever->visible &&
+    if (editor_active != 0 || (lever->active && lever->visible &&
                                !(lever->state & 3) && lever->pull == 0.0f))
       target = 1.0f;
     else

@@ -214,7 +214,7 @@ i32 NuFParGetLine(NUFPAR *parser);
 struct APIDEBRISSYS_s;
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 // GLOBAL: LEGOBATMAN 0x00ab057c
-extern i32 g_unk00ab057c;
+extern APIDEBRISSYS_s *perm_debrissys;
 // GLOBAL: LEGOBATMAN 0x00aca1e8
 extern u32 g_unkaca1e8;
 
@@ -284,9 +284,9 @@ static void CC_anim_start(NUFPAR *parser, CCEntry00621e10 *animation,
     }
     if (NuStrICmp(parser->word_buf, "deb_name") == 0) {
       if (NuFParGetWord(parser) != 0) {
-        if (g_unk00ab057c != 0) {
+        if (perm_debrissys != 0) {
           effect->debris_id = (i16)FindGameDebris(
-              (APIDEBRISSYS_s *)g_unk00ab057c, parser->word_buf);
+              (APIDEBRISSYS_s *)perm_debrissys, parser->word_buf);
         } else {
           effect->debris_id = -1;
         }
@@ -3416,8 +3416,8 @@ struct CharSys00629270 {
 extern CharData00629270 *CDataList;
 extern CharSys00629270 *apicharsys;
 extern variptr_u superbuffer_end;
-extern variptr_u things_buffer;
-extern variptr_u things_buffer_end;
+extern variptr_u permbuffer_ptr;
+extern variptr_u permbuffer_end;
 extern i32 g_unk00963fc4;
 extern i32 g_unk00acd754;
 
@@ -3504,8 +3504,8 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
             }
           }
           if (size > 0) {
-            FUN_00628a70(id, redirect_id, NULL, NULL, &things_buffer,
-                         &things_buffer_end, 1, ConfigBuffer, size, 0,
+            FUN_00628a70(id, redirect_id, NULL, NULL, &permbuffer_ptr,
+                         &permbuffer_end, 1, ConfigBuffer, size, 0,
                          game_keywords);
           }
         } else {
@@ -3518,8 +3518,8 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
       }
     } else {
       if (permanent != 0) {
-        result = FUN_00628a70(id, -1, directory, filename, &things_buffer,
-                              &things_buffer_end, 1, NULL, 0, 1, game_keywords);
+        result = FUN_00628a70(id, -1, directory, filename, &permbuffer_ptr,
+                              &permbuffer_end, 1, NULL, 0, 1, game_keywords);
       } else {
         result = FUN_00628a70(id, -1, directory, filename, NULL, NULL, 0, NULL,
                               0, 1, game_keywords);
@@ -3543,13 +3543,13 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
         continue;
       }
       g_unk00acd754 = 1;
-      FUN_00628a70(id, redirect_id, NULL, NULL, &things_buffer,
-                   &things_buffer_end, 0, ConfigBuffer, size, 0, game_keywords);
+      FUN_00628a70(id, redirect_id, NULL, NULL, &permbuffer_ptr,
+                   &permbuffer_end, 0, ConfigBuffer, size, 0, game_keywords);
     } else {
       g_unk00acd754 = 1;
       if (permanent != 0) {
-        FUN_00628a70(id, redirect_id, directory, filename, &things_buffer,
-                     &things_buffer_end, 1, NULL, 0, 0, game_keywords);
+        FUN_00628a70(id, redirect_id, directory, filename, &permbuffer_ptr,
+                     &permbuffer_end, 1, NULL, 0, 0, game_keywords);
       } else {
         FUN_00628a70(id, redirect_id, directory, filename, NULL, NULL, 0, NULL,
                      0, 0, game_keywords);

@@ -115,7 +115,8 @@ struct RailSys00632230 {
 };
 struct Rail00632230World;
 struct Big006326e0;
-extern Big006326e0 *g_unk00ab364c;
+struct GameObject_s;
+extern GameObject_s *Obj;
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 NewPlayerCharacter(char *obj, i32 a, i32 b, i32 c);
@@ -146,7 +147,7 @@ i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
     *(i32 *)(e + 0xa64) = -1;
     *(i32 *)(e + 0xa68) = -1;
     *(i32 *)(e + 0xa6c) = -1;
-    *(i32 *)(e + 0xa64) = (obj - (char *)g_unk00ab364c) / 0x1648;
+    *(i32 *)(e + 0xa64) = (obj - (char *)Obj) / 0x1648;
     *(i32 *)(e + 0xa68) = *(i16 *)(obj + 0x15b0);
     if (arg != -1) {
       *(i32 *)(e + 0xa6c) = arg;
@@ -217,7 +218,7 @@ struct List00632480 {
 extern CharSys00632480 *apicharsys;
 extern f32 FRAMETIME;
 extern i32 HIGHGAMEOBJECT;
-extern Obj00632480 *g_objs00632480;
+struct GameObject_s;
 
 // FUNCTION: LEGOBATMAN 0x00632480
 void RailSys_Update(List00632480 *list, f32 blend) {
@@ -232,7 +233,7 @@ void RailSys_Update(List00632480 *list, f32 blend) {
       Obj00632480 *o;
       i32 oi = e->obj;
       if (oi != -1 && oi < HIGHGAMEOBJECT) {
-        o = &g_objs00632480[oi];
+        o = &((Obj00632480 *)Obj)[oi];
       } else {
         o = 0;
       }
@@ -294,12 +295,11 @@ struct Entry006326e0 {
 struct Big006326e0 {
   char pad0[0x1648];
 };
-extern Big006326e0 *g_unk00ab364c;
 
 // FUNCTION: LEGOBATMAN 0x006326e0
 i32 Rail_GetRailId(List006326a0 *list, Big006326e0 *e) {
   if (list != 0 && e != 0) {
-    i32 key = e - g_unk00ab364c;
+    i32 key = e - ((Big006326e0 *)Obj);
     i32 i = 0;
     i32 count = list->count;
     if (count > 0) {
@@ -418,7 +418,7 @@ void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
-extern nuvec_s g_unk0095fd2c;
+extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x009651e4
 extern f32 g_unk009651e4;
 // GLOBAL: LEGOBATMAN 0x009651e8
@@ -472,7 +472,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
   char *world = (char *)WorldInfo_CurrentlyActive();
   Unk632a00Rd *rd = *(Unk632a00Rd **)((char *)object + 0x112c);
   Unk632a00List *sys = *(Unk632a00List **)(world + 0x528c);
-  nuvec_s v1 = g_unk0095fd2c;
+  nuvec_s v1 = v001;
   if (sys != 0) {
     fa = rd->fa;
     fb = rd->fb;
@@ -480,7 +480,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
         0x20000000) {
       idx = Rail_GetRailId((List006326a0 *)sys, (Big006326e0 *)object);
       if (idx != -1) {
-        nuvec_s v2 = g_unk0095fd2c;
+        nuvec_s v2 = v001;
         nuvec_s neg;
         sp = (nuhspecial_s *)&sys->entries[idx];
         if (*(u8 *)((char *)object + 0x1fc) & 0x80) {

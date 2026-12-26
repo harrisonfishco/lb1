@@ -114,10 +114,10 @@ i32 Unk00693310Obj::Unk00693310() const {
   return 0;
 }
 
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 // FUNCTION: LEGOBATMAN 0x00693330
-i32 FUN_00693330(void) { return g_unk009d10c4; }
+i32 FUN_00693330(void) { return PCDeviceHardwareVertexProcessingPC; }
 
 struct Unk693340Desc {
   char pad0[0x13c];
@@ -139,7 +139,7 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
   Unk693340Mtl *mtl = (Unk693340Mtl *)mtl_;
   f->desc = desc;
   f->mtl = mtl;
-  f->f8 = g_unk009d10c4;
+  f->f8 = PCDeviceHardwareVertexProcessingPC;
   f->b = b;
   f->a = a;
   u8 b10;

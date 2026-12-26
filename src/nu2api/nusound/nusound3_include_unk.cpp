@@ -155,25 +155,27 @@ struct Unk5a08a0Obj {
   i32 pad13c;
   i32 s2;
 };
-extern Unk5a08a0Obj *g_unk00aca8a8;
-extern Unk5a08a0Obj *g_unk00aca8c0;
-extern i32 g_unk0095edbc[];
+struct LEVELDATA_s;
+extern LEVELDATA_s *TITLES_LDATA;
+extern LEVELDATA_s *CREDITS_LDATA;
+extern i32 TitleSeqTracks[6];
 extern i32 g_unk0095ed7c[];
 
 // FUNCTION: LEGOBATMAN 0x005a08a0
 static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
   if (o != 0) {
-    if (o == g_unk00aca8a8 && flag == 0) {
-      if (g_unk0095edbc[0] != -1 || g_unk0095edbc[2] != -1 ||
-          g_unk0095edbc[4] != -1) {
-        *a = &g_unk0095edbc[0];
-        *b = &g_unk0095edbc[2];
-        *c = &g_unk0095edbc[4];
+    if (o == ((Unk5a08a0Obj *)TITLES_LDATA) && flag == 0) {
+      if (TitleSeqTracks[0] != -1 || TitleSeqTracks[2] != -1 ||
+          TitleSeqTracks[4] != -1) {
+        *a = &TitleSeqTracks[0];
+        *b = &TitleSeqTracks[2];
+        *c = &TitleSeqTracks[4];
         return;
       }
     }
     if ((o->flags & 0xe2) == 2 || (o->flags & 0x400) != 0 ||
-        o == g_unk00aca8a8 || o == g_unk00aca8c0) {
+        o == ((Unk5a08a0Obj *)TITLES_LDATA) ||
+        o == (Unk5a08a0Obj *)CREDITS_LDATA) {
       if (o->s0 != -1 || o->s1 != -1 || o->s2 != -1) {
         *a = &o->s0;
         *b = &o->s1;
@@ -187,7 +189,7 @@ static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
   *c = &g_unk0095ed7c[4];
 }
 
-extern i32 g_unk00a28b50;
+extern i32 NOMUSIC;
 i32 g_unk00a95aac;
 extern i32 g_unk0095edb8;
 i32 g_unk00a95d94;
@@ -207,7 +209,7 @@ void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag) {
 
   g_unk0095edb8 = g_unk0095edb4;
   g_unk00a95aac = 0;
-  if (g_unk00a28b4c != 0 || g_unk00a28b50 != 0) {
+  if (g_unk00a28b4c != 0 || NOMUSIC != 0) {
     return;
   }
   if (g_unk00a95d9c != 0) {
@@ -278,8 +280,9 @@ struct MusicOptions005a0af0 {
 
 extern i32 (*g_unk00a95da0)(void);
 extern i32 g_unk009cca68;
-extern MusicPlayer005a0af0 *g_unk00ab3960[];
-extern i32 g_unk00ab093c;
+struct GameObject_s;
+extern GameObject_s *Player[8];
+extern i32 Paused;
 extern f32 FRAMETIME;
 extern f32 sticky_attack_timeout[];
 extern MusicCutInfo005a0af0 *g_unk00acb71c;
@@ -304,17 +307,21 @@ void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
     g_unk00a95ab4 = 1;
   } else if (Cheat_PowerUpActive(-1) != 0) {
     g_unk00a95ab4 = 1;
-  } else if (g_unk00ab3960[0] != 0 &&
-             (g_unk00ab3960[0]->opponent != 0 ||
-              (g_unk00ab3960[0]->nearest_opponent != 0 &&
-               g_unk00ab3960[0]->nearest_opponent->dead == 0 &&
-               g_unk00ab3960[0]->nearest_opponent_metric < 3.0f))) {
+  } else if (((MusicPlayer005a0af0 *)Player[0]) != 0 &&
+             (((MusicPlayer005a0af0 *)Player[0])->opponent != 0 ||
+              (((MusicPlayer005a0af0 *)Player[0])->nearest_opponent != 0 &&
+               ((MusicPlayer005a0af0 *)Player[0])->nearest_opponent->dead ==
+                   0 &&
+               ((MusicPlayer005a0af0 *)Player[0])->nearest_opponent_metric <
+                   3.0f))) {
     g_unk00a95ab4 = 1;
-  } else if (g_unk00ab3960[1] != 0 &&
-             (g_unk00ab3960[1]->opponent != 0 ||
-              (g_unk00ab3960[1]->nearest_opponent != 0 &&
-               g_unk00ab3960[1]->nearest_opponent->dead == 0 &&
-               g_unk00ab3960[1]->nearest_opponent_metric < 3.0f))) {
+  } else if (((MusicPlayer005a0af0 *)Player[1]) != 0 &&
+             (((MusicPlayer005a0af0 *)Player[1])->opponent != 0 ||
+              (((MusicPlayer005a0af0 *)Player[1])->nearest_opponent != 0 &&
+               ((MusicPlayer005a0af0 *)Player[1])->nearest_opponent->dead ==
+                   0 &&
+               ((MusicPlayer005a0af0 *)Player[1])->nearest_opponent_metric <
+                   3.0f))) {
     g_unk00a95ab4 = 1;
   } else {
     g_unk00a95ab4 = 0;
@@ -324,7 +331,7 @@ void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
   } else {
     g_unk00a95aac = 0;
   }
-  if (g_unk00ab093c == 0 && g_unk00a95d98 > 0.0f) {
+  if (Paused == 0 && g_unk00a95d98 > 0.0f) {
     g_unk00a95d98 -= FRAMETIME;
   }
   if (g_unk00a95d94 != g_unk00a95ab4 && g_unk00a95d98 <= 0.0f) {
@@ -514,16 +521,16 @@ void SetCameraEffectMatrix(void) {
   Unk_ReturnOne_006ecb20(&effect_matrix);
 }
 
-extern i32 g_specular_flag_029f1be8;
-extern i32 g_specular_flag_029f1bfc;
+extern i32 g_unk029f1be8;
+extern i32 g_unk029f1bfc;
 struct nuvec_s;
 struct nuvec4_s;
 i32 NuRndrSetSpecularLightPS(const nuvec_s *direction,
                              const nuvec4_s *intensity);
 // FUNCTION: LEGOBATMAN 0x005a24d0
 void SetCameraMatrices(void) {
-  g_specular_flag_029f1be8 = 1;
-  g_specular_flag_029f1bfc = 0;
+  g_unk029f1be8 = 1;
+  g_unk029f1bfc = 0;
   NuRndrSetSpecularLightPS(0, 0);
   SetCameraEffectMatrix();
 }
@@ -608,7 +615,7 @@ static i32 NarrowSockPositionAllowed(SndBank *system, SndInst *position,
 }
 
 extern i32 g_unk00a9637c;
-extern u8 *Player[2];
+struct GameObject_s;
 
 struct NarrowSockObj {
   u8 pad0[0x1fc];

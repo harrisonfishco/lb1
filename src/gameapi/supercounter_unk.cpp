@@ -163,14 +163,14 @@ struct SCArea {
   SCElem51c *elems;
   char pad8c[0xbc - 0x8c];
 };
-extern SCArea *ADataList;
+extern AREADATA_s *ADataList;
 
 // FUNCTION: LEGOBATMAN 0x00652620
 void SuperCounters_Reset(i32 area) {
   i32 i;
-  if (area != -1 && ADataList[area].elems != 0) {
-    for (i = 0; i < ADataList[area].count; i++) {
-      ADataList[area].elems[i].f516 = 0;
+  if (area != -1 && ((SCArea *)ADataList)[area].elems != 0) {
+    for (i = 0; i < ((SCArea *)ADataList)[area].count; i++) {
+      ((SCArea *)ADataList)[area].elems[i].f516 = 0;
     }
   }
 }
@@ -528,7 +528,8 @@ struct Obj00652d00 {
   i16 type;
   char pad15b2[0x1648 - 0x15b2];
 };
-extern Obj00652d00 *Obj;
+struct GameObject_s;
+extern GameObject_s *Obj;
 
 // FUNCTION: LEGOBATMAN 0x00652d00
 void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count) {
@@ -542,9 +543,10 @@ void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count) {
         i32 v = counter->pickups[i].character;
         if (v != -1) {
           for (i32 j = 0; j < HIGHGAMEOBJECT; j++) {
-            if ((Obj[j].flags & 1) && Obj[j].type == v) {
-              Obj[j].flags &= ~1u;
-              Obj[j].flags &= ~0x1000u;
+            if ((((Obj00652d00 *)Obj)[j].flags & 1) &&
+                ((Obj00652d00 *)Obj)[j].type == v) {
+              ((Obj00652d00 *)Obj)[j].flags &= ~1u;
+              ((Obj00652d00 *)Obj)[j].flags &= ~0x1000u;
             }
           }
         }
@@ -682,10 +684,11 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
         do {
           if (area != -1) {
             for (i32 j = 0;
-                 j < *((u8 *)ADataList + area * 0xbc + 0x85) && found == 0;
+                 j < *((u8 *)((SCArea *)ADataList) + area * 0xbc + 0x85) &&
+                 found == 0;
                  j++) {
-              if (((i16 *)((u8 *)ADataList + 0x60))[area * 0x5e + j] ==
-                  *(i16 *)(p - 2)) {
+              if (((i16 *)((u8 *)((SCArea *)ADataList) +
+                           0x60))[area * 0x5e + j] == *(i16 *)(p - 2)) {
                 found = 1;
               }
             }

@@ -125,12 +125,11 @@ char *Unk_FindItemByIds(i32 id) {
   return 0;
 }
 
-extern u32 g_unk00aca450;
 extern u32 *g_unk00ad0c10;
 
 // FUNCTION: LEGOBATMAN 0x006412f0
 void Unk_006412f0(void) {
-  g_unk00aca450 = 0xffffffff;
+  g_itemMask = 0xffffffff;
   if (g_unk00ad0c10)
     *g_unk00ad0c10 = 0xffffffff;
 }
@@ -242,12 +241,13 @@ struct Unk641500Player {
   char pad1148[0x15b0 - 0x1148];
   u16 s15b0;
 };
-extern Unk641500Player *Player[8];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x00641500
 static i32 FindPlayerWithMask(u32 mask) {
   for (i32 i = 0; i < 8; i++) {
-    Unk641500Player *p = Player[i];
+    Unk641500Player *p = (Unk641500Player *)Player[i];
     u32 flags;
     if (p != 0 && ((flags = p->flags) & 0x1000) != 0 && p->b257 == 0 &&
         (flags & 0x80) != 0 && p->inner != 0 &&
@@ -333,7 +333,7 @@ i32 FUN_00641560(i16 *id) {
       if (!(g->fa0 & 1) && (g->fa0 & 0x4000) && (g->fa0 & 0x800000) &&
           (g->fa0 & 0x8000) && (g->fa4 & 2) && !(g->fa4 & 0x180e9)) {
         for (i32 j = 0; j < 8; j++) {
-          Unk641500Player *p = Player[j];
+          Unk641500Player *p = (Unk641500Player *)Player[j];
           if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 &&
               (p->flags & 0x80)) {
             if ((*id == g_unk00960ecc && p->s15b0 == g_unk00936438) ||
@@ -341,7 +341,7 @@ i32 FUN_00641560(i16 *id) {
                  (p->inner->mask & 4))) {
               if (NuVecDistSqr((nuvec_s *)g->pos, (nuvec_s *)p->pos, 0) <
                   2.25f) {
-                if (Player[j]->inner != 0) {
+                if (((Unk641500Player *)Player[j])->inner != 0) {
                   FUN_00641450((Unk641450Obj *)Player[j]);
                 }
                 return 1;
@@ -355,7 +355,7 @@ i32 FUN_00641560(i16 *id) {
     Unk641560Det *det = (Unk641560Det *)DetonatorSys_GetList(&count);
     if (det != 0) {
       for (i32 j = 0; j < 8; j++) {
-        Unk641500Player *p = Player[j];
+        Unk641500Player *p = (Unk641500Player *)Player[j];
         if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 &&
             (p->flags & 0x80) && det->owner == p && p->inner != 0 &&
             (p->inner->mask & 4)) {
@@ -366,7 +366,7 @@ i32 FUN_00641560(i16 *id) {
   }
   if (g_unk00ad0c0c == 1) {
     for (i32 j = 0; j < 8; j++) {
-      Unk641500Player *p = Player[j];
+      Unk641500Player *p = (Unk641500Player *)Player[j];
       if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 && (p->flags & 0x80)) {
         FUN_00641450((Unk641450Obj *)p);
       }

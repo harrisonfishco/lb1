@@ -40,17 +40,17 @@ struct World0060ea60 {
 // GLOBAL: LEGOBATMAN 0x00aca8dc
 extern LevelObjectDef0060ea60 *g_unk00aca8dc;
 // GLOBAL: LEGOBATMAN 0x00aca8e0
-extern i32 g_unk00aca8e0;
+extern i32 LEVELOBJECTCOUNT;
 // GLOBAL: LEGOBATMAN 0x00acb820
-extern i32 g_unk00acb820;
+extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x00a958c8
-extern nugscn_s *g_unk00a958c8;
+extern nugscn_s *area_scene;
 // GLOBAL: LEGOBATMAN 0x00a958cc
-extern nugscn_s *g_unk00a958cc;
+extern nugscn_s *big_icon_scene;
 // GLOBAL: LEGOBATMAN 0x00a958b4
 extern nugscn_s *g_unk00a958b4;
 // GLOBAL: LEGOBATMAN 0x00a958c4
-extern nugscn_s *g_unk00a958c4;
+extern nugscn_s *vehicle_scene;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *g_unk00a958ac;
 
@@ -64,7 +64,7 @@ extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 void LevelObjects_InitForLevel(World0060ea60 *world) {
   world->giz_buffer = (world->giz_buffer + 3) & ~3;
   world->lev_objs = (LevelObject0060ea60 *)world->giz_buffer;
-  u32 size = g_unk00aca8e0 * sizeof(LevelObject0060ea60);
+  u32 size = LEVELOBJECTCOUNT * sizeof(LevelObject0060ea60);
   world->giz_buffer += size;
   memset(world->lev_objs, 0, size);
 
@@ -72,7 +72,7 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
     return;
   }
 
-  for (i32 i = 0; i < g_unk00aca8e0; i++) {
+  for (i32 i = 0; i < LEVELOBJECTCOUNT; i++) {
     if (g_unk00aca8dc[i].name != 0) {
       nugscn_s *scene;
       i32 overridden = 0;
@@ -83,10 +83,10 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
         scene = world->gscn;
         break;
       case 2:
-        scene = g_unk00a958c8 != 0 ? g_unk00a958c8 : world->gscn;
+        scene = area_scene != 0 ? area_scene : world->gscn;
         break;
       case 3:
-        for (id = 0; !found && id < g_unk00acb820; ++id) {
+        for (id = 0; !found && id < CHARCOUNT; ++id) {
           scene = IconScene_FindById(id);
           if (scene != 0 && NuSpecialFind(scene, &world->lev_objs[i].special,
                                           g_unk00aca8dc[i].name, 1) != 0) {
@@ -96,18 +96,18 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
         if (found) {
           goto resolved;
         }
-        scene = g_unk00a958cc != 0 ? g_unk00a958cc : world->icons_gscn;
+        scene = big_icon_scene != 0 ? big_icon_scene : world->icons_gscn;
         break;
       case 4:
         scene = g_unk00a958b4;
         break;
       case 5:
-        scene = g_unk00a958c4;
+        scene = vehicle_scene;
         break;
       default:
-        if (g_unk00a958c8 != 0 && world->area != 0 &&
+        if (area_scene != 0 && world->area != 0 &&
             (world->area->flags & 0x400) != 0) {
-          scene = g_unk00a958c8;
+          scene = area_scene;
           overridden = 1;
         } else {
           scene = g_unk00a958ac;

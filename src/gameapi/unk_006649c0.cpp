@@ -398,9 +398,9 @@ void FUN_00665380(GameObject_s *o_) {
   }
 }
 
-extern i32 g_unk00ab3648;
-extern char *g_unk00ab364c;
-extern i32 g_unk00ab0598;
+extern i32 HIGHGAMEOBJECT;
+extern GameObject_s *Obj;
+extern i32 dco_locatorposonly;
 void FUN_00664f90(char *o, f32 *m);
 
 // FUNCTION: LEGOBATMAN 0x00665610
@@ -409,8 +409,8 @@ void FUN_00665610(void) {
   f32 m[16];
   f32 frame;
   f32 *p;
-  for (i = 0; i < g_unk00ab3648; i++) {
-    char *o = g_unk00ab364c + i * 0x1648;
+  for (i = 0; i < HIGHGAMEOBJECT; i++) {
+    char *o = ((char *)Obj) + i * 0x1648;
     if (*(i8 *)(o + 0x9db) == *(i32 *)&g_unk009605a4 &&
         *(i32 *)(o + 0x9bc) != 0) {
       frame = AnimListFrame(*(CHARACTERMODEL_s **)(o + 0x50),
@@ -425,7 +425,7 @@ void FUN_00665610(void) {
         NuSpecialDrawAt(
             (nuhspecial_s *)(*(char **)(*(char **)(o + 0x9bc) + 0xb0) + 0x30),
             (numtx_s *)m);
-        g_unk00ab0598 = 0;
+        dco_locatorposonly = 0;
       } else {
         char *s = *(char **)(o + 0x9bc);
         NuSpecialDrawAt((nuhspecial_s *)(*(char **)(s + 0xb0) + 0x30),

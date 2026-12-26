@@ -75,7 +75,8 @@ extern char *Whipper_OutputNames[];
 // GLOBAL: LEGOBATMAN 0x00960534
 extern i32 g_unk00960534; // the whip special move
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *g_unk00ab3960[8];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -256,7 +257,7 @@ void Whippers_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     whipper->in_use = 0;
     if (g_unk00960534 != -1) {
       for (i32 j = 0; j < 8; j++) {
-        GameObject_s *obj = g_unk00ab3960[j];
+        GameObject_s *obj = Player[j];
         if (obj != NULL && obj->b9db == g_unk00960534 &&
             (obj->b9e1 == 7 || obj->b9e1 == 8) &&
             (WHIPPER *)obj->techno == whipper) {
@@ -1186,10 +1187,10 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
     }                                                                          \
   }
     for (i32 i = 0; i < 8; i += 4) {
-      WHIP_COLLECT(g_unk00ab3960[i]);
-      WHIP_COLLECT(g_unk00ab3960[i + 1]);
-      WHIP_COLLECT(g_unk00ab3960[i + 2]);
-      WHIP_COLLECT(g_unk00ab3960[i + 3]);
+      WHIP_COLLECT(Player[i]);
+      WHIP_COLLECT(Player[i + 1]);
+      WHIP_COLLECT(Player[i + 2]);
+      WHIP_COLLECT(Player[i + 3]);
     }
 #undef WHIP_COLLECT
     if (n != 0) {

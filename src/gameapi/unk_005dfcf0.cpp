@@ -77,7 +77,8 @@ extern LEDGETYPE LedgeTypes[8];
 // GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *g_unk00ab3960[8];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -388,7 +389,7 @@ i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   case 1:
     if (ledge->visible && ledge->active && g_unk0096048c != -1) {
       for (i32 i = 0; i < 8; i++) {
-        GameObject_s *obj = g_unk00ab3960[i];
+        GameObject_s *obj = Player[i];
         if (obj != NULL && obj->b9db == g_unk0096048c &&
             (LEDGE *)obj->techno == ledge)
           return 1;

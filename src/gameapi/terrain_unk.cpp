@@ -310,11 +310,11 @@ void *CutScenePlayer_Active(void);
 
 // GLOBAL: LEGOBATMAN 0x009608a0
 extern i32 g_unk009608a0;
-extern i32 g_unk00acb714;
+extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern CutStopInfo_unk *g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x00aca480
-extern i32 g_unk00aca480;
+extern i32 LevelLoadCount;
 // GLOBAL: LEGOBATMAN 0x00aca210
 extern LevelLoad_unk g_unk00aca210[];
 extern LEVELDATA *LDataList;
@@ -327,7 +327,7 @@ i32 FUN_005c8410(WORLDINFO *world) {
   nuvec_s position;
   if (g_unk009608a0 != -1) {
     other_level = g_unk009608a0;
-  } else if (g_unk00acb714 != 0 && (cut = g_unk00acb71c) != NULL &&
+  } else if (CUTSTOPGAME != 0 && (cut = g_unk00acb71c) != NULL &&
              cut->skip_level != -1 && cut->skip_level != world->level_idx &&
              LDataList[cut->skip_level].area_index ==
                  LDataList[world->level_idx].area_index) {
@@ -346,17 +346,17 @@ i32 FUN_005c8410(WORLDINFO *world) {
         }
       }
     }
-    if (g_unk00aca480 > 0) {
+    if (LevelLoadCount > 0) {
       LevelLoad_unk *load = g_unk00aca210;
       i32 i;
-      for (i = 0; i < g_unk00aca480; ++i, ++load) {
+      for (i = 0; i < LevelLoadCount; ++i, ++load) {
         if (load->level == world->level_idx &&
             (((load->flags & 1) && InStory() != 0) ||
              ((load->flags & 2) && InStory() == 0))) {
           break;
         }
       }
-      if (i < g_unk00aca480) {
+      if (i < LevelLoadCount) {
         if (load->first_level == load->second_level) {
           other_level = load->first_level;
         } else {
@@ -613,7 +613,8 @@ extern f32 g_unk00a94738;
 // GLOBAL: LEGOBATMAN 0x00a9637c
 extern i32 g_unk00a9637c;
 // GLOBAL: LEGOBATMAN 0x009c61c8
-extern i32 g_unk009c61c8;
+struct nugspline_s;
+extern nugspline_s *script_spline_selected;
 // GLOBAL: LEGOBATMAN 0x009cced4
 extern i32 g_unk009cced4;
 // GLOBAL: LEGOBATMAN 0x009cced0
@@ -625,7 +626,8 @@ extern i32 g_unk00a28b4c;
 // GLOBAL: LEGOBATMAN 0x00962094
 extern i32 g_unk00962094;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern void *g_unk00ab364c;
+struct GameObject_s;
+extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00abe178
 extern void (*g_unk00abe178)(WORLDINFO_s *, i32 *, i32 *);
 // GLOBAL: LEGOBATMAN 0x00963274
@@ -633,9 +635,9 @@ extern i32 g_unk00963274;
 // GLOBAL: LEGOBATMAN 0x00aca900
 extern i32 g_unk00aca900;
 // GLOBAL: LEGOBATMAN 0x00ab0884
-extern i32 g_unk00ab0884;
+extern i32 NextArea_FreePlay;
 // GLOBAL: LEGOBATMAN 0x00ab0894
-extern i32 g_unk00ab0894;
+extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x00aca8a0
 extern i32 g_unk00aca8a0;
 // GLOBAL: LEGOBATMAN 0x00a96060
@@ -647,11 +649,11 @@ extern void (*g_unk00abe17c)(WORLDINFO_s *);
 // GLOBAL: LEGOBATMAN 0x00a0fa1c
 extern i32 g_unk00a0fa1c[];
 // GLOBAL: LEGOBATMAN 0x00a29590
-extern i32 g_unk00a29590[];
+extern i32 edpart_page_stop[];
 // GLOBAL: LEGOBATMAN 0x009ca958
 extern LEVELPROGRESS *g_unk009ca958;
 extern LEVELDATA *LDataList;
-extern char *ADataList;
+extern AREADATA_s *ADataList;
 extern int g_unk00aca8a8;
 extern int g_unk009cae34;
 extern int g_unk00940f40;
@@ -668,7 +670,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   world->reset_flags = 0;
   g_unk00a94738 = 0.0f;
   g_unk00a9637c = 0;
-  g_unk009c61c8 = 0;
+  script_spline_selected = 0;
   if (world->current_level != NULL) {
     g_unk00a94738 = world->current_level->char_clip_dist;
   }
@@ -729,7 +731,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   }
   Doors_Init(world);
   Players_InitPositions(world);
-  g_unk00ab364c = world->object_sys->objects;
+  Obj = (GameObject_s *)(world->object_sys->objects);
   ClearGameObjects(world->object_sys);
   FUN_005e30f0(world, &world->giz_buffer, &world->giz_buffer_end);
   FUN_005edf00((BTWorld_s *)world);
@@ -765,11 +767,11 @@ void WorldInfo_Init(WORLDINFO *world) {
   }
   if (world->area != NULL) {
     if (world->area->flags & 4) {
-      g_unk00ab0884 = 1;
-      g_unk00ab0894 = 1;
+      NextArea_FreePlay = 1;
+      FreePlay = 1;
     } else if (world->area->flags & 0x40) {
-      g_unk00ab0884 = 0;
-      g_unk00ab0894 = 0;
+      NextArea_FreePlay = 0;
+      FreePlay = 0;
     }
   }
   MenuReset();
@@ -861,7 +863,7 @@ void WorldInfo_Dump(WORLDINFO *world) {
       }
     }
     for (i32 j = 1; j < 8; ++j) {
-      if (g_unk00a29590[j] != 0) {
+      if (edpart_page_stop[j] != 0) {
         edpartStopPage((u8)j);
         FUN_00585e20((u8)j);
       }
@@ -978,8 +980,8 @@ void FUN_005c9860(void) {
   PCDeviceSetDefaultRenderStates();
   NudxFw_D3DEndCriticalSection();
   i32 a = g_unk009629c4;
-  if (a == -1 ||
-      (!(*(u8 *)(ADataList + a * 0xbc + 0x7c) & 8) && FUN_005fa160(a) != 0)) {
+  if (a == -1 || (!(*(u8 *)(((char *)ADataList) + a * 0xbc + 0x7c) & 8) &&
+                  FUN_005fa160(a) != 0)) {
     if (LWORLD == WORLD) {
       LWORLD = (LWORLD == &WorldInfo[0]) ? &WorldInfo[1] : &WorldInfo[0];
     }

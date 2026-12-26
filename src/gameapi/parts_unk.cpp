@@ -64,7 +64,7 @@ void DebrisEmitterOrientation(i32, i16, i16, i16);
 
 void DebrisOrientation(i32, i16, i16);
 
-extern struct debris_key_s *debkeydata;
+extern debris_key_s *debkeydata;
 
 void AddDebrisEffect(i32 *, i32, f32, f32, f32);
 
@@ -96,7 +96,7 @@ struct Unk57faSlot {
 // GLOBAL: LEGOBATMAN 0x009f7a10
 extern i32 edanim_page_on[8];
 extern Unk57faSlot g_slots_009f7aa0[64];
-extern i32 g_unk00a28cec;
+extern i32 edanim_params_used;
 // GLOBAL: LEGOBATMAN 0x00a28ab8
 extern i32 edanim_page_used[8];
 extern i32 g_unk00a0f8cc[8];
@@ -145,14 +145,15 @@ struct DsChunk {
   NUMTX effect_orientation;
   char pad4c[0x64 - 0x4c];
 };
-extern DsKey *g_unk00a28cc0;
 extern DsEff **g_unk00a28cb8;
 extern DsCtl *g_unk009f7890[2];
-extern i32 g_unk00a0f7e0;
-extern DsCtl **g_unk009eae88;
-extern DsChunk *g_unk00a28b14;
-extern i32 g_unk0095dec4;
-extern i32 g_unk0095dec8;
+extern i32 freechunkcontrolsptr;
+struct debris_chunk_control_s;
+extern debris_chunk_control_s **freechunkcontrols;
+struct debris_render_chunk_s;
+extern debris_render_chunk_s *ParticleChunkToRender;
+extern i32 debrischunks;
+extern i32 debrischunksglass;
 void DebReAlloc(debris_key_s *key, i32 particle_count);
 void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
@@ -161,7 +162,7 @@ void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 extern f32 g_unk008513fc;
 extern f32 globaltime;
 extern f32 panelglobaltime;
-extern f32 debris_time_increment;
+extern f32 g_debrisSetterF32;
 extern f32 debris_thinning_level;
 extern i32 forced_debris_thinning;
 f32 NuFmin(f32 a, f32 b);
@@ -174,7 +175,7 @@ void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time,
 void FUN_0057dd70(i32 handle, f32 duration) {
   if (duration < 0.0f || handle == -1)
     return;
-  DEBRISKEY *key = (DEBRISKEY *)g_unk00a28cc0 + handle;
+  DEBRISKEY *key = (DEBRISKEY *)((DsKey *)debkeydata) + handle;
   DEBRIS_INFO *effect = ((DEBRIS_INFO **)g_unk00a28cb8)[key->effect_index];
   if (effect->frequency == 0.0)
     return;
@@ -183,10 +184,10 @@ void FUN_0057dd70(i32 handle, f32 duration) {
   f32 end_time;
   f32 emission_time;
   if (effect->time_group == 4) {
-    end_time = panelglobaltime + debris_time_increment;
+    end_time = panelglobaltime + g_debrisSetterF32;
     emission_time = panelglobaltime - duration;
   } else {
-    end_time = globaltime + debris_time_increment;
+    end_time = globaltime + g_debrisSetterF32;
     emission_time = globaltime - duration;
   }
   // Set only when chunks are (re)allocated, yet read below either way.
@@ -220,7 +221,7 @@ void FUN_0057dd70(i32 handle, f32 duration) {
 void DebrisShift(NUMTX *transform) {
   i32 i;
   for (i = 0; i < g_unk00a28cb0; ++i) {
-    DsKey *key = &g_unk00a28cc0[i];
+    DsKey *key = &((DsKey *)debkeydata)[i];
     i32 slot;
     i32 found;
     i32 group;
@@ -252,28 +253,32 @@ void DebrisShift(NUMTX *transform) {
                 pp = &(*pp)->next;
               }
               control->next = NULL;
-              g_unk009eae88[--g_unk00a0f7e0] = control;
+              ((DsCtl **)freechunkcontrols)[--freechunkcontrolsptr] = control;
               break;
             }
           }
         }
         key->chunk_count = 0;
       }
-      DebReAlloc((debris_key_s *)&g_unk00a28cc0[i], 0);
+      DebReAlloc((debris_key_s *)&((DsKey *)debkeydata)[i], 0);
     } else {
-      NuMtxMulR(&g_unk00a28cc0[i].effect_orientation, transform,
-                &g_unk00a28cc0[i].effect_orientation);
-      NuVecMtxTransform(&g_unk00a28cc0[i].position, &g_unk00a28cc0[i].position,
-                        transform);
-      g_unk00a28cc0[i].dirty = 0.0f;
+      NuMtxMulR(&((DsKey *)debkeydata)[i].effect_orientation, transform,
+                &((DsKey *)debkeydata)[i].effect_orientation);
+      NuVecMtxTransform(&((DsKey *)debkeydata)[i].position,
+                        &((DsKey *)debkeydata)[i].position, transform);
+      ((DsKey *)debkeydata)[i].dirty = 0.0f;
     }
   }
-  for (i = 0; i < g_unk0095dec4 + g_unk0095dec8; ++i) {
-    if (g_unk00a28b14[i].chunk != NULL && g_unk00a28b14[i].key == NULL) {
-      NuMtxMulR(&g_unk00a28b14[i].effect_orientation, transform,
-                &g_unk00a28b14[i].effect_orientation);
-      NuVecMtxTransform((NUVEC *)((char *)&g_unk00a28b14[i] + 0x4c),
-                        (NUVEC *)((char *)&g_unk00a28b14[i] + 0x4c), transform);
+  for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+    if (((DsChunk *)ParticleChunkToRender)[i].chunk != NULL &&
+        ((DsChunk *)ParticleChunkToRender)[i].key == NULL) {
+      NuMtxMulR(&((DsChunk *)ParticleChunkToRender)[i].effect_orientation,
+                transform,
+                &((DsChunk *)ParticleChunkToRender)[i].effect_orientation);
+      NuVecMtxTransform(
+          (NUVEC *)((char *)&((DsChunk *)ParticleChunkToRender)[i] + 0x4c),
+          (NUVEC *)((char *)&((DsChunk *)ParticleChunkToRender)[i] + 0x4c),
+          transform);
     }
   }
 }
@@ -291,7 +296,7 @@ struct DebKeyView2 {
   char pad1cc[0x32a - 0x1cc];
   i16 allocation_index;
 };
-extern DebKeyView2 *debris_keystack;
+extern debris_key_s *debris_keystack;
 extern DebEffectView **debtab;
 struct PtEff {
   char pad0[0x38];
@@ -302,7 +307,8 @@ struct PtEff {
   i32 sound_data[12];
 };
 extern u8 debris_object_switches[];
-extern NUVEC *Unk_a28c9c_camera;
+struct nuvec_s;
+extern nuvec_s *g_cameraEmitterPos;
 
 struct SOUNDINFO_00558580 {
   char pad0[4];
@@ -310,6 +316,7 @@ struct SOUNDINFO_00558580 {
   char pad1[0x38];
 };
 extern char *g_soundInfo;
+// GLOBAL: LEGOBATMAN 0x009e9468
 extern u16 g_sfxBits[];
 
 // Stand-in for 0x00558580 (lives in nu2api/gamelib/crc_unk.cpp): keeps the
@@ -391,7 +398,6 @@ extern f32 debris_render_scale;
 extern f32 debris_render_global_time;
 extern f32 debris_render_panel_time;
 extern NUMTX xzfacingmtx;
-extern NUVEC *Unk_a28c9c_camera;
 void DebrisFreeOldestDmaDebTypeTable(void);
 void FUN_006eea60(DdEffect *effect);
 void DebrisDrawCalculateClipBoxes(debris_info_s *, debris_key_s *);
@@ -498,9 +504,9 @@ void DebrisDraw(i32 unused, i32 pass) {
           }
         } else {
           f32 distance =
-              !Unk_a28c9c_camera
+              !g_cameraEmitterPos
                   ? 0.0f
-                  : NuVecDist(&chunk->position, Unk_a28c9c_camera, NULL);
+                  : NuVecDist(&chunk->position, g_cameraEmitterPos, NULL);
           if (effect->sound_range > 0.0f &&
               effect->use_explicit_clip_box == 0 &&
               distance > effect->sound_range) {
@@ -625,8 +631,9 @@ void DebrisProcessTriggers(void) {
       }
       volume = 0.0f;
       key->cutoff_distance =
-          Unk_a28c9c_camera ? NuVecDist(&key->position, Unk_a28c9c_camera, NULL)
-                            : 0.0f;
+          g_cameraEmitterPos
+              ? NuVecDist(&key->position, g_cameraEmitterPos, NULL)
+              : 0.0f;
       range = effect->sound_range_override == 0.0f
                   ? (effect->sound_range == 0.0f ? effect->clip_extent
                                                  : effect->sound_range)
@@ -670,7 +677,6 @@ void DebrisProcessAllocation(void) {
   }
 }
 
-extern f32 debris_time_increment;
 extern f32 debris_thinning_level;
 extern i32 forced_debris_thinning;
 extern i32 debris_render_group;
@@ -743,10 +749,10 @@ void FUN_0057e960(void) {
       continue;
     }
     f32 distance;
-    if (Unk_a28c9c_camera == NULL) {
+    if (g_cameraEmitterPos == NULL) {
       distance = 0.0f;
     } else {
-      distance = NuVecDist(&key->position, Unk_a28c9c_camera, NULL);
+      distance = NuVecDist(&key->position, g_cameraEmitterPos, NULL);
     }
     key->cutoff_distance = distance;
     if (key->finite != 0) {
@@ -812,7 +818,7 @@ void FUN_0057e960(void) {
       emission_interval = NuFdiv(1.0f, NuFdiv((f32)effect->frequency, thin));
     }
     emission_time = emission_interval + key->emission_epoch;
-    while (emission_time < now + debris_time_increment && ++emission < 100) {
+    while (emission_time < now + g_debrisSetterF32 && ++emission < 100) {
       transitions = 0;
       while (emission_time >= key->emission_end_time &&
              key->emission_time <= emission_time && ++transitions < 100) {
@@ -912,12 +918,7 @@ extern DebCollEntry *spherecolldata;
 extern DebCollEntry *toruscolldata;
 void FUN_0055bb80(i32 index);
 extern volatile i32 g_unk00a28c74;
-extern struct debris_chunk_control_s **freechunkcontrols;
-extern i32 freechunkcontrolsptr;
 extern struct debris_chunk_control_s *debris_chunk_control_stack[2];
-extern i32 debrischunks;
-extern i32 debrischunksglass;
-extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
 void FUN_0055bb40();
 void RemoveAnyChunkControls(struct debris_particle_chunk_s *chunk);
 void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control,
@@ -1034,7 +1035,7 @@ __declspec(noinline) void DebFreeInstantly(i32 *handle) {
 
 // FUNCTION: LEGOBATMAN 0x0057f230
 i32 DebrisPreCheckCollisions(void *position, f32 radius) {
-  DebKeyView2 *key = debris_keystack;
+  DebKeyView2 *key = (DebKeyView2 *)debris_keystack;
   numspherecolldata = 0;
   numtoruscolldata = 0;
   while (key != NULL) {
@@ -1067,7 +1068,7 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
 extern i32 DebrisGlassInitialized;
 extern i32 g_unk00a28ccc;
 extern i32 g_unk0095da8c;
-extern i32 g_unk00a0f9c4;
+extern i32 freedebchkptrg;
 int NuTexUnk006e6220(int a, int b);
 int NuTexUnk006e6230(int a);
 void NuTexUnk006e6240(int a);
@@ -1087,7 +1088,7 @@ void FUN_0057f370(i32 flicker) {
     } else {
       FUN_00713aa0(1, 2, 1);
     }
-    if (g_unk00a0f9c4 > 0) {
+    if (freedebchkptrg > 0) {
       DebrisDraw(0, 2);
     }
     Unk_0067dca0(h);
@@ -1102,7 +1103,7 @@ void FUN_0057f3e0(void) {
     int h = NuTexUnk006e6230(NuTexUnk006e6220(g_unk00a28ccc, 0));
     g_unk0095da8c = h;
     FUN_00713aa0(1, 2, 1);
-    if (g_unk00a0f9c4 > 0) {
+    if (freedebchkptrg > 0) {
       DebrisDraw(0, 2);
     }
     Unk_0067dca0(h);
@@ -1138,7 +1139,6 @@ extern struct TERRAIN_SET *CurrentTerrain;
 void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 i32 NuGScnFindSpecialByName(char *name, struct NUGSCN_s *scene);
-extern i32 edanim_params_used;
 extern i32 edanim_next_param;
 i32 edbits_anim_page;
 extern RiaScene *edanim_page_scene[8];
@@ -1362,14 +1362,14 @@ void FUN_0057fa50(i32 page) {
   if (edanim_page_on[page] != 0) {
     edanim_page_on[page] = 0;
   }
-  count = g_unk00a28cec;
+  count = edanim_params_used;
   for (i = 0; i < 64; i++) {
     if (g_slots_009f7aa0[i].owner == page) {
       g_slots_009f7aa0[i].id = -1;
       count--;
     }
   }
-  g_unk00a28cec = count;
+  edanim_params_used = count;
   edanim_page_used[page] = 0;
   g_unk009f78a0[page] = -1;
   g_unk00a0f8cc[page] = 0;
@@ -1383,11 +1383,9 @@ void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 extern "C" void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping);
-extern i32 edanim_params_used;
 extern i32 edanim_next_param;
 extern void *unk_00a28d00;
 extern i32 edbits_anim_page;
-extern RiaScene *edanim_page_scene[8];
 
 // Flags and lap time of nuinstanim_s, read as one dword here.
 struct EdAnimInstView {
@@ -1413,7 +1411,7 @@ void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void NuMtxRotateZ(numtx_s *m, i32 a);
 void NuMtxRotateY(numtx_s *m, i32 a);
 extern numtx_s numtx_identity;
-extern NUVEC nuvec_zero;
+extern nuvec_s APIObjectZeroMomentumPC;
 // GLOBAL: LEGOBATMAN 0x009eaeac
 i32 edanim_sound_mode;
 // GLOBAL: LEGOBATMAN 0x00a29588
@@ -1536,8 +1534,9 @@ void edanimUpdateObjects(f32 elapsed) {
             NuMtxMul(&matrix, &orientation, &matrix);
             AddVariableShotDebrisEffectTimed3(
                 AnimParams[index].effect_ids[particle_index], &position,
-                &nuvec_zero, AnimParams[index].effect_intervals[particle_index],
-                elapsed, &matrix, &numtx_identity);
+                &APIObjectZeroMomentumPC,
+                AnimParams[index].effect_intervals[particle_index], elapsed,
+                &matrix, &numtx_identity);
           }
         } else if (AnimParams[index].effect_names[particle_index][0] != 0) {
           i8 page = g_unk009f78a0[AnimParams[index].page];
@@ -2169,7 +2168,7 @@ void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
                               i8 category);
 extern "C" i32 edpp_page_used[8];
 extern i32 edpp_instances_used;
-extern i32 EDPP_MAX_TYPES;
+extern i32 debinf_count;
 // GLOBAL: LEGOBATMAN 0x00a2954c
 i32 EdppUseMemcard;
 // GLOBAL: LEGOBATMAN 0x00a29558
@@ -2228,9 +2227,9 @@ i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
       EdppPageScenes[page_index] = scene;
 
       requested = EdFileReadInt();
-      if (requested + edpp_types_used > EDPP_MAX_TYPES) {
-        skipped = requested + edpp_types_used - EDPP_MAX_TYPES;
-        requested = EDPP_MAX_TYPES - edpp_types_used;
+      if (requested + edpp_types_used > debinf_count) {
+        skipped = requested + edpp_types_used - debinf_count;
+        requested = debinf_count - edpp_types_used;
         EdppTypesError = 300;
       }
       for (n = 0; n < requested; n++) {
@@ -2524,8 +2523,8 @@ void FUN_00581730(i32 count) {
       Unk581730Eff *e = 0;
       f32 dist = 0.0f;
       if (g_unk009e8954[edpp_ptls[i].page] != 0) {
-        dist = Unk_a28c9c_camera != 0
-                   ? NuVecDist(&edpp_ptls[i].position, Unk_a28c9c_camera, 0)
+        dist = g_cameraEmitterPos != 0
+                   ? NuVecDist(&edpp_ptls[i].position, g_cameraEmitterPos, 0)
                    : 0.0f;
         e = ((Unk581730Eff **)debtab)[edpp_ptls[i].effect_index];
       }
@@ -2604,14 +2603,12 @@ void edppPtlDestroy(i32 index) {
 }
 
 i32 g_unk009eae90;
-extern i32 g_unk00a29558;
 void DebFreeOrphansInstantly(debris_info_s *effect);
 
 struct Unk5819e0Eff {
   char pad0[0x11];
   i8 page;
 };
-extern i32 EDPP_MAX_TYPES;
 
 // FUNCTION: LEGOBATMAN 0x005819e0
 void edppStopPage(i8 page) {
@@ -2639,7 +2636,7 @@ void edppStopPage(i8 page) {
       }
     }
   }
-  for (i32 e = 1; e < EDPP_MAX_TYPES; e++) {
+  for (i32 e = 1; e < debinf_count; e++) {
     if (((Unk5819e0Eff **)debtab)[e] != 0 &&
         ((Unk5819e0Eff **)debtab)[e]->page == page) {
       for (i32 k = 0; k < g_unk00a28cb0; k++) {
@@ -2672,11 +2669,8 @@ struct PageFreeKey {
   char pad184[0x330 - 0x184];
 };
 extern "C" i32 edpp_page_used[8];
-extern i32 g_unk00a28cb4;
 extern PageFreeEff **g_pf_debtab;
 extern PageFreeLock *g_pf_lock;
-extern PageFreeKey *g_pf_keys;
-extern i32 g_unk009eaeec;
 extern i32 *g_unk00a28cac;
 
 // FUNCTION: LEGOBATMAN 0x00581b20
@@ -2695,7 +2689,7 @@ void edppClearPage(i8 page) {
       edpp_ptls[i].instance_id = -1;
     }
   }
-  for (i = 1; i < g_unk00a28cb4; i++) {
+  for (i = 1; i < debinf_count; i++) {
     if (g_pf_debtab[i] != 0 && g_pf_debtab[i]->page == page) {
       if (g_pf_lock[i].disabled != 0) {
         do {
@@ -2704,19 +2698,19 @@ void edppClearPage(i8 page) {
       }
       g_pf_lock[i].disabled = 1;
       for (k = 0; k < g_unk00a28cb0; k++) {
-        if (g_pf_keys[k].effect_index == i) {
+        if (((PageFreeKey *)debkeydata)[k].effect_index == i) {
           key = k;
           DebFreeInstantly(&key);
         }
       }
       DebFreeOrphansInstantly((debris_info_s *)g_pf_debtab[i]);
       if (g_pf_debtab[i]->slot != 0) {
-        g_unk009eaeec--;
-        g_unk00a28cac[g_unk009eaeec] = g_pf_debtab[i]->slot;
+        freeDmaDebType--;
+        g_unk00a28cac[freeDmaDebType] = g_pf_debtab[i]->slot;
         g_pf_debtab[i]->slot = 0;
       }
       g_pf_debtab[i] = 0;
-      g_unk00a29558--;
+      edpp_types_used--;
       g_pf_lock[i].disabled = 0;
     }
   }
@@ -2759,7 +2753,7 @@ void FUN_00581ca0(i32 a) {
     }
   }
   debtab[a] = 0;
-  g_unk00a29558--;
+  edpp_types_used--;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -4032,9 +4026,7 @@ struct Fse2Key {
   f32 emission_epoch;
   char pad328[0x330 - 0x328];
 };
-extern i32 debris_suspended;
 extern i32 update_debris_enabled;
-extern void *g_unk_00a28c9c;
 extern char *g_unk_00a28cc0;
 // Takes the stand-in's address so it keeps the original's stack convention.
 void *Unk_AddrUser_00558580(void) { return (void *)SetSfxBitOnByIndex; }
@@ -4073,9 +4065,9 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
     KEY(*handle).emission_epoch = KEY(*handle).pad320;
     KEY(*handle).finite = 1;
     KEY(*handle).cutoff_distance =
-        g_unk_00a28c9c == 0
+        g_cameraEmitterPos == 0
             ? 0.0f
-            : NuVecDist(position, (NUVEC *)g_unk_00a28c9c, NULL);
+            : NuVecDist(position, (NUVEC *)g_cameraEmitterPos, NULL);
     if (KEY(*handle).process_collision_sound != 0) {
       volume = 0.0f;
       if (EFF(effect)->sound_range_override == 0.0f) {
@@ -4153,7 +4145,6 @@ void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
 extern struct TERRAIN_SET *CurrentTerrain;
 
 extern i32 g_unk0095deb8, g_unk0095debc;
-extern f32 g_unk0095dec0;
 extern i32 g_unk00a28c6c, g_unk00a28c88;
 extern f32 g_unk00a28c78, g_unk00a28c7c, g_unk00a28c80, g_unk00a28c84;
 void DebrisProcessControlChunks(i32 a);
@@ -4172,7 +4163,7 @@ struct Unk5835b0Eff {
 };
 #define DT ((Unk5835b0Eff **)debtab)
 i32 g_unk00a2958c;
-extern i32 g_unk0095e060, g_unk009eaeec, EDPP_MAX_TYPES;
+extern i32 g_unk0095e060, freeDmaDebType, debinf_count;
 extern i32 *g_unk00a28cac;
 void FUN_00581ca0(i32 a);
 
@@ -4185,8 +4176,8 @@ void FUN_005835b0(void) {
         DT[i]->slot != 0) {
       f32 lim = DT[i]->kind == 4 ? g_unk00a28c7c : g_unk00a28c78;
       if (lim > DT[i]->age + 5.0) {
-        g_unk009eaeec--;
-        g_unk00a28cac[g_unk009eaeec] = DT[i]->slot;
+        freeDmaDebType--;
+        g_unk00a28cac[freeDmaDebType] = DT[i]->slot;
         DT[i]->slot = 0;
         if (DT[i]->f424 != 0) {
           FUN_00581ca0(i);
@@ -4196,7 +4187,7 @@ void FUN_005835b0(void) {
     }
     i++;
     g_unk0095e060 = i;
-    if (i >= EDPP_MAX_TYPES) {
+    if (i >= debinf_count) {
       g_unk0095e060 = 1;
     }
   }
@@ -4205,16 +4196,16 @@ void FUN_005835b0(void) {
 // FUNCTION: LEGOBATMAN 0x005836a0
 void FUN_005836a0(i32 a) {
   if (g_unk0095deb8 && g_unk0095debc && !g_unk00a28c6c) {
-    g_unk00a28c7c += g_unk0095dec0;
-    g_unk00a28c84 += g_unk0095dec0;
+    g_unk00a28c7c += g_debrisSetterF32;
+    g_unk00a28c84 += g_debrisSetterF32;
     DebrisProcessControlChunks(1);
     if (!a) {
       if (g_unk009e89a8) {
         FUN_00581730(0x10);
       }
-      g_unk00a28c78 += g_unk0095dec0;
+      g_unk00a28c78 += g_debrisSetterF32;
       g_unk00a28c88++;
-      g_unk00a28c80 += g_unk0095dec0;
+      g_unk00a28c80 += g_debrisSetterF32;
       FUN_005835b0();
       DebrisProcessTriggers();
       DebrisProcessAllocation();

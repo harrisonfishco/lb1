@@ -72,7 +72,7 @@ unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 
 // FUNCTION: LEGOBATMAN 0x005c9ae0
 void ShardSys_Init(SHARDSYS *sys) {
@@ -202,7 +202,7 @@ typedef void (*SHARDSUCKPOSFN)(GameObject_s *obj, nuvec_s *out);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern GameObject_s *g_unk00ab3980;
+extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x009605b4
@@ -240,8 +240,8 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
   f32 scale = Cheats_CheckFlags(0x80000000) ? 5.0f : 3.0f;
   i32 count = 0;
   i32 collect = Cheats_CheckFlags(0x100000000) &&
-                ((g_unk00ab3980 != NULL && g_unk00ab3980->p1144 != NULL &&
-                  (*((u8 *)g_unk00ab3980->p1144 + 0x14) & 0x80)) ||
+                ((player != NULL && player->p1144 != NULL &&
+                  (*((u8 *)player->p1144 + 0x14) & 0x80)) ||
                  (player2 != NULL && player2->p1144 != NULL &&
                   (*((u8 *)player2->p1144 + 0x14) & 0x80)));
   SHARD *list[128];
@@ -298,7 +298,7 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
         }
       }
     } else if (shard->touched) {
-      NuVecRotateZ(&offset, &g_unk0095fd20, shard->rot38);
+      NuVecRotateZ(&offset, &v010, shard->rot38);
       NuVecRotateZ(&offset, &offset, shard->rot36);
       NuVecScale(&offset, &offset, (f32)qrand() * (1.0f / 65535.0f) * 0.0333f);
       NuVecAdd(&shard->draw_position, &shard->position, &offset);
@@ -549,7 +549,7 @@ void Shard_Collect(SHARD *shard, GameObject_s *obj) {
   shard->f40 = 0.0f;
   shard->spinning = 1;
   shard->collector = obj;
-  NuVecRotateZ(&shard->velocity, &g_unk0095fd20, shard->rot38);
+  NuVecRotateZ(&shard->velocity, &v010, shard->rot38);
   NuVecRotateZ(&shard->velocity, &shard->velocity, shard->rot36);
   f32 speed = Cheats_CheckFlags(0x80000000) ? 5.0f : 3.0f;
   NuVecScale(&shard->velocity, &shard->velocity, speed);

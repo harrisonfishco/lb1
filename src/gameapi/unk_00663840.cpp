@@ -325,7 +325,7 @@ struct Unk664920Obj {
   char pad8c[0x1fc - 0x8c];
   unsigned int flags;
 };
-extern int MiniCutCam;
+extern i32 MiniCutCam;
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 struct Ent00663ec0 {
@@ -471,7 +471,7 @@ f32 g_unk00ad2278[2];
 // GLOBAL: LEGOBATMAN 0x00ad2280
 i32 g_unk00ad2280;
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern Unk663fb0Plr *g_unk00ab3980;
+extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern Unk663fb0Plr *g_unk00ab3984;
 // GLOBAL: LEGOBATMAN 0x0095f728
@@ -488,8 +488,6 @@ extern f32 g_unk00967c48;
 extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
-// GLOBAL: LEGOBATMAN 0x009c5828
-extern i32 g_unk009c5828;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 struct Unk663fb0World {
@@ -601,7 +599,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       }
       found = 1;
       inArea = 0;
-      pa = g_unk00ab3980;
+      pa = (Unk663fb0Plr *)player;
       if (pa != 0 && g_unk00ab3984 != 0) {
         g_unk00ad2280 = 1;
         other = g_unk00ab3984;
@@ -744,7 +742,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       e->owner = obj;
       return;
     }
-    if (g_unk009c5828 == 0) {
+    if (MiniCutCam == 0) {
       ((void (*)(Unk663fb0Obj *, f32, f32, const char *))FUN_00663ad0)(
           obj, 0.75f, 1.0f, "[T]");
     }

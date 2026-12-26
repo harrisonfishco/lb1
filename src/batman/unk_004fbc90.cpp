@@ -355,7 +355,8 @@ extern u16 g_unk009364c4;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
 // GLOBAL: LEGOBATMAN 0x0094176c
-extern CInfoEntry *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009ca8c0
@@ -595,12 +596,13 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
             p->f24c == -1) {
           continue;
         }
-        if ((CInfo[p->f9db].f8 & 0x8000) != 0) {
+        if ((((CInfoEntry *)CInfo)[p->f9db].f8 & 0x8000) != 0) {
           continue;
         }
       } else {
         if (p == Player[0] || p == Player[1] ||
-            (CInfo[p->f9db].f8 & 0x8000) != 0 || !(p->f54->f24[0x144] & 0x20) ||
+            (((CInfoEntry *)CInfo)[p->f9db].f8 & 0x8000) != 0 ||
+            !(p->f54->f24[0x144] & 0x20) ||
             (p->f15b0 == g_unk009364c4 && !(p->f1310 & 0x20000000))) {
           continue;
         }
@@ -1088,7 +1090,7 @@ i32 RotDiff(u16 current, u16 target);
 i32 FUN_0073c990(f64 v);
 
 // GLOBAL: LEGOBATMAN 0x00969630
-extern numtx_s g_unk00969630;
+extern numtx_s vumtx_identity;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
 // GLOBAL: LEGOBATMAN 0x009364c0
@@ -1261,7 +1263,7 @@ i32 FUN_004fdfa0(i16 *id) {
 
 // FUNCTION: LEGOBATMAN 0x004fe0b0
 static __declspec(noinline) void Unk_004fe0b0(f32 *dst) {
-  NuMtxCopyInline(dst, (f32 *)&g_unk00969630);
+  NuMtxCopyInline(dst, (f32 *)&vumtx_identity);
 }
 
 // Keeps Unk_004fe0b0 alive and static until its caller is in this file.
@@ -1295,7 +1297,8 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
   } else {
     obj->packet->flags &= ~2;
   }
-  if (fire != 0 && (obj->f9db == -1 || (CInfo[obj->f9db].f8 & 0x20) != 0) &&
+  if (fire != 0 &&
+      (obj->f9db == -1 || (((CInfoEntry *)CInfo)[obj->f9db].f8 & 0x20) != 0) &&
       obj->cooldown <= 0.0f && obj->dead == 0 &&
       (obj->packet->flags & 2) == 0 && obj->packet->pickup_timer >= (f64)0.4f &&
       (obj->player_index == -1 || (obj->flags1fc & 0x80) != 0) &&
@@ -1510,22 +1513,22 @@ void Unk_004fecd0(Unk004fecd0Obj *obj) {
                     (f64)NuSinApprox((i32)(obj->packet->pickup_timer /
                                            (f64)0.4f * 16384.0)));
     }
-    matrix.m00 = g_unk00969630.m00;
-    matrix.m01 = g_unk00969630.m01;
-    matrix.m02 = g_unk00969630.m02;
-    matrix.m03 = g_unk00969630.m03;
-    matrix.m10 = g_unk00969630.m10;
-    matrix.m11 = g_unk00969630.m11;
-    matrix.m12 = g_unk00969630.m12;
-    matrix.m13 = g_unk00969630.m13;
-    matrix.m20 = g_unk00969630.m20;
-    matrix.m21 = g_unk00969630.m21;
-    matrix.m22 = g_unk00969630.m22;
-    matrix.m23 = g_unk00969630.m23;
-    matrix.m30 = g_unk00969630.m30;
-    matrix.m31 = g_unk00969630.m31;
-    matrix.m32 = g_unk00969630.m32;
-    matrix.m33 = g_unk00969630.m33;
+    matrix.m00 = vumtx_identity.m00;
+    matrix.m01 = vumtx_identity.m01;
+    matrix.m02 = vumtx_identity.m02;
+    matrix.m03 = vumtx_identity.m03;
+    matrix.m10 = vumtx_identity.m10;
+    matrix.m11 = vumtx_identity.m11;
+    matrix.m12 = vumtx_identity.m12;
+    matrix.m13 = vumtx_identity.m13;
+    matrix.m20 = vumtx_identity.m20;
+    matrix.m21 = vumtx_identity.m21;
+    matrix.m22 = vumtx_identity.m22;
+    matrix.m23 = vumtx_identity.m23;
+    matrix.m30 = vumtx_identity.m30;
+    matrix.m31 = vumtx_identity.m31;
+    matrix.m32 = vumtx_identity.m32;
+    matrix.m33 = vumtx_identity.m33;
     NuMtxPreRotateX(&matrix, 0x4000 - pitch);
     NuMtxRotateYInline(&matrix.m00, obj->f246);
     NuMtxTranslate(&matrix, (nuvec_s *)&obj->packet->pickup_positions[index]);

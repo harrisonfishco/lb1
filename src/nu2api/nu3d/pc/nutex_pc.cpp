@@ -872,7 +872,7 @@ struct Unk6e5270View {
   char pad0[0x30];
   i32 value;
 };
-extern i32 g_unk00adf68c;
+extern i32 g_unkadf68c;
 
 extern void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a,
                          i32 b, i32 c);
@@ -919,14 +919,14 @@ void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width, i32 height,
 // FUNCTION: LEGOBATMAN 0x006e5270
 void SetUnk6e5270Value(Unk6e5270View *p) {
   if (p != NULL) {
-    p->value = g_unk00adf68c;
+    p->value = g_unkadf68c;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006e5290
 void SetUnk6e5290Value(Unk6e5270View *p) {
   if (p != NULL) {
-    *(i32 *)((char *)p + 0x34) = g_unk00adf68c;
+    *(i32 *)((char *)p + 0x34) = g_unkadf68c;
   }
 }
 
@@ -955,11 +955,11 @@ void PCGraphicsEffectSetTexture(PCEffectTexView *texture, PCTexEffect *effect,
   effect->vt->SetTexture(effect, parameter, texture->resource);
 }
 
-extern i32 dat_00b10a48;
+extern i32 g_unkb10a48;
 extern i32 dat_00b10a4c;
 extern i32 dat_00b10a50;
 extern i32 dat_00b10a54;
-extern i32 dat_00b10a58;
+extern i32 g_unkb10a58;
 extern i32 dat_00b10a5c;
 extern i32 dat_00b10a60;
 extern i32 dat_00b10a64;
@@ -1062,10 +1062,10 @@ static __declspec(noinline) void FUN_006e54a0(i32 *value) { value[1]--; }
 void Unk_InlineUser_006e54a0(i32 *value) { FUN_006e54a0(value); }
 
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 // FUNCTION: LEGOBATMAN 0x006e54b0
-i32 Unk_006e54b0(void) { return g_unk009d10c4; }
+i32 Unk_006e54b0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
 // FUNCTION: LEGOBATMAN 0x006e54c0
 static __declspec(noinline) void FUN_006e54c0(i32 value) {
@@ -1111,11 +1111,11 @@ u8 *Unk_006e5510(void) { return g_unk00b10a78; }
 
 // FUNCTION: LEGOBATMAN 0x006e5520
 static void FUN_006e5520(i32 *s) {
-  dat_00b10a48 = s[0];
+  g_unkb10a48 = s[0];
   dat_00b10a4c = s[1];
   dat_00b10a50 = s[2];
   dat_00b10a54 = s[3];
-  dat_00b10a58 = s[4];
+  g_unkb10a58 = s[4];
   dat_00b10a5c = s[5];
   dat_00b10a60 = s[6];
   dat_00b10a64 = s[7];
@@ -1133,7 +1133,7 @@ extern i32 dat_00b10a28;
 extern i32 dat_00b10a2c;
 extern i32 dat_00b10a30;
 extern i32 dat_00b10a34;
-extern i32 dat_00b10a38;
+extern i32 g_unkb10a38;
 extern i32 dat_00b10a3c;
 extern i32 dat_00b10a40;
 extern i32 dat_00b10a44;
@@ -1148,7 +1148,7 @@ static void FUN_006e5590(i32 *s) {
   dat_00b10a2c = s[5];
   dat_00b10a30 = s[6];
   dat_00b10a34 = s[7];
-  dat_00b10a38 = s[8];
+  g_unkb10a38 = s[8];
   dat_00b10a3c = s[9];
   dat_00b10a40 = s[10];
   dat_00b10a44 = s[11];
@@ -1246,7 +1246,7 @@ NuTexMat16 *Unk_006e5700(void) { return &g_unk00b08080; }
 u32 *Unk_006e5710(void) { return &g_unk0299659c; }
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern i32 g_rndr_9a1a7c;
+extern i32 g_unk009a1a7c;
 
 // GLOBAL: LEGOBATMAN 0x00b109c0
 extern u8 g_unk00b109c0[];
@@ -1430,7 +1430,7 @@ i32 Unk_006e5b10(void) { return g_unk029dcbf4; }
 
 // FUNCTION: LEGOBATMAN 0x006e5b20
 static void SetDepthMode(i32 mode) {
-  g_rndr_9a1a7c = mode;
+  g_unk009a1a7c = mode;
   switch (mode) {
   case 0:
     PCDeviceSetRenderState(7, 1);
@@ -1458,13 +1458,13 @@ static void SetDepthMode(i32 mode) {
 void Unk_InlineUser_006e5b20(u32 attribs) { SetDepthMode((attribs >> 14) & 3); }
 
 // GLOBAL: LEGOBATMAN 0x0094e324
-extern u8 g_unk0094e324;
+extern u8 PCDeviceStateCacheEnabled;
 // GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 
 // FUNCTION: LEGOBATMAN 0x006e5bb0
 static void FUN_006e5bb0(i32 mode, u32 arg) {
-  if (g_unk0094e324 != 0 && g_unk009d6b64 == mode && mode != 10) {
+  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6b64 == mode && mode != 10) {
     return;
   }
   PCDeviceSetRenderState(0xce, 0);
@@ -2464,7 +2464,6 @@ extern struct {
   void *p;
   i32 v;
 } g_unk00b09808[16];
-extern char g_unk00b10a18[];
 extern u8 g_unk02993f74;
 extern char g_unk012449d0[];
 
@@ -2628,7 +2627,7 @@ void Unk_InlineUser_VecWrap_006e4250(f32 *v) {
   NuVecMtxTransformInline(v, v + 4, v + 8);
 }
 
-extern i32 PCDeviceSamplerInvalidation[16][2];
+extern i32 PCDeviceSamplerInvalidation[][2];
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 
@@ -2897,15 +2896,10 @@ i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
     }
 #endif
 
-// GLOBAL: LEGOBATMAN 0x00b1ba78
-extern i32 g_unk00b1ba78;
-// GLOBAL: LEGOBATMAN 0x029d1070
-extern i32 g_unk029d1070;
-
 // FUNCTION: LEGOBATMAN 0x006e7880
 void Unk_006e7880(void) {
-  g_unk00b1ba78 = 0;
-  g_unk029d1070 = 0;
+  NuQFntScanY = 0;
+  NuQFntScanX = 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

@@ -370,7 +370,7 @@ struct Unk64a070World {
   i32 count;
 };
 extern i32 HIGHGAMEOBJECT;
-extern Unk64a070Obj *g_unk00ab364c;
+extern GameObject_s *Obj;
 
 // FUNCTION: LEGOBATMAN 0x0064a070
 void TightRopes_LateUpdate(Unk64a070World *w, void *unused0, f32 unused1) {
@@ -380,7 +380,7 @@ void TightRopes_LateUpdate(Unk64a070World *w, void *unused0, f32 unused1) {
   for (i32 i = 0; i < w->count; i++, rope++) {
     rope->users = 0;
     if (rope->active) {
-      Unk64a070Obj *o = g_unk00ab364c;
+      Unk64a070Obj *o = (Unk64a070Obj *)Obj;
       for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
         if ((o->f1fc & 1) && (o->f1fc & 0x1000) && o->b257 == 0 &&
             o->b9db != -1 &&
@@ -468,7 +468,7 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
       continue;
     i32 n = 0;
     if (g_unk009604ec != -1) {
-      Unk64a070Obj *o = g_unk00ab364c;
+      Unk64a070Obj *o = (Unk64a070Obj *)Obj;
       for (idx = 0; idx < HIGHGAMEOBJECT; idx++, o++) {
         if ((o->f1fc & 1) && (o->f1fc & 0x1000) &&
             (o->b9db == g_unk009604ec ||
@@ -906,9 +906,9 @@ i32 RotDiff(u16 current, u16 target);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void Hint_SetComplete(i32 id);
 extern i16 g_unk00961a7c, g_unk00961a80, g_unk00961ad4, g_unk00961b1c;
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 extern i32 g_unk00960dac;
-extern nuvec_s g_unk00ab056c;
+extern nuvec_s v000;
 extern i32 g_unk009604ec, g_unk009604f0;
 
 struct Flags9e4_64b1f0 {
@@ -965,7 +965,7 @@ static i32 FUN_0064b1f0(char *o, void *world, i32 check) {
     f32 square =
         current->dir.x * current->dir.x + current->dir.z * current->dir.z;
     i32 slope = NuAtan2D((*(TIGHTROPE **)(o + 0x9bc))->dir.y, NuFsqrt(square));
-    NuVecRotateX(&pos, &g_unk0095fd20, -slope);
+    NuVecRotateX(&pos, &v010, -slope);
     current = *(TIGHTROPE **)(o + 0x9bc);
     NuVecRotateY(&pos, &pos, current->angle);
     FindAnglesZX(&pos, (u16 *)(o + 0x9c8), (u16 *)(o + 0x9cc));
@@ -979,7 +979,7 @@ static i32 FUN_0064b1f0(char *o, void *world, i32 check) {
                    *(u16 *)(o + 0x9c8));
       NuVecSub((nuvec_s *)(o + 0x964), &pos, (nuvec_s *)(o + 0x964));
     } else {
-      *(nuvec_s *)(o + 0x964) = g_unk00ab056c;
+      *(nuvec_s *)(o + 0x964) = v000;
     }
     rope->users++;
     if (g_unk00960dac != -1 && (*(u8 *)(o + 0x1fc) & 0x80))
@@ -1043,14 +1043,10 @@ extern i16 g_unk00961a80;
 extern i16 g_unk00961ad4;
 // GLOBAL: LEGOBATMAN 0x00961b1c
 extern i16 g_unk00961b1c;
-// GLOBAL: LEGOBATMAN 0x0095fd20
-extern nuvec_s g_unk0095fd20;
 // GLOBAL: LEGOBATMAN 0x00960dac
 extern i32 g_unk00960dac;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00ab056c
-extern nuvec_s g_unk00ab056c;
 // GLOBAL: LEGOBATMAN 0x00ab08a4
 extern i32 (*g_unk00ab08a4)(char *);
 // GLOBAL: LEGOBATMAN 0x00ab08a8

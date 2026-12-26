@@ -49,7 +49,7 @@ extern f32 g_unk0099dad4;
 // GLOBAL: LEGOBATMAN 0x0099dad8
 extern i32 g_unk0099dad8;
 // GLOBAL: LEGOBATMAN 0x0099da20
-extern f32 g_unk0099da20;
+extern f32 PCShaderWaterThetaStep;
 // GLOBAL: LEGOBATMAN 0x00ad4240
 Unk0069cb00Material *g_unk00ad4240;
 
@@ -63,7 +63,8 @@ void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
   // GLOBAL: LEGOBATMAN 0x00ad4040
   static Unk0069cb00Water table[32];
   if (g_unk0099dad8 != nuapi.frame_count)
-    g_unk0099dad4 = material->transform_scale * g_unk0099da20 + g_unk0099dad4;
+    g_unk0099dad4 =
+        material->transform_scale * PCShaderWaterThetaStep + g_unk0099dad4;
   if (g_unk00ad4240 != material || g_unk0099dad8 != nuapi.frame_count) {
     NUMTX inverse;
     NuMtxInvR(&inverse, &CameraMtx.mtx);

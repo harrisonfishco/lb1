@@ -382,7 +382,8 @@ struct Unk0062c240Player {
   f32 f1544;
 };
 extern i32 g_unk009604c8;
-extern Unk0062c240Player *Player[];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x0062c240
 Unk0062c240Target *FUN_0062c240(Unk0062c240Obj *o) {
@@ -393,7 +394,7 @@ Unk0062c240Target *FUN_0062c240(Unk0062c240Obj *o) {
       if (b != -1) {
         i32 n = g_unk00ab3988;
         for (i32 i = 0; i < n; i++) {
-          Unk0062c240Player *p = Player[i];
+          Unk0062c240Player *p = (Unk0062c240Player *)Player[i];
           if (p != 0 && (p->flags & 1) && (p->flags & 0x1000) && p->b257 == 0 &&
               !(p->f1544 > 0.0f) && p->b9db == b && p->p9bc == r) {
             r = 0;
@@ -800,15 +801,15 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
 void FUN_005f25e0(void *msg);
 void FUN_005d4220(void *msg);
 extern char g_unk00859b84[];
-extern f32 g_unk00a97d70;
-extern f32 g_unk00964bc4;
-extern f32 g_unk00964bc8;
-extern i32 g_unk009c5828;
+extern f32 FadeSysFade;
+extern f32 ForceGlowTime;
+extern f32 ForceGlowHoldDuration;
+extern i32 MiniCutCam;
 extern char *g_unk00ab3960[];
 extern ADDGAMEMSG AddGameMsg_Default;
 extern Unk62c8e0Rgb g_unk00960694[];
 extern f32 g_unk00960c94;
-extern f32 g_unk009652cc;
+extern f32 AreaPickupScale;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern char *g_unk00a95800;
@@ -826,7 +827,7 @@ void FUN_0062c8e0(char *arg) {
   f32 prev;
   i32 cur;
   char *pos;
-  if (o->f257 != 0 || g_unk00a97d70 != 0.0f) {
+  if (o->f257 != 0 || FadeSysFade != 0.0f) {
     o->fb6c = 0.0f;
     o->fb70 = 0.0f;
     o->fb64 = 0;
@@ -848,10 +849,10 @@ void FUN_0062c8e0(char *arg) {
   }
   cur = o->fb64;
   if (cur != 0 && cur == o->fb68) {
-    t = g_unk00964bc4;
-  } else if (o->fb6c == g_unk00964bc4 && o->fb7c > 0.0f) {
+    t = ForceGlowTime;
+  } else if (o->fb6c == ForceGlowTime && o->fb7c > 0.0f) {
     o->fb7c = o->fb7c - FRAMETIME;
-    t = g_unk00964bc4;
+    t = ForceGlowTime;
   } else {
     t = 0.0f;
   }
@@ -873,8 +874,8 @@ void FUN_0062c8e0(char *arg) {
         o->fb6c = o->fb70;
       }
     }
-    if (o->fb6c == g_unk00964bc4 && prev != g_unk00964bc4) {
-      o->fb7c = g_unk00964bc8;
+    if (o->fb6c == ForceGlowTime && prev != ForceGlowTime) {
+      o->fb7c = ForceGlowHoldDuration;
     }
   }
   if (o->fb6c > 0.0f && cur == 0) {
@@ -883,7 +884,7 @@ void FUN_0062c8e0(char *arg) {
   if (!(o->f1fc & 0x80)) {
     return;
   }
-  if (o->fb6c > 0.0f && o->fb64 != 0 && g_unk009c5828 == 0 &&
+  if (o->fb6c > 0.0f && o->fb64 != 0 && MiniCutCam == 0 &&
       (g_unk00964bd4[o->fb82].v[1] & 0x13) && (pos = FUN_0062c5e0(arg)) != 0) {
     i32 f = g_unk00964bd4[o->fb82].v[1];
     if (f & 1) {
@@ -908,7 +909,7 @@ void FUN_0062c8e0(char *arg) {
                                      2.0f * 65536.0)) *
                                48.0 +
                            80.0) *
-                 (o->fb6c / g_unk00964bc4));
+                 (o->fb6c / ForceGlowTime));
       }
     } else if (f & 2) {
       if (o->f1fc & 0x80) {
@@ -933,7 +934,7 @@ void FUN_0062c8e0(char *arg) {
                                       2.0f * 65536.0)) *
                                  48.0 +
                              80.0) *
-                   (o->fb6c / g_unk00964bc4));
+                   (o->fb6c / ForceGlowTime));
           AddGameMsg(&msg);
         }
       }
@@ -944,7 +945,7 @@ void FUN_0062c8e0(char *arg) {
               g_unk00859b84, (nuvec_s *)pos,
               (((Unk62c8e0World *)WORLD)->cam != 0
                    ? ((Unk62c8e0World *)WORLD)->cam->fb8
-                   : g_unk009652cc) *
+                   : AreaPickupScale) *
                   g_unk00960c94,
               0, 0.0f, 0xff, 0xbf, 0, 0x10c7, 0.0f);
           if (m != 0) {
@@ -956,7 +957,7 @@ void FUN_0062c8e0(char *arg) {
             m->fF4 = g_unk00960694[o->f24c].r;
             m->fF5 = g_unk00960694[o->f24c].g;
             m->fF6 = g_unk00960694[o->f24c].b;
-            m->fF7 = (u8)(o->fb6c / g_unk00964bc4 * 128.0);
+            m->fF7 = (u8)(o->fb6c / ForceGlowTime * 128.0);
           }
         }
       }

@@ -506,7 +506,7 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
 void RndrStateSetReflection(i32 reflection);
 
 // GLOBAL: LEGOBATMAN 0x029f3f20
-extern i32 g_nuRndrUnk029f3f20;
+extern i32 g_unk029f3f20;
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 typedef struct PC_TEXTURE_ANIM_ENV { // size 0xec
@@ -735,11 +735,12 @@ struct TexAnmList712620 {
   TexAnmList712620 *next;
 };
 
-extern TexAnmList712620 *g_texanm_list_029f3f4c;
+struct PC_TEXTURE_ANIM_LIST;
+extern PC_TEXTURE_ANIM_LIST *ntal_first;
 
 // FUNCTION: LEGOBATMAN 0x00712620
 void TexAnmResetByID_712620(i32 id, TexAnmObj712620 *skip) {
-  for (TexAnmList712620 *l = g_texanm_list_029f3f4c; l; l = l->next) {
+  for (TexAnmList712620 *l = (TexAnmList712620 *)ntal_first; l; l = l->next) {
     for (TexAnmNode712620 *n = l->head; n; n = n->next) {
       TexAnmObj712620 *o = n->obj;
       if (o && o != skip) {
@@ -1022,15 +1023,13 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
 
 i32 nutexanm_critical_section = -1;
 
-extern u16 g_unk009a6dd8;
-
 struct NuTexAnmNode {
   i32 key;
   NuTexAnmNode *next;
   NuTexAnmNode *prev;
 };
 // GLOBAL: LEGOBATMAN 0x029f3f4c
-extern NuTexAnmNode *g_nta_list;
+struct PC_TEXTURE_ANIM_LIST;
 // GLOBAL: LEGOBATMAN 0x029f3f50
 extern NuTexAnmNode *g_nta_free;
 
@@ -1049,20 +1048,20 @@ void NuTexAnimAddList(void *animation) {
       NuTexAnimWarning("Ran out of texture anim slots!");
     }
     g_nta_free = g_nta_free->next;
-    node->next = g_nta_list;
+    node->next = (NuTexAnmNode *)ntal_first;
     node->prev = NULL;
     node->key = (i32)animation;
     if (node->next != NULL) {
       node->next->prev = node;
     }
-    g_nta_list = node;
+    ntal_first = (PC_TEXTURE_ANIM_LIST *)(node);
   }
   NuThreadCriticalSectionEnd(nutexanm_critical_section);
 }
 // FUNCTION: LEGOBATMAN 0x00712d80
 void FUN_00712d80(i32 key) {
   NuThreadCriticalSectionBegin(nutexanm_critical_section);
-  NuTexAnmNode *n = g_nta_list;
+  NuTexAnmNode *n = (NuTexAnmNode *)ntal_first;
   while (n != 0) {
     if (n->key == key) {
       if (n->next != 0) {
@@ -1071,7 +1070,7 @@ void FUN_00712d80(i32 key) {
       if (n->prev != 0) {
         n->prev->next = n->next;
       } else {
-        g_nta_list = n->next;
+        ntal_first = (PC_TEXTURE_ANIM_LIST *)(n->next);
       }
       n->next = g_nta_free;
       g_nta_free = n;
@@ -1084,7 +1083,7 @@ void FUN_00712d80(i32 key) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00712e00
-void SetUnk009a6dd8(u16 v) { g_unk009a6dd8 = v; }
+void SetUnk009a6dd8(u16 v) { script_mask = v; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00712e10
@@ -1829,7 +1828,7 @@ i32 g_nuRndrUnk029f3f90;
 // FUNCTION: LEGOBATMAN 0x00713e40
 extern "C" void NuRndrStartReflectionRender(i32 value) {
   g_nuRndrUnk029f3f90 = value;
-  g_nuRndrUnk029f3f20 = 1;
+  g_unk029f3f20 = 1;
   RndrStateSetReflection(1);
 }
 
@@ -1837,7 +1836,7 @@ extern "C" void NuRndrStartReflectionRender(i32 value) {
 // from saga nu2api/nu3d/nurndr_plain.cpp
 // FUNCTION: LEGOBATMAN 0x00713e60
 extern "C" void NuRndrEndReflectionRender(void) {
-  g_nuRndrUnk029f3f20 = 0;
+  g_unk029f3f20 = 0;
   RndrStateSetReflection(0);
 }
 
@@ -2298,7 +2297,7 @@ void Unk_SetPostBlock(void *unused, Unk714980Block *src) {
   }
 }
 
-extern i32 g_unk029f3f9c;
+extern i32 NuRndrDoingScreenGrab;
 
 // FUNCTION: LEGOBATMAN 0x007149e0
 void Unk_007149e0(Unk714a70Block *src) {
@@ -2307,7 +2306,7 @@ void Unk_007149e0(Unk714a70Block *src) {
       g_unk029f2bdc.f8 == 0.0f) {
     g_unk029f2bdc.enabled = 0;
   }
-  if (g_unk029f3f9c != 0) {
+  if (NuRndrDoingScreenGrab != 0) {
     g_unk029f2bdc.enabled = 0;
   }
 }
@@ -2323,7 +2322,7 @@ void Unk_SetFogParams(f32 a, f32 b, f32 c) {
   if (a == 0.0f || b == 0.0f) {
     g_unk029f2bdc.enabled = 0;
   }
-  if (g_unk029f3f9c != 0) {
+  if (NuRndrDoingScreenGrab != 0) {
     g_unk029f2bdc.enabled = 0;
   }
 }
@@ -2394,7 +2393,7 @@ extern "C" void NuAccumulationMotionBlurParams(i32 frames, f32 blend,
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f5c
-extern i32 g_unk029f3f5c;
+extern i32 motionBlurAccumActiveThisFrame;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714c90
@@ -2406,7 +2405,7 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode,
   currentScene.accumulation_frames = frames;
   currentScene.accumulation_mode = mode;
   currentScene.accumulation_speed_enabled = speed_enabled;
-  g_unk029f3f5c = 1;
+  motionBlurAccumActiveThisFrame = 1;
 }
 
 extern int g_shadowMethod;

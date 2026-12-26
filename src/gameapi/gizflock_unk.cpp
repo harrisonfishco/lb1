@@ -801,7 +801,7 @@ nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
 i32 edSpline_GetNumSplines(char *p);
 i32 edSpline_GetSplineType(char *p, i32 i);
 i16 *edSpline_GetSplinePtr(char *p, i32 i);
-extern i32 g_unk00ad1fd0;
+extern i32 dat_00ad1fd0;
 
 // FUNCTION: LEGOBATMAN 0x00666610
 void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
@@ -812,7 +812,7 @@ void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
       u32 n = edSpline_GetNumSplines(p);
       f32 *acc = *(f32 **)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType(p, i) == g_unk00ad1fd0) {
+        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0) {
           i16 *e = edSpline_GetSplinePtr(p, i);
           *acc++ = 0.0f;
           if (e[0] > 1) {
@@ -845,7 +845,7 @@ void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
       u32 n = edSpline_GetNumSplines(p);
       i32 acc = *(i32 *)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType(p, i) == g_unk00ad1fd0) {
+        if (edSpline_GetSplineType(p, i) == dat_00ad1fd0) {
           i16 *e = edSpline_GetSplinePtr(p, i);
           if ((i16 *)q[0] == e) {
             q[1] = acc;
@@ -1252,8 +1252,6 @@ i16 *edSpline_GetSplinePtr(WORLDINFO_s *world, i32 index);
 void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 void GizFlock_CalcSplineLengths(WORLDINFO_s *world);
 void GizFlockSpline_SetLengthPtr(WORLDINFO_s *world, void **p);
-// GLOBAL: LEGOBATMAN 0x00ad1fd0
-extern i32 g_unk00ad1fd0;
 // GLOBAL: LEGOBATMAN 0x00ad68fc
 extern i32 (*g_unk00ad68fc)(i32 id);
 // GLOBAL: LEGOBATMAN 0x00ad6904
@@ -1701,9 +1699,9 @@ Boid0066b400 g_unk00ad2288[32];
 // GLOBAL: LEGOBATMAN 0x00ad2588
 static i32 g_unk00ad2588;
 // GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 g_unk00ab3648;
+extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern char *g_unk00ab364c;
+extern GameObject_s *Obj;
 void FUN_006696e0(void *a, void *flock);
 void FUN_00667c60(void *a, void *flock);
 #define GFO(p, T, o) (*(T *)((char *)(p) + (o)))
@@ -1720,8 +1718,8 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
       continue;
     if ((*fl & 0xc) == 0) {
       if ((*fl & 0x10) != 0) {
-        for (i32 i = 0; i < g_unk00ab3648; i++) {
-          GameObject_s *obj = (GameObject_s *)g_unk00ab364c + i;
+        for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
+          GameObject_s *obj = (GameObject_s *)((char *)Obj) + i;
           if ((obj->flags1fc & 0x1000) == 0 || obj->b257 != 0)
             continue;
           u8 mask = flock->b191;
@@ -1751,8 +1749,8 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
       g_unk00ad2588 = 0;
       if ((flock->flags_lo & 0x200) != 0) {
         Boid0066b400 *b = g_unk00ad2288;
-        for (i32 i = 0; i < g_unk00ab3648; i++) {
-          GameObject_s *obj = (GameObject_s *)g_unk00ab364c + i;
+        for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
+          GameObject_s *obj = (GameObject_s *)((char *)Obj) + i;
           if ((obj->flags1fc & 1) != 0 && (obj->flags1fc & 0x1000) != 0 &&
               obj->b257 == 0) {
             b->kind = 0;
@@ -3293,7 +3291,7 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
     count = edSpline_GetNumSplines(world);
     total = 0;
     for (i = 0; i < count; i++) {
-      if (edSpline_GetSplineType(world, i) == g_unk00ad1fd0)
+      if (edSpline_GetSplineType(world, i) == dat_00ad1fd0)
         total += *edSpline_GetSplinePtr(world, i);
     }
     if (total > 0) {

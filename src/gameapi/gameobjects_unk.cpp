@@ -67,7 +67,7 @@ extern i32 g_unk00acb6c0;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00ab0950
-extern i32 g_unk00ab0950;
+extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern RememberCharData_s *CDataList;
 // GLOBAL: LEGOBATMAN 0x00acb82c
@@ -103,7 +103,7 @@ void SetPlayerIDs(i32 id0, i32 id1) {
 
 // FUNCTION: LEGOBATMAN 0x005c1730
 void RememberPlayerIDs(i32 a, i32 b, i32 c) {
-  if (g_unk00acb6c0 != 0 || VehicleArea != 0 || g_unk00ab0950 != 0) {
+  if (g_unk00acb6c0 != 0 || VehicleArea != 0 || GAMEDEMO != 0) {
     return;
   }
   if (a == 0) {

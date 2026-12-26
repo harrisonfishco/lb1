@@ -23,12 +23,14 @@ struct Unk0058f4b0Set {
 
 extern RTL_LIGHT *g_Unk00a37420;
 
+struct ChainOwnerB;
 extern ChainOwnerB *g_unk02a125cc;
 extern char Placeable_CurrentLedFile;
 extern f32 g_unk0095e228;
 struct Unk58f350IV3 {
   i32 a, b, c;
 };
+// GLOBAL: LEGOBATMAN 0x00ad3b60
 extern Unk58f350IV3 nuvec_zero;
 extern Unk58f350IV3 g_unk00969610;
 extern i32 g_unk00a37464;

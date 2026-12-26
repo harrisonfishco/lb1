@@ -167,7 +167,8 @@ struct Unk005cfd70Info {
   char pad0[8];
   u64 flags;
 };
-extern Unk005cfd70Info *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 struct Unk005cfd70Res {
   char pad0[0xc];
   i32 *list;
@@ -461,7 +462,7 @@ void FUN_005cfc30(Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end) {
 i32 ObjLandReady(GameObject_s *obj_) {
   char *obj = (char *)obj_;
   i32 id = *(i8 *)(obj + 0x9db);
-  if ((CInfo[id].flags & 0x1004) != 0) {
+  if ((((Unk005cfd70Info *)CInfo)[id].flags & 0x1004) != 0) {
     if (g_unk00960520 == -1 || id != g_unk00960520 ||
         *(u8 *)(obj + 0x9d9) >= 1) {
       if (g_unk009604a4 == -1 || id != g_unk009604a4) {
@@ -474,7 +475,8 @@ i32 ObjLandReady(GameObject_s *obj_) {
 
 // FUNCTION: LEGOBATMAN 0x005cfd70
 i32 Unk005cfd70(char *obj) {
-  if ((CInfo[*(i8 *)(obj + 0x9db)].flags & 8) != 0 && g_unk009618d0 != -1) {
+  if ((((Unk005cfd70Info *)CInfo)[*(i8 *)(obj + 0x9db)].flags & 8) != 0 &&
+      g_unk009618d0 != -1) {
     char *p = *(char **)(obj + 0x50);
     i32 *list = *(i32 **)(p + 0xc);
     if (list[g_unk009618d0] != 0) {
@@ -1795,7 +1797,8 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
               ((object->flags_140c & 0x1000) != 0 && flip_kind != 0)) &&
              (object->ground_flags != 0 ||
               object->ground_contact_grace_timer > 0.0f) &&
-             ((CInfo[object->character_context].flags & 0x1000) != 0 ||
+             ((((Unk005cfd70Info *)CInfo)[object->character_context].flags &
+               0x1000) != 0 ||
               (LEGOCONTEXT_TECHNO != -1 &&
                object->character_context == LEGOCONTEXT_TECHNO &&
                Unk5a6520_TestBits((Unk5a6520Obj *)object->big_jump_destination,

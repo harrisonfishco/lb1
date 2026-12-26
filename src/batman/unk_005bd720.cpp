@@ -59,7 +59,8 @@ extern TIMER PauseTimer;
 // GLOBAL: LEGOBATMAN 0x00a96008
 extern f32 DoubleScoreTime;
 // GLOBAL: LEGOBATMAN 0x00a9600c
-extern TIMER JoinInTimer;
+struct TIMER_s;
+extern TIMER_s JoinInTimer;
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 // GLOBAL: LEGOBATMAN 0x00ab3960
@@ -212,7 +213,7 @@ extern TIMER SuperStoryTimer;
 // GLOBAL: LEGOBATMAN 0x00ab0858
 extern i32 SuperStoryScore;
 // GLOBAL: LEGOBATMAN 0x00ab0884
-extern i32 g_unk00ab0884;
+extern i32 NextArea_FreePlay;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 
@@ -222,7 +223,7 @@ void InitSuperStory(i32 episode) {
   SuperStoryEpisode = episode;
   ResetTimer(&SuperStoryTimer, 0.0f);
   SuperStoryScore = 0;
-  g_unk00ab0884 = 0;
+  NextArea_FreePlay = 0;
   FreePlay = 0;
   Cheats_TurnOff(0);
 }

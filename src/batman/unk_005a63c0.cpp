@@ -466,7 +466,7 @@ struct Unk5a7210Obj {
   char pad141c[0x1648 - 0x141c];
 };
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern Unk5a7210Obj *g_unk00ab364c;
+extern GameObject_s *Obj;
 
 // FUNCTION: LEGOBATMAN 0x005a7210
 void Technos_EarlyUpdate(Unk5a7010World *world) {
@@ -479,10 +479,10 @@ void Technos_EarlyUpdate(Unk5a7010World *world) {
       t->f74 = 0.0f;
       t->p70 = 0;
     }
-    Unk5a7210Obj *o = g_unk00ab364c;
+    Unk5a7210Obj *o = (Unk5a7210Obj *)Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++, o++)
       o->flags1418 &= ~0x2000000;
-    o = g_unk00ab364c;
+    o = (Unk5a7210Obj *)Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++, o++) {
       if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && !o->b257 &&
           o->context == LEGOCONTEXT_TECHNO) {

@@ -71,7 +71,7 @@ struct AiMaskOwner {
   char pad0[0x21c];
   AiMaskList *list;
 };
-extern u32 g_aiMask;
+extern u32 LEGO_AIPATHCNX_BLOCKAGE;
 
 struct AiAlertObj;
 
@@ -716,7 +716,7 @@ struct Ai445230Obj {
   u8 pad1578[0x1648 - 0x1578];
 };
 extern struct Unk449f70Obj *g_unk00ab364c;
-extern i32 g_unk00ab3648;
+extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Player[8];
 extern i32 FreePlay;
 extern i32 g_unk00936e34;
@@ -758,7 +758,7 @@ void FUN_00445230(i32 check_hostility) {
   Ai445230Obj **baddie_cursor = baddies;
   Ai445230Obj **party_cursor = party;
   Ai445230Obj *object = (Ai445230Obj *)g_unk00ab364c;
-  i32 count = g_unk00ab3648;
+  i32 count = HIGHGAMEOBJECT;
   i32 i;
   i32 j;
   for (i = 0; i < count; ++i, ++object) {
@@ -793,7 +793,7 @@ void FUN_00445230(i32 check_hostility) {
     }
   }
   object = (Ai445230Obj *)g_unk00ab364c;
-  for (i = 0; i < g_unk00ab3648; ++i, ++object) {
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
         object->dead != 0) {
       continue;
@@ -1377,13 +1377,13 @@ void AiApplyMask(AiMaskOwner *owner) {
     for (i32 j = 0; j < g->count; j++) {
       AiMaskEntry *e = &g->entries[j];
       e->cur0 = e->src0;
-      if (g_aiMask != 0) {
-        e->cur0 = ~g_aiMask & e->src0;
+      if (LEGO_AIPATHCNX_BLOCKAGE != 0) {
+        e->cur0 = ~LEGO_AIPATHCNX_BLOCKAGE & e->src0;
       }
       u32 v = e->src1;
       e->cur1 = v;
-      if (g_aiMask != 0) {
-        e->cur1 = ~g_aiMask & v;
+      if (LEGO_AIPATHCNX_BLOCKAGE != 0) {
+        e->cur1 = ~LEGO_AIPATHCNX_BLOCKAGE & v;
       }
     }
     list = owner->list;
@@ -1424,7 +1424,6 @@ struct Unk4467c0World {
 };
 struct Unk449f70Obj;
 extern struct Unk449f70Obj *g_unk00ab364c;
-extern i32 HIGHGAMEOBJECT;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
@@ -2022,12 +2021,12 @@ extern AICONDITIONENTRY_s g_unk0093b148[];
 extern SECURITYDOORTYPE_s g_unk00937be0[];
 void *g_unk00ad6948;
 extern void *g_unk00ad694c;
-extern f32 g_unk0099e280;
-extern u8 g_unk0099e284;
+extern f32 default_path_heighttol;
+extern u8 AiLoadActivationDifficulty;
 extern u8 g_unk00ad52cc;
 extern u8 g_unk00ad52cd;
-extern f32 g_unk00ad68d0;
-extern f32 g_unk00ad68d4;
+extern f32 AiLoadMinimumRespawnTime;
+extern f32 AiLoadMaximumRespawnTime;
 extern i32 g_unkac74ec;
 void RegisterAIScriptActions(AIACTIONENTRY_s *);
 void FUN_006a1940(AICONDITIONENTRY_s *);
@@ -2086,12 +2085,12 @@ void FUN_00447d00() {
     g_unk00ad6948 = (void *)FUN_00447180;
     g_unk00ad694c = (void *)FindCharItemByName;
   }
-  g_unk0099e280 = 0.2f;
-  g_unk0099e284 = 1;
+  default_path_heighttol = 0.2f;
+  AiLoadActivationDifficulty = 1;
   g_unk00ad52cc = 0;
-  g_unk00ad68d0 = 0.0f;
+  AiLoadMinimumRespawnTime = 0.0f;
   g_unk00ad52cd = 0;
-  g_unk00ad68d4 = 0.0f;
+  AiLoadMaximumRespawnTime = 0.0f;
   SetScriptErrorLevel(1);
   g_unkac74ec = 0;
   Batman_GameAISysInit();
@@ -2796,7 +2795,6 @@ struct Unk449f70Obj {
   char pad3c9[0x1648 - 0x3c9];
 };
 
-extern i32 HIGHGAMEOBJECT;
 extern Unk449f70Obj *g_unk00ab364c;
 
 // FUNCTION: LEGOBATMAN 0x00449f70
@@ -4147,7 +4145,7 @@ extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x00961c18
 extern i32 FireBoltCreatureMinikit;
 // GLOBAL: LEGOBATMAN 0x00961c20
-extern i32 g_unk00961c20;
+extern i32 FireBoltCreatureDefault;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x00936454
@@ -4226,7 +4224,7 @@ void FUN_00449ff0(void) {
                (APIOBJECT_s *)second_player);
 
   object = (GameAIObj *)g_unk00ab364c;
-  for (index = 0; index < g_unk00ab3648; ++object, ++index) {
+  for (index = 0; index < HIGHGAMEOBJECT; ++object, ++index) {
     if (!((object->flags_1fc & 0x1000) != 0 && object->dead == 0)) {
       continue;
     }
@@ -4366,7 +4364,7 @@ void FUN_00449ff0(void) {
     }
   }
   object = (GameAIObj *)g_unk00ab364c;
-  for (index = 0; index < g_unk00ab3648; ++index, ++object) {
+  for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
     object->active_trigger_set = NULL;
     if ((object->flags_1fc & 1) == 0 || (object->flags_1fc & 0x1000) == 0 ||
         object->dead != 0 || object->character_context == 0x3b ||
@@ -4415,7 +4413,7 @@ void FUN_00449ff0(void) {
           (object->character_data->game_character->flags_13c & 0x8000) == 0) {
         ++interactive_count;
         *interactive_cursor++ = object;
-        object->collision_priority = g_unk00ab3648 - object->object_id;
+        object->collision_priority = HIGHGAMEOBJECT - object->object_id;
         object->resolved_collision_priority = 0;
         object->ai_packet.flags |= 0x2000;
       } else if (object->invulnerable_timer > 0.0f) {
@@ -4667,7 +4665,8 @@ void FUN_00449ff0(void) {
                 FireBoltCreatureMinikit);
           } else {
             bolt_id = PlayerItems_GetSlotValue(
-                (GameObject_s *)((struct Unk415bc0Obj *)object), g_unk00961c20);
+                (GameObject_s *)((struct Unk415bc0Obj *)object),
+                FireBoltCreatureDefault);
           }
           bolt = BoltType_FindByID(bolt_id, (struct BTWorld_s *)g_unk00960894);
           defend = 1;
@@ -4756,7 +4755,7 @@ void FUN_00449ff0(void) {
         (object->character_data->game_character->flags_13c & 0x8000) == 0) {
       ++interactive_count;
       *interactive_cursor++ = object;
-      object->collision_priority = g_unk00ab3648 - object->object_id;
+      object->collision_priority = HIGHGAMEOBJECT - object->object_id;
       object->resolved_collision_priority = 0;
       if ((object->flags_1fc & 2) != 0 || (object->flags_1414 & 4) != 0 ||
           (CInfo[object->character_context].flags & 0x10000000000) != 0) {
@@ -6306,7 +6305,7 @@ f32 Condition_IAmAPartyCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // GLOBAL: LEGOBATMAN 0x0096052c
 extern i32 g_unk0096052c;
 // GLOBAL: LEGOBATMAN 0x00960528
-extern i32 g_unk00960528;
+extern i32 LEGOCONTEXT_SPECIALMOVE;
 
 // FUNCTION: LEGOBATMAN 0x0044f620
 i32 Condition_InContextInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
@@ -6351,7 +6350,7 @@ i32 Condition_InContextInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
   if (NuStrICmp(name, "SpecialMove_Victim") == 0)
     return g_unk0096052c;
   if (NuStrICmp(name, "SpecialMove_Attacker") == 0)
-    return g_unk00960528;
+    return LEGOCONTEXT_SPECIALMOVE;
   return 0x7c;
 }
 // FUNCTION: LEGOBATMAN 0x0044f980
@@ -8529,12 +8528,12 @@ f32 Condition_ShopActive(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 g_unk00a97d70;
+extern f32 FadeSysFade;
 
 // FUNCTION: LEGOBATMAN 0x004518f0
 f32 Condition_ScreenWipe(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char *str, void *argument) {
-  if (g_unk00a97d70 > 0.0f)
+  if (FadeSysFade > 0.0f)
     return 1.0f;
   return 0.0f;
 }

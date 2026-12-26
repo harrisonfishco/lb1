@@ -404,7 +404,8 @@ void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target,
 static f32 NuSinApprox(i32 angle);
 
 extern i32 HIGHGAMEOBJECT;
-extern char *g_unk00ab364c;
+struct GameObject_s;
+extern GameObject_s *Obj;
 
 struct nugscn_s;
 struct nuhspecial_s;
@@ -565,7 +566,7 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
   v.y = 0.0f;
   v.z = -1.0f;
   NuVecMtxRotate(&v, &v, (numtx_s *)turret);
-  o = g_unk00ab364c;
+  o = (char *)Obj;
   for (i = 0; i < HIGHGAMEOBJECT; i++, o += 0x1648) {
     u32 flags = *(u32 *)(o + 0x1fc);
     if ((flags & 1) && (flags & 0x1000) && *(u8 *)(o + 0x257) == 0 &&
@@ -1594,9 +1595,9 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 i32 random_types, i32 panel);
 void Hint_SetComplete(i32 id);
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
-extern nuvec_s g_unk0095fd20;
+extern nuvec_s v010;
 extern i32 g_unk00960d98;
-extern Unk661d60Player *Player[];
+extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x00661d60
 i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
@@ -1652,7 +1653,7 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
     if (*(u16 *)(t + 0x10c) != 0 && ((*(u16 *)(t + 0x13a) & 0x400) == 0 ||
                                      (*(u32 *)(t + 0x108) & 0x40000) != 0)) {
       NuVecAdd(&position, &centre, (nuvec_s *)(t + 0x114));
-      NuVecRotateX(&direction, &g_unk0095fd20, *(u16 *)(t + 0x110));
+      NuVecRotateX(&direction, &v010, *(u16 *)(t + 0x110));
       NuVecRotateY(&direction, &direction, *(u16 *)(t + 0x112));
       AddPickups(*(u16 *)(t + 0x10c), 0, 0, 0, &position, &direction, 2.0f, -1,
                  *(f32 *)(t + 0x120), 2000000.0f, NULL, 1, 0);
@@ -1662,8 +1663,10 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
         g_unk00960d98 != -1) {
       Hint_SetComplete(g_unk00960d98);
     }
-  } else if (player != -1 && (Player[player]->flags & 0x80) != 0) {
-    NewBuzz((nupad_s *)Player[player]->pad->bound_pad, 0.1f, 0);
+  } else if (player != -1 &&
+             (((Unk661d60Player *)Player[player])->flags & 0x80) != 0) {
+    NewBuzz((nupad_s *)((Unk661d60Player *)Player[player])->pad->bound_pad,
+            0.1f, 0);
   }
   return 1;
 }

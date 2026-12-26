@@ -1561,7 +1561,7 @@ typedef struct CutDebrisType { // only the fields used here
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern CutDebrisType **debtab;
 // GLOBAL: LEGOBATMAN 0x0095dec0
-extern f32 debris_time_increment;
+extern f32 g_debrisSetterF32;
 // GLOBAL: LEGOBATMAN 0x00ad75d0
 f32 CutSceneDebrisAxisSize = 0;
 // GLOBAL: LEGOBATMAN 0x00ad75d4
@@ -1646,8 +1646,7 @@ static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
         }
       } else {
         AddScaledVariableShotDebrisEffect2(effect, position, (i32)scale,
-                                           debris_time_increment, &matrix, 0,
-                                           rate);
+                                           g_debrisSetterF32, &matrix, 0, rate);
       }
       return;
     }
@@ -4686,7 +4685,6 @@ extern CsAppCommand *g_unk00ad75dc;
 CsInstance *instNuGCutSceneFindActive(char *name);
 void instNuGCutScenePlay(INSTNUGCUTSCENE *instance, i32 forward);
 
-extern i32 g_Unk0099f174;
 extern volatile INSTNUGCUTSCENE *g_Unk00ad7578;
 // GLOBAL: LEGOBATMAN 0x00ad75cc
 i32 g_unk00ad75cc;
@@ -4787,7 +4785,7 @@ static void Unk_006cf6b0(INSTNUGCUTSCENE *instance, f32 elapsed) {
   }
   if (instance->stream_index == instance->saved_scene->last_stream - 1) {
     instNuGCutSceneSwapBuffers(instance, 0);
-    if (g_Unk0099f174 < 2) {
+    if (g_unk0099f174 < 2) {
       copyAnims(instance->scene,
                 instance->stream_buffers[instance->active_stream_buffer & 1]);
     } else {
@@ -4838,7 +4836,7 @@ extern f32 g_unk00ad7560;
 // GLOBAL: LEGOBATMAN 0x00ad7568
 extern f32 g_unk00ad7568;
 // GLOBAL: LEGOBATMAN 0x00ad756c
-extern i32 g_unk00ad756c;
+extern i32 g_cut_ad756c;
 
 // FUNCTION: LEGOBATMAN 0x006cf820
 void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
@@ -4868,7 +4866,7 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
                           &state->state_index, &value, frame) != 0) {
       state->camera_index = (i8)value;
       instance->flags_8c |= 0x1000;
-      g_unk00ad756c = 1;
+      g_cut_ad756c = 1;
     }
     if (state->state_index < system->state_animation->count) {
       f32 lead = (u8)system->target_camera_map[10];

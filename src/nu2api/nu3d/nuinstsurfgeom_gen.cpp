@@ -245,7 +245,7 @@ struct IsgEntry {
   char pad10[0x14];
   i32 f24;
 };
-extern i32 g_unk00adf68c;
+extern i32 g_unkadf68c;
 extern i32 g_unk009a246c;
 extern i32 g_unk009a2470;
 extern i32 g_unk009a2474;
@@ -264,7 +264,7 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
   if (geometry == NULL) {
     return 0;
   }
-  if (geometry->f24 >= g_unk00adf68c) {
+  if (geometry->f24 >= g_unkadf68c) {
     return 1;
   }
   if (g_unk009a2470 == 0) {
@@ -318,7 +318,7 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
   if (!FUN_006e9280(geometry)) {
     return 0;
   }
-  geometry->f24 = g_unk00adf68c;
+  geometry->f24 = g_unkadf68c;
   return 1;
 }
 

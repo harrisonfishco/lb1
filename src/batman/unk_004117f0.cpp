@@ -304,9 +304,9 @@ extern f32 BatmanJumpDistance[];
 // GLOBAL: LEGOBATMAN 0x0093afa0
 extern f32 jump_stuck_time;
 // GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 g_unk00ab3648;
+extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
-extern char *g_unk00ab364c;
+extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 
@@ -496,8 +496,8 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
         return 1;
       connection = packet->connection;
       if ((connection->traversal_flags[packet->direction] & 0x200) == 0) {
-        other = g_unk00ab364c;
-        for (index = 0; index < g_unk00ab3648; ++index, other += 0x1648) {
+        other = (char *)Obj;
+        for (index = 0; index < HIGHGAMEOBJECT; ++index, other += 0x1648) {
           if ((UAT(other, 0x1fc, u32) & 1) == 0 || other == owner ||
               (UAT(other, 0x1fc, u32) & 0x1000) == 0 ||
               UAT(other, 0x257, u8) != 0)

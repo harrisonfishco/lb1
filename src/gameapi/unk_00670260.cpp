@@ -232,7 +232,7 @@ void *GizMiniCut_ReserveBufferSpace(void *world_ptr) {
 
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
                             nuvec_s *position, i32 zero, nuvec_s *offset,
                             f32 f1c, f32 f24, f32 f20, f32 f28, f32 f3c,
@@ -240,7 +240,7 @@ void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
 
 // FUNCTION: LEGOBATMAN 0x00670760
 static void MiniCut_StartParts(MINICUT *cut) {
-  if (g_unk009cabf4 == 0 && MiniCutCam != 0) {
+  if (editor_active == 0 && MiniCutCam != 0) {
     cut->state = 1;
     return;
   }
@@ -271,7 +271,7 @@ static void MiniCut_StartParts(MINICUT *cut) {
                            p->resolved_position, 0, &v, cut->f1c, cut->f24,
                            cut->f20, cut->f28, p->f3c, p->f40, cut->f2c, 0, 0,
                            -1, 2);
-    if (g_unk009cabf4 == 0) {
+    if (editor_active == 0) {
       cut->state = 2;
     }
   }

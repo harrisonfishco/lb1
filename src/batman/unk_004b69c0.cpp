@@ -42,7 +42,8 @@ struct GAMEMENU_e0 {
   char pad[0xe0];
 };
 extern GAMEMENU_e0 GameMenu[];
-extern TIMER JoinInTimer;
+struct TIMER_s;
+extern TIMER_s JoinInTimer;
 struct menu_s;
 void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
@@ -267,7 +268,8 @@ struct Unk4b7890Player {
   IconDrawName *icon_name; // 0x1144
   char pad1148[0x1648 - 0x1148];
 };
-extern Unk4b7890Player *Player[];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 
 struct MS_SAVE {
   u8 pad00[0x7c60];
@@ -399,13 +401,17 @@ void MenuDrawMissions(MENU *menu) {
     }
   }
   size = MissionActivePlayer[0] ? 1.0f : g_unk009437e8;
-  FUN_0061f8f0(HubFreePlayModel[0], Player[0] ? Player[0]->icon_name : 0,
-               -g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x85, size, size,
-               1, 0);
+  FUN_0061f8f0(
+      HubFreePlayModel[0],
+      ((Unk4b7890Player *)Player[0]) ? ((Unk4b7890Player *)Player[0])->icon_name
+                                     : 0,
+      -g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x85, size, size, 1, 0);
   size = MissionActivePlayer[1] ? 1.0f : g_unk009437e8;
-  FUN_0061f8f0(HubFreePlayModel[1], Player[1] ? Player[1]->icon_name : 0,
-               g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x84, size, size,
-               1, 0);
+  FUN_0061f8f0(
+      HubFreePlayModel[1],
+      ((Unk4b7890Player *)Player[1]) ? ((Unk4b7890Player *)Player[1])->icon_name
+                                     : 0,
+      g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x84, size, size, 1, 0);
   if (MissionActivePlayer[0] != 0 && MissionActivePlayer[1] != 0) {
     const i16 select = g_unk009cd8bc;
     const i16 back = g_unk009cd878;
@@ -506,7 +512,8 @@ void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b) {
   if (netclient == 0 || b == 0) {
     obj->mode = mode;
     SetBonusWinner(qrand() / 0x8000);
-    if (Player[BonusWinner] == 0 || !(Player[BonusWinner]->b1fc & 0x80))
+    if (((Unk4b7890Player *)Player[BonusWinner]) == 0 ||
+        !(((Unk4b7890Player *)Player[BonusWinner])->b1fc & 0x80))
       BonusWinner = BonusWinner == 0;
     BonusWinFlag = 0;
     NewMenuBatte(9, -1, -1);
@@ -525,7 +532,8 @@ struct Unk4b7950Arg {
 };
 i32 GetMenuID();
 extern i32 HIGHGAMEOBJECT;
-extern Unk4b7890Player *Obj;
+struct GameObject_s;
+extern GameObject_s *Obj;
 extern "C" Unk4b7890Player *FindGameObject(i32 id, u32 a, u32 b, u32 c, u32 d);
 
 // FUNCTION: LEGOBATMAN 0x004b7950
@@ -546,7 +554,7 @@ void FUN_004b7950(Unk4b7950Arg *system) {
   } else {
     mask = 0;
     for (index = 0; index < HIGHGAMEOBJECT; ++index) {
-      candidate = &Obj[index];
+      candidate = &((Unk4b7890Player *)Obj)[index];
       if ((candidate->b1fc & 1) != 0 && (candidate->b1fc & 0x1000) != 0 &&
           candidate->dead == 0 && candidate->player_index == -1) {
         mask |= candidate->collision_identity_mask;
@@ -554,7 +562,7 @@ void FUN_004b7950(Unk4b7950Arg *system) {
     }
   }
   for (index = 0; index < 8; ++index) {
-    candidate = Player[index];
+    candidate = (Unk4b7890Player *)Player[index];
     if (candidate != 0 && (candidate->b1fc & 0x80) != 0 &&
         (candidate->collision_contact_mask & mask) != 0) {
       if (netclient != 0) {
@@ -562,8 +570,8 @@ void FUN_004b7950(Unk4b7950Arg *system) {
       }
       system->mode = 2;
       SetBonusWinner(qrand() / 0x8000);
-      if (Player[BonusWinner] == 0 ||
-          ((Player[BonusWinner]->b1fc & 0x80) == 0)) {
+      if (((Unk4b7890Player *)Player[BonusWinner]) == 0 ||
+          ((((Unk4b7890Player *)Player[BonusWinner])->b1fc & 0x80) == 0)) {
         BonusWinner = BonusWinner == 0;
       }
       BonusWinFlag = 0;

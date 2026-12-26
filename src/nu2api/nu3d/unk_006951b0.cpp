@@ -142,7 +142,7 @@ struct ShaderBuildView {
 // GLOBAL: LEGOBATMAN 0x0096a100
 extern char g_unk0096a100[];
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 extern u8 g_unk009d10c8;
 
 class Unk00695120Table {
@@ -184,7 +184,7 @@ ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator)
   compiler->SetIncludeDirectories(
       "./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
   ((ShaderBuildView *)compiler)->compileInto(g_unk0096a100, (void *)0x3088b);
-  compiler->SetProfile(g_unk009d10c4, 8, 2);
+  compiler->SetProfile(PCDeviceHardwareVertexProcessingPC, 8, 2);
   compiler->dictionary.FUN_00697f00("skinMatrix", 8);
   compiler->dictionary.FUN_00697f00("blendShapes", 8);
   compiler->SetForceMode(g_unk009d10c8);
@@ -686,7 +686,7 @@ struct Unk_00695ca0_s {
 Unk_00695ca0_s *Unk_00695ca0_s::Get() { return this; }
 
 // FUNCTION: LEGOBATMAN 0x00695cb0
-i32 Unk_00695cb0(void) { return g_unk009d10c4; }
+i32 Unk_00695cb0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
 // GLOBAL: LEGOBATMAN 0x00b109d0
 extern u8 g_unk00b109d0[];
@@ -840,7 +840,8 @@ void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader,
     if (handle == NULL) {
       continue;
     }
-    if (g_unk009d10c4 == 4 && uniform->register_index >= 0) {
+    if (PCDeviceHardwareVertexProcessingPC == 4 &&
+        uniform->register_index >= 0) {
       continue;
     }
     parameter =
@@ -871,7 +872,8 @@ void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader,
          description.type_kind == 14)) {
       parameter->register_index = (i16)(description.register_index + 0x101);
     }
-    if ((g_unk009d10c4 != 4 && uniform->binding_scope != 0) ||
+    if ((PCDeviceHardwareVertexProcessingPC != 4 &&
+         uniform->binding_scope != 0) ||
         uniform->register_index < 0) {
       PC_SHADER_PARAMETER_LOCAL *previous = shader->active_parameters;
       if (previous != NULL &&

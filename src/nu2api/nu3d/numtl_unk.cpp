@@ -450,12 +450,12 @@ static void FUN_006e5b20(i32 mode) {
     break;
   }
 }
-extern u8 g_unk0094e324;
+extern u8 PCDeviceStateCacheEnabled;
 extern i32 g_unk009d6b64;
 // Stand-in for 0x006e5bb0 (lives in pc/nutex_pc.cpp): gives FUN_006efba0 its
 // register convention.
 static void FUN_006e5bb0(i32 mode, u32 arg) {
-  if (g_unk0094e324 != 0 && g_unk009d6b64 == mode && mode != 10) {
+  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6b64 == mode && mode != 10) {
     return;
   }
   PCDeviceSetRenderState(0xce, 0);

@@ -193,7 +193,7 @@ void GizTorp_Update(void *world_ptr, void *unused, f32 dt) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 g_unk009cabf4;
+extern i32 editor_active;
 extern i32 Draw3DObject(WORLDINFO_s *world, i32 idx, nuvec_s *pos, u16 a, u16 b,
                         u16 c, f32 x, f32 y, f32 z, i32 d);
 void EnableShadowMapRendering(i32 enable);
@@ -216,7 +216,7 @@ void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
   EnableShadowMapRendering(0);
   for (index = 0; index < system->count; ++index) {
     GIZTORPMACHINE *machine = &system->machines[index];
-    if (machine->visible && g_unk009cabf4 != 0) {
+    if (machine->visible && editor_active != 0) {
       NuMtxSetRotationY(&matrix, (u16)machine->s20);
       NuMtxTranslate(&matrix, (nuvec_s *)machine->position);
       NuMtxPreScaleU(&matrix, system->f8);

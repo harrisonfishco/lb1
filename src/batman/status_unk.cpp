@@ -143,10 +143,10 @@ extern i32 g_unk00966b5c;
 // GLOBAL: LEGOBATMAN 0x00ad1a08
 extern i32 g_unk00ad1a08;
 // GLOBAL: LEGOBATMAN 0x00a957f8
-extern char **g_unk00a957f8;
+extern char **TTab;
 
 // GLOBAL: LEGOBATMAN 0x00aca450
-extern u32 g_unk00aca450;
+extern u32 g_itemMask;
 
 // FUNCTION: LEGOBATMAN 0x0047e7a0
 void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
@@ -177,7 +177,7 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     g_unk009c6210 = 0;
     do {
       if ((g_unk009c61f8 & (1 << g_unk009c6210)) == 0 &&
-          (g_unk00aca450 & (1 << g_unk009c6210)) != 0) {
+          (g_itemMask & (1 << g_unk009c6210)) != 0) {
         stage->timer = 0.0f;
         PlaySfx("LegoClicks", 0);
         g_unk009c6214 = 0;
@@ -198,7 +198,7 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
       g_unk009c61f8 |= 1 << g_unk009c6210;
       for (g_unk009c6210++; g_unk009c6210 < 10; g_unk009c6210++) {
         if ((g_unk009c61f8 & (1 << g_unk009c6210)) == 0 &&
-            (g_unk00aca450 & (1 << g_unk009c6210)) != 0) {
+            (g_itemMask & (1 << g_unk009c6210)) != 0) {
           stage->timer = 0.0f;
           PlaySfx("LegoClicks", 0);
           g_unk009c6214 = 0;
@@ -375,14 +375,14 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       alpha = NuSinApprox((i32)(alpha * 16384.0 + 32768.0) + 0x4000) + 1.0;
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, scale * 0.2f, 0x86, alpha, alpha,
                    1, 0);
-      SmartTextEx(g_unk00a957f8[g_unk00965a14->items[g_unk009c6210].name->text],
-                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+      SmartTextEx(TTab[g_unk00965a14->items[g_unk009c6210].name->text], 0.0f,
+                  -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
                   (u16)(alpha * 128.0));
     } else if (stage->timer < 2.0f) {
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
-      SmartTextEx(g_unk00a957f8[g_unk00965a14->items[g_unk009c6210].name->text],
-                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+      SmartTextEx(TTab[g_unk00965a14->items[g_unk009c6210].name->text], 0.0f,
+                  -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0, 0x80);
     } else if (stage->timer < 2.5f) {
       f32 time = stage->timer - 2.0;
@@ -403,8 +403,8 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       }
       time =
           NuSinApprox((i32)((1.0f - time) * 16384.0 + 32768.0) + 0x4000) + 1.0;
-      SmartTextEx(g_unk00a957f8[g_unk00965a14->items[g_unk009c6210].name->text],
-                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+      SmartTextEx(TTab[g_unk00965a14->items[g_unk009c6210].name->text], 0.0f,
+                  -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
                   (u16)(time * 128.0));
       if (!g_unk009c6218) {
@@ -483,7 +483,7 @@ extern COLLECTION_s g_unk009c58b8;
 // GLOBAL: LEGOBATMAN 0x00965968
 extern f32 g_unk00965968;
 // GLOBAL: LEGOBATMAN 0x00943810
-extern f32 g_unk00943810;
+extern f32 MissionPlayerIconSize;
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern u8 *g_unk00ab0578;
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -564,7 +564,7 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
       if (InCollectList_Index(id, (CollectEntry_s *)collection->list,
                               collection->count_y) != -1) {
         Collection_GetPos(collection, id, &px, &py);
-        f32 target = collection->unknown_10 * g_unk00943810;
+        f32 target = collection->unknown_10 * MissionPlayerIconSize;
         if (g_unk00ab0578 != 0 && g_unk00ab0578[0xc] != 0)
           target = (f32)(target * 0.875);
         x = x + (px - x) * t;
@@ -574,9 +574,9 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
     }
     FUN_0061f8f0(id, 0, x, y, 0.0f, size, 0x86, alpha, alpha, 1, 0);
     Text_SelectFont((TextFontView *)WORLD);
-    SmartTextEx(g_unk00a957f8[g_unk00acb81c[id].f0], 0.0f, 0.06f, 1.0f, 0.5f,
-                0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08,
-                1.7f, 1, 0, 0, FUN_0073c990(fade * 128.0));
+    SmartTextEx(TTab[g_unk00acb81c[id].f0], 0.0f, 0.06f, 1.0f, 0.5f, 0.5f, 0.5f,
+                0, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
+                FUN_0073c990(fade * 128.0));
     TextResetState_0059ef00((TextResetView *)WORLD);
     break;
   }
@@ -586,7 +586,7 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
 // GLOBAL: LEGOBATMAN 0x009c61fc
 static u16 g_unk009c61fc;
 // GLOBAL: LEGOBATMAN 0x009cca78
-extern f32 g_unk009cca78;
+extern f32 CoinTotalScale;
 
 // FUNCTION: LEGOBATMAN 0x0047ff80
 void FUN_0047ff80(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
@@ -659,7 +659,7 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
         (stage->type == 0x17 && packet->mission_state == 2)) {
       f32 reward_end = stage->duration - 0.75;
       if (previous < reward_end && stage->timer >= reward_end) {
-        g_unk009cca78 = 1.5f;
+        CoinTotalScale = 1.5f;
         NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
         PlaySfx("Shop_BuyCheat", 0);
       } else if (stage->timer >= 0.75f && stage->timer < reward_end) {
@@ -762,21 +762,17 @@ void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
       i32 a2 = alpha2 * 255.0;
       if (stage->type == 0xd) {
         FUN_0064c5d0(
-            g_unk00a957f8[g_unk009cd74c], angle1, 0.0f, scale1 * g_unk00966b50,
-            scale1,
+            TTab[g_unk009cd74c], angle1, 0.0f, scale1 * g_unk00966b50, scale1,
             STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a1), 0);
         FUN_0064c5d0(
-            g_unk00a957f8[g_unk009cd750], angle2, 0.0f, -g_unk00966b50 * scale2,
-            scale2,
+            TTab[g_unk009cd750], angle2, 0.0f, -g_unk00966b50 * scale2, scale2,
             STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a2), 0);
       } else if (stage->type == 8) {
         FUN_0064c5d0(
-            g_unk00a957f8[g_unk009cda78], angle1, 0.0f, scale1 * g_unk00966b50,
-            scale1,
+            TTab[g_unk009cda78], angle1, 0.0f, scale1 * g_unk00966b50, scale1,
             STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a1), 0);
         FUN_0064c5d0(
-            g_unk00a957f8[g_unk009cda7c], angle2, 0.0f, -g_unk00966b50 * scale2,
-            scale2,
+            TTab[g_unk009cda7c], angle2, 0.0f, -g_unk00966b50 * scale2, scale2,
             STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a2), 0);
       } else if (stage->type == 0x17) {
         i32 red;
@@ -789,9 +785,8 @@ void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
           green = g_unk00966b5c;
           blue = g_unk00ad1a08;
         }
-        FUN_0064c5d0(g_unk00a957f8[g_unk009cd898], angle2, 0.0f,
-                     scale2 * g_unk00966b50, scale2,
-                     STATUS_RGBA(red, green, blue, a2), 0);
+        FUN_0064c5d0(TTab[g_unk009cd898], angle2, 0.0f, scale2 * g_unk00966b50,
+                     scale2, STATUS_RGBA(red, green, blue, a2), 0);
       } else if (stage->type == 0x1a) {
         i32 red;
         i32 green;
@@ -806,7 +801,7 @@ void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
           blue = g_unk00ad1a08;
           id = g_unk009cd70c;
         }
-        FUN_0064c5d0(g_unk00a957f8[id], angle2, 0.0f, 0.0f, g_unk0093dc50,
+        FUN_0064c5d0(TTab[id], angle2, 0.0f, 0.0f, g_unk0093dc50,
                      STATUS_RGBA(red, green, blue, a2), 0);
       }
     }
@@ -845,7 +840,7 @@ void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
                      (STATSPOSY - g_unk0094380c) *
                              NuSinApprox((i32)(coin_slide * 16384.0)) +
                          g_unk0094380c,
-                     g_unk009cca78, 1, 1.0f, g_unk00966b58, g_unk00966b5c,
+                     CoinTotalScale, 1, 1.0f, g_unk00966b58, g_unk00966b5c,
                      g_unk00ad1a08);
       if (stage->type == 0x1a) {
         time = packet->mission->time - packet->elapsed_time;
@@ -926,7 +921,7 @@ void FUN_00480f10(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     }
     if (alpha > 0.0f) {
       i32 opacity = (i32)((f64)alpha * 128.0);
-      SmartTextEx(g_unk00a957f8[g_unk009cd74c], 0.0f, 0.5f, 1.0f, g_unk0093dc50,
+      SmartTextEx(TTab[g_unk009cd74c], 0.0f, 0.5f, 1.0f, g_unk0093dc50,
                   g_unk0093dc50, g_unk0093dc50, 0, g_unk00966b58, g_unk00966b5c,
                   g_unk00ad1a08, 1.7f, 1, 0, 0, opacity);
     }
@@ -1142,8 +1137,8 @@ void BonusWin_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
       i32 second = (packet->fbc >> 5) & 1;
       f32 winner_x = second == 0 ? -0.675f : 0.675f;
       i32 opacity = (i32)((f64)g_unk00ad12a4 * 128.0);
-      SmartTextEx(g_unk00a957f8[g_unk009cd788], winner_x, STATSPOSY, 1.0f, 0.7f,
-                  0.7f, 0.7f, second != 0 ? 8 : 2, 0, 255, 0, 0.35f, 1, 0, 0,
+      SmartTextEx(TTab[g_unk009cd788], winner_x, STATSPOSY, 1.0f, 0.7f, 0.7f,
+                  0.7f, second != 0 ? 8 : 2, 0, 255, 0, 0.35f, 1, 0, 0,
                   opacity);
     }
     FUN_004de370(STATSPOSY, g_unk00ad1958[0], g_unk00ad1958[1], g_unk00ad12a4,
@@ -1219,7 +1214,7 @@ void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 g_unk00a97d70;
+extern f32 FadeSysFade;
 
 // FUNCTION: LEGOBATMAN 0x00481a70
 void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
@@ -1235,7 +1230,7 @@ void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     stage->timer = now;
     if (stage->timer >= stage->duration) {
       FUN_00650410(packet->bc8);
-      g_unk00a97d70 = 1.0f;
+      FadeSysFade = 1.0f;
     }
     break;
   }

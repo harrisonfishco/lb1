@@ -631,7 +631,6 @@ struct Unk42de40 {
   unsigned char type;
 };
 extern f32 FRAMETIME;
-extern Unk42de40 *Player[8];
 extern Unk42de40 *g_unk00ab3964;
 
 struct Unk42ddb0Fl {
@@ -786,7 +785,8 @@ struct CHARCONTEXTINFO {
   u64 flags; // 0x08
 };
 // GLOBAL: LEGOBATMAN 0x0094176c
-extern CHARCONTEXTINFO *CInfo;
+struct CHARCONTEXTINFO_s;
+extern CHARCONTEXTINFO_s *CInfo;
 // GLOBAL: LEGOBATMAN 0x00936b74
 extern i32 g_unk00936b74;
 // GLOBAL: LEGOBATMAN 0x00936b78
@@ -811,8 +811,9 @@ i32 FUN_0042e010(Unk0042Obj *object) {
   if (FreePlay != 0 && g_unk00936b74 >= 2 &&
       (VehicleArea == 0 || g_unk00ab0938 == 0) &&
       (Arcade != 0 || g_unk00936b78 != 0) && object->takeover == 0 &&
-      (CInfo[object->context].flags & 0x8000) == 0 && object->context != 0x2b &&
-      object->draw_result == 0 && (object->tag_flags & 2) == 0) {
+      (((CHARCONTEXTINFO *)CInfo)[object->context].flags & 0x8000) == 0 &&
+      object->context != 0x2b && object->draw_result == 0 &&
+      (object->tag_flags & 2) == 0) {
     nuvec_s position = ((Unk0042Obj *)player)->last_safe_position;
     if (position.x == ((Unk0042Obj *)player)->position.x &&
         position.y == ((Unk0042Obj *)player)->position.y &&
@@ -996,7 +997,7 @@ public:
 // GLOBAL: LEGOBATMAN 0x009cae58
 extern i32 g_unk009cae58;
 // GLOBAL: LEGOBATMAN 0x00ab093c
-extern i32 g_unk00ab093c;
+extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
 // GLOBAL: LEGOBATMAN 0x00936c58
@@ -1004,15 +1005,15 @@ extern u8 g_unk00936c58[2];
 // GLOBAL: LEGOBATMAN 0x00936c5c
 extern i16 g_unk00936c5c[2];
 // GLOBAL: LEGOBATMAN 0x00936b7c
-extern i8 g_unk00936b7c;
+extern i8 DropInPendingPlayer;
 // GLOBAL: LEGOBATMAN 0x00936b7d
-extern i8 g_unk00936b7d;
+extern i8 DropInConfigurationPlayer;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 g_unk00aca574;
 // GLOBAL: LEGOBATMAN 0x00acb714
-extern i32 g_unk00acb714;
+extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00acb7b4
 extern i32 g_unk00acb7b4;
 // GLOBAL: LEGOBATMAN 0x00a97d9c
@@ -1024,7 +1025,8 @@ extern f32 g_unk0093af98;
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x00a9600c
-extern TIMER_s g_unk00a9600c;
+struct TIMER_s;
+extern TIMER_s JoinInTimer;
 
 i32 NuPadGetPort(i32 player);
 void NuPadMapPlayerToPort(int player, int port);
@@ -1067,7 +1069,7 @@ i32 PlayersDropInOut() {
     return 0;
   }
   menu = GetMenuID();
-  if (g_unk00ab093c == 0 && menu == -1 && drop_back_in_timer > 0.0f) {
+  if (Paused == 0 && menu == -1 && drop_back_in_timer > 0.0f) {
     drop_back_in_timer -= FRAMETIME;
     if (drop_back_in_timer < 0.0f) {
       drop_back_in_timer = 0.0f;
@@ -1148,16 +1150,16 @@ i32 PlayersDropInOut() {
               PcControlInit(2, index, index, 0);
               NewMenuBatte(0x17, 0, -1);
               input_join = 0;
-              g_unk00936b7d = (i8)index;
+              DropInConfigurationPlayer = (i8)index;
             }
           }
         }
       }
     }
-    if (index == g_unk00936b7c) {
+    if (index == DropInPendingPlayer) {
       input_join = 1;
       port = PC_CtrlConfigGetPlayerPort(index);
-      g_unk00936b7c = -1;
+      DropInPendingPlayer = -1;
     }
     if (!((input_join && MiniCutCam == 0) || drop_back_in_timer > 0.0f ||
           force_join || index == -1)) {
@@ -1166,11 +1168,11 @@ i32 PlayersDropInOut() {
     if (input_join) {
       NuPadMapPlayerToPort(index, port);
     }
-    if (g_unk00ab093c != 0 || menu != -1 || (object->b1fc & 0x80)) {
+    if (Paused != 0 || menu != -1 || (object->b1fc & 0x80)) {
       continue;
     }
     join = g_unk00aca574 != 0 && g_unk00ab0938 != 0 && object->context != 0x24;
-    if (!join && g_unk00acb714 == 0 && MiniCutCam != 2 &&
+    if (!join && CUTSTOPGAME == 0 && MiniCutCam != 2 &&
         !(object->tag_flags & 2) && !(object->flags140c & 0x40000000) &&
         object->context != 0x24 && object->context != 0x1f &&
         ((object->f254 != 0 && ON_SCREEN(object)) || force_join) &&
@@ -1191,7 +1193,7 @@ i32 PlayersDropInOut() {
         }
         tag =
             g_unk00aca574 != 0 && g_unk00ab0938 != 0 && object->context != 0x24;
-        if (!tag && g_unk00acb714 == 0 && MiniCutCam != 2 &&
+        if (!tag && CUTSTOPGAME == 0 && MiniCutCam != 2 &&
             !(target->tag_flags & 2) && !(target->flags140c & 0x40000000) &&
             target->context != 0x24 && target->context != 0x1f &&
             target->f254 != 0 &&
@@ -1214,7 +1216,7 @@ i32 PlayersDropInOut() {
       object->f120c = 2.0f;
       object->f1234 = TOGGLEHOLDTIME;
       NuSound3StopRumble();
-      ResetTimer(&g_unk00a9600c, 0.0f);
+      ResetTimer(&JoinInTimer, 0.0f);
       changed = 1;
       SetHitPoints((GameObject_s *)object, g_unk00ab3660[index].b0);
       FUN_00486120((GameObject_s *)object);
@@ -1239,7 +1241,7 @@ i32 PlayersDropInOut() {
       object->flags1410 |= 0x2000000;
     }
   }
-  if ((g_unk00aca574 == 0 || g_unk00ab0938 == 0) && g_unk00acb714 == 0 &&
+  if ((g_unk00aca574 == 0 || g_unk00ab0938 == 0) && CUTSTOPGAME == 0 &&
       MiniCutCam == 0 && g_unk00acb7b4 == 0 && g_unk00a97d9c == -1 &&
       menu != 0xd && menu != 0xc && menu != 0xe && menu != 0xf &&
       menu != 0x11 && menu != 0x12 && menu != 0x13 && menu != 0x10 &&
