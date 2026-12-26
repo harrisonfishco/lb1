@@ -82,9 +82,9 @@ extern "C++" i32 rtlDynamicSetColours(i32 id, nuvec_s *colour,
                                       nuvec_s *secondary);
 extern "C++" i32 rtlDynamicSetPos(i32 id, nuvec_s *position);
 i32 qrand(void);
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
-                                                  i32 count, f32 time, i32 a,
-                                                  i32 b, i32 c);
+extern void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
+                                              i32 count, f32 time, i16 a, i16 b,
+                                              numtx_s *c);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, u32 col, f32 endw, f32 len);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,

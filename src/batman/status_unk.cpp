@@ -1005,7 +1005,8 @@ extern f32 flt_0085898c;
 i32 MenuAutosaveBusyCheck(void);
 i32 TriggerAutoSave(void);
 void Text_Nop(void);
-extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
+struct menu_s;
+extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 
 struct StatusPacket64;
 void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha);

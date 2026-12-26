@@ -116,7 +116,7 @@ struct Rail00632230World;
 struct Big006326e0;
 extern Big006326e0 *g_unk00ab364c;
 Rail00632230World *WorldInfo_CurrentlyActive(void);
-void NewPlayerCharacter(char *obj, i32 a, i32 b, i32 c);
+i32 NewPlayerCharacter(char *obj, i32 a, i32 b, i32 c);
 void *edSpline_SplineFind(Rail00632230World *owner, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00632230

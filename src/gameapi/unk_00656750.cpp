@@ -64,7 +64,7 @@ struct List00656910 {
 };
 
 struct MtlFlags;
-extern "C" void NuMtlDestroy(MtlFlags *material);
+extern void NuMtlDestroy(MtlFlags *material);
 struct MtlPair006567a0 {
   char pad0[0x3dc];
   MtlFlags *a;

@@ -923,9 +923,10 @@ static void drawSceneSphere(PortalScene *scene, i32 sphere_index) {
   }
 }
 
-NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id);
+NUPORTAL_FRUSTUM *buildFrustrum(nuvec_s *minimum, nuvec_s *maximum,
+                                i16 room_id);
 NUPORTAL_FRUSTUM *copyFrustrum(NUPORTAL_FRUSTUM *source);
-void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum);
+void computePortalExtents(NUPORTAL *portal, nuvec_s *maximum, nuvec_s *minimum);
 NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count);
 void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum);
 void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
@@ -3966,7 +3967,7 @@ void NuMtxInv(numtx_s *m, numtx_s *m0);
 void NuMtxLookAtD3D(void *m, f32 *from, f32 *to, f32 *up);
 void FUN_006889b0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar);
 
-void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners,
+void PostShadowComputeFrustumCube(const nucamera_s *camera, NUVEC4 *corners,
                                   NUVEC4 *plane);
 i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
                             NUVEC4 *planes);

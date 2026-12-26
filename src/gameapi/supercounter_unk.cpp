@@ -43,8 +43,10 @@ void SuperCounterConfig_Reset(SUPERCOUNTER *counter) {
 
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
-struct LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
-struct AREADATA *Area_FindByName(char *name, i32 *indexDest);
+struct LEVELDATA_s;
+LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
+struct AREADATA_s;
+AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 i32 CharIDFromName(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00652290
@@ -260,7 +262,9 @@ struct SCWorldView {
 };
 extern SCCamView *GameCam;
 extern SCWorldView *WORLD;
-int Players_AveragePos(nuvec_s *position, void *socket_position);
+struct nuvec_s;
+struct SOCKPOSITION_s;
+i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position);
 SCCounterView *SuperCounters_FindPickup(SCWorldView *world, void *gizmo,
                                         nuvec_s *position,
                                         SCPickupView **pickup);

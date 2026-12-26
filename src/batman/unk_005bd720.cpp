@@ -40,12 +40,13 @@ public:
 
 void NuPause(i32 a);
 void NuSound3StopRumble(void);
-extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
+struct menu_s;
+extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 #include "../gameapi/timer_unk.h"
 void ResetTimer(TIMER *timer, f32 reset_time);
 struct nuvec_s;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void PcInput_SetCtrlStringPlayer(i32 pad_index);
+void PcInput_SetCtrlStringPlayer(i8 pad_index);
 
 // GLOBAL: LEGOBATMAN 0x00ad7400
 extern i32 memcard_autosaveenabled;
@@ -297,7 +298,7 @@ extern i32 g_unk00aca430;
 // GLOBAL: LEGOBATMAN 0x00aca43c
 extern i32 g_unk00aca43c;
 
-i32 CutScenePlayer_Active(void);
+void *CutScenePlayer_Active(void);
 LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 
 // FUNCTION: LEGOBATMAN 0x005bddc0

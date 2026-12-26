@@ -331,7 +331,8 @@ extern const f64 g_unk008543e8;
 extern const f32 g_unk0086e9ec;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-struct WORLDINFO *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void *FUN_00664ab0(void *world, char *player);
 void Unk_00664c20(char *o, void *a, i32 b);
 void FUN_0062c880(char *o, void *a, i32 b);

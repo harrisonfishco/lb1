@@ -3082,7 +3082,7 @@ void FUN_006a5d90(void) {
 int NuFileOpen(char *path, int mode);
 void NuFParClose(NUFPAR *parser);
 void NuFileClose(int file);
-void Unk_006a10a0(void); // empty; called here with the message buffer
+void Unk_006a10a0(...); // empty; called here with the message buffer
 
 struct Unk006a5e30Sys {
   char pad0[0x1c];
@@ -6897,7 +6897,7 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void NuSpecialClear(nuhspecial_s *special);
 void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object,
                               AIPACKET *packet, i32 checks, i32 ground);
-void FUN_006a9f40(AISYS *system, AIPATH *path, AIPATHNODE *node);
+void FUN_006a9f40(void *system, AIPATH *path, AIPATHNODE *node);
 void FUN_006b9ae0(AISYS *system, APIOBJECT *object, AIPACKET *packet,
                   AISCRIPTPROCESS_s *processor, f32 elapsed);
 void AISysCharacterMovement(AISYS *system, AIPACKET *packet, APIOBJECT *object,

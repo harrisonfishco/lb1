@@ -506,7 +506,7 @@ struct LgoObj {
   u32 flags;
 };
 extern WorldView140 *WORLD;
-extern "C" i32 FUN_00703d20(void *a, void *b, void *c, void *d);
+extern i32 FUN_00703d20(void *a, nuvec_s *b, nuvec_s *c, nuvec_s *d);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unk00850fac;
 
@@ -1843,8 +1843,8 @@ void Particles_DumpAreaPage() {
 }
 
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
-extern "C" void DebrisStatusAlwaysOn(i32 *handle);
-extern "C" void DebrisStatusAlwaysOff(i32 *handle);
+extern void DebrisStatusAlwaysOn(i32 *handle);
+extern void DebrisStatusAlwaysOff(i32 *handle);
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct UnkWorldPage {
   char pad0[0x2adc];
@@ -2031,8 +2031,8 @@ struct SCSlot {
 extern SCSlot g_unk00ad1080[1];
 extern i16 g_unk0096197c;
 extern u16 g_unk00961980;
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 i32 FUN_005f5350(GameObject_s *obj, void *blowup, i32 a);
 struct Slot00ad1080;
 Slot00ad1080 *Unk_00642ac0(void *p);

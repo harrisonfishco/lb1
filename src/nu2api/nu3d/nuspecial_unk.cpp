@@ -84,8 +84,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name) {
 
 extern int special_debug;
 void FUN_006fced0(...);
-extern "C" int NuStrICmpWC(const char *pattern, const char *name,
-                           const char *wildcards);
+extern i32 NuStrICmpWC(char *pattern, char *name, char *wildcards);
 
 // FUNCTION: LEGOBATMAN 0x0070eee0
 static int NuSpecialFindMultiWC(nuhspecial_s *dest, nugscn_s *scene,

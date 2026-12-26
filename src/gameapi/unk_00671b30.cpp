@@ -1785,8 +1785,8 @@ struct Cls00674610 {
 
 void FUN_00612090();
 void ResetAnimPacket(void *packet, i32 animation);
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 
 #include "../nu2api/numath/nuvec.h"
 

@@ -326,7 +326,8 @@ struct Unk48bf70Obj {
   Unk48bf70Packet *packet;
 };
 struct MENU;
-MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+struct menu_s;
+menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
 void SetBonusWinner(i32 player);
 void ClearUnk5d31f0Slots(void);
@@ -1088,7 +1089,7 @@ i32 FUN_0048d800(numtx_s *m) {
 u32 GizmoPickups_TotalScore(void *world);
 u32 GizmoBlowups_TotalScore(void *world);
 u32 GizBuildIts_TotalScore(void *world);
-i32 GizForce_TotalScore(void *world);
+u32 GizForce_TotalScore(void *world);
 i32 FUN_005b9aa0(void *world);
 i32 GizTurrets_TotalScore(void *world);
 i32 FUN_00449f70(void);
@@ -1649,7 +1650,8 @@ void FUN_0048e780(i32 type_id, void *position, void *velocity, f32 lifetime,
 }
 
 struct MISSIONSYS_s;
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct MISSIONDATA_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 extern f32 g_unk00acd9a0[];
 
 // from saga-pc legogame/gizmopickup.cpp

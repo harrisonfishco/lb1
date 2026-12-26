@@ -16,7 +16,7 @@ struct PCStringEntry {
   const char *str;
 };
 
-extern "C" i32 NuLanguageGet(void);
+extern i32 NuLanguageGet(void);
 extern "C" void *memset(void *, int, unsigned);
 
 // GLOBAL: LEGOBATMAN 0x0094d6f8

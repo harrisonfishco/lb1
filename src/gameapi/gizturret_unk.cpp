@@ -689,7 +689,9 @@ struct TurretBolt {
 };
 
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-BOLT_s *Bolt_Add(BoltObj_s *owner, nuvec_s *position, numtx_s *matrix,
+struct bolt_s;
+struct nuvec_s;
+bolt_s *Bolt_Add(BoltObj_s *owner, nuvec_s *position, numtx_s *matrix,
                  i32 type_id, u32 hit_flags);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialGetOnScreenFn(nuhspecial_s *special);

@@ -114,7 +114,7 @@ struct GIZDIGSYS_s {
 };
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-i32 NuFParPushCom(NUFPAR *parser, NUFPCOMJMP *commands);
+i32 NuFParPushCom(nufpar_s *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
@@ -233,11 +233,14 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
-void GameAnimSet_SetVisibility(void *parts, i32 visible);
-void GameAnimSet_JumpToStart(GAMEANIMSET_s *parts);
+void GameAnimSet_SetVisibility(GAMEANIMSET_s *parts, i32 visible);
+i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *parts);
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *parts);
-void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a,
-                                   i32 count);
+struct GAMEANIMOBJPOOL_s;
+union variptr_u;
+GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
+                                                variptr_u *buf_end, i32 a,
+                                                i32 count);
 void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
                          struct GAMEANIMSYS_s *anim_sys);
 i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
@@ -1337,8 +1340,8 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void PlayGruntSfx(GameObject_s *object);
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void GameCam_HitJudder(void);

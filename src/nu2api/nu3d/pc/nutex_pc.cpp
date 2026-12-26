@@ -1648,8 +1648,8 @@ void Unk_006e5fc0(void) {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-extern "C" i64 NuFileOpenSize(i32 id);
-extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
+extern i64 NuFileOpenSize(i32 id);
+extern i32 NuFileRead(i32 file, void *buf, i32 size);
 void Unk_006e40e0(void);
 int NuTexCreateNative(void *tex);
 struct Unk6e6060Tex {

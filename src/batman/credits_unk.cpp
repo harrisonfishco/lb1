@@ -243,7 +243,7 @@ extern EXTRAMODEL_s *g_unk009363ac;
 extern char g_unk009c591c[];
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern char *g_unk00ab3960[8];
-extern "C" i32 Collection_Got(i32 id);
+extern i32 Collection_Got(i32 id);
 i32 FUN_00640aa0(void *list, u32 mask, u32 value, void *out, void *a, void *b,
                  i32 c);
 i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability, i32 *index);
@@ -1498,7 +1498,9 @@ extern Unk4a64e0Entry Hub_ModelList[];
 extern Unk4a64e0Entry g_unk00aca490[];
 // GLOBAL: LEGOBATMAN 0x00aca288
 extern Unk4a64e0Entry g_unk00aca288[];
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
 // FUNCTION: LEGOBATMAN 0x004a9250
 static void FUN_004a9250(i32 area, Unk4a64e0Entry **list,
@@ -2224,11 +2226,11 @@ extern LEVELDATA_s *GothamStreetsIntroLevel;
 extern LEVELDATA_s *LDataList;
 extern i32 LEVELCOUNT;
 extern i32 TitleSeqTracks[6];
-void Titles_Init(void);
+void Titles_Init(WORLDINFO_s *);
 void Titles_Draw(void *world);
 void UpdateStatusScreen(void);
 void DrawStatusScreen(void);
-void Credits_Load(void);
+void Credits_Load(WORLDINFO_s *, variptr_u *, variptr_u *);
 void Credits_DrawGame(void);
 void Credits_DrawPanel(void);
 void Level_Thunk_401cad(void);
@@ -4446,10 +4448,12 @@ void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end);
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
                         variptr_u *buf_end);
 void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort);
-CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1,
-                       struct nugscn_s *gscn2, i32 param1, VARIPTR *buf,
-                       VARIPTR *buf_end, i32 param2, i32 param3,
-                       CS_WORLDINFO_s *world);
+struct cutsys_s;
+struct nugscn_s;
+union variptr_u;
+cutsys_s *CutScenes_Load(char *config, nugscn_s *gscn1, nugscn_s *gscn2,
+                         i32 param1, variptr_u *buf, variptr_u *buf_end,
+                         i32 param2, i32 param3, CS_WORLDINFO_s *world);
 void CharScenes_LevelLoad(CSWORLD *world);
 SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene);
 void LevelSplines_InitForLevel(WORLDINFO_s *world);

@@ -867,7 +867,7 @@ struct Unk006ea4b0Grab {
   void FUN_0052d240(Unk006ea520Obj *obj);
   void FUN_0052d320(Unk006ea520Obj *obj);
 };
-void Unk_006e40d0(Unk006ea520Obj *obj);
+void Unk_006e40d0(...);
 
 // FUNCTION: LEGOBATMAN 0x006ea4b0
 void FUN_006ea4b0(Unk006ea520Obj *obj) {

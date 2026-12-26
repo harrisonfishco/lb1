@@ -603,7 +603,8 @@ i32 rtlResetDynamic(void);
 void SetPartRTLSet(u32 rtl_set);
 void FUN_005f98d0(char *obj);
 void MenuReset(void);
-extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
+struct menu_s;
+extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 void ResetTimer(TIMER_s *timer, f32 reset_time);
 void InitGameObjectLights(void);
 void ResetLevSfx(WORLDINFO_s *world);
@@ -972,7 +973,7 @@ extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 extern void PCDeviceSetDefaultRenderStates(void);
 extern i32 FUN_005fa160(i32 area);
-void WorldInfo_Load(void *w);
+void WorldInfo_Load(WORLDINFO_s *w);
 // FUNCTION: LEGOBATMAN 0x005c9860
 void FUN_005c9860(void) {
   NudxFw_D3DBeginCriticalSection();
@@ -1003,7 +1004,9 @@ extern i32 g_unk009cac38;
 extern i32 g_unk0096089c;
 // GLOBAL: LEGOBATMAN 0x00ab39e4
 extern i32 g_unk00ab39e4;
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void Unk_00719d90Set(i32 v);
 

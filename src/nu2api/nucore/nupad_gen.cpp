@@ -3899,7 +3899,7 @@ extern f32 elapsedShaderTimeAPI;
 // GLOBAL: LEGOBATMAN 0x029f3ee4
 extern f32 g_unk029f3ee4;
 
-extern "C" void NuTimeGetTicksPS(u32 *low, u32 *high);
+extern void NuTimeGetTicksPS(u32 *low, u32 *high);
 
 static inline void NuTimeGetChecked(NUTIME *t) {
   NuTimeGetTicksPS(&t->low, (u32 *)&t->high);
@@ -4570,7 +4570,7 @@ void NuPadMapPortToPS2Port(int pad, int port) {
 }
 
 void Unk0051f900(void);
-void PcInput_EnableKeyboards(void *data, int size);
+void PcInput_EnableKeyboards(const i16 *data, i32 size);
 // GLOBAL: LEGOBATMAN 0x0099f2e0
 short PlayerLastPort[4] = {-1, -1, -1, -1};
 

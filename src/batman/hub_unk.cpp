@@ -514,7 +514,8 @@ struct HubAreaHdr {
   i32 *key;
   char pad38[8];
 };
-struct HUBAREAINFO *HubAreaInfo_Get();
+struct HUBAREAINFO_s;
+HUBAREAINFO_s *HubAreaInfo_Get(void);
 
 extern char *CDataList;
 extern char *GCDataList;
@@ -1701,7 +1702,7 @@ void Unk_00496420(void) {}
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 i32 FUN_0073c990(f64 v);
-void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, i32 d);
+void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
 extern f32 g_unk00966830;
 extern f32 g_unk00966834;
 extern f32 g_unk00966838;
@@ -2178,7 +2179,8 @@ struct HubResetLight {
 };
 struct CustomiserOwnerView;
 void FUN_00614650(CustomiserOwnerView *o);
-struct HUBEPISODEINFO *HubEpisodeInfo_Get();
+struct HUBEPISODEINFO_s;
+HUBEPISODEINFO_s *HubEpisodeInfo_Get(void);
 extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // GLOBAL: LEGOBATMAN 0x009c9710
@@ -2756,8 +2758,8 @@ void FUN_00496b60(f32 alpha, i32 area, i32 flag);
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   nuhspecial_s *special);
-i32 DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
-                          i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
+void DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
+                           i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
 
 // FUNCTION: LEGOBATMAN 0x00499250
 void Unk_00499250(void) {
@@ -4865,7 +4867,7 @@ void FUN_0063e330(void *position, f32 scale, void *set, void *buf);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *out);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
-extern "C" i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *matrix);
+extern i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *matrix);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 extern "C" void NuRndrStartReflectionRender(i32 value);
@@ -5264,7 +5266,7 @@ extern NUVEC4 g_unk0093f600;
 // GLOBAL: LEGOBATMAN 0x0093f630
 extern NUVEC4 g_unk0093f630;
 extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
-extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void SetLevelSfxBits(i32 a);
 
 struct Unk49e860Slot {
@@ -5957,8 +5959,8 @@ void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 i32 MenuAutosaveBusyCheck(void);
 void FUN_00426510(void);
 u32 Hub_CanStartMenu(u32 mask, u32 *out);
-struct HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players);
-struct HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index);
+HUBEPISODEINFO_s *HubEpisodeInfo_FindNearestMapToPlayers(u32 players);
+HUBEPISODEINFO_s *HubEpisodeInfo_FindFromEpisodeIndex(i32 index);
 i32 FUN_004e5ae0(ShopArg *a);
 i32 FUN_004ef7a0(i32 a);
 void FUN_004ec9e0(ShopArg *a);
@@ -5972,8 +5974,9 @@ void FUN_006130b0(CustomiserOwnerView *o);
 i32 Missions_PartyAvailable(MISSIONSYS *ms);
 int Episode_CountOpenAreas(struct AreaList00648de0 *list, int *num_done);
 i32 HubAreaInfo_IsAreaOpen(WORLDINFO_s *world, HUBAREAINFO *info);
-extern "C" void PlaySfxAndSetPitch(char *name, NUVEC *position, f32 pitch);
-GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode);
+extern void PlaySfxAndSetPitch(char *name, nuvec_s *position, f32 pitch);
+struct GIZBUILDIT_s;
+GIZBUILDIT_s *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode);
 
 #define HUB_SAVE_AREA(area, field)                                             \
   (*(u8 *)(g_unk009c59cc + (area) * 12 + 0x77d8 + (field)))

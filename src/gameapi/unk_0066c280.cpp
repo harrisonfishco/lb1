@@ -306,7 +306,7 @@ void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz,
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz,
                       f32 scale, f32 alpha, i32 a, i32 b);
 // GLOBAL: LEGOBATMAN 0x00967f30
 extern nuvec_s g_unk00967f30;

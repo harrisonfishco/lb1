@@ -1831,8 +1831,8 @@ struct debris_part_header_s {       // 0xa4c
 #include "nuhspecial.h"
 struct numtx_s;
 void NuSpecialConstAlpha(int enabled, f32 alpha);
-int NuDisplayListRndrSpecial(nuhspecial_s *handle, numtx_s *matrix, int a,
-                             void *b, void *c);
+i32 NuDisplayListRndrSpecial(nuhspecial_s *handle, numtx_s *matrix, i32 a,
+                             i32 b, i32 c);
 // FUNCTION: LEGOBATMAN 0x006edd70
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha) {
   i32 result;

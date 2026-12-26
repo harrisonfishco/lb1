@@ -447,8 +447,8 @@ void FUN_00650790(f32 a, f32 b, f32 c, f32 d, f32 e, i32 index,
                   Unk47e300Player *player, f32 f, i32 g);
 void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember, f32 phase,
                     i32 red, i32 green, i32 blue);
-i32 DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
-                          i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
+void DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
+                           i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
 void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
                   i32 mode);
 
@@ -693,7 +693,7 @@ extern f32 g_unk0093d78c;
 extern f32 g_unk0093d79c;
 
 Unk479990World *WorldInfo_CurrentlyActive(void);
-void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, i32 d);
+void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
 int sprintf(char *buf, const char *fmt, ...);
 
 static __inline f32 StatusFadeRatio(Unk47e300State *stage, f32 length) {

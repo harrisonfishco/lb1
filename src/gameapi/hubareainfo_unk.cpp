@@ -275,7 +275,8 @@ void MakeMenuPacket();
 void NeedScreenGrab(i32 needed);
 void BackDrop_ResetColours();
 void Hint_CancelCurrent();
-extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
+struct menu_s;
+extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x006184a0
 void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,

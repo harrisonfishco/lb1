@@ -250,7 +250,8 @@ struct Unk699740Uniform {
   i32 register_index; // 0x14
 };
 struct ShaderUniformRecord;
-ShaderUniformRecord *NuShaderUniformGetByString(const char *name);
+struct shader_uniform_record_s;
+shader_uniform_record_s *NuShaderUniformGetByString(const char *name);
 class Unk699740Interp {
 public:
   const char *getDefineMarker(const Unk699740Var &v);

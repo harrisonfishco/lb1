@@ -929,8 +929,8 @@ void PlayHurtSfx(GameObject_s *object);
 i32 Unk_005d7750(GameObject_s *owner);
 i32 GetUnk0093618c(void);
 Unk5f1330Mid *PlayerItems_CurrentItem(Unk5f1330Obj *p);
-extern "C" u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
-extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+extern u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
+extern void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
@@ -4925,7 +4925,7 @@ typedef struct GAMECHARACTERDATA_s {
 extern GCDATA *GCDataList;
 
 i32 InStory(void);
-i32 Suits_CollectedFlags(u32 flags);
+char *Suits_CollectedFlags(u32 flags);
 
 // FUNCTION: LEGOBATMAN 0x005c2ed0
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
@@ -6539,7 +6539,7 @@ void InteractiveDisplay::Render() { RenderWhiteNoise(1.0f); }
 // GLOBAL: LEGOBATMAN 0x009607d0
 extern f32 g_unk009607d0[3];
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
-extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void GetUnk716ae0(nuvec_s *out);
 
 struct IDU4 {

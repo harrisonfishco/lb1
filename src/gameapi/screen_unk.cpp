@@ -1035,7 +1035,7 @@ void FUN_005a5280(void) {
 
 extern "C" i32 FUN_007284b0(i32 a, i32 b);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
-extern "C" numtl_s *NuMtlCreate3D(i32 count);
+extern numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 extern i32 g_unk00a97d58;
 extern i32 g_unk00a97d34;
@@ -1218,7 +1218,8 @@ extern i32 g_unk009a1e44;
 extern i32 g_unk029f3f74;
 // GLOBAL: LEGOBATMAN 0x029f3f78
 extern i32 g_unk029f3f78;
-void FUN_006f5b20(i32 a, i32 b, void *c);
+struct PrimMtl;
+void FUN_006f5b20(u32 a, u32 b, PrimMtl *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void SetUnk029f2d88(i32 v);

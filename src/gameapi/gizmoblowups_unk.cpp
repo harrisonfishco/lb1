@@ -998,11 +998,10 @@ void EvaluateBlowupAnimToMtx(GIZMOBLOWUP_s *blowup, GIZMOBLOWUPTYPE_s *type,
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position,
-                                                  i32 count, f32 time,
-                                                  i16 z_rotation,
-                                                  i16 y_rotation,
-                                                  NUMTX *particle_orientation);
+extern void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position,
+                                              i32 count, f32 time,
+                                              i16 z_rotation, i16 y_rotation,
+                                              numtx_s *particle_orientation);
 i32 IsSfxLooping(i32 sfx);
 void *GameAntiNode_Add(void *sys, nuvec_s *pos, u16 rot, void *data, f32 f,
                        i32 flag);
@@ -1516,15 +1515,15 @@ extern ADDGAMEMSG AddGameMsg_Default;
 
 void *AddGameMsg(ADDGAMEMSG *message);
 u8 *Hint_FindHint(i32 id);
-i32 Transform_TargettedByObj(GIZMOBLOWUP_s *blowup);
+GameObject_s *Transform_TargettedByObj(void *blowup);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 u64 Cheats_CheckFlags(u64 flags);
 void MiniKitDetector(nuvec_s *position);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 extern "C" i32 NewShadowOnPlatform(void);
-extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position,
-                                            i32 count, i16 z_rotation,
-                                            i16 y_rotation);
+extern void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position,
+                                        i32 count, i16 z_rotation,
+                                        i16 y_rotation);
 void FUN_005d4220(void);
 
 #define CABLE_P4(p) (*(u8 **)((u8 *)(p)->cable157c + 4))

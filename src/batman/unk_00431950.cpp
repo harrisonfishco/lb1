@@ -637,9 +637,12 @@ struct Unk432480World {
 };
 
 int sprintf(char *buf, const char *fmt, ...);
-AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 a,
-                       i32 b);
-struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
+struct AISCRIPT_s;
+AISCRIPT_s *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 a,
+                         i32 b);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a,
                            char *name, void *c, i32 d, void *script,
                            void *state);
@@ -1218,7 +1221,7 @@ struct CharDataBlock {
   char pad4[0x240 - 0x238];
 };
 
-extern "C" i32 SecurityDoor_FindTypeIX(char *name);
+extern i32 SecurityDoor_FindTypeIX(char *name);
 extern "C" i32 FUN_00641230(i32 a, i32 b);
 extern CharDataView *CDataList;
 extern CharDataBlock *GCDataList;
@@ -1817,7 +1820,7 @@ i32 Cheat_SetOn(void *cheat, i32 on, i32 unused);
 void Unk_005d4ee0();
 void FUN_004090c0();
 void Customiser_CopyNames_006145d0();
-char *Unk_0060ff90(i32 a, i32 b);
+u8 *Unk_0060ff90(i32 a, i32 b);
 void Unk004ecdb0();
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
@@ -3155,13 +3158,13 @@ void ReleaseBuildIt(GameObject_s *player, i32 blend);
 void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
                   BOLT_s *bolt);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
-              u16 flags, i32 probe, i32 context);
+              i32 flags, i32 probe, i32 context);
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
                               float y_radius_a, nuvec_s *position_b,
                               float radius_b, float y_radius_b);
 i32 NuAtan2D(f32 dx, f32 dy);
 void FUN_0048db00(PowerObjView *obj, nuvec_s *pos);
-void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation);
+void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32);
 void FUN_0048dd90(i32 id, Unk0048dd90Obj *o);
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
                              i32 type_index, i32 model_variant,

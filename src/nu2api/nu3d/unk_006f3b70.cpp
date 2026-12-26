@@ -3865,7 +3865,7 @@ extern i32 g_unk029dcc60;
 // GLOBAL: LEGOBATMAN 0x029dcc64
 extern i32 g_unk029dcc64;
 extern i32 g_unk009a1a7c;
-i32 FUN_006930a0(void);
+char *FUN_006930a0(void);
 void FUN_006ec890(void);
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
                                         u32 stride);
@@ -4584,7 +4584,7 @@ struct NUMTL_PS {
   char pad15d[0x1f0 - 0x15d];
   u32 vertex_format;
 };
-void NuShaderMtlDescInit(void *shader);
+void NuShaderMtlDescInit(char *shader);
 struct NUPLANE;
 struct NUPORTALSPHERE {
   char pad0[0x10];

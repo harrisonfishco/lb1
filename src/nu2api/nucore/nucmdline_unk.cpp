@@ -99,7 +99,7 @@ void NuFrameBegin(void) {
 void NuFrameSetMinDelay(int delay) { nuapi_min_delay = delay; }
 
 // --- PrintStartupString: one line of the startup log on screen ------------
-void NuQFntPushPrintMode(int mode);
+void NuQFntPushPrintMode(u32 mode);
 void NuQFntPushCoordinateSystem(int mode);
 void NuQFntSet(void *font);
 void NuQFntSetColour(void *font, int colour);

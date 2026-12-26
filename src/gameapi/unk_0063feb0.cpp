@@ -78,7 +78,8 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 i32 CharIDFromName(char *name);
-struct AREADATA *Area_FindByName(char *name, i32 *indexDest);
+struct AREADATA_s;
+AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 void CollectionConfigDiagnostic(char *file, ...);
 extern i32 g_unk00ad0bf8;
 
@@ -335,9 +336,9 @@ struct CompletionView {
   char pad0[2];
   u8 b2;
 };
-extern "C" i32 FUN_00648e40(u8 mask, i32 *total);
-extern "C" i32 AllMiniKitsDone(char *p, u32 mask);
-extern "C" i32 Game_100PercentComplete();
+extern i32 FUN_00648e40(u8 mask, i32 *total);
+extern i32 AllMiniKitsDone(char *p, u32 mask);
+extern i32 Game_100PercentComplete(void);
 // GLOBAL: LEGOBATMAN 0x00aca594
 extern AREASAVE_s *Game_AreaSave;
 extern CompletionView *Game_CompletionSave;

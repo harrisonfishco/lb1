@@ -516,7 +516,10 @@ void SetCameraEffectMatrix(void) {
 
 extern i32 g_specular_flag_029f1be8;
 extern i32 g_specular_flag_029f1bfc;
-i32 NuRndrSetSpecularLightPS(const void *direction, const void *intensity);
+struct nuvec_s;
+struct nuvec4_s;
+i32 NuRndrSetSpecularLightPS(const nuvec_s *direction,
+                             const nuvec4_s *intensity);
 // FUNCTION: LEGOBATMAN 0x005a24d0
 void SetCameraMatrices(void) {
   g_specular_flag_029f1be8 = 1;

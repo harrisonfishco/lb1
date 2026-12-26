@@ -344,8 +344,8 @@ extern f32 g_unk00a96028;
 extern f32 g_unk00a96078;
 
 i32 NuSpecialDrawAt(void *special, numtx_s *mtx);
-void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, i32 angle_z,
-                      i32 angle_x, f32 scale, f32 alpha, i32 a, i32 b);
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 angle_z,
+                      u16 angle_x, f32 scale, f32 alpha, i32 a, i32 b);
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
 
@@ -960,7 +960,7 @@ u64 Cheats_CheckFlags(u64 flags);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void Shard_Collect(void *shard, void *obj);
 void NewRumble(void *pad, f32 strength, i32 frames);
-void KeepPointOnScreen(void *position, void *velocity);
+void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
 void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      nuvec_s *target_position, f32 target_scale, u8 red,
                      u8 green, u8 blue, u32 flags, f32 duration);

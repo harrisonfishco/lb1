@@ -494,7 +494,8 @@ struct Unk4b7890Obj {
   u8 mode;
 };
 void SetBonusWinner(i32 player);
-extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
+struct menu_s;
+extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 void ClearUnk5d31f0Slots(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 

@@ -309,9 +309,9 @@ struct GIZSPECIAL_s {
   GAMEANIMSET_s *anim_set; // 0x20
 };
 extern i32 gizspecial_gizmotype_id;
-void GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
-void GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
-void GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
+i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
+i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
+i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
 i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
 
 // FUNCTION: LEGOBATMAN 0x00483ae0
@@ -894,7 +894,7 @@ extern GIZFORCE_s *GizForceSFX_force;
 extern NUFPCOMJMP GizForceSFX_ConfigKeywords[];
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-i32 NuFParPushCom(NUFPAR *parser, NUFPCOMJMP *commands);
+i32 NuFParPushCom(nufpar_s *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
@@ -1147,8 +1147,11 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void GameAnimSet_SetVisibility(void *parts, i32 visible);
-void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a,
-                                   i32 count);
+struct GAMEANIMOBJPOOL_s;
+union variptr_u;
+GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf,
+                                                variptr_u *buf_end, i32 a,
+                                                i32 count);
 void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
                          struct GAMEANIMSYS_s *anim_sys);
 i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);

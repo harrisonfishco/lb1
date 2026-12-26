@@ -371,7 +371,9 @@ extern u16 g_unk009c8f2c[2];
 extern f32 FRAMETIME;
 extern f32 g_unk00a97d70;
 extern char **TTab;
-i32 FindGameMsgs(i32 type, i32 unused, i32 clear, i32 player, void *a, void *b);
+struct GAMEMESSAGE_s;
+i32 FindGameMsgs(i32 type, i32 unused, i32 clear, i32 player, GAMEMESSAGE_s *a,
+                 GAMEMESSAGE_s **b);
 f32 CurrentHintAlpha(void);
 void AddFancyMessage(char *text, float x, float y, float scale, float duration,
                      i32 message_id, i32 colour_type);
@@ -1036,7 +1038,9 @@ i32 GizmoPickup_NumberOfType(WORLDINFO_s *world, i32 type_index,
                              char type_code);
 void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
                             i32 total);
-MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 u32 TrueHeroBarActive();
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;

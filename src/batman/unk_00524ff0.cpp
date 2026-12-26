@@ -156,7 +156,7 @@ void PCCreateMouseCursorMaterial();
 extern "C" void NuRndrBeginScene(i32 hint);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void NuRndrEndScene(void);
-extern "C" i32 NuRndrSwapScreen(i32 mode);
+extern i32 NuRndrSwapScreen(i32 mode);
 void StreamProcessInit(u32 a);
 void bgProcInit(void);
 void NuPadUnk006d5ca0(int value);

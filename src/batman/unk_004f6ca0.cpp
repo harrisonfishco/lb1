@@ -639,8 +639,12 @@ extern void GCutsceneSetCallback_ad759c(void *fn);
 extern void GCutsceneSetCallback_ad75a4(void *fn);
 extern void GCutsceneSetCallback_ad75a8(void *fn);
 extern void GCutsceneSetCallback_ad75b4(void *fn);
-extern void CutScene_CreateCharacterInstance(void);
-extern void CutScene_ResetCharacters(void);
+struct cut_load_character_s;
+struct CutEvalCharacterInstance;
+extern void CutScene_CreateCharacterInstance(cut_load_character_s *,
+                                             CutEvalCharacterInstance *);
+struct CutResetInstance;
+extern void CutScene_ResetCharacters(CutResetInstance *);
 
 // FUNCTION: LEGOBATMAN 0x004f53f0
 void FUN_004f53f0(void) {
@@ -2132,7 +2136,11 @@ void GizObstacle_SetDefaultSFXFn_BATMAN();
 void FUN_004ab800(LEVELDATA_s *level);
 extern "C" void FUN_0063e9b0(struct Unk63e9b0Owner *object);
 void FUN_006c1e90();
-void NuAnimBuffProceduralAnimation();
+struct ANI3_BUFFER;
+struct NUHGOBJ_EVAL;
+struct NUHGOBJ_JOINT_OVERRIDE;
+void NuAnimBuffProceduralAnimation(ANI3_BUFFER *, NUHGOBJ_EVAL *, i32,
+                                   NUHGOBJ_JOINT_OVERRIDE *);
 
 // GLOBAL: LEGOBATMAN 0x0095eb8c
 extern i32 g_unk0095eb8c;
@@ -2381,7 +2389,8 @@ void UpdateTimer(TIMER *timer);
 void NuSound3Update();
 void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
 vufnt_s *Text_IsFontLoaded(void);
-MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+struct menu_s;
+menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
 void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour,

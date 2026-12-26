@@ -1127,7 +1127,7 @@ public:
 };
 
 void NuTimeBarSlotBegin(i32 timer, i32 colour, const char *label);
-void NuTimeBarSlotEnd(i32 timer, i32 colour);
+i32 NuTimeBarSlotEnd(i32 timer, i32 colour);
 i32 NuTimeBarCreateSet(i32 *colours);
 void NuTimeBarSetRender(i32 set);
 
@@ -1207,12 +1207,13 @@ void NuQFntPushPrintMode(u32 mode);
 void NuQFntPopPrintMode(void);
 void NuQFntPushCoordinateSystem(i32 mode);
 void NuQFntPopCoordinateSystem(void);
-void NuQFntSet(VUFNT *font);
-void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
-void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height);
-void NuQFntMove2d(VUFNT *font, f32 x, f32 y, f32 z);
-void NuQFntSetColour2d(VUFNT *font, u32 colour);
-void NuQFntPrint2dU(VUFNT *font, char *text);
+void NuQFntSet(vufnt_s *font);
+void NuQFntSetScale(vufnt_s *font, f32 x_scale, f32 y_scale);
+void NuQFntSetPointSize(vufnt_s *fontp, f32 width, f32 height);
+struct QFntFile_s;
+void NuQFntMove2d(QFntFile_s *font, f32 x, f32 y, f32 z);
+void NuQFntSetColour2d(vufnt_s *font, u32 colour);
+void NuQFntPrint2dU(vufnt_s *font, char *text);
 float NuSpecialGetF_00710270(void);
 float NuSpecialGetF_00710280(void);
 

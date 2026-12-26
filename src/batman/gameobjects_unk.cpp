@@ -1101,7 +1101,7 @@ void TakeOverGameObject2(struct GameObject_s *rider,
                          struct GameObject_s *vehicle, i32 blend_camera);
 void TakeOver2GetIn(struct GameObject_s *rider, struct GameObject_s *vehicle);
 
-extern "C" void RegisterTakeOverObject(char *obj);
+extern void RegisterTakeOverObject(char *obj);
 i32 TakeOverStart_004a4750(char *a, char *b, i32 c, i32 d);
 extern f32 g_unk0096548c;
 
@@ -1169,8 +1169,8 @@ void FUN_004a48a0(char *a, char *b, i32 c) {
 extern char *g_unk00ab364c;
 extern i32 HIGHGAMEOBJECT;
 extern f32 g_unk008510a4;
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 struct ANIMPACKET_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void PlayJumpSfx(struct GameObject_s *object_, i32 type);
@@ -1600,7 +1600,8 @@ struct Unk005d5330View;
 struct AISYS_s;
 struct AIAREA_s;
 struct WORLDINFO_s;
-GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
+struct GIZMO_s;
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 HINT *Hint_FindHint(i32 id);
 unsigned int Unk_GetByte16_005d4830(const unsigned char *p);
 void Unk_005d5330(Unk005d5330View *h);

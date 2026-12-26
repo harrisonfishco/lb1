@@ -1613,7 +1613,7 @@ static CurveV4 g_unk02a10c20;
 static CurveV4 g_unk02a10c30;
 // GLOBAL: LEGOBATMAN 0x02a10c40
 static f32 g_unk02a10c40;
-extern "C" i32 NuVideoGetAspect(void);
+extern i32 NuVideoGetAspect(void);
 
 #define CURVE_VTX(px, py, pz, pu, pv)                                          \
   {                                                                            \

@@ -28,7 +28,7 @@ struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
-void ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp);

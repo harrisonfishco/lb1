@@ -434,8 +434,8 @@ struct NURND_VERTEX3D {
   u32 colour;
   f32 u, v;
 };
-void NuRndrTriStrip3dClip(NURND_VERTEX3D *vertices, i32 count, NUMTX *matrix,
-                          void *material);
+i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
+                         void *material);
 
 // FUNCTION: LEGOBATMAN 0x00656470
 extern "C" void DrawRipple(RIPPLE_NODE *node) {

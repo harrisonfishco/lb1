@@ -821,8 +821,8 @@ struct SplinePointList : public CSList<SplinePointBlock> {
 
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end,
                      VuVec &second_control);
-void BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control,
-                   VuVec &end, VuVec &second_control, f32 t);
+i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
+                  VuVec &second_control, f32 t);
 
 class SplineObject { // size unknown
 public:

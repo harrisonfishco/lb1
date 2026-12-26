@@ -68,7 +68,7 @@ typedef struct PUZZLESYS_s {
   nuhspecial_s pieces[9]; // 0x08
 } PUZZLESYS;
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // GLOBAL: LEGOBATMAN 0x00a958ac

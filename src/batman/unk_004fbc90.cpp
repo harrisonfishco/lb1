@@ -225,7 +225,7 @@ i32 Unk_004fc450(Unk004fc450Obj *obj) {
 struct nuvec_s;
 struct nuhspecial_s;
 extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
-extern "C" f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
+extern f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x004fc480
 static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
@@ -260,7 +260,7 @@ static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
 extern WORLDINFO_s *WORLD;
 #include "../nu2api/numath/numtx.h"
 extern "C" int FUN_005f7d00(void *);
-extern int NuSpecialDrawAt(void *sp, void *mtx);
+extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 extern "C" int GizObstacles_Hit(void *world, void *obstacle, void *position,
                                 void *dir, int a);
@@ -890,8 +890,8 @@ void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
 
 void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet);
 void Bolt_End(struct bolt_s *bolt, i32 run_callback);
-i32 FUN_005eb160(struct bolt_s *bolt, NUVEC *points, NUVEC *minimum,
-                 NUVEC *maximum, f32 radius, i32 flags);
+i32 FUN_005eb160(bolt_s *bolt, nuvec_s *points, nuvec_s *minimum,
+                 nuvec_s *maximum, f32 radius, u8 *flags);
 
 // FUNCTION: LEGOBATMAN 0x004fd9a0
 void Unk_004fd9a0(void) {}

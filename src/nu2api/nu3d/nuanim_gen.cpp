@@ -697,7 +697,7 @@ typedef struct ani3_playheader_s { // size 0x3c
   void *extra_data;                // 0x38
 } ANI3_PLAYHEADER;
 
-extern "C" f32 NuFmax(f32 a, f32 b);
+extern f32 NuFmax(f32 a, f32 b);
 f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction,
                   ANI3_SCALEMIN *scale_min);
 f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
@@ -3188,7 +3188,7 @@ struct QFntLoadResult {
 extern char g_unk009a2490[];
 QFntLoadResult *FUN_0072db00(const char **path, i32 a, i32 b);
 
-extern "C" void *NuPtrBlockFix(void *block);
+extern void *NuPtrBlockFix(void *block);
 i32 NuTexCreateNative(void *tex);
 QFntLoadResult *NuQFntReadPS(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
@@ -3352,7 +3352,7 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   return font;
 }
 
-extern "C" i64 NuFileOpenSize(i32 id);
+extern i64 NuFileOpenSize(i32 id);
 // Stand-in for 0x006fcec0 (lives in numainfilter_gen_unk.cpp): an empty
 // report hook that clobbers nothing, so FUN_0072db50 keeps eax across it.
 static void Unk_006fcec0(...) {}

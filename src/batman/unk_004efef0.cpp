@@ -1152,11 +1152,11 @@ static i32 PlayerTargetCheck(PlayerCheckA *a, PlayerCheckB *b) {
 }
 
 struct ANIMPACKET_s;
-extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
-                            i32 source);
-extern "C" f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
-extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_blend_out);
+extern f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
+                        i32 source);
+extern f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                        f32 end_frame, i32 subtract_blend_out);
 struct NetCharView;
 i32 NetCharMatches(NetCharView *p, i32 v);
 void Unk005cf920(char *obj);

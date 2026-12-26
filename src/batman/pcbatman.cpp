@@ -965,7 +965,7 @@ extern u32 PcControlHeld[2];
 // GLOBAL: LEGOBATMAN 0x009be478
 extern u32 PcControlPressed[2];
 }
-extern "C" i32 PcInput_GetCtrlStringPlayer();
+extern i32 PcInput_GetCtrlStringPlayer(void);
 extern "C" i32 NuKeyboard(i32 key);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 void PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
@@ -1449,12 +1449,12 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
   return active;
 }
 
-extern "C" void NuQFntSetPointSize(struct vufnt_s *font, f32 w, f32 h);
-extern "C" f32 NuQFntHeight(struct vufnt_s *font);
-extern "C" void NuQFntSet(struct vufnt_s *font);
-extern "C" void NuQFntSetScale(struct vufnt_s *font, f32 x, f32 y);
-extern "C" void NuQFntSetScale2d(struct vufnt_s *font, f32 x, f32 y);
-extern "C" f32 NuQFntBaseline(struct vufnt_s *font);
+extern void NuQFntSetPointSize(vufnt_s *font, f32 w, f32 h);
+extern f32 NuQFntHeight(vufnt_s *font);
+extern void NuQFntSet(vufnt_s *font);
+extern void NuQFntSetScale(vufnt_s *font, f32 x, f32 y);
+extern void NuQFntSetScale2d(vufnt_s *font, f32 x, f32 y);
+extern f32 NuQFntBaseline(vufnt_s *font);
 f32 NuQFntStringWidthUTF8Unk(struct vufnt_s *font, char *string);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -1539,10 +1539,10 @@ void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
   }
 }
 
-extern "C" void NuQFntPushPrintMode(u32 mode);
-extern "C" void NuQFntPopPrintMode(void);
-extern "C" void NuQFntPushCoordinateSystem(i32 mode);
-extern "C" void NuQFntPopCoordinateSystem(void);
+extern void NuQFntPushPrintMode(u32 mode);
+extern void NuQFntPopPrintMode(void);
+extern void NuQFntPushCoordinateSystem(i32 mode);
+extern void NuQFntPopCoordinateSystem(void);
 void SetUnk00ad7470(i32 v);
 // GLOBAL: LEGOBATMAN 0x0099efe4
 extern f32 TextScaleX;

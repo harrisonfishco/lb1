@@ -427,8 +427,8 @@ extern i16 LEGOACT_FALL;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void MtxCalcCheapFaceY(f32 *m, f32 *pos);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
-void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
-                          void *material);
+i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
+                         void *material);
 
 i32 NuRndrLine3d(void *vertices, void *material, void *unused);
 

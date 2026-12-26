@@ -199,7 +199,9 @@ void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 void AddLevelSfxGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, i32 *sfx_ids,
                          i32 *sfx_count, i32 max_sfx);
 void FUN_005f0290(i32 unused, i32 *ids, i32 *count, i32 maximum);
-MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 i32 GCData_GetSfxId(i32 index);
 void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count, i32 maximum);
 void Unk_CollectEntryIds(int *out, int *out_count, WORLDINFO_s *owner);
