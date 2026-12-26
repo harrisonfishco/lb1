@@ -525,10 +525,11 @@ struct Unk0042AiSys {
 // GLOBAL: LEGOBATMAN 0x009cac1c
 extern i32 g_unk009cac1c;
 struct Slot006a7200;
-struct AIGROUP;
-struct APIOBJECT;
+struct AIGROUP_s;
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
 Slot006a7200 *FUN_006a7200(char *obj, i32 type, f32 a, f32 b, f32 c);
-void AddToAIGroup(AIGROUP *group, APIOBJECT *object);
+void AddToAIGroup(AIGROUP_s *group, APIOBJECT_s *object);
 
 // FUNCTION: LEGOBATMAN 0x0042d990
 void InitAICreatures(AISYS_s *system_) {
@@ -582,7 +583,7 @@ void InitAICreatures(AISYS_s *system_) {
                              object->character->game->run_speed);
       }
       if (group != 0) {
-        AddToAIGroup((AIGROUP *)group, (APIOBJECT *)object);
+        AddToAIGroup((AIGROUP_s *)group, (APIOBJECT_s *)object);
       }
       object->area334 = creature->locator;
       object->locator338 = creature->respawn_locator;

@@ -364,12 +364,15 @@ extern i32 g_unk00966620;
 struct AISYS;
 struct AISYS_s;
 struct APIOBJECT;
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
 struct AIPACKET;
+struct AIPACKET_s;
 struct AISCRIPTPROCESS_s;
 void FUN_006b9ae0(AISYS *system, APIOBJECT *object, AIPACKET *packet,
                   AISCRIPTPROCESS_s *processor, f32 elapsed);
-void AISysGetCharacterPathPos(AISYS_s *system, APIOBJECT *object,
-                              AIPACKET *packet, i32 checks, i32 ground);
+void AISysGetCharacterPathPos(AISYS_s *system, APIOBJECT_s *object,
+                              AIPACKET_s *packet, i32 checks, i32 ground);
 void ResetAICreature(GameObject_s *object, AISYS_s *system);
 void ResetPlayerMoves(GameObject_s *object);
 void AiClear144(void *p);
@@ -581,8 +584,8 @@ void FUN_0043acd0(void) {
               }
             }
             AISysGetCharacterPathPos((AISYS_s *)WORLD->aiSys2bf8,
-                                     (APIOBJECT *)object,
-                                     (AIPACKET *)object->process290, 0xff, 1);
+                                     (APIOBJECT_s *)object,
+                                     (AIPACKET_s *)object->process290, 0xff, 1);
             MGO_Obj_s *vehicle = object->last_takeover;
             if (vehicle != 0 &&
                 (vehicle->rider == 0 || vehicle->rider == object) &&
@@ -925,8 +928,8 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
         }
       }
       GameObjectOrigin(obj);
-      AISysGetCharacterPathPos((AISYS_s *)MGO_SYS, (APIOBJECT *)obj,
-                               (AIPACKET *)object->process290, 0xff, 1);
+      AISysGetCharacterPathPos((AISYS_s *)MGO_SYS, (APIOBJECT_s *)obj,
+                               (AIPACKET_s *)object->process290, 0xff, 1);
     }
     object->death_timer = 0.0f;
     if (object->dead != 2) {

@@ -1063,16 +1063,17 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
 struct WORLDINFO_s;
 struct EXPLOSION;
 struct AISYS_s;
-struct APIOBJECT;
-struct AIPACKET;
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
+struct AIPACKET_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
-void AISysGetCharacterPathPos(AISYS_s *system, APIOBJECT *object,
-                              AIPACKET *packet, i32 checks, i32 ground);
+void AISysGetCharacterPathPos(AISYS_s *system, APIOBJECT_s *object,
+                              AIPACKET_s *packet, i32 checks, i32 ground);
 // GLOBAL: LEGOBATMAN 0x009618c8
 extern i16 g_unk009618c8;
 // GLOBAL: LEGOBATMAN 0x009618d0
@@ -2034,8 +2035,8 @@ void FUN_005d2c50(char *obj) {
                        *(i8 *)(obj + 0x132a), 0x19, -1);
         }
         AISysGetCharacterPathPos(*(AISYS_s **)((char *)world + 0x2bf8),
-                                 (APIOBJECT *)obj, (AIPACKET *)(obj + 0x290),
-                                 0xff, 1);
+                                 (APIOBJECT_s *)obj,
+                                 (AIPACKET_s *)(obj + 0x290), 0xff, 1);
       }
     } else {
       fraction = *(f32 *)(obj + 0x98c) / *(f32 *)(obj + 0x998);

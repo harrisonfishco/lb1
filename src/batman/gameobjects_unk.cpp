@@ -936,6 +936,9 @@ struct Locator004a40f0 {
   nuvec_s pos; // 0x10
 };
 struct AILOCATOR_s;
+struct AIPACKET_s;
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
 struct WORLDINFO_s;
 struct Unk006be0e0Proc;
 struct Ai446990Sys;
@@ -944,9 +947,8 @@ void FUN_0041e4f0(char *obj);
 void FUN_004b62e0(GameObject_s *obj);
 void FUN_00638420(char *obj, char *target);
 i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
-void FUN_006b9ae0(AISYS_s *system_, struct APIOBJECT *object,
-                  struct AIPACKET *packet_, struct AISCRIPTPROCESS_s *processor,
-                  f32 elapsed);
+void FUN_006b9ae0(AISYS_s *system_, APIOBJECT_s *object, AIPACKET_s *packet_,
+                  struct AISCRIPTPROCESS_s *processor, f32 elapsed);
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);

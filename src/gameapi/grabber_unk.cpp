@@ -1516,7 +1516,9 @@ i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        numtx_s *particle_orientation);
-GRVAntinode *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
+struct AIANTINODE;
+struct nuvec_s;
+AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 // GLOBAL: LEGOBATMAN 0x00960558
 extern i32 LEGOCONTEXT_TECHNO;
 // GLOBAL: LEGOBATMAN 0x00961a50
@@ -1988,7 +1990,8 @@ void Grabber_Update(GRVWorld *world) {
     }
   }
   if (found != 0) {
-    node = AIAntinodeCreateSingleFrame((nuvec_s *)&grabber->gx, 0.25f);
+    node = (GRVAntinode *)AIAntinodeCreateSingleFrame((nuvec_s *)&grabber->gx,
+                                                      0.25f);
     if (node != NULL) {
       node->min_y = node->position.y - 4.0f;
       node->object_mask = mask;

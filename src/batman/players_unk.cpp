@@ -868,7 +868,8 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
   }
 }
 
-struct APIOBJECT_s;
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
 struct MvPair;
 struct Unk631670Obj;
 struct DETONATOR_s;

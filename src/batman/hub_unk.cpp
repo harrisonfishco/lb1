@@ -4580,7 +4580,8 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
               i32 object_, i32 excluded, i32 excluded_count,
               f32 speed_multiplier, i32 flags);
-struct AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
+struct AIANTINODE;
+AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 extern i32 AREACOUNT;
 
 // FUNCTION: LEGOBATMAN 0x0049c700
