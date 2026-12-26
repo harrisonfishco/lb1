@@ -566,15 +566,15 @@ extern f32 g_unk0096549c;
 // GLOBAL: LEGOBATMAN 0x0095ed7c
 extern i32 g_unk0095ed7c;
 // GLOBAL: LEGOBATMAN 0x0095ed80
-i32 g_unk0095ed80 = -1;
+extern i32 g_unk0095ed80;
 // GLOBAL: LEGOBATMAN 0x0095ed84
 extern i32 g_unk0095ed84;
 // GLOBAL: LEGOBATMAN 0x0095ed88
-i32 g_unk0095ed88 = -1;
+extern i32 g_unk0095ed88;
 // GLOBAL: LEGOBATMAN 0x0095ed8c
 extern i32 g_unk0095ed8c;
 // GLOBAL: LEGOBATMAN 0x0095ed90
-i32 g_unk0095ed90 = -1;
+extern i32 g_unk0095ed90;
 // GLOBAL: LEGOBATMAN 0x00adf738
 extern f32 g_unk00adf738;
 

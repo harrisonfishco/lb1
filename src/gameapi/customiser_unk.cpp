@@ -2452,11 +2452,11 @@ extern u16 g_unk0096195c;
 // GLOBAL: LEGOBATMAN 0x00963504
 extern i32 g_unk00963504;
 // GLOBAL: LEGOBATMAN 0x009635a0
-f32 g_unk009635a0[3] = {1.0f, 0.0f, 0.0f};
+f32 g_unk009635a0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009635b0
-f32 g_unk009635b0[3] = {0.0f, 1.0f, 0.0f};
+f32 g_unk009635b0[4] = {0.0f, 1.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009635c0
-f32 g_unk009635c0[3] = {0.0f, 0.0f, 1.0f};
+f32 g_unk009635c0[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
 extern f32 g_unk00acad68[];
 void UpdateAnimPacket(void *model, void *anim, f32 a, f32 b, f32 c, f32 d);
