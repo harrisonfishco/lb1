@@ -6009,7 +6009,8 @@ public:
   static i32 IsDynamicMaterial(numtl_s *mtl);
 };
 
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 extern VUFNT *InteractiveDisplayQFont3DZ;
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
@@ -6422,7 +6423,8 @@ i32 InteractiveDisplay::IsVisible() const {
   return 1;
 }
 
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 render_plane, variptr_u *buf,
                        variptr_u *buf_end);
 

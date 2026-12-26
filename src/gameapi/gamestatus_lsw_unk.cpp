@@ -68,7 +68,8 @@ char *SetDrawGoldBrick(char *o, i32 unused) {
 
 struct numtx_s;
 struct nuvec_s;
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
 numtx_s *NuCameraGetAxes2(void);
 void NuQFntSet(VUFNT *font);

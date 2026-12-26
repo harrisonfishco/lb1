@@ -9,6 +9,7 @@
 #include "../../numath/nuvec4.h"
 #include "../../numath/nuvec4_state.h"
 #include "../nu3d_types.h"
+#include "../nuqfnt.h"
 #include "pc_types.h"
 #include <d3d9.h>
 #include <stdio.h>
@@ -2724,32 +2725,6 @@ extern i32 NuQFntScanX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
-// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-struct vufnt_s {                              // size 0x4c
-  u8 unknown_0000[6];                         // 0x00
-  u16 flags;                                  // 0x06
-  i32 size;                                   // 0x08
-  i32 glyph_count;                            // 0x0c
-  i32 unicode_count;                          // 0x10
-  f32 height;                                 // 0x14
-  f32 baseline;                               // 0x18
-  f32 space_width;                            // 0x1c
-  i32 mode;                                   // 0x20
-  f32 ic_gap;                                 // 0x24
-  void *legacy_font;                          // 0x28
-  f32 *x_scale;                               // 0x2c
-  f32 *y_scale;                               // 0x30
-  VUFNTCHAR *glyphs;                          // 0x34
-  VUCHARIDX *unicode_map;                     // 0x38
-  void *hdr;                                  // 0x3c
-  struct numtl_s *material;                   // 0x40
-  u32 *color_abgr;                            // 0x44
-  struct nuqfnt_render_data_s *platform_data; // 0x48
-};
-
-// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vufnt_s VUFNT;
-
 // FUNCTION: LEGOBATMAN 0x006e7580
 void Unk_006e7580(i32 mode, u32 arg) { FUN_006e5bb0(mode, arg); }
 
@@ -3067,13 +3042,6 @@ static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
 
 // The fields of NUMTL the font material set-up writes.
 #include "../numtl.h"
-
-struct nuqfnt_render_data_s { // size 0x58
-  u32 colour;                 // 0x00
-  u8 pad04[0x50 - 4];
-  f32 x_scale; // 0x50
-  f32 y_scale; // 0x54
-};
 
 struct numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 void NuMtlUpdate(struct numtl_s *mtl);
