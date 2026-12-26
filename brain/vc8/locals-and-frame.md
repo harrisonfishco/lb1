@@ -30,8 +30,8 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
     that adds that reference. A slot cannot have fewer references than retail's asm shows operands; it can
     have more, because the count is taken before equal tails are merged (`shadow = 1` in two arms, one
     store in the asm).
-  - [likely] In 0x4208f0 (`terrain_mask` against `terrain_moved`) the smallest such change is one more merged
-    reference to `shadow_grounding` and one to `terrain_moved`'s slot. No source form found yet: still a stub.
+  - [confirmed] In 0x4208f0 (`terrain_mask` against `terrain_moved`) the source was one `nuvec_s` for four positions,
+    as in the twin, where ours had four locals: look for a merged variable before adding references.
 - [confirmed] **A vector the original keeps on the stack, ours forwards away**: build
   `Vec v(1, 1, 1, 1)`, then `v.x *= <the whole f64 product>` per component; the second write keeps
   the slot. A named `f32` factor adds a store and reload (0x00516e90).

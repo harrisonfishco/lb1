@@ -2064,7 +2064,7 @@ void FUN_005d2c50(char *obj);
 
 // Terrain movement and hazards of one character per frame, after saga
 // TerrainPlayer (legogame/creature.cpp).
-// STUB: LEGOBATMAN 0x004208f0
+// FUNCTION: LEGOBATMAN 0x004208f0
 void FUN_004208f0(GameObject_s *obj) {
   Unk41f150Obj *object = (Unk41f150Obj *)obj;
   f32 movement_scale = 1.0f;
@@ -2076,14 +2076,17 @@ void FUN_004208f0(GameObject_s *obj) {
   i32 entry_platform = object->supporting_platform_id;
   i32 terrain_moved = 0;
   i32 impact_count = -1;
-  // One vector for the next-step, probe, shadow and collision positions: with
-  // four locals two stack slots come out swapped. The spelling is a guess.
+  // One vector for the next-step, probe, shadow and collision positions, as in
+  // saga-pc.
+  // Exact, but this spelling is a guess: which values below are named locals.
+  // The number of locals decides the order of one product (see x87.md).
   nuvec_s test_position;
   Unk4208f0Impact impact_records[8];
 
   if (object->dead == 0) {
     if (object->takeover_source != NULL && object->character_context == 0x3b) {
-      TakeOverCode(obj, object->pad->buttons_pressed & g_unk0095f734);
+      u32 tag_buttons = object->pad->buttons_pressed & g_unk0095f734;
+      TakeOverCode(obj, tag_buttons);
     } else {
       i32 terrain_mask = g_unk009623b4;
       f32 floor;
@@ -2096,6 +2099,7 @@ void FUN_004208f0(GameObject_s *obj) {
       i32 retain_floor;
       i32 player_edge_probe;
       nuvec_s incoming_velocity;
+      Unk4208f0Path *path;
 
       if ((object->character_data->model_flags & 0x10) == 0 &&
           (GAMECHAR(object)->flags13c & 0x8000) == 0) {
@@ -2114,7 +2118,8 @@ void FUN_004208f0(GameObject_s *obj) {
       entry_vertical_velocity = object->velocity.y;
       object->flags130c &= ~8;
       special_path_endpoints = 0;
-      if (object->path != NULL && object->path_connection != NULL) {
+      path = object->path;
+      if (path != NULL && object->path_connection != NULL) {
         if (((object->path
                   ->nodes[object->path_connection
                               ->node_indices[object->path_direction == 0]]
@@ -2426,8 +2431,10 @@ void FUN_004208f0(GameObject_s *obj) {
           test_position.y = object->character_bottom * object->origin_scale +
                             object->position.y;
           test_position.z = object->position.z;
-          object_index = ((u32)object - (u32)Obj) / sizeof(GameObject_s);
-          NuVecScale(&movement, &object->velocity, FRAMETIME);
+          u32 object_offset = (u32)object - (u32)Obj;
+          object_index = object_offset / sizeof(GameObject_s);
+          nuvec_s *velocity = &object->velocity;
+          NuVecScale(&movement, velocity, FRAMETIME);
           object->contact_material[0] = 0;
           object->contact_material[1] = 0;
           object->contact_material[2] = 0;
@@ -2468,7 +2475,8 @@ void FUN_004208f0(GameObject_s *obj) {
           if ((object->ai_flags & 0x80) != 0) {
             IgnoreWallSplines = 1;
           }
-          TerrainSetImpactData(impact_records, &impact_count, 8);
+          Unk4208f0Impact *records = impact_records;
+          TerrainSetImpactData(records, &impact_count, 8);
           if (object->catch_up != 0) {
             movement_scale = g_unk0093639c / GAMECHAR(object)->run_speed;
             movement.x *= movement_scale;
@@ -2522,11 +2530,12 @@ void FUN_004208f0(GameObject_s *obj) {
               }
             }
           }
-          if ((Unk4208f0Level *)g_unk00960894->current_level == g_unk009ca870 &&
-              (object->flags140c & 0x80000000) != 0) {
+          Unk4208f0Level *level =
+              (Unk4208f0Level *)g_unk00960894->current_level;
+          if (level == g_unk009ca870 && (object->flags140c & 0x80000000) != 0) {
             FUN_00501bd0(object, excluded_platforms, &excluded_count);
           }
-          for (i = 0; i < excluded_count; i++) {
+          for (i32 i = 0; i < excluded_count; i++) {
             PlatOnOff(excluded_platforms[i], 0);
           }
 
@@ -2552,9 +2561,12 @@ void FUN_004208f0(GameObject_s *obj) {
             movement.z /= movement_scale;
           }
 
-          object->supporting_platform_id = NewShadowOnPlatform();
-          object->contact_count = TerrImpact != 0;
-          object->i8c4 = TerrainPlatId();
+          i32 platform = NewShadowOnPlatform();
+          object->supporting_platform_id = platform;
+          i32 has_contact = TerrImpact != 0;
+          object->contact_count = has_contact;
+          i32 terrain_platform = TerrainPlatId();
+          object->i8c4 = terrain_platform;
           if (object->contact_count != 0 && impact_count > 0) {
             *(Unk4208f0Impact *)&object->contact_position =
                 impact_records[impact_count - 1];
@@ -2610,7 +2622,7 @@ void FUN_004208f0(GameObject_s *obj) {
             if (object->contact_count != 0 && (object->flags1fc & 4) == 0 &&
                 object->player_active == 0 &&
                 (CTX_FLAGS(object) & 0x8000000000) == 0) {
-              for (i = 0; i < impact_count; i++) {
+              for (i32 i = 0; i < impact_count; i++) {
                 if (impact_records[i].normal.y < 0.707f) {
                   wall_impact = 1;
                   break;
@@ -2618,7 +2630,8 @@ void FUN_004208f0(GameObject_s *obj) {
               }
             }
             if (wall_impact) {
-              object->respawn_timer = FRAMETIME + object->respawn_timer;
+              f32 timer = FRAMETIME + object->respawn_timer;
+              object->respawn_timer = timer;
             } else {
               object->respawn_timer -= FRAMETIME;
               if (object->respawn_timer < 0.0f) {
@@ -2631,7 +2644,7 @@ void FUN_004208f0(GameObject_s *obj) {
                     ? GameShadow(obj, &object->position, g_unk009ca98c,
                                  terrain_mask | 0x1f)
                     : object->floor_height;
-        for (i = 0; i < excluded_count; i++) {
+        for (i32 i = 0; i < excluded_count; i++) {
           PlatOnOff(excluded_platforms[i], 1);
         }
         if (floor == 2000000.0f) {
@@ -2652,8 +2665,9 @@ void FUN_004208f0(GameObject_s *obj) {
             if ((top - bottom) * 0.1f + bottom < floor) {
               f32 height = top - bottom;
               if (height + floor - top <= height + 0.01f) {
-                object->position.y =
+                f32 grounded_y =
                     floor - object->character_bottom * object->origin_scale;
+                object->position.y = grounded_y;
               }
             }
           }
@@ -2670,7 +2684,8 @@ void FUN_004208f0(GameObject_s *obj) {
               object->ground_flags != 0 && object->terrain_platform_id != -1) {
             object->supporting_platform_id = object->terrain_platform_id;
           }
-          if ((GAMECHAR(object)->flags13c & 0x8000) == 0 &&
+          Unk41f150GameChar *character = GAMECHAR(object);
+          if ((character->flags13c & 0x8000) == 0 &&
               object->reflection_height == 2000000.0f &&
               object->terrain_platform_id != -1) {
             f32 reflection = FindReflectionNoPlatforms(&object->position);
@@ -2741,7 +2756,8 @@ void FUN_004208f0(GameObject_s *obj) {
           entry_vertical_velocity < 0.0f &&
           object->surface_normal.y > NuSinApprox(0x438e)) {
         GameCam_Judder(g_unk0095f624, 0.2f, 0, NULL);
-        GameAudio_PlaySfx(0xbc, &object->collision_position, 0, 0);
+        nuvec_s *position = &object->collision_position;
+        GameAudio_PlaySfx(0xbc, position, 0, 0);
         object->velocity.y = -10.0f;
       }
       if (g_unk00960578 != -1 &&
@@ -2808,7 +2824,8 @@ void FUN_004208f0(GameObject_s *obj) {
                 (GAMECHAR(object)->flags13c & 0x4000000) == 0)) &&
               NoLayerKill(object) == 0 && object->character_context != 0x5d) {
             i32 sinking = 0;
-            if (((TerLayer[object->ground_layer].flags & 1) != 0 &&
+            u32 layer_flags = TerLayer[object->ground_layer].flags;
+            if (((layer_flags & 1) != 0 &&
                  object->position.y < object->water_height &&
                  !(VehicleArea != 0 && BonusArea != 0 &&
                    GAMECHAR(object)->hover_height > 0.0f) &&
@@ -2843,8 +2860,8 @@ void FUN_004208f0(GameObject_s *obj) {
                 KillPlayer(object, 3, 1, NULL);
               }
             } else {
-              if (object->doomed_escape_locator != NULL &&
-                  object->player_active == 0) {
+              char *escape = object->doomed_escape_locator;
+              if (escape != NULL && object->player_active == 0) {
                 if ((object->flags_ef0 & 0x8000) != 0) {
                   ObjHitObj(NULL, obj, 1, 0, 0, 1);
                 }
@@ -2901,21 +2918,24 @@ void FUN_004208f0(GameObject_s *obj) {
                     PlayDieSfx(obj);
                   }
                   LoseHitPoints(obj, object->current_hp);
-                  if (object->player_active != 0 &&
-                      object->coin_packet != NULL &&
-                      object->coin_packet->coins > 0 && BonusWinner == -1) {
-                    i32 coins = FUN_0048df00(object, 2);
-                    if (coins > 0) {
-                      AddPickups(coins, 0, 0, 0, &object->collision_position,
-                                 NULL, 2.0f, object->player_index, 1.0f,
-                                 object->water_height != 2000000.0f &&
-                                         (TerLayer[object->ground_layer].flags &
-                                          1) != 0
-                                     ? object->water_height
-                                     : 2000000.0f,
-                                 NULL, 1, 0);
+                  if (object->player_active != 0) {
+                    Unk41f150Coins *packet = object->coin_packet;
+                    if (packet != NULL && packet->coins > 0 &&
+                        BonusWinner == -1) {
+                      i32 coins = FUN_0048df00(object, 2);
+                      if (coins > 0) {
+                        AddPickups(
+                            coins, 0, 0, 0, &object->collision_position, NULL,
+                            2.0f, object->player_index, 1.0f,
+                            object->water_height != 2000000.0f &&
+                                    (TerLayer[object->ground_layer].flags &
+                                     1) != 0
+                                ? object->water_height
+                                : 2000000.0f,
+                            NULL, 1, 0);
+                      }
+                      object->coin_packet->scale = 1.5f;
                     }
-                    object->coin_packet->scale = 1.5f;
                   }
                 }
               }
@@ -3021,8 +3041,8 @@ void FUN_004208f0(GameObject_s *obj) {
           (((Unk4208f0Level *)g_unk00960894->current_level)->flags & 0xe0) ==
               0 &&
           object->position.y < CurTerr->minimum_height - 5.0f) {
-        if (object->doomed_escape_locator != NULL &&
-            object->player_active == 0) {
+        char *escape = object->doomed_escape_locator;
+        if (escape != NULL && object->player_active == 0) {
           if ((object->flags_ef0 & 0x8000) != 0) {
             ObjHitObj(NULL, obj, 1, 0, 0, 1);
           }
