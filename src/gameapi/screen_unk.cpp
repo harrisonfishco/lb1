@@ -514,7 +514,7 @@ struct Unk005a4620Obj {
   i32 count;
   char *specials;
 };
-extern i32 FUN_0070f130(void *a, void *buf, i32 b, i32 c, i32 d);
+extern i32 NuSpecialFindSubstr(void *a, void *buf, i32 b, i32 c, i32 d);
 // GLOBAL: LEGOBATMAN 0x00a97da4
 static i32 g_unk00a97da4 = 0;
 // GLOBAL: LEGOBATMAN 0x00a97da8
@@ -524,7 +524,7 @@ static i32 g_unk00a97da8 = 0;
 void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg) {
   i32 buf[0xc0];
   if (obj->specials == 0) {
-    i32 n = FUN_0070f130(obj->f140, buf, arg, 0x40, 0);
+    i32 n = NuSpecialFindSubstr(obj->f140, buf, arg, 0x40, 0);
     g_unk00a97da8 = n;
     i32 size = n * 12;
     g_unk00a97da4 = size;
@@ -1221,7 +1221,7 @@ extern i32 g_unk029f3f78;
 void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
-void FUN_00714e70(i32 v);
+void SetUnk029f2d88(i32 v);
 
 // FUNCTION: LEGOBATMAN 0x005a57c0
 void Unk_005a57c0(void) {}
@@ -1258,7 +1258,7 @@ void FUN_005a57d0(void) {
     if (n == 0)
       ScreenGrabNeeded = 0;
     NuRndrBeginScene(1);
-    FUN_00714e70(g_unk00a97d58);
+    SetUnk029f2d88(g_unk00a97d58);
     NuRndrEndScene();
     g_unk00a97d60 = 0.0f;
   }

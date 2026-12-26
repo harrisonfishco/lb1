@@ -40,7 +40,7 @@ extern f32 pc_aspect_3;
 
 void Unk_006ecc70(void);
 void NuRndrReleaseVertexBuffer(void);
-void Unk_006ee3d0(void);
+void NuRndrReleaseTextures(void);
 
 struct Unk00528e60Console {
   void Initialize();
@@ -103,7 +103,7 @@ void FUN_00528e60(i32 a, i32 b) {
 void NuRndrShutdown_00528ea0(void) {
   Unk_006ecc70();
   NuRndrReleaseVertexBuffer();
-  Unk_006ee3d0();
+  NuRndrReleaseTextures();
 }
 
 struct Unk00528eb0Vt {
@@ -124,13 +124,12 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
 void FUN_006ea5f0(void);
 void PCFMVReleaseVideoResources();
 void FUN_006e5300(void);
-void FUN_00401c94(void);
+void ReturnZero_004091e0(void);
 void FUN_006eab50();
 void Unk_00560a10(void);
-void NuRndrReleaseTextures(void);
 void NuTexUnk006e6d80();
 void NuGScnReleaseDynamicBuffers(void);
-void FUN_006e6320(void);
+void Unk_006e6320(void);
 
 // FUNCTION: LEGOBATMAN 0x00528eb0
 void FUN_00528eb0(void) {
@@ -152,14 +151,14 @@ void FUN_00528eb0(void) {
   PCFMVReleaseVideoResources();
   PC_EFFECT_SURFACE::ReleaseResources();
   FUN_006e5300();
-  FUN_00401c94();
+  ReturnZero_004091e0();
   NuRndrReleaseVertexBuffer();
   FUN_006eab50();
   Unk_00560a10();
   NuRndrReleaseTextures();
   NuTexUnk006e6d80();
   NuGScnReleaseDynamicBuffers();
-  FUN_006e6320();
+  Unk_006e6320();
 }
 
 class CD3DCore {
@@ -419,7 +418,7 @@ extern "C" void NudxFw_DrawFrameStats(f32 x, f32 y) {
 
 void PCDeviceSetGammaRamp(const void *ramp);
 
-f32 FUN_0068fd60(f32 base, f32 exponent);
+f32 NuPowCached(f32 base, f32 exponent);
 
 struct UnkD3DMatrix {
   f32 m[16];
@@ -506,7 +505,7 @@ extern "C" void PcSetGammaPower(f32 gamma) {
   i32 i;
   for (i = 0; i != 256; ++i) {
     f32 level = i / 255.0;
-    i32 value = FUN_0068fd60(level, gamma) * 65535.0;
+    i32 value = NuPowCached(level, gamma) * 65535.0;
     if (value >= 0xffff) {
       value = 0xffff;
     }

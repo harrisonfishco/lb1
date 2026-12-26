@@ -1525,7 +1525,7 @@ extern "C" i32 NewShadowOnPlatform(void);
 extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position,
                                             i32 count, i16 z_rotation,
                                             i16 y_rotation);
-void Unk005d4220(void);
+void FUN_005d4220(void);
 
 #define CABLE_P4(p) (*(u8 **)((u8 *)(p)->cable157c + 4))
 #define CABLE_FLAGS(c) ((*(u8 **)(*(u8 **)((c) + 0x54) + 0x24))[0x144])
@@ -1617,7 +1617,7 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
         msg.red = 0xff;
         msg.green = 0xbf;
         msg.blue = 0;
-        msg.callback = (void *)Unk005d4220;
+        msg.callback = (void *)FUN_005d4220;
         AddGameMsg(&msg);
       }
     }

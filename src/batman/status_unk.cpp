@@ -1004,7 +1004,7 @@ struct Unk4818e0State {
 extern f32 flt_0085898c;
 i32 MenuAutosaveBusyCheck(void);
 i32 TriggerAutoSave(void);
-void FUN_004f9aa0(void);
+void Text_Nop(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 
 struct StatusPacket64;
@@ -1210,7 +1210,7 @@ void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
     if (s->limit < x) {
       if (MenuAutosaveBusyCheck() == 0) {
         s->state = 2;
-        FUN_004f9aa0();
+        Text_Nop();
         if (TriggerAutoSave() == 0) {
           s->state = 3;
           NewMenuBatte(1000, -1, -1);

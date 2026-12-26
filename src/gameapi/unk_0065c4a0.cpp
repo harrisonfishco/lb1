@@ -420,8 +420,8 @@ void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
 void FUN_0063a750(char *obj, void *target, f32 a, f32 b);
-void FUN_004010e6(char *obj, f32 *pos, i32 flag);
-void FUN_0040222f(char *obj, i32 flag);
+void FUN_00439bf0(char *obj, f32 *pos, i32 flag);
+void FUN_004c6fa0(char *obj, i32 flag);
 struct Opp0065cc60 {
   u32 a, b, c, d;
 };
@@ -495,7 +495,7 @@ void FUN_0065cc60(char *o) {
           *(f32 *)(o + 0x6c) = g_unk00ad1dbc;
         *(u32 *)(o + 0x1310) |= 0x8000;
         O65_DEBRIS(hang ? g_unk009665f0 : g_unk009665f8);
-        FUN_004010e6(o, (f32 *)(o + 0x80), 1);
+        FUN_00439bf0(o, (f32 *)(o + 0x80), 1);
         if (g_unk00ad1dc0 != 0 && g_unk00ad1dc0(o) != 0)
           *(u32 *)(o + 0x9e4) |= 0x40000;
       } else {
@@ -674,7 +674,7 @@ void FUN_0065cc60(char *o) {
     *(u8 *)(o + 0x9d9) = 0;
     FUN_0065c720((Obj65c720 *)o);
     FastWeaponIn((GameObject_s *)o, 0);
-    FUN_0040222f(o, 0);
+    FUN_004c6fa0(o, 0);
     if (g_unk00a96020 >= 0.1f) {
       FUN_0065c900((Obj0065c900 *)o);
       if (g_unk00aca588 != 0) {

@@ -759,7 +759,7 @@ void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
                          u8 action2, f32 parameter);
 i32 ObjLandReady(char *obj);
 i32 FUN_0062b910(void *world, void *obj);
-i32 FUN_0062bf50(void *obj, i32 item);
+i32 IsUnk0062bf50Clear(void *obj, i32 item);
 char *FUN_0062bff0(void *obj);
 void FUN_0062c880(char *obj, i32 a, i32 b);
 i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
@@ -898,7 +898,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
       i32 put_down = 0;
       object->f98c = object->f98c + FRAMETIME;
       if (object->b24d != 0) {
-        if (FUN_0062bf50(object, 0xf)) {
+        if (IsUnk0062bf50Clear(object, 0xf)) {
           f32 dist;
           char *plug =
               Plug_FindNearest(OF(g_unk00960894, void *, 0x52f8), &object->v80,
@@ -1204,7 +1204,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
     if (SuperCarry_FindCoopCarryByObj(object)) {
       FUN_00642b70(object);
     }
-    if (FUN_0062bf50(object, 0xc)) {
+    if (IsUnk0062bf50Clear(object, 0xc)) {
       blowup = FUN_00644ab0(object, (char *)world, 0);
       if (blowup != 0) {
         FUN_0062c880((char *)object, (i32)blowup, 0xc);

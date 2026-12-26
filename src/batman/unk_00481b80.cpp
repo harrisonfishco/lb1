@@ -304,7 +304,7 @@ extern char *g_unk00ab3960[2];
 void *ActivateCharacter(char *name, void *pos, i32 has_roty, i32 roty);
 void DeactivateCharacter(char *name);
 void ReleaseTakeOver(void *obj, i32 a);
-void FUN_005cc940(void *p);
+void GizBuildIt_KillParts(void *p);
 i32 FUN_0073c990(f32 v);
 i32 NuAToI(const char *s);
 char *WorldInfo_CurrentlyActive(void);
@@ -355,7 +355,7 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
       if (mechanic != 0)
         pos = mechanic + 0x10;
       if (ActivateCharacter(name, pos, has_roty, roty) == 0 && buildit != 0)
-        FUN_005cc940(buildit);
+        GizBuildIt_KillParts(buildit);
     }
   } else if (name != 0) {
     if (g_unk00ab3960[0] != 0 &&

@@ -34,7 +34,7 @@ void Unk_InlineUser_nupad_gen_debug(char *p) { Unk006d24b0(p); }
 void NuVideoSetBrightnessPS(void);
 void NuLanguageSetPS(void);
 void NuRegionSetPS(void);
-void Unk006dcb00(int);
+void NuFileClose(int);
 
 // 16 pads, 0x84 bytes each (memset(g_nuPads, 0, 0x840) at 0x006d5e60).
 struct NuPad {
@@ -705,7 +705,7 @@ i32 Unk_006dcbb0(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x006dd5b0
 void NuFParDestroy(NuPadUnk006dd5b0 *p) {
   p->a = 0;
-  Unk006dcb00(p->b);
+  NuFileClose(p->b);
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7640
@@ -1865,7 +1865,7 @@ static int num_extensions;
 // GLOBAL: LEGOBATMAN 0x0099f270
 extern int g_unk0099f270;
 
-int Unk00524cf0(void);
+int IsUnk0094c0bbSet(void);
 
 // FUNCTION: LEGOBATMAN 0x006d3b30
 int NuFileExtGetExt(char *dst, int dst_size, int type) {
@@ -2013,7 +2013,9 @@ extern "C" void NuFileExtInitEx(int flags) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006da500
-extern "C" void NuFileExtInit(void) { NuFileExtInitEx(Unk00524cf0() == 0); }
+extern "C" void NuFileExtInit(void) {
+  NuFileExtInitEx(IsUnk0094c0bbSet() == 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x006da520
 static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
@@ -4012,7 +4014,7 @@ void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
       }
       nuapi.pad_record.buf_start = nuapi.pad_record.record.u8_ptr;
       NuFileReadUnk006de860(file, nuapi.pad_record.record.u8_ptr, size);
-      Unk006dcb00(file);
+      NuFileClose(file);
       nuapi.pad_record.buf_end = nuapi.pad_record.record.u8_ptr + size;
       nuapi.pad_record.mode = 2;
     }
@@ -4151,7 +4153,7 @@ void Unk006ddca0(char *filepath) {
         NuFileWriteInt(file, size);
         NuFileWrite(file, start, size);
         NuFileWriteUnsignedInt(file, 0xe0f);
-        Unk006dcb00(file);
+        NuFileClose(file);
       }
     }
     nuapi.pad_record.should_end = 0;
@@ -4568,7 +4570,7 @@ void NuPadMapPortToPS2Port(int pad, int port) {
 }
 
 void Unk0051f900(void);
-void Unk00522720(void *data, int size);
+void PcInput_EnableKeyboards(void *data, int size);
 // GLOBAL: LEGOBATMAN 0x0099f2e0
 short PlayerLastPort[4] = {-1, -1, -1, -1};
 
@@ -4580,7 +4582,7 @@ void NuPadMapPlayerToPort(int player, int port) {
     NuPadMapPortToPS2Port(player, port);
     NuPadUnk006d57e0(player, 1);
     PlayerLastPort[player] = port;
-    Unk00522720(PlayerLastPort, 8);
+    PcInput_EnableKeyboards(PlayerLastPort, 8);
   } else {
     NuPadUnk006d57e0(player, 0);
   }
@@ -4674,7 +4676,7 @@ void NuPadRecordPlay(NUGENERICPAD *pad) {
 }
 
 int Unk0051f2a0(void);
-int Unk0052fec0(void);
+int GetUnk009d08d0(void);
 unsigned char Unk00524070(int port, unsigned char *lx, unsigned char *ly,
                           unsigned char *rx, unsigned char *ry,
                           unsigned char *l1, unsigned char *l2,
@@ -4701,9 +4703,9 @@ void NuPadUpdatePads(void) {
   max_interface_devices = Unk0051f2a0();
   max_game_pads = NuPadGetMaxGamePads();
 
-  if (Unk0052fec0() == g_nuPadUnk0b03940)
+  if (GetUnk009d08d0() == g_nuPadUnk0b03940)
     return;
-  g_nuPadUnk0b03940 = Unk0052fec0();
+  g_nuPadUnk0b03940 = GetUnk009d08d0();
 
   for (i = 0; i < max_interface_devices; i++) {
     SCANNED[i].is_valid = Unk00524070(

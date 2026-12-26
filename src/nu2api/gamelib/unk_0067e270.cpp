@@ -1769,7 +1769,7 @@ f32 CalculateDistanceToNearestSide(NUVEC *position, SOCKPOSITION *resolved,
   return distance > 0.0f ? NuFsqrt(distance) : 0.0f;
 }
 
-f32 FUN_00692770(NUVEC *v);
+f32 NuVecMagVU0(NUVEC *v);
 
 // FUNCTION: LEGOBATMAN 0x00681040
 f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved,
@@ -1820,26 +1820,26 @@ f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved,
   c.y = d.y = 0.0f;
   start_distance = FUN_0067e5f0(position, first_a, first_b);
   NuVecSub(&temporary, &flat, &a);
-  length = FUN_00692770(&temporary);
+  length = NuVecMagVU0(&temporary);
   magnitude.bits = *(u32 *)&length & 0x7fffffffu;
   along = NuFsqrt(magnitude.value * magnitude.value -
                   start_distance * start_distance);
   NuVecSub(&edge0, &b, &a);
   edge0.y = 0.0f;
-  ratio = along / FUN_00692770(&edge0);
+  ratio = along / NuVecMagVU0(&edge0);
   scaled0.x = edge0.x * ratio;
   scaled0.y = edge0.y * ratio;
   scaled0.z = edge0.z * ratio;
   NuVecAdd(&projected0, &a, &scaled0);
   end_distance = FUN_0067e5f0(position, last_a, last_b);
   NuVecSub(&end_temporary, &flat, &c);
-  end_length = FUN_00692770(&end_temporary);
+  end_length = NuVecMagVU0(&end_temporary);
   end_magnitude.bits = *(u32 *)&end_length & 0x7fffffffu;
   end_along = NuFsqrt(end_magnitude.value * end_magnitude.value -
                       end_distance * end_distance);
   NuVecSub(&edge1, &d, &c);
   edge1.y = 0.0f;
-  ratio = end_along / FUN_00692770(&edge1);
+  ratio = end_along / NuVecMagVU0(&edge1);
   scaled1.x = edge1.x * ratio;
   scaled1.y = edge1.y * ratio;
   scaled1.z = edge1.z * ratio;

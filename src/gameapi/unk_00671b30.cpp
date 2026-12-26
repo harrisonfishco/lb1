@@ -846,7 +846,7 @@ struct Cls00672ed0 {
   Tab00672ed0 *p4;
   i32 Fn(i32 x);
 };
-Ent00672ed0 *FUN_0060ff90(i32 x, i32 y);
+Ent00672ed0 *Unk_0060ff90(i32 x, i32 y);
 extern Cd00672ed0 *CDataList;
 
 i16 PlayerItemType_FindIXFromName(char *name);
@@ -944,7 +944,7 @@ i32 Cls00672e50::Fn(i32 start, i32 cat, i32 step) {
 
 // FUNCTION: LEGOBATMAN 0x00672ed0
 i32 Cls00672ed0::Fn(i32 x) {
-  Ent00672ed0 *e = FUN_0060ff90(x, 0);
+  Ent00672ed0 *e = Unk_0060ff90(x, 0);
   i32 v = -1;
   if (e->b3a != 0 && !(p4->t2c[e->w0].f12 & 0x20) &&
       !(p4->t34[e->w4].f12 & 1)) {
@@ -1122,9 +1122,9 @@ struct Pl00673130 {
   i16 f15b0;
 };
 
-i32 FUN_00427de0(void *obj, i32 a, i32 b, i32 c);
+i32 NewPlayerCharacter(void *obj, i32 a, i32 b, i32 c);
 
-void FUN_0060ff20(i32 i, i32 v);
+void Unk_0060ff20(i32 i, i32 v);
 // FUNCTION: LEGOBATMAN 0x00673130
 void Cls00673370::FUN_00673130(i32 a, i32 b) {
   i32 idx = ((Unk6723e0View *)this)->Select(a);
@@ -1157,13 +1157,13 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
   } else {
     slots[a].timer = g_unk0086ed4c;
   }
-  FUN_00427de0(Player[idx], slots[a].f190, ((Pl00673130 *)Player[idx])->f15b0,
-               0);
+  NewPlayerCharacter(Player[idx], slots[a].f190,
+                     ((Pl00673130 *)Player[idx])->f15b0, 0);
   ((Pl00673130 *)Player[idx])->pos = slots[a].v1a0;
   ((Pl00673130 *)Player[idx])->a58 = slots[a].f1b0;
   ((Pl00673130 *)Player[idx])->a5a = ((Pl00673130 *)Player[idx])->a58;
   *(i32 *)((char *)this + 0xc8 + a * 4) = 0;
-  FUN_0060ff20(a, 0);
+  Unk_0060ff20(a, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00673370
@@ -1219,10 +1219,8 @@ struct Tab00673420 {
   Item00673420 *tab[11];
 };
 
-Ent00672ed0 *FUN_0060ff90(i32 x, i32 y);
-
 static __inline i32 Unk_None00673420(Tab00673420 *t, i32 type, i32 pl) {
-  return t->tab[type][((u16 *)FUN_0060ff90(pl, 0))[type]].none;
+  return t->tab[type][((u16 *)Unk_0060ff90(pl, 0))[type]].none;
 }
 
 struct Cls00673420 {
@@ -1344,7 +1342,7 @@ void Cls00673610::MenuDrawNames() {
       char c[2] = {0, 0};
       i32 last = 12;
       do {
-        if (((char *)FUN_0060ff90(pl, 0))[0x17 + last] != ' ') {
+        if (((char *)Unk_0060ff90(pl, 0))[0x17 + last] != ' ') {
           break;
         }
         last--;
@@ -1352,7 +1350,7 @@ void Cls00673610::MenuDrawNames() {
       i32 rev = 12;
       while (rev != 0) {
         i32 ci = pl != 0 ? rev - 1 : 12 - rev;
-        c[0] = ((char *)FUN_0060ff90(pl, 0))[0x18 + ci];
+        c[0] = ((char *)Unk_0060ff90(pl, 0))[0x18 + ci];
         if (ci == f2c[pl]) {
           u32 sh = g_unk00ad6974 != 0 ? 0xff - 0x40 : 0xff;
           SmartTextEx(g_unk00936e6c, cx, sy + 0.075f, 1.0f, sc, sc, sc, align,
@@ -1481,7 +1479,7 @@ void Cls00673ef0::RandomizeCharacter(i32 i) {
         cur = ((Cls00672e50 *)this)->Fn(cur, k, 1);
         steps--;
       }
-      ((i16 *)FUN_0060ff90(i, 0))[k] = (i16)cur;
+      ((i16 *)Unk_0060ff90(i, 0))[k] = (i16)cur;
     }
     k++;
   } while (k < 11);
@@ -1491,7 +1489,7 @@ void Cls00673ef0::RandomizeCharacter(i32 i) {
   } else {
     b = 1;
   }
-  ((Ent00673ef0 *)FUN_0060ff90(i, 0))->b3a = (u8)b;
+  ((Ent00673ef0 *)Unk_0060ff90(i, 0))->b3a = (u8)b;
   FUN_00611850(i, 1);
   f188[i] = 4.0f;
 }
@@ -1521,7 +1519,6 @@ struct Cls00674010 {
     return 0x10;
   }
 };
-void FUN_0060ff20(i32 i, i32 v);
 void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x00674010
@@ -1537,7 +1534,7 @@ void Cls00674010::Fn(i32 i) {
     ((Cls00673ef0 *)this)->RandomizeCharacter(i);
     break;
   case 12:
-    FUN_0060ff20(i, 1);
+    Unk_0060ff20(i, 1);
     break;
   case 13:
     f7c = (f7c + 1) % 2;
@@ -1628,29 +1625,29 @@ void Cls00674230::Fn(i32 i, i32 d) {
     if (f6c[i] != 0.0f) {
       return;
     }
-    FUN_0060ff90(i, 0);
+    Unk_0060ff90(i, 0);
     i32 c = f40[i];
     if (p4->cnt[c] == 0) {
       return;
     }
-    i32 st = ((u16 *)FUN_0060ff90(i, 0))[c];
+    i32 st = ((u16 *)Unk_0060ff90(i, 0))[c];
     i32 r = ((Cls00672e50 *)this)->Fn(st, c, d);
     if (c == 0) {
-      ((Ent00673ef0 *)FUN_0060ff90(i, 0))->b3a = 1;
+      ((Ent00673ef0 *)Unk_0060ff90(i, 0))->b3a = 1;
     } else if (c == 1) {
-      ((Ent00673ef0 *)FUN_0060ff90(i, 0))->b3a = 0;
+      ((Ent00673ef0 *)Unk_0060ff90(i, 0))->b3a = 0;
     }
-    i16 *e = (i16 *)FUN_0060ff90(i, 0);
+    i16 *e = (i16 *)Unk_0060ff90(i, 0);
     e[c] = (i16)r;
     f188[i] = 4.0f;
   } else {
     i32 n;
     for (n = 0; n < f2c[i]; n++) {
-      if (((char *)FUN_0060ff90(i, 0))[n + 0x18] == 0) {
-        ((char *)FUN_0060ff90(i, 0))[n + 0x18] = ' ';
+      if (((char *)Unk_0060ff90(i, 0))[n + 0x18] == 0) {
+        ((char *)Unk_0060ff90(i, 0))[n + 0x18] = ' ';
       }
     }
-    char *p = (char *)FUN_0060ff90(i, 0) + f2c[i] + 0x18;
+    char *p = (char *)Unk_0060ff90(i, 0) + f2c[i] + 0x18;
     char ch = *p;
     i32 j;
     for (j = 0; j < 0x26; j++) {
@@ -1740,7 +1737,7 @@ void Cls00674420::Fn() {
         fc8[sl] = 1;
       } else if ((GamePad[k].buttons_pressed & g_unk0095f77c) != 0) {
         if (Customiser_GetSlotState_00610300(sl) == 1) {
-          FUN_0060ff20(sl, 0);
+          Unk_0060ff20(sl, 0);
         } else {
           fc0[sl] = 1;
         }
@@ -1799,7 +1796,7 @@ void Cls00674610::Fn(i32 a) {
   if (idx < 0) {
     return;
   }
-  FUN_0060ff20(a, 2);
+  Unk_0060ff20(a, 2);
   Slot00674610 *s = (Slot00674610 *)((char *)this + a * 0x60);
   s->f190 = ((Pl00674610 *)Player[idx])->f15b0;
   f32 *from = ((Pl00674610 *)Player[idx])->pos;
@@ -1812,8 +1809,8 @@ void Cls00674610::Fn(i32 a) {
   if (((i16 *)(p4 + 0x84))[a] != cur) {
     i16 *temp17 = (i16 *)(p4 + 0x84);
 
-    if (FUN_00427de0(Player[idx], (temp17)[a],
-                     ((Pl00674610 *)Player[idx])->f15b0, 0) == 0) {
+    if (NewPlayerCharacter(Player[idx], (temp17)[a],
+                           ((Pl00674610 *)Player[idx])->f15b0, 0) == 0) {
       ((Cls00673370 *)this)->FUN_00673130(a, 0);
       return;
     }

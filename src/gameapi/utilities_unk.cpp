@@ -1842,7 +1842,7 @@ extern i32 DisguiseAdjustFn;
 extern DcoObjTab *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00963964
 extern DcoCutScene *CutSceneSys;
-void FUN_00686340(numtx_s *m, u32 angle);
+void NuMtxPreRotateZ(numtx_s *m, u32 angle);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
@@ -1925,7 +1925,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
     mp->m32 = (f64)(position.z + joints[second_locator].m32) * 0.5;
   }
   if ((u16)rotate_z != 0) {
-    FUN_00686340(mp, (u16)rotate_z);
+    NuMtxPreRotateZ(mp, (u16)rotate_z);
   }
   if (object_id != -1 && object_id == CutSceneSys->object_id &&
       DisguiseAdjustFn != 0) {

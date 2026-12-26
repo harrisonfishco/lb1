@@ -1086,7 +1086,7 @@ extern f32 FRAMETIME;
 i32 SpecialMove_IsInMultiPhase(GameObject_s *object);
 i32 oneAtOnce_CanAttack(GameObject_s *object, GameObject_s *opponent);
 f32 oneAtOnce_GetHoldRange(GameObject_s *object);
-unsigned __int64 Unk_005f10f0(GameObject_s *object);
+unsigned __int64 GetUnk5f10f0(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x00458c40
 static i32 OpponentShouldntBeAttacked(GameObject_s *opponent) {
@@ -1176,7 +1176,7 @@ i32 Action_AttackOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else {
         packet->movement_param = oneAtOnce_GetHoldRange(obj);
         process->action_data_1 |= 2;
-        if (Unk_005f10f0(((AIPACKET_s *)obj->process290)->pe4->obj) & 4) {
+        if (GetUnk5f10f0(((AIPACKET_s *)obj->process290)->pe4->obj) & 4) {
           packet->movement_param = packet->movement_param + 1.0;
           process->action_timer = 2.0f;
         } else {
@@ -5107,7 +5107,7 @@ struct Unk00470ae0Node {
   Unk00470ae0Info *info;
   NULISTHDR inner;
 };
-void FUN_0059f4e0(i32 a, i32 b, char *s, i32 c);
+void AddLevSfx(i32 a, i32 b, char *s, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x00470ae0
 void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
@@ -5124,7 +5124,7 @@ void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
           for (i32 i = 0; i < n->argc; i++) {
             char *s = NuStrIStr(n->args[i], "name=");
             if (s != NULL)
-              FUN_0059f4e0(a, 0, s + 5, -1);
+              AddLevSfx(a, 0, s + 5, -1);
           }
         }
         n = (Unk00470ae0Node *)NuListGetNext(h, (NULISTLNK *)n);
@@ -6381,7 +6381,7 @@ i32 Action_DontRaycastLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void Unk00448b80(f32 dist);
+void UnkSetClampedF32B(f32 dist);
 
 // FUNCTION: LEGOBATMAN 0x0046e840
 i32 Action_UseTimeBasedUpdate(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -6629,7 +6629,7 @@ i32 Action_SetAO_InitRowDist(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < argc; i++) {
       char *s = NuStrIStr(args[i], "Dist");
       if (s != 0)
-        Unk00448b80(AIParamToFloat(process, s + 5));
+        UnkSetClampedF32B(AIParamToFloat(process, s + 5));
     }
   }
   return 1;
@@ -7304,9 +7304,9 @@ struct CameraCutMtx_s {
   nuvec_s translation; // 0x30
 };
 nuvec_s *NuCameraGetAxes2(void);
-void FUN_006171a0(nuvec_s *camera, nuvec_s *target, i32 zero, f32 start,
-                  f32 end, f32 blend_in, f32 blend_out, i32 follow, i32 zero2,
-                  i32 borders);
+void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 zero, f32 start,
+                      f32 end, f32 blend_in, f32 blend_out, i32 follow,
+                      i32 zero2, i32 borders);
 
 // FUNCTION: LEGOBATMAN 0x00465d60
 i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -7370,7 +7370,7 @@ i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (first_time != 0) {
     for (index = 0; index < param_count; ++index) {
       if (NuStrICmp("Reset", params[index]) == 0) {
-        FUN_006171a0(NULL, NULL, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+        Door_SetCamState(NULL, NULL, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         return 1;
       } else if (NuStrICmp("use_current_campos", params[index]) == 0) {
         use_current_camera = 1;
@@ -7514,8 +7514,8 @@ i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       NuVecRotateY(&camera_position, &camera_position, rotation_y);
       NuVecAdd(&camera_position, &camera_position, target);
     camera_ready:
-      FUN_006171a0(&camera_position, target, 0, start, end, blend_in, blend_out,
-                   follow_target, 0, borders);
+      Door_SetCamState(&camera_position, target, 0, start, end, blend_in,
+                       blend_out, follow_target, 0, borders);
     }
   }
   return 1;
@@ -8868,7 +8868,7 @@ i32 Action_SetFlickerTime(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void Unk00448b40(f32 dist);
+void UnkSetClampedF32(f32 dist);
 
 // FUNCTION: LEGOBATMAN 0x0046f3e0
 i32 Action_SetAO_RowDist(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -8878,7 +8878,7 @@ i32 Action_SetAO_RowDist(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < argc; i++) {
       char *s = NuStrIStr(args[i], "Dist");
       if (s != 0)
-        Unk00448b40(AIParamToFloat(process, s + 5));
+        UnkSetClampedF32(AIParamToFloat(process, s + 5));
     }
   }
   return 1;
@@ -9216,7 +9216,7 @@ struct HeadlightCfg {
   u8 pad26[0x2c - 0x26];
 };
 // NuSinApprox's header-static copy, folded by the linker onto 0x0044c5d0.
-f32 FUN_0044c5d0(i32 angle);
+f32 NuSinApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x00472a70
 i32 Action_SetHeadlights(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -9248,7 +9248,7 @@ i32 Action_SetHeadlights(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           light->blue = AIParamToFloatEx(packet, process, s);
         } else if ((s = NuStrIStr(args[i], "arc")) != NULL) {
           s += NuStrLen("arc") + 1;
-          light->arc = FUN_0044c5d0(
+          light->arc = NuSinApprox(
               ((i32)(u16)AIParamToFloatEx(packet, process, s) * 0x10000) /
                   0x168 +
               0x4000);
@@ -9588,7 +9588,7 @@ i32 Action_UseCurrentSpeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-GameObject_s *Unk0044c930(AISYS_s *aisys, char *name);
+GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
 i32 SpecialMove_Check(GameObject_s *obj, GameObject_s *opponent, i32 flags,
                       i32 a);
 void SpecialMove_Start(GameObject_s *obj, GameObject_s *opponent, i32 move,
@@ -9995,7 +9995,7 @@ i32 Action_StartSpecialMove(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         if (opp != 0)
           opponent = opp->obj;
       } else if ((s = NuStrIStr(args[i], "opponent")) != 0) {
-        opponent = Unk0044c930(sys, s + 9);
+        opponent = GetNamedGameObject(sys, s + 9);
       } else if (NuStrICmp(args[i], "button=ACTION") == 0) {
       } else if (NuStrICmp(args[i], "button=SPECIAL") == 0) {
         move_flags |= 0x200;
@@ -11019,7 +11019,7 @@ i32 Action_GoToOriginalPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0;
 }
 
-void Unk00448b20(i32 count);
+void oneAtOnce_SetAttackersPerRow(i32 count);
 
 // FUNCTION: LEGOBATMAN 0x0046f340
 i32 Action_SetAO_AttackersPerRow(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -11030,7 +11030,7 @@ i32 Action_SetAO_AttackersPerRow(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       for (i32 i = 0; i < argc; i++) {
         char *s = NuStrIStr(args[i], "num");
         if (s != 0)
-          Unk00448b20((i32)AIParamToFloat(process, s + 4));
+          oneAtOnce_SetAttackersPerRow((i32)AIParamToFloat(process, s + 4));
       }
     }
   }
@@ -11097,7 +11097,7 @@ i32 Action_NotWithParty(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void Unk00448af0(i32 count);
+void oneAtOnce_SetNumAttackers(i32 count);
 
 // FUNCTION: LEGOBATMAN 0x0046f2a0
 i32 Action_SetAO_MaxAttackers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -11108,7 +11108,7 @@ i32 Action_SetAO_MaxAttackers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       for (i32 i = 0; i < argc; i++) {
         char *s = NuStrIStr(args[i], "max");
         if (s != 0)
-          Unk00448af0((i32)AIParamToFloat(process, s + 4));
+          oneAtOnce_SetNumAttackers((i32)AIParamToFloat(process, s + 4));
       }
     }
   }
@@ -11600,7 +11600,7 @@ i32 Action_AddDebris(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void Unk00504cf0(GameObject_s *obj, i32 type);
+void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x004752b0
 i32 Action_FireSeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -11616,7 +11616,7 @@ i32 Action_FireSeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     else if (NuStrICmp(args[i], "type=buildit") == 0)
       type = 1;
   }
-  Unk00504cf0(obj, type);
+  BotanicGardens_D_FireSeed(obj, type);
   return 1;
 }
 
@@ -11797,7 +11797,7 @@ i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
     else if ((s = NuStrIStr(args[i], "z=")) != 0)
       pos.z = AIParamToFloat(process, s + 2);
     else if ((s = NuStrIStr(args[i], "character_pos=")) != 0)
-      pos_ptr = &Unk0044c930(sys, s + 14)->v80;
+      pos_ptr = &GetNamedGameObject(sys, s + 14)->v80;
   }
   if (pos_ptr == 0 && pos.x != 1000000000.0 && pos.y != 1000000000.0 &&
       pos.z != 1000000000.0)
@@ -12850,7 +12850,7 @@ struct DOOR_s {
 };
 
 DOOR_s *Door_FindByName(WORLDINFO_s *wi, char *name);
-void Unk006158f0(WORLDINFO_s *wi, DOOR_s *door, i32 a, i32 b);
+void FUN_006158f0(WORLDINFO_s *wi, DOOR_s *door, i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x008510a8
 extern const f64 g_unk008510a8;
@@ -13005,9 +13005,9 @@ i32 FUN_004758e0(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
     if (process->action_timer >= process->action_data_4)
       return 1;
     *(u16 *)&obj->facing_angle =
-        (u16)(FUN_0044c5d0((i32)(process->action_timer * 65536.0 *
-                                 process->action_data_2 /
-                                 process->action_data_4)) *
+        (u16)(NuSinApprox((i32)(process->action_timer * 65536.0 *
+                                process->action_data_2 /
+                                process->action_data_4)) *
               process->action_data_7) +
         process->action_data_6;
     GameObjectSetCanUse(obj, 0, 9, 2, 0.0f);
@@ -13032,12 +13032,12 @@ i32 Action_GoThroughDoor(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (name != NULL) {
     DOOR_s *door = Door_FindByName(g_unk00960894, name);
     if (door != NULL)
-      Unk006158f0(g_unk00960894, door, 0, 1);
+      FUN_006158f0(g_unk00960894, door, 0, 1);
   }
   return 1;
 }
 
-void Unk005bf1c0(GameObject_s *obj);
+void GameObjectOrigin(GameObject_s *obj);
 void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *obj,
                               AIPACKET_s *packet, i32 a, i32 b);
 
@@ -13062,7 +13062,7 @@ i32 Action_UpdatePathInfo(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       obj->b3cc = 0xff;
       obj->b3cd = 0;
     }
-    Unk005bf1c0(obj);
+    GameObjectOrigin(obj);
     AISysGetCharacterPathPos(g_unk00960894->aiSys2bf8, obj,
                              (AIPACKET_s *)obj->process290, 0xff, 1);
   }

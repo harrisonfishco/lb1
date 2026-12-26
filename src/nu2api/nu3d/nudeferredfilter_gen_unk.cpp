@@ -10,15 +10,17 @@ struct nueffecttex_s;
 void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
-void Unk006e4980(nueffecttex_s *tex, i32 a, i32 b); // NuEffectTexSetLODs
-void Unk006e4b90(nueffecttex_s *tex, i32 a,
-                 i32 b);                          // NuEffectTexSetAddressing2D
-void Unk006e49b0(nueffecttex_s *tex, i32 colour); // NuEffectTexSetBorderColour
-void Unk006e49c0(nueffecttex_s *tex, i32 a, i32 b,
-                 i32 c);                      // NuEffectTexSetFilters
-i32 Unk006e4900(nueffecttex_s *tex);          // NuEffectTexGetWidth
-i32 Unk006e4910(nueffecttex_s *tex);          // NuEffectTexGetHeight
-i32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
+void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, i32 a,
+                                          i32 b); // NuEffectTexSetLODs
+void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 a,
+                                          i32 b); // NuEffectTexSetAddressing2D
+void PCGraphicsEffectTextureSetSamplerExtra(
+    nueffecttex_s *tex, i32 colour); // NuEffectTexSetBorderColour
+void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 a, i32 b,
+                                            i32 c);    // NuEffectTexSetFilters
+i32 PCGraphicsEffectTextureWidth(nueffecttex_s *tex);  // NuEffectTexGetWidth
+i32 PCGraphicsEffectTextureHeight(nueffecttex_s *tex); // NuEffectTexGetHeight
+i32 NuEffectTexGetLevels(nueffecttex_s *tex);          // NuEffectTexGetLevels
 
 struct nushaderprogram_s;
 void Unk00530ca0(i32 state, i32 value); // render state
@@ -111,10 +113,10 @@ void NuDeferredFilterGen::destroyResources() {}
 void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
   for (i32 i = 0; i < 2; i++) {
     tex30[i] = tex20[i];
-    Unk006e4980(tex20[i], 0, 1);
-    Unk006e4b90(tex20[i], 3, 3);
-    Unk006e49b0(tex20[i], -1);
-    Unk006e49c0(tex20[i], 1, 1, 0);
+    PCGraphicsEffectTextureSetLowNibbles(tex20[i], 0, 1);
+    PCGraphicsEffectTextureSetWrapFields(tex20[i], 3, 3);
+    PCGraphicsEffectTextureSetSamplerExtra(tex20[i], -1);
+    PCGraphicsEffectTextureSetFilterFields(tex20[i], 1, 1, 0);
   }
   i32 half = width / 2;
   i32 same = half == width;
@@ -122,9 +124,9 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
                         : NuEffectTexCreate2D(half, height, 1, 0x21, 2);
   if (nuapi.unkcc != 0) {
     nueffecttex_s *tex = tex0c;
-    i32 h = Unk006e4910(tex);
+    i32 h = PCGraphicsEffectTextureHeight(tex);
     tex = tex0c;
-    i32 w = Unk006e4900(tex);
+    i32 w = PCGraphicsEffectTextureWidth(tex);
     i10 = NuEffectTexCreate2D(w, h, 1, 0x21, 2);
   } else
     i10 = 0;

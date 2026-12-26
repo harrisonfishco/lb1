@@ -767,7 +767,7 @@ extern "C" i32 g_unk00ab0950;
 void SuperCounters_SetFromSave(char *obj, u16 *mask, i32 n);
 f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
 void Unk_005d5050();
-void Unk_00402725(void);
+void FUN_00434120(void);
 void FUN_0060f830();
 void NuVideoSetBrightness(float value);
 void NuPadUnk006d57e0(int slot, int state);
@@ -866,7 +866,7 @@ void FUN_004b2f10(MENU *menu) {
 done:
   if (startnewgame != 0) {
     startnewgame = 0;
-    Unk_00402725();
+    FUN_00434120();
     FUN_0060f830();
     UsePlayerList = 2;
   }
@@ -1239,12 +1239,12 @@ void FUN_004b3b50(MENU *) {
 }
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void FUN_004086c0(i32 a, i32 b, i32 c, i32 d);
+void PcControlInit(i32 a, i32 b, i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x004b3bb0
 void MenuPlayBonusSfx(void) {
   GameAudio_PlaySfx(0x43, 0, 0, 0);
-  FUN_004086c0(1, -1, -1, 0);
+  PcControlInit(1, -1, -1, 0);
 }
 
 extern void *WORLD;
@@ -1254,8 +1254,8 @@ extern f32 g_unk_009cca7c;
 extern char GameMenu[];
 extern const f32 g_unk_00851108;
 extern const f32 g_unk_00851120;
-i32 FUN_00401af0(void *world);
-void FUN_00401c71(void);
+i32 FUN_004e5ae0(void *world);
+void FUN_00434630(void);
 void *
 InteractiveDisplayManager_IsDisplayOfClassInteractiveMode(const char *name);
 void MenuRememberCursor(void *menu);
@@ -1711,14 +1711,14 @@ void FUN_004b46c0(MENU *menu) {
 void FUN_004b49e0(void) {
   g_unk_00aca840 = 0.6f;
   g_unk_00aca82c = 1;
-  if (FUN_00401af0(WORLD) != 0 ||
+  if (FUN_004e5ae0(WORLD) != 0 ||
       InteractiveDisplayManager_IsDisplayOfClassInteractiveMode(
           "ShopComputer") != 0) {
     g_unk_009cca7c = 2.0f;
   }
   MenuRememberCursor(GameMenu + g_unk0099e384 * 0xe0);
   MenuReset();
-  FUN_00401c71();
+  FUN_00434630();
   Hint_Reset();
 }
 
@@ -1815,7 +1815,7 @@ void FUN_004b4a70(MENU *menu) {
       char *saved = *(char **)(world + 0x53c4);
       *(f32 *)(saved + 0x7be4) = *(f32 *)(g_unk009c59cc + 0x7be4);
       if (memcmp(saved, g_unk009c59cc, 0x7e18) != 0) {
-        FUN_00401c71();
+        FUN_00434630();
         goto save;
       }
     }

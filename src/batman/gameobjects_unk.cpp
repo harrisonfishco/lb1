@@ -540,7 +540,7 @@ void Unk0062bf20_Init(Unk0062bf20 *p);
 void FUN_00486120(Unk486120View *p);
 void FUN_0040f450(Obj0040f450 *o);
 void FUN_0041e4f0(char *obj);
-void FUN_0040222f(char *obj, i32 a);
+void FUN_004c6fa0(char *obj, i32 a);
 void ReleaseBuildIt(struct GameObject_s *player, i32 blend);
 void FUN_00659fb0(char *obj);
 void Player_ResetContexts(struct GameObject_s *object);
@@ -737,7 +737,7 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
       FUN_0041e4f0((char *)source);
       source->ai_controlled = destination_ai;
       destination->ai_controlled = source_ai;
-      FUN_0040222f((char *)source, 0);
+      FUN_004c6fa0((char *)source, 0);
       ReleaseBuildIt((GameObject_s *)source, 0);
       FUN_00659fb0((char *)source);
       Player_ResetContexts((GameObject_s *)source);
@@ -1102,14 +1102,13 @@ void TakeOverGameObject2(struct GameObject_s *rider,
 void TakeOver2GetIn(struct GameObject_s *rider, struct GameObject_s *vehicle);
 
 extern "C" void RegisterTakeOverObject(char *obj);
-i32 FUN_0040132f(char *a, char *b, i32 c, i32 d);
+i32 TakeOverStart_004a4750(char *a, char *b, i32 c, i32 d);
 extern f32 g_unk0096548c;
 
 extern f32 g_unk00965494;
 extern f32 g_unk008510a4;
 extern f32 g_unk008514cc;
 extern void *g_unk0095f624;
-void FUN_0040222f(char *obj, i32 a);
 void ReleaseBuildIt(struct GameObject_s *player, i32 blend);
 void FUN_00659fb0(char *obj);
 void Player_ResetContexts(struct GameObject_s *object);
@@ -1120,7 +1119,7 @@ void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
 
 // FUNCTION: LEGOBATMAN 0x004a4750
 i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend) {
-  FUN_0040222f(obj, 0);
+  FUN_004c6fa0(obj, 0);
   ReleaseBuildIt((GameObject_s *)obj, 0);
   FUN_00659fb0(obj);
   Player_ResetContexts((GameObject_s *)obj);
@@ -1152,7 +1151,7 @@ void FUN_004a48a0(char *a, char *b, i32 c) {
         *(i32 *)(b + 0x1158) == 0) {
       i32 r;
       if (a[0x1414] & 0x10) {
-        r = FUN_0040132f(a, b, c, 1);
+        r = TakeOverStart_004a4750(a, b, c, 1);
       } else {
         RegisterTakeOverObject(b);
         r = FUN_00401c12(a, b, 1, c, 1);
@@ -2007,7 +2006,7 @@ void Tag_Check(GameObject_s *object) {
       from = object;
       if (to != NULL) {
         if ((object->flags1414 & 0x10) != 0) {
-          result = FUN_0040132f((char *)object, (char *)to, 0, 1);
+          result = TakeOverStart_004a4750((char *)object, (char *)to, 0, 1);
         } else {
           result = TagCode(object, to, (object->b9ed >> 3) & 1, 0, 1);
         }

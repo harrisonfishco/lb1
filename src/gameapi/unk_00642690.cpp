@@ -264,7 +264,7 @@ i32 Plug_Plug(void *p, i32 a, i32 b);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 void GizmoBlowup_SetVisibility(void *blowup, i32 vis);
-void FUN_005d9840(char *a, char *b, i32 c, i32 d, i32 e);
+void GizmoBlowUp_AddEffects(char *a, char *b, i32 c, i32 d, i32 e);
 
 // FUNCTION: LEGOBATMAN 0x00642e40
 static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
@@ -304,7 +304,7 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
     *(i32 *)(hit + 0x28) =
         (i32)(inner - *(char **)(g_unk00960894 + 0x5230)) / 300;
     Hint_SetComplete(g_unk00960e14);
-    FUN_005d9840(hit + 0x10, inner, 0, 3, 0);
+    GizmoBlowUp_AddEffects(hit + 0x10, inner, 0, 3, 0);
     GameAudio_PlaySfx(0x51, hit + 0x10, 0, 0);
     if (*(u8 *)(hit + 0x26) & 8) {
       GizmoBlowup_SetVisibility(inner, 1);
@@ -429,7 +429,6 @@ i32 FUN_006433f0(char *obj) {
   return 0;
 }
 
-void FUN_005d9840(char *a, char *b, i32 c, i32 d, i32 e);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
@@ -453,7 +452,7 @@ void FUN_00643460(char *obj) {
     *(u32 *)(inner + 0xa0) |= 0x800000;
     FUN_00642e40(0, inner, inner + 0x40, *(u16 *)(obj + 0x13e), 0);
     GizmoBlowupBlowup(inner, 0, -1, 0, 0, 0);
-    FUN_005d9840(pos, inner, 1, 3, 0);
+    GizmoBlowUp_AddEffects(pos, inner, 1, 3, 0);
     GizmoBlowupAddDefaultExplosionDebris((nuvec_s *)pos);
     return;
   }
@@ -464,7 +463,7 @@ void FUN_00643460(char *obj) {
   }
   FUN_00642e40((f32 *)pos, inner, pos, *(u16 *)(obj + 0x13e), 0);
   if ((*(u32 *)(obj + 0x148) & 0x8000) || g_unk00ad10a4 != 0) {
-    FUN_005d9840(pos, inner, 0, 0xf, 0);
+    GizmoBlowUp_AddEffects(pos, inner, 0, 0xf, 0);
   }
 }
 
@@ -611,7 +610,7 @@ i32 SuperCarry_BlowUp(i32 key, i32 arg) {
     *(u32 *)(b + 0x130c) |= 0x2000000;
     *(u8 *)(b + 0x9db) = 0xff;
     NewRumble(**(void ***)(b + 0x112c), 0.6f, 0);
-    FUN_005d9840((char *)&A.w[12], *(char **)(b + 0x9bc), 0, arg, 0);
+    GizmoBlowUp_AddEffects((char *)&A.w[12], *(char **)(b + 0x9bc), 0, arg, 0);
     return 1;
   }
   return 0;

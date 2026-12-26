@@ -264,7 +264,7 @@ extern const f32 g_unk0085d328;
 
 extern char *Unk_FindItemByByte19(char key);
 extern "C" void NewTerrPlatformsOff(void);
-void FUN_00684ad0(nuvec_s *out, nuvec_s *in, i32 a);
+void NuVecRotateZ(nuvec_s *out, nuvec_s *in, i32 a);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -302,7 +302,7 @@ static void FUN_004f0700(SIGNAL *s) {
   }
   s->f78 = 0.85f;
   s->f7c = 1.0f;
-  FUN_00684ad0(&s->v80, &g_unk0095fd20, s->ang6c);
+  NuVecRotateZ(&s->v80, &g_unk0095fd20, s->ang6c);
   NuVecRotateX(&s->v80, &s->v80, s->ang6a);
   NuVecScale(&s->v90, &s->v80, 0.6f);
   NuVecAdd(&s->v90, &s->v90, &s->position);
@@ -724,9 +724,10 @@ extern f32 g_unk00a96020;
 extern WORLDINFO_s *g_unk00960894;
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, Unk4f1550Anim *packet);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-i32 FUN_00401c58(char *model, void *animation, numtx_s *matrix,
-                 numtx_s *secondary, numtx_s *reflection, numtx_s *aux,
-                 char *object, u32 flags, void *character_data);
+i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
+                           numtx_s *secondary, numtx_s *reflection,
+                           numtx_s *aux, char *object, u32 flags,
+                           void *character_data);
 
 // FUNCTION: LEGOBATMAN 0x004f1550
 static void FUN_004f1550(SIGNAL *s, f32 scale) {
@@ -825,11 +826,11 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
     flags = *(u32 *)(s->item8c + 0x3c);
     break;
   }
-  FUN_00401c58(model, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL, flags,
-               NULL);
+  GameDrawCharacterModel(model, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL,
+                         flags, NULL);
   if (model2 != NULL) {
-    FUN_00401c58(model2, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL,
-                 0xffffffff, NULL);
+    GameDrawCharacterModel(model2, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL,
+                           0xffffffff, NULL);
   }
   {
     u8 kb = *(u8 *)(*(char **)(cd + 0x24) + 0x208);

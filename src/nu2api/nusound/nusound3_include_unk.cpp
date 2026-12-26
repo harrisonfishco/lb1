@@ -673,7 +673,7 @@ struct CamResetWorld {
 };
 extern i32 MiniCutCam;
 extern i32 ObstacleCamSpl;
-extern void FUN_005a1720(CamResetView *cam);
+extern void CamResetFloats_005a1720(CamResetView *cam);
 extern void FUN_00616390(void);
 
 // FUNCTION: LEGOBATMAN 0x005a26f0
@@ -701,7 +701,7 @@ void GameCam_Reset(CamResetView *cam) {
   cam->f1e8 = 0.0f;
   cam->f1f4 = 0.0f;
   cam->f1f0 = 0.0f;
-  FUN_005a1720(cam);
+  CamResetFloats_005a1720(cam);
   FUN_00616390();
 }
 

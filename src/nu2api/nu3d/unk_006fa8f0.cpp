@@ -318,14 +318,14 @@ void SetUnk029f3e1c_v(i32 v);
 void FUN_006ff7c0(i32 final_pass);
 void Unk_006ede20(void);
 void FUN_00733f50(void);
-void FUN_006ebc00(void);
+void NuRndrSwapStreamBuffers(void);
 void Unk_ResetRndrState(void);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 void Unk_007207b0(void);
 void Unk_007207c0(void);
 void FUN_007216d0(void);
-void FUN_007177b0(i32 a, i32 b);
+void NuTimeBarSlotReset(i32 a, i32 b);
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 void FUN_0052fef0();
@@ -413,7 +413,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   g_dwa_count = 0x800;
   Unk_006ede20();
   FUN_00733f50();
-  FUN_006ebc00();
+  NuRndrSwapStreamBuffers();
   Unk_ResetRndrState();
   NuTimeBarSlotEnd(-1, 0);
   Unk_007207b0();
@@ -673,7 +673,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   g_unk029ee87c = g_unk029dcac4;
   if (!g_unk029f3f84)
     g_unk029f3f80++;
-  FUN_007177b0(-1, 0);
+  NuTimeBarSlotReset(-1, 0);
   NuTimeBarSlotBegin(-1, 0, (i32) "CPU");
   return 1;
 }

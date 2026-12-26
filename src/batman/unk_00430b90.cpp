@@ -187,7 +187,7 @@ struct World00430ff0 {
 extern World00430ff0 *WORLD;
 extern f32 g_unk0085241c;
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, Slot00430f60 *m);
-void FUN_00686340(numtx_s *m, i32 angle);
+void NuMtxPreRotateZ(numtx_s *m, i32 angle);
 void AddPartDebris(void *sys, i32 index, f32 *position);
 
 // FUNCTION: LEGOBATMAN 0x00430ff0
@@ -207,7 +207,7 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
           v.z = 0.0f;
           NuVecMtxRotate(&v, &v, p);
           m = *(numtx_s *)p;
-          FUN_00686340(&m, 0x4000);
+          NuMtxPreRotateZ(&m, 0x4000);
           NuMtxTranslate(&m, &v);
           AddPartDebris(WORLD->debris, 3, &m.m30);
           v.x = 1.0f;
@@ -215,7 +215,7 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
           v.z = 0.0f;
           NuVecMtxRotate(&v, &v, p);
           m = *(numtx_s *)p;
-          FUN_00686340(&m, -0x4000);
+          NuMtxPreRotateZ(&m, -0x4000);
           NuMtxTranslate(&m, &v);
           AddPartDebris(WORLD->debris, 3, &m.m30);
         }
@@ -301,7 +301,7 @@ void FUN_00431190(List00430f60 *l) {
         v.z = 0.0f;
         NuVecMtxRotate(&v, &v, p);
         m = *(numtx_s *)p;
-        FUN_00686340(&m, ang);
+        NuMtxPreRotateZ(&m, ang);
         NuMtxTranslate(&m, &v);
         NuSpecialDrawAt(((World00431190 *)WORLD)->special + 0x450, &m);
         if (fin) {
@@ -314,7 +314,7 @@ void FUN_00431190(List00430f60 *l) {
         v.z = 0.0f;
         NuVecMtxRotate(&v, &v, p);
         m = *(numtx_s *)p;
-        FUN_00686340(&m, -ang);
+        NuMtxPreRotateZ(&m, -ang);
         NuMtxTranslate(&m, &v);
         NuSpecialDrawAt(((World00431190 *)WORLD)->special + 0x460, &m);
         if (fin) {
@@ -360,7 +360,7 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
 void Hint_SetComplete(i32 id);
-void FUN_004022b1(i32 a, void *b);
+void List00430f60Add(i32 a, void *b);
 
 // FUNCTION: LEGOBATMAN 0x004317e0
 void FUN_004317e0(char *obj, f32 dt) {
@@ -385,7 +385,7 @@ void FUN_004317e0(char *obj, f32 dt) {
     if (obj[0x9db] == 0x1e)
       obj[0x9db] = (char)0xff;
     *(u32 *)(obj + 0x1418) &= 0xffffbfff;
-    FUN_004022b1(*(i32 *)((char *)WORLD + 0x5300), obj + 0xb8);
+    List00430f60Add(*(i32 *)((char *)WORLD + 0x5300), obj + 0xb8);
     AddVariableShotDebrisEffectTimed1(
         *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x62c),
         pos, 0x43, FRAMETIME, 0, 0, 0);

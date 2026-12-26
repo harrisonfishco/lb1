@@ -496,7 +496,7 @@ extern GRAPPLEMTL_s *GrappleMtls[4];
 
 GRAPPLEMTL_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(GRAPPLEMTL_s *mtl);
-void Unk007280b0(GRAPPLEMTL_s *mtl);
+void NuMtlDestroy(GRAPPLEMTL_s *mtl);
 i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 
 struct Unk5a9830Inner {
@@ -917,7 +917,7 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
       buffer->addr = (buffer->addr + 0xf) & ~0xf;
       i32 tid = NuTexRead(name, buffer, *buffer_end);
       if (tid == 0) {
-        Unk007280b0(mtl);
+        NuMtlDestroy(mtl);
       } else {
         mtl->tid = tid;
         GrappleMtls[i] = mtl;
@@ -953,7 +953,7 @@ typedef struct GRAPPLEPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-i32 Grapple_OccupiedUnk005a9640(GRAPPLE *grapple, i32 a, i32 b);
+i32 FindGameObjectByOwner(GRAPPLE *grapple, i32 a, i32 b);
 void Grapples_Update(void *world, void *unused, f32 dt);
 void Grapples_Draw(void *world, void *unused, f32 dt);
 
@@ -1308,10 +1308,10 @@ void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 }
 
 #include "../nu2api/numath/nuvec.h"
-f32 *FUN_007163b0();
+f32 *NuCameraGetViewportMtx();
 // FUNCTION: LEGOBATMAN 0x005aa2b0
 void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
-  f32 *vp = (f32 *)FUN_007163b0();
+  f32 *vp = (f32 *)NuCameraGetViewportMtx();
   nuvec_s v;
   nuvec_s w;
   v.x = -vp[0];
@@ -1587,12 +1587,12 @@ i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
   default:
     return 1;
   case 1:
-    if (Grapple_OccupiedUnk005a9640(grapple, 0, 0)) {
+    if (FindGameObjectByOwner(grapple, 0, 0)) {
       return 1;
     }
     break;
   case 2:
-    if (Grapple_OccupiedUnk005a9640(grapple, 0, 0)) {
+    if (FindGameObjectByOwner(grapple, 0, 0)) {
       return 1;
     }
     break;

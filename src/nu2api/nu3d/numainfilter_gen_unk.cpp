@@ -2694,9 +2694,9 @@ i32 PCGraphicsEffectTextureWidth(UnkGraphicsRenderTexture *texture);
 i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture);
 void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
                                             i32 first, i32 second, i32 third);
-void FUN_006e5fc0(void *p);
-i32 FUN_006e5ec0(void *p);
-i32 FUN_006e5ed0(void *p);
+void Unk_006e5fc0(void *p);
+i32 Unk_006e5ec0(void *p);
+i32 Unk_006e5ed0(void *p);
 
 void NuEffectTexDestroy(nueffecttex_s *p);
 // FUNCTION: LEGOBATMAN 0x006ffb50
@@ -2712,9 +2712,9 @@ void Unk_006ffb70(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006ffb80
 void FUN_006ffb80(UnkGraphicsRenderTexture *texture, void *src) {
-  FUN_006e5fc0(src);
-  i32 w = FUN_006e5ec0(src);
-  i32 h = FUN_006e5ed0(src);
+  Unk_006e5fc0(src);
+  i32 w = Unk_006e5ec0(src);
+  i32 h = Unk_006e5ed0(src);
   i32 tw = PCGraphicsEffectTextureWidth(texture);
   i32 th = PCGraphicsEffectTextureHeight(texture);
   i32 filter;
@@ -2738,17 +2738,17 @@ void FUN_006ffb80(UnkGraphicsRenderTexture *texture, void *src) {
   PCGraphicsBindEffectTexture(0, 0);
 }
 
-void FUN_006e5ef0(void *p, i32 a, i32 *b);
+void Unk_006e5ef0(void *p, i32 a, i32 *b);
 
 // FUNCTION: LEGOBATMAN 0x006ffc40
 void FUN_006ffc40(UnkGraphicsRenderTexture *texture, void *src) {
   i32 d[2];
   f32 v[4];
   d[0] = 4;
-  FUN_006e5ef0(src, 1, d);
-  FUN_006e5fc0(src);
-  i32 w = FUN_006e5ec0(src);
-  d[1] = FUN_006e5ed0(src);
+  Unk_006e5ef0(src, 1, d);
+  Unk_006e5fc0(src);
+  i32 w = Unk_006e5ec0(src);
+  d[1] = Unk_006e5ed0(src);
   i32 tw = PCGraphicsEffectTextureWidth(texture);
   i32 th = PCGraphicsEffectTextureHeight(texture);
   i32 filter;
@@ -2774,7 +2774,7 @@ void FUN_006ffc40(UnkGraphicsRenderTexture *texture, void *src) {
   v[3] = 0.0f;
   PCDeviceSetPixelShaderConstantsF(0xaf, v, 1);
   FUN_006e84a0();
-  FUN_006e5ef0(src, 0, 0);
+  Unk_006e5ef0(src, 0, 0);
   PCGraphicsBindEffectTexture(0, 5);
 }
 
@@ -2795,12 +2795,12 @@ extern u32 g_unk00b09830[2];
 void FUN_006ffd40(UnkGraphicsRenderTexture *tex0,
                   UnkGraphicsRenderTexture *tex1, void *src) {
   f32 v[4];
-  FUN_006e5fc0(src);
+  Unk_006e5fc0(src);
   Nu3dSetShaders(g_unk029f3e30);
   i32 tw = PCGraphicsEffectTextureWidth(tex0);
   i32 th = PCGraphicsEffectTextureHeight(tex0);
   i32 filter;
-  if (FUN_006e5ec0(src) == tw && FUN_006e5ed0(src) == th) {
+  if (Unk_006e5ec0(src) == tw && Unk_006e5ed0(src) == th) {
     filter = 1;
   } else {
     filter = 2;
@@ -2854,12 +2854,12 @@ void FUN_006ffee0(UnkGraphicsRenderTexture *tex0,
                   UnkGraphicsRenderTexture *tex1,
                   UnkGraphicsRenderTexture *tex2, void *src) {
   f32 v[4];
-  FUN_006e5fc0(src);
+  Unk_006e5fc0(src);
   Nu3dSetShaders(g_unk029f3e34);
   i32 tw = PCGraphicsEffectTextureWidth(tex0);
   i32 th = PCGraphicsEffectTextureHeight(tex0);
   i32 filter;
-  if (FUN_006e5ec0(src) == tw && FUN_006e5ed0(src) == th) {
+  if (Unk_006e5ec0(src) == tw && Unk_006e5ed0(src) == th) {
     filter = 1;
   } else {
     filter = 2;
@@ -2983,7 +2983,7 @@ extern Unk006fe540Shaders *g_unk029f3e40; // saga: PostCombineProgram
 // FUNCTION: LEGOBATMAN 0x00700200
 void FUN_00700200(UnkGraphicsRenderTexture *tex0,
                   UnkGraphicsRenderTexture *tex1, void *framebuffer) {
-  FUN_006e5fc0(framebuffer);
+  Unk_006e5fc0(framebuffer);
   Nu3dSetShaders(g_unk029f3e40);
   if (tex0 != 0) {
     u32 *t = PCGraphicsEffectTextureSampler(tex0);

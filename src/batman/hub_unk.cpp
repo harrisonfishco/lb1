@@ -47,7 +47,7 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 static void NuMtxSetRotationXInline(f32 *m, i32 a);
 
 struct DOOR_s *Door_FindByName(struct WORLDINFO_s *world, char *name);
-GameObject_s *Unk0044c930(AISYS_s *aisys, char *name);
+GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
 
 enum HubSwitchMode {};
 
@@ -1701,7 +1701,7 @@ void Unk_00496420(void) {}
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 i32 FUN_0073c990(f64 v);
-void FUN_0040150a(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, i32 d);
+void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, i32 d);
 extern f32 g_unk00966830;
 extern f32 g_unk00966834;
 extern f32 g_unk00966838;
@@ -1851,7 +1851,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
       if (g_unk00ab090c != 0) {
         x = HubAreaPanelX[1];
         if (x > -99.0f) {
-          FUN_0040150a(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
+          FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                        100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
           NuStrCpy(text, *(u8 *)(g_unk009c59cc + area_index * 12 + 0x77d8) != 0
                              ? "$"
@@ -1868,7 +1868,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
         }
         x = HubAreaPanelX[4];
         if (x > -99.0f) {
-          FUN_0040150a(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
+          FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                        100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
           NuStrCpy(text, *(u8 *)(g_unk009c59cc + area_index * 12 + 0x77d9) != 0
                              ? "$"
@@ -1886,7 +1886,7 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
       } else {
         x = HubAreaPanelX[1];
         if (x > -99.0f) {
-          FUN_0040150a(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
+          FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                        100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
           NuStrCpy(text,
                    *(u8 *)(g_unk009c59cc + area_index * 12 + 0x77d8) != 0 ||
@@ -1942,7 +1942,7 @@ static void Hub_DrawCounter(i32 cur, f32 x, f32 y, i32 max, f32 a) {
   NuSPrintf(buf, "%i/%i", cur, max);
   Text3DEx(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
            g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(a * 128.0));
-  FUN_0040150a(x, g_unk00966830 + y - g_unk00966838, 100, 100,
+  FUN_004dda50(x, g_unk00966830 + y - g_unk00966838, 100, 100,
                NuSinApprox((i32)(i64)(a * 16384.0)), 1.0f, a, 0);
 }
 
@@ -2082,11 +2082,11 @@ void FUN_00497c60(MENU *menu) {
 
 // FUNCTION: LEGOBATMAN 0x00497d70
 void InitializeDummyChars(WORLDINFO_s *wi) {
-  g_unk009c9134 = Unk0044c930(wi->aiSys2bf8, "dummychar_1");
+  g_unk009c9134 = GetNamedGameObject(wi->aiSys2bf8, "dummychar_1");
   NuSpecialFind(wi->scn140, &g_unk009c9138, "batCar_door", 0);
-  g_unk009c9144 = Unk0044c930(wi->aiSys2bf8, "dummychar_3");
+  g_unk009c9144 = GetNamedGameObject(wi->aiSys2bf8, "dummychar_3");
   NuSpecialFind(wi->scn140, &g_unk009c9148, "batBoat_door", 0);
-  g_unk009c9154 = Unk0044c930(wi->aiSys2bf8, "dummychar_5");
+  g_unk009c9154 = GetNamedGameObject(wi->aiSys2bf8, "dummychar_5");
   NuSpecialFind(wi->scn140, &g_unk009c9158, "batWing_door", 0);
 }
 
@@ -2566,7 +2566,7 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
     if (g_unk00ab090c) {
       f32 x = HubAreaPanelX[1];
       if (x > -99.0f) {
-        FUN_0040150a(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
+        FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                      100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
         sprintf(text, "%i/%i", EpStoryBuildUpCount, EpStoryBuildUpTotal);
         Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834, g_unk00966834,
@@ -2580,7 +2580,7 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
       }
       f32 x2 = HubAreaPanelX[4];
       if (x2 > -99.0f) {
-        FUN_0040150a(x2, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
+        FUN_004dda50(x2, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                      100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
         sprintf(text, "%i/%i", EpFreePlayBuildUpCount, EpFreePlayBuildUpTotal);
         Text3DEx(text, x2, HubEpisodeTitleY, 1.0f, g_unk00966834, g_unk00966834,
@@ -2595,7 +2595,7 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
     } else {
       f32 x = HubAreaPanelX[1];
       if (x > -99.0f) {
-        FUN_0040150a(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
+        FUN_004dda50(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                      100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
         sprintf(text, "%i/%i", EpBuildUpCount, EpBuildUpTotal);
         Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834, g_unk00966834,
@@ -3070,7 +3070,7 @@ void fun_00476b70() {
 
 extern i32 g_unk009c96cc;
 
-f32 FUN_0068fd60(f32 base, f32 exponent);
+f32 NuPowCached(f32 base, f32 exponent);
 extern i32 g_unk009c910c;
 extern char *g_unk009c59cc;
 struct HubAreaSaveView {
@@ -3088,9 +3088,9 @@ i32 FUN_00499d70() {
   u8 n = *(u8 *)(g_unk009c59cc + 0x7be0);
   if (n != 0) {
     if (n >= 4) {
-      mult = (i32)FUN_0068fd60(5.0f, 4.0f);
+      mult = (i32)NuPowCached(5.0f, 4.0f);
     } else {
-      mult = (i32)FUN_0068fd60(5.0f, (f32)n);
+      mult = (i32)NuPowCached(5.0f, (f32)n);
     }
   } else {
     mult = 1;
@@ -4065,7 +4065,7 @@ i32 TriggerAutoSave(void);
 void PlaySfx(char *name, struct nuvec_s *position);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-Unk49b2e0Area *FUN_00401023(char *area);
+Unk49b2e0Area *VehicleArea_GetCollection(char *area);
 extern i32 g_unk0096067c;
 extern i32 g_unk00960680;
 extern u16 g_unk00aca814;
@@ -5265,7 +5265,7 @@ extern NUVEC4 g_unk0093f600;
 extern NUVEC4 g_unk0093f630;
 extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-void FUN_00401370(i32 a);
+void SetLevelSfxBits(i32 a);
 
 struct Unk49e860Slot {
   GameObject_s *obj;
@@ -5372,7 +5372,7 @@ void Hub_Init(WORLDINFO_s *wi) {
 // FUNCTION: LEGOBATMAN 0x0049e860
 void FUN_0049e860(i32 mode) {
   if (g_unk00936940 != -1) {
-    FUN_00401370(mode);
+    SetLevelSfxBits(mode);
     g_unk00936940 = -1;
   }
   for (i32 i = 0; i < 3; i++) {
@@ -5631,7 +5631,7 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
       if (g_unk00ab090c != 0) {
         x = HubAreaPanelX[1];
         if (x > -99.0f) {
-          FUN_0040150a(x, g_unk00966830 + HubEpisodeSubtitleY - g_unk00966838,
+          FUN_004dda50(x, g_unk00966830 + HubEpisodeSubtitleY - g_unk00966838,
                        100, 100, NuSinApprox((i32)(16384.0 * HubAreaTime)),
                        1.0f, 1.0f, 0);
           sprintf(text, "%i/%i", story_count, story_total);
@@ -5648,7 +5648,7 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
         }
         x = HubAreaPanelX[4];
         if (x > -99.0f) {
-          FUN_0040150a(x, g_unk00966830 + HubEpisodeSubtitleY - g_unk00966838,
+          FUN_004dda50(x, g_unk00966830 + HubEpisodeSubtitleY - g_unk00966838,
                        100, 100, NuSinApprox((i32)(16384.0 * HubAreaTime)),
                        1.0f, 1.0f, 0);
           sprintf(text, "%i/%i", free_count, free_total);
@@ -5666,7 +5666,7 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
       } else {
         x = HubAreaPanelX[1];
         if (x > -99.0f) {
-          FUN_0040150a(x, g_unk00966830 + HubEpisodeSubtitleY - g_unk00966838,
+          FUN_004dda50(x, g_unk00966830 + HubEpisodeSubtitleY - g_unk00966838,
                        100, 100, NuSinApprox((i32)(16384.0 * HubAreaTime)),
                        1.0f, 1.0f, 0);
           sprintf(text, "%i/%i", buildup_count, buildup_total);
@@ -6692,7 +6692,7 @@ void HubUpdateSelectMode(void) {
   const i32 area = *(i8 *)(LDataList + hub_new_level * 0x150 + 0xab);
   char *area_data = ADataList + area * 0xbc;
   Unk49b2e0Area *collection = (*(u8 *)(area_data + 0x7c) & 1)
-                                  ? FUN_00401023(area_data)
+                                  ? VehicleArea_GetCollection(area_data)
                                   : &g_unk009c58b8;
   switch (g_unk009c90ac) {
   case 0: {

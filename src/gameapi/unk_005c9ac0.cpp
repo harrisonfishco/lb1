@@ -66,7 +66,7 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void NuVecRotateZUnk00684ad0(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
@@ -567,8 +567,8 @@ void Shard_Collect(SHARD *shard, GameObject_s *obj) {
   shard->f40 = 0.0f;
   shard->spinning = 1;
   shard->collector = obj;
-  NuVecRotateZUnk00684ad0(&shard->velocity, &g_unk0095fd20, shard->rot38);
-  NuVecRotateZUnk00684ad0(&shard->velocity, &shard->velocity, shard->rot36);
+  NuVecRotateZ(&shard->velocity, &g_unk0095fd20, shard->rot38);
+  NuVecRotateZ(&shard->velocity, &shard->velocity, shard->rot36);
   f32 speed = Cheats_CheckFlags(0x80000000) ? 5.0f : 3.0f;
   NuVecScale(&shard->velocity, &shard->velocity, speed);
   NewBuzzFrames(shard->collector->p112c->pad0, 1, 0);

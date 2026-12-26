@@ -23,10 +23,10 @@ void NuFileInitEarly(void) {
   }
 }
 
-int NuFileUnk006dd990(char *name);
+int NuFileExistQuiet(char *name);
 
 // FUNCTION: LEGOBATMAN 0x006e3070
-int NuFileExists(char *name) { return NuFileUnk006dd990(name); }
+int NuFileExists(char *name) { return NuFileExistQuiet(name); }
 
 // saga NUFILE_DEVICE
 struct nudev_s {
@@ -180,15 +180,15 @@ void NuFileSetAppDirectory(char *dir) { strcpy(g_nuFileAppDirectory, dir); }
 void NuFileGetAppDirectory(char *dir) { strcpy(dir, g_nuFileAppDirectory); }
 
 // Expands a file name through the device layer (dst, src, size).
-void NuFileUnk006d2ec0(char *dst, char *src, i32 size);
+void NuFileFormatName(char *dst, char *src, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x006e33b0
 void NuFileRename(char *to, char *from) {
   char new_name[256];
   char old_name[256];
 
-  NuFileUnk006d2ec0(old_name, from, 0x100);
-  NuFileUnk006d2ec0(new_name, to, 0x100);
+  NuFileFormatName(old_name, from, 0x100);
+  NuFileFormatName(new_name, to, 0x100);
   DeleteFileA(new_name);
   MoveFileA(old_name, new_name);
 }

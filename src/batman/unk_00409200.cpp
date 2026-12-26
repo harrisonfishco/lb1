@@ -78,7 +78,7 @@ void FUN_00409230(char *p) {
 extern u32 g_unk00960048, obstacle_gizmotype_id, spinner_gizmotype_id,
     force_gizmotype_id, grapple_gizmotype_id, g_unk0095fb5c;
 char *FindGameObjectByOwner(char *a, char *skip, i32 c);
-i32 FUN_005a7b30(char *obj);
+i32 Unk5a7b30(char *obj);
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
@@ -307,7 +307,7 @@ static i32 FUN_004098e0(Gizmo004092e0 *gizmo) {
       return 1;
     }
   } else if (gizmo->type_id == g_unk0095fb5c) {
-    if (FUN_005a7b30((char *)gizmo->object)) {
+    if (Unk5a7b30((char *)gizmo->object)) {
       return 1;
     }
   }
@@ -327,8 +327,8 @@ struct TechnoViewWorld;
 struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
 i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno);
-i32 FUN_0040202c(char *obj, char *force);
-i32 FUN_004014d8(char *force);
+i32 FUN_00487630(char *obj, char *force);
+i32 Giz_Check_004875b0(char *force);
 
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern struct Object00409a20 *g_unk00ab3980;
@@ -560,13 +560,13 @@ void FUN_00409a20(char *sys) {
           }
         } else if (set->gizmos[index]->type_id == force_gizmotype_id) {
           char *force = (char *)set->gizmos[index]->object;
-          if (FUN_0040202c((char *)g_unk00ab3980, force)) {
+          if (FUN_00487630((char *)g_unk00ab3980, force)) {
             set->occupied |= 1 << index;
-          } else if (FUN_0040202c((char *)g_unk00ab3984, force)) {
+          } else if (FUN_00487630((char *)g_unk00ab3984, force)) {
             set->occupied |= 1 << index;
           } else if ((set->occupied & (1 << index)) != 0) {
             set->occupied &= ~(1 << index);
-          } else if (FUN_004014d8(force)) {
+          } else if (Giz_Check_004875b0(force)) {
             if (set->trigger_indices[index] != -1) {
               system->assigned_set[set->trigger_indices[index]] = -1;
               system->assigned_trigger[set->trigger_indices[index]] = -1;

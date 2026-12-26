@@ -1495,7 +1495,7 @@ extern i32 g_unk00a37414;
 extern i32 g_unk00a37360[];
 extern i32 g_unk00a361c0[];
 extern i32 g_unk00a37380[];
-void FUN_00584f00(i32 a);
+void KillPartsByScene(i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00585e20
 void FUN_00585e20(char page) {
@@ -1522,7 +1522,7 @@ void FUN_00585e20(char page) {
   }
   for (i32 i = 0; i < 32; i++) {
     if (g_unk00a361c0[i] == pg) {
-      FUN_00584f00(g_unk00a37380[i]);
+      KillPartsByScene(g_unk00a37380[i]);
       g_unk00a37380[i] = 0;
       g_unk00a361c0[i] = -1;
     }
@@ -1605,7 +1605,7 @@ struct AddPartParams {             // size 0xd8
   u8 flicker_flags;                // 0xd4
 };
 
-i32 FUN_0057c1a0(i32 effect, f32 scale);
+i32 CreateScaledEffect(i32 effect, f32 scale);
 void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_0057dd70(i32 handle, f32 value);
 i32 rtlDynamicAllocTemplate(void *set, i32 user_id);
@@ -1756,7 +1756,8 @@ PART_s *AddPart(AddPartParams *parameters) {
     part->inline_debris_handle = -1;
     part->debris_handle = &part->inline_debris_handle;
     if (parameters->effect_scale != 1.0f) {
-      effect = FUN_0057c1a0(parameters->effect_id_5c, parameters->effect_scale);
+      effect = CreateScaledEffect(parameters->effect_id_5c,
+                                  parameters->effect_scale);
     } else {
       effect = parameters->effect_id_5c;
     }

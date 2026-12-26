@@ -1209,9 +1209,9 @@ extern "C" void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
 extern "C" i32 NewRayCastGetImpactTerrainType(void);
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 flags);
-void FUN_00684ad0(NUVEC *out, NUVEC *v, i32 a);
-void FUN_0065da20(void *world, Unk5d6000Node *node, f32 a, f32 b, u8 *c, u8 *d,
-                  u8 *e, u8 *f);
+void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
+void GameAntinode_FindGridPosition(void *world, Unk5d6000Node *node, f32 a,
+                                   f32 b, u8 *c, u8 *d, u8 *e, u8 *f);
 void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 void *FindNearestGizmoBlowUpRadius(void *world, f32 *pos, f32 radius);
@@ -1389,14 +1389,14 @@ void FUN_005d6000(void *world) {
               d->pos.y = y;
               d->pos2.x = d->pos2.z = 0.0f;
               d->pos2.y = 0.0775f;
-              FUN_00684ad0(&d->pos2, &d->pos2, d->az);
+              NuVecRotateZ(&d->pos2, &d->pos2, d->az);
               NuVecRotateX(&d->pos2, &d->pos2, d->ax);
               NuVecAdd(&d->pos2, &d->pos2, &d->pos);
             } else {
               d->pos.y = GameShadow(0, &d->pos, g_unk009ca98c, 0);
               d->pos2.x = d->pos2.z = 0.0f;
               d->pos2.y = 0.0775f;
-              FUN_00684ad0(&d->pos2, &d->pos2, d->az);
+              NuVecRotateZ(&d->pos2, &d->pos2, d->az);
               NuVecRotateX(&d->pos2, &d->pos2, d->ax);
               NuVecAdd(&d->pos2, &d->pos2, &d->pos);
             }
@@ -1411,14 +1411,14 @@ void FUN_005d6000(void *world) {
             d->node->pos = d->pos2;
             d->node->f10 = d->pos2.y - g_unk0099e280;
             d->node->f14 = d->pos2.y + g_unk0099e280;
-            FUN_0065da20(world, d->node, d->node->f0c, d->node->f0c,
-                         &d->node->c33, &d->node->c34, &d->node->c35,
-                         &d->node->c36);
+            GameAntinode_FindGridPosition(
+                world, d->node, d->node->f0c, d->node->f0c, &d->node->c33,
+                &d->node->c34, &d->node->c35, &d->node->c36);
             if (Detonator->bombs[d->type].u08 & 2) {
               d->node->pos = d->pos2;
-              FUN_0065da20(world, d->node, d->node->f0c, d->node->f0c,
-                           &d->node->c33, &d->node->c34, &d->node->c35,
-                           &d->node->c36);
+              GameAntinode_FindGridPosition(
+                  world, d->node, d->node->f0c, d->node->f0c, &d->node->c33,
+                  &d->node->c34, &d->node->c35, &d->node->c36);
             }
           }
         }
@@ -1962,7 +1962,7 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
     det->pos2.z = 0.0f;
     det->pos2.x = 0.0f;
     det->pos2.y = 0.0775f;
-    FUN_00684ad0(&det->pos2, &det->pos2, det->az);
+    NuVecRotateZ(&det->pos2, &det->pos2, det->az);
     NuVecRotateX(&det->pos2, &det->pos2, det->ax);
     NuVecAdd(&det->pos2, &det->pos2, &det->pos);
     det->timer = 0.0f;

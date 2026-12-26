@@ -1173,7 +1173,7 @@ i32 FUN_0070c860(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
 
 extern "C" f32 NuFsqrt(f32 f);
 void NuQuatHarmonize(NUQUAT *a, NUQUAT *b);
-void FUN_0068a430(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
+void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 
 // Blend variant of the Quat3 player (saga-pc
 // ANI_SimpleAni3PlayerV4Joint_Blend_Quat3): the quaternion w comes from
@@ -1323,7 +1323,7 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                              _mm_sqrt_ss(squared));
         _mm_store_ps(&sampled.x,
                      _mm_mul_ps(_mm_shuffle_ps(squared, squared, 0), result));
-        FUN_0068a430((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
+        VuQuatSlerpFast((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
         out += 4;
       } else {
         for (i = 0; i < 3; ++i) {
@@ -1553,7 +1553,7 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                               _mm_sqrt_ss(products));
         _mm_store_ps(&sampled.x,
                      _mm_mul_ps(_mm_shuffle_ps(products, products, 0), result));
-        FUN_0068a430((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
+        VuQuatSlerpFast((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
         if (root != 0) {
           *(NUQUAT *)(root + 4) = sampled;
         }
@@ -2431,7 +2431,7 @@ extern NUVEC g_unk02a10c68[256];
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 void *NuScratchAlloc128(i32 size);
 void NuMtxPreScale(NUMTX *m, NUVEC *s);
-void FUN_006fceb0(void);
+void Unk_006fceb0(void);
 NUVEC NuMtxGetScale(NUMTX *m);
 void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
@@ -2516,9 +2516,9 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
   scales = (NUVEC *)NuScratchAlloc32((count + 2) * sizeof(NUVEC));
   if (quaternions == NULL || scales == NULL) {
     if (((u32)scales & 3) != 0) {
-      FUN_006fceb0();
+      Unk_006fceb0();
     } else {
-      FUN_006fceb0();
+      Unk_006fceb0();
     }
   }
   identity.x = identity.y = identity.z = 0.0f;
@@ -3200,7 +3200,6 @@ extern Mtl727b60 **g_unk029f44b0;
 struct NUMTL_PS;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 extern "C" void NuMtlUpdatePS(Mtl727b60 *material);
-void FUN_006fceb0(void);
 
 static void NuErrorUnk006fceb0(...) {}
 void Unk_HookUser_006fceb0_0072d980(void *p) { NuErrorUnk006fceb0(p); }
@@ -3917,7 +3916,7 @@ void NuRndrInitGeneric(void) {
     material->word = (material->word & 0x806fbff2u) | 0x00608002;
   }
   if (saved_plane >= 24 || saved_plane < 0) {
-    FUN_006fceb0();
+    Unk_006fceb0();
   }
   numtl_renderplane = saved_plane;
   RenderPostViewportReset();
@@ -4722,7 +4721,6 @@ extern char g_unk029f1a60[0x40];
 extern i32 g_nuTimeBarEnabled;
 // GLOBAL: LEGOBATMAN 0x029f3fdc
 static Mtl727b60 *g_unk029f3fdc = 0;
-void Unk_006fceb0(void);
 
 struct TbView {
   i32 uses_buffer;

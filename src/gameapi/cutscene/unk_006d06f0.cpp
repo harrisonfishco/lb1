@@ -724,7 +724,7 @@ struct SwClipInstance {
   u32 flags;
 };
 f32 DistSqrToUnk716a80(f32 *a);
-i32 FUN_006f2490(SwBounds *b, f32 *min, f32 *mtx, f32 r, i32 z);
+i32 NuCameraClipTestExtents(SwBounds *b, f32 *min, f32 *mtx, f32 r, i32 z);
 
 // Stand-in for 0x006c9620 (lives in unk_006c8f30.cpp): gives FUN_006d14e0 its
 // register convention (instance in esi).
@@ -743,12 +743,12 @@ static void instNuGCutSceneClipTest(SwClipInstance *instance) {
   }
   if ((instance->flags & 0x100) != 0) {
     if ((instance->flags & 0x80) != 0) {
-      if (FUN_006f2490(scene->bounds, scene->bounds->min, instance->matrix,
-                       0.0f, 0) == 0) {
+      if (NuCameraClipTestExtents(scene->bounds, scene->bounds->min,
+                                  instance->matrix, 0.0f, 0) == 0) {
         instance->flags &= ~0x400;
       }
-    } else if (FUN_006f2490(scene->bounds, scene->bounds->min,
-                            (f32 *)&numtx_identity, 0.0f, 0) == 0) {
+    } else if (NuCameraClipTestExtents(scene->bounds, scene->bounds->min,
+                                       (f32 *)&numtx_identity, 0.0f, 0) == 0) {
       instance->flags &= ~0x400;
     }
   }

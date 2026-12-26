@@ -88,7 +88,7 @@ struct SHADOWMTL_s {
 // GLOBAL: LEGOBATMAN 0x00acd7f4
 extern SHADOWMTL_s *CharShadowMtl;
 
-SHADOWMTL_s *Unk00727dd0(i32 count);
+SHADOWMTL_s *NuMtlCreate3D(i32 count);
 u16 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 void NuMtlUpdate(SHADOWMTL_s *mtl);
 
@@ -548,14 +548,14 @@ struct Unk0062c4c0Obj {
   char padb80[2];
   u8 index;
 };
-i32 FUN_005a7b30(Unk0062c4c0Target *t);
+i32 Unk5a7b30(Unk0062c4c0Target *t);
 
 // FUNCTION: LEGOBATMAN 0x0062c4c0
 Unk0062c4c0Target *FUN_0062c4c0(Unk0062c4c0Obj *o) {
   Unk0062c4c0Target *t = o->target;
   if (t != 0 && g_unk00964bd4[o->index].v[0] == 0xc) {
     u8 f = t->flags;
-    if ((f & 1) == 0 || (f & 2) == 0 || FUN_005a7b30(t) == 0) {
+    if ((f & 1) == 0 || (f & 2) == 0 || Unk5a7b30(t) == 0) {
       o->target = 0;
       o->fb6c = 0.0f;
       o->fb68 = 0;
@@ -993,7 +993,7 @@ void Unk_InlineUser_0062d010(f32 *v, f32 a) { Unk_0062d010(v, a, a, a, a); }
 // FUNCTION: LEGOBATMAN 0x0062d030
 void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   buffer->addr = (buffer->addr + 3) & ~3;
-  CharShadowMtl = Unk00727dd0(1);
+  CharShadowMtl = NuMtlCreate3D(1);
   CharShadowMtl->f54 = 1.0f;
   CharShadowMtl->f58 = 1.0f;
   CharShadowMtl->f5c = 1.0f;

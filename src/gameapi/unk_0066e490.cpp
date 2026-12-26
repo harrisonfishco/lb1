@@ -326,7 +326,7 @@ struct Unk5f1810View;
 u16 GetUnk5f1810(Unk5f1810View *p);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void *AddPulseGameMsg(void *position, f32 intensity);
-char FUN_006f2490(f32 *min, f32 *max, f32 *mtx, f32 r, i32 z);
+char NuCameraClipTestExtents(f32 *min, f32 *max, f32 *mtx, f32 r, i32 z);
 
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
@@ -393,7 +393,7 @@ void Plugs_Update(Unk66e9c0World *world) {
         hi[1] = plug->position.y + r;
         hi[2] = r + plug->position.z;
         NuMtxSetTranslation((NUMTX *)mtx, &plug->position);
-        plug->plugged = FUN_006f2490(lo, hi, mtx, 0.0f, 0);
+        plug->plugged = NuCameraClipTestExtents(lo, hi, mtx, 0.0f, 0);
         target = 0.0f;
         if (plug->active && plug->w2c == 0 && LEGOCONTEXT_SUPERCARRY != -1) {
           pp = Player;

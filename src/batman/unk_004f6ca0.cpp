@@ -536,16 +536,17 @@ struct ShObj {
   char pad89[0x1b];
   ShEntry **entries;
 };
-extern void FUN_006cc110(void *rec, f32 t, void *mtx, i32 *flag, void *a,
-                         void *b, void *c, f32 *scale, u32 *mask);
+extern void NuGCutCharAnimProcess(void *rec, f32 t, void *mtx, i32 *flag,
+                                  void *a, void *b, void *c, f32 *scale,
+                                  u32 *mask);
 extern void FUN_00713060(void *model, i32 a, i32 b, void *buf);
 extern void NuHGobjEvalAnim2(void *model, void *anim, f32 t, i32 a, i32 b,
                              void *buf);
-extern void *FUN_007133c0(i32 count, u16 *list, void *shadow, f32 t);
+extern void *NuHGobjEvalDwaBlend(i32 count, u16 *list, void *shadow, f32 t);
 extern void EnableShadowMapRendering(i32 enable);
 extern void ResetShadowMapRendering(void);
 extern void FUN_0063e330(void *c, f32 f, void *a, void *buf);
-extern void FUN_006cd190(u8 a, u8 b);
+extern void SetUnk029f400c(u8 a, u8 b);
 extern void FUN_0073ab20(void *model, void *mtx, i32 count, u16 *list,
                          void *buf, void *shadow, u32 flag);
 
@@ -585,7 +586,8 @@ void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
     ShRec *rec = (ShRec *)((char *)*q->recs + idx * 100);
     ShModel *model = src->model;
     if (model != 0) {
-      FUN_006cc110(rec, t, mtx, &flag, &m1088, &m108c, &m1090, &scale, &mask);
+      NuGCutCharAnimProcess(rec, t, mtx, &flag, &m1088, &m108c, &m1090, &scale,
+                            &mask);
       if (flag != 0) {
         if (mask == 0xffffffff) {
           mask = src->mask;
@@ -611,14 +613,14 @@ void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
             FUN_00713060(model, 0, 0, c1044);
           }
           if (data != 0) {
-            shadow = FUN_007133c0(count, list, data, ent->t);
+            shadow = NuHGobjEvalDwaBlend(count, list, data, ent->t);
           } else {
             shadow = 0;
           }
           EnableShadowMapRendering(0);
           FUN_0063e330(&mtx[12], 1.0f, g_unk009ccefc, 0);
           if (model->c168 > 1) {
-            FUN_006cd190(q->f41, 1);
+            SetUnk029f400c(q->f41, 1);
           }
           if ((obj->f88 & 0x80) != 0) {
             NuMtxMul((numtx_s *)mtx, (numtx_s *)mtx, (numtx_s *)obj->mtx);
@@ -637,15 +639,15 @@ extern void GCutsceneSetCallback_ad759c(void *fn);
 extern void GCutsceneSetCallback_ad75a4(void *fn);
 extern void GCutsceneSetCallback_ad75a8(void *fn);
 extern void GCutsceneSetCallback_ad75b4(void *fn);
-extern void FUN_0061b320(void);
-extern void FUN_0061b750(void);
+extern void CutScene_CreateCharacterInstance(void);
+extern void CutScene_ResetCharacters(void);
 
 // FUNCTION: LEGOBATMAN 0x004f53f0
 void FUN_004f53f0(void) {
   GCutsceneSetCallback_ad7590((void *)Unk_004f5150);
   GCutsceneSetCallback_ad759c((void *)Unk4f5000);
-  GCutsceneSetCallback_ad75a8((void *)FUN_0061b320);
-  GCutsceneSetCallback_ad75a4((void *)FUN_0061b750);
+  GCutsceneSetCallback_ad75a8((void *)CutScene_CreateCharacterInstance);
+  GCutsceneSetCallback_ad75a4((void *)CutScene_ResetCharacters);
   GCutsceneSetCallback_ad7598(0);
   GCutsceneSetCallback_ad75b4(0);
 }
@@ -774,7 +776,7 @@ extern f32 g_unk00a95fe0;
 extern f32 g_unk009cd0b4;
 #include "../gameapi/gamepads_unk.h"
 extern volatile i32 g_unk00944098;
-extern void FUN_006cf0c0(void *cutscene);
+extern void Unk_006cf0c0(void *cutscene);
 extern void instNuGCutSceneStart(void *cutscene);
 extern void rtlFrameUpdate(f32 frame_time);
 extern void FUN_00738160(void *scene, f32 t);
@@ -791,7 +793,7 @@ void Unk_004f5740(f32 a, f32 b) {
   if (g_unk009cd0b8 == 5 && g_unk009cced8 != 0 &&
       a >= (p = g_unk00944148 + 5.0 + g_unk00944148 + g_unk0094414c) &&
       b >= (p = g_unk00944148 + 4.0 + g_unk00944148 + g_unk0094414c)) {
-    FUN_006cf0c0(g_unk009ccf0c);
+    Unk_006cf0c0(g_unk009ccf0c);
     instNuGCutSceneStart(g_unk009ccf0c);
     g_unk009cd0b8 = 6;
     if (g_unk00944154 != 0) {
@@ -2126,11 +2128,11 @@ void PcInput_SetValue_0051ff70(i32 v);
 void FUN_004f6860(i32 unused, i32 unused2, f32 v);
 i32 PcInputCommandAllowed(i32 port, i32 command);
 void FUN_00408830(i32 v);
-void FUN_004373d0();
+void GizObstacle_SetDefaultSFXFn_BATMAN();
 void FUN_004ab800(LEVELDATA_s *level);
 extern "C" void FUN_0063e9b0(struct Unk63e9b0Owner *object);
 void FUN_006c1e90();
-void FUN_0070b420();
+void NuAnimBuffProceduralAnimation();
 
 // GLOBAL: LEGOBATMAN 0x0095eb8c
 extern i32 g_unk0095eb8c;
@@ -2292,9 +2294,9 @@ void Unk_004f7d80(i32 show_legal) {
   GameAnimSys_AllocateLevelProgressData(THINGS_BUF, THINGS_END, 0x280, 0xc);
   ((void (*)(variptr_u *, variptr_u *))FUN_00481af0)(THINGS_BUF, THINGS_END);
   Status_LoadVec();
-  g_unk00ab06e0 = FUN_004373d0;
+  g_unk00ab06e0 = GizObstacle_SetDefaultSFXFn_BATMAN;
   FUN_00477ec0();
-  SetProceduralAnimationFn(FUN_0070b420);
+  SetProceduralAnimationFn(NuAnimBuffProceduralAnimation);
   g_unk00acb81c =
       ConfigureCharacterList("chars\\chars.txt", THINGS_BUF, THINGS_END, 0x148,
                              &CHARCOUNT, 0x240, &g_unk00acb82c);

@@ -1088,10 +1088,10 @@ i32 FUN_0048d800(numtx_s *m) {
 u32 GizmoPickups_TotalScore(void *world);
 u32 GizmoBlowups_TotalScore(void *world);
 u32 GizBuildIts_TotalScore(void *world);
-i32 FUN_004028c4(void *world);
+i32 GizForce_TotalScore(void *world);
 i32 FUN_005b9aa0(void *world);
 i32 GizTurrets_TotalScore(void *world);
-i32 FUN_00401aaf(void);
+i32 FUN_00449f70(void);
 
 extern f32 g_unk0093e578;
 extern f32 g_unk0093e598;
@@ -1143,7 +1143,7 @@ i32 FUN_0048da20(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5,
   total += v;
   if (o3)
     *o3 = v;
-  v = FUN_004028c4(world);
+  v = GizForce_TotalScore(world);
   total += v;
   if (o4)
     *o4 = v;
@@ -1156,7 +1156,7 @@ i32 FUN_0048da20(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5,
   if (o6)
     *o6 = v;
   char *w = *(char **)(world + 0x130);
-  v = (w && (*(u32 *)(w + 0x7c) & 0x100)) ? FUN_00401aaf() : 0;
+  v = (w && (*(u32 *)(w + 0x7c) & 0x100)) ? FUN_00449f70() : 0;
   total += v;
   if (o7)
     *o7 = v;
@@ -1502,7 +1502,7 @@ void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
 
 extern unsigned char DAT_0093e5a0[4];
 void MakePartVector(nuvec_s *out, int a, float f);
-void FUN_00401217(int a, int b, nuvec_s *v, float f1, float f2, int c);
+void FUN_0048e780(int a, int b, nuvec_s *v, float f1, float f2, int c);
 
 extern char *Player[2];
 extern "C" void FUN_00401de8(i32 a, void *out);
@@ -1771,7 +1771,7 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
     for (int j = 0; j < counts[idx]; j++) {
       nuvec_s v;
       MakePartVector(&v, a2, f4);
-      FUN_00401217(idx, a3, &v, f5, f6, 1);
+      FUN_0048e780(idx, a3, &v, f5, f6, 1);
     }
   }
 }

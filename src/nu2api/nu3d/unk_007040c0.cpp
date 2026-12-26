@@ -1413,7 +1413,7 @@ void NuMtxInv(Unk707da0Mtx *m, Unk707da0Mtx *m0);
 
 void NuMtxTranspose(Unk707da0Mtx *m, Unk707da0Mtx *m0);
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, Unk707da0Mtx *m);
-void FUN_00692930(Unk707da0Mtx *out, Unk707da0Mtx *a, Unk707da0Mtx *b);
+void NuMtxMulH(Unk707da0Mtx *out, Unk707da0Mtx *a, Unk707da0Mtx *b);
 void NuMtxInvH(Unk707da0Mtx *mi, Unk707da0Mtx *m0);
 
 // Views of the light and of the shader-constant block this fills.
@@ -1763,8 +1763,8 @@ static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
     src = light->type == 1 ? &light->faces[face] : &light->faces[i];
     NuMtxInv(&tmp, &src->m);
     NuMtxTranspose(&dest->entries[i].m, &view->m50);
-    FUN_00692930(&inv, &tmp, &view->m10);
-    FUN_00692930(&inv, &inv, &bias);
+    NuMtxMulH(&inv, &tmp, &view->m10);
+    NuMtxMulH(&inv, &inv, &bias);
     NuMtxInvH(&inv, &inv);
     dest->entries[i].a[0] = inv.f[2];
     dest->entries[i].a[1] = inv.f[6];
@@ -2526,7 +2526,7 @@ extern struct numtl_s *g_unk029f3e68;
 // GLOBAL: LEGOBATMAN 0x029f3e6c
 extern struct numtl_s *g_unk029f3e6c;
 
-void Unk006ef3d0(i32 cs);
+void FUN_006ef3d0(i32 cs);
 void FUN_006f5b20(i32 a, i32 b, struct numtl_s *c);
 void FUN_006f5cc0(i32 a, i32 b, struct numtl_s *c, i32 d);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
@@ -2562,7 +2562,7 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
   u32 colour;
   if (queries_prepared) {
     g_unk029dcd40++;
-    Unk006ef3d0(1);
+    FUN_006ef3d0(1);
     FUN_006f5b20(12, 5, material);
     for (u32 i = 0; i != count; ++i) {
       if (indices[i] == 0xffffffffu) {
@@ -2594,7 +2594,7 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
     }
     NuPrimFlushCount();
     g_unk029dcd40--;
-    Unk006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
+    FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
   } else {
     FUN_006f5cc0(12, 5, material, 0);
     for (u32 i = 0; i != count; ++i) {

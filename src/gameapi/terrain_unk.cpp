@@ -238,7 +238,7 @@ struct WorldView140 {
 };
 extern i32 g_unk00acb764;
 void NuPortalInit(void);
-void FUN_00731560(WorldScene110 *);
+void NuPortalVisibility(WorldScene110 *);
 void FUN_006f04f0(WorldScene110 *);
 
 // FUNCTION: LEGOBATMAN 0x005c82d0
@@ -246,7 +246,7 @@ void FUN_005c82d0(WorldView140 *w) {
   if (w->scene != 0) {
     if (g_unk00acb764 == 0 && w->scene->f110 == 0) {
       NuPortalInit();
-      FUN_00731560(w->scene);
+      NuPortalVisibility(w->scene);
       WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
     }
     FUN_006f04f0(w->scene);
@@ -577,7 +577,7 @@ void FUN_00656610(RippleMtlOwner *owner);
 void ShadowLightSetFlag(ShadowObjView *obj);
 void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world);
 extern "C" void SfxBitsCopyGlobalToGlobal(void);
-void FUN_00401370(i32 a);
+void SetLevelSfxBits(i32 a);
 void NuSound3Update();
 void FUN_005818d0(i32 page);
 void edpartStartPage(char page);
@@ -598,7 +598,7 @@ void Players_InitPositions(WORLDINFO_s *world);
 void ClearGameObjects(APIOBJECTSYS_s *api_object_sys);
 void FUN_005e30f0(WORLDINFO_s *w, u32 *buffer, void **buffer_end);
 void FUN_005edf00(BTWorld_s *world);
-void FUN_0040210d(void);
+void Players_Init(void);
 i32 rtlResetDynamic(void);
 void SetPartRTLSet(u32 rtl_set);
 void FUN_005f98d0(char *obj);
@@ -681,7 +681,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   ShadowLightSetFlag((ShadowObjView *)world);
   GizmoPickups_SetAreaGlobals(world);
   SfxBitsCopyGlobalToGlobal();
-  FUN_00401370((i32)world);
+  SetLevelSfxBits((i32)world);
   g_unk00ab089c |= 1;
   if (g_unk00a28b4c == 0) {
     NuSound3Update();
@@ -733,7 +733,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   ClearGameObjects(world->object_sys);
   FUN_005e30f0(world, &world->giz_buffer, &world->giz_buffer_end);
   FUN_005edf00((BTWorld_s *)world);
-  FUN_0040210d();
+  Players_Init();
   if (g_unk00a28b4c == 0) {
     NuSound3Update();
   }
@@ -972,7 +972,7 @@ extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 extern void PCDeviceSetDefaultRenderStates(void);
 extern i32 FUN_005fa160(i32 area);
-void FUN_00401866(void *w);
+void WorldInfo_Load(void *w);
 // FUNCTION: LEGOBATMAN 0x005c9860
 void FUN_005c9860(void) {
   NudxFw_D3DBeginCriticalSection();
@@ -989,7 +989,7 @@ void FUN_005c9860(void) {
   }
   if (FUN_005c9620(LWORLD, g_unk00ab39d0.target) != 0) {
     g_unk00ab39d0.current = g_unk00ab39d0.target;
-    FUN_00401866(LWORLD);
+    WorldInfo_Load(LWORLD);
   }
   g_unk00ab39d0.current = -1;
   if (*(i32 *)((char *)LWORLD + 0x114) != 0) {

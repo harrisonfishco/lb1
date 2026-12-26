@@ -149,13 +149,14 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
-void Unk00604f10(void *parts, i32 visible);
-void *Unk00603df0(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
-void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
-                  struct GAMEANIMSYS_s *anim_sys);
-i16 Unk005de820(void *world, i32 id);
+void GameAnimSet_SetVisibility(void *parts, i32 visible);
+void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a,
+                                   i32 count);
+void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
+                         struct GAMEANIMSYS_s *anim_sys);
+i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
 void GameAnimSet_Stop(GAMEANIMOBJ *parts);
-void Unk00604b00(GAMEANIMOBJ *parts);
+void GameAnimSet_JumpToEnd(GAMEANIMOBJ *parts);
 void Unk00604b40(GAMEANIMOBJ *parts);
 
 extern "C" i32 EdFileReadInt(void);
@@ -315,7 +316,7 @@ void GizObstacles_PostLoad(void *world, void *sys_ptr) {
   GIZOBSTACLE *obstacle = sys->obstacles;
   for (i32 i = 0; i < sys->count; i++, obstacle++) {
     if (obstacle->flags & 0x1000) {
-      obstacle->sbc = Unk005de820(world, obstacle->sbc);
+      obstacle->sbc = GizmoBlowupGetTypeFromNameTableId(world, obstacle->sbc);
       obstacle->flags &= ~0x1000;
     }
   }
@@ -346,10 +347,11 @@ void *GizObstacles_ReserveBufferSpace(void *world_ptr) {
       &world->buf104, &world->bufEnd108, sys->max * sizeof(GIZOBSTACLE));
   sys->p4 = (GIZMO **)GameBufferAlloc(&world->buf104, &world->bufEnd108,
                                       sys->max * sizeof(GIZMO *));
-  sys->pool = Unk00603df0(&world->buf104, &world->bufEnd108, 4,
-                          (u16)world->current_level->max_obstacle_objects);
+  sys->pool = GameAnimSet_CreateObjectPool(
+      &world->buf104, &world->bufEnd108, 4,
+      (u16)world->current_level->max_obstacle_objects);
   for (i32 i = 0; i < sys->max; i++)
-    sys->obstacles[i].parts = (GAMEANIMOBJ *)Unk00603bc0(
+    sys->obstacles[i].parts = (GAMEANIMOBJ *)GameAnimSet_Create(
         &world->buf104, &world->bufEnd108, sys->pool, world->game_anim_sys);
   world->giz_obstacle_sys = sys;
   return sys;
@@ -359,7 +361,7 @@ void *GizObstacles_ReserveBufferSpace(void *world_ptr) {
 static void GizObstacle_SetVisibilityUnk005b72c0(GIZOBSTACLE *obstacle,
                                                  i32 visible) {
   if (obstacle != NULL) {
-    Unk00604f10(obstacle->parts, visible);
+    GameAnimSet_SetVisibility(obstacle->parts, visible);
     obstacle->visible = visible != 0;
   }
 }
@@ -463,7 +465,7 @@ void GizObstacles_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
       obstacle->b19 = (progress->a70[word] & bit) != 0;
       obstacle->b20 = (progress->a80[word] & bit) != 0;
       if ((obstacle->flags90 & 0x200000) && (progress->a90[word] & bit))
-        Unk00604f10(obstacle->parts, 0);
+        GameAnimSet_SetVisibility(obstacle->parts, 0);
     }
   }
   GizObstacle_TriggerCount = 0;
@@ -1029,7 +1031,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
             } else {
               GizmoBlowUpTypeBlowUp(world, obstacle->sbc, &obstacle->v28);
             }
-            Unk00604f10(obstacle->parts, 0);
+            GameAnimSet_SetVisibility(obstacle->parts, 0);
             obstacle->flags |= 0x40000;
           }
           if (obstacle->sbe != 0 &&
@@ -1047,7 +1049,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
         if (obstacle->bc4 == 3 && !(obstacle->flags90 & 0x200000)) {
           GameAnimSet_JumpToStart(obstacle->parts);
           GizObstacle_Unk005b7350(obstacle, 2);
-          Unk00604f10(obstacle->parts, 1);
+          GameAnimSet_SetVisibility(obstacle->parts, 1);
           obstacle->flags &= ~0x40000;
         }
       }
@@ -1061,13 +1063,13 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
             if (obstacle->bc4 == 3) {
               GameAnimSet_JumpToStart(obstacle->parts);
               GizObstacle_Unk005b7350(obstacle, 2);
-              Unk00604f10(obstacle->parts, 1);
+              GameAnimSet_SetVisibility(obstacle->parts, 1);
               obstacle->flags &= ~0x40000;
             } else {
-              Unk00604f10(obstacle->parts, 0);
+              GameAnimSet_SetVisibility(obstacle->parts, 0);
             }
           } else {
-            Unk00604f10(obstacle->parts, g_unk00a9602c % 6 < 3);
+            GameAnimSet_SetVisibility(obstacle->parts, g_unk00a9602c % 6 < 3);
           }
         }
       }
@@ -1305,7 +1307,7 @@ void GizObstacle_JumpToStart(GIZOBSTACLE *obstacle) {
 // FUNCTION: LEGOBATMAN 0x005b8f40
 void GizObstacle_JumpToEnd(GIZOBSTACLE *obstacle) {
   if (obstacle != NULL && obstacle->parts != NULL)
-    Unk00604b00(obstacle->parts);
+    GameAnimSet_JumpToEnd(obstacle->parts);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b8f60
@@ -1380,9 +1382,9 @@ i32 GizObstacles_Hit(void *world, GIZOBSTACLE *obstacle, nuvec_s *position,
                               &obstacle->v28);
       }
     }
-    Unk00604b00(obstacle->parts);
+    GameAnimSet_JumpToEnd(obstacle->parts);
     GizObstacle_Unk005b7350(obstacle, 2);
-    Unk00604f10(obstacle->parts, 0);
+    GameAnimSet_SetVisibility(obstacle->parts, 0);
     obstacle->b18 = 1;
     if (player != -1 && (Player[player]->b1fc & 0x80))
       NewBuzz(Player[player]->p112c->pad0, 0.1f, 0);

@@ -117,11 +117,12 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Player_HasFastBuild(GameObject_s *player);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-void Unk00604f10(void *parts, i32 visible);
-void *Unk00603df0(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
-void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
-                  struct GAMEANIMSYS_s *anim_sys);
-i16 Unk005de820(void *world, i32 id);
+void GameAnimSet_SetVisibility(void *parts, i32 visible);
+void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a,
+                                   i32 count);
+void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
+                         struct GAMEANIMSYS_s *anim_sys);
+i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
 
 struct Byte71View {
   char pad0[0x71];
@@ -747,7 +748,7 @@ void GizBuildIts_PostLoad(void *world, void *sys_ptr) {
   GIZBUILDIT *buildit = sys->buildits;
   for (i32 i = 0; i < sys->count; i++, buildit++) {
     if (buildit->b7) {
-      buildit->s7c = Unk005de820(world, buildit->s7c);
+      buildit->s7c = GizmoBlowupGetTypeFromNameTableId(world, buildit->s7c);
       buildit->b7 = 0;
     }
   }
@@ -762,13 +763,13 @@ void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
   sys->max_parts = world->current_level->max_buildit_objects;
   sys->buildits = (GIZBUILDIT *)GameBufferAlloc(
       &world->buf104, &world->bufEnd108, sys->max * sizeof(GIZBUILDIT));
-  sys->p0c =
-      Unk00603df0(&world->buf104, &world->bufEnd108, 200, sys->max_parts);
+  sys->p0c = GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108,
+                                          200, sys->max_parts);
   sys->p10 =
       GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max_parts * 4);
   for (i32 i = 0; i < sys->max; i++)
-    sys->buildits[i].parts = Unk00603bc0(&world->buf104, &world->bufEnd108,
-                                         sys->p0c, world->game_anim_sys);
+    sys->buildits[i].parts = GameAnimSet_Create(
+        &world->buf104, &world->bufEnd108, sys->p0c, world->game_anim_sys);
   world->giz_buildit_sys = sys;
   return sys;
 }
@@ -776,7 +777,7 @@ void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
 // FUNCTION: LEGOBATMAN 0x005cc340
 void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible) {
   if (buildit != NULL) {
-    Unk00604f10(buildit->parts, visible);
+    GameAnimSet_SetVisibility(buildit->parts, visible);
     buildit->visible = visible != 0;
   }
 }
@@ -1216,7 +1217,7 @@ void GizBuildIt_Finish(GIZBUILDIT *buildit) {
   buildit->build_state = 2;
   if (buildit->turn_off_when_complete) {
     if (buildit->p18 == NULL)
-      Unk00604f10(buildit->parts, 0);
+      GameAnimSet_SetVisibility(buildit->parts, 0);
     buildit->visible = 0;
   }
   if (GizBuildIt_FinishFn != NULL)
@@ -1249,7 +1250,6 @@ struct Unk5cd0b0Obj {
   Unk5cd0b0Mat *mat;
 };
 i32 GameAnimSet_JumpToEnd(void *set);
-void GameAnimSet_SetVisibility(void *set, i32 visibility);
 
 struct Unk5ccee0InstAnim {
   u8 pad0[0x4c];
@@ -1928,10 +1928,10 @@ extern i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit,
                                             GameObject_s *player);
 i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
 i32 Unk_ObjLandReady005cfd10(void *obj);
-i32 Unk_0062bf50(void *obj, i32 kind);
+i32 IsUnk0062bf50Clear(void *obj, i32 kind);
 GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 a);
-void Unk_0062c880(void *obj, void *buildit, i32 kind);
-GIZBUILDIT *Unk_0062c240(void *obj);
+void FUN_0062c880(void *obj, void *buildit, i32 kind);
+GIZBUILDIT *FUN_0062c240(void *obj);
 
 struct ANIMPACKET_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
@@ -2002,16 +2002,16 @@ void BuildIt_MoveCode(GameObject_s *player) {
       Unk_objInNetWaitContext004019ba(player, g_unk009604c8) == 0) {
     return;
   }
-  if (Unk_0062bf50(player, 0x1c)) {
+  if (IsUnk0062bf50Clear(player, 0x1c)) {
     target = FUN_005cac90(WORLD, player, 1);
     if (target != NULL && !(target->flags76 & 0x40)) {
-      Unk_0062c880(player, target, 0x1c);
+      FUN_0062c880(player, target, 0x1c);
     }
   }
   buildit = NULL;
   if (BI_OFS(void *, player, 0xb64) != NULL &&
       BI_OFS(u8, player, 0xb82) == 0x1c) {
-    buildit = Unk_0062c240(player);
+    buildit = FUN_0062c240(player);
   }
   if (Unk_objInNetWaitContext004019ba(player, g_unk009604c8) != 0) {
     timer = (f64)player->f98c - FRAMETIME;

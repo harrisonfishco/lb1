@@ -69,7 +69,7 @@ typedef struct HUBEPISODEINFO_s {
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 HIAREADATA_s *Area_FindByName(char *name, i32 *index);
-i32 Unk005bc700(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 a, i32 b);
+i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x00acb6e4
 HUBAREAINFO *g_unk00acb6e4;
@@ -144,7 +144,7 @@ i32 HubAreaInfo_IsAreaOpen(WORLDINFO_s *world, HUBAREAINFO *info) {
   if (g_unk00aca594[info->areadata->index * 12 + 2])
     return 1;
   if (info->gizmo2_ptr != NULL &&
-      Unk005bc700(world->gizmoSys2b0c, info->gizmo2_ptr, 0, 0))
+      GizmoGetOutput(world->gizmoSys2b0c, info->gizmo2_ptr, 0, 0))
     return 1;
   return info->b1d == 1;
 }
@@ -273,8 +273,8 @@ extern f32 hub_area_time;
 extern f32 MainRenderTargetTime;
 void MakeMenuPacket();
 void NeedScreenGrab(i32 needed);
-void Unk005a4170();
-void Unk005d4de0();
+void BackDrop_ResetColours();
+void Hint_CancelCurrent();
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x006184a0
@@ -305,8 +305,8 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
   hub_area_time = 0.0f;
   MainRenderTargetTime = 0.0f;
   NeedScreenGrab(1);
-  Unk005a4170();
-  Unk005d4de0();
+  BackDrop_ResetColours();
+  Hint_CancelCurrent();
   NewMenuBatte(menu, -1, -1);
 }
 

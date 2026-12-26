@@ -962,14 +962,14 @@ struct Unk005909b0Obj {
   u8 flag;
   void Fn();
 };
-void FUN_00590260(Unk005909b0Obj *p);
+void Unk_00590260(Unk005909b0Obj *p);
 
 // FUNCTION: LEGOBATMAN 0x005909b0
 void Unk005909b0Obj::Fn() {
   if (flag) {
     Unk_005902c0();
   }
-  FUN_00590260(this);
+  Unk_00590260(this);
 }
 
 template <typename N> inline N AtlAlignUp(N n, u32 nAlign) {
@@ -1126,8 +1126,8 @@ public:
   i32 show_timing;         // 0x114
 };
 
-void Unk00717840(i32 timer, i32 colour, const char *label);
-void Unk00717880(i32 timer, i32 colour);
+void NuTimeBarSlotBegin(i32 timer, i32 colour, const char *label);
+void NuTimeBarSlotEnd(i32 timer, i32 colour);
 i32 NuTimeBarCreateSet(i32 *colours);
 void NuTimeBarSetRender(i32 set);
 
@@ -2112,10 +2112,10 @@ void ThingManager::ResetThings(ThingResetData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 3) & 1)) {
       if (things[i]->timed)
-        Unk00717840(timer, 4, "Res");
+        NuTimeBarSlotBegin(timer, 4, "Res");
       things[i]->Reset(data);
       if (things[i]->timed)
-        Unk00717880(timer, 4);
+        NuTimeBarSlotEnd(timer, 4);
     }
   }
 }
@@ -2142,30 +2142,30 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
   for (i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 5) & 1)) {
       if (things[i]->timed)
-        Unk00717840(timer, 0, "PROC");
+        NuTimeBarSlotBegin(timer, 0, "PROC");
       things[i]->ProcessEvenWhenPaused(data);
       if (things[i]->timed)
-        Unk00717880(timer, 0);
+        NuTimeBarSlotEnd(timer, 0);
     }
   }
   if (data->paused) {
     for (i = 0; i < count; i++) {
       if (things[i] != 0 && (~(things[i]->flags >> 6) & 1)) {
         if (things[i]->timed)
-          Unk00717840(timer, 0, "PROC");
+          NuTimeBarSlotBegin(timer, 0, "PROC");
         things[i]->ProcessOnlyWhenPaused(data);
         if (things[i]->timed)
-          Unk00717880(timer, 0);
+          NuTimeBarSlotEnd(timer, 0);
       }
     }
   } else {
     for (i = 0; i < count; i++) {
       if (things[i] != 0 && (~(things[i]->flags >> 4) & 1)) {
         if (things[i]->timed)
-          Unk00717840(timer, 0, "PROC");
+          NuTimeBarSlotBegin(timer, 0, "PROC");
         things[i]->Process(data);
         if (things[i]->timed)
-          Unk00717880(timer, 0);
+          NuTimeBarSlotEnd(timer, 0);
       }
     }
   }
@@ -2176,10 +2176,10 @@ void ThingManager::RenderThings(ThingRenderData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 7) & 1)) {
       if (things[i]->timed)
-        Unk00717840(timer, 1, "Rnd");
+        NuTimeBarSlotBegin(timer, 1, "Rnd");
       things[i]->Render(data);
       if (things[i]->timed)
-        Unk00717880(timer, 1);
+        NuTimeBarSlotEnd(timer, 1);
     }
   }
 }
@@ -2189,10 +2189,10 @@ void ThingManager::DisplayThings(ThingRenderData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 8) & 1)) {
       if (things[i]->timed)
-        Unk00717840(timer, 3, "Dis");
+        NuTimeBarSlotBegin(timer, 3, "Dis");
       things[i]->Display(data);
       if (things[i]->timed)
-        Unk00717880(timer, 3);
+        NuTimeBarSlotEnd(timer, 3);
     }
   }
 }
@@ -2224,10 +2224,10 @@ void ThingManager::EffectsThings(ThingRenderData *data) {
   for (i32 i = 0; i < count; i++) {
     if (things[i] != 0 && (~(things[i]->flags >> 9) & 1)) {
       if (things[i]->timed)
-        Unk00717840(timer, 5, "Fx");
+        NuTimeBarSlotBegin(timer, 5, "Fx");
       things[i]->Effects(data);
       if (things[i]->timed)
-        Unk00717880(timer, 5);
+        NuTimeBarSlotEnd(timer, 5);
     }
   }
 }

@@ -437,8 +437,8 @@ extern "C" void NuParsePushComUnk006d3ec0(NuParse *p, void *t); // NuFParPushCom
 extern "C" int NuParseLineUnk006df910(NuParse *p);              // NuFParGetLine
 extern "C" int NuParseInterpretUnk006dd2d0(NuParse *p); // NuFParInterpretWord
 extern "C" void NuParseCloseUnk006d40c0(NuParse *p);    // NuFParClose
-void NuTexAnmProgInitUnk007112b0(NuTexAnmProg *prog);
-void NuTexAnmProgEndUnk00711480(NuTexAnmProg *prog);
+void NuTexAnimProgInit(NuTexAnmProg *prog);
+void NuTexAnimProgAssembleEnd(NuTexAnmProg *prog);
 
 // GLOBAL: LEGOBATMAN 0x009a6de0
 extern unsigned char g_texAnmComTab[];
@@ -472,7 +472,7 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
     if ((u32)(prog + 1) >= end.addr) {
       NuErrorUnk006fceb0();
     }
-    NuTexAnmProgInitUnk007112b0(prog);
+    NuTexAnimProgInit(prog);
     g_texAnmProg = prog;
     while (NuParseLineUnk006df910(p) != 0) {
       len = NuParseUnk006da8d0(p);
@@ -491,7 +491,7 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
       buffer->addr = (u32)(prog->ops + prog->numOps);
     }
     NuParseCloseUnk006d40c0(p);
-    NuTexAnmProgEndUnk00711480(prog);
+    NuTexAnimProgAssembleEnd(prog);
     head = g_texAnmProgs;
     prog->f0 = (int)head;
     if (head != NULL) {
@@ -1318,8 +1318,8 @@ struct DwaWeightBlock {
   u32 unknown_00[2];
   f32 values[128];
 };
-extern void FUN_0070b060(DwaAnim *anim, f32 frame, DwaTime *t);
-extern f32 FUN_0070a8b0(void *cell, DwaTime *t, i32 type);
+extern void NuAnimDataCalcTimeV2(DwaAnim *anim, f32 frame, DwaTime *t);
+extern f32 NuAnimCurve2CalcValEx(void *cell, DwaTime *t, i32 type);
 extern void *NuRndrAllocDWABlock(i32 count);
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
 f32 NuFloor(f32 value);
@@ -1498,7 +1498,7 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
   void **result = NULL;
   i32 render;
   if (animation != NULL && count != 0) {
-    FUN_0070b060(animation, frame, &time);
+    NuAnimDataCalcTimeV2(animation, frame, &time);
     if (indices == NULL) {
       count = 1;
     }
@@ -1533,9 +1533,10 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
           continue;
         }
         for (curve = 0; curve < curve_count; ++curve) {
-          f32 value = types[curve] == 0
-                          ? cells[curve].constant
-                          : FUN_0070a8b0(&cells[curve], &time, types[curve]);
+          f32 value =
+              types[curve] == 0
+                  ? cells[curve].constant
+                  : NuAnimCurve2CalcValEx(&cells[curve], &time, types[curve]);
           weights->values[curve] = value;
         }
       }
@@ -1558,10 +1559,10 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
   i32 render;
   if ((animation_a != NULL || animation_b != NULL) && count != 0) {
     if (animation_a != NULL) {
-      FUN_0070b060(animation_a, frame_a, &time_a);
+      NuAnimDataCalcTimeV2(animation_a, frame_a, &time_a);
     }
     if (animation_b != NULL) {
-      FUN_0070b060(animation_b, frame_b, &time_b);
+      NuAnimDataCalcTimeV2(animation_b, frame_b, &time_b);
     }
     if (indices == NULL) {
       count = 1;
@@ -1608,18 +1609,18 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
           f32 value_a;
           f32 value_b;
           if (curve < count_a) {
-            value_a =
-                types_a[curve] == 0
-                    ? cells_a[curve].constant
-                    : FUN_0070a8b0(&cells_a[curve], &time_a, types_a[curve]);
+            value_a = types_a[curve] == 0
+                          ? cells_a[curve].constant
+                          : NuAnimCurve2CalcValEx(&cells_a[curve], &time_a,
+                                                  types_a[curve]);
           } else {
             value_a = 0.0f;
           }
           if (curve < count_b) {
-            value_b =
-                types_b[curve] == 0
-                    ? cells_b[curve].constant
-                    : FUN_0070a8b0(&cells_b[curve], &time_b, types_b[curve]);
+            value_b = types_b[curve] == 0
+                          ? cells_b[curve].constant
+                          : NuAnimCurve2CalcValEx(&cells_b[curve], &time_b,
+                                                  types_b[curve]);
           } else {
             value_b = 0.0f;
           }
@@ -2033,7 +2034,7 @@ struct PC_HG_SHADOW_GROUP { // size 0x10
 };
 // GLOBAL: LEGOBATMAN 0x009a7750
 extern i32 g_unk009a7750; // saga: PCShadowSurfaceSamplingEnabled
-i32 FUN_006f2490(NUVEC *mins, NUVEC *maxs, NUMTX *mtx, f32 r, i32 z);
+i32 NuCameraClipTestExtents(NUVEC *mins, NUVEC *maxs, NUMTX *mtx, f32 r, i32 z);
 
 // FUNCTION: LEGOBATMAN 0x007143f0
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjRndrRandShadowSurfacePoints)
@@ -2050,8 +2051,8 @@ i32 FUN_007143f0(NUHGOBJ_EVAL *object, NUMTX *world, NUMTX *joints, i32 count,
   if (g_unk009a7750 == 0) {
     return 0;
   }
-  if (FUN_006f2490(&object->bounds_min, &object->bounds_max, world, 0.0f, 0) ==
-      0) {
+  if (NuCameraClipTestExtents(&object->bounds_min, &object->bounds_max, world,
+                              0.0f, 0) == 0) {
     return 0;
   }
   group = object->shadow_groups;

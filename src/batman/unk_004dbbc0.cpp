@@ -622,8 +622,8 @@ extern u32 g_unk00ab0858;
 extern i32 g_unk00ab0870;
 extern i32 g_unk00960304;
 void Text_MakeScore(u32 score, char *text);
-void FUN_00635e30(i32 total, f32 y, f32 scale, i32 remember, f32 phase, i32 red,
-                  i32 green, i32 blue);
+void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember, f32 phase,
+                    i32 red, i32 green, i32 blue);
 
 // FUNCTION: LEGOBATMAN 0x004dd750
 static i32 FUN_004dd750(i32 source, i32 hide_target) {
@@ -671,7 +671,7 @@ static i32 FUN_004dd750(i32 source, i32 hide_target) {
   } else {
     total = source == 2 ? g_unk00ab0870 : *(i32 *)(g_unk009c59cc + 0x7bd0);
   }
-  FUN_00635e30(total, y, g_unk009cca78, 1, 1.0f, red, green, blue);
+  CoinTotal_Draw(total, y, g_unk009cca78, 1, 1.0f, red, green, blue);
   return 1;
 }
 
@@ -1829,7 +1829,7 @@ void SetQFont2D(void);
 void FUN_0063e140(f32 a);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 extern "C" void DrawPauseFade(void);
-void Unk00402635(void);
+void DrawPanel(void);
 void FUN_006ef3d0(i32 mode);
 void FUN_006f5b20(i32 a, i32 b, i32 c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
@@ -2335,7 +2335,7 @@ void FUN_004e2520(void) {
   FUN_0063e140(1.0f);
   NuRndrClear(0xe00, 0xff000000, 1.0f);
   DrawPauseFade();
-  Unk00402635();
+  DrawPanel();
   g_unk00a97d6c.Update();
   g_unk00ad2a50->v10(0);
   NuRndrEndScene();

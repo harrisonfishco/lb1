@@ -643,7 +643,6 @@ struct Unk5346b0Obj {
   int FUN_005346b0(int i, int flag);
 };
 extern int g_unk0094d3a0;
-void Unk_00533c60(void);
 
 inline unsigned char Unk5346b0Flag(Unk533e40Slot *s, int i) {
   if (s != 0) {
@@ -759,7 +758,6 @@ struct Unk5347c0Obj {
   void FUN_005347c0(int i, char b, float f, int v);
 };
 int FUN_0073c990(float v);
-void Unk_00533c40(void);
 
 // FUNCTION: LEGOBATMAN 0x005347c0
 void Unk5347c0Obj::FUN_005347c0(int i, char b, float f, int v) {
@@ -1246,7 +1244,7 @@ void NuSoundUnk005356c0(int which, int vol) {
 }
 
 void *Unk006e1d50(int size, const char *file, int line);
-void Unk00533c40();
+void Unk_00533c40();
 
 // GLOBAL: LEGOBATMAN 0x009e6dd0
 int g_nuSoundUnk009e6dd0;
@@ -1269,7 +1267,7 @@ void Unk_00535960(void) {}
 void NuSoundUnk00535970(int value, int count) {
   if (g_nuSoundUnk009e6dd8 != count) {
     if (g_nuSoundUnk009e6ddc)
-      Unk00533c40();
+      Unk_00533c40();
     g_nuSoundUnk009e6ddc = (volatile unsigned short *)Unk006e1d50(
         count * 2, ".\\pc\\nusound.cpp", 0x8c4);
     memset((void *)g_nuSoundUnk009e6ddc, 0, count * 2);
@@ -1548,7 +1546,7 @@ void NuSoundAddRumble(nupad_s *pad, f32 duration, i32 amount, f32 unk,
 // FUNCTION: LEGOBATMAN 0x00533c70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-void Unk00533c60();
+void Unk_00533c60();
 
 // FUNCTION: LEGOBATMAN 0x00535b70
 void Unk_00535b70(void) {}
@@ -1586,7 +1584,7 @@ void Unk_00535c00(void) {}
 extern "C" void NuSoundStopStereo(int id) {
   char text[0x40];
   sprintf(text, ">>> NuSoundStopStereo %d", id);
-  Unk00533c60();
+  Unk_00533c60();
   (id == g_nuSoundUnk009e6de0 ? g_nuSoundObjs[0] : g_nuSoundObjs[1])
       ->Unk005398d0();
 }

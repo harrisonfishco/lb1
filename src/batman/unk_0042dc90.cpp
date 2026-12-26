@@ -189,7 +189,7 @@ struct CharSysSpawnView {
 };
 extern CharSysSpawnView *apicharsys;
 GameObject_s *AddGameObject();
-void FUN_0040277a(GameObject_s *obj, u32 idx, void *arg);
+void InitCreature(GameObject_s *obj, u32 idx, void *arg);
 
 // FUNCTION: LEGOBATMAN 0x0042d1c0
 GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
@@ -198,7 +198,7 @@ GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
     if (obj == 0) {
       return 0;
     }
-    FUN_0040277a(obj, idx, arg);
+    InitCreature(obj, idx, arg);
     return obj;
   }
   return 0;
@@ -524,7 +524,6 @@ extern i32 g_unk009cac1c;
 struct Slot006a7200;
 struct AIGROUP;
 struct APIOBJECT;
-i32 InitCreature(char *object, i32 id, i32 parameter);
 Slot006a7200 *FUN_006a7200(char *obj, i32 type, f32 a, f32 b, f32 c);
 void AddToAIGroup(AIGROUP *group, APIOBJECT *object);
 

@@ -2816,7 +2816,7 @@ struct ShopStickIn {
 void GameCam_Blend(GAMECAMERA_s *cam, f32 duration, f32 curve, i32 mode);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 extern i32 g_unk009ccce8;
-void FUN_004022fc(char *shop);
+void FUN_004eb810(char *shop);
 void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
 void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);
 void Hint_CancelCurrent(void);
@@ -2947,7 +2947,7 @@ i32 FUN_004ed2d0(void) {
         if (moved != 0 && items != 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x62] == 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x63] == 1) {
-          FUN_004022fc(s);
+          FUN_004eb810(s);
         }
         if (g_unk009ccce8 == 2) {
           g_unk009ccd30--;
@@ -2976,7 +2976,7 @@ i32 FUN_004ed2d0(void) {
         if (moved != 0 && items != 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x62] == 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x63] == 1) {
-          FUN_004022fc(s);
+          FUN_004eb810(s);
         }
         if (g_unk009ccce8 == 2) {
           if (++g_unk009ccd30 >= *(i32 *)(s + 0x628)) {
@@ -3006,7 +3006,7 @@ i32 FUN_004ed2d0(void) {
         if (moved != 0 && items != 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x62] == 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x63] == 1) {
-          FUN_004022fc(s);
+          FUN_004eb810(s);
         }
         if (g_unk009ccce8 == 2) {
           g_unk009ccd30 += 6;
@@ -3024,7 +3024,7 @@ i32 FUN_004ed2d0(void) {
         if (moved != 0 && items != 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x62] == 0 &&
             items[*(i32 *)(grid + 0xc) * 0x74 + 0x63] == 1) {
-          FUN_004022fc(s);
+          FUN_004eb810(s);
         }
         if (g_unk009ccce8 == 2) {
           g_unk009ccd30 -= 6;
@@ -3097,7 +3097,7 @@ i32 FUN_004ed2d0(void) {
       GameAudio_PlaySfx(0x44, 0, 0, 0);
     }
     if (confirm) {
-      FUN_004022fc(s);
+      FUN_004eb810(s);
     }
   }
   if (*(i32 *)(s + 0x13ec) != 0 && *(f32 *)(s + 0x1328) < 0.0f) {
@@ -3701,7 +3701,7 @@ extern i32 g_unk009ccd14;
 extern i32 g_unk009ccce8;
 extern i32 g_unk00943ccc, g_unk00943cd0, g_unk00943cc4, g_unk00943cc8;
 extern i8 *GameCam;
-void FUN_00401c99(char *p, i32 a);
+void FUN_004e6e80(char *p, i32 a);
 void FUN_004eebe0(void);
 void FUN_004ec4d0(void);
 void FUN_004ec710(void);
@@ -3722,7 +3722,7 @@ void FUN_004efba0(char *w) {
     if (g_unk009ccc10 != 0) {
       ((void (*)())g_unk009ccc10)();
     }
-    FUN_00401c99(p, g_unk009ccce8);
+    FUN_004e6e80(p, g_unk009ccce8);
   } else if (g_unk00943ccc != -1 && GameCam[1] == g_unk00943ccc) {
     FUN_004eebe0();
   } else if (g_unk00943cd0 != -1 && GameCam[1] == g_unk00943cd0) {

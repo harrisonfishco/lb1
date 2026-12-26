@@ -103,8 +103,8 @@ typedef struct GIZTURRETPROGRESS_s {
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void Unk00604f10(void *parts, i32 visible);
-i16 Unk005de820(void *world, i32 id);
+void GameAnimSet_SetVisibility(void *parts, i32 visible);
+i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -298,7 +298,7 @@ void GizTurrets_PostLoad(void *world, void *sys_ptr) {
   GIZTURRET_s *turret = sys->turrets;
   for (i32 i = 0; i < sys->count; i++, turret++) {
     if (turret->b8) {
-      turret->s124 = Unk005de820(world, turret->s124);
+      turret->s124 = GizmoBlowupGetTypeFromNameTableId(world, turret->s124);
       turret->b8 = 0;
     }
   }
@@ -377,7 +377,7 @@ i32 GizTurret_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
 // FUNCTION: LEGOBATMAN 0x006601c0
 static void GizTurret_SetVisible(GIZTURRET_s *turret, i32 visible) {
   if (turret != NULL) {
-    Unk00604f10(turret->parts, visible);
+    GameAnimSet_SetVisibility(turret->parts, visible);
     turret->visible = visible != 0;
   }
 }
@@ -1583,7 +1583,8 @@ void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void GameAnimSet_SetVisibility(void *set, i32 visibility);
 nuvec_s *NuSpecialGetDrawPos(void *sp);
 void GizmoBlowUpTypeBlowUp(void *world, i32 type_index, nuvec_s *pos);
-void FUN_00604320(void *set, nuvec_s *a, void *b, i32 c, i32 d, i32 e, i32 f);
+void GameAnimSet_GetCentreAndRadius(void *set, nuvec_s *a, void *b, i32 c,
+                                    i32 d, i32 e, i32 f);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
@@ -1640,7 +1641,8 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
                             NuSpecialGetDrawPos(*(char **)(t + 0x1c) + 4));
     }
     centre = *(nuvec_s *)(t + 0x24);
-    FUN_00604320(*(void **)(t + 0x18), &centre, NULL, 0, 2, 1, 1);
+    GameAnimSet_GetCentreAndRadius(*(void **)(t + 0x18), &centre, NULL, 0, 2, 1,
+                                   1);
     if (*(u16 *)(t + 0x138) != 0xffff) {
       GameAudio_PlaySfxById(*(i16 *)(t + 0x138), &centre, 0, 0);
     }

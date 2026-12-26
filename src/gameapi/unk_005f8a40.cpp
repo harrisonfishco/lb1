@@ -570,8 +570,8 @@ u32 SurfaceBit_FindByName(char *name);
 i16 FindGameDebris(void *page, char *name);
 extern "C" double fabs(double);
 #pragma intrinsic(fabs)
-i32 FUN_005f91b0(char *name);
-i32 FUN_005f91f0(char *name);
+i32 FindNameInTable(char *name);
+i32 FindNameInTable2(char *name);
 
 // NuFabs through an f32 result: a frame slot of its own.
 static __inline f32 Abs5f95d0(f32 f) {
@@ -600,7 +600,7 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
       if (NuFParGetWord(fp) == 0) {
         continue;
       }
-      i32 idx = FUN_005f91b0(fp->word);
+      i32 idx = FindNameInTable(fp->word);
       u8 *tbl = g_unk00aca200;
       if (idx == -1) {
         continue;
@@ -617,7 +617,7 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
       if (NuStrICmp(fp->word, "layer") != 0 || NuFParGetWord(fp) == 0) {
         continue;
       }
-      i32 idx = FUN_005f91f0(fp->word);
+      i32 idx = FindNameInTable2(fp->word);
       u8 *tbl = g_unk00aca204;
       if (idx == -1) {
         continue;

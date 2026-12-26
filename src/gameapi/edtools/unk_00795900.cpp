@@ -1270,7 +1270,7 @@ void Unk00796be0(NUMTX *matrix) {
   NewMtx = matrix;
 }
 
-void Unk006f5cc0(i32 type, i32 format, NUMTL *mtl, NUMTX *mtx);
+void FUN_006f5cc0(i32 type, i32 format, NUMTL *mtl, NUMTX *mtx);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuMtxTranslate(NUMTX *m, nuvec_s *v);
 void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
@@ -1282,7 +1282,7 @@ void NuPrimFlushCount2(void);
 
 // FUNCTION: LEGOBATMAN 0x00796c30
 void Unk00796c30(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
-  Unk006f5cc0(0xc, 5, EdDrawMtl[0], NewMtx);
+  FUN_006f5cc0(0xc, 5, EdDrawMtl[0], NewMtx);
   u32 vertex_colour = 0xffff0000;
   if (colour != NULL) {
     vertex_colour = *colour;
@@ -1301,7 +1301,7 @@ void Unk00796c30(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
 void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
   i32 vertex_colour = colour;
   if (NewPrim == EDDRAW_PRIM_PENDING) {
-    Unk006f5cc0(0xc, 5, EdDrawMtl[NewMtl], NewMtx);
+    FUN_006f5cc0(0xc, 5, EdDrawMtl[NewMtl], NewMtx);
     NewPrim = EDDRAW_PRIM_TRIANGLES;
   }
   NuPrim2DAddCLR(vertex_colour);
@@ -1897,7 +1897,7 @@ void FUN_00799340(EdStream &stream, void *data, i32) {
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 // LB1 draw-range test on a point (camera distance against a threshold).
-i32 Unk00796a50(VuVec *point);
+i32 Unk796a50(VuVec *point);
 // EdDrawLineSegment
 void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour);
 
@@ -1906,7 +1906,7 @@ void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour);
 void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour) {
   if (Unk796a50(a) && Unk796a50(b)) {
     if (NewPrim == EDDRAW_PRIM_PENDING) {
-      Unk006f5cc0(0xe, 5, EdDrawMtl[NewMtl], NewMtx);
+      FUN_006f5cc0(0xe, 5, EdDrawMtl[NewMtl], NewMtx);
       NewPrim = EDDRAW_PRIM_LINES;
     }
     NuPrim2DAddCLR(colour);
@@ -1941,7 +1941,7 @@ void Unk00796e40(NUVEC *position, f32 size, i32 colour) {
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00796f20
 void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-  if (Unk00796a50(centre)) {
+  if (Unk796a50(centre)) {
     VuVec base;
     VuVec point;
     __declspec(align(16)) VuVec previous;
@@ -1962,7 +1962,7 @@ void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00797050
 void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-  if (Unk00796a50(centre)) {
+  if (Unk796a50(centre)) {
     VuVec base;
     VuVec point;
     __declspec(align(16)) VuVec previous;
@@ -1984,7 +1984,7 @@ void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
 // FUNCTION: LEGOBATMAN 0x00797180
 void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
   i32 colour_local = colour;
-  if (Unk00796a50(centre)) {
+  if (Unk796a50(centre)) {
     VuVec base;
     VuVec point;
     __declspec(align(16)) VuVec previous;
@@ -2012,7 +2012,7 @@ void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
   VuVec points[4];
   __declspec(align(16)) VuVec point;
   i32 i;
-  if (Unk00796a50((VuVec *)&transform->m30)) {
+  if (Unk796a50((VuVec *)&transform->m30)) {
     point.x = 0.0f;
     point.y = 0.0f;
     point.z = -size;
@@ -2049,7 +2049,7 @@ void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
   VuVec points[9];
   __declspec(align(16)) VuVec point;
   i32 i;
-  if (Unk00796a50((VuVec *)&transform->m30)) {
+  if (Unk796a50((VuVec *)&transform->m30)) {
     point.x = size;
     point.y = size;
     point.z = -size;

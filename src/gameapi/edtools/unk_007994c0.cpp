@@ -3649,7 +3649,7 @@ void Unk_0079d310(EdStream &stream, void *data, i32) {
 // theRegistry
 // GLOBAL: LEGOBATMAN 0x009a92f0
 extern EdRegistry g_unk009a92f0;
-void Unk007958e0(char *a, ...); // empty in the release build
+void Unk_007958e0(char *a, ...); // empty in the release build
 
 // saga: EdRef::EdRef; edref_unk.h has no constructor declaration yet.
 struct EdRefLink {
@@ -3701,7 +3701,7 @@ EdRefConstruct::EdRefConstruct(char *type_name, char *member_name, i32 offset,
                    ? g_unk009a92f0.table_18 + type_id * 0x10
                    : NULL;
     if (*(i32 *)(type + 4) < 0 && member_size <= 0) {
-      Unk007958e0(*(char **)type);
+      Unk_007958e0(*(char **)type);
     }
   } else {
     type_id = g_unk009a92f0.FindTable1cIndex(type_name);

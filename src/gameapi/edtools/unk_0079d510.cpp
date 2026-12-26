@@ -30,7 +30,7 @@ extern i32 g_unk02a125fc; // a type id accepted for g_unk02a12600 (saga: VuVec)
 // GLOBAL: LEGOBATMAN 0x02a12600
 extern i32 g_unk02a12600; // saga: EdType_NuVec
 
-i32 Unk007958e0(char *a, ...); // empty in the release build
+i32 Unk_007958e0(char *a, ...); // empty in the release build
 
 static inline EdType *GetType(i32 id) {
   if (id >= 0 && id < g_unk009a9328)
@@ -45,7 +45,7 @@ void EdRef::CheckType(i32 requested_type) {
     return;
   EdType *requested = GetType(requested_type);
   EdType *own = GetType(type_id);
-  Unk007958e0(requested->name, own->name);
+  Unk_007958e0(requested->name, own->name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0079d580
@@ -55,7 +55,7 @@ i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
   if (type_size <= 0)
     type_size = GetType(type_id)->size;
   if (data_size > 0 && type_size > data_size)
-    type_size = Unk007958e0(GetType(type_id)->name, type_size);
+    type_size = Unk_007958e0(GetType(type_id)->name, type_size);
   return type_size;
 }
 
@@ -105,7 +105,7 @@ void EdRefConverted::GetConvertedData(void *object, i32 requested_type,
       ((EdTypeConvertFn)own->extra)(requested_type, data, requested->size,
                                     buffer, own->size);
     else
-      Unk007958e0(own->name, requested->name);
+      Unk_007958e0(own->name, requested->name);
   }
 }
 
@@ -176,16 +176,16 @@ struct EdRegistry {
   }
 };
 
-void FUN_0079d240();
-void FUN_0079d260();
+void SerialiseChar();
+void SerialiseShort();
 void FUN_00799230();
-void FUN_0079d290();
-void FUN_007992a0();
-void FUN_0079d2f0();
-void FUN_0079d310();
-void FUN_00799360();
-void FUN_00799380();
-void FUN_007993a0();
+void SerialiseConvertedInt();
+void Unk007992a0();
+void Unk_0079d2f0();
+void Unk_0079d310();
+void SerialiseString();
+void Unk_00799380();
+void Unk_007993a0();
 void FUN_00799300();
 void FUN_00799320();
 void FUN_00799340();
@@ -227,15 +227,15 @@ Unk_0079d770_s::Unk_0079d770_s() {
 
 // FUNCTION: LEGOBATMAN 0x0079d780
 void EdRegistry::RegisterBaseTypes() {
-  g_unk02a125d8 = RegisterType("Char", 1, FUN_0079d240, 0);
-  g_unk02a125dc = RegisterType("Short", 2, FUN_0079d260, FUN_00799230);
-  g_unk02a125e0 = RegisterType("Int", 4, FUN_0079d290, FUN_007992a0);
-  g_unk02a125e4 = RegisterType("Int64", 8, FUN_0079d2f0, 0);
-  g_unk02a125e8 = RegisterType("Float", 4, FUN_0079d310, 0);
-  g_unk02a125ec = RegisterType("Enum", 4, FUN_0079d290, 0);
-  g_unk02a125f0 = RegisterType("String", -1, FUN_00799360, 0);
-  g_unk02a125f4 = RegisterType("Colour3", 12, FUN_00799380, 0);
-  g_unk02a125f8 = RegisterType("NuHSpecial", 12, FUN_007993a0, 0);
+  g_unk02a125d8 = RegisterType("Char", 1, SerialiseChar, 0);
+  g_unk02a125dc = RegisterType("Short", 2, SerialiseShort, FUN_00799230);
+  g_unk02a125e0 = RegisterType("Int", 4, SerialiseConvertedInt, Unk007992a0);
+  g_unk02a125e4 = RegisterType("Int64", 8, Unk_0079d2f0, 0);
+  g_unk02a125e8 = RegisterType("Float", 4, Unk_0079d310, 0);
+  g_unk02a125ec = RegisterType("Enum", 4, SerialiseConvertedInt, 0);
+  g_unk02a125f0 = RegisterType("String", -1, SerialiseString, 0);
+  g_unk02a125f4 = RegisterType("Colour3", 12, Unk_00799380, 0);
+  g_unk02a125f8 = RegisterType("NuHSpecial", 12, Unk_007993a0, 0);
   g_unk02a125fc = RegisterType("Vec3", 12, FUN_00799300, 0);
   g_unk02a12600 = RegisterType("Vec4", 16, FUN_00799320, 0);
   g_unk02a12604 = RegisterType("Mtx", 64, FUN_00799340, 0);

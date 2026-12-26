@@ -127,9 +127,9 @@ extern HatAddPart Default_ADDPART;
 extern f32 DAT_008514cc;
 extern f32 DAT_00854284;
 void *AddPart(HatAddPart *p);
-void FUN_00684ad0(nuvec_s *out, nuvec_s *v, i32 a);
+void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
 void FUN_0065bb40(void *);
-void FUN_005f7cc0(void *);
+void PartStop_Flickerer(void *);
 void FUN_005f7bb0(void *);
 struct PART_s;
 void PartCollide_3D(PART_s *part);
@@ -346,7 +346,7 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
     dir.z = 0.0f;
     dir.x = 0.0f;
     dir.y = 1.0f;
-    FUN_00684ad0(&dir, &dir, qrand());
+    NuVecRotateZ(&dir, &dir, qrand());
     NuVecRotateX(&dir, &dir, qrand());
     vel = &dir;
   }
@@ -362,7 +362,7 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   params.f48 = (void (*)(void *))FUN_0065bb40;
   params.owner_byte = *(u8 *)((char *)o + 0x259);
   params.fd4 = 0x22;
-  params.f50 = FUN_005f7cc0;
+  params.f50 = PartStop_Flickerer;
   params.f58 = (void (*)(void *))FUN_0065bed0;
   params.f3c = FUN_005f7bb0;
   params.f40 = (void (*)(void *))PartCollide_3D;

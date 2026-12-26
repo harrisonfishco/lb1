@@ -325,8 +325,8 @@ void Unk_SpecialDrawAtAlpha006edd70(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
-void Unk_005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz, f32 scale,
-                  f32 alpha, i32 a, i32 b);
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz,
+                      f32 scale, f32 alpha, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x005ba620
 void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
@@ -458,8 +458,8 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
 
     if (lever->fac > 0.0f) {
       Lever_GetAbsTargetPos(lever, &pos);
-      Unk_005b2480(world, &pos, lever->s90, lever->s92, lever->fac, 1.0f, -1,
-                   -1);
+      FloorTarget_Draw(world, &pos, lever->s90, lever->s92, lever->fac, 1.0f,
+                       -1, -1);
     }
   }
 
@@ -858,9 +858,9 @@ void Unk_ObjAction00402685(void *a, void *obj, i32 b, i32 c, i32 d, i32 e);
 i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
 i32 Unk_ObjLandReady005cfd10(void *obj);
 NULISTLNK *NuListGetHead(NULISTHDR *list);
-i32 Unk_0062bf50(void *obj, i32 kind);
-void Unk_0062c880(void *obj, LEVER *lever, i32 kind);
-LEVER *Unk_0062c340(void *obj);
+i32 IsUnk0062bf50Clear(void *obj, i32 kind);
+void FUN_0062c880(void *obj, LEVER *lever, i32 kind);
+LEVER *Unk0062c340_Func(void *obj);
 void Hint_SetComplete(i32 hint);
 
 // FUNCTION: LEGOBATMAN 0x005bb620
@@ -930,19 +930,19 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
       return;
   }
   LEVER *lever;
-  if (Unk_0062bf50(obj, 0x1d)) {
+  if (IsUnk0062bf50Clear(obj, 0x1d)) {
     lever = Lever_FindNearest(world, &obj->lower_pos, object, &distance);
     if (lever != NULL) {
       f32 range = (obj->radius + 0.25f) * lever->f84;
       range = range * range;
       if (distance < range)
-        Unk_0062c880(obj, lever, 0x1d);
+        FUN_0062c880(obj, lever, 0x1d);
     }
   }
   if (obj->b1420 != 10) {
     lever = NULL;
     if (obj->pb64 != NULL && obj->bb82 == 0x1d)
-      lever = Unk_0062c340(obj);
+      lever = Unk0062c340_Func(obj);
   }
   if (Unk_objInNetWaitContext004019ba(obj, g_unk00960540)) {
     obj->f98c -= FRAMETIME;

@@ -190,7 +190,7 @@ struct Unk608c40View {
 };
 extern "C" i32 FindPlatInst(i32 instance);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
-void FUN_005b1100(nuhspecial_s *sp, f32 f);
+void SetAnimFrame(nuhspecial_s *sp, f32 f);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -203,7 +203,7 @@ void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
                                    i32 index) {
   Unk608c40View *b = (Unk608c40View *)block;
   b->i34 = FindPlatInst(NuSpecialGetInstanceix(&b->special));
-  FUN_005b1100(&b->special, 1.0f);
+  SetAnimFrame(&b->special, 1.0f);
   b->flags &= 0xfdfc70f2;
   b->i30 = 0;
   b->complete = 0;
@@ -313,7 +313,7 @@ extern i32 g_unk009604b0;
 extern u16 g_unk00963050;
 // GLOBAL: LEGOBATMAN 0x00962f84
 static f32 g_unk00962f84 = 0.01f;
-int FUN_0070f780(nuhspecial_s *sp);
+int NuSpecialGetOnScreenFn(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 static __inline f32 PushblocksFabs(f32 value) {
   f32 result;
@@ -359,7 +359,7 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
   for (i32 i = 0; i < world->pushblock_count; ++i) {
     PUSHBLOCK *block = &world->pushblocks[i];
     if (NuSpecialExistsFn(&block->special) != 0) {
-      if (FUN_0070f780(&block->special) == 0) {
+      if (NuSpecialGetOnScreenFn(&block->special) == 0) {
         continue;
       }
       if (NuSpecialGetVisibilityFn(&block->special) == 0) {
@@ -488,7 +488,7 @@ Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
   }
   return (Unk609660Obj *)nearest;
 }
-void FUN_004013ca(void *a, void *b, i32 c);
+void AiSetAlert(void *a, void *b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x00609660
 i32 FUN_00609660(Unk609660Src *src) {
@@ -498,7 +498,7 @@ i32 FUN_00609660(Unk609660Src *src) {
     if ((f & 0x1000000) != 0) {
       o->flags = f | 1;
       o->p30 = src;
-      FUN_004013ca(src, (char *)src + 0x80, 0);
+      AiSetAlert(src, (char *)src + 0x80, 0);
       return 1;
     }
   } else {

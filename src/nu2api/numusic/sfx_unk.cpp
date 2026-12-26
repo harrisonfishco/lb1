@@ -1203,13 +1203,13 @@ void SoundStopMusic(void) {
 i32 NuSoundGetStereoStreamStatus(i32 stream);
 
 void Unk_00535a00(void);
-void FUN_00536140(void);
+void NuSoundMgrUnk00536140(void);
 
 // FUNCTION: LEGOBATMAN 0x0055acd0
 void FUN_0055acd0(void) {
   SoundStopMusic();
   Unk_00535a00();
-  FUN_00536140();
+  NuSoundMgrUnk00536140();
   NuSound3Update();
 }
 
@@ -2079,7 +2079,7 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
   return particle;
 }
 
-void FUN_00684ad0(NUVEC *out, NUVEC *v, i32 a);
+void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0055bf20
@@ -2113,7 +2113,7 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
                  : effect->emitter_random_extent.x;
   vector.z = 0.0f;
   vector.x = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->position.x = vector.x;
@@ -2125,7 +2125,7 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
       effect->momentum_base;
   vector.z = 0.0f;
   vector.x = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->momentum.x = vector.x;
@@ -2185,7 +2185,7 @@ DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect,
   vector.y = displacement.x;
   vector.z = 0.0f;
   vector.x = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->position.x = vector.x;
@@ -2197,7 +2197,7 @@ DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect,
       effect->momentum_base;
   vector.z = 0.0f;
   vector.x = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->momentum.x = vector.x;
@@ -2278,7 +2278,7 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
   vector.x = displacement.x;
   vector.z = 0.0f;
   vector.y = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->position.x = vector.x;
@@ -2290,7 +2290,7 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
       effect->momentum_base;
   vector.z = 0.0f;
   vector.y = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->momentum.x = vector.x;
@@ -2361,7 +2361,7 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
   vector.y = fraction * vector.y;
   vector.z = 0.0f;
   vector.x = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->position.x = vector.x;
@@ -2373,7 +2373,7 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
       effect->momentum_base;
   vector.z = 0.0f;
   vector.x = 0.0f;
-  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateZ(&vector, &vector, angle_z);
   NuVecRotateY(&vector, &vector, angle_y);
   FUN_006928c0(&vector, &vector, &key->emitter_orientation);
   particle->momentum.x = vector.x;

@@ -951,7 +951,7 @@ void FUN_0062c880(char *obj, i32 item, i32 flag);
 char *FUN_0062c4c0(char *obj);
 i32 ObjLandReady(char *obj);
 void Hint_SetComplete(i32 id);
-i32 FUN_0062bf50(void *obj, i32 item);
+i32 IsUnk0062bf50Clear(void *obj, i32 item);
 
 struct TechnoHoldPlayer;
 struct TechnoHoldType {
@@ -1174,7 +1174,7 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
   }
   radius = (f32)(player->radius + 0.25);
   near_radius = (f32)(radius * 2.5);
-  if (FUN_0062bf50(player, 0x20)) {
+  if (IsUnk0062bf50Clear(player, 0x20)) {
     techno = (TechnoHoldTarget *)FindNearestTechno(
         (Unk5a7140World *)world, &player->reach_pos.x,
         (TechnoViewWorld *)player, &dist);

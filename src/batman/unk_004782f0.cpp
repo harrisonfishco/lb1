@@ -445,8 +445,8 @@ void FUN_0064e8a0(f32 a, f32 b, f32 c, f32 d, f32 e, i32 index,
                   Unk47e300Player *player, f32 f);
 void FUN_00650790(f32 a, f32 b, f32 c, f32 d, f32 e, i32 index,
                   Unk47e300Player *player, f32 f, i32 g);
-void FUN_00635e30(i32 total, f32 y, f32 scale, i32 remember, f32 phase, i32 red,
-                  i32 green, i32 blue);
+void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember, f32 phase,
+                    i32 red, i32 green, i32 blue);
 i32 DrawPlayerIconPrompts(i32 a, i32 b, f32 c, i32 d, i32 e, i32 f, i32 g,
                           i32 h, i32 i, f32 j, i32 k, i32 l, i32 m, i32 n);
 void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
@@ -467,7 +467,7 @@ extern f32 g_unk00966b4c;
 
 struct Unk0047c3c0Obj;
 void NextStatusStage(Unk0047c3c0Obj *obj);
-void FUN_0064c5a0(void *packet, i32 mode);
+void Unk_0064c5a0(void *packet, i32 mode);
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
 void PlaySfx(char *name, nuvec_s *pos);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -557,7 +557,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     }
     break;
   case 5:
-    FUN_0064c5a0(pkt, 3);
+    Unk_0064c5a0(pkt, 3);
     if ((*(u32 *)(raw + 0xbc) & 4) == 0) {
       now = *(f32 *)(raw + 0x5c) * 100.0 / *(f32 *)(raw + 0x60);
       if (now > 99.0f) {
@@ -693,7 +693,7 @@ extern f32 g_unk0093d78c;
 extern f32 g_unk0093d79c;
 
 Unk479990World *WorldInfo_CurrentlyActive(void);
-void FUN_0040150a(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, i32 d);
+void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, i32 d);
 int sprintf(char *buf, const char *fmt, ...);
 
 static __inline f32 StatusFadeRatio(Unk47e300State *stage, f32 length) {
@@ -977,7 +977,7 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
     }
   }
   if (stage->state != 9) {
-    FUN_0040150a(0.0f, percent_scale * -0.0, (i32) * (f32 *)(raw + 0x64), 100,
+    FUN_004dda50(0.0f, percent_scale * -0.0, (i32) * (f32 *)(raw + 0x64), 100,
                  1.0f, (f32)(percent_scale * 1.5), bar_alpha, percent_angle);
   }
 }
@@ -1138,7 +1138,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     }
     break;
   case 5: {
-    FUN_0064c5a0(pkt, 5);
+    Unk_0064c5a0(pkt, 5);
     f32 previous = stage->time;
     stage->time += dt;
     if (stage->duration <= stage->time) {
@@ -1292,12 +1292,12 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
       if (ctx->time < ctx->duration) {
         f32 y = g_unk0094380c + (g_unk00943808 - g_unk0094380c) *
                                     NuSinApprox((i32)(r * 16384.0));
-        FUN_00635e30(*player->total, y, g_unk009cca78, 1, 1.0f, g_unk00966b58,
-                     g_unk00966b5c, g_unk00ad1a08);
+        CoinTotal_Draw(*player->total, y, g_unk009cca78, 1, 1.0f, g_unk00966b58,
+                       g_unk00966b5c, g_unk00ad1a08);
       } else {
         f32 y = (g_unk00943808 - g_unk0094380c) + g_unk0094380c;
-        FUN_00635e30(*player->total, y, g_unk009cca78, 1, 1.0f, g_unk00966b58,
-                     g_unk00966b5c, g_unk00ad1a08);
+        CoinTotal_Draw(*player->total, y, g_unk009cca78, 1, 1.0f, g_unk00966b58,
+                       g_unk00966b5c, g_unk00ad1a08);
       }
     }
     break;
@@ -1967,8 +1967,8 @@ void FUN_0047c860(Unk47e300State *stage, Unk47c860Player *packet, i32 current) {
                         &g_unk00960894->panels[g_unk0096531c], 0, 1.0f);
     }
   } else {
-    FUN_00635e30(*packet->total, 0.0f, total_scale * 1.5, 1, title_alpha,
-                 g_unk00966b58, g_unk00966b5c, g_unk00ad1a08);
+    CoinTotal_Draw(*packet->total, 0.0f, total_scale * 1.5, 1, title_alpha,
+                   g_unk00966b58, g_unk00966b5c, g_unk00ad1a08);
   }
   if (title_alpha < 0.0f) {
     title_alpha = 0.0f;
@@ -2260,9 +2260,10 @@ void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
   }
   if (g_unk009c59cc[0x7bd6] > 0x3c) {
     static const f32 phase = 1.0f;
-    FUN_00635e30(*packet->total,
-                 (g_unk00943808 - g_unk0094380c) * title_alpha + g_unk0094380c,
-                 g_unk009cca78, 1, phase, 0xff, 0xbf, 0);
+    CoinTotal_Draw(*packet->total,
+                   (g_unk00943808 - g_unk0094380c) * title_alpha +
+                       g_unk0094380c,
+                   g_unk009cca78, 1, phase, 0xff, 0xbf, 0);
   }
 }
 
@@ -2394,9 +2395,9 @@ void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
                    ((u8 *)g_unk009c59cc)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
                    g_unk00ad12b4);
-      FUN_00635e30(*player->total,
-                   (g_unk00943808 - g_unk0094380c) + g_unk0094380c, 1.0f, 1, x,
-                   g_unk00966b58, g_unk00966b5c, g_unk00ad1a08);
+      CoinTotal_Draw(*player->total,
+                     (g_unk00943808 - g_unk0094380c) + g_unk0094380c, 1.0f, 1,
+                     x, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08);
     }
     break;
   case 1:
@@ -2413,9 +2414,9 @@ void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
       FUN_00650790(0.65f, -0.65f, 1.1f, y, y,
                    ((u8 *)g_unk009c59cc)[g_unk00ad12b4 + 0x7bdc], player, 0.0f,
                    g_unk00ad12b4);
-      FUN_00635e30(*player->total,
-                   (g_unk00943808 - g_unk0094380c) + g_unk0094380c, 1.0f, 1, x,
-                   g_unk00966b58, g_unk00966b5c, g_unk00ad1a08);
+      CoinTotal_Draw(*player->total,
+                     (g_unk00943808 - g_unk0094380c) + g_unk0094380c, 1.0f, 1,
+                     x, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08);
     }
     break;
   default:

@@ -876,7 +876,8 @@ extern i32 freedebchkptr;
 extern f32 globaltime;
 // GLOBAL: LEGOBATMAN 0x00a28c7c
 extern f32 panelglobaltime;
-void FUN_0055d150(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack);
+void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk,
+                           DEBRIS_RENDER_CHUNK **stack);
 void LinkDmaParticalSets(debris_particle_chunk_s **chunks, i32 count);
 
 // FUNCTION: LEGOBATMAN 0x0057af60
@@ -914,8 +915,9 @@ void DebReAlloc2(DEBRISKEY *key) {
             ParticleChunkToRender[i].key = key;
             ParticleChunkToRender[i].render_priority = key->render_priority;
             if (key->visible != 0) {
-              FUN_0055d150(&ParticleChunkToRender[i],
-                           &ParticleChunkRenderStack[effect->time_group]);
+              AddChunkToRenderStack(
+                  &ParticleChunkToRender[i],
+                  &ParticleChunkRenderStack[effect->time_group]);
             }
             break;
           }
@@ -953,8 +955,9 @@ void DebReAlloc2(DEBRISKEY *key) {
             ParticleChunkToRender[i].key = key;
             ParticleChunkToRender[i].render_priority = key->render_priority;
             if (key->visible != 0) {
-              FUN_0055d150(&ParticleChunkToRender[i],
-                           &ParticleChunkRenderStack[effect->time_group]);
+              AddChunkToRenderStack(
+                  &ParticleChunkToRender[i],
+                  &ParticleChunkRenderStack[effect->time_group]);
             }
             break;
           }
@@ -1029,7 +1032,7 @@ void DebReAlloc2(DEBRISKEY *key) {
         ParticleChunkToRender[i].position.z = key->position.z;
         ParticleChunkToRender[i].render_priority = key->render_priority;
         if (key->visible != 0) {
-          FUN_0055d150(
+          AddChunkToRenderStack(
               &ParticleChunkToRender[i],
               &ParticleChunkRenderStack[debtab[key->effect_index]->time_group]);
         }
@@ -1070,7 +1073,7 @@ void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
 }
 
 void FUN_0055bb80(i32 index);
-void FUN_0055d780(i32 *handle);
+void DebFreeChunksInstantly(i32 *handle);
 void RemoveDebrisEffectFromStack(DEBRISKEY *key);
 
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
@@ -1224,7 +1227,7 @@ void DebFreeInstantly(i32 *handle) {
     return;
   }
   effect = debtab[debkeydata[*handle].effect_index];
-  FUN_0055d780(handle);
+  DebFreeChunksInstantly(handle);
   linked = 0;
   for (i = 0; i < 8; ++i) {
     if (effect->particle_keys[i] == *handle) {
@@ -1521,7 +1524,7 @@ extern i32 freedebkeyptr;
 extern i32 maxdebkeys;
 // GLOBAL: LEGOBATMAN 0x009696f0
 extern NUMTX g_mtx_identity_9696f0;
-void FUN_0055bbe0(i32 index);
+void DebrisInfoLock(i32 index);
 f32 CameraEmitterDistance(NUVEC *position);
 f32 NuFmin(f32 a, f32 b);
 f32 NuFmax(f32 a, f32 b);
@@ -1581,7 +1584,7 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
       effect_index >= debinf_count_a28cb4) {
     return;
   }
-  FUN_0055bbe0(effect_index);
+  DebrisInfoLock(effect_index);
   effect = debtab[effect_index];
   if (effect == NULL) {
     DEB5_RETURN();
@@ -1710,8 +1713,9 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
             ParticleChunkToRender[j].effect = effect;
             ParticleChunkToRender[j].key = key;
             ParticleChunkToRender[j].render_priority = render_priority;
-            FUN_0055d150(&ParticleChunkToRender[j],
-                         &ParticleChunkRenderStack[effect->time_group]);
+            AddChunkToRenderStack(
+                &ParticleChunkToRender[j],
+                &ParticleChunkRenderStack[effect->time_group]);
             break;
           }
         }
@@ -1754,8 +1758,9 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
             ParticleChunkToRender[j].effect = effect;
             ParticleChunkToRender[j].key = key;
             ParticleChunkToRender[j].render_priority = render_priority;
-            FUN_0055d150(&ParticleChunkToRender[j],
-                         &ParticleChunkRenderStack[effect->time_group]);
+            AddChunkToRenderStack(
+                &ParticleChunkToRender[j],
+                &ParticleChunkRenderStack[effect->time_group]);
             break;
           }
         }
@@ -2049,7 +2054,6 @@ i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position,
   return scaled;
 }
 
-void FUN_0055bbe0(i32 index);
 void FUN_0055bb80(i32 index);
 i32 DebAlloc(void);
 void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
@@ -2094,7 +2098,7 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
       effect_index >= debinf_count_a28cb4) {
     return;
   }
-  FUN_0055bbe0(effect_index);
+  DebrisInfoLock(effect_index);
   effect = debtab[effect_index];
   if (effect == NULL) {
     g_debrisInfo_a28cbc[effect_index].disabled = 0;
@@ -2526,7 +2530,7 @@ static CHARPIVOT *CharPivot;
 
 #include "anim_unk.h"
 
-void FUN_00631040(char *obj, i32 mode, f32 *out);
+void Unk631040(char *obj, i32 mode, f32 *out);
 
 struct Unk6757a0Ctx {
   char pad0[0xa8];
@@ -2559,7 +2563,7 @@ void FUN_006757a0(char *obj, NUVEC *out) {
   s = 0;
   if (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state != 0 &&
       (((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->flags & 0x200000) != 0) {
-    FUN_00631040(obj, 0, bb);
+    Unk631040(obj, 0, bb);
     b.x = (bb[0] + bb[3]) * 0.5;
     s = ((Unk6757a0Data *)*(char **)(obj + 0x54))->ctx->state;
     b.z = (bb[2] + bb[5]) * 0.5;

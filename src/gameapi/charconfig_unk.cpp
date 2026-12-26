@@ -1101,7 +1101,7 @@ static i32 ParseStreakCol(NUFPAR *parser) {
   return -1;
 }
 
-u8 Unk005b2b30(f32 time);
+u8 StreakTimeCharFromFloat(f32 time);
 
 // FUNCTION: LEGOBATMAN 0x00623900
 static void CC_set_streak_locators(NUFPAR *parser, i8 *joints, i8 *col,
@@ -1123,7 +1123,7 @@ static void CC_set_streak_locators(NUFPAR *parser, i8 *joints, i8 *col,
     } else if (NuStrICmp(parser->word_buf, "time") == 0) {
       f32 t = NuFParGetFloat(parser);
       if (time != 0)
-        *time = Unk005b2b30(t);
+        *time = StreakTimeCharFromFloat(t);
     }
   }
 }
@@ -3104,7 +3104,7 @@ void CC_scale(NUFPAR *parser) { g_unk00acb860->scale = NuFParGetFloat(parser); }
 
 i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
 
-void Unk0061fc90();
+void MakeLayerList_Name();
 
 // FUNCTION: LEGOBATMAN 0x00620d00
 void CC_layer(NUFPAR *parser) {
@@ -3127,7 +3127,7 @@ void CC_layer(NUFPAR *parser) {
       .hierarchy_layer_index = -1;
   charconfig.runtime->layer_count++;
   charconfig.named_layers = 1;
-  charconfig.runtime->layer_fn = (void *)Unk0061fc90;
+  charconfig.runtime->layer_fn = (void *)MakeLayerList_Name;
 }
 
 // FUNCTION: LEGOBATMAN 0x00620e10

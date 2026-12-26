@@ -441,7 +441,7 @@ void Credits_Init_Game(WORLDINFO_s *world) {
 
 // GLOBAL: LEGOBATMAN 0x0085ad44
 extern i32 g_unk0085ad44;
-void Unk_00402725(void);
+void FUN_00434120(void);
 
 // FUNCTION: LEGOBATMAN 0x004a6dc0
 static void Titles_GetName(char *name, char *name2) {
@@ -562,7 +562,7 @@ void Titles_Init(WORLDINFO_s *world) {
   i32 i;
 
   if (g_unk0085ad44 == 0)
-    Unk_00402725();
+    FUN_00434120();
   Titles_GetName(names[0], names[1]);
   NuStrCpy(names[0], "titles1");
   for (i = 0; i < 2; i++) {
@@ -1051,7 +1051,7 @@ extern void *big_icon_scene;
 void FreeTorpedoPacket(void **packet);
 void RemoveGameObject(char *object, i32 unused);
 i32 Customiser_GetUnk00acacf4(void);
-void FUN_00611070(i32 a);
+void CustomiserFlushMaterials(i32 a);
 void FUN_00612c20(struct CustOwner00612c20 *owner);
 void APIDumpCharacterModels(i32 mode);
 void IconScenes_Dump();
@@ -1169,8 +1169,8 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 flag);
 void ResetAnimPacket(void *packet, i32 animation);
 void SetAnimTimeRandom(void *model, void *packet);
-void FUN_0059ab00(void *model, void *packet, f32 a, f32 b, f32 frametime,
-                  f32 c);
+void UpdateAnimPacket(void *model, void *packet, f32 a, f32 b, f32 frametime,
+                      f32 c);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
                  void *matrix, void *secondary, void *reflection, void *unused,
                  void *auxiliary, void *object, u32 flags, void *joints,
@@ -1349,8 +1349,8 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
             speed = g_unk009ca96c->p24->fac;
           }
         }
-        FUN_0059ab00(g_unk009ca968, g_unk009ca0e0, g_unk00a95fe0 * 30.0f, speed,
-                     g_unk00a95fe0, 0.0f);
+        UpdateAnimPacket(g_unk009ca968, g_unk009ca0e0, g_unk00a95fe0 * 30.0f,
+                         speed, g_unk00a95fe0, 0.0f);
       }
       if (g_unk0093fa60 == g_unk00936438 && g_unk009ca97c != NULL &&
           g_unk009ca97c->anims != NULL) {
@@ -1359,8 +1359,8 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
             g_unk009ca11a != -1 && g_unk009ca97c->anims[g_unk009ca11a] != 0
                 ? g_unk009ca11a
                 : g_unk009618a4;
-        FUN_0059ab00(g_unk009ca97c, g_unk009c9f78, g_unk00a95fe0 * 30.0f,
-                     g_unk009ca96c->p24->fac, g_unk00a95fe0, 0.0f);
+        UpdateAnimPacket(g_unk009ca97c, g_unk009c9f78, g_unk00a95fe0 * 30.0f,
+                         g_unk009ca96c->p24->fac, g_unk00a95fe0, 0.0f);
       }
       if ((g_unk009ca96c->flags & 0x2000) || g_unk0093fa60 == g_unk009363fc) {
         sy = sz = sx = 0.175f;
@@ -1785,7 +1785,7 @@ void FUN_004a9b20() {
   }
   if (g_unk009629c4 == -1 || g_unk009629c4 != g_unk00aca34c) {
     if (Customiser_GetUnk00acacf4() & 1) {
-      FUN_00611070(0);
+      CustomiserFlushMaterials(0);
     }
     if (Customiser_GetUnk00acacf4() & 2) {
       FUN_00612c20(0);
@@ -3391,7 +3391,7 @@ struct CreditsObj_s {
   void *p134;
 };
 void FUN_00644650(CreditsObj_s *obj);
-void Unk00401c35(CreditsObj_s *obj, void *p, i32 a);
+void FUN_004abc30(CreditsObj_s *obj, void *p, i32 a);
 void FUN_005edce0(CreditsObj_s *obj);
 
 void FUN_0041e450(char *out);
@@ -3480,7 +3480,7 @@ void FUN_004abc30(char *edi, char *esi, i32 flag) {
 void CreditsObjRelease(CreditsObj_s *obj) {
   FUN_00644650(obj);
   if (obj != 0) {
-    Unk00401c35(obj, obj->p134, 0);
+    FUN_004abc30(obj, obj->p134, 0);
   }
   FUN_005edce0(obj);
 }
