@@ -1178,10 +1178,10 @@ struct CutDtorInst_s {
   i32 *pac;
 };
 struct CutDtorNodeB_s;
-struct CutDtorOwner_s {
+struct ChainOwnerB {
   void Release(CutDtorNodeB_s *node, i32 size, char keep);
 };
-extern CutDtorOwner_s *g_unk00ad7584;
+extern ChainOwnerB *g_unk00ad7584;
 struct CutDestroyChar_s {
   char pad0[0x5c];
   u32 flags;

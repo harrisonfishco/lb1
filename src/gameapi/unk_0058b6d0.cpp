@@ -732,11 +732,11 @@ struct Counter0058a240 {
   char *FindNext(char *prev);
 };
 
-struct ChainOwner3 : ChainOwner {
-  i32 Measure(char *arg, i32 n);
+struct Alloc00590df0 : ChainOwner {
+  i32 Free(char *arg, i32 n);
   void Drop(char *t) {
     Unlink(t, 0x6fc0);
-    i32 r = Measure(t, 0x6fc0);
+    i32 r = Free(t, 0x6fc0);
     if (r > *(i32 *)((char *)this + 4)) {
       *(i32 *)((char *)this + 4) = r;
     }
@@ -780,7 +780,7 @@ void Counter0058a1e0::Release() {
   do {
     char *t = *p;
     if (t) {
-      ((ChainOwner3 *)g_chain_owner)->Drop(t);
+      ((Alloc00590df0 *)g_chain_owner)->Drop(t);
       *p = 0;
     }
     p++;

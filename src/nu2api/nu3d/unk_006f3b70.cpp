@@ -4902,7 +4902,7 @@ extern u8 g_unk0094e324;
 // GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 
-struct Unk6f5e60Obj {
+struct Unk006efb80Obj {
   char pad0[0x3c];
   i32 f3c;
   u32 f40;
@@ -5055,7 +5055,7 @@ static __forceinline void Unk6f5e60Mtx(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006f5e60
-void FUN_006f5e60(Unk6f5e60Obj *o) {
+void FUN_006f5e60(Unk006efb80Obj *o) {
   char *p = Unk_006930b0(o->f1f4);
   g_unkb1ba7c = o;
   g_unk029dcbf4 = (Unk006f6410Obj *)o;

@@ -9887,10 +9887,6 @@ i32 __stdcall Unk_006b1b40(i32 a, AIBugPitRangeView *view,
   return 0;
 }
 
-struct ChainOwner32 {
-  void Unlink(char *arg, i32 unused);
-};
-
 // The 0x20-byte bucket of the pool behind g_memPool.
 struct BugPitPool32 {
   i32 total;
@@ -9903,7 +9899,7 @@ struct BugPitPool32 {
     if (!p) {
       return;
     }
-    ((ChainOwner32 *)this)->Unlink((char *)p, 0x20);
+    ((ChainOwner *)this)->Unlink((char *)p, 0x20);
     void **list = &head;
     *(void **)p = *list;
     *list = p;

@@ -20,21 +20,21 @@ public:
 
 // Members with destructors (types unknown; dtors at 0x697e40, 0x699d00,
 // 0x6d7440).
-class ShaderBuilderUnk20c {
+class ShaderCompilerOwner_97e40 {
 public:
-  ~ShaderBuilderUnk20c();
+  ~ShaderCompilerOwner_97e40();
   u8 pad[0xca0 - 0x20c];
 };
 
-class ShaderBuilderUnkca0 {
+class ShaderCompilerBufferAllocator {
 public:
-  ~ShaderBuilderUnkca0();
+  ~ShaderCompilerBufferAllocator();
   u8 pad[0x10];
 };
 
-class ShaderBuilderUnkcb0 {
+class NuPadUnk006d7400 {
 public:
-  ~ShaderBuilderUnkcb0();
+  ~NuPadUnk006d7400();
   u8 pad[4];
 };
 
@@ -65,12 +65,12 @@ public:
   void SetIncludeDirectories(char const *dirs);
   void SetSaveDirectory(char const *dir);
 
-  char save_dir[0x100];     // 0x4
-  char include_dirs[0x104]; // 0x104
-  i32 f208;                 // 0x208
-  ShaderBuilderUnk20c m20c; // 0x20c
-  ShaderBuilderUnkca0 mca0; // 0xca0
-  ShaderBuilderUnkcb0 mcb0; // 0xcb0
+  char save_dir[0x100];               // 0x4
+  char include_dirs[0x104];           // 0x104
+  i32 f208;                           // 0x208
+  ShaderCompilerOwner_97e40 m20c;     // 0x20c
+  ShaderCompilerBufferAllocator mca0; // 0xca0
+  NuPadUnk006d7400 mcb0;              // 0xcb0
 };
 
 struct PC_SHADER_PARAMETER_LOCAL {

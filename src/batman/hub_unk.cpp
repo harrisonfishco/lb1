@@ -430,11 +430,11 @@ extern f32 g_unk00a97d74;
 void *NewCutScene(void *info, void *system, char *name, i32 extra);
 void BackupMenu(void);
 enum HubFadeType { HUBFADE_3 = 3, HUBFADE_6 = 6 };
-struct HubFadeSystem {
+struct FadeSystem {
   i32 SetFade(HubFadeType const &type, u32 frames);
   void SetStage(char stage);
 };
-extern HubFadeSystem g_unk00a97d6c;
+extern FadeSystem g_unk00a97d6c;
 
 // FUNCTION: LEGOBATMAN 0x004930a0
 void Hub_StartLevelEntry(char *level) {

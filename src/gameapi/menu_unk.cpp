@@ -262,7 +262,7 @@ void Unk6befa0::Fill() {
   f24 = (u8)v;
 }
 
-struct Unk6bf090Settings {
+struct PCSettingsView2 {
   void SetV(i32 v);
   void FUN_00524330();
 };
@@ -271,8 +271,8 @@ extern i32 g_unk009d0efc, g_unk00adf658;
 // FUNCTION: LEGOBATMAN 0x006bf090
 void Unk6befa0::Apply() {
   Unk6befa0 *s = this;
-  ((Unk6bf090Settings *)g_unk0094bc40)->SetV(s->f0);
-  ((Unk6bf090Settings *)g_unk0094bc40)->FUN_00524330();
+  ((PCSettingsView2 *)g_unk0094bc40)->SetV(s->f0);
+  ((PCSettingsView2 *)g_unk0094bc40)->FUN_00524330();
   i32 t = g_unk0094c070;
   if (t == 3)
     t = g_unk009d0efc;
@@ -286,7 +286,7 @@ void Unk6befa0::Apply() {
   g_unk0094c074 = s->f1c;
   g_unk0094c0b6 = s->f20 == 1;
   g_unk0094c0b8 = s->f24 == 1;
-  ((Unk6bf090Settings *)g_unk0094bc40)->FUN_00524330();
+  ((PCSettingsView2 *)g_unk0094bc40)->FUN_00524330();
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7294

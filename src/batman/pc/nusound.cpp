@@ -268,8 +268,8 @@ struct NuSoundFormat {
   unsigned rate, avg;
   unsigned short align, bits, cb;
 };
-struct Unk53a170Obj {
-  Unk53a170Obj(int a, int b);
+struct SoundQueue {
+  SoundQueue(int a, int b);
   char data[0x400];
 };
 struct Unk535df0If;
@@ -334,10 +334,8 @@ void Unk533eb0Mgr::FUN_00533eb0(int a, unsigned char b, unsigned char c) {
       l->CommitDeferredSettings();
     }
     memset((char *)this + 0xc, 0, 0xd00);
-    g_nuSoundObjs[0] =
-        (UnkNuSoundObj *)new Unk53a170Obj(g_nuSoundUnk009e7b48, 6);
-    g_nuSoundObjs[1] =
-        (UnkNuSoundObj *)new Unk53a170Obj(g_nuSoundUnk009e7b48, 6);
+    g_nuSoundObjs[0] = (UnkNuSoundObj *)new SoundQueue(g_nuSoundUnk009e7b48, 6);
+    g_nuSoundObjs[1] = (UnkNuSoundObj *)new SoundQueue(g_nuSoundUnk009e7b48, 6);
   }
 }
 

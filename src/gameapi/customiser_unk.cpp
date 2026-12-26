@@ -330,8 +330,8 @@ struct Cls00673370 {
 struct Unk672490View {
   void Fn(i32 a, i32 b);
 };
-struct Cust006130b0Obj;
-extern struct Cust006130b0Obj g_obj00acad30;
+struct Cls00672f80;
+extern struct Cls00672f80 g_obj00acad30;
 
 // FUNCTION: LEGOBATMAN 0x00610110
 void FUN_00610110() {
@@ -1296,7 +1296,7 @@ i32 FUN_006115a0() {
   }
 }
 
-struct Obj00672ed0 {
+struct Cls00672ed0 {
   i16 Fn(i32 i);
   i32 FnSetUp(u16 *sel, i32 a, void *cfg, i32 b);
   i32 FnDist(i32 i);
@@ -1430,7 +1430,7 @@ static void FUN_00611850(i32 a, i32 b) {
       if (g_unk00acad34 != NULL) {
         CustomiserChars *c = g_unk00acad34;
         ((CData00611850 *)CDataList)[(&c->id_a)[i]].f16 =
-            ((Obj00672ed0 *)&g_unk00acad30)->Fn(i);
+            ((Cls00672ed0 *)&g_unk00acad30)->Fn(i);
       }
       if (b == 0) {
         char *p = (char *)g_unk009c59d0 + i * 0x3c + 0x18;
@@ -1531,7 +1531,7 @@ struct CustomiserTail006118e0 {
 };
 #define CUST_TAIL006118E0 ((CustomiserTail006118e0 *)&g_unk00acad34)
 #define CUST006118E0 ((Cust006118e0 *)g_unk00acad34)
-struct Obj00672e50 {
+struct Cls00672e50 {
   i32 Fn(i32 start, i32 cat, i32 step);
 };
 struct Obj00672020 {
@@ -1603,7 +1603,7 @@ void FUN_006118e0(World006118e0 *world) {
     for (i32 cat = 0; cat < 11; cat++) {
       if (CUST006118E0->counts[cat] > 0) {
         ((u16 *)Unk_0060ff90(i, 0))[cat] =
-            (u16)((Obj00672e50 *)&g_unk00acad30)
+            (u16)((Cls00672e50 *)&g_unk00acad30)
                 ->Fn(((u16 *)Unk_0060ff90(i, 0))[cat] - 1, cat, 1);
         for (i32 n = 0; cat == 3 && n < CUST006118E0->counts[3]; n++) {
           NuSpecialFind(g_unk00a958ac, CUST006118E0->specials[n].special,
@@ -1768,7 +1768,7 @@ void FUN_00612090() {
         cfg->f13c = 0x80000;
         base = c->sets[0][sel[0]].f6;
         cfg->f235 = base >= 0 ? CDL[base].cfg->f235 : -1;
-        i32 r = ((Obj00672ed0 *)&g_unk00acad30)->FnSetUp(sel, -1, cfg, 0);
+        i32 r = ((Cls00672ed0 *)&g_unk00acad30)->FnSetUp(sel, -1, cfg, 0);
         cfg->f154 = r;
         cfg->f158 = r;
         cfg->f15c = r;
@@ -1810,7 +1810,7 @@ void FUN_00612090() {
     for (side = 0; side < 2; side++) {
       Cust00612090 *c2 = (Cust00612090 *)g_unk00acad34;
       if (c2 != 0) {
-        CDL[c2->ids[side]].f16 = ((Obj00672ed0 *)&g_unk00acad30)->Fn(side);
+        CDL[c2->ids[side]].f16 = ((Cls00672ed0 *)&g_unk00acad30)->Fn(side);
       }
     }
   }
@@ -2369,7 +2369,7 @@ i32 FUN_00612dd0(void) {
       res[i] = 0;
       continue;
     }
-    i32 who = ((Obj00672ed0 *)&g_unk00acad30)->FnDist(i);
+    i32 who = ((Cls00672ed0 *)&g_unk00acad30)->FnDist(i);
     if (who < 0) {
       res[i] = 0;
       continue;
@@ -2419,14 +2419,14 @@ i32 FUN_00612dd0(void) {
   return 0;
 }
 
-struct Cust006130b0Obj {
+struct Cls00672f80 {
   void GetModes(i32 *a, i32 *b);
   i32 Check(i32 i);
   void Fn(f32 dt, i32 i);
   void Seek(i32 *value, i32 target, i32 rate);
 };
 // GLOBAL: LEGOBATMAN 0x00acad30
-extern Cust006130b0Obj g_obj00acad30;
+extern Cls00672f80 g_obj00acad30;
 // GLOBAL: LEGOBATMAN 0x00acafa0
 extern f32 g_unk00acafa0;
 // GLOBAL: LEGOBATMAN 0x00acaee8

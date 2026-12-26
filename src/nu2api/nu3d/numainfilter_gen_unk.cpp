@@ -2503,11 +2503,11 @@ extern "C" void PCDisplayHandlerSetZModeHook(i32 mode);
 void FUN_006e84a0();
 extern Unk006fe540Shaders *g_unk029f3e38;
 
-struct Unk6ff9c0Obj {
+struct Unk6e8810Obj {
   void m8570(i32 a, i32 b);
   void m8ca0(i32 a, i32 b);
   void m8ce0(i32 a, i32 b);
-  void m8810(i32 a, i32 b);
+  void FUN_006e8810(i32 a, i32 b);
 };
 extern i32 g_unk029f3f74;
 extern i32 g_unk029f3f78;
@@ -2637,16 +2637,16 @@ void FUN_006ff9c0() {
   i32 a = g_unk029f3f74;
   i32 b = g_unk029f3f78;
   if (g_unk029f3e04) {
-    ((Unk6ff9c0Obj *)g_unk029f3e04)->m8570(a, b);
+    ((Unk6e8810Obj *)g_unk029f3e04)->m8570(a, b);
   }
   if (g_unk029f3e14) {
-    ((Unk6ff9c0Obj *)g_unk029f3e14)->m8ca0(a, b);
+    ((Unk6e8810Obj *)g_unk029f3e14)->m8ca0(a, b);
   }
   if (g_unk029f3e18) {
-    ((Unk6ff9c0Obj *)g_unk029f3e18)->m8ce0(a, b);
+    ((Unk6e8810Obj *)g_unk029f3e18)->m8ce0(a, b);
   }
   if (g_unk029f3e08) {
-    ((Unk6ff9c0Obj *)g_unk029f3e08)->m8810(a, b);
+    ((Unk6e8810Obj *)g_unk029f3e08)->FUN_006e8810(a, b);
   }
   FUN_006e83b0(a, b);
 }

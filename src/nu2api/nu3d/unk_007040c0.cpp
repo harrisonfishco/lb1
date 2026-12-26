@@ -281,8 +281,8 @@ struct Cam00705500 {
   void Init();
 };
 
-struct PcShadowLight00705430 {
-  void SetParameterf(i32 parameter, f32 value);
+struct Unk63dc90Obj {
+  void SetParam(i32 parameter, f32 value);
 };
 
 // GLOBAL: LEGOBATMAN 0x029f44d0
@@ -544,9 +544,9 @@ i32 FUN_007053e0(Unk_007053e0_owner *owner, i32 index, Unk_007053e0_s *p) {
 u8 *Unk_00705420(u8 *p) { return p + 0xe0; }
 
 // FUNCTION: LEGOBATMAN 0x00705430
-extern "C" void NuDynamicLightSetParameterf(PcShadowLight00705430 *light,
-                                            i32 parameter, f32 value) {
-  light->SetParameterf(parameter, value);
+extern "C" void NuDynamicLightSetParameterf(Unk63dc90Obj *light, i32 parameter,
+                                            f32 value) {
+  light->SetParam(parameter, value);
 }
 
 struct NuPostFilterParams_fee10 {
