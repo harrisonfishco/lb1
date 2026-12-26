@@ -515,7 +515,7 @@ struct Unk5e0970Cam {
   i32 angle;
 };
 extern Unk5e0970Cam *GameCam;
-f32 g_unk009615a0 = 2.0f;
+extern f32 g_unk009615a0;
 
 #include <math.h>
 
@@ -941,7 +941,7 @@ extern i16 g_unk00961900;
 // GLOBAL: LEGOBATMAN 0x00961904
 extern i16 g_unk00961904;
 // GLOBAL: LEGOBATMAN 0x009615a4
-i32 g_unk009615a4 = 1;
+extern i32 g_unk009615a4;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730

@@ -607,11 +607,11 @@ static void Shop_DrawItem(char *item, f32 *pos, f32 scale, f32 alpha,
 }
 
 // GLOBAL: LEGOBATMAN 0x00943e7c
-f32 g_unk00943e7c = -0.005f;
+extern f32 g_unk00943e7c;
 // GLOBAL: LEGOBATMAN 0x00943e80
-f32 g_unk00943e80 = 0.005f;
+extern f32 g_unk00943e80;
 // GLOBAL: LEGOBATMAN 0x00943e84
-f32 g_unk00943e84 = -0.006f;
+extern f32 g_unk00943e84;
 // GLOBAL: LEGOBATMAN 0x009ccd98
 f32 g_unk009ccd98;
 
@@ -736,7 +736,7 @@ f32 g_unk009ccbd0;
 // GLOBAL: LEGOBATMAN 0x009ccc30
 i32 g_unk009ccc30;
 extern i32 g_unk009ccca0;
-i32 g_unk00943cd4 = 128;
+extern i32 g_unk00943cd4;
 extern i32 g_unk009ccce8;
 extern Unk004e59a0Ent *g_unk009ccd18;
 // GLOBAL: LEGOBATMAN 0x00943ce0
@@ -2147,7 +2147,7 @@ void FUN_004eb810(char *s) {
 // GLOBAL: LEGOBATMAN 0x009ccbe0
 f32 g_unk009ccbe0;
 // GLOBAL: LEGOBATMAN 0x00943cdc
-f32 g_unk00943cdc = 0.5f;
+extern f32 g_unk00943cdc;
 // GLOBAL: LEGOBATMAN 0x00943ce0
 // GLOBAL: LEGOBATMAN 0x00943cf0
 extern f32 g_unk00943cf0;
@@ -3127,7 +3127,7 @@ static i32 g_unk009ccd24 = 0;
 // GLOBAL: LEGOBATMAN 0x009ccc08
 static i32 g_unk009ccc08 = 0;
 // GLOBAL: LEGOBATMAN 0x00943e88
-f32 g_unk00943e88 = 0.125f;
+extern f32 g_unk00943e88;
 // GLOBAL: LEGOBATMAN 0x00943d3c
 extern char g_unk00943d3c[];
 // GLOBAL: LEGOBATMAN 0x00ab08f0
@@ -3393,10 +3393,7 @@ i32 FUN_004ee0a0(void) {
   return 2;
 }
 
-f32 g_unk00943d64 = 0.8f;
-f32 g_unk00943d68 = 1.2f;
-f32 g_unk00943d6c = 1.0f;
-f32 g_unk00943d70 = 0.0125f;
+extern f32 g_unk00943d64, g_unk00943d68, g_unk00943d6c, g_unk00943d70;
 extern i32 g_unk00ad6974;
 
 // FUNCTION: LEGOBATMAN 0x004eebe0
@@ -3640,8 +3637,7 @@ i32 FUN_004ef7a0(i32 a) {
   return 1;
 }
 
-f32 g_unk00943d34 = 0.02f;
-f32 g_unk00943d38 = 0.05f;
+extern f32 g_unk00943d34, g_unk00943d38;
 extern f32 g_unk009ccc28;
 
 // FUNCTION: LEGOBATMAN 0x004ef8e0
@@ -3706,10 +3702,7 @@ struct InteractiveDisplayManager {
 };
 extern i32 g_unk009ccd14;
 extern i32 g_unk009ccce8;
-i32 g_unk00943cc4 = -1;
-i32 g_unk00943cc8 = -1;
-i32 g_unk00943ccc = -1;
-i32 g_unk00943cd0 = -1;
+extern i32 g_unk00943ccc, g_unk00943cd0, g_unk00943cc4, g_unk00943cc8;
 extern i8 *GameCam;
 void FUN_004e6e80(char *p, i32 a);
 void FUN_004eebe0(void);
