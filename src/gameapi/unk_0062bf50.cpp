@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0062be60
@@ -793,28 +794,9 @@ struct Unk62c8e0Rgb {
   u8 b;
 };
 
-struct Unk62c8e0AddMsg {
-  char *text;
-  void *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u8 red;
-  u8 green;
-  u8 blue;
-  u8 alpha;
-  u32 flags;
-  u32 pad1c[12];
-  u8 b4c;
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-};
-
 void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      nuvec_s *target_position, f32 target_scale, u8 red,
                      u8 green, u8 blue, u32 flags, f32 duration);
-struct ADDGAMEMSG_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
 void FUN_005f25e0(void *msg);
 void FUN_005d4220(void *msg);
@@ -825,7 +807,7 @@ extern f32 g_unk00964bc8;
 extern i32 g_unk009c5828;
 extern char *g_unk00ab3960[];
 extern f32 g_unk00a96028;
-extern u8 g_unk00960c98[sizeof(Unk62c8e0AddMsg)];
+extern ADDGAMEMSG AddGameMsg_Default;
 extern Unk62c8e0Rgb g_unk00960694[];
 extern const f32 g_unk00851120;
 extern const f32 g_unk008510cc;
@@ -932,9 +914,9 @@ void FUN_0062c8e0(char *arg) {
     } else if (f & 2) {
       if (o->f1fc & 0x80) {
         if (o->f24c == 0 || o->f24c == 1) {
-          Unk62c8e0AddMsg msg = *(Unk62c8e0AddMsg *)g_unk00960c98;
+          ADDGAMEMSG msg = AddGameMsg_Default;
           msg.text = g_unk00a95800 ? g_unk00a95800 : txt_UNKNOWN;
-          msg.position = pos;
+          msg.position = (nuvec_s *)pos;
           msg.scale = g_unk008510cc;
           msg.flags = 0x87;
           msg.b4f = 4;
@@ -951,7 +933,7 @@ void FUN_0062c8e0(char *arg) {
                                  48.0 +
                              80.0) *
                    (o->fb6c / g_unk00964bc4));
-          AddGameMsg((ADDGAMEMSG_s *)&msg);
+          AddGameMsg(&msg);
         }
       }
     } else if (f & 0x10) {

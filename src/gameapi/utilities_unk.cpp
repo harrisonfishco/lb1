@@ -5,6 +5,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "gamelib/terrain_init.h"
+#include "gamemsg_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2027,40 +2028,18 @@ struct Unk5b1ec0Obj {
   char pad1311[0x1528 - 0x1311];
   f32 f1528;
 };
-struct Unk5b1ec0Msg {
-  char *text;
-  void *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u8 red, green, blue, alpha;
-  u32 flags;
-  f32 duration;
-  f32 delay;
-  u32 pad24;
-  void *p28;
-  u32 pad2c[2];
-  f32 f34;
-  void *end_fn;
-  u32 pad3c[4];
-  i8 player;
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-};
 
 // GLOBAL: LEGOBATMAN 0x00960c98
-extern Unk5b1ec0Msg AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
-struct ADDGAMEMSG_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x005b1ec0
 void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
                      f32 scale, f32 dz) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  Unk5b1ec0Msg msg = AddGameMsg_Default;
+  ADDGAMEMSG msg = AddGameMsg_Default;
   Unk5b1ec0Area *area = (Unk5b1ec0Area *)world->area;
   f32 factor = area ? area->fb8 : 1.0f;
   f32 size = (factor + factor) * scale;
@@ -2100,7 +2079,7 @@ void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
   }
   pos.y += dz;
   msg = AddGameMsg_Default;
-  msg.f34 = 0.0f;
+  msg.c8 = 0.0f;
   msg.scale = size;
   msg.position = &pos;
   msg.green = g;
@@ -2111,7 +2090,7 @@ void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
   msg.b4f = flag;
   msg.text = text;
   msg.flags = 0x1087;
-  AddGameMsg((ADDGAMEMSG_s *)&msg);
+  AddGameMsg(&msg);
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca578

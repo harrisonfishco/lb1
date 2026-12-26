@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamemsg_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -1503,27 +1504,7 @@ struct Unk433b50Obj {
   f32 f1bc;
 };
 
-struct Unk433970Msg {
-  char *text;
-  NUVEC *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u8 red;
-  u8 green;
-  u8 blue;
-  u8 alpha;
-  u32 flags;
-  u32 pad1c[(0x34 - 0x1c) / 4];
-  f32 f34;
-  u32 pad38[(0x4c - 0x38) / 4];
-  i8 player;
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-};
-extern Unk433970Msg AddGameMsg_Default;
-struct ADDGAMEMSG_s;
+extern ADDGAMEMSG AddGameMsg_Default;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 extern f32 g_unk00a96078;
 // GLOBAL: LEGOBATMAN 0x0085231c
@@ -1549,7 +1530,7 @@ void FUN_00433970(Unk433b50Obj *obj, NUVEC *position) {
       v.y = (v.y + (w.y + (f64)0.05f)) * 0.5;
     }
     v.y -= (f64)0.085f;
-    Unk433970Msg msg = AddGameMsg_Default;
+    ADDGAMEMSG msg = AddGameMsg_Default;
     msg.position = &v;
     msg.b4e = 2;
     msg.red = 0xc8;
@@ -1559,10 +1540,10 @@ void FUN_00433970(Unk433b50Obj *obj, NUVEC *position) {
         (u8)((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0f * obj->f1bc);
     msg.b4f = 4;
     msg.text = g_unk0085231c;
-    msg.f34 = 0.0f;
+    msg.c8 = 0.0f;
     msg.flags = 0x1087;
     msg.scale = g_unk00851120;
-    AddGameMsg((ADDGAMEMSG_s *)&msg);
+    AddGameMsg(&msg);
   }
 }
 

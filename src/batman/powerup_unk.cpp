@@ -2,6 +2,7 @@
 
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -46,28 +47,9 @@ void FUN_0048b7b0(char *world, nuvec_s *pos) {
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 
 extern WORLDINFO_s *WORLD;
-struct Unk48b910Msg {
-  char *text;
-  void *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u32 pad14;
-  u32 w18;
-  f32 delay;
-  u32 pad20;
-  i16 pad24;
-  i16 icon;
-  void *p2c;
-  u32 pad2c[4];
-  void (*tick)(void *);
-  u32 pad40[2];
-  void (*end)(void *);
-  u8 b4c, b4d, b4e, b4f;
-};
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
-extern Unk48b910Msg AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 // The game message callbacks (gameapi/carrying_unk.cpp).
 struct Unk00647b60Obj;
 void FUN_00647b60(Unk00647b60Obj *o);
@@ -78,7 +60,6 @@ void FUN_00647dd0(Unk00647dd0Msg *message);
 extern f32 g_unk00943814, STATSPOSY;
 extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_004dbdd0(i32 index);
-struct ADDGAMEMSG_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
 // from saga-pc legogame/gizmopickup.cpp
@@ -103,20 +84,20 @@ static void FUN_0048b870(void *message) {
 // FUNCTION: LEGOBATMAN 0x0048b910
 static void FUN_0048b910(i32 flag) {
   nuvec_s v;
-  Unk48b910Msg msg;
+  ADDGAMEMSG msg;
   v.x = flag ? g_unk00943814 : -g_unk00943814;
   v.y = FUN_004dbdd0(flag) + STATSPOSY;
   WORLDINFO_s *w = WORLD;
   msg = AddGameMsg_Default;
   v.z = 1.0f;
   *(i16 *)((char *)&msg + 0x26) = 0x23;
-  msg.p2c = (void *)&w->lev_objs[0x23].special;
+  msg.special = (nuhspecial_s *)&w->lev_objs[0x23].special;
   msg.scale = 0.6f;
   msg.target_scale = 0.0f;
-  msg.delay = 0.3f;
+  msg.duration = 0.3f;
   msg.position = &v;
-  msg.w18 = 0x20;
-  AddGameMsg((ADDGAMEMSG_s *)&msg);
+  msg.flags = 0x20;
+  AddGameMsg(&msg);
 }
 
 int FindGameMsgs(int type, int unused, int clear, int player,
@@ -147,7 +128,7 @@ static void FUN_0048b9d0(void *);
 // FUNCTION: LEGOBATMAN 0x0048ba20
 void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32 flags) {
   nuvec_s target;
-  Unk48b910Msg msg;
+  ADDGAMEMSG msg;
   u16 panel_rotation;
   if (object == 0 ||
       (*(i8 *)(object + 0x24c) != 0 && *(i8 *)(object + 0x24c) != 1)) {
@@ -163,19 +144,19 @@ void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32 flags) {
     }
     msg = AddGameMsg_Default;
     *(i16 *)((char *)&msg + 0x26) = 0xb2;
-    msg.p2c = (void *)&WORLD->lev_objs[0xb2].special;
+    msg.special = (nuhspecial_s *)&WORLD->lev_objs[0xb2].special;
     msg.scale = AreaPickupScale;
     msg.target_scale = g_unk009437d4;
     msg.position = position;
-    msg.delay = 1.0f;
-    msg.target = &target;
+    msg.duration = 1.0f;
+    msg.target_position = &target;
     *(void **)((char *)&msg + 0x3c) = (void *)FUN_0048b870;
     *(void **)((char *)&msg + 0x48) = (void *)FUN_0048b9d0;
     *(u8 *)((char *)&msg + 0x4d) = 1;
-    msg.w18 = 0x2112d;
+    msg.flags = 0x2112d;
     *(u8 *)((char *)&msg + 0x4c) = *(u8 *)(object + 0x24c);
     *(u8 *)((char *)&msg + 0x4e) = 7;
-    char *queued = (char *)AddGameMsg((ADDGAMEMSG_s *)&msg);
+    char *queued = (char *)AddGameMsg(&msg);
     if (queued != 0) {
       *(u16 *)(queued + 0xe2) = panel_rotation;
       g_unk009c8f2c[*(i8 *)(object + 0x24c)] = panel_rotation;
@@ -244,24 +225,24 @@ void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
   AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0xc, (nuvec_s *)(pickup + 8));
   if (WORLD->lev_objs[0xb1].active != 0) {
     nuvec_s target;
-    Unk48b910Msg msg;
+    ADDGAMEMSG msg;
     char *queued;
     target.x = g_unk0096681c;
     target.y = g_unk00966820 + g_unk00966830;
     target.z = 1.0f;
     msg = AddGameMsg_Default;
-    msg.position = pickup + 8;
-    msg.target = &target;
+    msg.position = (nuvec_s *)(pickup + 8);
+    msg.target_position = &target;
     msg.scale = AreaPickupScale;
     msg.target_scale = g_unk0096682c;
-    msg.w18 = 0x2112d;
-    msg.delay = 1.0f;
+    msg.flags = 0x2112d;
+    msg.duration = 1.0f;
     msg.icon = 0xb1;
-    msg.p2c = (void *)&WORLD->lev_objs[0xb1].special;
-    msg.tick = MiniKit_Tick;
-    msg.end = MiniKit_End;
-    msg.b4d = 1;
-    queued = (char *)AddGameMsg((ADDGAMEMSG_s *)&msg);
+    msg.special = (nuhspecial_s *)&WORLD->lev_objs[0xb1].special;
+    msg.tick_fn = (void (*)(GAMEMESSAGE_s *))MiniKit_Tick;
+    msg.end_fn = (void (*)(GAMEMESSAGE_s *))MiniKit_End;
+    msg.allow_temp = 1;
+    queued = (char *)AddGameMsg(&msg);
     if (queued != 0) {
       *(u8 *)(queued + 0x102) = 6;
     }
@@ -459,27 +440,6 @@ static void FUN_0048c8e0(void *message) {
   GameCam_Judder((GAMECAMERA_s *)GameCam, -0.2f, 0, 0);
 }
 
-struct CoinMsg {
-  char *text;
-  void *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u8 red, green, blue, alpha;
-  u32 flags;
-  f32 duration;
-  u32 pad20;
-  i16 pad24;
-  i16 icon;
-  void *special;
-  u32 score;
-  u32 pad30[4];
-  void *update_fn;
-  u32 pad44;
-  void *end_fn;
-  u8 player_index;
-  u8 b4d, b4e, b4f;
-};
 struct CoinPickupType {
   i16 first_model_id;
   u16 score;
@@ -530,7 +490,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
   i32 multiplier;
   nuvec_s target;
   f32 target_scale;
-  CoinMsg message;
+  ADDGAMEMSG message;
   if (object != 0) {
     player_index = ((CoinObjView *)object)->player_index;
   } else {
@@ -587,10 +547,10 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
     return;
   }
   multiplier = 0;
-  message = *(CoinMsg *)&AddGameMsg_Default;
+  message = AddGameMsg_Default;
   message.icon = (i16)model_id;
   message.special = &world->lev_objs[message.icon].special;
-  message.player_index = (i8)player_index;
+  message.player = (i8)player_index;
   message.score = g_unk0093e358[type_index].score;
   if (object != 0 && ((CoinObjView *)object)->packet != 0) {
     i32 req = 0;
@@ -620,21 +580,22 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
     }
   }
   if (main_total) {
-    message.update_fn = (void *)GameMsg_DrawAdjustNewPos_CoinToTotal;
+    message.update_fn =
+        (void (*)(GAMEMESSAGE_s *))GameMsg_DrawAdjustNewPos_CoinToTotal;
   }
   message.scale = g_unk009437fc * AreaPickupScale;
   message.position = position;
-  message.target = &target;
+  message.target_position = &target;
   message.target_scale = target_scale;
   message.flags = 0x2012d;
   message.duration = g_unk009652c8;
-  message.end_fn = (void *)EndScoreMessage;
-  AddGameMsg((ADDGAMEMSG_s *)&message);
+  message.end_fn = (void (*)(GAMEMESSAGE_s *))EndScoreMessage;
+  AddGameMsg(&message);
   if (multiplier > 0) {
     char text[8];
     nuvec_s tp;
     NuSPrintf(text, "x%i", multiplier);
-    message = *(CoinMsg *)&AddGameMsg_Default;
+    message = AddGameMsg_Default;
     message.scale = 1.5f;
     tp.x = ((nuvec_s *)position)->x;
     tp.y = (f32)(((nuvec_s *)position)->y + 0.1f);
@@ -642,7 +603,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
     message.duration = 0.25f;
     message.text = text;
     message.position = position;
-    message.target = &tp;
+    message.target_position = &tp;
     message.flags = 0x8057;
     if (type_index == 3) {
       message.red = 0xff;
@@ -661,7 +622,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
       message.green = 0xdf;
       message.blue = 0xdf;
     }
-    AddGameMsg((ADDGAMEMSG_s *)&message);
+    AddGameMsg(&message);
   }
 }
 
@@ -673,7 +634,7 @@ void FUN_0048c970(nuvec_s *pos) {
   i32 i = *(i32 *)((char *)WORLD + 0x124);
   if (i == -1 || !(g_unk009c59cc[i * 12 + 0x77df] & 1)) {
     nuvec_s v;
-    Unk48b910Msg msg;
+    ADDGAMEMSG msg;
     v.x = g_unk0094381c;
     v.y = g_unk00943820;
     v.z = 1.0f;
@@ -684,12 +645,12 @@ void FUN_0048c970(nuvec_s *pos) {
     msg.target_scale = g_unk00943818;
     *(f32 *)((char *)&msg + 0x1c) = 1.0f;
     msg.position = pos;
-    msg.target = &v;
+    msg.target_position = &v;
     *(u32 *)((char *)&msg + 0x3c) = (u32)FUN_00647b60;
     *(void **)((char *)&msg + 0x48) = (void *)FUN_0048c8e0;
     *(u8 *)((char *)&msg + 0x4d) = 1;
     *(u32 *)((char *)&msg + 0x18) = 0x2112d;
-    AddGameMsg((ADDGAMEMSG_s *)&msg);
+    AddGameMsg(&msg);
     g_unk009cca80 = g_unk00851120;
     if (*(i32 *)((char *)WORLD + 0x124) != -1)
       g_unkaca420 = 1;
@@ -726,7 +687,7 @@ struct CoinPartViewImpact {
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048cae0
 void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
-  Unk48b910Msg msg;
+  ADDGAMEMSG msg;
   nuvec_s target;
   i32 area_id;
   if (WORLD->lev_objs[0xad].active == 0) {
@@ -738,18 +699,18 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   area_id = *(i32 *)((char *)WORLD + 0x124);
   msg = AddGameMsg_Default;
   msg.position = position;
-  msg.target = &target;
+  msg.target_position = &target;
   msg.scale = AreaPickupScale;
   msg.target_scale = g_unk0096682c;
-  msg.w18 = 0x2112d;
-  msg.delay = 1.0f;
+  msg.flags = 0x2112d;
+  msg.duration = 1.0f;
   *(i16 *)((char *)&msg + 0x26) = 0xad;
-  msg.p2c = (void *)&WORLD->lev_objs[0xad].special;
+  msg.special = (nuhspecial_s *)&WORLD->lev_objs[0xad].special;
   *(u32 *)((char *)&msg + 0x3c) = (u32)FUN_00647b60;
   *(u32 *)((char *)&msg + 0x44) = (u32)FUN_00647c10;
   *(u32 *)((char *)&msg + 0x48) = (u32)FUN_00647dd0;
   *(u8 *)((char *)&msg + 0x4d) = 1;
-  char *queued = (char *)AddGameMsg((ADDGAMEMSG_s *)&msg);
+  char *queued = (char *)AddGameMsg(&msg);
   if (queued != 0) {
     *(u8 *)(queued + 0x102) = 5;
     *(u16 *)(queued + 0xe2) = RotDiff(*(u16 *)(GameCam + 0x1fc), rotation);
@@ -1694,7 +1655,7 @@ void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
   nuvec_s target;
   f32 target_scale;
   Unk0093e348 *pickup;
-  Unk48b910Msg message;
+  ADDGAMEMSG message;
   if (coins == 0) {
     return;
   }
@@ -1763,23 +1724,24 @@ void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
       message.scale = AreaPickupScale;
       message.target_scale = target_scale;
       message.position = position;
-      message.target = &target;
+      message.target_position = &target;
       *(i16 *)((char *)&message + 0x26) = model;
-      message.p2c =
-          (void *)&world->lev_objs[*(i16 *)((char *)&message + 0x26)].special;
+      message.special =
+          (nuhspecial_s *)&world->lev_objs[*(i16 *)((char *)&message + 0x26)]
+              .special;
       *(u8 *)((char *)&message + 0x4c) = player;
       *(u32 *)((char *)&message + 0x2c) = pickup->score;
       *(void **)((char *)&message + 0x48) = (void *)EndScoreMessage;
       *(u8 *)((char *)&message + 0x4d) = 1;
       *(f32 *)((char *)&message + 0x20) = g_unk00acd9a0[player];
-      message.w18 = 0x12d;
-      message.delay = g_unk009652c8;
+      message.flags = 0x12d;
+      message.duration = g_unk009652c8;
       if (main_total) {
         *(u8 *)((char *)&message + 0x4e) = 1;
         *(void **)((char *)&message + 0x40) =
             (void *)GameMsg_DrawAdjustNewPos_CoinToTotal;
       }
-      AddGameMsg((ADDGAMEMSG_s *)&message);
+      AddGameMsg(&message);
       g_unk00acd9a0[player] =
           (f32)(g_unk00acd9a0[player] + 0.10000000149011612);
     }

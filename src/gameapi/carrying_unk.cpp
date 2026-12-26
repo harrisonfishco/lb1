@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nutrig.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gizmoblowup_unk.h"
 #include <string.h>
@@ -193,33 +194,17 @@ void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf,
   }
 }
 
-struct PulseMsg_s {
-  char *text;     // 0x00
-  void *position; // 0x04
-  u32 pad8;
-  f32 scale; // 0x0c
-  u32 pad10;
-  u8 r, g, b; // 0x14
-  u8 alpha;   // 0x17
-  u32 flags;  // 0x18
-  u32 pad1c[12];
-  u16 w4c;
-  u8 b4e;
-  u8 b4f;
-};
-
-extern PulseMsg_s AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a95800;
-struct ADDGAMEMSG_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00645550
 void *AddPulseGameMsg(void *position, f32 intensity) {
-  PulseMsg_s msg;
+  ADDGAMEMSG msg;
   msg = AddGameMsg_Default;
   msg.scale = 2.5f;
   msg.text = g_unk00a95800;
-  msg.position = position;
+  msg.position = (nuvec_s *)position;
   msg.flags = 0x87;
   msg.b4f = 4;
   msg.alpha =
@@ -229,7 +214,7 @@ void *AddPulseGameMsg(void *position, f32 intensity) {
                                    48.0 +
                                80.0) *
                 intensity);
-  return AddGameMsg((ADDGAMEMSG_s *)&msg);
+  return AddGameMsg(&msg);
 }
 
 struct Unk645660Item {
