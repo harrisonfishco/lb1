@@ -909,7 +909,7 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp);
 struct Unk5f8e80View;
-i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 void InitSurfaceInfo(GameObject_s *game_object);
 extern nuvec_s v000;
 
@@ -949,7 +949,7 @@ void RoofTops_B_Update(WORLDINFO_s *) {
         ((GameObject_s *)g_unk507d70_boss)->last_safe_position;
     ((GameObject_s *)g_unk507d70_boss)->velocity = v000;
     InitSurfaceInfo((GameObject_s *)g_unk507d70_boss);
-    SetObjOnSurface((Unk5f8e80View *)g_unk507d70_boss, 0);
+    SetObjOnSurface((GameObject_s *)g_unk507d70_boss, 0);
     ((GameObject_s *)g_unk507d70_boss)->area_mask = 0;
   }
 }
@@ -1068,7 +1068,7 @@ extern "C" void FUN_005093e0(PART_s *part);
 static void FUN_00509620(PART_s *part);
 extern i32 PartDraw_Flickerer(PART_s *part);
 
-void PartKill_ThermalDetonator(u8 *obj, i32 arg);
+void PartKill_ThermalDetonator(PART_s *obj, i32 arg);
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
 void SetFlicker(GameObject_s *object, float duration);
 // GLOBAL: LEGOBATMAN 0x008510bc
@@ -1077,7 +1077,7 @@ extern f32 g_unk008510bc;
 // FUNCTION: LEGOBATMAN 0x00509620
 static void FUN_00509620(PART_s *part) {
   if (part->force_player_mask == 0) {
-    PartKill_ThermalDetonator((u8 *)part, 0);
+    PartKill_ThermalDetonator((PART_s *)part, 0);
     if (g_unk009cec98 == 2) {
       PlayerTakeHit(g_unk009cec9c, 0);
       SetFlicker(g_unk009cec9c, g_unk008510bc);
@@ -4568,7 +4568,7 @@ extern u8 g_unk00945d00[]; // ShopComputer keyword table
 void Unk_00514330(void) {}
 
 extern i32 *GetUnk009ccca8Ptr(void);
-extern char *GetUnk009ccc48Ptr();
+extern i32 *GetUnk009ccc48Ptr(void);
 
 extern f32 g_unk00945d60;
 extern f32 g_unk00945d64;
@@ -4620,7 +4620,7 @@ i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
 // FUNCTION: LEGOBATMAN 0x00515540
 void ShopComputer::FUN_00515540() {
   i32 a = (i32)GetUnk009ccca8Ptr();
-  char *s = GetUnk009ccc48Ptr();
+  char *s = (char *)GetUnk009ccc48Ptr();
   if (s && NuStrLen(s)) {
     FUN_00515200(a, s, 0);
     return;

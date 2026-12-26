@@ -88,7 +88,7 @@ struct SHADOWMTL_s {
 // GLOBAL: LEGOBATMAN 0x00acd7f4
 extern SHADOWMTL_s *CharShadowMtl;
 
-SHADOWMTL_s *NuMtlCreate3D(i32 count);
+numtl_s *NuMtlCreate3D(i32 count);
 u16 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 void NuMtlUpdate(numtl_s *mtl);
 
@@ -995,7 +995,7 @@ void Unk_InlineUser_0062d010(f32 *v, f32 a) { Unk_0062d010(v, a, a, a, a); }
 // FUNCTION: LEGOBATMAN 0x0062d030
 void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   buffer->addr = (buffer->addr + 3) & ~3;
-  CharShadowMtl = NuMtlCreate3D(1);
+  CharShadowMtl = (SHADOWMTL_s *)NuMtlCreate3D(1);
   CharShadowMtl->f54 = 1.0f;
   CharShadowMtl->f58 = 1.0f;
   CharShadowMtl->f5c = 1.0f;
@@ -1204,7 +1204,7 @@ extern i32 g_unk009604ec, g_unk009604f0, g_unk009604f4;
 
 struct Unk42e480;
 f32 FUN_0042e480(Unk42e480 *o);
-void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
+void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 
 // FUNCTION: LEGOBATMAN 0x0062d440
 void FUN_0062d440(void) {
@@ -1247,7 +1247,7 @@ void FUN_0062d440(void) {
       position.x = object->position.x;
       position.y = object->floor_height + 0.005f;
       position.z = object->position.z;
-      FUN_007328a0(&position.x, radius * 1.5,
+      FUN_007328a0((nuvec_s *)&position.x, radius * 1.5,
                    (i32)(object->floor_shadow_opacity * alpha),
                    object->floor_x_rotation, 0, object->floor_z_rotation);
     } else {
@@ -1266,8 +1266,9 @@ void FUN_0062d440(void) {
             position.x = slot->position.x;
             position.y = slot->position.y + 0.005f;
             position.z = slot->position.z;
-            FUN_007328a0(&position.x, radius, (i32)(slot->opacity * alpha),
-                         slot->x_rotation, 0, slot->z_rotation);
+            FUN_007328a0((nuvec_s *)&position.x, radius,
+                         (i32)(slot->opacity * alpha), slot->x_rotation, 0,
+                         slot->z_rotation);
           }
         }
         count++;

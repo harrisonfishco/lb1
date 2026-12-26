@@ -245,7 +245,7 @@ i32 qrand(void);
 void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
 void FUN_004b5f50(WORLDINFO_s *world, Zap4e0Obj *obj, nuvec_s *a, nuvec_s *b,
                   f32 dist);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
@@ -394,7 +394,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
     anim = 0x3c;
   } else {
     void **table;
-    if (obj->b24d == 0 || ObjLandReady((char *)obj) == 0) {
+    if (obj->b24d == 0 || ObjLandReady((GameObject_s *)obj) == 0) {
       return;
     }
     table = obj->model->table;
@@ -790,7 +790,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   if ((obj->ch->game->f150 & 1) == 0) {
     return;
   }
-  if (ObjLandReady((char *)obj) == 0) {
+  if (ObjLandReady((GameObject_s *)obj) == 0) {
     return;
   }
   if (obj->model->table[0x117] == 0) {
@@ -799,7 +799,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   if (obj->b24d == 0) {
     return;
   }
-  if (ObjLandReady((char *)obj) == 0) {
+  if (ObjLandReady((GameObject_s *)obj) == 0) {
     return;
   }
   temp = 0.36f;

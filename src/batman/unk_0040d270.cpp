@@ -1083,7 +1083,8 @@ struct Obj0040f450 {
 };
 
 // FUNCTION: LEGOBATMAN 0x0040f450
-void FUN_0040f450(Obj0040f450 *o) {
+void FUN_0040f450(GameObject_s *o_) {
+  Obj0040f450 *o = (Obj0040f450 *)o_;
   if (o->fb8c != 0) {
     memset(o->fb94, 0, 0x630);
   }
@@ -1363,7 +1364,7 @@ i32 Unk_0040f840(char *obj);
 void Unk_0040f480(WORLDINFO_s *w, char *obj);
 void FUN_0040e830(char *obj);
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 i32 FUN_0073c990(f32 v);
@@ -1590,7 +1591,7 @@ void FUN_0040fc20(GameObject_s *o_) {
              *(u8 *)(OB(char *, 0x1148) + 0x189) == 0 && OB(u8, 0x15c1) > 0 &&
              (OB(u32, 0x1310) & 0x20) && OB(u8, 0x254) != 0 &&
              OB(f32, 0x10f8) > 0.0f && OB(f32, 0x1270) >= 0.25f &&
-             OB(u8, 0x24d) != 0 && ObjLandReady(o) &&
+             OB(u8, 0x24d) != 0 && ObjLandReady((GameObject_s *)o) &&
              (OB(f32, 0x1270) - FRAMETIME) < 0.25 && Unk_0040f840(o)) {
     OB(u32, 0x130c) |= 0x1000000;
   }

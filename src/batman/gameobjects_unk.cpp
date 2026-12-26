@@ -537,8 +537,8 @@ struct Unk486120View;
 struct Obj0040f450;
 struct Unk0062bf20;
 void Unk0062bf20_Init(Unk0062bf20 *p);
-void FUN_00486120(Unk486120View *p);
-void FUN_0040f450(Obj0040f450 *o);
+void FUN_00486120(GameObject_s *p);
+void FUN_0040f450(GameObject_s *o);
 void FUN_0041e4f0(char *obj);
 void FUN_004c6fa0(char *obj, i32 a);
 void ReleaseBuildIt(struct GameObject_s *player, i32 blend);
@@ -639,13 +639,13 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
     void *los = source->los_info;
     source->los_info = destination->los_info;
     destination->los_info = los;
-    FUN_00486120((Unk486120View *)source);
-    FUN_00486120((Unk486120View *)destination);
+    FUN_00486120((GameObject_s *)source);
+    FUN_00486120((GameObject_s *)destination);
     void *link = source->pb94;
     source->pb94 = destination->pb94;
     destination->pb94 = link;
-    FUN_0040f450((Obj0040f450 *)source);
-    FUN_0040f450((Obj0040f450 *)destination);
+    FUN_0040f450((GameObject_s *)source);
+    FUN_0040f450((GameObject_s *)destination);
     mask = takeover != 0 ? 0x146fd : 0x46f8;
     Tag_SwapFlags((u32 *)&source->flags1f8, (u32 *)&destination->flags1f8,
                   mask);
@@ -1335,7 +1335,7 @@ i32 RotDiff(u16 current, u16 target);
 i32 FUN_00631c30(Unk631c30Obj *o);
 i32 TagHasEntry(TagObj *obj);
 i32 Unk_0065c4c0(char *obj);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 TurnOnCraneDirtyHack();
 i32 CraneDirtyHackCheck(FLIGHTOBJ *obj, FLIGHTOBJ *other);
 i32 Grabber_IsActiveGrabber(GameObject_s *object);
@@ -1468,7 +1468,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
   }
   i32 special;
   if (Unk_0065c4c0((char *)object) != 0 && object->f127c > 0.0f &&
-      ObjLandReady((char *)object) != 0) {
+      ObjLandReady((GameObject_s *)object) != 0) {
     special = 1;
   } else {
     special = object->context == 0x4b;

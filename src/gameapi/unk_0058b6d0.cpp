@@ -1914,7 +1914,8 @@ static inline void RtlVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
 // from saga-pc gameapi/rtl.cpp (rtlLoadSet)
 // FUNCTION: LEGOBATMAN 0x0058bd60
-void *rtlLoadSet(const char *path, u32 *buffer, void *buffer_end) {
+void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
+  u32 *buffer = (u32 *)buffer_;
   RTL_SET *set;
   i32 i;
   *buffer = (*buffer + 3) & ~3u;

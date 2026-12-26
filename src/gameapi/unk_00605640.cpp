@@ -1481,7 +1481,7 @@ i32 FUN_005f1580(Src005f1580 *src, Dst005f1580 *dst);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void SuperCarry_Start(GameObject_s *obj, void *blowup, i32 immediate);
 i32 FUN_005cfdc0(char *obj);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 __int64 PlayerItems_GetField64(char *p);
 i32 IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
@@ -1746,7 +1746,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     return;
   }
   if ((WHIP(object)->flags & 0x80) && WHIP(object)->ground_flags != 0 &&
-      ObjLandReady((char *)object)) {
+      ObjLandReady((GameObject_s *)object)) {
     nuvec_s dir;
     i32 kind = -1;
     i32 anim = g_unk009619f0;

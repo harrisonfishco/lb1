@@ -61,7 +61,8 @@ struct Unk418efVec {
 };
 #define U418_RAW(T, p, off) (*(T *)((u8 *)(p) + (off)))
 
-u8 *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 f32 NuVecMagVU0(nuvec_s *v);
 void *Unk_00606ea0(void *obj, void *out);
 i32 Unk_005ade70(void *obj, Unk418efVec *out);
@@ -109,7 +110,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
              U418_RAW(f32, U418_RAW(u8 *, obj, 0x54), 0x34)) *
             U418_RAW(f32, U418_RAW(u8 *, obj, 0x54), 0x3c) * 0.5);
   k = 0.0f;
-  world = WorldInfo_CurrentlyActive();
+  world = (u8 *)WorldInfo_CurrentlyActive();
   if ((U418_RAW(u8, obj, 0x257) != 0 || U418_RAW(i8, obj, 0x9db) == 0x2b) &&
       !(U418_RAW(u32, U418_RAW(u8 *, g_unk00960894, 0x12c), 0x64) & 0x40000)) {
     if (U418_RAW(u8, obj, 0x257) != 0) {

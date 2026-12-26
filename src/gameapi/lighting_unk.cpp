@@ -804,7 +804,7 @@ extern "C" f32 FUN_00716f20(f32 x);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 struct nucamera_s;
 nucamera_s *NuCameraGetAxes(void);
-nuvec_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetAxes2(void);
 void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void Unk_007149e0(Unk63f0f0Block *src);
 

@@ -495,7 +495,7 @@ struct GRAPPLEMTL_s {
 // GLOBAL: LEGOBATMAN 0x00a984c0
 extern GRAPPLEMTL_s *GrappleMtls[4];
 
-GRAPPLEMTL_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(GRAPPLEMTL_s *mtl);
 i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
@@ -904,7 +904,7 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
   if (GrappleMtls[0] != 0)
     GrappleMtls[0]->head = 0x04040404;
   for (i32 i = 0; i < 4; i++) {
-    GRAPPLEMTL_s *mtl = NuMtlCreate(1);
+    GRAPPLEMTL_s *mtl = (GRAPPLEMTL_s *)NuMtlCreate(1);
     if (mtl != 0) {
       mtl->f70 = 1.0f;
       mtl->filter_mode = 1;
@@ -2584,7 +2584,7 @@ void PlayGruntSfx(GameObject_s *object);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 extern "C" float NuAnimEndFrame(void *animation_data);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void SetWeaponIn(GameObject_s *object);
 void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
                    f32 a6);
@@ -3100,7 +3100,7 @@ void Grapple_MoveObject(GrappleMoveObj *obj) {
     return;
   if (!(obj->flags1fc & 0x80) && obj->ai_action != 1)
     return;
-  if (ObjLandReady((char *)obj) || (obj->flags1310 & 0x800000) ||
+  if (ObjLandReady((GameObject_s *)obj) || (obj->flags1310 & 0x800000) ||
       (g_unk0096049c != -1 && obj->context == g_unk0096049c) ||
       (g_unk00960478 != -1 && obj->context == g_unk00960478 &&
        g_unk00961978 != -1 && obj->animation == g_unk00961978 &&

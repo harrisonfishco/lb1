@@ -1069,7 +1069,7 @@ struct MSGMTL_s {
   u32 b16 : 2;
   u32 b18 : 1;
 };
-MSGMTL_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(struct numtl_s *mtl);
 extern MSGMTL_s *MessageMtl;
 extern i32 MessageMtlInit;
@@ -1245,7 +1245,7 @@ i32 FindNearestBreak(u8 *text, i32 index) {
 
 // FUNCTION: LEGOBATMAN 0x006c3500
 void MessageBoxInitMtl(void) {
-  MessageMtl = NuMtlCreate(1);
+  MessageMtl = (MSGMTL_s *)NuMtlCreate(1);
   MessageMtl->b14 = 3;
   MessageMtl->b4 = 1;
   MessageMtl->b16 = 2;

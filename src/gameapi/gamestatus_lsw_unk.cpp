@@ -2316,7 +2316,7 @@ extern StatusLevel64 *g_unk00aca8c0;
 // GLOBAL: LEGOBATMAN 0x00acb6e0
 extern StatusLevel64 *g_unk00acb6e0;
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
-StatusLevel64 *Area_FindNextPlayLevel(i32 level);
+LEVELDATA_s *Area_FindNextPlayLevel(i32 level);
 void NeedScreenGrab(i32 needed);
 void FUN_005a57d0(void);
 void InitChallenge(i32 area);
@@ -2335,8 +2335,8 @@ void FUN_00650410(i32 choice) {
   i16 next = g_unk00ad19d2;
   if (choice == 0 && ((g_unk00ad1964 & 0x100) != 0 || g_unk00ad195a != 0 ||
                       g_unk00ad195b != 0)) {
-    g_unk00aca89c_level =
-        Area_FindNextPlayLevel(g_unk00aca554[g_unk00ad18c8->index].level);
+    g_unk00aca89c_level = (StatusLevel64 *)Area_FindNextPlayLevel(
+        g_unk00aca554[g_unk00ad18c8->index].level);
     g_unk00ab089c = 0xffffffbf;
     g_unk00aca570 = 1;
     FADETYPE fade;

@@ -489,7 +489,7 @@ void *NuGHGRead(char *name, u32 *p, void *end);
 void NuGCutSceneFixUp(void *asset, void *gscene, void *extra_scene, i32 page);
 void *FUN_006ceef0(void *asset, int a, int b, const char *name, u32 *p, int c,
                    int d);
-void *rtlLoadSet(const char *name, u32 *p, void *end);
+void *rtlLoadSet(const char *name, variptr_u *p, void *end);
 void *edrtlBurnoutLoad(const char *name, u32 *p, void *end);
 
 struct ShModel {
@@ -697,8 +697,8 @@ static void LoadPermData(u32 *p, i32 end) {
       } else {
         g_unk009cd0b8 = 4;
         g_unk009ccefc =
-            rtlLoadSet("levels\\ttbatident\\ttbatident\\ttbatident.rtl", p,
-                       AsPtr_004f5440(end));
+            rtlLoadSet("levels\\ttbatident\\ttbatident\\ttbatident.rtl",
+                       (variptr_u *)p, AsPtr_004f5440(end));
         g_unk009ccf00 =
             edrtlBurnoutLoad("levels\\ttbatident\\ttbatident\\ttbatident.bur",
                              p, AsPtr_004f5440(end));

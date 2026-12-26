@@ -93,7 +93,9 @@ struct TRAFFICSCENE_s {
   void **instance_animation_data; // 0x54
 };
 
-TRAFFICINSTANIM_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+struct nuinstanim_s;
+struct nuhspecial_s;
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
@@ -113,7 +115,8 @@ void Traffic_animobj(NUFPAR *parser) {
   if (NuSpecialFind(parse_worldinfo->current_gscn, &special, parser->word_buf,
                     1) == 0)
     return;
-  TRAFFICINSTANIM_s *instance_animation = NuSpecialGetInstAnim(&special);
+  TRAFFICINSTANIM_s *instance_animation =
+      (TRAFFICINSTANIM_s *)NuSpecialGetInstAnim(&special);
   if (!(instance_animation == 0 ||
         parse_trafficanimsys->animation_count >= 64)) {
     TRAFFICANIM_s *animation =

@@ -400,18 +400,18 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
 i16 FindPlatInst(i32 ix);
 extern "C" i32 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
-i32 GameAnimSet_GetAveragePos(GAMEANIMOBJ *set, nuvec_s *out, i32 a, i32 b,
+i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *out, i32 a, i32 b,
                               i32 c);
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
-void GameAnimSet_GetCentreAndRadius(GAMEANIMOBJ *set, nuvec_s *pos, f32 *radius,
-                                    i32 a, i32 b, i32 c, i32 d);
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *pos,
+                                   f32 *radius, f32 *a, i32 b, i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x005b7350
 static void GizObstacle_Unk005b7350(GIZOBSTACLE *obstacle, i32 mode) {
   obstacle->v28 = obstacle->position;
   obstacle->f6c = 1.0f;
-  GameAnimSet_GetCentreAndRadius(obstacle->parts, &obstacle->v28,
-                                 &obstacle->f6c, 0, mode, 1, 1);
+  GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)obstacle->parts,
+                                 &obstacle->v28, &obstacle->f6c, 0, mode, 1, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b7390
@@ -443,12 +443,13 @@ static void GizObstacle_ResetUnk005b7390(GIZOBSTACLE *obstacle,
           ? (i16)NuPortalWhichRoom(world->scn140, &obstacle->position)
           : -1;
   if (obstacle->flags90 & 2)
-    GameAnimSet_GetAveragePos(obstacle->parts, &obstacle->position2, 0, 1, 1);
+    GameAnimSet_GetAveragePos((GAMEANIMSET_s *)obstacle->parts,
+                              &obstacle->position2, 0, 1, 1);
   GameAnimSet_EvaluateState((GAMEANIMSET_s *)obstacle->parts);
   obstacle->v28 = obstacle->position;
   obstacle->f6c = 1.0f;
-  GameAnimSet_GetCentreAndRadius(obstacle->parts, &obstacle->v28,
-                                 &obstacle->f6c, 0, 2, 1, 1);
+  GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)obstacle->parts,
+                                 &obstacle->v28, &obstacle->f6c, 0, 2, 1, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b74e0
@@ -1136,7 +1137,8 @@ GIZOBSTACLE *GizObstacle_FindNearest(GIZOBSTACLESYS *sys, nuvec_s *position,
           obstacle->active && !obstacle->b18) {
         f32 distance;
         if (use_average != NULL && obstacle->parts != NULL) {
-          if (!GameAnimSet_GetAveragePos(obstacle->parts, &average, 2, 1, 0))
+          if (!GameAnimSet_GetAveragePos((GAMEANIMSET_s *)obstacle->parts,
+                                         &average, 2, 1, 0))
             continue;
           distance = NuVecDistSqr(position, &average, NULL);
         } else {

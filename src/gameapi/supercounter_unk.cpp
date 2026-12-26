@@ -176,7 +176,9 @@ void SuperCounters_Reset(i32 area) {
 }
 
 struct Unk652680Gizmo;
-Unk652680Gizmo *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
+struct GIZMO_s;
+struct GIZMOSYS_s;
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 struct nugscn_s;
 struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
@@ -220,13 +222,14 @@ void SuperCounters_FixUpGizmos(u8 *wp) {
     SCInitItem *pickup = world->area->counters[counter_index].items;
     for (i32 index = 0; index < world->area->counters[counter_index].count;
          ++index, ++pickup) {
-      pickup->gizmo = GizmoFindByName(world->gizmo_sys, -1, pickup->name);
+      pickup->gizmo = (Unk652680Gizmo *)GizmoFindByName(
+          (GIZMOSYS_s *)world->gizmo_sys, -1, pickup->name);
       pickup->other = NULL;
       memset(&pickup->special, 0, sizeof(pickup->special));
       if (pickup->other_name[0] != '\0') {
         if (pickup->is_special == 0) {
-          pickup->other =
-              GizmoFindByName(world->gizmo_sys, -1, pickup->other_name);
+          pickup->other = (Unk652680Gizmo *)GizmoFindByName(
+              (GIZMOSYS_s *)world->gizmo_sys, -1, pickup->other_name);
         } else {
           NuSpecialFind((nugscn_s *)world->scene,
                         (nuhspecial_s *)&pickup->special, pickup->other_name,

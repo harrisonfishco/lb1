@@ -463,7 +463,7 @@ typedef struct NUINSTANIM_UNK_s {
   u16 anim_ix; // 0x5c
 } NUINSTANIM_UNK;
 
-NUINSTANIM_UNK *NuSpecialGetInstAnim(nuhspecial_s *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 a, i32 b);
 
 typedef struct UNK005EE1A0_s {
@@ -489,7 +489,8 @@ void Blowup_Reset(GIZMOBLOWUP_s *blowup) {
   blowup->activated = 1;
   blowup->b11c = blowup->b11d;
   blowup->b11a = blowup->b11b;
-  NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&blowup->type->animated_special);
+  NUINSTANIM_UNK *anim =
+      (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&blowup->type->animated_special);
   if (anim != NULL && anim->playing) {
     blowup->anim_playing = 1;
     if (anim->repeating) {
@@ -542,7 +543,8 @@ void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup) {
   blowup->flags &= 0xfdf1e401;
   blowup->b11a = blowup->b11b;
   blowup->b11c = blowup->b11d;
-  NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&blowup->type->animated_special);
+  NUINSTANIM_UNK *anim =
+      (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&blowup->type->animated_special);
   if (anim != NULL) {
     if (BonusArea != 0 && VehicleArea != 0 &&
         (blowup->draw_flags & 0x1000000) && blowup->anim_playing)
@@ -636,7 +638,7 @@ GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
   if (flags != 0)
     type->animation_flags = 0xe000;
   type->animation_start_frame = 1.0f;
-  anim = NuSpecialGetInstAnim(&type->animated_special);
+  anim = (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&type->animated_special);
   if (anim != NULL)
     type->animation_end_frame = NuAnimEndFrameOld((
         *(void ***)((u8 *)type->animated_special.scene + 0x54))[anim->anim_ix]);
@@ -1053,7 +1055,8 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
     return 0;
   if ((blowup->draw_flags & 0x1000000) && hit_type != 11)
     return 0;
-  NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&blowup->type->animated_special);
+  NUINSTANIM_UNK *anim =
+      (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&blowup->type->animated_special);
   if (anim != NULL) {
     GIZMOBLOWUPTYPE_s *t = blowup->type;
     if (t->animation_start_frame != t->animation_end_frame) {
@@ -1126,7 +1129,8 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
   if (blowup->b122 & 0x40)
     return 0;
   if (has_burst) {
-    NUINSTANIM_UNK *burst = NuSpecialGetInstAnim(&type->burst_special);
+    NUINSTANIM_UNK *burst =
+        (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&type->burst_special);
     if (burst != NULL)
       burst->playing = 1;
   }
@@ -1349,7 +1353,7 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     }
 
     NUINSTANIM_UNK *anim =
-        NuSpecialGetInstAnim(&blowup->type->animated_special);
+        (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&blowup->type->animated_special);
     u32 activated = blowup->activated;
     if (!((activated && !blowup->blown_up) || (blowup->flags & 0x20000))) {
       if (!activated && anim != NULL && anim->playing)
@@ -1520,7 +1524,8 @@ typedef struct ADDGAMEMSG_s {
 extern ADDGAMEMSG AddGameMsg_Default;
 
 void *AddGameMsg(ADDGAMEMSG *message);
-u8 *Hint_FindHint(i32 id);
+struct HINT;
+HINT *Hint_FindHint(i32 id);
 GameObject_s *Transform_TargettedByObj(void *blowup);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 u64 Cheats_CheckFlags(u64 flags);
@@ -1558,7 +1563,7 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
       type->b100 &= ~1;
   }
   if (g_unk00ac7398 == NULL && g_unk00960e1c != -1)
-    g_unk00ac7398 = Hint_FindHint(g_unk00960e1c);
+    g_unk00ac7398 = (u8 *)Hint_FindHint(g_unk00960e1c);
   if (g_unk00ac7398 != NULL && g_unk00ac7398[0x16] == 0) {
     if (player != NULL) {
       mn[0].x = player->v80.x - BlowupDetectRange;
@@ -1684,7 +1689,8 @@ void FUN_005dcfe0(WORLDINFO_s *world) {
   for (index = 0; index < world->gizmo_blowup_type_count; ++index) {
     GIZMOBLOWUPTYPE_s *type = &world->gizmo_blowup_types[index];
     type->b100 &= ~1;
-    NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&type->animated_special);
+    NUINSTANIM_UNK *anim =
+        (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&type->animated_special);
     if (anim) {
       type->animation_base_frame = anim->ltime;
     } else {
@@ -1719,8 +1725,8 @@ void FUN_005dcfe0(WORLDINFO_s *world) {
       blowup->bounds_max.x = centre.x + blowup->fb4;
       blowup->bounds_max.y = centre.y + blowup->fb4;
       blowup->bounds_max.z = centre.z + blowup->fb4;
-      NUINSTANIM_UNK *playing =
-          NuSpecialGetInstAnim(&blowup->type->animated_special);
+      NUINSTANIM_UNK *playing = (NUINSTANIM_UNK *)NuSpecialGetInstAnim(
+          &blowup->type->animated_special);
       if (playing && playing->playing) {
         blowup->flags |= 0x100000;
         if (playing->repeating) {
@@ -2627,7 +2633,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
           type.animation_end_frame = EdFileReadFloat();
         } else {
           type.animation_start_frame = 1.0f;
-          NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&type.animated_special);
+          NUINSTANIM_UNK *anim =
+              (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&type.animated_special);
           if (anim != NULL)
             type.animation_end_frame = NuAnimEndFrameOld(
                 (*(void ***)((u8 *)type.animated_special.scene +
@@ -3093,7 +3100,8 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
       bl->flags |= 0x20;
       hit_type = 4;
     }
-    NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&bl->type->animated_special);
+    NUINSTANIM_UNK *anim =
+        (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&bl->type->animated_special);
     if (bl->fc4 > 0.0f) {
       bl->flags |= 0x40000;
       bl->fc0 = bl->fc4;
@@ -3366,7 +3374,8 @@ void Blowup_Activate(GIZMO *gizmo, i32 enabled) {
   }
   blowup->activated = enabled != 0;
   blowup->b122_5 = enabled != 0;
-  NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&blowup->type->animated_special);
+  NUINSTANIM_UNK *anim =
+      (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&blowup->type->animated_special);
   if (anim != NULL) {
     if (!enabled) {
       anim->playing = 0;
@@ -3537,7 +3546,8 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt) {
         ResetShadowMapRendering();
       else
         EnableShadowMapRendering(0);
-      NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&type->animated_special);
+      NUINSTANIM_UNK *anim =
+          (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&type->animated_special);
       if (anim != NULL) {
         if (blowup->b19) {
           f64 end_frame = NuAnimEndFrameOld(

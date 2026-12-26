@@ -34,8 +34,10 @@ struct Unk415bc0Obj {
 };
 Unk415bc0Mid *PlayerItems_CurrentItem(Unk415bc0Obj *p);
 
+struct GameObject_s;
 // FUNCTION: LEGOBATMAN 0x00415bc0
-i32 PlayerItems_GetSlotValue(Unk415bc0Obj *obj, i32 fallback) {
+i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback) {
+  Unk415bc0Obj *obj = (Unk415bc0Obj *)obj_;
   if (obj != 0) {
     Unk415bc0Mid *mid = PlayerItems_CurrentItem(obj);
     if (mid != 0) {

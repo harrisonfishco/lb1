@@ -1517,7 +1517,7 @@ void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
 }
 
 extern unsigned char DAT_0093e5a0[4];
-void MakePartVector(nuvec_s *out, int a, float f);
+void MakePartVector(nuvec_s *out, nuvec_s *a, f32 f);
 void FUN_0048e780(int a, int b, nuvec_s *v, float f1, float f2, int c);
 
 extern char *Player[2];
@@ -1616,7 +1616,7 @@ void FUN_0048e620(CoinPartView *part) {
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048e780
-void FUN_0048e780(i32 type_id, void *position, void *velocity, f32 lifetime,
+void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
                   f32 scale, i32 unused) {
   Unk48d2c0Add params;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
@@ -1790,7 +1790,7 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
     int idx = DAT_0093e5a0[i];
     for (int j = 0; j < counts[idx]; j++) {
       nuvec_s v;
-      MakePartVector(&v, a2, f4);
+      MakePartVector(&v, (nuvec_s *)a2, f4);
       FUN_0048e780(idx, a3, &v, f5, f6, 1);
     }
   }

@@ -1385,8 +1385,9 @@ extern const f32 g_unk00851344;
 extern u8 g_unk00961664;
 
 // FUNCTION: LEGOBATMAN 0x005e1f10
-void AddLedgeHelper(Unk5e1f10World *world, Unk5e1f10Link *link, i32 id, i32 a,
+void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
                     i32 b, i32 mode) {
+  Unk5e1f10World *world = (Unk5e1f10World *)world_;
   f32 pos[3], dir[3], c[3];
   i32 angle;
   Unk5e1f10Node *nodes, *n1, *n0;

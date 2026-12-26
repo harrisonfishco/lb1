@@ -369,7 +369,7 @@ void FUN_006b9ae0(AISYS *system, APIOBJECT *object, AIPACKET *packet,
 void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object,
                               AIPACKET *packet, i32 checks, i32 ground);
 void ResetAICreature(GameObject_s *object, AISYS_s *system);
-void ResetPlayerMoves(char *object);
+void ResetPlayerMoves(GameObject_s *object);
 void AiClear144(void *p);
 void FreeTorpedoPacket(TORPEDOPACKET **packet);
 void RemoveGameObject(GameObject_s *object, i32 unused);
@@ -555,7 +555,7 @@ void FUN_0043acd0(void) {
             object->velocity.y = -0.1f;
             object->u246 = object->yaw58 = object->facing_angle;
             u32 saved_flags = object->b1fc_13;
-            ResetPlayerMoves((char *)object);
+            ResetPlayerMoves((GameObject_s *)object);
             object->dead = 0;
             object->b1fc_13 = saved_flags;
             object->current_hp = object->hitpoints;
@@ -754,7 +754,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg);
 i32 qrand(void);
 void DebFreeInstantly(i32 *handle);
@@ -949,8 +949,8 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
     if (object->death_delay <= 0.0f) {
       object->lean_angle = 0;
     }
-    if (AIScriptSetBaseScriptStateByName((Unk006be0e0Proc *)object->process290,
-                                         "BeenKilled")) {
+    if (AIScriptSetBaseScriptStateByName(
+            (AISCRIPTPROCESS_s *)object->process290, "BeenKilled")) {
       ProcessAIScript(MGO_SYS, object);
     }
     group = object->group;
@@ -1352,7 +1352,7 @@ struct SGO_Obj_s {
 };
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
-i32 SpecialMove_VictimIgnoreAttacks(char *obj);
+i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *obj);
 int ReturnZero_00433140(i32 character_id);
 
 // FUNCTION: LEGOBATMAN 0x0043cd40
@@ -1373,7 +1373,7 @@ i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
   if (flags & 0x10000) {
     return 0;
   }
-  if (SpecialMove_VictimIgnoreAttacks((char *)object)) {
+  if (SpecialMove_VictimIgnoreAttacks((GameObject_s *)object)) {
     return 0;
   }
   if (ReturnZero_00433140(object->s15b0)) {

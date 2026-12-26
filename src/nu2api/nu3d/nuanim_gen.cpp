@@ -3092,7 +3092,8 @@ struct SetPosSpecial {
 };
 
 // FUNCTION: LEGOBATMAN 0x0072d880
-void NuSpecialSetDrawPos(SetPosSpecial *special, f32 *position) {
+void NuSpecialSetDrawPos(SetPosSpecial *special, nuvec_s *position_) {
+  f32 *position = (f32 *)position_;
   SetPosList *display_list;
   if (special == NULL || special->scene == NULL) {
     return;

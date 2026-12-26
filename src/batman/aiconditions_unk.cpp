@@ -2628,7 +2628,9 @@ void FUN_00448540(Ai447fb0System *system) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004489b0
-i32 oneAtOnce_CanAttack(UnkPlayerSlotView *obj, UnkTargetView *target) {
+i32 oneAtOnce_CanAttack(GameObject_s *obj_, GameObject_s *target_) {
+  UnkPlayerSlotView *obj = (UnkPlayerSlotView *)obj_;
+  UnkTargetView *target = (UnkTargetView *)target_;
   if (obj == NULL) {
     return 0;
   }
@@ -2683,7 +2685,8 @@ extern f32 g_unk0093af80;
 extern f32 g_unk0093af84;
 
 // FUNCTION: LEGOBATMAN 0x00448a10
-f32 oneAtOnce_GetHoldRange(Unk448a10Owner *owner) {
+f32 oneAtOnce_GetHoldRange(GameObject_s *owner_) {
+  Unk448a10Owner *owner = (Unk448a10Owner *)owner_;
   i32 n = 0;
   i32 row = 0;
   i32 group = owner->inner->group;
@@ -4029,11 +4032,11 @@ struct BoltTypeKw_s {
   f32 lifetime; // 0x14
 };
 BoltTypeKw_s *BoltType_FindByID(i32 id, struct BTWorld_s *world);
-i32 PlayerItems_GetSlotValue(struct Unk415bc0Obj *obj, i32 fallback);
+i32 PlayerItems_GetSlotValue(GameObject_s *obj, i32 fallback);
 i32 Unk_FindItemIndex(char *item);
-void ResetPlayerMoves(char *object);
+void ResetPlayerMoves(GameObject_s *object);
 i32 Unk_00499190();
-void SetBallooningHeight(struct Unk4c0dc0View *p, f32 v);
+void SetBallooningHeight(GameObject_s *p, f32 v);
 void APIObjectLOSChecks(struct APIOBJECTSYS_s *system, i32 checks,
                         i32 source_count, struct APIOBJECT **sources,
                         i32 target_count, struct APIOBJECT **targets,
@@ -4488,7 +4491,7 @@ void FUN_00449ff0(void) {
       }
     } else {
       if (object->character_context == 0x5d) {
-        SetBallooningHeight((struct Unk4c0dc0View *)object,
+        SetBallooningHeight((GameObject_s *)((struct Unk4c0dc0View *)object),
                             object->ai_packet.movement_destination_y);
       }
       if (object->player_index != -1 && object->jump_variant_state != 0 &&
@@ -4662,11 +4665,12 @@ void FUN_00449ff0(void) {
                 0) {
           i32 bolt_id;
           if ((object->character_data->model_flags & 0x4000000) != 0) {
-            bolt_id = PlayerItems_GetSlotValue((struct Unk415bc0Obj *)object,
-                                               FireBoltCreatureMinikit);
+            bolt_id = PlayerItems_GetSlotValue(
+                (GameObject_s *)((struct Unk415bc0Obj *)object),
+                FireBoltCreatureMinikit);
           } else {
-            bolt_id = PlayerItems_GetSlotValue((struct Unk415bc0Obj *)object,
-                                               g_unk00961c20);
+            bolt_id = PlayerItems_GetSlotValue(
+                (GameObject_s *)((struct Unk415bc0Obj *)object), g_unk00961c20);
           }
           bolt = BoltType_FindByID(bolt_id, (struct BTWorld_s *)g_unk00960894);
           defend = 1;
@@ -7422,7 +7426,7 @@ f32 Condition_FinishedSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 i32 Hint_CurrentId(void);
 i32 Hint_isAvailable(i32 id);
-i32 Hint_isComplete(i32 id);
+u32 Hint_isComplete(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x00450620
 f32 Condition_CurrentHintId(AISYS_s *sys, AISCRIPTPROCESS_s *process,

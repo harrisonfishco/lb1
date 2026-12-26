@@ -460,7 +460,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
 struct nupad_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 arg);
 void Hint_SetComplete(i32 id);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 // GLOBAL: LEGOBATMAN 0x00937270
 extern CHEAT_s g_unk00937270;
 // GLOBAL: LEGOBATMAN 0x00937290
@@ -617,7 +617,7 @@ void FUN_004f37e0(void *w, GameObject_s *o2) {
           Hint_SetComplete(g_unk00960e1c);
       }
     }
-  } else if (U8(obj, 0x24d) != 0 && ObjLandReady(obj) != 0 &&
+  } else if (U8(obj, 0x24d) != 0 && ObjLandReady((GameObject_s *)obj) != 0 &&
              (*(u32 *)(PTR(obj, 0x112c) + 8) & g_unk0095f730)) {
     U8(obj, 0x9db) = 0x54;
     if (Cheat_IsOn(&g_unk00937280) && g_unk00961b14 != -1 &&

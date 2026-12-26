@@ -950,7 +950,7 @@ extern nuvec_s plr_lastpos;
 extern nuvec_s v000;
 
 void InitSurfaceInfo(GameObject_s *object);
-void SetObjOnSurface(GameObject_s *object, i32 a);
+i32 SetObjOnSurface(GameObject_s *object, i32 a);
 void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *object, void *ai,
                               i32 a, i32 b);
 

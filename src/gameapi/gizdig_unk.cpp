@@ -1335,7 +1335,7 @@ u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void GameCam_HitJudder(void);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void Hint_SetComplete(i32 id);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 NetCharMatches(void *obj, i32 context);
 struct Unk0062bf50;
 i32 IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
@@ -1537,7 +1537,8 @@ void FUN_0063ca10(GameObject_s *o_) {
       }
     }
     if (o->f1fc & 0x80) {
-      if (ObjLandReady((char *)o) == 0 && !NetCharMatches(o, g_unk009604cc)) {
+      if (ObjLandReady((GameObject_s *)o) == 0 &&
+          !NetCharMatches(o, g_unk009604cc)) {
         return;
       }
       tg->d9c |= 0x200000;

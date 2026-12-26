@@ -65,7 +65,8 @@ struct WorldOffsetView {
   char pad1[0x5304 - 0x130];
   i32 enabled;
 };
-WorldOffsetView *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 extern u32 LAYER_HOVERIGNORE;
 extern u32 g_unkaca1e8;
@@ -259,7 +260,8 @@ struct Unk5f8e80View {
 
 extern f64 g_unk008510a8;
 // FUNCTION: LEGOBATMAN 0x005f8e80
-i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode) {
+i32 SetObjOnSurface(GameObject_s *o_, i32 mode) {
+  Unk5f8e80View *o = (Unk5f8e80View *)o_;
   i32 r = 0;
   if (o->f21c != 2000000.0) {
     char *w = (char *)WorldInfo_CurrentlyActive();
@@ -286,7 +288,7 @@ i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode) {
 
 // FUNCTION: LEGOBATMAN 0x005f8f70
 i32 WorldApplyOffset(f32 *pos) {
-  WorldOffsetView *w = WorldInfo_CurrentlyActive();
+  WorldOffsetView *w = (WorldOffsetView *)WorldInfo_CurrentlyActive();
   if (w != 0 && w->enabled != 0) {
     pos[0] = w->inner->off_x + pos[0];
     pos[2] = w->inner->off_z + pos[2];
@@ -561,7 +563,8 @@ struct Fpar005f95d0 {
   char pad0[0x910];
   char *word; // 0x910
 };
-Fpar005f95d0 *NuFParCreateMem(char *name, char *buffer, i32 size);
+struct nufpar_s;
+nufpar_s *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParGetLine(Fpar005f95d0 *parser);
 i32 NuFParGetWord(Fpar005f95d0 *parser);
 struct nufpar_s;
@@ -589,7 +592,7 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
   if (!have_tables || g_unk00aca204 == 0) {
     return;
   }
-  Fpar005f95d0 *fp = NuFParCreateMem("terrain", buffer, 0xffff);
+  Fpar005f95d0 *fp = (Fpar005f95d0 *)NuFParCreateMem("terrain", buffer, 0xffff);
   if (fp == 0) {
     return;
   }

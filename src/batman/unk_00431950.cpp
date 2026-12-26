@@ -587,7 +587,7 @@ i32 Unk_004323f0(Unk432200Obj *obj) {
 struct GameObject_s;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 struct Unk4bf8c0Obj;
-void ReleaseEat(Unk4bf8c0Obj *o);
+void ReleaseEat(GameObject_s *o);
 void TightRope_Release(GameObject_s *obj);
 void Obj00490af0ClearFlag(GameObject_s *obj);
 void Unk_ResetGlowState(GameObject_s *obj);
@@ -597,7 +597,7 @@ void FUN_004c6fa0(GameObject_s *obj, i32 arg);
 // FUNCTION: LEGOBATMAN 0x00432420
 void GameObject_Release_00432420(GameObject_s *obj, i32 flag) {
   FUN_004c6fa0(obj, 0);
-  ReleaseEat((Unk4bf8c0Obj *)obj);
+  ReleaseEat((GameObject_s *)obj);
   TightRope_Release(obj);
   Obj00490af0ClearFlag(obj);
   Unk_ResetGlowState(obj);
@@ -752,7 +752,7 @@ struct Unk432eb0World {
   char pad0[0x12c];
   void *level;
 };
-Unk432eb0World *WorldInfo_CurrentlyActive(void);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 // FUNCTION: LEGOBATMAN 0x00432780
 void FUN_00432780(Unk432480Obj *obj) { InitPartyCharacterScript(obj, 1); }
@@ -1013,7 +1013,7 @@ void FUN_00432ea0(void) { Hub_ResetPanel(); }
 
 // FUNCTION: LEGOBATMAN 0x00432eb0
 i32 NearbyPlayerCheck_00432eb0() {
-  Unk432eb0World *w = WorldInfo_CurrentlyActive();
+  Unk432eb0World *w = (Unk432eb0World *)WorldInfo_CurrentlyActive();
   struct {
     i32 a[14];
   } sock;
@@ -1151,7 +1151,7 @@ GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
 
 // FUNCTION: LEGOBATMAN 0x00433150
 i32 FUN_00433150(void) {
-  Unk432eb0World *w = WorldInfo_CurrentlyActive();
+  Unk432eb0World *w = (Unk432eb0World *)WorldInfo_CurrentlyActive();
   if (g_unk009c5a14 > 0.0f) {
     g_unk009c5a14 -= FRAMETIME;
     if (g_unk009c5a14 < 0.0f) {
@@ -2616,7 +2616,8 @@ void AIScriptInitConditions(AISYS_s *sys);
 void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop,
                              unsigned __int64 mask);
 void FUN_005f52c0(GameObject_s *obj, i32 current);
-i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
+struct AISCRIPTPROCESS_s;
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 void FUN_005f4b50(Unk5edc20World *world);
 void FUN_00445230(i32 check_hostility);
 void ResetRadios(void);
@@ -2773,8 +2774,9 @@ void CheckResetBits() {
       if (FreePlay == 0 && Mission_Active(0) == 0 &&
           PLAYERS00435140[i]->rider == 0 &&
           AIScriptSetBaseScriptStateByName(
-              (Unk006be0e0Proc *)((char *)Player[i] + 0x290), "InActive") !=
-              0) {
+              (AISCRIPTPROCESS_s *)((Unk006be0e0Proc *)((char *)Player[i] +
+                                                        0x290)),
+              "InActive") != 0) {
         PLAYERS00435140[i]->flags1fc &= ~0x1000;
       } else {
         InitPartyCharacterScript((Unk432480Obj *)Player[i], 1);

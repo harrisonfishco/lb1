@@ -70,7 +70,8 @@ struct Unk636f40World {
 };
 extern i32 g_unk00acde90;
 extern Unk006370f0Ent g_unk00acda50[];
-Unk636f40World *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void *GizFlock_AddDynamicAntinodeSphere(void *o, void *src, f32 r);
 
 // FUNCTION: LEGOBATMAN 0x00636f40
@@ -86,7 +87,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
       g_unk00acde90 = i + 1;
       g_unk00acda50[i].r2 = r2;
     }
-    Unk636f40World *w = WorldInfo_CurrentlyActive();
+    Unk636f40World *w = (Unk636f40World *)WorldInfo_CurrentlyActive();
     if (w != 0) {
       GizFlock_AddDynamicAntinodeSphere(w, pos, r);
     }

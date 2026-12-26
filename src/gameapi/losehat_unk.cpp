@@ -222,7 +222,7 @@ extern u8 g_unk00960694[][3];
 extern f32 g_unk00a96028;
 
 struct KpObj;
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void LoseHat(GameObject_s *object);
@@ -244,7 +244,7 @@ void FUN_0065bb40(void *vp) {
       GameObject_s *obj = Player[i];
       if (obj != 0 && (obj->flags1fc & 1) && (obj->flags1fc & 0x1000) &&
           obj->b257 == 0 && (obj->flags1fc & 0x80) && obj->b24d != 0 &&
-          ObjLandReady((char *)obj)) {
+          ObjLandReady((GameObject_s *)obj)) {
         nuvec_s delta;
         f32 dist = NuVecXZDistSqr(&p->pos, &obj->v80, &delta);
         f32 range = obj->radius + p->radius + 0.2f;

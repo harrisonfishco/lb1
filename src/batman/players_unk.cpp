@@ -2323,7 +2323,7 @@ void TerrainPlayer(GameObject_s *object);
 void FUN_00424090(char *object);
 void FUN_004b8eb0(GameObject_s *object);
 void FUN_004cff80(GameObject_s *object);
-void FUN_004d9290(Unk4d9290 *object);
+void FUN_004d9290(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
 void UpdateLastSafePosition(GameObject_s *object);
 void ReleaseTakeOver(GameObject_s *object, i32 unk);
@@ -2661,7 +2661,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         } else {
           FUN_004b8eb0(UGO_GAME(object));
           FUN_004cff80(UGO_GAME(object));
-          FUN_004d9290((Unk4d9290 *)object);
+          FUN_004d9290((GameObject_s *)object);
           if (!object->b1f8_18) {
             object->position.x += object->velocity.x * FRAMETIME;
             object->position.y += object->ai_vvel * FRAMETIME;

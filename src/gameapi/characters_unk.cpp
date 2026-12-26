@@ -396,7 +396,8 @@ struct IconObjTab {
   u32 pad0;
   char *name; // 0x04, 8 per entry
 };
-IconDrawWorld *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
@@ -428,7 +429,7 @@ void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
   NUGSCN *scene;
   IconDrawWorld *world;
 
-  world = WorldInfo_CurrentlyActive();
+  world = (IconDrawWorld *)WorldInfo_CurrentlyActive();
   saved = g_unk00acb844;
   g_unk00acb844 = 0;
   g_unk00963cc8 = -1;
@@ -757,12 +758,12 @@ extern HOSEMTL_s *g_hoseMtlTextured;
 extern i32 g_hoseUseCharTexture;
 
 void NuMtlUpdate(numtl_s *mtl);
-HOSEMTL_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate(i32 count);
 
 // same as the Mac's initHose
 // FUNCTION: LEGOBATMAN 0x006200e0
 void initHose() {
-  g_hoseMtl = NuMtlCreate(1);
+  g_hoseMtl = (HOSEMTL_s *)NuMtlCreate(1);
   g_hoseMtl->r = 1.0f;
   g_hoseMtl->g = 1.0f;
   g_hoseMtl->b = 1.0f;
@@ -771,7 +772,7 @@ void initHose() {
   g_hoseMtl->alpha = 1.0f;
   g_hoseMtl->attrib_lo = 0;
   NuMtlUpdate((numtl_s *)g_hoseMtl);
-  g_hoseMtlTextured = NuMtlCreate(1);
+  g_hoseMtlTextured = (HOSEMTL_s *)NuMtlCreate(1);
 }
 // GLOBAL: LEGOBATMAN 0x00851084
 extern f32 g_unk00851084;

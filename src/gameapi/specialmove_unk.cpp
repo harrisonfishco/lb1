@@ -752,7 +752,8 @@ i32 SpecialMove_CanUse_0062f320(i32 idx, char *obj, char *player, u32 flags) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0062f3e0
-i32 SpecialMove_VictimIgnoreAttacks(char *obj) {
+i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *obj_) {
+  char *obj = (char *)obj_;
   if (obj != 0 && *(char *)(obj + 0x9db) == g_unk0096052c &&
       *(u8 *)(obj + 0x9de) != 0xff) {
     if (*(u16 *)((char *)SpecialMoves + *(char *)(obj + 0x9de) * 0x9c + 0x74) &

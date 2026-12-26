@@ -148,10 +148,10 @@ extern i32 g_unk0095f9f8; // screen rect width
 extern i32 g_unk0095f9fc; // screen rect height
 
 i32 NuRndrBeginScene(i32 flags);
-void *NuVpGetCurrentViewport();
+char *NuVpGetCurrentViewport(void);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void NuRndrRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
-                     f32 u1, f32 v1, i32 colour, numtl_s *material);
+                     f32 u1, f32 v1, u32 colour, void *material);
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
                          f32 u1, f32 v1, i32 *colours, numtl_s *material);
 void NuRndrEndScene();
@@ -218,7 +218,7 @@ void FadeLoop_DrawObj(float alpha) {
 
 #include "../nu2api/nu3d/nugscn_unk.h"
 
-void NuGScnUpdate(NUGSCN *scene, f32 delta);
+void NuGScnUpdate(void *scene, f32 delta);
 
 extern struct NUGSCN_s *backdrop_scene;
 
@@ -251,7 +251,7 @@ struct FADEMTL_s {
   u16 texture_id;
   u16 sort_priority;
 };
-FADEMTL_s *NuMtlCreate(i32 count);
+numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(FADEMTL_s *mtl);
 // GLOBAL: LEGOBATMAN 0x00a97ce8
 extern FADEMTL_s *g_unk00a97ce8;
@@ -262,7 +262,7 @@ extern FADEMTL_s *g_unk00a97cf0;
 
 // FUNCTION: LEGOBATMAN 0x005a3f60
 extern "C" void CreateFadeMaterials(void) {
-  g_unk00a97ce8 = NuMtlCreate(1);
+  g_unk00a97ce8 = (FADEMTL_s *)NuMtlCreate(1);
   g_unk00a97ce8->b14 = 3;
   g_unk00a97ce8->b4 = 1;
   g_unk00a97ce8->b16 = 2;
@@ -272,7 +272,7 @@ extern "C" void CreateFadeMaterials(void) {
   g_unk00a97ce8->b0 = 3;
   NuMtlUpdate(g_unk00a97ce8);
 
-  g_unk00a97cec = NuMtlCreate(1);
+  g_unk00a97cec = (FADEMTL_s *)NuMtlCreate(1);
   g_unk00a97cec->b14 = 3;
   g_unk00a97cec->b4 = 1;
   g_unk00a97cec->b16 = 2;
@@ -282,7 +282,7 @@ extern "C" void CreateFadeMaterials(void) {
   g_unk00a97cec->b0 = 1;
   NuMtlUpdate(g_unk00a97cec);
 
-  g_unk00a97cf0 = NuMtlCreate(1);
+  g_unk00a97cf0 = (FADEMTL_s *)NuMtlCreate(1);
   g_unk00a97cf0->b14 = 3;
   g_unk00a97cf0->b8 = 1;
   g_unk00a97cf0->b10 = 1;
@@ -1357,8 +1357,7 @@ void NuCameraSet(NUCAMERA *camera);
 extern struct nucamera_s *pNuCam;
 
 struct FadeMtlOpaque;
-void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours,
-                       FADEMTL_s *mtl);
+void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *mtl);
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, i32 colour, void *mtl);
 // GLOBAL: LEGOBATMAN 0x00a97d70
 extern f32 g_unk00a97d70;

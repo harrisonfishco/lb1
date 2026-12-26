@@ -1586,7 +1586,8 @@ void NuQFntSetColour(VUFNT *font, u32 colour) {
 }
 
 // FUNCTION: LEGOBATMAN 0x007109d0
-f32 NuQFntPrintLenV(QFntUtf8Unk *font, const char *fmt, va_list args) {
+f32 NuQFntPrintLenV(vufnt_s *font_, const char *fmt, va_list args) {
+  QFntUtf8Unk *font = (QFntUtf8Unk *)font_;
   char buf[1024];
   vsprintf(buf, fmt, args);
   return NuQFntStringWidthUTF8Unk(font, buf);

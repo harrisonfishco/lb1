@@ -292,7 +292,7 @@ struct Unk4b6540Obj {
 
 void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out);
 i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 c, i32 d);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void FUN_0062c880(char *obj, i32 a, i32 b);
 struct Unk5e6150Obj;
 void SetHeadTarget(Unk5e6150Obj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
@@ -379,7 +379,7 @@ void FUN_004b6540(GameObject_s *obj_, i32 flag) {
     return;
   if ((obj->flags1fc & 0x80) == 0)
     return;
-  if (ObjLandReady((char *)obj) == 0)
+  if (ObjLandReady((GameObject_s *)obj) == 0)
     return;
   candidate = Obj;
   for (index = 0; index < HIGHGAMEOBJECT; index++, candidate++) {

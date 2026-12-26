@@ -578,7 +578,7 @@ void FUN_00656610(RippleMtlOwner *owner);
 void ShadowLightSetFlag(ShadowObjView *obj);
 void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world);
 extern "C" void SfxBitsCopyGlobalToGlobal(void);
-void SetLevelSfxBits(i32 a);
+void SetLevelSfxBits(WORLDINFO_s *a);
 void NuSound3Update();
 void FUN_005818d0(i32 page);
 void edpartStartPage(char page);
@@ -683,7 +683,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   ShadowLightSetFlag((ShadowObjView *)world);
   GizmoPickups_SetAreaGlobals(world);
   SfxBitsCopyGlobalToGlobal();
-  SetLevelSfxBits((i32)world);
+  SetLevelSfxBits((WORLDINFO_s *)((i32)world));
   g_unk00ab089c |= 1;
   if (g_unk00a28b4c == 0) {
     NuSound3Update();

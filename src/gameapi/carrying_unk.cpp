@@ -757,7 +757,7 @@ GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
                               GameObject_s *exclude);
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
                          u8 action2, f32 parameter);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 FUN_0062b910(void *world, void *obj);
 i32 IsUnk0062bf50Clear(void *obj, i32 item);
 char *FUN_0062bff0(void *obj);
@@ -1198,7 +1198,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
     if ((object->b1fc & 0x80) == 0) {
       return;
     }
-    if (object->b24d == 0 || ObjLandReady((char *)object) == 0) {
+    if (object->b24d == 0 || ObjLandReady((GameObject_s *)object) == 0) {
       return;
     }
     if (SuperCarry_FindCoopCarryByObj(object)) {

@@ -191,7 +191,8 @@ extern f32 g_unk00965078;
 // GLOBAL: LEGOBATMAN 0x0096507c
 extern f32 g_unk0096507c;
 
-i32 ObjLandReady(char *obj);
+struct GameObject_s;
+i32 ObjLandReady(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -210,7 +211,7 @@ void FUN_00631120(Unk631120Obj *obj) {
     return;
   u32 cls = obj->mid->cls->flags14c;
   i32 sel = (cls & 0x2000) && g_unk00960574 != -1 && obj->kind == g_unk00960574;
-  i32 held = (cls & 0x4000) && ObjLandReady((char *)obj);
+  i32 held = (cls & 0x4000) && ObjLandReady((GameObject_s *)obj);
   if (obj->kind == g_unk00960588) {
     if (obj->anims->loaded[obj->anim] != 0 &&
         AnimPlaying((ANIMPACKET_s *)obj->packet, obj->anim, 1, 0) == 0)
@@ -264,7 +265,7 @@ void FUN_00631120(Unk631120Obj *obj) {
   } else if (sel == 0 && held == 0) {
     if (obj->b24d == held)
       return;
-    if (ObjLandReady((char *)obj) == 0)
+    if (ObjLandReady((GameObject_s *)obj) == 0)
       return;
   }
   if (obj->f1fc & 0x80)

@@ -585,7 +585,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 damage,
                       void *obj, i32 flag);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 NuAtan2D(f32 dx, f32 dy);
 void Hint_SetComplete(i32 id);
 extern "C" void *memset(void *dst, int c, unsigned int n);
@@ -804,7 +804,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
   if (obj->f24d == 0) {
     return;
   }
-  if (ObjLandReady((char *)obj) == 0 && obj->state != 0xa) {
+  if (ObjLandReady((GameObject_s *)obj) == 0 && obj->state != 0xa) {
     return;
   }
   if (!((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,

@@ -253,8 +253,9 @@ struct Unk663df0Entry {
   char pad[0x2c];
 };
 
+struct GameObject_s;
 // FUNCTION: LEGOBATMAN 0x00663df0
-Unk663db0Entry *RideObject_FindByObj(void *key) {
+Unk663db0Entry *RideObject_FindByObj(GameObject_s *key) {
   i32 i;
   if (key != 0) {
     for (i = 0; i < 4; i++) {
@@ -337,7 +338,7 @@ struct Unk664920Obj {
   unsigned int flags;
 };
 extern int MiniCutCam;
-Unk664920Mtx *NuSpecialGetDrawMtx(void *sp);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 struct Ent00663ec0 {
   void *key;
@@ -378,7 +379,7 @@ Ent00663ec0 *FUN_00663ec0(Obj00663ec0 *obj, void *key) {
       obj->f9bc = A[i].key;
       obj->f98c = 0.0f;
       obj->b9d9 = 2;
-      m = NuSpecialGetDrawMtx(A[i].special);
+      m = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)A[i].special);
       obj->p1608.x = obj->p5c.x = obj->p80.x = A[i].off.x + m->x;
       obj->p1608.y = obj->p5c.y = obj->p80.y = A[i].off.y + m->y;
       obj->p1608.z = obj->p5c.z = obj->p80.z = A[i].off.z + m->z;
@@ -549,7 +550,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
     if (e == 0) {
       return;
     }
-    dm = NuSpecialGetDrawMtx(e->special);
+    dm = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
     NuVecAdd(&tgt, (nuvec_s *)&dm->x, &e->off);
     obj->b15c2 = 5;
     EvalAnim((nuhspecial_s *)e->special, NuSpecialGetInstAnim(e->special)->f4c,
@@ -739,7 +740,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
     if ((obj->flags1fc & 0x80) == 0 || e == 0) {
       return;
     }
-    dm = NuSpecialGetDrawMtx(e->special);
+    dm = (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
     tgt.x = e->off.x + dm->x;
     tgt.y = e->off.y + dm->y;
     tgt.z = e->off.z + dm->z;
@@ -768,7 +769,8 @@ int FUN_00664920(void *unused, Unk663e30Obj *o) {
   f32 d;
   Unk664920Ent *e = (Unk664920Ent *)RideObject_FindAvailable(o, 1);
   if ((obj->flags & 0x80) && e && MiniCutCam == 0) {
-    Unk664920Mtx *m = NuSpecialGetDrawMtx(e->special);
+    Unk664920Mtx *m =
+        (Unk664920Mtx *)NuSpecialGetDrawMtx((nuhspecial_s *)e->special);
     nuvec_s v;
     nuvec_s dd;
     v.x = m->x + e->off.x;

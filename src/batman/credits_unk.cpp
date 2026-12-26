@@ -2230,7 +2230,7 @@ void Titles_Draw(void *world);
 void UpdateStatusScreen(void);
 void DrawStatusScreen(void);
 void Credits_Load(WORLDINFO_s *, variptr_u *, variptr_u *);
-void Credits_Draw_Game(void);
+void Credits_Draw_Game(WORLDINFO_s *);
 void Credits_DrawPanel(void);
 void Level_Thunk_401cad(void);
 void Hub_Init(void);

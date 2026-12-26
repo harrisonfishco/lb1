@@ -119,15 +119,15 @@ extern u16 g_unk009364f8;
 struct MISSIONDATA_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-void AIScriptSetBaseScriptStateByName(struct AISCRIPTPROCESS_s *process,
-                                      char *name);
+struct AISCRIPTPROCESS_s;
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
 void ResetAnimPacket(void *packet, i32 animation);
 void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
                               i32 checks, i32 ground);
 void InitSurfaceInfo(GameObject_s *obj);
 struct Unk5f8e80View;
-i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 struct LgoObj;
 void LightGameObject(LgoObj *object, void *set);
 
@@ -169,7 +169,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
       object->reset_velocity = v000;
       object->velocity = object->reset_velocity;
       InitSurfaceInfo((GameObject_s *)object);
-      SetObjOnSurface((Unk5f8e80View *)object, 0);
+      SetObjOnSurface((GameObject_s *)object, 0);
     }
     LightGameObject((LgoObj *)object, WORLD->rtl_set);
     return object;
@@ -346,7 +346,7 @@ extern char *g_unk00965a14;
 i32 InitCreature(char *object, i32 id, i32 parameter);
 void FUN_004b8eb0(GameObject_s *go);
 struct Unk4d9290;
-void FUN_004d9290(Unk4d9290 *o);
+void FUN_004d9290(GameObject_s *o);
 struct TORPEDOPACKET_s;
 struct TORPEDOPACKET *GetTorpedoPacket(void);
 i32 GetMaxHitPoints(GameObject_s *obj);
@@ -402,7 +402,7 @@ void Players_Init() {
       }
       InitCreature((char *)object, id, 1);
       FUN_004b8eb0((GameObject_s *)object);
-      FUN_004d9290((Unk4d9290 *)object);
+      FUN_004d9290((GameObject_s *)object);
       PLAYER(PLAYERCOUNT) = object;
       object->batarang = g_unk00ab37a0[PLAYERCOUNT];
       PLAYER(PLAYERCOUNT)->player_index = (i8)PLAYERCOUNT;
@@ -799,7 +799,7 @@ extern i32 g_unk00966620;
 extern numtx_s numtx_identity;
 extern i32 g_unk00ab0938;
 i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
-void ResetPlayerMoves(char *object);
+void ResetPlayerMoves(GameObject_s *object);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
@@ -820,17 +820,17 @@ i32 FUN_0042e010(Unk0042Obj *object) {
     }
     if (NuCameraClipTestSphere(&position, object->radius, &numtx_identity) ==
         0) {
-      ResetPlayerMoves((char *)object);
+      ResetPlayerMoves((GameObject_s *)object);
       Player_ClearContext((GameObject_s *)object, 1);
       Player_ResetContexts((GameObject_s *)object);
       object->start_position = position;
       object->position = position;
       object->velocity = v000;
       object->angle = ((Unk0042Obj *)player)->angle;
-      ResetPlayerMoves((char *)object);
+      ResetPlayerMoves((GameObject_s *)object);
       object->respawn_timer = 0.0f;
       InitSurfaceInfo((GameObject_s *)object);
-      SetObjOnSurface((Unk5f8e80View *)object, 1);
+      SetObjOnSurface((GameObject_s *)object, 1);
       GameObjectOrigin((GameObject_s *)object);
       AddGameDebris(WORLD->debris, g_unk00966620, &object->collision_position);
       return 1;
@@ -1040,8 +1040,8 @@ i32 PC_CtrlConfigGetPlayerPort(i32 player);
 i32 GetMenuID();
 void NuSound3StopRumble(void);
 void ResetTimer(TIMER_s *timer, f32 reset_time);
-void FUN_00486120(Unk486120View *p);
-void FUN_0040f450(Obj0040f450 *o);
+void FUN_00486120(GameObject_s *p);
+void FUN_0040f450(GameObject_s *o);
 
 #define PLAYERS ((Unk42e500Obj **)Player)
 #define ON_SCREEN(o)                                                           \
@@ -1216,8 +1216,8 @@ i32 PlayersDropInOut() {
       ResetTimer(&g_unk00a9600c, 0.0f);
       changed = 1;
       SetHitPoints((GameObject_s *)object, g_unk00ab3660[index].b0);
-      FUN_00486120((Unk486120View *)object);
-      FUN_0040f450((Obj0040f450 *)object);
+      FUN_00486120((GameObject_s *)object);
+      FUN_0040f450((GameObject_s *)object);
       object->flags1410 &= 0xfe7fffff;
       object->f13fc = 0.0f;
       object->f1400 = 0.0f;

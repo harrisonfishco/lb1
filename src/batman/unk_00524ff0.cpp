@@ -146,7 +146,8 @@ void NuSound3Update();
 void FUN_006ef3d0(i32 mode);
 i32 NuQFntSetCoordinateSystem(i32 mode);
 void NuPadInit(void);
-NUPAD *NuPadOpen(int port, int slot);
+struct nupad_s;
+nupad_s *NuPadOpen(i32 port, i32 slot);
 void NuMtlInitOverride(int count, VARIPTR *buffer, VARIPTR *end);
 extern "C" void NuPadAutoConfigure(i32 count);
 extern "C" void NuOcclusionManagerInit(u32 capacity, VARIPTR *buffer,
@@ -754,16 +755,16 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   NuQFntSetCoordinateSystem(1);
   NuPadInit();
   if (pad0 != NULL) {
-    *pad0 = NuPadOpen(0, 0);
+    *pad0 = (NUPAD *)NuPadOpen(0, 0);
   }
   if (pad1 != NULL) {
-    *pad1 = NuPadOpen(1, 0);
+    *pad1 = (NUPAD *)NuPadOpen(1, 0);
   }
   if (pad2 != NULL) {
-    *pad2 = NuPadOpen(2, 0);
+    *pad2 = (NUPAD *)NuPadOpen(2, 0);
   }
   if (pad3 != NULL) {
-    *pad3 = NuPadOpen(3, 0);
+    *pad3 = (NUPAD *)NuPadOpen(3, 0);
   }
   NuMtlInitOverride(0x200, buffer, end);
   NuPadAutoConfigure(1);

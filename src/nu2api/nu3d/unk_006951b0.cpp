@@ -567,7 +567,8 @@ struct NUNATIVETEX {
   u8 pad0[0x7c];
   i32 value; // 0x7c
 };
-NUNATIVETEX *NuTextureGetDimensions(i32 tex_id);
+struct nunativetex_s;
+nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
 struct Unk00695c40Obj {
   u8 pad0[0x74];
@@ -580,11 +581,11 @@ struct Unk00695c40Obj {
 i32 __fastcall FUN_00695c40(Unk00695c40Obj *obj, u8 layer) {
   NUNATIVETEX *tex;
   if (layer == 0 && obj->tex74 != 0) {
-    tex = NuTextureGetDimensions(obj->tex74);
+    tex = (NUNATIVETEX *)NuTextureGetDimensions(obj->tex74);
   } else {
     if (obj->tex[layer] == 0)
       return 0;
-    tex = NuTextureGetDimensions(obj->tex[layer]);
+    tex = (NUNATIVETEX *)NuTextureGetDimensions(obj->tex[layer]);
   }
   return tex->value;
 }
