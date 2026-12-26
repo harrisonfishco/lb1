@@ -55,8 +55,8 @@ done
 
 # 2. match
 srcs=$(printf '%s\n' $code | grep -E '\.(c|cpp)$' || true)
-VC8=${VC8:-toolchain/vc8}
-if [ -n "$code" ] && [ -f "$VC8/Bin/cl.exe" ]; then
+VC8=${VC8:-toolchain/msvc8}
+if [ -n "$code" ] && [ -f "$VC8/bin/cl.exe" ]; then
   printf '%s\n' $code | grep -qE '\.h$' && srcs=""     # header changed: check every TU
   mkdir -p build
   if ! NO_COLOR=1 tools/match.py $srcs > build/pre-commit-match.log 2>&1; then
@@ -77,4 +77,4 @@ elif [ -n "$code" ]; then
 fi
 
 # names in src/ that contradict tools/symbols/confirmed.txt (warning only)
-tools/namecheck.py | sed 's/^/pre-commit: warning: /' >&2 || true
+tools/decomp.py namecheck | sed 's/^/pre-commit: warning: /' >&2 || true

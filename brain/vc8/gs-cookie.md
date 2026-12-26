@@ -1,6 +1,6 @@
 # /GS cookies
 
-saga-pc's notes on the same compiler: [`stack-frames.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/stack-frames.md) (local copy under `ref/saga-pc/docs/compiler/`).
+The shared notes on this compiler: [`stack-frames.md`](../../tools/decomp-tools/notes/stack-frames.md).
 
 What triggers the /GS security cookie and how it changes the frame.
 

@@ -1,4 +1,4 @@
-# kind	digest	file	name   what src/ compiles that nothing compares with the original; tools/surface.py, docs/manifest.md
+# kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
 # regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
 data	13a12d4b838a39176defba730a13edca	src/batman/status_unk.cpp	_kPanelZ
 data	170333c4285b2b94095d3e6014f51d85	src/batman/unk_0067a810.cpp	__bad_alloc_Message

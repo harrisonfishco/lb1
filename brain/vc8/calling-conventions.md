@@ -1,6 +1,6 @@
 # calling conventions and registers
 
-saga-pc's notes on the same compiler: [`calls-and-hooks.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/calls-and-hooks.md), [`registers.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/registers.md) (local copy under `ref/saga-pc/docs/compiler/`).
+The shared notes on this compiler: [`calls-and-hooks.md`](../../tools/decomp-tools/notes/calls-and-hooks.md), [`registers.md`](../../tools/decomp-tools/notes/registers.md).
 
 Custom register conventions of statics, ebx/esi/edi arguments, and stack vs register argument puzzles.
 
@@ -11,7 +11,7 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   TU references them; match the caller and the static together.
 - [confirmed] **No `jmp` thunk for an address in 0x403000-0x51c580 means `static`
   in the original**: the incremental link gave every external function of those
-  objects a thunk (0x401005-0x402991). `tools/brief.py` prints the line.
+  objects a thunk (0x401005-0x402991). `tools/decomp.py brief` prints the line.
 - [confirmed] **A static with a register convention called from "another file" means our
   file boundary is wrong**, not LTCG (the Rich header rules `/GL` out; see
   recon). VC8 picks custom conventions for statics when it sees every caller
@@ -104,7 +104,7 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   stack**: it shifts the register allocation of the function itself. Try it on
   any near stub. If nothing in the file calls it, add `static` plus an
   unannotated `Unk_InlineUser_<addr>` caller; a caller without `static` changes
-  nothing. `tools/permute.py` tries this first. Works above 0x51c580 too, even
+  nothing. `tools/decomp.py permute` tries this first. Works above 0x51c580 too, even
   for functions our source calls from two files (0x611850; cause unknown).
 - [confirmed] **A tiny accessor that takes its pointer in `eax`** (`mov eax,[eax+N];
   ret` or `add eax,8; ret`) with no caller in the source: `static
@@ -132,7 +132,7 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
 - [confirmed] **The exception: an `inline` callee** (a COMDAT the linker may replace). VC8 does not use
   its register summary, so a caller that saves a value in `esi`/`edi` across a same-unit callee which
   leaves scratch registers alone had an `inline` one. saga-pc's
-  [`calls-and-hooks.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/calls-and-hooks.md).
+  [`calls-and-hooks.md`](../../tools/decomp-tools/notes/calls-and-hooks.md).
 
 ## `this`, imports and members
 

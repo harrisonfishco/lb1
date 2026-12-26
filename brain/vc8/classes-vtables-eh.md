@@ -1,6 +1,6 @@
 # C++ classes, vtables and EH
 
-saga-pc's notes on the same compiler: [`idioms.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/idioms.md) (local copy under `ref/saga-pc/docs/compiler/`).
+The shared notes on this compiler: [`idioms.md`](../../tools/decomp-tools/notes/idioms.md).
 
 Constructors, destructors, vtable layout, virtual calls and EH frames.
 

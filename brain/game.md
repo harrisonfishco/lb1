@@ -19,7 +19,7 @@ evidence: `docs/recon.md`.
   from vtables and constructors, not type info.
 - [confirmed] Source files are laid out in link order. A `.cpp` is one
   contiguous run of the exe, so a function's neighbours tell you its file
-  (`make brief` says which; `tools/linkmap.py` brackets it between two known
+  (`make brief` says which; `tools/decomp.py linkmap` brackets it between two known
   files).
 - [confirmed] Static libraries matched from their own sources: libvorbis
   1.2.0, libogg 1.1.3. [likely] The VC8 CRT, dxerr9, NVIDIA PerfKit and

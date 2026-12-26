@@ -1,6 +1,6 @@
 # reloads, CSE and addressing
 
-saga-pc's notes on the same compiler: [`registers.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/registers.md), [`instruction-order.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/instruction-order.md), [`symbol-ids.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/symbol-ids.md) (local copy under `ref/saga-pc/docs/compiler/`).
+The shared notes on this compiler: [`registers.md`](../../tools/decomp-tools/notes/registers.md), [`instruction-order.md`](../../tools/decomp-tools/notes/instruction-order.md), [`symbol-ids.md`](../../tools/decomp-tools/notes/symbol-ids.md).
 
 When VC8 reloads memory or keeps it in a register, how expression spelling changes register allocation, and addressing-mode choices.
 
@@ -104,9 +104,9 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
 - [confirmed] **`eax` and `ecx` swapped through a whole small `void` function**: it returns a value nobody
   uses. `return -1;` after storing -1 everywhere keeps the -1 in `eax` and moves the pointer to `ecx`; the
   path that returns nothing leaves no code (0x006115a0). Try it before any spelling of the stores.
-`tools/c2trace.py registers 0x...` ends with each register that differs, who holds ours and retail's, and
+`tools/decomp.py c2trace registers 0x...` ends with each register that differs, who holds ours and retail's, and
 the priority gap. The rules are saga-pc's, traced in c2.dll
-([Variables: priority, then a fixed register order](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/registers.md#variables-priority-then-a-fixed-register-order)):
+([Variables: priority, then a fixed register order](../../tools/decomp-tools/notes/registers.md#variables-priority-then-a-fixed-register-order)):
 higher priority chooses first and takes the first free of EAX, ECX, EDX, ESI, EDI, EBX, EBP (across calls:
 ESI, EDI, EBX, EBP). Priority is the sum over basic blocks of cost x pressure x loop weight where the value
 is referenced, minus pressure x weight where it only lives through; declaration order plays no part.

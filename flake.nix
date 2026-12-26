@@ -46,7 +46,7 @@
               pefile
               lief
               capstone
-              libclang # tools/permute.py
+              libclang # tools/decomp-tools
             ]
           );
         in
@@ -74,21 +74,17 @@
             ]
             ++ (with pkgs; [
               gnumake
-              curl
+              git # make vc8
               llvmPackages.bintools-unwrapped # llvm-objdump/llvm-ar/llvm-undname on COFF .obj and .lib
               llvmPackages.clang-unwrapped # clangd + clang-format, unwrapped: no host headers leak into the LSP
-              p7zip # tools/vc8.sh
-              msitools # tools/vc8.sh
-              cabextract # tools/vc8.sh, tools/dxsdk.sh
-              unzip # tools/dxsdk.sh
             ]);
 
-            # where tools/vc8.sh puts the compiler (repo-local, gitignored);
+            # where make vc8 puts the compiler (repo-local, gitignored);
             # export LB1_TOOLCHAIN before nix develop to keep it elsewhere
             shellHook = ''
               export LB1_TOOLCHAIN="''${LB1_TOOLCHAIN:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/toolchain}"
-              export VC8="$LB1_TOOLCHAIN/vc8"
-              export WINSDK6="$LB1_TOOLCHAIN/winsdk6"
+              export VC8="$LB1_TOOLCHAIN/msvc8"
+              export WINSDK6="$LB1_TOOLCHAIN/msvc8/PlatformSDK"
               export DXSDK="$LB1_TOOLCHAIN/dxsdk"
             '';
           };
@@ -102,7 +98,8 @@
             ]
             ++ (with pkgs; [
               file
-              gdb # tools/c2trace.py
+              gdb # tools/decomp.py c2trace
+              p7zip # make steam-crt
               binutils # objdump/strings on PE
               objdiff
               depotdownloader
@@ -111,7 +108,7 @@
             env = {
               ANALYZE_HEADLESS = "ghidra-analyzeHeadless";
               GHIDRA_RUN = "ghidra";
-              # make ghidra compiles tools/ghidra-plugin against these jars
+              # make ghidra compiles tools/decomp-tools/annotated/ghidra/plugin against these jars
               GHIDRA_INSTALL_DIR = "${pkgs.ghidra}/lib/ghidra";
               JAVAC = "${pkgs.openjdk25}/bin/javac";
             };

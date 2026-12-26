@@ -1,6 +1,6 @@
 # branches and returns
 
-saga-pc's notes on the same compiler: [`control-flow.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/control-flow.md), [`instruction-order.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/instruction-order.md) (local copy under `ref/saga-pc/docs/compiler/`).
+The shared notes on this compiler: [`control-flow.md`](../../tools/decomp-tools/notes/control-flow.md), [`instruction-order.md`](../../tools/decomp-tools/notes/instruction-order.md).
 
 How if/else, ternaries, early returns and boolean expressions decide block layout, epilogue sharing and tail merging.
 

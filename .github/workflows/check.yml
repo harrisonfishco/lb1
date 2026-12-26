@@ -74,8 +74,7 @@ jobs:
       matrix:
         version: [steam, gog]
     runs-on: ubuntu-latest
-    # a cold cache downloads ~1.7 GB (archive.org is slow); warm runs take minutes
-    timeout-minutes: 75
+    timeout-minutes: 40
     permissions:
       contents: read
       actions: read # the list of caches
@@ -99,23 +98,24 @@ jobs:
             exit 1
           fi
 
-      # VC8 + Windows SDK from Microsoft's ISO, DirectX SDK from the archive
-      # (both hash-checked by the scripts): 1.7 GB of downloads, 360 MB kept.
+      - name: shared tools
+        run: git submodule update --init --depth 1 tools/decomp-tools
+
+      # VC8, the Windows SDK and the DirectX SDK, each file hash-checked.
       # Runs on main fill the cache; a PR only reads it: its own code ran
       # before a cache would be saved, and its next run would trust that.
       - id: toolchain
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: &toolchain |
-            toolchain/vc8
-            toolchain/vc8-rtm
-            toolchain/winsdk6
+            toolchain/msvc8
+            toolchain/msvc8-rtm
             toolchain/dxsdk
-          key: toolchain-${{ hashFiles('tools/vc8.sh', 'tools/dxsdk.sh', 'tools/compiler.sha256') }}
+          key: toolchain-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py', 'tools/decomp-tools/vc8/casefold.py') }}
 
       - name: fetch the compiler
         if: steps.toolchain.outputs.cache-hit != 'true'
-        run: nix develop .#ci --command bash -c 'make vc8 dxsdk && rm -rf toolchain/dist'
+        run: nix develop .#ci --command make vc8
 
       - if: github.ref == 'refs/heads/main' && steps.toolchain.outputs.cache-hit != 'true' && matrix.version == 'steam'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -139,7 +139,7 @@ jobs:
           fetch-depth: 0 # the site's chart is the history
       - name: progress
         run: python3 tools/progress.py --complete
-      - name: ref/saga, ref/saga-pc (the todo list's saga columns)
+      - name: ref/saga, ref/saga-pc (the todo list's saga columns), the shared tools
         run: git submodule update --init --depth 1
       - name: site
         run: |

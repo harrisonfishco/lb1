@@ -1,4 +1,4 @@
-# how far src/ is from linking into the whole original file (tools/linkstat.py, make refresh)
+# how far src/ is from linking into the whole original file (tools/decomp.py linkstat, make refresh)
 # bytes	section	area	size	done  (done: bytes our objects produce at the original's address)
 bytes	headers	headers	4096	0
 bytes	.text	game	3097133	0

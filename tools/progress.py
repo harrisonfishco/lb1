@@ -34,7 +34,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/pc-names.csv    PC <-> Mac 1.0.1 names
   docs/linkmap.md               leaked source-file anchors
   tools/symbols/link.tsv        how much of the whole exe src/ produces, per
-                                area, and what a link lacks (tools/linkstat.py)
+                                area, and what a link lacks (tools/decomp.py linkstat)
   tools/symbols/link-gog.tsv    the same areas of GOG's exe
   src/**                        // FUNCTION: / // STUB: annotations
   brain/fn/*.md                 what each stub waits on (the site's stub board)
@@ -53,13 +53,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "wasdhjklxyz/lb1"  # where the issues and the site live, also for forks
-ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
+MODULE = "LEGOBATMAN"
+ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*" + MODULE + r"\s+0x([0-9a-fA-F]+)")
 # Game code in .text (docs/recon.md). The CRT and the other static libraries
 # lie between the two: the linker put the editor library (gameapi/edtools,
 # gameapi/edlevel) behind them. An annotation outside both is not counted,
 # and main() says so.
 GAME = ((0x00401000, 0x0073C8FB), (0x007958E0, 0x007A4DE8))
 FUNCS = ROOT / "tools/symbols/functions.tsv"
+LINKMAP = ROOT / "docs/linkmap.md"
 SITE = "https://lb1.dev"
 EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
 SIZES = ROOT / "tools/symbols/sizes.tsv"
@@ -75,6 +77,19 @@ WEAK = ("order", "gapfill")
 # nvapi_QueryInterface for 0x0150e828 (NvAPI_Initialize) and fills the table at
 # 0x94e490 whose `jmp [table]` thunks start at 0x53251a.
 LIBRARY = {0x0053249a, 0x00532846}
+
+# Only tools/decomp-tools reads these: its annotated/__init__.py says what they are.
+THUNKS = (0x401005, 0x402996)  # the exe's 1309 incremental-link jmp thunks
+DATA_LO = 0x850000  # docs/recon.md
+BUILT_AT = "c:\\tt\\legobatman1_clean\\batman_resub2\\"
+SYMBOLS = ROOT / "tools/symbols"
+NOTES = ROOT / "brain/fn"
+COMPILER_NOTES = "brain/vc8"
+UNPROVEN = "_unk"
+GAME_FOLDER = "batman"
+AFTERWARDS = ("\nNext: naming and struct cleanup (issues #55, #35), a standalone exe of our own (#468), "
+              "source layout (#12, #375).")
+FOUND_BY = dict.fromkeys(("confirmed", "strings", "calls", "order", "gapfill"), "from the Mac build")
 
 
 def in_game(a):
@@ -336,9 +351,8 @@ def saga_pc():
 
 def anchors():
     out = []
-    p = ROOT / "docs/linkmap.md"
-    if p.exists():
-        for m in re.finditer(r"^\| `([0-9a-f]{8})` \| `([^`]+)`", p.read_text(), re.M):
+    if LINKMAP.exists():
+        for m in re.finditer(r"^\| `([0-9a-f]{8})` \| `([^`]+)`", LINKMAP.read_text(), re.M):
             out.append((int(m.group(1), 16), m.group(2).split("/")[-1]))
     return sorted(out)
 
@@ -455,7 +469,7 @@ def write_todo(out, funcs, state, names, saga, by, pc=None):
     (out / "todo.md").write_text("\n".join(lines))
 
 
-# --- fuzzy % for stubs (tools/fuzzy.py) ---------------------------------------
+# --- fuzzy % for stubs (annotated/fuzzy.py) -----------------------------------
 # Computing them needs the exe and VC8, so make refresh records them in FUZZY
 # with the sha1 of the stub's source file; every other run only trusts a score
 # whose file is unchanged. FUZZY is merge=union like SIZES.
@@ -465,7 +479,8 @@ def stub_files():
 
 def refresh_fuzzy(funcs):
     sys.path.insert(0, str(ROOT / "tools"))
-    from fuzzy import stub_scores
+    import decomp  # noqa: F401  (puts the shared tools on the path)
+    from annotated.fuzzy import stub_scores
     scores = stub_scores(lambda a: funcs[a][0] if a in funcs else None)
     files, sha = stub_files(), {}
     rows = []
@@ -880,8 +895,8 @@ def credits(funcs, lib, people, who=({}, {})):
 
 def ready(n=12):
     """[[addr, effort, why]]: what `make next` would hand out, for the site."""
-    sys.path.insert(0, str(ROOT / "tools"))
-    import brief
+    sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/decomp-tools")]
+    from annotated import brief
     w = brief.World()
     order, fuzzy = brief.ranked(w)
     return [[a, w.effort(a), "; ".join(brief.why(w, a, fuzzy))] for a in order[:n]]

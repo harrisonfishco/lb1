@@ -67,7 +67,7 @@ the few the exe gets wrong.
 ## what src/ may not carry
 
 Code or data that nothing compares with the original could still be run by
-`make hybrid`, so `make check` refuses it (`tools/surface.py`):
+`make hybrid`, so `make check` refuses it (`tools/decomp-tools/annotated/surface.py`):
 
 - a `// STUB:`: it isn't compared, and `make hybrid` runs it
 - files other than `.c`, `.cpp` and `.h`, dotfiles, symlinks (in `brain/`,
@@ -189,4 +189,4 @@ decomp is.
 
 `make check` says `no manifest entry` or `the original's could be N B` but
 `make match` says MATCH: open an issue with the address. Fix goes in
-`starts()`/`ends()` in `tools/manifest.py` (or `starts.txt`), then regenerate.
+`starts()`/`ends()` in `annotated/hashes.py` of the shared tools (or `starts.txt`), then regenerate.

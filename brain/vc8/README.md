@@ -5,16 +5,17 @@ Find the card for what your diff looks like. Add what you learn to the right
 card with the address you saw it at, tagged as in [`../README.md`](../README.md).
 
 [saga-pc](https://github.com/opensagadev/saga-pc) decompiles TCS PC with the
-same compiler and flags, and its
-[`docs/compiler/`](https://github.com/opensagadev/saga-pc/tree/main/docs/compiler)
-explains VC8 from the compiler's own internals (`c2.dll`). Those notes are
-deeper than these cards, so read them first; each card links its matching
+same compiler and flags. Its notes, which explain VC8 from the compiler's own
+internals (`c2.dll`), are shared by the TT Games decompilations in
+[`tools/decomp-tools/notes/`](../../tools/decomp-tools/notes/README.md). They
+are deeper than these cards, so read them first; each card links its matching
 note. Keep the cards for what's specific to LEGO Batman or not covered
-there, and offer saga-pc what's new to them.
+there, and offer the shared notes what's new to them.
 
 Open the one section (`##` heading) that fits your diff, not the whole card.
 
-`tools/idiomscan.py 0x...` tags each differing spot with an entry of [`idioms.md`](idioms.md), saga-pc's
+`tools/decomp.py idiomscan 0x...` tags each differing spot with an entry of
+[`idioms.md`](../../tools/decomp-tools/notes/idioms.md), the shared
 catalogue of source spellings: grep it for the tag, don't read it whole.
 
 | Your diff shows | Read |

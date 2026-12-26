@@ -1,4 +1,4 @@
-# globals whose address in the original is known: from a matched function's operand, data that points at it, or a // GLOBAL (tools/linkstat.py, make refresh)
+# globals whose address in the original is known: from a matched function's operand, data that points at it, or a // GLOBAL (tools/decomp.py linkstat, make refresh)
 # addr	size (- unless src/ defines it)	name	section	source
 00851018	-	?g_unk00851018@@3NA	.rdata	-
 00851018	-	?g_unk00851018@@3NB	.rdata	-

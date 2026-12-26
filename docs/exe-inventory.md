@@ -27,7 +27,7 @@ No legal conclusions are drawn here.
 | class | bytes | produced today | how a build obtains it | what the repo holds |
 |---|---:|---:|---|---|
 | decompiled code (incl. libvorbis, libogg) | 3,097,208 | 3,087,124 | compiled from `src/` | the source (already) |
-| SDK libraries, code | 365,910 | 0 | `make vc8 dxsdk` and, for Steam, `make steam-crt` (section 2), then the link | nothing |
+| SDK libraries, code | 365,910 | 0 | `make vc8` and, for Steam, `make steam-crt` (section 2), then the link | nothing |
 | SDK libraries, data | 366,136 | 0 | same | nothing |
 | unattributed code in the library ranges | 2,563 | 0 | 1,276 B: import thunks, from the link; 1,287 B: unknown (section 2) | nothing if a library turns up, else source |
 | NVIDIA code in the game ranges, and `CONST` | 1,543 | 0 | NVIDIA's `nvapi.lib`, in no downloaded SDK | nothing |
@@ -106,7 +106,7 @@ download.microsoft.com carry a later one:
 The library sits in the `.msp` inside the update's `.exe`:
 `7z x` twice, then `cabextract` of
 `FL_libcmt_lib_____X86.3643236F_FC70_11D3_A536_0090278A1BB8`.
-`make steam-crt` does this for KB2538218 v2.
+`make steam-crt` does this for KB971090.
 
 | update | size | SHA-1 of the download | SHA-1 of its x86 `libcmt.lib` |
 |---|---:|---|---|
@@ -263,7 +263,7 @@ In order.
 ## 6. GOG
 
 PE level, plus the CRT check of section 2; GOG's data coverage is in
-`tools/symbols/link-gog.tsv` (`tools/linkstat.py`). Both exes: linker 8.0, no overlay,
+`tools/symbols/link-gog.tsv` (`tools/decomp.py linkstat`). Both exes: linker 8.0, no overlay,
 no certificate, no `.reloc`, valid checksum. GOG's (2008) is linked against the
 toolchain's CRT, Steam's (2025) against a later one; both libraries are
 available, so the CRT is no reason to prefer either as the target.

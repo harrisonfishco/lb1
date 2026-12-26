@@ -15,12 +15,12 @@ output with `head` or a line range.
 
 ```
 make match                 # builds every object; without it call targets go unchecked
-tools/twinmap.py           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
-tools/siblings.py          # pairs every stub with our own most similar matched function
+tools/decomp.py twinmap           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
+tools/decomp.py siblings          # pairs every stub with our own most similar matched function
 ```
 
-The results are in `build/`, never committed. Run `siblings.py` again after a
-pull, `twinmap.py` when the `ref/saga-pc` pin moves.
+The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
+pull, `twinmap` when the `ref/saga-pc` pin moves.
 
 In a git worktree the exe, the toolchain and the submodules are missing.
 `tools/lb.py` finds the main checkout's by itself; for the other tools:
@@ -75,7 +75,7 @@ Later differences follow from earlier ones, so go in this order:
 4. stack frame and saved registers
 5. register choice and instruction order
 
-Wrong targets come before all of it: `tools/targets.py 0x...` finds the
+Wrong targets come before all of it: `tools/decomp.py targets 0x...` finds the
 `0.1` that should be `0.1f`, the swapped callee, the swapped global. The score
 does not see them.
 
@@ -85,21 +85,21 @@ For a stub above about 85%, where only registers, slots or order are left:
 
 - `tools/lb.py puzzle 0x...`: our body, its spots, wrong targets, and matched
   functions that have the original's instructions at each spot, with the
-  source that made them (`tools/like.py`). Copy that spelling. From an exact
+  source that made them (`tools/decomp.py like`). Copy that spelling. From an exact
   sibling, copy all its forms at once: forms noted as "no gain" alone closed
   0x70cbb0 from 57.8 together.
-- `tools/spell.py 0x... <<'E'`: scores many spellings in one call, and every
+- `tools/decomp.py spell 0x... <<'E'`: scores many spellings in one call, and every
   combination of them, mostly in one compile. Put ten ideas in one call, not
   one idea in ten. `--show N` prints row N's differing instructions. Five
   calls without a gain: stop.
-- `tools/statics.py src/FILE`: tries the file's `extern` globals as defined
+- `tools/decomp.py statics src/FILE`: tries the file's `extern` globals as defined
   here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
   lost is a match.
 - `tools/mac.py 0x...`: the Mac twin's names, source file and disassembly.
   Reading it closed DoInput (80.1), RenderPointer (49.3) and DebrisDraw; where
   the two differ, the PC exe decides. The find is from discussion #526.
-- `tools/permute.py 0x...`: run it unattended, after you are done.
-  `tools/permute.py --all` sweeps every stub with edits that have closed a
+- `tools/decomp.py permute 0x...`: run it unattended, after you are done.
+  `tools/decomp.py permute --all` sweeps every stub with edits that have closed a
   function before (0x5193e0 went from 49.3 to 81.7). Most of the first sweep's
   higher scores (0x521f40, 0x6137e0, 0x593600, 0x5394e0, 0x42ad10) were refused
   because they changed behaviour or store order: check every gain against the
@@ -129,8 +129,8 @@ is in another file:
 Nothing is left to match. The work is the cleanup in
 [#35](https://github.com/wasdhjklxyz/lb1/issues/35), [#55](https://github.com/wasdhjklxyz/lb1/issues/55),
 [#12](https://github.com/wasdhjklxyz/lb1/issues/12) and [#468](https://github.com/wasdhjklxyz/lb1/issues/468);
-`tools/protos.py` lists the functions with more than one prototype. Should a
-function be a stub again, `make next` lists it and `tools/permute.py --batch
+`tools/decomp.py protos` lists the functions with more than one prototype. Should a
+function be a stub again, `make next` lists it and `tools/decomp.py permute --batch
 --minutes 1` searches every stub at 95% or more by itself.
 
 ## several agents at once

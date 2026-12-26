@@ -1,5 +1,6 @@
-# Keeps the SHA-pinned actions in .github/workflows/ and the reference
-# submodules (ref/saga, ref/saga-pc) current: one PR a week each at most,
+# Keeps the SHA-pinned actions in .github/workflows/, the shared tools
+# (tools/decomp-tools, its latest release) and the reference submodules
+# (ref/saga, ref/saga-pc) current: one PR a week each at most,
 # reviewed like any other change. A saga bump can move files around, so
 # check what make next and make new say before merging one.
 version: 2

@@ -5,3 +5,7 @@
 	path = ref/saga-pc
 	url = https://github.com/opensagadev/saga-pc
 	shallow = true
+[submodule "tools/decomp-tools"]
+	path = tools/decomp-tools
+	url = https://github.com/opensagadev/decomp-tools
+	branch = latest

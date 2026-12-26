@@ -7,57 +7,45 @@ The matching compiler, how it runs on Linux, and how to try the game.
 
 `cl.exe` 14.00.50727.762, `link.exe` 8.00.50727.762.
 
-The source is Microsoft-hosted: the *Windows SDK Update for Windows Vista*
-(Feb 2007) DVD ISO, on download.microsoft.com with a published SHA-1. Its
-compilers are the VS2005 SP1 ones, and it carries the SP1 CRT DLLs and the
-Win32 headers and import libs.
-
 ```
-make vc8            # tools/vc8.sh: download (1.2 GB), verify, extract, verify, smoke-test
+make vc8            # download, verify, install; needs only git
 ```
 
 It produces, in `toolchain/` (gitignored; `LB1_TOOLCHAIN=/elsewhere` to move it):
 
 ```
-toolchain/vc8/      Bin/ (cl, c1, c1xx, c2, link, lib, ml, mspdb80 ...)
-                    INCLUDE/ LIB/ (CRT headers, libcmt/libcpmt)
-toolchain/winsdk6/  Include/ Lib/ (windows.h, kernel32.lib, d3d9.h ...)
+toolchain/msvc8/      bin/ (cl, c1, c1xx, c2, link, mspdb80 ...)
+                      include/ lib/ (CRT headers, libcmt/libcpmt)
+                      PlatformSDK/ (Include/ Lib/: windows.h, kernel32.lib, d3d9.h ...)
+toolchain/msvc8-rtm/  bin/ (the RTM compiler, for one file, below)
+toolchain/dxsdk/      Include/ Lib/ (the DirectX SDK, below)
 ```
 
-Every load-bearing binary is pinned in `tools/compiler.sha256`, so two
-contributors can prove they hold the same bytes. Compilers are not
-redistributable, so the repo holds hashes, never the files.
+The script is `vc8/setup.py` in `tools/decomp-tools`, and saga-pc gets the same
+compiler from it. It checks every file against `vc8/toolchain.json` there, so
+two contributors hold the same bytes. Compilers are not redistributable, so the
+repos hold hashes, never the files.
 
 **One file is built with VC8 RTM** (14.00.50727.42, `RTM_SRCS` in
 `tools/match.py`): `batman/pc/unk_00531ff0.cpp`, where SP1 turns a
 `mov eax, 1` into `lea eax, [ebx+1]`. The exe's Rich header records build
-50727 for both, so only matching tells them apart. `make vc8` puts its `Bin/`
-in `toolchain/vc8-rtm/`, taken from Microsoft's VC++ 2005 Express ISO; headers
-and libs are SP1's. `tools/c2trace.py` still traces SP1's `c2.dll`.
+50727 for both, so only matching tells them apart. Headers and libs are SP1's.
+`tools/decomp.py c2trace` still traces SP1's `c2.dll`.
 
-One non-Microsoft file: `Bin/msvcr80.dll` is Wine's reimplementation (from
-`encounter/winedll`, LGPL). Microsoft's own `msvcr80.dll` aborts with R6034
-unless loaded through a side-by-side activation context, which wibo does not
-implement. The Microsoft copy is kept as `msvcr80.dll.ms` for real Wine.
+**DirectX SDK, August 2007**: the exe imports `d3dx9_35.dll`, first shipped in
+that release. The build and clangd put its headers ahead of the Windows SDK's.
 
-**DirectX SDK, August 2007** (the exe imports `d3dx9_35.dll`, first shipped in
-that release): `make dxsdk` (`tools/dxsdk.sh`). Microsoft no longer hosts it;
-the script downloads the original installer from the Internet Archive and
-refuses it unless its SHA-1 is the one Microsoft published, i.e.
-byte-identical to Microsoft's file. Headers and x86 libs land in
-`toolchain/dxsdk/`; the build and clangd put them ahead of the Windows SDK.
-
-**Steam's C runtime** (optional): `make steam-crt` (`tools/steamcrt.sh`, 262 MB
-from Microsoft). Steam's exe was linked with a later `libcmt.lib` than SP1's,
-which GOG's exe has: 25 CRT functions differ, and all 25 are exact in the
-library of Microsoft's update KB2538218 (#566). It lands in
-`toolchain/steam-crt/`. Only a real link of Steam's exe needs it, so nothing
-uses it yet and CI does not fetch it.
+**Steam's C runtime** (optional): `make steam-crt` (261 MB from Microsoft, needs
+`7z`). Steam's exe was linked with a later `libcmt.lib` than SP1's, which GOG's
+exe has: 25 CRT functions differ, and all 25 are exact in the library of
+Microsoft's update KB971090 (#566). It lands in `toolchain/msvc8-runtime/lib/`.
+Only a real link of Steam's exe needs it, so nothing uses it yet and CI does
+not fetch it.
 
 ## flags
 
 `CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy
-/Z7`. C files have no `/EHsc`, and the libvorbis sources in `src/lib/` mostly
+/Z7 /D_WIN32_WINNT=0x0501` (the Windows XP API). C files have no `/EHsc`, and the libvorbis sources in `src/lib/` mostly
 build with `/GS-` (same file has the list).
 
 ## running it on Linux
@@ -69,8 +57,8 @@ second opinion on a flag guess.
 
 ```
 # $VC8 and $WINSDK6 are exported by the devshell
-wibo $VC8/Bin/cl.exe /nologo /c /O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7 \
-     /I"Z:$VC8/INCLUDE" /I"Z:$WINSDK6/Include" \
+wibo $VC8/bin/cl.exe /nologo /c /O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7 /D_WIN32_WINNT=0x0501 \
+     /I"Z:$VC8/include" /I"Z:$WINSDK6/Include" \
      /Fo"Z:out.obj" "Z:in.cpp"
 ```
 

@@ -1,10 +1,10 @@
 # locals and the stack frame
 
-saga-pc's notes on the same compiler: [`stack-frames.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/stack-frames.md) (local copy under `ref/saga-pc/docs/compiler/`).
+The shared notes on this compiler: [`stack-frames.md`](../../tools/decomp-tools/notes/stack-frames.md).
 
 Stack frame size, local ordering, dead parameter slots, and how local declarations change stores and addressing.
 
-- [confirmed] **Only stack slots differ: count the references first**. `tools/c2trace.py slots NAME
+- [confirmed] **Only stack slots differ: count the references first**. `tools/decomp.py c2trace slots NAME
   --retail` prints each value's reference count beside the original's stack operands. Split a reused
   local (or join two) until the counts agree (`--swap A B`: which count changes exchange two
   slots), then swap neighbouring stores for the last tied pair
@@ -24,7 +24,7 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
   slots are left out. Input order: slots as they were made, from values sorted by size ascending, then count
   descending, then earlier last reference. Replayed to our own order in 0x4208f0 (25 slots), 0x440fd0,
   0x6afa10, 0x480420 and 0x5394e0.
-  - By hand: `tools/c2trace.py slots 0x... --retail` gives refs, sizes and slot numbers. Equal keys are
+  - By hand: `tools/decomp.py c2trace slots 0x... --retail` gives refs, sizes and slot numbers. Equal keys are
     permuted by the pivot swaps, so a tie depends on every slot, not only on the two that are swapped.
   - What to change: raise or lower counts in the replay until retail's order comes out, then look for source
     that adds that reference. A slot cannot have fewer references than retail's asm shows operands; it can

@@ -1,6 +1,6 @@
 # loops and switch
 
-saga-pc's notes on the same compiler: [`control-flow.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/control-flow.md) (local copy under `ref/saga-pc/docs/compiler/`).
+The shared notes on this compiler: [`control-flow.md`](../../tools/decomp-tools/notes/control-flow.md).
 
 Loop guards, rotation, unrolling, search loops, and switch/case lowering.
 

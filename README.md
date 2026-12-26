@@ -63,7 +63,7 @@ nix develop          # or set up by hand: docs/setup.md
 make hooks           # once per clone
 # copy LEGOBatman.exe from your install into orig/
 make verify          # checks you have a known exe
-make vc8 dxsdk       # fetches the compiler and DirectX SDK
+make vc8             # fetches the compiler and DirectX SDK
 make match           # should end with 0 differ
 ```
 
@@ -111,7 +111,8 @@ work:
 - [**saga-pc**](https://github.com/opensagadev/saga-pc), the PC decomp: it uses
   our exact compiler and flags, so its matched engine code was the first place
   to look. Its VC8 compiler notes, permuter and `whyline` tool are part of how
-  this project works.
+  this project works, through the shared
+  [decomp-tools](https://github.com/opensagadev/decomp-tools).
 - The map on [lb1.dev](https://lb1.dev) borrows its idea from their
   [progress page](https://opensaga.dev/progress/).
 

@@ -88,7 +88,7 @@ JOBS = {
     "gog": "`make check VERSION=gog`",
     "completeness": "every game function matched, and the site builds",
 }
-STEPS = ("format", "no cache of its own", "fetch the compiler", "matches", "progress", "site")
+STEPS = ("format", "no cache of its own", "shared tools", "fetch the compiler", "matches", "progress", "site")
 GREEN = "`check` passed on {sha}, every part of it:"
 RED = "I am sorry to say `check` did not pass on {sha}:"
 RED_LINES = "What it had to say:\n\n```\n{lines}\n```"

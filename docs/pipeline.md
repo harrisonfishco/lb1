@@ -69,7 +69,7 @@ The site's `LEGOBatman.exe` view is the other count: bytes that `src/` produces
 at the original's address, over the size of the file or section. Game code is
 live from `src/`; data, zeroed globals and the symbols a
 link would lack are as of the last `make refresh` (`tools/symbols/link.tsv`;
-`tools/linkstat.py` says how each is counted).
+`tools/decomp.py linkstat` says how each is counted).
 GOG's share is measured the same way from `src/` compiled with `LB1_GOG`,
 against GOG's exe and its own sections (`tools/symbols/link-gog.tsv`;
 `make progress` prints both).
@@ -97,11 +97,11 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/pc-names.csv` | exe, Mac binary, `mac-1.0.1.nm`, `functions.tsv`, `confirmed.txt`, `rejected.txt` | `tools/macnames.py` (skipped without the Mac binary) |
 | `tools/symbols/manifest.tsv`, `consts.tsv` (and `-gog`) | the exes, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
 | `tools/symbols/recorded.tsv` (and `-gog`) | the exes, `src/` | `tools/manifest.py generate` |
-| `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/linkmap.py` (skipped without the Ghidra project) |
+| `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` (skipped without the Ghidra project) |
 | `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
-| `tools/symbols/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/linkstat.py` |
-| `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/linkstat.py` |
+| `tools/symbols/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/decomp.py linkstat` |
+| `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/decomp.py linkstat` |
 
 The manifest generator never reads `src/`, so a PR can't change what it is
 judged against. A PR that changes only `src/` merges itself when `check` is
@@ -191,13 +191,13 @@ already has its `exe` status.
 ## generated, never committed
 
 - `build/`: one object per source file, shared by `tools/match.py`,
-  `tools/reloccheck.py`, `tools/manifest.py` and `tools/fuzzy.py`. Each
+  `tools/reloccheck.py`, `tools/manifest.py` and `tools/decomp.py fuzzy`. Each
   records the files the compiler read for it and is rebuilt when the source,
   one of those files, the flags or the toolchain changes, or when a file of
   the same name appears in `src/` (it could be found first). `rm -r build`
   is always safe; CI never has one.
-- `build/sagapc-map.tsv` (`tools/twinmap.py`), `build/sib.json`
-  (`tools/siblings.py`), `build/statics.jsonl` (`tools/statics.py`) and
+- `build/sagapc-map.tsv` (`tools/decomp.py twinmap`), `build/sib.json`
+  (`tools/decomp.py siblings`), `build/statics.jsonl` (`tools/decomp.py statics`) and
   `build/rows/`: what `tools/lb.py` shows about a function (`docs/agents.md`).
 - The site, `todo.md`, `data.json`, `badge.json`: CI builds them on every
   push to main (`.github/workflows/progress.yml`). `make progress` builds the

@@ -114,7 +114,7 @@ class View:
         self.table = Table()
         self.OPTIONAL_HEADER = pe.OPTIONAL_HEADER
         self.base = pe.OPTIONAL_HEADER.ImageBase
-        self.gog, self.steam = self.table.gog, self.table.steam
+        self.placed, self.annotated = self.table.gog, self.table.steam
         self.sections = [SimpleNamespace(Name=name.encode(), VirtualAddress=va - self.base,
                                          Misc_VirtualSize=size, SizeOfRawData=raw)
                          for name, va, size, raw in self.table.sections]
@@ -188,7 +188,7 @@ class View:
         self.real.parse_data_directories(*args, **kwargs)
         self.DIRECTORY_ENTRY_IMPORT = [
             SimpleNamespace(dll=e.dll, imports=[
-                SimpleNamespace(address=self.steam(i.address), name=i.name, ordinal=i.ordinal) for i in e.imports])
+                SimpleNamespace(address=self.annotated(i.address), name=i.name, ordinal=i.ordinal) for i in e.imports])
             for e in getattr(self.real, "DIRECTORY_ENTRY_IMPORT", [])]
 
 

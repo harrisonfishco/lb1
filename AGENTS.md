@@ -32,15 +32,15 @@ thousand functions matched by agents: read it before your first change.
   about the function; `tools/lb.py def FILE NAME NAME...` any number of types
   and declarations at once.
 - Read the `hint:` lines of `why` first: the score does not see a wrong float
-  constant (`0.1` for `0.1f`) or call target. `tools/targets.py 0x...` lists
+  constant (`0.1` for `0.1f`) or call target. `tools/decomp.py targets 0x...` lists
   those for a whole function.
 - **Fix in this order**: call targets, calls, branches, reads and writes,
   frame. Registers and order last, most follow from the rest.
 - Read the card in `brain/vc8/` for your kind of diff. Cards are long: find
   the `##` section, don't load the whole file.
-- Only registers, stack slots or order differ? `tools/permute.py 0x...`,
-  `tools/spell.py 0x...` (many spellings in one call), `tools/statics.py
-  src/FILE` and `tools/c2trace.py registers|slots|operands 0x...`.
+- Only registers, stack slots or order differ? `tools/decomp.py permute 0x...`,
+  `tools/decomp.py spell 0x...` (many spellings in one call), `tools/decomp.py statics
+  src/FILE` and `tools/decomp.py c2trace registers|slots|operands 0x...`.
 
 ## when you stop
 

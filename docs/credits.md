@@ -31,8 +31,10 @@ checking the licence and the engine revision.
   `src/nu2api/{nucore,nu3d,numath,nusound,nufile}` layout, `nupad.cpp`.
 - **saga-pc** — LEGO® Star Wars™: The Complete Saga (PC), matching decomp with
   our compiler, GPL-3.0. https://github.com/opensagadev/saga-pc . The
-  `ref/saga-pc` submodule: bodies, names, VC8 compiler notes, and the permuter
-  and `whyline` ported into `tools/`.
+  `ref/saga-pc` submodule: bodies, names, VC8 compiler notes, and the permuter,
+  `whyline` and the compiler setup in `tools/decomp-tools`
+  (https://github.com/opensagadev/decomp-tools), which the TT Games decomps
+  share.
 - **matohero** — BIONICLE® Heroes (PC 2006, MSVC 7.1).
   https://github.com/ChristopherJMiller/matohero . Closest workflow
   analogue: pairs PC functions with PS2-prototype symbols by strings, call
@@ -62,4 +64,4 @@ checking the licence and the engine revision.
 
 - Ghidra (NSA), ReVa (cyberkaida), ghidra-delinker-extension (boricj),
   wibo (decompals), objdiff (encounter), reccmp (isledecomp; the annotation
-  grammar), Steamless (atom0s), encounter/winedll (Wine's msvcr80 build).
+  grammar), Steamless (atom0s).

@@ -28,7 +28,7 @@ Which tool for which step: [`docs/agents.md`](../../docs/agents.md).
   one address and keeps the first full match.
 - [confirmed] `make match` reports `MISS` (fails) for an annotated function missing from
   the .obj, e.g. a static nothing references, instead of aborting the file;
-  `__declspec(...)` before a definition is skipped. `tools/disasm.py` now
+  `__declspec(...)` before a definition is skipped. `tools/decomp.py disasm` now
   disassembles to the first int3 or next known start, not ghidra's size.
 - [confirmed] `make new FUNC=0x... NAME=SagaName` uses that name when the address has no
   pairing yet; `tools/scratch/bytesearch.py` searches `.text` for a byte
@@ -52,9 +52,9 @@ Which tool for which step: [`docs/agents.md`](../../docs/agents.md).
   a C++ TU references a mangled name while terrain.c defines C `_ShadNorm`;
   check the Mac symbol (`llvm-nm`, unmangled = C) and declare `extern "C"`.
 - [confirmed] **Only registers, stack slots or operand order differ**:
-  `tools/c2trace.py registers|slots|operands 0x...` traces c2.dll's own
+  `tools/decomp.py c2trace registers|slots|operands 0x...` traces c2.dll's own
   choices (gdb under wibo); `slots --retail` puts the original's frame next
   to ours (0x004ddc80), and `slots --swap A B` says which reference count
   changes would exchange two slots. `registers --brief NAME NAME@LINE` prints
   only those variables; `--variants` (any view) reads spellings from stdin
-  like `tools/spell.py` and prints what each one changes in the report.
+  like `tools/decomp.py spell` and prints what each one changes in the report.

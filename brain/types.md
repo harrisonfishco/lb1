@@ -1,7 +1,7 @@
 # shared types and prototypes
 
 One definition per type and one prototype per function is the goal (#55).
-`src/` is not there yet. `tools/protos.py` lists names declared with more than
+`src/` is not there yet. `tools/decomp.py protos` lists names declared with more than
 one prototype (`--engine`: only the engine).
 
 ## replacing a partial view
