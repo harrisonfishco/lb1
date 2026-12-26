@@ -8732,9 +8732,12 @@ extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 extern numtx_s numtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x006af2e0
-void AILocatorSet_AssignNearestLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
-                                       Unk6af2e0Ent *ent, f32 r, nuvec_s *pos,
+void AILocatorSet_AssignNearestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
+                                       GameObject_s *ent_, f32 r, nuvec_s *pos,
                                        nuvec_s *pos2, f32 radius, int flag) {
+  Unk6af2e0Obj *obj = (Unk6af2e0Obj *)obj_;
+  Unk6af250Arg *arg = (Unk6af250Arg *)arg_;
+  Unk6af2e0Ent *ent = (Unk6af2e0Ent *)ent_;
   f32 best = (f32)3.4028234663852886e+38;
   int bi = -1;
   f32 rsq;
@@ -8777,9 +8780,12 @@ void AILocatorSet_AssignNearestLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
   }
 }
 // FUNCTION: LEGOBATMAN 0x006af480
-void AILocatorSet_AssignFurthestLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
-                                        Unk6af2e0Ent *ent, f32 r, nuvec_s *pos,
+void AILocatorSet_AssignFurthestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
+                                        GameObject_s *ent_, f32 r, nuvec_s *pos,
                                         nuvec_s *pos2, f32 radius, int flag) {
+  Unk6af2e0Obj *obj = (Unk6af2e0Obj *)obj_;
+  Unk6af250Arg *arg = (Unk6af250Arg *)arg_;
+  Unk6af2e0Ent *ent = (Unk6af2e0Ent *)ent_;
   f32 best = 0.0f;
   int bi = -1;
   nuvec_s tmp;
@@ -8827,9 +8833,12 @@ void AILocatorSet_AssignFurthestLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
 extern "C++" unsigned int NuRandInt(void);
 
 // FUNCTION: LEGOBATMAN 0x006af620
-void AILocatorSet_AssignRandomLocator(Unk6af2e0Obj *obj, Unk6af250Arg *arg,
-                                      Unk6af2e0Ent *ent, f32 r, nuvec_s *pos,
+void AILocatorSet_AssignRandomLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
+                                      GameObject_s *ent_, f32 r, nuvec_s *pos,
                                       f32 radius, int flag) {
+  Unk6af2e0Obj *obj = (Unk6af2e0Obj *)obj_;
+  Unk6af250Arg *arg = (Unk6af250Arg *)arg_;
+  Unk6af2e0Ent *ent = (Unk6af2e0Ent *)ent_;
   f32 best = (f32)3.4028234663852886e+38;
   nuvec_s tmp;
   int n;
@@ -12637,8 +12646,11 @@ void FUN_006b8b40(AISYS *system, AIPACKET *packet, APIOBJECT *object,
 }
 
 // FUNCTION: LEGOBATMAN 0x006b8c30
-void AISysCharacterMovement(void *a, Unk6b8c30Self *self, Unk6b8c30Tgt *tgt,
+void AISysCharacterMovement(AISYS *a_, AIPACKET *self_, APIOBJECT *tgt_,
                             f32 d) {
+  void *a = (void *)a_;
+  Unk6b8c30Self *self = (Unk6b8c30Self *)self_;
+  Unk6b8c30Tgt *tgt = (Unk6b8c30Tgt *)tgt_;
   self->flags &= 0xdfffffff;
   if (g_unk00ad6958 &&
       ((int (*)(void *, void *, void *))g_unk00ad6958)(a, self, tgt)) {
@@ -12798,7 +12810,8 @@ void Unk006b9080::FUN_006b9080(int a, float b, float c) {
   grid->FUN_006b8ed0(a, b, c);
 }
 
-f32 *NuCameraGetAxes(void);
+struct nucamera_s;
+nucamera_s *NuCameraGetAxes(void);
 
 // GLOBAL: LEGOBATMAN 0x0099e370
 extern f32 g_bugPitFarDist;
@@ -12817,7 +12830,7 @@ void BugPitView::MarkVisible(BugPitFrustum *frustum) {
   BugPitViewCell *prev = 0;
   BugPitFrP lo;
   BugPitFrP hi;
-  f32 *axes = NuCameraGetAxes();
+  f32 *axes = (f32 *)NuCameraGetAxes();
   lo.y = cam->y - 1.0f;
   hi.y = cam->y + 1.0f;
   BuildFrustum((BugPitCamData *)axes, &lo, &hi, frustum, 10.0f);
@@ -17237,7 +17250,9 @@ void AIScriptProcessorInit(void *, void *, void *, void *, void *, void *, i32,
 void FUN_006b9720(Unk006be0e0Proc *self, void *state);
 
 // FUNCTION: LEGOBATMAN 0x006be0e0
-i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name) {
+i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor_,
+                                     char *name) {
+  Unk006be0e0Proc *processor = (Unk006be0e0Proc *)processor_;
   void *state;
   if (name == NULL || processor == NULL || processor->script == NULL) {
     return 0;

@@ -154,8 +154,8 @@ extern GCDATA g_unk00963cd0;
 extern i16 g_unk009cd6c8;
 
 i32 CharIDFromName(char *name);
-void Move_CHARACTER(void);
-void Animate_CHARACTER(void);
+void Move_CHARACTER(GameObject_s *);
+void Animate_CHARACTER(GameObject_s *);
 
 // from saga legoapi/characters/core/characters.cpp
 // FUNCTION: LEGOBATMAN 0x0041d880
@@ -191,8 +191,8 @@ void Move_VEHICLE(GameObject_s *go);
 void Animate_VEHICLE(GameObject_s *);
 void Move_BEAST(GameObject_s *);
 void Animate_BEAST(GameObject_s *);
-void Move_CRITTER(void);
-void Animate_CRITTER(void);
+void Move_CRITTER(GameObject_s *);
+void Animate_CRITTER(GameObject_s *);
 void Move_DRAGBOMB(GameObject_s *object);
 
 // GLOBAL: LEGOBATMAN 0x009364a4
@@ -4805,7 +4805,8 @@ void SetFlicker(GameObject_s *object, f32 duration);
 void ResetCoinPacket(COINPACKET_s *packet);
 
 // FUNCTION: LEGOBATMAN 0x00426fd0
-void ResetPlayerMoves(char *object) {
+void ResetPlayerMoves(GameObject_s *object_) {
+  char *object = (char *)object_;
   char *character_data;
   FUN_00423780(object, 1);
   FUN_0041db30(object, OF(char *, object, 0x54));
@@ -4980,7 +4981,8 @@ i32 CanPullLevers(i32 character_id);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x00427150
-void InitPlayerAI(char *object) {
+void InitPlayerAI(GameObject_s *object_) {
+  char *object = (char *)object_;
   char *character;
   u8 type;
   u64 route_mask;
@@ -5713,19 +5715,20 @@ i32 FUN_0059b990(void *model, void *character_data, void *animation,
                  void *auxiliary, void *object, u32 flags, void *joints,
                  i32 joint_count, i32 paused, f32 frametime, void *output,
                  void *callback, void *debris);
-void FUN_007328a0(f32 *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
+void FUN_007328a0(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 zero,
                   u16 roll);
 
 // GLOBAL: LEGOBATMAN 0x009c5978
 extern i32 addcreature_override_id_check;
 // GLOBAL: LEGOBATMAN 0x009368f8
 extern f32 default_mover_extra;
-char *GamePad_Allocate(void);
+GAMEPAD_s *GamePad_Allocate(void);
 void Unk4c51b0_Clear(char *object);
 void FUN_005f1380(char *o);
 
 // FUNCTION: LEGOBATMAN 0x00428c70
-i32 InitCreature(char *object, i32 id, i32 parameter) {
+i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
+  char *object = (char *)object_;
   char *character;
   nuvec_s start;
   char **animations;
@@ -5758,7 +5761,7 @@ i32 InitCreature(char *object, i32 id, i32 parameter) {
        0x40000) == 0) {
     OF(u32, object, 0x1f8) |= 0x40;
   }
-  pad = GamePad_Allocate();
+  pad = (char *)GamePad_Allocate();
   OF(char *, object, 0x112c) = pad;
   OF(u8, pad, 0x25) = 1;
   OF(u8, object, 0x15c7) = OF(u8, object, 0x15c6) =
@@ -5923,7 +5926,8 @@ i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
           }
           if (radius > 0.0f) {
             radius = FUN_0042e480(object) * radius;
-            FUN_007328a0(&secondary->m30, OF(f32, object, 0xa8) * radius,
+            FUN_007328a0((nuvec_s *)&secondary->m30,
+                         OF(f32, object, 0xa8) * radius,
                          (i32)(alpha * OF(f32, object, 0x1554) *
                                OF(f32, object, 0x1450)),
                          OF(u16, object, 0x159e), 0, OF(u16, object, 0x15a0));

@@ -578,8 +578,7 @@ typedef struct DWA_WEIGHT_BLOCK { // size 0x208
 i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *, struct numtx_s *, i32, i16 *,
                       struct numtx_s *, DWA_WEIGHT_BLOCK **, i32);
 
-void NuHGobjEval(NUHGOBJ_EVAL *, i32, NUHGOBJ_JOINT_OVERRIDE *,
-                 struct numtx_s *);
+void NuHGobjEval(NUHGOBJ_EVAL *, i32, void *, numtx_s *);
 
 #include <string.h>
 

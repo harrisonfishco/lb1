@@ -952,7 +952,7 @@ unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 char *FUN_0062c4c0(char *obj);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
 i32 IsUnk0062bf50Clear(void *obj, i32 item);
 
@@ -1205,7 +1205,8 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
   }
   if (player->fb64 != NULL && player->b82 == 0x20) {
     techno = (TechnoHoldTarget *)FUN_0062c4c0((char *)player);
-    if (techno != NULL && player->b24d != 0 && ObjLandReady((char *)player)) {
+    if (techno != NULL && player->b24d != 0 &&
+        ObjLandReady((GameObject_s *)player)) {
       dist = NuVecDistSqr((nuvec_s *)(char *)&player->reach_pos,
                           (nuvec_s *)(char *)&techno->stand_pos, 0);
       if (techno->built && dist < radius * radius &&

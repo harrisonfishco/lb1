@@ -1942,7 +1942,8 @@ extern int DAT_00adf6d4;
 void _NuMtlUpdatePS(void *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00732530
-Unk00732530Obj *NuGHGRead(char *path, u32 *buf, variptr_u end) {
+Unk00732530Obj *NuGHGRead(char *path, variptr_u *buf_, variptr_u end) {
+  u32 *buf = (u32 *)buf_;
   int i = 0;
   DAT_00adf6d4 = 1;
   Unk00732530Obj *obj = (Unk00732530Obj *)FUN_00731b70(path, buf, end, 0);
@@ -2098,7 +2099,8 @@ void NuTexDestroy(int);
 void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag);
 
 // FUNCTION: LEGOBATMAN 0x007328a0
-void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d) {
+void FUN_007328a0(nuvec_s *p_, f32 r, i32 a, u16 b, u16 c, u16 d) {
+  f32 *p = (f32 *)p_;
   FUN_0071ddc0(p, r, a, b, c, d, 0);
 }
 

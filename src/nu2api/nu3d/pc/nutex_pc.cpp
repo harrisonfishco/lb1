@@ -545,13 +545,16 @@ found:
 }
 
 // from saga-pc nu3d_pc_includes.cpp
+struct GRAPHICS_RENDER_TEXTURE;
 // FUNCTION: LEGOBATMAN 0x006e4900
-i32 PCGraphicsEffectTextureWidth(UnkGraphicsRenderTexture *texture) {
+i32 PCGraphicsEffectTextureWidth(GRAPHICS_RENDER_TEXTURE *texture_) {
+  UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)texture_;
   return texture->width;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e4910
-i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture) {
+i32 PCGraphicsEffectTextureHeight(GRAPHICS_RENDER_TEXTURE *texture_) {
+  UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)texture_;
   return texture->height;
 }
 

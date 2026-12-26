@@ -3020,7 +3020,8 @@ i32 Hub_CheckPlayerArea(HubObjView *o) {
 extern i32 Hub_CheckPlayerArea(HubObjView *o);
 
 // FUNCTION: LEGOBATMAN 0x00499cf0
-i32 Hub_CheckPlayerFlag(HubObjView *o) {
+i32 Hub_CheckPlayerFlag(WORLDINFO_s *o_) {
+  HubObjView *o = (HubObjView *)o_;
   if (o->info->flags & 0x1000000) {
     if (!Hub_CheckPlayerArea(o)) {
       return 1;
@@ -5275,7 +5276,7 @@ extern NUVEC4 g_unk0093f600;
 extern NUVEC4 g_unk0093f630;
 extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-void SetLevelSfxBits(i32 a);
+void SetLevelSfxBits(WORLDINFO_s *a);
 
 struct Unk49e860Slot {
   GameObject_s *obj;
@@ -5381,7 +5382,7 @@ void Hub_Init(WORLDINFO_s *wi) {
 // FUNCTION: LEGOBATMAN 0x0049e860
 void FUN_0049e860(i32 mode) {
   if (g_unk00936940 != -1) {
-    SetLevelSfxBits(mode);
+    SetLevelSfxBits((WORLDINFO_s *)mode);
     g_unk00936940 = -1;
   }
   for (i32 i = 0; i < 3; i++) {

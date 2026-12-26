@@ -123,7 +123,7 @@ struct LEVELDATA_s483510 {
   char pad0[0x62];
   i16 idx;
 };
-LEVELDATA_s483510 *Level_FindByName(char *name, i32 *idx_out);
+LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
 void *NewCutScene(void *a, void *cutscene_sys, char *name, i32 b);
 void Level_SetCurrent(i32 idx);
 void CompleteLevel(WORLDINFO_s *world);
@@ -142,7 +142,7 @@ void GizActions_CompleteLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
       cutscene = value + NuStrLen("cutscene=");
     } else if ((value = NuStrIStr(params[index], "newlevel=")) != 0) {
       value += NuStrLen("newlevel=");
-      level = Level_FindByName(value, 0);
+      level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
     }
   }
   if (FreePlay == 0 && cutscene != 0 &&
@@ -165,10 +165,10 @@ void GizActions_GoToNewLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
     char *value = NuStrIStr(params[index], "freeplay_level=");
     if (value != 0) {
       value += NuStrLen("freeplay_level=");
-      freeplay_level = Level_FindByName(value, 0);
+      freeplay_level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
     } else if ((value = NuStrIStr(params[index], "level=")) != 0) {
       value += NuStrLen("level=");
-      level = Level_FindByName(value, 0);
+      level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
     } else if ((value = NuStrIStr(params[index], "cutscene=")) != 0) {
       cutscene = value + NuStrLen("cutscene=");
     }
@@ -885,7 +885,8 @@ struct Unk486120View {
 };
 
 // FUNCTION: LEGOBATMAN 0x00486120
-void FUN_00486120(Unk486120View *p) {
+void FUN_00486120(GameObject_s *p_) {
+  Unk486120View *p = (Unk486120View *)p_;
   if (p->buf != 0) {
     memset(p->buf, 0, 0x630);
   }
@@ -1852,7 +1853,9 @@ i32 GizForce_Complete(Giz004875b0 *g) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00487630
-i32 GizForce_GameObjUsingForce(Unk487630View *o, void *p) {
+i32 GizForce_GameObjUsingForce(GameObject_s *o_, GIZFORCE_s *p_) {
+  Unk487630View *o = (Unk487630View *)o_;
+  void *p = (void *)p_;
   if (p != 0 && o != 0 && o->f9db == 8 && o->f1618 == p)
     return 1;
   return 0;

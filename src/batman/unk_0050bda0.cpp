@@ -802,7 +802,7 @@ struct Unk0050d800Locator {
 };
 void InitSurfaceInfo(GameObject_s *game_object);
 struct Unk5f8e80View;
-i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 extern nuvec_s v000;
 
 // FUNCTION: LEGOBATMAN 0x0050d800
@@ -837,7 +837,7 @@ void ChemicalWorks_A_Update(WORLDINFO_s *world_) {
           hover->respawn_position = hover->position;
       hover->velocity = v000;
       InitSurfaceInfo(hover);
-      SetObjOnSurface((Unk5f8e80View *)hover, 0);
+      SetObjOnSurface((GameObject_s *)hover, 0);
     }
   }
 }

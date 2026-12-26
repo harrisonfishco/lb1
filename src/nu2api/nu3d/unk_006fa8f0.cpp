@@ -350,7 +350,8 @@ void FUN_006f5590(void);
 void NudxInput_Clearflags(void);
 void DrawBucketFlush_007330f0(i32 idx, u8 flag);
 bool IsUnk720790Positive(i32 index);
-NUNATIVETEX *NuTextureGetDimensions(i32 tex_id);
+struct nunativetex_s;
+nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
 static void Unk_006e40d0(...) {}
 
@@ -630,7 +631,7 @@ i32 NuRndrSwapScreen(i32 mode) {
     if (s->bucket != -1 && IsUnk720790Positive(s->bucket))
       DrawBucketFlush_007330f0(s->bucket, 1);
     if (s->texture) {
-      NUNATIVETEX *tex = NuTextureGetDimensions(s->texture);
+      NUNATIVETEX *tex = (NUNATIVETEX *)NuTextureGetDimensions(s->texture);
       i32 index = tex - g_Unk029dd080;
       if (index >= 0 && index < 16) {
         GRAPHICS_RENDER_TEXTURE *target = tex->target;

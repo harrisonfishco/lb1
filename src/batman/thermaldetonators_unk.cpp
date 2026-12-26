@@ -220,7 +220,8 @@ struct WorldInfoView {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // FUNCTION: LEGOBATMAN 0x004fa2b0
-void PartKill_ThermalDetonator(u8 *obj, i32 arg) {
+void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
+  u8 *obj = (u8 *)obj_;
   if (obj != NULL) {
     if (*(u8 **)(obj + 0xd4) != NULL) {
       AiSetAlert(*(u8 **)(obj + 0xd4), obj + 0x30, 1);

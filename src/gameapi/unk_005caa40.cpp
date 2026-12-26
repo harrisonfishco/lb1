@@ -1534,7 +1534,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 i32 random_types, i32 flags);
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index,
                            nuvec_s *position);
-void ObjHitObj(void *a, void *obj, i32 b, i32 c, i32 d, i32 e);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 
 // GLOBAL: LEGOBATMAN 0x00960da4
 extern i32 g_unk00960da4; // the build-it hint
@@ -1945,7 +1945,7 @@ extern i16 g_unk00961944; // build animation
 extern i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit,
                                             GameObject_s *player);
 i32 NetCharMatches(void *obj, i32 context);
-i32 ObjLandReady(void *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 IsUnk0062bf50Clear(void *obj, i32 kind);
 GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 a);
 void FUN_0062c880(void *obj, void *buildit, i32 kind);

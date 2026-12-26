@@ -33,13 +33,15 @@ struct EpisodeRec {
   EpArea *intro_area;
 };
 extern "C++" {
-EpNufpar *NuFParCreate(char *filename);
+struct nufpar_s;
+nufpar_s *NuFParCreate(char *filename);
 struct nufpar_s;
 i32 NuFParGetLine(nufpar_s *parser);
 i32 NuFParGetWord(nufpar_s *parser);
 i32 NuFParGetInt(nufpar_s *parser);
 void NuFParDestroy(nufpar_s *parser);
-EpArea *Area_FindByName(char *name, i32 *indexDest);
+struct AREADATA_s;
+AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 }
 // Stand-in for the empty report function at 0x00648940 (arcade_unk.cpp): the
 // callers keep ecx across it, so it is visible and variadic here.
@@ -49,7 +51,7 @@ static void Unk_00648940(...) {}
 EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
                                    VARIPTR *buffer_end, i32 max_count,
                                    i32 *count_out) {
-  EpNufpar *parser = NuFParCreate(path);
+  EpNufpar *parser = (EpNufpar *)NuFParCreate(path);
   EpisodeRec *episode_base;
   EpisodeRec *episode;
   i32 episode_count;
@@ -91,7 +93,7 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
           i32 j;
           i32 found;
 
-          area = Area_FindByName(parser->word, &area_index);
+          area = (EpArea *)Area_FindByName(parser->word, &area_index);
           if (area_index != -1) {
             for (i = 0; i < episode->area_count; i++) {
               if (episode->area_ids[i] == area_index) {
@@ -132,7 +134,7 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
         episode->flags |= 2;
       } else if (NuStrICmp(parser->word, "intro_area") == 0) {
         if (NuFParGetWord((nufpar_s *)parser) != 0) {
-          episode->intro_area = Area_FindByName(parser->word, 0);
+          episode->intro_area = (EpArea *)Area_FindByName(parser->word, 0);
         }
       }
     } else if (NuStrICmp(parser->word, "episode_start") == 0 &&

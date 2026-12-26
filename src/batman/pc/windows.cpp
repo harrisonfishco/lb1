@@ -42,7 +42,8 @@ extern CURSORMTL_s *g_mouseCursorMtl;
 
 struct nunativetex_s;
 i32 NuTexCreateNative(nunativetex_s *tex);
-CURSORMTL_s *NuMtlCreate(i32 count);
+struct numtl_s;
+numtl_s *NuMtlCreate(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 
@@ -55,7 +56,7 @@ void PCCreateMouseCursorMaterial() {
     tex->size = 0x1080;
     g_mouseCursorTid = NuTexCreateNative((nunativetex_s *)tex);
   }
-  g_mouseCursorMtl = NuMtlCreate(1);
+  g_mouseCursorMtl = (CURSORMTL_s *)NuMtlCreate(1);
   g_mouseCursorMtl->f54 = 1.0f;
   g_mouseCursorMtl->f58 = 1.0f;
   g_mouseCursorMtl->f5c = 1.0f;

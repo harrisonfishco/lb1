@@ -1720,7 +1720,8 @@ struct Unk5f10f0View {
 };
 
 // FUNCTION: LEGOBATMAN 0x005f10f0
-__int64 GetUnk5f10f0(Unk5f10f0View *p) {
+__int64 GetUnk5f10f0(GameObject_s *p_) {
+  Unk5f10f0View *p = (Unk5f10f0View *)p_;
   if (p != 0 && p->mid != 0 && p->mid->inner != 0)
     return p->mid->inner->f30;
   return 0;
@@ -5024,7 +5025,7 @@ Unk0062c0f0Target *FUN_0062c0f0(Unk0062c0f0Obj *o);
 Unk0062c160Target *FUN_0062c160(Unk0062c160Obj *o);
 i32 Unk_0062c5b0(char *obj);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 void KillPart(PART_s *part, i32 reason);
 void FUN_005a7d20(ViewA_005a7d20 *a, ViewB_005a7d20 *b);
 i32 FUN_004c56e0(char *obj);
@@ -5388,7 +5389,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
       }
     }
   } else {
-    if (PIOBJ(obj)->ground_flags != 0 && ObjLandReady((char *)obj)) {
+    if (PIOBJ(obj)->ground_flags != 0 && ObjLandReady((GameObject_s *)obj)) {
       if (attack_pressed) {
         attack = 1;
       } else if (use_pressed) {
@@ -5397,7 +5398,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
     }
     if (mode == 0) {
       if ((PIOBJ(obj)->flags & 0x80) && PIOBJ(obj)->ground_flags != 0 &&
-          ObjLandReady((char *)obj)) {
+          ObjLandReady((GameObject_s *)obj)) {
         if (IsUnk0062bf50Clear((Unk0062bf50 *)obj, 0xe)) {
           plug_flags = GetUnk5f1810((Unk5f1810View *)obj);
           if ((u16)plug_flags) {
@@ -5510,7 +5511,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         need = 0x10000000;
       }
       if ((carried & need) && PIOBJ(obj)->ground_flags != 0 &&
-          ObjLandReady((char *)obj)) {
+          ObjLandReady((GameObject_s *)obj)) {
         i32 kind = 0xb;
         WorldInfo_CurrentlyActive();
         FUN_005f1850((u8 *)obj, need);
@@ -5595,7 +5596,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
   }
   if (mode == 0) {
     if ((PIOBJ(obj)->flags & 0x80) && PIOBJ(obj)->ground_flags != 0 &&
-        ObjLandReady((char *)obj)) {
+        ObjLandReady((GameObject_s *)obj)) {
       if (IsUnk0062bf50Clear((Unk0062bf50 *)obj, 0xd)) {
         u8 *part = FUN_005f2270((u8 *)obj, NULL);
         if (part != NULL) {

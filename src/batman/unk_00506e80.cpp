@@ -510,7 +510,9 @@ struct Unk507d70Anim {
 };
 
 i32 NuSpecialExistsFn(nuhspecial_s *special);
-Unk507d70Anim *NuSpecialGetInstAnim(nuhspecial_s *special);
+struct nuinstanim_s;
+struct nuhspecial_s;
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
 // A searchlight turret of the harbour boss fight, 0x28 bytes.
@@ -608,13 +610,16 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
   NuSpecialFind(world->scn140, &g_unk507d70_searchlights[1], "searchlight2", 0);
   NuSpecialFind(world->scn140, &g_unk507d70_searchlights[2], "searchlight3", 0);
   if (NuSpecialExistsFn(&g_unk507d70_searchlights[0])) {
-    g_unk507d70_anims[0] = NuSpecialGetInstAnim(&g_unk507d70_searchlights[0]);
+    g_unk507d70_anims[0] =
+        (Unk507d70Anim *)NuSpecialGetInstAnim(&g_unk507d70_searchlights[0]);
   }
   if (NuSpecialExistsFn(&g_unk507d70_searchlights[1])) {
-    g_unk507d70_anims[1] = NuSpecialGetInstAnim(&g_unk507d70_searchlights[1]);
+    g_unk507d70_anims[1] =
+        (Unk507d70Anim *)NuSpecialGetInstAnim(&g_unk507d70_searchlights[1]);
   }
   if (NuSpecialExistsFn(&g_unk507d70_searchlights[2])) {
-    g_unk507d70_anims[2] = NuSpecialGetInstAnim(&g_unk507d70_searchlights[2]);
+    g_unk507d70_anims[2] =
+        (Unk507d70Anim *)NuSpecialGetInstAnim(&g_unk507d70_searchlights[2]);
   }
   if (g_unk507d70_boss != 0) {
     g_unk507d70_boss_state = *(i8 *)((u8 *)g_unk507d70_boss + 0x15c7);

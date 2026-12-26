@@ -400,7 +400,7 @@ struct SfxNamePair005a0e40 {
 extern GameAudioView005a0e40 *GameAudio;
 extern GameAudioView005a0e40 GameAudio_Default;
 extern SfxNamePair005a0e40 g_sfxNames005a0e40[];
-NuFParView005a0e40 *NuFParCreate(char *filename);
+nufpar_s *NuFParCreate(char *filename);
 i32 NuFParGetLine(nufpar_s *p);
 i32 NuFParGetWord(nufpar_s *p);
 void NuFParDestroy(nufpar_s *p);
@@ -415,7 +415,7 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
     GameAudio_Default.sfx[i] = -1;
   GameAudio_Default.a = a;
   GameAudio_Default.b = b;
-  NuFParView005a0e40 *p = NuFParCreate(filename);
+  NuFParView005a0e40 *p = (NuFParView005a0e40 *)NuFParCreate(filename);
   if (p != 0) {
     while (NuFParGetLine((nufpar_s *)p)) {
       if (NuFParGetWord((nufpar_s *)p)) {
@@ -680,7 +680,8 @@ extern void CamResetFloats_005a1720(CamResetView *cam);
 extern void FUN_00616390(void);
 
 // FUNCTION: LEGOBATMAN 0x005a26f0
-void GameCam_Reset(CamResetView *cam) {
+void GameCam_Reset(GAMECAMERA_s *cam_) {
+  CamResetView *cam = (CamResetView *)cam_;
   if (cam == 0) {
     cam = (CamResetView *)GameCam;
   }

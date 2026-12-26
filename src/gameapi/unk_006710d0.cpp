@@ -77,7 +77,7 @@ struct FDMTL_s {
   f32 alpha; // 0x70
 };
 
-FDMTL_s *GetPauseRndrMtl(); // returns the pause/still-screen material
+numtl_s *GetPauseRndrMtl(void); // returns the pause/still-screen material
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
@@ -146,7 +146,7 @@ void FadeSystem_PlayWipeSfx() {
 
 // FUNCTION: LEGOBATMAN 0x00670d80
 void DrawStillScreenWithAlpha(i32 clear, f32 alpha) {
-  FDMTL_s *mtl = GetPauseRndrMtl();
+  FDMTL_s *mtl = (FDMTL_s *)GetPauseRndrMtl();
   mtl->alpha = alpha;
   NuRndrBeginScene(1);
   if (clear != 0)
@@ -479,7 +479,7 @@ void StillScreen::DrawFade() {
 
 // FUNCTION: LEGOBATMAN 0x006716d0
 void DrawSpinScreen(i32 clear, f32 t) {
-  FDMTL_s *mtl = GetPauseRndrMtl();
+  FDMTL_s *mtl = (FDMTL_s *)GetPauseRndrMtl();
   NuRndrBeginScene(1);
   if (clear != 0)
     NuRndrClear(0x500, 0, 1.0f);

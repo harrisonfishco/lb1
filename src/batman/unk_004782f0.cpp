@@ -695,7 +695,7 @@ extern f32 g_unk0093d78c;
 // GLOBAL: LEGOBATMAN 0x0093d79c
 extern f32 g_unk0093d79c;
 
-Unk479990World *WorldInfo_CurrentlyActive(void);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
 int sprintf(char *buf, const char *fmt, ...);
 
@@ -744,7 +744,7 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
   Unk479990World *world;
   i32 step;
   u32 colour;
-  world = WorldInfo_CurrentlyActive();
+  world = (Unk479990World *)WorldInfo_CurrentlyActive();
   extra = 0.0f;
   if (current == 0) {
     return;

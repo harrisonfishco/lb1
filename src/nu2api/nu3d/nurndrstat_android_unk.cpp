@@ -1325,7 +1325,7 @@ void *NuRndrGobj(void) {
   return NULL;
 }
 
-void NuRndrStreamInit(i32 a, i32 b);
+void NuRndrStreamInit(i32 a, variptr_u *b);
 void NuRndrStateInit006ecbd0(void);
 
 // FUNCTION: LEGOBATMAN 0x006ed220
@@ -1344,7 +1344,7 @@ i32 Unk_006ed250(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x006ed260
 void FUN_006ed260(i32 a, i32 b) {
-  NuRndrStreamInit(a, b);
+  NuRndrStreamInit(a, (VARIPTR *)b);
   NuRndrStateInit006ecbd0();
 }
 

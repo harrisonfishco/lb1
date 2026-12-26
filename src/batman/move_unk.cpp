@@ -3927,7 +3927,8 @@ struct Unk4bf8c0Obj {
 i32 KillGameObject(void *obj, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x004bf8c0
-void ReleaseEat(Unk4bf8c0Obj *o) {
+void ReleaseEat(GameObject_s *o_) {
+  Unk4bf8c0Obj *o = (Unk4bf8c0Obj *)o_;
   if (o->f9a8 && (o->f1310 & 4)) {
     KillGameObject(o->f9a8, 2, 0);
     o->f9a8 = 0;
@@ -3972,7 +3973,8 @@ extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 subtract_blend_out);
 
 // FUNCTION: LEGOBATMAN 0x004bf930
-void GrabVictim(char *o, i32 v) {
+void GrabVictim(GameObject_s *o_, i32 v) {
+  char *o = (char *)o_;
   if (*(u8 *)(o + 0x9db) != 0xff)
     return;
   *(u8 *)(o + 0x9db) = 0x38;
@@ -4112,7 +4114,8 @@ static void BeastCrushCode(JObj *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004bfe50
-void EatVictim(Unk4bfe50Obj *o) {
+void EatVictim(GameObject_s *o_) {
+  Unk4bfe50Obj *o = (Unk4bfe50Obj *)o_;
   o->b9db = 0xff;
   if (o->f9a8 && (o->f1310 & 4)) {
     o->s9d0 = 0x4e;
@@ -4575,7 +4578,7 @@ struct Unk4c0dc0View {
 };
 
 // FUNCTION: LEGOBATMAN 0x004c0dc0
-void SetBallooningHeight(Unk4c0dc0View *p, f32 v) {
+void SetBallooningHeight(GameObject_s *p, f32 v) {
   if (p->b9db == 0x5d)
     p->f988 = v;
 }
@@ -7700,7 +7703,10 @@ static void FUN_004c6ae0(char *obj, i32 held, i32 pressed) {
 #undef JF
 
 // FUNCTION: LEGOBATMAN 0x004c6e90
-void ForceLightning_Origin(Unk4c6e90Obj *obj, f32 *out, f32 *p) {
+void ForceLightning_Origin(GameObject_s *obj_, nuvec_s *out_, nuvec_s *p_) {
+  Unk4c6e90Obj *obj = (Unk4c6e90Obj *)obj_;
+  f32 *out = (f32 *)out_;
+  f32 *p = (f32 *)p_;
   char *o = (char *)obj;
   *(Unk4c6e90V3 *)out = *(Unk4c6e90V3 *)(o + 0x80);
   if (p != NULL) {
@@ -14466,7 +14472,7 @@ extern WORLDINFO_s *WORLD;
 extern f32 FRAMETIME;
 extern char *AREA_9ca8e8, *AREA_9ca928, *AREA_9ca900, *AREA_9ca938;
 void DropInOutCode(GameObject_s *o);
-void ApplyGravity(GameObject_s *o, void *a, f32 b, f32 c, void *d);
+void ApplyGravity(void *o, f32 *a, f32 b, f32 c, f32 *d);
 i32 KillGameObject(void *obj, i32 a, i32 b);
 void FUN_004bc680(GameObject_s *o);
 f32 Unk_0065c5b0(char *obj);
@@ -16293,7 +16299,8 @@ extern void FUN_0062c8e0(void *);
 extern void ChatterSfx(GameObject_s *g, i32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x004d9290
-void FUN_004d9290(Unk4d9290 *o) {
+void FUN_004d9290(GameObject_s *o_) {
+  Unk4d9290 *o = (Unk4d9290 *)o_;
   FUN_0062c8e0(o);
   o->f15c9 = 0;
   if (o->a->c->f1ae != -1) {

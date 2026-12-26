@@ -585,7 +585,7 @@ struct ZipUpMoveObj {
   i16 land_animation; // 0x1642
 };
 
-i32 ObjLandReady(char *obj);
+i32 ObjLandReady(GameObject_s *obj);
 i32 FUN_005cfe60(char *obj, i32 action);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
@@ -883,7 +883,8 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     }
     return;
   }
-  if (!ObjLandReady((char *)object) && !NetCharMatches(object, g_unk0096055c)) {
+  if (!ObjLandReady((GameObject_s *)object) &&
+      !NetCharMatches(object, g_unk0096055c)) {
     return;
   }
   player_active = object->player_active;
@@ -1511,7 +1512,8 @@ struct Unk5ff920Mtl {
   i16 s74;
 };
 extern Unk5ff920Mtl *g_unk00aca5b0;
-Unk5ff920Mtl *NuMtlCreate3D(i32 count);
+struct numtl_s;
+numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
@@ -1528,7 +1530,7 @@ void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
       g_unk00aca5b0 = 0;
       return;
     }
-    g_unk00aca5b0 = NuMtlCreate3D(1);
+    g_unk00aca5b0 = (Unk5ff920Mtl *)NuMtlCreate3D(1);
     g_unk00aca5b0->flags40 &= 0xfffffcff;
     g_unk00aca5b0->flags40 &= 0xfffff3ff;
     g_unk00aca5b0->f70 = 1.0f;

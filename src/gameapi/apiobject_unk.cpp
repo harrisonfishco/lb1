@@ -3106,12 +3106,12 @@ struct TransMtlView {
 };
 extern TransMtlView *g_unk02a14dc0;
 extern TransMtlView *g_unk02a14dc4;
-TransMtlView *NuMtlCreate3D(i32 count);
+numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x0059b710
 void APITransparentInit(void) {
-  g_unk02a14dc0 = NuMtlCreate3D(1);
+  g_unk02a14dc0 = (TransMtlView *)NuMtlCreate3D(1);
   g_unk02a14dc0->u_addr = 1;
   g_unk02a14dc0->v_addr = 1;
   g_unk02a14dc0->r = 0.0f;
@@ -3124,7 +3124,7 @@ void APITransparentInit(void) {
   g_unk02a14dc0->sort_priority = 0;
   NuMtlUpdate((numtl_s *)g_unk02a14dc0);
 
-  g_unk02a14dc4 = NuMtlCreate3D(1);
+  g_unk02a14dc4 = (TransMtlView *)NuMtlCreate3D(1);
   g_unk02a14dc4->u_addr = 1;
   g_unk02a14dc4->v_addr = 1;
   g_unk02a14dc4->r = 0.0f;
@@ -3609,7 +3609,8 @@ struct NUFPAR {
   char pad0[0x910];
   char *word_buffer_ptr;
 };
-NUFPAR *NuFParCreate(char *filename);
+struct nufpar_s;
+nufpar_s *NuFParCreate(char *filename);
 struct nufpar_s;
 i32 NuFParGetLine(nufpar_s *parser);
 i32 NuFParGetWord(nufpar_s *parser);
@@ -3631,7 +3632,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   i32 inside;
   i32 index;
   i32 length;
-  parser = NuFParCreate(file);
+  parser = (NUFPAR *)NuFParCreate(file);
   if (parser == NULL) {
     Unk_00595e80(file);
   }

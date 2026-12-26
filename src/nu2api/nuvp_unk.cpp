@@ -770,7 +770,7 @@ void Unk_0071b980(void) { Unk_006fceb0(); }
 
 // FUNCTION: LEGOBATMAN 0x0071b990
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
-                         f32 v1, u32 *colours, void *material) {
+                         f32 v1, u32 *colours, numtl_s *material) {
   f64 k = 0.0625;
   f32 fx = (f32)(x * k);
   f32 fy = (f32)(y * k);

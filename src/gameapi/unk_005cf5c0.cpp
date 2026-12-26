@@ -458,7 +458,8 @@ void FUN_005cfc30(Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005cfd10
-i32 ObjLandReady(char *obj) {
+i32 ObjLandReady(GameObject_s *obj_) {
+  char *obj = (char *)obj_;
   i32 id = *(i8 *)(obj + 0x9db);
   if ((CInfo[id].flags & 0x1004) != 0) {
     if (g_unk00960520 == -1 || id != g_unk00960520 ||

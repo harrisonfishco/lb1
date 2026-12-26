@@ -130,7 +130,8 @@ Unk00ad1080 *SuperCarry_FindCoopCarryByObj(void *key) {
   return 0;
 }
 
-i32 ObjLandReady(char *obj);
+struct GameObject_s;
+i32 ObjLandReady(GameObject_s *obj);
 extern i32 (*g_unk00ad10a0)(char *);
 
 struct Unk00642b70Slot {
@@ -904,7 +905,8 @@ void FUN_00643ec0(char *obj, i32 mode) {
 i32 FUN_00644560(char *obj, i32 flag) {
   if (g_unk00ad10a0 != 0 && g_unk00ad10a0(obj) != 0 &&
       (*(u8 *)(obj + 0x1fc + 0) & 0x80)) {
-    if (flag == 0 || (*(u8 *)(obj + 0x24d) != 0 && ObjLandReady(obj) != 0)) {
+    if (flag == 0 ||
+        (*(u8 *)(obj + 0x24d) != 0 && ObjLandReady((GameObject_s *)obj) != 0)) {
       return 1;
     }
   }
