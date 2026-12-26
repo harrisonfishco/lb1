@@ -1,8 +1,8 @@
 # vendored
 
 Third-party files the site loads, kept here so its code and fonts come from
-nowhere else (the one outside request is for contributors' pictures, from
-GitHub). None of it is game content.
+nowhere else (the only outside requests are to GitHub, for contributors'
+pictures and the source of a pinned function). None of it is game content.
 
 | file | what | version | licence |
 | --- | --- | --- | --- |

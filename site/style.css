@@ -157,6 +157,8 @@ h1 small { display: block; font-size: max(.19em, 16px); line-height: 1.1; letter
 .pct .num > span { width: 0; }
 .pct .num > i { font-style: normal; visibility: hidden; }
 .meter-r { flex: 1; min-width: 280px; }
+.all { margin: 22px 0; max-width: 640px; color: var(--dim); font-size: 15px; }
+.all b { display: block; margin-bottom: 4px; font: 400 clamp(26px, 3.4vw, 36px)/1.15 var(--display); letter-spacing: var(--track); text-transform: uppercase; color: var(--accent); }
 .pct-what { margin: 0; color: var(--dim); font-size: 15px; }
 .pct-what b { color: var(--ink); }
 .bar { display: flex; height: 10px; margin-top: 14px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--ink) 13%, transparent); }
@@ -304,10 +306,11 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 
 /* --- start here ------------------------------------------------------------ */
 .start { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 20px; }
+.start[hidden] { display: none; }
 @media (min-width: 1001px) { /* side by side: the steps set the height, the list fills it and scrolls if it is longer */
   .ready { display: flex; flex-direction: column; }
   #next { flex: 1; contain: size; display: flex; flex-direction: column; overflow-y: auto; }
-  #next .next { flex: 1 0 auto; }
+  #next .next:not(:only-child) { flex: 1 0 auto; }
 }
 .next { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--line); }
 .next:first-child { border-top: 0; }

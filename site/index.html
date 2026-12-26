@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LB1 · LEGO Batman: The Videogame decompilation</title>
-<meta name="description" content="Progress of LB1, an unofficial byte-matching decompilation of LEGO Batman: The Videogame (2008, Windows): every function, how close it is, and what to match next.">
+<meta name="description" content="Progress of LB1, an unofficial byte-matching decompilation of LEGO Batman: The Videogame (2008, Windows): every function of the game's code on a map, how far it has come, and how to help.">
 <meta property="og:title" content="LB1 · LEGO Batman: The Videogame decompilation">
 <meta property="og:description" content="An unofficial fan project: C and C++ that compiles to the exact bytes of the 2008 Windows game. See every function on the map.">
 <meta name="theme-color" content="#05070d">
@@ -53,13 +53,14 @@
   <div class="wrap hero-in">
     <p class="kicker">unofficial fan project</p>
     <h1><em>LEGO Batman: <i>The Videogame (2008)</i></em><small>byte-matching decompilation</small></h1>
+    <p class="all" data-done hidden><b>Every function matched.</b> All of the game's own code is byte-identical. <span id="allexe"></span></p>
 
     <div class="meter">
       <div class="pct"><span class="num"><span id="pct">0.00</span><i id="pctw" aria-hidden="true">0.00</i></span><small>%</small></div>
       <div class="meter-r">
         <p class="pct-what"><b id="bytes">…</b> bytes of game code are byte-identical. <span id="trend"></span></p>
         <div class="bar reveal" id="bar" role="img" aria-label="Progress"></div>
-        <div class="key"><span><i class="k-m"></i>matched</span><span><i class="k-s"></i>written, not exact yet</span><span><i></i>to do</span><span id="gen"></span></div>
+        <div class="key"><span data-open><i class="k-m"></i>matched</span><span data-open><i class="k-s"></i>written, not exact yet</span><span data-open><i></i>to do</span><span id="gen"></span></div>
       </div>
     </div>
   </div>
@@ -156,8 +157,31 @@
 
 <section class="block wrap" id="start">
   <h2 class="reveal">Start <i>here</i></h2>
-  <p class="sub reveal">The functions most ready to match right now: everything they call is already matched.</p>
-  <div class="start">
+  <p class="sub reveal" data-open>The functions most ready to match right now: everything they call is already matched.</p>
+  <p class="sub reveal" data-done hidden>Matching is done; the source is not finished. What comes next is making it read well and build into a program of its own.</p>
+  <div class="start" data-done hidden>
+    <div class="panel how reveal">
+      <h3>Four steps</h3>
+      <ol class="steps">
+        <li><b>Set up</b><p>Bring your own copy of the game, then follow <a href="https://github.com/wasdhjklxyz/lb1/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></li>
+        <li><b>Pick a job</b><p>Take one from the list, and say so on its issue, so two people don't do the same work. Everything known about a function:</p><pre>make brief FUNC=0x…</pre></li>
+        <li><b>Keep it matching</b><p>Names, types and files may change; the bytes may not.</p><pre>make check</pre></li>
+        <li><b>Open a pull request</b><p>If it only touches <code>src/</code> and <code>brain/</code> and CI is green, it merges itself.</p></li>
+      </ol>
+      <div class="btns">
+        <a class="btn" href="https://github.com/wasdhjklxyz/lb1/issues">Open issues</a>
+        <a class="btn ghost" href="https://github.com/wasdhjklxyz/lb1/blob/main/AGENTS.md">For AI agents</a>
+      </div>
+    </div>
+    <div class="panel ready reveal"><h3>What is left</h3><div>
+      <div class="next"><span class="tag n">types</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/55">One definition per type</a></b><small>#55 · shared headers, fields toward saga-pc's layouts</small></div></div>
+      <div class="next"><span class="tag n">types</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/35">One prototype per function</a></b><small>#35 · declare each shared function once</small></div></div>
+      <div class="next"><span class="tag n">names</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/tree/main/src">Real names</a></b><small>for functions, fields and globals still named by address</small></div></div>
+      <div class="next"><span class="tag n">layout</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/12">The file layout of src/</a></b><small>#12, #375 · each function in the file TT had it in</small></div></div>
+      <div class="next"><span class="tag n">build</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/468">A standalone exe of our own</a></b><small>#468 · what a link from src/ alone still lacks; <a href="#exe">the whole file so far</a></small></div></div>
+    </div></div>
+  </div>
+  <div class="start" data-open>
     <div class="panel how reveal">
       <h3>Four steps</h3>
       <ol class="steps">
@@ -187,9 +211,13 @@ make match FUNC=0x…</pre></li>
       <summary>What is a matching decompilation?</summary>
       <p>C and C++ written from scratch that the game's original compiler turns back into exactly the same bytes as the game. <a href="#how">See how it works, with a puzzle.</a></p>
     </details>
+    <details data-done hidden>
+      <summary>Is it finished?</summary>
+      <p>The matching is: every function found in the game's own code compiles to the original's bytes. The project is not. That code is one part of <code>LEGOBatman.exe</code>, and the rest of the file, the names, the types and an exe built from our source alone are still to do. <a href="#exe">How much of the whole file is there.</a></p>
+    </details>
     <details>
       <summary>Can I play it? Is it a PC port?</summary>
-      <p>No. There is nothing to download and play, and it is not a port or a remake. It is a study of how the 2008 game works. The goal is all of <code>LEGOBatman.exe</code> from source, until its hash is the original's.</p>
+      <p>No. There is nothing to download and play, and it is not a port or a remake. It is a study of how the 2008 game works. If you own the game, <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/toolchain.md#trying-the-game"><code>make hybrid</code></a> runs your copy on the code in <code>src/</code>. The goal is all of <code>LEGOBatman.exe</code> from source, until its hash is the original's.</p>
     </details>
     <details>
       <summary>Do you share the game or its files?</summary>
@@ -207,9 +235,10 @@ make match FUNC=0x…</pre></li>
       <summary>How do you know a match is real?</summary>
       <p>An automated check compiles every change and compares the bytes, call targets and constants with <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/manifest.md">fingerprints of the original</a>; it needs no copy of the game. Code that only behaves the same is marked a stub and not counted, and hand-written assembly is refused, apart from a few pinned functions that were assembly in the game's own source. It proves the bytes, not the names: those are best guesses until something in the game says so.</p>
     </details>
-    <details id="help">
+    <details>
       <summary>How can I help?</summary>
-      <p>Pick one of the <a href="#start">functions most ready to match</a>, or take on a <a href="#stubs">stub</a>. A near miss is still worth sending.</p>
+      <p data-open>Pick one of the <a href="#start">functions most ready to match</a><span data-stubs>, or take on a <a href="#stubs">stub</a></span>. A near miss is still worth sending.</p>
+      <p data-done hidden>Clean up what matches: <a href="#start">types, names, file layout and the road to a standalone exe</a>. A change is welcome as long as every function still matches.</p>
     </details>
   </div>
 </section>

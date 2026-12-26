@@ -114,6 +114,8 @@
   // --- hero ----------------------------------------------------------------------
   const C = D.counts, B = D.bytes;
   const game = C.matched + C.stub + C.named + C.unknown;
+  const done = C.matched === game; // nothing left to match
+  const [exeDone, exeSize] = D.exe.file;
   (function hero() {
     const pct = $("#pct");
     pct.textContent = $("#pctw").textContent = D.pct.toFixed(2);
@@ -123,10 +125,16 @@
     $("#foot").textContent = "LB1 · " + num(game) + " functions, " + num(D.total) + " bytes of game code";
 
     $("#bar").innerHTML = `<u data-w="${D.pct.toFixed(2)}"></u><u data-w="${(100 * B.stub / D.total).toFixed(2)}"></u>`;
+    $("#allexe").innerHTML = `<code>LEGOBatman.exe</code> as a whole is ${down(100 * exeDone / exeSize, 1)}% from source: <a href="#exe">what is left</a>.`;
 
-    const stats = [
+    const stats = done ? [
+      ["m", C.matched, "functions matched", "all of them, byte for byte"],
+      ["m", B.matched, "bytes of game code", "none left to match"],
+      ["", new Set(F.filter(f => f.st === "m").map(f => f.file)).size, "source files", "C and C++ in src/"],
+      ["u", exeDone, "bytes of the exe from source", "of " + num(exeSize) + " in all of LEGOBatman.exe"],
+    ] : [
       ["m", C.matched, "functions matched", "of " + num(game) + ", byte for byte"],
-      ["s", C.stub, "stubs", "written, not exact yet: " + kb(B.stub)],
+      ["s", C.stub, C.stub === 1 ? "stub" : "stubs", "written, not exact yet: " + kb(B.stub)],
       ["u", C.named + C.unknown, "to do", num(C.named) + " of them have a name"],
       ["", D.total - B.matched, "bytes to go", "of " + kb(D.total) + " of game code"],
     ];
@@ -1015,12 +1023,15 @@
   $("#zo").onclick = () => sel.transition().duration(250).call(zoom.scaleBy, 1 / 1.8);
   $("#zr").onclick = () => sel.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
 
+  const states = new Set(F.map(f => f.st)); // the legend names only what is on the map
   function legend() {
     const k = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
-    $("#legend").innerHTML = S.mode === "match"
+    const lib = k(pal.l, "library code, not counted");
+    $("#legend").innerHTML = done ? k(RAMP[100], "matched") + lib : S.mode === "match"
       ? `<span>0%<span class="ramp" style="background:linear-gradient(90deg,${d3.range(0, 101, 10).map(i => RAMP[i]).join(",")})"></span>100% identical</span>` +
-        k("repeating-linear-gradient(135deg,#b8860b 0 3px,#5c4300 3px 5px)", "stub, not scored yet") + k(pal.l, "library code, not counted")
-      : k(pal.m, "matched") + k(pal.s, "stub: written, not exact") + k(pal.n, "to do, has a name") + k(pal.u, "to do") + k(pal.l, "library code, not counted");
+        (C.stub ? k("repeating-linear-gradient(135deg,#b8860b 0 3px,#5c4300 3px 5px)", "stub, not scored yet") : "") + lib
+      : [["m", "matched"], ["s", "stub: written, not exact"], ["n", "to do, has a name"], ["u", "to do"]]
+        .filter(([st]) => states.has(st)).map(([st, t]) => k(pal[st], t)).join("") + lib;
   }
 
   // search: a name, a file or an address
@@ -1090,7 +1101,7 @@
     if (blk) $("span", chip).textContent = "stubs: " + BLK.get(blk).label;
     if (area != null) {
       const [name, , nf, nm] = AREA[area];
-      $("span", chip).textContent = name + ": " + num(nf - nm) + " of " + num(nf) + " functions left";
+      $("span", chip).textContent = name + ": " + (nf > nm ? num(nf - nm) + " of " + num(nf) + " functions left" : num(nf) + " functions, all matched");
     }
     $$(".blk").forEach(el => el.classList.toggle("on", el.dataset.b === blk));
     $$("#areas .area").forEach(el => el.classList.toggle("on", +el.dataset.a === area));
@@ -1116,7 +1127,7 @@
     });
     let edge = -1e9;
     const ticks = days.filter(d => x(d.i) - edge >= 58 && (edge = x(d.i), true));
-    const y = d3.scaleLinear().domain([0, Math.ceil((D.pct + 4) / 10) * 10]).range([h - m.b, m.t]);
+    const y = d3.scaleLinear().domain([0, Math.min(100, Math.ceil((D.pct + 4) / 10) * 10)]).range([h - m.b, m.t]);
     svg.attr("viewBox", `0 0 ${w} ${h}`);
     svg.append("defs").html(`<linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${pal.accent}" stop-opacity=".45"/><stop offset="1" stop-color="${pal.accent}" stop-opacity="0"/></linearGradient>`);
     svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y).attr("y2", y);
@@ -1129,7 +1140,7 @@
   }
   $("#libs").innerHTML = libs.map((l, i) => `<div class="lib" data-l="${i}"><b style="color:${tint(l.name)}">${esc(l.name)}<small>${num(l.nm)} of ${num(l.nf)}</small></b>` +
     `<div class="stack"><u data-w="${(100 * l.mb / l.bytes).toFixed(2)}"></u><u data-w="${(100 * l.sb / l.bytes).toFixed(2)}"></u></div><div class="pc">${down(100 * l.mb / l.bytes, 1)}%</div></div>`).join("") +
-    '<p class="sub" style="margin:12px 6px 0;font-size:13px">A function with no file yet is counted where its neighbours are.</p>';
+    (units.some(u => u.guess) ? '<p class="sub" style="margin:12px 6px 0;font-size:13px">A function with no file yet is counted where its neighbours are.</p>' : "");
   $("#libs").addEventListener("click", e => {
     const el = e.target.closest(".lib");
     if (!el) return;
@@ -1157,7 +1168,7 @@
     e.preventDefault(); pickArea(e);
   });
   // --- the map's third view: what the whole file takes ----------------------------------------------
-  const X = D.exe, [exeDone, exeSize] = X.file, inFile = X.areas.filter(r => r[0] !== ".data zeroed");
+  const X = D.exe, inFile = X.areas.filter(r => r[0] !== ".data zeroed");
   $("#exesub").textContent = "Matching the code is half of it. The goal is all of LEGOBatman.exe from source, until its hash is the original's: " +
     down(100 * exeDone / exeSize, 2) + "% of its " + num(exeSize) + " bytes come out of our source today.";
   $("#filemap").innerHTML = inFile.map(([sec, what, size, done]) =>
@@ -1210,7 +1221,7 @@
   // --- stubs: what is in the way ---------------------------------------------------------------
   const tally = d3.rollups(F.filter(f => f.st === "s"), v => ({ n: v.length, b: d3.sum(v, f => f.s) }), f => f.blk || "none").sort((a, b) => b[1].n - a[1].n);
   const most = d3.max(tally, d => d[1].n) || 1;
-  $("#stubsub").innerHTML = `<b>${num(C.stub)}</b> functions are written but not byte-identical yet. Their notes in <a href="${GH}/tree/${REF}/brain/fn">brain/fn</a> say what is in the way, and this counts them. Work a habit out once, write it up in <a href="${GH}/tree/${REF}/brain/vc8">brain/vc8</a>, and the stubs in its row are worth another try. Click a row to see its stubs on the map.`;
+  $("#stubsub").innerHTML = `<b>${num(C.stub)}</b> ${C.stub === 1 ? "function is" : "functions are"} written but not byte-identical yet. ${C.stub === 1 ? "Its note" : "Their notes"} in <a href="${GH}/tree/${REF}/brain/fn">brain/fn</a> ${C.stub === 1 ? "says" : "say"} what is in the way, and this counts them. Work a habit out once, write it up in <a href="${GH}/tree/${REF}/brain/vc8">brain/vc8</a>, and the stubs in its row are worth another try. Click a row to see its stubs on the map.`;
   $("#blks").innerHTML = tally.map(([code, v]) => {
     const b = BLK.get(code) || { label: code, card: "README.md" };
     return `<div class="blk" data-b="${esc(code)}"><div><b>${esc(b.label)}</b><small><a href="${GH}/blob/${REF}/brain/vc8/${b.card}">brain/vc8/${esc(b.card)}</a></small></div>` +
@@ -1230,8 +1241,11 @@
       `<button class="copy" type="button" data-c="make ${f.st === "s" ? "match" : "new"} FUNC=${hex(a)}">make ${f.st === "s" ? "match" : "new"} FUNC=${hex(a)}</button></div>` : "";
   }).join("") || '<p class="sub">Nothing is ready right now.</p>';
 
-  // Nothing left to match: what asks for matches goes (#560).
-  if (!C.stub && !C.named && !C.unknown) $$("#stubs, #start, #help, nav a[href='#stubs'], nav a[href='#start']").forEach(el => el.remove());
+  // Nothing left to match: what asks for matches gives way to what asks for cleanup (#560).
+  if (!C.stub) $$("#stubs, nav a[href='#stubs'], [data-stubs]").forEach(el => el.remove());
+  $$(done ? "[data-open]" : "[data-done]").forEach(el => el.remove());
+  $$("[data-done]").forEach(el => el.hidden = false);
+  if (done) $("#mode").remove(); // match % and status colour a finished map the same
 
   // --- reveals, resize ----------------------------------------------------------------------------------
   const grow = el => $$("u[data-w]", el).forEach((u, i) => {
