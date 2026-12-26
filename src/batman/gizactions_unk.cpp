@@ -1099,6 +1099,7 @@ void Unk_InlineUser_gizactions_unk(f32 *v, f32 a, i32 i) {
 // The gizmo callbacks (Mac GizForces_* / GizmoForce_*), named by their
 // RegisterGizmo 0x48a620 slot.
 
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "leveldata_unk.h"
 #include <string.h>
 
@@ -1154,13 +1155,6 @@ void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
   *(i32 *)((u8 *)WorldInfo_CurrentlyActive() + 0x5304) = active;
 }
 
-struct SOCK_s {
-  u8 pad0[0x184];
-};
-struct SOCKSYS_s {
-  SOCK_s *socks; // 0x00
-  i32 count;     // 0x04
-};
 SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
 void SockOn(SOCKSYS_s *sys, i32 index);
 void SockOff(SOCKSYS_s *sys, i32 index);

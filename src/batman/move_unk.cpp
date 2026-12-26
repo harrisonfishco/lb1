@@ -6,6 +6,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
@@ -31,8 +32,8 @@ struct JModelData;
 struct JModel;
 struct JGameChar;
 struct JCharData;
-struct JSock;
-struct JSockSys;
+struct SOCK_s;
+struct SOCKSYS_s;
 struct JWorld;
 struct JNearest;
 struct JBolt;
@@ -126,23 +127,9 @@ struct JCharData {
   u32 pad34[2];
   f32 model_scale; // 0x3c
 };
-struct JSock {
-  u32 pad0[26];
-  u16 flags; // 0x68
-  u8 pad6a;
-  u8 pad6b;
-  u32 pad6c[2];
-  f32 mid_force_inner_radius; // 0x74
-  f32 mid_force_outer_radius; // 0x78
-  f32 vertical_scale;         // 0x7c
-  u32 pad80[65];
-};
-struct JSockSys {
-  JSock *socks; // 0x0
-};
 struct JWorld {
   u32 pad0[2675];
-  JSockSys *sock_sys; // 0x29cc
+  SOCKSYS_s *sock_sys; // 0x29cc
 };
 struct JNearest {
   JObj *owner; // 0x0
@@ -1052,7 +1039,7 @@ void Unk_004b92c0(void) {}
 // FUNCTION: LEGOBATMAN 0x004b92d0
 f32 FUN_004b92d0(JObj *object) {
   JWorld *world = (JWorld *)WorldInfo_CurrentlyActive();
-  JSock *sock;
+  SOCK_s *sock;
   f32 inner;
   f32 outer;
   f32 amount;
@@ -1112,11 +1099,11 @@ f32 FUN_004b92d0(JObj *object) {
           ratio = 3.0f;
         }
         if (ratio >= 0.0f) {
-          if (planar == 0 && sock->vertical_scale != 1.0f) {
+          if (planar == 0 && sock->look_scale != 1.0f) {
             if (object->movement_mode == 4) {
               NuVecInvMtxRotate(&delta, &delta,
                                 (numtx_s *)object->vehicle_orientation);
-              delta.y *= 1.0f / sock->vertical_scale;
+              delta.y *= 1.0f / sock->look_scale;
               NuVecMtxRotate(&delta, &delta,
                              (numtx_s *)object->vehicle_orientation);
             } else {
@@ -1124,7 +1111,7 @@ f32 FUN_004b92d0(JObj *object) {
               i32 yaw = RotDiff(0, object->sock_heading);
               NuVecRotateY(&delta, &delta, -yaw);
               NuVecRotateX(&delta, &delta, -pitch);
-              delta.y *= 1.0f / sock->vertical_scale;
+              delta.y *= 1.0f / sock->look_scale;
               NuVecRotateX(&delta, &delta, pitch);
               NuVecRotateY(&delta, &delta, yaw);
             }
@@ -14487,8 +14474,8 @@ extern i32 g_unk00960578;
 extern f32 g_unk00960be4;
 // GLOBAL: LEGOBATMAN 0x00abe2f0
 extern f32 g_unk00abe2f0;
-struct SndBank;
-i32 FUN_005a2640(u8 *obj, SndBank *bank, i32 id);
+struct SOCKSYS_s;
+i32 FUN_005a2640(u8 *obj, SOCKSYS_s *bank, i32 id);
 i32 SuperCarry_Carrying(GameObject_s *o);
 i32 SpecialMove_HasNextPhase(GameObject_s *object);
 i32 SuperWeirdo(GameObject_s *object);
@@ -14518,7 +14505,7 @@ void MovePlayer_NETWORK(GameObject_s *o) {
   i32 glow_model;
   if (*(u32 *)(OF(char *, 0x54) + 4) & 0x2000) {
     OF(u8, 0x1325) = (u8)FUN_005a2640(
-        (u8 *)object, (SndBank *)*(void **)((char *)WORLD + 0x29cc),
+        (u8 *)object, (SOCKSYS_s *)*(void **)((char *)WORLD + 0x29cc),
         *(i32 *)((char *)WORLD + 0x120));
   }
   if ((OF(u8, 0x1fc) & 0x80) && OF(u8, 0x9db) == 0x1b &&

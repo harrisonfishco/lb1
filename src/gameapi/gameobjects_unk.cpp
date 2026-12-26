@@ -1,6 +1,7 @@
 // gameapi/gameobjects_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -30,18 +31,10 @@ i32 NuSpecialCompare(nuhspecial_s *first, nuhspecial_s *second);
 
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-struct SOCKPOSITION_s {
-  u8 unk0;
-  i8 sock; // 0x01
-};
-
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-
-void ComplexSockPosition(SOCKSYS_s *sys, nuvec_s *pos, i32 a, i32 b,
-                         SOCKPOSITION_s *out);
 
 struct RememberLevelData_s {
   u8 pad0[0x64];
@@ -160,7 +153,7 @@ i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position) {
   }
 
   if (socket_position != 0) {
-    socket_position->sock = -1;
+    socket_position->sock_index = -1;
   }
   return 0;
 }

@@ -10,6 +10,7 @@
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -5127,10 +5128,7 @@ extern u8 g_unk00ab3661[];
 struct RUMBLE_PACKET_RESOURCE;
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 anim);
-void ComplexSockPosition(void *sock_sys, void *position, i32 sock_index,
-                         i32 segment, void *out);
 struct SOCKROT_s;
-void ComplexSockAngles(SOCKROT_s *angles);
 void CurrentStart(GameObject_s *object, i32 a, i32 b);
 f32 FUN_004b87f0(GameObject_s *object);
 void FUN_00486120(GameObject_s *object);
@@ -5184,14 +5182,13 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
     OF(i16, object, 0x872) = -1;
     if (WORLD->sock_sys != NULL) {
       if (Door_NextSock != -1 &&
-          OF(u8, OF(char *, (char *)WORLD->sock_sys, 0) + Door_NextSock * 0x184,
-             0x32) != 0) {
+          WORLD->sock_sys->socks[Door_NextSock].valid != 0) {
         complexsockposition_forcesock = Door_NextSock;
         movegamecamera_forcesock = Door_NextSock;
       }
-      ComplexSockPosition((char *)WORLD->sock_sys, object + 0x5c,
+      ComplexSockPosition(WORLD->sock_sys, (nuvec_s *)(object + 0x5c),
                           OF(i8, object, 0x871), OF(i16, object, 0x872),
-                          object + 0x870);
+                          (SOCKPOSITION_s *)(object + 0x870));
       ComplexSockAngles((SOCKROT_s *)(object + 0x9f4));
     }
     if (OF(i8, object, 0x24c) >= 0 && OF(i8, object, 0x24c) < 8) {

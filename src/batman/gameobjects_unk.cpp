@@ -1,6 +1,7 @@
 // batman/gameobjects_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"

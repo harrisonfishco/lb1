@@ -10,6 +10,7 @@
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -825,39 +826,6 @@ i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-// Position on a sock (spline) as filled by SetSockPostion; same layout as the
-// saga-pc SOCKPOSITION.
-struct SnapSockPos_s {
-  u8 unknown_00;
-  i8 sock_index;           // 0x01
-  i16 segment;             // 0x02
-  f32 ratio;               // 0x04
-  nuvec_s midpoint;        // 0x08
-  nuvec_s camera_position; // 0x14
-  u32 camera_rotation;     // 0x20
-  u16 midpoint_pitch;      // 0x24
-  u16 heading;             // 0x26
-  u32 unknown_28;
-  u32 unknown_2c;
-  u32 unknown_30;
-  u32 unknown_34;
-};
-
-struct SnapSock_s {
-  u32 unknown_00[12];
-  u16 length; // 0x30
-  u16 unknown_32;
-  u32 unknown_34[(0x184 - 0x34) / 4];
-};
-
-struct SnapSockSys_s {
-  SnapSock_s *socks; // 0x00
-};
-
-void SetSockPostion(SnapSockSys_s *system, SnapSockPos_s *position, u32 index,
-                    i32 segment, f32 ratio);
-void MoveSockPosition(SnapSockSys_s *system, SnapSockPos_s *source,
-                      f32 distance, SnapSockPos_s *out);
 i32 NuAngAdd(i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x00457ff0
@@ -865,7 +833,7 @@ i32 Action_SnapToSockPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char **params, i32 count,
                               i32 first_time, f32 elapsed) {
   GameObject_s *object = NULL;
-  SnapSockPos_s sock_position;
+  SOCKPOSITION_s sock_position;
   nuvec_s offset = {0.0f, 0.0f, 0.0f};
   nuvec_s ring_offset;
   f32 distance = 0.0f;
@@ -913,26 +881,22 @@ i32 Action_SnapToSockPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (from_end != 0) {
       sock_position.sock_index = -1;
       if (WORLD->sock_sys != NULL && (u32)sock_index <= 31u) {
-        SetSockPostion(
-            (SnapSockSys_s *)WORLD->sock_sys, &sock_position, sock_index,
-            ((SnapSockSys_s *)WORLD->sock_sys)->socks[sock_index].length - 1,
-            1.0f);
+        SetSockPostion(WORLD->sock_sys, &sock_position, sock_index,
+                       WORLD->sock_sys->socks[sock_index].length - 1, 1.0f);
       }
       if (sock_position.sock_index == -1)
         return 1;
     } else {
-      SetSockPostion((SnapSockSys_s *)WORLD->sock_sys, &sock_position,
-                     sock_index, 0, 0.0f);
+      SetSockPostion(WORLD->sock_sys, &sock_position, sock_index, 0, 0.0f);
       if (sock_position.sock_index == -1)
         return 1;
     }
-    MoveSockPosition((SnapSockSys_s *)WORLD->sock_sys, &sock_position, distance,
-                     &sock_position);
+    MoveSockPosition(WORLD->sock_sys, &sock_position, distance, &sock_position);
     weighted_term = (1.0 - (f64)NuRandFloat()) * 0.0;
     base_dx = NuRandFloat() * 0.0 + weighted_term;
     weighted_term = (1.0 - (f64)NuRandFloat()) * 0.0;
     base_dy = NuRandFloat() * 0.0 + weighted_term;
-    heading = sock_position.heading;
+    heading = sock_position.midpoint_rotation.y;
     random_angle = NuRand(NULL) % 65536;
     for (index = 0, spread = 0; index < 8; ++index, spread += 65536) {
       if (party != 0)
@@ -954,7 +918,7 @@ i32 Action_SnapToSockPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           offset.x = dx;
           offset.y = dy;
           offset.z = 0.0f;
-          NuVecRotateX(&offset, &offset, sock_position.midpoint_pitch);
+          NuVecRotateX(&offset, &offset, sock_position.midpoint_rotation.x);
           NuVecRotateY(&offset, &offset, NuAngAdd(heading, 0x8000));
         } else {
           offset.x = offset.y = offset.z = 0.0f;
@@ -9097,14 +9061,6 @@ i32 GizAction_ChangeTechnoTgt(void *unused0, void *unused1, void *unused2,
   return 1;
 }
 
-struct SOCK_s {
-  u8 pad0[0x184];
-};
-
-struct SOCKSYS_s {
-  SOCK_s *sock; // 0x00
-};
-
 SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
 void SockOn(SOCKSYS_s *sys, i32 index);
 void SockOff(SOCKSYS_s *sys, i32 index);
@@ -9123,7 +9079,7 @@ i32 Action_EnableSock(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if ((s = NuStrIStr(args[i], "name=")) != 0) {
         SOCK_s *sock = FindSock(WORLD->sock_sys, s + 5);
         if (sock != 0)
-          index = sock - WORLD->sock_sys->sock;
+          index = sock - WORLD->sock_sys->socks;
       } else if (NuStrIStr(args[i], "FALSE") != 0) {
         on = 0;
       }
@@ -9537,10 +9493,7 @@ i32 Action_SetTaggable(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void ComplexSockPosition(SOCKSYS_s *sys, nuvec_s *pos, i32 sock, i32 segment,
-                         void *out);
 struct SOCKROT_s;
-void ComplexSockAngles(SOCKROT_s *angles);
 void CurrentStart(GameObject_s *obj, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x0045f830
@@ -9566,9 +9519,10 @@ i32 Action_UseCurrentSpeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if ((obj->flags1414 & 0x800000) != 0 && (obj->flags140c & 0x40000) == 0) {
       obj->flags140c |= 0x40000;
       if (snap != 0) {
-        ComplexSockPosition(WORLD->sock_sys, &obj->position, obj->sock_id,
-                            obj->sock_segment, &obj->sock_pos870);
-        ComplexSockAngles((SOCKROT_s *)obj->sock_angles);
+        ComplexSockPosition(WORLD->sock_sys, &obj->position,
+                            obj->sock_position.sock_index,
+                            obj->sock_position.segment, &obj->sock_position);
+        ComplexSockAngles(&obj->sock_angles);
       }
     }
     if (snap != 0)
