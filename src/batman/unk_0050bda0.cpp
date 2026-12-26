@@ -49,7 +49,7 @@ char g_unk009cf404;
 i32 FUN_0050c0f0() { return g_unk009cf404 != 0; }
 
 extern char g_unk009cf3bc[];
-char g_unk009cf3cc;
+extern char g_unk009cf3cc;
 i32 NuRand(struct NURAND *rand);
 
 struct Unk50c100Sp {
@@ -221,11 +221,11 @@ void SlumsB_Init(WORLDINFO_s *world_) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cf3cd
-char g_unk009cf3cd;
+extern char g_unk009cf3cd;
 // GLOBAL: LEGOBATMAN 0x009cf3ce
-char g_unk009cf3ce[2];
+extern char g_unk009cf3ce[2];
 // GLOBAL: LEGOBATMAN 0x009cf3d0
-f32 g_unk009cf3d0;
+extern f32 g_unk009cf3d0;
 // GLOBAL: LEGOBATMAN 0x009cf3d4
 char g_unk009cf3d4;
 // GLOBAL: LEGOBATMAN 0x009cf3d8
@@ -1053,7 +1053,7 @@ extern u32 g_unk009ca1b0;
 // GLOBAL: LEGOBATMAN 0x009c9ff0
 extern nuinstanim_s *g_unk009c9ff0;
 // GLOBAL: LEGOBATMAN 0x009c9ff4
-nuinstanim_s *g_unk009c9ff4;
+extern nuinstanim_s *g_unk009c9ff4;
 // GLOBAL: LEGOBATMAN 0x009ceff0
 f32 g_unk009ceff0;
 // GLOBAL: LEGOBATMAN 0x009cefe4

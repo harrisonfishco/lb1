@@ -3888,7 +3888,7 @@ extern i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance,
                                            void *unused);
 // GLOBAL: LEGOBATMAN 0x009cff8c
 static i32 PcXInputDeviceCount = 0;
-RsCom *g_nuKeyboardDevice;
+extern RsCom *g_nuKeyboardDevice;
 
 // FUNCTION: LEGOBATMAN 0x005227b0
 void PcInput_Call520530(i32 a, i32 b) {

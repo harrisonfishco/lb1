@@ -191,8 +191,8 @@ struct FadeGrpFull {
 };
 
 extern "C" f32 ShadNorm;
-f32 g_unk009f7a48;
-f32 g_unk009f7a4c;
+extern f32 g_unk009f7a48;
+extern f32 g_unk009f7a4c;
 f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
 
 // FUNCTION: LEGOBATMAN 0x0067b920

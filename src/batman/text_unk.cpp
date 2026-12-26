@@ -309,11 +309,8 @@ void FUN_004090c0(void) {
   }
 }
 
-f32 DAT_00a97cb0;
-f32 DAT_00a97cd8;
-f32 DAT_00a97cdc;
-extern f32 DAT_00a97cb4, DAT_00a97cb8;
-i32 DAT_00a97cbc;
+extern f32 DAT_00a97cb0, DAT_00a97cb4, DAT_00a97cb8, DAT_00a97cd8, DAT_00a97cdc;
+extern i32 DAT_00a97cbc;
 void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i);
 

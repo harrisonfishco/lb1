@@ -108,7 +108,7 @@ extern Unk004e59a0Ent *g_unk009ccd18;
 extern i32 g_unk009ccca0;
 extern i32 g_unk00ab08fc;
 extern i32 COMPLETIONPOINTS;
-i32 g_unk00ab08c8;
+extern i32 g_unk00ab08c8;
 
 // FUNCTION: LEGOBATMAN 0x004e59a0
 void Unk_004e59a0(Unk004e59a0Ent *e) {
@@ -183,7 +183,7 @@ struct ShopObj {
   ShopDst *dst;
 };
 extern ShopSrc *g_unk009c58ec;
-u16 g_unk009c58f2;
+extern u16 g_unk009c58f2;
 
 i32 NuAtan2D(f32 dx, f32 dy);
 struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);

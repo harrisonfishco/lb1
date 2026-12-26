@@ -282,7 +282,7 @@ void FreeTorpedoPacket(TORPEDOPACKET **packet);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cebf4
-Obj00507520Y *g_unk009cebf4;
+extern Obj00507520Y *g_unk009cebf4;
 
 struct GIZTURRETSYS_s;
 struct GIZTURRET_s;
@@ -300,15 +300,15 @@ struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x009cebd8
-GIZTURRET_s *g_unk009cebd8;
+extern GIZTURRET_s *g_unk009cebd8;
 // GLOBAL: LEGOBATMAN 0x009cebdc
-struct GIZOBSTACLE_s *g_unk009cebdc;
+extern struct GIZOBSTACLE_s *g_unk009cebdc;
 // GLOBAL: LEGOBATMAN 0x009cebe0
-GIZAIMESSAGE_s *g_unk009cebe0;
+extern GIZAIMESSAGE_s *g_unk009cebe0;
 // GLOBAL: LEGOBATMAN 0x009cebe4
-nuhspecial_s g_unk009cebe4;
+extern nuhspecial_s g_unk009cebe4;
 // GLOBAL: LEGOBATMAN 0x009cebf0
-AIAREA_s *g_unk009cebf0;
+extern AIAREA_s *g_unk009cebf0;
 
 // FUNCTION: LEGOBATMAN 0x00507640
 void EvilHarbourA_Reset(WORLDINFO_s *world) {
@@ -341,9 +341,9 @@ struct GIZTURRET_s {
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 // GLOBAL: LEGOBATMAN 0x009cebf8
-u8 *g_unk009cebf8;
+extern u8 *g_unk009cebf8;
 // GLOBAL: LEGOBATMAN 0x009cebfc
-u8 *g_unk009cebfc;
+extern u8 *g_unk009cebfc;
 // FUNCTION: LEGOBATMAN 0x00507700
 void EvilHarbourA_Update(WORLDINFO_s *world) {
   if (g_unk009cebf0 != 0 && NuSpecialExistsFn(&g_unk009cebe4)) {
@@ -380,29 +380,29 @@ void EvilHarbourA_End(WORLDINFO_s *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ceb88
-GIZTURRET_s *g_unk009ceb88;
+extern GIZTURRET_s *g_unk009ceb88;
 // GLOBAL: LEGOBATMAN 0x009ceb8c
-struct GIZOBSTACLE_s *g_unk009ceb8c;
+extern struct GIZOBSTACLE_s *g_unk009ceb8c;
 // GLOBAL: LEGOBATMAN 0x009ceb90
-GIZAIMESSAGE_s *g_unk009ceb90;
+extern GIZAIMESSAGE_s *g_unk009ceb90;
 // GLOBAL: LEGOBATMAN 0x009ceb94
-nuhspecial_s g_unk009ceb94;
+extern nuhspecial_s g_unk009ceb94;
 // GLOBAL: LEGOBATMAN 0x009ceba0
-AIAREA_s *g_unk009ceba0;
+extern AIAREA_s *g_unk009ceba0;
 // GLOBAL: LEGOBATMAN 0x009ceba4
-void *g_unk009ceba4;
+extern void *g_unk009ceba4;
 // GLOBAL: LEGOBATMAN 0x009cebb0
-GIZTURRET_s *g_unk009cebb0;
+extern GIZTURRET_s *g_unk009cebb0;
 // GLOBAL: LEGOBATMAN 0x009cebb4
-struct GIZOBSTACLE_s *g_unk009cebb4;
+extern struct GIZOBSTACLE_s *g_unk009cebb4;
 // GLOBAL: LEGOBATMAN 0x009cebb8
-GIZAIMESSAGE_s *g_unk009cebb8;
+extern GIZAIMESSAGE_s *g_unk009cebb8;
 // GLOBAL: LEGOBATMAN 0x009cebbc
-nuhspecial_s g_unk009cebbc;
+extern nuhspecial_s g_unk009cebbc;
 // GLOBAL: LEGOBATMAN 0x009cebc8
-AIAREA_s *g_unk009cebc8;
+extern AIAREA_s *g_unk009cebc8;
 // GLOBAL: LEGOBATMAN 0x009cebcc
-void *g_unk009cebcc;
+extern void *g_unk009cebcc;
 
 // FUNCTION: LEGOBATMAN 0x005078b0
 void EvilHarbourB_Reset(WORLDINFO_s *world) {
@@ -429,13 +429,13 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ceba8
-u8 *g_unk009ceba8;
+extern u8 *g_unk009ceba8;
 // GLOBAL: LEGOBATMAN 0x009cebac
-u8 *g_unk009cebac;
+extern u8 *g_unk009cebac;
 // GLOBAL: LEGOBATMAN 0x009cebd0
-u8 *g_unk009cebd0;
+extern u8 *g_unk009cebd0;
 // GLOBAL: LEGOBATMAN 0x009cebd4
-u8 *g_unk009cebd4;
+extern u8 *g_unk009cebd4;
 
 // FUNCTION: LEGOBATMAN 0x00507a20
 void EvilHarbourB_Update(WORLDINFO_s *world) {
@@ -532,31 +532,31 @@ extern Unk507d70Turret g_unk507d70_turrets[3];
 // GLOBAL: LEGOBATMAN 0x009ceaf0
 extern GIZTURRET_s *g_unk507d70_turret1;
 // GLOBAL: LEGOBATMAN 0x009ceaf8
-GIZAIMESSAGE_s *g_unk507d70_spotlight1;
+extern GIZAIMESSAGE_s *g_unk507d70_spotlight1;
 // GLOBAL: LEGOBATMAN 0x009ceafc
-nuhspecial_s g_unk507d70_detect1;
+extern nuhspecial_s g_unk507d70_detect1;
 // GLOBAL: LEGOBATMAN 0x009ceb08
-AIAREA_s *g_unk507d70_area1;
+extern AIAREA_s *g_unk507d70_area1;
 // GLOBAL: LEGOBATMAN 0x009ceb0c
 extern TORPEDOPACKET_s *g_unk507d70_packet1;
 // GLOBAL: LEGOBATMAN 0x009ceb18
 extern GIZTURRET_s *g_unk507d70_turret2;
 // GLOBAL: LEGOBATMAN 0x009ceb20
-GIZAIMESSAGE_s *g_unk507d70_spotlight2;
+extern GIZAIMESSAGE_s *g_unk507d70_spotlight2;
 // GLOBAL: LEGOBATMAN 0x009ceb24
-nuhspecial_s g_unk507d70_detect2;
+extern nuhspecial_s g_unk507d70_detect2;
 // GLOBAL: LEGOBATMAN 0x009ceb30
-AIAREA_s *g_unk507d70_area2;
+extern AIAREA_s *g_unk507d70_area2;
 // GLOBAL: LEGOBATMAN 0x009ceb34
 extern TORPEDOPACKET_s *g_unk507d70_packet2;
 // GLOBAL: LEGOBATMAN 0x009ceb40
 extern GIZTURRET_s *g_unk507d70_turret3;
 // GLOBAL: LEGOBATMAN 0x009ceb48
-GIZAIMESSAGE_s *g_unk507d70_spotlight3;
+extern GIZAIMESSAGE_s *g_unk507d70_spotlight3;
 // GLOBAL: LEGOBATMAN 0x009ceb4c
-nuhspecial_s g_unk507d70_detect3;
+extern nuhspecial_s g_unk507d70_detect3;
 // GLOBAL: LEGOBATMAN 0x009ceb58
-AIAREA_s *g_unk507d70_area3;
+extern AIAREA_s *g_unk507d70_area3;
 // GLOBAL: LEGOBATMAN 0x009ceb5c
 extern TORPEDOPACKET_s *g_unk507d70_packet3;
 // GLOBAL: LEGOBATMAN 0x009ca300
@@ -705,7 +705,7 @@ extern Unk5081e0Entry g_unk5081e0_entries[3];
 // GLOBAL: LEGOBATMAN 0x009ceb84
 extern Unk5081e0Message *g_unk5081e0_attack_message;
 // GLOBAL: LEGOBATMAN 0x009ca248
-Unk5081e0Blowup *g_unk5081e0_boss_blowup;
+extern Unk5081e0Blowup *g_unk5081e0_boss_blowup;
 // GLOBAL: LEGOBATMAN 0x009ca23c
 extern Unk5081e0Blowup *g_unk5081e0_blowups[3];
 // GLOBAL: LEGOBATMAN 0x009ceb68

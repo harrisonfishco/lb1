@@ -63,9 +63,9 @@ extern u8 g_unk0094105e;
 // GLOBAL: LEGOBATMAN 0x0094105f
 extern u8 g_unk0094105f;
 // GLOBAL: LEGOBATMAN 0x009cae41
-u8 g_unk009cae41;
+extern u8 g_unk009cae41;
 // GLOBAL: LEGOBATMAN 0x009cae42
-u8 g_unk009cae42;
+extern u8 g_unk009cae42;
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 g_unk00ad7304;
 // GLOBAL: LEGOBATMAN 0x00aca81c
@@ -335,12 +335,12 @@ i16 tACCEPT;
 extern i16 tBACK;
 extern i16 tOPT_EXTRA;
 extern u8 TempOptions_master_volume;
-u8 TempOptions_music_enabled;
+extern u8 TempOptions_music_enabled;
 extern char TempOptions[16];
 extern char *g_unk009c59cc;
 extern i32 g_unk009d58f0;
-char *g_unk009d5898;
-char *g_unk009d58c4;
+extern char *g_unk009d5898;
+extern char *g_unk009d58c4;
 
 struct OPTIONSSAVE_s {
   i32 field_0;
@@ -920,7 +920,7 @@ extern "C" {
 i16 g_unk009cda98;
 }
 // GLOBAL: LEGOBATMAN 0x009d5854
-char *g_unk009d5854;
+extern char *g_unk009d5854;
 extern "C" i32 MenuA;
 extern "C" {
 i16 g_unk009cd884;

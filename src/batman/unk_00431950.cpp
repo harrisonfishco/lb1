@@ -2535,9 +2535,9 @@ extern u32 g_unk009ca1b0[2];
 extern nuhspecial_s g_unk009ca300[];
 extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x009c59f4
-u8 g_unk009c59f4;
+extern u8 g_unk009c59f4;
 // GLOBAL: LEGOBATMAN 0x009c59f5
-u8 g_unk009c59f5;
+extern u8 g_unk009c59f5;
 // GLOBAL: LEGOBATMAN 0x009c59f6
 extern u8 g_unk009c59f6;
 extern i32 g_unk009c5a60;

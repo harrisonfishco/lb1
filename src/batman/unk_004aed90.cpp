@@ -371,7 +371,7 @@ extern i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x009c59d4
 extern i32 g_unk009c59d4;
 // GLOBAL: LEGOBATMAN 0x009c59d8
-f32 g_unk009c59d8;
+extern f32 g_unk009c59d8;
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern Cut004aee90 *g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -379,7 +379,7 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a97bac
 extern f32 g_unk00a97bac;
 // GLOBAL: LEGOBATMAN 0x00a97bb0
-f32 g_unk00a97bb0;
+extern f32 g_unk00a97bb0;
 // GLOBAL: LEGOBATMAN 0x00ad10b8
 extern i32 g_unk00ad10b8;
 // GLOBAL: LEGOBATMAN 0x00aca6b4
