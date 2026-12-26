@@ -77,7 +77,7 @@ GameObject_s *AddGameObject() {
     object->scale = 1.0f;
     object->f152c = 1.0f;
     object->flags1fc |= 0x1001;
-    object->sock_id = -1;
+    object->sock_position.sock_index = -1;
     object->f1548 = 2000000.0f;
     object->b15c2 = 2;
     object->collide_mask = (unsigned __int64)1 << object->b259;
@@ -1088,7 +1088,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
       }
       if ((object->b24c == 0 || object->b24c == 1) && object->f1238 <= 0.0f &&
           GameCam->blend_time >= GameCam->blend_duration &&
-          object->sock_id != -1) {
+          object->sock_position.sock_index != -1) {
         ClearLastSafeTakeoverSource(object);
         object->last_safe_camera_position = object->position;
       }
