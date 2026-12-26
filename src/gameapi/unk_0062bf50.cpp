@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "timer_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0062be60
@@ -804,7 +805,6 @@ extern f32 g_unk00964bc4;
 extern f32 g_unk00964bc8;
 extern i32 g_unk009c5828;
 extern char *g_unk00ab3960[];
-extern f32 g_unk00a96028;
 extern ADDGAMEMSG AddGameMsg_Default;
 extern Unk62c8e0Rgb g_unk00960694[];
 extern f32 g_unk00960c94;
@@ -901,11 +901,14 @@ void FUN_0062c8e0(char *arg) {
             m->f100 |= o->f24c ? 1 : 4;
           }
         }
-        m->fF7 = (u8)((f32)(u8)(NuSinApprox((u16)(NuFmod(g_unk00a96028, 0.5f) *
-                                                  2.0f * 65536.0)) *
-                                    48.0 +
-                                80.0) *
-                      (o->fb6c / g_unk00964bc4));
+        m->fF7 =
+            (u8)((f32)(u8)(NuSinApprox(
+                               (u16)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                            0.5f) *
+                                     2.0f * 65536.0)) *
+                               48.0 +
+                           80.0) *
+                 (o->fb6c / g_unk00964bc4));
       }
     } else if (f & 2) {
       if (o->f1fc & 0x80) {
@@ -924,8 +927,10 @@ void FUN_0062c8e0(char *arg) {
           msg.green = g_unk00960694[o->f24c].g;
           msg.blue = g_unk00960694[o->f24c].b;
           msg.alpha =
-              (u8)((f32)(u8)(NuSinApprox((u16)(NuFmod(g_unk00a96028, 0.5f) *
-                                               2.0f * 65536.0)) *
+              (u8)((f32)(u8)(NuSinApprox((
+                                 u16)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                             0.5f) *
+                                      2.0f * 65536.0)) *
                                  48.0 +
                              80.0) *
                    (o->fb6c / g_unk00964bc4));

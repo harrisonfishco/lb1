@@ -3,6 +3,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -241,12 +242,12 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x00503420
 void FortBloxHero_C_Reset(WORLDINFO_s *world) {
-  NuSpecialFind(g_unk00960894->scn140, &g_unk009ce7b8, "Mirror1base", 0);
+  NuSpecialFind(WORLD->scn140, &g_unk009ce7b8, "Mirror1base", 0);
   g_unk009ce7d0 = FindPlatInst(NuSpecialGetInstanceix(&g_unk009ce7b8));
-  NuSpecialFind(g_unk00960894->scn140, &g_unk009ce7b8, "Mirror", 0);
+  NuSpecialFind(WORLD->scn140, &g_unk009ce7b8, "Mirror", 0);
   g_unk009ce7d8 = FindPlatInst(NuSpecialGetInstanceix(&g_unk009ce7b8));
   g_unk009ce7dc = 0;
-  NuSpecialFind(g_unk00960894->scn140, &g_unk009ce7c4, "Mirror1", 0);
+  NuSpecialFind(WORLD->scn140, &g_unk009ce7c4, "Mirror1", 0);
   g_unk009ce7d4 = FindPlatInst(NuSpecialGetInstanceix(&g_unk009ce7c4));
   g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "FiringAtMirror1", 0);
   g_unk009ca268 = (Unk00503f10View *)CheckGizAIMessage(gizaimessagesys,
@@ -4213,7 +4214,7 @@ void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
 // FUNCTION: LEGOBATMAN 0x00512fe0
 void SecurityCamera::ActivateLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0) {
-    lever = GizmoFindByName(g_unk00960894->gizmoSys2b0c, lever_gizmotype_id,
+    lever = GizmoFindByName(WORLD->gizmoSys2b0c, lever_gizmotype_id,
                             kind == 1 ? "hologram_lever" : "projectorLever");
     lever = (lever != NULL && ((u8 *)lever)[6] == lever_gizmotype_id) ? lever
                                                                       : NULL;
@@ -4298,7 +4299,7 @@ HiresTextureManager *HiresTextureManager::FUN_00512f70() {
 
 // FUNCTION: LEGOBATMAN 0x00512f80
 i32 SecurityCamera::AllowPlayerDropOut() {
-  if (g_unk00960894 != NULL && NuStrIStr((char *)g_unk00960894, "batcave_a")) {
+  if (WORLD != NULL && NuStrIStr((char *)WORLD, "batcave_a")) {
     if (m_noFocusCameraTime < 5.0f)
       return 0;
     if (InteractiveDisplayManager::GetTransitioningDisplay() != NULL)
@@ -4675,8 +4676,8 @@ static __forceinline u8 Unk00515dd0Byte(f32 f) { return (u8)(i32)(f * 128.0); }
 // FUNCTION: LEGOBATMAN 0x00515dd0
 void ShopComputer::FUN_00515dd0() {
   char *base = (char *)this;
-  Unk00515dd0Icon *icon = (Unk00515dd0Icon *)GetCharacterIconMaterial(
-      (WORLDINFO_s *)g_unk00960894, g_unk009363e0, 0);
+  Unk00515dd0Icon *icon =
+      (Unk00515dd0Icon *)GetCharacterIconMaterial(WORLD, g_unk009363e0, 0);
   if (icon != 0) {
     i32 id = icon->fb8;
     if (id != (*(Unk00515dd0Mtl **)(base + 0x4f4))->s74) {
@@ -4781,7 +4782,7 @@ void SecurityCamera::Update(f32 dt) {
       }
       if (!(*(u8 *)(data + 0x94) & 0x80)) {
       activate:
-        GizmoActivate(g_unk00960894->gizmoSys2b0c, lever, want, 1);
+        GizmoActivate(WORLD->gizmoSys2b0c, lever, want, 1);
       }
     }
   }
@@ -5441,8 +5442,8 @@ void ShopComputer::FUN_00517290() {
         if (k >= 9) {
           k = 9;
         }
-        Unk00515dd0Icon *ic = (Unk00515dd0Icon *)GetCharacterIconMaterial(
-            (WORLDINFO_s *)g_unk00960894, ch, 0);
+        Unk00515dd0Icon *ic =
+            (Unk00515dd0Icon *)GetCharacterIconMaterial(WORLD, ch, 0);
         if (ic == 0) {
           mat = menu_data[0].icons[1];
         } else {
@@ -6693,8 +6694,6 @@ struct Unk0060efa0Obj {
 };
 
 extern f32 DoubleScoreTime;
-extern f32 g_unk00a96020;
-extern f32 g_unk00a96024;
 extern i32 g_unk00aca418;
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 u64 Cheats_CheckFlags(u64 flags);
@@ -6714,8 +6713,8 @@ void FUN_0060ef10(Unk0060ef10Obj *obj) {
     cb(obj);
   }
   if (DoubleScoreTime > 0.0f) {
-    i32 a = (i32)(g_unk00a96020 * 2.0);
-    i32 b = (i32)(g_unk00a96024 * 2.0);
+    i32 a = (i32)(GameTimer.time_elapsed * 2.0);
+    i32 b = (i32)(GameTimer.last_time_elapsed * 2.0);
     if (a != b) {
       GameAudio_PlaySfxAndSetVolume(0x48, 0, DoubleScoreTime);
     }
@@ -6894,7 +6893,7 @@ i32 FUN_0060f270(void) {
   i32 n = 0;
   for (i32 i = 0; i < LEVELCOUNT; i++) {
     if (*(i8 *)((u8 *)&LDataList[i] + 0xab) == -1) {
-      if (*(LEVELDATA **)((u8 *)g_unk00960894 + 0x12c) == &LDataList[i]) {
+      if (*(LEVELDATA **)((u8 *)WORLD + 0x12c) == &LDataList[i]) {
         return n;
       }
       n++;
@@ -6996,7 +6995,7 @@ static i32 FUN_0060f420(i32 id, f32 t, i32 idx) {
 // FUNCTION: LEGOBATMAN 0x0060f490
 void FUN_0060f490(i32 id, i32 idx, f32 t) {
   if (FUN_0060f420(id, t, idx)) {
-    CompleteLevel(g_unk00960894);
+    CompleteLevel(WORLD);
   }
 }
 
@@ -7015,7 +7014,7 @@ void FUN_0060f4c0(i32 id, i32 idx, f32 t, i32 level) {
 // FUNCTION: LEGOBATMAN 0x0060f510
 i32 FUN_0060f510(i32 id, i32 idx, f32 t, char *name) {
   if (FUN_0060f420(id, t, idx)) {
-    NewCutScene(NULL, g_unk00960894->cutscene_sys, name, 1);
+    NewCutScene(NULL, WORLD->cutscene_sys, name, 1);
     return 1;
   }
   return 0;

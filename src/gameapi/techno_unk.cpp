@@ -10,6 +10,7 @@
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
+#include "timer_unk.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -1243,14 +1244,13 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
   }
 }
 
-extern f32 g_unk00a96020;
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
 
 // FUNCTION: LEGOBATMAN 0x005a9f90
 void Grapples_Draw(void *world, void *unused, f32 dt) {
-  NuFmod(g_unk00a96020, 5.0f);
-  NuFmod(g_unk00a96028, 0.5f);
+  NuFmod(GameTimer.time_elapsed, 5.0f);
+  NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
   EnableShadowMapRendering(0);
   Grapples_DrawList((char *)world, *(GRAPPLE **)((char *)world + 0x51f4),
                     *(i32 *)((char *)world + 0x51f8));
@@ -1342,7 +1342,7 @@ extern f32 g_unk0095fd00;
 // GLOBAL: LEGOBATMAN 0x009631c0
 extern i32 g_unk009631c0;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
-extern void *g_unk00ab05a8;
+extern void *SolidMtl3D;
 // GLOBAL: LEGOBATMAN 0x00961974
 extern i16 g_unk00961974;
 i32 FUN_0073c990(f32 v);
@@ -1450,12 +1450,11 @@ void FUN_005aa370(i32 a, i32 b) {
     if (shadow.y != 2000000.0) {
       shadow.y += 0.005f;
       FindAnglesZX(&ShadNorm, &xr, &zr);
-      FloorTarget_Draw((WORLDINFO_s *)g_unk00960894, &shadow, xr, zr, 1.0f,
-                       0.333f, -1, -1);
+      FloorTarget_Draw(WORLD, &shadow, xr, zr, 1.0f, 0.333f, -1, -1);
     }
     if (g_unk00a984d0 != 0 && g_unk009631c0 != -1 &&
-        *(u8 *)(*(char **)((char *)g_unk00960894 + 0x2b04) +
-                g_unk009631c0 * 0x10 + 0xe) != 0) {
+        *(u8 *)(*(char **)((char *)WORLD + 0x2b04) + g_unk009631c0 * 0x10 +
+                0xe) != 0) {
       nuvec_s p, d;
       p = vtx[0].pos;
       i = 0;
@@ -1469,10 +1468,9 @@ void FUN_005aa370(i32 a, i32 b) {
         NuMtxRotateX(&m, xr);
         NuMtxRotateY(&m, UNK5AA370_GRAPPLE(obj)->y_rotation);
         NuMtxTranslate(&m, &p);
-        NuSpecialDrawAt(
-            (nuhspecial_s *)(*(char **)((char *)g_unk00960894 + 0x2b04) +
-                             g_unk009631c0 * 0x10),
-            &m);
+        NuSpecialDrawAt((nuhspecial_s *)(*(char **)((char *)WORLD + 0x2b04) +
+                                         g_unk009631c0 * 0x10),
+                        &m);
         r = 0.25f;
         do {
           f32 dist = NuVecDist(&vtx[i + 1].pos, &p, &d);
@@ -1490,17 +1488,17 @@ void FUN_005aa370(i32 a, i32 b) {
       }
     }
   } else {
-    NuRndrLine3d(&vtx[0], g_unk00ab05a8, 0);
+    NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
     if (cnt[0] == 2) {
       vtx[0].pos = vtx[1].pos;
       vtx[1].pos = ends[0][1];
-      NuRndrLine3d(&vtx[0], g_unk00ab05a8, 0);
+      NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
     }
-    NuRndrLine3d(&vtx[0], g_unk00ab05a8, 0);
+    NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
     if (cnt[0] == 2) {
       vtx[0].pos = vtx[1].pos;
       vtx[1].pos = ends[0][1];
-      NuRndrLine3d(&vtx[0], g_unk00ab05a8, 0);
+      NuRndrLine3d(&vtx[0], SolidMtl3D, 0);
     }
   }
 }
@@ -1669,7 +1667,6 @@ i32 FUN_005aae80(void) {
 }
 
 extern f32 FRAMETIME;
-extern f32 g_unk00a96020;
 extern const f64 g_unk00869f28;
 extern f32 g_unk0095fc38[6];
 extern i32 g_unk009604c0;
@@ -1728,16 +1725,17 @@ void Grapples_Update(char *world) {
             direction.z * scale + g->hook_position.z;
         if (point < 5) {
           g->target_rope_points[point].x +=
-              NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
-                          point * 0x2000) *
+              NuSinApprox(
+                  (u16)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) +
+                  point * 0x2000) *
               (scale * 0.02500000037252903);
           g->target_rope_points[point].y +=
-              NuSinApprox((u16)(NuFmod(g_unk00a96020, 2.88f) /
+              NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 2.88f) /
                                 2.880000114440918 * 65536.0) +
                           point * 0x160b) *
               (scale * 0.02500000037252903);
           g->target_rope_points[point].z +=
-              NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.217f) /
+              NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 1.217f) /
                                 1.2170000076293945 * 65536.0) +
                           point * 0x2666) *
               (scale * 0.02500000037252903);
@@ -1761,17 +1759,18 @@ void Grapples_Update(char *world) {
         occupant = 0;
         length = g->rope_length * 0.3330000042915344;
         scale = g->rope_length * 0.012500000186264515;
-        attachment.x =
-            NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
-                        idx * 0x2000) *
-                scale +
-            g->hook_position.x;
-        attachment.y = g->hook_position.y - length;
-        attachment.z = NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.217f) /
-                                         1.2170000076293945 * 65536.0) +
-                                   idx * 0x2666) *
+        attachment.x = NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 1.5f) /
+                                         1.5 * 65536.0) +
+                                   idx * 0x2000) *
                            scale +
-                       g->hook_position.z;
+                       g->hook_position.x;
+        attachment.y = g->hook_position.y - length;
+        attachment.z =
+            NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 1.217f) /
+                              1.2170000076293945 * 65536.0) +
+                        idx * 0x2666) *
+                scale +
+            g->hook_position.z;
       }
       length = NuVecDist(&attachment, &g->hook_position, &direction);
       if (length < g->rope_length) {
@@ -1794,11 +1793,12 @@ void Grapples_Update(char *world) {
           f32 amp = slack * 0.10000000149011612;
           scale = amp * ((point + 1) / 6.0);
           g->target_rope_points[point].x +=
-              NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
-                          idx * 0x2000) *
+              NuSinApprox(
+                  (u16)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) +
+                  idx * 0x2000) *
               scale;
           g->target_rope_points[point].z +=
-              NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.217f) /
+              NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 1.217f) /
                                 1.2170000076293945 * 65536.0) +
                           idx * 0x2666) *
               scale;

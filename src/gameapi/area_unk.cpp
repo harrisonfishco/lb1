@@ -277,7 +277,7 @@ struct APIDEBRISSYS_s;
 struct BoltTypeKw_s;
 struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 struct BoltObj_s;
 struct BOLT_s;
 typedef struct bolt_s BOLT;
@@ -350,7 +350,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
       position.x = rim_x;
       position.y = vertical_offset + centre_y;
       position.z = rim_z;
-      AddGameDebrisRot(*(APIDEBRISSYS_s **)((u8 *)g_unk00960894 + 0x138),
+      AddGameDebrisRot(*(APIDEBRISSYS_s **)((u8 *)WORLD + 0x138),
                        (i16)explosion->field_0x2e, &position, count, 0, 0);
       angle += 0x3333;
     }
@@ -524,7 +524,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
   points[1] = explosion->position;
   bolt.position = explosion->position;
   bolt.type_id = 1;
-  bolt.type = BoltType_FindByID(1, (BTWorld_s *)g_unk00960894);
+  bolt.type = BoltType_FindByID(1, (BTWorld_s *)WORLD);
   if (Bolt_HitParts(&bolt, points, &minimum, &maximum, radius, 0) != 0) {
     FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
   }
@@ -820,8 +820,8 @@ Part8380 *FUN_005f80c0(TargeterView *object, nuvec_s *position,
   nuvec_s delta;
   nuvec_s minimum;
   nuvec_s maximum;
-  BoltTypeTargetView *bolt = (BoltTypeTargetView *)BoltType_FindByID(
-      bolt_id, (BTWorld_s *)g_unk00960894);
+  BoltTypeTargetView *bolt =
+      (BoltTypeTargetView *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   Part8380 *part = Part;
   Part8380 *best = 0;
   f32 nearest_distance = range_squared;

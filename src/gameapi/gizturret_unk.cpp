@@ -186,7 +186,7 @@ static void GizTurret_ClearUnk0065fac0(GIZTURRET_s *turret) {
   turret->b130 = 1;
   turret->s124 = -1;
   turret->b12d = -1;
-  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 1))
+  if (WORLD->area != NULL && (WORLD->area->flags & 1))
     turret->f120 = 12.0f;
   else
     turret->f120 = 1.75f;
@@ -1012,8 +1012,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
             if (turret->sfx126 != -1) {
               nuvec_s *position = (nuvec_s *)&reference->m30;
               if (player != NULL) {
-                bool nearby = g_unk00960894->area != NULL &&
-                              (g_unk00960894->area->flags & 1);
+                bool nearby = WORLD->area != NULL && (WORLD->area->flags & 1);
                 if (!nearby) {
                   f32 delta_x = position->x - player->collision_position.x;
                   f32 delta_y = position->y - player->collision_position.y;
@@ -1795,8 +1794,8 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
                                     nuvec_s *direction, f32 radius,
                                     f32 range_squared, i32 directional,
                                     i32 planar, i32 bolt_id) {
-  TurretTargetBoltType *type = (TurretTargetBoltType *)BoltType_FindByID(
-      bolt_id, (BTWorld_s *)g_unk00960894);
+  TurretTargetBoltType *type =
+      (TurretTargetBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   nuvec_s *previous_position = 0;
   nuvec_s *best_position = 0;
   GIZMO *gizmo;
@@ -1991,8 +1990,8 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
     } else {
       damage = 1;
       if (bolt != 0) {
-        damage = ((BoltHitBoltType *)BoltType_FindByID(
-                      bolt->type_id, (BTWorld_s *)g_unk00960894))
+        damage = ((BoltHitBoltType *)BoltType_FindByID(bolt->type_id,
+                                                       (BTWorld_s *)WORLD))
                      ->damage;
         if (Cheats_CheckFlags(2) && (bolt->flags & 3)) {
           damage *= 2;

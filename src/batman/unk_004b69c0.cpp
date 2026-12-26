@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -34,7 +35,6 @@ static i32 MissionMenuSelection;   // 0x009cb024
 static f32 MissionIconTargetX[20]; // 0x009cafd0
 static f32 MissionIconX[20];       // 0x009caf80
 
-struct TIMER;
 struct MENU;
 extern u8 LevLock[];
 extern f32 LevTime[];
@@ -105,7 +105,6 @@ struct MS_SYS {
 };
 extern MS_SYS *MissionSys;
 extern i32 menu_flash;
-extern f32 g_unk00a96020;
 extern f32 g_unk00a95fd0;
 extern char **TTab;
 extern i16 g_unk009cd70c;
@@ -471,7 +470,7 @@ void MenuDrawEndMission(MENU *menu) {
     return;
   }
   if (MissionSys->state == 2) {
-    if ((f64)NuFmod(g_unk00a96020, 0.3f) < (f64)0.2f) {
+    if ((f64)NuFmod(GameTimer.time_elapsed, 0.3f) < (f64)0.2f) {
       index = MissionSys->active_mission->index;
       remaining = (f32)(i32)MissionSys->missions[index].time - g_unk00a95fd0;
       if (remaining < 0.0f) {

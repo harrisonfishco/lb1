@@ -215,6 +215,10 @@ struct Unk443cf0World {
 extern i32 party_under_cover;
 extern f32 g_unk00850fb4;
 
+// The name the helpers below are recorded with; elsewhere it is WORLD.
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *g_unk00960894;
+
 // FUNCTION: LEGOBATMAN 0x00443cf0
 i32 FUN_00443cf0(Unk443cf0Obj *a, Unk443cf0Obj *b, f32 dist, u64 mask, f32 dx,
                  f32 dz) {
@@ -2188,7 +2192,7 @@ extern i32 blowup_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00962ab0
 extern i32 zipup_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x0095fc30
-extern i32 g_unk0095fc30;
+extern i32 grapple_gizmotype_id;
 
 // FUNCTION: LEGOBATMAN 0x00447fb0
 Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
@@ -2265,8 +2269,8 @@ Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
         }
         break;
       case 10:
-        gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk0095fc30,
-                                target_name);
+        gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
+                                grapple_gizmotype_id, target_name);
         if (gizmo != NULL) {
           target = *(void **)gizmo;
         }
@@ -5720,7 +5724,7 @@ f32 Condition_OnDynamicGrapple(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x0095fc30
-extern i32 g_unk0095fc30;
+extern i32 grapple_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00961394
 extern i32 ledge_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x0096048c
@@ -5729,8 +5733,8 @@ extern i32 g_unk0096048c;
 // FUNCTION: LEGOBATMAN 0x0044fae0
 void *Condition_OnGrappleInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
   if (name != NULL && sys != NULL) {
-    GIZMO_s *gizmo =
-        GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk0095fc30, name);
+    GIZMO_s *gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
+                                     grapple_gizmotype_id, name);
     if (gizmo != NULL)
       return *(void **)gizmo;
   }

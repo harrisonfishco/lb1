@@ -453,7 +453,7 @@ void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
       name = s + NuStrLen("name=");
     }
   }
-  char *obj = FindPickupByName(g_unk00960894, name);
+  char *obj = FindPickupByName(WORLD, name);
   if (obj != 0) {
     char *pp[2];
     pp[0] = Player[0] ? *(char **)((char *)Player[0] + 0x1144) : 0;
@@ -542,8 +542,7 @@ void GizActions_StopCutscene(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
     }
   }
   if (name != 0) {
-    CUTINFO_s *cutscene =
-        CutScene_Find((CUTSYS *)g_unk00960894->cutscene_sys, name);
+    CUTINFO_s *cutscene = CutScene_Find((CUTSYS *)WORLD->cutscene_sys, name);
     if (cutscene != 0) {
       FUN_0061b540((CutsceneHolder_unk *)cutscene);
     }
@@ -559,16 +558,16 @@ struct GRABBERSYS_s {
 // FUNCTION: LEGOBATMAN 0x00484920
 void GizActions_ActivateGrabber(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
                                 int count) {
-  if (g_unk00960894->grabber_sys != 0) {
+  if (WORLD->grabber_sys != 0) {
     for (i32 index = 0; index < count; ++index) {
       if (NuStrICmp(params[index], "TRUE") == 0)
-        g_unk00960894->grabber_sys->active = 1;
+        WORLD->grabber_sys->active = 1;
       if (NuStrICmp(params[index], "FALSE") == 0)
-        g_unk00960894->grabber_sys->active = 0;
+        WORLD->grabber_sys->active = 0;
       if (NuStrICmp(params[index], "GrabberVisible") == 0)
-        g_unk00960894->grabber_sys->visible = 1;
+        WORLD->grabber_sys->visible = 1;
       if (NuStrICmp(params[index], "GrabberInvisible") == 0)
-        g_unk00960894->grabber_sys->visible = 1;
+        WORLD->grabber_sys->visible = 1;
     }
   }
 }
@@ -598,7 +597,7 @@ void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
   for (i32 index = 0; index < count; ++index) {
     char *value = NuStrIStr(params[index], "name");
     if (value != 0)
-      obj = GetNamedGameObject(g_unk00960894->aiSys2bf8, value + 5);
+      obj = GetNamedGameObject(WORLD->aiSys2bf8, value + 5);
     if (NuStrICmp(params[index], "TRUE") == 0)
       can_take_over = 1;
     if (NuStrICmp(params[index], "FALSE") == 0)
@@ -610,11 +609,11 @@ void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
     if (disable != 0 && *(i32 *)((char *)obj + 0x1158) != 0)
       ReleaseTakeOver(obj, 0);
     if (can_take_over == 0) {
-      if (g_unk00960894->grabber_sys != 0)
-        g_unk00960894->grabber_sys->active = 0;
+      if (WORLD->grabber_sys != 0)
+        WORLD->grabber_sys->active = 0;
     } else {
-      if (g_unk00960894->grabber_sys != 0)
-        g_unk00960894->grabber_sys->active = 1;
+      if (WORLD->grabber_sys != 0)
+        WORLD->grabber_sys->active = 1;
     }
   }
 }
@@ -735,7 +734,7 @@ void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
   if (id != -1) {
     char *e = RtlFindEntryByUserId(id);
     if (e != 0) {
-      FUN_0063fc80(g_unk00960894, e, id);
+      FUN_0063fc80(WORLD, e, id);
       if (have_color) {
         Unk_0063fc20(e, &color);
       }
@@ -1070,17 +1069,16 @@ void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
   switch (gizmo_type) {
   case 0: {
     GIZMO_s *gizmo =
-        GizmoFindByName(g_unk00960894->gizmoSys2b0c, blowup_gizmotype_id, name);
+        GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
     if (gizmo != 0 && gizmo->object != 0)
       GizmoBlowupBlowup((GIZMOBLOWUP_s *)gizmo->object, 1, -1, damage, 0, 1);
     break;
   }
   case 1: {
     GIZMO_s *gizmo =
-        GizmoFindByName(g_unk00960894->gizmoSys2b0c, turret_gizmotype_id, name);
+        GizmoFindByName(WORLD->gizmoSys2b0c, turret_gizmotype_id, name);
     if (gizmo != 0 && gizmo->object != 0)
-      GizTurrets_Hit(g_unk00960894, (GIZTURRET_s *)gizmo->object, 0, -1,
-                     damage);
+      GizTurrets_Hit(WORLD, (GIZTURRET_s *)gizmo->object, 0, -1, damage);
     break;
   }
   }
@@ -1748,8 +1746,7 @@ void GizForces_Draw(void *world_ptr, void *system_ptr, f32 dt) {
     if (force->flags74 & 4) {
       reflection_height = force->f6c + draw_matrix->m31;
       if (MatrixReflection(draw_matrix, 2, reflection_height,
-                           g_unk00960894->current_level->reflect_y,
-                           &reflection)) {
+                           WORLD->current_level->reflect_y, &reflection)) {
         NuRndrStartReflectionRender(0);
         NuSpecialDrawAt((nuhspecial_s *)force->special2c, &reflection);
         NuRndrEndReflectionRender();
@@ -2267,8 +2264,8 @@ GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance,
                                      nuvec_s *position, nuvec_s *direction,
                                      f32 radius, f32 range_squared,
                                      i32 directional, i32 planar, i32 bolt_id) {
-  GizForceBoltType *type = (GizForceBoltType *)BoltType_FindByID(
-      bolt_id, (BTWorld_s *)g_unk00960894);
+  GizForceBoltType *type =
+      (GizForceBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   GizForceHitSys *system;
   nuvec_s aim;
   nuvec_s min;
@@ -2410,7 +2407,7 @@ i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
   }
   if (best != NULL) {
     if (hit_type != 2 && hit_type != 7 && bolt != NULL) {
-      BoltType_FindByID(bolt->type_id, (BTWorld_s *)g_unk00960894);
+      BoltType_FindByID(bolt->type_id, (BTWorld_s *)WORLD);
       Player_HasDoubleBoltDamage_FromBolt((BOLT_s *)bolt);
     }
     BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
@@ -2892,15 +2889,13 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
           if ((force->flags74 & 0x10) != 0) {
             if ((force->flags & 0x20000) == 0) {
               AddVariableShotDebrisEffectTimed1(
-                  ((GizForceDebrisSys *)g_unk00960894->p138)
-                      ->entries[60]
-                      .effect,
+                  ((GizForceDebrisSys *)WORLD->p138)->entries[60].effect,
                   &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
             }
           } else if ((force->flags & 0x20000) == 0) {
             AddVariableShotDebrisEffectTimed1(
-                ((GizForceDebrisSys *)g_unk00960894->p138)->entries[59].effect,
-                &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+                ((GizForceDebrisSys *)WORLD->p138)->entries[59].effect, &centre,
+                (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
           }
         }
       } else if ((force->flags & 0x20000) == 0) {
@@ -2922,12 +2917,12 @@ static void GizForces_Update(void *world_pointer, void *system_pointer,
         NuVecAdd(&centre, &centre, &particle_offset);
         if ((force->flags74 & 0x10) != 0) {
           AddVariableShotDebrisEffectTimed1(
-              ((GizForceDebrisSys *)g_unk00960894->p138)->entries[60].effect,
-              &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+              ((GizForceDebrisSys *)WORLD->p138)->entries[60].effect, &centre,
+              (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
         } else {
           AddVariableShotDebrisEffectTimed1(
-              ((GizForceDebrisSys *)g_unk00960894->p138)->entries[59].effect,
-              &centre, (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+              ((GizForceDebrisSys *)WORLD->p138)->entries[59].effect, &centre,
+              (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
         }
       }
     }

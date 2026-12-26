@@ -40,11 +40,11 @@ extern i32 MenuLanguages;
 // GLOBAL: LEGOBATMAN 0x00ad7352
 static u8 g_unk00ad7352 = 0;
 extern u8 MENUNORMALB;
-extern u8 g_unk00ad7351;
+extern u8 MENUENTRYR;
 extern u8 MENUWARNG;
 extern u8 MENUWARNB;
-extern u8 g_unk00ad7355;
-extern u8 g_unk00ad7356;
+extern u8 MENUFLASH0R;
+extern u8 MENUFLASH1G;
 // GLOBAL: LEGOBATMAN 0x00ad69cc
 static i32 g_unk00ad69cc = 0;
 // GLOBAL: LEGOBATMAN 0x00ad6988
@@ -1587,7 +1587,7 @@ void FUN_006c0bc0(MENU *menu) {
 
 void FUN_006c0480(MENU *menu);
 // GLOBAL: LEGOBATMAN 0x00ad33f0
-extern i32 g_unk00ad33f0[];
+extern i32 saveload_slotused[];
 // GLOBAL: LEGOBATMAN 0x00ad7368
 extern i32 g_unk00ad7368;
 
@@ -1602,7 +1602,7 @@ void FUN_006c0c20(MENU *menu) {
     MenuSFX = g_Unk0099e394;
     if (menu->selected_row == 0) {
       g_unk00ad7368 = menu->selected_column - menu->first_column;
-      if (g_unk00ad33f0[g_unk00ad7368] != 0) {
+      if (saveload_slotused[g_unk00ad7368] != 0) {
         NewMenuBatte(0x3f5, 1, -1);
       } else {
         MenuSFX = g_Unk0099e39c;

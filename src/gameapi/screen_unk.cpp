@@ -832,7 +832,8 @@ struct WorldLevel_unk {
   WorldArea_unk *area;        // 0x130
 };
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WorldLevel_unk *g_unk00960894;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 extern int g_unk00aca8a8; // TITLES_LDATA
 // GLOBAL: LEGOBATMAN 0x00aca8bc
@@ -853,10 +854,10 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
     ((f32 *)pNuCam)[0x50 / 4] = (f32)cut->camera_far_clip;
   else
     ((f32 *)pNuCam)[0x50 / 4] = (f32)display->far_clip;
-  if ((i32)g_unk00960894->current_level != g_unk00aca8a8 &&
-      (g_unk00960894->current_level->flags & 0x400) == 0 &&
-      g_unk00960894->current_level != g_unk00aca8bc &&
-      g_unk00960894->current_level != g_unk00aca8c0 &&
+  if ((i32)((WorldLevel_unk *)WORLD)->current_level != g_unk00aca8a8 &&
+      (((WorldLevel_unk *)WORLD)->current_level->flags & 0x400) == 0 &&
+      ((WorldLevel_unk *)WORLD)->current_level != g_unk00aca8bc &&
+      ((WorldLevel_unk *)WORLD)->current_level != g_unk00aca8c0 &&
       !(MainRenderTime < 1.0f)) {
     colours[0] =
         (((0xffff8000 | display->bg_blue_top) << 8 | display->bg_green_top)
@@ -1436,16 +1437,22 @@ extern "C" void HandleStillRender(void) {
              g_unk00aca898 == g_unk00aca8bc) {
     g_unk00a97d34 = 1;
   } else if (g_unk00aca89c != NULL && g_unk00aca89c == g_unk00aca8bc &&
-             g_unk00960894->area_index != -1 &&
-             (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
+             ((WorldLevel_unk *)WORLD)->area_index != -1 &&
+             (((WorldLevel_unk *)WORLD)
+                  ->area[((WorldLevel_unk *)WORLD)->area_index]
+                  .flags &
+              2) != 0) {
     g_unk00a97d34 = 1;
   } else if (g_unk00aca89c != NULL &&
              ((g_unk00aca89c == g_unk00aca8bc && g_unk00ab0950 != 0) ||
               g_unk00aca89c == g_unk00aca8c0)) {
     g_unk00a97d34 = 1;
   } else if (g_unk00aca89c != NULL && (g_unk00aca89c->flags & 0x1000000) != 0 &&
-             g_unk00960894->area_index != -1 &&
-             (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
+             ((WorldLevel_unk *)WORLD)->area_index != -1 &&
+             (((WorldLevel_unk *)WORLD)
+                  ->area[((WorldLevel_unk *)WORLD)->area_index]
+                  .flags &
+              2) != 0) {
     g_unk00a97d34 = 1;
   } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
     g_unk00a97d34 = 1;

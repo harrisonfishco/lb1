@@ -9,6 +9,7 @@
 #include "anim_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "timer_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0065b9e0
@@ -152,8 +153,6 @@ extern char *Part;
 extern i32 g_unk009631cc;
 // GLOBAL: LEGOBATMAN 0x00966734
 extern f32 g_unk00966734[];
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 
 i32 PartDraw_Flickerer(PART_s *part);
 void SetLevelLights(void *set, f32 scale);
@@ -189,8 +188,6 @@ extern char *g_unk00a95800;
 extern char *txt_UNKNOWN;
 // GLOBAL: LEGOBATMAN 0x00960694
 extern u8 g_unk00960694[][3];
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 
 struct KpObj;
 i32 ObjLandReady(GameObject_s *obj);
@@ -263,10 +260,13 @@ void FUN_0065bb40(void *vp) {
       msg.red = g_unk00960694[other->b24c][0];
       msg.green = g_unk00960694[other->b24c][1];
       msg.blue = g_unk00960694[other->b24c][2];
-      msg.alpha = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
-                                                   2.0f * 65536.0)) *
-                                48.0 +
-                            80.0);
+      msg.alpha =
+          (u8)(i32)(NuSinApprox(
+                        (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                          0.5f) *
+                                   2.0f * 65536.0)) *
+                        48.0 +
+                    80.0);
       AddGameMsg(&msg);
     }
   }
@@ -285,21 +285,20 @@ i32 FUN_0065bed0(HatPartDraw *p) {
       u16 t;
       u32 idx = (u32)((char *)p - Part) / 0x250;
       m = *(numtx_s *)p;
-      SetLevelLights(g_unk00960894->rtl_set, g_unk00966734[(i32)(idx & 3)]);
+      SetLevelLights(WORLD->rtl_set, g_unk00966734[(i32)(idx & 3)]);
       if (NuSpecialDrawAt((nuhspecial_s *)p->special, &m) != 0) {
         p->flags |= 0x600;
-        if (g_unk009631cc != -1 &&
-            g_unk00960894->lev_objs[g_unk009631cc].active != 0) {
+        if (g_unk009631cc != -1 && WORLD->lev_objs[g_unk009631cc].active != 0) {
           sign = (idx & 1) ? 1.0f : -1.0f;
-          t = (u16)(NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0);
+          t = (u16)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0);
           i32 ang = (i32)((((i32)(idx & 3) << 14) - t) * sign);
           NuMtxSetRotationZ(&m, ang);
           NuMtxMulR(&m, &m, (numtx_s *)((u8 *)g_unk0095f624 + 0xb8));
           NuMtxTranslate(&m, &p->pos);
-          NuSpecialDrawAt(&g_unk00960894->lev_objs[g_unk009631cc].special, &m);
+          NuSpecialDrawAt(&WORLD->lev_objs[g_unk009631cc].special, &m);
         }
       }
-      SetLevelLights(g_unk00960894->rtl_set, 1.0f);
+      SetLevelLights(WORLD->rtl_set, 1.0f);
     }
     r = 0;
   }

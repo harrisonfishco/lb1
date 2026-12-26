@@ -5,6 +5,7 @@
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -1029,8 +1030,6 @@ extern u8 g_unk0048dd90Tab[];
 i32 PartDraw_Flickerer(numtx_s *m);
 i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
-extern f32 g_unk00a96020;
-
 struct Unk0048d720Obj {
   char pad0[0x30];
   nuvec_s pos;
@@ -1041,7 +1040,7 @@ struct Unk0048d720Obj {
 // FUNCTION: LEGOBATMAN 0x0048d720
 void FUN_0048d720(Unk0048d720Obj *o) {
   nuvec_s pos = o->pos;
-  o->f13e = (u16)(i32)(NuFmod(g_unk00a96020, 4.0f) * 0.25 * 65536.0);
+  o->f13e = (u16)(i32)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
   NuMtxSetRotationY((numtx_s *)o, o->f13e);
   NuMtxTranslate((numtx_s *)o, &pos);
   FUN_0048b7b0((char *)WorldInfo_CurrentlyActive(), &pos);
@@ -1100,7 +1099,7 @@ void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
   char *r = (char *)AddPart((AddPartParams *)&p);
   if (r != 0) {
     *(u16 *)(r + 0x13e) =
-        (u16)(i32)(NuFmod(g_unk00a96020, 4.0f) * 0.25 * 65536.0);
+        (u16)(i32)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
   }
 }
 

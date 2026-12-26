@@ -3,6 +3,7 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -160,7 +161,7 @@ void Attracto_SetVisibility(GIZMO *gizmo, i32 visible) {
   ATTRACTO *attracto = (ATTRACTO *)gizmo->object;
   attracto->visible = visible != 0;
   if (attracto->visible && attracto->platform_id == -1) {
-    FindPlatInst(NuSpecialGetInstanceix(&g_unk00960894->lev_objs[55].special));
+    FindPlatInst(NuSpecialGetInstanceix(&WORLD->lev_objs[55].special));
     numtx_s matrix;
     NuMtxSetIdentity(&matrix);
     NuMtxSetRotationY(&matrix, 0);
@@ -238,8 +239,6 @@ void Attractos_Reset(void *context, void *unused, void *data) {
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 g_unk009cabf4;
 // GLOBAL: LEGOBATMAN 0x00960a28
@@ -265,7 +264,7 @@ void Attractos_Update(void *context, void *unused, f32 dt) {
         if (attracto->timer < 0.1f) {
           attracto->timer += FRAMETIME * 3.0f;
         } else {
-          f32 t = attracto->collected_count * 2.25f + g_unk00a96020;
+          f32 t = attracto->collected_count * 2.25f + GameTimer.time_elapsed;
           nuvec_s pos;
           pos.x =
               NuSinApprox((u16)(NuFmod(t, 2.0f) * 0.5f * 65536.0f)) * 0.14f *
@@ -338,8 +337,6 @@ typedef struct GIZBUILDIT_s {
   u8 built_object_count; // 0x73
 } GIZBUILDIT;
 
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00a96078
 extern f32 g_unk00a96078;
 
@@ -358,8 +355,8 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
   ATTRACTO *attracto = world->attractos;
   if (attracto == NULL)
     return;
-  f32 spin = NuFmod(g_unk00a96020, 5.0f);
-  f32 phase = NuFmod(g_unk00a96028, 0.5f);
+  f32 spin = NuFmod(GameTimer.time_elapsed, 5.0f);
+  f32 phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
   for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
     attracto->drawn = 0;
     if (!attracto->visible)
@@ -385,7 +382,7 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
                       0xffffff,
                   &text_mtx, 0);
     }
-    f32 t = g_unk00a96020;
+    f32 t = GameTimer.time_elapsed;
     i32 shard = attracto->f62;
     for (i32 k = 0; k < attracto->collected_count; k++) {
       for (i32 j = 0; j < ShardSys->count; j++) {

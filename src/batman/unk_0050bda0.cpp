@@ -1006,7 +1006,7 @@ PART_s *AddPart(AddPartParams *part);
 
 // FUNCTION: LEGOBATMAN 0x0050de30
 static void FUN_0050de30(void *obj) {
-  if (obj != 0 && g_unk00960894->lev_objs[0xd3].active != 0) {
+  if (obj != 0 && WORLD->lev_objs[0xd3].active != 0) {
     nuvec_s vel = g_unkab056c;
     nuvec_s centre;
     Unk50de30Part part = Default_ADDPART;
@@ -1077,8 +1077,8 @@ void ChemicalWorks_C_Reset(WORLDINFO_s *world) {
                 "sliders1", 0);
   NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&g_unk009ca30c,
                 "PaintPipe1", 0);
-  NuSpecialFind((nugscn_s *)g_unk00960894->scn140,
-                (nuhspecial_s *)&g_unk009ca318, "Bomb", 0);
+  NuSpecialFind((nugscn_s *)WORLD->scn140, (nuhspecial_s *)&g_unk009ca318,
+                "Bomb", 0);
   if (g_unk009ca1b0 & 1) {
     g_unk009c9ff0 = NuSpecialGetInstAnim(&g_unk009ca300);
   }

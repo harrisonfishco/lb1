@@ -7,6 +7,7 @@
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gizmoblowup_unk.h"
+#include "timer_unk.h"
 #include <string.h>
 
 // GLOBAL: LEGOBATMAN 0x009604fc
@@ -209,7 +210,10 @@ void *AddPulseGameMsg(void *position, f32 intensity) {
   msg.b4f = 4;
   msg.alpha =
       (u8)(i32)((f32)(u8)(i32)(NuSinApprox(
-                                   (u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
+                                   (u16)(i32)(NuFmod(
+                                                  GameTimer
+                                                      .time_elapsed_mod_seconds,
+                                                  0.5f) *
                                               2.0f * 65536.0f)) *
                                    48.0 +
                                80.0) *
@@ -333,7 +337,7 @@ extern i32 dco_locatorposonly;
 extern f32 g_unk009ca98c;
 struct WORLDINFO_s;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 
 Unk00ad1080 *SuperCarry_FindCoopCarryByObj(void *key);
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out);
@@ -450,7 +454,7 @@ void FUN_006458d0(GameObject_s *obj) {
     if ((slot->b1 != 0 && slot->p[0] == obj) || slot->b1 == 0) {
       char *data = *(char **)((char *)obj->p54 + 0x24);
       DrawObjectOnCharacter(
-          g_unk00960894, obj, -1,
+          WORLD, obj, -1,
           (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
           *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
           (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4),
@@ -459,7 +463,7 @@ void FUN_006458d0(GameObject_s *obj) {
   } else {
     char *data = *(char **)((char *)obj->p54 + 0x24);
     DrawObjectOnCharacter(
-        g_unk00960894, obj, -1,
+        WORLD, obj, -1,
         (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
         *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
         (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4), obj->u1584,
@@ -560,6 +564,8 @@ i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 
 // Stand-in for 0x00642e40 (lives in unk_00642690.cpp): gives FUN_00645f20 its
 // register convention.
+extern WORLDINFO_s *g_unk00960894;
+
 static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 dist;
   f32 a[3];
@@ -871,8 +877,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         if (IsUnk0062bf50Clear(object, 0xf)) {
           f32 dist;
           char *plug =
-              Plug_FindNearest(OF(g_unk00960894, void *, 0x52f8), &object->v80,
-                               &dist, 1, OF(object->techno, u16, 0xaa), 0);
+              Plug_FindNearest(OF(WORLD, void *, 0x52f8), &object->v80, &dist,
+                               1, OF(object->techno, u16, 0xaa), 0);
           if (plug != 0 && dist < OF(plug, f32, 0x40) * OF(plug, f32, 0x40)) {
             FUN_0062c880((char *)object, (i32)plug, 0xf);
           }
@@ -1642,18 +1648,18 @@ void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale) {
   DrawPanel3DObjectNoAlpha(pos->x, pos->y, pos->z, scale, scale, scale,
                            msg->pitch, msg->angle, msg->roll, &msg->special, 2);
   i32 id = g_unk009631c4;
-  if (id != -1 && g_unk00960894->lev_objs[id].active != 0) {
+  if (id != -1 && WORLD->lev_objs[id].active != 0) {
     DrawPanel3DObjectNoAlpha(
         pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
         (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * -65536.0),
-        &g_unk00960894->lev_objs[id].special, 2);
+        &WORLD->lev_objs[id].special, 2);
   }
   id = g_unk009631c8;
-  if (id != -1 && g_unk00960894->lev_objs[id].active != 0) {
+  if (id != -1 && WORLD->lev_objs[id].active != 0) {
     DrawPanel3DObjectNoAlpha(
         pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
         (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * 65536.0),
-        &g_unk00960894->lev_objs[id].special, 2);
+        &WORLD->lev_objs[id].special, 2);
   }
 }
 
@@ -1696,9 +1702,7 @@ void FUN_00647eb0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00647f60
-i32 FUN_00647f60(void) {
-  return (g_unk00960894->current_level->flags >> 25) & 1;
-}
+i32 FUN_00647f60(void) { return (WORLD->current_level->flags >> 25) & 1; }
 
 struct Unk00647f80Save {
   char pad0[5];

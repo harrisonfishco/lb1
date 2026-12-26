@@ -69,8 +69,8 @@ void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT *object);
 // the 2000000 heights, the HIGHGAMEOBJECT recount).
 // FUNCTION: LEGOBATMAN 0x005be740
 GameObject_s *AddGameObject() {
-  GameObject_s *object = (GameObject_s *)APIObjectCreate(
-      (APIOBJECTSYS_s *)g_unk00960894->api_object_sys);
+  GameObject_s *object =
+      (GameObject_s *)APIObjectCreate((APIOBJECTSYS_s *)WORLD->api_object_sys);
   if (object != NULL) {
     object->scale = 1.0f;
     object->f152c = 1.0f;
@@ -123,7 +123,7 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
     object->dynamic_light_id = -1;
   }
   DestroySnakeBody(object);
-  APIObjectDestroy((APIOBJECTSYS_s *)g_unk00960894->api_object_sys,
+  APIObjectDestroy((APIOBJECTSYS_s *)WORLD->api_object_sys,
                    (APIOBJECT *)object);
   GameObjectsUnk005be6d0();
 }
@@ -151,9 +151,9 @@ void GameObjectDimensions(GameObject_s *object) {
 
 // FUNCTION: LEGOBATMAN 0x005bea10
 void ScaleGameObject(GameObject_s *object) {
-  if (object->b24c != -1 && g_unk00960894->area != NULL)
-    object->scaled_radius = object->p54->radius2c * object->scale *
-                            g_unk00960894->area->object_scale;
+  if (object->b24c != -1 && WORLD->area != NULL)
+    object->scaled_radius =
+        object->p54->radius2c * object->scale * WORLD->area->object_scale;
   else
     object->scaled_radius = object->p54->radius2c * object->scale;
   object->collision_radius = object->f1530 * object->scale;
@@ -977,8 +977,8 @@ void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
   if (path_info != NULL)
     *(AIPATHINFO *)((u8 *)object + 0x3e8) = *path_info;
   else
-    AISysGetCharacterPathPos(g_unk00960894->aiSys2bf8, object,
-                             object->process290, 0xff, 1);
+    AISysGetCharacterPathPos(WORLD->aiSys2bf8, object, object->process290, 0xff,
+                             1);
 }
 
 // Batman's character-context ids (saga LEGOCONTEXT_*; which is which is not
@@ -1107,7 +1107,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
       } else {
         object->fall_recovery_timer = 0.0f;
       }
-      if (g_unk00960894->current_level->flags & 0x40000)
+      if (WORLD->current_level->flags & 0x40000)
         object->last_safe_position = object->position;
     }
   }
@@ -1172,8 +1172,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
   if (g_unk00aca8f8 != 0)
     return NULL;
   BoltTypeKw_s *bolt =
-      bolt_id != -1 ? BoltType_FindByID(bolt_id, (BTWorld_s *)g_unk00960894)
-                    : NULL;
+      bolt_id != -1 ? BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD) : NULL;
   f32 nearest_distance = range_squared;
   GameObject_s *best = NULL;
   nuvec_s min;
@@ -1239,7 +1238,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
       continue;
     if (any_side == 0 && (object->b1fc & 0x80) &&
         !(target->flags1414 & 0x2000000) &&
-        !(((Unk_WorldApiObjSys *)g_unk00960894->api_object_sys)
+        !(((Unk_WorldApiObjSys *)WORLD->api_object_sys)
               ->line_of_sight[object->b259] &
           ((unsigned __int64)1 << target->b259)))
       continue;

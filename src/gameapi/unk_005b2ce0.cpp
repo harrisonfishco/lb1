@@ -551,9 +551,8 @@ void GizSpinner_Draw(void *world_ptr, void *unused, f32 dt) {
         spinner->baa_2)
       continue;
     f32 ground_height = spinner->fa0;
-    if (!MatrixReflectionVU0_AXISY(mtx, ground_height,
-                                   g_unk00960894->current_level->reflect_y,
-                                   &reflection))
+    if (!MatrixReflectionVU0_AXISY(
+            mtx, ground_height, WORLD->current_level->reflect_y, &reflection))
       continue;
     NuRndrStartReflectionRender(0);
     NuSpecialDrawAt(&spinner->special, &reflection);
@@ -665,9 +664,9 @@ void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
   position.y = ((SPINNER *)object->techno)->position.y +
                (qrand() * (1.0f / 65535.0f) * 0.25f + 0.15f);
   position.z = ((SPINNER *)object->techno)->position.z;
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, GizSpinnerGDeb_Fail[1],
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, GizSpinnerGDeb_Fail[1],
                 &position);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, GizSpinnerGDeb_Fail[2],
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, GizSpinnerGDeb_Fail[2],
                 &position);
   GameAudio_PlaySfx(0x4c, &((SPINNER *)object->techno)->position, 0, 0);
 }
@@ -1160,11 +1159,11 @@ static void SpinnerSetVisibilityUnk005b4e40(SPINNER *spinner, i32 visible) {
       spinner->antinode =
           spinner->uflagsaa & 0x100
               ? (SpinnerAntiNode *)GameAntinode_RegisterAntiNode(
-                    g_unk00960894->game_antinode_sys, &spinner->position,
-                    0.165f, 1.0f, 1.0f, spinner->s7c, 0, 0.0f)
+                    WORLD->game_antinode_sys, &spinner->position, 0.165f, 1.0f,
+                    1.0f, spinner->s7c, 0, 0.0f)
               : (SpinnerAntiNode *)GameAntinode_RegisterAntiNode(
-                    g_unk00960894->game_antinode_sys, &spinner->position, 0.66f,
-                    1.0f, 1.0f, spinner->s7c, 0, 0.0f);
+                    WORLD->game_antinode_sys, &spinner->position, 0.66f, 1.0f,
+                    1.0f, spinner->s7c, 0, 0.0f);
       spinner->antinode->flags37 |= 8;
     }
   } else {
@@ -1178,7 +1177,7 @@ static void SpinnerSetVisibilityUnk005b4e40(SPINNER *spinner, i32 visible) {
       }
     }
     if (spinner->antinode != NULL) {
-      GameAntinode_UnregisterAntiNode(g_unk00960894->game_antinode_sys,
+      GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys,
                                       spinner->antinode);
       spinner->antinode = NULL;
     }
@@ -1321,8 +1320,7 @@ i32 *FUN_005b53b0(void *unused_set, f32 *unused_point, nuvec_s *result_position,
                   i32 directional, i32 unused_a, i32 bolt_id) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   GIZMO *result = NULL;
-  BoltTypeKw_s *bolt_type =
-      BoltType_FindByID(bolt_id, (BTWorld_s *)g_unk00960894);
+  BoltTypeKw_s *bolt_type = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   nuvec_s target_position = v000;
   nuvec_s aim = *direction;
   if (world->spinners == NULL || bolt_type == NULL) {
@@ -1779,12 +1777,12 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
         position = spinner->position;
         position.y = (f32)(position.y + (f64)0.3f);
         if (GizSpinnerGDeb_Fail[0] != -1)
-          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)g_unk00960894->p138)
+          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->p138)
                                           ->entries[GizSpinnerGDeb_Fail[0]]
                                           .effect,
                                       &position, 2, 0, 0);
         if (GizSpinnerGDeb_Fail[2] != -1)
-          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)g_unk00960894->p138)
+          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->p138)
                                           ->entries[GizSpinnerGDeb_Fail[2]]
                                           .effect,
                                       &position, 2, 0, 0);

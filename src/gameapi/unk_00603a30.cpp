@@ -976,8 +976,7 @@ void GameAnimSet_DrawReflection(GAMEANIMSET *set, i32 axis, f32 offset,
     if (!(obj->f0 & 2) && NuSpecialGetVisibilityFn(&obj->special) != 0) {
       numtx_s *draw_matrix = NuSpecialGetDrawMtx(&obj->special);
       if (MatrixReflection(draw_matrix, axis, plane,
-                           g_unk00960894->current_level->reflect_y,
-                           &reflection) != 0)
+                           WORLD->current_level->reflect_y, &reflection) != 0)
         NuSpecialDrawAt(&obj->special, &reflection);
     }
   }

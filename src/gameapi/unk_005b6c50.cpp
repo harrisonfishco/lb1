@@ -868,7 +868,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
     i32 flickering = 0;
     if (obstacle->flags & 0x200000) {
       obstacle->object3c =
-          GetNamedGameObject(g_unk00960894->aiSys2bf8, obstacle->name40);
+          GetNamedGameObject(WORLD->aiSys2bf8, obstacle->name40);
       obstacle->flags &= ~0x200000;
     }
     if ((obstacle->flags90 & 0x40000) && !(obstacle->parts->flags & 4))
@@ -1402,7 +1402,7 @@ struct GizForceBoltSys {
 extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x009ca8c4
 extern LEVELDATA_s *g_unk009ca8c4;
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
@@ -1416,7 +1416,7 @@ GIZMO *GizObstacles_GetBestBoltTarget(void *set_ptr, f32 *output_distance,
                                       f32 range_squared, i32 directional,
                                       i32 planar, i32 bolt_id) {
   GIZOBSTACLESYS *set = (GIZOBSTACLESYS *)set_ptr;
-  BoltTypeKw_s *type = BoltType_FindByID(bolt_id, (BTWorld_s *)g_unk00960894);
+  BoltTypeKw_s *type = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   if (set != NULL && set->pool != NULL && type != NULL) {
     f32 best_distance = 1000000000.0f;
     GIZMO *best = NULL;
@@ -1597,7 +1597,7 @@ struct Unk5b9aaObj {
   Unk5b9aaList *list;
 };
 
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 extern i16 g_unk0096193c;
 extern i32 g_unk00aca58c;
 extern u8 g_unk00ab0648;
@@ -1636,11 +1636,11 @@ extern GameObject_s *player2;
 
 // FUNCTION: LEGOBATMAN 0x005b99c0
 i32 FUN_005b99c0(void) {
-  WORLDINFO_s *world = g_unk00960894;
+  WORLDINFO_s *world = WORLD;
   if (world->giz_obstacle_sys) {
     GIZOBSTACLESYS **sys = &world->giz_obstacle_sys;
     GIZOBSTACLE *ob = (*sys)->obstacles;
-    for (i32 i = 0; i < g_unk00960894->giz_obstacle_sys->count; i++, ob++) {
+    for (i32 i = 0; i < WORLD->giz_obstacle_sys->count; i++, ob++) {
       if ((ob->flags & 2) && (ob->flags & 1) && !(ob->flags & 0x40000) &&
           ob->f74 > 1.0f) {
         if ((player != NULL &&

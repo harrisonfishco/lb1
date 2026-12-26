@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0065c4a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -368,8 +369,6 @@ extern i32 g_unk00ad1db8;
 extern f32 g_unk00ad1dbc;
 // GLOBAL: LEGOBATMAN 0x00ad1dc0
 extern i32 (*g_unk00ad1dc0)(char *obj);
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x00960488
@@ -673,7 +672,7 @@ void FUN_0065cc60(char *o) {
     FUN_0065c720((Obj65c720 *)o);
     FastWeaponIn((GameObject_s *)o, 0);
     FUN_004c6fa0(o, 0);
-    if (g_unk00a96020 >= 0.1f) {
+    if (GameTimer.time_elapsed >= 0.1f) {
       FUN_0065c900((Obj0065c900 *)o);
       if (g_unk00aca588 != 0) {
         GameAudio_PlaySfx(0x61, (nuvec_s *)(o + 0x80), 0, 0);

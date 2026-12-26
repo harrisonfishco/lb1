@@ -1,6 +1,7 @@
 // batman/unk_00418d80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -47,7 +48,8 @@ extern nuvec_s g_unk0093616c;
 extern i32 g_unk0093618c;
 
 // GLOBAL: LEGOBATMAN 0x00960894
-extern u8 *g_unk00960894;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 g_unk00aca574;
 // GLOBAL: LEGOBATMAN 0x00960f94
@@ -112,7 +114,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
   k = 0.0f;
   world = (u8 *)WorldInfo_CurrentlyActive();
   if ((U418_RAW(u8, obj, 0x257) != 0 || U418_RAW(i8, obj, 0x9db) == 0x2b) &&
-      !(U418_RAW(u32, U418_RAW(u8 *, g_unk00960894, 0x12c), 0x64) & 0x40000)) {
+      !(U418_RAW(u32, U418_RAW(u8 *, ((u8 *)WORLD), 0x12c), 0x64) & 0x40000)) {
     if (U418_RAW(u8, obj, 0x257) != 0) {
       *out = U418_RAW(Unk418efVec, obj, 0x5c);
     } else if ((U418_RAW(u32, U418_RAW(u8 *, U418_RAW(u8 *, obj, 0x54), 0x24),
@@ -870,8 +872,6 @@ extern f32 *g_unk009c9718;
 extern i32 g_unk009cb344;
 // GLOBAL: LEGOBATMAN 0x00a95fa4
 extern f32 g_unk00a95fa4;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 GameTimeElapsed;
 // GLOBAL: LEGOBATMAN 0x00a96128
 extern Unk41a080Camera *pNuCam;
 // GLOBAL: LEGOBATMAN 0x00a97c54
@@ -1465,14 +1465,14 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     case 6:
       pos = WORLD41A080->splines->spline60->pts[0];
       target = WORLD41A080->splines->spline60->pts[1];
-      pos.x += NuSinApprox(
-                   (u16)(NuFmod(GameTimeElapsed, 9.321f) / 9.321f * 65536.0f)) *
+      pos.x += NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 9.321f) /
+                                 9.321f * 65536.0f)) *
                0.05f;
-      pos.y += NuSinApprox(
-                   (u16)(NuFmod(GameTimeElapsed, 5.792f) / 5.792f * 65536.0f)) *
+      pos.y += NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 5.792f) /
+                                 5.792f * 65536.0f)) *
                0.025f;
-      pos.z += NuSinApprox(
-                   (u16)(NuFmod(GameTimeElapsed, 7.183f) / 7.183f * 65536.0f)) *
+      pos.z += NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 7.183f) /
+                                 7.183f * 65536.0f)) *
                0.025f;
       break;
     case 12: {

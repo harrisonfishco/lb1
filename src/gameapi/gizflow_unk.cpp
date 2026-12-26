@@ -190,7 +190,6 @@ struct FLOWBOXGIZMODATA {
 };
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
 
-extern TIMER GameTimer;
 extern i32 FreePlay;
 
 typedef struct FLOWBOX_CALLBACKS {

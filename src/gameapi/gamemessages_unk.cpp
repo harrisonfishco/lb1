@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -244,7 +245,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
   return AddGameMsg(&message);
 }
 
-extern f32 g_unk00a95fe0;
+extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x005d36c0
 void UpdateGameMessages(void) {
@@ -270,7 +271,7 @@ void UpdateGameMessages(void) {
       message->elapsed = message->duration = 1.0f;
     }
     if (message->f_d0 > 0.0f) {
-      message->f_d0 -= g_unk00a95fe0;
+      message->f_d0 -= FRAMETIME;
       if (message->f_d0 <= 0.0f) {
         callback = (void (*)(void *))message->w104;
         if (callback != NULL) {
@@ -282,7 +283,7 @@ void UpdateGameMessages(void) {
     if (!(message->elapsed < message->duration)) {
       continue;
     }
-    message->elapsed = message->elapsed + g_unk00a95fe0;
+    message->elapsed = message->elapsed + FRAMETIME;
     if (message->elapsed >= message->duration) {
       callback = message->end_fn;
       message->elapsed = message->duration;
@@ -714,11 +715,14 @@ extern char *g_unk00a957fc;
 void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
   f32 size = g_unk00ab0578 != 0 && g_unk00ab0578->fc != 0 ? 0.85f : 1.0f;
   f32 width = size * 0.25;
-  i32 alpha = (i32)((NuSinApprox((i32)(u16)(i32)(NuFmod(g_unk00a96028, 0.25f) *
-                                                 4.0 * 65536.0)) *
-                         (f64)0.2f +
-                     (f64)0.8f) *
-                    (i32)v->f7);
+  i32 alpha =
+      (i32)((NuSinApprox(
+                 (i32)(u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                        0.25f) *
+                                 4.0 * 65536.0)) *
+                 (f64)0.2f +
+             (f64)0.8f) *
+            (i32)v->f7);
   f64 rise = scale * (f64)0.3f;
   Text3DEx(g_unk00a95800, pos->x, pos->y + rise, pos->z, scale, scale, scale,
            v->f100, v->f4, v->f5, v->f6, alpha);
@@ -732,11 +736,14 @@ void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
 
 // FUNCTION: LEGOBATMAN 0x005d4480
 void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
-  i32 alpha = (i32)((NuSinApprox((i32)(u16)(i32)(NuFmod(g_unk00a96028, 0.25f) *
-                                                 4.0 * 65536.0)) *
-                         (f64)0.2f +
-                     (f64)0.8f) *
-                    (i32)v->f7);
+  i32 alpha =
+      (i32)((NuSinApprox(
+                 (i32)(u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                        0.25f) *
+                                 4.0 * 65536.0)) *
+                 (f64)0.2f +
+             (f64)0.8f) *
+            (i32)v->f7);
   u8 g = v->f5;
   u8 r = v->f4;
   u8 b = v->f6;
@@ -1195,7 +1202,7 @@ void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
 void *FindNearestGizmoBlowUpRadius(void *world, f32 *pos, f32 radius);
 void Hint_SetComplete(i32 id);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 g_unk00a95fe0;
+extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
 // GLOBAL: LEGOBATMAN 0x00961048
@@ -1226,7 +1233,7 @@ void FUN_005d6000(void *world) {
       if (d->flags & 1) {
         if (d->type > Detonator->bomb_count)
           continue;
-        d->timer = g_unk00a95fe0 + d->timer;
+        d->timer = FRAMETIME + d->timer;
         NuCameraTransformScreenClip((f32 *)&d->screen, (f32 *)&d->pos2, 1, 0);
         if (d->timer >= Detonator->bombs[d->type].f00 + (f64)0.7f) {
           Detonator_Explode((DETWORLD_s *)world, (DETONATOR_s *)d, 0);
@@ -1264,8 +1271,7 @@ void FUN_005d6000(void *world) {
                 }
                 if (d->spline != 0) {
                   MoveSplinePosition((SPLINEPOS_s *)&d->spline,
-                                     (d->flags & 8) ? -g_unk00a95fe0
-                                                    : g_unk00a95fe0);
+                                     (d->flags & 8) ? -FRAMETIME : FRAMETIME);
                   if (!(d->flags & 4)) {
                     i32 cur;
                     i32 next;
@@ -1805,7 +1811,7 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
           f32 *p = &o->hold;
           f64 h = *p;
           o->flags130c |= 0x20000;
-          t = (f32)(h + g_unk00a95fe0);
+          t = (f32)(h + FRAMETIME);
           *p = t;
           if (t >= g_unk00ac6f4c) {
             Detonator_Explode(world, oldest, 0);
@@ -1880,7 +1886,7 @@ void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
     if (frame == 0)
       return;
   }
-  t = o->timer - g_unk00a95fe0;
+  t = o->timer - FRAMETIME;
   o->timer = t;
   if (t <= 0.0f) {
     o->ctx = -1;

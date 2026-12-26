@@ -4,6 +4,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -113,10 +114,6 @@ struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 // GLOBAL: LEGOBATMAN 0x00937300
 extern CHEAT_s g_unk00937300;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
-// GLOBAL: LEGOBATMAN 0x00a96024
-extern f32 g_unk00a96024;
 
 struct Slot40d670 {
   void *object;
@@ -141,7 +138,8 @@ static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
   if (Cheat_IsOn(&g_unk00937300))
     limit = 10;
   if (b->count >= limit) {
-    if ((i32)(g_unk00a96020 / (f64)0.2f) == (i32)(g_unk00a96024 / (f64)0.2f))
+    if ((i32)(GameTimer.time_elapsed / (f64)0.2f) ==
+        (i32)(GameTimer.last_time_elapsed / (f64)0.2f))
       return 1;
     for (i32 i = 0; i < b->count - 1; i++)
       b->slots[i] = b->slots[i + 1];
@@ -151,7 +149,7 @@ static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
   b->slots[b->count].type = (u8)type;
   b->slots[b->count].lost = 0;
   b->count++;
-  b->f170 = g_unk00a96020;
+  b->f170 = GameTimer.time_elapsed;
   return 2;
 }
 
@@ -945,7 +943,9 @@ struct Unk40f070Rec {
 void FUN_0040f070(void) {
   f32 mtx[16];
   f32 alpha =
-      (f32)(NuSinApprox((i32)((NuFmod(g_unk00a96028, 0.5f) * 2.0f) * 65536.0)) *
+      (f32)(NuSinApprox((
+                i32)((NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f) *
+                     65536.0)) *
                 (f64)0.15f +
             (f64)0.85f);
   Unk40f070Rec *r = (Unk40f070Rec *)DAT_009be678;

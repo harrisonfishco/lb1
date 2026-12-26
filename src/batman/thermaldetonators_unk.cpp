@@ -102,7 +102,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
       trail.x = part->impact_position.x - part->impact_normal.x * part->radius;
       trail.y = part->impact_position.y - part->impact_normal.y * part->radius;
       trail.z = part->impact_position.z - part->impact_normal.z * part->radius;
-      AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0, &trail);
+      AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0, &trail);
     }
   }
 }
@@ -160,14 +160,12 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
   if ((part->flags148 & 0x20000) != 0 &&
       (f64)part->reflection_height != 2000000.0 &&
       MatrixReflection(&matrix, 2, part->reflection_height,
-                       g_unk00960894->current_level->reflect_y,
-                       &reflection) != 0) {
+                       WORLD->current_level->reflect_y, &reflection) != 0) {
     reflected = 1;
   }
-  if (g_unk00960894->lev_objs[0xd1].active != 0 &&
-      g_unk00960894->lev_objs[0xd2].active != 0) {
+  if (WORLD->lev_objs[0xd1].active != 0 && WORLD->lev_objs[0xd2].active != 0) {
     level_index = draw != 0 ? 0xd1 : 0xd2;
-    NuSpecialDrawAt(&g_unk00960894->lev_objs[level_index].special, &matrix);
+    NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &matrix);
   } else {
     level_index = -1;
   }
@@ -177,8 +175,7 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
       NuSpecialDrawAt((nuhspecial_s *)&part->special, &reflection);
     }
     if (level_index != -1) {
-      NuSpecialDrawAt(&g_unk00960894->lev_objs[level_index].special,
-                      &reflection);
+      NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &reflection);
     }
     NuRndrEndReflectionRender();
   }
@@ -314,7 +311,7 @@ void FUN_004fa390(GameObject_s *object) {
   i32 charge;
   i32 aim;
   PART_s *part;
-  if (((WORLDINFO_s *)WORLD)->lev_objs[0xd0].active == 0) {
+  if (WORLD->lev_objs[0xd0].active == 0) {
     return;
   }
   locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
@@ -374,12 +371,12 @@ void FUN_004fa390(GameObject_s *object) {
 done:
   params.matrix = &matrix;
   params.velocity = &velocity;
-  NuSpecialGetRadius(&((WORLDINFO_s *)WORLD)->lev_objs[0xd0].special, &centre,
+  NuSpecialGetRadius(&WORLD->lev_objs[0xd0].special, &centre,
                      &params.start_radius);
   params.end_radius = params.start_radius;
   params.start_radius *= 0.75;
   params.gravity = -5.0f;
-  params.special = &((WORLDINFO_s *)WORLD)->lev_objs[0xd0].special;
+  params.special = &WORLD->lev_objs[0xd0].special;
   params.flags = 0x292;
   if (aim) {
     params.flags = 0x393;
@@ -437,7 +434,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     cur = 0.0f;
     speed = 1.5f;
   }
-  if (((WORLDINFO_s *)WORLD)->lev_objs[idx].active == 0) {
+  if (WORLD->lev_objs[idx].active == 0) {
     return;
   }
   locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
@@ -504,12 +501,12 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     }
     params.matrix = &matrix;
     params.velocity = &velocity;
-    NuSpecialGetRadius(&((WORLDINFO_s *)WORLD)->lev_objs[idx].special, &centre,
+    NuSpecialGetRadius(&WORLD->lev_objs[idx].special, &centre,
                        &params.start_radius);
     params.end_radius = params.start_radius;
     params.start_radius *= 0.75;
     params.gravity = -7.5f;
-    params.special = &((WORLDINFO_s *)WORLD)->lev_objs[idx].special;
+    params.special = &WORLD->lev_objs[idx].special;
     params.time_step = FRAMETIME;
     params.flags = 0x390;
     params.fade_time = 10.0f;
@@ -545,7 +542,7 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   numtx_s matrix;
   i32 locator;
   PART_s *part;
-  if (((WORLDINFO_s *)WORLD)->lev_objs[0xd0].active == 0) {
+  if (WORLD->lev_objs[0xd0].active == 0) {
     return;
   }
   locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
@@ -567,12 +564,12 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   }
   params.matrix = &matrix;
   params.velocity = velocity;
-  NuSpecialGetRadius(&((WORLDINFO_s *)WORLD)->lev_objs[0xd0].special, &centre,
+  NuSpecialGetRadius(&WORLD->lev_objs[0xd0].special, &centre,
                      &params.start_radius);
   params.end_radius = params.start_radius;
   params.start_radius *= 0.75;
   params.gravity = -5.0f;
-  params.special = &((WORLDINFO_s *)WORLD)->lev_objs[0xd0].special;
+  params.special = &WORLD->lev_objs[0xd0].special;
   params.time_step = FRAMETIME;
   params.flags = 0x08000292;
   params.fade_time = 10.0f;
@@ -668,7 +665,7 @@ i32 FUN_004fb2d0(GameObject_s *object) {
         TAT(object, 0x9e4, u32) |= 0x40;
       }
     }
-  } else if (((WORLDINFO_s *)WORLD)->lev_objs[0xd0].active != 0 &&
+  } else if (WORLD->lev_objs[0xd0].active != 0 &&
              (TAT(object, 0x1fc, u8) & 0x80) &&
              (TAT(TAT(object, 0x112c, char *), 8, u32) & g_unk0095f730) &&
              ((TAT(TAT(object, 0x54, char *), 4, u32) & 0x1000000) ||
@@ -722,7 +719,7 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
         TAT(object, 0x9e4, u32) |= 0x40;
       }
     }
-  } else if (((WORLDINFO_s *)WORLD)->lev_objs[0xd0].active != 0 &&
+  } else if (WORLD->lev_objs[0xd0].active != 0 &&
              (TAT(object, 0x15b0, u16) == g_unk009364fc ||
               (TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x144, u8) &
                2)) &&

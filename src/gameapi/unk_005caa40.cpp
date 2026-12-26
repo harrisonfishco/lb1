@@ -982,7 +982,7 @@ struct Unk5cc900Obj {
 i32 FUN_005cc900(Unk5cc900Obj *obj) {
   if (obj->b16 != 0)
     return 0;
-  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 0x40))
+  if (WORLD->area != NULL && (WORLD->area->flags & 0x40))
     return 0;
   return FUN_005cae80(WorldInfo_CurrentlyActive()) != NULL;
 }

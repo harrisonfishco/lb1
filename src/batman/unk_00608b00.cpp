@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -492,7 +493,7 @@ void AiSetAlert(void *a, void *b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x00609660
 i32 FUN_00609660(Unk609660Src *src) {
-  Unk609660Obj *o = FUN_00608fc0(g_unk00960894, (Unk608fc0Obj *)src, 2.0f);
+  Unk609660Obj *o = FUN_00608fc0(WORLD, (Unk608fc0Obj *)src, 2.0f);
   if (o != 0) {
     u32 f = o->flags;
     if ((f & 0x1000000) != 0) {
@@ -679,8 +680,6 @@ struct Unk609cc0Pl {
 };
 f32 NuFmod(f32 a, f32 b);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00963058
 extern f32 g_unk00963058;
 // GLOBAL: LEGOBATMAN 0x00963054
@@ -719,7 +718,7 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
     if (block->pushing_object != NULL &&
         (PushblocksFabs(delta.x) > 0.001f ||
          PushblocksFabs(delta.z) > 0.001f) &&
-        NuFmod(g_unk00a96020, g_unk00963058) < g_unk00963054) {
+        NuFmod(GameTimer.time_elapsed, g_unk00963058) < g_unk00963054) {
       NewRumble(
           (nupad_s *)(((Unk609cc0Pl *)block->pushing_object)->p112c->pad0),
           (f32)((f64)qrand() * 0.000015259021893143654 * (f64)0.05f), 0);
@@ -1444,7 +1443,7 @@ NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00961930
 extern i16 g_unk00961930;
 // GLOBAL: LEGOBATMAN 0x00ab3960
@@ -1452,7 +1451,7 @@ extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x0060b9f0
 i32 FUN_0060b9f0(void) {
-  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 0x40)) {
+  if (WORLD->area != NULL && (WORLD->area->flags & 0x40)) {
     return 0;
   }
   if (g_unk00961930 == -1) {
@@ -1461,8 +1460,8 @@ i32 FUN_0060b9f0(void) {
   for (i32 index = 0; index < 8; ++index) {
     if (Player[index] != NULL && (Player[index]->b1fc & 0x80) &&
         ((void **)Player[index]->p50->p0c)[g_unk00961930] != NULL &&
-        FUN_0060b890((NearBoxWorld *)g_unk00960894, &Player[index]->v80,
-                     2.0f) != NULL) {
+        FUN_0060b890((NearBoxWorld *)WORLD, &Player[index]->v80, 2.0f) !=
+            NULL) {
       return 1;
     }
   }
@@ -1495,7 +1494,7 @@ void PushBlock_Activate(GIZMO *gizmo, i32 active) {
   PUSHBLOCK *block = (PUSHBLOCK *)gizmo->object;
   block->active = active != 0;
   if (active) {
-    WORLDINFO_s *world = g_unk00960894;
+    WORLDINFO_s *world = WORLD;
     i32 i;
     for (i = 0; i < world->pushblock_count; i++) {
       if (block == &world->pushblocks[i])
