@@ -15,9 +15,9 @@ gitignored directories (`toolchain/`, `ghidra/`, `play/`, `build/`).
 | p7zip, msitools, cabextract, unzip | any | unpack the compiler (`make vc8`) and the DirectX SDK (`make dxsdk`) |
 | LLVM: clangd, clang-format, llvm-objdump, llvm-ar | 17+ (21 here) | LSP, `make fmt` / the hook, reading COFF `.obj`/`.lib` |
 | Ghidra + JDK | **12.2** + 25 | disassembly / decompilation; project in `ghidra/` |
-| Ghidra extensions | ReVa 7.3.0, delinker 0.8.0, MachineLearning (bundled) | MCP for AI clients, `.obj` export, function finder |
+| Ghidra extensions | ReVa 7.3.2, delinker 0.9.3, MachineLearning (bundled) | MCP for AI clients, `.obj` export, function finder |
 | binutils (`objdump`, `strings`) | any | quick looks at PE files |
-| objdiff | 3.8.2 | per-object diffing (optional) |
+| objdiff | 3.8.3 | per-object diffing (optional) |
 | wine (WoW64 or multilib) + winetricks + a Vulkan driver | wine 11.0 | `make play`, `make hybrid`, `make playtest` |
 | gamescope | 3.17 | `make playtest` only |
 | DepotDownloader | 3.4.0 (.NET 9) | optional, Steam depots |
@@ -53,8 +53,8 @@ It is still Steam's address you write and pass: `tools/symbols/gog.tsv` says
 where each one is in GOG's exe (`make refresh-gog` rebuilds it; needs both).
 GOG is compiled with `/DLB1_GOG` into `build/gog/`. A function whose code
 differs between the two has one annotation and an `#ifdef LB1_GOG` inside its
-body. `make check`, `make refresh` and the Ghidra targets need Steam's exe or
-none.
+body. `make check` needs no exe; `make refresh`, `make ghidra-import` and
+`make ghidra-sync` need Steam's.
 
 To run the game, `game` (gitignored) should point at the installed game
 directory, the one with `GAME.DAT`:

@@ -75,8 +75,8 @@ wibo $VC8/Bin/cl.exe /nologo /c /O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7 \
 ```
 
 Guest paths are `Z:` + host path. **`/Zi` segfaults** (it spawns
-`mspdbsrv.exe`, an RPC server wibo cannot host): use `/Z7`. `link.exe` is
-untested under wibo.
+`mspdbsrv.exe`, an RPC server wibo cannot host): use `/Z7`. `link.exe` links
+under wibo, but `/DEBUG` crashes it there (`docs/exe-inventory.md`).
 
 **wine** (32-bit support needed) is the fallback for anything wibo cannot do.
 Use the Microsoft `msvcr80.dll.ms` there; wine implements activation contexts.

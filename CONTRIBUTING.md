@@ -1,14 +1,15 @@
 # contributing
 
-Help is welcome: humans, AI agents, or both. The goal right now is getting to
-100% matched; naming and struct cleanup come after.
+Help is welcome: humans, AI agents, or both. All of the game code is matched.
+The work now is names, types, prototypes and an exe that links, with every
+function still matching.
 
 ## 1. set up
 
 You need your own copy of the game: Steam (app 21000) or GOG. Steam's exe is the
 one being decompiled; GOG's is the 2008 build, which the same `src/` also builds
 (`docs/setup.md`). Nothing from the game is in this repo and nothing ever will
-be. Full details are in `docs/setup.md`; the minimum to match functions is:
+be. Full details are in `docs/setup.md`; the minimum to build and check is:
 
 ```
 git clone --recurse-submodules https://github.com/wasdhjklxyz/lb1
@@ -25,61 +26,39 @@ make match           # should end with 0 differ
 means a new reference submodule was set up halfway. For `ref/saga-pc`:
 `rm ref/saga-pc/.git && rm -r .git/modules/ref/saga-pc && git submodule update --init`.
 
+`toolchain/vc8-rtm/Bin/cl.exe is missing` in a clone that already had the
+compiler: one file is built with VC8 RTM's (`docs/toolchain.md`). Run
+`make vc8` once.
+
 Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 `make match` don't need it, but it is the easiest way to read the original.
 
-## 2. claim something
+## 2. say what you're taking
 
-For anything bigger than a quick function, open a
-[claim](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml):
-function addresses, address ranges or `src/` files, in the title or the first
-answer of the form. Take as many as you mean to work on now. Opening it with
-`gh` or the API instead? Title it `claim: …`: GitHub drops your label, and
-Alfred adds it.
+Comment on the issue ([#55](https://github.com/wasdhjklxyz/lb1/issues/55), [#35](https://github.com/wasdhjklxyz/lb1/issues/35), [#12](https://github.com/wasdhjklxyz/lb1/issues/12),
+[#468](https://github.com/wasdhjklxyz/lb1/issues/468)) before a large change, or open one.
 
-- A claim is a notice, not a lock: it never blocks a PR. Matched something
-  someone else claimed? Send it anyway, it's welcome.
-- An address or range beats a claim on the whole file, whichever is older;
-  otherwise the oldest claim has it. So a claimed file still has room: list
-  the functions you want from it.
-- The [progress map](https://lb1.dev/) and its
-  [todo list](https://lb1.dev/todo.md) mark claimed functions.
-- Alfred links the overlaps: on your PR, the claims and other open PRs with
-  the same functions; on your claim, the claims and PRs it overlaps. Settle it
-  there. Nobody has to withdraw, and no PR has to be a draft for it.
-- A claim holds each function until anyone matches it, or until a merged PR of
-  yours has worked on it (its code or its `brain/fn/` note) and left it a
-  stub. To keep such a stub, open a new claim after the merge.
-- It closes itself: when nothing is left, or after 3 days with nothing from
-  you (a comment on it, a PR of yours that mentions it, or a merged one that
-  works on its functions). Alfred's note on the claim lists what is still held
-  and the date.
-- In your PR write `#<claim>`, not `Closes #<claim>`: that drops the whole
-  claim. GitHub reads "doesn't close #<claim>" the same way.
+Claims (issues labelled `claim`) were for functions waiting to be matched. A
+claim releases a function once it is matched, so one opened now closes at once;
+they apply again only if a function goes back to being a stub
+(`tools/claims.py`).
 
-## 3. match
-
-Every function of the game code has source now, so `make next` and `make new`
-(which offer unwritten ones) have nothing left to give. Start from a stub:
+## 3. keep it matching
 
 ```
-tools/fuzzy.py | sort -k2 -rn  # every stub, closest first
-make brief FUNC=0x5b2ce0       # everything known about one
-make match FUNC=0x5b2ce0       # until it says matched
+make match                     # every function; must end with 0 differ
+make match FUNC=0x5b2ce0       # one function
 make match-v FUNC=0x5b2ce0     # side by side even when it matches
+tools/lb.py row 0x5b2ce0       # everything known about one
 ```
 
 - **matched** = a `// FUNCTION: LEGOBATMAN 0x...` annotation that
   `make check` accepts (CI runs the same; `make match` shows the diff on the
-  way there). Byte-exact or not counted: that's the only definition.
-- **close but not exact?** Mark it `// STUB:` and send it anyway. Stubs show
-  up on the map with a fuzzy %, and someone can finish it later. One that
-  plays right but differs is still a stub.
+  way there). Every function of the game code has one.
+- **a change stops a function matching?** Fix it or drop it. Don't turn a
+  `// FUNCTION:` into a `// STUB:` for the sake of a cleanup.
 - **exact, but only with an odd line?** It needs a `// Exact, but this spelling
   is a guess: ...` comment saying why, and must not change behaviour.
-- **it had a `brain/fn/` note?** Delete the note, or keep what still holds
-  and add `- [confirmed] matched: <what did it>`. `make check` fails on a
-  note that leaves a matched function looking stuck.
 
 ### which file
 
@@ -127,7 +106,7 @@ that differ. Usual causes: operation order, a field's type (`int` against
   write. [`docs/agents.md`](docs/agents.md) has the rest of the fast tools.
 - `tools/fingerprint.py 0x...` lists what your code does that the original does
   not, whatever the registers: calls, branches, reads and writes, frame. Fix
-  them in that order. With no address it groups every stub.
+  them in that order.
 - `tools/permute.py 0x...` tries source variations; see its header.
 
 ## 4. send a PR
@@ -138,14 +117,14 @@ that differ. Usual causes: operation order, a field's type (`int` against
   green there. Don't use `--no-verify`. `git commit` without `-m` pre-fills the
   message with the function names and the saga files they came from.
 - Smaller PRs merge faster: one file or subsystem is ideal.
-- Title it `area: what changed` (`gameapi: match Door_RegisterGizmo`); it
+- Title it `area: what changed` (`gameapi: one definition of GIZMO_s`); it
   becomes the commit subject. PRs touching only `src/` (and `brain/`) merge
   themselves when CI is green; anything else waits for a maintainer.
 - CI re-checks every match without the exe (`make check`, same thing locally;
   how: `docs/manifest.md`). Red means something doesn't match; Alfred's
   comment on the PR says what and how to fix it (below).
 - Generated files (`tools/symbols/*.tsv`, `*.csv`, `docs/linkmap.md`) aren't
-  updated in a matching PR: the maintainer regenerates them on main with
+  updated in a source PR: the maintainer regenerates them on main with
   `make refresh`. What is derived from what: `docs/pipeline.md`.
 
 ### Alfred
@@ -179,7 +158,7 @@ The lines he quotes from a red `check` are `make check`'s own:
 
 - `DIFF  <addr> <name>: ...` a function marked `// FUNCTION:` whose bytes or
   relocation targets disagree with the manifest. `make match FUNC=0x<addr>`
-  shows the difference; if it will not match, mark it `// STUB:`.
+  shows the difference; if it will not match, put the function back.
 - `LINT  <file>: ...` a rule about a file (a `brain/fn/` note for a function
   that is matched now, a source file the checker refuses). The line says
   the fix.
@@ -208,9 +187,8 @@ enough to want a test suite, open an issue and we'll decide first.
 Struct layouts and globals live in shared headers (`*_unk.h` etc.), and a
 wrong field can break functions you never touched. Edit them freely, but
 always run a full `make match` after (the hook does this when a header is
-staged). If a function is blocked on a type nobody has worked out yet, open an
-issue with the `struct` label naming the type and the functions waiting on
-it.
+staged). If cleanup is blocked on a type nobody has worked out yet, open an issue
+with the `struct` label naming the type and the functions that use it.
 
 ## AI agents
 
@@ -219,9 +197,9 @@ Fully allowed. Agents follow [`AGENTS.md`](AGENTS.md), and
 everyone: it counts if it matches. A prompt to start one:
 
 ```
-You're contributing to LB1. Read AGENTS.md and docs/agents.md. Run `tools/fuzzy.py`, take
-the closest stub nobody has claimed, and match it. Stop after 5 functions or when stuck;
-leave a brain/fn/ note for anything unfinished. Open one PR.
+You're contributing to LB1. Read AGENTS.md and docs/agents.md. Take one type from #55 or
+one group of prototypes from #35, say so on the issue, and keep `make match` at 0 differ.
+Open one PR.
 ```
 
 One hard rule, for transparency: a commit an AI helped write ends with a

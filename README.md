@@ -4,12 +4,11 @@
 
 A matching decompilation of **LEGO® Batman™: The Videogame** (Windows, 2008):
 C and C++ source that compiles to the exact bytes of the original executable.
-It is a work in progress; [lb1.dev](https://lb1.dev) shows every function and
-how close it is.
+All of the game's code is matched; names, types and linking are still a work in
+progress. [lb1.dev](https://lb1.dev) shows every function.
 
 [Progress](https://lb1.dev) ·
 [Contributing](CONTRIBUTING.md) ·
-[Claim a function](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml) ·
 [opensaga](https://opensaga.dev/)
 
 ## Thank you, opensaga
@@ -43,8 +42,9 @@ Please go visit [opensaga.dev](https://opensaga.dev/), try their
 The GOG version is the older 2008 build. The same source builds it too, with a
 few functions of their own ([docs/setup.md](docs/setup.md#gog)).
 
-The current goal is 100% matched; naming and struct cleanup come after. More on
-the binary in [docs/recon.md](docs/recon.md).
+Every function of the game code compiles to the original's bytes. The exe as a
+whole does not yet: libraries, data, resources and the link layout are still to
+do ([#468](https://github.com/wasdhjklxyz/lb1/issues/468)). More on the binary in [docs/recon.md](docs/recon.md).
 
 ## Getting started
 
@@ -65,11 +65,13 @@ make match           # should end with 0 differ
 
 ## Contributing
 
-Help is welcome. Nearly all of the game code is matched. What is left is a few
-[stubs](https://lb1.dev/#stubs), which you can
-[claim](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml), and
-then naming and struct cleanup ([#55](https://github.com/wasdhjklxyz/lb1/issues/55)).
-A near miss on a stub is still worth sending: someone can finish it.
+Help is welcome. The matching is done; what is left is turning it into good
+source, without losing a match:
+
+- one definition per type ([#55](https://github.com/wasdhjklxyz/lb1/issues/55))
+- one prototype per function ([#35](https://github.com/wasdhjklxyz/lb1/issues/35))
+- one `.cpp` per original file ([#12](https://github.com/wasdhjklxyz/lb1/issues/12))
+- an exe built from `src/` alone ([#468](https://github.com/wasdhjklxyz/lb1/issues/468))
 
 AI agents are welcome too: see [AGENTS.md](AGENTS.md).
 

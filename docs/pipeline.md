@@ -176,7 +176,7 @@ already has its `exe` status.
 
 | what changed | what to do | what catches a miss |
 |---|---|---|
-| a shared header or struct layout | nothing extra: every file that includes it is recompiled | the hook and CI print `DIFF` for each function that no longer matches; fix it or mark it `// STUB:` |
+| a shared header or struct layout | nothing extra: every file that includes it is recompiled | the hook and CI print `DIFF` for each function that no longer matches; fix it or put the function back |
 | a function moves to another file | move it with its annotation | `make check`: `LAYOUT` if the file's functions now interleave with another file's |
 | a real name turns up | rename it in `src/`; for a function nobody has written yet, add it to `confirmed.txt` | the hook warns when `src/` contradicts `confirmed.txt` |
 | a function Ghidra missed | annotate it. If `make check` says `no manifest entry`, add the address to `starts.txt`; the maintainer runs `make refresh` | `make check` fails until the manifest has it |

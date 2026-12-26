@@ -6,6 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
+        Every function of the game code is matched, so a claim only holds
+        something while one is a stub again. To take on cleanup, comment on
+        its issue (#55, #35, #12, #468) instead.
+
         A claim holds a function until it's matched, or until a merged PR of
         yours has worked on it and left it a stub; to keep that stub, open a
         new claim after the merge. The claim closes when nothing is left, or
@@ -23,7 +27,7 @@ body:
       description: >-
         As many as you mean to work on now: function addresses (`0x6dc300`),
         ranges (`0x5ae000-0x5b2000`) or files (`src/...cpp`). A listed address
-        beats a claim on its whole file. `make next` lists unclaimed ones first.
+        beats a claim on its whole file.
       placeholder: 0x6dc300 NuStrIStr
     validations:
       required: true

@@ -2,6 +2,8 @@
 
 How agents have matched the most functions here for the least effort. For the
 rules (names, files, PRs) see `CONTRIBUTING.md`; this is only about speed.
+Every function of the game code is matched now: use this when a change stops one
+matching, or for cleanup across many files.
 
 Time goes into turns, not typing: every look at one thing is a round trip that
 sends your whole context again. In our logs a quarter of all turns looked up a
@@ -58,9 +60,9 @@ starts `nix develop` itself if it has to.
    Spots that are one register rename or one stack slot shift share a line. It
    checks call targets and globals only when both sides have the same number of
    instructions.
-4. `why` says `STOP` when the rounds no longer help: mark it `// STUB:`, write a
-   note of at most three tagged lines, take the next function. Rows worked on
-   past that point cost half of one run and almost none closed.
+4. `why` says `STOP` when the rounds no longer help: put the change back, write
+   a note of at most three tagged lines, move on. Rows worked on past that point
+   cost half of one run and almost none closed.
 
 ### what to fix first
 
@@ -124,16 +126,12 @@ is in another file:
 
 ## picking work
 
-- Only stubs are left: `make next` and `make new` offer unwritten functions
-  and find none. Stubs are slow going: of those over 800 B we retried, 2 of
-  111 closed.
-- `tools/fuzzy.py | sort -k2 -rn` lists every stub, closest first. Skip those
-  in an open claim and those whose `brain/fn/` note names a blocker.
-- Among the rest, the ones with a twin at 0.85 or more
-  (`build/sagapc-map.tsv`).
-- Before spending a model on stubs, `tools/permute.py --batch --minutes 1`
-  searches every one at 95% or more by itself, an hour or so the first time.
-  `build/permute/journal.jsonl` marks the `exact` finds.
+Nothing is left to match. The work is the cleanup in
+[#35](https://github.com/wasdhjklxyz/lb1/issues/35), [#55](https://github.com/wasdhjklxyz/lb1/issues/55),
+[#12](https://github.com/wasdhjklxyz/lb1/issues/12) and [#468](https://github.com/wasdhjklxyz/lb1/issues/468);
+`tools/protos.py` lists the functions with more than one prototype. Should a
+function be a stub again, `make next` lists it and `tools/permute.py --batch
+--minutes 1` searches every stub at 95% or more by itself.
 
 ## several agents at once
 
@@ -159,7 +157,7 @@ What worked in rounds of 150 to 400 functions:
   rest. Ask each agent for that. Most tools on this page came out of it.
 - A smaller model is enough where there is a good twin.
 - No subagents? The same works one file at a time, a fresh session for each.
-- Looping by itself? Stop after a round that matches nothing.
+- Looping by itself? Stop after a round that changes nothing.
 
 What the last rounds cost, at list prices with that smaller model: 0.85 twins
 under 200 B, 124 of 124 matched for about $0.04 each; unwritten functions

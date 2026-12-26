@@ -131,7 +131,8 @@ header gone, pdb `d:\Projects\batman\PC_Final\LEGOBatman.pdb`
   can't tell them apart. **Confirmed SP1 (2026-10-09):** with RTM `cl`
   14.00.50727.42 (VC++ 2005 Express RTM ISO, SHA-1
   1ae44e4eaf8c61c3a39e573fd6efd9889e940529), 49 of about 1850 SP1-matched
-  functions differ and no stub improves; SP1 matches all of them.
+  functions differ and no stub improves; SP1 matches all of them. One file has
+  since proved to need RTM's (`docs/toolchain.md`).
 - The VS2003 and VC6 objects are library code (DirectX SDK and one small old
   lib), excluded from the count.
 
