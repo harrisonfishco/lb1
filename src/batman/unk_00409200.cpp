@@ -87,12 +87,12 @@ struct GIZMO_s;
 struct AISYS_s;
 struct AILOCATOR_s;
 struct AIPATHINFO_s;
-struct AIPATHSET_s;
+struct AIPATH_s;
 
 char *GizmoGetName(GIZMO_s *gizmo);
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO_s *info,
-                      nuvec_s *out, AIPATHSET_s *path, i32 a);
+                      nuvec_s *out, AIPATH_s *path, i32 a);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 extern f32 g_unk009ca98c;

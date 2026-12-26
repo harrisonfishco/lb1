@@ -21,14 +21,18 @@ void Unk_InlineUser_005e23d0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include <stddef.h>
 #include <stdlib.h>
 
+struct AIPATH_s;
+
+struct AIPATHCNX_s;
+
 // TCS layout, from saga-pc legoapi/actions/movement/climbing.h
-typedef struct climb_slot_s {   // size 0x20
-  NUVEC normal;                 // 0x00
-  f32 impact_x;                 // 0x0c
-  f32 impact_z;                 // 0x10
-  struct AIPATHCNX *connection; // 0x14
-  struct AIPATH *path;          // 0x18
-  u32 flags;                    // 0x1c
+typedef struct climb_slot_s { // size 0x20
+  NUVEC normal;               // 0x00
+  f32 impact_x;               // 0x0c
+  f32 impact_z;               // 0x10
+  AIPATHCNX_s *connection;    // 0x14
+  AIPATH_s *path;             // 0x18
+  u32 flags;                  // 0x1c
 } CLIMB_SLOT;
 
 // TCS layout, from saga-pc gameapi/ai/aisys/gameaiscript.h
@@ -1428,7 +1432,7 @@ struct ClimbInfo005e4c60 {
   char pad14[4];
   f32 f18;
   i32 f1c;
-  struct AIPATH *f20;
+  AIPATH_s *f20;
 };
 
 struct World005e4c60 {
@@ -1535,7 +1539,7 @@ void FUN_005e4b30(Unk5e4b30World *w) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e4c60
-void AddClimbHelper(World005e4c60 *world, AIPATHCNX *connection,
+void AddClimbHelper(World005e4c60 *world, AIPATHCNX_s *connection,
                     ClimbInfo005e4c60 *info) {
   if (world != 0 && world->f2bf8 != 0 && world->climb != 0) {
     if (connection != 0 && info != 0) {
@@ -1566,7 +1570,7 @@ void AddClimbHelper(World005e4c60 *world, AIPATHCNX *connection,
 
 // from saga-pc legoapi/climbing.cpp
 // FUNCTION: LEGOBATMAN 0x005e4d50
-CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX *connection) {
+CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection) {
   i32 index;
   CLIMB_SLOT *object;
   if (system != NULL) {
