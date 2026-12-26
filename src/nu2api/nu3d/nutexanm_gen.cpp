@@ -1843,7 +1843,7 @@ extern f32 NuTrigTable[32768];
 extern f32 g_unk00adf694;
 
 float NuRandFloatSeeded(unsigned int *seed);
-f32 NuSinApprox(i32 angle);
+f32 FUN_006fd120(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x009a6e98
 extern f32 global_windspeed;
@@ -1898,28 +1898,28 @@ static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
   f32 speed = (f32)(((f64)wind_speed / 65535.0) * global_windspeed);
   f32 random_phase = Unk00713f50Phase(wind_speed);
   f32 phase = (f32)(g_unk00adf694 * 30.0) * speed + random_phase;
-  f32 sin_half = (f32)((f32)(NuSinApprox((i32)(((f32)(phase * (f64)2.1f)) *
-                                               10430.3779296875)) *
+  f32 sin_half = (f32)((f32)(FUN_006fd120((i32)(((f32)(phase * (f64)2.1f)) *
+                                                10430.3779296875)) *
                              0.5) *
                        kWindShearScale);
-  f64 sin_sum = sin_half + NuSinApprox((i32)(phase * 10430.3779296875));
+  f64 sin_sum = sin_half + FUN_006fd120((i32)(phase * 10430.3779296875));
   *shear_x =
-      (f32)((sin_sum + (f32)(NuSinApprox((i32)(((f32)(phase * (f64)4.2f)) *
-                                               10430.3779296875)) *
+      (f32)((sin_sum + (f32)(FUN_006fd120((i32)(((f32)(phase * (f64)4.2f)) *
+                                                10430.3779296875)) *
                              0.25)) *
             amplitude);
   f32 cos_half =
-      (f32)((f32)(NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) *
-                                             -10430.3779296875)) *
+      (f32)((f32)(FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) *
+                                              -10430.3779296875)) *
                   0.5) *
             kWindShearScale);
-  f64 cos_sum = NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)1.1f)) *
-                                           -10430.3779296875)) +
+  f64 cos_sum = FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)1.1f)) *
+                                            -10430.3779296875)) +
                 cos_half;
   *shear_z =
       (f32)((cos_sum +
-             (f32)(NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)4.4f)) *
-                                              -10430.3779296875)) *
+             (f32)(FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)4.4f)) *
+                                               -10430.3779296875)) *
                    0.25)) *
             amplitude);
 }

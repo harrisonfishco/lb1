@@ -1071,7 +1071,7 @@ void CC_backpack_locators(NUFPAR *parser) {
 i16 DefinedLocators_FindIX(char *name);
 
 f32 NuFParGetFloat(NUFPAR *parser);
-f32 NuSinApprox(i32 angle);
+f32 Unk00620800(i32 angle);
 typedef struct nufpcomjmp_s NUFPCOMJMP;
 i32 NuFParPushCom(NUFPAR *parser, NUFPCOMJMP *commands);
 i32 NuFParGetLine(NUFPAR *parser);
@@ -1174,7 +1174,7 @@ void CC_headlight_colour(NUFPAR *parser) {
 
 // FUNCTION: LEGOBATMAN 0x00623b60
 void CC_headlight_angle(NUFPAR *parser) {
-  f32 angle = NuSinApprox(0x4000 -
+  f32 angle = Unk00620800(0x4000 -
                           (i32)((NuFParGetFloat(parser) * 65536.0f) / -360.0f));
   charconfig.runtime->headlights[g_unk00963fec].angle = angle;
 }

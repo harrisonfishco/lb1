@@ -450,40 +450,39 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
           }
         }
       }
-    run:
-      {
-        i32 k;
-        for (k = 0; k < 3; k++) {
-          nuvec_s v;
-          f32 d;
-          if (obj != NULL) {
-            if (k == 1) {
-              continue;
-            }
-            if (k == 2 && !(e->flags & 8)) {
-              continue;
-            }
-            i32 other = k != 0;
-            if (e->lim[other] != g_unk00851338) {
-              v.y = e->lim[other];
-            } else {
-              v.y = e->pos[k * 3 + 1];
-            }
+    run: {
+      i32 k;
+      for (k = 0; k < 3; k++) {
+        nuvec_s v;
+        f32 d;
+        if (obj != NULL) {
+          if (k == 1) {
+            continue;
+          }
+          if (k == 2 && !(e->flags & 8)) {
+            continue;
+          }
+          i32 other = k != 0;
+          if (e->lim[other] != g_unk00851338) {
+            v.y = e->lim[other];
           } else {
             v.y = e->pos[k * 3 + 1];
           }
-          v.x = e->pos[k * 3];
-          v.z = e->pos[k * 3 + 2];
-          d = NuVecDistSqr((nuvec_s *)pos, &v, 0);
-          if (d < best) {
-            best = d;
-            result = e;
-            if (out_slot != NULL) {
-              *out_slot = k;
-            }
+        } else {
+          v.y = e->pos[k * 3 + 1];
+        }
+        v.x = e->pos[k * 3];
+        v.z = e->pos[k * 3 + 2];
+        d = NuVecDistSqr((nuvec_s *)pos, &v, 0);
+        if (d < best) {
+          best = d;
+          result = e;
+          if (out_slot != NULL) {
+            *out_slot = k;
           }
         }
       }
+    }
     next:
       i++;
       e++;

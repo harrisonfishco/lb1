@@ -2010,18 +2010,17 @@ static void FUN_005fc4d0(AreaPosView5fc4d0 *v, i32 flag) {
     }
   }
   goto done;
-found:
-  {
-    AREADATA *a = &ADataList[id];
-    i32 n = a->level_count;
-    i32 i;
-    for (i = 0; i < n; i++) {
-      if (ADataList[id].levels[i] == WORLD->f120) {
-        v->sa = v->se + i;
-        return;
-      }
+found: {
+  AREADATA *a = &ADataList[id];
+  i32 n = a->level_count;
+  i32 i;
+  for (i = 0; i < n; i++) {
+    if (ADataList[id].levels[i] == WORLD->f120) {
+      v->sa = v->se + i;
+      return;
     }
   }
+}
 done:
   v->s8 = v->sc;
   v->sa = v->se;
