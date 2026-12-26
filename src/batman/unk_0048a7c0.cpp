@@ -282,7 +282,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      u32 flags, float duration);
 f32 NuPowCached(f32 base, f32 exponent);
 void FUN_005d4480(struct FancyView_005d4480 *v, struct nuvec_s *pos, f32 scale);
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 extern f32 AreaPickupScale;
 extern const f32 g_unk00960c94;
 extern i8 g_unk009ce749;
@@ -318,7 +318,7 @@ static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {
       return 1;
     return 0;
   }
-  if (*(i32 *)(WORLD + 0x12c) == g_unk009ca854 &&
+  if (*(i32 *)(((char *)WORLD) + 0x12c) == g_unk009ca854 &&
       (i32)obstacle == g_unk009ca128[0] && g_unk009cf40c == 0)
     return 0;
   if (flags & 0x100)
@@ -340,8 +340,8 @@ void Unk0048af80(void *unused, char *obj) {
     pos[0] = *(u32 *)(obj + 0x28);
     pos[1] = *(u32 *)(obj + 0x2c);
     pos[2] = *(u32 *)(obj + 0x30);
-    f64 scale = *(char **)(WORLD + 0x130) != 0
-                    ? *(f32 *)(*(char **)(WORLD + 0x130) + 0xb8)
+    f64 scale = *(char **)(((char *)WORLD) + 0x130) != 0
+                    ? *(f32 *)(*(char **)(((char *)WORLD) + 0x130) + 0xb8)
                     : AreaPickupScale;
     char *m = (char *)AddGameMessage(g_unk00936e70, (nuvec_s *)pos,
                                      scale * g_unk00960c94, 0, 0.0f, 0, 0x7f,

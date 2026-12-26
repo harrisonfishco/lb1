@@ -116,7 +116,7 @@ extern char *g_unk00ab364c;
 // GLOBAL: LEGOBATMAN 0x00851ae8
 extern f64 g_unk00851ae8;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern char *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009439c4
@@ -145,7 +145,7 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 
 #define DEBRIS_FX(off)                                                         \
-  (*(i32 *)(*(char **)(*(char **)(g_unk00960894 + 0x138) + 8) + (off)))
+  (*(i32 *)(*(char **)(*(char **)(((char *)WORLD) + 0x138) + 8) + (off)))
 
 struct AiAlertObj;
 struct GIZMOBLOWUP_s;
@@ -205,7 +205,7 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
       if (obj->platform_id != -1) {
         Unk_004e29d0_Blowup *blowup =
             (Unk_004e29d0_Blowup *)GizmoBlowUp_FindFromPlatID(
-                (WORLDINFO_s *)g_unk00960894, obj->platform_id);
+                (WORLDINFO_s *)WORLD, obj->platform_id);
         if (blowup != NULL) {
           i32 blowable = (g_unk009c5a00 != 0 && (blowup->flags & 0x42)) ||
                          (g_unk009c5a00 == 0 && (blowup->flags & 2));

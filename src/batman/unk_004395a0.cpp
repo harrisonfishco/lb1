@@ -587,7 +587,8 @@ void FUN_0050bc50(void);
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
 // GLOBAL: LEGOBATMAN 0x00aca894
-extern LEVELDATA *LDataList;
+struct LEVELDATA_s;
+extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00ab08b4
 extern i32
     CompletionPointInfo[7]; // the points behind COMPLETIONPOINTS, by kind
@@ -1389,7 +1390,7 @@ extern char *g_unk00a95804;
 // GLOBAL: LEGOBATMAN 0x00a95808
 extern char *g_unk00a95808;
 // GLOBAL: LEGOBATMAN 0x00a9580c
-extern char *g_unk00a9580c;
+extern char *LEGOASCII_BIGARROW;
 // GLOBAL: LEGOBATMAN 0x00a95818
 extern void *g_unk00a95818;
 // GLOBAL: LEGOBATMAN 0x00a9581c
@@ -1813,7 +1814,7 @@ void InitGameAfterConfig(void) {
     }
   }
 
-  LEVELDATA *level = LDataList;
+  LEVELDATA *level = ((LEVELDATA *)LDataList);
   for (i = 0; i < LEVELCOUNT; i++, level++) {
     if (level->title_text_id == -1) {
       level->title_text_id = tUNKNOWN;
@@ -2136,7 +2137,7 @@ void InitGameAfterConfig(void) {
   g_unk00a95800 = g_unk00936e6c[1];
   g_unk00a95804 = g_unk00936e6c[2];
   g_unk00a95808 = g_unk00936e6c[3];
-  g_unk00a9580c = g_unk00936e6c[4];
+  LEGOASCII_BIGARROW = g_unk00936e6c[4];
   g_unk009665f0 = 6;
   g_unk009665f4 = 7;
   g_unk009665f8 = 8;

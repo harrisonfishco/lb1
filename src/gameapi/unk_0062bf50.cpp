@@ -830,7 +830,8 @@ extern const f32 g_unk00851120;
 extern const f32 g_unk008510cc;
 extern f32 g_unk00960c94;
 extern f32 g_unk009652cc;
-extern Unk62c8e0World *g_unk00960894;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
@@ -957,8 +958,9 @@ void FUN_0062c8e0(char *arg) {
         if (o->f24c == 0 || o->f24c == 1) {
           Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
               g_unk00859b84, (nuvec_s *)pos,
-              (g_unk00960894->cam != 0 ? g_unk00960894->cam->fb8
-                                       : g_unk009652cc) *
+              (((Unk62c8e0World *)WORLD)->cam != 0
+                   ? ((Unk62c8e0World *)WORLD)->cam->fb8
+                   : g_unk009652cc) *
                   g_unk00960c94,
               0, 0.0f, 0xff, 0xbf, 0, 0x10c7, 0.0f);
           if (m != 0) {
@@ -1227,7 +1229,7 @@ void FUN_0062d440(void) {
     if (object->character_data->game_character->blob_shadow_alpha < 255)
       level_alpha = object->character_data->game_character->blob_shadow_alpha;
     else
-      level_alpha = *(u8 *)(*(char **)((char *)g_unk00960894 + 0x12c) + 0xa9);
+      level_alpha = *(u8 *)(*(char **)((char *)WORLD + 0x12c) + 0xa9);
     if (level_alpha <= 0)
       continue;
     f32 radius = object->shadow_radius;

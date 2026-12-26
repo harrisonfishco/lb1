@@ -39,10 +39,10 @@ extern i32 MenusUsed;
 extern i32 MenuLanguages;
 // GLOBAL: LEGOBATMAN 0x00ad7352
 static u8 g_unk00ad7352 = 0;
-extern u8 g_unk00ad7350;
+extern u8 MENUNORMALB;
 extern u8 g_unk00ad7351;
-extern u8 g_unk00ad7353;
-extern u8 g_unk00ad7354;
+extern u8 MENUWARNG;
+extern u8 MENUWARNB;
 extern u8 g_unk00ad7355;
 extern u8 g_unk00ad7356;
 // GLOBAL: LEGOBATMAN 0x00ad69cc
@@ -470,7 +470,7 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
                     u8 flash1_b) {
   MENUNORMALR = normal_r;
   MENUNORMALG = normal_g;
-  g_unk00ad7350 = normal_b;
+  MENUNORMALB = normal_b;
   MENUENTRYR = entry_r;
   MENUENTRYG = entry_g;
   MENUENTRYB = entry_b;
@@ -478,8 +478,8 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
   MENUHEADERR = header_g;
   MENUHEADERG = header_b;
   MENUHEADERB = warn_r;
-  g_unk00ad7353 = warn_g;
-  g_unk00ad7354 = warn_b;
+  MENUWARNG = warn_g;
+  MENUWARNB = warn_b;
   MENUFLASH0R = flash0_r;
   MENUFLASH0G = flash0_g;
   MENUFLASH0B = flash0_b;
@@ -1525,7 +1525,7 @@ extern f32 memcard_savemessage_delay;
 // GLOBAL: LEGOBATMAN 0x00ad73e8
 extern f32 memcard_saveresult_delay;
 // GLOBAL: LEGOBATMAN 0x00ad7414
-extern i32 g_saveUnk00ad7414;
+extern i32 memcard_autosave;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0ab0
@@ -1545,7 +1545,7 @@ void MenuUpdateSaving(MENU *menu) {
   if (memcard_saveresult_delay <= 0.0f) {
     if (memcard_savefailed != 0) {
       BackupMenu();
-    } else if (g_saveUnk00ad7414 != 0 && g_saveSlotPrev != -1) {
+    } else if (memcard_autosave != 0 && g_saveSlotPrev != -1) {
       BackupMenuNoFn();
       BackupMenuNoFn();
       NewMenuBatte(0x3f2, 1, -1);
@@ -1657,7 +1657,7 @@ void MenuUpdateLoading(MENU *menu) {
   }
   if (memcard_loadresult_delay <= 0.0f) {
     if (memcard_loadfailed == 0 && memcard_loadcorrupt == 0) {
-      if (g_saveUnk00ad7414 != 0 && g_saveSlotPrev != -1) {
+      if (memcard_autosave != 0 && g_saveSlotPrev != -1) {
         BackupMenuNoFn();
         BackupMenuNoFn();
         NewMenuBatte(0x3f2, 1, -1);

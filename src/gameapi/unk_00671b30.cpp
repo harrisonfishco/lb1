@@ -1202,7 +1202,8 @@ void Cls00673370::Fn() {
 extern f32 g_unk00968670[3];
 extern char *g_unk00968568[];
 extern f32 g_unk00969630[16];
-extern char *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 #include "../nu2api/nu3d/nuhspecial.h"
 typedef struct numtx_s numtx_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
@@ -1254,7 +1255,8 @@ void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   } else {
     NuSPrintf(name, g_unk00968568[type]);
   }
-  if (NuSpecialFind(*(nugscn_s **)(WORLD + 0x52ec), &h, name, 1) != 0) {
+  if (NuSpecialFind(*(nugscn_s **)(((char *)WORLD) + 0x52ec), &h, name, 1) !=
+      0) {
     MtxCopy_00671d10(m1, g_unk00969630);
     m1[0] = scale;
     m1[5] = scale;
@@ -1287,7 +1289,6 @@ extern f32 g_unk00943810;
 extern char *g_unk00936e70;
 extern i32 g_unk009631a8;
 extern i32 g_unk00ad6974;
-extern char *g_unk00960894;
 
 struct Cls00673610 {
   char pad0[4];
@@ -1386,7 +1387,7 @@ void Cls00673610::MenuDrawNames() {
     DrawPanel3DObject(
         px, sy2, 1.0f, g_unk00943810, g_unk00943810, g_unk00943810, 0, 0, 0,
         (nuhspecial_s *)((void *)(g_unk009631a8 * 0x10 +
-                                  *(i32 *)(g_unk00960894 + 0x2b04))),
+                                  *(i32 *)(((char *)WORLD) + 0x2b04))),
         0, alpha);
     i32 sel = ((Cls00672ed0 *)this)->Fn(pl);
     if (sel != -1) {
@@ -1396,7 +1397,7 @@ void Cls00673610::MenuDrawNames() {
       DrawPanel3DObject(
           px, sy2, 1.0f, g_unk00943810, g_unk00943810, g_unk00943810, 0, 0, 0,
           (nuhspecial_s *)((void *)(sel * 0x10 +
-                                    *(i32 *)(g_unk00960894 + 0x2b04))),
+                                    *(i32 *)(((char *)WORLD) + 0x2b04))),
           0, alpha);
     }
     pl++;

@@ -2691,8 +2691,6 @@ extern i16 g_unk009363f4;
 extern EXTRAMODEL_s *g_unk009363ac;
 // GLOBAL: LEGOBATMAN 0x00aca8c4
 extern i32 g_unk00aca8c4;
-// GLOBAL: LEGOBATMAN 0x00aca894
-extern u8 *HubLDataBytes;
 // GLOBAL: LEGOBATMAN 0x00acb6c0
 extern i32 g_unk00acb6c0;
 // GLOBAL: LEGOBATMAN 0x0096067c
@@ -2914,7 +2912,7 @@ void Hub_MakeModelList(AREADATA_s *area) {
         g_unk0096068c[0] = g_unk00936434;
       }
     }
-    if (NuStrIStr((char *)(HubLDataBytes + g_unk00aca8c4 * 0x150 + 0x40),
+    if (NuStrIStr((char *)(LDataList + g_unk00aca8c4 * 0x150 + 0x40),
                   "batcave_f") != 0) {
       pair = g_unk0096068c;
     } else {
@@ -2926,7 +2924,7 @@ void Hub_MakeModelList(AREADATA_s *area) {
       PlayerID[1] = pair[1];
     }
   }
-  if (NuStrIStr((char *)(HubLDataBytes + g_unk00aca8c4 * 0x150 + 0x40),
+  if (NuStrIStr((char *)(LDataList + g_unk00aca8c4 * 0x150 + 0x40),
                 "batcave_a") != 0) {
     Hub_ModelList[0].load = 1;
     Hub_ModelList[1].load = 1;
@@ -3158,7 +3156,7 @@ struct World00499f20 {
   char pad0[0x130];
   Area00499f20 *area;
 };
-extern World00499f20 *WORLD;
+extern WORLDINFO_s *WORLD;
 extern i16 g_unk009cd710;
 extern i16 g_unk009cd714;
 extern i16 g_unk009cda5c;
@@ -5315,7 +5313,6 @@ extern void (*g_unk009c970c)(WORLDINFO_s *world);
 // GLOBAL: LEGOBATMAN 0x009638a4
 extern i32 g_unk009638a4;
 extern i32 last_hub_area;
-extern i32 g_unk00ad1178;
 extern i32 g_unk00aca8a0;
 void HubAreaInfo_Init(WORLDINFO_s *world);
 void HubEpisodeInfo_Init(WORLDINFO_s *world);
@@ -5377,7 +5374,7 @@ void Hub_Init(WORLDINFO_s *wi) {
     g_unk009ca180 = 0;
   }
   last_hub_area = -1;
-  g_unk00ad1178 = 0;
+  Arcade = 0;
   g_unk00aca8a0 = 0;
 }
 

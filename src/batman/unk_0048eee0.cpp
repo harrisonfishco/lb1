@@ -1158,7 +1158,7 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
 extern const f32 g_unk008510bc;
 extern const f32 g_unk00851af4;
 extern const f32 g_unk0093e70c;
-extern nuvec_s ShadNorm;
+extern "C" nuvec_s ShadNorm;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);

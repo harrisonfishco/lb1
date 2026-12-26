@@ -317,7 +317,7 @@ struct WORLDINFO_s {
   Area00631610 *area; // 0x130
 };
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern Unk631120Obj *Player[8];
 
@@ -328,7 +328,7 @@ struct Unk00631610Obj {
 
 // FUNCTION: LEGOBATMAN 0x00631610
 i32 FUN_00631610(Unk00631610Obj *obj) {
-  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 0x40))
+  if (WORLD->area != NULL && (WORLD->area->flags & 0x40))
     return 0;
   if (obj->b16 != 0)
     return 0;
@@ -538,7 +538,7 @@ void FUN_00631960(GameObject_s *object_) {
   }
   object->f98c += FRAMETIME;
   if (object->f98c >= object->f998) {
-    if (g_unk00960894->f12c == g_unk009ca8cc && nearest != NULL &&
+    if (WORLD->f12c == g_unk009ca8cc && nearest != NULL &&
         (object->flags1fc & 0x80) == 0) {
       ObjHitObj((GameObject_s *)nearest, (GameObject_s *)object, 10, 1, 0, 1);
     } else {

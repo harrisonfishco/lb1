@@ -1709,7 +1709,7 @@ extern NUVEC NuRndrDebBase;
 
 extern NUVEC debris_box_corners[8];
 
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA CameraMtx;
 
 extern NUMTX debris_box_camera_cache;
 
@@ -1745,7 +1745,7 @@ void NuRndrSetDebBox(NUVEC *range) {
   NUVEC base;
   i32 i;
   if (NuRndrStopUpdate == 0) {
-    debris_box_camera_cache = global_camera.mtx;
+    debris_box_camera_cache = CameraMtx.mtx;
   }
   size = *range;
   minimum.x = (f32)(((debris_box_corners[0].x *

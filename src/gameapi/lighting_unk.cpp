@@ -505,7 +505,8 @@ struct LgoObj {
   char pad870[0x1410 - 0x870];
   u32 flags;
 };
-extern WorldView140 *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 extern i32 FUN_00703d20(void *a, nuvec_s *b, nuvec_s *c, nuvec_s *d);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unk00850fac;
@@ -514,21 +515,22 @@ extern f32 g_unk00850fac;
 void LightGameObject(LgoObj *object, void *set) {
   i32 index;
   rtlResetEx(object->packet, 1);
-  if (WORLD->p140 != NULL && WORLD->p140->f20c != NULL) {
-    if (FUN_00703d20(WORLD->p140->f20c, &object->pos, object->pk_intensity,
-                     object->pk_direction) != 0) {
-      object->pk_intensity[0].x *= WORLD->scale;
-      object->pk_intensity[0].y *= WORLD->scale;
-      object->pk_intensity[0].z *= WORLD->scale;
-      object->pk_intensity[1].x *= WORLD->scale;
-      object->pk_intensity[1].y *= WORLD->scale;
-      object->pk_intensity[1].z *= WORLD->scale;
-      object->pk_intensity[2].x *= WORLD->scale;
-      object->pk_intensity[2].y *= WORLD->scale;
-      object->pk_intensity[2].z *= WORLD->scale;
-      object->pk_ambient.x = WORLD->amb[0];
-      object->pk_ambient.y = WORLD->amb[1];
-      object->pk_ambient.z = WORLD->amb[2];
+  if (((WorldView140 *)WORLD)->p140 != NULL &&
+      ((WorldView140 *)WORLD)->p140->f20c != NULL) {
+    if (FUN_00703d20(((WorldView140 *)WORLD)->p140->f20c, &object->pos,
+                     object->pk_intensity, object->pk_direction) != 0) {
+      object->pk_intensity[0].x *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[0].y *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[0].z *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[1].x *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[1].y *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[1].z *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[2].x *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[2].y *= ((WorldView140 *)WORLD)->scale;
+      object->pk_intensity[2].z *= ((WorldView140 *)WORLD)->scale;
+      object->pk_ambient.x = ((WorldView140 *)WORLD)->amb[0];
+      object->pk_ambient.y = ((WorldView140 *)WORLD)->amb[1];
+      object->pk_ambient.z = ((WorldView140 *)WORLD)->amb[2];
     } else {
       rtlApplySetScale(set, object->packet, &object->pos, 0, -1, 1.0f, 0);
     }
@@ -1170,8 +1172,9 @@ void FUN_0063faa0(i32 unused) {
     NuSpecialClearShadowClipTestResults();
     NuRndrBeginScene(1);
     ((Unk_0063dda0Obj *)PCShadowCurrentLight)->Activate(0);
-    if (WORLD->p140 != NULL) {
-      ((Shadow73b470View *)PCShadowCurrentLight)->FUN_0073b470(WORLD->p140);
+    if (((WorldView140 *)WORLD)->p140 != NULL) {
+      ((Shadow73b470View *)PCShadowCurrentLight)
+          ->FUN_0073b470(((WorldView140 *)WORLD)->p140);
     }
     NuSpecialSetClipping(0, old);
     NuRndrEndScene();
@@ -1684,8 +1687,6 @@ void SetKillPartMom(NUVEC *momentum);
 PART_s *AddPart(SnakeAddPart_s *params);
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern SnakeAddPart_s Default_ADDPART;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 g_unk00a95fe0;
 // GLOBAL: LEGOBATMAN 0x00966534
 extern f32 g_unk00966534;
 
@@ -1725,7 +1726,7 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
       params.end_radius = 0.1f;
       params.gravity = -5.0f;
       params.special = special;
-      params.time_step = g_unk00a95fe0;
+      params.time_step = FRAMETIME;
       params.lighting_data = &object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = g_unk005f7cc0;
@@ -1778,7 +1779,7 @@ void SnakeBeenHit(SnakeObject_s *object) {
       params.end_radius = 0.1f;
       params.gravity = -5.0f;
       params.special = special;
-      params.time_step = g_unk00a95fe0;
+      params.time_step = FRAMETIME;
       params.lighting_data = &object->lighting_packet;
       params.flags = 0x90;
       params.stop_fn = g_unk005f7cc0;

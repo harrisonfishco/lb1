@@ -2209,7 +2209,7 @@ extern nuhspecial_s g_unk009ce8c4;
 // GLOBAL: LEGOBATMAN 0x009ca180
 GIZMO_s *g_unk009ca180;
 // GLOBAL: LEGOBATMAN 0x0095fb5c
-extern i32 g_unk0095fb5c;
+extern i32 techno_gizmotype_id;
 
 extern u8 g_unk009623b4;
 extern u8 g_unk00aca1f8;
@@ -2579,7 +2579,7 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00967aec
-extern i32 g_unk00967aec; // gizmo type of the tread elec bits
+extern i32 gizspecial_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x009cec2c
 extern nuhspecial_s g_unk009cec2c;
 // GLOBAL: LEGOBATMAN 0x009cec38
@@ -2692,7 +2692,6 @@ static f32 g_unk009455f8 = 0.9925f;
 extern f32 g_unk00945600;
 extern f32 g_unk00945604;
 extern nuvec_s g_unk00945614;
-extern i32 g_unk0095ff24;
 extern char *g_unk009cec70;
 extern char *g_unk009cec74;
 void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
@@ -2724,8 +2723,8 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
   NuSpecialFind(world->scn140, &g_unk009cec38, "helibeam", 0);
   g_unk009cec4c = (View50b7f0Cam *)CheckGizAIMessage(gizaimessagesys,
                                                      "SpawnRappelGoons", 0);
-  g_unk009cec60 =
-      (void **)GizmoFindByName(world->gizmoSys2b0c, g_unk0095ff24, "ICEBREAK1");
+  g_unk009cec60 = (void **)GizmoFindByName(world->gizmoSys2b0c,
+                                           obstacle_gizmotype_id, "ICEBREAK1");
   g_unk009cec80 = 0.0f;
   GIZMO_s *g =
       GizmoFindByName(world->gizmoSys2b0c, spinner_gizmotype_id, "spinner3");
@@ -2793,12 +2792,14 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x0050bb30
 void EvilArctic_C_Update(WORLDINFO_s *world) {
-  GIZMO_s *tread1 =
-      GizmoFindByName(world->gizmoSys2b0c, g_unk00967aec, "qaz_tread1_elecbit");
-  GIZMO_s *tread2 =
-      GizmoFindByName(world->gizmoSys2b0c, g_unk00967aec, "qaz_tread2_elecbit");
-  GizmoFindByName(world->gizmoSys2b0c, g_unk00967aec, "qaz_tread3_elecbit");
-  GizmoFindByName(world->gizmoSys2b0c, g_unk00967aec, "qaz_tread4_elecbit");
+  GIZMO_s *tread1 = GizmoFindByName(
+      world->gizmoSys2b0c, gizspecial_gizmotype_id, "qaz_tread1_elecbit");
+  GIZMO_s *tread2 = GizmoFindByName(
+      world->gizmoSys2b0c, gizspecial_gizmotype_id, "qaz_tread2_elecbit");
+  GizmoFindByName(world->gizmoSys2b0c, gizspecial_gizmotype_id,
+                  "qaz_tread3_elecbit");
+  GizmoFindByName(world->gizmoSys2b0c, gizspecial_gizmotype_id,
+                  "qaz_tread4_elecbit");
   Unk_0050b6a0();
   if (GizmoGetOutput(world->gizmoSys2b0c, tread1, 0, 0) &&
       GizmoGetOutput(world->gizmoSys2b0c, tread2, 0, 0)) {
@@ -3000,7 +3001,8 @@ void FUN_00502c60(Unk004fdce0Bolt *bolt) {
 void BotanicGardens_B_Reset(WORLDINFO_s *wi) {
   FUN_005f8b20((int *)&g_unk009623b4);
   SurfaceMaskOn((u32 *)&g_unk00aca1f8);
-  g_unk009ca180 = GizmoFindByName(wi->gizmoSys2b0c, g_unk0095fb5c, "techno1");
+  g_unk009ca180 =
+      GizmoFindByName(wi->gizmoSys2b0c, techno_gizmotype_id, "techno1");
   g_unk009ca23c = GizmoBlowUp_FindByName(wi, "bomb_dropb1");
 }
 
@@ -3806,7 +3808,7 @@ extern u8 MenuA;
 void DrawMenuEntryEx(MENU *menu, char *text, i32 alpha);
 
 // GLOBAL: LEGOBATMAN 0x00960048
-extern i32 g_unk00960048; // gizmo type id of levers
+extern i32 lever_gizmotype_id;
 
 class InteractiveDisplayBase {
 public:
@@ -4249,9 +4251,10 @@ void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
 // FUNCTION: LEGOBATMAN 0x00512fe0
 void SecurityCamera::ActivateLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0) {
-    lever = GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk00960048,
+    lever = GizmoFindByName(g_unk00960894->gizmoSys2b0c, lever_gizmotype_id,
                             kind == 1 ? "hologram_lever" : "projectorLever");
-    lever = (lever != NULL && ((u8 *)lever)[6] == g_unk00960048) ? lever : NULL;
+    lever = (lever != NULL && ((u8 *)lever)[6] == lever_gizmotype_id) ? lever
+                                                                      : NULL;
   }
 }
 

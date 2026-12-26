@@ -167,7 +167,7 @@ extern i32 memcard_savedatasize;
 // GLOBAL: LEGOBATMAN 0x00ad740c
 extern void *memcard_savedatabuffer;
 // GLOBAL: LEGOBATMAN 0x00ad7414
-extern i32 g_saveUnk00ad7414;
+extern i32 memcard_autosave;
 // GLOBAL: LEGOBATMAN 0x00ad741c
 extern i32 g_saveUnk00ad741c;
 
@@ -183,7 +183,7 @@ extern "C" void SaveSystemInitialiseEx(i32 slots, SAVE_HASH_FN make_save_hash,
   memcard_savedata = save;
   memcard_savedatasize = save_size;
   memcard_savedatabuffer = NuMemAllocFn(save_size + 4, __FILE__, 0x6d);
-  g_saveUnk00ad7414 = arg5;
+  memcard_autosave = arg5;
   g_saveUnk00ad741c = arg6;
 }
 
@@ -207,7 +207,7 @@ extern "C" void SaveSystemInitialiseExHeader(i32 slots,
   memcard_savedata = save;
   memcard_savedatasize = save_size;
   memcard_savedatabuffer = NuMemAllocFn(save_size + 4, __FILE__, 0x7f);
-  g_saveUnk00ad7414 = autosave;
+  memcard_autosave = autosave;
   g_saveUnk00ad741c = draw_save_icon;
   memcard_headerdata = header;
   memcard_headerdatasize = header_size;

@@ -217,7 +217,8 @@ struct WorldInfoView {
   char pad0[0x12c];
   i32 f12c;
 };
-extern WorldInfoView *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // FUNCTION: LEGOBATMAN 0x004fa2b0
 void FUN_004fa2b0(u8 *obj, i32 arg) {
   if (obj != NULL) {
@@ -239,7 +240,7 @@ void FUN_004fa2b0(u8 *obj, i32 arg) {
         }
       }
     }
-    if (WORLD->f12c == g_unk009ca868) {
+    if (((WorldInfoView *)WORLD)->f12c == g_unk009ca868) {
       Unk00501a40(obj, arg);
     }
   }

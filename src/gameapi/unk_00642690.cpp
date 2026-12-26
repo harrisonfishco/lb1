@@ -243,7 +243,8 @@ extern "C" i32 EShadowInfo(void);
 f32 GameShadow(struct GameObject_s *object, struct nuvec_s *position,
                f32 probe_height, i32 terrain_mask);
 // GLOBAL: LEGOBATMAN 0x00960894
-extern char *g_unk00960894;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00960a28
 extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
@@ -272,7 +273,7 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 a[3];
   f32 c[3];
   char *hit =
-      Plug_FindNearest(*(void **)(g_unk00960894 + 0x52f8), (nuvec_s *)pos,
+      Plug_FindNearest(*(void **)(((char *)WORLD) + 0x52f8), (nuvec_s *)pos,
                        &dist, 1, *(u16 *)(inner + 0xaa), 0);
   if (hit != 0 && dist < *(f32 *)(hit + 0x40) * *(f32 *)(hit + 0x40)) {
     if (from != 0) {
@@ -288,11 +289,11 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
           c[1] = a[1] + t * (*(f32 *)(hit + 0x14) - a[1]);
           c[2] = a[2] + (*(f32 *)(hit + 0x18) - a[2]) * t;
           AddVariableShotDebrisEffect(
-              *(i32 *)(*(char **)(*(char **)(g_unk00960894 + 0x138) + 8) +
+              *(i32 *)(*(char **)(*(char **)(((char *)WORLD) + 0x138) + 8) +
                        g_unk00960a2c[i] * 0x14),
               (nuvec_s *)c, 1, 0, 0);
           AddVariableShotDebrisEffect(
-              *(i32 *)(*(char **)(*(char **)(g_unk00960894 + 0x138) + 8) +
+              *(i32 *)(*(char **)(*(char **)(((char *)WORLD) + 0x138) + 8) +
                        g_unk00960a2c[i] * 0x14),
               (nuvec_s *)a, 1, 0, 0);
           i++;
@@ -302,7 +303,7 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
     Plug_MakeDrawMtx(hit, inner);
     Plug_Plug(hit, 0, *(u16 *)(inner + 0xaa));
     *(i32 *)(hit + 0x28) =
-        (i32)(inner - *(char **)(g_unk00960894 + 0x5230)) / 300;
+        (i32)(inner - *(char **)(((char *)WORLD) + 0x5230)) / 300;
     Hint_SetComplete(g_unk00960e14);
     GizmoBlowUp_AddEffects(hit + 0x10, inner, 0, 3, 0);
     GameAudio_PlaySfx(0x51, (nuvec_s *)(hit + 0x10), 0, 0);
@@ -469,7 +470,7 @@ void FUN_00643460(char *obj) {
 
 extern f32 g_unk00852224;
 extern double g_unk00850ff8;
-extern f32 EShadY;
+extern "C" f32 EShadY;
 extern u32 g_unk0096274c[][7];
 void KillPart(void *part, i32 reason);
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,

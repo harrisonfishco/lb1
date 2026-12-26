@@ -486,7 +486,7 @@ extern f32 g_unk00943810;
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern u8 *g_unk00ab0578;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern struct WORLDINFO_s *g_unk00960894;
+extern struct WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern Unk4a6580Cdata *g_unk00acb81c;
 
@@ -572,11 +572,11 @@ void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
       }
     }
     FUN_0061f8f0(id, 0, x, y, 0.0f, size, 0x86, alpha, alpha, 1, 0);
-    Text_SelectFont((TextFontView *)g_unk00960894);
+    Text_SelectFont((TextFontView *)WORLD);
     SmartTextEx(g_unk00a957f8[g_unk00acb81c[id].f0], 0.0f, 0.06f, 1.0f, 0.5f,
                 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08,
                 1.7f, 1, 0, 0, FUN_0073c990(fade * 128.0));
-    TextResetState_0059ef00((TextResetView *)g_unk00960894);
+    TextResetState_0059ef00((TextResetView *)WORLD);
     break;
   }
   }

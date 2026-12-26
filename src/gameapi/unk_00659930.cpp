@@ -62,7 +62,8 @@ struct Unk00659cc0Data {
 typedef void *(*Unk00659cc0Fn)(void *, void *);
 extern Unk00659cc0Fn g_unk00ad1d58;
 extern i32 obstacle_gizmotype_id;
-extern Unk00659cc0World *g_unk00960894;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 struct GIZMO_s;
 struct GIZMOSYS_s;
 GIZMO_s *GizmoFindByData(GIZMOSYS_s *sys, i32 type_id, void *data);
@@ -244,10 +245,11 @@ i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
     dst = (void **)&out;
   }
   if (g_unk00ad1d58 == 0 || (*dst = g_unk00ad1d58(a, data)) != 0) {
-    if (GizmoGetOutput((GIZMOSYS_s *)g_unk00960894->gizmoSys,
-                       GizmoFindByData((GIZMOSYS_s *)g_unk00960894->gizmoSys,
-                                       obstacle_gizmotype_id, data),
-                       0, 1) == 0 ||
+    if (GizmoGetOutput(
+            (GIZMOSYS_s *)((Unk00659cc0World *)WORLD)->gizmoSys,
+            GizmoFindByData((GIZMOSYS_s *)((Unk00659cc0World *)WORLD)->gizmoSys,
+                            obstacle_gizmotype_id, data),
+            0, 1) == 0 ||
         data->f_c4 != 0) {
       return 1;
     }
@@ -470,7 +472,7 @@ extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
-extern char *g_unk0095eb6c;
+extern char *txt_UNKNOWN;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern Unk65a100Msg AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00960694
@@ -540,11 +542,11 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
           void *prev = e->timer > 0.0f ? e->obstacle : 0;
           f32 dist;
           NuVecAdd(&e->pos, &a, &b);
-          if (!GizSpinner_Find(g_unk00960894, &e->pos, 1)) {
+          if (!GizSpinner_Find(((Unk00659cc0World *)WORLD), &e->pos, 1)) {
             Unk65a100Obstacle *ob =
                 (Unk65a100Obstacle *)GizObstacle_FindNearest(
-                    ((Unk65a100World *)g_unk00960894)->obstacles, &e->pos, obj,
-                    &dist, 7);
+                    ((Unk65a100World *)WORLD)->obstacles, &e->pos, obj, &dist,
+                    7);
             e->obstacle = ob;
             if (ob && (ob->f94 & g_unk00ab06d4) &&
                 FUN_00659cc0(obj, (Unk00659cc0Data *)ob, 0) && dist < 5.0625f) {
@@ -573,7 +575,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
       }
       if (ratio > 0.0f) {
         Unk65a100Msg msg = AddGameMsg_Default;
-        msg.text = g_unk00a95800 ? g_unk00a95800 : g_unk0095eb6c;
+        msg.text = g_unk00a95800 ? g_unk00a95800 : txt_UNKNOWN;
         msg.position = &e->pos;
         msg.scale = 2.5f;
         msg.flags = 0x87;
@@ -953,7 +955,8 @@ void PushCode(PushObj *object, i32 allow_push) {
         PushSpinner *spinner;
         if (g_unk009604b4 != -1 &&
             (spinner = (PushSpinner *)GizSpinner_Find(
-                 g_unk00960894, &object->collision_position, 1)) != NULL) {
+                 ((Unk00659cc0World *)WORLD), &object->collision_position,
+                 1)) != NULL) {
           if (spinner->room_index == -1 && spinner->spin_timer <= 0.0f) {
             i32 i;
             for (i = 0; i < 8; i++) {
@@ -983,8 +986,8 @@ void PushCode(PushObj *object, i32 allow_push) {
           }
         } else if (g_unk009604bc != -1) {
           PushObstacle *obstacle = (PushObstacle *)GizObstacle_FindNearest(
-              ((Unk65a100World *)g_unk00960894)->obstacles,
-              &object->collision_position, object, &distance, 7);
+              ((Unk65a100World *)WORLD)->obstacles, &object->collision_position,
+              object, &distance, 7);
           if (obstacle != NULL && distance < 5.0625f &&
               ((obstacle->flags94 & g_unk00ab06d4) == 0 ||
                !object->player_active ||
@@ -1069,7 +1072,7 @@ void PushCode(PushObj *object, i32 allow_push) {
     }
     if (FUN_00659cc0(object, (Unk00659cc0Data *)object->obstacle,
                      (void **)&can_push)) {
-      if (FUN_0065f4b0((char *)g_unk00960894, &object->collision_position,
+      if (FUN_0065f4b0((char *)WORLD, &object->collision_position,
                        &path_distance, NULL, g_unk00ad1fd8, &path) != NULL &&
           path_distance < (f64)0.2f) {
         object->p1578 = path;
@@ -1176,8 +1179,8 @@ void PushCode(PushObj *object, i32 allow_push) {
     }
     if (stopped) {
       PushObstacle *obstacle = (PushObstacle *)GizObstacle_FindNearest(
-          ((Unk65a100World *)g_unk00960894)->obstacles,
-          &object->collision_position, object, &distance, 7);
+          ((Unk65a100World *)WORLD)->obstacles, &object->collision_position,
+          object, &distance, 7);
       if (obstacle != NULL && distance < 6.25) {
         object->obstacle = obstacle;
         GameCam_Blend(NULL, 0.5f, 0.0f, 1);

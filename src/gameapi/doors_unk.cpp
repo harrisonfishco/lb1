@@ -1461,7 +1461,7 @@ i32 RotDiff(u16 current, u16 target);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 void PointAlongSpline(nugspline_s *spline, f32 along, NUVEC *position,
                       u16 *angle, u16 *pitch, i32 looping);
-extern f32 g_unk00a95fe0;
+extern f32 FRAMETIME;
 
 // from saga-pc legoapi/minicamcut.cpp
 // FUNCTION: LEGOBATMAN 0x00616a50
@@ -1515,16 +1515,16 @@ void Minicam_AddDeltas(float duration) {
         (MiniCam.target_distance - MiniCam.start_distance) * fraction +
         MiniCam.start_distance;
   } else if (MiniCam.mode == MINICAM_MODE_STATIC) {
-    MiniCam.position.x += MiniCam.position_velocity.x * g_unk00a95fe0;
-    MiniCam.position.y += MiniCam.position_velocity.y * g_unk00a95fe0;
-    MiniCam.position.z += MiniCam.position_velocity.z * g_unk00a95fe0;
+    MiniCam.position.x += MiniCam.position_velocity.x * FRAMETIME;
+    MiniCam.position.y += MiniCam.position_velocity.y * FRAMETIME;
+    MiniCam.position.z += MiniCam.position_velocity.z * FRAMETIME;
   } else if (MiniCam.mode == MINICAM_MODE_SPLINE) {
     PointAlongSpline(MiniCam.position_spline, fraction, &MiniCam.position, NULL,
                      NULL, 0);
   }
-  MiniCam.focus_offset.x -= MiniCam.focus_velocity.x * g_unk00a95fe0;
-  MiniCam.focus_offset.y -= MiniCam.focus_velocity.y * g_unk00a95fe0;
-  MiniCam.focus_offset.z -= MiniCam.focus_velocity.z * g_unk00a95fe0;
+  MiniCam.focus_offset.x -= MiniCam.focus_velocity.x * FRAMETIME;
+  MiniCam.focus_offset.y -= MiniCam.focus_velocity.y * FRAMETIME;
+  MiniCam.focus_offset.z -= MiniCam.focus_velocity.z * FRAMETIME;
   if (MiniCam.focus != NULL) {
     NUVEC target;
     NuVecAdd(&target, MiniCam.focus, &MiniCam.focus_offset);
@@ -1789,7 +1789,7 @@ void Minicam_Update(void) {
     }
   }
 
-  MiniCam.elapsed_time += g_unk00a95fe0;
+  MiniCam.elapsed_time += FRAMETIME;
   if (MiniCam.duration != 0.0f && MiniCam.elapsed_time > MiniCam.duration) {
     Minicam_AddDeltas(command_duration);
     Minicam_CalcCamPos();
@@ -1811,7 +1811,7 @@ void Minicam_Update(void) {
   type = MiniCam.commands[MiniCam.current_command].type;
   if (type == 1) {
     if (MiniCam.delta_time < command_duration) {
-      MiniCam.delta_time += g_unk00a95fe0;
+      MiniCam.delta_time += FRAMETIME;
     } else {
       NUVEC delta;
       MiniCam.distance = NuVecDist(&GameCam->fe8, MiniCam.focus, &delta);
@@ -1827,7 +1827,7 @@ void Minicam_Update(void) {
   }
   if (type == 3) {
     if (MiniCam.delta_time < command_duration) {
-      MiniCam.delta_time += g_unk00a95fe0;
+      MiniCam.delta_time += FRAMETIME;
       Minicam_AddDeltas(command_duration);
       Minicam_CalcCamPos();
       return;
@@ -1885,7 +1885,7 @@ void Minicam_Update(void) {
                  1.0f / command_duration);
     }
   }
-  MiniCam.delta_time += g_unk00a95fe0;
+  MiniCam.delta_time += FRAMETIME;
   if (MiniCam.delta_time >= command_duration) {
     Minicam_AddDeltas(command_duration);
     Minicam_ResetForNextCommand();

@@ -91,7 +91,8 @@ static i32 g_unk0095f630 = 10;
 // GLOBAL: LEGOBATMAN 0x0095f634
 static i32 g_unk0095f634 = 15;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern Unk5a1770World *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab399c
@@ -148,7 +149,7 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
             yv = (f32)(g_unk00ab3960[i]->pad->raw->ry - 127.5);
             yv = yv * (1.0f / 127.5f);
           }
-          Unk5a1770Wx *wx = WORLD->f12c;
+          Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
           cam->f228 =
               (f32)((g_unk0095f630 << 16) / 360) * yv * wx->fc8 + cam->f228;
           cam->f22c =
@@ -160,7 +161,7 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
           xv = xv * (1.0f / 127.5f);
           yv = (f32)(raw->ly - 127.5);
           yv = yv * (1.0f / 127.5f);
-          Unk5a1770Wx *wx = WORLD->f12c;
+          Unk5a1770Wx *wx = ((Unk5a1770World *)WORLD)->f12c;
           cam->f228 =
               yv * (f32)((g_unk0095f630 << 16) / 360) * wx->fc8 + cam->f228;
           cam->f22c =

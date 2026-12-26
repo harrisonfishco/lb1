@@ -1422,11 +1422,12 @@ struct Unk4467c0World {
 struct Unk449f70Obj;
 extern struct Unk449f70Obj *g_unk00ab364c;
 extern i32 HIGHGAMEOBJECT;
-extern Unk4467c0World *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x004467c0
 static void GameAIUpdateArea(Unk4467c0Area *area) {
-  i32 idx = area - WORLD->sub->areas;
+  i32 idx = area - ((Unk4467c0World *)WORLD)->sub->areas;
   area->flags &= 0xf8;
   Unk4467c0Obj *o = (Unk4467c0Obj *)g_unk00ab364c;
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o++) {
@@ -5723,7 +5724,7 @@ f32 Condition_OnDynamicGrapple(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // GLOBAL: LEGOBATMAN 0x0095fc30
 extern i32 g_unk0095fc30;
 // GLOBAL: LEGOBATMAN 0x00961394
-extern i32 g_unk00961394;
+extern i32 ledge_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
 
@@ -5757,7 +5758,7 @@ void *Condition_EitherPlayerOnLedgeInit(AISYS_s *sys, char *name,
                                         AISCRIPT_s *script) {
   if (name != NULL && sys != NULL) {
     GIZMO_s *gizmo =
-        GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk00961394, name);
+        GizmoFindByName(g_unk00960894->gizmoSys2b0c, ledge_gizmotype_id, name);
     if (gizmo != NULL)
       return *(void **)gizmo;
   }
@@ -7759,11 +7760,11 @@ f32 Condition_CharacterTypeExists(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x00960048
-extern i32 g_unk00960048;
+extern i32 lever_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00960a3c
-extern i32 g_unk00960a3c;
+extern i32 buildit_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x009656d8
-extern i32 g_unk009656d8;
+extern i32 dig_gizmotype_id;
 extern i32 blowup_gizmotype_id;
 
 i32 GizForce_Complete(GIZFORCE_s *force);
@@ -7774,7 +7775,7 @@ void *Condition_LeverActiveInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
   void *lever = NULL;
   if (name != NULL) {
     GIZMO_s *gizmo =
-        GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk00960048, name);
+        GizmoFindByName(g_unk00960894->gizmoSys2b0c, lever_gizmotype_id, name);
     if (gizmo != NULL && *(void **)gizmo != NULL)
       lever = *(void **)gizmo;
   }
@@ -7824,7 +7825,8 @@ f32 Condition_ForceFinished(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // FUNCTION: LEGOBATMAN 0x0044e5a0
 void *Condition_BuildItCompleteInit(AISYS_s *sys, char *name,
                                     AISCRIPT_s *script) {
-  return GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk00960a3c, name);
+  return GizmoFindByName(g_unk00960894->gizmoSys2b0c, buildit_gizmotype_id,
+                         name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044e5d0
@@ -7840,7 +7842,7 @@ f32 Condition_BuildItComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 // FUNCTION: LEGOBATMAN 0x0044e5f0
 void *Condition_DigCompleteInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
-  return GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk009656d8, name);
+  return GizmoFindByName(g_unk00960894->gizmoSys2b0c, dig_gizmotype_id, name);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044e620
@@ -8082,7 +8084,7 @@ f32 Condition_PlayerOnElephantInWater(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern void *CurTerr;
+extern "C" void *CurTerr;
 
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);

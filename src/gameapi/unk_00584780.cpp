@@ -1061,15 +1061,15 @@ void Unk_InlineUser_2_unk_00584780(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
 }
 
-extern NUGSCN *edbits_base_scene;
+extern void *unk_00a28d00;
 
 // from saga-pc gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00585050
 i32 edpartLookupObject(char *name) {
-  if (edbits_base_scene == NULL) {
+  if (((NUGSCN *)unk_00a28d00) == NULL) {
     return -1;
   }
-  return edpartLookupObjectInScene(name, edbits_base_scene);
+  return edpartLookupObjectInScene(name, ((NUGSCN *)unk_00a28d00));
 }
 
 extern "C" void EdFileRead(void *buf, i32 len);

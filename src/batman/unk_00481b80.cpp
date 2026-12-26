@@ -74,7 +74,8 @@ struct World00481d70 {
   char pad0[0x140];
   void *scn140;
 };
-extern World00481d70 *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 struct nugscn_s;
 struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
@@ -90,7 +91,8 @@ void GizAction_SetVisibility(void *a, void *b, char **args, i32 count) {
     char *s = NuStrIStr(args[i], "name=");
     if (s != 0) {
       s += NuStrLen("name=");
-      NuSpecialFind((nugscn_s *)WORLD->scn140, (nuhspecial_s *)&special, s, 1);
+      NuSpecialFind((nugscn_s *)((World00481d70 *)WORLD)->scn140,
+                    (nuhspecial_s *)&special, s, 1);
     } else if (NuStrIStr(args[i], "FALSE") != 0) {
       visible = 0;
     }
@@ -303,8 +305,8 @@ void GizAction_ActivateGizmo(void **sys, void *b, char **args, i32 count) {
   }
 }
 
-extern i32 g_unk00960a3c;
-extern i32 g_unk009656d8;
+extern i32 buildit_gizmotype_id;
+extern i32 dig_gizmotype_id;
 extern char *g_unk00ab3960[2];
 void *ActivateCharacter(char *name, void *pos, i32 has_roty, i32 roty);
 void DeactivateCharacter(char *name);
@@ -334,14 +336,14 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
       activate = 0;
     } else if ((value = NuStrIStr(params[i], "buildit=")) != 0) {
       value += NuStrLen("buildit=");
-      void **gizmo =
-          (void **)GizmoFindByName((GIZMOSYS_s *)(*flow), g_unk00960a3c, value);
+      void **gizmo = (void **)GizmoFindByName((GIZMOSYS_s *)(*flow),
+                                              buildit_gizmotype_id, value);
       if (gizmo != 0 && *gizmo != 0)
         buildit = (char *)*gizmo;
     } else if ((value = NuStrIStr(params[i], "mechanic=")) != 0) {
       value += NuStrLen("mechanic=");
-      void **gizmo =
-          (void **)GizmoFindByName((GIZMOSYS_s *)(*flow), g_unk009656d8, value);
+      void **gizmo = (void **)GizmoFindByName((GIZMOSYS_s *)(*flow),
+                                              dig_gizmotype_id, value);
       if (gizmo != 0 && *gizmo != 0)
         mechanic = (char *)*gizmo;
     } else if ((value = NuStrIStr(params[i], "roty=")) != 0) {

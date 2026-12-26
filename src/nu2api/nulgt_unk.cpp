@@ -937,7 +937,7 @@ void Unk_007207c0(void) {}
 
 extern i32 g_unk029f4018;
 extern NUDISPLAY_LIST_VIEW *g_unk029f401c[];
-extern i32 g_unk029f4640;
+extern i32 numtl_renderplane;
 extern u8 *g_unk029f45f8;
 struct NuDisplayScene;
 void NuDisplaySceneAddPS(NuDisplayScene *scene);
@@ -991,8 +991,8 @@ void FUN_00720810(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
   *(volatile i32 *)&g_unk029f4018 += 1;
   ResetSceneBeforeFramePC((NUDISPLAY_LIST_VIEW *)scene, 1);
   for (i32 i = 0; i < scene->node_count; i++) {
-    if (g_unk029f4640 != 0)
-      scene->nodes[i].key += g_unk029f4640 << 17;
+    if (numtl_renderplane != 0)
+      scene->nodes[i].key += numtl_renderplane << 17;
     DisplayInsertSortPC((NUSORTPRI *)&scene->nodes[i]);
   }
   if (scene->f8c) {
@@ -3082,7 +3082,7 @@ struct NU_POST_BLOOM_PARAMETERS { // size 0x54
 };
 
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA CameraMtx;
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 f32 NuPow(f32 x, f32 y);
 i16 NuASin(f32 sin);
@@ -3120,7 +3120,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
   static i32 row = 0;
   // GLOBAL: LEGOBATMAN 0x02a10c50
   static i32 col = 0;
-  camera = global_camera;
+  camera = CameraMtx;
   if (first) {
     saved_fov = camera.fov;
     half_fov = saved_fov * 0.5f;

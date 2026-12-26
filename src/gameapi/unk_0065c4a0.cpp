@@ -405,7 +405,8 @@ extern i32 g_unk009665f4;
 // GLOBAL: LEGOBATMAN 0x009665f8
 extern i32 g_unk009665f8;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern char *g_unk00960894;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00961a9c
 extern i16 g_unk00961a9c;
 
@@ -430,7 +431,7 @@ void SelectOpponent(void *obj, f32 range, f32 angle, i32 a, i32 b,
                     Opp0065cc60 *out, u32 flags);
 
 #define O65_DEBRIS(type)                                                       \
-  AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(g_unk00960894 + 0x138), type,          \
+  AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138), type,        \
                    *(f32 *)(o + 0x80), *(f32 *)(o + 0x220),                    \
                    *(f32 *)(o + 0x88))
 

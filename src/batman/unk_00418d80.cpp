@@ -468,9 +468,9 @@ extern f32 g_unk00a97d70;
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern Unk4199a0Cam *GameCam;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern Unk4199a0World *WORLD;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
-extern "C" f32 FRAMETIME;
+extern f32 FRAMETIME;
 i32 GetMenuID();
 i32 qrand(void);
 extern "C" i32 TerrainPlatId(void);
@@ -562,7 +562,7 @@ void FUN_004199a0(void) {
       }
       if (Obj_CheckSurfaceHeight(p) != 0 && p->surf != 0 &&
           (p->surf->flags14 & 0x10) != 0 &&
-          (WORLD->level->flags64 & 0x10000000) != 0) {
+          (((Unk4199a0World *)WORLD)->level->flags64 & 0x10000000) != 0) {
         p->fl.grounded = 1;
       }
       if ((i32)p->fl.grounded == prev) {

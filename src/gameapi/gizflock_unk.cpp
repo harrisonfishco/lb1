@@ -1849,7 +1849,7 @@ extern i16 g_unk00961adc;
 // GLOBAL: LEGOBATMAN 0x00961a54
 extern i16 g_unk00961a54;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
-extern "C" f32 FRAMETIME;
+extern f32 FRAMETIME;
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,

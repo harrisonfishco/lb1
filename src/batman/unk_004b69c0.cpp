@@ -141,7 +141,8 @@ extern i32 NextArea_FreePlay;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x00aca894
-extern MS_LDATA *LDataList;
+struct LEVELDATA_s;
+extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern MS_LDATA *NewLData;
 static f32 MissionsAlpha;        // 0x009cb020
@@ -220,7 +221,7 @@ void MenuUpdateMissions(MENU *menu) {
     GameAudio_PlaySfx(0x43, 0, 0, 0);
     NextArea_FreePlay = 0;
     FreePlay = 0;
-    NewLData = &LDataList[MissionSys->active_mission->level];
+    NewLData = &((MS_LDATA *)LDataList)[MissionSys->active_mission->level];
   } else if (cancel != 0) {
     GameAudio_PlaySfx(0x44, 0, 0, 0);
     EndMissionsMenu();
@@ -447,14 +448,14 @@ struct WORLDINFO_s;
 void FUN_0060eff0(WORLDINFO_s *world);
 void PlaySfx(char *name, nuvec_s *position);
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab088c
 extern i32 BonusWinFlag;
 
 // FUNCTION: LEGOBATMAN 0x004b7640
 void MenuUpdateEndMission(MENU *menu) {
   if (menu->menu_time >= 5.0f) {
-    FUN_0060eff0(g_unk00960894);
+    FUN_0060eff0(WORLD);
   } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
     PlaySfx("Victory", 0);
     BonusWinFlag = 1;

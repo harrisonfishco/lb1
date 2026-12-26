@@ -19,7 +19,7 @@ void Unk_InlineUser_0069cae0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 float NuRandFloatSeeded(unsigned int *seed);
 
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA CameraMtx;
 
 struct ShaderParamTableView {
   u8 pad0[0x130];
@@ -66,7 +66,7 @@ void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
     g_unk0099dad4 = material->transform_scale * g_unk0099da20 + g_unk0099dad4;
   if (g_unk00ad4240 != material || g_unk0099dad8 != nuapi.frame_count) {
     NUMTX inverse;
-    NuMtxInvR(&inverse, &global_camera.mtx);
+    NuMtxInvR(&inverse, &CameraMtx.mtx);
     NuMtxScale(&inverse, &scale);
     inverse.m03 = inverse.m13 = inverse.m23 = 0.0f;
     u32 seed = 17;

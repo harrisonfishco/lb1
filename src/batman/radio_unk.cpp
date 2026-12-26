@@ -56,7 +56,8 @@ extern RADIO radios[8];
 // GLOBAL: LEGOBATMAN 0x009ccb00
 extern i32 radios_playing;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern RADIOWORLD *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00943b04
@@ -161,14 +162,14 @@ void PlayRadio(char *special_name, char *blowup_name, i32 play) {
     return;
   found:
     if (blowup_name != NULL) {
-      GIZMO *gizmo =
-          GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, blowup_name);
+      GIZMO *gizmo = GizmoFindByName(((RADIOWORLD *)WORLD)->gizmo_sys,
+                                     blowup_gizmotype_id, blowup_name);
       if (gizmo == NULL)
         return;
       radio->blowup = (RADIOBLOWUP *)gizmo->object;
     } else if (special_name == NULL ||
-               NuSpecialFind(WORLD->current_gscn, &radio->special, special_name,
-                             1) == 0) {
+               NuSpecialFind(((RADIOWORLD *)WORLD)->current_gscn,
+                             &radio->special, special_name, 1) == 0) {
       return;
     }
     radio->time = g_unk00943b04;

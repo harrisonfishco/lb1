@@ -106,7 +106,7 @@ struct PortalRefOut;
 struct RiaScene;
 struct WORLDINFO_s;
 void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00674dd0
 i32 SpecialSfxLoad(char *path, SpecialSfxWorld *world) {
@@ -205,7 +205,7 @@ i32 GetAnimDirection(NUINSTANIM *animation);
 extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
-#define SPECIALSFX_WORLD ((SpecialSfxWorld *)g_unk00960894)
+#define SPECIALSFX_WORLD ((SpecialSfxWorld *)WORLD)
 
 // FUNCTION: LEGOBATMAN 0x00675030
 i32 FUN_00675030(i32 special_index) {

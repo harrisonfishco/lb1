@@ -2166,7 +2166,8 @@ extern f32 g_unk009ccd0c;
 // GLOBAL: LEGOBATMAN 0x00960af4
 extern char **g_unk00960af4;
 // GLOBAL: LEGOBATMAN 0x00aca894
-extern char *g_unk00aca894;
+struct LEVELDATA_s;
+extern LEVELDATA_s *LDataList;
 extern "C" i32 CheatUnlocked(i32 cheat);
 i32 FUN_0061d770(i32 id);
 
@@ -2289,7 +2290,7 @@ void FUN_004eb900(void) {
       char *film;
       if (*(char **)(s + 0x131c) != 0 && FUN_0061d770(id) != 0) {
         i32 episode =
-            *(i8 *)(g_unk00aca894 +
+            *(i8 *)(((char *)LDataList) +
                     *(i16 *)(**(char ***)(s + 0x131c) + id * 0x48) * 0x150 +
                     0xaa);
         if (episode != -1 && (episode & 1)) {

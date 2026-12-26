@@ -3893,7 +3893,7 @@ NUMTX *NuCameraGetMtx(void);
 
 void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 
-extern NUMTX g_unk029f3d20;
+extern "C" NUMTX CameraMtx;
 
 // GLOBAL: LEGOBATMAN 0x029f3f94
 static Mtl727b60 *g_unk029f3f94 = 0;
@@ -4463,7 +4463,7 @@ extern Unk0072ffc0Occlusion g_unk009a7330;
 // from saga-pc nu2api/nu3d_includes.cpp (NuCameraSetEx)
 // FUNCTION: LEGOBATMAN 0x0072ffc0
 void FUN_0072ffc0(Unk0072fd90Cam *camera, i32 fast) {
-  Unk0072fd90Cam *global_camera = (Unk0072fd90Cam *)&g_unk029f3d20;
+  Unk0072fd90Cam *global_camera = (Unk0072fd90Cam *)&CameraMtx;
   *global_camera = *camera;
   ((void (*)(i32))Unk_006edfe0)(
       NuAtan2D(-global_camera->mtx.m20, -global_camera->mtx.m22));
@@ -4563,7 +4563,7 @@ void NuMtxCalcFaceY(NUMTX *m, NUVEC *v) {
   NUVEC forward;
   NUVEC camera_position;
 
-  NuMtxGetTranslation(&g_unk029f3d20, &camera_position);
+  NuMtxGetTranslation(&CameraMtx, &camera_position);
   NuVecSub(&forward, &camera_position, v);
   NuVecCross(&right, &world_up, &forward);
   NuVecNorm(&right, &right);
@@ -4600,7 +4600,7 @@ void NuMtxCalcFaceOn(NUMTX *m, NUVEC *v) {
   NUVEC camera_position;
   f32 projection;
 
-  NuMtxGetTranslation(&g_unk029f3d20, &camera_position);
+  NuMtxGetTranslation(&CameraMtx, &camera_position);
   NuVecSub(&forward, &camera_position, v);
   NuVecNorm(&forward, &forward);
 

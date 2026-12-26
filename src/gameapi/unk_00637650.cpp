@@ -104,7 +104,8 @@ struct TagWorld00637c00 {
 // GLOBAL: LEGOBATMAN 0x00acde98
 extern TagEntry00637c00 g_unk00acde98[8];
 extern i32 g_unk00ace068;
-extern TagWorld00637c00 *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 
 i32 Collection_Got(i32 id);
 struct Unk637a70Info {
@@ -262,8 +263,9 @@ void ClearTakeOverObjectSys(void) {
 void RegisterTakeOverObject(GameObject_s *obj_) {
   char *obj = (char *)obj_;
   if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) & 0x80) &&
-      (*(u32 *)(obj + 0x1f8) & 0x4000) && !(WORLD->p12c->f64 & 0x100000)) {
-    i32 v = WORLD->p12c->b_d8;
+      (*(u32 *)(obj + 0x1f8) & 0x4000) &&
+      !(((TagWorld00637c00 *)WORLD)->p12c->f64 & 0x100000)) {
+    i32 v = ((TagWorld00637c00 *)WORLD)->p12c->b_d8;
     if (g_unk00ace068 < 8 && (*(u32 *)(obj + 0x1f8) & 0x400)) {
       i32 i;
       for (i = 0; i < g_unk00ace068; i++) {
@@ -320,7 +322,7 @@ void FUN_00637cf0(void) {
   if (netclient != 0) {
     return;
   }
-  level = WORLD->p12c->b_d8;
+  level = ((TagWorld00637c00 *)WORLD)->p12c->b_d8;
   for (index = 0; index < g_unk00ace068; ++index) {
     object = takeoverobjects[index].object;
     if (object == NULL) {
@@ -376,7 +378,7 @@ void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle,
 void FUN_00637e50(i32 restore_progress) {
   if (netclient != 0)
     return;
-  i32 level = WORLD->p12c->b_d8;
+  i32 level = ((TagWorld00637c00 *)WORLD)->p12c->b_d8;
   TakeOver00637e50 *takeover = (TakeOver00637e50 *)g_unk00acde98;
   for (i32 i = 0; i < g_unk00ace068; ++i) {
     if (restore_progress != 0 || takeover[i].current_level != level)

@@ -287,7 +287,8 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 GetSfxId(const char *name);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 // GLOBAL: LEGOBATMAN 0x00960894
-extern DrawBeamWorld *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00851400
@@ -381,18 +382,20 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
     }
     NuMtxSetRotationX((numtx_s *)&m, ang + 0x4000);
     NuMtxRotateY((numtx_s *)&m, obj->f246);
-    AddVariableShotDebrisEffectTimed5(WORLD->p138->p8->e870, from, &v, &v, 0x40,
-                                      FRAMETIME, (numtx_s *)&m, 0, 20000, 0);
-    AddVariableShotDebrisEffectTimed5(WORLD->p138->p8->e870, from, &v, &v, 0x40,
-                                      FRAMETIME, (numtx_s *)&m, 0, 20000, 0);
-    AddVariableShotDebrisEffectTimed1(WORLD->p138->p8->e5dc, target, 0x12,
-                                      FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed5(((DrawBeamWorld *)WORLD)->p138->p8->e870,
+                                      from, &v, &v, 0x40, FRAMETIME,
+                                      (numtx_s *)&m, 0, 20000, 0);
+    AddVariableShotDebrisEffectTimed5(((DrawBeamWorld *)WORLD)->p138->p8->e870,
+                                      from, &v, &v, 0x40, FRAMETIME,
+                                      (numtx_s *)&m, 0, 20000, 0);
+    AddVariableShotDebrisEffectTimed1(((DrawBeamWorld *)WORLD)->p138->p8->e5dc,
+                                      target, 0x12, FRAMETIME, 0, 0, 0);
     if (ParticlesPerSecond(g_unk00851400, FRAMETIME) != 0) {
       PlaySfxById(GetSfxId("FreezeGun_Shoot"), target);
     }
   } else if (kind == g_unk009ce74a) {
-    AddVariableShotDebrisEffectTimed5(WORLD->p138->p8->e348, from, &v, 0, 5,
-                                      FRAMETIME, 0, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed5(((DrawBeamWorld *)WORLD)->p138->p8->e348,
+                                      from, &v, 0, 5, FRAMETIME, 0, 0, 0, 0);
     if (ParticlesPerSecond(g_unk00851400, FRAMETIME) != 0) {
       PlaySfxById(GetSfxId("Jump"), target);
     }

@@ -632,7 +632,7 @@ extern TextCrawlArea *ADataList;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern TextCrawlEpisode *EDataList;
 // GLOBAL: LEGOBATMAN 0x00ad1178
-extern i32 g_unk00ad1178;
+extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x0093f57c
 extern i32 Arcade_TextCrawlID;
 // GLOBAL: LEGOBATMAN 0x0093f580
@@ -708,7 +708,7 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
       }
       body_text_id = mission->text_id;
       paragraph_count = 3;
-    } else if (g_unk00ad1178 != 0) {
+    } else if (Arcade != 0) {
       if (area != NULL && area->name_id != -1) {
         lines[3] = TTab[area->name_id];
       }

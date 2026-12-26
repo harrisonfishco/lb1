@@ -48,7 +48,8 @@ struct Unk00501a40World {
   void *gizmoSys;
 };
 struct GameObject_s;
-extern Unk00501a40World *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 extern Unk00501a40Gizmo *g_unk009ca180[];
 extern GameObject_s *g_unk009c9fd0[];
 struct GIZMOSYS_s;
@@ -82,13 +83,15 @@ void Cathedral_A_Reset(WORLDINFO_s *world) {
                 "parallax", 0);
   NuSpecialSetVisibility(g_unk009ca300, 0);
   g_unk009ca180[0] = (Unk00501a40Gizmo *)GizmoFindByName(
-      (GIZMOSYS_s *)WORLD->gizmoSys, blowup_gizmotype_id, "Police_van31");
+      (GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys, blowup_gizmotype_id,
+      "Police_van31");
   g_unk009ca180[1] = (Unk00501a40Gizmo *)GizmoFindByName(
-      (GIZMOSYS_s *)WORLD->gizmoSys, blowup_gizmotype_id, "Police_van32");
+      (GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys, blowup_gizmotype_id,
+      "Police_van32");
   for (i32 i = 0; i < 2; i++) {
     if (g_unk009ca180[i] != 0) {
-      GizmoActivate((GIZMOSYS_s *)WORLD->gizmoSys, (GIZMO_s *)g_unk009ca180[i],
-                    0, 1);
+      GizmoActivate((GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
+                    (GIZMO_s *)g_unk009ca180[i], 0, 1);
     }
   }
   g_unk009c9fd0[0] =
@@ -104,8 +107,8 @@ void Unk00501a40(Unk00501a40Obj *obj, i32 unused) {
     return;
   for (i32 i = 0; i < 2; i++) {
     if (g_unk009ca180[i] != 0 && g_unk009ca180[i]->first == v) {
-      GizmoActivate((GIZMOSYS_s *)WORLD->gizmoSys, (GIZMO_s *)g_unk009ca180[i],
-                    1, 1);
+      GizmoActivate((GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
+                    (GIZMO_s *)g_unk009ca180[i], 1, 1);
       GizmoBlowupBlowup(g_unk009ca180[i]->first, 1, -1, 1, 0, 1);
       if (g_unk009c9fd0[i] != 0) {
         FUN_0043de90((GameObject_s *)g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0,
@@ -251,7 +254,7 @@ static f32 g_unk009454cc = 0.1f;
 // GLOBAL: LEGOBATMAN 0x009454d0
 static f32 g_unk009454d0 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 g_unk00a95fe0;
+extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern void *g_unk0095f624;
 // GLOBAL: LEGOBATMAN 0x0095f72c
@@ -305,8 +308,8 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
     *(u32 *)(cb + 0x1414) |= 0x100;
     *(u32 *)(cb + 0x1fc) |= 0x20;
   }
-  s->t70 = s->t70 + g_unk00a95fe0;
-  t = s->t74 + g_unk00a95fe0;
+  s->t70 = s->t70 + FRAMETIME;
+  t = s->t74 + FRAMETIME;
   s->t74 = t;
   switch (s->state) {
   case 0:
@@ -459,10 +462,10 @@ i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
   }
   nuvec_s *pv = (g_unk00ab3984 != 0 && s->flip != 0) ? &g_unk00ab3984->v19c
                                                      : &g_unk00ab3980->v19c;
-  t = g_unk009453dc * g_unk00a95fe0;
+  t = g_unk009453dc * FRAMETIME;
   s->pos78.x = SeekLinearF(s->pos78.x, pv->x, t);
   s->pos78.y = pv->y;
-  t = g_unk009453dc * g_unk00a95fe0;
+  t = g_unk009453dc * FRAMETIME;
   s->pos78.z = SeekLinearF(s->pos78.z, pv->z, t);
   AIAntinodeCreateSingleFrame(&s->pos78, 0.5f);
   *(nuvec_s *)(cb + 0x1b4) = c->pos5c;

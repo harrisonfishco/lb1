@@ -2279,7 +2279,8 @@ extern u8 g_unk00ad195b;
 // GLOBAL: LEGOBATMAN 0x00ad19d2
 extern i16 g_unk00ad19d2;
 // GLOBAL: LEGOBATMAN 0x00aca894
-extern StatusLevel64 *g_unk00aca894;
+struct LEVELDATA_s;
+extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *g_unk00acd7f8;
 // GLOBAL: LEGOBATMAN 0x009638a0
@@ -2348,13 +2349,15 @@ void FUN_00650410(i32 choice) {
     }
     if (g_unk00ad195b != 0) {
       InitMission(g_unk00acd7f8, g_unk00acd7f8->active->index);
-      g_unk00aca89c_level = &g_unk00aca894[g_unk00acd7f8->active->level];
+      g_unk00aca89c_level =
+          &((StatusLevel64 *)LDataList)[g_unk00acd7f8->active->level];
     }
   } else if (choice == 0 && next != -1) {
     if ((g_unk00ad1964 & 0x40) == 0) {
       g_unk00acb6e0 = g_unk00aca89c_level;
     }
-    g_unk00aca89c_level = &g_unk00aca894[g_unk00aca554[next].level];
+    g_unk00aca89c_level =
+        &((StatusLevel64 *)LDataList)[g_unk00aca554[next].level];
     if ((g_unk00aca554[next].flags & 2) != 0) {
       g_unk00a97d5c = 1;
     } else {

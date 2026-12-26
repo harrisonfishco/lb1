@@ -770,8 +770,8 @@ Part8380 *FUN_005f7d90(void *owner, nuvec_s *position, f32 radius, u32 flags,
 extern nuvec_s g_unk0095fd20;
 // GLOBAL: LEGOBATMAN 0x009623a0
 static i32 g_unk009623a0 = 30;
-extern u16 temp_zrot;
-extern u16 temp_xrot;
+extern i16 temp_zrot;
+extern i16 temp_xrot;
 extern f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
@@ -1986,14 +1986,14 @@ struct AreaWorld5fc4d0 {
   char pad124[8];
   AreaWorldInner5fc4d0 *p12c;
 };
-extern AreaWorld5fc4d0 *WORLD;
+extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x005fc4d0
 static void FUN_005fc4d0(AreaPosView5fc4d0 *v, i32 flag) {
   i32 id;
   v->fdc = 1;
   v->s12 = 0xb;
-  id = WORLD->p12c->bab;
+  id = ((AreaWorld5fc4d0 *)WORLD)->p12c->bab;
   if (flag != 0 && g_AreaIdList_aca5a8 != 0) {
     v->s10 = (i16)(g_AreaIdCount_aca5ac - 1);
     if (id != -1) {
@@ -2016,7 +2016,7 @@ found: {
   i32 n = a->level_count;
   i32 i;
   for (i = 0; i < n; i++) {
-    if (ADataList[id].levels[i] == WORLD->f120) {
+    if (ADataList[id].levels[i] == ((AreaWorld5fc4d0 *)WORLD)->f120) {
       v->sa = v->se + i;
       return;
     }
@@ -2132,27 +2132,27 @@ extern i32 g_unk00ad6974;
 // GLOBAL: LEGOBATMAN 0x00ad7314
 extern f32 g_unk00ad7314;
 // GLOBAL: LEGOBATMAN 0x00ad7351
-extern u8 g_unk00ad7351;
+extern u8 MENUENTRYR;
 // GLOBAL: LEGOBATMAN 0x00ad7355
-extern u8 g_unk00ad7355;
+extern u8 MENUFLASH0R;
 // GLOBAL: LEGOBATMAN 0x00ad7356
-extern u8 g_unk00ad7356;
+extern u8 MENUFLASH1G;
 // GLOBAL: LEGOBATMAN 0x0099e3c4
 extern f32 g_unk0099e3c4;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 g_unk0099e3cc;
 // GLOBAL: LEGOBATMAN 0x0099e3d2
-extern u8 g_unk0099e3d2;
+extern u8 MENUENTRYG;
 // GLOBAL: LEGOBATMAN 0x0099e3d3
-extern u8 g_unk0099e3d3;
+extern u8 MENUENTRYB;
 // GLOBAL: LEGOBATMAN 0x0099e3d7
-extern u8 g_unk0099e3d7;
+extern u8 MENUFLASH0G;
 // GLOBAL: LEGOBATMAN 0x0099e3d8
-extern u8 g_unk0099e3d8;
+extern u8 MENUFLASH0B;
 // GLOBAL: LEGOBATMAN 0x0099e3d9
-extern u8 g_unk0099e3d9;
+extern u8 MENUFLASH1R;
 // GLOBAL: LEGOBATMAN 0x0099e3da
-extern u8 g_unk0099e3da;
+extern u8 MENUFLASH1B;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 // FUNCTION: LEGOBATMAN 0x005fc730
@@ -2213,26 +2213,26 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
       if (menu->selected_column - (i32)menu->first_column == col &&
           menu->selected_row - (i32)menu->first_row == row) {
         if (g_unk00ad6974 != 0) {
-          red = g_unk00ad7355;
-          green = g_unk0099e3d7;
-          blue = g_unk0099e3d8;
+          red = MENUFLASH0R;
+          green = MENUFLASH0G;
+          blue = MENUFLASH0B;
         } else {
-          red = g_unk0099e3d9;
-          green = g_unk00ad7356;
-          blue = g_unk0099e3da;
+          red = MENUFLASH1R;
+          green = MENUFLASH1G;
+          blue = MENUFLASH1B;
         }
         if (g_unk00ad7314 > 0.0f) {
-          red = (i32)(g_unk00ad7355 * (f64)g_unk00ad7314 +
-                      g_unk0099e3d9 * (1.0 - g_unk00ad7314));
-          green = (i32)(g_unk0099e3d7 * (f64)g_unk00ad7314 +
-                        g_unk00ad7356 * (1.0 - g_unk00ad7314));
-          blue = (i32)(g_unk0099e3d8 * (f64)g_unk00ad7314 +
-                       g_unk0099e3da * (1.0 - g_unk00ad7314));
+          red = (i32)(MENUFLASH0R * (f64)g_unk00ad7314 +
+                      MENUFLASH1R * (1.0 - g_unk00ad7314));
+          green = (i32)(MENUFLASH0G * (f64)g_unk00ad7314 +
+                        MENUFLASH1G * (1.0 - g_unk00ad7314));
+          blue = (i32)(MENUFLASH0B * (f64)g_unk00ad7314 +
+                       MENUFLASH1B * (1.0 - g_unk00ad7314));
         }
       } else {
-        red = g_unk00ad7351;
-        green = g_unk0099e3d2;
-        blue = g_unk0099e3d3;
+        red = MENUENTRYR;
+        green = MENUENTRYG;
+        blue = MENUENTRYB;
       }
       NuStrCpy(text, (char *)LDataList + area->levels[row] * 0x150 + 0x40);
       Text3DEx(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, red, green,
