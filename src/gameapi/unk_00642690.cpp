@@ -526,7 +526,8 @@ extern i32 g_unk00ab3648;
 extern char *g_unk00ab364c;
 void QuatInterpolateRotationMatrix(numtx_s *result, numtx_s *first,
                                    numtx_s *second, f32 t);
-void NewRumble(void *pad, f32 strength, i32 a);
+struct nupad_s;
+void NewRumble(nupad_s *pad, f32 strength, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00643720
 i32 SuperCarry_BlowUp(i32 key, i32 arg) {
@@ -610,7 +611,7 @@ i32 SuperCarry_BlowUp(i32 key, i32 arg) {
     FUN_00642b70(b);
     *(u32 *)(b + 0x130c) |= 0x2000000;
     *(u8 *)(b + 0x9db) = 0xff;
-    NewRumble(**(void ***)(b + 0x112c), 0.6f, 0);
+    NewRumble((nupad_s *)(**(void ***)(b + 0x112c)), 0.6f, 0);
     GizmoBlowUp_AddEffects((char *)&A.w[12], *(char **)(b + 0x9bc), 0, arg, 0);
     return 1;
   }

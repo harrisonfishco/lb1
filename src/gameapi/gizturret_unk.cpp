@@ -1596,7 +1596,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
                 i32 random_types, i32 panel);
 void Hint_SetComplete(i32 id);
-void NewBuzz(void *pad, f32 duration, i32 a);
+void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 extern nuvec_s g_unk0095fd20;
 extern i32 g_unk00960d98;
 extern Unk661d60Player *Player[];
@@ -1666,7 +1666,7 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
       Hint_SetComplete(g_unk00960d98);
     }
   } else if (player != -1 && (Player[player]->flags & 0x80) != 0) {
-    NewBuzz(Player[player]->pad->bound_pad, 0.1f, 0);
+    NewBuzz((nupad_s *)Player[player]->pad->bound_pad, 0.1f, 0);
   }
   return 1;
 }

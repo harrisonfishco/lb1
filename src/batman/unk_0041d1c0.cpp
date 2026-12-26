@@ -538,7 +538,7 @@ void FUN_0041e3e0() {
 }
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-void NewBuzzFrames(void *pad, i32 frames, i32 unused);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 void Hint_SetComplete(i32 id);
 extern f32 FRAMETIME;
 extern i32 g_unk00960e48;
@@ -1787,7 +1787,7 @@ static __declspec(noinline) void FUN_00420680(char *obj) {
 // FUNCTION: LEGOBATMAN 0x00420700
 static __declspec(noinline) void FUN_00420700(char *obj) {
   if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
-    NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
+    NewBuzzFrames((nupad_s *)(**(void ***)(obj + 0x112c)), 1, 0);
   }
   if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) & 0x1000) {
     Hint_SetComplete(g_unk00960e48);

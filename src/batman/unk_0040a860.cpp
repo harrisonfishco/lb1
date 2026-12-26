@@ -952,14 +952,14 @@ static void FUN_0040c990(Unk0040c990Obj *obj) {
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
-void NewBuzzFrames(void *pad, i32 frames, i32 c);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 c);
 void Hint_SetComplete(i32 id);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 ObjLandReady(char *obj);
 u64 Cheats_CheckFlags(u64 flags);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void Shard_Collect(void *shard, void *obj);
-void NewRumble(void *pad, f32 strength, i32 frames);
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
 void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      nuvec_s *target_position, f32 target_scale, u8 red,
@@ -1065,7 +1065,7 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
             obj->attracto->collected_count++;
             obj->f998 = 0.2f;
             obj->attracto->timer = 0.1f;
-            NewBuzzFrames(obj->pad->pad, 1, 0);
+            NewBuzzFrames((nupad_s *)obj->pad->pad, 1, 0);
             if (obj->attracto->collected_count == obj->attracto->capacity) {
               obj->attracto->filled = 1;
               obj->attracto->timer = 0.0f;
@@ -1128,8 +1128,8 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
             Shard_Collect(shard, obj);
           } else {
             shard->f3c_5 = 1;
-            NewRumble(obj->pad->pad, qrand() * 1.5259021893143654e-05 * 0.25,
-                      0);
+            NewRumble((nupad_s *)obj->pad->pad,
+                      qrand() * 1.5259021893143654e-05 * 0.25, 0);
           }
         }
       }

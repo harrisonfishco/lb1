@@ -509,7 +509,7 @@ extern u32 g_unk009cca68;
 extern i32 g_unk009c5a04, g_unk009c5a00, g_unk00960b0c;
 extern char g_unk00936f10[];
 void NewBuzz(void *pad, f32 duration, i32 mode);
-void NewBuzzFrames(void *pad, i32 frames, i32 flags);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void PlaySfx(char *name, nuvec_s *position);
 i32 CoinsGoToMainTotal(void);
@@ -555,7 +555,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
   case 3:
     if (object != 0) {
       if (world->area != 0 && (world->area->flags & 0x104) == 4) {
-        NewBuzzFrames(**(void ***)((char *)object + 0x112c), 1, 0);
+        NewBuzzFrames((nupad_s *)(**(void ***)((char *)object + 0x112c)), 1, 0);
       } else {
         NewBuzz(**(void ***)((char *)object + 0x112c), 0.1f, 0);
       }

@@ -3060,7 +3060,8 @@ void DeflectPart(PART_s *part, Deflector00435ea0 *object, f32 speed,
 extern char *g_unk00ab3960;
 extern char *g_unk00ab3964;
 extern const f32 g_unk00851af4;
-void NewBuzz(void *pad, f32 duration, i32 a);
+struct nupad_s;
+void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 void NewRumble(struct nupad_s *pad, f32 strength, i32 a);
 
 struct GameCharacter00436170 {
@@ -3377,13 +3378,15 @@ void Game_KillPart(char *obj, i32 mode) {
     if (flags != 0xff) {
       if (flags & 1) {
         if (g_unk00ab3960 != 0) {
-          NewBuzz(**(void ***)(g_unk00ab3960 + 0x112c), g_unk00851af4, 0);
+          NewBuzz((nupad_s *)(**(void ***)(g_unk00ab3960 + 0x112c)),
+                  g_unk00851af4, 0);
           NewRumble(**(void ***)(g_unk00ab3960 + 0x112c), g_unk00850fa4, 0);
         }
       }
       if (obj[0x216] & 2) {
         if (g_unk00ab3964 != 0) {
-          NewBuzz(**(void ***)(g_unk00ab3964 + 0x112c), g_unk00851af4, 0);
+          NewBuzz((nupad_s *)(**(void ***)(g_unk00ab3964 + 0x112c)),
+                  g_unk00851af4, 0);
           NewRumble(**(void ***)(g_unk00ab3964 + 0x112c), g_unk00850fa4, 0);
         }
       }

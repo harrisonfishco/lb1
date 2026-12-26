@@ -153,8 +153,8 @@ i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
 void GizmoBlowUp_AddEffects(void *a, void *b, i32 c, i32 d, i32 e);
 i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
-void NewRumble(void *pad, f32 strength, i32 frames);
-void NewBuzz(void *pad, f32 duration, i32 frames);
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00664e00
@@ -184,8 +184,8 @@ void FUN_00664e00(char *o) {
         if (dist <
             *(f32 *)((char *)*p + 0x1dc) + *(f32 *)(o + 0xe0) + g_unk008510a8) {
           ObjHitObj((GameObject_s *)pl, *p, 2, 0, 0, 1);
-          NewRumble(**(void ***)(pl + 0x112c), g_unk008510a4, 0);
-          NewBuzz(**(void ***)(pl + 0x112c), g_unk008514cc, 0);
+          NewRumble((nupad_s *)(**(void ***)(pl + 0x112c)), g_unk008510a4, 0);
+          NewBuzz((nupad_s *)(**(void ***)(pl + 0x112c)), g_unk008514cc, 0);
         }
       }
       p++;

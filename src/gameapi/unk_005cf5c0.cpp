@@ -33,7 +33,8 @@ extern i16 g_unk009618d0;
 extern i32 g_unk00ac7454;
 extern f32 g_unk00965608;
 i32 FUN_0063a750(char *obj, i32 a, f32 b, f32 c);
-void NewBuzzFrames(void *pad, i32 frames, i32 c);
+struct nupad_s;
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 c);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
@@ -44,10 +45,10 @@ static void Unk005cf690(char *obj) {
     i32 sfx;
     g_unk00ac7454 = 1;
     if (FUN_0063a750(obj, *(i32 *)(obj + 0x9a8), 1.0f, 1.0f)) {
-      NewBuzzFrames(**(void ***)(obj + 0x112c), 2, 0);
+      NewBuzzFrames((nupad_s *)(**(void ***)(obj + 0x112c)), 2, 0);
       sfx = 0x70;
     } else {
-      NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
+      NewBuzzFrames((nupad_s *)(**(void ***)(obj + 0x112c)), 1, 0);
       sfx = 0x71;
     }
     GameAudio_PlaySfx(sfx, (nuvec_s *)(obj + 0x80),
@@ -1046,7 +1047,7 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
   } else {
     PlayJumpSfx(obj, 3);
   }
-  NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
+  NewBuzzFrames((nupad_s *)(**(void ***)(obj + 0x112c)), 1, 0);
   i32 anim = *(i16 *)(obj + 0x9d0);
   if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + anim * 4) != 0) {
     *(f32 *)(obj + 0x988) = AnimSpeedZ(*(void **)(obj + 0x50), anim);

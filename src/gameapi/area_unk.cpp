@@ -243,7 +243,7 @@ struct Unk5f6eb0Obj {
   char pad0c[0x24 - 0xc];
   u32 flags;
 };
-void NewBuzz(void *pad, f32 duration, i32 frames);
+void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_HitJudder(void);
 
@@ -253,7 +253,7 @@ static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
     NewRumbleAllPlayers(0.5f, 0.1f, 0, 0);
     GameCam_HitJudder();
   } else if (o->inner != 0) {
-    NewBuzz(o->inner->player->pad, 0.1f, 0);
+    NewBuzz((nupad_s *)o->inner->player->pad, 0.1f, 0);
   }
 }
 

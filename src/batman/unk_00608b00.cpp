@@ -678,7 +678,7 @@ struct Unk609cc0Pl {
   Unk609cc0Pad *p112c;
 };
 f32 NuFmod(f32 a, f32 b);
-void NewRumble(void *pad, f32 strength, i32 frames);
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 // GLOBAL: LEGOBATMAN 0x00a96020
 extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00963058
@@ -720,8 +720,9 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
         (PushblocksFabs(delta.x) > 0.001f ||
          PushblocksFabs(delta.z) > 0.001f) &&
         NuFmod(g_unk00a96020, g_unk00963058) < g_unk00963054) {
-      NewRumble(((Unk609cc0Pl *)block->pushing_object)->p112c->pad0,
-                (f32)((f64)qrand() * 0.000015259021893143654 * (f64)0.05f), 0);
+      NewRumble(
+          (nupad_s *)(((Unk609cc0Pl *)block->pushing_object)->p112c->pad0),
+          (f32)((f64)qrand() * 0.000015259021893143654 * (f64)0.05f), 0);
     }
   }
   if ((block->flags & 8u) != 0) {
@@ -869,7 +870,7 @@ struct Unk60a3a0 {
   u8 bits;
 };
 void GameCam_HitRoll(void);
-void NewBuzz(void *pad, f32 duration, i32 frames);
+void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 
 // FUNCTION: LEGOBATMAN 0x0060a3a0
 void FUN_0060a3a0(Unk60a3a0 *o, i32 bit) {
@@ -880,7 +881,7 @@ void FUN_0060a3a0(Unk60a3a0 *o, i32 bit) {
   }
   if (o->player != NULL) {
     GameCam_HitRoll();
-    NewBuzz(o->player->p112c->pad0, 0.1f, 0);
+    NewBuzz((nupad_s *)o->player->p112c->pad0, 0.1f, 0);
   }
 }
 

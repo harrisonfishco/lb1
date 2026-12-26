@@ -806,7 +806,7 @@ extern i32 obstacle_gizmotype_id;
 extern f32 FRAMETIME;
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-void NewBuzzFrames(void *pad, i32 frames, i32);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
 // FUNCTION: LEGOBATMAN 0x005a7970
 i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
@@ -829,7 +829,7 @@ i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
         bits &= 0x7fffffff;
         a = *(f32 *)&bits;
         if (ParticlesPerSecond(a * 2.5, FRAMETIME) > 0) {
-          NewBuzzFrames(*obj->pad, 1, 0);
+          NewBuzzFrames((nupad_s *)(*obj->pad), 1, 0);
         } else {
           *out = 0.0f;
         }

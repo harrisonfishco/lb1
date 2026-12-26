@@ -862,7 +862,7 @@ struct Unk5e1230Obj {
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 f32 AnimListFrame(void *model, i32 anim, i32 frame);
 void ResetAnimPacket(void *packet, i32 animation);
-void NewBuzzFrames(i32 *pad, i32 frames, i32 unused);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 void PlayGruntSfx(GameObject_s *obj);
 
 // GLOBAL: LEGOBATMAN 0x009618f4
@@ -928,7 +928,7 @@ done:
   Ledge_SetPlayerAttach((Unk5e0870Obj *)obj, pos, (u16)(angle + 0x8000));
   *(u16 *)((char *)obj + 0x246) = obj->f5a;
   obj->f58 = obj->f5a;
-  NewBuzzFrames(obj->pad112c->pad, 2, 0);
+  NewBuzzFrames((nupad_s *)obj->pad112c->pad, 2, 0);
   PlayGruntSfx((GameObject_s *)obj);
   return 0;
 }
