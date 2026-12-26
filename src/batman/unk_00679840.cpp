@@ -42,7 +42,7 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void Unk00678b90(char *name); // empty in the release build
+void Unk_00678b90(char *name); // empty in the release build
 
 struct WORLDINFO_s;
 struct nugscn_s;
@@ -738,7 +738,7 @@ WorldMapLocation &WorldMapLocation::operator=(const WorldMapLocation &o) {
 void WorldMapBase::LoadSettings(char *name) {
   NUFPAR *fp = NuFParCreate(name);
   if (fp == 0) {
-    Unk00678b90(name);
+    Unk_00678b90(name);
     g_unk009c5870 = 1;
     return;
   }

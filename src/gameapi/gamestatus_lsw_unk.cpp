@@ -363,7 +363,7 @@ struct StatusPacket64 {
   StatusStage64 *next;
 };
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
-void FUN_00401c71(void);
+void FUN_00434630(void);
 // GLOBAL: LEGOBATMAN 0x00ad1884
 extern i32 g_unk00ad1884;
 
@@ -414,7 +414,7 @@ void NextStatusStage(StatusPacket64 *packet) {
     ResetRumble((RUMBLE_PACKET_RESOURCE *)packet->rumble1);
   }
   if (packet->stage != 0 && packet->stage->type == 11) {
-    FUN_00401c71();
+    FUN_00434630();
   }
 }
 
@@ -1506,7 +1506,7 @@ extern i16 g_unk00ad1260[];
 extern Unk0064f380Entry *g_unk00ad0bd8;
 extern u16 g_unk00ad0bde;
 extern u32 g_unk00ab08d0;
-i32 Unk_00401b68(void *a);
+i32 EpisodeObjMatchesFirst(void *a);
 struct CollectEntry_s;
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 void AddToCompletionPoints(u32 points);
@@ -1602,8 +1602,8 @@ void *AddGameMsg(StatusMessage64 *message);
 extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
 void FUN_0063e140(f32 intensity);
 void FUN_0064eea0(void *message);
-void Unk_00636060(void);
-void Unk_004020b3(void);
+void GameMsg_DrawAdjustNewPos_CoinToTotal(void);
+void EndScoreMessage(void);
 
 // FUNCTION: LEGOBATMAN 0x0064eea0
 void FUN_0064eea0(void *message) {
@@ -1673,8 +1673,8 @@ void FUN_0064ef10(i32 count, i32 id) {
       if (!(delay > 0.0f)) {
         message.end_fn = 0;
       }
-      message.update_fn = Unk_004020b3;
-      message.draw_fn = Unk_00636060;
+      message.update_fn = EndScoreMessage;
+      message.draw_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
       AddGameMsg(&message);
       if (delay == 0.0f) {
         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
@@ -1705,7 +1705,7 @@ int FUN_0064f380(u8 *p) {
       }
       if (k == n) {
         if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 1) == 0 ||
-            Unk_00401b68(p) != 0) {
+            EpisodeObjMatchesFirst(p) != 0) {
           i32 idx = InCollectList_Index(id, (CollectEntry_s *)g_unk00ad0bd8,
                                         g_unk00ad0bde);
           if (idx != -1) {
@@ -2317,7 +2317,7 @@ void NeedScreenGrab(i32 needed);
 void FUN_005a57d0(void);
 void InitChallenge(i32 area);
 void InitMission(MISSIONSYS *system, i32 index);
-void FUN_00535b70(void);
+void Unk_00535b70(void);
 extern u32 g_unk00ad18b0, g_unk00ad1964;
 
 // FUNCTION: LEGOBATMAN 0x00650410
@@ -2380,7 +2380,7 @@ void FUN_00650410(i32 choice) {
     g_unk00ab0840 = g_unk00ab0878;
     g_unk00ab0844 = g_unk00ab087c;
   }
-  FUN_00535b70();
+  Unk_00535b70();
 }
 
 // FUNCTION: LEGOBATMAN 0x006506b0

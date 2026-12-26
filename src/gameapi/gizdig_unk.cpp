@@ -233,13 +233,14 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
-void Unk00604f10(void *parts, i32 visible);
-void Unk00604b40(GAMEANIMSET_s *parts);
-void Unk00603cf0(GAMEANIMSET_s *parts);
-void *Unk00603df0(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
-void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
-                  struct GAMEANIMSYS_s *anim_sys);
-i16 Unk005de820(void *world, i32 id);
+void GameAnimSet_SetVisibility(void *parts, i32 visible);
+void GameAnimSet_JumpToStart(GAMEANIMSET_s *parts);
+void GameAnimSet_EvaluateState(GAMEANIMSET_s *parts);
+void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a,
+                                   i32 count);
+void *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, void *pool,
+                         struct GAMEANIMSYS_s *anim_sys);
+i16 GizmoBlowupGetTypeFromNameTableId(void *world, i32 id);
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -374,7 +375,7 @@ void GizDigs_PostLoad(void *world, void *sys_ptr) {
   GIZDIG_s *dig = sys->digs;
   for (i32 i = 0; i < sys->count; i++, dig++) {
     if (dig->flags & 0x800) {
-      dig->s7c = Unk005de820(world, dig->s7c);
+      dig->s7c = GizmoBlowupGetTypeFromNameTableId(world, dig->s7c);
       dig->flags &= ~0x800;
     }
   }
@@ -403,11 +404,12 @@ void *GizDigs_ReserveBufferSpace(void *world_ptr) {
                                           sys->max * sizeof(GIZDIG_s));
   sys->p8 = GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * 4);
   sys->p4 = GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * 4);
-  sys->pool = Unk00603df0(&world->buf104, &world->bufEnd108, 0xcc,
-                          world->current_level->maxdig_objects);
+  sys->pool =
+      GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108, 0xcc,
+                                   world->current_level->maxdig_objects);
   sys->p18 = GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x200);
   for (i32 i = 0; i < 128; i++)
-    sys->digs[i].anim_set = (GAMEANIMSET_s *)Unk00603bc0(
+    sys->digs[i].anim_set = (GAMEANIMSET_s *)GameAnimSet_Create(
         &world->buf104, &world->bufEnd108, sys->pool, world->game_anim_sys);
   world->giz_dig_sys = sys;
   return sys;
@@ -419,7 +421,7 @@ void GizmoDig_Activate(GIZMO *gizmo, i32 active) {
     return;
   GIZDIG_s *dig = (GIZDIG_s *)gizmo->object;
   if (active && !dig->active)
-    Unk00604b40(dig->anim_set);
+    GameAnimSet_JumpToStart(dig->anim_set);
   dig->active = active != 0;
   if (active) {
     dig->flags &= ~0x200a0;
@@ -428,14 +430,14 @@ void GizmoDig_Activate(GIZMO *gizmo, i32 active) {
     if (dig->flags58 & 8)
       dig->flags &= ~0x400;
     dig->flags &= ~0xf000;
-    Unk00603cf0(dig->anim_set);
+    GameAnimSet_EvaluateState(dig->anim_set);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x0063b6f0
 void GizDig_SetVisibility(GIZDIG_s *dig, i32 visible) {
   if (dig != NULL) {
-    Unk00604f10(dig->anim_set, visible);
+    GameAnimSet_SetVisibility(dig->anim_set, visible);
     dig->visible = visible != 0;
   }
 }

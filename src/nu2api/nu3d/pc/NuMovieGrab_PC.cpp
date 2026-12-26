@@ -57,11 +57,11 @@ extern i32 g_nuScreenDumpUnk029d1050;
 extern i32 g_nuScreenDumpUnk029d1054;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(i32 a, i32 b);
-void *Unk006dd970(char *name, i32 mode);
-i32 Unk00529c10();
-i32 Unk00529c20();
-void Unk006d3260(void *file, i32 a, i32 b);
-void Unk006dcb00(void *file);
+void *NuFileOpen(char *name, i32 mode);
+i32 PcGetValue009d5900();
+i32 PcGetValue009d58fc();
+void NuFileWrite(void *file, i32 a, i32 b);
+void NuFileClose(void *file);
 void NudxFw_ReleaseThumbnailScreenshotData();
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
@@ -450,7 +450,7 @@ extern Unk006e9c90Arg *g_unk029f1b18;
 extern i32 g_unk029f1b1c;
 extern Unk006e9c90Item g_unk029f1ad0[];
 extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
-void FUN_006e8fc0(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
+void NuMovieGrabRunThreads(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
 
 static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
   result.x = a.x + b.x;
@@ -593,7 +593,7 @@ u8 FUN_006e9c90(i32 a, Unk006e9c90Arg *b, i32 *c) {
   g_unk029f1b14 = (PC_DYNAMIC_GEOMETRY *)a;
   g_unk029f1b18 = b;
   g_unk029f1b1c = *c;
-  FUN_006e8fc0(0, b->f8, 0x64, FUN_006e9550);
+  NuMovieGrabRunThreads(0, b->f8, 0x64, FUN_006e9550);
   for (i32 i = 0; i < g_unk029f1ab0; i++) {
     if (g_unk029f1ad0[i].v > 0) {
       *c += g_unk029f1ad0[i].v;
@@ -706,10 +706,10 @@ extern "C" void NuScreenDump(void) {
     sprintf(name, "%s_%d.bmp", g_nuScreenDumpName, g_nuScreenDumpIndex);
     NudxFw_GrabThumbnailScreenshotAsBMP(g_nuScreenDumpUnk029d1050,
                                         g_nuScreenDumpUnk029d1054);
-    void *file = Unk006dd970(name, 1);
+    void *file = NuFileOpen(name, 1);
     if (file != NULL) {
-      Unk006d3260(file, Unk00529c20(), Unk00529c10());
-      Unk006dcb00(file);
+      NuFileWrite(file, PcGetValue009d58fc(), PcGetValue009d5900());
+      NuFileClose(file);
     }
     NudxFw_ReleaseThumbnailScreenshotData();
     g_nuScreenDumpPending = 0;
@@ -867,7 +867,7 @@ struct Unk006ea4b0Grab {
   void FUN_0052d240(Unk006ea520Obj *obj);
   void FUN_0052d320(Unk006ea520Obj *obj);
 };
-void FUN_006e40d0(Unk006ea520Obj *obj);
+void Unk_006e40d0(Unk006ea520Obj *obj);
 
 // FUNCTION: LEGOBATMAN 0x006ea4b0
 void FUN_006ea4b0(Unk006ea520Obj *obj) {
@@ -884,10 +884,10 @@ void FUN_006ea4b0(Unk006ea520Obj *obj) {
     ((Unk006ea4b0Grab *)&g_d3dCoreGrab)->FUN_0052d320(obj);
     return;
   case 4:
-    FUN_006e40d0(obj);
+    Unk_006e40d0(obj);
     return;
   default:
-    FUN_006e40d0(obj);
+    Unk_006e40d0(obj);
   }
 }
 
@@ -1154,12 +1154,12 @@ void FUN_006ea9b0() {
 // FUNCTION: LEGOBATMAN 0x006eab50
 void FUN_006eab50() { PCDeviceReleaseTexture(&g_unk029dcc44); }
 
-void FUN_006ea690(void);
+void MovieGrab_CreateQuadVB(void);
 
 // FUNCTION: LEGOBATMAN 0x006eab60
 void MovieReleaseTextureAndFinish() {
   PCDeviceReleaseTexture(&g_unk029dcc44);
-  FUN_006ea690();
+  MovieGrab_CreateQuadVB();
 }
 
 // FUNCTION: LEGOBATMAN 0x006eab80
@@ -1446,14 +1446,14 @@ struct SpecState {
 extern SpecState PCRndrSpecular; // 0x00b10448
 
 struct numtx_s;
-numtx_s *FUN_007163b0(void);
+numtx_s *NuCameraGetViewportMtx(void);
 extern nuvec_s g_unkb102fc, g_unkb10308, g_unkb10314, g_unkb10320, g_unkb1032c,
     g_unkb10338;
 
 // FUNCTION: LEGOBATMAN 0x006eaf90
 void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
                   nuvec_s *a4, nuvec_s *a5) {
-  void *vp = (void *)FUN_007163b0();
+  void *vp = (void *)NuCameraGetViewportMtx();
   g_unkb10320 = *a1;
   g_unkb1032c = *a3;
   g_unkb10338 = *a5;
@@ -1474,7 +1474,7 @@ extern nuvec_s g_unkb10344, g_unkb10350, g_unkb1035c, g_unkb10368, g_unkb10374,
 // FUNCTION: LEGOBATMAN 0x006eb080
 void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
                   nuvec_s *a4, nuvec_s *a5) {
-  void *vp = (void *)FUN_007163b0();
+  void *vp = (void *)NuCameraGetViewportMtx();
   g_unkb10368 = *a1;
   g_unkb10374 = *a3;
   g_unkb10380 = *a5;
@@ -1503,7 +1503,7 @@ extern u8 g_unkb104a0;
 
 // FUNCTION: LEGOBATMAN 0x006eb170
 i32 FUN_006eb170(nuvec4_s *position, nuvec_s *colour, u32 count) {
-  numtx_s *vp = (numtx_s *)FUN_007163b0();
+  numtx_s *vp = (numtx_s *)NuCameraGetViewportMtx();
   g_unkb104a0 = (u8)count;
   NuMemCpy(g_unkb103dc, colour, count * sizeof(nuvec_s));
   for (u32 i = 0; i != count; i++) {
@@ -1530,7 +1530,7 @@ extern f32 g_unkb10440;
 
 // FUNCTION: LEGOBATMAN 0x006eb200
 void FUN_006eb200(nuvec4_s *position, nuvec4_s *direction, nuvec_s *colour) {
-  numtx_s *vp = (numtx_s *)FUN_007163b0();
+  numtx_s *vp = (numtx_s *)NuCameraGetViewportMtx();
   g_unkb10418 = *colour;
   NuVecMtxTransform((nuvec_s *)&g_unkb10424, (nuvec_s *)position, vp);
   NuVecMtxRotate(&g_unkb10434, (nuvec_s *)direction, vp);
@@ -1610,15 +1610,14 @@ extern f32 g_unkb104fc, g_unkb10500, g_unkb10504, g_unkb10508, g_unkb1050c,
 extern f32 g_unkb10538, g_unkb1053c, g_unkb10540, g_unkb10544;
 extern u16 g_unkb102e0;
 extern i32 g_unk029f3f74, g_unk029f3f78;
-numtx_s *FUN_007163b0(void);
-f32 *FUN_007163c0(void);
+f32 *NuCameraGetScissorMtx(void);
 void NuVpGetPosition2(f32 *x, f32 *y);
 void NuVpGetSize2(f32 *width, f32 *height);
 
 // FUNCTION: LEGOBATMAN 0x006eb340
 void FUN_006eb340(void) {
-  f32 *scissor = FUN_007163c0();
-  g_unkb104bc = *FUN_007163b0();
+  f32 *scissor = NuCameraGetScissorMtx();
+  g_unkb104bc = *NuCameraGetViewportMtx();
   g_unkb104fc = scissor[0];
   g_unkb10500 = scissor[5];
   g_unkb10504 = scissor[10];

@@ -294,7 +294,7 @@ extern "C" void SaveSystemInitialiseEx(i32 slots, i32 (*make_save_hash)(void),
                                        void *save, i32 save_size, i32 arg5,
                                        i32 arg6);
 extern "C" void *memset(void *dst, int c, unsigned int n);
-void FUN_004dbe60(void);
+void Unk_004dbe60(void);
 void ResetSeeds(void);
 void ResetTimer(TIMER *timer, f32 reset_time);
 void SetAnimBlendMode(i32 mode);
@@ -342,7 +342,7 @@ void InitGameBeforeConfig(void) {
   g_unk009c59e0 = second;
   g_unk009c59d0 = SAVE_AT(0x7be8);
   SaveSystemInitialiseEx(6, GetGameU16_00431d70, g_unk009c59cc, 0x7e18, 1,
-                         (i32)FUN_004dbe60);
+                         (i32)Unk_004dbe60);
   g_unk00ab0578 = SAVE_AT(4);
   g_unk00aca8fc = SAVE_AT(0x14);
   Game_AreaSave = SAVE_AT(0x77d8);
@@ -589,7 +589,7 @@ struct Unk4bf8c0Obj;
 void FUN_004bf8c0(Unk4bf8c0Obj *o);
 void TightRope_Release(GameObject_s *obj);
 void Obj00490af0ClearFlag(GameObject_s *obj);
-void FUN_004fff00(GameObject_s *obj);
+void Unk_ResetGlowState(GameObject_s *obj);
 void ReleaseTakeOverIfFlagged(GameObject_s *obj);
 void FUN_004c6fa0(GameObject_s *obj, i32 arg);
 
@@ -599,7 +599,7 @@ void GameObject_Release_00432420(GameObject_s *obj, i32 flag) {
   FUN_004bf8c0((Unk4bf8c0Obj *)obj);
   TightRope_Release(obj);
   Obj00490af0ClearFlag(obj);
-  FUN_004fff00(obj);
+  Unk_ResetGlowState(obj);
   if (flag != 0) {
     ReleaseTakeOverIfFlagged(obj);
     ReleaseTakeOver(obj, 1);
@@ -859,7 +859,7 @@ struct Unk432c60Obj {
 };
 char *Unk_FindItemByIds(i32 id);
 char *Unk_FindItemByIdReverse(i32 id, i32 useMask);
-void FUN_00427150(Unk432c60Obj *obj);
+void InitPlayerAI(Unk432c60Obj *obj);
 
 struct Unk4329d0Big {
   u32 w[0x27];
@@ -956,7 +956,7 @@ void FUN_00432c60(Unk432c60Obj *obj, i32 flag) {
     Unk432c60Blk blk = obj->blk;
     u32 d = obj->c1428;
     u32 e = obj->c490;
-    FUN_00427150(obj);
+    InitPlayerAI(obj);
     obj->c143c = c;
     obj->fbit = bit;
     obj->b3cc = a;
@@ -1816,9 +1816,9 @@ void UnlockCheat(i32 cheat);
 i32 Cheat_SetOn(void *cheat, i32 on, i32 unused);
 void Unk_005d4ee0();
 void FUN_004090c0();
-void FUN_006145d0();
-char *FUN_0060ff90(i32 a, i32 b);
-void FUN_004ecdb0();
+void Customiser_CopyNames_006145d0();
+char *Unk_0060ff90(i32 a, i32 b);
+void Unk004ecdb0();
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
 extern char *g_unk009ca880;
@@ -1873,7 +1873,7 @@ void FUN_00434120() {
     SAVE_00434120->episodes[i].time = 3600.0f;
     SAVE_00434120->episodes[i].score = 100000;
   }
-  FUN_006145d0();
+  Customiser_CopyNames_006145d0();
   if (g_9363b0 != -1) {
     ((char *)g_unk009c59cc)[g_9363b0 + 0x7cc4] |= 2;
     ((char *)g_unk009c59cc)[g_9363b0 + 0x7cc4] |= 1;
@@ -1896,8 +1896,8 @@ void FUN_00434120() {
       *(u32 *)(g_acb81c + g_9363b8 * 0x48) = g_937dc4;
     }
   }
-  FUN_0060ff90(0, 0)[0x38] = 1;
-  FUN_0060ff90(1, 0)[0x38] = 1;
+  Unk_0060ff90(0, 0)[0x38] = 1;
+  Unk_0060ff90(1, 0)[0x38] = 1;
   for (i = 0; i < g_965a14->count; i++) {
     u8 v = g_965a14->items[i].b18;
     if (v != prev) {
@@ -1905,7 +1905,7 @@ void FUN_00434120() {
       *(u32 *)((char *)g_unk009c59cc + 0x7bb4) |= 1 << i;
     }
   }
-  FUN_004ecdb0();
+  Unk004ecdb0();
   if (g_ab096c != 0) {
     for (i = 0; i < g_ab09b4; i++) {
       *(u16 *)(g_ab096c + i * 0x51c + 0x516) = 0;
@@ -2222,9 +2222,9 @@ void FUN_00434630() {
   }
 }
 
-void FUN_004eced0(i32 n);
+void Unk004eced0(i32 n);
 
-void FUN_004ecea0(i32 n);
+void Unk004ecea0(i32 n);
 
 // FUNCTION: LEGOBATMAN 0x00434da0
 void FUN_00434da0() {
@@ -2233,7 +2233,7 @@ void FUN_00434da0() {
     CheatDef00434630 *c = ((Cheat00434630 *)CheatSystem->entries)[i].def;
     if (c && !(c->flags & 0x1000000)) {
       UnlockCheat(i);
-      FUN_004ecea0(n);
+      Unk004ecea0(n);
       if (((Cheat00434630 *)CheatSystem->entries)[i].area != -1) {
         if (!(GAME_00434630
                   ->areas[((Cheat00434630 *)CheatSystem->entries)[i].area]
@@ -2258,7 +2258,7 @@ void Cheats_UnlockFlagged_00434e90() {
     char *c = *(char **)((char *)CheatSystem->entries + i * 0x1c);
     if (c && ((*(u64 *)(c + 8)) & 0x2000000)) {
       UnlockCheat(i);
-      FUN_004eced0(n);
+      Unk004eced0(n);
       c = *(char **)((char *)CheatSystem->entries + i * 0x1c);
       if ((*(u64 *)(c + 8)) & 0x2000000) {
         Cheat_SetOn(c, 1, 1);
@@ -2597,7 +2597,6 @@ void FUN_0041e3e0();
 void GameAISysReset(AISYS_s *system);
 void FUN_00637e50(i32 restore_progress);
 void AIScriptInitConditions(AISYS_s *sys);
-void InitPlayerAI(char *object);
 void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop,
                              unsigned __int64 mask);
 void FUN_005f52c0(GameObject_s *obj, i32 current);

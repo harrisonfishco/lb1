@@ -1325,8 +1325,8 @@ void *Unk_CallReturnNull_006ed210(void) {
   return NULL;
 }
 
-void FUN_006ebc80(i32 a, i32 b);
-void FUN_006ecbd0(void);
+void NuRndrStreamInit(i32 a, i32 b);
+void NuRndrStateInit006ecbd0(void);
 
 // FUNCTION: LEGOBATMAN 0x006ed220
 void Unk_006ed220(void) {}
@@ -1339,8 +1339,8 @@ i32 Unk_006ed250(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x006ed260
 void FUN_006ed260(i32 a, i32 b) {
-  FUN_006ebc80(a, b);
-  FUN_006ecbd0();
+  NuRndrStreamInit(a, b);
+  NuRndrStateInit006ecbd0();
 }
 
 // FUNCTION: LEGOBATMAN 0x006ed280
@@ -1897,7 +1897,7 @@ extern u32 g_unk029ee87c;
 extern u32 *g_unk029f3d18;
 // GLOBAL: LEGOBATMAN 0x029dcc12
 extern u8 g_unk029dcc12;
-void Unk_0073a5e0(void *a, u32 *b, u32 c, void *d, i32 *e);
+void FUN_0073a5e0(void *a, u32 *b, u32 c, void *d, i32 *e);
 
 // GLOBAL: LEGOBATMAN 0x009a2344
 extern f32 g_unk009a2344;
@@ -1932,12 +1932,12 @@ void Unk_006ede20(void) {
       n = 0;
       for (i = 0; i != g_unk029e6404; i++) {
         i32 count = 0;
-        Unk_0073a5e0(g_unk029e6384[i], mem, extra, &g_unk029dcb28[n], &count);
+        FUN_0073a5e0(g_unk029e6384[i], mem, extra, &g_unk029dcb28[n], &count);
         n += count;
       }
       if (nuspecial_shadow_manager && g_shadowsEnabled && g_shadowMethod == 2) {
         i32 count = 0;
-        Unk_0073a5e0(nuspecial_shadow_manager, mem, extra,
+        FUN_0073a5e0(nuspecial_shadow_manager, mem, extra,
                      &g_unk029e3dfc[idx].flag10, &count);
         if (count == 0) {
           g_unk029e3dfc[idx].flag10 = 0;

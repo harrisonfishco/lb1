@@ -116,7 +116,7 @@ void Unk_00664c20(char *o, i32 a, i32 *p) {
 }
 
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
-void FUN_00686340(void *m, i32 a);
+void NuMtxPreRotateZ(void *m, i32 a);
 i32 NuSpecialDrawAt(void *sp, void *mtx);
 
 // FUNCTION: LEGOBATMAN 0x00664d00
@@ -132,7 +132,7 @@ i32 FUN_00664d00(char *o) {
                   (i32)(((i32) * (i8 *)(p + 0x11e) * s * 65536.0) / 360.0));
   NuMtxPreRotateY((numtx_s *)m,
                   (i32)(((i32) * (i8 *)(p + 0x11f) * s * 65536.0) / 360.0));
-  FUN_00686340(m, (i32)(((i32) * (i8 *)(p + 0x120) * s * 65536.0) / 360.0));
+  NuMtxPreRotateZ(m, (i32)(((i32) * (i8 *)(p + 0x120) * s * 65536.0) / 360.0));
   NuSpecialDrawAt(sp, m);
   return 0;
 }
@@ -148,7 +148,7 @@ void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
 void GameCam_HitJudder(void);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
-void FUN_005d9840(void *a, void *b, i32 c, i32 d, i32 e);
+void GizmoBlowUp_AddEffects(void *a, void *b, i32 c, i32 d, i32 e);
 i32 ObjHitObj(void *a, void *b, i32 c, i32 d, i32 e, i32 f);
 void NewRumble(void *pad, f32 strength, i32 frames);
 void NewBuzz(void *pad, f32 duration, i32 frames);
@@ -170,7 +170,7 @@ void FUN_00664e00(char *o) {
   *(u32 *)(blowup + 0xa0) |= 0x800000;
   GizmoBlowupBlowup(blowup, 0, -1, 0, 0, 0);
   pos = o + 0x30;
-  FUN_005d9840(pos, blowup, 1, 3, 0);
+  GizmoBlowUp_AddEffects(pos, blowup, 1, 3, 0);
   if (*(u8 *)(o + 0x10c) & 8) {
     GameObject_s **p = Player;
     do {
@@ -333,7 +333,7 @@ extern const f32 g_unk0086e9ec;
 extern u32 g_unk0095f730;
 struct WORLDINFO *WorldInfo_CurrentlyActive(void);
 void *FUN_00664ab0(void *world, char *player);
-void FUN_00664c20(char *o, void *a, i32 b);
+void Unk_00664c20(char *o, void *a, i32 b);
 void FUN_0062c880(char *o, void *a, i32 b);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
@@ -354,7 +354,7 @@ void FUN_00665380(char *o) {
       void *p = FUN_00664ab0(WorldInfo_CurrentlyActive(), o);
       if (p != 0) {
         if (*(u32 *)(*(char **)(o + 0x112c) + 4) & g_unk0095f730) {
-          FUN_00664c20(o, p, 0);
+          Unk_00664c20(o, p, 0);
         } else {
           FUN_0062c880(o, p, 0x26);
         }

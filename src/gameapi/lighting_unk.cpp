@@ -980,7 +980,7 @@ struct Unk736ba0 {
   void FUN_00736ba0(void *camera, f32 *splits, i32 count);
 };
 
-f32 FUN_0068fd60(f32 value, f32 power);
+f32 NuPowCached(f32 value, f32 power);
 
 // GLOBAL: LEGOBATMAN 0x0096592c
 extern nuvec_s g_unk0096592c;
@@ -1093,7 +1093,7 @@ void SetShadowLight(void) {
       1.0 < 1.0 + (f64)view_direction.y ? 1.0 : 1.0 + (f64)view_direction.y;
   NuVecDist(&camera_position, &target, 0);
   f32 weight32 = weight;
-  FUN_0068fd60(weight32, g_unk00965940);
+  NuPowCached(weight32, g_unk00965940);
   f32 splits[3];
   if (g_unk00acb71c != 0) {
     splits[0] = *(f32 *)((char *)g_unk00a96128 + 0x4c);

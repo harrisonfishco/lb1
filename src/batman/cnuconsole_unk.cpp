@@ -27,8 +27,8 @@ static char g_error_msg[0x800];
 // GLOBAL: LEGOBATMAN 0x009d6170
 static char g_error_text[0x800];
 
-void FUN_0052e500(char *msg);
-void FUN_006d3520(void *output, char *msg);
+void Unk_0052e500(char *msg);
+void NuFileWriteString(void *output, char *msg);
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT hr);
 
@@ -73,7 +73,7 @@ void CNuConsole::SendError(char *fmt, ...) {
           "Important. Do not ignore!\n\n%s\n\n(Your application has generated "
           "an error message)\n\n",
           g_error_text);
-  FUN_0052e500(g_error_msg);
+  Unk_0052e500(g_error_msg);
 
   switch (MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "Nu2Api Runtime Error!",
                       MB_ICONERROR | MB_ABORTRETRYIGNORE)) {
@@ -88,7 +88,7 @@ void CNuConsole::SendError(char *fmt, ...) {
   OutputDebugStringA(g_error_msg);
 
   if (output_enabled && output != NULL) {
-    FUN_006d3520(output, g_error_msg);
+    NuFileWriteString(output, g_error_msg);
   }
 }
 
@@ -140,7 +140,7 @@ void CNuConsole::SendWarning(char *fmt, ...) {
   sprintf(g_error_msg, "NUWARNING: %s\r\n", g_error_text);
   OutputDebugStringA(g_error_msg);
   if (output_enabled && output != NULL)
-    FUN_006d3520(output, g_error_msg);
+    NuFileWriteString(output, g_error_msg);
 }
 
 // TCS layout, from saga-pc nu2api/nuerror_gen.h
@@ -235,7 +235,7 @@ void CNuConsole::SendD3DWarning(long hr, char *fmt, ...) {
           g_error_text, DXGetErrorString9A(hr), DXGetErrorDescription9A(hr));
   OutputDebugStringA(g_error_msg);
   if (output_enabled && output != NULL)
-    FUN_006d3520(output, g_error_msg);
+    NuFileWriteString(output, g_error_msg);
 }
 
 // FUNCTION: LEGOBATMAN 0x0052e580
@@ -365,7 +365,7 @@ void CNuConsole::Initialize() {
     sprintf(path, "Log.txt");
     output = Unk006dd970(path, 1);
     if (output != NULL)
-      FUN_006d3520(output, "-- Log Started --\n\n");
+      NuFileWriteString(output, "-- Log Started --\n\n");
   }
 }
 

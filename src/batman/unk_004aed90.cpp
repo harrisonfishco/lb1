@@ -478,7 +478,7 @@ void FUN_005d6000(void *world);
 void FUN_00410fe0(char *pl);
 void UpdateCables();
 void FUN_0060ef10(Unk0060ef10Obj *obj);
-void FUN_005ec120(World004afd60 *world);
+void Bolts_Update(World004afd60 *world);
 void UpdateParts(f32 time);
 void UpdateExplosions(void);
 void FUN_006381c0(i32 effect0, i32 effect1, i32 count);
@@ -832,7 +832,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
       FUN_00410fe0((char *)world);
       UpdateCables();
       FUN_0060ef10((Unk0060ef10Obj *)world);
-      FUN_005ec120(world);
+      Bolts_Update(world);
       UpdateParts(FRAMETIME);
       if (brickimpactwait > 0.0f) {
         brickimpactwait -= FRAMETIME;

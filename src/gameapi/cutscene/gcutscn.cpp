@@ -1140,7 +1140,7 @@ struct CutLocView3 {
   u8 flags;
 };
 
-f32 FUN_0070a8b0(f32 *v, i32 t, i32 mode);
+f32 NuAnimCurve2CalcValEx(f32 *v, i32 t, i32 mode);
 i32 FUN_0073c990(f32 v);
 
 // FUNCTION: LEGOBATMAN 0x006ca1e0

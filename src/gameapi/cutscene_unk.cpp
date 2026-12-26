@@ -152,7 +152,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
-void FUN_004024dc(char *buf);
+void FUN_00434090(char *buf);
 i32 FUN_0073c990(f32 v);
 extern i32 g_unk00acb7f0;
 extern f32 g_unk0096398c;
@@ -167,7 +167,7 @@ void CS_DrawSubtitle(void) {
   char buf[0x40];
   if (g_unk00acb71c != 0 && *(f32 *)((char *)g_unk00acb71c + 0x1a0) > 0.0f &&
       g_unk00acb7f0 != 0) {
-    FUN_004024dc(buf);
+    FUN_00434090(buf);
     SmartTextEx(buf, g_unk0096398c, g_unk00963990, 1.0f, g_unk008510a4,
                 g_unk008510a4, g_unk008510a4, g_unk00963994, 255, 255, 255,
                 g_unk00858ae4, 1, 0, 0,

@@ -1878,7 +1878,7 @@ void Unk_00719d90Set(i32 v) { g_unk029f4004 = v; }
 // FUNCTION: LEGOBATMAN 0x00719da0
 i32 Unk_00719da0Get(void) { return g_unk029f4004; }
 
-void FUN_006f2490(NUVEC *min, NUVEC *max, NUMTX *m, f32 r, i32 z);
+void NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *m, f32 r, i32 z);
 extern u8 g_unk_029f400c;
 extern u8 g_unk_029f400d;
 
@@ -1890,7 +1890,7 @@ void FUN_00719db0(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs) {
   if (g_unk_029f400c == 0) {
     min = object->bounds_min;
     half = object->bounds_max;
-    FUN_006f2490(&min, &half, mtx, 0.0f, 0);
+    NuCameraClipTestExtents(&min, &half, mtx, 0.0f, 0);
   } else {
     g_unk_029f400c = 0;
     NuVecSub(&half, &object->bounds_max, &object->bounds_min);
@@ -1899,7 +1899,7 @@ void FUN_00719db0(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs) {
     m = *mtx;
     NuMtxPreTranslate(&m,
                       (NUVEC *)((char *)mtxs + g_unk_029f400d * 0x40 + 0x30));
-    FUN_006f2490(&min, &half, &m, 0.0f, 0);
+    NuCameraClipTestExtents(&min, &half, &m, 0.0f, 0);
   }
 }
 

@@ -667,7 +667,7 @@ i32 FUN_00638620(char *obj, char *player) {
 extern f32 FRAMETIME;
 extern i32 g_unk00960e4c;
 extern char *Player[];
-void FUN_0040215d(char *obj, i32 a);
+void ReleaseTakeOver(char *obj, i32 a);
 void Hint_SetComplete(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x006386f0
@@ -690,7 +690,7 @@ void FUN_006386f0(char *obj, i32 flag) {
         playing) {
       i32 idx = *(i8 *)(obj + 0x24c);
       *(u32 *)(obj + 0x9e4) |= 0x40;
-      FUN_0040215d(obj, 1);
+      ReleaseTakeOver(obj, 1);
       if (idx != -1) {
         char *pl = Player[idx];
         if (pl != 0 && g_unk0096049c != -1 &&

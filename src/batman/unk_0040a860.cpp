@@ -344,8 +344,8 @@ extern f32 g_unk00a96028;
 extern f32 g_unk00a96078;
 
 i32 NuSpecialDrawAt(void *special, numtx_s *mtx);
-void Unk005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 angle_z, i32 angle_x,
-                 f32 scale, f32 alpha, i32 a, i32 b);
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, i32 angle_z,
+                      i32 angle_x, f32 scale, f32 alpha, i32 a, i32 b);
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
 
@@ -367,8 +367,9 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
     numtx_s m = attracto->transform;
     attracto->drawn = NuSpecialDrawAt(&world->lev_objs[55].special, &m);
     if (!attracto->filled && attracto->active && attracto->scale > 0.0f)
-      Unk005b2480(world, &attracto->active_position, attracto->ground_angle_z,
-                  attracto->ground_angle_x, attracto->scale, 1.0f, -1, -1);
+      FloorTarget_Draw(world, &attracto->active_position,
+                       attracto->ground_angle_z, attracto->ground_angle_x,
+                       attracto->scale, 1.0f, -1, -1);
     if (attracto->visible && attracto->active && !attracto->filled) {
       char text[16];
       i32 remaining = attracto->capacity - attracto->collected_count;

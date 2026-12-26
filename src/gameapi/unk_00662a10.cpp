@@ -77,8 +77,8 @@ WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 i32 NuStrNCat(char *dst, const char *src, i32 n);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern f32 g_unk00851344;
-void Unk00603f10(void *anim_set, nuhspecial_s *special, f32 a, f32 b, i32 c,
-                 i32 d);
+void GameAnimSet_AddObject(void *anim_set, nuhspecial_s *special, f32 a, f32 b,
+                           i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x00662ac0
 GIZMO_s *createGizSpecial(void *unused, char *name) {
@@ -99,7 +99,8 @@ GIZMO_s *createGizSpecial(void *unused, char *name) {
           world->current_level->max_gizspecials) {
         GIZSPECIAL *entry =
             &world->giz_special_sys->specials[world->giz_special_sys->count];
-        Unk00603f10(entry->anim_set, &special, 1.0f, g_unk00851344, 0, 1);
+        GameAnimSet_AddObject(entry->anim_set, &special, 1.0f, g_unk00851344, 0,
+                              1);
         world->giz_special_sys->count++;
         NuStrCpy(entry->name, gizSpec_prefix);
         NuStrNCat(entry->name, name, 0x20 - NuStrLen(gizSpec_prefix));

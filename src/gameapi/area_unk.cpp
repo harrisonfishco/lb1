@@ -32,13 +32,13 @@ extern AREADATA *ADataList;
 typedef struct nugscn_s NUGSCN;
 
 void NuGScnRemove(NUGSCN *scene);
-i32 Unk0060fef0(void);
-void Unk00611070(i32 a);
-void Unk00612c20(i32 a);
-void Unk0061f890(void);
-void Unk0061f5e0(void);
-void Unk0059a080(i32 mode);
-void Unk00642490(void);
+i32 Customiser_GetUnk00acacf4(void);
+void CustomiserFlushMaterials(i32 a);
+void FUN_00612c20(i32 a);
+void IconScenes_Dump(void);
+void CharScenes_AreaDump(void);
+void APIDumpCharacterModels(i32 mode);
+void Particles_DumpAreaPage(void);
 
 // GLOBAL: LEGOBATMAN 0x00a958cc
 extern NUGSCN *big_icon_scene;
@@ -1832,16 +1832,16 @@ void DumpAreaData(i32 mode, i32) {
     NuGScnRemove(vehicle_scene);
   }
   vehicle_scene = 0;
-  if (Unk0060fef0() & 1) {
-    Unk00611070(0);
+  if (Customiser_GetUnk00acacf4() & 1) {
+    CustomiserFlushMaterials(0);
   }
-  if (Unk0060fef0() & 2) {
-    Unk00612c20(0);
+  if (Customiser_GetUnk00acacf4() & 2) {
+    FUN_00612c20(0);
   }
-  Unk0061f890();
-  Unk0061f5e0();
-  Unk0059a080(mode);
-  Unk00642490();
+  IconScenes_Dump();
+  CharScenes_AreaDump();
+  APIDumpCharacterModels(mode);
+  Particles_DumpAreaPage();
 }
 
 // FUNCTION: LEGOBATMAN 0x005fc350
@@ -2010,17 +2010,18 @@ static void FUN_005fc4d0(AreaPosView5fc4d0 *v, i32 flag) {
     }
   }
   goto done;
-found: {
-  AREADATA *a = &ADataList[id];
-  i32 n = a->level_count;
-  i32 i;
-  for (i = 0; i < n; i++) {
-    if (ADataList[id].levels[i] == WORLD->f120) {
-      v->sa = v->se + i;
-      return;
+found:
+  {
+    AREADATA *a = &ADataList[id];
+    i32 n = a->level_count;
+    i32 i;
+    for (i = 0; i < n; i++) {
+      if (ADataList[id].levels[i] == WORLD->f120) {
+        v->sa = v->se + i;
+        return;
+      }
     }
   }
-}
 done:
   v->s8 = v->sc;
   v->sa = v->se;

@@ -45,7 +45,7 @@ typedef Slot005010c0 Obj00501100;
 extern i32 g_unk009ce758, g_unk009ce75c;
 extern i32 g_unk0085e0b0;
 int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
-Obj00501100 *FUN_0072afd0(void);
+Obj00501100 *NuDynamicLightAlloc(void);
 // FUNCTION: LEGOBATMAN 0x00500ee0
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00501070
@@ -116,7 +116,7 @@ void FUN_00501100(World00501100 *world) {
   memset(&g_unk009ce750, 0, 16);
   NuSpecialFind(world->scn140, &g_unk009ce754, "Big_T", 0);
   if (NuSpecialExistsFn(&g_unk009ce754)) {
-    g_unk009ce750 = FUN_0072afd0();
+    g_unk009ce750 = NuDynamicLightAlloc();
     g_unk009ce750->b5 = 1;
     g_unk009ce750->b6 = 0;
     g_unk009ce750->i0 = 2;

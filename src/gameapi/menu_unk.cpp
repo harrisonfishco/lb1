@@ -68,7 +68,7 @@ extern NUMTL *MenuFadeMtl;
 
 NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
-void FUN_0051fd10(i32 unk);
+void Unk_0051fd10(i32 unk);
 
 extern i32 g_shadowMethod;
 extern i32 g_menuShadowsLocked;
@@ -400,7 +400,7 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
   MenuFadeMtl->attribs.vertex_colour = 1;
   MenuFadeMtl->attribs.alpha_mode = 1;
   NuMtlUpdate(MenuFadeMtl);
-  FUN_0051fd10(-1);
+  Unk_0051fd10(-1);
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad69d0
@@ -525,7 +525,7 @@ void MenuReset(void) {
   GameMenu[0].menu = -1;
   MenuSFX = -1;
   GameMenuLevel = 0;
-  FUN_0051fd10(-1);
+  Unk_0051fd10(-1);
 }
 
 // Keeps the header-static copies above alive until their real callers are
@@ -622,7 +622,7 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
   i32 index;
   i32 selected = -1;
   i32 previous_index;
-  FUN_0051fd10(1);
+  Unk_0051fd10(1);
   CurrentMenuId = menu_id;
   for (index = 0; index < MenusUsed; index++) {
     if ((i32)MenuInfo[index].data[0] == menu_id) {
@@ -739,7 +739,7 @@ void BackupMenu(void) {
     MenuA = 0;
     MenuValidated = 0;
     if (level == 0) {
-      FUN_0051fd10(-1);
+      Unk_0051fd10(-1);
     }
   }
 }
@@ -772,7 +772,7 @@ void BackupMenuNoFn(void) {
       MenuSFX = g_menuback_sfx;
     }
     if (level == 0) {
-      FUN_0051fd10(-1);
+      Unk_0051fd10(-1);
     }
     MenuA = 0;
     MenuAlpha = 0.0f;

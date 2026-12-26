@@ -1831,8 +1831,8 @@ i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf);
 i32 NuFilePakCondense(void *hdr_ptr);
 void *FUN_00732530(char *path, VARIPTR *buf, VARIPTR buf_end);
 void *NuHGobjGetPOI(void *object, u8 index);
-void FUN_00595e80(...);
-void FUN_00595e90(...);
+void Unk_00595e80(...);
+void Unk_00595e90(...);
 
 // GLOBAL: LEGOBATMAN 0x00a9474c
 extern i32 g_unk00a9474c;
@@ -1906,14 +1906,14 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     NuStrCat(directory, character->dir);
     NuStrCat(directory, "\\");
     if (apicharsys->playermodelids[model_id] != -1) {
-      FUN_00595e90(character->name);
+      Unk_00595e90(character->name);
       ++list;
       continue;
     }
     if (area_models != 0 && list->load != 0)
-      FUN_00595e90(character->name);
+      Unk_00595e90(character->name);
     else
-      FUN_00595e90(character->name);
+      Unk_00595e90(character->name);
     model = &apicharsys->models[apicharsys->loaded_model_count];
     APICharacterModelReset(model);
     start = buffer->addr;
@@ -2143,7 +2143,7 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
       }
     }
     if (buffer->addr >= buffer_end.addr)
-      FUN_00595e80((buffer->addr - buffer_end.addr) / 1024, character->name);
+      Unk_00595e80((buffer->addr - buffer_end.addr) / 1024, character->name);
     model->model_id = (u16)model_id;
     model->area = area_models != 0 && list->load != 0 ? 1 : 0;
     model->animation_size = buffer->addr - start;
@@ -2348,7 +2348,8 @@ extern i32 (*MakeLayerList)(CHARACTER_MODEL_LAYERS *, i16 *, u32);
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
                             f32 frame_a, DwaAnim *animation_b, f32 frame_b,
                             f32 blend);
-void **FUN_007133c0(i32 count, i16 *indices, DwaAnim *animation, f32 frame);
+void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
+                           f32 frame);
 void FUN_00713060(NUHGOBJ_EVAL *, i32, void *, NUMTX *);
 void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
                   i32 i);
@@ -2383,19 +2384,19 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
           packet->blend_target_time, fraction);
     } else if (packet->blending != 0 &&
                MODOK(packet->blend_animation_b, model_data_c)) {
-      *dwa_output = FUN_007133c0(render_count, render_indices,
-                                 DWAC(packet->blend_animation_b),
-                                 packet->blend_target_time);
+      *dwa_output = NuHGobjEvalDwaBlend(render_count, render_indices,
+                                        DWAC(packet->blend_animation_b),
+                                        packet->blend_target_time);
     } else if (packet->blending != 0 &&
                MODOK(packet->blend_animation_a, model_data_c)) {
-      *dwa_output = FUN_007133c0(render_count, render_indices,
-                                 DWAC(packet->blend_animation_a),
-                                 packet->blend_source_time);
+      *dwa_output = NuHGobjEvalDwaBlend(render_count, render_indices,
+                                        DWAC(packet->blend_animation_a),
+                                        packet->blend_source_time);
     } else if (packet->blending == 0 &&
                MODOK(packet->animation_index, model_data_c)) {
-      *dwa_output =
-          FUN_007133c0(render_count, render_indices,
-                       DWAC(packet->animation_index), packet->current_time);
+      *dwa_output = NuHGobjEvalDwaBlend(render_count, render_indices,
+                                        DWAC(packet->animation_index),
+                                        packet->current_time);
     } else {
       *dwa_output = NULL;
     }
@@ -3374,23 +3375,23 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
                    drawcharactermodel_restpose == 0 &&
                    animation->blending != 0 &&
                    MODOK(animation->blend_animation_b, model_data_c)) {
-          dwa = FUN_007133c0(render_count, render_indices,
-                             DWA(animation->blend_animation_b),
-                             animation->blend_target_time);
+          dwa = NuHGobjEvalDwaBlend(render_count, render_indices,
+                                    DWA(animation->blend_animation_b),
+                                    animation->blend_target_time);
         } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
                    drawcharactermodel_restpose == 0 &&
                    animation->blending != 0 &&
                    MODOK(animation->blend_animation_a, model_data_c)) {
-          dwa = FUN_007133c0(render_count, render_indices,
-                             DWA(animation->blend_animation_a),
-                             animation->blend_source_time);
+          dwa = NuHGobjEvalDwaBlend(render_count, render_indices,
+                                    DWA(animation->blend_animation_a),
+                                    animation->blend_source_time);
         } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
                    drawcharactermodel_restpose == 0 &&
                    animation->blending == 0 &&
                    MODOK(animation->animation_index, model_data_c)) {
-          dwa = FUN_007133c0(render_count, render_indices,
-                             DWA(animation->animation_index),
-                             animation->current_time);
+          dwa = NuHGobjEvalDwaBlend(render_count, render_indices,
+                                    DWA(animation->animation_index),
+                                    animation->current_time);
         } else {
           dwa = NULL;
         }
@@ -3625,7 +3626,6 @@ NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void FUN_00595e80(...);
 
 // FUNCTION: LEGOBATMAN 0x0059c5a0
 CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
@@ -3645,7 +3645,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   i32 length;
   parser = NuFParCreate(file);
   if (parser == NULL) {
-    FUN_00595e80(file);
+    Unk_00595e80(file);
   }
   if (maximum > 500) {
     maximum = 500;
@@ -3740,7 +3740,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
     }
     return first;
   }
-  FUN_00595e80(file);
+  Unk_00595e80(file);
   return NULL;
 }
 
@@ -3752,7 +3752,7 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
   i32 i;
   APICHARACTERMODEL *model;
   if (apicharsys != NULL) {
-    FUN_00595e80();
+    Unk_00595e80();
   }
   apicharsys = (APICHARACTERSYS_s *)((cursor->addr + 15) & ~15u);
   cursor->addr = ((cursor->addr + 15) & ~15u) + sizeof(*apicharsys);

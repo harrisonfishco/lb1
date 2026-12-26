@@ -1134,7 +1134,7 @@ extern u8 *g_unk009c59cc;
 extern char **g_unk00a957f8;
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern struct SUPERCOUNTER *g_unk00ab096c;
-u32 FUN_004017ee(u8 r, u8 g, u8 b, u8 a, void *mtl, i32 z);
+u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, void *mtl, i32 z);
 i32 SuperCounter_AreaStatus(i32 id, struct SUPERCOUNTER *obj, u16 *mask);
 
 struct WMAREA_s {
@@ -1190,7 +1190,7 @@ void WorldMap::RenderSelectedLocationInfo() {
   p += d * Slot24();
   depth += 0.05f;
   u8 glow = (u8)(f9ac * 32.0);
-  u32 color = FUN_004017ee(0xff, 0xff, 0xff, glow, mtl974, 0);
+  u32 color = Unk_00512cf0(0xff, 0xff, 0xff, glow, mtl974, 0);
   f32 k = height * 0.5f / NuFabs(d.y);
   VuVec end = ref - d * k;
   FUN_005c7400(p, end, line, color, mtl974, 0, g_unk00945e70);
@@ -1223,10 +1223,10 @@ void WorldMap::RenderSelectedLocationInfo() {
   i32 status = SuperCounter_AreaStatus(where->id, g_unk00ab096c,
                                        (u16 *)(g_unk009c59cc + 0x7e10));
   if (status & 2) {
-    u32 color = FUN_004017ee(0x80, 0x80, 0x80, a, mtl9a4, 0);
+    u32 color = Unk_00512cf0(0x80, 0x80, 0x80, a, mtl9a4, 0);
     RenderSquare(icon, size, color, mtl9a4, depth);
   } else if (status & 1) {
-    u32 color = FUN_004017ee(0x80, 0x80, 0x80, a, mtl9a0, 0);
+    u32 color = Unk_00512cf0(0x80, 0x80, 0x80, a, mtl9a0, 0);
     RenderSquare(icon, size, color, mtl9a0, depth);
   }
   depth += 0.05f;

@@ -38,14 +38,14 @@ public:
   static InteractiveDisplay *GetTransitioningDisplay();
 };
 
-void Unk0070a4c0(i32 a);
+void NuPause(i32 a);
 void NuSound3StopRumble(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 #include "../gameapi/timer_unk.h"
 void ResetTimer(TIMER *timer, f32 reset_time);
 struct nuvec_s;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void Unk0051f530(i32 pad_index);
+void PcInput_SetCtrlStringPlayer(i32 pad_index);
 
 // GLOBAL: LEGOBATMAN 0x00ad7400
 extern i32 memcard_autosaveenabled;
@@ -76,7 +76,7 @@ void PauseGame(i32 pad_index) {
   if (InteractiveDisplayManager::GetTransitioningDisplay() != NULL)
     return;
   Paused = 1;
-  Unk0070a4c0(1);
+  NuPause(1);
   music_man.SetFader(0.0f, 0.5f);
   music_man.PauseTrack(0x10);
   NuSound3StopRumble();
@@ -89,7 +89,7 @@ void PauseGame(i32 pad_index) {
   DoubleScoreTime = 0.0f;
   ResetTimer(&JoinInTimer, 0.0f);
   pause_i_pad = pad_index;
-  Unk0051f530(pad_index);
+  PcInput_SetCtrlStringPlayer(pad_index);
   for (i32 i = 0; i < 8; i++) {
     if (Player[i] != NULL) {
       Player[i]->f120c = 0.0f;
@@ -116,7 +116,7 @@ void NetworkSyncPause() {
     NeedScreenGrab(1);
   Paused = 1;
   CutInstEndCount = 0;
-  Unk0070a4c0(1);
+  NuPause(1);
   NewMenuBatte(g_unk00963090, 0, -1);
   ResetTimer(&PauseTimer, 0.0f);
   music_man.SetFader(0.0f, 0.5f);
@@ -144,15 +144,15 @@ extern void (*ResumeGame_ExtraCodeFn)(void);
 
 void MenuRememberCursor(GAMEMENU_s *menu);
 void MenuReset(void);
-void Unk005d50e0(void);
-void Unk00647eb0(void);
+void Unk_ClearHintFloat_005d50e0(void);
+void FUN_00647eb0(void);
 
 // from saga legoapi/menus/screens/gamestructure.cpp
 // FUNCTION: LEGOBATMAN 0x005bdb90
 void ResumeGame(i32 play_sound) {
   Paused = 0;
   NetPaused = 0;
-  Unk0070a4c0(0);
+  NuPause(0);
   MenuRememberCursor(&GameMenu[GameMenuLevel]);
   MenuReset();
   music_man.SetFader(1.0f, 0.5f);
@@ -161,8 +161,8 @@ void ResumeGame(i32 play_sound) {
     GameAudio_PlaySfx(0x4a, NULL, 0, 0);
   if (ResumeGame_ExtraCodeFn != NULL)
     ResumeGame_ExtraCodeFn();
-  Unk005d50e0();
-  Unk00647eb0();
+  Unk_ClearHintFloat_005d50e0();
+  FUN_00647eb0();
 }
 
 // FUNCTION: LEGOBATMAN 0x005bdc20

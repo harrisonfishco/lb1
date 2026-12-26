@@ -134,7 +134,7 @@ extern i32 g_unk029dcd40; // coordinate-system stack depth
 // GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
 
-void Unk006ef3d0(i32 cs); // Mac: NuPrimSetCoordinateSystem at this spot
+void FUN_006ef3d0(i32 cs); // Mac: NuPrimSetCoordinateSystem at this spot
 
 static void NuPrim2DAddCLR(u32 c) {
   if (g_unk029dcc13)
@@ -165,13 +165,13 @@ static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z) {
 // 15 bytes, cs in eax: push a coordinate system. Name unproven.
 static void NuPrimPushCoordSystemInline(i32 cs) {
   g_unk029dcd40++;
-  Unk006ef3d0(cs);
+  FUN_006ef3d0(cs);
 }
 
 // 28 bytes: pop back to the previous coordinate system. Name unproven.
 static void NuPrimPopCoordSystemInline(void) {
   g_unk029dcd40--;
-  Unk006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
+  FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
 }
 
 // Global vector functions (nuvec_unk.cpp, C++ linkage) wrapped by the statics

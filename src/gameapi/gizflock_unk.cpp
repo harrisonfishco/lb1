@@ -1855,8 +1855,8 @@ void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 SetRndrBlock(Blk8 *src, i32 value);
-void FUN_00401c58(void *a, void *b, void *c, i32 d, i32 e, i32 f, i32 g, i32 h,
-                  void *i);
+void GameDrawCharacterModel(void *a, void *b, void *c, i32 d, i32 e, i32 f,
+                            i32 g, i32 h, void *i);
 
 struct FlockCharModel {
   u32 pad0[3];
@@ -3012,7 +3012,7 @@ static void FUN_0066ad60(FlockDrawView *f) {
         mtx.m30 = c->pos.x;
         mtx.m31 = c->pos.y;
         mtx.m32 = c->pos.z;
-        FUN_00401c58(
+        GameDrawCharacterModel(
             &apicharsys->models[apicharsys->model_ids[(i16)f->char_id]], &full,
             &mtx, 0, 0, 0, 0,
             *(i32 *)(*(u8 **)(apicharsys->char_data + (i16)f->char_id * 0x48 +

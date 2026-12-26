@@ -150,7 +150,7 @@ struct NUFILEDEVICE {
 };
 
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);
-void Unk006e25b0(i32 error); // empty in the release build
+void Unk_006e25b0(i32 error); // empty in the release build
 
 // GLOBAL: LEGOBATMAN 0x0099f6d4
 extern NUFILEDEVICE *nudir_default_device;
@@ -226,7 +226,7 @@ i32 NuFileReadDir(i32 file, NUFILEDIRENTRY_s *out) {
     strcpy(out->name, entry.name);
     len = strlen(out->name);
   } else if (result < 0) {
-    Unk006e25b0(result);
+    Unk_006e25b0(result);
   }
   return len;
 }

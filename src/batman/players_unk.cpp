@@ -801,7 +801,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void PlaySfx(char *name, nuvec_s *position);
 i32 GameAudio_GetPlrSfxBits(void *object);
-void FUN_00443e60(GameObject_s *object, nuvec_s *position, i32 a);
+void AiSetAlert(GameObject_s *object, nuvec_s *position, i32 a);
 void TakeHitRumble(GameObject_s *object);
 extern "C" i32 Player_HasInvincibility(GameObject_s *object);
 extern i32 MiniCutCam;
@@ -826,7 +826,7 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
     }
   }
   if (a != 0 && (a[0x1fc] & 0x80)) {
-    FUN_00443e60((GameObject_s *)a, (nuvec_s *)(a + 0x80), 1);
+    AiSetAlert((GameObject_s *)a, (nuvec_s *)(a + 0x80), 1);
   }
   GameAudio_PlaySfx(0x56, (nuvec_s *)(t + 0x80), GameAudio_GetPlrSfxBits(a), 0);
   if (t[0x1fc] & 0x80) {
@@ -1154,7 +1154,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   }
   if (attacker) {
     if (attacker->flags1fc & 0x80) {
-      FUN_00443e60(attacker, &target->v80, 1);
+      AiSetAlert(attacker, &target->v80, 1);
     }
     if (attacker->flags1418 & 0x800) {
       attacker->flags1f8 = (attacker->flags1f8 & ~4) | 0x10000;
@@ -4124,33 +4124,33 @@ i32 CanPullLevers(i32 character_id) {
   return 0;
 }
 
-void Unk005cc1a0(GameObject_s *object, i32 a);
-void Unk00659fb0(GameObject_s *object);
-void Unk00606d20(GameObject_s *object);
-void Unk00645490(GameObject_s *object);
-void Unk0062fc50(GameObject_s *object);
-void Unk0066d9c0(GameObject_s *object);
+void ReleaseBuildIt(GameObject_s *object, i32 a);
+void FUN_00659fb0(GameObject_s *object);
+void FUN_00606d20(GameObject_s *object);
+void FUN_00645490(GameObject_s *object);
+void FUN_0062fc50(GameObject_s *object);
+void ClearInnerFlag4(GameObject_s *object);
 void Unk005f1f50(GameObject_s *object);
-void Unk005ba400(GameObject_s *object);
-void Unk005fed80(GameObject_s *object);
+void Lever_Release(GameObject_s *object);
+void ZipUp_Release(GameObject_s *object);
 
 // GLOBAL: LEGOBATMAN 0x00ab39a8
 extern void (*Player_ClearContextFn)(GameObject_s *object, i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x005c1b10
 void Player_ClearContext(GameObject_s *object, i32 mode) {
-  Unk005cc1a0(object, 0);
-  Unk00659fb0(object);
+  ReleaseBuildIt(object, 0);
+  FUN_00659fb0(object);
   if (Player_ClearContextFn != 0)
     Player_ClearContextFn(object, mode);
-  Unk00606d20(object);
-  Unk00645490(object);
-  Unk0062fc50(object);
+  FUN_00606d20(object);
+  FUN_00645490(object);
+  FUN_0062fc50(object);
   object->flags1310 &= ~0x6000;
-  Unk0066d9c0(object);
+  ClearInnerFlag4(object);
   Unk005f1f50(object);
-  Unk005ba400(object);
-  Unk005fed80(object);
+  Lever_Release(object);
+  ZipUp_Release(object);
 }
 
 // GLOBAL: LEGOBATMAN 0x009604c0

@@ -54,8 +54,8 @@ struct SubPos00594dc0 {
   i32 v[5];
 };
 SubParser00594dc0 *_NuFParCreate(char *filename);
-void FUN_006d3e40(SubParser00594dc0 *p, SubPos00594dc0 *pos);
-void FUN_006d3e80(SubParser00594dc0 *p, SubPos00594dc0 *pos);
+void NuFParGetPos(SubParser00594dc0 *p, SubPos00594dc0 *pos);
+void NuFParSetPos(SubParser00594dc0 *p, SubPos00594dc0 *pos);
 int _NuFParGetLine(SubParser00594dc0 *p);
 int _NuFParGetWord(SubParser00594dc0 *p);
 f32 _NuFParGetFloatRDP(SubParser00594dc0 *p);
@@ -77,14 +77,14 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
   if (filename != 0) {
     SubParser00594dc0 *p = _NuFParCreate(filename);
     if (p != 0) {
-      FUN_006d3e40(p, &pos);
+      NuFParGetPos(p, &pos);
       _NuFParGetLine(p);
       if (*p->line != 0) {
         _NuFParGetWord(p);
         if (_NuStrICmp("FROMSTRINGS", p->word) == 0) {
           from_strings = 1;
         } else {
-          FUN_006d3e80(p, &pos);
+          NuFParSetPos(p, &pos);
         }
       }
       SubEntry00594dc0 *e = (SubEntry00594dc0 *)mem_end.void_ptr - 1;

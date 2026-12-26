@@ -152,7 +152,7 @@ typedef struct ZIPUPSTATE_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-i32 Unk005c2ed0(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
+i32 AvailableToPlayer(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
 i16 Unk00573e30(numtx_s *mtx, i32 sfx);
 void Unk00574270(i32 handle);
 extern "C" void NewTerrPlatformsOff(void);
@@ -450,39 +450,40 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
           }
         }
       }
-    run: {
-      i32 k;
-      for (k = 0; k < 3; k++) {
-        nuvec_s v;
-        f32 d;
-        if (obj != NULL) {
-          if (k == 1) {
-            continue;
-          }
-          if (k == 2 && !(e->flags & 8)) {
-            continue;
-          }
-          i32 other = k != 0;
-          if (e->lim[other] != g_unk00851338) {
-            v.y = e->lim[other];
+    run:
+      {
+        i32 k;
+        for (k = 0; k < 3; k++) {
+          nuvec_s v;
+          f32 d;
+          if (obj != NULL) {
+            if (k == 1) {
+              continue;
+            }
+            if (k == 2 && !(e->flags & 8)) {
+              continue;
+            }
+            i32 other = k != 0;
+            if (e->lim[other] != g_unk00851338) {
+              v.y = e->lim[other];
+            } else {
+              v.y = e->pos[k * 3 + 1];
+            }
           } else {
             v.y = e->pos[k * 3 + 1];
           }
-        } else {
-          v.y = e->pos[k * 3 + 1];
-        }
-        v.x = e->pos[k * 3];
-        v.z = e->pos[k * 3 + 2];
-        d = NuVecDistSqr((nuvec_s *)pos, &v, 0);
-        if (d < best) {
-          best = d;
-          result = e;
-          if (out_slot != NULL) {
-            *out_slot = k;
+          v.x = e->pos[k * 3];
+          v.z = e->pos[k * 3 + 2];
+          d = NuVecDistSqr((nuvec_s *)pos, &v, 0);
+          if (d < best) {
+            best = d;
+            result = e;
+            if (out_slot != NULL) {
+              *out_slot = k;
+            }
           }
         }
       }
-    }
     next:
       i++;
       e++;
@@ -590,7 +591,7 @@ i32 FUN_005cfe60(char *obj, i32 action);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
                  f32 height, f32 duration_scale, i32 animation, i32 use_dest);
-i32 FUN_004019ba(void *obj, i32 context);
+i32 NetCharMatches(void *obj, i32 context);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlayJumpSfx(GameObject_s *object, i32 type);
@@ -883,7 +884,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     }
     return;
   }
-  if (!ObjLandReady((char *)object) && !FUN_004019ba(object, g_unk0096055c)) {
+  if (!ObjLandReady((char *)object) && !NetCharMatches(object, g_unk0096055c)) {
     return;
   }
   player_active = object->player_active;
@@ -905,7 +906,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
   zipup = (ZIPUP *)FUN_005fd7a0(
       (Unk5fd7a0World *)g_unk00960894, &object->lower_position,
       object->collision_radius, NULL, &endpoint, (u8 *)object);
-  if (FUN_004019ba(object, g_unk0096055c)) {
+  if (NetCharMatches(object, g_unk0096055c)) {
     object->context_timer -= FRAMETIME;
     if (object->context_timer <= 0.0f) {
       object->character_context = -1;
@@ -920,7 +921,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                     NuAtan2D(zipup->hook_origin.x - object->position.x,
                              zipup->hook_origin.z - object->position.z))) <
             0x4000) ||
-       FUN_004019ba(object, g_unk0096055c)) &&
+       NetCharMatches(object, g_unk0096055c)) &&
       ZipUpFree(zipup)) {
     if ((object->character_data->model_flags & 0x100000) == 0) {
       destination =
@@ -1072,7 +1073,7 @@ void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
   ZIPUP *zipup = world->zipups;
   if (zipup == NULL)
     return;
-  if (Unk005c2ed0(0x100000, 0, 0, -1, 0, 0))
+  if (AvailableToPlayer(0x100000, 0, 0, -1, 0, 0))
     ZipUp_State->flags |= 2;
   for (i32 i = 0; i < world->zipup_count; i++, zipup++) {
     if (zipup->occupant != NULL && zipup->occupant->b9db == -1) {

@@ -579,7 +579,7 @@ extern AISTATE *g_unk00ad44fc;
 // GLOBAL: LEGOBATMAN 0x00ad4524
 extern i32 g_unk00ad4524;
 void FUN_006a10a0(i32 a, char *b, i32 c);
-void FUN_006a10b0(i32 a, char *b, i32 c);
+void Unk_006a10b0(i32 a, char *b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x006a1c90
 static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
@@ -596,7 +596,7 @@ static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
     cond->flags |= 1;
   } else if (condition_has_no_goto == 0) {
     if (g_unk00ad4524 == 1) {
-      FUN_006a10b0(((Unk6a1c90Script *)load_aiscript)->f8,
+      Unk_006a10b0(((Unk6a1c90Script *)load_aiscript)->f8,
                    g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?",
                    parser->f90c);
     } else {
@@ -1062,7 +1062,7 @@ static AISTATE *FUN_006a2a60(VARIPTR *buffer_in, AISTATE *source_state,
   return copy;
 }
 void FUN_006a10a0(char *a, char *b);
-void FUN_006a10b0(char *a, char *b);
+void Unk_006a10b0(char *a, char *b);
 
 // FUNCTION: LEGOBATMAN 0x006a2cc0
 i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
@@ -1125,7 +1125,7 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
             if (condition->next_state_name != NULL &&
                 condition->next_state == NULL) {
               if (g_unk00ad4524 == 1) {
-                FUN_006a10b0((i32)condition->next_state_name, script->name,
+                Unk_006a10b0((i32)condition->next_state_name, script->name,
                              (i32)state->name);
               } else {
                 FUN_006a10a0((i32)condition->next_state_name, script->name,
@@ -1140,7 +1140,7 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
         }
       }
     } else if (g_unk00ad4524 == 1) {
-      FUN_006a10b0(script->name, script->derived_from);
+      Unk_006a10b0(script->name, script->derived_from);
     } else {
       FUN_006a10a0(script->name, script->derived_from);
     }
@@ -5155,7 +5155,7 @@ void AISysCharacterSetPath(AIPACKET *packet, AIPATH *path) {
   }
 }
 
-void FUN_006a10b0(char *name, i32 from, i32 to);
+void Unk_006a10b0(char *name, i32 from, i32 to);
 
 // FUNCTION: LEGOBATMAN 0x006a9740
 f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
@@ -5214,7 +5214,7 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
               route->route_nodes[route->node_routes[node_index]]
                                 [route->node_routes[destination_node]];
         } else {
-          FUN_006a10b0(route->name, node_index, destination_node);
+          Unk_006a10b0(route->name, node_index, destination_node);
         }
       } else {
         f32 nearest = FLT_MAX;

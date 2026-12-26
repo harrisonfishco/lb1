@@ -1002,8 +1002,8 @@ extern Unk004fdce0BoltSys *g_unk00962094;
 extern i32 g_unk00961c0c, g_unk00961c10, g_unk00961c38, g_unk00961c3c,
     g_unk00961c40, g_unk00961c44;
 extern u16 g_unk009364c0, g_unk0093648c, g_unk009364c4, g_unk00936548;
-Unk004fdce0Bolt *FUN_005ebf50(char *owner, nuvec_s *pos, f32 *mtx, i32 type_id,
-                              u32 hit_flags);
+Unk004fdce0Bolt *Bolt_Add(char *owner, nuvec_s *pos, f32 *mtx, i32 type_id,
+                          u32 hit_flags);
 void Hint_SetComplete(i32 id);
 
 struct Unk004fdce0Obj {
@@ -1035,21 +1035,21 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
   NuMtxSetRotationYInline(m, angle);
   bolt = 0;
   if (obj->f1600 >= 0) {
-    bolt = FUN_005ebf50((char *)obj, &pos, m, obj->f1600, 0);
+    bolt = Bolt_Add((char *)obj, &pos, m, obj->f1600, 0);
   } else if (WORLD != 0 && WORLD->area != 0 &&
              (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
-    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c0c, 0);
+    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c0c, 0);
   } else if (obj->f15b0 == g_unk009364c0) {
-    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c38, 0);
+    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c38, 0);
   } else if (obj->f15b0 == g_unk00936474) {
-    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c3c, 0);
+    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c3c, 0);
   } else if (obj->f15b0 == g_unk0093648c) {
-    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c40, 0);
+    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c40, 0);
   } else if (obj->f15b0 == g_unk009364c4 || obj->f15b0 == g_unk00936548) {
-    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c44, 0);
+    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c44, 0);
   }
   if (bolt == 0) {
-    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c10, 0);
+    bolt = Bolt_Add((char *)obj, &pos, m, g_unk00961c10, 0);
   }
   if (bolt != 0) {
     bolt->f0 |= 0x400000000ULL;

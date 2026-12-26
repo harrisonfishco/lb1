@@ -965,7 +965,7 @@ extern "C" f32 NuFsqrt(f32 f);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 void GameCam_Blend(Unk5e0970Cam *camera, f32 duration, f32 curve, i32 mode);
-void FUN_00402685(i32 a, void *obj, i32 b, i32 c, i32 d, i32 e);
+void ObjHitObj(i32 a, void *obj, i32 b, i32 c, i32 d, i32 e);
 
 struct Unk5e1490Type {
   char pad0[0xb8];
@@ -1237,7 +1237,7 @@ void FUN_005e1490(void *world, Unk5e1490Obj *obj) {
           }
         } else {
           Ledge_Drop(obj);
-          FUN_00402685(0, obj, 1, 0, 0, 1);
+          ObjHitObj(0, obj, 1, 0, 0, 1);
         }
       } else {
         obj->anim = g_unk009618fc;

@@ -1313,12 +1313,12 @@ extern i16 *g_unk00a9581c;
 extern Unk00acad34 *g_unk00acad34;
 
 // saga's Game.customizer[i] fields
-struct Unk0060ff90 {
+struct Unk_0060ff90 {
   u8 pad0[0x18];
   char name[0x20];   // 0x18
   u8 use_saved_name; // 0x38
 };
-Unk0060ff90 *Unk0060ff90(i32 index, i32 b);
+Unk_0060ff90 *Unk_0060ff90(i32 index, i32 b);
 
 struct Unk_GameObject1144 {
   u8 pad0[0x10];
@@ -1345,14 +1345,14 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
   if (buffer != NULL && g_unk00acad34 != NULL) {
     i32 index = -1;
     if (model == g_unk00acad34->id_weirdo1) {
-      if (Unk0060ff90(0, 0)->use_saved_name)
+      if (Unk_0060ff90(0, 0)->use_saved_name)
         index = 0;
     } else if (model == g_unk00acad34->id_weirdo2) {
-      if (Unk0060ff90(1, 0)->use_saved_name)
+      if (Unk_0060ff90(1, 0)->use_saved_name)
         index = 1;
     }
     if (index != -1) {
-      NuStrCpy(buffer, Unk0060ff90(index, 0)->name);
+      NuStrCpy(buffer, Unk_0060ff90(index, 0)->name);
       i32 i = 11;
       while (i >= 0 && buffer[i] == ' ') {
         buffer[i] = '\0';

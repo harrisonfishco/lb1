@@ -754,7 +754,7 @@ typedef struct PortalScene {
   i32 portal_instance_count; // 0xf4
   char *spheres;             // 0xf8
 } PortalScene;
-void FUN_0071d800(void *center, f32 radius, u32 colour, f32 a);
+void NuRndrSphere(void *center, f32 radius, u32 colour, f32 a);
 
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecScale(NUVEC *out, NUVEC *v, float s);
@@ -919,7 +919,7 @@ static void drawPartialPortal(NUPORTAL *portal, NUGSCNROOM *room,
 static void drawSceneSphere(PortalScene *scene, i32 sphere_index) {
   if (sphere_index != -1 && sphere_index < scene->sphere_count) {
     char *sphere = scene->spheres + sphere_index * 16;
-    FUN_0071d800(sphere, *(f32 *)(sphere + 0xc), 0x400000, 1.0f);
+    NuRndrSphere(sphere, *(f32 *)(sphere + 0xc), 0x400000, 1.0f);
   }
 }
 
@@ -1397,7 +1397,7 @@ int FUN_00731950(Unk00731950List *list, int tid) {
   return result;
 }
 
-void FUN_006f0cd0(Unk00731950List *list);
+void Unk_006f0cd0(Unk00731950List *list);
 
 struct Unk00731a50Sub {
   int pad0;
@@ -1436,7 +1436,7 @@ void FUN_00731a50(Unk00731950List *list) {
     s->f1e4 = FUN_00731950(list, s->f1e4);
     s->f1e8 = FUN_00731950(list, s->f1e8);
   }
-  FUN_006f0cd0(list);
+  Unk_006f0cd0(list);
 }
 
 #include "../nucore/nufile.h"
@@ -2556,7 +2556,7 @@ struct Unk722300 {
   u32 flags;
 };
 
-extern void FUN_006f1c80(void *a, void *b, f32 v);
+extern void NuSetInnerClamped(void *a, void *b, f32 v);
 extern void Unk_0058fc70(i32 id);
 extern i32 g_unk029f557c;
 extern i32 g_unk009d10c4;
@@ -2583,7 +2583,7 @@ static void FUN_007213d0(Unk007213d0 *self) {
         if ((b >> sh) & 3) {
           for (i32 s = 0; s < cnt[i]; s++) {
             char *q = self->verts + self->entries[i].idx[s] * 16;
-            FUN_006f1c80(q - 0x10, q, v);
+            NuSetInnerClamped(q - 0x10, q, v);
           }
         }
         i++;
@@ -3091,7 +3091,7 @@ extern i32 PCPortalsEnabled;
 extern NUVEC g_unk029f3d50;
 extern f32 g_unk029f3d54;
 extern f32 g_unk029f3d58;
-i32 FUN_00716bc0(NUVEC4 *min, NUVEC4 *max, f32 far_clip);
+i32 NuCameraClipTestExtentsAxisAligned(NUVEC4 *min, NUVEC4 *max, f32 far_clip);
 f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end);
 struct Unk0072bd40Obj;
 void FUN_0072bd40(Unk0072bd40Obj *obj);
@@ -3166,9 +3166,9 @@ static void FUN_007338b0(ClipScene7338b0 *scene,
               scene->fade_ranges[instance_index * 2]) {
         far_clip = scene->fade_ranges[instance_index * 2 + 1];
       }
-      i32 result =
-          FUN_00716bc0(&scene->clip_bounds[instance_index * 2],
-                       &scene->clip_bounds[instance_index * 2 + 1], far_clip);
+      i32 result = NuCameraClipTestExtentsAxisAligned(
+          &scene->clip_bounds[instance_index * 2],
+          &scene->clip_bounds[instance_index * 2 + 1], far_clip);
       if (result != 0) {
         if (scene->alpha_values != NULL) {
           scene->alpha_values[clip_index] = 1.0f;
@@ -4436,7 +4436,6 @@ go:
 extern "C" void *NuPtrBlockFix(void *block);
 extern void FUN_0070b740(void *a, u32 base, u32 extra);
 extern void *FUN_0072c390(void *h, u32 base, i32 mode, u32 extra);
-extern void Unk_006fceb0(void);
 struct Fix0072c220A;
 extern Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base);
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
@@ -4696,7 +4695,7 @@ void NuQFntPrintVU(VUFNT *font, const char *fmt, va_list args) {
 }
 
 void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
-f32 FUN_007106b0(VUFNT *font, char *text);
+f32 NuQFntStringWidthUTF8Unk(VUFNT *font, char *text);
 
 // FUNCTION: LEGOBATMAN 0x00737a50
 void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format,
@@ -4713,7 +4712,7 @@ void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format,
   va_start(arguments, format);
   vsprintf(text, format, arguments);
   va_end(arguments);
-  width = (i32)FUN_007106b0(font, text);
+  width = (i32)NuQFntStringWidthUTF8Unk(font, text);
   switch (alignment) {
   case 0x10:
     left = x;
@@ -4818,7 +4817,7 @@ extern void FUN_0073d2ca(void *p);
 
 extern void NuRndrEndScene(void);
 
-void FUN_006fceb0(void);
+void Unk_006fceb0(void);
 
 // FUNCTION: LEGOBATMAN 0x00737d60
 void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
@@ -4829,7 +4828,7 @@ void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
                  0);
     return;
   }
-  FUN_006fceb0();
+  Unk_006fceb0();
 }
 
 // FUNCTION: LEGOBATMAN 0x00737e10
@@ -8269,7 +8268,6 @@ extern i32 g_unk029f4614;
 struct MovieInitBlock;
 void FUN_006eb810(MovieInitBlock *p);
 void Unk_006f1b00(void *scene);
-i32 FUN_00716bc0(NUVEC4 *min, NUVEC4 *max, f32 far_clip);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

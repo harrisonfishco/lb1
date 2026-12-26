@@ -241,7 +241,7 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
   return 0;
 }
 
-void FUN_004d8380(void *object);
+void Move_BEAST(void *object);
 
 // FUNCTION: LEGOBATMAN 0x0048ae10
 i32 FUN_0048ae10(char *obstacle, char *object) {
@@ -251,7 +251,7 @@ i32 FUN_0048ae10(char *obstacle, char *object) {
     return 1;
   }
   if ((flags & 2) &&
-      *(void (**)(void *))(*(char **)(object + 0x54) + 0x18) != FUN_004d8380) {
+      *(void (**)(void *))(*(char **)(object + 0x54) + 0x18) != Move_BEAST) {
     return 1;
   }
   return 0;
@@ -268,7 +268,7 @@ void Unk_0048ae60(char *obstacle, i32 on) {
   }
 }
 
-void Unk_00401b7c(void *world, void *obstacle);
+void Unk0048af80(void *world, void *obstacle);
 
 extern void (*g_unk00ab06d8)(void *world, void *obstacle);
 extern void (*g_unk00ab06e4)(void *world, void *obstacle);
@@ -278,7 +278,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      nuvec_s *target_position, float target_scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
-f32 FUN_0068fd60(f32 base, f32 exponent);
+f32 NuPowCached(f32 base, f32 exponent);
 void FUN_005d4480(struct FancyView_005d4480 *v, struct nuvec_s *pos, f32 scale);
 extern char *WORLD;
 extern f32 AreaPickupScale;
@@ -350,7 +350,7 @@ void Unk0048af80(void *unused, char *obj) {
       *(u8 *)(m + 0xf5) = 0x7f;
       *(u8 *)(m + 0xf6) = 0xff;
       *(u8 *)(m + 0xf7) =
-          (u8)(FUN_0068fd60(0.75f, 1.0f) *
+          (u8)(NuPowCached(0.75f, 1.0f) *
                ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
     }
   }
@@ -360,7 +360,7 @@ void Unk0048af80(void *unused, char *obj) {
 // FUNCTION: LEGOBATMAN 0x0048b190
 void InitObstacleCallbacks(void) {
   g_unk00ab06d8 = (void (*)(void *, void *))Unk_0048aea0;
-  g_unk00ab06e4 = Unk_00401b7c;
+  g_unk00ab06e4 = Unk0048af80;
 }
 
 struct WORLDINFO_s;

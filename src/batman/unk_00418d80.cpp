@@ -63,10 +63,11 @@ struct Unk418efVec {
 
 u8 *WorldInfo_CurrentlyActive(void);
 f32 NuVecMagVU0(nuvec_s *v);
-void *FUN_00606ea0(void *obj, void *out);
-i32 FUN_005ade70(void *obj, Unk418efVec *out);
+void *Unk_00606ea0(void *obj, void *out);
+i32 Unk_005ade70(void *obj, Unk418efVec *out);
 i32 GizSpinner_LookAtPos(void *obj, Unk418efVec *pos);
-void FUN_00604320(void *a, Unk418efVec *out, i32 b, i32 c, i32 d, i32 e, i32 f);
+void GameAnimSet_GetCentreAndRadius(void *a, Unk418efVec *out, i32 b, i32 c,
+                                    i32 d, i32 e, i32 f);
 void *FUN_005a7dd0(void *obj);
 void *Detonator_FindOldest(void *obj, f32 range);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
@@ -176,7 +177,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
   if (hook != 0 && (hook = U418_RAW(u8 *, hook, 4)) != 0 &&
       g_unk00aca574 != 0) {
     target = (Unk418efVec *)(hook + 0x80);
-  } else if (FUN_00606ea0(obj, out) != 0) {
+  } else if (Unk_00606ea0(obj, out) != 0) {
     target = (Unk418efVec *)(U418_RAW(u8 *, obj, 0x9bc) + 0x10);
   } else {
     switch (U418_RAW(i8, obj, 0x9db)) {
@@ -214,7 +215,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
     case 70:
     case 107:
     case 108:
-      if (FUN_005ade70(obj, &look) != 0)
+      if (Unk_005ade70(obj, &look) != 0)
         target = &look;
       break;
     case 40:
@@ -232,7 +233,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
       if (U418_RAW(u8 *, obj, 0x9bc) != 0) {
         void *anim = U418_RAW(void *, U418_RAW(u8 *, obj, 0x9bc), 0x34);
         if (anim != 0) {
-          FUN_00604320(anim, &look, 0, 0, 2, 1, 0);
+          GameAnimSet_GetCentreAndRadius(anim, &look, 0, 0, 2, 1, 0);
           target = &look;
         }
       }

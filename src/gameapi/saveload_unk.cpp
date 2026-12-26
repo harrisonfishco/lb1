@@ -1445,7 +1445,7 @@ u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
 unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
 
-extern void FUN_006c2150(void *src, u8 *dst);
+extern void TextDecode(void *src, u8 *dst);
 extern int NuStrLenU(u8 *str);
 
 void TextDecode(char *source, u8 *destination);
@@ -1519,7 +1519,7 @@ extern "C" i32 PcControlWrapText(char *string, f32 max_width) {
 // FUNCTION: LEGOBATMAN 0x006c3c00
 int TextTrueCharLength(void *src) {
   u8 buf[0x200];
-  FUN_006c2150(src, buf);
+  TextDecode(src, buf);
   return NuStrLenU(buf);
 }
 // write it here

@@ -12,9 +12,11 @@ struct nueffecttex_s;
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
-void Unk006e49c0(nueffecttex_s *tex, i32 a, i32 b, i32 c); // sampler state
-void Unk006e4b90(nueffecttex_s *tex, i32 a, i32 b);        // address mode
-void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
+void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 a, i32 b,
+                                            i32 c); // sampler state
+void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 a,
+                                          i32 b); // address mode
+void NuEffectTexDestroy(nueffecttex_s *tex);      // releases the effect texture
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -59,8 +61,8 @@ void NuSpeedBlurFilterGen::destroyResources() {}
 // FUNCTION: LEGOBATMAN 0x00701c40
 void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
   texture = NuEffectTexCreate2D(width / 2, height / 2, 1, 0x21, 2);
-  Unk006e49c0(texture, 2, 2, 0);
-  Unk006e4b90(texture, 2, 2);
+  PCGraphicsEffectTextureSetFilterFields(texture, 2, 2, 0);
+  PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
 }
 
 // FUNCTION: LEGOBATMAN 0x00701c90

@@ -306,8 +306,8 @@ void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void Unk005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz, f32 scale,
-                 f32 alpha, i32 a, i32 b);
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz,
+                      f32 scale, f32 alpha, i32 a, i32 b);
 // GLOBAL: LEGOBATMAN 0x00967f30
 extern nuvec_s g_unk00967f30;
 // GLOBAL: LEGOBATMAN 0x00ab056c
@@ -340,10 +340,11 @@ void FUN_0066ca00(WORLDINFO_s *world) {
           NuSpecialDrawAt(&(&t->special_cc)[k], &m);
         }
         if (t->f174 > 0.0f) {
-          Unk005b2480(world, &t->v40, t->s16c, t->s170, t->f174, 1.0f, -1, -1);
+          FloorTarget_Draw(world, &t->v40, t->s16c, t->s170, t->f174, 1.0f, -1,
+                           -1);
           if ((*(u8 *)&t->sae & 1) == 0) {
-            Unk005b2480(world, &t->v64, t->s16e, t->s172, t->f174, 1.0f, -1,
-                        -1);
+            FloorTarget_Draw(world, &t->v64, t->s16e, t->s172, t->f174, 1.0f,
+                             -1, -1);
           }
         }
       }
@@ -583,7 +584,7 @@ void PlayGruntSfx(GameObject_s *object);
 bool IsUnk0062bf50Clear(Unk0062bf50 *p);
 Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
-void FUN_004013ca(void *a, void *b, i32 c);
+void AiSetAlert(void *a, void *b, i32 c);
 i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
 i32 ObjLandReady(char *obj);
 void Hint_SetComplete(i32 id);
@@ -690,7 +691,7 @@ void FUN_0066d190(char *o, i32 arg2) {
           O66D(f32, 0x98c) = 0.0f;
           O66D(i8, 0x9db) = (i8)0xff;
           done = 1;
-          FUN_004013ca(o, o + 0x80, 0);
+          AiSetAlert(o, o + 0x80, 0);
         }
       }
       blend = 1.0f - O66D(f32, 0x98c) / O66D(f32, 0x998);

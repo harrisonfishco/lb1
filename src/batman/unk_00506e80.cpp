@@ -44,7 +44,7 @@ static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 // Keeps NuACos alive and static until its caller is known.
 i32 Unk_InlineUser_00507070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 
-void FUN_00401a28(void *);
+void FreeTorpedoPacket(void *);
 
 struct nuvec_s;
 void *AddGameMessage(char *text, nuvec_s *position, float scale,
@@ -497,8 +497,8 @@ void EvilHarbourB_Update(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x00507d50
 void EvilHarbourB_End(void *) {
-  FUN_00401a28((void *)0x9ceba4);
-  FUN_00401a28((void *)0x9cebcc);
+  FreeTorpedoPacket((void *)0x9ceba4);
+  FreeTorpedoPacket((void *)0x9cebcc);
 }
 
 struct Unk507d70Anim {
@@ -825,9 +825,9 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
 
 // FUNCTION: LEGOBATMAN 0x005086f0
 void EvilHarbourC_End(void *) {
-  FUN_00401a28((void *)0x9ceb0c);
-  FUN_00401a28((void *)0x9ceb34);
-  FUN_00401a28((void *)0x9ceb5c);
+  FreeTorpedoPacket((void *)0x9ceb0c);
+  FreeTorpedoPacket((void *)0x9ceb34);
+  FreeTorpedoPacket((void *)0x9ceb5c);
 }
 
 extern GIZTURRET_s *g_unk009ceaf0;

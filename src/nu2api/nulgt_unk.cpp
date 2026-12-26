@@ -1389,7 +1389,7 @@ struct Unk007213d0 {
   u32 flags;
 };
 
-extern void FUN_006f1c80(void *a, void *b, f32 v);
+extern void NuSetInnerClamped(void *a, void *b, f32 v);
 
 // FUNCTION: LEGOBATMAN 0x00721340
 void FUN_00721340(NUDISPLAY_LIST_VIEW *scene) {
@@ -1445,7 +1445,7 @@ static void FUN_007213d0(Unk007213d0 *self) {
         if ((b >> sh) & 3) {
           for (i32 s = 0; s < cnt[i]; s++) {
             char *q = self->verts + idx[s] * 16;
-            FUN_006f1c80(q - 0x10, q, v);
+            NuSetInnerClamped(q - 0x10, q, v);
           }
         }
         i++;
@@ -2343,7 +2343,7 @@ extern i32 g_unk009a1e44;
 #include "numath/nuinline_unk.h"
 #undef NuASin
 #undef NuPrim2DAddCLR
-void Unk006f5b20(i32 a, i32 b, void *c);
+void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void *NuScratchAlloc128(i32 size);
@@ -2623,8 +2623,8 @@ void FUN_007228d0(i32 paused) {
       vertices[0].z = vertices[5].z;
       vertices[2].z = vertices[5].z;
       ++g_unk029dcd40;
-      Unk006ef3d0(0);
-      Unk006f5b20(13, 7, (void *)g_unk029ee7f0);
+      FUN_006ef3d0(0);
+      FUN_006f5b20(13, 7, (void *)g_unk029ee7f0);
       for (k = 0; k < 4; ++k) {
         NuPrim2DAddCLRLocal(
             (alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
@@ -2638,7 +2638,7 @@ void FUN_007228d0(i32 paused) {
       }
       NuPrimFlushCount();
       i32 restore = g_unk00b0bab8[--g_unk029dcd40];
-      Unk006ef3d0(restore);
+      FUN_006ef3d0(restore);
       vertices[1].x = vertices[0].x;
       vertices[1].y = vertices[0].y;
       vertices[1].z = vertices[0].z;
@@ -2884,8 +2884,8 @@ void FUN_007233b0(i32 paused) {
         vertices[0].z = vertices[5].z;
         vertices[2].z = vertices[5].z;
         ++g_unk029dcd40;
-        Unk006ef3d0(0);
-        Unk006f5b20(13, 7, (void *)g_unk029ee7f0);
+        FUN_006ef3d0(0);
+        FUN_006f5b20(13, 7, (void *)g_unk029ee7f0);
         for (k = 0; k < 4; ++k) {
           NuPrim2DAddCLRLocal(e->color);
           Unk029dcd34 *vertex = *g_unk029dcd34;
@@ -2897,7 +2897,7 @@ void FUN_007233b0(i32 paused) {
         }
         NuPrimFlushCount();
         i32 restore = g_unk00b0bab8[--g_unk029dcd40];
-        Unk006ef3d0(restore);
+        FUN_006ef3d0(restore);
         vertices[1].x = vertices[0].x;
         vertices[1].y = vertices[0].y;
         vertices[3].x = vertices[2].x;
@@ -3027,8 +3027,8 @@ extern "C" void RenderPostClearScreen(void) {
   i32 restore_mode;
   Unk029dcd34 *vertex;
   ++g_unk029dcd40;
-  Unk006ef3d0(1);
-  Unk006f5b20(13, 7, NULL);
+  FUN_006ef3d0(1);
+  FUN_006f5b20(13, 7, NULL);
   NuPrim2DAddCLRLocal(0x80000000);
   vertex = *g_unk029dcd34;
   vertex->u = 0.0f;
@@ -3052,7 +3052,7 @@ extern "C" void RenderPostClearScreen(void) {
   NuPrimFlushCount();
   restore_mode = g_unk00b0bab8[g_unk029dcd40 - 1];
   --g_unk029dcd40;
-  Unk006ef3d0(restore_mode);
+  FUN_006ef3d0(restore_mode);
 }
 
 #include "nu3d/nucamera.h"
@@ -3140,9 +3140,9 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
   camera.mtx.m32 = 0.0f;
   camera.mtx.m33 = 1.0f;
   ++g_unk029dcd40;
-  Unk006ef3d0(1);
+  FUN_006ef3d0(1);
   for (row = 0; row < rows - 1; ++row) {
-    Unk006f5b20(14, 5, NULL);
+    FUN_006f5b20(14, 5, NULL);
     for (col = 0; col < cols; ++col) {
       {
         u32 colour;
@@ -3526,7 +3526,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
     x1 += step_x;
   }
   --g_unk029dcd40;
-  Unk006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
+  FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
 }
 
 extern u32 g_unk029f4638;

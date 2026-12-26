@@ -2758,7 +2758,8 @@ void LightList_DestroyAll(LightList005f2830 *list) {
   }
 }
 
-i32 FUN_006f2490(nuvec_s *min, nuvec_s *max, numtx_s *m, f32 r, i32 z);
+i32 NuCameraClipTestExtents(nuvec_s *min, nuvec_s *max, numtx_s *m, f32 r,
+                            i32 z);
 
 struct Unk00492cb0 {
   u32 f0;
@@ -2771,7 +2772,7 @@ struct Unk00492cb0 {
   nuvec_s col;
   void SetPos(const f32 *v);
 };
-Unk00492cb0 *FUN_0072afd0(void);
+Unk00492cb0 *NuDynamicLightAlloc(void);
 
 struct Unk5f2880Set {
   Unk00492cb0 **entries;
@@ -2799,9 +2800,9 @@ void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color) {
     hi.y = pos_local[1] + r;
     hi.z = pos_local[2] + r;
     NuMtxSetTranslation((numtx_s *)&m, (nuvec_s *)pos_local);
-    if (FUN_006f2490(&lo, &hi, 0, 0.0f, 0) != 0) {
+    if (NuCameraClipTestExtents(&lo, &hi, 0, 0.0f, 0) != 0) {
       if (set->cur == set->count) {
-        set->entries[set->cur] = FUN_0072afd0();
+        set->entries[set->cur] = NuDynamicLightAlloc();
         if (set->entries[set->cur] == 0)
           return;
         set->entries[set->cur]->f5 = 1;
@@ -7148,7 +7149,7 @@ void FastWeaponIn(GameObject_s *object, i32 force_sound) {
 
 void Unk00574270(i32 index);
 void PlayerItem_ReleaseBlowup(nuvec_s *pos, i32 drop);
-void Unk005f13d0(GameObject_s *obj);
+void FUN_005f13d0(GameObject_s *obj);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
@@ -7169,7 +7170,7 @@ void PlayerItems_RemoveItem(GameObject_s *obj, PLAYERITEM_s *item, i32 drop) {
     NuListRemove((NULISTHDR *)((u8 *)obj + 0xb18), &item->link);
     memset(item, 0, sizeof(*item));
     NuListAppend((NULISTHDR *)((u8 *)obj + 0xb10), &item->link);
-    Unk005f13d0(obj);
+    FUN_005f13d0(obj);
   }
 }
 
@@ -7206,7 +7207,7 @@ struct Unk0063a2f0Obj {
 };
 extern i32 g_unk009604a8;
 
-i32 FUN_004c1bd0(void *);
+i32 Jump_CheckFlags(void *);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct Unk0063a2a0Obj {
@@ -7454,7 +7455,7 @@ i32 NewBlockAction(Unk63a200Obj *obj) {
 
 // FUNCTION: LEGOBATMAN 0x0063a2a0
 void FUN_0063a2a0(Unk0063a2a0Obj *obj) {
-  if (obj->p9a8 != NULL && FUN_004c1bd0(obj->p9a8) != 0) {
+  if (obj->p9a8 != NULL && Jump_CheckFlags(obj->p9a8) != 0) {
     GameAudio_PlaySfx(0x54, &obj->v80, GameAudio_GetPlrSfxBits(obj->p9a8), 0);
   }
 }
@@ -7587,7 +7588,7 @@ void FUN_0063a5a0(Unk0063a5a0View *o, u8 v) {
       o->b131f += o->b131f;
     }
   }
-  if (o->p9a8 != NULL && FUN_004c1bd0(o->p9a8) != 0) {
+  if (o->p9a8 != NULL && Jump_CheckFlags(o->p9a8) != 0) {
     GameAudio_PlaySfx(0x54, &o->v80, GameAudio_GetPlrSfxBits(o->p9a8), 0);
   }
 }
@@ -7930,8 +7931,8 @@ i32 FUN_0063acd0(Unk63acd0Obj *obj, i32 idx, Unk5e7600Ent *ents, i32 n,
 }
 
 extern i32 g_unk009605b0;
-void FUN_005dd5a0(char *obj, f32 *vec, i32 a, f32 f, char *p0, char *p1, i32 b,
-                  i32 c, i32 d);
+void GizmoBlowUp_Hit(char *obj, f32 *vec, i32 a, f32 f, char *p0, char *p1,
+                     i32 b, i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x0063ad70
 void FUN_0063ad70(char *obj, char *target, i32 idx) {
@@ -7951,8 +7952,8 @@ void FUN_0063ad70(char *obj, char *target, i32 idx) {
       *(i16 *)(obj + 0x5a) =
           (i16)NuAtan2D(*(f32 *)(target + 0x58) - *(f32 *)(obj + 0x5c),
                         *(f32 *)(target + 0x60) - *(f32 *)(obj + 0x64));
-      FUN_005dd5a0(obj, local, 1, *(f32 *)(obj + 0x1dc) * 2.0f, obj + 0x178,
-                   obj + 0x184, 0, 4, 0);
+      GizmoBlowUp_Hit(obj, local, 1, *(f32 *)(obj + 0x1dc) * 2.0f, obj + 0x178,
+                      obj + 0x184, 0, 4, 0);
     }
   }
 }

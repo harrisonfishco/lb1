@@ -1455,7 +1455,7 @@ extern "C" void NuQFntSet(struct vufnt_s *font);
 extern "C" void NuQFntSetScale(struct vufnt_s *font, f32 x, f32 y);
 extern "C" void NuQFntSetScale2d(struct vufnt_s *font, f32 x, f32 y);
 extern "C" f32 NuQFntBaseline(struct vufnt_s *font);
-f32 FUN_007106b0(struct vufnt_s *font, char *string);
+f32 NuQFntStringWidthUTF8Unk(struct vufnt_s *font, char *string);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern "C" i32 PcControlWrapText(char *string, f32 max_width);
@@ -1475,7 +1475,7 @@ f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z,
   f32 baseline = NuQFntBaseline(font);
   y += baseline;
   if (wrap != 0.0f) {
-    f32 length = FUN_007106b0(font, string);
+    f32 length = NuQFntStringWidthUTF8Unk(font, string);
     if (length > wrap) {
       scale_x = wrap * scale_x / length;
     }

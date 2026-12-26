@@ -13,7 +13,7 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 NuFParGetWord(NUFPAR *parser);
-i32 Unk0061ff40(char *name);
+i32 CharVariant_Find(char *name);
 i32 SecurityDoor_FindTypeIX(char *name);
 
 struct CHARCONFIG_RUNTIME_s {
@@ -36,7 +36,7 @@ void CC_variant(NUFPAR *parser) {
     if (NuStrICmp(parser->word_buf, "off") == 0)
       charconfig.runtime->variant = -1;
     else
-      charconfig.runtime->variant = Unk0061ff40(parser->word_buf);
+      charconfig.runtime->variant = CharVariant_Find(parser->word_buf);
   }
 }
 

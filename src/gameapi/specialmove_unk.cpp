@@ -1080,8 +1080,8 @@ extern f32 FRAMETIME;
 i32 PlayDoomedSfx(GameObject_s *object);
 void FUN_005a0200(char *obj);
 void FUN_005f4550(char *a, char *b, i32 c);
-void FUN_005dd5a0(char *obj, f32 *vec, i32 a, f32 f, char *p0, char *p1, i32 b,
-                  i32 c, i32 d);
+void GizmoBlowUp_Hit(char *obj, f32 *vec, i32 a, f32 f, char *p0, char *p1,
+                     i32 b, i32 c, i32 d);
 void StunGameObject(GameObject_s *target, GameObject_s *by, f32 time,
                     i32 flags);
 
@@ -1097,7 +1097,7 @@ static __forceinline void SpecialMoveHitAround(char *obj, char *victim) {
     mx[2] = *(f32 *)(obj + 0x88) + s;
     mn[1] = *(f32 *)(obj + 0x84) - s;
     mx[1] = *(f32 *)(obj + 0x84) + s;
-    FUN_005dd5a0(victim, pos, 1, s, (char *)mn, (char *)mx, 0, 6, 0);
+    GizmoBlowUp_Hit(victim, pos, 1, s, (char *)mn, (char *)mx, 0, 6, 0);
   }
 }
 

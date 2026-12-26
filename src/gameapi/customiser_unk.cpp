@@ -2457,7 +2457,7 @@ extern f32 g_unk009635b0[3];
 extern f32 g_unk009635c0[3];
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
 extern f32 g_unk00acad68[];
-void FUN_0059ab00(void *model, void *anim, f32 a, f32 b, f32 c, f32 d);
+void UpdateAnimPacket(void *model, void *anim, f32 a, f32 b, f32 c, f32 d);
 void PushAway(void *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 f32 SeekValF(f32 current, f32 target, f32 rate);
@@ -2585,9 +2585,9 @@ void FUN_006130b0(CustomiserOwnerView *world) {
       }
       g_unk00acaeb8[side] =
           SeekValF(g_unk00acaeb8[side], 1.0f, FRAMETIME * 80.0);
-      FUN_0059ab00(model, &customiser->animation_packets[side],
-                   g_unk00acaeb8[side] * (FRAMETIME * 30.0), 0.0f, FRAMETIME,
-                   0.0f);
+      UpdateAnimPacket(model, &customiser->animation_packets[side],
+                       g_unk00acaeb8[side] * (FRAMETIME * 30.0), 0.0f,
+                       FRAMETIME, 0.0f);
       f32 time_x = (side != 0 ? 0.56f : 0.0f) + g_unk00acafa0;
       f32 time_y = (side != 0 ? 0.64f : 0.0f) + g_unk00acafa0;
       ((Vec006130b0 *)g_unk00acae80)[side] =
@@ -2713,8 +2713,8 @@ i32 GameDrawCharacterModel(char *model, void *animation, Unk429060Mtx *matrix,
                            Unk429060Mtx *secondary, Unk429060Mtx *reflection,
                            Unk429060Mtx *auxiliary, char *object, u32 flags,
                            void *character_data);
-void FUN_00686340(void *m, i32 a);
-void FUN_006863f0(void *m, void *angles);
+void NuMtxPreRotateZ(void *m, i32 a);
+void NuMtxSetRotateXYZUnk(void *m, void *angles);
 char *NuSpecialGetName(void *sp);
 i32 NuStrICmp(const char *a, const char *b);
 i32 GetMenuID();
@@ -2953,7 +2953,7 @@ void Customiser::Draw3D() {
       memcpy(m, CUST006137E0->mtx[i * 20 + joint], 0x40);
       NuMtxCopyInline(rot, g_unk00969630);
       if (item != NULL) {
-        FUN_006863f0(rot, item + 0x6c);
+        NuMtxSetRotateXYZUnk(rot, item + 0x6c);
       }
       CustomiserMtxMulUnk(rot, rot, m);
       if (item == NULL &&
@@ -2963,9 +2963,9 @@ void Customiser::Draw3D() {
       static VuVec00612dd0 offset(0.01f, -0.01f, 0.005f, 1.0f);
       if (item == NULL &&
           NuStrICmp(NuSpecialGetName(special), "batarang") == 0) {
-        FUN_00686340(rot, g_unk00963644);
+        NuMtxPreRotateZ(rot, g_unk00963644);
         NuMtxPreRotateY((numtx_s *)rot, g_unk00963640);
-        FUN_00686340(rot, g_unk00acafa4);
+        NuMtxPreRotateZ(rot, g_unk00acafa4);
         NuMtxCopyInline(tmp, g_unk00969630);
         ((VuMtx *)tmp)->SetTranslation(*(VuVector *)&offset);
         CustomiserMtxMulUnk(tmp2, tmp, rot);

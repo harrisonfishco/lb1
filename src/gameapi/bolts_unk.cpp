@@ -852,7 +852,7 @@ struct BoltFlagName_s {
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 i32 PARTLookupType(char *name);
-i32 Unk0055fe40(char *name);
+i32 LookupDebrisEffect(char *name);
 
 struct BTWorld_s {
   u8 pad0[0x138];
@@ -976,7 +976,7 @@ void BT_shadow_obj(NUFPAR *parser) {
 void BT_debris_shoot(NUFPAR *parser) {
   if (g_unk00ac75ac != 0 && NuFParGetWord(parser) != 0 &&
       NuStrICmp(parser->word_buf, "none") != 0)
-    BT_bolttype->debris_shoot = Unk0055fe40(parser->word_buf);
+    BT_bolttype->debris_shoot = LookupDebrisEffect(parser->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x005e8b90
@@ -989,7 +989,7 @@ void BT_debris_hit(NUFPAR *parser) {
         break;
     }
     if (i < 3)
-      BT_bolttype->debris_hit[i] = Unk0055fe40(parser->word_buf);
+      BT_bolttype->debris_hit[i] = LookupDebrisEffect(parser->word_buf);
   }
 }
 
@@ -998,7 +998,7 @@ void BT_debris_moving(NUFPAR *parser) {
   if (g_unk00ac75ac != 0 && BT_gdeb_moving_count < 2 &&
       NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "none") != 0) {
     BT_bolttype->debris_moving[BT_gdeb_moving_count] =
-        Unk0055fe40(parser->word_buf);
+        LookupDebrisEffect(parser->word_buf);
     i32 count = (i32)NuFParGetFloat(parser);
     BT_bolttype->debris_moving_count[BT_gdeb_moving_count] = abs(count);
     BT_gdeb_moving_count++;
