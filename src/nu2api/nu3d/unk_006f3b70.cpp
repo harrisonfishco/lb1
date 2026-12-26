@@ -3036,7 +3036,7 @@ struct VtxElem {
 extern "C" void PCDeviceCreateVertexDeclaration(const VtxElem *elements,
                                                 void **decl);
 // GLOBAL: LEGOBATMAN 0x029dcc40
-extern void *g_unk029dcc40;
+void *g_unk029dcc40;
 void MovieGrab_CreateQuadVB(void);
 void FUN_006f4b90(void);
 void FUN_00725880(int, int);
@@ -4049,7 +4049,7 @@ extern VpDevViewF vpCurrent_29e3ae0;
 // GLOBAL: LEGOBATMAN 0x029edbb0
 extern VpDevViewF vpDevice_29edbb0;
 // GLOBAL: LEGOBATMAN 0x029de424
-extern i32 vport_inval;
+i32 vport_inval;
 // GLOBAL: LEGOBATMAN 0x029f3f74
 extern i32 PS2_REZ_W;
 // GLOBAL: LEGOBATMAN 0x029f3f78
@@ -4369,7 +4369,7 @@ extern PrimMtl *g_unk029edb64;
 // GLOBAL: LEGOBATMAN 0x029de420
 extern PrimMtl *g_unk029de420;
 // GLOBAL: LEGOBATMAN 0x029dcc13
-extern u8 g_unk029dcc13;
+u8 g_unk029dcc13;
 // GLOBAL: LEGOBATMAN 0x029f44d0
 extern PartList_s g_unk029f44d0;
 // GLOBAL: LEGOBATMAN 0x00b102d2
@@ -5013,7 +5013,7 @@ extern void *g_unk029dcd74;
 // GLOBAL: LEGOBATMAN 0x029dcd78
 extern void *g_unk029dcd78;
 // GLOBAL: LEGOBATMAN 0x029dcd94
-extern i32 g_unk029dcd94;
+i32 g_unk029dcd94;
 // GLOBAL: LEGOBATMAN 0x029dcd9c
 i32 g_unk029dcd9c;
 // GLOBAL: LEGOBATMAN 0x00b08080

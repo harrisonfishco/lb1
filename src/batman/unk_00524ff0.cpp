@@ -86,7 +86,7 @@ extern i32 g_unk009d0ea8;
 // GLOBAL: LEGOBATMAN 0x009d0f40
 extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
-extern i32 g_ncmdshow_00ad31c8;
+i32 g_ncmdshow_00ad31c8;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 extern HINSTANCE g_unk00ad31c0;
 // GLOBAL: LEGOBATMAN 0x0094c070
@@ -98,7 +98,7 @@ extern i32 g_unk00adf658;
 // GLOBAL: LEGOBATMAN 0x02a17bb4
 extern i32(__stdcall *g_unk02a17bb4)(void *);
 // GLOBAL: LEGOBATMAN 0x009d0f2c
-u32 g_unk009d0f2c;
+extern u32 g_unk009d0f2c;
 
 void NuAPIInit(void);
 void NuFileInitEarly(void);

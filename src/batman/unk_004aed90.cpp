@@ -324,7 +324,7 @@ struct LEVEL_DISPLAY_unk;
 // GLOBAL: LEGOBATMAN 0x00940f44
 extern i32 g_unk00940f44;
 // GLOBAL: LEGOBATMAN 0x00acd9a0
-extern f32 g_unk00acd9a0[2];
+f32 g_unk00acd9a0[2];
 // GLOBAL: LEGOBATMAN 0x009608a0
 extern i32 g_unk009608a0;
 // GLOBAL: LEGOBATMAN 0x00ad7400
@@ -389,7 +389,7 @@ extern i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x00aca1e4
 extern f32 brickimpactwait;
 // GLOBAL: LEGOBATMAN 0x009c8f30
-extern f32 g_unk009c8f30;
+f32 g_unk009c8f30;
 // GLOBAL: LEGOBATMAN 0x009cb094
 extern f32 g_unk009cb094;
 // GLOBAL: LEGOBATMAN 0x00a95da4
@@ -516,7 +516,7 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0944
 extern i32 g_unk00ab0944;
 // GLOBAL: LEGOBATMAN 0x00ab0888
-extern i32 g_unk00ab0888;
+i32 g_unk00ab0888;
 // GLOBAL: LEGOBATMAN 0x00a97d30
 extern i32 screendump;
 // GLOBAL: LEGOBATMAN 0x009cabf4
@@ -528,7 +528,7 @@ extern i32 Grass_Available;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
 extern GameThings004afd60 *g_unk00ad2a50;
 // GLOBAL: LEGOBATMAN 0x00acd7f4
-extern SHADOWMTL_s *CharShadowMtl;
+SHADOWMTL_s *CharShadowMtl;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
@@ -1150,11 +1150,11 @@ extern i32 g_unk00ad0bc8;
 // GLOBAL: LEGOBATMAN 0x00a95dc0
 extern NuMusic music_man;
 // GLOBAL: LEGOBATMAN 0x009cae34
-extern i32 g_unk009cae34;
+i32 g_unk009cae34;
 // GLOBAL: LEGOBATMAN 0x009c5a58
 extern i32 g_unk009c5a58;
 // GLOBAL: LEGOBATMAN 0x00ab39e4
-extern i32 g_unk00ab39e4;
+i32 g_unk00ab39e4;
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x009608ac
@@ -1176,7 +1176,7 @@ extern volatile i32 g_unk00ab39dc;
 // GLOBAL: LEGOBATMAN 0x00acafd0
 extern i32 g_unk00acafd0;
 // GLOBAL: LEGOBATMAN 0x00ab39e0
-extern i32 g_unk00ab39e0;
+i32 g_unk00ab39e0;
 // GLOBAL: LEGOBATMAN 0x009cabec
 extern FadeInfo004b01d0 *g_unk009cabec;
 // GLOBAL: LEGOBATMAN 0x00963c54
@@ -1206,7 +1206,7 @@ i32 g_unk009cabfc;
 // GLOBAL: LEGOBATMAN 0x00a9601c
 extern f32 g_unk00a9601c;
 // GLOBAL: LEGOBATMAN 0x00ad31bc
-extern i32 g_unk00ad31bc;
+i32 g_unk00ad31bc;
 // GLOBAL: LEGOBATMAN 0x0095f834
 extern i32 g_unk0095f834;
 // GLOBAL: LEGOBATMAN 0x009cb33c

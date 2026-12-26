@@ -1702,9 +1702,9 @@ void NuHGobjEvalAnimBlend(NUHGOBJ_EVAL *object,
 
 NUVEC NuRndrDebRangeInv;
 
-extern NUVEC NuRndrDebRange;
+NUVEC NuRndrDebRange;
 
-extern NUVEC NuRndrDebBase;
+NUVEC NuRndrDebBase;
 
 extern NUVEC debris_box_corners[8];
 
@@ -2496,7 +2496,7 @@ void NuLightSpeedBlurOldCameraPos(NUMTX *camera) {
   NuMtxInv(&parameters->current, &parameters->current);
 }
 
-i32 g_unk029f2d88;
+extern i32 g_unk029f2d88;
 
 struct Unk714e50Params {
   i32 v[7];

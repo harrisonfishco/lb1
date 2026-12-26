@@ -477,25 +477,29 @@ struct BatIdentChar {
 int g_unk00944150 = 1;
 extern BatIdentChar g_unk00944158b[4];
 static int g_unk009cd0b8;
-void *g_unk009ccf08;
-void *g_unk009ccf0c;
+// The state of the TT ident; FUN_0061ce10 draws its fades. CutFadeCut in
+// cutscene_unk.cpp is the same layout.
+struct CutIdent { // size 0x1ac
+  void *cutscene; // 0x000
+  void *instance; // 0x004
+  u8 pad8[0x58 - 0x8];
+  f32 time;       // 0x058
+  f32 unknown_5c; // 0x05c
+  f32 fps;        // 0x060
+  u8 pad64[0x170 - 0x64];
+  f32 fades[2][4];  // 0x170, start and end of the fade in and out
+  u8 fade_types[2]; // 0x190
+  u8 pad192[0x198 - 0x192];
+  i32 music_track; // 0x198
+  u8 pad19c[0x1a4 - 0x19c];
+  f32 fade_up;   // 0x1a4, seconds
+  f32 fade_down; // 0x1a8
+};
+// GLOBAL: LEGOBATMAN 0x009ccf08
+CutIdent BatIdent;
 void *g_unk009ccefc;
 void *g_unk009ccf00;
-f32 g_unk009cd078;
-f32 g_unk009cd07c;
-f32 g_unk009cd080;
-f32 g_unk009cd084;
-f32 g_unk009cd088;
-f32 g_unk009cd08c;
-f32 g_unk009cd090;
-f32 g_unk009cd094;
-u8 g_unk009cd098;
-u8 g_unk009cd099;
-f32 g_unk009ccf60;
-f32 g_unk009ccf64;
-f32 g_unk009ccf68;
 extern f32 g_unk00a95fe4;
-i32 g_unk009cd0a0;
 f32 g_unk009cd0bc;
 void *g_unk009ccef8;
 void *FUN_006ce9a0(char *name, variptr_u *p, variptr_u *end, i32 flag);
@@ -683,9 +687,9 @@ static void LoadPermData(u32 *p, i32 end) {
   if (g_unk00944150 != 0) {
     g_unk009cd0b8 = 1;
     *p = (*p + 3) & ~3;
-    g_unk009ccf08 = FUN_006ce9a0("cut\\ident\\batident.cu2", (variptr_u *)p,
-                                 (variptr_u *)&end, 0);
-    if (g_unk009ccf08 == 0) {
+    BatIdent.cutscene = FUN_006ce9a0("cut\\ident\\batident.cu2", (variptr_u *)p,
+                                     (variptr_u *)&end, 0);
+    if (BatIdent.cutscene == 0) {
       g_unk00944150 = 0;
     } else {
       g_unk009cd0b8 = 2;
@@ -704,9 +708,10 @@ static void LoadPermData(u32 *p, i32 end) {
       void *scn =
           NuGScnRead(p, end, "levels\\ttbatident\\ttbatident\\ttbatident.gsc");
       g_unk009ccef8 = scn;
-      NuGCutSceneFixUp(g_unk009ccf08, scn, 0, -1);
-      g_unk009ccf0c = FUN_006ceef0(g_unk009ccf08, 0, 0, "ttbatident", p, 0, 0);
-      if (g_unk009ccf0c == 0) {
+      NuGCutSceneFixUp(BatIdent.cutscene, scn, 0, -1);
+      BatIdent.instance =
+          FUN_006ceef0(BatIdent.cutscene, 0, 0, "ttbatident", p, 0, 0);
+      if (BatIdent.instance == 0) {
         g_unk00944150 = 0;
       } else {
         g_unk009cd0b8 = 4;
@@ -716,23 +721,23 @@ static void LoadPermData(u32 *p, i32 end) {
         g_unk009ccf00 =
             edrtlBurnoutLoad("levels\\ttbatident\\ttbatident\\ttbatident.bur",
                              p, AsPtr_004f5440(end));
-        g_unk009cd078 = 775.0f;
-        g_unk009cd07c = 790.0f;
-        g_unk009cd098 = 0;
-        g_unk009cd099 = 0;
-        g_unk009cd080 = 800.0f;
+        BatIdent.fades[0][0] = 775.0f;
+        BatIdent.fades[0][1] = 790.0f;
+        BatIdent.fade_types[0] = 0;
+        BatIdent.fade_types[1] = 0;
+        BatIdent.fades[0][2] = 800.0f;
         g_unk009cd0b8 = 5;
-        g_unk009cd084 = 815.0f;
-        g_unk009cd088 = 0.0f;
-        g_unk009cd08c = 0.0f;
-        g_unk009cd090 = 0.0f;
-        g_unk009cd094 = 0.0f;
-        g_unk009ccf68 = 30.0f;
-        *(f32 *)((char *)g_unk009ccf0c + 0x98) = g_unk00a95fe4 * 30.0;
-        *(u32 *)((char *)g_unk009ccf0c + 0x88) &= ~8u;
-        g_unk009ccf64 = 0.0f;
-        g_unk009ccf60 = 0.0f;
-        g_unk009cd0a0 = -1;
+        BatIdent.fades[0][3] = 815.0f;
+        BatIdent.fades[1][0] = 0.0f;
+        BatIdent.fades[1][1] = 0.0f;
+        BatIdent.fades[1][2] = 0.0f;
+        BatIdent.fades[1][3] = 0.0f;
+        BatIdent.fps = 30.0f;
+        *(f32 *)((char *)BatIdent.instance + 0x98) = g_unk00a95fe4 * 30.0;
+        *(u32 *)((char *)BatIdent.instance + 0x88) &= ~8u;
+        BatIdent.unknown_5c = 0.0f;
+        BatIdent.time = 0.0f;
+        BatIdent.music_track = -1;
         g_unk00ad7555 = 0;
       }
     }
@@ -819,19 +824,20 @@ void Unk_004f5740(f32 a, f32 b) {
   if (g_unk009cd0b8 == 5 && g_unk009cced8 != 0 &&
       a >= (p = g_unk00944148 + 5.0 + g_unk00944148 + g_unk0094414c) &&
       b >= (p = g_unk00944148 + 4.0 + g_unk00944148 + g_unk0094414c)) {
-    Unk_006cf0c0(g_unk009ccf0c);
-    instNuGCutSceneStart(g_unk009ccf0c);
+    Unk_006cf0c0(BatIdent.instance);
+    instNuGCutSceneStart(BatIdent.instance);
     g_unk009cd0b8 = 6;
     if (g_unk00944154 != 0) {
-      g_unk009cd0a0 = music_man.GetTrackHandle(0x10, g_unk00944154);
+      BatIdent.music_track = music_man.GetTrackHandle(0x10, g_unk00944154);
     } else {
-      g_unk009cd0a0 = -1;
+      BatIdent.music_track = -1;
     }
-    if (g_unk00a28b4c == 0 && g_unk00a28b50 == 0 && g_unk009cd0a0 != -1 &&
-        music_man.SelectTrackByHandle(0x10, g_unk009cd0a0) != 0 &&
+    if (g_unk00a28b4c == 0 && g_unk00a28b50 == 0 &&
+        BatIdent.music_track != -1 &&
+        music_man.SelectTrackByHandle(0x10, BatIdent.music_track) != 0 &&
         music_man.PlayTrack(0x10, 0) == 1) {
       music_man.SetFader(1.0f, 0.0f);
-      *(f32 *)((char *)g_unk009ccf0c + 0x98) = 0.0f;
+      *(f32 *)((char *)BatIdent.instance + 0x98) = 0.0f;
       g_unk009ccf04 = 1;
     } else {
       g_unk009ccf04 = 0;
@@ -839,25 +845,25 @@ void Unk_004f5740(f32 a, f32 b) {
   }
   if (g_unk009cd0b8 == 6) {
     rtlFrameUpdate(FRAMETIME);
-    g_unk009ccf60 = g_unk009ccf60 + FRAMETIME;
+    BatIdent.time = BatIdent.time + FRAMETIME;
     if (g_unk009ccf04 != 0 && music_man.GetStatus(0x10, 0) != 4 &&
-        g_unk009ccf60 < 3.0f) {
-      *(f32 *)((char *)g_unk009ccf0c + 0x98) = 0.0f;
+        BatIdent.time < 3.0f) {
+      *(f32 *)((char *)BatIdent.instance + 0x98) = 0.0f;
     } else {
       g_unk009ccf04 = 0;
-      *(f32 *)((char *)g_unk009ccf0c + 0x98) = g_unk009ccf68 * FRAMETIME;
+      *(f32 *)((char *)BatIdent.instance + 0x98) = BatIdent.fps * FRAMETIME;
     }
     if (g_unk009ccef8 != 0) {
       NuGScnUpdate(g_unk009ccef8, FRAMETIME * 60.0);
     }
     FUN_006d1e40(0, 0, 1.0f);
-    if (instNuGCutSceneIsFinished(g_unk009ccf0c) != 0) {
+    if (instNuGCutSceneIsFinished(BatIdent.instance) != 0) {
       g_unk009cd0b8 = 7;
-    } else if (g_unk009ccf60 >= g_unk00944198) {
+    } else if (BatIdent.time >= g_unk00944198) {
       g_unk009cd0b4 = g_unk009cd0b4 + FRAMETIME;
       if ((GamePad[0].buttons_pressed & g_unk0095f750) != 0 ||
           (GamePad[1].buttons_pressed & g_unk0095f750) != 0) {
-        FUN_006d1200(g_unk009ccf0c);
+        FUN_006d1200(BatIdent.instance);
         g_unk009cd0b8 = 7;
         music_man.StopAll(0);
         if (g_unk00944098 == 0) {
@@ -923,21 +929,23 @@ void Unk_004f5ae0(void) {
       FUN_006f04f0((nugscn_s *)g_unk009ccef8);
     }
     f32 lim = 30.0;
-    if (((F90View *)g_unk009ccf0c)->f90 < 30.0) {
+    if (((F90View *)BatIdent.instance)->f90 < 30.0) {
       NuRndrRect2di(
           0, 0, 0x2800, 0xe00,
-          (u32)((1.0 - (((F90View *)g_unk009ccf0c)->f90 - 1.0) / 29.0) * 128.0)
+          (u32)((1.0 - (((F90View *)BatIdent.instance)->f90 - 1.0) / 29.0) *
+                128.0)
               << 24,
           g_unk00a97cf0);
     } else {
-      f32 e = ((F8View *)g_unk009ccf08)->f8 - lim;
-      if (((F90View *)g_unk009ccf0c)->f90 > e) {
+      f32 e = ((F8View *)BatIdent.cutscene)->f8 - lim;
+      if (((F90View *)BatIdent.instance)->f90 > e) {
         NuRndrRect2di(
             0, 0, 0x2800, 0xe00,
-            (u32)(((((F90View *)g_unk009ccf0c)->f90 - e) / lim) * 128.0) << 24,
+            (u32)(((((F90View *)BatIdent.instance)->f90 - e) / lim) * 128.0)
+                << 24,
             g_unk00a97cf0);
       } else {
-        FUN_0061ce10(&g_unk009ccf08);
+        FUN_0061ce10(&BatIdent);
       }
     }
   }
@@ -2458,7 +2466,7 @@ extern i32 GameMenuLevel;
 // GLOBAL: LEGOBATMAN 0x00ad341c
 extern i32 saveload_status;
 // GLOBAL: LEGOBATMAN 0x00a9601c
-extern f32 g_unk00a9601c;
+f32 g_unk00a9601c;
 // GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00936f04

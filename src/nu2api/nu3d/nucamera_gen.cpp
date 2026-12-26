@@ -302,7 +302,7 @@ extern f32 zx;
 // GLOBAL: LEGOBATMAN 0x029f3414
 extern f32 zy;
 // GLOBAL: LEGOBATMAN 0x029e3c6c
-extern f32 g_unk029e3c6c;
+f32 g_unk029e3c6c;
 // GLOBAL: LEGOBATMAN 0x029edc9c
 extern f32 g_unk029edc9c;
 
@@ -518,7 +518,7 @@ extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3fb4
-extern i32 g_unk029f3fb4;
+i32 g_unk029f3fb4;
 
 // FUNCTION: LEGOBATMAN 0x007164b0
 void Unk_007164b0(void) { g_unk029f3fb4 = 0; }

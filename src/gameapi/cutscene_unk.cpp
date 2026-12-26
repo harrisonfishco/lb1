@@ -1588,7 +1588,7 @@ struct CutsceneHolder_unk {
 
 i32 g_unk00acb798;
 i32 g_unk00acb728;
-extern f32 g_unk00aca83c;
+f32 g_unk00aca83c;
 extern f32 g_unk00aca890;
 void SetUnk00a28cd0(i32 v);
 void PcSetFlag009d58f8(u8 v);

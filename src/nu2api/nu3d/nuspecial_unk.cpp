@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern int special_debug;
+int special_debug;
 
 // 0x006fced0 again: static and empty, but called with a pointer argument, so
 // VC8 keeps the call and knows it clobbers nothing (matches the original's
@@ -420,7 +420,7 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
 
 void RndrStateSetReflection(i32 reflection);
 // GLOBAL: LEGOBATMAN 0x029f3f20
-extern i32 g_unk029f3f20;
+i32 g_unk029f3f20;
 
 // FUNCTION: LEGOBATMAN 0x0070f4f0
 extern "C" void NuSpecialReflection(i32 reflection) {
@@ -874,7 +874,7 @@ extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 extern int nuspecial_nshadowlights;
 
 // GLOBAL: LEGOBATMAN 0x029edc84
-extern nulight_s *nuspecial_shadowlights[4];
+nulight_s *nuspecial_shadowlights[4];
 
 // GLOBAL: LEGOBATMAN 0x029f1964
 extern int nuspecial_shadowLightHaveClipOverrides;

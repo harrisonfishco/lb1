@@ -134,7 +134,7 @@ void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
   PCSpecialTransposeMatrix(out, matrix);
 }
 
-i32 g_unk009d1018;
+extern i32 g_unk009d1018;
 
 // FUNCTION: LEGOBATMAN 0x006e43b0
 static void FUN_006e43b0(NUVEC *out, const NUVEC *in, const NUMTX *matrix) {
@@ -499,7 +499,7 @@ struct Unk6e47f0Tex {
   char pad30[0x38 - 0x30];
 };
 extern Unk6e47f0Tex g_unk00b10ad8_v[32];
-extern i32 g_unk029dcbb8;
+i32 g_unk029dcbb8;
 
 // FUNCTION: LEGOBATMAN 0x006e47b0
 i32 Unk_006e47b0(void) { return 0; }
@@ -1773,9 +1773,9 @@ extern "C" void D3DUnk00531410(const char *path, IDirect3DBaseTexture9 **out);
 extern "C" void D3DUnk00531230(const char *path, IDirect3DTexture9 **out);
 
 // GLOBAL: LEGOBATMAN 0x029dcbbc
-extern IDirect3DBaseTexture9 *g_LegoEnvTexture;
+IDirect3DBaseTexture9 *g_LegoEnvTexture;
 // GLOBAL: LEGOBATMAN 0x029dcbc0
-extern IDirect3DBaseTexture9 *g_PhongEnvTexture;
+IDirect3DBaseTexture9 *g_PhongEnvTexture;
 // GLOBAL: LEGOBATMAN 0x00b0988c
 extern IDirect3DTexture9 *g_permTexture2d;
 // GLOBAL: LEGOBATMAN 0x02996568

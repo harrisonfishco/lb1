@@ -851,7 +851,7 @@ void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
   }
 }
 // GLOBAL: LEGOBATMAN 0x029f3e01
-extern u8 ForcePlayEndFrame;
+u8 ForcePlayEndFrame;
 // GLOBAL: LEGOBATMAN 0x029f3e02
 extern u8 ForceEulerToQuat;
 // GLOBAL: LEGOBATMAN 0x00897c0c
@@ -3962,7 +3962,7 @@ struct ScreenGrabBmpInfoHeader {
 // GLOBAL: LEGOBATMAN 0x009a6eb0
 static i32 dump_state = -1;
 // GLOBAL: LEGOBATMAN 0x029f3f9c
-extern i32 NuRndrDoingScreenGrab;
+i32 NuRndrDoingScreenGrab;
 
 float NuFmod(float a, float b);
 __int64 NuFileSize(char *filepath);

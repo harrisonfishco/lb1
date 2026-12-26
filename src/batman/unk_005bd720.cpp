@@ -214,7 +214,7 @@ extern TIMER SuperStoryTimer;
 // GLOBAL: LEGOBATMAN 0x00ab0858
 extern i32 SuperStoryScore;
 // GLOBAL: LEGOBATMAN 0x00ab0884
-extern i32 NextArea_FreePlay;
+i32 NextArea_FreePlay;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 
@@ -319,7 +319,7 @@ extern STATUSCOLLECT_s *Game_CompletionSave;
 // GLOBAL: LEGOBATMAN 0x00ab0904
 extern i32 COMPLETIONPOINTS;
 // GLOBAL: LEGOBATMAN 0x00ab0930
-extern i32 GOLDBRICKPOINTS;
+i32 GOLDBRICKPOINTS;
 // GLOBAL: LEGOBATMAN 0x00ab0960
 extern void (*Game_100PercentFn)(void);
 // GLOBAL: LEGOBATMAN 0x00ab0964
@@ -387,7 +387,7 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x00a96370
-extern i32 LookAtBoth;
+i32 LookAtBoth;
 
 // FUNCTION: LEGOBATMAN 0x005bdf70
 void SetBonusWinner(i32 player) {
@@ -414,7 +414,7 @@ void ResetGameMessages(void);
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00ab088c
-extern i32 BonusWinFlag;
+i32 BonusWinFlag;
 // GLOBAL: LEGOBATMAN 0x009630c0
 extern i32 g_unk009630c0;
 
@@ -516,7 +516,7 @@ f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x00ab0970
-extern char VersionName[64];
+char VersionName[64];
 
 // FUNCTION: LEGOBATMAN 0x005be2a0
 void LoadVersionName(char *file) {
@@ -559,7 +559,7 @@ void SuperCounterConfig_Reset(SUPERCOUNTER *counter);
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x00ab09b4
-extern i32 g_unk00ab09b4;
+i32 g_unk00ab09b4;
 // GLOBAL: LEGOBATMAN 0x0096549c
 extern f32 g_unk0096549c;
 // GLOBAL: LEGOBATMAN 0x0095ed7c

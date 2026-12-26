@@ -863,7 +863,7 @@ extern i16 g_unk00961a88;
 extern i16 LEGOACT_FALL;
 extern i32 g_unk00960498;
 f32 g_unk00ac74f8;
-extern f32 g_unk00ad0c04;
+f32 g_unk00ad0c04;
 extern f32 g_unk00ad0c08;
 extern f32 FRAMETIME;
 void FUN_006302c0(char *obj, f32 *out);
@@ -3600,7 +3600,7 @@ struct Unk4bee60Obj {
 // GLOBAL: LEGOBATMAN 0x00936454
 extern i16 g_unk00936454;
 // GLOBAL: LEGOBATMAN 0x009c61d4
-extern u32 g_unk009c61d4;
+u32 g_unk009c61d4;
 extern i32 g_unk00aca574;
 // GLOBAL: LEGOBATMAN 0x00aca58c
 extern i32 g_unk00aca58c;

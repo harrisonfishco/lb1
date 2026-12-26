@@ -66,7 +66,7 @@ extern f32 DrawBuildUpTime;
 
 extern f32 MiniKitScale;
 
-extern f32 DrawMiniKitTime;
+f32 DrawMiniKitTime;
 
 f32 statstime;
 
@@ -351,7 +351,7 @@ struct Unk4dbe70Pl {
   f32 hud_icon_timer;
 };
 extern char *g_unk009c59cc;
-extern f32 minikittime;
+f32 minikittime;
 extern i32 Paused;
 extern i32 NetPaused;
 extern i32 SuperStory;
@@ -785,7 +785,7 @@ extern u8 g_unk009c59fc;
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern PanelOptions_004ddc80 *g_unk00ab0578;
 // GLOBAL: LEGOBATMAN 0x00ab3990
-extern i32 g_unk00ab3990;
+i32 g_unk00ab3990;
 // GLOBAL: LEGOBATMAN 0x009364d0
 extern i16 g_unk009364d0;
 // GLOBAL: LEGOBATMAN 0x009ca870
@@ -1141,7 +1141,7 @@ extern f32 HudCoinAdjustY;
 // GLOBAL: LEGOBATMAN 0x00943800
 extern f32 PANEL_COINSCALE_END;
 // GLOBAL: LEGOBATMAN 0x00aca438
-extern i32 g_unk00aca438;
+i32 g_unk00aca438;
 // GLOBAL: LEGOBATMAN 0x00aca42c
 extern i32 g_unk00aca42c;
 // GLOBAL: LEGOBATMAN 0x0094381c
@@ -1956,7 +1956,7 @@ i16 g_unk009cda88;
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ab0880
-extern u32 g_unkab0880;
+u32 g_unkab0880;
 // GLOBAL: LEGOBATMAN 0x00a95fd0
 extern f32 g_unk00a95fd0;
 // GLOBAL: LEGOBATMAN 0x00aca554

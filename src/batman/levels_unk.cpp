@@ -6013,7 +6013,7 @@ void LevelSplines_InitForGame(LEVELSPLINE *splines) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00acb6bc
-extern i32 RenderHubFromCutscenePlayer;
+i32 RenderHubFromCutscenePlayer;
 
 struct Unk60f100Mission;
 Unk60f100Mission *Mission_Active(void *ms);

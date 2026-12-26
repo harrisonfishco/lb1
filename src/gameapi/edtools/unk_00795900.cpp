@@ -1817,7 +1817,7 @@ i32 PlaceableHelper::IsEditorObject(ClassObject &object) {
 
 // Value type ids registered by the class editor.
 // GLOBAL: LEGOBATMAN 0x02a125d8
-extern i32 g_unk02a125d8; // "Char"
+i32 g_unk02a125d8; // "Char"
 // GLOBAL: LEGOBATMAN 0x02a125dc
 extern i32 g_unk02a125dc; // "Short"
 extern i32 g_unk02a125e0;

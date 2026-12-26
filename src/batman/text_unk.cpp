@@ -1340,12 +1340,12 @@ struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 extern u8 *MissionSys;
 extern i32 netclient;
-extern f32 DoubleScoreTime;
+f32 DoubleScoreTime;
 extern f32 g_unk00a95ff0;
 extern f32 g_unk00a95ff8;
 extern i32 menu_flash;
 f32 g_unk00a96078;
-extern f32 MainRenderTargetTime;
+f32 MainRenderTargetTime;
 extern f32 MainRenderTime;
 
 static inline f32 GameTimingPromptTarget(i32 menu) {

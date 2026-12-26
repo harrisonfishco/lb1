@@ -378,7 +378,7 @@ struct Unk_00492f80_s {
 i32 Unk_00492f80_s::Get() { return value; }
 
 // GLOBAL: LEGOBATMAN 0x009c5870
-extern i32 g_unk009c5870;
+i32 g_unk009c5870;
 
 // FUNCTION: LEGOBATMAN 0x00492f90
 i32 FUN_00492f90(void) { return g_unk009c5870 == 0; }
@@ -781,7 +781,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 
 extern i32 menu_flash;
 
-extern i16 g_unk009cd788;
+i16 g_unk009cd788;
 
 extern char **TTab;
 
@@ -1062,7 +1062,7 @@ extern i32 g_unk009c5974;
 extern i32 NextArea_FreePlay;
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ad1168
-extern i32 g_unk00ad1168[2];
+i32 g_unk00ad1168[2];
 
 // from saga-pc legogame/hub.cpp
 // FUNCTION: LEGOBATMAN 0x00494f30
@@ -3147,7 +3147,7 @@ struct World00499f20 {
   Area00499f20 *area;
 };
 extern WORLDINFO_s *WORLD;
-extern i16 g_unk009cd710;
+i16 g_unk009cd710;
 i16 g_unk009cd714;
 i16 g_unk009cda5c;
 i16 g_unk009cda60;
@@ -3302,7 +3302,7 @@ extern i16 g_unk009cd8a8;
 // GLOBAL: LEGOBATMAN 0x009cd898
 extern i16 g_unk009cd898;
 // GLOBAL: LEGOBATMAN 0x00ad1170
-extern i32 HubArcadeScore[2];
+i32 HubArcadeScore[2];
 void Text_MakeScore(u32 score, char *text);
 void *FUN_00648170(i32 *out, char ***tbl);
 
@@ -3455,7 +3455,7 @@ i16 g_unk009cd7e4;
 // GLOBAL: LEGOBATMAN 0x009cd7f0
 i16 g_unk009cd7f0;
 // GLOBAL: LEGOBATMAN 0x00ad117c
-extern i16 *g_unk00ad117c;
+i16 *g_unk00ad117c;
 // GLOBAL: LEGOBATMAN 0x00a95ff8
 extern f32 g_unk00a95ff8;
 void FUN_004de370(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores);
