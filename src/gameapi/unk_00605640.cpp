@@ -1455,8 +1455,6 @@ struct WhipUser {
 extern u32 g_unk0095f730; // special button
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
 // GLOBAL: LEGOBATMAN 0x009619f0
 extern i16 g_unk009619f0;
 // GLOBAL: LEGOBATMAN 0x00961a28
@@ -1778,8 +1776,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     if (mode == 0) {
       if (IsUnk0062bf50Clear((Unk0062bf50 *)object, 0x13)) {
         whipper = (WHIPPER *)FindNearestEntry_00605e30(
-            (u8 *)g_unk00960894, &WHIP(object)->lower_position, (u8 *)object,
-            0);
+            (u8 *)WORLD, &WHIP(object)->lower_position, (u8 *)object, 0);
         if (whipper != NULL) {
           FUN_0062c880((char *)object, (i32)whipper, 0x13);
         }

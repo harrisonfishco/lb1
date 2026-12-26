@@ -1093,7 +1093,8 @@ extern i32 g_unk009cac14;
 // GLOBAL: LEGOBATMAN 0x00aca8c4
 extern i32 g_unk00aca8c4;
 // GLOBAL: LEGOBATMAN 0x00aca894
-extern LevelData004afd60 *g_unk00aca894;
+struct LEVELDATA_s;
+extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x009629c4
 extern i32 g_unk009629c4;
 // GLOBAL: LEGOBATMAN 0x00aca34c
@@ -1418,7 +1419,7 @@ i32 Batte_main(i32 argc, char **argv) {
     g_unk009ca1dc = 0;
   }
 
-  g_unk009629c4 = g_unk00aca894[g_unk00aca8c4].area_index;
+  g_unk009629c4 = ((LevelData004afd60 *)LDataList)[g_unk00aca8c4].area_index;
   g_unk00aca34c = -1;
   g_unk00aca558 = 0;
   if (g_unk009629c4 != -1 && g_unk00aca554[g_unk009629c4].bonus) {

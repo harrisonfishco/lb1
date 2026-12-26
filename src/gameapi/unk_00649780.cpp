@@ -903,7 +903,8 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
   return ret;
 }
 
-extern void *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 void GameObjectOrigin(GameObject_s *object);
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);

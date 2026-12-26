@@ -1999,7 +1999,7 @@ struct numtx_s {
 };
 typedef nuvec4_s NUVEC4;
 typedef numtx_s NUMTX;
-extern NUMTX g_camera_mtx_029f3d20;
+extern "C" NUMTX CameraMtx;
 extern NUMTX numtx_identity;
 void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);
@@ -2031,15 +2031,14 @@ i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity) {
   if (intensity != NULL) {
     rndrstream_specular_intensity = *intensity;
   }
-  NuVecInvMtxRotate(&view_direction, &rndrstream_specular_dir,
-                    &g_camera_mtx_029f3d20);
+  NuVecInvMtxRotate(&view_direction, &rndrstream_specular_dir, &CameraMtx);
   NuVecLerp(&half_direction, &view_direction, &camvec, 0.5f);
-  NuVecMtxRotate(&half_direction, &half_direction, &g_camera_mtx_029f3d20);
+  NuVecMtxRotate(&half_direction, &half_direction, &CameraMtx);
   NuVecNorm(&half_direction, &half_direction);
   NuVecNorm(&light_direction, &rndrstream_specular_dir);
-  eye_direction.x = -g_camera_mtx_029f3d20.m20;
-  eye_direction.y = -g_camera_mtx_029f3d20.m21;
-  eye_direction.z = -g_camera_mtx_029f3d20.m22;
+  eye_direction.x = -CameraMtx.m20;
+  eye_direction.y = -CameraMtx.m21;
+  eye_direction.z = -CameraMtx.m22;
   facing = NuVecDot(&eye_direction, &light_direction);
   axis = half_direction;
   matrix = numtx_identity;

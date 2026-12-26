@@ -520,7 +520,7 @@ static void Signal_ResetAnim(SignalAnimView *signal) {
 
 extern f32 g_unk00851344;
 
-extern "C" f32 FRAMETIME;
+extern f32 FRAMETIME;
 extern char *g_unk00ab3960[8];
 i32 qrand(void);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);

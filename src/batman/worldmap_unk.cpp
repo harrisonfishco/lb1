@@ -1258,7 +1258,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0085fb04
 extern i32 g_unk0085fb04[3];
 // GLOBAL: LEGOBATMAN 0x00960894
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00945f64
 extern char *g_unk00945f64[];
 char *GetNamedGameObject(void *aisys, char *name);
@@ -1315,10 +1315,10 @@ void WorldMap::Update(f32 dt) {
   if (IsInteractiveMode() != 0 || mode == 2) {
     f9a8 = SeekValF(f9a8, target2, rate);
   }
-  if (WORLD != 0) {
+  if (((char *)WORLD) != 0) {
     char *obj = obj9bc;
     if (obj == 0) {
-      obj = GetNamedGameObject(*(void **)(WORLD + 0x2bf8),
+      obj = GetNamedGameObject(*(void **)(((char *)WORLD) + 0x2bf8),
                                g_unk00945f64[episode_id]);
     }
     obj9bc = obj;

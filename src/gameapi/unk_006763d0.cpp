@@ -196,7 +196,8 @@ struct PuzzleObjView {
   char pad0[0x19c];
   nuvec_s pos19c;
 };
-extern PuzzleWorldView *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
@@ -244,7 +245,7 @@ static PuzzleItemView0094 *FUN_00676650(char *obj) {
   i32 i;
   i32 found = -1;
   best = best * best;
-  for (i = 0; i < WORLD->puzzle->count; i++) {
+  for (i = 0; i < ((PuzzleWorldView *)WORLD)->puzzle->count; i++) {
     if (!(it->flags54 & 4) && (it->flags54 & 1) && (it->flags54 & 2)) {
       f32 d = NuVecXZDistSqr(&((PuzzleObjView *)obj)->pos19c, &it->pos34, 0);
       if (d < best) {
@@ -255,7 +256,7 @@ static PuzzleItemView0094 *FUN_00676650(char *obj) {
     it++;
   }
   if (found != -1) {
-    return &WORLD->puzzle->items[found];
+    return &((PuzzleWorldView *)WORLD)->puzzle->items[found];
   }
   return 0;
 }
@@ -1264,7 +1265,7 @@ extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-extern nuvec_s ShadNorm;
+extern "C" nuvec_s ShadNorm;
 extern f32 g_unk009ca98c;
 extern const f64 g_unk00851338;
 extern const f64 g_unk00851370;

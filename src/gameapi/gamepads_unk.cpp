@@ -2089,7 +2089,7 @@ extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095ff24
-extern i32 g_unk0095ff24;
+extern i32 obstacle_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00960e00
 extern i32 g_unk00960e00;
 // GLOBAL: LEGOBATMAN 0x00a97dbc
@@ -2111,7 +2111,8 @@ void FUN_005a6750(char *t, char *o) {
       *(f32 *)(t + 0x74) = 1.0f;
     } else {
       i32 **gizmo = *(i32 ***)(t + 0xb8);
-      if (gizmo != 0 && t[0x83] == 3 && ((u8 *)gizmo)[6] == g_unk0095ff24) {
+      if (gizmo != 0 && t[0x83] == 3 &&
+          ((u8 *)gizmo)[6] == obstacle_gizmotype_id) {
         char *g = *(char **)gizmo;
         linked = *(i32 *)(*(char **)(g + 0x34) + 0x18);
         if ((t[0x84] & 1) == 0 && g[0xc4] == 4) {
@@ -2178,7 +2179,8 @@ void FUN_005a6750(char *t, char *o) {
   if (*(char **)(t + 0xb8) == 0) {
     Technos_FindTgt((TechnoTarget_s *)t);
   }
-  if (t[0x83] == 3 && (*(u8 *)(*(char **)(t + 0xb8) + 6)) == g_unk0095ff24) {
+  if (t[0x83] == 3 &&
+      (*(u8 *)(*(char **)(t + 0xb8) + 6)) == obstacle_gizmotype_id) {
     char *g = **(char ***)(t + 0xb8);
     if (t[0x82] == 2 && o != 0 && (o[0x24c] == 0 || o[0x24c] == 1)) {
       f32 step;

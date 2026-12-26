@@ -56,7 +56,8 @@ void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b,
 i32 FUN_005adb00(TechnoView_005adb00 *t);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 // GLOBAL: LEGOBATMAN 0x00960894
-extern char *WORLD_;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
 // GLOBAL: LEGOBATMAN 0x00935980
@@ -93,7 +94,7 @@ extern nuvec_s v000;
     }                                                                          \
     if (UAT(o, 0x15d0, i32) == 0)                                              \
       UAT(o, 0x15d0, void *) =                                                 \
-          FUN_005e2220(UAT(WORLD_, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)o,  \
+          FUN_005e2220(UAT(WORLD, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)o,   \
                        UAT(o, 0x3ec, i32), UAT(o, 0x3f0, u8), 2, 0);           \
     if (UAT(o, 0x15d0, i32) != 0)                                              \
       GameObjectSetCanUse(go,                                                  \
@@ -103,10 +104,10 @@ extern nuvec_s v000;
     loc[0] = UAT(o, 0x80, u32);                                                \
     loc[1] = UAT(o, 0x84, u32);                                                \
     loc[2] = UAT(o, 0x88, u32);                                                \
-    hit = Ledge_AttachPoint(o, WORLD_, (f32 *)loc, 0, 0, &out, 0, 0, 0);       \
+    hit = Ledge_AttachPoint(o, WORLD, (f32 *)loc, 0, 0, &out, 0, 0, 0);        \
     if (hit != 0)                                                              \
       Ledge_AttachTo(o, hit, (f32 *)loc, out);                                 \
-    AISysGetCharacterPathPos(UAT(WORLD_, 0x2bf8, AISYS_s *), o, o + 0x290,     \
+    AISysGetCharacterPathPos(UAT(WORLD, 0x2bf8, AISYS_s *), o, o + 0x290,      \
                              0xff, 1);                                         \
     return 1;                                                                  \
   }
@@ -143,7 +144,7 @@ struct AIPATHNODE;
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 void FUN_006a9f40(void *context, AIPATH *path, AIPATHNODE *node);
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern void *CurTerr;
+extern "C" void *CurTerr;
 
 struct PathNode00411d90 { // 0x5c
   char pad0[4];
@@ -221,7 +222,7 @@ i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
     }
     if (UAT(go, 0x15d0, i32) == 0)
       UAT(go, 0x15d0, void *) =
-          FUN_005e2220(UAT(WORLD_, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)go,
+          FUN_005e2220(UAT(WORLD, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)go,
                        UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, char *) != 0)
       GameObjectSetCanUse((GameObject_s *)go,
@@ -716,7 +717,7 @@ i32 FUN_00413160(Packet00411d90 *packet, Object00412f80 *object) {
   CLIMB_SLOT *slot = UAT(owner, 0x15f8, CLIMB_SLOT *);
   if (slot == 0 || slot->connection != (struct AIPATHCNX *)packet->connection) {
     UAT(owner, 0x15f8, CLIMB_SLOT *) =
-        FindClimbObject(UAT(WORLD_, 0x478c, CLIMB_SYSTEM *),
+        FindClimbObject(UAT(WORLD, 0x478c, CLIMB_SYSTEM *),
                         (struct AIPATHCNX *)packet->connection);
   }
   if (UAT(owner, 0x15f8, CLIMB_SLOT *) != 0) {
@@ -783,7 +784,7 @@ i32 FUN_00413330(void *system, Packet00411d90 *packet, Object00412f80 *object) {
   UnkAIReset((UnkAIResetView *)owner);
   nuvec_s pos = UAT(owner, 0x80, nuvec_s);
   i32 angle;
-  i32 hit = Ledge_AttachPoint(owner, WORLD_, &pos.x, 0, 0, &angle, 0, 0, 0);
+  i32 hit = Ledge_AttachPoint(owner, WORLD, &pos.x, 0, 0, &angle, 0, 0, 0);
   if (hit != 0)
     Ledge_AttachTo(owner, hit, &pos.x, angle);
   return 0;
@@ -814,7 +815,7 @@ i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
     }
     if (UAT(go, 0x15d0, i32) == 0)
       UAT(go, 0x15d0, void *) =
-          FUN_005e2220(UAT(WORLD_, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)go,
+          FUN_005e2220(UAT(WORLD, 0x4784, Unk5e2220Table *), (Unk5e22c0 *)go,
                        UAT(go, 0x3ec, i32), UAT(go, 0x3f0, u8), 2, 0);
     if (UAT(go, 0x15d0, i32) != 0) {
       void *other = UAT(UAT(go, 0x15d0, char *),

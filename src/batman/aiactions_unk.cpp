@@ -2039,7 +2039,8 @@ struct Unk0045c150World {
   Unk0045c150Item *items;
   i32 count;
 };
-extern Unk0045c150World *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x0045c0b0
 static Unk0045c150Item *LocalGetRandomSpawnZipUp(Unk0045c150Item **zipups,
@@ -2070,8 +2071,9 @@ static Unk0045c150Item *LocalGetRandomSpawnZipUp(Unk0045c150Item **zipups,
 // FUNCTION: LEGOBATMAN 0x0045c150
 static Unk0045c150Item *FindSpawnZipUp(char *name) {
   i32 index;
-  Unk0045c150Item *zipup = WORLD->items;
-  for (index = 0; index < WORLD->count; ++index, ++zipup) {
+  Unk0045c150Item *zipup = ((Unk0045c150World *)WORLD)->items;
+  for (index = 0; index < ((Unk0045c150World *)WORLD)->count;
+       ++index, ++zipup) {
     if (zipup->active && zipup->visible && NuStrICmp(name, zipup->name) == 0) {
       return zipup;
     }
@@ -11946,7 +11948,7 @@ i32 Action_SnapWeaponOut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-extern i32 g_unk0095fb5c; // techno gizmo type id
+extern i32 techno_gizmotype_id;
 extern f32 g_unk009ca98c; // GameShadow probe height
 // GLOBAL: LEGOBATMAN 0x0099e294
 extern f32 ai_moveradius;
@@ -11995,7 +11997,7 @@ void UnkAIReset(struct UnkAIResetView *o);
 // GLOBAL: LEGOBATMAN 0x0095fe74
 extern i32 spinner_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00960048
-extern i32 g_unk00960048; // lever gizmo type id
+extern i32 lever_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x009604e0
 extern i32 g_unk009604e0;
 // GLOBAL: LEGOBATMAN 0x009604e4
@@ -12096,7 +12098,7 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     gizmo = set->triggers[trigger_index];
     if (gizmo == NULL)
       return 0;
-    if (gizmo->type_id == g_unk00960048) {
+    if (gizmo->type_id == lever_gizmotype_id) {
       if (*(void **)((u8 *)object->p50->p0c + 0x174) != NULL) {
         u8 *lever = (u8 *)gizmo->object;
         dist = NuVecXZDistSqr(&packet->pos14c, &target->position, &offset);
@@ -12155,7 +12157,7 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
         object->p112c->buttons8 |= g_unk0095f728;
       }
-    } else if (gizmo->type_id == g_unk0095fb5c) {
+    } else if (gizmo->type_id == techno_gizmotype_id) {
       Techno_CheckFlag((TechnoViewWorld *)object,
                        (TechnoViewTech *)gizmo->object);
       if (*(void **)((u8 *)object->p50->p0c + 0x174) != NULL) {
@@ -12288,7 +12290,7 @@ i32 Action_PullLever(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *name = NuStrIStr(args[i], "lever=");
       if (name != NULL) {
         GIZMO_s *gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
-                                         g_unk00960048, name + 6);
+                                         lever_gizmotype_id, name + 6);
         if (gizmo == NULL || gizmo->object == NULL) {
           continue;
         }
@@ -12431,8 +12433,8 @@ i32 Action_UseTechno(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *s = NuStrIStr(args[i], "name=");
       if (s == 0)
         continue;
-      GIZMO_s *gizmo =
-          GizmoFindByName(g_unk00960894->gizmoSys2b0c, g_unk0095fb5c, s + 5);
+      GIZMO_s *gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
+                                       techno_gizmotype_id, s + 5);
       if (gizmo == 0 || gizmo->object == 0)
         continue;
       TECHNO_s *techno = (TECHNO_s *)gizmo->object;

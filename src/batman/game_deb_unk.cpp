@@ -654,7 +654,7 @@ float edanimPlayerAnimDistance(i32 parameter_index) {
 
 extern i32 edanim_nearest;
 
-extern NUGSCN *edbits_base_scene;
+extern void *unk_00a28d00;
 
 i32 NuGScnNumSpecials(NUGSCN *);
 
@@ -667,11 +667,11 @@ void edanimDetermineNearestAnim(f32 distance) {
   NUVEC delta;
   f32 candidate;
   i32 i;
-  if (edbits_base_scene == NULL) {
+  if (((NUGSCN *)unk_00a28d00) == NULL) {
     return;
   }
   if (edanim_nearest != -1) {
-    NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+    NuGScnGetSpecial(&special, ((NUGSCN *)unk_00a28d00), edanim_nearest);
     NuVecSub(&delta, &edanim_cam_pos, NuSpecialGetPos(&special));
     candidate = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     if (candidate == 0.0f) {
@@ -680,8 +680,8 @@ void edanimDetermineNearestAnim(f32 distance) {
   }
   edanim_nearest = -1;
   edanim_nearest_param_id = -1;
-  for (i = 0; i < NuGScnNumSpecials(edbits_base_scene); ++i) {
-    NuGScnGetSpecial(&special, edbits_base_scene, i);
+  for (i = 0; i < NuGScnNumSpecials(((NUGSCN *)unk_00a28d00)); ++i) {
+    NuGScnGetSpecial(&special, ((NUGSCN *)unk_00a28d00), i);
     NuVecSub(&delta, &edanim_cam_pos, NuSpecialGetPos(&special));
     candidate = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     if (distance < 0.0f || candidate < distance) {
@@ -716,7 +716,7 @@ void edanimDetermineNearestParticle(f32 distance) {
     return;
   }
 
-  NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+  NuGScnGetSpecial(&special, ((NUGSCN *)unk_00a28d00), edanim_nearest);
   base_position = NuSpecialGetPos(&special);
 
   if (edanim_nearest_particle != -1) {
@@ -763,7 +763,7 @@ void edanimDetermineNearestSound(f32 distance) {
     return;
   }
 
-  NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+  NuGScnGetSpecial(&special, ((NUGSCN *)unk_00a28d00), edanim_nearest);
   base_position = NuSpecialGetPos(&special);
 
   if (edanim_nearest_sound != -1) {
@@ -807,7 +807,7 @@ void edanimFreeParam(i32 index) {
 // FUNCTION: LEGOBATMAN 0x00561170
 void edanimSoundPlace(i32 sound_index, NUVEC *position) {
   nuhspecial_s special;
-  NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+  NuGScnGetSpecial(&special, ((NUGSCN *)unk_00a28d00), edanim_nearest);
   NuVecSub(&AnimParams[edanim_nearest_param_id].sound_positions[sound_index],
            position, NuSpecialGetPos(&special));
 }
@@ -837,7 +837,7 @@ void edanimSoundDestroy(i32 parameter_index, i32 sound_index) {
 // FUNCTION: LEGOBATMAN 0x00561270
 void edanimParticlePlace(i32 particle_index, NUVEC *position) {
   nuhspecial_s special;
-  NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+  NuGScnGetSpecial(&special, ((NUGSCN *)unk_00a28d00), edanim_nearest);
   NuVecSub((NUVEC *)AnimParams[edanim_nearest_param_id]
                .effect_positions[particle_index],
            position, NuSpecialGetPos(&special));

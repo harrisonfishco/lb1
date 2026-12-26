@@ -434,7 +434,7 @@ extern f32 g_unk009652b0;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern char *g_unk00ab3960;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern char *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 struct GameObject_s;
 struct nuinstanim_s;
 struct Unk632a00Ent {
@@ -633,7 +633,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
           NuSpecialGetVisibilityFn((nuhspecial_s *)&sys->entries[idx]);
         }
       }
-      FUN_005de070((WORLDINFO_s *)g_unk00960894, (GameObject_s *)object);
+      FUN_005de070((WORLDINFO_s *)WORLD, (GameObject_s *)object);
       return 1;
     }
   }

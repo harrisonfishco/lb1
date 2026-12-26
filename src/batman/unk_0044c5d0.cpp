@@ -33,7 +33,8 @@ void Unk_InlineUser_unk_0044c5d0(f32 *v, f32 a, i32 i) {
 
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 // GLOBAL: LEGOBATMAN 0x00960894
-extern u8 *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x0093b104
 extern i32 g_unk0093b104;
 // GLOBAL: LEGOBATMAN 0x0093b108
@@ -65,7 +66,7 @@ u16 FUN_0044c6f0(i32 second, i32 random) {
   } else if (g_unk0093b108 != -1) {
     return g_unk0093b108;
   }
-  if ((*(u32 *)(*(u8 **)(WORLD + 0x130) + 0x7c) & 0x8000) &&
+  if ((*(u32 *)(*(u8 **)(((u8 *)WORLD) + 0x130) + 0x7c) & 0x8000) &&
       g_unk00936460 != 0xffff && APICharacterLoaded((i16)g_unk00936460)) {
     return g_unk00936460;
   }

@@ -446,16 +446,16 @@ void NuCameraSetAxes(NUVEC *axes) { cam_axes = *axes; }
 // FUNCTION: LEGOBATMAN 0x00716370
 void Unk_00716370(NUVEC *out) { *out = cam_axes; }
 
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA CameraMtx;
 
 // The names of the next four are guesses that don't fit; going by the mac
 // names and what each returns, they are NuCameraGetCam, NuCameraGetMtx,
 // NuCameraGetViewMtx and NuCameraGetProjectionMtx.
 // FUNCTION: LEGOBATMAN 0x00716390
-NUCAMERA *NuCameraGetAxes(void) { return &global_camera; }
+NUCAMERA *NuCameraGetAxes(void) { return &CameraMtx; }
 
 // FUNCTION: LEGOBATMAN 0x007163a0
-NUMTX *NuCameraGetAxes2(void) { return &global_camera.mtx; }
+NUMTX *NuCameraGetAxes2(void) { return &CameraMtx.mtx; }
 
 // FUNCTION: LEGOBATMAN 0x007163b0
 NUMTX *NuCameraGetViewportMtx(void) { return &vmtx; }
@@ -518,7 +518,7 @@ extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
   point->x = x * zx;
   point->y = y * zy;
   point->z = 1.0f;
-  NuVecMtxRotate(point, point, &global_camera.mtx);
+  NuVecMtxRotate(point, point, &CameraMtx.mtx);
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3fb4
@@ -570,7 +570,7 @@ i32 FUN_007164c0(void) {
     index = g_unk029f3fb4++;
     state = &CameraSavedStates[index];
     state->zx = zx;
-    state->camera = global_camera;
+    state->camera = CameraMtx;
     state->zy = zy;
     state->zxs = g_unk029e3c6c;
     state->zys = g_unk029edc9c;
@@ -787,10 +787,10 @@ void FUN_006f1e80(i32 a);
 // FUNCTION: LEGOBATMAN 0x00716b20
 void SetCameraUnk716b20(Cam716b20 *cam) {
   if (cam != g_cam29f3fb8 && g_cam29f3fb8 == 0) {
-    g_cam29f2de0 = *(Cam716b20 *)&global_camera;
+    g_cam29f2de0 = *(Cam716b20 *)&CameraMtx;
   }
   if (cam != 0) {
-    g_cam29f3d90 = *(Cam716b20 *)&global_camera;
+    g_cam29f3d90 = *(Cam716b20 *)&CameraMtx;
     FUN_006f1e80((i32)&g_cam29f2de0);
   }
   g_cam29f3fb8 = cam;

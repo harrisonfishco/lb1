@@ -5,7 +5,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 
 #include "../nu2api/nu3d/nucamera.h"
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA CameraMtx;
 extern i32 VehicleArea;
 extern f32 DrawGameObjectsVehicleFarClip;
 extern f32 DrawGameObjectsFarClip;
@@ -14,16 +14,16 @@ extern "C" void DrawGameObjectsDraw(i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0042ce40
 void DrawGameObjects() {
-  const f32 saved_far_clip = global_camera.far_clip_override;
-  global_camera.far_clip_override =
+  const f32 saved_far_clip = CameraMtx.far_clip_override;
+  CameraMtx.far_clip_override =
       VehicleArea != 0 ? DrawGameObjectsVehicleFarClip : DrawGameObjectsFarClip;
-  if (global_camera.far_clip_override > saved_far_clip) {
-    global_camera.far_clip_override = saved_far_clip;
+  if (CameraMtx.far_clip_override > saved_far_clip) {
+    CameraMtx.far_clip_override = saved_far_clip;
   }
-  NuCameraSet(&global_camera);
+  NuCameraSet(&CameraMtx);
   DrawGameObjectsDraw(0);
-  global_camera.far_clip_override = saved_far_clip;
-  NuCameraSet(&global_camera);
+  CameraMtx.far_clip_override = saved_far_clip;
+  NuCameraSet(&CameraMtx);
 }
 
 struct GameObject_s;
@@ -102,8 +102,9 @@ struct Unk0042World {
   AISYS_s *ai_sys; // 0x2bf8
 };
 // GLOBAL: LEGOBATMAN 0x00960894
-extern char *g_unk00960894;
-#define WORLD ((Unk0042World *)g_unk00960894)
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
+#define WORLD ((Unk0042World *)WORLD)
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00ab3790
@@ -790,7 +791,7 @@ extern i32 g_unk00936b74;
 // GLOBAL: LEGOBATMAN 0x00936b78
 extern i32 g_unk00936b78;
 // GLOBAL: LEGOBATMAN 0x00ad1178
-extern i32 g_unk00ad1178;
+extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00966620
@@ -808,7 +809,7 @@ extern "C" i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 i32 FUN_0042e010(Unk0042Obj *object) {
   if (FreePlay != 0 && g_unk00936b74 >= 2 &&
       (VehicleArea == 0 || g_unk00ab0938 == 0) &&
-      (g_unk00ad1178 != 0 || g_unk00936b78 != 0) && object->takeover == 0 &&
+      (Arcade != 0 || g_unk00936b78 != 0) && object->takeover == 0 &&
       (CInfo[object->context].flags & 0x8000) == 0 && object->context != 0x2b &&
       object->draw_result == 0 && (object->tag_flags & 2) == 0) {
     nuvec_s position = ((Unk0042Obj *)player)->last_safe_position;

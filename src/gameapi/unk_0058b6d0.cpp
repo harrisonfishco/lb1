@@ -2259,7 +2259,7 @@ void FUN_0058c4f0(char *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUMTX CameraMtx;
+extern "C" NUMTX CameraMtx;
 // GLOBAL: LEGOBATMAN 0x00969604
 extern NUVEC g_unk00969604;
 // GLOBAL: LEGOBATMAN 0x00ad3b80

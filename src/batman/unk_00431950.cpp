@@ -720,7 +720,7 @@ extern i32 g_unk00aca57c;
 extern f32 g_unk009652c8;
 extern f32 g_unk00ab0848;
 extern f32 AreaPickupScale;
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 i32 FUN_006338d0(char *world);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 
@@ -804,7 +804,7 @@ void FUN_00432860(Unk00432860Obj *obj) {
   if (obj->cdc > 0) {
     i32 area = VehicleArea;
     if (area != 0) {
-      if (FUN_006338d0(WORLD) == 0) {
+      if (FUN_006338d0(((char *)WORLD)) == 0) {
         g_unk00ab0848 = g_unk009652c8 + 1.0;
         return;
       }
@@ -814,7 +814,8 @@ void FUN_00432860(Unk00432860Obj *obj) {
       if (area == 0)
         return;
     } else if (area == 0) {
-      AddGameDebris(*(void **)(WORLD + 0x138), 0x16, (nuvec_s *)obj->pos);
+      AddGameDebris(*(void **)(((char *)WORLD) + 0x138), 0x16,
+                    (nuvec_s *)obj->pos);
       if (VehicleArea == 0 && g_unk00aca57c == 0)
         return;
     }
@@ -1136,7 +1137,7 @@ i32 Unk_00433130(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00433140
 int ReturnZero_00433140(i32 unused) { return 0; }
 
-extern i32 g_unk00ad1178;
+extern i32 Arcade;
 extern i32 g_unk009cca68;
 extern i32 g_unk_00ab39c4;
 extern void *g_unk009ca7f0;
@@ -1157,7 +1158,7 @@ i32 FUN_00433150(void) {
       g_unk009c5a14 = 0.0f;
     }
   }
-  if (g_unk00ad1178 != 0 || g_unk009cca68 != 0 || Cheat_PowerUpActive(-1)) {
+  if (Arcade != 0 || g_unk009cca68 != 0 || Cheat_PowerUpActive(-1)) {
     return 1;
   }
   if (w->level != g_unk009ca7f0 && w->level != g_unk009ca7f4) {
@@ -1626,7 +1627,7 @@ void FUN_00433c40(char *obj) {
           }
         }
       }
-      AddGameDebris(*(void **)(WORLD + 0x138), 0x85, &pos);
+      AddGameDebris(*(void **)(((char *)WORLD) + 0x138), 0x85, &pos);
     }
   }
 }
@@ -3438,9 +3439,9 @@ void Areas_OpenAll(i32 flag) {
     }
   }
   ((char *)g_unk009c59cc)[3] = 1;
-  if (WORLD != 0 && *(i32 *)(WORLD + 0x12c) != 0 &&
-      (*(u32 *)(*(char **)(WORLD + 0x12c) + 0x64) & 0x1000000) != 0) {
-    FUN_00496420(WORLD);
+  if (((char *)WORLD) != 0 && *(i32 *)(((char *)WORLD) + 0x12c) != 0 &&
+      (*(u32 *)(*(char **)(((char *)WORLD) + 0x12c) + 0x64) & 0x1000000) != 0) {
+    FUN_00496420(((char *)WORLD));
   }
   FUN_00434630();
 }

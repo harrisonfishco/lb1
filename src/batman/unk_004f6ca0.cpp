@@ -781,7 +781,7 @@ extern volatile i32 g_unk009cced8; // set by the loading thread
 extern char *g_unk00944154;
 extern i32 g_unk009ccf04;
 extern i32 g_unk00a28b4c, g_unk00a28b50;
-extern f32 g_unk00a95fe0;
+extern f32 FRAMETIME;
 extern f32 g_unk009cd0b4;
 #include "../gameapi/gamepads_unk.h"
 extern volatile i32 g_unk00944098;
@@ -821,23 +821,23 @@ void Unk_004f5740(f32 a, f32 b) {
     }
   }
   if (g_unk009cd0b8 == 6) {
-    rtlFrameUpdate(g_unk00a95fe0);
-    g_unk009ccf60 = g_unk009ccf60 + g_unk00a95fe0;
+    rtlFrameUpdate(FRAMETIME);
+    g_unk009ccf60 = g_unk009ccf60 + FRAMETIME;
     if (g_unk009ccf04 != 0 && music_man.GetStatus(0x10, 0) != 4 &&
         g_unk009ccf60 < 3.0f) {
       *(f32 *)((char *)g_unk009ccf0c + 0x98) = 0.0f;
     } else {
       g_unk009ccf04 = 0;
-      *(f32 *)((char *)g_unk009ccf0c + 0x98) = g_unk009ccf68 * g_unk00a95fe0;
+      *(f32 *)((char *)g_unk009ccf0c + 0x98) = g_unk009ccf68 * FRAMETIME;
     }
     if (g_unk009ccef8 != 0) {
-      FUN_00738160(g_unk009ccef8, g_unk00a95fe0 * 60.0);
+      FUN_00738160(g_unk009ccef8, FRAMETIME * 60.0);
     }
     FUN_006d1e40(0, 0, 1.0f);
     if (instNuGCutSceneIsFinished(g_unk009ccf0c) != 0) {
       g_unk009cd0b8 = 7;
     } else if (g_unk009ccf60 >= g_unk00944198) {
-      g_unk009cd0b4 = g_unk009cd0b4 + g_unk00a95fe0;
+      g_unk009cd0b4 = g_unk009cd0b4 + FRAMETIME;
       if ((GamePad[0].buttons_pressed & g_unk0095f750) != 0 ||
           (GamePad[1].buttons_pressed & g_unk0095f750) != 0) {
         FUN_006d1200(g_unk009ccf0c);
@@ -850,10 +850,10 @@ void Unk_004f5740(f32 a, f32 b) {
     }
   }
   if (g_unk009cd0b8 == 7) {
-    g_unk009cd0bc = g_unk009cd0bc + g_unk00a95fe0;
+    g_unk009cd0bc = g_unk009cd0bc + FRAMETIME;
   }
   if (g_unk0094419c >= 0.0f) {
-    g_unk0094419c = g_unk0094419c + g_unk00a95fe0;
+    g_unk0094419c = g_unk0094419c + FRAMETIME;
   }
 }
 
@@ -2267,7 +2267,7 @@ extern GIZAIMESSAGESYS *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
 extern void *g_unk00ad2a50;
 // GLOBAL: LEGOBATMAN 0x00ad7448
-extern vufnt_s *g_unk00ad7448;
+extern vufnt_s *SmartTextFont;
 // GLOBAL: LEGOBATMAN 0x00ad7434
 extern vufnt_s *g_unk00ad7434;
 // GLOBAL: LEGOBATMAN 0x00944098
@@ -2380,7 +2380,7 @@ void Unk_004f7d80(i32 show_legal) {
 
   PC_CONTROL_CONFIG config;
   memset(&config, 0, sizeof(config));
-  vufnt_s *font = g_unk00ad7448;
+  vufnt_s *font = SmartTextFont;
   u8 keys[4] = {0x3b, 0x3c, 1, 0};
   config.font = font != NULL ? font : g_unk00ad7434;
   config.draw_background = (void (*)(f32, f32, f32))FUN_004f6860;
@@ -2490,7 +2490,7 @@ void FUN_004f84b0(void) {
     f32 elapsed;
     f32 fade_out;
     f32 alpha;
-    g_unk00a95fe0 = g_unk00a95fe4;
+    FRAMETIME = g_unk00a95fe4;
     elapsed = 0.0f;
     fade_out = g_unk0094414c;
     *(SpecialMtx *)pNuCam = g_unk009696f0;
@@ -2532,20 +2532,20 @@ void FUN_004f84b0(void) {
           logo_time >= Unk_004f4e70(4.0f) &&
           g_unk009cd0d8 < g_unk0094413c + g_unk00944140 + 0.1f) {
         if (g_unk009cd0d8 < g_unk0094413c) {
-          g_unk009cd0d8 += g_unk00a95fe0;
+          g_unk009cd0d8 += FRAMETIME;
           if (g_unk009cd0d8 > g_unk0094413c) {
             g_unk009cd0d8 = g_unk0094413c;
           }
         } else if (g_unk00944098 != 0) {
-          g_unk009cd0d8 += g_unk00a95fe0;
+          g_unk009cd0d8 += FRAMETIME;
         }
       }
-      elapsed += g_unk00a95fe0;
+      elapsed += FRAMETIME;
       UpdateTimer((TIMER_s *)&g_unk00a95ff0);
       g_unk00ad6974 = NuFmod(g_unk00a95ff8, 0.2f) < 0.1f ? 1 : 0;
       if (g_unk00a28b4c == 0) {
         NuSound3Update();
-        NuMusic_Process_005380f0(&music_man, g_unk00a95fe0);
+        NuMusic_Process_005380f0(&music_man, FRAMETIME);
       }
       if (save_icon_time < Unk_004f4e70(2.5f) && g_unk00a958b4 != NULL) {
         if (save_icon_time == 0.0f && !NuSpecialExistsFn(&save_icon)) {
@@ -2553,7 +2553,7 @@ void FUN_004f84b0(void) {
             save_icon_time = Unk_004f4e70(2.5f);
           }
         } else {
-          save_icon_time += g_unk00a95fe0;
+          save_icon_time += FRAMETIME;
           if (save_icon_time > Unk_004f4e70(2.5f)) {
             save_icon_time = Unk_004f4e70(2.5f);
           }
@@ -2570,7 +2570,7 @@ void FUN_004f84b0(void) {
           g_unk009cd0d0 = 2;
         }
         if (g_unk009cd0d0 == 2) {
-          menu_time += g_unk00a95fe0;
+          menu_time += FRAMETIME;
           if (menu_time >= g_unk00944148 + g_unk0094414c) {
             g_unk009cd0d0 = 3;
           }
@@ -2579,7 +2579,7 @@ void FUN_004f84b0(void) {
       if (card_time < Unk_004f4e70(0.2f) &&
           save_icon_time >= Unk_004f4e70(2.5f) && g_unk009cd0d0 == 3 &&
           g_unk009cd0d4 != 0 && saveload_status == 1 && GameMenuLevel == 0) {
-        card_time += g_unk00a95fe0;
+        card_time += FRAMETIME;
         if (card_time >= Unk_004f4e70(0.2f)) {
           card_time = Unk_004f4e70(0.2f);
         }
@@ -2592,7 +2592,7 @@ void FUN_004f84b0(void) {
             legal_time = Unk_004f4e70(5.0f);
           }
         } else {
-          legal_time += g_unk00a95fe0;
+          legal_time += FRAMETIME;
           if (legal_time > Unk_004f4e70(5.0f)) {
             legal_time = Unk_004f4e70(5.0f);
           }
@@ -2608,7 +2608,7 @@ void FUN_004f84b0(void) {
             logo_time = Unk_004f4e70(4.0f);
           }
         } else {
-          logo_time += g_unk00a95fe0;
+          logo_time += FRAMETIME;
           if (logo_time > Unk_004f4e70(4.0f)) {
             logo_time = Unk_004f4e70(4.0f);
           }
@@ -2619,7 +2619,7 @@ void FUN_004f84b0(void) {
           card_time >= Unk_004f4e70(0.2f) && legal_time >= Unk_004f4e70(5.0f) &&
           g_unk009cd0bc >= 0.1f && logo_time >= Unk_004f4e70(4.0f) &&
           Text_IsFontLoaded() && g_unk009cd0d4 != 0) {
-        intro_time += g_unk00a95fe0;
+        intro_time += FRAMETIME;
         if (intro_time > Unk_004f4e70(3.0f)) {
           intro_time = Unk_004f4e70(3.0f);
         }
@@ -2629,7 +2629,7 @@ void FUN_004f84b0(void) {
           legal_time >= Unk_004f4e70(5.0f) && logo_time >= Unk_004f4e70(4.0f) &&
           g_unk009cd0bc >= 0.1f && intro_time >= Unk_004f4e70(3.0f) &&
           g_unk009cd0d8 >= g_unk00944140 + g_unk0094413c) {
-        fade_out -= g_unk00a95fe0;
+        fade_out -= FRAMETIME;
         if (fade_out < 0.0f) {
           fade_out = 0.0f;
         }
@@ -2680,9 +2680,9 @@ void FUN_004f84b0(void) {
         }
       }
       NuRndrEndScene();
-      g_unk00a95fe0 = NuFrameEnd();
-      if (g_unk00a95fe0 > g_unk00a9601c && CUTSTOPGAME == 0) {
-        g_unk00a95fe0 = g_unk00a9601c;
+      FRAMETIME = NuFrameEnd();
+      if (FRAMETIME > g_unk00a9601c && CUTSTOPGAME == 0) {
+        FRAMETIME = g_unk00a9601c;
       }
     }
     FUN_004f6130();

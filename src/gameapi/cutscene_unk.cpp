@@ -1733,7 +1733,6 @@ void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 extern f32 FRAMETIME;
 
 extern char *g_unkaca56c;
-extern char *g_unkaca894;
 extern char *g_unkaca8c0;
 i32 FUN_00648e40(u8 mask, i32 *total);
 
@@ -1845,7 +1844,7 @@ static char *FUN_0061b7a0(char *obj) {
   i32 total;
   if (p != g_unkaca56c && (*(u32 *)(p + 0x7c) & 0x4000) &&
       g_unkaca56c != NULL && FUN_00648e40(1, &total) == total) {
-    return g_unkaca894 + *(i16 *)(g_unkaca56c + 0x60) * 0x150;
+    return ((char *)LDataList) + *(i16 *)(g_unkaca56c + 0x60) * 0x150;
   }
   return g_unkaca8c0;
 }

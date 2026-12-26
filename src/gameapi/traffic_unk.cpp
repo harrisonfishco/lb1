@@ -440,7 +440,7 @@ struct TrafficDrawLink {
 struct numtx_s;
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 struct WORLDINFO_s;
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 extern f64 g_unk00851088;
 // GLOBAL: LEGOBATMAN 0x009674d4
 extern i32 g_unk009674d4;
@@ -457,10 +457,10 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
     TrafficDrawLink *instance;
     u32 visible_rooms = 0;
     for (room = 0;
-         room < ((TrafficRoomWorld *)g_unk00960894)->current_gscn->num_rooms &&
+         room < ((TrafficRoomWorld *)WORLD)->current_gscn->num_rooms &&
          room < 32;
          ++room) {
-      if (((TrafficRoomWorld *)g_unk00960894)->rooms_visible[room] != 0) {
+      if (((TrafficRoomWorld *)WORLD)->rooms_visible[room] != 0) {
         visible_rooms |= 1U << room;
       }
     }

@@ -1598,7 +1598,7 @@ struct DLVertexGroupSource {
   i8 *values;
 };
 extern DLVertexGroupCursor *NuDisplayListStreamCursor;
-extern DLVertexGroupSource *NuPrimVertexGroupSource;
+extern void *nuspecial_vertex_states;
 
 extern numtx_s g_unkb104bc;
 extern i32 g_unkb104b8;
@@ -1819,19 +1819,22 @@ void *DisplayListBuildVertexGroupPacket(void *unused) {
   i8 *values;
   i32 i;
 
-  if (NuPrimVertexGroupSource != 0) {
+  if (((DLVertexGroupSource *)nuspecial_vertex_states) != 0) {
     NuDisplayListStreamCursor->addr =
         (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
     cursor = NuDisplayListStreamCursor;
     packet = cursor->u32_ptr;
-    *packet = NuPrimVertexGroupSource->count;
+    *packet = ((DLVertexGroupSource *)nuspecial_vertex_states)->count;
     cursor->addr += sizeof(u32);
-    *cursor->u32_ptr = NuPrimVertexGroupSource->flags;
+    *cursor->u32_ptr = ((DLVertexGroupSource *)nuspecial_vertex_states)->flags;
     cursor->addr += sizeof(u32);
     output = cursor->f32_ptr;
-    cursor->addr += ((NuPrimVertexGroupSource->count + 3) / 4) * 0x10;
-    values = NuPrimVertexGroupSource->values;
-    for (i = 0; i < NuPrimVertexGroupSource->count; ++i) {
+    cursor->addr +=
+        ((((DLVertexGroupSource *)nuspecial_vertex_states)->count + 3) / 4) *
+        0x10;
+    values = ((DLVertexGroupSource *)nuspecial_vertex_states)->values;
+    for (i = 0; i < ((DLVertexGroupSource *)nuspecial_vertex_states)->count;
+         ++i) {
       *output++ = (f32)*values++;
     }
     return packet;

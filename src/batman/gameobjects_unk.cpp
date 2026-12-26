@@ -1784,7 +1784,7 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c);
 void ResetTimer(TIMER_s *timer, f32 reset_time);
 
 // GLOBAL: LEGOBATMAN 0x00ad1178
-extern i32 g_unk00ad1178;
+extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00965484
 extern i32 g_unk00965484;
 // GLOBAL: LEGOBATMAN 0x009c5a00
@@ -1882,14 +1882,14 @@ void Tag_Check(GameObject_s *object) {
   if (Customiser_GetSlotState_00610300(1) == 2) {
     return;
   }
-  if (g_unk00ad1178 != 0 || (object->b9ed & 1) != 0 || object->b9db == 0x51) {
+  if (Arcade != 0 || (object->b9ed & 1) != 0 || object->b9db == 0x51) {
     if ((object->b9ed & 1) != 0 || object->b9db == 0x51) {
       object->f120c = 0.0f;
     }
     object->flags1410 &= ~0x1800000;
     object->f13fc = 0.0f;
     object->f1400 = 0.0f;
-    if (g_unk00ad1178 == 0) {
+    if (Arcade == 0) {
       return;
     }
   }
@@ -1911,8 +1911,7 @@ void Tag_Check(GameObject_s *object) {
         if (g_unk00acb78c != 0) {
           object->f120c = 2.0f;
           object->f1234 = TOGGLEHOLDTIME;
-        } else if (g_unk00ad1178 == 0 && g_unk00965484 == 3 &&
-                   g_unk009c5a00 == 0) {
+        } else if (Arcade == 0 && g_unk00965484 == 3 && g_unk009c5a00 == 0) {
           if (object->b9db == -1 || object->b9db == 0x17 ||
               (CInfo[object->b9db].flags & 4) != 0 ||
               (CInfo[object->b9db].flags & 0x1000000000ULL) != 0) {
@@ -1941,7 +1940,7 @@ void Tag_Check(GameObject_s *object) {
           }
         } else if ((object->flags1418 & 0x800) != 0) {
           ReleaseTakeOver(object, 1);
-        } else if (g_unk00ad1178 == 0) {
+        } else if (Arcade == 0) {
           if (g_unk00965484 != 2) {
             if (object->b9db == -1 || object->b9db == 0x17 ||
                 (CInfo[object->b9db].flags & 4) != 0 ||

@@ -989,7 +989,8 @@ struct GRVWorld {
   GRV *grabber;
 };
 extern i32 obstacle_gizmotype_id;
-extern GRVWorldPtr *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 extern GRVLevelEnt *LevelProgressData;
 void ResetAnimPacket(void *packet, i32 animation);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
@@ -1241,9 +1242,13 @@ void Grabber_Reset(GRVWorld *world) {
   grabber->yaw = 0;
 
   *(GRVV3 *)&grabber->vx = *(GRVV3 *)&grabber->tx;
-  if (LevelProgressData[WORLD->obj->b].flags & 2) {
-    grabber->b692 = ((GRVLevelProg *)&LevelProgressData[WORLD->obj->b])->b281c;
-    grabber->b693 = ((GRVLevelProg *)&LevelProgressData[WORLD->obj->b])->b281d;
+  if (LevelProgressData[((GRVWorldPtr *)WORLD)->obj->b].flags & 2) {
+    grabber->b692 =
+        ((GRVLevelProg *)&LevelProgressData[((GRVWorldPtr *)WORLD)->obj->b])
+            ->b281c;
+    grabber->b693 =
+        ((GRVLevelProg *)&LevelProgressData[((GRVWorldPtr *)WORLD)->obj->b])
+            ->b281d;
   }
   if (world->terrain != NULL) {
     grabber->plat =

@@ -34,7 +34,7 @@ struct FadeSystem : FADEINFO_s {
 
 struct nuvec_s;
 
-// Raw view of the current area (WORLD + 0x12c).
+// Raw view of the current area (((FDWORLD_s *)WORLD) + 0x12c).
 struct FDAREA_s {
   u8 pad00[0x64];
   u32 flags; // 0x64
@@ -46,7 +46,8 @@ struct FDWORLD_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00960894
-extern FDWORLD_s *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00acb070
 extern i32 g_unk00acb070;
 // GLOBAL: LEGOBATMAN 0x00acb714
@@ -129,16 +130,16 @@ void SetFramesToWait(u32 frames) { FRAMES_TO_WAIT = frames; }
 
 // FUNCTION: LEGOBATMAN 0x00670d30
 void FadeSystem_PlayWipeSfx() {
-  FDAREA_s *area = WORLD->area;
-  if (WORLD->area == 0)
+  FDAREA_s *area = ((FDWORLD_s *)WORLD)->area;
+  if (((FDWORLD_s *)WORLD)->area == 0)
     return;
-  if ((WORLD->area->flags & 0x1000000) && g_unk00acb070 != 0)
+  if ((((FDWORLD_s *)WORLD)->area->flags & 0x1000000) && g_unk00acb070 != 0)
     return;
   if (g_unk00acb714 != 0)
     return;
-  if (WORLD->area->flags & 0xe0)
+  if (((FDWORLD_s *)WORLD)->area->flags & 0xe0)
     return;
-  if (WORLD->area == g_unk00aca8a8)
+  if (((FDWORLD_s *)WORLD)->area == g_unk00aca8a8)
     return;
   GameAudio_PlaySfx(0x40, 0, 0, 0);
 }

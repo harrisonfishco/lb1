@@ -199,7 +199,7 @@ extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern void *CurTerr;
+extern "C" void *CurTerr;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -215,7 +215,7 @@ extern const f32 g_unk00851120;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
-extern char *g_unk0095eb6c;
+extern char *txt_UNKNOWN;
 // GLOBAL: LEGOBATMAN 0x00960694
 extern u8 g_unk00960694[][3];
 // GLOBAL: LEGOBATMAN 0x00a96028
@@ -281,7 +281,7 @@ void FUN_0065bb40(void *vp) {
     }
     if (other != 0 && (p->flags & 1)) {
       ADDGAMEMSG msg = AddGameMsg_Default;
-      msg.text = g_unk00a95800 ? g_unk00a95800 : g_unk0095eb6c;
+      msg.text = g_unk00a95800 ? g_unk00a95800 : txt_UNKNOWN;
       msg.scale = g_unk00851120;
       msg.position = &p->pos;
       msg.flags = 0x87;

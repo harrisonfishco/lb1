@@ -184,7 +184,8 @@ struct World00430ff0 {
   char pad0[0x13c];
   void *debris;
 };
-extern World00430ff0 *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 extern f32 g_unk0085241c;
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuMtxPreRotateZ(numtx_s *m, i32 angle);
@@ -209,7 +210,8 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
           m = *(numtx_s *)p;
           NuMtxPreRotateZ(&m, 0x4000);
           NuMtxTranslate(&m, &v);
-          AddPartDebris((partdebrissys_s *)WORLD->debris, 3, (nuvec_s *)&m.m30);
+          AddPartDebris((partdebrissys_s *)((World00430ff0 *)WORLD)->debris, 3,
+                        (nuvec_s *)&m.m30);
           v.x = 1.0f;
           v.y = g_unk0085241c;
           v.z = 0.0f;
@@ -217,7 +219,8 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
           m = *(numtx_s *)p;
           NuMtxPreRotateZ(&m, -0x4000);
           NuMtxTranslate(&m, &v);
-          AddPartDebris((partdebrissys_s *)WORLD->debris, 3, (nuvec_s *)&m.m30);
+          AddPartDebris((partdebrissys_s *)((World00430ff0 *)WORLD)->debris, 3,
+                        (nuvec_s *)&m.m30);
         }
       }
     }

@@ -2238,7 +2238,7 @@ extern f32 g_unk009a18c0;
 // GLOBAL: LEGOBATMAN 0x029be638
 extern NUVEC4 g_unk029be638[32];
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUMTX CameraMtx;
+extern "C" NUMTX CameraMtx;
 
 // FUNCTION: LEGOBATMAN 0x006e6bc0
 void FUN_006e6bc0(f32 time, i32 unused, WaterMaterial *material) {

@@ -128,7 +128,7 @@ extern void *g_9c9fc8;
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 g_9cb33c;
 // GLOBAL: LEGOBATMAN 0x0093e144
-extern i32 g_93e144;
+extern i32 force_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x009cedb8
 extern i32 g_9cedb8;
 
@@ -213,8 +213,8 @@ void SlumsB_Init(WORLDINFO_s *world_) {
                   1);
     if (g_9cb33c == 0) {
       sprintf(buf, "disco_off%d", i + 1);
-      g_9cf3ec[i] =
-          GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys, g_93e144, buf);
+      g_9cf3ec[i] = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
+                                    force_gizmotype_id, buf);
     }
   }
   g_9cedb8 = 0;
@@ -758,7 +758,7 @@ GIZOBSTACLE *GizObstacle_FindByName(GIZOBSTACLESYS *sys, char *name);
 // GLOBAL: LEGOBATMAN 0x009ca128
 extern GIZOBSTACLE *g_unk009ca128;
 // GLOBAL: LEGOBATMAN 0x009ca180
-extern void *g_unk009ca180;
+extern GIZMO_s *g_unk009ca180;
 // GLOBAL: LEGOBATMAN 0x009ca184
 extern void *g_unk009ca184;
 struct AILOCATOR_s;

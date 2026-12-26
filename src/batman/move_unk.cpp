@@ -1495,7 +1495,8 @@ extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009ca128
 extern struct VehiclePadObstacle *g_unk009ca128;
 // GLOBAL: LEGOBATMAN 0x009ca180
-extern struct VehiclePadObstacle *g_unk009ca180;
+struct GIZMO_s;
+extern GIZMO_s *g_unk009ca180;
 // GLOBAL: LEGOBATMAN 0x009ca184
 extern struct VehiclePadObstacle *g_unk009ca184;
 // GLOBAL: LEGOBATMAN 0x009ca854
@@ -1648,8 +1649,10 @@ void FUN_004ba1a0(GameObject_s *obj) {
               (object->character_data->game_character->run_speed +
                object->character_data->game_character->walk_speed) *
                   0.5f &&
-          (g_unk009ca180 == NULL || g_unk009ca184 == NULL ||
-           (g_unk009ca180->anim_set->flags & 4) != 0 ||
+          (((struct VehiclePadObstacle *)g_unk009ca180) == NULL ||
+           g_unk009ca184 == NULL ||
+           (((struct VehiclePadObstacle *)g_unk009ca180)->anim_set->flags &
+            4) != 0 ||
            g_unk009ca184->anim_set->flags == 0)) {
         g_unk009cf40c = NULL;
       }
@@ -10801,8 +10804,6 @@ extern f32 g_unk009c5fd8;
 extern f32 g_unk009c5fdc;
 // GLOBAL: LEGOBATMAN 0x009c6000
 extern i32 g_unk009c6000;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 g_unk00a95fe0;
 
 // FUNCTION: LEGOBATMAN 0x004ccc30
 static void FUN_004ccc30(char *o) {
@@ -10843,7 +10844,7 @@ static void FUN_004ccc30(char *o) {
         *(f32 *)(o + 0x98c) = *(f32 *)(o + 0x998);
         return;
       }
-      *(f32 *)(o + 0x98c) -= g_unk00a95fe0;
+      *(f32 *)(o + 0x98c) -= FRAMETIME;
       if (!(*(f32 *)(o + 0x98c) < 0.0f))
         return;
     }

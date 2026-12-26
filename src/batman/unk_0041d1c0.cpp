@@ -573,7 +573,8 @@ struct World0041e4f0 {
   char pad0[0x2bf8];
   void *ai;
 };
-extern World0041e4f0 *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 extern "C" char DAT_00852228[];
 void _AIScriptProcessorInit(void *, void *, void *, int, int, int, int, void *,
                             int);
@@ -584,11 +585,11 @@ void FUN_0041e4f0(char *obj) {
   void *p = *slot;
   if (p != 0) {
     if (*(unsigned *)(obj + 0x1fc) & 0x1000) {
-      _AIScriptProcessorInit(WORLD->ai, slot, slot, 0, 0, 0, 0, p,
-                             *(int *)((char *)p + 0x3c));
+      _AIScriptProcessorInit(((World0041e4f0 *)WORLD)->ai, slot, slot, 0, 0, 0,
+                             0, p, *(int *)((char *)p + 0x3c));
     } else {
-      _AIScriptProcessorInit(WORLD->ai, slot, slot, 0, 0, (int)DAT_00852228, 0,
-                             p, 0);
+      _AIScriptProcessorInit(((World0041e4f0 *)WORLD)->ai, slot, slot, 0, 0,
+                             (int)DAT_00852228, 0, p, 0);
     }
     *(int *)(obj + 0x2f4) = 0;
   }
@@ -596,7 +597,7 @@ void FUN_0041e4f0(char *obj) {
 // write it here
 
 f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
-extern f32 g_unk02a14db0;
+extern f32 animduration_blendouttime;
 struct AnimTabs {
   char pad0[8];
   u8 **a;
@@ -621,7 +622,7 @@ void FUN_0041e5a0(char *obj, i32 mode, i32 anim) {
         _AnimDuration(*(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x28c), 0.0f, 0.0f,
                       0) *
             lo -
-        g_unk02a14db0;
+        animduration_blendouttime;
   } else {
     *(f32 *)(obj + 0x288) = qrand() * (f64)(1.0f / 65535.0f) * 7.0 + 8.0;
   }
@@ -690,7 +691,7 @@ static __declspec(noinline) void FUN_0041e790(char *obj, i32 arg) {
         _AnimDuration(*(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x28c), 0.0f, 0.0f,
                       0) *
             repetitions -
-        g_unk02a14db0;
+        animduration_blendouttime;
   } else {
     FUN_0041e5a0(obj, 0, arg);
   }
@@ -6210,8 +6211,6 @@ struct Unk42a440World {
   char pad130[0x2b04 - 0x130];
   char *f2b04;
 };
-// GLOBAL: LEGOBATMAN 0x00960894
-extern Unk42a440World *g_unk42a440_world;
 // GLOBAL: LEGOBATMAN 0x009363cc
 extern u16 g_unk009363cc;
 // GLOBAL: LEGOBATMAN 0x009370c0
@@ -6317,12 +6316,13 @@ void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
             Draw3DObjectMtx(0, ids[i], m);
             if (draw_reflection != 0) {
               i32 r = refl[i];
-              if (r == -1 ||
-                  *(u8 *)(g_unk42a440_world->f2b04 + r * 16 + 0xe) == 0) {
+              if (r == -1 || *(u8 *)(((Unk42a440World *)WORLD)->f2b04 + r * 16 +
+                                     0xe) == 0) {
                 r = ids[i];
               }
               if (MatrixReflection(m, o->f15c3, o->f1548,
-                                   g_unk42a440_world->f12c->fd0, &mtx3) != 0) {
+                                   ((Unk42a440World *)WORLD)->f12c->fd0,
+                                   &mtx3) != 0) {
                 NuRndrStartReflectionRender(0);
                 Draw3DObjectMtx(0, r, &mtx3);
                 NuRndrEndReflectionRender();

@@ -383,7 +383,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 extern void *Game_CompletionSave;
 extern i32 COMPLETIONPOINTS;
 
@@ -399,7 +399,7 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
         i32 alpha = (i32)(credit->b13 * CreditsAlpha);
         i32 red, green, blue;
         if (credit->flags & 1) {
-          Text_SelectFont((TextFontView *)g_unk00960894);
+          Text_SelectFont((TextFontView *)WORLD);
           red = green = blue = 255;
         } else {
           red = credit->b10;
@@ -410,7 +410,7 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
                     credit->z, credit->b14, red, green, blue,
                     CreditsTypes[credit->type].width, 1, NULL, 0, alpha);
         if (credit->flags & 1) {
-          TextResetState_0059ef00((TextResetView *)g_unk00960894);
+          TextResetState_0059ef00((TextResetView *)WORLD);
         }
       }
       credit++;
@@ -425,11 +425,11 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
       x = (f32)(x - (1.0 - CreditsAlpha) * (f64)0.1f);
     }
     i32 alpha = (i32)(CreditsAlpha * 128.0);
-    Text_SelectFont((TextFontView *)g_unk00960894);
+    Text_SelectFont((TextFontView *)WORLD);
     alpha = (i32)(alpha * 0.25);
     SmartTextEx(percentage, x, 0.0f, 1.0f, 1.75f, 1.75f, 1.75f, 0, 255, 191, 0,
                 1.7f, 1, NULL, 0, alpha);
-    TextResetState_0059ef00((TextResetView *)g_unk00960894);
+    TextResetState_0059ef00((TextResetView *)WORLD);
   }
 }
 

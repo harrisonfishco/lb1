@@ -343,7 +343,7 @@ struct BDCam {
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern BDCam *g_unk0095f624;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 g_unk00a95fe0;
+extern f32 FRAMETIME;
 
 // Scroll axis/direction of the system: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.
 // FUNCTION: LEGOBATMAN 0x006584f0
@@ -508,9 +508,9 @@ void FUN_00658990(BDSYS_s *sys) {
     for (; node != 0; node = next) {
       next = (BDNODE_s *)NuListGetNext(list, (NULISTLNK *)node);
       BACKDROP_s *nbd = node->backdrop;
-      node->m[12] = nbd->velx * g_unk00a95fe0 + node->m[12];
-      node->m[13] = nbd->vely * g_unk00a95fe0 + node->m[13];
-      node->m[14] = nbd->velz * g_unk00a95fe0 + node->m[14];
+      node->m[12] = nbd->velx * FRAMETIME + node->m[12];
+      node->m[13] = nbd->vely * FRAMETIME + node->m[13];
+      node->m[14] = nbd->velz * FRAMETIME + node->m[14];
       if (*mode == 0) {
         if (node->m[12] > nbd->delete_dist + g_unk0095f624->x) {
           FUN_00658950(sys, node);

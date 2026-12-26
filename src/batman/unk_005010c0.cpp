@@ -224,7 +224,8 @@ struct Unk005014a0Wld {
 };
 
 // GLOBAL: LEGOBATMAN 0x00960894
-extern Unk005014a0Wld *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern Unk005014a0Obj *g_ab3960[8];
 // GLOBAL: LEGOBATMAN 0x0093655c
@@ -360,8 +361,9 @@ void Unk_005014a0(Unk005014a0World *world) {
                    1.0f / g_aabGhosts[gi]->f228);
       }
       AddVariableShotDebrisEffectTimed5(
-          WORLD->p138->entries[id].effect, (nuvec_s *)g_aabGhosts[gi]->pos5c, 0,
-          (nuvec_s *)dir, 0x20, FRAMETIME, 0, 0, 0, 0);
+          ((Unk005014a0Wld *)WORLD)->p138->entries[id].effect,
+          (nuvec_s *)g_aabGhosts[gi]->pos5c, 0, (nuvec_s *)dir, 0x20, FRAMETIME,
+          0, 0, 0, 0);
     }
   }
 }

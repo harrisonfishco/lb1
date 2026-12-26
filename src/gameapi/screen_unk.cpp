@@ -1059,7 +1059,8 @@ struct Unk5a5330World {
   char pad130[0x2af0 - 0x130];
   Unk5a5330Ref *ref;
 };
-extern Unk5a5330World *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 extern int g_unk00aca8a8;
 extern Unk5a5330Flags *g_unk00acb71c;
 void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
@@ -1069,13 +1070,15 @@ void FUN_0061ce10(void *p);
 void FUN_005a5330(i32 widescreen) {
   f32 border_scale;
   i32 height;
-  if (WORLD->f12c == g_unk00aca8a8 || !(g_unk00a97d4c > 0.0f)) {
+  if (((Unk5a5330World *)WORLD)->f12c == g_unk00aca8a8 ||
+      !(g_unk00a97d4c > 0.0f)) {
     return;
   }
   NuRndrBeginScene(1);
   if ((g_unk00acb71c != NULL && (g_unk00acb71c->flags & 0x4000) != 0) ||
-      (WORLD->ref != NULL && WORLD->ref->kind == 1 &&
-       ((*WORLD->ref->inner)->flags & 0x4000) != 0)) {
+      (((Unk5a5330World *)WORLD)->ref != NULL &&
+       ((Unk5a5330World *)WORLD)->ref->kind == 1 &&
+       ((*((Unk5a5330World *)WORLD)->ref->inner)->flags & 0x4000) != 0)) {
     border_scale = 0.21631205f;
   } else {
     border_scale = 0.125f;
