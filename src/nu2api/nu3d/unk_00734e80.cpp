@@ -6,6 +6,7 @@
 #include "../nucore/common.h"
 #include "../nucore/numem.h"
 #include "nu3d_types.h"
+#include "nuqfnt.h"
 #include "nurndr_dbg.h"
 #include <stddef.h>
 #include <string.h>
@@ -6922,31 +6923,6 @@ extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
   return any;
 }
 
-struct QfRender739a50 {
-  u32 colour; // 0x00
-  f32 x, y, z;
-  NUMTX matrix; // 0x10
-};
-
-struct vufnt_s { // size 0x4c
-  u8 unknown_0000[0x10];
-  i32 unicode_count;           // 0x10
-  f32 height;                  // 0x14
-  f32 baseline;                // 0x18
-  f32 space_width;             // 0x1c
-  i32 mode;                    // 0x20
-  f32 ic_gap;                  // 0x24
-  void *legacy_font;           // 0x28
-  f32 *x_scale;                // 0x2c
-  f32 *y_scale;                // 0x30
-  void *glyphs;                // 0x34
-  VUCHARIDX *unicode_map;      // 0x38
-  void *hdr;                   // 0x3c
-  struct numtl_s *material;    // 0x40
-  u32 *color_abgr;             // 0x44
-  QfRender739a50 *render_data; // 0x48
-};
-
 // GLOBAL: LEGOBATMAN 0x009a6dd0
 extern f32 g_unk009a6dd0;
 // GLOBAL: LEGOBATMAN 0x009a6dd4
@@ -6970,7 +6946,7 @@ static inline f32 PrintLen739a50(VUFNT *font, u16 *text) {
 }
 
 static inline void SetMtx739a50(void *stream, VUFNT *font, NUMTX *matrix) {
-  font->render_data->matrix = *matrix;
+  font->platform_data->matrix = *matrix;
 }
 
 static inline void SetScale739a50(void *stream, VUFNT *font, f32 x_scale,
@@ -6985,7 +6961,7 @@ static inline void SetScale739a50(void *stream, VUFNT *font, f32 x_scale,
 }
 
 static inline void SetColour739a50(void *stream, VUFNT *font, u32 colour) {
-  font->render_data->colour = colour;
+  font->platform_data->colour = colour;
 }
 
 static inline void Move739a50(void *stream, VUFNT *font, f32 x, f32 y, f32 z) {
@@ -6993,9 +6969,9 @@ static inline void Move739a50(void *stream, VUFNT *font, f32 x, f32 y, f32 z) {
     x = x * g_unk009a6dc0 + g_unk029f3f24;
     y = y * g_unk009a6dc4 + g_unk029f3f28 - font->baseline * *font->y_scale;
   }
-  font->render_data->x = x;
-  font->render_data->y = y;
-  font->render_data->z = z;
+  font->platform_data->x = x;
+  font->platform_data->y = y;
+  font->platform_data->z = z;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuQFntPrintJustifiedRSW)
@@ -7163,29 +7139,6 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int a, int b,
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
-// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-struct vufntrndr_s {                          // size 0x4c
-  u8 unknown_0000[6];                         // 0x00
-  u16 flags;                                  // 0x06
-  i32 size;                                   // 0x08
-  i32 glyph_count;                            // 0x0c
-  i32 unicode_count;                          // 0x10
-  f32 height;                                 // 0x14
-  f32 baseline;                               // 0x18
-  f32 space_width;                            // 0x1c
-  i32 mode;                                   // 0x20
-  f32 ic_gap;                                 // 0x24
-  void *legacy_font;                          // 0x28
-  f32 *x_scale;                               // 0x2c
-  f32 *y_scale;                               // 0x30
-  VUFNTCHAR *glyphs;                          // 0x34
-  VUCHARIDX *unicode_map;                     // 0x38
-  void *hdr;                                  // 0x3c
-  struct numtl_s *material;                   // 0x40
-  u32 *color_abgr;                            // 0x44
-  struct nuqfnt_render_data_s *platform_data; // 0x48
-};
-
 // TCS layout, from saga-pc nu2api/nu3d_includes.cpp
 typedef struct font_stream_anchor_s { // size 0x5
   u8 prefix[4];                       // 0x0
@@ -7193,7 +7146,7 @@ typedef struct font_stream_anchor_s { // size 0x5
 } FONT_STREAM_ANCHOR;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vufntrndr_s VUFNTRNDR;
+typedef struct vufnt_s VUFNTRNDR;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00739f90

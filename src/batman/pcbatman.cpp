@@ -505,7 +505,8 @@ void PC_CONTROL_SCREEN::AdvanceSelection(PC_CONTROL_ROW *row) {
   }
 }
 
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 extern VUFNT *g_unk029f3f30;
 struct PcFontGlyph {
