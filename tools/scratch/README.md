@@ -1,5 +1,5 @@
 Unpolished scripts from the overnight matching runs, kept because a
-`brain/vc8/` card or `tools/symbols/confirmed.txt` points at them. Run
+compiler note or `tools/symbols/confirmed.txt` points at them. Run
 inside `nix develop` from the repo root, where `orig/` has the exe.
 
 - `thunk.py PREFIX TABLE_VA`: walk a {keyword string, code pointer} table in

@@ -48,7 +48,8 @@ evidence: `docs/recon.md`.
 
 - [confirmed] `LEGOBatman.exe` is a 2025 re-link of the 2008 code with the
   same compiler (VC8 SP1, `/O2`-style, x87 floats, static CRT; one file of
-  ours needs VC8 RTM, see [vc8](vc8/README.md)). The 2008
+  ours needs VC8 RTM, see the
+  [compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/third-party-and-flags.md)). The 2008
   PC demo (`LEGOBatmanDemo.exe`) has the same Rich header and a debug menu
   whose strings name functions that retail has unnamed.
 - [confirmed] Calls go through incremental-link `jmp` thunks at
@@ -57,6 +58,33 @@ evidence: `docs/recon.md`.
   1,309 at the same address (#341).
 - [confirmed] Jump tables sit in `.text` right after their function, and
   `catch` blocks are separate small functions that are not 16-aligned. Tools
-  (ghidra included) miss starts around both; see `vc8/tooling.md`.
+  (ghidra included) miss starts around both; see the notes on
+  [tooling](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/tooling.md).
 - [confirmed] Every game function except those `catch` blocks starts
   16-aligned, padded with `int3`.
+
+## files and types worked out
+
+- [confirmed] **Which addresses are one file**: 0x6a19a0..0x6b3370 (aiscript,
+  aistate, start of AIBugPit), 0x6ac0d0..0x6bbf62 (formation), 0x6d24b0 or
+  earlier..0x6e1b86 (nufile, nufpar, implode, nufilepak, nuqt, nurdp, nuheap and
+  the pad code, our `src/nu2api/nucore/nupad_gen.cpp`; the last function is
+  NuFileSmallFileManager::Init at 0x6e1b40). numem is a file of its own from
+  0x6e1b90 (own empty debug statics there and at 0x6e1bb0). 0x6d5320 inlines
+  NuTimeSub, so it shares a file with nutime.
+- [guess] `nufile_pc.cpp`, `nufile_ps_unk.cpp` and probably `nutime_pc.cpp` are
+  one file: getpointer and NuThreadCriticalSectionBegin inline into NuPSFileOpen.
+- [confirmed] The OpenAutomate SDK 0.5.0.7 is at 0x533490..0x533be6
+  (`src/batman/pc/openautomate_unk.cpp`).
+- [confirmed] nuapi (0xadf648, 0xf4 bytes) is one `NUAPI` struct
+  (`nu2api/nucore/nuapi_unk.h`); its layout differs from saga's (`time` 0x28,
+  `time2` 0x38, `frame_count` 0x44, `NUWIND *` 0x84).
+- [confirmed] GetNamedGameObject 0x44c930 is global (the Mac says static): the
+  0x45xxxx actions call it, the 0x467f50+ actions inline a copy
+  (`GetNamedGameObjectInl`).
+- [confirmed] AIPATHINFO is 0x1c, not saga's 0x18 (`u32 unk_0x18` at the end; the
+  Mac AISysGetPathPos2 copies 7 dwords). `AISCRIPTPROCESS_s` has saga's names at
+  Batman's offsets (`action_timer` 0xa0, area 0xa4, `locator` 0xa8, `locator_set`
+  0xac, `creature_set` 0xb4). Use the fields, not `(u8 *)p + 0xa0` casts.
+- [confirmed] `GIZMOFNS` (`src/gameapi/gizmo_unk.h`) has one slot more than TCS,
+  `pre_load_fn` at 0x64: don't copy saga's (#59).

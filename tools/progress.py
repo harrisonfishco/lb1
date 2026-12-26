@@ -84,7 +84,7 @@ DATA_LO = 0x850000  # docs/recon.md
 BUILT_AT = "c:\\tt\\legobatman1_clean\\batman_resub2\\"
 SYMBOLS = ROOT / "tools/symbols"
 NOTES = ROOT / "brain/fn"
-COMPILER_NOTES = "brain/vc8"
+COMPILER_NOTES = "tools/decomp-tools/notes/spots"
 UNPROVEN = "_unk"
 GAME_FOLDER = "batman"
 AFTERWARDS = ("\nNext: naming and struct cleanup (issues #55, #35), a standalone exe of our own (#468), "
@@ -520,18 +520,18 @@ def fuzzy_scores(stale=False):
 # --- stubs: what each one waits on --------------------------------------------
 # From the last finding in brain/fn/<addr>.md, by keyword; the first group that
 # fits wins. The site counts them, so the habit that would free the most stubs
-# is the one to work out and write up in brain/vc8/ next.
-BLOCKERS = (  # code, label, brain/vc8 card, what the note says
-    ("caller", "needs its caller", "calling-conventions.md",
+# is the one to work out and write up in the shared notes next.
+BLOCKERS = (  # code, label, page in tools/decomp-tools/notes, what the note says
+    ("caller", "needs its caller", "spots/calling-conventions.md",
      r"needs? (a |its |the )?caller|calling[ -]convention|reg(ister)?[ -]arg|"
      r"(arrives?|args?|passed|takes \w+( \w+)?) in (e[a-ds][xi]|st0|registers?)"),
-    ("x87", "x87 order", "x87.md", r"x87|\bfpu\b|\bst\(?[0-7]\)?|\bf(ld|stp|xch)\b"),
-    ("flow", "loop and branch layout", "loops-and-switch.md",
+    ("x87", "x87 order", "spots/x87.md", r"x87|\bfpu\b|\bst\(?[0-7]\)?|\bf(ld|stp|xch)\b"),
+    ("flow", "loop and branch layout", "spots/loops-and-switch.md",
      r"loop|unroll|block (layout|order)|branch|jump table|switch|tail (call|merge)"),
-    ("regs", "register allocation", "reloads-and-addressing.md",
+    ("regs", "register allocation", "spots/reloads-and-addressing.md",
      r"reg(ister)?[ -]?alloc|regalloc|schedul|\bsched\b|(instruction|operand) order|reload"),
-    ("frame", "stack frame", "locals-and-frame.md", r"frame|stack slot|spill|locals? order|align"),
-    ("inline", "inlining", "inlining-and-tu.md", r"inlin|needs callee"),
+    ("frame", "stack frame", "spots/locals-and-frame.md", r"frame|stack slot|spill|locals? order|align"),
+    ("inline", "inlining", "spots/inlining-and-tu.md", r"inlin|needs callee"),
     ("other", "something else", "README.md", None),
     ("none", "no note yet", "README.md", None),
 )

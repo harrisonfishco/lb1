@@ -94,9 +94,9 @@ int SetUnk0095e230(int value)
 that differ. Usual causes: operation order, a field's type (`int` against
 `float`), a missing `const`, inlining, the calling convention.
 
-- Read the card in [`brain/vc8/`](brain/vc8/README.md) for your kind of diff
-  before fighting the compiler: most diffs have been seen before. Add what
-  you learn.
+- Read the page of the shared [compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md)
+  (`tools/decomp-tools/notes/`) for your kind of diff before fighting the
+  compiler: most diffs have been seen before. Add what you learn there.
 - `tools/lb.py why 0x...` gives the score and names the source lines behind each
   differing spot; `tools/lb.py row 0x...` prints all there is to know before you
   write. [`docs/agents.md`](docs/agents.md) has the rest of the fast tools.

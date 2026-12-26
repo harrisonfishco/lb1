@@ -36,8 +36,9 @@ thousand functions matched by agents: read it before your first change.
   those for a whole function.
 - **Fix in this order**: call targets, calls, branches, reads and writes,
   frame. Registers and order last, most follow from the rest.
-- Read the card in `brain/vc8/` for your kind of diff. Cards are long: find
-  the `##` section, don't load the whole file.
+- Read the page in `tools/decomp-tools/notes/` for your kind of diff (its
+  README is the index). Pages are long: find the `##` section, don't load the
+  whole file.
 - Only registers, stack slots or order differ? `tools/decomp.py permute 0x...`,
   `tools/decomp.py spell 0x...` (many spellings in one call), `tools/decomp.py statics
   src/FILE` and `tools/decomp.py c2trace registers|slots|operands 0x...`.
@@ -46,9 +47,10 @@ thousand functions matched by agents: read it before your first change.
 
 - Every function stays `// FUNCTION:`. A change that cannot keep one matching
   does not go in: drop it, and write down why.
-- Learned something: add the habit to `brain/vc8/` with its address, or write
-  `brain/fn/<addr>.md`. Tag each claim `[confirmed]`/`[likely]`/`[guess]`/`[open]`
-  (`brain/README.md`).
+- Learned something: a habit of the compiler goes into those shared notes with
+  its address, by a PR to [decomp-tools](https://github.com/opensagadev/decomp-tools).
+  What is true of one function goes into `brain/fn/<addr>.md`. Tag each claim
+  `[confirmed]`/`[likely]`/`[guess]`/`[open]` (`brain/README.md`).
 - Blocked on an unknown struct: open an issue labelled `struct` naming the
   type and the functions that use it.
 

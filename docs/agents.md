@@ -105,9 +105,10 @@ For a stub above about 85%, where only registers, slots or order are left:
   because they changed behaviour or store order: check every gain against the
   disassembly.
 
-Then the card in `brain/vc8/` for the kind of diff
-([index](../brain/vc8/README.md)), first [`near-miss.md`](../brain/vc8/near-miss.md).
-Cards are long: read its "start here" list, and `grep` for the rest.
+Then the page in `tools/decomp-tools/notes/` for the kind of diff
+([index](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md)),
+first [`near-miss.md`](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/near-miss.md).
+Pages are long: read its "start here" list, and `grep` for the rest.
 
 ## register arguments
 
@@ -122,7 +123,7 @@ is in another file:
   unannotated `Unk_InlineUser_<addr8>` below it that calls it the way the real
   caller does. `grep -rn Unk_InlineUser src` has examples.
 
-[`calling-conventions.md`](../brain/vc8/calling-conventions.md) has the rest.
+[`calling-conventions.md`](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/calling-conventions.md) has the rest.
 
 ## picking work
 
@@ -164,5 +165,5 @@ under 200 B, 124 of 124 matched for about $0.04 each; unwritten functions
 of up to 3 KB, 129 of 150 for $0.20 each. The round before retried old stubs
 and cost over $2.50 a match.
 
-A habit that closed functions in two places belongs in `brain/vc8/`, with an
-address that proves it.
+A habit that closed functions in two places belongs in the shared notes of
+[decomp-tools](https://github.com/opensagadev/decomp-tools), with an address that proves it.

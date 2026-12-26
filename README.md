@@ -86,7 +86,7 @@ code is judged by the same check.
 |---|---|
 | `src/` | the decompiled source; `nu2api/`, `gameapi/` and `batman/` mirror TT's tree |
 | `tools/` | matching, analysis and progress scripts |
-| `brain/` | what has been learned: VC8 habits and per-function notes |
+| `brain/` | what has been learned about the game and its functions |
 | `docs/` | setup, toolchain, pipeline and reverse-engineering notes |
 | `orig/` | where your own copy of the exe goes (ignored by git) |
 | `ref/` | reference submodules: saga and saga-pc |

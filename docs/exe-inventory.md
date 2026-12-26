@@ -233,7 +233,7 @@ In order.
        NuMtxCopyInline`; our headers define them in another;
      - 26 are moved by `cl`, which holds a function back to the end of the file
        when it calls a template or a function defined further down
-       (`brain/vc8/inlining-and-tu.md`);
+       (`tools/decomp-tools/notes/spots/inlining-and-tu.md`);
      - 9 come out in source order; only the header copies around them are
        elsewhere.
    - With the exe's order patched in instead (our linkage kept) and the functions
