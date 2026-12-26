@@ -243,8 +243,9 @@ struct Obj0065c900 {
   char pad3[0x112c - 0x200];
   Pad0065c900 **pads;
 };
-void NewRumble(Pad0065c900 *pad, f32 strength, i32 b);
-void NewBuzzFrames(Pad0065c900 *pad, i32 frames, i32 b);
+struct nupad_s;
+void NewRumble(nupad_s *pad, f32 strength, i32 b);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x0065c900
 void FUN_0065c900(Obj0065c900 *o) {
@@ -256,8 +257,8 @@ void FUN_0065c900(Obj0065c900 *o) {
     if (v > 1.0f) {
       v = 1.0f;
     }
-    NewRumble(*o->pads, v, 0);
-    NewBuzzFrames(*o->pads, 1, 0);
+    NewRumble((nupad_s *)(*o->pads), v, 0);
+    NewBuzzFrames((nupad_s *)(*o->pads), 1, 0);
   }
 }
 

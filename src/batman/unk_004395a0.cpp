@@ -2495,8 +2495,10 @@ extern SplashWorldView *WORLD;
 extern i32 g_unk009665f0;
 i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void NewRumble(void *pad, f32 strength, i32);
-void NewBuzzFrames(void *pad, i32 frames, i32);
+struct nupad_s;
+void NewRumble(nupad_s *pad, f32 strength, i32);
+struct nupad_s;
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
 struct Fun4396c0Inner {
   char pad0[0x24];
@@ -2667,8 +2669,8 @@ void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag) {
   AddGameDebrisXYZ((APIDEBRISSYS_s *)WORLD->debris, type, pos->x, obj->f220,
                    pos->z);
   GameAudio_PlaySfx(s2, &obj->pos80, 0, 0);
-  NewRumble(obj->p112c->pad, 0.3f, 0);
-  NewBuzzFrames(obj->p112c->pad, 1, 0);
+  NewRumble((nupad_s *)obj->p112c->pad, 0.3f, 0);
+  NewBuzzFrames((nupad_s *)obj->p112c->pad, 1, 0);
 }
 
 struct GameObject_s;

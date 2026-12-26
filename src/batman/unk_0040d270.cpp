@@ -1365,7 +1365,7 @@ void FUN_0040e830(char *obj);
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 i32 ObjLandReady(char *obj);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
-void NewBuzzFrames(void *pad, i32 frames, i32 unused);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 i32 FUN_0073c990(f32 v);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -1496,7 +1496,7 @@ void FUN_0040fc20(GameObject_s *o_) {
             (Cheat_IsOn(&g_unk00937300) &&
              *(u8 *)(OB(char *, 0x1148) + 0x188) < 10)) {
           if (FUN_0040d7a0(WORLD, o, 0) && (OB(u32, 0x1fc) & 0x80)) {
-            NewBuzzFrames(*(void **)OB(char *, 0x112c), 1, 0);
+            NewBuzzFrames((nupad_s *)(*(void **)OB(char *, 0x112c)), 1, 0);
             GameAudio_PlaySfx(OB(u8, 0x24c) == 1 ? 0x7b : 0x7a,
                               (nuvec_s *)(o + 0x80), 0, 0);
           }

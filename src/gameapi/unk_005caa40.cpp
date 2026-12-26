@@ -1519,8 +1519,8 @@ void EvalAnim2(nuhspecial_s *special, f32 frame);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32);
-void NewBuzz(void *pad, f32 duration, i32);
-void NewBuzzFrames(void *pad, i32 frames, i32);
+void NewBuzz(nupad_s *pad, f32 duration, i32);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
 i32 FUN_0048dc20(void); // Mac: ReleaseHearts
@@ -1760,9 +1760,10 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           }
           if (builder != NULL) {
             if (buzz_time > 0.0f) {
-              NewBuzz(*(void **)builder->p112c, buzz_time, 0);
+              NewBuzz((nupad_s *)(*(void **)builder->p112c), buzz_time, 0);
             } else if (buzz_frames != 0) {
-              NewBuzzFrames(*(void **)builder->p112c, buzz_frames, 0);
+              NewBuzzFrames((nupad_s *)(*(void **)builder->p112c), buzz_frames,
+                            0);
             }
             if (buildit->build_state == 0 &&
                 ((*(u32 *)((u8 *)builder->p112c + 4) & g_unk0095f730) ||
