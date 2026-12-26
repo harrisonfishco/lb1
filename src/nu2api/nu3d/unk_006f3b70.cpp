@@ -1408,21 +1408,21 @@ i32 PCClipExtentsEnabled = 1;
 // GLOBAL: LEGOBATMAN 0x009d6c68
 extern i32 CpuHasSse;
 // GLOBAL: LEGOBATMAN 0x009a2020
-u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
+__declspec(align(16)) u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
 // GLOBAL: LEGOBATMAN 0x009a2030
-u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
+__declspec(align(16)) u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
 // GLOBAL: LEGOBATMAN 0x009a2040
-u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
+__declspec(align(16)) u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
 // GLOBAL: LEGOBATMAN 0x009a2050
-u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
+__declspec(align(16)) u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
 // GLOBAL: LEGOBATMAN 0x009a2060
-u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
+__declspec(align(16)) u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
 // GLOBAL: LEGOBATMAN 0x009a2070
-u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
+__declspec(align(16)) u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
 // GLOBAL: LEGOBATMAN 0x009a2080
-f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+__declspec(align(16)) f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
 // GLOBAL: LEGOBATMAN 0x009a20a0
-f32 ClipFarLimits[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+__declspec(align(16)) f32 ClipFarLimits[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x029e640c
 extern f32 zx;
 // GLOBAL: LEGOBATMAN 0x029f3414
