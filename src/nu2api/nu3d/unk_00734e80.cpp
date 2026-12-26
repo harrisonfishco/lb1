@@ -6435,7 +6435,7 @@ static __forceinline i32 ClipCorners739020(nuvec_s *pts, i32 count,
                                            numtx_s *m) {
   for (i32 i = 0; i != count; i++) {
     Vec4_739020 p;
-    NuVec4MtxTransform((ClipV4 *)&p, (NUVEC *)&pts[i], (NUMTX *)m);
+    NuVec4MtxTransform((nuvec4_s *)&p, (NUVEC *)&pts[i], (NUMTX *)m);
     if (ClipFabs(p.x / p.w) <= 1.0f || ClipFabs(p.y / p.w) <= 1.0f ||
         p.z >= 0.0f || p.z / p.w <= 1.0) {
       return 0;
