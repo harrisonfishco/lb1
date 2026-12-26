@@ -6,7 +6,7 @@ Parser keyword tables, condition tables, gizmo registration and how to name the 
   code pointer} pairs (through the incremental-link `jmp` thunks);
   `tools/scratch/thunk.py PREFIX TABLE_VA` lists them.
 - [confirmed] **Callbacks that differ only by a field offset: the keyword names
-  them, not the saga-pc twin** (`tools/sagapc_match.py --names` can be wrong
+  them, not the saga-pc twin** (`tools/sagapc_match.py` can be wrong
   there). LB1's `SOCK_s` has the tilt block 0xC below saga-pc's, so saga's
   `SockCamATSTTILT`/`RATE` are byte-identical to 0x00680ad0/0x00680af0, which
   the exe registers as `CamTiltHeight`/`ManCam_MAX_X`. `make match` cannot see

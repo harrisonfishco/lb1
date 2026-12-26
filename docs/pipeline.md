@@ -91,7 +91,6 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/functions.tsv` | Ghidra's stats dump: its rows inside the game code (`GAME` in `tools/progress.py`) | `tools/progress.py --functions` (skipped without the Ghidra project) |
 | `tools/symbols/pc-names.csv` | exe, Mac binary, `mac-1.0.1.nm`, `functions.tsv`, `confirmed.txt`, `rejected.txt` | `tools/macnames.py` (skipped without the Mac binary) |
 | `tools/symbols/manifest.tsv`, `consts.tsv` | exe, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
-| `tools/symbols/sagapc-names.csv` | the manifest, `ref/saga-pc`, the names above, `src/` | `tools/sagapc_match.py --names` |
 | `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/linkmap.py` (skipped without the Ghidra project) |
 | `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
@@ -138,9 +137,6 @@ they feed the site and `make next`:
 - `fuzzy.tsv` keeps each stub's score with the sha1 of its file. When the
   file changes, the site still shows the score, marked as older.
   `tools/progress.py` prints how many are current, older and never scored.
-- `sagapc-names.csv` still lists a name for a function `src/` has since
-  matched; the name in `src/` wins.
-
 `make refresh` followed by an empty `git status` means nothing was stale.
 
 ## the nightly audit

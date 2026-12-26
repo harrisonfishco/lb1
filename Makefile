@@ -220,7 +220,6 @@ refresh:
 	@if [ -f "orig/donors/mac/LEGO Batman" ]; then tools/macnames.py; \
 	 else echo "refresh: no orig/donors/mac/LEGO Batman, tools/symbols/pc-names.csv left as it is"; fi
 	tools/manifest.py generate
-	tools/sagapc_match.py --names
 	tools/linkmap.py > build/linkmap.md && mv build/linkmap.md docs/linkmap.md
 	tools/progress.py --refresh
 	tools/linkstat.py

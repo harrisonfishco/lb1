@@ -156,7 +156,7 @@ def main(argv):
             if addr not in globs or globs[addr][0] is None:
                 globs[addr] = (va, name)
 
-    others = progress.load()[2]  # pc-names.csv, then sagapc-names.csv
+    others = progress.load()[2]  # pc-names.csv
 
     hex_or = lambda v: "-" if v is None else f"{v:x}"  # noqa: E731
     rows = [f"R\t{lo:x}\t{hi:x}" for lo, hi in progress.GAME]

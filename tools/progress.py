@@ -32,8 +32,6 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/manifest.tsv    the least length each function can have
   tools/symbols/fuzzy.tsv       stub fuzzy %, keyed by source sha1
   tools/symbols/pc-names.csv    PC <-> Mac 1.0.1 names
-  tools/symbols/sagapc-names.csv  names saga-pc's byte matches give the rest
-                                (tools/sagapc_match.py --names); a Mac name wins
   docs/linkmap.md               leaked source-file anchors
   tools/symbols/link.tsv        how much of the whole exe src/ produces, per
                                 area, and what a link lacks (tools/linkstat.py)
@@ -69,8 +67,7 @@ FUZZY = ROOT / "tools/symbols/fuzzy.tsv"
 
 MATCHED, STUB, NAMED, UNKNOWN = "matched", "stub", "named", "unknown"
 METHOD = {}                   # addr -> how its name was paired (tools/macnames.py)
-WEAK = ("order", "gapfill", "saga-pc-guess")
-SAGAPC_NAMES = ROOT / "tools/symbols/sagapc-names.csv"
+WEAK = ("order", "gapfill")
 # Static-library code inside GAME that ghidra left as FUN_:
 # 0x532846 NvAPI_Initialize of NVIDIA's nvapi.lib. Hand-written asm (pushad,
 # popad) that fills the table at 0x94e8d0 through nvapi_QueryInterface.
@@ -164,11 +161,6 @@ def load(refresh=False):
     for r in csv.DictReader(open(ROOT / "tools/symbols/pc-names.csv")):
         names[int(r["pc_addr"], 16)] = r["demangled"]
         METHOD[int(r["pc_addr"], 16)] = r["method"]
-    if SAGAPC_NAMES.exists():
-        for r in csv.DictReader(l for l in open(SAGAPC_NAMES) if not l.startswith("#")):
-            a = int(r["pc_addr"], 16)
-            if a not in names:
-                names[a], METHOD[a] = r["name"], r["method"]
     state = {}
     for _, text in sources():
         for kind, a in ANNOT.findall(text):

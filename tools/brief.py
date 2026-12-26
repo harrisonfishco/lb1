@@ -12,7 +12,7 @@
                                  ones too, with the level  (make next PLAYED=1)
 
 Reads tracked files only (no exe): src/ annotations via tools/progress.py,
-tools/symbols/pc-names.csv and sagapc-names.csv, the call graph in
+tools/symbols/pc-names.csv, the call graph in
 tools/symbols/manifest.tsv (relocation targets), ref/saga-pc/matching.json,
 ref/saga, brain/fn/<addr>.md.
 
@@ -167,8 +167,7 @@ def brief(w, a):
            + (f", {int(score[0])}% alike" + ("" if score[1] else " before its file last changed") if score else "")]
     if a in w.names:
         how = progress.METHOD.get(a, "?")
-        src = "saga-pc's byte match" if how.startswith("saga-pc") else "the Mac build"
-        out.append(f"  name: from {src} ({how}{', weak: check the code agrees' if how in progress.WEAK else ''})")
+        out.append(f"  name: from the Mac build ({how}{', weak: check the code agrees' if how in progress.WEAK else ''})")
     else:
         out.append("  name: none known (Mac pairing missing); name it by what it does")
     if a in w.where:
