@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 #include "sfx_unk.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -1541,31 +1542,6 @@ struct StatusWorldObjects64 {
   char pad13c[0x2b04 - 0x13c];
   StatusObject64 *objects;
 };
-struct StatusMessage64 {
-  char *text;              // 0x00
-  NUVEC *position;         // 0x04
-  NUVEC *target;           // 0x08
-  f32 scale;               // 0x0c
-  f32 target_scale;        // 0x10
-  u32 colour;              // 0x14
-  u32 flags;               // 0x18
-  f32 duration;            // 0x1c
-  f32 delay;               // 0x20
-  u16 pad24;               // 0x24
-  i16 icon;                // 0x26
-  StatusObject64 *special; // 0x28
-  i32 score;               // 0x2c
-  u32 pad30[2];            // 0x30
-  void (*end_fn)(void *);  // 0x38
-  u32 pad3c;               // 0x3c
-  void (*draw_fn)(void);   // 0x40
-  u32 pad44;               // 0x44
-  void (*update_fn)(void); // 0x48
-  i8 player;               // 0x4c
-  u8 pad4d;
-  u8 to_coin_total; // 0x4e
-  u8 pad4f;
-};
 struct StatusMiniKitRow64 {
   i16 icon;
   u16 score;
@@ -1584,7 +1560,7 @@ extern f32 STATSPOSY;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern StatusPart64 g_unk0095e070;
 // GLOBAL: LEGOBATMAN 0x00960c98
-extern StatusMessage64 g_unk00960c98;
+extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x0093e358
 extern StatusMiniKitRow64 g_unk0093e358[];
 // GLOBAL: LEGOBATMAN 0x00acd9c4
@@ -1602,7 +1578,6 @@ i32 qrand(void);
 struct PART_s;
 struct AddPartParams;
 PART_s *AddPart(AddPartParams *part);
-struct ADDGAMEMSG_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
 void FUN_0063e140(f32 intensity);
@@ -1659,28 +1634,29 @@ void FUN_0064ef10(i32 count, i32 id) {
       NUVEC position = {
           0.0f, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f), 1.0f};
       NuVecRotateZ(&position, &position, qrand());
-      StatusMessage64 message = g_unk00960c98;
+      ADDGAMEMSG message = AddGameMsg_Default;
       message.position = &position;
       message.target_scale = 0.75f;
       message.player = (i8)(qrand() / 0x8000);
       target.x = g_unk00acd9c4[message.player];
-      message.target = &target;
+      message.target_position = &target;
       message.target_scale = g_unk0096530c;
       message.icon = icon;
-      message.special =
-          &((StatusWorldObjects64 *)g_unk00960894)->objects[message.icon];
+      message.special = (nuhspecial_s *)&((StatusWorldObjects64 *)g_unk00960894)
+                            ->objects[message.icon];
       message.flags = 0x112d;
       message.duration = g_unk009652c8;
-      message.to_coin_total = 1;
+      message.b4e = 1;
       message.score = g_unk0093e358[id].score;
-      message.end_fn = FUN_0064eea0;
+      message.delay_fn = (void (*)(GAMEMESSAGE_s *))FUN_0064eea0;
       message.delay = delay;
       if (!(delay > 0.0f)) {
-        message.end_fn = 0;
+        message.delay_fn = 0;
       }
-      message.update_fn = EndScoreMessage;
-      message.draw_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
-      AddGameMsg((ADDGAMEMSG_s *)&message);
+      message.end_fn = (void (*)(GAMEMESSAGE_s *))EndScoreMessage;
+      message.update_fn =
+          (void (*)(GAMEMESSAGE_s *))GameMsg_DrawAdjustNewPos_CoinToTotal;
+      AddGameMsg(&message);
       if (delay == 0.0f) {
         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
         AddGameDebris(((StatusWorldObjects64 *)g_unk00960894)->debris,

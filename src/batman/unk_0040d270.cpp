@@ -3,6 +3,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamemsg_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -1297,31 +1298,20 @@ i32 Unk_0040f840(Unk40f840Obj *obj) {
   return 0;
 }
 
-struct Unk40fa30Msg {
-  char *text;
-  void *pos;
-  u32 pad8;
-  f32 scale;
-  u32 pad10;
-  u8 r, g, b, a;
-  u32 flags;
-  char pad1c[0x34];
-};
-extern Unk40fa30Msg AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 f32 NuPowCached(f32 base, f32 exponent);
-struct ADDGAMEMSG_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
 // FUNCTION: LEGOBATMAN 0x0040fa30
-void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
+void Unk0040fa30(char *obj, ADDGAMEMSG *msg, u8 alpha, f32 scale) {
   i32 b, c, a;
   char name[32];
   Unk0040f3a0(*(i16 *)(obj + 0x15b0), &a, &b, &c, name);
   *msg = AddGameMsg_Default;
   msg->scale = scale;
-  msg->r = (u8)a;
-  msg->g = (u8)b;
-  msg->b = (u8)c;
+  msg->red = (u8)a;
+  msg->green = (u8)b;
+  msg->blue = (u8)c;
   msg->text = name;
   msg->flags = 0x1080;
   i32 i = *(i32 *)(*(char **)(obj + 0x1148) + 0x178) - 1;
@@ -1331,18 +1321,18 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
       if (NuVecDistSqr((nuvec_s *)(*(char **)(obj + 0x1148) + i * 12 + 0xec),
                        (nuvec_s *)(*(char **)(obj + 0x1148) + i * 12 + 0xe0),
                        0) != 0.0f) {
-        msg->pos = *(char **)(obj + 0x1148) + i * 12 + 0xec;
-        msg->a = (u8)(NuPowCached(0.75f, (f32)j) *
-                      ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
-        AddGameMsg((ADDGAMEMSG_s *)msg);
+        msg->position = (nuvec_s *)(*(char **)(obj + 0x1148) + i * 12 + 0xec);
+        msg->alpha = (u8)(NuPowCached(0.75f, (f32)j) *
+                          ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
+        AddGameMsg(msg);
       }
       j -= 2;
       i--;
     } while (i > 0);
   }
-  msg->pos = *(char **)(obj + 0x1148) + 0xe0;
-  msg->a = alpha;
-  AddGameMsg((ADDGAMEMSG_s *)msg);
+  msg->position = (nuvec_s *)(*(char **)(obj + 0x1148) + 0xe0);
+  msg->alpha = alpha;
+  AddGameMsg(msg);
 }
 
 // GLOBAL: LEGOBATMAN 0x00935884
@@ -1374,24 +1364,11 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 
 #define OB(T, off) (*(T *)(o + (off)))
 
-struct Unk40fc20Msg {
-  char *text;
-  void *pos;
-  u32 pad8;
-  f32 scale;
-  u32 pad10;
-  u8 r, g, b, a;
-  u32 flags;
-  u32 p1c, p20, p24, p28, p2c, p30, p34, p38, p3c, p40, p44, p48;
-  u8 b4c, b4d, b4e;
-  u8 b4f;
-};
-
 // FUNCTION: LEGOBATMAN 0x0040fc20
 void FUN_0040fc20(GameObject_s *o_) {
   char *o = (char *)o_;
   i32 i;
-  Unk40fc20Msg msg;
+  ADDGAMEMSG msg;
   nuvec_s vec;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   f32 amp = 1.0f;
@@ -1504,7 +1481,7 @@ void FUN_0040fc20(GameObject_s *o_) {
           }
         }
         f64 ramp = OB(f32, 0x98c) < 0.25f ? OB(f32, 0x98c) * 4.0 : 1.0f;
-        Unk0040fa30(o, (Unk40fa30Msg *)&msg,
+        Unk0040fa30(o, &msg,
                     (u8)(ramp * ((g_unk00a96078 * 0.2f + 0.8f) * 128.0)),
                     amp * 0.5 + 0.5);
         if (g_unk00935884 != 0) {
@@ -1516,12 +1493,12 @@ void FUN_0040fc20(GameObject_s *o_) {
         }
         msg.scale = g_unk00935888;
         msg.flags = 0x87;
-        msg.a = (u8)((0.8f - g_unk00a96078 * 0.2f) * 128.0);
+        msg.alpha = (u8)((0.8f - g_unk00a96078 * 0.2f) * 128.0);
         for (i = 0; i < *(u8 *)(OB(char *, 0x1148) + 0x188); i++) {
           if (FUN_0040e510((Unk40e510 *)OB(char *, 0x1148), i,
                            (nuvec_s *)&vec)) {
-            msg.pos = &vec;
-            AddGameMsg((ADDGAMEMSG_s *)&msg);
+            msg.position = &vec;
+            AddGameMsg(&msg);
           }
         }
       } else {
@@ -1780,22 +1757,6 @@ struct Unk410fe0Ent {
   u8 pad18b;
   u32 pad18c;
 };
-struct Unk410fe0Msg {
-  char *text;
-  char *pos;
-  u32 pad8;
-  f32 scale;
-  f32 f10;
-  u8 r, g, b, a;
-  u32 flags;
-  f32 f1c;
-  u32 pad20[10];
-  u16 w48;
-  u16 w4a;
-  u16 w4c;
-  u8 b4e;
-  u8 b4f;
-};
 
 // GLOBAL: LEGOBATMAN 0x009be678
 extern Unk410fe0Ent g_unk009be678[8];
@@ -1838,7 +1799,7 @@ extern f32 g_unk0093588c;
 // GLOBAL: LEGOBATMAN 0x008510d4
 extern f32 g_unk008510d4;
 // GLOBAL: LEGOBATMAN 0x00960c98
-extern Unk410fe0Msg g_unk00960c98;
+extern ADDGAMEMSG AddGameMsg_Default;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void HitRumble(GameObject_s *object);
@@ -1871,7 +1832,7 @@ void FUN_00410fe0(char *pl) {
   f32 pps;
   f32 pos[3];
   char *list[512];
-  Unk410fe0Msg msg;
+  ADDGAMEMSG msg;
   Unk410fe0Ent *e;
   i32 n;
   i32 cnt;
@@ -2012,24 +1973,24 @@ void FUN_00410fe0(char *pl) {
       if (ParticlesPerSecond(pps, FRAMETIME) > 0) {
         chosen = list[qrand() / (0xffff / cnt + 1)];
         if (!FUN_0040d5f0(0, (i32)chosen)) {
-          msg = g_unk00960c98;
+          msg = AddGameMsg_Default;
           msg.scale = g_unk00935888;
           chosen += 0x58;
-          msg.pos = chosen;
+          msg.position = (nuvec_s *)chosen;
           msg.flags = 0xc007;
           if (g_unk00935884 != 0) {
             msg.text = "[  ]";
-            msg.f10 = g_unk0093588c;
+            msg.target_scale = g_unk0093588c;
             msg.b4f = 0;
             msg.flags = 0xc047;
           } else {
             msg.text = g_unk00936e70;
             msg.b4f = 4;
           }
-          msg.f1c = g_unk008510d4;
+          msg.duration = g_unk008510d4;
           msg.b4e = 8;
-          msg.a = 0x40;
-          AddGameMsg((ADDGAMEMSG_s *)&msg);
+          msg.alpha = 0x40;
+          AddGameMsg(&msg);
         }
       }
     }
