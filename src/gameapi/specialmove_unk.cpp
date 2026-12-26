@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "anim_unk.h"
+#include "contextopponent_unk.h"
 #include "gameapi_types.h"
 #include <string.h>
 
@@ -1365,11 +1366,6 @@ void FUN_00630320(char *obj) {
 }
 
 struct BlowupTarget_s;
-typedef struct CONTEXTOPPONENT_s {
-  GameObject_s *object;
-  BlowupTarget_s *blowup;
-  u32 pad08[2];
-} CONTEXTOPPONENT;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
                     i32 gizmo_first, CONTEXTOPPONENT *ctx, u32 flags);
 void FastWeaponOut(GameObject_s *obj, i32 force_sound);

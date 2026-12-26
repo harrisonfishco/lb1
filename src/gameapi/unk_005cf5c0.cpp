@@ -1000,8 +1000,9 @@ extern i16 g_unk009619b4;
 extern f32 g_unk008510f4;
 // GLOBAL: LEGOBATMAN 0x00851120
 extern f32 g_unk00851120;
-void SelectOpponent(void *obj, f32 range, f32 extra_radius, i32 mode,
-                    i32 gizmo_first, void *ctx, u32 flags);
+struct CONTEXTOPPONENT_s;
+void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
+                    i32 gizmo_first, CONTEXTOPPONENT_s *ctx, u32 flags);
 void SetWeaponOut(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x005d0bf0
@@ -1054,7 +1055,8 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
   } else {
     *(f32 *)(obj + 0x988) = g_unk008510f4;
   }
-  SelectOpponent(obj, g_unk00851120, 1.0f, 2, 0, obj + 0x9a8, mode);
+  SelectOpponent((GameObject_s *)obj, g_unk00851120, 1.0f, 2, 0,
+                 (CONTEXTOPPONENT_s *)(obj + 0x9a8), mode);
   if (*(u8 *)(*(char **)(obj + 0x54) + 4) & 8) {
     SetWeaponOut((GameObject_s *)obj);
   }

@@ -20,6 +20,7 @@ void Unk_InlineUser_00603a30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
+#include "gameanim_unk.h"
 #include <stddef.h>
 
 typedef struct nuinstanim_s {
@@ -53,24 +54,7 @@ typedef struct GAMEANIMOBJ_s {
   void *object_data;           // 0x24
 } GAMEANIMOBJ;
 
-typedef struct GAMEANIMOBJPOOL_s {
-  u16 object_data_size; // 0x00
-  u16 active_count;     // 0x02
-  u16 capacity;         // 0x04
-  u16 pad6;             // 0x06
-  GAMEANIMOBJ *objects; // 0x08
-  GAMEANIMOBJ *free;    // 0x0c
-  void *object_data;    // 0x10
-} GAMEANIMOBJPOOL;
-
 struct GAMEANIMSET_s;
-
-typedef struct GAMEANIMSYS_s {
-  NULISTHDR active;            // 0x00
-  NULISTHDR stopped;           // 0x08
-  i32 set_count;               // 0x10
-  struct GAMEANIMSET_s **sets; // 0x14
-} GAMEANIMSYS;
 
 typedef struct GAMEANIMSET_s {
   NULISTLNK links;       // 0x00

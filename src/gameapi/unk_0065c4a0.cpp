@@ -427,8 +427,9 @@ void FUN_004c6fa0(char *obj, i32 flag);
 struct Opp0065cc60 {
   u32 a, b, c, d;
 };
-void SelectOpponent(void *obj, f32 range, f32 angle, i32 a, i32 b,
-                    Opp0065cc60 *out, u32 flags);
+struct CONTEXTOPPONENT_s;
+void SelectOpponent(GameObject_s *obj, f32 range, f32 angle, i32 a, i32 b,
+                    CONTEXTOPPONENT_s *out, u32 flags);
 
 #define O65_DEBRIS(type)                                                       \
   AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138), type,        \
@@ -570,7 +571,8 @@ void FUN_0065cc60(char *o) {
           *(u32 *)(o + 0x9e4) &= 0xffffffbf;
           *(f32 *)(o + 0x978) = AnimDuration(
               *(i16 *)(o + 0x15b0), *(i16 *)(o + 0x9d0), 0.0f, 0.0f, 1);
-          SelectOpponent(o, 2.0f, 0.75f, 1, 0, &opp, 3);
+          SelectOpponent((GameObject_s *)o, 2.0f, 0.75f, 1, 0,
+                         (CONTEXTOPPONENT_s *)&opp, 3);
           *(u32 *)(o + 0x9a8) = opp.a;
           *(u32 *)(o + 0x9ac) = opp.b;
           *(u32 *)(o + 0x9b0) = opp.c;

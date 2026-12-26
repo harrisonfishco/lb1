@@ -2342,7 +2342,8 @@ void ResetCoinPacket(COINPACKET_s *packet);
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *rumble);
 void ComplexSockPosition(SOCKSYS_s *sock_sys, nuvec_s *position, i32 sock,
                          i32 segment, SOCKPOSITION_s *result);
-void ComplexSockAngles(u8 *angles);
+struct SOCKROT_s;
+void ComplexSockAngles(SOCKROT_s *angles);
 void LightGameObject(LgoObj *object, void *lights);
 void *AddGameMsg(ADDGAMEMSG *message);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -2676,7 +2677,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
                             object->sock.index, object->sock.segment,
                             (SOCKPOSITION_s *)&object->sock);
-        ComplexSockAngles(object->sock_angles);
+        ComplexSockAngles((SOCKROT_s *)object->sock_angles);
       } else {
         object->sock.segment = -1;
         object->sock.index = -1;
@@ -2724,7 +2725,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
                           object->sock.index, object->sock.segment,
                           (SOCKPOSITION_s *)&object->sock);
-      ComplexSockAngles(object->sock_angles);
+      ComplexSockAngles((SOCKROT_s *)object->sock_angles);
     } else {
       object->sock.segment = -1;
       object->sock.index = -1;

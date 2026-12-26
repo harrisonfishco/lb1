@@ -5146,10 +5146,11 @@ extern u8 g_unk00ab371c[];
 extern u8 g_unk00ab3661[];
 struct RUMBLE_PACKET_RESOURCE;
 void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
-void ResetMiniAnimPacket(void *packet, i32 anim);
+void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 anim);
 void ComplexSockPosition(void *sock_sys, void *position, i32 sock_index,
                          i32 segment, void *out);
-void ComplexSockAngles(void *angles);
+struct SOCKROT_s;
+void ComplexSockAngles(SOCKROT_s *angles);
 void FUN_004bc530(GameObject_s *object, i32 a, i32 b);
 f32 FUN_004b87f0(GameObject_s *object);
 void FUN_00486120(GameObject_s *object);
@@ -5199,7 +5200,7 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
     ResetRumble((RUMBLE_PACKET_RESOURCE *)(OF(char *, object, 0x112c) + 0x40));
     FUN_0063e260(object + 0x5c, object + 0x530,
                  ((WORLDINFO_s *)WORLD_)->rtl_set);
-    ResetMiniAnimPacket(object + 0x9f8, -1);
+    ResetMiniAnimPacket((MINIANIMPACKET_s *)(object + 0x9f8), -1);
     OF(i8, object, 0x871) = -1;
     OF(i16, object, 0x872) = -1;
     if (((WORLDINFO_s *)WORLD_)->sock_sys != NULL) {
@@ -5214,7 +5215,7 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
       ComplexSockPosition((char *)((WORLDINFO_s *)WORLD_)->sock_sys,
                           object + 0x5c, OF(i8, object, 0x871),
                           OF(i16, object, 0x872), object + 0x870);
-      ComplexSockAngles(object + 0x9f4);
+      ComplexSockAngles((SOCKROT_s *)(object + 0x9f4));
     }
     if (OF(i8, object, 0x24c) >= 0 && OF(i8, object, 0x24c) < 8) {
       player_index = OF(i8, object, 0x24c);
@@ -5433,7 +5434,7 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   OF(Unk427de0F1fc, object, 0x1fc).b13 = saved_flag;
   OF(u8, object, 0x15c7) = (u8)health;
   OF(u8, object, 0x15c6) = (u8)hitpoints;
-  ResetMiniAnimPacket(object + 0x9f8, -1);
+  ResetMiniAnimPacket((MINIANIMPACKET_s *)(object + 0x9f8), -1);
   if (OF(char *, object, 0x114c) != NULL) {
     OF(u8, OF(char *, object, 0x114c), 0) = 0;
   }

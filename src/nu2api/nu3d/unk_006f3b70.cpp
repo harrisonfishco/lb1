@@ -7033,7 +7033,8 @@ void FillPairs2(u32 *dest, u32 count, u32 *src) {
 }
 
 struct NUNATIVETEX;
-i32 NuTexRegisterDimensions(NUNATIVETEX *tex);
+struct nunativetex_s;
+i32 NuTexRegisterDimensions(nunativetex_s *tex);
 
 struct Unk006fa630Item {
   i32 f0;
@@ -7125,7 +7126,7 @@ i32 FUN_006fa630(Unk006fa630Src *src) {
   Unk006f6a30Pool *pool = (Unk006f6a30Pool *)g_Unk029dd080;
   Unk006fa630Item *item = (Unk006fa630Item *)pool->Alloc();
   item->f80 = (i32)src;
-  item->f84 = NuTexRegisterDimensions((NUNATIVETEX *)item);
+  item->f84 = NuTexRegisterDimensions((nunativetex_s *)item);
   if (item->f84 == 0) {
     pool->Free((Unk006f6a30Item *)item);
     return 0;

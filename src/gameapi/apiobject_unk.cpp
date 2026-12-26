@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "ai/aisys_alloc.h"
+#include "anim_unk.h"
 #include "apiobject_load.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -2465,22 +2466,6 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
   packet->blend_source_reversed = 0;
   packet->blend_target_reversed = 0;
 }
-
-struct MINIANIMPACKET_s {
-  f32 current_time;           // 0x00
-  f32 previous_time;          // 0x04
-  f32 blend_elapsed;          // 0x08
-  f32 blend_duration;         // 0x0c
-  f32 blend_source_time;      // 0x10
-  f32 blend_target_time;      // 0x14
-  u8 flags;                   // 0x18
-  u8 blending;                // 0x19
-  i16 blend_animation_a;      // 0x1a
-  i16 blend_animation_b;      // 0x1c
-  i16 current_animation_id;   // 0x1e
-  i16 previous_animation_id;  // 0x20
-  i16 requested_animation_id; // 0x22
-};
 
 // FUNCTION: LEGOBATMAN 0x0059a770
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {

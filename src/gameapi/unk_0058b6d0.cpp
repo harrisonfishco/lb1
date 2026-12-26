@@ -173,7 +173,8 @@ extern int rtl_dynamic_max;
 static int rtl_dynamic_cnt = 0;
 
 struct nulnkhdr_s *NuLstGetByIdx(struct nulsthdr_s *list, int index);
-void NuLstFree(struct nulnkhdr_s *node);
+struct nulstnode_s;
+void NuLstFree(nulstnode_s *node);
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
@@ -1233,7 +1234,7 @@ extern "C" void rtlDynamicFree(int id) {
   if (rtl_dynamic_pool != 0 && id >= 0 && id < rtl_dynamic_max) {
     struct nulnkhdr_s *light = NuLstGetByIdx(rtl_dynamic_pool, id);
     if (light != 0) {
-      NuLstFree(light);
+      NuLstFree((nulstnode_s *)light);
       --rtl_dynamic_cnt;
     }
   }
@@ -1592,7 +1593,7 @@ i32 rtlResetDynamic(void) {
     NULNKHDR *entry = NuLstGetNext(rtl_dynamic_pool, NULL);
     while (entry != NULL) {
       NULNKHDR *next = NuLstGetNext(rtl_dynamic_pool, entry);
-      NuLstFree(entry);
+      NuLstFree((nulstnode_s *)entry);
       entry = next;
     }
     rtl_dynamic_cnt = 0;

@@ -3193,7 +3193,8 @@ extern char g_unk009a2490[];
 QFntLoadResult *FUN_0072db00(const char **path, i32 a, i32 b);
 
 extern void *NuPtrBlockFix(void *block);
-i32 NuTexCreateNative(void *tex);
+struct nunativetex_s;
+i32 NuTexCreateNative(nunativetex_s *tex);
 QFntLoadResult *NuQFntReadPS(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
 extern Mtl727b60 *g_unk029ee864;
@@ -3351,7 +3352,7 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   *pp = tex + 0x80;
   *(i32 *)(tex + 0x74) = v;
   *(i32 *)(tex + 0x78) = 0x200000;
-  i32 id = NuTexCreateNative((void *)tex);
+  i32 id = NuTexCreateNative((nunativetex_s *)tex);
   NuQFntReadPS(font, id, 4, 0, pp, b);
   return font;
 }

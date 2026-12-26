@@ -1654,7 +1654,8 @@ extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 extern i64 NuFileOpenSize(i32 id);
 extern i32 NuFileRead(i32 file, void *buf, i32 size);
 void Unk_006e40e0(void);
-int NuTexCreateNative(void *tex);
+struct nunativetex_s;
+i32 NuTexCreateNative(nunativetex_s *tex);
 struct Unk6e6060Tex {
   u8 pad0[0x74];
   void *data;
@@ -1722,7 +1723,7 @@ int NuTexRead(char *path, Unk6e6060Tex **cursor) {
   memset(tex, 0, 0x80);
   tex->data = data;
   tex->size = size;
-  int id = NuTexCreateNative(tex);
+  int id = NuTexCreateNative((nunativetex_s *)tex);
   NuMemFreeFn(data, __FILE__, 0x5c);
   return id;
 }
@@ -3344,7 +3345,7 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
     texture->height = bitmap->height;
     PCDeviceCreateTexture(bitmap->width, bitmap->height, bitmap->mips, 0, 0x15,
                           1, (void **)&texture->d3dtex);
-    texture_id = NuTexCreateNative(texture);
+    texture_id = NuTexCreateNative((nunativetex_s *)texture);
     if (texture_id == 0) {
       PCGraphicsError();
     }

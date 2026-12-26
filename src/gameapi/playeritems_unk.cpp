@@ -5037,8 +5037,10 @@ void ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
 i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
                           f32 range);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+struct GameObject_s;
+struct CONTEXTOPPONENT_s;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
-                    i32 gizmo_first, CONTEXTOPPONENT *ctx, u32 flags);
+                    i32 gizmo_first, CONTEXTOPPONENT_s *ctx, u32 flags);
 
 // The carried items' move and its buttons. While the move runs it steps the
 // stage: 0 / 1 pick up a blowup / a part, 2 throw, 3 swing, 4 put away, 5 take
@@ -5463,7 +5465,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         if (PlayerItems_GetAllCarriedItemFlags(obj) & 4) {
           PITargets targets;
           SelectOpponent(obj, g_unk00962170, g_unk00962174, 1,
-                         PIOBJ(obj)->b1420 == 5, (CONTEXTOPPONENT *)&targets,
+                         PIOBJ(obj)->b1420 == 5, (CONTEXTOPPONENT_s *)&targets,
                          3);
           item = NULL;
           if (targets.opponent != NULL || targets.blowup != NULL) {

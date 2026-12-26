@@ -5485,8 +5485,9 @@ i32 NetCharMatches(void *obj, i32 a);
 i32 Unk_0040f840(void *obj);
 void FUN_005a0200(void *obj);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 a, f32 b, i32 c);
-void SelectOpponent(void *obj, f32 range, f32 angle, i32 a, i32 b,
-                    J2340Opp *out, u32 flags);
+struct CONTEXTOPPONENT_s;
+void SelectOpponent(GameObject_s *obj, f32 range, f32 angle, i32 a, i32 b,
+                    CONTEXTOPPONENT_s *out, u32 flags);
 void SetWeaponIn(GameObject_s *object);
 void SetWeaponOut(void *obj);
 void FastWeaponOut(GameObject_s *object, i32 force_sound);
@@ -5732,8 +5733,8 @@ static void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held,
       } else if (suppress_combo == 0 && !object->move.behind &&
                  object->move.stage < 2 && object->move.input_latched != 0 &&
                  object->attack_override != 6) {
-        SelectOpponent(object, opponent_range, punch_charge_gap, 1, 0,
-                       &opponent, 3);
+        SelectOpponent((GameObject_s *)object, opponent_range, punch_charge_gap,
+                       1, 0, (CONTEXTOPPONENT_s *)&opponent, 3);
         if (require_target == 0 || opponent.a != 0 || opponent.b != 0) {
           i32 reset = 1;
           object->move.stage++;
@@ -5873,8 +5874,8 @@ static void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held,
 
   i32 toggle_style = 0;
   i32 previous_style = -1;
-  SelectOpponent(object, opponent_range, punch_charge_gap, 1,
-                 object->use_action == 5, &opponent, 3);
+  SelectOpponent((GameObject_s *)object, opponent_range, punch_charge_gap, 1,
+                 object->use_action == 5, (CONTEXTOPPONENT_s *)&opponent, 3);
   if (g_960534 != -1 && object->context == g_960534) {
     if (opponent.a == 0 && opponent.b == 0 && opponent.c == 0 &&
         opponent.d == 0) {

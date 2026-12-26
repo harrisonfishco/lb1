@@ -439,7 +439,8 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 a);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern "C" void PlatInstRotate(i32 index, i32 rotate);
-void ResetMiniAnimPacket(void *packet, i32 animation);
+struct MINIANIMPACKET_s;
+void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 
 struct Ent629fa0 {
   i16 id;
@@ -531,9 +532,9 @@ static void FUN_00629fa0(char *o) {
   }
   if ((*(u8 *)(*(i8 *)(o + 0x1ba) * 0x8c + 0x44 + g_unk00acd774) & 1) &&
       (*(u16 *)(o + 0x16c) & 0x400)) {
-    ResetMiniAnimPacket(o + 0x194, g_unk00961b04);
+    ResetMiniAnimPacket((MINIANIMPACKET_s *)(o + 0x194), g_unk00961b04);
   } else {
-    ResetMiniAnimPacket(o + 0x194, g_unk00961ae4);
+    ResetMiniAnimPacket((MINIANIMPACKET_s *)(o + 0x194), g_unk00961ae4);
   }
 }
 
@@ -773,7 +774,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           if (type->type_flags & 1) {
             door->s1b6 = g_unk00961aec;
           } else {
-            ResetMiniAnimPacket(&door->mini, g_unk00961aec);
+            ResetMiniAnimPacket((MINIANIMPACKET_s *)&door->mini, g_unk00961aec);
           }
           if (type->sfx_open != 0xffff) {
             GameAudio_PlaySfxById((i16)type->sfx_open, &door->pos, 0, 0);
