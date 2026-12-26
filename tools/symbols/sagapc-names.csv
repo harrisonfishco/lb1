@@ -3,7 +3,7 @@ pc_addr,name,method
 004045d0,PC_CONTROL_SCREEN::IsScreenActive,saga-pc-guess
 004045e0,PC_CONTROL_SCREEN::GetSavedPort,saga-pc-guess
 004045f0,PC_CONTROL_SCREEN::SetPlaySoundFn,saga-pc-guess
-00404600,PC_CONTROL_SCREEN::InitDefaults,saga-pc-guess
+00404600,PC_CONTROL_SCREEN::PC_CONTROL_SCREEN,saga-pc-guess
 004047d0,PC_CONTROL_SCREEN::BeginFadeOut,saga-pc-guess
 004047e0,PC_CONTROL_SCREEN::HashConfiguration,saga-pc-guess
 004048a0,PC_CONTROL_SCREEN::WaitForRelease,saga-pc-guess
@@ -52,6 +52,7 @@ pc_addr,name,method
 00448b20,oneAtOnce_SetAttackersPerRow,saga-pc
 0044c4d0,AIPathCnxControlSysCreate,saga-pc
 0044cd40,LocalGetNearestLocator,saga-pc
+00461f70,FindPathExitNode,saga-pc-guess
 00477e00,CurrentHintAlpha,saga-pc
 00478320,FadeSystem::SetFade,saga-pc
 00486f40,GizForce_PlayForwardsFn,saga-pc-guess
@@ -116,9 +117,9 @@ pc_addr,name,method
 004db9e0,NetPlay_Pack8x4,saga-pc-guess
 004dba10,NetPlay_Unpack16x2,saga-pc-guess
 004dba30,NetPlay_Unpack8x4,saga-pc-guess
-004dba90,NETMESSAGE::MessageData::MessageData,saga-pc-guess
-004dbab0,NETMESSAGE::MessageData::IsReferenced,saga-pc-guess
-004dbb20,NETMESSAGE::MessageData::ResetReferences,saga-pc-guess
+004dba90,CSlot::CSlot,saga-pc-guess
+004dbab0,CSlot::IsAllocated,saga-pc-guess
+004dbb20,CSlot::Deallocate,saga-pc-guess
 004dc880,GetHubPromptColour,saga-pc-guess
 004dfbc0,Panel_Clear,saga-pc
 004e3480,ResetRadios,saga-pc
@@ -256,6 +257,7 @@ pc_addr,name,method
 00521670,PC_INPUT_RUNTIME::CaptureBinding,saga-pc-guess
 00521940,PC_INPUT_RUNTIME::ServicePendingCapture,saga-pc-guess
 00521f00,PC_INPUT_RUNTIME::AddInputRecord,saga-pc-guess
+00521f40,PC_INPUT_RUNTIME::AssignBinding,saga-pc-guess
 00522220,NuKeyboardOwner::Shutdown,saga-pc-guess
 00522300,PcInput_ScanForAnyInput,saga-pc-guess
 00522430,PcInputAssignButtonBinding,saga-pc-guess
@@ -559,6 +561,7 @@ pc_addr,name,method
 005393a0,SoundQueue::SendCommand,saga-pc-guess
 00539420,SoundQueue::PopCommand,saga-pc-guess
 00539480,SoundQueue::HasCommand,saga-pc-guess
+005394e0,SoundQueue::FillBuffer,saga-pc-guess
 00539860,SoundQueue::SetStreamFile,saga-pc-guess
 005398b0,SoundQueue::SetStreamFlags,saga-pc-guess
 005398d0,SoundQueue::Stop,saga-pc-guess
@@ -701,6 +704,7 @@ pc_addr,name,method
 00567960,InsidePolLines,saga-pc
 00567fb0,NewScan,saga-pc
 005690c0,NewScanRot,saga-pc
+0056a350,NewCast,saga-pc
 0056b1c0,CheckCylinder,saga-pc
 0056ba30,CheckSphere,saga-pc
 0056cf80,HitTerrPoly,saga-pc
@@ -887,8 +891,8 @@ pc_addr,name,method
 005e7ec0,Bolts_Reset,saga-pc
 005e8060,Bolt_OrientationPrivate,saga-pc-guess
 005e81c0,Bolt_Reflect,saga-pc
-005ead70,NETMESSAGE::MessageData::AcquireFirstReference,saga-pc-guess
-005eae00,NETMESSAGE::MessageData::DropReference,saga-pc-guess
+005ead70,CSlot::Allocate,saga-pc-guess
+005eae00,CSlot::DropReference,saga-pc-guess
 005f6dd0,ResetExplosions,saga-pc
 005f7710,UpdateExplosions,saga-pc
 005f7b70,AddPartDebris,saga-pc
@@ -1310,6 +1314,8 @@ pc_addr,name,method
 0069cea0,ShaderLexicalSlice::AsInteger,saga-pc-guess
 0069cee0,ShaderLexicalReader::Next,saga-pc-guess
 0069d150,ShaderLexicalClassesInit,saga-pc-guess
+0069d310,assign,saga-pc-guess
+0069d320,length,saga-pc-guess
 0069d3b0,std::bad_alloc::bad_alloc,saga-pc-guess
 0069d3d0,std::bad_alloc::~bad_alloc,saga-pc-guess
 0069d3e0,public: virtual void * __thiscall std::bad_alloc::`scalar deleting dtor'(unsigned int),saga-pc-guess
@@ -1544,6 +1550,7 @@ pc_addr,name,method
 006d1dc0,CutSceneLocatorSysUpdate,saga-pc-guess
 006d2480,NuGCutSceneSysRender,saga-pc-guess
 006d2680,NuAllocManagerSplit,saga-pc-guess
+006d4c20,NuPPUnpack,saga-pc-guess
 006d5790,CalcRamp,saga-pc
 006d57e0,NuPadSetStatus,saga-pc-guess
 006d5850,NuPadSetValid,saga-pc
@@ -1563,7 +1570,6 @@ pc_addr,name,method
 006e2610,PC_WINDOW_OPTIONS::GetDeviceWidth,saga-pc-guess
 006e2ef0,bgProcCancelPending,saga-pc-guess
 006e3390,NuFileGetAppDirectory,saga-pc
-006e40b0,NetStatCounters::Clear,saga-pc-guess
 006e4320,PCSpecialTransposeMatrix,saga-pc-guess
 006e4450,PC_DEVICE_BACKEND::GetMultisampleQuality,saga-pc-guess
 006e4500,PCGraphicsSamplerTupleReset,saga-pc-guess
