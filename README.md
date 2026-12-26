@@ -1,8 +1,8 @@
 # LB1
 
-[![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json)](https://lb1.dev)
-[![check](https://github.com/wasdhjklxyz/lb1/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/wasdhjklxyz/lb1/actions/workflows/check.yml)
-[![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge)](https://lb1.dev)
+[![check](https://img.shields.io/github/actions/workflow/status/wasdhjklxyz/lb1/check.yml?branch=main&label=check&style=for-the-badge)](https://github.com/wasdhjklxyz/lb1/actions/workflows/check.yml)
+[![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
 LB1 is a matching decompilation of **LEGO® Batman™: The Videogame** (Windows,
 2008): C and C++ source that the original compiler turns back into the exact
