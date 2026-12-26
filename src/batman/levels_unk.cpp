@@ -1047,7 +1047,9 @@ extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
-PART_s *AddPart(Unk50b530Part *part);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -1143,7 +1145,7 @@ void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       part.fade_time = a == 0 ? g_unk0085e660 : g_unk00851400;
       part.time_step = FRAMETIME;
       part.collide = PartCollide_2D;
-      Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart(&part);
+      Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart((AddPartParams *)&part);
       if (p != 0) {
         i32 hit = ObjHitObj_Flags(obj);
         p->f22c = g_unk00852224;
@@ -1311,7 +1313,7 @@ void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     part.kill_fn = g_unk00402720;
     part.fade_time = g_unk0085e650;
     part.collide = PartCollide_3D;
-    Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart(&part);
+    Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart((AddPartParams *)&part);
     if (p != 0) {
       i32 hit = ObjHitObj_Flags(obj);
       p->f22c = g_unk00852224;
@@ -1529,7 +1531,8 @@ void AiSetAlert(void *a, void *b, i32 c);
 u8 *Detonate(void *a, i32 b, f32 c);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void GizObstacle_PlayForwards(void *obstacle);
+struct GIZOBSTACLE_s;
+void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 extern void **g_unk009cec60;
 
 // FUNCTION: LEGOBATMAN 0x0050b410
@@ -1563,7 +1566,7 @@ void FUN_0050b410(PART_s *obj_) {
                     (GIZMO_s *)g_unk009cec60);
     if (NuVecXZDist((nuvec_s *)pos, (nuvec_s *)(obj + 0x30), (nuvec_s *)&tmp) <
         g_unk00851558) {
-      GizObstacle_PlayForwards(*g_unk009cec60);
+      GizObstacle_PlayForwards((GIZOBSTACLE_s *)(*g_unk009cec60));
     }
   }
 }
@@ -1607,7 +1610,7 @@ void FUN_0050b530(void) {
   params.impact_fn = PartImpact_Brick;
   params.collide = PartCollide_3D;
 
-  AddPart(&params);
+  AddPart((AddPartParams *)&params);
 }
 
 // FUNCTION: LEGOBATMAN 0x0050b6a0
@@ -2397,7 +2400,7 @@ void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     part.fade_time = g_unk0085e650;
     part.kill_fn = g_unk00402720;
     part.collide = PartCollide_2D;
-    Unk508b40Part *p = (Unk508b40Part *)AddPart(&part);
+    Unk508b40Part *p = (Unk508b40Part *)AddPart((AddPartParams *)&part);
     if (p != 0) {
       ObjHitObj_Flags(obj);
       p->flags148 &= 0xfffc7fff;
@@ -2573,7 +2576,7 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
   part.pad50 = 0;
   part.flags = 0x8800393;
   part.collide = PartCollide_3D;
-  AddPart(&part);
+  AddPart((AddPartParams *)&part);
 }
 
 // GLOBAL: LEGOBATMAN 0x00967aec

@@ -266,7 +266,9 @@ extern i32 g_unk00ad10a4;
 extern f32 FRAMETIME;
 f32 NuRandFloat(void);
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
-char *AddPart(Unk00665120Part *part);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *o);
 void PlayGruntSfx(GameObject_s *o);
 void PlayJumpSfx(GameObject_s *o, i32 type);
@@ -314,7 +316,7 @@ void FUN_00665120(char *o) {
   part.w[17] = (u32)FUN_00664e00;
   part.w[41] = (u32)(o + 0x530);
   part.w[22] = (u32)FUN_00664d00;
-  p = AddPart(&part);
+  p = (char *)AddPart((AddPartParams *)&part);
   if (p != 0) {
     *(u32 *)(p + 0x228) = ObjHitObj_Flags((GameObject_s *)o);
     *(u32 *)(p + 0x228) = *(u32 *)(o + 0x9bc);

@@ -1,6 +1,7 @@
 // batman/, file unknown: status screen stages (0x00481070).
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1054,31 +1055,8 @@ void FUN_004811a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
 void Unk_004812f0(void) {}
 
 struct GAMEMESSAGE_s;
-typedef struct ADDGAMEMSG_s {
-  char *text;       // 0x00
-  void *position;   // 0x04
-  void *target;     // 0x08
-  f32 scale;        // 0x0c
-  f32 target_scale; // 0x10
-  u8 red;           // 0x14
-  u8 green;         // 0x15
-  u8 blue;          // 0x16
-  u8 alpha;         // 0x17
-  u32 flags;        // 0x18
-  f32 duration;     // 0x1c
-  f32 delay;        // 0x20
-  u32 pad24;
-  void *p28; // 0x28
-  u32 pad2c[3];
-  void (*end_fn)(GAMEMESSAGE_s *); // 0x38
-  u32 pad3c[4];
-  i8 player; // 0x4c
-  u8 b4d;
-  u8 b4e;
-  u8 b4f; // 0x4f
-} ADDGAMEMSG;
 
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 void FUN_004de370(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
@@ -1127,7 +1105,7 @@ void BonusWin_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet,
       position.z = 1.0f;
       message.text = text;
       message.position = &position;
-      message.target = &position;
+      message.target_position = &position;
       message.scale = 0.7f;
       message.target_scale = 2.1f;
       message.flags = 0x4028;

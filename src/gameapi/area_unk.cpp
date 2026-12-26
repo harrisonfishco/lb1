@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "bolt_unk.h"
 #include "gameapi_types.h"
 #include <stdio.h>
 
@@ -279,19 +280,6 @@ BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 extern WORLDINFO_s *g_unk00960894;
 struct BoltObj_s;
 struct BOLT_s;
-struct bolt_s { // size 0x138
-  BoltTypeKw_s *type;
-  BoltObj_s *owner;
-  u32 pad008[(0x88 - 8) / 4];
-  nuvec_s position; // 0x88
-  u32 pad094[(0xf0 - 0x94) / 4];
-  unsigned __int64 flags; // 0xf0
-  u32 pad0f8[2];
-  u16 pad100;
-  u8 active;  // 0x102
-  u8 type_id; // 0x103
-  u32 pad104[(0x138 - 0x104) / 4];
-};
 typedef struct bolt_s BOLT;
 struct BoltPart_s;
 

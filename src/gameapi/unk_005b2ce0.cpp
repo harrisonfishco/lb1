@@ -1259,9 +1259,11 @@ struct BOLT_s {
 };
 
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *incoming, nuvec_s *normal,
+struct bolt_s;
+struct nuvec_s;
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *flags);
-void Bolt_PlayHitSfx(BOLT_s *bolt);
+void Bolt_PlayHitSfx(bolt_s *bolt);
 
 // FUNCTION: LEGOBATMAN 0x005b5230
 static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
@@ -1271,10 +1273,11 @@ static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
   i32 state = FUN_005b4870((SpinnerAnimObj5b4870 *)spinner, bolt->b106);
   if ((state == 2 || state == 1) && hit_flags != NULL) {
     GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
-    Bolt_AddDeflectedBolt(bolt, &bolt->velocity, &bolt->normal, hit_flags);
+    Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->velocity, &bolt->normal,
+                          hit_flags);
   }
   NewRumble(owner->p112c->pad0, 0.5f, 0);
-  Bolt_PlayHitSfx(bolt);
+  Bolt_PlayHitSfx((bolt_s *)bolt);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b52c0

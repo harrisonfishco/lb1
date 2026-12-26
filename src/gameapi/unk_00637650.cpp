@@ -803,7 +803,8 @@ extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern char *CDataList;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-void *AddGameMsg(Unk638900Msg *message);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00638900
 void FUN_00638900(char *o, i32 alpha) {
@@ -891,7 +892,7 @@ void FUN_00638900(char *o, i32 alpha) {
   msg.alpha = alpha;
   msg.text = g_unk00a95800;
   msg.flags = 0x1087;
-  AddGameMsg(&msg);
+  AddGameMsg((ADDGAMEMSG_s *)&msg);
   msg.text = 0;
   msg.flags = 0x11087;
   pos.y = g_unk009654a0 * factor * 0.5 + pos.y;
@@ -900,14 +901,14 @@ void FUN_00638900(char *o, i32 alpha) {
     msg.id26 = *(u16 *)(CDataList + *(i16 *)(o + 0x15b0) * 0x48 + 0x16);
     if (msg.id26 != 0xffff) {
       msg.p28 = *(char **)((char *)world + 0x2b04) + (i16)msg.id26 * 16;
-      AddGameMsg(&msg);
+      AddGameMsg((ADDGAMEMSG_s *)&msg);
     }
   }
   {
     msg.id26 = (u16)id;
     if (msg.id26 != 0xffff) {
       msg.p28 = *(char **)((char *)world + 0x2b04) + (i16)msg.id26 * 16;
-      AddGameMsg(&msg);
+      AddGameMsg((ADDGAMEMSG_s *)&msg);
     }
   }
 }

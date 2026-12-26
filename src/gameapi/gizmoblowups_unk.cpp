@@ -11,6 +11,8 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "addpart_unk.h"
+#include "gamemsg_unk.h"
 #include "gizmo_unk.h"
 #include "gizmoblowup_unk.h"
 #include <string.h>
@@ -707,28 +709,6 @@ void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position) {
 }
 
 struct PART_s;
-typedef i32 (*PART_DRAW)(PART_s *part);
-typedef void (*PART_ACTION)(PART_s *part);
-
-struct AddPartParams { // size 0xd8
-  numtx_s *matrix;     // 0x00
-  nuvec_s *position;   // 0x04
-  nuvec_s *velocity;   // 0x08
-  i32 pad0c[(0x1c - 0x0c) / 4];
-  f32 gravity;           // 0x1c
-  f32 bounce;            // 0x20
-  nuhspecial_s *special; // 0x24
-  i32 part_id;           // 0x28
-  u32 flags;             // 0x2c
-  i32 pad30[(0x50 - 0x30) / 4];
-  PART_ACTION stop_fn;    // 0x50
-  PART_ACTION destroy_fn; // 0x54
-  PART_DRAW draw_fn;      // 0x58
-  i32 pad5c[(0x9c - 0x5c) / 4];
-  f32 time_step; // 0x9c
-  i32 pada0[(0xd4 - 0xa0) / 4];
-  u8 flicker_flags; // 0xd4
-};
 
 PART_s *AddPart(AddPartParams *parameters);
 void PartStop_Flickerer(PART_s *part);
@@ -1406,29 +1386,10 @@ extern f32 g_unk00960c94;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 
-typedef struct ADDGAMEMSG_s {
-  char *text;               // 0x00
-  nuvec_s *position;        // 0x04
-  nuvec_s *target_position; // 0x08
-  f32 scale;                // 0x0c
-  f32 target_scale;         // 0x10
-  u8 red;                   // 0x14
-  u8 green;                 // 0x15
-  u8 blue;                  // 0x16
-  u8 pad17;
-  u32 flags;    // 0x18
-  f32 duration; // 0x1c
-  u32 pad20[(0x44 - 0x20) / 4];
-  void *callback; // 0x44
-  u32 pad48;
-  u8 pad4c[3];
-  u8 b4f; // 0x4f
-} ADDGAMEMSG;
-
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 struct HINT;
 HINT *Hint_FindHint(i32 id);
 GameObject_s *Transform_TargettedByObj(void *blowup);
@@ -1536,7 +1497,7 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
         msg.red = 0xff;
         msg.green = 0xbf;
         msg.blue = 0;
-        msg.callback = (void *)FUN_005d4220;
+        msg.draw_fn = (void *)FUN_005d4220;
         AddGameMsg(&msg);
       }
     }

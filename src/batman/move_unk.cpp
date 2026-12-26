@@ -2,6 +2,7 @@
 // the moves, the beast and the vehicle. One unit in the original: the functions
 // call each other's statics by their register conventions. File name unproven.
 
+#include "../gameapi/addpart_unk.h"
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
@@ -14975,34 +14976,6 @@ struct APIDEBRISSYS_s;
 struct Unk004d6360Special {
   u32 words[4];
 };
-// The parameter block of AddPart (gameapi/unk_00584780.cpp).
-struct AddPartParams { // size 0xd8
-  NUMTX *matrix;       // 0x00
-  nuvec_s *position;
-  nuvec_s *velocity;
-  char *owner;             // 0x0c
-  GameObject_s *recipient; // 0x10
-  f32 start_radius;
-  f32 end_radius;
-  f32 gravity; // 0x1c
-  f32 bounce;
-  Unk004d6360Special *special; // 0x24
-  i32 part_id;
-  u32 flags; // 0x2c
-  void *callback_30;
-  void (*move_fn)(MovePart *part, f32 elapsed); // 0x34
-  void (*deflect_fn)(char *part);               // 0x38
-  void *impact_fn;
-  void (*collision_fn)(PART_s *part); // 0x40
-  void (*kill_fn)(MovePart *part);    // 0x44
-  void *callbacks_48[5];
-  i32 words_5c[16];
-  f32 time_step; // 0x9c
-  u32 hostility_group;
-  i32 words_a4[4];
-  f32 fade_time; // 0xb4
-  u32 words_b8[8];
-};
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00ab3648
@@ -15319,16 +15292,16 @@ void FUN_004d6360(void) {
         part.start_radius = 0.1f;
         part.end_radius = 0.1f;
         part.part_id = 207;
-        part.special = &LEVEL_OBJECTS[207];
+        part.special = (nuhspecial_s *)&LEVEL_OBJECTS[207];
         part.flags = 0xc11b;
         if ((OF(u8, 0x1fc) & 0x80) == 0) {
           part.flags = 0xc31b;
         }
-        part.owner = object;
+        part.owner = (GameObject_s *)object;
         part.hostility_group = OF(u8, 0x259);
-        part.kill_fn = BobaRocket_Kill;
-        part.move_fn = BobaRocket_Move;
-        part.deflect_fn = Unk_004cb370;
+        part.kill_fn = (PART_KILL)BobaRocket_Kill;
+        part.move_fn = (PART_MOVE)BobaRocket_Move;
+        part.deflect_fn = (PART_ACTION)Unk_004cb370;
         part.collision_fn = PartCollide_3D;
         part.time_step = FRAMETIME;
         part.gravity = 0.0f;

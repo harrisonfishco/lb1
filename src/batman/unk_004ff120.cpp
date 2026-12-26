@@ -565,8 +565,9 @@ f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 struct GAMEANIMSET_s;
 f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
-void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
-void GizObstacle_PlayBackwards(GIZOBSTACLE *obstacle);
+struct GIZOBSTACLE_s;
+void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
+void GizObstacle_PlayBackwards(GIZOBSTACLE_s *obstacle);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 bool IsUnk0062bf50Clear(Unk0062bf50 *p);
 Unk0062bff0Target *FUN_0062bff0(Unk0062bff0Obj *o);
@@ -715,9 +716,9 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
         if (GameAnimSet_GetCompletionRatio(
                 (GAMEANIMSET_s *)((GAMEANIMSET *)((Tf590Obstacle *)obj->target)
                                       ->set)) < 0.5f) {
-          GizObstacle_PlayBackwards((GIZOBSTACLE *)obj->target);
+          GizObstacle_PlayBackwards((GIZOBSTACLE_s *)obj->target);
         } else {
-          GizObstacle_PlayForwards((GIZOBSTACLE *)obj->target);
+          GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->target);
         }
       }
     }
@@ -737,7 +738,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
       obj->fb78 = o->f6c * o->f6c;
       FUN_0062c880((char *)obj, (i32)o, 0x24);
       if (obj->state != 0xff) {
-        GizObstacle_PlayForwards((GIZOBSTACLE *)obj->target);
+        GizObstacle_PlayForwards((GIZOBSTACLE_s *)obj->target);
       }
       if (((Tf590Obstacle *)obj->target)->set->f18 == 2) {
         u32 flags = obj->flags;

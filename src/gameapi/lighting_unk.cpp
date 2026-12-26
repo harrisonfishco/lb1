@@ -1684,7 +1684,8 @@ extern "C" void g_unk005f7cc0(PART_s *part);
 extern "C" void PartDraw_Flickerer(PART_s *part);
 void PartImpact_Brick(PART_s *part);
 void SetKillPartMom(NUVEC *momentum);
-PART_s *AddPart(SnakeAddPart_s *params);
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *params);
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern SnakeAddPart_s Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00966534
@@ -1732,7 +1733,7 @@ void BlowUpSnakeBody(SnakeObject_s *object) {
       params.stop_fn = g_unk005f7cc0;
       params.draw_fn = PartDraw_Flickerer;
       params.impact_fn = PartImpact_Brick;
-      AddPart(&params);
+      AddPart((AddPartParams *)&params);
     }
   }
   if (object->snake_body != NULL) {
@@ -1785,7 +1786,7 @@ void SnakeBeenHit(SnakeObject_s *object) {
       params.stop_fn = g_unk005f7cc0;
       params.draw_fn = PartDraw_Flickerer;
       params.impact_fn = PartImpact_Brick;
-      AddPart(&params);
+      AddPart((AddPartParams *)&params);
     }
   }
   object->snake_body->segment_count -= 2;

@@ -7,6 +7,7 @@
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -6127,20 +6128,12 @@ void *Condition_ObstaclePlayingInit(AISYS_s *sys, char *name,
   return gizmo != NULL ? *(void **)gizmo : NULL;
 }
 
-struct GIZOBSTACLE_s {
-  u8 pad0[0x34];
-  u8 *anim;                        // 0x34, byte 0x0a bit 0: playing
-  GameObject_s *triggering_object; // 0x38
-  u8 pad3c[0xc8 - 0x3c];
-  u32 runtime_flags; // 0xc8
-};
-
 // FUNCTION: LEGOBATMAN 0x0044d4a0
 f32 Condition_ObstaclePlaying(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char *str, void *argument) {
   GIZOBSTACLE_s *obstacle = (GIZOBSTACLE_s *)argument;
-  if (obstacle != NULL && (obstacle->runtime_flags & 1) &&
-      (obstacle->runtime_flags & 2) && (obstacle->anim[0xa] & 1))
+  if (obstacle != NULL && (obstacle->flags & 1) && (obstacle->flags & 2) &&
+      (obstacle->parts->flags_low & 1))
     return 1.0f;
   return 0.0f;
 }
@@ -6149,7 +6142,7 @@ f32 Condition_ObstaclePlaying(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 f32 Condition_ObstacleLockedShut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
                                  void *argument) {
-  if ((((GIZOBSTACLE_s *)argument)->runtime_flags & 0x4000) != 0)
+  if ((((GIZOBSTACLE_s *)argument)->flags & 0x4000) != 0)
     return 1.0f;
   return 0.0f;
 }
@@ -6158,7 +6151,7 @@ f32 Condition_ObstacleLockedShut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 f32 Condition_ObstacleLockedOpen(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
                                  void *argument) {
-  if ((((GIZOBSTACLE_s *)argument)->runtime_flags & 0x2000) != 0)
+  if ((((GIZOBSTACLE_s *)argument)->flags & 0x2000) != 0)
     return 1.0f;
   return 0.0f;
 }
@@ -6176,8 +6169,7 @@ f32 Condition_ObstacleOpenedByPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                      AIPACKET_s *packet, char *str,
                                      void *argument) {
   GIZOBSTACLE_s *obstacle = (GIZOBSTACLE_s *)argument;
-  if (obstacle != NULL && player != NULL &&
-      obstacle->triggering_object == player)
+  if (obstacle != NULL && player != NULL && obstacle->pusher == player)
     return 1.0f;
   return 0.0f;
 }
@@ -6189,9 +6181,9 @@ f32 Condition_ObstacleOpenedByEitherPlayer(AISYS_s *sys,
                                            void *argument) {
   GIZOBSTACLE_s *obstacle = (GIZOBSTACLE_s *)argument;
   if (obstacle != NULL) {
-    if (player != NULL && obstacle->triggering_object == player)
+    if (player != NULL && obstacle->pusher == player)
       return 1.0f;
-    if (player2 != NULL && obstacle->triggering_object == player2)
+    if (player2 != NULL && obstacle->pusher == player2)
       return 1.0f;
   }
   return 0.0f;

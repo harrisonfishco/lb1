@@ -2053,7 +2053,8 @@ struct Unk5b1ec0Msg {
 extern Unk5b1ec0Msg AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
-void *AddGameMsg(Unk5b1ec0Msg *message);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x005b1ec0
 void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
@@ -2110,7 +2111,7 @@ void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
   msg.b4f = flag;
   msg.text = text;
   msg.flags = 0x1087;
-  AddGameMsg(&msg);
+  AddGameMsg((ADDGAMEMSG_s *)&msg);
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca578

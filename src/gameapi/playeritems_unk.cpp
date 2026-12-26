@@ -3163,7 +3163,9 @@ struct Unk5f2d70Part {
   f32 f248;
 };
 extern Unk5f2d70Add Default_ADDPART;
-Unk5f2d70Part *AddPart(Unk5f2d70Add *params);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *params);
 i32 ObjHitObj_Flags(GameObject_s *object);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
@@ -3209,7 +3211,7 @@ Unk5f3520Res *FUN_005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f,
     p.stop_fn = (void *)FUN_005f0650;
     p.draw_fn = (void *)FUN_005f0c80;
     p.kill_fn = (void *)g_unk00ac9ff4;
-    part = AddPart(&p);
+    part = (Unk5f2d70Part *)AddPart((AddPartParams *)&p);
     if (part != 0) {
       part->kind = 0;
       if (tgt != 0 && tgt->p != 0) {

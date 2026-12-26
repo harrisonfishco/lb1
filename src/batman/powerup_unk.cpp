@@ -78,7 +78,8 @@ void FUN_00647dd0(Unk00647dd0Msg *message);
 extern f32 g_unk00943814, STATSPOSY;
 extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_004dbdd0(i32 index);
-void *AddGameMsg(Unk48b910Msg *m);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048b840
@@ -115,7 +116,7 @@ static void FUN_0048b910(i32 flag) {
   msg.delay = 0.3f;
   msg.position = &v;
   msg.w18 = 0x20;
-  AddGameMsg(&msg);
+  AddGameMsg((ADDGAMEMSG_s *)&msg);
 }
 
 int FindGameMsgs(int type, int unused, int clear, int player,
@@ -174,7 +175,7 @@ void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32 flags) {
     msg.w18 = 0x2112d;
     *(u8 *)((char *)&msg + 0x4c) = *(u8 *)(object + 0x24c);
     *(u8 *)((char *)&msg + 0x4e) = 7;
-    char *queued = (char *)AddGameMsg(&msg);
+    char *queued = (char *)AddGameMsg((ADDGAMEMSG_s *)&msg);
     if (queued != 0) {
       *(u16 *)(queued + 0xe2) = panel_rotation;
       g_unk009c8f2c[*(i8 *)(object + 0x24c)] = panel_rotation;
@@ -260,7 +261,7 @@ void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
     msg.tick = MiniKit_Tick;
     msg.end = MiniKit_End;
     msg.b4d = 1;
-    queued = (char *)AddGameMsg(&msg);
+    queued = (char *)AddGameMsg((ADDGAMEMSG_s *)&msg);
     if (queued != 0) {
       *(u8 *)(queued + 0x102) = 6;
     }
@@ -628,7 +629,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
   message.flags = 0x2012d;
   message.duration = g_unk009652c8;
   message.end_fn = (void *)EndScoreMessage;
-  AddGameMsg((Unk48b910Msg *)&message);
+  AddGameMsg((ADDGAMEMSG_s *)&message);
   if (multiplier > 0) {
     char text[8];
     nuvec_s tp;
@@ -660,7 +661,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
       message.green = 0xdf;
       message.blue = 0xdf;
     }
-    AddGameMsg((Unk48b910Msg *)&message);
+    AddGameMsg((ADDGAMEMSG_s *)&message);
   }
 }
 
@@ -688,7 +689,7 @@ void FUN_0048c970(nuvec_s *pos) {
     *(void **)((char *)&msg + 0x48) = (void *)FUN_0048c8e0;
     *(u8 *)((char *)&msg + 0x4d) = 1;
     *(u32 *)((char *)&msg + 0x18) = 0x2112d;
-    AddGameMsg(&msg);
+    AddGameMsg((ADDGAMEMSG_s *)&msg);
     g_unk009cca80 = g_unk00851120;
     if (*(i32 *)((char *)WORLD + 0x124) != -1)
       g_unkaca420 = 1;
@@ -748,7 +749,7 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   *(u32 *)((char *)&msg + 0x44) = (u32)FUN_00647c10;
   *(u32 *)((char *)&msg + 0x48) = (u32)FUN_00647dd0;
   *(u8 *)((char *)&msg + 0x4d) = 1;
-  char *queued = (char *)AddGameMsg(&msg);
+  char *queued = (char *)AddGameMsg((ADDGAMEMSG_s *)&msg);
   if (queued != 0) {
     *(u8 *)(queued + 0x102) = 5;
     *(u16 *)(queued + 0xe2) = RotDiff(*(u16 *)(GameCam + 0x1fc), rotation);
@@ -918,7 +919,9 @@ extern f32 g_unk0093e53c;
 extern f32 g_unk0093e55c;
 extern f32 g_unk00850fac;
 extern f32 AreaPickupGravity;
-void *AddPart(Unk48d2c0Add *part);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 void PartStop_Flickerer(PART_s *part);
 void PartCollide_2D(PART_s *part);
 void PartCollide_3D(PART_s *part);
@@ -954,7 +957,7 @@ void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 unused) {
   }
   p.time_step = FRAMETIME;
   p.fd0 = c;
-  char *r = (char *)AddPart(&p);
+  char *r = (char *)AddPart((AddPartParams *)&p);
   if (r != 0) {
     *(u16 *)(r + 0x13e) = qrand();
     *(u8 *)(r + 0x216) = 3;
@@ -1018,7 +1021,7 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
   }
   p.time_step = FRAMETIME;
   p.fd0 = d;
-  char *r = (char *)AddPart(&p);
+  char *r = (char *)AddPart((AddPartParams *)&p);
   if (r != 0) {
     *(u16 *)(r + 0x13e) = qrand();
   }
@@ -1135,7 +1138,7 @@ void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
   }
   p.time_step = FRAMETIME;
   p.fd0 = c;
-  char *r = (char *)AddPart(&p);
+  char *r = (char *)AddPart((AddPartParams *)&p);
   if (r != 0) {
     *(u16 *)(r + 0x13e) =
         (u16)(i32)(NuFmod(g_unk00a96020, 4.0f) * 0.25 * 65536.0);
@@ -1657,7 +1660,7 @@ void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
   params.f50 = (void *)FUN_0048e620;
   params.fd0 = scale;
   params.f3c = (void *)PartImpact_Coin;
-  char *part = (char *)AddPart(&params);
+  char *part = (char *)AddPart((AddPartParams *)&params);
   if (part != 0) {
     *(f32 *)(part + 0x100) = 30.0f;
     if (params.gravity == 0.0f) {
@@ -1776,7 +1779,7 @@ void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
         *(void **)((char *)&message + 0x40) =
             (void *)GameMsg_DrawAdjustNewPos_CoinToTotal;
       }
-      AddGameMsg(&message);
+      AddGameMsg((ADDGAMEMSG_s *)&message);
       g_unk00acd9a0[player] =
           (f32)(g_unk00acd9a0[player] + 0.10000000149011612);
     }

@@ -814,7 +814,8 @@ struct Unk62c8e0AddMsg {
 void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      nuvec_s *target_position, f32 target_scale, u8 red,
                      u8 green, u8 blue, u32 flags, f32 duration);
-void *AddGameMsg(Unk62c8e0AddMsg *msg);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
 void FUN_005f25e0(void *msg);
 void FUN_005d4220(void *msg);
 extern char g_unk00859b84[];
@@ -950,7 +951,7 @@ void FUN_0062c8e0(char *arg) {
                                  48.0 +
                              80.0) *
                    (o->fb6c / g_unk00964bc4));
-          AddGameMsg(&msg);
+          AddGameMsg((ADDGAMEMSG_s *)&msg);
         }
       }
     } else if (f & 0x10) {

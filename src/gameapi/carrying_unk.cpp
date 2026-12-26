@@ -210,7 +210,8 @@ struct PulseMsg_s {
 
 extern PulseMsg_s AddGameMsg_Default;
 extern char *g_unk00a95800;
-void *AddGameMsg(PulseMsg_s *message);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00645550
 void *AddPulseGameMsg(void *position, f32 intensity) {
@@ -228,7 +229,7 @@ void *AddPulseGameMsg(void *position, f32 intensity) {
                                    48.0 +
                                80.0) *
                 intensity);
-  return AddGameMsg(&msg);
+  return AddGameMsg((ADDGAMEMSG_s *)&msg);
 }
 
 struct Unk645660Item {

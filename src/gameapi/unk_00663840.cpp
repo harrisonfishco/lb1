@@ -160,7 +160,8 @@ extern f32 GameTimeElapsed;
 // GLOBAL: LEGOBATMAN 0x00a96028
 extern f32 g_unk00a96028;
 int NuStrCpy(char *dst, const char *src);
-void *AddGameMsg(Unk663ad0Msg *message);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00663ad0
 void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
@@ -201,7 +202,7 @@ void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
                         intensity);
   msg.flags = 0x1083;
   msg.b4f = 4;
-  AddGameMsg(&msg);
+  AddGameMsg((ADDGAMEMSG_s *)&msg);
 }
 
 struct Unk663d70Obj {
