@@ -1309,7 +1309,8 @@ struct Unk40fa30Msg {
 };
 extern Unk40fa30Msg AddGameMsg_Default;
 f32 NuPowCached(f32 base, f32 exponent);
-void AddGameMsg(Unk40fa30Msg *m);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
 // FUNCTION: LEGOBATMAN 0x0040fa30
 void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
@@ -1333,7 +1334,7 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
         msg->pos = *(char **)(obj + 0x1148) + i * 12 + 0xec;
         msg->a = (u8)(NuPowCached(0.75f, (f32)j) *
                       ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
-        AddGameMsg(msg);
+        AddGameMsg((ADDGAMEMSG_s *)msg);
       }
       j -= 2;
       i--;
@@ -1341,7 +1342,7 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
   }
   msg->pos = *(char **)(obj + 0x1148) + 0xe0;
   msg->a = alpha;
-  AddGameMsg(msg);
+  AddGameMsg((ADDGAMEMSG_s *)msg);
 }
 
 // GLOBAL: LEGOBATMAN 0x00935884
@@ -1520,7 +1521,7 @@ void FUN_0040fc20(GameObject_s *o_) {
           if (FUN_0040e510((Unk40e510 *)OB(char *, 0x1148), i,
                            (nuvec_s *)&vec)) {
             msg.pos = &vec;
-            AddGameMsg((Unk40fa30Msg *)&msg);
+            AddGameMsg((ADDGAMEMSG_s *)&msg);
           }
         }
       } else {
@@ -2028,7 +2029,7 @@ void FUN_00410fe0(char *pl) {
           msg.f1c = g_unk008510d4;
           msg.b4e = 8;
           msg.a = 0x40;
-          AddGameMsg((Unk40fa30Msg *)&msg);
+          AddGameMsg((ADDGAMEMSG_s *)&msg);
         }
       }
     }

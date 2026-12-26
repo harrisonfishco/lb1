@@ -1004,7 +1004,8 @@ extern "C" void g_unk004028e7(PART_s *part);
 extern "C" void g_unk00402720(PART_s *part);
 void PartCollide_3D(PART_s *part);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
-PART_s *AddPart(Unk50de30Part *part);
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 
 // FUNCTION: LEGOBATMAN 0x0050de30
 static void FUN_0050de30(void *obj) {
@@ -1026,7 +1027,7 @@ static void FUN_0050de30(void *obj) {
     part.time_step = FRAMETIME;
     part.fade_time = g_unk00851b50;
     part.f20 = g_unk008510d4;
-    AddPart(&part);
+    AddPart((AddPartParams *)&part);
   }
 }
 

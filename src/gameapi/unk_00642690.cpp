@@ -749,7 +749,8 @@ extern double g_unk00851338;
 extern double g_unk008510a8;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-PART_s *AddPart(ADDPART_s *part);
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 i32 FUN_006433f0(char *obj);
 
@@ -893,7 +894,7 @@ void FUN_00643ec0(char *obj, i32 mode) {
   part.w[0x44 / 4] = (u32)&FUN_00643460;
   part.w[0xa4 / 4] = (u32)(obj + 0x530);
   part.w[0x58 / 4] = (u32)&FUN_006433f0;
-  PART_s *ps = AddPart(&part);
+  PART_s *ps = AddPart((AddPartParams *)&part);
   if (ps != 0) {
     *(i32 *)((char *)ps + 0x228) = ObjHitObj_Flags((GameObject_s *)obj);
     *(u32 *)((char *)ps + 0x228) = *(u32 *)(obj + 0x9bc);

@@ -2017,7 +2017,9 @@ extern AddPart00612960 Default_ADDPART;
 extern f32 FRAMETIME;
 extern char DAT_00ad05d8[];
 void SetKillPartMom(nuvec_s *v);
-void *AddPart(AddPart00612960 *p);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *p);
 u64 Cheats_CheckFlags(u64 flags);
 void PartStop_Flickerer(void *);
 void PartImpact_Brick(void *);
@@ -2225,7 +2227,7 @@ void FUN_00612960(Obj00612960 *o, i32 a, i32 b, f32 off) {
             p.f50 = PartStop_Flickerer;
             p.f58 = PartDraw_Flickerer;
             p.f3c = PartImpact_Brick;
-            AddPart(&p);
+            AddPart((AddPartParams *)&p);
           }
         }
       }

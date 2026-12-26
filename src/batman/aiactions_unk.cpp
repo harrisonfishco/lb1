@@ -4,8 +4,10 @@
 #include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -2632,7 +2634,9 @@ extern ADDPART_s Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x0093b130
 extern f32 test_missile_scale;
 
-PART_s *AddPart(ADDPART_s *part);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 void PartCollide_3D(PART_s *part);
 void FUN_0045f340(Unk0045ef10Part *part);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *special);
@@ -2695,7 +2699,7 @@ i32 Action_LaunchGuidedMissile(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       part.deflect = FUN_0045f340;
       part.collide = PartCollide_3D;
       part.recipient = player;
-      AddPart(&part);
+      AddPart((AddPartParams *)&part);
     }
   }
   return 1;
@@ -3263,14 +3267,6 @@ i32 Action_SetDoomedEscapeLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1;
 }
-
-struct GIZOBSTACLE_s {
-  u8 pad0[0xc8];
-  u32 flags_c8_lo : 13;
-  u32 stay_open : 1; // 0xc8 bit 13
-  u32 stay_shut : 1; // 0xc8 bit 14
-  u32 flags_c8_hi : 17;
-};
 
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
@@ -10705,31 +10701,8 @@ i32 Action_AddItem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
 }
 
 struct GAMEMESSAGE_s;
-typedef struct ADDGAMEMSG_s {
-  char *text;       // 0x00
-  void *position;   // 0x04
-  void *target;     // 0x08
-  f32 scale;        // 0x0c
-  f32 target_scale; // 0x10
-  u8 red;           // 0x14
-  u8 green;         // 0x15
-  u8 blue;          // 0x16
-  u8 alpha;         // 0x17
-  u32 flags;        // 0x18
-  f32 duration;     // 0x1c
-  f32 delay;        // 0x20
-  u32 pad24;
-  void *p28; // 0x28
-  u32 pad2c[3];
-  void (*end_fn)(GAMEMESSAGE_s *); // 0x38
-  u32 pad3c[4];
-  i8 player; // 0x4c
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-} ADDGAMEMSG;
 
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 float NuFmod(float a, float b);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
@@ -11704,7 +11677,7 @@ i32 Action_AddPart(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
       part.special = &special;
       part.flags = 0x29b;
       part.collide = PartCollide_3D;
-      AddPart(&part);
+      AddPart((AddPartParams *)&part);
       NewRumble(player->p112c->pad0, 0.5f, 0);
     }
   }

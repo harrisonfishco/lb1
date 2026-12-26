@@ -285,7 +285,9 @@ void PartStop_Flickerer(PART_s *part);
 void PartCollide_3D(PART_s *part);
 i32 PartDraw_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *part, i32 reason);
-PART_s *AddPart(TdAddPart *part);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
                          u32 mask);
@@ -396,7 +398,7 @@ done:
   params.impact_fn = PartImpact_ThermalDetonator;
   params.kill_fn = PartKill_ThermalDetonator;
   params.collide = PartCollide_3D;
-  part = AddPart(&params);
+  part = AddPart((AddPartParams *)&params);
   if (part != NULL) {
     TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
     TAT(part, 0x216, u8) = 0;
@@ -519,7 +521,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     params.impact_fn = PartImpact_ThermalDetonator;
     params.kill_fn = PartKill_ThermalDetonator;
     params.collide = PartCollide_3D;
-    part = AddPart(&params);
+    part = AddPart((AddPartParams *)&params);
     if (part != NULL) {
       TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
       TAT(part, 0x216, u8) = 0;
@@ -582,7 +584,7 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   params.impact_fn = PartImpact_ThermalDetonator;
   params.kill_fn = PartKill_ThermalDetonator;
   params.collide = PartCollide_3D;
-  part = AddPart(&params);
+  part = AddPart((AddPartParams *)&params);
   if (part != NULL) {
     TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
     TAT(part, 0x216, u8) = 0;

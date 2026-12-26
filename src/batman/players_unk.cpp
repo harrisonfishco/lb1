@@ -4,6 +4,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -1988,29 +1989,6 @@ void CollideGameObjects(WORLDINFO_s *world) {
 }
 
 struct GAMEMESSAGE_s;
-typedef struct ADDGAMEMSG_s {
-  char *text;       // 0x00
-  void *position;   // 0x04
-  void *target;     // 0x08
-  f32 scale;        // 0x0c
-  f32 target_scale; // 0x10
-  u8 red;           // 0x14
-  u8 green;         // 0x15
-  u8 blue;          // 0x16
-  u8 alpha;         // 0x17
-  u32 flags;        // 0x18
-  f32 duration;     // 0x1c
-  f32 delay;        // 0x20
-  u32 pad24;
-  void *p28; // 0x28
-  u32 pad2c[3];
-  void (*end_fn)(GAMEMESSAGE_s *); // 0x38
-  u32 pad3c[4];
-  i8 player; // 0x4c
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-} ADDGAMEMSG;
 
 // UpdateGameObjects: the game object and character config as this function
 // reads them.
@@ -2345,7 +2323,7 @@ void ComplexSockPosition(SOCKSYS_s *sock_sys, nuvec_s *position, i32 sock,
 struct SOCKROT_s;
 void ComplexSockAngles(SOCKROT_s *angles);
 void LightGameObject(LgoObj *object, void *lights);
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlaySfx(char *name, nuvec_s *position);
@@ -5113,7 +5091,7 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 i32 CanDrawCoins(WORLDINFO_s *world);
 i32 DrawHitPoints(GameObject_s *obj, f32 x, f32 y, f32 size, f32 a, i32 type,
                   f32 scale, i32 b, HEARTPOS *pos);
@@ -5172,14 +5150,14 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
     if (pos != NULL) {
       if (DrawHitPoints(obj, x, y, size, 1.0f, type, scale, 1, pos) == 2) {
         void *gm;
-        msg.p28 = (u8 *)&WORLD->lev_objs[pos->index];
-        msg.position = pos;
+        msg.special = (nuhspecial_s *)&WORLD->lev_objs[pos->index];
+        msg.position = (nuvec_s *)pos;
         msg.scale = pos->scale;
         msg.target_scale = LOSEHEARTMSGSCALE2 * pos->scale;
         msg.flags = 0x1c020;
         msg.alpha = 0x80;
         msg.duration = LOSEHEARTMSGTIME;
-        msg.end_fn = LoseHP_EndDelay;
+        msg.delay_fn = LoseHP_EndDelay;
         msg.delay = delay;
         msg.player = player;
         gm = AddGameMsg(&msg);

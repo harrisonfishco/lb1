@@ -127,7 +127,9 @@ extern f32 FRAMETIME;
 extern "C" void g_unk004025f4(void);
 extern "C" void g_unk0040162c(void);
 extern "C" void g_unk004018c0(void);
-CC_Part_s *AddPart(CC_AddPart_s *part);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *obj);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -156,7 +158,7 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
   parameters.fn58 = (void *)g_unk004025f4;
   parameters.fn34 = (void *)g_unk0040162c;
   parameters.fn50 = (void *)g_unk004018c0;
-  part = AddPart(&parameters);
+  part = (CC_Part_s *)AddPart((AddPartParams *)&parameters);
   if (part == NULL) {
     return;
   }

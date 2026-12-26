@@ -127,8 +127,9 @@ extern i32 g_unk00aca574;
 
 i32 ObjHitObj_Flags(GameObject_s *object);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void Bolt_End(BOLT_s *bolt, i32 run_callback);
-void Bolt_PlayHitSfx(BOLT_s *bolt);
+struct bolt_s;
+void Bolt_End(bolt_s *bolt, i32 run_callback);
+void Bolt_PlayHitSfx(bolt_s *bolt);
 
 typedef void *(*UnkGizmoBestBoltTargetFn)(GIZMOSET *set, f32 *distance,
                                           nuvec_s *target_position,
@@ -234,8 +235,8 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
         if (bolt->owner != NULL) {
           NewRumble(**(nupad_s ***)(bolt->owner + 0x112c), g_unk00851108, 0);
         }
-        Bolt_End((BOLT_s *)bolt, 1);
-        Bolt_PlayHitSfx((BOLT_s *)bolt);
+        Bolt_End((bolt_s *)bolt, 1);
+        Bolt_PlayHitSfx((bolt_s *)bolt);
         return 1;
       }
     }

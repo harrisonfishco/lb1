@@ -491,7 +491,8 @@ void *GizSpinner_Find(void *world, nuvec_s *position, i32 flag);
 void *GizObstacle_FindNearest(void *sys, nuvec_s *position, void *obj,
                               f32 *dist, i32 mask);
 i32 ObjLandReady(GameObject_s *obj);
-void *AddGameMsg(Unk65a100Msg *message);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x0065a100
 i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
@@ -592,7 +593,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
                              48.0 +
                          80.0);
         msg.alpha = (u8)(i32)(s * ratio);
-        AddGameMsg(&msg);
+        AddGameMsg((ADDGAMEMSG_s *)&msg);
       }
     }
   }
@@ -798,8 +799,9 @@ void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
-void GizObstacle_SetPushControlled(GIZOBSTACLE *obstacle, GameObject_s *pusher,
-                                   f32 speed);
+struct GIZOBSTACLE_s;
+void GizObstacle_SetPushControlled(GIZOBSTACLE_s *obstacle,
+                                   GameObject_s *pusher, f32 speed);
 i32 FUN_005b46a0(SPINNER *spinner, i32 context);
 void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused);
 i32 FUN_00609660(Unk609660Src *src);
@@ -1161,7 +1163,7 @@ void PushCode(PushObj *object, i32 allow_push) {
         } else {
           moving = 1;
         }
-        GizObstacle_SetPushControlled((GIZOBSTACLE *)object->obstacle,
+        GizObstacle_SetPushControlled((GIZOBSTACLE_s *)object->obstacle,
                                       (GameObject_s *)object, 1.0f);
       } else if (object->context_timer < 1.0f) {
         moving = 1;
@@ -1174,7 +1176,7 @@ void PushCode(PushObj *object, i32 allow_push) {
         } else {
           moving = 1;
         }
-        GizObstacle_SetPushControlled((GIZOBSTACLE *)object->obstacle,
+        GizObstacle_SetPushControlled((GIZOBSTACLE_s *)object->obstacle,
                                       (GameObject_s *)object, -1.0f);
       }
     }

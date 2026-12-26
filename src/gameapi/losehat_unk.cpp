@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0065b9e0
@@ -126,7 +127,9 @@ struct HatAddPart {
 extern HatAddPart Default_ADDPART;
 extern f32 DAT_008514cc;
 extern f32 DAT_00854284;
-void *AddPart(HatAddPart *p);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *p);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
 void FUN_0065bb40(void *);
 void PartStop_Flickerer(void *);
@@ -170,30 +173,6 @@ struct HatPartHit {
   u32 flags; // 0x148
 };
 
-typedef struct ADDGAMEMSG_s {
-  char *text;       // 0x00
-  void *position;   // 0x04
-  void *target;     // 0x08
-  f32 scale;        // 0x0c
-  f32 target_scale; // 0x10
-  u8 red;           // 0x14
-  u8 green;         // 0x15
-  u8 blue;          // 0x16
-  u8 alpha;         // 0x17
-  u32 flags;        // 0x18
-  f32 duration;     // 0x1c
-  f32 delay;        // 0x20
-  u32 pad24;
-  void *p28; // 0x28
-  u32 pad2c[3];
-  void *end_fn; // 0x38
-  u32 pad3c[4];
-  i8 player; // 0x4c
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-} ADDGAMEMSG;
-
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00ab3960
@@ -229,7 +208,7 @@ void LoseHat(GameObject_s *object);
 void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp, u8 arg28);
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 // FUNCTION: LEGOBATMAN 0x0065bb40
 // Loose hat update: a player standing under it and facing it picks it up.
@@ -366,7 +345,7 @@ void Unk0065c0b0(void *mtx, nuvec_s *vel, GameObject_s *object, i32 b) {
   params.f58 = (void (*)(void *))FUN_0065bed0;
   params.f3c = PartImpact_Brick;
   params.f40 = (void (*)(void *))PartCollide_3D;
-  char *r = (char *)AddPart(&params);
+  char *r = (char *)AddPart((AddPartParams *)&params);
   if (r != 0)
     *(u32 *)(r + 0x240) = o->f1574;
 }

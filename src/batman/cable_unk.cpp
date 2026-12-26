@@ -327,7 +327,8 @@ i32 qrand(void);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);
-void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
+struct GIZOBSTACLE_s;
+void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
@@ -657,7 +658,7 @@ void UpdateCables(void) {
         ReleaseCable((CABLE_s *)cable, snapped);
       }
       if (topple && cable->target2) {
-        GizObstacle_PlayForwards((GIZOBSTACLE *)cable->target2);
+        GizObstacle_PlayForwards((GIZOBSTACLE_s *)cable->target2);
         ReleaseCable((CABLE_s *)cable, snapped);
       }
     }

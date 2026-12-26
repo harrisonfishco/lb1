@@ -547,7 +547,7 @@ struct Byte9e1View {
 };
 
 struct GIZOBSTACLE;
-void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
+void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 
 struct WhipperObstacleData {
   char pad0[0x6f];
@@ -585,7 +585,7 @@ static void Whipper_CheckSmash(char *s) {
 // FUNCTION: LEGOBATMAN 0x006063b0
 static void Whipper_PlayObstacle(WhipperView *w) {
   if (w->data->obstacle) {
-    GizObstacle_PlayForwards(w->data->obstacle);
+    GizObstacle_PlayForwards((GIZOBSTACLE_s *)w->data->obstacle);
     return;
   }
   w->data->flags |= 4;

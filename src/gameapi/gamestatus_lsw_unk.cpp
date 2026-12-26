@@ -1599,8 +1599,11 @@ extern f32 FRAMETIME;
 struct StatusWorld64;
 extern StatusWorld64 *g_unk00960894;
 i32 qrand(void);
-void *AddPart(StatusPart64 *part);
-void *AddGameMsg(StatusMessage64 *message);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
 void FUN_0063e140(f32 intensity);
 void FUN_0064eea0(void *message);
@@ -1643,7 +1646,7 @@ void FUN_0064ef10(i32 count, i32 id) {
       part.flags = 0x480;
       part.gravity = 0.0f;
       part.time_step = FRAMETIME;
-      AddPart(&part);
+      AddPart((AddPartParams *)&part);
     }
     if (id != -1) {
       icon = qrand() / 0x4000 + g_unk0093e358[id].icon;
@@ -1677,7 +1680,7 @@ void FUN_0064ef10(i32 count, i32 id) {
       }
       message.update_fn = EndScoreMessage;
       message.draw_fn = GameMsg_DrawAdjustNewPos_CoinToTotal;
-      AddGameMsg(&message);
+      AddGameMsg((ADDGAMEMSG_s *)&message);
       if (delay == 0.0f) {
         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
         AddGameDebris(((StatusWorldObjects64 *)g_unk00960894)->debris,

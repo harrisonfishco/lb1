@@ -1523,7 +1523,8 @@ struct Unk433970Msg {
   u8 b4f;
 };
 extern Unk433970Msg AddGameMsg_Default;
-void *AddGameMsg(Unk433970Msg *message);
+struct ADDGAMEMSG_s;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 extern f32 g_unk00a96078;
 // GLOBAL: LEGOBATMAN 0x0085231c
 extern char g_unk0085231c[];
@@ -1561,7 +1562,7 @@ void FUN_00433970(Unk433b50Obj *obj, NUVEC *position) {
     msg.f34 = 0.0f;
     msg.flags = 0x1087;
     msg.scale = g_unk00851120;
-    AddGameMsg(&msg);
+    AddGameMsg((ADDGAMEMSG_s *)&msg);
   }
 }
 
@@ -2991,7 +2992,8 @@ struct Deflector00435ea0 {
 extern ADDPART_s Default_ADDPART;
 
 void KillPart(PART_s *part, i32 reason);
-PART_s *AddPart(ADDPART_s *parameters);
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *parameters);
 void PartCollide_3D(PART_s *part);
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 i32 ObjHitObj_Flags(GameObject_s *object);
@@ -3041,7 +3043,7 @@ void DeflectPart(PART_s *part, Deflector00435ea0 *object, f32 speed,
     params.owner = (GameObject_s *)object;
     params.collisionFn = PartCollide_3D;
     params.timeStep = FRAMETIME;
-    PART_s *deflected = AddPart(&params);
+    PART_s *deflected = AddPart((AddPartParams *)&params);
     if (deflected != 0) {
       deflected->forceFlags = ObjHitObj_Flags((GameObject_s *)object);
       if (part->deflectFn != 0) {

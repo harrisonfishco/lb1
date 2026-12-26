@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "gamemsg_unk.h"
 
 struct SCOREMULTIPLIER_s {
   u8 pad00[0xa];
@@ -32,22 +33,8 @@ void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
 extern const f32 g_unk00851af4;
 extern const f32 g_unk0086e040;
 
-struct ADDGAMEMSG {
-  char *text;
-  nuvec_s *position;
-  nuvec_s *target_position;
-  f32 scale;
-  f32 target_scale;
-  u8 red;
-  u8 green;
-  u8 blue;
-  u8 pad17;
-  u32 flags;
-  f32 duration;
-  u32 pad20[(0x50 - 0x20) / 4];
-};
 extern ADDGAMEMSG AddGameMsg_Default;
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 // FUNCTION: LEGOBATMAN 0x00635b70
 void ScoreMultiplier_DrawGameMessage(GameObject_s *object,

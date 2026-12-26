@@ -1372,7 +1372,8 @@ extern f32 FRAMETIME;
 void FUN_006014c0(void);
 void FUN_00601630(void);
 void FUN_006018d0(void);
-GRDPart *AddPart(GRDAddPart *params);
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *params);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
 // FUNCTION: LEGOBATMAN 0x00602540
@@ -1442,7 +1443,7 @@ void Grabber_Drop(GRD *grabber, nuvec_s *previous) {
       params.fn3c = (void *)FUN_006018d0;
     }
     params.time_step = FRAMETIME;
-    part = AddPart(&params);
+    part = (GRDPart *)AddPart((AddPartParams *)&params);
     if (part != NULL) {
       part->blowup = grabber->blowup;
       if (grabber->flags & 0x40) {

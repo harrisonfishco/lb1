@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -24,38 +25,10 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005d31d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-typedef struct ADDGAMEMSG_s {
-  char *text;               // 0x00
-  nuvec_s *position;        // 0x04
-  nuvec_s *target_position; // 0x08
-  f32 scale;                // 0x0c
-  f32 target_scale;         // 0x10
-  u8 red;                   // 0x14
-  u8 green;                 // 0x15
-  u8 blue;                  // 0x16
-  u8 pad17;
-  u32 flags;    // 0x18
-  f32 duration; // 0x1c
-  f32 f20;
-  u16 pad24;
-  u16 icon;
-  u32 *special;
-  u32 score;
-  f32 c4;
-  f32 c8;
-  u32 w38, w3c, w40;
-  void *fn44;
-  void (*end_fn)(void *);
-  u8 player;
-  u8 allow_temp;
-  u8 b4e;
-  u8 b4f;
-} ADDGAMEMSG;
-
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 struct Unk5d31f0Slot {
   u8 active;
@@ -114,7 +87,7 @@ struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005d3210
-void *AddGameMsg(ADDGAMEMSG *message) {
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
   AGMSlot *slot;
   AGMSlot fallback;
   i32 temporary = 0;
@@ -201,7 +174,7 @@ found:
   slot->red = message->red;
   slot->green = message->green;
   slot->blue = message->blue;
-  slot->alpha = slot->f8 = message->pad17;
+  slot->alpha = slot->f8 = message->alpha;
   slot->flags = message->flags;
   if (message->target_position != NULL) {
     slot->target_position = *message->target_position;
@@ -234,14 +207,14 @@ found:
   slot->e2 = 0;
   slot->e4 = 0;
   slot->pfa = 0;
-  slot->w104 = message->w38;
-  slot->w108 = message->w3c;
-  slot->w10c = message->w40;
-  slot->end_fn = message->end_fn;
-  slot->w110 = (u32)message->fn44;
+  slot->w104 = (u32)message->delay_fn;
+  slot->w108 = (u32)message->tick_fn;
+  slot->w10c = (u32)message->update_fn;
+  slot->end_fn = (void (*)(void *))message->end_fn;
+  slot->w110 = (u32)message->draw_fn;
   slot->b103 = message->allow_temp;
   slot->b102 = message->b4e;
-  slot->f_d0 = message->f20;
+  slot->f_d0 = message->delay;
   slot->scale_multiplier = 1.0f;
   if (temporary) {
     if (slot->end_fn != NULL) {
@@ -249,7 +222,7 @@ found:
     }
     return NULL;
   }
-  return slot;
+  return (GAMEMESSAGE_s *)slot;
 }
 
 // FUNCTION: LEGOBATMAN 0x005d3640

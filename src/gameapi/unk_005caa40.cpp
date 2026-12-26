@@ -1086,7 +1086,9 @@ struct KPPart {
 extern KPAddPart Default_ADDPART;
 extern nuvec_s v000;
 extern f32 FRAMETIME;
-KPPart *AddPart(KPAddPart *part);
+struct PART_s;
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *part);
 extern void PartStop_Flickerer(PART_s *part);
 extern "C" void PartDraw_Flickerer(void);
 extern "C" void PartImpact_Brick(void);
@@ -1121,7 +1123,7 @@ void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
     params.draw_fn = (void *)PartDraw_Flickerer;
     params.impact_fn = (void *)PartImpact_Brick;
     params.time_step = FRAMETIME;
-    part = AddPart(&params);
+    part = (KPPart *)AddPart((AddPartParams *)&params);
     if (part != NULL) {
       part->time_remaining = qrand() * 1.5259021893143654e-05 * 2.0 + 7.0;
     }

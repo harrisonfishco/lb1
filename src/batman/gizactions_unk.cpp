@@ -5,6 +5,7 @@
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nutrig.h"
@@ -19,14 +20,6 @@ struct FLOWBOX_s;
 
 struct GIZFLOW_s {
   GIZMOSYS_s *gizmo_sys; // 0x00
-};
-
-struct GIZOBSTACLE_s {
-  u8 pad0[0xc8];
-  u32 flags_c8_lo : 13;
-  u32 stay_open : 1; // 0xc8 bit 13
-  u32 stay_shut : 1; // 0xc8 bit 14
-  u32 flags_c8_hi : 17;
 };
 
 // GLOBAL: LEGOBATMAN 0x0095ff24
@@ -1893,7 +1886,8 @@ numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 void PartCollide_3D(PART_s *part);
 void PartKill_ForceThrow(PART_s *part, i32 reason);
-PART_s *AddPart(GizForceAddPart *params);
+struct AddPartParams;
+PART_s *AddPart(AddPartParams *params);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void PlaySfx(char *name, nuvec_s *position);
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
@@ -1921,7 +1915,7 @@ PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, f32 speed,
   params.group = *((u8 *)object + 0x259);
   params.collide = PartCollide_3D;
   params.kill = PartKill_ForceThrow;
-  PART_s *part = AddPart(&params);
+  PART_s *part = AddPart((AddPartParams *)&params);
   NewRumble(**(nupad_s ***)((u8 *)object + 0x112c), 0.5f, 0);
   PlaySfx("JForcePush", (nuvec_s *)((u8 *)object + 0x80));
   GameAnimSet_SetVisibility(force->anim_set, 0);
@@ -2220,7 +2214,8 @@ i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt);
 i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b);
 void GameCam_HitJudder(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void Bolt_AddDeflectedBolt(BOLT_s *bolt, NUVEC *incoming, NUVEC *normal,
+struct bolt_s;
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *hit_flags);
 
 struct GizForceBoltType {
@@ -2433,7 +2428,7 @@ i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
       NuVecSub(&normal, &best->position, &bolt->position);
       NuVecNorm(&normal, &normal);
       GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
-      Bolt_AddDeflectedBolt((BOLT_s *)bolt, &bolt->direction, &normal,
+      Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal,
                             hit_flags);
     }
     if (BoltSys->stop_targeting != NULL)

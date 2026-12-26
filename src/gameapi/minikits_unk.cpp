@@ -2,6 +2,7 @@
 // from saga legoapi/items/collect/minikits.cpp
 
 #include "../nu2api/nucore/common.h"
+#include "gamemsg_unk.h"
 #include <stddef.h>
 
 #include "../nu2api/numath/nuvec.h"
@@ -64,47 +65,13 @@ struct GAMEMESSAGE_s {
   void (*end_fn)(GAMEMESSAGE_s *);
 };
 
-struct ADDGAMEMSG {
-  char *text;               // 0x00
-  nuvec_s *position;        // 0x04
-  nuvec_s *target_position; // 0x08
-  f32 scale;                // 0x0c
-  f32 target_scale;         // 0x10
-  u8 red;                   // 0x14
-  u8 green;                 // 0x15
-  u8 blue;                  // 0x16
-  u8 alpha;                 // 0x17
-  u32 flags;                // 0x18
-  f32 duration;             // 0x1c
-  f32 field_0x20;           // 0x20
-  u16 field_0x24;           // 0x24
-  i16 icon;                 // 0x26
-  union {
-    nuvec_s *extra_position;
-    nuhspecial_s *special;
-  }; // 0x28
-  u32 score;                         // 0x2c
-  f32 field_0x30;                    // 0x30
-  f32 field_0x34;                    // 0x34
-  void (*delay_fn)(GAMEMESSAGE_s *); // 0x38, called when the delay expires
-  void (*tick_fn)(GAMEMESSAGE_s *);  // 0x3c, called by UpdateGameMessages
-  void (*update_fn)(
-      GAMEMESSAGE_s *);            // 0x40, position adjustment during drawing
-  void *field_0x44;                // 0x44
-  void (*end_fn)(GAMEMESSAGE_s *); // 0x48
-  i8 player_index;                 // 0x4c
-  u8 field_0x4d;
-  u8 field_0x4e;
-  u8 field_0x4f;
-};
-
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
-ADDGAMEMSG AddGameMsg_Default = {NULL,   &v000, &v000, 1.0f, 1.0f, 0xff, 0xff,
-                                 0xff,   0x80,  0,     1.0f, 0.0f, 0,    -1,
-                                 {NULL}, 0,     0.0f,  0.0f, NULL, NULL, NULL,
-                                 NULL,   NULL,  -1,    0,    0xff};
+ADDGAMEMSG AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff,
+                                 0xff, 0x80,  0,     1.0f, 0.0f, 0,    -1,
+                                 NULL, 0,     0.0f,  0.0f, NULL, NULL, NULL,
+                                 NULL, NULL,  -1,    0,    0xff};
 
 char *LEGOASCII_BIGARROW = NULL;
 
@@ -113,7 +80,7 @@ char *txt_UNKNOWN = "?";
 void GameMsg_Draw_MiniKitDetector(struct MiniKitMsg *message,
                                   struct nuvec_s *position, f32 scale);
 
-GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00635ab0
 void MiniKitDetector(nuvec_s *position) {
@@ -122,7 +89,7 @@ void MiniKitDetector(nuvec_s *position) {
   message.position = position;
   message.flags = 0x40083;
   message.scale = 0.6f;
-  message.field_0x4f = 4;
-  message.field_0x44 = reinterpret_cast<void *>(GameMsg_Draw_MiniKitDetector);
+  message.b4f = 4;
+  message.draw_fn = reinterpret_cast<void *>(GameMsg_Draw_MiniKitDetector);
   AddGameMsg(&message);
 }
