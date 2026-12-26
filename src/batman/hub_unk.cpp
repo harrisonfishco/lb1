@@ -339,7 +339,7 @@ void Unk_00492e70(f32 duration, i32 mode) {
 extern i32 g_unk009cf570;
 extern i32 g_unk009cf574;
 extern i32 g_unk009cf578;
-i32 g_unk009cf57c;
+extern i32 g_unk009cf57c;
 extern f32 m_noFocusCameraTime;
 
 // FUNCTION: LEGOBATMAN 0x00492ea0
@@ -2199,7 +2199,7 @@ extern nuhspecial_s g_unk009ca324;
 // GLOBAL: LEGOBATMAN 0x009ca330
 extern nuhspecial_s g_unk009ca330;
 // GLOBAL: LEGOBATMAN 0x009ca33c
-nuhspecial_s g_unk009ca33c;
+extern nuhspecial_s g_unk009ca33c;
 // GLOBAL: LEGOBATMAN 0x009ca348
 nuhspecial_s g_unk009ca348;
 // GLOBAL: LEGOBATMAN 0x009ca354
@@ -3944,9 +3944,9 @@ extern i32 g_unk009c96c4;
 f32 g_unk009c90a8;
 f32 g_unk009c96d0;
 extern f32 HubBlipL[2];
-f32 HubBlipR[2];
-f32 HubBlipU[2];
-f32 HubBlipD[2];
+extern f32 HubBlipR[2];
+extern f32 HubBlipU[2];
+extern f32 HubBlipD[2];
 extern char *g_unk00936e6c;
 extern char *g_unk00936e70;
 
@@ -4062,8 +4062,8 @@ extern f32 g_unk009c90b0;
 f32 g_unk009c912c;
 extern f32 g_unk009cca78;
 extern u8 g_unk00aca818[];
-u8 g_unk00aca82e;
-f32 g_unk00aca848;
+extern u8 g_unk00aca82e;
+extern f32 g_unk00aca848;
 extern u8 *g_unk00aca594;
 extern i32 g_unk00acb6dc;
 extern i32 g_unk00aca560;
@@ -4077,11 +4077,11 @@ Unk49b2e0Area *VehicleArea_GetCollection(char *area);
 extern i32 g_unk0096067c;
 extern i32 g_unk00960680;
 extern u16 g_unk00aca814;
-u16 g_unk00aca816;
+extern u16 g_unk00aca816;
 extern f32 g_unk009c90bc;
 extern i32 g_unk009c9124;
 extern f32 g_unk009c90a0;
-i32 g_unk009c9120;
+extern i32 g_unk009c9120;
 extern i32 g_unk009c96b0;
 
 // FUNCTION: LEGOBATMAN 0x0049b2e0
@@ -5244,7 +5244,7 @@ extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 // GLOBAL: LEGOBATMAN 0x00aca844
 extern f32 g_unk00aca844;
 // GLOBAL: LEGOBATMAN 0x00aca82d
-u8 g_unk00aca82d;
+extern u8 g_unk00aca82d;
 // GLOBAL: LEGOBATMAN 0x00acb6ac
 extern f32 g_unk00acb6ac;
 // GLOBAL: LEGOBATMAN 0x00acb6a4
@@ -5928,7 +5928,7 @@ extern u8 g_unk00aca82c;
 // GLOBAL: LEGOBATMAN 0x00aca82e
 extern u8 g_unk00aca82e;
 // GLOBAL: LEGOBATMAN 0x00aca82f
-u8 g_unk00aca82f;
+extern u8 g_unk00aca82f;
 // GLOBAL: LEGOBATMAN 0x00aca830
 extern u8 g_unk00aca830;
 // GLOBAL: LEGOBATMAN 0x00aca840
@@ -5936,7 +5936,7 @@ extern f32 g_unk00aca840;
 // GLOBAL: LEGOBATMAN 0x00aca848
 extern f32 g_unk00aca848;
 // GLOBAL: LEGOBATMAN 0x00aca84c
-f32 g_unk00aca84c;
+extern f32 g_unk00aca84c;
 // GLOBAL: LEGOBATMAN 0x00aca850
 extern f32 g_unk00aca850;
 // GLOBAL: LEGOBATMAN 0x00aca890

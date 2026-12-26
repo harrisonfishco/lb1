@@ -549,7 +549,7 @@ extern i16 g_unk009363b0;
 extern i16 g_unk009363b2;
 extern f32 g_unk009cadec;
 extern char g_unk00ab365e;
-char g_unk00ab3672;
+extern char g_unk00ab3672;
 extern i32 g_unk009cacc4;
 extern i32 g_unk009cae54;
 void SetPlayerIDs(i32 id0, i32 id1);
@@ -1213,19 +1213,19 @@ static f32 g_unk009cabb8;
 // GLOBAL: LEGOBATMAN 0x009cabbc
 f32 g_unk009cabbc;
 // GLOBAL: LEGOBATMAN 0x009ca116
-i16 g_unk009ca116;
+extern i16 g_unk009ca116;
 // GLOBAL: LEGOBATMAN 0x009ca118
-i16 g_unk009ca118;
+extern i16 g_unk009ca118;
 // GLOBAL: LEGOBATMAN 0x009ca11a
-i16 g_unk009ca11a;
+extern i16 g_unk009ca11a;
 // GLOBAL: LEGOBATMAN 0x009c9f78
 extern char g_unk009c9f78[0x48];
 // GLOBAL: LEGOBATMAN 0x009c9fae
-i16 g_unk009c9fae;
+extern i16 g_unk009c9fae;
 // GLOBAL: LEGOBATMAN 0x009c9fb0
-i16 g_unk009c9fb0;
+extern i16 g_unk009c9fb0;
 // GLOBAL: LEGOBATMAN 0x009c9fb2
-i16 g_unk009c9fb2;
+extern i16 g_unk009c9fb2;
 // GLOBAL: LEGOBATMAN 0x009363fc
 extern i16 g_unk009363fc;
 // GLOBAL: LEGOBATMAN 0x009363e0
@@ -1813,9 +1813,7 @@ extern i32 g_unk009629c4;
 extern char *g_unk009c59cc;
 extern i32 g_unk00aca418, g_unk00aca420, g_unk00aca424, g_unk00aca428;
 extern i32 g_unk00aca42c, g_unk00aca430, g_unk00aca434, g_unk00aca43c;
-i32 g_unk00aca444;
-i32 g_unk00aca44c;
-extern i32 g_unk00aca440, g_unk00aca448;
+extern i32 g_unk00aca440, g_unk00aca444, g_unk00aca448, g_unk00aca44c;
 i32 g_unk00aca454;
 extern i32 g_unk00aca450, g_unk00aca458;
 extern i32 g_unk00ab0854, g_unk00ab086c, g_unk00acb068;
@@ -3504,8 +3502,7 @@ extern i32 g_unk00ab0840, g_unk00ab0844, g_unk00ab0878, g_unk00ab087c,
     g_unk00ab0870;
 extern i32 g_unk00acaff8;
 extern f32 g_unk00ac9fe8;
-i32 g_unk009c6238;
-extern i32 g_unk00ac9fec, g_unk009c6234, g_unk00aca8c8;
+extern i32 g_unk00ac9fec, g_unk009c6234, g_unk009c6238, g_unk00aca8c8;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void SuperCounters_Reset(i32 area);
 struct TIMER_s;

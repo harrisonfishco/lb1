@@ -6789,7 +6789,7 @@ f32 Condition_AnyPartyOnRideObject(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x009ccafd
-u8 g_unk009ccafd;
+extern u8 g_unk009ccafd;
 
 // FUNCTION: LEGOBATMAN 0x00452930
 f32 Condition_NumberOfActiveSwords(AISYS_s *sys, AISCRIPTPROCESS_s *process,
