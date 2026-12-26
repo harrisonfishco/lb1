@@ -498,14 +498,14 @@ void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
   }
   f32 v = 0.0f;
   if (f->f3c > 0.0f) {
-    v = (f32)((f64)f->program - g_unk00851088);
+    v = (f32)((f64)f->program - 1.0);
   }
   Nu3dSetShaders(g_unk029f3e88);
   Unk_BindSampled(t0, 0);
   Unk_BindSampled(t2, 2);
   Unk_BindSampled(g_unk029dcc0c, 6);
   f32 data[4];
-  f32 x = (f32)(f->f3c * g_unk00851018);
+  f32 x = (f32)(f->f3c * 0.5);
   data[0] = x;
   data[1] = v;
   data[2] = f->f40;

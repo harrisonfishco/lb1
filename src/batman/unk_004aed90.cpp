@@ -375,7 +375,7 @@ f32 g_unk009c59d8;
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern Cut004aee90 *g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern World004afd60 *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a97bac
 extern f32 g_unk00a97bac;
 // GLOBAL: LEGOBATMAN 0x00a97bb0
@@ -784,7 +784,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     FUN_0058e6f0((RtlUpdView *)world->rtl_set, FRAMETIME);
     FUN_006391b0((Unk639100Sys *)world->f2bec);
     FUN_006374f0(-1, -1);
-    Unk_005f3630((Unk5f3630Set *)g_unk00960894->f53a0);
+    Unk_005f3630((Unk5f3630Set *)((World004afd60 *)WORLD)->f53a0);
     FUN_005e3410((Unk5e30f0World *)world);
     Grabber_Update((GRVWorld *)world);
     FUN_006595f0(world->trafficanim_sys);
@@ -922,20 +922,22 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     return;
   }
   if (g_unk00a97d6c.pending_type == -1 ||
-      (g_unk00aca89c != 0 && g_unk00960894->current_level != g_unk00aca89c)) {
+      (g_unk00aca89c != 0 &&
+       ((World004afd60 *)WORLD)->current_level != g_unk00aca89c)) {
     FADETYPE fade_type;
 
-    if ((g_unk00960894->current_level != 0 && g_unk00aca89c != 0 &&
-         g_unk00960894->current_level != g_unk00aca89c &&
+    if ((((World004afd60 *)WORLD)->current_level != 0 && g_unk00aca89c != 0 &&
+         ((World004afd60 *)WORLD)->current_level != g_unk00aca89c &&
          (g_unk00aca89c == g_unk00aca8a8 ||
-          g_unk00960894->current_level == g_unk00aca8a8 ||
+          ((World004afd60 *)WORLD)->current_level == g_unk00aca8a8 ||
           g_unk00aca89c == g_unk00aca8c0 ||
-          (g_unk00ab0898 != 0 && g_unk00960894->current_level->bits.status &&
+          (g_unk00ab0898 != 0 &&
+           ((World004afd60 *)WORLD)->current_level->bits.status &&
            g_unk00aca554[g_unk00aca89c->area_index].ending)) &&
          g_unk00acb6c0 == 0) ||
         (g_unk00aca89c != 0 &&
-         g_unk00aca89c->area_index != g_unk00960894->area_index &&
-         (g_unk00ab0898 == 0 || g_unk00960894->area->ending) &&
+         g_unk00aca89c->area_index != ((World004afd60 *)WORLD)->area_index &&
+         (g_unk00ab0898 == 0 || ((World004afd60 *)WORLD)->area->ending) &&
          g_unk00acb6c0 == 0)) {
       fade_type.type = g_unk009441a4();
       g_unk00a97d6c.SetFade(fade_type, 0);
@@ -1396,8 +1398,8 @@ i32 Batte_main(i32 argc, char **argv) {
   EndPerm();
 
   if (g_unk00ab0950 != 0) {
-    saved_world = g_unk00960894;
-    g_unk00960894 = 0;
+    saved_world = ((World004afd60 *)WORLD);
+    WORLD = 0;
     PLAYERCOUNT = 0;
     ((i32 (*)(const char *, void *, void **, f32, i32 (*)(void), f32,
               i32))FUN_00674a00)(
@@ -1406,7 +1408,7 @@ i32 Batte_main(i32 argc, char **argv) {
         g_unk009c59cc->options.widescreen);
     FinishLoop(2);
     Unk004091f0();
-    g_unk00960894 = saved_world;
+    WORLD = (WORLDINFO_s *)saved_world;
   }
   if (g_unk009cac00 != 0) {
     Areas_OpenAll(0);
@@ -1544,8 +1546,8 @@ i32 Batte_main(i32 argc, char **argv) {
     WorldInfo_Activate();
     FUN_00437280();
     DebrisGlassInit();
-    ((void (*)(World004afd60 *))CableInitScale)(g_unk00960894);
-    InitSnakes((WORLDINFO_s *)g_unk00960894);
+    ((void (*)(World004afd60 *))CableInitScale)(((World004afd60 *)WORLD));
+    InitSnakes((WORLDINFO_s *)WORLD);
     active = (World004afd60 *)WorldInfo_CurrentlyActive();
     if (active != 0 && active->area != 0 && active->current_level != 0 &&
         (active->current_level->flags & 0x400) != 0) {
@@ -1559,9 +1561,9 @@ i32 Batte_main(i32 argc, char **argv) {
         g_unk00aca570 != 0) {
       FUN_004abda0();
     }
-    FUN_005a0960((Unk5a08a0Obj *)g_unk00960894->current_level, 0,
+    FUN_005a0960((Unk5a08a0Obj *)((World004afd60 *)WORLD)->current_level, 0,
                  (Unk5a0960Flag *)&g_unk009c59cc->options, 0);
-    if (g_unk00960894->current_level == g_unk00aca8a8 &&
+    if (((World004afd60 *)WORLD)->current_level == g_unk00aca8a8 &&
         g_unk009c59cc->options.music_enabled == 0) {
       legoSetMusicVolume(0.0f);
     }
@@ -1575,11 +1577,11 @@ i32 Batte_main(i32 argc, char **argv) {
       if (g_unk009c5a10 == 0) {
         reset_load = 1;
       }
-      FUN_006424c0((UnkWorldPage2 *)g_unk00960894);
-      if (g_unk00960894->page_grass != -1) {
-        edgraStartPage((u8)g_unk00960894->page_grass);
+      FUN_006424c0((UnkWorldPage2 *)WORLD);
+      if (((World004afd60 *)WORLD)->page_grass != -1) {
+        edgraStartPage((u8)((World004afd60 *)WORLD)->page_grass);
       }
-      FUN_005f7b30((Unk005f7b30View *)g_unk00960894);
+      FUN_005f7b30((Unk005f7b30View *)WORLD);
       if (g_unk00a28b4c == 0) {
         NuSound3Update();
       }
@@ -1597,9 +1599,9 @@ i32 Batte_main(i32 argc, char **argv) {
       MainRenderTime = 1.0f;
       CheckResetBits();
       music_man.SetFader(1.0f, 0.0f);
-      FUN_005a0960((Unk5a08a0Obj *)g_unk00960894->current_level, 1,
+      FUN_005a0960((Unk5a08a0Obj *)((World004afd60 *)WORLD)->current_level, 1,
                    (Unk5a0960Flag *)&g_unk009c59cc->options, 0);
-      if (g_unk00960894->current_level == g_unk00aca8a8 &&
+      if (((World004afd60 *)WORLD)->current_level == g_unk00aca8a8 &&
           g_unk009c59cc->options.music_enabled == 0) {
         legoSetMusicVolume(0.0f);
       }
@@ -1643,12 +1645,13 @@ i32 Batte_main(i32 argc, char **argv) {
         g_unk00ab0944 = 0;
         if ((g_unk00ab39dc == -1 || g_unk00acafd0 == 0) && g_unk00a97d30 == 0) {
           if (ChallengeMode == 1 && g_unk00aca438 >= 10 &&
-              (g_unk00960894->current_level->flags & 0x1000000) == 0 &&
+              (((World004afd60 *)WORLD)->current_level->flags & 0x1000000) ==
+                  0 &&
               MiniCutCam == 0 && CutScene_PlayingOrRequested(0) == 0 &&
               g_unk00a97d6c.fade == 0.0f) {
             EndChallenge(2, 1);
           }
-          NuMainUpdateFrame(g_unk00960894, &frame_flag);
+          NuMainUpdateFrame(((World004afd60 *)WORLD), &frame_flag);
         }
         if (g_unk00ab39dc != -1 && g_unk00a97d30 == 0) {
           g_unk00ab39d4 += FRAMETIME;
@@ -1664,7 +1667,7 @@ i32 Batte_main(i32 argc, char **argv) {
         if (g_unk0094d3a0 != 0) {
           if (g_unk00a97d34 == 0 || g_unk00a97d6c.pending_type == 1) {
             if (MainRenderTime > 0.0f) {
-              NuMainRenderWorld(g_unk00960894);
+              NuMainRenderWorld(((World004afd60 *)WORLD));
             } else {
               NoRender();
             }
@@ -1684,7 +1687,7 @@ i32 Batte_main(i32 argc, char **argv) {
           MainRenderTime = 1.0f;
         }
         if (g_unk0094d3a0 != 0) {
-          ((void (*)(World004afd60 *))FUN_004e2520)(g_unk00960894);
+          ((void (*)(World004afd60 *))FUN_004e2520)(((World004afd60 *)WORLD));
         }
         FUN_0061e4a0();
         vbcnt = g_unk009d5844;
@@ -1715,10 +1718,11 @@ i32 Batte_main(i32 argc, char **argv) {
         }
       }
 
-      if (g_unk00960894->current_level->f88 != 0) {
-        g_unk00960894->current_level->f88(g_unk00960894);
+      if (((World004afd60 *)WORLD)->current_level->f88 != 0) {
+        ((World004afd60 *)WORLD)->current_level->f88(((World004afd60 *)WORLD));
       }
-      LightList_DestroyAll((LightList005f2830 *)g_unk00960894->f53a0);
+      LightList_DestroyAll(
+          (LightList005f2830 *)((World004afd60 *)WORLD)->f53a0);
       NuVideoRollingFrameRateReset();
       ClearPause();
       NuPause(0);
@@ -1729,17 +1733,17 @@ i32 Batte_main(i32 argc, char **argv) {
       g_unk0095f834 = 1;
       NuSound3StopRumble();
       Unk_00528a10();
-      if (g_unk00960894->page_grass != -1) {
-        edgraStopPage((u8)g_unk00960894->page_grass);
+      if (((World004afd60 *)WORLD)->page_grass != -1) {
+        edgraStopPage((u8)((World004afd60 *)WORLD)->page_grass);
       }
-      FUN_005f7b50((Unk005f7b30View *)g_unk00960894);
-      FUN_00642510((UnkWorldPage2 *)g_unk00960894);
-      CutScenes_Stop(g_unk00960894->cutscene_sys);
+      FUN_005f7b50((Unk005f7b30View *)WORLD);
+      FUN_00642510((UnkWorldPage2 *)WORLD);
+      CutScenes_Stop(((World004afd60 *)WORLD)->cutscene_sys);
       if (g_unk00a28b4c == 0) {
         NuSound3FlushLoops();
         NuSound3Update();
       }
-      CreditsObjRelease((CreditsObj_s *)g_unk00960894);
+      CreditsObjRelease((CreditsObj_s *)WORLD);
       if (netclient == 0) {
         FUN_00637cf0();
       }
@@ -1753,9 +1757,9 @@ i32 Batte_main(i32 argc, char **argv) {
 
     reset_load = 1;
     if (g_unk009cae34 != 0 && g_unk00ab0950 != 2) {
-      FUN_004abac0(g_unk00960894->area_index, 1);
+      FUN_004abac0(((World004afd60 *)WORLD)->area_index, 1);
     }
-    g_unk00aca898 = g_unk00960894->current_level;
+    g_unk00aca898 = ((World004afd60 *)WORLD)->current_level;
     if (g_unk009686d4 != -1) {
       g_unk00aca34c = -1;
     } else {
@@ -1791,7 +1795,7 @@ i32 Batte_main(i32 argc, char **argv) {
       }
     }
     if (g_unk00aca89c == g_unk00aca8bc || (g_unk00aca89c->flags & 0x400) != 0) {
-      FUN_0064d2c0(g_unk00960894);
+      FUN_0064d2c0(((World004afd60 *)WORLD));
       if (g_unk00aca89c != g_unk00aca8bc && g_unk00ad18a8.status_flags != 0) {
         ((void (*)(StatusPacket004b01d0 *))Unk_006506b0)(&g_unk00ad18a8);
       }

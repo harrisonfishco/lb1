@@ -40,8 +40,7 @@ struct SpecialInit {
       f544;
   SpecialInit();
 };
-extern f32 g_unk008515b0, g_unk00851108, g_unk0085d410, g_unk0085d418,
-    g_unk0085d41c, g_unk00859ad4, g_unk00944260;
+extern f32 g_unk008515b0, g_unk00944260;
 
 struct ClearView2 {
   i32 i0;
@@ -146,13 +145,13 @@ SpecialInit::SpecialInit() {
     p->f3c = one;
     p++;
   } while (--i >= 0);
-  f518 = g_unk0085d41c;
-  f51c = g_unk0085d418;
-  f520 = g_unk00851108;
-  f524 = g_unk0085d410;
+  f518 = 0.4f;
+  f51c = 0.5f;
+  f520 = 0.6f;
+  f524 = 0.75f;
   f514 = one;
   f528 = g_unk00944260;
-  f52c = g_unk00859ad4;
+  f52c = 1.6f;
   f530 = one;
   f540 = one;
   f534 = zero;
@@ -876,7 +875,6 @@ struct Cam4f5ae0 {
 extern SpecialMtx g_unk00ad7490;
 extern u8 g_unk00ad7555;
 extern f32 g_unk00ad755c;
-extern f32 g_unk008570a4, g_unk0085d59c, g_unk0085d410;
 extern i32 g_unk00a97cf0;
 extern f32 NuCameraFocalLenToFOV(f32 focal_length);
 extern void NuCameraSet(void *cam);
@@ -904,11 +902,11 @@ void Unk_004f5ae0(void) {
         ((Cam4f5ae0 *)pNuCam)->f40 = ((Cam4f5ae0 *)pNuCam)->f40 * 0.75;
       }
     } else {
-      ((Cam4f5ae0 *)pNuCam)->f40 = g_unk0085d410;
+      ((Cam4f5ae0 *)pNuCam)->f40 = 0.75f;
     }
     FUN_004f4ea0();
-    ((Cam4f5ae0 *)pNuCam)->f4c = g_unk008570a4;
-    ((Cam4f5ae0 *)pNuCam)->f50 = g_unk0085d59c;
+    ((Cam4f5ae0 *)pNuCam)->f4c = 0.01f;
+    ((Cam4f5ae0 *)pNuCam)->f50 = 2000.0f;
     NuCameraSet(pNuCam);
     FUN_0063e140(1.0f);
     NuGCutSceneSysRender(0);
@@ -944,7 +942,6 @@ extern i32 g_unk00a958a0;
 extern void *g_unk009cd0c8;
 i32 g_unk009cd0c4;
 extern f32 g_unk009cd0d8;
-extern f32 g_unk0085ac48;
 
 // FUNCTION: LEGOBATMAN 0x004f5e40
 void Unk_004f5e40(void) {
@@ -979,7 +976,7 @@ void Unk_004f5e40(void) {
     if (g_unk009ccedc != 0) {
       FindSpecialSlots();
     } else {
-      g_unk009cd0d8 = g_unk0085ac48;
+      g_unk009cd0d8 = 999.999f;
     }
     g_unk009cd0c4 = 1;
     LoadPermData(&cur, end);
@@ -2012,7 +2009,7 @@ void Unk_004f7920() {
   g_unk00a94750 = g_unk00963fc4 == 0;
   APILoadCharacterModels((APICHARACTERMODELLIST_s *)g_unk00936570, 1,
                          &things_buffer, things_buffer_end, 1, 0, 0, 1);
-  g_unk0096595c = g_unk00850fa4;
+  g_unk0096595c = 0.8f;
   Collection_Init("All", NULL, (Unk640420View *)g_unk00ad0bd8, 0xf,
                   g_unk0096595c);
   FUN_006404a0("Characters", g_unk009cd804, &g_unk009c58b8, 0, 0x4002000, 0, 0,

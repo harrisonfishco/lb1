@@ -317,7 +317,7 @@ extern CutStopInfo_unk *g_unk00acb71c;
 extern i32 g_unk00aca480;
 // GLOBAL: LEGOBATMAN 0x00aca210
 extern LevelLoad_unk g_unk00aca210[];
-extern char *LDataList;
+extern LEVELDATA *LDataList;
 
 // from saga-pc legoapi/worldinfo.cpp LevelStreaming_Update
 // FUNCTION: LEGOBATMAN 0x005c8410
@@ -329,8 +329,8 @@ i32 FUN_005c8410(WORLDINFO *world) {
     other_level = g_unk009608a0;
   } else if (g_unk00acb714 != 0 && (cut = g_unk00acb71c) != NULL &&
              cut->skip_level != -1 && cut->skip_level != world->level_idx &&
-             ((LEVELDATA *)LDataList)[cut->skip_level].area_index ==
-                 ((LEVELDATA *)LDataList)[world->level_idx].area_index) {
+             LDataList[cut->skip_level].area_index ==
+                 LDataList[world->level_idx].area_index) {
     other_level = cut->skip_level;
   } else if ((world->current_level->flags & 0xe0) == 0 &&
              Players_AveragePos(&position, NULL) != 0) {
@@ -366,18 +366,18 @@ i32 FUN_005c8410(WORLDINFO *world) {
       }
     }
     if (other_level != -1 && InStory() == 0 &&
-        (((LEVELDATA *)LDataList)[other_level].flags & 0x80)) {
+        (LDataList[other_level].flags & 0x80)) {
       LEVELDATA *status = Area_FindStatusLevel(world->area, NULL);
       if (status != NULL) {
         other_level = status->index;
       }
     }
     if (other_level != -1 && InStory() == 0 &&
-        (((LEVELDATA *)LDataList)[other_level].flags & 0xe0)) {
+        (LDataList[other_level].flags & 0xe0)) {
       other_level = -1;
     }
     if (other_level != -1 && CutScenePlayer_Active() != NULL &&
-        (((LEVELDATA *)LDataList)[other_level].flags & 0x400)) {
+        (LDataList[other_level].flags & 0x400)) {
       other_level = -1;
     }
   }
@@ -396,8 +396,7 @@ struct StreamState00ab39d0 {
 };
 // GLOBAL: LEGOBATMAN 0x00ab39d0
 extern StreamState00ab39d0 g_unk00ab39d0;
-extern char *LDataList;
-extern f64 g_unk0086a218, g_unk0086a208, g_unk0085c9d8;
+extern LEVELDATA *LDataList;
 
 // FUNCTION: LEGOBATMAN 0x005c8670
 void LevelStreaming_DrawDebugText(int idx, float time) {
@@ -405,23 +404,22 @@ void LevelStreaming_DrawDebugText(int idx, float time) {
   u32 r, g;
   if (g_unk009cac28 != 0 && bgGetProcActive() != 0) {
     if (g_unk00ab39d0.abort != 0) {
-      NuSPrintf(buf, "Aborting ''%s''", LDataList + idx * 0x150 + 0x40);
+      NuSPrintf(buf, "Aborting ''%s''", (char *)LDataList + idx * 0x150 + 0x40);
       r = 0xff;
       g = 0;
     } else {
-      NuSPrintf(buf, "Loading ''%s''", LDataList + idx * 0x150 + 0x40);
+      NuSPrintf(buf, "Loading ''%s''", (char *)LDataList + idx * 0x150 + 0x40);
       r = 0;
       g = 0xff;
     }
-    Text3D(
-        buf,
-        (f32)NuSinApprox(
-            (u16)(i32)(NuFmod(time, 0.479f) / g_unk0086a208 * 65536.0)) *
-            g_unk0085c9d8,
-        NuSinApprox((u16)(i32)(NuFmod(time, 0.43f) / g_unk0086a218 * 65536.0)) *
-                g_unk0085c9d8 -
-            STATSPOSY,
-        1.0f, 0.3f, 0.3f, 0.3f, 0, r, g, 0);
+    Text3D(buf,
+           (f32)NuSinApprox(
+               (u16)(i32)(NuFmod(time, 0.479f) / (f64)0.479f * 65536.0)) *
+               (f64)0.035f,
+           NuSinApprox((u16)(i32)(NuFmod(time, 0.43f) / (f64)0.43f * 65536.0)) *
+                   (f64)0.035f -
+               STATSPOSY,
+           1.0f, 0.3f, 0.3f, 0.3f, 0, r, g, 0);
   }
 }
 
@@ -466,14 +464,14 @@ void LevelStreaming_DrawDebugDestination(WorldView005c9920 *world) {
         ((world->level->flags & 0x1000000) == 0 || g_unk00acb6d8 == 0)) {
       idx = FUN_005c8410((WORLDINFO *)world);
       if (idx != -1) {
-        NuSPrintf(buf, "''%s''", LDataList + idx * 0x150 + 0x40);
+        NuSPrintf(buf, "''%s''", (char *)LDataList + idx * 0x150 + 0x40);
         Text3D(buf,
                (f32)NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff0, 0.479f) /
-                                           g_unk0086a208 * 65536.0)) *
-                   g_unk0085c9d8,
+                                           (f64)0.479f * 65536.0)) *
+                   (f64)0.035f,
                NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff0, 0.43f) /
-                                      g_unk0086a218 * 65536.0)) *
-                       g_unk0085c9d8 -
+                                      (f64)0.43f * 65536.0)) *
+                       (f64)0.035f -
                    STATSPOSY,
                1.0f, 0.3f, 0.3f, 0.3f, 0, 0xff, 0xff, 0xff);
       }
@@ -652,7 +650,7 @@ extern i32 g_unk00a0fa1c[];
 extern i32 g_unk00a29590[];
 // GLOBAL: LEGOBATMAN 0x009ca958
 extern LEVELPROGRESS *g_unk009ca958;
-extern char *LDataList;
+extern LEVELDATA *LDataList;
 extern char *ADataList;
 extern int g_unk00aca8a8;
 extern int g_unk009cae34;
@@ -902,8 +900,7 @@ void WorldInfo_Activate(void) {
 // FUNCTION: LEGOBATMAN 0x005c9620
 i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
   if (world->loaded != 0 && world->level_idx == level_index &&
-      ((LEVELDATA *)LDataList)[level_index].area_index != -1 &&
-      g_unk009cae34 == 0) {
+      LDataList[level_index].area_index != -1 && g_unk009cae34 == 0) {
     return 0;
   }
   WorldInfo_Dump(world);
@@ -928,7 +925,7 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
   world->area_index = -1;
   world->episode_index = -1;
   if (level_index != -1) {
-    world->current_level = &((LEVELDATA *)LDataList)[level_index];
+    world->current_level = &LDataList[level_index];
     world->area_index = world->current_level->area_index;
     if (world->area_index != -1) {
       world->area = &((AREADATA *)ADataList)[world->area_index];
@@ -939,7 +936,7 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
     world->page_anim = -1;
     world->page_grass = -1;
     world->page_part = -1;
-    i32 progress_index = ((LEVELDATA *)LDataList)[level_index].area_level_index;
+    i32 progress_index = LDataList[level_index].area_level_index;
     if (progress_index != -1 && progress_index < 12) {
       world->level_progress = &g_unk009ca958[progress_index];
     } else {

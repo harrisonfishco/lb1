@@ -219,7 +219,7 @@ extern i32 NuAnimDataBitCountInitialized;
 extern u8 NuAnimDataBitCount[256];
 
 // from saga nu2api/nu3d/nu3d_includes.cpp
-static f32 nu2api_paused = 0.0f;
+f32 nu2api_paused = 0.0f;
 
 struct InstSurfSlot {
   void *x0;

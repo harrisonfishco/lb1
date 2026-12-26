@@ -10,6 +10,7 @@
 #include "area_unk.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
+#include "timer_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00633670
@@ -366,10 +367,6 @@ struct MISSIONSYS_s;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS_s *MissionSys;
 i32 Missions_PickupsOff(MISSIONSYS_s *ms);
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern u8 *GameCam;
 struct Unk633ef0Bits {
@@ -419,7 +416,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
   if (pickup == NULL || Missions_PickupsOff(MissionSys)) {
     return;
   }
-  NuFmod(g_unk00a96028, 0.5f);
+  NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
   draw_distance = world->p5220->draw_distance;
   if (VehicleArea != 0 && draw_distance < 100.0) {
     draw_distance = 100.0f;
@@ -481,8 +478,8 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
         if (world->lev_objs[type->overlay_model_id].active != 0) {
           NuMtxSetScale((numtx_s *)matrix, (nuvec_s *)&scale);
           NuMtxRotateZInline(
-              matrix,
-              -(i32)(u16)(i32)(NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0));
+              matrix, -(i32)(u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) /
+                                       15.0 * 65536.0));
           NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix,
                     (numtx_s *)(GameCam + 0xb8));
           NuMtxTranslate((numtx_s *)matrix, &pickup->position);
@@ -491,8 +488,9 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
         }
         if (world->lev_objs[type->overlay_model_id2].active != 0) {
           NuMtxSetScale((numtx_s *)matrix, (nuvec_s *)&scale);
-          NuMtxRotateZInline(matrix, (u16)(i32)(NuFmod(g_unk00a96020, 15.0f) /
-                                                15.0 * 65536.0));
+          NuMtxRotateZInline(matrix,
+                             (u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) /
+                                        15.0 * 65536.0));
           NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix,
                     (numtx_s *)(GameCam + 0xb8));
           NuMtxTranslate((numtx_s *)matrix, &pickup->position);

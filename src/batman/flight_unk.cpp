@@ -105,7 +105,9 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 struct nuvec_s *NuSpecialGetPos(struct nuhspecial_s *sp);
 void *GizTurret_FindByName(void *system, char *name);
-void *GizmoBlowUp_FindByName(WORLDINFO *world, char *name);
+struct GIZMOBLOWUP_s;
+struct WORLDINFO_s;
+GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00511010
 void Flight_Reset(WORLDINFO *world) {
@@ -139,7 +141,8 @@ void Flight_Reset(WORLDINFO *world) {
       e->turret = (FLIGHTTURRET *)GizTurret_FindByName(sys, name);
       if (e->turret != 0) {
         NuSPrintf(name, "scare_bup%d", i);
-        e->blowup = (FLIGHTBLOWUP *)GizmoBlowUp_FindByName(world, name);
+        e->blowup =
+            (FLIGHTBLOWUP *)GizmoBlowUp_FindByName((WORLDINFO_s *)world, name);
         if (e->blowup != 0) {
           e->count = (u16)FlightData.vcount;
           e->vecs = FlightData.vecs;

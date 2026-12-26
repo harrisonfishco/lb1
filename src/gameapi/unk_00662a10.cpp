@@ -77,7 +77,6 @@ void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 i32 NuStrNCat(char *dst, const char *src, i32 n);
 int NuSpecialExistsFn(nuhspecial_s *sp);
-extern f32 g_unk00851344;
 GAMEANIMOBJ_s *GameAnimSet_AddObject(GAMEANIMSET_s *anim_set,
                                      nuhspecial_s *special, f32 a, f32 b, i32 c,
                                      i32 d);
@@ -102,7 +101,7 @@ GIZMO_s *createGizSpecial(void *unused, char *name) {
         GIZSPECIAL *entry =
             &world->giz_special_sys->specials[world->giz_special_sys->count];
         GameAnimSet_AddObject((GAMEANIMSET_s *)entry->anim_set, &special, 1.0f,
-                              g_unk00851344, 0, 1);
+                              1e9f, 0, 1);
         world->giz_special_sys->count++;
         NuStrCpy(entry->name, gizSpec_prefix);
         NuStrNCat(entry->name, name, 0x20 - NuStrLen(gizSpec_prefix));

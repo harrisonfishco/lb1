@@ -1905,8 +1905,6 @@ void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
 
 // GLOBAL: LEGOBATMAN 0x0095e234
 extern i32 g_unk0095e234;
-// GLOBAL: LEGOBATMAN 0x00851084
-extern const f32 g_unk00851084;
 void Unk_00588c70(char *path);
 extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 
@@ -1927,7 +1925,7 @@ void *rtlLoadSet(const char *path, variptr_u *buffer_, void *buffer_end) {
     Unk_00588c70((char *)path);
     break;
   case 2:
-    set->legacy_fog[0].radius = g_unk00851084;
+    set->legacy_fog[0].radius = 10.0f;
     RtlVecClear(&set->legacy_fog[0].position);
     set->legacy_fog[0].type = 1;
     for (i = 1; i < 32; ++i) {

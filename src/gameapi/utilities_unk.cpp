@@ -5,6 +5,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "gamelib/terrain_init.h"
+#include "gamemsg_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -131,7 +132,7 @@ void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab0568
-i16 temp_yrot;
+u16 temp_yrot;
 
 // GLOBAL: LEGOBATMAN 0x00aa0558
 i32 i_temp_xrot;
@@ -139,7 +140,7 @@ i32 i_temp_xrot;
 // Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
 // is x then z, so pairing its names by address is off by a slot.
 // GLOBAL: LEGOBATMAN 0x00aa0560
-i16 temp_xrot;
+u16 temp_xrot;
 
 // GLOBAL: LEGOBATMAN 0x00aa055c
 i16 temp_zrot;
@@ -1127,8 +1128,6 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
   position->along = (fraction + position->segment) / (points - 1);
 }
 
-extern const f32 g_unk00851344;
-extern const f32 g_unk0085eab8;
 f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta,
                    f32 *tb);
 
@@ -1136,7 +1135,7 @@ f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta,
 // FUNCTION: LEGOBATMAN 0x005b0510
 void Unk005b0510(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
                  i32 looping, i16 first_point, i16 last_point) {
-  f32 nearest = g_unk00851344;
+  f32 nearest = 1e9f;
   i32 logical_count;
   i32 index;
   i32 stride;
@@ -1195,7 +1194,7 @@ void Unk005b0510(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline,
 // FUNCTION: LEGOBATMAN 0x005b0690
 void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
                          nugspline_s *sb, i32 loop_b, SPLINEPOS_s *pb) {
-  f32 closest = g_unk00851344;
+  f32 closest = 1e9f;
   i32 first_count;
   i32 second_count;
   i32 i;
@@ -1254,12 +1253,12 @@ void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
   first_end = &sa->pts[(pa->segment + 1) % sa->length];
   pa->segment_length = NuVecDist(first_end, first_start, &direction);
   pa->distance *= pa->segment_length;
-  MoveSplinePosition(pa, g_unk0085eab8);
+  MoveSplinePosition(pa, 1e-5f);
   second_start = &sb->pts[pb->segment];
   second_end = &sb->pts[(pb->segment + 1) % sb->length];
   pb->segment_length = NuVecDist(second_end, second_start, &direction);
   pb->distance *= pb->segment_length;
-  MoveSplinePosition(pb, g_unk0085eab8);
+  MoveSplinePosition(pb, 1e-5f);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b0900
@@ -2027,39 +2026,18 @@ struct Unk5b1ec0Obj {
   char pad1311[0x1528 - 0x1311];
   f32 f1528;
 };
-struct Unk5b1ec0Msg {
-  char *text;
-  void *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u8 red, green, blue, alpha;
-  u32 flags;
-  f32 duration;
-  f32 delay;
-  u32 pad24;
-  void *p28;
-  u32 pad2c[2];
-  f32 f34;
-  void *end_fn;
-  u32 pad3c[4];
-  i8 player;
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-};
 
 // GLOBAL: LEGOBATMAN 0x00960c98
-extern Unk5b1ec0Msg AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
-void *AddGameMsg(Unk5b1ec0Msg *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x005b1ec0
 void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
                      f32 scale, f32 dz) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  Unk5b1ec0Msg msg = AddGameMsg_Default;
+  ADDGAMEMSG msg = AddGameMsg_Default;
   Unk5b1ec0Area *area = (Unk5b1ec0Area *)world->area;
   f32 factor = area ? area->fb8 : 1.0f;
   f32 size = (factor + factor) * scale;
@@ -2099,7 +2077,7 @@ void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
   }
   pos.y += dz;
   msg = AddGameMsg_Default;
-  msg.f34 = 0.0f;
+  msg.c8 = 0.0f;
   msg.scale = size;
   msg.position = &pos;
   msg.green = g;

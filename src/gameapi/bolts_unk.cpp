@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "bolt_unk.h"
 #include "sfx_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -226,44 +227,6 @@ struct BoltTypeKw_s {
 
 struct BoltTypeKw_s;
 struct BoltObj_s;
-
-typedef struct bolt_s {        // size 0x138
-  struct BoltTypeKw_s *type;   // 0x000
-  struct BoltObj_s *owner;     // 0x004
-  NUMTX orientation;           // 0x008
-  NUMTX effect_orientation;    // 0x048
-  NUVEC position;              // 0x088
-  NUVEC previous_position;     // 0x094
-  NUVEC velocity;              // 0x0a0
-  NUVEC direction;             // 0x0ac
-  NUVEC ray_end;               // 0x0b8
-  f32 scale;                   // 0x0c4
-  f32 time;                    // 0x0c8
-  f32 speed;                   // 0x0cc
-  f32 lifetime;                // 0x0d0
-  f32 radius;                  // 0x0d4
-  f32 collision_radius;        // 0x0d8
-  f32 ray_time;                // 0x0dc
-  f32 ray_radius;              // 0x0e0
-  f32 floor_height;            // 0x0e4
-  f32 reflection_height;       // 0x0e8
-  f32 acceleration_y;          // 0x0ec
-  unsigned __int64 flags;      // 0x0f0
-  u32 hit_flags;               // 0x0f8
-  u16 surface_x_rotation;      // 0x0fc
-  u16 surface_z_rotation;      // 0x0fe
-  i16 hit_platform;            // 0x100
-  u8 active;                   // 0x102
-  u8 type_id;                  // 0x103
-  u8 drawn;                    // 0x104
-  u8 index;                    // 0x105
-  i8 impact_surface;           // 0x106
-  i8 owner_surface;            // 0x107
-  NUVEC bounds_min;            // 0x108
-  NUVEC bounds_max;            // 0x114
-  NUVEC hit_normal;            // 0x120
-  NUVEC dogfight_hit_position; // 0x12c
-} BOLT;
 
 typedef i32 NUANG;
 
@@ -1677,7 +1640,7 @@ void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal,
     temp_yrot +=
         (i16)(u16)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
   }
-  BoltsMtxSetRotationXY(&matrix, i_temp_xrot, (u16)temp_yrot);
+  BoltsMtxSetRotationXY(&matrix, i_temp_xrot, temp_yrot);
   if (type->reflect_type < 0 || type->reflect_type >= BoltSys->count) {
     type_id = bolt->type_id;
   } else {
@@ -1709,14 +1672,17 @@ struct BoltOwner_s {
   u8 pad1130[0x1158 - 0x1130];
   i32 f1158; // 0x1158
 };
-extern BTWorld_s *WORLD;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ac7390
 extern i32 g_unk00ac7390;
 i32 GizmoSys_BoltHitPlat(void *gizmo_sys, void *world, BOLT *bolt,
                          u8 *processed);
-BoltBlowup_s *GizmoBlowUp_FindFromPlatID(void *world, i32 platform_id);
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 damage,
-                      void *obj, i32 flag);
+struct GIZMOBLOWUP_s;
+GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
+struct GIZMOBLOWUP_s;
+struct GameObject_s;
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *obj, i32 flag);
 void GameCam_HitJudder(void);
 
 // FUNCTION: LEGOBATMAN 0x005e9c00
@@ -1736,10 +1702,11 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
       GameAudio_PlaySfx(0x3b, &bolt->position, 0, 0);
   }
   if ((bolt->hit_flags & 0x800) != 0 &&
-      GizmoSys_BoltHitPlat(*(void **)((u8 *)WORLD + 0x2b0c), WORLD, bolt,
-                           processed) != 0)
+      GizmoSys_BoltHitPlat(*(void **)((u8 *)WORLD + 0x2b0c),
+                           ((BTWorld_s *)WORLD), bolt, processed) != 0)
     return 1;
-  blowup = GizmoBlowUp_FindFromPlatID(WORLD, bolt->hit_platform);
+  blowup = (BoltBlowup_s *)GizmoBlowUp_FindFromPlatID((WORLDINFO_s *)WORLD,
+                                                      bolt->hit_platform);
   if (blowup != 0) {
     if (g_unk00ac7390 == 0 && blowup->f0a8 != 0)
       return 0;
@@ -1754,9 +1721,9 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
       type = bolt->type;
       if ((type->flags & 0x200000000ULL) != 0) {
         dmg = type->damage;
-        GizmoBlowupBlowup(blowup, 1, 0xe, dmg, 0, 1);
-      } else if (GizmoBlowupBlowup(blowup, 1, 3, dmg = type->damage, 0, 1) ==
-                 0) {
+        GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 0xe, dmg, 0, 1);
+      } else if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 3,
+                                   dmg = type->damage, 0, 1) == 0) {
         return 1;
       }
       if (bolt->owner != 0)
@@ -1848,7 +1815,7 @@ extern i16 g_unk009618dc;
 // GLOBAL: LEGOBATMAN 0x009612e4
 extern f32 Unk009612e4;
 // GLOBAL: LEGOBATMAN 0x00aa0560
-extern u16 g_unk00aa0560;
+extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00ac744c
 extern BOLT *g_unk00ac744c;
 
@@ -2019,11 +1986,11 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
         } else if (i_temp_xrot > 0x2000) {
           i_temp_xrot = 0x2000;
         }
-        g_unk00aa0560 = (u16)i_temp_xrot;
+        temp_xrot = (u16)i_temp_xrot;
       }
       NewBuzz(*object->pad, 0.1f, 0);
       NUMTX matrix;
-      BoltsMtxSetRotationXY(&matrix, g_unk00aa0560, temp_yrot);
+      BoltsMtxSetRotationXY(&matrix, temp_xrot, temp_yrot);
       BOLT *reflected = Bolt_Add((BoltObj_s *)object, &points[hit], &matrix,
                                  bolt->type_id, 0);
       if (reflected != NULL) {
@@ -2050,10 +2017,9 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
         temp_yrot = NuAtan2D(bolt->position.x - object->collision_position.x,
                              bolt->position.z - object->collision_position.z);
         temp_yrot += (u16)(qrand() * (f64)(1.0f / 65535.0f) * 16384.0 - 5461.0);
-        g_unk00aa0560 =
-            (u16)(-1820.0 - qrand() * (f64)(1.0f / 65535.0f) * 6371.0);
+        temp_xrot = (u16)(-1820.0 - qrand() * (f64)(1.0f / 65535.0f) * 6371.0);
         NUMTX matrix;
-        BoltsMtxSetRotationXY(&matrix, g_unk00aa0560, temp_yrot);
+        BoltsMtxSetRotationXY(&matrix, temp_xrot, temp_yrot);
         g_unk00ac9ccc = 1;
         BOLT *reflected = Bolt_Add((BoltObj_s *)object, &points[hit], &matrix,
                                    bolt->type_id, 0);
@@ -2193,18 +2159,19 @@ void Bolts_Draw(BoltWorld_s *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00960894
-extern BTWorld_s *WORLD;
+extern WORLDINFO_s *WORLD;
 
 struct BoltCtxEntry_s {
   u32 id;
   u32 flags; // 0x4
 };
 // GLOBAL: LEGOBATMAN 0x00a94780
-extern BoltCtxEntry_s *g_unk00a94780;
+struct ACTIONINFO_s;
+extern ACTIONINFO_s *APIActionInfo;
 // GLOBAL: LEGOBATMAN 0x00962144
 extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x00aa0560
-extern u16 g_unk00aa0560;
+extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00961c5c
 extern f32 BoltShootParameter;
 // GLOBAL: LEGOBATMAN 0x00ac7594
@@ -2537,7 +2504,7 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
   i32 bolt_count = 0;
   i32 used_locator = 0;
   u32 used_locators = 0;
-  BoltTypeKw_s *type = BoltType_FindByID(type_id, WORLD);
+  BoltTypeKw_s *type = BoltType_FindByID(type_id, ((BTWorld_s *)WORLD));
   i32 sound_count = 0;
   unsigned __int64 flags = type->flags;
   f32 speed = type->speed;
@@ -2571,7 +2538,8 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
   heading = BoltSys->shoot_direction(object, &direction, type);
   if ((i8)object->character_context != -1 &&
       object->context_animation != 0xffff) {
-    u32 anim_flags = g_unk00a94780[(i16)object->context_animation].flags;
+    u32 anim_flags =
+        ((BoltCtxEntry_s *)APIActionInfo)[(i16)object->context_animation].flags;
     if (anim_flags & 0x4000)
       heading += 0x4000;
     else if (anim_flags & 0x2000)
@@ -2692,7 +2660,7 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
       else
         NuVecSub(&delta, target_position, shot_position);
       FindAnglesXY(&delta, NULL, NULL);
-      BoltsMtxSetRotationXY(&matrix, g_unk00aa0560, temp_yrot);
+      BoltsMtxSetRotationXY(&matrix, temp_xrot, temp_yrot);
     } else if (flags & 0x800000000ULL) {
       locator = object->char_data->game_character->weapon_shoot_joints[index];
       if (locator != -1 && object->model->points_of_interest[locator] != NULL) {
@@ -2703,7 +2671,7 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
       }
     } else if (object->movement_mode == 4) {
       FindAnglesXY(&direction, NULL, NULL);
-      BoltsMtxSetRotationXY(&matrix, g_unk00aa0560, temp_yrot);
+      BoltsMtxSetRotationXY(&matrix, temp_xrot, temp_yrot);
     } else {
       NuMtxSetRotationYInline((f32 *)&matrix, heading);
     }
@@ -2875,7 +2843,7 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
   message.Read32(type_id);
   message.Read32(hit_flags);
   BoltObj_s *owner = owner_index >= 0 ? &Obj[owner_index] : NULL;
-  BoltTypeKw_s *type = BoltType_FindByID(type_id, WORLD);
+  BoltTypeKw_s *type = BoltType_FindByID(type_id, ((BTWorld_s *)WORLD));
   NUVEC momentum = nuvec_zero;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 no_sfx = g_unk00ac9ccc;
@@ -3096,7 +3064,7 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
 // FUNCTION: LEGOBATMAN 0x005ebf50
 BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
                u32 hit_flags) {
-  BoltTypeKw_s *type = BoltType_FindByID(type_id, WORLD);
+  BoltTypeKw_s *type = BoltType_FindByID(type_id, ((BTWorld_s *)WORLD));
   BOLT *bolt = NULL;
   if (type != NULL && NuSpecialExistsFn(&type->obj) != 0) {
     bolt = Bolt_Alloc();

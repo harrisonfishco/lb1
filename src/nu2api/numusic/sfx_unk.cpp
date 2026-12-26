@@ -3678,7 +3678,7 @@ f32 DebrisGetCycleTime(i32 index) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0055fc00
-extern i32 edpp_page_used[];
+extern "C" i32 edpp_page_used[8];
 i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore) {
   i32 i;
 

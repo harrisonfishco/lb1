@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005c9ac0
@@ -180,25 +181,6 @@ void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt) {
     world->shards[i].touched = 0;
 }
 
-typedef struct ADDGAMEMSG_s {
-  char *text;       // 0x00
-  void *position;   // 0x04
-  void *target;     // 0x08
-  f32 scale;        // 0x0c
-  f32 target_scale; // 0x10
-  u8 red;           // 0x14
-  u8 green;         // 0x15
-  u8 blue;          // 0x16
-  u8 alpha;         // 0x17
-  u32 flags;        // 0x18
-  f32 duration;     // 0x1c
-  u32 pad20[(0x4c - 0x20) / 4];
-  u8 b4c;
-  u8 b4d;
-  u8 b4e;
-  u8 b4f;
-} ADDGAMEMSG;
-
 // The part of GameObject_s counted here.
 typedef struct SHARDCOLLECTOR_s {
   u8 pad0[0x15ac];
@@ -241,7 +223,7 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position,
                                 nuvec_s *emitter_momentum,
                                 nuvec_s *particle_momentum, i32 count);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-void *AddGameMsg(ADDGAMEMSG *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 // Where the collector sucks shards to (the Mac's Attracto_GetSuctionPos).
 static inline void ShardGetSuckPos(GameObject_s *obj, nuvec_s *out) {

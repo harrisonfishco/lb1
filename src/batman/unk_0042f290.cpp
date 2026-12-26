@@ -557,8 +557,6 @@ extern i32 g_unk00936c78;
 extern i32 g_unk00936c7c;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c; // GameShadow probe height
-// GLOBAL: LEGOBATMAN 0x00851338
-extern const f64 g_unk00851338;
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -903,7 +901,7 @@ void FUN_00430970(Unk430970Obj *obj) {
     NuSpecialDrawAt(&WORLD->lev_objs[0xf3].special, &mtx);
     NuMtxGetTranslation(&mtx, &pos);
     f32 h = GameShadow(0, &pos, g_unk009ca98c, -1);
-    if (h != g_unk00851338 && ShadowInfo() == 2) {
+    if (h != 2000000.0 && ShadowInfo() == 2) {
       ResetShadowMapRendering();
       if (MatrixReflectionVU0_AXISY(&mtx, h, WORLD->current_level->reflect_y,
                                     &refl) != 0) {

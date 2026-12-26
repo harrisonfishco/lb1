@@ -342,8 +342,6 @@ void Whippers_LateUpdate(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-extern f32 g_unk00851344;
-
 // FUNCTION: LEGOBATMAN 0x00605e30
 u8 *FindNearestEntry_00605e30(u8 *ctx, nuvec_s *pos, u8 *obj, f32 *out) {
   u8 *e = *(u8 **)(ctx + 0x5204);
@@ -353,7 +351,7 @@ u8 *FindNearestEntry_00605e30(u8 *ctx, nuvec_s *pos, u8 *obj, f32 *out) {
     f32 r = *(f32 *)(obj + 0x1dc) + 0.25;
     bestDist = r * r;
   } else {
-    bestDist = g_unk00851344;
+    bestDist = 1e9f;
   }
   for (i32 i = 0; i < *(i32 *)(ctx + 0x5208); i++, e += 0x90) {
     f32 d;
@@ -547,7 +545,7 @@ struct Byte9e1View {
 };
 
 struct GIZOBSTACLE;
-void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
+void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 
 struct WhipperObstacleData {
   char pad0[0x6f];
@@ -585,7 +583,7 @@ static void Whipper_CheckSmash(char *s) {
 // FUNCTION: LEGOBATMAN 0x006063b0
 static void Whipper_PlayObstacle(WhipperView *w) {
   if (w->data->obstacle) {
-    GizObstacle_PlayForwards(w->data->obstacle);
+    GizObstacle_PlayForwards((GIZOBSTACLE_s *)w->data->obstacle);
     return;
   }
   w->data->flags |= 4;

@@ -37,8 +37,6 @@ static f32 *g_unk00a946a8;
 f32 *g_unk00a946ac;
 i32 g_unk00a946b0;
 extern f32 g_unk00adf664;
-extern f64 g_unk00858b40;
-extern f32 g_unk00868768;
 void Unk_00711090(i32 a);
 
 struct SubParser00594dc0 {
@@ -134,12 +132,12 @@ void FUN_00594f50(f32 dt) {
     switch ((i32)g_unk00adf664) {
     case 25:
     case 50:
-      g_unk00a946a4 = (f32)(g_unk00a946a4 + g_unk00858b40);
+      g_unk00a946a4 = (f32)(g_unk00a946a4 + (f64)0.04f);
       break;
     case 29:
     case 30:
     case 60:
-      g_unk00a946a4 = g_unk00868768;
+      g_unk00a946a4 = (1.0f / 30.0f);
       break;
     }
   } else {

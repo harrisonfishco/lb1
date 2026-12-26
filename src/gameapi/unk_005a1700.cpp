@@ -103,10 +103,6 @@ f32 g_unk00ab39a0;
 extern f32 g_unk00869d58;
 // GLOBAL: LEGOBATMAN 0x00851084
 extern f32 g_unk00851084;
-// GLOBAL: LEGOBATMAN 0x00859dc4
-extern f32 g_unk00859dc4;
-// GLOBAL: LEGOBATMAN 0x0085cc50
-extern f32 g_unk0085cc50;
 
 // FUNCTION: LEGOBATMAN 0x005a1770
 void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
@@ -183,7 +179,7 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
     if (NuFabs(cam->f228) < 182.0f && NuFabs(cam->f22c) < 182.0f &&
         g_unk00ab399c >= 10.0f && g_unk00ab39a0 >= 10.0f) {
       cam->f218 = cam->f218 + FRAMETIME;
-      if (ParticlesPerSecond(g_unk00859dc4, FRAMETIME) > 0) {
+      if (ParticlesPerSecond(0.333f, FRAMETIME) > 0) {
         f32 a = (g_unk0095f630 << 16) / 360;
         cam->f21c = qrand() * 1.5259021893143654e-5 * a * 2.0 - a;
         f32 b = (g_unk0095f634 << 16) / 360;
@@ -197,7 +193,7 @@ void CamPadSway_005a1770(GAMECAMERA_s *cam_) {
       c1 = cam->f21c;
       c2 = cam->f220;
       f32 s3 = FRAMETIME * 3.0;
-      cam->f224 = SeekLinearF(cam->f224, g_unk0085cc50, s3);
+      cam->f224 = SeekLinearF(cam->f224, 0.075f, s3);
     } else {
       cam->f218 = 0.0f;
       cam->f21c = 0.0f;

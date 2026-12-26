@@ -902,7 +902,7 @@ struct Unk00562be0Entry {
   char pad[0x54];
 };
 extern Unk00562be0Entry g_unk009eaf08[512];
-extern i32 edpp_page_used[8];
+extern "C" i32 edpp_page_used[8];
 
 // FUNCTION: LEGOBATMAN 0x00562be0
 void FUN_00562be0(void) {

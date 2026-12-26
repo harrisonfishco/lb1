@@ -524,10 +524,10 @@ void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006c1e50
-extern i32 g_unk00ad7448;
+extern VUFNT *SmartTextFont;
 extern void *g_unk00ad7434;
 void Text3DStringEncode(char *source, u16 *destination) {
-  void *font = (void *)g_unk00ad7448;
+  void *font = SmartTextFont;
   if (font == 0) {
     font = g_unk00ad7434;
   }
@@ -624,7 +624,7 @@ void TextDecodeCodeword(char *source, char *destination) {
 
 i32 g_unk00ad7470;
 
-extern i32 g_unk00ad7448;
+extern VUFNT *SmartTextFont;
 extern void *g_unk00ad7434;
 void *g_unk00ad744c;
 extern f32 g_unk0099f02c;
@@ -709,7 +709,7 @@ void TextDecode(char *text, u8 *destination) {
 // FUNCTION: LEGOBATMAN 0x006c2370
 f32 FUN_006c2370(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour,
                  i32 flag) {
-  void *base = g_unk00ad7448 ? (void *)g_unk00ad7448 : g_unk00ad7434;
+  void *base = SmartTextFont ? SmartTextFont : g_unk00ad7434;
   void *font;
   f32 relative_scale;
   u16 encoded[512];
@@ -719,7 +719,7 @@ f32 FUN_006c2370(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour,
                      ((Fnt006c2370 *)g_unk00ad744c)->f14 * g_unk0099f02c;
     font = g_unk00ad744c;
   } else {
-    font = g_unk00ad7448 ? (void *)g_unk00ad7448 : g_unk00ad7434;
+    font = SmartTextFont ? SmartTextFont : g_unk00ad7434;
     relative_scale = 1.0f;
   }
   NuQFntSet((VUFNT *)font);
@@ -736,7 +736,7 @@ f32 FUN_006c2370(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour,
 // FUNCTION: LEGOBATMAN 0x006c24a0
 void SetUnk00ad7470(i32 v) { g_unk00ad7470 = v; }
 
-extern i32 g_unk00ad7448;
+extern VUFNT *SmartTextFont;
 
 extern VUFNT *SmartTextFont;
 // GLOBAL: LEGOBATMAN 0x0099efe4
@@ -1310,7 +1310,7 @@ void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
 void Unk_006c3790(i32 value) { TextPrintMode = value; }
 
 // FUNCTION: LEGOBATMAN 0x006c37a0
-void SetUnk00ad7448(i32 v) { g_unk00ad7448 = v; }
+void SetUnk00ad7448(i32 v) { SmartTextFont = (VUFNT *)v; }
 
 // FUNCTION: LEGOBATMAN 0x006c37b0
 void FUN_006c37b0(void *font) { g_unk00ad7434 = font; }
@@ -2818,9 +2818,9 @@ extern f32 g_unk00ad7314;
 extern i32 g_unk00ad735c;
 extern i32 g_unk00ad6974;
 extern i32 g_unk00ad7358;
-extern u8 g_unk00ad7355, g_unk0099e3d7, g_unk0099e3d8, g_unk0099e3d9,
-    g_unk00ad7356, g_unk0099e3da, g_unk00ad6970, g_unk00ad6971, g_unk00ad6972,
-    g_unk00ad7351, g_unk0099e3d2, g_unk0099e3d3;
+extern u8 MENUFLASH0R, MENUFLASH0G, MENUFLASH0B, MENUFLASH1R, MENUFLASH1G,
+    MENUFLASH1B, g_unk00ad6970, g_unk00ad6971, g_unk00ad6972, MENUENTRYR,
+    MENUENTRYG, MENUENTRYB;
 
 // FUNCTION: LEGOBATMAN 0x006c6480
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
@@ -2849,30 +2849,30 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
       view->draw_item <= *(i16 *)((u8 *)view + 0x12)) {
     if (view->draw_item == *(i16 *)((u8 *)menu + 0xa)) {
       if (g_unk00ad6974 != 0) {
-        red.byte = g_unk00ad7355;
-        green.byte = g_unk0099e3d7;
-        blue.byte = g_unk0099e3d8;
+        red.byte = MENUFLASH0R;
+        green.byte = MENUFLASH0G;
+        blue.byte = MENUFLASH0B;
       } else {
-        red.byte = g_unk0099e3d9;
-        green.byte = g_unk00ad7356;
-        blue.byte = g_unk0099e3da;
+        red.byte = MENUFLASH1R;
+        green.byte = MENUFLASH1G;
+        blue.byte = MENUFLASH1B;
       }
       if (g_unk00ad7314 > 0.0f) {
-        red.byte = (u8)(g_unk00ad7355 * (f64)g_unk00ad7314 +
-                        g_unk0099e3d9 * (1.0 - g_unk00ad7314));
-        green.byte = (u8)(g_unk0099e3d7 * (f64)g_unk00ad7314 +
-                          g_unk00ad7356 * (1.0 - g_unk00ad7314));
-        blue.byte = (u8)(g_unk0099e3d8 * (f64)g_unk00ad7314 +
-                         g_unk0099e3da * (1.0 - g_unk00ad7314));
+        red.byte = (u8)(MENUFLASH0R * (f64)g_unk00ad7314 +
+                        MENUFLASH1R * (1.0 - g_unk00ad7314));
+        green.byte = (u8)(MENUFLASH0G * (f64)g_unk00ad7314 +
+                          MENUFLASH1G * (1.0 - g_unk00ad7314));
+        blue.byte = (u8)(MENUFLASH0B * (f64)g_unk00ad7314 +
+                         MENUFLASH1B * (1.0 - g_unk00ad7314));
       }
     } else if (g_unk00ad7358 != 0) {
       red.byte = g_unk00ad6971;
       green.byte = g_unk00ad6972;
       blue.byte = g_unk00ad6970;
     } else {
-      red.byte = g_unk00ad7351;
-      green.byte = g_unk0099e3d2;
-      blue.byte = g_unk0099e3d3;
+      red.byte = MENUENTRYR;
+      green.byte = MENUENTRYG;
+      blue.byte = MENUENTRYB;
     }
     if (view->item_offsets != NULL) {
       Text3DEx(text, view->draw_x, view->draw_y, view->draw_z,

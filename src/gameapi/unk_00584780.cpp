@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
+#include "addpart_unk.h"
 #include "gameobject_unk.h"
 #include <float.h>
 #include <stddef.h>
@@ -21,10 +22,6 @@
 // Layouts follow saga-pc legoapi/items/objects/{game_obj,objectsall}.h with
 // the offsets the LB1 disassembly uses (LB1 PART is 0x250 B, saga-pc 0x220).
 struct PartX;
-typedef void (*PART_ACTION)(PartX *);
-typedef void (*PART_MOVE)(PartX *, f32);
-typedef i32 (*PART_DRAW)(PartX *);
-typedef void (*PART_KILL)(PartX *, i32);
 
 #define PART_IN_USE 0x1
 #define PART_STATE_IMPACT_PENDING 0x4
@@ -1552,58 +1549,6 @@ struct AddPartLightData {
   NUVEC ambient;              // 0xf8
 };
 
-struct AddPartParams {             // size 0xd8
-  NUMTX *matrix;                   // 0x00
-  NUVEC *position;                 // 0x04
-  NUVEC *velocity;                 // 0x08
-  struct GameObject_s *owner;      // 0x0c
-  struct GameObject_s *recipient;  // 0x10
-  f32 start_radius;                // 0x14
-  f32 end_radius;                  // 0x18
-  f32 gravity;                     // 0x1c
-  f32 bounce;                      // 0x20
-  nuhspecial_s *special;           // 0x24
-  i32 part_id;                     // 0x28
-  u32 flags;                       // 0x2c
-  PART_ACTION callback_30;         // 0x30
-  PART_MOVE move_fn;               // 0x34
-  PART_ACTION deflect_fn;          // 0x38
-  PART_ACTION impact_fn;           // 0x3c
-  PART_ACTION collision_fn;        // 0x40
-  PART_KILL kill_fn;               // 0x44
-  PART_ACTION unknown_fn_48;       // 0x48
-  PART_ACTION update_fn;           // 0x4c
-  PART_ACTION stop_fn;             // 0x50
-  PART_ACTION destroy_fn;          // 0x54
-  PART_DRAW draw_fn;               // 0x58
-  i32 effect_id_5c;                // 0x5c
-  i32 *debris_handle;              // 0x60
-  i32 trail_effect_a;              // 0x64
-  i32 trail_effect_b;              // 0x68
-  f32 trail_rate_a;                // 0x6c
-  f32 trail_rate_b;                // 0x70
-  i32 impact_effect;               // 0x74
-  i32 impact_part;                 // 0x78
-  i32 kill_effect;                 // 0x7c
-  f32 effect_scale;                // 0x80
-  i32 word_84;                     // 0x84
-  i32 word_88;                     // 0x88
-  f32 float_8c;                    // 0x8c
-  i32 *lighting_handle;            // 0x90
-  i32 lighting_id;                 // 0x94
-  f32 lifetime;                    // 0x98
-  f32 time_step;                   // 0x9c
-  u32 hostility_group;             // 0xa0
-  AddPartLightData *lighting_data; // 0xa4
-  f32 lighting_scale_x;            // 0xa8
-  f32 lighting_scale_y;            // 0xac
-  f32 lighting_scale_z;            // 0xb0
-  f32 fade_time;                   // 0xb4
-  u32 rotation_parameters[6];      // 0xb8
-  f32 model_scale;                 // 0xd0
-  u8 flicker_flags;                // 0xd4
-};
-
 i32 CreateScaledEffect(i32 effect, f32 scale);
 void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_0057dd70(i32 handle, f32 value);
@@ -1652,7 +1597,7 @@ PART_s *AddPart(AddPartParams *parameters) {
   part = &((PartX *)Part)[g_unk0095e14c];
   if ((part->active & PART_IN_USE) != 0) {
     if (part->destroy_fn != NULL) {
-      part->destroy_fn(part);
+      part->destroy_fn((PART_s *)part);
     }
     KillPart((PART_s *)part, 0);
   }
@@ -2347,7 +2292,7 @@ void UpdateParts(f32 time) {
             if ((part->flags & 0x100) != 0) {
               part->active |= 2;
               if (part->stop_fn != NULL) {
-                part->stop_fn(part);
+                part->stop_fn((PART_s *)part);
               }
               if ((part->flags & 1) != 0 || (part->active & 0x10) != 0) {
                 KillPart((PART_s *)part, 0);
@@ -2375,7 +2320,7 @@ void UpdateParts(f32 time) {
                     g_unk0095e154) {
                   part->active |= 2;
                   if (part->stop_fn != NULL) {
-                    part->stop_fn(part);
+                    part->stop_fn((PART_s *)part);
                   }
                   if ((part->flags & 1) != 0 || (part->active & 0x10) != 0 ||
                       (part->active & PART_STATE_BELOW_CUTOFF) != 0) {
@@ -2400,7 +2345,7 @@ void UpdateParts(f32 time) {
               AddFiniteShotPART(part->impact_part, &part->impact_position, 1);
             }
             if (part->impact_fn != NULL) {
-              part->impact_fn(part);
+              part->impact_fn((PART_s *)part);
             }
           }
           if (g_unk0095e160 != 0) {
@@ -2418,7 +2363,7 @@ void UpdateParts(f32 time) {
       previous_position.z = part->position.z;
       if (movement_time > 0.0f) {
         if (part->move_fn != NULL) {
-          part->move_fn(part, movement_time);
+          part->move_fn((PART_s *)part, movement_time);
         } else {
           part->position.x += part->velocity.x * movement_time;
           part->position.y += part->velocity.y * movement_time;
@@ -2461,7 +2406,7 @@ void UpdateParts(f32 time) {
               g_unk0095e154) {
             part->active |= 2;
             if (part->stop_fn != NULL) {
-              part->stop_fn(part);
+              part->stop_fn((PART_s *)part);
             }
             if ((part->flags & 1) != 0 || (part->active & 0x10) != 0 ||
                 (part->active & PART_STATE_BELOW_CUTOFF) != 0) {
@@ -2542,11 +2487,11 @@ void UpdateParts(f32 time) {
     }
     if ((part->active & PART_IN_USE) != 0) {
       if ((part->flags & 2) != 0 && part->collision_fn != NULL) {
-        part->collision_fn(part);
+        part->collision_fn((PART_s *)part);
       }
       if ((part->active & PART_IN_USE) != 0) {
         if (part->update_fn != NULL) {
-          part->update_fn(part);
+          part->update_fn((PART_s *)part);
         }
         if (part->time_remaining > 0.0f) {
           part->time_remaining -= time;
@@ -2600,7 +2545,7 @@ void UpdateParts(f32 time) {
       }
     }
     if (part->callback_1b0 != NULL) {
-      part->callback_1b0(part);
+      part->callback_1b0((PART_s *)part);
     }
     part->first_frame = 0;
     if ((part->active & PART_IN_USE) == 0) {
@@ -2623,7 +2568,7 @@ void DrawParts(i32 keep_offscreen) {
         (part->flags & PART_FLAG_DISABLE_DRAW) != 0) {
       continue;
     }
-    if (part->draw_fn != NULL && part->draw_fn(part) == 0) {
+    if (part->draw_fn != NULL && part->draw_fn((PART_s *)part) == 0) {
       continue;
     }
     if ((part->active & PART_STATE_LIT) != 0) {

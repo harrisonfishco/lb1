@@ -92,8 +92,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" u16 EdFileReadUnsignedShort(void);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
-extern f32 g_unk00851344;
-
 static inline f32 TeleMin(f32 a, f32 b) {
   if (a <= b) {
     return a;
@@ -104,7 +102,7 @@ static inline f32 TeleMin(f32 a, f32 b) {
 // FUNCTION: LEGOBATMAN 0x0066c2c0
 TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
                                nuvec_s *out_pos) {
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   TELEPORT *found = NULL;
   TELEPORT *t = *(TELEPORT **)(world + 0x4790);
   i32 i;
@@ -470,9 +468,6 @@ static void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b) {
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
-// GLOBAL: LEGOBATMAN 0x00851400
-extern const f32 g_unk00851400;
-
 // FUNCTION: LEGOBATMAN 0x0066cec0
 static void FUN_0066cec0(char *o, i32 to, i32 from) {
   if ((*(i32 ***)(o + 0x50))[3][*(i16 *)(o + 0x9d0)] != 0) {
@@ -488,7 +483,7 @@ static void FUN_0066cec0(char *o, i32 to, i32 from) {
     }
   }
   if (*(u8 *)(*(char **)(o + 0x9bc) + 0xae) & 4)
-    *(f32 *)(o + 0x998) = g_unk00851400;
+    *(f32 *)(o + 0x998) = 3.0f;
   else
     *(f32 *)(o + 0x998) = 1.0f;
 }

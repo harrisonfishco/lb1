@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "bolt_unk.h"
 #include "gameapi_types.h"
 #include <stdio.h>
 
@@ -276,22 +277,9 @@ struct APIDEBRISSYS_s;
 struct BoltTypeKw_s;
 struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 struct BoltObj_s;
 struct BOLT_s;
-struct bolt_s { // size 0x138
-  BoltTypeKw_s *type;
-  BoltObj_s *owner;
-  u32 pad008[(0x88 - 8) / 4];
-  nuvec_s position; // 0x88
-  u32 pad094[(0xf0 - 0x94) / 4];
-  unsigned __int64 flags; // 0xf0
-  u32 pad0f8[2];
-  u16 pad100;
-  u8 active;  // 0x102
-  u8 type_id; // 0x103
-  u32 pad104[(0x138 - 0x104) / 4];
-};
 typedef struct bolt_s BOLT;
 struct BoltPart_s;
 
@@ -362,7 +350,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
       position.x = rim_x;
       position.y = vertical_offset + centre_y;
       position.z = rim_z;
-      AddGameDebrisRot(*(APIDEBRISSYS_s **)((u8 *)g_unk00960894 + 0x138),
+      AddGameDebrisRot(*(APIDEBRISSYS_s **)((u8 *)WORLD + 0x138),
                        (i16)explosion->field_0x2e, &position, count, 0, 0);
       angle += 0x3333;
     }
@@ -536,7 +524,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
   points[1] = explosion->position;
   bolt.position = explosion->position;
   bolt.type_id = 1;
-  bolt.type = BoltType_FindByID(1, (BTWorld_s *)g_unk00960894);
+  bolt.type = BoltType_FindByID(1, (BTWorld_s *)WORLD);
   if (Bolt_HitParts(&bolt, points, &minimum, &maximum, radius, 0) != 0) {
     FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
   }
@@ -636,7 +624,6 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
 extern nuvec_s g_unk009c59e4;
 extern f32 g_unk009622fc;
 extern f32 brickimpactwait;
-extern f32 g_unk008514cc;
 void KillPart(PART_s *part, i32 reason);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 i32 FUN_0073c990(f32 v);
@@ -661,7 +648,7 @@ void PartImpact_Brick(PART_s *part) {
       GameAudio_PlaySfxAndSetVolume(
           0x50, (nuvec_s *)((char *)part + 0x30),
           NuSinApprox(0x4000 - (i32)((1.0f - m) * -16384.0)));
-      brickimpactwait = g_unk008514cc;
+      brickimpactwait = 0.1f;
     }
   }
 }
@@ -771,7 +758,7 @@ extern nuvec_s g_unk0095fd20;
 // GLOBAL: LEGOBATMAN 0x009623a0
 static i32 g_unk009623a0 = 30;
 extern i16 temp_zrot;
-extern i16 temp_xrot;
+extern u16 temp_xrot;
 extern f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
@@ -833,8 +820,8 @@ Part8380 *FUN_005f80c0(TargeterView *object, nuvec_s *position,
   nuvec_s delta;
   nuvec_s minimum;
   nuvec_s maximum;
-  BoltTypeTargetView *bolt = (BoltTypeTargetView *)BoltType_FindByID(
-      bolt_id, (BTWorld_s *)g_unk00960894);
+  BoltTypeTargetView *bolt =
+      (BoltTypeTargetView *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   Part8380 *part = Part;
   Part8380 *best = 0;
   f32 nearest_distance = range_squared;

@@ -118,17 +118,14 @@ struct Unk0048acaBoltSys {
 
 // GLOBAL: LEGOBATMAN 0x00962094
 extern Unk0048acaBoltSys *BoltSys;
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
-// GLOBAL: LEGOBATMAN 0x00851108
-extern const f32 g_unk00851108;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 g_unk00aca574;
 
 i32 ObjHitObj_Flags(GameObject_s *object);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void Bolt_End(BOLT_s *bolt, i32 run_callback);
-void Bolt_PlayHitSfx(BOLT_s *bolt);
+struct bolt_s;
+void Bolt_End(bolt_s *bolt, i32 run_callback);
+void Bolt_PlayHitSfx(bolt_s *bolt);
 
 typedef void *(*UnkGizmoBestBoltTargetFn)(GIZMOSET *set, f32 *distance,
                                           nuvec_s *target_position,
@@ -154,7 +151,7 @@ i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *system, WORLDINFO_s *world,
   void *best = NULL;
   void *previous = NULL;
   void *target;
-  f32 best_distance = g_unk00851344;
+  f32 best_distance = 1e9f;
   f32 distance;
   nuvec_s best_position;
   nuvec_s best_velocity;
@@ -232,10 +229,10 @@ i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
               maximum, bolt, 1, hit_flags) != 0) {
         BoltSys->debris(bolt, points, -1, NULL, 0);
         if (bolt->owner != NULL) {
-          NewRumble(**(nupad_s ***)(bolt->owner + 0x112c), g_unk00851108, 0);
+          NewRumble(**(nupad_s ***)(bolt->owner + 0x112c), 0.6f, 0);
         }
-        Bolt_End((BOLT_s *)bolt, 1);
-        Bolt_PlayHitSfx((BOLT_s *)bolt);
+        Bolt_End((bolt_s *)bolt, 1);
+        Bolt_PlayHitSfx((bolt_s *)bolt);
         return 1;
       }
     }

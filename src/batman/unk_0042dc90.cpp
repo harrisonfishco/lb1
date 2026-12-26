@@ -632,7 +632,6 @@ struct Unk42de40 {
 extern f32 FRAMETIME;
 extern Unk42de40 *Player[8];
 extern Unk42de40 *g_unk00ab3964;
-extern const f32 g_unk00852304;
 
 struct Unk42ddb0Fl {
   u32 f0;
@@ -699,7 +698,7 @@ void DropInOutCode(Unk42de40 *o) {
       }
       o->type = 0xff;
       if (!(o->fl->flags & 0x2000)) {
-        o->f6c = g_unk00852304;
+        o->f6c = -0.1f;
         o->f24d = 0;
       }
     }

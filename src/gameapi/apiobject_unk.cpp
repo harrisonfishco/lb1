@@ -675,8 +675,6 @@ struct APIOBJECT_s;
 extern i32 g_unk0095ea60;
 // GLOBAL: LEGOBATMAN 0x00a9473c
 extern f32 (*g_unk00a9473c)(f32, f32, f32);
-// GLOBAL: LEGOBATMAN 0x00851084
-extern const f32 g_unk00851084;
 
 // FUNCTION: LEGOBATMAN 0x00597080
 i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
@@ -724,18 +722,14 @@ i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
     push.x = NuSinApprox(angle) * 1.5;
     push.z = NuSinApprox(angle + 0x4000) * 1.5;
     if (!second->dont_push) {
-      second->velocity.x =
-          g_unk00a9473c(second->velocity.x, push.x, g_unk00851084);
-      second->velocity.z =
-          g_unk00a9473c(second->velocity.z, push.z, g_unk00851084);
+      second->velocity.x = g_unk00a9473c(second->velocity.x, push.x, 10.0f);
+      second->velocity.z = g_unk00a9473c(second->velocity.z, push.z, 10.0f);
       ((Unk596f10Obj *)second)->f200 = second->velocity.x;
       ((Unk596f10Obj *)second)->f208 = second->velocity.z;
     }
     if (!first->dont_push) {
-      first->velocity.x =
-          g_unk00a9473c(first->velocity.x, -push.x, g_unk00851084);
-      first->velocity.z =
-          g_unk00a9473c(first->velocity.z, -push.z, g_unk00851084);
+      first->velocity.x = g_unk00a9473c(first->velocity.x, -push.x, 10.0f);
+      first->velocity.z = g_unk00a9473c(first->velocity.z, -push.z, 10.0f);
       ((Unk596f10Obj *)first)->f200 = first->velocity.x;
       ((Unk596f10Obj *)first)->f208 = first->velocity.z;
     }

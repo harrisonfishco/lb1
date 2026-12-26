@@ -551,9 +551,8 @@ void GizSpinner_Draw(void *world_ptr, void *unused, f32 dt) {
         spinner->baa_2)
       continue;
     f32 ground_height = spinner->fa0;
-    if (!MatrixReflectionVU0_AXISY(mtx, ground_height,
-                                   g_unk00960894->current_level->reflect_y,
-                                   &reflection))
+    if (!MatrixReflectionVU0_AXISY(
+            mtx, ground_height, WORLD->current_level->reflect_y, &reflection))
       continue;
     NuRndrStartReflectionRender(0);
     NuSpecialDrawAt(&spinner->special, &reflection);
@@ -665,9 +664,9 @@ void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
   position.y = ((SPINNER *)object->techno)->position.y +
                (qrand() * (1.0f / 65535.0f) * 0.25f + 0.15f);
   position.z = ((SPINNER *)object->techno)->position.z;
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, GizSpinnerGDeb_Fail[1],
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, GizSpinnerGDeb_Fail[1],
                 &position);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, GizSpinnerGDeb_Fail[2],
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, GizSpinnerGDeb_Fail[2],
                 &position);
   GameAudio_PlaySfx(0x4c, &((SPINNER *)object->techno)->position, 0, 0);
 }
@@ -890,7 +889,6 @@ struct SpinnerAnimObj5b4870 {
 
 i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
-extern f32 g_unk008510d4;
 
 // FUNCTION: LEGOBATMAN 0x005b4870
 i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
@@ -954,7 +952,7 @@ i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
     p->s7e = p->s7c - step;
   }
   GameAnimSet_Play(p->set, speed, 1);
-  p->f90 = g_unk008510d4;
+  p->f90 = 0.25f;
   p->s80 = p->s7c;
   return 3;
 }
@@ -1161,11 +1159,11 @@ static void SpinnerSetVisibilityUnk005b4e40(SPINNER *spinner, i32 visible) {
       spinner->antinode =
           spinner->uflagsaa & 0x100
               ? (SpinnerAntiNode *)GameAntinode_RegisterAntiNode(
-                    g_unk00960894->game_antinode_sys, &spinner->position,
-                    0.165f, 1.0f, 1.0f, spinner->s7c, 0, 0.0f)
+                    WORLD->game_antinode_sys, &spinner->position, 0.165f, 1.0f,
+                    1.0f, spinner->s7c, 0, 0.0f)
               : (SpinnerAntiNode *)GameAntinode_RegisterAntiNode(
-                    g_unk00960894->game_antinode_sys, &spinner->position, 0.66f,
-                    1.0f, 1.0f, spinner->s7c, 0, 0.0f);
+                    WORLD->game_antinode_sys, &spinner->position, 0.66f, 1.0f,
+                    1.0f, spinner->s7c, 0, 0.0f);
       spinner->antinode->flags37 |= 8;
     }
   } else {
@@ -1179,7 +1177,7 @@ static void SpinnerSetVisibilityUnk005b4e40(SPINNER *spinner, i32 visible) {
       }
     }
     if (spinner->antinode != NULL) {
-      GameAntinode_UnregisterAntiNode(g_unk00960894->game_antinode_sys,
+      GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys,
                                       spinner->antinode);
       spinner->antinode = NULL;
     }
@@ -1259,9 +1257,11 @@ struct BOLT_s {
 };
 
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *incoming, nuvec_s *normal,
+struct bolt_s;
+struct nuvec_s;
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *flags);
-void Bolt_PlayHitSfx(BOLT_s *bolt);
+void Bolt_PlayHitSfx(bolt_s *bolt);
 
 // FUNCTION: LEGOBATMAN 0x005b5230
 static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
@@ -1271,10 +1271,11 @@ static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
   i32 state = FUN_005b4870((SpinnerAnimObj5b4870 *)spinner, bolt->b106);
   if ((state == 2 || state == 1) && hit_flags != NULL) {
     GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
-    Bolt_AddDeflectedBolt(bolt, &bolt->velocity, &bolt->normal, hit_flags);
+    Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->velocity, &bolt->normal,
+                          hit_flags);
   }
   NewRumble(owner->p112c->pad0, 0.5f, 0);
-  Bolt_PlayHitSfx(bolt);
+  Bolt_PlayHitSfx((bolt_s *)bolt);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b52c0
@@ -1319,8 +1320,7 @@ i32 *FUN_005b53b0(void *unused_set, f32 *unused_point, nuvec_s *result_position,
                   i32 directional, i32 unused_a, i32 bolt_id) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   GIZMO *result = NULL;
-  BoltTypeKw_s *bolt_type =
-      BoltType_FindByID(bolt_id, (BTWorld_s *)g_unk00960894);
+  BoltTypeKw_s *bolt_type = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   nuvec_s target_position = v000;
   nuvec_s aim = *direction;
   if (world->spinners == NULL || bolt_type == NULL) {
@@ -1777,12 +1777,12 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
         position = spinner->position;
         position.y = (f32)(position.y + (f64)0.3f);
         if (GizSpinnerGDeb_Fail[0] != -1)
-          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)g_unk00960894->p138)
+          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->p138)
                                           ->entries[GizSpinnerGDeb_Fail[0]]
                                           .effect,
                                       &position, 2, 0, 0);
         if (GizSpinnerGDeb_Fail[2] != -1)
-          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)g_unk00960894->p138)
+          AddVariableShotDebrisEffect(((SpinnerDebrisSys *)WORLD->p138)
                                           ->entries[GizSpinnerGDeb_Fail[2]]
                                           .effect,
                                       &position, 2, 0, 0);

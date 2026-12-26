@@ -46,7 +46,6 @@ struct Unk004f2bc0Slot {
   char pad[0x30 - 0x16];
 };
 extern Unk004f2bc0Slot g_unk009cce68[2];
-extern f32 g_unk00851120;
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 extern nuvec_s g_unk0095fd38;
@@ -59,7 +58,6 @@ f32 NuFmax(f32 a, f32 b);
 
 // Arc sine in radians (same polynomial as NuASin in nuinline_unk.h, without the
 // final angle scale).
-extern const f64 g_unk00850f88;
 f32 FUN_004f29c0(f32 value);
 static f32 FUN_004f2b60(f32 value);
 
@@ -166,29 +164,17 @@ struct Unk004f3110Obj {
   char raw[0x1648];
 };
 #define OBJ(n) (((Unk004f3110Obj *)g_unk00ab364c)[n])
-// GLOBAL: LEGOBATMAN 0x00851ae8
-extern const f64 g_unk00851ae8;
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 
 // FUNCTION: LEGOBATMAN 0x004f2b60
 __declspec(noinline) static f32 FUN_004f2b60(f32 value) {
-  f32 r = (f32)(g_unk00850f88 - FUN_004f29c0(value));
+  f32 r = (f32)((f64)1.5707964f - FUN_004f29c0(value));
   return r;
 }
 
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern char *g_unk0095f624;
-// GLOBAL: LEGOBATMAN 0x00851088
-extern const f64 g_unk00851088;
-// GLOBAL: LEGOBATMAN 0x008510a8
-extern const f64 g_unk008510a8;
-// GLOBAL: LEGOBATMAN 0x00850f88
-extern const f64 g_unk00850f88;
-// GLOBAL: LEGOBATMAN 0x0085d3b8
-extern const f64 g_unk0085d3b8;
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 f32 NuRandFloat(void);
@@ -235,12 +221,12 @@ static void FUN_004f2da0(char *target) {
     g_unk009cce50[k].f20 = 0.0f;
     g_unk009cce50[k].target = target;
     Unk004f2da0Obj *o = (Unk004f2da0Obj *)g_unk009cce50[k].obj;
-    g_unk009cce50[k].f28 = g_unk00851120;
+    g_unk009cce50[k].f28 = 2.0f;
     g_unk009cce50[k].state = 1;
     g_unk009cce50[k].index = 0;
-    g_unk009cce50[k].best_dist = g_unk00851344;
+    g_unk009cce50[k].best_dist = 1e9f;
     g_unk009cce50[k].pos = *(nuvec_s *)(g_unk0095f624 + 0x11c);
-    g_unk009cce50[k].pos.y += g_unk008510a8;
+    g_unk009cce50[k].pos.y += (f64)0.1f;
     g_unk009cce50[k].pos.x += NuRandFloat() * 2.0f - 1.0f;
     o->v28 = g_unk009cce50[k].pos;
     o->f70 = 0.1f;
@@ -252,10 +238,10 @@ static void FUN_004f2da0(char *target) {
       r.y = NuRandFloat() * 2.0f - 1.0f;
       r.z = NuRandFloat() * 2.0f - 1.0f;
       f32 dot = NuVecDot(&r, &v001);
-      f32 ang = g_unk00850f88 - FUN_004f29c0(dot);
+      f32 ang = (f64)1.5707964f - FUN_004f29c0(dot);
       o->parts[j].angle = ang;
       if (r.x < 0.0f) {
-        o->parts[j].angle = g_unk0085d3b8 - o->parts[j].angle;
+        o->parts[j].angle = (f64)6.2831855f - o->parts[j].angle;
       }
       o->parts[j].dir = r;
       o->parts[j].f1c = o->f6c;
@@ -334,7 +320,7 @@ i32 FUN_004f3110(u32 index) {
     return 0;
   }
 finish:
-  if (g_unk009cce50[index].best_dist == g_unk00851ae8) {
+  if (g_unk009cce50[index].best_dist == 1e9) {
     g_unk009cce50[index].hit = *(nuvec_s *)(g_unk009cce50[index].target + 0x5c);
   }
   FUN_004f3070(index);
@@ -368,15 +354,15 @@ static void FUN_004f3370(u32 index) {
       S.state = 3;
       S.f20 = 0.0f;
       SOBJ->v1c = *(nuvec_s *)(g_unk0095f624 + 0x11c);
-      SOBJ->v1c.y = (f32)(SOBJ->v1c.y + g_unk00851088);
+      SOBJ->v1c.y = (f32)(SOBJ->v1c.y + 1.0);
       Unk004f3070Obj *p = SOBJ;
-      p->v1c.x = NuRandFloat() * 2.0f - g_unk00851088 + p->v1c.x;
+      p->v1c.x = NuRandFloat() * 2.0f - 1.0 + p->v1c.x;
       return;
     }
     S.f28 -= FRAMETIME;
     char *found = 0;
     i32 i = 0;
-    f32 best = g_unk00851344;
+    f32 best = 1e9f;
     if (g_unk00ab3648 > 0) {
       do {
         char *o = (char *)&OBJ(i);
@@ -418,7 +404,7 @@ static void FUN_004f3370(u32 index) {
       goto seek;
     }
   none:
-    if (best == g_unk00851ae8) {
+    if (best == 1e9) {
       SOBJ->v1c = *(nuvec_s *)(S.target + 0x5c);
       Unk004f3070Obj *p = SOBJ;
       p->v1c.y = p->f90 + p->v1c.y;
@@ -428,7 +414,7 @@ static void FUN_004f3370(u32 index) {
   if (S.state == 3) {
     if (*(u8 *)(S.target + 0x9db) == 0x54) {
       S.state = 2;
-      S.f28 = g_unk00851120;
+      S.f28 = 2.0f;
       return;
     }
     if (t > 2.0f) {

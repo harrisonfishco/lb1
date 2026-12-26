@@ -327,7 +327,8 @@ i32 qrand(void);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);
-void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
+struct GIZOBSTACLE_s;
+void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
@@ -427,7 +428,7 @@ void UpdateCables(void) {
            !cable->target2) ||
           (cable->can_detach && cable->source->pad &&
            (cable->source->pad->pressed & g_unk0095f730)) ||
-          (g_unk00960894->current_level == g_unk009ca8c0 &&
+          (WORLD->current_level == g_unk009ca8c0 &&
            cable->source->id == g_unk009364fc)) {
         release = 1;
       } else {
@@ -657,7 +658,7 @@ void UpdateCables(void) {
         ReleaseCable((CABLE_s *)cable, snapped);
       }
       if (topple && cable->target2) {
-        GizObstacle_PlayForwards((GIZOBSTACLE *)cable->target2);
+        GizObstacle_PlayForwards((GIZOBSTACLE_s *)cable->target2);
         ReleaseCable((CABLE_s *)cable, snapped);
       }
     }
@@ -729,7 +730,8 @@ i32 g_unk009c57e4;
 // GLOBAL: LEGOBATMAN 0x00aca5b0
 extern void *g_unk00aca5b0;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
-extern void *g_unk00ab05a8;
+struct USEFULMTL_s;
+extern USEFULMTL_s *SolidMtl3D;
 f32 NuFmin(f32 a, f32 b);
 i32 NuRndrLine3d(CableDrawVtx *vertices, void *material, void *unused);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
@@ -794,7 +796,7 @@ void FUN_00417720(void) {
           FUN_005ffa50(&vertices[0].pos, &vertices[1].pos, 1.0f, g_unk00aca5b0,
                        fraction, fraction, 10.0f, 5.0f);
         } else {
-          NuRndrLine3d(vertices, g_unk00ab05a8, 0);
+          NuRndrLine3d(vertices, SolidMtl3D, 0);
         }
         if (laser_along < laser_length) {
           length = NuVecDist(&vertices[1].pos, &vertices[0].pos, &delta);
@@ -880,7 +882,7 @@ void FUN_00417720(void) {
             FUN_005ffa50(&vertices[0].pos, &vertices[1].pos, 1.0f,
                          g_unk00aca5b0, sag, sag, 10.0f, 5.0f);
           } else {
-            NuRndrLine3d(vertices, g_unk00ab05a8, 0);
+            NuRndrLine3d(vertices, SolidMtl3D, 0);
           }
           if (laser_along < laser_length) {
             length = NuVecDist(&vertices[1].pos, &vertices[0].pos, &delta);
@@ -903,8 +905,8 @@ void FUN_00417720(void) {
         distance_along += cable->seglen[segment];
       }
       AddVariableShotDebrisEffectTimed1(
-          ((CableDebrisC *)g_unk00960894->p138)->a->effect, &laser_end, 100,
-          FRAMETIME, 0, 0, 0);
+          ((CableDebrisC *)WORLD->p138)->a->effect, &laser_end, 100, FRAMETIME,
+          0, 0, 0);
     }
   }
 }
@@ -966,7 +968,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
       }
     } else if (g_unk00936e34 != 0) {
       i32 special = 0;
-      if (((CableTargetWorld *)g_unk00960894)->level2 == g_unk009ca8d8) {
+      if (((CableTargetWorld *)WORLD)->level2 == g_unk009ca8d8) {
         special = 1;
       }
       if (context == 0x41 || context == 0x3d ||
@@ -984,7 +986,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
       continue;
     }
     if (candidate->id == g_unk009364c4 &&
-        ((CableTargetWorld *)g_unk00960894)->level != g_unk009ca864) {
+        ((CableTargetWorld *)WORLD)->level != g_unk009ca864) {
       continue;
     }
     if (candidate->pos.x < minimum.x || candidate->pos.x > maximum.x ||

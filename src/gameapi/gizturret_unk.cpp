@@ -186,7 +186,7 @@ static void GizTurret_ClearUnk0065fac0(GIZTURRET_s *turret) {
   turret->b130 = 1;
   turret->s124 = -1;
   turret->b12d = -1;
-  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 1))
+  if (WORLD->area != NULL && (WORLD->area->flags & 1))
     turret->f120 = 12.0f;
   else
     turret->f120 = 1.75f;
@@ -403,7 +403,6 @@ void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target,
                               nuvec_s *intercept);
 static f32 NuSinApprox(i32 angle);
 
-extern f32 g_unk00851344;
 extern i32 HIGHGAMEOBJECT;
 extern char *g_unk00ab364c;
 
@@ -556,7 +555,7 @@ void GizTurrets_ResetAll(TurretResetWorld *world, GIZTURRETSYS_s *system,
 
 // FUNCTION: LEGOBATMAN 0x00660580
 char *GizTurret_FindTargetObject(void *unused, char *turret) {
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   nuvec_s v;
   nuvec_s d;
   char *result = 0;
@@ -1013,8 +1012,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
             if (turret->sfx126 != -1) {
               nuvec_s *position = (nuvec_s *)&reference->m30;
               if (player != NULL) {
-                bool nearby = g_unk00960894->area != NULL &&
-                              (g_unk00960894->area->flags & 1);
+                bool nearby = WORLD->area != NULL && (WORLD->area->flags & 1);
                 if (!nearby) {
                   f32 delta_x = position->x - player->collision_position.x;
                   f32 delta_y = position->y - player->collision_position.y;
@@ -1185,8 +1183,6 @@ void Unk_InlineUser_006616b0(GIZTURRET_s *turret, nuvec_s *position) {
   GizTurretPointWithinBounds(turret, position);
 }
 
-extern f32 g_unk00851344;
-
 struct TurretApiObject {
   TurretCandidate *owner;
 };
@@ -1203,7 +1199,7 @@ struct TurretOpponentView {
 void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
                                   TurretApiObject **goodies, i32 baddy_count,
                                   TurretApiObject **baddies) {
-  f32 selected_distance = g_unk00851344;
+  f32 selected_distance = 1e9f;
   TurretCandidate *selected = NULL;
   GIZTURRET_s *turret;
   TurretApiObject **candidates;
@@ -1279,7 +1275,7 @@ GIZTURRET_s *GizTurret_FindNearest(GIZTURRETSYS_s *system, nuvec_s *position,
                                    GameObject_s *, f32 *distance, i32) {
   if (system != NULL) {
     GIZTURRET_s *nearest = NULL;
-    f32 nearest_distance = g_unk00851344;
+    f32 nearest_distance = 1e9f;
     GIZTURRET_s *turret = system->turrets;
     for (i32 i = 0; i < system->count; ++i, ++turret) {
       if (!turret->visible)
@@ -1798,8 +1794,8 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
                                     nuvec_s *direction, f32 radius,
                                     f32 range_squared, i32 directional,
                                     i32 planar, i32 bolt_id) {
-  TurretTargetBoltType *type = (TurretTargetBoltType *)BoltType_FindByID(
-      bolt_id, (BTWorld_s *)g_unk00960894);
+  TurretTargetBoltType *type =
+      (TurretTargetBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
   nuvec_s *previous_position = 0;
   nuvec_s *best_position = 0;
   GIZMO *gizmo;
@@ -1994,8 +1990,8 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
     } else {
       damage = 1;
       if (bolt != 0) {
-        damage = ((BoltHitBoltType *)BoltType_FindByID(
-                      bolt->type_id, (BTWorld_s *)g_unk00960894))
+        damage = ((BoltHitBoltType *)BoltType_FindByID(bolt->type_id,
+                                                       (BTWorld_s *)WORLD))
                      ->damage;
         if (Cheats_CheckFlags(2) && (bolt->flags & 3)) {
           damage *= 2;

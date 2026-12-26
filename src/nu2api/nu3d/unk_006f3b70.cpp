@@ -1718,8 +1718,6 @@ i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
 
 #include "../numath/nutrig_unk.h"
 i32 FUN_0073c990(f32 v);
-// GLOBAL: LEGOBATMAN 0x00851018
-extern f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x029d1278
 extern f32 g_unk029d1278;
 // GLOBAL: LEGOBATMAN 0x00b0bab0
@@ -1802,7 +1800,7 @@ u8 *Unk_006f2c20(void) { return g_unk009a6f90; }
 
 // FUNCTION: LEGOBATMAN 0x006f2c30
 void NuMtxSetPerspectiveUnk(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
-  fov = (f32)((f64)fov * g_unk00851018);
+  fov = (f32)((f64)fov * 0.5);
   i32 angle = (i32)((f64)fov * 10430.3779296875);
   fov = NuSinApprox(angle + 0x4000);
   fov = fov / NuSinApprox(angle);

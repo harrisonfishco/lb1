@@ -122,7 +122,6 @@ extern f32 g_unk0096397c;
 
 extern void *g_unk00acb71c;
 extern f32 g_unk00963988;
-extern double g_unk00851460;
 
 struct Unk_00618750_s {
   u8 unk_00[0x34];
@@ -139,11 +138,11 @@ f32 CS_fade_factor(f32 a) {
     return 0.0f;
   }
   if (g_unk00851124 > a) {
-    return *(f32 *)((char *)g_unk00acb71c + 0x1a0) / g_unk00851460;
+    return *(f32 *)((char *)g_unk00acb71c + 0x1a0) / (f64)0.3f;
   }
-  f32 t = (f32)(g_unk00963988 - g_unk00851460);
+  f32 t = (f32)(g_unk00963988 - (f64)0.3f);
   if (t < a) {
-    return (f32)(1.0 - (a - t) / g_unk00851460);
+    return (f32)(1.0 - (a - t) / (f64)0.3f);
   }
   return 1.0f;
 }
@@ -159,8 +158,6 @@ extern f32 g_unk0096398c;
 extern f32 g_unk00963990;
 extern u32 g_unk00963994;
 extern f32 g_unk00963998;
-extern const f32 g_unk008510a4;
-extern const f32 g_unk00858ae4;
 
 // FUNCTION: LEGOBATMAN 0x006187e0
 void CS_DrawSubtitle(void) {
@@ -168,9 +165,8 @@ void CS_DrawSubtitle(void) {
   if (g_unk00acb71c != 0 && *(f32 *)((char *)g_unk00acb71c + 0x1a0) > 0.0f &&
       g_unk00acb7f0 != 0) {
     FUN_00434090(buf);
-    SmartTextEx(buf, g_unk0096398c, g_unk00963990, 1.0f, g_unk008510a4,
-                g_unk008510a4, g_unk008510a4, g_unk00963994, 255, 255, 255,
-                g_unk00858ae4, 1, 0, 0,
+    SmartTextEx(buf, g_unk0096398c, g_unk00963990, 1.0f, 0.5f, 0.5f, 0.5f,
+                g_unk00963994, 255, 255, 255, 1.7f, 1, 0, 0,
                 (i32)(g_unk00963998 * 128.0 *
                       CS_fade_factor(*(f32 *)((char *)g_unk00acb71c + 0x1a0))));
   }
@@ -2218,7 +2214,7 @@ extern f32 g_unk00ad0c08;
 extern CutDrawGameData *g_unk00acb82c;
 extern i32 g_shadowMethod;
 extern "C" NUVEC ShadNorm;
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 extern i32 dco_id;
 extern f32 dco_reflectcoord;
 extern void *dco_gcdata;
@@ -2706,7 +2702,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       NUMTX reflection_matrix;
       reflection_height = ground_height;
       if (MatrixReflection(&world_matrix, 2, ground_height,
-                           *(f32 *)(*(char **)(WORLD + 0x12c) + 0xd0),
+                           *(f32 *)(*(char **)(((char *)WORLD) + 0x12c) + 0xd0),
                            &reflection_matrix) != 0) {
         NuRndrStartReflectionRender(0);
         NuHGobjRndrMtxDwa(hierarchy, &reflection_matrix, render_count,
@@ -2714,9 +2710,10 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
                           character->flags & 8);
         if (attachment_matrix != NULL) {
           NUMTX attachment_reflection;
-          if (MatrixReflection(attachment_matrix, 2, ground_height,
-                               *(f32 *)(*(char **)(WORLD + 0x12c) + 0xd0),
-                               &attachment_reflection) != 0) {
+          if (MatrixReflection(
+                  attachment_matrix, 2, ground_height,
+                  *(f32 *)(*(char **)(((char *)WORLD) + 0x12c) + 0xd0),
+                  &attachment_reflection) != 0) {
             CharScene_Draw(world, character_id, NULL, &attachment_reflection);
           }
         }
@@ -3165,7 +3162,7 @@ struct Unk61d8d0Table {
   u8 padA;
 };
 extern Unk61d8d0Table *g_unk00acb804;
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 extern LEVELDATA *g_unk00aca89c;
 extern i32 g_unk009686d4;
 extern i32 g_unk00ab0884;
@@ -3250,7 +3247,7 @@ i32 FUN_0061d8d0(i32 index) {
   Unk61d8d0Table *t = g_unk00acb804;
   if (t != NULL && index >= 0 && index < t->count) {
     if (((Unk61d8d0Ent *)t->entries)[index].b46 != -1) {
-      g_unk00aca89c = *(LEVELDATA **)(WORLD + 0x12c);
+      g_unk00aca89c = *(LEVELDATA **)(((char *)WORLD) + 0x12c);
       t = g_unk00acb804;
       g_unk009686d4 = ((Unk61d8d0Ent *)t->entries)[index].b46;
     } else {
@@ -3951,7 +3948,7 @@ found:
     return;
   }
   if (g_unk00aca89c == NULL ||
-      *(LEVELDATA **)(WORLD + 0x12c) == g_unk00aca89c ||
+      *(LEVELDATA **)(((char *)WORLD) + 0x12c) == g_unk00aca89c ||
       (g_unk00aca89c->flags & 0x1000000) == 0) {
     FADETYPE type;
     type.type = g_unk009441a0();

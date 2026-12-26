@@ -33,8 +33,9 @@ struct Obj00501bd0 {
 };
 extern u16 dat_009363e4;
 extern u16 dat_00936498;
-extern Top00501bd0 *dat_009ca128;
-extern Top00501bd0 *dat_009ca12c;
+struct GIZOBSTACLE_s;
+extern GIZOBSTACLE_s *g_fa0;
+extern GIZOBSTACLE_s *g_fa1;
 
 struct Unk00501a40Obj {
   char pad[0xd8];
@@ -55,8 +56,9 @@ extern GameObject_s *g_unk009c9fd0[];
 struct GIZMOSYS_s;
 struct GIZMO_s;
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
-                      i32 c);
+struct GIZMOBLOWUP_s;
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 a,
+                      GameObject_s *b, i32 c);
 void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp);
@@ -109,7 +111,8 @@ void Unk00501a40(Unk00501a40Obj *obj, i32 unused) {
     if (g_unk009ca180[i] != 0 && g_unk009ca180[i]->first == v) {
       GizmoActivate((GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
                     (GIZMO_s *)g_unk009ca180[i], 1, 1);
-      GizmoBlowupBlowup(g_unk009ca180[i]->first, 1, -1, 1, 0, 1);
+      GizmoBlowupBlowup((GIZMOBLOWUP_s *)g_unk009ca180[i]->first, 1, -1, 1, 0,
+                        1);
       if (g_unk009c9fd0[i] != 0) {
         FUN_0043de90((GameObject_s *)g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0,
                      0.0f);
@@ -143,19 +146,19 @@ struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
 
 // FUNCTION: LEGOBATMAN 0x00501b80
 void Cathedral_C_Reset(WORLDINFO_s *world) {
-  dat_009ca128 = (Top00501bd0 *)GizObstacle_FindByName(world->giz_obstacle_sys,
-                                                       "BELL_L_RING");
-  dat_009ca12c = (Top00501bd0 *)GizObstacle_FindByName(world->giz_obstacle_sys,
-                                                       "BELL_R_RING");
+  g_fa0 = (GIZOBSTACLE_s *)GizObstacle_FindByName(world->giz_obstacle_sys,
+                                                  "BELL_L_RING");
+  g_fa1 = (GIZOBSTACLE_s *)GizObstacle_FindByName(world->giz_obstacle_sys,
+                                                  "BELL_R_RING");
 }
 
 // FUNCTION: LEGOBATMAN 0x00501bd0
 void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
   Top00501bd0 *t;
   if (obj->key == dat_009363e4) {
-    t = dat_009ca128;
+    t = ((Top00501bd0 *)g_fa0);
   } else if (obj->key == dat_00936498) {
-    t = dat_009ca12c;
+    t = ((Top00501bd0 *)g_fa1);
   } else {
     return;
   }

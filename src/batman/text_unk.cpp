@@ -1317,7 +1317,6 @@ f32 g_unk00a9607c;
 extern i32 g_unk00ab093c;
 extern i32 g_unk00a97d30;
 extern TIMER PauseTimer;
-extern f32 g_unk00a96020;
 extern u8 LevelTimer[];
 extern TIMER JoinInTimer;
 extern i32 g_unk00acb714;
@@ -1336,7 +1335,6 @@ extern f32 DoubleScoreTime;
 extern f32 g_unk00a95ff0;
 extern f32 g_unk00a95ff8;
 extern i32 menu_flash;
-extern f32 g_unk00a96028;
 extern f32 g_unk00a96078;
 extern f32 MainRenderTargetTime;
 extern f32 MainRenderTime;
@@ -1381,7 +1379,7 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
   } else {
     if (game_time != 0)
       *game_time += FRAMETIME;
-    UpdateTimer((TIMER *)&g_unk00a96020);
+    UpdateTimer(&GameTimer);
     UpdateTimer((TIMER *)LevelTimer);
     UpdateTimer((TIMER *)&g_unk00a96040);
     UpdateTimer(&JoinInTimer);
@@ -1428,8 +1426,8 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
   }
   UpdateTimer((TIMER *)&g_unk00a95ff0);
   menu_flash = NuFmod(g_unk00a95ff8, 0.2f) < 0.1f;
-  g_unk00a96078 =
-      NuSinApprox((u16)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0));
+  g_unk00a96078 = NuSinApprox(
+      (u16)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0));
   g_unk00a9607c =
       NuSinApprox((u16)(NuFmod(g_unk00a95ff8, 0.5f) * 2.0f * 65536.0));
   MainRenderTime = SeekLinearF(MainRenderTime, MainRenderTargetTime, FRAMETIME);

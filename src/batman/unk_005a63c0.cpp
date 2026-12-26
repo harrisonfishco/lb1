@@ -4,6 +4,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -326,8 +327,6 @@ i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno) {
   return 0;
 }
 
-extern f32 g_unk00851344;
-
 struct Unk5a7140Ent {
   char pad0[0x50];
   f32 p50[3];
@@ -349,7 +348,7 @@ Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
   Unk5a7140Ent *res = 0;
   Unk5a7140Ent *e = world->ents;
   f32 d;
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   for (i32 i = 0; i < world->count; i++, e++) {
     if (tw != 0) {
       if ((e->flags8b & 2) && (e->flags8b & 1) &&
@@ -444,8 +443,6 @@ struct Unk5a73d0World {
   i32 count;
 };
 
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern Unk5a73d0Player *g_unk00ab3960;
 // GLOBAL: LEGOBATMAN 0x00ab3964
@@ -559,10 +556,11 @@ void Technos_Draw(Unk5a73d0World *world) {
   i32 n, i, a;
   if (ent == 0)
     return;
-  NuFmod(g_unk00a96028, 0.5f);
-  pulse =
-      NuSinApprox((i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0)) * 0.15f +
-      0.85f;
+  NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
+  pulse = NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
+                            2.0f * 65536.0)) *
+              0.15f +
+          0.85f;
   for (n = 0; n < world->count; n++, ent++) {
     if (!(ent->flags8b & 2))
       continue;

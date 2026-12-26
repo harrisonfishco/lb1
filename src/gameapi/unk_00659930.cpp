@@ -6,6 +6,8 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
+#include "timer_unk.h"
 #include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x00659930
@@ -430,21 +432,6 @@ struct Unk65a100Input {
   char pad0[8];
   u32 f8;
 };
-struct Unk65a100Msg {
-  char *text;
-  nuvec_s *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u8 red;
-  u8 green;
-  u8 blue;
-  u8 alpha;
-  u32 flags;
-  u32 p1c, p20, p24, p28, p2c, p30, p34, p38, p3c, p40, p44, p48;
-  u8 b4c, b4d, b4e;
-  u8 b4f;
-};
 struct Unk65a100Obstacle {
   char pad0[0x94];
   u32 f94;
@@ -468,14 +455,12 @@ extern u32 g_unk0095f730;
 extern u16 g_unk009618ac;
 // GLOBAL: LEGOBATMAN 0x00a9602c
 extern u32 g_unk00a9602c;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
 // GLOBAL: LEGOBATMAN 0x00960c98
-extern Unk65a100Msg AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00960694
 extern u8 g_unk00960694[][3];
 // GLOBAL: LEGOBATMAN 0x00ab06d4
@@ -491,7 +476,7 @@ void *GizSpinner_Find(void *world, nuvec_s *position, i32 flag);
 void *GizObstacle_FindNearest(void *sys, nuvec_s *position, void *obj,
                               f32 *dist, i32 mask);
 i32 ObjLandReady(GameObject_s *obj);
-void *AddGameMsg(Unk65a100Msg *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x0065a100
 i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
@@ -575,7 +560,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
         ratio = e->timer / (f64)0.1f;
       }
       if (ratio > 0.0f) {
-        Unk65a100Msg msg = AddGameMsg_Default;
+        ADDGAMEMSG msg = AddGameMsg_Default;
         msg.text = g_unk00a95800 ? g_unk00a95800 : txt_UNKNOWN;
         msg.position = &e->pos;
         msg.scale = 2.5f;
@@ -587,10 +572,13 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
         msg.red = g_unk00960694[obj->b24c][0];
         msg.green = g_unk00960694[obj->b24c][1];
         msg.blue = g_unk00960694[obj->b24c][2];
-        u8 s = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
-                                                2.0f * 65536.0)) *
-                             48.0 +
-                         80.0);
+        u8 s =
+            (u8)(i32)(NuSinApprox(
+                          (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                            0.5f) *
+                                     2.0f * 65536.0)) *
+                          48.0 +
+                      80.0);
         msg.alpha = (u8)(i32)(s * ratio);
         AddGameMsg(&msg);
       }
@@ -798,8 +786,9 @@ void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
-void GizObstacle_SetPushControlled(GIZOBSTACLE *obstacle, GameObject_s *pusher,
-                                   f32 speed);
+struct GIZOBSTACLE_s;
+void GizObstacle_SetPushControlled(GIZOBSTACLE_s *obstacle,
+                                   GameObject_s *pusher, f32 speed);
 i32 FUN_005b46a0(SPINNER *spinner, i32 context);
 void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused);
 i32 FUN_00609660(Unk609660Src *src);
@@ -1161,7 +1150,7 @@ void PushCode(PushObj *object, i32 allow_push) {
         } else {
           moving = 1;
         }
-        GizObstacle_SetPushControlled((GIZOBSTACLE *)object->obstacle,
+        GizObstacle_SetPushControlled((GIZOBSTACLE_s *)object->obstacle,
                                       (GameObject_s *)object, 1.0f);
       } else if (object->context_timer < 1.0f) {
         moving = 1;
@@ -1174,7 +1163,7 @@ void PushCode(PushObj *object, i32 allow_push) {
         } else {
           moving = 1;
         }
-        GizObstacle_SetPushControlled((GIZOBSTACLE *)object->obstacle,
+        GizObstacle_SetPushControlled((GIZOBSTACLE_s *)object->obstacle,
                                       (GameObject_s *)object, -1.0f);
       }
     }

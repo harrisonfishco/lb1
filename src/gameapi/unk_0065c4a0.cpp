@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0065c4a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -91,9 +92,6 @@ f32 Unk_0065c5b0(char *obj) {
   return g_unk00967800;
 }
 
-// GLOBAL: LEGOBATMAN 0x00869f28
-extern const f64 g_unk00869f28;
-
 struct Obj0065c5e0 {
   u8 pad0[0x60];
   f32 f60;
@@ -115,7 +113,7 @@ i32 Obj0065c5e0::Check() {
   if (d > 0.0f) {
     f32 s = Unk_0065c5b0((char *)this);
     y = (y - x) * s;
-    y = y + g_unk00869f28;
+    y = y + (f64)0.0125f;
     return y < d;
   }
   return 0;
@@ -149,9 +147,6 @@ struct Obj65c720 {
   Obj65c720Aux *p112c;
 };
 
-// GLOBAL: LEGOBATMAN 0x00851038
-extern const f64 g_unk00851038;
-
 // FUNCTION: LEGOBATMAN 0x0065c6a0
 static f32 Unk_0065c6a0(char *obj) {
   f32 s;
@@ -164,7 +159,7 @@ static f32 Unk_0065c6a0(char *obj) {
     s = g_unk00967800;
   t = *(f32 *)(obj + 0x220) -
       (*(f32 *)(obj + 0x188) - *(f32 *)(obj + 0x17c)) * s;
-  t = t - (*(f32 *)(obj + 0x21c) + g_unk00851038);
+  t = t - (*(f32 *)(obj + 0x21c) + (f64)0.05f);
   if (t > 1.0f)
     t = 1.0f;
   return t;
@@ -374,8 +369,6 @@ i32 g_unk00ad1db8;
 f32 g_unk00ad1dbc;
 // GLOBAL: LEGOBATMAN 0x00ad1dc0
 extern i32 (*g_unk00ad1dc0)(char *obj);
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x00960488
@@ -679,7 +672,7 @@ void FUN_0065cc60(char *o) {
     FUN_0065c720((Obj65c720 *)o);
     FastWeaponIn((GameObject_s *)o, 0);
     FUN_004c6fa0(o, 0);
-    if (g_unk00a96020 >= 0.1f) {
+    if (GameTimer.time_elapsed >= 0.1f) {
       FUN_0065c900((Obj0065c900 *)o);
       if (g_unk00aca588 != 0) {
         GameAudio_PlaySfx(0x61, (nuvec_s *)(o + 0x80), 0, 0);

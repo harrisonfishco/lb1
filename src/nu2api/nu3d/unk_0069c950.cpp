@@ -11,8 +11,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_0069c950(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-extern const f64 TerrainScanMargin10;
-
 extern f32 PCShaderWaterThetaStep;
 
 struct nushaderobjectbase_s {
@@ -103,5 +101,5 @@ void NuShaderObjectBaseReset(ShaderObjView0069c9f0 *s) {
 // from saga-pc nu2api/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x0069ca10
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {
-  PCShaderWaterThetaStep = (f32)((f64)speed * TerrainScanMargin10);
+  PCShaderWaterThetaStep = (f32)((f64)speed * (f64)0.1f);
 }

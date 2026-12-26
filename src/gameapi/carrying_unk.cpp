@@ -4,7 +4,10 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nutrig.h"
 #include "gameapi_types.h"
+#include "gamemsg_unk.h"
 #include "gameobject_unk.h"
+#include "gizmoblowup_unk.h"
+#include "timer_unk.h"
 #include <string.h>
 
 // GLOBAL: LEGOBATMAN 0x009604fc
@@ -18,13 +21,6 @@ i32 SuperCarry_Carrying(GameObject_s *object) {
   }
   return 0;
 }
-
-struct GIZMOBLOWUPTYPE_s;
-
-struct GIZMOBLOWUP_s {
-  u8 pad0[0xb0];
-  GIZMOBLOWUPTYPE_s *type; // 0xb0
-};
 
 struct Unk645490Tech {
   char pad0[0xa0];
@@ -199,37 +195,25 @@ void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf,
   }
 }
 
-struct PulseMsg_s {
-  char *text;     // 0x00
-  void *position; // 0x04
-  u32 pad8;
-  f32 scale; // 0x0c
-  u32 pad10;
-  u8 r, g, b; // 0x14
-  u8 alpha;   // 0x17
-  u32 flags;  // 0x18
-  u32 pad1c[12];
-  u16 w4c;
-  u8 b4e;
-  u8 b4f;
-};
-
-extern PulseMsg_s AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a95800;
-void *AddGameMsg(PulseMsg_s *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00645550
 void *AddPulseGameMsg(void *position, f32 intensity) {
-  PulseMsg_s msg;
+  ADDGAMEMSG msg;
   msg = AddGameMsg_Default;
   msg.scale = 2.5f;
   msg.text = g_unk00a95800;
-  msg.position = position;
+  msg.position = (nuvec_s *)position;
   msg.flags = 0x87;
   msg.b4f = 4;
   msg.alpha =
       (u8)(i32)((f32)(u8)(i32)(NuSinApprox(
-                                   (u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
+                                   (u16)(i32)(NuFmod(
+                                                  GameTimer
+                                                      .time_elapsed_mod_seconds,
+                                                  0.5f) *
                                               2.0f * 65536.0f)) *
                                    48.0 +
                                80.0) *
@@ -258,10 +242,6 @@ struct Unk645660Obj {
 
 // GLOBAL: LEGOBATMAN 0x00ad10c0
 u32 g_unk00ad10c0;
-// GLOBAL: LEGOBATMAN 0x008514cc
-extern f32 g_unk008514cc;
-// GLOBAL: LEGOBATMAN 0x00851084
-extern f32 g_unk00851084;
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
 
@@ -314,14 +294,14 @@ void FUN_00645660(Unk645660Obj *obj, i32 unused) {
   NuVecRotateY(&pt, &pt, -obj->angle);
   NuVecMtxTransform(&pt, &pt, (numtx_s *)item);
   NuVecAdd(&pt, &pt, &add);
-  PushAway(&add, g_unk008514cc, 0, 0, 0, (i32)&obj, 1, g_unk00851084, 5);
+  PushAway(&add, 0.1f, 0, 0, 0, (i32)&obj, 1, 10.0f, 5);
   if (obj->flags1fc & 0x80) {
     NuVecSub(&diff, &pt, pos);
     NuVecMag(&diff);
     if (NewRayCastScaleYMask(&obj->pos, &diff, 0.0f, 1.0f, 0,
                              g_unk009623b4 | 0x1f) != 0) {
       NuVecAdd(&diff, pos, &diff);
-      PushAway(&diff, g_unk00851084, 0, 0, (i32)obj, 0, 0, g_unk00851084, 1);
+      PushAway(&diff, 10.0f, 0, 0, (i32)obj, 0, 0, 10.0f, 1);
     }
   }
 }
@@ -357,7 +337,7 @@ extern i32 dco_locatorposonly;
 extern f32 g_unk009ca98c;
 struct WORLDINFO_s;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 
 Unk00ad1080 *SuperCarry_FindCoopCarryByObj(void *key);
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out);
@@ -474,7 +454,7 @@ void FUN_006458d0(GameObject_s *obj) {
     if ((slot->b1 != 0 && slot->p[0] == obj) || slot->b1 == 0) {
       char *data = *(char **)((char *)obj->p54 + 0x24);
       DrawObjectOnCharacter(
-          g_unk00960894, obj, -1,
+          WORLD, obj, -1,
           (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
           *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
           (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4),
@@ -483,7 +463,7 @@ void FUN_006458d0(GameObject_s *obj) {
   } else {
     char *data = *(char **)((char *)obj->p54 + 0x24);
     DrawObjectOnCharacter(
-        g_unk00960894, obj, -1,
+        WORLD, obj, -1,
         (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
         *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
         (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4), obj->u1584,
@@ -567,12 +547,6 @@ extern i32 g_unk00ad10b0; // bashing allowed
 extern i32 g_unk00ad10b4; // jumping allowed
 // GLOBAL: LEGOBATMAN 0x00ad10bc
 extern i32 g_unk00ad10bc;
-// GLOBAL: LEGOBATMAN 0x00864eb0
-extern f32 g_unk00864eb0;
-// GLOBAL: LEGOBATMAN 0x008513a0
-extern f64 g_unk008513a0;
-// GLOBAL: LEGOBATMAN 0x00851130
-extern f64 g_unk00851130;
 extern void *Player[];
 
 char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
@@ -590,6 +564,8 @@ i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 
 // Stand-in for 0x00642e40 (lives in unk_00642690.cpp): gives FUN_00645f20 its
 // register convention.
+extern WORLDINFO_s *g_unk00960894;
+
 static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 dist;
   f32 a[3];
@@ -664,7 +640,7 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
   nuvec_s rot;
   char *e;
   i32 i;
-  res.best = g_unk00864eb0;
+  res.best = 100000.0f;
   NuVecRotateY(&rot, (nuvec_s *)g_unk0095fd2c, OF(obj, u16, 0x5a));
   e = OF(w, char *, 0x5230);
   i = 0;
@@ -698,9 +674,9 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
           f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
                                (nuvec_s *)((char *)obj + 0x80), &dv);
           if (d < res.best) {
-            f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + g_unk008513a0;
+            f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
             if (d < r * r) {
-              if (dv.x * rot.x + dv.z * rot.z > g_unk00851130) {
+              if (dv.x * rot.x + dv.z * rot.z > 0.0) {
                 res.best = d;
                 res.found = e;
               } else if ((OF(e, u8, 0xa8) & 4) != 0) {
@@ -728,8 +704,8 @@ static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
         f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
                              (nuvec_s *)((char *)obj + 0x80), &dv);
         if (d < res.best) {
-          f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + g_unk008513a0;
-          if (d < r * r && rot.z * dv.z + rot.x * dv.x > g_unk00851130) {
+          f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + 0.25;
+          if (d < r * r && rot.z * dv.z + rot.x * dv.x > 0.0) {
             res.found = e;
           }
         }
@@ -901,8 +877,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         if (IsUnk0062bf50Clear(object, 0xf)) {
           f32 dist;
           char *plug =
-              Plug_FindNearest(OF(g_unk00960894, void *, 0x52f8), &object->v80,
-                               &dist, 1, OF(object->techno, u16, 0xaa), 0);
+              Plug_FindNearest(OF(WORLD, void *, 0x52f8), &object->v80, &dist,
+                               1, OF(object->techno, u16, 0xaa), 0);
           if (plug != 0 && dist < OF(plug, f32, 0x40) * OF(plug, f32, 0x40)) {
             FUN_0062c880((char *)object, (i32)plug, 0xf);
           }
@@ -1672,18 +1648,18 @@ void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale) {
   DrawPanel3DObjectNoAlpha(pos->x, pos->y, pos->z, scale, scale, scale,
                            msg->pitch, msg->angle, msg->roll, &msg->special, 2);
   i32 id = g_unk009631c4;
-  if (id != -1 && g_unk00960894->lev_objs[id].active != 0) {
+  if (id != -1 && WORLD->lev_objs[id].active != 0) {
     DrawPanel3DObjectNoAlpha(
         pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
         (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * -65536.0),
-        &g_unk00960894->lev_objs[id].special, 2);
+        &WORLD->lev_objs[id].special, 2);
   }
   id = g_unk009631c8;
-  if (id != -1 && g_unk00960894->lev_objs[id].active != 0) {
+  if (id != -1 && WORLD->lev_objs[id].active != 0) {
     DrawPanel3DObjectNoAlpha(
         pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
         (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * 65536.0),
-        &g_unk00960894->lev_objs[id].special, 2);
+        &WORLD->lev_objs[id].special, 2);
   }
 }
 
@@ -1726,9 +1702,7 @@ void FUN_00647eb0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00647f60
-i32 FUN_00647f60(void) {
-  return (g_unk00960894->current_level->flags >> 25) & 1;
-}
+i32 FUN_00647f60(void) { return (WORLD->current_level->flags >> 25) & 1; }
 
 struct Unk00647f80Save {
   char pad0[5];

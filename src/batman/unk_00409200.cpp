@@ -75,8 +75,8 @@ void FUN_00409230(char *p) {
   }
 }
 
-extern u32 g_unk00960048, obstacle_gizmotype_id, spinner_gizmotype_id,
-    force_gizmotype_id, grapple_gizmotype_id, g_unk0095fb5c;
+extern i32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id,
+    force_gizmotype_id, grapple_gizmotype_id, techno_gizmotype_id;
 char *FindGameObjectByOwner(char *a, char *skip, i32 c);
 i32 Unk5a7b30(char *obj);
 
@@ -175,7 +175,7 @@ i32 FUN_004092e0(AISYS_s *system, TriggerSet004092e0 *set,
   if (name != 0)
     locator = AIPathFindLocator(system, name);
 
-  if (gizmo->type_id == g_unk00960048) {
+  if (gizmo->type_id == lever_gizmotype_id) {
     Lever004092e0 *lever = (Lever004092e0 *)gizmo->object;
     set->gizmos[set->trigger_count] = gizmo;
     if (locator != 0) {
@@ -233,7 +233,7 @@ i32 FUN_004092e0(AISYS_s *system, TriggerSet004092e0 *set,
       set->gizmos[set->trigger_count] = gizmo;
     }
     ADD_TRIGGER
-  } else if (gizmo->type_id == g_unk0095fb5c) {
+  } else if (gizmo->type_id == techno_gizmotype_id) {
     Spinner004092e0 *object = (Spinner004092e0 *)gizmo->object;
     set->gizmos[set->trigger_count] = gizmo;
     if (locator != 0) {
@@ -281,7 +281,7 @@ struct ForceFlags004098e0 {
 
 // FUNCTION: LEGOBATMAN 0x004098e0
 static i32 FUN_004098e0(Gizmo004092e0 *gizmo) {
-  if (gizmo->type_id == g_unk00960048) {
+  if (gizmo->type_id == lever_gizmotype_id) {
     LeverFlags004098e0 *lever = (LeverFlags004098e0 *)gizmo->object;
     if ((lever->flags & 0x80) && !(lever->flags & 2)) {
       return 1;
@@ -306,7 +306,7 @@ static i32 FUN_004098e0(Gizmo004092e0 *gizmo) {
     if (FindGameObjectByOwner((char *)grapple, 0, 0) == 0) {
       return 1;
     }
-  } else if (gizmo->type_id == g_unk0095fb5c) {
+  } else if (gizmo->type_id == techno_gizmotype_id) {
     if (Unk5a7b30((char *)gizmo->object)) {
       return 1;
     }
@@ -350,8 +350,6 @@ extern i32 g_unk009604e4;
 extern i32 g_unk009604e8;
 // GLOBAL: LEGOBATMAN 0x00960558
 extern i32 LEGOCONTEXT_TECHNO;
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
 
 struct Object00409a20 { // size 0x1648
   u8 pad0[0x1fc];
@@ -493,7 +491,7 @@ void FUN_00409a20(char *sys) {
         has_assignments = 1;
       }
       if (set->gizmos[index] != 0) {
-        if (set->gizmos[index]->type_id == g_unk00960048) {
+        if (set->gizmos[index]->type_id == lever_gizmotype_id) {
           LEVER_s *lever = (LEVER_s *)set->gizmos[index]->object;
           if (g_unk00ab3980->character_context == 0x4a &&
               g_unk00ab3980->grapple == lever) {
@@ -599,7 +597,7 @@ void FUN_00409a20(char *sys) {
               set->trigger_indices[index] = -1;
             }
           }
-        } else if (set->gizmos[index]->type_id == g_unk0095fb5c) {
+        } else if (set->gizmos[index]->type_id == techno_gizmotype_id) {
           Techno00409a20 *techno = set->gizmos[index]->techno;
           object = assigned != -1 ? &g_unk00ab364c[assigned] : 0;
           if (LEGOCONTEXT_TECHNO != -1 &&
@@ -652,7 +650,7 @@ void FUN_00409a20(char *sys) {
             FUN_004098e0((Gizmo004092e0 *)set->gizmos[index])) {
           u16 routes = set->locators[index].path_info.connection->route_mask;
           Locator00409a20 *locator = &set->locators[index];
-          f32 best_distance = g_unk00851344;
+          f32 best_distance = 1e9f;
           i32 best = -1;
           i32 object_index;
           if (routes != 0) {
@@ -692,7 +690,7 @@ void FUN_00409a20(char *sys) {
               continue;
             }
             if (FreePlay == 0) {
-              if (set->gizmos[index]->type_id == g_unk00960048 &&
+              if (set->gizmos[index]->type_id == lever_gizmotype_id &&
                   (g_unk00ab364c[object_index].flags_1410 & 0x8000000) == 0) {
                 continue;
               }
@@ -702,7 +700,7 @@ void FUN_00409a20(char *sys) {
                   if ((object->capabilities & g_unk00ab083c) == 0) {
                     continue;
                   }
-                } else if (set->gizmos[index]->type_id == g_unk0095fb5c) {
+                } else if (set->gizmos[index]->type_id == techno_gizmotype_id) {
                   if (!Techno_CheckFlag(
                           (TechnoViewWorld *)object,
                           (TechnoViewTech *)set->gizmos[index]->techno)) {

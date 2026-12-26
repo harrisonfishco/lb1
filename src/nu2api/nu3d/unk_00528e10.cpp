@@ -33,9 +33,6 @@ f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
 
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-extern f32 pc_aspect_0;
-extern f32 pc_aspect_1;
-extern f32 pc_aspect_2;
 extern f32 pc_aspect_3;
 
 void Unk_006ecc70(void);
@@ -233,19 +230,19 @@ f32 PcInputAspectRatio(void) {
   volatile f32 r;
   switch (pc_aspect_mode) {
   case 0:
-    r = pc_aspect_0;
+    r = 1.3333334f;
     break;
   case 1:
-    r = pc_aspect_1;
+    r = 1.7777778f;
     break;
   case 2:
-    r = pc_aspect_2;
+    r = 1.6f;
     break;
   case 3:
     r = pc_aspect_3;
     break;
   default:
-    r = pc_aspect_0;
+    r = 1.3333334f;
     break;
   }
   return r;

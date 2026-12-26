@@ -4,6 +4,8 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gamemsg_unk.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00663840
 static f32 NuSinApprox(i32 angle);
@@ -119,20 +121,6 @@ void Unk_00663930(Unk663930Ref *key, Unk663930Ref *other, const char *name,
 #undef T
 }
 
-struct Unk663ad0Msg {
-  char *text;     // 0x00
-  void *position; // 0x04
-  u32 pad8;
-  f32 scale; // 0x0c
-  u32 pad10;
-  u8 r, g, b; // 0x14
-  u8 alpha;   // 0x17
-  u32 flags;  // 0x18
-  u32 pad1c[12];
-  u16 w4c;
-  u8 b4e;
-  u8 b4f;
-};
 #include "../nu2api/numath/nuvec.h"
 struct Unk663ad0Obj {
   char pad0[0x5c];
@@ -152,22 +140,18 @@ struct Unk663ad0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00960c98
-extern Unk663ad0Msg AddGameMsg_Default;
+extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 GameTimeElapsed;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 int NuStrCpy(char *dst, const char *src);
-void *AddGameMsg(Unk663ad0Msg *message);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00663ad0
 void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
   nuvec_s v;
   f32 s;
   u16 a;
-  Unk663ad0Msg msg;
+  ADDGAMEMSG msg;
   char buf[128];
   v = obj->pos;
   u8 b = obj->b259;
@@ -175,30 +159,34 @@ void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
   s = obj->f1dc * 0.05f;
   b &= 7;
   a = (u16)(b << 13);
-  v.x = NuSinApprox((u16)(i32)(NuFmod(GameTimeElapsed, 1.5f) / 1.5 * 65536.0) +
-                    a) *
+  v.x = NuSinApprox(
+            (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) +
+            a) *
             s +
         v.x;
   v.y = s * 0.75 *
-            NuSinApprox(
-                (u16)(i32)(NuFmod(GameTimeElapsed, 1.174f) / 1.174f * 65536.0) +
-                a) +
+            NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.174f) /
+                                   1.174f * 65536.0) +
+                        a) +
         v.y;
-  v.z =
-      NuSinApprox(
-          (u16)(i32)(NuFmod(GameTimeElapsed, 1.259f) / 1.259f * 65536.0) + a) *
-          s +
-      v.z;
+  v.z = NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.259f) / 1.259f *
+                               65536.0) +
+                    a) *
+            s +
+        v.z;
   NuStrCpy(buf, g_unk00a95800);
   msg = AddGameMsg_Default;
   msg.scale = scale;
   msg.text = buf;
   msg.position = &v;
-  msg.alpha = (u8)(i32)((NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
-                                                2.0 * 65536.0)) *
-                             24.0 +
-                         104.0) *
-                        intensity);
+  msg.alpha =
+      (u8)(i32)((NuSinApprox(
+                     (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                       0.5f) *
+                                2.0 * 65536.0)) *
+                     24.0 +
+                 104.0) *
+                intensity);
   msg.flags = 0x1083;
   msg.b4f = 4;
   AddGameMsg(&msg);

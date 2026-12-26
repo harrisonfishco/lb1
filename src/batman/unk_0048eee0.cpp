@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -373,8 +374,6 @@ struct HatFindWorld {
   char pad0[0x51e4];
   HatFindSys *sys;
 };
-extern f32 g_unk00851344;
-extern const f64 g_unk00851338;
 extern "C" i32 Unk_ObjectWeirdTest(void *obj, void *other);
 
 // FUNCTION: LEGOBATMAN 0x0048f580
@@ -394,7 +393,7 @@ HatFindPanel *FUN_0048f580(HatFindWorld *world, const char *name) {
 // FUNCTION: LEGOBATMAN 0x0048f5f0
 HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
                            f32 *out_dist, i32 check) {
-  f32 best = g_unk00851344;
+  f32 best = 1e9f;
   HatFindPanel *result = NULL;
   if (world != NULL && world->sys != NULL) {
     for (i32 i = 0; i < world->sys->count; i++) {
@@ -402,7 +401,7 @@ HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
       f32 d;
       if (obj != NULL) {
         if ((p->flags & 8) && (p->flags & 4) && !(p->flags & 3) &&
-            p->f68 != g_unk00851338 &&
+            p->f68 != 2000000.0 &&
             (!check || Unk_ObjectWeirdTest(obj, p) != 0)) {
           nuvec_s target;
           ((void (*)(HATMACHINE *, nuvec_s *, i32))Hat_GetAbsTargetPos)(
@@ -562,10 +561,6 @@ extern GizPanelDrawInfo g_unk0093e714[];
 extern f32 g_unk0093e704;
 // GLOBAL: LEGOBATMAN 0x0093e708
 extern f32 g_unk0093e708;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 g_unk009cabf4;
 
@@ -586,11 +581,14 @@ void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
   if (system == NULL || system->count == 0) {
     return;
   }
-  u16 target_spin = (u16)((f64)NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0);
-  f32 target_alpha = (f64)NuSinApprox((i32)((f64)NuFmod(g_unk00a96028, 0.5f) *
-                                            2.0 * 65536.0)) *
-                         (f64)0.2f +
-                     (f64)0.8f;
+  u16 target_spin =
+      (u16)((f64)NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
+  f32 target_alpha =
+      (f64)NuSinApprox(
+          (i32)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 *
+                65536.0)) *
+          (f64)0.2f +
+      (f64)0.8f;
   numtx_s base_matrix;
   for (i32 i = 0; i < system->count; i++) {
     GIZPANEL *panel = &system->panels[i];
@@ -669,7 +667,7 @@ void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
       }
     }
     if (!panel->hide_target && panel->b62_3 &&
-        panel->target_offset.y != (f64)2000000.0f && info->target != -1 &&
+        panel->target_offset.y != 2000000.0 && info->target != -1 &&
         world->lev_objs[info->target].active) {
       nuvec_s target_position;
       ((void (*)(HATMACHINE *, nuvec_s *, i32))Hat_GetAbsTargetPos)(
@@ -1111,7 +1109,7 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
   }
   f32 distance;
   GIZPANEL *panel = (GIZPANEL *)FUN_0048f5f0(
-      (HatFindWorld *)g_unk00960894, &object->position, object, &distance, 1);
+      (HatFindWorld *)WORLD, &object->position, object, &distance, 1);
   if (panel != 0) {
     f32 range = (object->radius + 0.25) * panel->target_scale;
     f32 range_sqr = range * range;
@@ -1155,8 +1153,6 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
   }
 }
 
-extern const f32 g_unk008510bc;
-extern const f32 g_unk00851af4;
 extern const f32 g_unk0093e70c;
 extern "C" nuvec_s ShadNorm;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -1165,15 +1161,15 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // FUNCTION: LEGOBATMAN 0x004910e0
 i32 FUN_004910e0(i16 *arg) {
-  if (g_unk00960894->area && (g_unk00960894->area->flags & 0x40)) {
+  if (WORLD->area && (WORLD->area->flags & 0x40)) {
     return 0;
   }
   for (i32 i = 0; i < 8; i++) {
     GizPanelPlayer *p = Player[i];
     if (p && (p->flags & 0x80) && p->character->data->b22b == 0xb) {
       f32 dist;
-      HatFindPanel *panel = FUN_0048f5f0((HatFindWorld *)g_unk00960894,
-                                         &p->position, p, &dist, 0);
+      HatFindPanel *panel =
+          FUN_0048f5f0((HatFindWorld *)WORLD, &p->position, p, &dist, 0);
       if (panel && (panel->flags & 8) && !(panel->flags & 3)) {
         f32 range = (Player[i]->f1dc + 1.0) * panel->f8c;
         f32 temp3;
@@ -1196,7 +1192,7 @@ void GizPanel_Reset(GIZPANEL_s *o_) {
   f32 h;
   *(f32 *)(o + 0x68) = 0.0f;
   *(f32 *)(o + 0x64) = 0.0f;
-  *(f32 *)(o + 0x6c) = g_unk008510bc;
+  *(f32 *)(o + 0x6c) = 0.4f;
   NuVecRotateY(v64, v64, *(u16 *)(o + 0x5c) + 0x8000);
   NuVecAdd(v64, v64, (nuvec_s *)(o + 0x50));
   t = *(nuvec_s *)(o + 0x70);
@@ -1205,10 +1201,10 @@ void GizPanel_Reset(GIZPANEL_s *o_) {
   t.z = ((nuvec_s *)(o + 0x50))->z + t.z;
   p = t;
   p.y = ((nuvec_s *)(o + 0x50))->y;
-  *(f32 *)(o + 0x68) = GameShadow(0, v64, g_unk00851af4, -1);
-  h = GameShadow(0, &p, g_unk00851af4, -1);
+  *(f32 *)(o + 0x68) = GameShadow(0, v64, 0.2f, -1);
+  h = GameShadow(0, &p, 0.2f, -1);
   *(f32 *)(o + 0x74) = h;
-  if (h != g_unk00851338) {
+  if (h != 2000000.0) {
     *(f32 *)(o + 0x74) = h + g_unk0093e70c;
     FindAnglesZX(&ShadNorm, (u16 *)(o + 0x82), (u16 *)(o + 0x84));
   }

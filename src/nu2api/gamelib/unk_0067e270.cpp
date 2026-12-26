@@ -2306,7 +2306,7 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009693f0
-static i32 complexsockposition_forcesock = -1;
+i32 complexsockposition_forcesock = -1;
 
 // FUNCTION: LEGOBATMAN 0x00682430
 void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock,

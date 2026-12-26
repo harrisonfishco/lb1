@@ -308,7 +308,6 @@ extern const char g_str00851479[];
 extern const char g_str00859b14[];
 extern const char g_str0086fb14[];
 extern const char g_str0086fb18[];
-extern f32 g_unk008675bc;
 extern f32 zx;
 extern f32 zy;
 extern i32 g_rndr_state_global_id;
