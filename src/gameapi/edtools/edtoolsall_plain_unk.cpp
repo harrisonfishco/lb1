@@ -48,7 +48,8 @@ extern char edbits_level_filename[256];
 struct SpecialBuf {
   i32 b[3];
 };
-char *NuSpecialGetName(SpecialBuf *sp);
+struct nuhspecial_s;
+char *NuSpecialGetName(nuhspecial_s *sp);
 int NuStrNICmp(const char *a, const char *b, int n);
 i32 NuGScnNumSpecials(struct nugscn_s *scene);
 void NuGScnGetSpecial(SpecialBuf *out, struct nugscn_s *scene, i32 idx);
@@ -74,7 +75,8 @@ i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
     for (i32 i = 0; i < NuGScnNumSpecials(scene); i++) {
       SpecialBuf special;
       NuGScnGetSpecial(&special, scene, i);
-      if (NuStrNICmp(NuSpecialGetName(&special), name, 0x13) == 0) {
+      if (NuStrNICmp(NuSpecialGetName((nuhspecial_s *)&special), name, 0x13) ==
+          0) {
         return i;
       }
     }

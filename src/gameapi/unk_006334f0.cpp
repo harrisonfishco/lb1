@@ -573,7 +573,7 @@ i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 void SuperCounter_ActivateGizmoPickup(GIZMO *gizmo,
                                       Unk_WorldInfo5220Entry *pickup);
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00634550
 void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
@@ -605,7 +605,8 @@ void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
         if (t->sfx != NULL)
           PlaySfx(t->sfx, &pickup->position);
         if (t->debris != -1)
-          AddGameDebris(world->p138, t->debris, &pickup->position);
+          AddGameDebris((APIDEBRISSYS_s *)world->p138, t->debris,
+                        &pickup->position);
       }
     done:;
     }
@@ -815,7 +816,9 @@ extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
+struct NUGSCN_s;
+struct nuvec_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
 void *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world,
                                         void **pickup);
 i32 SuperCounter_AnyCollected(void *counter, WORLDINFO_s *world);
@@ -848,9 +851,10 @@ static void GizmoPickup_Init(WORLDINFO_s *world,
         (0xffff / GizmoPickupSys->types[pickup->type_index].variants + 1);
   else
     pickup->b16 = 0;
-  pickup->b24 = world->scn140 != NULL
-                    ? NuPortalWhichRoom(world->scn140, &pickup->position)
-                    : -1;
+  pickup->b24 =
+      world->scn140 != NULL
+          ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &pickup->position)
+          : -1;
   pickup->s26 = qrand();
   pickup->f28 = 0.0f;
   pickup->state = (pickup->state & ~0x40) | 0x20;

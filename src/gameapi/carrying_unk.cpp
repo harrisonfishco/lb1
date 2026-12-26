@@ -577,11 +577,11 @@ extern void *Player[];
 
 char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
                        u32 mask, void *only);
-void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 void Plug_MakeDrawMtx(void *plug, void *matrix);
 i32 Plug_Plug(void *p, i32 a, i32 b);
 void Hint_SetComplete(i32 id);
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GizmoBlowup_SetVisibility(void *blowup, i32 vis);
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
@@ -613,11 +613,11 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
           AddVariableShotDebrisEffect(
               *(i32 *)(*(char **)(OF(g_unk00960894, char *, 0x138) + 8) +
                        g_unk00960a2c[i] * 0x14),
-              c, 1, 0, 0);
+              (nuvec_s *)c, 1, 0, 0);
           AddVariableShotDebrisEffect(
               *(i32 *)(*(char **)(OF(g_unk00960894, char *, 0x138) + 8) +
                        g_unk00960a2c[i] * 0x14),
-              a, 1, 0, 0);
+              (nuvec_s *)a, 1, 0, 0);
           i++;
         } while (i < g_unk00960a28);
       }
@@ -629,7 +629,7 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
     Hint_SetComplete(g_unk00960e14);
     GizmoBlowUp_AddEffects((nuvec_s *)(hit + 0x10), (GIZMOBLOWUP_s *)inner, 0,
                            3, 0);
-    GameAudio_PlaySfx(0x51, hit + 0x10, 0, 0);
+    GameAudio_PlaySfx(0x51, (nuvec_s *)(hit + 0x10), 0, 0);
     if (*(u8 *)(hit + 0x26) & 8) {
       GizmoBlowup_SetVisibility(inner, 1);
     } else {

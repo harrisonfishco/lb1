@@ -179,7 +179,8 @@ void Grab_not_active(NUFPAR *parser) { Grab_grabber->active = 0; }
 extern i32 (*g_unk00ad6900)(char *name);
 
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
-i32 FindGameDebris(void *debris_sys, char *name);
+struct APIDEBRISSYS_s;
+i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 int NuAToI(const char *s);
 
 // FUNCTION: LEGOBATMAN 0x00600aa0
@@ -220,7 +221,8 @@ void Grab_swapblowup(NUFPAR *parser) { Grab_grabber->flags |= 0x400; }
 void Grab_grabeffect(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     Grab_grabber->grab_effect =
-        FindGameDebris(WorldInfo_CurrentlyLoading()->p138, parser->word_buf);
+        FindGameDebris((APIDEBRISSYS_s *)(WorldInfo_CurrentlyLoading()->p138),
+                       parser->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00600d00
@@ -468,7 +470,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 extern "C" i32 ShadowInfo(void);
 extern "C" void NewTerrPlatformsOff(void);
-void FindAnglesZX(void *normal, u16 *x_rotation, u16 *z_rotation);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // FUNCTION: LEGOBATMAN 0x006012c0
 static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
@@ -485,7 +487,7 @@ static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
       ClimbTypeEnt *c = &ClimbTypes[idx];
       if ((c->flags & 0x200) || (g->flags694 & 0x200)) {
         g->f660 = h;
-        FindAnglesZX(ShadNorm, &g->a678, &g->a67a);
+        FindAnglesZX((nuvec_s *)ShadNorm, &g->a678, &g->a67a);
         if (c->flags & 2) {
           g->f668 = h;
         } else {
@@ -536,7 +538,7 @@ extern Unk601a40Obj *g_unk009ca220;
 extern Unk601a40Obj *g_unk00ab364c;
 extern i32 g_unk00ab3648;
 
-void GizmoActivate(void *gizmo_sys, void *gizmo, i32 active, i32 b);
+void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
 void GizmoBlowup_SetVisibility(void *blowup, i32 visible);
@@ -588,7 +590,7 @@ void PartStop_Grabber(Unk6014c0Part *part) {
           (GIZMOSYS_s *)world->gizmo_sys, blowup_gizmotype_id, name);
       if (gizmo != 0) {
         Unk6014c0Blow *nb = gizmo->blowup;
-        GizmoActivate(world->gizmo_sys, gizmo, 1, 0);
+        GizmoActivate((GIZMOSYS_s *)world->gizmo_sys, (GIZMO_s *)gizmo, 1, 0);
         GizmoBlowupBlowup(blowup, 0, -1, -1, 0, 1);
         GizmoBlowup_SetVisibility(blowup, 0);
         mtx.m30 = part->x;
@@ -1365,7 +1367,7 @@ void FUN_006014c0(void);
 void FUN_00601630(void);
 void FUN_006018d0(void);
 GRDPart *AddPart(GRDAddPart *params);
-void NuSpecialGetRadius(void *sp, nuvec_s *center, f32 *radius);
+void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
 // FUNCTION: LEGOBATMAN 0x00602540
 void Grabber_Drop(GRD *grabber, nuvec_s *previous) {
@@ -1407,8 +1409,8 @@ void Grabber_Drop(GRD *grabber, nuvec_s *previous) {
     velocity.y = -0.1f;
     velocity.z = (grabber->gz - previous->z) / FRAMETIME * 0.5;
     params.velocity = &velocity;
-    NuSpecialGetRadius(grabber->blowup->special + 0x30, &centre,
-                       &params.start_radius);
+    NuSpecialGetRadius((nuhspecial_s *)(grabber->blowup->special + 0x30),
+                       &centre, &params.start_radius);
     params.end_radius = params.start_radius;
     params.gravity = -6.0f;
     params.special = grabber->blowup->special + 0x30;

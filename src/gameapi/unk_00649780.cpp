@@ -267,7 +267,8 @@ struct Unk649e40Mtl {
   u16 tex_id;
 };
 extern "C" Unk649e40Mtl *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(Unk649e40Mtl *mtl);
+struct numtl_s;
+void NuMtlUpdate(numtl_s *mtl);
 i32 NuTexRead(void *a, u32 *cursor, i32 c);
 static Unk649e40Mtl *g_unk00ad11d4;
 
@@ -285,7 +286,7 @@ void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
     g_unk00ad11d4->f70 = 1.0f;
     g_unk00ad11d4->attrib = (g_unk00ad11d4->attrib & 0xfffe20d0) | 0x22010;
     g_unk00ad11d4->tex_id = (u16)tex;
-    NuMtlUpdate(g_unk00ad11d4);
+    NuMtlUpdate((numtl_s *)g_unk00ad11d4);
   }
 }
 
@@ -426,7 +427,7 @@ extern i16 g_unk00961a88;
 extern i16 LEGOACT_FALL;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void MtxCalcCheapFaceY(f32 *m, f32 *pos);
-void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                          void *material);
 
@@ -556,7 +557,7 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
       AddVariableShotDebrisEffect(
           *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) +
                    g_unk0096661c * 0x14),
-          (f32 *)&h, 8, 0, 0);
+          (nuvec_s *)&h, 8, 0, 0);
     } else {
       NuVecAdd(&strip[idx].p, &rope->end, &d);
       NuVecSub(&strip[idx + 1].p, &rope->end, &d);
@@ -779,17 +780,17 @@ struct SfxObj_s {
   u8 b254; // 0x254
 };
 
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
-void GameAudio_PlaySfxAndSetVolume(i32 sfx, void *position, f32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 
 // FUNCTION: LEGOBATMAN 0x0064ae80
 static void TightRope_PlaySfx(SfxObj_s *obj) {
   if (obj->flags1fc & 0x80) {
-    GameAudio_PlaySfx(0x1d, obj->pos, 0, 0);
+    GameAudio_PlaySfx(0x1d, (nuvec_s *)obj->pos, 0, 0);
     return;
   }
   if (obj->b254 != 0)
-    GameAudio_PlaySfxAndSetVolume(0x1d, obj->pos19c, 0.5f);
+    GameAudio_PlaySfxAndSetVolume(0x1d, (nuvec_s *)obj->pos19c, 0.5f);
 }
 
 struct GAMEPAD_s;
@@ -1028,7 +1029,7 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void ResetAnimPacket(void *packet, i32 animation);
 void ResetAnimPacket(void *packet, i32 animation);
-void PlayJumpSfx(void *object_, i32 type);
+void PlayJumpSfx(GameObject_s *object_, i32 type);
 i32 RotDiff(u16 current, u16 target);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void Hint_SetComplete(i32 id);
@@ -1162,7 +1163,7 @@ void FUN_0064b630(char *o, i32 jump) {
         if (dur <= 0.0f)
           *(f32 *)(o + 0x998) = 1.0f;
         ResetAnimPacket(o + 8, -1);
-        PlayJumpSfx(o, 0);
+        PlayJumpSfx((GameObject_s *)o, 0);
       } else {
         FUN_005cf760(o, 0, -1);
         *(u32 *)(o + 0x1310) |= 0x8000;

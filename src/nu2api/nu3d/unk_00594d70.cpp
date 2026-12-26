@@ -59,7 +59,8 @@ void NuFParSetPos(SubParser00594dc0 *p, SubPos00594dc0 *pos);
 int _NuFParGetLine(SubParser00594dc0 *p);
 int _NuFParGetWord(SubParser00594dc0 *p);
 f32 _NuFParGetFloatRDP(SubParser00594dc0 *p);
-void NuFParDestroy(SubParser00594dc0 *p);
+struct nufpar_s;
+void NuFParDestroy(nufpar_s *p);
 int _NuStrICmp(const char *a, const char *b);
 int _NuStrLen(const char *s);
 int _NuStrCpy(char *dst, const char *src);
@@ -106,7 +107,7 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
         g_unk00a946a0++;
         e--;
       }
-      NuFParDestroy(p);
+      NuFParDestroy((nufpar_s *)p);
       i32 n = g_unk00a946a0;
       if (n != 0) {
         g_unk00a946a8 = (f32 *)((mem->addr + 3) & ~3u);

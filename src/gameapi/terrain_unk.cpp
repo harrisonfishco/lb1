@@ -239,7 +239,8 @@ struct WorldView140 {
 extern i32 g_unk00acb764;
 void NuPortalInit(void);
 void NuPortalVisibility(WorldScene110 *);
-void FUN_006f04f0(WorldScene110 *);
+struct nugscn_s;
+void FUN_006f04f0(nugscn_s *);
 
 // FUNCTION: LEGOBATMAN 0x005c82d0
 void FUN_005c82d0(WorldView140 *w) {
@@ -249,7 +250,7 @@ void FUN_005c82d0(WorldView140 *w) {
       NuPortalVisibility(w->scene);
       WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
     }
-    FUN_006f04f0(w->scene);
+    FUN_006f04f0((nugscn_s *)w->scene);
     if (w->scene->f110 != 0) {
       WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
     }
@@ -506,7 +507,7 @@ void LoadTerrainFile(WORLDINFO *world) {
 // GLOBAL: LEGOBATMAN 0x00abe184
 extern i32 Grass_Available;
 
-i32 edgraLoadPage(char *path, void *scene, void *terrain, u32 *buffer,
+i32 edgraLoadPage(char *path, nugscn_s *scene, void *terrain, variptr_u *buffer,
                   void **buffer_end);
 
 // FUNCTION: LEGOBATMAN 0x005c8f30
@@ -517,9 +518,9 @@ void LoadGrassFile(WORLDINFO *world) {
   if (Grass_Available) {
     sprintf(path, "%s.gra", world->config_file);
     if (NuFileExists(path)) {
-      world->page_grass =
-          edgraLoadPage(path, world->current_gscn, world->terrain,
-                        &world->giz_buffer, &world->giz_buffer_end);
+      world->page_grass = edgraLoadPage(
+          path, (nugscn_s *)world->current_gscn, world->terrain,
+          (variptr_u *)&world->giz_buffer, &world->giz_buffer_end);
     }
   }
 }
@@ -561,7 +562,7 @@ void CharacterMiniKits_Dump(Unk647660Obj *o);
 void FUN_00648040(Unk00648040Obj *o);
 void CharScenes_LevelDump(CSWORLD_s *world);
 void CutScenes_Destroy(cutsys_s *system);
-void NuGScnRemove(Unk007325c0Obj *obj);
+void NuGScnRemove(nugscn_s *obj);
 void FUN_005819e0(i8 page);
 void FUN_00581b20(i8 page);
 void edpartStopPage(char page);
@@ -834,7 +835,7 @@ void FUN_005c93b0(WORLDINFO *world) {
   CharScenes_LevelDump((CSWORLD_s *)world);
   CutScenes_Destroy(world->cutscene_sys);
   if (world->icons_scene != NULL) {
-    NuGScnRemove((Unk007325c0Obj *)world->icons_scene);
+    NuGScnRemove((nugscn_s *)world->icons_scene);
     world->icons_scene = NULL;
   }
   if (world->page_pp != -1) {
@@ -874,15 +875,15 @@ void FUN_005c93b0(WORLDINFO *world) {
   FUN_007329e0((int *)&world->ripple_mtls, 0);
   FUN_00656610((RippleMtlOwner *)world);
   if (world->current_gscn != NULL) {
-    NuGScnRemove((Unk007325c0Obj *)world->current_gscn);
+    NuGScnRemove((nugscn_s *)world->current_gscn);
     world->current_gscn = NULL;
   }
   if (world->unk148 != NULL) {
-    NuGScnRemove((Unk007325c0Obj *)world->unk148);
+    NuGScnRemove((nugscn_s *)world->unk148);
     world->unk148 = NULL;
   }
   if (world->unk144 != NULL) {
-    NuGScnRemove((Unk007325c0Obj *)world->unk144);
+    NuGScnRemove((nugscn_s *)world->unk144);
     world->unk144 = NULL;
   }
   world->unk110 = 0;

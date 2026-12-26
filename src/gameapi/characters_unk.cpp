@@ -212,7 +212,7 @@ struct CharSysView {
   char *chars;
 };
 extern CharSysView *apicharsys;
-i32 InModelList(u8 *list, i32 id, i32 *out_index);
+i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
 
 // FUNCTION: LEGOBATMAN 0x0061f430
 void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
@@ -222,7 +222,8 @@ void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
   for (i32 i = 0; i < apicharsys->count; i++) {
     i32 id = *(i16 *)(apicharsys->chars + i * 0x6c);
     if (CharScene_Area[id].scene == NULL && (GCDataList[id].flags144 & 0x400)) {
-      if (InModelList(list, id, &i) != 0 && list[i * 4 + 2] != 0) {
+      if (InModelList((APICHARACTERMODELLIST_s *)list, id, &i) != 0 &&
+          list[i * 4 + 2] != 0) {
         CharScene_Load(id, &CharScene_Area[id], buf, buf_end);
       }
     }
@@ -755,7 +756,7 @@ extern HOSEMTL_s *g_hoseMtlTextured;
 // GLOBAL: LEGOBATMAN 0x00963fb4
 extern i32 g_hoseUseCharTexture;
 
-void NuMtlUpdate(HOSEMTL_s *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 HOSEMTL_s *NuMtlCreate(i32 count);
 
 // same as the Mac's initHose
@@ -769,7 +770,7 @@ void initHose() {
   g_hoseMtl->attrib_14 = 0;
   g_hoseMtl->alpha = 1.0f;
   g_hoseMtl->attrib_lo = 0;
-  NuMtlUpdate(g_hoseMtl);
+  NuMtlUpdate((numtl_s *)g_hoseMtl);
   g_hoseMtlTextured = NuMtlCreate(1);
 }
 // GLOBAL: LEGOBATMAN 0x00851084
@@ -824,7 +825,7 @@ void DrawHose(GameObject_s *object) {
       HOSEPART_s *part = obj->p50->parts->parts[i];
       if (part->type == 5) {
         g_hoseMtlTextured->tid = part->tid;
-        NuMtlUpdate(g_hoseMtlTextured);
+        NuMtlUpdate((numtl_s *)g_hoseMtlTextured);
         mtl = g_hoseMtlTextured;
       }
     }
@@ -877,7 +878,8 @@ i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
   CHARACTERDATA *c = CDataList;
   GCDATA *g = GCDataList;
   for (i32 i = 0; i < CHARCOUNT; i++, c++, g++) {
-    if (list != NULL && InModelList(list, i, NULL) != 0)
+    if (list != NULL &&
+        InModelList((APICHARACTERMODELLIST_s *)list, i, NULL) != 0)
       continue;
     if (flag != 0 && FUN_00620440(mask) != NULL)
       continue;

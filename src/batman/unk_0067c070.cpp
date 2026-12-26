@@ -101,7 +101,9 @@ extern NuWGrp *g_nuWindCur;
 extern f32 g_nuWindCamX;
 extern f32 g_nuWindCamY;
 extern f32 g_nuWindCamZ;
-extern int NuSpecialDrawAt(u32 *sp, NuWMtx *mtx);
+struct nuhspecial_s;
+struct numtx_s;
+extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 struct NuWSrc {
   void *scene;
@@ -489,7 +491,8 @@ void NuWindDraw(void) {
           }
           special.scene = group->scene;
           special.display_special = group->special;
-          if (NuSpecialDrawAt((u32 *)&special, matrix) != 0) {
+          if (NuSpecialDrawAt((nuhspecial_s *)&special, (numtx_s *)matrix) !=
+              0) {
             group->drawn = 1;
           }
         }

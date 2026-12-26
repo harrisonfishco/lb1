@@ -669,7 +669,7 @@ i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
 }
 
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
-void AddGameDebris(void *page, i32 id, nuvec_s *pos);
+i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // GLOBAL: LEGOBATMAN 0x0095fe5c
@@ -683,8 +683,10 @@ void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
   position.y = ((SPINNER *)object->techno)->position.y +
                (qrand() * (1.0f / 65535.0f) * 0.25f + 0.15f);
   position.z = ((SPINNER *)object->techno)->position.z;
-  AddGameDebris(g_unk00960894->p138, GizSpinnerGDeb_Fail[1], &position);
-  AddGameDebris(g_unk00960894->p138, GizSpinnerGDeb_Fail[2], &position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, GizSpinnerGDeb_Fail[1],
+                &position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, GizSpinnerGDeb_Fail[2],
+                &position);
   GameAudio_PlaySfx(0x4c, &((SPINNER *)object->techno)->position, 0, 0);
 }
 
@@ -1747,7 +1749,7 @@ i32 qrand(void);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-i32 ObjHitObj(char *a, char *b, i32 c, i32 d, i32 e, i32 f);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 
@@ -1811,7 +1813,7 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
         spinner->flags84 = (spinner->flags84 & ~0x40) | 0x20;
         owner->b9db = -1;
         owner->techno = NULL;
-        ObjHitObj(NULL, (char *)owner, 1, 0, 0, 1);
+        ObjHitObj(NULL, (GameObject_s *)owner, 1, 0, 0, 1);
       }
     }
     if (spinner->f2d0 > 0.0f) {

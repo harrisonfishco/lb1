@@ -591,7 +591,9 @@ void GizmoBlowups_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
 // GLOBAL: LEGOBATMAN 0x00966624
 extern i32 g_unk00966624; // default explosion debris type, -1 = none
 
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+struct APIDEBRISSYS_s;
+struct nuvec_s;
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 char *NuSpecialGetName(nuhspecial_s *sp);
@@ -796,7 +798,8 @@ void GizmoBlowUp_PlaySfx(GIZMOBLOWUP_s *blowup, nuvec_s *position) {
 // FUNCTION: LEGOBATMAN 0x005d9810
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position) {
   if (g_unk00966624 != -1)
-    AddGameDebris(g_unk00960894->p138, g_unk00966624, position);
+    AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, g_unk00966624,
+                  position);
 }
 
 struct PART_s;
@@ -1032,7 +1035,8 @@ extern void (*g_unk00ac738c)(GIZMOBLOWUP_s *blowup);
 // GLOBAL: LEGOBATMAN 0x00ab08a0
 extern void (*g_unk00ab08a0)(GIZMOBLOWUP_s *blowup);
 
-void ObjHitObj(void *a, void *target, i32 damage, i32 b, i32 c, i32 context);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
+              i32 context);
 void Unk_GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup);
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
@@ -1151,7 +1155,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
           f32 y = blowup->f58.y - p->pos.y;
           f32 z = blowup->f58.z - p->pos.z;
           if (x * x + y * y + z * z < radius_sq)
-            ObjHitObj(NULL, p, blowup->b11a, 1, 0, hit_context);
+            ObjHitObj(NULL, (GameObject_s *)p, blowup->b11a, 1, 0, hit_context);
         }
       }
     }

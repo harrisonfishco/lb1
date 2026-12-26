@@ -70,11 +70,16 @@ struct Unk0050d450Area;
 struct WORLDINFO_s;
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void *memset(void *dst, int c, unsigned int n);
-i32 NuSpecialFind(void *scene, void *out, const char *name, i32 flags);
-i32 NuSpecialExistsFn(void *sp);
+struct nugscn_s;
+struct nuhspecial_s;
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
+struct nuhspecial_s;
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
 Unk0050d450Area *AISysFindArea(void *sys, char *name);
 void *FUN_005cab70(void *world, const char *name);
-void *GizmoFindByName(void *sys, i32 type, char *name);
+struct GIZMO_s;
+struct GIZMOSYS_s;
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type, char *name);
 Unk0050db90Tgt *CheckGizAIMessage(void *sys, const char *name, void *msg);
 extern Unk0050db90Tgt *g_unk009ca264;
 extern void *gizaimessagesys;
@@ -143,56 +148,73 @@ void SlumsB_Init(WORLDINFO_s *world_) {
       sprintf(buf, "dot_off_0%d", g_unk009cf3cc + 1);
     else
       sprintf(buf, "dot_off_%d", g_unk009cf3cc + 1);
-    NuSpecialFind(world->scene, &g_9ceffc[g_unk009cf3cc], buf, 1);
+    NuSpecialFind((nugscn_s *)world->scene,
+                  (nuhspecial_s *)&g_9ceffc[g_unk009cf3cc], buf, 1);
     if (g_unk009cf3cc < 9)
       sprintf(buf, "dot_flash_0%d", g_unk009cf3cc + 1);
     else
       sprintf(buf, "dot_flash_%d", g_unk009cf3cc + 1);
-    NuSpecialFind(world->scene, &g_9cf0bc[g_unk009cf3cc], buf, 1);
+    NuSpecialFind((nugscn_s *)world->scene,
+                  (nuhspecial_s *)&g_9cf0bc[g_unk009cf3cc], buf, 1);
     if (g_unk009cf3cc < 9)
       sprintf(buf, "dot_select_0%d", g_unk009cf3cc + 1);
     else
       sprintf(buf, "dot_select_%d", g_unk009cf3cc + 1);
-    NuSpecialFind(world->scene, &g_9cf17c[g_unk009cf3cc], buf, 1);
+    NuSpecialFind((nugscn_s *)world->scene,
+                  (nuhspecial_s *)&g_9cf17c[g_unk009cf3cc], buf, 1);
     if (g_unk009cf3cc < 9)
       sprintf(buf, "dot_finish_0%d", g_unk009cf3cc + 1);
     else
       sprintf(buf, "dot_finish_%d", g_unk009cf3cc + 1);
-    NuSpecialFind(world->scene, &g_9cf23c[g_unk009cf3cc], buf, 1);
+    NuSpecialFind((nugscn_s *)world->scene,
+                  (nuhspecial_s *)&g_9cf23c[g_unk009cf3cc], buf, 1);
     if (g_unk009cf3cc < 9)
       sprintf(buf, "dot_on_0%d", g_unk009cf3cc + 1);
     else
       sprintf(buf, "dot_on_%d", g_unk009cf3cc + 1);
-    NuSpecialFind(world->scene, &g_9cf2fc[g_unk009cf3cc], buf, 1);
-    if (!NuSpecialExistsFn(&g_9ceffc[g_unk009cf3cc]) ||
-        !NuSpecialExistsFn(&g_9cf0bc[g_unk009cf3cc]) ||
-        !NuSpecialExistsFn(&g_9cf17c[g_unk009cf3cc]) ||
-        !NuSpecialExistsFn(&g_9cf23c[g_unk009cf3cc])) {
+    NuSpecialFind((nugscn_s *)world->scene,
+                  (nuhspecial_s *)&g_9cf2fc[g_unk009cf3cc], buf, 1);
+    if (!NuSpecialExistsFn((nuhspecial_s *)&g_9ceffc[g_unk009cf3cc]) ||
+        !NuSpecialExistsFn((nuhspecial_s *)&g_9cf0bc[g_unk009cf3cc]) ||
+        !NuSpecialExistsFn((nuhspecial_s *)&g_9cf17c[g_unk009cf3cc]) ||
+        !NuSpecialExistsFn((nuhspecial_s *)&g_9cf23c[g_unk009cf3cc])) {
       break;
     }
     g_unk009cf3cc++;
   } while (g_unk009cf3cc < 16);
   g_9ceff8 = (void *)AISysFindArea(world->ai_sys, "DISCO");
-  NuSpecialFind(world->scene, &g_9cee10, "walllights1", 1);
-  NuSpecialFind(world->scene, &g_9cee1c, "walllights2", 1);
-  NuSpecialFind(world->scene, &g_9ceefc, "walllights1_disco", 1);
-  NuSpecialFind(world->scene, &g_9cef08, "walllights2_disco", 1);
-  NuSpecialFind(world->scene, &g_9cef60, "striplights1", 1);
-  NuSpecialFind(world->scene, &g_9cef6c, "striplights1b", 1);
-  NuSpecialFind(world->scene, &g_9cedbc, "discolight1", 1);
-  NuSpecialFind(world->scene, &g_9cedc8, "discolight2", 1);
-  NuSpecialFind(world->scene, &g_9cf3e0, "discorm_wall_on", 1);
-  NuSpecialFind(world->scene, &g_9cef40, "discorm_wall_off", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cee10,
+                "walllights1", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cee1c,
+                "walllights2", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9ceefc,
+                "walllights1_disco", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef08,
+                "walllights2_disco", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef60,
+                "striplights1", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef6c,
+                "striplights1b", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cedbc,
+                "discolight1", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cedc8,
+                "discolight2", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cf3e0,
+                "discorm_wall_on", 1);
+  NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef40,
+                "discorm_wall_off", 1);
   g_9c9fc0 = FUN_005cab70(world, "build_discoball");
   g_9c9fc4 = FUN_005cab70(world, "build_column1");
   g_9c9fc8 = FUN_005cab70(world, "build_column2");
   i32 i;
   for (i = 0; i < 3; i++) {
     sprintf(buf, "disco_on_spin%d", i + 3);
-    NuSpecialFind(world->scene, &g_9cef1c[i], buf, 1);
+    NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef1c[i], buf,
+                  1);
     if (g_9cb33c == 0) {
       sprintf(buf, "disco_off%d", i + 1);
-      g_9cf3ec[i] = GizmoFindByName(world->gizmo_sys, g_93e144, buf);
+      g_9cf3ec[i] =
+          GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys, g_93e144, buf);
     }
   }
   g_9cedb8 = 0;
@@ -602,7 +624,7 @@ extern i16 g_unk009cf3fc;
 extern i16 g_unk009cf3fe;
 extern i16 g_unk009cf400;
 Unk0050d330Mtx *NuSpecialGetDrawMtx(Unk0050d330Sp *sp);
-i32 NuSpecialDrawAt(Unk0050d330Sp *sp, Unk0050d330Mtx *mtx);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x0050d330
 void FUN_0050d330(void) {
@@ -613,15 +635,15 @@ void FUN_0050d330(void) {
     i32 bit = 1 << i;
     if (bit & g_unk009cf3fe) {
       if (i != 5 && i != 6 && i != 9 && i != 10)
-        NuSpecialDrawAt(&sp[3][i], &m);
+        NuSpecialDrawAt((nuhspecial_s *)&sp[3][i], (numtx_s *)&m);
     } else if (bit & g_unk009cf400) {
-      NuSpecialDrawAt(&sp[4][i], &m);
+      NuSpecialDrawAt((nuhspecial_s *)&sp[4][i], (numtx_s *)&m);
     } else if (bit & g_unk009cf3fc) {
-      NuSpecialDrawAt(&sp[2][i], &m);
+      NuSpecialDrawAt((nuhspecial_s *)&sp[2][i], (numtx_s *)&m);
     } else if (bit & g_unk009cf3fa) {
-      NuSpecialDrawAt(&sp[1][i], &m);
+      NuSpecialDrawAt((nuhspecial_s *)&sp[1][i], (numtx_s *)&m);
     } else if (bit & g_unk009cf3f8) {
-      NuSpecialDrawAt(&sp[0][i], &m);
+      NuSpecialDrawAt((nuhspecial_s *)&sp[0][i], (numtx_s *)&m);
     }
   }
 }
@@ -756,10 +778,10 @@ void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
     }
   }
   Unk50c100World *world = (Unk50c100World *)world_;
-  g_unk009ca180 =
-      GizmoFindByName(world->gizmo_sys, pickup_gizmotype_id, "m_pup1");
-  g_unk009ca184 = GizmoFindByName(world->gizmo_sys, minicut_gizmotype_id,
-                                  "Mini_StationOpe");
+  g_unk009ca180 = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
+                                  pickup_gizmotype_id, "m_pup1");
+  g_unk009ca184 = GizmoFindByName((GIZMOSYS_s *)world->gizmo_sys,
+                                  minicut_gizmotype_id, "Mini_StationOpe");
   g_unk009ca128 = GizObstacle_FindByName((GIZOBSTACLESYS *)world->obstacle_sys,
                                          "obst_GoopStatio");
   g_unk009c9fd0 = GetNamedGameObject(world->ai_sys, "Char_Hove");
@@ -1053,10 +1075,12 @@ void ChemicalWorks_C_Reset(WORLDINFO_s *world) {
     }
   }
   g_unk00aca840 = 0.0f;
-  NuSpecialFind((void *)world->scn140, (void *)&g_unk009ca300, "sliders1", 0);
-  NuSpecialFind((void *)world->scn140, (void *)&g_unk009ca30c, "PaintPipe1", 0);
-  NuSpecialFind((void *)g_unk00960894->scn140, (void *)&g_unk009ca318, "Bomb",
-                0);
+  NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&g_unk009ca300,
+                "sliders1", 0);
+  NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&g_unk009ca30c,
+                "PaintPipe1", 0);
+  NuSpecialFind((nugscn_s *)g_unk00960894->scn140,
+                (nuhspecial_s *)&g_unk009ca318, "Bomb", 0);
   if (g_unk009ca1b0 & 1) {
     g_unk009c9ff0 = NuSpecialGetInstAnim(&g_unk009ca300);
   }

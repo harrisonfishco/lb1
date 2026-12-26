@@ -489,7 +489,7 @@ struct CopyMtl {
 };
 CopyMtl *NuMtlCreate3D(i32 count);
 CopyMtl *NuMtlCreateEx3D(i32 count, u32 plane);
-void NuMtlUpdate(CopyMtl *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
                        i32 depth_mode, i32 filter_mode);
 i32 NuTexRead(char *path, variptr_u *buf, variptr_u buf_end);
@@ -520,7 +520,7 @@ CreateCopyMatInline(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
   material->tex = original->tex;
   material->prio = original->prio;
   material->flags = (material->flags & 0xfffffffd) | 1;
-  NuMtlUpdate(material);
+  NuMtlUpdate((numtl_s *)material);
   return material;
 }
 
@@ -544,7 +544,7 @@ CreateAlphaBlendTexture(variptr_u *buffer, variptr_u buffer_end, char *name,
   }
   material->tex = (i16)texture_id;
   material->prio = (u16)sort_priority;
-  NuMtlUpdate(material);
+  NuMtlUpdate((numtl_s *)material);
   return material;
 }
 
@@ -761,7 +761,7 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
   texture_id = DebMat[0]->tex;
   DebMat[0]->z_mode = 1;
   DebMat[0]->alpha_test = 1;
-  NuMtlUpdate(DebMat[0]);
+  NuMtlUpdate((numtl_s *)DebMat[0]);
   DebMat[1] = CreateCopyMat(DebMat[0], 1, 0, 3, 0);
   DebMat[2] = CreateCopyMat(DebMat[0], 1, 1, 1, 1);
   DebMat[3] = CreateCopyMat(DebMat[0], 1, 3, 1, 1);
@@ -801,7 +801,7 @@ void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
   DebMat[7]->vertex_format |= 0x100000;
   DebMat[7]->transform_scale = 0.25f;
   DebMat[7]->material_kind = 0x97;
-  NuMtlUpdate(DebMat[7]);
+  NuMtlUpdate((numtl_s *)DebMat[7]);
   DebMat[8] = CreateCopyMatInline(DebMat[0], 0, 6, 0, 1);
   DebMat[10] = CreateCopyMatInline(DebMat[2], 0, 1, 1, 1);
   DebMat[11] = CreateCopyMatInline(DebMat[3], 0, 3, 1, 1);

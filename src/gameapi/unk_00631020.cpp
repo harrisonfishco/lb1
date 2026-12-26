@@ -415,13 +415,16 @@ extern i32 g_unk00960590;
 extern i32 g_unk009604f8;
 extern i16 g_unk00961ad0;
 extern i16 g_unk009618d0;
-void Player_ClearContext(Unk631670Obj *o, i32 mode);
-void Player_ResetContexts(Unk631670Obj *o);
+struct GameObject_s;
+void Player_ClearContext(GameObject_s *o, i32 mode);
+void Player_ResetContexts(GameObject_s *o);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 mode);
 void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
-void PlayHurtSfx(Unk631670Obj *o);
+void PlayHurtSfx(GameObject_s *o);
 void FUN_0043eab0(Unk631670Obj *o, i32 a, f32 b);
-void KillPlayer(Unk631670Obj *o, i32 a, i32 b, nuvec_s *c);
+struct GameObject_s;
+struct nuvec_s;
+i32 KillPlayer(GameObject_s *o, i32 a, i32 b, nuvec_s *c);
 i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x00631670
@@ -444,14 +447,14 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
         if (b->b254 != 0) {
           FUN_0043eab0(b, 1, 0.0f);
         }
-        KillPlayer(b, 2, 1, 0);
+        KillPlayer((GameObject_s *)b, 2, 1, 0);
       } else {
         if ((g_unk00961ad0 != -1 && b->tab->slots[g_unk00961ad0] != 0) ||
             (g_unk009618d0 != -1 && b->tab->slots[g_unk009618d0] != 0)) {
           nuvec_s d;
           u16 ang;
-          Player_ClearContext(b, 0);
-          Player_ResetContexts(b);
+          Player_ClearContext((GameObject_s *)b, 0);
+          Player_ResetContexts((GameObject_s *)b);
           b->b9db = (i8)g_unk00960590;
           if (g_unk00961ad0 == -1 || b->tab->slots[g_unk00961ad0] == 0) {
             b->f9d0 = g_unk009618d0;
@@ -481,7 +484,7 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
           }
           b->f11e4 = 0.0f;
           NewBuzzFrames(*a->pads, 1, 0);
-          PlayHurtSfx(b);
+          PlayHurtSfx((GameObject_s *)b);
           NewBuzz(*b->pads, 0.1f, 0);
           return 1;
         }

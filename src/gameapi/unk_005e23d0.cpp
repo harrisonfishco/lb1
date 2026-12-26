@@ -495,9 +495,10 @@ struct SPLINEPOS_s {
   f32 along;                  // 0x1c
 };
 
-i32 NuSpecialExistsFn(void *sp);
-i32 NuSpecialGetVisibilityFn(void *sp);
-f32 SplineLength(void *spline, i32 closed);
+struct nuhspecial_s;
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+f32 SplineLength(nugspline_s *spline, i32 closed);
 void InitSplinePosition(SPLINEPOS_s *pos, struct nugspline_s *spline, f32 d,
                         i32 a);
 void MoveSplinePosition(SPLINEPOS_s *pos, f32 d);
@@ -514,10 +515,10 @@ void FUN_005e2e90(Unk5e2e90World *w) {
   i32 i;
   for (i = 0; i < w->count; i++) {
     if (w->ents[i].id == g_unk00ad1fdc &&
-        NuSpecialExistsFn(w->ents[i].sp) != 0 &&
-        NuSpecialGetVisibilityFn(w->ents[i].sp) != 0 &&
+        NuSpecialExistsFn((nuhspecial_s *)w->ents[i].sp) != 0 &&
+        NuSpecialGetVisibilityFn((nuhspecial_s *)w->ents[i].sp) != 0 &&
         !(NuRandFloat() > rate * (f64)0.1f)) {
-      f32 len = SplineLength(w->ents[i].spline, 0);
+      f32 len = SplineLength((nugspline_s *)w->ents[i].spline, 0);
       SPLINEPOS_s pos;
       nuvec_s dir, best;
       f32 bestd;
@@ -590,7 +591,7 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
     w->tblcount = 0;
     for (i = 0; i < w->count; i++) {
       if (w->ents[i].id == g_unk00ad1fdc &&
-          NuSpecialExistsFn(w->ents[i].sp) == 0) {
+          NuSpecialExistsFn((nuhspecial_s *)w->ents[i].sp) == 0) {
         i16 *sp = (i16 *)w->ents[i].spline;
         if (sp != 0 && *sp >= 1) {
           n = 0;
@@ -650,7 +651,7 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem, void **unused) {
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *tmp);
 f32 NuFmax(f32 a, f32 b);
 f32 NuFmin(f32 a, f32 b);
-void ConstantRumble(char *obj, f32 a, f32 b);
+void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 extern char *g_unk00ab3960[8];
 // GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 g_unk00acb714;
@@ -706,7 +707,7 @@ void FUN_005e3410(Unk5e30f0World *w) {
         FUN_005e2de0((Unk5e2de0A *)w, (Unk5e2de0B *)g_unk00ab3960[j],
                      NuFmin(0.2f, NuFmax(0.05f / best, 0.001f)));
         if (best < g_unk00961728)
-          ConstantRumble(g_unk00ab3960[j],
+          ConstantRumble((GameObject_s *)g_unk00ab3960[j],
                          (1.0f - best / g_unk00961728) * g_unk0096172c, 0.0f);
       }
     }

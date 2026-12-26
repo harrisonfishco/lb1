@@ -616,15 +616,16 @@ struct HitObjView {
   u32 flags140c;
 };
 void FUN_005f4550(HitObjView *a, HitObjView *b, i32 c);
-i32 ObjHitObj_Flags(HitObjView *obj);
-void ObjHitObj(HitObjView *a, HitObjView *b, i32 c, i32 flags, i32 e, i32 f);
+i32 ObjHitObj_Flags(GameObject_s *obj);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 flags, i32 e, i32 f);
 // FUNCTION: LEGOBATMAN 0x006063f0
 static void FUN_006063f0(HitObjView *a, HitObjView *b) {
   if (a == 0 || b == 0) {
     return;
   }
   FUN_005f4550(a, b, -1);
-  ObjHitObj(a, b, 1, ObjHitObj_Flags(a) | 0x8000, 0, 1);
+  ObjHitObj((GameObject_s *)a, (GameObject_s *)b, 1,
+            ObjHitObj_Flags((GameObject_s *)a) | 0x8000, 0, 1);
   b->flags140c |= 4;
 }
 

@@ -452,8 +452,8 @@ extern Unk5a73d0Player *g_unk00ab3960;
 extern Unk5a73d0Player *g_unk00ab3964;
 
 f32 NuFmod(f32 a, f32 b);
-i32 NuSpecialDrawAt(Unk5a73d0Special *sp, void *mtx);
-i32 NuSpecialDrawAtAlpha(Unk5a73d0Special *sp, void *mtx, f32 alpha);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 
 struct Unk5a7210Obj {
   char pad0[0x1fc];
@@ -529,7 +529,7 @@ static void FUN_005a7310(Unk5a73d0Ent *ent, i32 index, void *mtx) {
   NuMtxRotateY((numtx_s *)mtx, (u16)ent->s7c);
   NuMtxTranslate((numtx_s *)mtx, &ent->p50);
 }
-void FloorTarget_Draw(Unk5a73d0World *world, nuvec_s *position, u16 x_rotation,
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 
@@ -572,12 +572,14 @@ void FUN_005a73d0(Unk5a73d0World *world) {
         i16 id = *(i16 *)((char *)ent->type + off + 0x1c);
         if (id != -1 && world->specials[id].active) {
           FUN_005a7310(ent, i, mtx);
-          NuSpecialDrawAt(
-              &world->specials[*(i16 *)((char *)ent->type + off + 0x1c)], mtx);
+          NuSpecialDrawAt((nuhspecial_s *)(&world->specials[*(
+                              i16 *)((char *)ent->type + off + 0x1c)]),
+                          (numtx_s *)mtx);
           if (i == 3 && (ent->flags8b & 1)) {
             i32 id16 = ent->type->id16;
             if (id16 != -1 && world->specials[id16].active)
-              NuSpecialDrawAtAlpha(&world->specials[id16], mtx, pulse);
+              NuSpecialDrawAtAlpha((nuhspecial_s *)&world->specials[id16],
+                                   (numtx_s *)mtx, pulse);
           }
         }
       }
@@ -593,14 +595,15 @@ void FUN_005a73d0(Unk5a73d0World *world) {
         NuMtxTranslate((numtx_s *)mtx, &ent->type->b[i].v);
         NuMtxRotateY((numtx_s *)mtx, (u16)ent->s7c);
         NuVecAdd((nuvec_s *)&mtx[12], (nuvec_s *)&mtx[12], &ent->p50);
-        NuSpecialDrawAt(&world->specials[ent->type->b[i].id], mtx);
+        NuSpecialDrawAt((nuhspecial_s *)&world->specials[ent->type->b[i].id],
+                        (numtx_s *)mtx);
       }
     }
     if (ent->fc0 > 0.0f) {
       if (Unk5a73d0_Wants(g_unk00ab3960, ent) ||
           Unk5a73d0_Wants(g_unk00ab3964, ent)) {
-        FloorTarget_Draw(world, &ent->p5c, ent->s7e, ent->s80, ent->fc0, 1.0f,
-                         -1, -1);
+        FloorTarget_Draw((WORLDINFO_s *)world, &ent->p5c, ent->s7e, ent->s80,
+                         ent->fc0, 1.0f, -1, -1);
       }
     }
   }
@@ -757,7 +760,7 @@ struct Unk5a7b30Target {
 };
 
 void Technos_FindTgt(char *obj);
-i32 NuSpecialGetVisibilityFn(void *sp);
+i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 struct Unk5a7970Vt {
   char pad0[0x34];
@@ -860,7 +863,7 @@ i32 Unk5a7b30(Unk5a7b30Obj *obj) {
       break;
     }
     case 2:
-      if (NuSpecialGetVisibilityFn(obj->target)) {
+      if (NuSpecialGetVisibilityFn((nuhspecial_s *)obj->target)) {
         return 1;
       }
       break;
@@ -944,7 +947,7 @@ void *FUN_005a7dd0(char *obj);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 nuvec_s *FUN_00447740(char *ctx, char *obj);
 void FUN_00415d00(f32 *pos, i32 a, f32 b);
-void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
@@ -1136,7 +1139,8 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
                 techno->partner->name);
             techno->partner->flags140c |= 0x1000000;
             AddVariableShotDebrisEffect(world->effects->list[g_unk00966624].id,
-                                        &techno->partner->pos.x, 1, 0, 0);
+                                        (nuvec_s *)&techno->partner->pos.x, 1,
+                                        0, 0);
             FUN_00415d00(&techno->partner->pos.x, 7, 1.0f);
             KillGameObject((GameObject_s *)techno->partner, 4, 0);
             techno->partner->kill_pos = *pos;

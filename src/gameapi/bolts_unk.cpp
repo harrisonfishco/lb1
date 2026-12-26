@@ -1226,7 +1226,7 @@ NUFPAR *NuFParOpen(i32 file_handle);
 i32 NuFileOpen(char *path, i32 mode);
 void NuFileClose(i32 file);
 void NuFParClose(NUFPAR *parser);
-void *GameBufferAlloc(void *buf, void *buf_end, i32 size);
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 // GLOBAL: LEGOBATMAN 0x00ab057c
 extern i32 g_unk00ab057c;
 
@@ -1264,8 +1264,8 @@ void BoltSys_Init(char *path, BTSys_s *system, void *buf, void *buf_end) {
         }
         NuFParClose(parser);
         if (count != 0) {
-          BoltSys->types =
-              (BoltTypeKw_s *)GameBufferAlloc(buf, buf_end, count * 0xb0);
+          BoltSys->types = (BoltTypeKw_s *)GameBufferAlloc(
+              (variptr_u *)buf, (variptr_u *)buf_end, count * 0xb0);
           BoltSys->count = 0;
           parser = NuFParOpen(file);
           NuFParPushCom(parser, BoltType_ConfigKeywords);
@@ -1573,7 +1573,8 @@ struct BoltPlayerRef_s {
   u8 pad0[0x112c];
   BoltPad_s *pad112c; // 0x112c
 };
-void KillPart(BoltPart_s *part, i32 reason);
+struct PART_s;
+void KillPart(PART_s *part, i32 reason);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
                               float scale_a, nuvec_s *position_b,
@@ -1624,7 +1625,7 @@ BoltPart_s *Bolt_HitParts(BOLT *bolt, NUVEC *points, NUVEC *minimum,
         if (BoltSys->hit_part && BoltSys->hit_part(bolt, part) == 1) {
           return part;
         }
-        KillPart(part, reason);
+        KillPart((PART_s *)part, reason);
         return part;
       }
     }

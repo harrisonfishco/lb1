@@ -3856,7 +3856,7 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
 // NuTimeBarSlotSetEx, NuPostEffectTiming, NuMovieGrabFrame, NuScreenDump,
 // NuRndrFrameLights::Reset).
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
-void NuRndrBeginScene(int);
+i32 NuRndrBeginScene(i32);
 char *GetPCStartupMessage(void);
 void PrintStartupString(int colour, char *fmt, ...);
 void NuRndrEndScene(void);

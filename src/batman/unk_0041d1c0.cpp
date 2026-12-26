@@ -424,7 +424,7 @@ void FUN_0041e0c0(char *obj) {
 extern i32 HIGHGAMEOBJECT;
 extern char *g_unk00ab364c;
 void FreeTorpedoPacket(void **packet);
-void RemoveGameObject(char *object, i32 unused);
+void RemoveGameObject(GameObject_s *object, i32 unused);
 
 // The original calls this out of line from InitCreature (other file of the
 // same unit); the register convention needs a same-TU caller.
@@ -532,7 +532,7 @@ void FUN_0041e3e0() {
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++, obj += 0x1648) {
     if ((*(u8 *)(obj + 0x1fc) & 1) && (*(u32 *)(obj + 0x1f8) & 0x400)) {
       FreeTorpedoPacket((void **)(obj + 0x114c));
-      RemoveGameObject(obj, 1);
+      RemoveGameObject((GameObject_s *)obj, 1);
     }
   }
 }
@@ -907,8 +907,8 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 void MoveSplinePosition(void *position, f32 distance);
-void PointAlongSpline(void *spline, f32 along, nuvec_s *position, u16 *angle,
-                      u16 *pitch, i32 looping);
+void PointAlongSpline(nugspline_s *spline, f32 along, nuvec_s *position,
+                      u16 *angle, u16 *pitch, i32 looping);
 f32 FUN_004b8940(GameObject_s *obj, void *a);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -1326,7 +1326,7 @@ void FUN_0041f150(GameObject_s *obj) {
   }
   distance = FRAMETIME * speed;
   MoveSplinePosition(&object->movement_spline_position, distance);
-  PointAlongSpline(object->movement_spline_position.spline,
+  PointAlongSpline((nugspline_s *)object->movement_spline_position.spline,
                    object->movement_spline_position.along, &position,
                    (u16 *)&angle, (u16 *)&pitch,
                    object->movement_spline_position.looping);
@@ -1803,9 +1803,9 @@ extern f32 DAT_00851120;
 i32 Unk_006370f0(void *a, void *b);
 void FUN_0043eab0(void *o, int a, f32 f);
 u32 FUN_0048df00(void *o, i32 type);
-i32 KillPlayer(void *obj, i32 a, i32 force, nuvec_s *pos);
+i32 KillPlayer(GameObject_s *obj, i32 a, i32 force, nuvec_s *pos);
 void AddPickups(i32 a, i32 b, i32 c, i32 d, nuvec_s *pos, nuvec_s *dir, f32 e,
-                i32 f, f32 g, f32 h, void *obj, i32 i, i32 j);
+                i32 f, f32 g, f32 h, GameObject_s *obj, i32 i, i32 j);
 
 // FUNCTION: LEGOBATMAN 0x00420770
 static __declspec(noinline) i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
@@ -1842,9 +1842,9 @@ cont:
   if ((*(u8 *)(obj + 0x1fc) & 0x80) && BonusWinner == -1) {
     u32 t = FUN_0048df00(obj, 1);
     AddPickups(t, 0, 0, 0, (nuvec_s *)(obj + 0x80), 0, DAT_00851120, -1, 1.0f,
-               g_unk00852224, obj, 1, 0);
+               g_unk00852224, (GameObject_s *)obj, 1, 0);
   }
-  KillPlayer(obj, 2, 1, 0);
+  KillPlayer((GameObject_s *)obj, 2, 1, 0);
   return 1;
 fail:
   return 0;
@@ -2043,7 +2043,7 @@ void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void FUN_004cffa0(void *obj, f32 *a, f32 b, f32 c, f32 *d);
 i32 CannotKill(void *obj);
-i32 NoLayerKill(void *obj);
+i32 NoLayerKill(GameObject_s *obj);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *victim, i32 a, i32 b, i32 c,
               i32 d);
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
@@ -2800,7 +2800,7 @@ void FUN_004208f0(GameObject_s *obj) {
             if (object->model_draw_result != 0) {
               FUN_0043eab0(object, 0, 0.0f);
             }
-            KillPlayer(object, 3, 1, NULL);
+            KillPlayer((GameObject_s *)object, 3, 1, NULL);
           }
         } else if ((object->flags1fc & 4) == 0 && g_unk00acafd0 == 0) {
           Unk4208f0Impact *impacts;
@@ -2825,7 +2825,8 @@ void FUN_004208f0(GameObject_s *obj) {
               (object->ground_layer == 3 || object->ground_layer == 5 ||
                ((object->character_data->model_flags & 0x2000) == 0 &&
                 (GAMECHAR(object)->flags13c & 0x4000000) == 0)) &&
-              NoLayerKill(object) == 0 && object->character_context != 0x5d) {
+              NoLayerKill((GameObject_s *)object) == 0 &&
+              object->character_context != 0x5d) {
             i32 sinking = 0;
             u32 layer_flags = TerLayer[object->ground_layer].flags;
             if (((layer_flags & 1) != 0 &&
@@ -2860,7 +2861,7 @@ void FUN_004208f0(GameObject_s *obj) {
                   }
                 }
                 FUN_0043eab0(object, 1, 2.0f);
-                KillPlayer(object, 3, 1, NULL);
+                KillPlayer((GameObject_s *)object, 3, 1, NULL);
               }
             } else {
               char *escape = object->doomed_escape_locator;
@@ -3057,7 +3058,7 @@ void FUN_004208f0(GameObject_s *obj) {
           if (object->model_draw_result != 0) {
             FUN_0043eab0(object, 0, 0.0f);
           }
-          KillPlayer(object, 3, 1, NULL);
+          KillPlayer((GameObject_s *)object, 3, 1, NULL);
         }
       }
     }
@@ -3094,14 +3095,14 @@ extern f32 g_unk0096560c;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 g_unk00a95fe0;
 void FUN_00423780(char *obj, i32 a);
-f32 GizBuildItMul(char *obj);
+f32 GizBuildItMul(GameObject_s *obj);
 f32 GizDig_GetSpeed(char *obj);
 f32 FUN_0062f230(char *obj);
 i32 Cheat_IsOn(void *cheat);
 i32 FUN_005a7970(char *obj, i32 id, f32 *out);
 void UpdateAnimPacket(void *anim, void *pos, f32 a, f32 b, f32 c, f32 d);
-void FUN_005f4e00(char *obj);
-void FUN_0063a020(char *obj);
+void FUN_005f4e00(GameObject_s *obj);
+void FUN_0063a020(GameObject_s *obj);
 void AddFootSteps(char *obj);
 extern "C" i32 FUN_0073c990(f32 v);
 extern "C" float NuAnimEndFrame(void *animation_data);
@@ -3389,7 +3390,7 @@ void FUN_00424090(char *obj) {
   u8 mode = *(u8 *)(obj + 0x9db);
   f32 m;
   if (mode == 0x2d && *(i32 *)(obj + 0x9bc) != 0) {
-    m = GizBuildItMul(obj);
+    m = GizBuildItMul((GameObject_s *)obj);
   } else if (*(u8 *)(obj + 0x9db) == 0x64 && *(i32 *)(obj + 0x9bc) != 0) {
     m = GizDig_GetSpeed(obj);
   } else if (((i8)mode == g_unk00960528 || (i8)mode == g_unk0096052c) &&
@@ -3446,8 +3447,8 @@ void FUN_00424090(char *obj) {
       ((Unk00424090Flags *)(obj + 0x130c))->parity = idx;
     }
   }
-  FUN_005f4e00(obj);
-  FUN_0063a020(obj);
+  FUN_005f4e00((GameObject_s *)obj);
+  FUN_0063a020((GameObject_s *)obj);
   AddFootSteps(obj);
 }
 
@@ -4267,7 +4268,7 @@ void ExtraModels_MakeList(Unk426270Ent *models, i32 count, void *extra,
                           i16 *out, i32 max);
 void IconScenes_Load(Unk426270Ent *list, i32 unused, u32 *b, u32 *c);
 nugscn_s *IconScene_FindById(i32 id);
-i32 NuSpecialFind(void *scene, void *out, char *name, i32 flags);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 
 struct Unk426270Spec {
   u8 special[0xe];
@@ -4320,8 +4321,10 @@ void FUN_00426270(void) {
       for (i32 i = 0; i < g_unk00aca8e0; i++) {
         if (g_unk00938378[i].type == 3 &&
             (*(Unk426270Spec **)(WORLD_ + 0x2b04))[i].found == 0 &&
-            NuSpecialFind(scene, &(*(Unk426270Spec **)(WORLD_ + 0x2b04))[i],
-                          g_unk00938378[i].name, 1) != 0) {
+            NuSpecialFind(
+                (nugscn_s *)scene,
+                (nuhspecial_s *)(&(*(Unk426270Spec **)(WORLD_ + 0x2b04))[i]),
+                g_unk00938378[i].name, 1) != 0) {
           (*(Unk426270Spec **)(WORLD_ + 0x2b04))[i].found = 1;
         }
       }
@@ -4532,7 +4535,8 @@ struct GCDataView2 {
 };
 extern CharSysView2 *apicharsys;
 extern GCDataView2 *GCDataList;
-i32 NuHGobjGetLayerIndex(const char *name, void *object);
+struct NUHGOBJ_EVAL;
+i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object);
 
 extern u8 g_unk00936b4c[];
 extern u8 g_unk00936b50[];
@@ -4752,8 +4756,8 @@ void FUN_00426ec0(void) {
       GCDataView2 *d = &GCDataList[*(i16 *)ch];
       i32 j;
       for (j = 0; j < d->layer_count; j++) {
-        *(i16 *)(d->layers + j * 0x1c + 0x1a) =
-            (i16)NuHGobjGetLayerIndex(d->layers + j * 0x1c, *(void **)(ch + 4));
+        *(i16 *)(d->layers + j * 0x1c + 0x1a) = (i16)NuHGobjGetLayerIndex(
+            d->layers + j * 0x1c, (NUHGOBJ_EVAL *)(*(void **)(ch + 4)));
       }
       i++;
       c += 0x6c;
@@ -4792,12 +4796,12 @@ extern f32 TOGGLEHOLDTIME;
 void FUN_00423780(char *object, i32 a);
 void FUN_0041db30(char *object, void *character_data);
 void FUN_0041e5a0(char *object, i32 a, i32 idle);
-void FUN_004b8c10(char *object, i32 a);
+void FUN_004b8c10(GameObject_s *object, i32 a);
 void ResetAnimPacket(void *packet, i32 anim);
 void SetAnimTimeRandom(void *model, void *packet);
 void ScaleGameObject(char *object);
-void SetFlicker(char *object, f32 duration);
-void ResetCoinPacket(void *packet);
+void SetFlicker(GameObject_s *object, f32 duration);
+void ResetCoinPacket(COINPACKET_s *packet);
 
 // FUNCTION: LEGOBATMAN 0x00426fd0
 void ResetPlayerMoves(char *object) {
@@ -4826,11 +4830,11 @@ void ResetPlayerMoves(char *object) {
   OF(f32, object, 0x1528) = OF(f32, character_data, 0x38);
   ScaleGameObject(object);
   OF(f32, object, 0x1534) = 0.0f;
-  SetFlicker(object, 0.0f);
-  ResetCoinPacket(OF(void *, object, 0xb88));
+  SetFlicker((GameObject_s *)object, 0.0f);
+  ResetCoinPacket((COINPACKET_s *)OF(void *, object, 0xb88));
   OF(u32, object, 0x1fc) &= ~0x2000u;
   OF(f32, object, 0x1d8) = 0.0f;
-  FUN_004b8c10(object, 1);
+  FUN_004b8c10((GameObject_s *)object, 1);
   OF(u32, object, 0x1598) = 0;
 }
 
@@ -4970,9 +4974,9 @@ extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x009c596c
 extern f32 DEFAULT_MOVE_RANGE;
 void BuildObjectStateFlags(void *object);
-void ResetPlayerAI(char *object);
+void ResetPlayerAI(GameObject_s *object);
 i32 CanPullLevers(i32 character_id);
-i32 NuSpecialExistsFn(void *special);
+i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x00427150
 void InitPlayerAI(char *object) {
@@ -4983,7 +4987,8 @@ void InitPlayerAI(char *object) {
   char *suit;
   BuildObjectStateFlags(object);
   OF(char *, object, 0x1574) = NULL;
-  if (NuSpecialExistsFn(OF(char *, OF(char *, object, 0x54), 0x24) + 0x14)) {
+  if (NuSpecialExistsFn((
+          nuhspecial_s *)(OF(char *, OF(char *, object, 0x54), 0x24) + 0x14))) {
     OF(char *, object, 0x1574) = OF(char *, object, 0x54);
   }
   OF(Unk427150Bits, object, 0x1418).b10 =
@@ -5118,12 +5123,12 @@ void InitPlayerAI(char *object) {
   }
   OF(u32, object, 0x15fc) = 0;
   OF(i16, object, 0x1600) = -1;
-  ResetPlayerAI(object);
+  ResetPlayerAI((GameObject_s *)object);
 }
 
-char *Player_StartPos(char *object);
-void GetTopBot(char *object);
-void GameObjectDimensions(char *object);
+nuvec_s *Player_StartPos(GameObject_s *object);
+void GetTopBot(GameObject_s *object);
+void GameObjectDimensions(GameObject_s *object);
 void FUN_0063e260(void *position, void *lighting, void *rtl);
 void GameObjectOrigin(char *object);
 // GLOBAL: LEGOBATMAN 0x00963654
@@ -5138,7 +5143,8 @@ extern u8 ResetBits;
 extern u8 g_unk00ab371c[];
 // GLOBAL: LEGOBATMAN 0x00ab3661
 extern u8 g_unk00ab3661[];
-void ResetRumble(void *packet);
+struct RUMBLE_PACKET_RESOURCE;
+void ResetRumble(RUMBLE_PACKET_RESOURCE *packet);
 void ResetMiniAnimPacket(void *packet, i32 anim);
 void ComplexSockPosition(void *sock_sys, void *position, i32 sock_index,
                          i32 segment, void *out);
@@ -5168,7 +5174,7 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
       OF(i8, object, 0x24c) != -1 && OF(u8, object, 0x9db) == 0x2b;
   if (reset_moves != 0) {
     if (position == NULL) {
-      position = (nuvec_s *)Player_StartPos(object);
+      position = (nuvec_s *)Player_StartPos((GameObject_s *)object);
     }
     if (position != NULL) {
       OF(nuvec_s, object, 0x5c) = *position;
@@ -5183,13 +5189,13 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
     OF(nuvec_s, object, 0x8c) = OF(nuvec_s, object, 0x80);
     OF(nuvec_s, object, 0x128c) = v000;
     OF(nuvec_s, object, 0x68) = OF(nuvec_s, object, 0x128c);
-    GetTopBot(object);
-    GameObjectDimensions(object);
+    GetTopBot((GameObject_s *)object);
+    GameObjectDimensions((GameObject_s *)object);
     OF(u32, object, 0x130c) &= ~0x20000000u;
     OF(u8, object, 0x15c1) = 0;
     OF(u8, object, 0x258) = 0;
     GameObjectOrigin(object);
-    ResetRumble(OF(char *, object, 0x112c) + 0x40);
+    ResetRumble((RUMBLE_PACKET_RESOURCE *)(OF(char *, object, 0x112c) + 0x40));
     FUN_0063e260(object + 0x5c, object + 0x530,
                  ((WORLDINFO_s *)WORLD_)->rtl_set);
     ResetMiniAnimPacket(object + 0x9f8, -1);
@@ -5257,7 +5263,7 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
       }
       OF(u8, object, 0x1322) = g_unk00ab3661[player_index * 20];
     }
-    ResetPlayerAI(object);
+    ResetPlayerAI((GameObject_s *)object);
     OF(nuvec_s, object, 0x1b4) = OF(nuvec_s, object, 0x5c);
     OF(nuvec_s, object, 0x1608) = OF(nuvec_s, object, 0x5c);
     if ((OF(u32, OF(char *, object, 0x54), 4) & 0x2000) != 0) {
@@ -5325,8 +5331,8 @@ struct Unk427de0Path {
 extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x00966620
 extern i32 g_unk00966620;
-void Shards_HandleLostObj(char *world, char *object);
-i32 AddGameDebris(void *system, i32 type, void *position);
+void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *object);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void LightingWorldFreeBuf(char *object);
 void InitPartyCharacterScript(char *object, i32 a);
 void FUN_005f52c0(GameObject_s *object, i32 current);
@@ -5355,9 +5361,10 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
       OF(i16, OF(char *, apicharsys, 0x1c), id * 2) == -1) {
     return 0;
   }
-  Shards_HandleLostObj(WORLD_, object);
+  Shards_HandleLostObj((WORLDINFO_s *)WORLD_, (GameObject_s *)object);
   if (VehicleArea == 0) {
-    AddGameDebris(((WORLDINFO_s *)WORLD_)->p138, g_unk00966620, object + 0x80);
+    AddGameDebris((APIDEBRISSYS_s *)(((WORLDINFO_s *)WORLD_)->p138),
+                  g_unk00966620, (nuvec_s *)(object + 0x80));
   }
   context = OF(i8, object, 0x9db);
   lean = OF(i16, object, 0x1304);
@@ -5410,8 +5417,8 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   FUN_0041e0c0(object);
   ResetAnimPacket(object + 8, -1);
   Player_ResetContexts((GameObject_s *)object);
-  GetTopBot(object);
-  GameObjectDimensions(object);
+  GetTopBot((GameObject_s *)object);
+  GameObjectDimensions((GameObject_s *)object);
   OF(f32, object, 0x120c) = 2.0f;
   OF(f32, object, 0x1234) = TOGGLEHOLDTIME;
   OF(u32, object, 0x1410) |= 0x800;
@@ -5740,7 +5747,7 @@ i32 InitCreature(char *object, i32 id, i32 parameter) {
   memset(object + 0x8c8, 0, 0xa90);
   OF(i8, object, 0x24c) = -1;
   OF(i8, object, 0x9ef) = -1;
-  start = *(nuvec_s *)Player_StartPos(object);
+  start = *(nuvec_s *)Player_StartPos((GameObject_s *)object);
   OF(u32, object, 0x1f8) |= 2;
   if (parameter != 0) {
     OF(u32, object, 0x1f8) |= 0x4000;
@@ -5772,8 +5779,8 @@ i32 InitCreature(char *object, i32 id, i32 parameter) {
   OF(nuvec_s, object, 0x5c) = start;
   OF(nuvec_s, object, 0x98) = start;
   OF(nuvec_s, object, 0x80) = start;
-  GetTopBot(object);
-  GameObjectDimensions(object);
+  GetTopBot((GameObject_s *)object);
+  GameObjectDimensions((GameObject_s *)object);
   FUN_00423780(object, 1);
   OF(i16, object, 0x3e) = OF(u16, object, 0x162c);
   if (OF(char *, object, 0x50) != NULL) {
@@ -6506,7 +6513,7 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
 struct Unk5b1ec0Obj;
 void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
                      f32 scale, f32 dz);
-void DrawForceGlowSprite(void *position, f32 radius, i32 model, f32 alpha,
+void DrawForceGlowSprite(nuvec_s *position, f32 radius, i32 model, f32 alpha,
                          void *object);
 i32 FUN_00401c58(void *model, void *anim, void *matrix, void *secondary,
                  void *tertiary, void *locators, void *object, u32 mask,
@@ -6805,7 +6812,8 @@ void FUN_0042ad10(void *object) {
                  0 &&
              (OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x13c) &
               0x400) == 0) {
-    DrawForceGlowSprite(obj + 0xb58, OF(f32, obj, 0xb78), OF(i16, obj, 0xb80),
+    DrawForceGlowSprite((nuvec_s *)(obj + 0xb58), OF(f32, obj, 0xb78),
+                        OF(i16, obj, 0xb80),
                         OF(f32, obj, 0xb6c) / ForceGlowTime, obj);
   }
   if (Cheat_IsOn(&g_unk00936f30)) {
@@ -7175,7 +7183,7 @@ extern "C" void DrawGameObjectsDraw(i32 pass) {
                        .active != 0 &&
                (OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x13c) &
                 0x400) == 0) {
-      DrawForceGlowSprite(object + 0xb58, OF(f32, object, 0xb78),
+      DrawForceGlowSprite((nuvec_s *)(object + 0xb58), OF(f32, object, 0xb78),
                           OF(i16, object, 0xb80),
                           OF(f32, object, 0xb6c) / ForceGlowTime, object);
     }

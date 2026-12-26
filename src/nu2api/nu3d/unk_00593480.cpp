@@ -70,7 +70,8 @@ extern Unk5934Mtl *g_unk00a94000;
 extern Unk593ff0 g_unk00a94004[2];
 Unk5934Mtl *NuMtlCreateEx(i32 count, u32 plane);
 Unk5934Mtl *NuMtlCreateEx3D(i32 count, u32 plane);
-void NuMtlUpdate(Unk5934Mtl *mtl);
+struct numtl_s;
+void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x005934c0
 void FUN_005934c0(void) {
@@ -94,7 +95,7 @@ void FUN_005934c0(void) {
     if (m != g) {
       m->word = w & 0xffff3fff;
     }
-    NuMtlUpdate(m);
+    NuMtlUpdate((numtl_s *)m);
   }
 }
 
@@ -146,7 +147,7 @@ extern "C" i32 NuFileExtConvert(char *dest, char *path, i32 size);
 i32 NuFileExists(char *name);
 i32 NuVideoGetAspect(void);
 i32 NuVideoSetSwapMode(i32 mode);
-void NuRndrBeginScene(i32 flags);
+i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 i32 NuRndrSwapScreen(i32 mode);

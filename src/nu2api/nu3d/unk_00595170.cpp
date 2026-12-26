@@ -96,7 +96,7 @@ struct Unk005951e0Obj {
 
 extern nucamera_s *NuCameraCreate(void);
 void NuCameraDestroy(NUCAMERA *camera);
-void NuRndrBeginScene(i32 flags);
+i32 NuRndrBeginScene(i32 flags);
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void FUN_006f1e80(NUCAMERA *cam);
 void NuSpecialConstAlpha(i32 enabled, f32 alpha);

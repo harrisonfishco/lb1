@@ -1268,7 +1268,7 @@ i32 FUN_004e5ae0(void *world);
 void FUN_00434630(void);
 void *
 InteractiveDisplayManager_IsDisplayOfClassInteractiveMode(const char *name);
-void MenuRememberCursor(void *menu);
+void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
 void Hint_Reset(void);
 
@@ -1728,7 +1728,7 @@ void FUN_004b49e0(void) {
           "ShopComputer") != 0) {
     g_unk_009cca7c = 2.0f;
   }
-  MenuRememberCursor(GameMenu + g_unk0099e384 * 0xe0);
+  MenuRememberCursor((menu_s *)(GameMenu + g_unk0099e384 * 0xe0));
   MenuReset();
   FUN_00434630();
   Hint_Reset();

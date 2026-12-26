@@ -2493,7 +2493,7 @@ struct SplashWorldView {
 };
 extern SplashWorldView *WORLD;
 extern i32 g_unk009665f0;
-i32 AddGameDebrisXYZ(void *system, i32 type, f32 x, f32 y, f32 z);
+i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewRumble(void *pad, f32 strength, i32);
 void NewBuzzFrames(void *pad, i32 frames, i32);
@@ -2531,7 +2531,8 @@ i32 DebrisCollisionCheck3(nuvec_s *position, f32 radius, f32 y_scale);
 i32 DebrisTorusCollisionCheck3(nuvec_s *position, f32 radius, f32 y_scale);
 i32 CannotKill(void *obj);
 i32 Player_HasInvincibility(void *object);
-void ObjHitObj(void *a, void *target, i32 damage, i32 b, i32 c, i32 context);
+i32 ObjHitObj(GameObject_s *a, GameObject_s *target, i32 damage, i32 b, i32 c,
+              i32 context);
 
 struct Unk_004396b0_s {
   u8 unk_00[0x4];
@@ -2552,10 +2553,10 @@ void FUN_004396c0(void) {
         !(p->f1534 > z) && !(p->f1410 & 0x4000000) && CannotKill(p) == 0 &&
         Player_HasInvincibility(p) == 0 && !(p->a->c->f13c & 0x4008000)) {
       if (DebrisCollisionCheck3(&p->pos, p->f0ac, p->f1538) != -1) {
-        ObjHitObj(0, p, 1, 0, 0, 1);
+        ObjHitObj(0, (GameObject_s *)p, 1, 0, 0, 1);
       }
       if (DebrisTorusCollisionCheck3(&p->pos, p->f0ac, p->f1538) != -1) {
-        ObjHitObj(0, p, 1, 0, 0, 1);
+        ObjHitObj(0, (GameObject_s *)p, 1, 0, 0, 1);
       }
     }
   }
@@ -2579,7 +2580,7 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
-void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 
 // FUNCTION: LEGOBATMAN 0x00439850
 void FUN_00439850(char *obj) {
@@ -2650,7 +2651,7 @@ void FUN_00439850(char *obj) {
         pos.z = dz * r + b.z;
         AddVariableShotDebrisEffect(
             *(i32 *)(*(char **)(*(char **)(world + 0x138) + 8) + 0x71c),
-            (f32 *)&pos, 1, 0, 0);
+            (nuvec_s *)&pos, 1, 0, 0);
         n--;
       } while (n > 0);
     }
@@ -2663,7 +2664,8 @@ void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag) {
   i32 c = diff >= 0.0f && diff < obj->f1e0 * 0.6666666865348816;
   i32 type = g_unk009665f0;
   i32 s2 = flag == 0 ? (c ? 0x63 : 0x61) : (c ? 0x64 : 0x62);
-  AddGameDebrisXYZ(WORLD->debris, type, pos->x, obj->f220, pos->z);
+  AddGameDebrisXYZ((APIDEBRISSYS_s *)WORLD->debris, type, pos->x, obj->f220,
+                   pos->z);
   GameAudio_PlaySfx(s2, &obj->pos80, 0, 0);
   NewRumble(obj->p112c->pad, 0.3f, 0);
   NewBuzzFrames(obj->p112c->pad, 1, 0);
@@ -2721,7 +2723,7 @@ struct MtlView439e00 {
 };
 
 MtlView439e00 *NuMtlCreateEx3D(i32 count, u32 plane);
-void NuMtlUpdate(MtlView439e00 *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(MtlView439e00 *mtl);
 i32 NuTexRead(char *path, i32 *cursor, void *tex);
 
@@ -2745,7 +2747,7 @@ void MaterialCreateFromName(char *name, MtlView439e00 **out, i32 *cursor,
       NuMtlDestroy(*out);
       *out = NULL;
     } else {
-      NuMtlUpdate(*out);
+      NuMtlUpdate((numtl_s *)(*out));
     }
     return;
   }

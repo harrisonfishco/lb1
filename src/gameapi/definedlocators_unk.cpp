@@ -55,7 +55,7 @@ NUFPAR *NuFParOpen(int file_handle);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 void NuFParClose(NUFPAR *parser);
-void *GameBufferAlloc(void *buf, void *buf_end, i32 size);
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x00620950
 void FUN_00620950(char *path, void *buf, void *buf_end) {
@@ -76,14 +76,16 @@ void FUN_00620950(char *path, void *buf, void *buf_end) {
     }
     NuFParClose(parser);
     if (count != 0) {
-      DefinedLocatorNames = (char **)GameBufferAlloc(buf, buf_end, count * 4);
+      DefinedLocatorNames = (char **)GameBufferAlloc(
+          (variptr_u *)buf, (variptr_u *)buf_end, count * 4);
       if (DefinedLocatorNames != 0) {
         parser = NuFParOpen(file);
         if (parser != 0) {
           DefinedLocatorCount = 0;
           while (NuFParGetLine(parser) != 0) {
             if (NuFParGetWord(parser) != 0 && DefinedLocatorCount < count) {
-              char *s = (char *)GameBufferAlloc(buf, buf_end,
+              char *s = (char *)GameBufferAlloc((variptr_u *)buf,
+                                                (variptr_u *)buf_end,
                                                 NuStrLen(parser->word_buf) + 1);
               DefinedLocatorNames[DefinedLocatorCount] = s;
               NuStrCpy(s, parser->word_buf);

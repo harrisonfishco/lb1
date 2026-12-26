@@ -542,7 +542,7 @@ extern f32 DebrisGlassU1;
 extern f32 DebrisGlassV1;
 i32 NuPower2(i32 value);
 DebrisGlassMtl *NuMtlCreateEx(i32 count, u32 plane);
-void NuMtlUpdate(DebrisGlassMtl *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00560a30
 void DebrisGlassInit(void) {
@@ -572,7 +572,7 @@ void DebrisGlassInit(void) {
     material->attribs.lighting = 2; // NUMTL_LIGHTING_NONE
     material->attribs.vertex_colour = 1;
     material->texture_id = 1;
-    NuMtlUpdate(material);
+    NuMtlUpdate((numtl_s *)material);
   }
   DebrisGlassInitialized = 1;
 }

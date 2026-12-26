@@ -288,7 +288,7 @@ void FUN_0071a970(u32 *p, i32 b) {
   *p = ((*p + 15) & ~15) + 0xc00;
 }
 
-int FUN_00716930(void *pts, int count, int m);
+i32 FUN_00716930(nuvec_s *pts, i32 count, numtx_s *m);
 
 struct RndrStripVtx_s;
 i32 FUN_0071d6a0(RndrStripVtx_s *, void *, void *, i32);
@@ -928,7 +928,7 @@ struct __declspec(align(16)) BoxCorner {
 extern u16 g_unk00897b18[36];
 extern u16 cubeEdgeIndices[24];
 extern void *g_unk029e3c5c;
-void NuVecMtxTransform(BoxCorner *out, BoxCorner *v, numtx_s *m);
+void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x0071c380
 void FUN_0071c380(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
@@ -985,7 +985,7 @@ void FUN_0071c380(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
     copy.m31 = matrix->m31;
     copy.m32 = matrix->m32;
     copy.m33 = matrix->m33;
-    NuVecMtxTransform(&corners[i], &corners[i], &copy);
+    NuVecMtxTransform((nuvec_s *)&corners[i], (nuvec_s *)&corners[i], &copy);
   }
   FUN_006f5cc0(12, 5, g_unk029e3c5c, 0);
   u32 alpha = colour & 0xff000000;
@@ -1085,7 +1085,7 @@ void FUN_0071c6c0(numtx_s *matrix, f32 fov, f32 aspect, f32 near_dist,
     copy.m31 = matrix->m31;
     copy.m32 = matrix->m32;
     copy.m33 = matrix->m33;
-    NuVecMtxTransform(&corners[i], &corners[i], &copy);
+    NuVecMtxTransform((nuvec_s *)&corners[i], (nuvec_s *)&corners[i], &copy);
   }
   FUN_006f5cc0(12, 5, g_unk029e3c5c, 0);
   u32 alpha = colour & 0xff000000;
@@ -1474,7 +1474,7 @@ void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag) {
     f32 r;
     u16 a, b, c, d;
   };
-  if (flag == 0 && FUN_00716930(p, 1, 0) != 0) {
+  if (flag == 0 && FUN_00716930((nuvec_s *)p, 1, 0) != 0) {
     return;
   }
   if (g_unk029f19d4 < 0x80) {

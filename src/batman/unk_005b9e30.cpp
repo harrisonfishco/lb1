@@ -324,7 +324,9 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void Unk_SpecialDrawAtAlpha006edd70(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+struct APIDEBRISSYS_s;
+struct nuvec_s;
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz,
                       f32 scale, f32 alpha, i32 a, i32 b);
 
@@ -450,7 +452,8 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
     } else {
       status = g_unk0096322c;
       if (lever->pull == 0.0f && ParticlesPerSecond(0.5f, FRAMETIME) > 0)
-        AddGameDebris(g_unk00960894->p138, g_unk0096661c, &lever->pos68);
+        AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, g_unk0096661c,
+                      &lever->pos68);
     }
 
     if (world->lev_objs[status].active && !lever->b8)

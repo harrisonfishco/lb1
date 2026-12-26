@@ -4712,8 +4712,8 @@ struct UnkPosRot6a8570 {
   char pad[0x38 - 0xc];
   i32 rot;
 };
-void NuMtxSetTranslation(UnkMtx6a8570 *m, UnkPosRot6a8570 *v);
-void NuMtxPreRotateY(UnkMtx6a8570 *m, i32 a);
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+void NuMtxPreRotateY(numtx_s *m, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x006a8560
 void Unk_006a8560(void) {}
@@ -4721,8 +4721,8 @@ void Unk_006a8560(void) {}
 // FUNCTION: LEGOBATMAN 0x006a8570
 void UnkBuildPosRotMtx(UnkPosRot6a8570 *o) {
   UnkMtx6a8570 mtx;
-  NuMtxSetTranslation(&mtx, o);
-  NuMtxPreRotateY(&mtx, o->rot);
+  NuMtxSetTranslation((numtx_s *)&mtx, (nuvec_s *)o);
+  NuMtxPreRotateY((numtx_s *)&mtx, o->rot);
 }
 
 typedef void (*CHECK_ANTINODE_FN)(APIOBJECT *, AIANTINODE *, NUVEC *, f32);
@@ -9387,7 +9387,8 @@ void GenSplineGetPoint(BugPitPointList *list, i32 unused, i32 index,
   }
 }
 
-f32 NuPlnDist(BugPitVec4 *p, BugPitVec4 *v);
+struct nuvec4_s;
+f32 NuPlnDist(nuvec4_s *p, nuvec4_s *v);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
 struct Unk6b10f0 {
@@ -9608,7 +9609,7 @@ void Unk_006b0d20(f32 timeScale, f32 dt, f32 maxDt, f32 minDt) {
 // FUNCTION: LEGOBATMAN 0x006b10f0
 i32 Unk6b10f0::Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax) {
   for (i32 i = 0; i < 5; i++) {
-    f32 dist = NuPlnDist(&planes[i], point);
+    f32 dist = NuPlnDist((nuvec4_s *)&planes[i], (nuvec4_s *)point);
     f32 denom = NuVecDot(dir, (nuvec_s *)&planes[i]);
     if (denom != 0.0f) {
       f32 t = -dist / denom;
@@ -10386,8 +10387,8 @@ struct XCondScript {
   char macros[1];
 };
 i32 NuFParGetLine(struct nufpar_s *parser);
-void AIScriptCopyConditions(void *src, void *dst, VARIPTR *buf,
-                            VARIPTR *buf_end);
+void AIScriptCopyConditions(nulisthdr_s *src, nulisthdr_s *dst, variptr_u *buf,
+                            variptr_u *buf_end);
 extern i32 g_unk00ad99dcb4;
 extern char g_emptystr[];
 
@@ -10570,8 +10571,8 @@ void xConditions(struct nufpar_s *parser) {
             (NULISTHDR *)((XCondScript *)load_aiscript)->macros);
         while (macro != 0) {
           if (NuStrICmp(macro->name, parser->word_buf) == 0) {
-            AIScriptCopyConditions(macro->list, load_conditionshdr, load_buff,
-                                   load_endbuff);
+            AIScriptCopyConditions((NULISTHDR *)macro->list, load_conditionshdr,
+                                   load_buff, load_endbuff);
             FUN_006a1c90((Unk6a1c90Cond *)NuListGetTail(load_conditionshdr),
                          (Unk6a1c90Parser *)parser);
             break;
@@ -15633,8 +15634,8 @@ struct BugPitDrawOwner {
   char pad[0xb0];
   Unk006b94c0Grid *grid;
 };
-void NuMtxSetRotationY(BugPitDrawMtx *m, int a);
-int NuSpecialDrawAt(void *sp, BugPitDrawMtx *mtx);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 struct Unk6bd510Blk {
   i32 f0;
@@ -15699,7 +15700,7 @@ void BugPitFlowNode::FUN_006bd510(void *owner, float x, void *sp, float p5,
     SetRndrBlock(&blk, 1);
   }
   BugPitDrawMtx mtx;
-  NuMtxSetRotationY(&mtx, pos->rot + 0x8000);
+  NuMtxSetRotationY((numtx_s *)&mtx, pos->rot + 0x8000);
   f32 k = (f32)0.75;
   mtx.m[0] = mtx.m[0] * k;
   mtx.m[1] = mtx.m[1] * k;
@@ -15718,9 +15719,9 @@ void BugPitFlowNode::FUN_006bd510(void *owner, float x, void *sp, float p5,
   mtx.m[11] = 0.0f;
   mtx.m[15] = 1.0f;
   if (cell == 0) {
-    NuSpecialDrawAt(sp, &mtx);
+    NuSpecialDrawAt((nuhspecial_s *)sp, (numtx_s *)&mtx);
   } else if ((*(u32 *)((char *)cell + 0x18) & (u32)pos) == 0) {
-    NuSpecialDrawAt(sp, &mtx);
+    NuSpecialDrawAt((nuhspecial_s *)sp, (numtx_s *)&mtx);
   }
 }
 
@@ -16132,7 +16133,7 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
   }
   yaw += (short)(k * f);
   BugPitDrawMtx mtx;
-  NuMtxSetRotationY(&mtx, yaw + 0x8000);
+  NuMtxSetRotationY((numtx_s *)&mtx, yaw + 0x8000);
   AIVec v;
   if (flag != 0) {
     d.x = f * mtx.m[8];
@@ -16215,7 +16216,7 @@ void BugPitDrawPos::DrawAt(void *sp, BugPitDrawOwner *owner) {
   AIBugPitCell32 *cell = (i >= 0 && i < g->cellCount) ? g->cells + i : 0;
   if (!cell || !(*(unsigned *)((char *)cell + 0x18) & (unsigned)this)) {
     BugPitDrawMtx mtx;
-    NuMtxSetRotationY(&mtx, rot + 0x8000);
+    NuMtxSetRotationY((numtx_s *)&mtx, rot + 0x8000);
     mtx.m[12] = x;
     mtx.m[13] = y;
     mtx.m[14] = z;
@@ -16223,7 +16224,7 @@ void BugPitDrawPos::DrawAt(void *sp, BugPitDrawOwner *owner) {
     mtx.m[7] = 0.0f;
     mtx.m[11] = 0.0f;
     mtx.m[15] = 1.0f;
-    NuSpecialDrawAt(sp, &mtx);
+    NuSpecialDrawAt((nuhspecial_s *)sp, (numtx_s *)&mtx);
   }
 }
 

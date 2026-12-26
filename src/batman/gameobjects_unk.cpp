@@ -842,7 +842,7 @@ struct Obj_004a4040Src {
   char pad0[0x58];
   i16 s58;
 };
-void GameObjectOrigin(void *);
+void GameObjectOrigin(GameObject_s *);
 
 // FUNCTION: LEGOBATMAN 0x004a4040
 static void FUN_004a4040(nuvec_s *v, Obj_004a4040 *o) {
@@ -860,7 +860,7 @@ static void FUN_004a4040(nuvec_s *v, Obj_004a4040 *o) {
     NuMtxSetTranslation((numtx_s *)o->mtx, &o->v5c);
     NuMtxPreRotateY((numtx_s *)o->mtx, (u16)o->s246);
   }
-  GameObjectOrigin(o);
+  GameObjectOrigin((GameObject_s *)o);
 }
 
 // Keeps FUN_004a4040 alive and static until its callers (0x4a40f0, 0x4a4b70)
@@ -1101,7 +1101,7 @@ void TakeOverGameObject2(struct GameObject_s *rider,
                          struct GameObject_s *vehicle, i32 blend_camera);
 void TakeOver2GetIn(struct GameObject_s *rider, struct GameObject_s *vehicle);
 
-extern void RegisterTakeOverObject(char *obj);
+extern void RegisterTakeOverObject(GameObject_s *obj);
 i32 TakeOverStart_004a4750(char *a, char *b, i32 c, i32 d);
 extern f32 g_unk0096548c;
 
@@ -1153,7 +1153,7 @@ void FUN_004a48a0(char *a, char *b, i32 c) {
       if (a[0x1414] & 0x10) {
         r = TakeOverStart_004a4750(a, b, c, 1);
       } else {
-        RegisterTakeOverObject(b);
+        RegisterTakeOverObject((GameObject_s *)b);
         r = FUN_00401c12(a, b, 1, c, 1);
       }
       if (r == 2) {

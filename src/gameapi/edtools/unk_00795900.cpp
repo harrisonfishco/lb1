@@ -1874,7 +1874,7 @@ void FUN_00799340(EdStream &stream, void *data, i32) {
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 // LB1 draw-range test on a point (camera distance against a threshold).
-i32 Unk796a50(VuVec *point);
+i32 Unk796a50(nuvec_s *point);
 // EdDrawLineSegment
 void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour);
 
@@ -1918,7 +1918,7 @@ void Unk00796e40(NUVEC *position, f32 size, i32 colour) {
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00796f20
 void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-  if (Unk796a50(centre)) {
+  if (Unk796a50((NUVEC *)centre)) {
     VuVec base;
     VuVec point;
     __declspec(align(16)) VuVec previous;
@@ -1939,7 +1939,7 @@ void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00797050
 void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
-  if (Unk796a50(centre)) {
+  if (Unk796a50((NUVEC *)centre)) {
     VuVec base;
     VuVec point;
     __declspec(align(16)) VuVec previous;
@@ -1961,7 +1961,7 @@ void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
 // FUNCTION: LEGOBATMAN 0x00797180
 void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
   i32 colour_local = colour;
-  if (Unk796a50(centre)) {
+  if (Unk796a50((NUVEC *)centre)) {
     VuVec base;
     VuVec point;
     __declspec(align(16)) VuVec previous;
@@ -1989,7 +1989,7 @@ void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
   VuVec points[4];
   __declspec(align(16)) VuVec point;
   i32 i;
-  if (Unk796a50((VuVec *)&transform->m30)) {
+  if (Unk796a50((NUVEC *)&transform->m30)) {
     point.x = 0.0f;
     point.y = 0.0f;
     point.z = -size;
@@ -2026,7 +2026,7 @@ void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
   VuVec points[9];
   __declspec(align(16)) VuVec point;
   i32 i;
-  if (Unk796a50((VuVec *)&transform->m30)) {
+  if (Unk796a50((NUVEC *)&transform->m30)) {
     point.x = size;
     point.y = size;
     point.z = -size;

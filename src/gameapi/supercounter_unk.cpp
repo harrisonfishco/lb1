@@ -177,7 +177,9 @@ void SuperCounters_Reset(i32 area) {
 
 struct Unk652680Gizmo;
 Unk652680Gizmo *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
-int NuSpecialFind(void *scene, void *out, char *name, int flag);
+struct nugscn_s;
+struct nuhspecial_s;
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
 
 struct SCInitItem {
   Unk652680Gizmo *gizmo;
@@ -226,7 +228,9 @@ void SuperCounters_FixUpGizmos(u8 *wp) {
           pickup->other =
               GizmoFindByName(world->gizmo_sys, -1, pickup->other_name);
         } else {
-          NuSpecialFind(world->scene, &pickup->special, pickup->other_name, 1);
+          NuSpecialFind((nugscn_s *)world->scene,
+                        (nuhspecial_s *)&pickup->special, pickup->other_name,
+                        1);
         }
       }
     }
@@ -268,9 +272,11 @@ i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position);
 SCCounterView *SuperCounters_FindPickup(SCWorldView *world, void *gizmo,
                                         nuvec_s *position,
                                         SCPickupView **pickup);
-void *GizmoGetPos(void *gizmo_sys, void *gizmo);
-int NuSpecialExistsFn(void *sp);
-nuvec_s *NuSpecialGetDrawPos(void *sp);
+struct GIZMOSYS_s;
+struct GIZMO_s;
+void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, u8 red, u8 green,
                      u8 blue, f32 scale);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -328,7 +334,8 @@ u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, nuvec_s *position,
           }
           return counter;
         }
-        void *pos = GizmoGetPos(*(void **)(world + 0x2b0c), target);
+        void *pos = GizmoGetPos((GIZMOSYS_s *)(*(void **)(world + 0x2b0c)),
+                                (GIZMO_s *)target);
         if (pos) {
           f32 d = NuVecDistSqr((nuvec_s *)position, (nuvec_s *)pos, 0);
           if (d < best) {
@@ -368,11 +375,11 @@ extern "C" void SuperCounter_ActivateGizmoPickup(void *gizmo,
       nuvec_s *message_position;
       void *special;
       if (pickup->position_gizmo != NULL) {
-        message_position =
-            (nuvec_s *)GizmoGetPos(WORLD->gizmo_sys, pickup->position_gizmo);
+        message_position = (nuvec_s *)GizmoGetPos(
+            (GIZMOSYS_s *)WORLD->gizmo_sys, (GIZMO_s *)pickup->position_gizmo);
       } else if (special = &pickup->position_special,
-                 NuSpecialExistsFn(special) != 0) {
-        message_position = NuSpecialGetDrawPos(special);
+                 NuSpecialExistsFn((nuhspecial_s *)special) != 0) {
+        message_position = NuSpecialGetDrawPos((nuhspecial_s *)special);
       } else {
         message_position = &gizmo_pickup->position;
       }

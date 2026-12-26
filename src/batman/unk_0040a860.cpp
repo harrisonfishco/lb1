@@ -248,7 +248,7 @@ extern i32 g_unk00960a28;
 extern i16 g_unk00960a2c[];
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void NuVecMtxTranslate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x0040ae90
@@ -279,7 +279,7 @@ void Attractos_Update(void *context, void *unused, f32 dt) {
               (1.0f -
                NuSinApprox((u16)(NuFmod(t, 5.0f) / 5.0f * 65536.0f)) * 0.75f);
           NuVecMtxTranslate(&pos, &pos, &attracto->transform);
-          AddGameDebris(world->p138,
+          AddGameDebris((APIDEBRISSYS_s *)world->p138,
                         g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
                         &pos);
           attracto->collected_count--;
@@ -343,7 +343,7 @@ extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00a96078
 extern f32 g_unk00a96078;
 
-i32 NuSpecialDrawAt(void *special, numtx_s *mtx);
+i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 angle_z,
                       u16 angle_x, f32 scale, f32 alpha, i32 a, i32 b);
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
@@ -744,8 +744,8 @@ struct Unk0040c920Obj {
 };
 
 extern u32 v000[3];
-void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count,
-                                 void *clip);
+void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
+                                 numtx_s *clip);
 
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -901,7 +901,7 @@ void FUN_0040c550(Unk40c550Obj *obj) {
                    ((i32)(qrand() * 0.0019531548023223877) << 24) | 0xf0, 0.2f,
                    len = NuVecDist(p, &top, &d));
       }
-      NuSpecialDrawAt(&entry->special, &mtx);
+      NuSpecialDrawAt((nuhspecial_s *)&entry->special, &mtx);
     }
   }
 }
@@ -910,7 +910,7 @@ void FUN_0040c550(Unk40c550Obj *obj) {
 static void FUN_0040c920(Unk0040c920Obj *obj) {
   u32 tmp[3];
   Unk0040c390((Unk0040c390Obj *)obj, tmp);
-  NuCameraTransformScreenClip(obj->screen, (f32 *)tmp, 1, 0);
+  NuCameraTransformScreenClip((nuvec_s *)obj->screen, (nuvec_s *)tmp, 1, 0);
   obj->screen[2] = 1.0f;
   obj->v[0] = v000[0];
   obj->v[1] = v000[1];

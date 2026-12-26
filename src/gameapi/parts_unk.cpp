@@ -110,7 +110,7 @@ struct DebrisKeyView {
   DebrisKeyView *previous;
 };
 extern DebrisKeyView *g_unk00a28cc4;
-void DebReAlloc2(DebrisKeyView *key);
+void DebReAlloc2(debris_key_s *key);
 
 struct DsKey {
   char pad0[0x40];
@@ -153,7 +153,7 @@ extern DsCtl **g_unk009eae88;
 extern DsChunk *g_unk00a28b14;
 extern i32 g_unk0095dec4;
 extern i32 g_unk0095dec8;
-void DebReAlloc(DsKey *key, i32 particle_count);
+void DebReAlloc(debris_key_s *key, i32 particle_count);
 void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
@@ -198,7 +198,8 @@ void FUN_0057dd70(i32 handle, f32 duration) {
     f32 frequency = (f32)effect->frequency;
     if (NuFdiv(frequency, thin) < g_unk008513fc)
       thin = NuFmax(1.0f, NuFdiv(frequency, g_unk008513fc));
-    DebReAlloc((DsKey *)key, (i32)NuFdiv((f32)effect->max_particles, thin));
+    DebReAlloc((debris_key_s *)key,
+               (i32)NuFdiv((f32)effect->max_particles, thin));
   }
   key->finite = 1;
   if (key->allocated_chunk_count <= 0)
@@ -258,7 +259,7 @@ void DebrisShift(NUMTX *transform) {
         }
         key->chunk_count = 0;
       }
-      DebReAlloc(&g_unk00a28cc0[i], 0);
+      DebReAlloc((debris_key_s *)&g_unk00a28cc0[i], 0);
     } else {
       NuMtxMulR(&g_unk00a28cc0[i].effect_orientation, transform,
                 &g_unk00a28cc0[i].effect_orientation);
@@ -393,7 +394,7 @@ extern NUMTX xzfacingmtx;
 extern NUVEC *Unk_a28c9c_camera;
 void DebrisFreeOldestDmaDebTypeTable(void);
 void FUN_006eea60(DdEffect *effect);
-void DebrisDrawCalculateClipBoxes(DdEffect *, DEBRISKEY *);
+void DebrisDrawCalculateClipBoxes(debris_info_s *, debris_key_s *);
 i32 NuPortalClipTest(struct NUGSCN_s *, NUVEC *, f32, i16);
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
@@ -473,7 +474,7 @@ void DebrisDraw(i32 unused, i32 pass) {
           if (pass != 4 && visible && effect->generator_type == 0 &&
               effect->use_explicit_clip_box == 0 && !assigned) {
             if (key->clip_radius == 0.0f || *edbits_editor_enabled != 0) {
-              DebrisDrawCalculateClipBoxes(effect, key);
+              DebrisDrawCalculateClipBoxes((debris_info_s *)effect, key);
             }
             if (edbits_editmode == 0 && key->gscene != NULL &&
                 key->portal_room != -1) {
@@ -663,7 +664,7 @@ void DebrisProcessAllocation(void) {
   while (key != 0) {
     DebrisKeyView *next = key->previous;
     if (key->particle_count != key->previous_particle_count) {
-      DebReAlloc2(key);
+      DebReAlloc2((debris_key_s *)key);
     }
     key = next;
   }
@@ -798,7 +799,8 @@ void FUN_0057e960(void) {
       }
     }
     if (key->finite != 0 && key->previous_allocated_chunk_count == 0) {
-      DebReAlloc((DsKey *)key, (i32)NuFdiv((f32)effect->max_particles, thin));
+      DebReAlloc((debris_key_s *)key,
+                 (i32)NuFdiv((f32)effect->max_particles, thin));
     }
     key->emission_position.x =
         key->emitter_momentum.x * (now - key->last_update_time);
@@ -896,7 +898,7 @@ void FUN_0057e960(void) {
         key->finite = 1;
       }
       if (key->finite == 0 && key->previous_allocated_chunk_count != 0) {
-        DebReAlloc((DsKey *)key, 0);
+        DebReAlloc((debris_key_s *)key, 0);
       }
     }
   }
@@ -984,10 +986,10 @@ __declspec(noinline) static void DebFreeChunksInstantly(i32 *handle) {
   debkeydata[*handle].particle_cursor = 0;
 }
 void RemoveDebrisEffectFromStack(debris_key_s *key);
-i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, void *position,
-                                         f32 radius, f32 scale, i32 flag);
-i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, void *position,
-                                              f32 radius, f32 scale, i32 flag);
+i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, nuvec_s *position,
+                                         f32 radius, f32 scale, u8 flag);
+i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, nuvec_s *position,
+                                              f32 radius, f32 scale, u8 flag);
 
 // Stand-in for 0x0057be20 (lives in sfx_unk.cpp): DebrisPreCheckCollisions
 // needs the body in this file, so that VC8 knows the handle's address is not
@@ -1044,14 +1046,14 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
       key->allocation_index = -1;
     }
     if (key->finite != 0) {
-      if (DebrisSingleCollisionCheckScaleYFlag(key_index, position, radius,
-                                               1.0f, 3) != 0) {
+      if (DebrisSingleCollisionCheckScaleYFlag(key_index, (nuvec_s *)position,
+                                               radius, 1.0f, 3) != 0) {
         spherecolldata[numspherecolldata].key_index = key_index;
         spherecolldata[numspherecolldata++].flags =
             debtab[effect_index]->collision_flags;
       }
-      if (DebrisSingleTorusCollisionCheckScaleYFlag(key_index, position, radius,
-                                                    1.0f, 3) != 0) {
+      if (DebrisSingleTorusCollisionCheckScaleYFlag(
+              key_index, (nuvec_s *)position, radius, 1.0f, 3) != 0) {
         toruscolldata[numtoruscolldata].key_index = key_index;
         toruscolldata[numtoruscolldata++].flags =
             debtab[effect_index]->collision_flags;
@@ -1069,7 +1071,7 @@ extern i32 g_unk00a0f9c4;
 int NuTexUnk006e6220(int a, int b);
 int NuTexUnk006e6230(int a);
 void NuTexUnk006e6240(int a);
-void FUN_00713aa0(int a, int b, int c);
+i32 FUN_00713aa0(i32 a, i32 b, i32 c);
 void Unk_0067dca0(int a);
 void NuRndrEndScene(void);
 
@@ -2152,7 +2154,8 @@ static void UpdateTotalPtls(DEBRIS_INFO *effect) {
     i32 id = edpp_ptls[i].instance_id;
     if (id != -1 && id != 99999) {
       if (((DEBRIS_INFO **)debtab)[debkeydata[id].effect_index] == effect) {
-        DebReAlloc((DsKey *)&debkeydata[id], effect->max_particles);
+        DebReAlloc((debris_key_s *)((DsKey *)&debkeydata[id]),
+                   effect->max_particles);
       }
     }
   }
@@ -2601,7 +2604,7 @@ void edppPtlDestroy(i32 index) {
 
 extern i32 g_unk009eae90;
 extern i32 g_unk00a29558;
-void DebFreeOrphansInstantly(void *effect);
+void DebFreeOrphansInstantly(debris_info_s *effect);
 
 struct Unk5819e0Eff {
   char pad0[0x11];
@@ -2644,7 +2647,7 @@ void FUN_005819e0(i8 page) {
           DebFreeInstantly(&key);
         }
       }
-      DebFreeOrphansInstantly(debtab[e]);
+      DebFreeOrphansInstantly((debris_info_s *)debtab[e]);
     }
   }
 }
@@ -2705,7 +2708,7 @@ void FUN_00581b20(i8 page) {
           DebFreeInstantly(&key);
         }
       }
-      DebFreeOrphansInstantly(g_pf_debtab[i]);
+      DebFreeOrphansInstantly((debris_info_s *)g_pf_debtab[i]);
       if (g_pf_debtab[i]->slot != 0) {
         g_unk009eaeec--;
         g_unk00a28cac[g_unk009eaeec] = g_pf_debtab[i]->slot;
@@ -2723,7 +2726,7 @@ void FUN_00581ca0(i32 a) {
   if (edpp_ptls[g_unk009eae90].effect_index == a) {
     g_unk009eae90 = -1;
   }
-  DebFreeOrphansInstantly(debtab[a]);
+  DebFreeOrphansInstantly((debris_info_s *)debtab[a]);
   i32 page = LookupDebrisEffectPageIgnore((char *)debtab[a], 1, a);
   for (i32 i = 0; i < 512; i++) {
     if (edpp_ptls[i].effect_index == a) {

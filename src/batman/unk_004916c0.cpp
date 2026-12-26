@@ -195,8 +195,8 @@ void GizTorp_Update(void *world_ptr, void *unused, f32 dt) {
 
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 g_unk009cabf4;
-extern i32 Draw3DObject(void *world, i32 idx, f32 *pos, i32 a, i32 b, i32 c,
-                        f32 x, f32 y, f32 z, i32 d);
+extern i32 Draw3DObject(WORLDINFO_s *world, i32 idx, nuvec_s *pos, u16 a, u16 b,
+                        u16 c, f32 x, f32 y, f32 z, i32 d);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -229,16 +229,16 @@ void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
     if (machine->active && machine->activation_time > 0.0f &&
         g_unk00aca584 != 0) {
       if (machine->s28 == 2) {
-        Draw3DObject(world, 0x6b, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
-                     2);
-        Draw3DObject(world, 0x6f, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
-                     2);
+        Draw3DObject(world, 0x6b, (nuvec_s *)machine->position, 0, 0, 0, 1.0f,
+                     1.0f, 1.0f, 2);
+        Draw3DObject(world, 0x6f, (nuvec_s *)machine->position, 0, 0, 0, 1.0f,
+                     1.0f, 1.0f, 2);
       }
       if (machine->s28 == 1) {
-        Draw3DObject(world, 0x68, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
-                     2);
-        Draw3DObject(world, 0x6d, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
-                     2);
+        Draw3DObject(world, 0x68, (nuvec_s *)machine->position, 0, 0, 0, 1.0f,
+                     1.0f, 1.0f, 2);
+        Draw3DObject(world, 0x6d, (nuvec_s *)machine->position, 0, 0, 0, 1.0f,
+                     1.0f, 1.0f, 2);
       }
     }
   }

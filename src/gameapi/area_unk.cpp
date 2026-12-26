@@ -222,7 +222,8 @@ extern char **PDebNameList;
 
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
-i32 edpartLoadPage(char *path, i32 a, void *scene);
+struct NUGSCN_s;
+i32 edpartLoadPage(char *path, i8 a, NUGSCN_s *scene);
 PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
                               i32 named_count, char **names, i32 page);
 
@@ -577,7 +578,8 @@ void LoadPartFile(WORLDINFO_s *world) {
   if ((world->current_level->flags & 0xe0) == 0) {
     sprintf(path, "%s.par", world->config_file);
     if (NuFileExists(path) > 0) {
-      world->page_part = edpartLoadPage(path, 1, world->current_gscn);
+      world->page_part =
+          edpartLoadPage(path, 1, (NUGSCN_s *)world->current_gscn);
     }
     world->part_debris_sys =
         InitPartDebris(&world->giz_buffer, &world->giz_end, 0x40, PDEBCOUNT,
@@ -1425,7 +1427,7 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
 struct NuPadUnk006dd5b0;
-void NuFParDestroy(struct NuPadUnk006dd5b0 *p);
+void NuFParDestroy(nufpar_s *p);
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
@@ -1757,7 +1759,7 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
       AreaList[area].object_scale = NuFParGetFloat(fp);
     }
   }
-  NuFParDestroy((struct NuPadUnk006dd5b0 *)fp);
+  NuFParDestroy((nufpar_s *)((struct NuPadUnk006dd5b0 *)fp));
 
   if (Area_PlayerModelCount == 0) {
     i32 player_id;

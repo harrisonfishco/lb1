@@ -474,7 +474,7 @@ void FUN_005f7bb0(void *);
 void FUN_005f7d00(void *);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 void *CharScene_FindHSpecial(WORLDINFO_s *world, i32 id);
-void AddPartDebris(void *sys, i32 index, nuvec_s *position);
+void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 void FUN_005f83e0(KnObj *obj, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp, u8 arg28);
@@ -697,7 +697,9 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
   }
   if (g_unk00960578 != -1 &&
       (obj->b9db == g_unk00960578 || (obj->f1418 & 0x4000) != 0)) {
-    AddPartDebris(*(void **)((char *)g_unk00960894 + 0x13c), 3, &obj->pos80);
+    AddPartDebris(
+        (partdebrissys_s *)(*(void **)((char *)g_unk00960894 + 0x13c)), 3,
+        &obj->pos80);
   }
 }
 
@@ -5383,7 +5385,7 @@ public:
 // GLOBAL: LEGOBATMAN 0x00ad2d78
 extern DynamicTextureManager g_unk00ad2d78;
 
-void NuMtlUpdate(IDMTL_s *mtl);
+void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x005c3f20
 void InteractiveDisplay::Unk005c3f20(const IDVEC_s &v) {
@@ -5422,15 +5424,15 @@ void InteractiveDisplay::DumpLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0) {
     if (GetUsesInterlacePattern() && interlace_mtl != 0) {
       interlace_mtl->tid = 0;
-      NuMtlUpdate(interlace_mtl);
+      NuMtlUpdate((numtl_s *)interlace_mtl);
     }
     if (mtl_a != 0) {
       mtl_a->tid = 0;
-      NuMtlUpdate(mtl_a);
+      NuMtlUpdate((numtl_s *)mtl_a);
     }
     if (mtl_b != 0) {
       mtl_b->tid = 0;
-      NuMtlUpdate(mtl_b);
+      NuMtlUpdate((numtl_s *)mtl_b);
     }
     i228 = 0;
   }
@@ -6500,15 +6502,15 @@ void InteractiveDisplay::InitializeLevel(WORLDINFO_s *world) {
     if (GetUsesInterlacePattern() && interlace_mtl != 0) {
       interlace_mtl->tid = g_unk00ad2d78.Unk0067aae0(
           "stuff/interactivedisplay/common/interlacepattern", world);
-      NuMtlUpdate(interlace_mtl);
+      NuMtlUpdate((numtl_s *)interlace_mtl);
     }
     if (mtl_a != 0) {
       mtl_a->tid = g_unk00ad2d78.Unk0067aae0(texture_name_a, world);
-      NuMtlUpdate(mtl_a);
+      NuMtlUpdate((numtl_s *)mtl_a);
     }
     if (mtl_b != 0) {
       mtl_b->tid = g_unk00ad2d78.Unk0067aae0(texture_name_b, world);
-      NuMtlUpdate(mtl_b);
+      NuMtlUpdate((numtl_s *)mtl_b);
     }
     i224 = 0;
     i228 = Unk005c3ed0(world);
