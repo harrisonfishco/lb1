@@ -454,13 +454,12 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
         i32 id =
             (i16)((&rope->b54)[k] != 0 ? g_unk00966a78[1] : g_unk00966a78[0]);
         if (id != -1) {
-          if (*((char *)g_unk00960894->lev_objs + id * 16 + 0xe) != 0) {
+          if (*((char *)WORLD->lev_objs + id * 16 + 0xe) != 0) {
             NuMtxSetRotationX((numtx_s *)&mtx, (&rope->s4c)[k]);
             NuMtxRotateY((numtx_s *)&mtx, (&rope->s50)[k]);
             NuMtxTranslate((numtx_s *)&mtx, &(&rope->position)[k]);
-            NuSpecialDrawAt(
-                (nuhspecial_s *)((char *)g_unk00960894->lev_objs + id * 16),
-                (numtx_s *)&mtx);
+            NuSpecialDrawAt((nuhspecial_s *)((char *)WORLD->lev_objs + id * 16),
+                            (numtx_s *)&mtx);
           }
         }
       }
@@ -554,8 +553,7 @@ void TightRopes_Draw(Unk64a130World *world, void *unused0, f32 unused1) {
       NuVecAdd(&strip[idx].p, &h, &d);
       NuVecSub(&strip[idx + 1].p, &h, &d);
       AddVariableShotDebrisEffect(
-          *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) +
-                   g_unk0096661c * 0x14),
+          *(i32 *)(*(char **)((char *)WORLD->p138 + 8) + g_unk0096661c * 0x14),
           (nuvec_s *)&h, 8, 0, 0);
     } else {
       NuVecAdd(&strip[idx].p, &rope->end, &d);
@@ -1094,7 +1092,7 @@ void FUN_0064b630(char *o, i32 jump) {
     if (!(*(u8 *)(o + 0x1fc) & 0x80) &&
         !((Flags1414_64b630 *)(o + 0x1414))->attach_ropes)
       return;
-    if (FUN_0064b1f0(o, g_unk00960894, 1) == 0)
+    if (FUN_0064b1f0(o, WORLD, 1) == 0)
       return;
     *(f32 *)(o + 0x954) = 0.0f;
     *(u8 *)(o + 0x9da) = 0;

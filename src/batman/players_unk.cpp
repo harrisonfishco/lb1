@@ -6,6 +6,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -137,18 +138,16 @@ void FUN_0043d6a0(Unk43d6a0Obj *object) {
   u32 mask;
 
   if (PickupFlickerFrame != 0 &&
-      object->distance < ((Unk43d6a0Level *)g_unk00960894->current_level)
-                             ->blob_shadow_fade_far) {
-    if (object->distance > ((Unk43d6a0Level *)g_unk00960894->current_level)
-                               ->blob_shadow_fade_near) {
+      object->distance <
+          ((Unk43d6a0Level *)WORLD->current_level)->blob_shadow_fade_far) {
+    if (object->distance >
+        ((Unk43d6a0Level *)WORLD->current_level)->blob_shadow_fade_near) {
       object->shadow_opacity =
           1.0f -
-          (object->distance - ((Unk43d6a0Level *)g_unk00960894->current_level)
-                                  ->blob_shadow_fade_near) /
-              (((Unk43d6a0Level *)g_unk00960894->current_level)
-                   ->blob_shadow_fade_far -
-               ((Unk43d6a0Level *)g_unk00960894->current_level)
-                   ->blob_shadow_fade_near);
+          (object->distance -
+           ((Unk43d6a0Level *)WORLD->current_level)->blob_shadow_fade_near) /
+              (((Unk43d6a0Level *)WORLD->current_level)->blob_shadow_fade_far -
+               ((Unk43d6a0Level *)WORLD->current_level)->blob_shadow_fade_near);
     } else {
       object->shadow_opacity = 1.0f;
     }
@@ -196,29 +195,29 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 // FUNCTION: LEGOBATMAN 0x0043d8c0
 static void FUN_0043d8c0(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x78, position);
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x78, position);
 }
 
 // FUNCTION: LEGOBATMAN 0x0043d8f0
 static void FUN_0043d8f0(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x78, position);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x79, position);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x7a, position);
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x78, position);
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x79, position);
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x7a, position);
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_KillExplode)
 // FUNCTION: LEGOBATMAN 0x0043d950
 static void FUN_0043d950(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x71, position);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x72, position);
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x71, position);
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x72, position);
 }
 
 // FUNCTION: LEGOBATMAN 0x0043d9a0
 static void FUN_0043d9a0(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
-  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x78, position);
+  AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x78, position);
 }
 
 struct Unk43eb20Stat {
@@ -276,7 +275,7 @@ struct Unk43d9d0Obj {
   u16 f140;
 };
 extern f32 FRAMETIME;
-extern Unk43d9d0World *g_unk43d9d0World;
+extern WORLDINFO_s *WORLD;
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
@@ -291,8 +290,8 @@ static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
   o->px = t[0];
   o->py = t[1];
   o->pz = t[2];
-  AddVariableShotDebrisEffectTimed1(g_unk43d9d0World->p138->p8->f960, t, 10,
-                                    FRAMETIME, 0, 0, 0);
+  AddVariableShotDebrisEffectTimed1(((Unk43d9d0World *)WORLD)->p138->p8->f960,
+                                    t, 10, FRAMETIME, 0, 0, 0);
 }
 
 // GLOBAL: LEGOBATMAN 0x0093ae68
@@ -313,8 +312,8 @@ void FUN_0043da90(Unk43d9d0Obj *o, f32 f) {
   v[0] = o->dx * g_unk0093af4c;
   v[1] = o->dy * g_unk0093af4c;
   v[2] = o->dz * g_unk0093af4c;
-  AddVariableShotDebrisEffectTimed3(g_unk43d9d0World->p138->p8->f960, &o->px, v,
-                                    10, FRAMETIME, 0, 0);
+  AddVariableShotDebrisEffectTimed3(((Unk43d9d0World *)WORLD)->p138->p8->f960,
+                                    &o->px, v, 10, FRAMETIME, 0, 0);
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_Move)
@@ -570,7 +569,7 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                use_reset_velocity, angle, amp, 1);
   if ((obj->cd->gc->flags144 & 0x400) != 0 && g_unk00aca574 != 0 &&
       (obj->cd->model_flags & 0x2000) != 0 && obj->cd->gc->fbc > 0.0f) {
-    void *special = CharScene_FindHSpecial(g_unk00960894, obj->s15b0);
+    void *special = CharScene_FindHSpecial(WORLD, obj->s15b0);
     if (special != 0) {
       void *part;
       matrix = obj->world;
@@ -673,8 +672,7 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
     }
   }
   if (g_unk00aca574 != 0) {
-    if (g_unk00960894->area != g_unk009ca938 &&
-        g_unk00960894->area != g_unk009ca900) {
+    if (WORLD->area != g_unk009ca938 && WORLD->area != g_unk009ca900) {
       if ((obj->f140c & 0x10) != 0) {
         variant = 3;
       }
@@ -684,8 +682,7 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           variant = 2;
         }
       }
-    } else if (g_unk00960894->area == g_unk009ca938 ||
-               g_unk00960894->area == g_unk009ca900) {
+    } else if (WORLD->area == g_unk009ca938 || WORLD->area == g_unk009ca900) {
       variant = qrand() / 21846;
     }
     if (variant >= 0) {
@@ -698,9 +695,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
   }
   if (g_unk00960578 != -1 &&
       (obj->b9db == g_unk00960578 || (obj->f1418 & 0x4000) != 0)) {
-    AddPartDebris(
-        (partdebrissys_s *)(*(void **)((char *)g_unk00960894 + 0x13c)), 3,
-        &obj->pos80);
+    AddPartDebris((partdebrissys_s *)(*(void **)((char *)WORLD + 0x13c)), 3,
+                  &obj->pos80);
   }
 }
 
@@ -2255,8 +2251,6 @@ extern char *g_unk00936e70;
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x0093ae60
 extern f32 g_unk0093ae60;
-extern f32 g_unk00a96028;
-extern f32 g_unk00a96020;
 extern GameObject_s *g_unk009c9f58;
 extern GameObject_s *g_unk009c9f5c;
 extern f32 g_unk009c9f60;
@@ -2772,29 +2766,33 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       u8 id = object->index & 7;
       u16 phase_base = (u16)(id << 13);
       arrow_offset = (f32)(object->radius * (f64)0.05f);
-      position.x =
-          NuSinApprox((u16)(i32)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
-                      phase_base) *
-              arrow_offset +
-          position.x;
-      position.y = NuSinApprox((u16)(i32)(NuFmod(g_unk00a96020, 1.174f) /
-                                          (f64)1.174f * 65536.0) +
-                               phase_base) *
-                       (arrow_offset * 0.75) +
-                   position.y;
-      position.z = NuSinApprox((u16)(i32)(NuFmod(g_unk00a96020, 1.259f) /
-                                          (f64)1.259f * 65536.0) +
+      position.x = NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) /
+                                          1.5 * 65536.0) +
                                phase_base) *
                        arrow_offset +
-                   position.z;
+                   position.x;
+      position.y =
+          NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.174f) /
+                                 (f64)1.174f * 65536.0) +
+                      phase_base) *
+              (arrow_offset * 0.75) +
+          position.y;
+      position.z =
+          NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.259f) /
+                                 (f64)1.259f * 65536.0) +
+                      phase_base) *
+              arrow_offset +
+          position.z;
       NuStrCpy(text, g_unk00936e70);
       message = AddGameMsg_Default;
       message.scale = g_unk0093ae60;
       message.text = text;
       message.position = &position;
       message.alpha =
-          (u8)(i32)((NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 *
-                                            65536.0)) *
+          (u8)(i32)((NuSinApprox(
+                         (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                           0.5f) *
+                                    2.0 * 65536.0)) *
                          24.0 +
                      104.0) *
                     object->arrow_blend);
@@ -2877,7 +2875,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     message.red = g_unk00960694[i][0];
     message.green = g_unk00960694[i][1];
     message.blue = g_unk00960694[i][2];
-    u16 phase = (u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0);
+    u16 phase = (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
+                           2.0 * 65536.0);
     message.alpha = (u8)(i32)(NuSinApprox(phase) * 48.0 + 80.0);
     message.flags = 0x83;
     message.b4f = 4;
@@ -3016,8 +3015,7 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
       process = (AISCRIPTPROCESS_s *)obj->process290;
       obj->b9db = 0x17;
       if (AIScriptSetBaseScriptStateByName(process, "BeenDeactivated"))
-        AIScriptProcess(g_unk00960894->aiSys2bf8, obj, process, process,
-                        FRAMETIME);
+        AIScriptProcess(WORLD->aiSys2bf8, obj, process, process, FRAMETIME);
       if (obj->p50->p0c->p204 && !(obj->p50->p08->p204->flags4 & 2))
         obj->s9d0 = 0x81;
       else if (obj->p50->p0c->p104)
@@ -4754,8 +4752,8 @@ struct HINT_s {
 
 // FUNCTION: LEGOBATMAN 0x005c2b40
 i32 PlayerToggle_UpdateHint(HINT_s *hint) {
-  if ((g_unk00960894->area != NULL && (g_unk00960894->area->flags & 0x40)) ||
-      hint->b16 != 0 || FreePlay == 0 ||
+  if ((WORLD->area != NULL && (WORLD->area->flags & 0x40)) || hint->b16 != 0 ||
+      FreePlay == 0 ||
       (player != NULL && (player->b1fc & 0x80) && player->p1158 != NULL) ||
       (player2 != NULL && (player2->b1fc & 0x80) && player2->p1158 != NULL))
     return 0;

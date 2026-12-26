@@ -3,6 +3,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -306,10 +307,6 @@ extern i32 g_unk00963228; // complete
 extern i32 g_unk0096322c; // incomplete
 // GLOBAL: LEGOBATMAN 0x0096661c
 extern i32 g_unk0096661c; // debris type
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cabf4
@@ -350,10 +347,11 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
   if (lever == NULL)
     return;
 
-  NuFmod(g_unk00a96020, 5.0f);
-  NuFmod(g_unk00a96028, 0.5f);
+  NuFmod(GameTimer.time_elapsed, 5.0f);
+  NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
   f32 ready_alpha =
-      NuSinApprox((i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0f)) *
+      NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
+                        2.0f * 65536.0f)) *
           0.15f +
       0.85f;
 
@@ -452,7 +450,7 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
     } else {
       status = g_unk0096322c;
       if (lever->pull == 0.0f && ParticlesPerSecond(0.5f, FRAMETIME) > 0)
-        AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, g_unk0096661c,
+        AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, g_unk0096661c,
                       &lever->pos68);
     }
 

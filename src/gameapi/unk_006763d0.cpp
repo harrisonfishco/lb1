@@ -17,6 +17,7 @@
 #include "anim_unk.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
+#include "timer_unk.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -912,7 +913,6 @@ struct PuzzleSys {
 };
 
 extern nuvec_s v001;
-extern f32 g_unk00a96020;
 void NuMtxSetRotationX(numtx_s *m, i32 a);
 void NuMtxRotateY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
@@ -960,7 +960,7 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
   i32 row;
   i32 column;
   i32 i;
-  NuFmod(g_unk00a96020, 5.0f);
+  NuFmod(GameTimer.time_elapsed, 5.0f);
   for (i = 0; i < sys->count; i++, item++) {
     if (item->visible) {
       NuSpecialGetBounds(sys->pieces, &min, &max);

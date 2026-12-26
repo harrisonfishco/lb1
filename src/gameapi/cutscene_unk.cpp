@@ -2215,7 +2215,7 @@ extern f32 g_unk00ad0c08;
 extern CutDrawGameData *g_unk00acb82c;
 extern i32 g_shadowMethod;
 extern "C" NUVEC ShadNorm;
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 extern i32 dco_id;
 extern f32 dco_reflectcoord;
 extern void *dco_gcdata;
@@ -2703,7 +2703,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
       NUMTX reflection_matrix;
       reflection_height = ground_height;
       if (MatrixReflection(&world_matrix, 2, ground_height,
-                           *(f32 *)(*(char **)(WORLD + 0x12c) + 0xd0),
+                           *(f32 *)(*(char **)(((char *)WORLD) + 0x12c) + 0xd0),
                            &reflection_matrix) != 0) {
         NuRndrStartReflectionRender(0);
         NuHGobjRndrMtxDwa(hierarchy, &reflection_matrix, render_count,
@@ -2711,9 +2711,10 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
                           character->flags & 8);
         if (attachment_matrix != NULL) {
           NUMTX attachment_reflection;
-          if (MatrixReflection(attachment_matrix, 2, ground_height,
-                               *(f32 *)(*(char **)(WORLD + 0x12c) + 0xd0),
-                               &attachment_reflection) != 0) {
+          if (MatrixReflection(
+                  attachment_matrix, 2, ground_height,
+                  *(f32 *)(*(char **)(((char *)WORLD) + 0x12c) + 0xd0),
+                  &attachment_reflection) != 0) {
             CharScene_Draw(world, character_id, NULL, &attachment_reflection);
           }
         }
@@ -3162,7 +3163,7 @@ struct Unk61d8d0Table {
   u8 padA;
 };
 extern Unk61d8d0Table *g_unk00acb804;
-extern char *WORLD;
+extern WORLDINFO_s *WORLD;
 extern LEVELDATA *g_unk00aca89c;
 extern i32 g_unk009686d4;
 extern i32 g_unk00ab0884;
@@ -3247,7 +3248,7 @@ i32 FUN_0061d8d0(i32 index) {
   Unk61d8d0Table *t = g_unk00acb804;
   if (t != NULL && index >= 0 && index < t->count) {
     if (((Unk61d8d0Ent *)t->entries)[index].b46 != -1) {
-      g_unk00aca89c = *(LEVELDATA **)(WORLD + 0x12c);
+      g_unk00aca89c = *(LEVELDATA **)(((char *)WORLD) + 0x12c);
       t = g_unk00acb804;
       g_unk009686d4 = ((Unk61d8d0Ent *)t->entries)[index].b46;
     } else {
@@ -3948,7 +3949,7 @@ found:
     return;
   }
   if (g_unk00aca89c == NULL ||
-      *(LEVELDATA **)(WORLD + 0x12c) == g_unk00aca89c ||
+      *(LEVELDATA **)(((char *)WORLD) + 0x12c) == g_unk00aca89c ||
       (g_unk00aca89c->flags & 0x1000000) == 0) {
     FADETYPE type;
     type.type = g_unk009441a0();

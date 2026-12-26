@@ -1,6 +1,7 @@
 // batman/, file unknown: credits / titles scene (0x004a6c60..0x004aacb0).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nulist.h"
@@ -267,9 +268,8 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
   Unk4a64e0Entry tmp[0x30];
   i16 extra[16];
   i16 ids[328];
-  if (g_unk00960894 != 0 && g_unk00960894->area != 0 &&
-      (((Unk4a6580Area *)g_unk00960894->area)->flags & 0x40) != 0 &&
-      g_unk009c90a4 != 0)
+  if (WORLD != 0 && WORLD->area != 0 &&
+      (((Unk4a6580Area *)WORLD->area)->flags & 0x40) != 0 && g_unk009c90a4 != 0)
     flags = g_unk0093f4f8[g_unk0093f550].f0;
   else
     flags = 0;
@@ -502,7 +502,6 @@ i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern nuhspecial_s g_unk009ca300[];
 extern f32 g_unk009ca25c;
 extern f32 g_unk009ca260;
-extern f32 g_unk00a96020;
 extern f32 FRAMETIME;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 GetMenuID();
@@ -594,7 +593,8 @@ void Titles_Update(WORLDINFO_s *world) {
     g_unk009ca25c = SeekLinearF(g_unk009ca25c, target, FRAMETIME + FRAMETIME);
   }
   g_unk009ca260 = SeekLinearF(g_unk009ca260, 1.0f, FRAMETIME + FRAMETIME);
-  g_unk_00aca844 = (GetMenuID() == 0 && g_unk00a96020 >= 4.0f) ? 1.0f : 0.0f;
+  g_unk_00aca844 =
+      (GetMenuID() == 0 && GameTimer.time_elapsed >= 4.0f) ? 1.0f : 0.0f;
   g_unk_00aca840 =
       SeekLinearF(g_unk_00aca840, g_unk_00aca844, FRAMETIME + FRAMETIME);
 }
@@ -632,14 +632,14 @@ void Titles_Draw(void *world) {
       pos.y = 0.5f;
       pos.z = 1.0f;
       f32 a;
-      if (g_unk00a96020 < g_unk0093fa28[i].t1) {
+      if (GameTimer.time_elapsed < g_unk0093fa28[i].t1) {
         f32 f;
-        if (g_unk00a96020 < g_unk0093fa28[i].t0)
+        if (GameTimer.time_elapsed < g_unk0093fa28[i].t0)
           f = 1.0f;
-        else if (g_unk00a96020 < g_unk0093fa28[i].t1)
-          f = 1.0f - NuSinApprox((i32)((g_unk00a96020 - g_unk0093fa28[i].t0) /
-                                       (g_unk0093fa38 - g_unk0093fa28[i].t0) *
-                                       16384.0));
+        else if (GameTimer.time_elapsed < g_unk0093fa28[i].t1)
+          f = 1.0f - NuSinApprox((
+                         i32)((GameTimer.time_elapsed - g_unk0093fa28[i].t0) /
+                              (g_unk0093fa38 - g_unk0093fa28[i].t0) * 16384.0));
         else
           f = 0.0f;
         pos.x = g_unk0093fa28[i].x * f + 0.0;
@@ -1245,7 +1245,7 @@ extern Unk4a84c0Vec g_unk0095fd38;
 // GLOBAL: LEGOBATMAN 0x0095ea64
 extern i32 g_unk0095ea64;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 g_unk00ab093c;
 // GLOBAL: LEGOBATMAN 0x00a958ac
@@ -1386,15 +1386,15 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
                    (V3 *)&dir2, (V3 *)&col2);
       FUN_0059b990(g_unk009ca968, g_unk009ca96c, g_unk009ca0e0, &mtx, 0, 0, 0,
                    locators, 0, layers, 0, 0, g_unk00ab093c, FRAMETIME, joints,
-                   0, g_unk00960894->p138);
+                   0, WORLD->p138);
       api.character_data = g_unk009ca96c;
       api.model = g_unk009ca968;
       *(Unk4a84c0Api *)&obj = api;
       if (Cheat_IsOn(&g_unk00936f30) != 0) {
         i32 locator = g_unk00acb82c[g_unk0093fa60].b214;
         NuSpecialFind(g_unk00a958ac, &special, g_unk009389ec, 0);
-        DrawObjectOnCharacter(g_unk00960894, &obj, -1, &special, locator, -1,
-                              locators, 0, -1, 0, 0, 1.0f, 1.0f, 0, 0);
+        DrawObjectOnCharacter(WORLD, &obj, -1, &special, locator, -1, locators,
+                              0, -1, 0, 0, 1.0f, 1.0f, 0, 0);
       }
       if (g_unk0093fa60 == g_unk009363e0) {
         NuSpecialFind(g_unk00a958ac, &special, "silver_coin1", 0);
@@ -3478,12 +3478,11 @@ void CreditsObjRelease(CreditsObj_s *obj) {
   FUN_005edce0(obj);
 }
 
-struct TIMER;
 extern i32 g_unk009c5a08;
 extern i32 g_unk009c5a0c;
 extern f32 g_unk00960bc4;
 extern i32 Arcade;
-#define WRLD ((char *)g_unk00960894)
+#define WRLD ((char *)WORLD)
 extern CHEAT_s g_unk00937240;
 extern i32 g_unk00960674;
 extern i32 g_unk00960678;
@@ -3842,7 +3841,7 @@ void FUN_004ac000(void) {
   g_unk009ca998 = 0;
   g_unk009ca994 = 0;
   g_unk009ca224 = 0;
-  ResetTimer((TIMER_s *)&g_unk00a96020, 0.0f);
+  ResetTimer(&GameTimer, 0.0f);
   if (!(g_unk009629c4 != -1 && g_unk009629c4 != g_unk00aca34c &&
         (g_unk00aca554_ad[g_unk009629c4].flags & 2) == 0 &&
         g_unk009cae34 == 0 &&
@@ -3871,8 +3870,8 @@ void FUN_004ac000(void) {
     stream = 1;
   } else if (!((g_unk009608a8 != -1 && g_unk009608a8 == g_unk00aca8c4) ||
                (g_unk009629c4 != -1 && g_unk009629c4 == g_unk00aca34c &&
-                g_unk00960894 != 0 && g_unk00960894->i114 != 0 &&
-                WorldInfo_OtherLevel(g_unk00960894) == g_unk00aca8c4))) {
+                WORLD != 0 && WORLD->i114 != 0 &&
+                WorldInfo_OtherLevel(WORLD) == g_unk00aca8c4))) {
     stream = 2;
   }
   if (g_unk009629c4 != -1 && g_unk009629c4 == g_unk00aca34c && stream != 0) {

@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00629750
 static f32 NuSinApprox(i32 angle);
@@ -487,7 +488,7 @@ static void FUN_00629fa0(char *o) {
   *(i16 *)(o + 0x16e) = 0;
   *(u16 *)(o + 0x16c) = (*(u16 *)(o + 0x16c) & 0xffb3) | 3;
   *(f32 *)(o + 0x190) = 1.0f;
-  FUN_00629950((SECURITYDOOR *)o, (Unk629950World *)g_unk00960894, 1.0f, 1.0f);
+  FUN_00629950((SECURITYDOOR *)o, (Unk629950World *)WORLD, 1.0f, 1.0f);
   pi = (i16 *)(o + 0x160);
   n = 5;
   do {
@@ -966,10 +967,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 
 struct Unk62adf0AnimPacket {
   u32 data[0x12];
@@ -1060,8 +1057,8 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
   if (sys->doors == NULL || ((Unk62adf0Door *)sys->doors)->type < 0)
     return;
   Unk62adf0Door *door = (Unk62adf0Door *)sys->doors;
-  NuFmod(g_unk00a96020, 5.0f);
-  NuFmod(g_unk00a96028, 0.5f);
+  NuFmod(GameTimer.time_elapsed, 5.0f);
+  NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
   for (i32 i = 0; i < sys->count; i++, door++) {
     Unk62adf0Type *type;
     nuvec_s pos;

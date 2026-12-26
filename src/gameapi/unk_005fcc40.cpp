@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+#include "timer_unk.h"
 #include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x005fcc40
@@ -335,7 +336,7 @@ void ZipUps_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   ZIPUP *zipup = world->zipups;
   if (zipup == NULL)
     return;
-  for (i32 i = 0; i < g_unk00960894->zipup_count; i++, zipup++) {
+  for (i32 i = 0; i < WORLD->zipup_count; i++, zipup++) {
     ZipUp_ResetUnk005fd4e0(zipup);
     if (progress != NULL && i < 32) {
       i32 word = i / 32;
@@ -907,7 +908,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     }
   }
   zipup = (ZIPUP *)FUN_005fd7a0(
-      (Unk5fd7a0World *)g_unk00960894, &object->lower_position,
+      (Unk5fd7a0World *)WORLD, &object->lower_position,
       object->collision_radius, NULL, &endpoint, (u8 *)object);
   if (NetCharMatches(object, g_unk0096055c)) {
     object->context_timer -= FRAMETIME;
@@ -1170,11 +1171,6 @@ static void ZipUp_DrawFloorTarget(ZipDrawView *z, i32 idx, WORLDINFO_s *world,
   NuSpecialDrawAtAlpha(&world->lev_objs[slot].special, &mtx, alpha);
 }
 
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
-
 float NuFmod(float a, float b);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
@@ -1196,10 +1192,11 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
   zipup = world->zipups;
   if (zipup == NULL)
     return;
-  spin = (u16)(NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0);
-  alpha =
-      NuSinApprox((i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0)) * 0.2f +
-      0.8f;
+  spin = (u16)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
+  alpha = NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
+                            2.0 * 65536.0)) *
+              0.2f +
+          0.8f;
   for (i = 0; i < world->zipup_count; i++, zipup++) {
     ZIPUPSTATE *st;
     nuvec_s v;

@@ -38,10 +38,9 @@ f32 Unk_CreatureCrate_NuSinApproxUser(i32 angle) { return NuSinApprox(angle); }
 void CreatureCrate_Stop(PART_s *part) {
   GameObject_s *obj = part->objd4;
   if (obj) {
-    i16 debris =
-        FindGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, "CRATE_POP");
+    i16 debris = FindGameDebris((APIDEBRISSYS_s *)WORLD->p138, "CRATE_POP");
     if (debris != -1)
-      AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, debris, &part->pos);
+      AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, debris, &part->pos);
     i32 type = PARTLookupType("CRATE_PART");
     if (type != -1)
       AddFiniteShotPART(type, &part->pos, 1);
@@ -140,7 +139,7 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
   CC_AddPart_s parameters;
   CC_Part_s *part;
   i32 index = g_unk00936e34 ? 0xb4 : 0xcd;
-  if (NuSpecialExistsFn(&g_unk00960894->lev_objs[index].special) == 0) {
+  if (NuSpecialExistsFn(&WORLD->lev_objs[index].special) == 0) {
     return;
   }
   NuMtxSetTranslation(&matrix, &obj->v80);
@@ -150,7 +149,7 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
   parameters.velocity = &velocity;
   parameters.f14 = 0.1f;
   parameters.f18 = 0.1f;
-  parameters.special = &g_unk00960894->lev_objs[index].special;
+  parameters.special = &WORLD->lev_objs[index].special;
   parameters.time_step = FRAMETIME;
   parameters.gravity = -2.0f;
   parameters.flags = 0x313;
@@ -416,7 +415,7 @@ static __forceinline void ProcessAIScript(MGO_Sys_s *system,
                (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
 }
 
-#define MGO_SYS ((MGO_Sys_s *)g_unk00960894->aiSys2bf8)
+#define MGO_SYS ((MGO_Sys_s *)WORLD->aiSys2bf8)
 
 // FUNCTION: LEGOBATMAN 0x0043acd0
 void FUN_0043acd0(void) {
@@ -571,8 +570,8 @@ void FUN_0043acd0(void) {
             object->context = -1;
             if (object->b24c != -1) {
               object->f1534 = 2.5f;
-              AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138,
-                            g_unk00966620, &object->v80);
+              AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, g_unk00966620,
+                            &object->v80);
               if (object->b1fc & 0x80) {
                 i32 sfx =
                     (f32)qrand() * (f64)(1.0f / 65535.0f) < 0.5 ? 0x34 : 0x35;
@@ -580,7 +579,7 @@ void FUN_0043acd0(void) {
                 NewBuzzFrames(object->p112c->pad0, 1, 0);
               }
             }
-            AISysGetCharacterPathPos((AISYS *)g_unk00960894->aiSys2bf8,
+            AISysGetCharacterPathPos((AISYS *)WORLD->aiSys2bf8,
                                      (APIOBJECT *)object,
                                      (AIPACKET *)object->process290, 0xff, 1);
             MGO_Obj_s *vehicle = object->last_takeover;
@@ -794,7 +793,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
     ((void (*)(nuvec_s *, i32))Unk_00535c90)(&object->v80, 0);
     ((void (*)(nuvec_s *, i32))Unk_00535c90)(&object->lower_position, 0);
     DynamicGrapple_Detach(obj);
-    Shards_HandleLostObj(g_unk00960894, obj);
+    Shards_HandleLostObj(WORLD, obj);
     i32 part_debris = -1;
     for (i = 0; i < 4; ++i) {
       debris[i] = -1;
@@ -817,8 +816,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
           debris[1] = 0x41;
           PlaySfx("exp_thermalDet", &object->v80);
         } else {
-          if (g_unk00960894 && g_unk00960894->area &&
-              (*(u8 *)((u8 *)g_unk00960894->area + 0x7c) & 4)) {
+          if (WORLD && WORLD->area && (*(u8 *)((u8 *)WORLD->area + 0x7c) & 4)) {
             debris[0] = 0x6d;
             debris[1] = 0x24;
             debris[2] = 0x7b;
@@ -851,18 +849,17 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       for (i = 0; i < 4; ++i) {
         if (debris[i] != -1) {
           if (object->p54->model_flags & 0x2000) {
-            AddGameDebrisMomentum((APIDEBRISSYS_s *)g_unk00960894->p138,
-                                  debris[i], &object->v80, &momentum,
-                                  &momentum);
+            AddGameDebrisMomentum((APIDEBRISSYS_s *)WORLD->p138, debris[i],
+                                  &object->v80, &momentum, &momentum);
           } else {
-            AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, debris[i],
+            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, debris[i],
                           &object->v80);
           }
         }
       }
       if (part_debris != -1) {
-        AddPartDebris(*(PARTDEBRISSYS **)((u8 *)g_unk00960894 + 0x13c),
-                      part_debris, &object->v80);
+        AddPartDebris(*(PARTDEBRISSYS **)((u8 *)WORLD + 0x13c), part_debris,
+                      &object->v80);
       }
       BlowUpSnakeBody((SnakeObject_s *)obj);
     } else {
@@ -909,7 +906,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       if (object->torpedo != NULL) {
         while (object->torpedo->count > 0) {
           AddVariableShotDebrisEffect(
-              *(i32 *)(*(u8 **)((u8 *)g_unk00960894->p138 + 8) + 0x2a8),
+              *(i32 *)(*(u8 **)((u8 *)WORLD->p138 + 8) + 0x2a8),
               &object->torpedo->positions[object->torpedo->count], 30, 0, 0);
           --object->torpedo->count;
         }

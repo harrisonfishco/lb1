@@ -183,7 +183,8 @@ struct BLOWUPOBJ_s {
   char pad1530[0x1560 - 0x1530];
   f32 collision_scale_override;
 };
-extern SplashWorldView *WORLD;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
 struct AIPATHINFO;
 struct GameObject_s;
 extern i32 g_unk009ca8e4;
@@ -2478,7 +2479,7 @@ struct SplashWorldView {
   char pad2af0[0x5284 - 0x2af0];
   ShadowEd00439fd0 *shadow_editor;
 };
-extern SplashWorldView *WORLD;
+extern WORLDINFO_s *WORLD;
 extern i32 g_unk009665f0;
 i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -2644,8 +2645,8 @@ void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag) {
   i32 c = diff >= 0.0f && diff < obj->f1e0 * 0.6666666865348816;
   i32 type = g_unk009665f0;
   i32 s2 = flag == 0 ? (c ? 0x63 : 0x61) : (c ? 0x64 : 0x62);
-  AddGameDebrisXYZ((APIDEBRISSYS_s *)WORLD->debris, type, pos->x, obj->f220,
-                   pos->z);
+  AddGameDebrisXYZ((APIDEBRISSYS_s *)((SplashWorldView *)WORLD)->debris, type,
+                   pos->x, obj->f220, pos->z);
   GameAudio_PlaySfx(s2, &obj->pos80, 0, 0);
   NewRumble((nupad_s *)obj->p112c->pad, 0.3f, 0);
   NewBuzzFrames((nupad_s *)obj->p112c->pad, 1, 0);
@@ -2780,18 +2781,21 @@ void FUN_00439fd0(void *view) {
   parameters.enabled = 0;
   memset(&parameters.w1, 0, 0x50);
   if ((g_unk00acb71c == NULL || (g_unk00acb71c->flags & 0x80) == 0) &&
-      WORLD->burnset != NULL) {
-    edrtlCalculateBurnoutEx(WORLD->burnset, &parameters, g_unk029f3d50,
-                            FRAMETIME);
+      ((SplashWorldView *)WORLD)->burnset != NULL) {
+    edrtlCalculateBurnoutEx(((SplashWorldView *)WORLD)->burnset, &parameters,
+                            g_unk029f3d50, FRAMETIME);
   }
   if (parameters.intensity > 0.0f) {
     Unk_SetPostBlock(view, &parameters);
   }
   if ((Players_AveragePos(&average, NULL) != 0 || netclient != 0) &&
       PCShadowCurrentLight->enabled != 0) {
-    NuRndrSetShadowCoefficient(0, WORLD->shadow_editor->c0);
-    NuRndrSetShadowCoefficient(1, WORLD->shadow_editor->c1);
-    NuRndrSetShadowCoefficient(2, WORLD->shadow_editor->c2);
+    NuRndrSetShadowCoefficient(0,
+                               ((SplashWorldView *)WORLD)->shadow_editor->c0);
+    NuRndrSetShadowCoefficient(1,
+                               ((SplashWorldView *)WORLD)->shadow_editor->c1);
+    NuRndrSetShadowCoefficient(2,
+                               ((SplashWorldView *)WORLD)->shadow_editor->c2);
     UpdateShadowFlag();
   }
 }

@@ -107,7 +107,7 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c) {
     return;
   }
   if (a == 0) {
-    u32 flags = ((RememberLevelData_s *)g_unk00960894->current_level)->flags;
+    u32 flags = ((RememberLevelData_s *)WORLD->current_level)->flags;
     if (!(flags & 2) || (flags & 0x4e0)) {
       return;
     }

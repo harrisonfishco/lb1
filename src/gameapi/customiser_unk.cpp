@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -1649,8 +1650,6 @@ struct Hold00612dd0;
 extern Hold00612dd0 g_unk00acae30[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 HubMissionActive0;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00acadac
 extern i32 g_unk00acadac;
 f32 NuFmod(f32 a, f32 b);
@@ -1694,13 +1693,13 @@ void FUN_00611d20(nuvec_s *position, nuvec_s *target) {
       NuVecScaleInline(&diff.x, &step.x, 0.42f);
       NuVecAddInline(&cur.x, &cur.x, &diff.x);
     }
-    cur.x = cur.x + NuSinApprox((u16)(NuFmod(g_unk00a96020, 9.321f) /
+    cur.x = cur.x + NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 9.321f) /
                                       (f64)9.321f * 65536.0)) *
                         0.03000000163912775;
-    cur.y = cur.y + NuSinApprox((u16)(NuFmod(g_unk00a96020, 5.792f) /
+    cur.y = cur.y + NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 5.792f) /
                                       (f64)5.792f * 65536.0)) *
                         0.015000000819563875;
-    cur.z = cur.z + NuSinApprox((u16)(NuFmod(g_unk00a96020, 7.183f) /
+    cur.z = cur.z + NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 7.183f) /
                                       (f64)7.183f * 65536.0)) *
                         0.015000000819563875;
     *position = cur;

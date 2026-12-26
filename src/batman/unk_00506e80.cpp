@@ -314,7 +314,7 @@ void EvilHarbourA_Reset(WORLDINFO_s *world) {
   g_unk009cebd8 = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret2");
   g_unk009cebdc =
-      GizObstacle_FindByName(g_unk00960894->giz_obstacle_sys, "PENG_SILO_1");
+      GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PENG_SILO_1");
   g_unk009cebe0 = CheckGizAIMessage(gizaimessagesys, "Onspotlight", 0);
   g_unk009cebf0 = AISysFindArea(world->aiSys2bf8, "Spot1");
   NuSpecialFind(world->scn140, &g_unk009cebe4, "detect1", 1);
@@ -408,7 +408,7 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
   g_unk009ceb88 = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "BEAM_TURR1");
   g_unk009ceb8c =
-      GizObstacle_FindByName(g_unk00960894->giz_obstacle_sys, "PUSHSWITCH_3");
+      GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PUSHSWITCH_3");
   g_unk009ceb90 = CheckGizAIMessage(gizaimessagesys, "Onspotlight1", 0);
   g_unk009ceba0 = AISysFindArea(world->aiSys2bf8, "Spot1");
   NuSpecialFind(world->scn140, &g_unk009ceb94, "detect1", 1);
@@ -418,7 +418,7 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
   g_unk009cebb0 = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "BEAM_TERR2");
   g_unk009cebb4 =
-      GizObstacle_FindByName(g_unk00960894->giz_obstacle_sys, "PUSHSWITCH_4");
+      GizObstacle_FindByName(WORLD->giz_obstacle_sys, "PUSHSWITCH_4");
   g_unk009cebb8 = CheckGizAIMessage(gizaimessagesys, "Onspotlight2", 0);
   g_unk009cebc8 = AISysFindArea(world->aiSys2bf8, "Spot2");
   NuSpecialFind(world->scn140, &g_unk009cebbc, "detect2", 1);

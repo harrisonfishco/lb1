@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -671,8 +672,7 @@ char *FindPickupByName(PickupHolder_s *w, char *name) {
 }
 
 int NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
-extern f32 g_unk00a96020;
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 
 // Draws the two rotating marker specials (level objects 200 and 201) at pos.
 // pos arrives in edi (register convention), scale and alpha on the stack.
@@ -688,18 +688,20 @@ static void FUN_004f1330(nuvec_s *pos, f32 scale, f32 alpha) {
   if (w->lev_objs[200].active != 0) {
     NuMtxSetScale(m, &s);
     NuMtxRotateZInline(
-        &mtx.m00, -(u16)(i32)(NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0));
+        &mtx.m00,
+        -(u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
     NuMtxMulR(m, m, (numtx_s *)((char *)GameCam + 0xb8));
     NuMtxTranslate(m, pos);
-    NuSpecialDrawAtAlpha(&g_unk00960894->lev_objs[200].special, m, alpha);
+    NuSpecialDrawAtAlpha(&WORLD->lev_objs[200].special, m, alpha);
   }
   if (w->lev_objs[201].active != 0) {
     NuMtxSetScale(m, &s);
     NuMtxRotateZInline(
-        &mtx.m00, (u16)(i32)(NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0));
+        &mtx.m00,
+        (u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
     NuMtxMulR(m, m, (numtx_s *)((char *)GameCam + 0xb8));
     NuMtxTranslate(m, pos);
-    NuSpecialDrawAtAlpha(&g_unk00960894->lev_objs[201].special, m, alpha);
+    NuSpecialDrawAtAlpha(&WORLD->lev_objs[201].special, m, alpha);
   }
 }
 
@@ -716,10 +718,8 @@ extern i16 g_unk009363d4;
 extern u16 g_unk009364e4;
 // GLOBAL: LEGOBATMAN 0x009364e8
 extern i16 g_unk009364e8;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 struct ANIMPACKET_s;
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, ANIMPACKET_s *packet);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -807,8 +807,9 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
   }
   pos = s->v90;
   pos.y = pos.y - h * 0.5;
-  NuMtxSetRotationY((numtx_s *)&m,
-                    (u16)(i32)(NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0));
+  NuMtxSetRotationY(
+      (numtx_s *)&m,
+      (u16)(i32)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0));
   NuMtxTranslate((numtx_s *)&m, &pos);
   sv.x = sv.y = sv.z = scale;
   NuMtxPreScale((numtx_s *)&m, &sv);
@@ -843,9 +844,8 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
     }
     m = mtxs[k];
     if (special != -1) {
-      if (g_unk00960894->lev_objs[special].active != 0) {
-        NuSpecialDrawAt(&g_unk00960894->lev_objs[special].special,
-                        (numtx_s *)&m);
+      if (WORLD->lev_objs[special].active != 0) {
+        NuSpecialDrawAt(&WORLD->lev_objs[special].special, (numtx_s *)&m);
       }
     }
   }

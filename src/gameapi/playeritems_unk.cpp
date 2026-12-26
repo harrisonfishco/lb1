@@ -13,6 +13,7 @@
 #include "anim_unk.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -1542,8 +1543,6 @@ extern void (*g_unk00ac9ffc)(i32, void *, void *, f32);
 extern i32 g_unk009631cc;
 // GLOBAL: LEGOBATMAN 0x00966734
 extern f32 g_unk00966734[];
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern MkdCam *GameCam;
 // GLOBAL: LEGOBATMAN 0x00a361b0
@@ -1598,10 +1597,11 @@ i32 FUN_005f0c80(Unk5f0c80Part *p) {
                         g_unk009631cc * 0x10) != 0) {
             f32 sign = (num & 1) ? 1.0f : -1.0f;
             NuMtxSetRotationZ(
-                m, (i32)((f32)(i32)((idx << 14) -
-                                    (u16)(NuFmod(g_unk00a96020, 15.0f) / 15.0 *
-                                          65536.0)) *
-                         sign));
+                m,
+                (i32)((f32)(i32)((idx << 14) -
+                                 (u16)(NuFmod(GameTimer.time_elapsed, 15.0f) /
+                                       15.0 * 65536.0)) *
+                      sign));
             NuMtxMulR(m, m, (numtx_s *)((u8 *)GameCam + 0xb8));
             NuMtxTranslate(m, (nuvec_s *)((u8 *)p + 0x30));
             NuSpecialDrawAt((nuhspecial_s *)(*(u8 **)((u8 *)WORLD + 0x2b04) +
@@ -5114,7 +5114,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
             PIItemType *type = part->type;
             if (type != NULL) {
               GIZMOBLOWUP_s *blowup = (GIZMOBLOWUP_s *)FUN_005edc20(
-                  (Unk5edc20World *)g_unk00960894, &part->id);
+                  (Unk5edc20World *)WORLD, &part->id);
               item = (PIItem *)PlayerItems_AddItem(
                   obj, (PLAYERITEMTYPE_s *)type, blowup, 1, 1, 0, part->f21c);
               if (item != NULL) {
@@ -5396,7 +5396,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
           plug_flags = GetUnk5f1810((Unk5f1810View *)obj);
           if ((u16)plug_flags) {
             PIPlug *plug = (PIPlug *)Plug_FindNearest(
-                *(void **)((char *)g_unk00960894 + 0x52f8),
+                *(void **)((char *)WORLD + 0x52f8),
                 &PIOBJ(obj)->collision_position, &dist, 1, plug_flags, 0);
             if (plug != NULL && dist < plug->radius * plug->radius) {
               FUN_0062c880((char *)obj, (i32)plug, 0xe);
@@ -5406,10 +5406,10 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
         if (use) {
           Unk0062c160Target *target = FUN_0062c160((Unk0062c160Obj *)obj);
           if (target != NULL) {
-            PIPlug *plug = (PIPlug *)Plug_FindNearest(
-                *(void **)((char *)g_unk00960894 + 0x52f8),
-                &PIOBJ(obj)->collision_position, &dist, 1, plug_flags,
-                (i32)target);
+            PIPlug *plug =
+                (PIPlug *)Plug_FindNearest(*(void **)((char *)WORLD + 0x52f8),
+                                           &PIOBJ(obj)->collision_position,
+                                           &dist, 1, plug_flags, (i32)target);
             if (plug != NULL && dist < plug->radius * plug->radius) {
               for (PIItem *item = (PIItem *)NuListGetHead(&PIOBJ(obj)->items);
                    item != NULL; item = (PIItem *)NuListGetNext(
@@ -6434,8 +6434,6 @@ struct MISSIONSYS_s;
 extern MISSIONSYS_s *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00a97d70
 extern f32 g_unk00a97d70;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00a9602c
 extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x009c5828
@@ -6473,7 +6471,8 @@ void SpecialMiniKits_Draw(MiniKitWorld *world) {
       ((u8 *)&GizmoPickupSys->types[GizmoPickupSys->gizmo_type_id])[0xf] != 0) {
     return;
   }
-  u16 spin = (u16)(i32)((f64)NuFmod(g_unk00a96020, 4.0f) * 0.25 * 65536.0);
+  u16 spin =
+      (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
   u16 tilt = (u16)(i32)((f64)NuSinApprox(spin * 2) * 1820.0);
   item = world->minikits->items;
   for (i32 index = 0; index < world->minikits->count; ++index, ++item) {
@@ -6593,7 +6592,7 @@ static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
   nearest = NULL;
   detectors = 0;
   if (play_nearby && g_unk00a97d70 == 0.0f &&
-      NuFmod(g_unk00a96028, 0.2f) < (f64)0.1f) {
+      NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) < (f64)0.1f) {
     if (Cheats_CheckFlags(0x200)) {
       detectors = 1;
     }
@@ -6846,7 +6845,6 @@ struct Unk6391b0Obj {
   char pad15be[0x1648 - 0x15be];
 };
 
-extern f32 g_unk00a96020;
 extern numtx_s *NuSpecialGetDrawMtx(void *sp);
 extern void NuSpecialUpdate(nuhspecial_s *sp);
 
@@ -6879,7 +6877,7 @@ void FUN_006391b0(Unk639100Sys *sys) {
             src = o->mtx;
           }
           *m = *(numtx_s *)src;
-          f32 t = g_unk00a96020 + g_unk00a96020;
+          f32 t = GameTimer.time_elapsed + GameTimer.time_elapsed;
           if (t < 1.0f) {
             m->m31 = m->m31 - (1.0f - t);
           }

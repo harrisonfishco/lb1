@@ -255,7 +255,6 @@ extern f32 default_path_heighttol;
 extern f32 g_unk00851124;
 extern f32 g_unk0095e22c;
 extern f32 g_unk00a95ff0;
-extern f32 g_unk00a96028;
 extern f32 g_unk00a96060;
 extern f32 g_unk00a97d4c;
 extern f32 memcard_deletemessage_delay;

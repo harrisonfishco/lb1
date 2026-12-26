@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -397,10 +398,10 @@ extern const char g_str00851479[];
 const char *FUN_0063e2a0(void) { return g_str00851479; }
 
 // FUNCTION: LEGOBATMAN 0x0063e2b0
-char *rtlGetEnvSceneName(void) { return g_unk00960894->config_file; }
+char *rtlGetEnvSceneName(void) { return WORLD->config_file; }
 
 // FUNCTION: LEGOBATMAN 0x0063e2c0
-void *FUN_0063e2c0(void) { return g_unk00960894->rtl_set; }
+void *FUN_0063e2c0(void) { return WORLD->rtl_set; }
 
 // from saga-pc legoapi/lighting.cpp
 // FUNCTION: LEGOBATMAN 0x0063e2d0
@@ -643,8 +644,6 @@ extern f32 g_unk00ad0bbc;
 extern f32 g_unk00965848;
 // GLOBAL: LEGOBATMAN 0x0096584c
 extern f32 g_unk0096584c;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x0096583c
 extern i32 g_unk0096583c;
 // GLOBAL: LEGOBATMAN 0x009657e0
@@ -721,7 +720,8 @@ extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
         blue = g_unk0096584c * flicker;
       }
     } else if (owner->f1260 > 0.0f) {
-      i32 angle = (i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0);
+      i32 angle = (i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) *
+                        2.0f * 65536.0);
       red = green = blue =
           (f32)(NuSinApprox(angle) * (owner->f1260 * 0.5) + 1.0);
     } else if (g_unk0096583c != 0 && (owner->f1fc & 0x80) &&

@@ -636,7 +636,7 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
 void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
                       float speed);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00601630
 void PartKill_Grabber(PART_s *part_in, i32 unused) {
@@ -648,7 +648,7 @@ void PartKill_Grabber(PART_s *part_in, i32 unused) {
   GameCam_Judder(GameCam, 0.5f, 0, position);
   for (i = 4; i < 7; ++i) {
     if (blowup->type->particle_types[i] != -1) {
-      AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138,
+      AddGameDebris((APIDEBRISSYS_s *)WORLD->p138,
                     blowup->type->particle_types[i], position);
     }
   }
@@ -1022,7 +1022,7 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 // GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
+extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x0095ea64
 extern i32 g_unk0095ea64;
 // GLOBAL: LEGOBATMAN 0x00acb81c
@@ -1051,8 +1051,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
   if (g->model != 0) {
     grab_position = (nuvec_s *)Grabber_GetGrabPos(g);
     rtlResetEx((char *)&lights, 1);
-    rtlApplySetScale(g_unk00960894->rtl_set, &lights, grab_position, 0, -1,
-                     1.0f, 0);
+    rtlApplySetScale(WORLD->rtl_set, &lights, grab_position, 0, -1, 1.0f, 0);
     FUN_0058c440((char *)&lights);
   } else if (!NuSpecialGetVisibilityFn(&g->special)) {
     return;
@@ -1083,8 +1082,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
     }
     if (g->shadow_h != 2000000.0f) {
       MatrixReflectionVU0_AXISY(&matrix, g->shadow_h,
-                                g_unk00960894->current_level->reflect_y,
-                                &reflection);
+                                WORLD->current_level->reflect_y, &reflection);
     }
   }
   if (g->model != 0) {
@@ -1106,7 +1104,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
     if (FUN_0059b990(g->model, &CDataList[g->model->id], g->anim, &matrix, 0,
                      g->shadow_h != 2000000.0f ? &reflection : 0, 0,
                      &g->grab_matrix, 0, 0xffff, 0, 0, Paused, FRAMETIME,
-                     joints, 0, g_unk00960894->p138)) {
+                     joints, 0, WORLD->p138)) {
       g->flags |= 1;
     }
     if (g->flags & 0x20) {
@@ -1123,8 +1121,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
     NuSpecialDrawAt(&((GRVBlowup *)g->blowup)->type->animated_special, &matrix);
     if (g->shadow_h != 2000000.0f &&
         MatrixReflection(&matrix, 2, g->shadow_h,
-                         g_unk00960894->current_level->reflect_y,
-                         &reflection)) {
+                         WORLD->current_level->reflect_y, &reflection)) {
       NuSpecialDrawAt(&((GRVBlowup *)g->blowup)->type->animated_special,
                       &reflection);
     }

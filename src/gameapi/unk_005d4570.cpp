@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005d4570
 static f32 NuSinApprox(i32 angle);
@@ -156,8 +157,6 @@ extern f32 g_unk00a97d70; // FadeSys.fade
 extern f32 g_unk00943814; // ICONX
 // GLOBAL: LEGOBATMAN 0x00a95ff8
 extern f32 g_unk00a95ff8;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00ad697c
 extern f32 SmartTextLongestWidth;
 // GLOBAL: LEGOBATMAN 0x00960ed8
@@ -193,8 +192,7 @@ void DrawHint_005d4840(HINT *hint, i32 max_lines) {
   if (!(alpha > 0.0f)) {
     return;
   }
-  position.y =
-      (g_unk00960894->current_level->flags & 0x400) != 0 ? 0.0f : -0.7f;
+  position.y = (WORLD->current_level->flags & 0x400) != 0 ? 0.0f : -0.7f;
   if ((hint->flags & 2) != 0) {
     alignment = 0;
     position.x = 0.0f;
@@ -238,16 +236,15 @@ void DrawHint_005d4840(HINT *hint, i32 max_lines) {
     }
   }
   i32 obj = g_unk009631e0;
-  if (obj != -1 && g_unk00960894->lev_objs[g_unk009631e0].active == 0) {
+  if (obj != -1 && WORLD->lev_objs[g_unk009631e0].active == 0) {
     obj = -1;
   }
-  if (g_unk00960894->area != NULL) {
-    if ((g_unk00960894->area->flags & 0x4000) != 0 && g_unk009631e4 != -1 &&
-        g_unk00960894->lev_objs[g_unk009631e4].active != 0) {
+  if (WORLD->area != NULL) {
+    if ((WORLD->area->flags & 0x4000) != 0 && g_unk009631e4 != -1 &&
+        WORLD->lev_objs[g_unk009631e4].active != 0) {
       obj = g_unk009631e4;
-    } else if ((g_unk00960894->area->flags & 0x8000) != 0 &&
-               g_unk009631e8 != -1 &&
-               g_unk00960894->lev_objs[g_unk009631e8].active != 0) {
+    } else if ((WORLD->area->flags & 0x8000) != 0 && g_unk009631e8 != -1 &&
+               WORLD->lev_objs[g_unk009631e8].active != 0) {
       obj = g_unk009631e8;
     }
   }
@@ -259,13 +256,13 @@ void DrawHint_005d4840(HINT *hint, i32 max_lines) {
                  (f64)1.1f);
   DrawPanel3DObjectNoAlpha(
       wave_x, position.y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
-      (u16)(i32)((f64)NuFmod(g_unk00a96020, 2.5f) / 2.5 * 65536.0), 0,
-      &g_unk00960894->lev_objs[obj].special, 2);
+      (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0), 0,
+      &WORLD->lev_objs[obj].special, 2);
   if (alignment == 0) {
     DrawPanel3DObjectNoAlpha(
         -wave_x, position.y, 1.0f, 0.5f, 0.5f, 0.5f, 0,
-        (u16)(i32)((f64)NuFmod(g_unk00a96020, 2.5f) / 2.5 * 65536.0), 0,
-        &g_unk00960894->lev_objs[obj].special, 2);
+        (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5 * 65536.0),
+        0, &WORLD->lev_objs[obj].special, 2);
   }
 }
 

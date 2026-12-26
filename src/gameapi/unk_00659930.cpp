@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "timer_unk.h"
 #include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x00659930
@@ -454,8 +455,6 @@ extern u32 g_unk0095f730;
 extern u16 g_unk009618ac;
 // GLOBAL: LEGOBATMAN 0x00a9602c
 extern u32 g_unk00a9602c;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
@@ -573,10 +572,13 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
         msg.red = g_unk00960694[obj->b24c][0];
         msg.green = g_unk00960694[obj->b24c][1];
         msg.blue = g_unk00960694[obj->b24c][2];
-        u8 s = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
-                                                2.0f * 65536.0)) *
-                             48.0 +
-                         80.0);
+        u8 s =
+            (u8)(i32)(NuSinApprox(
+                          (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                            0.5f) *
+                                     2.0f * 65536.0)) *
+                          48.0 +
+                      80.0);
         msg.alpha = (u8)(i32)(s * ratio);
         AddGameMsg(&msg);
       }

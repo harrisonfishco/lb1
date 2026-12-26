@@ -5,6 +5,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gamemsg_unk.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00663840
 static f32 NuSinApprox(i32 angle);
@@ -142,10 +143,6 @@ struct Unk663ad0Obj {
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 GameTimeElapsed;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 int NuStrCpy(char *dst, const char *src);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
@@ -162,30 +159,34 @@ void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
   s = obj->f1dc * 0.05f;
   b &= 7;
   a = (u16)(b << 13);
-  v.x = NuSinApprox((u16)(i32)(NuFmod(GameTimeElapsed, 1.5f) / 1.5 * 65536.0) +
-                    a) *
+  v.x = NuSinApprox(
+            (u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.5f) / 1.5 * 65536.0) +
+            a) *
             s +
         v.x;
   v.y = s * 0.75 *
-            NuSinApprox(
-                (u16)(i32)(NuFmod(GameTimeElapsed, 1.174f) / 1.174f * 65536.0) +
-                a) +
+            NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.174f) /
+                                   1.174f * 65536.0) +
+                        a) +
         v.y;
-  v.z =
-      NuSinApprox(
-          (u16)(i32)(NuFmod(GameTimeElapsed, 1.259f) / 1.259f * 65536.0) + a) *
-          s +
-      v.z;
+  v.z = NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.259f) / 1.259f *
+                               65536.0) +
+                    a) *
+            s +
+        v.z;
   NuStrCpy(buf, g_unk00a95800);
   msg = AddGameMsg_Default;
   msg.scale = scale;
   msg.text = buf;
   msg.position = &v;
-  msg.alpha = (u8)(i32)((NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
-                                                2.0 * 65536.0)) *
-                             24.0 +
-                         104.0) *
-                        intensity);
+  msg.alpha =
+      (u8)(i32)((NuSinApprox(
+                     (u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
+                                       0.5f) *
+                                2.0 * 65536.0)) *
+                     24.0 +
+                 104.0) *
+                intensity);
   msg.flags = 0x1083;
   msg.b4f = 4;
   AddGameMsg(&msg);

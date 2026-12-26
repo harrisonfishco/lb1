@@ -6,6 +6,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 #include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x00642690
@@ -40,10 +41,6 @@ extern f32 g_unk00966734[4];
 extern f32 g_unk00966744;
 // GLOBAL: LEGOBATMAN 0x00966748
 extern f32 g_unk00966748;
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
-// GLOBAL: LEGOBATMAN 0x00a96020
-extern f32 GameTimeElapsed;
 
 // FUNCTION: LEGOBATMAN 0x006428f0
 void FUN_006428f0(i32 flag, f32 s) {
@@ -55,20 +52,20 @@ void FUN_006428f0(i32 flag, f32 s) {
     s = 0.0f;
   }
   if (flag != 0) {
-    t = NuFmod(g_unk00a96028, 0.5f);
+    t = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
     g_unk00966734[0] =
         NuSinApprox((i32)((t + t) * 65536.0)) * g_unk00966748 + g_unk00966744;
     g_unk00966734[1] = g_unk00966734[0];
     if (s < 1.0f) {
       g_unk00966734[0] = (g_unk00966734[0] - 1.0f) * s + 1.0f;
     }
-    t = NuFmod(GameTimeElapsed, 1.5f);
+    t = NuFmod(GameTimer.time_elapsed, 1.5f);
     g_unk00966734[2] =
         NuSinApprox((i32)(t / 1.5 * 65536.0)) * g_unk00966748 + g_unk00966744;
     g_unk00966734[3] = g_unk00966734[0];
     return;
   }
-  t = NuFmod(g_unk00a96028, 0.5f);
+  t = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
   p = g_unk00966734;
   do {
     *p = NuSinApprox((i32)((t + t) * 65536.0)) * g_unk00966748 + g_unk00966744;
