@@ -1239,7 +1239,7 @@ struct NuPortalLocalViewPos {
 };
 extern NuPortalLocalViewPos NuPortalLocalView;
 static NUCAMERA *NuPortalCamera = 0;
-void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
+void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00718e30
@@ -1295,22 +1295,22 @@ static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum,
   camera_position.x = NuPortalLocalView.m30;
   camera_position.y = NuPortalLocalView.m31;
   camera_position.z = NuPortalLocalView.m32;
-  NuVec4Mtx4Transform((NUVEC4 *)&planes[0], (NUVEC4 *)&planes[0],
+  NuVec4MtxTransformH((NUVEC4 *)&planes[0], (NUVEC4 *)&planes[0],
                       (NUMTX *)&NuPortalLocalView);
   planes[0].d =
       -(planes[0].a * camera_position.x + planes[0].b * camera_position.y +
         planes[0].c * camera_position.z);
-  NuVec4Mtx4Transform((NUVEC4 *)&planes[1], (NUVEC4 *)&planes[1],
+  NuVec4MtxTransformH((NUVEC4 *)&planes[1], (NUVEC4 *)&planes[1],
                       (NUMTX *)&NuPortalLocalView);
   planes[1].d =
       -(planes[1].a * camera_position.x + planes[1].b * camera_position.y +
         planes[1].c * camera_position.z);
-  NuVec4Mtx4Transform((NUVEC4 *)&planes[2], (NUVEC4 *)&planes[2],
+  NuVec4MtxTransformH((NUVEC4 *)&planes[2], (NUVEC4 *)&planes[2],
                       (NUMTX *)&NuPortalLocalView);
   planes[2].d =
       -(planes[2].a * camera_position.x + planes[2].b * camera_position.y +
         planes[2].c * camera_position.z);
-  NuVec4Mtx4Transform((NUVEC4 *)&planes[3], (NUVEC4 *)&planes[3],
+  NuVec4MtxTransformH((NUVEC4 *)&planes[3], (NUVEC4 *)&planes[3],
                       (NUMTX *)&NuPortalLocalView);
   planes[3].d =
       -(planes[3].a * camera_position.x + planes[3].b * camera_position.y +

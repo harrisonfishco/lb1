@@ -800,7 +800,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void PlaySfx(char *name, nuvec_s *position);
 i32 GameAudio_GetPlrSfxBits(void *object);
-void AiSetAlert(GameObject_s *object, nuvec_s *position, i32 a);
+void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *position, i32 a);
 void TakeHitRumble(GameObject_s *object);
 extern "C" i32 Player_HasInvincibility(GameObject_s *object);
 extern i32 MiniCutCam;
@@ -825,7 +825,7 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
     }
   }
   if (a != 0 && (a[0x1fc] & 0x80)) {
-    AiSetAlert((GameObject_s *)a, (nuvec_s *)(a + 0x80), 1);
+    AlertSurroundingCreatures((GameObject_s *)a, (nuvec_s *)(a + 0x80), 1);
   }
   GameAudio_PlaySfx(0x56, (nuvec_s *)(t + 0x80), GameAudio_GetPlrSfxBits(a), 0);
   if (t[0x1fc] & 0x80) {
@@ -1153,7 +1153,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   }
   if (attacker) {
     if (attacker->flags1fc & 0x80) {
-      AiSetAlert(attacker, &target->v80, 1);
+      AlertSurroundingCreatures(attacker, &target->v80, 1);
     }
     if (attacker->flags1418 & 0x800) {
       attacker->flags1f8 = (attacker->flags1f8 & ~4) | 0x10000;
@@ -6009,7 +6009,8 @@ public:
   static i32 IsDynamicMaterial(numtl_s *mtl);
 };
 
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 extern VUFNT *InteractiveDisplayQFont3DZ;
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
@@ -6422,7 +6423,8 @@ i32 InteractiveDisplay::IsVisible() const {
   return 1;
 }
 
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 render_plane, variptr_u *buf,
                        variptr_u *buf_end);
 

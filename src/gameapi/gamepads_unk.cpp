@@ -468,13 +468,13 @@ f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options) {
   return volume;
 }
 
-void SetSfxVolume00558ea0(f32 volume);
+void SetSfxGlobalF32(f32 volume);
 
 // FUNCTION: LEGOBATMAN 0x0059f430
 f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options) {
   f32 volume = (f32)options->b4 / 10.0f;
   volume = volume * ((f32)options->b6 / 10.0f);
-  SetSfxVolume00558ea0(volume);
+  SetSfxGlobalF32(volume);
   legoSetCutVolume(options->b6 * 0.85f / 10.0f);
   return volume;
 }

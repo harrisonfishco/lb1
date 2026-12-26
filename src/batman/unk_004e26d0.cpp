@@ -141,7 +141,7 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 
 struct AiAlertObj;
 struct GIZMOBLOWUP_s;
-void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag);
+void AlertSurroundingCreatures(AiAlertObj *obj, nuvec_s *pos, int flag);
 GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
@@ -191,7 +191,7 @@ void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
   AiAlertObj *alert = obj->alert;
   if ((obj->f21a & 8) != 0) {
     if (alert != NULL) {
-      AiSetAlert(alert, (nuvec_s *)obj->pos, 0);
+      AlertSurroundingCreatures(alert, (nuvec_s *)obj->pos, 0);
     }
     if (info != NULL) {
       if (obj->platform_id != -1) {

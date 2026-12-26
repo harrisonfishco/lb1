@@ -21,7 +21,8 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0040a960
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 // GLOBAL: LEGOBATMAN 0x00ab39cc
 extern VUFNT *InteractiveDisplayQFont3DZ;
 

@@ -39,9 +39,6 @@ void Unk_006ecc70(void);
 void NuRndrReleaseVertexBuffer(void);
 void NuRndrReleaseTextures(void);
 
-struct Unk00528e60Console {
-  void Initialize();
-};
 struct Unk00528e60Core {
   void FUN_0052e2d0();
   void FUN_0052ada0();
@@ -53,7 +50,7 @@ struct Unk00528e60Obj {
 };
 extern char g_unk_0094c078;
 extern i32 g_unk_009d58f4;
-extern Unk00528e60Console g_nuConsole;
+extern CNuConsole g_nuConsole;
 extern Unk00528e60Core g_d3dCoreGrab;
 extern Unk00528e60Obj g_unk_009d0888;
 void FUN_006ef490(void);
@@ -538,11 +535,11 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
 
 extern i32 pc_value_009d5900;
 
-struct KbOwnerView {
+struct NuKeyboardOwner {
   i32 SetMouseCooperative(i32 value);
   void FUN_0051eb40();
 };
-extern KbOwnerView g_unk009d0888;
+extern NuKeyboardOwner g_unk009d0888;
 
 struct GammaRampView {
   unsigned short red[256];

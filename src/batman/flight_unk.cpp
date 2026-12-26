@@ -275,7 +275,9 @@ void Flight_C_Init(WORLDINFO *world) {
 extern GIZAIMESSAGESYS *gizaimessagesys;
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
                                   GIZAIMESSAGE_s *message);
-FLIGHTOBJ *GetNamedGameObject(void *ai_sys, char *name);
+struct GameObject_s;
+struct AISYS_s;
+GameObject_s *GetNamedGameObject(AISYS_s *ai_sys, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00511650
 void Flight_C_Reset(WORLDINFO *world) {
@@ -284,8 +286,8 @@ void Flight_C_Reset(WORLDINFO *world) {
       CheckGizAIMessage(gizaimessagesys, "MadTurret1", 0);
   FlightData.mad_turret[1] =
       CheckGizAIMessage(gizaimessagesys, "MadTurret2", 0);
-  FlightData.boss_chopper =
-      GetNamedGameObject(world->ai_sys, "policeBossChopper");
+  FlightData.boss_chopper = (FLIGHTOBJ *)GetNamedGameObject(
+      (AISYS_s *)world->ai_sys, "policeBossChopper");
   if (FlightData.boss_chopper != NULL)
     FlightData.boss_chopper->s1600 = g_unk00961c54;
 }

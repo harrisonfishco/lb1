@@ -13,7 +13,7 @@ static f32 NuSinApprox(i32 angle);
 
 // LUT helpers (static in saga nutrig.cpp); their own bodies are not matched
 // yet.
-u16 fxyd(f32 dx, f32 dy);
+u16 NuAngAtanQuadrant(f32 dx, f32 dy);
 u16 fxyda(f32 dx, f32 dy);
 
 static f32 NuSinApprox3(i32 angle) {
@@ -132,7 +132,7 @@ u16 NuAngAtanQuadrant(f32 dx, f32 dy) {
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0068f7b0
-u16 NuAngAtanQuadrantInterp(f32 dx, f32 dy) {
+u16 fxyda(f32 dx, f32 dy) {
   f32 fraction;
   i32 index;
   f32 result;
@@ -194,12 +194,12 @@ i32 NuAtan2D(f32 dx, f32 dy) {
     return dx < 0.0f ? 0xc000 : 0x4000;
   if (dx < 0.0f) {
     if (dy < 0.0f)
-      return fxyd(-dx, -dy) + 0x8000;
-    return -fxyd(-dx, dy);
+      return NuAngAtanQuadrant(-dx, -dy) + 0x8000;
+    return -NuAngAtanQuadrant(-dx, dy);
   }
   if (dy < 0.0f)
-    return 0x8000 - fxyd(dx, -dy);
-  return fxyd(dx, dy);
+    return 0x8000 - NuAngAtanQuadrant(dx, -dy);
+  return NuAngAtanQuadrant(dx, dy);
 }
 
 // FUNCTION: LEGOBATMAN 0x0068fae0

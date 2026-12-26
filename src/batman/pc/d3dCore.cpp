@@ -578,11 +578,11 @@ struct Unk_0052a270_s {
 // FUNCTION: LEGOBATMAN 0x0052a270
 void Unk_0052a270_s::Set(u8 v) { value = v; }
 
-struct PCSettingsView3 {
+struct PCSettingsView2 {
   void SetV(i32 v);
   void FUN_00524330();
 };
-extern PCSettingsView3 g_PCSettings;
+extern PCSettingsView2 g_PCSettings;
 extern i32 g_unk0094c070;
 extern i32 g_unkadf658;
 
@@ -1473,7 +1473,7 @@ void CD3DCore::FUN_0052b7b0() {
   NuVpSubmit(&viewport);
 }
 
-struct Unk52b8b0Settings {
+struct PCSettingsView {
   void SetFlag(bool v);
 };
 struct Unk52b8b0View {
@@ -1519,7 +1519,7 @@ extern u8 g_unk0094c0bb;
 void CD3DCore::FUN_0052b8b0() {
   Unk52b8b0View *v = (Unk52b8b0View *)this;
   u32 n;
-  ((Unk52b8b0Settings *)&g_PCSettings)->SetFlag(true);
+  ((PCSettingsView *)&g_PCSettings)->SetFlag(true);
   g_unk0094c098 = 1;
   g_unk0094c099 = 1;
   g_unk0094c0a8 = g_unk0094c0ac;

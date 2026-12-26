@@ -782,7 +782,7 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 i32 qrand(void);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
-void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag);
+void AlertSurroundingCreatures(AiAlertObj *obj, nuvec_s *pos, int flag);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
@@ -965,7 +965,8 @@ void PushCode(PushObj *object, i32 allow_push) {
                 object->takeover_start_angle = wall_angle;
               }
               FastWeaponIn((GameObject_s *)object, 0);
-              AiSetAlert((AiAlertObj *)object, &object->collision_position, 0);
+              AlertSurroundingCreatures((AiAlertObj *)object,
+                                        &object->collision_position, 0);
               if (object->spinner->baa & 0x80) {
                 GameCam_Blend(NULL, 1.0f, 0.0f, 1);
               }
@@ -993,7 +994,8 @@ void PushCode(PushObj *object, i32 allow_push) {
             }
             FastWeaponIn((GameObject_s *)object, 0);
             GameCam_Blend(NULL, 0.5f, 0.0f, 1);
-            AiSetAlert((AiAlertObj *)object, &object->collision_position, 0);
+            AlertSurroundingCreatures((AiAlertObj *)object,
+                                      &object->collision_position, 0);
           }
         }
       } else if (object->supporting_platform_id == -1 &&
@@ -1174,7 +1176,8 @@ void PushCode(PushObj *object, i32 allow_push) {
       if (obstacle != NULL && distance < 6.25) {
         object->obstacle = obstacle;
         GameCam_Blend(NULL, 0.5f, 0.0f, 1);
-        AiSetAlert((AiAlertObj *)object, &object->collision_position, 0);
+        AlertSurroundingCreatures((AiAlertObj *)object,
+                                  &object->collision_position, 0);
       } else if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
         NewBuzzFrames(object->pad->pad, 1, 0);
       }

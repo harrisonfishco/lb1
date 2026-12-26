@@ -326,7 +326,7 @@ void GizMiniCut_ResetAll(void *world_ptr, void *a, void *b) {
 }
 
 i32 GizMiniCut_Load(void *world, void *unused);
-void GizMiniCut_Update(void *world, void *unused, f32 dt);
+void MiniCut_UpdateStates(void *world, void *unused, f32 dt);
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active);
 i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
@@ -447,7 +447,7 @@ ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id) {
   addtype.prefix = "";
   addtype.fns.get_max_gizmos_fn = GizMiniCut_GetMaxGizmos;
   addtype.fns.add_gizmos_fn = GizMiniCut_AddGizmos;
-  addtype.fns.late_update_fn = GizMiniCut_Update;
+  addtype.fns.late_update_fn = MiniCut_UpdateStates;
   addtype.fns.get_gizmo_name_fn = GizMiniCut_GetGizmoName;
   addtype.fns.get_output_fn = GizMiniCut_GetOutput;
   addtype.fns.get_output_name_fn = GizMiniCut_GetOutputName;

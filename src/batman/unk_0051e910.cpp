@@ -3875,9 +3875,6 @@ struct RsRuntime {
   char p0[0x4e34];
   RsDevice devices[14];
 };
-struct RsRuntimeFn {
-  void InitXInputCaps(const XICapsView *caps, XIRecordView *record);
-};
 struct RsOwner {
   char p0[0xc];
   i32 device_count;
@@ -3898,13 +3895,9 @@ void PcInput_Call520530(i32 a, i32 b) {
   ((Unk00520530View *)g_inputRemap)->Fn(a, b);
 }
 
-struct Unk00520480View {
-  void SelectConfiguration(i32 a, i32 b, i32 c);
-};
-
 // FUNCTION: LEGOBATMAN 0x00522790
 void PcInput_SelectConfiguration(i32 a, i32 b, i32 c) {
-  ((Unk00520480View *)g_inputRemap)->SelectConfiguration(a, b, c);
+  ((SelectCfgView *)g_inputRemap)->SelectConfiguration(a, b, c);
 }
 
 // FUNCTION: LEGOBATMAN 0x005227d0
@@ -4069,7 +4062,7 @@ void RsOwner::RescanDevices() {
     RsDevice *record = &devices[port];
     if (XInputGetCapabilities(port, 1, caps) == 0) {
       record->capabilities_valid = 1;
-      ((RsRuntimeFn *)runtime)
+      ((XIRuntimeView *)runtime)
           ->InitXInputCaps((XICapsView *)caps, (XIRecordView *)record);
       record->config_dirty = 1;
       ++device_count;

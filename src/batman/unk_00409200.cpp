@@ -87,12 +87,12 @@ struct GIZMO_s;
 struct AISYS_s;
 struct AILOCATOR_s;
 struct AIPATHINFO_s;
-struct AIPATHSET_s;
+struct AIPATH_s;
 
 char *GizmoGetName(GIZMO_s *gizmo);
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO_s *info,
-                      nuvec_s *out, AIPATHSET_s *path, i32 a);
+                      nuvec_s *out, AIPATH_s *path, i32 a);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 extern f32 g_unk009ca98c;
@@ -326,7 +326,7 @@ struct LEVER_s;
 struct TechnoViewWorld;
 struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
-i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno);
+i32 GizTechno_CanUseTechno(TechnoViewWorld *world, TechnoViewTech *techno);
 i32 GizForce_GameObjUsingForce(char *obj, char *force);
 i32 GizForce_Complete(char *force);
 
@@ -701,7 +701,7 @@ void FUN_00409a20(char *sys) {
                     continue;
                   }
                 } else if (set->gizmos[index]->type_id == techno_gizmotype_id) {
-                  if (!Techno_CheckFlag(
+                  if (!GizTechno_CanUseTechno(
                           (TechnoViewWorld *)object,
                           (TechnoViewTech *)set->gizmos[index]->techno)) {
                     continue;

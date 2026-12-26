@@ -5315,7 +5315,7 @@ extern i32 CHARCOUNT;
 extern i32 g_unk00966620;
 void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *object);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
-void LightingWorldFreeBuf(char *object);
+void DestroySnakeBody(char *object);
 void InitPartyCharacterScript(char *object, i32 a);
 void FUN_005f52c0(GameObject_s *object, i32 current);
 i32 FUN_005f9990(GameObject_s *object, i32 a);
@@ -5351,7 +5351,7 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   context = OF(i8, object, 0x9db);
   lean = OF(i16, object, 0x1304);
   lean_enabled = OF(u32, OF(char *, object, 0x54), 4) & 0x2000;
-  LightingWorldFreeBuf(object);
+  DestroySnakeBody(object);
   OF(i16, object, 0x15b0) = (i16)id;
   OF(char *, object, 0x50) =
       OF(char *, apicharsys, 0x18) +

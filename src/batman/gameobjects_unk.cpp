@@ -944,7 +944,7 @@ void FUN_0041e4f0(char *obj);
 void FUN_004b62e0(GameObject_s *obj);
 void FUN_00638420(char *obj, char *target);
 i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
-void FUN_006b9ae0(struct AISYS *system_, struct APIOBJECT *object,
+void FUN_006b9ae0(AISYS_s *system_, struct APIOBJECT *object,
                   struct AIPACKET *packet_, struct AISCRIPTPROCESS_s *processor,
                   f32 elapsed);
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);

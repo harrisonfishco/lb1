@@ -602,7 +602,7 @@ void NuFadeObjDraw(void);
 void FUN_0061b7f0(char *w);
 void FUN_0071de90(i32 material);
 void FUN_007228d0(i32 paused);
-void ScreenSpecialsDrawJitter(f32 alpha, i32 flag);
+void BackDrop_Draw(f32 alpha, i32 flag);
 void Unk_006ed480(void);
 void Unk_SetGlobal_00560b50(i32 v);
 void DrawRippleSet(RIPPLE_SET *set);
@@ -1031,10 +1031,10 @@ static __declspec(noinline) void NuMainRenderWorld(World004afd60 *world) {
       (world->current_level->flags & 0x400) != 0 ||
       world->current_level == g_unk00aca8c0 ||
       (world->current_level == g_unk00aca8bc && (g_unk00ad1964 & 0x400) != 0)) {
-    ScreenSpecialsDrawJitter(1.0f, 0);
+    BackDrop_Draw(1.0f, 0);
   }
   if (MainRenderTime != 1.0f) {
-    ScreenSpecialsDrawJitter(1.0f - MainRenderTime, 0);
+    BackDrop_Draw(1.0f - MainRenderTime, 0);
   }
   Unk_006ed480();
   Unk_SetGlobal_00560b50(g_unk00acb764);

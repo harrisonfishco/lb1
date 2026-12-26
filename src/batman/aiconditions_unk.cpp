@@ -244,7 +244,7 @@ i32 FUN_00443cf0(Unk443cf0Obj *a, Unk443cf0Obj *b, f32 dist, u64 mask, f32 dx,
 }
 
 // FUNCTION: LEGOBATMAN 0x00443e60
-void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag) {
+void AlertSurroundingCreatures(AiAlertObj *obj, nuvec_s *pos, int flag) {
   if (obj != 0) {
     if (!(obj->flags1fc & 1) || !(obj->flags1fc & 0x1000) ||
         (obj->p54->p->flags & 0x8000)) {
@@ -1244,20 +1244,20 @@ static i32 GameAIWallShuffle(WallShuffleObj *object) {
   return 1;
 }
 
-typedef struct climb_slot_s {   // size 0x20
-  nuvec_s normal;               // 0x00
-  f32 impact_x;                 // 0x0c
-  f32 impact_z;                 // 0x10
-  struct AIPATHCNX *connection; // 0x14
-  struct AIPATH *path;          // 0x18
-  u32 flags;                    // 0x1c
+typedef struct climb_slot_s { // size 0x20
+  nuvec_s normal;             // 0x00
+  f32 impact_x;               // 0x0c
+  f32 impact_z;               // 0x10
+  AIPATHCNX_s *connection;    // 0x14
+  AIPATH_s *path;             // 0x18
+  u32 flags;                  // 0x1c
 } CLIMB_SLOT;
 typedef struct climb_system_s { // size 0x8
   struct climb_slot_s *objects; // 0x0
   u16 count;                    // 0x4
   u16 capacity;                 // 0x6
 } CLIMB_SYSTEM;
-CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, struct AIPATHCNX *connection);
+CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX_s *connection);
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
 // GLOBAL: LEGOBATMAN 0x00960494
@@ -1287,7 +1287,7 @@ struct Ai446470Obj {
   nuvec_s pos3a4; // 0x3a4
   char pad3b0[0x3e8 - 0x3b0];
   Ai446470Conn *conn; // 0x3e8
-  struct AIPATHCNX *f3ec;
+  AIPATHCNX_s *f3ec;
   u8 f3f0;
   char pad3f1[0x958 - 0x3f1];
   nuvec_s pos958; // 0x958
@@ -1482,7 +1482,7 @@ struct Ai446990Sys {
   u8 pad248[0x1690 - 0x248];
   u8 next_area_check; // 0x1690
 };
-void FUN_006a9f40(Ai446990Sys *system, Ai446990Path *path, u8 *node);
+void AIPathNodeUpdatePos(AISYS_s *system, AIPATH_s *path, AIPATHNODE_s *node);
 void FUN_006b9ae0(Ai446990Sys *system, void *a, void *b, void *processor,
                   f32 frametime);
 // GLOBAL: LEGOBATMAN 0x009cb33c
@@ -1519,12 +1519,15 @@ void GameAISysStartFrame(Ai446990Sys *system) {
         node = system->path_sys->paths[path_index]->nodes +
                connection[0x10] * 0x5c;
         if (node[0x2a] != 0) {
-          FUN_006a9f40(system, system->path_sys->paths[path_index], node);
+          AIPathNodeUpdatePos((AISYS_s *)system,
+                              (AIPATH_s *)system->path_sys->paths[path_index],
+                              (AIPATHNODE_s *)node);
         }
         path = system->path_sys->paths[path_index];
         node = path->nodes + connection[0x11] * 0x5c;
         if (node[0x2a] != 0) {
-          FUN_006a9f40(system, path, node);
+          AIPathNodeUpdatePos((AISYS_s *)system, (AIPATH_s *)path,
+                              (AIPATHNODE_s *)node);
         }
       }
     }
@@ -3016,12 +3019,13 @@ struct LEVELSCRIPTPROCESS_s {
 void AISysSetLevelPath(AISYS_s *sys, void *path);
 AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 a,
                        i32 b);
-void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a,
-                           char *name, void *c, i32 d, void *script,
-                           void *state);
+void AIScriptProcessorInit(AISYS_s *sys, AIPACKET_s *ai,
+                           AISCRIPTPROCESS_s *process, AICREATURE_s *a,
+                           char *name, char *c, i32 d, AISCRIPT_s *script,
+                           AISTATE_s *state);
 void LevelScriptReStoreProgress(WORLDINFO_s *world,
                                 LEVELSCRIPTPROCESS_s *process);
-void AISysResetPathCnxs(AISYS_s *sys);
+void AiApplyMask(AISYS_s *sys);
 void AIPathCnxControlSysReset(void *sys);
 void AIPathCnxHelperSysReset(WORLDINFO_s *world, void *sys);
 void InitAICreatures(AISYS_s *sys);
@@ -3359,8 +3363,8 @@ extern "C++" int rtlDynamicAlloc(void);
 extern "C++" i32 rtlDynamicSetType(i32 id, i32 type);
 extern "C++" i32 rtlDynamicEnable(i32 id, i32 enabled);
 extern "C++" void AISysCharacterSetPath(struct AIPACKET *packet,
-                                        struct AIPATH *path);
-extern "C++" void AISysGetCharacterPathPos(struct AISYS *system,
+                                        AIPATH_s *path);
+extern "C++" void AISysGetCharacterPathPos(AISYS_s *system,
                                            struct APIOBJECT *object,
                                            struct AIPACKET *packet, i32 checks,
                                            i32 ground);
@@ -3373,7 +3377,7 @@ extern "C++" void ComplexSockPosition(struct SOCKSYS *sock_sys, NUVEC *position,
 extern "C++" void ComplexSockAngles(struct SOCKROT *angles);
 extern "C++" void AISysCharacterSetPathCnx(struct AIPACKET *packet,
                                            NUVEC *position,
-                                           struct AIPATHCNX *connection,
+                                           AIPATHCNX_s *connection,
                                            i32 direction);
 extern "C++" void InitSplinePosition(struct SPLINEPOS_s *position,
                                      struct nugspline_s *spline, f32 distance,
@@ -3396,12 +3400,13 @@ PlayerItems_AddItem(GameObject_s *obj, struct PLAYERITEMTYPE_s *type,
                     i32 def, f32 f);
 
 // FUNCTION: LEGOBATMAN 0x00448f80
-GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
-                           char *script_name, DynPathInfo *path_info,
-                           DynGroup *group, i32 set_on_surface,
-                           struct nugspline_s *spline, NUVEC *spline_offset,
-                           i32 spline_mode, i32 creature_set,
-                           struct PLAYERITEMTYPE_s *item) {
+GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
+                                 char *script_name, DynPathInfo *path_info,
+                                 DynGroup *group, i32 set_on_surface,
+                                 struct nugspline_s *spline,
+                                 NUVEC *spline_offset, i32 spline_mode,
+                                 i32 creature_set,
+                                 struct PLAYERITEMTYPE_s *item) {
   GameObject_s *obj;
   DynCreature *object;
   NUVEC point;
@@ -3580,16 +3585,16 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
     if (spline == NULL) {
       if (path_info != NULL) {
         AISysCharacterSetPath((struct AIPACKET *)&object->ai_packet,
-                              (struct AIPATH *)path_info->path);
+                              (AIPATH_s *)path_info->path);
         AISysCharacterSetPathCnx(
             (struct AIPACKET *)&object->ai_packet, &object->position,
-            (struct AIPATHCNX *)path_info->connection, path_info->direction);
+            (AIPATHCNX_s *)path_info->connection, path_info->direction);
       }
       if (object->path_info.connection == NULL) {
-        AISysGetCharacterPathPos(
-            (struct AISYS *)((DynWorld *)g_unk00960894)->ai_sys,
-            (struct APIOBJECT *)object, (struct AIPACKET *)&object->ai_packet,
-            0xff, object->ground_flags);
+        AISysGetCharacterPathPos((AISYS_s *)((DynWorld *)g_unk00960894)->ai_sys,
+                                 (struct APIOBJECT *)object,
+                                 (struct AIPACKET *)&object->ai_packet, 0xff,
+                                 object->ground_flags);
       }
     }
     _AIScriptProcessorInit(((DynWorld *)g_unk00960894)->ai_sys,
@@ -3671,8 +3676,8 @@ struct PathPosPacket {
 };
 
 // FUNCTION: LEGOBATMAN 0x00449a10
-void AISysGetPathPos2(struct AISYS *system, nuvec_s *position, void *path_info,
-                      nuvec_s *path_position, struct AIPATH *path) {
+void AISysGetPathPos2(AISYS_s *system, nuvec_s *position, void *path_info,
+                      nuvec_s *path_position, AIPATH_s *path) {
   if (system != NULL && position != NULL && path_info != NULL) {
     PathPosPacket packet;
     PathPosObject object;
@@ -4015,7 +4020,7 @@ struct GameAIWorld {
   u8 pad13c[0x29d0 - 0x13c];
   struct APIOBJECTSYS_s *object_sys; // 0x29d0
   u8 pad29d4[0x2bf8 - 0x29d4];
-  struct AISYS *ai_sys; // 0x2bf8
+  AISYS_s *ai_sys; // 0x2bf8
   u8 pad2bfc[0x4788 - 0x2bfc];
   char *ai_trigger_set; // 0x4788
   u8 pad478c[0x47cc - 0x478c];
@@ -4053,9 +4058,9 @@ void FUN_006a7440(struct AISYSV *system, struct APIOBJECT *player_1,
 void FUN_006a8cb0(struct AISYSV *system, i32 object_count,
                   struct APIOBJECT **objects, i32 *immovable, f32 delta_time);
 void AISysFindRoute(struct AIRoutePacketView *packet);
-void FUN_006bc240(struct AISYS *system, struct APIOBJECT *object,
+void FUN_006bc240(AISYS_s *system, struct APIOBJECT *object,
                   struct AIPACKET *packet, i32 ground, f32 elapsed);
-void AISysProcessCharacter(struct AISYS *system, struct APIOBJECT *object,
+void AISysProcessCharacter(AISYS_s *system, struct APIOBJECT *object,
                            struct AIPACKET *packet, i32 ground, f32 elapsed,
                            i32 use_three_dimensions, i32 process_ai);
 // GLOBAL: LEGOBATMAN 0x0094176c
@@ -4889,11 +4894,12 @@ void GameAISysReset(AISYS_s *system) {
     if (AIScriptFind(g_unk00960894->aiSys2bf8, script_name, 0, 1, 0) == NULL)
       continue;
 
-    AIScriptProcessorInit(system, NULL,
-                          ((LEVELSCRIPTPROCESS_s *)g_unk00960894
-                               ->processors)[g_unk00960894->processor_count]
-                              .processor,
-                          NULL, script_name, NULL, 0, NULL, NULL);
+    AIScriptProcessorInit(
+        system, NULL,
+        (AISCRIPTPROCESS_s *)(((LEVELSCRIPTPROCESS_s *)g_unk00960894
+                                   ->processors)[g_unk00960894->processor_count]
+                                  .processor),
+        NULL, script_name, NULL, 0, NULL, NULL);
     NuStrCpy(((LEVELSCRIPTPROCESS_s *)
                   g_unk00960894->processors)[g_unk00960894->processor_count]
                  .name,
@@ -4904,7 +4910,7 @@ void GameAISysReset(AISYS_s *system) {
     ++g_unk00960894->processor_count;
   }
 
-  AISysResetPathCnxs(system);
+  AiApplyMask(system);
   AIPathCnxControlSysReset(g_unk00960894->ai_path_cnx_control_sys);
   AIPathCnxHelperSysReset(g_unk00960894, g_unk00960894->ai_path_cnx_helper_sys);
   InitAICreatures(system);
@@ -5087,6 +5093,7 @@ struct Unk44cf80B {
 };
 
 i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
+
 struct AILOCATOR {
   char pad0[0x10];
   nuvec_s position;
@@ -6843,40 +6850,15 @@ f32 Condition_ImAGirl(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-struct AIPATHNODE_s {
-  u8 pad0[0x10];
-  u8 index; // 0x10
-  u8 pad11[0x5c - 0x11];
-};
-
-struct AIPATHSET_s {
-  u8 pad0[0x7c];
-  AIPATHNODE_s *nodes; // 0x7c
-  u8 pad80[4];
-  i8 **reachable; // 0x84, [from][to] != -1 when a route exists
-};
-
-struct AIPATHFIND_s {
-  u8 pad0[8];
-  AIPATHSET_s *set; // 0x08
-};
-
-// AISYS_s is opaque here; only the path finder is evidenced.
-struct AISysPathFind_s {
-  u8 pad0[0x21c];
-  AIPATHFIND_s *pathfind; // 0x21c
-};
-
-AIPATHNODE_s *AIPathFindNode(AISYS_s *sys, AIPATHSET_s *set, char *name);
+AIPATHNODE_s *AIPathFindNode(AISYS_s *sys, AIPATH_s *set, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00452a80
 void *Condition_CanGetToNodeInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
   AIPATHNODE_s *node;
-  if (sys != NULL && ((AISysPathFind_s *)sys)->pathfind != NULL &&
-      ((AISysPathFind_s *)sys)->pathfind->set != NULL &&
-      (node = AIPathFindNode(sys, ((AISysPathFind_s *)sys)->pathfind->set,
-                             name)) != NULL)
-    return (void *)(node - ((AISysPathFind_s *)sys)->pathfind->set->nodes);
+  if (sys != NULL && sys->path_sys != NULL &&
+      sys->path_sys->active_path != NULL &&
+      (node = AIPathFindNode(sys, sys->path_sys->active_path, name)) != NULL)
+    return (void *)(node - sys->path_sys->active_path->nodes);
   return (void *)-1;
 }
 
@@ -6884,12 +6866,12 @@ void *Condition_CanGetToNodeInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
 f32 Condition_CanGetToNode(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char *str, void *data) {
   i32 target = (i32)data;
-  if (target >= 0 && packet != NULL && packet->path_node != NULL &&
-      packet->path_set == ((AISysPathFind_s *)sys)->pathfind->set) {
-    i32 from = packet->path_node->index;
+  if (target >= 0 && packet != NULL && packet->path_info.connection != NULL &&
+      packet->path_info.path == sys->path_sys->active_path) {
+    i32 from = packet->path_info.connection->node_indices[0];
     if (target == from)
       return 1.0f;
-    if (packet->path_set->reachable[from][target] != -1)
+    if (packet->path_info.path->route_matrix[from][target] != 0xff)
       return 1.0f;
   }
   return 0.0f;
@@ -6901,12 +6883,14 @@ f32 Condition_PlayerCanGetToNode(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   // The object's AI packet sits at 0x290.
 #define PLAYER_PACKET ((AIPACKET_s *)((char *)player + 0x290))
   i32 target = (i32)data;
-  if (target >= 0 && player != NULL && PLAYER_PACKET->path_node != NULL &&
-      PLAYER_PACKET->path_set == ((AISysPathFind_s *)sys)->pathfind->set) {
-    if (target == PLAYER_PACKET->path_node->index)
+  if (target >= 0 && player != NULL &&
+      PLAYER_PACKET->path_info.connection != NULL &&
+      PLAYER_PACKET->path_info.path == sys->path_sys->active_path) {
+    if (target == PLAYER_PACKET->path_info.connection->node_indices[0])
       return 1.0f;
-    if (PLAYER_PACKET->path_set
-            ->reachable[PLAYER_PACKET->path_node->index][target] != -1)
+    if (PLAYER_PACKET->path_info.path
+            ->route_matrix[PLAYER_PACKET->path_info.connection->node_indices[0]]
+                          [target] != 0xff)
       return 1.0f;
   }
   return 0.0f;
@@ -7041,7 +7025,7 @@ f32 Condition_NeutralInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 index = 0; index < HIGHGAMEOBJECT; index++, obj++) {
       if ((obj->flags1fc & 1) && (obj->flags1fc & 0x1000) && obj->b257 == 0 &&
           !(obj->flags1fc & 0x80) && (obj->flags1f8 & 4) &&
-          (obj->area_mask & (1 << (area - area->owner->areas))) != 0)
+          (obj->area_mask & (1 << (area - area->system->areas))) != 0)
         return 1.0f;
     }
   }
@@ -9126,13 +9110,13 @@ f32 Condition_EitherPlayerInMyTriggerArea(AISYS_s *sys,
 #define AREA (((AIAREA_s **)process)[0xa4 / 4])
   AISysPlayer1_s *system = (AISysPlayer1_s *)sys;
   if (system != NULL && AREA != NULL) {
-    if (system->player_1 != NULL && AREA->owner != NULL &&
+    if (system->player_1 != NULL && AREA->system != NULL &&
         (system->player_1->area_mask &
-         ((unsigned __int64)1 << (AREA - AREA->owner->areas))) != 0)
+         ((unsigned __int64)1 << (AREA - AREA->system->areas))) != 0)
       return 1.0f;
-    if (system->player_2 != NULL && AREA->owner != NULL &&
+    if (system->player_2 != NULL && AREA->system != NULL &&
         (system->player_2->area_mask &
-         ((unsigned __int64)1 << (AREA - AREA->owner->areas))) != 0)
+         ((unsigned __int64)1 << (AREA - AREA->system->areas))) != 0)
       return 1.0f;
   }
   return 0.0f;
@@ -9149,9 +9133,9 @@ f32 Condition_AnyPartyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     if (area != NULL) {
       for (i32 i = 0; i < 8; i++) {
         GameObject_s *obj = Player[i];
-        if (obj != NULL && area->owner != NULL &&
+        if (obj != NULL && area->system != NULL &&
             (obj->area_mask &
-             ((unsigned __int64)1 << (area - area->owner->areas))) != 0)
+             ((unsigned __int64)1 << (area - area->system->areas))) != 0)
           return 1.0f;
       }
     }
@@ -9166,12 +9150,12 @@ f32 Condition_AllPartyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     AIAREA_s *area = (AIAREA_s *)data;
     if (area == NULL)
       area = ((AIAREA_s **)process)[0xa4 / 4];
-    if (area != NULL && area->owner != NULL) {
+    if (area != NULL && area->system != NULL) {
       for (i32 i = 0; i < 8; i++) {
         GameObject_s *obj = Player[i];
         if (obj != NULL &&
             (obj->area_mask &
-             ((unsigned __int64)1 << (area - area->owner->areas))) == 0)
+             ((unsigned __int64)1 << (area - area->system->areas))) == 0)
           return 0.0f;
       }
       return 1.0f;

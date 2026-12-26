@@ -1376,7 +1376,8 @@ struct Unk5e22c0;
 typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
 Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
                              u8 b, Unk5e2220Cb cb);
-Unk5e2220Entry *FUN_005e2180(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
+Unk5e2220Entry *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b,
+                                             i32 c, u8 d);
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 // GLOBAL: LEGOBATMAN 0x00961664
@@ -1416,8 +1417,8 @@ void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
         mode = 1;
     }
     e = FUN_005e2220(world->tbl4784, 0, (i32)link, id, g_unk00961664, 0);
-    if (e != 0 || (e = FUN_005e2180(world->tbl4784, (i32)link, id, a,
-                                    g_unk00961664)) != 0) {
+    if (e != 0 || (e = AIPathCnxHelperSys_AddHelper(
+                       world->tbl4784, (i32)link, id, a, g_unk00961664)) != 0) {
       e->b0e = (u8)mode;
       e->f4 = a;
       e->f8 = b;

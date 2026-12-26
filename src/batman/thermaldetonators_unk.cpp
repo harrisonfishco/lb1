@@ -206,7 +206,7 @@ i32 RotDiff(u16 current, u16 target);
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk009370a0;
-void AiSetAlert(void *a, void *b, i32 c);
+void AlertSurroundingCreatures(void *a, void *b, i32 c);
 u8 *Detonate(void *a, i32 b, f32 c);
 void Unk00501a40(void *a, i32 b);
 struct WorldInfoView {
@@ -220,7 +220,7 @@ void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
   u8 *obj = (u8 *)obj_;
   if (obj != NULL) {
     if (*(u8 **)(obj + 0xd4) != NULL) {
-      AiSetAlert(*(u8 **)(obj + 0xd4), obj + 0x30, 1);
+      AlertSurroundingCreatures(*(u8 **)(obj + 0xd4), obj + 0x30, 1);
     }
     u8 *p = *(u8 **)(obj + 0xd4);
     i32 id = 0x227;
@@ -292,8 +292,8 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32 c);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 
 extern nuvec_s v000;
-// Reached through the 0x401cb2 jump thunk (Jump_CalcLaunchVel at 0x4c36a0).
-void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+// Reached through the 0x401cb2 jump thunk (MakeThrowVector at 0x4c36a0).
+void MakeThrowVector(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 
 // Throws a thermal detonator from the object's locator: aimed at a target
 // (+0x9a8 / +0x9ac) with a launch velocity when it has one.
@@ -343,14 +343,14 @@ void FUN_004fa390(GameObject_s *object) {
   }
   if (!(TAT(object, 0x1fc, u32) & 0x80) && TAT(object, 0x9db, u8) == 0x2e) {
     if (TAT(object, 0x9a8, char *) != NULL) {
-      Jump_CalcLaunchVel((f32 *)&velocity, (f32 *)&matrix.m30,
-                         (f32 *)(TAT(object, 0x9a8, char *) + 0x80),
-                         (f32 *)&v000, 2.0f, -5.0f);
+      MakeThrowVector((f32 *)&velocity, (f32 *)&matrix.m30,
+                      (f32 *)(TAT(object, 0x9a8, char *) + 0x80), (f32 *)&v000,
+                      2.0f, -5.0f);
       goto done;
     } else if (TAT(object, 0x9ac, char *) != NULL) {
-      Jump_CalcLaunchVel((f32 *)&velocity, (f32 *)&matrix.m30,
-                         (f32 *)(TAT(object, 0x9ac, char *) + 0x58),
-                         (f32 *)&v000, 2.0f, -5.0f);
+      MakeThrowVector((f32 *)&velocity, (f32 *)&matrix.m30,
+                      (f32 *)(TAT(object, 0x9ac, char *) + 0x58), (f32 *)&v000,
+                      2.0f, -5.0f);
       target = TAT(object, 0x9ac, void *);
       goto done;
     }
@@ -462,9 +462,8 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
       char *target = TAT(TAT(object, 4, char *), 0xe4, char *);
       if (target != NULL) {
         if (t < 0.0f || (t == 0.0f && mode == 1)) {
-          Jump_CalcLaunchVel((f32 *)&velocity, (f32 *)&matrix.m30,
-                             (f32 *)(target + 0x80), (f32 *)&v000, speed,
-                             -7.5f);
+          MakeThrowVector((f32 *)&velocity, (f32 *)&matrix.m30,
+                          (f32 *)(target + 0x80), (f32 *)&v000, speed, -7.5f);
         } else if (t == 0.0f) {
           velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
                          TAT(object, 0x70, f32));

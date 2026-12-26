@@ -574,7 +574,7 @@ void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006853e0
-void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m) {
+void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m) {
   f32 y = m->m01 * v->x + m->m11 * v->y + m->m21 * v->z + m->m31 * v->w;
   f32 z = m->m02 * v->x + m->m12 * v->y + m->m22 * v->z + m->m32 * v->w;
   f32 w = m->m03 * v->x + m->m13 * v->y + m->m23 * v->z + m->m33 * v->w;
@@ -4115,8 +4115,8 @@ extern "C" void nugraph_bspline(i32 segment_count, i32 degree,
 }
 
 // FUNCTION: LEGOBATMAN 0x0068e500
-void NuGraphCatmullSample(i32 segment_count, NUVEC *control_points, NUVEC *out,
-                          i32 n) {
+void nugraph_catmullrom(i32 segment_count, NUVEC *control_points, NUVEC *out,
+                        i32 n) {
   NUVEC p;
   i32 i;
   f32 step = 1.0f / (f32)(n - 1);
@@ -4134,8 +4134,8 @@ void NuGraphCatmullSample(i32 segment_count, NUVEC *control_points, NUVEC *out,
 }
 
 // FUNCTION: LEGOBATMAN 0x0068e5b0
-void NuGraphLinearSample(i32 segment_count, NUVEC *control_points, NUVEC *out,
-                         i32 n) {
+void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *out,
+                    i32 n) {
   NUVEC p;
   i32 i;
   f32 step = 1.0f / (f32)(n - 1);

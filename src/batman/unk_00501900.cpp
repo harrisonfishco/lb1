@@ -76,7 +76,8 @@ extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 struct GIZMO_s;
 struct GIZMOSYS_s;
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
-GameObject_s *GetNamedGameObject(void *sys, char *name);
+struct AISYS_s;
+GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 void FUN_00409140(void);
 
 // FUNCTION: LEGOBATMAN 0x00501930
@@ -96,10 +97,10 @@ void Cathedral_A_Reset(WORLDINFO_s *world) {
                     (GIZMO_s *)g_unk009ca180[i], 0, 1);
     }
   }
-  g_unk009c9fd0[0] =
-      GetNamedGameObject(*(void **)((char *)world + 0x2bf8), "water_cannon_1");
-  g_unk009c9fd0[1] =
-      GetNamedGameObject(*(void **)((char *)world + 0x2bf8), "water_cannon_2");
+  g_unk009c9fd0[0] = GetNamedGameObject(*(AISYS_s **)((char *)world + 0x2bf8),
+                                        "water_cannon_1");
+  g_unk009c9fd0[1] = GetNamedGameObject(*(AISYS_s **)((char *)world + 0x2bf8),
+                                        "water_cannon_2");
 }
 
 // FUNCTION: LEGOBATMAN 0x00501a40

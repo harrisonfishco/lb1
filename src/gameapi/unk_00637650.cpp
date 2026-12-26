@@ -358,12 +358,12 @@ struct DynPathInfo;
 struct DynGroup;
 struct PLAYERITEMTYPE_s;
 struct AIPATHINFO;
-GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
-                           char *script_name, DynPathInfo *path_info,
-                           DynGroup *group, i32 set_on_surface,
-                           nugspline_s *spline, NUVEC *spline_offset,
-                           i32 spline_mode, i32 creature_set,
-                           PLAYERITEMTYPE_s *item);
+GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
+                                 char *script_name, DynPathInfo *path_info,
+                                 DynGroup *group, i32 set_on_surface,
+                                 nugspline_s *spline, NUVEC *spline_offset,
+                                 i32 spline_mode, i32 creature_set,
+                                 PLAYERITEMTYPE_s *item);
 i32 KillGameObject(GameObject_s *object, i32 reason, i32 a);
 struct GameObject_s;
 struct nuvec_s;
@@ -389,10 +389,10 @@ void FUN_00637e50(i32 restore_progress) {
       if (takeover[i].object == 0) {
         if (takeover[i].source_creature == 0xff) {
           if (takeover[i].current_level == level) {
-            takeover[i].object =
-                FUN_00448f80(takeover[i].character_id, &takeover[i].position,
-                             takeover[i].heading, takeover[i].script_name, 0, 0,
-                             1, 0, 0, 0, 0, 0);
+            takeover[i].object = AddDynamicCreature(
+                takeover[i].character_id, &takeover[i].position,
+                takeover[i].heading, takeover[i].script_name, 0, 0, 1, 0, 0, 0,
+                0, 0);
           }
         } else {
           GameObject_s *candidate = (GameObject_s *)g_unk00ab364c;
@@ -409,7 +409,7 @@ void FUN_00637e50(i32 restore_progress) {
         takeover[i].object = 0;
       }
     } else if (takeover[i].current_level == level && takeover[i].object == 0) {
-      takeover[i].object = FUN_00448f80(
+      takeover[i].object = AddDynamicCreature(
           takeover[i].character_id, &takeover[i].position, takeover[i].heading,
           takeover[i].script_name, 0, 0, 1, 0, 0, 0, 0, 0);
     }

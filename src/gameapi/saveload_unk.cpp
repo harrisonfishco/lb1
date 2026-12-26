@@ -1450,7 +1450,7 @@ extern int NuStrLenU(u8 *str);
 
 void TextDecode(char *source, u8 *destination);
 
-void Text3DStringEncodeFont(u8 *source, u16 *destination, VUFNT *font);
+void Text3DStringEncodeEx(u8 *source, u16 *destination, VUFNT *font);
 
 f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
 
@@ -1482,8 +1482,8 @@ extern "C" i32 PcControlWrapText(char *string, f32 max_width) {
       NuMemCpy(substring, text + line_start, length);
       substring[length] = 0;
       TextDecode((char *)substring, decoded);
-      Text3DStringEncodeFont(decoded, encoded,
-                             SmartTextFont ? SmartTextFont : QFont2D);
+      Text3DStringEncodeEx(decoded, encoded,
+                           SmartTextFont ? SmartTextFont : QFont2D);
       width = NuQFntPrintLenW(QFont2D, encoded);
       while (text[position] == ' ') {
         ++position;
@@ -1589,7 +1589,7 @@ void NuQFntSetColour(VUFNT *font, u32 colour);
 void NuQFntSetICGap(VUFNT *font, f32 gap);
 void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 extern void *g_unk00ad7444;
 extern f32 g_unk0099eff8;
 
@@ -1633,7 +1633,7 @@ extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
   }
   if (camera_relative != 0) {
     NuMtxMul((struct numtx_s *)&draw_matrix, (struct numtx_s *)matrix,
-             (struct numtx_s *)NuCameraGetAxes2());
+             (struct numtx_s *)NuCameraGetMtx());
   } else {
     draw_matrix = *matrix;
   }
@@ -1695,7 +1695,7 @@ void Unk_006c4000(void) {}
 void Unk_006c4010(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006c4020
-extern "C" char *_getbutton(int ctrl, int pad0, int pad1) {
+extern "C" char *getbutton(int ctrl, int pad0, int pad1) {
   char a[32] = {g_str00851479[0]};
   char b[32] = {g_str00851479[0]};
   int p0 = NuPadGetPort(0);
@@ -2756,34 +2756,33 @@ void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32,
 
 extern char *apitxt_NOTENOUGHSPACE;
 
-extern void *NuQFntLoadPtr(void *a, void *b, i32 c, void *d, void *e, void *f);
-
 // FUNCTION: LEGOBATMAN 0x006c6110
-void *FUN_006c6110(void *a1, void *a2, void *a3, void *a4, void *a5,
-                   f32 scale) {
+VUFNT *FUN_006c6110(char *path, char *name, variptr_u *buf, variptr_u *buf_end,
+                    i32 render_plane, f32 scale) {
   g_unk0099f02c = scale;
-  void *r = g_unk00ad744c;
+  VUFNT *r = (VUFNT *)g_unk00ad744c;
   if (r == NULL) {
-    r = NuQFntLoadPtr(a1, a2, 4, a5, a3, a4);
+    r = NuQFntLoadPtr(path, name, 4, render_plane, buf, buf_end);
     g_unk00ad744c = r;
     if (r != NULL) {
       FUN_006c3f10((Fnt006c3f10 *)g_unk00ad7434, (Fnt006c3f10 *)r);
-      r = g_unk00ad744c;
+      r = (VUFNT *)g_unk00ad744c;
     }
   }
   return r;
 }
 
 // FUNCTION: LEGOBATMAN 0x006c6170
-void *LoadButtonFont(void *a1, void *a2, void *a3, void *a4, void *a5) {
+VUFNT *LoadButtonFont(char *path, char *name, variptr_u *buf,
+                      variptr_u *buf_end, i32 render_plane) {
   g_unk0099f02c = 1.0f;
-  void *r = g_unk00ad744c;
+  VUFNT *r = (VUFNT *)g_unk00ad744c;
   if (r == NULL) {
-    r = NuQFntLoadPtr(a1, a2, 4, a5, a3, a4);
+    r = NuQFntLoadPtr(path, name, 4, render_plane, buf, buf_end);
     g_unk00ad744c = r;
     if (r != NULL) {
       FUN_006c3f10((Fnt006c3f10 *)g_unk00ad7434, (Fnt006c3f10 *)r);
-      r = g_unk00ad744c;
+      r = (VUFNT *)g_unk00ad744c;
     }
   }
   return r;

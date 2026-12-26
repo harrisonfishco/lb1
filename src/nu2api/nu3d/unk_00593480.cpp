@@ -111,7 +111,7 @@ static __declspec(noinline) bool Unk_00593560(char *name) {
 bool Unk_InlineUser_00593560(char *name) { return Unk_00593560(name); }
 
 // FUNCTION: LEGOBATMAN 0x00593570
-void NuFmvLock(i32 index, i32 lock) {
+void NuFmvCriticalSection(i32 index, i32 lock) {
   if (g_unk0095e610[0] == -1) {
     for (i32 i = 0; i < 3; i++)
       g_unk0095e610[i] = NuThreadCreateCriticalSection();
@@ -272,7 +272,7 @@ i32 NuFmvPlayV(i32 option, ...) {
 
   if (name == 0)
     return 0;
-  NuFmvLock(-1, 1);
+  NuFmvCriticalSection(-1, 1);
   NuSoundMgrStopAllWait(stop);
   if (NuStrIStr(name, ".bik") != 0)
     NuStrCpy(path, name);
@@ -307,21 +307,21 @@ i32 NuFmvPlayV(i32 option, ...) {
   case 4:
   case 5:
   case 6:
-    NuFmvLock(-1, 0);
+    NuFmvCriticalSection(-1, 0);
     return 0;
   }
   if (NuStrICmp(path, "FMVLEGAL.BIK") != 0 && !NuFileExists(path)) {
-    NuFmvLock(-1, 0);
+    NuFmvCriticalSection(-1, 0);
     return 0;
   }
   Unk_FmvClearScreen();
   if (!NuFmvAllocSlots((i32)path, (NuFmvStreamPCBink **)&stream,
                        (FmvSlot18 **)&slot)) {
-    NuFmvLock(-1, 0);
+    NuFmvCriticalSection(-1, 0);
     return 0;
   }
   if (!slot->Init(start, (i32)end, 1)) {
-    NuFmvLock(-1, 0);
+    NuFmvCriticalSection(-1, 0);
     stream->open = 0;
     slot->used = 0;
     return 0;
@@ -341,7 +341,7 @@ i32 NuFmvPlayV(i32 option, ...) {
   if (lang == 3)
     lang = 2;
   if (!stream->Open(path, lang, slot, g_unk00a94000, 6)) {
-    NuFmvLock(-1, 0);
+    NuFmvCriticalSection(-1, 0);
     if (sub_mem != 0)
       slot->Free(sub_mem);
     slot->Close();
@@ -405,7 +405,7 @@ i32 NuFmvPlayV(i32 option, ...) {
   slot->Close();
   slot->used = 0;
   Unk_FmvClearScreen();
-  NuFmvLock(-1, 0);
+  NuFmvCriticalSection(-1, 0);
   NuPadUpdatePads();
   return 1;
 }

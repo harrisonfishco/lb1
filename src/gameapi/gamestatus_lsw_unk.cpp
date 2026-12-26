@@ -68,9 +68,10 @@ char *SetDrawGoldBrick(char *o, i32 unused) {
 
 struct numtx_s;
 struct nuvec_s;
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 void NuQFntSet(VUFNT *font);
 void NuQFntSetMtx(VUFNT *font, struct numtx_s *mtx);
 void NuQFntPushPrintMode(u32 mode);
@@ -112,7 +113,7 @@ void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
   NuMtxTranslate((struct numtx_s *)g_unk00ad1a18, (struct nuvec_s *)&off);
   NuMtxTranslate((struct numtx_s *)g_unk00ad1a18, (struct nuvec_s *)&pos);
   NuMtxMul((struct numtx_s *)g_unk00ad1a18, (struct numtx_s *)g_unk00ad1a18,
-           (struct numtx_s *)NuCameraGetAxes2());
+           (struct numtx_s *)NuCameraGetMtx());
   NuQFntSet(g_unk00ad7444);
   NuQFntSetMtx(g_unk00ad7444, (struct numtx_s *)g_unk00ad1a18);
   NuQFntPushPrintMode(4);
@@ -158,7 +159,7 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
   NuMtxTranslate((struct numtx_s *)&matrix, (struct nuvec_s *)&origin);
   NuMtxTranslate((struct numtx_s *)&matrix, (struct nuvec_s *)&position);
   NuMtxMul((struct numtx_s *)&matrix, (struct numtx_s *)&matrix,
-           (struct numtx_s *)NuCameraGetAxes2());
+           (struct numtx_s *)NuCameraGetMtx());
   NuQFntSet(g_unk00ad7444);
   NuQFntSetMtx(g_unk00ad7444, (struct numtx_s *)&matrix);
   NuQFntPushPrintMode(4);

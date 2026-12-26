@@ -797,7 +797,7 @@ extern "C" f32 FUN_00716f20(f32 x);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 struct nucamera_s;
 nucamera_s *NuCameraGetAxes(void);
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void Unk_007149e0(Unk63f0f0Block *src);
 
@@ -878,7 +878,7 @@ void FUN_0063f0f0(void) {
     blk.f2 = g_unk00ad755c;
     if (g_unk00ad7556 != 0) {
       NuVecInvMtxRotateTranslate_00692400(&pos, &g_unk00ad7510,
-                                          (numtx_s *)NuCameraGetAxes2());
+                                          (numtx_s *)NuCameraGetMtx());
       blk.f3 = pos.z;
     } else {
       blk.f3 = g_unk00ad7560 * 10.0;
@@ -1520,7 +1520,7 @@ struct LightingWorld_s {
 };
 
 // FUNCTION: LEGOBATMAN 0x00641ad0
-void LightingWorldFreeBuf(LightingWorld_s *w) {
+void DestroySnakeBody(LightingWorld_s *w) {
   if (w != 0 && w->p15f0 != 0) {
     memset(w->p15f0, 0, 0x110);
     w->p15f0 = 0;

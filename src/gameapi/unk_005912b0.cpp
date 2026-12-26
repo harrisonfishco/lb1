@@ -1197,7 +1197,8 @@ public:
   int a, b, c;
 };
 
-struct VUFNT;
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
 void NuQFntPushPrintMode(u32 mode);
 void NuQFntPopPrintMode(void);
 void NuQFntPushCoordinateSystem(i32 mode);

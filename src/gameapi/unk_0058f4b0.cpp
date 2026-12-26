@@ -23,10 +23,7 @@ struct Unk0058f4b0Set {
 
 extern RTL_LIGHT *g_Unk00a37420;
 
-struct Unk58f350ChainOwner {
-  char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
-};
-extern Unk58f350ChainOwner *g_unk02a125cc;
+extern ChainOwnerB *g_unk02a125cc;
 extern char Placeable_CurrentLedFile;
 extern f32 g_unk0095e228;
 struct Unk58f350IV3 {

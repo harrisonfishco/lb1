@@ -430,11 +430,11 @@ extern f32 g_unk00a97d74;
 void *NewCutScene(void *info, void *system, char *name, i32 extra);
 void BackupMenu(void);
 enum HubFadeType { HUBFADE_3 = 3, HUBFADE_6 = 6 };
-struct HubFadeSystem {
+struct FadeSystem {
   i32 SetFade(HubFadeType const &type, u32 frames);
   void SetStage(char stage);
 };
-extern HubFadeSystem g_unk00a97d6c;
+extern FadeSystem g_unk00a97d6c;
 
 // FUNCTION: LEGOBATMAN 0x004930a0
 void Hub_StartLevelEntry(char *level) {
@@ -527,7 +527,7 @@ extern "C" i32 Collection_Got(i32 id);
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 
 // FUNCTION: LEGOBATMAN 0x00493210
-i32 Hub_FindFreeCharacter() {
+i32 Hub_GetRandomCharType() {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     if ((*(u32 *)(GCDataList + i * 0x240 + 0x148) & 0x200000) &&
         !(*(u32 *)(CDataList + i * 0x48 + 4) & 0x4002000) &&

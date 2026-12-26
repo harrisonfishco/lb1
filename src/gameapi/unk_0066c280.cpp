@@ -312,7 +312,7 @@ extern nuvec_s g_unk00967f30;
 extern nuvec_s g_unkab056c;
 
 // FUNCTION: LEGOBATMAN 0x0066ca00
-void FUN_0066ca00(WORLDINFO_s *world) {
+void Teleports_Draw(WORLDINFO_s *world) {
   TELEPORT *t = world->teleports;
   numtx_s m;
   nuvec_s p;
@@ -579,7 +579,7 @@ void PlayGruntSfx(GameObject_s *object);
 bool IsUnk0062bf50Clear(Unk0062bf50 *p);
 Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
-void AiSetAlert(void *a, void *b, i32 c);
+void AlertSurroundingCreatures(void *a, void *b, i32 c);
 i32 NetCharMatches(void *obj, i32 context);
 i32 ObjLandReady(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
@@ -687,7 +687,7 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
           O66D(f32, 0x98c) = 0.0f;
           O66D(i8, 0x9db) = (i8)0xff;
           done = 1;
-          AiSetAlert(o, o + 0x80, 0);
+          AlertSurroundingCreatures(o, o + 0x80, 0);
         }
       }
       blend = 1.0f - O66D(f32, 0x98c) / O66D(f32, 0x998);
