@@ -6,6 +6,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
+#include "emptystring_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00657e40
@@ -230,12 +231,6 @@ void Backdrop_useBB(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x006581e0
 void Backdrop_deletedist(NUFPAR *parser) {
   g_unk00ad1bfc->delete_dist = NuFParGetFloat(parser);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_backdrop_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 // FUNCTION: LEGOBATMAN 0x00658200

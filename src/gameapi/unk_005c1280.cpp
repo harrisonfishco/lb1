@@ -8,15 +8,12 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 
 // FUNCTION: LEGOBATMAN 0x005c1280
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005c1280(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 struct AREADATA_s {
   u8 pad0[0x7c];

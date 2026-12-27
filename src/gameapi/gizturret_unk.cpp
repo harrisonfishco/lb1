@@ -14,6 +14,7 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "ai/aisys_alloc.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
@@ -623,7 +624,7 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
         d.y = d.y * inv;
         d.z = d.z * inv;
         f32 dot = NuVecDot(&d, &v);
-        if (dot > NuSinApprox(g_unk00967a1c + 0x4000)) {
+        if (dot > NuCosApprox(g_unk00967a1c)) {
           best = dist2;
           result = o;
         }
@@ -664,7 +665,7 @@ void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
   direction.z *= scale;
 
   f32 dot = NuVecDot(&direction, &forward);
-  if (dot > NuSinApprox(g_unk00967a1c + 0x4000) || fallback == 0) {
+  if (dot > NuCosApprox(g_unk00967a1c) || fallback == 0) {
     if (intercept_out != NULL) {
       *intercept_out = intercept;
     }
@@ -1878,8 +1879,7 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
       } else {
         target_angle = type->far_angle;
       }
-      if (!(dot > NuSinApprox(target_angle + 0x4000)) ||
-          !(distance < best_distance)) {
+      if (!(dot > NuCosApprox(target_angle)) || !(distance < best_distance)) {
         continue;
       }
       if (object != 0 && gizmo == object->collision_target) {
@@ -2258,14 +2258,6 @@ ADDGIZMOTYPE *GizAIMessage_RegisterGizmo(i32 type_id) {
   addtype.fns.add_level_sfx_fn = NULL;
   gizaimessage_gizmotype_id = type_id;
   return &addtype;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gizturret_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 // TCS layout, from saga-pc legoapi/gizmo/base/gizmessage.h

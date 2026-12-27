@@ -1385,7 +1385,7 @@ void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
     half = (f32)(fov * 0.5);
     ang = (i32)(half * (f64)182.04445f);
     t = NuSinApprox(ang) * depth;
-    half = (f32)(t / NuSinApprox(ang + 0x4000));
+    half = (f32)(t / NuCosApprox(ang));
     w = half * width;
     r = farDepth / depth;
     lock = 0;
@@ -1931,16 +1931,6 @@ void CD3DCore::SetNextDisplayMode(unsigned int width, unsigned int height,
   next_mode = mode;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_d3dCore(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
-}
-
 struct CD3DCoreStretch2 {
   char pad0[8];
   IDirect3DDevice9 *dev;
@@ -2207,7 +2197,7 @@ void CD3DCore::FUN_0052c230() {
       for (i = 0; i < 20; i++) {
         f32 angle = i * 360.0f / 20.0f;
         i32 a = (i32)(angle * 182.04445f);
-        vtx->x = NuSinApprox(a + 0x4000);
+        vtx->x = NuCosApprox(a);
         vtx->y = NuSinApprox(a);
         vtx->z = 1.0f;
         vtx++;

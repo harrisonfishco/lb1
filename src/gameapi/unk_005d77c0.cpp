@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 
 struct Unk5d83f0A {
   Unk5d83f0A *next;
@@ -80,9 +81,6 @@ Unk5d8480Mtl *g_unk00ac6f6c = 0;
 // FUNCTION: LEGOBATMAN 0x005d77c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005d77c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 struct Unk5d7ee0Node;
 
 // from saga-pc legoapi/streaks.cpp StreakNodeFree

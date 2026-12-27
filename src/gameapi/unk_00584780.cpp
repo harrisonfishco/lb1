@@ -1022,13 +1022,6 @@ i32 LookupDebrisEffectOnLoadPage(char *name) {
 // FUNCTION: LEGOBATMAN 0x00585040
 void edpartSetParticlePage(i32 page) { edpart_load_particle_page = page; }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00584780(f32 *v, f32 a, i32 i) {
-  v[3] = NuFdiv(a, v[4]);
-  NuVec4Set(v, a, a, a, a);
-}
-
 extern void *unk_00a28d00;
 
 // from saga-pc gameapi/objectsall.cpp

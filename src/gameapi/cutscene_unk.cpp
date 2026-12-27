@@ -16,6 +16,7 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "area_unk.h"
 #include "cutscene/cutscene_types.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "streamstate_unk.h"
 
@@ -1169,12 +1170,6 @@ void CS_cutsceneplayerobj(NUFPAR *fp) {
     }
   }
   CS_CutInfo->state_count++;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_cutscene_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct CutLoadEnt {

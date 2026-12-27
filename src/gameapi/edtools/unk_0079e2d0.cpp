@@ -4,7 +4,7 @@
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
-#include "../../nu2api/numath/nuinline_unk.h"
+#include "../../nu2api/numath/nuinline_fn_unk.h"
 #include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../basething_unk.h"

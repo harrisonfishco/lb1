@@ -1,6 +1,7 @@
 // batman/unk_0042dc90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -647,13 +648,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0042dd70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0042dc90(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 struct Unk42de40Flags {
   int pad0;
   unsigned int flags;
@@ -968,7 +962,7 @@ f32 FUN_0042e480(Unk42e480 *o) {
     return NuSinApprox((i32)(o->a / o->b * 16384.0));
   }
   if (o->kind == 0x24) {
-    return NuSinApprox(0x4000 - (i32)(o->a / o->b * -16384.0));
+    return NuCosApprox(-(i32)(o->a / o->b * -16384.0));
   }
   return 1.0f;
 }

@@ -11,6 +11,7 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "anim_unk.h"
 #include "contextopponent_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <string.h>
 
@@ -113,14 +114,6 @@ void SpecialMove_AdjustLayerBits(GameObject_s *object, u32 &bits) {
        object->b9db == LEGOCONTEXT_SPECIALMOVE) ||
       (g_unk0096052c != -1 && object->b9db == g_unk0096052c))
     bits |= SpecialMoves[object->special_move].layer_bits;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_specialmove_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 typedef struct GCDATA_s {
@@ -772,7 +765,7 @@ void FUN_0062f420(i32 idx, char *obj, f32 *out) {
     u16 a = *(u16 *)(obj + 0x5a);
     out[0] = NuSinApprox(a) * s;
     out[1] = 0.0f;
-    out[2] = NuSinApprox(*(u16 *)(obj + 0x5a) + 0x4000) * s;
+    out[2] = NuCosApprox(*(u16 *)(obj + 0x5a)) * s;
   }
 }
 
@@ -1200,8 +1193,7 @@ void FUN_0062ffc0(char *obj) {
       if (speed <= 0.0f)
         speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xac);
       *(f32 *)(obj + 0x1440) = NuSinApprox(*(u16 *)(obj + 0x246)) * speed;
-      *(f32 *)(obj + 0x1448) =
-          NuSinApprox(*(u16 *)(obj + 0x246) + 0x4000) * speed;
+      *(f32 *)(obj + 0x1448) = NuCosApprox(*(u16 *)(obj + 0x246)) * speed;
     }
     return;
   }
@@ -1213,8 +1205,7 @@ void FUN_0062ffc0(char *obj) {
     if (speed <= 0.0f)
       speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xac);
     *(f32 *)(obj + 0x1440) = NuSinApprox(*(u16 *)(obj + 0x246)) * speed;
-    *(f32 *)(obj + 0x1448) =
-        NuSinApprox(*(u16 *)(obj + 0x246) + 0x4000) * speed;
+    *(f32 *)(obj + 0x1448) = NuCosApprox(*(u16 *)(obj + 0x246)) * speed;
   } else {
     *(f32 *)(obj + 0x1440) = 0.0f;
     *(f32 *)(obj + 0x68) = 0.0f;

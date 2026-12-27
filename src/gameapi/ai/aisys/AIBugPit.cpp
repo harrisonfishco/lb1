@@ -19,6 +19,7 @@
 #include "../../../nu2api/numath/nurand.h"
 #include "../../../nu2api/numath/nutrig.h"
 #include "../../../nu2api/numath/nutrig_unk.h"
+#include "../../emptystring_unk.h"
 #include "../../gameapi_types.h"
 #include "../ai_types.h"
 #include "../aisys_alloc.h"
@@ -12100,7 +12101,7 @@ static u32 CharacterTestPathCnx(AIPACKET_s *packet, AISYS_s *system,
     wall.x = -wall.x;
   }
   NuVecRotateY(&wall, &wall, -angle);
-  length = NuSinApprox(angle + 0x4000) * connection->horizontal_distance;
+  length = NuCosApprox(angle) * connection->horizontal_distance;
   if (wall.z < 0.0f) {
     height_distance = AIPathFabs(first->position.y - packet->terrain_origin.y);
     distance = NuVecXZDist(&object->position, &first->position, &radial);
@@ -16022,7 +16023,7 @@ void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
   i32 b = (i32)(angle * 182.04444885253906);
   i32 d = b - a;
   f64 s = NuSinApprox(d) * 1.5;
-  f32 t = s / NuSinApprox(d + 0x4000);
+  f32 t = s / NuCosApprox(d);
   f32 x = t / cam->aspect;
   f32 fd = cam->far_dist > 500.0 ? 500.0f : cam->far_dist;
   f32 far_d = fd / 1.5;

@@ -4,6 +4,7 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "emptystring_unk.h"
 #include "gamelib/terrain_init.h"
 #include "gamemsg_unk.h"
 #include <stddef.h>
@@ -1446,7 +1447,7 @@ void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
   f64 sy;
   f64 sz;
   NuVecNorm(axis, axis);
-  cosine = NuSinApprox(angle + 0x4000);
+  cosine = NuCosApprox(angle);
   sine = NuSinApprox(angle);
   f64 c = cosine;
   complement = 1.0 - c;

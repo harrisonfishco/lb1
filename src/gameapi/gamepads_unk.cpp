@@ -10,6 +10,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "../nu2api/nusound/nusound_api.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "streamstate_unk.h"
 #include "timer_unk.h"
@@ -1464,7 +1465,7 @@ void ConstantRumble(GameObject_s *object, float strength, float phase) {
   phase = NuFmod(phase + GameTimer.time_elapsed, 1.25f);
   f32 weight;
   if (phase < 1.0f) {
-    f32 s = NuSinApprox(0x4000 - (i32)(phase * -32768.0f));
+    f32 s = NuCosApprox(-(i32)(phase * -32768.0f));
     f32 r;
     *(u32 *)&r = *(u32 *)&s & 0x7fffffff;
     weight = 1.0f - r;

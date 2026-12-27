@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/customiser_settings_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamepads_unk.h"

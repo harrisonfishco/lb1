@@ -8,6 +8,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -72,12 +73,6 @@ void Faders_Configure(WORLDINFO_s *world, char *config) {
     world->buf104.addr = ((u32)fader + 3) & ~3;
   else
     world->faders = NULL;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_faders_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct Unk00655990Obj {

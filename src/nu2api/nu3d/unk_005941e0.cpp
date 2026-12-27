@@ -626,11 +626,5 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language,
   return true;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_005941e0(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x00594d60
 void Unk_00594d60(void) {}

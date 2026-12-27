@@ -1,6 +1,7 @@
 // batman/unk_0040a860.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -40,15 +41,6 @@ extern VUFNT *InteractiveDisplayQFont3DZ;
 
 // FUNCTION: LEGOBATMAN 0x0040a990
 VUFNT *Unk_0040a990(void) { return InteractiveDisplayQFont3DZ; }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0040a860(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // The rest of this TU is the Mac's Attracto file (saga
 // legoapi/gizmos/traps/attracto.cpp, Attractos_Load .. Attractos_RegisterGizmo

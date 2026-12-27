@@ -15,6 +15,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "anim_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gizmo_unk.h"

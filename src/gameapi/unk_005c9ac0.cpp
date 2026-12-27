@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
 #include "gizmo_unk.h"
@@ -30,10 +31,6 @@ static char *Shard_Name = "Shard";
 
 // FUNCTION: LEGOBATMAN 0x005c9ac0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005c9ac0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct SHARD_s {
   char name[0x10];         // 0x00

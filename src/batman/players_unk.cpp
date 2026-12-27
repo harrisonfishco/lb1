@@ -5,6 +5,7 @@
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
@@ -790,7 +791,7 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           momentum.z += obj->rvz * 0.75;
         } else if (angle != 0) {
           momentum.x += NuSinApprox(*angle) * 2.0f;
-          momentum.z += NuSinApprox(*angle + 0x4000) * 2.0f;
+          momentum.z += NuCosApprox(*angle) * 2.0f;
         }
         NuMtxMul(&matrix, &joints[joint], &obj->world);
         params = (*(KnPartParams *)&Default_ADDPART);
@@ -1491,7 +1492,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             speed = (qrand() * 1.5259021893143654e-05 * 0.2f + 0.9f) *
                     CombatReactionHorizontalScale;
             target->f94c = NuSinApprox(angle) * speed;
-            *(f32 *)&target->pad954[0] = NuSinApprox(angle + 0x4000) * speed;
+            *(f32 *)&target->pad954[0] = NuCosApprox(angle) * speed;
             *(u16 *)&target->facing_angle = angle + 0x8000;
             if (attacker->b24c == 0 || attacker->b24c == 1) {
               target->pad9e2[0] = attacker->b24c;
@@ -4242,7 +4243,7 @@ void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
         speed = 5.0f;
       }
       target.x = speed * NuSinApprox(angle);
-      target.z = speed * NuSinApprox(angle + 0x4000);
+      target.z = speed * NuCosApprox(angle);
       object->velocity.x = SeekValF(object->velocity.x, target.x, 10.0f);
       object->velocity.z = SeekValF(object->velocity.z, target.z, 10.0f);
     }
@@ -5583,7 +5584,7 @@ void Unk_RotateScaledAround(f32 *v, f32 *c, i32 angle, f32 k) {
   v[1] -= c[1];
   f32 x = v[0] * k;
   v[0] = x;
-  f32 a = NuSinApprox(angle + 0x4000);
+  f32 a = NuCosApprox(angle);
   f32 b = NuSinApprox(angle);
   x = a * x - b * v[1];
   v[1] = b * v[0] + a * v[1];
@@ -5793,8 +5794,7 @@ void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, f32 width, i32 segs,
                  GetDisplayAspectRatio() +
              p[0];
       p[1] = NuSinApprox(a) * r + p[1];
-      q[0] =
-          (f64)(NuSinApprox(b + 0x4000) * r) / GetDisplayAspectRatio() + q[0];
+      q[0] = (f64)(NuCosApprox(b) * r) / GetDisplayAspectRatio() + q[0];
       q[1] = NuSinApprox(b) * r + q[1];
       if (FUN_005c4c60(p, q) != 1) {
         NuPrim2DAddCLR(colour);
@@ -5841,7 +5841,7 @@ void InteractiveDisplay::RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs,
         (f64)(NuSinApprox((0x4000 - step) + b) * r) / GetDisplayAspectRatio() +
         p[0];
     p[1] = NuSinApprox(a) * r + p[1];
-    q[0] = (f64)(NuSinApprox(b + 0x4000) * r) / GetDisplayAspectRatio() + q[0];
+    q[0] = (f64)(NuCosApprox(b) * r) / GetDisplayAspectRatio() + q[0];
     q[1] = NuSinApprox(b) * r + q[1];
     __declspec(align(16)) IDV4 pb = *(IDV4 *)p;
     __declspec(align(16)) IDV4 qb = *(IDV4 *)q;
@@ -6611,7 +6611,7 @@ struct __declspec(align(16)) VuMtx {
     return *this;
   }
   void SetRotX(i32 angle) {
-    f32 c = NuSinApprox(angle + 0x4000);
+    f32 c = NuCosApprox(angle);
     f32 s = NuSinApprox(angle);
     m[0] = 1.0f;
     m[1] = 0.0f;
@@ -6620,7 +6620,7 @@ struct __declspec(align(16)) VuMtx {
     NuVec4Set(m + 8, 0.0f, -s, c, m[11]);
   }
   void SetRotY(i32 angle) {
-    f32 c = NuSinApprox(angle + 0x4000);
+    f32 c = NuCosApprox(angle);
     f32 s = NuSinApprox(angle);
     m[0] = c;
     m[1] = 0.0f;
@@ -6728,18 +6728,6 @@ void InteractiveDisplay::Update(f32 dt) {
   } else {
     f338 += dt;
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_players_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  v[5] = NuFsign(a);
-  NuVec4Copy(v + 4, v);
-  NuVecScaleInline(v + 8, v, a);
 }
 
 // Keeps the header-static copies above alive until their real callers are

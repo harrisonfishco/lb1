@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <string.h>
 
@@ -105,12 +106,6 @@ i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser) {
     counter->pad51b |= 1;
   }
   return 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_supercounter_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct WORLDINFO_s;

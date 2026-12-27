@@ -2,6 +2,7 @@
 // symbols); between pcbatman.cpp and pcapi.cpp by link order, file name
 // unproven.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -52,12 +53,6 @@ void FUN_004159b0(NUFPAR *parser, void *ctx) {
       NuFParPopCom(parser);
     }
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_sockpar_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct SockSlotView {

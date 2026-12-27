@@ -6,6 +6,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 #include "zipup_unk.h"
@@ -90,7 +91,7 @@ extern "C" struct numtx_s vumtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x005fcee0
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   m[0] = cosx;
   m[1] = sinx;

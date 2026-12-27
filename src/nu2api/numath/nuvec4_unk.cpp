@@ -134,14 +134,6 @@ extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m) {
   out->w = w;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nuvec4_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x00691e60
@@ -260,9 +252,9 @@ void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
 
 // FUNCTION: LEGOBATMAN 0x006921e0
 void FUN_006921e0(NUMTX *m, i32 *a) {
-  f32 cosx = NuSinApprox(a[0] + 0x4000);
+  f32 cosx = NuCosApprox(a[0]);
   f32 sinx = NuSinApprox(a[0]);
-  f32 cosy = NuSinApprox(a[1] + 0x4000);
+  f32 cosy = NuCosApprox(a[1]);
   f32 siny = NuSinApprox(a[1]);
   f32 cosz = NuSinApprox(0x4000);
   f32 sinz = NuSinApprox(0);

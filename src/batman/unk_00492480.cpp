@@ -1,6 +1,7 @@
 // batman/unk_00492480.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -17,10 +18,6 @@ static void NuVec4NormInline(f32 *out, f32 *v);
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00492580
 static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00492480(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "menu_unk.h"
@@ -308,13 +309,6 @@ i32 CheatUnlocked(i32 cheat) {
   if (g_unk00abe2c0 != 0)
     return g_unk00abe2c0[cheat / 32] & (1 << (cheat & 31));
   return 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_cheats_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  NuVec4Set(v, a, a, a, a);
 }
 
 static __forceinline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {

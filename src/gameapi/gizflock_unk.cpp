@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "anim_unk.h"
+#include "emptystring_unk.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "sfx_unk.h"
@@ -412,15 +413,6 @@ void FUN_00665f10(Unk665f10 *o) {
 // FUNCTION: LEGOBATMAN 0x00665f60
 void GizFlock_Config_anim_speed(NUFPAR *parser) {
   g_unk00ad258c->anim_speed = NuFParGetFloat(parser);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gizflock_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
-  NuVecZeroInline(v + 80);
 }
 
 typedef struct GIZFLOCKCREATURE_s {

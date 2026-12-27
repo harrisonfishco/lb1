@@ -2,6 +2,7 @@
 
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
@@ -944,8 +945,8 @@ static void PartImpact_Coin(PART_s *part) {
       if (speed > 1.5f) {
         speed = 1.5f;
       }
-      speed = NuSinApprox(
-          0x4000 - (i32)((g_unk00851bb8 - speed) / g_unk00851bb8 * -16384.0));
+      speed = NuCosApprox(
+          -(i32)((g_unk00851bb8 - speed) / g_unk00851bb8 * -16384.0));
       if (GAMEDEMO != 0) {
         PlaySfxAndSetVolume("PickupCoin", &p->position, speed);
         g_unk009c8f30 = 0.1f;
@@ -1188,15 +1189,6 @@ static void PowerUp_ImpactPart(PART_s *part) {
       return;
   }
   PlaySfxAndSetVolume("Gungan_BlueOrbBounce", &part->pos, vol);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_powerup_unk(f32 *v, f32 a, i32 i) {
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct Unk0048dd90Obj {

@@ -52,10 +52,6 @@ Unk593ff0 g_unk00a94004[2] = {0};
 // FUNCTION: LEGOBATMAN 0x00593480
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00593480(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 struct Unk_005934a0_s {
   u8 flag; // 0x0
   void Clear();

@@ -3,6 +3,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/streamstate_unk.h"
@@ -1859,8 +1860,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
         if (t <= 1.0f) {
           NuRndrRect2di(
               0, 0, 0x2800, 0xe00,
-              (u32)((1.0f -
-                     NuSinApprox((i32)(t * 16384.0f + 49152.0f) + 0x4000)) *
+              (u32)((1.0f - NuCosApprox((i32)(t * 16384.0f + 49152.0f))) *
                     128.0f)
                   << 24,
               (void *)g_unk00a97cf0);
@@ -2622,14 +2622,6 @@ static void Credits_InitGame2(WORLDINFO_s *world) {
   g_unk009ca720.m31 = g_unk009ca9a8;
   g_unk009ca720.m32 = g_unk0093fc6c;
   g_unk009686d4 = 5;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_credits_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha);

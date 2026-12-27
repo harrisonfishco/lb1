@@ -1038,12 +1038,6 @@ HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
   return E_FAIL;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_0053a4b0(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // SYNTHETIC: LEGOBATMAN 0x0053aac0 WavReader::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x0053ab00

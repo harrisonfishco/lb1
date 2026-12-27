@@ -1,6 +1,7 @@
 // batman/unk_0060d0d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -119,9 +120,6 @@ i32 LEVELSPLINECOUNT = 0;
 // FUNCTION: LEGOBATMAN 0x0060d0d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0060d0d0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 // FUNCTION: LEGOBATMAN 0x0060d0f0
 void Unk_SetPair_0060d0f0(i32 a, i32 b) {
   (*(i32 *)&g_unk00aca8cc) = a;

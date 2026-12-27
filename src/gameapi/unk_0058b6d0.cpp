@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "edtools/edclass_unk.h"
 #include "edtools/edref_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "rtlhelper_unk.h"
 #include <stdio.h>

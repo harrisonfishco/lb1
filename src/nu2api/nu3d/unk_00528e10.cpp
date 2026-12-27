@@ -23,10 +23,6 @@ int g_unk009d5900 = 0;
 // FUNCTION: LEGOBATMAN 0x00528e10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00528e10(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 typedef struct vufnt_s VUFNT;
 

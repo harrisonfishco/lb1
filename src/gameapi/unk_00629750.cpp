@@ -7,6 +7,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 // The rest of this TU is the Mac's SecurityDoor file (SecurityDoors_Load ..

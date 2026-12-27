@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca1e8
@@ -39,14 +40,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005f8af0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005f8a40(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // from saga-pc legoapi/surfaces.cpp
 // FUNCTION: LEGOBATMAN 0x005f8b10
@@ -854,11 +847,11 @@ i32 FUN_005f9ce0(Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5) {
     }
   }
   o->ox = NuSinApprox(ang) * a4;
-  o->oz = NuSinApprox(ang + 0x4000) * a4;
+  o->oz = NuCosApprox(ang) * a4;
   if (a3 > 0.0f) {
     dist = a4 * a5;
     v.x = NuSinApprox(a2) * dist;
-    v.z = NuSinApprox(a2 + 0x4000) * dist;
+    v.z = NuCosApprox(a2) * dist;
     NuVecRotateY(&v, &v, -ang);
     v.z = 0.0f;
     NuVecRotateY(&v, &v, ang);

@@ -1,6 +1,7 @@
 // batman/unk_0050bda0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -967,7 +968,7 @@ void FUN_0050dcd0(Unk0050dcd0Obj *obj) {
       }
       GameAudio_PlaySfxAndSetVolume(
           0x50, (nuvec_s *)&obj->x30,
-          NuSinApprox(0x4000 - (i32)((1.0f - mag) * -16384.0)));
+          NuCosApprox(-(i32)((1.0f - mag) * -16384.0)));
     }
   }
 }

@@ -651,13 +651,6 @@ void MenuReset(void) {
   Unk_0051fd10(-1);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_menu_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // Keeps Unk_006bed90 alive and static; no caller is recorded.
 const char *Unk_InlineUser_006bed90(i32 *ids) {
   const char *a = Unk_006bed90(ids[0]);

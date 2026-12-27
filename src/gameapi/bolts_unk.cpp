@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "bolt_unk.h"
+#include "emptystring_unk.h"
 #include "sfx_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -1526,7 +1527,7 @@ u16 Bolt_GetShootDirection_Default(BTObject_s *object, nuvec_s *direction,
   if (direction != NULL) {
     direction->x = NuSinApprox(object->facing_angle);
     direction->y = 0.0f;
-    direction->z = NuSinApprox(object->facing_angle + 0x4000);
+    direction->z = NuCosApprox(object->facing_angle);
   }
   return object->facing_angle;
 }

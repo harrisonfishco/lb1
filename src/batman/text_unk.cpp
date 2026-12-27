@@ -1,5 +1,6 @@
 // batman/, file unknown (between LoadPerm2 and Text_LoadStrings).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamefog_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -1316,13 +1317,6 @@ void ResetTimer(TIMER *timer, f32 reset_time) {
   timer->time_elapsed = reset_time;
   timer->time_elapsed_mod_seconds = NuFmod(reset_time, 1.0f);
   timer->update_count = 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_text_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[0] = NuSinApprox(i);
 }
 
 extern f32 FRAMETIME;

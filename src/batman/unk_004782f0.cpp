@@ -2,6 +2,7 @@
 // copies. The status screen stages are part of it.
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/sfx_unk.h"
@@ -19,10 +20,6 @@
 
 // FUNCTION: LEGOBATMAN 0x004782f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004782f0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 struct Unk_00478320 {
   f32 a;

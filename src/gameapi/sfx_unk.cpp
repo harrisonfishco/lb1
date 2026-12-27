@@ -7,6 +7,7 @@
 #include "../nu2api/numusic/numusic_types.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "basething_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
@@ -2870,10 +2871,6 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
   memset(pointer_mtls, 0, sizeof(pointer_mtls) + sizeof(p968));
   i340 = 1;
 }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_sfx_unk(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 // GLOBAL: LEGOBATMAN 0x0095da90
 DEBRIS_INFO DebrisNullEffect = {"null",

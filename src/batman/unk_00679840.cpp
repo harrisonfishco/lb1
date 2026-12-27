@@ -2,6 +2,7 @@
 // parse_worldmap_end .. parse_mapimageaspectratio, LoadSettings),
 // 0x679840..0x679c6c.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"

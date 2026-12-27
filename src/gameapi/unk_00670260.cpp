@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's GizMiniCut file (saga
 // legoapi/gizmos/trigger/gizminicut.cpp, GizMiniCut_Load ..
@@ -20,10 +21,6 @@ i32 minicut_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x00670260
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00670260(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct MINICUTPART_s {
   char name[0x20];            // 0x00

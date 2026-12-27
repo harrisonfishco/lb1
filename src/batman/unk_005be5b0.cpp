@@ -5,6 +5,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
@@ -41,14 +42,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005be680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005be5b0(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 struct APIOBJECTSYS_s;
 void APIObjectDestroyAll(APIOBJECTSYS_s *system);

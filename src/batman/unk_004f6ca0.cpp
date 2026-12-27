@@ -4,6 +4,7 @@
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/cutscene/cutscene_types.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fade_unk.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -1590,7 +1591,7 @@ void FUN_004f4720(f32 t, f32 p) {
       } else if (p > g_unk0094413c) {
         f32 r = (p - g_unk0094413c) /
                 ((g_unk00944140 + g_unk0094413c) - g_unk0094413c);
-        f32 s = 1.0f - NuSinApprox(0x4000 - (i32)(r * -16384.0));
+        f32 s = 1.0f - NuCosApprox(-(i32)(r * -16384.0));
         NuMtxRotateZ((numtx_s *)&m, (i32)(-s * 49152.0));
       }
       NuMtxRotateX((numtx_s *)&m,
@@ -1625,7 +1626,7 @@ void FUN_004f4720(f32 t, f32 p) {
       } else if (p > g_unk0094413c) {
         f32 r = (p - g_unk0094413c) /
                 ((g_unk00944140 + g_unk0094413c) - g_unk0094413c);
-        f32 q = 1.0f - NuSinApprox(0x4000 - (i32)(r * -16384.0));
+        f32 q = 1.0f - NuCosApprox(-(i32)(r * -16384.0));
         s = q + q;
         m.m[3][0] += v.x * s;
         m.m[3][1] += v.y * s;
@@ -3271,14 +3272,6 @@ i32 LightFlickerOverlay::IsVisible() const {
       (((LFO_WORLD *)WORLD)->area->flags & 0x40))
     return 1;
   return 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_004f6ca0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 // Keeps the header-static copies above alive until their real callers are

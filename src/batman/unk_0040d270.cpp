@@ -3,6 +3,7 @@
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -82,17 +83,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0040d5c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0040d270(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 extern i16 g_unk009363c0;
 extern u16 g_unk009364e4;
@@ -523,7 +513,7 @@ void FUN_0040e1e0(char *object, i32 mode) {
   (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.y =
       (f32)(*(f32 *)(object + 0x6c) * 0.5);
   (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.z =
-      (f32)(NuSinApprox(*(u16 *)(object + 0x5a) + 0x4000) * 4.0 * scale);
+      (f32)(NuCosApprox(*(u16 *)(object + 0x5a)) * 4.0 * scale);
   HitRumble((GameObject_s *)object);
   Hint_SetComplete(0x19b);
   (*(BatarangView40e1e0 **)(object + 0x1148))->state.position =
@@ -548,9 +538,8 @@ void FUN_0040e1e0(char *object, i32 mode) {
           .fallback.y = *(f32 *)(object + 0x84);
       (*(BatarangView40e1e0 **)(object + 0x1148))
           ->slots[(*(BatarangView40e1e0 **)(object + 0x1148))->count]
-          .fallback.z =
-          (f32)(NuSinApprox(*(u16 *)(object + 0x5a) + 0x4000) * 2.0 +
-                *(f32 *)(object + 0x88));
+          .fallback.z = (f32)(NuCosApprox(*(u16 *)(object + 0x5a)) * 2.0 +
+                              *(f32 *)(object + 0x88));
       BatarangView40e1e0 *b = *(BatarangView40e1e0 **)(object + 0x1148);
       b->slots[b->count].object = &b->slots[b->count].fallback;
       b = *(BatarangView40e1e0 **)(object + 0x1148);
@@ -1407,9 +1396,8 @@ void FUN_0040fc20(GameObject_s *o_) {
   } else if (st == 0x4d || st == 0x6b || st == 0x6e) {
     if (OB(u8, 0x9d9) == 0) {
       if (OB(f32, 0x98c) <= 0.15f) {
-        amp = NuSinApprox(
-            (i32)(OB(f32, 0x98c) * 6.666666507720947 * 16384.0 + 49152.0) +
-            0x4000);
+        amp = NuCosApprox(
+            (i32)(OB(f32, 0x98c) * 6.666666507720947 * 16384.0 + 49152.0));
       }
       if (st != 0x6e ||
           (*(u32 *)(*(char **)(OB(char *, 0x54) + 0x24) + 0x13c) & 0x80000)) {

@@ -8,7 +8,7 @@
 #include "../numath/nuvec.h"
 #include "nu3d_types.h"
 
-#include "../numath/nuinline_unk.h"
+#include "../numath/nuinline_fn_unk.h"
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4.h"
 #include "nucamera.h"

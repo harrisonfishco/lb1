@@ -194,12 +194,6 @@ extern "C" void NuScratchRelease(void) {
   ps2_scratch_free = *(u8 **)((u32)ps2_scratch_free - sizeof(ps2_scratch_free));
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nuscratch_android_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // TCS layout, from saga-pc gameapi/edtools/edui.h
 
 i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);

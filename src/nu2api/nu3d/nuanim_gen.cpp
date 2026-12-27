@@ -3654,7 +3654,7 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
   return result;
 }
 
-#include "../numath/nuinline_unk.h"
+#include "../numath/nuinline_fn_unk.h"
 
 // The original calls this header static at every site in this TU.
 static __declspec(noinline) void NuPrim2DAddCLR(u32 c);

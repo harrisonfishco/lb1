@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamepads_unk.h"
@@ -77,15 +78,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00418ea0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00418d80(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 struct Unk00419830Player {
   u8 pad0[0x80];
@@ -190,8 +182,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
       } else {
         k = 1.0 -
             (1.0 -
-             (NuSinApprox(0x4000 - (i32)(((k - 0.5) + (k - 0.5)) * -32768.0)) +
-              1.0) *
+             (NuCosApprox(-(i32)(((k - 0.5) + (k - 0.5)) * -32768.0)) + 1.0) *
                  0.5);
       }
       out->x += k * U418_RAW(f32, obj, 0x68);

@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "customiser_settings_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamepads_unk.h"
@@ -116,17 +117,6 @@ static void NuMtxSetDiagInline(f32 *m, f32 *v) {
   m[5] = v[1];
   m[10] = v[2];
   m[15] = v[3];
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00671b30(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
 }
 
 // Keeps the vector add/sub copies above alive.
@@ -1460,7 +1450,7 @@ void Cls00673be0::Fn(i32 a) {
   for (i32 j = 0; j < n; j++) {
     i32 ang1 = (i32)(base * 182.04444885253906) - j * 0x10000 / n;
     pos.x = NuSinApprox(ang1) * 0.225f;
-    pos.z = NuSinApprox(ang1 + 0x4000) * 0.225f;
+    pos.z = NuCosApprox(ang1) * 0.225f;
     pos.x = p0.x + pos.x;
     pos.y = p0.y + 0.2f;
     pos.z = p0.z + pos.z;

@@ -6,6 +6,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "emptystring_unk.h"
 
 struct IndexEntryView {
   char *name;
@@ -40,10 +41,6 @@ i32 g_unk00ad1fe8 = 0;
 
 // FUNCTION: LEGOBATMAN 0x0065e670
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0065e670(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x0065e690
@@ -174,7 +171,7 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
       }
 
       if (version >= 2) {
-        char special_name[256] = "";
+        char special_name[256] = {0};
         i32 n = EdFileReadShort();
         for (i32 k = 0; k < n; k++) {
           special_name[k] = EdFileReadChar();

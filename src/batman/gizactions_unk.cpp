@@ -3,6 +3,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
@@ -1127,14 +1128,6 @@ void GizForceSFX_Configure(WORLDINFO_s *world, char *config) {
   }
   NuFParPopCom(parser);
   NuFParDestroy(parser);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gizactions_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 // The gizmo callbacks (Mac GizForces_* / GizmoForce_*), named by their
@@ -2356,7 +2349,7 @@ GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance,
       } else {
         angle = type->far_angle;
       }
-      if (!(dot > NuSinApprox(angle + 0x4000))) {
+      if (!(dot > NuCosApprox(angle))) {
         continue;
       }
       if (distance < nearest_distance) {
@@ -3044,7 +3037,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
   object->gizforce_target = NULL;
   object->gizforce_target_object = NULL;
   facing.x = NuSinApprox(object->facing_angle);
-  facing.z = NuSinApprox(object->facing_angle + 0x4000);
+  facing.z = NuCosApprox(object->facing_angle);
   for (i = 0; i < system->count_visible; ++i) {
     GIZFORCE_s *force = system->p4[i];
     GIZFORCE_s *last;

@@ -1410,10 +1410,6 @@ extern "C" void NuSoundStopStereo(int id) {
   (id == g_nuSoundUnk009e6de0 ? g_nuSoundObjs[0] : g_nuSoundObjs[1])->Stop();
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nusound(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // FUNCTION: LEGOBATMAN 0x00535c70
 void NuSoundSetScaledValue(f32 v) { g_unk0094ead8 = (i32)(v * 1000.0); }
 

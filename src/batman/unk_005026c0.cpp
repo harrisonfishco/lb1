@@ -1,6 +1,7 @@
 // batman/unk_005026c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -28,10 +29,6 @@ void Unk_InlineUser_00502690(NUMTX *m, const u16 *x, const u16 *y) {
   FUN_00502690(m, *x, *y);
   FUN_00502690(m + 1, *x, *y);
 }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005026c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

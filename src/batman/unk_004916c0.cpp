@@ -1,6 +1,7 @@
 // batman/unk_004916c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -21,10 +22,6 @@ i32 giztorpmachine_gizmotype_id = 0;
 
 // FUNCTION: LEGOBATMAN 0x004916c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004916c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct GIZTORPMACHINE_s {
   char name[0x10];     // 0x00

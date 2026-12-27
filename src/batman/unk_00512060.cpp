@@ -2,6 +2,7 @@
 // (Mac: InitializePerm, Render, Update) and LoadScreenDisplay's,
 // 0x512060..0x512620; the Mac keeps both classes in one file too.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -171,7 +172,7 @@ void LightFlickerOverlay::Update(f32 dt) {
       __declspec(align(16)) Unk512150Vec pos = g_945a70;
       GetUnk716ae0((nuvec_s *)&pos);
       i32 r = NuRandInt();
-      f32 cosine = NuSinApprox(r + 0x4000);
+      f32 cosine = NuCosApprox(r);
       f32 sine = NuSinApprox(r);
       Unk512150Vec d;
       NuVec4Set(&d.x, sine, 0.0f, cosine, 1.0f);
@@ -223,14 +224,4 @@ void LoadScreenDisplay::Render() {
   RenderBackground(0, 0, 0, 0);
   f22c += 0.05f;
   m_bForceAllVisible = 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00512060(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
 }

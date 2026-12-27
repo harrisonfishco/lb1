@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "emptystring_unk.h"
 
 struct TECHNOTYPE;
 extern TECHNOTYPE *g_unk0095fa04;

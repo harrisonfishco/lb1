@@ -1,6 +1,7 @@
 // batman/, file unknown: InteractiveDisplayManager (Mac: the tail of
 // InteractiveDisplay.cpp), 0x6000c0..0x6009c0.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -365,12 +366,6 @@ void InteractiveDisplayManager::InitializePerm(variptr_u *buf, variptr_u *end) {
 IDISPLAY *
 InteractiveDisplayManager::IsDisplayOfClassRegistered(char const *name) {
   return GetDisplayOfClass(name, 0);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_006000c0(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 // Keeps the header-static copies above alive.

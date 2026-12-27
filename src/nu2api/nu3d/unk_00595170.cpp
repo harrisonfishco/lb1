@@ -106,9 +106,3 @@ i32 NuFmvStream::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
   }
   return state;
 }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00595170(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}

@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "emptystring_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x006573a0
 static f32 NuFabs(f32 f);

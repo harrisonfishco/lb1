@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
@@ -38,13 +39,6 @@ i32 LEGOHINT_FREEPLAYTOGGLE = -1;
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005d4610
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005d4570(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 i32 Text_ExpandButtonString(char *input, char *output);
 

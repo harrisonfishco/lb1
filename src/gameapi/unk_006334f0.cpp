@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
@@ -113,15 +114,6 @@ static void NuMtxSetRotationYInline(f32 *m, i32 a);
 static void NuMtxRotateYInline(f32 *m, i32 a);
 // FUNCTION: LEGOBATMAN 0x006337e0
 static void NuMtxRotateZInline(f32 *m, i32 a);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006334f0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
 
 typedef struct GIZMOPICKUPPROGRESS_s {
   u32 collected[16]; // 0x00

@@ -6,6 +6,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's TightRope file (TightRopes_Load ..
 // TightRopes_RegisterGizmo 0x64ac10); callbacks named by their
@@ -47,15 +48,6 @@ static f32 NuCosApprox(i32 angle);
 static void NuVecZeroInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x00649860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00649780(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 typedef struct TIGHTROPE_s {
   nuvec_s position; // 0x00
@@ -836,7 +828,7 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
           GamePad_InputAngle((GameObject_s *)o, *(GAMEPAD_s **)(o + 0x112c)),
           (*(TIGHTROPE **)(o + 0x9bc))->angle);
     }
-    f32 sine = NuSinApprox(g_unk00966a80 * 0x10000 / 0x168 + 0x4000);
+    f32 sine = NuCosApprox(g_unk00966a80 * 0x10000 / 0x168);
     f32 speed;
     i32 moving = 0;
     if (input > sine && g_unk00961a84 != -1) {
@@ -1177,7 +1169,7 @@ void FUN_0064b630(char *o, i32 jump) {
                   GamePad_InputAngle((GameObject_s *)o,
                                      *(GAMEPAD_s **)(o + 0x112c)),
                   (*(TIGHTROPE **)(o + 0x9bc))->angle)) >
-                  NuSinApprox((i32)(g_unk00966a80 << 16) / 360 + 0x4000)) {
+                  NuCosApprox((i32)(g_unk00966a80 << 16) / 360)) {
             FUN_0064aed0(o, 0);
           } else {
             f32 t = *(f32 *)(o + 0x98c) - FRAMETIME;

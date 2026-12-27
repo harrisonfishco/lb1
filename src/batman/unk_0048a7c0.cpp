@@ -1,6 +1,7 @@
 // batman/unk_0048a7c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -11,10 +12,6 @@
 
 // FUNCTION: LEGOBATMAN 0x0048a7c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0048a7c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 

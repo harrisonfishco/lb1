@@ -5,6 +5,7 @@
 #include "../gameapi/addpart_unk.h"
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
@@ -3057,9 +3058,8 @@ void Jump_ContextSway(JObj *o, numtx_s *m) {
     if (!(timer < turn_duration))
       return;
     if (pitch_duration > timer) {
-      f32 s = NuSinApprox(
-          (i32)((1.0f - timer * (1.0f / pitch_duration)) * 16384.0 + 32768.0) +
-          0x4000);
+      f32 s = NuCosApprox(
+          (i32)((1.0f - timer * (1.0f / pitch_duration)) * 16384.0 + 32768.0));
       NuMtxPreRotateX(m, (i16)(i32)((s + 1.0) * -3640.0));
     }
     f32 s = NuSinApprox(
@@ -3170,9 +3170,8 @@ void FUN_004bdc20(JObj *object, i32 mode, JPad *pad) {
     if (object->context_timer >= half) {
       f32 phase = object->context_timer - half;
       object->lean_angle_1306 =
-          (i32)(NuSinApprox((i32)((1.0f - (1.0f / quarter) * phase) * 16384.0 +
-                                  49152.0) +
-                            0x4000) *
+          (i32)(NuCosApprox((i32)((1.0f - (1.0f / quarter) * phase) * 16384.0 +
+                                  49152.0)) *
                     20024.0 +
                 16384.0);
     }
@@ -4210,7 +4209,7 @@ static void FUN_004bfa00(GameObject_s *go) {
     nuvec_s direction;
     time = *(f32 *)(*(char **)(*(char **)(target + 0x54) + 0x24) + 0xac);
     direction.x = NuSinApprox(angle);
-    direction.z = NuSinApprox(angle + 0x4000);
+    direction.z = NuCosApprox(angle);
     *(f32 *)(target + 0x68) = direction.x * time + *(f32 *)(target + 0x68);
     *(f32 *)(target + 0x70) = time * direction.z + *(f32 *)(target + 0x70);
   }
@@ -6234,7 +6233,7 @@ void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
   angle = NuAtan2D(cur.x - p[0], cur.z - p[2]);
   out[0] = spd * NuSinApprox(angle);
   out[1] = vertical_speed;
-  out[2] = spd * NuSinApprox(angle + 0x4000);
+  out[2] = spd * NuCosApprox(angle);
 }
 
 // FUNCTION: LEGOBATMAN 0x004c3830
@@ -9018,8 +9017,7 @@ static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
           object->external_force_y =
               (object->f188 - object->f17c) * 0.0 + object->f17c;
           object->external_force_z =
-              NuSinApprox(object->facing_angle + 0x4000) * 0.5 +
-              object->position.z;
+              NuCosApprox(object->facing_angle) * 0.5 + object->position.z;
           difference =
               RotDiff(GamePad_InputAngle((GameObject_s *)object,
                                          (GAMEPAD_s *)object->pad),
@@ -9067,7 +9065,7 @@ static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
               speed = (qrand() * (f64)(1.0f / 65535.0f) * 0.4f + 0.8f) *
                       CombatReactionHorizontalScale;
               target->external_force_x = NuSinApprox(angle) * speed;
-              target->external_force_z = NuSinApprox(angle + 0x4000) * speed;
+              target->external_force_z = NuCosApprox(angle) * speed;
               target->v9e4.b9 = 0;
               target->velocity_y =
                   (qrand() * (f64)(1.0f / 65535.0f) * 0.4f + 0.8f) *
@@ -9107,7 +9105,7 @@ static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
                                  target->collision_position.z -
                                      object->collision_position.z);
                 target->velocity_x = NuSinApprox(angle) * 3.0;
-                target->velocity_z = NuSinApprox(angle + 0x4000) * 3.0;
+                target->velocity_z = NuCosApprox(angle) * 3.0;
               }
               {
                 MoveObj *cleanup_target = object->force_target;
@@ -9631,8 +9629,7 @@ i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
             object->collision_position.x - source->collision_position.x,
             object->collision_position.z - source->collision_position.z);
         object->target_velocity_x = -NuSinApprox(angle) * ForcePush_Speed;
-        object->target_velocity_z =
-            -NuSinApprox(angle + 0x4000) * ForcePush_Speed;
+        object->target_velocity_z = -NuCosApprox(angle) * ForcePush_Speed;
         return 0;
       }
       if (Unk009cb0e0 != 0 && (object->flags_1fc & 0x80) == 0 &&
@@ -9667,8 +9664,7 @@ i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
               nearest->collision_position.x - object->collision_position.x,
               nearest->collision_position.z - object->collision_position.z);
           object->target_velocity_x = NuSinApprox(angle) * ForcePush_Speed;
-          object->target_velocity_z =
-              NuSinApprox(angle + 0x4000) * ForcePush_Speed;
+          object->target_velocity_z = NuCosApprox(angle) * ForcePush_Speed;
           return 0;
         }
       }
@@ -9676,7 +9672,7 @@ i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
           NuAtan2D(object->collision_position.x - source->collision_position.x,
                    object->collision_position.z - source->collision_position.z);
       object->target_velocity_x = NuSinApprox(angle) * ForcePush_Speed;
-      object->target_velocity_z = NuSinApprox(angle + 0x4000) * ForcePush_Speed;
+      object->target_velocity_z = NuCosApprox(angle) * ForcePush_Speed;
 
     } else {
       object->target_velocity_x = object->target_velocity_z = 0.0f;
@@ -10314,7 +10310,7 @@ u16 FUN_004cb3a0(MoveObj *object, nuvec_s *direction, MoveBolt *bolt) {
   if (direction != NULL) {
     direction->x = NuSinApprox((u16)angle);
     direction->y = 0.0f;
-    direction->z = NuSinApprox((u16)angle + 0x4000);
+    direction->z = NuCosApprox((u16)angle);
   }
   return angle;
 }
@@ -11679,9 +11675,8 @@ void TractorBeamCode(GameObject_s *object) {
           ((Unk4cd9a0World *)WORLD)->sys->ent->f528, &object->position, 90,
           FRAMETIME, z, y, 0);
       seek_rate =
-          (1.0 + NuSinApprox((i32)((1.0 - distance / range_squared) * 16384.0 +
-                                   32768.0) +
-                             0x4000)) *
+          (1.0 + NuCosApprox((i32)((1.0 - distance / range_squared) * 16384.0 +
+                                   32768.0))) *
           25.0;
       NuVecNeg(&direction, &direction);
       NuVecAdd(&direction, &direction, &object->velocity);
@@ -15342,7 +15337,7 @@ void FUN_004d6360(void) {
       u16 angle = (u16)qrand();
       position.x = OF(f32, 0x5c) + value * NuSinApprox(angle);
       position.y = (OF(f32, 0x60) + OF(f32, 0x1524) * OF(f32, 0xa8)) + 0.05f;
-      position.z = OF(f32, 0x64) + value * NuSinApprox(angle + 0x4000);
+      position.z = OF(f32, 0x64) + value * NuCosApprox(angle);
       FUN_0048b7b0((char *)WORLD, &position);
     }
     if ((OF(u8, 0x1fc) & 0x80) != 0) {
@@ -15372,8 +15367,8 @@ void FUN_004d6360(void) {
         points[0].x =
             OF(f32, 0x5c) - NuSinApprox(OF(u16, 0x246)) * OF(f32, 0x1dc);
         points[0].y = OF(f32, 0x220);
-        points[0].z = OF(f32, 0x64) -
-                      NuSinApprox(OF(u16, 0x246) + 0x4000) * OF(f32, 0x1dc);
+        points[0].z =
+            OF(f32, 0x64) - NuCosApprox(OF(u16, 0x246)) * OF(f32, 0x1dc);
         count = 1;
       }
       rate = (f32)(OF(i8, 0x24c) != -1 ? 100 : 50);

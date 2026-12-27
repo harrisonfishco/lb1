@@ -155,13 +155,6 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00696220
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00696180(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // Takes lo in eax and hi in edx.
 // FUNCTION: LEGOBATMAN 0x00696240
 static i32 Unk_00696240(i32 value, i32 lo, i32 hi) {

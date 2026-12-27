@@ -5,7 +5,7 @@
 #include "../nucore/common.h"
 #include "../nucore/nustring.h"
 #include "../nufile/nufpar.h"
-#include "../numath/nuinline_unk.h"
+#include "../numath/nuinline_fn_unk.h"
 #include "../numath/numath_types.h"
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
@@ -214,15 +214,6 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0067e370
 static f32 NuCosApprox(i32 angle);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0067e270(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-}
-
 // TCS layout, from saga-pc nu2api/nu3d/nuspline.h
 typedef struct nugspline_s { // size 0xc
   i16 length;                // 0x0
@@ -371,8 +362,7 @@ void Unk_0067e260(void);
 // FUNCTION: LEGOBATMAN 0x0067e5f0
 f32 FUN_0067e5f0(NUVEC *a, NUVEC *b, NUVEC *c) {
   u16 ang = (u16)-NuAtan2D(c->x - b->x, c->z - b->z);
-  f32 r = (a->x - b->x) * NuSinApprox(ang + 0x4000) +
-          (a->z - b->z) * NuSinApprox(ang);
+  f32 r = (a->x - b->x) * NuCosApprox(ang) + (a->z - b->z) * NuSinApprox(ang);
   return NuFabs(r);
 }
 

@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "addpart_unk.h"
+#include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gizmo_unk.h"
@@ -2806,7 +2807,7 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
           diff.y = 0.0f;
         if (angle != 0) {
           NuVecNorm(&diff, &diff);
-          if (NuVecDot(&diff, &dirv) < NuSinApprox(angle + 0x4000))
+          if (NuVecDot(&diff, &dirv) < NuCosApprox(angle))
             continue;
         }
         best = d;
@@ -3684,14 +3685,6 @@ i32 CannotKill(Obj005dfb50 *obj) {
   if ((obj->p54->p24->f144 & 0x800000) && obj->b24c == 0xff)
     return 1;
   return 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gizmoblowups_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct Obj005dfba0C {

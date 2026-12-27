@@ -8,6 +8,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
@@ -388,15 +389,6 @@ void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 buzz, i32 priority) {
       }
     }
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gamestatus_lsw_unk(f32 *v, f32 a, i32 i) {
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 // Status stage and packet, at the offsets this file's functions use.

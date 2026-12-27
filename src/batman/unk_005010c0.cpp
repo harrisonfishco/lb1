@@ -1,6 +1,7 @@
 // batman/unk_005010c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -76,9 +77,6 @@ Unk005014a0Obj *g_aabGhosts[7] = {0};
 // GLOBAL: LEGOBATMAN 0x009ce780
 u8 g_unk009ce780 = 0;
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005010c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 extern f32 g_unk0095fd30;

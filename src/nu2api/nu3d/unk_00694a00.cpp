@@ -470,12 +470,6 @@ void ShaderBuilderGen::buildHeader(nushadermtldesc_s const *desc,
   buildHeader(&filter, interp);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00694a00(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 void NuShaderObjectInit(char *shader);
 
 struct NuShaderObject { // size 0x5b0

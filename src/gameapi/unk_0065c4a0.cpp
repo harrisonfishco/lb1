@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "anim_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
 
@@ -35,10 +36,6 @@ i16 (*g_unk00ad1dc4)(void *) = 0;
 
 // FUNCTION: LEGOBATMAN 0x0065c4a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0065c4a0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 extern i32 g_unk00960574;
 

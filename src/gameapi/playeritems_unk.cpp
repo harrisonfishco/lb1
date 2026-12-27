@@ -19,6 +19,7 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "anim_unk.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
@@ -2587,7 +2588,7 @@ i32 FUN_005f1ff0(char *o) {
       }
       i32 ang = *(u16 *)(o + 0x5a);
       vel->x = NuSinApprox(ang) * s;
-      *(f32 *)(o + 0x1448) = NuSinApprox(ang + 0x4000) * s;
+      *(f32 *)(o + 0x1448) = NuCosApprox(ang) * s;
     }
   }
   return 0;
@@ -3336,12 +3337,12 @@ void FUN_005f3160(GameObject_s *obj, PLAYERITEM_s *item) {
   }
   i32 ang = o->ang;
   u.x = NuSinApprox(ang) * 2.0 + o->f68;
-  u.z = NuSinApprox(ang + 0x4000) * 2.0 + o->f70;
+  u.z = NuCosApprox(ang) * 2.0 + o->f70;
   u.y = 2.0f;
   if (hit != 0) {
     i32 a = NuAtan2D(o->pos.x - m.t.x, o->pos.z - m.t.z);
     u.x = NuSinApprox(a) * 2.0;
-    u.z = NuSinApprox(a + 0x4000) * 2.0;
+    u.z = NuCosApprox(a) * 2.0;
     m.t.x = o->pos.x;
     m.t.z = o->pos.z;
   }
@@ -3582,13 +3583,13 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop,
   } else {
     i32 ang = o->ang;
     u.x = NuSinApprox(ang) * 0.5 + o->f68;
-    u.z = NuSinApprox(ang + 0x4000) * 0.5 + o->f70;
+    u.z = NuCosApprox(ang) * 0.5 + o->f70;
     u.y = 0.5f;
   }
   if (hit != 0) {
     i32 a = NuAtan2D(o->pos.x - m.t.x, o->pos.z - m.t.z);
     u.x = NuSinApprox(a) * 0.5;
-    u.z = NuSinApprox(a + 0x4000) * 0.5;
+    u.z = NuCosApprox(a) * 0.5;
     m.t.x = o->pos.x;
     m.t.z = o->pos.z;
   }
@@ -3616,8 +3617,7 @@ void PlayerItems_DropItems(GameObject_s *obj, unsigned __int64 need,
             nuvec_s v;
             u16 ang = qrand();
             v.x = NuSinApprox(ang) * g_unk0096216c + *(f32 *)((u8 *)obj + 0x68);
-            v.z = NuSinApprox(ang + 0x4000) * g_unk0096216c +
-                  *(f32 *)((u8 *)obj + 0x70);
+            v.z = NuCosApprox(ang) * g_unk0096216c + *(f32 *)((u8 *)obj + 0x70);
             v.y = g_unk0096216c;
             PlayerItems_DropItem(obj, node, drop, &v);
           } else {
@@ -7579,7 +7579,7 @@ i32 StepBackFromTarget(Unk0063a360Obj *object) {
   }
   speed = (-speed - speed) * blend + speed;
   object->velocity_x = NuSinApprox(object->facing) * speed;
-  object->velocity_z = speed * NuSinApprox(object->facing + 0x4000);
+  object->velocity_z = speed * NuCosApprox(object->facing);
   return 1;
 }
 
@@ -7874,7 +7874,7 @@ nuvec_s *FUN_0063a750(Unk63a750Obj *attacker, Unk63a750Obj *target, f32 unused,
             angle += 0x8000;
           }
           target->velocity_x += NuSinApprox(angle) * impulse;
-          target->velocity_z += NuSinApprox(angle + 0x4000) * impulse;
+          target->velocity_z += NuCosApprox(angle) * impulse;
         }
         if ((attacker->flags & 0x80) && target->player_index == -1 &&
             !(target->f1534 > 0.0f) && !(target->f1410 & 0x4000000) &&

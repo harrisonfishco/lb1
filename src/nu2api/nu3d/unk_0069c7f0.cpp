@@ -2,6 +2,7 @@
 // HLSLShaderBuilder::*), buildHeader overloads.
 
 #include "../../batman/pcsettings_unk.h"
+#include "../../gameapi/emptystring_unk.h"
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "../nucore/numem.h"
@@ -950,10 +951,4 @@ void HLSLShaderBuilder::buildHeader(ShaderMtlDescFilter const *filter,
   interp.addSymbol("BUILD_PIXEL_SHADER", 0, false);
   interp.addSymbol("HLSL_LANGUAGE", 0, false);
   interp.addSymbol("COLOR_FACTOR", "2.0", true);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_0069c7f0(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }

@@ -41,10 +41,6 @@ i32 edfile_readwrongendianess = 0;
 // FUNCTION: LEGOBATMAN 0x0059cb30
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0059cb30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 typedef i32 NUFILE;
 
 i32 NuFileRead(NUFILE file, void *dst, i32 size);

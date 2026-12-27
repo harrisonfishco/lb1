@@ -292,48 +292,14 @@ static f32 NuSinApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // pcbatman.cpp: first object linked; 0x00401000..0x00408900 by link order.
 
-// FUNCTION: LEGOBATMAN 0x00404420
-Unk00404420::Unk00404420(float a, float b, float c, float d) {
-  f0 = a;
-  f4 = b;
-  f8 = c;
-  fc = d;
-}
-
-// FUNCTION: LEGOBATMAN 0x00404450
-Unk00404450::Unk00404450(float a, float b, float c, float d, float e, float f,
-                         float g, float h, float i, float j, float k, float l,
-                         float m, float n, float o, float p) {
-  f0 = a;
-  f4 = b;
-  f8 = c;
-  fc = d;
-  f10 = e;
-  f14 = f;
-  f18 = g;
-  f1c = h;
-  f20 = i;
-  f24 = j;
-  f28 = k;
-  f2c = l;
-  f30 = m;
-  f34 = n;
-  f38 = o;
-  f3c = p;
-}
+// SYNTHETIC: LEGOBATMAN 0x00404420 Unk00404420::Unk00404420
+// SYNTHETIC: LEGOBATMAN 0x00404450 Unk00404450::Unk00404450
 // FUNCTION: LEGOBATMAN 0x004044f0
 static void NuPrim2DAddCLR(u32 c);
 // FUNCTION: LEGOBATMAN 0x00404580
 static void NuPrimPushCoordSystemInline(i32 cs);
 // FUNCTION: LEGOBATMAN 0x004045a0
 static void NuPrimPopCoordSystemInline(void);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_pcbatman(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp

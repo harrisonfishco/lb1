@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Spinner file (GizSpinner_Load 0x5b30f0 ..
 // Spinner_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
@@ -923,14 +924,14 @@ i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
     if (out2 != NULL) {
       out2[i * 3] = NuSinApprox((u16)ang2);
       out2[i * 3 + 1] = 0.0f;
-      out2[i * 3 + 2] = NuSinApprox((u16)ang2 + 0x4000);
+      out2[i * 3 + 2] = NuCosApprox((u16)ang2);
     }
     if (out != NULL) {
       out[i * 3] =
           NuSinApprox((u16)ang) * *(f32 *)(obj + 0x94) + *(f32 *)(obj + 0x5c);
       out[i * 3 + 1] = h;
-      out[i * 3 + 2] = NuSinApprox((u16)ang + 0x4000) * *(f32 *)(obj + 0x94) +
-                       *(f32 *)(obj + 0x64);
+      out[i * 3 + 2] =
+          NuCosApprox((u16)ang) * *(f32 *)(obj + 0x94) + *(f32 *)(obj + 0x64);
     }
     ang2 += step;
   }

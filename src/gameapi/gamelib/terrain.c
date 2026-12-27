@@ -14,7 +14,7 @@
 
 #include "../../nu2api/nu3d/nucamera.h"
 #include "../../nu2api/nucore/common.h"
-#include "../../nu2api/numath/nuinline_unk.h"
+#include "../../nu2api/numath/nuinline_fn_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../../nu2api/numath/nuvec.h"

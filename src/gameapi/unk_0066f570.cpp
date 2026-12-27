@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's edGizShadow file (saga
 // legoapi/gizmos/fx/edgizshadowmachine.cpp, edGizShadow_GetMaxGizmos ..
@@ -23,10 +24,6 @@ i32 edGizShadow_gizmotype_id = 0;
 
 // FUNCTION: LEGOBATMAN 0x0066f570
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0066f570(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct EDGIZSHADOW_s {
   nuvec_s direction; // 0x00

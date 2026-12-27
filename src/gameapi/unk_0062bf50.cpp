@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
@@ -1346,13 +1347,6 @@ MISSIONDATA *Mission_Active(MISSIONSYS *ms) {
     return ms->mission;
   }
   return 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_0062bf50(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 // from saga legoapi/world/missions.cpp

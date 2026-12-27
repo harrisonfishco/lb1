@@ -1,6 +1,7 @@
 // batman/, file unknown: CreatureCrate_Stop and its TU's NuSinApprox copy.
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/sfx_unk.h"

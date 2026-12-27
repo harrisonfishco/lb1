@@ -7,6 +7,7 @@
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../basething_unk.h"
+#include "../emptystring_unk.h"
 #include "baseeditor_unk.h"
 #include "edclass_unk.h"
 #include "edtools_types.h"

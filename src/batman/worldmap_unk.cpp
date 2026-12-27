@@ -1,5 +1,6 @@
 // batman/worldmap_unk.cpp: WorldMap (Mac WorldMap::*); file name unproven.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"

@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
@@ -1262,16 +1263,6 @@ void Unk_00616270(void) {}
 static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x00616360
 static f32 NuCosApprox(i32 angle);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_doors_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
-  v[3] = NuFdiv(a, v[4]);
-  v[1] = NuCosApprox(i);
-}
 
 #define MINICAM_COMMAND_SPLINE 17
 

@@ -378,12 +378,6 @@ void CNuConsole::Initialize() {
   }
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_cnuconsole_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 inline PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
 
 // FUNCTION: LEGOBATMAN 0x0052fdc0

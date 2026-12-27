@@ -1,6 +1,7 @@
 // batman/, file unknown: DynamicMaterialManager (Mac: StringToHash,
 // IsDynamicMaterial, GetMaterial_Internal), 0x67a7f0..0x67aa00.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -99,9 +100,3 @@ numtl_s *DynamicMaterialManager::GetMaterial(char const *a, char const *b,
 
 // FUNCTION: LEGOBATMAN 0x0067aa00
 void NuSevereWarning(const char *fmt, ...) {}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_0067a810(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}

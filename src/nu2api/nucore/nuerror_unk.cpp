@@ -199,9 +199,3 @@ NuDebugTTYFunctionPtr NuDebugMsgPrologTTY(char *file, i32 line) {
   nuline = line;
   return NuDebugMsgFunctionTTY;
 }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nuerror_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}

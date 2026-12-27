@@ -1,3 +1,4 @@
+#include "emptystring_unk.h"
 #include <string.h>
 // gameapi/gizflow_unk.cpp: gizmo flow box script parsers (saga
 // legoapi/gizmo/base/gizflow.cpp); file name unproven.
@@ -1254,12 +1255,6 @@ void xAction(NUFPAR *parser) {
       }
     }
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gizflow_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 void ProcessFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 frame);

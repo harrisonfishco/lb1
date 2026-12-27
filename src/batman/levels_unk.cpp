@@ -5,6 +5,7 @@ struct AIPATH_s;
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
@@ -646,7 +647,7 @@ void FUN_00503d50(void) {
           dist = NuVecDist((nuvec_s *)((char *)g_unk009ca23c[i] + 0x58),
                            (nuvec_s *)(*pp + 0x80), &d);
           dir.x = NuSinApprox(*(u16 *)(*pp + 0x5a));
-          dir.z = NuSinApprox(*(u16 *)(*pp + 0x5a) + 0x4000);
+          dir.z = NuCosApprox(*(u16 *)(*pp + 0x5a));
           dir.y = 0.0f;
           if (dist < *(f32 *)((char *)g_unk009ca23c[i] + 0xb4) + 0.1f &&
               NuVecDot(&dir, &d) > 0.0f) {
@@ -1909,7 +1910,7 @@ void BotanicVillain_B_Update(WORLDINFO_s *world) {
         dist = NuVecDist((nuvec_s *)((char *)blowup + 0x58),
                          (nuvec_s *)(p + 0x80), &d);
         dir.x = NuSinApprox(*(u16 *)(*pp + 0x5a));
-        dir.z = NuSinApprox(*(u16 *)(*pp + 0x5a) + 0x4000);
+        dir.z = NuCosApprox(*(u16 *)(*pp + 0x5a));
         dir.y = 0.0f;
         if (dist < *(f32 *)((char *)blowup + 0xb4) &&
             NuVecDot(&dir, &d) > 0.0f) {
@@ -1937,7 +1938,7 @@ void BotanicVillain_B_Update(WORLDINFO_s *world) {
           dist = NuVecDist((nuvec_s *)((char *)*bp + 0x58),
                            (nuvec_s *)(p + 0x80), &d);
           dir.x = NuSinApprox(*(u16 *)(*pp + 0x5a));
-          dir.z = NuSinApprox(*(u16 *)(*pp + 0x5a) + 0x4000);
+          dir.z = NuCosApprox(*(u16 *)(*pp + 0x5a));
           dir.y = 0.0f;
           if (dist - *(f32 *)(*pp + 0x1530) < *(f32 *)((char *)*bp + 0xb4) &&
               NuVecDot(&dir, &d) > 0.0f) {
@@ -3955,11 +3956,11 @@ struct __declspec(align(16)) VuMtx {
 
 // FUNCTION: LEGOBATMAN 0x00512830
 static void FUN_00512830(f32 *m, i32 *rot) {
-  f32 c0 = NuSinApprox(rot[0] + 0x4000);
+  f32 c0 = NuCosApprox(rot[0]);
   f32 s0 = NuSinApprox(rot[0]);
-  f32 c1 = NuSinApprox(rot[1] + 0x4000);
+  f32 c1 = NuCosApprox(rot[1]);
   f32 s1 = NuSinApprox(rot[1]);
-  f32 c2 = NuSinApprox(rot[2] + 0x4000);
+  f32 c2 = NuCosApprox(rot[2]);
   f32 s2 = NuSinApprox(rot[2]);
   m[0] = c1 * c2;
   m[1] = c1 * s2;

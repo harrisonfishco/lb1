@@ -5,6 +5,7 @@
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/unk_0060f560.h"
 #include "../gameapi/zipup_unk.h"
@@ -3065,14 +3066,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00439680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004395a0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // from saga-pc legogame/game_deb.cpp (exact there, same size)
 extern u16 temp_xrot;

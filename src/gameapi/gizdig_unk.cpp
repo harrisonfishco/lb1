@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "gameanim_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
@@ -223,15 +224,6 @@ void GizDigSFX_Configure(WORLDINFO_s *world, char *config) {
   }
   NuFParPopCom(parser);
   NuFParDestroy(parser);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gizdig_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 typedef struct GIZDIGPROGRESS_s {
@@ -1662,7 +1654,7 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
   object->target = NULL;
   object->target_object = NULL;
   facing.x = NuSinApprox(object->angle);
-  facing.z = NuSinApprox(object->angle + 0x4000);
+  facing.z = NuCosApprox(object->angle);
 
   for (i = 0; i < system->visible_count; ++i) {
     GIZDIG_s *dig = system->visible[i];

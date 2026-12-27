@@ -1,6 +1,7 @@
 // batman/, file unknown: Status_LoadVec and this TU's header statics. The
 // status screen stages from 0x0047e790 are in unk_004782f0.cpp.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 

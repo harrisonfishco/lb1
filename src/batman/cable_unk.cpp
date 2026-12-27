@@ -1,6 +1,7 @@
 // batman/, file unknown: tow cable (0x00416460).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -704,14 +705,6 @@ void UpdateCables(void) {
       }
     }
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_cable_unk(f32 *v, f32 a, i32 i) {
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct CableDrawVtx {

@@ -5,7 +5,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
-#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
@@ -687,7 +687,7 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
   if (a->bit1 && !b->bit1) {
     u = NuSinApprox(angle) * 4.0;
     b->f68 = u;
-    v = NuSinApprox(angle + 0x4000) * 4.0;
+    v = NuCosApprox(angle) * 4.0;
     b->f70 = v;
     b->f200 = u;
     b->f208 = v;
@@ -696,7 +696,7 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
   } else if (!a->bit1 && b->bit1) {
     u = NuSinApprox(angle) * 4.0;
     a->f68 = u;
-    v = NuSinApprox(angle + 0x4000) * 4.0;
+    v = NuCosApprox(angle) * 4.0;
     a->f70 = v;
     a->f200 = u;
     a->f208 = v;
@@ -705,7 +705,7 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
   } else {
     v = NuSinApprox(angle) * 2.0f;
     a->f68 = v;
-    u = NuSinApprox(angle + 0x4000) * 2.0f;
+    u = NuCosApprox(angle) * 2.0f;
     a->f70 = u;
     a->f200 = v;
     a->f208 = u;
@@ -763,7 +763,7 @@ i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
                                                       : NuAtan2D(dx, dz));
     NUVEC push;
     push.x = NuSinApprox(angle) * 1.5;
-    push.z = NuSinApprox(angle + 0x4000) * 1.5;
+    push.z = NuCosApprox(angle) * 1.5;
     if (!second->dont_push) {
       second->velocity.x = g_unk00a9473c(second->velocity.x, push.x, 10.0f);
       second->velocity.z = g_unk00a9473c(second->velocity.z, push.z, 10.0f);
@@ -3504,15 +3504,6 @@ u32 ParseAnimStance(char *name, i32 alternate) {
   if (NuStrICmp(name, "right") == 0)
     return alternate != 0 ? 0x10000 : 0x80000;
   return alternate != 0 ? 0x4000 : 0x20000;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_apiobject_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
 }
 
 struct NUFPAR {

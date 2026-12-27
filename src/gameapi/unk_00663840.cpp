@@ -6,6 +6,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "emptystring_unk.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "timer_unk.h"
@@ -33,14 +34,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006638f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00663840(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // FUNCTION: LEGOBATMAN 0x00663910
 void FUN_00663910(void) { memset(lbl_00ad2198, 0, 0xe0); }
@@ -639,10 +632,10 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
                                         g_unk00ad2278[obj->b24c]);
         ang = (i32)(NuFmax(g_unk00967c44, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     49152.0);
-        ConstantRumble((GameObject_s *)obj, NuSinApprox(ang + 0x4000), 0.0f);
+        ConstantRumble((GameObject_s *)obj, NuCosApprox(ang), 0.0f);
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
-        sh = NuSinApprox(ang + 0x4000);
+        sh = NuCosApprox(ang);
         GameCam_NewShake(GameCam, sh + 1.0, 1.0f, 1.0f);
       } else {
         if ((obj->pad->f8 & g_unk0095f734) != 0) {
@@ -655,7 +648,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         ConstantRumble((GameObject_s *)obj, g_unk00967c44, 0.0f);
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
-        sh = NuSinApprox(ang + 0x4000);
+        sh = NuCosApprox(ang);
         GameCam_NewShake(GameCam, sh + 1.0, 1.0f, 1.0f);
       }
       if (e->b28 != 0 &&

@@ -4,7 +4,7 @@
 
 #include "../gameapi/unk_0060f560.h"
 #include "../gameapi/fadesys_unk.h"
-#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 struct LEVELDATA_s;

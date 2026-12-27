@@ -1,6 +1,7 @@
 // batman/unk_005c3640.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -46,7 +47,7 @@ __forceinline static void RowSetUnk(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 // Rotation about X: angle in esi, matrix in edx (custom register convention).
 // FUNCTION: LEGOBATMAN 0x005c3a80
 __declspec(noinline) static void MtxRotXUnk(f32 *m, i32 angle) {
-  f32 c = NuSinApprox(angle + 0x4000);
+  f32 c = NuCosApprox(angle);
   f32 s = NuSinApprox(angle);
   m[0] = 1.0f;
   m[1] = 0.0f;
@@ -58,7 +59,7 @@ __declspec(noinline) static void MtxRotXUnk(f32 *m, i32 angle) {
 // Rotation about Y: angle in esi, matrix in edx.
 // FUNCTION: LEGOBATMAN 0x005c3af0
 __declspec(noinline) static void MtxRotYUnk(f32 *m, i32 angle) {
-  f32 c = NuSinApprox(angle + 0x4000);
+  f32 c = NuCosApprox(angle);
   f32 s = NuSinApprox(angle);
   m[0] = c;
   m[1] = 0.0f;

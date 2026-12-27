@@ -1,6 +1,7 @@
 // gameapi/arcade_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "emptystring_unk.h"
 #include "gamemsg_unk.h"
 #include <stddef.h>
 
@@ -309,13 +310,6 @@ void Arcade_PlayerKilled(i32 player_index, i32 extra) {
       Arcade_AwardPoint(player_index, 0, 0);
     }
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_arcade_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct ArcPlayerB88 {

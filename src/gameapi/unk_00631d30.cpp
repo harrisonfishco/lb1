@@ -4,6 +4,7 @@
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameobject_unk.h"
 
 // TCS layout, from saga-pc legoapi/shovesys.cpp
@@ -33,13 +34,6 @@ static SHOVE_SYSTEM ShoveSystem = {0};
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00631d50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00631d30(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  NuVec4Set(v, a, a, a, a);
-}
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 

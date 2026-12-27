@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00ad0c0c
 i32 g_unk00ad0c0c = 0;
@@ -12,10 +13,6 @@ u32 *g_unk00ad0c10 = 0;
 
 // FUNCTION: LEGOBATMAN 0x006410f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006410f0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 struct ItemTable {
   char *items;

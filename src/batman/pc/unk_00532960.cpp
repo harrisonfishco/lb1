@@ -29,10 +29,6 @@ int Unk00532840(void) { return -3; }
 // FUNCTION: LEGOBATMAN 0x00532960
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copy above alive until its real callers are
-// matched.
-void Unk_InlineUser_00532960(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 struct Unk_005329c0 {
   i32 FUN_005329c0();
   char pad[0x475];

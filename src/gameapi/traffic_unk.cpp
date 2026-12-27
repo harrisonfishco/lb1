@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nurand.h"
+#include "emptystring_unk.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -196,12 +197,6 @@ void Traffic_vehicle(NUFPAR *parser) {
       reference_trafficanim
           .vehicle_indices[reference_trafficanim.vehicle_count++] = index;
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_traffic_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct TWorldView {

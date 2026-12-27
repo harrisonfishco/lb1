@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
@@ -26,14 +27,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004e27b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004e26d0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // FUNCTION: LEGOBATMAN 0x004e27f0
 void Unk_Shift_004e27f0(void) {
@@ -331,7 +324,7 @@ void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
   amount = t;
   f32 scale;
   if (g_unk00851120 > amount) {
-    scale = NuSinApprox((i32)(amount * 0.5 * 16384.0 + 49152.0) + 0x4000);
+    scale = NuCosApprox((i32)(amount * 0.5 * 16384.0 + 49152.0));
   } else {
     scale = 1.0f;
   }

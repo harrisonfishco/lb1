@@ -377,12 +377,6 @@ nulstnode_s *NuLstGetFree(nulst_s *list) { return list->free + 1; }
 // FUNCTION: LEGOBATMAN 0x0067e240
 nulstnode_s *NuLstAlloc(nulst_s *list) { return NuLstAllocHead(list); }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_listman_gen(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x0067e250
 void Unk_0067e250(void) {}
 

@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamefog_unk.h"
 #include "streamstate_unk.h"
@@ -576,7 +577,7 @@ void BackDrop_Draw(f32 alpha, i32 flag) {
           u16 ang = (u16)qrand();
           for (i32 i = 3; i != 0; i--) {
             mtx.m30 = NuSinApprox((u16)ang) * (f64)0.01f + p.x;
-            mtx.m31 = NuSinApprox((u16)ang + 0x4000) * (f64)0.01f + p.y;
+            mtx.m31 = NuCosApprox((u16)ang) * (f64)0.01f + p.y;
             mtx.m32 = p.z;
             NuSpecialDrawAtAlpha(sp, &mtx, alpha);
             ang += 0x5555;
@@ -812,9 +813,8 @@ void GameFog_Update(FogWorld_unk *world) {
       GameFog = GameFogNew;
     } else {
       blend = (f32)(1.0 -
-                    ((f64)NuSinApprox(
-                         (i32)((f64)(GameFogTime / GameFogDuration) * 32768.0) +
-                         0x4000) +
+                    ((f64)NuCosApprox((
+                         i32)((f64)(GameFogTime / GameFogDuration) * 32768.0)) +
                      1.0) *
                         0.5);
       GameFog.colour_channels[0] =
@@ -1338,14 +1338,6 @@ void DrawStillScreen(i32 clear) {
                     0.0f, 0.0f, 1.0f, 1.0f, 0x80808080, pause_rndr_mtl);
   }
   NuRndrEndScene();
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_screen_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))

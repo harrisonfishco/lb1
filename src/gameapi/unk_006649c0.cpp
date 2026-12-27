@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/nusound/nusound_api.h"
 #include "anim_unk.h"
+#include "emptystring_unk.h"
 #include <math.h>
 
 // GLOBAL: LEGOBATMAN 0x00967cf4
@@ -32,15 +33,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00664a90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006649c0(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 extern i32 g_unk009605a4;
 extern i16 g_unk00961b0c;
@@ -288,7 +280,7 @@ void FUN_00665120(char *o) {
   *(u32 *)(*(char **)(o + 0x9bc) + 0xa0) |= 0x40000000;
   if (*(f32 *)(o + 0x988) == 0.0f) {
     vel[0] = -NuSinApprox(*(u16 *)(o + 0x58)) * g_unk00967cf8;
-    vel[2] = -NuSinApprox(*(u16 *)(o + 0x58) + 0x4000) * g_unk00967cf8;
+    vel[2] = -NuCosApprox(*(u16 *)(o + 0x58)) * g_unk00967cf8;
     vel[1] = g_unk00967cf4;
   } else {
     MakeThrowVector((nuvec_s *)vel, (nuvec_s *)&m[12], (nuvec_s *)(o + 0x94c),

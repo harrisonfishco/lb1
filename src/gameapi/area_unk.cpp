@@ -13,6 +13,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "bolt_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -512,7 +513,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
       f32 centre_y = explosion->position.y;
       f32 centre_z = explosion->position.z;
       f64 rim_x = radius * NuSinApprox(angle) + centre_x;
-      f64 rim_z = radius * NuSinApprox(angle + 0x4000);
+      f64 rim_z = radius * NuCosApprox(angle);
       rim_z += centre_z;
       position.x = rim_x;
       position.y = vertical_offset + centre_y;
@@ -2006,14 +2007,6 @@ void Areas_CompleteAllBuildUps(AreaBuildUpSave *save) {
     save[i].true_hero_complete[0] = 1;
     save[i].true_hero_complete[1] = 1;
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_area_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 // from saga-pc legoapi/areas.cpp

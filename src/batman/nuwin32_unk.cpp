@@ -340,12 +340,6 @@ void RelaunchMediaCenterIfNecessary() {
     ShellExecuteA(NULL, "open", path, NULL, NULL, SW_SHOWNORMAL);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nuwin32_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // GLOBAL: LEGOBATMAN 0x009d1108
 extern "C" i32 NuWindowsConfigValues[19];
 

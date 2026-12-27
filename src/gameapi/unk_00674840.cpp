@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamepads_unk.h"
 
@@ -23,10 +24,6 @@ SfxThingManager *g_sfxThingManager = 0;
 
 // FUNCTION: LEGOBATMAN 0x00674840
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00674840(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 struct Trailer004b01d0;
 extern Trailer004b01d0 g_unk00936e80[];

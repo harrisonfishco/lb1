@@ -8,9 +8,10 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nucore/nuthread.h"
-#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/vuvec_unk.h"
 #include "basething_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "rtlhelper_unk.h"
 #include <new>
@@ -2228,12 +2229,6 @@ ThingManager::~ThingManager();
 #endif
 #pragma inline_depth(0)
 #pragma inline_depth()
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_005912b0(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
 
 struct ChainNode {
   char pad0[8];

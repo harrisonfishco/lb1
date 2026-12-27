@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -27,6 +28,7 @@ struct GRABBERSYS_s {
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec4.h"
 #include "cheats_unk.h"
 
 // The grabber being configured by the Grab_ keyword parsers.
@@ -149,7 +151,7 @@ extern "C" struct numtx_s vumtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x00600880
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
-  f32 cosz = NuSinApprox(a + 0x4000);
+  f32 cosz = NuCosApprox(a);
   f32 sinz = NuSinApprox(a);
   m[0] = cosz;
   m[1] = sinz;
@@ -636,7 +638,7 @@ void PartStop_Grabber(Unk6014c0Part *part) {
     u32 f = part->flags21a & 1;
     numtx_s mtx = part->mtx;
     if (f) {
-      char name[32] = "";
+      char name[32] = {0};
       NuStrCpy(name, blowup->pb0 + 0xdc);
       NuStrCat(name, "_swap1");
       Unk6014c0Gizmo *gizmo = (Unk6014c0Gizmo *)GizmoFindByName(
@@ -1238,8 +1240,7 @@ static void Grabber_SetVictimPos(GRV *g) {
     g->victim->x = position.x - NuSinApprox(victim->angle) * g->victim->half_h;
     g->victim->y = position.y;
     victim = g->victim;
-    g->victim->z =
-        position.z - NuSinApprox(victim->angle + 0x4000) * g->victim->half_h;
+    g->victim->z = position.z - NuCosApprox(victim->angle) * g->victim->half_h;
   } else {
     *(nuvec_s *)&victim->x = position;
   }

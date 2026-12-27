@@ -12,6 +12,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -1989,16 +1990,6 @@ void SuperCarry_PickUpBlowUp(GameObject_s *obj) {
   PlayGruntSfx(obj);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_lighting_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-}
-
 // Keeps the vector wrapper copies above alive.
 void Unk_InlineUser_VecWrap_0063db80(f32 *v) { NuVec4NormInline(v, v + 4); }
 
@@ -2183,7 +2174,7 @@ f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 static __forceinline i32 SuperCarry_Walk(GameObject_s *obj, u16 angle,
                                          f32 speed) {
   OF(obj, nuvec_s, 0x1440).x = NuSinApprox(angle) * speed;
-  OF(obj, nuvec_s, 0x1440).z = NuSinApprox(angle + 0x4000) * speed;
+  OF(obj, nuvec_s, 0x1440).z = NuCosApprox(angle) * speed;
   return 0;
 }
 
@@ -2216,9 +2207,7 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
             OF(obj, nuvec_s, 0x1440).x =
                 NuSinApprox(OF(obj, GAMEPAD_s *, 0x112c)->input_angle) * half;
             OF(obj, nuvec_s, 0x1440).z =
-                NuSinApprox(OF(obj, GAMEPAD_s *, 0x112c)->input_angle +
-                            0x4000) *
-                half;
+                NuCosApprox(OF(obj, GAMEPAD_s *, 0x112c)->input_angle) * half;
             return 0;
           }
         } else {
@@ -2276,7 +2265,7 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
     }
     if (spd > 0.0f) {
       OF(obj, nuvec_s, 0x1440).x = NuSinApprox(a) * spd;
-      OF(obj, nuvec_s, 0x1440).z = NuSinApprox(a + 0x4000) * spd;
+      OF(obj, nuvec_s, 0x1440).z = NuCosApprox(a) * spd;
     }
   } else if (s != NULL && s->b1 != 0 && !(OF(obj, u8, 0x1fc) & 0x80)) {
     void *other = s->p[obj == s->p[0]];

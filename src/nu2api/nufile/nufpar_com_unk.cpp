@@ -142,9 +142,3 @@ NUFPAR *NuAllocFPar() {
 
 // NuFreeFPar/NuFParClose (0x006d40b0/0x006d40c0) live in nupad_gen.cpp:
 // the string-table loaders there inline them.
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nufpar_com_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}

@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
@@ -405,12 +406,6 @@ i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
       *next = ((HUBEPISODEINFO *)g_unk00acb6c8)->spline_ptr->pts[1];
   }
   return 1;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_hubareainfo_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 // FUNCTION: LEGOBATMAN 0x006186f0

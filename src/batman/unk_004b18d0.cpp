@@ -1,6 +1,7 @@
 // batman/unk_004b18d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamepads_unk.h"
@@ -252,13 +253,6 @@ u8 g_unk009caf28 = 0;
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004b1990
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004b18d0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 extern i32 MenuLoadOccurred;
 

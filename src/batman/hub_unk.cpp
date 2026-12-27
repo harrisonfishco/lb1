@@ -3,6 +3,7 @@
 #include "../gameapi/addpart_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamepads_unk.h"
@@ -2301,29 +2302,6 @@ void Unk_00497e90(WORLDINFO_s *wi) {
     NuDynamicLight::destroy(g_unk009c9758);
     g_unk009c9754 = 0;
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_hub_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_hub_unk(f32 *v, f32 a, i32 i) {
-  NuMtxRotateYInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_3_hub_unk(f32 *v, f32 a, i32 i) {
-  NuMtxSetRotationYInline(v + 64, i);
 }
 
 extern f32 goldbricktime;

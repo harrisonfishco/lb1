@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 
 // Body in nutrig_unk.h: this TU's copy of the static.
@@ -253,8 +254,7 @@ void Fade::DrawFade() {
   if (info->fade > 0.0f && g_unk00a97cf0 != 0)
     NuRndrRect2di(
         0, 0, 0x2800, 0xe00,
-        (u32)(NuSinApprox((i32)((info->fade - 0.0f) * 16384.0f + 49152.0f) +
-                          0x4000) *
+        (u32)(NuCosApprox((i32)((info->fade - 0.0f) * 16384.0f + 49152.0f)) *
               128.0f)
             << 24,
         g_unk00a97cf0);
@@ -366,8 +366,7 @@ void CrossFade::DrawFade() {
     if (info->flags & 2) {
       DrawStillScreen(1);
     } else {
-      f32 alpha =
-          NuSinApprox((i32)(info->fade * 16384.0f + 32768.0f) + 0x4000) + 1.0f;
+      f32 alpha = NuCosApprox((i32)(info->fade * 16384.0f + 32768.0f)) + 1.0f;
       DrawStillScreenWithAlpha(0, alpha);
       g_unk00a97d34 = 0;
     }
@@ -409,16 +408,12 @@ void BlackCrossFade::DrawFade() {
     if (info->flags & 2) {
       g_unk00a97d34 = 0;
       f32 alpha =
-          1.0f -
-          (NuSinApprox((i32)(info->fade * 16384.0f + 32768.0f) + 0x4000) +
-           1.0f);
+          1.0f - (NuCosApprox((i32)(info->fade * 16384.0f + 32768.0f)) + 1.0f);
       DrawCurrentScreenWithAlpha(0, alpha);
     } else {
       g_unk00a97d34 = 0;
       f32 alpha =
-          1.0f -
-          (NuSinApprox((i32)(info->fade * 16384.0f + 32768.0f) + 0x4000) +
-           1.0f);
+          1.0f - (NuCosApprox((i32)(info->fade * 16384.0f + 32768.0f)) + 1.0f);
       DrawCurrentScreenWithAlpha(0, alpha);
     }
   }
@@ -547,11 +542,4 @@ void SpinWipe::DrawFade() {
     else
       DrawFadeScreenWipe();
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_006710d0(f32 *v, f32 a, i32 i) {
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }

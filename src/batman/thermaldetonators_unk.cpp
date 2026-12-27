@@ -1,6 +1,7 @@
 // batman/thermaldetonators_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
@@ -183,14 +184,6 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
   return 1;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_thermaldetonators_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 #define TAT(p, o, T) (*(T *)((char *)(p) + (o)))
 struct TdPad {
   char pad0[0x28];
@@ -365,13 +358,13 @@ void FUN_004fa390(GameObject_s *object) {
   velocity.x =
       2.0 * NuSinApprox(TAT(object, 0x5a, u16)) + TAT(object, 0x68, f32);
   velocity.y = 2.0f;
-  velocity.z = 2.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
-               TAT(object, 0x70, f32);
+  velocity.z =
+      2.0 * NuCosApprox(TAT(object, 0x5a, u16)) + TAT(object, 0x70, f32);
   if (blocked) {
     u16 angle = (u16)NuAtan2D(TAT(object, 0x80, f32) - matrix.m30,
                               TAT(object, 0x88, f32) - matrix.m32);
     velocity.x = 2.0 * NuSinApprox(angle);
-    velocity.z = 2.0 * NuSinApprox(angle + 0x4000);
+    velocity.z = 2.0 * NuCosApprox(angle);
     matrix.m30 = TAT(object, 0x80, f32);
     matrix.m32 = TAT(object, 0x88, f32);
   }
@@ -473,13 +466,13 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
                           (nuvec_s *)(target + 0x80), (nuvec_s *)&v000, speed,
                           -7.5f);
         } else if (t == 0.0f) {
-          velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+          velocity.z = -(3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
                          TAT(object, 0x70, f32));
           velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
                         TAT(object, 0x68, f32)) *
                        -2.0;
         } else {
-          velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+          velocity.z = -(3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
                          TAT(object, 0x70, f32));
           velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
                         TAT(object, 0x68, f32)) *
@@ -490,10 +483,10 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
                      TAT(object, 0x68, f32) * t;
         velocity.y = 5.4f;
         if (t == 0.0f) {
-          velocity.z = 3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+          velocity.z = 3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
                        TAT(object, 0x70, f32);
         } else {
-          velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+          velocity.z = -(3.0 * NuCosApprox(TAT(object, 0x5a, u16)) +
                          TAT(object, 0x70, f32));
         }
       }
@@ -502,7 +495,7 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
       u16 angle = (u16)NuAtan2D(TAT(object, 0x80, f32) - matrix.m30,
                                 TAT(object, 0x88, f32) - matrix.m32);
       velocity.x = 2.0 * NuSinApprox(angle);
-      velocity.z = 2.0 * NuSinApprox(angle + 0x4000);
+      velocity.z = 2.0 * NuCosApprox(angle);
       matrix.m30 = TAT(object, 0x80, f32);
       matrix.m32 = TAT(object, 0x88, f32);
     }

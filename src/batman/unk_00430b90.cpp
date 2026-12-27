@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
@@ -13,14 +14,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00430c70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00430b90(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -255,12 +248,11 @@ void FUN_00431190(List00430f60 *l) {
         i32 fin = 0;
         i32 sfx = 0;
         if (p->f40 < 0.2f) {
-          a = NuSinApprox((i32)(p->f40 / 0.2f * 16384.0 + 32768.0) + 0x4000) +
-              1.0;
+          a = NuCosApprox((i32)(p->f40 / 0.2f * 16384.0 + 32768.0)) + 1.0;
           ang = (i32)(a * 1820.0);
         } else if (p->f40 < 0.4f) {
           f32 x = p->f40 - 0.2f;
-          a = 1.0f - NuSinApprox((i32)(x / 0.2f * 16384.0 + 49152.0) + 0x4000);
+          a = 1.0f - NuCosApprox((i32)(x / 0.2f * 16384.0 + 49152.0));
           ang = 0x71c;
         } else if (p->f40 < 0.54f) {
           f32 x = p->f40 - 0.4f;
@@ -275,7 +267,7 @@ void FUN_00431190(List00430f60 *l) {
           ang = 0x71c;
         } else if (p->f40 < 1.8f) {
           f32 x = p->f40 - 1.5f;
-          a = NuSinApprox((i32)(x / 0.3f * 16384.0 + 32768.0) + 0x4000) + 1.0;
+          a = NuCosApprox((i32)(x / 0.3f * 16384.0 + 32768.0)) + 1.0;
           ang = (i32)(a * 14563.0 + 1820.0);
         } else {
           if (!p->sfx_played) {
@@ -288,8 +280,7 @@ void FUN_00431190(List00430f60 *l) {
         }
         f32 b;
         if (p->f40 < 1.5f) {
-          b = NuSinApprox((i32)(p->f40 / 1.5 * 16384.0 + 49152.0) + 0x4000) *
-              0.5;
+          b = NuCosApprox((i32)(p->f40 / 1.5 * 16384.0 + 49152.0)) * 0.5;
         } else {
           b = 0.5f;
         }

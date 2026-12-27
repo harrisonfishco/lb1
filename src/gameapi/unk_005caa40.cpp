@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's GizBuildIt file (saga
@@ -101,16 +102,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005cab50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005caa40(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 typedef struct GIZBUILDITSYS_s {
   GIZBUILDIT *buildits; // 0x00
@@ -216,8 +207,7 @@ static f32 FUN_005cac20(nuvec_s *axis) {
   f32 vertical;
   NuVecNorm(&normal, axis);
   vertical = NuFabs(NuVecDot(&normal, &v010));
-  f32 product =
-      (1.0f - NuSinApprox(0x4000 - (i32)(vertical * -16384.0))) * vertical;
+  f32 product = (1.0f - NuCosApprox(-(i32)(vertical * -16384.0))) * vertical;
   f32 factor = 1.0f - product;
   return factor;
 }

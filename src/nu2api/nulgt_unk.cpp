@@ -2312,7 +2312,7 @@ extern i32 PS2_VREZ_H;
 // NuPrim2DAddCLR (0x723fc0), and calls an external NuASin.
 #define NuPrim2DAddCLR NuPrim2DAddCLRLocal
 #define NuASin NuASinLocal
-#include "numath/nuinline_unk.h"
+#include "numath/nuinline_fn_unk.h"
 #undef NuASin
 #undef NuPrim2DAddCLR
 void FUN_006f5b20(u32 primitive_type, u32 vertex_format,

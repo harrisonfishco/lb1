@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
 #include <stdlib.h>
@@ -44,16 +45,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006428d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00642690(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_006426e0(f32 a) { return NuASin(a); }
@@ -710,7 +701,7 @@ void FUN_00643d10(char *obj, f32 *out, f32 offset) {
   }
   if (offset != 0.0f) {
     out[0] = NuSinApprox(*(u16 *)(obj + 0x246)) * offset + out[0];
-    out[2] = NuSinApprox(*(u16 *)(obj + 0x246) + 0x4000) * offset + out[2];
+    out[2] = NuCosApprox(*(u16 *)(obj + 0x246)) * offset + out[2];
   }
 }
 
@@ -865,7 +856,7 @@ void FUN_00643ec0(char *obj, i32 mode) {
     speed = g_unk00966710;
   }
   vel.x = NuSinApprox(*(u16 *)(obj + 0x58)) * speed;
-  vel.z = NuSinApprox(*(u16 *)(obj + 0x58) + 0x4000) * speed;
+  vel.z = NuCosApprox(*(u16 *)(obj + 0x58)) * speed;
   if (mode == 3) {
     vel.y = g_unk00966714;
   } else {

@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005e4dd0
 static f32 NuFabs(f32 f);

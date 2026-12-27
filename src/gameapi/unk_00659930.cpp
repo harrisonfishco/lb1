@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
@@ -49,15 +50,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00659a00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00659930(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 struct Unk0065a0a0Entry {
   f32 a;
@@ -301,7 +293,7 @@ f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
   u16 ang = obj->f5a;
   obj->f1440 = NuSinApprox(ang);
-  obj->f1448 = NuSinApprox(ang + 0x4000);
+  obj->f1448 = NuCosApprox(ang);
   u16 side = (u16)(ang + 0x4000);
   f32 a = PushingTowardsAngle(input, side);
   f32 b = PushingTowardsAngle(input, obj->f5a);
@@ -350,7 +342,7 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
   }
   if (speed != 0.0f) {
     obj->f1440 = NuSinApprox(side) * speed + obj->f1440;
-    obj->f1448 = NuSinApprox(side + 0x4000) * speed + obj->f1448;
+    obj->f1448 = NuCosApprox(side) * speed + obj->f1448;
   }
   return 0;
 }
@@ -542,7 +534,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
       a.z = obj->f64;
       b.x = NuSinApprox(obj->f5a) * (f64)0.3f;
       b.y = 0.0f;
-      b.z = NuSinApprox(obj->f5a + 0x4000) * (f64)0.3f;
+      b.z = NuCosApprox(obj->f5a) * (f64)0.3f;
       if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, 0, 0x1f)) {
         i32 type = NewRayCastGetImpactTerrainType();
         if (type == 0x1e || type == 0x1f) {

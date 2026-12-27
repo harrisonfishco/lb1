@@ -6,6 +6,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
@@ -35,9 +36,6 @@ f32 g_unk00ad0c08 = 0.0f;
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0063ff50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the NuVec4Set copy above alive until a real caller is matched.
-void Unk_InlineUser_0063feb0(f32 *v, f32 a) { NuVec4Set(v, a, a, a, a); }
 
 // TCS layout, from saga-pc legoapi/menus/screens/store.h
 

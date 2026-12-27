@@ -311,7 +311,7 @@ void NuVecInvMtxScale(NUVEC *out, NUVEC *v, NUMTX *matrix) {
 
 // FUNCTION: LEGOBATMAN 0x00684ad0
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 angle) {
-  f32 c = NuSinApprox(angle + 0x4000);
+  f32 c = NuCosApprox(angle);
   NUVEC *src = v;
   f32 s = NuSinApprox(angle);
   f32 x = src->x;
@@ -324,12 +324,12 @@ void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 angle) {
 void NuVecSinCosScale(f32 *out, f32 scale, i32 angle) {
   out[0] = NuSinApprox(angle) * scale;
   out[1] = 0.0f;
-  out[2] = NuSinApprox(angle + 0x4000) * scale;
+  out[2] = NuCosApprox(angle) * scale;
 }
 
 // FUNCTION: LEGOBATMAN 0x00684b80
 void FUN_00684b80(f32 *out, f32 scale, i32 angle) {
-  out[0] = NuSinApprox(angle + 0x4000) * scale;
+  out[0] = NuCosApprox(angle) * scale;
   out[1] = 0.0f;
   out[2] = NuSinApprox(angle) * -scale;
 }
@@ -705,7 +705,7 @@ void NuMtxSetScale(numtx_s *m, nuvec_s *s) {
 
 // FUNCTION: LEGOBATMAN 0x00685780
 void NuMtxSetRotationX(numtx_s *m, i32 a) {
-  m->m11 = m->m22 = NuSinApprox(a + 0x4000);
+  m->m11 = m->m22 = NuCosApprox(a);
   m->m12 = NuSinApprox(a);
   m->m21 = -m->m12;
   m->m00 = 1.0f;
@@ -716,7 +716,7 @@ void NuMtxSetRotationX(numtx_s *m, i32 a) {
 
 // FUNCTION: LEGOBATMAN 0x006857f0
 void NuMtxSetRotationY(numtx_s *m, i32 a) {
-  m->m00 = m->m22 = NuSinApprox(a + 0x4000);
+  m->m00 = m->m22 = NuCosApprox(a);
   m->m20 = NuSinApprox(a);
   m->m02 = -m->m20;
   m->m11 = 1.0f;
@@ -727,7 +727,7 @@ void NuMtxSetRotationY(numtx_s *m, i32 a) {
 
 // FUNCTION: LEGOBATMAN 0x00685860
 void NuMtxSetRotationZ(numtx_s *m, i32 a) {
-  m->m00 = m->m11 = NuSinApprox(a + 0x4000);
+  m->m00 = m->m11 = NuCosApprox(a);
   m->m01 = NuSinApprox(a);
   m->m10 = -m->m01;
   m->m22 = 1.0;
@@ -740,7 +740,7 @@ void NuMtxSetRotationZ(numtx_s *m, i32 a) {
 void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis) {
   i32 half = angle >> 1;
   f32 s = NuSinApprox(half);
-  f32 w = NuSinApprox(half + 0x4000);
+  f32 w = NuCosApprox(half);
   f32 x = axis->x * s;
   f32 x2 = x + x;
   f32 y = axis->y * s;
@@ -885,7 +885,7 @@ void NuMtxPreScaleX(numtx_s *m, f32 ScaleX) {
 // saga body; the first row written as -(m02 * sin) + m01 * cos (x87 order).
 // FUNCTION: LEGOBATMAN 0x00685e40
 void NuMtxRotateX(numtx_s *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   f32 m01 = m->m01;
   f32 m11 = m->m11;
@@ -904,7 +904,7 @@ void NuMtxRotateX(numtx_s *m, i32 a) {
 
 // FUNCTION: LEGOBATMAN 0x00685f20
 void NuMtxPreRotateX(numtx_s *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   f32 m10 = m->m10;
   f32 m11 = m->m11;
@@ -920,7 +920,7 @@ void NuMtxPreRotateX(numtx_s *m, i32 a) {
 
 // FUNCTION: LEGOBATMAN 0x006860a0
 void NuMtxRotateY(numtx_s *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   f32 m00 = m->m00;
   f32 m10 = m->m10;
@@ -940,7 +940,7 @@ void NuMtxRotateY(numtx_s *m, i32 a) {
 // saga body; the m00 row written as -(m20 * sin) + cos * m00 (x87 order).
 // FUNCTION: LEGOBATMAN 0x00686180
 void NuMtxPreRotateY(numtx_s *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   f32 m00 = m->m00;
   f32 m01 = m->m01;
@@ -957,7 +957,7 @@ void NuMtxPreRotateY(numtx_s *m, i32 a) {
 // saga body; the first row written as -(m01 * sin) + m00 * cos (x87 order).
 // FUNCTION: LEGOBATMAN 0x00686270
 void NuMtxRotateZ(numtx_s *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   f32 m00 = m->m00;
   f32 m10 = m->m10;
@@ -977,7 +977,7 @@ void NuMtxRotateZ(numtx_s *m, i32 a) {
 // saga body.
 // FUNCTION: LEGOBATMAN 0x00686340
 void NuMtxPreRotateZ(numtx_s *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   f32 m00 = m->m00;
   f32 m01 = m->m01;
@@ -1004,7 +1004,7 @@ void NuMtxPreRotateY180(numtx_s *m) {
 // saga body; the m10 row written as -(m20 * sin) + cos * m10 (x87 order).
 // FUNCTION: LEGOBATMAN 0x00685fd0
 void NuMtxPreRotateY180X(numtx_s *m, i32 a) {
-  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
   f32 m10 = m->m10;
   f32 m11 = m->m11;
@@ -1034,11 +1034,11 @@ struct NuAngVecUnk {
 // FUNCTION: LEGOBATMAN 0x006863f0
 void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles) {
   NuAngVecUnk *a = (NuAngVecUnk *)angles;
-  f32 cosx = NuSinApprox(a->x + 0x4000);
+  f32 cosx = NuCosApprox(a->x);
   f32 sinx = NuSinApprox(a->x);
-  f32 cosy = NuSinApprox(a->y + 0x4000);
+  f32 cosy = NuCosApprox(a->y);
   f32 siny = NuSinApprox(a->y);
-  f32 cosz = NuSinApprox(a->z + 0x4000);
+  f32 cosz = NuCosApprox(a->z);
   f32 sinz = NuSinApprox(a->z);
 
   m->m00 = cosy * cosz;
@@ -1061,11 +1061,11 @@ void NuMtxSetRotateXYZUnk(numtx_s *m, struct CutAngVec3 *angles) {
 
 // FUNCTION: LEGOBATMAN 0x00686500
 void NuMtxSetRotateXYZUnk2(numtx_s *m, NuAngVecUnk *a) {
-  f32 cosx = NuSinApprox(a->x + 0x4000);
+  f32 cosx = NuCosApprox(a->x);
   f32 sinx = NuSinApprox(a->x);
-  f32 cosy = NuSinApprox(a->y + 0x4000);
+  f32 cosy = NuCosApprox(a->y);
   f32 siny = NuSinApprox(a->y);
-  f32 cosz = NuSinApprox(a->z + 0x4000);
+  f32 cosz = NuCosApprox(a->z);
   f32 sinz = NuSinApprox(a->z);
 
   m->m00 = cosy * cosz - sinx * siny * sinz;
@@ -1646,7 +1646,7 @@ void NuMtxGetTranslation(numtx_s *m, nuvec_s *t) {
 // FUNCTION: LEGOBATMAN 0x00688230
 void FUN_00688230(i32 angle, f32 x, f32 z, f32 *rx, f32 *rz) {
   f32 sine = NuSinApprox(angle);
-  f32 cosine = NuSinApprox(angle + 0x4000);
+  f32 cosine = NuCosApprox(angle);
   *rx = x * cosine - z * sine;
   *rz = x * sine + z * cosine;
 }
@@ -2329,11 +2329,11 @@ void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az) {
   i32 hy = ay / 2;
   i32 hz = az / 2;
   f32 cx, sx, sy, cy, cz, sz;
-  cx = NuSinApprox(hx + 0x4000);
+  cx = NuCosApprox(hx);
   sx = NuSinApprox(hx);
   sy = NuSinApprox(hy);
-  cy = NuSinApprox(hy + 0x4000);
-  cz = NuSinApprox(hz + 0x4000);
+  cy = NuCosApprox(hy);
+  cz = NuCosApprox(hz);
   sz = NuSinApprox(hz);
   f32 a = cy * cz;
   f32 b = sy * sz;
@@ -3282,7 +3282,7 @@ void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m) {
 
 // FUNCTION: LEGOBATMAN 0x006849f0
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a) {
-  f32 c = NuSinApprox(a + 0x4000);
+  f32 c = NuCosApprox(a);
   nuvec_s *src = v0;
   f32 s = NuSinApprox(a);
   f32 y = src->y;
@@ -3293,7 +3293,7 @@ void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a) {
 
 // FUNCTION: LEGOBATMAN 0x00684a60
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a) {
-  f32 c = NuSinApprox(a + 0x4000);
+  f32 c = NuCosApprox(a);
   f32 s = NuSinApprox(a);
   f32 x = v0->x;
   v->x = x * c + v0->z * s;
@@ -3313,15 +3313,6 @@ void NuPlnEqn(nuplane_s *out, nuvec_s *pnt0, nuvec_s *pnt1, nuvec_s *pnt2) {
   normal.z = v1.x * v2.y - v1.y * v2.x;
   NuVecNorm((nuvec_s *)out, &normal);
   out->d = -(out->a * pnt0->x + out->b * pnt0->y + out->c * pnt0->z);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nuvec_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 void NuVec4MtxTransformH(NUVEC4 *, const NUVEC4 *, const struct numtx_s *);

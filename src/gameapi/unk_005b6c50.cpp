@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "area_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 #include "gizobstacle_unk.h"
 #include "timer_unk.h"
@@ -69,14 +70,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005b6d00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005b6c50(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 typedef struct GIZOBSTACLESYS_s {
   GIZOBSTACLE *obstacles; // 0x00

@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
@@ -1733,7 +1734,7 @@ static void Unk_005d6c40(Unk5d6c40Target *t, char *obj) {
   Unk5d6c40Target *p = *(Unk5d6c40Target **)(obj + 0x9bc);
   *(u16 *)(obj + 0x5a) = ang;
   *(f32 *)(obj + 0x958) = p->x - NuSinApprox((u16)ang) * (f64)0.1684f;
-  *(f32 *)(obj + 0x960) = p->z - NuSinApprox((u16)ang + 0x4000) * (f64)0.1684f;
+  *(f32 *)(obj + 0x960) = p->z - NuCosApprox((u16)ang) * (f64)0.1684f;
   *(u16 *)(obj + 0x9ca) = (u16)RotDiff(ang, p->angle);
 }
 

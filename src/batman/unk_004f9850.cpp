@@ -1,6 +1,7 @@
 // batman/unk_004f9850.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -32,10 +33,6 @@ LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
 
 // FUNCTION: LEGOBATMAN 0x004f9850
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004f9850(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 // Batman's text.cpp game half (saga legoapi/menus/core/text.cpp):
 // Text_SetLanguage_Game, Text_InitDefaultStrings, then Text_DecodeButtons.

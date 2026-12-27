@@ -5,6 +5,7 @@
 #include "../gameapi/ai/aisys_alloc.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
@@ -1616,13 +1617,6 @@ struct CharSysNameView {
 struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_aiconditions_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 // GLOBAL: LEGOBATMAN 0x0093afb8
 extern char *g_unk0093afb8[];
@@ -5828,7 +5822,7 @@ void FUN_00449ff0(void) {
             angle = object->ai_packet.opponent_metric < 0.5f   ? 0x3555
                     : object->ai_packet.opponent_metric < 1.0f ? 0x2000
                                                                : 0xaaa;
-            if (dot > NuSinApprox(angle + 0x4000)) {
+            if (dot > NuCosApprox(angle)) {
               object->pad->buttons_pressed |= g_unk0095f72c;
               object->script_fire_target = object->ai_packet.opponent->owner;
             }
@@ -21916,10 +21910,9 @@ static i32 Action_SetHeadlights(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           light->blue = AIParamToFloatEx(packet, process, s);
         } else if ((s = NuStrIStr(args[i], "arc")) != NULL) {
           s += NuStrLen("arc") + 1;
-          light->arc = NuSinApprox(
+          light->arc = NuCosApprox(
               ((i32)(u16)AIParamToFloatEx(packet, process, s) * 0x10000) /
-                  0x168 +
-              0x4000);
+              0x168);
         } else if ((s = NuStrIStr(args[i], "x_ang")) != NULL) {
           s += NuStrLen("x_ang") + 1;
           *(u16 *)&light->x_ang = (u16)AIParamToFloatEx(packet, process, s);
@@ -22217,7 +22210,7 @@ static i32 GizAction_ChangeTechnoTgt(void *unused0, void *unused1,
   TechnoTgtView_s *techno;
   char *techno_name = NULL;
   char *target_name = NULL;
-  char old_name[16] = "";
+  char old_name[16] = {0};
   i32 target_kind = 0;
   GameObject_s *operator_object = NULL;
   u8 movement = 0xff;
@@ -23215,7 +23208,7 @@ i32 FUN_00469d80(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet) {
           NuSinApprox(angle) *
           *(f32 *)(*(u8 **)(*(u8 **)(obj + 0x54) + 0x24) + 0xb0) * 0.5;
       *(f32 *)(obj + 0x1448) =
-          NuSinApprox(angle + 0x4000) *
+          NuCosApprox(angle) *
           *(f32 *)(*(u8 **)(*(u8 **)(obj + 0x54) + 0x24) + 0xb0) * 0.5;
     }
   } else {

@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gameobject_unk.h"
@@ -2158,7 +2159,7 @@ static void Unk5abbd0(Unk5abbd0Obj *o) {
       u16 ang = GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)o->p112c);
       f32 s = NuSinApprox(ang) * o->p112c->f28;
       v.x = (s + v.x) * 0.5;
-      s = NuSinApprox(ang + 0x4000) * o->p112c->f28;
+      s = NuCosApprox(ang) * o->p112c->f28;
       v.z = (s + v.z) * 0.5;
     }
     o->f68 = v.x;
@@ -3229,7 +3230,7 @@ i32 FUN_005adc70(char *self) {
               ((f64)qrand() * 1.5259021893143654e-05 - 0.5) *
                   0.10000000149011612 +
               *(f32 *)(self + 0x1440));
-    f32 c = NuSinApprox(*(u16 *)(self + 0x9cc) + 0x4000);
+    f32 c = NuCosApprox(*(u16 *)(self + 0x9cc));
     *(f32 *)(self + 0x1448) =
         (f32)(((f64)qrand() * 1.5259021893143654e-05 - 0.5) *
                   0.10000000149011612 +

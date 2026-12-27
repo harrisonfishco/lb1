@@ -1780,12 +1780,6 @@ i32 NuMusic::PlayTrack(u32 class_mask, u32 prepare_only) {
 // FUNCTION: LEGOBATMAN 0x005391f0
 i32 NuMusic::PlayTrack(u32 class_mask) { return PlayTrackI(class_mask, 0); }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_numusic_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x00539200
 void Unk_00539200(void) {}
 

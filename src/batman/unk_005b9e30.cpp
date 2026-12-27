@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -82,15 +83,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005b9f00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005b9e30(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 typedef struct LEVER_s {
   u8 pad0[0x40];
@@ -441,8 +433,8 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
               if (lever->f74 < 0.0f) {
                 lever->f74 = 0.0f;
               } else {
-                f32 wave = NuFabs(NuSinApprox(
-                    0x4000 - (i32)(-32768.0f * (lever->f74 / 0.15f))));
+                f32 wave = NuFabs(
+                    NuCosApprox(-(i32)(-32768.0f * (lever->f74 / 0.15f))));
                 frame = (1.0f - wave) * 1.5f + 1.0f;
               }
             } else if (qrand() < 0x800) {

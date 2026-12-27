@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Plugs file (saga
 // legoapi/gizmos/door/plugs.cpp, Plugs_Load .. Plugs_RegisterGizmo
@@ -36,10 +37,6 @@ void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32) = 0;
 
 // FUNCTION: LEGOBATMAN 0x0066e490
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0066e490(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct PLUG_s {
   char name[0x10];  // 0x00

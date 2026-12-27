@@ -2,7 +2,7 @@
 // header-static copies (the functions after them are not matched yet).
 
 #include "../../nu2api/nucore/nustring.h"
-#include "../../nu2api/numath/nuinline_unk.h"
+#include "../../nu2api/numath/nuinline_fn_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "cutscene_types.h"

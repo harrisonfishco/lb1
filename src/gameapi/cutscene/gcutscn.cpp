@@ -11,6 +11,7 @@
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../../nu2api/numath/nuvec4.h"
+#include "../emptystring_unk.h"
 #include "cutscene_types.h"
 #include <stddef.h>
 #include <string.h>
@@ -5172,9 +5173,8 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance,
       amount = storage.value;
     } while (0);
     selected_frame = (i32)(((f64)amount / -0.23999999463558197) * 8192.0);
-    limit =
-        (f32)(((f64)NuSinApprox(0x4000 - selected_frame) - 0.699999988079071) *
-              0.18000000715255737 / 0.30000001192092896);
+    limit = (f32)(((f64)NuCosApprox(-selected_frame) - 0.699999988079071) *
+                  0.18000000715255737 / 0.30000001192092896);
     if (y > limit) {
       y = limit;
     }

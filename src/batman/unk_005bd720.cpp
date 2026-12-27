@@ -2,6 +2,7 @@
 // legoapi/menus/screens/gamestructure.cpp (Mac: PauseGame .. Game_Configure).
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -157,10 +158,6 @@ i32 g_unk00ab09b4 = 0;
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005bd720
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005bd720(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 void Cheats_TurnOff(i32 cheat);
 

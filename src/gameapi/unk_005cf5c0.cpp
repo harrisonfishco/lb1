@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 
@@ -255,14 +256,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005cf670
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005cf5c0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 extern i16 g_unk009618c8;
 extern i16 g_unk009618b8;
@@ -953,7 +946,7 @@ i32 FUN_005d0910(struct JObj *object) {
     angle = *(u16 *)(obj + 0x5a);
   }
   *(f32 *)(obj + 0x1440) = NuSinApprox(angle) * speed;
-  *(f32 *)(obj + 0x1448) = NuSinApprox(angle + 0x4000) * speed;
+  *(f32 *)(obj + 0x1448) = NuCosApprox(angle) * speed;
   if (held == 0) {
     if (bit != 0) {
       *(f32 *)(obj + 0x1444) = -0.5f;

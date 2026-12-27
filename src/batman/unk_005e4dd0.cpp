@@ -2,6 +2,7 @@
 // Tubes_RegisterGizmo 0x5e5d70); callbacks named by their RegisterGizmo slot.
 
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/headtarget.h"
@@ -875,10 +876,6 @@ void PlayFootStepSfx(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x005e5e90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static NuVec4Set copy above alive until its real callers are
-// matched.
-void Unk_InlineUser_005e5e90(f32 *v, f32 a) { NuVec4Set(v, a, a, a, a); }
 
 // FUNCTION: LEGOBATMAN 0x005e5eb0
 void AddFootSteps(HeadObj *object) {

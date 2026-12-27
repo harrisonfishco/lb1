@@ -1,5 +1,6 @@
 // batman/shop_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -1185,14 +1186,6 @@ void FUN_004e70a0(char *world) {
   s->f1074 = 0.05f;
   memset(s->f110c, 0, sizeof(s->f110c));
   s->cutscene_player = CutScenePlayer_Active_0061d730();
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_shop_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 // FUNCTION: LEGOBATMAN 0x004e8160

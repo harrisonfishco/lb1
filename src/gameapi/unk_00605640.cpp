@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Whipper file (.. Whippers_RegisterGizmo
 // 0x606240); callbacks named by their RegisterGizmo slot.

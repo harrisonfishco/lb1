@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "anim_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
 #include "timer_unk.h"
@@ -383,12 +384,4 @@ void LoseHat(GameObject_s *object) {
   if (locator != -1 && object->p50->locator_present[locator] != 0)
     Unk0065c0b0(&object->locator_mtx[locator], 0, object, 1);
   object->hat = 0;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_losehat_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }

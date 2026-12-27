@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gizmo_unk.h"
 // The rest of this TU is the Mac's Teleport file (saga
 // legoapi/gizmos/transport/teleport.cpp, Teleports_Load ..
@@ -35,13 +36,6 @@ struct nuhspecial_s;
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x0066c2a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0066c280(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  NuVec4Set(v, a, a, a, a);
-}
 
 typedef struct TELEPORT_s {
   char name[0x10]; // 0x00

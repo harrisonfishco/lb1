@@ -2,6 +2,7 @@
 // keyword parsers (keyword table 0x00936288); between pcbatman.cpp and
 // pcapi.cpp by link order, file name unproven.
 
+#include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -79,10 +80,4 @@ i32 InitDefaultGame(void) {
     ok = 1;
   }
   return ok;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_charconfig_batman_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }

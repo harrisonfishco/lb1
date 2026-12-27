@@ -10,6 +10,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
@@ -1331,13 +1332,6 @@ void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
   } else {
     minikit->field_0x9 = -1;
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_carrying_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 extern "C" void NuRndrEndReflectionRender(void);

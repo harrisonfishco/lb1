@@ -1,6 +1,7 @@
 // batman/unk_004b5e80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -19,10 +20,6 @@ i32 g_unk009caf2c = 0; // another lightning_type
 
 // FUNCTION: LEGOBATMAN 0x004b5e80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004b5e80(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 struct Unk4b5eb0View {
   char pad0[0x148];

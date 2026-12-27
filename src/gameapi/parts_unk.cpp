@@ -4,7 +4,7 @@
 #include "gamelib/terrain_init.h"
 #include <stddef.h>
 
-#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuinline_fn_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numusic/numusic_types.h"

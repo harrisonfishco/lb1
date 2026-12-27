@@ -12,10 +12,6 @@ extern "C" extern "C" u8 NuShaderKeyHash[16] = {0};
 // FUNCTION: LEGOBATMAN 0x006935c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006935c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // TCS layout, from saga-pc nu2api/nu3d/ShaderObjectKey.h
 struct PC_SHADER_KEY_VERTEX {
   u8 bytes[4];

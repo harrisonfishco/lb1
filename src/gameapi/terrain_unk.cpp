@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamelib/terrain_init.h"
 #include "streamstate_unk.h"
@@ -526,13 +527,6 @@ void LoadGrassFile(WORLDINFO *world) {
           (variptr_u *)&world->giz_buffer, &world->giz_buffer_end);
     }
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_terrain_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }
 
 #define LOG_INFO(...)

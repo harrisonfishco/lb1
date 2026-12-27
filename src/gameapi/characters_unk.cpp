@@ -9,6 +9,7 @@
 #include "apiobject_load.h"
 #include "area_unk.h"
 #include "customiser_settings_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
@@ -832,12 +833,6 @@ void DrawHose(GameObject_s *object) {
     DrawHoseEx(obj->p54->data, (numtx_s *)obj->locator_mtx, mtl,
                obj->hose_width);
   }
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_characters_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }
 
 struct CharPlayerView {

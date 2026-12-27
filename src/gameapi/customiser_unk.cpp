@@ -14,6 +14,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
 #include <stdio.h>
@@ -223,11 +224,11 @@ public:
 
 // FUNCTION: LEGOBATMAN 0x0060fb00
 static void CustomiserEulerToMtxUnk(f32 *m, i32 *angles) {
-  f32 c0 = NuSinApprox(angles[0] + 0x4000);
+  f32 c0 = NuCosApprox(angles[0]);
   f32 s0 = NuSinApprox(angles[0]);
-  f32 c1 = NuSinApprox(angles[1] + 0x4000);
+  f32 c1 = NuCosApprox(angles[1]);
   f32 s1 = NuSinApprox(angles[1]);
-  f32 c2 = NuSinApprox(angles[2] + 0x4000);
+  f32 c2 = NuCosApprox(angles[2]);
   f32 s2 = NuSinApprox(angles[2]);
   m[0] = c1 * c2;
   m[1] = c1 * s2;
@@ -2027,16 +2028,6 @@ void FUN_00612340() {
                         action[1] ? g_unk009cdb54 : -1, cancel[1] ? tBACK : -1,
                         -1, g_unk009cda70);
   ((Cls00673610 *)(u8 **)&g_obj00acad30)->MenuDrawNames();
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_customiser_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
 }
 
 // Keeps the header-static copies above alive until their real callers are

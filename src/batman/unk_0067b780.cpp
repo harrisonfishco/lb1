@@ -68,10 +68,6 @@ FadeGrpView *NuFadeObjCurGrp = 0;
 // FUNCTION: LEGOBATMAN 0x0067b780
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0067b780(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 extern "C" struct TERRSET *TerrainGetCur(void);
 extern "C" void TerrainSetCur(void *terrain);
 extern "C" i32 DeletePlatinst(i32 index);

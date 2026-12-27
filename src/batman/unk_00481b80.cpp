@@ -1,6 +1,7 @@
 // batman/unk_00481b80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/emptystring_unk.h"
 #include <string.h>
 
 #include "../gameapi/gamecamera_unk.h"
@@ -10,10 +11,6 @@
 
 // FUNCTION: LEGOBATMAN 0x00481b80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00481b80(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 struct UnkBitWorld;
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
@@ -470,7 +467,7 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
                                i32 count) {
   char *techno_name = 0;
   char *target_name = 0;
-  char old_name[16] = "";
+  char old_name[16] = {0};
   i32 target_kind = 0;
   Operator00482aa0 *operator_object = 0;
   u8 movement = 0xff;

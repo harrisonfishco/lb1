@@ -504,12 +504,6 @@ void NuMemDestroyDiscardable(NUMEMDISCARDABLE *buffer) {
   NuMemFreeFn(buffer, ".\\numem_gen.cpp", 0x8a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_numem_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x006e25a0
 void Unk_006e25a0(void) {}
 

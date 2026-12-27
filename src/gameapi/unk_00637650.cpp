@@ -10,6 +10,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "anim_unk.h"
+#include "emptystring_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
@@ -112,13 +113,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00637660
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00637650(f32 *v, f32 a, i32 i) {
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
 
 #define Tag_TransferResetTimer 0.5f
 
@@ -646,7 +640,7 @@ void FUN_00638420(char *obj, char *target) {
   u16 a = qrand();
   f32 s = (f32)((f64)qrand() * 1.5259021893143654e-05 * 0.09f + 0.01f);
   *(f32 *)(obj + 0x68) = NuSinApprox(a) * s;
-  *(f32 *)(obj + 0x70) = NuSinApprox(a + 0x4000) * s;
+  *(f32 *)(obj + 0x70) = NuCosApprox(a) * s;
   FUN_005cf760(obj, 0, -1);
   *(f32 *)(obj + 0x68) = 0.0f;
   *(u8 *)(obj + 0x9ed) |= 1;
@@ -753,7 +747,7 @@ void FUN_006386f0(char *obj, i32 flag) {
           *(f32 *)(pl + 0x68) =
               NuSinApprox(a) * *(f32 *)(*(char **)(q + 0x24) + 0xb0);
           *(f32 *)(pl + 0x70) =
-              NuSinApprox(a + 0x4000) * *(f32 *)(*(char **)(q + 0x24) + 0xb0);
+              NuCosApprox(a) * *(f32 *)(*(char **)(q + 0x24) + 0xb0);
           *(f32 *)(pl + 0x133c) = 0.0f;
           Hint_SetComplete(g_unk00960e4c);
         }
