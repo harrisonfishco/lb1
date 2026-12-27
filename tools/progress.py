@@ -36,6 +36,8 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/link.tsv        how much of the whole exe src/ produces, per
                                 area, and what a link lacks (tools/decomp.py linkstat)
   tools/symbols/link-gog.tsv    the same areas of GOG's exe
+  tools/symbols/exe-map.tsv     what every byte of the exe is, and which of
+                                them src/ produces (linkstat; the site's map)
   src/**                        // FUNCTION: / // STUB: annotations
   brain/fn/*.md                 what each stub waits on (the site's stub board)
   git history of src/           the site's progress chart, recent matches, and who matched what
@@ -164,10 +166,11 @@ def homes(funcs, where):
 
 # --- history: main's past, from git ---------------------------------------------
 def history(funcs, lib, samples=90):
-    """[[unix time, sha, functions matched, bytes matched, stubs]], oldest
-    first: the annotations main had at the last commit of each day and at
-    `samples` commits spread over its history, sized as known today. Empty
-    without git, one entry in a shallow clone."""
+    """[[unix time, sha, functions matched, bytes matched, stubs, bytes of the
+    exe besides them]], oldest first: the annotations main had at the last
+    commit of each day and at `samples` commits spread over its history, sized
+    as known today, and what its link.tsv said of the rest of the file (None
+    before it was measured). Empty without git, one entry in a shallow clone."""
     def git(*a):
         return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout
     try:
@@ -193,7 +196,12 @@ def history(funcs, lib, samples=90):
             if a in funcs and a not in lib and kind.get(a) != MATCHED:
                 kind[a] = STUB if line.startswith("STUB") else MATCHED
         done = [a for a, k in kind.items() if k == MATCHED]
-        out.append([int(t), sha, len(done), sum(funcs[a][0] for a in done), len(kind) - len(done)])
+        try:
+            rest = [l.split("\t") for l in git("show", f"{sha}:{LINK.relative_to(ROOT)}").splitlines()]
+            rest = sum(int(r[4]) for r in rest if r[0] == "bytes" and r[1] != ".bss")  # the game's code has none there
+        except subprocess.SubprocessError:
+            rest = None
+        out.append([int(t), sha, len(done), sum(funcs[a][0] for a in done), len(kind) - len(done), rest])
     return out
 
 
@@ -412,17 +420,48 @@ def area_of(path):
     return len(AREAS)
 
 
+def opener(people, who):
+    """f(sha, name, email, subject) -> (login or None, PR number or None) of
+    whoever opened the PR a commit of main is: the account GitHub ties to the
+    commit, else the PR's opener (who: authors()), else a contributor of the
+    same name."""
+    by_sha, by_pr = who
+    logins = {p[0].lower(): p[0] for p in people}
+
+    def opened(sha, name, email, subject):
+        m = re.match(r"(?:\d+\+)?([\w-]+)@users\.noreply\.github\.com$", email)
+        pr = re.search(r"\(#(\d+)\)$", subject)
+        pr = int(pr.group(1)) if pr else None
+        return (m.group(1) if m else by_sha.get(sha) or by_pr.get(pr) or logins.get(name.lower())), pr
+    return opened
+
+
+def changes(people, who, most=14):
+    """The latest commits of main, newest first: [[unix time, sha, PR number or
+    None, who, [models], what changed]]."""
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", f"-{most}",
+                              "--format=%x01%H%x1f%at%x1f%an%x1f%ae%x1f%s%x1f%B", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    agent, opened, rows = agent_patterns(), opener(people, who), []
+    for chunk in out.split("\x01")[1:]:
+        sha, t, name, email, subject, message = chunk.split("\x1f", 5)
+        login, pr = opened(sha, name, email, subject)
+        rows.append([int(t), sha, pr, login or name, sorted(models_of(message, agent)),
+                     re.sub(r" \(#\d+\)$", "", subject)])
+    return rows
+
+
 def credits(funcs, lib, people, who=({}, {})):
-    """(table, recent, sources): who got each function to FUNCTION, from main's
+    """(table, sources): who got each function to FUNCTION, from main's
     history. A function counts for the commit (a squash-merged PR) that first
     gave it a non-STUB annotation, or did so again after it went back to STUB
-    (moving it later changes nothing), and is credited to that commit's author, which
-    is the PR's opener: the account GitHub ties to the commit, else the PR's
-    opener (who: authors()), else a contributor of the same name. models_of
-    adds the models. Only functions matched at HEAD count. table: [[name, login or
-    None, functions, bytes, [models]]], most bytes first. recent: newest
-    first [[unix time, sha, PR number or None, who, [models], functions, bytes,
-    [first addresses]]], at most 12 entries. sources: [[name, url, functions,
+    (moving it later changes nothing), and is credited to that commit's
+    opener(). models_of adds the models. Only functions matched at HEAD count.
+    table: [[name, login or None, functions, bytes, [models]]], most bytes
+    first. sources: [[name, url, functions,
     bytes]], whose code it was before we matched it: functions whose matching PR
     says it ported them from saga / saga-pc, and the Xiph libraries built from
     upstream source."""
@@ -432,9 +471,8 @@ def credits(funcs, lib, people, who=({}, {})):
              "--format=%x01%H%x1f%at%x1f%an%x1f%ae%x1f%s%x1f%B%x1f",
              "HEAD", "--", "src"], capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.SubprocessError):
-        return [], [], []
-    agent, (by_sha, by_pr) = agent_patterns(), who
-    logins = {p[0].lower(): p[0] for p in people}
+        return [], []
+    agent, opened = agent_patterns(), opener(people, who)
     line = re.compile(r"^\+\s*//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
     owner, commits = {}, []  # addr -> index into commits, while matched
     for chunk in out.split("\x01")[1:]:
@@ -449,12 +487,8 @@ def credits(funcs, lib, people, who=({}, {})):
         won = [a for a in add if a not in owner]
         if not won:
             continue
-        m = re.match(r"(?:\d+\+)?([\w-]+)@users\.noreply\.github\.com$", email)
-        pr = re.search(r"\(#(\d+)\)$", subject)
-        login = (m.group(1) if m else by_sha.get(sha) or (by_pr.get(int(pr.group(1))) if pr else None)
-                 or logins.get(name.lower()))
-        models = sorted(models_of(message, agent))
-        commits.append([int(t), sha, int(pr.group(1)) if pr else None, login or name, bool(login), models, won,
+        login, _ = opened(sha, name, email, subject)
+        commits.append([login or name, bool(login), sorted(models_of(message, agent)),
                         "saga" if re.search(r"\bsaga", subject, re.I) else
                         "xiph" if re.search(r"libvorbis|libogg", subject, re.I) else None])
         for a in won:
@@ -463,7 +497,7 @@ def credits(funcs, lib, people, who=({}, {})):
     for a, i in owner.items():
         per[i].append(a)
     for i, addrs in per.items():
-        _, _, _, who, linked, models, _, _ = commits[i]
+        who, linked, models, _ = commits[i]
         r = by.setdefault(who.lower(), [who, who if linked else None, 0, 0, set()])
         r[2] += len(addrs)
         r[3] += sum(funcs[a][0] for a in addrs)
@@ -472,17 +506,10 @@ def credits(funcs, lib, people, who=({}, {})):
     sources = []
     for key, name, url in (("saga", "opensaga.dev: saga and saga-pc", "https://github.com/opensagadev"),
                            ("xiph", "Xiph: libogg 1.1.3 and libvorbis 1.2.0", "https://xiph.org")):
-        got = [a for i, addrs in per.items() if commits[i][7] == key for a in addrs]
+        got = [a for i, addrs in per.items() if commits[i][3] == key for a in addrs]
         if got:
             sources.append([name, url, len(got), sum(funcs[a][0] for a in got)])
-    recent = []
-    for c in reversed(commits):
-        addrs = sorted((a for a in c[6] if a in owner and commits[owner[a]] is c), key=lambda a: -funcs[a][0])
-        if addrs:
-            recent.append([c[0], c[1], c[2], c[3], c[5], len(addrs), sum(funcs[a][0] for a in addrs), addrs[:3]])
-        if len(recent) == 12:
-            break
-    return table, recent, sources
+    return table, sources
 
 
 # --- the whole exe: link.tsv --------------------------------------------------
@@ -518,17 +545,13 @@ AREA_LABELS = {
 
 
 def exe_progress(funcs, lib, by, link=LINK):
-    """{areas: [[section, what, size, done]], file: [done, size], steps}:
-    what it takes for src/ to link into the original file. Game code is counted
-    now, the rest is as of the last make refresh. Of LINK_GOG only areas and
-    file mean anything: it counts no symbols."""
-    areas, syms = [], defaultdict(int)
+    """{areas: [[section, what, size, done]], file: [done, size], steps:
+    [[title, what, done, size]]}: how much of the original file src/ gives.
+    Game code is counted now, the rest is as of the last make refresh."""
+    areas = []
     for line in link.read_text(encoding="utf-8").splitlines():
-        if line.startswith("#"):
-            continue
         kind, *row = line.split("\t")
-        if kind == "sym":
-            syms[row[0], row[1]] = int(row[2])
+        if kind != "bytes":
             continue
         section, area, size, done = row[0], row[1], int(row[2]), int(row[3])
         if (section, area) == (".text", "game"):
@@ -542,39 +565,85 @@ def exe_progress(funcs, lib, by, link=LINK):
         got = [a for a in areas if pick(a[0])]
         return sum(a[3] for a in got), sum(a[2] for a in got)
 
-    def refs(kind, *statuses):
-        return sum(syms[kind, s] for s in statuses or ("ours", "spelled", "missing"))
-
     rest = lambda s: s not in (".text", ".rdata", ".data")
     text = lambda label: next((a[3], a[2]) for a in in_file if a[0] == ".text" and a[1] == label)
     linker = [a for a in in_file if rest(a[0]) or a[1] in (AREA_LABELS[".text", "thunks"],
                                                            AREA_LABELS[".text", "padding"])]
     file = (sum(a[3] for a in in_file), sum(a[2] for a in in_file))
-    functions = sum(1 for a in funcs if a not in lib)
-    # [group, title, what, done, total, unit]
     steps = [
-        ["run", "game functions written", "matched, or a stub that compiles",
-         by[MATCHED][0] + by[STUB][0], functions, ""],
-        ["run", "globals defined", "globals src/ uses that some file also defines, not only declares",
-         syms["data", "ours"], refs("data"), ""],
-        ["run", "functions the linker finds", "functions src/ calls or points at that it also has",
-         syms["function", "ours"], refs("function"), ""],
-        ["run", "one signature per name", "of those src/ has, referred to by the signature that defines them",
-         refs("data", "ours") + refs("function", "ours"),
-         refs("data", "ours", "spelled") + refs("function", "ours", "spelled"), ""],
-        ["same", ".text: game code", "functions matched byte for byte",
-         *text(AREA_LABELS[".text", "game"]), "B"],
-        ["same", ".text: static libraries", "the CRT and other libraries linked in",
-         *text(AREA_LABELS[".text", "libraries"]), "B"],
-        ["same", ".rdata", "strings, constants, vtables, exception tables", *share(lambda s: s == ".rdata"), "B"],
-        ["same", ".data", "globals that start with a value", *share(lambda s: s == ".data"), "B"],
-        ["same", ZEROED, "globals that start as zero: defined at the right address and size",
-         *share(lambda s: s == ZEROED), "B"],
-        ["same", "headers, .rsrc, .idata, .shr, CONST",
-         "and .text's jump table and padding: nothing here to decompile",
-         sum(a[3] for a in linker), sum(a[2] for a in linker), "B"],
+        ["The game's code", "every function, byte for byte", *text(AREA_LABELS[".text", "game"])],
+        ["Read-only data", ".rdata: strings, constants, vtables, exception tables", *share(lambda s: s == ".rdata")],
+        ["Globals", ".data: the ones that start with a value", *share(lambda s: s == ".data")],
+        ["Zeroed globals", "defined at the right address and size; they take no room in the file",
+         *share(lambda s: s == ZEROED)],
+        ["Libraries", "Microsoft's and NVIDIA's code: linked in, not compared yet",
+         *text(AREA_LABELS[".text", "libraries"])],
+        ["The linker's share", "headers, resources, import and jump tables, padding",
+         sum(a[3] for a in linker), sum(a[2] for a in linker)],
     ]
     return {"areas": areas, "file": file, "steps": steps}
+
+
+MAP = ROOT / "tools/symbols/exe-map.tsv"
+GLOBALS = ROOT / "tools/symbols/data.tsv"
+
+
+def spoken(symbol):
+    """A global's name without its decoration."""
+    if m := re.match(r"\?\?_7(\w+)@@6B", symbol):
+        return m.group(1) + " vtable"
+    if m := re.match(r"\?(\w+)@((?:\w+@)*)@[0-9]", symbol):
+        return "::".join([*m.group(2).split("@")[-2::-1], m.group(1)])
+    return re.sub(r"^_(?=[A-Za-z_])", "", symbol)
+
+
+def exe_map(units):
+    """{sections: [[name, address, bytes in the file]], kinds: [[section, what]],
+    runs: [[bytes since the last run's end, size, kind, 1 if src/ makes it, name,
+    index into units]]}: everything in Steam's exe but the game's functions, by
+    address, as of the last make refresh. A global src/ gives a size is one run,
+    made only if all of it is; the others start a run. Trailing empties dropped."""
+    sections, runs = [], []
+    for line in MAP.read_text(encoding="utf-8").splitlines():
+        kind, *r = line.split("\t")
+        if kind == "section":
+            sections.append([r[0], int(r[1], 16), int(r[3])])
+        elif kind == "run":
+            runs.append([int(r[0], 16), int(r[0], 16) + int(r[1]), r[2], len(r) > 3])
+    section = lambda a: next(s[0] for s in sections if s[1] <= a < s[1] + s[2])
+    unit = {u: i for i, u in enumerate(units)}
+    named = []
+    for line in GLOBALS.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#"):
+            a, size, name, sec, *src = line.split("\t")
+            if sec != ".bss":
+                named.append((int(a, 16), 0 if size == "-" else int(size), spoken(name), unit.get(src[0]) if src else None))
+    named.sort()
+    out, i = [], 0  # [start, end, area, made, name, unit]
+    starts = [n[0] for n in named]
+    for lo, hi, area, made in runs:
+        while lo < hi:
+            i = bisect.bisect_right(starts, lo) - 1
+            a, size, name, src = named[i] if i >= 0 else (0, 0, None, None)
+            after = starts[i + 1] if i + 1 < len(starts) else hi
+            inside = i >= 0 and (lo == a or lo < a + size)
+            end = min(hi, after, a + size if inside and size else hi)
+            row = [lo, end, area, made, name if inside else None, src if inside else None, a if inside else None]
+            if inside and out and out[-1][6] == a and out[-1][1] == lo:  # the same global goes on
+                out[-1][1], out[-1][3] = end, out[-1][3] and made
+            else:
+                out.append(row)
+            lo = end
+    kinds, rows, at = {}, [], 0
+    for lo, hi, area, made, name, src, _ in out:
+        sec = section(lo)
+        row = [lo - at, hi - lo, kinds.setdefault((sec, AREA_LABELS.get((sec, area)) or AREA_LABELS.get(area) or area),
+                                                  len(kinds)), int(made), name, src]
+        while row[-1] is None or len(row) == 4 and not row[-1]:
+            row.pop()
+        rows.append(row)
+        at = hi
+    return {"sections": sections, "kinds": list(kinds), "runs": rows}
 
 
 def write_badges(out, by, total, functions, areas, file):
@@ -602,7 +671,7 @@ def split_files():
                        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "LAYOUT_EXEMPT"))
 
 
-def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, paid):
+def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, paid, log):
     where, src_name = {}, {}
     # the declarator after the annotation: past comments, #if 0 and statements
     # without a "(" (externs, data), up to its { or ;. A SYNTHETIC has no source
@@ -663,8 +732,8 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
     except (OSError, subprocess.SubprocessError):
         sha = None
     data = {
-        "generated": datetime.date.today().isoformat(), "sha": sha, "repo": REPO,
-        "text": GAME, "total": total, "pct": pct,
+        "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "sha": sha, "repo": REPO,
+        "total": total, "pct": pct,
         "counts": {k: by[k][0] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "bytes": {k: by[k][1] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         # a function row: addr, size, state (m s n u l), name, unit it is
@@ -684,13 +753,14 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
         "areas": areas,
         # [who, GitHub login or null, functions, bytes, models], most bytes first
         "credits": paid[0],
-        # [time, sha, PR, who, models, functions, bytes, biggest addresses], newest first
-        "recent": paid[1],
+        # [time, sha, PR, who, models, what changed], newest first
+        "changes": log,
         # [name, url, functions, bytes]: code that was someone else's before we matched it
-        "sources": paid[2],
+        "sources": paid[1],
     }
     data["exe"] = exe_progress(funcs, lib, by)
-    data["exe"]["gog"] = exe_progress(funcs, lib, by, LINK_GOG)["file"]
+    data["exe"]["gog"] = exe_progress(funcs, lib, by, LINK_GOG)
+    data["map"] = exe_map(units)
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
     write_badges(out, by, total, sum(a not in lib for a in funcs), data["exe"]["areas"], data["exe"]["file"])
@@ -809,7 +879,7 @@ def main(argv):
         who = crew(argv[argv.index("--contributors") + 1] if "--contributors" in argv else None)
         accounts = authors(argv[argv.index("--authors") + 1] if "--authors" in argv else None)
         write_site(out, funcs, lib, names, state, saga_bodies(), total, by, pct, history(funcs, lib), who,
-                   credits(funcs, lib, who[0], accounts))
+                   credits(funcs, lib, who[0], accounts), changes(who[0], accounts))
         write_todo_list(out / "todo.md", funcs, state, names, by)
         print(f"site: {out}/index.html, todo: {out}/todo.md")
     if "--complete" in argv and (left := unmatched(state)):

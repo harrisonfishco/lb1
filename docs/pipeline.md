@@ -65,11 +65,11 @@ outside the game runs is checked like the rest and not counted;
 `make match` prints `N/M bytes matched` over the annotated functions it
 compiled.
 
-The site's `LEGOBatman.exe` view is the other count: bytes that `src/` produces
+The site's headline and map are the other count: bytes that `src/` produces
 at the original's address, over the size of the file or section. Game code is
 live from `src/`; data, zeroed globals and the symbols a
-link would lack are as of the last `make refresh` (`tools/symbols/link.tsv`;
-`tools/decomp.py linkstat` says how each is counted).
+link would lack are as of the last `make refresh` (`tools/symbols/link.tsv`,
+and `exe-map.tsv` for the map; `tools/decomp.py linkstat` says how each is counted).
 GOG's share is measured the same way from `src/` compiled with `LB1_GOG`,
 against GOG's exe and its own sections (`tools/symbols/link-gog.tsv`;
 `make progress` prints both).
@@ -100,7 +100,7 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` (skipped without the Ghidra project) |
 | `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
-| `tools/symbols/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/decomp.py linkstat` |
+| `tools/symbols/link.tsv`, `exe-map.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/decomp.py linkstat` |
 | `tools/symbols/link-gog.tsv` | GOG's exe (left as it is without it), `src/`, `gog.tsv`, `sizes.tsv` | `LB1_VERSION=gog tools/decomp.py linkstat` |
 
 The manifest generator never reads `src/`, so a PR can't change what it is

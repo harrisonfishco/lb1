@@ -10,6 +10,8 @@
   const hex = a => "0x" + a.toString(16).padStart(8, "0");
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // dates as the visitor's own browser writes them, in their time zone
+  const when = (t, opt) => new Date(t * 1000).toLocaleString(undefined, opt);
   const kb = b => b >= 1048576 ? (b / 1048576).toFixed(2) + " MB" : b >= 10240 ? Math.round(b / 1024) + " KB" : num(b) + " B";
   // rounded down, so 100 means nothing is left
   const down = (x, d = 0) => (Math.floor(x * 10 ** d) / 10 ** d).toFixed(d);
@@ -53,8 +55,9 @@
     area: unitArea[r[4] != null ? r[4] : r[9]] ?? AREA.length - 1,
   }));
   const byAddr = new Map(F.map(f => [f.a, f]));
-  const fnHash = /^#0x[0-9a-f]{4,8}$/i; // a link to one function
-  const short = f => f.name ? f.name.split("(")[0].trim().split(/\s+/).pop().replace(/^[*&]+/, "") : "FUN_" + f.a.toString(16).padStart(8, "0");
+  const made = Date.parse(D.generated) / 1000;
+  const fnHash = /^#0x[0-9a-f]{4,8}$/i; // a link to one address
+  const short = f => f.data ? f.name || f.kind.what : f.name ? f.name.split("(")[0].trim().split(/\s+/).pop().replace(/^[*&]+/, "") : "FUN_" + f.a.toString(16).padStart(8, "0");
   const STATE = { m: "matched", s: "stub", n: "to do, named", u: "to do", l: "library code" };
   const BLK = new Map((D.blockers || []).map(b => [b[0], { label: b[1], card: b[2] }]));
   const pctOf = f => f.st === "m" ? 100 : f.st === "s" ? f.fz : f.st === "l" ? null : 0;
@@ -79,6 +82,16 @@
     if (f.st === "m") u.mb += f.s, u.lib.mb += f.s, u.lib.nm++;
     if (f.st === "s") u.sb += f.s, u.lib.sb += f.s;
   }
+  // Everything in the exe that is not one of those functions: the strings,
+  // constants, tables, library code and so on, as items of the same map.
+  const KIND = D.map.kinds.map(([sec, what]) => ({ sec, what, st: what === "static libraries" ? "e" : sec === ".rdata" || sec === ".data" ? "d" : "k" }));
+  let end = 0;
+  const G = D.map.runs.map(([skip, size, k, ours, name, u]) => {
+    const a = end + skip, file = unitName(u);
+    end = a + size;
+    return { a, s: size, st: KIND[k].st, kind: KIND[k], ours: !!ours, name: name || null, file, u: file ? unitBy.get(file.replace(/^src\//, "")) : undefined, data: true };
+  });
+  const M = F.concat(G).sort((a, b) => a.a - b.a);
   // The linker lays a file out in one run of addresses (tools/manifest.py fails
   // the build if the matched functions of two files interleave), so they say
   // where it starts and ends. The files that rule exempts (D.split) hold
@@ -116,29 +129,29 @@
   const C = D.counts, B = D.bytes;
   const game = C.matched + C.stub + C.named + C.unknown;
   const done = C.matched === game; // nothing left to match
-  const [exeDone, exeSize] = D.exe.file;
+  const [exeDone, exeSize] = D.exe.file, gog = D.exe.gog.file;
+  const exeAt = 100 * exeDone / exeSize;
+  const part = (...secs) => { const got = D.exe.areas.filter(r => secs.includes(r[0])); return [d3.sum(got, r => r[3]), d3.sum(got, r => r[2])]; };
   (function hero() {
     const pct = $("#pct");
-    pct.textContent = $("#pctw").textContent = D.pct.toFixed(2);
-    count(pct, D.pct, 1800, v => v.toFixed(2));
-    $("#bytes").textContent = num(B.matched) + " of " + num(D.total);
-    $("#gen").innerHTML = "updated " + esc(D.generated) + (D.sha ? ' · <a href="' + GH + "/commit/" + D.sha + '">' + D.sha.slice(0, 7) + "</a>" : "");
-    $("#foot").textContent = "LB1 · " + num(game) + " functions, " + num(D.total) + " bytes of game code";
+    pct.textContent = $("#pctw").textContent = down(exeAt, 2);
+    count(pct, exeAt, 1800, v => down(v, 2));
+    $("#bytes").textContent = num(exeDone) + " of " + num(exeSize);
+    $("#gen").innerHTML = `updated <time datetime="${esc(D.generated)}">${esc(when(made, { dateStyle: "medium", timeStyle: "short" }))}</time>` +
+      (D.sha ? ' · <a href="' + GH + "/commit/" + D.sha + '">' + D.sha.slice(0, 7) + "</a>" : "");
+    $("#foot").textContent = "LB1 · " + num(game) + " functions, " + num(exeSize) + " bytes of LEGOBatman.exe";
 
-    $("#bar").innerHTML = `<u data-w="${D.pct.toFixed(2)}"></u><u data-w="${(100 * B.stub / D.total).toFixed(2)}"></u>`;
-    const [gogDone, gogSize] = D.exe.gog;
-    //$("#allexe").innerHTML = `<code>LEGOBatman.exe</code> as a whole is ${down(100 * exeDone / exeSize, 1)}% from source (GOG's: ${down(100 * gogDone / gogSize, 1)}%): <a href="#exe">what is left</a>.`;
+    const [libDone, libSize] = D.exe.areas.find(r => r[1] === "static libraries").slice(2).reverse();
+    $("#bar").innerHTML = `<u data-w="${exeAt.toFixed(2)}"></u><u data-w="${(100 * (libSize - libDone) / exeSize).toFixed(2)}"></u>`;
+    $("#builds").innerHTML = [["Steam", exeAt], ["GOG", 100 * gog[0] / gog[1]], ["The game's own code", D.pct]]
+      .map(([name, p]) => `<span><b>${down(p, p === 100 ? 0 : 2)}%</b> ${name}</span>`).join("");
 
-    const stats = done ? [
-      ["m", C.matched, "functions matched", "all of them, byte for byte"],
-      ["m", B.matched, "bytes of game code", "none left to match"],
+    const [ours, data] = part(".rdata", ".data");
+    const stats = [
+      ["m", C.matched, "functions matched", done ? "all of the game's code" : "of " + num(game) + ", byte for byte"],
+      ["m", ours, "bytes of data from source", "of " + num(data) + ": strings, tables, globals"],
       ["", new Set(F.filter(f => f.st === "m").map(f => f.file)).size, "source files", "C and C++ in src/"],
-      ["u", exeDone, "bytes of the exe from source", "of " + num(exeSize) + " in all of LEGOBatman.exe"],
-    ] : [
-      ["m", C.matched, "functions matched", "of " + num(game) + ", byte for byte"],
-      ["s", C.stub, C.stub === 1 ? "stub" : "stubs", "written, not exact yet: " + kb(B.stub)],
-      ["u", C.named + C.unknown, "to do", num(C.named) + " of them have a name"],
-      ["", D.total - B.matched, "bytes to go", "of " + kb(D.total) + " of game code"],
+      ["u", exeSize - exeDone, "bytes to go", "until the file's hash is the original's"],
     ];
     $("#stats").innerHTML = stats.map(s => `<div class="${s[0]}"><dt data-n="${s[1]}">${num(s[1])}</dt><dd><b>${s[2]}</b>${s[3]}</dd></div>`).join("");
     $$("#stats dt").forEach((el, i) => count(el, +el.dataset.n, 1400, v => num(Math.round(v)), 120 * i));
@@ -638,8 +651,8 @@
 
   // --- the map ---------------------------------------------------------------------
   const cv = $("#cv"), ctx = cv.getContext("2d"), stage = $("#stage"), tip = $("#tip");
-  // game code is not one run of .text: D.text is its [lo, hi) regions, laid end to end on the address map
-  const REG = D.text, BASE = [], KMAX = 220;
+  // the exe map is the file, first byte to last: its sections' bytes laid end to end
+  const REG = D.map.sections.map(([, a, size]) => [a, a + size]), BASE = [], KMAX = 500;
   let SPAN = 0;
   for (const [lo, hi] of REG) { BASE.push(SPAN); SPAN += hi - lo; }
   const offOf = a => { let i = REG.length - 1; while (i && a < REG[i][0]) i--; return BASE[i] + a - REG[i][0]; };
@@ -650,10 +663,11 @@
   let W = 0, H = 0, GUT = 78, rows = 0, BPR = 0, RH = 0, bands = [], leaves = [], groups = [], mapped = false, hatch = null, pal = {};
   const ink = new Map();
   const inkOn = c => { let v = ink.get(c); if (!v) ink.set(c, v = d3.lab(c).l > 62 ? "#101010" : "#ffffff"); return v; };
-  const lit = f => f.st !== "l" && f.u.on && (!S.blk || f.blk === S.blk) && (S.area == null || f.area === S.area) && (!S.hits || S.hits.has(f));
+  let all = true; // no file is switched off: what is in none shows too
+  const lit = f => f.data ? (f.u ? f.u.on : all) && !S.blk && S.area == null && (!S.hits || S.hits.has(f)) : f.st !== "l" && f.u.on && (!S.blk || f.blk === S.blk) && (S.area == null || f.area === S.area) && (!S.hits || S.hits.has(f));
 
   function palette() {
-    pal = { m: css("--good"), s: css("--stub"), n: css("--named"), u: css("--todo"), l: css("--lib"), accent: css("--accent"), bg: css("--map-bg"), dim: css("--dim") };
+    pal = { m: css("--good"), s: css("--stub"), n: css("--named"), u: css("--todo"), l: css("--lib"), ours: css("--ours"), d: css("--left"), e: css("--vendor"), k: css("--linker"), accent: css("--accent"), bg: css("--map-bg"), dim: css("--dim") };
     const p = document.createElement("canvas"); p.width = p.height = 8;
     const g = p.getContext("2d");
     g.fillStyle = "#b8860b"; g.fillRect(0, 0, 8, 8); g.strokeStyle = "#5c4300"; g.lineWidth = 2;
@@ -661,6 +675,7 @@
     hatch = ctx.createPattern(p, "repeat");
   }
   function fill(f) {
+    if (f.data) return f.ours ? pal.ours : pal[f.st];
     if (S.mode === "status") return pal[f.st];
     if (f.st === "l") return pal.l;
     if (f.st === "m") return RAMP[100];
@@ -672,19 +687,26 @@
   function layout() {
     const r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     W = Math.round(r.width); H = Math.round(r.height);
-    GUT = W < 560 ? 68 : 78; // the address map's gutter of library names
+    GUT = W < 560 ? 68 : 78; // the exe map's gutter: section and library names
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // address map: rows of BPR bytes, all the game code on screen at 1x
+    // exe map: rows of BPR bytes, the whole file on screen at 1x
     rows = Math.max(40, Math.floor(H / 5.2));
     BPR = Math.ceil(SPAN / rows / 256) * 256;
     rows = Math.ceil(SPAN / BPR); RH = H / rows;
     const tally = d3.range(rows).map(() => new Map());
-    for (const f of F) if (f.u) { const m = tally[Math.floor(offOf(f.a) / BPR)]; m.set(f.u.lib, (m.get(f.u.lib) || 0) + f.s); }
+    for (const f of M) { // what most of a row is: a library of the game's code, or a section
+      const name = f.data ? f.st === "e" ? "libraries" : f.kind.sec : f.u ? f.u.lib.name : "libraries";
+      let off = offOf(f.a), left = f.s;
+      while (left > 0) {
+        const r = Math.floor(off / BPR), n = Math.min(left, (r + 1) * BPR - off), m = tally[r];
+        m.set(name, (m.get(name) || 0) + n); off += n; left -= n;
+      }
+    }
     bands = [];
     tally.forEach((m, i) => {
-      const top = d3.greatest(m, d => d[1]), lib = top ? top[0] : null, b = bands[bands.length - 1];
-      if (b && (b.lib === lib || !lib)) b.r1 = i; else if (lib) bands.push({ lib, r0: i, r1: i });
+      const top = d3.greatest(m, d => d[1]), name = top ? top[0] : null, b = bands[bands.length - 1];
+      if (b && (b.name === name || !name)) b.r1 = i; else if (name) bands.push({ name, r0: i, r1: i });
     });
     mapped = false;
     if (S.view === "tree") treemap();
@@ -749,11 +771,11 @@
     const k = t.k, rh = RH * k, gap = rh > 4 ? Math.min(1.5, rh * .14) : 0;
     const r0 = Math.max(0, Math.floor(-t.y / rh)), r1 = Math.min(rows - 1, Math.floor((H - t.y) / rh));
     const a0 = addrOf(r0 * BPR), a1 = addrOf((r1 + 1) * BPR);
-    let i = d3.bisector(f => f.a).left(F, a0);
-    if (i > 0 && F[i - 1].a + F[i - 1].s > a0) i--;
+    let i = d3.bisector(f => f.a).left(M, a0);
+    if (i > 0 && M[i - 1].a + M[i - 1].s > a0) i--;
     const start = i, names = S.labels && rh >= 13;
-    for (; i < F.length && F[i].a < a1; i++) {
-      const f = F[i];
+    for (; i < M.length && M[i].a < a1; i++) {
+      const f = M[i];
       ctx.globalAlpha = lit(f) ? 1 : f.st === "l" ? .5 : .12;
       ctx.fillStyle = fill(f);
       spans(f, t, (x, y, w, h) => { if (x < W && x + w > GUT && y < H && y + h > 0) ctx.fillRect(x, y, Math.max(.7, w - (w > 3 ? 1 : 0)), h - gap); });
@@ -762,16 +784,16 @@
     if (rh >= 7) { // where one file ends and the next begins
       ctx.fillStyle = "#ffffff";
       for (let j = Math.max(1, start); j < i; j++) {
-        const f = F[j], p = F[j - 1];
-        if (f.u && p.u !== f.u) { let once = true; spans(f, t, (x, y, w, h) => { if (once) ctx.fillRect(x - 1.5, y - 1, 2, h - gap + 2); once = false; }); }
+        const f = M[j], p = M[j - 1];
+        if (f.u && !f.data && p.u !== f.u) { let once = true; spans(f, t, (x, y, w, h) => { if (once) ctx.fillRect(x - 1.5, y - 1, 2, h - gap + 2); once = false; }); }
       }
     }
     if (names) {
       ctx.textBaseline = "middle"; ctx.textAlign = "left";
       const two = rh >= 30;
       for (let j = start; j < i; j++) {
-        const f = F[j];
-        if (!lit(f)) continue;
+        const f = M[j];
+        if (f.data ? !f.name && f.s < 16 : !lit(f)) continue;
         let once = true;
         spans(f, t, (x, y, w, h) => {
           if (!once || w < 40 || x > W || x + w < GUT) return;
@@ -782,8 +804,8 @@
           ctx.fillText(clip(short(f), ww, 6.7), xx, y + (h - gap) / 2 - (two ? 7 : 0));
           if (two) {
             ctx.globalAlpha = .72; ctx.font = "10px " + MONO;
-            const p = pctOf(f), where = (j === 0 || F[j - 1].u !== f.u) && f.u ? "▸ " + f.u.key.split("/").pop() + " · " : "";
-            ctx.fillText(clip(where + f.s + " B" + (f.st === "s" && p != null ? " · " + down(p) + "%" : ""), ww, 6.1), xx, y + (h - gap) / 2 + 8);
+            const p = pctOf(f), where = !f.data && (j === 0 || M[j - 1].u !== f.u) && f.u ? "▸ " + f.u.key.split("/").pop() + " · " : "";
+            ctx.fillText(clip(where + num(f.s) + " B" + (f.st === "s" && p != null ? " · " + down(p) + "%" : ""), ww, 6.1), xx, y + (h - gap) / 2 + 8);
             ctx.globalAlpha = 1;
           }
         });
@@ -795,18 +817,18 @@
       spans(f, t, (x, y, w, h) => ctx.strokeRect(x - .5, y - .5, Math.max(2, w), Math.max(2, h - gap + 1)));
     }
     const lead = S.hover || S.pin;
-    if (lead && lead.u && lead.u.runs) { // the whole range of its file
+    if (lead && !lead.data && lead.u && lead.u.runs) { // the whole range of its file
       ctx.fillStyle = "rgba(255,255,255,.22)";
       for (const [lo, hi] of lead.u.runs) spans({ a: lo, s: offOf(hi - 1) - offOf(lo) + 1 }, t, (x, y, w, h) => { if (y < H && y + h > 0) ctx.fillRect(x, y, w, h - gap); });
     }
-    // gutter: which library each stretch of rows belongs to
+    // gutter: the library or section each stretch of rows belongs to
     ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, GUT - 2, H);
     ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.font = "700 11px " + MONO;
     for (const b of bands) {
       const y0 = Math.max(0, t.y + b.r0 * rh), y1 = Math.min(H, t.y + (b.r1 + 1) * rh);
       if (y1 <= y0) continue;
-      ctx.fillStyle = tint(b.lib.name); ctx.fillRect(GUT - 8, y0 + 1, 3, Math.max(1, y1 - y0 - 2));
-      if (y1 - y0 >= 13) ctx.fillText(clip(b.lib.name, GUT - 16, 6.7), GUT - 13, (y0 + y1) / 2);
+      ctx.fillStyle = libBy.has(b.name) ? tint(b.name) : pal.dim; ctx.fillRect(GUT - 8, y0 + 1, 3, Math.max(1, y1 - y0 - 2));
+      if (y1 - y0 >= 13) ctx.fillText(clip(b.name, GUT - 16, 6.7), GUT - 13, (y0 + y1) / 2);
     }
   }
 
@@ -886,10 +908,12 @@
     if (px < GUT) return null;
     const row = Math.floor((py - t.y) / (RH * t.k)), col = (px - t.x - GUT * t.k) / ((W - GUT) / BPR * t.k);
     if (row < 0 || row >= rows || col < 0 || col >= BPR) return null;
-    const a = addrOf(row * BPR + col), i = d3.bisector(f => f.a).right(F, a) - 1;
-    return i >= 0 && a < F[i].a + F[i].s ? F[i] : null;
+    const a = addrOf(row * BPR + col), i = d3.bisector(f => f.a).right(M, a) - 1;
+    return i >= 0 && a < M[i].a + M[i].s ? M[i] : null;
   }
+  const DATA = { d: "not the original's yet", e: "linked in, not compared yet", k: "not made yet" };
   function describe(f) {
+    if (f.data) return f.ours ? "from source" : DATA[f.st];
     const p = pctOf(f);
     return STATE[f.st] + (f.st === "s" ? (p == null ? ", not scored yet" : ", " + p.toFixed(1) + "% alike" + (f.stale ? " (older score)" : "")) : "");
   }
@@ -899,10 +923,10 @@
     if (!f) { tip.style.display = "none"; return; }
     const where = f.file ? f.file.replace(/^src\//, "") : f.u ? "probably " + f.u.key : "";
     tip.innerHTML = `<b>${esc(f.name || short(f))}</b><span><em>${hex(f.a)}</em> · ${num(f.s)} bytes · <em>${describe(f)}</em></span>` +
-      (where ? `<span>${esc(where)}</span>` : "") + (f.st !== "l" ? `<span>${esc(place(f))}</span>` : "") +
+      (where ? `<span>${esc(where)}</span>` : "") + (f.data ? `<span>${esc(f.kind.sec + ", " + f.kind.what)}</span>` : f.st !== "l" ? `<span>${esc(place(f))}</span>` : "") +
       (f.blk && BLK.get(f.blk) ? `<span>in the way: <em>${esc(BLK.get(f.blk).label)}</em></span>` : "");
     tip.style.display = "block";
-    tip.style.borderLeftColor = f.st === "m" ? pal.m : f.st === "s" ? pal.s : f.st === "l" ? pal.dim : RAMP[0];
+    tip.style.borderLeftColor = f.st === "m" ? pal.m : f.st === "s" ? pal.s : f.data ? fill(f) : f.st === "l" ? pal.dim : RAMP[0];
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, ev.clientX + 16)) + "px";
     tip.style.top = (ev.clientY + 20 + th > innerHeight ? ev.clientY - th - 12 : ev.clientY + 20) + "px";
@@ -923,25 +947,25 @@
     history.replaceState(null, "", "#" + addr); // the address bar is the link to what is pinned
     const link = (href, text) => `<a href="${esc(href)}">${text}</a>`;
     const bits = [
-      `<span class="tag ${f.st}">${STATE[f.st]}</span>`,
-      `<code>${addr}</code>`, num(f.s) + " bytes", esc(place(f)),
+      `<span class="tag ${f.data ? f.ours ? "m" : "u" : f.st}">${f.data ? describe(f) : STATE[f.st]}</span>`,
+      `<code>${addr}</code>`, num(f.s) + " bytes", esc(f.data ? f.kind.sec + ", " + f.kind.what : place(f)),
       f.st === "s" ? (p == null ? "not scored yet" : p.toFixed(1) + "% alike" + (f.stale ? " (scored before its file last changed)" : "")) : "",
       f.file ? link(`${GH}/blob/${REF}/${f.file}`, esc(f.file)) : f.u ? "no file yet; its neighbours are in <code>" + esc(f.u.key) + "</code>" : "",
       f.saga ? link("https://github.com/opensagadev/saga/blob/main/src/" + f.saga, "saga has a body") : "",
-      f.how && f.st !== "m" ? "name from: " + esc(f.how) : "",
+      f.how && f.st !== "m" && !f.data ? "name from: " + esc(f.how) : "",
     ].filter(Boolean);
     el.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h4>${esc(f.name || short(f))}</h4>` +
       `<div class="meta">${bits.join(" <span>·</span> ")}</div>` +
       (f.st === "s" ? `<div class="note">${b ? "<b>In the way: " + esc(b.label) + ".</b> " : ""}${note ? esc(note) : "Nobody has written down what is in the way yet."} ` +
         (b ? link(NOTES + b.card, "the compiler notes on it") + " · " : "") + (note ? link(`${GH}/blob/${REF}/brain/fn/${addr.slice(2)}.md`, "its note") : "") + "</div>" : "") +
-      `<div class="meta"><button class="copy" type="button" data-c="make brief FUNC=${addr}">make brief FUNC=${addr}</button>` +
-      (f.st !== "m" ? `<button class="copy" type="button" data-c="make ${f.st === "s" ? "match" : "new"} FUNC=${addr}">make ${f.st === "s" ? "match" : "new"} FUNC=${addr}</button>` : "") +
+      '<div class="meta">' + (f.data ? "" : `<button class="copy" type="button" data-c="make brief FUNC=${addr}">make brief FUNC=${addr}</button>`) +
+      (f.st !== "m" && !f.data ? `<button class="copy" type="button" data-c="make ${f.st === "s" ? "match" : "new"} FUNC=${addr}">make ${f.st === "s" ? "match" : "new"} FUNC=${addr}</button>` : "") +
       `<button class="copy" type="button" data-c="${esc(location.origin + location.pathname)}#${addr}">copy link</button></div>`;
     $(".x", el).onclick = () => pin(null);
     move(el, { opacity: [0, 1], transform: ["translateY(10px)", "none"] }, { duration: 300, easing: "ease-out" });
     if (f.file) source(f, el);
   }
-  // a pinned function's code, fetched from the repository at the commit this page was built from
+  // a pinned function's or global's code, fetched from the repository at the commit this page was built from
   const texts = new Map(); // file -> the promise of its text
   const raw = (ref, file) => fetch(`https://raw.githubusercontent.com/${D.repo || "opensagadev/lb1"}/${ref}/${file}`)
     .then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)));
@@ -951,17 +975,17 @@
     let lines;
     try { lines = (await text).split("\n"); } catch (e) { texts.delete(f.file); return; } // the link to the file is above
     // a SYNTHETIC mark has no body of its own: the compiler wrote that function
-    const mark = new RegExp(`^// (FUNCTION|STUB): LEGOBATMAN 0x0*${f.a.toString(16)}\\b`, "i");
+    const mark = new RegExp(`^// (FUNCTION|STUB|GLOBAL): LEGOBATMAN 0x0*${f.a.toString(16)}\\b`, "i");
     const from = lines.findIndex(l => mark.test(l));
     if (from < 0 || S.pin !== f) return;
     // past the comments and marks under it, then to the brace that closes it (or the ; of a bare
     // declaration), at most up to the next annotated thing
     let to = from + 1, depth = 0, opened = false;
     while (lines[to]?.startsWith("//")) to++;
-    while (to < lines.length && !/^\/\/ (FUNCTION|STUB|SYNTHETIC):/.test(lines[to])) {
+    while (to < lines.length && !/^\/\/ (FUNCTION|STUB|SYNTHETIC|GLOBAL):/.test(lines[to])) {
       const code = lines[to++].replace(/"(\\.|[^"\\])*"|'(\\.|[^'\\])*'|\/\/.*/g, "");
       for (const c of code) if (c === "{") { depth++; opened = true; } else if (c === "}") depth--;
-      if (opened ? depth <= 0 : /\)\s*(const)?\s*;\s*$/.test(code)) break;
+      if (opened ? depth <= 0 : (f.data ? /;\s*$/ : /\)\s*(const)?\s*;\s*$/).test(code)) break;
     }
     while (to > from + 1 && !lines[to - 1].trim()) to--;
     $(".src", el)?.remove();
@@ -983,11 +1007,11 @@
   }
   function flyTo(thing) { // a function, a unit or a library
     if (S.view === "tree") { const b = thing.box; if (b) fly(b.x0, b.y0, b.x1, b.y1, thing.a ? 60 : KMAX); return; }
-    const fns = thing.a ? [thing] : thing.fns || thing.units.flatMap(u => u.fns);
+    const fns = thing.a != null ? [thing] : thing.fns || thing.units.flatMap(u => u.fns);
     if (!fns.length) return;
     const lo = offOf(d3.min(fns, f => f.a)), hi = d3.max(fns, f => offOf(f.a) + f.s);
     const r0 = Math.floor(lo / BPR), r1 = Math.floor((hi - 1) / BPR), px = (W - GUT) / BPR;
-    if (thing.a && r0 === r1) { const w = Math.max(thing.s * px, 4); fly(GUT + (lo % BPR) * px - w, r0 * RH - RH * 2, GUT + (lo % BPR) * px + 2 * w, (r1 + 1) * RH + RH * 2, 90); } else fly(GUT, r0 * RH, W, (r1 + 1) * RH, 40);
+    if (thing.a != null && r0 === r1) { const w = Math.max(thing.s * px, 4); fly(GUT + (lo % BPR) * px - w, r0 * RH - RH * 2, GUT + (lo % BPR) * px + 2 * w, (r1 + 1) * RH + RH * 2, 160); } else fly(GUT, r0 * RH, W, (r1 + 1) * RH, 40);
   }
 
   // --- controls ----------------------------------------------------------------------
@@ -1011,9 +1035,6 @@
   }
   const places = [
     seg("#view", v => {
-      $("#map").classList.toggle("exe", v === "exe");
-      if (v === "exe") return;
-      places.forEach(p => p(false)); // #mode had no size while the exe was up
       S.view = v; S.hover = null; if (v === "tree") treemap(); sel.call(zoom.transform, T[v]); legend(); draw(); move(cv, { opacity: [.2, 1] }, { duration: 350 });
     }),
     seg("#mode", v => { S.mode = v; legend(); draw(); }),
@@ -1027,6 +1048,11 @@
   function legend() {
     const k = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
     const lib = k(pal.l, "library code, not counted");
+    if (S.view === "addr") {
+      $("#legend").innerHTML = k(RAMP[100], "code, matched") + (done ? "" : k(RAMP[0], "code, to do")) + k(pal.ours, "data from source") + k(pal.d, "data, not the same yet") +
+        k(pal.e, "Microsoft's and NVIDIA's libraries, not compared yet") + k(pal.k, "resources and what the linker makes") + k(pal.bg, "padding");
+      return;
+    }
     $("#legend").innerHTML = done ? k(RAMP[100], "matched") + lib : S.mode === "match"
       ? `<span>0%<span class="ramp" style="background:linear-gradient(90deg,${d3.range(0, 101, 10).map(i => RAMP[i]).join(",")})"></span>100% identical</span>` +
         (C.stub ? k("repeating-linear-gradient(135deg,#b8860b 0 3px,#5c4300 3px 5px)", "stub, not scored yet") : "") + lib
@@ -1040,7 +1066,7 @@
     const s = q.value.trim().toLowerCase();
     if (!s) { S.hits = null; $("#qn").textContent = ""; draw(); return []; }
     const h = /^(0x)?[0-9a-f]{4,8}$/.test(s) ? s.replace(/^0x/, "").replace(/^0+/, "") : null;
-    const hits = F.filter(f => f.st !== "l" && ((f.name && f.name.toLowerCase().includes(s)) || (f.u && f.u.key.toLowerCase().includes(s)) ||
+    const hits = (S.view === "tree" ? F : M).filter(f => f.st !== "l" && ((f.name && f.name.toLowerCase().includes(s)) || (f.u && f.u.key.toLowerCase().includes(s)) ||
       (h && f.a.toString(16).startsWith(h))));
     S.hits = new Set(hits);
     $("#qn").textContent = num(hits.length) + " found";
@@ -1050,7 +1076,7 @@
   q.addEventListener("input", search);
   q.addEventListener("keydown", e => {
     if (e.key !== "Enter") return;
-    const hits = search().filter(f => f.u.on);
+    const hits = search().filter(f => !f.u || f.u.on);
     if (hits.length) { flyTo(hits[0]); pin(hits[0]); }
   });
 
@@ -1063,6 +1089,7 @@
   files.innerHTML = libs.map((l, i) => `<details open><summary><input type="checkbox" checked data-l="${i}" aria-label="${esc(l.name)}"><span class="n" data-l="${i}" style="color:${tint(l.name)}">${esc(l.name)}</span><span class="p">${pc(l.mb, l.bytes)}</span>${bar(l)}</summary>` +
     l.units.map(u => `<label class="f" title="${esc(u.key)}${u.guess ? " (by its neighbours)" : ""}"><input type="checkbox" checked data-u="${units.indexOf(u)}"><span class="n" data-u="${units.indexOf(u)}">${esc(u.label)}</span><span class="p">${pc(u.mb, u.bytes)}</span>${bar(u)}${ranges(u)}</label>`).join("") + "</details>").join("");
   function sync() {
+    all = units.every(u => u.on);
     $$("input[data-u]", files).forEach(c => c.checked = units[c.dataset.u].on);
     $$("input[data-l]", files).forEach(c => { const us = libs[c.dataset.l].units, n = us.filter(u => u.on).length; c.checked = n > 0; c.indeterminate = n > 0 && n < us.length; });
     draw();
@@ -1087,11 +1114,7 @@
     const s = e.target.value.trim().toLowerCase();
     $$(".f", files).forEach(el => el.classList.toggle("hide", !!s && !el.title.toLowerCase().includes(s)));
   });
-  function only(l) { units.forEach(u => u.on = u.lib === l); sync(); }
-  function toMap() { // from further down the page, to a view that has the canvas
-    if ($("#map").classList.contains("exe")) $('#view [data-v="addr"]').click();
-    $("#map").scrollIntoView();
-  }
+  const toMap = () => $("#map").scrollIntoView(); // from further down the page
 
   // one filter at a time: the stubs of a blocker, or the functions of an area
   const chip = $("#chip");
@@ -1109,25 +1132,25 @@
   }
   $("button", chip).onclick = () => filter(null, null);
 
-  // --- the climb: history and libraries -------------------------------------------------
+  // --- the climb: how the whole file got here -------------------------------------------------
   function chart() {
-    const svg = d3.select("#chart"), w = $("#chart").clientWidth, h = 320, m = { t: 16, r: 18, b: 28, l: 40 };
-    let hist = (D.history || []).map(r => ({ t: r[0], p: 100 * r[3] / D.total, n: r[2] }));
+    const svg = d3.select("#chart"), w = $("#chart").clientWidth, h = w < 560 ? 300 : 470, m = { t: 16, r: 18, b: 28, l: 40 };
+    let hist = (D.history || []).map(r => ({ t: r[0], p: 100 * (r[3] + (r[5] || 0)) / exeSize, code: 100 * r[3] / D.total }));
     svg.selectAll("*").remove();
     if (hist.length < 2) { svg.append("text").attr("x", 12).attr("y", 30).attr("fill", pal.dim).text("No history in this build (a shallow clone)."); return; }
     let hi = 0;
     hist.forEach(d => { d.t = hi = Math.max(hi, d.t); });
-    hist.push({ t: Math.max(hi, Date.parse(D.generated) / 1000 || hi), p: D.pct, n: C.matched });
+    hist.push({ t: Math.max(hi, made), p: exeAt, code: D.pct });
     // one step per sampled commit, not per day: the work came in bursts
     const x = d3.scaleLinear().domain([0, hist.length - 1]).range([m.l, w - m.r]);
     const days = [];
     hist.forEach((d, i) => {
-      d.i = i; d.day = new Date(d.t * 1000).toLocaleDateString("en", { month: "short", day: "numeric" });
+      d.i = i; d.day = when(d.t, { month: "short", day: "numeric" });
       if (!i || d.day !== hist[i - 1].day) days.push(d);
     });
     let edge = -1e9;
     const ticks = days.filter(d => x(d.i) - edge >= 58 && (edge = x(d.i), true));
-    const y = d3.scaleLinear().domain([0, Math.min(100, Math.ceil((D.pct + 4) / 10) * 10)]).range([h - m.b, m.t]);
+    const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
     svg.attr("viewBox", `0 0 ${w} ${h}`);
     svg.append("defs").html(`<linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${pal.accent}" stop-opacity=".45"/><stop offset="1" stop-color="${pal.accent}" stop-opacity="0"/></linearGradient>`);
     svg.append("g").attr("class", "grid").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y).attr("y2", y);
@@ -1135,21 +1158,11 @@
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%").tickSize(0).tickPadding(8)).select(".domain").remove();
     const X = d => x(d.i);
     svg.append("path").attr("class", "area").attr("d", d3.area().x(X).y0(y(0)).y1(d => y(d.p)).curve(d3.curveStepAfter)(hist));
+    svg.append("path").attr("class", "line code").attr("d", d3.line().x(X).y(d => y(d.code)).curve(d3.curveStepAfter)(hist));
     const line = svg.append("path").attr("class", "line").attr("d", d3.line().x(X).y(d => y(d.p)).curve(d3.curveStepAfter)(hist));
     return line.node();
   }
-  $("#libs").innerHTML = libs.map((l, i) => `<div class="lib" data-l="${i}"><b style="color:${tint(l.name)}">${esc(l.name)}<small>${num(l.nm)} of ${num(l.nf)}</small></b>` +
-    `<div class="stack"><u data-w="${(100 * l.mb / l.bytes).toFixed(2)}"></u><u data-w="${(100 * l.sb / l.bytes).toFixed(2)}"></u></div><div class="pc">${down(100 * l.mb / l.bytes, 1)}%</div></div>`).join("") +
-    (units.some(u => u.guess) ? '<p class="sub" style="margin:12px 6px 0;font-size:13px">A function with no file yet is counted where its neighbours are.</p>' : "");
-  $("#libs").addEventListener("click", e => {
-    const el = e.target.closest(".lib");
-    if (!el) return;
-    const l = libs[el.dataset.l];
-    only(l); toMap();
-    setTimeout(() => flyTo(l), 500);
-  });
-
-  // --- areas, recently matched ---------------------------------------------------------------
+  // --- areas ---------------------------------------------------------------
   $("#areas").innerHTML = AREA.map(([name, what, nf, nm, bytes, mb, sb], i) => nf ?
     `<div class="area" data-a="${i}" tabindex="0" role="button"><b>${esc(name)}<small>${esc(what)}</small></b>` +
     `<div class="stack"><u data-w="${(100 * mb / bytes).toFixed(2)}"></u><u data-w="${(100 * sb / bytes).toFixed(2)}"></u></div>` +
@@ -1167,40 +1180,33 @@
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault(); pickArea(e);
   });
-  // --- the map's third view: what the whole file takes ----------------------------------------------
-  const X = D.exe, inFile = X.areas.filter(r => r[0] !== ".data zeroed");
-  $("#exesub").textContent = "Matching the code is half of it. The goal is all of LEGOBatman.exe from source, until its hash is the original's: " +
-    down(100 * exeDone / exeSize, 2) + "% of its " + num(exeSize) + " bytes come out of our source today.";
-  $("#filemap").innerHTML = inFile.map(([sec, what, size, done]) =>
-    `<i style="flex-grow:${size}" title="${esc(sec + ", " + what)}: ${kb(done)} of ${kb(size)}"><u data-w="${(100 * done / size || 0).toFixed(2)}"></u></i>`).join("");
-  $("#filesecs").innerHTML = d3.rollups(inFile, v => d3.sum(v, r => r[2]), r => r[0]).map(([sec, size]) =>
-    `<span style="flex-grow:${size}">${size / exeSize > .04 ? esc(sec) : ""}</span>`).join("");
-  for (const [id, group] of [["#torun", "run"], ["#tosame", "same"]]) {
-    $(id).innerHTML = X.steps.filter(r => r[0] === group).map(([, name, what, done, size, unit]) => {
-      const n = unit ? kb : num;
-      return `<div class="area"><b>${esc(name)}<small>${esc(what)}</small></b><div class="stack"><u data-w="${(100 * done / size || 0).toFixed(2)}"></u></div>` +
-        `<div class="pc">${down(100 * done / size || 0, 1)}%<small>${n(done)} of ${n(size)}</small></div></div>`;
-    }).join("");
-  }
-  $("#tosame").insertAdjacentHTML("beforeend", '<p class="sub" style="margin:12px 6px 0;font-size:13px">The order of functions and data, and the header fields, can only be compared once it links.</p>');
-  $("#filetable").innerHTML = '<table class="tbl"><thead><tr><th>Section</th><th>Holds</th><th>Bytes</th><th>From source</th></tr></thead><tbody>' +
-    X.areas.map(([sec, what, size, done]) => `<tr><td>${esc(sec)}</td><td>${esc(what)}</td><td>${num(size)}</td><td>${down(100 * done / size || 0, 1)}%</td></tr>`).join("") +
+  // --- what is left, part by part; the latest changes -----------------------------------------
+  $("#road").innerHTML = D.exe.steps.map(([name, what, ours, size]) =>
+    `<div class="area"><b>${esc(name)}<small>${esc(what)}</small></b><div class="stack"><u data-w="${(100 * ours / size || 0).toFixed(2)}"></u></div>` +
+    `<div class="pc">${down(100 * ours / size || 0, 1)}%<small>${kb(ours)} of ${kb(size)}</small></div></div>`).join("") +
+    `<div class="area goal"><b>The same file<small>the exe we build has the original's SHA-256</small></b><div class="pair">${[["Steam", exeDone === exeSize], ["GOG", gog[0] === gog[1]]]
+      .map(([name, same]) => `<span class="tag ${same ? "m" : "u"}">${name}: ${same ? "yes" : "not yet"}</span>`).join("")}</div></div>`;
+  const inGog = new Map(D.exe.gog.areas.map(r => [r[0] + "\t" + r[1], r]));
+  const share = r => r ? down(100 * r[3] / r[2] || 0, 1) + "%" : "–";
+  $("#filetable").innerHTML = '<table class="tbl"><thead><tr><th>Section</th><th>Holds</th><th>Bytes</th><th>Steam</th><th>GOG</th></tr></thead><tbody>' +
+    D.exe.areas.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${num(r[2])}</td><td>${share(r)}</td><td>${share(inGog.get(r[0] + "\t" + r[1]))}</td></tr>`).join("") +
     "</tbody></table>";
 
-  const ago = t => {
-    const d = Math.max(0, Math.round((Date.parse(D.generated) / 1000 - t) / 86400));
-    return d < 1 ? "today" : d === 1 ? "yesterday" : d < 60 ? d + " days ago" : new Date(t * 1000).toLocaleDateString("en", { month: "short", year: "numeric" });
+  const rel = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  const ago = t => { // as of now, not of the build: the page may have been up for a while
+    const h = Math.max(0, (Date.now() / 1000 - t) / 3600);
+    return h < 1 ? rel.format(-Math.round(h * 60), "minute") : h < 24 ? rel.format(-Math.round(h), "hour") : h < 24 * 45 ? rel.format(-Math.round(h / 24), "day") : when(t, { month: "short", year: "numeric" });
   };
-  $("#recent").innerHTML = (D.recent || []).map(([t, sha, pr, who, models, n, b, addrs]) => {
-    const fns = addrs.map(a => byAddr.get(a)).filter(Boolean).map(f => `<a class="fn" href="#${hex(f.a)}">${esc(short(f))}</a>`).join(", ");
+  $("#recent").innerHTML = (D.changes || []).map(([t, sha, pr, who, models, what]) => {
+    const [, area, text] = what.match(/^([\w.\/-]+): (.+)$/) || [null, "", what];
     const link = pr ? `<a href="${GH}/pull/${pr}">#${pr}</a>` : `<a href="${GH}/commit/${esc(sha)}">${esc(sha.slice(0, 7))}</a>`;
-    return `<div class="rec"><b>${num(n)} function${n === 1 ? "" : "s"}<small>${kb(b)}</small></b>` +
-      `<div><span>${esc(who)}${models.length ? ` <small>with ${models.map(esc).join(", ")}</small>` : ""}</span><small>${link} · ${ago(t)}${fns ? " · " + fns + (n > addrs.length ? ", …" : "") : ""}</small></div></div>`;
-  }).join("") || '<p class="sub">No history in this build (a shallow clone).</p>';
-  const month = (D.history || []).filter(r => r[0] <= Date.parse(D.generated) / 1000 - 30 * 86400).pop();
-  if (month) {
-    const up = D.pct - 100 * month[3] / D.total;
-    $("#trend").textContent = up > 0 ? "Up " + up.toFixed(2) + " points in the last 30 days." : "";
+    return `<div class="rec"><b><time datetime="${new Date(t * 1000).toISOString()}" title="${esc(when(t, { dateStyle: "medium", timeStyle: "short" }))}">${esc(ago(t))}</time></b>` +
+      `<div><span>${area ? `<code>${esc(area)}</code> ` : ""}${esc(text)}</span><small>${link} · ${esc(who)}${models.length ? " with " + models.map(esc).join(", ") : ""}</small></div></div>`;
+  }).join("") || '<p class="sub">No history in this build.</p>';
+  const week = (D.history || []).filter(r => r[0] <= made - 7 * 86400 && r[5] != null).pop();
+  if (week) {
+    const up = exeAt - 100 * (week[3] + week[5]) / exeSize;
+    $("#trend").textContent = up >= .01 ? "Up " + up.toFixed(2) + " points in a week." : "";
   }
 
   // --- credits: who did it ---------------------------------------------------------------------
@@ -1285,17 +1291,18 @@
   palette(); legend(); resize();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => places.forEach(p => p(false)));
   let timer;
-  new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (stage.clientWidth && (Math.round(stage.clientWidth) !== W || Math.round(stage.clientHeight) !== H)) resize(); }, 120); }).observe(stage); // no width: the exe view is up
-  // lb1.dev/#exe, which the README links to, is the map's third view;
-  // lb1.dev/#0x006dc300 is one function, pinned on the map
+  new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (stage.clientWidth && (Math.round(stage.clientWidth) !== W || Math.round(stage.clientHeight) !== H)) resize(); }, 120); }).observe(stage);
+  // lb1.dev/#exe, which the README links to, is the map of the exe;
+  // lb1.dev/#0x006dc300 is what is at that address, pinned on it
   function fromHash() {
-    if (location.hash === "#exe") { $('#view [data-v="exe"]').click(); $("#map").scrollIntoView(); return; }
+    if (location.hash === "#exe") { $('#view [data-v="addr"]').click(); toMap(); return; }
     if (!fnHash.test(location.hash)) return;
-    const a = parseInt(location.hash.slice(1), 16), f = F.find(f => a >= f.a && a < f.a + f.s);
+    const a = parseInt(location.hash.slice(1), 16), f = M.findLast(f => a >= f.a && a < f.a + f.s);
     if (!f || f.st === "l") return;
-    if ($("#map").classList.contains("exe")) $('#view [data-v="addr"]').click();
+    if (f.data) $('#view [data-v="addr"]').click();
     filter(null, null);
-    f.u.on = true; sync();
+    if (f.u) f.u.on = true;
+    sync();
     flyTo(f); pin(f);
     $("#detail").scrollIntoView({ block: "center" }); // the code arrives under it, the map stays above
   }
