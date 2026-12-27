@@ -275,7 +275,7 @@ struct BuildItView004374e0 {
 
 struct HubSpecialView;
 // GLOBAL: LEGOBATMAN 0x009c9fc0
-extern HubSpecialView *g_unk009c9fc0;
+extern HubSpecialView *g_unk009c9fc0[12];
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x009cdaa0
@@ -294,13 +294,13 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position);
 void FUN_004374e0(void *buildit) {
   if (((WorldView004374e0 *)WORLD)->area != NULL &&
       (((WorldView004374e0 *)WORLD)->area->flags & 0x40) != 0 &&
-      buildit == g_unk009c9fc0 && (*((u8 *)Game_ + 0x7bd8) & 0x80) == 0) {
+      buildit == g_unk009c9fc0[0] && (*((u8 *)Game_ + 0x7bd8) & 0x80) == 0) {
     AddFancyMessageRGB(TTab[g_unk009cdaa0], 0.0f, 0.0f, 0.6f, 1.25f, 1, 255, 0,
                        0);
     FUN_00434da0();
     ReCalculateCompletionPoints();
     AddPartDebris(((WorldView004374e0 *)WORLD)->part_debris_sys, 2,
-                  &((BuildItView004374e0 *)g_unk009c9fc0)->position);
+                  &((BuildItView004374e0 *)g_unk009c9fc0[0])->position);
   }
 }
 

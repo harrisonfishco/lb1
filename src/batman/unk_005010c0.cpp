@@ -34,7 +34,9 @@ struct Slot005010c0 {
 extern nuvec_s v001;
 extern f32 g_unk0095fd30;
 extern f32 g_unk0095fd34;
-Slot005010c0 *g_unk009ce750;
+// The init clears 0x10 bytes from here: this pointer and g_unk009ce754, which
+// only match as two variables.
+Slot005010c0 *g_unk009ce750[4];
 i32 g_unk009ce754[3]; // a nuhspecial_s
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
@@ -118,18 +120,18 @@ void Unk_005010f0_s::Set(u8 v) { value = v; }
 
 // FUNCTION: LEGOBATMAN 0x00501100
 void FUN_00501100(World00501100 *world) {
-  memset(&g_unk009ce750, 0, 16);
+  memset(g_unk009ce750, 0, sizeof(g_unk009ce750));
   NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)g_unk009ce754,
                 "Big_T", 0);
   if (NuSpecialExistsFn((nuhspecial_s *)g_unk009ce754)) {
-    g_unk009ce750 = (Obj00501100 *)NuDynamicLightAlloc();
-    g_unk009ce750->b5 = 1;
-    g_unk009ce750->b6 = 0;
-    g_unk009ce750->i0 = 2;
+    g_unk009ce750[0] = (Obj00501100 *)NuDynamicLightAlloc();
+    g_unk009ce750[0]->b5 = 1;
+    g_unk009ce750[0]->b6 = 0;
+    g_unk009ce750[0]->i0 = 2;
     nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009ce754);
-    Vec4SetP_005010c0(&g_unk009ce750, pos->x, pos->y, pos->z, 1.0f);
-    Aim_005010c0(&g_unk009ce750, g_unk0085e09c, g_unk0085e0ac);
-    Slot005010c0 *o = g_unk009ce750;
+    Vec4SetP_005010c0(&g_unk009ce750[0], pos->x, pos->y, pos->z, 1.0f);
+    Aim_005010c0(&g_unk009ce750[0], g_unk0085e09c, g_unk0085e0ac);
+    Slot005010c0 *o = g_unk009ce750[0];
     o->f30 = 1.0f;
     o->f34 = g_unk0085e098;
   }
@@ -141,13 +143,13 @@ void FUN_00501270(void) {
   if (NuSpecialExistsFn((nuhspecial_s *)g_unk009ce754)) {
     NuVecMtxRotate(&v, &v,
                    (numtx_s *)NuSpecialGetMtx((nuhspecial_s *)g_unk009ce754));
-    Vec4Set_005010c0(g_unk009ce750->b, v.x, v.y, v.z, 1.0f);
+    Vec4Set_005010c0(g_unk009ce750[0]->b, v.x, v.y, v.z, 1.0f);
     nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009ce754);
     nuvec_s p;
     p.x = pos->x;
     p.y = pos->y;
     p.z = pos->z;
-    Vec4Set_005010c0(g_unk009ce750->a, p.x, p.y, p.z, 1.0f);
+    Vec4Set_005010c0(g_unk009ce750[0]->a, p.x, p.y, p.z, 1.0f);
   }
 }
 
@@ -157,9 +159,9 @@ struct NuDynamicLight {
 
 // FUNCTION: LEGOBATMAN 0x00501370
 void FUN_00501370(void) {
-  if (g_unk009ce750 != 0) {
-    NuDynamicLight::destroy((NuDynamicLight *)g_unk009ce750);
-    g_unk009ce750 = 0;
+  if (g_unk009ce750[0] != 0) {
+    NuDynamicLight::destroy((NuDynamicLight *)g_unk009ce750[0]);
+    g_unk009ce750[0] = 0;
   }
 }
 

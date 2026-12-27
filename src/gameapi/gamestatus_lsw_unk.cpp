@@ -1455,7 +1455,6 @@ extern i16 Area_PlayerIDList[];
 i16 g_unk00ad1260[8];
 struct Collection00434630;
 extern Collection00434630 g_unk00ad0bd8;
-u16 g_unk00ad0bde;
 extern i32 g_unk00ab08d0;
 i32 EpisodeObjMatchesFirst(struct EpisodeCheckObj *obj);
 struct CollectEntry_s;
@@ -1645,7 +1644,7 @@ int FUN_0064f380(u8 *p) {
             EpisodeObjMatchesFirst((struct EpisodeCheckObj *)p) != 0) {
           i32 idx = InCollectList_Index(
               id, (CollectEntry_s *)(*(Unk0064f380Entry **)&g_unk00ad0bd8),
-              g_unk00ad0bde);
+              ((u16 *)&g_unk00ad0bd8)[3]);
           if (idx != -1) {
             u8 *fl =
                 (u8 *)(*(Unk0064f380Entry **)&g_unk00ad0bd8) + idx * 28 + 8;

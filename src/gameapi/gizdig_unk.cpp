@@ -13,6 +13,9 @@
 #include "area_unk.h"
 #include "gameanim_unk.h"
 #include "gizmo_unk.h"
+#include "timer_unk.h"
+// GLOBAL: LEGOBATMAN 0x00a96060
+extern TIMER_s g_unk00a96060;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0063ae60
@@ -1618,8 +1621,6 @@ struct Unk0063d1f0Target {
 
 // GLOBAL: LEGOBATMAN 0x00acedd8
 Unk0063d1f0Target g_unk00acedd8[384];
-// GLOBAL: LEGOBATMAN 0x00a9606c
-i32 g_unk00a9606c;
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
@@ -1713,7 +1714,7 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
       }
     }
     if (oldest != NULL) {
-      object->los->queried_at[oldest->index] = g_unk00a9606c;
+      object->los->queried_at[oldest->index] = g_unk00a96060.update_count;
       if (oldest->dig->flags58 & 0x800) {
         object->los->clear_bits[oldest->index >> 5] &=
             ~(1u << (oldest->index & 31));

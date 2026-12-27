@@ -560,8 +560,6 @@ struct Unk0040eee0Obj {
 extern nuvec_s v000;
 extern f32 FRAMETIME;
 
-u32 g_unk00ab0570;
-u32 g_unk00ab0574;
 void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
                                  numtx_s *clip);
 
@@ -668,8 +666,8 @@ static void FUN_0040e670(char *obj) {
   }
   u32 *d = (u32 *)(*(char **)(obj + 0x1148) + 0x14c);
   d[0] = *(u32 *)&v000;
-  d[1] = g_unk00ab0570;
-  d[2] = g_unk00ab0574;
+  d[1] = *(u32 *)&v000.y;
+  d[2] = *(u32 *)&v000.z;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040e790
@@ -1131,7 +1129,8 @@ struct Unk40f480Obj {
   char pad8c[0xb94 - 0x8c];
   u32 *mask;
 };
-extern i32 g_unk00a9606c;
+// GLOBAL: LEGOBATMAN 0x00a96060
+extern struct TIMER_s g_unk00a96060;
 
 // FUNCTION: LEGOBATMAN 0x0040f480
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
@@ -1167,7 +1166,7 @@ void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj) {
         struct {
           f32 x, y, z;
         } tmp;
-        mask[bestIdx + 0x10] = g_unk00a9606c;
+        mask[bestIdx + 0x10] = g_unk00a96060.update_count;
         ClearBit40f480(mask, bestIdx);
         NuVecSub((nuvec_s *)&tmp, (nuvec_s *)(bestEnt + 0x58),
                  (nuvec_s *)obj->pos);

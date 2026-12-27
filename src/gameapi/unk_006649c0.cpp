@@ -190,8 +190,6 @@ void FUN_00664e00(char *o) {
 
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-extern u32 g_unk00ab0570;
-extern u32 g_unk00ab0574;
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
 
 // FUNCTION: LEGOBATMAN 0x00664f90
@@ -205,8 +203,8 @@ void FUN_00664f90(char *o, f32 *m) {
   u32 *src;
   f32 w;
   vec[0] = (*(u32 *)&v000);
-  vec[1] = g_unk00ab0570;
-  vec[2] = g_unk00ab0574;
+  vec[1] = *(u32 *)&v000.y;
+  vec[2] = *(u32 *)&v000.z;
   u32 *q = (u32 *)(*(char **)(o + 0x9bc) + 0x30);
   posb[0] = q[0];
   posb[1] = q[1];

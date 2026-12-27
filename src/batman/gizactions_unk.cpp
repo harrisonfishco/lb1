@@ -8,12 +8,15 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "worldinfo_unk.h"
+// GLOBAL: LEGOBATMAN 0x00a96060
+extern TIMER_s g_unk00a96060;
 #include <stddef.h>
 
 struct GIZFORCE_s;
@@ -3005,8 +3008,6 @@ struct Unk489c60Pool {
 
 // GLOBAL: LEGOBATMAN 0x009c71c0
 Unk489c60Target g_unk009c71c0[461];
-// GLOBAL: LEGOBATMAN 0x00a9606c
-extern i32 g_unk00a9606c;
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 
@@ -3133,7 +3134,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
       }
     }
     if (oldest != NULL) {
-      object->los->queried_at[oldest->index] = g_unk00a9606c;
+      object->los->queried_at[oldest->index] = g_unk00a96060.update_count;
       if (oldest->force->flags74 & 0x800) {
         object->los->clear_bits[oldest->index >> 5] &=
             ~(1u << (oldest->index & 31));

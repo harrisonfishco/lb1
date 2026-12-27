@@ -135,8 +135,11 @@ struct GameObject_s;
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
+// ClearLevData clears eight. The next two are the second and third of them,
+// but their users only match as variables of their own, so in the linked exe
+// they are not cleared with it.
 // GLOBAL: LEGOBATMAN 0x009c9fd0
-GameObject_s *g_unk009c9fd0[1];
+GameObject_s *g_unk009c9fd0[8];
 struct Unk0050db90Obj;
 // GLOBAL: LEGOBATMAN 0x009c9fd4
 Unk0050db90Obj *g_unk009c9fd4;
@@ -648,9 +651,7 @@ struct Unk504850Msg {
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 struct Unk00503f10View;
 struct HubSpecialView;
-extern HubSpecialView *g_unk009c9fc0;
-Unk504850Giz *g_unk009c9fc4;
-Unk504850Giz *g_unk009c9fc8;
+extern HubSpecialView *g_unk009c9fc0[12];
 void GizBuildit_SetVisibility(GIZBUILDIT_s *buildit, i32 visible);
 #define UNK504850_SHOW(G)                                                      \
   if (((Unk504850Msg *)(*(Unk00503f10View **)&g_unk009ca264[1]))->value <      \
@@ -667,11 +668,11 @@ void GizBuildit_SetVisibility(GIZBUILDIT_s *buildit, i32 visible);
 void PartKill_BlackSeed(void *part, i32 a2) {
   PlaySfx("Inflate_Short", (nuvec_s *)((char *)part + 0x30));
   if (((Unk504850Msg *)g_unk009ca264[0])->value == 0.0f) {
-    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0))
+    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0[0]))
   } else if (((Unk504850Msg *)g_unk009ca264[0])->value == 1.0f) {
-    UNK504850_SHOW(g_unk009c9fc4)
+    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0[1]))
   } else {
-    UNK504850_SHOW(g_unk009c9fc8)
+    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0[2]))
   }
 }
 
@@ -685,11 +686,11 @@ void PartImpact_BlackSeed(Unk504740Part *part) {
   Unk504740V3 *pp = &part->pos;
   PlaySfx("GreenManGrow", (nuvec_s *)pp);
   if (((Unk504850Msg *)g_unk009ca264[0])->value == 0.0f) {
-    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0))
+    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0[0]))
   } else if (((Unk504850Msg *)g_unk009ca264[0])->value == 1.0f) {
-    UNK504850_SHOW(g_unk009c9fc4)
+    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0[1]))
   } else {
-    UNK504850_SHOW(g_unk009c9fc8)
+    UNK504850_SHOW((*(Unk504850Giz **)&g_unk009c9fc0[2]))
   }
   Unk504740Loc *loc = (Unk504740Loc *)GetPlantLocator(e);
   Unk504740V3 p = *pp;
@@ -2553,13 +2554,15 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
     memset(&vec, 0, sizeof(vec));
     if (((Unk504850Msg *)g_unk009ca264[0])->value == 0.0f)
       NuVecSub(&vec,
-               (nuvec_s *)((u8 *)(*(Unk504850Giz **)&g_unk009c9fc0) + 0x28),
+               (nuvec_s *)((u8 *)(*(Unk504850Giz **)&g_unk009c9fc0[0]) + 0x28),
                (nuvec_s *)&obj->locator_mtx[1].m[12]);
     if (((Unk504850Msg *)g_unk009ca264[0])->value == 1.0f)
-      NuVecSub(&vec, (nuvec_s *)((u8 *)g_unk009c9fc4 + 0x28),
+      NuVecSub(&vec,
+               (nuvec_s *)((u8 *)(*(Unk504850Giz **)&g_unk009c9fc0[1]) + 0x28),
                (nuvec_s *)&obj->locator_mtx[1].m[12]);
     if (((Unk504850Msg *)g_unk009ca264[0])->value == 2.0f)
-      NuVecSub(&vec, (nuvec_s *)((u8 *)g_unk009c9fc8 + 0x28),
+      NuVecSub(&vec,
+               (nuvec_s *)((u8 *)(*(Unk504850Giz **)&g_unk009c9fc0[2]) + 0x28),
                (nuvec_s *)&obj->locator_mtx[1].m[12]);
     vec.y = g_unk009454f8;
   }
@@ -3035,7 +3038,7 @@ void FUN_00504300(void) {
   (*(Unk00503f10View **)&g_unk009ca264[1]) =
       (Unk00503f10View *)CheckGizAIMessage(gizaimessagesys, "Stage", 0);
   for (i32 i = 0; i < 12; i++) {
-    ((Unk504850Giz **)&g_unk009c9fc0)[i] = NULL;
+    ((Unk504850Giz **)&g_unk009c9fc0[0])[i] = NULL;
   }
 }
 
@@ -3079,18 +3082,21 @@ void BotanicGardens_D_Update(WORLDINFO_s *world) {
   AILOCATOR_s *mouth2 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH2");
   AILOCATOR_s *mouth3 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH3");
 
-  if ((*(Unk504850Giz **)&g_unk009c9fc0) == 0 || g_unk009c9fc4 == 0 ||
-      g_unk009c9fc8 == 0) {
-    (*(Unk504850Giz **)&g_unk009c9fc0) =
+  if ((*(Unk504850Giz **)&g_unk009c9fc0[0]) == 0 ||
+      (*(Unk504850Giz **)&g_unk009c9fc0[1]) == 0 ||
+      (*(Unk504850Giz **)&g_unk009c9fc0[2]) == 0) {
+    (*(Unk504850Giz **)&g_unk009c9fc0[0]) =
         (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_A");
-    g_unk009c9fc4 =
+    (*(Unk504850Giz **)&g_unk009c9fc0[1]) =
         (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_B");
-    g_unk009c9fc8 =
+    (*(Unk504850Giz **)&g_unk009c9fc0[2]) =
         (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_C");
-    GizBuildit_SetVisibility((GIZBUILDIT_s *)(*(Unk504850Giz **)&g_unk009c9fc0),
-                             0);
-    GizBuildit_SetVisibility((GIZBUILDIT_s *)g_unk009c9fc4, 0);
-    GizBuildit_SetVisibility((GIZBUILDIT_s *)g_unk009c9fc8, 0);
+    GizBuildit_SetVisibility(
+        (GIZBUILDIT_s *)(*(Unk504850Giz **)&g_unk009c9fc0[0]), 0);
+    GizBuildit_SetVisibility(
+        (GIZBUILDIT_s *)(*(Unk504850Giz **)&g_unk009c9fc0[1]), 0);
+    GizBuildit_SetVisibility(
+        (GIZBUILDIT_s *)(*(Unk504850Giz **)&g_unk009c9fc0[2]), 0);
   }
 
   if ((*(GameObject_s **)g_unk009c9fd0) == 0 ||

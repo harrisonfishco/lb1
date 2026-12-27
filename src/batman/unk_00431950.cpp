@@ -1071,7 +1071,7 @@ struct Unk432f70BuildIt {
 
 struct HubSpecialView;
 // GLOBAL: LEGOBATMAN 0x009c9fc0
-extern HubSpecialView *g_unk009c9fc0; // HubBuildIt
+extern HubSpecialView *g_unk009c9fc0[12]; // HubBuildIt
 
 i32 Hub_HasAreaKey(i32 key);
 
@@ -1079,7 +1079,7 @@ i32 Hub_HasAreaKey(i32 key);
 i32 FUN_00432f70(Unk432f70BuildIt *input) {
   if (((Unk432480World *)WORLD)->area != 0 &&
       (((u8 *)((Unk432480World *)WORLD)->area)[0x7c] & 0x40) != 0) {
-    if (input == (void *)g_unk009c9fc0) {
+    if (input == (void *)g_unk009c9fc0[0]) {
       if ((*(EpisodeCheckGame **)&Game_)->gold_bricks <
           2 * input->anim_object_count) {
         return 0;
@@ -1972,10 +1972,11 @@ struct CollectId00434630 {
   u8 flags;
   char pad9[0x1c - 9];
 };
-struct Collection00434630 {
+struct Collection00434630 { // size 0x18, a COLLECTION_s
   CollectId00434630 *list;
   u16 pad4;
   u16 count;
+  u8 pad8[0x18 - 0x8];
 };
 struct MissionSys00434630 {
   char pad0[0x1c];

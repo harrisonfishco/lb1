@@ -137,13 +137,9 @@ Unk50c100Sp g_9cef1c[3];
 void *g_9cf3ec[3];
 struct HubSpecialView;
 // GLOBAL: LEGOBATMAN 0x009c9fc0
-extern HubSpecialView *g_unk009c9fc0;
+extern HubSpecialView *g_unk009c9fc0[12];
 struct Unk504850Giz;
-// GLOBAL: LEGOBATMAN 0x009c9fc4
-extern Unk504850Giz *g_unk009c9fc4;
 struct Unk504850Giz;
-// GLOBAL: LEGOBATMAN 0x009c9fc8
-extern Unk504850Giz *g_unk009c9fc8;
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x0093e144
@@ -228,11 +224,11 @@ void SlumsB_Init(WORLDINFO_s *world_) {
                 "discorm_wall_on", 1);
   NuSpecialFind((nugscn_s *)world->scene, (nuhspecial_s *)&g_9cef40,
                 "discorm_wall_off", 1);
-  (*(void **)&g_unk009c9fc0) =
+  (*(void **)&g_unk009c9fc0[0]) =
       (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_discoball");
-  (*(void **)&g_unk009c9fc4) =
+  (*(void **)&g_unk009c9fc0[1]) =
       (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_column1");
-  (*(void **)&g_unk009c9fc8) =
+  (*(void **)&g_unk009c9fc0[2]) =
       (void *)FUN_005cab70((struct Unk005cab70Obj *)world, "build_column2");
   i32 i;
   for (i = 0; i < 3; i++) {
@@ -572,9 +568,9 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
     }
     break;
   case 0:
-    if (IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0)) &&
-        IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc4)) &&
-        IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc8))) {
+    if (IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[0])) &&
+        IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[1])) &&
+        IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[2]))) {
       if ((((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p1698 !=
                0 &&
            Unk0050cc30AreaSeen(world_, g_disco.area)) ||
