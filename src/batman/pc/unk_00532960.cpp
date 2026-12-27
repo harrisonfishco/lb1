@@ -3,6 +3,7 @@
 // header-static copy. The oa* SDK client after it (openautomate_unk.cpp) is a
 // separate TU: it passes an argument in ebx, impossible with common.h.
 
+#include "../../nu2api/nu3d/pc/pc_types.h"
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
@@ -351,16 +352,10 @@ struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x0094c064
 extern u32 g_unk0094c064;
-// GLOBAL: LEGOBATMAN 0x009d0f3c
-extern u8 g_unk009d0f3c;
-// GLOBAL: LEGOBATMAN 0x009d0efc
-extern i32 g_unk009d0efc;
 // GLOBAL: LEGOBATMAN 0x00adf658
 extern i32 g_unk00adf658;
 // GLOBAL: LEGOBATMAN 0x0094c0bc
 extern u8 g_unk0094c0bc;
-// GLOBAL: LEGOBATMAN 0x009d0f40
-extern i32 g_menuShadowsLocked;
 
 // FUNCTION: LEGOBATMAN 0x00532ee0
 namespace OpenAutomate {
@@ -385,13 +380,13 @@ void SetOptions() {
             .SetNextDisplayMode(1024, 768, g_unk0094c064);
       }
     } else if (NuStrICmp(opt->name, "VSync") == 0) {
-      g_unk009d0f3c = opt->value.i == 1;
+      g_d3dCoreGrab.next_vsync = opt->value.i == 1;
     } else if (NuStrICmp(opt->name, "Widescreen") == 0) {
       g_PCSettings.SetV(opt->value.i == 1);
       g_PCSettings.FUN_00524330();
       i32 t = pc_aspect_mode;
       if (t == 3) {
-        t = g_unk009d0efc;
+        t = g_d3dCoreGrab.aspect_mode2;
       }
       g_unk00adf658 = t;
     } else if (NuStrICmp(opt->name, "HiresTextures") == 0) {
@@ -400,15 +395,16 @@ void SetOptions() {
       g_unk0094c0bc = opt->value.i == 1;
     } else if (NuStrICmp(opt->name, "FSAA") == 0) {
       if (NuStrICmp(opt->value.s, "OFF") == 0) {
-        g_menuShadowsLocked = 0;
+        g_d3dCoreGrab.next_multisample = 0;
       } else if (NuStrICmp(opt->value.s, "2x") == 0) {
-        g_menuShadowsLocked = 1;
+        g_d3dCoreGrab.next_multisample = 1;
       } else if (NuStrICmp(opt->value.s, "4x") == 0) {
-        g_menuShadowsLocked = 2;
+        g_d3dCoreGrab.next_multisample = 2;
       } else if (NuStrICmp(opt->value.s, "8x") == 0) {
-        g_menuShadowsLocked = 3;
+        g_d3dCoreGrab.next_multisample = 3;
       } else {
-        g_menuShadowsLocked = NuStrICmp(opt->value.s, "16x") == 0 ? 4 : 0;
+        g_d3dCoreGrab.next_multisample =
+            NuStrICmp(opt->value.s, "16x") == 0 ? 4 : 0;
       }
     } else if (NuStrICmp(opt->name, "EdgeAA") == 0) {
       g_unk0094c0b6 = opt->value.i == 1;

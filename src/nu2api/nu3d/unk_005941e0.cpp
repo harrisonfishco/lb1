@@ -5,6 +5,7 @@
 #include "../nucore/common.h"
 #include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
+#include "pc/pc_types.h"
 #include <d3d9.h>
 #include <string.h>
 
@@ -112,8 +113,6 @@ extern CNuConsole g_nuConsole;
 
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
-// GLOBAL: LEGOBATMAN 0x009d08d8
-extern void *g_unk009d08d8; // the D3D device
 
 // Bink's BINKTEXTURESET (0xd8 bytes).
 struct BINKTEXTURESET_s {
@@ -344,7 +343,7 @@ bool NuFmvStreamPCBink::TrackExists(u32 track) {
 void NuFmvStreamPCBink::ReleaseTextures(bool all) {
   NudxFw_D3DBeginCriticalSection();
   if (PCDeviceHardwareVertexProcessingPC >= 4)
-    FUN_00595520((i32)g_unk009d08d8, (char *)&textures, all);
+    FUN_00595520((i32)g_d3dCoreGrab.device, (char *)&textures, all);
   else
     PCDeviceReleaseTexture(&sm1.d3dtex);
   NudxFw_D3DEndCriticalSection();
@@ -509,7 +508,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
     BinkDoFrame(bink);
   }
   if (PCDeviceHardwareVertexProcessingPC >= 4)
-    FUN_00595a20(g_unk009d08d8, (char *)&textures, bink);
+    FUN_00595a20(g_d3dCoreGrab.device, (char *)&textures, bink);
   else
     BlitSM1Texture();
   if (BinkWait(bink))
@@ -541,8 +540,8 @@ bool NuFmvStreamPCBink::CreateTextures(bool all) {
       memset(&textures, 0, sizeof(textures));
     }
     BinkGetFrameBuffersInfo(bink, &textures.total_frames);
-    if (!FUN_00595670((struct Unk595670Dev *)g_unk009d08d8, (char *)&textures,
-                      all))
+    if (!FUN_00595670((struct Unk595670Dev *)g_d3dCoreGrab.device,
+                      (char *)&textures, all))
       BinkClose(bink);
     else
       BinkRegisterFrameBuffers(bink, &textures.total_frames);

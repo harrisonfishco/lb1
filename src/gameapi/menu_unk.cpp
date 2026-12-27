@@ -2,6 +2,7 @@
 // gamemenuall.cpp); after AIBugPit.cpp, before apisave.c. File name unproven.
 
 #include "../batman/pcsettings_unk.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -74,14 +75,6 @@ void NuMtlUpdate(NUMTL *mtl);
 void Unk_0051fd10(i32 unk);
 
 extern i32 g_shadowMethod;
-extern i32 g_menuShadowsLocked;
-
-// GLOBAL: LEGOBATMAN 0x009d0f08
-extern i32 g_menuMultisampleMode;
-// GLOBAL: LEGOBATMAN 0x009d0f0c
-extern u8 g_menuMultisampleAvailable;
-// GLOBAL: LEGOBATMAN 0x009d0f10
-extern i32 g_menuMultisampleLevels[5];
 
 struct MenuFlagsView {
   char pad0[0x471];
@@ -278,7 +271,7 @@ void Unk6befa0::Fill() {
   f24 = (u8)v;
 }
 
-extern i32 g_unk009d0efc, g_unk00adf658;
+extern i32 g_unk00adf658;
 
 // FUNCTION: LEGOBATMAN 0x006bf090
 void Unk6befa0::Apply() {
@@ -287,7 +280,7 @@ void Unk6befa0::Apply() {
   g_PCSettings.FUN_00524330();
   i32 t = pc_aspect_mode;
   if (t == 3)
-    t = g_unk009d0efc;
+    t = g_d3dCoreGrab.aspect_mode2;
   g_unk00adf658 = t;
   g_shadowsEnabled = s->f4 == 1;
   g_unk0094c0a8 = s->f8;
@@ -314,9 +307,9 @@ void Unk_006bf150(void) {}
 i32 MenuCanChangeMultisample(void) {
   i32 i;
   for (i = 0; i != 5; i++) {
-    if (i != 0 && g_menuMultisampleAvailable != 0 &&
-        g_menuMultisampleLevels[i] != -1) {
-      if (g_menuMultisampleMode == 6) {
+    if (i != 0 && g_d3dCoreGrab.multisample_tested != 0 &&
+        g_d3dCoreGrab.quality[i] != -1) {
+      if (g_d3dCoreGrab.multisample_index == 6) {
         break;
       }
       return 1;
@@ -327,7 +320,7 @@ i32 MenuCanChangeMultisample(void) {
 
 // FUNCTION: LEGOBATMAN 0x006bf1a0
 i32 MenuCanChangeShadows(void) {
-  return g_menuShadowsLocked == 0 || g_shadowMethod == 1;
+  return g_d3dCoreGrab.next_multisample == 0 || g_shadowMethod == 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006bf1c0

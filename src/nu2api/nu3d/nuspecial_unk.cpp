@@ -12,6 +12,7 @@
 #include "nu3d_types.h"
 #include "nudynamiclight_unk.h"
 #include "nuqfnt.h"
+#include "nurndrstat.h"
 #include "nuspecial.h"
 #include <stdarg.h>
 #include <stddef.h>
@@ -303,17 +304,11 @@ char *NuSpecialGetName(nuhspecial_s *sp) {
 // GLOBAL: LEGOBATMAN 0x029f3f1c
 void *nuspecial_vertex_states;
 
-// GLOBAL: LEGOBATMAN 0x00b102d4
-extern i32 g_rndr_state_global_id;
-
-// GLOBAL: LEGOBATMAN 0x00b102e4
-extern unsigned short nurender_vertex_groups_id;
-
 // FUNCTION: LEGOBATMAN 0x0070f360
 void NuSpecialVertexStates(void *states) {
   nuspecial_vertex_states = states;
-  ++g_rndr_state_global_id;
-  ++nurender_vertex_groups_id;
+  ++render_state.global_id;
+  ++render_state.vertex_groups_id;
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f18

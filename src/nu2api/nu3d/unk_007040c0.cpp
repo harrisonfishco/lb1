@@ -1,6 +1,7 @@
 // nu2api/nu3d: NuSSAOFilterGen (RTTI vtable 0x897dc4; saga
 // nupostfilter_generic.cpp). File boundary unproven.
 
+#include "pc/pc_types.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -1494,8 +1495,6 @@ extern CD3DCoreGrab g_d3dCoreGrab;
 i32 g_unk009a2348 = 10;
 // GLOBAL: LEGOBATMAN 0x0094c0a8
 extern i32 g_unk0094c0a8;
-// GLOBAL: LEGOBATMAN 0x009d0968
-extern u32 g_unk009d0968;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 struct NuTexMat16;
@@ -1612,7 +1611,7 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
     PCDeviceSetRenderState(0xe, 0);
     PCDeviceSetRenderState(0x17, 4);
     Unk7150BindShaders((Unk7150Shaders *)g_unk029f3e50);
-    if (g_unk009d0968 & 0x100) {
+    if (((u32)g_d3dCoreGrab.caps.stencil_caps) & 0x100) {
       PCDeviceSetRenderState(0x34, 1);
       PCDeviceSetRenderState(0xb9, 1);
       PCDeviceSetRenderState(0x38, 6);

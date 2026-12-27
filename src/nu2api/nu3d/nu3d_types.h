@@ -319,7 +319,5 @@ extern i32 g_unk029f2b34;
 extern i32 g_unk029f2b68;
 extern i32 g_unk029f3f40;
 extern i32 numtl_renderplane;
-extern u16 DAT_00b102e2;
 extern u32 NuQFntMode;
-extern u32 g_unk009d091c;
 extern u8 g_unk0299656c[32];

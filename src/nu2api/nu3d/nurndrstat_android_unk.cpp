@@ -5,40 +5,32 @@
 #include "../numath/nufloat.h"
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4_state.h"
+#include "nurndrstat.h"
+#include "pc/pc_types.h"
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x00b102d4
-extern i32 g_rndr_state_global_id;
-// GLOBAL: LEGOBATMAN 0x00b102e6
-extern u16 g_rndr_state_reflection_id;
-// GLOBAL: LEGOBATMAN 0x00b10548
-extern i32 g_rndr_state_reflection;
-// GLOBAL: LEGOBATMAN 0x00b1054c
-extern void *g_rndr_state_reflection_state;
+// GLOBAL: LEGOBATMAN 0x00b102c8
+NUGLOBALRNDRSTATE render_state;
 
 // FUNCTION: LEGOBATMAN 0x006ebae0
 void RndrStateSetReflection(i32 reflection) {
-  g_rndr_state_reflection = reflection;
-  g_rndr_state_global_id++;
-  g_rndr_state_reflection_id++;
-  g_rndr_state_reflection_state = NULL;
+  render_state.reflection_state = reflection;
+  render_state.global_id++;
+  render_state.reflection_id++;
+  render_state.reflection_packet_cache = NULL;
 }
 
 void NuRndrClear(i32 clear_flags, i32 bg_colour, f32 alpha);
 
-extern f32 g_rndr_fog_far_b10550;
-extern f32 g_rndr_fog_b10554;
-extern f32 g_rndr_fog_b10558;
-
 // FUNCTION: LEGOBATMAN 0x006ebb10
 void Unk_006ebb10(f32 a, f32 b, f32 c) {
-  g_rndr_fog_far_b10550 = a;
-  g_rndr_fog_b10554 = b;
-  g_rndr_state_global_id++;
-  g_rndr_state_reflection_id++;
-  g_rndr_state_reflection_state = NULL;
-  g_rndr_fog_b10558 = c;
+  render_state.fog_far = a;
+  render_state.unknown_28c = b;
+  render_state.global_id++;
+  render_state.reflection_id++;
+  render_state.reflection_packet_cache = NULL;
+  render_state.unknown_290 = c;
 }
 
 struct PC_DL_FACEON_DRAW_PACKET {
@@ -51,17 +43,13 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
                                         u32 stride);
 extern "C" void PCDeviceDrawPrimitive(u32 type, u32 start, u32 count);
 
-extern f32 g_rndr_fog_far_b10550;
-extern f32 g_rndr_fog_b10554;
-extern f32 g_rndr_fog_b10558;
-
 static inline f32 FogFarOr(f32 zero, f32 v) { return v <= zero ? 30000.0f : v; }
 // FUNCTION: LEGOBATMAN 0x006ebb50
 void NuRndrGetFogParams(f32 *a, f32 *b, f32 *c) {
-  f32 v = FogFarOr(0.0f, g_rndr_fog_far_b10550);
+  f32 v = FogFarOr(0.0f, render_state.fog_far);
   *a = v;
-  *b = g_rndr_fog_b10554;
-  *c = g_rndr_fog_b10558;
+  *b = render_state.unknown_28c;
+  *c = render_state.unknown_290;
 }
 
 struct RndrMatView {
@@ -1369,9 +1357,6 @@ struct RndrVtx2d {
   f32 uv[2];        // 0x14
 };
 
-// GLOBAL: LEGOBATMAN 0x009d0fb4
-extern void *g_unk009d0fb4;
-
 extern "C" void PCDeviceSetVertexDeclaration(void *decl);
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
                                           const void *vertices, u32 stride);
@@ -1440,7 +1425,7 @@ void NuRndrRect2dUV(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0,
   vertices[5].colour = colour;
   vertices[5].uv[0] = u0;
   vertices[5].uv[1] = v1;
-  PCDeviceSetVertexDeclaration(g_unk009d0fb4);
+  PCDeviceSetVertexDeclaration(((void *)g_d3dCoreGrab.counts[8]));
   PCDeviceDrawPrimitiveUPPc(4, 2, vertices, sizeof(RndrVtx2d));
 }
 
@@ -2018,10 +2003,6 @@ extern NUMTX *g_unk029dcd0c;
 #include "../numath/nuvec.h"
 struct nuvec4_s {
   f32 x, y, z, w;
-};
-struct numtx_s {
-  f32 m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32,
-      m33;
 };
 // GLOBAL: LEGOBATMAN 0x029dcac8
 numtx_s g_rndr_mtx_29dcac8;

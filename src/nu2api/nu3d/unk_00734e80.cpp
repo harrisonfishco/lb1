@@ -9,6 +9,8 @@
 #include "nudynamiclight_unk.h"
 #include "nuqfnt.h"
 #include "nurndr_dbg.h"
+#include "nurndrstat.h"
+#include "pc/pc_types.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -6880,8 +6882,6 @@ extern NUMTX g_unk029965b0;
 extern void *g_nutex_029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
-// GLOBAL: LEGOBATMAN 0x009d1020
-extern u8 g_unk009d1020;
 void NuShaderManagerBindShader(struct ShaderPair *s);
 void FUN_006f4a80(struct Unk006f4a80Tex *color, struct Unk006f4a80Tex *depth,
                   u32 level);
@@ -6899,7 +6899,7 @@ void Pass00739780::FUN_00739780(Set00739780 *set) {
   for (i32 i = 0; i < set_local->count; i++) {
     FUN_006f4a80((struct Unk006f4a80Tex *)color[i],
                  (struct Unk006f4a80Tex *)depth[i], 0);
-    if (g_unk009d1020 == 0) {
+    if (g_d3dCoreGrab.f750 == 0) {
       FUN_006ea560(1);
     }
     NuMovieGrabClear(0x300, 0xffffffff, 1.0f);
@@ -6909,7 +6909,7 @@ void Pass00739780::FUN_00739780(Set00739780 *set) {
     PCDeviceSetRenderState(7, 1);
     PCDeviceSetRenderState(0x17, 4);
     FUN_00737410((ShadowSet00737410 *)set_local->sets[i]);
-    if (g_unk009d1020 == 0) {
+    if (g_d3dCoreGrab.f750 == 0) {
       FUN_006ea560(0);
     }
   }
@@ -7340,8 +7340,6 @@ extern int nuspecial_clip_state;
 extern i32 nuspecial_nshadowlights;
 extern i32 nuspecial_shadowLightHaveClipOverrides;
 
-struct MovieInitBlock;
-extern MovieInitBlock DAT_00b102c8;
 // GLOBAL: LEGOBATMAN 0x029f3f60
 i32 g_unk029f3f60;
 // GLOBAL: LEGOBATMAN 0x029f3f64
@@ -7629,7 +7627,7 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *matrix, int skinned,
             ->material_used[(((Unk73a000Scene *)list->scene)->flags >> 15) & 1]
                            [list->material_id / 8] |=
             1 << (list->material_id % 8);
-        FUN_006f4d60((PartList_s *)list, ((u8 *)&DAT_00b102c8));
+        FUN_006f4d60((PartList_s *)list, ((u8 *)&render_state));
         i32 index = object->item_indices[i];
         Unk73a000Item *geometry = scene->items + index;
         DisplayListProcessSpecialItemPC(
@@ -7660,7 +7658,7 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *matrix, int skinned,
             list->items->next = material;
             list->items++;
             Unk_006f5070((Unk006f5070List *)list,
-                         (Unk006f5070State *)((u8 *)&DAT_00b102c8));
+                         (Unk006f5070State *)((u8 *)&render_state));
             i32 index = object->item_indices[i];
             Unk73a000Item *geometry = scene->items + index;
             DisplayListProcessSpecialItemPC(
@@ -8298,14 +8296,13 @@ struct nudisplay_list_s {
   u32 render_flags;         // 0x74: bit 2 clipped, byte 0x76 bit 0 hidden
   Unk73b110Item *gscene;    // 0x78
   u32 pad7c;
-  struct MovieInitBlock *local_state; // 0x80
+  NUGLOBALRNDRSTATE *local_state; // 0x80
 };
 
 // GLOBAL: LEGOBATMAN 0x029f4614
 i32 g_unk029f4614;
 
-struct MovieInitBlock;
-void FUN_006eb810(MovieInitBlock *p);
+void FUN_006eb810(NUGLOBALRNDRSTATE *p);
 void Unk_006f1b00(void *scene);
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -8392,18 +8389,8 @@ struct DeferredItemList {
   void FUN_00708a40(i32 a, i32 b, i32 c);
 };
 
-// GLOBAL: LEGOBATMAN 0x009d0fbc
-extern PCEffectTexView *g_unk009d0fbc;
 struct Unk6f3d80Tex;
-// GLOBAL: LEGOBATMAN 0x009d0fc0
-extern Unk6f3d80Tex *g_unk009d0fc0;
-// GLOBAL: LEGOBATMAN 0x009d0fc4
-extern UnkRenderTexFilter *g_unk009d0fc4;
-// GLOBAL: LEGOBATMAN 0x009d0fc8
-extern UnkRenderTexFilter *g_unk009d0fc8;
 struct Unk6f3d80Tex;
-// GLOBAL: LEGOBATMAN 0x009d0ff8
-extern Unk6f3d80Tex *g_unk009d0ff8;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 struct nushaderprogram_s;
@@ -8757,13 +8744,15 @@ struct NuDeferredFilterGen : NuPostFilterBase {
 
 // FUNCTION: LEGOBATMAN 0x0073b9c0
 void NuDeferredFilterGen::render() {
-  PCEffectTexView *tex = g_unk009d0fbc;
+  PCEffectTexView *tex = ((PCEffectTexView *)g_d3dCoreGrab.textures[0]);
   i32 mode = g_unk029dcc24;
-  UnkRenderTexFilter *b = g_unk009d0fc4;
-  UnkRenderTexFilter *a = (UnkRenderTexFilter *)g_unk009d0fc0;
-  UnkRenderTexFilter *c = (UnkRenderTexFilter *)g_unk009d0ff8 != 0
-                              ? (UnkRenderTexFilter *)g_unk009d0ff8
-                              : g_unk009d0fc8;
+  UnkRenderTexFilter *b = ((UnkRenderTexFilter *)g_d3dCoreGrab.textures[2]);
+  UnkRenderTexFilter *a =
+      (UnkRenderTexFilter *)((Unk6f3d80Tex *)g_d3dCoreGrab.textures[1]);
+  UnkRenderTexFilter *c =
+      (UnkRenderTexFilter *)((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]) != 0
+          ? (UnkRenderTexFilter *)((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2])
+          : ((UnkRenderTexFilter *)g_d3dCoreGrab.textures[3]);
   i32 width;
   NuMovieGrabClear(0x800, 0, 1.0f);
   char ok = (char)((Unk0073a920 *)this)->Run((i32)a, (i32)c);

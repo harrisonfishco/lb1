@@ -2,6 +2,7 @@
 // gameapi/gui/gamemenu/apisave.c (C linkage below to match).
 
 #include "../batman/pcsettings_unk.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1772,10 +1773,6 @@ Unk6befa0 g_unk00ad7294;
 extern i32 MENUSFX_MENUMOVE;
 // GLOBAL: LEGOBATMAN 0x0099e39c
 i32 MENUSFX_MENUNOENTRY = -1;
-// GLOBAL: LEGOBATMAN 0x009d0f3c
-extern u8 g_unk009d0f3c;
-// GLOBAL: LEGOBATMAN 0x009d0f40
-extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x0094c096
 extern u8 g_unk0094c096;
 // GLOBAL: LEGOBATMAN 0x0094c099
@@ -1804,6 +1801,8 @@ extern i32 g_unk0094c06c;
 // GLOBAL: LEGOBATMAN 0x0099e394
 extern i32 g_unk0099e394;
 
+// GLOBAL: LEGOBATMAN 0x009d0f40
+extern i32 g_menuShadowsLocked;
 // FUNCTION: LEGOBATMAN 0x006c4140
 void FUN_006c4140(bool confirmed) {
   if (confirmed) {
@@ -1820,7 +1819,7 @@ void FUN_006c4140(bool confirmed) {
     g_unk00ad7294.f18 = c;
     (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab)
         .SetNextDisplayMode(g_unk0094c04c, g_unk0094c050, g_unk0094c064);
-    g_unk009d0f3c = g_unk0094c068;
+    g_d3dCoreGrab.next_vsync = g_unk0094c068;
     g_menuShadowsLocked = g_unk0094c06c;
   }
   if ((char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
@@ -1881,7 +1880,7 @@ void Unk_006c42c0(MENU *menu) {
   case 2:
     if (menu->right_pressed != 0 || menu->left_pressed != 0) {
       MenuSFX = MENUSFX_MENUMOVE;
-      g_unk009d0f3c = g_unk009d0f3c == 0;
+      g_d3dCoreGrab.next_vsync = g_d3dCoreGrab.next_vsync == 0;
     }
     break;
   case 3:
@@ -3655,10 +3654,6 @@ struct DisplayMode006c80d0 {
   i32 fc;
 };
 struct NUDISPLAYMODE;
-// GLOBAL: LEGOBATMAN 0x009d0eec
-extern NUDISPLAYMODE *g_unk009d0eec;
-// GLOBAL: LEGOBATMAN 0x009d0f38
-extern i32 g_unk009d0f38;
 // GLOBAL: LEGOBATMAN 0x00ad7300
 extern f32 MenuAlpha;
 
@@ -3666,14 +3661,15 @@ extern f32 MenuAlpha;
 extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
   char text[256];
   DisplayMode006c80d0 *mode =
-      &((DisplayMode006c80d0 *)g_unk009d0eec)[g_unk009d0f38];
+      &((DisplayMode006c80d0 *)((NUDISPLAYMODE *)g_d3dCoreGrab
+                                    .modes))[g_d3dCoreGrab.next_mode];
   NuSPrintf(text, "%s: %d x %d", MenuSettingsString(19), mode->width,
             mode->height);
   _DrawMenuEntryEx(menu, text, (u8)MenuA);
   NuSPrintf(text, "%s: %dHz", MenuSettingsString(20), mode->refresh_rate);
   _DrawMenuEntryEx(menu, text, (u8)MenuA);
   const char *value;
-  if (g_unk009d0f3c) {
+  if (g_d3dCoreGrab.next_vsync) {
     value = MenuSettingsString(15);
   } else {
     value = MenuSettingsString(16);

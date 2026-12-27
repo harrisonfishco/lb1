@@ -2,6 +2,7 @@
 // vtable 0x89842c slot 2; Mac releases four shader handles).
 
 #include "../numath/nuvec_api.h"
+#include "pc/pc_types.h"
 #include <stdlib.h>
 
 #include "../nucore/common.h"
@@ -57,17 +58,9 @@ f32 g_unk009a22e0 = 100000.0f;
 // GLOBAL: LEGOBATMAN 0x009a779c
 f32 g_unk009a779c = 1.0f;
 struct Unk6f3d80Tex;
-// GLOBAL: LEGOBATMAN 0x009d0fc0
-extern Unk6f3d80Tex *g_unk009d0fc0;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
-// GLOBAL: LEGOBATMAN 0x009d0fbc
-extern PCEffectTexView *g_unk009d0fbc;
-// GLOBAL: LEGOBATMAN 0x009d0fc8
-extern UnkRenderTexFilter *g_unk009d0fc8;
 struct Unk6f3d80Tex;
-// GLOBAL: LEGOBATMAN 0x009d0ff8
-extern Unk6f3d80Tex *g_unk009d0ff8;
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
 // GLOBAL: LEGOBATMAN 0x029dcc24
@@ -286,12 +279,18 @@ static inline void NuVec4Normalise(NUVEC4 *out, NUVEC4 *v) {
 // FUNCTION: LEGOBATMAN 0x007289d0
 void NuMainFilterGen::render() {
   i32 mode = g_unk029dcc24;
-  UnkGraphicsRenderTexture *color = (UnkGraphicsRenderTexture *)g_unk009d0fbc;
-  UnkGraphicsRenderTexture *normal = (UnkGraphicsRenderTexture *)g_unk009d0fc0;
+  UnkGraphicsRenderTexture *color =
+      (UnkGraphicsRenderTexture *)((PCEffectTexView *)
+                                       g_d3dCoreGrab.textures[0]);
+  UnkGraphicsRenderTexture *normal =
+      (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)g_d3dCoreGrab.textures[1]);
   UnkGraphicsRenderTexture *depth =
-      (UnkGraphicsRenderTexture *)g_unk009d0ff8 != 0
-          ? (UnkGraphicsRenderTexture *)g_unk009d0ff8
-          : (UnkGraphicsRenderTexture *)g_unk009d0fc8;
+      (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]) !=
+              0
+          ? (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)
+                                             g_d3dCoreGrab.surfaces[2])
+          : (UnkGraphicsRenderTexture *)((UnkRenderTexFilter *)
+                                             g_d3dCoreGrab.textures[3]);
   if (bloom_enabled || dof_enabled) {
     preprocessBlurTextures((nueffecttex_s *)color,
                            (UnkRenderTexFilter *)normal);
@@ -881,11 +880,16 @@ struct __declspec(align(16)) NuSpeedBlurConstants {
 // FUNCTION: LEGOBATMAN 0x007298d0
 void NuSpeedBlurFilterGen::render() {
   i32 mode = g_unk029dcc24;
-  UnkGraphicsRenderTexture *color = (UnkGraphicsRenderTexture *)g_unk009d0fbc;
+  UnkGraphicsRenderTexture *color =
+      (UnkGraphicsRenderTexture *)((PCEffectTexView *)
+                                       g_d3dCoreGrab.textures[0]);
   UnkGraphicsRenderTexture *depth =
-      (UnkGraphicsRenderTexture *)g_unk009d0ff8 != 0
-          ? (UnkGraphicsRenderTexture *)g_unk009d0ff8
-          : (UnkGraphicsRenderTexture *)g_unk009d0fc8;
+      (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]) !=
+              0
+          ? (UnkGraphicsRenderTexture *)((Unk6f3d80Tex *)
+                                             g_d3dCoreGrab.surfaces[2])
+          : (UnkGraphicsRenderTexture *)((UnkRenderTexFilter *)
+                                             g_d3dCoreGrab.textures[3]);
   NuSpeedBlurConstants values(this);
   if (texture != 0) {
     NuPostFilter::copy((nueffecttex_s *)texture, 0, (nueffecttex_s *)color, 0,

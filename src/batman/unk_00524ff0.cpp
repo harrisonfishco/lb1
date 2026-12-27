@@ -1,6 +1,7 @@
 // batman/unk_00524ff0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -60,8 +61,6 @@ extern u8 g_unk0094c0b2;
 extern i32 g_unk009d1338;
 // GLOBAL: LEGOBATMAN 0x009d133c
 extern i32 g_unk009d133c;
-// GLOBAL: LEGOBATMAN 0x009d0f34
-extern u8 g_unk009d0f34;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x0094c0bb
@@ -72,24 +71,14 @@ extern u8 g_unk0094c0bc;
 extern u8 g_unk0094c0bd;
 // GLOBAL: LEGOBATMAN 0x0094c079
 extern u8 g_unk0094c079;
-// GLOBAL: LEGOBATMAN 0x009d0ea4
-extern i32 g_unk009d0ea4;
-// GLOBAL: LEGOBATMAN 0x009d0ea8
-extern i32 g_unk009d0ea8;
-// GLOBAL: LEGOBATMAN 0x009d0f40
-extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
 i32 g_ncmdshow_00ad31c8;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 HINSTANCE g_hinstance;
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-// GLOBAL: LEGOBATMAN 0x009d0efc
-extern i32 g_unk009d0efc;
 // GLOBAL: LEGOBATMAN 0x00adf658
 extern i32 g_unk00adf658;
-// GLOBAL: LEGOBATMAN 0x009d0f2c
-extern u32 g_unk009d0f2c;
 
 void NuAPIInit(void);
 void NuFileInitEarly(void);
@@ -618,13 +607,13 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   } else if (g_unk009d133c != 0) {
     show = 0;
   }
-  g_unk009d0f34 = show == 1;
+  g_d3dCoreGrab.requested_windowed = show == 1;
   if (PCDeviceHardwareVertexProcessingPC < 4) {
     PcDisableHires();
   }
   if (g_unk0094c079 == 0) {
-    if (g_unk009d0ea4 == 0x10de) {
-      switch (g_unk009d0ea8) {
+    if (g_d3dCoreGrab.identifier.vendor_id == 0x10de) {
+      switch (g_d3dCoreGrab.identifier.device_id) {
       case 0xf3:
       case 0x14f:
       case 0x161:
@@ -636,8 +625,8 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
         PcDisableHires();
         break;
       }
-    } else if (g_unk009d0ea4 == 0x1002) {
-      switch (g_unk009d0ea8) {
+    } else if (g_d3dCoreGrab.identifier.vendor_id == 0x1002) {
+      switch (g_d3dCoreGrab.identifier.device_id) {
       case 0x7142:
       case 0x7146:
       case 0x714d:
@@ -664,7 +653,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
     }
   }
   if (g_unk0094c0bb != 0) {
-    g_menuShadowsLocked = 0;
+    g_d3dCoreGrab.next_multisample = 0;
   }
   NuFileInitEx(hostfs, reboot, eject);
   if (window == NULL) {
@@ -685,7 +674,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   NuKeyboardPlatformStartup();
   u32 mode = pc_aspect_mode;
   if (mode == 3) {
-    mode = g_unk009d0efc;
+    mode = g_d3dCoreGrab.aspect_mode2;
   }
   g_unk00adf658 = mode;
   NuVideoSetBrightness(1.0f);
@@ -728,7 +717,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   ((void (*)(VARIPTR *, u32))Unk_00710ff0)(buffer, end->addr);
   NuInitDebrisRenderer((unsigned int *)buffer, end->addr);
   Unk_006ea3d0();
-  FUN_007386e0(g_unk009d0f2c, (u32 *)buffer, end->addr);
+  FUN_007386e0(g_d3dCoreGrab.f65c, (u32 *)buffer, end->addr);
   FUN_006f4c90((int)buffer, end->addr);
   NuTexResetState();
   FUN_0072dc80((i32)buffer, end->addr);

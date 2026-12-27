@@ -5,6 +5,7 @@
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -400,6 +401,8 @@ void FUN_004b22b0(void) {
         *(OPTIONSSAVE_s *)((char *)Game_ + 4);
   }
 }
+// GLOBAL: LEGOBATMAN 0x009d0efc
+extern i32 g_unk009d0efc;
 
 f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
 f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
@@ -426,8 +429,6 @@ extern i32 MenuSFX;
 i32 g_unk00ad343c;
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-// GLOBAL: LEGOBATMAN 0x009d0efc
-extern i32 g_unk009d0efc;
 
 static inline u32 Unk_004b2300_State() {
   return pc_aspect_mode == 3 ? g_unk009d0efc : pc_aspect_mode;

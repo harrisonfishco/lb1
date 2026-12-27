@@ -1,5 +1,6 @@
 // nu2api/nulgt_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "nu3d/nurndrstat.h"
 #include "nucore/common.h"
 #include "numath/nutrig_unk.h"
 #include <stddef.h>
@@ -1752,8 +1753,6 @@ struct PartList_s;
 void FUN_006f4d60(PartList_s *list, void *state);
 i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
                             i32 clip_screen);
-struct MovieInitBlock;
-extern MovieInitBlock DAT_00b102c8;
 
 // The fields NuDisplayListBurstRndrSpecial reads.
 struct Unk721a80ClipObject { // size 0xc
@@ -1826,7 +1825,7 @@ void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count,
     ((u8 *)scene->material_used[(scene->render_flags >> 15) &
                                 1])[list->material_id / 8] |=
         (u8)(1 << (list->material_id % 8));
-    FUN_006f4d60((PartList_s *)list, ((u8 *)&DAT_00b102c8));
+    FUN_006f4d60((PartList_s *)list, ((u8 *)&render_state));
     VARIPTR *buffer =
         ((VARIPTR * (*)(Unk006f16d0Item *, i32)) NuDisplayListLinkItems)(
             (Unk006f16d0Item *)list, visible_count * 2);

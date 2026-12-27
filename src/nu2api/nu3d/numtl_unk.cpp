@@ -8,6 +8,8 @@
 #include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
 #include "nudynamiclight_unk.h"
+#include "nurndrstat.h"
+#include "pc/pc_types.h"
 #include <string.h>
 
 #include "numtl.h"
@@ -762,6 +764,8 @@ void Unk_006f01c0(void) {}
 // FUNCTION: LEGOBATMAN 0x006f01d0
 void Unk_006f01d0(void) {}
 
+// GLOBAL: LEGOBATMAN 0x00b102d4
+extern i32 g_rndr_state_global_id;
 // FUNCTION: LEGOBATMAN 0x006f01e0
 void Unk_006f01e0(struct QfMtl *mtl, i32 plane) {}
 
@@ -780,9 +784,6 @@ struct RenderStateFogView {
   f32 fog_value_258; // 0x258
   f32 fog_value_25c; // 0x25c
 };
-
-// GLOBAL: LEGOBATMAN 0x00b102d4
-extern i32 g_rndr_state_global_id;
 
 static inline void NuRndrStateSetFogEnabled(i32 enabled) {
   (*(RenderStateFogView *)&g_rndr_state_global_id).fog_enabled = enabled;
@@ -1966,8 +1967,6 @@ void NuTexDestroy(i32 tex_id) {
 }
 
 struct nueffecttex_s;
-extern u32 g_unk009d0a10;
-extern u32 g_unk009d0a14;
 extern void Unk_006e4790(i32 a, i32 b);
 extern i32 Unk_006e47a0(void);
 extern void NudxFw_D3DBeginCriticalSection(void);
@@ -1980,8 +1979,8 @@ i32 FUN_006fa630(Unk006fa630Src *src);
 // FUNCTION: LEGOBATMAN 0x007284b0
 void FUN_007284b0(i32 a, i32 b) {
   Unk_006e4790(a, b);
-  i32 w = g_unk009d0a10;
-  i32 h = g_unk009d0a14;
+  i32 w = g_d3dCoreGrab.parameters.back_buffer_width;
+  i32 h = g_d3dCoreGrab.parameters.back_buffer_height;
   NudxFw_D3DBeginCriticalSection();
   nueffecttex_s *tex = NuEffectTexCreate2D(w, h, 1, 1, 1);
   NudxFw_D3DEndCriticalSection();

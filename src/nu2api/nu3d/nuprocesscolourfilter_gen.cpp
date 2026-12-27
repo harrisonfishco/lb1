@@ -2,6 +2,7 @@
 // NuProcessColourFilterGen (RTTI vtable 0x897cfc; saga
 // nupostfilter_generic.cpp).
 
+#include "pc/pc_types.h"
 #include <math.h>
 
 #include "../nucore/common.h"
@@ -35,8 +36,6 @@ void FUN_006e84a0();
 extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 
-// GLOBAL: LEGOBATMAN 0x009d0fbc
-extern PCEffectTexView *g_unk009d0fbc;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x00b09808
@@ -215,7 +214,9 @@ void NuProcessColourFilterGen::destroyTextureResources() {}
 
 // FUNCTION: LEGOBATMAN 0x00702000
 void NuProcessColourFilterGen::render() {
-  UnkGraphicsRenderTexture *scene = (UnkGraphicsRenderTexture *)g_unk009d0fbc;
+  UnkGraphicsRenderTexture *scene =
+      (UnkGraphicsRenderTexture *)((PCEffectTexView *)
+                                       g_d3dCoreGrab.textures[0]);
   i32 mode = g_unk029dcc24;
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);

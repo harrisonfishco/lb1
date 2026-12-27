@@ -3,6 +3,7 @@
 // nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
 
 #include "../nucore/common.h"
+#include "pc/pc_types.h"
 #include <string.h>
 
 struct nueffecttex_s;
@@ -103,8 +104,6 @@ void FUN_006f49e0(i32 mode);
 void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level);
 void FUN_006e84a0();
 
-// GLOBAL: LEGOBATMAN 0x009d0fbc
-extern PCEffectTexView *g_unk009d0fbc;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x00b09808
@@ -159,7 +158,7 @@ static inline void MotionAccumSetSampling(T *const &texture) {
 // FUNCTION: LEGOBATMAN 0x007013b0
 void NuMotionAccumFilterGen::render() {
   i32 saved = g_unk029dcc24;
-  PCEffectTexView *color = g_unk009d0fbc;
+  PCEffectTexView *color = ((PCEffectTexView *)g_d3dCoreGrab.textures[0]);
   f32 weights[256];
   f32 sum = 0.0f;
   i32 i;
