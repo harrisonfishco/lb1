@@ -34,12 +34,12 @@ struct Nu360DistortTex {
 };
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
-extern u8 g_unk00895b70[], g_unk00895ca0[], g_unk00895d50[], g_unk00895eb8[];
-extern u8 g_unk008960a8[], g_unk00896208[], g_unk008962e0[], g_unk00896708[];
-extern u8 g_unk00896838[], g_unk008969a8[], g_unk00896a58[], g_unk00896b08[];
-extern u8 g_unk00896b98[], g_unk00896c48[], g_unk00896db8[], g_unk00896fd8[];
-extern u8 g_unk00897090[], g_unk008971b8[], g_unk008972b0[], g_unk008974f0[];
-extern u8 g_unk00897590[], g_unk008731b8[], g_unk008733b0[], g_unk00873458[];
+extern u32 g_unk00895b70[], g_unk00895ca0[], g_unk00895d50[], g_unk00895eb8[];
+extern u32 g_unk008960a8[], g_unk00896208[], g_unk008962e0[], g_unk00896708[];
+extern u32 g_unk00896838[], g_unk008969a8[], g_unk00896a58[], g_unk00896b08[];
+extern u32 g_unk00896b98[], g_unk00896c48[], g_unk00896db8[], g_unk00896fd8[];
+extern u32 g_unk00897090[], g_unk008971b8[], g_unk008972b0[], g_unk008974f0[];
+extern u32 g_unk00897590[], g_unk008731b8[], g_unk008733b0[], g_unk00873458[];
 u8 g_unk009a1df8[40] = {0,  0,  0, 0, 2, 0,  0,   0, 0, 0, 12, 0, 4,
                         0,  10, 0, 0, 0, 16, 0,   1, 0, 5, 0,  0, 0,
                         24, 0,  1, 0, 5, 1,  255, 0, 0, 0, 17};

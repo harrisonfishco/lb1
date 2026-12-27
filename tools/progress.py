@@ -309,7 +309,6 @@ AREA_FILES = {
     "Engine core": (
         "batman/unk_0051e910",  # PC_INPUT_RUNTIME: keyboard, mouse and pad mappings
         "batman/unk_00524ff0",  # NuInitHardware, pcapi.cpp
-        "batman/unk_005262c0",  # command line and window options
         "batman/unk_00529c30",  # PcDestroyPlatform, d3dApiCalls.cpp
         "gameapi/unk_005912b0",  # MemoryManager, ThingManager, NuStreamProcessManager
     ),
@@ -484,14 +483,6 @@ def credits(funcs, lib, people, who=({}, {})):
         if len(recent) == 12:
             break
     return table, recent, sources
-
-
-def ready(n=12):
-    """[[addr, effort, why]]: what `make next` would hand out, for the site."""
-    from annotated import brief
-    w = brief.World()
-    order, fuzzy = brief.ranked(w)
-    return [[a, w.effort(a), "; ".join(brief.why(w, a, fuzzy))] for a in order[:n]]
 
 
 # --- the whole exe: link.tsv --------------------------------------------------
@@ -697,7 +688,6 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, hist, who, p
         "recent": paid[1],
         # [name, url, functions, bytes]: code that was someone else's before we matched it
         "sources": paid[2],
-        "next": ready(),
     }
     data["exe"] = exe_progress(funcs, lib, by)
     data["exe"]["gog"] = exe_progress(funcs, lib, by, LINK_GOG)["file"]

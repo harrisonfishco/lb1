@@ -45,19 +45,28 @@ not fetch it.
 ## linking the exe
 
 ```
-make vendor         # the libraries make vc8 lacks: NVIDIA's nvapi.lib (440 KB, MIT)
+make vendor         # what make vc8 lacks: NVIDIA's nvapi.lib (440 KB, MIT), Microsoft's shader compiler (100 MB)
 make exe            # link src/ into build/LEGOBatman.exe (runs make vendor)
 ```
 
-`make exe` (`tools/exe.py`) links the objects of `make match` with the libraries
-of the toolchain. It does not read `orig/`, and it does not aim at the original's
-layout. It fails while `src/` lacks a symbol or defines one twice, and lists them
-all in `build/exe-link.txt`. `build/exe-dups.txt` has every symbol that several
+`make exe` (`tools/exe.py`) links the objects of `make match` and the game's
+shaders with the libraries of the toolchain. Of
+`orig/` it takes only the art and text of `tools/assets.py` (mouse pointer, system
+font, shader text), which can't be in this repository. It does not aim at the
+original's layout. It fails while `src/` lacks a symbol or
+defines one twice, and lists them all in `build/exe-link.txt`.
+`build/exe-dups.txt` has every symbol that several
 objects define: where inline functions or vtables of one name differ, the linker
 keeps the first and says nothing.
 
 - `tools/vendor.json` pins what `make vendor` fetches by commit and sha256, in
-  the format of `vc8/toolchain.json`. It lands in `toolchain/nvapi/`.
+  the format of `vc8/toolchain.json`. It lands in `toolchain/nvapi/` and
+  `toolchain/d3dx9/`.
+- The shaders are HLSL in `src/nu2api/nu3d/shaders/`. `tools/shaders.py`
+  compiles them with the DLL that made the game's (`d3dx9_35.dll`, which hands
+  `ps_1_x` to `d3dx9_31.dll`), run by wibo through `tools/exe/hlsl.cpp`. It needs
+  `7z`. Its header says how the `// GLOBAL:` line of a shader is written, and
+  `tools/shaders.py check` compares the results with `orig/`.
 - `tools/exe/binkw32.txt` names what the game imports from `binkw32.dll`. The
   import library is made from it; the DLL is the player's own.
 - `tools/exe/nvidia.cpp` stands in for four NVIDIA functions that no public

@@ -3,9 +3,10 @@
 
     tools/exe.py             (make exe)
 
-The code is the objects that make match compiles, plus tools/exe/. The libraries come from the toolchain (make vc8,
-make vendor); that of Bink is made here from the names in tools/exe/binkw32.txt. Nothing is read from orig/. It is not
-the original's layout: VC8's linker places everything itself.
+The code is the objects that make match compiles, the game's shaders (tools/shaders.py) and tools/exe/. The libraries
+come from the toolchain (make vc8, make vendor); that of Bink is made here from the names in tools/exe/binkw32.txt.
+Of orig/ only the art and text of tools/assets.py is used. It is not the original's layout: VC8's linker places
+everything itself.
 
 Next to the exe, whether it linked or not:
 
@@ -24,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import match  # noqa: E402  (puts the shared tools on the path)
 import reloccheck  # noqa: E402
+import assets  # noqa: E402
+import shaders  # noqa: E402
 from annotated import linkstat, symbols  # noqa: E402
 from vc8 import coff  # noqa: E402
 
@@ -92,7 +95,7 @@ def compiled():
     run = match.cl(NVIDIA, f"/FoZ:{support}")
     if run.returncode:
         sys.exit(f"exe.py: {NVIDIA} does not compile:\n{run.stdout}")
-    return [*out, (f"tools/exe/{NVIDIA.name}", support)]
+    return [*out, ("tools/shaders.py", shaders.build()), ("tools/assets.py", assets.build()), (f"tools/exe/{NVIDIA.name}", support)]
 
 
 def link(objects, exe):

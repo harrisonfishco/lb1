@@ -15,5 +15,23 @@
         "sha256": "84726b60c17fe0f71f92a6c074c3d4087370886eba5d21ccc4ec55db37d6c8ba"
       }
     }
+  },
+  "d3dx9": {
+    "name": "Direct3D's HLSL compiler (DirectX End-User Runtimes, June 2010)",
+    "package": {
+      "url": "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
+      "sha256": "053f76dcbb28802e23341b6a787e3b0791c0fa5c8d4d011b1044172dbf89c73b",
+      "layers": []
+    },
+    "files": {
+      "AUG2007_d3dx9_35_x86.cab": {
+        "from": "AUG2007_d3dx9_35_x86.cab",
+        "sha256": "6891a70890d5b0bed82a41c47211690a73b24b6df331b83135ed647ff13b1aca"
+      },
+      "OCT2006_d3dx9_31_x86.cab": {
+        "from": "OCT2006_d3dx9_31_x86.cab",
+        "sha256": "fd8c9c23aea007aa92eca130446913ef04d9fc78e0e6fc3c49c25d210889de61"
+      }
+    }
   }
 }

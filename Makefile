@@ -40,7 +40,7 @@ refresh-gog: verify-steam
 steam-crt:
 	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8-runtime
 
-# fetch + verify the libraries the exe links that no SDK of make vc8 has (tools/vendor.json), into $(TOOLCHAIN)
+# fetch + verify what the exe needs and no SDK of make vc8 has (tools/vendor.json), into $(TOOLCHAIN)
 vendor:
 	python3 tools/vendor.py $(TOOLCHAIN)
 

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Download the libraries the exe links that make vc8 does not bring, each checked against tools/vendor.json.
+"""Download what the exe needs and make vc8 does not bring, each file checked against tools/vendor.json.
 
     tools/vendor.py FOLDER [PART...]
 
 FOLDER is the toolchain folder. A part that is already there and unchanged is left alone.
 
     nvapi    NVIDIA's nvapi.lib and its licence (MIT)
+    d3dx9    Microsoft's shader compiler, two DLLs in their cabinets (100 MB to download; tools/shaders.py unpacks them)
 
 The pins have the format of tools/decomp-tools/vc8/toolchain.json, and its setup.py does the work.
 """

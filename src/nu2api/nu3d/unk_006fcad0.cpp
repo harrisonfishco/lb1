@@ -16,27 +16,27 @@ extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 
 // Shader bytecode blobs.
 // GLOBAL: LEGOBATMAN 0x008731b8
-extern u8 g_unk008731b8[]; // shared fullscreen vertex shader
+extern u32 g_unk008731b8[]; // shared fullscreen vertex shader
 // GLOBAL: LEGOBATMAN 0x0088eee0
-extern u8 g_unk0088eee0[];
+extern u32 g_unk0088eee0[];
 // GLOBAL: LEGOBATMAN 0x0088f030
-extern u8 g_unk0088f030[];
+extern u32 g_unk0088f030[];
 // GLOBAL: LEGOBATMAN 0x0088f2f0
-extern u8 g_unk0088f2f0[];
+extern u32 g_unk0088f2f0[];
 // GLOBAL: LEGOBATMAN 0x0088f500
-extern u8 g_unk0088f500[];
+extern u32 g_unk0088f500[];
 // GLOBAL: LEGOBATMAN 0x0088f7b8
-extern u8 g_unk0088f7b8[];
+extern u32 g_unk0088f7b8[];
 // GLOBAL: LEGOBATMAN 0x0088f948
-extern u8 g_unk0088f948[];
+extern u32 g_unk0088f948[];
 // GLOBAL: LEGOBATMAN 0x0088f9e0
-extern u8 g_unk0088f9e0[];
+extern u32 g_unk0088f9e0[];
 // GLOBAL: LEGOBATMAN 0x0088fc60
-extern u8 g_unk0088fc60[];
+extern u32 g_unk0088fc60[];
 // GLOBAL: LEGOBATMAN 0x0088fd08
-extern u8 g_unk0088fd08[];
+extern u32 g_unk0088fd08[];
 // GLOBAL: LEGOBATMAN 0x008930b0
-extern u8 g_unk008930b0[];
+extern u32 g_unk008930b0[];
 
 struct NuPostFilterGen {
   virtual ~NuPostFilterGen();
@@ -95,15 +95,15 @@ struct NuSSAOFilter : NuSSAOFilterGen {
 
 struct Unk6f3d80Tex;
 // GLOBAL: LEGOBATMAN 0x0088fe58
-extern u8 g_unk0088fe58[];
+extern u32 g_unk0088fe58[];
 // GLOBAL: LEGOBATMAN 0x0088ff68
-extern u8 g_unk0088ff68[];
+extern u32 g_unk0088ff68[];
 // GLOBAL: LEGOBATMAN 0x00891028
-extern u8 g_unk00891028[];
+extern u32 g_unk00891028[];
 // GLOBAL: LEGOBATMAN 0x00891f08
-extern u8 g_unk00891f08[];
+extern u32 g_unk00891f08[];
 // GLOBAL: LEGOBATMAN 0x00892fc8
-extern u8 g_unk00892fc8[];
+extern u32 g_unk00892fc8[];
 
 void Unk_006e40d0(...); // empty in the release build
 
@@ -130,21 +130,21 @@ i32 Unk006fc330(i32 count, ...) {
   return Unk006fc180(count, args);
 }
 
-extern u8 g_unk00873120[];
-extern u8 g_unk00873268[];
-extern u8 g_unk008733b0[];
-extern u8 g_unk00873458[];
-extern u8 g_unk00873598[];
-extern u8 g_unk00873640[];
-extern u8 g_unk008736f0[];
-extern u8 g_unk00873930[];
-extern u8 g_unk00873b28[];
-extern u8 g_unk00873bf8[];
-extern u8 g_unk00873ca8[];
-extern u8 g_unk00873d78[];
-extern u8 g_unk00873ef8[];
-extern u8 g_unk00874100[];
-extern u8 g_unk00874260[];
+extern u32 g_unk00873120[];
+extern u32 g_unk00873268[];
+extern u32 g_unk008733b0[];
+extern u32 g_unk00873458[];
+extern u32 g_unk00873598[];
+extern u32 g_unk00873640[];
+extern u32 g_unk008736f0[];
+extern u32 g_unk00873930[];
+extern u32 g_unk00873b28[];
+extern u32 g_unk00873bf8[];
+extern u32 g_unk00873ca8[];
+extern u32 g_unk00873d78[];
+extern u32 g_unk00873ef8[];
+extern u32 g_unk00874100[];
+extern u32 g_unk00874260[];
 extern i32 PCDeviceHardwareVertexProcessingPC;
 struct nushaderprogram_s;
 extern nushaderprogram_s *g_unk029f3e2c;
@@ -194,75 +194,75 @@ void InitPostFilterPrograms(u32 *unused0, i32 unused1, u32 unused2,
   }
 }
 
-extern u8 g_unk00874418[];
-extern u8 g_unk008746b8[];
-extern u8 g_unk00874890[];
-extern u8 g_unk008749b0[];
-extern u8 g_unk00874dc8[];
-extern u8 g_unk00874ea8[];
-extern u8 g_unk00875000[];
-extern u8 g_unk00875118[];
-extern u8 g_unk008753c8[];
-extern u8 g_unk008754f0[];
-extern u8 g_unk008755e0[];
-extern u8 g_unk00875a00[];
-extern u8 g_unk00875af8[];
-extern u8 g_unk00875cb8[];
-extern u8 g_unk00875f60[];
-extern u8 g_unk00876120[];
-extern u8 g_unk008763c8[];
-extern u8 g_unk00876548[];
-extern u8 g_unk008767a0[];
-extern u8 g_unk00876920[];
-extern u8 g_unk00876b78[];
-extern u8 g_unk00876d38[];
-extern u8 g_unk00876fe0[];
-extern u8 g_unk008771a0[];
-extern u8 g_unk00877448[];
-extern u8 g_unk00877540[];
-extern u8 g_unk00877810[];
-extern u8 g_unk00877c08[];
-extern u8 g_unk00877e30[];
-extern u8 g_unk00878138[];
-extern u8 g_unk00878360[];
-extern u8 g_unk00878668[];
-extern u8 g_unk00878890[];
-extern u8 g_unk00878b98[];
-extern u8 g_unk00878e58[];
-extern u8 g_unk00878fc0[];
-extern u8 g_unk00879248[];
-extern u8 g_unk008794d8[];
-extern u8 g_unk00879d60[];
-extern u8 g_unk0087a738[];
-extern u8 g_unk0087b2b8[];
-extern u8 g_unk0087bf80[];
-extern u8 g_unk0087c6c0[];
-extern u8 g_unk0087cf50[];
-extern u8 g_unk0087da20[];
-extern u8 g_unk0087e640[];
-extern u8 g_unk0087eeb8[];
-extern u8 g_unk0087f880[];
-extern u8 g_unk00880400[];
-extern u8 g_unk008810c8[];
-extern u8 g_unk00881908[];
-extern u8 g_unk00882298[];
-extern u8 g_unk00882e18[];
-extern u8 g_unk00883ae0[];
-extern u8 g_unk00884538[];
-extern u8 g_unk00884e48[];
-extern u8 g_unk00885890[];
-extern u8 g_unk008862a0[];
-extern u8 g_unk00886e20[];
-extern u8 g_unk00887858[];
-extern u8 g_unk008883c8[];
-extern u8 g_unk00888f00[];
-extern u8 g_unk00889ac8[];
-extern u8 g_unk0088a558[];
-extern u8 g_unk0088b120[];
-extern u8 g_unk0088bca0[];
-extern u8 g_unk0088c990[];
-extern u8 g_unk0088d548[];
-extern u8 g_unk0088e238[];
+extern u32 g_unk00874418[];
+extern u32 g_unk008746b8[];
+extern u32 g_unk00874890[];
+extern u32 g_unk008749b0[];
+extern u32 g_unk00874dc8[];
+extern u32 g_unk00874ea8[];
+extern u32 g_unk00875000[];
+extern u32 g_unk00875118[];
+extern u32 g_unk008753c8[];
+extern u32 g_unk008754f0[];
+extern u32 g_unk008755e0[];
+extern u32 g_unk00875a00[];
+extern u32 g_unk00875af8[];
+extern u32 g_unk00875cb8[];
+extern u32 g_unk00875f60[];
+extern u32 g_unk00876120[];
+extern u32 g_unk008763c8[];
+extern u32 g_unk00876548[];
+extern u32 g_unk008767a0[];
+extern u32 g_unk00876920[];
+extern u32 g_unk00876b78[];
+extern u32 g_unk00876d38[];
+extern u32 g_unk00876fe0[];
+extern u32 g_unk008771a0[];
+extern u32 g_unk00877448[];
+extern u32 g_unk00877540[];
+extern u32 g_unk00877810[];
+extern u32 g_unk00877c08[];
+extern u32 g_unk00877e30[];
+extern u32 g_unk00878138[];
+extern u32 g_unk00878360[];
+extern u32 g_unk00878668[];
+extern u32 g_unk00878890[];
+extern u32 g_unk00878b98[];
+extern u32 g_unk00878e58[];
+extern u32 g_unk00878fc0[];
+extern u32 g_unk00879248[];
+extern u32 g_unk008794d8[];
+extern u32 g_unk00879d60[];
+extern u32 g_unk0087a738[];
+extern u32 g_unk0087b2b8[];
+extern u32 g_unk0087bf80[];
+extern u32 g_unk0087c6c0[];
+extern u32 g_unk0087cf50[];
+extern u32 g_unk0087da20[];
+extern u32 g_unk0087e640[];
+extern u32 g_unk0087eeb8[];
+extern u32 g_unk0087f880[];
+extern u32 g_unk00880400[];
+extern u32 g_unk008810c8[];
+extern u32 g_unk00881908[];
+extern u32 g_unk00882298[];
+extern u32 g_unk00882e18[];
+extern u32 g_unk00883ae0[];
+extern u32 g_unk00884538[];
+extern u32 g_unk00884e48[];
+extern u32 g_unk00885890[];
+extern u32 g_unk008862a0[];
+extern u32 g_unk00886e20[];
+extern u32 g_unk00887858[];
+extern u32 g_unk008883c8[];
+extern u32 g_unk00888f00[];
+extern u32 g_unk00889ac8[];
+extern u32 g_unk0088a558[];
+extern u32 g_unk0088b120[];
+extern u32 g_unk0088bca0[];
+extern u32 g_unk0088c990[];
+extern u32 g_unk0088d548[];
+extern u32 g_unk0088e238[];
 extern i32 g_unk029dcc14;
 struct Unk006fe540Shaders;
 extern Unk006fe540Shaders *g_unk029f3e70;
