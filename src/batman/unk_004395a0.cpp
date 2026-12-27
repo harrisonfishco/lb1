@@ -4,6 +4,7 @@
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/unk_0060f560.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -247,11 +248,9 @@ void SpeedBlur_Update(void) {
 void Unk004374c0(struct World004afd60 *world) {}
 
 struct Unk00acad34;
-// GLOBAL: LEGOBATMAN 0x00acad34
-extern Unk00acad34 *g_unk00acad34;
 
 // FUNCTION: LEGOBATMAN 0x004374d0
-i32 Unk_004374d0(void) { return (i32)g_unk00acad34; }
+i32 Unk_004374d0(void) { return (i32)g_obj00acad30.chars; }
 
 struct GAMESAVE_s;
 
@@ -307,7 +306,7 @@ void FUN_00611730();
 
 // FUNCTION: LEGOBATMAN 0x004375c0
 static void FUN_004375c0() {
-  if ((i32)g_unk00acad34 != 0) {
+  if ((i32)g_obj00acad30.chars != 0) {
     FUN_00611730();
   }
 }

@@ -1,6 +1,7 @@
 // batman/unk_004dbbc0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
@@ -1892,11 +1893,8 @@ void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
-// GLOBAL: LEGOBATMAN 0x00acad64
-extern i32 g_unk00acad64;
-
 // FUNCTION: LEGOBATMAN 0x004e0d80
-i32 Unk_004e0d80(void) { return g_unk00acad64; }
+i32 Unk_004e0d80(void) { return g_obj00acad30.f34; }
 
 struct GIZMOSYS_s;
 struct WorldView005c9920;
@@ -2135,7 +2133,7 @@ void DrawPanel(void) {
     if (menu != 0x11 && menu != 0x12 && menu != 0x13 && menu != 0x10 &&
         CUTSTOPGAME == 0) {
       i32 hide_target;
-      if ((menu != 0xc || g_unk00acad64 != 0) &&
+      if ((menu != 0xc || g_obj00acad30.f34 != 0) &&
           (menu != 0xd || g_unk009cae74 != 0) && menu != 0xe && menu != 8 &&
           menu != 0xf) {
         FUN_004de8f0(paused);

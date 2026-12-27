@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "apiobject_load.h"
 #include "area_unk.h"
+#include "customiser_settings_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
@@ -843,7 +844,6 @@ struct CharPlayerView {
   i16 b;
 };
 struct Unk00acad34;
-extern Unk00acad34 *g_unk00acad34;
 
 // FUNCTION: LEGOBATMAN 0x00620410
 void CharacterBitsAlloc(u32 *cursor) {
@@ -860,7 +860,7 @@ char *FUN_00620440(u32 mask) {
     i32 id = *(i16 *)(((CharSysView *)apicharsys)->chars + i * 0x6c);
     if (Collection_Got(id) &&
         (((GCDATA *)GCDataList)[id].abilities & mask) == mask) {
-      CharPlayerView *p = (CharPlayerView *)g_unk00acad34;
+      CharPlayerView *p = (CharPlayerView *)g_obj00acad30.chars;
       if (p == NULL || (id != p->a && id != p->b))
         return ((CharSysView *)apicharsys)->chars + i * 0x6c;
     }
@@ -882,9 +882,9 @@ i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
       continue;
     if (flag != 0 && FUN_00620440(mask) != NULL)
       continue;
-    if ((CharPlayerView *)g_unk00acad34 != NULL &&
-        (i == ((CharPlayerView *)g_unk00acad34)->a ||
-         i == ((CharPlayerView *)g_unk00acad34)->b))
+    if ((CharPlayerView *)g_obj00acad30.chars != NULL &&
+        (i == ((CharPlayerView *)g_obj00acad30.chars)->a ||
+         i == ((CharPlayerView *)g_obj00acad30.chars)->b))
       continue;
     if ((void *)c->move_fn == (void *)Move_DEFAULT)
       continue;
@@ -911,7 +911,7 @@ i32 FUN_00620640(u32 mask, i32 want) {
   GCDATA *g = (GCDATA *)GCDataList;
   for (i32 i = 0; i < CHARCOUNT; i++, c++, g++) {
     CharPlayerView *value4;
-    value4 = (CharPlayerView *)g_unk00acad34;
+    value4 = (CharPlayerView *)g_obj00acad30.chars;
     if (value4 != NULL && (i == value4->a || i == value4->b))
       continue;
     if ((void *)c->move_fn == (void *)Move_DEFAULT)
