@@ -549,8 +549,8 @@ struct Unk0040eee0Obj {
 extern nuvec_s v000;
 extern f32 FRAMETIME;
 
-extern u32 g_unk00ab0570;
-extern u32 g_unk00ab0574;
+u32 g_unk00ab0570;
+u32 g_unk00ab0574;
 void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
                                  numtx_s *clip);
 

@@ -1123,7 +1123,7 @@ extern i32 Grass_Available;
 // GLOBAL: LEGOBATMAN 0x009cd0cc
 UnkMtl4f6230 *g_unk009cd0cc;
 // GLOBAL: LEGOBATMAN 0x009f79d4
-extern UnkMtl4f6230 *g_unk009f79d4;
+UnkMtl4f6230 *g_unk009f79d4;
 // GLOBAL: LEGOBATMAN 0x009665e4
 extern i32 g_unk009665e4;
 // GLOBAL: LEGOBATMAN 0x009665e8
@@ -2020,7 +2020,7 @@ extern COLLECTION_s g_unk009c58b8;
 UnkCollection4f7920 g_unk009c58d4;
 struct ShopSrc;
 // GLOBAL: LEGOBATMAN 0x009c58ec
-extern ShopSrc *g_unk009c58ec;
+ShopSrc *g_unk009c58ec;
 struct COLLECTION;
 // GLOBAL: LEGOBATMAN 0x009c5904
 extern COLLECTION g_unk009c5904;
@@ -2031,7 +2031,7 @@ struct COLLECTION;
 // GLOBAL: LEGOBATMAN 0x009c5934
 extern COLLECTION g_unk009c5934;
 // GLOBAL: LEGOBATMAN 0x009cd804
-extern i32 g_unk009cd804[];
+i32 g_unk009cd804[2];
 struct Collection00434630;
 // GLOBAL: LEGOBATMAN 0x00ad0bd8
 extern Collection00434630 g_unk00ad0bd8;

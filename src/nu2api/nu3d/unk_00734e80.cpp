@@ -35,12 +35,12 @@ extern "C" void NuMtlUpdatePS(NUMTL *material);
 
 #include "../nucore/nuthread.h"
 i32 g_unk029f45f4;
-extern i32 g_unk029f44ac;
+i32 g_unk029f44ac;
 struct QFntLoadMtl;
 struct NUMTL_PS;
-extern NUMTL_PS **g_unk029f44b0;
-extern u8 *g_unk029ee864;
-extern i32 g_unk029f189c;
+NUMTL_PS **g_unk029f44b0;
+u8 *g_unk029ee864;
+i32 g_unk029f189c;
 // Empty varargs diagnostic hooks (0x006fceb0 to 0x006fced0): VC8 sees that they
 // clobber nothing.
 static void NuErrorUnk006fceb0(...) {}
@@ -327,8 +327,7 @@ struct Unk0072e970Glob {
 };
 struct ANI3_BUFFER;
 extern ANI3_BUFFER *globalbuffer;
-extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *,
-                               void *);
+void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *, void *);
 extern "C" void *NuScratchAlloc32(i32 size);
 extern "C" void NuScratchRelease(void);
 i32 FUN_0070c860(struct ani3_playheader_s *anim, f32 frame, ANI3_BUFFER *buffer,
@@ -1198,11 +1197,11 @@ extern NUVEC *NuPortalOverrideCamera;
 // GLOBAL: LEGOBATMAN 0x009a7214
 i32 g_unk009a7214 = 1;
 // GLOBAL: LEGOBATMAN 0x029e3c64
-extern i32 *NuPortalFrustumCount;
+i32 *NuPortalFrustumCount;
 // GLOBAL: LEGOBATMAN 0x029e3ad8
-extern NUPORTAL_FRUSTUM **NuPortalFrusta;
+NUPORTAL_FRUSTUM **NuPortalFrusta;
 // GLOBAL: LEGOBATMAN 0x029ee868
-extern NUCAMERA *NuPortalCamera;
+NUCAMERA *NuPortalCamera;
 // GLOBAL: LEGOBATMAN 0x029df930
 extern NUMTX NuPortalLocalView;
 // GLOBAL: LEGOBATMAN 0x029f1d00
@@ -2239,31 +2238,31 @@ static i32 g_unk009a7268 = 6;
 // GLOBAL: LEGOBATMAN 0x009a7830
 char *g_unk009a7830 = "Dynamic Material Display Scene";
 // GLOBAL: LEGOBATMAN 0x029f4424
-extern DynItem732a40 *g_unk029f4424;
+DynItem732a40 *g_unk029f4424;
 // GLOBAL: LEGOBATMAN 0x029f4470
-extern DynList732a40 **g_unk029f4470;
+DynList732a40 **g_unk029f4470;
 // GLOBAL: LEGOBATMAN 0x029f447c
-extern i32 g_unk029f447c;
-extern u32 g_unk029f4490;
+i32 g_unk029f447c;
+u32 g_unk029f4490;
 extern i32 g_unk029f44ac;
 // GLOBAL: LEGOBATMAN 0x029f44b4
-extern u32 g_unk029f44b4;
+u32 g_unk029f44b4;
 struct Unk71fe90Obj;
 // GLOBAL: LEGOBATMAN 0x029f44b8
-extern Unk71fe90Obj **g_unk029f44b8;
+Unk71fe90Obj **g_unk029f44b8;
 // GLOBAL: LEGOBATMAN 0x029f44bc
-extern u8 *g_unk029f44bc;
+u8 *g_unk029f44bc;
 // GLOBAL: LEGOBATMAN 0x029f44c4
-extern u32 g_unk029f44c4;
+u32 g_unk029f44c4;
 // GLOBAL: LEGOBATMAN 0x029f44c8
-extern u32 g_unk029f44c8;
+u32 g_unk029f44c8;
 // GLOBAL: LEGOBATMAN 0x029f44cc
-extern u8 *g_unk029f44cc;
+u8 *g_unk029f44cc;
 // GLOBAL: LEGOBATMAN 0x029f44d8
-extern Unk6eaf10 *g_unk029f44d8;
-extern DynItem732a40 *g_unk029f44e0;
+Unk6eaf10 *g_unk029f44d8;
+DynItem732a40 *g_unk029f44e0;
 // GLOBAL: LEGOBATMAN 0x029f44e4
-extern DynItem732a40 *g_unk029f44e4;
+DynItem732a40 *g_unk029f44e4;
 // Declared as PrimMtl** further down.
 struct PrimMtl;
 struct QFntLoadMtl;
@@ -2382,10 +2381,10 @@ struct DLVertexGroupCursor;
 DLVertexGroupCursor *NuDisplayListStreamCursor;
 extern volatile i32 g_unk00adf6fc;
 // GLOBAL: LEGOBATMAN 0x029f4528
-extern i32 g_unk029f4528;
+i32 g_unk029f4528;
 struct NUDISPLAYSORTNODE;
 // GLOBAL: LEGOBATMAN 0x029f452c
-extern NUDISPLAYSORTNODE *g_unk029f452c;
+NUDISPLAYSORTNODE *g_unk029f452c;
 // GLOBAL: LEGOBATMAN 0x029f4530
 i32 g_unk029f4530;
 void *g_unk029f4534[24];
@@ -2507,7 +2506,7 @@ struct DrawBucket007330f0 {
   void **l1;
 };
 extern i32 g_unk029f45f4;
-extern DrawBucket007330f0 *g_unk029f4594[];
+DrawBucket007330f0 *g_unk029f4594[24];
 void NuDisplayListDrawItems(void *items);
 
 // FUNCTION: LEGOBATMAN 0x007330f0
@@ -2744,7 +2743,7 @@ struct UnkAnimSceneList;
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 // GLOBAL: LEGOBATMAN 0x029f401c
-extern NUDISPLAY_LIST_VIEW *g_unk029f401c[];
+NUDISPLAY_LIST_VIEW *g_unk029f401c[256];
 
 // GLOBAL: LEGOBATMAN 0x029f4534
 extern void *g_unk029f4534[24];
@@ -3266,7 +3265,7 @@ public:
 };
 } // namespace
 struct DynLight738df0;
-extern DynLight738df0 *nuspecial_shadow_manager;
+DynLight738df0 *nuspecial_shadow_manager;
 
 static __forceinline bool TestBounds00733bf0(Frustum00733bf0 *set,
                                              const NUVEC4 *bounds,
@@ -4011,10 +4010,10 @@ struct Frustum00736e20 {
 };
 
 extern int g_unk029ee87c;
-extern f32 g_unk029f3d60;
-extern f32 g_unk029f3d68;
-extern f32 g_unk029f3d6c;
-extern f32 g_unk029f3d70;
+f32 g_unk029f3d60;
+f32 g_unk029f3d68;
+f32 g_unk029f3d6c;
+f32 g_unk029f3d70;
 f32 g_unk009a7878[3] = {0.0f, 1.0f, 0.0f};
 extern i32 g_unk00adf718;
 extern i32 g_unk00adf71c;
@@ -5418,10 +5417,10 @@ u32 NuPostEffectInitialisedFlags;
 extern u32 g_unk029f464c;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e04
-extern NuPostFilterGen *g_filterParams;
+NuPostFilterGen *g_filterParams;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e08
-extern NuPostFilterGen *g_unk029f3e08;
+NuPostFilterGen *g_unk029f3e08;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e0c
 NuPostFilterGen *g_unk029f3e0c;

@@ -733,7 +733,7 @@ i32 __stdcall Unk_NextSlotState_00672b30(i32 i) {
 // GLOBAL: LEGOBATMAN 0x0086ede8
 extern f32 g_unk0086ede8[];
 // GLOBAL: LEGOBATMAN 0x00ad2a20
-extern f32 g_unk00ad2a20[];
+f32 g_unk00ad2a20[2];
 
 // FUNCTION: LEGOBATMAN 0x00672b50
 static __declspec(noinline) i32 FUN_00672b50(i32 index) {
@@ -986,7 +986,7 @@ void Mtx00672f60::FUN_00672f60() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00acaea4
-extern i32 g_unk00acaea4[];
+i32 g_unk00acaea4[5];
 
 // FUNCTION: LEGOBATMAN 0x00672f70
 i32 FUN_00672f70(i32 i) { return g_unk00acaea4[i * 3]; }

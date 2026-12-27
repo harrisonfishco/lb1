@@ -648,7 +648,7 @@ typedef struct GRAPPLE_s {
   struct GIZMO_s *gizmo;           // 0x198
 } GRAPPLE;
 
-extern u8 g_unk00a984b8[];
+u8 g_unk00a984b8[4];
 struct Unk5a9ab0Tech {
   u8 pad0[0x1dc];
   f32 f1dc;

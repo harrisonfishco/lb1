@@ -241,7 +241,7 @@ extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
 // GLOBAL: LEGOBATMAN 0x00ac75c0
-extern bolt_s Bolt[32];
+bolt_s Bolt[32];
 // GLOBAL: LEGOBATMAN 0x00ac9cc0
 i32 g_unk00ac9cc0;
 // GLOBAL: LEGOBATMAN 0x00ac9cd8

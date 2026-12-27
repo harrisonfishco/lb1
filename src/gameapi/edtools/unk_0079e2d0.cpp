@@ -287,9 +287,9 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x009a9340
-extern i32 g_unk009a9340;
+i32 g_unk009a9340;
 // GLOBAL: LEGOBATMAN 0x009a9314
-extern SceneClassInterface **g_unk009a9314;
+SceneClassInterface **g_unk009a9314;
 
 // saga EdSubSystem link: vptr, then the list's next/previous. Instances are
 // never heap-deleted.
@@ -337,9 +337,9 @@ struct EdClassEntry {
 
 struct EdClassView;
 // GLOBAL: LEGOBATMAN 0x009a930c
-extern EdClassView *g_unk009a930c; // theRegistry.classes
+EdClassView *g_unk009a930c; // theRegistry.classes
 // GLOBAL: LEGOBATMAN 0x009a9330
-extern i32 g_unk009a9330; // theRegistry.class_count
+i32 g_unk009a9330; // theRegistry.class_count
 // GLOBAL: LEGOBATMAN 0x02a12614
 EdSubSystemList g_unk02a12614; // theEdSystem.subsystems
 struct PlaceableObjectType {
@@ -1086,9 +1086,9 @@ extern ClassEditorView theClassEditor;
 
 struct ClassObjectList;
 // GLOBAL: LEGOBATMAN 0x009a9304
-extern char *g_unk009a9304;
+char *g_unk009a9304;
 // GLOBAL: LEGOBATMAN 0x009a9320
-extern i32 g_unk009a9320;
+i32 g_unk009a9320;
 __int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
 
 struct EdRefAttribute : EdRef {
@@ -1816,7 +1816,7 @@ void SplineHelper::ClearScene() {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a9318
-extern i32 (*g_unk009a9318)(i32);
+i32 (*g_unk009a9318)(i32);
 
 // FUNCTION: LEGOBATMAN 0x0079f9b0
 void SplineHelper::LoadSceneSplines(u32 slot) {

@@ -162,7 +162,7 @@ void Unk_InlineUser_Hs_00795ce0(f32 *v, i32 i) {
 
 void NuPrimFlushCount2(void);
 
-extern i32 NewPrim;
+i32 NewPrim;
 
 #include <stddef.h>
 
@@ -1222,7 +1222,7 @@ void Unk796af0(void) {
 #define EDDRAW_PRIM_PENDING 1
 
 // GLOBAL: LEGOBATMAN 0x02a125c4
-extern i32 NewMtl;
+i32 NewMtl;
 
 // saga EdDrawBegin without the material setup, which is Unk796af0.
 // FUNCTION: LEGOBATMAN 0x00796b90

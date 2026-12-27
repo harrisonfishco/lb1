@@ -2207,9 +2207,9 @@ i8 g_unk009ce749;
 // GLOBAL: LEGOBATMAN 0x009ce74a
 i8 g_unk009ce74a;
 // GLOBAL: LEGOBATMAN 0x00ab3708
-extern f32 g_unk00ab3708;
+f32 g_unk00ab3708;
 // GLOBAL: LEGOBATMAN 0x00ab370c
-extern f32 g_unk00ab370c;
+f32 g_unk00ab370c;
 // GLOBAL: LEGOBATMAN 0x00acb6b4
 extern f32 g_unk00acb6b4[2];
 // GLOBAL: LEGOBATMAN 0x0093af74
@@ -2253,7 +2253,7 @@ extern nuvec_s plr_lastpos;
 extern f32 FadeSysFade;
 i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a96003
-extern i8 g_unk00a96003;
+i8 g_unk00a96003;
 extern char *g_unk00936e70;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;

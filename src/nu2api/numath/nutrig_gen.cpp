@@ -365,9 +365,9 @@ static int NuExp10FirstTime = 1;
 static f32 *NuExp10Table;
 
 int NuPowFirstTime = 1;
-extern f32 NuPowKeyX[];
-extern f32 NuPowKeyY[];
-extern f32 NuPowVal[];
+f32 NuPowKeyX[32];
+f32 NuPowKeyY[32];
+f32 NuPowVal[32];
 int NuPowHead;
 
 // FUNCTION: LEGOBATMAN 0x0068fd60

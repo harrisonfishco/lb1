@@ -1686,15 +1686,15 @@ void FUN_00433e00(char *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca7a8
-extern void *g_unk009ca7a8;
+void *g_unk009ca7a8;
 struct HubCharInfo;
 // GLOBAL: LEGOBATMAN 0x009ca7ac
-extern HubCharInfo *g_9ca7ac;
+HubCharInfo *g_9ca7ac;
 // GLOBAL: LEGOBATMAN 0x009ca7b4
-extern char *g_unk009ca7b4;
+char *g_unk009ca7b4;
 struct HubCharInfo;
 // GLOBAL: LEGOBATMAN 0x009ca7b8
-extern HubCharInfo *g_9ca7b8;
+HubCharInfo *g_9ca7b8;
 
 struct Unk433f50Area {
   char pad0[0x7c];
@@ -2594,11 +2594,11 @@ extern u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s g_unk5081e0_lights[6];
 // GLOBAL: LEGOBATMAN 0x009c59f4
-extern u8 g_unk009c59f4;
+u8 g_unk009c59f4;
 // GLOBAL: LEGOBATMAN 0x009c59f5
-extern u8 g_unk009c59f5;
+u8 g_unk009c59f5;
 // GLOBAL: LEGOBATMAN 0x009c59f6
-extern u8 TempOptions_master_volume;
+u8 TempOptions_master_volume;
 i32 g_unk009c5a60;
 extern i32 g_unk00acb070;
 extern i32 g_unk00acafd0;
@@ -3491,3 +3491,5 @@ void Areas_OpenAll(i32 flag) {
   }
   ReCalculateCompletionPoints();
 }
+
+char g_unk009cabdc[16];

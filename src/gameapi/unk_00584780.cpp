@@ -445,7 +445,7 @@ union PartVariPtr {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a295b0
-extern PARTTYPE_s part_types[128];
+PARTTYPE_s part_types[128];
 // GLOBAL: LEGOBATMAN 0x00a36280
 extern PART_EMIT part_emits[40];
 // GLOBAL: LEGOBATMAN 0x00a37410

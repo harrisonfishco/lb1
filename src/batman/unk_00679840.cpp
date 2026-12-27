@@ -750,9 +750,9 @@ void WorldMapBase::LoadSettings(char *name) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca67c
-extern f32 g_unk00aca67c;
+f32 g_unk00aca67c;
 // GLOBAL: LEGOBATMAN 0x00aca680
-extern f32 g_unk00aca680;
+f32 g_unk00aca680;
 
 // FUNCTION: LEGOBATMAN 0x00679c70
 f32 FUN_00679c70() { return g_unk00aca67c - g_unk00aca680; }
@@ -772,9 +772,9 @@ void WorldMapBase::ZoomFull(f32 duration) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca684
-extern f32 g_unk00aca684;
+f32 g_unk00aca684;
 // GLOBAL: LEGOBATMAN 0x00aca688
-extern f32 g_unk00aca688;
+f32 g_unk00aca688;
 // GLOBAL: LEGOBATMAN 0x00968c10
 extern VuVec g_unk00968c10;
 // GLOBAL: LEGOBATMAN 0x00968c60

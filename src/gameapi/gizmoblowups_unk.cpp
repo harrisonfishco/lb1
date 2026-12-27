@@ -2067,7 +2067,7 @@ BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 // GLOBAL: LEGOBATMAN 0x00ac73b0
-extern i32 (*g_unk00ac73b0)(WORLDINFO_s *world, MoveObj *object);
+i32 (*g_unk00ac73b0)(WORLDINFO_s *world, MoveObj *object);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 

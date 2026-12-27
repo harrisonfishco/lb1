@@ -89,7 +89,7 @@ extern i32 g_menuShadowsLocked;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
 i32 g_ncmdshow_00ad31c8;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
-extern HINSTANCE g_hinstance;
+HINSTANCE g_hinstance;
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
 // GLOBAL: LEGOBATMAN 0x009d0efc

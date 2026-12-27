@@ -96,7 +96,7 @@ struct Unk57faSlot {
 // GLOBAL: LEGOBATMAN 0x009f7a10
 extern i32 edanim_page_on[8];
 // GLOBAL: LEGOBATMAN 0x009f7aa0
-extern EDANIM_PARAM AnimParams[64];
+EDANIM_PARAM AnimParams[64];
 extern i32 edanim_params_used;
 // GLOBAL: LEGOBATMAN 0x00a28ab8
 i32 edanim_page_used[8];
@@ -396,7 +396,7 @@ struct DdMaterial {
 
 // GLOBAL: LEGOBATMAN 0x00a28c6c
 extern i32 debris_suspended;
-extern DdMaterial *DebMat[];
+DdMaterial *DebMat[5];
 // GLOBAL: LEGOBATMAN 0x00a28ccc
 i32 debris_rt;
 // GLOBAL: LEGOBATMAN 0x009f79a4

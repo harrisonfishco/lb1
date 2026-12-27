@@ -18,7 +18,7 @@
 // FUNCTION: LEGOBATMAN 0x0059ef50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-extern VARIPTR superbuffer_end;
+VARIPTR superbuffer_end;
 
 extern VARIPTR permbuffer_end;
 
@@ -27,9 +27,9 @@ extern VARIPTR permbuffer_base;
 extern VARIPTR permbuffer_ptr;
 
 // GLOBAL: LEGOBATMAN 0x00a958b8
-extern VARIPTR characterbuffer_base;
+VARIPTR characterbuffer_base;
 // GLOBAL: LEGOBATMAN 0x00a958c0
-extern variptr_u characterbuffer_end;
+variptr_u characterbuffer_end;
 extern i32 CHARACTERBUFFERSIZE;
 
 // FUNCTION: LEGOBATMAN 0x0059ef70
@@ -50,17 +50,17 @@ void StartPerm(void) {
 extern VARIPTR permbuffer_ptr;
 i32 permbuffer_size;
 // GLOBAL: LEGOBATMAN 0x00a958bc
-extern variptr_u characterbuffer_ptr;
+variptr_u characterbuffer_ptr;
 
 VARIPTR superbuffer_ptr;
 VARIPTR superbuffer_base;
-extern u32 g_wi0_start;
-extern u32 g_wi0_giz;
+u32 g_wi0_start;
+u32 g_wi0_giz;
 // GLOBAL: LEGOBATMAN 0x00ab3af0
 extern VARIPTR g_wi0_end;
 // GLOBAL: LEGOBATMAN 0x00ab8eb0
 extern VARIPTR g_wi1_start;
-extern u32 g_wi1_giz;
+u32 g_wi1_giz;
 // GLOBAL: LEGOBATMAN 0x00ab8eb8
 extern VARIPTR g_wi1_end;
 VARIPTR editbuffer_end;
@@ -924,7 +924,7 @@ extern "C" void SfxBitsRestore(void *tab);
 i32 NuSound3SetReverb(i32 on);
 
 // GLOBAL: LEGOBATMAN 0x00a95cb8
-extern u16 CurrentSFXTAB[];
+u16 CurrentSFXTAB[102];
 // GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
 

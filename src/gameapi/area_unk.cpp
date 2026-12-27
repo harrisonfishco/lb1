@@ -25,7 +25,7 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // GLOBAL: LEGOBATMAN 0x00aca560
-extern i32 AREACOUNT;
+i32 AREACOUNT;
 
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
@@ -42,11 +42,11 @@ void APIDumpCharacterModels(i32 mode);
 void Particles_DumpAreaPage(void);
 
 // GLOBAL: LEGOBATMAN 0x00a958cc
-extern NUGSCN *big_icon_scene;
+NUGSCN *big_icon_scene;
 // GLOBAL: LEGOBATMAN 0x00a958c8
-extern NUGSCN *area_scene;
+NUGSCN *area_scene;
 // GLOBAL: LEGOBATMAN 0x00a958c4
-extern NUGSCN *vehicle_scene;
+NUGSCN *vehicle_scene;
 
 #include "../batman/leveldata_unk.h"
 
@@ -1436,21 +1436,21 @@ extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00aca270
 i32 Area_PlayerModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca274
-extern i16 Area_PlayerIDList[];
+i16 Area_PlayerIDList[10];
 // GLOBAL: LEGOBATMAN 0x00aca288
-extern APICHARACTERMODELLIST_s Area_StoryModelList[];
+APICHARACTERMODELLIST_s Area_StoryModelList[49];
 // GLOBAL: LEGOBATMAN 0x00aca488
 i32 Area_StoryModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca350
-extern APICHARACTERMODELLIST_s Area_FreePlayModelList[];
+APICHARACTERMODELLIST_s Area_FreePlayModelList[49];
 // GLOBAL: LEGOBATMAN 0x00aca414
 i32 Area_FreePlayModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca490
-extern APICHARACTERMODELLIST_s Area_MissionModelList[];
+APICHARACTERMODELLIST_s Area_MissionModelList[49];
 // GLOBAL: LEGOBATMAN 0x00aca484
 i32 Area_MissionModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca210
-extern AreaLevelLoad LevelLoad[];
+AreaLevelLoad LevelLoad[12];
 // GLOBAL: LEGOBATMAN 0x00aca480
 i32 LevelLoadCount;
 

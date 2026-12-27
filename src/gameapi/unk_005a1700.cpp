@@ -73,7 +73,7 @@ extern i32 MiniCutCam;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00a96094
-extern i32 (*g_unk00a96094)(Unk5a1770Pl *);
+i32 (*g_unk00a96094)(Unk5a1770Pl *);
 // GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
 // GLOBAL: LEGOBATMAN 0x0095f744
@@ -94,7 +94,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab399c
 extern f32 g_unk00ab399c[2];
 // GLOBAL: LEGOBATMAN 0x00ab39a0
-extern f32 g_unk00ab39a0;
+f32 g_unk00ab39a0;
 // GLOBAL: LEGOBATMAN 0x00869d58
 extern f32 g_unk00869d58;
 // GLOBAL: LEGOBATMAN 0x00851084

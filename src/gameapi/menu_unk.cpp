@@ -1162,11 +1162,11 @@ i32 Menu_InSaveFlow;
 // GLOBAL: LEGOBATMAN 0x00ad72fc
 i32 Menu_LastFlow;
 // GLOBAL: LEGOBATMAN 0x00ad7324
-extern i32 lastslot;
+i32 lastslot;
 // GLOBAL: LEGOBATMAN 0x00ad7328
-extern i32 slideright;
+i32 slideright;
 // GLOBAL: LEGOBATMAN 0x00ad732c
-extern i32 slideleft;
+i32 slideleft;
 // GLOBAL: LEGOBATMAN 0x0099e42c
 extern unsigned short *g_txt_GEN_SAVEGAME;
 

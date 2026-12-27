@@ -757,7 +757,7 @@ extern GIZOBSTACLE_s *g_fa0;
 // GLOBAL: LEGOBATMAN 0x009ca180
 extern GIZMO_s *g_unk009ca180;
 // GLOBAL: LEGOBATMAN 0x009ca184
-extern struct VehiclePadObstacle *g_unk009ca184;
+struct VehiclePadObstacle *g_unk009ca184;
 struct AILOCATOR_s;
 struct AISYS_s;
 AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
@@ -1051,7 +1051,7 @@ u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009c9ff0
 extern nuinstanim_s *g_unk009c9ff0;
 // GLOBAL: LEGOBATMAN 0x009c9ff4
-extern nuinstanim_s *g_unk009c9ff4;
+nuinstanim_s *g_unk009c9ff4;
 // GLOBAL: LEGOBATMAN 0x009ceff0
 f32 g_unk009ceff0;
 // GLOBAL: LEGOBATMAN 0x009cefe4

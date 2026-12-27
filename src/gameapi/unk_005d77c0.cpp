@@ -28,7 +28,7 @@ struct Unk5d83f0B {
   Unk5d83f0B *prev;
   char pad8[0xe0];
 };
-extern Unk5d83f0A *g_unk00ac6f68;
+Unk5d83f0A *g_unk00ac6f68;
 // GLOBAL: LEGOBATMAN 0x00ac6f60
 Unk5d83f0A *g_unk00ac6f60;
 struct Unk5d7ee0Node;
@@ -459,7 +459,7 @@ struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
-extern u32 g_unk00ac6f50_u;
+u32 g_unk00ac6f50_u;
 
 // FUNCTION: LEGOBATMAN 0x005d8480
 void FUN_005d8480(u32 *cursor, void *tex, char *path) {

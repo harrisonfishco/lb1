@@ -1165,7 +1165,7 @@ void PlayerItem_ReleaseBlowup(nuvec_s *pos, u32 flag) {
 
 extern f32 FRAMETIME;
 extern i32 g_unk00aca8f8;
-extern f32 g_unk00ac9fe8;
+f32 g_unk00ac9fe8;
 i32 g_unk00ac9fec;
 
 // FUNCTION: LEGOBATMAN 0x005f0420
@@ -1210,7 +1210,7 @@ struct Unk5f04d0Obj {
   Unk5f04d0Inner *f244;
 };
 
-extern i32 (*g_unk00ac9ff4)(Unk5f04d0Obj *, i32);
+i32 (*g_unk00ac9ff4)(Unk5f04d0Obj *, i32);
 extern const f64 g_unk008513a0;
 extern void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags,
                                   i32 b);
@@ -2834,7 +2834,7 @@ void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color) {
   }
 }
 
-extern f32 g_unk0096217c[];
+f32 g_unk0096217c[1];
 struct NURAND_s;
 // GLOBAL: LEGOBATMAN 0x0095fd58
 extern NURAND_s GAMERAND;
@@ -5830,7 +5830,7 @@ f32 g_unk009652e0 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00acd9c0
-extern i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
+i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);

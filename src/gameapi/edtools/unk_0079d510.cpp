@@ -22,9 +22,9 @@ typedef void (*EdTypeSerialiseFn)(EdStream &stream, void *data, i32 size,
 
 // theRegistry's type table.
 // GLOBAL: LEGOBATMAN 0x009a9308
-extern EdType *g_unk009a9308;
+EdType *g_unk009a9308;
 // GLOBAL: LEGOBATMAN 0x009a9328
-extern i32 g_unk009a9328;
+i32 g_unk009a9328;
 // GLOBAL: LEGOBATMAN 0x02a125fc
 i32 g_unk02a125fc; // a type id accepted for g_unk02a12600 (saga: VuVec)
 // GLOBAL: LEGOBATMAN 0x02a12600

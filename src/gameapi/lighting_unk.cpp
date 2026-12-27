@@ -229,7 +229,7 @@ void rtlApplySetScale(void *a, struct RtlSrchView *p, void *c, i32 d, void *e,
 
 // GLOBAL: LEGOBATMAN 0x00ad08c8
 extern u8 LevelLightingData[0x2ec];
-extern f32 LevelLightingAmbient[3];
+f32 LevelLightingAmbient[3];
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC FadeCamX;
 f32 rtlSpecularValue(char *p);
@@ -652,7 +652,7 @@ f32 g_unk00ad0bb8;
 // GLOBAL: LEGOBATMAN 0x00965840
 i32 g_unk00965840 = 1;
 // GLOBAL: LEGOBATMAN 0x00ad0bc0
-extern i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *);
+i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *);
 // GLOBAL: LEGOBATMAN 0x00ad0bbc
 f32 g_unk00ad0bbc;
 // GLOBAL: LEGOBATMAN 0x00965848

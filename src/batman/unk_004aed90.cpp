@@ -375,7 +375,7 @@ struct ADAPTIVEDIFFICULTY;
 // GLOBAL: LEGOBATMAN 0x009c59d4
 extern ADAPTIVEDIFFICULTY adaptivedifficulty;
 // GLOBAL: LEGOBATMAN 0x009c59d8
-extern f32 g_unk009c59d8;
+f32 g_unk009c59d8;
 struct CutStopInfo_unk;
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern CutStopInfo_unk *g_unk00acb71c;
@@ -384,7 +384,7 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a97bac
 extern f32 g_unk00a97bac[2];
 // GLOBAL: LEGOBATMAN 0x00a97bb0
-extern f32 g_unk00a97bb0;
+f32 g_unk00a97bb0;
 // GLOBAL: LEGOBATMAN 0x00ad10b8
 extern i32 g_unk00ad10b8;
 // GLOBAL: LEGOBATMAN 0x00aca6b4
@@ -1170,7 +1170,7 @@ extern i32 g_unk009686d4;
 // GLOBAL: LEGOBATMAN 0x009608a8
 extern volatile i32 g_unk009608a8;
 // GLOBAL: LEGOBATMAN 0x00ab39d8
-extern i32 g_unk00ab39d8;
+i32 g_unk00ab39d8;
 struct StreamState00ab39d0;
 // GLOBAL: LEGOBATMAN 0x00ab39d0
 extern StreamState00ab39d0 g_unk00ab39d0;
@@ -1205,19 +1205,19 @@ i32 g_unk009cac48;
 // GLOBAL: LEGOBATMAN 0x0096089c
 extern i32 g_unk0096089c;
 // GLOBAL: LEGOBATMAN 0x00ab39dc
-extern volatile i32 g_unk00ab39dc;
+volatile i32 g_unk00ab39dc;
 // GLOBAL: LEGOBATMAN 0x00acafd0
 extern i32 g_unk00acafd0;
 // GLOBAL: LEGOBATMAN 0x00ab39e0
 i32 g_unk00ab39e0;
 // GLOBAL: LEGOBATMAN 0x009cabec
-extern FadeSystem *g_unk009cabec;
+FadeSystem *g_unk009cabec;
 // GLOBAL: LEGOBATMAN 0x00963c54
 extern i32 g_unk00963c54;
 // GLOBAL: LEGOBATMAN 0x00aca438
 extern i32 g_unk00aca438;
 // GLOBAL: LEGOBATMAN 0x00ab39d4
-extern f32 g_unk00ab39d4;
+f32 g_unk00ab39d4;
 // GLOBAL: LEGOBATMAN 0x009c58d0
 extern f32 g_unk009c58d0;
 // GLOBAL: LEGOBATMAN 0x0094d3a0

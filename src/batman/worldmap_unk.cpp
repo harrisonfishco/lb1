@@ -291,7 +291,7 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x009cf69c
-extern char g_unk009cf69c[]; // shared name buffer
+char g_unk009cf69c[40]; // shared name buffer
 
 // FUNCTION: LEGOBATMAN 0x00518470
 VuVec VuVec::DividedBy(f32 s) const {

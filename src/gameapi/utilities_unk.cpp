@@ -2135,7 +2135,7 @@ typedef struct FLOORTARGET_s {
 static FLOORTARGET FloorTarget = {{}, 0.5f};
 
 // GLOBAL: LEGOBATMAN 0x00a958ac
-extern nugscn_s *things_scene;
+nugscn_s *things_scene;
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
@@ -2303,7 +2303,7 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
 }
 
 // GLOBAL: LEGOBATMAN 0x00a958a8
-extern variptr_u permbuffer_end;
+variptr_u permbuffer_end;
 // GLOBAL: LEGOBATMAN 0x00a958b0
 void *things_terrain;
 

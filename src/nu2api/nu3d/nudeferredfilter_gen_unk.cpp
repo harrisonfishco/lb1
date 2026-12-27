@@ -451,7 +451,7 @@ i32 NuFileWrite(i32 file, void *data, i32 size);
 i32 NuFileWriteInt(i32 file, i32 value);
 __int64 NuFilePos(i32 file);
 i32 g_unk029e6518;
-extern i32 g_unk029f18a0[];
+i32 g_unk029f18a0[32];
 
 struct DeferredItem {
   i32 pad0;

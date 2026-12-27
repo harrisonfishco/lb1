@@ -12,7 +12,7 @@
 // FUNCTION: LEGOBATMAN 0x00478110
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-extern i32 dat_009c61d8[4];
+i32 dat_009c61d8[4];
 // GLOBAL: LEGOBATMAN 0x00ad1fd0
 extern i32 dat_00ad1fd0;
 // GLOBAL: LEGOBATMAN 0x00ad1fd4
@@ -996,7 +996,7 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, const char *name,
 struct Unk0064cdd0Entry;
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src);
 extern char dat_0093d7b0[];
-extern char dat_009c621c[];
+char dat_009c621c[16];
 
 struct Unk4818e0Player {
   char pad0[0xb2];

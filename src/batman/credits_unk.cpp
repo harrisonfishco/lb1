@@ -243,7 +243,7 @@ i32 FreePlayBonusCount;
 i32 g_unk009ca1dc;
 // GLOBAL: LEGOBATMAN 0x00aca554
 struct AREADATA_s;
-extern AREADATA_s *ADataList;
+AREADATA_s *ADataList;
 struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
@@ -528,7 +528,7 @@ i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s g_unk5081e0_lights[6];
 struct GIZMOBLOWUP_s;
-extern GIZMOBLOWUP_s *g_unk009ca25c;
+GIZMOBLOWUP_s *g_unk009ca25c;
 f32 g_unk009ca260;
 extern f32 FRAMETIME;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -579,7 +579,7 @@ i16 g_9363b2 = -1;
 extern f32 g_unk009cadec;
 struct Unk004b3560Progress;
 extern Unk004b3560Progress g_unk00ab365eProgress[2];
-extern char g_unk00ab3672;
+char g_unk00ab3672;
 extern i32 g_unk009cacc4;
 extern i32 g_unk009cae54;
 void SetPlayerIDs(i32 id0, i32 id1);
@@ -706,7 +706,7 @@ i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear) {
   return 0;
 }
 
-extern u32 LevelProgressData;
+u32 LevelProgressData;
 
 void Particles_SetDebrisAlwaysOn(char *name, i32 on);
 
@@ -901,7 +901,7 @@ i32 g_unk009ca148[2];
 // GLOBAL: LEGOBATMAN 0x009ca154
 i32 g_unk009ca154;
 // GLOBAL: LEGOBATMAN 0x009ca160
-extern i32 g_unk009ca160[8];
+i32 g_unk009ca160[8];
 // GLOBAL: LEGOBATMAN 0x009ca180
 extern i32 g_unk009ca180[12];
 // GLOBAL: LEGOBATMAN 0x009ca1bc
@@ -924,7 +924,7 @@ i32 g_unk009ca29c[8];
 // GLOBAL: LEGOBATMAN 0x009ca2bc
 i32 g_unk009ca2bc[8];
 // GLOBAL: LEGOBATMAN 0x009ca2dc
-extern i32 g_unk009ca2dc[8];
+i32 g_unk009ca2dc[8];
 // GLOBAL: LEGOBATMAN 0x009ca95c
 i32 g_unk009ca95c;
 // GLOBAL: LEGOBATMAN 0x00aca82c
@@ -1250,19 +1250,19 @@ static f32 g_unk009cabb8;
 // GLOBAL: LEGOBATMAN 0x009cabbc
 f32 g_unk009cabbc;
 // GLOBAL: LEGOBATMAN 0x009ca116
-extern i16 g_unk009ca116;
+i16 g_unk009ca116;
 // GLOBAL: LEGOBATMAN 0x009ca118
-extern i16 g_unk009ca118;
+i16 g_unk009ca118;
 // GLOBAL: LEGOBATMAN 0x009ca11a
-extern i16 g_unk009ca11a;
+i16 g_unk009ca11a;
 // GLOBAL: LEGOBATMAN 0x009c9f78
 extern char g_unk009c9f78[0x48];
 // GLOBAL: LEGOBATMAN 0x009c9fae
-extern i16 g_unk009c9fae;
+i16 g_unk009c9fae;
 // GLOBAL: LEGOBATMAN 0x009c9fb0
-extern i16 g_unk009c9fb0;
+i16 g_unk009c9fb0;
 // GLOBAL: LEGOBATMAN 0x009c9fb2
-extern i16 g_unk009c9fb2;
+i16 g_unk009c9fb2;
 // GLOBAL: LEGOBATMAN 0x009363fc
 extern i16 g_unk009363fc;
 // GLOBAL: LEGOBATMAN 0x009363e0
@@ -1582,15 +1582,15 @@ extern i32 g_unk00aca8c4;
 // GLOBAL: LEGOBATMAN 0x00aca34c
 extern i32 g_unk00aca34c;
 // GLOBAL: LEGOBATMAN 0x00ab3af0
-extern VARIPTR g_wi0_end;
+VARIPTR g_wi0_end;
 // GLOBAL: LEGOBATMAN 0x00ab8eb0
-extern VARIPTR g_wi1_start;
+VARIPTR g_wi1_start;
 // GLOBAL: LEGOBATMAN 0x00ab8eb8
-extern VARIPTR g_wi1_end;
+VARIPTR g_wi1_end;
 // GLOBAL: LEGOBATMAN 0x00963c98
 extern char g_unk00963c98[];
 // GLOBAL: LEGOBATMAN 0x00aca45c
-extern APICHARACTERMODELLIST_s Area_PlayerModelList[];
+APICHARACTERMODELLIST_s Area_PlayerModelList[9];
 // GLOBAL: LEGOBATMAN 0x00aca270
 extern i32 Area_PlayerModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca578
@@ -1874,9 +1874,9 @@ i32 g_unk00aca434;
 i32 g_unk00aca43c;
 // GLOBAL: LEGOBATMAN 0x00aca440
 extern i32 Arcade_PlayerKills[2];
-extern i32 g_unk00aca444;
+i32 g_unk00aca444;
 extern i32 g_unk00aca448[2];
-extern i32 g_unk00aca44c;
+i32 g_unk00aca44c;
 i32 g_unk00aca454;
 i32 g_unk00aca458;
 // GLOBAL: LEGOBATMAN 0x00aca450
@@ -2268,7 +2268,7 @@ void Credits_Update_Game(void) {
   LevTime[0] = SeekLinearF(LevTime[0], g_unk00aca844, FRAMETIME * 2.0f);
 }
 
-extern i32 g_unk00aca694;
+i32 g_unk00aca694;
 
 struct LEVELFIXUP;
 void Levels_FixUp(LEVELFIXUP *fixup);
@@ -3563,15 +3563,15 @@ extern f32 g_unk009cb090;
 i32 g_unk00ab0870;
 i32 g_unk00ab0840;
 i32 g_unk00ab0844;
-extern i32 g_unk00ab0878[];
-extern i32 g_unk00ab087c;
+i32 g_unk00ab0878[1];
+i32 g_unk00ab087c;
 struct DOOR_s;
 extern DOOR_s *g_unk00acaff8;
 extern f32 g_unk00ac9fe8;
 extern i32 g_unk00ac9fec;
 // GLOBAL: LEGOBATMAN 0x009c6234
 extern void *BombGenerator_PlayerBomb[2];
-extern i32 g_unk009c6238;
+i32 g_unk009c6238;
 i32 g_unk00aca8c8;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void SuperCounters_Reset(i32 area);
@@ -3728,7 +3728,7 @@ struct HubCharInfo;
 extern HubCharInfo *g_9ca7b8;
 struct HubCharInfo;
 // GLOBAL: LEGOBATMAN 0x009ca7b0
-extern HubCharInfo *g_9ca7b0;
+HubCharInfo *g_9ca7b0;
 struct HubCharInfo;
 // GLOBAL: LEGOBATMAN 0x009ca7ac
 extern HubCharInfo *g_9ca7ac;
@@ -4478,7 +4478,7 @@ extern char ConfigBuffer[];
 // GLOBAL: LEGOBATMAN 0x00aca8cc
 extern nufpcomjmp_s *g_unk00aca8cc;
 // GLOBAL: LEGOBATMAN 0x009ca9a0
-extern char g_unk009ca9a0[];
+char g_unk009ca9a0[8];
 // GLOBAL: LEGOBATMAN 0x0093a4d0
 extern char *g_unk0093a4d0[];
 // GLOBAL: LEGOBATMAN 0x00acb820

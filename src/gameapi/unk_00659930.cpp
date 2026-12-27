@@ -1271,3 +1271,5 @@ void PushCode(PushObj *object, i32 allow_push) {
     }
   }
 }
+
+Unk65a100Entry g_unk65a100_entries[2];

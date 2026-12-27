@@ -469,7 +469,7 @@ extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ab36f8
 extern i16 PlayerList[8];
 // GLOBAL: LEGOBATMAN 0x009c5880
-extern u32 g_unk009c5880[8];
+u32 g_unk009c5880[8];
 // GLOBAL: LEGOBATMAN 0x009cdd08
 u8 g_unk009cdd08[8];
 
@@ -1988,7 +1988,7 @@ extern "C" nuvec_s ShadNorm;
 // GLOBAL: LEGOBATMAN 0x009e81c4
 extern "C" f32 EShadY;
 // GLOBAL: LEGOBATMAN 0x00ac6f3c
-extern const u8 *g_unk00ac6f3c;
+const u8 *g_unk00ac6f3c;
 // GLOBAL: LEGOBATMAN 0x00960e88
 extern i32 g_unk00960e88;
 // GLOBAL: LEGOBATMAN 0x00aca208

@@ -474,7 +474,7 @@ typedef struct SOUNDINFO_00558c20 {
   char pad1[0x2a];
 } SOUNDINFO_00558c20;
 
-extern i32 g_soundNameIndex;
+i32 g_soundNameIndex;
 // GLOBAL: LEGOBATMAN 0x00a28b44
 extern i32 g_sfxFileCount;
 

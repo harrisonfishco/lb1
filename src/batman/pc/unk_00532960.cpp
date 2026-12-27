@@ -131,7 +131,7 @@ struct NUTIME_ {
   i32 high;
 };
 // GLOBAL: LEGOBATMAN 0x009d6d0c
-extern NUTIME_ g_unk009d6d0c;
+NUTIME_ g_unk009d6d0c;
 struct nutime_s;
 void NuTimeGet(nutime_s *t);
 void NuTimeSub(nutime_s *t, nutime_s *a, nutime_s *b);

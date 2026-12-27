@@ -1249,7 +1249,7 @@ i32 NuKeyboardOwner::SetMouseCooperative(i32 value) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cff58
-extern u8 nu_keyboard_device_flags;
+u8 nu_keyboard_device_flags;
 struct PC_DI_MOUSE_STATE {
   i32 axes[3];
   u8 buttons[8];
@@ -2548,9 +2548,9 @@ void Unk_InlineUser_unk_0051e910(f32 *v, f32 a, i32 i) {
 
 #include <stddef.h>
 
-extern volatile u8 PcKeyQueueModifiers[256];
+volatile u8 PcKeyQueueModifiers[256];
 
-extern volatile u8 PcKeyQueueScanCodes[256];
+volatile u8 PcKeyQueueScanCodes[256];
 
 volatile u8 PcKeyQueueHead;
 
@@ -2720,7 +2720,7 @@ f32 NuTimeGetFrameTime(void);
 
 // The window procedure writes these key states; retail reads each one into a
 // register, as a volatile array does.
-extern volatile u8 PcPressedScanCodes[256];
+volatile u8 PcPressedScanCodes[256];
 
 // FUNCTION: LEGOBATMAN 0x0051fbf0
 extern "C" void PcKeyDown(i32 scan_code) {

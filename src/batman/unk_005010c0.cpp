@@ -34,8 +34,8 @@ struct Slot005010c0 {
 extern nuvec_s v001;
 extern f32 g_unk0095fd30;
 extern f32 g_unk0095fd34;
-extern Slot005010c0 *g_unk009ce750;
-extern int g_unk009ce754;
+Slot005010c0 *g_unk009ce750;
+int g_unk009ce754;
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);

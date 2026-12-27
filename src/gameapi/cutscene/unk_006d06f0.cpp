@@ -128,8 +128,8 @@ void NuSpecialSetDrawMtx(nuhspecial_s *special, numtx_s *matrix);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 // GLOBAL: LEGOBATMAN 0x00ad75b4
-extern void (*g_unk00ad75b4)(CutRigid_s *rigid, nuhspecial_s *special,
-                             numtx_s *matrix);
+void (*g_unk00ad75b4)(CutRigid_s *rigid, nuhspecial_s *special,
+                      numtx_s *matrix);
 // GLOBAL: LEGOBATMAN 0x00ad75b0
 extern i32 g_unk00ad75b0;
 

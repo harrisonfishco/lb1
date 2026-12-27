@@ -221,7 +221,7 @@ struct Unk5cfc30Obj {
   Mtx5cfc30 locators[1];
 };
 
-extern i32 (*g_unk00abe2e4)(Unk5cfc30Obj *);
+i32 (*g_unk00abe2e4)(Unk5cfc30Obj *);
 
 struct CharacterConfig {
   char pad0[0xc0];

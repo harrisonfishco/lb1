@@ -60,15 +60,15 @@ void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
 // GLOBAL: LEGOBATMAN 0x029f1b4c
 extern nuvec_s g_credits_v[6];
 // GLOBAL: LEGOBATMAN 0x029f1b58
-extern nuvec_s g_unk029f1b58;
+nuvec_s g_unk029f1b58;
 // GLOBAL: LEGOBATMAN 0x029f1b64
-extern nuvec_s g_unk029f1b64;
+nuvec_s g_unk029f1b64;
 // GLOBAL: LEGOBATMAN 0x029f1b70
-extern nuvec_s g_unk029f1b70;
+nuvec_s g_unk029f1b70;
 // GLOBAL: LEGOBATMAN 0x029f1b7c
-extern nuvec_s g_unk029f1b7c;
+nuvec_s g_unk029f1b7c;
 // GLOBAL: LEGOBATMAN 0x029f1b88
-extern nuvec_s g_unk029f1b88;
+nuvec_s g_unk029f1b88;
 // GLOBAL: LEGOBATMAN 0x029f1b94
 nuvec_s g_unk029f1b94;
 // GLOBAL: LEGOBATMAN 0x029f1ba0
@@ -3706,3 +3706,5 @@ void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   rot.Store(m + 12);
   m[15] = 1.0f;
 }
+
+char *g_unk0095e39c[32];

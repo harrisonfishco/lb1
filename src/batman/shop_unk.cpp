@@ -109,7 +109,7 @@ Unk004e59a0Ent *g_unk009ccd18;
 i32 g_unk009ccca0;
 i32 g_unk00ab08fc;
 i32 COMPLETIONPOINTS;
-extern i32 g_unk00ab08c8;
+i32 g_unk00ab08c8;
 
 // FUNCTION: LEGOBATMAN 0x004e59a0
 void Unk_004e59a0(Unk004e59a0Ent *e) {
@@ -184,7 +184,7 @@ struct ShopObj {
   ShopDst *dst;
 };
 extern ShopSrc *g_unk009c58ec;
-extern u16 g_unk009c58f2;
+u16 g_unk009c58f2;
 
 i32 NuAtan2D(f32 dx, f32 dy);
 struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
@@ -1180,9 +1180,9 @@ i32 FUN_0061d8d0(i32 index);
 i32 Hub_CheckPlayerFlag(WORLDINFO_s *o_);
 typedef int (*Unk4ecaa0Fn)(int);
 static Unk4ecaa0Fn g_unk009ccc38 = 0;
-extern Unk4ecaa0Fn g_unk009ccd00[];
+Unk4ecaa0Fn g_unk009ccd00[3];
 static int g_unk009ccc90 = 0;
-extern void (*g_unk009ccc18[])();
+void (*g_unk009ccc18[3])();
 static int g_unk009ccca4 = 0;
 static void (*g_unk009ccc88)() = 0;
 i32 g_unk009ccd14;

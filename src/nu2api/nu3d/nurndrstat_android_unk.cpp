@@ -85,7 +85,7 @@ i32 g_stream_29dcc54;
 // GLOBAL: LEGOBATMAN 0x029dcc58
 i32 g_stream_29dcc58;
 // GLOBAL: LEGOBATMAN 0x00b05ffc
-extern char g_unk00b05ffc[];
+char g_unk00b05ffc[4];
 // GLOBAL: LEGOBATMAN 0x02993f78
 u32 g_stream_used_2993f78;
 // GLOBAL: LEGOBATMAN 0x029d1060
@@ -184,9 +184,9 @@ struct RndrQ4 {
   u32 a, b, c, d;
 };
 extern u32 g_rndr_b109c0;
-extern u32 g_rndr_b109c4;
-extern u32 g_rndr_b109c8;
-extern u32 g_rndr_b109cc;
+u32 g_rndr_b109c4;
+u32 g_rndr_b109c8;
+u32 g_rndr_b109cc;
 struct Unk006effa0Dev;
 // GLOBAL: LEGOBATMAN 0x029dcbf4
 extern Unk006effa0Dev *g_rndr_29dcbf4;
@@ -995,7 +995,7 @@ struct RndrV3 {
 extern RndrV3 g_rndr_29dcc34;
 extern f32 g_rndr_29f4628, g_rndr_29f462c;
 u32 g_rndr_299658c;
-extern RndrEntry28 g_rndr_entries_b0bb20[32];
+RndrEntry28 g_rndr_entries_b0bb20[32];
 
 // FUNCTION: LEGOBATMAN 0x006ecbd0
 void NuRndrStateInit006ecbd0(void) {
@@ -1035,7 +1035,7 @@ i32 g_unk029f3f70;
 i32 Unk_006ecc80(void) { return g_unk029f3f70; }
 
 // GLOBAL: LEGOBATMAN 0x029965ac
-extern u32 g_unk029965ac;
+u32 g_unk029965ac;
 // GLOBAL: LEGOBATMAN 0x029dccb8
 i32 g_unk029dccb8;
 
@@ -1269,7 +1269,7 @@ i32 g_unk029dccf8;
 // GLOBAL: LEGOBATMAN 0x02996598
 void *g_unk02996598;
 // GLOBAL: LEGOBATMAN 0x00b09888
-extern void *g_unk00b09888;
+void *g_unk00b09888;
 // GLOBAL: LEGOBATMAN 0x00b09890
 extern u8 g_unk00b09890[];
 // GLOBAL: LEGOBATMAN 0x00b09a90
@@ -1444,8 +1444,8 @@ void NuRndrRect2dUV(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0,
   PCDeviceDrawPrimitiveUPPc(4, 2, vertices, sizeof(RndrVtx2d));
 }
 
-extern i32 PS2_REZ_W;
-extern i32 PS2_REZ_H;
+i32 PS2_REZ_W;
+i32 PS2_REZ_H;
 extern f32 g_vpCurrentMinZ;
 struct VPST_MAT {
   f32 m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32,
@@ -1914,7 +1914,7 @@ struct Unk6ede20Slot {
 // GLOBAL: LEGOBATMAN 0x029e3dfc
 extern Unk6ede20Slot g_unk029e3dfc[];
 // GLOBAL: LEGOBATMAN 0x029dcb28
-extern u32 g_unk029dcb28[];
+u32 g_unk029dcb28[32];
 // GLOBAL: LEGOBATMAN 0x029df988
 extern i32 g_unk029df988;
 // GLOBAL: LEGOBATMAN 0x0094c0a8
@@ -1930,7 +1930,7 @@ struct DynList738df0;
 // GLOBAL: LEGOBATMAN 0x029e6384
 extern DynList738df0 g_unk029e6384;
 // GLOBAL: LEGOBATMAN 0x029e6404
-extern i32 g_unk029e6404;
+i32 g_unk029e6404;
 // GLOBAL: LEGOBATMAN 0x029ee87c
 extern int g_unk029ee87c;
 struct DLVertexGroupCursor;
@@ -2136,9 +2136,9 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                            u32 vertex_format, i32 pool,
                                            void **resource);
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
-extern i32 NuDebrisCurrentBufferIndex;
-extern i32 NuDebrisUseSystemMemory;
-extern i32 NuDebrisCurrentVertexCount;
+i32 NuDebrisCurrentBufferIndex;
+i32 NuDebrisUseSystemMemory;
+i32 NuDebrisCurrentVertexCount;
 // GLOBAL: LEGOBATMAN 0x029dcd1c
 extern i32 NuDebrisVertexBufferSize;
 struct DebrisVertex;
@@ -2648,7 +2648,7 @@ void FUN_006eea60(DEBRIS_INFO *effect) {
   }
 }
 
-extern i32 g_unk029d1040;
+i32 g_unk029d1040;
 extern void *g_unk029d106c;
 extern struct Unk029dcd34 **g_unk029dcd34;
 

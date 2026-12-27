@@ -384,9 +384,9 @@ i32 num_reverb_defs;
 // GLOBAL: LEGOBATMAN 0x009f5f00
 extern REVERBDEF reverb_defs[];
 // GLOBAL: LEGOBATMAN 0x009e8948
-extern char reverb_buffer[];
+char reverb_buffer[4];
 // GLOBAL: LEGOBATMAN 0x009f7800
-extern char plathitid[];
+char plathitid[8];
 // GLOBAL: LEGOBATMAN 0x00a28b60
 extern char g_audioBasePath[];
 // GLOBAL: LEGOBATMAN 0x0095da20
@@ -833,7 +833,7 @@ typedef struct sfxent_s {
 extern char g_reverbBase[];
 
 extern char g_audioCom2[];
-extern i32 g_sfxEntIdx;
+i32 g_sfxEntIdx;
 
 // GLOBAL: LEGOBATMAN 0x009e9468
 extern "C" u16 SfxBits[100];
@@ -1719,7 +1719,7 @@ i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
 
 #include "debris_types.h"
 
-extern volatile i32 g_unk00a28c74;
+volatile i32 g_unk00a28c74;
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
 // FUNCTION: LEGOBATMAN 0x0055bb40

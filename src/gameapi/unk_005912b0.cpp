@@ -129,7 +129,7 @@ struct Unk0058f760Entry {
   i32 a;
   i32 b;
 };
-extern Unk0058f760Entry g_unk00a37550[];
+Unk0058f760Entry g_unk00a37550[16];
 
 #pragma optimize("", off)
 

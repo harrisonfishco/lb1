@@ -391,7 +391,7 @@ typedef struct DETONATORSYS_s {
 } DETONATORSYS_s;
 
 // GLOBAL: LEGOBATMAN 0x00ac6f48
-extern DETONATORSYS_s *Detonator;
+DETONATORSYS_s *Detonator;
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
@@ -475,7 +475,7 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
 // GLOBAL: LEGOBATMAN 0x00ac6efc
-extern nuhspecial_s *(*g_unk00ac6efc)(void *message);
+nuhspecial_s *(*g_unk00ac6efc)(void *message);
 
 // FUNCTION: LEGOBATMAN 0x005d3ab0
 void DrawGameMessages(void) {

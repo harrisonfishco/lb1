@@ -451,7 +451,7 @@ struct Unk006e9c90Item {
 extern PC_DYNAMIC_GEOMETRY *g_unk029f1b14;
 extern Unk006e9c90Arg *g_unk029f1b18;
 extern i32 g_unk029f1b1c;
-extern Unk006e9c90Item g_unk029f1ad0[];
+Unk006e9c90Item g_unk029f1ad0[3];
 extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
 i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
                           u32(__stdcall *)(void *));
@@ -817,7 +817,7 @@ struct Unk006ea3e0Surface {
   char pad0[0x34];
   i32 f34;
 };
-extern i32 g_unk029dcc2c;
+i32 g_unk029dcc2c;
 extern i32 g_unkadf68c;
 extern "C" void PCDeviceClear(u32 count, const struct RECT *rectangles,
                               u32 flags, u32 colour, f32 depth, u32 stencil);

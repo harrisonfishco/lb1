@@ -58,7 +58,7 @@ struct Unk006f0bb0Obj {
   Unk006f0bb0Item **items;
 };
 // GLOBAL: LEGOBATMAN 0x00b109bc
-extern i32 *g_unk_00b109bc;
+i32 *g_unk_00b109bc;
 
 // FUNCTION: LEGOBATMAN 0x006f0bb0
 i32 NuInitItemLinks(Unk006f0bb0Obj *obj, u32 *unused0, u32 unused1,
@@ -205,11 +205,11 @@ struct SceneVideoResources;
 // GLOBAL: LEGOBATMAN 0x00b109a8
 extern SceneVideoResources SceneVideoResourcesPC;
 // GLOBAL: LEGOBATMAN 0x00b109ac
-extern void **g_unkb109ac;
+void **g_unkb109ac;
 // GLOBAL: LEGOBATMAN 0x00b109b0
-extern u16 g_unkb109b0;
+u16 g_unkb109b0;
 // GLOBAL: LEGOBATMAN 0x00b109b4
-extern void **g_unkb109b4;
+void **g_unkb109b4;
 struct Unk6f0f50Arg;
 extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
@@ -615,7 +615,7 @@ struct UnkAnimSceneList;
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 // GLOBAL: LEGOBATMAN 0x029f44c0
-extern int g_unk029f44c0;
+int g_unk029f44c0;
 struct NUDISPLAYSORTNODE;
 // GLOBAL: LEGOBATMAN 0x029f452c
 extern NUDISPLAYSORTNODE *g_unk029f452c;
@@ -625,13 +625,13 @@ struct DynItem732a40;
 // GLOBAL: LEGOBATMAN 0x029f44e0
 extern DynItem732a40 *g_unk029f44e0;
 // GLOBAL: LEGOBATMAN 0x029f4514
-extern char g_unk029f4514[];
+char g_unk029f4514[20];
 // GLOBAL: LEGOBATMAN 0x029dcac4
 extern int g_unk029dcac4;
 // GLOBAL: LEGOBATMAN 0x029f4490
 extern unsigned int g_unk029f4490;
 // GLOBAL: LEGOBATMAN 0x029f4498
-extern int g_unk029f4498;
+int g_unk029f4498;
 struct Unk006f16d0Cursor;
 struct DLVertexGroupCursor;
 // GLOBAL: LEGOBATMAN 0x029f3d18
@@ -885,9 +885,9 @@ static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix) {
 // GLOBAL: LEGOBATMAN 0x009a1a18
 f32 g_unk009a1a18 = 1.0f;
 f32 g_unk009a1a1c = 1.0f;
-extern f32 g_unk009a1a20;
+f32 g_unk009a1a20;
 // GLOBAL: LEGOBATMAN 0x009a1a24
-extern f32 g_unk009a1a24;
+f32 g_unk009a1a24;
 DLMtx g_unk029de348;
 // GLOBAL: LEGOBATMAN 0x029de388
 DLMtx g_unk029de388;
@@ -3159,7 +3159,7 @@ f32 g_unk009a2280 = 0.99f;
 f32 g_unk009a2284 = 12.0f;
 f32 g_unk009a2288 = 0.5f;
 extern u32 g_unk00b09808;
-extern u32 g_unk00b0980c;
+u32 g_unk00b0980c;
 // GLOBAL: LEGOBATMAN 0x029de3c8
 char g_unk029de3c8;
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
@@ -4145,7 +4145,7 @@ extern i32 g_unk029dcd7c;
 extern Unk6f5590Shaders *g_unk029dcd80;
 // The same variable under a second name, see FUN_006f5590.
 // GLOBAL: LEGOBATMAN 0x029dcbec
-extern void *g_unk029dcbec;
+void *g_unk029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
 // GLOBAL: LEGOBATMAN 0x009d1021
@@ -4535,7 +4535,7 @@ i32 FUN_00531520(Unk_VtObj *o);
 extern void *g_unk029d1040;
 
 i32 g_unk029dcd40;
-extern i32 g_unk00b0bab8[];
+i32 g_unk00b0bab8[16];
 
 // FUNCTION: LEGOBATMAN 0x006ef3d0
 void FUN_006ef3d0(i32 mode) {
@@ -5823,7 +5823,7 @@ struct Unk006f6dc0Pool {
   i32 cursor;
 };
 // GLOBAL: LEGOBATMAN 0x029dd980
-extern Unk006f6dc0Pool g_unk029dd980;
+Unk006f6dc0Pool g_unk029dd980;
 
 // FUNCTION: LEGOBATMAN 0x006f6dc0
 void FUN_006f6dc0(void *, i32 texture_id) {
@@ -7831,3 +7831,5 @@ PC_EFFECT_SURFACE g_unk029ddd94;
 Unk006f1ff0Entry *g_unk009a2010 = g_unk029941f8;
 
 void (**CurrentItemTable)(void *) = PCDisplayItemHandlerPrefix;
+
+PC_EFFECT_SURFACE *PcSurfaceRegistry[256];

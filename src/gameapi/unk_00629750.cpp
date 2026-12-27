@@ -416,7 +416,7 @@ struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x00acd774
-extern char *g_unk00acd774;
+char *g_unk00acd774;
 // GLOBAL: LEGOBATMAN 0x00961ae4
 extern i16 g_unk00961ae4;
 // GLOBAL: LEGOBATMAN 0x00961ae8

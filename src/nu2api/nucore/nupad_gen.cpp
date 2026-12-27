@@ -5906,7 +5906,7 @@ static void get_tok_rdpf(RDPFCTXT *ctx) {
 
 // Default list (0x00b038c8) of the multi-character tokens.
 // GLOBAL: LEGOBATMAN 0x00b038c8
-extern char rdp_default_multichar_tokens[];
+char rdp_default_multichar_tokens[1];
 
 // FUNCTION: LEGOBATMAN 0x006d4c00
 void NuRDPSetMultiCharTokens(char *tokens) {

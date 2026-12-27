@@ -519,7 +519,7 @@ struct Unk42fec0Obj {
 };
 
 i32 g_unk00936c74 = 1033476506;
-extern i32 g_unk00936c78;
+i32 g_unk00936c78;
 i32 g_unk00936c7c = 1053609165;
 
 // FUNCTION: LEGOBATMAN 0x0042fec0

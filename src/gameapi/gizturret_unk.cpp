@@ -120,7 +120,7 @@ GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
                                   GAMEANIMSYS_s *system);
 
 // GLOBAL: LEGOBATMAN 0x00ad1fec
-extern char GizTurret_OutputNameBuf[];
+char GizTurret_OutputNameBuf[36];
 
 typedef struct TURRETANIMOBJ_s {
   struct TURRETANIMOBJ_s *next; // 0x00

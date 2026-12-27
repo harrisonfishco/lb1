@@ -561,7 +561,7 @@ extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
 
 extern "C" i32 PCDeviceShowCursor(i32 show);
 i32 g_unk0094d3a0 = 1;
-extern void *g_unk009d1170;
+void *g_unk009d1170;
 i32 g_unk009d1370;
 extern i32(__stdcall *g_unk02a17ba4)(i32);
 extern i32(__stdcall *g_unk02a17bb4)(void *);
@@ -652,3 +652,5 @@ f32 Unk_00527d40(void) { return g_pcMouseX; }
 
 // FUNCTION: LEGOBATMAN 0x00527d50
 f32 Unk_00527d50(void) { return g_pcMouseY; }
+
+char g_unk009d1340[16];

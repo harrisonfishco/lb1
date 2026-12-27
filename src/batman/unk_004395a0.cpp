@@ -195,7 +195,7 @@ extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x009ca904
 i32 g_unk009ca904;
 // GLOBAL: LEGOBATMAN 0x009c5b67
-extern u8 g_unk009c5b67;
+u8 g_unk009c5b67;
 // GLOBAL: LEGOBATMAN 0x0093646c
 i16 g_unk0093646c = -1;
 
@@ -1193,7 +1193,7 @@ i32 g_unk009c34f8;
 // GLOBAL: LEGOBATMAN 0x009c582c
 extern i32 g_unk009c582c;
 // GLOBAL: LEGOBATMAN 0x009c5a18
-extern i16 *g_unk009c5a18[];
+i16 *g_unk009c5a18[1];
 // GLOBAL: LEGOBATMAN 0x009c5ff0
 extern void *g_unk009c5ff0;
 // GLOBAL: LEGOBATMAN 0x009cb0ac
@@ -1203,9 +1203,9 @@ extern i32 g_unk009cb0b0;
 // GLOBAL: LEGOBATMAN 0x009cb0ec
 extern i32 Unk009cb0ec;
 // GLOBAL: LEGOBATMAN 0x009cceb0
-extern i32 g_unk009cceb0;
+i32 g_unk009cceb0;
 // GLOBAL: LEGOBATMAN 0x009cceb4
-extern i32 g_unk009cceb4;
+i32 g_unk009cceb4;
 // GLOBAL: LEGOBATMAN 0x009cd6c4
 extern i16 tNULL;
 // GLOBAL: LEGOBATMAN 0x009cd6c8
@@ -1506,7 +1506,7 @@ extern u32 g_unk00aca1f0;
 // GLOBAL: LEGOBATMAN 0x00aca1f4
 u32 g_unk00aca1f4;
 // GLOBAL: LEGOBATMAN 0x00aca1f8
-extern u8 g_unk00aca1f8;
+u8 g_unk00aca1f8;
 // GLOBAL: LEGOBATMAN 0x00aca1fc
 extern void *g_unk00aca1fc;
 // GLOBAL: LEGOBATMAN 0x00aca560
@@ -2671,7 +2671,7 @@ struct ShadowEd00439fd0 {
 struct CutStopInfo_unk;
 extern CutStopInfo_unk *g_unk00acb71c;
 extern f32 FRAMETIME;
-extern Light00439fd0 *PCShadowCurrentLight;
+Light00439fd0 *PCShadowCurrentLight;
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC FadeCamX;
 void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,

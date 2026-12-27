@@ -4376,7 +4376,7 @@ static void FUN_006cedc0(char *name, VARIPTR *buffer, INSTNUGCUTSCENE *instance,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad74d0
-extern INSTNUGCUTSCENE *g_unk00ad74d0;
+INSTNUGCUTSCENE *g_unk00ad74d0;
 // GLOBAL: LEGOBATMAN 0x00ad7534
 extern INSTNUGCUTSCENE *active_cutscene_instances;
 // GLOBAL: LEGOBATMAN 0x00ad75f0

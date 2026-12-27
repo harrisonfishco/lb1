@@ -57,7 +57,7 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
 // GLOBAL: LEGOBATMAN 0x009c5834
-extern void *g_unk009c5834[];
+void *g_unk009c5834[15];
 
 struct nuvec_s;
 struct Unk418efVec {

@@ -492,7 +492,7 @@ struct Unk006380a0Entry {
   f32 r[3];
   f32 f34;
 };
-extern Unk006380a0Entry g_unk00acdff8[2];
+Unk006380a0Entry g_unk00acdff8[2];
 struct Unk006380a0Src {
   char pad0[0x80];
   f32 f80;
@@ -895,3 +895,5 @@ void FUN_00638900(char *o, i32 alpha) {
     }
   }
 }
+
+i32 g_unk009c9f54;

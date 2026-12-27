@@ -95,10 +95,10 @@ public:
   static void Draw3D();
 };
 
-extern u32 g_unk00acaf84;
-extern u32 g_unk00acaf88;
-extern u32 g_unk00acaf8c;
-extern u32 g_unk00acaf90;
+u32 g_unk00acaf84;
+u32 g_unk00acaf88;
+u32 g_unk00acaf8c;
+u32 g_unk00acaf90;
 
 i32 g_unk00acacf4;
 
@@ -922,7 +922,7 @@ struct CustomiserCfg611070 {
   i16 ids[2];
 };
 // GLOBAL: LEGOBATMAN 0x00aca988
-extern CustSlot611070 g_unkaca988[2][11];
+CustSlot611070 g_unkaca988[2][11];
 struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
@@ -1176,7 +1176,7 @@ i32 g_unk00acacf0;
 // GLOBAL: LEGOBATMAN 0x00963594
 extern i32 g_unk00963594;
 // GLOBAL: LEGOBATMAN 0x00acaf80
-extern void *g_unk00acaf80;
+void *g_unk00acaf80;
 #define MTL006111A0 ((Mtl006111a0 *)g_unk00acaf80)
 void Unk_0060f8d0(char *path);
 void *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
@@ -1585,11 +1585,11 @@ struct World006118e0 {
 extern f32 g_unk00acae00[32];
 extern i32 g_unk00acaea0[6];
 // GLOBAL: LEGOBATMAN 0x00acacc8
-extern i32 g_arr00acacc8[][5];
+i32 g_arr00acacc8[2][5];
 // GLOBAL: LEGOBATMAN 0x00aca960
-extern i32 g_arr00aca960[][5];
+i32 g_arr00aca960[2][5];
 // GLOBAL: LEGOBATMAN 0x00acaca0
-extern i32 g_arr00acaca0[][5];
+i32 g_arr00acaca0[2][5];
 extern f32 g_unk00acad58;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
@@ -2420,7 +2420,7 @@ struct WorldHdr00612dd0 {
 // GLOBAL: LEGOBATMAN 0x00acaee4
 extern Near00612dd0 g_unk00acaee4[2];
 // GLOBAL: LEGOBATMAN 0x00acadf8
-extern i32 g_unk00acadf8[2];
+i32 g_unk00acadf8[2];
 extern "C" f32 NuFsqrt(f32 f);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
@@ -2504,17 +2504,17 @@ struct Cust006130b0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acafa0
-extern f32 g_unk00acafa0;
+f32 g_unk00acafa0;
 // GLOBAL: LEGOBATMAN 0x00acaee8
-extern f32 g_unk00acaee8[];
+f32 g_unk00acaee8[2];
 // GLOBAL: LEGOBATMAN 0x00acad00
-extern f32 g_unk00acad00[];
+f32 g_unk00acad00[12];
 // GLOBAL: LEGOBATMAN 0x00acad58
 extern f32 g_unk00acad58;
 // GLOBAL: LEGOBATMAN 0x00acaeb8
-extern f32 g_unk00acaeb8[];
+f32 g_unk00acaeb8[11];
 // GLOBAL: LEGOBATMAN 0x00acae80
-extern f32 g_unk00acae80[][4];
+f32 g_unk00acae80[2][4];
 
 // GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
@@ -2805,7 +2805,7 @@ extern GAMECHARACTERDATA_s *GCDataList;
 // GLOBAL: LEGOBATMAN 0x00acad70
 extern i32 g_unk00acad70[];
 // GLOBAL: LEGOBATMAN 0x00acaef0
-extern f32 g_unk00acaef0[];
+f32 g_unk00acaef0[36];
 // GLOBAL: LEGOBATMAN 0x00acaf10
 extern i32 g_unk00acaf10[];
 // GLOBAL: LEGOBATMAN 0x00acafa4

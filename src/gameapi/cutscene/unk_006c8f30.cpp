@@ -74,7 +74,7 @@ static ListNodeView *g_listA_ad74d0 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7534
 static ListNodeView *g_listB_ad7534 = 0;
 struct CUT_LOCATOR_FUNCTION_ENTRY;
-extern CUT_LOCATOR_FUNCTION_ENTRY *CutSceneLocatorFunctions;
+CUT_LOCATOR_FUNCTION_ENTRY *CutSceneLocatorFunctions;
 extern numtx_s g_unk00ad75f0;
 
 // FUNCTION: LEGOBATMAN 0x006c9040
@@ -125,7 +125,7 @@ struct FlagNodeView {
 };
 struct INSTNUGCUTSCENE;
 // GLOBAL: LEGOBATMAN 0x00ad7534
-extern INSTNUGCUTSCENE *active_cutscene_instances;
+INSTNUGCUTSCENE *active_cutscene_instances;
 
 // FUNCTION: LEGOBATMAN 0x006c90d0
 i32 AnyNodeFlagged(void) {

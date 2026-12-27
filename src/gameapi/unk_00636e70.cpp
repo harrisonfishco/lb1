@@ -69,7 +69,7 @@ struct Unk636f40World {
   Unk636f40Aux *aux;
 };
 i32 g_unk00acde90;
-extern Unk006370f0Ent g_unk00acda50[];
+Unk006370f0Ent g_unk00acda50[16];
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct Entry006663a0 *

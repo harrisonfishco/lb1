@@ -972,19 +972,19 @@ void PCGraphicsEffectSetTexture(PCEffectTexView *texture, PCTexEffect *effect,
 
 // GLOBAL: LEGOBATMAN 0x00b10a48
 extern i32 dat_00b10a48[12];
-extern i32 dat_00b10a4c;
-extern i32 dat_00b10a50;
-extern i32 dat_00b10a54;
+i32 dat_00b10a4c;
+i32 dat_00b10a50;
+i32 dat_00b10a54;
 // GLOBAL: LEGOBATMAN 0x00b10a58
-extern char g_unkb10a58[];
-extern i32 dat_00b10a5c;
-extern i32 dat_00b10a60;
-extern i32 dat_00b10a64;
+char g_unkb10a58[4];
+i32 dat_00b10a5c;
+i32 dat_00b10a60;
+i32 dat_00b10a64;
 // GLOBAL: LEGOBATMAN 0x00b10a68
-extern char g_unkb10a68[];
-extern i32 dat_00b10a6c;
-extern i32 dat_00b10a70;
-extern i32 dat_00b10a74;
+char g_unkb10a68[4];
+i32 dat_00b10a6c;
+i32 dat_00b10a70;
+i32 dat_00b10a74;
 
 struct Unk6e5300Entry {
   IUnknown *a;
@@ -1141,19 +1141,19 @@ static void FUN_006e5520(i32 *s) {
   dat_00b10a74 = s[11];
 }
 
-extern i32 dat_00b10a1c;
-extern i32 dat_00b10a20;
-extern i32 dat_00b10a24;
+i32 dat_00b10a1c;
+i32 dat_00b10a20;
+i32 dat_00b10a24;
 // GLOBAL: LEGOBATMAN 0x00b10a28
-extern char g_unkb10a28[];
-extern i32 dat_00b10a2c;
-extern i32 dat_00b10a30;
-extern i32 dat_00b10a34;
+char g_unkb10a28[4];
+i32 dat_00b10a2c;
+i32 dat_00b10a30;
+i32 dat_00b10a34;
 // GLOBAL: LEGOBATMAN 0x00b10a38
-extern char g_unkb10a38[];
-extern i32 dat_00b10a3c;
-extern i32 dat_00b10a40;
-extern i32 dat_00b10a44;
+char g_unkb10a38[4];
+i32 dat_00b10a3c;
+i32 dat_00b10a40;
+i32 dat_00b10a44;
 
 // FUNCTION: LEGOBATMAN 0x006e5590
 static void FUN_006e5590(i32 *s) {
@@ -1199,9 +1199,9 @@ static void FUN_006e5600(i32 *s) {
   dat_00b10ad4 = s[11];
 }
 
-extern i32 dat_00b10a7c;
-extern i32 dat_00b10a80;
-extern i32 dat_00b10a84;
+i32 dat_00b10a7c;
+i32 dat_00b10a80;
+i32 dat_00b10a84;
 i32 dat_00b10a88;
 i32 dat_00b10a8c;
 i32 dat_00b10a90;
@@ -1242,7 +1242,7 @@ struct NuTexMat16 {
 // GLOBAL: LEGOBATMAN 0x00b109d0
 extern NuTexMat16 g_unk00b109d0;
 // GLOBAL: LEGOBATMAN 0x029965b0
-extern NUMTX g_unk029965b0;
+NUMTX g_unk029965b0;
 // GLOBAL: LEGOBATMAN 0x00b08080
 extern NuTexMat16 g_unk00b08080;
 // GLOBAL: LEGOBATMAN 0x0299659c
@@ -1797,7 +1797,7 @@ IDirect3DBaseTexture9 *g_LegoEnvTexture;
 // GLOBAL: LEGOBATMAN 0x029dcbc0
 IDirect3DBaseTexture9 *g_PhongEnvTexture;
 // GLOBAL: LEGOBATMAN 0x00b0988c
-extern IDirect3DTexture9 *g_permTexture2d;
+IDirect3DTexture9 *g_permTexture2d;
 // GLOBAL: LEGOBATMAN 0x02996568
 IDirect3DTexture9 *g_permGradTexture;
 
@@ -2478,13 +2478,13 @@ void Unk_InlineUser_006e7020(void **a, void **b, void **c) {
 NuTexMat16 g_unk029965f8;
 NuTexMat16 g_unk02996118;
 extern NUVEC4 g_unk00ad3b80;
-extern u32 g_unk00ad3b84;
-extern u32 g_unk00ad3b88;
-extern u32 g_unk00ad3b8c;
+u32 g_unk00ad3b84;
+u32 g_unk00ad3b88;
+u32 g_unk00ad3b8c;
 
-extern u32 g_unk029965a0;
-extern u32 g_unk029965a4;
-extern u32 g_unk029965a8;
+u32 g_unk029965a0;
+u32 g_unk029965a4;
+u32 g_unk029965a8;
 extern struct {
   void *p;
   i32 v;

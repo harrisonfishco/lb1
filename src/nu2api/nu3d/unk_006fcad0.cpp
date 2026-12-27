@@ -170,7 +170,7 @@ extern Unk006fe540Shaders *g_unk029f3e50;
 i32 g_unk029f3e54;
 struct nushaderprogram_s;
 // GLOBAL: LEGOBATMAN 0x029dcbf8
-extern nushaderprogram_s *blurSM1Program;
+nushaderprogram_s *blurSM1Program;
 i32 g_unk029dcbfc;
 i32 g_unk029dcc00;
 i32 g_unk029dcc04;

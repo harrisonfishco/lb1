@@ -1690,7 +1690,7 @@ i32 g_unk029ee878;
 // GLOBAL: LEGOBATMAN 0x029f1aac
 static i32 *g_unk029f1aac = 0;
 // GLOBAL: LEGOBATMAN 0x029e6510
-extern i32 g_unk029e6510;
+i32 g_unk029e6510;
 void NuTexCreatePS(NUNATIVETEX *tex);
 
 struct nulst_s;

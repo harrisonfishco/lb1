@@ -36,7 +36,7 @@ f32 NuFParGetFloat(NUFPAR *parser) {
 }
 
 // Annotated (static) in nucore/nupad_gen.cpp, the real TU of this file.
-extern i32 old_line_pos;
+i32 old_line_pos;
 
 // FUNCTION: LEGOBATMAN 0x006daae0
 void NuFParGetOptionalFloat(NUFPAR *parser, f32 *value) {
@@ -106,7 +106,7 @@ struct numemfile_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00afa0a8
-extern numemfile_s memfiles[20];
+numemfile_s memfiles[20];
 
 NUFPAR *NuFParOpen(NUFILE file_handle);
 

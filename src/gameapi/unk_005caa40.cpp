@@ -1957,8 +1957,7 @@ extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00961944
 extern i16 g_unk00961944; // build animation
 // GLOBAL: LEGOBATMAN 0x00abe210
-extern i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit,
-                                            GameObject_s *player);
+i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit, GameObject_s *player);
 i32 NetCharMatches(struct NetCharView *p, i32 v);
 i32 ObjLandReady(GameObject_s *obj);
 bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);

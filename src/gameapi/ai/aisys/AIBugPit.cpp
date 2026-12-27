@@ -413,7 +413,7 @@ struct AISCRIPTCONST_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad43c0
-extern AISCRIPTCONST_s aiscript_const[];
+AISCRIPTCONST_s aiscript_const[8];
 // GLOBAL: LEGOBATMAN 0x00ad4520
 i32 aiscript_const_curr;
 
@@ -3114,19 +3114,19 @@ struct Unk6addf0Obj;
 // GLOBAL: LEGOBATMAN 0x00ad4394
 extern Unk6addf0Obj *g_ad4394[8];
 // GLOBAL: LEGOBATMAN 0x00ad4398
-extern i32 g_unk00ad4398;
+i32 g_unk00ad4398;
 // GLOBAL: LEGOBATMAN 0x00ad439c
-extern i32 g_unk00ad439c;
+i32 g_unk00ad439c;
 // GLOBAL: LEGOBATMAN 0x00ad43a0
-extern i32 g_unk00ad43a0;
+i32 g_unk00ad43a0;
 // GLOBAL: LEGOBATMAN 0x00ad43a4
-extern i32 g_unk00ad43a4;
+i32 g_unk00ad43a4;
 // GLOBAL: LEGOBATMAN 0x00ad43a8
-extern i32 g_unk00ad43a8;
+i32 g_unk00ad43a8;
 // GLOBAL: LEGOBATMAN 0x00ad43ac
-extern i32 g_unk00ad43ac;
+i32 g_unk00ad43ac;
 // GLOBAL: LEGOBATMAN 0x00ad43b0
-extern i32 g_unk00ad43b0;
+i32 g_unk00ad43b0;
 
 // GLOBAL: LEGOBATMAN 0x0099e278
 i32 Unk_99e278 = 1;
@@ -17043,3 +17043,5 @@ void Unk_006bec10(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006bec20
 void Unk_006bec20(void) {}
+
+u8 (*g_unk00ad68ec)(char *name);

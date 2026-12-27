@@ -1095,7 +1095,7 @@ i32 GizTurrets_TotalScore(struct TurretOwnerView *owner);
 i32 FUN_00449f70(void);
 
 f32 g_unk0093e578 = 0.125f;
-extern f32 g_unk0093e598;
+f32 g_unk0093e598;
 // FUNCTION: LEGOBATMAN 0x0048d870
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
   Unk48d2c0Add p;

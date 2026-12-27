@@ -1456,7 +1456,7 @@ i32 SockParCamCutPlayerReset(NUFPAR *parser, void *) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad39dc
-extern void *g_unk00ad39dc;
+void *g_unk00ad39dc;
 
 // FUNCTION: LEGOBATMAN 0x00680bc0
 void Unk_00680bc0(NUFPAR *parser, void *) {
@@ -1592,7 +1592,7 @@ void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second,
   result->z = (second->z - first->z) * ratio + first->z;
 }
 
-extern u32 g_unk00ad39bc[];
+u32 g_unk00ad39bc[1];
 
 // FUNCTION: LEGOBATMAN 0x00680ee0
 f32 CalculateDistanceToNearestSide(NUVEC *position, SOCKPOSITION *resolved,

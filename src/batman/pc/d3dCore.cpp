@@ -2508,7 +2508,7 @@ void CD3DCoreStretch2::FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture) {
                    (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
 }
 
-extern u8 g_unk0094c0c8;
+u8 g_unk0094c0c8;
 i32 g_unk0094c0cc = 0;
 extern HWND g_hwnd;
 extern i32(__stdcall *g_unk02a17b80)(HWND, i32, i32, i32);

@@ -1619,7 +1619,7 @@ struct Unk0063d1f0Target {
 // GLOBAL: LEGOBATMAN 0x00acedd8
 extern Unk0063d1f0Target g_unk00acedd8[];
 // GLOBAL: LEGOBATMAN 0x00a9606c
-extern i32 g_unk00a9606c;
+i32 g_unk00a9606c;
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,

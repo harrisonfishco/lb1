@@ -1365,16 +1365,16 @@ struct FadeMtlOpaque;
 void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *mtl);
 
 // GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade;
+f32 FadeSysFade;
 
 // GLOBAL: LEGOBATMAN 0x00a97d74
-extern f32 g_unk00a97d74;
+f32 g_unk00a97d74;
 // GLOBAL: LEGOBATMAN 0x00ab05a4
 struct USEFULMTL_s;
 extern USEFULMTL_s *SolidMtl;
 
 // GLOBAL: LEGOBATMAN 0x00a97d9c
-extern i32 g_unk00a97d9c; // FadeSys.pending_type
+i32 g_unk00a97d9c; // FadeSys.pending_type
 // GLOBAL: LEGOBATMAN 0x00a97d34
 extern i32 g_unk00a97d34; // pause_rndr_on
 // GLOBAL: LEGOBATMAN 0x00a97d58

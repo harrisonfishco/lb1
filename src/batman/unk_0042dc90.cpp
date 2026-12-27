@@ -321,7 +321,7 @@ extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00ab398c
 i32 UsePlayerList;
 // GLOBAL: LEGOBATMAN 0x00ab36f8
-extern i16 PlayerList[8];
+i16 PlayerList[8];
 // GLOBAL: LEGOBATMAN 0x00aca274
 extern i16 Area_PlayerIDList[];
 // GLOBAL: LEGOBATMAN 0x009ca960
@@ -334,7 +334,7 @@ extern i32 g_unk009629c4;
 // GLOBAL: LEGOBATMAN 0x00aca34c
 extern i32 g_unk00aca34c;
 // GLOBAL: LEGOBATMAN 0x00ab37a0
-extern char g_unk00ab37a0[][0x38];
+char g_unk00ab37a0[8][0x38];
 struct Group40d5f0;
 // GLOBAL: LEGOBATMAN 0x009be678
 extern Group40d5f0 DAT_009be678[8];
@@ -343,7 +343,7 @@ extern u32 g_unk009c5880[8];
 // GLOBAL: LEGOBATMAN 0x009cdd08
 extern u8 g_unk009cdd08[8];
 // GLOBAL: LEGOBATMAN 0x009c594c
-extern Unk42d220Score g_unk009c594c[];
+Unk42d220Score g_unk009c594c[2];
 // GLOBAL: LEGOBATMAN 0x009631f0
 extern u16 g_unk009631f0;
 // GLOBAL: LEGOBATMAN 0x009c62d8
@@ -670,7 +670,7 @@ struct Unk42de40 {
 extern f32 FRAMETIME;
 struct JObj;
 // GLOBAL: LEGOBATMAN 0x00ab3964
-extern JObj *g_ab3964;
+JObj *g_ab3964;
 
 struct Unk42ddb0Fl {
   u32 f0;

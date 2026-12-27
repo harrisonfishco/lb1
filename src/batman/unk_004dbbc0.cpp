@@ -77,7 +77,7 @@ extern f32 g_unk00aca890;
 
 f32 g_unk009437d8 = -0.335f;
 f32 g_unk009437dc = -0.2f;
-extern f32 g_unk009c8f24[];
+f32 g_unk009c8f24[2];
 
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
@@ -788,7 +788,7 @@ f32 g_unk009606b4 = 0.14f;
 // GLOBAL: LEGOBATMAN 0x00943874
 f32 g_unk00943874 = 0.85f;
 // GLOBAL: LEGOBATMAN 0x009c59fc
-extern u8 g_unk009c59fc;
+u8 g_unk009c59fc;
 struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;

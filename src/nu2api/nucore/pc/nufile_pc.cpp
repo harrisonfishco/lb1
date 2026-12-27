@@ -349,7 +349,7 @@ struct nuthread_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00b03be0
-extern nuthread_s g_nuThreads[];
+nuthread_s g_nuThreads[16];
 
 // GLOBAL: LEGOBATMAN 0x00b05920
 u8 g_nuThreadUsed[16];

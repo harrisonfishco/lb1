@@ -1403,7 +1403,7 @@ void NuGCutSceneDestroy(struct GCutscene *cs);
 
 void instNuGCutSceneDestroy(struct CutDtorInst_s *inst);
 
-extern void *g_unk00acb73c[];
+void *g_unk00acb73c[8];
 i32 g_unk00acb7b4;
 
 // GLOBAL: LEGOBATMAN 0x00ab0584
@@ -3735,8 +3735,8 @@ void GameCam_Reset(GAMECAMERA_s *cam);
 
 i32 CutInstEndCount;
 i32 g_unk00acb72c;
-extern void *g_unk00acb76c[];
-extern i32 g_unk00a97da0;
+void *g_unk00acb76c[4];
+i32 g_unk00a97da0;
 
 extern i32 g_unk009c5a58;
 i32 g_unk00acb7b0;
@@ -3820,7 +3820,7 @@ extern i32 g_unk0095f750;
 i32 g_unk00acb760;
 i32 g_unk00acb764;
 i32 g_unk00acb78c;
-extern i32 g_unk00acb7e8;
+i32 g_unk00acb7e8;
 extern i32 g_unk00a28b4c;
 extern i32 NOMUSIC;
 void (*g_unk00acb7c8)(CUTINFO *);

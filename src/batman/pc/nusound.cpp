@@ -141,7 +141,7 @@ struct Unk533e40Obj {
   Unk533e40Slot *slots;
   void FreeSlot(int i);
 };
-extern char g_unk009e6db4[];
+char g_unk009e6db4[24];
 extern void(__stdcall *g_unk02a17938)(void *);
 extern void(__stdcall *g_unk02a17934)(void *);
 
@@ -916,7 +916,7 @@ struct Unk534600Obj {
   int field_d10;
   void FUN_00534600();
 };
-extern char g_unk009e6d98[];
+char g_unk009e6d98[24];
 
 // FUNCTION: LEGOBATMAN 0x00534600
 void Unk534600Obj::FUN_00534600() {
@@ -1350,7 +1350,7 @@ struct UnkNuSoundObjDtor {
 };
 
 // GLOBAL: LEGOBATMAN 0x009d6d94
-extern int g_nuSoundInitialised;
+int g_nuSoundInitialised;
 // GLOBAL: LEGOBATMAN 0x009e6e0c
 HANDLE g_nuSoundThreadEvent;
 // GLOBAL: LEGOBATMAN 0x009e6e10
@@ -1392,7 +1392,7 @@ struct UnkNuSoundMgr2 {
 // GLOBAL: LEGOBATMAN 0x009e7bd8
 extern NUVEC nusound_special_positions[5];
 // GLOBAL: LEGOBATMAN 0x009e7be4
-extern float g_nuSoundUnk009e7be4[9];
+float g_nuSoundUnk009e7be4[9];
 // GLOBAL: LEGOBATMAN 0x009e6df4
 int g_nuSoundUnk009e6df4;
 

@@ -102,7 +102,7 @@ HINT *Hint_FindHint(i32 id) {
   return NULL;
 }
 
-extern HINT *g_unk00ac6f24;
+HINT *g_unk00ac6f24;
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x005d47b0
@@ -119,7 +119,7 @@ i32 Hint_isAvailable(i32 id) {
   return 0;
 }
 
-extern i32 g_unk00ac6f20;
+i32 g_unk00ac6f20;
 
 // FUNCTION: LEGOBATMAN 0x005d4800
 u32 Hint_isComplete(i32 id) {
@@ -290,9 +290,11 @@ extern "C" void HintSys_Dismiss(void) {
 
 // from saga-pc legoapi/hint.cpp
 void *g_unk00ac6f00;
-extern i32 g_unk00ac6f20, g_unk00ac6f2c, g_unk00ac6f30;
-extern u8 g_unk00ac6f29;
-extern f32 g_unk00ac6f34;
+extern i32 g_unk00ac6f20;
+i32 g_unk00ac6f2c;
+i32 g_unk00ac6f30;
+u8 g_unk00ac6f29;
+f32 g_unk00ac6f34;
 
 // FUNCTION: LEGOBATMAN 0x005d4d90
 void HintSys_Setup_005d4d90(void *fn, i32 a, i32 b, i32 c) {
@@ -472,7 +474,7 @@ HINT *Hint_FindHint(i32);
 
 extern char **TTab;
 
-extern f32 g_unk00ac6f38;
+f32 g_unk00ac6f38;
 // FUNCTION: LEGOBATMAN 0x005d50e0
 void Unk_ClearHintFloat_005d50e0(void) { g_unk00ac6f38 = 0.0f; }
 
@@ -653,7 +655,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00acb6c4
 extern i32 (*g_unk00acb6c4)(void);
 // GLOBAL: LEGOBATMAN 0x00ac6f44
-extern f32 (*g_unk00ac6f44)(void);
+f32 (*g_unk00ac6f44)(void);
 
 // from saga-pc legoapi/hint.cpp (Hint_Process)
 // FUNCTION: LEGOBATMAN 0x005d5360

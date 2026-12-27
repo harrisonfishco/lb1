@@ -173,11 +173,11 @@ struct AiAlertObj {
 f32 g_alertConstA = 10.0f;
 f32 g_alertConstB = 2.0f;
 nuvec_s g_unk009c5fc8;
-extern AiAlertObj *g_alertObjA;
-extern f32 g_unk009c5ffc;
+AiAlertObj *g_alertObjA;
+f32 g_unk009c5ffc;
 extern nuvec_s g_alertPosB;
-extern AiAlertObj *g_alertObjB;
-extern f32 g_alertTimerB;
+AiAlertObj *g_alertObjB;
+f32 g_alertTimerB;
 
 struct Unk443cf0Obj {
   struct Inner {
@@ -214,7 +214,7 @@ struct Unk443cf0World {
     u64 mask;
   } *f29d0;
 };
-extern i32 party_under_cover;
+i32 party_under_cover;
 extern f32 g_unk00850fb4;
 
 // The name the helpers below are recorded with; elsewhere it is WORLD.
@@ -297,7 +297,7 @@ i16 g_unk00936494 = -1;
 // GLOBAL: LEGOBATMAN 0x0093b0a4
 f32 g_unk0093b0a4 = 0.5f; // OpponentSelectionHysteresis
 // GLOBAL: LEGOBATMAN 0x009c5ff0
-extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
+i32 (*g_unk009c5ff0)(AiAlertObj *object);
 i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x009c5b54
 extern i32 g_unk009c5b54;
@@ -724,7 +724,7 @@ extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Player[8];
 extern i32 FreePlay;
 extern i32 g_unk00936e34;
-extern i32 party_cant_be_under_cover;
+i32 party_cant_be_under_cover;
 
 static __forceinline u32 AiBaddieFlags(Ai445230Data *data) {
   if (data != NULL) {
@@ -2353,7 +2353,7 @@ struct Unk4483e0Anim {
 };
 extern "C++" void *NuSpecialGetInstAnim(void *sp);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
-extern float g_unk009c5b50[];
+float g_unk009c5b50[1];
 
 // FUNCTION: LEGOBATMAN 0x004483e0
 void FUN_004483e0(char *o, i32 first, i32 last) {
@@ -2474,7 +2474,7 @@ struct Giz004875b0;
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 i32 GizForce_Complete(GIZFORCE_s *force);
 extern "C++" i32 NuSpecialGetVisibilityFn(nuhspecial_s *special);
-extern float g_unk009c5fe0[];
+float g_unk009c5fe0[1];
 
 // Updates which path connections the controllers have opened (saga-pc
 // AIPathCnxControlSysUpdate).
@@ -4101,15 +4101,15 @@ extern u32 g_unk0095f730; // special button
 // GLOBAL: LEGOBATMAN 0x0095f73c
 extern u32 g_unk0095f73c; // toggle-right pad bit
 // GLOBAL: LEGOBATMAN 0x009c5fa8
-extern f32 party_follow_offsets[8];
+f32 party_follow_offsets[8];
 // GLOBAL: LEGOBATMAN 0x009c5fec
-extern i32 ai_fighting;
+i32 ai_fighting;
 // GLOBAL: LEGOBATMAN 0x009c5ff4
 i32 WALKSTEALTH;
 // GLOBAL: LEGOBATMAN 0x009c6008
 f32 timetogetlos;
 // GLOBAL: LEGOBATMAN 0x009c600c
-extern f32 drop_back_in_timer;
+f32 drop_back_in_timer;
 // GLOBAL: LEGOBATMAN 0x009c6010
 i32 active_neutral_count;
 // GLOBAL: LEGOBATMAN 0x009c6014
@@ -6808,7 +6808,7 @@ f32 Condition_AnyPartyOnRideObject(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x009ccafd
-extern u8 g_unk009ccafd;
+u8 g_unk009ccafd;
 
 // FUNCTION: LEGOBATMAN 0x00452930
 f32 Condition_NumberOfActiveSwords(AISYS_s *sys, AISCRIPTPROCESS_s *process,

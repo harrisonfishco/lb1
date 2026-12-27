@@ -367,9 +367,9 @@ typedef void (*Unk0072d000JointFn)(NUMTX *matrix, void *data, void *extra);
 // GLOBAL: LEGOBATMAN 0x029f3eec
 extern NUANGVEC g_unk029f3eec;
 // GLOBAL: LEGOBATMAN 0x029f3ef0
-extern void **g_unk029f3ef0;
+void **g_unk029f3ef0;
 // GLOBAL: LEGOBATMAN 0x029f3ef4
-extern i32 *g_unk029f3ef4;
+i32 *g_unk029f3ef4;
 
 // FUNCTION: LEGOBATMAN 0x0070b840
 void NuAnimBuffEvaluateCallback(Unk0072d000JointFn callback, void **data,
@@ -3463,14 +3463,14 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
 void NuVpGetPosition2(f32 *x, f32 *y);
 
 extern u32 g_unk029f2b38;
-extern i32 g_unk029f2b3c;
-extern f32 g_unk029f2b40;
-extern f32 g_unk029f2b44;
-extern f32 g_unk029f2b48;
-extern f32 g_unk029f2b4c;
-extern f32 g_unk029f2b50;
-extern i32 g_unk029e3ae8;
-extern i32 g_unk029e3aec;
+i32 g_unk029f2b3c;
+f32 g_unk029f2b40;
+f32 g_unk029f2b44;
+f32 g_unk029f2b48;
+f32 g_unk029f2b4c;
+f32 g_unk029f2b50;
+i32 g_unk029e3ae8;
+i32 g_unk029e3aec;
 extern i32 PS2_REZ_W;
 extern i32 PS2_REZ_H;
 extern i32 PS2_VREZ_W;
@@ -3540,7 +3540,7 @@ struct QfVufnt {
   u32 *color_abgr;
   QfRender *platform_data;
 };
-extern QfDim **g_unk029f1884;
+QfDim **g_unk029f1884;
 void Unk_006f01e0(QfMtl *mtl, i32 plane);
 void _NuMtlUpdatePS(QfMtl *mtl);
 
@@ -4301,8 +4301,8 @@ void NuVisiOctree(Unk0072fd50Result *result) {
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 f32 g_unk009a6ecc = 0.1f;
-extern f32 g_unk029e3b10;
-extern f32 g_unk029e3b14;
+f32 g_unk029e3b10;
+f32 g_unk029e3b14;
 // GLOBAL: LEGOBATMAN 0x009a7090
 NUMTX g_unk009a7090 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                        0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
@@ -4356,9 +4356,9 @@ void FUN_0072fd90(NUMTX *out, NUMTX *in, Unk0072fd90Cam *cam, i32 flag) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029e3b18
-extern f32 g_unk029e3b18;
+f32 g_unk029e3b18;
 // GLOBAL: LEGOBATMAN 0x029e3b1c
-extern f32 g_unk029e3b1c;
+f32 g_unk029e3b1c;
 // GLOBAL: LEGOBATMAN 0x02a11910
 f32 g_unk02a11910[16];
 
@@ -4440,7 +4440,7 @@ NUMTX g_unk009a7150 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
 // GLOBAL: LEGOBATMAN 0x029f19d8
 extern NUMTX NuCameraScalingTemplate;
 // GLOBAL: LEGOBATMAN 0x029f3394
-extern NUMTX g_unk029f3394;
+NUMTX g_unk029f3394;
 // GLOBAL: LEGOBATMAN 0x029f3fb0
 i32 g_unk029f3fb0;
 // GLOBAL: LEGOBATMAN 0x029f3fbc
@@ -4728,7 +4728,7 @@ void NuMtxCalcDebrisFaceOn(NUMTX *m) {
 
 struct TbView;
 // GLOBAL: LEGOBATMAN 0x029f1a60
-extern TbView *g_timeBarTable[16];
+TbView *g_timeBarTable[16];
 extern i32 g_nuTimeBarEnabled;
 // GLOBAL: LEGOBATMAN 0x029f3fdc
 static Mtl727b60 *g_unk029f3fdc = 0;

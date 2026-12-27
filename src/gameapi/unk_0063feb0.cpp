@@ -587,7 +587,7 @@ extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00ad0bfc
 i32 g_unk00ad0bfc;
 // GLOBAL: LEGOBATMAN 0x00ad0c00
-extern void *g_unk00ad0c00;
+void *g_unk00ad0c00;
 
 struct PC_DEVICE_BACKEND {
   f32 GetActiveAspect();

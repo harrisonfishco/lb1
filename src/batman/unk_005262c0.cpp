@@ -102,7 +102,7 @@ i32 Unk_00526380_s::IsOne() const { return value == 1; }
 
 typedef i32(__cdecl *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam,
                                        u32 lparam, i32 *handled);
-extern PcWindowCallback g_pcWindowCallbacks[];
+PcWindowCallback g_pcWindowCallbacks[8];
 extern i32 g_pcWindowCallbackCount;
 
 // from saga-pc nu2api/pc_window.cpp

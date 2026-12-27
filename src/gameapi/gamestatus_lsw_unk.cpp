@@ -85,7 +85,7 @@ f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
 void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
 void Text3DStringEncode(char *source, u16 *destination);
-extern u8 g_unk00ad1a18[];
+u8 g_unk00ad1a18[64];
 extern vufnt_s *QFont3DZ;
 f32 g_unk00966b6c = 350.0f;
 f32 g_unk00966b70 = 300.0f;
@@ -265,7 +265,7 @@ struct RumbleSlot64cf80 {
   u8 pad[3];
 };
 // GLOBAL: LEGOBATMAN 0x00ad18d8
-extern RumbleSlot64cf80 g_unk00ad18d8[];
+RumbleSlot64cf80 g_unk00ad18d8[3];
 // GLOBAL: LEGOBATMAN 0x00ad1958
 extern u8 g_unk00ad1958[];
 
@@ -696,7 +696,7 @@ extern StatusPacket64d2c0 g_unk00ad18a8;
 extern f32 STATSPOSY;
 f32 g_unk00ad1258;
 f32 g_unk00ad127c;
-extern i32 g_unk00ad125c;
+i32 g_unk00ad125c;
 extern f32 CoinTotalScale;
 extern i32 SuperStory;
 extern i32 FreePlay;
@@ -1402,7 +1402,7 @@ struct StatusWorld64;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ad15b0
-extern StatusMiniKitCache64 g_unk00ad15b0[];
+StatusMiniKitCache64 g_unk00ad15b0[10];
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern NUVEC v000;
 // GLOBAL: LEGOBATMAN 0x00ad1274
@@ -1530,10 +1530,10 @@ struct Unk0064f380Entry {
   u8 flags;
 };
 extern i16 Area_PlayerIDList[];
-extern i16 g_unk00ad1260[];
+i16 g_unk00ad1260[8];
 struct Collection00434630;
 extern Collection00434630 g_unk00ad0bd8;
-extern u16 g_unk00ad0bde;
+u16 g_unk00ad0bde;
 extern i32 g_unk00ab08d0;
 i32 EpisodeObjMatchesFirst(struct EpisodeCheckObj *obj);
 struct CollectEntry_s;
@@ -2271,15 +2271,15 @@ struct FadeSystem {
 };
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ad18c8
-extern StatusArea64 *g_unk00ad18c8;
+StatusArea64 *g_unk00ad18c8;
 // GLOBAL: LEGOBATMAN 0x00ad1954
-extern i16 g_unk00ad1954;
+i16 g_unk00ad1954;
 // GLOBAL: LEGOBATMAN 0x00ad1956
-extern i16 g_unk00ad1956;
+i16 g_unk00ad1956;
 // GLOBAL: LEGOBATMAN 0x00ad195a
-extern u8 g_unk00ad195a;
+u8 g_unk00ad195a;
 // GLOBAL: LEGOBATMAN 0x00ad195b
-extern u8 g_unk00ad195b;
+u8 g_unk00ad195b;
 // GLOBAL: LEGOBATMAN 0x00ad19d2
 extern i16 g_unk00ad19d2;
 // GLOBAL: LEGOBATMAN 0x00aca894
@@ -2324,7 +2324,8 @@ void FUN_005a57d0(void);
 void InitChallenge(i32 area);
 void InitMission(MISSIONSYS *system, i32 index);
 void NuSound3StopRumble(void);
-extern u32 g_unk00ad18b0, g_unk00ad1964;
+u32 g_unk00ad18b0;
+u32 g_unk00ad1964;
 
 // FUNCTION: LEGOBATMAN 0x00650410
 void FUN_00650410(i32 choice) {
@@ -2400,9 +2401,14 @@ void FUN_00650410(i32 choice) {
 // FUNCTION: LEGOBATMAN 0x006506b0
 void Unk_006506b0(void) {}
 
-extern u32 g_unk00ad18ac, g_unk00ad18b0, g_unk00ad18b4;
-extern u32 g_unk00ad18b8, g_unk00ad18bc, g_unk00ad18c0, g_unk00ad18c4;
-extern f32 g_unk00ad191c;
+u32 g_unk00ad18ac;
+extern u32 g_unk00ad18b0;
+u32 g_unk00ad18b4;
+u32 g_unk00ad18b8;
+u32 g_unk00ad18bc;
+u32 g_unk00ad18c0;
+u32 g_unk00ad18c4;
+f32 g_unk00ad191c;
 
 // FUNCTION: LEGOBATMAN 0x006506c0
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
@@ -2626,13 +2632,13 @@ extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x00ad1a10
 extern i32 g_unk00ad1a10;
 // GLOBAL: LEGOBATMAN 0x00ad1968
-extern u8 g_unk00ad1968;
+u8 g_unk00ad1968;
 // GLOBAL: LEGOBATMAN 0x00ad1971
-extern u8 g_unk00ad1971;
+u8 g_unk00ad1971;
 // GLOBAL: LEGOBATMAN 0x00ad19d4
-extern u8 g_unk00ad19d4;
+u8 g_unk00ad19d4;
 // GLOBAL: LEGOBATMAN 0x00ad19d0
-extern u16 g_unk00ad19d0;
+u16 g_unk00ad19d0;
 
 // GLOBAL: LEGOBATMAN 0x00ad1964
 extern u32 g_unk00ad1964;
@@ -2640,7 +2646,7 @@ extern u32 g_unk00ad1964;
 extern u8 g_unk00ad1958[];
 struct Unk432ff0Stage;
 // GLOBAL: LEGOBATMAN 0x00ad19e0
-extern Unk432ff0Stage *g_unk00ad19e0;
+Unk432ff0Stage *g_unk00ad19e0;
 // GLOBAL: LEGOBATMAN 0x00ad1270
 extern i32 g_unk00ad1270;
 // GLOBAL: LEGOBATMAN 0x00ad127c

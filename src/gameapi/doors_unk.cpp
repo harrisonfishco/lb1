@@ -325,7 +325,7 @@ extern i32 Door_UseCutCam;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00acb040
-extern char Door_ExitCameraSplineName[];
+char Door_ExitCameraSplineName[32];
 // GLOBAL: LEGOBATMAN 0x00acafd4
 nuvec_s Door_CutCamPos0;
 // GLOBAL: LEGOBATMAN 0x00acafe8
@@ -577,7 +577,7 @@ DOOR_s *g_unk00acaff8;
 // GLOBAL: LEGOBATMAN 0x00acb070
 i32 g_unk00acb070;
 // GLOBAL: LEGOBATMAN 0x00acb084
-extern DoorCallback g_unk00acb084;
+DoorCallback g_unk00acb084;
 // GLOBAL: LEGOBATMAN 0x00acb7a8
 void *g_unk00acb7a8;
 
@@ -1037,7 +1037,7 @@ struct MINICAM_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acb4b8
-extern MINICAM_s Minicam;
+MINICAM_s Minicam;
 
 // FUNCTION: LEGOBATMAN 0x006163b0
 void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {

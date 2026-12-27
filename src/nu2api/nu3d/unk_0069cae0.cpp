@@ -106,7 +106,7 @@ struct CharClassBits {
   u8 b1 : 1;
   u8 rest : 6;
 };
-extern CharClassBits g_charClassTable[];
+CharClassBits g_charClassTable[256];
 
 struct ShaderLexicalReader {
   i32 IsWordChar(u8 c);

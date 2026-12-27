@@ -1338,7 +1338,7 @@ extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
 }
 
 extern i32 g_unk009d697c;
-extern i32 g_unk009d107c;
+i32 g_unk009d107c;
 extern u8 PCDeviceStateCacheEnabled;
 
 // FUNCTION: LEGOBATMAN 0x00530bb0

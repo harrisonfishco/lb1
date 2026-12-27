@@ -252,7 +252,7 @@ extern i32 g_unk00ad31bc;
 // GLOBAL: LEGOBATMAN 0x00ab39e8
 extern WORLDINFO_s WorldInfo[];
 // GLOBAL: LEGOBATMAN 0x00a958b4
-extern nugscn_s *g_unk00a958b4;
+nugscn_s *g_unk00a958b4;
 // GLOBAL: LEGOBATMAN 0x00a958cc
 extern nugscn_s *big_icon_scene;
 // GLOBAL: LEGOBATMAN 0x00a958c8

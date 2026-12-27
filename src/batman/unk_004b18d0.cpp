@@ -63,9 +63,9 @@ u8 g_unk0094105e = 31;
 // GLOBAL: LEGOBATMAN 0x0094105f
 u8 g_unk0094105f = 128;
 // GLOBAL: LEGOBATMAN 0x009cae41
-extern u8 g_unk009cae41;
+u8 g_unk009cae41;
 // GLOBAL: LEGOBATMAN 0x009cae42
-extern u8 g_unk009cae42;
+u8 g_unk009cae42;
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 // GLOBAL: LEGOBATMAN 0x00aca81c
@@ -335,7 +335,7 @@ i16 tACCEPT;
 i16 tBACK;
 i16 tOPT_EXTRA;
 extern u8 TempOptions_master_volume;
-extern u8 TempOptions_music_enabled;
+u8 TempOptions_music_enabled;
 struct Save4_00434120;
 // GLOBAL: LEGOBATMAN 0x009c59f0
 extern Save4_00434120 TempOptions;
@@ -1592,7 +1592,7 @@ u8 g_unk00941058[1] = {255};
 // GLOBAL: LEGOBATMAN 0x00941059
 u8 g_unk00941059 = 191;
 // GLOBAL: LEGOBATMAN 0x009cae40
-extern u8 g_unk009cae40[];
+u8 g_unk009cae40[1];
 
 // FUNCTION: LEGOBATMAN 0x004b4370
 void MenuDrawPauseRestart(MENU *menu) {

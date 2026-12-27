@@ -460,7 +460,7 @@ extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x00960e50
 i32 g_unk00960e50 = -1;
 // GLOBAL: LEGOBATMAN 0x00ab06d8
-extern i32 (*g_unk00ab06d8)(GIZOBSTACLE *ob, char *o, i32 z);
+i32 (*g_unk00ab06d8)(GIZOBSTACLE *ob, char *o, i32 z);
 // GLOBAL: LEGOBATMAN 0x00ab06dc
 i32 (*g_unk00ab06dc)(GIZOBSTACLE *ob, char *o, i32 z);
 extern f32 FRAMETIME;
