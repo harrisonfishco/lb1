@@ -199,8 +199,8 @@ char *NuSpecialGetName(nuhspecial_s *sp);
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x009ca904
 i32 g_unk009ca904;
-// GLOBAL: LEGOBATMAN 0x009c5b67
-u8 g_unk009c5b67;
+// GLOBAL: LEGOBATMAN 0x009c5b58
+extern u8 aicreature_sets_alive[16];
 // GLOBAL: LEGOBATMAN 0x0093646c
 i16 g_unk0093646c = -1;
 
@@ -211,7 +211,8 @@ void GameBlowUpBlownUpFn_Batman(GIZMOBLOWUP_s *blowup) {
     if (area != 0 && netclient == 0 &&
         (((i32)g_unk009ca8e4 != 0 && area == (i32)g_unk009ca8e4) ||
          (g_unk009ca904 != 0 && area == g_unk009ca904)) &&
-        g_unk009c5b67 < 5 && (f64)qrand() * (f64)(1.0f / 65535.0f) < 16384.0) {
+        aicreature_sets_alive[15] < 5 &&
+        (f64)qrand() * (f64)(1.0f / 65535.0f) < 16384.0) {
       char *name = NuSpecialGetName(
           (nuhspecial_s *)(*(char **)((char *)blowup + 0xb0) + 0x30));
       if (name != 0 && NuStrIStr(name, "bin") != 0) {
