@@ -1988,8 +1988,10 @@ struct CharContextInit {
   i32 i04;
   unsigned __int64 flags;
 };
-// GLOBAL: LEGOBATMAN 0x009417d0
-CharContextInit g_unk009417d0[124] = {
+// The first row is for context -1.
+// GLOBAL: LEGOBATMAN 0x009417c0
+CharContextInit g_unk009417c0[125] = {
+    {"NoContext", -1, 0x1000},
     {"Jump", -1, 0x8001000000},
     {"LandJump", -1, 0x15},
     {"LandJump2", -1, 0x15},
@@ -2115,4 +2117,4 @@ CharContextInit g_unk009417d0[124] = {
     {"Detonate", -1, 0x33},
     {"ElectricZap", -1, 0x20000000033}};
 // GLOBAL: LEGOBATMAN 0x0094176c
-CHARCONTEXTINFO *CInfo = (CHARCONTEXTINFO *)g_unk009417d0;
+CHARCONTEXTINFO *CInfo = (CHARCONTEXTINFO *)&g_unk009417c0[1];

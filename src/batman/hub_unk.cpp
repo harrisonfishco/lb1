@@ -69,19 +69,12 @@ i32 g_unk009c9720;
 // GLOBAL: LEGOBATMAN 0x009c9724
 f32 g_unk009c9724;
 
-// Three {GameObject_s*, special} pairs at 0x009c9134, 0x10 apart.
+struct Unk49e860Slot {
+  GameObject_s *obj;
+  nuhspecial_s sp;
+};
 // GLOBAL: LEGOBATMAN 0x009c9134
-GameObject_s *g_unk009c9134;
-// GLOBAL: LEGOBATMAN 0x009c9138
-nuhspecial_s g_unk009c9138;
-// GLOBAL: LEGOBATMAN 0x009c9144
-GameObject_s *g_unk009c9144;
-// GLOBAL: LEGOBATMAN 0x009c9148
-nuhspecial_s g_unk009c9148;
-// GLOBAL: LEGOBATMAN 0x009c9154
-GameObject_s *g_unk009c9154;
-// GLOBAL: LEGOBATMAN 0x009c9158
-nuhspecial_s g_unk009c9158;
+Unk49e860Slot g_unk009c9134[3];
 
 struct __declspec(align(16)) NUVEC4 {
   f32 x;
@@ -2113,12 +2106,12 @@ void FUN_00497c60(MENU *menu) {
 
 // FUNCTION: LEGOBATMAN 0x00497d70
 void InitializeDummyChars(WORLDINFO_s *wi) {
-  g_unk009c9134 = GetNamedGameObject(wi->aiSys2bf8, "dummychar_1");
-  NuSpecialFind(wi->scn140, &g_unk009c9138, "batCar_door", 0);
-  g_unk009c9144 = GetNamedGameObject(wi->aiSys2bf8, "dummychar_3");
-  NuSpecialFind(wi->scn140, &g_unk009c9148, "batBoat_door", 0);
-  g_unk009c9154 = GetNamedGameObject(wi->aiSys2bf8, "dummychar_5");
-  NuSpecialFind(wi->scn140, &g_unk009c9158, "batWing_door", 0);
+  g_unk009c9134[0].obj = GetNamedGameObject(wi->aiSys2bf8, "dummychar_1");
+  NuSpecialFind(wi->scn140, &g_unk009c9134[0].sp, "batCar_door", 0);
+  g_unk009c9134[1].obj = GetNamedGameObject(wi->aiSys2bf8, "dummychar_3");
+  NuSpecialFind(wi->scn140, &g_unk009c9134[1].sp, "batBoat_door", 0);
+  g_unk009c9134[2].obj = GetNamedGameObject(wi->aiSys2bf8, "dummychar_5");
+  NuSpecialFind(wi->scn140, &g_unk009c9134[2].sp, "batWing_door", 0);
 }
 
 // Keeps the header-static copies above alive until their real callers are
@@ -5231,11 +5224,6 @@ NUVEC4 g_unk0093f630 = {0.0f, 0.0f, 0.0f, 1.0f};
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void SetLevelSfxBits(WORLDINFO_s *a);
 
-struct Unk49e860Slot {
-  GameObject_s *obj;
-  nuhspecial_s sp;
-};
-
 struct Unk49e860Vec4 {
   f32 x, y, z, w;
   Unk49e860Vec4(f32 a, f32 b, f32 c, f32 d) {
@@ -5336,7 +5324,7 @@ void FUN_0049e860(i32 mode) {
     g_unk00936940 = -1;
   }
   for (i32 i = 0; i < 3; i++) {
-    Unk49e860Slot *slots = (Unk49e860Slot *)&g_unk009c9134;
+    Unk49e860Slot *slots = g_unk009c9134;
     if (slots[i].obj == NULL)
       continue;
     nuhspecial_s *sp = &slots[i].sp;

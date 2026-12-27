@@ -7,6 +7,7 @@
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/unk_0060f560.h"
+#include "../gameapi/zipup_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -516,9 +517,12 @@ EXTRAMODEL g_unk00936eb0[7] = {
     {0, -1, 0},
 };
 // GLOBAL: LEGOBATMAN 0x009375cc
-i16 g_unk009375cc = 61;
+ZIPUPSTATE g_unk009375cc = {
+    61,      63,   65,      0xffff, 0xffff, 0xffff, {0.0f, -0.1143f, -0.0859f},
+    0.8896f, 0.0f, 1.9884f, 0.0f,   1.439f, 0.84f,  {1},
+    -1};
 // GLOBAL: LEGOBATMAN 0x00937604
-u16 g_unk00937604 = 46;
+u16 g_unk00937604[2] = {46, 47};
 // GLOBAL: LEGOBATMAN 0x00937bbc
 extern i16 *g_unk00937bbc[];
 extern LEVELDATA_s *BatcaveLevels[6];
@@ -1016,7 +1020,6 @@ struct TERRSURFACE_s;
 extern TERRSURFACE_s SurfaceTypes[32];
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
-struct ZIPUPSTATE;
 // GLOBAL: LEGOBATMAN 0x00962aac
 extern ZIPUPSTATE *ZipUp_State;
 // GLOBAL: LEGOBATMAN 0x00962c44
@@ -2698,7 +2701,7 @@ void InitGameAfterConfig(void) {
   g_unk00abe2dc = (void *)Unk_004335d0;
   g_unk00abe2e0 = (void *)Unk_004335e0;
   g_unk00ad117c = &g_unk009cd7ec;
-  (*(void **)&ZipUp_State) = &g_unk009375cc;
+  ZipUp_State = &g_unk009375cc;
   (*(void **)&g_unk00ad1dc4) = (void *)Unk_00433850;
   g_unk00a95da8 = (void *)FUN_00433c40;
   LoadGameAudioSfx("audio\\sfx.txt", (i32)Unk_00433de0, (i32)Unk_00433df0);
@@ -2728,7 +2731,7 @@ void InitGameAfterConfig(void) {
   g_unk00965068 = 1.5f;
   g_unk0096506c = 1.75f;
   g_unk00abe2f0 = 0.1f;
-  g_unk00966a78 = &g_unk00937604;
+  g_unk00966a78 = g_unk00937604;
   g_unk00960be4 = 0.5f;
   g_unk00acd814 = g_unk0095f728;
   POWERUP_TEXTID = g_unk009cdaa8;

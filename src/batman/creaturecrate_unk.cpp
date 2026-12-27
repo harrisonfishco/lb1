@@ -1505,8 +1505,10 @@ i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00941f98
-SGO_Action_s g_unk00941f98[419] = {{"walk", 2},
+// The first row is for action -1.
+// GLOBAL: LEGOBATMAN 0x00941f90
+SGO_Action_s g_unk00941f90[420] = {{"?", 0},
+                                   {"walk", 2},
                                    {"idle", 0x200},
                                    {"fire", 0},
                                    {"run", 4},
@@ -1926,4 +1928,4 @@ SGO_Action_s g_unk00941f98[419] = {{"walk", 2},
                                    {"cower", 0},
                                    {"zap_em", 0}};
 // GLOBAL: LEGOBATMAN 0x00942cb0
-SGO_Action_s *g_unk00942cb0 = g_unk00941f98;
+SGO_Action_s *g_unk00942cb0 = &g_unk00941f90[1];
