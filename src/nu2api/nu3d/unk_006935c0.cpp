@@ -393,8 +393,6 @@ public:
   static u32 hashInverse(const unsigned char *, i32);
 };
 
-u32 g_unk0099a990 = 0xcb8728ea;
-
 struct Unk693b10Key {
   u32 w0;
   u8 b4[8];
@@ -410,7 +408,7 @@ void FUN_00693b10(u32 *out, u32 a, u32 b) {
   Unk693b10Key key;
   memset(&key, 0, sizeof(key));
   key.wc = ShaderProgramHashPC[0];
-  key.w10 = g_unk0099a990;
+  key.w10 = ShaderProgramHashPC[1];
   tmp[0] = a;
   key.b14 = 1;
   tmp[1] = b;

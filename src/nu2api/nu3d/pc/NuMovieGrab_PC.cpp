@@ -451,7 +451,6 @@ struct Unk006e9c90Item {
 extern PC_DYNAMIC_GEOMETRY *g_unk029f1b14;
 extern Unk006e9c90Arg *g_unk029f1b18;
 extern i32 g_unk029f1b1c;
-Unk006e9c90Item g_unk029f1ad0[3];
 extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
 i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
                           u32(__stdcall *)(void *));
@@ -600,8 +599,8 @@ u8 FUN_006e9c90(i32 a, Unk006e9c90Arg *b, i32 *c) {
   ((void (*)(i32, i32, i32, i32(__stdcall *)(void *)))NuMovieGrabRunThreads)(
       0, b->f8, 0x64, FUN_006e9550);
   for (i32 i = 0; i < g_movieGrabThreads.count; i++) {
-    if (g_unk029f1ad0[i].v > 0) {
-      *c += g_unk029f1ad0[i].v;
+    if (g_movieGrabThreads.chunks[i].fc > 0) {
+      *c += g_movieGrabThreads.chunks[i].fc;
     }
   }
   return 1;

@@ -958,10 +958,6 @@ void NuRndrDwaInit(void) {
 struct numtx_s;
 void NuMtxSetIdentity(numtx_s *m);
 void NuRndrInitGeneric(void);
-struct RndrEntry28 {
-  u16 v;
-  char pad[0x26];
-};
 extern numtx_s g_rndr_mtx_29dcac8;
 i32 g_rndr_29dcc70;
 i32 g_rndr_29dcc74;
@@ -971,7 +967,24 @@ struct RndrV3 {
 RndrV3 g_rndr_29dcc34;
 extern f32 g_rndr_29f4628, g_rndr_29f462c;
 u32 g_rndr_299658c;
-RndrEntry28 g_rndr_entries_b0bb20[32];
+struct RndrClearVec {
+  f32 x, y, z;
+};
+
+struct RENDERER_CLEAR_RECORD {
+  RndrClearVec position;
+  f32 start_radius;
+  f32 end_radius;
+  f32 radius;
+  u32 colour;
+  u32 current_colour;
+  i16 active;
+  i16 duration;
+  i16 extra_bytes;
+};
+
+// GLOBAL: LEGOBATMAN 0x00b0bb00
+RENDERER_CLEAR_RECORD RendererClearRecords[32];
 
 // FUNCTION: LEGOBATMAN 0x006ecbd0
 void NuRndrStateInit006ecbd0(void) {
@@ -987,7 +1000,7 @@ void NuRndrStateInit006ecbd0(void) {
   g_rndr_29f462c = 6.0f;
   g_rndr_299658c = 0x101010;
   for (i32 i = 0; i < 32; i++) {
-    g_rndr_entries_b0bb20[i].v = 0;
+    RendererClearRecords[i].active = 0;
   }
   NuRndrInitGeneric();
 }
@@ -1121,25 +1134,6 @@ void Unk_006ece50(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006ece60
 void Unk_006ece60(void) {}
-
-struct RndrClearVec {
-  f32 x, y, z;
-};
-
-struct RENDERER_CLEAR_RECORD {
-  RndrClearVec position;
-  f32 start_radius;
-  f32 end_radius;
-  f32 radius;
-  u32 colour;
-  u32 current_colour;
-  i16 active;
-  i16 duration;
-  i16 extra_bytes;
-};
-
-// GLOBAL: LEGOBATMAN 0x00b0bb00
-RENDERER_CLEAR_RECORD RendererClearRecords[32];
 
 // FUNCTION: LEGOBATMAN 0x006ece70
 void RendererClearAdd(RndrClearVec *position, f32 start_radius, f32 end_radius,

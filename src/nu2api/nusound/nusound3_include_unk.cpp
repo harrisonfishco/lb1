@@ -126,7 +126,7 @@ struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
 i32 TitleSeqTracks[6] = {-1, -1, -1, -1, -1, -1};
-i32 g_unk0095ed7c[1] = {-1};
+i32 g_unk0095ed7c[6] = {-1, -1, -1, -1, -1, -1};
 
 // FUNCTION: LEGOBATMAN 0x005a08a0
 static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {

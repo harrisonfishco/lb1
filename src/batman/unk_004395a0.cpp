@@ -738,8 +738,7 @@ i32 g_unk00960b0c = -1;
 extern i32 g_unk00960b10;
 // GLOBAL: LEGOBATMAN 0x00960be4
 extern f32 g_unk00960be4;
-// GLOBAL: LEGOBATMAN 0x00960cd0
-void *g_unk00960cd0;
+extern struct ADDGAMEMSG_s AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00960da4
 extern i32 g_unk00960da4;
 // GLOBAL: LEGOBATMAN 0x00960e04
@@ -2313,7 +2312,7 @@ void InitGameAfterConfig(void) {
   g_unk00962178 = 0;
   g_unk00965608 = 0.5f;
   (*(void **)&g_unk00ad0bc0) = (void *)FUN_004b8610;
-  g_unk00960cd0 = (void *)FUN_00432860;
+  ((void **)&AddGameMsg_Default)[0x38 / 4] = (void *)FUN_00432860; // delay_fn
   g_unk00abe178 = (void *)CreditsGetUnk004ab9e0;
   g_unk00abe17c = (void *)FUN_004aba20;
   SurfaceTypes[12].sfx = 0xe;

@@ -51,20 +51,12 @@ i32 g_unk009cadf0[15];
 #include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/numath/nufloat.h"
 
+// The pause menu's colours: the text's green and blue, then the red, green and
+// blue it fades between.
+// GLOBAL: LEGOBATMAN 0x00941058
+u8 g_unk00941058[8] = {255, 191, 191, 95, 128, 255, 31, 128};
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
-// GLOBAL: LEGOBATMAN 0x0094105a
-u8 g_unk0094105a = 191;
-// GLOBAL: LEGOBATMAN 0x0094105b
-u8 g_unk0094105b = 95;
-// GLOBAL: LEGOBATMAN 0x0094105c
-u8 g_unk0094105c = 128;
-// GLOBAL: LEGOBATMAN 0x0094105d
-u8 g_unk0094105d = 255;
-// GLOBAL: LEGOBATMAN 0x0094105e
-u8 g_unk0094105e = 31;
-// GLOBAL: LEGOBATMAN 0x0094105f
-u8 g_unk0094105f = 128;
 extern u8 g_unk009cae40[3];
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
@@ -141,10 +133,10 @@ void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big) {
                           2.0 * 65536.0)) *
             0.5 +
         0.5;
-    red = (i32)(t * (g_unk0094105d - g_unk0094105a) + g_unk0094105a);
-    green = (i32)(t * (g_unk0094105e - g_unk0094105b) + g_unk0094105b);
+    red = (i32)(t * (g_unk00941058[5] - g_unk00941058[2]) + g_unk00941058[2]);
+    green = (i32)(t * (g_unk00941058[6] - g_unk00941058[3]) + g_unk00941058[3]);
     blue = (i32)(t * (g_unk009cae40[2] - g_unk009cae40[1]) + g_unk009cae40[1]);
-    base = (i32)(t * (g_unk0094105f - g_unk0094105c) + g_unk0094105c);
+    base = (i32)(t * (g_unk00941058[7] - g_unk00941058[4]) + g_unk00941058[4]);
     alpha = (i32)(base * (MenuA * 0.0078125));
     k = (big != 0) ? 2.0f : 1.0f;
     SmartTextEx(text, PauseMenus_X,
@@ -1573,10 +1565,6 @@ i16 g_unk009cd898;
 i16 g_unk009cd8a8;
 // GLOBAL: LEGOBATMAN 0x00ad72c8
 extern i32 MenuStopDraw;
-// GLOBAL: LEGOBATMAN 0x00941058
-u8 g_unk00941058[1] = {255};
-// GLOBAL: LEGOBATMAN 0x00941059
-u8 g_unk00941059 = 191;
 // GLOBAL: LEGOBATMAN 0x009cae40
 u8 g_unk009cae40[3];
 
@@ -1586,8 +1574,8 @@ void MenuDrawPauseRestart(MENU *menu) {
     SmartTextEx(TTab[g_unk009cd874], PauseMenus_X,
                 (f32)(menu->draw_y - MENUDY * 1.5), 1.0f, MenuTextScale,
                 MenuTextScale, MenuTextScale, PauseMenus_Align,
-                g_unk00941058[0], g_unk00941059, g_unk009cae40[0], 1.7f, 1, 0,
-                0, MenuA);
+                g_unk00941058[0], g_unk00941058[1], g_unk009cae40[0], 1.7f, 1,
+                0, 0, MenuA);
   }
   GameDrawMenuEntry(menu, TTab[g_unk009cd898]);
   GameDrawMenuEntry(menu, TTab[g_unk009cd8a8]);
@@ -1744,7 +1732,7 @@ void FUN_004b46c0(MENU *menu) {
   if (MenuStopDraw == 0) {
     SmartTextEx(text, PauseMenus_X, ((Unk004b1a20Obj *)menu)->y - MENUDY * k,
                 1.0f, MenuTextScale, MenuTextScale, MenuTextScale,
-                PauseMenus_Align, g_unk00941058[0], g_unk00941059,
+                PauseMenus_Align, g_unk00941058[0], g_unk00941058[1],
                 g_unk009cae40[0], 1.7f, 1, 0, 0, MenuA);
     if (sub != 0 && menu->selected_item == menu->first_row) {
       FUN_004b1a20(sub, (Unk004b1a20Obj *)menu, k, big);
@@ -2037,8 +2025,8 @@ static void FUN_004b54b0(MENU *menu) {
     SmartTextEx(TTab[g_unk009cd9a4], PauseMenus_X,
                 (f32)(menu->draw_y - MENUDY * 1.5), 1.0f, MenuTextScale,
                 MenuTextScale, MenuTextScale, PauseMenus_Align,
-                g_unk00941058[0], g_unk00941059, g_unk009cae40[0], 1.7f, 1, 0,
-                0, MenuA);
+                g_unk00941058[0], g_unk00941058[1], g_unk009cae40[0], 1.7f, 1,
+                0, 0, MenuA);
     if (menu->selected_item == menu->first_row) {
       FUN_004b1a20(TTab[g_unk009cd9a8], (Unk004b1a20Obj *)menu, 1.5f, 0);
     }

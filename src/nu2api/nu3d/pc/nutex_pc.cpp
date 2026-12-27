@@ -2472,10 +2472,6 @@ struct RPV_PREFIX {
 };
 // GLOBAL: LEGOBATMAN 0x009a19e8
 extern RPV_PREFIX RenderPostViewportPrefix;
-// GLOBAL: LEGOBATMAN 0x009a1a20
-extern f32 g_unk009a1a20;
-// GLOBAL: LEGOBATMAN 0x009a1a24
-extern f32 g_unk009a1a24;
 // GLOBAL: LEGOBATMAN 0x029de270
 __declspec(align(16)) NUMTX g_unk029de270;
 // GLOBAL: LEGOBATMAN 0x029de2b0
@@ -2492,8 +2488,8 @@ void FUN_006e7280(NUMTX *view, NUMTX *projection) {
   scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
   scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
   NuMtxSetScale(&g_unk029de2f0, &scale);
-  translation.x = g_unk009a1a20;
-  translation.y = g_unk009a1a24;
+  translation.x = RenderPostViewportPrefix.projection_adjust.x_offset;
+  translation.y = RenderPostViewportPrefix.projection_adjust.y_offset;
   NuMtxSetTranslation(&g_unk029de2b0, &translation);
   NuMtxMulH(&g_unk029de270, projection, &g_unk029de2f0);
   NuMtxMulH(&g_unk029de270, &g_unk029de270, &g_unk029de2b0);

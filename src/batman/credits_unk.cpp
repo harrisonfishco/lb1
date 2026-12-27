@@ -1878,9 +1878,7 @@ i32 g_unk00aca434;
 i32 g_unk00aca43c;
 // GLOBAL: LEGOBATMAN 0x00aca440
 extern i32 Arcade_PlayerKills[2];
-i32 g_unk00aca444;
 extern i32 g_unk00aca448[2];
-i32 g_unk00aca44c;
 i32 g_unk00aca454;
 i32 g_unk00aca458;
 // GLOBAL: LEGOBATMAN 0x00aca450
@@ -1911,8 +1909,8 @@ void FUN_004a7ad0(void) {
   g_unk00aca420 = 0;
   Arcade_PlayerKills[0] = 0;
   g_unk00aca448[0] = 0;
-  g_unk00aca444 = 0;
-  g_unk00aca44c = 0;
+  Arcade_PlayerKills[1] = 0;
+  g_unk00aca448[1] = 0;
   g_unk00aca430 = 0;
   g_unk00aca43c = 0;
   g_unk00aca454 = 0;

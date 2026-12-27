@@ -1,8 +1,6 @@
 # kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
 # regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
 data	e70f21a77700df8f8107c75d61f16a5a	src/batman/hub_unk.cpp	_pMissionPacket1
-data	472eec891f029bcd49b14ef7da3d12ac	src/batman/levels_unk.cpp	float g_unk00945750
-data	506e2d52bfdbd14fe63ba22420cf78bc	src/batman/levels_unk.cpp	float g_unk00945754
 data	49aa617be48e4f7bc8ba954f6d7b961a	src/batman/pc/windows.cpp	__GUID_9a5ea990_3034_4d6f_9128_01f3c61022bc
 data	c4438951a6af7085bf49fe501dbd1d8d	src/batman/pc/windows.cpp	__GUID_e7b2fb72_d728_49b3_a5f2_18ebf5f1349e
 data	13a12d4b838a39176defba730a13edca	src/batman/unk_004782f0.cpp	_kPanelZ

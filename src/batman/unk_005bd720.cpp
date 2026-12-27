@@ -565,16 +565,6 @@ i32 g_unk00ab09b4;
 extern f32 g_unk0096549c;
 // GLOBAL: LEGOBATMAN 0x0095ed7c
 extern i32 g_unk0095ed7c[];
-// GLOBAL: LEGOBATMAN 0x0095ed80
-i32 g_unk0095ed80 = -1;
-// GLOBAL: LEGOBATMAN 0x0095ed84
-i32 g_unk0095ed84 = -1;
-// GLOBAL: LEGOBATMAN 0x0095ed88
-i32 g_unk0095ed88 = -1;
-// GLOBAL: LEGOBATMAN 0x0095ed8c
-i32 g_unk0095ed8c = -1;
-// GLOBAL: LEGOBATMAN 0x0095ed90
-i32 g_unk0095ed90 = -1;
 
 // FUNCTION: LEGOBATMAN 0x005be3a0
 void Game_Configure(char *file, variptr_u *buf, variptr_u buf_end,
@@ -612,11 +602,11 @@ void Game_Configure(char *file, variptr_u *buf, variptr_u buf_end,
         g_unk0096549c = NuFabs(NuFParGetFloat(parser));
       } else if (NuStrICmp(parser->word_buf, "music") == 0) {
         if (NuFParGetWord(parser) != 0) {
-          g_unk0095ed7c[0] = g_unk0095ed80 =
+          g_unk0095ed7c[0] = g_unk0095ed7c[1] =
               music_man.GetTrackHandle(1, parser->word_buf);
-          g_unk0095ed84 = g_unk0095ed88 =
+          g_unk0095ed7c[2] = g_unk0095ed7c[3] =
               music_man.GetTrackHandle(2, parser->word_buf);
-          g_unk0095ed8c = g_unk0095ed90 =
+          g_unk0095ed7c[4] = g_unk0095ed7c[5] =
               music_man.GetTrackHandle(0x20, parser->word_buf);
         }
       } else if (NuStrICmp(parser->word_buf, "specular_spread_scale") == 0) {

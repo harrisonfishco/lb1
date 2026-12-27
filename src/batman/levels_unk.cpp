@@ -135,16 +135,9 @@ struct GameObject_s;
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
-// ClearLevData clears eight. The next two are the second and third of them,
-// but their users only match as variables of their own, so in the linked exe
-// they are not cleared with it.
 // GLOBAL: LEGOBATMAN 0x009c9fd0
 GameObject_s *g_unk009c9fd0[8];
 struct Unk0050db90Obj;
-// GLOBAL: LEGOBATMAN 0x009c9fd4
-Unk0050db90Obj *g_unk009c9fd4;
-// GLOBAL: LEGOBATMAN 0x009c9fd8
-GameObject_s *g_unk009c9fd8;
 extern GIZMOBLOWUP_s *g_unk009ca23c[9];
 // GLOBAL: LEGOBATMAN 0x009ce7b8
 nuhspecial_s g_unk009ce7b8;
@@ -253,8 +246,8 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
       FUN_00502690((numtx_s *)g_unk009ce814, temp_xrot, temp_yrot);
     }
   }
-  if ((*(char **)&g_unk009c9fd4) == 0) {
-    (*(char **)&g_unk009c9fd4) =
+  if ((*(char **)&g_unk009c9fd0[1]) == 0) {
+    (*(char **)&g_unk009c9fd0[1]) =
         (char *)GetNamedGameObject(world->aiSys2bf8, (char *)"TheRiddler");
   }
   if (g_unk009ca264[3] != 0 && g_unk009ca264[3]->value == 0.0f &&
@@ -263,31 +256,34 @@ void FortBloxHero_C_Update(WORLDINFO_s *world) {
   } else {
     g_unk009ce7dc = 1;
   }
-  if ((*(char **)&g_unk009c9fd4) != 0 && g_unk009ca264[3] != 0 &&
+  if ((*(char **)&g_unk009c9fd0[1]) != 0 && g_unk009ca264[3] != 0 &&
       g_unk009ca264[4] != 0) {
     if (g_unk009ca264[3]->value == 1.0f || g_unk009ca264[4]->value == 1.0f) {
-      *(f32 *)((*(char **)&g_unk009c9fd4) + 0x11d4) =
-          SeekLinearF(*(f32 *)((*(char **)&g_unk009c9fd4) + 0x11d4), 1.0f,
+      *(f32 *)((*(char **)&g_unk009c9fd0[1]) + 0x11d4) =
+          SeekLinearF(*(f32 *)((*(char **)&g_unk009c9fd0[1]) + 0x11d4), 1.0f,
                       (f32)(FRAMETIME * 5.0));
       if (g_unk009ce7dc != 0) {
-        *(u16 *)((*(char **)&g_unk009c9fd4) + 0x1644) += FRAMETIME * 196608.0;
-        f32 dist = NuVecDist(&((GameObject_s *)(*(char **)&g_unk009c9fd4))->v80,
-                             &g_unk009c9fd8->v80, 0);
+        *(u16 *)((*(char **)&g_unk009c9fd0[1]) + 0x1644) +=
+            FRAMETIME * 196608.0;
+        f32 dist =
+            NuVecDist(&((GameObject_s *)(*(char **)&g_unk009c9fd0[1]))->v80,
+                      &g_unk009c9fd0[2]->v80, 0);
         nuvec_s from;
         nuvec_s to;
-        i8 s =
-            (*(Unk502e80Mid **)((*(char **)&g_unk009c9fd4) + 0x54))->data->slot;
+        i8 s = (*(Unk502e80Mid **)((*(char **)&g_unk009c9fd0[1]) + 0x54))
+                   ->data->slot;
         if (s != -1) {
-          from = ((Unk502e80Slot *)((*(char **)&g_unk009c9fd4) + 0xbc8))[s].pos;
+          from =
+              ((Unk502e80Slot *)((*(char **)&g_unk009c9fd0[1]) + 0xbc8))[s].pos;
         }
-        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)g_unk009c9fd8, (nuvec_s *)&to);
-        FUN_004b5f50(world, (struct Zap4e0Obj *)((*(char **)&g_unk009c9fd4)),
+        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)g_unk009c9fd0[2], (nuvec_s *)&to);
+        FUN_004b5f50(world, (struct Zap4e0Obj *)((*(char **)&g_unk009c9fd0[1])),
                      &from, &to, dist);
       } else {
-        *(u16 *)((*(char **)&g_unk009c9fd4) + 0x1644) += FRAMETIME * 65536.0;
+        *(u16 *)((*(char **)&g_unk009c9fd0[1]) + 0x1644) += FRAMETIME * 65536.0;
       }
     } else {
-      *(f32 *)((*(char **)&g_unk009c9fd4) + 0x11d4) =
+      *(f32 *)((*(char **)&g_unk009c9fd0[1]) + 0x11d4) =
           SeekLinearF(*(f32 *)((*(char **)g_unk009c9fd0) + 0x11d4), 0.0f,
                       (f32)(FRAMETIME * 5.0));
     }
@@ -313,9 +309,9 @@ void FortBloxHero_C_Reset(WORLDINFO_s *world) {
   g_unk009ca264[4] = CheckGizAIMessage(gizaimessagesys, "MoreControlled", 0);
   (*(char **)g_unk009c9fd0) =
       (char *)GetNamedGameObject(world->aiSys2bf8, "BankLaser1");
-  (*(char **)&g_unk009c9fd4) =
+  (*(char **)&g_unk009c9fd0[1]) =
       (char *)GetNamedGameObject(world->aiSys2bf8, "BobRiddler");
-  g_unk009c9fd8 = GetNamedGameObject(world->aiSys2bf8, "CheeseMonkey");
+  g_unk009c9fd0[2] = GetNamedGameObject(world->aiSys2bf8, "CheeseMonkey");
   g_unk009ca23c[0] = GizmoBlowUp_FindByName(world, "Core1");
   g_unk009ca23c[1] = GizmoBlowUp_FindByName(world, "Core2");
 }
@@ -1687,7 +1683,7 @@ f32 g_unk00945734 = -102.19f;
 f32 g_unk00945738 = 7.0f;
 f32 g_unk0094573c = 26.65f;
 // GLOBAL: LEGOBATMAN 0x0094574c
-f32 g_unk0094574c = 1.0f, g_unk00945750 = 1.0f, g_unk00945754 = 1.0f;
+NUVEC g_unk0094574c = {1.0f, 1.0f, 1.0f};
 
 i32 FUN_0050be00(f32 sin);
 
@@ -3100,19 +3096,19 @@ void BotanicGardens_D_Update(WORLDINFO_s *world) {
   }
 
   if ((*(GameObject_s **)g_unk009c9fd0) == 0 ||
-      (*(char **)&g_unk009c9fd4) == 0 || g_unk009c9fd8 == 0) {
+      (*(char **)&g_unk009c9fd0[1]) == 0 || g_unk009c9fd0[2] == 0) {
     (*(GameObject_s **)g_unk009c9fd0) =
         GetNamedGameObject(world->aiSys2bf8, "Plant1");
-    (*(char **)&g_unk009c9fd4) =
+    (*(char **)&g_unk009c9fd0[1]) =
         (char *)GetNamedGameObject(world->aiSys2bf8, "Plant2");
-    g_unk009c9fd8 = GetNamedGameObject(world->aiSys2bf8, "Plant3");
+    g_unk009c9fd0[2] = GetNamedGameObject(world->aiSys2bf8, "Plant3");
   }
 
   FUN_00504390((Unk00504390Obj *)(*(GameObject_s **)g_unk009c9fd0),
                (Unk00504390Out *)mouth1);
-  FUN_00504390((Unk00504390Obj *)(*(char **)&g_unk009c9fd4),
+  FUN_00504390((Unk00504390Obj *)(*(char **)&g_unk009c9fd0[1]),
                (Unk00504390Out *)mouth2);
-  FUN_00504390((Unk00504390Obj *)g_unk009c9fd8, (Unk00504390Out *)mouth3);
+  FUN_00504390((Unk00504390Obj *)g_unk009c9fd0[2], (Unk00504390Out *)mouth3);
 }
 
 // FUNCTION: LEGOBATMAN 0x00504680
@@ -3163,26 +3159,26 @@ void FortBloxVillain_A_Reset(WORLDINFO_s *world) {
   }
   NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)LevHSpecial),
                 "LightCone", 0);
-  (*(char **)&g_unk009c9fd4) =
+  (*(char **)&g_unk009c9fd0[1]) =
       (char *)GetNamedGameObject(world->aiSys2bf8, "swatvan_1");
 }
 
 // FUNCTION: LEGOBATMAN 0x00505100
 void FUN_00505100(void) {
-  if ((*(char **)&g_unk009c9fd4) != NULL &&
-      (*(u32 *)((*(char **)&g_unk009c9fd4) + 0x1fc) & 0x1000) &&
-      *(u8 *)((*(char **)&g_unk009c9fd4) + 0x257) == 0) {
+  if ((*(char **)&g_unk009c9fd0[1]) != NULL &&
+      (*(u32 *)((*(char **)&g_unk009c9fd0[1]) + 0x1fc) & 0x1000) &&
+      *(u8 *)((*(char **)&g_unk009c9fd0[1]) + 0x257) == 0) {
     char *node = (char *)AIAntinodeCreateSingleFrame(
-        (NUVEC *)((*(char **)&g_unk009c9fd4) + 0x80), 0.35f);
+        (NUVEC *)((*(char **)&g_unk009c9fd0[1]) + 0x80), 0.35f);
     if (node != NULL) {
       *(f32 *)(node + 0x40) = *(f32 *)(node + 0xc) = 0.35f;
       *(u8 *)(node + 0x4a) = 1;
       *(f32 *)(node + 0x44) = 0.75f;
       *(f32 *)(node + 0x10) = -0.5f;
       *(f32 *)(node + 0x18) = 0.5f;
-      *(i32 *)(node + 0x38) = *(u16 *)((*(char **)&g_unk009c9fd4) + 0x246);
+      *(i32 *)(node + 0x38) = *(u16 *)((*(char **)&g_unk009c9fd0[1]) + 0x246);
       *(u64 *)(node + 0x50) = (u64)1
-                              << *(u8 *)((*(char **)&g_unk009c9fd4) + 0x259);
+                              << *(u8 *)((*(char **)&g_unk009c9fd0[1]) + 0x259);
     }
   }
 }

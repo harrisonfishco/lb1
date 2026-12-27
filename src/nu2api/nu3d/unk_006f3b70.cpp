@@ -901,9 +901,6 @@ struct RPV_PREFIX {
 };
 // GLOBAL: LEGOBATMAN 0x009a19e8
 extern RPV_PREFIX RenderPostViewportPrefix;
-f32 g_unk009a1a20;
-// GLOBAL: LEGOBATMAN 0x009a1a24
-f32 g_unk009a1a24;
 DLMtx g_unk029de348;
 // GLOBAL: LEGOBATMAN 0x029de388
 DLMtx g_unk029de388;
@@ -922,8 +919,8 @@ void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
   scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
   scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
   NuMtxSetScale((numtx_s *)&g_unk029de388, (nuvec_s *)&scale);
-  translation.x = g_unk009a1a20;
-  translation.y = g_unk009a1a24;
+  translation.x = RenderPostViewportPrefix.projection_adjust.x_offset;
+  translation.y = RenderPostViewportPrefix.projection_adjust.y_offset;
   NuMtxSetTranslation((numtx_s *)&g_unk029de348, (nuvec_s *)&translation);
   buffer->p = (DLMtx *)(((u32)buffer->p + 3) & ~3u);
   result = buffer->p;

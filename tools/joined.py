@@ -2,7 +2,7 @@
 
 Where src/ splits a file of the original in two, a function often only matches when its file has the other file's
 static again: the variable, or a stand-in for the function. Alone every copy matches, but in an exe each file then
-works with a variable of its own. The matched functions tell which copies are one thing: their operands in the
+works with a variable of its own, or with one element of an array of the other's. The matched functions tell which copies are one thing: their operands in the
 original go to one address. This makes all the objects use one of the copies; build/exe-joined.txt lists the others.
 The list gets empty when the files are joined (#12). Only symbols change, no code or data is taken from the original.
 """
@@ -108,6 +108,11 @@ def join(built):
         owner[address] = (None, f.name) if f.storage_class == EXTERNAL else (
             obj, next(i for i, s in obj.symbols.items() if s == f))
 
+    where = {s.name: (obj, i) for obj in objects.values() for i, s in obj.symbols.items()
+             if s.storage_class == EXTERNAL and s.section_idx > 0}
+    sizes = {objects[tu.src]: tu.types for tu, _, _ in build.matched.values()}
+    around, end = None, 0  # the last variable that is in no other: (address, object, index), and where it ends
+
     folder, lines = match.BUILD / "exe-joined", []
     folder.mkdir(exist_ok=True)
     for address, found in sorted(copies.items()):
@@ -115,20 +120,27 @@ def join(built):
             one = owner[address]
         else:
             one = min(found, key=lambda c: (c[0] is not None, c[1] not in defined if c[0] is None else c[0].unit, c[1]))
-        others = found - {one}
+        offset = 0
+        if address >= DATA:
+            if address < end:
+                offset, one = address - around[0], around[1:]
+            elif one[0] or one[1] in where:
+                around = address, *(one if one[0] else where[one[1]])
+                end = address + (sizes.get(around[1], {}).get(around[1].symbols[around[2]]) or (0,))[0]
+        others = found if offset else found - {one}
         if not others:
             continue
         obj, name = one
         if obj:
             s, name = obj.symbols[name], f"_lb1_{address:08x}"
-            place = s.section_idx, s.value, s.type
+            place = s.section_idx, s.value + offset, s.type
             obj.symbol(name, *place)
-        lines.append(f"{address:#x} {name}" + (f" is {s.name} of {obj.unit}" if obj else "") + "\n")
+        lines.append(f"{address:#x} {name}" + (f" is {s.name}{f' + {offset:#x}' if offset else ''} of {obj.unit}" if obj else "") + "\n")
         for user, symbols in uses.items():
             for index, targets in symbols.items():
                 s = user.symbols[index]
                 this = (None, s.name) if s.storage_class == EXTERNAL else (user, index)
-                if address not in targets or this == one:
+                if address not in targets or this not in others:
                     continue
                 lines.append(f"    not {s.name} in {user.unit}\n")
                 if s.section_idx == 0 and not s.value and len(targets) == 1:

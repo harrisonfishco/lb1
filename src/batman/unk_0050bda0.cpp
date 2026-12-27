@@ -1497,9 +1497,6 @@ void RooftopFlight_B_Update(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x0050f970
 void Unk_0050f970(void) {}
 
-// GLOBAL: LEGOBATMAN 0x009c9fd4
-extern Unk0050db90Obj *g_unk009c9fd4;
-
 // FUNCTION: LEGOBATMAN 0x0050f980
 void RooftopFlight_C_Reset(WORLDINFO_s *world_) {
   FUN_005f8b20((int *)&g_unk009623b4);
@@ -1507,8 +1504,9 @@ void RooftopFlight_C_Reset(WORLDINFO_s *world_) {
   Unk50c100World *world = (Unk50c100World *)world_;
   (*(Unk0050db90Obj **)g_unk009c9fd0) = (Unk0050db90Obj *)GetNamedGameObject(
       (AISYS_s *)world->ai_sys, "JokerCopter");
-  g_unk009c9fd4 = (Unk0050db90Obj *)GetNamedGameObject((AISYS_s *)world->ai_sys,
-                                                       "Scareoplane");
+  (*(Unk0050db90Obj **)&g_unk009c9fd0[1]) =
+      (Unk0050db90Obj *)GetNamedGameObject((AISYS_s *)world->ai_sys,
+                                           "Scareoplane");
   g_unk009ced78 =
       AIPathFindLocator((AISYS_s *)world->ai_sys, "JokerBombSet1_1");
   g_unk009ced7c =
@@ -1564,7 +1562,7 @@ void RooftopFlight_C_Update(WORLDINFO_s *world) {
                      g_unk009cef84);
     Unk_0050ec00Drop(g_unk009cef9c, g_unk009cef90, g_unk009cef94,
                      g_unk009cef98);
-    char *plane = (char *)g_unk009c9fd4;
+    char *plane = (char *)g_unk009c9fd0[1];
     if (*(u32 *)(plane + 0x1414) & 0x1000) {
       *(u32 *)(plane + 0x1310) |= 0x20000000;
     } else {
