@@ -468,12 +468,16 @@ struct CableWorldInner;
 // GLOBAL: LEGOBATMAN 0x009ca900
 extern CableWorldInner *AREA_9ca900;
 
-extern "C" {
-void EvalModelAnim(void *model, void *packet, void *world, numtx_s *joints,
-                   void *a, void *b, void *c, u32 layer_mask);
-void *AddPart(KnPartParams *params);
+struct CHARACTER_MODEL_LAYERS;
+struct ANIMPACKET_s;
+struct AddPartParams;
+struct PART_s;
+void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+                   numtx_s *world_matrix, numtx_s *joint_matrices,
+                   void ***dwa_output, nuvec_s *locator_positions,
+                   numtx_s *locator_matrices, u32 layer_mask);
+PART_s *AddPart(AddPartParams *params);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-}
 struct nuhspecial_s;
 static f32 NuSinApprox(i32 angle);
 u64 Cheats_CheckFlags(u64 flags);
@@ -527,7 +531,9 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
   } else if (excluded != -1) {
     layers &= ~(1u << excluded);
   }
-  EvalModelAnim(obj->model, obj->packet, &obj->world, joints, 0, 0, 0, layers);
+  EvalModelAnim((CHARACTER_MODEL_LAYERS *)obj->model,
+                (ANIMPACKET_s *)obj->packet, (numtx_s *)&obj->world, joints, 0,
+                0, 0, layers);
   if ((obj->cd->model_flags & 0x4000000) != 0) {
     KnMiniKit *kit = Char_MiniKit[obj->s15b0];
     if (kit != 0) {
@@ -559,7 +565,7 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           params.stop = ((void (*)(void *))PartStop_Flickerer);
           params.draw = ((void (*)(void *))PartDraw_Flickerer);
           params.impact = ((void (*)(void *))PartImpact_Brick);
-          part = AddPart(&params);
+          part = AddPart((AddPartParams *)&params);
           if (part != 0) {
             *(f32 *)((char *)part + 0x100) =
                 qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
@@ -605,7 +611,7 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
       params.stop = ((void (*)(void *))PartStop_Flickerer);
       params.draw = ((void (*)(void *))PartDraw_Flickerer);
       params.impact = ((void (*)(void *))PartImpact_Brick);
-      part = AddPart(&params);
+      part = AddPart((AddPartParams *)&params);
       if (part != 0) {
         *(f32 *)((char *)part + 0x100) =
             qrand() * (1.0f / 65535.0f) * 2.0f + 3.0f;
@@ -623,8 +629,9 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
     } else if (excluded != -1) {
       layers &= ~(1u << excluded);
     }
-    EvalModelAnim(obj->model, obj->packet, &obj->world, joints, 0, 0, 0,
-                  layers);
+    EvalModelAnim((CHARACTER_MODEL_LAYERS *)obj->model,
+                  (ANIMPACKET_s *)obj->packet, (numtx_s *)&obj->world, joints,
+                  0, 0, 0, layers);
     count = ((i32 (*)(KnModel *, i16 *, u32))obj->cd->gc->make_layer_list)(
         obj->model, render_indices, layers);
     for (k = 0; k < count; k++) {
@@ -730,7 +737,7 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj,
     params->impact = ((void (*)(void *))PartImpact_Brick);
     params->gravity = -8.0f;
     params->velocity = velocity;
-    AddPart(params);
+    AddPart((AddPartParams *)params);
     return;
   }
   switch (variant) {
@@ -777,7 +784,7 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj,
     params->velocity = &v010;
     break;
   }
-  AddPart(params);
+  AddPart((AddPartParams *)params);
 }
 
 // FUNCTION: LEGOBATMAN 0x0043eab0
@@ -1309,13 +1316,11 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   if (attacker && (attacker->flags1fc & 0x80) &&
       AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)target->process290,
                                        "TakenHitFromPlayer")) {
-    AIScriptProcess(WORLD->aiSys2bf8, target,
-                    (AISCRIPTPROCESS_s *)target->process290,
+    AIScriptProcess(WORLD->aiSys2bf8, target, (AIPACKET_s *)target->process290,
                     (AISCRIPTPROCESS_s *)target->process290, FRAMETIME);
   } else if (AIScriptSetBaseScriptStateByName(
                  (AISCRIPTPROCESS_s *)target->process290, "TakenHit")) {
-    AIScriptProcess(WORLD->aiSys2bf8, target,
-                    (AISCRIPTPROCESS_s *)target->process290,
+    AIScriptProcess(WORLD->aiSys2bf8, target, (AIPACKET_s *)target->process290,
                     (AISCRIPTPROCESS_s *)target->process290, FRAMETIME);
   }
   if (!stun) {
@@ -1558,10 +1563,9 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
           if (damage) {
             if (AIScriptSetBaseScriptStateByName(
                     (AISCRIPTPROCESS_s *)target->process290, "LostHitPoints")) {
-              AIScriptProcess(WORLD->aiSys2bf8, target,
-                              (AISCRIPTPROCESS_s *)target->process290,
-                              (AISCRIPTPROCESS_s *)target->process290,
-                              FRAMETIME);
+              AIScriptProcess(
+                  WORLD->aiSys2bf8, target, (AIPACKET_s *)target->process290,
+                  (AISCRIPTPROCESS_s *)target->process290, FRAMETIME);
             }
             SetFlicker(target, 0.4f);
           }
@@ -3020,7 +3024,8 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
       process = (AISCRIPTPROCESS_s *)obj->process290;
       obj->b9db = 0x17;
       if (AIScriptSetBaseScriptStateByName(process, "BeenDeactivated"))
-        AIScriptProcess(WORLD->aiSys2bf8, obj, process, process, FRAMETIME);
+        AIScriptProcess(WORLD->aiSys2bf8, obj, (AIPACKET_s *)process, process,
+                        FRAMETIME);
       if (obj->p50->p0c->p204 && !(obj->p50->p08->p204->flags4 & 2))
         obj->s9d0 = 0x81;
       else if (obj->p50->p0c->p104)
@@ -5535,12 +5540,10 @@ void IDProj::Unk005c4550(f32 *screen, f32 x, f32 y, f32 z) {
   NuCameraTransformScreenClip((nuvec_s *)screen, (nuvec_s *)out, 1, 0);
 }
 
-void __stdcall FUN_005c4310(f32 *out, f32 x, f32 y, f32 z);
-
 // FUNCTION: LEGOBATMAN 0x005c45a0
 void InteractiveDisplay::Unk005c45a0(f32 x, f32 y, f32 z) const {
   __declspec(align(16)) f32 out[4];
-  FUN_005c4310(out, x, y, z);
+  ((IDProj *)this)->Unk005c4310(out, x, y, z);
   (*g_unk029dcd34)->x = out[0];
   (*g_unk029dcd34)->y = out[1];
   (*g_unk029dcd34)->z = out[2];

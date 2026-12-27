@@ -76,7 +76,9 @@ struct __declspec(align(16)) NUVEC4 {
     return result;
   }
 };
-struct nuvec4_s;
+struct nuvec4_s {
+  f32 x, y, z, w;
+};
 struct nuvec_s;
 struct numtx_s;
 void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
@@ -1018,8 +1020,8 @@ static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin,
 }
 
 // FUNCTION: LEGOBATMAN 0x00706470
-i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
-                            NUVEC4 *planes) {
+i32 PostShadowComputePlanes(const nuvec4_s *direction, const nuvec4_s *corners,
+                            nuvec4_s *planes) {
   f32 extrusion = -PostShadowPlaneExtrusion;
   u8 positive[6];
   NUVEC4 b;
@@ -1034,9 +1036,9 @@ i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
     i32 origin_index = PostShadowCubeFaceIndices[face][0];
     i32 index_a = PostShadowCubeFaceIndices[face][1];
     i32 index_b = PostShadowCubeFaceIndices[face][2];
-    const NUVEC4 *origin = &corners[origin_index];
-    const NUVEC4 *point_a = &corners[index_a];
-    const NUVEC4 *point_b = &corners[index_b];
+    const NUVEC4 *origin = (const NUVEC4 *)&corners[origin_index];
+    const NUVEC4 *point_a = (const NUVEC4 *)&corners[index_a];
+    const NUVEC4 *point_b = (const NUVEC4 *)&corners[index_b];
     b.x = point_b->x - origin->x;
     b.y = point_b->y - origin->y;
     b.z = point_b->z - origin->z;
@@ -1049,20 +1051,23 @@ i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
     positive[face] = dot >= 0.0f ? 1 : 0;
     if (positive[face] == 0) {
       NUVEC4 inward = -normal;
-      PostShadowMakePlaneFromNormal(origin, (NUVEC *)&inward, &planes[count++]);
+      PostShadowMakePlaneFromNormal(origin, (NUVEC *)&inward,
+                                    (NUVEC4 *)&planes[count++]);
     }
   }
   for (i32 edge = 0; edge < 12 && count < 9; ++edge) {
     i32 first_face = cubeEdgeTopologies[edge][0];
     i32 second_face = cubeEdgeTopologies[edge][1];
     if (positive[first_face] != positive[second_face]) {
-      const NUVEC4 *origin = &corners[cubeEdgeIndices[edge][0]];
-      const NUVEC4 *other = &corners[cubeEdgeIndices[edge][1]];
+      const NUVEC4 *origin = (const NUVEC4 *)&corners[cubeEdgeIndices[edge][0]];
+      const NUVEC4 *other = (const NUVEC4 *)&corners[cubeEdgeIndices[edge][1]];
       NUVEC4 extruded = *origin + offset;
       if (positive[first_face] != 0) {
-        PostShadowMakePlanePrivate(origin, other, &extruded, &planes[count++]);
+        PostShadowMakePlanePrivate(origin, other, &extruded,
+                                   (NUVEC4 *)&planes[count++]);
       } else {
-        PostShadowMakePlanePrivate(&extruded, other, origin, &planes[count++]);
+        PostShadowMakePlanePrivate(&extruded, other, origin,
+                                   (NUVEC4 *)&planes[count++]);
       }
     }
   }
@@ -1093,8 +1098,13 @@ static inline void SscSub(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00706700
-void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners,
-                              NUVEC4 *center, NUVEC4 *endpoint, f32 *radius) {
+void PostShadowComputeCapsule(const nuvec4_s *direction_,
+                              const nuvec4_s *corners_, nuvec4_s *center_,
+                              nuvec4_s *endpoint_, f32 *radius) {
+  const NUVEC4 *direction = (const NUVEC4 *)direction_;
+  const NUVEC4 *corners = (const NUVEC4 *)corners_;
+  NUVEC4 *center = (NUVEC4 *)center_;
+  NUVEC4 *endpoint = (NUVEC4 *)endpoint_;
   center->x = corners[0].x;
   center->y = corners[0].y;
   center->z = corners[0].z;
@@ -1278,7 +1288,7 @@ extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 void FUN_00692d70(i32 a, i32 b, i32 c, i32 d);
 void FUN_006ea560(char flag);
 void FUN_006e84c0(char flag);
-void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b);
+void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;

@@ -180,13 +180,12 @@ static GameObject_s *BuildItFindActiveBuilder(GIZBUILDIT *buildit) {
   return NULL;
 }
 
-extern "C" {
 void NuMtxGetXAxis(numtx_s *m, nuvec_s *axis);
 void NuMtxGetYAxis(numtx_s *m, nuvec_s *axis);
 void NuMtxGetZAxis(numtx_s *m, nuvec_s *axis);
-NUMTX *NuSpecialGetDrawMtx(void *special);
-void NuSpecialSetDrawMtx(void *special, NUMTX *mtx);
-}
+struct nuhspecial_s;
+NUMTX *NuSpecialGetDrawMtx(nuhspecial_s *special);
+void NuSpecialSetDrawMtx(nuhspecial_s *special, NUMTX *mtx);
 // GLOBAL: LEGOBATMAN 0x00abe208
 i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
                                  nuvec_s *result, u16 *angle);
@@ -363,11 +362,11 @@ void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
               i32 object_, i32 excluded, i32 excluded_count,
               f32 speed_multiplier, i32 flags);
 
-extern "C" {
 void NuMtxToQuat(numtx_s *m, nuquat_s *q);
 void NuQuatSlerp(nuquat_s *out, nuquat_s *from, nuquat_s *to, f32 t);
 void NuQuatToMtx(nuquat_s *quat, numtx_s *out);
-i32 NuSpecialDrawAt(void *sp, NUMTX *mtx);
+i32 NuSpecialDrawAt(nuhspecial_s *special, NUMTX *mtx);
+extern "C" {
 void NuRndrStartReflectionRender(i32 value);
 void NuRndrEndReflectionRender(void);
 }
@@ -390,13 +389,13 @@ void FUN_005caf90(GIZBUILDIT *buildit, BuildItPiece *piece) {
   nuvec_s to_position;
   nuvec_s position;
   if (GizBuildit_AutoBuildPosFn != NULL) {
-    draw = NuSpecialGetDrawMtx(&piece->special);
+    draw = NuSpecialGetDrawMtx((nuhspecial_s *)&piece->special);
     GizBuildit_AutoBuildPosFn(NULL, &buildit->start_position, &position, NULL);
     draw->m30 = position.x;
     draw->m31 = position.y;
     draw->m32 = position.z;
   } else {
-    draw = NuSpecialGetDrawMtx(&piece->special);
+    draw = NuSpecialGetDrawMtx((nuhspecial_s *)&piece->special);
   }
   if (progress > 0.0f) {
     from = *draw;
@@ -419,7 +418,7 @@ void FUN_005caf90(GIZBUILDIT *buildit, BuildItPiece *piece) {
   if (buildit->p18 != NULL) {
     data->draw_mtx = *draw;
   } else {
-    NuSpecialSetDrawMtx(&piece->special, draw);
+    NuSpecialSetDrawMtx((nuhspecial_s *)&piece->special, draw);
   }
 }
 
@@ -472,13 +471,13 @@ void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
     data->draw_mtx = matrix;
     return;
   }
-  NuSpecialDrawAt(&piece->special, &matrix);
+  NuSpecialDrawAt((nuhspecial_s *)&piece->special, &matrix);
   if (draw_reflection != 0) {
     if (MatrixReflection(&matrix, *(u8 *)((char *)object + 0x15c3),
                          object->f1548, WORLD->current_level->reflect_y,
                          &reflected) != 0) {
       NuRndrStartReflectionRender(0);
-      NuSpecialDrawAt(&piece->special, &reflected);
+      NuSpecialDrawAt((nuhspecial_s *)&piece->special, &reflected);
       NuRndrEndReflectionRender();
     }
   }
@@ -1027,11 +1026,12 @@ void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
            object = object->next) {
         BuildItAnimData *data = object->data;
         matrix = data->draw_mtx;
-        data->was_drawn = (u8)NuSpecialDrawAt(&object->special, &matrix);
+        data->was_drawn =
+            (u8)NuSpecialDrawAt((nuhspecial_s *)&object->special, &matrix);
         if ((buildit->flags76 & 0x100) && !(object->pad20 & 2) &&
             MatrixReflection(&data->draw_mtx, 2, reflection_height,
                              WORLD->current_level->reflect_y, &matrix))
-          NuSpecialDrawAt(&object->special, &matrix);
+          NuSpecialDrawAt((nuhspecial_s *)&object->special, &matrix);
       }
     } else {
       ResetShadowMapRendering();
@@ -1523,14 +1523,12 @@ void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
-extern "C" {
-nuvec_s *NuSpecialGetPos(void *special);
-nuvec_s *NuSpecialGetDrawPos(void *special);
-NUMTX *NuSpecialGetMtx(void *special);
-void NuSpecialSetVisibility(void *special, i32 visible);
-i32 NuSpecialGetOnScreenFn(void *special);
-void NuSpecialUpdate(void *special);
-}
+nuvec_s *NuSpecialGetPos(nuhspecial_s *special);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
+NUMTX *NuSpecialGetMtx(nuhspecial_s *special);
+extern "C" void NuSpecialSetVisibility(void *special, i32 visible);
+i32 NuSpecialGetOnScreenFn(nuhspecial_s *special);
+void NuSpecialUpdate(nuhspecial_s *special);
 void EvalAnim2(nuhspecial_s *special, f32 frame);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -1640,7 +1638,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         if (buildit->p18 != NULL) {
           finish_position = *(nuvec_s *)&data->end_mtx.m30;
         } else {
-          finish_position = *NuSpecialGetPos(&piece->special);
+          finish_position = *NuSpecialGetPos((nuhspecial_s *)&piece->special);
         }
         amount = NuSinApprox((i32)(progress * 32768.0)) * (f64)0.2f;
         if (buildit->flags76 & 1) {
@@ -1707,10 +1705,13 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
               EvalAnim2((nuhspecial_s *)&piece->special,
                         piece->instance_animation->ltime);
             }
-            GameAudio_PlaySfx(0x4e, NuSpecialGetDrawPos(&piece->special), 0, 0);
+            GameAudio_PlaySfx(
+                0x4e, NuSpecialGetDrawPos((nuhspecial_s *)&piece->special), 0,
+                0);
             NuSpecialSetDrawPos(
                 (nuhspecial_s *)&piece->special,
-                (nuvec_s *)(&NuSpecialGetPos(&piece->special)->x));
+                (nuvec_s *)(&NuSpecialGetPos((nuhspecial_s *)&piece->special)
+                                 ->x));
           }
           ++buildit->built_object_count;
           if (buildit->built_object_count == buildit->anim_object_count) {
@@ -1735,7 +1736,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           if (previous_timer == buildit->step_duration) {
             AddGameDebris((APIDEBRISSYS_s *)world->p138,
                           g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
-                          NuSpecialGetDrawPos(&piece->special));
+                          NuSpecialGetDrawPos((nuhspecial_s *)&piece->special));
           }
           FUN_005caf90(buildit, (BuildItPiece *)piece);
         }
@@ -1757,7 +1758,9 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             piece->instance_animation->ltime = piece->end_frame;
             EvalAnim2((nuhspecial_s *)&piece->special,
                       piece->instance_animation->ltime);
-            GameAudio_PlaySfx(0x4e, NuSpecialGetDrawPos(&piece->special), 0, 0);
+            GameAudio_PlaySfx(
+                0x4e, NuSpecialGetDrawPos((nuhspecial_s *)&piece->special), 0,
+                0);
           }
           ++buildit->built_object_count;
           if (buildit->built_object_count == buildit->anim_object_count) {
@@ -1809,7 +1812,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           if (previous_timer == buildit->step_duration) {
             AddGameDebris((APIDEBRISSYS_s *)world->p138,
                           g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
-                          NuSpecialGetDrawPos(&piece->special));
+                          NuSpecialGetDrawPos((nuhspecial_s *)&piece->special));
           }
           if (buildit->p18 == NULL) {
             NuSpecialSetVisibility(&piece->special, 0);
@@ -1849,7 +1852,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         if (buildit->p18 != NULL) {
           matrix = data->start_mtx;
         } else {
-          matrix = *NuSpecialGetMtx(&piece->special);
+          matrix = *NuSpecialGetMtx((nuhspecial_s *)&piece->special);
         }
         if (data->wobble_time > 0.0f) {
           f32 wobble_time = data->wobble_time - FRAMETIME;
@@ -1863,7 +1866,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         } else if (i >= buildit->built_object_count &&
                    ((buildit->p18 != NULL && data->was_drawn != 0) ||
                     (buildit->p18 == NULL &&
-                     NuSpecialGetOnScreenFn(&piece->special) != 0))) {
+                     NuSpecialGetOnScreenFn((nuhspecial_s *)&piece->special) !=
+                         0))) {
           if (qrand() * 1.5259021893143654e-05 < amount) {
             data->wobble_time = 0.2f;
             data->wobble_axis = (u8)(qrand() / 0x2aab);
@@ -1892,8 +1896,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         if (buildit->p18 != NULL) {
           data->draw_mtx = matrix;
         } else {
-          NuSpecialSetDrawMtx(&piece->special, &matrix);
-          NuSpecialUpdate(&piece->special);
+          NuSpecialSetDrawMtx((nuhspecial_s *)&piece->special, &matrix);
+          NuSpecialUpdate((nuhspecial_s *)&piece->special);
         }
       }
     }

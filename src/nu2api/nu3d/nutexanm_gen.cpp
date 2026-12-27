@@ -16,7 +16,8 @@
 
 // Not yet named (nupad_gen.cpp / numemblk_gen.cpp ranges).
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-extern "C" int NuParseUnk006da8d0(struct NuParse *p);
+struct nufpar_s;
+i32 NuFParGetWord(nufpar_s *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 int NuStrICmp(const char *a, const char *b);
 int NuStrCpy(char *dst, const char *src);
@@ -178,7 +179,7 @@ i32 Unk_InlineUser_00711660(const i16 *code, const i32 *reg) {
 // FUNCTION: LEGOBATMAN 0x007116d0
 static int ParGetCC(NuParse *p) {
   char *t;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   t = p->token;
   switch (t[0]) {
   case '<':
@@ -318,7 +319,7 @@ void pftaOff(NuParse *p) {
 // FUNCTION: LEGOBATMAN 0x00711c60
 void pftaLabel(NuParse *p) {
   int name;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   name = LabTabFind(p->token);
   g_texAnmNameOp[name] = g_texAnmProg->numOps;
 }
@@ -327,7 +328,7 @@ void pftaLabel(NuParse *p) {
 void pftaXDef(NuParse *p) {
   int var;
   NuTexAnmProg *prog;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   var = XDefLabTabFind(p->token);
   prog = g_texAnmProg;
   prog->labelName[prog->numLabels] = (short)var;
@@ -339,7 +340,7 @@ void pftaXDef(NuParse *p) {
 void pftaGoto(NuParse *p) {
   int name;
   NuTexAnmProg *prog;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   name = LabTabFind(p->token);
   prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 9;
@@ -350,7 +351,7 @@ void pftaGoto(NuParse *p) {
 void pftaXRef(NuParse *p) {
   int var;
   NuTexAnmProg *prog;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   var = XDefLabTabFind(p->token);
   prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 0x11;
@@ -362,7 +363,7 @@ void pftaBtex(NuParse *p) {
   int op = ParGetCC(p);
   int value = NuFParGetInt((nufpar_s *)p);
   int name;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   name = LabTabFind(p->token);
   NuTexAnmProg *prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 0xb;
@@ -375,7 +376,7 @@ void pftaBtex(NuParse *p) {
 void pftaGosub(NuParse *p) {
   int name;
   NuTexAnmProg *prog;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   name = LabTabFind(p->token);
   prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 0xa;
@@ -425,7 +426,7 @@ void pftaEnd(NuParse *p) {
 // FUNCTION: LEGOBATMAN 0x00711ff0
 void pftaScriptname(NuParse *p) {
   char *dst;
-  NuParseUnk006da8d0(p);
+  NuFParGetWord((nufpar_s *)p);
   dst = g_texAnmProg->name;
   p->token[0x20] = 0;
   strcpy(dst, p->token);
@@ -475,7 +476,7 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
     NuTexAnimProgInit((struct TEXTURE_ANIM_PROGRAM *)prog);
     g_texAnmProg = prog;
     while (NuFParGetLine((nufpar_s *)p) != 0) {
-      len = NuParseUnk006da8d0(p);
+      len = NuFParGetWord((nufpar_s *)p);
       if (len != 0 && NuFParInterpretWord((nufpar_s *)p) == 0 &&
           p->token[0] != 0 && p->token[len - 1] == ':') {
         i32 label;

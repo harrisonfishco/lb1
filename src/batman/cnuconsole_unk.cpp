@@ -32,7 +32,7 @@ static char g_error_msg[0x800];
 static char PCNativeDebugFormatBuffer[0x800];
 
 void Unk_0052e500(char *msg);
-void NuFileWriteString(void *output, char *msg);
+int NuFileWriteString(int output, char *msg);
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT hr);
 
@@ -92,7 +92,7 @@ void CNuConsole::SendError(char *fmt, ...) {
   OutputDebugStringA(g_error_msg);
 
   if (output_enabled && output != NULL) {
-    NuFileWriteString(output, g_error_msg);
+    NuFileWriteString((int)output, g_error_msg);
   }
 }
 
@@ -144,7 +144,7 @@ void CNuConsole::SendWarning(char *fmt, ...) {
   sprintf(g_error_msg, "NUWARNING: %s\r\n", PCNativeDebugFormatBuffer);
   OutputDebugStringA(g_error_msg);
   if (output_enabled && output != NULL)
-    NuFileWriteString(output, g_error_msg);
+    NuFileWriteString((int)output, g_error_msg);
 }
 
 // TCS layout, from saga-pc nu2api/nuerror_gen.h
@@ -236,7 +236,7 @@ void CNuConsole::SendD3DWarning(long hr, char *fmt, ...) {
           DXGetErrorDescription9A(hr));
   OutputDebugStringA(g_error_msg);
   if (output_enabled && output != NULL)
-    NuFileWriteString(output, g_error_msg);
+    NuFileWriteString((int)output, g_error_msg);
 }
 
 // FUNCTION: LEGOBATMAN 0x0052e580
@@ -253,7 +253,7 @@ void CNuConsole::ResetFontUnk0052e580() {
   colours[4] = 0xff3e4637;
 }
 
-void *Unk006dd970(char *name, i32 mode);
+i32 NuFileOpen(char *name, i32 mode);
 
 struct PC_NATIVE_DEBUG_POSITION {
   f32 x;
@@ -367,9 +367,9 @@ void CNuConsole::Initialize() {
   Unk0052e8e0();
   if (output_enabled) {
     sprintf(path, "Log.txt");
-    output = Unk006dd970(path, 1);
+    output = (void *)NuFileOpen(path, 1);
     if (output != NULL)
-      NuFileWriteString(output, "-- Log Started --\n\n");
+      NuFileWriteString((int)output, "-- Log Started --\n\n");
   }
 }
 

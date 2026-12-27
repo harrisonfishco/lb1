@@ -1135,7 +1135,7 @@ void Unk_00590b90(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 #pragma optimize("", on)
 
 // FUNCTION: LEGOBATMAN 0x00590bc0
-void Unk_00590bc0(void) {}
+void Unk_00590bc0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x00590bd0
 void Unk_00590bd0(void) {}
@@ -2779,8 +2779,6 @@ void Unk00592df0Obj::ParseInt(i32 *out) { *out = NuAToI(ReadWord()); }
 
 // FUNCTION: LEGOBATMAN 0x00592e80
 void Unk00592df0Obj::ParseFloat(f32 *out) { *out = NuAToF(ReadWord()); }
-
-void Unk_00590bc0(i32 a, i32 b, i32 c, const char *d, const char *e);
 
 int NuAToI(const char *s);
 

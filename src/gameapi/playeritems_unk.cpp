@@ -6336,7 +6336,7 @@ struct MiniKitWorld {
   MiniKitSys *minikits;
 };
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
-extern "C++" void *NuSpecialGetInstAnim(void *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 
 // FUNCTION: LEGOBATMAN 0x00636200
@@ -6399,8 +6399,8 @@ void SpecialMiniKits_Configure(MiniKitWorld *world, char *config) {
       continue;
     }
     if (NuSpecialExistsFn((nuhspecial_s *)&cursor->special) != 0) {
-      cursor->inst_anim =
-          (MiniKitInstAnim *)NuSpecialGetInstAnim(&cursor->special);
+      cursor->inst_anim = (MiniKitInstAnim *)NuSpecialGetInstAnim(
+          (nuhspecial_s *)&cursor->special);
       if (cursor->inst_anim != NULL) {
         cursor->anim_data =
             cursor->special.scene->anim_data[cursor->inst_anim->anim_index];
@@ -6879,7 +6879,7 @@ struct Unk6391b0Obj {
   char pad15be[0x1648 - 0x15be];
 };
 
-extern numtx_s *NuSpecialGetDrawMtx(void *sp);
+extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 extern void NuSpecialUpdate(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006391b0
@@ -6897,7 +6897,7 @@ void FUN_006391b0(Unk639100Sys *sys) {
     for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
       if ((o->flags & 1) && (o->flags & 0x1000) && o->b257 == 0 &&
           o->plat == e->plat) {
-        numtx_s *m = NuSpecialGetDrawMtx(e);
+        numtx_s *m = NuSpecialGetDrawMtx((nuhspecial_s *)e);
         if (m != 0) {
           f32 *src;
           if ((o->f1310 & 0x20) &&
@@ -7184,7 +7184,6 @@ void FastWeaponIn(GameObject_s *object, i32 force_sound) {
   }
 }
 
-void Unk00574270(i32 index);
 void PlayerItem_ReleaseBlowup(nuvec_s *pos, u32 flag);
 void FUN_005f13d0(GameObject_s *obj);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
@@ -7196,7 +7195,7 @@ void PlayerItems_RemoveItem(GameObject_s *obj, PLAYERITEM_s *item, i32 drop) {
     PLAYERITEMTYPE_s *type = item->type;
     if ((type->flags & 0x8000) != 0 && type->wf8 != -1 &&
         *(i16 *)((u8 *)obj + 0xb54) != -1) {
-      Unk00574270(*(i16 *)((u8 *)obj + 0xb54));
+      DeletePlatinst(*(i16 *)((u8 *)obj + 0xb54));
       *(i16 *)((u8 *)obj + 0xb54) = -1;
       *((u8 *)obj + 0xb57) = 0;
     }

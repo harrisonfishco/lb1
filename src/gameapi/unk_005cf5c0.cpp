@@ -546,7 +546,7 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
-void NewRumble(void *pad, f32 strength, i32 a);
+void NewRumble(nupad_s *pad, f32 strength, i32 a);
 
 struct Vehicle005cfe60 {
   u8 pad0[0x14];
@@ -603,7 +603,7 @@ i32 FUN_005cfe60(struct MoveObj *obj_, i32 action) {
       if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) &
           0x800000) {
         GameCam_Judder(GameCam, 0.5f, 0, (nuvec_s *)(obj + 0x80));
-        NewRumble(**(void ***)(obj + 0x112c), 0.4f, 0);
+        NewRumble((nupad_s *)(**(void ***)(obj + 0x112c)), 0.4f, 0);
       }
       return 1;
     }
@@ -666,7 +666,7 @@ void FUN_005d0160(char *obj) {
       if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) &
           0x800000) {
         GameCam_Judder(GameCam, 0.25f, 0, (nuvec_s *)(obj + 0x80));
-        NewRumble(*(void **)(*(char **)(obj + 0x112c)), 0.3f, 0);
+        NewRumble((nupad_s *)(*(void **)(*(char **)(obj + 0x112c))), 0.3f, 0);
       }
       if ((*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728) &&
           !(*(u32 *)(obj + 0x130c) & 0x400000)) {
@@ -693,7 +693,7 @@ i32 FUN_005d02a0(char *obj, f32 a) {
     *(f32 *)(obj + 0x6c) = a;
     *(u8 *)(obj + 0x9e0) = 0;
     PlayJumpSfx((GameObject_s *)obj, 4);
-    NewRumble(**(void ***)(obj + 0x112c), 0.5f, 0);
+    NewRumble((nupad_s *)(**(void ***)(obj + 0x112c)), 0.5f, 0);
     v = *(u32 *)(obj + 0x9e4);
     *(f32 *)(obj + 0x978) = 0.0f;
     v &= 0xfff7ffff;
@@ -744,7 +744,7 @@ f32 g_unk00960bdc = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009619bc
 extern i16 g_unk009619bc;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
@@ -1460,7 +1460,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
             GameCam_Judder(GameCam, 0.5f, 0,
                            (nuvec_s *)&object->collision_position);
           }
-          NewRumble(object->pad->bound_pad, 0.3f, 0);
+          NewRumble((nupad_s *)object->pad->bound_pad, 0.3f, 0);
           object->character_context = (i8)g_unk00960514;
           object->context_animation = g_unk009619b8;
           object->context_timer = AnimDuration(
@@ -1502,7 +1502,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
                  object->character_model->list[g_unk009619c0] != 0) {
         GameCam_Judder(GameCam, 0.5f, 0,
                        (nuvec_s *)&object->collision_position);
-        NewRumble(object->pad->bound_pad, 0.75f, 0);
+        NewRumble((nupad_s *)object->pad->bound_pad, 0.75f, 0);
         object->slam_effect = (u8)hit_effect;
         if (g_unk00abe2e8 != 0) {
           object->slam_effect = (u8)g_unk00abe2e8(object, hit_effect);
@@ -1564,7 +1564,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
         }
       } else if (object->action_movement_state == 8 && g_unk00960520 != -1 &&
                  object->character_model->list[g_unk009619cc] != 0) {
-        NewRumble(object->pad->bound_pad, 0.4f, 0);
+        NewRumble((nupad_s *)object->pad->bound_pad, 0.4f, 0);
         object->character_context = (i8)g_unk00960520;
         object->context_phase = 0;
         object->context_animation = g_unk009619cc;
@@ -1663,7 +1663,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       if (!no_judder &&
           (object->character_data->config->flags_13c & 0x800000) != 0) {
         GameCam_Judder(0, 0.25f, 0, 0);
-        NewRumble(object->pad->bound_pad, 0.3f, 0);
+        NewRumble((nupad_s *)object->pad->bound_pad, 0.3f, 0);
       }
       if (restart_jump) {
         UpdateLastSafePosition(object);

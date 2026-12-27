@@ -1272,7 +1272,7 @@ i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
-                         f32 v1, u32 *colours, void *material);
+                         f32 v1, u32 *colours, numtl_s *material);
 
 #define DRAW_MESSAGE_EDGE(x, y, w, h, u0, v0, u1, v1, c0, c1, c2, c3)          \
   do {                                                                         \
@@ -1281,7 +1281,8 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
     colours[1] = c1;                                                           \
     colours[2] = c2;                                                           \
     colours[3] = c3;                                                           \
-    NuRndrGradRectUV2di(x, y, w, h, u0, v0, u1, v1, colours, MessageMtl);      \
+    NuRndrGradRectUV2di(x, y, w, h, u0, v0, u1, v1, colours,                   \
+                        (numtl_s *)MessageMtl);                                \
   } while (0)
 
 // FUNCTION: LEGOBATMAN 0x006c35a0

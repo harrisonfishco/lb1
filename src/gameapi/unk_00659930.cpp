@@ -732,7 +732,7 @@ struct CHARACTERMODEL_s;
 struct GAMEPAD_s;
 struct GAMECAMERA_s;
 struct GIZOBSTACLE;
-struct SPINNER;
+typedef struct SPINNER_s SPINNER;
 struct AiAlertObj;
 struct Unk609660Src;
 

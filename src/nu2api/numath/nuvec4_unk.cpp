@@ -157,7 +157,7 @@ void NuVec4MtxTransformVU0x2(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x00691fe0
-void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
+extern "C" void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   i32 i;
   for (i = 0; i < 3; ++i) {
     f32 y =

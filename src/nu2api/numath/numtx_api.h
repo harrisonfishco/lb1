@@ -35,7 +35,7 @@ void NuMtxInv(numtx_s *m, numtx_s *m0);
 void NuMtxInvR(numtx_s *m, numtx_s *m0);
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
-void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix);
+extern "C" void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix);
 void NuMtxInvH(numtx_s *mi, const numtx_s *m0);
 void NuMtxLookAtZ(numtx_s *m, nuvec_s *pnt);
 void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);

@@ -357,8 +357,8 @@ struct CHEATSYSTEM_s {
   CHEATENTRY *entries;
   i32 count;
 };
-struct HUBAREAINFO;
-struct HUBEPISODEINFO;
+typedef struct HUBAREAINFO_s HUBAREAINFO;
+typedef struct HUBEPISODEINFO_s HUBEPISODEINFO;
 struct SHARDSYS_s;
 struct TRANSFORM_TYPE_s;
 struct TORPEDO_TYPE_s;
@@ -2824,10 +2824,10 @@ extern i32 g_unk00aca588;
 extern "C" f32 NuFsqrt(f32 f);
 void PlaySfx(char *name, struct nuvec_s *position);
 void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis);
-void AddRipple(struct ripple_set_s *set, NUMTX *matrix, f32 size, f32 growth,
-               f32 lifetime, f32 delay, RippleColor0043a110 start_color,
-               RippleColor0043a110 end_color, i32 flags, void *material,
-               NUVEC *velocity);
+struct RIPPLE_SET;
+void AddRipple(struct RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
+               f32 lifetime, f32 delay, u32 start_color, u32 end_color,
+               i32 flags, void *material, NUVEC *velocity);
 
 // FUNCTION: LEGOBATMAN 0x0043a110
 void AddSurfaceRipples(GameObject_s *obj) {
@@ -2865,7 +2865,8 @@ void AddSurfaceRipples(GameObject_s *obj) {
         u16 angle = (u16)qrand();
         velocity = seed;
         VecRotateAxis(&velocity, angle, &normal);
-        AddRipple(
+        ((void (*)(void *, NUMTX *, f32, f32, f32, f32, RippleColor0043a110,
+                   RippleColor0043a110, i32, void *, NUVEC *))AddRipple)(
             (struct ripple_set_s *)g_unk009c5b24, &matrix,
             RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
                 .initial_size,
@@ -2939,18 +2940,20 @@ void AddSurfaceRipples(GameObject_s *obj) {
           growth = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + 0.25;
         }
       }
-      AddRipple((struct ripple_set_s *)g_unk009c5b24, &matrix, size, growth,
-                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-                    .lifetime,
-                0.0f,
-                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-                    .start_color,
-                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-                    .end_color,
-                7,
-                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
-                    .material,
-                NULL);
+      ((void (*)(void *, NUMTX *, f32, f32, f32, f32, RippleColor0043a110,
+                 RippleColor0043a110, i32, void *, NUVEC *))AddRipple)(
+          (struct ripple_set_s *)g_unk009c5b24, &matrix, size, growth,
+          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+              .lifetime,
+          0.0f,
+          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+              .start_color,
+          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+              .end_color,
+          7,
+          RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+              .material,
+          NULL);
     }
   }
 #undef RIPPLE_WORLD

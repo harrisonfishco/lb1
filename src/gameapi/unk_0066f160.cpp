@@ -19,7 +19,7 @@ void Unk_InlineUser_0066f160(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 
-typedef struct NUPORTAL_s {
+typedef struct NUPORTAL {
   u8 pad0[0x1a];
   i8 id; // 0x1a
   u8 pad1b;

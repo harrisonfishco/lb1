@@ -6,6 +6,8 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
+struct nuhspecial_s;
+
 // FUNCTION: LEGOBATMAN 0x0066c280
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x0066c2a0
@@ -506,7 +508,7 @@ extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
 extern "C++" u16 SeekRot(u16 cur, u16 tgt, f32 rate);
 extern f32 SeekLinearF(f32 cur, f32 tgt, f32 step);
-extern i32 NuSpecialExistsFn(void *sp);
+extern i32 NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 static inline void SpinPanel(u16 *rot, nuhspecial_s *sp, numtx_s *m) {
@@ -604,7 +606,8 @@ void FUN_0066d190(GameObject_s *o_, i32 arg2) {
       u32 rot = (~(O66D(u32, 0x9e4) << 5) & 0x8000) | 0x4000;
       i32 i;
       for (i = 0; i < 2; i++) {
-        if (NuSpecialExistsFn(O66D(char *, 0x9bc) + (i * 3 + 0x33) * 4) != 0) {
+        if (NuSpecialExistsFn((nuhspecial_s *)(O66D(char *, 0x9bc) +
+                                               (i * 3 + 0x33) * 4)) != 0) {
           f32 height =
               O66D(f32, 0x1a0) - *(f32 *)(O66D(char *, 0x9bc) + i * 12 + 0x74);
           f32 dy = NuFabs(height);

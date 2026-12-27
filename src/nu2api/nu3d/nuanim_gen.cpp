@@ -3641,7 +3641,7 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
   }
   result->material->sort_priority = (i16)sort_priority;
   QfMtl *m = result->material;
-  _NuMtlUpdatePS(m);
+  NuMtlUpdatePS((Mtl727b60 *)m);
   m->count += 1;
   result->platform_data->x = result->platform_data->y =
       result->platform_data->z = 0.0f;
@@ -3902,13 +3902,14 @@ void NuLightSpeedBlur(i32 reuse_camera, f32 scale) {
 
 NUMTX *NuCameraGetViewMtx(void);
 
-f32 NuVecNorm(NUVEC *out, NUVEC *input);
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *input);
 
 void NuMtxGetTranslation(NUMTX *matrix, NUVEC *translation);
 
 NUMTX *NuCameraGetMtx(void);
 
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
+                           const nuvec_s *right);
 
 #include "nucamera.h"
 extern "C" NUCAMERA global_camera;

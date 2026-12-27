@@ -20,7 +20,7 @@ void Unk_InlineUser_004e3870(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 struct GIZMOSYS_s;
 struct MISSIONDATA;
 struct MISSIONSYS;
-struct LEVEL_SFX_PULSE;
+typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
 #include "../gameapi/anim_unk.h"
 #include "leveldata_unk.h"

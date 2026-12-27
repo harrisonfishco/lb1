@@ -1834,7 +1834,7 @@ void Unk_006e6320(void) {}
 void NuTexUnk006e6330() {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-int NuTexCreateNative(NuTex *tex);
+int NuTexCreateNative(nunativetex_s *tex);
 
 // GLOBAL: LEGOBATMAN 0x009a2190
 int g_nutex_unresolved_tid = -1; // initialised to -1
@@ -1848,7 +1848,7 @@ int NuTexGetUnresolvedTextureTIDPS() {
     memset(tex, 0, 0x80);
     tex->unk74 = (int)g_nutex_unresolved_bits;
     tex->unk78 = 0x2080;
-    g_nutex_unresolved_tid = NuTexCreateNative(tex);
+    g_nutex_unresolved_tid = NuTexCreateNative((nunativetex_s *)tex);
   }
   return g_nutex_unresolved_tid;
 }

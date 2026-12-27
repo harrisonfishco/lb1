@@ -590,5 +590,5 @@ extern AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
 f32 AIParamToFloat(AISCRIPTPROCESS_s *process, char *str);
 f32 AIParamToFloatEx(AIPACKET_s *packet, AISCRIPTPROCESS_s *process, char *str);
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
-void AIScriptProcess(AISYS_s *sys, GameObject_s *obj, AISCRIPTPROCESS_s *packet,
+void AIScriptProcess(AISYS_s *sys, GameObject_s *obj, AIPACKET_s *packet,
                      AISCRIPTPROCESS_s *process, f32 elapsed);

@@ -197,7 +197,7 @@ struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
 GameObject_s *AddGameObject();
-void InitCreature(GameObject_s *obj, u32 idx, void *arg);
+int InitCreature(GameObject_s *obj, int idx, int arg);
 
 // FUNCTION: LEGOBATMAN 0x0042d1c0
 GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
@@ -206,7 +206,7 @@ GameObject_s *FUN_0042d1c0(u32 idx, void *arg) {
     if (obj == 0) {
       return 0;
     }
-    InitCreature(obj, idx, arg);
+    InitCreature(obj, idx, (int)arg);
     return obj;
   }
   return 0;
@@ -354,7 +354,7 @@ extern u32 g_unk009bf2f8[];
 struct SuitRouteList;
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;
-i32 InitCreature(char *object, i32 id, i32 parameter);
+i32 InitCreature(GameObject_s *object, i32 id, i32 parameter);
 void FUN_004b8eb0(GameObject_s *go);
 struct Unk4d9290;
 void FUN_004d9290(GameObject_s *o);
@@ -416,7 +416,7 @@ void Players_Init() {
       if (object == 0) {
         continue;
       }
-      InitCreature((char *)object, id, 1);
+      InitCreature((GameObject_s *)object, id, 1);
       FUN_004b8eb0((GameObject_s *)object);
       FUN_004d9290((GameObject_s *)object);
       PLAYER(g_unk00ab3988) = object;
@@ -584,7 +584,7 @@ void InitAICreatures(AISYS_s *system_) {
       if (object == 0) {
         continue;
       }
-      InitCreature((char *)object, type, 1);
+      InitCreature((GameObject_s *)object, type, 1);
       object->flags1f8 |= 0x400;
       object->flags1fc &= ~0x1000;
       if (WORLD->area != 0 && (WORLD->area->flags & 0x8000) != 0) {

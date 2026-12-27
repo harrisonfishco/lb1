@@ -154,7 +154,6 @@ void HiresTextureManager::DumpLevel(WORLDINFO_s *world) {
     }
   }
 }
-
 void NuSevereWarning(const char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x0067aae0

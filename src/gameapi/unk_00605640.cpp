@@ -90,17 +90,17 @@ extern GameObject_s *Player[8];
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-i16 Unk00573e30(numtx_s *mtx, i32 sfx);
-void Unk00574270(i32 handle);
+extern "C" i32 DeletePlatinst(i32 index);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x00605710
 static void Whipper_RestartSfx(WHIPPER *whipper) {
   if (whipper->sfx != -1) {
-    Unk00574270(whipper->sfx);
+    DeletePlatinst(whipper->sfx);
     whipper->sfx = -1;
   }
   if (Whipper_State->sfx != -1 && whipper->b72 != 3)
-    whipper->sfx = Unk00573e30(&whipper->mtx, Whipper_State->sfx);
+    whipper->sfx = NewPlatPickupInst(&whipper->mtx, Whipper_State->sfx);
 }
 
 extern "C" i32 EdFileReadInt(void);
@@ -237,9 +237,9 @@ static void Whipper_SetVisible(WHIPPER *whipper, i32 visible) {
   whipper->visible = visible != 0;
   if (whipper->visible) {
     if (Whipper_State->sfx != -1 && whipper->sfx == -1 && whipper->b72 != 3)
-      whipper->sfx = Unk00573e30(&whipper->mtx, Whipper_State->sfx);
+      whipper->sfx = NewPlatPickupInst(&whipper->mtx, Whipper_State->sfx);
   } else if (whipper->sfx != -1) {
-    Unk00574270(whipper->sfx);
+    DeletePlatinst(whipper->sfx);
     whipper->sfx = -1;
   }
 }
@@ -286,8 +286,6 @@ i32 AddGameDebris(struct APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void AddPartDebris(struct partdebrissys_s *sys, i32 index, NUVEC *position);
 extern "C++" void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                                     i32 volume);
-extern "C" i32 DeletePlatinst(i32 index);
-extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00605cb0

@@ -131,7 +131,7 @@ __declspec(noinline) void NuVecInvMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m) {
   out->z = x * m->m20 + y * m->m21 + z * m->m22;
 }
 i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);

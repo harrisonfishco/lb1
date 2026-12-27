@@ -2092,7 +2092,7 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
 }
 
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x00a28c78
 f32 globaltime;

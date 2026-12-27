@@ -314,7 +314,7 @@ struct Unk5e30f0World;
 struct BDSYS_s;
 struct SpecialSfxWorld;
 struct RUMBLE_PACKET_RESOURCE;
-struct LEVEL_SFX_PULSE;
+typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 struct Unk0060ef10Obj;
 struct List00632480;
 struct Unk6425e0Obj;

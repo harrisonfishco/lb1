@@ -429,13 +429,11 @@ struct MtlCursor {
 };
 // GLOBAL: LEGOBATMAN 0x009a7264
 static i32 g_unk009a7264 = 8;
-extern "C" {
-void FUN_006f15e0(void *, i32);
-void FUN_006f15f0(void *, i32);
-void NuDisplayListAddMaterialState(void *, void *);
-void FUN_006f1620(void *, void *);
-void FUN_006f1630(void *, void *);
-}
+void NuDisplayListAddCmd87(void *state, i32);
+void NuDisplayListAddCmd87b(void *state, i32);
+void NuDisplayListAddMaterialState(void *state, u32 value);
+void NuDisplayListAddCmd87c(void *state, void *);
+void NuDisplayListAddCmd87d(void *state, void *);
 
 static void Nu3dIncludesItemSetNext(NUDISPLAYLISTITEM *item, void *next) {
   item->next = next;
@@ -518,11 +516,11 @@ NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *unused,
   MtlView74 *view = material;
   cursor->addr += 0x80;
   Nu3dIncludesItemInit(&items[0], 0x85, 1, items + g_unk009a7264 - 1);
-  FUN_006f15e0(items + 1, view->texture_id);
-  FUN_006f15f0(items + 2, view->texture_id);
-  NuDisplayListAddMaterialState(items + 3, material);
-  FUN_006f1620(items + 4, material);
-  FUN_006f1630(items + 5, material);
+  NuDisplayListAddCmd87(items + 1, view->texture_id);
+  NuDisplayListAddCmd87b(items + 2, view->texture_id);
+  NuDisplayListAddMaterialState(items + 3, (u32)material);
+  NuDisplayListAddCmd87c(items + 4, material);
+  NuDisplayListAddCmd87d(items + 5, material);
   items[6].next = items + g_unk009a7264 - 1;
   items[6].type = 0x8b;
   items[6].id = 1;
@@ -1707,7 +1705,7 @@ struct Unk006f16d0Item;
 struct DLVari;
 struct DLMtx;
 struct DLVec;
-struct SkinCursor;
+union SkinCursor;
 struct SkinWeights;
 struct SkinGeometry;
 struct Unk006f1c80Obj;
@@ -2364,7 +2362,7 @@ void *NuScratchAlloc128(i32 size);
 extern "C" void NuScratchRelease(void);
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
 void Unk_00691d80(NUVEC4 *out, NUVEC4 *input, f32 scale);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x007228d0
@@ -3692,7 +3690,8 @@ void FUN_00726b80(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value,
   }
 }
 
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
+                           const nuvec_s *right);
 
 struct Unk7258f0Cyl {
   f32 centre[3];

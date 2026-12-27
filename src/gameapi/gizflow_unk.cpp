@@ -1216,7 +1216,7 @@ struct GIZVIEW {
   u8 pad0[6];
   u8 type_id;
 };
-void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00654e20
 void SetGizActionDefs(GIZACTIONDEFN_s *defs) { gizactiondefs = defs; }
@@ -1309,12 +1309,13 @@ void ResetGizFlowPointers(GIZFLOW *system) {
     data = (FLOWBOXGIZMODATA *)box->data;
     for (j = 0; j < data->gizmo_count; ++j) {
       if (data->gizmos[j]->gizmo != NULL) {
-        data->gizmos[j]->gizmo = GizmoFindByName(
-            system->gizmo_sys, ((GIZVIEW *)data->gizmos[j]->gizmo)->type_id,
-            data->gizmos[j]->name);
+        data->gizmos[j]->gizmo =
+            GizmoFindByName((GIZMOSYS_s *)system->gizmo_sys,
+                            ((GIZVIEW *)data->gizmos[j]->gizmo)->type_id,
+                            data->gizmos[j]->name);
       } else {
-        void *found =
-            GizmoFindByName(system->gizmo_sys, -1, data->gizmos[j]->name);
+        void *found = GizmoFindByName((GIZMOSYS_s *)system->gizmo_sys, -1,
+                                      data->gizmos[j]->name);
         data->gizmos[j]->gizmo = found;
         if (data->gizmos[j]->gizmo != NULL && !box->enabled) {
           if (flowbox_callbacks[box->type].reset != NULL) {

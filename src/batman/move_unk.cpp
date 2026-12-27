@@ -22,6 +22,13 @@
 #include <stddef.h>
 #include <stdlib.h>
 
+struct PART_s;
+struct ANIMPACKET_s;
+struct WORLDINFO_s;
+struct bolt_s;
+struct GAMEPAD_s;
+struct GIZMOSYS_s;
+
 static i16 NuASin(f32 sin);
 
 struct nupad_s;
@@ -644,7 +651,7 @@ BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
                                     f32 extra_radius, f32 minimum_radius,
                                     i32 mode, i32 mask, i32 value, i32 require,
                                     i32 exclude, i32 no_sa8, i32 only);
-u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 // GLOBAL: LEGOBATMAN 0x00965618
 i32 DAT_00965618 = 1;
@@ -1547,7 +1554,7 @@ struct Unk5e5a20Obj;
 struct Unk_GameObject112c;
 struct gameobject_s;
 i32 FUN_005a2640(GameObject_s *obj_, SOCKSYS_s *system, i32 level_index);
-i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
+i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
                         GameObject_s **operator_object);
 i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z);
 extern "C" f32 NuFsqrt(f32 f);
@@ -1562,7 +1569,7 @@ i32 FUN_005d0910(JObj *object);
 void FUN_005f9e70(JObj *object, f32 *vec);
 void FUN_006757a0(JObj *object, nuvec_s *out);
 int FUN_005e5a20(Unk5e5a20Obj *o);
-i32 FUN_005de070(void *w, GameObject_s *o);
+i32 FUN_005de070(WORLDINFO_s *w, GameObject_s *o);
 i32 FUN_00419f90(GameObject_s *object);
 struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object);
 i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
@@ -1674,7 +1681,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
     object->f11e4 -= FRAMETIME;
   }
   requested_speed =
-      Techno_FindOperator(object, (Unk_GameObject112c **)&pad,
+      Techno_FindOperator(object, (GAMEPAD_s **)&pad,
                           (GameObject_s **)&operator_object)
           ? (pad->input_magnitude >=
                      operator_object->character_data->game_character->run_speed
@@ -1699,7 +1706,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
           object->lean_angle_1304 = 0;
     }
   } else {
-    input_yaw = GamePad_InputAngle((GameObject_s *)object, pad);
+    input_yaw = GamePad_InputAngle((GameObject_s *)object, (GAMEPAD_s *)pad);
     object->flags_130c |= 0x800000;
     object->current_input_angle = input_yaw;
     object->target_velocity.y = 0.0f;
@@ -2381,7 +2388,7 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 void NuMtxGetEulerXYZ(numtx_s *matrix, i32 *x, i32 *y, i32 *z);
-i32 FUN_005de070(void *w, GameObject_s *o);
+i32 FUN_005de070(WORLDINFO_s *w, GameObject_s *o);
 void NewRumble(struct nupad_s *pad, f32 strength, i32 frames);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *out);
@@ -2564,7 +2571,7 @@ i32 FUN_004bcae0(char *o) {
   if (OF(u32, 0x1310) & 0x10000000) {
     return 1;
   }
-  OF(u16, 0x12f8) = GamePad_InputAngle((GameObject_s *)o, pad);
+  OF(u16, 0x12f8) = GamePad_InputAngle((GameObject_s *)o, (GAMEPAD_s *)pad);
   OF(u32, 0x130c) |= 0x800000;
   u16 link_yaw = *(u16 *)(link + 0x5a);
   u16 diff = (u16)(OF(u16, 0x12f8) - link_yaw);
@@ -2816,8 +2823,8 @@ void FUN_004bd420(GameObject_s *go, i32 jump_pressed, i32 unused, void *pad,
       jump_pressed = 1;
       goto check;
     } else if (*(f32 *)(o + 0x11e4) <= 0.0f) {
-      i32 difference =
-          RotDiff(*(u16 *)(o + 0x246), GamePad_InputAngle(go, pad));
+      i32 difference = RotDiff(*(u16 *)(o + 0x246),
+                               GamePad_InputAngle(go, (GAMEPAD_s *)pad));
       if (*(i32 *)(o + 0x137c) == 0 && *(f32 *)((char *)pad + 0x28) > 0.0f) {
         roll_request = 0;
         if ((u32)(difference + 0x5fff) <= 0x58e2) {
@@ -3068,7 +3075,8 @@ void FUN_004bdc20(JObj *object, i32 mode, JPad *pad) {
       if (!(pad->input_magnitude > 0.0f)) {
         return;
       }
-      u16 input_angle = GamePad_InputAngle((GameObject_s *)object, pad);
+      u16 input_angle =
+          GamePad_InputAngle((GameObject_s *)object, (GAMEPAD_s *)pad);
       if (object->in_narrow_socket) {
         if (object->f11e4 <= 0.0f) {
           u16 heading = object->sock_heading;
@@ -3306,8 +3314,9 @@ extern void Arcade_Kill(i32 player_index, i32 killed_player);
 extern i32 ReleaseHearts(void);
 void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                f32 vertical_scale, i32 use_reset_velocity, u16 *angle, f32 amp);
-extern void GizmoBlowUp_Hit(GameObject_s *p, nuvec_s *pos, i32 a, f32 r,
-                            nuvec_s *lo, nuvec_s *hi, i32 b, i32 c, i32 d);
+extern int GizmoBlowUp_Hit(GameObject_s *p, nuvec_s *pos, i32 a, f32 r,
+                           nuvec_s *lo, nuvec_s *hi, bolt_s *b, i32 c,
+                           unsigned char *d);
 extern void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos,
                        nuvec_s *vel, f32 f1, i32 d, f32 f2, f32 f3,
                        GameObject_s *obj, i32 e, i32 f);
@@ -3743,7 +3752,7 @@ struct Unk43d5b0;
 struct Unk_GameObject112c;
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 void FUN_0043d5b0(Unk43d5b0 *p);
-i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
+i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
                         GameObject_s **operator_object);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
@@ -3916,13 +3925,13 @@ struct Unk4bf8c0Obj {
   char pad2[0x1310 - 0x9dc];
   u32 f1310;
 };
-i32 KillGameObject(void *obj, i32 a, i32 b);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x004bf8c0
 void ReleaseEat(GameObject_s *o_) {
   Unk4bf8c0Obj *o = (Unk4bf8c0Obj *)o_;
   if (o->f9a8 && (o->f1310 & 4)) {
-    KillGameObject(o->f9a8, 2, 0);
+    KillGameObject((GameObject_s *)o->f9a8, 2, 0);
     o->f9a8 = 0;
   }
   u8 c = o->b9db;
@@ -4141,7 +4150,8 @@ JObj *ObjOpponent(JObj *object, f32 range, f32 extra_radius,
   g_unk009cb0d4 = 0;
   u16 heading;
   if (object->pad->input_magnitude > 0.0f) {
-    heading = GamePad_InputAngle((GameObject_s *)object, object->pad);
+    heading =
+        GamePad_InputAngle((GameObject_s *)object, (GAMEPAD_s *)object->pad);
   } else {
     heading = object->facing_angle;
   }
@@ -4278,9 +4288,9 @@ JObj *ObjOpponent(JObj *object, f32 range, f32 extra_radius,
       behind = 0;
       if (forced && object->pad->input_magnitude > 0.0f) {
         i32 angle = NuAtan2D(delta.x, delta.z);
-        if (PushingTowardsAngle(
-                GamePad_InputAngle((GameObject_s *)object, object->pad),
-                angle) < 0.0f) {
+        if (PushingTowardsAngle(GamePad_InputAngle((GameObject_s *)object,
+                                                   (GAMEPAD_s *)object->pad),
+                                angle) < 0.0f) {
           continue;
         }
       }
@@ -4323,8 +4333,9 @@ JObj *FUN_004c0630(JObj *object, f32 range, i32 arc) {
   JObj *target;
   i32 i;
   if (object->pad->input_magnitude > 0.0f) {
-    NuVecRotateY(&forward, &v001,
-                 GamePad_InputAngle((GameObject_s *)object, object->pad));
+    NuVecRotateY(
+        &forward, &v001,
+        GamePad_InputAngle((GameObject_s *)object, (GAMEPAD_s *)object->pad));
   }
   nearest_distance = 1.0e8f;
   nearest = NULL;
@@ -4627,7 +4638,7 @@ struct Unk4c0de0World {
 struct AddPartParams;
 extern AddPartParams Default_ADDPART;
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
-Unk4c0de0Part *AddPart(Unk4c0de0Add *part);
+PART_s *AddPart(AddPartParams *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 struct PART_s;
 void PartCollide_3D(PART_s *part);
@@ -4679,7 +4690,7 @@ void LetGoOfBalloon(GameObject_s *o_) {
              ((Unk4c0de0World *)WORLD)->lev_objs[217].active != 0) {
     p.fbc = (u16)(NuFmod(GameTimer.time_elapsed, 3.0f) / 3.0 * 65536.0);
   }
-  Unk4c0de0Part *part = AddPart(&p);
+  Unk4c0de0Part *part = (Unk4c0de0Part *)AddPart((AddPartParams *)&p);
   if (part == 0) {
     return;
   }
@@ -5473,7 +5484,7 @@ i32 FUN_0063acd0(struct Unk63acd0Obj *obj, i32 idx, Unk5e7600Ent *ents, i32 n,
                  i16 *out, i32 max);
 nuvec_s *FUN_0063a750(struct Unk63a750Obj *attacker,
                       struct Unk63a750Obj *target, f32 unused, f32 gap);
-void FUN_0063a620(void *obj);
+void FUN_0063a620(char *obj);
 i32 NetCharMatches(struct NetCharView *p, i32 v);
 i32 Unk_0040f840(struct Unk40f840Obj *obj);
 void FUN_005a0200(char *obj);
@@ -5973,7 +5984,7 @@ static void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held,
         move.kind = 0;
         break;
       case 6:
-        FUN_0063a620(object);
+        FUN_0063a620((char *)object);
         return;
       case 7:
         return;
@@ -6416,7 +6427,7 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 d);
 i32 Player_HasDoubleWeaponDamage(GameObject_s *object);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
-i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
+i32 GizmoBlowUp_Hit(GameObject_s *owner, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
                     i32 as_bolt, u8 *hit_flags);
 PART_s *HitParts(GameObject_s *excluded_owner, nuvec_s *points, i32 point_count,
@@ -6424,7 +6435,7 @@ PART_s *HitParts(GameObject_s *excluded_owner, nuvec_s *points, i32 point_count,
 void KillPart(PART_s *part, i32 reason);
 void DeflectPart(PART_s *part, Deflector00435ea0 *object, f32 speed,
                  f32 gravity, i32 deflect, i32 debris);
-void AlertSurroundingCreatures(void *obj, nuvec_s *pos, int flag);
+void AlertSurroundingCreatures(GameObject_s *obj, nuvec_s *pos, int flag);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 
 // Weapon streaks, pushes and hits; saga LightSabreStreakCode.
@@ -6725,11 +6736,11 @@ static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
               }
             }
           }
-          AlertSurroundingCreatures(object, &points[0], 1);
+          AlertSurroundingCreatures((GameObject_s *)object, &points[0], 1);
         }
         return;
       }
-      if (GizmoBlowUp_Hit((BoltObj_s *)object, points, 3,
+      if (GizmoBlowUp_Hit((GameObject_s *)object, points, 3,
                           object->sabre_collision_radius, &minimum, &maximum,
                           NULL, 0, NULL)) {
         for (i = 0; i < 3; ++i) {
@@ -6761,7 +6772,7 @@ static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
         DeflectPart(part, (Deflector00435ea0 *)object, ForceThrowSpeed,
                     ForceThrowGravity, 0, effect);
       }
-      AlertSurroundingCreatures(object, &points[0], 0);
+      AlertSurroundingCreatures((GameObject_s *)object, &points[0], 0);
     }
   }
 }
@@ -6986,8 +6997,6 @@ struct nuvec_s;
 i32 GameAudio_GetSfxId(i32 sfx);
 void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused);
 
-void FUN_004c0900(f32 a, i32 b, i32 c);
-
 struct Unk4c5300Fx {
   i32 kind;
   u8 b4;
@@ -7131,7 +7140,7 @@ i32 FUN_004c56e0(char *obj) {
   if (*(i32 *)(q + 0xb8) == 0 && *(i32 *)(q + 0xd4) == 0) {
     return 0;
   }
-  FUN_004c0900(1.0f, 1, 0);
+  FUN_004c0900((JObj *)obj, 1.0f, 1, 0);
   JF(f32, 0x11e8) = 0.0f;
   JF(u8, 0x9db) = 5;
   JF(u8, 0x9d8) = 0;
@@ -7621,7 +7630,8 @@ static void FUN_004c69f0(JObj *object, JForce *force, u8 *animation) {
 
 i32 GizForce_Complete(GIZFORCE_s *force);
 i32 Unk_HasMatchingListId(struct UnkIdObj *obj, struct UnkIdSrc *src);
-void AlertSurroundingCreatures(struct AiAlertObj *obj, struct nuvec_s *pos,
+struct AiAlertObj;
+void AlertSurroundingCreatures(GameObject_s *obj, struct nuvec_s *pos,
                                i32 flag);
 u16 GizForces_AngleToForce(nuvec_s *position, GIZFORCE_s *force);
 i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object);
@@ -7646,7 +7656,8 @@ static void FUN_004c6ae0(char *obj, i32 held, i32 pressed) {
         can_use = !Unk_HasMatchingListId((struct UnkIdObj *)JF(char *, 0x1618),
                                          (struct UnkIdSrc *)obj);
       }
-      AlertSurroundingCreatures(obj, (nuvec_s *)(obj + 0x80), 0);
+      AlertSurroundingCreatures((GameObject_s *)obj, (nuvec_s *)(obj + 0x80),
+                                0);
       if (can_use) {
         if ((JF(u8, 0x1fc) & 0x80) && JF(u8, 0x254) != 0 &&
             JF(f32, 0x10f8) > 0.0f &&
@@ -7657,7 +7668,8 @@ static void FUN_004c6ae0(char *obj, i32 held, i32 pressed) {
           *(char **)(JF(char *, 0x1618) + 0x38) = obj;
           JF(u16, 0x12f6) = GizForces_AngleToForce(
               (nuvec_s *)(obj + 0x5c), (GIZFORCE_s *)JF(char *, 0x1618));
-          AlertSurroundingCreatures(obj, (nuvec_s *)(obj + 0x80), 0);
+          AlertSurroundingCreatures((GameObject_s *)obj,
+                                    (nuvec_s *)(obj + 0x80), 0);
           FUN_004c69f0((JObj *)obj, JF(JForce *, 0x1618), JF(u8 *, 0x1624));
         }
       }
@@ -10384,15 +10396,15 @@ struct BTWorld_s;
 struct BoltTypeKw_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 u32 Techno_GetFlag25(struct TechnoFlagView *t);
-i32 FUN_00631c30(void *o);
+i32 FUN_00631c30(Unk631c30Obj *o);
 GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
                                nuvec_s *direction, f32 radius,
                                f32 range_squared, u32 model_mask,
                                i32 directional, i32 require_drawn, i32 bolt_id,
                                f32 min_range_squared, GameObject_s *only,
                                i32 any_side);
-i32 GizmoSys_SetBestBoltTarget(void *gizmo_sys, WORLDINFO_s *world,
-                               MoveObj *object, nuvec_s *origin,
+i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *gizmo_sys, WORLDINFO_s *world,
+                               char *object, nuvec_s *origin,
                                nuvec_s *direction, f32 range, f32 range_squared,
                                i32 target_mode, i32 zero, i32 bolt_id);
 void *FUN_005ddcd0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction,
@@ -10457,7 +10469,8 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
   if (BonusWinner != -1 || object->dead != 0) {
     return;
   }
-  if ((i8)object->character_context != -1 && FUN_00631c30(object) == 0 &&
+  if ((i8)object->character_context != -1 &&
+      FUN_00631c30((Unk631c30Obj *)object) == 0 &&
       object->character_context != 0x36 && object->character_context != 0x3a &&
       object->character_context != 0x4b) {
     return;
@@ -10524,8 +10537,8 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
         }
       } else if ((bolt->flags & 0x1000000000ull) == 0) {
         if (GizmoSys_SetBestBoltTarget(
-                WORLD->gizmoSys2b0c, WORLD, object, &origin, &direction, range,
-                range_squared, target_mode, 0, bolt_id) == 0) {
+                WORLD->gizmoSys2b0c, WORLD, (char *)object, &origin, &direction,
+                range, range_squared, target_mode, 0, bolt_id) == 0) {
           blowup =
               FUN_005ddcd0((GameObject_s *)object, &origin, &direction, range,
                            range_squared, target_mode, 0, bolt_id, 0);
@@ -11022,7 +11035,7 @@ i32 g_unk00963240 = -1;
 nuvec_s poopos[2];
 void PlaySfxAndSetVolume(char *name, nuvec_s *pos, f32 volume);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
-PART_s *AddPart(PooAddPart *params);
+PART_s *AddPart(AddPartParams *params);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -11097,7 +11110,7 @@ static void FUN_004ccf50(PooObj *object) {
             params.owner = object;
             params.stop_fn = PartStop_Poo;
             params.draw_fn = PartDraw_Flickerer;
-            PART_s *part = AddPart(&params);
+            PART_s *part = AddPart((AddPartParams *)&params);
             if (part != 0) {
               *(PooObj **)((u8 *)part + 0xd4) = object;
               *(i32 *)((u8 *)part + 0x228) =
@@ -11324,8 +11337,9 @@ struct Unk4cd9a0Obj {
   i8 b15c7;
 };
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
-void ObjHitObj(void *a, void *b, i32 c, i32 d, i32 e, i32 f);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, short b,
+                                 short c);
+int ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 
 // FUNCTION: LEGOBATMAN 0x004cd9a0
 static void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
@@ -11337,7 +11351,7 @@ static void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
         if (p != 0 && (p->f1fc & mask) && p->f1158 != 0 &&
             (p->f1f0 & obj->f1e8) != 0) {
           if (obj->f154c <= 0.0f) {
-            ObjHitObj(p, obj, 1, 1, 0, 1);
+            ObjHitObj((GameObject_s *)p, (GameObject_s *)obj, 1, 1, 0, 1);
           }
         }
       }
@@ -11353,7 +11367,7 @@ static void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
       pos[0] = (obj->v98[0] - obj->v80[0]) * r + obj->v80[0];
       pos[1] = (obj->v98[1] - obj->v80[1]) * r + obj->v80[1];
       pos[2] = (obj->v98[2] - obj->v80[2]) * r + obj->v80[2];
-      AddVariableShotDebrisEffect(effect, pos, 1, 0, 0);
+      AddVariableShotDebrisEffect(effect, (nuvec_s *)pos, 1, 0, 0);
       n--;
     }
   }
@@ -11508,7 +11522,7 @@ extern u32 g_unk0095f728;
 extern f32 g_unk00960f94;
 // GLOBAL: LEGOBATMAN 0x00967804
 extern i32 (*g_unk00967804)(GameObject_s *);
-i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
+i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
                         GameObject_s **operator_object);
 void SpecialMove_PickAnim_0062f070(SMObj0062f070 *obj);
 u32 ActionInfoFlags(i32 action);
@@ -11526,7 +11540,7 @@ i32 Unk_0065c4c0(char *obj);
 // FUNCTION: LEGOBATMAN 0x004ce100
 void Animate_CHARACTER(GameObject_s *obj) {
   Unk_GameObject112c *pad = obj->p112c;
-  i32 operated = Techno_FindOperator(obj, &pad, 0);
+  i32 operated = Techno_FindOperator(obj, (GAMEPAD_s **)&pad, 0);
   if ((CInfo[obj->b9db].flags & 0x10) != 0) {
     obj->requested_anim = obj->s9d0;
   } else if (*(i32 *)((char *)obj + 0x13c4) != 0) {
@@ -11765,7 +11779,7 @@ void Animate_VEHICLE(GameObject_s *object) {
   f32 rate = 0.0f;
   f32 t;
   Unk_GameObject112c *pad = object->p112c;
-  Techno_FindOperator(object, &pad, 0);
+  Techno_FindOperator(object, (GAMEPAD_s **)&pad, 0);
   if ((CInfo[object->b9db].flags & 0x10) != 0 &&
       ((void **)object->p50->p0c)[object->s9d0] != 0) {
     object->requested_anim = object->s9d0;
@@ -11864,7 +11878,7 @@ void Animate_VEHICLE(GameObject_s *object) {
           params.fb4 = 4.0f;
           params.stop_fn = PartStop_Flickerer;
           params.draw_fn = PartDraw_Flickerer;
-          AddPart(&params);
+          AddPart((AddPartParams *)&params);
         }
       }
     }
@@ -13094,13 +13108,13 @@ extern TERRSURFACE_s TerSurface[32];
 struct WORLDINFO_s;
 struct Unk5d7ee0Node;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-i32 Techno_FindOperator(void *target, Unk4d1100Pad **pad,
-                        Unk4d1100Obj **operator_object);
+i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
+                        GameObject_s **operator_object);
 i32 MovingBackwards(GameObject_s *object);
 i32 GameAudio_GetSfxId(i32 sfx);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 extern "C" f32 NuFsqrt(f32 f);
-u16 GamePad_InputAngle(Unk4d1100Obj *object, Unk4d1100Pad *pad);
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 i32 RotatingSameDirection(u16 a, u16 b, u16 c);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
@@ -13109,7 +13123,7 @@ void SeekRotToBack(struct RotSeekView *o);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 i32 NuAtan2D(f32 dx, f32 dy);
 void *FUN_00601460(struct Unk00601460 *p, struct Unk00601460Mtx *out);
-i32 FaceOpponent(Unk4d1100Obj *object, nuvec_s *position);
+i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 i32 FUN_004f4280(char *obj);
 void GizGetBuildItPlayerPos(GameObject_s *player, nuvec_s *position,
                             nuvec_s *target);
@@ -13125,7 +13139,7 @@ u32 FUN_0062eed0(struct SMObjView2_s *obj);
 u32 FUN_0062f2b0(char *obj);
 i32 SpecialMove_HasNextPhase(GameObject_s *object);
 f32 InverseLerpFactor(f32 a, f32 b, f32 c);
-i32 FUN_005e5a20(Unk4d1100Obj *object);
+i32 FUN_005e5a20(Unk5e5a20Obj *object);
 i32 FUN_00659d40(struct Unk659d40Obj *obj, u16 input);
 int FUN_0065a0a0(struct Unk0065a0a0Obj *obj);
 i32 FUN_005e2c60(struct Unk005e2c60Obj *o);
@@ -13144,7 +13158,7 @@ i32 Unk_0040c410(struct Unk0040c410Obj *obj);
 i32 SteerTowardsTarget(struct SteerObj *o);
 i32 FUN_004f2810(struct Unk004f2810 *p);
 i32 FUN_0064bfd0(char *o);
-i32 FUN_005d0910(Unk4d1100Obj *object);
+i32 FUN_005d0910(JObj *object);
 i32 FUN_00644dc0(GameObject_s *object, f32 speed, u16 target);
 i32 FUN_005f1ff0(char *o);
 void FUN_0062ffc0(char *obj);
@@ -13153,24 +13167,24 @@ void FUN_0042fec0(struct Unk42fec0Obj *obj);
 i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z);
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation);
-f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 i32 FUN_0063a2f0(struct Unk0063a2f0Obj *obj);
 i32 StepBackFromTarget(struct Unk0063a360Obj *object);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 i32 FUN_005f9ce0(struct Obj005f9ce0 *o, u16 a2, f32 a3, f32 a4, f32 a5);
 i32 FUN_005f23e0(char *obj);
-void FUN_005d7a10(nuvec_s *points, f32 duration, u32 colour, void **handle,
-                  i32 mode, void *owner);
+void FUN_005d7a10(nuvec_s *points, f32 duration, u32 colour,
+                  Unk5d7ee0Node **handle, i32 mode, void *owner);
 f32 Obj_GetAnimSpeed(struct Obj0065cc10 *obj);
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *outA, i32 *outB,
                  f32 *frac, f32 *frac2, f32 *total);
-void FUN_006757a0(Unk4d1100Obj *object, nuvec_s *out);
-f32 Unk_0065c5b0(Unk4d1100Obj *object);
-void FUN_005f9e70(Unk4d1100Obj *object, f32 *vec);
+void FUN_006757a0(JObj *object, nuvec_s *out);
+f32 Unk_0065c5b0(JObj *object);
+void FUN_005f9e70(JObj *object, f32 *vec);
 i32 WorldApplyOffset(f32 *pos);
-i32 FUN_0065cad0(Unk4d1100Obj *object);
-i32 FUN_005de070(void *world, Unk4d1100Obj *object);
+i32 FUN_0065cad0(JObj *object);
+i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *object);
 
 struct BeastWalkChar {
   u8 pad00[0xa8];
@@ -13229,7 +13243,8 @@ void FUN_004d1100(Unk4d1100Obj *object) {
   direct_turn = 0;
   separate_seek_rates = 0;
   world = (Unk4d1100World *)WorldInfo_CurrentlyActive();
-  Techno_FindOperator(object, &pad, &operator_object);
+  Techno_FindOperator(object, (GAMEPAD_s **)&pad,
+                      (GameObject_s **)&operator_object);
   desired_speed = pad->input_magnitude /
                   operator_object->character_data->game_character->run_speed *
                   object->character_data->game_character->run_speed;
@@ -13266,7 +13281,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
     }
   }
   turn_rate = 8.0f;
-  input_angle = GamePad_InputAngle(object, pad);
+  input_angle = GamePad_InputAngle((GameObject_s *)object, (GAMEPAD_s *)pad);
   object->flags130c |= 0x800000;
   object->current_input_angle = input_angle;
 
@@ -13444,7 +13459,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       if (object->context_phase == 1) {
         object->movement_facing_angle = input_angle;
       } else {
-        FaceOpponent(object, NULL);
+        FaceOpponent((GameObject_s *)object, NULL);
       }
       turn_override = 0.333f;
     } else if (object->character_context == 0x54) {
@@ -13453,10 +13468,10 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       heading_handled = Move_FaceTarget((MvFaceObj *)object);
     } else if ((g_unk009c5a04 != 0 && object->character_context == 0x16) ||
                object->character_context == 0x1b) {
-      FaceOpponent(object, NULL);
+      FaceOpponent((GameObject_s *)object, NULL);
     } else if (object->character_context == 0x22) {
       if (ForceBackPos != NULL) {
-        FaceOpponent(object, ForceBackPos);
+        FaceOpponent((GameObject_s *)object, ForceBackPos);
       }
     } else if (object->character_context == 0x1d) {
       if (object->force_part != NULL && (object->force_part->active & 1) != 0) {
@@ -13481,7 +13496,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       }
     } else if (object->character_context == 0x10 &&
                (object->context_flags & 0x40) == 0) {
-      if (FaceOpponent(object, NULL) != 0) {
+      if (FaceOpponent((GameObject_s *)object, NULL) != 0) {
         object->movement_facing_angle += 0x8000;
       }
     } else if (object->character_context == 0x33) {
@@ -13491,16 +13506,17 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       }
     } else if (object->character_context == 5) {
       if ((object->context_flags & 0xc) == 0) {
-        FaceOpponent(object, NULL);
+        FaceOpponent((GameObject_s *)object, NULL);
       }
     } else if (object->character_context == 0x26) {
       if (object->special_move == -1 && (object->context_flags & 0x40) == 0 &&
-          FaceOpponent(object, NULL) != 0 &&
+          FaceOpponent((GameObject_s *)object, NULL) != 0 &&
           (object->context_flags & 0x80) != 0) {
         object->movement_facing_angle += 0x8000;
       }
     } else if (object->character_context == 0x4b &&
-               object->context_phase == 1 && FaceOpponent(object, NULL) != 0) {
+               object->context_phase == 1 &&
+               FaceOpponent((GameObject_s *)object, NULL) != 0) {
     } else if (object->character_context == 0x58) {
       heading_handled =
           ((i32 (*)(Unk4d1100Obj *, u16))FUN_006451c0)(object, input_angle);
@@ -13573,15 +13589,15 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       }
     } else if (object->character_context == 0x25 &&
                object->context_animation != 0x58) {
-      FaceOpponent(object, NULL);
+      FaceOpponent((GameObject_s *)object, NULL);
     } else if (object->character_context == 0 && object->movement_state == 3) {
-      FaceOpponent(object, NULL);
+      FaceOpponent((GameObject_s *)object, NULL);
     } else if (object->character_context == 0x66 &&
                FUN_005f2420((char *)object) != 0) {
     } else if (object->character_context == 0x6d &&
                Unk005f1fa0((struct Unk005f1fa0Obj *)object) != 0) {
     } else if (object->context_target_position != NULL) {
-      FaceOpponent(object, object->context_target_position);
+      FaceOpponent((GameObject_s *)object, object->context_target_position);
       object->movement_facing_angle += 0x8000;
     } else if (pad->operator_data != NULL &&
                (CInfo[object->character_context].flags & 1) == 0 &&
@@ -13755,7 +13771,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
     }
   }
 
-  if (FUN_005e5a20(object)) {
+  if (FUN_005e5a20((Unk5e5a20Obj *)object)) {
     if ((object->attached->tube.flags44 & 0x20) != 0) {
       i32 angle = (i32)(object->attached->tube.yaw28 * 182.04444885253906);
       f32 cosine;
@@ -13871,7 +13887,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
              object->character_context == 0x6f) {
     move_vertical = FUN_0064bfd0((char *)object);
   } else if (object->character_context == 0x4f) {
-    move_vertical = FUN_005d0910(object);
+    move_vertical = FUN_005d0910((JObj *)object);
     seek_rates.y = seek_rates.x;
     seek_rates.x = seek_rates.z = 2.0f;
     separate_seek_rates = 1;
@@ -13905,7 +13921,8 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       }
       stop_frame = AnimStopFrame((CHARACTERMODEL_s *)object->character_model,
                                  current_animation);
-      frame = AnimPlaying(object->anim_packet, current_animation, 1, 0);
+      frame = AnimPlaying((ANIMPACKET_s *)object->anim_packet,
+                          current_animation, 1, 0);
       if ((stop_frame > 1.0f && frame != NULL && *frame >= stop_frame) ||
           (frame != NULL && object->ground_flags != 0 &&
            object->character_model->animation_data[current_animation] != NULL &&
@@ -13974,7 +13991,8 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       points[0].y = object->upper_position.y - 0.1f;
       points[1] = direction;
       points[1].y = object->lower_position.y + 0.1f;
-      FUN_005d7a10(points, 0.18f, 0xff5a4040, &object->p1350, 0, object);
+      FUN_005d7a10(points, 0.18f, 0xff5a4040, (Unk5d7ee0Node **)&object->p1350,
+                   0, object);
     } else if (object->character_context == 0x22) {
       object->target_velocity.x =
           -NuSinApprox(object->movement_facing_angle) * g_unk0094175c;
@@ -14255,13 +14273,13 @@ void FUN_004d1100(Unk4d1100Obj *object) {
   if ((object->flags1410 & 0x80000) != 0) {
     NuVecRotateY(&object->target_velocity, &object->target_velocity, 0x8000);
   } else if ((object->character_data->game_character->flags13c & 0x100) != 0) {
-    FUN_006757a0(object, &object->target_velocity);
+    FUN_006757a0((JObj *)object, &object->target_velocity);
   }
 
   if (object->character_context == 0x4b) {
     f32 height;
     height = (object->collision_max.y - object->collision_min.y) *
-                 Unk_0065c5b0(object) +
+                 Unk_0065c5b0((JObj *)object) +
              object->collision_min.y;
     height += object->f968;
     object->target_velocity.y = (object->water_height - height) * 3.0f;
@@ -14289,7 +14307,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       seek_rates.z = seek_rates.x;
     }
   }
-  FUN_005f9e70(object, &seek_rates.x);
+  FUN_005f9e70((JObj *)object, &seek_rates.x);
   if (object->f127c > 0.0f && Unk_0065c4c0((char *)object) != 0) {
     NuVecScale(&seek_rates, &seek_rates, 0.075f);
   }
@@ -14317,7 +14335,8 @@ void FUN_004d1100(Unk4d1100Obj *object) {
           position.x = object->collision_position.x;
           position.y = object->water_height;
           position.z = object->collision_position.z;
-          AddVariableShotDebrisEffect(effect, &position.x, count, 0, 0);
+          AddVariableShotDebrisEffect(effect, (nuvec_s *)&position.x, count, 0,
+                                      0);
         }
       }
     }
@@ -14328,9 +14347,9 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       (TerSurface[object->floor_surface].flags & 0x100) != 0) {
     WorldApplyOffset(&object->target_velocity.x);
   }
-  FUN_0065cad0(object);
+  FUN_0065cad0((JObj *)object);
 
-  if (!(move_vertical != 0 || FUN_005e5a20(object))) {
+  if (!(move_vertical != 0 || FUN_005e5a20((Unk5e5a20Obj *)object))) {
     if ((object->flags130c & 8) != 0 && object->ground_flags != 0) {
       f32 current_speed;
       f32 target_speed;
@@ -14424,7 +14443,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
   }
   object->secondary_lean_angle =
       SeekRot(object->secondary_lean_angle, secondary_lean, 5.0f);
-  FUN_005de070(WORLD, object);
+  FUN_005de070(WORLD, (GameObject_s *)object);
 }
 
 // batman/unk_004d5280.cpp: placed by tools/new.py; file name unproven.
@@ -14461,9 +14480,9 @@ CableWorldInner *AREA_9ca900;
 char *AREA_9ca938;
 void DropInOutCode(struct Unk42de40 *o);
 void ApplyGravity(void *o, f32 *a, f32 b, f32 c, f32 *d);
-i32 KillGameObject(void *obj, i32 a, i32 b);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void FUN_004bc680(GameObject_s *o);
-f32 Unk_0065c5b0(char *obj);
+f32 Unk_0065c5b0(JObj *obj);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 char *FUN_005de890(WORLDINFO_s *w, nuvec_s *pos, f32 r, i32 flags);
 
@@ -14487,8 +14506,8 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
                                f32 min_range_squared, GameObject_s *only,
                                i32 any_side);
 i32 FUN_004cb620(char *a, char *b);
-i32 GizmoSys_SetBestBoltTarget(void *gizmo_sys, DragWorld *world,
-                               GameObject_s *object, nuvec_s *origin,
+i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *gizmo_sys, WORLDINFO_s *world,
+                               char *object, nuvec_s *origin,
                                nuvec_s *direction, f32 range, f32 range_squared,
                                i32 target_mode, i32 zero, i32 bolt_id);
 
@@ -14503,7 +14522,7 @@ void SetWeaponIn(GameObject_s *o);
 i32 FaceOpponent(GameObject_s *o, nuvec_s *position);
 i32 FUN_005f1480(GameObject_s *o);
 void FUN_005cf760(char *o, i32 type, i32 sfx);
-void *FindIncomingBolt(GameObject_s *o, i32 check_owner, i32 mark_hit);
+bolt_s *FindIncomingBolt(BoltObj_s *o, i32 check_owner, i32 mark_hit);
 
 struct MoveVehCInfoEntry {
   u64 pad0;
@@ -14533,7 +14552,7 @@ i32 SuperWeirdo(GameObject_s *object);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 
-void FUN_0062fd70(GameObject_s *o);
+void FUN_0062fd70(char *o);
 void Tag_Check(GameObject_s *o);
 void TorpedoCode(struct Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown);
 void Unk_0066d180(GameObject_s *o);
@@ -14620,7 +14639,7 @@ void MovePlayer_NETWORK(GameObject_s *o) {
       OF(u8, 0x257) == 0 && !(OF(u8, 0x130c) & 0x20)) {
     Torpedo_UpdateJobbies((GameObject_s *)o);
   }
-  FUN_0062fd70(o);
+  FUN_0062fd70((char *)o);
   if (SuperWeirdo(o) && !(*(u8 *)(OF(char *, 0x54) + 4) & 8)) {
     glow_model = 0xc2;
   } else {
@@ -14686,7 +14705,8 @@ void StartQuickShoot(GameObject_s *o, i32 action) {
     FUN_004cb620(object, (char *)target);
   } else if ((OF(u8, 0x1fc) & 0x80) != 0 &&
              GizmoSys_SetBestBoltTarget(
-                 *(void **)((char *)WORLD + 0x2b0c), ((DragWorld *)WORLD), o,
+                 (GIZMOSYS_s *)(*(void **)((char *)WORLD + 0x2b0c)),
+                 (WORLDINFO_s *)((DragWorld *)WORLD), (char *)o,
                  (nuvec_s *)(object + 0x80), &direction, range, range_squared,
                  1, 0, bolt_id) == 0) {
     void *blowup =
@@ -14786,7 +14806,7 @@ static void DodgeCode(char *object, i32 action_pressed, i32 jump_pressed) {
         ((f64) * (f32 *)(data + 0xb0) + *(f32 *)(data + 0xac)) * 0.5)) {
     return;
   }
-  void *bolt = FindIncomingBolt((GameObject_s *)object, 1, 1);
+  void *bolt = FindIncomingBolt((BoltObj_s *)object, 1, 1);
   OF(void *, 0x11a8) = bolt;
   if (bolt != NULL && action_pressed != 0) {
     FUN_004c2000((JObj *)object);
@@ -15544,12 +15564,13 @@ struct VehJoint {
 struct GRAPPLE;
 struct Unk415bc0Obj;
 struct Unk43d5b0;
-i32 Techno_FindOperator(void *object, PlayerPad **pad, GameObject_s **out);
+i32 Techno_FindOperator(void *object, GAMEPAD_s **pad, GameObject_s **out);
 void KeepWeaponOut(GameObject_s *o);
 
 void FUN_005051d0(char *self);
 i32 FUN_004fb660(GameObject_s *o, i32 alt);
 void FUN_004cc1e0(GameObject_s *o, i32 pressed, f32 time);
+i32 Cheat_IsOn(CHEAT_s *cheat);
 void TractorBeamCode(GameObject_s *o);
 void FUN_0065cc60(char *o);
 void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world);
@@ -15566,7 +15587,7 @@ i32 GCData_GetSfxId(i32 index);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 i32 RotDiff(u16 current, u16 target);
 GRAPPLE_s *DynamicGrapple_Attach(void *object, u8 value);
-i32 FUN_005de070(void *w, GameObject_s *o);
+i32 FUN_005de070(WORLDINFO_s *w, GameObject_s *o);
 
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 void FUN_0043d5b0(Unk43d5b0 *p);
@@ -15593,7 +15614,7 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume);
 extern f32 AreaPickupScale;
 
-void ObjHitObj(void *a, void *b, i32 c, i32 d, i32 e, i32 f);
+int ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 
 #define VEH_DATA (*(char **)(OF(char *, 0x54) + 0x24))
 
@@ -15611,7 +15632,7 @@ static inline i32 VehPlayerSfxBits(char *object) {
 void Move_VEHICLE(GameObject_s *go) {
   char *object = (char *)go;
   PlayerPad *pad = OF(PlayerPad *, 0x112c);
-  Techno_FindOperator(go, &pad, NULL);
+  Techno_FindOperator(go, (GAMEPAD_s **)&pad, NULL);
   KeepWeaponOut(go);
   DropInOutCode((struct Unk42de40 *)go);
   if (OF(u32, 0x130c) & 0x20) {
@@ -15864,7 +15885,7 @@ void Move_DRAGBOMB(GameObject_s *object) {
        *(u8 *)(o + 0x9db) == 0xff)) {
     f32 a;
     f32 b;
-    a = (*(f32 *)(o + 0x188) - *(f32 *)(o + 0x17c)) * Unk_0065c5b0(o) +
+    a = (*(f32 *)(o + 0x188) - *(f32 *)(o + 0x17c)) * Unk_0065c5b0((JObj *)o) +
         *(f32 *)(o + 0x17c);
     a = *(f32 *)(o + 0x968) + a;
     if (((DragWorld *)WORLD)->area != AREA_9ca938) {
@@ -15945,7 +15966,7 @@ u16 g_unk009364f8 = 65535;
 // GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
 
-i32 Techno_FindOperator(void *object, PlayerPad **pad, GameObject_s **out);
+i32 Techno_FindOperator(void *object, GAMEPAD_s **pad, GameObject_s **out);
 void KeepWeaponOut(GameObject_s *o);
 
 void FUN_00637200(struct Unk637200Obj *o);
@@ -15980,7 +16001,7 @@ void Grapple_MoveObject(struct GrappleMoveObj *obj);
 i32 FUN_004fb2d0(GameObject_s *object);
 
 void FUN_00665380(GameObject_s *o);
-i32 FUN_005de070(void *w, GameObject_s *o);
+i32 FUN_005de070(WORLDINFO_s *w, GameObject_s *o);
 void WeaponOutCode(GameObject_s *o);
 void WeaponInCode(GameObject_s *o);
 void FUN_0063a110(struct Obj0063a110 *o);
@@ -16564,10 +16585,10 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
       }
       if (target != NULL) {
         FUN_004cb620(object, (char *)target);
-      } else if (GizmoSys_SetBestBoltTarget(*(void **)((char *)WORLD + 0x2b0c),
-                                            ((DragWorld *)WORLD), o, &position,
-                                            &forward, range, range_squared, 1,
-                                            0, bolt_id) == 0) {
+      } else if (GizmoSys_SetBestBoltTarget(
+                     (GIZMOSYS_s *)(*(void **)((char *)WORLD + 0x2b0c)),
+                     (WORLDINFO_s *)((DragWorld *)WORLD), (char *)o, &position,
+                     &forward, range, range_squared, 1, 0, bolt_id) == 0) {
         blowup = FUN_005ddcd0((GameObject_s *)o, &position, &forward, range,
                               range_squared, 1, 0, bolt_id, 0);
         if (blowup != NULL) {
@@ -16766,7 +16787,7 @@ void Move_CHARACTER(GameObject_s *object) {
   char *k;
   u32 bit;
   u32 carried;
-  Techno_FindOperator(object, &pad, 0);
+  Techno_FindOperator(object, (GAMEPAD_s **)&pad, 0);
   pb_2c = pad->hi & g_unk0095f72c;
   pa_2c = pad->lo & g_unk0095f72c;
   pb_28 = pad->hi & g_unk0095f728;
@@ -16886,7 +16907,7 @@ after_move:
   } else if (*(i8 *)(c + 0x9db) != 0x72) {
     TakeOverCode(object, pb_34);
   }
-  FUN_0062fd70(object);
+  FUN_0062fd70((char *)object);
   FUN_00630910((char *)object,
                (g_unk0095f730 | g_unk0095f728 | g_unk0095f72c) & pad->hi,
                (g_unk0095f728 | g_unk0095f72c) & pad->lo, 0, 0.0f);

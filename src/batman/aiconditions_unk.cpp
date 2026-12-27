@@ -894,8 +894,12 @@ struct Ai445World {
 };
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
                          u8 action2, f32 parameter);
-extern "C++" Ai445Entry *FUN_005e2220(void *t, Ai445Obj *p, i32 id, u8 a, u8 b,
-                                      void *cb);
+struct Unk5e2220Table;
+struct Unk5e2220Entry;
+struct Unk5e22c0;
+extern "C++" Ai445Entry *
+FUN_005e2220(Unk5e2220Table *t, Ai445Obj *p, i32 id, u8 a, u8 b,
+             i32 (*cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8));
 extern "C++" i32 FUN_005e22c0(Ai445Obj *p, u8 v);
 
 // Local views of APIOBJECT and its AI packet for the 2D creature separation
@@ -1128,8 +1132,8 @@ static i32 FUN_00445f00(Ai445Obj *o) {
     }
   }
   if (o->p15d0 == 0) {
-    o->p15d0 =
-        FUN_005e2220(((Ai445World *)WORLD)->tbl, o, o->f3ec, o->f3f0, 2, 0);
+    o->p15d0 = FUN_005e2220((Unk5e2220Table *)((Ai445World *)WORLD)->tbl, o,
+                            o->f3ec, o->f3f0, 2, 0);
   }
   i32 c;
   if (EntryReverse(o->p15d0)) {
@@ -1487,8 +1491,9 @@ struct Ai446990Sys {
   u8 next_area_check; // 0x1690
 };
 void AIPathNodeUpdatePos(AISYS_s *system, AIPATH_s *path, AIPATHNODE_s *node);
-void FUN_006b9ae0(Ai446990Sys *system, void *a, void *b, void *processor,
-                  f32 frametime);
+void AIScriptProcess(AISYS_s *system_, GameObject_s *object,
+                     AIPACKET_s *packet_, AISCRIPTPROCESS_s *processor,
+                     f32 elapsed);
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -1547,7 +1552,8 @@ void GameAISysStartFrame(Ai446990Sys *system) {
        ++script_index) {
     u8 *processor = WORLD->processors + script_index * 0xdc;
     if ((processor[0x60] & 2) == 0) {
-      FUN_006b9ae0(system, NULL, NULL, processor + 0x10, FRAMETIME);
+      AIScriptProcess((AISYS_s *)system, NULL, NULL,
+                      (AISCRIPTPROCESS_s *)(processor + 0x10), FRAMETIME);
     }
   }
 }
@@ -2352,7 +2358,9 @@ struct Unk4483e0Anim {
   u8 pad0[0x5c];
   u16 index;
 };
-extern "C++" void *NuSpecialGetInstAnim(void *sp);
+struct nuhspecial_s;
+struct nuinstanim_s;
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
 float g_unk009c5b50[1];
 
@@ -2376,7 +2384,8 @@ void FUN_004483e0(char *o, i32 first, i32 last) {
     break;
   case 0: {
     Unk4483e0Special **sp = (Unk4483e0Special **)(o + 0xc);
-    Unk4483e0Anim *anim = (Unk4483e0Anim *)NuSpecialGetInstAnim(sp);
+    Unk4483e0Anim *anim =
+        (Unk4483e0Anim *)NuSpecialGetInstAnim((nuhspecial_s *)sp);
     if (anim != NULL) {
       void *data = (*sp)->anims[anim->index];
       if (data != NULL) {
@@ -2503,7 +2512,7 @@ void FUN_00448540(Ai447fb0System *system) {
         break;
       }
       Unk4483e0Special **sp = &controller->special;
-      animation = (Ai448540Instance *)NuSpecialGetInstAnim(sp);
+      animation = (Ai448540Instance *)NuSpecialGetInstAnim((nuhspecial_s *)sp);
       if (animation != NULL && (*sp)->anims[animation->index] != NULL) {
         void *data = (*sp)->anims[animation->index];
         end = (i32)NuAnimEndFrameOld(data);
@@ -4500,8 +4509,10 @@ void FUN_00449ff0(void) {
     }
     if ((object->flags_1fc & 0x80) != 0) {
       if ((object->flags_1418 & 0x8000) != 0) {
-        FUN_006b9ae0((Ai446990Sys *)GAME_AI_WORLD->ai_sys, object,
-                     &object->ai_packet, &object->ai_packet, FRAMETIME);
+        AIScriptProcess((AISYS_s *)GAME_AI_WORLD->ai_sys,
+                        (GameObject_s *)object,
+                        (AIPACKET_s *)&object->ai_packet,
+                        (AISCRIPTPROCESS_s *)&object->ai_packet, FRAMETIME);
       }
     } else {
       if (object->character_context == 0x5d) {

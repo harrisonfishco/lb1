@@ -15,6 +15,7 @@ void Unk_InlineUser_00699f00(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include "shader_builder_unk.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x00699cc0
@@ -682,7 +683,6 @@ void ShaderBuilderGen::buildShaderCode(const ShaderMtlDescFilter *filter,
 // FUNCTION: LEGOBATMAN 0x0069a950
 void Unk_0069a950(void) {}
 
-extern "C" int sprintf(char *, const char *, ...);
 int NuFileOpen(char *path, int mode);
 int NuFileWrite(int file, void *data, int size);
 void NuFileClose(int file);

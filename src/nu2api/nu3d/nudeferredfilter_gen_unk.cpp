@@ -20,9 +20,10 @@ void PCGraphicsEffectTextureSetSamplerExtra(
 void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 a, i32 b,
                                             i32 c); // NuEffectTexSetFilters
 i32 PCGraphicsEffectTextureWidth(
-    struct GRAPHICS_RENDER_TEXTURE *);                 // NuEffectTexGetWidth
-i32 PCGraphicsEffectTextureHeight(nueffecttex_s *tex); // NuEffectTexGetHeight
-i32 NuEffectTexGetLevels(nueffecttex_s *tex);          // NuEffectTexGetLevels
+    struct GRAPHICS_RENDER_TEXTURE *); // NuEffectTexGetWidth
+i32 PCGraphicsEffectTextureHeight(
+    GRAPHICS_RENDER_TEXTURE *tex);            // NuEffectTexGetHeight
+i32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
 
 struct nushaderprogram_s;
 void Unk00530ca0(i32 state, i32 value); // render state
@@ -127,7 +128,7 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
                         : NuEffectTexCreate2D(half, height, 1, 0x21, 2);
   if (nuapi.unkcc != 0) {
     nueffecttex_s *tex = tex0c;
-    i32 h = PCGraphicsEffectTextureHeight(tex);
+    i32 h = PCGraphicsEffectTextureHeight((GRAPHICS_RENDER_TEXTURE *)tex);
     tex = tex0c;
     i32 w = PCGraphicsEffectTextureWidth((struct GRAPHICS_RENDER_TEXTURE *)tex);
     i10 = NuEffectTexCreate2D(w, h, 1, 0x21, 2);
@@ -261,10 +262,9 @@ void NuMovieGrabClear(u32 flags, u32 color, f32 z);
 void FUN_006ea560(char flag);
 void FUN_00692d70(i32 a, i32 b, i32 c, i32 d);
 void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
-void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *texture, i32 first,
                                           i32 second);
-void PCGraphicsEffectTextureSetSamplerExtra(UnkGraphicsRenderTexture *texture,
-                                            i32 value);
+void PCGraphicsEffectTextureSetSamplerExtra(nueffecttex_s *texture, i32 value);
 void FUN_00706c90(char *p, Unk006fe540Shaders *shaders);
 extern numtx_s numtx_identity;
 // GLOBAL: LEGOBATMAN 0x009d1020
@@ -371,20 +371,17 @@ void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
   PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)normal, 1, 1, 0);
   for (i32 i = 0; i < 2; i++) {
     if (tex28[i] != 0) {
-      PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)tex28[i], 3, 3);
-      PCGraphicsEffectTextureSetSamplerExtra(
-          (UnkGraphicsRenderTexture *)tex28[i], -1);
+      PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)tex28[i], 3, 3);
+      PCGraphicsEffectTextureSetSamplerExtra((nueffecttex_s *)tex28[i], -1);
     }
     if (tex20[i] != 0) {
-      PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)tex20[i], 3, 3);
-      PCGraphicsEffectTextureSetSamplerExtra(
-          (UnkGraphicsRenderTexture *)tex20[i], -1);
+      PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)tex20[i], 3, 3);
+      PCGraphicsEffectTextureSetSamplerExtra((nueffecttex_s *)tex20[i], -1);
     }
   }
   if (previous != 0) {
-    PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)previous, 3, 3);
-    PCGraphicsEffectTextureSetSamplerExtra((UnkGraphicsRenderTexture *)previous,
-                                           0);
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)previous, 3, 3);
+    PCGraphicsEffectTextureSetSamplerExtra((nueffecttex_s *)previous, 0);
     PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)previous, 1, 1,
                                            0);
   }
@@ -517,7 +514,8 @@ void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
   data[3] = f->f44;
   PCDeviceSetPixelShaderConstantsF(0xa0, data, 1);
   i32 n = f->b1c ? 1 : 2;
-  PCGraphicsEffectTextureSetFilterFields(f->filter14, n, n, 0);
+  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)f->filter14, n,
+                                         n, 0);
   Unk_BindSampled((PCEffectTexView *)f->filter14, 5);
   ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(0, 1, 0);
   FUN_006e84a0();

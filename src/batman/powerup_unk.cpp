@@ -508,7 +508,7 @@ extern i32 g_unk009cca68;
 extern i32 g_unk009c5a04, g_unk009c5a00, g_unk00960b0c;
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
-void NewBuzz(void *pad, f32 duration, i32 mode);
+void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void PlaySfx(char *name, nuvec_s *position);
@@ -557,7 +557,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
       if (world->area != 0 && (world->area->flags & 0x104) == 4) {
         NewBuzzFrames((nupad_s *)(**(void ***)((char *)object + 0x112c)), 1, 0);
       } else {
-        NewBuzz(**(void ***)((char *)object + 0x112c), 0.1f, 0);
+        NewBuzz((nupad_s *)(**(void ***)((char *)object + 0x112c)), 0.1f, 0);
       }
     }
     break;
@@ -1071,7 +1071,7 @@ struct Unk0048dd90Obj {
 
 u8 g_unk0048dd90Tab[3] = {4, 64};
 
-i32 PartDraw_Flickerer(numtx_s *m);
+i32 PartDraw_Flickerer(PART_s *m);
 
 struct Unk0048d720Obj {
   char pad0[0x30];
@@ -1092,7 +1092,7 @@ void FUN_0048d720(Unk0048d720Obj *o) {
 
 // FUNCTION: LEGOBATMAN 0x0048d800
 i32 FUN_0048d800(numtx_s *m) {
-  i32 r = PartDraw_Flickerer(m);
+  i32 r = PartDraw_Flickerer((PART_s *)m);
   if (r != 0) {
     if (WORLD->lev_objs[0xb3].active != 0) {
       numtx_s tmp = *m;
@@ -1214,7 +1214,7 @@ void FUN_0048db00(PowerObjView *obj, nuvec_s *pos) {
                   pos);
   }
   GameAudio_PlaySfx(0x3a, pos, 0, 0);
-  NewBuzz(**(void ***)((char *)obj + 0x112c), 0.1f, 0);
+  NewBuzz((nupad_s *)(**(void ***)((char *)obj + 0x112c)), 0.1f, 0);
 }
 
 extern PART_s *Part;

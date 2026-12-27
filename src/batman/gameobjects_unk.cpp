@@ -11,6 +11,8 @@
 #include <stddef.h>
 #include <string.h>
 
+struct nupad_s;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004a3530
 static f32 NuVecMagInline(f32 *v);
@@ -551,7 +553,7 @@ void Player_ResetContexts(struct GameObject_s *object);
 void SetWeaponIn(struct GameObject_s *object);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
-void NewBuzzFrames(void *pad, i32 frames, i32);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 i32 GetMaxHitPoints(struct GameObject_s *obj);
 i32 AIScriptSetBaseScriptStateByName(struct AISCRIPTPROCESS_s *processor_,
                                      char *name);
@@ -682,7 +684,7 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
       destination->hud_icon_timer = 2.0f;
       destination->toggle_hold_time = TOGGLEHOLDTIME;
       destination->flags1410 |= 0x800;
-      NewBuzzFrames(*destination->pad, 2, 0);
+      NewBuzzFrames((nupad_s *)(*destination->pad), 2, 0);
       if (source->player_index != -1) {
         Player[source->player_index] = (GameObject_s *)source;
         if (source->rider == 0) {
@@ -1145,7 +1147,7 @@ i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend, i32 unused) {
   if (blend != 0) {
     GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 1);
   }
-  NewBuzzFrames(**(void ***)(other + 0x112c), 2, 0);
+  NewBuzzFrames((nupad_s *)(**(void ***)(other + 0x112c)), 2, 0);
   GameCam_Judder((GAMECAMERA_s *)GameCam, 0.1f, 0, 0);
   return 1;
 }
@@ -1334,7 +1336,7 @@ struct World004a4b70 {
 };
 struct Unk631c30Obj;
 struct TagObj;
-struct FLIGHTOBJ;
+typedef struct FLIGHTOBJ_s FLIGHTOBJ;
 struct nupad_s;
 struct GameObject_s;
 void Hint_SetComplete(i32 id);
@@ -1950,7 +1952,7 @@ void Tag_Check(GameObject_s *object) {
                    NuStrICmp(*(char **)(to->script294 + 8), "arkham_goon") ==
                        0)) {
                 GameAudio_PlaySfx(0x32, &object->v80, 0, 0);
-                NewBuzzFrames(object->p112c->pad0, 2, 0);
+                NewBuzzFrames((nupad_s *)object->p112c->pad0, 2, 0);
                 if (AIScriptSetBaseScriptStateByName(
                         (AISCRIPTPROCESS_s *)to->ai290, "MapRunAway")) {
                   AIScriptProcess((AISYS_s *)((Ai446990Sys *)*(

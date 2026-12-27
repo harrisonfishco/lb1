@@ -208,13 +208,12 @@ void APIObjectDestroyAll(APIOBJECTSYS_s *system) {
 }
 
 u32 NuRandInt(void);
+static f32 NuFdiv(f32 a, f32 b);
 
 #include "gameobject_unk.h"
 
 extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
                           i32 scan_flags);
-
-f32 APIObjectSafeDivide(f32 a, f32 b);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
@@ -237,7 +236,7 @@ i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
       return NewRayCast(position, movement, radius, scan_flags);
     }
     distance = NuFsqrt(distance);
-    NuVecScale(&direction, movement, APIObjectSafeDivide(1.0f, distance));
+    NuVecScale(&direction, movement, NuFdiv(1.0f, distance));
     travelled.z = travelled.y = travelled.x = 0.0f;
     current = *position;
     while (distance > 0.0f) {
@@ -970,7 +969,7 @@ struct DEBRISTYPE_s {
 // GLOBAL: LEGOBATMAN 0x00a28cb4
 extern i32 debinf_count;
 
-struct debris_info_s;
+typedef struct debris_info_s DEBRIS_INFO;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern debris_info_s **debtab;
 

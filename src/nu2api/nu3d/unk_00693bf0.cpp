@@ -243,7 +243,8 @@ struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
 struct nushadermtldesc_s;
 struct numtl_s;
 // Defined in nuvec4_unk.cpp.
-struct ShaderMtlDescFilter {
+class ShaderMtlDescFilter {
+public:
   u32 unk_00[8];
   void Init(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 flags,
             i32 variant);
@@ -332,7 +333,7 @@ void PC_SHADER_PARAMETER_LOCAL::SetTransposedMatrixValues(i32 first_element,
   }
 }
 
-struct NUSHADEROBJECT;
+typedef struct nushaderobject_s NUSHADEROBJECT;
 void NuShaderObjectCreate(NUSHADEROBJECT *shader);
 
 // FUNCTION: LEGOBATMAN 0x00694260
@@ -345,7 +346,7 @@ void NuShaderObjectInit(char *shader) {
   }
 }
 
-class NuShaderObject;
+struct NuShaderObject;
 void NuShaderObjectDestroy(NuShaderObject *shader);
 
 // FUNCTION: LEGOBATMAN 0x00694290

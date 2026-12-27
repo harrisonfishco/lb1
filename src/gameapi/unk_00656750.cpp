@@ -189,7 +189,8 @@ void SpecialList00656990::AddHidden(World00656990 *world, char *name) {
 }
 
 struct NUFPAR;
-struct WORLDINFO {
+typedef struct WORLDINFO_s WORLDINFO;
+struct WORLDINFO_s {
   char pad0[0x53b4];
   SpecialList00656990 *hidden;
 };

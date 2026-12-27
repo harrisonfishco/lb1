@@ -1240,7 +1240,7 @@ void Unk00796be0(NUMTX *matrix) {
 
 void FUN_006f5cc0(u32 primitive_type, u32 vertex_format,
                   struct PrimMtl *material, struct DLMtx *world_matrix);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuMtxTranslate(NUMTX *m, nuvec_s *v);
 void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);

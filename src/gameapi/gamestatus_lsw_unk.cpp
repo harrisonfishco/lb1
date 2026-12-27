@@ -664,7 +664,7 @@ struct StatusCollect64d2c0 {
   u8 pad1;
   u8 gold_bricks;
 };
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
@@ -2263,7 +2263,8 @@ struct StatusMission64 {
   char pad4[0x12 - 4];
   i8 index;
 };
-struct MISSIONSYS {
+typedef struct MISSIONSYS_s MISSIONSYS;
+struct MISSIONSYS_s {
   char pad0[4];
   StatusMission64 *active;
 };

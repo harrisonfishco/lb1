@@ -1507,7 +1507,7 @@ extern i32 g_unk00960500;
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 i32 ObjLandReady(GameObject_s *obj);
 
@@ -1528,7 +1528,8 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
       }
     }
     if ((*(i32 **)(*(char **)(o + 0x50) + 0xc))[*(i16 *)(o + 0x9d0)] == 0 ||
-        (playing = AnimPlaying(o + 8, *(i16 *)(o + 0x9d0), 1, 0)) != 0) {
+        (playing = AnimPlaying((ANIMPACKET_s *)(o + 8), *(i16 *)(o + 0x9d0), 1,
+                               0)) != 0) {
       f32 t = FRAMETIME;
       t = *(f32 *)(o + 0x98c) + t;
       *(f32 *)(o + 0x98c) = t;

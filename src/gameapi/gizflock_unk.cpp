@@ -528,7 +528,6 @@ i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 // GLOBAL: LEGOBATMAN 0x00967db8
 extern void *g_unk00967db8[];
 

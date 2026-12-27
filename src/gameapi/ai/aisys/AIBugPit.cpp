@@ -29,6 +29,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct AIPATH_s;
+struct AIPATHNODE_s;
+struct nuhspecial_s;
+
 // FUNCTION: LEGOBATMAN 0x006a1370
 static void NuVecZeroInline(f32 *v);
 
@@ -2269,7 +2273,7 @@ f32 Condition_NearestOpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return FLT_MAX;
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x006a3ed0
 f32 Condition_YawToOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -2611,7 +2615,7 @@ i32 Action_FacePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 0;
 }
 
-f32 NuVecNorm(nuvec_s *dst, nuvec_s *src);
+extern "C" f32 NuVecNorm(nuvec_s *dst, nuvec_s *src);
 // annotated in batman/aiactions_unk.cpp (0x00ad6918)
 extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
@@ -3818,7 +3822,7 @@ int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 f32 NuAtan2(f32 x, f32 y);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAngAdd(i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x0099e298
@@ -4056,7 +4060,7 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
   }
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngSub(i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x0099e29c
@@ -5132,7 +5136,7 @@ extern "C" void SetScriptErrorLevel(u32 level) {
 }
 
 f32 AIPathConnectionMargin = 0.05f;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
                         f32 *t);
 i32 NuAngAdd(i32 a, i32 b);
@@ -6883,12 +6887,11 @@ struct Unk6ac760Ent {
   int a220[15];
   int a25c[15];
 };
-extern "C++" Unk6ac760Node *NuListGetHead(void *list);
 extern "C++" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x006ac760
 int FUN_006ac760(void *list, Unk6ac760Ent *ent) {
-  Unk6ac760Node *node = NuListGetHead(list);
+  Unk6ac760Node *node = (Unk6ac760Node *)NuListGetHead((NULISTHDR *)list);
   Unk6ac760Mgr *mgr = ent->mgr;
   Unk6ac760Node *prev;
   nuvec_s tmp;
@@ -6925,7 +6928,7 @@ int FUN_006ac760(void *list, Unk6ac760Ent *ent) {
       ent->a15c = mgr->items[node->f1c].tab[node->f8];
       return -1;
     }
-    return NuListGetHead(list)->f1c;
+    return ((Unk6ac760Node *)NuListGetHead((NULISTHDR *)list))->f1c;
   }
 }
 
@@ -6985,7 +6988,6 @@ struct Unk6acb00Ctx {
   Unk6acb00Entry *entries;
 };
 struct Unk6acb00Hdr;
-Unk6acb00Link *NuListGetHead(Unk6acb00Hdr *list);
 
 struct BPNode;
 struct BPLink {
@@ -7014,7 +7016,7 @@ struct BPSrc {
 };
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecMag(nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x006ac960
@@ -7041,7 +7043,7 @@ f32 FUN_006ac960(BPSrc *p, BPCtx *ctx) {
 
 // FUNCTION: LEGOBATMAN 0x006acb00
 i32 FUN_006acb00(Unk6acb00Hdr *list, int *target, Unk6acb00Ctx *ctx) {
-  Unk6acb00Link *head = NuListGetHead(list);
+  Unk6acb00Link *head = (Unk6acb00Link *)NuListGetHead((NULISTHDR *)list);
   i32 count = 1;
   i32 v = head->f;
   Unk6acb00Link *n;
@@ -7057,7 +7059,7 @@ i32 FUN_006acb00(Unk6acb00Hdr *list, int *target, Unk6acb00Ctx *ctx) {
       }
     }
   }
-  head = NuListGetHead(list);
+  head = (Unk6acb00Link *)NuListGetHead((NULISTHDR *)list);
   for (i32 i = 0; i < ctx->entries[head->idx].count; i++) {
     if (ctx->entries[head->idx].ptrs[i] == target) {
       head->f = i;
@@ -7134,7 +7136,7 @@ extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 #define BE0L(x) ((NULISTHDR *)&(x))
 #define BE0N(p) ((NULISTLNK *)(p))
-#define BE0HEAD(x) ((BE0Node *)NuListGetHead((Unk6acb00Hdr *)&(x)))
+#define BE0HEAD(x) ((BE0Node *)NuListGetHead(BE0L(x)))
 #define BEND (nodes[g->ents[cur->idx].ptrs[k]->b[sel]])
 #define BEEO (g->ents[g->ents[cur->idx].ptrs[k]->b[sel]])
 
@@ -7396,7 +7398,7 @@ struct Unk6ae750Self {
   u8 pad1cc[0x1f0 - 0x1cc];
   u32 flags;
 };
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngAdd(i32 a, i32 b);
 i32 NuAngSub(i32 a, i32 b);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
@@ -7410,7 +7412,7 @@ bool FUN_006ad900(Unk6ad660Src *src) {
   FUN_006ad660(src, &dst);
   memset(&buf, 0, sizeof(buf));
   hdr = FUN_006acbe0(&dst, &buf);
-  return NuListGetHead((Unk6acb00Hdr *)&hdr) != 0;
+  return NuListGetHead((NULISTHDR *)&hdr) != 0;
 }
 
 struct Unk6addf0Ent {
@@ -7488,7 +7490,7 @@ rebuild:
     FUN_006ad660((Unk6ad660Src *)packet, &dst);
     memset(&buf, 0, sizeof(buf));
     hdr = FUN_006acbe0(&dst, &buf);
-    if (NuListGetHead((Unk6acb00Hdr *)&hdr) == 0) {
+    if (NuListGetHead((NULISTHDR *)&hdr) == 0) {
       packet->movement_destination = packet->owner->position;
       packet->movement_stopping_distance = 0.0f;
       packet->route_count = 0;
@@ -7530,7 +7532,7 @@ void FUN_006adc10(i32 index) {
   NuThreadCriticalSectionEnd(g_ad4364);
   hdr = FUN_006acbe0(&dst, &buf);
   NuThreadCriticalSectionBegin(g_ad4364);
-  if (NuListGetHead((Unk6acb00Hdr *)&hdr) == 0) {
+  if (NuListGetHead((NULISTHDR *)&hdr) == 0) {
     Unk6adc10Obj *o = (Unk6adc10Obj *)g_ad4394[index];
     o->v104 = o->inner->pos;
     ((Unk6adc10Obj *)g_ad4394[index])->f110 = 0.0f;
@@ -8028,7 +8030,7 @@ void FUN_006aecb0(void *unused, Unk6aecb0Self *self, Unk6aecb0Tgt *target) {
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x006aed60
 static void Unk6aed60(Unk6aecb0Self *self, Unk6aecb0Tgt *target) {
@@ -8869,7 +8871,8 @@ void FUN_006b0560(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c) {
   FUN_006b02a0(out, (BugPitPoly4 *)arr + i - 1, t, c);
 }
 
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
+                           const nuvec_s *right);
 
 struct BugPitFrame {
   nuvec_s tangent;
@@ -10601,7 +10604,7 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer,
     done = 0;
     while (!done) {
       done = 1;
-      script = (LAPNode *)NuListGetHead((Unk6acb00Hdr *)sys->scripts);
+      script = (LAPNode *)NuListGetHead((NULISTHDR *)sys->scripts);
       while (script != NULL) {
         if (AIScriptBuildDerivedScript((AISCRIPT *)script, buffer, end_buffer,
                                        (AISYS_s *)sys) == 0) {
@@ -10863,7 +10866,7 @@ struct UnkPathView {
   u8 pad[0x7c];
   UnkNodeView *nodes;
 };
-UnkNodeView *AIPathFindNode(void *system, void *path, char *name);
+AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
 
 // FUNCTION: LEGOBATMAN 0x006b4290
 void AIPathCnxSetTemporaryBlock(void *p, char *from_name, char *to_name,
@@ -10878,8 +10881,8 @@ void AIPathCnxSetTemporaryBlock(void *p, char *from_name, char *to_name,
   if (path == 0 || from_name == 0 || to_name == 0) {
     return;
   }
-  from = AIPathFindNode(0, path, from_name);
-  to = AIPathFindNode(0, path, to_name);
+  from = (UnkNodeView *)AIPathFindNode(0, (AIPATH_s *)path, from_name);
+  to = (UnkNodeView *)AIPathFindNode(0, (AIPATH_s *)path, to_name);
   if (from == 0 || to == 0) {
     return;
   }
@@ -13709,7 +13712,7 @@ i32 Action_GoToNodeRandom(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 }
 
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // Batman's path cursor is a dword longer, so the timer sits at +0xa0.
@@ -14973,7 +14976,7 @@ struct BugPitV3 {
 };
 extern "C" int NewRayCast(BugPitV3 *position, BugPitV3 *movement, float radius,
                           int scan_flags);
-void NuVecAdd(BugPitV3 *out, BugPitV3 *a, BugPitV3 *b);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x006bc240
 void FUN_006bc240(AISYS_s *system, APIOBJECT_s *object, AIPACKET_s *packet,
@@ -15332,7 +15335,7 @@ void BugPitInitObj48::FUN_006bd6c0(float h) {
       BugPitV3 o2 = *(BugPitV3 *)&origin;
       BugPitV3 r;
       if (NewRayCast(&o2, &d2, 4.0f, 0)) {
-        NuVecAdd(&r, &o2, &d2);
+        NuVecAdd((nuvec_s *)&r, (nuvec_s *)&o2, (nuvec_s *)&d2);
         d[1] = r.y + h;
       }
     }
@@ -15811,7 +15814,7 @@ struct BugPitUpdater {
   void FUN_006bd9c0(int a0, BugPitUpdater **pp, int a2, float a3, float a4);
   void FUN_006be420(BugPitDrawOwner **owner);
 };
-int NuSpecialExistsFn(void *sp);
+int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006bd9c0
 void BugPitUpdater::FUN_006bd9c0(int a0, BugPitUpdater **pp, int a2, float a3,
@@ -15828,7 +15831,7 @@ void BugPitUpdater::FUN_006bd9c0(int a0, BugPitUpdater **pp, int a2, float a3,
     ((BugPitView *)g0)->MarkVisible((BugPitFrustum *)a2);
   }
   for (int i = 0; i < count; i++) {
-    if (!NuSpecialExistsFn(specials + i * 12)) {
+    if (!NuSpecialExistsFn((nuhspecial_s *)(specials + i * 12))) {
       return;
     }
     if (active) {
@@ -16075,7 +16078,7 @@ void *Condition_InLevelNodeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   if (sys != NULL &&
       (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
       path_sys->path_count != 0)
-    return AIPathFindNode(sys, path_sys->active_path, arg);
+    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
   return NULL;
 }
 
@@ -16087,7 +16090,7 @@ void *Condition_PlayerInLevelNodeInit(AISYS_s *sys, char *arg,
   if (sys != NULL &&
       (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
       path_sys->path_count != 0)
-    return AIPathFindNode(sys, path_sys->active_path, arg);
+    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
   return NULL;
 }
 
@@ -16099,7 +16102,7 @@ void *Condition_LevelNodeRangeInit(AISYS_s *sys, char *arg,
   if (sys != NULL &&
       (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
       path_sys->path_count != 0)
-    return AIPathFindNode(sys, path_sys->active_path, arg);
+    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
   return NULL;
 }
 
@@ -16537,7 +16540,7 @@ void BugPitData::Init(struct biospline_s *sp, f32 densityCell, f32 splatterCell,
     BugPitV3 o2 = *(BugPitV3 *)&origin;
     BugPitV3 r;
     if (NewRayCast(&o2, &d2, 4.0f, 0)) {
-      NuVecAdd(&r, &o2, &d2);
+      NuVecAdd((nuvec_s *)&r, (nuvec_s *)&o2, (nuvec_s *)&d2);
       level = r.y + lvl;
     }
   }
@@ -16713,7 +16716,7 @@ struct BugPitDataList {
 // FUNCTION: LEGOBATMAN 0x006be420
 void BugPitUpdater::FUN_006be420(BugPitDrawOwner **owner) {
   for (int i = 0; i < count; i++) {
-    if (NuSpecialExistsFn(specials + i * 12)) {
+    if (NuSpecialExistsFn((nuhspecial_s *)(specials + i * 12))) {
       for (BugPitProcNode *n = lists[i]; n; n = n->next) {
         ((BugPitDrawPos *)n)->DrawAt(specials + i * 12, *owner);
       }

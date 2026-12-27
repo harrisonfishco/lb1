@@ -16,6 +16,8 @@
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
+struct GIZFORCE_s;
+
 struct GIZFLOW_s;
 struct FLOWBOX_s;
 
@@ -535,7 +537,7 @@ void GizActions_PlayCutscene(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
       0, WorldInfo_CurrentlyActive()->cutscene_sys, name, 0);
 }
 
-struct CUTSYS;
+typedef struct cutsys_s CUTSYS;
 struct CUTINFO_s;
 struct CutsceneHolder_unk;
 CUTINFO_s *CutScene_Find(CUTSYS *system, char *name);

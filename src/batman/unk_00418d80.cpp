@@ -483,7 +483,7 @@ extern "C" i32 NewRayCastScaleYMask(Unk4198e0Vec *, Unk4198e0Vec *, f32, f32,
 i32 Obj_CheckSurfaceHeight(struct Obj005f8fb0 *obj);
 i32 FUN_0073c990(f32 v);
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NuSpecialGetInstanceix(struct nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);

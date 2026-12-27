@@ -394,7 +394,7 @@ extern "C" void NudxFw_DrawFrameStats(f32 x, f32 y) {
   PcFrameStatsReset();
 }
 
-void PCDeviceSetGammaRamp(const void *ramp);
+extern "C" void PCDeviceSetGammaRamp(const struct D3DGAMMARAMP *ramp);
 
 f32 NuPowCached(f32 base, f32 exponent);
 
@@ -491,7 +491,7 @@ extern "C" void PcSetGammaPower(f32 gamma) {
     ramp[1][i] = value;
     ramp[2][i] = value;
   }
-  PCDeviceSetGammaRamp(ramp);
+  PCDeviceSetGammaRamp((const D3DGAMMARAMP *)ramp);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -513,7 +513,7 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
     ramp[1][i] = value;
     ramp[2][i] = value;
   }
-  PCDeviceSetGammaRamp(ramp);
+  PCDeviceSetGammaRamp((const D3DGAMMARAMP *)ramp);
 }
 
 extern int g_unk009d5900;
@@ -528,7 +528,6 @@ struct GammaRampView {
   unsigned short green[256];
   unsigned short blue[256];
 };
-extern "C" void PCDeviceSetGammaRamp(const struct D3DGAMMARAMP *ramp);
 
 // FUNCTION: LEGOBATMAN 0x005299b0
 void SetGamma_005299b0(f32 gamma) {
@@ -545,7 +544,7 @@ void SetGamma_005299b0(f32 gamma) {
     ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)v;
   }
   NuThreadCriticalSectionBegin(g_unk009d58f4);
-  PCDeviceSetGammaRamp(&ramp);
+  PCDeviceSetGammaRamp((const D3DGAMMARAMP *)&ramp);
   NuThreadCriticalSectionEnd(g_unk009d58f4);
 }
 

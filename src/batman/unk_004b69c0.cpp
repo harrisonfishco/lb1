@@ -21,7 +21,8 @@ void Unk_InlineUser_004b69c0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-struct MISSIONSYS {
+typedef struct MISSIONSYS_s MISSIONSYS;
+struct MISSIONSYS_s {
   u8 pad00[0x1c];
   u8 count; // 0x1c
 };

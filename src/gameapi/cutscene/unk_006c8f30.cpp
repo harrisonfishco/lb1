@@ -453,7 +453,8 @@ struct CutCam {
   void *focus_animation;
   void *focus_state_animation;
 };
-struct CUT_SCENE_LOAD {
+typedef struct cut_scene_load_s CUT_SCENE_LOAD;
+struct cut_scene_load_s {
   i32 version;
   u8 pad4[4];
   f32 duration;

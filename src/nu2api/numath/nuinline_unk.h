@@ -174,12 +174,19 @@ static void NuPrimPopCoordSystemInline(void) {
   FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
 }
 
-// Global vector functions (nuvec_unk.cpp, C++ linkage) wrapped by the statics
-// below; struct tags only, so this header still needs no vector types.
+// Global vector functions (nuvec_unk.cpp) wrapped by the statics below; struct
+// tags only, so this header still needs no vector types.
 struct nuvec_s;
 struct numtx_s;
+#ifdef __cplusplus
+extern "C" {
+#endif
 f32 NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
-void NuVecCross(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecCross(struct nuvec_s *out, const struct nuvec_s *left,
+                const struct nuvec_s *right);
+#ifdef __cplusplus
+}
+#endif
 void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
 void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
 void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v,

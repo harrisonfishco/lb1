@@ -3191,7 +3191,7 @@ i32 FUN_005adb00(TechnoView_005adb00 *t) {
 
 i32 FUN_0073c990(f32 v);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 // FUNCTION: LEGOBATMAN 0x005adb60

@@ -21,6 +21,8 @@ struct AIPATH_s;
 #include <stddef.h>
 #include <string.h>
 
+struct GIZBUILDIT_s;
+
 struct TRENCHRUN_s {
   GameObject_s *objects[3];
   NUVEC position;
@@ -614,7 +616,6 @@ struct Unk504850Msg {
   char pad0[0x28];
   f32 value;
 };
-struct GIZBUILDIT;
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 struct Unk00503f10View;
 extern Unk00503f10View *g_unk009ca268;
@@ -622,7 +623,7 @@ struct HubSpecialView;
 extern HubSpecialView *g_unk009c9fc0;
 Unk504850Giz *g_unk009c9fc4;
 Unk504850Giz *g_unk009c9fc8;
-void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible);
+void GizBuildit_SetVisibility(GIZBUILDIT_s *buildit, i32 visible);
 #define UNK504850_SHOW(G)                                                      \
   if (((Unk504850Msg *)g_unk009ca268)->value < 2.0f) {                         \
     i32 i;                                                                     \
@@ -630,7 +631,7 @@ void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible);
       NuSpecialSetVisibility((G)->spec->items + i * 0x28 + 4, 1);              \
     }                                                                          \
   } else {                                                                     \
-    GizBuildit_SetVisibility((GIZBUILDIT *)(G), 1);                            \
+    GizBuildit_SetVisibility((GIZBUILDIT_s *)(G), 1);                          \
   }
 
 // FUNCTION: LEGOBATMAN 0x00504850
@@ -3105,10 +3106,10 @@ void BotanicGardens_D_Update(WORLDINFO_s *world) {
         (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_B");
     g_unk009c9fc8 =
         (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_C");
-    GizBuildit_SetVisibility((GIZBUILDIT *)(*(Unk504850Giz **)&g_unk009c9fc0),
+    GizBuildit_SetVisibility((GIZBUILDIT_s *)(*(Unk504850Giz **)&g_unk009c9fc0),
                              0);
-    GizBuildit_SetVisibility((GIZBUILDIT *)g_unk009c9fc4, 0);
-    GizBuildit_SetVisibility((GIZBUILDIT *)g_unk009c9fc8, 0);
+    GizBuildit_SetVisibility((GIZBUILDIT_s *)g_unk009c9fc4, 0);
+    GizBuildit_SetVisibility((GIZBUILDIT_s *)g_unk009c9fc8, 0);
   }
 
   if ((*(GameObject_s **)g_unk009c9fd0) == 0 ||
@@ -3159,7 +3160,7 @@ i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern void NuMtxInvLookAtY(numtx_s *m, nuvec_s *pnt);
 
@@ -4317,6 +4318,8 @@ class InteractiveDisplayManager {
 public:
   static InteractiveDisplay *GetTransitioningDisplay();
   static InteractiveDisplay *GetCameraTarget();
+  static i32 NumDisplaysOfClassRegistered(char const *name);
+  static InteractiveDisplay *GetDisplayOfClass(char const *name, i32 index);
 };
 
 i32 Episode_CountOpenAreas(i32 episode, i32 area);
@@ -4379,9 +4382,6 @@ i32 SecurityCamera::AreVillainLevelsAvailable() {
     return 1;
   return Episode_CountOpenAreas(5, -1) != 0;
 }
-
-i32 Unk006004d0(char *class_name);
-void *Unk00600530(char *class_name, i32 index);
 
 struct SHOPMENU_s {
   void Init(WORLDINFO_s *world, i32 n, i32 value);
@@ -4557,7 +4557,7 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void Unk_00514330(char *name); // empty in the release build
+void Unk_00514330(...); // empty in the release build
 
 // GLOBAL: LEGOBATMAN 0x009cf618
 ShopComputer *g_unk009cf618; // the shop computer being parsed
@@ -4569,7 +4569,7 @@ typedef struct nufpcomjmp_s {
 extern nufpcomjmp_s g_unk00945d00[]; // ShopComputer keyword table
 
 // FUNCTION: LEGOBATMAN 0x00514330
-void Unk_00514330(void) {}
+void Unk_00514330(...) {}
 
 extern i32 *GetUnk009ccca8Ptr(void);
 extern i32 *GetUnk009ccc48Ptr(void);
@@ -5329,9 +5329,12 @@ i32 ShopComputer::IsMenuChanging() {
 
 // FUNCTION: LEGOBATMAN 0x00515150
 i32 ShopComputer::IsAnyMenuChanging() {
-  i32 count = Unk006004d0("ShopComputer");
+  i32 count =
+      InteractiveDisplayManager::NumDisplaysOfClassRegistered("ShopComputer");
   for (i32 i = 0; i < count; i++) {
-    ShopComputer *shop = (ShopComputer *)Unk00600530("ShopComputer", i);
+    ShopComputer *shop =
+        (ShopComputer *)InteractiveDisplayManager::GetDisplayOfClass(
+            "ShopComputer", i);
     if (shop != NULL && shop->IsInteractiveMode()) {
       SHOPMENU_s *menu = shop->menu;
       if (menu != NULL && (!(menu->f1c < 0.001f) || !(menu->f8 > (f64)0.999f)))

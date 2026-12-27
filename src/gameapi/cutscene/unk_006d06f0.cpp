@@ -708,7 +708,7 @@ extern i32 g_unk0099f17c;
 extern i32 g_unk0099f180;
 
 struct SwInstance;
-struct cut_scene_load_s;
+typedef struct cut_scene_load_s CUT_SCENE_LOAD;
 struct GCutscene;
 struct instnugcutscene_s;
 struct TfAnim;

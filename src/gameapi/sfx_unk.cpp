@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef struct debris_info_s DEBRIS_INFO;
+
 typedef struct WORLDINFO_s {
   unsigned char pad0[0x80];
   char config_file[0x84]; // 0x80
@@ -109,9 +111,9 @@ struct SpEff {
 };
 float NuRandFloatSeeded(unsigned int *seed);
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
-void FUN_006eea60(SpEff *);
+void FUN_006eea60(DEBRIS_INFO *);
 // GLOBAL: LEGOBATMAN 0x0095dedc
 extern i32 debrisseed;
 
@@ -195,7 +197,7 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
   }
 
   if (effect->native_data == 0) {
-    FUN_006eea60(effect);
+    FUN_006eea60((DEBRIS_INFO *)effect);
   }
   return particle;
 }
@@ -337,7 +339,7 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->momentum.y += key->momentum.y;
   particle->momentum.z += key->momentum.z;
   if (effect->native_data == NULL) {
-    FUN_006eea60((SpEff *)effect);
+    FUN_006eea60((DEBRIS_INFO *)effect);
   }
   return particle;
 }
@@ -444,7 +446,7 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->momentum.y += key->momentum.y;
   particle->momentum.z += key->momentum.z;
   if (effect->native_data == NULL) {
-    FUN_006eea60((SpEff *)effect);
+    FUN_006eea60((DEBRIS_INFO *)effect);
   }
   return particle;
 }
@@ -696,9 +698,9 @@ u32 debris_trash_size;
 i32 freedebchkptr;
 extern i32 freedebchkptrg;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
-struct DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSet(void *memory, i32 *size);
-struct DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSetGlass(void *memory,
-                                                        i32 *size);
+struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
+struct debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory,
+                                                          i32 *size);
 struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
 
 // The trash space's overflow report, compiled out. The test in front of it is
@@ -968,7 +970,7 @@ extern f32 globaltime;
 f32 panelglobaltime;
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk,
                            DEBRIS_RENDER_CHUNK **stack);
-void LinkDmaParticalSets(struct DEBRIS_PARTICLE_CHUNK **chunks, i32 count);
+void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);
 
 // FUNCTION: LEGOBATMAN 0x0057af60
 void DebReAlloc2(DEBRISKEY *key) {
@@ -1020,8 +1022,9 @@ void DebReAlloc2(DEBRISKEY *key) {
         key->particle_count += 12;
       }
       freedebchkptrg += extra;
-      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
-                          key->allocated_chunk_count);
+      LinkDmaParticalSets(
+          (struct debris_particle_chunk_s **)key->particle_chunks,
+          key->allocated_chunk_count);
     } else {
       if (freedebchkptr + extra >= debrischunks) {
         return;
@@ -1061,8 +1064,9 @@ void DebReAlloc2(DEBRISKEY *key) {
         key->particle_count += 32;
       }
       freedebchkptr += extra;
-      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
-                          key->allocated_chunk_count);
+      LinkDmaParticalSets(
+          (struct debris_particle_chunk_s **)key->particle_chunks,
+          key->allocated_chunk_count);
     }
     return;
   }
@@ -1111,7 +1115,7 @@ void DebReAlloc2(DEBRISKEY *key) {
     }
   } else {
     LinkDmaParticalSets(
-        (struct DEBRIS_PARTICLE_CHUNK **)&key
+        (struct debris_particle_chunk_s **)&key
             ->particle_chunks[key->allocated_chunk_count + extra],
         -extra);
     for (i = 0; i < debrischunksglass + debrischunks; ++i) {
@@ -1140,7 +1144,7 @@ void DebReAlloc2(DEBRISKEY *key) {
   key->allocated_chunk_count = key->previous_allocated_chunk_count;
   key->particle_count = key->previous_particle_count;
   if (key->previous_particle_count != 0) {
-    LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
+    LinkDmaParticalSets((struct debris_particle_chunk_s **)key->particle_chunks,
                         key->previous_allocated_chunk_count);
   }
 }
@@ -1817,8 +1821,9 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
         ++key->allocated_chunk_count;
       }
       key->allocated_chunk_count = (i16)required_chunks;
-      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
-                          required_chunks);
+      LinkDmaParticalSets(
+          (struct debris_particle_chunk_s **)key->particle_chunks,
+          required_chunks);
       if (required_chunks == new_chunk_count) {
         for (j = 0; j < debrischunks + debrischunksglass; ++j) {
           if (NULL == ParticleChunkToRender[j].particle_chunk) {
@@ -1863,8 +1868,9 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
         ++key->allocated_chunk_count;
       }
       key->allocated_chunk_count = (i16)required_chunks;
-      LinkDmaParticalSets((struct DEBRIS_PARTICLE_CHUNK **)key->particle_chunks,
-                          required_chunks);
+      LinkDmaParticalSets(
+          (struct debris_particle_chunk_s **)key->particle_chunks,
+          required_chunks);
       if (required_chunks == new_chunk_count) {
         for (j = 0; j < debrischunksglass + debrischunks; ++j) {
           if (NULL == ParticleChunkToRender[j].particle_chunk) {
@@ -2361,7 +2367,7 @@ struct Unk675ab0Obj {
 i32 RotDiff(u16 current, u16 target);
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 extern f32 FRAMETIME;
 
@@ -2423,7 +2429,7 @@ extern u16 g_unk0093648c;
 extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *v);
 i32 ClimbType_Allowed(void *obj, u32 type);
 f32 Obj_GetAnimSpeed(Obj0065cc10 *obj);
 extern "C" i32 NewRayCastGetImpactTerrainType(void);

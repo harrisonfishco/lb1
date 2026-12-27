@@ -1325,7 +1325,7 @@ struct Unk_0060ff90 {
   char name[0x20];   // 0x18
   u8 use_saved_name; // 0x38
 };
-Unk_0060ff90 *Unk_0060ff90(i32 index, i32 b);
+unsigned char *Unk_0060ff90(i32 index, i32 b);
 
 struct Unk_GameObject1144 {
   u8 pad0[0x10];
@@ -1352,14 +1352,14 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
   if (buffer != NULL && g_unk00acad34 != NULL) {
     i32 index = -1;
     if (model == g_unk00acad34->id_weirdo1) {
-      if (Unk_0060ff90(0, 0)->use_saved_name)
+      if (((struct Unk_0060ff90 *)Unk_0060ff90(0, 0))->use_saved_name)
         index = 0;
     } else if (model == g_unk00acad34->id_weirdo2) {
-      if (Unk_0060ff90(1, 0)->use_saved_name)
+      if (((struct Unk_0060ff90 *)Unk_0060ff90(1, 0))->use_saved_name)
         index = 1;
     }
     if (index != -1) {
-      NuStrCpy(buffer, Unk_0060ff90(index, 0)->name);
+      NuStrCpy(buffer, ((struct Unk_0060ff90 *)Unk_0060ff90(index, 0))->name);
       i32 i = 11;
       while (i >= 0 && buffer[i] == ' ') {
         buffer[i] = '\0';

@@ -476,7 +476,7 @@ extern i32 g_unk00ad15ac;
 extern f32 g_unk00966b4c;
 
 struct Unk0047c3c0Obj;
-void NextStatusStage(Unk0047c3c0Obj *obj);
+void NextStatusStage(StatusPacket64 *obj);
 char *SetDrawGoldBrick(struct STATUSPACKET_s *packet, i32 unused);
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
 void PlaySfx(char *name, nuvec_s *pos);
@@ -613,7 +613,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     g_unk009c61fc += (u16)(dt * 65536.0 * 4.0);
     if (stage->time >= stage->duration) {
       if (KIND(raw) == 2) {
-        NextStatusStage((Unk0047c3c0Obj *)pkt);
+        NextStatusStage((StatusPacket64 *)pkt);
         return;
       }
       stage->time = 0.0f;
@@ -649,7 +649,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     } else if (stage->duration == 3.0f) {
       g_unk009c61fc = 0;
     } else if (stage->duration == 4.0f) {
-      NextStatusStage((Unk0047c3c0Obj *)pkt);
+      NextStatusStage((StatusPacket64 *)pkt);
     }
     if (stage->time >= stage->duration) {
       if (stage->duration == 1.0f) {
@@ -1141,7 +1141,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     g_unk009c61fc = 0;
     stage->time += dt;
     if (stage->duration <= stage->time) {
-      NextStatusStage((Unk0047c3c0Obj *)pkt);
+      NextStatusStage((StatusPacket64 *)pkt);
     }
     break;
   case 5: {
@@ -1160,7 +1160,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
         GameAudio_PlaySfx(0x83, 0, 0, 0);
       } else if (!FindGameMsgs(1, 0, 0, -1, 0, 0)) {
         PlaySfx("Shop_BuyCheat", 0);
-        NextStatusStage((Unk0047c3c0Obj *)pkt);
+        NextStatusStage((StatusPacket64 *)pkt);
       }
     } else {
       u32 frame = PickupFlickerFrame;
@@ -1355,7 +1355,7 @@ void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
     f32 previous = stage->time;
     stage->time = stage->time + elapsed;
     if (stage->time >= stage->duration) {
-      NextStatusStage((Unk0047c3c0Obj *)packet);
+      NextStatusStage((StatusPacket64 *)packet);
     } else if (previous < 0.5f && stage->time >= 0.5f) {
       GameAudio_PlaySfx(0x3e, 0, 0, 0);
       NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
@@ -1504,7 +1504,7 @@ void FUN_0047bae0(Unk47e300State *stage, void *packet, f32 elapsed) {
   case 7:
     g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
     if (stage->time >= stage->duration) {
-      NextStatusStage((Unk0047c3c0Obj *)packet);
+      NextStatusStage((StatusPacket64 *)packet);
     }
     break;
   }
@@ -1677,7 +1677,7 @@ void FUN_0047c3c0(i32 unused, Unk0047c3c0Obj *obj) {
   IncreaseScore(obj->total, obj->f90 + obj->f94, 0);
   obj->f90 = 0;
   obj->f94 = 0;
-  NextStatusStage(obj);
+  NextStatusStage((StatusPacket64 *)obj);
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad1270
@@ -2365,7 +2365,7 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
     f32 t = elapsed + ctx->time;
     ctx->time = t;
     if (ctx->time > ctx->duration) {
-      NextStatusStage((Unk0047c3c0Obj *)packet);
+      NextStatusStage((StatusPacket64 *)packet);
     }
   }
 }

@@ -750,7 +750,7 @@ void Unk_AdjustVec_005e3770(char *obj, nuvec_s *vec) {
   NuVecSub(vec, vec, (nuvec_s *)(obj + 0x5c));
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x005e37b0
 static i32 Climb_RayCheck_005e37b0(char *obj, i32 type) {

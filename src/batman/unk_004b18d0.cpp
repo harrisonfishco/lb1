@@ -1292,8 +1292,10 @@ extern const f32 g_unk_00851108;
 extern const f32 g_unk_00851120;
 i32 FUN_004e5ae0(struct ShopArg *a);
 void ReCalculateCompletionPoints(void);
-void *
-InteractiveDisplayManager_IsDisplayOfClassInteractiveMode(const char *name);
+struct InteractiveDisplay;
+struct InteractiveDisplayManager {
+  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
+};
 void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
 void Hint_Reset(void);
@@ -1770,7 +1772,7 @@ void FUN_004b49e0(void) {
   LevTime[0] = 0.6f;
   (*(u8 *)LevLock) = 1;
   if (FUN_004e5ae0((struct ShopArg *)WORLD) != 0 ||
-      InteractiveDisplayManager_IsDisplayOfClassInteractiveMode(
+      InteractiveDisplayManager::IsDisplayOfClassInteractiveMode(
           "ShopComputer") != 0) {
     DrawCoinTotalTime = 2.0f;
   }

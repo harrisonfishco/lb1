@@ -21,8 +21,8 @@ extern "C" void NuHeapFree(void *heap, void *ptr);
 struct Unk595130Varip {
   char *ptr;
 };
-extern "C++" void *NuHeapCreate(Unk595130Varip *buffer, void *buffer_end,
-                                u32 size);
+union variptr_u;
+extern "C" void *NuHeapCreate(variptr_u *buffer, void *buffer_end, u32 size);
 
 class NuFmvBuffer {
 public:
@@ -53,7 +53,7 @@ bool NuFmvBuffer::Init(Unk595130Varip *buf, char *end, i32 unused) {
   v.ptr = start;
   size = sz;
   char *e = v.ptr + sz;
-  heap = NuHeapCreate(&v, e, sz);
+  heap = NuHeapCreate((variptr_u *)&v, e, sz);
   return true;
 }
 

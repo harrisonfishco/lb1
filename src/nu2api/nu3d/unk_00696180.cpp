@@ -318,7 +318,8 @@ struct ShaderUniformRecord {
 // GLOBAL: LEGOBATMAN 0x0099af10
 extern ShaderUniformRecord ShaderUniformRecords[118];
 
-struct NUNATIVETEX {
+typedef struct nunativetex_s NUNATIVETEX;
+struct nunativetex_s {
   u8 pad0[0x7c];
   void *resource; // 0x7c
 };

@@ -585,7 +585,7 @@ void NuDisplayListFaceOnTransform(void *arg) {
 
 struct nuvec_s;
 struct nuvec4_s;
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVec4Add(nuvec4_s *out, nuvec4_s *a, nuvec4_s *b);
 extern i32 dat_00b10a48[12];
 // GLOBAL: LEGOBATMAN 0x00b10a18
@@ -1809,10 +1809,10 @@ void NuVpSetRegions(f32 source_x, f32 source_y, f32 source_right,
       ((height - source_bottom) - source_y) * -2.0f / height;
 }
 
-struct DEBRIS_PARTICLE_CHUNK {
+struct debris_particle_chunk_s {
   u8 command;
   u8 pad[3];
-  DEBRIS_PARTICLE_CHUNK *next;
+  debris_particle_chunk_s *next;
 };
 struct DEBRISPARTICLE {
   struct {
@@ -2012,7 +2012,7 @@ extern NUMTX numtx_identity;
 void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *v);
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 #include "../numath/nuvec_api.h"
 void NuRndrStateSetSpecularLightEx(const NUVEC *direction, const NUMTX *m,
@@ -2252,10 +2252,10 @@ void NuDisplayListDrawDebris(void *arg) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006ee5c0
-DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSet(void *memory, i32 *size) {
+debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size) {
   u8 *cursor = (u8 *)memory;
   u8 *start = cursor;
-  DEBRIS_PARTICLE_CHUNK *chunk = (DEBRIS_PARTICLE_CHUNK *)cursor;
+  debris_particle_chunk_s *chunk = (debris_particle_chunk_s *)cursor;
   DEBRISPARTICLE *particle;
   i32 i;
   chunk->command = 0x52;
@@ -2281,11 +2281,11 @@ DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSet(void *memory, i32 *size) {
   *(u32 *)cursor = 0;
   cursor += sizeof(u32);
   *size = cursor - start;
-  return (DEBRIS_PARTICLE_CHUNK *)start;
+  return (debris_particle_chunk_s *)start;
 }
 
 // FUNCTION: LEGOBATMAN 0x006ee670
-DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSetGlass(void *memory, i32 *size) {
+debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory, i32 *size) {
   return CreateDmaParticleSet(memory, size);
 }
 
@@ -2302,8 +2302,8 @@ debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size) {
 
 // FUNCTION: LEGOBATMAN 0x006ee6a0
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-void LinkDmaParticalSets(DEBRIS_PARTICLE_CHUNK **chunks, i32 count) {
-  DEBRIS_PARTICLE_CHUNK *chunk = chunks[count - 1];
+void LinkDmaParticalSets(debris_particle_chunk_s **chunks, i32 count) {
+  debris_particle_chunk_s *chunk = chunks[count - 1];
   i32 i;
   chunk->command = 0x52;
   chunk->next = NULL;
@@ -2432,7 +2432,8 @@ struct DEBRIS_COLOUR_KEY {
   f32 time;
   u8 red, green, blue, pad;
 };
-struct DEBRIS_INFO {
+typedef struct debris_info_s DEBRIS_INFO;
+struct debris_info_s {
   u8 fields_000[0xa0];
   f32 gravity;                       // 0x0a0
   u8 fields_0a4[0xb0 - 0xa4];        // 0x0a4

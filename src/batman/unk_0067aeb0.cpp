@@ -194,7 +194,7 @@ struct PC_SAVE_HEADER {
 };
 
 extern "C++" i32 PcGetValue009d5900(void);
-extern "C++" void *PcGetValue009d58fc(void);
+extern "C++" i32 PcGetValue009d58fc(void);
 
 // FUNCTION: LEGOBATMAN 0x0067b270
 i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
@@ -226,8 +226,8 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   sprintf(date_time, "Save Slot %d", slot);
   MultiByteToWideChar(0, 0, date_time, 1024, header.slot_caption, 1024);
   fwrite(&header, sizeof(header), 1, file);
-  if (PcGetValue009d58fc() != NULL) {
-    fwrite(PcGetValue009d58fc(), PcGetValue009d5900(), 1, file);
+  if (PcGetValue009d58fc() != 0) {
+    fwrite((void *)PcGetValue009d58fc(), PcGetValue009d5900(), 1, file);
   }
   fwrite(buffer, size, 1, file);
   fwrite(&hash, 4, 1, file);

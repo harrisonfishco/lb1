@@ -91,8 +91,6 @@ public:
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
 
-void Unk0067aaa0(WORLDINFO_s *world);
-
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene();
 void FUN_006ef3d0(i32 cs); // Mac: NuPrimSetCoordinateSystem at this spot
@@ -117,6 +115,7 @@ public:
 class HiresTextureManager {
 public:
   static void InitializePerm(variptr_u *buf, variptr_u *end);
+  static void DumpLevel(WORLDINFO_s *world);
 
   // GLOBAL: LEGOBATMAN 0x00ad2d78
   static HiresTextureManager m_oSingleton;
@@ -151,7 +150,7 @@ void InteractiveDisplayManager::ActivateLevel(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x00600180
 void InteractiveDisplayManager::DumpLevel(WORLDINFO_s *world) {
-  Unk0067aaa0(world);
+  HiresTextureManager::DumpLevel(world);
   for (i32 i = 0; i < m_oSingleton.count; i++)
     m_oSingleton.displays[i]->DumpLevel(world);
 }

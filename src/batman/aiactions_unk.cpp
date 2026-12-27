@@ -22,6 +22,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct AIPATHCNXOBS_s;
+
 // GLOBAL: LEGOBATMAN 0x00ad6918
 extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
@@ -2754,8 +2756,8 @@ struct AIPATHCNXHELPER_s {
 };
 
 struct AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
-void *AIPAthFindPathCnx(AISYS_s *sys, struct AIPATH_s *path, char *from,
-                        char *to, i32 *dir);
+AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *sys, struct AIPATH_s *path,
+                                  char *from, char *to, i32 *dir);
 struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(struct Unk5e2220Table *t,
                                                        i32 id, u8 b, i32 c,
                                                        u8 d);
@@ -9779,7 +9781,6 @@ i32 Batman_Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 extern "C++" void InitSurfaceInfo(GameObject_s *obj);
-extern "C++" i32 SetObjOnSurface(struct Unk5f8e80View *o, i32 mode);
 void SetWeaponOut(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x004741c0
@@ -9813,7 +9814,7 @@ i32 Action_ZipDown(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
       if (max_height > min_height)
         height = NuRandFloat() * (max_height - min_height) + min_height;
       InitSurfaceInfo(obj);
-      SetObjOnSurface((struct Unk5f8e80View *)obj, 0);
+      SetObjOnSurface((GameObject_s *)obj, 0);
       obj->position.y += height;
       obj->v80 = obj->position;
       obj->v98 = obj->v80;
@@ -10179,7 +10180,7 @@ i32 Action_MoveNode(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 struct nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 int NuSplineFindAllBeg(nugscn_s *scene, char *name,
@@ -11303,8 +11304,8 @@ extern u32 LEGO_AIPATHCNX_JUMP_NOW;
 // GLOBAL: LEGOBATMAN 0x00ab0830
 extern u32 LEGO_AIPATHCNX_DONT_JUMP_NOW;
 
-u32 *AIPAthFindPathCnx(AISYS_s *sys, SetPathAIPath_s *path, char *from,
-                       char *to, i32 *direction);
+AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *sys, AIPATH_s *path, char *from,
+                                  char *to, i32 *direction);
 
 // FUNCTION: LEGOBATMAN 0x004657c0
 i32 Action_SetPathCnxFlag(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -11349,8 +11350,8 @@ i32 Action_SetPathCnxFlag(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       set = 0;
   }
   if (from != 0 && to != 0) {
-    u32 *cnx =
-        AIPAthFindPathCnx(sys, ai->path_sys->active_path, from, to, &direction);
+    u32 *cnx = (u32 *)AIPAthFindPathCnx(
+        sys, (AIPATH_s *)ai->path_sys->active_path, from, to, &direction);
     if (cnx != 0) {
       if (set != 0) {
         cnx[direction] |= add;
@@ -11918,12 +11919,11 @@ struct AITRIGGERSETSYS_s {
   i8 assigned_trigger[64]; // 0x4ac0
 };
 
-struct SPINNER;
+typedef struct SPINNER_s SPINNER;
 f32 GizSpinner_GetNearestTargetPoint(SPINNER *spinner, nuvec_s *origin,
                                      nuvec_s *position, nuvec_s *direction,
                                      i32 check_direction);
-i32 GizTechno_CanUseTechno(struct TechnoViewWorld *world,
-                           struct TechnoViewTech *techno);
+i32 GizTechno_CanUseTechno(GameObject_s *world, TECHNO_s *techno);
 void UnkAIReset(struct UnkAIResetView *o);
 // GLOBAL: LEGOBATMAN 0x0095fe74
 extern i32 spinner_gizmotype_id;
@@ -12094,8 +12094,7 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         object->p112c->buttons8 |= g_unk0095f728;
       }
     } else if (gizmo->type_id == techno_gizmotype_id) {
-      GizTechno_CanUseTechno((TechnoViewWorld *)object,
-                             (TechnoViewTech *)gizmo->object);
+      GizTechno_CanUseTechno(object, (TECHNO_s *)gizmo->object);
       if (*(void **)((u8 *)object->p50->p0c + 0x174) != NULL) {
         TECHNO_s *techno = (TECHNO_s *)set->triggers[trigger_index]->object;
         dist =

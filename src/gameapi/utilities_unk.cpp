@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct NuTexAnmProg;
+
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -69,7 +71,7 @@ i32 qrand(void) {
 // FUNCTION: LEGOBATMAN 0x005ae180
 i32 getqseed(void) { return qseed; }
 
-typedef struct nurand_s NURAND;
+struct NURAND;
 
 struct NURAND_s;
 // GLOBAL: LEGOBATMAN 0x0095fd58
@@ -495,12 +497,9 @@ void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
   NuVecNorm((NUVEC *)&result->m20, (NUVEC *)&result->m20);
 }
 
-extern "C" {
 void NuMtxToQuat(numtx_s *m, nuquat_s *q);
 void NuQuatSlerp(nuquat_s *out, nuquat_s *from, nuquat_s *to, f32 t);
 void NuQuatToMtx(nuquat_s *quat, numtx_s *out);
-}
-
 // FUNCTION: LEGOBATMAN 0x005aef70
 void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
                                    f32 fraction) {
@@ -1611,8 +1610,8 @@ i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 // Name after saga (0x7121a0).
-void NuTexAnimProgReadScript(char *path, variptr_u *buffer, variptr_u end,
-                             i32 fps);
+NuTexAnmProg *NuTexAnimProgReadScript(char *path, variptr_u *buffer,
+                                      variptr_u end, i32 fps);
 
 // GLOBAL: LEGOBATMAN 0x00a958a4
 variptr_u permbuffer_ptr;

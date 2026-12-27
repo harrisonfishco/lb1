@@ -12,6 +12,8 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "gameapi_types.h"
 
+struct nuhspecial_s;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005a3aa0
 static f32 NuSinApprox(i32 angle);
@@ -554,7 +556,7 @@ void HideAllSpecials(Unk005a46b0Obj *obj) {
 
 extern f32 DAT_00a97cb8;
 void FUN_00409140(void);
-void *NuSpecialGetDrawMtx(void *sp);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x005a4700
@@ -567,7 +569,8 @@ void FUN_005a4700(char *obj) {
     if (*(i32 *)(obj + 0x53b8) > 0) {
       i32 off = 0;
       do {
-        void *m = NuSpecialGetDrawMtx(*(char **)(obj + 0x53bc) + off);
+        void *m = NuSpecialGetDrawMtx(
+            (nuhspecial_s *)(*(char **)(obj + 0x53bc) + off));
         NuSpecialDrawAt((nuhspecial_s *)(*(char **)(obj + 0x53bc) + off),
                         (numtx_s *)m);
         i++;

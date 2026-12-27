@@ -97,7 +97,7 @@ struct D3dxBuffer : public D3dxUnknown {
 };
 struct ID3DXConstantTable : public D3dxUnknown {};
 
-struct NUSHADEROBJECT;
+typedef struct nushaderobject_s NUSHADEROBJECT;
 struct IDirect3DVertexShader9;
 struct IDirect3DPixelShader9;
 struct PCShaderObjectView {

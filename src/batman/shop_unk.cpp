@@ -276,7 +276,7 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 
 i32 NuAtan2D(f32 dx, f32 dy);
-void *NuSplineFind(void *scene, char *name);
+nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
 struct ShopCheatData {
   char pad0[4];
@@ -359,7 +359,7 @@ void __fastcall Shop_Init(char *s) {
   }
   {
     void *scene = (void *)WORLD->scn140;
-    char *spl = (char *)NuSplineFind(scene, "extras_spline");
+    char *spl = (char *)NuSplineFind((nugscn_s *)scene, "extras_spline");
     *(char **)(s + 0x60c) = spl;
     if (spl != 0) {
       if (*(i16 *)spl != 7) {
@@ -419,7 +419,7 @@ static void FUN_004e62b0(char *s) {
   }
   {
     void *scene = (void *)WORLD->scn140;
-    char *spl = (char *)NuSplineFind(scene, "extras_spline");
+    char *spl = (char *)NuSplineFind((nugscn_s *)scene, "extras_spline");
     *(char **)(s + 0x9a0) = spl;
     if (spl != 0) {
       if (*(i16 *)spl != 7) {
@@ -517,7 +517,8 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
-extern "C" i32 CollectIDUnlocked(i32 id);
+struct COLLECTID;
+COLLECTID *CollectIDUnlocked(i32 id);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
@@ -967,8 +968,10 @@ void FUN_004e70a0(char *world) {
   FUN_004e5d80((ShopObj *)s);
   FUN_004e5e00(*(nugscn_s **)(world + 0x140), "characters", 7,
                (nugspline_s **)&s->characters, &s->character_angle);
-  s->character_cam = NuSplineFind(*(void **)(world + 0x140), "char_cam");
-  s->character_spline = NuSplineFind(*(void **)(world + 0x140), "characters");
+  s->character_cam =
+      NuSplineFind((nugscn_s *)(*(void **)(world + 0x140)), "char_cam");
+  s->character_spline =
+      NuSplineFind((nugscn_s *)(*(void **)(world + 0x140)), "characters");
   Shop_Init(*(char **)(world + 0x53b0));
   s->character_codes = code_count;
   for (i = 0; i < s->cheat_count; i++) {
@@ -1023,8 +1026,8 @@ void FUN_004e70a0(char *world) {
     }
     s->hints[i].special = s->letters[i];
   }
-  s->cam =
-      (Unk4e5b70Spline *)NuSplineFind(*(void **)(world + 0x140), "shop_cam");
+  s->cam = (Unk4e5b70Spline *)NuSplineFind(
+      (nugscn_s *)(*(void **)(world + 0x140)), "shop_cam");
   if (s->cam != 0) {
     s->cam_from = &s->cam->pts[0];
     s->cam_to = &s->cam->pts[1];
@@ -1070,8 +1073,10 @@ void FUN_004e70a0(char *world) {
     s->cutscenes[i].special = s->categories[4].special;
     s->cutscenes[i].unlocked = 0;
   }
-  s->cutscene_cam = NuSplineFind(*(void **)(world + 0x140), "cut_cam");
-  s->cutscene_spline = NuSplineFind(*(void **)(world + 0x140), "cut_cam");
+  s->cutscene_cam =
+      NuSplineFind((nugscn_s *)(*(void **)(world + 0x140)), "cut_cam");
+  s->cutscene_spline =
+      NuSplineFind((nugscn_s *)(*(void **)(world + 0x140)), "cut_cam");
   if (g_unk00acb6c0 == 0 && g_unk00943cd4 > 0) {
     for (i = 0; i < 7; i++) {
       s->cutscene_ring[i] = (i + g_unk00943cd4 - 3) % g_unk00943cd4;
@@ -1532,7 +1537,7 @@ static i32 g_unk009ccd30 = 0, g_unk009ccd34 = 0, g_unk009ccd38 = 0;
 f32 g_unk009ccbe4;
 extern char g_str00859e14[];
 
-extern "C" i32 CollectIDUnlocked(i32 id);
+COLLECTID *CollectIDUnlocked(i32 id);
 
 struct Unk004e8d90Item {
   char pad0[0x60];
@@ -2743,7 +2748,7 @@ void FUN_004ecf00(i32 i) {
     *(char *)(*(char **)(p + 0xc80) + i * 0x74 + 0x63) = 1;
 }
 
-extern i32 CollectIDUnlocked(i32 id);
+COLLECTID *CollectIDUnlocked(i32 id);
 extern i32 Collection_Got(i32 id);
 
 static __forceinline i32 Unk004ed1e0Help(i32 index) {
@@ -2778,7 +2783,9 @@ extern i32 g_unk00aca690;
 extern f32 g_unk00aca684;
 extern f32 g_unk00aca688;
 extern f32 g_unk008510a4;
-extern i32 FUN_0040268a(void);
+struct ShopComputer {
+  static i32 IsAnyMenuChanging();
+};
 
 // The auto-repeat delay; its constructor gives the guarded static init.
 struct ShopRepeatDelay {
@@ -2817,7 +2824,7 @@ static void ShopStickEdges_Get(ShopStickEdges *out) {
   out->menu_b = g_unk00aca690 != 0;
   f32 x = g_unk00aca684;
   f32 y = g_unk00aca688;
-  if (timer >= delay.time && FUN_0040268a() == 0) {
+  if (timer >= delay.time && ShopComputer::IsAnyMenuChanging() == 0) {
     if (x < 0.0f) {
       out->pressed[0] = 1;
       out->held[0] = 1;

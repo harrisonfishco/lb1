@@ -4,6 +4,8 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+struct AIPACKET_s;
+
 // FUNCTION: LEGOBATMAN 0x004117f0
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00411810
@@ -31,8 +33,8 @@ struct AISYS_s;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 i32 Ledge_AttachTo(struct Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle);
-void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
-                              i32 checks, i32 ground);
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *object,
+                              AIPACKET_s *packet, i32 checks, i32 ground);
 struct nuhspecial_s;
 struct TeleportNodeView;
 struct UnkAIResetView;
@@ -110,8 +112,8 @@ extern nuvec_s v000;
     hit = Ledge_AttachPoint(o, WORLD, (f32 *)loc, 0, 0, &out, 0, 0, 0);        \
     if (hit != 0)                                                              \
       Ledge_AttachTo((struct Unk5e1230Obj *)o, hit, (nuvec_s *)loc, out);      \
-    AISysGetCharacterPathPos(UAT(WORLD, 0x2bf8, AISYS_s *), o, o + 0x290,      \
-                             0xff, 1);                                         \
+    AISysGetCharacterPathPos(UAT(WORLD, 0x2bf8, AISYS_s *), (GameObject_s *)o, \
+                             (AIPACKET_s *)(o + 0x290), 0xff, 1);              \
     return 1;                                                                  \
   }
 
@@ -613,7 +615,8 @@ i32 FUN_00412da0(AISYS_s *system, Packet00411d90 *packet,
   u32 flags = UAT(owner, 0x48c, u32);
   UAT(owner, 0x15cb, u8) = 1;
   UAT(owner, 0x48c, u32) = flags & ~0x10;
-  AISysGetCharacterPathPos(system, owner, owner + 0x290, 0xff, 1);
+  AISysGetCharacterPathPos(system, (GameObject_s *)owner,
+                           (AIPACKET_s *)(owner + 0x290), 0xff, 1);
   UAT(owner, 0x48c, u32) = flags;
   UnkAIReset((UnkAIResetView *)owner);
   return 0;

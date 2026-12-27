@@ -181,12 +181,12 @@ void ClearSpecialSlots(void) {
 }
 
 extern char g_unk0094409c[];
-extern "C" void *NuGScnRead(u32 *p, i32 a, char *name);
+extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 
 // FUNCTION: LEGOBATMAN 0x004f4680
 i32 FUN_004f4680(u32 *p, i32 a) {
   *p = (*p + 3) & ~3;
-  void *s = NuGScnRead(p, a, g_unk0094409c);
+  void *s = NuGScnRead((variptr_u *)p, *(variptr_u *)&a, g_unk0094409c);
   g_unk009ccedc = s;
   return s != 0;
 }
@@ -733,8 +733,8 @@ static void LoadPermData(u32 *p, i32 end) {
       }
       g_unk009cd0b8 = 3;
       *p = (*p + 3) & ~3;
-      void *scn =
-          NuGScnRead(p, end, "levels\\ttbatident\\ttbatident\\ttbatident.gsc");
+      void *scn = NuGScnRead((variptr_u *)p, *(variptr_u *)&end,
+                             "levels\\ttbatident\\ttbatident\\ttbatident.gsc");
       g_unk009ccef8 = scn;
       NuGCutSceneFixUp(BatIdent.cutscene, scn, 0, -1);
       BatIdent.instance = ((void *(*)(void *, int, int, const char *, u32 *,
@@ -1013,16 +1013,17 @@ void Unk_004f5e40(void) {
     NuStrCat(path, name);
     NuStrFixExt(path, path, "gsc", 0x80);
     cur = (cur + 3) & ~3u;
-    g_unk009cd0c0 = NuGScnRead(&cur, end, path);
+    g_unk009cd0c0 = NuGScnRead((variptr_u *)&cur, *(variptr_u *)&end, path);
     NuStrCpy(path, "stuff\\legal\\");
     NuStrCat(path, "PC");
     NuStrCat(path, "\\");
     NuStrCat(path, g_unk00944058);
     NuStrCat(path, ".gsc");
     cur = (cur + 3) & ~3u;
-    g_unk009cd0c8 = NuGScnRead(&cur, end, path);
+    g_unk009cd0c8 = NuGScnRead((variptr_u *)&cur, *(variptr_u *)&end, path);
     cur = (cur + 3) & ~3u;
-    g_unk009ccedc = NuGScnRead(&cur, end, g_unk0094409c);
+    g_unk009ccedc =
+        NuGScnRead((variptr_u *)&cur, *(variptr_u *)&end, g_unk0094409c);
     if (g_unk009ccedc != 0) {
       FindSpecialSlots();
     } else {
@@ -1046,7 +1047,6 @@ static int FindSpecialMtx_004f6180(SpecialSlot *out, SpecialMtx *mtx) {
 }
 
 struct nugscn_s;
-nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 extern variptr_u permbuffer_ptr;
 extern variptr_u permbuffer_end;
 
@@ -2147,14 +2147,14 @@ struct TEXTENTRY;
 struct LEVELOBJECT;
 struct LEVELSPLINE;
 struct CHARACTERDATA;
-struct CHARFIXUP;
+typedef struct CHARFIXUP_s CHARFIXUP;
 struct CHEATENTRY_s;
 struct AREAX;
 struct EpisodeRec;
 struct ACTIONINFO_s;
 struct EXTRAACTIONDATA_s;
 struct APICHARDATA;
-struct GIZAIMESSAGESYS;
+typedef struct gizaimessagesys_s GIZAIMESSAGESYS;
 
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
 void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *buf_end);

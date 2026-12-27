@@ -10,6 +10,8 @@
 #include "cutscene_types.h"
 #include <string.h>
 
+struct Unk006c9a80Obj;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006c8ed0
 static void NuMtxCopyInline(f32 *dst, f32 *src);
@@ -1565,7 +1567,7 @@ typedef struct CutDebrisType { // only the fields used here
   u8 unknown_00[0x16];         // 0x00
   i16 frequency;               // 0x16
 } CutDebrisType;
-struct debris_info_s;
+typedef struct debris_info_s DEBRIS_INFO;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern debris_info_s **debtab;
 // GLOBAL: LEGOBATMAN 0x0095dec0
@@ -4703,12 +4705,12 @@ void instNuGCutScenePlay(INSTNUGCUTSCENE *instance, i32 forward);
 extern volatile INSTNUGCUTSCENE *g_cutSceneLoadingInstance;
 // GLOBAL: LEGOBATMAN 0x00ad75cc
 i32 g_unk00ad75cc;
-i32 instNuGCutSceneSwapBuffers(void *instance, i32 force);
+i32 instNuGCutSceneSwapBuffers(Unk006c9a80Obj *instance, i32 force);
 char *NuStrStr(char *haystack, const char *needle);
 // Stand-in for 0x006c8d50 (lives elsewhere, a bare ret): lets
 // instNuGCutSceneServiceLoad keep values in caller-saved registers across it.
 static void Unk_006c8d50(...) {}
-void copyAnims(void *target, void *source);
+void copyAnims(CUT_SCENE_LOAD *target, CUT_SCENE_LOAD *source);
 void CutSceneSwapStreamAsset(struct SwInstance *instance);
 
 // Queues the other stream buffer for loading; inlined in the original.
@@ -4777,7 +4779,7 @@ void instNuGCutSceneServiceLoad(void) {
       g_cutSceneLoadingInstance->flags_88 | 0x8000000;
   if (g_cutSceneLoadingInstance->stream_index == 0 &&
       (g_cutSceneLoadingInstance->scene->flags & 8) != 0) {
-    instNuGCutSceneSwapBuffers((void *)g_cutSceneLoadingInstance, 1);
+    instNuGCutSceneSwapBuffers((Unk006c9a80Obj *)g_cutSceneLoadingInstance, 1);
     stream =
         (CUT_SCENE_LOAD *)g_cutSceneLoadingInstance->scene->stream_buffer_1;
     if (g_unk0099f174 < 2) {
@@ -4810,7 +4812,8 @@ static void Unk_006cf6b0(INSTNUGCUTSCENE *instance, f32 elapsed) {
     instNuGCutSceneSwapBuffers(instance, 0);
     if (g_unk0099f174 < 2) {
       copyAnims(instance->scene,
-                instance->stream_buffers[instance->active_stream_buffer & 1]);
+                (CUT_SCENE_LOAD *)instance
+                    ->stream_buffers[instance->active_stream_buffer & 1]);
     } else {
       CutSceneSwapStreamAsset((struct SwInstance *)instance);
     }

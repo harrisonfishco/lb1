@@ -50,10 +50,8 @@ static void Unk00536250(...) {}
 // FUNCTION: LEGOBATMAN 0x00536260
 extern "C" void PCMusicTrackNotFound(...) {}
 
-extern "C" {
-void NuSound3PauseStereoStream(i32 index);
-void NuSound3ResumeStereoStream(i32 index);
-}
+int NuSound3PauseStereoStream(int which);
+int NuSound3ResumeStereoStream(int which);
 
 // GLOBAL: LEGOBATMAN 0x009e7c14
 static NuMusic *the_music_player = 0;

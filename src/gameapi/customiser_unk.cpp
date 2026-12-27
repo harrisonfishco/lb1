@@ -1186,7 +1186,7 @@ extern i32 g_unk00963594;
 void *g_unk00acaf80;
 #define MTL006111A0 ((Mtl006111a0 *)g_unk00acaf80)
 void Unk_0060f8d0(char *path);
-void *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
+extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused);
 numtl_s *NuMtlCreate(i32 count);
@@ -1473,7 +1473,7 @@ Unk006117b0Piece *FUN_006117b0(char *name, i32 *category, i32 *index) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00611850
-static void FUN_00611850(i32 a, i32 b) {
+void FUN_00611850(i32 a, i32 b) {
   for (i32 i = 0; i < 2; i++) {
     if (a == -1 || i == a) {
       if ((*(CustomiserChars **)&g_unk00acad34) != NULL) {
@@ -2121,7 +2121,6 @@ struct Res006125f0 {
   i32 material_index;
   Model006125f0 *model;
 };
-extern "C" void *NuGScnRead(u32 *buf, u32 buf_end, char *path);
 
 // from saga-pc legoapi/customiser.cpp (Customiser_LoadAccessories)
 // FUNCTION: LEGOBATMAN 0x006125f0
@@ -2185,7 +2184,8 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
                 ->uses_special != 0) {
           NuStrCat(path, ".gsc");
           res->scene = mode == 3 ? (void *)Customiser_Lookup_00610ce0(id, cat)
-                                 : NuGScnRead((u32 *)buf, buf_end, path);
+                                 : NuGScnRead((variptr_u *)buf,
+                                              *(variptr_u *)&buf_end, path);
           if (res->scene != NULL) {
             NuSpecialFind((nugscn_s *)res->scene, (nuhspecial_s *)&res->special,
                           piece_name, 1);

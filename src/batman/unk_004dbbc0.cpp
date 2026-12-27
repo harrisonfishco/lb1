@@ -1052,7 +1052,7 @@ struct ArcadeMode_004de8f0 {
 struct GameObject_s;
 struct IconDrawName;
 struct MISSIONDATA;
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 struct WORLDINFO_s;
 i32 Arcade_GetMode(u32 *flags);
 u32 Cheat_MultiplyScore(u32 score);
@@ -1487,8 +1487,9 @@ f32 BOSSHEARTSIZE = 0.2f;
 f32 g_unk009606c0 = 0.6125f;
 f32 g_unk009606c4 = 0.16f;
 extern u32 g_unk009606f8;
-void FUN_0061f8f0(i32 id, i32 zero, f32 x, f32 y, f32 z, f32 scale, i32 a,
-                  f32 alpha0, f32 alpha1, i32 one, void *special);
+void FUN_0061f8f0(i32 id, IconDrawName *zero, f32 x, f32 y, f32 z, f32 scale,
+                  i32 a, f32 alpha0, f32 alpha1, i32 one,
+                  nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x004dfc30
 static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,
@@ -1718,7 +1719,8 @@ void FUN_004e0060(i16 *targets, u8 *counts, i32 count, u8 reset,
     meleeTarg_alpha[i] = SeekLinearF(meleeTarg_alpha[i], alpha_target, 0.005f);
     if (special != 0) {
       FUN_0061f8f0(targets[i], 0, x, y, 0.0f, icon_scale, 0x86,
-                   meleeTarg_alpha[i], meleeTarg_alpha[i], 1, special);
+                   meleeTarg_alpha[i], meleeTarg_alpha[i], 1,
+                   (nuhspecial_s *)special);
     } else {
       FUN_0061f8f0(targets[i], 0, x, y, 0.0f, icon_scale, 0x86,
                    meleeTarg_alpha[i], meleeTarg_alpha[i], 1, 0);
@@ -1764,20 +1766,20 @@ void FUN_004e07b0(i16 *ids, nuvec_s *flags_, f32 *alphas, i32 count,
       if (alphas != 0) {
         if (has_special != 0 && flags[i] != 0) {
           FUN_0061f8f0(ids[i], 0, x, y, 0.0f, icon_scale, 0x86, alphas[i],
-                       alphas[i], 1, special);
+                       alphas[i], 1, (nuhspecial_s *)special);
         } else {
           FUN_0061f8f0(ids[i], 0, x, y, 0.0f, icon_scale, 0x86, alphas[i],
-                       alphas[i], 1, normal);
+                       alphas[i], 1, (nuhspecial_s *)normal);
         }
       } else {
         f32 a = flags[i] != 0 ? 0.25f : 1.0f;
         FUN_0061f8f0(ids[i], 0, x, y, 0.0f, icon_scale, 0x86, a, a, 1, 0);
         if (has_special != 0 && flags[i] != 0) {
           FUN_0061f8f0(ids[i], 0, x, y, 0.0f, icon_scale, 0x86, a, a, 1,
-                       special);
+                       (nuhspecial_s *)special);
         } else {
           FUN_0061f8f0(ids[i], 0, x, y, 0.0f, icon_scale, 0x86, a, a, 1,
-                       normal);
+                       (nuhspecial_s *)normal);
         }
       }
       x += step;

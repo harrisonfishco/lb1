@@ -29,6 +29,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct AIPACKET_s;
+struct GameObject_s;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0041d3c0
 static void NuMtxSetRotationYInline(f32 *m, i32 a);
@@ -286,8 +289,8 @@ void ExtraCharacterFixUpAfterConfig(void) {
     CDataList[id_DRAGBOMBSPACE].move_fn = (void *)Move_DRAGBOMB;
 }
 
-void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *obj, void *ai, i32 a,
-                              i32 b);
+void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *obj, AIPACKET_s *ai,
+                              i32 a, i32 b);
 
 template <class T> static inline T &At(void *base, int off) {
   return *(T *)((char *)base + off);
@@ -408,7 +411,8 @@ void ResetPlayerAI(GameObject_s *obj) {
   obj->b3cd = 0;
   obj->s3b4 = -1;
   obj->b3cc = 0xff;
-  AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj, obj->process290, 0xff, 1);
+  AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj, (AIPACKET_s *)obj->process290,
+                           0xff, 1);
 }
 
 void ScaleGameObject(GameObject_s *object);
@@ -5042,8 +5046,8 @@ void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
 void AISysCharacterSetPath(AIPACKET_s *packet, AIPATH_s *path);
 void AISysCharacterSetPathCnx(AIPACKET_s *packet, nuvec_s *position,
                               AIPATHCNX_s *connection, i32 direction);
-void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
-                              i32 checks, i32 ground);
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *object,
+                              AIPACKET_s *packet, i32 checks, i32 ground);
 
 void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
                       i16 room, nugscn_s *scene);
@@ -5223,7 +5227,7 @@ nuvec_s *Player_StartPos(GameObject_s *object);
 void GetTopBot(GameObject_s *object);
 void GameObjectDimensions(GameObject_s *object);
 void FUN_0063e260(void *position, void *lighting, void *rtl);
-void GameObjectOrigin(char *object);
+void GameObjectOrigin(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00963654
 extern i32 Door_NextSock;
 // GLOBAL: LEGOBATMAN 0x009693f0
@@ -5286,7 +5290,7 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
     OF(u32, object, 0x130c) &= ~0x20000000u;
     OF(u8, object, 0x15c1) = 0;
     OF(u8, object, 0x258) = 0;
-    GameObjectOrigin(object);
+    GameObjectOrigin((GameObject_s *)object);
     ResetRumble((RUMBLE_PACKET_RESOURCE *)(OF(char *, object, 0x112c) + 0x40));
     FUN_0063e260(object + 0x5c, object + 0x530, WORLD->rtl_set);
     ResetMiniAnimPacket((MINIANIMPACKET_s *)(object + 0x9f8), -1);
@@ -5677,7 +5681,8 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   OF(i16, object, 0x3b4) = -1;
   OF(u8, object, 0x3cc) = 0xff;
   OF(u8, object, 0x3cd) = 0;
-  AISysGetCharacterPathPos(WORLD->aiSys2bf8, object, object + 0x290, 0xff,
+  AISysGetCharacterPathPos(WORLD->aiSys2bf8, (GameObject_s *)object,
+                           (AIPACKET_s *)(object + 0x290), 0xff,
                            OF(i8, object, 0x24d));
   ResetAnimPacket((ANIMPACKET_s *)(object + 8), OF(i16, object, 0x162c));
   SetAnimTimeRandom((CHARACTERMODEL_s *)OF(void *, object, 0x50),
@@ -5793,6 +5798,9 @@ extern i32 g_unk00964e54;
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
+i32 FUN_00401c58(void *model, void *anim, void *matrix, void *secondary,
+                 void *tertiary, void *locators, void *object, u32 mask,
+                 i32 extra);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 
@@ -5895,7 +5903,7 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
   ResetCharacterIdle((GameObject_s *)object, 2, OF(i16, object, 0x162c));
   FUN_0063e260(object + 0x5c, object + 0x530, WORLD->rtl_set);
   OF(f32, object, 0x3b0) = OF(f32, object, 0x1dc) + default_mover_extra;
-  GameObjectOrigin(object);
+  GameObjectOrigin((GameObject_s *)object);
   OF(nuvec_s, object, 0x1b4) = OF(nuvec_s, object, 0x5c);
   OF(nuvec_s, object, 0x1608) = OF(nuvec_s, object, 0x5c);
   OF(Unk428c70Bits, object, 0x1414).b14 =
@@ -6609,9 +6617,6 @@ void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, i32 colour, u8 flag,
                      f32 scale, f32 dz);
 void DrawForceGlowSprite(nuvec_s *position, f32 radius, i32 model, f32 alpha,
                          void *object);
-i32 FUN_00401c58(void *model, void *anim, void *matrix, void *secondary,
-                 void *tertiary, void *locators, void *object, u32 mask,
-                 i32 extra);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 

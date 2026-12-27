@@ -205,8 +205,8 @@ void FUN_006e84d0(char flag) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e84e0
-void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b) {
-  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b470((f32 *)a, x, y, z, w, (char)b);
+void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b) {
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b470((f32 *)a, x, y, z, w, b);
 }
 
 void Unk_006e40d0(...);

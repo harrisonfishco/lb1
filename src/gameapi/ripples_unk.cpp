@@ -9,6 +9,8 @@
 #include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
 
+struct MtlView439e00;
+
 struct RIPPLEEFFECT_s {
   u8 start_color[4];       // 0x00
   u8 end_color[4];         // 0x04
@@ -25,7 +27,8 @@ i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void InitRippleMtl(char *name, void **material, VARIPTR *buf, VARIPTR *end);
+void InitRippleMtl(char *name, MtlView439e00 **material, VARIPTR *buf,
+                   void **end);
 
 // GLOBAL: LEGOBATMAN 0x00967130
 extern u8 RippleEffect_ConfigKeywords[];
@@ -110,8 +113,8 @@ void RippleEffects_Configure(WORLDINFO_s *world, char *config) {
         ((u32)(world->ripple_effects + world->ripple_effect_count) + 15) & ~15;
     for (i32 i = 0; i < world->ripple_effect_count; i++)
       InitRippleMtl(world->ripple_effects[i].texture_name,
-                    &world->ripple_effects[i].material, &world->buf104,
-                    &world->bufEnd108);
+                    (MtlView439e00 **)&world->ripple_effects[i].material,
+                    &world->buf104, (void **)&world->bufEnd108);
   } else {
     world->ripple_effects = 0;
   }

@@ -44,6 +44,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #define CRC32_POLY 0x04c11db7
 
+#include "../nucore/numem.h"
 extern "C" {
 
 // GLOBAL: LEGOBATMAN 0x00a28b5c
@@ -348,8 +349,6 @@ i32 SfxBitTab(const u16 *bits, i32 index) {
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00558800
 void SfxBitsSetAll(u16 *bits) { memset(bits, -1, 200); }
-
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 // FUNCTION: LEGOBATMAN 0x00558820
 void SfxBitsCopyFromGlobal(u16 *bits) { NuMemCpy(bits, SfxBits, 200); }

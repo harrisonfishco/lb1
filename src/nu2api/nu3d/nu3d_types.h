@@ -59,7 +59,7 @@ typedef struct BURN_PARAMETERS { // size 0x54
 struct CD3DCoreGrabView {
   u8 pad_0x0[0x1];
   int SaveBackBufferAsBMPInMemory(int width, int height, void **bitmap);
-  void FUN_0052b470(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b);
+  void FUN_0052b470(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
   void FUN_0052b200();
   void FUN_0052b2a0();
   void FUN_0052b2f0(char flag);

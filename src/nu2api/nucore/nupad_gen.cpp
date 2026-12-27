@@ -21,7 +21,7 @@ u8 NuToLower(u8 c);
 // Empty debug hook; the original's callers know it clobbers nothing, so it
 // is defined (not inlined) in this TU.
 // FUNCTION: LEGOBATMAN 0x006d24b0
-static void Unk006d24b0(...) {}
+void Unk006d24b0(...) {}
 
 // Second empty debug hook (get_tok_rdpf's unknown-character report).
 // FUNCTION: LEGOBATMAN 0x006d24c0

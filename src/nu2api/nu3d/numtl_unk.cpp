@@ -2464,8 +2464,9 @@ struct InstSurfEntry44 {
 InstSurfEntry44 *FUN_0070a1e0(void *key);
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
 void NuMtxSetIdentity(numtx_s *m);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
+                           const nuvec_s *right);
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
                                   i32 node, char *curve_mask);
 extern i32 g_unk009a2478;

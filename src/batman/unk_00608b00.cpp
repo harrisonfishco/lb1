@@ -919,8 +919,8 @@ static f32 g_unk00963064 = -0.001f; // ground probe offset
 // GLOBAL: LEGOBATMAN 0x00963068
 static f32 g_unk00963068 = -0.006f; // corner inset
 
-extern "C" {
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+extern "C" {
 void PlatOnOff(i32 index, i32 enabled);
 i32 ShadowInfo(void);
 i32 EShadowInfo(void);

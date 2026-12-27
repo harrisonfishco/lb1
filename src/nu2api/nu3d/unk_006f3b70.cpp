@@ -20,6 +20,11 @@ struct nueffecttex_s {
   u8 pad[0x38];
 };
 
+void NuDisplayListAddCmd87(void *state, i32);
+void NuDisplayListAddCmd87b(void *state, i32);
+void NuDisplayListAddCmd87c(void *state, void *);
+void NuDisplayListAddCmd87d(void *state, void *);
+
 // Stand-in for 0x006e40d0 (lives in nucore/pc/nufile_pc.cpp): the empty error
 // report; its callers know it clobbers nothing.
 static void Unk_006e40d0(...) {}
@@ -45,6 +50,7 @@ static inline nueffecttex_s *NuEffectTexAlloc() {
 
 #include "../numath/nuvec4.h"
 
+#include "../numath/nuinline_unk.h"
 #include "nugscn_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x029dcde8
@@ -727,7 +733,7 @@ i32 _DisplayListDebugPS(Unk006f1520Cmd *cmd, char *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006f15e0
-void NuDisplayListAddCmd87(void *state) {
+void NuDisplayListAddCmd87(void *state, i32) {
   u8 *ptr = (u8 *)state;
   ptr[0] = 0x87;
   *(u32 *)(ptr + 4) = 0;
@@ -735,7 +741,7 @@ void NuDisplayListAddCmd87(void *state) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006f15f0
-void NuDisplayListAddCmd87b(void *state) {
+void NuDisplayListAddCmd87b(void *state, i32) {
   u8 *ptr = (u8 *)state;
   ptr[0] = 0x87;
   *(u32 *)(ptr + 4) = 0;
@@ -785,7 +791,7 @@ struct Unk006f1650List {
 };
 
 // FUNCTION: LEGOBATMAN 0x006f1620
-void NuDisplayListAddCmd87c(void *state) {
+void NuDisplayListAddCmd87c(void *state, void *) {
   u8 *ptr = (u8 *)state;
   ptr[0] = 0x87;
   *(u32 *)(ptr + 4) = 0;
@@ -793,7 +799,7 @@ void NuDisplayListAddCmd87c(void *state) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006f1630
-void NuDisplayListAddCmd87d(void *state) {
+void NuDisplayListAddCmd87d(void *state, void *) {
   u8 *ptr = (u8 *)state;
   ptr[0] = 0x87;
   *(u32 *)(ptr + 4) = 0;
@@ -857,7 +863,7 @@ struct DLVari {
 NUMTX *NuCameraGetScissorMtx(void);
 NUMTX *NuCameraGetViewportMtx(void);
 void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxSetTranslation(DLMtx *m, DLVec *v);
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 // The original's 0x6e4320 (annotated in pc/nutex_pc.cpp, where its address
 // lies): a static of the TU this caller came from, so it takes its arguments
 // in ecx/eax. A second copy here gives the call below that convention.
@@ -912,7 +918,7 @@ void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
   NuMtxSetScale((numtx_s *)&g_unk029de388, (nuvec_s *)&scale);
   translation.x = g_unk009a1a20;
   translation.y = g_unk009a1a24;
-  NuMtxSetTranslation(&g_unk029de348, &translation);
+  NuMtxSetTranslation((numtx_s *)&g_unk029de348, (nuvec_s *)&translation);
   buffer->p = (DLMtx *)(((u32)buffer->p + 3) & ~3u);
   result = buffer->p;
   PCSpecialTransposeMatrix(result, matrix);
@@ -4618,7 +4624,7 @@ struct NUMTL_PS {
   u32 vertex_format;
 };
 void NuShaderMtlDescInit(char *shader);
-struct NUPLANE;
+typedef struct nuplane_s NUPLANE;
 struct NUPORTALSPHERE {
   char pad0[0x10];
 };
@@ -6171,7 +6177,7 @@ void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
                             f32 *zFar);
 void NuMtxGetFrustumD3D(NUMTX *matrix, f32 *left, f32 *right, f32 *bottom,
                         f32 *top, f32 *z_near_out, f32 *z_far_out);
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" float NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 static void SetVec6f7b30(Unk6f7b30Vec &output, f32 x, f32 y, f32 z, f32 w) {
   output.x = x;
@@ -7120,16 +7126,15 @@ static inline Unk006fa5d0Cat Unk006fa5d0PtrCat(u32 *const &) {
   Unk006fa5d0Cat cat;
   return cat;
 }
-u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat,
-               Unk006fa5d0Tag t);
-u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat,
-                Unk006fa5d0Tag t);
+u32 *CopyPairs(u32 *first, u32 *last, u32 *dest);
+u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest);
 
 static inline u32 *Unk006fa5d0UninitMove(u32 *first, u32 *last, u32 *dest,
                                          void *al, Unk006fa5d0Cat cat) {
   Unk006fa5d0Tag t;
   t.c = 0;
-  return CopyPairs(first, last, dest, al, cat, t);
+  return ((u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fa5d0Cat,
+                     Unk006fa5d0Tag)) CopyPairs)(first, last, dest, al, cat, t);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fa5d0
@@ -7141,7 +7146,9 @@ static inline u32 *Unk006fa600UninitMove(u32 *first, u32 *last, u32 *dest,
                                          void *al, Unk006fa5d0Cat cat) {
   Unk006fa5d0Tag t;
   t.c = 0;
-  return CopyPairs2(first, last, dest, al, cat, t);
+  return (
+      (u32 * (*)(u32 *, u32 *, u32 *, void *, Unk006fa5d0Cat, Unk006fa5d0Tag))
+          CopyPairs2)(first, last, dest, al, cat, t);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fa600

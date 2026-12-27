@@ -991,14 +991,18 @@ struct AddPartParams;
 extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00ad05d8
 extern char ZeroRTL[];
-extern "C" {
+struct Unk4269a0Obj;
+struct CHARACTER_MODEL_LAYERS;
+struct ANIMPACKET_s;
+struct numtx_s;
 void SetKillPartMom(nuvec_s *momentum);
-u32 FUN_004269a0(u32 bits, void *obj);
-void EvalModelAnim(void *model, void *packet, void *world, KpMtx *joints,
-                   void *a, void *b, void *c, u32 layer_mask);
-void NuMtxMul(KpMtx *out, KpMtx *a, KpMtx *b);
-PART_s *AddPart(KpPartParams *params);
-}
+u32 FUN_004269a0(u32 bits, Unk4269a0Obj *obj);
+void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+                   numtx_s *world_matrix, numtx_s *joint_matrices,
+                   void ***dwa_output, nuvec_s *locator_positions,
+                   numtx_s *locator_matrices, u32 layer_mask);
+void NuMtxMul(numtx_s *out, numtx_s *a, numtx_s *b);
+PART_s *AddPart(AddPartParams *params);
 u64 Cheats_CheckFlags(u64 flags);
 
 // FUNCTION: LEGOBATMAN 0x005f83e0
@@ -1016,7 +1020,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
   KpGameChar *gc = obj->cd->gc;
   if (!(gc->flags144 & 0x40010000)) {
     u32 mask = gc->layer_mask_dead;
-    layers = FUN_004269a0(mask, obj);
+    layers = FUN_004269a0(mask, (Unk4269a0Obj *)obj);
   } else {
     layers = obj->layers1584;
   }
@@ -1026,7 +1030,9 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
     layers &= ~(1u << excluded);
   }
   (*(void **)&MakeLayerList) = obj->cd->gc->make_layer_list;
-  EvalModelAnim(obj->model, obj->packet, &obj->world, joints, 0, 0, 0, layers);
+  EvalModelAnim((CHARACTER_MODEL_LAYERS *)obj->model,
+                (ANIMPACKET_s *)obj->packet, (numtx_s *)&obj->world,
+                (numtx_s *)joints, 0, 0, 0, layers);
   count = ((i32 (*)(KpModel *, i16 *, u32))obj->cd->gc->make_layer_list)(
       obj->model, render_indices, layers);
   for (k = 0; k < count; k++) {
@@ -1052,7 +1058,8 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
         PART_s *part;
         if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000) &&
             obj->cd->gc->fbc > 0.0f) {
-          NuMtxMul(&matrix, &joints[joint], &obj->world);
+          NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
+                   (numtx_s *)&obj->world);
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 6.0;
@@ -1068,7 +1075,8 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
         } else if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000) &&
                    (obj->cd->gc->flags14c & 0x2000) &&
                    obj->b9db == g_unk00960574) {
-          NuMtxMul(&matrix, &joints[joint], &obj->world);
+          NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
+                   (numtx_s *)&obj->world);
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
@@ -1083,7 +1091,8 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
           params.f18 = 0.4f;
           params.gravity = -5.0f;
         } else if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000)) {
-          NuMtxMul(&matrix, &joints[joint], &obj->world);
+          NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
+                   (numtx_s *)&obj->world);
           SetKillPartMom(&momentum);
           NuVecScale(&momentum, &momentum, 4.0f);
           momentum.y += 2.0;
@@ -1114,7 +1123,8 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
             momentum.x += NuSinApprox(*angle) * amp;
             momentum.z += NuCosApprox(*angle) * amp;
           }
-          NuMtxMul(&matrix, &joints[joint], &obj->world);
+          NuMtxMul((numtx_s *)&matrix, (numtx_s *)&joints[joint],
+                   (numtx_s *)&obj->world);
           params = (*(KpPartParams *)&Default_ADDPART);
           params.matrix = &matrix;
           params.velocity = &momentum;
@@ -1138,7 +1148,7 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
         params.stop = PartStop_Flickerer;
         params.draw = (i32 (*)(PART_s *))PartDraw_Flickerer;
         params.impact = PartImpact_Brick;
-        part = AddPart(&params);
+        part = AddPart((AddPartParams *)&params);
         if (part != 0) {
           part->f100 = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
         }
