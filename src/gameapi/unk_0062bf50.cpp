@@ -818,7 +818,7 @@ extern f32 ForceGlowHoldDuration;
 extern i32 MiniCutCam;
 
 extern ADDGAMEMSG AddGameMsg_Default;
-extern Unk62c8e0Rgb g_unk00960694[];
+Unk62c8e0Rgb g_unk00960694[2] = {{0, 127, 255}, {0, 255}};
 extern f32 g_unk00960c94;
 extern f32 AreaPickupScale;
 struct WORLDINFO_s;

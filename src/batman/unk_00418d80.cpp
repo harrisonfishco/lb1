@@ -41,7 +41,7 @@ struct Unk00419830Player {
 
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern GameObject_s *player;
+GameObject_s *player;
 struct Unk41a080ViewCam;
 // GLOBAL: LEGOBATMAN 0x00936168
 extern Unk41a080ViewCam g_unk00936168v;

@@ -35,7 +35,7 @@ void FUN_006e4eb0(struct Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
 // GLOBAL: LEGOBATMAN 0x0299656c
 extern u8 g_unk0299656c[32]; // effect texture pool: used flags
 // GLOBAL: LEGOBATMAN 0x00b10ad8
-extern nueffecttex_s g_unk00b10ad8[32]; // effect texture pool
+nueffecttex_s g_unk00b10ad8[32]; // effect texture pool
 
 static inline nueffecttex_s *NuEffectTexAlloc() {
   for (i32 i = 0; i != 32; i++) {

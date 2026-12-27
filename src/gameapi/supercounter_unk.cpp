@@ -138,7 +138,7 @@ struct SC_LEVELSAVE {
   u8 minikit_count;
   u8 pad51[3];
 };
-extern SC_MINI g_unk00ad10e0[];
+SC_MINI g_unk00ad10e0[10];
 extern SC_LEVELSAVE *g_unk00aca8fc;
 struct SC_AREA {
   u8 pad0[0x87];

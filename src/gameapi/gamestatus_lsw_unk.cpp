@@ -1298,7 +1298,7 @@ void FUN_0064d2c0(void *world) {
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 struct HWND__;
-extern HWND__ *g_hwnd;
+HWND__ *g_hwnd;
 extern "C" __declspec(dllimport) i32 __stdcall
 SendMessageA(void *hwnd, u32 msg, u32 wparam, i32 lparam);
 

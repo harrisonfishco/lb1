@@ -668,7 +668,7 @@ struct WMGrid {
 };
 
 // GLOBAL: LEGOBATMAN 0x0085f90c
-extern const f32 g_unk0085f90c;
+extern const f32 g_unk0085f90c = 0.12f;
 // GLOBAL: LEGOBATMAN 0x00945e70
 extern VuVec g_unk00945e70;
 // GLOBAL: LEGOBATMAN 0x00945e80
@@ -1277,7 +1277,7 @@ extern AREASAVE_s *Game_AreaSave;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0085fb04
-extern i32 g_unk0085fb04[3];
+i32 g_unk0085fb04[3] = {0, 10000, -10000};
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00945f64

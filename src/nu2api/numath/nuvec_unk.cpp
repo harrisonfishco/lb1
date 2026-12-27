@@ -4154,3 +4154,6 @@ void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *out,
   out[n - 1].y = control_points[segment_count].y;
   out[n - 1].z = control_points[segment_count].z;
 }
+
+numtx_s numtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                          0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};

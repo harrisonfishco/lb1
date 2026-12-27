@@ -574,7 +574,7 @@ struct WhipperView {
   WhipperObstacleData *data;
 };
 
-extern f32 g_unk008514d0;
+f32 g_unk008514d0 = -1.0f;
 
 struct SmashTarget {
   char pad0[0x74];

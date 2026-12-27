@@ -2366,7 +2366,7 @@ extern i32 g_unk029f557c;
 // GLOBAL: LEGOBATMAN 0x029f82b0
 f32 g_unk029f82b0[16];
 // GLOBAL: LEGOBATMAN 0x00897c08
-extern i32 g_unk00897c08;
+i32 g_unk00897c08 = 1;
 
 struct Unk0072bd40Obj {
   u8 pad0[0x10];

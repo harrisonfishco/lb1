@@ -982,7 +982,7 @@ i32 g_rndr_29dcc74;
 struct RndrV3 {
   f32 x, y, z;
 };
-extern RndrV3 g_rndr_29dcc34;
+RndrV3 g_rndr_29dcc34;
 extern f32 g_rndr_29f4628, g_rndr_29f462c;
 u32 g_rndr_299658c;
 RndrEntry28 g_rndr_entries_b0bb20[32];
@@ -1566,7 +1566,7 @@ struct VpRestoreViewport {
 struct VpDevViewF;
 // GLOBAL: LEGOBATMAN 0x029e3ae0
 extern VpDevViewF vpCurrent_29e3ae0;
-extern VpDevView vpDevice_29edbb0;
+VpDevView vpDevice_29edbb0;
 extern i32 vport_inval;
 extern "C" void NuVpSubmit(const void *viewport);
 

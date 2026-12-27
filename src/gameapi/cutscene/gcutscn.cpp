@@ -2289,7 +2289,7 @@ struct EndCharInstance {
   EndCharInstSys *character_instance;
 };
 typedef void (*EndCharEvalFn)(void *, void *, void *, void *, f32);
-extern int nu_current_thread_id;
+int nu_current_thread_id;
 
 // GLOBAL: LEGOBATMAN 0x00ad758c
 GCutsceneItemCallback g_cutsceneCallback_ad758c;
@@ -2940,7 +2940,7 @@ void instNuGCutSceneCalculateAverageCentre(INSTNUGCUTSCENE *instance,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7500
-extern CUT_CLEANUP_ENTRY *g_Defrag_ad7500;
+CUT_CLEANUP_ENTRY *g_Defrag_ad7500;
 // GLOBAL: LEGOBATMAN 0x00ad7508
 void *g_Defrag_ad7508;
 // GLOBAL: LEGOBATMAN 0x00ad7524
@@ -2956,7 +2956,7 @@ CUT_CLEANUP_ENTRY *g_Defrag_ad7538;
 // GLOBAL: LEGOBATMAN 0x00ad75d8
 i32 g_Defrag_ad75d8;
 // GLOBAL: LEGOBATMAN 0x00ad74f8
-extern INSTNUGCUTSCENE *(*g_Defrag_ad74f8)(void *, CUT_SCENE_LOAD *, VARIPTR *);
+INSTNUGCUTSCENE *(*g_Defrag_ad74f8)(void *, CUT_SCENE_LOAD *, VARIPTR *);
 // GLOBAL: LEGOBATMAN 0x00ad753c
 void (*g_Defrag_ad753c)(void *);
 
@@ -4222,7 +4222,7 @@ void Unk_InlineUser_2_gcutscn(f32 *v, f32 a, i32 i) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7555
-extern u8 g_unk00ad7555;
+u8 g_unk00ad7555;
 
 #pragma warning(suppress : 4100)
 struct CutSceneView_ced80 {

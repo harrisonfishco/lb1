@@ -23,7 +23,7 @@ extern HWND g_hwnd;
 // Declared here so the extern "C" functions below name the C++ objects.
 extern u8 PCDeviceStateCacheEnabled;
 extern i32 PCDeviceSamplerInvalidation[][2];
-extern i32 PCDeviceLastResult;
+i32 PCDeviceLastResult;
 extern i32 g_unk009d697c;
 extern i32 g_unk009d6b64;
 // GLOBAL: LEGOBATMAN 0x009d5970

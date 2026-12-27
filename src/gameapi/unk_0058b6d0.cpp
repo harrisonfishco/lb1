@@ -3691,3 +3691,5 @@ f32 *modifiers = &g_unk0095e250.value;
 char **g_unk0095e25c = &g_unk0095e250.name;
 
 char *g_unk0095e39c[32];
+
+char **modifier_names = (char **)((char *)&g_unk0095e250 + 4);

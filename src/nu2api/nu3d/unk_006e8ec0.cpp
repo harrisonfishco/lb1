@@ -406,7 +406,7 @@ extern i32 g_unk00897c00;
 // GLOBAL: LEGOBATMAN 0x029dcbb8
 extern i32 g_unk029dcbb8;
 // GLOBAL: LEGOBATMAN 0x008510f4
-extern const f32 g_unk008510f4;
+extern const f32 g_unk008510f4 = 1.5f;
 
 static __forceinline void Unk6e8810ReleaseTex(Unk6e4dd0Tex *t) {
   f32 m = t->fmt != 1 ? g_unk008510f4 : 1.0f;

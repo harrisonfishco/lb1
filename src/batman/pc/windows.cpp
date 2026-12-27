@@ -156,7 +156,7 @@ typedef HINSTANCE__ *HINSTANCE;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 extern HINSTANCE g_hinstance;
 extern i32 g_ncmdshow_00ad31c8;
-extern i32 g_unk0094d3f4;
+i32 g_unk0094d3f4 = 1;
 extern char g_009d11a0[];
 extern "C" void SetAccessibility(u8 restore);
 extern void NuPCProcessCommandLineArguments(char *);

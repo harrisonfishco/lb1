@@ -34,7 +34,7 @@ typedef struct MENUFNINFO {
 #include "menu_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x0099e4e0
-extern MENUFNINFO MenuInfo[0x64]; // first 0x1f reserved
+extern MENUFNINFO MenuInfo[0x64]; // first 0x1f reserved // first 0x1f reserved
 // GLOBAL: LEGOBATMAN 0x0099e38c
 i32 MenusUsed = 31;
 // GLOBAL: LEGOBATMAN 0x0099e388

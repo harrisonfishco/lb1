@@ -53,7 +53,7 @@ struct Unk00528e60Obj {
   void FUN_00523ea0(i32 a, i32 b);
 };
 extern u8 g_unk_0094c078;
-extern i32 g_unk009d58f4;
+i32 g_unk009d58f4;
 extern CNuConsole g_nuConsole;
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
@@ -516,7 +516,7 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
   PCDeviceSetGammaRamp((const D3DGAMMARAMP *)ramp);
 }
 
-extern int g_unk009d5900;
+int g_unk009d5900;
 
 struct NuKeyboardOwner {
   i32 SetMouseCooperative(i32 value);
@@ -679,7 +679,7 @@ void FUN_00529c00(void) { (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052e160(); }
 // FUNCTION: LEGOBATMAN 0x00529c10
 i32 PcGetValue009d5900(void) { return g_unk009d5900; }
 
-extern void *g_unk009d58fc;
+void *g_unk009d58fc;
 
 // FUNCTION: LEGOBATMAN 0x00529c20
 i32 PcGetValue009d58fc(void) { return (i32)g_unk009d58fc; }

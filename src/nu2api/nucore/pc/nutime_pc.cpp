@@ -22,7 +22,7 @@ extern "C" unsigned int NuTimeGetTime(void) {
 // GLOBAL: LEGOBATMAN 0x00b05498
 LARGE_INTEGER g_nuTimeStart;
 // GLOBAL: LEGOBATMAN 0x00b039b0
-extern LARGE_INTEGER g_nuTimeFrequency;
+LARGE_INTEGER g_nuTimeFrequency;
 
 // Ticks since NuTimeInitPS, wrapping past the 63-bit limit.
 // FUNCTION: LEGOBATMAN 0x006e3b80

@@ -17,11 +17,16 @@
 extern "C" f32 NuFsqrt(f32 f);
 
 // GLOBAL: LEGOBATMAN 0x00897ae8
-extern u16 PostShadowCubeFaceIndices[6][4];
+u16 PostShadowCubeFaceIndices[6][4] = {{0, 1, 2, 3}, {3, 2, 6, 7},
+                                       {7, 6, 5, 4}, {4, 5, 1},
+                                       {1, 5, 6, 2}, {4, 0, 3, 7}};
 // GLOBAL: LEGOBATMAN 0x00897b60
-extern u16 cubeEdgeIndices[12][2];
+u16 cubeEdgeIndices[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3},    {4, 5}, {5, 6},
+                              {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 // GLOBAL: LEGOBATMAN 0x00897b90
-extern i32 cubeEdgeTopologies[12][2];
+i32 cubeEdgeTopologies[12][2] = {{3},    {4},    {1},    {5},
+                                 {2, 3}, {2, 4}, {2, 1}, {2, 5},
+                                 {5, 3}, {3, 4}, {4, 1}, {1, 5}};
 // GLOBAL: LEGOBATMAN 0x009a76c8
 f32 PostShadowPlaneExtrusion = 120.0f;
 
@@ -3324,7 +3329,8 @@ f32 g_unk009a782c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a7828
 f32 g_unk009a7828 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00898390
-extern NUMTX g_unk00898390;
+NUMTX g_unk00898390 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f,
+                       0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  1.0f};
 
 struct Vec4Copy007287d0 {
   f32 x, y, z, w;

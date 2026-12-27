@@ -1233,11 +1233,11 @@ struct NuTexMat16 {
   u32 d[16];
 };
 // GLOBAL: LEGOBATMAN 0x00b109d0
-extern NuTexMat16 g_unk00b109d0;
+NuTexMat16 g_unk00b109d0;
 // GLOBAL: LEGOBATMAN 0x029965b0
 NUMTX g_unk029965b0;
 // GLOBAL: LEGOBATMAN 0x00b08080
-extern NuTexMat16 g_unk00b08080;
+NuTexMat16 g_unk00b08080;
 // GLOBAL: LEGOBATMAN 0x0299659c
 extern "C" NUVEC4 PcGeometryDistanceOrigin;
 

@@ -3056,7 +3056,7 @@ i32 NuFParGetLine(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 i32 FUN_00674860(const char *name);
 AREADATA *Area_FindByName(char *name, i32 *indexDest);
-extern int (*g_cutAccept_acb808)(CfgClip_unk *);
+int (*g_cutAccept_acb808)(CfgClip_unk *);
 
 // FUNCTION: LEGOBATMAN 0x0061d1b0
 void CutScenePlayer_Configure(char *file, VARIPTR *buffer, VARIPTR *end,
@@ -4222,3 +4222,5 @@ CUT_LOCATOR_FUNCTION_ENTRY g_unk00963b88[2] = {
 DcoCutScene g_unk00963958 = {{0}, -1, -1, -1, 0};
 // GLOBAL: LEGOBATMAN 0x00963964
 DcoCutScene *CutSceneSys = &g_unk00963958;
+
+f32 g_unk00851124 = 0.3f;

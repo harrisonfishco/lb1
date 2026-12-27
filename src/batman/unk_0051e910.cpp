@@ -915,8 +915,10 @@ struct IWbemLocator {
                                        BSTR locale, long flags, BSTR authority,
                                        void *ctx, IWbemServices **out);
 };
-extern const GUID PcWbemClassId;
-extern const GUID PcWbemInterfaceId;
+extern const GUID PcWbemClassId = {
+    0x4590f811, 7482, 4560, {137, 31, 0, 170, 0, 75, 46, 36}};
+extern const GUID PcWbemInterfaceId = {
+    0xdc12a687, 29567, 4559, {136, 77, 0, 170, 0, 75, 46, 36}};
 
 // FUNCTION: LEGOBATMAN 0x0051e280
 // from saga-pc nu2api/PCInput.cpp
@@ -5360,7 +5362,7 @@ extern u8 PcJoystickDataFormat[];
 // GLOBAL: LEGOBATMAN 0x00909cac
 extern u8 PcKeyboardDataFormat[];
 // GLOBAL: LEGOBATMAN 0x008a6f64
-extern GUID PcSystemKeyboardId;
+GUID PcSystemKeyboardId = {0x6f1d2b61, 54688, 4559, {191, 199, 68, 69, 83, 84}};
 extern "C" i32 __stdcall XInputGetCapabilities(u32 port, u32 flags, void *caps);
 
 // from saga-pc nu2api/PCInput.cpp
@@ -5829,9 +5831,11 @@ extern signed char g_pcInputUnk009d02a9;
 // GLOBAL: LEGOBATMAN 0x0094aa9c
 extern i32 PcInputSelectedPort;
 // GLOBAL: LEGOBATMAN 0x008a70d4
-extern const u8 g_unk008a70d4[16];
+extern const u8 g_unk008a70d4[16] = {48,  128, 121, 191, 58,  72, 162, 77,
+                                     170, 153, 93,  100, 237, 54, 151};
 // GLOBAL: LEGOBATMAN 0x008a6f74
-extern const u8 g_unk008a6f74[16];
+extern const u8 g_unk008a6f74[16] = {96, 43,  29,  111, 160, 213, 207,
+                                     17, 191, 199, 68,  69,  83,  84};
 // GLOBAL: LEGOBATMAN 0x0090a0bc
 extern u8 g_unk0090a0bc[];
 

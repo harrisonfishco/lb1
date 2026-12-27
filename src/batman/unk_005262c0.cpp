@@ -445,8 +445,10 @@ void NuPCProcessCommandLineArguments(char *cmd) {
   }
 }
 
-extern const GUID PcPlatformPolicyClassId;
-extern const GUID PcPlatformPolicyInterfaceId;
+extern const GUID PcPlatformPolicyClassId = {
+    0x9a5ea990, 12340, 19823, {145, 40, 1, 243, 198, 16, 34, 188}};
+extern const GUID PcPlatformPolicyInterfaceId = {
+    0xe7b2fb72, 55080, 18867, {165, 242, 24, 235, 245, 241, 52, 158}};
 extern HWND g_hwnd;
 int NuLanguageGet(void);
 

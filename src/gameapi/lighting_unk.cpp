@@ -855,7 +855,7 @@ extern nuvec_s g_unk00ad7510;
 // GLOBAL: LEGOBATMAN 0x0086e14c
 static const f32 g_unk0086e14c = 22.0f;
 // GLOBAL: LEGOBATMAN 0x008515b0
-extern f32 g_unk008515b0;
+f32 g_unk008515b0 = 20.0f;
 // FUNCTION: LEGOBATMAN 0x0063f0f0
 void FUN_0063f0f0(void) {
   Unk63f0f0Block blk;
@@ -2046,7 +2046,7 @@ struct SCSlot {
   void *blowup;
   char pad14[0xc];
 };
-extern SCSlot g_unk00ad1080[1];
+SCSlot g_unk00ad1080[1];
 extern i16 g_unk0096197c;
 // GLOBAL: LEGOBATMAN 0x00961980
 extern i16 LEGOACT_SUPERCARRY_IDLE;

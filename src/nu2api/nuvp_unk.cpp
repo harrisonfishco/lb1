@@ -219,7 +219,7 @@ void FUN_0071a710(NUVPCURRENT *out) {
 
 #include "numath/numtx.h"
 // GLOBAL: LEGOBATMAN 0x029f19d8
-extern NUMTX NuCameraScalingTemplate;
+NUMTX NuCameraScalingTemplate;
 
 // FUNCTION: LEGOBATMAN 0x0071a730
 void FUN_0071a730(NUMTX *out) {
@@ -953,7 +953,8 @@ void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
 struct __declspec(align(16)) BoxCorner {
   f32 x, y, z, w;
 };
-extern u16 g_unk00897b18[36];
+u16 g_unk00897b18[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7,
+                         4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
 // GLOBAL: LEGOBATMAN 0x00897b60
 extern u16 cubeEdgeIndices[12][2];
 struct InitMtl;
@@ -1050,8 +1051,10 @@ void FUN_0071c380(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
   NuPrimFlushCount2();
 }
 
-extern u16 g_unk00898250[36];
-extern u16 g_unk00898220[24];
+u16 g_unk00898250[36] = {0, 1, 3, 3, 1, 2, 4, 0, 7, 7, 0, 3, 3, 2, 7, 7, 2, 6,
+                         6, 2, 5, 5, 2, 1, 5, 1, 4, 4, 1, 0, 4, 7, 5, 5, 7, 6};
+u16 g_unk00898220[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6,
+                         6, 7, 7, 4, 1, 5, 2, 6, 0, 4, 3, 7};
 
 static __forceinline void ScaleCornerTo(BoxCorner *out, const BoxCorner *v,
                                         f32 s) {

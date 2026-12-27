@@ -33,8 +33,8 @@ int NuAToI(const char *s);
 
 extern "C" void ShaderLexicalClassesInit(void) throw(...);
 extern const char g_str0086fb90[];
-extern const char g_str0086fb08[];
-extern const char g_str0086fb88[];
+extern const char g_str0086fb08[10] = "_centroid";
+extern const char g_str0086fb88[6] = ": c%d";
 
 // FUNCTION: LEGOBATMAN 0x00698550
 PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
@@ -746,3 +746,5 @@ void PreInterpretor::Expand(ShaderParserNode *node,
   }
   active_output = saved_output;
 }
+
+extern const char g_str0086fb14[3] = "\r\n";

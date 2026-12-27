@@ -995,7 +995,7 @@ struct PC_HG_SHADOW_PACKET { // size 0x68
 
 i32 PCShadowPacketSequence;
 
-extern struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
+struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
 
 // GLOBAL: LEGOBATMAN 0x029f4630
 i32 PCShadowPacketCount;

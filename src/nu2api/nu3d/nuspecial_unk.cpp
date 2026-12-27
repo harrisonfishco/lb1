@@ -1698,7 +1698,7 @@ typedef struct NURAND { // size 0x4
   i32 value;            // 0x0
 } NURAND;
 
-extern NURAND texanim_rand;
+NURAND texanim_rand;
 
 static u32 nta_sig_on = 0;
 

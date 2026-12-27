@@ -107,7 +107,7 @@ struct Unk_004b19f0_s {
 void Unk_004b19f0_s::Set(u8 v) { value = v; }
 
 void PCInitStrings(void);
-extern i32 g_pcStringsInit;
+i32 g_pcStringsInit;
 // GLOBAL: LEGOBATMAN 0x009d5850
 extern const char *g_pcStringTable[40];
 
@@ -342,8 +342,8 @@ struct Save4_00434120;
 // GLOBAL: LEGOBATMAN 0x009c59f0
 extern Save4_00434120 TempOptions;
 
-extern char *g_unk009d5898;
-extern char *g_unk009d58c4;
+char *g_unk009d5898;
+char *g_unk009d58c4;
 
 struct OPTIONSSAVE_s {
   i32 field_0;
@@ -918,7 +918,7 @@ extern "C" {
 i16 g_unk009cda98;
 }
 // GLOBAL: LEGOBATMAN 0x009d5854
-extern char *g_unk009d5854;
+char *g_unk009d5854;
 extern "C" {
 i16 g_unk009cd884;
 }

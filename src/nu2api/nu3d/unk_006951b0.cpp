@@ -718,8 +718,8 @@ void Unk_InlineUser_00695d50(Unk00695d50Src *s) {
   NuColourUnpackToFloats(s->c[3], o + 12, s->a[3]);
 }
 
-extern f32 g_clampMax_86f904;
-extern f64 g_clampLimit_86f908;
+f32 g_clampMax_86f904 = 15.96875f;
+f64 g_clampLimit_86f908 = 15.96875;
 
 static inline f32 ClampF32(f32 x) {
   return x < 0.0f ? 0.0f : (x > g_clampLimit_86f908 ? g_clampMax_86f904 : x);

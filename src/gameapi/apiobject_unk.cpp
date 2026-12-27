@@ -88,7 +88,7 @@ struct APICHARSYS_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
+APICHARSYS_s *apicharsys;
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 

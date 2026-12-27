@@ -292,7 +292,7 @@ struct GAMEAUDIO {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a95908
-extern GAMEAUDIO GameAudio_Default;
+GAMEAUDIO GameAudio_Default;
 // GLOBAL: LEGOBATMAN 0x0095ed94
 extern GAMEAUDIO *GameAudio;
 

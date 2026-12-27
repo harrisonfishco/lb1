@@ -6091,7 +6091,7 @@ selected_animation:
 
 extern "C" {}
 extern f32 FRAMETIME;
-extern double g_unk00851018;
+double g_unk00851018 = 0.5;
 
 // FUNCTION: LEGOBATMAN 0x004c36a0
 void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,

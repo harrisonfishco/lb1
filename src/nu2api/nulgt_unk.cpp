@@ -158,13 +158,13 @@ f32 NuFloorF(f32 x);
 // GLOBAL: LEGOBATMAN 0x00851018
 extern f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00851088
-extern f64 g_unk00851088;
+f64 g_unk00851088 = 1.0;
 // GLOBAL: LEGOBATMAN 0x0085ad50
-extern f64 g_unk0085ad50;
+f64 g_unk0085ad50 = 0.0078125;
 // GLOBAL: LEGOBATMAN 0x00898298
-extern f64 g_unk00898298;
+f64 g_unk00898298 = 256.0;
 // GLOBAL: LEGOBATMAN 0x008982a0
-extern f64 g_unk008982a0;
+f64 g_unk008982a0 = -256.0;
 
 // Vertex-colour/normal lookup: reads the 256x256 table at +0x40 (+0x44 in
 // the twin below) bilinearly at the wrapped (a, b) position.
@@ -947,7 +947,7 @@ void Unk_007207b0(void) {}
 // FUNCTION: LEGOBATMAN 0x007207c0
 void Unk_007207c0(void) {}
 
-extern NUDISPLAY_LIST_VIEW *g_unk029f401c[];
+NUDISPLAY_LIST_VIEW *g_unk029f401c[256];
 extern i32 numtl_renderplane;
 extern int g_unk029f45f8;
 struct NuDisplayScene;

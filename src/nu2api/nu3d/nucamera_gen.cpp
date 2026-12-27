@@ -769,8 +769,8 @@ extern "C" void NuCameraGetClippingRatios(f32 *horizontal, f32 *vertical) {
 struct Cam716b20 {
   int d[27];
 };
-extern Cam716b20 g_cam29f2de0;
-extern Cam716b20 g_cam29f3d90;
+Cam716b20 g_cam29f2de0;
+Cam716b20 g_cam29f3d90;
 extern Cam716b20 *g_cam29f3fb8;
 
 // FUNCTION: LEGOBATMAN 0x00716b20

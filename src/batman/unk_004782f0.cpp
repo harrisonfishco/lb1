@@ -2868,7 +2868,7 @@ i32 Text_SelectFont(TextFontView *t);
 void TextResetState_0059ef00(TextResetView *view);
 
 // GLOBAL: LEGOBATMAN 0x009c58b8
-extern COLLECTION_s g_unk009c58b8;
+COLLECTION_s g_unk009c58b8;
 // GLOBAL: LEGOBATMAN 0x00965968
 extern f32 g_unk00965968;
 // GLOBAL: LEGOBATMAN 0x00943810

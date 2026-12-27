@@ -564,7 +564,7 @@ i32 debris_setup_called;
 // GLOBAL: LEGOBATMAN 0x00a28c98
 i32 DebrisArenaInitialized;
 // GLOBAL: LEGOBATMAN 0x00a28cb0
-extern i32 maxdebkeys;
+i32 maxdebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cb4
 i32 debinf_count;
 // GLOBAL: LEGOBATMAN 0x00a0f9d0
@@ -574,7 +574,7 @@ i16 *freedebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cbc
 DEBRIS_INFO *effecttypes;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
-extern DEBRIS_INFO **debtab;
+DEBRIS_INFO **debtab;
 // GLOBAL: LEGOBATMAN 0x00a28cac
 struct debris_part_header_s **DmaDebTypes;
 // GLOBAL: LEGOBATMAN 0x0095ded8
@@ -2332,7 +2332,7 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2a50
-extern SfxThingManager *g_sfxThingManager;
+SfxThingManager *g_sfxThingManager;
 
 // FUNCTION: LEGOBATMAN 0x00674bf0
 SfxThingManager::SfxThingManager() { g_sfxThingManager = this; }

@@ -860,7 +860,7 @@ u8 ForcePlayEndFrame;
 // GLOBAL: LEGOBATMAN 0x029f3e02
 extern u8 ForceEulerToQuat;
 // GLOBAL: LEGOBATMAN 0x00897c0c
-extern u8 CurveGroupMasks[];
+u8 CurveGroupMasks[4] = {2, 1, 8};
 // GLOBAL: LEGOBATMAN 0x00897c10
 extern u8 KeyStructSizes[];
 
@@ -3868,14 +3868,15 @@ struct Unk029f2cbcBlur {
   f32 scale;
 };
 // GLOBAL: LEGOBATMAN 0x029f2cbc
-extern Unk029f2cbcBlur g_unk029f2cbc;
+Unk029f2cbcBlur g_unk029f2cbc;
 // GLOBAL: LEGOBATMAN 0x009a6ea8
 i32 g_unk009a6ea8 = 1;
 // GLOBAL: LEGOBATMAN 0x02a11868
 NUMTX g_unk02a11868;
 // GLOBAL: LEGOBATMAN 0x02a118a8
 NUMTX g_unk02a118a8;
-extern NUMTX vmtx;
+NUMTX vmtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+              0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 NUMTX g_unk009a6f10 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                        0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 extern f32 g_unk00adf688;

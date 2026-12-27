@@ -65,7 +65,7 @@ struct Unk00659cc0Data {
   char f_c4;
 };
 typedef void *(*Unk00659cc0Fn)(void *, void *);
-extern Unk00659cc0Fn g_unk00ad1d58;
+Unk00659cc0Fn g_unk00ad1d58;
 extern i32 obstacle_gizmotype_id;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;

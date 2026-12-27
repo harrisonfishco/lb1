@@ -1054,7 +1054,7 @@ void SelectModeValues(i32 mode, i16 *a, i16 *b) {
   }
 }
 
-extern char g_unk00851574[];
+char g_unk00851574[4] = {-62, -79};
 
 // FUNCTION: LEGOBATMAN 0x0040f3a0
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name) {

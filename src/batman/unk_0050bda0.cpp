@@ -1063,7 +1063,7 @@ extern nuhspecial_s g_unk009ca30c;
 // GLOBAL: LEGOBATMAN 0x009ca1b0
 u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009c9ff0
-extern nuinstanim_s *g_unk009c9ff0;
+nuinstanim_s *g_unk009c9ff0;
 // GLOBAL: LEGOBATMAN 0x009c9ff4
 nuinstanim_s *g_unk009c9ff4;
 // GLOBAL: LEGOBATMAN 0x009ceff0
@@ -1071,7 +1071,7 @@ f32 g_unk009ceff0;
 // GLOBAL: LEGOBATMAN 0x009cefe4
 nuvec_s g_unk009cefe4;
 // GLOBAL: LEGOBATMAN 0x0085eb1c
-extern const nuvec_s g_unk0085eb1c;
+extern const nuvec_s g_unk0085eb1c = {0.0f, -0.45f};
 
 // FUNCTION: LEGOBATMAN 0x0050df70
 void ChemicalWorks_C_Reset(WORLDINFO_s *world) {

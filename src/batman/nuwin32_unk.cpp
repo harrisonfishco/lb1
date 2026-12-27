@@ -372,7 +372,7 @@ SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 // GLOBAL: LEGOBATMAN 0x009d1184
-extern MSG g_pcWindowMessage;
+MSG g_pcWindowMessage;
 
 // FUNCTION: LEGOBATMAN 0x00527140
 i32 NuWindowsGetConfigValue(i32 index) { return NuWindowsConfigValues[index]; }

@@ -340,7 +340,7 @@ extern LEVELDATA_s *NewLData;
 // GLOBAL: LEGOBATMAN 0x00a97d6c
 extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x00a97bb4
-extern i32 (*g_unk00a97bb4)(void *);
+i32 (*g_unk00a97bb4)(void *);
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00acb788
@@ -1161,7 +1161,7 @@ extern GameObject_s *player2;
 extern i32 g_unk009c5a04;
 struct MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
-extern MISSIONSYS *MissionSys;
+MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
 struct SUPERCOUNTER;

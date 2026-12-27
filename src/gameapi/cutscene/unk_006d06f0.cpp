@@ -701,7 +701,7 @@ i32 g_unk00ad7580;
 // GLOBAL: LEGOBATMAN 0x00ad75c0
 extern i32 g_unk00ad75c0;
 // GLOBAL: LEGOBATMAN 0x00ad7578
-extern volatile INSTNUGCUTSCENE *g_cutSceneLoadingInstance;
+volatile INSTNUGCUTSCENE *g_cutSceneLoadingInstance;
 i32 g_unk0099f174 = 2;
 extern i32 g_unk0099f178;
 extern i32 g_unk0099f17c;

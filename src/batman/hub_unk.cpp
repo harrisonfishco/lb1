@@ -330,7 +330,7 @@ i32 g_unk009cf570;
 i32 g_unk009cf574;
 extern i32 g_unk009cf578[2];
 i32 g_unk009cf57c;
-extern f32 m_noFocusCameraTime;
+f32 m_noFocusCameraTime = 1000.0f;
 
 // FUNCTION: LEGOBATMAN 0x00492ea0
 i32 Unk_00492ea0(void) { return 1; }
@@ -387,7 +387,7 @@ struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA_s *ADataList;
-extern char *EDataList;
+char *EDataList;
 extern char *CurLevelData;
 typedef struct LEVELDATA_s LEVELDATA;
 // GLOBAL: LEGOBATMAN 0x00aca8a0
@@ -827,11 +827,11 @@ struct APICHARACTERMODELLIST { // size 0x4
   i16 unknown_02;              // 0x2
 };
 
-u8 net_recievedFreePlayList;                      // 0x009cb358
-i8 net_FreePlayModelCount;                        // 0x009cb359
-APICHARACTERMODELLIST NetFreePlayModelList[49];   // 0x009cb120
-extern APICHARACTERMODELLIST FreePlayModelList[]; // 0x009ca018
-extern APICHARACTERMODELLIST fplist[];            // 0x009c9188
+u8 net_recievedFreePlayList;                    // 0x009cb358
+i8 net_FreePlayModelCount;                      // 0x009cb359
+APICHARACTERMODELLIST NetFreePlayModelList[49]; // 0x009cb120
+APICHARACTERMODELLIST FreePlayModelList[50];    // 0x009ca018
+extern APICHARACTERMODELLIST fplist[];          // 0x009c9188
 // GLOBAL: LEGOBATMAN 0x009c9180
 static i32 fpcount;
 extern i32 NextArea_FreePlay; // 0x00ab0884
@@ -879,7 +879,7 @@ struct HubCollectionView {
   u16 count;
 };
 // GLOBAL: LEGOBATMAN 0x009c591c
-extern HubCollectionView MiniKitCollection;
+HubCollectionView MiniKitCollection;
 // GLOBAL: LEGOBATMAN 0x00ab36f8
 extern i16 PlayerList[8];
 i32 InCollectList_Index(i32 id, struct CollectEntry_s *list, i32 count);
@@ -1429,7 +1429,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 extern "C" i32 ShadowInfo(void);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
-extern f64 g_unk00851338;
+f64 g_unk00851338 = 2000000.0;
 // Raw views for the hub area entry setup.
 struct HubAreaBox {
   u32 pad0[4];
@@ -1718,7 +1718,7 @@ f32 g_unk0093ea0c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0096682c
 extern f32 g_unk0096682c;
 // GLOBAL: LEGOBATMAN 0x008513fc
-extern f32 g_unk008513fc;
+f32 g_unk008513fc = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00a96020
@@ -5886,9 +5886,9 @@ struct ShopArg;
 struct GIZMOSYS_s;
 
 // GLOBAL: LEGOBATMAN 0x00859ed0
-extern const nuvec_s g_unk00859ed0;
+extern const nuvec_s g_unk00859ed0 = {0.7f};
 // GLOBAL: LEGOBATMAN 0x00859ee0
-extern const nuvec_s g_unk00859ee0;
+extern const nuvec_s g_unk00859ee0 = {1.1f, 1.0f, 0.4f};
 // GLOBAL: LEGOBATMAN 0x0093ea2c
 extern i32 HubTrueJediTypeAlpha;
 // GLOBAL: LEGOBATMAN 0x0093ea6c

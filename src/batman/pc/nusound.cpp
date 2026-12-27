@@ -264,7 +264,8 @@ extern HWND g_hwnd;
 // GLOBAL: LEGOBATMAN 0x009e6e1c
 Unk535df0If *g_nuSoundUnk009e6e1c;
 // GLOBAL: LEGOBATMAN 0x008a6ab4
-extern char g_unk008a6ab4[16];
+char g_unk008a6ab4[16] = {-124, -6, -102, 39, -127, 73, -50, 17,
+                          -91,  33, 0,    32, -81,  11, -27, 96};
 
 struct Unk533eb0Mgr {
   char pad0[5];
@@ -426,7 +427,7 @@ int g_unk0094eae0 = 1;
 // GLOBAL: LEGOBATMAN 0x009e6de4
 int g_nuSoundUnk009e6de4;
 // GLOBAL: LEGOBATMAN 0x0090ac54
-extern Unk534180Guid g_unk0090ac54;
+Unk534180Guid g_unk0090ac54 = {0};
 extern "C" void NuFileGetAppDirectory(char *dest);
 void Unk_00533c40(void);
 void Unk_00533c60(void);
@@ -595,7 +596,8 @@ struct Unk534ac0Mgr {
   char pad0[0xc];
   Unk534ac0Ent ents[1];
 };
-extern const char g_unk008a6aa4[];
+extern const char g_unk008a6aa4[16] = {-122, -6, -102, 39, -127, 73, -50, 17,
+                                       -91,  33, 0,    32, -81,  11, -27, 96};
 
 struct Unk5346b0If;
 struct Unk5346b0Vt {

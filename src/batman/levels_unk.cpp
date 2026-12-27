@@ -98,7 +98,7 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
 // GLOBAL: LEGOBATMAN 0x009c9fd0
-extern GameObject_s *g_unk009c9fd0[];
+GameObject_s *g_unk009c9fd0[1];
 struct Unk0050db90Obj;
 // GLOBAL: LEGOBATMAN 0x009c9fd4
 Unk0050db90Obj *g_unk009c9fd4;
@@ -3391,7 +3391,7 @@ struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623cc
 extern ClimbType_s ClimbTypes[32];
 // GLOBAL: LEGOBATMAN 0x0085e144
-extern f32 g_unk0085e144[];
+f32 g_unk0085e144[4] = {50.0f, 0.0f, 0.0f, 50.0f};
 // GLOBAL: LEGOBATMAN 0x0085e154
 extern f32 g_unk0085e154[];
 // GLOBAL: LEGOBATMAN 0x00851344
@@ -4694,7 +4694,7 @@ void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
 // GLOBAL: LEGOBATMAN 0x009363e0
 extern i16 g_unk009363e0;
 // GLOBAL: LEGOBATMAN 0x0085f688
-extern u32 g_unk0085f688;
+u32 g_unk0085f688 = 0x3f000000;
 // GLOBAL: LEGOBATMAN 0x0085f68c
 extern u32 g_unk0085f68c;
 // GLOBAL: LEGOBATMAN 0x0085f690
@@ -5088,8 +5088,8 @@ void ShopComputer::Update(f32 dt) {
 #undef menus
 }
 
-extern f32 g_unk0085f574[2];
-extern i32 g_unk0085f558[6];
+f32 g_unk0085f574[2] = {0.75f, 0.65f};
+i32 g_unk0085f558[6] = {0, 26000, 0, 0, 43000};
 i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
                            numtx_s *secondary, numtx_s *reflection,
                            numtx_s *auxiliary, char *object, u32 flags,
@@ -5438,7 +5438,7 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
 // GLOBAL: LEGOBATMAN 0x0085caec
 extern const f32 g_unk0085caec;
 // GLOBAL: LEGOBATMAN 0x0085f694
-extern Unk00515dd0Col g_unk0085f694;
+Unk00515dd0Col g_unk0085f694 = {0};
 i32 GetUnk009ccce8(void);
 char *FUN_004e8a50(i32 n);
 i32 FUN_004e8d90(i32 kind, i32 idx);
@@ -6877,7 +6877,7 @@ extern i32 SuperStoryEpisode;
 i32 hub_from_superstory = -1;
 i32 g_unk009638a0 = -1;
 // GLOBAL: LEGOBATMAN 0x00aca8a0
-extern LEVELDATA *PrevLevelData;
+LEVELDATA *PrevLevelData;
 void Unk_00719d90Set(i32 v);
 void Door_Reset();
 

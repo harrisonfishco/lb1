@@ -46,7 +46,7 @@ struct EpisodeCheckGame {
 };
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
-extern GAMESAVE_s *Game_;
+GAMESAVE_s *Game_;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern i32 GAMEDEMO;

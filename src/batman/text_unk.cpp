@@ -181,7 +181,7 @@ FRAME_PAD **Game_NuPad;
 i32 g_unk00a97b88[2];
 extern char g_unk008511c0[];
 i32 g_unk009be48c;
-extern i32 g_unk00a96070;
+i32 g_unk00a96070;
 i32 g_unk009be594;
 i32 g_unk0093546c = 1;
 i32 g_unk009be5a0;
