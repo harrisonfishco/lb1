@@ -12,3 +12,4 @@ orig/*.exe
 !/ref/saga-pc
 __pycache__/
 /play/
+result
