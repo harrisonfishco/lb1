@@ -178,7 +178,7 @@
       <div class="next"><span class="tag n">types</span><div><b><a href="https://github.com/opensagadev/lb1/issues/35">One prototype per function</a></b><small>#35 · declare each shared function once</small></div></div>
       <div class="next"><span class="tag n">names</span><div><b><a href="https://github.com/opensagadev/lb1/tree/main/src">Real names</a></b><small>for functions, fields and globals still named by address</small></div></div>
       <div class="next"><span class="tag n">layout</span><div><b><a href="https://github.com/opensagadev/lb1/issues/12">The file layout of src/</a></b><small>#12, #375 · each function in the file TT had it in</small></div></div>
-      <div class="next"><span class="tag n">build</span><div><b><a href="https://github.com/opensagadev/lb1/issues/468">A standalone exe of our own</a></b><small>#468 · what a link from src/ alone still lacks; <a href="#exe">the whole file so far</a></small></div></div>
+      <div class="next"><span class="tag n">build</span><div><b><a href="https://github.com/opensagadev/lb1/issues/468">The exe</a></b><small>#468 · fix its crashes, then make it the original byte for byte; <a href="#exe">the whole file so far</a></small></div></div>
     </div></div>
   </div>
   <div class="start" data-open>
@@ -210,11 +210,11 @@ make match FUNC=0x…</pre></li>
     </details>
     <details data-done hidden>
       <summary>Is it finished?</summary>
-      <p>The matching is: every function found in the game's own code compiles to the original's bytes. The project is not. That code is one part of <code>LEGOBatman.exe</code>, and the rest of the file, the names, the types and an exe built from our source alone are still to do. <a href="#exe">How much of the whole file is there.</a></p>
+      <p>The matching is: every function found in the game's own code compiles to the original's bytes. The project is not. That code is one part of <code>LEGOBatman.exe</code>, and the rest of the file, the names and the types are still to do. An exe built from our source runs, but still crashes in places. <a href="#exe">How much of the whole file is there.</a></p>
     </details>
     <details>
       <summary>Can I play it? Is it a PC port?</summary>
-      <p>No. There is nothing to download and play, and it is not a port or a remake. It is a study of how the 2008 game works. If you own the game, <a href="https://github.com/opensagadev/lb1/blob/main/docs/toolchain.md#trying-the-game"><code>make hybrid</code></a> runs your copy on the code in <code>src/</code>. The goal is all of <code>LEGOBatman.exe</code> from source, until its hash is the original's.</p>
+      <p>It is not a port or a remake, and there is nothing to download and play. If you own the game, <a href="https://github.com/opensagadev/lb1#build-and-play"><code>make play</code></a> builds an exe from <code>src/</code> and runs it. It runs levels but still crashes in places. The goal is all of <code>LEGOBatman.exe</code> from source, until its hash is the original's.</p>
     </details>
     <details>
       <summary>Do you share the game or its files?</summary>

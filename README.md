@@ -7,34 +7,53 @@
 
 LB1 is a matching decompilation of **LEGO® Batman™: The Videogame** (Windows,
 2008): C and C++ source that the original compiler turns back into the exact
-bytes of the original game code.
+bytes of the original game code. It builds into an exe you can run. LB1 is part
+of [opensaga](https://opensaga.dev/).
 
 **[lb1.dev](https://lb1.dev)** ·
 [Contributing](CONTRIBUTING.md) ·
 [Documentation](docs/) ·
 [opensaga](https://opensaga.dev/)
 
+## Build and play
+
+You need Linux and your own copy of the game, from Steam or GOG. No game files
+are distributed here.
+
+```sh
+git clone --recurse-submodules https://github.com/opensagadev/lb1
+cd lb1
+nix develop                        # or set up by hand: docs/setup.md
+cp "/path/to/LEGO Batman/LEGOBatman.exe" orig/
+ln -s "/path/to/LEGO Batman" game  # the installed game, for its data
+make play
+```
+
+| command | what it does |
+|---|---|
+| `make exe` | links `src/` into `build/LEGOBatman.exe` (`build/gog/LEGOBatman.exe` with GOG's) |
+| `make play` | builds the exe and runs it under wine, from `play/` |
+| `make match` | compares every function with the original; should end with `0 differ` |
+
+The first build downloads the compiler and the DirectX SDK. The exe's code
+comes from `src/` and Microsoft's and NVIDIA's libraries. Its art and some text are
+read from your copy, so don't share an exe you built.
+
+`nix build` and `nix run` do the same without a shell (with GOG's,
+`nix build .#exe-gog` and `nix run .#play-gog`), once the nix store has your copy:
+`nix-store --add-fixed sha256 orig/LEGOBatman.exe`.
+
+Window size, using both builds and running the original: [docs/setup.md](docs/setup.md).
+
 ## Status
 
-All of the game's code is matched, for both PC builds. The whole executable is
-not.
-
-"Matched" is a claim about the game's functions: each one in `src/` compiles to
-the original's instructions, apart from the addresses the linker fills in,
-which are checked separately as far as they can be
-([docs/pipeline.md](docs/pipeline.md)). It does not cover the whole executable.
-Statically linked libraries, static initialisers, data, resources and the link
-layout are not reproduced, so `src/` does not yet build a standalone exe
-([#468](https://github.com/opensagadev/lb1/issues/468)).
-
-What the rest of the exe takes ([full inventory](docs/exe-inventory.md)):
-
-| part | size | what it takes |
-|---|---:|---|
-| data | 1.5 MB | define the game's globals, tables and strings in `src/`: many are only declared today |
-| library code | 1.1 MB | nothing to decompile: link Microsoft's and NVIDIA's libraries. About 0.7 MB of it is linker filler |
-| resources | 1.5 MB | icons and embedded files, extracted from your own exe at build time |
-| the link | | one signature per function and global ([#35](https://github.com/opensagadev/lb1/issues/35)), then every object in the original's order |
+- **Code:** every function of the game matches, in both the Steam and the GOG
+  build. Addresses the linker fills in are checked separately, as far as they
+  can be ([docs/pipeline.md](docs/pipeline.md)).
+- **The exe:** it starts and runs levels, but it is not finished: expect crashes.
+- **Not yet:** the same file as the original, byte for byte. Data, order and
+  link layout still differ ([#468](https://github.com/opensagadev/lb1/issues/468),
+  [inventory](docs/exe-inventory.md)).
 
 | | |
 |---|---|
@@ -44,26 +63,6 @@ What the rest of the exe takes ([full inventory](docs/exe-inventory.md)):
 
 More on the binary: [docs/recon.md](docs/recon.md).
 
-## Getting started
-
-You need Linux and your own copy of the game. No game files are distributed
-here.
-
-```sh
-git clone --recurse-submodules https://github.com/opensagadev/lb1
-cd lb1
-nix develop          # or set up by hand: docs/setup.md
-make setup           # once per clone: git hooks, compiler, DirectX SDK
-# copy LEGOBatman.exe from your install into orig/
-make verify          # checks you have a known exe
-make match           # should end with 0 differ
-```
-
-[docs/setup.md](docs/setup.md) covers the manual setup, the GOG build and
-running the game. `make exe` (or `nix build`) links `src/` into
-`LEGOBatman.exe`, with only the art taken from your own exe, and `make play`
-(or `nix run`) plays it under wine.
-
 ## Contributing
 
 Help is welcome. The matching is done; what is left is turning it into good
@@ -72,9 +71,10 @@ source without losing a match:
 - one definition per type ([#55](https://github.com/opensagadev/lb1/issues/55))
 - one prototype per function ([#35](https://github.com/opensagadev/lb1/issues/35))
 - one `.cpp` per original file ([#12](https://github.com/opensagadev/lb1/issues/12))
-- an exe built from `src/` alone ([#468](https://github.com/opensagadev/lb1/issues/468))
+- the exe: fix its crashes, then make it the original byte for byte ([#468](https://github.com/opensagadev/lb1/issues/468))
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the workflow. Most of this repository
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup (`make setup` once per clone)
+and the workflow. Most of this repository
 was written with AI coding agents, and their commits say so in a
 `Co-Authored-By` trailer. Agents are welcome ([AGENTS.md](AGENTS.md)); everyone's
 code is judged by the same check.
@@ -91,30 +91,16 @@ code is judged by the same check.
 | `ref/` | reference submodules: saga and saga-pc |
 | `site/` | the source of [lb1.dev](https://lb1.dev) |
 
-## Acknowledgements
+## Related projects and credits
 
-**LB1 would not be where it is without [opensaga](https://opensaga.dev/).**
-Their decompilations of *LEGO Star Wars: The Complete Saga* are built from the
-same code tree as this game, and a lot of what is here stands directly on their
-work:
+[saga](https://github.com/opensagadev/saga) and
+[saga-pc](https://github.com/opensagadev/saga-pc) decompile *LEGO Star Wars: The
+Complete Saga*, which is built from the same code tree. Much of the engine code
+here started from theirs, and all three share
+[decomp-tools](https://github.com/opensagadev/decomp-tools).
 
-- [**saga**](https://github.com/opensagadev/saga), the Android x86 decomp:
-  function bodies, names and engine layout that carry over to LEGO Batman.
-- [**saga-pc**](https://github.com/opensagadev/saga-pc), the PC decomp: it uses
-  our exact compiler and flags, so its matched engine code was the first place
-  to look. Its VC8 compiler notes, permuter and `whyline` tool are part of how
-  this project works, through the shared
-  [decomp-tools](https://github.com/opensagadev/decomp-tools).
-- The map on [lb1.dev](https://lb1.dev) borrows its idea from their
-  [progress page](https://opensaga.dev/progress/).
-
-Please visit [opensaga.dev](https://opensaga.dev/), try their
-[web build](https://opensaga.dev/play/) and star their repositories. Other
-projects and sources this one leans on are listed in
+Contributors are listed on [lb1.dev](https://lb1.dev/#credits), other sources in
 [docs/credits.md](docs/credits.md).
-
-Thank you to everyone who has matched a function, fixed a tool or written down
-something they learned. Full credits are on [lb1.dev](https://lb1.dev/#credits).
 
 ## License and legal
 

@@ -42,7 +42,7 @@ steam-crt:
 vendor:
 	python3 tools/vendor.py $(TOOLCHAIN)
 
-# link src/ and the vendors' libraries into build/LEGOBatman.exe, without anything from orig/ (tools/exe.py)
+# link src/ and the vendors' libraries into build/LEGOBatman.exe, or build/gog/LEGOBatman.exe for GOG's build (tools/exe.py)
 exe: $(VC8)/bin/cl.exe vendor
 	python3 tools/exe.py
 
@@ -87,8 +87,10 @@ brief:
 
 # play src/: make exe, run under wine from play/ (outside Steam). Windowed WINDOW=1280x720 by default,
 # FULLSCREEN=1 [RES=1920x1080]; WINE=, D3DX9_DLL=, DXVK=0 to use your own (all settings: tools/play.sh help)
-play: exe
-	GAME_EXE=build/LEGOBatman.exe tools/play.sh run
+# The build is that of the installed game, if orig/ has its exe
+play: $(VC8)/bin/cl.exe vendor
+	set -e; found=$$(tools/builds.py --installed); set -- $$found; export LB1_VERSION=$$1; python3 tools/exe.py; \
+	case $$1 in gog) out=build/gog;; *) out=build;; esac; GAME_EXE=$$out/LEGOBatman.exe tools/play.sh run
 
 # fetch + verify the VC8 SP1 and RTM compilers and the August 2007 DirectX SDK into $(TOOLCHAIN)/
 vc8:

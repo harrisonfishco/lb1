@@ -137,10 +137,12 @@ made on first use), no Steam needed. Nothing from the game is in this repo; it
 only works with your own copy. `tools/play.sh run` plays the original exe.
 
 With nix alone, in the checkout: `nix build` makes `result/bin/LEGOBatman.exe`
-and `nix run` plays it. Both need Steam's exe in the nix store, for the art in
-it; once: `nix-store --add-fixed sha256 orig/LEGOBatman.exe`. The settings below
-work with `nix run` too, and `PLAY=/path` moves its test copy. The flake input
-`decomp-tools` is the submodule's version: change both together.
+and `nix run` plays it; for GOG's build `nix build .#exe-gog` and
+`nix run .#play-gog`. They need your exe in the nix store, for the art in it;
+once: `nix-store --add-fixed sha256 orig/LEGOBatman.exe` (the file has to have
+that name, GOG's too). The settings below work with `nix run` too, and
+`PLAY=/path` moves its test copy. The flake input `decomp-tools` is the
+submodule's version: change both together.
 
 Steam's build and GOG's both play. The installed game says which: the build
 of the exe in `GAME_DIR`, if `orig/` has that one too, else the one `orig/`
