@@ -447,8 +447,6 @@ i16 g_unk009cd904;
 static u16 g_unk009c61fc;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
-// GLOBAL: LEGOBATMAN 0x0085231c
-extern char g_emptystr[];
 
 void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha);
 void FUN_0064e8a0(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
@@ -1325,8 +1323,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
     u32 colour = ((u32)(u8)(i32)(a * 255.0) << 24) |
                  ((u32)(u8)g_unk00ad1a08 << 16) |
                  ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58;
-    FUN_0064c5d0(g_emptystr, idx, 0.0f, 0.0f, (f32)(c * (f64)1.2f), colour,
-                 idx);
+    FUN_0064c5d0("?", idx, 0.0f, 0.0f, (f32)(c * (f64)1.2f), colour, idx);
     return;
   }
   if (ctx->state < 5 || ctx->time < ctx->duration) {

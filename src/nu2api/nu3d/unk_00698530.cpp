@@ -32,7 +32,6 @@ struct ShaderMacroDefinition {
 int NuAToI(const char *s);
 
 extern "C" void ShaderLexicalClassesInit(void) throw(...);
-extern const char g_str0086fb90[];
 extern const char g_str0086fb08[10] = "_centroid";
 extern const char g_str0086fb88[6] = ": c%d";
 
@@ -57,7 +56,7 @@ PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
     emit_semantics = 1;
     emit_registers = 1;
     emit_centroid = 1;
-    register_format = g_str0086fb90;
+    register_format = ": register(c%d)";
     profile_name = g_str0086fb08;
     break;
   case 1:
@@ -65,7 +64,7 @@ PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
     emit_registers = 0;
     emit_centroid = 0;
     register_format = g_str0086fb88;
-    profile_name = g_str00851479;
+    profile_name = "";
     break;
   }
 }
@@ -183,7 +182,7 @@ bool ShaderCompilerDictionary::EvaluateCondition(ShaderConditionNode *node,
 }
 
 const char *ShaderRegisterComponents(i32 first, i32 count);
-extern i32 g_unk0086f9d0[];
+extern const i32 g_unk0086f9d0[];
 struct Unk699740Uniform {
   char pad0[0x14];
   i32 register_index; // 0x14
@@ -245,9 +244,7 @@ struct ShaderParserNode {
     } text;
   };
 };
-extern const char g_str0086fbc8[];
 extern const char *g_unk0099ac20[];
-extern const char g_str0085cd2c[];
 
 struct Table698350 {
   ShaderMacroDefinition *items[0x15e];
@@ -315,7 +312,7 @@ void PreInterpretor::printUniforms(ShaderCompilerBufferAllocator *out) {
     bool unavailable =
         output_stage == 0 ? (flags & 0x2000) == 0 : (flags & 0x1000) == 0;
     const char *marker = getDefineMarker(*v);
-    out->Append(g_str0086fb18);
+    out->Append("#define ");
     out->Append(marker);
     out->Append(g_str0086fb14);
     AddSymbol698b10((Table698350 *)this, marker, 0, false);
@@ -364,13 +361,13 @@ void PreInterpretor::printUniforms(ShaderCompilerBufferAllocator *out) {
     out->Append(shared);
     out->Append("uniform ");
     out->Append(type_name);
-    out->Append(g_str00859b14);
+    out->Append(" ");
     out->Append(v->name);
     out->Append(array_suffix);
     out->Append(separator);
     out->Append(semantic);
     out->Append(register_suffix);
-    out->Append(g_str0086fbc8);
+    out->Append(";\r\n");
   }
 }
 
@@ -394,12 +391,12 @@ void PreInterpretor::printAttributes(ShaderCompilerBufferAllocator *out) {
       const char *type_name = g_unk0099ac20[v->index];
       out->Append("\t");
       out->Append(type_name);
-      out->Append(g_str00859b14);
+      out->Append(" ");
       out->Append(v->name);
       out->Append(array_suffix);
       out->Append(": ");
       out->Append(v->getSemanticString());
-      out->Append(g_str0086fbc8);
+      out->Append(";\r\n");
     }
   }
   out->Append("};\r\n");
@@ -456,7 +453,7 @@ void PreInterpretor::printVaryings(ShaderCompilerBufferAllocator *out) {
         out->Append(v->name);
         out->Append(": COLOR");
         out->AppendInt(colors++);
-        out->Append(g_str0086fbc8);
+        out->Append(";\r\n");
         addSymbol(v->name, v->name, false);
         ++allocated;
         break;
@@ -565,7 +562,7 @@ void PreInterpretor::printVaryings(ShaderCompilerBufferAllocator *out) {
       out->Append(": TEXCOORD");
       out->AppendInt(i);
       out->Append(profile_name);
-      out->Append(g_str0086fbc8);
+      out->Append(";\r\n");
     }
   }
   out->Append("};\r\n");
@@ -577,14 +574,14 @@ void PreInterpretor::Emit(ShaderCompilerBufferAllocator *out) {
     PreInterpretor::Variable *v = vars[i];
     if (v->type == 0x2002 && v->flag > 0) {
       const char *marker = getDefineMarker(*v);
-      out->Append(g_str0086fb18);
+      out->Append("#define ");
       out->Append(marker);
       out->Append(g_str0086fb14);
       addSymbol(marker, 0, false);
       out->Append(g_unk0099ac20[v->index]);
-      out->Append(g_str00859b14);
+      out->Append(" ");
       out->Append(v->name);
-      out->Append(g_str0086fbc8);
+      out->Append(";\r\n");
     }
   }
 }
@@ -603,19 +600,19 @@ void PreInterpretor::EmitDefines(ShaderCompilerBufferAllocator *out) {
         buf[0] = 0;
       }
       const char *marker = getDefineMarker(*v);
-      out->Append(g_str0086fb18);
+      out->Append("#define ");
       out->Append(marker);
       out->Append(g_str0086fb14);
       addSymbol(marker, 0, false);
       out->Append(g_unk0099ac20[v->index]);
-      out->Append(g_str00859b14);
+      out->Append(" ");
       out->Append(v->name);
       out->Append(buf);
       if (v->semantic != 1) {
-        out->Append(g_str0085cd2c);
+        out->Append(":");
         out->Append(v->getSemanticString());
       }
-      out->Append(g_str0086fbc8);
+      out->Append(";\r\n");
     }
   }
 }

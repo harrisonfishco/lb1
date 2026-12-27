@@ -862,7 +862,7 @@ extern u8 ForceEulerToQuat;
 // GLOBAL: LEGOBATMAN 0x00897c0c
 u8 CurveGroupMasks[4] = {2, 1, 8};
 // GLOBAL: LEGOBATMAN 0x00897c10
-extern u8 KeyStructSizes[];
+extern const u8 KeyStructSizes[16] = {3, 4, 4, 3, 4, 3, 4, 8, 4, 8, 4};
 
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,

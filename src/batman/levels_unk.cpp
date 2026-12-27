@@ -3393,7 +3393,7 @@ extern ClimbType_s ClimbTypes[32];
 // GLOBAL: LEGOBATMAN 0x0085e144
 f32 g_unk0085e144[4] = {50.0f, 0.0f, 0.0f, 50.0f};
 // GLOBAL: LEGOBATMAN 0x0085e154
-extern f32 g_unk0085e154[];
+extern const f32 g_unk0085e154[4] = {0.0f, 50.0f, 50.0f, 0.0f};
 // GLOBAL: LEGOBATMAN 0x00851344
 extern const f32 g_unk00851344;
 void FUN_00416380(CABLE_s *c);
@@ -4947,7 +4947,6 @@ extern i32 g_unk009ccce8;
 extern i32 g_unk009ccbd4;
 i32 g_unk00aca68c;
 i16 g_unk009cd700;
-extern char g_unk0085f768[];
 extern char **TTab;
 i32 FUN_004e8b50();
 bool FUN_004e5960(void);
@@ -5069,7 +5068,7 @@ void ShopComputer::Update(f32 dt) {
     NuStrCpy(str, TTab[g_unk009cd700]);
     i32 n = (i32)(f4b4 + f4b4) % 4;
     for (i32 i = 0; i < n; i++)
-      NuStrCat(str, g_unk0085f768);
+      NuStrCat(str, ".");
   }
   if (((i32 (*)())FUN_004e5960)() && g_unk00aca68c != 0) {
     f4cc = 0.0f;

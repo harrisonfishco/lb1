@@ -7,7 +7,9 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
+#include "../basething_unk.h"
 #include "../gameapi_types.h"
+#include "baseeditor_unk.h"
 #include "edclass_unk.h"
 #include "edref_unk.h"
 #include <d3d9.h>
@@ -104,19 +106,6 @@ struct VuMtx {
   NUMTX matrix;
 };
 
-template <class T> class CSListLink {
-public:
-  CSListLink() {
-    CSListLink *link = this;
-    if (link != NULL) {
-      link->next = NULL;
-      link->previous = NULL;
-    }
-  }
-  T *next;
-  T *previous;
-};
-
 template <class T> class CSList {
 public:
   CSList() : first(NULL), last(NULL), count(0) {}
@@ -190,6 +179,14 @@ public:
   virtual void GetCurrentPosition(VuVec *out) const;
   virtual void SetCurrentPosition(const VuVec *position);
   virtual void Render(const VuMtx *matrix) const;
+  virtual nuhspecial_s *GetSpecial();
+  virtual i32 Exists();
+  virtual i32 GetNumMtls();
+  virtual void *GetMtl(i32 index);
+  virtual i32 GetVisibility() const;
+  virtual void SetVisibility(i32 visible);
+  virtual i32 GetCollision() const;
+  virtual void SetCollision(i32 enabled);
   nuhspecial_s special; // 0x18
 };
 
@@ -273,6 +270,8 @@ public:
   virtual void GetCurrentPosition(VuVec *out) const;
   virtual void SetCurrentPosition(const VuVec *position);
   virtual void Render(const VuMtx *matrix) const;
+  virtual i32 GetVisibility() const;
+  virtual void SetVisibility(i32 visible);
   __declspec(align(16)) VuMtx initial_transform; // 0x40
   VuMtx current_transform;                       // 0x80
   i32 visibility;                                // 0xc0
@@ -293,17 +292,10 @@ i32 g_unk009a9340;
 // GLOBAL: LEGOBATMAN 0x009a9314
 SceneClassInterface **g_unk009a9314;
 
-// saga EdSubSystem link: vptr, then the list's next/previous. Instances are
-// never heap-deleted.
-struct EdSubSystemLink : public CSListLink<EdSubSystemLink> {
-  virtual ~EdSubSystemLink() {}
-  static void operator delete(void *) {}
-};
-
 // theEdSystem.subsystems
 struct EdSubSystemList {
-  EdSubSystemLink *first;
-  EdSubSystemLink *last;
+  EdSubSystem *first;
+  EdSubSystem *last;
   i32 count;
 };
 
@@ -363,7 +355,7 @@ struct SceneObjectInterface : public EdClassInterface {
 };
 
 class SceneObjectHelper : public SceneObjectInterface,
-                          public EdSubSystemLink { // 0x0c
+                          public EdSubSystem { // 0x0c
 public:
   SceneObjectHelper();
   virtual void ClearScene();
@@ -376,6 +368,7 @@ public:
   virtual void Unk54(i32 a, i32 b) { Unk58(a, b); }
   virtual void Unk58(i32, i32) {}
   virtual void GeneratePoints(i32, i32) {}
+  virtual void SubRender();
   void Initialise();
 
   u32 unknown_18;
@@ -1052,15 +1045,8 @@ i32 NuFileExtractFile(char *dest, char *path);
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-struct ClassEditorView {
-  void Serialise(EdStream &stream);
-  void Unk796910(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk796960(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk7969b0();
-  void Unk7969f0();
-};
 // GLOBAL: LEGOBATMAN 0x009a92e0
-extern ClassEditorView theClassEditor;
+extern ClassEditor theClassEditor;
 
 struct ClassObjectList;
 // GLOBAL: LEGOBATMAN 0x009a9304
@@ -1234,15 +1220,6 @@ struct SceneInstanceRenderView {
   virtual void Render(void *context);
 };
 
-// SceneObjectHelper as seen from its EdSubSystemLink base (this + 0x0c).
-struct SceneObjectSubSystemView {
-  u8 unknown_000[0x13c];
-  SceneInstanceList owned; // 0x13c
-  i32 show_hidden_solid;   // 0x148
-
-  void SubRender();
-};
-
 static inline void EdDrawBegin(i32 mtl) {
   Unk796af0();
   g_unk02a125c0 = 1;
@@ -1270,7 +1247,7 @@ static inline i32 SceneSlotVisible(i32 scene) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079eb30
-void SceneObjectSubSystemView::SubRender() {
+void SceneObjectHelper::SubRender() {
   for (SceneInstance *object = owned.first; object != NULL;
        object = object->next) {
     if (object->hidden != 0) {
@@ -2149,17 +2126,6 @@ Unk_007a0570_s::Unk_007a0570_s() {
   field_08 = 0;
 }
 
-// saga EdSubSystem: slot 1 is SubInitialise; only that slot is evidenced here.
-struct EdSubSystem : CSListLink<EdSubSystem> {
-  virtual void Unk00();
-  virtual void SubInitialise(VARIPTR &buffer, VARIPTR &buffer_end,
-                             i32 from_front);
-  virtual void SubReset();
-  virtual void Unk0c(f32 value);
-  virtual void Unk10(f32 value);
-  virtual void Unk14();
-};
-
 struct EdSystem {
   CSList<EdSubSystem> subsystems;
 
@@ -2212,7 +2178,7 @@ void EdSystem::Unk_007a0630(f32 value) {
 void EdSystem::Unk_007a0660() {
   for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL;
        subsystem = subsystem->next) {
-    subsystem->Unk14();
+    subsystem->SubRender();
   }
 }
 
@@ -2303,15 +2269,8 @@ SceneObjectHelper::SceneObjectHelper() : show_hidden_wire(1) {}
 // SYNTHETIC: LEGOBATMAN 0x007a0900 SceneObjectHelper::`vector deleting destructor'`adjustor{12}'
 // SYNTHETIC: LEGOBATMAN 0x007a0910 SceneObjectHelper::`scalar deleting destructor'
 
-// An editor object of unknown name (vtable 0x90afcc); slot 1 sets up the
-// registry and ignores `this`.
-struct Unk007a0940Obj {
-  virtual ~Unk007a0940Obj();
-  virtual void Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32 unused);
-};
-
 // FUNCTION: LEGOBATMAN 0x007a0940
-void Unk007a0940Obj::Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32) {
+void ClassEditor::Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32) {
   theRegistry.Initialise(buffer, buffer_end, 0x20, 0x20, 0xa, 4, 4);
   theRegistry.RegisterBaseTypes();
 }
@@ -2523,18 +2482,6 @@ EdView::EdView() {
   items.Push(item);
 }
 
-// BaseThing (unk_005912b0.cpp) as far as LevelEditor needs it; the base
-// destructor stays out of line.
-class BaseThing {
-public:
-  BaseThing();
-  virtual ~BaseThing();
-  virtual const char *GetName();
-  u32 unknown_04;
-  u32 flags;
-  i32 timed;
-};
-
 // Inline destructor: only the vptr store shows in ~LevelEditor.
 class EditorSettings {
 public:
@@ -2551,6 +2498,8 @@ class LevelEditor : public BaseThing {
 public:
   LevelEditor();
   virtual const char *GetName();
+  virtual void ProcessEvenWhenPaused(ThingProcessData *data);
+  virtual void Display(ThingRenderData *data);
   i32 Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end, i32 flags);
   i32 Save();
   i32 ReadStream(EdFileInputStream &stream);
@@ -2574,18 +2523,18 @@ public:
     char name[0x20];
     char directory[0x80];
     u32 value;
-    u32 flags;                 // 2 editable, 4 saved
-  } scenes[0x20];              // 0x34
-  CSList<EdSubSystem> editors; // 0x1534
-  EdSubSystem *current_editor; // 0x1540
-  char save_filename[0x80];    // 0x1544
-  char editor_filename[0x80];  // 0x15c4
-  i32 file_version;            // 0x1644
-  i32 multi_load_active;       // 0x1648
-  char led_file_id;            // 0x164c
-  VARIPTR buffer_cursor;       // 0x1650
-  VARIPTR buffer_begin;        // 0x1654
-  VARIPTR buffer_end;          // 0x1658
+    u32 flags;                // 2 editable, 4 saved
+  } scenes[0x20];             // 0x34
+  CSList<BaseEditor> editors; // 0x1534
+  BaseEditor *current_editor; // 0x1540
+  char save_filename[0x80];   // 0x1544
+  char editor_filename[0x80]; // 0x15c4
+  i32 file_version;           // 0x1644
+  i32 multi_load_active;      // 0x1648
+  char led_file_id;           // 0x164c
+  VARIPTR buffer_cursor;      // 0x1650
+  VARIPTR buffer_begin;       // 0x1654
+  VARIPTR buffer_end;         // 0x1658
 };
 
 // FUNCTION: LEGOBATMAN 0x007a0e60
@@ -2610,17 +2559,6 @@ const char *LevelEditor::GetName() { return "LevelEditor"; }
 
 // SYNTHETIC: LEGOBATMAN 0x007a0eb0 LevelEditor::`scalar deleting destructor'
 
-// An entry of the level editor's editor list.
-struct LevelEditorEntry {
-  virtual void Unk00();
-  virtual void Unk04();
-  virtual const char *GetName();
-  virtual void Unk0c();
-  virtual void Unk10();
-  virtual void Serialise(EdStream &stream);
-  LevelEditorEntry *next; // 0x04
-};
-
 // FUNCTION: LEGOBATMAN 0x007a0ee0
 void LevelEditor::SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit,
                                 i32 from_front) {
@@ -2630,12 +2568,12 @@ void LevelEditor::SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit,
     buffer.addr = ((buffer.addr + 0xf) & ~0xf) + 0x40000;
     buffer_end = buffer;
   }
-  editors.InsertAfter((EdSubSystem *)&theClassEditor, NULL);
-  for (EdSubSystem *editor = editors.First(); editor != NULL;
+  editors.InsertAfter(&theClassEditor, NULL);
+  for (BaseEditor *editor = editors.First(); editor != NULL;
        editor = editor->next) {
-    editor->SubInitialise(buffer, buffer_limit, from_front);
+    editor->Initialise(buffer, buffer_limit, from_front);
   }
-  current_editor = (EdSubSystem *)&theClassEditor;
+  current_editor = &theClassEditor;
   ((EdSystem *)&g_unk02a12614)->Initalise(buffer, buffer_limit, from_front);
 }
 
@@ -2657,8 +2595,8 @@ i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
     stream.SerialiseBuffer(&count, sizeof(count), 1);
     for (i32 index = 0; index < count; index++) {
       char const *name = stream.BeginBlock(NULL);
-      for (LevelEditorEntry *editor = (LevelEditorEntry *)editors.first;
-           editor != NULL; editor = editor->next) {
+      for (BaseEditor *editor = editors.first; editor != NULL;
+           editor = editor->next) {
         if (NuStrICmp(editor->GetName(), name) == 0) {
           editor->Serialise(stream);
           break;
@@ -2686,8 +2624,8 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
   stream.BeginBlock("Editors");
   i32 count = editors.count;
   stream.SerialiseBuffer(&count, sizeof(count), 1);
-  for (LevelEditorEntry *editor = (LevelEditorEntry *)editors.first;
-       editor != NULL; editor = editor->next) {
+  for (BaseEditor *editor = editors.first; editor != NULL;
+       editor = editor->next) {
     stream.BeginBlock(editor->GetName());
     editor->Serialise(stream);
     stream.EndBlock();
@@ -3277,7 +3215,7 @@ void SceneObjectHelper::Initialise() {
   type->name = "Scene Object";
   type->object_interface = this;
   scene_id = g_unk02a12620.object_type_count;
-  EdSubSystemLink *link = &static_cast<EdSubSystemLink &>(*this);
+  EdSubSystem *link = &static_cast<EdSubSystem &>(*this);
   link->next = NULL;
   link->previous = g_unk02a12614.last;
   if (g_unk02a12614.last != NULL) {
@@ -3979,7 +3917,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
 }
 
 // FUNCTION: LEGOBATMAN 0x007a4520
-void ClassEditorView::Serialise(EdStream &stream) {
+void ClassEditor::Serialise(EdStream &stream) {
   if (stream.mode == 2) {
     theRegistry.Serialise(stream);
     theRegistry.SerialiseObjects(stream, NULL);

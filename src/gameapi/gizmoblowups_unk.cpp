@@ -1398,7 +1398,6 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0085d378
 extern const f32 BlowupDetectRange;
 // GLOBAL: LEGOBATMAN 0x00ac7394
 i32 g_unk00ac7394;

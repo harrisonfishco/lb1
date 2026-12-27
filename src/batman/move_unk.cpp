@@ -9092,7 +9092,6 @@ void ForcedBackCode(MoveObj *object) {
 
 // GLOBAL: LEGOBATMAN 0x00941740
 f32 ForcePush_Speed = 2.5f;
-// GLOBAL: LEGOBATMAN 0x0085cb20
 extern const f32 ForcePushApproachInnerSquare;
 extern "C" f32 NuFsqrt(f32 f);
 
@@ -10688,7 +10687,6 @@ static i32 FUN_004cb870(char *obj, char *other, i32 a, i32 b) {
 }
 
 extern const f64 g_unk00851048;
-extern const f32 g_unk008510d4;
 extern const f32 g_unk0085425c;
 
 struct MoveUnk4cc880Obj {

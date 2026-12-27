@@ -2464,9 +2464,6 @@ struct Obj734e20 {
   void Release();
 };
 
-// GLOBAL: LEGOBATMAN 0x0089766c
-extern char NuPostFilterGen_vtable[];
-
 struct DrawBucket007330f0 {
   i32 n0;
   void **l0;
@@ -3715,11 +3712,6 @@ void *Pool00734d00::Alloc() {
   return 0;
 }
 
-struct PairUnk00734de0 {
-  i32 id;
-  i32 value;
-};
-
 // FUNCTION: LEGOBATMAN 0x00734de0
 NuMotionFilterGen::NuMotionFilterGen() : fb0(0.0f), fb4(0.0f), fb8(1.0f) {}
 
@@ -3729,7 +3721,7 @@ void Obj734e20::Release() {
   velocity_buffer.~NuDataPort();
   color_buffer.~NuDataPort();
   out_framebuffer.~NuDataPort();
-  vtbl = &NuPostFilterGen_vtable;
+  ((NuPostFilterGen *)this)->NuPostFilterGen::~NuPostFilterGen();
 }
 
 // FUNCTION: LEGOBATMAN 0x00734e80
@@ -3743,33 +3735,21 @@ void NuMotionFilterGen::initResources() {
 struct Unk007325c0Obj;
 void NuGScnRemove(nugscn_s *obj_);
 
-extern void *DAT_008984bc;
-
-struct Unk00734f40Obj {
-  void **vtbl;
-  u8 flag;
-  u8 pad5[3];
-  PairUnk00734de0 slots[4]; // 0x8
-  u8 pad28[0xb0 - 0x28];
-  f32 fb0;
-  f32 fb4;
-  f32 fb8;
-  Unk00734f40Obj();
+// The vtable pointer is stored after the members a constructor sets, so
+// those belong to the Gen class of the filter.
+struct NuMotionFilter : NuMotionFilterGen {
+  __forceinline NuMotionFilter() : NuMotionFilterGen(0) { fb8 = 1.0f; }
 };
 
 // FUNCTION: LEGOBATMAN 0x00734f40
-Unk00734f40Obj::Unk00734f40Obj() : flag(0) {
-  slots[0].value = 0;
-  slots[0].id = -1;
-  for (i32 i = 1; i < 4; i++) {
-    slots[i].id = -1;
-    slots[i].value = 0;
-  }
-  fb0 = 0.0f;
-  fb4 = 0.0f;
-  vtbl = (void **)&DAT_008984bc;
-  fb8 = 1.0f;
-}
+#if 0
+NuMotionFilter::NuMotionFilter();
+#endif
+#pragma inline_depth(0)
+inline void *operator new(size_t, void *p) { return p; }
+// Keeps the out-of-line copy of the constructor above.
+void Unk_InlineUser_00734f40(void *p) { new (p) NuMotionFilter; }
+#pragma inline_depth()
 
 struct Unk00734f80Obj : Obj734e20 {
   void Release();
@@ -5299,11 +5279,6 @@ struct Unk729390 : NuPostFilterGen {
   Unk729390();
 };
 
-// The vtable pointer is stored after the members a constructor sets, so
-// those belong to the Gen class of the filter.
-struct NuMotionFilter : NuMotionFilterGen {
-  __forceinline NuMotionFilter() : NuMotionFilterGen(0) { fb8 = 1.0f; }
-};
 struct __declspec(novtable) NuMotionAccumFilterGen : NuPostFilterGen {
   NuMotionAccumFilterGen()
       : f10(0), f14(1.0f), f18(0.0f), f1c(1), f20(0), f24(0), f28(0), f29(0) {}
@@ -5361,8 +5336,6 @@ struct Unk897c70Filter : NuPostFilterGen {
   virtual void reset();
   u8 pad08[0x10 - 0x8];
 };
-
-inline void *operator new(size_t, void *p) { return p; }
 
 // GLOBAL: LEGOBATMAN 0x029f1960
 u32 NuPostEffectInitialisedFlags;

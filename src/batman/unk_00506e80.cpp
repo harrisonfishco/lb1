@@ -53,7 +53,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
 extern f32 AreaPickupScale;
-extern char g_unk00859b84[];
 void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
 
 struct Obj00507460A {
@@ -218,9 +217,8 @@ static void SearchLight_Reticule(Obj00507460B *self, Obj00507460A *o) {
   } else {
     s = AreaPickupScale;
   }
-  char *m =
-      (char *)AddGameMessage(g_unk00859b84, (nuvec_s *)(self->p20 + 0x5c),
-                             s * 2.5, 0, 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
+  char *m = (char *)AddGameMessage("X", (nuvec_s *)(self->p20 + 0x5c), s * 2.5,
+                                   0, 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
   if (m != 0) {
     m[0x102] = 4;
     *(void **)(m + 0x110) = (void *)FUN_005d4220;
@@ -764,8 +762,8 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
           scale = AreaPickupScale;
         }
         message =
-            AddGameMessage(g_unk00859b84, (nuvec_s *)((u8 *)blowup + 0x40),
-                           scale * 2.5, 0, 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
+            AddGameMessage("X", (nuvec_s *)((u8 *)blowup + 0x40), scale * 2.5,
+                           0, 0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
       }
       if (message != 0) {
         ((char *)message)[0x102] = 4;

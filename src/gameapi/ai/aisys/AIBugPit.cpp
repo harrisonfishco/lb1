@@ -8467,7 +8467,9 @@ void AILocatorSet_AssignRandomLocator(AISYS_s *obj_, AILOCATORSET_s *arg_,
   }
 }
 
-extern i32 g_unk00871b64[];
+// GLOBAL: LEGOBATMAN 0x00871b64
+extern const u32 g_unk00871b64[5] = {0xffff0000, 0xff00ff00, 0xff00ffff,
+                                     0xffff00ff, 0xffffff00};
 
 // FUNCTION: LEGOBATMAN 0x006af7e0
 i32 FUN_006af7e0(i32 index) { return g_unk00871b64[index]; }
@@ -9966,8 +9968,6 @@ i32 NuFParGetLine(struct nufpar_s *parser);
 void AIScriptCopyConditions(nulisthdr_s *src, nulisthdr_s *dst, variptr_u *buf,
                             variptr_u *buf_end);
 i32 g_unk00ad99dcb4 = 1;
-// GLOBAL: LEGOBATMAN 0x0085231c
-extern char g_emptystr[];
 
 struct Unk6b2800Rec {
   i32 f0;
@@ -10162,22 +10162,22 @@ void xConditions(struct nufpar_s *parser) {
         }
         if (macro == 0) {
           if (g_unk00ad4524 == 1) {
-            AIDebugUnk006a10b0(
-                parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+            AIDebugUnk006a10b0(parser->word_buf,
+                               ((XCondScript *)load_aiscript)->f8,
+                               g_unk00ad44fc ? g_unk00ad44fc->name : "?");
           } else {
-            AIDebugUnk006a10a0(
-                parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+            AIDebugUnk006a10a0(parser->word_buf,
+                               ((XCondScript *)load_aiscript)->f8,
+                               g_unk00ad44fc ? g_unk00ad44fc->name : "?");
           }
         }
       } else if (NuStrChr(parser->word_buf, '{') == 0) {
         if (g_unk00ad4524 == 1) {
           AIDebugUnk006a10c0(((XCondScript *)load_aiscript)->f8,
-                             g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+                             g_unk00ad44fc ? g_unk00ad44fc->name : "?");
         } else {
           AIDebugUnk006a10a0(((XCondScript *)load_aiscript)->f8,
-                             g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+                             g_unk00ad44fc ? g_unk00ad44fc->name : "?");
         }
       }
     }
@@ -10225,13 +10225,13 @@ void xActions(struct nufpar_s *parser) {
         }
         if (macro == 0) {
           if (g_unk00ad4524 == 1) {
-            AIDebugUnk006a10b0(
-                parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+            AIDebugUnk006a10b0(parser->word_buf,
+                               ((XCondScript *)load_aiscript)->f8,
+                               g_unk00ad44fc ? g_unk00ad44fc->name : "?");
           } else {
-            AIDebugUnk006a10a0(
-                parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+            AIDebugUnk006a10a0(parser->word_buf,
+                               ((XCondScript *)load_aiscript)->f8,
+                               g_unk00ad44fc ? g_unk00ad44fc->name : "?");
           }
         }
       } else {
@@ -10269,13 +10269,13 @@ void xActions(struct nufpar_s *parser) {
           }
         } else if (NuStrChr(parser->word_buf, '{') == 0) {
           if (g_unk00ad4524 == 1) {
-            AIDebugUnk006a10b0(
-                parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+            AIDebugUnk006a10b0(parser->word_buf,
+                               ((XCondScript *)load_aiscript)->f8,
+                               g_unk00ad44fc ? g_unk00ad44fc->name : "?");
           } else {
-            AIDebugUnk006a10a0(
-                parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                g_unk00ad44fc ? g_unk00ad44fc->name : g_emptystr);
+            AIDebugUnk006a10a0(parser->word_buf,
+                               ((XCondScript *)load_aiscript)->f8,
+                               g_unk00ad44fc ? g_unk00ad44fc->name : "?");
           }
         }
       }

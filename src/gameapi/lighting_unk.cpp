@@ -28,6 +28,10 @@ static void NuVec4NormInline(f32 *out, f32 *v);
 #include "../nu2api/numath/nuvec4.h"
 #include "gamecamera_unk.h"
 
+// The shared empty string, for the two arrays that copy its byte at run time.
+// GLOBAL: LEGOBATMAN 0x00851479
+extern const char g_str00851479[1] = "";
+
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
 typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
   NUVEC ambient;                          // 0x00
@@ -403,11 +407,8 @@ void FUN_0063e260(void *c, void *b, void *a) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00851479
-extern const char g_str00851479[];
-
 // FUNCTION: LEGOBATMAN 0x0063e2a0
-const char *FUN_0063e2a0(void) { return g_str00851479; }
+const char *FUN_0063e2a0(void) { return ""; }
 
 // FUNCTION: LEGOBATMAN 0x0063e2b0
 char *rtlGetEnvSceneName(void) { return WORLD->config_file; }

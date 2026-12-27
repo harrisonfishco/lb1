@@ -214,8 +214,6 @@ void *EdRef::GetMemberObject(void *object) {
 // TCS layout, from saga-pc editor/edlevelall.h
 class EdInputStream : public EdStream {
 public:
-  EdInputStream() { mode = 1; }
-
   EdInputStream(MemoryBuffer *buffer, MemoryBuffer *secondary);
 
   virtual ~EdInputStream() {}
@@ -561,15 +559,9 @@ void EdRegistry::NotifyReviveObject(void *object, EdClass *object_class,
   }
 }
 
-// The LB1 stream keeps its flags at 0x20 (EdStreamUnk below).
-struct EdStreamFlagsView {
-  u8 unknown_00[0x20];
-  i32 flags; // 0x20
-};
-
 // saga: EdStreamIncludesMember
 // FUNCTION: LEGOBATMAN 0x00799da0
-static i32 EdStreamIncludesMember(EdStreamFlagsView &stream, EdRef *member,
+static i32 EdStreamIncludesMember(EdStream &stream, EdRef *member,
                                   i32 *class_mapping) {
   i32 result = 1;
   if (stream.flags & 0x400000) {
@@ -590,7 +582,7 @@ static i32 EdStreamIncludesMember(EdStreamFlagsView &stream, EdRef *member,
 
 // Keeps EdStreamIncludesMember alive and static until its caller is in this
 // file.
-i32 Unk_InlineUser_00799da0(EdStreamFlagsView &stream, EdRef *members,
+i32 Unk_InlineUser_00799da0(EdStream &stream, EdRef *members,
                             i32 *class_mapping) {
   i32 count = 0;
   for (EdRef *member = members; member != NULL; member = member->next) {
@@ -663,13 +655,6 @@ EditorSettings::EditorSettings() {
 class SpecialObject : public Placeable { // size 0x24
 public:
   nuhspecial_s special; // 0x18
-  i32 GetCollision() const;
-  void SetCollision(i32 enabled);
-  void *GetMtl(i32 index);
-  i32 Exists();
-  i32 GetNumMtls();
-  i32 GetVisibility();
-  void SetVisibility(i32 visible);
   virtual const char *GetName() const;
   virtual f32 GetRadius() const;
   virtual void GetInitialTransform(struct VuMtx *out) const;
@@ -681,6 +666,14 @@ public:
   virtual void GetCurrentPosition(struct VuVec *out) const;
   virtual void SetCurrentPosition(const struct VuVec *position);
   virtual void Render(const struct VuMtx *matrix) const;
+  virtual nuhspecial_s *GetSpecial();
+  virtual i32 Exists();
+  virtual i32 GetNumMtls();
+  virtual void *GetMtl(i32 index);
+  virtual i32 GetVisibility() const;
+  virtual void SetVisibility(i32 visible);
+  virtual i32 GetCollision() const;
+  virtual void SetCollision(i32 enabled);
 };
 
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, i32 index);
@@ -709,8 +702,8 @@ const char *SpecialObject::GetName() const {
 i32 SpecialObject::GetNumMtls() { return NuSpecialNumMtls(&special); }
 
 // FUNCTION: LEGOBATMAN 0x00799e50
-i32 SpecialObject::GetVisibility() {
-  return NuSpecialGetVisibilityFn(&special);
+i32 SpecialObject::GetVisibility() const {
+  return NuSpecialGetVisibilityFn(const_cast<nuhspecial_s *>(&special));
 }
 
 // FUNCTION: LEGOBATMAN 0x00799e30
@@ -826,8 +819,8 @@ public:
   } current_transform;
   i32 visibility; // 0xc0
 
-  i32 GetVisibility() const;
-  void SetVisibility(i32 visible);
+  virtual i32 GetVisibility() const;
+  virtual void SetVisibility(i32 visible);
   virtual void GetInitialTransform(struct VuMtx *out) const;
   virtual void SetInitialTransform(const struct VuMtx *matrix);
   virtual void GetCurrentTransform(struct VuMtx *out) const;
@@ -1147,24 +1140,37 @@ void Unk_0079b0b0(void) {}
 // GLOBAL: LEGOBATMAN 0x02a125cc
 extern ChainOwnerB *g_unk02a125cc;
 
-// GLOBAL: LEGOBATMAN 0x0090ae98
-extern char g_unk0090ae98[];
+class SplinePointBlock : public CSListLink<SplinePointBlock> { // size 0x18
+public:
+  virtual ~SplinePointBlock() {
+    if (points != NULL)
+      g_unk02a125cc->Release(points, capacity << 4, 0);
+  }
+  static void operator delete(void *memory) {
+    ChainOwnerB *pool = g_unk02a125cc;
+    pool->Unlink((char *)memory, 0x20);
+    *(ChainNodeB **)memory = pool->bucket[0];
+    pool->bucket[0] = (ChainNodeB *)memory;
+    pool->count += 1;
+    pool->bucket_count[0] += 1;
+  }
 
-struct Unk_0079b0c0_s {
-  const void *vtable; // 0x0
-  u32 unk_04[2];
-  i32 capacity; // 0xc
-  u32 unk_10;
-  ChainNodeB *data; // 0x14
-  void Destroy();
+  i32 capacity;       // 0x0c
+  i32 point_count;    // 0x10
+  ChainNodeB *points; // 0x14
 };
 
+// The class writes it inline; Unk_InlineUser_0079b0c0 keeps the out-of-line
+// copy alive.
 // FUNCTION: LEGOBATMAN 0x0079b0c0
-void Unk_0079b0c0_s::Destroy() {
-  vtable = g_unk0090ae98;
-  if (data != NULL)
-    g_unk02a125cc->Release(data, capacity << 4, 0);
+#if 0
+SplinePointBlock::~SplinePointBlock();
+#endif
+#pragma inline_depth(0)
+void Unk_InlineUser_0079b0c0(SplinePointBlock *block) {
+  block->SplinePointBlock::~SplinePointBlock();
 }
+#pragma inline_depth()
 
 // FUNCTION: LEGOBATMAN 0x0079b0f0
 void Unk_0079b0f0(void) {}
@@ -1181,70 +1187,28 @@ void EdInputStream::Unk_0079b120(i32, i32) {}
 // FUNCTION: LEGOBATMAN 0x0079b130
 i32 EdInputStream::Unk_0079b130(i32, i32, i32) { return 0; }
 
-// GLOBAL: LEGOBATMAN 0x0090ac70
-extern char g_unk0090ac70[];
-
-struct Unk_0079b140_s {
-  const void *vtable; // 0x0
-  i32 version;        // 0x4
-  i32 field_08;
-  i32 field_0c;
-  u32 unk_10[2];
-  i32 field_18;
-  i32 field_1c;
-  i32 field_20;
-  Unk_0079b140_s();
-  Unk_0079b140_s(i32 buffer);
-};
-
 // FUNCTION: LEGOBATMAN 0x0079b140
-Unk_0079b140_s::Unk_0079b140_s() {
-  vtable = g_unk0090ac70;
-  field_18 = 0;
-  field_1c = 0;
+EdStream::EdStream() {
+  memory_buffer = NULL;
+  secondary_buffer = NULL;
   version = 6;
-  field_08 = 0;
-  field_0c = 0;
-  field_20 = 0;
+  mode = 0;
+  swap_endianness = 0;
+  flags = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0079b170
-Unk_0079b140_s::Unk_0079b140_s(i32 buffer) {
-  vtable = g_unk0090ac70;
-  field_18 = buffer;
-  field_1c = 0;
+EdStream::EdStream(MemoryBuffer *buffer) {
+  memory_buffer = buffer;
+  secondary_buffer = NULL;
   version = 6;
-  field_08 = 0;
-  field_0c = 0;
-  field_20 = 0;
+  mode = 0;
+  swap_endianness = 0;
+  flags = 0;
 }
 
-// LB1's stream is 4 bytes larger than the shared EdStream: version at 0x4 and
-// the buffers at 0x18/0x1c.
-class EdStreamUnk { // size 0x24
-public:
-  i32 version;                    // 0x04
-  i32 mode;                       // 0x08
-  i32 swap_endianness;            // 0x0c
-  i32 unknown_10[2];              // 0x10
-  MemoryBuffer *memory_buffer;    // 0x18
-  MemoryBuffer *secondary_buffer; // 0x1c
-  i32 flags;                      // 0x20
-
-  EdStreamUnk() {
-    memory_buffer = NULL;
-    secondary_buffer = NULL;
-    version = 6;
-    mode = 0;
-    swap_endianness = 0;
-    flags = 0;
-  }
-  EdStreamUnk(MemoryBuffer *buffer, MemoryBuffer *secondary);
-  virtual ~EdStreamUnk() {}
-};
-
 // FUNCTION: LEGOBATMAN 0x0079b1a0
-EdStreamUnk::EdStreamUnk(MemoryBuffer *buffer, MemoryBuffer *secondary) {
+inline EdStream::EdStream(MemoryBuffer *buffer, MemoryBuffer *secondary) {
   memory_buffer = buffer;
   secondary_buffer = secondary;
   version = 6;
@@ -1252,12 +1216,6 @@ EdStreamUnk::EdStreamUnk(MemoryBuffer *buffer, MemoryBuffer *secondary) {
   swap_endianness = 0;
   flags = 0;
 }
-
-class EdInputStreamUnk : public EdStreamUnk {
-public:
-  EdInputStreamUnk(MemoryBuffer *buffer, MemoryBuffer *secondary);
-  virtual ~EdInputStreamUnk() {}
-};
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x0079b1d0
@@ -1271,7 +1229,7 @@ i32 EdInputStream::SerialiseString(char **text, i32 count) {
 // TCS layout, from saga-pc editor/edlevelall.h
 class EdOutputStream : public EdStream {
 public:
-  EdOutputStream() { mode = 2; }
+  EdOutputStream();
 
   virtual ~EdOutputStream() {}
 
@@ -1319,7 +1277,7 @@ struct Unk_0079bbc0_Stack {
   i32 Pop();
 };
 
-class EdFileInputStream : public EdInputStreamUnk {
+class EdFileInputStream : public EdInputStream {
 public:
   EdFileBlockStackUnk blocks;   // 0x24
   char block_names[0x100];      // 0x88
@@ -1330,6 +1288,8 @@ public:
   EdFileInputStream(MemoryBuffer *buffer, MemoryBuffer *secondary);
   virtual i32 Eat(i32 size, i32 count);
   virtual i32 SerialiseBuffer(void *data, i32 size, i32 count);
+  virtual char const *BeginBlock(char const *name);
+  virtual void EndBlock();
 };
 
 // FUNCTION: LEGOBATMAN 0x0079b240
@@ -1337,12 +1297,16 @@ i32 EdFileInputStream::Eat(i32 size, i32 count) {
   return (i32)NuFileSeek(file, (i64)(size * count), 1);
 }
 
-class EdFileOutputStream : public EdStream {
+class EdFileOutputStream : public EdOutputStream {
 public:
-  u32 unknown_20[10];
-  i32 file; // 0x48
+  Unk_0079bbc0_Stack block_positions; // 0x24
+  i32 file;                           // 0x48
+  EdFileOutputStream();
+  virtual ~EdFileOutputStream() {}
   virtual i32 Eat(i32 size, i32 count);
   virtual i32 SerialiseBuffer(void *data, i32 size, i32 count);
+  virtual char const *BeginBlock(char const *name);
+  virtual void EndBlock();
 };
 
 // from saga-pc editor/edlevelall.cpp
@@ -1588,8 +1552,8 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center,
 }
 
 // Editor classes with an empty virtual destructor (their own vtables are
-// 0x90acec, 0x90ad9c and 0x90afcc); only their scalar deleting destructors,
-// which store the base's vtable (0x86805c, 0x90aca8), are in the exe.
+// 0x90acec and 0x90ad9c); only their scalar deleting destructors, which store
+// the base's vtable (0x86805c), are in the exe.
 struct Unk00589550Obj {
   virtual ~Unk00589550Obj() {}
 };
@@ -1599,15 +1563,11 @@ struct Unk0079c9b0Obj : Unk00589550Obj {
 struct Unk0079cde0Obj : Unk00589550Obj {
   virtual ~Unk0079cde0Obj() {}
 };
-struct Unk0079ce60Obj : BaseEditor {
-  virtual ~Unk0079ce60Obj() {}
-};
 
 // Constructing each class emits its vtable and with it the scalar deleting
 // destructor annotated below (no matched caller in this file yet).
 Unk0079c9b0Obj *Unk0079c9b0Make() { return new Unk0079c9b0Obj; }
 Unk0079cde0Obj *Unk0079cde0Make() { return new Unk0079cde0Obj; }
-Unk0079ce60Obj *Unk0079ce60Make() { return new Unk0079ce60Obj; }
 
 // FUNCTION: LEGOBATMAN 0x0079bb00
 EdFileBlockStackUnk::EdFileBlockStackUnk() {
@@ -2758,46 +2718,23 @@ void Unk_0079c5f0_Mtx::SetIdentity() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079c600
-EdInputStreamUnk::EdInputStreamUnk(MemoryBuffer *buffer,
-                                   MemoryBuffer *secondary)
-    : EdStreamUnk(buffer, secondary) {
+inline EdInputStream::EdInputStream(MemoryBuffer *buffer,
+                                    MemoryBuffer *secondary)
+    : EdStream(buffer, secondary) {
   mode = 1;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x0079c630 EdInputStreamUnk::`scalar deleting destructor'
-
-// GLOBAL: LEGOBATMAN 0x0090aec8
-extern char g_unk0090aec8[];
-
-struct Unk_0079c650_s {
-  const void *vtable; // 0x0
-  i32 version;        // 0x4
-  i32 mode;           // 0x8
-  i32 field_0c;
-  u32 unk_10[2];
-  i32 field_18;
-  i32 field_1c;
-  i32 field_20;
-  Unk_0079c650_s();
-};
+// SYNTHETIC: LEGOBATMAN 0x0079c630 EdInputStream::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x0079c650
-Unk_0079c650_s::Unk_0079c650_s() {
-  field_18 = 0;
-  field_1c = 0;
-  version = 6;
-  field_0c = 0;
-  field_20 = 0;
-  vtable = g_unk0090aec8;
-  mode = 2;
-}
+inline EdOutputStream::EdOutputStream() { mode = 2; }
 
-// SYNTHETIC: LEGOBATMAN 0x0079c680 EdOutputStreamUnk::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x0079c680 EdOutputStream::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x0079c6a0
-EdFileInputStream::EdFileInputStream(MemoryBuffer *buffer,
-                                     MemoryBuffer *secondary)
-    : EdInputStreamUnk(buffer, secondary) {
+inline EdFileInputStream::EdFileInputStream(MemoryBuffer *buffer,
+                                            MemoryBuffer *secondary)
+    : EdInputStream(buffer, secondary) {
   file = 0;
   name_length = 0;
   pending = 0;
@@ -2805,24 +2742,32 @@ EdFileInputStream::EdFileInputStream(MemoryBuffer *buffer,
 
 // SYNTHETIC: LEGOBATMAN 0x0079c6f0 EdFileInputStream::`scalar deleting destructor'
 
-class EdOutputStreamUnk : public EdStreamUnk {
-public:
-  EdOutputStreamUnk() { mode = 2; }
-  virtual ~EdOutputStreamUnk() {}
-};
-
-class EdFileOutputStreamUnk : public EdOutputStreamUnk {
-public:
-  Unk_0079bbc0_Stack block_positions; // 0x24
-  i32 file;                           // 0x48
-  EdFileOutputStreamUnk();
-  virtual ~EdFileOutputStreamUnk() {}
-};
-
 // FUNCTION: LEGOBATMAN 0x0079c710
-EdFileOutputStreamUnk::EdFileOutputStreamUnk() { file = 0; }
+inline EdFileOutputStream::EdFileOutputStream() { file = 0; }
 
-// SYNTHETIC: LEGOBATMAN 0x0079c750 EdFileOutputStreamUnk::`scalar deleting destructor'
+// Keep the out-of-line copies of the inline stream constructors above.
+struct __declspec(novtable) Unk_InlineUser_0079b1a0 : EdStream {
+  Unk_InlineUser_0079b1a0(MemoryBuffer *buffer);
+};
+struct __declspec(novtable) Unk_InlineUser_0079c600 : EdInputStream {
+  Unk_InlineUser_0079c600(MemoryBuffer *buffer);
+};
+struct __declspec(novtable) Unk_InlineUser_0079c650 : EdOutputStream {
+  Unk_InlineUser_0079c650();
+};
+#pragma inline_depth(0)
+Unk_InlineUser_0079b1a0::Unk_InlineUser_0079b1a0(MemoryBuffer *buffer)
+    : EdStream(buffer, buffer) {}
+Unk_InlineUser_0079c600::Unk_InlineUser_0079c600(MemoryBuffer *buffer)
+    : EdInputStream(buffer, buffer) {}
+Unk_InlineUser_0079c650::Unk_InlineUser_0079c650() {}
+void Unk_InlineUser_0079c6a0(MemoryBuffer *buffer) {
+  new EdFileInputStream(buffer, buffer);
+  new EdFileOutputStream;
+}
+#pragma inline_depth()
+
+// SYNTHETIC: LEGOBATMAN 0x0079c750 EdFileOutputStream::`scalar deleting destructor'
 
 struct EdPlaceableLink {
   EdPlaceableLink *next;
@@ -2836,17 +2781,13 @@ struct EdPlaceableLink {
   }
 };
 
-// GLOBAL: LEGOBATMAN 0x0090af34
-extern char g_unk0090af34[];
-
-struct Unk_0079c770_s {
-  const void *vtable;   // 0x0
-  EdPlaceableLink link; // 0x4
-  Unk_0079c770_s();
-};
-
+// The compiler writes this one; the array in Unk_InlineUser_0079c770 needs its
+// out-of-line copy.
 // FUNCTION: LEGOBATMAN 0x0079c770
-Unk_0079c770_s::Unk_0079c770_s() { vtable = g_unk0090af34; }
+#if 0
+EdRef::EdRef();
+#endif
+EdRef *Unk_InlineUser_0079c770() { return new EdRef[2]; }
 
 struct Unk_0079c790_s {
   void *object;                  // 0x0
@@ -2871,39 +2812,18 @@ struct Unk_0079c7c0_s {
 // FUNCTION: LEGOBATMAN 0x0079c7c0
 void Unk_0079c7c0_s::SetName(const char *value) { name.Set(value); }
 
-// GLOBAL: LEGOBATMAN 0x0090aca8
-extern char g_unk0090aca8[];
-
-struct Unk_0079c7d0_s {
-  const void *vtable;   // 0x0
-  EdPlaceableLink link; // 0x4
-  Unk_0079c7d0_s();
-};
-
 // FUNCTION: LEGOBATMAN 0x0079c7d0
-Unk_0079c7d0_s::Unk_0079c7d0_s() { vtable = g_unk0090aca8; }
+BaseEditor::BaseEditor() throw() {}
 
-// GLOBAL: LEGOBATMAN 0x0090af44
-extern char g_unk0090af44[];
-
-struct Unk_0079c7f0_s {
-  const void *vtable; // 0x0
-  u16 unk_04;         // 0x4
-  u8 led_file;        // 0x6
-  i32 unk_08[4];      // 0x8
-  Unk_0079c7f0_s();
-};
-
+// Header inline (edtools_types.h); Unk_InlineUser_0079c7f0 keeps the
+// out-of-line copy alive.
 // FUNCTION: LEGOBATMAN 0x0079c7f0
-Unk_0079c7f0_s::Unk_0079c7f0_s() {
-  vtable = g_unk0090af44;
-  unk_04 = 0;
-  led_file = Placeable_CurrentLedFile;
-  unk_08[0] = 0;
-  unk_08[1] = 0;
-  unk_08[2] = 0;
-  unk_08[3] = 0;
-}
+#if 0
+Placeable::Placeable();
+#endif
+#pragma inline_depth(0)
+Placeable *Unk_InlineUser_0079c7f0() { return new Placeable; }
+#pragma inline_depth()
 
 // FUNCTION: LEGOBATMAN 0x0079c820
 Placeable *Placeable::Clone(i32) const { return NULL; }
@@ -2944,16 +2864,10 @@ Placeable::~Placeable() {}
 // FUNCTION: LEGOBATMAN 0x0079c930
 void Placeable::SetParams(const char *value) { params.Set(value); }
 
-struct SplinePointBlock {
-  virtual ~SplinePointBlock();
-  SplinePointBlock *previous; // 0x4
-  SplinePointBlock *next;     // 0x8
-};
-
 // from saga-pc editor/edlevelall.cpp
 struct SplinePointList {
-  SplinePointBlock *last;  // 0x0
-  SplinePointBlock *first; // 0x4
+  SplinePointBlock *first; // 0x0
+  SplinePointBlock *last;  // 0x4
   i32 count;               // 0x8
   ~SplinePointList();
 };
@@ -2992,19 +2906,19 @@ Unk_0079c9d0_s::Unk_0079c9d0_s() {
 // FUNCTION: LEGOBATMAN 0x0079c9e0
 SplinePointList::~SplinePointList() {
   SplinePointBlock *block;
-  while ((block = last) != NULL) {
-    if (block->previous != NULL) {
-      block->previous->next = block->next;
-    } else {
-      first = block->next;
-    }
+  while ((block = first) != NULL) {
     if (block->next != NULL) {
       block->next->previous = block->previous;
     } else {
       last = block->previous;
     }
-    block->previous = NULL;
+    if (block->previous != NULL) {
+      block->previous->next = block->next;
+    } else {
+      first = block->next;
+    }
     block->next = NULL;
+    block->previous = NULL;
     count--;
     delete block;
   }
@@ -3111,8 +3025,8 @@ SplineObject::SplineObject() {
   knots.first = NULL;
   knots.last = NULL;
   knots.count = 0;
-  points.last = NULL;
   points.first = NULL;
+  points.last = NULL;
   points.count = 0;
 }
 
@@ -3235,21 +3149,13 @@ Unk_0079cdd0_s::Unk_0079cdd0_s() {
 
 // SYNTHETIC: LEGOBATMAN 0x0079cde0 Unk0079cde0Obj::`scalar deleting destructor'
 
-// GLOBAL: LEGOBATMAN 0x0090ae1c
-extern char g_unk0090ae1c[];
-
-struct Unk_0079ce00_s {
-  const void *vtable;   // 0x0
-  EdPlaceableLink link; // 0x4
-  Unk_0079ce00_s();
-};
-
 // FUNCTION: LEGOBATMAN 0x0079ce00
-Unk_0079ce00_s::Unk_0079ce00_s() { vtable = g_unk0090ae1c; }
-
-struct Unk0079ce50Obj {
-  const char *Unk_0079ce50();
-};
+#if 0
+EdSubSystem::EdSubSystem();
+#endif
+#pragma inline_depth(0)
+EdSubSystem *Unk_InlineUser_0079ce00() { return new EdSubSystem; }
+#pragma inline_depth()
 
 struct Unk_0079ce20_s {
   i32 field_00; // 0x0
@@ -3265,22 +3171,17 @@ Unk_0079ce20_s::Unk_0079ce20_s() {
   field_08 = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x0090afcc
-extern char g_unk0090afcc[];
-
-struct Unk_0079ce30_s {
-  const void *vtable;   // 0x0
-  EdPlaceableLink link; // 0x4
-  Unk_0079ce30_s();
-};
-
 // FUNCTION: LEGOBATMAN 0x0079ce30
-Unk_0079ce30_s::Unk_0079ce30_s() { vtable = g_unk0090afcc; }
+ClassEditor::ClassEditor() throw() {}
+
+// Below the constructor so that it is inlined into the dynamic initialiser.
+// GLOBAL: LEGOBATMAN 0x009a92e0
+ClassEditor theClassEditor;
 
 // FUNCTION: LEGOBATMAN 0x0079ce50
-const char *Unk0079ce50Obj::Unk_0079ce50() { return "Class Editor"; }
+const char *ClassEditor::GetName() { return "Class Editor"; }
 
-// SYNTHETIC: LEGOBATMAN 0x0079ce60 Unk0079ce60Obj::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x0079ce60 ClassEditor::`scalar deleting destructor'
 
 struct ClassObjectUnk { // size 0xc
   EdClass *editor_class;

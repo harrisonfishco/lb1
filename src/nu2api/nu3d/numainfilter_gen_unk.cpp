@@ -1643,8 +1643,6 @@ void Unk_006fec40(void) {}
 // FUNCTION: LEGOBATMAN 0x006fec50
 NuDynamicLight::~NuDynamicLight() {}
 
-extern char NuPostFilterGen_vtable[];
-
 struct NuPostFilterParams_fee10 {
   char pad0[0x160];
   f32 f160, f164, f168, f16c, f170, f174;
@@ -2162,20 +2160,31 @@ struct Unk897c70Filter : NuPostFilterGen {
 // FUNCTION: LEGOBATMAN 0x006ff0b0
 Unk897c70Filter::Unk897c70Filter() {}
 
+// NuPostFilterGen's destructor body, as emitted for five filters' destructors.
 // FUNCTION: LEGOBATMAN 0x006ff0c0
-void __fastcall Unk_006ff0c0(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006ff0c0(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 // FUNCTION: LEGOBATMAN 0x006ff0d0
-void __fastcall Unk_006ff0d0(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006ff0d0(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 // FUNCTION: LEGOBATMAN 0x006ff0e0
-void __fastcall Unk_006ff0e0(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006ff0e0(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 // FUNCTION: LEGOBATMAN 0x006ff0f0
-void __fastcall Unk_006ff0f0(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006ff0f0(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 // FUNCTION: LEGOBATMAN 0x006ff100
-void __fastcall Unk_006ff100(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006ff100(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 // GLOBAL: LEGOBATMAN 0x029f3e10
 extern NuPostFilterGen *g_v6ff600B;

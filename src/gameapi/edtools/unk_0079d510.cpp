@@ -325,12 +325,6 @@ struct EdDefunctList {
   void ReviveAll(i32 flags);
 };
 
-// LB1's EdStream has one more member than edtools_types.h: the flags are at
-// 0x20.
-struct EdStreamState : EdStream {
-  i32 state_flags; // 0x20
-};
-
 struct EdMember {
   void *object;     // 0x0
   EdRef *reference; // 0x4
@@ -384,8 +378,7 @@ static inline EdClass *GetClass(i32 id) {
 
 static inline i32 EdStreamIncludesMember(EdStream &stream, EdRef *member) {
   i32 result = 1;
-  if (static_cast<EdStreamState &>(stream).state_flags &
-      EDREF_ATTR_NOT_IN_STATE) {
+  if (stream.flags & EDREF_ATTR_NOT_IN_STATE) {
     if (member->attributes & EDREF_ATTR_NOT_IN_STATE)
       result = 0;
   } else {
@@ -675,19 +668,21 @@ public:
   virtual void GetCurrentPosition(struct VuVec *out) const;
   virtual void SetCurrentPosition(const struct VuVec *position);
   virtual void Render(const struct VuMtx *matrix) const;
+  virtual nuhspecial_s *GetSpecial();
+  virtual i32 Exists();
+  virtual i32 GetNumMtls();
+  virtual void *GetMtl(i32 index);
+  virtual i32 GetVisibility() const;
+  virtual void SetVisibility(i32 visible);
+  virtual i32 GetCollision() const;
+  virtual void SetCollision(i32 enabled);
 };
 
 // FUNCTION: LEGOBATMAN 0x0079e230
 SpecialObject::SpecialObject() { NuSpecialClear(&special); }
 
-struct Unk_0079e270 {
-  u8 pad0[0x18];
-  i32 unk18;
-  i32 *Unk_0079e270_Get();
-};
-
 // FUNCTION: LEGOBATMAN 0x0079e270
-i32 *Unk_0079e270::Unk_0079e270_Get() { return &unk18; }
+nuhspecial_s *SpecialObject::GetSpecial() { return &special; }
 
 // SYNTHETIC: LEGOBATMAN 0x0079e280 SpecialObject::~SpecialObject
 

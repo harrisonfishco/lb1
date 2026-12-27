@@ -1173,8 +1173,6 @@ extern f32 g_unk009c8fe8;
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00960ce8
 f32 g_unk00960ce8 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x00859b84
-extern char g_unk00859b84[];
 
 struct Unk004fe0c0Area {
   u8 pad00[0x7c];
@@ -1490,9 +1488,8 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     if (position != NULL) {
       f64 scale = WORLD->area != 0 ? *(f32 *)((char *)WORLD->area + 0xb8)
                                    : AreaPickupScale;
-      void *message =
-          AddGameMessage(g_unk00859b84, position, scale * g_unk00960ce8, 0,
-                         0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
+      void *message = AddGameMessage("X", position, scale * g_unk00960ce8, 0,
+                                     0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
       if (message != NULL) {
         ((char *)message)[0x102] = 4;
         *(void **)((char *)message + 0x110) = (void *)FUN_005d4220;

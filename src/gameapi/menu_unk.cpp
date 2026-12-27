@@ -1833,7 +1833,7 @@ extern int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
 extern unsigned short *NuStringTableGetByName(char *name);
 extern unsigned short *g_txt_GAMENAME;
 extern unsigned short *g_txt_GAMETITLE;
-unsigned short *g_txt_GAMESUBTITLE = (u16 *)&g_str00851479;
+unsigned short *g_txt_GAMESUBTITLE = (u16 *)"";
 // GLOBAL: LEGOBATMAN 0x0099e404
 extern unsigned short *apitxt_YES;
 // GLOBAL: LEGOBATMAN 0x0099e408

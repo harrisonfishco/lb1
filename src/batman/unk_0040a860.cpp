@@ -963,7 +963,6 @@ void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
                      nuvec_s *target_position, f32 target_scale, u8 red,
                      u8 green, u8 blue, u32 flags, f32 duration);
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name);
-char g_unk008514a4[];
 
 struct Unk0040ca00Pad {
   void *pad;   // 0x00
@@ -1134,9 +1133,8 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
       KeepPointOnScreen(&obj->aim, &obj->aim_velocity);
       if (!(Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0)) {
         Unk0040f3a0(obj->id, &red, &green, &blue, 0);
-        char *msg =
-            (char *)AddGameMessage(g_unk008514a4, &obj->aim, 1.0f, 0, 0.0f, red,
-                                   green, blue, 0x1080, 0.0f);
+        char *msg = (char *)AddGameMessage("[  ]", &obj->aim, 1.0f, 0, 0.0f,
+                                           red, green, blue, 0x1080, 0.0f);
         if (msg != NULL && obj->f98c < 0.25f) {
           *(u8 *)(msg + 0xf7) = obj->f98c * 4.0 * *(u8 *)(msg + 0xf7);
         }

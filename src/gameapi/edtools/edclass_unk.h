@@ -42,9 +42,11 @@ struct EdClassInterface {
   virtual void v25();
   virtual void SerialiseObject(EdStream &stream, void *object);
 
-  f32 DistanceToObject(VuVec &origin, VuVec &direction, void *object,
-                       EdRef **reference);
-  f32 DistanceToObject(VuVec &origin, void *object, EdRef **reference);
+  virtual f32 DistanceToObject(VuVec &origin, VuVec &direction, void *object,
+                               EdRef **reference);
+  virtual f32 DistanceToObject(VuVec &origin, void *object, EdRef **reference);
+  virtual i32 v29(i32 a);
+  virtual void v30();
 
   EdClass *object_class; // 0x04
 };

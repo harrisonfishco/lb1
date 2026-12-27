@@ -592,8 +592,6 @@ ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &alloc, i32 lang)
   save_dir[0] = 0;
 }
 
-extern const char s_ShaderBuilderDebug[];
-
 class ShaderCompilerParser {
 public:
   ShaderCompilerParser();
@@ -646,7 +644,7 @@ void ShaderBuilderGen::buildShaderCode(const ShaderMtlDescFilter *filter,
   in->Expand(parsed_source, 0);
   temp4 = parsed_source;
   in->Expand(temp4, 0);
-  in->addSymbol(s_ShaderBuilderDebug, 0, false);
+  in->addSymbol("_SHADERBUILDER_DEBUG", 0, false);
   if (vs2 != 0) {
     vs2->length = 0;
     interp.output_stage = 0;

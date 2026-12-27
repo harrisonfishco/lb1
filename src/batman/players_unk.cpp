@@ -67,6 +67,8 @@ struct Unk43d630Obj {
 };
 struct GameObject_s;
 GameObject_s *Player_FindByID(i32 id);
+// GLOBAL: LEGOBATMAN 0x0085cb20
+extern const f32 ForcePushApproachInnerSquare = 0.1f * 0.1f;
 // GLOBAL: LEGOBATMAN 0x0093af94
 f32 DEFENDTIME = 4.0f;
 

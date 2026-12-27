@@ -161,14 +161,11 @@ Mtx00671fe0 *Mtx00671fe0::FUN_00671fe0(f32 *src) {
   return this;
 }
 
-// GLOBAL: LEGOBATMAN 0x0086ed24
-extern char g_unk0086ed24[];
-
 // FUNCTION: LEGOBATMAN 0x00671ff0
 static i32 Customise_FindLetter(char character) {
   i32 letter;
   for (letter = 0; letter < 38; ++letter) {
-    if (g_unk0086ed24[letter] == character) {
+    if ("- ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[letter] == character) {
       break;
     }
   }
@@ -748,7 +745,7 @@ i32 __stdcall Unk_NextSlotState_00672b30(i32 i) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0086ede8
-extern f32 g_unk0086ede8[];
+extern const f32 g_unk0086ede8[2] = {0.25f, 0.25f};
 // GLOBAL: LEGOBATMAN 0x00ad2a20
 f32 g_unk00ad2a20[2];
 
@@ -1012,7 +1009,6 @@ i32 FUN_00672f70(i32 i) { return g_unk00acaea4[i * 3]; }
 // GLOBAL: LEGOBATMAN 0x009686c0
 static f32 g_unk009686c0 = 1.0f;
 extern f32 g_unk00ad2a20[];
-extern f32 g_unk0086ede8[];
 struct Vec00674140 {
   char pad[0x40];
 };
@@ -1631,7 +1627,6 @@ sfx:
   GameAudio_PlaySfx(0x6c, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
 }
 
-extern char g_unk0086ed24[];
 struct Cls00674230 {
   char pad0[4];
   struct {
@@ -1696,7 +1691,7 @@ void Cls00674230::Fn(i32 i, i32 d) {
     char ch = *p;
     i32 j;
     for (j = 0; j < 0x26; j++) {
-      if (g_unk0086ed24[j] == ch) {
+      if ("- ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[j] == ch) {
         break;
       }
     }
@@ -1711,7 +1706,7 @@ void Cls00674230::Fn(i32 i, i32 d) {
       k += 0x26;
     }
     k %= 0x26;
-    *p = g_unk0086ed24[k];
+    *p = "- ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[k];
   }
   GameAudio_PlaySfx(0x42, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
 }

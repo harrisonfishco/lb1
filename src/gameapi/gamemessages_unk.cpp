@@ -700,7 +700,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern char *g_unk00a95800;
 // The pooled (f64)0.3f; naming it keeps the multiply ahead of the add.
-// GLOBAL: LEGOBATMAN 0x00851460
 extern const f64 g_unk00851460;
 
 struct Unk005d4220Opts {

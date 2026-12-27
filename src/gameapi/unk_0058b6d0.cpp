@@ -7,6 +7,7 @@
 #include "edtools/edclass_unk.h"
 #include "edtools/edref_unk.h"
 #include "gameapi_types.h"
+#include "rtlhelper_unk.h"
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -485,20 +486,12 @@ void EdClassInterface::v25() {}
 void EdClassInterface::SerialiseObject(EdStream &stream, void *object) {}
 
 // FUNCTION: LEGOBATMAN 0x00589530
-i32 __stdcall Unk_00589530(i32 a) { return 0; }
+i32 EdClassInterface::v29(i32 a) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00589540
-void Unk_00589540(void) {}
+void EdClassInterface::v30() {}
 
-// Classes of unknown name with an empty virtual destructor (vtable 0x86805c);
-// only their scalar deleting destructors are in the exe. Constructing one
-// emits its vtable and with it the destructor annotated below.
-struct Unk00589550Obj {
-  virtual ~Unk00589550Obj() {}
-};
-Unk00589550Obj *Unk00589550Make() { return new Unk00589550Obj; }
-
-// SYNTHETIC: LEGOBATMAN 0x00589550 Unk00589550Obj::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x00589550 EdClassInterface::`scalar deleting destructor'
 
 extern ChainOwnerB *g_unk02a125cc;
 
@@ -511,14 +504,6 @@ char *Unk_00589570(i32 size) {
 void ChainPush(void *p) { ((ChainPool *)g_unk02a125cc)->Free(p, 0x40); }
 
 #include <string.h>
-extern void *g_unk_vtbl_008680e4[];
-struct Unk00589670 {
-  void **vtbl;
-  i32 f4;
-  i32 f8;
-  char data[0x80];
-  Unk00589670 *Init();
-};
 
 // FUNCTION: LEGOBATMAN 0x005895d0
 i32 Unk_005895d0(void) { return 0; }
@@ -551,15 +536,15 @@ i32 Unk_00589650(void) { return 0; }
 i32 Unk_00589660(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00589670
-Unk00589670 *Unk00589670::Init() {
-  f4 = 0;
-  vtbl = g_unk_vtbl_008680e4;
-  memset(data, 0, 0x80);
-  return this;
-}
+RTLHelper::RTLHelper() { memset(tables, 0, sizeof(tables)); }
+
+// GLOBAL: LEGOBATMAN 0x0095e390
+RTLHelper theRTLHelper;
+// GLOBAL: LEGOBATMAN 0x0095e41c
+FogHelper theFogHelper;
 
 // FUNCTION: LEGOBATMAN 0x005896a0
-void Unk_005896a0(void) {}
+void RTLHelper::v15() {}
 
 struct Unk005896b0 {
   virtual ~Unk005896b0();
@@ -710,14 +695,6 @@ void __fastcall FUN_00589920(u32 *prev) {
   table->AddType(new EdRefConstruct("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
 
-struct Counter0058a240 {
-  i32 pad0[3];
-  char *tables[0x20];
-
-  i32 Count(void);
-  char *FindNext(char *prev);
-};
-
 // The oversized-block half of ChainOwnerB::Release, for 0x6fc0 bytes.
 __forceinline void DropBlock(ChainOwnerB *pool, char *t) {
   pool->Unlink(t, 0x6fc0);
@@ -727,17 +704,8 @@ __forceinline void DropBlock(ChainOwnerB *pool, char *t) {
   }
 }
 
-struct Counter0058a1e0 : Counter0058a240 {
-  void Release();
-};
-
-struct Counter0058a160 : Counter0058a240 {
-  char *Get(i32 i);
-  void Free(i32 i);
-};
-
 // FUNCTION: LEGOBATMAN 0x0058a160
-char *Counter0058a160::Get(i32 i) {
+char *RTLHelper::Get(i32 i) {
   if (tables[i] == 0) {
     tables[i] = g_unk02a125cc->Alloc(
         0x6fac, 1,
@@ -750,7 +718,7 @@ char *Counter0058a160::Get(i32 i) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058a1b0
-void Counter0058a160::Free(i32 i) {
+void RTLHelper::Free(i32 i) {
   if (tables[i] != 0) {
     g_unk02a125cc->Release((ChainNodeB *)tables[i], 0x6fac, 0);
     tables[i] = 0;
@@ -758,7 +726,7 @@ void Counter0058a160::Free(i32 i) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058a1e0
-void Counter0058a1e0::Release() {
+void RTLHelper::ClearScene() {
   char **p = tables;
   i32 i = 0x20;
   do {
@@ -772,7 +740,7 @@ void Counter0058a1e0::Release() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058a240
-i32 Counter0058a240::Count(void) {
+i32 RTLHelper::GetObjectCount() {
   i32 n = 0;
   for (i32 i = 0; i < 0x20; i++) {
     char *p = tables[i];
@@ -789,7 +757,8 @@ i32 Counter0058a240::Count(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058a2b0
-char *Counter0058a240::FindNext(char *prev) {
+void *RTLHelper::GetNextObject(void *current) {
+  char *prev = (char *)current;
   if (!prev) {
     for (i32 i = 0; i < 0x20; i++) {
       char *t = tables[i];
@@ -822,25 +791,16 @@ char *Counter0058a240::FindNext(char *prev) {
   return 0;
 }
 
-extern char g_unk0095e41c[];
-extern char g_unk0095e390[];
-
-struct Counter0058a390 {
-  i32 pad0[3];
-  char *tables[0x20];
-  void Flush(i32 pi);
-};
-
 // FUNCTION: LEGOBATMAN 0x0058a390
-void Counter0058a390::Flush(i32 pi) {
-  char *p = tables[pi];
+void RTLHelper::ClearLevel(i32 level) {
+  char *p = tables[level];
   if (p != 0) {
     i32 j = 0;
     char *a = p + 4;
     i32 *b = (i32 *)(p + 0x5c);
     for (; j < 0x80; j++, b = (i32 *)((char *)b + 0x8c), a += 0x8c) {
       if (*(char *)b != 0) {
-        theRegistry.DestroyObject((EdClassInterface *)g_unk0095e390, a, 0, 0);
+        theRegistry.DestroyObject(&theRTLHelper, a, 0, 0);
         j--;
         b = (i32 *)((char *)b - 0x8c);
         a -= 0x8c;
@@ -850,16 +810,16 @@ void Counter0058a390::Flush(i32 pi) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058a3f0
-void __stdcall Unk_0058a3f0(i32 a, i32 b) {}
+void RTLHelper::Unk58(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x0058a400
-void __stdcall Unk_0058a400(i32 a, i32 b) {}
+void RTLHelper::GeneratePoints(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x0058a410
-void Unk_0058a410(void) {}
+void RTLHelper::v24() {}
 
 // FUNCTION: LEGOBATMAN 0x0058a420
-void Unk_0058a420(void) {}
+void RTLHelper::v25() {}
 
 // FUNCTION: LEGOBATMAN 0x0058a430
 EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset,
@@ -993,14 +953,14 @@ void __fastcall FUN_0058a880(u32 *prev) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058adb0
-void Unk_0058adb0(void) {}
+void FogHelper::ClearScene() {}
 
 // FUNCTION: LEGOBATMAN 0x0058adc0
-i32 FUN_0058adc0(void) {
+i32 FogHelper::GetObjectCount() {
   i32 n = 0;
   i32 i;
   for (i = 0; i < 32; i++) {
-    char *p = g_unk0095e39c[i];
+    char *p = theRTLHelper.tables[i];
     if (p != 0) {
       i32 j;
       char *q = p + 0x4664;
@@ -1015,12 +975,13 @@ i32 FUN_0058adc0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058ae20
-char *__stdcall FUN_0058ae20(char *item) {
+void *FogHelper::GetNextObject(void *current) {
+  char *item = (char *)current;
   i32 i;
   i32 j;
   if (item == 0) {
     for (i = 0; i < 32; i++) {
-      char *p = g_unk0095e39c[i];
+      char *p = theRTLHelper.tables[i];
       if (p != 0) {
         for (j = 0; j < 32; j++) {
           if (*(i32 *)(p + 0x4618 + j * 0x4c) != 0)
@@ -1031,15 +992,15 @@ char *__stdcall FUN_0058ae20(char *item) {
     return 0;
   }
   {
-    if (g_unk0095e39c[item[0x38]] == 0)
+    if (theRTLHelper.tables[item[0x38]] == 0)
       return 0;
     i = item[0x38];
-    char *p = g_unk0095e39c[i];
+    char *p = theRTLHelper.tables[i];
     if (p == 0)
       return 0;
     j = (item - p - 0x4604) / 0x4c + 1;
     for (; i < 32; i++) {
-      p = g_unk0095e39c[i];
+      p = theRTLHelper.tables[i];
       if (p != 0) {
         for (; j < 32; j++) {
           if (*(i32 *)(p + 0x4618 + j * 0x4c) != 0)
@@ -1053,15 +1014,15 @@ char *__stdcall FUN_0058ae20(char *item) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058af00
-void __stdcall FUN_0058af00(i32 pi) {
-  char *p = g_unk0095e39c[pi];
+void FogHelper::ClearLevel(i32 level) {
+  char *p = theRTLHelper.tables[level];
   if (p != 0) {
     i32 j = 0;
     char *a = p + 0x4604;
     i32 *b = (i32 *)(p + 0x4618);
     for (; j < 32; j++, b = (i32 *)((char *)b + 0x4c), a += 0x4c) {
       if (*b != 0) {
-        theRegistry.DestroyObject((EdClassInterface *)g_unk0095e41c, a, 0, 0);
+        theRegistry.DestroyObject(&theFogHelper, a, 0, 0);
         j--;
         b = (i32 *)((char *)b - 0x4c);
         a -= 0x4c;
@@ -2522,7 +2483,6 @@ struct RtlSrchView {
   f32 f2d8;
   u32 pad5[(0x2ec - 0x2dc) / 4];
 };
-extern char DAT_0086841c[];
 void rtlResetEx(char *o, i32 flag);
 static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
                          NUMTX *view, NUMTX *projection, i32 identity,
@@ -2892,7 +2852,7 @@ static void FUN_0058dad0(RtlSrchView *data) {
 void rtlApplySetScale(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
                       i32 g) {
   RtlSrchView buf;
-  NuTimeBarSlotBegin(0, 6, (i32)DAT_0086841c);
+  NuTimeBarSlotBegin(0, 6, (i32) "RTL srch");
   if (p == 0) {
     p = &buf;
     rtlResetEx((char *)p, 1);
@@ -2919,7 +2879,7 @@ void rtlApplySetScale(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
 void FUN_0058dde0(void *a, RtlSrchView *p, NUMTX *d, NUMTX *e, void *mtx,
                   void *identity, f32 scale, i32 h) {
   RtlSrchView buf;
-  NuTimeBarSlotBegin(0, 6, (i32)DAT_0086841c);
+  NuTimeBarSlotBegin(0, 6, (i32) "RTL srch");
   if (p == 0) {
     p = &buf;
     rtlResetEx((char *)p, 1);
@@ -3433,15 +3393,6 @@ void edrtlCalculateBurnoutEx(BURN_SET *set, BURN_PARAMETERS *parameters,
                         &parameters->dispersion, camera_position, frame_time);
 }
 
-struct Unk0058f070 : Unk00589550Obj {
-  virtual ~Unk0058f070() {}
-};
-struct Unk0058f090 : Unk00589550Obj {
-  virtual ~Unk0058f090() {}
-};
-Unk0058f070 *Unk0058f070Make() { return new Unk0058f070; }
-Unk0058f090 *Unk0058f090Make() { return new Unk0058f090; }
-
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 extern "C" void EdFileSetReadWrongEndianess(i32 value);
@@ -3573,9 +3524,9 @@ void Unk0058f050::CopyFromGlobal2() {
   NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
 }
 
-// SYNTHETIC: LEGOBATMAN 0x0058f070 Unk0058f070::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x0058f070 RTLHelper::`scalar deleting destructor'
 
-// SYNTHETIC: LEGOBATMAN 0x0058f090 Unk0058f090::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x0058f090 FogHelper::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x0058f0b0
 
@@ -3689,7 +3640,5 @@ RtlModifierValue g_unk0095e250 = {1.0f, "default"};
 f32 *modifiers = &g_unk0095e250.value;
 // GLOBAL: LEGOBATMAN 0x0095e25c
 char **g_unk0095e25c = &g_unk0095e250.name;
-
-char *g_unk0095e39c[32];
 
 char **modifier_names = (char **)((char *)&g_unk0095e250 + 4);

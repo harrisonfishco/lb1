@@ -5,7 +5,9 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "../basething_unk.h"
 #include "baseeditor_unk.h"
+#include "edclass_unk.h"
 #include "edtools_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h/
@@ -313,7 +315,7 @@ Unk_EdStreamDtorC::~Unk_EdStreamDtorC() {}
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00795e70
-void EdStream::SetMemoryBuffer(MemoryBuffer *buffer) { memory_buffer = buffer; }
+void EdStream::SetLayer(i32 value) { layer = value; }
 
 // SYNTHETIC: LEGOBATMAN 0x00795e80 EdStream::`scalar deleting destructor'
 
@@ -369,10 +371,14 @@ i32 Unk_00795f00(i32 a, i32 b) { return b; }
 // FUNCTION: LEGOBATMAN 0x00795f10
 void Unk_00795f10(void) {}
 
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc editor/edlevelall.cpp
+struct Unk_00795f20_s {
+  u8 unk_00[0x1c];
+  i32 flags; // 0x1c
+  i32 HasFlags(i32 mask);
+};
+
 // FUNCTION: LEGOBATMAN 0x00795f20
-i32 EdStream::HasFlags(i32 mask) { return (flags & mask) != 0; }
+i32 Unk_00795f20_s::HasFlags(i32 mask) { return (flags & mask) != 0; }
 
 struct EdClass {
   u8 unk_00[0x4];
@@ -555,7 +561,7 @@ i32 BaseEditor::ReadBlock(i32) { return 0; }
 void BaseEditor::V4(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796120
-void BaseEditor::V5(i32) {}
+void BaseEditor::Serialise(EdStream &) {}
 
 // FUNCTION: LEGOBATMAN 0x00796130
 void BaseEditor::V6(i32) {}
@@ -684,11 +690,8 @@ struct Unk_00796290_s {
 // FUNCTION: LEGOBATMAN 0x00796290
 i32 Unk_00796290_s::Get() { return value; }
 
-// Base with only a virtual destructor (vtable 0x86805c), and its destructor
-// body as emitted for two derived-class destructors.
-struct EdClassInterface {
-  virtual ~EdClassInterface() {}
-};
+// EdClassInterface's destructor body, as emitted for two derived-class
+// destructors.
 struct Unk_InterfaceDtorA : EdClassInterface {
   ~Unk_InterfaceDtorA();
 };
@@ -707,23 +710,6 @@ void *Unk_007962b0(i32 size) {
 // Pool delete of a 0x20-byte class.
 // FUNCTION: LEGOBATMAN 0x007962d0
 void Unk_007962d0(void *p) { g_unk02a125cc->Free(p, 0x20); }
-
-// Empty virtual bodies of the vtable at 0x90ae1c.
-struct Unk_SubSystemBodies {
-  void V0();
-  void V1(i32, i32, i32);
-  void V2();
-  void V3(i32);
-  void V4(i32);
-  void V5();
-};
-
-// Class whose instances are never heap-deleted: the scalar deleting destructor
-// only sets the vptr.
-struct EdSubSystem {
-  virtual ~EdSubSystem() {}
-  static void operator delete(void *) {}
-};
 
 struct Unk_00796310_s {
   u8 unk_00[0xc];
@@ -762,7 +748,7 @@ struct Unk_007963f0_s : Unk_ObjectInterface {
 Unk_007963f0_s::Unk_007963f0_s() {}
 
 // FUNCTION: LEGOBATMAN 0x00796400
-void Unk_SubSystemBodies::V0() {}
+void Unk_00796400() {}
 
 // EdSubSystem's destructor body, as emitted for a derived-class destructor.
 struct Unk_SubSystemDtor : EdSubSystem {
@@ -783,19 +769,19 @@ Unk_SubSystemDtor::~Unk_SubSystemDtor() {}
 void Unk_00796430(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00796440
-void Unk_SubSystemBodies::V1(i32, i32, i32) {}
+void EdSubSystem::SubInitialise(VARIPTR &, VARIPTR &, i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796450
-void Unk_SubSystemBodies::V2() {}
+void EdSubSystem::SubReset() {}
 
 // FUNCTION: LEGOBATMAN 0x00796460
-void Unk_SubSystemBodies::V3(i32) {}
+void EdSubSystem::Unk0c(f32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796470
-void Unk_SubSystemBodies::V4(i32) {}
+void EdSubSystem::Unk10(f32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796480
-void Unk_SubSystemBodies::V5() {}
+void EdSubSystem::SubRender() {}
 
 // SYNTHETIC: LEGOBATMAN 0x00796490 EdSubSystem::`scalar deleting destructor'
 
@@ -905,7 +891,7 @@ struct Unk_00796600_s {
 i32 Unk_00796600_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00796610
-void BaseEditor::Initialise(void *begin, void *finish, i32 value) {
+void BaseEditor::Initialise(VARIPTR &begin, VARIPTR &finish, i32 value) {
   id = value;
 }
 
@@ -1000,34 +986,14 @@ extern EdClassView *g_unk009a930c; // theRegistry.classes
 // GLOBAL: LEGOBATMAN 0x009a9330
 extern i32 g_unk009a9330; // theRegistry.class_count
 
-// saga ClassEditor: broadcasts to every registered class interface.
-struct ClassEditorView {
-  void Unk796760(i32 level);
-  void Unk7967b0(i32 level);
-  void Unk796800();
-  void Unk796840();
-  void Unk796880();
-  void Unk7968c0(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk796910(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk796960(MemoryBuffer *a, MemoryBuffer *b);
-  void Unk7969b0();
-  void Unk7969f0();
-};
-
-// Empty virtual bodies of the vtable at 0x90afc8.
-struct Unk_ClassEditorBodies {
-  i32 V3(i32);
-  void V4(i32);
-};
-
 // FUNCTION: LEGOBATMAN 0x00796740
-i32 Unk_ClassEditorBodies::V3(i32) { return 0; }
+i32 ClassEditor::ReadBlock(i32) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00796750
-void Unk_ClassEditorBodies::V4(i32) {}
+void ClassEditor::V4(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796760
-void ClassEditorView::Unk796760(i32 level) {
+void ClassEditor::V6(i32 level) {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     if (g_unk009a930c[i].object_interface != NULL) {
@@ -1037,7 +1003,7 @@ void ClassEditorView::Unk796760(i32 level) {
 }
 
 // FUNCTION: LEGOBATMAN 0x007967b0
-void ClassEditorView::Unk7967b0(i32 level) {
+void ClassEditor::ClearLevel(i32 level) {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     if (g_unk009a930c[i].object_interface != NULL) {
@@ -1047,7 +1013,7 @@ void ClassEditorView::Unk7967b0(i32 level) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00796800
-void ClassEditorView::Unk796800() {
+void ClassEditor::Flush() {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     if (g_unk009a930c[i].object_interface != NULL) {
@@ -1057,7 +1023,7 @@ void ClassEditorView::Unk796800() {
 }
 
 // FUNCTION: LEGOBATMAN 0x00796840
-void ClassEditorView::Unk796840() {
+void ClassEditor::Enter() {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     if (g_unk009a930c[i].object_interface != NULL) {
@@ -1067,7 +1033,7 @@ void ClassEditorView::Unk796840() {
 }
 
 // FUNCTION: LEGOBATMAN 0x00796880
-void ClassEditorView::Unk796880() {
+void ClassEditor::Exit() {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     if (g_unk009a930c[i].object_interface != NULL) {
@@ -1077,7 +1043,7 @@ void ClassEditorView::Unk796880() {
 }
 
 // FUNCTION: LEGOBATMAN 0x007968c0
-void ClassEditorView::Unk7968c0(MemoryBuffer *a, MemoryBuffer *b) {
+void ClassEditor::Unk7968c0(MemoryBuffer *a, MemoryBuffer *b) {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     EdClassView *c = &g_unk009a930c[i];
@@ -1088,7 +1054,7 @@ void ClassEditorView::Unk7968c0(MemoryBuffer *a, MemoryBuffer *b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00796910
-void ClassEditorView::Unk796910(MemoryBuffer *a, MemoryBuffer *b) {
+void ClassEditor::Unk796910(MemoryBuffer *a, MemoryBuffer *b) {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     EdClassView *c = &g_unk009a930c[i];
@@ -1099,7 +1065,7 @@ void ClassEditorView::Unk796910(MemoryBuffer *a, MemoryBuffer *b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00796960
-void ClassEditorView::Unk796960(MemoryBuffer *a, MemoryBuffer *b) {
+void ClassEditor::Unk796960(MemoryBuffer *a, MemoryBuffer *b) {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     EdClassView *c = &g_unk009a930c[i];
@@ -1110,7 +1076,7 @@ void ClassEditorView::Unk796960(MemoryBuffer *a, MemoryBuffer *b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x007969b0
-void ClassEditorView::Unk7969b0() {
+void ClassEditor::Unk7969b0() {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     EdClassView *c = &g_unk009a930c[i];
@@ -1121,7 +1087,7 @@ void ClassEditorView::Unk7969b0() {
 }
 
 // FUNCTION: LEGOBATMAN 0x007969f0
-void ClassEditorView::Unk7969f0() {
+void ClassEditor::Unk7969f0() {
   i32 i;
   for (i = 0; i < g_unk009a9330; i++) {
     EdClassView *c = &g_unk009a930c[i];
@@ -1382,8 +1348,13 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour,
 // theClassEditor (0x009a92e0) broadcasts; 0x796910 / 0x796960 are saga's
 // PreLoadInitialisation / PostLoadInitialisation (call sites in the multi-load
 // pair). from saga-pc editor/edlevelall.cpp
-struct LevelEditor {
-  u32 unk00[10];
+class LevelEditor : public BaseThing {
+public:
+  virtual const char *GetName();
+  virtual void ProcessEvenWhenPaused(ThingProcessData *data);
+  virtual void Display(ThingRenderData *data);
+
+  u32 unk10[6];
   i32 editor_buffer_from_front; // 0x28
   u32 unk2c;
   i32 reset_pending; // 0x30 (scene count)
@@ -1422,7 +1393,7 @@ struct LevelEditor {
 // GLOBAL: LEGOBATMAN 0x009a9228
 char *EdLevelFileExtension = ".led";
 // GLOBAL: LEGOBATMAN 0x009a92e0
-extern ClassEditorView theClassEditor;
+extern ClassEditor theClassEditor;
 
 // FUNCTION: LEGOBATMAN 0x007989b0
 void LevelEditor::BeginMultiLoad(VARIPTR *buffer, VARIPTR *buffer_end) {
@@ -1561,17 +1532,11 @@ i32 LevelEditor::GetSceneFlag3(i32 index) {
   return 0;
 }
 
-// Empty virtual bodies of the vtable at 0x90b3b0.
-struct Unk_Vt90b3b0Bodies {
-  void V4(i32);
-  void V7(i32);
-};
-
 // FUNCTION: LEGOBATMAN 0x00798d20
-void Unk_Vt90b3b0Bodies::V4(i32) {}
+void LevelEditor::ProcessEvenWhenPaused(ThingProcessData *data) {}
 
 // FUNCTION: LEGOBATMAN 0x00798d30
-void Unk_Vt90b3b0Bodies::V7(i32) {}
+void LevelEditor::Display(ThingRenderData *data) {}
 
 // FUNCTION: LEGOBATMAN 0x00798d40
 EdString::~EdString() {
@@ -2323,15 +2288,6 @@ void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
   NewMtx = 0;
 }
 
-// Declared here as in unk_0079e2d0.cpp.
-class BaseThing {
-public:
-  virtual ~BaseThing();
-  u32 unknown_04;
-  u32 flags;
-  i32 timed;
-};
-
 // Destructor of a BaseThing with a member of the 0x90ace0 interface.
 struct __declspec(novtable) Unk_007989a0_s : BaseThing {
   Unk007961e0 member; // 0x10
@@ -2455,7 +2411,6 @@ void (MemoryBuffer::*Unk_SetUser())(VARIPTR *, VARIPTR *) {
   return &MemoryBuffer::Set;
 }
 
-BaseEditor::BaseEditor() throw() {}
 Unk007961e0::Unk007961e0() {}
 void Unk_DtorUsers() {
   delete new BaseEditor;

@@ -396,7 +396,6 @@ struct Unk0051ccb0 {
 
 extern "C" void *PcOpenPlatformFile(const char *name, const char *prefix, int a,
                                     const char *mode);
-extern const char g_str00851479[];
 extern char g_unk0094c048;
 
 // FUNCTION: LEGOBATMAN 0x0051cb80
@@ -411,7 +410,7 @@ void Unk0051ccb0::FUN_0051cb90(void *dest, const char *path) {
     NuStrCpy(name, path);
     NuStrCat(name, "Mappings.dat");
     memset(dest, 0, 0x2700);
-    FILE *f = (FILE *)PcOpenPlatformFile(name, g_str00851479, 0, "rb");
+    FILE *f = (FILE *)PcOpenPlatformFile(name, "", 0, "rb");
     if (f != NULL) {
       int size;
       fseek(f, 0, 2);
@@ -2886,7 +2885,7 @@ void InputRemapClass::DebugSaveMappingAsText(char *dir,
     FILE *f;
     FUN_0051cd40(m->name, name);
     sprintf(path, "%s%s_v%d.txt", dir, name, m->version);
-    f = (FILE *)PcOpenPlatformFile(path, g_str00851479, 0, "w");
+    f = (FILE *)PcOpenPlatformFile(path, "", 0, "w");
     if (f != 0) {
       ((pcfull::PC_INPUT_RUNTIME *)this)
           ->FormatConfigText(text, (PC_INPUT_CONFIG *)m);
@@ -3555,6 +3554,7 @@ i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
       expected = 3;
     }
     if (simple != 0 && value < 8) {
+      extern const char g_str00851479[];
       char text[5] = {g_str00851479[0]};
       value *= 2;
       if (command->active == expected) {
@@ -5355,6 +5355,7 @@ struct DiFactory {
 static i32 PcInputSelectedPort = -1;
 // GLOBAL: LEGOBATMAN 0x009d02d0
 DiCaps PcKeyboardCapabilities;
+struct _DIDATAFORMAT;
 // GLOBAL: LEGOBATMAN 0x00909eb4
 extern "C" const struct _DIDATAFORMAT c_dfDIJoystick2;
 // GLOBAL: LEGOBATMAN 0x00909cac

@@ -1668,7 +1668,6 @@ struct Unk5990d0Tab {
   void **c;
 };
 i32 g_unk00a9475c;
-extern char DAT_00869030[];
 
 // FUNCTION: LEGOBATMAN 0x005990d0
 static void FUN_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
@@ -1691,13 +1690,13 @@ go:
   if (tab->a[e->idx] != 0 || tab->b[e->idx] != 0 || tab->c[e->idx] != 0)
     return;
   if (f & 4) {
-    NuStrCpy(buf, DAT_00869030);
+    NuStrCpy(buf, "chars\\commonanims\\");
     NuStrCat(buf, e->name);
     NuStrCat(buf, str);
     tab->b[e->idx] = FUN_00598f60(buf, block, flag, tag, 0);
   }
   if (e->flags & 8) {
-    NuStrCpy(buf, DAT_00869030);
+    NuStrCpy(buf, "chars\\commonanims\\");
     NuStrCat(buf, e->name);
     NuStrCat(buf, str2);
     tab->c[e->idx] = FUN_00598f60(buf, block, flag, tag, 1);

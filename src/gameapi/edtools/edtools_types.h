@@ -67,18 +67,11 @@ struct MemoryBuffer { // size 0x10
   }
 };
 
-class EdStream { // size 0x20
+class EdStream { // size 0x24
 public:
   EdStream();
-
-  EdStream(MemoryBuffer *buffer, MemoryBuffer *secondary) {
-    memory_buffer = buffer;
-    secondary_buffer = secondary;
-    mode = 0;
-    swap_endianness = 0;
-    flags = 0;
-  }
-
+  EdStream(MemoryBuffer *buffer);
+  EdStream(MemoryBuffer *buffer, MemoryBuffer *secondary);
   virtual ~EdStream() {}
 
   virtual i32 Eat(i32, i32) = 0;
@@ -93,10 +86,8 @@ public:
   i32 SerialiseU8(u8 &value);
   i32 SerialiseI32(i32 &value);
 
-  EdStream(MemoryBuffer *buffer);
   i32 GetMode();
-  i32 HasFlags(i32 mask);
-  void SetMemoryBuffer(MemoryBuffer *buffer);
+  void SetLayer(i32 value);
   i32 SerialiseInt32(i32 &value);
   i32 SerialiseByte(u8 &value);
 
@@ -104,9 +95,10 @@ public:
   i32 mode;                       // 0x08
   i32 swap_endianness;            // 0x0c
   i32 led_file;                   // 0x10
-  MemoryBuffer *memory_buffer;    // 0x14
-  MemoryBuffer *secondary_buffer; // 0x18
-  i32 flags;                      // 0x1c
+  i32 layer;                      // 0x14
+  MemoryBuffer *memory_buffer;    // 0x18
+  MemoryBuffer *secondary_buffer; // 0x1c
+  i32 flags;                      // 0x20
 };
 
 struct EdString { // size 0x4

@@ -1681,8 +1681,6 @@ extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4);
 int NuPadGetPort(int i);
 extern char g_getbutton_buf[];
 
-// GLOBAL: LEGOBATMAN 0x00851479
-extern const char g_str00851479[];
 extern "C" void *memset(void *, int, unsigned);
 
 // FUNCTION: LEGOBATMAN 0x006c3fe0
@@ -1696,6 +1694,8 @@ void Unk_006c4000(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006c4010
 void Unk_006c4010(void) {}
+
+extern const char g_str00851479[];
 
 // FUNCTION: LEGOBATMAN 0x006c4020
 extern "C" char *getbutton(int ctrl, int pad0, int pad1) {
@@ -3121,7 +3121,7 @@ void Unk_006c6f30(void) {
 // GLOBAL: LEGOBATMAN 0x0099e4bc
 extern unsigned short *g_txt_PC_FAILEDTOLOAD;
 // GLOBAL: LEGOBATMAN 0x0099e4dc
-char *g_unk0099e4dc = (char *)&g_str00859b14;
+char *g_unk0099e4dc = " ";
 // GLOBAL: LEGOBATMAN 0x00ad7334
 i32 g_unk00ad7334;
 

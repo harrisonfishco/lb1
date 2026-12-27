@@ -2067,7 +2067,7 @@ extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00966b44
 f32 g_unk00966b44 = 6.0f;
 extern f32 FadeSysFade;
-extern i32 g_unk0085ad44;
+extern const i32 g_unk0085ad44;
 extern i32 GAMEDEMO;
 i32 g_unk0096030c = 1;
 i32 g_unk00ad1a10;
@@ -2617,7 +2617,7 @@ void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0085ad44
-extern i32 g_unk0085ad44;
+extern const i32 g_unk0085ad44;
 
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 extern LEVELDATA_s *TITLES_LDATA;

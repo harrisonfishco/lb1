@@ -40,8 +40,6 @@ i32 ActionFromName(const char *name);
 int NuStrCmp(const char *a, const char *b);
 char *NuSpecialGetName(nuhspecial_s *sp);
 int NuSpecialExistsFn(nuhspecial_s *sp);
-// GLOBAL: LEGOBATMAN 0x00851479
-extern const char g_str00851479[];
 
 struct Unk663930Elem {
   char pad0[4];
@@ -102,7 +100,7 @@ void Unk_00663930(Unk663930Ref *key, Unk663930Ref *other, const char *name,
       T[i].off = *off;
       T[i].rangeSqr = range * range;
       Unk663930Scene *scene = T[i].key->scene;
-      if (NuStrCmp(name, g_str00851479) != 0) {
+      if (NuStrCmp(name, "") != 0) {
         for (i32 j = 0; j < scene->count; j++) {
           if (NuSpecialExistsFn((nuhspecial_s *)scene->elems[j].special) &&
               NuStrCmp(

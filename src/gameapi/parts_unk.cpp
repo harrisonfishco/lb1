@@ -77,6 +77,7 @@ extern EDPP_PARTICLE edpp_ptls[512];
 void edanimSoundPlace(i32 sound_index, NUVEC *position);
 
 i32 edanim_sound_type;
+extern const f64 g_unk00851130;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -2177,9 +2178,6 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
   }
   return -1;
 }
-
-// GLOBAL: LEGOBATMAN 0x00851130
-extern const f64 g_unk00851130;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00580ce0

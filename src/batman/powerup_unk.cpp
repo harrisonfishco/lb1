@@ -722,10 +722,9 @@ f32 NuFmod(f32 a, f32 b);
 void Hint_SetHintFromId(i32 id, i32 force, i32 allow_completed);
 i32 RotDiff(u16 current, u16 target);
 
-// GLOBAL: LEGOBATMAN 0x00851bb8
-extern const f64 g_unk00851bb8;
 // GLOBAL: LEGOBATMAN 0x009c8f30
 extern f32 g_unk009c8f30;
+extern const f64 g_unk00851bb8;
 extern i32 GAMEDEMO;
 
 struct CoinPartViewImpact {

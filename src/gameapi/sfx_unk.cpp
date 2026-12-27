@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "basething_unk.h"
 #include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
@@ -2317,13 +2318,6 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00674bd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-class ThingManager {
-public:
-  ThingManager();
-  virtual ~ThingManager() {}
-  char pad[0x114];
-};
 
 class SfxThingManager : public ThingManager {
 public:

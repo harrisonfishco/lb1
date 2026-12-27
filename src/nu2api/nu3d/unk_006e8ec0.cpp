@@ -14,7 +14,7 @@ extern nueffecttex_s *g_unk029dcc08; // the back buffer's effect texture
 struct NUATTACH_s {};
 
 struct NuPostFilterGen {
-  virtual ~NuPostFilterGen();
+  virtual ~NuPostFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
@@ -226,10 +226,12 @@ struct Unk006e8540Obj {
 // FUNCTION: LEGOBATMAN 0x006e8540
 u8 Unk006e8540Obj::Unk_006e8540(i32 i) { return flags[i]; }
 
-extern char NuPostFilterGen_vtable[];
-
+// NuPostFilterGen's destructor body, as emitted for three filters'
+// destructors (the other two are 0x006e8cb0 and 0x006e8cf0).
 // FUNCTION: LEGOBATMAN 0x006e8550
-void __fastcall Unk_006e8550(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006e8550(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 // FUNCTION: LEGOBATMAN 0x006e8560
 void NuMainFilter::destroyResources() { NuMainFilterGen::destroyResources(); }
@@ -457,7 +459,9 @@ void NuSpeedBlurFilter::destroyTextureResources() {}
 void NuSpeedBlurFilter::FUN_006e8ca0(i32, i32) {}
 
 // FUNCTION: LEGOBATMAN 0x006e8cb0
-void __fastcall Unk_006e8cb0(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006e8cb0(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 // FUNCTION: LEGOBATMAN 0x006e8cc0
 void NuProcessColourFilter::initTextureResources(i32, i32) {}
@@ -469,7 +473,9 @@ void NuProcessColourFilter::destroyTextureResources() {}
 void NuProcessColourFilter::FUN_006e8ce0(i32, i32) {}
 
 // FUNCTION: LEGOBATMAN 0x006e8cf0
-void __fastcall Unk_006e8cf0(void **self) { *self = NuPostFilterGen_vtable; }
+void __fastcall Unk_006e8cf0(NuPostFilterGen *self) {
+  self->NuPostFilterGen::~NuPostFilterGen();
+}
 
 #include <math.h>
 #include <stdlib.h>

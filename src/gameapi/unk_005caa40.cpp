@@ -1304,7 +1304,6 @@ struct Unk5ccee0Obj {
   u8 pad74[0x7e - 0x74];
   u16 flags;
 };
-extern f32 g_unk008510d4;
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x005ccee0

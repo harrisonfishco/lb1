@@ -628,7 +628,6 @@ struct World0041e4f0 {
 };
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-extern "C" char DAT_00852228[];
 void AIScriptProcessorInit(AISYS_s *system, AIPACKET_s *packet,
                            AISCRIPTPROCESS_s *processor, AICREATURE_s *creature,
                            char *script_name, char *start_state_name,
@@ -648,7 +647,7 @@ void FUN_0041e4f0(char *obj) {
     } else {
       AIScriptProcessorInit((AISYS_s *)(((World0041e4f0 *)WORLD)->ai),
                             (AIPACKET_s *)slot, (AISCRIPTPROCESS_s *)slot, 0, 0,
-                            (char *)((int)DAT_00852228), 0, (AISCRIPT_s *)p, 0);
+                            "InActive", 0, (AISCRIPT_s *)p, 0);
     }
     *(int *)(obj + 0x2f4) = 0;
   }

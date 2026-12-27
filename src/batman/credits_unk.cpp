@@ -473,7 +473,7 @@ void Credits_Init_Game(WORLDINFO_s *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0085ad44
-extern i32 g_unk0085ad44;
+extern const i32 g_unk0085ad44;
 void FUN_00434120(void);
 
 // FUNCTION: LEGOBATMAN 0x004a6dc0

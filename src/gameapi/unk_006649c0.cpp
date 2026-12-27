@@ -38,8 +38,6 @@ struct GameObject_s;
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
 
-// GLOBAL: LEGOBATMAN 0x00851130
-extern const f64 g_unk00851130;
 // GLOBAL: LEGOBATMAN 0x00ab0648
 extern u8 g_unk00ab0648;
 // GLOBAL: LEGOBATMAN 0x0095fd2c

@@ -10,7 +10,9 @@
 #include "../nu2api/nucore/nuthread.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/vuvec_unk.h"
+#include "basething_unk.h"
 #include "gameapi_types.h"
+#include "rtlhelper_unk.h"
 #include <new>
 #include <string.h>
 
@@ -57,15 +59,15 @@ struct RtlSet0058f540 {
 
 static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
   i32 slot = Placeable_CurrentLedFile;
-  if (g_unk0095e39c[slot] == 0) {
-    g_unk0095e39c[slot] =
+  if (theRTLHelper.tables[slot] == 0) {
+    theRTLHelper.tables[slot] =
         g_unk02a125cc->Alloc(0x6fac, 1,
                              (i32) "c:\\tt\\legobatman1_clean\\batman_"
                                    "resub2\\gameapi\\rtl\\rtleditor.cpp",
                              0x16d);
-    *(i32 *)(g_unk0095e39c[slot] + 0x4f84) = 0;
+    *(i32 *)(theRTLHelper.tables[slot] + 0x4f84) = 0;
   }
-  (*(char **)&curr_set) = g_unk0095e39c[slot];
+  (*(char **)&curr_set) = theRTLHelper.tables[slot];
   if ((*(char **)&curr_set) != 0) {
     for (i32 i = 0; i < 32; ++i) {
       if (((RtlSet0058f540 *)(*(char **)&curr_set))->fog[i].type == 0) {
@@ -77,7 +79,7 @@ static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0058f540
-char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
+void *FogHelper::CreateObject(void *data, i32 index, i32 flags) {
   RtlFog0058f540 *fog = fogAlloc0058f540();
   if (fog != 0) {
     fog->type = 1;
@@ -99,15 +101,15 @@ char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
     fog->depth_of_field_fstop = 1;
     fog->led_file = Placeable_CurrentLedFile;
   }
-  return (char *)fog;
+  return fog;
 }
 
 // FUNCTION: LEGOBATMAN 0x0058f640
-void __stdcall FUN_0058f640(char *light, int unused) {
-  char *p = g_unk0095e39c[light[0x38]];
+void FogHelper::DestroyObject(void *object, i32 flags) {
+  char *p = theRTLHelper.tables[((char *)object)[0x38]];
   (*(char **)&curr_set) = p;
   if (p) {
-    FUN_0058b970((struct Unk0058b970Elem *)light);
+    FUN_0058b970((struct Unk0058b970Elem *)object);
   }
 }
 #pragma optimize("", off)
@@ -1144,64 +1146,9 @@ void Unk_00590bd0(void) {}
 // FUNCTION: LEGOBATMAN 0x00590be0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct ThingRemoveData;
-struct ThingLevelData;
-struct ThingResetData;
 struct ThingProcessData {
   u32 u00;
   i32 paused; // 0x04
-};
-struct ThingRenderData;
-
-class BaseThing {
-public:
-  BaseThing();
-  virtual ~BaseThing();                                       // 0
-  virtual void Vfn1() = 0;                                    // 1
-  virtual i32 RemoveDependancies(ThingRemoveData *data);      // 2
-  virtual void EnterLevel(ThingLevelData *data);              // 3
-  virtual void ExitLevel(ThingLevelData *data);               // 4
-  virtual void Reset(ThingResetData *data);                   // 5
-  virtual void Process(ThingProcessData *data);               // 6
-  virtual void ProcessEvenWhenPaused(ThingProcessData *data); // 7
-  virtual void ProcessOnlyWhenPaused(ThingProcessData *data); // 8
-  virtual void Render(ThingRenderData *data);                 // 9
-  virtual void Display(ThingRenderData *data);                // 10
-  virtual void Effects(ThingRenderData *data);                // 11
-
-  u32 u04; // 0x04
-  // 0x08: bit 0 no RemoveDependancies, 1 no EnterLevel, 2 no ExitLevel,
-  // 3 no Reset
-  u32 flags; // 0x08
-  i32 timed; // 0x0c, wrap the calls in timing bars
-
-  i32 IsActionEnabled(i32 action);
-};
-
-class ThingManager {
-public:
-  ThingManager();
-  virtual ~ThingManager();
-  virtual BaseThing *AddThing(BaseThing *thing);
-  virtual BaseThing *AddThingAfterThis(BaseThing *thing);
-  virtual void RemoveTemporaryThings();
-  virtual i32 RemoveDependanciesThings(ThingRemoveData *data);
-  virtual void ResetThings(ThingResetData *data);
-  virtual void EnterLevelThings(ThingLevelData *data);
-  virtual void ExitLevelThings(ThingLevelData *data);
-  virtual void ProcessThings(ThingProcessData *data);
-  virtual void RenderThings(ThingRenderData *data);
-  virtual void DisplayThings(ThingRenderData *data);
-  virtual void EffectsThings(ThingRenderData *data);
-  void RenderTimingBars() const;
-  void EnableActions(u32 id, u32 flags, i32 clear);
-
-  BaseThing *things[0x40]; // 0x004
-  i32 count;               // 0x104
-  i32 permanent;           // 0x108, things below this survive
-  i32 pending;             // 0x10c
-  i32 timer;               // 0x110
-  i32 show_timing;         // 0x114
 };
 
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
@@ -1293,7 +1240,6 @@ struct FreeNode00590df0 {
   FreeNode00590df0 *next;
   u32 size;
 };
-extern char g_unk00868040[];
 
 // The guard size on each side of a block while tracking is enabled.
 inline int Bit(ChainOwnerB *pool) {
@@ -1411,8 +1357,8 @@ char *ChainOwnerB::Fn590df0(i32 n) {
     peak = 0;
   }
   if (cur != 0) {
-    NuMemCpy((char *)cur + Bit(this), g_unk00868040, Bit(this));
-    NuMemCpy((char *)cur - Bit2(this) + size, g_unk00868040, Bit(this));
+    NuMemCpy((char *)cur + Bit(this), "BAADFOODBAADFOOD", Bit(this));
+    NuMemCpy((char *)cur - Bit2(this) + size, "BAADFOODBAADFOOD", Bit(this));
     return (char *)cur + Bit(this) + Bit2(this);
   }
   return 0;
@@ -2098,7 +2044,14 @@ ThingManager::ThingManager() {
 }
 
 // FUNCTION: LEGOBATMAN 0x005913a0
-ThingManager::~ThingManager() {}
+#if 0
+ThingManager::~ThingManager();
+#endif
+#pragma inline_depth(0)
+void Unk_InlineUser_005913a0(ThingManager *manager) {
+  manager->ThingManager::~ThingManager();
+}
+#pragma inline_depth()
 
 // SYNTHETIC: LEGOBATMAN 0x005913b0 ThingManager::`scalar deleting destructor'
 
@@ -2537,14 +2490,12 @@ Unk00592840 *Unk00592840::AddNode(void *a) {
   return n;
 }
 
-extern const char g_str00851479[];
-
 // FUNCTION: LEGOBATMAN 0x00592870
 Unk00592840::Unk00592840(Unk00592870Child *p) {
   head = 0;
   tail = 0;
   count = 0;
-  Unk005925a0Str tmp(g_str00851479);
+  Unk005925a0Str tmp("");
   ((Unk00591bc0Obj *)&str)->Copy((Unk00591bc0Obj *)&tmp);
   f38 = p;
   if (p && !g_Unk00a93ff0) {

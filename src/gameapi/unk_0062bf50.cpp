@@ -811,7 +811,6 @@ void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
 void FUN_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);
 void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
-extern char g_unk00859b84[];
 extern f32 FadeSysFade;
 extern f32 ForceGlowTime;
 extern f32 ForceGlowHoldDuration;
@@ -901,9 +900,8 @@ void FUN_0062c8e0(char *arg) {
       (pos = FUN_0062c5e0(arg)) != 0) {
     i32 f = ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->fb82].v[1];
     if (f & 1) {
-      Unk62c8e0Msg *m =
-          (Unk62c8e0Msg *)AddGameMessage(g_unk00859b84, (nuvec_s *)pos, 2.0f, 0,
-                                         0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
+      Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
+          "X", (nuvec_s *)pos, 2.0f, 0, 0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
       if (m != 0) {
         m->fn110 = ((void (*)(void *))FUN_005f25e0);
         if (o->f24c == 0 || o->f24c == 1) {
@@ -959,7 +957,7 @@ void FUN_0062c8e0(char *arg) {
       if (o->f1fc & 0x80) {
         if (o->f24c == 0 || o->f24c == 1) {
           Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
-              g_unk00859b84, (nuvec_s *)pos,
+              "X", (nuvec_s *)pos,
               (((Unk62c8e0World *)WORLD)->cam != 0
                    ? ((Unk62c8e0World *)WORLD)->cam->fb8
                    : AreaPickupScale) *

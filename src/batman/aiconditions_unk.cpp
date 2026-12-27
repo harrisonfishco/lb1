@@ -1661,10 +1661,8 @@ struct SuitRouteItemData {
   i32 id;
   i32 pad4c;
 };
-extern char g_emptystr[];
 // GLOBAL: LEGOBATMAN 0x00965a18
-SuitRouteItemData g_unk00965a18[1] = {
-    {{g_emptystr, g_emptystr, g_emptystr}, {0}, "??", -1}};
+SuitRouteItemData g_unk00965a18[1] = {{{"?", "?", "?"}, {0}, "??", -1}};
 // GLOBAL: LEGOBATMAN 0x00965a68
 SuitRouteList g_unk00965a68 = {(SuitRouteRecord *)g_unk00965a18, 1};
 // GLOBAL: LEGOBATMAN 0x00965a14
@@ -1921,6 +1919,14 @@ u32 Techno_GetFlag25(struct TechnoFlagView *t);
 void ResetPlayerMoves(GameObject_s *object_);
 // GLOBAL: LEGOBATMAN 0x00851120
 extern const f32 g_unk00851120 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x008510d4
+extern const f32 g_unk008510d4 = 0.25f;
+// GLOBAL: LEGOBATMAN 0x00851130
+extern const f64 g_unk00851130 = 0.0;
+// GLOBAL: LEGOBATMAN 0x00851460
+extern const f64 g_unk00851460 = 0.3f;
+// GLOBAL: LEGOBATMAN 0x00851bb8
+extern const f64 g_unk00851bb8 = 1.5;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 extern u32 g_ab0570;
