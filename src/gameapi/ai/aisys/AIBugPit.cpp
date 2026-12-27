@@ -144,25 +144,14 @@ f32 Unk_Floorf_006a1670(f32 value) {
   return result;
 }
 
-struct ChainNode {
-  ChainNode *next;
-};
-struct ChainOwner {
-  i32 count;              // 0x00
-  i32 peak;               // 0x04
-  i32 flag8;              // 0x08
-  i32 bucket_count[0x8b]; // 0x0c
-  u8 pad_0x238[0x20];
-  ChainNode *bucket[0x8b]; // 0x258
-  void Unlink(char *arg, i32 unused);
-
-  // Release with a constant size, as inlined into the pool deletes.
+struct ChainPool : ChainOwnerB {
+  // Release() with a constant size, as inlined into the class deletes.
   __forceinline void Free(void *p, i32 size) {
     if (p != NULL) {
       Unlink((char *)p, size);
       i32 index = (size - 1) / 32;
-      ((ChainNode *)p)->next = bucket[index];
-      bucket[index] = (ChainNode *)p;
+      *(ChainNodeB **)p = bucket[index];
+      bucket[index] = (ChainNodeB *)p;
       count++;
       bucket_count[index]++;
     }
@@ -178,7 +167,7 @@ char *Unk_006a16b0(i32 size) {
 
 // Pool delete of a 0x20-byte block.
 // FUNCTION: LEGOBATMAN 0x006a16d0
-void Unk_006a16d0(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x20); }
+void Unk_006a16d0(void *p) { ((ChainPool *)g_memPool)->Free(p, 0x20); }
 
 // FUNCTION: LEGOBATMAN 0x006a1710
 void Unk_006a1710(void) {}
@@ -191,7 +180,7 @@ char *Unk_006a1720(i32 size) {
 
 // Pool delete of a 0x60-byte block.
 // FUNCTION: LEGOBATMAN 0x006a1740
-void Unk_006a1740(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x60); }
+void Unk_006a1740(void *p) { ((ChainPool *)g_memPool)->Free(p, 0x60); }
 
 // FUNCTION: LEGOBATMAN 0x006a1780
 char *Unk_006a1780(i32 size) {
@@ -200,7 +189,7 @@ char *Unk_006a1780(i32 size) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006a17a0
-void Unk_006a17a0(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x60); }
+void Unk_006a17a0(void *p) { ((ChainPool *)g_memPool)->Free(p, 0x60); }
 
 // Lone `ret`s in the shipped build (debug reports compiled out; bodies in
 // unk_0069e110.cpp). Static and empty: calls vanish until one passes a pointer
@@ -8898,15 +8887,11 @@ struct ChainNodeB {
   i32 size;
 };
 
-struct UnkPool00591f90 {
-  void Free(int n);
-};
-
 // FUNCTION: LEGOBATMAN 0x006b0630
 void Unk_006b0630(ChainNodeB **node) {
   ((ChainOwnerB *)g_memPool)->Release(*node, (*node)->size, 0);
   *node = 0;
-  ((UnkPool00591f90 *)g_memPool)->Free(0);
+  ((ChainOwnerB *)g_memPool)->Fn591f90(0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0660
@@ -9422,10 +9407,6 @@ i32 __stdcall Unk_006b1b40(i32 a, AIBugPitRangeView *view,
   return 0;
 }
 
-struct ChainOwner32 {
-  void Unlink(char *arg, i32 unused);
-};
-
 // The 0x20-byte bucket of the pool behind g_memPool.
 struct BugPitPool32 {
   i32 total;
@@ -9438,7 +9419,7 @@ struct BugPitPool32 {
     if (!p) {
       return;
     }
-    ((ChainOwner32 *)this)->Unlink((char *)p, 0x20);
+    ((ChainOwnerB *)this)->Unlink((char *)p, 0x20);
     void **list = &head;
     *(void **)p = *list;
     *list = p;
@@ -12607,10 +12588,6 @@ void AIBugPitGrid32::AdvanceCells() {
   }
 }
 
-struct BugPitPoolAlloc {
-  void *Alloc(i32 size, i32 clear, const char *file, i32 line);
-};
-
 struct BugPitElem48 {
   u8 data[0x30];
 };
@@ -12625,11 +12602,12 @@ struct BugPitElem48Buffer {
 // FUNCTION: LEGOBATMAN 0x006b95a0
 void BugPitElem48Buffer::Alloc(BugPitElem48 *&out, i32 count) {
   i32 bytes = count * sizeof(BugPitElem48);
-  data = (BugPitElem48 *)((BugPitPoolAlloc *)g_memPool)
-             ->Alloc(bytes, 1,
-                     "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                     "aisys\\AIBugPit.h",
-                     0x23);
+  data = (BugPitElem48 *)((ChainOwnerB *)g_memPool)
+             ->Alloc(
+                 bytes, 1,
+                 (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
+                       "aisys\\AIBugPit.h",
+                 0x23);
   size = bytes;
   out = data;
 }
@@ -12657,11 +12635,12 @@ struct BugDensityZoneBuffer {
 // FUNCTION: LEGOBATMAN 0x006b9610
 void BugDensityZoneBuffer::Alloc(BugDensityZone *&out, i32 count) {
   i32 bytes = count * sizeof(BugDensityZone);
-  data = (BugDensityZone *)((BugPitPoolAlloc *)g_memPool)
-             ->Alloc(bytes, 1,
-                     "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                     "aisys\\AIBugPit.h",
-                     0x23);
+  data = (BugDensityZone *)((ChainOwnerB *)g_memPool)
+             ->Alloc(
+                 bytes, 1,
+                 (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
+                       "aisys\\AIBugPit.h",
+                 0x23);
   size = bytes;
   out = data;
 }
@@ -14981,7 +14960,6 @@ struct BugPitInitObj {
 struct BugPitGrid48X : AIBugPitGrid48 {
   unsigned char pad2c[0x40 - 0x2c];
   void *owner;
-  void FUN_006b1bc0();
 };
 struct BugPitInitObj48 {
   unsigned char pad0[0xb4];
@@ -15318,7 +15296,7 @@ void BugPitFlowNode::FUN_006bd510(void *owner, float x, void *sp, float p5,
 // FUNCTION: LEGOBATMAN 0x006bd6c0
 void BugPitInitObj48::FUN_006bd6c0(float h) {
   grid->owner = this;
-  grid->FUN_006b1bc0();
+  ((AIBugPitGridInit *)grid)->InitCells();
   int n = grid->height * grid->width;
   for (int i = 0; i < n; i++) {
     BugPitGrid48X *g = grid;
@@ -15815,9 +15793,7 @@ void BugPitDrawPos::DrawAt(void *sp, BugPitDrawOwner *owner) {
   }
 }
 
-struct BugPitG0 : AIBugPitGrid32 {
-  void FUN_006b90d0(int a);
-};
+struct BugPitG0 : AIBugPitGrid32 {};
 struct BugPitUpdater {
   char pad0[0xb0];
   BugPitG0 *g0;
@@ -15849,7 +15825,7 @@ void BugPitUpdater::FUN_006bd9c0(int a0, BugPitUpdater **pp, int a2, float a3,
     }
     g1->Propagate(a3);
     g0->AdvanceCells();
-    g0->FUN_006b90d0(a2);
+    ((BugPitView *)g0)->MarkVisible((BugPitFrustum *)a2);
   }
   for (int i = 0; i < count; i++) {
     if (!NuSpecialExistsFn(specials + i * 12)) {
@@ -15927,11 +15903,13 @@ struct BugPitGridBuffer : AIBugPitBufferA {
   }
   ~BugPitGridBuffer() { Free(); }
   void *Allocate(i32 bytes) {
-    data = ((BugPitPoolAlloc *)g_memPool)
-               ->Alloc(bytes, 1,
-                       "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                       "aisys\\AIBugPit.h",
-                       0x23);
+    data =
+        ((ChainOwnerB *)g_memPool)
+            ->Alloc(
+                bytes, 1,
+                (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
+                      "aisys\\AIBugPit.h",
+                0x23);
     size = bytes;
     return data;
   }
@@ -15951,8 +15929,8 @@ struct BugPitGrid48Full : BugPitGrid48Init {
   ~BugPitGrid48Full();
   u8 pad38[0x50 - 0x38];
   static void *operator new(unsigned int size) {
-    return ((BugPitPoolAlloc *)g_memPool)
-        ->Alloc(size, 1, "BugPitSplatterGrid", 0);
+    return ((ChainOwnerB *)g_memPool)
+        ->Alloc(size, 1, (i32) "BugPitSplatterGrid", 0);
   }
   static void operator delete(void *) {}
 };
@@ -16028,8 +16006,8 @@ struct BugPitGrid32Full : BugPitGrid32Init {
   ~BugPitGrid32Full();
   u8 pad38[0x50 - 0x38];
   static void *operator new(unsigned int size) {
-    return ((BugPitPoolAlloc *)g_memPool)
-        ->Alloc(size, 1, "BugPitDensityGrid", 0);
+    return ((ChainOwnerB *)g_memPool)
+        ->Alloc(size, 1, (i32) "BugPitDensityGrid", 0);
   }
   static void operator delete(void *) {}
 };
@@ -16470,9 +16448,7 @@ void Unk_006b4d00(Unk6b4d00Sys *sys, char *path) {
 
 struct Unk006be150 {
   char pad0[4];
-  struct Inner {
-    void FUN_006bd8f0(i32 a, f32 b, f32 c);
-  } inner;
+  BugPitList inner;
   void FUN_006be150(i32 a, f32 b, f32 c);
 };
 
@@ -16627,11 +16603,12 @@ static __forceinline i32 BugPitBoxHas(Unk6b15b0 *box, AIVec *p) {
 void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
                                     struct nugscn_s **scenes, i32 count) {
   cellCount = count;
-  aux = ((BugPitPoolAlloc *)g_memPool)
-            ->Alloc(count * 12, 1,
-                    "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                    "aisys\\AIBugPit.cpp",
-                    0x1da);
+  aux = ((ChainOwnerB *)g_memPool)
+            ->Alloc(
+                count * 12, 1,
+                (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
+                      "aisys\\AIBugPit.cpp",
+                0x1da);
   for (i32 i = 0; i < cellCount; i++) {
     NuSpecialFind(scenes[i], (struct nuhspecial_s *)((char *)aux + i * 12),
                   name, 0);
@@ -16643,11 +16620,12 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
   cells = 0;
   Unk6b15b0 *box = &spline;
   if (box) {
-    cells = (void **)((BugPitPoolAlloc *)g_memPool)
-                ->Alloc(cellCount * 4, 1,
-                        "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\"
-                        "ai\\aisys\\AIBugPit.cpp",
-                        0x1f2);
+    cells =
+        (void **)((ChainOwnerB *)g_memPool)
+            ->Alloc(cellCount * 4, 1,
+                    (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\"
+                          "ai\\aisys\\AIBugPit.cpp",
+                    0x1f2);
     for (i32 j = 0; j < density->height; j++) {
       AIVec mn;
       AIVec mx;
@@ -16677,8 +16655,8 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
           p.y = level;
           p.z = pz;
           if (BugPitBoxHas(box, &p)) {
-            BugPitCrawly *c = (BugPitCrawly *)((BugPitPoolAlloc *)g_memPool)
-                                  ->Alloc(0x20, 1, "CreepyCrawly", 0);
+            BugPitCrawly *c = (BugPitCrawly *)((ChainOwnerB *)g_memPool)
+                                  ->Alloc(0x20, 1, (i32) "CreepyCrawly", 0);
             if (c) {
               c->w1a = 0;
               c->x = px;
@@ -16747,11 +16725,12 @@ void BugPitUpdater::FUN_006be420(BugPitDrawOwner **owner) {
 void BugPitDataList::SpecialParse(struct biospline_s *spline, void *unused,
                                   i32 argc, char **argv, void *&out, void *mtx,
                                   struct nugscn_s **scenes, i32 a8) {
-  BugPitData *node = (BugPitData *)((BugPitPoolAlloc *)((char *)this + 0x1c))
-                         ->Alloc(0x120, 1,
-                                 "c:\\tt\\legobatman1_clean\\batman_resub2\\"
-                                 "gameapi\\ai\\aisys\\AIBugPit.cpp",
-                                 0x38a);
+  BugPitData *node =
+      (BugPitData *)((ChainOwnerB *)((char *)this + 0x1c))
+          ->Alloc(0x120, 1,
+                  (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\"
+                        "gameapi\\ai\\aisys\\AIBugPit.cpp",
+                  0x38a);
   out = node;
   node->f_bc = 0.0f;
   node->f_c0 = 1.0f;
@@ -16893,15 +16872,12 @@ struct BugPitFreePool {
   i32 counts[0x93];
   void *lists[0x8b];
 
-  i32 Overflow(void *p, i32 size);
-  void Reset(i32 a);
-
   // Free() of one 0x120-byte BugPitData: bucket 8.
   __forceinline void DeleteData(void *p) {
     if (!p) {
       return;
     }
-    ((ChainOwner *)this)->Unlink((char *)p, 0x120);
+    ((ChainOwnerB *)this)->Unlink((char *)p, 0x120);
     void **head = &lists[8];
     *(void **)p = *head;
     *head = p;
@@ -16915,14 +16891,14 @@ struct BugPitFreePool {
     }
     i32 rounded = ((((n - 1) > 0 ? n - 1 : 0) / 32) + 1) * 32;
     i32 bucket = (rounded - 1 > 0 ? rounded - 1 : 0) / 32;
-    ((ChainOwner *)this)->Unlink((char *)p, rounded);
+    ((ChainOwnerB *)this)->Unlink((char *)p, rounded);
     if (bucket < 0x8b) {
       *(void **)p = lists[bucket];
       lists[bucket] = p;
       total++;
       counts[bucket]++;
     } else {
-      i32 r = Overflow(p, rounded);
+      i32 r = ((ChainOwnerB *)this)->Fn590ca0((ChainNodeB *)p, rounded);
       if (r > maxSize) {
         maxSize = r;
       }
@@ -16934,7 +16910,7 @@ struct BugPitFreePool {
     if (!p) {
       return;
     }
-    ((ChainOwner *)this)->Unlink((char *)p, 0x60);
+    ((ChainOwnerB *)this)->Unlink((char *)p, 0x60);
     void **head = &lists[2];
     *(void **)p = *head;
     *head = p;
@@ -17029,7 +17005,7 @@ void BugPitDataList::DestroyNode(BugPitRawBlock *&blk, BugPitData *&node) {
   if (blk) {
     pool->Free(blk, blk->size);
     blk = 0;
-    pool->Reset(0);
+    ((ChainOwnerB *)pool)->Fn591f90(0);
   }
   g_memPool = saved;
 }

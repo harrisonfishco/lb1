@@ -184,8 +184,43 @@ void Unk_InlineUser_00671ff0(char *s, i32 *out) {
   out[1] = Customise_FindLetter(s[1]);
 }
 
+struct Unk672870Vec;
+struct CustomPieceAnim;
+struct Out00672220;
+struct Obj00672220;
+
+enum MenuItemType {
+  MENUITEM_HAT,
+  MENUITEM_HAIR,
+  MENUITEM_HEAD,
+  MENUITEM_WEAPON,
+  MENUITEM_SPECIAL,
+  MENUITEM_ARMS,
+  MENUITEM_HANDS,
+  MENUITEM_CAPE,
+  MENUITEM_BODY,
+  MENUITEM_UNDERPANTS,
+  MENUITEM_LEGS,
+  MENUITEM_RANDOM,
+  MENUITEM_NAME,
+  MENUITEM_SWAP,
+  MENUITEM_TEST,
+  MENUITEM_EXIT
+};
+
+struct CustomiserInternal {
+  void FUN_00672980(Unk672870Vec *pos, f32 value, i32 count);
+  void FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd, Unk672870Vec *right,
+                    Unk672870Vec *up);
+  char *MenuGetItemName(MenuItemType type);
+  i32 FindSetFromName(char *name);
+  void Vec_SetRandomZ(NuVecAng_s *v);
+  void UpdateCustomPieceAnim(CustomPieceAnim *anim, u16 minimum, u16 maximum);
+  void Obj_ApplyNameFlags(Out00672220 *out, Obj00672220 *obj);
+};
+
 // FUNCTION: LEGOBATMAN 0x00672020
-void __stdcall Vec_SetRandomZ(NuVecAng_s *v) {
+void CustomiserInternal::Vec_SetRandomZ(NuVecAng_s *v) {
   v->az = 0;
   v->z = qrand() * 1.5259021893143654e-05 * 0.5 * 0.5;
   v->ax = 0;
@@ -207,8 +242,8 @@ struct CustomPieceAnim {
 };
 
 // FUNCTION: LEGOBATMAN 0x00672070
-void __stdcall UpdateCustomPieceAnim(CustomPieceAnim *anim, u16 minimum,
-                                     u16 maximum) {
+void CustomiserInternal::UpdateCustomPieceAnim(CustomPieceAnim *anim,
+                                               u16 minimum, u16 maximum) {
   if (anim->elapsed < anim->duration) {
     anim->elapsed += FRAMETIME;
     if (anim->elapsed >= anim->duration) {
@@ -253,7 +288,8 @@ struct Out00672220 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00672220
-void __stdcall Obj_ApplyNameFlags(Out00672220 *out, Obj00672220 *obj) {
+void CustomiserInternal::Obj_ApplyNameFlags(Out00672220 *out,
+                                            Obj00672220 *obj) {
   NameFlag00672220 *e = g_nameFlags00672220;
   if (e->name != 0) {
     do {
@@ -548,37 +584,8 @@ void Cls00672540::Fn(i32 i) {
   }
 }
 
-enum MenuItemType {
-  MENUITEM_HAT,
-  MENUITEM_HAIR,
-  MENUITEM_HEAD,
-  MENUITEM_WEAPON,
-  MENUITEM_SPECIAL,
-  MENUITEM_ARMS,
-  MENUITEM_HANDS,
-  MENUITEM_CAPE,
-  MENUITEM_BODY,
-  MENUITEM_UNDERPANTS,
-  MENUITEM_LEGS,
-  MENUITEM_RANDOM,
-  MENUITEM_NAME,
-  MENUITEM_SWAP,
-  MENUITEM_TEST,
-  MENUITEM_EXIT
-};
-
-struct Unk672870Vec;
-
-struct CustomiserInternal {
-  void FUN_00672980(Unk672870Vec *pos, f32 value, i32 count);
-  void FUN_00672870(Unk672870Vec *pos, Unk672870Vec *fwd, Unk672870Vec *right,
-                    Unk672870Vec *up);
-  static char *__stdcall MenuGetItemName(MenuItemType type);
-  i32 FindSetFromName(char *name);
-};
-
 // FUNCTION: LEGOBATMAN 0x00672790
-char *__stdcall CustomiserInternal::MenuGetItemName(MenuItemType type) {
+char *CustomiserInternal::MenuGetItemName(MenuItemType type) {
   switch (type) {
   case MENUITEM_HAT:
     return "Hat";
@@ -1245,7 +1252,6 @@ static __inline i32 Unk_None00673420(Tab00673420 *t, i32 type, i32 pl) {
 struct Cls00673420 {
   char pad0[4];
   Tab00673420 *p4;
-  char *MenuGetItemName(i32 type);
   void MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl);
 };
 
@@ -1284,8 +1290,9 @@ void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
     NuSpecialDrawAtAlpha(&h, (numtx_s *)m1, 1.0f);
     return;
   }
-  AddGameMessage(MenuGetItemName(type), pos, 0.15f, 0, 0.0f, 255, 255, 255,
-                 0x87, 0.0f);
+  AddGameMessage(
+      ((CustomiserInternal *)this)->MenuGetItemName((MenuItemType)type), pos,
+      0.15f, 0, 0.0f, 255, 255, 255, 0x87, 0.0f);
 }
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
@@ -1535,7 +1542,6 @@ struct Cls00674010 {
     }
     return 0x10;
   }
-  void FUN_00672490(i32 a, i32 b);
   void Fn(i32 i);
   i32 State(i32 i) const {
     if (f6c[i] == 0.0f) {
@@ -1564,8 +1570,8 @@ void Cls00674010::Fn(i32 i) {
     break;
   case 13:
     f7c = (f7c + 1) % 2;
-    FUN_00672490(0, 0xd);
-    FUN_00672490(1, 0xd);
+    ((Unk672490View *)this)->Fn(0, 0xd);
+    ((Unk672490View *)this)->Fn(1, 0xd);
     GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
     NewBuzzFrames(
         (nupad_s *)(**(void ***)((char *)((Unk6723e0Player *)Player[i]) +

@@ -885,7 +885,7 @@ void NuSpecialAddShadowLight(nulight_s *light) {
     light->shadow_active = 1;
     nuspecial_shadowlights[nuspecial_nshadowlights++] = light;
     nuspecial_shadowLightHaveClipOverrides = 0;
-    nuspecial_shadow_manager.AddUnk0070a420(light);
+    ((InstSurfSlots *)&nuspecial_shadow_manager)->Add((InstSurfSlot *)light);
   }
 }
 

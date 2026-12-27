@@ -4,74 +4,14 @@
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
+#include "shader_builder_unk.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00694350
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct nushadermtldesc_s;
 struct numtl_s;
-
-class PreInterpretor {
-public:
-  void addSymbol(char const *name, char const *value, bool constant);
-};
-
-// Members with destructors (types unknown; dtors at 0x697e40, 0x699d00,
-// 0x6d7440).
-class ShaderBuilderUnk20c {
-public:
-  ~ShaderBuilderUnk20c();
-  u8 pad[0xca0 - 0x20c];
-};
-
-class ShaderBuilderUnkca0 {
-public:
-  ~ShaderBuilderUnkca0();
-  u8 pad[0x10];
-};
-
-class ShaderBuilderUnkcb0 {
-public:
-  ~ShaderBuilderUnkcb0();
-  u8 pad[4];
-};
-
-struct StringBuffer {
-  char *data;
-  i32 length;
-  i32 pad[2];
-  const char *c_str() const { return data; }
-  i32 size() const { return length; }
-  void clear() { length = 0; }
-};
-
-class ShaderBuilderGen {
-public:
-  virtual ~ShaderBuilderGen();
-  virtual void Vfn1();
-  virtual void Vfn2();
-  virtual void Vfn3();
-  virtual void Vfn4();
-  // MSVC lays overloaded virtuals out in reverse: desc is slot 5, filter 6.
-  virtual void buildHeader(ShaderMtlDescFilter const *filter,
-                           PreInterpretor &interp);
-  virtual void buildHeader(nushadermtldesc_s const *desc,
-                           PreInterpretor &interp);
-
-  void buildShaderCode(ShaderMtlDescFilter const *filter, StringBuffer *a,
-                       StringBuffer *b);
-  void SetIncludeDirectories(char const *dirs);
-  void SetSaveDirectory(char const *dir);
-
-  char save_dir[0x100];     // 0x4
-  char include_dirs[0x104]; // 0x104
-  i32 f208;                 // 0x208
-  ShaderBuilderUnk20c m20c; // 0x20c
-  ShaderBuilderUnkca0 mca0; // 0xca0
-  ShaderBuilderUnkcb0 mcb0; // 0xcb0
-};
 
 struct PC_SHADER_PARAMETER_LOCAL {
   i16 register_index;
@@ -83,7 +23,7 @@ struct PC_SHADER_PARAMETER_LOCAL {
                                  const f32 *values);
   void SetValues(i32 first_element, i32 count, const f32 *values);
   void SetClassValues(i32 first_element, i32 count, const f32 *values);
-  void FUN_00694140(i32 first_element, i32 count, const f32 *values);
+  void SetMatrixValues(i32 first_element, i32 count, const f32 *values);
   void FUN_006943b0(i32 first_element, i32 count, const f32 *values);
 };
 
@@ -104,7 +44,7 @@ void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count,
     p->SetClassValues(first_element, count, values);
     return;
   case 3:
-    p->FUN_00694140(first_element, count, values);
+    p->SetMatrixValues(first_element, count, values);
     return;
   case 4:
     return;
@@ -329,7 +269,7 @@ void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
       p->SetClassValues(first_element, count, values);
       return;
     case 3:
-      p->FUN_00694140(first_element, count, values);
+      p->SetMatrixValues(first_element, count, values);
       return;
     case 4:
       return;
@@ -461,7 +401,7 @@ struct Unk_00694880_s {
 i32 Unk_00694880_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00694890
-ShaderBuilderGen::~ShaderBuilderGen() { f208 = 0; }
+ShaderBuilderGen::~ShaderBuilderGen() { parsed_source = 0; }
 
 struct Unk_00694910_s : ShaderMtlDescFilter {
   Unk_00694910_s(nushadermtldesc_s const *desc, i32 a, i32 b);
@@ -484,7 +424,7 @@ void Unk_00694940_s::Set(u8 v) { value = v; }
 
 // FUNCTION: LEGOBATMAN 0x00694970
 void ShaderBuilderGen::SetIncludeDirectories(char const *dirs) {
-  strcpy(include_dirs, dirs);
+  strcpy(include_directories, dirs);
 }
 
 // FUNCTION: LEGOBATMAN 0x00694990
@@ -492,42 +432,18 @@ void ShaderBuilderGen::SetSaveDirectory(char const *dir) {
   strcpy(save_dir, dir);
 }
 
-struct ShaderBuilderFlagView {
-  char pad0[0xc6c];
-  char flag;
-  void SetFlag(char v);
-};
-
-struct ShaderBuilderSub {
-  void FUN_00697eb0();
-};
-
-struct ShaderBuilderFwdView {
-  char pad0[0x20c];
-  ShaderBuilderSub sub;
-  void FUN_006949b0();
-};
-
 // FUNCTION: LEGOBATMAN 0x006949b0
-void ShaderBuilderFwdView::FUN_006949b0() { sub.FUN_00697eb0(); }
-
-struct UnkNameList {
-  void FUN_00697f00(const char *name, i32 value);
-};
-
-struct ShaderBuilderNameView {
-  char pad0[0x20c];
-  UnkNameList names;
-  void FUN_006949c0(const char *name, i32 value);
-};
+void ShaderBuilderGen::SetProfile(i32 profile, i32 major, i32 minor) {
+  interp.SetTypeArgs(profile, major, minor);
+}
 
 // FUNCTION: LEGOBATMAN 0x006949c0
-void ShaderBuilderNameView::FUN_006949c0(const char *name, i32 value) {
-  names.FUN_00697f00(name, value);
+void ShaderBuilderGen::FUN_006949c0(const char *name, i32 value) {
+  interp.FUN_00697f00(name, value);
 }
 
 // FUNCTION: LEGOBATMAN 0x006949d0
-void ShaderBuilderFlagView::SetFlag(char v) { flag = v; }
+void ShaderBuilderGen::SetForceMode(char force) { interp.force_mode = force; }
 
 struct Unk_006949e0_s {
   u8 unk_00[0xc6c];
@@ -589,27 +505,18 @@ struct Unk_00694a70_s {
   i32 Get();
 };
 
-struct Unk69a610VSA;
-struct VirtualStackAllocator;
-
-class Unk69a610Obj {
-public:
-  Unk69a610Obj(Unk69a610VSA &a, int lang);
-  virtual ~Unk69a610Obj();
-};
-
-class HLSLShaderBuilder : public Unk69a610Obj {
+class HLSLShaderBuilder : public ShaderBuilderGen {
 public:
   HLSLShaderBuilder(VirtualStackAllocator &a);
-  virtual void SetIncludeDirectories(const char *dirs);
-  virtual void SetSaveDirectory(const char *dir);
-  virtual void SetProfile(i32 profile, i32 major, i32 minor);
-  virtual void SetForceMode(i32 force);
+  virtual void buildHeader(const ShaderMtlDescFilter *filter,
+                           PreInterpretor &interp);
+  virtual void buildHeader(const nushadermtldesc_s *desc,
+                           PreInterpretor &interp);
 };
 
 // FUNCTION: LEGOBATMAN 0x00694a40
 HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a)
-    : Unk69a610Obj((Unk69a610VSA &)a, 0) {}
+    : ShaderBuilderGen(a, 0) {}
 
 // SYNTHETIC: LEGOBATMAN 0x00694a60 HLSLShaderBuilder::~HLSLShaderBuilder
 
@@ -738,8 +645,8 @@ struct Unk694f70Slot {
 struct Unk694f70Mgr {
   char pad0[0x16378c];
   ShaderBuilderGen *gen;
-  StringBuffer b0;
-  StringBuffer b1;
+  ShaderCompilerBufferAllocator b0;
+  ShaderCompilerBufferAllocator b1;
   bool Build(ShaderMtlDescFilter *filter, bool c, Unk694f70Slot *slot, u32 key);
   void AdaptDescriptor(struct AdaptDesc *desc, struct AdaptMaterial *material);
 };
@@ -915,14 +822,15 @@ bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
   u32 key2 = 0;
   char *f = (char *)filter;
   FUN_00693c70(&key2, filter, c != 0);
-  b0.clear();
-  b1.clear();
+  b0.Clear();
+  b1.Clear();
   gen->buildShaderCode(filter, &b0, &b1);
   // The original tests the pixel text here: VC8 removes the branch late, but
   // the text stays in ebp and is loaded before the first push.
-  i32 pixel_length = b1.size();
-  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key, b0.c_str(),
-                           b0.size(), b1.c_str() != NULL ? b1.c_str() : NULL,
+  i32 pixel_length = b1.GetLength();
+  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key, b0.GetData(),
+                           b0.GetLength(),
+                           b1.GetData() != NULL ? b1.GetData() : NULL,
                            pixel_length, *(i32 *)((char *)gen + 0xc70));
   struct Bits {
     u32 b0 : 1;

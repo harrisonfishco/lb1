@@ -2521,11 +2521,17 @@ extern "C" void PCDisplayHandlerSetZModeHook(i32 mode);
 void FUN_006e84a0();
 Unk006fe540Shaders *g_unk029f3e38;
 
-struct Unk6ff9c0Obj {
-  void m8570(i32 a, i32 b);
-  void m8ca0(i32 a, i32 b);
-  void m8ce0(i32 a, i32 b);
-  void m8810(i32 a, i32 b);
+struct NuMainFilter {
+  void FUN_006e8570(i32 width, i32 height);
+};
+struct NuSpeedBlurFilter {
+  void FUN_006e8ca0(i32 width, i32 height);
+};
+struct NuProcessColourFilter {
+  void FUN_006e8ce0(i32 width, i32 height);
+};
+struct NuDeferredFilter {
+  void FUN_006e8810(i32 width, i32 height);
 };
 void FUN_006e83b0(u32 width, u32 height);
 
@@ -2656,16 +2662,17 @@ void FUN_006ff9c0() {
   i32 a = PS2_REZ_W;
   i32 b = PS2_REZ_H;
   if ((NuPostFilterGen *)g_filterParams) {
-    ((Unk6ff9c0Obj *)(NuPostFilterGen *)g_filterParams)->m8570(a, b);
+    ((NuMainFilter *)(NuPostFilterGen *)g_filterParams)->FUN_006e8570(a, b);
   }
   if (g_unk029f3e14) {
-    ((Unk6ff9c0Obj *)g_unk029f3e14)->m8ca0(a, b);
+    ((NuSpeedBlurFilter *)g_unk029f3e14)->FUN_006e8ca0(a, b);
   }
   if ((Unk006ff7c0Filter18 *)g_unk029f3e18) {
-    ((Unk6ff9c0Obj *)(Unk006ff7c0Filter18 *)g_unk029f3e18)->m8ce0(a, b);
+    ((NuProcessColourFilter *)(Unk006ff7c0Filter18 *)g_unk029f3e18)
+        ->FUN_006e8ce0(a, b);
   }
   if (g_unk029f3e08) {
-    ((Unk6ff9c0Obj *)g_unk029f3e08)->m8810(a, b);
+    ((NuDeferredFilter *)g_unk029f3e08)->FUN_006e8810(a, b);
   }
   FUN_006e83b0(a, b);
 }
@@ -3307,10 +3314,10 @@ void Unk_00701280(void) {}
 void Unk_00701290(void) {}
 
 // FUNCTION: LEGOBATMAN 0x007012a0
-void Unk_007012a0(void) {}
+void NuPostFilterGen::initResources() {}
 
 // FUNCTION: LEGOBATMAN 0x007012b0
-void Unk_007012b0(void) {}
+void NuPostFilterGen::destroyResources() {}
 
 // FUNCTION: LEGOBATMAN 0x007012c0
 void Unk897c70Filter::initResources() {}

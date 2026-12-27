@@ -1258,14 +1258,14 @@ void instGetLookAtLocatorInfo(LkInstance *instance, LkState *state) {
       (Unk006ca380 *)hierarchy, locator->tertiary_material);
 }
 
-struct Unk006cc7f0Alloc {
-  void *Alloc(i32 size, i32 flags, const char *file, i32 line);
+struct ChainOwnerB {
+  char *Alloc(i32 size, i32 clear, i32 file, i32 line);
 };
-struct ChainOwnerB;
 // GLOBAL: LEGOBATMAN 0x00ad7584
 ChainOwnerB *g_unk00ad7584;
 #define CUT_SOURCE_FILE                                                        \
-  "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\cutscene\\gcutscn.cpp"
+  (i32) "c:\\tt\\legobatman1_clean\\batman_"                                   \
+        "resub2\\gameapi\\cutscene\\gcutscn.cpp"
 
 // FUNCTION: LEGOBATMAN 0x006ca4f0
 static CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *
@@ -1283,12 +1283,10 @@ FUN_006ca4f0(CUT_LOAD_LOCATOR_SYSTEM *system, VARIPTR *buffer) {
       buffer->addr += system->count * 8;
       memset(instance->locators, 0, system->count * 8);
     } else {
-      instance = (CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *)((Unk006cc7f0Alloc *)
-                                                          g_unk00ad7584)
-                     ->Alloc(4, 1, CUT_SOURCE_FILE, 0xf0c);
-      instance->locators =
-          (CUT_LOAD_LOCATOR_INSTANCE *)((Unk006cc7f0Alloc *)g_unk00ad7584)
-              ->Alloc(system->count * 8, 1, CUT_SOURCE_FILE, 0xf0d);
+      instance = (CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *)g_unk00ad7584->Alloc(
+          4, 1, CUT_SOURCE_FILE, 0xf0c);
+      instance->locators = (CUT_LOAD_LOCATOR_INSTANCE *)g_unk00ad7584->Alloc(
+          system->count * 8, 1, CUT_SOURCE_FILE, 0xf0d);
     }
     for (i = 0; i < system->count; ++i) {
       CUT_LOAD_LOCATOR *locator = &system->locators[i];
@@ -1927,12 +1925,10 @@ static CUT_LOAD_RIGID_INSTANCE_SYSTEM *FUN_006cb260(CUT_SCENE_LOAD *scene,
       buffer->addr += system->count * 16;
       memset(instance->rigids, 0, system->count * 16);
     } else {
-      instance =
-          (CUT_LOAD_RIGID_INSTANCE_SYSTEM *)((Unk006cc7f0Alloc *)g_unk00ad7584)
-              ->Alloc(4, 1, CUT_SOURCE_FILE, 0x12e3);
-      instance->rigids =
-          (CUT_LOAD_RIGID_INSTANCE *)((Unk006cc7f0Alloc *)g_unk00ad7584)
-              ->Alloc(system->count * 16, 1, CUT_SOURCE_FILE, 0x12e4);
+      instance = (CUT_LOAD_RIGID_INSTANCE_SYSTEM *)g_unk00ad7584->Alloc(
+          4, 1, CUT_SOURCE_FILE, 0x12e3);
+      instance->rigids = (CUT_LOAD_RIGID_INSTANCE *)g_unk00ad7584->Alloc(
+          system->count * 16, 1, CUT_SOURCE_FILE, 0x12e4);
     }
     for (i = 0; i < system->count; ++i) {
       CUT_LOAD_RIGID *rigid = &system->rigids[i];
@@ -2328,12 +2324,11 @@ static CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *FUN_006cbb40(CUT_SCENE_LOAD *scene,
       buffer->addr += system->count * 24;
       memset(instance->characters, 0, system->count * 24);
     } else {
-      instance = (CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *)((Unk006cc7f0Alloc *)
-                                                            g_unk00ad7584)
-                     ->Alloc(4, 1, CUT_SOURCE_FILE, 0x1626);
+      instance = (CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *)g_unk00ad7584->Alloc(
+          4, 1, CUT_SOURCE_FILE, 0x1626);
       instance->characters =
-          (CUT_LOAD_CHARACTER_INSTANCE *)((Unk006cc7f0Alloc *)g_unk00ad7584)
-              ->Alloc(system->count * 24, 1, CUT_SOURCE_FILE, 0x1627);
+          (CUT_LOAD_CHARACTER_INSTANCE *)g_unk00ad7584->Alloc(
+              system->count * 24, 1, CUT_SOURCE_FILE, 0x1627);
     }
     for (i = 0; i < system->count; ++i) {
       CUT_LOAD_CHARACTER *character = &system->characters[i];
@@ -2835,11 +2830,9 @@ static Unk006cc7f0Out *Unk006cc7f0(Unk006cc7f0Cnt *self, u8 **arena, i32 a) {
     memset(o->b, 0, n * 4);
     return o;
   }
-  o = (Unk006cc7f0Out *)((Unk006cc7f0Alloc *)g_unk00ad7584)
-          ->Alloc(8, 1, CUT_SOURCE_FILE, 0x18e3);
+  o = (Unk006cc7f0Out *)g_unk00ad7584->Alloc(8, 1, CUT_SOURCE_FILE, 0x18e3);
   o->a = a;
-  o->b = ((Unk006cc7f0Alloc *)g_unk00ad7584)
-             ->Alloc(n * 4, 1, CUT_SOURCE_FILE, 0x18e5);
+  o->b = g_unk00ad7584->Alloc(n * 4, 1, CUT_SOURCE_FILE, 0x18e5);
   return o;
 }
 Unk006cc7f0Out *Unk_KeepUnk006cc7f0(Unk006cc7f0Cnt *self, u8 **arena, i32 a) {
@@ -4317,10 +4310,10 @@ static Unk006c9ca0Out *Unk_006c9ca0(i32 *count, u32 *arena) {
       *arena += *count * 4;
       memset((void *)out->data, 0, *count * 4);
     } else {
-      out = (Unk006c9ca0Out *)((Unk006cc7f0Alloc *)g_unk00ad7584)
-                ->Alloc(0x10, 1, CUT_SOURCE_FILE, 0xbb4);
-      out->data = (u32)((Unk006cc7f0Alloc *)g_unk00ad7584)
-                      ->Alloc(*count * 4, 1, CUT_SOURCE_FILE, 0xbb5);
+      out = (Unk006c9ca0Out *)g_unk00ad7584->Alloc(0x10, 1, CUT_SOURCE_FILE,
+                                                   0xbb4);
+      out->data =
+          (u32)g_unk00ad7584->Alloc(*count * 4, 1, CUT_SOURCE_FILE, 0xbb5);
     }
   }
   return out;
@@ -4393,9 +4386,8 @@ struct instnugcutscene_s *FUN_006ceef0(void *asset, i32 a, i32 b, char *name,
       instance = (INSTNUGCUTSCENE *)buffer->void_ptr;
       buffer->addr += sizeof(INSTNUGCUTSCENE);
     } else {
-      instance =
-          (INSTNUGCUTSCENE *)((Unk006cc7f0Alloc *)g_unk00ad7584)
-              ->Alloc(sizeof(INSTNUGCUTSCENE), 1, CUT_SOURCE_FILE, 0x3af);
+      instance = (INSTNUGCUTSCENE *)g_unk00ad7584->Alloc(
+          sizeof(INSTNUGCUTSCENE), 1, CUT_SOURCE_FILE, 0x3af);
       instance->flags_8c_bit_14 = 1;
     }
     if (instance == NULL) {

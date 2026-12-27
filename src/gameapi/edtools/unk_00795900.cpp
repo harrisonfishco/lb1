@@ -5,6 +5,7 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "baseeditor_unk.h"
 #include "edtools_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h/
@@ -450,22 +451,6 @@ void *Unk_00795fb0(i32 size) {
 // FUNCTION: LEGOBATMAN 0x00795fd0
 void Unk_00795fd0(void *p) { g_unk02a125cc->Free(p, 0x60); }
 
-// Empty virtual bodies of the BaseEditor vtable (0x90aca8), as members of a
-// local struct.
-struct Unk_BaseEditorBodies {
-  const char *GetName();
-  i32 ReadBlock(i32);
-  void V4(i32);
-  void V5(i32);
-  void V6(i32);
-  void V7(i32);
-  void Flush();
-  void Enter();
-  void Exit();
-  void V11(i32);
-  void V12();
-};
-
 struct Unk_00796010_s {
   u8 unk_00[0x8];
   char *data; // 0x8
@@ -538,25 +523,19 @@ i32 Unk_007960a0_s::IsSame(Unk_007960a0_s &other) {
 // FUNCTION: LEGOBATMAN 0x007960d0
 i32 Unk_007960d0(void) { return 0; }
 
-// classes of unknown name (vtables 0x90aca8, 0x90ace0); their scalar deleting
-// destructors are kept alive at the end of this file.
-struct Unk007961a0 {
-  Unk007961a0();
-  virtual ~Unk007961a0() {}
-  virtual void Unk1();
-};
+// class of unknown name (vtable 0x90ace0); its scalar deleting destructor is
+// kept alive at the end of this file.
 struct Unk007961e0 {
   Unk007961e0();
   virtual ~Unk007961e0() {}
-  virtual void Unk1();
 };
 
 // Their destructor bodies (set the vptr only), as emitted for derived-class
 // destructors.
-struct Unk_007961a0DtorA : Unk007961a0 {
+struct Unk_007961a0DtorA : BaseEditor {
   ~Unk_007961a0DtorA();
 };
-struct Unk_007961a0DtorB : Unk007961a0 {
+struct Unk_007961a0DtorB : BaseEditor {
   ~Unk_007961a0DtorB();
 };
 struct Unk_007961e0DtorA : Unk007961e0 {
@@ -567,43 +546,43 @@ struct Unk_007961e0DtorA : Unk007961e0 {
 Unk_007961a0DtorA::~Unk_007961a0DtorA() {}
 
 // FUNCTION: LEGOBATMAN 0x007960f0
-const char *Unk_BaseEditorBodies::GetName() { return ""; }
+const char *BaseEditor::GetName() { return ""; }
 
 // FUNCTION: LEGOBATMAN 0x00796100
-i32 Unk_BaseEditorBodies::ReadBlock(i32) { return 0; }
+i32 BaseEditor::ReadBlock(i32) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00796110
-void Unk_BaseEditorBodies::V4(i32) {}
+void BaseEditor::V4(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796120
-void Unk_BaseEditorBodies::V5(i32) {}
+void BaseEditor::V5(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796130
-void Unk_BaseEditorBodies::V6(i32) {}
+void BaseEditor::V6(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796140
-void Unk_BaseEditorBodies::V7(i32) {}
+void BaseEditor::ClearLevel(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796150
-void Unk_BaseEditorBodies::Flush() {}
+void BaseEditor::Flush() {}
 
 // FUNCTION: LEGOBATMAN 0x00796160
-void Unk_BaseEditorBodies::Enter() {}
+void BaseEditor::Enter() {}
 
 // FUNCTION: LEGOBATMAN 0x00796170
-void Unk_BaseEditorBodies::Exit() {}
+void BaseEditor::Exit() {}
 
 // FUNCTION: LEGOBATMAN 0x00796180
-void Unk_BaseEditorBodies::V11(i32) {}
+void BaseEditor::V11(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796190
-void Unk_BaseEditorBodies::V12() {}
+void BaseEditor::V12() {}
 
 // TCS layout, from saga-pc editor/edlevelall.h
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
-// SYNTHETIC: LEGOBATMAN 0x007961a0 Unk007961a0::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x007961a0 BaseEditor::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x007961c0
 Unk_007961a0DtorB::~Unk_007961a0DtorB() {}
@@ -821,17 +800,6 @@ void Unk_SubSystemBodies::V5() {}
 // SYNTHETIC: LEGOBATMAN 0x00796490 EdSubSystem::`scalar deleting destructor'
 
 i32 NuFileWriteInt(i32 file, i32 value);
-
-class BaseEditor {
-public:
-  u32 unknown_00[3]; // 0x00: vptr + CSListLink, not modelled
-  i32 id;            // 0x0c
-  void Initialise(void *begin, void *finish, i32 value);
-  static void WriteMetaData(i32 file, i32 type, i32 version, i32 count);
-  static void WriteBeginBlock(i32 file, i32 type);
-  static void WriteEndBlock(i32 file);
-  void ReadBuffer(void **destination, void *source, i32 size);
-};
 
 // FUNCTION: LEGOBATMAN 0x007964a0
 void *Unk_007964a0(i32 size) {
@@ -2487,10 +2455,10 @@ void (MemoryBuffer::*Unk_SetUser())(VARIPTR *, VARIPTR *) {
   return &MemoryBuffer::Set;
 }
 
-Unk007961a0::Unk007961a0() {}
+BaseEditor::BaseEditor() throw() {}
 Unk007961e0::Unk007961e0() {}
 void Unk_DtorUsers() {
-  delete new Unk007961a0;
+  delete new BaseEditor;
   delete new Unk007961e0;
 }
 #pragma auto_inline()

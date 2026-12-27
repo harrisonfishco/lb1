@@ -2065,13 +2065,35 @@ public:
 // GLOBAL: LEGOBATMAN 0x029f82f0
 NuDataPortManager g_unk029f82f0; // the data port manager
 
-struct NuMotionFilterGen {
-  NuMotionFilterGen();
-  virtual ~NuMotionFilterGen();
+struct NuPostFilterGen {
+  NuPostFilterGen() : enabled(false) {}
+  virtual ~NuPostFilterGen() {}
   virtual void initResources();
   virtual void destroyResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  virtual void render();
+  virtual void reset();
+  virtual void resetAll();
+  virtual bool isEnabled();
 
-  bool enabled;                                    // 0x04
+  bool enabled; // 0x04
+};
+
+struct NuMotionFilterGen : NuPostFilterGen {
+  NuMotionFilterGen();
+  // The part of the constructor the post filter set-up inlines.
+  __forceinline NuMotionFilterGen(int) {
+    fb0 = 0.0f;
+    fb4 = 0.0f;
+  }
+  // The original's out-of-line destructor is Obj734e20::Release: written as
+  // this destructor it keeps a store of the class's own vtable pointer.
+  virtual ~NuMotionFilterGen() {}
+  virtual void initResources();
+  virtual void destroyResources();
+  virtual void render();
+
   NuDataPort<NuFramebuffer *> out_framebuffer;     // 0x08
   NuDataPort<NuProxyAttachment *> color_buffer;    // 0x10
   NuDataPort<NuProxyAttachment *> velocity_buffer; // 0x18
@@ -2548,9 +2570,7 @@ struct Unk734c60Entry {
   i32 a, b, count;
 };
 
-struct Unk734c60Table {
-  i32 FUN_007022b0(const char *name, i32 value);
-};
+struct Unk734c60Table;
 
 struct Unk734c60Holder {
   i32 idx;
@@ -3709,7 +3729,7 @@ void Unk734c60Holder::Set(const char *name, i32 value, Unk734c60Table *table) {
     e = entries + idx;
   }
   entries = (Unk734c60Entry *)table;
-  idx = table->FUN_007022b0(name, value);
+  idx = ((NuDataPortManager *)table)->registerPort(name, (void *)value);
 }
 
 // FUNCTION: LEGOBATMAN 0x00734ca0
@@ -3729,7 +3749,7 @@ void Unk734c60Holder::Set2(const char *name, i32 value, Unk734c60Table *table) {
     e = entries + idx;
   }
   entries = (Unk734c60Entry *)table;
-  idx = table->FUN_007022b0(name, value);
+  idx = ((NuDataPortManager *)table)->registerPort(name, (void *)value);
 }
 // FUNCTION: LEGOBATMAN 0x00734d00
 void *Pool00734d00::Alloc() {
@@ -3757,8 +3777,7 @@ struct PairUnk00734de0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00734de0
-NuMotionFilterGen::NuMotionFilterGen()
-    : enabled(false), fb0(0.0f), fb4(0.0f), fb8(1.0f) {}
+NuMotionFilterGen::NuMotionFilterGen() : fb0(0.0f), fb4(0.0f), fb8(1.0f) {}
 
 // FUNCTION: LEGOBATMAN 0x00734e20
 void Obj734e20::Release() {
@@ -3968,7 +3987,6 @@ extern "C" i32 NuOcclusionManagerIsOccludedOBB(const NUVEC *minimum,
 
 struct FrustumSub00736e20 {
   u32 pad[0x2d0 / 4];
-  void FUN_0072b080(void *mem, VARIPTR end);
 };
 // Light-like object: mode 0/1 use the sub-object array at +0x180, mode 2 the
 // matrices and planes that overlap it.
@@ -4147,7 +4165,7 @@ void Frustum00736e20::FUN_00736e20() {
   ((VARIPTR *)(u32 **)NuDisplayListStreamCursor)->addr =
       (((VARIPTR *)(u32 **)NuDisplayListStreamCursor)->addr + 15) & ~15;
   VARIPTR end = *(VARIPTR *)&g_unk029ee87c;
-  subs[0].FUN_0072b080((u32 **)NuDisplayListStreamCursor, end);
+  ((Unk72b080 *)&subs[0])->Init((u32 *)NuDisplayListStreamCursor, end.addr);
   NuMtxMulH(&t, &m0e0, &m120);
   NuMtxTranspose(&t, &t);
   count = 6;
@@ -4226,7 +4244,7 @@ void Frustum00736e20::FUN_00737020() {
       if (i1260 != 0) {
         FrustumSub00736e20 *s = &subs[0];
         do {
-          s->FUN_0072b080(g, g2);
+          ((Unk72b080 *)s)->Init((u32 *)g, g2.addr);
           i++;
           s++;
         } while (i != i1260);
@@ -4256,7 +4274,7 @@ void Frustum00736e20::FUN_00737020() {
     if (i1260 != 0) {
       FrustumSub00736e20 *s = &subs[0];
       do {
-        s->FUN_0072b080(g, g2);
+        ((Unk72b080 *)s)->Init((u32 *)g, g2.addr);
         i++;
         s++;
       } while (i != i1260);
@@ -4881,7 +4899,6 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
 }
 
 struct Unk7386c0 {
-  void FUN_00734e20();
   Unk7386c0 *FUN_007386c0(unsigned int flags);
 };
 
@@ -5316,7 +5333,7 @@ void *FUN_007386b0(void *unused, Pool00734d00 *pool) { return pool->Alloc(); }
 
 // FUNCTION: LEGOBATMAN 0x007386c0
 Unk7386c0 *Unk7386c0::FUN_007386c0(unsigned int flags) {
-  FUN_00734e20();
+  ((Obj734e20 *)this)->Release();
   if (flags & 1) {
     operator delete(this);
   }
@@ -5325,60 +5342,26 @@ Unk7386c0 *Unk7386c0::FUN_007386c0(unsigned int flags) {
 
 // The post filter set-up: each filter is bump-allocated from the permanent
 // buffer (16-byte aligned) and constructed in place.
-struct NuPostFilterBase {
-  NuPostFilterBase() : enabled(false) {}
-  virtual ~NuPostFilterBase() {}
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void reset();
-  virtual void resetAll();
-  virtual bool isEnabled();
-
-  bool enabled; // 0x04
-};
-
-struct NuMainFilter : NuPostFilterBase {
+struct NuMainFilter : NuPostFilterGen {
   NuMainFilter();
 };
-struct NuProcessColourFilter : NuPostFilterBase {
+struct NuProcessColourFilter : NuPostFilterGen {
   NuProcessColourFilter();
 };
-struct NuSSAOFilter : NuPostFilterBase {
+struct NuSSAOFilter : NuPostFilterGen {
   NuSSAOFilter();
 };
-struct Unk729390 : NuPostFilterBase {
+struct Unk729390 : NuPostFilterGen {
   Unk729390();
 };
 
 // The vtable pointer is stored after the members a constructor sets, so
-// those belong to a base class of the filter.
-struct PortSlot7386e0 {
-  PortSlot7386e0() : index(-1), manager(0) {}
-  i32 index;
-  void *manager;
+// those belong to the Gen class of the filter.
+struct NuMotionFilter : NuMotionFilterGen {
+  __forceinline NuMotionFilter() : NuMotionFilterGen(0) { fb8 = 1.0f; }
 };
-struct NuMotionFilterBase7386e0 : NuPostFilterBase {
-  __forceinline NuMotionFilterBase7386e0() {
-    f_b0 = 0.0f;
-    f_b4 = 0.0f;
-  }
-  PortSlot7386e0 port_out;      // 0x08
-  PortSlot7386e0 port_color;    // 0x10
-  PortSlot7386e0 port_velocity; // 0x18
-  PortSlot7386e0 port_depth;    // 0x20
-  u8 pad28[0xb0 - 0x28];
-  f32 f_b0;
-  f32 f_b4;
-};
-struct NuMotionFilter : NuMotionFilterBase7386e0 {
-  __forceinline NuMotionFilter() : f_b8(1.0f) {}
-  f32 f_b8;
-};
-struct NuMotionAccumFilterBase7386e0 : NuPostFilterBase {
-  NuMotionAccumFilterBase7386e0()
+struct __declspec(novtable) NuMotionAccumFilterGen : NuPostFilterGen {
+  NuMotionAccumFilterGen()
       : f10(0), f14(1.0f), f18(0.0f), f1c(1), f20(0), f24(0), f28(0), f29(0) {}
   u8 pad08[0x10 - 0x8];
   i32 f10;
@@ -5390,22 +5373,48 @@ struct NuMotionAccumFilterBase7386e0 : NuPostFilterBase {
   u8 f28;
   u8 f29;
   u8 pad2a[0xb0 - 0x2a];
+  virtual void destroyResources();
+  virtual void destroyTextureResources();
 };
-struct NuMotionAccumFilter : NuMotionAccumFilterBase7386e0 {};
-struct NuSpeedBlurFilter : NuPostFilterBase {
+struct NuMotionAccumFilter : NuMotionAccumFilterGen {
+  virtual void initResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void render();
+};
+struct __declspec(novtable) NuSpeedBlurFilterGen : NuPostFilterGen {
+  virtual void destroyResources();
+};
+struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
+  virtual void initResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  virtual void render();
   u8 pad08[0x20 - 0x8];
 };
-struct NuDeferredFilterBase7386e0 : NuPostFilterBase {
-  NuDeferredFilterBase7386e0() : f38(0), f3c(0.0f) {}
+struct DeferredLight7082f0;
+struct nueffecttex_s;
+struct __declspec(novtable) NuDeferredFilterGen : NuPostFilterGen {
+  NuDeferredFilterGen() : f38(0), f3c(0.0f) {}
+  virtual void destroyResources();
+  virtual void render();
+  virtual void resetAll();
+  virtual bool isEnabled();
+  void FUN_007082f0(DeferredLight7082f0 *light, bool first,
+                    nueffecttex_s *normal, nueffecttex_s *depth);
   u8 pad08[0x38 - 0x8];
   i32 f38;
   f32 f3c;
   u8 pad40[0x54 - 0x40];
 };
-struct NuDeferredFilter : NuDeferredFilterBase7386e0 {
+struct NuDeferredFilter : NuDeferredFilterGen {
+  virtual void initResources();
+  virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
 };
-struct Unk897c70Filter : NuPostFilterBase {
+struct Unk897c70Filter : NuPostFilterGen {
+  virtual void initResources();
+  virtual void destroyResources();
+  virtual void reset();
   u8 pad08[0x10 - 0x8];
 };
 
@@ -5470,93 +5479,93 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x168;
-    NuPostFilterBase *r = m ? new (m) NuMainFilter() : 0;
-    (*(NuPostFilterBase **)&g_filterParams) = r;
+    NuPostFilterGen *r = m ? new (m) NuMainFilter() : 0;
+    (*(NuPostFilterGen **)&g_filterParams) = r;
   }
   if (flags & 0x10) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0xbc;
-    NuPostFilterBase *r = m ? new (m) NuMotionFilter() : 0;
-    (*(NuPostFilterBase **)&g_unk029f3e0c) = r;
+    NuPostFilterGen *r = m ? new (m) NuMotionFilter() : 0;
+    (*(NuPostFilterGen **)&g_unk029f3e0c) = r;
     g_unk029f3e28 |= 0x20;
   }
   if (flags & 0x40) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0xb0;
-    NuPostFilterBase *r = m ? new (m) NuMotionAccumFilter() : 0;
-    (*(NuPostFilterBase **)&g_v6ff600B) = r;
+    NuPostFilterGen *r = m ? new (m) NuMotionAccumFilter() : 0;
+    (*(NuPostFilterGen **)&g_v6ff600B) = r;
   }
   if (flags & 0x80) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x20;
-    NuPostFilterBase *r = m ? new (m) NuSpeedBlurFilter() : 0;
-    (*(NuPostFilterBase **)&g_unk029f3e14) = r;
+    NuPostFilterGen *r = m ? new (m) NuSpeedBlurFilter() : 0;
+    (*(NuPostFilterGen **)&g_unk029f3e14) = r;
   }
   if (flags & 0x200) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x1c;
-    NuPostFilterBase *r = m ? new (m) NuProcessColourFilter() : 0;
-    (*(NuPostFilterBase **)&g_unk029f3e18) = r;
+    NuPostFilterGen *r = m ? new (m) NuProcessColourFilter() : 0;
+    (*(NuPostFilterGen **)&g_unk029f3e18) = r;
   }
   if (flags & 0x400) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x218;
-    NuPostFilterBase *r = m ? new (m) NuSSAOFilter() : 0;
-    (*(NuPostFilterBase **)&g_unk029f3e1c) = r;
+    NuPostFilterGen *r = m ? new (m) NuSSAOFilter() : 0;
+    (*(NuPostFilterGen **)&g_unk029f3e1c) = r;
   }
   if (flags & 0x100) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x28;
-    NuPostFilterBase *r = m ? new (m) Unk729390() : 0;
-    (*(NuPostFilterBase **)&g_unk029f3e20) = r;
+    NuPostFilterGen *r = m ? new (m) Unk729390() : 0;
+    (*(NuPostFilterGen **)&g_unk029f3e20) = r;
   }
   if (flags & 0x20) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x54;
-    NuPostFilterBase *r = m ? new (m) NuDeferredFilter() : 0;
-    (*(NuPostFilterBase **)&g_unk029f3e08) = r;
+    NuPostFilterGen *r = m ? new (m) NuDeferredFilter() : 0;
+    (*(NuPostFilterGen **)&g_unk029f3e08) = r;
     g_unk029f3e28 |= 0x10;
   }
   PFALIGN;
   void *m = (void *)PFPTR;
   PFPTR += 0x10;
-  NuPostFilterBase *r = m ? new (m) Unk897c70Filter() : 0;
-  (*(NuPostFilterBase **)&g_unk029f3e24) = r;
+  NuPostFilterGen *r = m ? new (m) Unk897c70Filter() : 0;
+  (*(NuPostFilterGen **)&g_unk029f3e24) = r;
   g_unk029df984 = *time;
   Unk_006e4790((i32)time, arg2);
   FUN_006f6f50(w, h);
   if (flags & 0xc) {
-    (*(NuPostFilterBase **)&g_filterParams)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_filterParams)->initTextureResources(w, h);
   }
   if (flags & 0x10) {
-    (*(NuPostFilterBase **)&g_unk029f3e0c)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_unk029f3e0c)->initTextureResources(w, h);
   }
   if (flags & 0x40) {
-    (*(NuPostFilterBase **)&g_v6ff600B)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_v6ff600B)->initTextureResources(w, h);
   }
   if (flags & 0x80) {
-    (*(NuPostFilterBase **)&g_unk029f3e14)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_unk029f3e14)->initTextureResources(w, h);
   }
   if (flags & 0x200) {
-    (*(NuPostFilterBase **)&g_unk029f3e18)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_unk029f3e18)->initTextureResources(w, h);
   }
   if (flags & 0x400) {
-    (*(NuPostFilterBase **)&g_unk029f3e1c)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_unk029f3e1c)->initTextureResources(w, h);
   }
   if (flags & 0x100) {
-    (*(NuPostFilterBase **)&g_unk029f3e20)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_unk029f3e20)->initTextureResources(w, h);
   }
   if (flags & 0x20) {
-    (*(NuPostFilterBase **)&g_unk029f3e08)->initTextureResources(w, h);
+    (*(NuPostFilterGen **)&g_unk029f3e08)->initTextureResources(w, h);
   }
-  (*(NuPostFilterBase **)&g_unk029f3e24)->initTextureResources(w, h);
+  (*(NuPostFilterGen **)&g_unk029f3e24)->initTextureResources(w, h);
   Unk_006e47a0();
   u32 now = *time;
   g_unk029f2d98 = now;
@@ -5564,42 +5573,41 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
   Unk_006fced0((f32)now * 9.5367431640625e-07);
   InitPostFilterPrograms(time, arg2, w, h);
   if (flags & 0xc) {
-    (*(NuPostFilterBase **)&g_filterParams)->initResources();
+    (*(NuPostFilterGen **)&g_filterParams)->initResources();
   }
   if (flags & 0x10) {
-    (*(NuPostFilterBase **)&g_unk029f3e0c)->initResources();
+    (*(NuPostFilterGen **)&g_unk029f3e0c)->initResources();
   }
   if (flags & 0x40) {
-    (*(NuPostFilterBase **)&g_v6ff600B)->initResources();
+    (*(NuPostFilterGen **)&g_v6ff600B)->initResources();
   }
   if (flags & 0x80) {
-    (*(NuPostFilterBase **)&g_unk029f3e14)->initResources();
+    (*(NuPostFilterGen **)&g_unk029f3e14)->initResources();
   }
   if (flags & 0x200) {
-    (*(NuPostFilterBase **)&g_unk029f3e18)->initResources();
+    (*(NuPostFilterGen **)&g_unk029f3e18)->initResources();
   }
   if (flags & 0x400) {
-    (*(NuPostFilterBase **)&g_unk029f3e1c)->initResources();
+    (*(NuPostFilterGen **)&g_unk029f3e1c)->initResources();
   }
   if (flags & 0x100) {
-    (*(NuPostFilterBase **)&g_unk029f3e20)->initResources();
+    (*(NuPostFilterGen **)&g_unk029f3e20)->initResources();
   }
   if (flags & 0x20) {
-    (*(NuPostFilterBase **)&g_unk029f3e08)->initResources();
+    (*(NuPostFilterGen **)&g_unk029f3e08)->initResources();
   }
-  (*(NuPostFilterBase **)&g_unk029f3e24)->initResources();
+  (*(NuPostFilterGen **)&g_unk029f3e24)->initResources();
   NuPostEffectsRan = 0;
   NuPostLastFrameEffect = 0;
 }
 
 struct Unk738b70 {
-  void FUN_00734e20();
   Unk738b70 *FUN_00738b70(unsigned int flags);
 };
 
 // FUNCTION: LEGOBATMAN 0x00738b70
 Unk738b70 *Unk738b70::FUN_00738b70(unsigned int flags) {
-  FUN_00734e20();
+  ((Obj734e20 *)this)->Release();
   if (flags & 1) {
     operator delete(this);
   }
@@ -6170,8 +6178,8 @@ int ClipLight738e60::FUN_00735180(ClipV4 *a, ClipV4 *b) {
     *(u32 **)NuDisplayListStreamCursor =
         (u32 *)(((u32) * (u32 **)NuDisplayListStreamCursor + 15) & ~15);
     VARIPTR end = *(VARIPTR *)&g_unk029ee87c;
-    ((FrustumSub00736e20 *)&light->items[best])
-        ->FUN_0072b080((u32 **)NuDisplayListStreamCursor, end);
+    ((Unk72b080 *)&light->items[best])
+        ->Init((u32 *)NuDisplayListStreamCursor, end.addr);
     light->items[best].fc0 = g_unk009a2338;
     light->items[best].fc4 = g_unk009a233c;
   } else {
@@ -6334,8 +6342,7 @@ int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
     *(u32 **)NuDisplayListStreamCursor =
         (u32 *)(((u32) * (u32 **)NuDisplayListStreamCursor + 15) & ~15);
     VARIPTR end = *(VARIPTR *)&g_unk029ee87c;
-    ((FrustumSub00736e20 *)it)
-        ->FUN_0072b080((u32 **)NuDisplayListStreamCursor, end);
+    ((Unk72b080 *)it)->Init((u32 *)NuDisplayListStreamCursor, end.addr);
     *(f32 *)(it + 0xc0) = g_unk009a2338;
     *(f32 *)(it + 0xc4) = g_unk009a233c;
   } else if (refit) {
@@ -7674,15 +7681,11 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *matrix, int skinned,
   return clip;
 }
 
-struct Unk00738fb0 {
-  void Init();
-};
-
 // FUNCTION: LEGOBATMAN 0x0073a5b0
 NuDynamicLight::NuDynamicLight() {
   char *p = (char *)this + 0x180;
   for (int i = 5; i >= 0; i--) {
-    ((Unk00738fb0 *)p)->Init();
+    ((Unk738fb0 *)p)->FUN_00738fb0();
     p += 0x2d0;
   }
 }
@@ -7881,8 +7884,6 @@ struct Unk0073a920 {
   Unk0073a920Item *f48;
   Unk0073a920Item **list;
   int count;
-  void FUN_00739780(Unk0073a920Item *item);
-  void FUN_007082f0(Unk0073a920Item *item, bool first, int a, int b);
   int Run(int a, int b);
 };
 
@@ -7910,14 +7911,18 @@ int Unk0073a920::Run(int a, int b) {
   f14 = (total % 2) ? f0c : f10;
   n = 0;
   if (first) {
-    FUN_00739780(first);
-    FUN_007082f0(f48, 1, a, b);
+    ((Pass00739780 *)this)->FUN_00739780((Set00739780 *)first);
+    ((NuDeferredFilterGen *)this)
+        ->FUN_007082f0((DeferredLight7082f0 *)f48, 1, (struct nueffecttex_s *)a,
+                       (struct nueffecttex_s *)b);
     n = 1;
   }
   for (i = 0; i != count; i++) {
     if (list[i]->flag5) {
-      FUN_00739780(list[i]);
-      FUN_007082f0(list[i], n == 0, a, b);
+      ((Pass00739780 *)this)->FUN_00739780((Set00739780 *)list[i]);
+      ((NuDeferredFilterGen *)this)
+          ->FUN_007082f0((DeferredLight7082f0 *)list[i], n == 0,
+                         (struct nueffecttex_s *)a, (struct nueffecttex_s *)b);
       n++;
     }
   }
@@ -8736,10 +8741,6 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
 }
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-
-struct NuDeferredFilterGen : NuPostFilterBase {
-  virtual void render();
-};
 
 // FUNCTION: LEGOBATMAN 0x0073b9c0
 void NuDeferredFilterGen::render() {

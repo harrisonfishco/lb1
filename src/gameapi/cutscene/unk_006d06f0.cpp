@@ -1201,9 +1201,9 @@ struct CutDtorInst_s {
   i32 **pa8;
   i32 *pac;
 };
-struct CutDtorNodeB_s;
+struct ChainNodeB;
 struct ChainOwnerB {
-  void Release(CutDtorNodeB_s *node, i32 size, char keep);
+  void Release(ChainNodeB *node, i32 size, char keep);
 };
 extern ChainOwnerB *g_unk00ad7584;
 struct CutDestroyChar_s {
@@ -1268,31 +1268,31 @@ void instNuGCutSceneDestroy(CutDtorInst_s *inst) {
   }
   if (inst->flags8c & 0x4000) {
     if (inst->p9c != 0) {
-      g_unk00ad7584->Release((CutDtorNodeB_s *)inst->p9c[1],
-                             *inst->sub58->p10 * 4, 0);
-      g_unk00ad7584->Release((CutDtorNodeB_s *)inst->p9c, 0x10, 0);
+      g_unk00ad7584->Release((ChainNodeB *)inst->p9c[1], *inst->sub58->p10 * 4,
+                             0);
+      g_unk00ad7584->Release((ChainNodeB *)inst->p9c, 0x10, 0);
     }
     if (inst->pa0 != 0) {
-      g_unk00ad7584->Release((CutDtorNodeB_s *)*inst->pa0,
-                             inst->sub58->p14[2] << 4, 0);
-      g_unk00ad7584->Release((CutDtorNodeB_s *)inst->pa0, 4, 0);
+      g_unk00ad7584->Release((ChainNodeB *)*inst->pa0, inst->sub58->p14[2] << 4,
+                             0);
+      g_unk00ad7584->Release((ChainNodeB *)inst->pa0, 4, 0);
     }
     if (inst->pa4 != 0) {
-      g_unk00ad7584->Release((CutDtorNodeB_s *)*inst->pa4,
-                             inst->sub58->p18[2] * 24, 0);
-      g_unk00ad7584->Release((CutDtorNodeB_s *)inst->pa4, 4, 0);
+      g_unk00ad7584->Release((ChainNodeB *)*inst->pa4, inst->sub58->p18[2] * 24,
+                             0);
+      g_unk00ad7584->Release((ChainNodeB *)inst->pa4, 4, 0);
     }
     if (inst->pa8 != 0) {
-      g_unk00ad7584->Release((CutDtorNodeB_s *)*inst->pa8,
+      g_unk00ad7584->Release((ChainNodeB *)*inst->pa8,
                              (u32)inst->sub58->p1c[8] * 8, 0);
-      g_unk00ad7584->Release((CutDtorNodeB_s *)inst->pa8, 4, 0);
+      g_unk00ad7584->Release((ChainNodeB *)inst->pa8, 4, 0);
     }
     if (inst->pac != 0) {
-      g_unk00ad7584->Release((CutDtorNodeB_s *)inst->pac[1],
-                             *inst->sub58->p24 * 4, 0);
-      g_unk00ad7584->Release((CutDtorNodeB_s *)inst->pac, 8, 0);
+      g_unk00ad7584->Release((ChainNodeB *)inst->pac[1], *inst->sub58->p24 * 4,
+                             0);
+      g_unk00ad7584->Release((ChainNodeB *)inst->pac, 8, 0);
     }
-    g_unk00ad7584->Release((CutDtorNodeB_s *)inst, 0xf8, 0);
+    g_unk00ad7584->Release((ChainNodeB *)inst, 0xf8, 0);
   }
 }
 

@@ -200,7 +200,7 @@ void Unk63dc90Obj::SetParam(i32 id, f32 v) {
 // FUNCTION: LEGOBATMAN 0x0063dda0
 void Unk_0063dda0Obj::Activate(i32 value) {
   if (on) {
-    nuspecial_shadow_manager.AddUnk0070a420(this);
+    ((InstSurfSlots *)&nuspecial_shadow_manager)->Add((InstSurfSlot *)this);
     v = value;
     g_unk029f2b68 = 1;
   }
@@ -1158,8 +1158,9 @@ void ShadowLightSetFlag(ShadowObjView *obj) {
   }
 }
 
-struct Shadow73b470View {
-  void FUN_0073b470(void *p);
+struct Unk73b470Scene;
+struct Unk73b470Shadows {
+  void FUN_0073b470(Unk73b470Scene *scene);
 };
 int NuSpecialSetClipping(int enabled, int state);
 void NuSpecialClearShadowLights(void);
@@ -1179,8 +1180,8 @@ void FUN_0063faa0(i32 unused) {
     NuRndrBeginScene(1);
     ((Unk_0063dda0Obj *)PCShadowCurrentLight)->Activate(0);
     if (((WorldView140 *)WORLD)->p140 != NULL) {
-      ((Shadow73b470View *)PCShadowCurrentLight)
-          ->FUN_0073b470(((WorldView140 *)WORLD)->p140);
+      ((Unk73b470Shadows *)PCShadowCurrentLight)
+          ->FUN_0073b470((Unk73b470Scene *)((WorldView140 *)WORLD)->p140);
     }
     NuSpecialSetClipping(0, old);
     NuRndrEndScene();

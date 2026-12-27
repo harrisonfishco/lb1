@@ -488,7 +488,7 @@ struct PC_EFFECT_SURFACE {                 // size 0x1c
   PC_EFFECT_SURFACE();
   ~PC_EFFECT_SURFACE();
   void Reset();
-  void Attach(struct GRAPHICS_RENDER_TEXTURE *, i32, bool);
+  void Set(struct PC_EFFECT_TEXTURE *tex, u32 lvl, char owns);
   static void ReleaseResources();
   static void RestoreResources();
   struct GRAPHICS_RENDER_TEXTURE *GetTexture();
@@ -2422,7 +2422,7 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
 // FUNCTION: LEGOBATMAN 0x0052d240
 void CD3DCoreStretch2::FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture) {
   PC_EFFECT_SURFACE surf;
-  surf.Attach(texture, 0, 0);
+  surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
   bool diff;
   if (PCGraphicsEffectTextureWidth(texture) == PS2_REZ_W &&
       PCGraphicsEffectTextureHeight(texture) == PS2_REZ_H) {
@@ -3099,7 +3099,7 @@ struct CD3DCoreStretch {
 // FUNCTION: LEGOBATMAN 0x0052d320
 void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
   PC_EFFECT_SURFACE surf;
-  surf.Attach(texture, 0, 0);
+  surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
   bool diff;
   if (PCGraphicsEffectTextureWidth(texture) == PS2_REZ_W &&
       PCGraphicsEffectTextureHeight(texture) == PS2_REZ_H) {

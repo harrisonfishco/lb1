@@ -11,10 +11,7 @@ struct nueffecttex_s;
 extern nueffecttex_s *g_unk029dcc08; // the back buffer's effect texture
 
 // A render-target attachment (unknown class) embedded in the PC filters.
-struct NUATTACH_s {
-  void Unk006e85e0(nueffecttex_s *tex, i32 a, i32 b); // attach
-  void Unk006e8580();                                 // release
-};
+struct NUATTACH_s {};
 
 struct NuPostFilterGen {
   virtual ~NuPostFilterGen();
@@ -37,19 +34,43 @@ struct NuMainFilterGen : NuPostFilterGen {
 
 struct NuMainFilter : NuMainFilterGen {
   virtual void destroyResources();
+  void FUN_006e8570(i32 width, i32 height);
 };
 
 struct NuDeferredFilterGen : NuPostFilterGen {
   virtual void destroyTextureResources();
 };
 
+struct Unk6e4dd0Tex;
+
 struct NuDeferredFilter : NuDeferredFilterGen {
   virtual void destroyTextureResources();
+  void FUN_006e8810(i32 width, i32 height);
+
+  Unk6e4dd0Tex *t0c;
+  Unk6e4dd0Tex *t10;
+  char pad14[0xc];
+  Unk6e4dd0Tex *slot[8];
 };
 
 struct NuSpeedBlurFilter : NuPostFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  void FUN_006e8ca0(i32 width, i32 height);
+};
+
+struct NuProcessColourFilter : NuPostFilterGen {
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  void FUN_006e8ce0(i32 width, i32 height);
+};
+
+struct NuSSAOFilter : NuPostFilterGen {
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+
+  u8 pad0c[0x14 - 0xc];
+  i32 sample_count; // 0x14
 };
 
 struct NuEdgeAAFilterGen : NuPostFilterGen {
@@ -214,7 +235,7 @@ void __fastcall Unk_006e8550(void **self) { *self = NuPostFilterGen_vtable; }
 void NuMainFilter::destroyResources() { NuMainFilterGen::destroyResources(); }
 
 // FUNCTION: LEGOBATMAN 0x006e8570
-void __stdcall Unk_006e8570(int a, int b) {}
+void NuMainFilter::FUN_006e8570(i32, i32) {}
 
 void NuEffectTexDestroy(nueffecttex_s *t_);
 extern void FUN_006ffb50();
@@ -402,17 +423,8 @@ static __forceinline void Unk6e8810ReleaseTex(Unk6e4dd0Tex *t) {
   FUN_006e4eb0(t, t->w, t->h, t->fc, t->f18, t->f1c, t->f14);
 }
 
-struct Unk6e8810Obj {
-  char pad0[0xc];
-  Unk6e4dd0Tex *t0c;
-  Unk6e4dd0Tex *t10;
-  char pad14[0xc];
-  Unk6e4dd0Tex *slot[8];
-  void FUN_006e8810(i32, i32);
-};
-
 // FUNCTION: LEGOBATMAN 0x006e8810
-void Unk6e8810Obj::FUN_006e8810(i32, i32) {
+void NuDeferredFilter::FUN_006e8810(i32, i32) {
   i32 i;
   if (g_d3dCoreGrab.f750 != 0) {
     for (i = 0; i < g_unk00897c00; i++) {
@@ -442,19 +454,19 @@ void NuSpeedBlurFilter::initTextureResources(i32 width, i32 height) {}
 void NuSpeedBlurFilter::destroyTextureResources() {}
 
 // FUNCTION: LEGOBATMAN 0x006e8ca0
-void __stdcall Unk_006e8ca0(int, int) {}
+void NuSpeedBlurFilter::FUN_006e8ca0(i32, i32) {}
 
 // FUNCTION: LEGOBATMAN 0x006e8cb0
 void __fastcall Unk_006e8cb0(void **self) { *self = NuPostFilterGen_vtable; }
 
 // FUNCTION: LEGOBATMAN 0x006e8cc0
-void __stdcall Unk_006e8cc0(int, int) {}
+void NuProcessColourFilter::initTextureResources(i32, i32) {}
 
 // FUNCTION: LEGOBATMAN 0x006e8cd0
-void Unk_006e8cd0(void) {}
+void NuProcessColourFilter::destroyTextureResources() {}
 
 // FUNCTION: LEGOBATMAN 0x006e8ce0
-void __stdcall Unk_006e8ce0(int, int) {}
+void NuProcessColourFilter::FUN_006e8ce0(i32, i32) {}
 
 // FUNCTION: LEGOBATMAN 0x006e8cf0
 void __fastcall Unk_006e8cf0(void **self) { *self = NuPostFilterGen_vtable; }
@@ -486,14 +498,8 @@ extern "C" void d3dxCreateTextureFromFileInMemory(void *data, u32 size,
                                                   void *dest);
 
 // A 64x64 BGRA image of random unit vectors (x, y in b, g, noise in r).
-struct Unk006e8d00Obj {
-  char pad0[0x14];
-  i32 divisor; // 0x14
-  void Unk006e8d00(i32 a, i32 b);
-};
-
 // FUNCTION: LEGOBATMAN 0x006e8d00
-void Unk006e8d00Obj::Unk006e8d00(i32 a, i32 b) {
+void NuSSAOFilter::initTextureResources(i32 width, i32 height) {
   Unk006e8d00Tga tga;
   i32 i;
 
@@ -512,7 +518,7 @@ void Unk006e8d00Obj::Unk006e8d00(i32 a, i32 b) {
   u8 *p = (u8 *)&tga;
   for (i = 0x12; i < 0x4012; i += 4) {
     f32 r = (f32)rand();
-    f32 angle = r * (f64)6.2831855f / 32767.0 / divisor;
+    f32 angle = r * (f64)6.2831855f / 32767.0 / sample_count;
     p[i] = (u8)(cosf(angle) * 127.0 + 128.0);
     p[i + 1] = (u8)(sinf(angle) * 127.0 + 128.0);
     i32 rv = rand();
@@ -524,7 +530,7 @@ void Unk006e8d00Obj::Unk006e8d00(i32 a, i32 b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8ea0
-void Unk_006e8ea0(void) {}
+void NuSSAOFilter::destroyTextureResources() {}
 
 // FUNCTION: LEGOBATMAN 0x006e8eb0
 void __stdcall Unk_006e8eb0(i32 a, i32 b) {}
@@ -532,13 +538,14 @@ void __stdcall Unk_006e8eb0(i32 a, i32 b) {}
 // FUNCTION: LEGOBATMAN 0x006e8ec0
 void NuEdgeAAFilter::initTextureResources(i32 width, i32 height) {
   NuEdgeAAFilterGen::initTextureResources(width, height);
-  attachment.Unk006e85e0(g_unk029dcc08, 0, 0);
+  ((PC_EFFECT_SURFACE *)&attachment)
+      ->Set((PC_EFFECT_TEXTURE *)g_unk029dcc08, 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8ef0
 void NuEdgeAAFilter::destroyTextureResources() {
   NuEdgeAAFilterGen::destroyTextureResources();
-  attachment.Unk006e8580();
+  ((PC_EFFECT_SURFACE *)&attachment)->Reset();
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8f10

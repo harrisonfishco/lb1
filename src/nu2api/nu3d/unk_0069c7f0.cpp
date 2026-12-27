@@ -6,6 +6,7 @@
 #include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
 #include "pc/pc_types.h"
+#include "shader_builder_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -348,36 +349,7 @@ bool ShaderMtlFilterView::LacksVariantAndLayerFlag12() const {
   return (u8)flagged == 0;
 }
 
-struct nushadermtldesc_s;
 struct numtl_s;
-
-class PreInterpretor {
-public:
-  void addSymbol(char const *name, char const *value, bool constant);
-
-  u8 pad0[0xa64];
-  i32 profile; // 0xa64, shader model: 1 = 1.1, 2 = 2.0, 3 = 2.x, 4 = 3.0
-};
-
-struct ShaderParserNode;
-struct VirtualStackAllocator;
-
-class ShaderCompilerBufferAllocator {
-public:
-  void Resize(i32 size);
-  char *GetData() { return buffer; }
-  void Clear() { length = 0; }
-  void SetLength(i32 new_length) {
-    if (capacity < new_length) {
-      Resize(new_length);
-    }
-    length = new_length;
-  }
-
-  char *buffer; // 0x0
-  i32 length;   // 0x4
-  i32 capacity; // 0x8
-};
 
 class ShaderCompilerParser { // size 0x45c
 public:
@@ -401,34 +373,6 @@ bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
 // out: the varargs keep the calls.
 static void Unk_0069a950(...) {}
 
-class ShaderBuilderGen {
-public:
-  u8 pad4[0x100];
-  char include_directories[0x100]; // 0x104
-  u8 pad204[4];
-  ShaderParserNode *parsed_source; // 0x208
-  u8 pad20c[0xca0 - 0x20c];
-  ShaderCompilerBufferAllocator source_buffer; // 0xca0
-  u8 padcac[0xcb0 - 0xcac];
-  u8 parser_memory[4]; // 0xcb0
-
-  bool LoadFile(const char *name);
-
-  ShaderParserNode *ParseFile(const char *filename,
-                              ShaderCompilerBufferAllocator *input, i32 offset,
-                              VirtualStackAllocator *memory);
-  virtual void Vfn0();
-  virtual void Vfn1();
-  virtual void Vfn2();
-  virtual void Vfn3();
-  virtual void Vfn4();
-  // MSVC lays overloaded virtuals out in reverse: desc is slot 5, filter 6.
-  virtual void buildHeader(ShaderMtlDescFilter const *filter,
-                           PreInterpretor &interp);
-  virtual void buildHeader(nushadermtldesc_s const *desc,
-                           PreInterpretor &interp);
-};
-
 class HLSLShaderBuilder : public ShaderBuilderGen {
 public:
   // MSVC lays overloaded virtuals out in reverse: desc is slot 5, filter 6.
@@ -438,21 +382,11 @@ public:
                            PreInterpretor &interp);
 };
 
-class ShaderBuildView {
-public:
-  void *compile(void *a, void *b, void *c, i32 flags, void *d);
-  char pad0[0x208];
-  void *result;
-  char pad20c[0xca0 - 0x20c];
-  char buf_ca0[0x10];
-  char buf_cb0[4];
-  bool compileInto(void *a, void *b);
-};
-
 // FUNCTION: LEGOBATMAN 0x0069ae80
-bool ShaderBuildView::compileInto(void *a, void *b) {
-  result = compile(a, b, buf_ca0, 0x10400, buf_cb0);
-  return result != 0;
+bool ShaderBuilderGen::compileInto(const char *src, i32 len) {
+  parsed_source = loadShaderGraphFromString(src, len, &source_buffer, 0x10400,
+                                            &parser_memory);
+  return parsed_source != 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -486,7 +420,12 @@ ShaderBuilderGen::ParseFile(const char *filename,
     return 0;
   }
   input->Clear();
-  input->SetLength(offset + size);
+  // SetLength, which this caller has inline
+  i32 length = offset + size;
+  if (input->capacity < length) {
+    input->Resize(length);
+  }
+  input->length = length;
   NuFileRead(file, input->GetData() + offset, size);
   NuFileClose(file);
   memset(input->GetData(), ' ', offset);
@@ -945,8 +884,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
 
 // FUNCTION: LEGOBATMAN 0x0069c710
 bool ShaderBuilderGen::LoadFile(const char *name) {
-  parsed_source = ParseFile(name, &source_buffer, 0x10400,
-                            (VirtualStackAllocator *)parser_memory);
+  parsed_source = ParseFile(name, &source_buffer, 0x10400, &parser_memory);
   return parsed_source != NULL;
 }
 

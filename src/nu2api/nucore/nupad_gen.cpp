@@ -2,6 +2,7 @@
 // __FILE__ anchors). The string helpers from ~0x006d7500 on may belong to a
 // neighbouring TU; see the report.
 
+#include "../nu3d/shader_alloc_unk.h"
 #include "../nufile/nufpar.h"
 #include "../nufile/nupsfile.h"
 #include "../numath/nufloat.h"
@@ -250,53 +251,36 @@ void NuRegionSet(int value) {
   NuRegionSetPS();
 }
 
-struct NuPadUnk006d7400 {
-  unsigned char b0;
-  unsigned char pad[3];
-  int i4;
-  int i8;
-  int ic;
-
-  NuPadUnk006d7400 *Clear();
-  NuPadUnk006d7400(int start, int length);
-  NuPadUnk006d7400(int *pool, int size);
-  NuPadUnk006d7400(int size);
-  ~NuPadUnk006d7400();
-  void setExternalMemoryPool(void *pool, unsigned long size);
-  void SetPool(int *pool, int size);
-};
-
 // FUNCTION: LEGOBATMAN 0x006d7400
-NuPadUnk006d7400 *NuPadUnk006d7400::Clear() {
-  b0 = 0;
-  i4 = 0;
-  i8 = 0;
-  ic = 0;
-  return this;
+VirtualStackAllocator::VirtualStackAllocator() {
+  owns_memory = 0;
+  cursor = 0;
+  end = 0;
+  base = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7410
-NuPadUnk006d7400::NuPadUnk006d7400(int size) {
-  b0 = 0;
-  ic = i4 = (int)new char[size];
-  i8 = i4 + size;
+VirtualStackAllocator::VirtualStackAllocator(i32 size) {
+  owns_memory = 0;
+  base = cursor = (u8 *)new char[size];
+  end = cursor + size;
 }
 
-// Mac VirtualStackAllocator::~VirtualStackAllocator.
 // FUNCTION: LEGOBATMAN 0x006d7440
-NuPadUnk006d7400::~NuPadUnk006d7400() {
-  if (b0 && ic)
-    delete (char *)ic;
+VirtualStackAllocator::~VirtualStackAllocator() {
+  if (owns_memory && base)
+    delete base;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7460
-void NuPadUnk006d7400::setExternalMemoryPool(void *pool, unsigned long size) {
-  if (b0 && ic)
-    delete (char *)ic;
-  i4 = (int)pool;
-  ic = (int)pool;
-  b0 = 0;
-  i8 = (int)pool + size;
+void VirtualStackAllocator::setExternalMemoryPool(void *pool,
+                                                  unsigned long size) {
+  if (owns_memory && base)
+    delete base;
+  cursor = (u8 *)pool;
+  base = (u8 *)pool;
+  owns_memory = 0;
+  end = (u8 *)pool + size;
 }
 
 // from saga-pc nu2api/nucore_includes.c
@@ -411,29 +395,29 @@ f32 NuAToF(char *string) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006dc180
-NuPadUnk006d7400::NuPadUnk006d7400(int start, int length) {
-  i4 = start;
-  ic = start;
-  b0 = 0;
-  i8 = start + length;
+VirtualStackAllocator::VirtualStackAllocator(void *start, i32 length) {
+  cursor = (u8 *)start;
+  base = (u8 *)start;
+  owns_memory = 0;
+  end = (u8 *)start + length;
 }
 
 // FUNCTION: LEGOBATMAN 0x006dc120
-// pool[1] is the caller's allocation cursor (pool[0] unknown).
-void NuPadUnk006d7400::SetPool(int *pool, int size) {
-  int align = size < 0x10 ? size : 0x10;
-  int start = (pool[1] + align - 1) & ~(align - 1);
-  pool[1] = start + size;
+void VirtualStackAllocator::TakeFrom(VirtualStackAllocator &parent, u32 size) {
+  int align = (i32)size < 0x10 ? size : 0x10;
+  int start = ((int)parent.cursor + align - 1) & ~(align - 1);
+  parent.cursor = (u8 *)(start + size);
   setExternalMemoryPool((void *)start, size);
 }
 
 // FUNCTION: LEGOBATMAN 0x006dc1a0
-NuPadUnk006d7400::NuPadUnk006d7400(int *pool, int size) {
-  b0 = 0;
-  i4 = 0;
-  i8 = 0;
-  ic = 0;
-  SetPool(pool, size);
+VirtualStackAllocator::VirtualStackAllocator(VirtualStackAllocator &parent,
+                                             i32 size) {
+  owns_memory = 0;
+  cursor = 0;
+  end = 0;
+  base = 0;
+  TakeFrom(parent, size);
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7500
@@ -3868,9 +3852,8 @@ void NuPadUpdatePads(void);
 f32 NuPostEffectTiming(int *grab);
 extern "C" void NuMovieGrabFrame(void);
 extern "C" void NuScreenDump(void);
-class NuRndrFrameLightsUnk {
-public:
-  void ResetUnk0070a470();
+struct InstSurfSlots {
+  void ReleaseAll();
 };
 class NuShadowLightManagerUnk;
 // GLOBAL: LEGOBATMAN 0x029e6380
@@ -3988,7 +3971,7 @@ f32 NuFrameEnd(void) {
   if (nu2api_paused == 0.0f)
     nuapi.unk4c += nuapi.frametime;
   NuScreenDump();
-  (*(NuRndrFrameLightsUnk *)&nuspecial_shadow_manager).ResetUnk0070a470();
+  ((InstSurfSlots *)&nuspecial_shadow_manager)->ReleaseAll();
   return nuapi.frametime;
 }
 

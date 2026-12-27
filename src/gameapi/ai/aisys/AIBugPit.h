@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "../../gameapi_types.h"
+
 struct __declspec(align(16)) AIVec {
   float x;
   float y;
@@ -16,9 +18,11 @@ struct __declspec(align(16)) AIVec {
   AIVec(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
 };
 
-// Allocator object at 0x00ad4388; only Free is known.
+// The ChainOwnerB at 0x00ad4388.
 struct GMemPool {
-  void Free(void *p, int size, int flags);
+  __forceinline void Free(void *p, int size, int flags) {
+    ((ChainOwnerB *)this)->Release((ChainNodeB *)p, size, (char)flags);
+  }
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad4388

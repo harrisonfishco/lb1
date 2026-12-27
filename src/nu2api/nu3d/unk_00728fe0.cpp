@@ -516,7 +516,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
 
   nueffecttex_s *accumulation_texture; // 0x0c
   f32 FUN_007017a0(i32 *out);
-  i32 FUN_00701810();
+  f32 *FUN_00701810();
   i32 f10;           // 0x10
   f32 blend;         // 0x14
   f32 f18;           // 0x18
@@ -682,7 +682,6 @@ struct Unk729390Base {
 
 struct Unk729390 : Unk729390Base {
   Unk729390();
-  virtual ~Unk729390();
   PC_EFFECT_SURFACE surface;
 };
 
@@ -697,7 +696,6 @@ NuDeferredFilter::~NuDeferredFilter() {}
 
 class Unk7294b0Gen {
 public:
-  ~Unk7294b0Gen();
   Unk7294b0Gen *ScalarDelete(u32 flags);
 };
 
@@ -705,7 +703,7 @@ public:
 // SYNTHETIC: LEGOBATMAN 0x00729490 NuSpeedBlurFilter::`scalar deleting destructor'
 // FUNCTION: LEGOBATMAN 0x007294b0
 Unk7294b0Gen *Unk7294b0Gen::ScalarDelete(u32 flags) {
-  this->~Unk7294b0Gen();
+  ((Unk7293f0 *)this)->Unk7293f0::~Unk7293f0();
   if (flags & 1) {
     operator delete(this);
   }
@@ -774,7 +772,7 @@ extern i32 motionBlurAccumActiveThisFrame;
 i32 NuMotionAccum_Process() {
   if ((NuMotionAccumFilterGen *)g_v6ff600B != 0 &&
       motionBlurAccumActiveThisFrame != 0) {
-    return ((NuMotionAccumFilterGen *)g_v6ff600B)->FUN_00701810();
+    return (i32)((NuMotionAccumFilterGen *)g_v6ff600B)->FUN_00701810();
   }
   return 0;
 }

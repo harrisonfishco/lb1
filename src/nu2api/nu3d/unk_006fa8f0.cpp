@@ -53,6 +53,7 @@ struct NuMainFilterGen {
 
 // RTTI vtable 0x8979e4.
 struct NuMainFilter : NuMainFilterGen {
+  virtual ~NuMainFilter();
   virtual void render();
 
   void RenderBloom(); // the shader model 1 render path
@@ -91,13 +92,12 @@ void NuPostFilter::blur7x7(nueffecttex_s *src, i32 src_level,
 
 class Unk6fa8b0Gen {
 public:
-  ~Unk6fa8b0Gen();
   Unk6fa8b0Gen *ScalarDelete(u32 flags);
 };
 
 // FUNCTION: LEGOBATMAN 0x006fa8b0
 Unk6fa8b0Gen *Unk6fa8b0Gen::ScalarDelete(u32 flags) {
-  this->~Unk6fa8b0Gen();
+  ((NuMainFilter *)this)->NuMainFilter::~NuMainFilter();
   if (flags & 1) {
     operator delete(this);
   }

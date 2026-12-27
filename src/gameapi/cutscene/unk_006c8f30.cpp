@@ -977,7 +977,7 @@ void Unk_InlineUser_006c9c40(Unk006c9c40CutScene *cs, f32 *mtx) {
 }
 
 struct ChainOwnerB {
-  void *Alloc(i32 size, i32 flags, const char *file, i32 line);
+  char *Alloc(i32 size, i32 clear, i32 file, i32 line);
 };
 
 struct Unk006c9ca0Out {
@@ -1002,15 +1002,15 @@ static Unk006c9ca0Out *Unk_006c9ca0(u32 *arena, i32 *count) {
     } else {
       out = (Unk006c9ca0Out *)g_unk00ad7584->Alloc(
           0x10, 1,
-          "c:\\tt\\legobatman1_clean\\batman_"
-          "resub2\\gameapi\\cutscene\\gcutscn."
-          "cpp",
+          (i32) "c:\\tt\\legobatman1_clean\\batman_"
+                "resub2\\gameapi\\cutscene\\gcutscn."
+                "cpp",
           0xbb4);
-      out->data =
-          (u32)g_unk00ad7584->Alloc(*count * 4, 1,
-                                    "c:\\tt\\legobatman1_clean\\batman_"
-                                    "resub2\\gameapi\\cutscene\\gcutscn.cpp",
-                                    0xbb5);
+      out->data = (u32)g_unk00ad7584->Alloc(
+          *count * 4, 1,
+          (i32) "c:\\tt\\legobatman1_clean\\batman_"
+                "resub2\\gameapi\\cutscene\\gcutscn.cpp",
+          0xbb5);
     }
   }
   return out;

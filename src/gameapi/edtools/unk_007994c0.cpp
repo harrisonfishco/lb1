@@ -3,6 +3,7 @@
 
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/nucore/numem.h"
+#include "baseeditor_unk.h"
 #include "edref_unk.h"
 
 #include <string.h>
@@ -51,7 +52,7 @@ struct EdClassRenderSlots {
   virtual void unknown_slot3();
   virtual void unknown_slot4();
   virtual void unknown_slot5();
-  virtual void unknown_slot6();
+  virtual void V6();
   virtual void unknown_slot7();
   virtual void unknown_slot8();
   virtual void unknown_slot9();
@@ -1592,16 +1593,13 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center,
 struct Unk00589550Obj {
   virtual ~Unk00589550Obj() {}
 };
-struct Unk007961a0 {
-  virtual ~Unk007961a0() {}
-};
 struct Unk0079c9b0Obj : Unk00589550Obj {
   virtual ~Unk0079c9b0Obj() {}
 };
 struct Unk0079cde0Obj : Unk00589550Obj {
   virtual ~Unk0079cde0Obj() {}
 };
-struct Unk0079ce60Obj : Unk007961a0 {
+struct Unk0079ce60Obj : BaseEditor {
   virtual ~Unk0079ce60Obj() {}
 };
 
@@ -3429,20 +3427,6 @@ void ViewStackOwner::Unk_0079cfe0(u32 a, u32 b) {
   list->count++;
 }
 
-struct BaseEditor {
-  virtual void unknown_slot0();
-  virtual void unknown_slot1();
-  virtual void unknown_slot2();
-  virtual void unknown_slot3();
-  virtual void unknown_slot4();
-  virtual void unknown_slot5();
-  virtual void unknown_slot6(i32 scene);
-  virtual void ClearLevel(i32 level);
-  virtual void Flush();
-  BaseEditor *next;     // 0x4
-  BaseEditor *previous; // 0x8
-};
-
 // from saga-pc editor/edlevelall.cpp
 struct LevelEditor {
   u32 unknown_00[12];
@@ -3512,7 +3496,7 @@ i32 LevelEditor::AddScene(char *name, u32 value, u32 flag, u32 extra) {
     scenes[found].flag3 = flag;
   }
   for (BaseEditor *editor = editors; editor != NULL; editor = editor->next)
-    editor->unknown_slot6(found);
+    editor->V6(found);
   return found;
 }
 
@@ -3579,31 +3563,7 @@ void Unk_0079d310(EdStream &stream, void *data, i32) {
 extern EdRegistry theRegistry;
 void Unk_007958e0(void); // empty in the release build
 
-// saga: EdRef::EdRef; edref_unk.h has no constructor declaration yet.
-struct EdRefLink {
-  EdRefLink *next;
-  EdRefLink *previous;
-  EdRefLink() {
-    EdRefLink **link = &next;
-    if (link != NULL) {
-      link[0] = NULL;
-      link[1] = NULL;
-    }
-  }
-};
-
-struct EdRefConstruct : EdRefLink {
-  virtual void *GetMemberObject(void *object);
-  virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
-  virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
-                             i16 *changed);
-  i32 type_id;
-  char *name;
-  i32 member_offset;
-  i32 size;
-  i32 attributes;
-  EdControl *control;
-  i32 replication_group;
+struct EdRefConstruct : EdRef {
   EdRefConstruct(char *type_name, char *member_name, i32 offset,
                  i32 member_size, i32 member_attributes, EdControl *control,
                  i32 group);

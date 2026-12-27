@@ -13,8 +13,119 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00699f00(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-#include "shader_alloc_unk.h"
+#include "shader_builder_unk.h"
+#include <stddef.h>
 #include <string.h>
+
+// FUNCTION: LEGOBATMAN 0x00699cc0
+__declspec(noinline)
+ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(
+    VirtualStackAllocator &memory, i32 size) {
+  i32 s = size;
+  i32 align = (s < 0x10) ? s : 0x10;
+  u32 p = ((u32)memory.cursor + align - 1) & ~(align - 1);
+  memory.cursor = (u8 *)(p + s);
+  data = (char *)p;
+  capacity = s;
+  length = 0;
+  owns_memory = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699d00
+ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
+  if (data != NULL && owns_memory) {
+    ::operator delete(data);
+    data = NULL;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00699c90
+ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size,
+                                                             bool owns) {
+  data = (char *)::operator new(size);
+  capacity = size;
+  owns_memory = owns;
+  length = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699d20
+char *ShaderCompilerBufferAllocator::CopyTerminated() {
+  char *copy = (char *)::operator new(length + 1);
+  memcpy(copy, data, length);
+  copy[length] = 0;
+  return copy;
+}
+
+__forceinline void ShaderCompilerBufferAllocator::Grow(i32 size) {
+  char *memory = (char *)::operator new(size);
+  i32 copied = length < size ? length : size;
+  memcpy(memory, data, copied);
+  ::operator delete(data);
+  data = memory;
+  capacity = size;
+  if (length > size) {
+    length = size;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00699d50
+__declspec(noinline) void ShaderCompilerBufferAllocator::Resize(i32 size) {
+  Grow(size);
+}
+
+// FUNCTION: LEGOBATMAN 0x00699da0
+__declspec(noinline) void
+ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
+  if (length + count > capacity) {
+    Grow((3 * (length + count)) / 2);
+  }
+  strncpy(data + length, source, count);
+  length += count;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699e20
+i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
+  const char *match = text;
+  char *cursor = data + start;
+  for (; start < length; ++start, ++cursor) {
+    if (*match == 0) {
+      return start - (match - text);
+    }
+    if (*cursor != *match) {
+      if (match != text) {
+        match = text;
+      }
+    } else {
+      ++match;
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699e70
+bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
+  char *cursor = data + start;
+  for (; start < length && *text != 0; ++start, ++cursor, ++text) {
+    if (*cursor != *text) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699eb0
+void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
+  char *cursor = data + start;
+  for (; start < length && *text != 0; ++start, ++cursor, ++text) {
+    *cursor = *text;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00699ee0
+void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source,
+                                               i32 count) {
+  memcpy(data + offset, source, count);
+}
 
 struct Unk_0069a240 {
   u32 FUN_0069a0b0();
@@ -59,17 +170,14 @@ struct Unk_0069a060 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00699f20
-void Unk_00699f20::FUN_00699f20(const char *s) { AppendBytes(s, strlen(s)); }
-
-struct Unk_00699f50 {
-  void AppendBytes(const char *, i32);
-  void FUN_00699f50(i32 v);
-};
+void ShaderCompilerBufferAllocator::Append(const char *s) {
+  AppendBytes(s, strlen(s));
+}
 
 extern "C" int sprintf(char *, const char *, ...);
 
 // FUNCTION: LEGOBATMAN 0x00699f50
-void Unk_00699f50::FUN_00699f50(i32 v) {
+void ShaderCompilerBufferAllocator::AppendInt(i32 v) {
   char buf[64];
   sprintf(buf, "%d", v);
   AppendBytes(buf, strlen(buf));
@@ -476,129 +584,31 @@ static void FormatColour4(u32 colour, char *buf) {
           (f32)((colour >> 24) & 0xff) / 255.0f);
 }
 
-class Unk69a610VSA;
-
-class Unk69a610Interp {
-public:
-  Unk69a610Interp(Unk69a610VSA &a, int lang);
-  ~Unk69a610Interp();
-  u8 pad[0xca0 - 0x20c];
-};
-
-class Unk69a610Buf {
-public:
-  Unk69a610Buf(void *buf, i32 size);
-  ~Unk69a610Buf();
-  u8 pad[0x10];
-};
-
-class Unk69a610Pool {
-public:
-  Unk69a610Pool(int *pool, int size);
-  ~Unk69a610Pool();
-  u8 pad[4];
-};
-
-class Unk69a610Obj {
-public:
-  Unk69a610Obj(Unk69a610VSA &a, int lang);
-  virtual ~Unk69a610Obj();
-  char save_dir[0x100];
-  char include_dirs[0x100];
-  i32 f204;
-  i32 f208;
-  Unk69a610Interp m20c;
-  Unk69a610Buf mca0;
-  Unk69a610Pool mcb0;
-};
-
 // FUNCTION: LEGOBATMAN 0x0069a610
-Unk69a610Obj::Unk69a610Obj(Unk69a610VSA &a, int lang)
-    : f204(0), f208(0), m20c(a, lang), mca0(&a, 0x51400),
-      mcb0((int *)&a, 0x48800) {
+ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &alloc, i32 lang)
+    : f204(0), parsed_source(0), interp(alloc, lang),
+      source_buffer(alloc, 0x51400), parser_memory(alloc, 0x48800) {
   save_dir[0] = 0;
 }
 
-struct BSGSym {
-  char pad0[0x20];
-  i32 f20;
-};
-
-struct BSGBuf {
-  char *data;
-  i32 len;
-  i32 cap;
-  void Resize(i32 size);
-};
-
-struct BSGInterp {
-  char pad0[0x578];
-  i32 f578;
-  BSGSym *syms[0x1b];
-  char pad1[0x98c - 0x57c - 0x1b * 4];
-  i32 count;
-  char pad2[0xa38 - 0x990];
-  i32 fa38;
-  char pad3[4];
-  i32 fa40;
-  void FUN_00697fb0(BSGBuf *b);
-  void FUN_006999b0(i32 a, BSGBuf *b);
-  void addSymbol(const char *a, const char *b, bool c);
-};
-
-class BSGObj {
-public:
-  virtual void v0();
-  virtual void v1();
-  virtual void v2();
-  virtual void v3();
-  virtual void v4();
-  virtual void v5();
-  virtual void v6(const void *a, BSGInterp *b);
-  char pad[0x208 - 4];
-  i32 f208;
-  BSGInterp interp;
-  char pad2[0xc78 - 0x20c - sizeof(BSGInterp)];
-  i32 fc78;
-  void buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps);
-};
-
 extern const char s_ShaderBuilderDebug[];
 
-struct SCPAlloc {
-  char *data;
-  i32 len;
-  i32 cap;
-  void Resize(i32 size);
-  char *GetData() { return data; }
-  void Clear() { len = 0; }
-  void SetLength(i32 n) {
-    if (cap < n) {
-      Resize(n);
-    }
-    len = n;
-  }
-};
-struct SCPNode;
-struct SCPArena;
-struct SCParser {
+class ShaderCompilerParser {
+public:
+  ShaderCompilerParser();
+  ~ShaderCompilerParser();
+  void SetIncludeDirectories(const char *dirs);
+  ShaderParserNode *Parse(ShaderCompilerBufferAllocator *input, i32 offset,
+                          u8 emit, VirtualStackAllocator *memory);
+
   char pad[0x45c];
-  SCParser();
-  ~SCParser();
-  void SetIncludeDirectories(const char *src);
-  SCPNode *Parse(SCPAlloc *input, i32 offset, u8 emit, SCPArena *memory);
 };
 extern "C" char *strncpy(char *, const char *, unsigned);
 
-struct Unk69a6b0Obj {
-  char pad0[0x104];
-  char dirs[1];
-  SCPNode *Run(const char *src, i32 len, SCPAlloc *buf, i32 off, SCPArena *mem);
-};
-
 // FUNCTION: LEGOBATMAN 0x0069a6b0
-SCPNode *Unk69a6b0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off,
-                           SCPArena *mem) {
+ShaderParserNode *ShaderBuilderGen::loadShaderGraphFromString(
+    const char *src, i32 len, ShaderCompilerBufferAllocator *buf, i32 off,
+    VirtualStackAllocator *memory) {
   i32 length = len < 0 ? (i32)strlen(src) : len;
   i32 size = off + length;
   buf->Clear();
@@ -608,61 +618,63 @@ SCPNode *Unk69a6b0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off,
   for (i32 i = 0; i < off; i += 100) {
     buf->GetData()[i] = 10;
   }
-  SCParser parser;
-  parser.SetIncludeDirectories(dirs);
-  return parser.Parse(buf, off, 1, mem);
+  ShaderCompilerParser parser;
+  parser.SetIncludeDirectories(include_directories);
+  return parser.Parse(buf, off, 1, memory);
 }
 
 // FUNCTION: LEGOBATMAN 0x0069a800
-void BSGObj::buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps) {
-  BSGSym *temp;
-  BSGBuf *ps2 = ps;
-  i32 temp4;
-  BSGInterp *in = &interp;
-  BSGBuf *vs2 = vs;
-  const void *filter_local = filter;
+void ShaderBuilderGen::buildShaderCode(const ShaderMtlDescFilter *filter,
+                                       ShaderCompilerBufferAllocator *vs,
+                                       ShaderCompilerBufferAllocator *ps) {
+  PreInterpretor::Variable *temp;
+  ShaderCompilerBufferAllocator *ps2 = ps;
+  ShaderParserNode *temp4;
+  PreInterpretor *in = &interp;
+  ShaderCompilerBufferAllocator *vs2 = vs;
+  const ShaderMtlDescFilter *filter_local = filter;
   for (i32 i = 0; i < in->count; i++) {
-    BSGSym *temp2 = in->syms[i];
+    PreInterpretor::Variable *temp2 = in->vars[i];
 
     temp = temp2;
-    temp->f20 = 0;
+    temp->flag = 0;
   }
-  in->fa38 = in->fa40;
-  in->f578 = 0;
-  v6(filter_local, in);
-  in->FUN_006999b0(f208, 0);
-  temp4 = f208;
-  in->FUN_006999b0(temp4, 0);
+  in->pool_a.cursor = in->pool_a.base;
+  in->macro_count = 0;
+  buildHeader(filter_local, *in);
+  in->Expand(parsed_source, 0);
+  temp4 = parsed_source;
+  in->Expand(temp4, 0);
   in->addSymbol(s_ShaderBuilderDebug, 0, false);
   if (vs2 != 0) {
-    vs2->len = 0;
-    fc78 = 0;
+    vs2->length = 0;
+    interp.output_stage = 0;
     in->FUN_00697fb0(vs2);
-    in->FUN_006999b0(f208, vs2);
-    if (vs2->len > 0 && vs2->data[vs2->len - 1] != 0) {
-      if (vs2->len + 1 > vs2->cap) {
-        vs2->Resize((3 + (vs2->len * 3)) / 2);
+    in->Expand(parsed_source, vs2);
+    if (vs2->length > 0 && vs2->data[vs2->length - 1] != 0) {
+      if (vs2->length + 1 > vs2->capacity) {
+        vs2->Resize((3 + (vs2->length * 3)) / 2);
       }
-      i32 n = vs2->len;
+      i32 n = vs2->length;
       vs2->data[n] = 0;
-      vs2->len++;
+      vs2->length++;
     }
   }
   if (ps2 != 0) {
-    ps2->len = 0;
-    fc78 = 1;
+    ps2->length = 0;
+    interp.output_stage = 1;
     in->FUN_00697fb0(ps2);
-    in->FUN_006999b0(f208, ps2);
-    if (ps2->len > 0 && ps2->data[ps2->len - 1] != 0) {
-      if (ps2->len + 1 > ps2->cap) {
-        int temp22 = ps2->len * 3 + 3;
+    in->Expand(parsed_source, ps2);
+    if (ps2->length > 0 && ps2->data[ps2->length - 1] != 0) {
+      if (ps2->length + 1 > ps2->capacity) {
+        int temp22 = ps2->length * 3 + 3;
 
         ps2->Resize((temp22) / 2);
       }
-      i32 n = ps2->len;
+      i32 n = ps2->length;
       char *d = ps2->data;
       d[n] = 0;
-      ps2->len = ps2->len++;
+      ps2->length = ps2->length++;
     }
   }
 }
@@ -674,14 +686,6 @@ extern "C" int sprintf(char *, const char *, ...);
 int NuFileOpen(char *path, int mode);
 int NuFileWrite(int file, void *data, int size);
 void NuFileClose(int file);
-
-class ShaderBuilderGen {
-public:
-  void printFile(char *suffix, const char *name, const char *data, i32 size);
-
-  char pad0[4];
-  char save_dir[0x100]; // 0x4
-};
 
 // FUNCTION: LEGOBATMAN 0x0069a960
 void ShaderBuilderGen::printFile(char *suffix, const char *name,

@@ -2703,10 +2703,7 @@ struct PC_EFFECT_SURFACE {
   void Set(struct PC_EFFECT_TEXTURE *tex, u32 lvl, char owns);
 };
 
-struct NUATTACH_s : PC_EFFECT_SURFACE {
-  void Unk006e85e0(nueffecttex_s *tex, i32 a, i32 b); // attach
-  void Unk006e8580();                                 // release
-};
+struct NUATTACH_s : PC_EFFECT_SURFACE {};
 
 struct NuPostFilterGen {
   virtual ~NuPostFilterGen() {}
@@ -2903,8 +2900,7 @@ void Unk_InlineUser_006f3b10(u32 stage, StageTexView *texture) {
 }
 
 struct Unk006f3b60Base {
-  virtual void Unk0();
-  ~Unk006f3b60Base();
+  virtual ~Unk006f3b60Base();
 };
 
 // FUNCTION: LEGOBATMAN 0x006f3b60
@@ -2914,14 +2910,14 @@ Unk006f3b60Base::~Unk006f3b60Base() {}
 void NuMainFilter::initTextureResources(i32 width, i32 height) {
   if (g_unk0094c0bb)
     NuMainFilterGen::initTextureResources(width, height);
-  attachment.Unk006e85e0(g_unk029dcc08, 0, 0);
+  attachment.Set((PC_EFFECT_TEXTURE *)g_unk029dcc08, 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3bb0
 void NuMainFilter::destroyTextureResources() {
   if (g_unk0094c0bb)
     NuMainFilterGen::destroyTextureResources();
-  attachment.Unk006e8580();
+  attachment.Reset();
 }
 
 struct NuMotionAccumFilterGen : NuPostFilterGen {
@@ -2933,6 +2929,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
 
 struct NuMotionAccumFilter : NuMotionAccumFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
+  virtual void render();
 
   u8 pad10[0xac - 0x10];
   nueffecttex_s *texture; // 0xac
@@ -2954,6 +2951,10 @@ struct NuProcessColourFilter : NuProcessColourFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void render();
+
+  f32 *data; // 0x0c
+  char pad10[8];
+  u32 reg; // 0x18
 };
 
 u8 g_pc_surface_registry_init;
@@ -3011,8 +3012,9 @@ struct NuSSAOFilter : NuSSAOFilterGen {
   virtual void destroyTextureResources();
   virtual void render();
 
-  u8 pad0c[0x14 - 0xc];
-  i32 sample_count; // 0x14
+  u8 pad0c[0x10 - 0xc];
+  struct Unk6f8c00Params *params; // 0x10
+  i32 sample_count;               // 0x14
   struct {
     f32 x, y, z, w;
   } samples[8]; // 0x18
@@ -5861,7 +5863,8 @@ void FUN_006f6e20(void) {
           ((Unk6f6e20Tex *)g_unk00b10ad8)[i].f34 <=
               ((Unk6f6e20Tex *)g_unk00b10ad8)[i].f30) {
         for (u16 l = 0; l != ((Unk6f6e20Tex *)g_unk00b10ad8)[i].levels; l++) {
-          ((NUATTACH_s *)&raw)->Unk006e85e0(&g_unk00b10ad8[i], l, 0);
+          ((PC_EFFECT_SURFACE *)&raw)
+              ->Set((PC_EFFECT_TEXTURE *)&g_unk00b10ad8[i], l, 0);
           core->FUN_0052d130((RtView *)&raw, 0);
           PCDeviceClear(0, 0, 1, 0, 1.0f, 0);
         }
@@ -6380,16 +6383,6 @@ extern nushaderprogram_s *g_unk029f3e2c;
 struct Unk6f8c00Params {
   f32 f00, f04, f08, f0c, f10, f14;
 };
-struct Unk6f8c00Obj {
-  void FUN_006f8c00();
-  char pad0[8];
-  void **pair; // 0x08
-  char pad0c[4];
-  Unk6f8c00Params *params; // 0x10
-  i32 count;               // 0x14
-  f32 data[1];             // 0x18
-};
-
 static void Unk6f8c00Bind(u32 stage, Unk6f3d80Tex *tex) {
   u32 *flags = &tex->sampler[0];
   *flags = (*flags & 0xfc13dbff) | 0x121b00;
@@ -6404,7 +6397,7 @@ struct Unk6f8c00Size {
 static f32 Unk6f8c00Tan(f32 x) { return (f32)tan(x); }
 
 // FUNCTION: LEGOBATMAN 0x006f8c00
-void Unk6f8c00Obj::FUN_006f8c00() {
+void NuSSAOFilter::render() {
   i32 mode = g_unk029dcc24;
   f32 fovy;
   f32 aspect;
@@ -6426,7 +6419,7 @@ void Unk6f8c00Obj::FUN_006f8c00() {
         0, (StageTexView *)((Unk6f3d80Tex *)g_d3dCoreGrab.textures[0]));
     ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b200();
   }
-  FUN_006e7020(pair);
+  FUN_006e7020((void **)program);
   f32 c[4];
   c[0] = p0;
   c[1] = params->f04;
@@ -6461,7 +6454,8 @@ void Unk6f8c00Obj::FUN_006f8c00() {
   c[2] = 1.0f / c[0];
   c[3] = 1.0f / c[1];
   PCDeviceSetPixelShaderConstantsF(0x72, c, 1);
-  PCDeviceSetPixelShaderConstantsF(0x73, data, (count * 4 + 3) / 4);
+  PCDeviceSetPixelShaderConstantsF(0x73, &samples[0].x,
+                                   (sample_count * 4 + 3) / 4);
   Unk6f3d80Tex *tex = ((Unk6f3d80Tex *)g_d3dCoreGrab.textures[1]);
   Unk6f8c00Bind(1, tex);
   tex = ((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]);
@@ -6503,6 +6497,7 @@ void Unk6f8c00Obj::FUN_006f8c00() {
 }
 
 f32 NuPowCached(f32 base, f32 exponent);
+// NuMotionAccumFilter as its render() reads it.
 struct Unk6f8280Obj {
   void FUN_006f8280();
   char pad0[8];
@@ -6586,8 +6581,7 @@ static __forceinline void Unk6f8280Target(Unk6f5590Tex *tex) {
   g_unk029dcc24 = 4;
 }
 
-// FUNCTION: LEGOBATMAN 0x006f8280
-void Unk6f8280Obj::FUN_006f8280() {
+__forceinline void Unk6f8280Obj::FUN_006f8280() {
   f32 w[256];
   i32 mode = g_unk029dcc24;
   Unk6f5590Tex *src =
@@ -7187,8 +7181,8 @@ static __forceinline void Unk6fa6d0Stretch(nueffecttex_s *a0, i32 a1,
                                            nueffecttex_s *a2, i32 a3) {
   static PC_EFFECT_SURFACE s_src;
   static PC_EFFECT_SURFACE s_dst;
-  ((NUATTACH_s *)&s_src)->Unk006e85e0(a2, a3, 0);
-  ((NUATTACH_s *)&s_dst)->Unk006e85e0(a0, a1, 0);
+  s_src.Set((PC_EFFECT_TEXTURE *)a2, a3, 0);
+  s_dst.Set((PC_EFFECT_TEXTURE *)a0, a1, 0);
   bool differs = s_dst.f14 != s_src.f14 || s_dst.f16 != s_src.f16;
   PCDeviceStretchRect((void *)s_src.f8, 0, (void *)s_dst.f8, 0,
                       differs ? 2 : 0);
@@ -7277,24 +7271,15 @@ void NuSpeedBlurFilter::render() {
   PCDeviceSetRenderState(0x34, 0);
 }
 
-struct Unk6f8a70Obj {
-  void FUN_006f8a70();
-  char pad0[8];
-  void **pair; // 0x08
-  f32 *data;   // 0x0c
-  char pad10[8];
-  u32 reg; // 0x18
-};
-
 // FUNCTION: LEGOBATMAN 0x006f8a70
-void Unk6f8a70Obj::FUN_006f8a70() {
+void NuProcessColourFilter::render() {
   i32 mode = g_unk029dcc24;
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  FUN_006e7020(pair);
+  FUN_006e7020((void **)program);
   PCDeviceSetPixelShaderConstantsF(reg, data, 1);
   PCDeviceSetPixelShaderConstantsF(reg + 1, data + 4, 1);
   ((CD3DCoreStretch2 *)(CD3DCore *)&g_d3dCoreGrab)
@@ -7787,6 +7772,9 @@ void Unk_InlineUser_006f9820(Unk6f9820Obj *obj, char skip_post) {
 PC_EFFECT_SURFACE g_unk029dddd0;
 // GLOBAL: LEGOBATMAN 0x029ddd94
 PC_EFFECT_SURFACE g_unk029ddd94;
+
+// FUNCTION: LEGOBATMAN 0x006f8280
+void NuMotionAccumFilter::render() { ((Unk6f8280Obj *)this)->FUN_006f8280(); }
 
 Unk006f1ff0Entry *g_unk009a2010 = g_unk029941f8;
 

@@ -57,12 +57,12 @@ struct Unk636f40V3 {
 __declspec(align(16)) struct Unk636f40V4 {
   f32 x, y, z, w;
 };
-struct Unk636f40Inner {
-  void FUN_006be150(Unk636f40V4 *p, f32 b, f32 c);
+struct Unk006be150 {
+  void FUN_006be150(i32 a, f32 b, f32 c);
 };
 struct Unk636f40Aux {
   char pad0[0x30];
-  Unk636f40Inner inner;
+  Unk006be150 inner;
 };
 struct Unk636f40World {
   char pad0[0x5290];
@@ -106,7 +106,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
       v.y = f.y;
       v.z = f.z;
       v.w = 1.0f;
-      a->inner.FUN_006be150(&v, r, g_unk00a96060);
+      a->inner.FUN_006be150((i32)&v, r, g_unk00a96060);
     }
   }
 }

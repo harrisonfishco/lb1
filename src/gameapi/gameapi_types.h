@@ -68,9 +68,9 @@ struct COLLECTID {              // size 0x1c
 struct ChainOwnerB {
   i32 count;
   i32 peak;
-  i32 flag8;
+  struct FreeNode00590df0 *freeList;
   i32 bucket_count[0x8b];
-  u8 pad_0x238[0x20];
+  u8 pad_0x238[0x20]; // +0x1c: live blocks are tracked
   ChainNodeB *bucket[0x8b];
   char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
   char *Fn590df0(i32 size);

@@ -13,10 +13,10 @@ struct VirtualStackAllocator { // size 0x10
   u8 *base;                    // 0xc
   VirtualStackAllocator();
   VirtualStackAllocator(i32);
-  VirtualStackAllocator(void *, u32);
-  VirtualStackAllocator(VirtualStackAllocator &, u32);
+  VirtualStackAllocator(void *, i32);
+  VirtualStackAllocator(VirtualStackAllocator &, i32);
   ~VirtualStackAllocator();
-  void setExternalMemoryPool(void *, u32);
+  void setExternalMemoryPool(void *pool, unsigned long size);
   void TakeFrom(VirtualStackAllocator &parent, u32 size);
   i32 GetUsed2() const;
 
@@ -36,6 +36,7 @@ struct ShaderCompilerBufferAllocator { // size 0x10
   ShaderCompilerBufferAllocator(VirtualStackAllocator &memory, i32 size);
   ~ShaderCompilerBufferAllocator();
   char *CopyTerminated();
+  void Grow(i32 size); // Resize's body, which AppendBytes has inline
   void Resize(i32 size);
   void AppendBytes(const char *source, i32 count);
   i32 Find(const char *text, i32 start);

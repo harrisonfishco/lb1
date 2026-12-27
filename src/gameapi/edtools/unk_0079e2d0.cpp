@@ -8,6 +8,7 @@
 #include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../gameapi_types.h"
+#include "edclass_unk.h"
 #include "edref_unk.h"
 #include <d3d9.h>
 #include <stddef.h>
@@ -142,7 +143,8 @@ char Placeable_CurrentLedFile;
 struct EdString { // size 0x4
   char *data;     // 0x0
   EdString() : data(NULL) {}
-  void Assign(char const *text); // 0x798d60
+  ~EdString();                 // 0x798d40
+  void Set(const char *value); // 0x798d60
 };
 
 class Placeable { // size 0x18
@@ -191,7 +193,7 @@ public:
   nuhspecial_s special; // 0x18
 };
 
-// theSceneObjectHelper.unknown_04 is its registered class.
+// theSceneObjectHelper.object_class is its registered class.
 struct EdClass;
 
 class SceneObject : public SpecialObject { // size 0x2c
@@ -331,8 +333,6 @@ struct EdClassEntry {
   u32 unknown_08;         // 0x08
   u32 members[6];         // 0x0c
   void *object_interface; // 0x24
-
-  void AddType(EdRef *member);
 };
 
 struct EdClassView;
@@ -356,14 +356,7 @@ struct PlaceableHelperView {
 // GLOBAL: LEGOBATMAN 0x02a12620
 PlaceableHelperView g_unk02a12620; // thePlaceableHelper
 
-// The primary base of SceneObjectHelper (vtable 0x86805c).
-struct SceneObjectClassBase {
-  SceneObjectClassBase() : unknown_04(0) {}
-  virtual ~SceneObjectClassBase() {}
-  u32 unknown_04; // 0x04
-};
-
-struct SceneObjectInterface : public SceneObjectClassBase {
+struct SceneObjectInterface : public EdClassInterface {
   SceneObjectInterface() : scene_id(-1) {}
   virtual ~SceneObjectInterface() {}
   i32 scene_id; // 0x08
@@ -373,29 +366,16 @@ class SceneObjectHelper : public SceneObjectInterface,
                           public EdSubSystemLink { // 0x0c
 public:
   SceneObjectHelper();
-  virtual void Unk04();
-  virtual void Unk08();
-  virtual void Unk0c();
+  virtual void ClearScene();
+  virtual i32 GetObjectCount();
   virtual void *GetNextObject(void *object);
-  virtual SceneInstance *CreateObject(i32 a, i32 b, i32 c);
+  virtual void *CreateObject(void *data, i32 index, i32 flags);
   virtual void DestroyObject(void *object, i32 flags);
-  virtual void Unk1c();
-  virtual void Unk20();
-  virtual void Unk24();
-  virtual void Unk28();
-  virtual void Unk2c();
-  virtual void Unk30();
-  virtual void Unk34();
-  virtual void Unk38();
-  virtual void Unk3c();
-  virtual void Unk40();
-  virtual void Unk44();
-  virtual void Unk48();
-  virtual void Unk4c();
-  virtual void ResetSlot(i32 index);
-  void ClearScene();
-  i32 GetObjectTotal() const;
-  void LoadSlot(u32 slot);
+  virtual void LoadLevel(u32 slot);
+  virtual void ClearLevel(i32 level);
+  virtual void Unk54(i32 a, i32 b) { Unk58(a, b); }
+  virtual void Unk58(i32, i32) {}
+  virtual void GeneratePoints(i32, i32) {}
   void Initialise();
 
   u32 unknown_18;
@@ -439,14 +419,14 @@ const char *SceneInstance::GetName() const {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079e4a0
-void SceneInstance::SetName(const char *value) { name.Assign(value); }
+void SceneInstance::SetName(const char *value) { name.Set(value); }
 
 // SYNTHETIC: LEGOBATMAN 0x0079e4b0 SceneInstance::~SceneInstance
 
 // FUNCTION: LEGOBATMAN 0x0079e4c0
 void SceneObjectHelper::ClearScene() {
   for (i32 index = 0; index < 32; index++) {
-    ResetSlot(index);
+    ClearLevel(index);
     slots_1c[index] = 0;
     slots_9c[index] = 0;
   }
@@ -456,7 +436,7 @@ void SceneObjectHelper::ClearScene() {
     next = instance->next;
     if (instance->reserved_14 != 0) {
       g_unk02a126cd = 1;
-      i32 scene = unknown_04;
+      i32 scene = (i32)object_class;
       for (i32 index = 0; index < g_unk009a9340; index++) {
         g_unk009a9314[index]->DefunctObject(instance, scene, 0, 0);
       }
@@ -551,7 +531,7 @@ __forceinline SceneObject::SceneObject(i32 owned) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079e570
-void SceneObjectHelper::LoadSlot(u32 slot) {
+void SceneObjectHelper::LoadLevel(u32 slot) {
   if (slot > 0x1f) {
     return;
   }
@@ -574,7 +554,7 @@ void SceneObjectHelper::LoadSlot(u32 slot) {
     object->attributes = 0x12400000;
     object->led_file = (char)slot;
     NuSpecialSetAppData(&object->special, object);
-    i32 scene_id_copy = unknown_04;
+    i32 scene_id_copy = (i32)object_class;
     for (i32 client = 0; client < g_unk009a9340; client++) {
       g_unk009a9314[client]->Unk00(object, scene_id_copy, 0, 0, 0, 0);
     }
@@ -681,39 +661,37 @@ static inline void SceneDefunctObject(void *object, i32 scene) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079e700
-void SceneObjectHelper::ResetSlot(i32 index) {
+void SceneObjectHelper::ClearLevel(i32 level) {
   SceneInstance *following;
   SceneInstance *instance = owned.first;
   while (instance != NULL) {
     following = instance->next;
-    if ((char)instance->led_file == index) {
+    if ((char)instance->led_file == level) {
       g_unk02a126cd = 1;
-      theRegistry.NotifyDestroyObject(instance, (EdClass *)unknown_04, 0, 0);
+      theRegistry.NotifyDestroyObject(instance, object_class, 0, 0);
       DestroyObject(instance, 0);
       g_unk02a126cd = 0;
     }
     instance = following;
   }
-  i32 count = slots_9c[index];
+  i32 count = slots_9c[level];
   for (i32 i = 0; i < count; i++) {
-    SceneObject *object = ((SceneObject **)slots_1c[index])[i];
+    SceneObject *object = ((SceneObject **)slots_1c[level])[i];
     NuSpecialSetAppData(&object->special, 0);
-    SceneDefunctObject(((SceneObject **)slots_1c[index])[i], unknown_04);
+    SceneDefunctObject(((SceneObject **)slots_1c[level])[i], (i32)object_class);
     if (object != NULL) {
       delete object;
     }
     unknown_11c[0]--;
   }
   ((ScenePool *)g_unk02a125cc)
-      ->ReleaseBlock((void *)slots_1c[index], slots_9c[index] * 4);
-  slots_1c[index] = 0;
-  slots_9c[index] = 0;
+      ->ReleaseBlock((void *)slots_1c[level], slots_9c[level] * 4);
+  slots_1c[level] = 0;
+  slots_9c[level] = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0079e8e0
-i32 SceneObjectHelper::GetObjectTotal() const {
-  return owned.count + unknown_11c[0];
-}
+i32 SceneObjectHelper::GetObjectCount() { return owned.count + unknown_11c[0]; }
 
 // FUNCTION: LEGOBATMAN 0x0079e8f0
 void *SceneObjectHelper::GetNextObject(void *object) {
@@ -752,7 +730,7 @@ void *SceneObjectHelper::GetNextObject(void *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079ea20
-SceneInstance *SceneObjectHelper::CreateObject(i32 a, i32, i32) {
+void *SceneObjectHelper::CreateObject(void *a, i32, i32) {
   SceneInstance *object = new SceneInstance;
   if (object != NULL) {
     owned.InsertAfter(object, NULL);
@@ -1182,17 +1160,6 @@ struct ClassObject { // size 0xc
 
 struct SplineObjectList : public CSList<SplineObject> {};
 
-struct EdClassInterface {
-  EdClassInterface() : object_class(NULL) {}
-  virtual ~EdClassInterface() {}
-
-  f32 DistanceToObject(VuVec &origin, VuVec &direction, void *object,
-                       EdRef **reference);
-  f32 DistanceToObject(VuVec &origin, void *object, EdRef **reference);
-
-  EdClass *object_class; // 0x04
-};
-
 // Holds the -1 the constructor stores before the vtable pointer.
 struct SplineHelperBase : public EdClassInterface {
   SplineHelperBase() : unknown_08(-1) {}
@@ -1203,53 +1170,35 @@ struct SplineHelper : public SplineHelperBase { // size 0x20
   SplineHelper();
   virtual ~SplineHelper() {}
   virtual void ClearScene();
-  virtual void Unk08();
-  virtual void Unk0c();
+  virtual i32 GetObjectCount();
   virtual void *GetNextObject(void *current);
-  virtual SplineObject *CreateObject(i32 a, i32 b, i32 c);
+  virtual void *CreateObject(void *data, i32 index, i32 flags);
   virtual void DestroyObject(void *object, i32 flags);
-  virtual void Unk1c();
-  virtual void Unk20();
-  virtual void Unk24(void *object, i32 flags);
-  virtual void Unk28();
-  virtual void Unk2c();
-  virtual void Unk30();
-  virtual void Unk34();
-  virtual void Unk38();
-  virtual void Unk3c();
-  virtual void Unk40();
-  virtual void Unk44();
-  virtual void Unk48();
-  virtual void Unk4c();
+  virtual void LoadLevel(u32 slot);
   virtual void ClearLevel(i32 level);
   virtual void Unk54(i32 a, i32 b);
-  virtual void Unk58();
+  virtual void Unk58(i32, i32) {}
   virtual void GeneratePoints(i32 a, i32 b);
+  virtual void SerialiseObject(EdStream &stream, void *object);
 
   SplineObjectList objects; // 0x0c
   i32 auto_generate_points; // 0x18
   u32 unknown_1c;
 
-  void SerialiseObject(EdStream &stream, void *object);
-  i32 GetObjectCount() const;
   void Initialise();
-  void LoadSceneSplines(u32 slot);
   SplineObject *Unk_0079ff10(const char *name);
   i32 Unk_0079ff50(char *name, SplineObject **found, i32 capacity);
 };
 
 struct KnotHelper : public EdClassInterface { // size 0x14
-  virtual void Unk04();
+  virtual void ClearScene() {}
   virtual i32 GetObjectCount();
-  virtual void Unk0c();
-  virtual void Unk10();
-  virtual void Unk14();
+  virtual void *GetNextObject(void *current);
+  virtual void *CreateObject(void *, i32, i32) { return 0; }
+  virtual void DestroyObject(void *object, i32 flags);
   EdRef *position_member;    // 0x08
   EdRef *in_tangent_member;  // 0x0c
   EdRef *out_tangent_member; // 0x10
-
-  void *GetNextObject(void *current);
-  virtual void DestroyObject(void *object, i32 flags);
 };
 
 extern SplineHelper theSplineHelper;
@@ -1819,7 +1768,7 @@ void SplineHelper::ClearScene() {
 i32 (*g_unk009a9318)(i32);
 
 // FUNCTION: LEGOBATMAN 0x0079f9b0
-void SplineHelper::LoadSceneSplines(u32 slot) {
+void SplineHelper::LoadLevel(u32 slot) {
   if (unknown_1c != 0 || slot > 0x1f) {
     return;
   }
@@ -1834,9 +1783,9 @@ void SplineHelper::LoadSceneSplines(u32 slot) {
         (object_class->flags & 0x100000) != 0) {
       hook_result = g_unk009a9318(6);
     }
-    SplineObject *spline = CreateObject(0, 0, 6);
+    SplineObject *spline = (SplineObject *)CreateObject(0, 0, 6);
     if (spline != NULL) {
-      Unk24(spline, hook_result);
+      SetObjectGuid(spline, hook_result);
       spline->led_file = (char)slot;
       spline->SetName((const char *)entry->name);
       spline->points.array = (SplinePointArray *)entry;
@@ -1928,7 +1877,7 @@ void SplineHelper::SerialiseObject(EdStream &stream, void *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079fd50
-i32 SplineHelper::GetObjectCount() const { return objects.count; }
+i32 SplineHelper::GetObjectCount() { return objects.count; }
 
 // GLOBAL: LEGOBATMAN 0x02a1260c
 i32 g_unk02a1260c;
@@ -1942,7 +1891,7 @@ void *SplineHelper::GetNextObject(void *current) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079fd80
-SplineObject *SplineHelper::CreateObject(i32, i32, i32) {
+void *SplineHelper::CreateObject(void *, i32, i32) {
   SplineObject *spline = new SplineObject;
   if (spline != NULL) {
     objects.InsertAfter(spline, NULL);
@@ -2307,12 +2256,6 @@ struct EdViewItem : public CSListLink<EdViewItem> { // size 0x20
   u32 unknown_1c; // 0x1c
 };
 
-// EdString with a real destructor (0x798bb0 family); the destructor shows in
-// EdView's constructor as an unwind state.
-struct EdViewString : public EdString {
-  ~EdViewString();
-};
-
 struct EdView : public CSListLink<EdView> { // size 0x54
   static void *operator new(size_t size) {
     return g_unk02a125cc->Alloc(size, 1, (i32) "EdView", 0);
@@ -2320,7 +2263,7 @@ struct EdView : public CSListLink<EdView> { // size 0x54
 
   EdView();
 
-  EdViewString name;               // 0x08
+  EdString name;                   // 0x08
   EdViewItem *current;             // 0x0c
   EdStack<EdViewItem *, 16> items; // 0x10
 };
@@ -2575,7 +2518,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average, f32 &radius) {
 // FUNCTION: LEGOBATMAN 0x007a0da0
 EdView::EdView() {
   EdViewItem *item = new EdViewItem;
-  item->name.Assign("View");
+  item->name.Set("View");
   current = item;
   items.Push(item);
 }
@@ -2756,7 +2699,8 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
 // FUNCTION: LEGOBATMAN 0x007a11e0
 void PlaceableHelperView::Initialise() {
   i32 class_index = g_unk009a9330++;
-  EdClassEntry *object_class = &((EdClassEntry *)g_unk009a930c)[class_index];
+  EdClass *object_class =
+      (EdClass *)&((EdClassEntry *)g_unk009a930c)[class_index];
   object_class->name = "Placeable";
   object_class->object_interface = NULL;
   object_class->flags = 0;
@@ -2838,7 +2782,7 @@ void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data,
     break;
   case (i32)0x80000006:
     if (NuStrLen((char *)data) > 0) {
-      placeable->params.Assign((char *)data);
+      placeable->params.Set((char *)data);
     } else {
       u8 *text = (u8 *)placeable->params.data;
       if (text != NULL) {
@@ -3085,19 +3029,9 @@ void *EdClass::FindObject(char *object_name) {
   return NULL;
 }
 
-// An EdRef read from a stream: EdRef (0x79d440 serialises it) with its list
-// link constructed.
+// An EdRef read from a stream: EdRef (0x79d440 serialises it).
 struct __declspec(novtable) EdRefSerialise : EdRef {
-  static void *operator new(size_t, void *memory) throw() {
-    if (memory != NULL) {
-      EdRef **link = &((EdRef *)memory)->next;
-      if (link != NULL) {
-        link[0] = NULL;
-        link[1] = NULL;
-      }
-    }
-    return memory;
-  }
+  static void *operator new(size_t, void *memory) throw() { return memory; }
   void Serialise(EdStream &stream, i32 *class_mapping);
 };
 
@@ -3276,7 +3210,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object,
 // FUNCTION: LEGOBATMAN 0x007a2090
 EdView *EdViewOwner::AddView(char const *name) {
   EdView *view = new EdView;
-  view->name.Assign(name);
+  view->name.Set(name);
   view->next = NULL;
   view->previous = last;
   if (last != NULL) {
@@ -3296,10 +3230,10 @@ EdView *EdViewOwner::AddView(char const *name) {
 
 // FUNCTION: LEGOBATMAN 0x007a2280
 Placeable *SceneObject::Clone(i32 new_attributes) const {
-  SceneInstance *clone = theSceneObjectHelper.CreateObject(0, 0, 0);
+  SceneInstance *clone =
+      (SceneInstance *)theSceneObjectHelper.CreateObject(0, 0, 0);
   if (clone != NULL) {
-    ((EdClass *)theSceneObjectHelper.unknown_04)
-        ->CopyObject(clone, (void *)this);
+    theSceneObjectHelper.object_class->CopyObject(clone, (void *)this);
     clone->attributes = new_attributes;
   }
   return clone;
@@ -3313,13 +3247,14 @@ f32 g_unk009a9234 = 0.1f; // saga: SplineMinStep
 // FUNCTION: LEGOBATMAN 0x007a2310
 void SceneObjectHelper::Initialise() {
   i32 class_index = g_unk009a9330++;
-  EdClassEntry *object_class = &((EdClassEntry *)g_unk009a930c)[class_index];
+  EdClass *object_class =
+      (EdClass *)&((EdClassEntry *)g_unk009a930c)[class_index];
   object_class->name = "SceneObject";
   object_class->object_interface = this;
   object_class->flags = 0x100;
   object_class->unknown_08 = 0;
   if (this != NULL) {
-    unknown_04 = (u32)object_class;
+    EdClassInterface::object_class = object_class;
   }
   object_class->AddType(
       new EdRefConstruct("Placeable", "Placeable", 0, 0, 0, NULL, 0));

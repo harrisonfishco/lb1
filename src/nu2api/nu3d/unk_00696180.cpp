@@ -34,7 +34,7 @@ void Unk_InlineUser_00696240(i32 *v, i32 lo, i32 hi) {
   v[2] = Unk_00696240(v[2], lo, hi);
 }
 
-#include "shader_alloc_unk.h"
+#include "shader_builder_unk.h"
 #include <string.h>
 
 // TCS layout, from saga-pc nu2api/nu3d/nushaderobject.h
@@ -1235,17 +1235,6 @@ struct ShaderConditionNode {
   const char *text;           // 0x08
 };
 
-struct ShaderCompilerState {
-  char pad0[0xa64];
-  i32 type;
-  i32 value_a68;
-  i32 pada6c;
-  i32 arg_a70;
-  i32 arg_a74;
-  const char *suffix;
-  void SetTypeArgs(i32 new_type, i32 a, i32 b);
-};
-
 // FUNCTION: LEGOBATMAN 0x00697b00
 void ShaderCompilerBufferAllocator::AppendChar(char value) {
   if (length + 1 > capacity) {
@@ -1270,31 +1259,12 @@ ShaderCompilerBufferAllocator::AppendStr(const char *str) {
   return *this;
 }
 
-struct Unk_00699f50 {
-  void FUN_00699f50(i32 v);
-  Unk_00699f50 &FUN_00697bb0(i32 v);
-};
-
 // FUNCTION: LEGOBATMAN 0x00697bb0
-Unk_00699f50 &Unk_00699f50::FUN_00697bb0(i32 v) {
-  FUN_00699f50(v);
+ShaderCompilerBufferAllocator &
+ShaderCompilerBufferAllocator::operator<<(i32 v) {
+  AppendInt(v);
   return *this;
 }
-
-class PreInterpretor {
-public:
-  struct Variable {
-    i32 type;
-    char pad4[8];
-    const char *name;
-    i32 semantic;                // 0x10
-    const char *custom_semantic; // 0x14
-    const char *getSemanticString() const;
-  };
-  char pad0[0xa7c];
-  ShaderCompilerBufferAllocator a7c;
-  const char *getDefineMarker(const Variable &v);
-};
 
 // GLOBAL: LEGOBATMAN 0x0086f9d0
 extern i32 g_unk0086f9d0[]; // component count per type
@@ -1361,20 +1331,6 @@ const char *PreInterpretor::Variable::getSemanticString() const {
   }
 }
 
-struct NuPadUnk006d7400 {
-  char pad[0x10];
-  ~NuPadUnk006d7400();
-};
-
-struct ShaderCompilerOwner_97e40 {
-  char pad0[0xa34];
-  NuPadUnk006d7400 a34;
-  NuPadUnk006d7400 a44;
-  char pada54[0xa7c - 0xa54];
-  ShaderCompilerBufferAllocator a7c;
-  ~ShaderCompilerOwner_97e40();
-};
-
 struct ShaderRegisterBlock {
   char name[0x10];    // 0x00
   i32 register_count; // 0x10
@@ -1395,42 +1351,34 @@ void ShaderRegisterBlock::SetRegisterBlock(const char *block_name, i32 count) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00697e40
-ShaderCompilerOwner_97e40::~ShaderCompilerOwner_97e40() {}
+PreInterpretor::~PreInterpretor() {}
 
 // FUNCTION: LEGOBATMAN 0x00697eb0
-void ShaderCompilerState::SetTypeArgs(i32 new_type, i32 a, i32 b) {
-  type = new_type;
-  arg_a70 = a;
-  arg_a74 = b;
-  if (value_a68 == 0) {
-    if (new_type == 2 || new_type == 3 || new_type == 4) {
-      suffix = "_centroid";
+void PreInterpretor::SetTypeArgs(i32 new_profile, i32 major, i32 minor) {
+  profile = new_profile;
+  texcoord_count = major;
+  color_count = minor;
+  if (language == 0) {
+    if (new_profile == 2 || new_profile == 3 || new_profile == 4) {
+      profile_name = "_centroid";
     } else {
-      suffix = "";
+      profile_name = "";
     }
   }
 }
 
-struct UnkNameList {
-  char pad0[0x990];
-  char entries[0xa30 - 0x990];
-  i32 count;
-  void FUN_00697f00(const char *name, i32 value);
-  i32 FUN_00697f40(const char *name);
-};
-
 // FUNCTION: LEGOBATMAN 0x00697f00
-void UnkNameList::FUN_00697f00(const char *name, i32 value) {
-  char *e = entries + count * 20;
-  count++;
+void PreInterpretor::FUN_00697f00(const char *name, i32 value) {
+  char *e = (char *)entries + entry_count * 20;
+  entry_count++;
   NuMemCpy(e, name, NuStrLen(name) + 1);
   *(i32 *)(e + 0x10) = value;
 }
 
 // FUNCTION: LEGOBATMAN 0x00697f40
-i32 UnkNameList::FUN_00697f40(const char *name) {
-  char *e = entries;
-  char *end = entries + count * 20;
+i32 PreInterpretor::FUN_00697f40(const char *name) {
+  char *e = (char *)entries;
+  char *end = (char *)entries + entry_count * 20;
   for (; e < end; e += 20) {
     if (strcmp(name, e) == 0) {
       return *(i32 *)(e + 0x10);
@@ -1445,25 +1393,19 @@ struct Unk00697fb0Entry {
   char enabled;
 };
 
-struct Unk00697fb0List {
-  Unk00697fb0Entry *items[0x15e];
-  i32 count;
-  void FUN_00697fb0(Unk_00699f20 *out);
-};
-
 // FUNCTION: LEGOBATMAN 0x00697fb0
-void Unk00697fb0List::FUN_00697fb0(Unk_00699f20 *out) {
-  Unk00697fb0Entry **cursor = items;
-  Unk00697fb0Entry **end = items + count;
+void PreInterpretor::FUN_00697fb0(ShaderCompilerBufferAllocator *out) {
+  Unk00697fb0Entry **cursor = (Unk00697fb0Entry **)pad0;
+  Unk00697fb0Entry **end = cursor + macro_count;
   for (; cursor != end; ++cursor) {
     Unk00697fb0Entry *definition = *cursor;
     if (definition->enabled != 0) {
       const char *value = definition->value != NULL ? definition->value : "";
-      out->FUN_00699f20("#define ");
-      out->FUN_00699f20(definition->name);
-      out->FUN_00699f20(" ");
-      out->FUN_00699f20(value);
-      out->FUN_00699f20("\r\n");
+      out->Append("#define ");
+      out->Append(definition->name);
+      out->Append(" ");
+      out->Append(value);
+      out->Append("\r\n");
     }
   }
 }
@@ -1485,7 +1427,7 @@ void ShaderCompilerDictionary::AppendConditionText(ShaderConditionNode *node,
 }
 
 // FUNCTION: LEGOBATMAN 0x006980a0
-bool __stdcall Unk_IsAllClassChars(const char *text) {
+bool ShaderCompilerDictionary::IsNumericToken(const char *text) {
   if (!IsDigitChar(*text)) {
     return false;
   }
@@ -1545,36 +1487,31 @@ const char *ShaderRegisterComponents(i32 first, i32 count) {
   }
 }
 
-struct Named698350 {
-  char *name;
-};
-
 struct Table698350 {
-  Named698350 *items[0x15e];
+  ShaderMacroDefinition *items[0x15e];
   i32 count;
-  Named698350 *Find(const char *name);
   void Remove(const char *name);
 };
 
 // FUNCTION: LEGOBATMAN 0x006981a0
 const char *PreInterpretor::getDefineMarker(const Variable &v) {
-  a7c.length = 0;
+  marker.length = 0;
   switch (v.type) {
   case 0x1004:
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20("USE_");
-    a7c.AppendStr(v.name);
+    marker.Append("USE_");
+    marker.AppendStr(v.name);
     break;
   case 0x2002:
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20("USE_");
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20(v.name);
+    marker.Append("USE_");
+    marker.Append(v.name);
     break;
   case 0x2010:
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20("USE_attribute_");
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20(v.name);
+    marker.Append("USE_attribute_");
+    marker.Append(v.name);
     break;
   case 0x3008:
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20("USE_");
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20(v.name);
+    marker.Append("USE_");
+    marker.Append(v.name);
     break;
   case 0x1020:
   case 0x2020:
@@ -1582,11 +1519,11 @@ const char *PreInterpretor::getDefineMarker(const Variable &v) {
   case 0x5020:
   case 0x6020:
   case 0x7020:
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20("USE_uniform_");
-    ((Unk_00699f20 *)&a7c)->FUN_00699f20(v.name);
+    marker.Append("USE_uniform_");
+    marker.Append(v.name);
     break;
   }
-  return a7c.TerminatedText();
+  return marker.TerminatedText();
 }
 
 // FUNCTION: LEGOBATMAN 0x006982e0
@@ -1604,10 +1541,12 @@ void Table698350::Remove(const char *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00698350
-Named698350 *Table698350::Find(const char *name) {
-  for (i32 i = 0; i < count; i++) {
-    if (strcmp(items[i]->name, name) == 0) {
-      return items[i];
+ShaderMacroDefinition *
+ShaderCompilerDictionary::FindDefinition(const char *name) {
+  Table698350 *table = (Table698350 *)this;
+  for (i32 i = 0; i < table->count; i++) {
+    if (strcmp(table->items[i]->name, name) == 0) {
+      return table->items[i];
     }
   }
   return 0;

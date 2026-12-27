@@ -10,6 +10,7 @@
 #include "nudynamiclight_unk.h"
 #include "nurndrstat.h"
 #include "pc/pc_types.h"
+#include "shader_alloc_unk.h"
 #include <string.h>
 
 #include "numtl.h"
@@ -1440,16 +1441,11 @@ extern unsigned char g_dynamicLightUsed[20];
 // GLOBAL: LEGOBATMAN 0x029f4640
 i32 numtl_renderplane;
 
-// A linear pool over a static buffer (0x006dc180, nupad_gen.cpp).
-struct NuPadUnk006d7400 {
-  char pad[0x10];
-  NuPadUnk006d7400(int start, int length);
-  ~NuPadUnk006d7400();
-};
+// A linear pool over a static buffer.
 // GLOBAL: LEGOBATMAN 0x029edfa0
 char g_unk029edfa0[0x800];
 // GLOBAL: LEGOBATMAN 0x029f4648
-NuPadUnk006d7400 g_unk029f4648((int)g_unk029edfa0, sizeof(g_unk029edfa0));
+VirtualStackAllocator g_unk029f4648(g_unk029edfa0, sizeof(g_unk029edfa0));
 
 // An empty function (0x006fceb0 is a lone `ret`), see nutexanm_gen.cpp.
 static void NuErrorUnk006fceb0(...) {}

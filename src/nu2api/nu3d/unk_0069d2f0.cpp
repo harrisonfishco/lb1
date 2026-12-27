@@ -222,7 +222,8 @@ struct ShaderParserDeclaration : ShaderParserNode { // size 0x28
                           i32 vertex_register, i32 pixel_register);
 };
 
-struct ShaderCompilerParser {
+class ShaderCompilerParser {
+public:
   char dirs[0x114];
   ShaderParserNode *head;  // 0x114
   ShaderParserNode **tail; // 0x118

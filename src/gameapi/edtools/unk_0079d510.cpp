@@ -701,7 +701,6 @@ struct EdRefSpecialObject : EdRefConstruct {
   EdRefSpecialObject(char *type_name, char *member_name, i32 offset,
                      i32 member_size, i32 member_attributes,
                      EdControl *member_control);
-  virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
                              i16 *changed);

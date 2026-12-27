@@ -2688,10 +2688,8 @@ void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple) {
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
-extern i32 NuDisplayHandlerZMode;
-
 static void PCDisplayHandlerSetZMode(i32 mode) {
-  NuDisplayHandlerZMode = mode;
+  g_unk009a1a7c = mode;
   switch (mode) {
   case NUMTL_ZMODE_NORMAL:
     PCDeviceSetRenderState(D3DRS_ZENABLE, 1);

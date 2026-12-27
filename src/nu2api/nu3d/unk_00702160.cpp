@@ -105,20 +105,21 @@ struct Unk7022b0Entry {
   i32 count;
 };
 
-struct Unk7022b0Table {
+class NuDataPortManager {
+public:
   Unk7022b0Entry e[256];
-  i32 FUN_007022b0(const char *name, i32 value);
+  i32 registerPort(const char *name, void *value);
   i32 FUN_00702340(const char *name);
 };
 
 // FUNCTION: LEGOBATMAN 0x007022b0
-i32 Unk7022b0Table::FUN_007022b0(const char *name, i32 value) {
+i32 NuDataPortManager::registerPort(const char *name, void *value) {
   i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
   Unk7022b0Entry *end = e + 256;
   Unk7022b0Entry *p;
   for (p = e; p < end; p++) {
     if (p->count > 0 && p->hash == h) {
-      p->value = value;
+      p->value = (i32)value;
       return p - e;
     }
   }
@@ -126,7 +127,7 @@ i32 Unk7022b0Table::FUN_007022b0(const char *name, i32 value) {
     if (p->count == 0) {
       p->count++;
       p->hash = h;
-      p->value = value;
+      p->value = (i32)value;
       return p - e;
     }
   }
@@ -134,7 +135,7 @@ i32 Unk7022b0Table::FUN_007022b0(const char *name, i32 value) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00702340
-i32 Unk7022b0Table::FUN_00702340(const char *name) {
+i32 NuDataPortManager::FUN_00702340(const char *name) {
   i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
   Unk7022b0Entry *end = e + 256;
   for (Unk7022b0Entry *p = e; p < end; p++) {

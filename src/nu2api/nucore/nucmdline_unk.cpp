@@ -92,7 +92,7 @@ void NuFrameBegin(void) {
   NuMouseRead();
   NuKeyboardRead();
   NuOcclusionManagerBeginFrame();
-  nuspecial_shadow_manager.ResetUnk0070a470();
+  ((InstSurfSlots *)&nuspecial_shadow_manager)->ReleaseAll();
 }
 
 // FUNCTION: LEGOBATMAN 0x006d5420

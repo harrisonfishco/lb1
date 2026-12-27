@@ -4,6 +4,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "edtools/edclass_unk.h"
 #include "edtools/edref_unk.h"
 #include "gameapi_types.h"
 #include <stdio.h>
@@ -234,6 +235,20 @@ struct RTL_FOG_VIEW {
 // GLOBAL: LEGOBATMAN 0x02a125cc
 extern ChainOwnerB *g_unk02a125cc;
 
+struct ChainPool : ChainOwnerB {
+  // Release() with a constant size, as inlined into the class deletes.
+  __forceinline void Free(void *p, i32 size) {
+    if (p != NULL) {
+      Unlink((char *)p, size);
+      i32 index = (size - 1) / 32;
+      *(ChainNodeB **)p = bucket[index];
+      bucket[index] = (ChainNodeB *)p;
+      count++;
+      bucket_count[index]++;
+    }
+  }
+};
+
 // saga: EdRef::EdRef (0x0079d330, matched in edtools/unk_007994c0.cpp).
 struct EdRefConstruct : EdRef {
   EdRefConstruct(char *type_name, char *member_name, i32 offset,
@@ -250,7 +265,6 @@ struct EdRefConstruct : EdRef {
 struct EdRefFog : EdRefConstruct {
   EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size,
            i32 member_attributes, EdControl *control);
-  virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
                              i16 *changed);
@@ -282,14 +296,9 @@ struct RTL_LIGHT_VIEW {
 struct EdRefRTL : EdRefConstruct {
   EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size,
            i32 member_attributes, EdControl *control);
-  virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
                              i16 *changed);
-};
-
-struct Unk005893f0 {
-  void Fn(i32 a);
 };
 
 #include <string.h>
@@ -358,7 +367,7 @@ char *ChainOwnerB::Alloc(i32 size, i32 clear, i32 a3, i32 a4) {
     bucket_count[idx]--;
   } else {
     node = 0;
-    if (flag8 != 0 && rounded <= peak) {
+    if (freeList != 0 && rounded <= peak) {
       node = Fn590df0(rounded);
     }
   }
@@ -416,64 +425,64 @@ struct Unk005893e0 {
 Unk005893e0::~Unk005893e0() {}
 
 // FUNCTION: LEGOBATMAN 0x005893f0
-void Unk005893f0::Fn(i32 a) {}
+void EdClassInterface::DefunctObject(void *object) {}
 
 // FUNCTION: LEGOBATMAN 0x00589400
-void __stdcall Unk_00589400(i32 a) {}
+void EdClassInterface::ReviveObject(void *object) {}
 
 // FUNCTION: LEGOBATMAN 0x00589410
-void __stdcall Unk_00589410(i32 a, i32 b) {}
+void EdClassInterface::SetObjectGuid(void *object, i32 guid) {}
 
 // FUNCTION: LEGOBATMAN 0x00589420
-i32 __stdcall Unk_00589420(i32 a) { return 0; }
+i32 EdClassInterface::v10(i32 a) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00589430
-i32 __stdcall Unk_00589430(i32 a, i32 b, i32 c) { return 0; }
+i32 EdClassInterface::v11(i32 a, i32 b, i32 c) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00589440
-void __stdcall Unk_00589440(i32 a, i32 b) {}
+void EdClassInterface::v12(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x00589450
-void __stdcall Unk_00589450(i32 a, i32 b) {}
+void EdClassInterface::v13(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x00589460
-void __stdcall Unk_00589460(i32 a, i32 b) {}
+void EdClassInterface::v14(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x00589470
-void Unk_00589470(void) {}
+void EdClassInterface::v15() {}
 
 // FUNCTION: LEGOBATMAN 0x00589480
-void Unk_00589480(void) {}
+void EdClassInterface::v16() {}
 
 // FUNCTION: LEGOBATMAN 0x00589490
-void Unk_00589490(void) {}
+void EdClassInterface::v17() {}
 
 // FUNCTION: LEGOBATMAN 0x005894a0
-void Unk_005894a0(void) {}
+void EdClassInterface::v18() {}
 
 // FUNCTION: LEGOBATMAN 0x005894b0
-void __stdcall Unk_005894b0(i32 a) {}
+void EdClassInterface::LoadLevel(u32 slot) {}
 
 // FUNCTION: LEGOBATMAN 0x005894c0
-void __stdcall Unk_005894c0(i32 a) {}
+void EdClassInterface::ClearLevel(i32 level) {}
 
 // FUNCTION: LEGOBATMAN 0x005894d0
-void __stdcall Unk_005894d0(i32 a, i32 b) {}
+void EdClassInterface::Unk54(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x005894e0
-void __stdcall Unk_005894e0(i32 a, i32 b) {}
+void EdClassInterface::Unk58(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x005894f0
-void __stdcall Unk_005894f0(i32 a, i32 b) {}
+void EdClassInterface::GeneratePoints(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x00589500
-void Unk_00589500(void) {}
+void EdClassInterface::v24() {}
 
 // FUNCTION: LEGOBATMAN 0x00589510
-void Unk_00589510(void) {}
+void EdClassInterface::v25() {}
 
 // FUNCTION: LEGOBATMAN 0x00589520
-void __stdcall Unk_00589520(i32 a, i32 b) {}
+void EdClassInterface::SerialiseObject(EdStream &stream, void *object) {}
 
 // FUNCTION: LEGOBATMAN 0x00589530
 i32 __stdcall Unk_00589530(i32 a) { return 0; }
@@ -491,24 +500,7 @@ Unk00589550Obj *Unk00589550Make() { return new Unk00589550Obj; }
 
 // SYNTHETIC: LEGOBATMAN 0x00589550 Unk00589550Obj::`scalar deleting destructor'
 
-struct ChainOwner {
-  void Unlink(char *arg, i32 unused);
-};
 extern ChainOwnerB *g_unk02a125cc;
-
-struct ChainPool : ChainOwnerB {
-  // Release() with a constant size, as inlined into the class deletes.
-  __forceinline void Free(void *p, i32 size) {
-    if (p != NULL) {
-      Unlink((char *)p, size);
-      i32 index = (size - 1) / 32;
-      ((ChainNodeB *)p)->next = bucket[index];
-      bucket[index] = (ChainNodeB *)p;
-      count++;
-      bucket_count[index]++;
-    }
-  }
-};
 
 // FUNCTION: LEGOBATMAN 0x00589570
 char *Unk_00589570(i32 size) {
@@ -676,54 +668,46 @@ struct Unk0079dac0Obj;
 struct EdRegistry;
 // GLOBAL: LEGOBATMAN 0x009a92f0
 extern EdRegistry theRegistry;
+struct EdClassInterface;
 struct EdRegistry {
   u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
+  void DestroyObject(EdClassInterface *object_interface, void *object,
+                     i32 index, i32 flags);
 };
-struct Unk0079df00Table {
-  void FUN_0079df00(EdRef *member);
+struct EdClass {
+  void AddType(EdRef *member);
 };
 
 // FUNCTION: LEGOBATMAN 0x00589920
 void __fastcall FUN_00589920(u32 *prev) {
-  Unk0079df00Table *table =
-      (Unk0079df00Table *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
+  EdClass *table =
+      (EdClass *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
           ->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
-  table->FUN_0079df00(
+  table->AddType(
       new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
-  table->FUN_0079df00(
+  table->AddType(
       new EdRefConstruct("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Char", "Platform", 0x81, 0, 0x200, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Colour3", "Lo Col", 0x30, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Float", "Multiplier", 0x6c, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Float", "High Time", 0x44, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Float", "High Rand", 0x48, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Float", "Low Time", 0x4c, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Float", "Low Rand", 0x50, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0));
-  table->FUN_0079df00(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefRTL("Int", "Associate IDs", 0x8000000b, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Exclude IDs", 0x8000000c, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "User ID", 0x8000000d, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Group ID", 0x8000000e, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Modifier Id", 0x8000000f, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Char", "Platform", 0x81, 0, 0x200, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Colour3", "Lo Col", 0x30, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "Multiplier", 0x6c, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "High Time", 0x44, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "High Rand", 0x48, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "Low Time", 0x4c, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "Low Rand", 0x50, 0, 0, 0, 0));
+  table->AddType(new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0));
+  table->AddType(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0));
+  table->AddType(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Associate IDs", 0x8000000b, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Exclude IDs", 0x8000000c, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "User ID", 0x8000000d, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Group ID", 0x8000000e, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Modifier Id", 0x8000000f, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0));
+  table->AddType(new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
 
 struct Counter0058a240 {
@@ -734,16 +718,14 @@ struct Counter0058a240 {
   char *FindNext(char *prev);
 };
 
-struct ChainOwner3 : ChainOwner {
-  i32 Measure(char *arg, i32 n);
-  void Drop(char *t) {
-    Unlink(t, 0x6fc0);
-    i32 r = Measure(t, 0x6fc0);
-    if (r > *(i32 *)((char *)this + 4)) {
-      *(i32 *)((char *)this + 4) = r;
-    }
+// The oversized-block half of ChainOwnerB::Release, for 0x6fc0 bytes.
+__forceinline void DropBlock(ChainOwnerB *pool, char *t) {
+  pool->Unlink(t, 0x6fc0);
+  i32 r = pool->Fn590ca0((ChainNodeB *)t, 0x6fc0);
+  if (r > pool->peak) {
+    pool->peak = r;
   }
-};
+}
 
 struct Counter0058a1e0 : Counter0058a240 {
   void Release();
@@ -782,7 +764,7 @@ void Counter0058a1e0::Release() {
   do {
     char *t = *p;
     if (t) {
-      ((ChainOwner3 *)g_unk02a125cc)->Drop(t);
+      DropBlock(g_unk02a125cc, t);
       *p = 0;
     }
     p++;
@@ -840,10 +822,6 @@ char *Counter0058a240::FindNext(char *prev) {
   return 0;
 }
 
-struct Unk0079dac0Obj {
-  void FUN_0079dac0(void *a, char *b, i32 c, i32 d);
-};
-
 extern char g_unk0095e41c[];
 extern char g_unk0095e390[];
 
@@ -862,7 +840,7 @@ void Counter0058a390::Flush(i32 pi) {
     i32 *b = (i32 *)(p + 0x5c);
     for (; j < 0x80; j++, b = (i32 *)((char *)b + 0x8c), a += 0x8c) {
       if (*(char *)b != 0) {
-        (*(Unk0079dac0Obj *)&theRegistry).FUN_0079dac0(g_unk0095e390, a, 0, 0);
+        theRegistry.DestroyObject((EdClassInterface *)g_unk0095e390, a, 0, 0);
         j--;
         b = (i32 *)((char *)b - 0x8c);
         a -= 0x8c;
@@ -992,32 +970,26 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
 
 // FUNCTION: LEGOBATMAN 0x0058a880
 void __fastcall FUN_0058a880(u32 *prev) {
-  Unk0079df00Table *table =
-      (Unk0079df00Table *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
-          ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
-  table->FUN_0079df00(
+  EdClass *table = (EdClass *)((EdRegistry *)(Unk0079dac0Obj *)&theRegistry)
+                       ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
+  table->AddType(
       new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
-  table->FUN_0079df00(
+  table->AddType(
       new EdRefConstruct("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Char", "Platform", 0x39, 0, 0x200, 0, 0));
-  table->FUN_0079df00(
-      new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0));
-  table->FUN_0079df00(
+  table->AddType(new EdRefConstruct("Char", "Platform", 0x39, 0, 0x200, 0, 0));
+  table->AddType(new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0));
+  table->AddType(
       new EdRefFog("Float", "Fog Alpha", 0x80000004, 0, 0x10000000, 0));
-  table->FUN_0079df00(
-      new EdRefConstruct("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefConstruct("Float", "Fog Start", 0, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefConstruct("Float", "Fog End", 4, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0));
-  table->FUN_0079df00(
+  table->AddType(new EdRefConstruct("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "Fog Start", 0, 0, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "Fog End", 4, 0, 0, 0, 0));
+  table->AddType(new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0));
+  table->AddType(
       new EdRefFog("Float", "Haze Density", 0x80000006, 0, 0x10000000, 0));
-  table->FUN_0079df00(
-      new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0));
-  table->FUN_0079df00(new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0));
-  table->FUN_0079df00(new EdRefConstruct("Float", "Range", 0x1c, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0));
+  table->AddType(new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0));
+  table->AddType(new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0));
+  table->AddType(new EdRefConstruct("Float", "Range", 0x1c, 0, 0, 0, 0));
+  table->AddType(new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0));
 }
 
 // FUNCTION: LEGOBATMAN 0x0058adb0
@@ -1089,7 +1061,7 @@ void __stdcall FUN_0058af00(i32 pi) {
     i32 *b = (i32 *)(p + 0x4618);
     for (; j < 32; j++, b = (i32 *)((char *)b + 0x4c), a += 0x4c) {
       if (*b != 0) {
-        (*(Unk0079dac0Obj *)&theRegistry).FUN_0079dac0(g_unk0095e41c, a, 0, 0);
+        theRegistry.DestroyObject((EdClassInterface *)g_unk0095e41c, a, 0, 0);
         j--;
         b = (i32 *)((char *)b - 0x4c);
         a -= 0x4c;
