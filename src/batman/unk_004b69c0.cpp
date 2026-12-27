@@ -39,7 +39,7 @@ static f32 MissionIconX[20];       // 0x009caf80
 
 // GLOBAL: LEGOBATMAN 0x00aca82c
 extern u8 LevLock[16];
-extern f32 LevTime[];
+extern f32 LevTime[16];
 struct GAMEMENU_e0 {
   char pad[0xe0];
 };

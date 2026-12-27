@@ -1485,12 +1485,10 @@ f32 g_unk009677f4 = 0.7f;
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009ca128
 struct GIZOBSTACLE_s;
-extern GIZOBSTACLE_s *g_fa0;
+extern GIZOBSTACLE_s *g_fa0[8];
 // GLOBAL: LEGOBATMAN 0x009ca180
 struct GIZMO_s;
-extern GIZMO_s *g_unk009ca180;
-// GLOBAL: LEGOBATMAN 0x009ca184
-extern struct VehiclePadObstacle *g_unk009ca184;
+extern GIZMO_s *g_unk009ca180[12];
 // GLOBAL: LEGOBATMAN 0x009ca854
 i32 g_unk009ca854;
 struct AREADATA_s;
@@ -1631,8 +1629,9 @@ void FUN_004ba1a0(GameObject_s *obj) {
   in_pull = 0;
 
   if (g_unk009cf40c == NULL && object->id == (i16)g_unk00936544 &&
-      VEHICLE_WORLD->current_level == (void *)g_unk009ca854 && g_fa0 != NULL) {
-    nuvec_s position = ((struct VehiclePadObstacle *)g_fa0)->position;
+      VEHICLE_WORLD->current_level == (void *)g_unk009ca854 &&
+      g_fa0[0] != NULL) {
+    nuvec_s position = ((struct VehiclePadObstacle *)g_fa0[0])->position;
     NuVecAdd(&position, &position, &g_unk00943428);
     if (NuVecXZDistSqr(&position, &object->collision_position, &carwash_delta) <
         0.36f) {
@@ -1641,10 +1640,11 @@ void FUN_004ba1a0(GameObject_s *obj) {
               (object->character_data->game_character->run_speed +
                object->character_data->game_character->walk_speed) *
                   0.5f &&
-          (g_unk009ca180 == NULL || g_unk009ca184 == NULL ||
-           (((struct VehiclePadObstacle *)g_unk009ca180)->anim_set->flags &
+          (g_unk009ca180[0] == NULL ||
+           (*(VehiclePadObstacle **)&g_unk009ca180[1]) == NULL ||
+           (((struct VehiclePadObstacle *)g_unk009ca180[0])->anim_set->flags &
             4) != 0 ||
-           g_unk009ca184->anim_set->flags == 0)) {
+           (*(VehiclePadObstacle **)&g_unk009ca180[1])->anim_set->flags == 0)) {
         g_unk009cf40c = NULL;
       }
     }

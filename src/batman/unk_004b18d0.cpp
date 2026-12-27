@@ -342,9 +342,6 @@ i16 tBACK;
 i16 tOPT_EXTRA;
 #include "tempoptions_unk.h"
 
-char *g_unk009d5898;
-char *g_unk009d58c4;
-
 struct OPTIONSSAVE_s {
   i32 field_0;
   u8 sfx_volume;    // 0x4
@@ -518,11 +515,11 @@ void MenuDrawOptions(MENU *menu) {
   if (g_pcStringsInit == 0) {
     PCInitStrings();
   }
-  GameDrawMenuEntry(menu, g_unk009d5898);
+  GameDrawMenuEntry(menu, (char *)g_pcStringTable[18]);
   if (g_pcStringsInit == 0) {
     PCInitStrings();
   }
-  GameDrawMenuEntry(menu, g_unk009d58c4);
+  GameDrawMenuEntry(menu, (char *)g_pcStringTable[29]);
 
   changed = memcmp(((char *)&TempOptions), (char *)Game_ + 4, 16) != 0;
   if (menu->selected_row != menu->draw_item && changed && menu_flash != 0) {
@@ -1280,7 +1277,7 @@ void MenuPlayBonusSfx(void) {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca840
-extern f32 LevTime[];
+extern f32 LevTime[16];
 // GLOBAL: LEGOBATMAN 0x00aca82c
 extern u8 LevLock[16];
 extern f32 DrawCoinTotalTime;

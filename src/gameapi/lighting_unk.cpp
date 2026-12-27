@@ -234,7 +234,6 @@ void rtlApplySetScale(void *a, struct RtlSrchView *p, void *c, i32 d, void *e,
 
 // GLOBAL: LEGOBATMAN 0x00ad08c8
 u8 LevelLightingData[0x2ec];
-f32 LevelLightingAmbient[3];
 f32 rtlSpecularValue(char *p);
 void Unk_0058cbc0(char *p, f32 v);
 void FUN_0058c4f0(char *obj);
@@ -307,9 +306,9 @@ void SetLevelLights(void *set, f32 scale) {
   }
   FUN_0063de30(((char *)LevelLightingData), scale);
   FUN_0058c4f0(((char *)LevelLightingData));
-  ambient.x = LevelLightingAmbient[0] * scale;
-  ambient.y = LevelLightingAmbient[1] * scale;
-  ambient.z = LevelLightingAmbient[2] * scale;
+  ambient.x = ((f32 *)&LevelLightingData[0xf8])[0] * scale;
+  ambient.y = ((f32 *)&LevelLightingData[0xf8])[1] * scale;
+  ambient.z = ((f32 *)&LevelLightingData[0xf8])[2] * scale;
   ambient.w = 128.0f;
   NuRndrSetAmbientLightSpecular((const nuvec4_s *)&ambient);
 }
@@ -323,10 +322,6 @@ NUVEC g_unk0096580c[3] = {
     {0.0f, 1.0f, 1.0f},
     {0.0f, 0.0f, -1.0f},
 };
-// GLOBAL: LEGOBATMAN 0x00965818
-NUVEC g_unk00965818 = {0.0f, 1.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00965824
-NUVEC g_unk00965824 = {0.0f, 0.0f, -1.0f};
 // GLOBAL: LEGOBATMAN 0x00965830
 nuvec_s PanelLightingAmbient = {1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00965854
@@ -396,9 +391,9 @@ void FUN_0063e140(f32 intensity) {
     selected_colours = PanelLightingColours;
     selected_ambient = &PanelLightingAmbient;
   }
-  ZeroLightSetupPrivate(&g_unk0096580c[0], &selected_colours[0], &g_unk00965818,
-                        &selected_colours[1], &g_unk00965824,
-                        &selected_colours[2]);
+  ZeroLightSetupPrivate(&g_unk0096580c[0], &selected_colours[0],
+                        &g_unk0096580c[1], &selected_colours[1],
+                        &g_unk0096580c[2], &selected_colours[2]);
   LightingSetAmbientLight(selected_ambient);
   LightingSetSpecularLight(&g_unk00965854, NULL);
 }

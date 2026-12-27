@@ -2549,9 +2549,8 @@ extern i32 nbaddies_can_see_players;
 extern i32 g_unk009c5b54;
 // GLOBAL: LEGOBATMAN 0x009c5b4c
 extern i32 g_unk009c5b4c;
-extern f32 g_unk00aca844;
 // GLOBAL: LEGOBATMAN 0x00aca840
-extern f32 LevTime[];
+extern f32 LevTime[16];
 extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 extern GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
 // GLOBAL: LEGOBATMAN 0x009c5a54
@@ -2746,7 +2745,7 @@ void CheckResetBits() {
   g_unk009c5b54 = 0;
   g_unk009c5b4c = 0;
   if (g_unk009c5a58 != 0) {
-    g_unk00aca844 = 0.0f;
+    LevTime[1] = 0.0f;
     LevTime[0] = 0.0f;
   }
   if (WORLD00435140->objectSys != 0) {

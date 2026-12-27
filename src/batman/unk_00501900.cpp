@@ -36,8 +36,7 @@ struct Obj00501bd0 {
 u16 dat_009363e4 = 65535;
 extern i16 g_unk00936498;
 struct GIZOBSTACLE_s;
-extern GIZOBSTACLE_s *g_fa0;
-extern GIZOBSTACLE_s *g_fa1;
+extern GIZOBSTACLE_s *g_fa0[8];
 
 struct Unk00501a40Obj {
   char pad[0xd8];
@@ -54,7 +53,7 @@ struct GameObject_s;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 struct GIZMO_s;
-extern GIZMO_s *g_unk009ca180;
+extern GIZMO_s *g_unk009ca180[12];
 extern GameObject_s *g_unk009c9fd0[];
 struct GIZMOSYS_s;
 struct GIZMO_s;
@@ -87,18 +86,19 @@ void Cathedral_A_Reset(WORLDINFO_s *world) {
   NuSpecialFind((nugscn_s *)(*(void **)((char *)world + 0x140)), LevHSpecial,
                 "parallax", 0);
   NuSpecialSetVisibility(LevHSpecial, 0);
-  ((Unk00501a40Gizmo **)&g_unk009ca180)[0] =
+  ((Unk00501a40Gizmo **)&g_unk009ca180[0])[0] =
       (Unk00501a40Gizmo *)GizmoFindByName(
           (GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
           blowup_gizmotype_id, "Police_van31");
-  ((Unk00501a40Gizmo **)&g_unk009ca180)[1] =
+  ((Unk00501a40Gizmo **)&g_unk009ca180[0])[1] =
       (Unk00501a40Gizmo *)GizmoFindByName(
           (GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
           blowup_gizmotype_id, "Police_van32");
   for (i32 i = 0; i < 2; i++) {
-    if (((Unk00501a40Gizmo **)&g_unk009ca180)[i] != 0) {
+    if (((Unk00501a40Gizmo **)&g_unk009ca180[0])[i] != 0) {
       GizmoActivate((GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
-                    (GIZMO_s *)((Unk00501a40Gizmo **)&g_unk009ca180)[i], 0, 1);
+                    (GIZMO_s *)((Unk00501a40Gizmo **)&g_unk009ca180[0])[i], 0,
+                    1);
     }
   }
   g_unk009c9fd0[0] = GetNamedGameObject(*(AISYS_s **)((char *)world + 0x2bf8),
@@ -113,13 +113,14 @@ void Unk00501a40(Unk00501a40Obj *obj, i32 unused) {
   if (v == 0)
     return;
   for (i32 i = 0; i < 2; i++) {
-    if (((Unk00501a40Gizmo **)&g_unk009ca180)[i] != 0 &&
-        ((Unk00501a40Gizmo **)&g_unk009ca180)[i]->first == v) {
+    if (((Unk00501a40Gizmo **)&g_unk009ca180[0])[i] != 0 &&
+        ((Unk00501a40Gizmo **)&g_unk009ca180[0])[i]->first == v) {
       GizmoActivate((GIZMOSYS_s *)((Unk00501a40World *)WORLD)->gizmoSys,
-                    (GIZMO_s *)((Unk00501a40Gizmo **)&g_unk009ca180)[i], 1, 1);
+                    (GIZMO_s *)((Unk00501a40Gizmo **)&g_unk009ca180[0])[i], 1,
+                    1);
       GizmoBlowupBlowup(
-          (GIZMOBLOWUP_s *)((Unk00501a40Gizmo **)&g_unk009ca180)[i]->first, 1,
-          -1, 1, 0, 1);
+          (GIZMOBLOWUP_s *)((Unk00501a40Gizmo **)&g_unk009ca180[0])[i]->first,
+          1, -1, 1, 0, 1);
       if (g_unk009c9fd0[i] != 0) {
         KillParts((GameObject_s *)g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0,
                   0.0f);
@@ -153,19 +154,19 @@ struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
 
 // FUNCTION: LEGOBATMAN 0x00501b80
 void Cathedral_C_Reset(WORLDINFO_s *world) {
-  g_fa0 = (GIZOBSTACLE_s *)GizObstacle_FindByName(world->giz_obstacle_sys,
-                                                  "BELL_L_RING");
-  g_fa1 = (GIZOBSTACLE_s *)GizObstacle_FindByName(world->giz_obstacle_sys,
-                                                  "BELL_R_RING");
+  g_fa0[0] = (GIZOBSTACLE_s *)GizObstacle_FindByName(world->giz_obstacle_sys,
+                                                     "BELL_L_RING");
+  g_fa0[1] = (GIZOBSTACLE_s *)GizObstacle_FindByName(world->giz_obstacle_sys,
+                                                     "BELL_R_RING");
 }
 
 // FUNCTION: LEGOBATMAN 0x00501bd0
 void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
   Top00501bd0 *t;
   if (obj->key == dat_009363e4) {
-    t = ((Top00501bd0 *)g_fa0);
+    t = ((Top00501bd0 *)g_fa0[0]);
   } else if (obj->key == (u16)g_unk00936498) {
-    t = ((Top00501bd0 *)g_fa1);
+    t = ((Top00501bd0 *)g_fa0[1]);
   } else {
     return;
   }
