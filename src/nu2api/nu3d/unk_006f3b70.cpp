@@ -51,8 +51,10 @@ static inline nueffecttex_s *NuEffectTexAlloc() {
 #include "../numath/nuvec4.h"
 
 #include "../numath/nuinline_unk.h"
+#include "../numath/numtx_api.h"
 #include "../numath/nuvec4_state.h"
 #include "nugscn_unk.h"
+#include "pc/devicestatecache_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x029dcde8
 struct NUGSCN_s *PCRegisteredNativeScenes[100];
@@ -4934,8 +4936,6 @@ void NuShaderManagerBindShader(struct ShaderPair *s);
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;
-// GLOBAL: LEGOBATMAN 0x009d6b64
-extern i32 g_unk009d6b64;
 
 struct Unk006efb80Obj {
   char pad0[0x3c];
@@ -5274,10 +5274,10 @@ void FUN_006f6410(Unk006f6410Obj *o) {
     o->f40 = (o->f40 & 0xffff7fff) | 0x4000;
   }
   FUN_006efba0((struct Unk006efba0Mtl *)o);
-  if (PCDeviceStateCacheEnabled == 0 || g_unk009d6b64 != 0) {
+  if (PCDeviceStateCacheEnabled == 0 || g_unk009d6978.state_key != 0) {
     PCDeviceSetRenderState(0xce, 0);
     PCDeviceSetRenderState(0x1b, 0);
-    g_unk009d6b64 = 0;
+    g_unk009d6978.state_key = 0;
   }
   u32 a = (o->f270 & 0x400000) ? 0xff : 0;
   PCDeviceSetRenderState(0x34, 1);
@@ -6486,13 +6486,13 @@ void NuSSAOFilter::render() {
     PCDeviceSetRenderState(0x3a, 0x40);
     PCDeviceSetRenderState(0x3b, -1);
   }
-  if (!PCDeviceStateCacheEnabled || g_unk009d6b64 != 1) {
+  if (!PCDeviceStateCacheEnabled || g_unk009d6978.state_key != 1) {
     PCDeviceSetRenderState(0xce, 0);
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(0xab, 1);
     PCDeviceSetRenderState(0x13, 5);
     PCDeviceSetRenderState(0x14, 6);
-    g_unk009d6b64 = 1;
+    g_unk009d6978.state_key = 1;
   }
   ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b200();
   PCDeviceSetRenderState(0x34, 0);

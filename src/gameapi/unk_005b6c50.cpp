@@ -34,6 +34,7 @@ void Unk_InlineUser_005b6c50(f32 *v, f32 a, i32 i) {
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "gameobject_unk.h"
+#include "timer_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -839,8 +840,6 @@ void GizObstacle_ShakeUnk005b8370(void) {
 extern void (*GizObstacleUpdateFns[])(GIZOBSTACLE *obstacle);
 // GLOBAL: LEGOBATMAN 0x0095fd20
 nuvec_s v010 = {0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 PickupFlickerFrame;
 extern i32 obstacle_gizmotype_id;
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
@@ -1003,7 +1002,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
             }
           } else {
             GameAnimSet_SetVisibility(obstacle->parts,
-                                      PickupFlickerFrame % 6 < 3);
+                                      (u32)GameTimer.update_count % 6 < 3);
           }
         }
       }

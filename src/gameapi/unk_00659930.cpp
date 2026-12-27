@@ -457,8 +457,6 @@ extern i32 g_unk009604bc;
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x009618ac
 extern i16 g_unk009618ac;
-// GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00a95800
 extern char *g_unk00a95800;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
@@ -521,7 +519,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
     }
     i32 both = Players_BothActive();
     if (obj->b24d != 0 &&
-        (!both || (i32)(PickupFlickerFrame & 1) == (i32)obj->b24c)) {
+        (!both || (i32)((u32)GameTimer.update_count & 1) == (i32)obj->b24c)) {
       nuvec_s a;
       nuvec_s b;
       a.x = obj->f5c;

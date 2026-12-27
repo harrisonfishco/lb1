@@ -11,6 +11,7 @@
 #include "../../numath/nuvec4_state.h"
 #include "../nu3d_types.h"
 #include "../nuqfnt.h"
+#include "devicestatecache_unk.h"
 #include "pc_types.h"
 #include <d3d9.h>
 #include <stdio.h>
@@ -1468,12 +1469,11 @@ void Unk_InlineUser_006e5b20(u32 attribs) { SetDepthMode((attribs >> 14) & 3); }
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 u8 PCDeviceStateCacheEnabled = 1;
-// GLOBAL: LEGOBATMAN 0x009d6b64
-extern i32 g_unk009d6b64;
 
 // FUNCTION: LEGOBATMAN 0x006e5bb0
 static void FUN_006e5bb0(i32 mode, u32 arg) {
-  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6b64 == mode && mode != 10) {
+  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6978.state_key == mode &&
+      mode != 10) {
     return;
   }
   PCDeviceSetRenderState(0xce, 0);
@@ -1507,7 +1507,7 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
     PCDeviceSetRenderState(0x19, 7);
     break;
   }
-  g_unk009d6b64 = mode;
+  g_unk009d6978.state_key = mode;
 }
 
 // Keeps the register-convention helper above alive until its callers are

@@ -17,6 +17,7 @@
 
 #include "numtl.h"
 #include "nutex.h"
+#include "pc/devicestatecache_unk.h"
 
 extern "C" void NuMtlUpdatePS(NUMTL *mtl);
 
@@ -459,11 +460,11 @@ static void FUN_006e5b20(i32 mode) {
   }
 }
 extern u8 PCDeviceStateCacheEnabled;
-extern i32 g_unk009d6b64;
 // Stand-in for 0x006e5bb0 (lives in pc/nutex_pc.cpp): gives FUN_006efba0 its
 // register convention.
 static void FUN_006e5bb0(i32 mode, u32 arg) {
-  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6b64 == mode && mode != 10) {
+  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6978.state_key == mode &&
+      mode != 10) {
     return;
   }
   PCDeviceSetRenderState(0xce, 0);
@@ -497,7 +498,7 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
     PCDeviceSetRenderState(0x19, 7);
     break;
   }
-  g_unk009d6b64 = mode;
+  g_unk009d6978.state_key = mode;
 }
 u32 g_unk009a21c4[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
 struct nuvec4_s;

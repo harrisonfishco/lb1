@@ -4258,7 +4258,6 @@ extern i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance,
                                            void *unused);
 // GLOBAL: LEGOBATMAN 0x009cff8c
 static i32 PcXInputDeviceCount = 0;
-extern RsCom *g_nuKeyboardDevice;
 
 // FUNCTION: LEGOBATMAN 0x005227b0
 void PcInput_Call520530(i32 a, i32 b) {
@@ -4441,11 +4440,13 @@ void RsOwner::RescanDevices() {
     record->kind = 0;
     record->capabilities_valid = 0;
   }
-  if (g_nuKeyboardDevice != NULL) {
-    g_nuKeyboardDevice->methods->unacquire(g_nuKeyboardDevice);
-    if (g_nuKeyboardDevice != NULL) {
-      g_nuKeyboardDevice->methods->release(g_nuKeyboardDevice);
-      g_nuKeyboardDevice = NULL;
+  if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
+    ((RsCom *)nu_keyboard_owner.keyboard)
+        ->methods->unacquire(((RsCom *)nu_keyboard_owner.keyboard));
+    if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
+      ((RsCom *)nu_keyboard_owner.keyboard)
+          ->methods->release(((RsCom *)nu_keyboard_owner.keyboard));
+      nu_keyboard_owner.keyboard = NULL;
     }
     for (i32 port = 10; port < 14; ++port) {
       devices[port].device = NULL;

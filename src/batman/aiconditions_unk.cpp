@@ -6837,13 +6837,13 @@ f32 Condition_AnyPartyOnRideObject(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// GLOBAL: LEGOBATMAN 0x009ccafd
-u8 g_unk009ccafd;
+// GLOBAL: LEGOBATMAN 0x009ccafc
+extern char g_Unk_009ccafc_bytes[2];
 
 // FUNCTION: LEGOBATMAN 0x00452930
 f32 Condition_NumberOfActiveSwords(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str, void *data) {
-  return g_unk009ccafd;
+  return (u8)g_Unk_009ccafc_bytes[1];
 }
 
 i16 PlayerItemType_FindIXFromName(char *name);

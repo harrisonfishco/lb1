@@ -9,6 +9,7 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/splinepos_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/nulist.h"
@@ -10250,17 +10251,6 @@ i32 Action_SelectRandomSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1;
 }
-
-struct SPLINEPOS_s {
-  struct nugspline_s *spline; // 0x00
-  i16 segment;                // 0x04
-  i8 looping;                 // 0x06
-  u8 finished;                // 0x07
-  f32 distance;               // 0x08
-  f32 segment_length;         // 0x0c
-  nuvec_s position;           // 0x10
-  f32 along;                  // 0x1c
-};
 
 // GameObject_s fields that Action_CreateSplineCreatures sets.
 struct SplineCreature_s {

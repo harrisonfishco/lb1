@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "adaptivedifficulty_unk.h"
 #include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00431950
@@ -64,13 +65,9 @@ extern Cust006130b0Obj g_obj00acad30;
 u8 *Unk_00431a70(void) { return ((u8 *)&g_obj00acad30); }
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
-struct ADAPTIVEDIFFICULTY {
-  i32 level;
-  f32 accumulator;
-  f32 time_elapsed;
-};
+
 // GLOBAL: LEGOBATMAN 0x009c59d4
-extern ADAPTIVEDIFFICULTY adaptivedifficulty;
+ADAPTIVEDIFFICULTY adaptivedifficulty;
 
 // FUNCTION: LEGOBATMAN 0x00431a80
 void AdaptiveDifficultyReset(void) {

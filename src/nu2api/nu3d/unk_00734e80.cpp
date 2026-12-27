@@ -4889,13 +4889,7 @@ void FUN_00737e20(i32 texture, f32 clear_x, f32 clear_y, f32 clear_width,
   NuRndrEndScene();
 }
 
-struct Unk00737dc0Scene {
-  i32 scene_id;
-  char pad4[0x34];
-  i32 dyn_light_count;
-  char pad3c[0x25c - 0x3c];
-};
-extern Unk00737dc0Scene g_unk029e3dc0[];
+NURNDRLIBSCENE g_unk029e3dc0[16];
 i32 g_unk029df988;
 i32 NuDisplayListAddRenderScene(void);
 
@@ -4906,7 +4900,7 @@ void NuRndrEndScene(void) {
   if (currentScene.dyn_light_count != 0 && scene_id != -1) {
     currentScene.scene_id = -1;
   }
-  g_unk029e3dc0[g_unk029df988] = *(Unk00737dc0Scene *)&currentScene;
+  g_unk029e3dc0[g_unk029df988] = currentScene;
   g_unk029df988 += 1;
 }
 

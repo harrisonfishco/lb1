@@ -5,8 +5,10 @@ struct AIPATH_s;
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/splinepos_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
@@ -63,7 +65,7 @@ nuhspecial_s g_unk009ce908;
 nuhspecial_s g_unk009ce8f8;
 nuhspecial_s g_unk009ce9e0;
 nuhspecial_s g_unk009ce914;
-extern numtx_s g_unk009ce9a0;
+numtx_s g_unk009ce9a0;
 numtx_s g_unk009ce920;
 nuvec_s g_unk009ce978;
 GIZAIMESSAGE_s *g_unk009ce8c0;
@@ -90,6 +92,9 @@ extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
+
+// GLOBAL: LEGOBATMAN 0x009cec0c
+SPLINEPOS_s g_unk009cec0c;
 
 // FUNCTION: LEGOBATMAN 0x00502e70
 void Unk_00502e70(void) {}
@@ -1573,7 +1578,6 @@ void FUN_0050b410(PART_s *obj_) {
   }
 }
 
-nuvec_s g_unk009cec1c;
 nuhspecial_s g_unk009cec54;
 void FUN_0050b410(PART_s *part);
 
@@ -1584,7 +1588,7 @@ void FUN_0050b530(void) {
   nuvec_s centre;
   numtx_s matrix;
   NuMtxSetIdentity(&matrix);
-  NuMtxSetTranslation(&matrix, &g_unk009cec1c);
+  NuMtxSetTranslation(&matrix, &g_unk009cec0c.position);
   matrix.m31 = matrix.m31 + 6.0;
   params.matrix = &matrix;
   memset(&vel, 0, sizeof(vel));
@@ -2595,8 +2599,6 @@ void Unk_0050b6a0();
 void Unk0050b7f0(WORLDINFO_s *world);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-struct SPLINEPOS_s;
-extern SPLINEPOS_s g_unk009cec0c;
 extern nuvec_s g_unk009455fc;
 f32 g_unk009455ec = 0.35f;
 f32 g_unk009cec44;
@@ -2632,7 +2634,7 @@ void Unk0050b7f0(WORLDINFO_s *world) {
   nuvec_s tmp;
   if (g_unk009cec44 <= 0.0f) {
     MoveSplinePosition(&g_unk009cec0c, g_unk009cec50 * FRAMETIME);
-    NuVecSub(&d, &g_unk009cec1c, &g_unk009455fc);
+    NuVecSub(&d, &g_unk009cec0c.position, &g_unk009455fc);
     NuVecNorm(&d, &d);
     View50b7f0Vec e;
     e.y = d.y;
@@ -2649,7 +2651,7 @@ void Unk0050b7f0(WORLDINFO_s *world) {
         View50b7f0Obj *o = (View50b7f0Obj *)Player[i];
         i32 fl = o ? o->f1fc : 0;
         if (o != 0 && (fl & 0x80) && (fl & 1) && o->b257 == 0) {
-          f32 dist = NuVecXZDist(&g_unk009cec1c, &o->v80, &tmp);
+          f32 dist = NuVecXZDist(&g_unk009cec0c.position, &o->v80, &tmp);
           if (dist < ((View50b7f0Obj *)Player[i])->fac + g_unk009455ec &&
               MiniCutCam == 0) {
             g_unk009cec44 = 8.0f;
@@ -2662,7 +2664,7 @@ void Unk0050b7f0(WORLDINFO_s *world) {
       }
       void *gpos = GizmoGetPos(WorldInfo_CurrentlyActive()->gizmoSys2b0c,
                                (GIZMO_s *)g_unk009cec60);
-      f32 dist = NuVecXZDist(&g_unk009cec1c, (nuvec_s *)gpos, &tmp);
+      f32 dist = NuVecXZDist(&g_unk009cec0c.position, (nuvec_s *)gpos, &tmp);
       if (dist < g_unk009455ec && MiniCutCam == 0) {
         g_unk009cec44 = 8.0f;
         g_unk009cec48 = 3.0f;
@@ -2711,7 +2713,7 @@ void EvilArctic_C_Init(WORLDINFO_s *world) {
   g_unk009cec04 = 0.0f;
   g_unk009cec00 = path;
   i32 count = *(i16 *)path;
-  *(void **)&g_unk009cec0c = path;
+  g_unk009cec0c.spline = (nugspline_s *)path;
   g_unk009cec08 = (f32)count;
   g_unk009cec44 = 0.0f;
   g_unk009cec48 = 0.0f;
@@ -3367,12 +3369,6 @@ struct CABLE_s;
 nuvec_s g_unk009ce8e0;
 // GLOBAL: LEGOBATMAN 0x009ce8d0
 f32 g_unk009ce8d0;
-// GLOBAL: LEGOBATMAN 0x009ce9d0
-f32 g_unk009ce9d0;
-// GLOBAL: LEGOBATMAN 0x009ce9d4
-f32 g_unk009ce9d4;
-// GLOBAL: LEGOBATMAN 0x009ce9d8
-f32 g_unk009ce9d8;
 // GLOBAL: LEGOBATMAN 0x009ce858
 GameObject_s *g_unk009ce858;
 // GLOBAL: LEGOBATMAN 0x00936444
@@ -3655,9 +3651,9 @@ static void FUN_00505b70() {
     g_unk009ce7a0->saved_position = g_unk009ce7a0->v80;
   }
   m = g_unk009ce920;
-  ((f32 *)&m)[12] = g_unk009ce9d0;
-  ((f32 *)&m)[13] = g_unk009ce9d4 - 3.7f;
-  ((f32 *)&m)[14] = g_unk009ce9d8;
+  ((f32 *)&m)[12] = ((f32 *)&g_unk009ce9a0)[12];
+  ((f32 *)&m)[13] = ((f32 *)&g_unk009ce9a0)[13] - 3.7f;
+  ((f32 *)&m)[14] = ((f32 *)&g_unk009ce9a0)[14];
   NuMtxTranslate((numtx_s *)&m, &g_unk009ce8d4);
   NuSpecialSetDrawMtx(&g_unk009ce8f8, &m);
   if (g_unk009ce8ec >= 0) {
@@ -5732,12 +5728,6 @@ __declspec(noinline) void GameDrawMenuEntry(struct menu_s *menu_, char *text) {
   _DrawMenuEntryEx((menu_s *)menu, text, (u8)MenuA);
 }
 
-struct Unk00ad69e4 {
-  i16 menu;
-  u16 pad2;
-  u32 pad4[(0xe0 - 4) / 4];
-};
-
 struct Unk0099e4e0 {
   i32 id;
   u32 pad4[(0x1c - 4) / 4];
@@ -5745,16 +5735,15 @@ struct Unk0099e4e0 {
 
 // GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 g_unk0099e384;
-struct DoInputMenu;
-// GLOBAL: LEGOBATMAN 0x00ad69e4
-extern DoInputMenu g_unk00ad69e4[];
+// GLOBAL: LEGOBATMAN 0x00ad69d0
+extern GAMEMENU_s GameMenu[10];
 struct MENUFNINFO;
 // GLOBAL: LEGOBATMAN 0x0099e4e0
 extern MENUFNINFO MenuInfo[0x64];
 
 // FUNCTION: LEGOBATMAN 0x0060cee0
 i32 GetMenuID() {
-  i16 menu = ((Unk00ad69e4 *)g_unk00ad69e4)[g_unk0099e384].menu;
+  i16 menu = GameMenu[g_unk0099e384].menu;
   if (menu == -1) {
     return -1;
   }
@@ -5768,11 +5757,11 @@ i32 GetParentMenuID() {
     return -1;
   }
   i--;
-  i16 menu = ((Unk00ad69e4 *)g_unk00ad69e4)[i].menu;
+  i16 menu = GameMenu[i].menu;
   if (menu == -1) {
     return -1;
   }
-  return ((Unk0099e4e0 *)MenuInfo)[((Unk00ad69e4 *)g_unk00ad69e4)[i].menu].id;
+  return ((Unk0099e4e0 *)MenuInfo)[GameMenu[i].menu].id;
 }
 
 struct PlayerView_0060cfb0 {
@@ -5785,7 +5774,6 @@ struct PlayerView_0060cfb0 {
 extern i16 HubFreePlayModel[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[2];
-u8 g_unk00aca81a[2];
 
 // FUNCTION: LEGOBATMAN 0x0060cfb0
 void MakeMenuPacket() {
@@ -5799,7 +5787,7 @@ void MakeMenuPacket() {
       HubFreePlayModel[i] = 0xffff;
       MissionPacket[i] = 0;
     }
-    g_unk00aca81a[i] = 0;
+    MissionPacket[i + 2] = 0;
     i++;
   } while (i < 2);
 }
@@ -5808,14 +5796,14 @@ void MakeMenuPacket() {
 i32 MenuHasParentWithId(i32 id) {
   i32 i = g_unk0099e384 - 1;
   if (i > 0) {
-    Unk00ad69e4 *p = &((Unk00ad69e4 *)g_unk00ad69e4)[i];
+    i16 *p = &GameMenu[i].menu;
     do {
-      i16 menu = p->menu;
+      i16 menu = *p;
       if (menu >= 0 && ((Unk0099e4e0 *)MenuInfo)[menu].id == id) {
         return 1;
       }
       i--;
-      p--;
+      p -= sizeof(GAMEMENU_s) / sizeof(i16);
     } while (i > 0);
   }
   return 0;

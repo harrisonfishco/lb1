@@ -16,6 +16,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "adaptivedifficulty_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -132,7 +133,6 @@ struct Unk43d6a0Obj {
   u32 hidden_layers;
   u8 lod;
 };
-extern u32 PickupFlickerFrame;
 struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
@@ -144,7 +144,7 @@ void FUN_0043d6a0(Unk43d6a0Obj *object) {
   Unk43d6a0GameChar *data;
   u32 mask;
 
-  if (PickupFlickerFrame != 0 &&
+  if ((u32)GameTimer.update_count != 0 &&
       object->distance <
           ((Unk43d6a0Level *)WORLD->current_level)->blob_shadow_fade_far) {
     if (object->distance >
@@ -161,7 +161,7 @@ void FUN_0043d6a0(Unk43d6a0Obj *object) {
   } else {
     object->shadow_opacity = 0.0f;
   }
-  if (PickupFlickerFrame > 0) {
+  if ((u32)GameTimer.update_count > 0) {
     data = object->data->gc;
     if ((data->flags144 & 0x8000) == 0) {
       if (object->dead != 0 && (mask = ((Unk43d6a0CharSys *)apicharsys)
@@ -914,7 +914,6 @@ extern WORLDINFO_s *WORLD;
 
 struct GAMECAMERA_s;
 struct TORPEDOPACKET;
-struct ADAPTIVEDIFFICULTY;
 struct Unk0048df00Obj;
 struct Unk4c6fa0Obj;
 struct Unk63a200Obj;
@@ -1057,8 +1056,6 @@ extern CHEAT_s g_unk00936f10[71];
 f32 g_unk00936e3c = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00936e40
 f32 g_unk00936e40 = -0.025f;
-// GLOBAL: LEGOBATMAN 0x009c59d4
-extern ADAPTIVEDIFFICULTY adaptivedifficulty;
 // GLOBAL: LEGOBATMAN 0x0093af60
 u8 g_unk0093af60[3] = {6, 8, 7};
 
@@ -2273,7 +2270,6 @@ extern Unk62c8e0Rgb g_unk00960694[];
 struct MISSIONSYS;
 extern MISSIONSYS *MissionSys;
 extern f32 FRAMETIME;
-extern u32 PickupFlickerFrame;
 
 struct RUMBLE_PACKET_RESOURCE;
 struct Obj005dfad0;
@@ -2530,7 +2526,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       object->b1414_7 = 1;
     else
       object->b1414_7 = 0;
-    if ((object->index + PickupFlickerFrame) % interval == 0) {
+    if ((object->index + (u32)GameTimer.update_count) % interval == 0) {
       object->b1414_6 = 1;
       if (object->b1f8_10 && !object->b1f8_18)
         object->position = object->saved_position;

@@ -29,6 +29,7 @@ extern "C" void SetUnk00a28d08(void *value) { unk_00a28d08 = value; }
 
 #include "../../nu2api/numath/numtx_api.h"
 #include "../../nu2api/numath/nuvec.h"
+#include "edpp_unk.h"
 
 // TCS layout, from saga-pc gameapi/edptl.h
 typedef struct PC_EDGRAINDIVIDUAL { // size 0x20
@@ -902,11 +903,6 @@ void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
   }
 }
 
-struct Unk00562be0Entry {
-  i32 first;
-  char pad[0x54];
-};
-extern Unk00562be0Entry g_unk009eaf08[512];
 extern "C" i32 edpp_page_used[8];
 
 // GLOBAL: LEGOBATMAN 0x009e8954
@@ -919,7 +915,7 @@ i32 g_unk009e89a8;
 void FUN_00562be0(void) {
   i32 i;
   for (i = 0; i < 512; ++i) {
-    g_unk009eaf08[i].first = -1;
+    edpp_ptls[i].instance_id = -1;
   }
   for (i = 0; i < 8; ++i) {
     edpp_page_used[i] = 0;

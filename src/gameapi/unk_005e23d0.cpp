@@ -17,6 +17,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 void Unk_InlineUser_005e23d0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include "../nu2api/numath/nuvec.h"
+#include "splinepos_unk.h"
 
 #include <stddef.h>
 #include <stdlib.h>
@@ -495,16 +496,6 @@ struct Unk5e2e90World {
   char pad13c[0x481c - 0x13c];
   Unk5e2e90Ent *ents; // 0x481c
   i32 count;          // 0x4820
-};
-struct SPLINEPOS_s {
-  struct nugspline_s *spline; // 0x00
-  i16 segment;                // 0x04
-  u8 looping;                 // 0x06
-  u8 finished;                // 0x07
-  f32 distance;               // 0x08
-  f32 segment_length;         // 0x0c
-  nuvec_s position;           // 0x10
-  f32 along;                  // 0x1c
 };
 
 struct nuhspecial_s;

@@ -7,6 +7,7 @@
 #include "../numath/nuvec4_state.h"
 #include "nurndrlibscene.h"
 #include "nurndrstat.h"
+#include "pc/devicestatecache_unk.h"
 #include "pc/pc_types.h"
 #include <stddef.h>
 #include <string.h>
@@ -214,13 +215,12 @@ static void SetDepthMode(i32 mode) {
 extern u8 PCDeviceStateCacheEnabled;
 // GLOBAL: LEGOBATMAN 0x009a195c
 f32 g_unk009a195c = -1.0f;
-// GLOBAL: LEGOBATMAN 0x009d6b64
-extern i32 g_unk009d6b64;
 
 // Stand-in for 0x006e5bb0 (lives in nutex_pc.cpp): gives FUN_006ebe80 its
 // register convention.
 static void FUN_006e5bb0(i32 mode, u32 arg) {
-  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6b64 == mode && mode != 10) {
+  if (PCDeviceStateCacheEnabled != 0 && g_unk009d6978.state_key == mode &&
+      mode != 10) {
     return;
   }
   PCDeviceSetRenderState(0xce, 0);
@@ -254,7 +254,7 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
     PCDeviceSetRenderState(0x19, 7);
     break;
   }
-  g_unk009d6b64 = mode;
+  g_unk009d6978.state_key = mode;
 }
 
 struct Unk6ebe80Mat {
@@ -335,10 +335,10 @@ void FUN_006ebe80(f32 a, RndrQ4 q) {
       FUN_00692d10(0x37, &q);
       g_unk009a195c = *alpha;
     }
-    if (PCDeviceStateCacheEnabled == 0 || g_unk009d6b64 != 0) {
+    if (PCDeviceStateCacheEnabled == 0 || g_unk009d6978.state_key != 0) {
       PCDeviceSetRenderState(0xce, 0);
       PCDeviceSetRenderState(0x1b, 0);
-      g_unk009d6b64 = 0;
+      g_unk009d6978.state_key = 0;
     }
     PCDeviceSetRenderState(0xf, 1);
     PCDeviceSetRenderState(0x18, 0x80);
@@ -354,13 +354,13 @@ void FUN_006ebe80(f32 a, RndrQ4 q) {
     u32 attribs = m->attribs;
     u32 mode = attribs & 0xf;
     if ((mode == 0 || mode == 10) &&
-        (PCDeviceStateCacheEnabled == 0 || g_unk009d6b64 != 1)) {
+        (PCDeviceStateCacheEnabled == 0 || g_unk009d6978.state_key != 1)) {
       PCDeviceSetRenderState(0xce, 0);
       PCDeviceSetRenderState(0x1b, 1);
       PCDeviceSetRenderState(0xab, 1);
       PCDeviceSetRenderState(0x13, 5);
       PCDeviceSetRenderState(0x14, 6);
-      g_unk009d6b64 = 1;
+      g_unk009d6978.state_key = 1;
     }
     PCDeviceSetRenderState(0xf, 1);
     PCDeviceSetRenderState(0x18, 0);
@@ -376,13 +376,13 @@ void FUN_006ebe80(f32 a, RndrQ4 q) {
       PCDeviceSetRenderState(0x17, 4);
       u32 mode = m->attribs & 0xf;
       if ((mode == 0 || mode == 10) &&
-          (PCDeviceStateCacheEnabled == 0 || g_unk009d6b64 != 1)) {
+          (PCDeviceStateCacheEnabled == 0 || g_unk009d6978.state_key != 1)) {
         PCDeviceSetRenderState(0xce, 0);
         PCDeviceSetRenderState(0x1b, 1);
         PCDeviceSetRenderState(0xab, 1);
         PCDeviceSetRenderState(0x13, 5);
         PCDeviceSetRenderState(0x14, 6);
-        g_unk009d6b64 = 1;
+        g_unk009d6978.state_key = 1;
       }
     }
   }
@@ -1884,18 +1884,8 @@ i32 __fastcall Unk_006eddf0(Unk006eddf0 *object) {
   return object->field00 == 0 && object->field84 == 0;
 }
 
-struct Unk6ede20Slot {
-  i32 active;
-  u32 pad04;
-  u32 pad08;
-  u32 pad0c;
-  i32 flag10;
-  void *items;
-  i32 count;
-  u32 rest[144];
-};
-// GLOBAL: LEGOBATMAN 0x029e3dfc
-extern Unk6ede20Slot g_unk029e3dfc[];
+// GLOBAL: LEGOBATMAN 0x029e3dc0
+extern NURNDRLIBSCENE g_unk029e3dc0[16];
 // GLOBAL: LEGOBATMAN 0x029dcb28
 u32 g_unk029dcb28[32];
 // GLOBAL: LEGOBATMAN 0x029df988
@@ -1944,7 +1934,7 @@ void Unk_006ede20(void) {
   extra = g_unk029ee87c;
   idx = -1;
   for (i = 0; i != g_unk029df988; i++) {
-    if (g_unk029e3dfc[i].active) {
+    if (g_unk029e3dc0[i].unknown_3c) {
       idx = i;
       break;
     }
@@ -1967,23 +1957,24 @@ void Unk_006ede20(void) {
         i32 count = 0;
         FUN_0073a5e0(
             (struct Unk73a5e0Light *)((*(void **)&nuspecial_shadow_manager)),
-            (char **)mem, extra, (void **)&g_unk029e3dfc[idx].flag10, &count);
+            (char **)mem, extra, (void **)&g_unk029e3dc0[idx].unknown_4c,
+            &count);
         if (count == 0) {
-          g_unk029e3dfc[idx].flag10 = 0;
+          g_unk029e3dc0[idx].unknown_4c = 0;
         }
       } else {
-        g_unk029e3dfc[idx].flag10 = 0;
+        g_unk029e3dc0[idx].unknown_4c = 0;
       }
-      g_unk029e3dfc[idx].items = g_unk029dcb28;
-      g_unk029e3dfc[idx].count = n;
-      g_unk029e3dfc[idx].active =
-          (n > 0 || g_unk029e3dfc[idx].flag10 != 0) ? 1 : 0;
+      *(void **)&g_unk029e3dc0[idx].unknown_50 = g_unk029dcb28;
+      g_unk029e3dc0[idx].unknown_54 = n;
+      g_unk029e3dc0[idx].unknown_3c =
+          (n > 0 || g_unk029e3dc0[idx].unknown_4c != 0) ? 1 : 0;
     } else {
-      g_unk029e3dfc[idx].active = 0;
+      g_unk029e3dc0[idx].unknown_3c = 0;
     }
   }
   if (g_unk0094c0a8 == 1 && idx != -1 &&
-      (g_unk029dcc12 = 1, g_unk029e3dfc[idx].count > 0)) {
+      (g_unk029dcc12 = 1, g_unk029e3dc0[idx].unknown_54 > 0)) {
     return;
   }
   g_unk029dcc12 = 0;
