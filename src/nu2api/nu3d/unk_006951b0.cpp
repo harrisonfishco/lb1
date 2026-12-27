@@ -92,8 +92,8 @@ static void ClearKey(u32 *key) { *key = 0; }
 
 static bool KeysEqual(const u32 *a, const u32 *b) { return *a == *b; }
 
-inline void *operator new(size_t size, VirtualStackAllocator &a,
-                          i32 = 0) throw() {
+static __forceinline void *operator new(size_t size, VirtualStackAllocator &a,
+                                        i32 = 0) throw() {
   return a.Alloc(size);
 }
 void operator delete(void *, VirtualStackAllocator &, i32);

@@ -251,7 +251,7 @@ extern "C" void NuPCSaveSurfaceToFile(const char *prefix,
 }
 
 // FUNCTION: LEGOBATMAN 0x005318b0
-PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
+inline PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
 
 struct CpuVendorWords {
   i32 word0;
@@ -734,3 +734,11 @@ u32 Unk_00531fd0(void) {
   CpuEnsureDetected();
   return CpuHasSse2;
 }
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+PC_DEVICE_STATE_CACHE *Unk_InlineUser_005318b0() {
+  return new PC_DEVICE_STATE_CACHE;
+}
+#pragma inline_depth()

@@ -46,34 +46,16 @@ extern u32 g_unk009d1378;
 extern u32 g_unk009a1a78;
 // GLOBAL: LEGOBATMAN 0x0099f270
 extern int g_unk0099f270;
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_shadowsEnabled;
-// GLOBAL: LEGOBATMAN 0x0094c097
-extern u8 g_unk0094c097;
-// GLOBAL: LEGOBATMAN 0x0094c09a
-extern u8 g_unk0094c09a;
-// GLOBAL: LEGOBATMAN 0x0094c0b2
-extern u8 g_unk0094c0b2;
 // GLOBAL: LEGOBATMAN 0x009d1338
 extern i32 g_unk009d1338;
 // GLOBAL: LEGOBATMAN 0x009d133c
 extern i32 g_unk009d133c;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
-// GLOBAL: LEGOBATMAN 0x0094c0bb
-extern u8 g_unk0094c0bb;
-// GLOBAL: LEGOBATMAN 0x0094c0bc
-extern u8 g_unk0094c0bc;
-// GLOBAL: LEGOBATMAN 0x0094c0bd
-extern u8 g_unk0094c0bd;
-// GLOBAL: LEGOBATMAN 0x0094c079
-extern u8 g_unk0094c079;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
 i32 g_ncmdshow_00ad31c8;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 HINSTANCE g_hinstance;
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
 
 void NuAPIInit(void);
 void NuFileInitEarly(void);
@@ -138,9 +120,9 @@ void bgProcInit(void);
 void NuPadUnk006d5ca0(int value);
 
 static __forceinline void PcDisableHires(void) {
-  g_unk0094c0bb = 0;
-  g_unk0094c0bc = 0;
-  g_unk0094c0bd = 0;
+  g_PCSettings.use_hires = 0;
+  g_PCSettings.use_hires_pending = 0;
+  g_PCSettings.f47d = 0;
   g_PCSettings.FUN_00524330();
 }
 
@@ -581,10 +563,10 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   g_PCSettings.FUN_00524d80(registry_key, windowed == 1, flag);
   g_PCSettings.FUN_00524df0();
   if (flags == 0) {
-    g_shadowsEnabled = 0;
-    g_unk0094c097 = 0;
-    g_unk0094c09a = 0;
-    g_unk0094c0b2 = 0;
+    g_PCSettings.shadows_enabled = 0;
+    g_PCSettings.bloom_enabled = 0;
+    g_PCSettings.dof_enabled = 0;
+    g_PCSettings.speed_blur_enabled = 0;
   }
   NuPCDetermineLanguage((i32)registry_key);
   FUN_00525eb0();
@@ -606,7 +588,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   if (PCDeviceHardwareVertexProcessingPC < 4) {
     PcDisableHires();
   }
-  if (g_unk0094c079 == 0) {
+  if (g_PCSettings.ignore_vendor_presets == 0) {
     if (g_d3dCoreGrab.identifier.vendor_id == 0x10de) {
       switch (g_d3dCoreGrab.identifier.device_id) {
       case 0xf3:
@@ -647,7 +629,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
       }
     }
   }
-  if (g_unk0094c0bb != 0) {
+  if (g_PCSettings.use_hires != 0) {
     g_d3dCoreGrab.next_multisample = 0;
   }
   NuFileInitEx(hostfs, reboot, eject);
@@ -667,7 +649,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   ((void (*)(VARIPTR *, u32))FUN_006f3720)(buffer, end->addr);
   Unk_0068f4b0();
   NuKeyboardPlatformStartup();
-  u32 mode = pc_aspect_mode;
+  u32 mode = g_PCSettings.widescreen;
   if (mode == 3) {
     mode = g_d3dCoreGrab.aspect_mode2;
   }

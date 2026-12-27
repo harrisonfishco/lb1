@@ -1,10 +1,173 @@
-// gameapi/charconfig_unk.cpp: placed by tools/new.py; file name unproven.
+// gameapi/charconfig_unk.cpp: character config parsers, preceded by the
+// DefinedLocators_* table (Mac) they look locators up in; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nufile.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "gameapi_types.h"
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x006207a0
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x006207c0
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x00620800
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x006208a0
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x006208b0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// GLOBAL: LEGOBATMAN 0x00acd768
+char **DefinedLocatorNames;
+
+// GLOBAL: LEGOBATMAN 0x00acd76c
+i32 DefinedLocatorCount;
+
+struct GCDataView {
+  u8 pad0[0xc];
+  char *names;
+  i32 name_count;
+  u8 pad1[0x240 - 0x14];
+};
+
+struct GAMECHARACTERDATA_s;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GAMECHARACTERDATA_s *GCDataList;
+
+// FUNCTION: LEGOBATMAN 0x006208d0
+char *GCData_FindName(char *name) {
+  for (i32 i = 0; i < CHARCOUNT; i++) {
+    char *s = ((GCDataView *)GCDataList)[i].names;
+    if (s) {
+      for (i32 j = 0; j < ((GCDataView *)GCDataList)[i].name_count; j++) {
+        if (NuStrCmp(s, name) == 0)
+          return s;
+        s += NuStrLen(s) + 1;
+      }
+    }
+  }
+  return 0;
+}
+
+NUFPAR *NuFParOpen(int file_handle);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+void NuFParClose(NUFPAR *parser);
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+
+// FUNCTION: LEGOBATMAN 0x00620950
+void FUN_00620950(char *path, void *buf, void *buf_end) {
+  i32 count = 0;
+  if (path == 0) {
+    return;
+  }
+  int file = NuFileOpen(path, 0);
+  if (file == 0) {
+    return;
+  }
+  NUFPAR *parser = NuFParOpen(file);
+  if (parser != 0) {
+    while (NuFParGetLine(parser) != 0) {
+      if (NuFParGetWord(parser) != 0) {
+        count++;
+      }
+    }
+    NuFParClose(parser);
+    if (count != 0) {
+      DefinedLocatorNames = (char **)GameBufferAlloc(
+          (variptr_u *)buf, (variptr_u *)buf_end, count * 4);
+      if (DefinedLocatorNames != 0) {
+        parser = NuFParOpen(file);
+        if (parser != 0) {
+          DefinedLocatorCount = 0;
+          while (NuFParGetLine(parser) != 0) {
+            if (NuFParGetWord(parser) != 0 && DefinedLocatorCount < count) {
+              char *s = (char *)GameBufferAlloc((variptr_u *)buf,
+                                                (variptr_u *)buf_end,
+                                                NuStrLen(parser->word_buf) + 1);
+              DefinedLocatorNames[DefinedLocatorCount] = s;
+              NuStrCpy(s, parser->word_buf);
+              DefinedLocatorCount++;
+            }
+          }
+        }
+      }
+    }
+  }
+  NuFileClose(file);
+}
+
+// FUNCTION: LEGOBATMAN 0x00620aa0
+i16 DefinedLocators_FindIX(char *name) {
+  if (DefinedLocatorNames != 0) {
+    for (i32 i = 0; i < DefinedLocatorCount; i++) {
+      char *locator = DefinedLocatorNames[i];
+      if (locator != 0 && NuStrICmp(locator, name) == 0)
+        return i;
+    }
+  }
+  return -1;
+}
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+void NuFParDestroy(NUFPAR *parser);
+i32 Text_StripComments(char *text, char *destination, i32 separators);
+i32 CharIDFromName(char *name);
+
+// FUNCTION: LEGOBATMAN 0x00620b00
+char *DefinedLocator_GetName(i16 i) {
+  if (DefinedLocatorNames && i >= 0 && i < DefinedLocatorCount) {
+    return DefinedLocatorNames[i];
+  }
+  return 0;
+}
+
+// from saga legoapi/characters/core/charconfig.cpp
+// FUNCTION: LEGOBATMAN 0x00620b30
+static i32 RedirectTextFile(char *text, char *filename, i32 name_size,
+                            i32 *char_id) {
+  i32 result = 0;
+  NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
+  if (parser != 0) {
+    while (NuFParGetLine(parser) != 0) {
+      if (Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0)
+        continue;
+      if (NuFParGetWord(parser) == 0)
+        continue;
+      if (NuStrICmp(parser->word_buf, "txt_file") == 0) {
+        if (result == 0 && NuFParGetWord(parser) != 0 &&
+            NuStrLen(parser->word_buf) < name_size) {
+          NuStrCpy(filename, parser->word_buf);
+          result = 1;
+          *char_id = CharIDFromName(filename);
+        }
+      } else if (result != 0) {
+        NuFParDestroy(parser);
+        return 2;
+      }
+    }
+    NuFParDestroy(parser);
+  }
+  return result;
+}
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_definedlocators_unk(f32 *v, f32 a, i32 i) {
+  v[2] = NuFabs(a);
+  v[3] = NuFdiv(a, v[4]);
+  v[0] = NuSinApprox(i);
+  v[1] = NuCosApprox(i);
+  NuVec4Set(v, a, a, a, a);
+}
+
+// FUNCTION: LEGOBATMAN 0x00620c30
+i32 Unk_00620c30(void) { return 0; }
 
 typedef struct HEADLIGHT_s {
   unsigned char pad0[8];
@@ -217,11 +380,6 @@ i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 APIDEBRISSYS_s *perm_debrissys;
 // GLOBAL: LEGOBATMAN 0x00aca1e8
 extern u32 g_unkaca1e8;
-
-static inline f32 NuFabs(f32 f) {
-  u32 bits = *(u32 *)&f & 0x7fffffff;
-  return *(f32 *)&bits;
-}
 
 struct CCEffect006213c0 {
   i16 character_id;
@@ -1197,7 +1355,7 @@ void CC_headlight_colour(NUFPAR *parser) {
 
 // FUNCTION: LEGOBATMAN 0x00623b60
 void CC_headlight_angle(NUFPAR *parser) {
-  f32 angle = Unk00620800(0x4000 -
+  f32 angle = NuSinApprox(0x4000 -
                           (i32)((NuFParGetFloat(parser) * 65536.0f) / -360.0f));
   charconfig.runtime->headlights[g_unk00963fec].angle = angle;
 }
@@ -3251,35 +3409,6 @@ i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void Unk_00620780(void);
-
-// Stand-in for 0x00620b30 (lives in definedlocators_unk.cpp): gives its callers
-// its register convention.
-static i32 RedirectTextFile(char *text, char *filename, i32 name_size,
-                            i32 *char_id) {
-  i32 result = 0;
-  NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
-  if (parser != 0) {
-    while (NuFParGetLine(parser) != 0) {
-      if (Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0)
-        continue;
-      if (NuFParGetWord(parser) == 0)
-        continue;
-      if (NuStrICmp(parser->word_buf, "txt_file") == 0) {
-        if (result == 0 && NuFParGetWord(parser) != 0 &&
-            NuStrLen(parser->word_buf) < name_size) {
-          NuStrCpy(filename, parser->word_buf);
-          result = 1;
-          *char_id = CharIDFromName(filename);
-        }
-      } else if (result != 0) {
-        NuFParDestroy(parser);
-        return 2;
-      }
-    }
-    NuFParDestroy(parser);
-  }
-  return result;
-}
 
 // FUNCTION: LEGOBATMAN 0x00628a70
 static i32 FUN_00628a70(i32 character_id, i32 source_id, char *directory,

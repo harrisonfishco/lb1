@@ -172,9 +172,6 @@ void Unk_InlineUser_2_crc_unk(f32 *v, f32 a, i32 i) {
   NuMtxRotateYInline(v + 16, i);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_00557db0(f32 a) { return NuASin(a); }
-
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_00558020(f32 *v, i32 i) {
   NuMtxRotateXInline(v + 16, i);
@@ -542,3 +539,95 @@ i32 GroupBuffer_GetSampleByIndex(i32 group_id, i32 sample_index) {
 }
 
 } // extern "C"
+
+// GenDebIndexImprovedRadial (0x0055c540, among the debris emitters of
+// numusic/sfx_unk.cpp) calls this TU's NuASin and NuSinApprox.
+#include "../numath/nuvec.h"
+#include "../numusic/debris_types.h"
+
+void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
+extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
+float NuRandFloatSeeded(unsigned int *seed);
+extern i32 debrisseed;
+void FUN_006eea60(DEBRIS_INFO *effect);
+
+// FUNCTION: LEGOBATMAN 0x0055c540
+DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
+                                          float time) {
+  if (key->particle_cursor >= key->particle_count) {
+    key->particle_cursor = 0;
+  }
+  if (effect->particle_type == 7) {
+    return NULL;
+  }
+  DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]
+                                  ->particles[key->particle_cursor % 32];
+  key->particle_cursor++;
+  particle->start_time = time;
+  key->emission_epoch = time;
+  particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
+  NUVEC displacement;
+  NuVecScale(&displacement, &effect->emitter_velocity,
+             time - key->emission_time);
+  NuVecAdd(&displacement, &displacement, &effect->emitter_random_extent);
+  i32 random_angle = static_cast<i32>(
+      NuRandFloatSeeded((u32 *)&debrisseed) * 65536.0 - 32768.0);
+  f32 lower_sine =
+      NuSinApprox(static_cast<i32>(displacement.z - effect->rotor_speed_y));
+  f32 upper_sine =
+      NuSinApprox(static_cast<i32>(effect->rotor_speed_y + displacement.z));
+  f32 sine = NuRandFloatSeeded((u32 *)&debrisseed) * (upper_sine - lower_sine) +
+             lower_sine;
+  i32 angle_z = static_cast<i16>(NuASin(sine));
+  i32 angle_y = static_cast<i32>(displacement.y) +
+                static_cast<i32>(static_cast<f32>(random_angle) *
+                                 effect->rotor_speed_x * 0.000030517578125);
+  NUVEC vector;
+  vector.x = displacement.x;
+  vector.z = 0.0f;
+  vector.y = 0.0f;
+  NuVecRotateZ(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->position.x = vector.x;
+  particle->position.y = vector.y;
+  particle->position.z = vector.z;
+  vector.x = (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f *
+                  effect->momentum_random_x -
+              effect->momentum_random_x) +
+             effect->momentum_base;
+  vector.z = 0.0f;
+  vector.y = 0.0f;
+  NuVecRotateZ(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->momentum.x = vector.x;
+  particle->momentum.y = vector.y;
+  particle->momentum.z = vector.z;
+  if (key->momentum_adjuster != NULL) {
+    key->momentum_adjuster(key, effect, particle);
+  }
+  particle->position.x += key->emission_position.x;
+  particle->position.y += key->emission_position.y;
+  particle->position.z += key->emission_position.z;
+  particle->momentum.x += key->momentum.x;
+  particle->momentum.y += key->momentum.y;
+  particle->momentum.z += key->momentum.z;
+  for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    if (key->particle_cursor >= key->particle_count) {
+      key->particle_cursor = 0;
+    }
+    DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]
+                                ->particles[key->particle_cursor % 32];
+    key->particle_cursor++;
+    *copy = *particle;
+    copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+  }
+  if (effect->native_data == NULL) {
+    FUN_006eea60(effect);
+  }
+  return particle;
+}

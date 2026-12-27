@@ -896,7 +896,7 @@ Unk00692f20Slot *Unk00692f20Mgr::FindShader(const u32 *key) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00692f20
-Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
+inline Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
   i32 i;
   for (i = cur + 1; i < 1000; ++i) {
     if (slots[i].count <= 0) {

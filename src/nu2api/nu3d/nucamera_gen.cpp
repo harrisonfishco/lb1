@@ -930,6 +930,7 @@ struct __declspec(align(16)) VuVec {
     x = v.x;
     y = v.y;
     z = v.z;
+    w = v.w;
     return *this;
   }
   VuVec operator+(const VuVec &v) const {

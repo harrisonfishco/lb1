@@ -303,9 +303,10 @@ i32 NuFileDelete(char *path) { return DeleteFileA(path); }
 volatile i32 g_nuCritSecCount;
 // volatile like the count: other threads change LockCount between two reads.
 // Section ids start at 1: the code's base, 0x00b039a0, is one element before
-// the array and inside nusysdir_handles.
+// the array and inside nusysdir_handles. NuThreadCreateCriticalSection allows a
+// 13th section, which lands on g_nuFileAppDirectory.
 // GLOBAL: LEGOBATMAN 0x00b039b8
-volatile CRITICAL_SECTION g_nuCritSecs[13];
+volatile CRITICAL_SECTION g_nuCritSecs[12];
 // LockCount of a freshly initialised section.
 // GLOBAL: LEGOBATMAN 0x0099f774
 LONG g_nuCritSecUnlocked = -1;

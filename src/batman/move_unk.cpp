@@ -489,6 +489,7 @@ inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
   out.z = z - o.z;
   return out;
 }
+
 inline void NUVEC4::NormaliseXYZ() { NuVec4NormInline(&x, &x); }
 
 // FUNCTION: LEGOBATMAN 0x004b8300
@@ -501,7 +502,9 @@ NUVEC4 NUVEC4::operator*(f32 s) const {
 }
 
 // FUNCTION: LEGOBATMAN 0x004b8340
-f32 NUVEC4::Dot(const NUVEC4 &o) const { return o.y * y + o.x * x + o.z * z; }
+inline f32 NUVEC4::Dot(const NUVEC4 &o) const {
+  return o.y * y + o.x * x + o.z * z;
+}
 struct ThisRet {
   void *Self();
 };
@@ -509,7 +512,7 @@ struct ThisRet {
 void *ThisRet::Self() { return this; }
 
 // FUNCTION: LEGOBATMAN 0x004b8380
-NUVEC4 operator*(f32 s, const NUVEC4 &v) {
+inline NUVEC4 operator*(f32 s, const NUVEC4 &v) {
   NUVEC4 out;
   out.x = v.x * s;
   out.y = v.y * s;

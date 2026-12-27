@@ -24,8 +24,6 @@
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
 
 // FUNCTION: LEGOBATMAN 0x00529d40
 void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
@@ -212,7 +210,7 @@ static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00529f70
-void NUVEC4::SetXYZW(f32 nx, f32 ny, f32 nz, f32 nw) {
+inline void NUVEC4::SetXYZW(f32 nx, f32 ny, f32 nz, f32 nw) {
   x = nx;
   y = ny;
   z = nz;
@@ -586,7 +584,7 @@ void Unk_0052a270_s::Set(u8 v) { value = v; }
 void CD3DCore::ApplyAspectMode(i32 mode) {
   g_PCSettings.SetV(mode);
   g_PCSettings.FUN_00524330();
-  i32 v = pc_aspect_mode;
+  i32 v = g_PCSettings.widescreen;
   if (v == 3) {
     v = nominal_aspect2;
   }
@@ -992,7 +990,7 @@ u16 Unk_0052abe0_s::Unk_0052abe0() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0052a240
-bool PC_DEVICE_BACKEND::SupportsMultisample(i32 type) {
+inline bool PC_DEVICE_BACKEND::SupportsMultisample(i32 type) {
   return multisample_enabled && multisample_quality[type] != -1;
 }
 
@@ -1003,11 +1001,7 @@ struct RndrTexState006ec890;
 // GLOBAL: LEGOBATMAN 0x00b10a10
 extern RndrTexState006ec890 *g_rndr_tex_state_last;
 extern i32 g_unk009a1960;
-extern i32 g_unk0094c07c;
 void FUN_006f6e20();
-
-extern u8 g_unk0094c0ba;
-extern u8 g_unk0094c0bb;
 
 // FUNCTION: LEGOBATMAN 0x0052ac00
 void CD3DCore::FUN_0052ac00() {
@@ -1035,7 +1029,8 @@ void CD3DCore::FUN_0052ac00() {
   v->f74c = 0x4b;
   v->f750 = 1;
   v->f751 = 0;
-  if (v->f638 == 0 && g_unk0094c0ba && g_unk0094c0bb) {
+  if (v->f638 == 0 && g_PCSettings.allow_vendor_extensions &&
+      g_PCSettings.use_hires) {
     if (v->vendor == 0x10de) {
       u32 fmts[2] = {0x5a544e49, 0x5a574152};
       for (u32 i = 0; i < 2; i++) {
@@ -1123,7 +1118,7 @@ void CD3DCore::FUN_0052af60() {
   g_unk009a1960 = -1;
   device->BeginScene();
   if (((D3DADAPTER_IDENTIFIER9 *)identifier)->VendorId == 0x10de &&
-      g_unk0094c07c > 1) {
+      g_PCSettings.f43c > 1) {
     FUN_006f6e20();
   }
 }
@@ -1435,106 +1430,80 @@ struct Unk52b8b0View {
   u32 list[14];
   u32 f744;
 };
-// GLOBAL: LEGOBATMAN 0x0094c096
-u8 g_unk0094c096 = 1;
-// GLOBAL: LEGOBATMAN 0x0094c098
-u8 g_unk0094c098 = 1;
-// GLOBAL: LEGOBATMAN 0x0094c099
-u8 g_unk0094c099 = 1;
-// GLOBAL: LEGOBATMAN 0x0094c09c
-extern i32 g_shadowMethod;
-// GLOBAL: LEGOBATMAN 0x0094c0a8
-extern i32 g_unk0094c0a8;
-// GLOBAL: LEGOBATMAN 0x0094c0ac
-extern i32 g_unk0094c0ac;
-// GLOBAL: LEGOBATMAN 0x0094c0b0
-u8 g_unk0094c0b0 = 1;
-// GLOBAL: LEGOBATMAN 0x0094c0b1
-u8 g_unk0094c0b1 = 1;
-// GLOBAL: LEGOBATMAN 0x0094c0b3
-u8 g_unk0094c0b3 = 1;
-// GLOBAL: LEGOBATMAN 0x0094c0b5
-extern u8 g_unk0094c0b5;
-// GLOBAL: LEGOBATMAN 0x0094c0b7
-extern u8 g_unk0094c0b7;
-// GLOBAL: LEGOBATMAN 0x0094c0b9
-extern u8 g_unk0094c0b9;
-// GLOBAL: LEGOBATMAN 0x0094c0bb
-extern u8 g_unk0094c0bb;
 
 // FUNCTION: LEGOBATMAN 0x0052b8b0
 void CD3DCore::FUN_0052b8b0() {
   Unk52b8b0View *v = (Unk52b8b0View *)this;
   u32 n;
   g_PCSettings.SetFlag(true);
-  g_unk0094c098 = 1;
-  g_unk0094c099 = 1;
-  g_unk0094c0a8 = g_unk0094c0ac;
-  g_unk0094c0b1 = 1;
-  g_unk0094c0b3 = 1;
-  g_unk0094c0b5 = 1;
-  g_unk0094c0b7 = 1;
-  g_unk0094c0b9 = 0;
-  if (g_unk0094c0bb != 0) {
-    g_shadowMethod = 2;
-    g_unk0094c0a8 = 2;
+  g_PCSettings.f458 = 1;
+  g_PCSettings.f459 = 1;
+  g_PCSettings.f468 = g_PCSettings.desired_dynamic_light_quality;
+  g_PCSettings.f471 = 1;
+  g_PCSettings.f473 = 1;
+  g_PCSettings.f475 = 1;
+  g_PCSettings.f477 = 1;
+  g_PCSettings.f479 = 0;
+  if (g_PCSettings.use_hires != 0) {
+    g_PCSettings.f45c = 2;
+    g_PCSettings.f468 = 2;
   } else {
-    g_shadowMethod = 1;
-    if (g_unk0094c0a8 == 2) {
-      g_unk0094c0a8 = 1;
+    g_PCSettings.f45c = 1;
+    if (g_PCSettings.f468 == 2) {
+      g_PCSettings.f468 = 1;
     }
-    g_unk0094c0b0 = 0;
-    g_unk0094c099 = 0;
-    g_unk0094c0b5 = 0;
-    g_unk0094c0b7 = 0;
-    g_unk0094c098 = 0;
-    g_unk0094c0b3 = 0;
+    g_PCSettings.f470 = 0;
+    g_PCSettings.f459 = 0;
+    g_PCSettings.f475 = 0;
+    g_PCSettings.f477 = 0;
+    g_PCSettings.f458 = 0;
+    g_PCSettings.f473 = 0;
   }
   if (PCDeviceHardwareVertexProcessingPC <= 2) {
-    if (g_shadowMethod > 1) {
-      g_shadowMethod = 1;
+    if (g_PCSettings.f45c > 1) {
+      g_PCSettings.f45c = 1;
     }
-    g_unk0094c099 = 0;
-    if (g_unk0094c0a8 >= 2) {
-      g_unk0094c0a8 = 1;
-      g_unk0094c0b0 = 0;
+    g_PCSettings.f459 = 0;
+    if (g_PCSettings.f468 >= 2) {
+      g_PCSettings.f468 = 1;
+      g_PCSettings.f470 = 0;
     }
   }
   if (v->f638 != 0) {
-    if (g_shadowMethod > 1) {
-      g_shadowMethod = 0;
+    if (g_PCSettings.f45c > 1) {
+      g_PCSettings.f45c = 0;
     }
-    g_unk0094c099 = 0;
-    if (g_unk0094c0a8 >= 2) {
-      g_unk0094c0a8 = 0;
-      g_unk0094c0b0 = 0;
+    g_PCSettings.f459 = 0;
+    if (g_PCSettings.f468 >= 2) {
+      g_PCSettings.f468 = 0;
+      g_PCSettings.f470 = 0;
     }
   }
   v->f65c = 1;
   v->f660 = 1;
-  if (g_shadowMethod == 2 || g_unk0094c0a8 >= 2) {
+  if (g_PCSettings.f45c == 2 || g_PCSettings.f468 >= 2) {
     v->f65c = 0x21;
     v->f660 = 0x33;
   }
-  if (g_unk0094c096 != 0) {
+  if (g_PCSettings.f456 != 0) {
     v->f65c |= 4;
   }
-  if (g_unk0094c0b1 != 0) {
+  if (g_PCSettings.f471 != 0) {
     v->f65c |= 0x80;
   }
-  if (g_unk0094c0b3 != 0) {
+  if (g_PCSettings.f473 != 0) {
     v->f65c |= 0x200;
   }
-  if (g_unk0094c0b9 != 0) {
+  if (g_PCSettings.f479 != 0) {
     v->f65c |= 0x40;
   }
-  if (g_unk0094c0b5 != 0) {
+  if (g_PCSettings.f475 != 0) {
     v->f65c |= 0x100;
   }
-  if (g_unk0094c0b7 != 0) {
+  if (g_PCSettings.f477 != 0) {
     v->f65c |= 0x400;
   }
-  if (g_unk0094c099 != 0) {
+  if (g_PCSettings.f459 != 0) {
     v->f65c |= 8;
     v->f660 |= 0x10;
   }
@@ -1672,7 +1641,7 @@ void CD3DCoreRes::SaveSettings() {
   f67c = f634;
   f680 = f638;
   f684 = f71c;
-  f688 = pc_aspect_mode;
+  f688 = g_PCSettings.widescreen;
 }
 
 // Screenshot as an in-memory BMP, returning its size.
@@ -1685,7 +1654,7 @@ int CD3DCoreGrabView::SaveBackBufferAsBMPInMemory(int width, int height,
   }
   if (height == 0) {
     f32 aspect;
-    switch (pc_aspect_mode) {
+    switch (g_PCSettings.widescreen) {
     case 0:
       aspect = 1.3333334f;
       break;
@@ -2454,31 +2423,6 @@ struct CD3DCorePresent {
   void FUN_0052e170(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
 };
 
-extern i32 g_shadowMethod;
-extern i32 g_unk0094c0a8;
-extern u8 g_unk0094c099;
-extern u8 g_unk0094c09a;
-
-// GLOBAL: LEGOBATMAN 0x0094c04c
-extern i32 g_unk0094c04c;
-// GLOBAL: LEGOBATMAN 0x0094c050
-extern i32 g_unk0094c050;
-// GLOBAL: LEGOBATMAN 0x0094c054
-extern i32 g_unk0094c054;
-// GLOBAL: LEGOBATMAN 0x0094c058
-extern i32 g_unk0094c058;
-// GLOBAL: LEGOBATMAN 0x0094c05c
-extern i32 g_unk0094c05c;
-// GLOBAL: LEGOBATMAN 0x0094c060
-extern i32 g_unk0094c060;
-// GLOBAL: LEGOBATMAN 0x0094c064
-extern u32 g_unk0094c064;
-// GLOBAL: LEGOBATMAN 0x0094c068
-extern u8 g_unk0094c068;
-// GLOBAL: LEGOBATMAN 0x0094c06c
-extern i32 g_unk0094c06c;
-// GLOBAL: LEGOBATMAN 0x0094c078
-extern u8 g_unk_0094c078;
 // GLOBAL: LEGOBATMAN 0x0094d3a0
 extern i32 g_unk0094d3a0;
 // GLOBAL: LEGOBATMAN 0x009d596c
@@ -2568,7 +2512,7 @@ bool CD3DCore::FUN_0052d3f0() {
   } else if (vendor != 0x1002 || (count = FUN_00532460()) < 1) {
     count = 1;
   }
-  g_unk0094c07c = count;
+  g_PCSettings.f43c = count;
   return count > 1;
 }
 
@@ -2586,7 +2530,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   s->saved_vsync = s->vsync;
   s->saved_multisample = s->multisample_index;
   s->saved_target_count = s->target_count;
-  s->saved_aspect = pc_aspect_mode;
+  s->saved_aspect = g_PCSettings.widescreen;
   s->d3d->GetDeviceCaps(0, D3DDEVTYPE_HAL, &s->caps);
   s->pp.hDeviceWindow = g_hwnd;
   s->pp.Windowed = s->requested_windowed;
@@ -2607,10 +2551,10 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   }
   if (s->pp.Windowed != 0 && reposition != 0) {
     RECT r;
-    r.left = g_unk0094c05c;
-    r.right = g_unk0094c054;
-    r.bottom = g_unk0094c058;
-    r.top = g_unk0094c060;
+    r.left = g_PCSettings.window_left;
+    r.right = g_PCSettings.window_width;
+    r.bottom = g_PCSettings.window_height;
+    r.top = g_PCSettings.window_top;
     r.right += r.left;
     r.bottom += r.top;
     AdjustWindowRect(&r, GetWindowLongA(g_hwnd, GWL_STYLE), FALSE);
@@ -2640,7 +2584,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   if (s->force_software == 0) {
     s->creation_flags = D3DCREATE_PUREDEVICE;
   }
-  if (g_unk_0094c078 != 0) {
+  if (g_PCSettings.force_multithreaded_d3_d != 0) {
     s->creation_flags |= D3DCREATE_MULTITHREADED;
   }
   if (s->force_software == 0) {
@@ -2797,7 +2741,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   } else if (s->vendor_id != 0x1002 || (vendor_quality = FUN_00532460()) < 1) {
     vendor_quality = 1;
   }
-  g_unk0094c07c = vendor_quality;
+  g_PCSettings.f43c = vendor_quality;
   s->multisample_index = 0;
   for (i32 i = 0; i != 5; ++i) {
     if (PCGraphicsMultisampleTypes[i] == (u32)s->pp.MultiSampleType) {
@@ -2810,8 +2754,8 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   i32 aspect_mode = DetermineNominalAspectRatio(width, height);
   s->nominal_aspect2 = aspect_mode;
   s->aspect2 = (f32)width / (f32)height;
-  if (pc_aspect_mode != 3) {
-    aspect_mode = pc_aspect_mode;
+  if (g_PCSettings.widescreen != 3) {
+    aspect_mode = g_PCSettings.widescreen;
   }
   nuapi.video_aspect = aspect_mode;
   if (s->pp.Windowed != 0) {
@@ -2844,13 +2788,13 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
     s->target_cache[i] = 0;
   }
   s->f740 = -1;
-  g_unk0094c04c = PS2_REZ_W;
-  g_unk0094c050 = PS2_REZ_H;
+  g_PCSettings.screen_width = PS2_REZ_W;
+  g_PCSettings.screen_height = PS2_REZ_H;
   if (s->pp.Windowed == 0) {
-    g_unk0094c064 = s->pp.FullScreen_RefreshRateInHz;
+    g_PCSettings.screen_refresh_rate = s->pp.FullScreen_RefreshRateInHz;
   }
-  g_unk0094c068 = s->vsync;
-  g_unk0094c06c = s->multisample_index;
+  g_PCSettings.vertical_sync = s->vsync;
+  g_PCSettings.fsaa = s->multisample_index;
   g_PCSettings.FUN_00524330();
   s->full_viewport.X = 0;
   s->full_viewport.Y = 0;
@@ -2874,7 +2818,7 @@ void CD3DCore::FUN_0052ddc0(char skip) {
     FUN_0052d040();
     return;
   }
-  bool shadow = g_shadowMethod == 2 || g_unk0094c0a8 == 2;
+  bool shadow = g_PCSettings.f45c == 2 || g_PCSettings.f468 == 2;
   if (*(i32 *)(p + 0x6fc) != 0) {
     SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6ec));
     FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6fc));
@@ -2895,7 +2839,7 @@ void CD3DCore::FUN_0052ddc0(char skip) {
   } else {
     FUN_0052bb90(2, 0);
   }
-  if (shadow || (g_unk0094c09a != 0 && g_unk0094c099 != 0)) {
+  if (shadow || (g_PCSettings.dof_enabled != 0 && g_PCSettings.f459 != 0)) {
     if (skip == 0) {
       SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6f8));
       FUN_0052bb90(3, *(IDirect3DSurface9 **)(p + 0x708));
@@ -3016,7 +2960,7 @@ void CD3DCoreRes::FUN_0052e230() {
   f674 = f684;
   g_PCSettings.SetV(f688);
   g_PCSettings.FUN_00524330();
-  i32 v = pc_aspect_mode;
+  i32 v = g_PCSettings.widescreen;
   if (v == 3) {
     v = f62c;
   }
@@ -3042,7 +2986,7 @@ void CD3DCore::FUN_0052e2d0() {
   f0 = 0;
   u32 minimum_width = 640;
   u32 minimum_height = 480;
-  if (g_shadowMethod == 2 || g_unk0094c0a8 == 2) {
+  if (g_PCSettings.f45c == 2 || g_PCSettings.f468 == 2) {
     minimum_width = 800;
     minimum_height = 600;
   }
@@ -3067,17 +3011,19 @@ void CD3DCore::FUN_0052e2d0() {
   modes = new D3DDISPLAYMODE[mode_count];
   NuMemCpy(modes, all_modes, mode_count * sizeof(D3DDISPLAYMODE));
   delete all_modes;
-  if (g_unk0094c0bb != 0 && g_unk0094c06c != 6) {
-    g_unk0094c06c = 0;
+  if (g_PCSettings.use_hires != 0 && g_PCSettings.fsaa != 6) {
+    g_PCSettings.fsaa = 0;
   }
-  i32 selected = FindNearestMode(g_unk0094c04c, g_unk0094c050, g_unk0094c064);
+  i32 selected =
+      FindNearestMode(g_PCSettings.screen_width, g_PCSettings.screen_height,
+                      g_PCSettings.screen_refresh_rate);
   if (selected < mode_count) {
     next_mode = selected;
   } else {
     next_mode = current_mode;
   }
-  next_vsync = g_unk0094c068;
-  next_multisample = g_unk0094c06c;
+  next_vsync = g_PCSettings.vertical_sync;
+  next_multisample = g_PCSettings.fsaa;
   BuildDeviceFromResolution(1);
   PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
   PCDeviceSetRenderState(D3DRS_LIGHTING, 0);
@@ -3132,3 +3078,11 @@ void Unk_0052e4f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0052e500
 void Unk_0052e500(char *unused) {}
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+bool Unk_InlineUser_0052a240(PC_DEVICE_BACKEND *b) {
+  return b->SupportsMultisample(0);
+}
+#pragma inline_depth()

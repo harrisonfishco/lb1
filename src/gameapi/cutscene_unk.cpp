@@ -1,6 +1,7 @@
 // gameapi/, file unknown: cut scene script keyword parsers
 // (0x00618d00..0x0061a040), reached through the CS_ keyword table.
 
+#include "../batman/pcsettings_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nuapi_unk.h"
@@ -2340,7 +2341,6 @@ extern f32 g_unk00ad0c08;
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-extern i32 g_shadowMethod;
 extern "C" NUVEC ShadNorm;
 extern WORLDINFO_s *WORLD;
 extern i32 dco_id;
@@ -2744,7 +2744,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   i32 platform = -1;
   i32 shadow_sampled = 0;
   NUMTX shadow_matrix;
-  if (g_shadowMethod != 2 && (character->flags & 0x10) != 0 &&
+  if (g_PCSettings.f45c != 2 && (character->flags & 0x10) != 0 &&
       g_unk00acb724 > 0 && (character_data->model_flags & 0x10000) == 0) {
     i32 shadow_alpha;
     if (game_data->blob_shadow_alpha < 0xff) {

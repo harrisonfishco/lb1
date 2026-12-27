@@ -307,7 +307,7 @@ VuVec VuVec::DividedBy(f32 s) const {
 }
 
 // FUNCTION: LEGOBATMAN 0x005184c0
-VuVec &VuVec::operator-=(const VuVec &v) {
+inline VuVec &VuVec::operator-=(const VuVec &v) {
   x -= v.x;
   y -= v.y;
   z -= v.z;

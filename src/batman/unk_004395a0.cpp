@@ -13,6 +13,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
+#include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx.h"

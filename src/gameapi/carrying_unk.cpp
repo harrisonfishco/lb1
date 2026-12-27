@@ -573,8 +573,6 @@ i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type);
 // Stand-in for 0x00642e40 (lives in unk_00642690.cpp): gives FUN_00645f20 its
 // register convention.
 // GLOBAL: LEGOBATMAN 0x00ab39e8
-extern WORLDINFO_s WorldInfo[];
-WORLDINFO_s *WORLD = WorldInfo;
 
 static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 dist;

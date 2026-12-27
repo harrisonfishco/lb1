@@ -2270,7 +2270,7 @@ f32 g_unk009c9f60;
 i32 g_unk009c9f64;
 struct Unk62c8e0Rgb;
 extern Unk62c8e0Rgb g_unk00960694[];
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 extern MISSIONSYS *MissionSys;
 extern f32 FRAMETIME;
 
@@ -2291,7 +2291,7 @@ struct TechnoFlagView;
 struct TECHNO_s;
 struct SOCKSYS_s;
 struct SOCKPOSITION_s;
-typedef struct MISSIONSYS MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 MISSIONDATA *Mission_Active(MISSIONSYS *ms);
 void FUN_004b7950(Unk4b7950Arg *self);
@@ -3048,7 +3048,7 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-typedef struct MISSIONSYS MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 MISSIONDATA *Mission_Active(MISSIONSYS *ms);
 

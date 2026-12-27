@@ -1,5 +1,6 @@
 // nu2api/nu3d/pc/nutex_pc.cpp: certain range 0x006e6060..0x006e7bf0.
 
+#include "../../../batman/pcsettings_unk.h"
 #include "../../nucore/nuapi_unk.h"
 #include "../../nucore/nufile.h"
 #include "../../nucore/nustring.h"
@@ -408,7 +409,7 @@ static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e46b0
-NuPostFilterGen::~NuPostFilterGen() {}
+inline NuPostFilterGen::~NuPostFilterGen() {}
 
 // FUNCTION: LEGOBATMAN 0x006e46c0
 void NuPostFilterGen::initTextureResources(int width, int height) {}
@@ -2143,7 +2144,6 @@ void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 u8 PcGetFlag009d58f8(void);
 int bgProcIsBgThread(void);
-extern i32 g_unk0094c074;
 extern "C" void PCDeviceCreateTextureFromMemoryEx(
     const void *data, u32 size, u32 width, u32 height, u32 levels, u32 usage,
     i32 format, i32 pool, u32 filter, u32 mip_filter, u32 colour_key,
@@ -2157,7 +2157,7 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
   u32 skip = 0;
   i32 type = info->fmt;
   if ((type == 1 || type == 2 || type == 6) && info->w > 16 && info->h > 16) {
-    if (g_unk0094c074 == 0) {
+    if (g_PCSettings.texture_quality == 0) {
       skip = 1;
     }
     const char *data = tex->data;
@@ -3409,3 +3409,11 @@ extern "C" void PCGraphicsEffectTextureDimensions(PcEffectTextureInfo *info,
   *width = (info->width >> shift) & ~1;
   *height = (info->height >> shift) & ~1;
 }
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+void Unk_InlineUser_006e46b0(NuPostFilterGen *f) {
+  f->NuPostFilterGen::~NuPostFilterGen();
+}
+#pragma inline_depth()

@@ -522,7 +522,7 @@ struct Unk00649250World {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-typedef struct MISSIONSYS MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 struct MISSIONDATA;
 struct MISSIONDATA_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS *ms);

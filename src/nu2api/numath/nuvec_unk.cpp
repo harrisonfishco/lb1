@@ -3341,9 +3341,6 @@ void Unk_InlineUser_nuvec_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_00684030(f32 a) { return NuASin(a); }
-
 void NuVec4MtxTransformH(NUVEC4 *, const NUVEC4 *, const struct numtx_s *);
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -4253,4 +4250,28 @@ i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
     }
   }
   return 0;
+}
+
+i32 NuAtan2D(f32 dx, f32 dy);
+typedef i32 NUANG;
+
+// Here rather than with the other quaternion code: it calls this TU's NuASin.
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00690f40
+extern "C" void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z,
+                                   NUQUAT *input) {
+  NUQUAT q = *input;
+  f32 sin_y = -2.0f * (q.x * q.z - q.w * q.y);
+  if (sin_y < -1.0f) {
+    sin_y = -1.0f;
+  }
+  if (sin_y > 1.0f) {
+    sin_y = 1.0f;
+  }
+
+  *y = NuASin(sin_y);
+  *x = NuAtan2D(2.0f * (q.y * q.z + q.w * q.x),
+                q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z);
+  *z = NuAtan2D(2.0f * (q.x * q.y + q.w * q.z),
+                q.w * q.w + q.x * q.x - q.y * q.y - q.z * q.z);
 }

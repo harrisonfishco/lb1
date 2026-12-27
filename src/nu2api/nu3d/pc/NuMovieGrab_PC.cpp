@@ -1,6 +1,7 @@
 // nu2api/nu3d/pc/NuMovieGrab_PC.cpp: __FILE__ anchors at
 // 0x006ea240..0x006ea2d0.
 
+#include "../../../batman/pcsettings_unk.h"
 #include "../../nucore/common.h"
 #include "../../nucore/nuapi_unk.h"
 #include "../../nucore/numem.h"
@@ -302,7 +303,7 @@ static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
   return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-static void fun_005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+static void PcVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
   difference.x = a.x - b.x;
   difference.y = a.y - b.y;
   difference.z = a.z - b.z;
@@ -455,7 +456,7 @@ extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
 i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
                           u32(__stdcall *)(void *));
 
-static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
+static void PcVecAdd(NUVEC &result, const NUVEC &a, const NUVEC &b) {
   result.x = a.x + b.x;
   result.y = a.y + b.y;
   result.z = a.z + b.z;
@@ -499,8 +500,8 @@ i32 __stdcall FUN_006e9550(void *arg) {
       PcVecScale(p02.xyz, *(NUVEC *)&m[2]->m00, input->basis_weights.z);
       PcVecScale(p01.xyz, *(NUVEC *)&m[1]->m00, weight_y);
       PcVecScale(p00.xyz, *(NUVEC *)&m[0]->m00, input->basis_weights.x);
-      fun_005f74e0(partial0.xyz, p00.xyz, p01.xyz);
-      fun_005f74e0(row0.xyz, partial0.xyz, p02.xyz);
+      PcVecAdd(partial0.xyz, p00.xyz, p01.xyz);
+      PcVecAdd(row0.xyz, partial0.xyz, p02.xyz);
       PC_GEOMETRY_BASIS_VECTOR p10;
       PC_GEOMETRY_BASIS_VECTOR p11;
       PC_GEOMETRY_BASIS_VECTOR p12;
@@ -509,8 +510,8 @@ i32 __stdcall FUN_006e9550(void *arg) {
       PcVecScale(p12.xyz, *(NUVEC *)&m[2]->m10, input->basis_weights.z);
       PcVecScale(p11.xyz, *(NUVEC *)&m[1]->m10, input->basis_weights.y);
       PcVecScale(p10.xyz, *(NUVEC *)&m[0]->m10, input->basis_weights.x);
-      fun_005f74e0(partial1.xyz, p10.xyz, p11.xyz);
-      fun_005f74e0(row1.xyz, partial1.xyz, p12.xyz);
+      PcVecAdd(partial1.xyz, p10.xyz, p11.xyz);
+      PcVecAdd(row1.xyz, partial1.xyz, p12.xyz);
       PC_GEOMETRY_BASIS_VECTOR p20;
       PC_GEOMETRY_BASIS_VECTOR p21;
       PC_GEOMETRY_BASIS_VECTOR p22;
@@ -522,8 +523,8 @@ i32 __stdcall FUN_006e9550(void *arg) {
       p21.y = m[1]->m21 * weight;
       p21.z = m[1]->m22 * weight;
       PcVecScale(p20.xyz, *(NUVEC *)&m[0]->m20, input->basis_weights.x);
-      fun_005f74e0(partial2.xyz, p20.xyz, p21.xyz);
-      fun_005f74e0(row2.xyz, partial2.xyz, p22.xyz);
+      PcVecAdd(partial2.xyz, p20.xyz, p21.xyz);
+      PcVecAdd(row2.xyz, partial2.xyz, p22.xyz);
       row2.x = -row2.x;
       row2.y = -row2.y;
       row2.z = -row2.z;
@@ -619,7 +620,7 @@ i32 PcUpdateGeometryDistances(PC_GEOMETRY_OUTPUT *output,
     PC_GEOMETRY_BASIS_VECTOR delta;
     NUVEC *position = &output[i].corners[2].position;
     NUVEC difference;
-    fun_005f7500(difference, origin.xyz, *position);
+    PcVecSub(difference, origin.xyz, *position);
     delta.xyz = difference;
     output[i].distance_squared = Nu3dPcIncludesVuVecLengthSq(delta);
   }
@@ -1104,15 +1105,15 @@ void FUN_006ea930() {
   }
 }
 
-extern i32 g_shadowMethod;
 extern "C" void PCDeviceSetWorldIdentity(void);
-extern u8 g_shadowsEnabled;
+extern void *g_unk029dcc40;
 extern void *g_unk029dcc40;
 void FUN_00727880(i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x006ea9b0
 void FUN_006ea9b0() {
-  if (!g_shadowsEnabled || g_shadowMethod != 1 || !PCShadowPacketCount) {
+  if (!g_PCSettings.shadows_enabled || g_PCSettings.f45c != 1 ||
+      !PCShadowPacketCount) {
     PCShadowPacketCount = 0;
     g_unk029f4634 = 0;
     g_unk029f463c = 0;
@@ -1242,12 +1243,11 @@ struct Unk6eac90Obj {
   Unk6eac90Group *groups;
   u8 disabled;
 };
-extern i32 g_shadowMethod;
 i32 g_unk009a727c = 1;
 
 // FUNCTION: LEGOBATMAN 0x006eac90
 void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
-  if (g_shadowsEnabled != 0 && g_shadowMethod == 1) {
+  if (g_PCSettings.shadows_enabled != 0 && g_PCSettings.f45c == 1) {
     Unk6eac90Group *g = obj->groups;
     if (g != NULL && obj->disabled == 0 && g->joint != 0xff) {
       do {

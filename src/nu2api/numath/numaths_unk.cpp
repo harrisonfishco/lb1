@@ -220,28 +220,6 @@ void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
   NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
 }
 
-i16 NuASin(f32);
-
-// from saga-pc nu2api/numath_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00690f40
-extern "C" void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z,
-                                   NUQUAT *input) {
-  NUQUAT q = *input;
-  f32 sin_y = -2.0f * (q.x * q.z - q.w * q.y);
-  if (sin_y < -1.0f) {
-    sin_y = -1.0f;
-  }
-  if (sin_y > 1.0f) {
-    sin_y = 1.0f;
-  }
-
-  *y = NuASin(sin_y);
-  *x = NuAtan2D(2.0f * (q.y * q.z + q.w * q.x),
-                q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z);
-  *z = NuAtan2D(2.0f * (q.x * q.y + q.w * q.z),
-                q.w * q.w + q.x * q.x - q.y * q.y - q.z * q.z);
-}
-
 #include "nuplane.h"
 
 i32 NuPtInPolyXZ(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2);

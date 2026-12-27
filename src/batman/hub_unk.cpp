@@ -2,7 +2,9 @@
 
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/rtlhelper_unk.h"
+#include "../nu2api/nucore/nupad.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numath.h"
@@ -12,7 +14,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/vuvec_unk.h"
 #include "worldinfo_unk.h"
-#include <d3d9.h>
 #include <math.h>
 #include <string.h>
 
@@ -111,7 +112,7 @@ struct Vec4Rot_492b00 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00492b00
-Vec4Rot_492b00 *Vec4Rot_492b00::Rot(const Vec4Rot_492b00 *o) {
+inline Vec4Rot_492b00 *Vec4Rot_492b00::Rot(const Vec4Rot_492b00 *o) {
   f32 a = o->y;
   f32 b = o->z;
   f32 c = o->w;
@@ -123,7 +124,7 @@ Vec4Rot_492b00 *Vec4Rot_492b00::Rot(const Vec4Rot_492b00 *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00492b50
-void NUVEC4::NormaliseXYZ() { NuVec4NormInline(&x, &x); }
+inline void NUVEC4::NormaliseXYZ() { NuVec4NormInline(&x, &x); }
 
 struct Byte5Setter {
   char pad0[5];
@@ -330,7 +331,9 @@ i32 g_unk009cf570;
 i32 g_unk009cf574;
 // GLOBAL: LEGOBATMAN 0x009cf578
 i32 g_unk009cf578[2];
-f32 m_noFocusCameraTime = 1000.0f;
+struct SecurityCamera {
+  static f32 m_noFocusCameraTime;
+};
 
 // FUNCTION: LEGOBATMAN 0x00492ea0
 i32 Unk_00492ea0(void) { return 1; }
@@ -350,7 +353,7 @@ void FUN_00492ec0(i32 a, i32 b) {
   }
   if (a == 0 || g_unk009cf570 == 0) {
     if (a == 0) {
-      m_noFocusCameraTime = 0.0f;
+      SecurityCamera::m_noFocusCameraTime = 0.0f;
     }
     GameCam_Blend(GameCam, 1.2f, 0.0f, 1);
   }
@@ -3036,8 +3039,7 @@ extern "C" i32 Hub_PanelBusy(void) {
          HubEpisode != -1;
 }
 
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
+#include "pcsettings_unk.h"
 
 // TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the custom aspect is
 // kept.
@@ -3051,7 +3053,7 @@ struct PC_DEVICE_BACKEND { // size 0x700
 // 0: 4:3, 1: 16:9, 2: 16:10, 3: custom.
 // FUNCTION: LEGOBATMAN 0x00492c30
 inline f32 PC_DEVICE_BACKEND::GetActiveAspect() {
-  switch (pc_aspect_mode) {
+  switch (g_PCSettings.widescreen) {
   case 0:
     return 4.0f / 3.0f;
   case 1:
@@ -7147,3 +7149,12 @@ HubArcadeMode HubArcadeModes[7] = {
     {&g_unk009cd7e0, 50000, 4},  {&g_unk009cd7e0, 100000, 4},
     {&g_unk009cd7e0, 250000, 4},
 };
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+void Unk_InlineUser_00492b00(Vec4Rot_492b00 *r, NUVEC4 *v) {
+  r->Rot(r);
+  v->NormaliseXYZ();
+}
+#pragma inline_depth()

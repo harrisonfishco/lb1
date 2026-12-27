@@ -1,4 +1,5 @@
 // batman/pc/nusound.cpp (anchors 0x00535110 and 0x00535970).
+#include "../../nu2api/nucore/nuapi_unk.h"
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nufloat.h"
@@ -1874,7 +1875,6 @@ struct Unk535f30Mgr {
 extern int g_unk009e6e00;
 static int g_unk009e6e04;
 static int g_unk009e6e08;
-extern float g_unk00adf688;
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 
 void Unk535f30Mgr::Update() {
@@ -1900,7 +1900,7 @@ void Unk535f30Mgr::Update() {
         if (e[i].f19 != 0) {
           long volume = 0;
           e[i].a->GetVolume(&volume);
-          volume += (i32)(g_unk00adf688 * -3500.0);
+          volume += (i32)(nuapi.frametime * -3500.0);
           if (volume < -7000) {
             ((Unk5348d0Obj *)this)->FUN_005348d0(i);
           } else {

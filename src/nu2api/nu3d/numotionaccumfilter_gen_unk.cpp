@@ -51,7 +51,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
 };
 
 // FUNCTION: LEGOBATMAN 0x00701300
-NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
+inline NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
   f10 = 0;
   blend = 1.0f;
   f18 = 0.0f;
@@ -445,3 +445,11 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
   g_unk02a109e0[13] = dy / h;
   return g_unk02a109e0;
 }
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+NuPostFilterGen *Unk_InlineUser_00701300() {
+  return new NuMotionAccumFilterGen;
+}
+#pragma inline_depth()

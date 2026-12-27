@@ -372,7 +372,7 @@ Unk_WorldInfo5220Entry *FUN_00633e70(WORLDINFO_s *world, nuvec_s *position,
   return nearest;
 }
 struct MISSIONSYS_s;
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
 i32 Missions_PickupsOff(MISSIONSYS_s *ms);

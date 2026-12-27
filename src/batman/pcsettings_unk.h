@@ -21,7 +21,7 @@ struct PCSettingsManager {
   i32 window_left;         // 0x41c
   i32 window_top;          // 0x420
   i32 screen_refresh_rate; // 0x424
-  bool vertical_sync;      // 0x428
+  u8 vertical_sync;        // 0x428
   u8 pad429[0x42c - 0x429];
   i32 fsaa;                      // 0x42c
   i32 widescreen;                // 0x430
@@ -61,8 +61,8 @@ struct PCSettingsManager {
   bool ssaoenabled;                  // 0x478
   u8 f479;                           // 0x479
   bool allow_vendor_extensions;      // 0x47a
-  bool use_hires;                    // 0x47b
-  bool use_hires_pending;            // 0x47c
+  u8 use_hires;                      // 0x47b
+  u8 use_hires_pending;              // 0x47c
   u8 f47d;                           // 0x47d
   u8 f47e;                           // 0x47e
   u8 pad47f[0x480 - 0x47f];

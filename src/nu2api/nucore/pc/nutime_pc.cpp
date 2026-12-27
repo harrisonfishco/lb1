@@ -1,6 +1,7 @@
 // nu2api/nucore/pc/nutime_pc.cpp: the QueryPerformanceCounter layer under
 // nutime.cpp (saga's nutime_android.c names the *PS entry points).
 
+#include "../../../batman/pcsettings_unk.h"
 #include "../common.h"
 #include <windows.h>
 
@@ -60,13 +61,10 @@ void NuTimeInitPS(void) {
 // Mac order after NuTimeInitPS: NuLanguageInitPS, NuLanguageSetPS,
 // NuRegionSetPS, NuLanguageConsoleSelectable.
 
-// GLOBAL: LEGOBATMAN 0x0094c044
-extern i32 g_nuPCLanguageDefault;
-
 i32 NuPCDetermineLanguage(i32 language);
 
 // FUNCTION: LEGOBATMAN 0x006e3c80
-void NuLanguageInitPS(void) { NuPCDetermineLanguage(g_nuPCLanguageDefault); }
+void NuLanguageInitPS(void) { NuPCDetermineLanguage((i32)g_PCSettings.p404); }
 
 // FUNCTION: LEGOBATMAN 0x006e3c90
 void NuLanguageSetPS(void) {}

@@ -54,9 +54,6 @@ struct Unk_00408770_s {
 // FUNCTION: LEGOBATMAN 0x00408770
 u8 Unk_00408770_s::Get() { return value; }
 
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
-
 struct PC_DEVICE_BACKEND {
   u8 unk_00[0x62c];
   u32 aspect_mode; // 0x62c
@@ -65,7 +62,7 @@ struct PC_DEVICE_BACKEND {
 
 // FUNCTION: LEGOBATMAN 0x00408780
 u32 PC_DEVICE_BACKEND::GetAspectMode() {
-  u32 mode = pc_aspect_mode;
+  u32 mode = g_PCSettings.widescreen;
   if (mode == 3)
     mode = aspect_mode;
   return mode;
@@ -1304,7 +1301,7 @@ struct GameTimingAreaSave {
 
 struct GameObject_s;
 struct MENU;
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 struct Unk4b7890Obj;
 
 i32 GetMenuID();

@@ -224,7 +224,12 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m) {
 // 319 bytes. Mac `_NuASin` is a local 't' in many TUs; saga nutrig.h body,
 // with Batman's clamps compiled as NuFsign. The parenthesised products keep
 // faddp with negative constants.
-static i16 NuASin(f32 sin) {
+// numainfilter_gen_unk.cpp defines NUASIN_LINKAGE empty: other files call its
+// copy (0x006fcfc0).
+#ifndef NUASIN_LINKAGE
+#define NUASIN_LINKAGE static
+#endif
+NUASIN_LINKAGE i16 NuASin(f32 sin) {
   f32 abs = NuFabs(sin);
   f32 sqrt = NuFsqrt(1.0f - sin * sin);
   f32 a = sqrt < abs ? sqrt : abs;

@@ -12,6 +12,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "pcsettings_unk.h"
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x004dbbc0
@@ -1539,8 +1540,6 @@ void DrawBossHitPoints(i32 a, i32 b) {
   g_unk_00ab39c8 = b;
 }
 
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
 f32 g_unk00943794 = 1222.0f;
 f32 g_unk00943798 = 1145.0f;
 f32 g_unk00943898 = 740.0f;
@@ -1831,7 +1830,7 @@ void InitPanel(i32 flag) {
   f32 w;
   f32 h;
   if (flag) {
-    i32 mode = pc_aspect_mode;
+    i32 mode = g_PCSettings.widescreen;
     if (mode == 3) {
       mode = g_d3dCoreGrab.aspect_mode2;
     }

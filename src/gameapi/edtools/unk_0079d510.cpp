@@ -61,8 +61,8 @@ i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0079d600
-void EdRef::GetMemberData(void *object, i32 requested_type, void *data,
-                          i32 data_size) {
+inline void EdRef::GetMemberData(void *object, i32 requested_type, void *data,
+                                 i32 data_size) {
   void *member = (u8 *)object + member_offset;
   i32 type_size = GetTypeSize(requested_type, data_size);
   if (member != 0) {
@@ -683,7 +683,7 @@ public:
 };
 
 // FUNCTION: LEGOBATMAN 0x0079e230
-SpecialObject::SpecialObject() { NuSpecialClear(&special); }
+inline SpecialObject::SpecialObject() { NuSpecialClear(&special); }
 
 // FUNCTION: LEGOBATMAN 0x0079e270
 nuhspecial_s *SpecialObject::GetSpecial() { return &special; }
@@ -712,3 +712,13 @@ EdRefSpecialObject::EdRefSpecialObject(char *type_name, char *member_name,
                                        EdControl *member_control)
     : EdRefConstruct(type_name, member_name, offset, member_size,
                      member_attributes, member_control, 0) {}
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+void Unk_InlineUser_0079d600(EdRef *r, SpecialObject *o) {
+  r->EdRef::GetMemberData(o, 0, o, 0);
+  new SpecialObject;
+  o->SpecialObject::~SpecialObject();
+}
+#pragma inline_depth()

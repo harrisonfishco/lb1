@@ -1,6 +1,7 @@
 // nu2api/nu3d/nurndrstat_android_unk.cpp: placed by tools/new.py; file name
 // unproven.
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nucore/common.h"
 #include "../numath/nufloat.h"
 #include "../numath/nutrig_unk.h"
@@ -763,7 +764,6 @@ struct RndrTexState006ec890 {
 // GLOBAL: LEGOBATMAN 0x02996110
 RndrTexState006ec890 *g_rndr_tex_state_cur;
 RndrTexState006ec890 *g_rndr_tex_state_last;
-extern u8 g_unk0094c0bb;
 
 struct Unk6e5cf0 {
   i32 enabled;
@@ -821,7 +821,7 @@ void FUN_006ec890(void) {
     return;
   }
   g_rndr_tex_state_last = s;
-  if ((s->mode == 2 || s->mode == 4) && g_unk0094c0bb == 0) {
+  if ((s->mode == 2 || s->mode == 4) && g_PCSettings.use_hires == 0) {
     s->mode = 3;
   }
   if (s->mode == 1 || s->mode == 3) {
@@ -2036,12 +2036,7 @@ extern NURNDRLIBSCENE g_unk029e3dc0[16];
 u32 g_unk029dcb28[32];
 // GLOBAL: LEGOBATMAN 0x029df988
 extern i32 g_unk029df988;
-// GLOBAL: LEGOBATMAN 0x0094c0a8
-extern i32 g_unk0094c0a8;
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_shadowsEnabled;
-// GLOBAL: LEGOBATMAN 0x0094c09c
-extern i32 g_shadowMethod;
+class NuShadowLightManagerUnk;
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 // GLOBAL: LEGOBATMAN 0x029ee87c
@@ -2079,7 +2074,7 @@ void Unk_006ede20(void) {
       break;
     }
   }
-  if (idx == -1 && g_unk0094c0a8 < 2) {
+  if (idx == -1 && g_PCSettings.f468 < 2) {
     idx = 0;
   }
   if (idx != -1) {
@@ -2093,8 +2088,8 @@ void Unk_006ede20(void) {
                      (char **)mem, extra, (void **)&g_unk029dcb28[n], &count);
         n += count;
       }
-      if (nuspecial_shadow_manager.first && g_shadowsEnabled &&
-          g_shadowMethod == 2) {
+      if ((*(void **)&nuspecial_shadow_manager) &&
+          g_PCSettings.shadows_enabled && g_PCSettings.f45c == 2) {
         i32 count = 0;
         FUN_0073a5e0((struct Unk73a5e0Light *)nuspecial_shadow_manager.first,
                      (char **)mem, extra,
@@ -2113,7 +2108,7 @@ void Unk_006ede20(void) {
       g_unk029e3dc0[idx].unknown_3c = 0;
     }
   }
-  if (g_unk0094c0a8 == 1 && idx != -1 &&
+  if (g_PCSettings.f468 == 1 && idx != -1 &&
       (g_unk029dcc12 = 1, g_unk029e3dc0[idx].unknown_54 > 0)) {
     return;
   }

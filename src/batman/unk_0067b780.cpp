@@ -134,6 +134,7 @@ i32 NuFadeSetFxCodeMtls(FadeGeom *geometry, u8 *codes) {
   return count;
 }
 
+#include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 struct FadeGrpView {

@@ -8,6 +8,7 @@
 #include "../nucore/common.h"
 #include "../numath/nuvec4.h"
 #include "nu3d_types.h"
+#include "shader_alloc_unk.h"
 
 struct nueffecttex_s;
 struct nushaderprogram_s;
@@ -588,10 +589,10 @@ bool PCFrustumClipSet::Unk_00729310(const NUVEC *center, const NUVEC *extent) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00729330
-NuMotionAccumFilter::NuMotionAccumFilter() {}
+inline NuMotionAccumFilter::NuMotionAccumFilter() {}
 
 // FUNCTION: LEGOBATMAN 0x00729360
-NuMotionAccumFilter::~NuMotionAccumFilter() {}
+inline NuMotionAccumFilter::~NuMotionAccumFilter() {}
 
 struct NuSpeedBlurFilterGen : NuPostFilterGen {
   virtual void initResources();
@@ -621,10 +622,10 @@ struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
 };
 
 // FUNCTION: LEGOBATMAN 0x00729370
-NuSpeedBlurFilter::NuSpeedBlurFilter() {}
+inline NuSpeedBlurFilter::NuSpeedBlurFilter() {}
 
 // FUNCTION: LEGOBATMAN 0x00729380
-NuSpeedBlurFilter::~NuSpeedBlurFilter() {}
+inline NuSpeedBlurFilter::~NuSpeedBlurFilter() {}
 
 struct NuDeferredFilterGen : NuPostFilterGen {
   NuDeferredFilterGen() {
@@ -639,6 +640,7 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   virtual void render();
   virtual void resetAll();
   virtual bool isEnabled();
+  virtual void template_blurLuminanceMap();
 
   u8 pad0c[0x38 - 0xc];
   i32 i38; // 0x38
@@ -689,10 +691,10 @@ struct Unk729390 : Unk729390Base {
 Unk729390::Unk729390() {}
 
 // FUNCTION: LEGOBATMAN 0x00729440
-NuDeferredFilter::NuDeferredFilter() {}
+inline NuDeferredFilter::NuDeferredFilter() {}
 
 // FUNCTION: LEGOBATMAN 0x00729460
-NuDeferredFilter::~NuDeferredFilter() {}
+inline NuDeferredFilter::~NuDeferredFilter() {}
 
 class Unk7294b0Gen {
 public:
@@ -736,9 +738,8 @@ extern NuPostFilterGen *g_unk029f3e18;
 extern NuPostFilterGen *g_unk029f3e1c;
 extern NuPostFilterGen *g_unk029f3e20;
 extern NuPostFilterGen *g_unk029f3e24;
-extern u32 g_unk029f464c;
-// GLOBAL: LEGOBATMAN 0x029f4654
-u32 g_unk029f4654;
+// GLOBAL: LEGOBATMAN 0x029f4648
+extern VirtualStackAllocator g_unk029f4648;
 void FUN_006e8480();
 
 static __forceinline void ShutdownPostFilter(NuPostFilterGen *filter) {
@@ -764,7 +765,7 @@ void FUN_00729510() {
   DESTROY_POST_FILTER(g_unk029f3e08);
   DESTROY_POST_FILTER(g_unk029f3e24);
   FUN_006e8480();
-  g_unk029f464c = g_unk029f4654;
+  g_unk029f4648.cursor = g_unk029f4648.base;
 }
 
 extern i32 motionBlurAccumActiveThisFrame;
@@ -916,3 +917,11 @@ void NuSpeedBlurFilterGen::render() {
   PCGraphicsBindEffectTexture(0, 4);
   PCGraphicsBindEffectTexture(0, 9);
 }
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+NuPostFilterGen *Unk_InlineUser_00729330() { return new NuMotionAccumFilter; }
+NuPostFilterGen *Unk_InlineUser_00729370() { return new NuSpeedBlurFilter; }
+NuPostFilterGen *Unk_InlineUser_00729440() { return new NuDeferredFilter; }
+#pragma inline_depth()

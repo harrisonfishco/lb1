@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
+#include "pcsettings_unk.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -100,8 +101,6 @@ i32 PCDeviceHardwareVertexProcessingPC;
 u8 g_unk009d10c8;
 
 // PcWindowOptions.forceshadermodel (the struct is declared further down).
-// GLOBAL: LEGOBATMAN 0x0094c0c0
-extern i32 g_unk0094c0c0;
 
 class CNuConsole {
 public:
@@ -173,7 +172,7 @@ extern "C" i32 FUN_00525eb0(void) {
       break;
     }
   }
-  switch (g_unk0094c0c0) {
+  switch (g_PCSettings.force_shader_model) {
   case 1:
     PCDeviceHardwareVertexProcessingPC = 1;
     break;
@@ -463,7 +462,6 @@ char PcFilePath[256];
 
 extern "C" __declspec(dllimport) int __stdcall
 SHCreateDirectoryExA(HWND, LPCSTR, void *);
-extern char g_unk0094c048;
 
 // FUNCTION: LEGOBATMAN 0x00527670
 void PcCreateUserFolder(char *path) {
@@ -474,7 +472,7 @@ void PcCreateUserFolder(char *path) {
   strcat(path, (char *)g_unk0094d3ac);
   DWORD attr = GetFileAttributesA(path);
   strcat(path, "\\");
-  if (attr == INVALID_FILE_ATTRIBUTES && !g_unk0094c048) {
+  if (attr == INVALID_FILE_ATTRIBUTES && !g_PCSettings.f408) {
     SHCreateDirectoryExA(NULL, path, NULL);
   }
 }

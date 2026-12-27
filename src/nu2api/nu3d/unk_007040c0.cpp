@@ -1,6 +1,7 @@
 // nu2api/nu3d: NuSSAOFilterGen (RTTI vtable 0x897dc4; saga
 // nupostfilter_generic.cpp). File boundary unproven.
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nucore/nuapi_unk.h"
 #include "nurndrlibscene.h"
 #include "pc/pc_types.h"
@@ -257,17 +258,52 @@ void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x009a7488
-extern f32 g_unk009a7488;
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+struct OcclusionManager { // size 0x170
+  OcclusionManager();
+  ~OcclusionManager();
+  void Init(u32, VARIPTR *, VARIPTR);
+  bool initialized;              // 0x000
+  bool enabled;                  // 0x001
+  u8 unknown_02[14];             // 0x002
+  OccluderSet sets[2];           // 0x010
+  OccluderSet *building_set;     // 0x150
+  OccluderSet *current_set;      // 0x154
+  f32 occluder_dot_threshold;    // 0x158
+  f32 occluder_screen_threshold; // 0x15c
+  u32 occluded_count;            // 0x160
+  u32 query_count;               // 0x164
+  u8 unknown_168[8];             // 0x168
+  bool IsOccludedOBB(const NUVEC *, const NUVEC *, const NUMTX *);
+  bool IsOccludedSphere(const NUVEC *, f32);
+  void EndFrame();
+  void BeginFrame();
+  void OnCameraSet();
+  void RenderZPass() const;
+  void RenderStats() const;
+  void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
+  void AddOccluder(const NUVEC *, f32);
+  void AddOccluder(const NUVEC *, const NUVEC *, const NUMTX *);
+  bool IsInitialized();
+  bool IsActive();
+  void SetOccluderDotThreshold(f32 threshold);
+  void SetOccluderScreenThreshold(f32 threshold);
+  OccluderSet *GetCurrentSet();
+  void SetEnabled(bool value);
+  void FUN_0072a220();
+};
+
+extern OcclusionManager g_OcclusionManager;
 
 // FUNCTION: LEGOBATMAN 0x00704ff0
-void Unk_00704ff0(f32 value) { g_unk009a7488 = value; }
-
-// GLOBAL: LEGOBATMAN 0x009a748c
-extern f32 g_unk009a748c;
+void Unk_00704ff0(f32 value) {
+  g_OcclusionManager.occluder_dot_threshold = value;
+}
 
 // FUNCTION: LEGOBATMAN 0x00705000
-void Unk_00705000(f32 value) { g_unk009a748c = value; }
+void Unk_00705000(f32 value) {
+  g_OcclusionManager.occluder_screen_threshold = value;
+}
 
 // FUNCTION: LEGOBATMAN 0x00705010
 extern "C" void NuOcclusionManagerEndFrame() {}
@@ -997,32 +1033,38 @@ static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
 
 // The parentheses around the fov product order the operands of a later one.
 // FUNCTION: LEGOBATMAN 0x007061e0
-void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners,
-                                  NUVEC4 *plane) {
+void PostShadowComputeFrustumCube(const NUCAMERA *camera, nuvec4_s *corners,
+                                  nuvec4_s *plane) {
   f32 half_fov = (camera->fov * 0.5f);
   i32 angle = (i32)(half_fov * 10430.3779296875);
   f32 height =
       NuSinApprox(angle) * camera->near_clip / NuSinApprox(angle + 0x4000);
   f32 width = height / camera->aspect;
   f32 far_scale = camera->far_clip / camera->near_clip;
-  OccluderVertexSet(&corners[0], -width, -height, camera->near_clip, 1.0f);
-  OccluderVertexSet(&corners[1], -width, height, camera->near_clip, 1.0f);
-  OccluderVertexSet(&corners[2], width, height, camera->near_clip, 1.0f);
-  OccluderVertexSet(&corners[3], width, -height, camera->near_clip, 1.0f);
-  NUVEC4 far_0 = far_scale * corners[0];
-  corners[4].Set(far_0);
-  NUVEC4 far_1 = far_scale * corners[1];
-  corners[5].Set(far_1);
-  NUVEC4 far_2 = far_scale * corners[2];
-  corners[6].Set(far_2);
-  NUVEC4 far_3 = far_scale * corners[3];
-  corners[7].Set(far_3);
+  OccluderVertexSet(&((NUVEC4 *)corners)[0], -width, -height, camera->near_clip,
+                    1.0f);
+  OccluderVertexSet(&((NUVEC4 *)corners)[1], -width, height, camera->near_clip,
+                    1.0f);
+  OccluderVertexSet(&((NUVEC4 *)corners)[2], width, height, camera->near_clip,
+                    1.0f);
+  OccluderVertexSet(&((NUVEC4 *)corners)[3], width, -height, camera->near_clip,
+                    1.0f);
+  NUVEC4 far_0 = far_scale * ((NUVEC4 *)corners)[0];
+  ((NUVEC4 *)corners)[4].Set(far_0);
+  NUVEC4 far_1 = far_scale * ((NUVEC4 *)corners)[1];
+  ((NUVEC4 *)corners)[5].Set(far_1);
+  NUVEC4 far_2 = far_scale * ((NUVEC4 *)corners)[2];
+  ((NUVEC4 *)corners)[6].Set(far_2);
+  NUVEC4 far_3 = far_scale * ((NUVEC4 *)corners)[3];
+  ((NUVEC4 *)corners)[7].Set(far_3);
   NUMTX matrix;
   NuMtxCopyRaw(&matrix, &camera->mtx);
   for (i32 i = 0; i < 8; ++i) {
-    NuVecMtxTransform((NUVEC *)&corners[i], (NUVEC *)&corners[i], &matrix);
+    NuVecMtxTransform((NUVEC *)&((NUVEC4 *)corners)[i],
+                      (NUVEC *)&((NUVEC4 *)corners)[i], &matrix);
   }
-  PostShadowMakePlanePrivate(&corners[4], &corners[5], &corners[6], plane);
+  PostShadowMakePlanePrivate(&((NUVEC4 *)corners)[4], &((NUVEC4 *)corners)[5],
+                             &((NUVEC4 *)corners)[6], ((NUVEC4 *)plane));
 }
 
 static inline f32 NuGeometryVecDot(const NUVEC *a, const NUVEC *b) {
@@ -1520,8 +1562,6 @@ struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009a2348
 i32 g_unk009a2348 = 10;
-// GLOBAL: LEGOBATMAN 0x0094c0a8
-extern i32 g_unk0094c0a8;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 struct NuTexMat16;
@@ -1567,7 +1607,7 @@ static void Unk7150BindShaders(Unk7150Shaders *s) {
 void FUN_00707150(Unk7150Ctl *p, i32 level) {
   i32 count = (i32)((p->f44 - p->f40) / 0.10000000149011612);
   i32 n = count < g_unk009a2348 ? count : g_unk009a2348;
-  if (g_unk0094c0a8 == 0 || p->mode == 2)
+  if (g_PCSettings.f468 == 0 || p->mode == 2)
     n = 1;
   for (i32 i = 0; i < n; i++) {
     f32 fi = (f32)i;
@@ -1710,7 +1750,7 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
     PCDeviceSetRenderState(0x3a, 0x80);
     PCDeviceSetRenderState(0x3b, 0xff);
     PCDeviceSetRenderState(0x1b, 1);
-    if (g_unk0094c0a8 == 0) {
+    if (g_PCSettings.f468 == 0) {
       PCDeviceSetRenderState(0x13, 9);
       PCDeviceSetRenderState(0x14, 3);
       PCDeviceSetRenderState(0xab, 1);
@@ -2200,41 +2240,6 @@ Unk_00704140_buf *FUN_00704140(Unk_00704140_src *src, VARIPTR *buf) {
   }
   return p;
 }
-
-// TCS layout, from saga-pc legoapi/legoapi_types.h
-struct OcclusionManager { // size 0x170
-  OcclusionManager();
-  ~OcclusionManager();
-  void Init(u32, VARIPTR *, VARIPTR);
-  bool initialized;              // 0x000
-  bool enabled;                  // 0x001
-  u8 unknown_02[14];             // 0x002
-  OccluderSet sets[2];           // 0x010
-  OccluderSet *building_set;     // 0x150
-  OccluderSet *current_set;      // 0x154
-  f32 occluder_dot_threshold;    // 0x158
-  f32 occluder_screen_threshold; // 0x15c
-  u32 occluded_count;            // 0x160
-  u32 query_count;               // 0x164
-  u8 unknown_168[8];             // 0x168
-  bool IsOccludedOBB(const NUVEC *, const NUVEC *, const NUMTX *);
-  bool IsOccludedSphere(const NUVEC *, f32);
-  void EndFrame();
-  void BeginFrame();
-  void OnCameraSet();
-  void RenderZPass() const;
-  void RenderStats() const;
-  void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
-  void AddOccluder(const NUVEC *, f32);
-  void AddOccluder(const NUVEC *, const NUVEC *, const NUMTX *);
-  bool IsInitialized();
-  bool IsActive();
-  void SetOccluderDotThreshold(f32 threshold);
-  void SetOccluderScreenThreshold(f32 threshold);
-  OccluderSet *GetCurrentSet();
-  void SetEnabled(bool value);
-  void FUN_0072a220();
-};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

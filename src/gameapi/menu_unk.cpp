@@ -201,8 +201,6 @@ NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
 void Unk_0051fd10(i32 unk);
 
-extern i32 g_shadowMethod;
-
 struct MenuFlagsView {
   char pad0[0x471];
   char a;
@@ -222,24 +220,6 @@ struct MenuFlagsView2 {
 
 // FUNCTION: LEGOBATMAN 0x006bedd0
 int MenuFlagsView2::Check() { return b && a; }
-
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
-extern i32 g_unk0094c074;
-extern i32 g_unk0094c0a8;
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_shadowsEnabled;
-extern u8 g_unk0094c097;
-extern u8 g_unk0094c096;
-extern u8 g_unk0094c09a;
-extern u8 g_unk0094c099;
-extern u8 g_unk0094c0b2;
-extern u8 g_unk0094c0b1;
-extern u8 g_unk0094c0bc;
-extern u8 g_unk0094c0b6;
-extern u8 g_unk0094c0b5;
-extern u8 g_unk0094c0b8;
-extern u8 g_unk0094c0b7;
 
 struct Unk6befa0 {
   i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
@@ -355,21 +335,23 @@ i32 Unk_006bee90_s::Get() { return value; }
 bool Unk6befa0::Differs() {
   i32 both97;
   i32 both9a;
-  if (f0 != pc_aspect_mode)
+  if (f0 != g_PCSettings.widescreen)
     return true;
-  if ((f4 == 1) != g_shadowsEnabled)
+  if ((f4 == 1) != g_PCSettings.shadows_enabled)
     return true;
-  if (f8 != g_unk0094c0a8)
+  if (f8 != g_PCSettings.f468)
     return true;
-  if ((fc == 1) != (u8)(both97 = g_unk0094c097 && g_unk0094c096))
+  if ((fc == 1) !=
+      (u8)(both97 = g_PCSettings.bloom_enabled && g_PCSettings.f456))
     return true;
-  if ((f10 == 1) != (u8)(both9a = g_unk0094c09a && g_unk0094c099))
+  if ((f10 == 1) !=
+      (u8)(both9a = g_PCSettings.dof_enabled && g_PCSettings.f459))
     return true;
   if ((f14 == 1) != (u8)((MenuFlagsView *)((char *)&g_PCSettings))->Check())
     return true;
-  if ((f18 == 1) != g_unk0094c0bc)
+  if ((f18 == 1) != g_PCSettings.use_hires_pending)
     return true;
-  if (f1c != g_unk0094c074)
+  if (f1c != g_PCSettings.texture_quality)
     return true;
   if ((f20 == 1) !=
       (u8)((Unk_005329c0 *)((char *)&g_PCSettings))->FUN_005329c0())
@@ -381,20 +363,20 @@ bool Unk6befa0::Differs() {
 
 // FUNCTION: LEGOBATMAN 0x006befa0
 void Unk6befa0::Fill() {
-  f0 = pc_aspect_mode;
-  f4 = g_shadowsEnabled != 0;
-  f8 = g_unk0094c0a8;
-  i32 v = g_unk0094c097 && g_unk0094c096;
+  f0 = g_PCSettings.widescreen;
+  f4 = g_PCSettings.shadows_enabled != 0;
+  f8 = g_PCSettings.f468;
+  i32 v = g_PCSettings.bloom_enabled && g_PCSettings.f456;
   fc = (u8)v != 0;
-  v = g_unk0094c09a && g_unk0094c099;
+  v = g_PCSettings.dof_enabled && g_PCSettings.f459;
   f10 = (u8)v != 0;
-  v = g_unk0094c0b2 && g_unk0094c0b1;
+  v = g_PCSettings.speed_blur_enabled && g_PCSettings.f471;
   f14 = (u8)v != 0;
-  f18 = g_unk0094c0bc != 0;
-  f1c = g_unk0094c074;
-  v = g_unk0094c0b6 && g_unk0094c0b5;
+  f18 = g_PCSettings.use_hires_pending != 0;
+  f1c = g_PCSettings.texture_quality;
+  v = g_PCSettings.edge_aaenabled && g_PCSettings.f475;
   f20 = (u8)v;
-  v = g_unk0094c0b8 && g_unk0094c0b7;
+  v = g_PCSettings.ssaoenabled && g_PCSettings.f477;
   f24 = (u8)v;
 }
 
@@ -403,19 +385,19 @@ void Unk6befa0::Apply() {
   Unk6befa0 *s = this;
   g_PCSettings.SetV(s->f0);
   g_PCSettings.FUN_00524330();
-  i32 t = pc_aspect_mode;
+  i32 t = g_PCSettings.widescreen;
   if (t == 3)
     t = g_d3dCoreGrab.aspect_mode2;
   nuapi.video_aspect = t;
-  g_shadowsEnabled = s->f4 == 1;
-  g_unk0094c0a8 = s->f8;
-  g_unk0094c097 = s->fc == 1;
-  g_unk0094c09a = s->f10 == 1;
-  g_unk0094c0b2 = s->f14 == 1;
-  g_unk0094c0bc = s->f18 == 1;
-  g_unk0094c074 = s->f1c;
-  g_unk0094c0b6 = s->f20 == 1;
-  g_unk0094c0b8 = s->f24 == 1;
+  g_PCSettings.shadows_enabled = s->f4 == 1;
+  g_PCSettings.f468 = s->f8;
+  g_PCSettings.bloom_enabled = s->fc == 1;
+  g_PCSettings.dof_enabled = s->f10 == 1;
+  g_PCSettings.speed_blur_enabled = s->f14 == 1;
+  g_PCSettings.use_hires_pending = s->f18 == 1;
+  g_PCSettings.texture_quality = s->f1c;
+  g_PCSettings.edge_aaenabled = s->f20 == 1;
+  g_PCSettings.ssaoenabled = s->f24 == 1;
   g_PCSettings.FUN_00524330();
 }
 
@@ -445,7 +427,7 @@ i32 MenuCanChangeMultisample(void) {
 
 // FUNCTION: LEGOBATMAN 0x006bf1a0
 i32 MenuCanChangeShadows(void) {
-  return g_d3dCoreGrab.next_multisample == 0 || g_shadowMethod == 1;
+  return g_d3dCoreGrab.next_multisample == 0 || g_PCSettings.f45c == 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006bf1c0

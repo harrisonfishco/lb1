@@ -1,5 +1,6 @@
 // gameapi/lighting_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/pcsettings_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nucamera.h"
@@ -430,12 +431,6 @@ void SetZeroLights(void) {
 }
 
 void NuLightSpotFadeSet(u32 fade);
-
-// GLOBAL: LEGOBATMAN 0x0094c09c
-extern i32 g_shadowMethod;
-
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_shadowsEnabled;
 
 struct nulight_s;
 
@@ -1173,7 +1168,7 @@ void NuRndrEndScene(void);
 
 // FUNCTION: LEGOBATMAN 0x0063faa0
 void FUN_0063faa0(i32 unused) {
-  if (g_shadowsEnabled != 0 && g_shadowMethod == 2 &&
+  if (g_PCSettings.shadows_enabled != 0 && g_PCSettings.f45c == 2 &&
       PCShadowCurrentLight != NULL &&
       ((ShadowLightView *)PCShadowCurrentLight)->flag != 0) {
     int old = NuSpecialSetClipping(1, 1);
@@ -1195,7 +1190,7 @@ void FUN_0063faa0(i32 unused) {
 // from saga legoapi/render/light/lighting.cpp
 // FUNCTION: LEGOBATMAN 0x0063fb40
 void EnableShadowMapRendering(i32) {
-  if (g_shadowsEnabled != 0 && g_shadowMethod == 2)
+  if (g_PCSettings.shadows_enabled != 0 && g_PCSettings.f45c == 2)
     NuSpecialAddShadowLight(PCShadowCurrentLight);
 }
 
@@ -1212,7 +1207,7 @@ void FUN_0063fb90(void) { NuSpecialClearShadowLights(); }
 
 // FUNCTION: LEGOBATMAN 0x0063fba0
 void Unk_0063fba0(void) {
-  if (g_shadowsEnabled != 0 && g_shadowMethod == 2)
+  if (g_PCSettings.shadows_enabled != 0 && g_PCSettings.f45c == 2)
     NuSpecialAddShadowLight(PCShadowCurrentLight);
 }
 

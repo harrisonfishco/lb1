@@ -15,3 +15,9 @@ void Unk_InlineUser_0060ce80(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
   v[0] = NuSinApprox(i);
 }
+
+// FUNCTION: LEGOBATMAN 0x0060d010
+void Unk_0060d010(...) {}
+
+// FUNCTION: LEGOBATMAN 0x0060d020
+void Unk_0060d020(void) {}

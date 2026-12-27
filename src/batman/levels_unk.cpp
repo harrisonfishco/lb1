@@ -5804,12 +5804,6 @@ i32 MenuHasParentWithId(i32 id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x0060d010
-void Unk_0060d010(void) {}
-
-// FUNCTION: LEGOBATMAN 0x0060d020
-void Unk_0060d020(void) {}
-
 // FUNCTION: LEGOBATMAN 0x0060d6c0
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out) {
   for (i32 i = 0; i < LEVELCOUNT; i++) {
@@ -6117,9 +6111,9 @@ i32 LEVOBJREF_FIRSTREFOBJ = -1;
 // GLOBAL: LEGOBATMAN 0x009631a4
 i32 LEVOBJREF_LASTREFOBJ = -1;
 
-void Unk_0060d010(i32 size);
-
 // from saga legoapi/world/levelobjects.cpp
+void Unk_0060d010(...);
+
 // FUNCTION: LEGOBATMAN 0x0060e8e0
 // LEVELOBJECTMAX is a file static (Mac: local bss); as an extern its store
 // was scheduled the same wherever it stood.

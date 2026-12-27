@@ -515,7 +515,7 @@ public:
 };
 
 // FUNCTION: LEGOBATMAN 0x00694a40
-HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a)
+inline HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a)
     : ShaderBuilderGen(a, 0) {}
 
 // SYNTHETIC: LEGOBATMAN 0x00694a60 HLSLShaderBuilder::~HLSLShaderBuilder
@@ -859,14 +859,14 @@ bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
 }
 
 // FUNCTION: LEGOBATMAN 0x006950d0
-Unk00695120Table::Unk00695120Table() {
+inline Unk00695120Table::Unk00695120Table() {
   unk_163788 = 0;
   unk_163784 = -1;
   elems[0].AddRef();
 }
 
 // FUNCTION: LEGOBATMAN 0x00695120
-Unk00695120Table::~Unk00695120Table() {}
+inline Unk00695120Table::~Unk00695120Table() {}
 
 // FUNCTION: LEGOBATMAN 0x00695140
 extern "C" bool __stdcall CreateShader(i32 a, i32 b, i32 c, i32 d) {
@@ -887,3 +887,12 @@ Unk00695120Table *Unk00695120Table::Destroy(u32 flags) {
 
 // FUNCTION: LEGOBATMAN 0x006951a0
 void Unk_006951a0(void) {}
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+void Unk_InlineUser_00694a40(VirtualStackAllocator &a) {
+  new HLSLShaderBuilder(a);
+  new Unk00695120Table;
+}
+#pragma inline_depth()

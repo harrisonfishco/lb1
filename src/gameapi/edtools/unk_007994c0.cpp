@@ -244,7 +244,7 @@ public:
 class EditorSettings { // size 0xc
 public:
   EditorSettings();
-  virtual ~EditorSettings();
+  virtual ~EditorSettings() {}
   void AddMenuItems(struct eduimenu_s *menu);
   void Serialise(EdStream &stream);
   f32 cursor_radius; // 0x4
@@ -566,8 +566,8 @@ void EdRegistry::NotifyDefunctObject(void *object, EdClass *object_class,
 }
 
 // FUNCTION: LEGOBATMAN 0x00799d60
-void EdRegistry::NotifyReviveObject(void *object, EdClass *object_class,
-                                    i32 flags) {
+inline void EdRegistry::NotifyReviveObject(void *object, EdClass *object_class,
+                                           i32 flags) {
   for (i32 i = 0; i < notifier_count; i++) {
     notifiers[i]->NotifyReviveObject(object, object_class, flags);
   }
@@ -661,7 +661,7 @@ i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute,
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00799de0
-EditorSettings::EditorSettings() {
+inline EditorSettings::EditorSettings() {
   cursor_radius = 1.0f;
   snap_terrain = 1;
 }
@@ -3512,3 +3512,13 @@ void EdRefSerialise::Serialise(EdStream &stream, i32 *class_mapping) {
   stream.SerialiseBuffer(&size, 4, 1);
   stream.SerialiseBuffer(&attributes, 4, 1);
 }
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+void Unk_InlineUser_00799d60(EdRegistry *r, EdClass *c, MemoryBuffer *b) {
+  r->NotifyReviveObject(c, c, 0);
+  new EditorSettings;
+  new EdFileInputStream(b, b);
+}
+#pragma inline_depth()

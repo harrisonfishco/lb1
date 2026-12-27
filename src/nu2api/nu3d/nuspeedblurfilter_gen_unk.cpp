@@ -49,7 +49,7 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
 };
 
 // FUNCTION: LEGOBATMAN 0x00701bf0
-NuSpeedBlurFilterGen::NuSpeedBlurFilterGen() {}
+inline NuSpeedBlurFilterGen::NuSpeedBlurFilterGen() {}
 
 // SYNTHETIC: LEGOBATMAN 0x00701c00 NuSpeedBlurFilterGen::`scalar deleting destructor'
 
@@ -127,3 +127,9 @@ void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
   motionFactorPull = pull;
   motionFactorPanClamp = clamp;
 }
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+NuPostFilterGen *Unk_InlineUser_00701bf0() { return new NuSpeedBlurFilterGen; }
+#pragma inline_depth()

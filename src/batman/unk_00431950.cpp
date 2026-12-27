@@ -2017,7 +2017,7 @@ struct PointInfo00434630 {
 PointInfo00434630 g_unk009c5a1c;
 // GLOBAL: LEGOBATMAN 0x00ad0bd8
 Collection00434630 g_unk00ad0bd8;
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x009ccca0

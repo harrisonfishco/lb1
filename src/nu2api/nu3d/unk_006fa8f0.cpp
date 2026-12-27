@@ -2,6 +2,7 @@
 // after NuPostFilter::copy/blur7x7): NuDeferredFilter (RTTI vtable 0x89835c),
 // the PC NuDeferredFilterGen.
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
 #include "../numath/nuvec4_state.h"
@@ -35,9 +36,6 @@ extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 
 // GLOBAL: LEGOBATMAN 0x029f3e48
 extern nushaderprogram_s *g_unk029f3e48; // blur program
-
-// GLOBAL: LEGOBATMAN 0x0094c0bb
-extern u8 g_unk0094c0bb;
 
 // RTTI vtable 0x8982bc.
 struct NuMainFilterGen {
@@ -108,7 +106,7 @@ Unk6fa8b0Gen *Unk6fa8b0Gen::ScalarDelete(u32 flags) {
 
 // FUNCTION: LEGOBATMAN 0x006fa8d0
 void NuMainFilter::render() {
-  if (g_unk0094c0bb)
+  if (g_PCSettings.use_hires)
     NuMainFilterGen::render();
   else if (bloom_enabled)
     RenderBloom();
@@ -225,38 +223,6 @@ f32 g_unk029de408[4];
 extern i32 g_dwa_limit;
 // GLOBAL: LEGOBATMAN 0x009a1974
 extern i32 g_dwa_count;
-// GLOBAL: LEGOBATMAN 0x0094c096
-extern u8 g_unk0094c096;
-// GLOBAL: LEGOBATMAN 0x0094c097
-extern u8 g_unk0094c097;
-// GLOBAL: LEGOBATMAN 0x0094c099
-extern u8 g_unk0094c099;
-// GLOBAL: LEGOBATMAN 0x0094c09a
-extern u8 g_unk0094c09a;
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_shadowsEnabled;
-// GLOBAL: LEGOBATMAN 0x0094c0a8
-extern i32 g_unk0094c0a8;
-// GLOBAL: LEGOBATMAN 0x0094c0ac
-extern i32 g_unk0094c0ac;
-// GLOBAL: LEGOBATMAN 0x0094c0b1
-extern u8 g_unk0094c0b1;
-// GLOBAL: LEGOBATMAN 0x0094c0b2
-extern u8 g_unk0094c0b2;
-// GLOBAL: LEGOBATMAN 0x0094c0b3
-extern u8 g_unk0094c0b3;
-// GLOBAL: LEGOBATMAN 0x0094c0b4
-extern u8 g_unk0094c0b4;
-// GLOBAL: LEGOBATMAN 0x0094c0b5
-extern u8 g_unk0094c0b5;
-// GLOBAL: LEGOBATMAN 0x0094c0b6
-extern u8 g_unk0094c0b6;
-// GLOBAL: LEGOBATMAN 0x0094c0b7
-extern u8 g_unk0094c0b7;
-// GLOBAL: LEGOBATMAN 0x0094c0b8
-extern u8 g_unk0094c0b8;
-// GLOBAL: LEGOBATMAN 0x0094c0b9
-extern u8 g_unk0094c0b9;
 // GLOBAL: LEGOBATMAN 0x029dcc12
 extern u8 g_unk029dcc12;
 // GLOBAL: LEGOBATMAN 0x029dcc24
@@ -361,7 +327,7 @@ void Unk_HookUser_006e40d0_006fa8f0(void *p) { Unk_006e40d0(p); }
 // its register convention.
 static void FUN_006f9820(Unk00737dc0Scene *obj, char skip_post) {
   f32 v = g_unk009a2344;
-  i32 mode = g_unk0094c0a8;
+  i32 mode = g_PCSettings.f468;
   if (mode == 2) {
     return;
   }
@@ -406,8 +372,8 @@ i32 NuRndrSwapScreen(i32 mode) {
   i32 first = -1;
   i32 last = -1;
   i32 last3c = -1;
-  bool capture =
-      NuPostEffectIsInitialised(0x100) && g_unk0094c0b6 && g_unk0094c0b5;
+  bool capture = NuPostEffectIsInitialised(0x100) &&
+                 g_PCSettings.edge_aaenabled && g_PCSettings.f475;
   f32 time = nuapi.frametime;
   g_unk029de408[0] += time;
   g_dwa_limit = 0xef00;
@@ -424,20 +390,26 @@ i32 NuRndrSwapScreen(i32 mode) {
   i32 i;
   for (i = 0; i < g_unk029df988; i++) {
     Unk00737dc0Scene *s = (Unk00737dc0Scene *)&g_unk029e3dc0[i];
-    if (!(NuPostEffectIsInitialised(4) && g_unk0094c097 && g_unk0094c096))
+    if (!(NuPostEffectIsInitialised(4) && g_PCSettings.bloom_enabled &&
+          g_PCSettings.f456))
       s->filter58[0] = 0;
-    if (!(NuPostEffectIsInitialised(8) && g_unk0094c09a && g_unk0094c099))
+    if (!(NuPostEffectIsInitialised(8) && g_PCSettings.dof_enabled &&
+          g_PCSettings.f459))
       s->filterac[0] = 0;
     if (!(NuPostEffectIsInitialised(0x20) &&
-          (g_shadowsEnabled || g_unk0094c0ac == 2)))
+          (g_PCSettings.shadows_enabled ||
+           g_PCSettings.desired_dynamic_light_quality == 2)))
       s->filter3c[0] = 0;
-    if (!(NuPostEffectIsInitialised(0x80) && g_unk0094c0b2 && g_unk0094c0b1))
+    if (!(NuPostEffectIsInitialised(0x80) && g_PCSettings.speed_blur_enabled &&
+          g_PCSettings.f471))
       s->filter18c[0] = 0;
-    if (!(NuPostEffectIsInitialised(0x200) && g_unk0094c0b4 && g_unk0094c0b3))
+    if (!(NuPostEffectIsInitialised(0x200) &&
+          g_PCSettings.process_colour_enabled && g_PCSettings.f473))
       s->filter238 = 0;
-    if (!(NuPostEffectIsInitialised(0x400) && g_unk0094c0b8 && g_unk0094c0b7))
+    if (!(NuPostEffectIsInitialised(0x400) && g_PCSettings.ssaoenabled &&
+          g_PCSettings.f477))
       s->filter254 = 0;
-    if (!(NuPostEffectIsInitialised(0x40) && g_unk0094c0b9))
+    if (!(NuPostEffectIsInitialised(0x40) && g_PCSettings.f479))
       s->filter178 = 0;
     if (s->filter58[0] || s->filterac[0] || s->filter3c[0] || s->filter18c[0] ||
         s->filter238 || s->filter254 || s->filter178) {
@@ -586,7 +558,7 @@ i32 NuRndrSwapScreen(i32 mode) {
       if (g_unk029dcc24 == 1) {
         u32 colour = Argb006fa950(s->colour[3], s->colour[0], s->colour[1],
                                   s->colour[2]);
-        if (!g_unk0094c0bb)
+        if (!g_PCSettings.use_hires)
           colour = (colour & 0xffffff) | 0x7f000000;
         (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052df40(colour);
       } else {
@@ -598,11 +570,11 @@ i32 NuRndrSwapScreen(i32 mode) {
     }
     if (s->bucket != -1) {
       DrawBucketFlush_007330f0(s->bucket, 0);
-      if (g_unk029dcc24 == 1 && g_unk0094c0bb &&
-          (last3c != -1 || (g_unk0094c097 && g_unk0094c096)))
+      if (g_unk029dcc24 == 1 && g_PCSettings.use_hires &&
+          (last3c != -1 || (g_PCSettings.bloom_enabled && g_PCSettings.f456)))
         FUN_006f5590();
     }
-    if (g_unk0094c0a8 < 2 && i == 0)
+    if (g_PCSettings.f468 < 2 && i == 0)
       FUN_006f9820(s, last == 0 && done == 0);
     if (s->clear_depth) {
       u32 flags = 0;

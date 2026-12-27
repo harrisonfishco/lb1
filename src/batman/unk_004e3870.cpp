@@ -19,7 +19,7 @@ void Unk_InlineUser_004e3870(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 // The structs below name only the fields this file uses.
 struct GIZMOSYS_s;
 struct MISSIONDATA;
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
 #include "../gameapi/anim_unk.h"

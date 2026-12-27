@@ -356,14 +356,15 @@ void GizActions_PlaySpecial(GIZFLOW_s *flow, FLOWBOX_s *unused, char **params,
 }
 
 extern i32 force_gizmotype_id;
+struct GIZFORCE_s;
 struct GIZFORCEV {
   u8 pad0[0x28];
   GAMEANIMSET_s *anim_set;
   u8 pad2c[0xa0 - 0x2c];
   u32 runtime_flags;
 };
-void GizForce_PlayForwards(GIZFORCEV *force);
-void GizForce_PlayBackwards(GIZFORCEV *force);
+__declspec(noinline) void GizForce_PlayForwards(GIZFORCE_s *force);
+__declspec(noinline) void GizForce_PlayBackwards(GIZFORCE_s *force);
 
 // FUNCTION: LEGOBATMAN 0x00483c90
 void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX_s *unused, char **params,
@@ -395,12 +396,12 @@ void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX_s *unused, char **params,
             force->runtime_flags |= 0x8000;
             GameAnimSet_JumpToEnd(force->anim_set);
           } else {
-            GizForce_PlayForwards(force);
+            GizForce_PlayForwards((GIZFORCE_s *)force);
           }
         } else if (snap != 0) {
           GameAnimSet_JumpToStart(force->anim_set);
         } else {
-          GizForce_PlayBackwards(force);
+          GizForce_PlayBackwards((GIZFORCE_s *)force);
         }
       }
     }

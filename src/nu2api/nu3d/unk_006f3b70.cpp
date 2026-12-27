@@ -3,7 +3,9 @@
 // so one TU), NuMainFilter's texture resources (RTTI vtable 0x8979e4, slots 3
 // and 4), NuMotionAccumFilter (RTTI vtable 0x8982e4).
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nucore/common.h"
+#include "../nucore/nuapi_unk.h"
 #include "../nucore/nustring.h"
 #include "../nucore/nuthread.h"
 #include "../numath/nufloat.h"
@@ -51,7 +53,6 @@ static inline nueffecttex_s *NuEffectTexAlloc() {
 
 #include "../numath/nuvec4.h"
 
-#include "../numath/nuinline_unk.h"
 #include "nugscn_unk.h"
 #include "pc/devicestatecache_unk.h"
 
@@ -1755,6 +1756,7 @@ i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
   }
 }
 
+#include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 i32 FUN_0073c990(f32 v);
 // GLOBAL: LEGOBATMAN 0x029d1278
@@ -2696,8 +2698,6 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
 
 // GLOBAL: LEGOBATMAN 0x029dcc08
 nueffecttex_s *g_unk029dcc08; // the back buffer's effect texture
-// GLOBAL: LEGOBATMAN 0x0094c0bb
-extern u8 g_unk0094c0bb;
 
 // A render-target attachment (unknown class) embedded in the PC filters.
 struct PC_EFFECT_SURFACE {
@@ -2923,14 +2923,14 @@ Unk006f3b60Base::~Unk006f3b60Base() {}
 
 // FUNCTION: LEGOBATMAN 0x006f3b70
 void NuMainFilter::initTextureResources(i32 width, i32 height) {
-  if (g_unk0094c0bb)
+  if (g_PCSettings.use_hires)
     NuMainFilterGen::initTextureResources(width, height);
   attachment.Set((PC_EFFECT_TEXTURE *)g_unk029dcc08, 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3bb0
 void NuMainFilter::destroyTextureResources() {
-  if (g_unk0094c0bb)
+  if (g_PCSettings.use_hires)
     NuMainFilterGen::destroyTextureResources();
   attachment.Reset();
 }
@@ -3589,8 +3589,6 @@ struct Unk006f4a80Tex {
 };
 extern PC_EFFECT_SURFACE g_unk029dddd0;
 extern PC_EFFECT_SURFACE g_unk029ddd94;
-// GLOBAL: LEGOBATMAN 0x00adf68c
-extern i32 g_unkadf68c;
 
 struct GRAPHICS_RENDER_TEXTURE;
 // GLOBAL: LEGOBATMAN 0x029dcc28
@@ -3614,7 +3612,7 @@ static __forceinline void SetTargets6f4a80(Unk006f4a80Tex *color,
                                            Unk006f4a80Tex *depth, u32 level) {
   CD3DCore *core = (CD3DCore *)&g_d3dCoreGrab;
   if (color) {
-    color->f30 = g_unkadf68c;
+    color->f30 = nuapi.frame_count;
     g_unk029dddd0.Set((PC_EFFECT_TEXTURE *)color, level, 0);
     core->FUN_0052d130((RtView *)&g_unk029dddd0, 0);
   } else {
@@ -3773,7 +3771,8 @@ void FUN_006f4d60(PartList_s *list_in, void *global_in) {
       cursor = (*(Unk006f16d0Cursor **)&NuDisplayListStreamCursor);
       global->camera_packet_cache = cursor->p;
       *(i32 *)cursor->p =
-          ((i16)global->camera_id + 5) * (global->global_id + 13) + g_unkadf68c;
+          ((i16)global->camera_id + 5) * (global->global_id + 13) +
+          nuapi.frame_count;
       cursor->p += 4;
       *(DLMtx *)cursor->p = *(DLMtx *)&global->camera_matrix;
       cursor->p += 0x40;
@@ -3969,7 +3968,8 @@ void Unk_006f50d0(Unk006f50d0Item *item) {
       PCDeviceSetStreamSource(2, 0, 0, 0);
       PCDeviceSetIndices(item->indices);
     }
-    if (!g_unk0094c0bb && ((mtl->f44 & 3) == 1 || (mtl->f44 & 3) == 3) &&
+    if (!g_PCSettings.use_hires &&
+        ((mtl->f44 & 3) == 1 || (mtl->f44 & 3) == 3) &&
         (((mtl->attribs >> 14) & 3) == 0 || ((mtl->attribs >> 14) & 3) == 1) &&
         (mtl->attribs & 0x700000) != 0x100000) {
       PCDeviceDrawIndexedPrimitive(5, base, 0, item->count, item->start_index,
@@ -4132,14 +4132,6 @@ extern Unk6f5590Shaders *g_unk029dcd80;
 void *g_unk029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_shadowsEnabled;
-// GLOBAL: LEGOBATMAN 0x0094c097
-extern u8 g_unk0094c097;
-// GLOBAL: LEGOBATMAN 0x0094c096
-extern u8 g_unk0094c096;
-// GLOBAL: LEGOBATMAN 0x0094c0a8
-extern i32 g_unk0094c0a8;
 struct PCEffectTexView;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 PCEffectTexView *g_unk029dcc0c;
@@ -4212,7 +4204,7 @@ void FUN_006f5590(void) {
       if (m > 2) {
         if (m == 4) {
           if ((*(u32 **)&g_unk029dcc28) != 0) {
-            (*(u32 **)&g_unk029dcc28)[0x34 / 4] = g_unkadf68c;
+            (*(u32 **)&g_unk029dcc28)[0x34 / 4] = nuapi.frame_count;
           }
         }
       } else {
@@ -4234,17 +4226,17 @@ void FUN_006f5590(void) {
     white[2] = 1.0f;
     white[3] = 1.0f;
     PCDeviceSetPixelShaderConstantsF(0x85, white, 1);
-    if (g_shadowsEnabled) {
+    if (g_PCSettings.shadows_enabled) {
       PCDeviceSetRenderState(0xa8, 1);
       PCDeviceSetRenderState(0x3a, 0x80);
       ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b200();
-      if (g_shadowsEnabled) {
+      if (g_PCSettings.shadows_enabled) {
         PCDeviceSetRenderState(0xa8, 2);
         PCDeviceSetRenderState(0x3a, 0x40);
         ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b200();
       }
     }
-    if (g_unk0094c097 && g_unk0094c096) {
+    if (g_PCSettings.bloom_enabled && g_PCSettings.f456) {
       PCDeviceSetRenderState(0x1b, 1);
       PCDeviceSetRenderState(0x13, 2);
       PCDeviceSetRenderState(0x14, 2);
@@ -4272,7 +4264,7 @@ void FUN_006f5590(void) {
       ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b200();
       PCDeviceSetRenderState(0x1b, 0);
     }
-    if (g_unk0094c0a8 == 2) {
+    if (g_PCSettings.f468 == 2) {
       PCDeviceSetRenderState(0x1b, 1);
       PCDeviceSetRenderState(0xce, 1);
       PCDeviceSetRenderState(0xcf, 2);
@@ -5125,13 +5117,14 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
       sh = (void *)g_unk029dcd58;
     }
     FUN_006e7020((void **)sh);
-    if (g_unk0094c0bb == 0 || PCDeviceHardwareVertexProcessingPC != 4) {
+    if (g_PCSettings.use_hires == 0 ||
+        PCDeviceHardwareVertexProcessingPC != 4) {
       Unk6f5e60Mtx();
     }
     PCDeviceSetPixelShaderConstantsF(0, ShaderUniformRecords[67].values, 1);
     if (o->f99 == 0x97) {
       if (g_unk029dcc08) {
-        ((u32 *)g_unk029dcc08)[0x30 / 4] = g_unkadf68c;
+        ((u32 *)g_unk029dcc08)[0x30 / 4] = nuapi.frame_count;
       }
       FUN_006ea4b0((struct Unk006ea520Obj *)g_unk029dcc08);
       if (g_unk029dcc08) {
@@ -5785,7 +5778,7 @@ void FUN_006f6d20(void) {
         if (m > 2) {
           if (m == 4) {
             if ((*(u32 **)&g_unk029dcc28) != 0) {
-              (*(u32 **)&g_unk029dcc28)[0x34 / 4] = g_unkadf68c;
+              (*(u32 **)&g_unk029dcc28)[0x34 / 4] = nuapi.frame_count;
             }
           }
         } else {
@@ -6119,7 +6112,7 @@ void NuPostFilter::blurSM1(nueffecttex_s *src, i32 src_level,
 
 // FUNCTION: LEGOBATMAN 0x006f7a40
 NuMainFilter::NuMainFilter() {
-  if (!g_unk0094c0bb)
+  if (!g_PCSettings.use_hires)
     program_scale = 0.25f;
 }
 
@@ -6310,8 +6303,6 @@ extern i32 g_unk00897bf0;
 extern i32 g_unk00897bf4;
 // GLOBAL: LEGOBATMAN 0x00897c00
 extern i32 g_unk00897c00;
-// GLOBAL: LEGOBATMAN 0x0094c09c
-extern i32 g_shadowMethod;
 
 struct EffectTexFlagsView {
   u32 pad[8];
@@ -6334,7 +6325,7 @@ struct NuDeferredFilter : NuDeferredFilterGen {
 
 // FUNCTION: LEGOBATMAN 0x006f7fc0
 void NuDeferredFilter::initTextureResources(i32 width, i32 height) {
-  if (g_shadowMethod != 2)
+  if (g_PCSettings.f45c != 2)
     return;
   if (g_d3dCoreGrab.f750) {
     for (i32 i = 0; i < g_unk00897c00; i++) {
@@ -6567,7 +6558,7 @@ static __forceinline void Unk6f8280Target(Unk6f5590Tex *tex) {
   Unk006f4a80Tex *color = (Unk006f4a80Tex *)tex;
   void *zero = 0;
   if (color) {
-    color->f30 = g_unkadf68c;
+    color->f30 = nuapi.frame_count;
     g_unk029dddd0.Set((PC_EFFECT_TEXTURE *)color, 0, (char)(u32)zero);
     core->FUN_0052d130((RtView *)&g_unk029dddd0, (i32)zero);
   } else {
@@ -7588,8 +7579,6 @@ void FUN_006f9060(Unk6f9060Obj *obj) {
 f32 g_unk009a2344 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0085caec
 extern f32 g_unk0085caec;
-// GLOBAL: LEGOBATMAN 0x0094c06c
-extern i32 g_unk0094c06c;
 // GLOBAL: LEGOBATMAN 0x009a22d8
 char g_unk009a22d8 = 1;
 
@@ -7635,7 +7624,7 @@ static __forceinline void BindBackBuffer6f9820(void) {
 // FUNCTION: LEGOBATMAN 0x006f9820
 static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
   f32 v = g_unk009a2344;
-  i32 mode = g_unk0094c0a8;
+  i32 mode = g_PCSettings.f468;
   if (mode == 2) {
     return;
   }
@@ -7654,7 +7643,7 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
   }
   CD3DCore *core = (CD3DCore *)&g_d3dCoreGrab;
   if (mode == 1 && obj->count > 0) {
-    if (g_unk0094c06c) {
+    if (g_PCSettings.fsaa) {
       ((CD3DCoreStretch2 *)(CD3DCore *)&g_d3dCoreGrab)
           ->FUN_0052d240(*(GRAPHICS_RENDER_TEXTURE **)&g_unk029dcc0c);
     }
@@ -7673,7 +7662,7 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
       if (m > 2) {
         if (m == 4) {
           if ((*(u32 **)&g_unk029dcc28) != 0) {
-            (*(u32 **)&g_unk029dcc28)[0x34 / 4] = g_unkadf68c;
+            (*(u32 **)&g_unk029dcc28)[0x34 / 4] = nuapi.frame_count;
           }
         }
       } else {
@@ -7686,7 +7675,7 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
     FUN_00707150((struct Unk7150Ctl *)obj->items[i], i);
   }
   ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
-  if (g_unk0094c0a8 == 1 && obj->count > 0) {
+  if (g_PCSettings.f468 == 1 && obj->count > 0) {
     PCDeviceSetRenderState(0x16, 1);
     PCDeviceSetRenderState(0xf, 0);
     PCDeviceSetRenderState(0x1b, 0);
@@ -7705,7 +7694,7 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
     PCDeviceSetRenderState(7, 0);
     PCDeviceSetRenderState(0x34, 0);
     PCDeviceSetRenderState(0x34, 0);
-    if (!skip_post && !g_unk0094c06c) {
+    if (!skip_post && !g_PCSettings.fsaa) {
       FUN_006f49e0(1);
       PCDeviceSetRenderState(0x1b, 1);
       PCDeviceSetRenderState(0x13, 9);
@@ -7719,7 +7708,7 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
       BindBackBuffer6f9820();
       PCDeviceSetRenderState(0x1b, 0);
       FUN_006e7020((void **)g_unk029dcd84);
-      if (g_unk0094c06c) {
+      if (g_PCSettings.fsaa) {
         PCGraphicsBindStageTexture(
             0, (StageTexView *)(*(Unk006f4a80Tex **)&g_unk029dcc0c));
       } else {

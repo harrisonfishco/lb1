@@ -2,6 +2,7 @@
 // Texture-animation script compiler: tokens from a NuParse stream become
 // 16-bit opcodes in a program block.
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
 #include "../nucore/nufile.h"
@@ -1890,7 +1891,7 @@ extern f32 NuTrigTable[32768];
 
 float NuRandFloatSeeded(unsigned int *seed);
 extern "C" int qrand(void); // 0x0068b5b0, nu2api's own
-f32 FUN_006fd120(i32 angle);
+f32 NuSinApprox(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x009a6e98
 f32 global_windspeed = 1.0f;
@@ -1945,28 +1946,28 @@ static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
   f32 speed = (f32)(((f64)wind_speed / 65535.0) * global_windspeed);
   f32 random_phase = Unk00713f50Phase(wind_speed);
   f32 phase = (f32)(nuapi.unk4c * 30.0) * speed + random_phase;
-  f32 sin_half = (f32)((f32)(FUN_006fd120((i32)(((f32)(phase * (f64)2.1f)) *
-                                                10430.3779296875)) *
+  f32 sin_half = (f32)((f32)(NuSinApprox((i32)(((f32)(phase * (f64)2.1f)) *
+                                               10430.3779296875)) *
                              0.5) *
                        kWindShearScale);
-  f64 sin_sum = sin_half + FUN_006fd120((i32)(phase * 10430.3779296875));
+  f64 sin_sum = sin_half + NuSinApprox((i32)(phase * 10430.3779296875));
   *shear_x =
-      (f32)((sin_sum + (f32)(FUN_006fd120((i32)(((f32)(phase * (f64)4.2f)) *
-                                                10430.3779296875)) *
+      (f32)((sin_sum + (f32)(NuSinApprox((i32)(((f32)(phase * (f64)4.2f)) *
+                                               10430.3779296875)) *
                              0.25)) *
             amplitude);
   f32 cos_half =
-      (f32)((f32)(FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) *
-                                              -10430.3779296875)) *
+      (f32)((f32)(NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) *
+                                             -10430.3779296875)) *
                   0.5) *
             kWindShearScale);
-  f64 cos_sum = FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)1.1f)) *
-                                            -10430.3779296875)) +
+  f64 cos_sum = NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)1.1f)) *
+                                           -10430.3779296875)) +
                 cos_half;
   *shear_z =
       (f32)((cos_sum +
-             (f32)(FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)4.4f)) *
-                                               -10430.3779296875)) *
+             (f32)(NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)4.4f)) *
+                                              -10430.3779296875)) *
                    0.25)) *
             amplitude);
 }
@@ -2355,14 +2356,10 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode,
   motionBlurAccumActiveThisFrame = 1;
 }
 
-extern int g_shadowMethod;
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern u8 g_shadowsEnabled;
-extern int g_unk0094c0a8;
-
 // FUNCTION: LEGOBATMAN 0x00714cd0
 void UpdateShadowFlag(void) {
-  if ((g_shadowMethod == 2 && g_shadowsEnabled) || g_unk0094c0a8 == 2) {
+  if ((g_PCSettings.f45c == 2 && g_PCSettings.shadows_enabled) ||
+      g_PCSettings.f468 == 2) {
     currentScene.unknown_3c = 1;
   } else {
     currentScene.unknown_3c = 0;

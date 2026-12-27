@@ -1,6 +1,7 @@
 // gameapi/, file unknown (between rtleditor.cpp and listman_gen.cpp by link
 // order).
 
+#include "../batman/pcsettings_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -45,7 +46,7 @@ bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item) { return p->field_b68 == 0; }
 
 typedef struct MISSIONDATA_s MISSIONDATA;
 
-typedef struct MISSIONSYS {
+typedef struct MISSIONSYS_s {
   int unk0;                      // 0x00
   MISSIONDATA *mission;          // 0x04
   unsigned char timer[0x1d - 8]; // 0x08 TIMER_s
@@ -1202,7 +1203,6 @@ void FUN_0062d160(void) {
 
 // GLOBAL: LEGOBATMAN 0x00964e54
 extern i32 g_unk00964e54;
-extern i32 g_shadowMethod;
 extern i32 g_unk009604ec, g_unk009604f0, g_unk009604f4;
 
 struct Unk42e480;
@@ -1211,7 +1211,7 @@ void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 
 // FUNCTION: LEGOBATMAN 0x0062d440
 void FUN_0062d440(void) {
-  if (g_unk00964e54 == 0 || g_shadowMethod == 2)
+  if (g_unk00964e54 == 0 || g_PCSettings.f45c == 2)
     return;
   Unk0062d160Obj *object = (Unk0062d160Obj *)Obj;
   nuvec_s position;

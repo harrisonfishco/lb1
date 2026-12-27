@@ -188,8 +188,7 @@ struct Unk699740Uniform {
   i32 register_index; // 0x14
 };
 struct ShaderUniformRecord;
-struct shader_uniform_record_s;
-shader_uniform_record_s *NuShaderUniformGetByString(const char *name);
+ShaderUniformRecord *NuShaderUniformGetByString(const char *name);
 char *ShaderCloneArenaString(const char *source, VirtualStackAllocator *arena);
 struct ShaderSourceNode { // size 0x24
   char pad0[0x24];

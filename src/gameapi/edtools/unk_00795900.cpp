@@ -1538,7 +1538,7 @@ void LevelEditor::ProcessEvenWhenPaused(ThingProcessData *data) {}
 void LevelEditor::Display(ThingRenderData *data) {}
 
 // FUNCTION: LEGOBATMAN 0x00798d40
-EdString::~EdString() {
+inline EdString::~EdString() {
   if (data != NULL)
     g_unk02a125cc->Release((ChainNodeB *)data, *(u8 *)data, 0);
 }
@@ -2416,3 +2416,9 @@ void Unk_DtorUsers() {
   delete new Unk007961e0;
 }
 #pragma auto_inline()
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+void Unk_InlineUser_00798d40(EdString *s) { s->EdString::~EdString(); }
+#pragma inline_depth()

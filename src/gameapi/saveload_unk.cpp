@@ -1735,10 +1735,6 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 i32 MenuVideoConfirmWait;
 // GLOBAL: LEGOBATMAN 0x00ad72bc
 f32 MenuVideoConfirmDuration;
-// GLOBAL: LEGOBATMAN 0x0094c0bb
-extern u8 g_unk0094c0bb;
-// GLOBAL: LEGOBATMAN 0x0094c0bc
-extern u8 g_unk0094c0bc;
 
 struct CD3DCore {
   i32 HaveVideoChangesPending();
@@ -1775,54 +1771,32 @@ Unk6befa0 g_unk00ad7294;
 extern i32 MENUSFX_MENUMOVE;
 // GLOBAL: LEGOBATMAN 0x0099e39c
 i32 MENUSFX_MENUNOENTRY = -1;
-// GLOBAL: LEGOBATMAN 0x0094c096
-extern u8 g_unk0094c096;
-// GLOBAL: LEGOBATMAN 0x0094c099
-extern u8 g_unk0094c099;
-// GLOBAL: LEGOBATMAN 0x0094c0b5
-extern u8 g_unk0094c0b5;
-// GLOBAL: LEGOBATMAN 0x0094c0b7
-extern u8 g_unk0094c0b7;
-// GLOBAL: LEGOBATMAN 0x0094c0bd
-u8 g_unk0094c0bd = 1;
 
 i32 MenuCanChangeMultisample(void);
 i32 MenuCanChangeShadows(void);
-// GLOBAL: LEGOBATMAN 0x0094c0c0
-extern i32 g_unk0094c0c0;
-// GLOBAL: LEGOBATMAN 0x0094c04c
-extern i32 g_unk0094c04c;
-// GLOBAL: LEGOBATMAN 0x0094c050
-extern i32 g_unk0094c050;
-// GLOBAL: LEGOBATMAN 0x0094c064
-extern u32 g_unk0094c064;
-// GLOBAL: LEGOBATMAN 0x0094c068
-extern u8 g_unk0094c068;
-// GLOBAL: LEGOBATMAN 0x0094c06c
-extern i32 g_unk0094c06c;
 // GLOBAL: LEGOBATMAN 0x0099e394
 extern i32 g_unk0099e394;
 
-// GLOBAL: LEGOBATMAN 0x009d0f40
-extern i32 g_menuShadowsLocked;
 // FUNCTION: LEGOBATMAN 0x006c4140
 void FUN_006c4140(bool confirmed) {
   if (confirmed) {
-    u8 a = g_unk0094c0bb;
-    u8 b = g_unk0094c0bc;
-    u8 c = g_unk0094c0bd;
-    i32 d = g_unk0094c0c0;
+    u8 a = g_PCSettings.use_hires;
+    u8 b = g_PCSettings.use_hires_pending;
+    u8 c = g_PCSettings.f47d;
+    i32 d = g_PCSettings.force_shader_model;
     g_PCSettings.FUN_00524140();
-    g_unk0094c0bb = a;
-    g_unk0094c0bc = b;
-    g_unk0094c0bd = c;
-    g_unk0094c0c0 = d;
+    g_PCSettings.use_hires = a;
+    g_PCSettings.use_hires_pending = b;
+    g_PCSettings.f47d = c;
+    g_PCSettings.force_shader_model = d;
     g_unk00ad7294.Fill();
     g_unk00ad7294.f18 = c;
     (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab)
-        .SetNextDisplayMode(g_unk0094c04c, g_unk0094c050, g_unk0094c064);
-    g_d3dCoreGrab.next_vsync = g_unk0094c068;
-    g_menuShadowsLocked = g_unk0094c06c;
+        .SetNextDisplayMode(g_PCSettings.screen_width,
+                            g_PCSettings.screen_height,
+                            g_PCSettings.screen_refresh_rate);
+    g_d3dCoreGrab.next_vsync = g_PCSettings.vertical_sync;
+    g_d3dCoreGrab.next_multisample = g_PCSettings.fsaa;
   }
   if ((char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
     MenuSFX = g_unk0099e394;
@@ -1833,7 +1807,7 @@ void FUN_006c4140(bool confirmed) {
   } else if (g_unk00ad7294.Differs()) {
     MenuSFX = g_unk0099e394;
     g_unk00ad7294.Apply();
-    if (g_unk0094c0bc != g_unk0094c0bb) {
+    if (g_PCSettings.use_hires_pending != g_PCSettings.use_hires) {
       NewMenuBatte(0x404, 0, -1);
     } else {
       BackupMenu();
@@ -1908,7 +1882,7 @@ void Unk_006c42c0(MENU *menu) {
   case 5:
     if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
         menu->confirm_pressed != 0) {
-      if (g_unk0094c0bd == 0) {
+      if (g_PCSettings.f47d == 0) {
         MenuSFX = MENUSFX_MENUNOENTRY;
       } else {
         MenuSFX = MENUSFX_MENUMOVE;
@@ -1938,19 +1912,19 @@ void Unk_006c44b0(MENU *menu) {
   switch (menu->selected_row) {
   case 0:
     if (menu->right_pressed != 0 || menu->left_pressed != 0) {
-      if (g_unk0094c0bb != 0) {
-        if (g_unk0094c0b5 == 0) {
+      if (g_PCSettings.use_hires != 0) {
+        if (g_PCSettings.f475 == 0) {
           MenuSFX = MENUSFX_MENUNOENTRY;
         } else {
           MenuSFX = MENUSFX_MENUMOVE;
           g_unk00ad7294.f20 = g_unk00ad7294.f20 == 0;
-          g_menuShadowsLocked = 0;
+          g_d3dCoreGrab.next_multisample = 0;
         }
       } else if (!(u8)MenuCanChangeMultisample()) {
         MenuSFX = MENUSFX_MENUNOENTRY;
       } else {
         MenuSFX = MENUSFX_MENUMOVE;
-        i32 index = g_menuShadowsLocked;
+        i32 index = g_d3dCoreGrab.next_multisample;
         if (menu->left_pressed != 0) {
           --index;
         } else {
@@ -1967,7 +1941,7 @@ void Unk_006c44b0(MENU *menu) {
             index = 0;
           }
         }
-        g_menuShadowsLocked = index;
+        g_d3dCoreGrab.next_multisample = index;
       }
     }
     break;
@@ -1985,7 +1959,7 @@ void Unk_006c44b0(MENU *menu) {
   case 2:
     if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
         menu->confirm_pressed != 0) {
-      if (g_unk0094c096 == 0) {
+      if (g_PCSettings.f456 == 0) {
         MenuSFX = MENUSFX_MENUNOENTRY;
         return;
       }
@@ -1996,7 +1970,7 @@ void Unk_006c44b0(MENU *menu) {
   case 3:
     if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
         menu->confirm_pressed != 0) {
-      if (g_unk0094c099 == 0) {
+      if (g_PCSettings.f459 == 0) {
         MenuSFX = MENUSFX_MENUNOENTRY;
         return;
       }
@@ -2007,7 +1981,7 @@ void Unk_006c44b0(MENU *menu) {
   case 4:
     if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
         menu->confirm_pressed != 0) {
-      if (g_unk0094c0b7 == 0) {
+      if (g_PCSettings.f477 == 0) {
         MenuSFX = MENUSFX_MENUNOENTRY;
         return;
       }
@@ -2038,7 +2012,7 @@ void Unk_006c4710(MENU *menu) {
   if (menu->selected_row == 0 && menu->confirm_pressed != 0) {
     MenuSFX = MENUSFX_MENUBACK;
     BackupMenu();
-    if (g_unk0094c0bc != g_unk0094c0bb) {
+    if (g_PCSettings.use_hires_pending != g_PCSettings.use_hires) {
       NewMenuBatte(0x404, 0, -1);
     }
     return;
@@ -3697,7 +3671,8 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
     value = MenuSettingsString(16);
   }
   NuSPrintf(text, "%s: %s", MenuSettingsString(23), value);
-  _DrawMenuEntryEx(menu, text, (u8)((g_unk0094c0bd ? 255 : 64) * MenuAlpha));
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_PCSettings.f47d ? 255 : 64) * MenuAlpha));
   if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
       !g_unk00ad7294.Differs()) {
     NuSPrintf(text, "%s", MenuSettingsString(10));
@@ -3710,19 +3685,16 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
   _DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
 
-// GLOBAL: LEGOBATMAN 0x0094c09c
-extern i32 g_shadowMethod;
-
 static inline bool MenuShadowsChangeable(void) {
-  return g_menuShadowsLocked == 0 || g_shadowMethod == 1;
+  return g_d3dCoreGrab.next_multisample == 0 || g_PCSettings.f45c == 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006c8510
 extern "C" void MenuPCEffectsSettingsDraw(MENU *menu) {
   char text[256];
   const char *value;
-  if (g_unk0094c0bb) {
-    if (g_menuShadowsLocked == 6) {
+  if (g_PCSettings.use_hires) {
+    if (g_d3dCoreGrab.next_multisample == 6) {
       value = MenuSettingsString(31);
       NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
     } else if (g_unk00ad7294.f20) {
@@ -3734,7 +3706,7 @@ extern "C" void MenuPCEffectsSettingsDraw(MENU *menu) {
     }
     _DrawMenuEntryEx(menu, text, (u8)(MenuAlpha * 255.0));
   } else {
-    switch (g_menuShadowsLocked) {
+    switch (g_d3dCoreGrab.next_multisample) {
     case 1:
       NuSPrintf(text, "%s: 2X", MenuSettingsString(30));
       break;
@@ -3774,21 +3746,24 @@ extern "C" void MenuPCEffectsSettingsDraw(MENU *menu) {
     value = MenuSettingsString(16);
   }
   NuSPrintf(text, "%s: %s", MenuSettingsString(33), value);
-  _DrawMenuEntryEx(menu, text, (u8)((g_unk0094c096 ? 255 : 64) * MenuAlpha));
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_PCSettings.f456 ? 255 : 64) * MenuAlpha));
   if (g_unk00ad7294.f10) {
     value = MenuSettingsString(15);
   } else {
     value = MenuSettingsString(16);
   }
   NuSPrintf(text, "%s: %s", MenuSettingsString(34), value);
-  _DrawMenuEntryEx(menu, text, (u8)((g_unk0094c099 ? 255 : 64) * MenuAlpha));
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_PCSettings.f459 ? 255 : 64) * MenuAlpha));
   if (g_unk00ad7294.f24) {
     value = MenuSettingsString(15);
   } else {
     value = MenuSettingsString(16);
   }
   NuSPrintf(text, "%s: %s", MenuSettingsString(38), value);
-  _DrawMenuEntryEx(menu, text, (u8)((g_unk0094c0b7 ? 255 : 64) * MenuAlpha));
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_PCSettings.f477 ? 255 : 64) * MenuAlpha));
   if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
       !g_unk00ad7294.Differs()) {
     NuSPrintf(text, "%s", MenuSettingsString(10));

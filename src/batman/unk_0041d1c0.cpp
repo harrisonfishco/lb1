@@ -418,7 +418,7 @@ void ResetPlayerAI(GameObject_s *obj) {
 
 void ScaleGameObject(GameObject_s *object);
 
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 struct MISSIONDATA_s;
 struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
@@ -5790,9 +5790,10 @@ extern i32 g_unk00964e54;
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
-i32 FUN_00401c58(void *model, void *anim, void *matrix, void *secondary,
-                 void *tertiary, void *locators, void *object, u32 mask,
-                 i32 extra);
+i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
+                           numtx_s *secondary, numtx_s *reflection,
+                           numtx_s *auxiliary, char *object, u32 flags,
+                           void *character_data);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 
@@ -5912,11 +5913,12 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
   return 1;
 }
 
+// Called through a constant heavy wrapper that must not inline it.
 // FUNCTION: LEGOBATMAN 0x00429060
-i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
-                           numtx_s *secondary, numtx_s *reflection,
-                           numtx_s *auxiliary, char *object, u32 flags,
-                           void *character_data) {
+__declspec(noinline) i32 GameDrawCharacterModel(
+    char *model, void *animation, numtx_s *matrix, numtx_s *secondary,
+    numtx_s *reflection, numtx_s *auxiliary, char *object, u32 flags,
+    void *character_data) {
   numtx_s special_matrix;
   numtx_s scaled_matrix;
   numtx_s scaled_reflection;
@@ -6459,8 +6461,6 @@ struct Unk42a990World {
 
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
-void FUN_00401c58(void *a, i32 b, void *c, i32 d, void *e, i32 f, i32 g, i32 h,
-                  i32 i);
 
 // FUNCTION: LEGOBATMAN 0x0042a990
 static void FUN_0042a990(i32 locator, numtx_s *override_matrix,
@@ -6493,7 +6493,8 @@ static void FUN_0042a990(i32 locator, numtx_s *override_matrix,
   } else {
     reflection = 0;
   }
-  FUN_00401c58(model, a6, &matrix, 0, reflection, a4, 0, a7, 0);
+  GameDrawCharacterModel((char *)model, (void *)a6, (numtx_s *)&matrix, 0,
+                         (numtx_s *)reflection, (numtx_s *)a4, 0, a7, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x0042aaf0
@@ -6728,8 +6729,10 @@ void FUN_0042ad10(void *object) {
     }
     u32 layers = OF(u32, OF(char *, OF(char *, carried, 0x54), 0x24), 0x15c);
     layers = FUN_004269a0(layers, (Unk4269a0Obj *)carried);
-    if (FUN_00401c58(OF(void *, carried, 0x50), carried + 8, &matrix, 0,
-                     reflection, (carried + 0xb98), carried, layers, 0) != 0) {
+    if (GameDrawCharacterModel(OF(char *, carried, 0x50), carried + 8,
+                               (numtx_s *)&matrix, 0, (numtx_s *)reflection,
+                               (numtx_s *)(carried + 0xb98), carried, layers,
+                               0) != 0) {
       if (OF(char *, carried, 0x1574) != 0) {
         i32 locator =
             OF(i8, OF(char *, OF(char *, carried, 0x54), 0x24), 0x218);
@@ -6783,9 +6786,9 @@ void FUN_0042ad10(void *object) {
             NuCosApprox(OF(u16, obj, 0x246)) * OF(f32, obj, 0x1dc) * 1.75f +
             OF(f32, obj, 0x64);
       }
-      FUN_00401c58(OF(void *, rider, 0x50), rider + 8, &matrix, 0, 0, 0, 0,
-                   OF(u32, OF(char *, OF(char *, rider, 0x54), 0x24), 0x15c),
-                   0);
+      GameDrawCharacterModel(
+          OF(char *, rider, 0x50), rider + 8, (numtx_s *)&matrix, 0, 0, 0, 0,
+          OF(u32, OF(char *, OF(char *, rider, 0x54), 0x24), 0x15c), 0);
     }
   }
   if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x144) & 0x800) != 0) {
@@ -6988,8 +6991,8 @@ void FUN_0042ad10(void *object) {
         NuMtxRotateY(&matrix, OF(u16, obj, 0x246) + 0x8000);
         NuMtxTranslate(&matrix, &pos);
         ResetAnimPacket((ANIMPACKET_s *)&packet, 1);
-        FUN_00401c58(
-            model, &packet, &matrix, 0, 0, 0, 0,
+        GameDrawCharacterModel(
+            (char *)model, &packet, (numtx_s *)&matrix, 0, 0, 0, 0,
             OF(u32, (char *)(GCDATA *)GCDataList + OF(i16, model, 0) * 0x240,
                0x158),
             0);
@@ -7261,11 +7264,12 @@ extern "C" void DrawGameObjectsDraw(i32 pass) {
       continue;
     }
     model = OF(void *, object, 0x50);
-    drawn = FUN_00401c58(
-        model, object + 8, object + 0xb8,
-        (OF(u32, object, 0x1410) & 0x200000) != 0 ? object + 0xf8 : 0,
-        OF(u8, object, 0x15c4) != 0 ? object + 0x138 : 0, object + 0xb98,
-        object, OF(u32, object, 0x1584), 0);
+    drawn = GameDrawCharacterModel(
+        (char *)model, object + 8, (numtx_s *)(object + 0xb8),
+        (numtx_s *)((OF(u32, object, 0x1410) & 0x200000) != 0 ? object + 0xf8
+                                                              : 0),
+        (numtx_s *)(OF(u8, object, 0x15c4) != 0 ? object + 0x138 : 0),
+        (numtx_s *)(object + 0xb98), object, OF(u32, object, 0x1584), 0);
     OF(u8, object, 0x254) = drawn;
     ((Unk42cbd0Locators *)(object + 0x1310))->locators_updated =
         drawcharactermodel_locatorsupdated;

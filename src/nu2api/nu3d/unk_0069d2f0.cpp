@@ -270,7 +270,7 @@ extern "C" bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line,
 
 // from saga-pc nu2api/shader_parser.cpp
 // FUNCTION: LEGOBATMAN 0x0069d7a0
-void ShaderCompilerParser::AppendTextLine(
+inline void ShaderCompilerParser::AppendTextLine(
     const ShaderCompilerBufferAllocator &line) {
   text.AppendBytes(line.data, line.length);
 }
@@ -316,7 +316,7 @@ i32 ShaderConditionPrecedence(const char *token) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0069d530
-ShaderConditionNode *
+inline ShaderConditionNode *
 ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
   if (left != NULL) {
     if (right != NULL) {
@@ -460,3 +460,13 @@ void ShaderCompilerParser::AppendNodeHook(ShaderParserNode *node) {
     tail = &node->next;
   }
 }
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+void Unk_InlineUser_0069d7a0(ShaderCompilerParser *p, ShaderConditionNode *n,
+                             const ShaderCompilerBufferAllocator &l) {
+  p->AppendTextLine(l);
+  n->AppendOperand(n);
+}
+#pragma inline_depth()

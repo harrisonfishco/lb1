@@ -404,8 +404,9 @@ void FUN_004b22b0(void) {
         *(OPTIONSSAVE_s *)((char *)Game_ + 4);
   }
 }
-// GLOBAL: LEGOBATMAN 0x009d0efc
-extern i32 g_unk009d0efc;
+struct CD3DCoreGrab;
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern CD3DCoreGrab g_d3dCoreGrab;
 
 f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
 f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
@@ -430,11 +431,10 @@ i32 g_unk009cae50;
 extern i32 MenuSFX;
 // GLOBAL: LEGOBATMAN 0x00ad343c
 i32 g_unk00ad343c;
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
 
 static inline u32 Unk_004b2300_State() {
-  return pc_aspect_mode == 3 ? g_unk009d0efc : pc_aspect_mode;
+  return g_PCSettings.widescreen == 3 ? g_d3dCoreGrab.aspect_mode2
+                                      : g_PCSettings.widescreen;
 }
 
 // from saga-pc legogame/menu.cpp (MenuUpdateOptions)
@@ -1289,7 +1289,7 @@ extern const f32 g_unk_00851108;
 extern const f32 g_unk_00851120;
 i32 FUN_004e5ae0(struct ShopArg *a);
 void ReCalculateCompletionPoints(void);
-struct InteractiveDisplay;
+class InteractiveDisplay;
 struct InteractiveDisplayManager {
   static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
 };

@@ -1,6 +1,7 @@
 // nu2api/nu3d, file unknown: HLSLShaderBuilder (RTTI vtable 0x86f85c; Mac
 // HLSLShaderBuilder::*), buildHeader overloads.
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "../nucore/numem.h"
@@ -338,9 +339,6 @@ struct Unk_0069a310 : ShaderMtlFilterView {
     return 0;
   }
 };
-
-// GLOBAL: LEGOBATMAN 0x0094c0bb
-extern u8 g_unk0094c0bb;
 
 // FUNCTION: LEGOBATMAN 0x0069ae40
 bool ShaderMtlFilterView::LacksVariantAndLayerFlag12() const {
@@ -716,7 +714,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
       interp.addSymbol("LIGHTMAP_UVSET", uv_names[desc->lightmap_uv - 1], true);
     }
     bool smooth = false;
-    if (((Unk_0069a310 *)filter)->FUN_0069a310() && !g_unk0094c0bb) {
+    if (((Unk_0069a310 *)filter)->FUN_0069a310() && !g_PCSettings.use_hires) {
       smooth = true;
     }
     if (filter->HasSmoothLightmap() || smooth) {

@@ -1434,7 +1434,7 @@ LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 i32 CharIDFromName(char *name);
 struct MISSIONDATA_s *Mission_Active(struct MISSIONSYS_s *ms);
 
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00acb7e4

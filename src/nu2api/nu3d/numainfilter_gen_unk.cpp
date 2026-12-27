@@ -2,6 +2,9 @@
 // nupostfilter_generic.cpp). File name by analogy with the
 // nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
 
+// Other files call this TU's NuASin and NuSinApprox, so they are external here.
+#define NUASIN_LINKAGE
+#define NUSINAPPROX_LINKAGE
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/numtx.h"
@@ -561,12 +564,12 @@ static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x006fcf90
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x006fcfc0
-static i16 NuASin(f32 sin);
+i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x006fd100
 i16 Unk_006fd100(f32 value) { return 0x4000 - NuASin(value); }
 
 // FUNCTION: LEGOBATMAN 0x006fd120
-static f32 NuSinApprox(i32 angle);
+f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006fd1c0
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006fd400
@@ -791,7 +794,7 @@ i32 Unk_006fdc60_s::Unk_006fdc60(i32 i) { return ((Entry *)this)[i].value; }
 u8 Unk_006fdc70(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006fdc80
-NuPostFilterGen::NuPostFilterGen() : enabled(false) {}
+inline NuPostFilterGen::NuPostFilterGen() : enabled(false) {}
 
 // FUNCTION: LEGOBATMAN 0x006fdc90
 void NuPostFilterGen::releaseAllResources() {
@@ -1501,9 +1504,6 @@ void Unk_InlineUser_4_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
   NuVecZeroInline(v + 80);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_006fcfc0(f32 a) { return NuASin(a); }
-
 // Keeps the vector add/sub copies above alive.
 void Unk_InlineUser_AddSub_006fd450(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
@@ -2152,7 +2152,7 @@ struct Unk897c70Filter : NuPostFilterGen {
 };
 
 // FUNCTION: LEGOBATMAN 0x006ff0b0
-Unk897c70Filter::Unk897c70Filter() {}
+inline Unk897c70Filter::Unk897c70Filter() {}
 
 // NuPostFilterGen's destructor body, as emitted for five filters' destructors.
 // FUNCTION: LEGOBATMAN 0x006ff0c0
@@ -3334,3 +3334,10 @@ void __stdcall Unk_007012e0(i32 a) {}
 
 // FUNCTION: LEGOBATMAN 0x007012f0
 void Unk897c70Filter::reset() {}
+
+// Keeps the header-inline copies above alive until their real callers are
+// matched.
+#pragma inline_depth(0)
+NuPostFilterGen *Unk_InlineUser_006ff0b0() { return new Unk897c70Filter; }
+NuPostFilterGen *Unk_InlineUser_006fe5b0() { return new NuPostFilterGen; }
+#pragma inline_depth()

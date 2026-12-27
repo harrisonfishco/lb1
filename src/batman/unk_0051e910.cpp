@@ -397,7 +397,6 @@ struct Unk0051ccb0 {
 
 extern "C" void *PcOpenPlatformFile(const char *name, const char *prefix, int a,
                                     const char *mode);
-extern char g_unk0094c048;
 
 // FUNCTION: LEGOBATMAN 0x0051cb80
 void __stdcall Unk_0051cb80(i32 a) {}
@@ -407,7 +406,7 @@ void Unk0051ccb0::FUN_0051cb90(void *dest, const char *path) {
   char name[0x400];
   int magic;
   int version = 0;
-  if (g_unk0094c048 == 0) {
+  if (g_PCSettings.f408 == 0) {
     NuStrCpy(name, path);
     NuStrCat(name, "Mappings.dat");
     memset(dest, 0, 0x2700);
@@ -4364,7 +4363,7 @@ u8 g_unk009cff50;
 // FUNCTION: LEGOBATMAN 0x00522be0
 void Unk522be0View::FUN_00522be0(KNOWNJOYPADMAPPINGS *records, i32 count,
                                  char *directory) {
-  if (!g_unk0094c048) {
+  if (!g_PCSettings.f408) {
     char path[1024];
     i32 i;
     NuStrCpy(path, directory);
@@ -11038,9 +11037,6 @@ extern "C" void PcInputLoadPlayerConfigs(i32 player) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
-
 struct Unk_00524100_s {
   u8 unk_00[0x47b];
   u8 value; // 0x47b
@@ -11076,7 +11072,7 @@ u8 Unk_00524120_s::Get(i32 mode) {
 // FUNCTION: LEGOBATMAN 0x005246d0
 void PCSettingsManager::SetV(i32 v) {
   widescreen = v;
-  i32 t = pc_aspect_mode;
+  i32 t = g_PCSettings.widescreen;
   if (t == 3)
     t = g_d3dCoreGrab.aspect_mode2;
   nuapi.video_aspect = t;
@@ -11268,8 +11264,6 @@ void Unk_InlineUser_pcsettingsmanager_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-extern u8 g_unk0094c0bb;
-
 // FUNCTION: LEGOBATMAN 0x00524b70
 void PCSettingsManager::Validate() {
   if (screen_width <= 0)
@@ -11310,7 +11304,7 @@ void PCSettingsManager::Validate() {
 void FUN_00524ce0(void) { g_PCSettings.FUN_00524330(); }
 
 // FUNCTION: LEGOBATMAN 0x00524cf0
-bool IsUnk0094c0bbSet(void) { return g_unk0094c0bb != 0; }
+bool IsUnk0094c0bbSet(void) { return g_PCSettings.use_hires != 0; }
 
 #include <string.h>
 

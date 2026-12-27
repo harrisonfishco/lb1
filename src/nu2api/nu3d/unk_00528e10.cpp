@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00528e10.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nu2api_types.h"
 #include "../nucore/nuapi_unk.h"
 #include "../nucore/nuthread.h"
@@ -33,9 +34,6 @@ f32 NuQFntGetLengthScale(void);
 
 f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
 
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
-
 void Unk_006ecc70(void);
 void NuRndrReleaseVertexBuffer(void);
 void NuRndrReleaseTextures(void);
@@ -53,8 +51,7 @@ public:
 struct Unk00528e60Obj {
   void FUN_00523ea0(i32 a, i32 b);
 };
-extern u8 g_unk_0094c078;
-i32 g_unk009d58f4;
+extern i32 g_unk009d58f4;
 extern CNuConsole g_nuConsole;
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
@@ -93,7 +90,7 @@ i32 *Unk_00528e50_s::Get() { return &value; }
 
 // FUNCTION: LEGOBATMAN 0x00528e60
 void FUN_00528e60(i32 a, i32 b) {
-  if (g_unk_0094c078 == 0) {
+  if (g_PCSettings.force_multithreaded_d3_d == 0) {
     g_unk009d58f4 = NuThreadCreateCriticalSection();
   }
   (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052e2d0();
@@ -205,7 +202,7 @@ i32 Unk_00529030(void) { return g_d3dCoreGrab.parameters.back_buffer_width; }
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00529040
 extern "C" u32 PCDeviceGetAspectMode(void) {
-  u32 mode = pc_aspect_mode;
+  u32 mode = g_PCSettings.widescreen;
   if (mode == 3) {
     mode = g_d3dCoreGrab.aspect_mode2;
   }
@@ -215,7 +212,7 @@ extern "C" u32 PCDeviceGetAspectMode(void) {
 // FUNCTION: LEGOBATMAN 0x00529050
 f32 PcInputAspectRatio(void) {
   volatile f32 r;
-  switch (pc_aspect_mode) {
+  switch (g_PCSettings.widescreen) {
   case 0:
     r = 1.3333334f;
     break;

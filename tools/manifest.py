@@ -94,8 +94,8 @@ ASM = {
 # debt: split the file, delete the entry (one that no longer interleaves with a
 # file outside this table is an error, so the table only shrinks).
 LAYOUT_EXEMPT = {
-    "src/batman/aiconditions_unk.cpp":
-        "323 matched functions in 3 runs of the exe with 219 functions of 2 other files between them",
+    "src/batman/aiactions_unk.cpp":
+        "holds the old aiconditions_unk.cpp too; 13 functions of 2 other files lie between its runs",
     "src/batman/cnuconsole_unk.cpp":
         "56 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
     "src/batman/credits_unk.cpp":
@@ -118,8 +118,6 @@ LAYOUT_EXEMPT = {
         "29 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
     "src/batman/unk_005a63c0.cpp":
         "18 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
-    "src/batman/unk_0067a810.cpp":
-        "7 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
     "src/gameapi/area_unk.cpp":
         "24 matched functions in 3 runs of the exe with 24 functions of 3 other files between them",
     "src/gameapi/cutscene/gcutscn.cpp":

@@ -244,8 +244,8 @@ struct EdRefConstruct : EdRef {
   EdRefConstruct(char *type_name, char *member_name, i32 offset,
                  i32 member_size, i32 member_attributes, EdControl *control,
                  i32 group);
-  static void *operator new(size_t) {
-    return g_unk02a125cc->Alloc(0x28, 1, (i32) "EdRef", 0);
+  static void *operator new(size_t size) {
+    return g_unk02a125cc->Alloc(size, 1, (i32) "EdRef", 0);
   }
   static void operator delete(void *p) {
     g_unk02a125cc->Release((ChainNodeB *)p, 0x28, 0);

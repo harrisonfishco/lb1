@@ -993,7 +993,7 @@ i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, nuvec_s *position,
 // Stand-in for 0x0057be20 (lives in sfx_unk.cpp): DebrisPreCheckCollisions
 // needs the body in this file, so that VC8 knows the handle's address is not
 // kept.
-__declspec(noinline) void DebFreeInstantly(i32 *handle) {
+__declspec(noinline) void Unk_StandIn_0057be20(i32 *handle) {
   DEBRIS_INFO *effect;
   i32 i;
   i32 linked;
@@ -1042,7 +1042,7 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
     i32 key_index = key->allocation_index;
     DebKeyView2 *previous = key->previous;
     if (((DebEffectView **)debtab)[effect_index] == NULL) {
-      DebFreeInstantly(&key_index);
+      Unk_StandIn_0057be20(&key_index);
       key->allocation_index = -1;
     }
     if (key->finite != 0) {

@@ -1142,7 +1142,7 @@ struct GameObject_s;
 extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x009c5a04
 extern i32 g_unk009c5a04;
-struct MISSIONSYS;
+typedef struct MISSIONSYS_s MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00ab084c

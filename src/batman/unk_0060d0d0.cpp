@@ -35,7 +35,7 @@ i32 NuFParGetInt(NUFPAR *parser);
 int NuStrICmp(const char *a, const char *b);
 int NuStrLen(const char *s);
 int NuStrCpy(char *dst, const char *src);
-void Unk_0060d010(void);
+void Unk_0060d010(...);
 
 // GLOBAL: LEGOBATMAN 0x00963184
 i32 g_unk00963184 = 100;
@@ -57,7 +57,7 @@ LEVELDATA *Levels_ConfigureList(char *path, VARIPTR *buffer,
 
   parser = NuFParCreate(path);
   if (parser == 0) {
-    ((void (*)(char *))Unk_0060d010)(path);
+    Unk_0060d010(path);
   }
   g_unk00963184 = max_count;
   level_data = (LEVELDATA *)((buffer->addr + 3) & ~3u);
@@ -225,6 +225,6 @@ LEVELDATA *Levels_ConfigureList(char *path, VARIPTR *buffer,
     }
     return level_data;
   }
-  ((void (*)(char *))Unk_0060d010)(path);
+  Unk_0060d010(path);
   return 0;
 }

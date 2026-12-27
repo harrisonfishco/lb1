@@ -4,7 +4,13 @@
 
 #include "../nucore/common.h"
 
-static f32 NuSinApprox(i32 angle) {
+// numainfilter_gen_unk.cpp defines NUSINAPPROX_LINKAGE empty: other files call
+// its copy (0x006fd120).
+#ifndef NUSINAPPROX_LINKAGE
+#define NUSINAPPROX_LINKAGE static
+#endif
+
+NUSINAPPROX_LINKAGE f32 NuSinApprox(i32 angle) {
   f32 x;
   f64 x2;
   f64 x3;

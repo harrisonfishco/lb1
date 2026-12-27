@@ -948,7 +948,7 @@ void Unk_007207b0(void) {}
 // FUNCTION: LEGOBATMAN 0x007207c0
 void Unk_007207c0(void) {}
 
-NUDISPLAY_LIST_VIEW *g_unk029f401c[256];
+extern NUDISPLAY_LIST_VIEW *g_unk029f401c[256];
 extern i32 numtl_renderplane;
 extern int g_unk029f45f8;
 struct NuDisplayScene;

@@ -16,6 +16,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
+#include "pcsettings_unk.h"
 #include <string.h>
 
 struct SpecialSlot {
@@ -340,8 +341,6 @@ struct Unk4f4ea0Cam {
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
-// GLOBAL: LEGOBATMAN 0x0094c070
-extern u32 pc_aspect_mode;
 struct nucamera_s;
 extern nucamera_s *pNuCam;
 
@@ -368,7 +367,7 @@ f32 Unk_004f4e70(f32 a) {
 void FUN_004f4ea0() {
   if (((Unk4f4ea0Game *)Game_)->f10 != 0) {
     f32 r;
-    switch (pc_aspect_mode) {
+    switch (g_PCSettings.widescreen) {
     case 1:
       r = 16.0f / 9.0f;
       break;

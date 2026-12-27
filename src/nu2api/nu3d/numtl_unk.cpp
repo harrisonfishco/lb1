@@ -1,5 +1,6 @@
 // nu2api/nu3d/numtl_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../../batman/pcsettings_unk.h"
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
 #include "../nucore/nuthread.h"
@@ -572,9 +573,6 @@ void FUN_006efba0(Unk006efba0Mtl *m) {
   g_unk009a195c = -1.0f;
 }
 
-// GLOBAL: LEGOBATMAN 0x0094c0bb
-extern u8 g_unk0094c0bb;
-
 struct Unk006efcf0Obj {
   u8 pad0[0x40];
   u8 f40; // 0x40
@@ -628,7 +626,7 @@ void FUN_006efcf0(Unk006efcf0Obj *obj) {
     (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052bb00(!mtl->b3, 1, 3);
     (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052bb00(mtl->b5 != 0, 1, 4);
   }
-  if (g_unk0094c0bb != 0) {
+  if (g_PCSettings.use_hires != 0) {
     u32 f = obj->f270;
     if ((f & 0x100000) != 0) {
       PCDeviceSetRenderState(0x34, 0);
@@ -713,7 +711,7 @@ void FUN_006effa0(i32 *p) {
       }
       break;
     }
-    if (g_unk0094c0bb && !g_unk029dcd9c && !(dev->f270 & 0x100000) &&
+    if (g_PCSettings.use_hires && !g_unk029dcd9c && !(dev->f270 & 0x100000) &&
         (!(dev->f40 & 0xf) || (dev->f270 & 0x400000))) {
       PCDeviceSetRenderState(0x34, 1);
     } else {
@@ -940,8 +938,6 @@ extern void **g_unkb109b4;
 extern u32 g_unkb109b8;
 // GLOBAL: LEGOBATMAN 0x00b109bc
 extern void **g_unkb109bc;
-// GLOBAL: LEGOBATMAN 0x0094c074
-extern i32 g_unk0094c074;
 
 struct Unk6f0520Buf;
 struct Unk6f0520BufVtbl {
@@ -1117,7 +1113,7 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
           i += 5;
         } else {
           i32 skip = 0;
-          if (g_unk0094c074 == 0)
+          if (g_PCSettings.texture_quality == 0)
             skip = 1;
           SceneVideoResourcesPC.textures[i] = 0;
           NudxFw_D3DBeginCriticalSection();
@@ -2911,7 +2907,7 @@ struct Unk007325c0Obj {
 };
 void FUN_006f0f50(struct Unk6f0f50Arg *arg);
 void FUN_00712d80(i32 key);
-void FUN_00720900(struct nudisplay_scene_view_s *sc);
+void FUN_00720900(struct NUDISPLAY_LIST_VIEW *sc);
 struct Unk00731950List;
 void FUN_00731a50(Unk00731950List *list);
 
@@ -2931,10 +2927,10 @@ void NuGScnRemove(nugscn_s *obj_) {
   }
   if (obj->p40 != 0) {
     for (i32 i = 0; obj->p40[i] != 0; i++) {
-      FUN_00720900((struct nudisplay_scene_view_s *)obj->p40[i]->f110);
+      FUN_00720900((struct NUDISPLAY_LIST_VIEW *)obj->p40[i]->f110);
     }
   }
-  FUN_00720900((struct nudisplay_scene_view_s *)obj->f110);
+  FUN_00720900((struct NUDISPLAY_LIST_VIEW *)obj->f110);
   FUN_006f0f50((struct Unk6f0f50Arg *)obj);
 }
 
