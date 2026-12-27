@@ -2873,6 +2873,83 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
 }
 
 // GLOBAL: LEGOBATMAN 0x0095da90
+extern DEBRIS_INFO DebrisNullEffect;
+// GLOBAL: LEGOBATMAN 0x0095deb8
+extern i32 update_debris_enabled;
+// GLOBAL: LEGOBATMAN 0x0095debc
+extern i32 g_unk0095debc;
+// GLOBAL: LEGOBATMAN 0x0095dec0
+extern f32 g_debrisSetterF32;
+// GLOBAL: LEGOBATMAN 0x0095dec4
+extern i32 debrischunks;
+// GLOBAL: LEGOBATMAN 0x0095dec8
+extern i32 debrischunksglass;
+// GLOBAL: LEGOBATMAN 0x0095ded4
+extern i32 EDPP_SCALE_TYPES;
+// GLOBAL: LEGOBATMAN 0x0095ded8
+extern i32 EDPP_MAX_DMADEBTYPES;
+// GLOBAL: LEGOBATMAN 0x0095dedc
+extern i32 debrisseed;
+// GLOBAL: LEGOBATMAN 0x0095dee0
+extern i32 DebrisSuspendDrawObjectSwitch;
+// GLOBAL: LEGOBATMAN 0x0095dee4
+extern f32 debris_thinning_level;
+// GLOBAL: LEGOBATMAN 0x0095dee8
+extern i32 debris_detail_level;
+// GLOBAL: LEGOBATMAN 0x0095deec
+extern DEBRISGENERATOR g_gensorttab_95deec[13];
+// GLOBAL: LEGOBATMAN 0x0095df20
+extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7];
+// GLOBAL: LEGOBATMAN 0x0095df3c
+extern i32 g_unk0095df3c;
+// GLOBAL: LEGOBATMAN 0x0095df40
+extern i32 debris_update_delay;
+// GLOBAL: LEGOBATMAN 0x00a0f9d0
+extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
+// GLOBAL: LEGOBATMAN 0x00a0f9d4
+extern i32 freedebchkptr;
+// GLOBAL: LEGOBATMAN 0x00a28c6c
+extern i32 debris_suspended;
+// GLOBAL: LEGOBATMAN 0x00a28c78
+extern f32 globaltime;
+// GLOBAL: LEGOBATMAN 0x00a28c7c
+extern f32 panelglobaltime;
+// GLOBAL: LEGOBATMAN 0x00a28c80
+extern f32 debris_render_global_time;
+// GLOBAL: LEGOBATMAN 0x00a28c84
+extern f32 debris_render_panel_time;
+// GLOBAL: LEGOBATMAN 0x00a28c88
+extern i32 globalframes;
+// GLOBAL: LEGOBATMAN 0x00a28c8c
+extern u32 debris_trash_space;
+// GLOBAL: LEGOBATMAN 0x00a28c90
+extern u32 debris_trash_size;
+// GLOBAL: LEGOBATMAN 0x00a28c94
+extern i32 debris_setup_called;
+// GLOBAL: LEGOBATMAN 0x00a28c98
+extern i32 DebrisArenaInitialized;
+// GLOBAL: LEGOBATMAN 0x00a28c9c
+extern nuvec_s *g_cameraEmitterPos;
+// GLOBAL: LEGOBATMAN 0x00a28ca0
+extern i16 *freedebkeys;
+// GLOBAL: LEGOBATMAN 0x00a28cac
+extern struct debris_part_header_s **DmaDebTypes;
+// GLOBAL: LEGOBATMAN 0x00a28cb0
+extern i32 maxdebkeys;
+// GLOBAL: LEGOBATMAN 0x00a28cb4
+extern i32 debinf_count;
+// GLOBAL: LEGOBATMAN 0x00a28cb8
+extern DEBRIS_INFO **debtab;
+// GLOBAL: LEGOBATMAN 0x00a28cbc
+extern DEBRIS_INFO *effecttypes;
+// GLOBAL: LEGOBATMAN 0x00a28cc0
+extern debris_key_s *debkeydata;
+// GLOBAL: LEGOBATMAN 0x00a28cc4
+extern DEBRISKEY *debris_keystack;
+// GLOBAL: LEGOBATMAN 0x00a28cc8
+extern DebScale *debscale;
+
+// GLOBAL: LEGOBATMAN 0x0095da90
 DEBRIS_INFO DebrisNullEffect = {"null",
                                 0,
                                 0,
@@ -3004,6 +3081,8 @@ DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7] = {0,
 i32 g_unk0095df3c = 6;
 // GLOBAL: LEGOBATMAN 0x0095df40
 i32 debris_update_delay = 3;
+// GLOBAL: LEGOBATMAN 0x00968c74
+f32 g_unk00968c74 = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00a0f9d0
 DEBRIS_CHUNK_CONTROL *debris_chunk_controls = 0;
 // GLOBAL: LEGOBATMAN 0x00a0f9d4

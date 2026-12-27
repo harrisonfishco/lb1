@@ -17,8 +17,6 @@ extern RTL_SET *curr_set;
 struct ChainOwnerB;
 extern ChainOwnerB *g_unk02a125cc;
 extern char Placeable_CurrentLedFile;
-// GLOBAL: LEGOBATMAN 0x0095e228
-extern f32 g_unk0095e228;
 struct Unk58f350IV3 {
   i32 a, b, c;
 };
@@ -30,6 +28,9 @@ extern i32 g_unk00a37464;
 
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+
+// GLOBAL: LEGOBATMAN 0x0095e228
+f32 g_unk0095e228 = 2.0f;
 
 struct Unk58f350Light {
   Unk58f350IV3 pos;

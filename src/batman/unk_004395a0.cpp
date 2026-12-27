@@ -596,8 +596,6 @@ Unk004e59a0Ent g_unk00937928[55] = {
 i16 *g_unk00937bbc[8] = {
     &id_BAT,        &g_unk00936418, &g_unk009363b4, &g_unk009363b8,
     &g_unk009363c8, &g_unk00936410, &g_unk00936420, 0};
-// GLOBAL: LEGOBATMAN 0x00937bdc
-char *g_unk00937bdc = "credits";
 // GLOBAL: LEGOBATMAN 0x00937d84
 Unk60f560Entry g_unk00937d84[5] = {
     {(i32 *)BatcaveLevels, 4, 0x232},
@@ -606,18 +604,49 @@ Unk60f560Entry g_unk00937d84[5] = {
     {(i32 *)BatcaveLevels, 0x20, 0x16d},
     {0, 0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00937dc0
-u32 g_937dc0 = 204;
-// GLOBAL: LEGOBATMAN 0x00937dc4
-u32 g_937dc4 = 205;
-// GLOBAL: LEGOBATMAN 0x0093a4a4
-f32 g_unk0093a4a4 = 30.0f;
-// GLOBAL: LEGOBATMAN 0x0093a4a8
-f32 g_unk0093a4a8 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x0093a4ac
-i32 g_unk0093a4ac = 5;
-// GLOBAL: LEGOBATMAN 0x0093a4b0
-f32 g_unk0093a4b0 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0093a4c4
+i32 g_unk0093a4c4[2] = {-1, -1};
+// GLOBAL: LEGOBATMAN 0x0093a4d0
+char *g_unk0093a4d0[400] = {
+    "SABRE_RED",      "SABER_GREEN",    "SABER_BLUE",     "SABER_PURPLE",
+    "COIN_BLUE",      "R2D2THRUSTER",   "SPLASH",         "BIGSPLASH",
+    "MUDSPLASH",      "HEART",          "HEART_BIG",      "MINI_01",
+    "MINI_02",        "MINI_03",        "TER_SPARK",      "SPEEDERDUST",
+    "EXPLO_05",       "EXPLO_06",       "EXPLO_07",       "EXPLO_11",
+    "TAG_BLUE",       "TAG_GREEN",      "BlueTrail",      "PurpleTrail",
+    "LavaDie",        "ComboRed",       "ComboGreen",     "ComboBlue",
+    "ComboPurple",    "SABER_RED1",     "SABER_GREEN1",   "SABER_BLUE1",
+    "SABER_PURPLE1",  "PHOTON",         "EXPLO_ORAN_1AV", "PHOTON_EXPLO_S",
+    "EXPLO_ORAN_1B",  "EXPLO_ORAN_1D",  "EXPLO_ORAN_2A",  "EXPLO_ORAN_2B",
+    "EXPLO_ORAN_2C",  "BUILD_IT1",      "BUILD_IT2",      "BUILD_IT3",
+    "BUILD_IT4",      "BUILD_IT5",      "BUILD_IT6",      "BUILD_IT7",
+    "DRAG_POP_1",     "DRAG_POP_2",     "DRAG_POP_4",     "LEVER_SPARK",
+    "ZAPPER_1",       "CHAR_SMOKE1",    "CHAR_SMOKE2",    "TIE_HIT1",
+    "BUMP_01",        "EXPLO_06",       "EXPLO_06b",      "FORCE_BLUE",
+    "FORCE_RED",      "EXPLO_02",       "RAIN",           "CHAR_GHOST",
+    "DEATH_1",        "DEATH_2",        "DISH_1",         "DISH_2",
+    "PUNCH_1",        "PUNCH_2",        "BLACKSLEEP1",    "BLACKSLEEP2",
+    "BLACKSLEEP3",    "FREEZE_1",       "Freeze_2",       "Freeze_3",
+    "Grow_1",         "Grow_2",         "Grow_3",         "EXPLO_ICE_1A",
+    "EXPLO_ICE_1B",   "SONAR_1",        "TORCH_1",        "TORCH_2",
+    "TORCH_3",        "DIG1",           "DIG2",           "MECH1",
+    "MECH2",          "JOKER_PAN1",     "ROBIN_TARG",     "SNOW",
+    "VEHICLE_DUST",   "VEHICLE_MUD",    "VEHICLE_WATER",  "CHAR_DUST",
+    "CHAR_MUD",       "CHAR_WATER",     "PISTOL_F",       "EXPLO_ORAN_1C",
+    "DIG_IN",         "CHROME1",        "CHROME2",        "MAGN0_1",
+    "MAGN0_2",        "ATTRACTO_1",     "ATTRACTO_2",     "ATTRACTO_3",
+    "FREEZE",         "EXPLO_ORAN_1A",  "EXPLO_ORAN_3A",  "EXPLO_ORAN_4A",
+    "EXPLO_ORAN_3C",  "TRANS_1A",       "TRANS_1B",       "MIND1",
+    "FLARE",          "VEHICLE_G1",     "VEHICLE_G2",     "VEHICLE_G3",
+    "EXPLO_ORAN_1AV", "EXPLO_ORAN_1BV", "EXPLO_ORAN_1CV", "EXPLO_ORAN_1C",
+    "BATCARJET",      "BATFLAME",       "BATICE",         "DRAG_DUST",
+    "DRAG_SPARK",     "MOB_SMOKE",      "MOB_SPARK",      "LOVE",
+    "GOOP",           "GOOPSTEP",       "DAMAGE_SMOKE",   "DAMAGE_FLAME",
+    "TRANS_IMP",
+};
+// GLOBAL: LEGOBATMAN 0x0093ab10
+char *g_unk0093ab10[64] = {"PART_BLACK_3", "DRAG_PART_1",   "RED_BRICK",
+                           "PART_ICE",     "PART_PURPLE_2", "RUBBISH"};
 // GLOBAL: LEGOBATMAN 0x009c5a64
 i32 g_unk009c5a64 = 0;
 // GLOBAL: LEGOBATMAN 0x009c5b24
@@ -1299,7 +1328,7 @@ extern i32 g_unk00961664;
 // GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
 // GLOBAL: LEGOBATMAN 0x009618a8
-i16 ClimbAlt = -1;
+extern i16 ClimbAlt;
 // GLOBAL: LEGOBATMAN 0x009618ac
 extern i16 g_unk009618ac;
 // GLOBAL: LEGOBATMAN 0x009618b0
@@ -1423,7 +1452,7 @@ extern i16 g_unk0096199c;
 // GLOBAL: LEGOBATMAN 0x009619a0
 extern i16 LEGOACT_SUPERCARRY_FALLLAND;
 // GLOBAL: LEGOBATMAN 0x009619a4
-i16 ClimbOverride = -1;
+extern i16 ClimbOverride;
 // GLOBAL: LEGOBATMAN 0x009619a8
 extern i16 g_unk009619a8;
 // GLOBAL: LEGOBATMAN 0x009619ac

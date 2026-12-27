@@ -10,6 +10,8 @@
 
 class SfxThingManager;
 
+// GLOBAL: LEGOBATMAN 0x009686d4
+i32 g_unk009686d4 = -1;
 // The movie player's state (set here, read by the per-frame callback).
 // GLOBAL: LEGOBATMAN 0x00ad2a40
 f32 g_unk00ad2a40 = 0.0f;

@@ -31,6 +31,21 @@ typedef struct textcrawl_s { // size 0x10
   u8 unknown_0e[2];          // 0xe
 } TEXTCRAWL;
 
+// GLOBAL: LEGOBATMAN 0x0093546c
+i32 g_unk0093546c = 1;
+// GLOBAL: LEGOBATMAN 0x0093547c
+i32 g_unk0093547c = 157286400;
+// GLOBAL: LEGOBATMAN 0x0093555c
+char *g_unk0093555c[7] = {
+    "GAME.DAT",     "HERO1.DAT",    "HERO2.DAT",    "HERO3.DAT",
+    "VILLAIN1.DAT", "VILLAIN2.DAT", "VILLAIN3.DAT",
+};
+// GLOBAL: LEGOBATMAN 0x0095eb64
+char *Text_ErrString = "";
+// GLOBAL: LEGOBATMAN 0x0095eb68
+char *txt_NULL = "?";
+// GLOBAL: LEGOBATMAN 0x0095eb6c
+char *txt_UNKNOWN = "?";
 // GLOBAL: LEGOBATMAN 0x0095eb98
 i32 INTROTEXT_ID = -1;
 // GLOBAL: LEGOBATMAN 0x0095eb9c
@@ -210,9 +225,6 @@ u32 PC_DEVICE_BACKEND::GetAspectMode() {
     mode = aspect_mode;
   return mode;
 }
-
-// GLOBAL: LEGOBATMAN 0x0093547c
-extern i32 g_unk0093547c;
 // GLOBAL: LEGOBATMAN 0x00a958a0
 union variptr_u;
 // GLOBAL: LEGOBATMAN 0x00a958d8
@@ -322,14 +334,10 @@ extern i32 g_unk00a97b88[2];
 extern i32 g_unk009be48c;
 // GLOBAL: LEGOBATMAN 0x009be594
 extern i32 g_unk009be594;
-// GLOBAL: LEGOBATMAN 0x0093546c
-extern i32 g_unk0093546c;
 // GLOBAL: LEGOBATMAN 0x009be5a0
 extern i32 g_unk009be5a0;
 // GLOBAL: LEGOBATMAN 0x009be59c
 extern i32 g_unk009be59c;
-// GLOBAL: LEGOBATMAN 0x0093555c
-extern char *g_unk0093555c[7];
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
@@ -487,8 +495,6 @@ void Text_DecodeButtons(char *in, char *out) {
   if (!NuStrICmp(in, "wibble"))
     NuStrCpy(out, "cross");
 }
-// GLOBAL: LEGOBATMAN 0x0095eb64
-extern char *Text_ErrString;
 
 // GLOBAL: LEGOBATMAN 0x00ad745c
 extern i32 create_qfont3dz;

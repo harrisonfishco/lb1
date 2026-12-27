@@ -1097,6 +1097,65 @@ NuPostFilterGen *Unk_InlineUser_007080e0() { return new NuDeferredFilterGen; }
 #pragma inline_depth()
 
 // GLOBAL: LEGOBATMAN 0x009a234c
+extern u32 g_unk009a234c;
+// GLOBAL: LEGOBATMAN 0x009a2350
+extern i32 g_unk009a2350;
+// GLOBAL: LEGOBATMAN 0x009a2354
+extern i32 g_unk009a2354;
+// GLOBAL: LEGOBATMAN 0x009a2358
+extern i32 g_unk009a2358;
+// GLOBAL: LEGOBATMAN 0x009a235c
+extern i32 g_unk009a235c;
+// GLOBAL: LEGOBATMAN 0x009a2360
+extern char g_unk009a2360[10];
+// GLOBAL: LEGOBATMAN 0x009a2460
+extern i32 g_unk009a2460;
+// GLOBAL: LEGOBATMAN 0x009a2464
+extern i32 g_nuInstSurfGeomUnk009a2464;
+// GLOBAL: LEGOBATMAN 0x009a246c
+extern i32 g_unk009a246c;
+// GLOBAL: LEGOBATMAN 0x009a2470
+extern i32 g_unk009a2470;
+// GLOBAL: LEGOBATMAN 0x009a2474
+extern i32 g_unk009a2474;
+// GLOBAL: LEGOBATMAN 0x009a2478
+extern i32 g_unk009a2478;
+// GLOBAL: LEGOBATMAN 0x029f3e70
+extern Unk006fe540Shaders *g_unk029f3e70;
+// GLOBAL: LEGOBATMAN 0x029f3e74
+extern Unk006fe540Shaders *g_unk029f3e74;
+// GLOBAL: LEGOBATMAN 0x029f3e78
+extern Unk006fe540Shaders *g_unk029f3e78;
+// GLOBAL: LEGOBATMAN 0x029f3e7c
+extern Unk006fe540Shaders *g_unk029f3e7c;
+// GLOBAL: LEGOBATMAN 0x029f3e80
+extern Unk006fe540Shaders *g_unk029f3e80;
+// GLOBAL: LEGOBATMAN 0x029f3e84
+extern Unk006fe540Shaders *g_unk029f3e84;
+// GLOBAL: LEGOBATMAN 0x029f3e88
+extern Unk006fe540Shaders *g_unk029f3e88;
+// GLOBAL: LEGOBATMAN 0x029f3e90
+extern Unk006fe540Shaders *g_unk029f3e90;
+// GLOBAL: LEGOBATMAN 0x029f3e94
+extern Unk006fe540Shaders *g_unk029f3e94;
+// GLOBAL: LEGOBATMAN 0x029f3e98
+extern i32 g_unk029f3e98;
+// GLOBAL: LEGOBATMAN 0x029f3e9c
+extern i32 g_unk029f3e9c;
+// GLOBAL: LEGOBATMAN 0x029f3ea0
+extern i32 g_unk029f3ea0;
+// GLOBAL: LEGOBATMAN 0x029f3ea8
+extern i32 g_unk029f3ea8;
+// GLOBAL: LEGOBATMAN 0x029f3eac
+extern i32 g_unk029f3eac;
+// GLOBAL: LEGOBATMAN 0x029f3eb0
+extern i32 g_unk029f3eb0;
+// GLOBAL: LEGOBATMAN 0x029f3eb4
+extern i32 g_unk029f3eb4;
+// GLOBAL: LEGOBATMAN 0x029f3eb8
+extern i32 g_unk029f3eb8;
+
+// GLOBAL: LEGOBATMAN 0x009a234c
 u32 g_unk009a234c = 1200;
 // GLOBAL: LEGOBATMAN 0x009a2350
 i32 g_unk009a2350 = 720;

@@ -8,7 +8,7 @@ data	c8c38686dc68e6b9414f582606d2413b	src/batman/aiactions_unk.cpp	_NuVec4XAxis
 data	3f43898f8a9b34797c0edc22ef7d4e34	src/batman/aiactions_unk.cpp	_NuVec4YAxis
 data	75ea26134571e93f9fa3335e1d2bc87a	src/batman/aiactions_unk.cpp	_NuVec4ZAxis
 data	d02e0da119ca17ab4978cf84142b81e7	src/batman/aiactions_unk.cpp	_s_emptyString
-data	1a4f84f3693b4da7ddd09dda01b2c908	src/batman/charconfig_batman_unk.cpp	_s_emptyString
+data	1a4f84f3693b4da7ddd09dda01b2c908	src/batman/gameobjects_unk.cpp	_s_emptyString
 data	e70f21a77700df8f8107c75d61f16a5a	src/batman/hub_unk.cpp	_pMissionPacket1
 data	49aa617be48e4f7bc8ba954f6d7b961a	src/batman/pc/windows.cpp	__GUID_9a5ea990_3034_4d6f_9128_01f3c61022bc
 data	c4438951a6af7085bf49fe501dbd1d8d	src/batman/pc/windows.cpp	__GUID_e7b2fb72_d728_49b3_a5f2_18ebf5f1349e

@@ -3684,6 +3684,69 @@ void GroupBuffer_RemoveGroup(i32 group_id) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095d908
+extern f32 MusicVolume;
+// GLOBAL: LEGOBATMAN 0x0095d90c
+extern f32 g_unk0095d90c;
+// GLOBAL: LEGOBATMAN 0x0095d910
+extern char *audio_ps2_music_ext;
+// GLOBAL: LEGOBATMAN 0x0095d914
+extern "C" extern u32 nusound_seed;
+// GLOBAL: LEGOBATMAN 0x0095d918
+extern char g_sfxConfigFilename[16];
+// GLOBAL: LEGOBATMAN 0x0095da18
+extern f32 g_masterVolume;
+// GLOBAL: LEGOBATMAN 0x0095da1c
+extern f32 g_audioFadeLevel;
+// GLOBAL: LEGOBATMAN 0x0095da20
+extern NUFPCOMJMP audioCom[2];
+// GLOBAL: LEGOBATMAN 0x0095da30
+extern NUFPCOMJMP g_audioCom2[7];
+// GLOBAL: LEGOBATMAN 0x0095da68
+extern MUSICPLAYBACK Music;
+// GLOBAL: LEGOBATMAN 0x0095da8c
+extern i32 g_unk0095da8c;
+// GLOBAL: LEGOBATMAN 0x009e8948
+extern char reverb_buffer[4];
+// GLOBAL: LEGOBATMAN 0x009e89a4
+extern i32 freedebkeyptr;
+// GLOBAL: LEGOBATMAN 0x009e89b0
+extern struct debris_particle_chunk_s **freedebchunksglass;
+// GLOBAL: LEGOBATMAN 0x009e89b4
+extern struct debris_particle_chunk_s **freedebchunks;
+// GLOBAL: LEGOBATMAN 0x009e9580
+extern i32 g_sfxRefCounts[1601];
+// GLOBAL: LEGOBATMAN 0x009eae88
+extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
+// GLOBAL: LEGOBATMAN 0x009f5f00
+extern REVERBDEF reverb_defs[64];
+// GLOBAL: LEGOBATMAN 0x009f6800
+extern char g_reverbBase[4096];
+// GLOBAL: LEGOBATMAN 0x009f7a30
+extern i16 *g_soundMap;
+// GLOBAL: LEGOBATMAN 0x009f7a34
+extern SfxEntryView *g_soundInfoDefaults;
+// GLOBAL: LEGOBATMAN 0x00a02fa0
+extern char g_soundNames[51232];
+// GLOBAL: LEGOBATMAN 0x00a0f9b8
+extern SFX_FILE_INFO *g_sfxFileInfo;
+// GLOBAL: LEGOBATMAN 0x00a0f9c4
+extern i32 freedebchkptrg;
+// GLOBAL: LEGOBATMAN 0x00a0fa50
+extern char g_sfxFilenameSlots[1601][64];
+// GLOBAL: LEGOBATMAN 0x00a28b14
+extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
+// GLOBAL: LEGOBATMAN 0x00a28b40
+extern sfx_file_info_s *SfxFileTable;
+// GLOBAL: LEGOBATMAN 0x00a28b4c
+extern i32 g_unk00a28b4c;
+// GLOBAL: LEGOBATMAN 0x00a28b50
+extern i32 NOMUSIC;
+// GLOBAL: LEGOBATMAN 0x00a28b60
+extern char g_audioBasePath[256];
+// GLOBAL: LEGOBATMAN 0x00a28c60
+extern i32 num_reverb_defs;
+
+// GLOBAL: LEGOBATMAN 0x0095d908
 f32 MusicVolume = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0095d90c
 f32 g_unk0095d90c = 0.8f;

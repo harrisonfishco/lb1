@@ -1008,6 +1008,13 @@ void Unk_InlineUser_Hs_00678be0(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
 void Unk_0067a7e0(void) {}
 
 // GLOBAL: LEGOBATMAN 0x00968b38
+extern nufpcomjmp_s g_unk00968b38[17];
+// GLOBAL: LEGOBATMAN 0x00968c10
+extern f32 g_unk00968c10[4];
+// GLOBAL: LEGOBATMAN 0x00968c60
+extern f32 g_unk00968c60[4];
+
+// GLOBAL: LEGOBATMAN 0x00968b38
 nufpcomjmp_s g_unk00968b38[17] = {
     {"worldmap_start", WorldMapBase::parse_worldmap_start},
     {"worldmap_end", WorldMapBase::parse_worldmap_end},
@@ -1031,5 +1038,3 @@ nufpcomjmp_s g_unk00968b38[17] = {
 __declspec(align(16)) f32 g_unk00968c10[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00968c60
 f32 g_unk00968c60[4] = {1.0f, 1.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00968c74
-f32 g_unk00968c74 = 4.0f;

@@ -20,15 +20,7 @@ extern char *g_unk0099e3f0;
 extern char *g_unk0099e3f4;
 extern char *g_unk0099e3f8;
 extern char *g_unk0099e3fc;
-// The default language list (Text_LanguageList points here).
-// GLOBAL: LEGOBATMAN 0x0095ec80
-LANGUAGEDATA g_unk0095ec80[] = {{2, g_unk0099e3e8},
-                                {5, g_unk0099e3ec},
-                                {4, g_unk0099e3f0},
-                                {7, g_unk0099e3f4},
-                                {6, g_unk0099e3f8},
-                                {10, g_unk0099e3fc},
-                                {-1, 0}};
+extern LANGUAGEDATA g_unk0095ec80[];
 
 // GLOBAL: LEGOBATMAN 0x0095eb70
 char *txtpath_ENGLISH = "english";
@@ -50,6 +42,15 @@ i32 Text_Language = 2;
 LANGUAGEDATA *Text_LanguageList = g_unk0095ec80;
 // GLOBAL: LEGOBATMAN 0x0095eb94
 i32 LANGUAGECOUNT = 6;
+// The default language list (Text_LanguageList points here).
+// GLOBAL: LEGOBATMAN 0x0095ec80
+LANGUAGEDATA g_unk0095ec80[] = {{2, g_unk0099e3e8},
+                                {5, g_unk0099e3ec},
+                                {4, g_unk0099e3f0},
+                                {7, g_unk0099e3f4},
+                                {6, g_unk0099e3f8},
+                                {10, g_unk0099e3fc},
+                                {-1, 0}};
 
 // FUNCTION: LEGOBATMAN 0x0059d680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

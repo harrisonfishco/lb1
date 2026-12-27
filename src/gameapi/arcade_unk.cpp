@@ -27,8 +27,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00966918
 f32 g_unk00966918 = -0.55f;
-// GLOBAL: LEGOBATMAN 0x00966a74
-u16 g_unk00966a74[2] = {0xffff, 0xffff};
 // GLOBAL: LEGOBATMAN 0x00ad1168
 i32 g_unk00ad1168[2] = {0};
 // GLOBAL: LEGOBATMAN 0x00ad1170

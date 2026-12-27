@@ -9,6 +9,11 @@
 #include "emptystring_unk.h"
 #include <stdlib.h>
 
+// GLOBAL: LEGOBATMAN 0x009629c8
+i16 g_unk009629c8 = 300;
+// GLOBAL: LEGOBATMAN 0x009629cc
+i16 g_unk009629cc = 600;
+
 // FUNCTION: LEGOBATMAN 0x005fa140
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -44,11 +49,6 @@ typedef struct AREAX {
   u32 coin_total;
   f32 icon_scale;
 } AREAX;
-
-// GLOBAL: LEGOBATMAN 0x009629c8
-extern i16 g_unk009629c8;
-// GLOBAL: LEGOBATMAN 0x009629cc
-extern i16 g_unk009629cc;
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);

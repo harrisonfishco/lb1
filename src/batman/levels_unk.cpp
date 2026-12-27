@@ -7096,71 +7096,9 @@ void Unk_0060f8c0(void) {}
 // FUNCTION: LEGOBATMAN 0x0060f8d0
 void Unk_0060f8d0(char *unused) {}
 
-nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59] = {
-    {"backr", LC_AL_backr},
-    {"backg", LC_AL_backg},
-    {"backb", LC_AL_backb},
-    {"backr_top", LC_AL_backr_top},
-    {"backg_top", LC_AL_backg_top},
-    {"backb_top", LC_AL_backb_top},
-    {"backr_bottom", LC_AL_backr_bottom},
-    {"backg_bottom", LC_AL_backg_bottom},
-    {"backb_bottom", LC_AL_backb_bottom},
-    {"farclip_hack", LC_AL_farclip_hack},
-    {"farclip", LC_AL_farclip},
-    {"nearclip", LC_AL_nearclip},
-    {"farclip_pc", LC_AL_farclip},
-    {"nearclip_pc", LC_AL_nearclip},
-    {"hover_height", LC_AL_hover_height},
-    {"blobshadow_alpha", LC_AL_blobshadow_alpha},
-    {"blobshadow_fadenear", LC_AL_blobshadow_fadenear},
-    {"blobshadow_fadefar", LC_AL_blobshadow_fadefar},
-    {"reflect_range", LC_AL_reflect_range},
-    {"reflect_y", LC_AL_reflect_y},
-    {"metal", LC_AL_metal},
-    {"in_space", LC_AL_in_space},
-    {"override_nopickupgravity", LC_AL_override_nopickupgravity},
-    {"hidden_icons", LC_AL_hidden_icons},
-    {"underwater_hidden_icons", LC_AL_underwater_hidden_icons},
-    {"pickups_to_panel", LC_AL_pickups_to_panel},
-    {"forget_takeovers", LC_AL_forget_takeovers},
-    {"narrow_socks", LC_AL_narrow_socks},
-    {"camera_rain", LC_AL_camera_rain},
-    {"terrain_rain", LC_AL_terrain_rain},
-    {"double_score", LC_AL_double_score},
-    {"flat_terrain", LC_AL_flat_terrain},
-    {"cam_tilt", LC_AL_cam_tilt},
-    {"raycaststep", LC_AL_raycaststep},
-    {"plat_scan_dist", LC_AL_plat_scan_dist},
-    {"waterripple_startcol_r", LC_AL_waterripple_startcol_r},
-    {"waterripple_startcol_g", LC_AL_waterripple_startcol_g},
-    {"waterripple_startcol_b", LC_AL_waterripple_startcol_b},
-    {"waterripple_startcol_a", LC_AL_waterripple_startcol_a},
-    {"waterripple_endcol_r", LC_AL_waterripple_endcol_r},
-    {"waterripple_endcol_g", LC_AL_waterripple_endcol_g},
-    {"waterripple_endcol_b", LC_AL_waterripple_endcol_b},
-    {"waterripple_endcol_a", LC_AL_waterripple_endcol_a},
-    {"waterripple_life", LC_AL_waterripple_life},
-    {"cam_pullback_dist", LC_AL_cam_pullback_dist},
-    {"cam_lateral_dist", LC_AL_cam_lateral_dist},
-    {"cam_look_rot_mul", LC_AL_cam_look_rot_mul},
-    {"cam_look_rot_mul_x", LC_AL_cam_look_rot_mul_x},
-    {"cam_look_rot_mul_y", LC_AL_cam_look_rot_mul_y},
-    {"campos_seek", LC_AL_campos_seek},
-    {"camang_seek", LC_AL_camang_seek},
-    {"shadowtype", LC_AL_shadowtype},
-    {"shadow_type", LC_AL_shadowtype},
-    {"music", LC_AL_music},
-    {"music_other", LC_AL_music_other},
-    {"sfx_ambient", LC_AL_sfx_ambient},
-    {"conveyor", LC_AL_conveyor},
-    {"char_clip_dist", LC_AL_char_clip_dist}};
+extern nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59];
 
-nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5] = {
-    {"mipmapmode", LC_BL_mipmapmode},
-    {"fix_strobing_anims", LC_BL_fix_strobing_anims},
-    {"max_ter_groups", LC_BL_max_ter_groups},
-    {"max_ter_platforms", LC_BL_max_ter_platforms}};
+extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5];
 
 // GLOBAL: LEGOBATMAN 0x00945d00
 extern nufpcomjmp_s g_unk00945d00[7];
@@ -7550,6 +7488,237 @@ LEVELFIXUP LevelFixupTable[70] = {
     {NULL}};
 
 // GLOBAL: LEGOBATMAN 0x0085e144
+extern f32 g_unk0085e144[4];
+// GLOBAL: LEGOBATMAN 0x0085f558
+extern i32 g_unk0085f558[6];
+// GLOBAL: LEGOBATMAN 0x0085f574
+extern f32 g_unk0085f574[2];
+// GLOBAL: LEGOBATMAN 0x0085f688
+extern Unk00515dd0Col g_unk0085f688;
+// GLOBAL: LEGOBATMAN 0x0085f694
+extern Unk00515dd0Col g_unk0085f694;
+// GLOBAL: LEGOBATMAN 0x009454f8
+extern f32 g_unk009454f8;
+// GLOBAL: LEGOBATMAN 0x009454fc
+extern nuvec_s g_unk009454fc;
+// GLOBAL: LEGOBATMAN 0x00945508
+extern f32 g_unk00945508;
+// GLOBAL: LEGOBATMAN 0x0094550c
+extern f32 g_unk0094550c;
+// GLOBAL: LEGOBATMAN 0x009455e4
+extern i32 g_unk009455e4;
+// GLOBAL: LEGOBATMAN 0x009455e8
+extern f32 g_unk009455e8;
+// GLOBAL: LEGOBATMAN 0x009455ec
+extern f32 g_unk009455ec;
+// GLOBAL: LEGOBATMAN 0x009455f0
+extern f32 g_unk009455f0;
+// GLOBAL: LEGOBATMAN 0x009455f4
+extern f32 g_unk009455f4;
+// GLOBAL: LEGOBATMAN 0x009455fc
+extern nuvec_s g_unk009455fc;
+// GLOBAL: LEGOBATMAN 0x00945614
+extern nuvec_s g_unk00945614;
+// GLOBAL: LEGOBATMAN 0x00945624
+extern f32 g_unk00945624;
+// GLOBAL: LEGOBATMAN 0x0094562c
+extern f32 g_unk0094562c;
+// GLOBAL: LEGOBATMAN 0x009456d0
+extern f32 g_unk009456d0;
+// GLOBAL: LEGOBATMAN 0x009456d4
+extern f32 g_unk009456d4;
+// GLOBAL: LEGOBATMAN 0x009456d8
+extern f32 g_unk009456d8;
+// GLOBAL: LEGOBATMAN 0x00945714
+extern f32 g_unk00945714;
+// GLOBAL: LEGOBATMAN 0x00945734
+extern f32 g_unk00945734;
+// GLOBAL: LEGOBATMAN 0x00945738
+extern f32 g_unk00945738;
+// GLOBAL: LEGOBATMAN 0x0094573c
+extern f32 g_unk0094573c;
+// GLOBAL: LEGOBATMAN 0x0094574c
+extern NUVEC g_unk0094574c;
+// GLOBAL: LEGOBATMAN 0x00945ca0
+extern f32 g_unk00945ca0;
+// GLOBAL: LEGOBATMAN 0x00945ca4
+extern f32 g_unk00945ca4;
+// GLOBAL: LEGOBATMAN 0x00945ca8
+extern f32 g_unk00945ca8;
+// GLOBAL: LEGOBATMAN 0x00945ce4
+extern char *g_shopIconNames[7];
+// GLOBAL: LEGOBATMAN 0x00945d00
+extern nufpcomjmp_s g_unk00945d00[7];
+// GLOBAL: LEGOBATMAN 0x00945d40
+extern f32 g_unk00945d40;
+// GLOBAL: LEGOBATMAN 0x00945d44
+extern f32 g_unk00945d44;
+// GLOBAL: LEGOBATMAN 0x00945d48
+extern f32 g_unk00945d48;
+// GLOBAL: LEGOBATMAN 0x00945d60
+extern f32 g_unk00945d60;
+// GLOBAL: LEGOBATMAN 0x00945d64
+extern f32 g_unk00945d64;
+// GLOBAL: LEGOBATMAN 0x00945d68
+extern f32 g_unk00945d68;
+// GLOBAL: LEGOBATMAN 0x00945df0
+extern f32 g_unk00945df0;
+// GLOBAL: LEGOBATMAN 0x00945df4
+extern f32 g_unk00945df4;
+// GLOBAL: LEGOBATMAN 0x00945df8
+extern f32 g_unk00945df8;
+// GLOBAL: LEGOBATMAN 0x00945e3c
+extern f32 g_unk00945e3c;
+// GLOBAL: LEGOBATMAN 0x00945e40
+extern u8 g_unk00945e40[8];
+// GLOBAL: LEGOBATMAN 0x009ce7a4
+extern nuhspecial_s g_unk009ce7a4;
+// GLOBAL: LEGOBATMAN 0x009ce7b0
+extern Unk004fdce0Bolt *g_unk009ce7b0;
+// GLOBAL: LEGOBATMAN 0x009ce7b4
+extern Unk004fdce0Bolt *g_unk009ce7b4;
+// GLOBAL: LEGOBATMAN 0x009ce7b8
+extern nuhspecial_s g_unk009ce7b8;
+// GLOBAL: LEGOBATMAN 0x009ce7c4
+extern nuhspecial_s g_unk009ce7c4;
+// GLOBAL: LEGOBATMAN 0x009ce7d0
+extern i32 g_unk009ce7d0;
+// GLOBAL: LEGOBATMAN 0x009ce7d4
+extern i32 g_unk009ce7d4;
+// GLOBAL: LEGOBATMAN 0x009ce7d8
+extern i32 g_unk009ce7d8;
+// GLOBAL: LEGOBATMAN 0x009ce7dc
+extern i32 g_unk009ce7dc;
+// GLOBAL: LEGOBATMAN 0x009ce7ec
+extern nuvec_s *g_unk009ce7ec;
+// GLOBAL: LEGOBATMAN 0x009ce7f0
+extern nuvec_s g_unk009ce7f0;
+// GLOBAL: LEGOBATMAN 0x009ce808
+extern nuvec_s g_unk009ce808;
+// GLOBAL: LEGOBATMAN 0x009ce814
+extern f32 g_unk009ce814[16];
+// GLOBAL: LEGOBATMAN 0x009ce854
+extern f32 g_unk009ce854;
+// GLOBAL: LEGOBATMAN 0x009ce858
+extern GameObject_s *g_unk009ce858;
+// GLOBAL: LEGOBATMAN 0x009ce864
+extern nuvec_s g_unk009ce864;
+// GLOBAL: LEGOBATMAN 0x009ce870
+extern Unk505b70Entry g_unk009ce870[10];
+// GLOBAL: LEGOBATMAN 0x009ce8c0
+extern GIZAIMESSAGE_s *g_unk009ce8c0;
+// GLOBAL: LEGOBATMAN 0x009ce8c4
+extern nuhspecial_s g_unk009ce8c4;
+// GLOBAL: LEGOBATMAN 0x009ce8d0
+extern f32 g_unk009ce8d0;
+// GLOBAL: LEGOBATMAN 0x009ce8e0
+extern nuvec_s g_unk009ce8e0;
+// GLOBAL: LEGOBATMAN 0x009ce8f0
+extern i32 g_unk009ce8f0;
+// GLOBAL: LEGOBATMAN 0x009ce8f8
+extern nuhspecial_s g_unk009ce8f8;
+// GLOBAL: LEGOBATMAN 0x009ce904
+extern f32 g_unk009ce904;
+// GLOBAL: LEGOBATMAN 0x009ce908
+extern nuhspecial_s g_unk009ce908;
+// GLOBAL: LEGOBATMAN 0x009ce914
+extern nuhspecial_s g_unk009ce914;
+// GLOBAL: LEGOBATMAN 0x009ce920
+extern numtx_s g_unk009ce920;
+// GLOBAL: LEGOBATMAN 0x009ce960
+extern nuhspecial_s g_unk009ce960;
+// GLOBAL: LEGOBATMAN 0x009ce96c
+extern nuvec_s g_unk009ce96c;
+// GLOBAL: LEGOBATMAN 0x009ce978
+extern nuvec_s g_unk009ce978;
+// GLOBAL: LEGOBATMAN 0x009ce984
+extern GIZAIMESSAGE_s *g_unk009ce984;
+// GLOBAL: LEGOBATMAN 0x009ce988
+extern void *g_unk009ce988;
+// GLOBAL: LEGOBATMAN 0x009ce994
+extern nuhspecial_s g_unk009ce994;
+// GLOBAL: LEGOBATMAN 0x009ce9a0
+extern numtx_s g_unk009ce9a0;
+// GLOBAL: LEGOBATMAN 0x009ce9e0
+extern nuhspecial_s g_unk009ce9e0;
+// GLOBAL: LEGOBATMAN 0x009cea00
+extern i32 g_unk009cea00;
+// GLOBAL: LEGOBATMAN 0x009cea80
+extern ZooDState g_unk009cea80;
+// GLOBAL: LEGOBATMAN 0x009ceacc
+extern TRENCHRUN_s trenchrun;
+// GLOBAL: LEGOBATMAN 0x009ceaec
+extern Unk0050b6a0Obj *g_unk009ceaec;
+// GLOBAL: LEGOBATMAN 0x009ceb7c
+extern i32 g_unk507d70_boss_state;
+// GLOBAL: LEGOBATMAN 0x009ceb80
+extern AIAREA_s *g_unk507d70_boss_area;
+// GLOBAL: LEGOBATMAN 0x009ceb84
+extern GIZAIMESSAGE_s *g_unk507d70_attack_message;
+// GLOBAL: LEGOBATMAN 0x009cec00
+extern EvilArcticCState g_unk009cec00;
+// GLOBAL: LEGOBATMAN 0x009cec78
+extern Unk0050b6a0Obj *g_unk009cec78;
+// GLOBAL: LEGOBATMAN 0x009cec80
+extern f32 g_unk009cec80;
+// GLOBAL: LEGOBATMAN 0x009ced8c
+extern Unk510a90S g_unk009ced8c;
+// GLOBAL: LEGOBATMAN 0x009cedb4
+extern i32 g_unk009cedb4;
+// GLOBAL: LEGOBATMAN 0x009cedb8
+extern i32 g_9cedb8;
+// GLOBAL: LEGOBATMAN 0x009cede8
+extern Unk510a90S g_unk009cede8;
+// GLOBAL: LEGOBATMAN 0x009cef4c
+extern const char *g_unk009cef4c;
+// GLOBAL: LEGOBATMAN 0x009cef50
+extern nuvec_s *g_unk009cef50;
+// GLOBAL: LEGOBATMAN 0x009cef54
+extern f32 g_unk009cef54;
+// GLOBAL: LEGOBATMAN 0x009cef58
+extern View_00510220 *g_unk009cef58;
+// GLOBAL: LEGOBATMAN 0x009cef5c
+extern GIZAIMESSAGE_s *g_unk009cef5c;
+// GLOBAL: LEGOBATMAN 0x009cef78
+extern nugscn_s *g_unk009cef78;
+// GLOBAL: LEGOBATMAN 0x009cefb8
+extern Unk5103a0Obj *g_unk009cefb8;
+// GLOBAL: LEGOBATMAN 0x009cefbc
+extern Unk510a90S g_unk009cefbc;
+// GLOBAL: LEGOBATMAN 0x009cefe4
+extern nuvec_s g_unk009cefe4;
+// GLOBAL: LEGOBATMAN 0x009ceff0
+extern f32 g_unk009ceff0;
+// GLOBAL: LEGOBATMAN 0x009ceff5
+extern char g_unk009ceff5;
+// GLOBAL: LEGOBATMAN 0x009cf3ec
+extern void *g_9cf3ec[3];
+// GLOBAL: LEGOBATMAN 0x009cf3f8
+extern i16 g_unk009cf3f8;
+// GLOBAL: LEGOBATMAN 0x009cf3fa
+extern i16 g_unk009cf3fa;
+// GLOBAL: LEGOBATMAN 0x009cf3fc
+extern i16 g_unk009cf3fc;
+// GLOBAL: LEGOBATMAN 0x009cf3fe
+extern i16 g_unk009cf3fe;
+// GLOBAL: LEGOBATMAN 0x009cf400
+extern i16 g_unk009cf400;
+// GLOBAL: LEGOBATMAN 0x009cf402
+extern i16 g_unk009cf402;
+// GLOBAL: LEGOBATMAN 0x009cf404
+extern char g_unk009cf404;
+// GLOBAL: LEGOBATMAN 0x009cf570
+extern i32 g_unk009cf570;
+// GLOBAL: LEGOBATMAN 0x009cf574
+extern i32 g_unk009cf574;
+// GLOBAL: LEGOBATMAN 0x009cf578
+extern i32 g_unk009cf578[2];
+// GLOBAL: LEGOBATMAN 0x009cf618
+extern ShopComputer *g_unk009cf618;
+// GLOBAL: LEGOBATMAN 0x009cf698
+extern i32 g_unk009cf698;
+
+// GLOBAL: LEGOBATMAN 0x0085e144
 f32 g_unk0085e144[4] = {50.0f, 0.0f, 0.0f, 50.0f};
 // GLOBAL: LEGOBATMAN 0x0085f558
 i32 g_unk0085f558[6] = {0, 26000, 0, 0, 43000};
@@ -7601,10 +7770,6 @@ f32 g_unk00945738 = 7.0f;
 f32 g_unk0094573c = 26.65f;
 // GLOBAL: LEGOBATMAN 0x0094574c
 NUVEC g_unk0094574c = {1.0f, 1.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0094582c
-f32 g_unk0094582c = 2.5f;
-// GLOBAL: LEGOBATMAN 0x00945830
-f32 g_unk00945830 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00945ca0
 f32 g_unk00945ca0 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00945ca4
@@ -7645,6 +7810,116 @@ f32 g_unk00945df8 = 0.0f;
 f32 g_unk00945e3c = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00945e40
 u8 g_unk00945e40[8] = {32, 128, 64, 32, 95, 128, 75, 95};
+// GLOBAL: LEGOBATMAN 0x00963084
+i32 g_unk00963084 = -1;
+// GLOBAL: LEGOBATMAN 0x00963088
+i32 g_unk00963088 = -1;
+// GLOBAL: LEGOBATMAN 0x0096308c
+i32 g_unk0096308c = -1;
+// GLOBAL: LEGOBATMAN 0x00963090
+i32 g_unk00963090 = -1;
+// GLOBAL: LEGOBATMAN 0x00963094
+i32 g_unk00963094 = -1;
+// GLOBAL: LEGOBATMAN 0x009630a4
+i32 g_unk009630a4 = -1;
+// GLOBAL: LEGOBATMAN 0x009630ac
+i32 g_unk009630ac = -1;
+// GLOBAL: LEGOBATMAN 0x009630b0
+i32 g_unk009630b0 = -1;
+// GLOBAL: LEGOBATMAN 0x009630b4
+i32 g_unk009630b4 = -1;
+// GLOBAL: LEGOBATMAN 0x009630b8
+i32 g_unk009630b8 = -1;
+// GLOBAL: LEGOBATMAN 0x009630bc
+i32 g_unk009630bc = -1;
+// GLOBAL: LEGOBATMAN 0x009630c0
+i32 g_unk009630c0 = -1;
+// GLOBAL: LEGOBATMAN 0x009630cc
+i32 g_unk009630cc = -1;
+// GLOBAL: LEGOBATMAN 0x009630d0
+f32 g_unk009630d0 = 0.8f;
+// GLOBAL: LEGOBATMAN 0x00963188
+i32 levspl_i_start = -1;
+// GLOBAL: LEGOBATMAN 0x0096318c
+i32 levspl_i_startcam = -1;
+// GLOBAL: LEGOBATMAN 0x00963198
+i32 LEVOBJREF_FIRSTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x0096319c
+i32 LEVOBJREF_LASTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a0
+i32 LEVOBJREF_FIRSTREFOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a4
+i32 LEVOBJREF_LASTREFOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a8
+i32 g_unk009631a8 = -1; // frame special index
+// GLOBAL: LEGOBATMAN 0x0096324c
+nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5] = {
+    {"mipmapmode", LC_BL_mipmapmode},
+    {"fix_strobing_anims", LC_BL_fix_strobing_anims},
+    {"max_ter_groups", LC_BL_max_ter_groups},
+    {"max_ter_platforms", LC_BL_max_ter_platforms}};
+// GLOBAL: LEGOBATMAN 0x00963274
+i32 g_unk00963274 = -1;
+// GLOBAL: LEGOBATMAN 0x00963278
+nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59] = {
+    {"backr", LC_AL_backr},
+    {"backg", LC_AL_backg},
+    {"backb", LC_AL_backb},
+    {"backr_top", LC_AL_backr_top},
+    {"backg_top", LC_AL_backg_top},
+    {"backb_top", LC_AL_backb_top},
+    {"backr_bottom", LC_AL_backr_bottom},
+    {"backg_bottom", LC_AL_backg_bottom},
+    {"backb_bottom", LC_AL_backb_bottom},
+    {"farclip_hack", LC_AL_farclip_hack},
+    {"farclip", LC_AL_farclip},
+    {"nearclip", LC_AL_nearclip},
+    {"farclip_pc", LC_AL_farclip},
+    {"nearclip_pc", LC_AL_nearclip},
+    {"hover_height", LC_AL_hover_height},
+    {"blobshadow_alpha", LC_AL_blobshadow_alpha},
+    {"blobshadow_fadenear", LC_AL_blobshadow_fadenear},
+    {"blobshadow_fadefar", LC_AL_blobshadow_fadefar},
+    {"reflect_range", LC_AL_reflect_range},
+    {"reflect_y", LC_AL_reflect_y},
+    {"metal", LC_AL_metal},
+    {"in_space", LC_AL_in_space},
+    {"override_nopickupgravity", LC_AL_override_nopickupgravity},
+    {"hidden_icons", LC_AL_hidden_icons},
+    {"underwater_hidden_icons", LC_AL_underwater_hidden_icons},
+    {"pickups_to_panel", LC_AL_pickups_to_panel},
+    {"forget_takeovers", LC_AL_forget_takeovers},
+    {"narrow_socks", LC_AL_narrow_socks},
+    {"camera_rain", LC_AL_camera_rain},
+    {"terrain_rain", LC_AL_terrain_rain},
+    {"double_score", LC_AL_double_score},
+    {"flat_terrain", LC_AL_flat_terrain},
+    {"cam_tilt", LC_AL_cam_tilt},
+    {"raycaststep", LC_AL_raycaststep},
+    {"plat_scan_dist", LC_AL_plat_scan_dist},
+    {"waterripple_startcol_r", LC_AL_waterripple_startcol_r},
+    {"waterripple_startcol_g", LC_AL_waterripple_startcol_g},
+    {"waterripple_startcol_b", LC_AL_waterripple_startcol_b},
+    {"waterripple_startcol_a", LC_AL_waterripple_startcol_a},
+    {"waterripple_endcol_r", LC_AL_waterripple_endcol_r},
+    {"waterripple_endcol_g", LC_AL_waterripple_endcol_g},
+    {"waterripple_endcol_b", LC_AL_waterripple_endcol_b},
+    {"waterripple_endcol_a", LC_AL_waterripple_endcol_a},
+    {"waterripple_life", LC_AL_waterripple_life},
+    {"cam_pullback_dist", LC_AL_cam_pullback_dist},
+    {"cam_lateral_dist", LC_AL_cam_lateral_dist},
+    {"cam_look_rot_mul", LC_AL_cam_look_rot_mul},
+    {"cam_look_rot_mul_x", LC_AL_cam_look_rot_mul_x},
+    {"cam_look_rot_mul_y", LC_AL_cam_look_rot_mul_y},
+    {"campos_seek", LC_AL_campos_seek},
+    {"camang_seek", LC_AL_camang_seek},
+    {"shadowtype", LC_AL_shadowtype},
+    {"shadow_type", LC_AL_shadowtype},
+    {"music", LC_AL_music},
+    {"music_other", LC_AL_music_other},
+    {"sfx_ambient", LC_AL_sfx_ambient},
+    {"conveyor", LC_AL_conveyor},
+    {"char_clip_dist", LC_AL_char_clip_dist}};
 // GLOBAL: LEGOBATMAN 0x009ce7a4
 nuhspecial_s g_unk009ce7a4 = {0};
 // GLOBAL: LEGOBATMAN 0x009ce7b0

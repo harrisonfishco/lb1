@@ -1569,3 +1569,8 @@ void RooftopFlight_C_Update(WORLDINFO_s *world) {
     }
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x0094582c
+f32 g_unk0094582c = 2.5f;
+// GLOBAL: LEGOBATMAN 0x00945830
+f32 g_unk00945830 = 0.2f;

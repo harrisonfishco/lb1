@@ -6,6 +6,9 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include <math.h>
 
+// GLOBAL: LEGOBATMAN 0x00945924
+static f32 g_unk00945924 = 0.8f;
+
 // FUNCTION: LEGOBATMAN 0x00511a40
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -31,9 +34,6 @@ struct SHOPMENU_s {
 
 // FUNCTION: LEGOBATMAN 0x00511a70
 void SHOPMENU_s::SetValue(i32 i, u32 value) { vals[i] = value; }
-
-// GLOBAL: LEGOBATMAN 0x00945924
-static f32 g_unk00945924 = 0.8f;
 
 // FUNCTION: LEGOBATMAN 0x00511a90
 f32 Unk_00511a90(void) { return 1.6f; }

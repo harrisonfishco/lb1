@@ -7,6 +7,8 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x00967214
+i32 g_unk00967214 = 1;
 // GLOBAL: LEGOBATMAN 0x009672e0
 u8 g_unk009672e0 = 40;
 // GLOBAL: LEGOBATMAN 0x009672e4
@@ -221,8 +223,6 @@ struct Obj00656ba0 {
 
   void Set(i32 unused, i32 randomise, i32 flag);
 };
-// GLOBAL: LEGOBATMAN 0x00967214
-extern i32 g_unk00967214;
 
 // FUNCTION: LEGOBATMAN 0x006569e0
 int LightningManager::AddId(void *id) {
@@ -245,8 +245,6 @@ int LightningManager::Add(void *id, Special00656990 *sp) {
   count += 1;
   return 1;
 }
-
-extern i32 g_unk00967214;
 
 struct ParticleView {
   u8 b0;

@@ -13,6 +13,12 @@
 #include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/numath/nuvec.h"
 
+// GLOBAL: LEGOBATMAN 0x00936394
+f32 DrawGameObjectsFarClip = 20.0f;
+// GLOBAL: LEGOBATMAN 0x00936398
+f32 DrawGameObjectsVehicleFarClip = 50.0f;
+// GLOBAL: LEGOBATMAN 0x009364f8
+u16 g_unk009364f8 = 65535;
 // GLOBAL: LEGOBATMAN 0x00936b74
 i32 g_unk00936b74 = 3;
 // GLOBAL: LEGOBATMAN 0x00936b78
@@ -25,22 +31,10 @@ i8 DropInConfigurationPlayer = -1;
 u8 g_unk00936c58[2] = {5, 5};
 // GLOBAL: LEGOBATMAN 0x00936c5c
 i16 g_unk00936c5c[2] = {-1, -1};
-// GLOBAL: LEGOBATMAN 0x00936c64
-f32 g_unk00936c64 = 0.02f;
-// GLOBAL: LEGOBATMAN 0x00936c68
-f32 g_unk00936c68 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00936c6c
-f32 g_unk00936c6c = 0.01f;
-// GLOBAL: LEGOBATMAN 0x00936c70
-f32 g_unk00936c70 = 0.1f;
 
 extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00936398
-extern f32 DrawGameObjectsVehicleFarClip;
-// GLOBAL: LEGOBATMAN 0x00936394
-extern f32 DrawGameObjectsFarClip;
 void NuCameraSet(i32 a);
 extern "C" void DrawGameObjectsDraw(i32 a);
 
@@ -145,8 +139,6 @@ extern nuvec_s plr_lastpos;
 extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x009ca890
 extern void *g_unk009ca890;
-// GLOBAL: LEGOBATMAN 0x009364f8
-extern u16 g_unk009364f8;
 
 struct MISSIONDATA_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);

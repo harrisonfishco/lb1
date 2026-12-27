@@ -28,6 +28,16 @@ f32 g_unk00966718 = -6.0f;
 i32 g_unk0096671c = 1;
 // GLOBAL: LEGOBATMAN 0x00966720
 i32 g_unk00966720 = 1;
+// GLOBAL: LEGOBATMAN 0x00966734
+f32 g_unk00966734[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00966744
+f32 g_unk00966744 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00966748
+f32 g_unk00966748 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00966754
+u16 g_unk00966754 = 70;
+// GLOBAL: LEGOBATMAN 0x00966758
+u16 g_unk00966758 = 10;
 // GLOBAL: LEGOBATMAN 0x00ad10a0
 i32 (*CanSuperCarryFn)(GameObject_s *object) = 0;
 // GLOBAL: LEGOBATMAN 0x00ad10a4
@@ -48,13 +58,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_006426e0(f32 a) { return NuASin(a); }
-
-// GLOBAL: LEGOBATMAN 0x00966734
-extern f32 g_unk00966734[4];
-// GLOBAL: LEGOBATMAN 0x00966744
-extern f32 g_unk00966744;
-// GLOBAL: LEGOBATMAN 0x00966748
-extern f32 g_unk00966748;
 
 // FUNCTION: LEGOBATMAN 0x006428f0
 void FUN_006428f0(i32 flag, f32 s) {
@@ -517,11 +520,6 @@ void FUN_006435c0(char *obj) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00966754
-extern u16 g_unk00966754;
-// GLOBAL: LEGOBATMAN 0x00966758
-extern u16 g_unk00966758;
 
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;

@@ -48,8 +48,6 @@ i32 panel_gizmotype_id = -1;
 GizPanelDrawInfo g_unk0093e714[1] = {{237, -1, 240, -1, -1, -1, -1, 242, 241,
                                       64, -1, 0.0f, 0.0f, "ElecHand_Mach",
                                       "Joker_Buzzer_Motor_lp"}};
-// GLOBAL: LEGOBATMAN 0x0093e824
-f32 g_unk0093e824 = 5.76f;
 
 // FUNCTION: LEGOBATMAN 0x0048eee0
 static f32 NuSinApprox(i32 angle);

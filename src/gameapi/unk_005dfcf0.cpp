@@ -76,10 +76,11 @@ static char *Ledge_OutputNames[2] = {"CanUse", "Occupied"};
 f32 g_unk009615a0 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x009615a4
 i32 g_unk009615a4 = 1;
-// GLOBAL: LEGOBATMAN 0x00961664
-i32 g_unk00961664 = -1;
 // GLOBAL: LEGOBATMAN 0x00ac7468
 i32 g_unk00ac7468 = 0;
+
+// GLOBAL: LEGOBATMAN 0x00961664
+extern i32 g_unk00961664;
 
 // FUNCTION: LEGOBATMAN 0x005dfcf0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

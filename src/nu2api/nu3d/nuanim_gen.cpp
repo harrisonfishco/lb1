@@ -4792,6 +4792,22 @@ void NuTimeBarInitEx(i32 a, i32 b) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00897c0c
+extern u8 CurveGroupMasks[4];
+// GLOBAL: LEGOBATMAN 0x029f3ee8
+extern i32 MaxAnimJoints;
+// GLOBAL: LEGOBATMAN 0x029f3eec
+extern Unk029f3eecHook g_unk029f3eec;
+// GLOBAL: LEGOBATMAN 0x029f3ef8
+extern ANI3_BUFFER *globalbuffer;
+// GLOBAL: LEGOBATMAN 0x029f3efc
+extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *,
+                               void *);
+// GLOBAL: LEGOBATMAN 0x029f3f00
+extern int NumQuatPushes;
+// GLOBAL: LEGOBATMAN 0x029f3f04
+extern int special_debug;
+
+// GLOBAL: LEGOBATMAN 0x00897c0c
 u8 CurveGroupMasks[4] = {2, 1, 8};
 // GLOBAL: LEGOBATMAN 0x029f3ee8
 i32 MaxAnimJoints = 0;

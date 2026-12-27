@@ -47,12 +47,6 @@ f32 g_unk00936164 = 0.005f;
 Unk41a080ViewCam g_unk00936168v = {
     0,     {1000000000.0f, 0.0f, 0.0f}, -0x2000, -29500, 2.66f, 0.0f, 120.0f,
     200.0f};
-// GLOBAL: LEGOBATMAN 0x00936284
-i32 g_unk00936284 = -1;
-// GLOBAL: LEGOBATMAN 0x00936394
-f32 DrawGameObjectsFarClip = 20.0f;
-// GLOBAL: LEGOBATMAN 0x00936398
-f32 DrawGameObjectsVehicleFarClip = 50.0f;
 // GLOBAL: LEGOBATMAN 0x009c57e8
 numtx_s g_unk009c57e8 = {0};
 // GLOBAL: LEGOBATMAN 0x009c5828

@@ -2936,6 +2936,23 @@ void Unk_00593460(void) {}
 void Unk_00593470(void) {}
 
 // GLOBAL: LEGOBATMAN 0x00a374a0
+extern u32 g_unk00a374a0;
+// GLOBAL: LEGOBATMAN 0x00a37550
+extern Unk0058f760Entry g_unk00a37550[16];
+// GLOBAL: LEGOBATMAN 0x00a375d0
+extern u8 g_unk00a375d0;
+// GLOBAL: LEGOBATMAN 0x00a375d4
+extern u32 g_unk00a375d4;
+// GLOBAL: LEGOBATMAN 0x00a93ff0
+extern char g_Unk00a93ff0;
+// GLOBAL: LEGOBATMAN 0x00a93ff8
+extern i32 g_unk00a93ff8;
+// GLOBAL: LEGOBATMAN 0x00a93ffc
+extern ThingManager *theThingManager;
+
+// GLOBAL: LEGOBATMAN 0x0095e22c
+f32 g_unk0095e22c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00a374a0
 u32 g_unk00a374a0 = 0;
 // GLOBAL: LEGOBATMAN 0x00a37550
 Unk0058f760Entry g_unk00a37550[16] = {0};

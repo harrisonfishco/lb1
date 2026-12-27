@@ -199,10 +199,6 @@ struct RtlModifierValue {
 
 // GLOBAL: LEGOBATMAN 0x0095e224
 f32 g_unk0095e224 = 0.25f;
-// GLOBAL: LEGOBATMAN 0x0095e228
-f32 g_unk0095e228 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x0095e22c
-f32 g_unk0095e22c = 1.0f;
 // gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
 
 // GLOBAL: LEGOBATMAN 0x0095e230

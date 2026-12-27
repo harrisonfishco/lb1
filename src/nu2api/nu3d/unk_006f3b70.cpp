@@ -7856,6 +7856,403 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
 }
 
 // GLOBAL: LEGOBATMAN 0x009a1a28
+extern unsigned int NuDebrisIdealDynamicVBSize;
+// GLOBAL: LEGOBATMAN 0x009a1a30
+extern DLMtx g_unk009a1a30;
+// GLOBAL: LEGOBATMAN 0x009a1a70
+extern f32 NuPrimXScale;
+// GLOBAL: LEGOBATMAN 0x009a1a74
+extern f32 NuPrimYScale;
+// GLOBAL: LEGOBATMAN 0x009a1a78
+extern u32 g_unk009a1a78;
+// GLOBAL: LEGOBATMAN 0x009a1a7c
+extern i32 g_unk009a1a7c;
+// GLOBAL: LEGOBATMAN 0x009a1db8
+extern u8 g_unk009a1db8[32];
+// GLOBAL: LEGOBATMAN 0x009a1dd8
+extern u8 g_unk009a1dd8[32];
+// GLOBAL: LEGOBATMAN 0x009a1df8
+extern u8 g_unk009a1df8[40];
+// GLOBAL: LEGOBATMAN 0x009a1e20
+extern f32 g_unk009a1e20[4];
+// GLOBAL: LEGOBATMAN 0x009a1e30
+extern f32 g_unk009a1e30[4];
+// GLOBAL: LEGOBATMAN 0x009a1e40
+extern i32 PS2_VREZ_W;
+// GLOBAL: LEGOBATMAN 0x009a1e44
+extern i32 PS2_VREZ_H;
+// GLOBAL: LEGOBATMAN 0x009a1e48
+extern i32 g_unk009a1e48;
+// GLOBAL: LEGOBATMAN 0x009a1e4c
+extern i32 g_unk009a1e4c;
+// GLOBAL: LEGOBATMAN 0x009a1e50
+extern f32 g_unk009a1e50;
+// GLOBAL: LEGOBATMAN 0x009a1e5c
+extern i32 g_unk009a1e5c;
+// GLOBAL: LEGOBATMAN 0x009a1e60
+extern i32 g_unk009a1e60;
+// GLOBAL: LEGOBATMAN 0x009a1e64
+extern i32 g_unk009a1e64;
+// GLOBAL: LEGOBATMAN 0x009a1e70
+extern i32 g_unk009a1e70;
+// GLOBAL: LEGOBATMAN 0x009a1e74
+extern void (**CurrentItemTable)(void *);
+// GLOBAL: LEGOBATMAN 0x009a2008
+extern i32 PCClipExtentsEnabled;
+// GLOBAL: LEGOBATMAN 0x009a2010
+extern Unk006f1ff0Entry *g_unk009a2010;
+// GLOBAL: LEGOBATMAN 0x009a2020
+extern u32 ClipOutcodeMask32[4];
+// GLOBAL: LEGOBATMAN 0x009a2030
+extern u32 ClipOutcodeMask16[4];
+// GLOBAL: LEGOBATMAN 0x009a2040
+extern u32 ClipOutcodeMask1[4];
+// GLOBAL: LEGOBATMAN 0x009a2050
+extern u32 ClipOutcodeMask2[4];
+// GLOBAL: LEGOBATMAN 0x009a2060
+extern u32 ClipOutcodeMask8[4];
+// GLOBAL: LEGOBATMAN 0x009a2070
+extern u32 ClipOutcodeMask4[4];
+// GLOBAL: LEGOBATMAN 0x009a2080
+extern f32 ClipOutcodeMinusOne[4];
+// GLOBAL: LEGOBATMAN 0x009a20a0
+extern f32 ClipFarLimits[4];
+// GLOBAL: LEGOBATMAN 0x009a2190
+extern int g_nutex_unresolved_tid;
+// GLOBAL: LEGOBATMAN 0x009a2194
+extern i32 g_unk_009a2194;
+// GLOBAL: LEGOBATMAN 0x009a21c0
+extern i32 FrameShaderMaterialFirstCall;
+// GLOBAL: LEGOBATMAN 0x009a21c4
+extern u32 g_unk009a21c4[4];
+// GLOBAL: LEGOBATMAN 0x009a21d4
+extern i32 g_unk009a21d4;
+// GLOBAL: LEGOBATMAN 0x009a227c
+extern f32 g_unk009a227c;
+// GLOBAL: LEGOBATMAN 0x009a2280
+extern f32 g_unk009a2280;
+// GLOBAL: LEGOBATMAN 0x009a2284
+extern f32 g_unk009a2284;
+// GLOBAL: LEGOBATMAN 0x009a2288
+extern f32 g_unk009a2288;
+// GLOBAL: LEGOBATMAN 0x009a228c
+extern u8 g_unk009a228c;
+// GLOBAL: LEGOBATMAN 0x009a2290
+extern f32 g_unk009a2290;
+// GLOBAL: LEGOBATMAN 0x009a2294
+extern f32 g_unk009a2294;
+// GLOBAL: LEGOBATMAN 0x009a22d4
+extern f32 g_unk009a22d4;
+// GLOBAL: LEGOBATMAN 0x009a22d8
+extern char g_unk009a22d8;
+// GLOBAL: LEGOBATMAN 0x009a22e0
+extern f32 g_unk009a22e0;
+// GLOBAL: LEGOBATMAN 0x029dcd20
+extern unsigned int NuDebrisMaxVertexCount;
+// GLOBAL: LEGOBATMAN 0x029dcd24
+extern DebrisVertex *NuDebrisVertexData;
+// GLOBAL: LEGOBATMAN 0x029dcd2c
+extern DebrisPartHeader *NuDebrisLastHeader;
+// GLOBAL: LEGOBATMAN 0x029dcd30
+extern i32 NuDebrisFrameVertexCount;
+// GLOBAL: LEGOBATMAN 0x029dcd34
+extern struct Unk029dcd34 **g_unk029dcd34;
+// GLOBAL: LEGOBATMAN 0x029dcd38
+extern i32 g_unk029dcd38;
+// GLOBAL: LEGOBATMAN 0x029dcd40
+extern i32 g_unk029dcd40;
+// GLOBAL: LEGOBATMAN 0x029dcd44
+extern f32 NuPrimXBias;
+// GLOBAL: LEGOBATMAN 0x029dcd48
+extern f32 NuPrimYBias;
+// GLOBAL: LEGOBATMAN 0x029dcd4c
+extern u32 g_unk029dcd4c;
+// GLOBAL: LEGOBATMAN 0x029dcd50
+extern u32 g_unk029dcd50;
+// GLOBAL: LEGOBATMAN 0x029dcd54
+extern i32 g_unk029dcd54;
+// GLOBAL: LEGOBATMAN 0x029dcd58
+extern i32 g_unk029dcd58;
+// GLOBAL: LEGOBATMAN 0x029dcd5c
+extern i32 g_unk029dcd5c;
+// GLOBAL: LEGOBATMAN 0x029dcd60
+extern i32 g_unk029dcd60;
+// GLOBAL: LEGOBATMAN 0x029dcd64
+extern i32 g_unk029dcd64;
+// GLOBAL: LEGOBATMAN 0x029dcd68
+extern i32 g_unk029dcd68;
+// GLOBAL: LEGOBATMAN 0x029dcd6c
+extern i32 g_unk029dcd6c;
+// GLOBAL: LEGOBATMAN 0x029dcd70
+extern i32 g_unk029dcd70;
+// GLOBAL: LEGOBATMAN 0x029dcd74
+extern i32 g_unk029dcd74;
+// GLOBAL: LEGOBATMAN 0x029dcd78
+extern i32 g_unk029dcd78;
+// GLOBAL: LEGOBATMAN 0x029dcd7c
+extern i32 g_unk029dcd7c;
+// GLOBAL: LEGOBATMAN 0x029dcd80
+extern Unk6f5590Shaders *g_unk029dcd80;
+// GLOBAL: LEGOBATMAN 0x029dcd84
+extern i32 g_unk029dcd84;
+// GLOBAL: LEGOBATMAN 0x029dcd88
+extern i32 g_unk029dcd88;
+// GLOBAL: LEGOBATMAN 0x029dcd8c
+extern i32 g_unk029dcd8c;
+// GLOBAL: LEGOBATMAN 0x029dcd90
+extern i32 g_unk029dcd90;
+// GLOBAL: LEGOBATMAN 0x029dcd94
+extern i32 g_unk029dcd94;
+// GLOBAL: LEGOBATMAN 0x029dcd9c
+extern i32 g_unk029dcd9c;
+// GLOBAL: LEGOBATMAN 0x029dcda4
+extern f32 g_unk029dcda4;
+// GLOBAL: LEGOBATMAN 0x029dcda8
+extern f32 g_unk029dcda8;
+// GLOBAL: LEGOBATMAN 0x029dcdac
+extern u32 g_unk029dcdac;
+// GLOBAL: LEGOBATMAN 0x029dcdb0
+extern u32 g_unk029dcdb0;
+// GLOBAL: LEGOBATMAN 0x029dcdb8
+extern i32 g_unk029dcdb8;
+// GLOBAL: LEGOBATMAN 0x029dcdbc
+extern i32 g_unk029dcdbc;
+// GLOBAL: LEGOBATMAN 0x029dcdd4
+extern u32 g_unk029dcdd4;
+// Scene upload buffer (nugscn_dlist.cpp): start / cursor / end of the
+// temporary read buffer.
+// GLOBAL: LEGOBATMAN 0x029dcdd8
+extern u8 *g_unk029dcdd8;
+// GLOBAL: LEGOBATMAN 0x029dcddc
+extern u8 *g_unk029dcddc;
+// GLOBAL: LEGOBATMAN 0x029dcde0
+extern u8 *g_unk029dcde0;
+// GLOBAL: LEGOBATMAN 0x029dcde8
+extern struct NUGSCN_s *PCRegisteredNativeScenes[100];
+// GLOBAL: LEGOBATMAN 0x029dcf80
+extern NUVEC4BLOCK ClipCornerBlocks[2];
+// GLOBAL: LEGOBATMAN 0x029dd000
+extern NUVEC4BLOCK ClipTransformedBlocks[2];
+// GLOBAL: LEGOBATMAN 0x029dd080
+extern Unk006f3890TexPool g_Unk029dd080;
+// GLOBAL: LEGOBATMAN 0x029dd988
+extern POST_SHADER_PROGRAM_POOL PostShaderProgramPool;
+// GLOBAL: LEGOBATMAN 0x029ddd94
+extern PC_EFFECT_SURFACE g_unk029ddd94;
+// GLOBAL: LEGOBATMAN 0x029dddd0
+extern PC_EFFECT_SURFACE g_unk029dddd0;
+// GLOBAL: LEGOBATMAN 0x029dddf0
+extern char g_unk029dddf0[128];
+// GLOBAL: LEGOBATMAN 0x029de270
+extern NUMTX g_unk029de270;
+// GLOBAL: LEGOBATMAN 0x029de2b0
+extern NUMTX g_unk029de2b0;
+// GLOBAL: LEGOBATMAN 0x029de2f0
+extern NUMTX g_unk029de2f0;
+// GLOBAL: LEGOBATMAN 0x029de330
+extern f32 g_rndr_f_29de330[4];
+// GLOBAL: LEGOBATMAN 0x029de340
+extern f32 FrameShaderMaterialAnimationTime;
+// GLOBAL: LEGOBATMAN 0x029de348
+extern DLMtx g_unk029de348;
+// GLOBAL: LEGOBATMAN 0x029de388
+extern DLMtx g_unk029de388;
+// GLOBAL: LEGOBATMAN 0x029de3c8
+extern char g_unk029de3c8;
+// GLOBAL: LEGOBATMAN 0x029de3c9
+extern char g_unk029de3c9;
+// GLOBAL: LEGOBATMAN 0x029de408
+extern f32 g_unk029de408[4];
+// GLOBAL: LEGOBATMAN 0x029de420
+extern InitMtl *g_unk029de420;
+// GLOBAL: LEGOBATMAN 0x029de424
+extern i32 vport_inval;
+// GLOBAL: LEGOBATMAN 0x029de428
+extern char g_texAnmVars[0x100][0x15];
+// GLOBAL: LEGOBATMAN 0x029df928
+extern i32 g_unk029df928;
+// GLOBAL: LEGOBATMAN 0x029df92c
+extern i32 g_unk029df92c;
+// GLOBAL: LEGOBATMAN 0x029df930
+extern NUMTX NuPortalLocalView;
+// GLOBAL: LEGOBATMAN 0x029df970
+extern unsigned char g_dynamicLightUsed[20];
+// GLOBAL: LEGOBATMAN 0x029df984
+extern u32 g_unk029df984;
+// GLOBAL: LEGOBATMAN 0x029df988
+extern i32 g_unk029df988;
+// GLOBAL: LEGOBATMAN 0x029df98c
+extern "C" extern "C" u32 nta_sig_old;
+// GLOBAL: LEGOBATMAN 0x029df990
+extern CameraSavedState CameraSavedStates[16];
+// GLOBAL: LEGOBATMAN 0x029e3a90
+extern i32 NuQFntCSModeStack[16];
+// GLOBAL: LEGOBATMAN 0x029e3ad4
+extern i32 g_unk029e3ad4;
+// GLOBAL: LEGOBATMAN 0x029e3adc
+extern int g_texAnmNumVars;
+// GLOBAL: LEGOBATMAN 0x029e3b20
+extern int g_texAnmNameOp[0x40];
+// GLOBAL: LEGOBATMAN 0x029e3c20
+extern "C" extern "C" i32 nta_iframetime;
+// GLOBAL: LEGOBATMAN 0x029e3c24
+extern i16 NuPortalRoomsVisited[16];
+// GLOBAL: LEGOBATMAN 0x029e3c58
+extern u32 *g_unk029e3c58;
+// GLOBAL: LEGOBATMAN 0x029e3c5c
+extern InitMtl *g_unk029e3c5c;
+// GLOBAL: LEGOBATMAN 0x029e3c60
+extern "C" extern "C" VARIPTR fstack;
+// GLOBAL: LEGOBATMAN 0x029e3c64
+extern "C" extern "C" i32 *NuPortalFrustumCount;
+// GLOBAL: LEGOBATMAN 0x029e3c6c
+extern f32 g_unk029e3c6c;
+// The camera's clip planes, a CameraClipPlanesBlock: the sides at 0, the wider
+// sides at 16, near and far at 32, and the absolute values of the sides at 52
+// and 68.
+// GLOBAL: LEGOBATMAN 0x029e3c70
+extern f32 g_unk029e3c70[84];
+// GLOBAL: LEGOBATMAN 0x029e6380
+extern NuShadowLightManagerUnk nuspecial_shadow_manager;
+// GLOBAL: LEGOBATMAN 0x029e6408
+extern i32 g_unk029e6408;
+// GLOBAL: LEGOBATMAN 0x029e640c
+extern f32 zx;
+// GLOBAL: LEGOBATMAN 0x029e6410
+extern u8 g_unk029e6410[256];
+// GLOBAL: LEGOBATMAN 0x029e6514
+extern int nuspecial_nshadowlights;
+// GLOBAL: LEGOBATMAN 0x029e6518
+extern i32 g_unk029e6518;
+// GLOBAL: LEGOBATMAN 0x029e651c
+extern "C" extern "C" VARIPTR fstack_limit;
+// GLOBAL: LEGOBATMAN 0x029edb20
+extern i32 g_unk029edb20[16];
+// GLOBAL: LEGOBATMAN 0x029edb64
+extern InitMtl *g_defaultMtl29edb64;
+// GLOBAL: LEGOBATMAN 0x029edb68
+extern "C" extern "C" u32 nta_sig_on;
+// GLOBAL: LEGOBATMAN 0x029edb70
+extern NUMTX VisibilityPrimaryPlaneMatrix;
+// GLOBAL: LEGOBATMAN 0x029edbf0
+extern NUMTX VisibilityAlternateWorldMatrix;
+// GLOBAL: LEGOBATMAN 0x029edc30
+extern NUMTX VisibilityAlternatePlaneMatrix;
+// GLOBAL: LEGOBATMAN 0x029edc70
+extern int g_texAnmNumNames;
+// GLOBAL: LEGOBATMAN 0x029edc74
+extern "C" extern "C" VARIPTR fstack_top;
+// GLOBAL: LEGOBATMAN 0x029edc78
+extern NUVEC NuRndrDebBase;
+// GLOBAL: LEGOBATMAN 0x029edc84
+extern nulight_s *nuspecial_shadowlights[4];
+// GLOBAL: LEGOBATMAN 0x029edc94
+extern u32 *g_unk029edc94;
+// GLOBAL: LEGOBATMAN 0x029edc98
+extern i32 NuLgtLaserCnt;
+// GLOBAL: LEGOBATMAN 0x029edc9c
+extern f32 g_unk029edc9c;
+// GLOBAL: LEGOBATMAN 0x029edca0
+extern "C" extern "C" PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64];
+// A linear pool over a static buffer.
+// GLOBAL: LEGOBATMAN 0x029edfa0
+extern char g_unk029edfa0[0x800];
+// GLOBAL: LEGOBATMAN 0x029ee7a0
+extern unsigned char QuatPushes[4];
+// GLOBAL: LEGOBATMAN 0x029ee7a4
+extern u32 *g_unk029ee7a4;
+// GLOBAL: LEGOBATMAN 0x029ee7ac
+extern "C" extern "C" u32 nta_sig_off;
+// GLOBAL: LEGOBATMAN 0x029ee7b0
+extern NUMTX VisibilityPrimaryWorldMatrix;
+// GLOBAL: LEGOBATMAN 0x029ee850
+extern int nuspecial_shadowLightClipOverrides[4];
+// GLOBAL: LEGOBATMAN 0x029ee860
+extern i32 NuRndrStopUpdate;
+// GLOBAL: LEGOBATMAN 0x029ee864
+extern u8 *g_unk029ee864;
+// GLOBAL: LEGOBATMAN 0x029ee86c
+extern i32 g_unk029ee86c;
+// GLOBAL: LEGOBATMAN 0x029ee870
+extern i32 *g_unk029ee870;
+// GLOBAL: LEGOBATMAN 0x029ee878
+extern i32 g_unk029ee878;
+// GLOBAL: LEGOBATMAN 0x029ee87c
+extern i32 g_unk029ee87c;
+// GLOBAL: LEGOBATMAN 0x029ee880
+extern "C" extern "C" u8 fstackmem[0x3000];
+// GLOBAL: LEGOBATMAN 0x029f1880
+extern u32 g_unk029f1880;
+// GLOBAL: LEGOBATMAN 0x029f188c
+extern NUVEC NuRndrDebRangeInv;
+// GLOBAL: LEGOBATMAN 0x029f189c
+extern i32 g_unk029f189c;
+// GLOBAL: LEGOBATMAN 0x029f18a0
+extern i32 g_unk029f18a0[32];
+// GLOBAL: LEGOBATMAN 0x029f1960
+extern u32 NuPostEffectInitialisedFlags;
+// GLOBAL: LEGOBATMAN 0x029f1964
+extern int nuspecial_shadowLightHaveClipOverrides;
+// GLOBAL: LEGOBATMAN 0x029f1968
+extern NUVEC g_NumtlUnk_29f1968[8];
+// GLOBAL: LEGOBATMAN 0x029f19d4
+extern i32 g_unk029f19d4;
+// GLOBAL: LEGOBATMAN 0x029f19d8
+extern NUMTX NuCameraScalingTemplate;
+// GLOBAL: LEGOBATMAN 0x029f1a18
+extern i32 g_unk029f1a18;
+// GLOBAL: LEGOBATMAN 0x029f1a1c
+extern i32 NuLgtArcLaserCnt;
+// GLOBAL: LEGOBATMAN 0x029f1a20
+extern NUMTX VisibilityAlternateAbsoluteMatrix;
+// GLOBAL: LEGOBATMAN 0x029f1aa0
+extern NUVEC NuRndrDebRange;
+// GLOBAL: LEGOBATMAN 0x029f1b04
+extern Unk006e92e0Geom *g_unk029f1b04;
+// GLOBAL: LEGOBATMAN 0x029f1b08
+extern void *g_unk029f1b08;
+// GLOBAL: LEGOBATMAN 0x029f1b0c
+extern void *g_unk029f1b0c;
+// GLOBAL: LEGOBATMAN 0x029f1b10
+extern i32 g_unk029f1b10;
+// GLOBAL: LEGOBATMAN 0x029f1b14
+extern PC_DYNAMIC_GEOMETRY *g_unk029f1b14;
+// GLOBAL: LEGOBATMAN 0x029f1b18
+extern Unk006e9c90Arg *g_unk029f1b18;
+// GLOBAL: LEGOBATMAN 0x029f1b1c
+extern i32 g_unk029f1b1c;
+// GLOBAL: LEGOBATMAN 0x029f1b20
+extern void *g_unk029f1b20;
+// GLOBAL: LEGOBATMAN 0x029f1b24
+extern void *g_unk029f1b24;
+// GLOBAL: LEGOBATMAN 0x029f1b28
+extern void *g_unk029f1b28;
+// GLOBAL: LEGOBATMAN 0x029f1b2c
+extern void *g_unk029f1b2c;
+// GLOBAL: LEGOBATMAN 0x029f1b30
+extern void *g_unk029f1b30;
+// GLOBAL: LEGOBATMAN 0x029f1b34
+extern void *g_unk029f1b34;
+// GLOBAL: LEGOBATMAN 0x029f1b38
+extern nueffecttex_s *g_nuInstSurfGeomUnk029f1b38;
+// GLOBAL: LEGOBATMAN 0x029f1b3c
+extern nueffecttex_s *g_nuInstSurfGeomUnk029f1b3c;
+// GLOBAL: LEGOBATMAN 0x029f1b40
+extern PcGlobalLightingState PCGlobalLightingState;
+// GLOBAL: LEGOBATMAN 0x029f1b94
+extern nuvec_s g_unk029f1b94;
+// GLOBAL: LEGOBATMAN 0x029f1ba0
+extern nuvec_s g_unk029f1ba0;
+// GLOBAL: LEGOBATMAN 0x029f1bac
+extern nuvec_s g_unk029f1bac;
+// GLOBAL: LEGOBATMAN 0x029f1bb8
+extern nuvec_s g_unk029f1bb8;
+// GLOBAL: LEGOBATMAN 0x029f1bc4
+extern nuvec_s g_unk029f1bc4;
+// GLOBAL: LEGOBATMAN 0x029f1bd0
+extern nuvec_s g_unk029f1bd0;
+
+// GLOBAL: LEGOBATMAN 0x009a1a28
 unsigned int NuDebrisIdealDynamicVBSize = 0x40000;
 // GLOBAL: LEGOBATMAN 0x009a1a30
 DLMtx g_unk009a1a30 = {{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
@@ -8024,8 +8421,6 @@ i32 g_unk029dcdb8 = 0;
 i32 g_unk029dcdbc = 0;
 // GLOBAL: LEGOBATMAN 0x029dcdd4
 u32 g_unk029dcdd4 = 0;
-// Scene upload buffer (nugscn_dlist.cpp): start / cursor / end of the
-// temporary read buffer.
 // GLOBAL: LEGOBATMAN 0x029dcdd8
 u8 *g_unk029dcdd8 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcddc
@@ -8112,9 +8507,6 @@ extern "C" extern "C" VARIPTR fstack = {0};
 extern "C" extern "C" i32 *NuPortalFrustumCount = 0;
 // GLOBAL: LEGOBATMAN 0x029e3c6c
 f32 g_unk029e3c6c = 0.0f;
-// The camera's clip planes, a CameraClipPlanesBlock: the sides at 0, the wider
-// sides at 16, near and far at 32, and the absolute values of the sides at 52
-// and 68.
 // GLOBAL: LEGOBATMAN 0x029e3c70
 f32 g_unk029e3c70[84] = {0};
 // GLOBAL: LEGOBATMAN 0x029e6380
@@ -8159,7 +8551,6 @@ i32 NuLgtLaserCnt = 0;
 f32 g_unk029edc9c = 0.0f;
 // GLOBAL: LEGOBATMAN 0x029edca0
 extern "C" extern "C" PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
-// A linear pool over a static buffer.
 // GLOBAL: LEGOBATMAN 0x029edfa0
 char g_unk029edfa0[0x800] = {0};
 // GLOBAL: LEGOBATMAN 0x029ee7a0

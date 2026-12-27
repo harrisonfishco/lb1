@@ -27,6 +27,14 @@ struct BlurParams004afd60 {
   i32 f18;
 };
 
+// GLOBAL: LEGOBATMAN 0x00940ef4
+char *g_unk00940ef4 = "null.ico";
+// GLOBAL: LEGOBATMAN 0x00940ef8
+char g_unk00940ef8[12] = "LEGO Batman";
+// GLOBAL: LEGOBATMAN 0x00940f38
+char *g_unk00940f38 = "mem_card";
+// GLOBAL: LEGOBATMAN 0x00940f40
+i32 g_unk00940f40 = 1;
 // GLOBAL: LEGOBATMAN 0x00940f44
 i32 g_unk00940f44 = 1;
 // GLOBAL: LEGOBATMAN 0x009cabc0

@@ -380,8 +380,6 @@ NUFPCOMJMP CutScene_ConfigKeywords[] = {
 // GLOBAL: LEGOBATMAN 0x00963b88
 CUT_LOCATOR_FUNCTION_ENTRY g_unk00963b88[2] = {
     {"blaster", 0, 0, 0, (void *)LocatorFunction_Blaster}, {0}};
-// GLOBAL: LEGOBATMAN 0x00963c54
-i32 g_unk00963c54 = -1;
 // GLOBAL: LEGOBATMAN 0x00acb714
 i32 CUTSTOPGAME = 0;
 // GLOBAL: LEGOBATMAN 0x00acb718

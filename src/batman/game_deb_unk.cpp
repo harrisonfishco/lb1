@@ -978,6 +978,33 @@ extern "C" void edanimStartAllPages(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009e8188
+extern i32 edanim_nearest_sound;
+// GLOBAL: LEGOBATMAN 0x009e818c
+extern i32 numtoruscolldata;
+// GLOBAL: LEGOBATMAN 0x009e8194
+extern f32 DebrisGlassV1;
+// GLOBAL: LEGOBATMAN 0x009eaea4
+extern i32 edanim_particle_type;
+// GLOBAL: LEGOBATMAN 0x009f797c
+extern i32 edanim_nearest_particle;
+// GLOBAL: LEGOBATMAN 0x009f7980
+extern i32 numspherecolldata;
+// GLOBAL: LEGOBATMAN 0x009f7a10
+extern i32 edanim_page_on[8];
+// GLOBAL: LEGOBATMAN 0x009f7a38
+extern NUVEC edanim_cam_pos;
+// GLOBAL: LEGOBATMAN 0x009f7a50
+extern DebCollEntry *spherecolldata;
+// GLOBAL: LEGOBATMAN 0x00a0f7c0
+extern NUVEC debris_collide_pt;
+// GLOBAL: LEGOBATMAN 0x00a28ae4
+extern f32 DebrisGlassU1;
+// GLOBAL: LEGOBATMAN 0x00a28b10
+extern DebCollEntry *toruscolldata;
+// GLOBAL: LEGOBATMAN 0x00a28b28
+extern i32 edanim_nearest_param_id;
+
+// GLOBAL: LEGOBATMAN 0x009e8188
 i32 edanim_nearest_sound = 0;
 // GLOBAL: LEGOBATMAN 0x009e818c
 i32 numtoruscolldata = 0;

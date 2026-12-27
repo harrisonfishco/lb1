@@ -2400,6 +2400,31 @@ void Unk_InlineUser_00798d40(EdString *s) { s->EdString::~EdString(); }
 #pragma inline_depth()
 
 // GLOBAL: LEGOBATMAN 0x009a9224
+extern f32 g_unk009a9224;
+// GLOBAL: LEGOBATMAN 0x009a9228
+extern char *EdLevelFileExtension;
+// GLOBAL: LEGOBATMAN 0x02a12590
+extern NUMTL *EdDrawMtl[2];
+// GLOBAL: LEGOBATMAN 0x02a12598
+extern i32 g_unk02a12598[8];
+// GLOBAL: LEGOBATMAN 0x02a125b8
+extern i32 g_unk02a125b8;
+// GLOBAL: LEGOBATMAN 0x02a125c8
+extern NUMTX *NewMtx;
+// GLOBAL: LEGOBATMAN 0x02a125cc
+extern ChainOwnerB *g_unk02a125cc;
+// GLOBAL: LEGOBATMAN 0x02a125d8
+extern i32 g_unk02a125d8;
+// GLOBAL: LEGOBATMAN 0x02a125dc
+extern i32 g_unk02a125dc;
+// GLOBAL: LEGOBATMAN 0x02a125e0
+extern i32 g_unk02a125e0;
+// GLOBAL: LEGOBATMAN 0x02a125e4
+extern i32 g_unk02a125e4;
+// GLOBAL: LEGOBATMAN 0x02a125e8
+extern i32 g_unk02a125e8;
+
+// GLOBAL: LEGOBATMAN 0x009a9224
 f32 g_unk009a9224 = 50.0f;
 // GLOBAL: LEGOBATMAN 0x009a9228
 char *EdLevelFileExtension = ".led";

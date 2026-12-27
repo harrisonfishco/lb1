@@ -1671,7 +1671,7 @@ SuitRouteItemData g_unk00965a18[1] = {{{"?", "?", "?"}, {0}, "??", -1}};
 // GLOBAL: LEGOBATMAN 0x00965a68
 SuitRouteList g_unk00965a68 = {(SuitRouteRecord *)g_unk00965a18, 1};
 // GLOBAL: LEGOBATMAN 0x00965a14
-SuitRouteList *g_itemTable = &g_unk00965a68;
+extern SuitRouteList *g_itemTable;
 
 // FUNCTION: LEGOBATMAN 0x00446e30
 static char SpecialRouteCharacterTypeID(char *name) {
@@ -24138,6 +24138,111 @@ static i32 Action_CycleCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
+// GLOBAL: LEGOBATMAN 0x0093af88
+extern f32 g_alertConstA;
+// GLOBAL: LEGOBATMAN 0x0093af8c
+extern f32 g_alertConstB;
+// GLOBAL: LEGOBATMAN 0x0093af90
+extern i32 GameAiLosDivisor;
+// GLOBAL: LEGOBATMAN 0x0093af94
+extern f32 DEFENDTIME;
+// GLOBAL: LEGOBATMAN 0x0093af98
+extern f32 g_unk0093af98;
+// GLOBAL: LEGOBATMAN 0x0093af9c
+extern f32 g_unk0093af9c;
+// GLOBAL: LEGOBATMAN 0x0093afa0
+extern f32 jump_stuck_time;
+// GLOBAL: LEGOBATMAN 0x0093afa4
+extern f32 draw_attention_distance;
+// GLOBAL: LEGOBATMAN 0x0093afb8
+extern char *g_unk0093afb8[4];
+// GLOBAL: LEGOBATMAN 0x0093b0a4
+extern f32 g_unk0093b0a4;
+// GLOBAL: LEGOBATMAN 0x0093b0a8
+extern char AIProcessor_OutputName[84];
+// GLOBAL: LEGOBATMAN 0x0093b104
+extern i32 g_unk0093b104;
+// GLOBAL: LEGOBATMAN 0x0093b108
+extern i32 g_unk0093b108;
+// GLOBAL: LEGOBATMAN 0x0093b110
+extern f32 idealgoalrange;
+// GLOBAL: LEGOBATMAN 0x0093b114
+extern f32 engagefiretime;
+// GLOBAL: LEGOBATMAN 0x0093b118
+extern f32 aitol;
+// GLOBAL: LEGOBATMAN 0x0093b11c
+extern f32 direction_scale;
+// GLOBAL: LEGOBATMAN 0x0093b120
+extern f32 guided_speed;
+// GLOBAL: LEGOBATMAN 0x0093b124
+extern f32 guided_life;
+// GLOBAL: LEGOBATMAN 0x0093b128
+extern f32 guided_start_time;
+// GLOBAL: LEGOBATMAN 0x0093b12c
+extern i32 guided_rotate_speed;
+// GLOBAL: LEGOBATMAN 0x0093b130
+extern f32 test_missile_scale;
+// GLOBAL: LEGOBATMAN 0x0093b140
+extern f32 g_unk0093b140;
+// GLOBAL: LEGOBATMAN 0x0093b148
+extern AICONDITIONENTRY_s g_unk0093b148[220];
+// GLOBAL: LEGOBATMAN 0x0093bb98
+extern AIACTIONENTRY_s g_unk0093bb98[273];
+// GLOBAL: LEGOBATMAN 0x009c5b48
+extern i32 nbaddies_can_see_players;
+// GLOBAL: LEGOBATMAN 0x009c5b4c
+extern i32 g_unk009c5b4c;
+// GLOBAL: LEGOBATMAN 0x009c5b50
+extern float g_unk009c5b50[1];
+// GLOBAL: LEGOBATMAN 0x009c5b54
+extern i32 g_unk009c5b54;
+// GLOBAL: LEGOBATMAN 0x009c5b58
+extern u8 aicreature_sets_alive[16];
+// GLOBAL: LEGOBATMAN 0x009c5fa8
+extern f32 party_follow_offsets[8];
+// GLOBAL: LEGOBATMAN 0x009c5fc8
+extern nuvec_s g_unk009c5fc8;
+// GLOBAL: LEGOBATMAN 0x009c5fd4
+extern nuvec_s g_alertPosB;
+// GLOBAL: LEGOBATMAN 0x009c5fe0
+extern float g_unk009c5fe0[1];
+// GLOBAL: LEGOBATMAN 0x009c5fe4
+extern i32 party_under_cover;
+// GLOBAL: LEGOBATMAN 0x009c5fe8
+extern i32 party_cant_be_under_cover;
+// GLOBAL: LEGOBATMAN 0x009c5fec
+extern i32 ai_fighting;
+// GLOBAL: LEGOBATMAN 0x009c5ff0
+extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
+// GLOBAL: LEGOBATMAN 0x009c5ff4
+extern i32 WALKSTEALTH;
+// GLOBAL: LEGOBATMAN 0x009c5ff8
+extern AiAlertObj *g_alertObjA;
+// GLOBAL: LEGOBATMAN 0x009c5ffc
+extern f32 g_unk009c5ffc;
+// GLOBAL: LEGOBATMAN 0x009c6000
+extern AiAlertObj *g_alertObjB;
+// GLOBAL: LEGOBATMAN 0x009c6004
+extern f32 g_alertTimerB;
+// GLOBAL: LEGOBATMAN 0x009c6008
+extern f32 timetogetlos;
+// GLOBAL: LEGOBATMAN 0x009c600c
+extern f32 drop_back_in_timer;
+// GLOBAL: LEGOBATMAN 0x009c6010
+extern i32 active_neutral_count;
+// GLOBAL: LEGOBATMAN 0x009c6014
+extern i32 test_new_interaction;
+// GLOBAL: LEGOBATMAN 0x009c6018
+extern i32 debug_ignore_players;
+// GLOBAL: LEGOBATMAN 0x009c61c4
+extern i32 g_unk009c61c4;
+// GLOBAL: LEGOBATMAN 0x009c61c8
+extern struct nugspline_s *script_spline_selected;
+// GLOBAL: LEGOBATMAN 0x009c61d4
+extern u32 g_unk009c61d4;
+
+// GLOBAL: LEGOBATMAN 0x0093af74
+f32 g_unk0093af74 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0093af88
 f32 g_alertConstA = 10.0f;
 // GLOBAL: LEGOBATMAN 0x0093af8c

@@ -129,6 +129,8 @@ struct DOOR_s {
 };
 extern WORLDINFO WorldInfo[2];
 
+// GLOBAL: LEGOBATMAN 0x00960894
+WORLDINFO *WORLD = &WorldInfo[0];
 // GLOBAL: LEGOBATMAN 0x00960898
 WORLDINFO *LWORLD = WorldInfo;
 // GLOBAL: LEGOBATMAN 0x0096089c
@@ -139,10 +141,6 @@ i32 g_unk009608a0 = -1;
 volatile i32 g_unk009608a8 = -1;
 // GLOBAL: LEGOBATMAN 0x009608ac
 i32 reset_load = 1;
-// GLOBAL: LEGOBATMAN 0x00960954
-i16 g_unk00960954[2] = {0, -1};
-// GLOBAL: LEGOBATMAN 0x00960958
-SHARDSYS g_unk00960958 = {g_unk00960954, {0}, 1};
 // GLOBAL: LEGOBATMAN 0x00ab39d0
 StreamState00ab39d0 g_unk00ab39d0 = {0};
 // GLOBAL: LEGOBATMAN 0x00ab39e0
@@ -166,9 +164,6 @@ void Unk_005c8120(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005c8130
 void WorldInfo_InitOnce(void) { memset(WorldInfo, 0, 0xa790); }
-
-// GLOBAL: LEGOBATMAN 0x00960894
-WORLDINFO *WORLD = &WorldInfo[0];
 
 // from saga legoapi/world/world.cpp
 // FUNCTION: LEGOBATMAN 0x005c8150

@@ -8,10 +8,23 @@
 // FUNCTION: LEGOBATMAN 0x005a1700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gamecamera_unk.h"
 #include "playplane_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x0095f630
+static i32 g_unk0095f630 = 10;
+// GLOBAL: LEGOBATMAN 0x0095f634
+static i32 g_unk0095f634 = 15;
+// GLOBAL: LEGOBATMAN 0x0095f638
+NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
+                             {0.85f, 0.85f, 1.0f},
+                             {-0.85f, -0.85f, 1.0f},
+                             {0.85f, -0.85f, 1.0f}};
+// GLOBAL: LEGOBATMAN 0x0095f668
+f32 PP_dist = 5.0f;
 
 struct GAMECAMERA_s;
 // FUNCTION: LEGOBATMAN 0x005a1720
@@ -75,10 +88,6 @@ extern u32 g_unk0095f744;
 extern u32 g_unk0095f748;
 // GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
-// GLOBAL: LEGOBATMAN 0x0095f630
-static i32 g_unk0095f630 = 10;
-// GLOBAL: LEGOBATMAN 0x0095f634
-static i32 g_unk0095f634 = 15;
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -225,13 +234,8 @@ struct PlayCorner {
   NUVEC near_point;
   NUVEC far_point;
 };
-#include "../nu2api/numath/numtx.h"
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
-// GLOBAL: LEGOBATMAN 0x0095f638
-extern NUVEC PlayPlaneCorners[4];
-// GLOBAL: LEGOBATMAN 0x0095f668
-extern f32 PP_dist;
 // GLOBAL: LEGOBATMAN 0x00a96374
 extern i32 PlayPlanesUseRenderMtx;
 // GLOBAL: LEGOBATMAN 0x00a96098

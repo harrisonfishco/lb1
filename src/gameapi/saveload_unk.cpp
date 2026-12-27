@@ -3900,6 +3900,179 @@ extern char *TextInputButtonGlyphs[12];
 extern char *TextInputAxisGlyphs[4];
 
 // GLOBAL: LEGOBATMAN 0x0099e4dc
+extern char *g_unk0099e4dc;
+// GLOBAL: LEGOBATMAN 0x0099efd4
+extern f32 memcard_autosavecanceldelay;
+// GLOBAL: LEGOBATMAN 0x0099efe4
+extern f32 TextScaleX;
+// GLOBAL: LEGOBATMAN 0x0099efe8
+extern f32 TextScaleY;
+// GLOBAL: LEGOBATMAN 0x0099efec
+extern f32 QFONTSCALEX;
+// GLOBAL: LEGOBATMAN 0x0099eff0
+extern f32 QFONTSCALEY;
+// GLOBAL: LEGOBATMAN 0x0099eff4
+extern f32 SmartTextDefaultWidth;
+// GLOBAL: LEGOBATMAN 0x0099eff8
+extern f32 g_unk0099eff8;
+// GLOBAL: LEGOBATMAN 0x0099effc
+extern u8 text_preset_r[12];
+// GLOBAL: LEGOBATMAN 0x0099f008
+extern u8 text_preset_g[12];
+// GLOBAL: LEGOBATMAN 0x0099f014
+extern u8 text_preset_b[12];
+// GLOBAL: LEGOBATMAN 0x0099f020
+extern u32 Unk0099f020;
+// GLOBAL: LEGOBATMAN 0x0099f024
+extern i32 Unk0099f024;
+// GLOBAL: LEGOBATMAN 0x0099f028
+extern f32 STCOORDSCALE;
+// GLOBAL: LEGOBATMAN 0x0099f02c
+extern f32 g_unk0099f02c;
+// GLOBAL: LEGOBATMAN 0x0099f030
+extern char *TextInputButtonGlyphs[12];
+// GLOBAL: LEGOBATMAN 0x0099f060
+extern char *TextInputAxisGlyphs[4];
+// GLOBAL: LEGOBATMAN 0x0099f070
+extern i32 Unk0099f070;
+// GLOBAL: LEGOBATMAN 0x0099f074
+extern i32 g_unk0099f074;
+// GLOBAL: LEGOBATMAN 0x0099f078
+extern i32 Unk0099f078;
+// GLOBAL: LEGOBATMAN 0x0099f120
+extern char g_getbutton_buf[80];
+// GLOBAL: LEGOBATMAN 0x00ad7358
+extern i32 dme_rgb;
+// GLOBAL: LEGOBATMAN 0x00ad735c
+extern i32 dme_align;
+// GLOBAL: LEGOBATMAN 0x00ad7368
+extern i32 memcard_slot;
+// GLOBAL: LEGOBATMAN 0x00ad7374
+extern i32 memcard_loadneeded;
+// GLOBAL: LEGOBATMAN 0x00ad7378
+extern i32 memcard_loadstarted;
+// GLOBAL: LEGOBATMAN 0x00ad737c
+extern i32 memcard_loadfailed;
+// GLOBAL: LEGOBATMAN 0x00ad7380
+extern i32 memcard_loadcorrupt;
+// GLOBAL: LEGOBATMAN 0x00ad7384
+extern i32 memcard_saveneeded;
+// GLOBAL: LEGOBATMAN 0x00ad7388
+extern i32 memcard_savestarted;
+// GLOBAL: LEGOBATMAN 0x00ad738c
+extern i32 memcard_savefailed;
+// GLOBAL: LEGOBATMAN 0x00ad7390
+extern i32 memcard_autosaveneeded;
+// GLOBAL: LEGOBATMAN 0x00ad7394
+extern i32 memcard_autosavestarted;
+// GLOBAL: LEGOBATMAN 0x00ad7398
+extern f32 memcard_autosavepredelay;
+// GLOBAL: LEGOBATMAN 0x00ad739c
+extern f32 memcard_autosavepostdelay;
+// GLOBAL: LEGOBATMAN 0x00ad73a0
+extern i32 memcard_autosaveinprogress;
+// GLOBAL: LEGOBATMAN 0x00ad73a4
+extern i32 memcard_autosavedisabled;
+// GLOBAL: LEGOBATMAN 0x00ad73a8
+extern i32 memcard_deleteneeded;
+// GLOBAL: LEGOBATMAN 0x00ad73ac
+extern i32 memcard_deletestarted;
+// GLOBAL: LEGOBATMAN 0x00ad73b0
+extern i32 memcard_deletefailed;
+// GLOBAL: LEGOBATMAN 0x00ad73b4
+extern i32 memcard_formatme;
+// GLOBAL: LEGOBATMAN 0x00ad73b8
+extern i32 memcard_formatting;
+// GLOBAL: LEGOBATMAN 0x00ad73bc
+extern i32 memcard_formatfailed;
+// GLOBAL: LEGOBATMAN 0x00ad73c0
+extern i32 memcard_justformatted;
+// GLOBAL: LEGOBATMAN 0x00ad73d0
+extern f32 memcard_loadmessage_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73d4
+extern f32 memcard_savemessage_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73d8
+extern f32 memcard_formatmessage_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73dc
+extern f32 memcard_createmessage_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73e0
+extern f32 memcard_deletemessage_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73e4
+extern f32 memcard_loadresult_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73e8
+extern f32 memcard_saveresult_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73ec
+extern f32 memcard_formatresult_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73f0
+extern f32 memcard_createresult_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73f4
+extern f32 memcard_deleteresult_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73f8
+extern f32 memcard_message_delay;
+// GLOBAL: LEGOBATMAN 0x00ad73fc
+extern f32 memcard_result_delay;
+// GLOBAL: LEGOBATMAN 0x00ad7400
+extern i32 memcard_autosaveenabled;
+// GLOBAL: LEGOBATMAN 0x00ad7404
+extern i32 memcard_cardchanged;
+// GLOBAL: LEGOBATMAN 0x00ad7408
+extern void *memcard_savedata;
+// GLOBAL: LEGOBATMAN 0x00ad740c
+extern void *memcard_savedatabuffer;
+// GLOBAL: LEGOBATMAN 0x00ad7410
+extern i32 memcard_savedatasize;
+// GLOBAL: LEGOBATMAN 0x00ad7414
+extern i32 memcard_autosave;
+// GLOBAL: LEGOBATMAN 0x00ad7418
+extern SAVE_HASH_FN memcard_hashfn;
+// GLOBAL: LEGOBATMAN 0x00ad741c
+extern i32 g_saveUnk00ad741c;
+// GLOBAL: LEGOBATMAN 0x00ad7420
+extern void *memcard_headerdata;
+// GLOBAL: LEGOBATMAN 0x00ad7424
+extern void *memcard_headerdatabuffer;
+// GLOBAL: LEGOBATMAN 0x00ad7428
+extern i32 memcard_headerdatasize;
+// GLOBAL: LEGOBATMAN 0x00ad7430
+extern SAVE_VOID_FN savesuccessfn;
+// GLOBAL: LEGOBATMAN 0x00ad7434
+extern struct vufnt_s *QFont2D;
+// GLOBAL: LEGOBATMAN 0x00ad7438
+extern struct vufnt_s *QFont2DLower;
+// GLOBAL: LEGOBATMAN 0x00ad743c
+extern struct vufnt_s *QFont2DZ;
+// GLOBAL: LEGOBATMAN 0x00ad7440
+extern struct vufnt_s *QFont3D;
+// GLOBAL: LEGOBATMAN 0x00ad7444
+extern struct vufnt_s *QFont3DZ;
+// GLOBAL: LEGOBATMAN 0x00ad7448
+extern VUFNT *SmartTextFont;
+// GLOBAL: LEGOBATMAN 0x00ad744c
+extern void *g_unk00ad744c;
+// GLOBAL: LEGOBATMAN 0x00ad7450
+extern i32 create_qfont2dlower;
+// GLOBAL: LEGOBATMAN 0x00ad7454
+extern i32 create_qfont2dz;
+// GLOBAL: LEGOBATMAN 0x00ad7458
+extern i32 create_qfont3d;
+// GLOBAL: LEGOBATMAN 0x00ad745c
+extern i32 create_qfont3dz;
+// GLOBAL: LEGOBATMAN 0x00ad7460
+extern f32 TextCrawlTime;
+// GLOBAL: LEGOBATMAN 0x00ad7464
+extern i32 followon_line;
+// GLOBAL: LEGOBATMAN 0x00ad7468
+extern i32 TextPrintMode;
+// GLOBAL: LEGOBATMAN 0x00ad746c
+extern i32 buttonmapfn;
+// GLOBAL: LEGOBATMAN 0x00ad7470
+extern i32 g_unk00ad7470;
+// GLOBAL: LEGOBATMAN 0x00ad7474
+extern i32 MessageMtlInit;
+// GLOBAL: LEGOBATMAN 0x00ad7478
+extern i32 MenuMemCardFade;
+
+// GLOBAL: LEGOBATMAN 0x0099e4dc
 char *g_unk0099e4dc = " ";
 // GLOBAL: LEGOBATMAN 0x0099efd4
 f32 memcard_autosavecanceldelay = 1.5f;

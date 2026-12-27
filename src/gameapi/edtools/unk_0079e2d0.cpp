@@ -4357,6 +4357,33 @@ i32 FUN_007a46d0(i32 a, i32 b) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a9234
+extern f32 g_unk009a9234;
+// GLOBAL: LEGOBATMAN 0x009bd9e0
+extern const char *PcControlText[670];
+// GLOBAL: LEGOBATMAN 0x02a1260c
+extern i32 g_unk02a1260c;
+// GLOBAL: LEGOBATMAN 0x02a12610
+extern i32 g_unk02a12610;
+// GLOBAL: LEGOBATMAN 0x02a12614
+extern EdSubSystemList g_unk02a12614;
+// GLOBAL: LEGOBATMAN 0x02a12620
+extern PlaceableHelperView g_unk02a12620;
+// GLOBAL: LEGOBATMAN 0x02a141a8
+extern i32 g_unk02a141a8;
+// GLOBAL: LEGOBATMAN 0x02a141b0
+extern Unk007a4660Entry g_unk02a141b0[0x100];
+// GLOBAL: LEGOBATMAN 0x02a14db0
+extern f32 animduration_blendouttime;
+// GLOBAL: LEGOBATMAN 0x02a14dc8
+extern void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *);
+// GLOBAL: LEGOBATMAN 0x02a14e18
+extern i32 TempSPosCount;
+// GLOBAL: LEGOBATMAN 0x02a14e20
+extern NUVEC temp_pos;
+// GLOBAL: LEGOBATMAN 0x02a14f60
+extern u32 TempSLoc[2];
+
+// GLOBAL: LEGOBATMAN 0x009a9234
 f32 g_unk009a9234 = 0.1f; // saga: SplineMinStep
 // GLOBAL: LEGOBATMAN 0x009bd9e0
 const char *PcControlText[670] = {0};

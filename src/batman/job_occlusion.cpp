@@ -427,4 +427,7 @@ void Unk_007958e0() {}
 void Unk_007958f0() {}
 
 // GLOBAL: LEGOBATMAN 0x02a11970
+extern int g_jobOccCubeInitialised;
+
+// GLOBAL: LEGOBATMAN 0x02a11970
 int g_jobOccCubeInitialised = 0;

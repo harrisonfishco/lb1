@@ -187,63 +187,8 @@ i32 g_unk009622f8 = -1;
 f32 g_unk009622fc = 10.0f;
 // GLOBAL: LEGOBATMAN 0x009623a0
 static i32 g_unk009623a0 = 30;
-// GLOBAL: LEGOBATMAN 0x009623b4
-u32 g_unk009623b4 = 32;
-// GLOBAL: LEGOBATMAN 0x009623b8
-TERRSURFACE_s SurfaceTypes[32] = {
-    {"default", 1.0f, 0x0, -1, 0},
-    {"kill", 1.0f, 0x41, -1, 0},
-    {"reflect", 1.0f, 0x2, -1, 0},
-    {"unused1", 1.0f, 0x0, -1, 0},
-    {"climb", 1.0f, 0x10000, -1, 0},
-    {"magnet", 1.0f, 0x10400, -1, 0},
-    {"hack", 1.0f, 0x0, -1, 0},
-    {"deflecto", 1.0f, 0x800, -1, 0},
-    {"alwaysterrain", 1.0f, 0x0, -1, 0},
-    {"trampoline", 1.0f, 0x40000, -1, 0},
-    {"misc2", 1.0f, 0x0, -1, 0},
-    {"killreflect", 1.0f, 0x43, -1, 0},
-    {"spark", 1.0f, 0x10, -1, 0},
-    {"hot", 1.0f, 0x60, -1, 0},
-    {"misc1", 1.0f, 0x0, -1, 0},
-    {"phobiakill", 1.0f, 0x80040, -1, 0},
-    {"slippy", 0.1f, 0x440, -1, 0},
-    {"pushslippy", 0.2f, 0x20002, -1, 0},
-    {"shield", 1.0f, 0x51, -1, 0},
-    {"grabber", 1.0f, 0x200, -1, 0},
-    {"nowallshuffle", 1.0f, 0x800000, -1, 0},
-    {"grabberreflect", 1.0f, 0x202, -1, 0},
-    {"unsafe", 1.0f, 0x40, -1, 0},
-    {"damage", 1.0f, 0xc0, -1, 0},
-    {"misc3", 1.0f, 0x0, -1, 0},
-    {"detonator", 1.0f, 0x1040, -1, 0},
-    {"endhover", 1.0f, 0x0, -1, 0},
-    {"detonatorslippy", 1.0f, 0x1440, -1, 0},
-    {"conveyor", 1.0f, 0x100, -1, 0},
-    {"unsafeconveyor", 1.0f, 0x140, -1, 0},
-    {"spinforwards", 1.0f, 0x40, -1, 0},
-    {"spinbackwards", 1.0f, 0x40, -1, 0},
-};
-// The layer surfaces, indexed by terrain layer. The last entry has no name; the
-// original's unused name bytes there hold the tail of a 1.0f.
-// GLOBAL: LEGOBATMAN 0x00962738
-TERRSURFACE_s LayerTypes[17] = {
-    {"default", 1.0f, 0x0, -1, 0},       {"water", 2.0f, 0x8, -1, 0},
-    {"ignoreweapons", 2.0f, 0x0, -1, 0}, {"kill", 1.0f, 0x1, -1, 0},
-    {"snow", 1.0f, 0x0, -1, 0},          {"upkill", 1.0f, 0x0, -1, 0},
-    {"mudkill", 1.0f, 0x1, -1, 0},       {"hover", 1.0f, 0x0, -1, 0},
-    {"push", 1.0f, 0x20000, -1, 0},      {"swamp", 1.0f, 0x0, -1, 0},
-    {"misc1", 1.0f, 0x0, -1, 0},         {"misc2", 1.0f, 0x0, -1, 0},
-    {"misc3", 1.0f, 0x0, -1, 0},         {"phobia1", 1.0f, 0x100000, -1, 0},
-    {"phobia2", 1.0f, 0x200000, -1, 0},  {"phobia3", 1.0f, 0x400000, -1, 0},
-    {"hover2", 1.0f, 0x0, -1, 0},
-};
 // GLOBAL: LEGOBATMAN 0x009629c4
 i32 g_unk009629c4 = -1;
-// GLOBAL: LEGOBATMAN 0x009629c8
-i16 g_unk009629c8 = 300;
-// GLOBAL: LEGOBATMAN 0x009629cc
-i16 g_unk009629cc = 600;
 // GLOBAL: LEGOBATMAN 0x00aca210
 AreaLevelLoad LevelLoad[12] = {0};
 // GLOBAL: LEGOBATMAN 0x00aca270

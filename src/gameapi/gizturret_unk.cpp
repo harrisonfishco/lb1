@@ -47,10 +47,6 @@ i32 g_unk00967a1c = 3640;
 f32 g_unk00967a20 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00967ad0
 u16 g_unk00967ad0 = 1024;
-// GLOBAL: LEGOBATMAN 0x00967ae4
-extern "C" extern "C" char gizSpec_prefix[] = "qaz_";
-// GLOBAL: LEGOBATMAN 0x00967aec
-i32 gizspecial_gizmotype_id = -1;
 // GLOBAL: LEGOBATMAN 0x00967b94
 i32 gizaimessage_gizmotype_id = -1;
 // GLOBAL: LEGOBATMAN 0x00967b98

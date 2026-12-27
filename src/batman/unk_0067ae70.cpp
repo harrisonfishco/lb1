@@ -5,5 +5,8 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x00968eb4
+i32 g_unk00968eb4 = 45;
+
 // FUNCTION: LEGOBATMAN 0x0067ae70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

@@ -2084,6 +2084,253 @@ void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer,
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e380
+extern i32 MenuSFX;
+// GLOBAL: LEGOBATMAN 0x0099e384
+extern i32 g_unk0099e384;
+// GLOBAL: LEGOBATMAN 0x0099e388
+extern i32 MenuLanguages;
+// GLOBAL: LEGOBATMAN 0x0099e38c
+extern i32 MenusUsed;
+// GLOBAL: LEGOBATMAN 0x0099e390
+extern i32 MENUSFX_MENUMOVE;
+// GLOBAL: LEGOBATMAN 0x0099e394
+extern i32 g_unk0099e394;
+// GLOBAL: LEGOBATMAN 0x0099e398
+extern i32 MENUSFX_MENUBACK;
+// GLOBAL: LEGOBATMAN 0x0099e39c
+extern i32 MENUSFX_MENUNOENTRY;
+// GLOBAL: LEGOBATMAN 0x0099e3a0
+extern i32 g_enableButtonPrompts;
+// GLOBAL: LEGOBATMAN 0x0099e3a4
+extern f32 g_menuPromptAlphaMin;
+// GLOBAL: LEGOBATMAN 0x0099e3b4
+extern f32 MenuTopY;
+// GLOBAL: LEGOBATMAN 0x0099e3b8
+extern f32 MENUBOTY;
+// GLOBAL: LEGOBATMAN 0x0099e3cc
+extern f32 MENUDY;
+// GLOBAL: LEGOBATMAN 0x0099e3d0
+extern u8 MENUNORMALR;
+// GLOBAL: LEGOBATMAN 0x0099e3d1
+extern u8 MENUNORMALG;
+// GLOBAL: LEGOBATMAN 0x0099e3d2
+extern u8 MENUENTRYG;
+// GLOBAL: LEGOBATMAN 0x0099e3d3
+extern u8 MENUENTRYB;
+// GLOBAL: LEGOBATMAN 0x0099e3d6
+extern u8 MENUWARNR;
+// GLOBAL: LEGOBATMAN 0x0099e3d7
+extern u8 MENUFLASH0G;
+// GLOBAL: LEGOBATMAN 0x0099e3d8
+extern u8 MENUFLASH0B;
+// GLOBAL: LEGOBATMAN 0x0099e3d9
+extern u8 MENUFLASH1R;
+// GLOBAL: LEGOBATMAN 0x0099e3da
+extern u8 MENUFLASH1B;
+// GLOBAL: LEGOBATMAN 0x0099e3dc
+extern f32 dme_sx;
+// GLOBAL: LEGOBATMAN 0x0099e3e0
+extern f32 dme_sy;
+// GLOBAL: LEGOBATMAN 0x0099e3e4
+extern f32 g_unk0099e3e4;
+// GLOBAL: LEGOBATMAN 0x0099e3e8
+extern char *g_unk0099e3e8;
+// GLOBAL: LEGOBATMAN 0x0099e3ec
+extern char *g_unk0099e3ec;
+// GLOBAL: LEGOBATMAN 0x0099e3f0
+extern char *g_unk0099e3f0;
+// GLOBAL: LEGOBATMAN 0x0099e3f4
+extern char *g_unk0099e3f4;
+// GLOBAL: LEGOBATMAN 0x0099e3f8
+extern char *g_unk0099e3f8;
+// GLOBAL: LEGOBATMAN 0x0099e3fc
+extern char *g_unk0099e3fc;
+// GLOBAL: LEGOBATMAN 0x0099e404
+extern unsigned short *apitxt_YES;
+// GLOBAL: LEGOBATMAN 0x0099e408
+extern unsigned short *apitxt_NO;
+// GLOBAL: LEGOBATMAN 0x0099e40c
+extern unsigned short *g_txt_GEN_OK;
+// GLOBAL: LEGOBATMAN 0x0099e410
+extern unsigned short *g_txt_GEN_CANCEL;
+// GLOBAL: LEGOBATMAN 0x0099e414
+extern unsigned short *apitxt_RETRY;
+// GLOBAL: LEGOBATMAN 0x0099e418
+extern unsigned short *g_txt_GEN_SLOT;
+// GLOBAL: LEGOBATMAN 0x0099e41c
+extern unsigned short *g_txt_GEN_PRESENT;
+// GLOBAL: LEGOBATMAN 0x0099e420
+extern unsigned short *g_txt_GEN_EMPTY;
+// GLOBAL: LEGOBATMAN 0x0099e424
+extern unsigned short *g_txt_GEN_NOSPACE;
+// GLOBAL: LEGOBATMAN 0x0099e428
+extern unsigned short *g_txt_GEN_CONTINUE;
+// GLOBAL: LEGOBATMAN 0x0099e430
+extern unsigned short *apitxt_LOADGAME;
+// GLOBAL: LEGOBATMAN 0x0099e434
+extern unsigned short *apitxt_DELETEGAME;
+// GLOBAL: LEGOBATMAN 0x0099e438
+extern unsigned short *g_txt_GEN_GAMESAVED;
+// GLOBAL: LEGOBATMAN 0x0099e43c
+extern unsigned short *g_txt_GEN_GAMEOVERWRITTEN;
+// GLOBAL: LEGOBATMAN 0x0099e440
+extern unsigned short *g_txt_GEN_GAMELOADED;
+// GLOBAL: LEGOBATMAN 0x0099e444
+extern unsigned short *g_txt_GEN_DELETING;
+// GLOBAL: LEGOBATMAN 0x0099e448
+extern unsigned short *g_txt_GEN_FORMATTING;
+// GLOBAL: LEGOBATMAN 0x0099e44c
+extern unsigned short *g_txt_GEN_GAMEOVERWRITING;
+// GLOBAL: LEGOBATMAN 0x0099e450
+extern unsigned short *g_txt_GEN_CORRUPTLOAD;
+// GLOBAL: LEGOBATMAN 0x0099e454
+extern unsigned short *apitxt_CONFIRMLOAD;
+// GLOBAL: LEGOBATMAN 0x0099e458
+extern unsigned short *g_txt_GEN_CONFIRMSAVE;
+// GLOBAL: LEGOBATMAN 0x0099e45c
+extern unsigned short *g_txt_GEN_CONFIRMOVERWRITE;
+// GLOBAL: LEGOBATMAN 0x0099e460
+extern unsigned short *g_txt_GEN_DOYOUWANTTOSTART;
+// GLOBAL: LEGOBATMAN 0x0099e464
+extern unsigned short *g_txt_GEN_DOYOUWANTTOABORT;
+// GLOBAL: LEGOBATMAN 0x0099e468
+extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
+// GLOBAL: LEGOBATMAN 0x0099e46c
+extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
+// GLOBAL: LEGOBATMAN 0x0099e470
+extern unsigned short *g_txt_GEN_CONTINUEWITHOUTSAVING;
+// GLOBAL: LEGOBATMAN 0x0099e478
+extern unsigned short *g_txt_GEN_CONTINUEWITHOUTLOADING;
+// GLOBAL: LEGOBATMAN 0x0099e47c
+extern unsigned short *g_txt_GEN_COMPLETED;
+// GLOBAL: LEGOBATMAN 0x0099e480
+extern unsigned short *g_txt_GEN_SELECT;
+// GLOBAL: LEGOBATMAN 0x0099e484
+extern unsigned short *g_txt_GEN_BACK;
+// GLOBAL: LEGOBATMAN 0x0099e488
+extern unsigned short *g_txt_GEN_VIBRATION;
+// GLOBAL: LEGOBATMAN 0x0099e48c
+extern unsigned short *apitxt_CONFIRMDELETE;
+// GLOBAL: LEGOBATMAN 0x0099e490
+extern unsigned short *g_txt_GEN_PROGRESS;
+// GLOBAL: LEGOBATMAN 0x0099e494
+extern unsigned short *g_txt_GEN_TIMEPLAYED;
+// GLOBAL: LEGOBATMAN 0x0099e498
+extern unsigned short *g_txt_PC_CONTROLLERREMOVED;
+// GLOBAL: LEGOBATMAN 0x0099e49c
+extern unsigned short *g_txt_GEN_PCPRESSSTART;
+// GLOBAL: LEGOBATMAN 0x0099e4a0
+extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
+// GLOBAL: LEGOBATMAN 0x0099e4a4
+extern unsigned short *g_txt_GEN_CONFIRMDISABLESAVE;
+// GLOBAL: LEGOBATMAN 0x0099e4a8
+extern unsigned short *g_txt_GEN_PCPRESSSTARTFE;
+// GLOBAL: LEGOBATMAN 0x0099e4ac
+extern unsigned short *g_txt_GEN_PCPRESSSTARTP1;
+// GLOBAL: LEGOBATMAN 0x0099e4b0
+extern unsigned short *g_txt_GEN_PCPRESSSTARTP2;
+// GLOBAL: LEGOBATMAN 0x0099e4b4
+extern unsigned short *g_txt_PC_GAMESAVING;
+// GLOBAL: LEGOBATMAN 0x0099e4b8
+extern unsigned short *g_txt_PC_GAMELOADING;
+// GLOBAL: LEGOBATMAN 0x0099e4bc
+extern unsigned short *g_txt_PC_FAILEDTOLOAD;
+// GLOBAL: LEGOBATMAN 0x0099e4c0
+extern unsigned short *g_txt_PC_FAILEDTOSAVE;
+// GLOBAL: LEGOBATMAN 0x0099e4c4
+extern unsigned short *g_txt_PC_FAILEDTOOVERWRITE;
+// GLOBAL: LEGOBATMAN 0x0099e4c8
+extern unsigned short *g_txt_PC_NODATAAVAILABLE;
+// GLOBAL: LEGOBATMAN 0x0099e4cc
+extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
+// GLOBAL: LEGOBATMAN 0x0099e4d0
+extern unsigned short *g_txt_PC_FORMATTINGCOMPLETE;
+// GLOBAL: LEGOBATMAN 0x0099e4d4
+extern unsigned short *g_txt_PC_DELETECOMPLETE;
+// GLOBAL: LEGOBATMAN 0x0099e4d8
+extern unsigned short *apitxt_NOTENOUGHSPACE;
+// GLOBAL: LEGOBATMAN 0x00ad697c
+extern f32 SmartTextLongestWidth;
+// GLOBAL: LEGOBATMAN 0x00ad69c8
+extern f32 text3d_height;
+// GLOBAL: LEGOBATMAN 0x00ad69d0
+extern GAMEMENU_s GameMenu[10];
+// GLOBAL: LEGOBATMAN 0x00ad7290
+extern f32 text3d_width;
+// GLOBAL: LEGOBATMAN 0x00ad7294
+extern Unk6befa0 g_unk00ad7294;
+// GLOBAL: LEGOBATMAN 0x00ad72bc
+extern f32 MenuVideoConfirmDuration;
+// GLOBAL: LEGOBATMAN 0x00ad72c0
+extern i32 MenuVideoConfirmWait;
+// GLOBAL: LEGOBATMAN 0x00ad72c4
+extern i32 MenuDisableHeaders;
+// GLOBAL: LEGOBATMAN 0x00ad72c8
+extern i32 MenuStopDraw;
+// GLOBAL: LEGOBATMAN 0x00ad72cc
+extern i32 MenuLoadOccurred;
+// GLOBAL: LEGOBATMAN 0x00ad72d0
+extern i32 MenuLoadStarted;
+// GLOBAL: LEGOBATMAN 0x00ad72d8
+extern i32 MenuResult;
+// GLOBAL: LEGOBATMAN 0x00ad72dc
+extern i32 Menu_Overwriteflag;
+// GLOBAL: LEGOBATMAN 0x00ad72e0
+extern i32 g_unk00ad72e0;
+// GLOBAL: LEGOBATMAN 0x00ad72e4
+extern i32 MenuASCancelFinished;
+// GLOBAL: LEGOBATMAN 0x00ad72e8
+extern i32 MenuValidated;
+// GLOBAL: LEGOBATMAN 0x00ad72f0
+extern i32 g_unk00ad72f0;
+// GLOBAL: LEGOBATMAN 0x00ad72f4
+extern i32 g_unk00ad72f4;
+// GLOBAL: LEGOBATMAN 0x00ad7300
+extern f32 MenuAlpha;
+// GLOBAL: LEGOBATMAN 0x00ad7304
+extern i32 MenuA;
+// GLOBAL: LEGOBATMAN 0x00ad7308
+extern i32 MenuFadeEnabled;
+// GLOBAL: LEGOBATMAN 0x00ad730c
+extern i32 menu_pulsate_angle;
+// GLOBAL: LEGOBATMAN 0x00ad7310
+extern f32 menu_pulsate_speed;
+// GLOBAL: LEGOBATMAN 0x00ad7314
+extern f32 menu_pulsate;
+// GLOBAL: LEGOBATMAN 0x00ad7318
+extern void (*predrawfn)(menu_s *menu);
+// GLOBAL: LEGOBATMAN 0x00ad731c
+extern i32 MenuDrawDropShadows;
+// GLOBAL: LEGOBATMAN 0x00ad7330
+extern NUMTL *MenuFadeMtl;
+// GLOBAL: LEGOBATMAN 0x00ad7334
+extern i32 g_unk00ad7334;
+// GLOBAL: LEGOBATMAN 0x00ad7338
+extern i32 CurrentMenuId;
+// GLOBAL: LEGOBATMAN 0x00ad733c
+extern i32 MenuSuppressUpHeld;
+// GLOBAL: LEGOBATMAN 0x00ad7340
+extern i32 MenuSuppressDownHeld;
+// GLOBAL: LEGOBATMAN 0x00ad7344
+extern i32 MenuSuppressLeftHeld;
+// GLOBAL: LEGOBATMAN 0x00ad7348
+extern i32 MenuSuppressRightHeld;
+// GLOBAL: LEGOBATMAN 0x00ad734c
+extern f32 sfx_wait;
+// GLOBAL: LEGOBATMAN 0x00ad7350
+extern u8 MENUNORMALB;
+// GLOBAL: LEGOBATMAN 0x00ad7351
+extern u8 MENUENTRYR;
+// GLOBAL: LEGOBATMAN 0x00ad7353
+extern u8 MENUWARNG;
+// GLOBAL: LEGOBATMAN 0x00ad7354
+extern u8 MENUWARNB;
+// GLOBAL: LEGOBATMAN 0x00ad7355
+extern u8 MENUFLASH0R;
+// GLOBAL: LEGOBATMAN 0x00ad7356
+extern u8 MENUFLASH1G;
+
+// GLOBAL: LEGOBATMAN 0x0099e380
 i32 MenuSFX = -1;
 // GLOBAL: LEGOBATMAN 0x0099e384
 i32 g_unk0099e384 = -1;

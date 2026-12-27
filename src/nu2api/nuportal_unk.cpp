@@ -2561,6 +2561,89 @@ i32 NuPortalVisibility(PortalScene *scene) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a71a8
+extern i32 g_timeBarEngineColours[10];
+// GLOBAL: LEGOBATMAN 0x009a71d0
+extern i32 g_timeBarDefaultColours[16];
+// GLOBAL: LEGOBATMAN 0x009a7210
+extern i32 do_InstTree;
+// GLOBAL: LEGOBATMAN 0x009a7214
+extern i32 g_unk009a7214;
+// GLOBAL: LEGOBATMAN 0x009a7218
+extern i32 NuPortalDebugDraw;
+// GLOBAL: LEGOBATMAN 0x029f3fcc
+extern i32 g_nuTimeBarEnabled;
+// GLOBAL: LEGOBATMAN 0x029f3fd0
+extern i32 g_unk029f3fd0;
+// GLOBAL: LEGOBATMAN 0x029f3fd4
+extern i32 g_unk029f3fd4;
+// GLOBAL: LEGOBATMAN 0x029f3fd8
+extern i32 g_unk029f3fd8;
+// GLOBAL: LEGOBATMAN 0x029f3fe4
+extern i32 TreeInitialised;
+// GLOBAL: LEGOBATMAN 0x029f3fe8
+extern VisiClip *myvisi;
+// GLOBAL: LEGOBATMAN 0x029f3fec
+extern i32 NuPortalDebugEnabled;
+// GLOBAL: LEGOBATMAN 0x029f3ff0
+extern NUVEC *NuPortalOverrideCamera;
+// GLOBAL: LEGOBATMAN 0x029f3ff4
+extern i32 g_unk029f3ff4;
+// GLOBAL: LEGOBATMAN 0x029f3ff8
+extern i32 g_unk029f3ff8;
+// GLOBAL: LEGOBATMAN 0x029f3ffc
+extern i32 g_unk029f3ffc;
+// GLOBAL: LEGOBATMAN 0x029f4000
+extern i32 g_unk029f4000;
+// GLOBAL: LEGOBATMAN 0x029f4004
+extern volatile i32 g_unk029f4004;
+// GLOBAL: LEGOBATMAN 0x029f400c
+extern unsigned char g_unk_029f400c;
+// GLOBAL: LEGOBATMAN 0x029f400d
+extern unsigned char g_unk_029f400d;
+// GLOBAL: LEGOBATMAN 0x029f4530
+extern i32 g_unk029f4530;
+// GLOBAL: LEGOBATMAN 0x029f4534
+extern void *g_unk029f4534[24];
+// GLOBAL: LEGOBATMAN 0x029f45f4
+extern i32 g_unk029f45f4;
+// GLOBAL: LEGOBATMAN 0x029f45f8
+extern int g_unk029f45f8;
+// GLOBAL: LEGOBATMAN 0x029f4614
+extern i32 g_unk029f4614;
+// GLOBAL: LEGOBATMAN 0x029f4618
+extern i32 g_unk029f4618;
+// GLOBAL: LEGOBATMAN 0x029f4624
+extern i32 PCShadowPacketSequence;
+// GLOBAL: LEGOBATMAN 0x029f4628
+extern f32 g_rndr_29f4628;
+// GLOBAL: LEGOBATMAN 0x029f462c
+extern f32 g_rndr_29f462c;
+// GLOBAL: LEGOBATMAN 0x029f4630
+extern i32 PCShadowPacketCount;
+// GLOBAL: LEGOBATMAN 0x029f4634
+extern i32 g_unk029f4634;
+// GLOBAL: LEGOBATMAN 0x029f4638
+extern u32 g_unk029f4638;
+// GLOBAL: LEGOBATMAN 0x029f463c
+extern u32 g_unk029f463c;
+// GLOBAL: LEGOBATMAN 0x029f4640
+extern i32 numtl_renderplane;
+// GLOBAL: LEGOBATMAN 0x029f82b0
+extern f32 g_unk029f82b0[16];
+// GLOBAL: LEGOBATMAN 0x02a109d4
+extern f32 g_unk02a109d4;
+// GLOBAL: LEGOBATMAN 0x02a109d8
+extern f32 g_unk02a109d8;
+// GLOBAL: LEGOBATMAN 0x02a10a20
+extern NUMTX debris_box_camera_cache;
+// GLOBAL: LEGOBATMAN 0x02a10b60
+extern NUMTX g_unk02a10b60;
+// GLOBAL: LEGOBATMAN 0x02a10ba0
+extern numtx_s NuPortalProjectionInverse;
+// GLOBAL: LEGOBATMAN 0x02a10be0
+extern numtx_s NuPortalProjectionScratch;
+
+// GLOBAL: LEGOBATMAN 0x009a71a8
 i32 g_timeBarEngineColours[10] = {2130706559, 2130738944, 2130739024,
                                   2135981904, 2130706512, 2134917247,
                                   2139029504, 2135949312};

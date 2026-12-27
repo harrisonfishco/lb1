@@ -2176,15 +2176,90 @@ void Unk_InlineUser_gamepads_unk(f32 *v, f32 a, i32 i) {
 extern GAMEAUDIO *GameAudio;
 
 // GLOBAL: LEGOBATMAN 0x0095ed74
+extern f32 sticky_attack_timeout[2];
+// GLOBAL: LEGOBATMAN 0x0095ed94
+extern GAMEAUDIO *GameAudio;
+// GLOBAL: LEGOBATMAN 0x0095ed98
+extern i32 last_chatter_sfx;
+// GLOBAL: LEGOBATMAN 0x0095ed9c
+extern f32 g_unk0095ed9c;
+// GLOBAL: LEGOBATMAN 0x00a958a4
+extern variptr_u permbuffer_ptr;
+// GLOBAL: LEGOBATMAN 0x00a958a8
+extern variptr_u permbuffer_end;
+// GLOBAL: LEGOBATMAN 0x00a958ac
+extern nugscn_s *things_scene;
+// GLOBAL: LEGOBATMAN 0x00a958b0
+extern void *things_terrain;
+// GLOBAL: LEGOBATMAN 0x00a958b4
+extern nugscn_s *g_unk00a958b4;
+// GLOBAL: LEGOBATMAN 0x00a958b8
+extern VARIPTR characterbuffer_base;
+// GLOBAL: LEGOBATMAN 0x00a958bc
+extern variptr_u characterbuffer_ptr;
+// GLOBAL: LEGOBATMAN 0x00a958c0
+extern variptr_u characterbuffer_end;
+// GLOBAL: LEGOBATMAN 0x00a958d0
+extern VARIPTR superbuffer_base;
+// GLOBAL: LEGOBATMAN 0x00a958d4
+extern VARIPTR superbuffer_ptr;
+// GLOBAL: LEGOBATMAN 0x00a958d8
+extern VARIPTR superbuffer_end;
+// GLOBAL: LEGOBATMAN 0x00a958dc
+extern VARIPTR editbuffer_end;
+// GLOBAL: LEGOBATMAN 0x00a958e0
+extern i32 EDITBUFFERENDSIZE;
+
+// GLOBAL: LEGOBATMAN 0x0095ed74
 f32 sticky_attack_timeout[2] = {1.0f, 6.0f};
-// GLOBAL: LEGOBATMAN 0x0095ed7c
-i32 g_unk0095ed7c[6] = {-1, -1, -1, -1, -1, -1};
 // GLOBAL: LEGOBATMAN 0x0095ed94
 GAMEAUDIO *GameAudio = &GameAudio_Default;
 // GLOBAL: LEGOBATMAN 0x0095ed98
 i32 last_chatter_sfx = -1;
 // GLOBAL: LEGOBATMAN 0x0095ed9c
 f32 g_unk0095ed9c = 1.25f;
+// GLOBAL: LEGOBATMAN 0x0095f66c
+f32 GameCamShakeRadius = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0095f670
+f32 GameCamShakeRetarget = 0.025f;
+// GLOBAL: LEGOBATMAN 0x0095f674
+f32 GameCamShakeDirSeek = 10.0f;
+// GLOBAL: LEGOBATMAN 0x0095f678
+f32 GameCamShakeOffsetSeek = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0095f724
+u32 g_unk0095f724 = 2048;
+// GLOBAL: LEGOBATMAN 0x0095f728
+u32 g_unk0095f728 = 64;
+// GLOBAL: LEGOBATMAN 0x0095f72c
+u32 g_unk0095f72c = 128;
+// GLOBAL: LEGOBATMAN 0x0095f730
+u32 g_unk0095f730 = 32;
+// GLOBAL: LEGOBATMAN 0x0095f734
+u32 g_unk0095f734 = 16;
+// GLOBAL: LEGOBATMAN 0x0095f738
+u32 GAMEPAD_TOGGLELEFT = 5;
+// GLOBAL: LEGOBATMAN 0x0095f73c
+u32 g_unk0095f73c = 10;
+// GLOBAL: LEGOBATMAN 0x0095f740
+u32 g_unk0095f740 = 4096;
+// GLOBAL: LEGOBATMAN 0x0095f744
+u32 g_unk0095f744 = 16384;
+// GLOBAL: LEGOBATMAN 0x0095f748
+u32 g_unk0095f748 = 32768;
+// GLOBAL: LEGOBATMAN 0x0095f74c
+u32 g_unk0095f74c = 8192;
+// GLOBAL: LEGOBATMAN 0x0095f750
+i32 g_unk0095f750 = 2128;
+// GLOBAL: LEGOBATMAN 0x0095f754
+u32 g_unk0095f754 = 256;
+// GLOBAL: LEGOBATMAN 0x0095f770
+u32 GAMEPAD_LIFT = 8;
+// GLOBAL: LEGOBATMAN 0x0095f778
+u32 g_unk0095f778 = 64;
+// GLOBAL: LEGOBATMAN 0x0095f77c
+u32 g_unk0095f77c = 16;
+// GLOBAL: LEGOBATMAN 0x0095f780
+f32 g_unk0095f780 = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00a958a4
 variptr_u permbuffer_ptr = {0};
 // GLOBAL: LEGOBATMAN 0x00a958a8

@@ -61,6 +61,8 @@ struct Unk5f04d0Obj {
   Unk5f04d0Inner *f244;
 };
 
+// GLOBAL: LEGOBATMAN 0x00962144
+i32 g_unk00962144 = 1;
 // GLOBAL: LEGOBATMAN 0x00962148
 f32 g_playeritem_962148 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x0096214c
@@ -86,6 +88,36 @@ i32 g_unk00962178 = 1;
 // GLOBAL: LEGOBATMAN 0x0096217c
 f32 g_unk0096217c[4][2] = {
     {0.0f, 0.0f}, {0.25f, 0.25f}, {0.5f, 0.5f}, {0.75f, 0.75f}};
+// GLOBAL: LEGOBATMAN 0x009652e0
+f32 g_unk009652e0 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x00965304
+f32 HudCoinAdjustY = -0.006f;
+// GLOBAL: LEGOBATMAN 0x00965308
+f32 g_unk00965308 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0096530c
+f32 g_unk0096530c = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00965310
+f32 g_unk00965310 = 0.05f;
+// GLOBAL: LEGOBATMAN 0x00965318
+i32 g_unk00965318[1] = {-1};
+// GLOBAL: LEGOBATMAN 0x0096531c
+i32 g_unk0096531c = -1;
+// GLOBAL: LEGOBATMAN 0x00965604
+f32 PUNCHGAP = 0.3f;
+// GLOBAL: LEGOBATMAN 0x00965608
+f32 g_unk00965608 = 0.3f;
+// GLOBAL: LEGOBATMAN 0x0096560c
+f32 g_unk0096560c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00965610
+i32 g_unk00965610 = 1;
+// GLOBAL: LEGOBATMAN 0x00965614
+f32 g_unk00965614 = 1.25f;
+// GLOBAL: LEGOBATMAN 0x00965618
+i32 DAT_00965618 = 1;
+// GLOBAL: LEGOBATMAN 0x0096561c
+i32 g_unk0096561c = 10;
+// GLOBAL: LEGOBATMAN 0x00965620
+f32 g_unk00965620 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00ac9ce8
 UnkItemSlot g_unk00ac9ce8[32] = {0};
 // GLOBAL: LEGOBATMAN 0x00ac9fe8
@@ -5051,8 +5083,6 @@ extern i16 LEGOACT_SUPERCARRY_BASH;
 extern i16 g_unk00961aac;
 // GLOBAL: LEGOBATMAN 0x00961ad8
 extern i16 g_unk00961ad8;
-// GLOBAL: LEGOBATMAN 0x00965604
-extern f32 PUNCHGAP;
 
 struct PART_s;
 struct CONTEXTOPPONENT;
@@ -5849,9 +5879,6 @@ struct Pk6352d0Obj {
   char pad115c[0x1278 - 0x115c];
   f32 powerup_time; // 0x1278
 };
-
-// GLOBAL: LEGOBATMAN 0x009652e0
-extern f32 g_unk009652e0;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00acd9c0
@@ -6123,20 +6150,8 @@ i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
 static f32 NuSinApprox(i32 angle);
-// GLOBAL: LEGOBATMAN 0x00965308
-extern f32 g_unk00965308;
-// GLOBAL: LEGOBATMAN 0x0096530c
-extern f32 g_unk0096530c;
-// GLOBAL: LEGOBATMAN 0x00965310
-extern f32 g_unk00965310;
 // GLOBAL: LEGOBATMAN 0x00ad7290
 extern f32 text3d_width;
-// GLOBAL: LEGOBATMAN 0x00965318
-extern i32 g_unk00965318[1];
-// GLOBAL: LEGOBATMAN 0x0096531c
-extern i32 g_unk0096531c;
-// GLOBAL: LEGOBATMAN 0x00965304
-extern f32 HudCoinAdjustY;
 // GLOBAL: LEGOBATMAN 0x009631d4
 extern i32 g_unk009631d4;
 // GLOBAL: LEGOBATMAN 0x00acd9c4
@@ -7791,10 +7806,6 @@ extern i32 g_unk00ace0b0;
 extern u16 g_unk009364b8;
 // GLOBAL: LEGOBATMAN 0x00ac7454
 extern i32 g_unk00ac7454;
-// GLOBAL: LEGOBATMAN 0x0096561c
-extern i32 g_unk0096561c;
-// GLOBAL: LEGOBATMAN 0x00965620
-extern f32 g_unk00965620;
 // GLOBAL: LEGOBATMAN 0x00ab3994
 extern u8 *g_unk00ab3994;
 

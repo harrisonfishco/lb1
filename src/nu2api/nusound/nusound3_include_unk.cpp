@@ -31,6 +31,8 @@ struct NARROWSOCKEXCEPTION {
 };
 extern GAMECAMERA_s g_unk00a96130;
 
+// GLOBAL: LEGOBATMAN 0x0095ed7c
+i32 g_unk0095ed7c[6] = {-1, -1, -1, -1, -1, -1};
 // GLOBAL: LEGOBATMAN 0x0095edac
 i32 g_unk0095edac = -1;
 // GLOBAL: LEGOBATMAN 0x0095edb0
@@ -268,6 +270,10 @@ SfxNamePair005a0e40 g_sfxNames005a0e40[222] = {
 };
 // GLOBAL: LEGOBATMAN 0x0095f624
 GAMECAMERA_s *GameCam = &g_unk00a96130;
+// GLOBAL: LEGOBATMAN 0x0095f628
+i32 g_unk0095f628 = -1;
+// GLOBAL: LEGOBATMAN 0x0095f62c
+i32 g_unk0095f62c = -1;
 // GLOBAL: LEGOBATMAN 0x00a958e8
 i32 g_unk00a958e8 = 0;
 // GLOBAL: LEGOBATMAN 0x00a958ec
@@ -441,8 +447,6 @@ struct Unk5a08a0Obj {
 struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
-// GLOBAL: LEGOBATMAN 0x0095ed7c
-extern i32 g_unk0095ed7c[6];
 
 // FUNCTION: LEGOBATMAN 0x005a08a0
 static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {

@@ -8750,6 +8750,119 @@ NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f270
+extern int g_unk0099f270;
+// GLOBAL: LEGOBATMAN 0x0099f280
+extern char *iop_image_name;
+// GLOBAL: LEGOBATMAN 0x0099f284
+extern int nufile_lsn_allowed;
+// GLOBAL: LEGOBATMAN 0x0099f288
+extern NuFileDevice_s *g_unk0099f288;
+// GLOBAL: LEGOBATMAN 0x0099f290
+extern char *rdp_multichar_tokens;
+// GLOBAL: LEGOBATMAN 0x0099f294
+extern int nuapi_padrec_buffersize;
+// GLOBAL: LEGOBATMAN 0x0099f298
+extern int nuapi_min_delay;
+// GLOBAL: LEGOBATMAN 0x0099f29c
+extern unsigned short *g_txt_GAMENAME;
+// GLOBAL: LEGOBATMAN 0x0099f2a0
+extern unsigned short *g_txt_GAMETITLE;
+// GLOBAL: LEGOBATMAN 0x0099f2a4
+extern unsigned short *g_txt_GAMESUBTITLE;
+// GLOBAL: LEGOBATMAN 0x0099f2ac
+extern float ramp_rate;
+// GLOBAL: LEGOBATMAN 0x0099f2b0
+extern NuPadCurvePoint g_nuPadCurve[1];
+// GLOBAL: LEGOBATMAN 0x0099f2d8
+extern int g_nuPadUnk099f2d8;
+// GLOBAL: LEGOBATMAN 0x0099f2dc
+extern int g_nuPadUnk099f2dc;
+// GLOBAL: LEGOBATMAN 0x0099f2e0
+extern short PlayerLastPort[4];
+// GLOBAL: LEGOBATMAN 0x0099f2f0
+extern "C" extern "C" unsigned int getmasktbl[5];
+// GLOBAL: LEGOBATMAN 0x0099f304
+extern "C" extern "C" int gExplodeInitialised;
+// GLOBAL: LEGOBATMAN 0x0099f308
+extern int g_nuPadUnk099f308;
+// GLOBAL: LEGOBATMAN 0x0099f30c
+extern NUWCHAR *NuBlankString;
+// GLOBAL: LEGOBATMAN 0x0099f330
+extern unsigned short *bad_fluff;
+// GLOBAL: LEGOBATMAN 0x00af41c0
+extern NUFILEDEVICE enum_devices[16];
+// GLOBAL: LEGOBATMAN 0x00af6500
+extern f32 elapsedShaderTimeAPI;
+// GLOBAL: LEGOBATMAN 0x00af6504
+extern "C" extern "C" unsigned short len_cnt[17];
+// GLOBAL: LEGOBATMAN 0x00af6528
+extern NUFILEDEVICE devices[16];
+// GLOBAL: LEGOBATMAN 0x00af8870
+extern NuPad g_nuPads[16];
+// GLOBAL: LEGOBATMAN 0x00af90b0
+extern unsigned int implode_compsize;
+// GLOBAL: LEGOBATMAN 0x00af90b8
+extern unsigned short implode_left[0x3fb];
+// GLOBAL: LEGOBATMAN 0x00af98b0
+extern unsigned short implode_right[0x3fb];
+// GLOBAL: LEGOBATMAN 0x00afa0a8
+extern numemfile_s memfiles[20];
+// GLOBAL: LEGOBATMAN 0x00afa238
+extern int g_nuStartupStringY;
+// GLOBAL: LEGOBATMAN 0x00afa240
+extern NUFPAR _fpars[4];
+// GLOBAL: LEGOBATMAN 0x00b00850
+extern int enum_numdevices;
+// GLOBAL: LEGOBATMAN 0x00b00858
+extern unsigned int implode_origsize;
+// GLOBAL: LEGOBATMAN 0x00b00860
+extern "C" extern "C" unsigned char offset_len[0x13];
+// GLOBAL: LEGOBATMAN 0x00b00878
+extern NuFileUnk0b00878 g_nuFileUnk0b00878[256];
+// GLOBAL: LEGOBATMAN 0x00b01878
+extern "C" extern "C" unsigned char buffer[0x2000];
+// GLOBAL: LEGOBATMAN 0x00b03880
+extern int DontDoFileUpperCaseHack;
+// GLOBAL: LEGOBATMAN 0x00b0388c
+extern int nufile_buffering_enabled;
+// GLOBAL: LEGOBATMAN 0x00b03890
+extern int nufile_try_packed;
+// GLOBAL: LEGOBATMAN 0x00b03898
+extern int datsys_offset;
+// GLOBAL: LEGOBATMAN 0x00b0389c
+extern int NuFile_SwapEndianOnWrite;
+// GLOBAL: LEGOBATMAN 0x00b038a0
+extern int nufile_lasterror;
+// GLOBAL: LEGOBATMAN 0x00b038a4
+extern int g_nuFileUnk0b038a4;
+// GLOBAL: LEGOBATMAN 0x00b038b8
+extern NUFPAR *fpars;
+// GLOBAL: LEGOBATMAN 0x00b038bc
+extern char *fparbuffers;
+// GLOBAL: LEGOBATMAN 0x00b038c8
+extern char rdp_default_multichar_tokens[1];
+// GLOBAL: LEGOBATMAN 0x00b038c9
+extern char UseCorrectDeadZoning;
+// GLOBAL: LEGOBATMAN 0x00b038cc
+extern "C" extern "C" u32 g_nuTimeStartFrame;
+// GLOBAL: LEGOBATMAN 0x00b038d0
+extern void (*nuapi_endframe_callbackfn)(void);
+// GLOBAL: LEGOBATMAN 0x00b038f4
+extern int g_nuPadUnk0b038f4;
+// GLOBAL: LEGOBATMAN 0x00b038f8
+extern int g_nuPadUnk0b038f8;
+// GLOBAL: LEGOBATMAN 0x00b038fc
+extern int g_nuStrUnk0b038fc;
+// GLOBAL: LEGOBATMAN 0x00b03900
+extern NUSTRINGBANK StringBank[3];
+// GLOBAL: LEGOBATMAN 0x00b03924
+extern short g_nuPadUnk0b03924;
+// GLOBAL: LEGOBATMAN 0x00b03938
+extern i32 g_unk00b03938;
+// GLOBAL: LEGOBATMAN 0x00b03940
+extern int g_nuPadUnk0b03940;
+
+// GLOBAL: LEGOBATMAN 0x0099f270
 int g_unk0099f270 = -1;
 // GLOBAL: LEGOBATMAN 0x0099f280
 char *iop_image_name = "ioprp300.img";

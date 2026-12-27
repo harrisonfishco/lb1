@@ -8046,6 +8046,15 @@ void NuRndrInitGeneric(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00897df0
+extern NUMTX g_unk00897df0;
+// GLOBAL: LEGOBATMAN 0x009a7830
+extern char *g_unk009a7830;
+// GLOBAL: LEGOBATMAN 0x009a7878
+extern f32 g_unk009a7878[3];
+// GLOBAL: LEGOBATMAN 0x009a7888
+extern i16 g_unk009a7888[32];
+
+// GLOBAL: LEGOBATMAN 0x00897df0
 NUMTX g_unk00897df0 = {0.5f, 0.0f, 0.0f, 0.0f, 0.0f, -0.5f, 0.0f, 0.0f,
                        0.0f, 0.0f, 0.5f, 0.0f, 0.5f, 0.5f,  0.5f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a7830

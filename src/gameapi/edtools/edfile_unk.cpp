@@ -15,12 +15,6 @@
 
 // GLOBAL: LEGOBATMAN 0x0095eab0
 i32 edfile_handle = -1;
-// GLOBAL: LEGOBATMAN 0x0095eb64
-char *Text_ErrString = "";
-// GLOBAL: LEGOBATMAN 0x0095eb68
-char *txt_NULL = "?";
-// GLOBAL: LEGOBATMAN 0x0095eb6c
-char *txt_UNKNOWN = "?";
 // GLOBAL: LEGOBATMAN 0x00a94788
 i32 edfile_buffer_pointer = 0;
 // GLOBAL: LEGOBATMAN 0x00a94790

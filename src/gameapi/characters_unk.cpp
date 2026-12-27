@@ -48,6 +48,8 @@ struct HOSEMTL_s {
   u16 tid;   // 0x74
 };
 
+// GLOBAL: LEGOBATMAN 0x00963c54
+i32 g_unk00963c54 = -1;
 // GLOBAL: LEGOBATMAN 0x00963c58
 char IconPath[64] = "stuff\\icons\\";
 // GLOBAL: LEGOBATMAN 0x00963c98

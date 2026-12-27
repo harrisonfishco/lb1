@@ -21,6 +21,11 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include <stddef.h>
 #include <string.h>
 
+// GLOBAL: LEGOBATMAN 0x00967ae4
+extern "C" extern "C" char gizSpec_prefix[] = "qaz_";
+// GLOBAL: LEGOBATMAN 0x00967aec
+i32 gizspecial_gizmotype_id = -1;
+
 typedef struct GIZSPECIAL_s {
   char name[0x20];    // 0x00
   void *anim_set;     // 0x20
@@ -46,11 +51,6 @@ i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *anim_set);
 i32 GameAnimSet_Play(GAMEANIMSET_s *anim_set, f32 speed, i32 a);
 i32 GameAnimSet_Stop(GAMEANIMSET_s *anim_set);
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
-
-// GLOBAL: LEGOBATMAN 0x00967ae4
-extern "C" char gizSpec_prefix[];
-// GLOBAL: LEGOBATMAN 0x00967aec
-extern i32 gizspecial_gizmotype_id;
 
 // FUNCTION: LEGOBATMAN 0x00662a30
 i32 GizSpecial_GetMaxGizmos(void *special) {

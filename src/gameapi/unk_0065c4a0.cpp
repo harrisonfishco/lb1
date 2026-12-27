@@ -14,6 +14,10 @@ struct GameObject_s;
 i32 Unk0065ca80(char *obj, f32 *out);
 i32 FUN_0065c880(char *obj);
 
+// GLOBAL: LEGOBATMAN 0x009677f4
+f32 g_unk009677f4 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x009677f8
+f32 g_unk009677f8 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x009677fc
 f32 g_unk009677fc = 0.625f;
 // GLOBAL: LEGOBATMAN 0x00967800

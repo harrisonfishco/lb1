@@ -68,10 +68,8 @@ struct GAMEMESSAGE_s {
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
-ADDGAMEMSG AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff,
-                                 0xff, 0x80,  0,     1.0f, 0.0f, 0,    -1,
-                                 NULL, 0,     0.0f,  0.0f, NULL, NULL, NULL,
-                                 NULL, NULL,  -1,    0,    0xff};
+// GLOBAL: LEGOBATMAN 0x00960c98
+extern ADDGAMEMSG AddGameMsg_Default;
 
 // GLOBAL: LEGOBATMAN 0x00a9580c
 extern char *LEGOASCII_BIGARROW;

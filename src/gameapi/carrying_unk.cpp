@@ -30,18 +30,8 @@ f32 SUPERCARRY_JUMPSPEED = 1.4f;
 f32 g_unk0096672c = 2.0f; // boss lock-on range
 // GLOBAL: LEGOBATMAN 0x00966730
 f32 g_unk00966730 = 2.5f; // boss lock-off range
-// GLOBAL: LEGOBATMAN 0x00966734
-f32 g_unk00966734[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00966744
-f32 g_unk00966744 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00966748
-f32 g_unk00966748 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00966750
 i32 g_unk00966750 = 5599;
-// GLOBAL: LEGOBATMAN 0x00966754
-u16 g_unk00966754 = 70;
-// GLOBAL: LEGOBATMAN 0x00966758
-u16 g_unk00966758 = 10;
 // GLOBAL: LEGOBATMAN 0x00966804
 char *minikit_direction_names[6] = {"NegX", "PosX", "NegY",
                                     "PosY", "NegZ", "PosZ"};

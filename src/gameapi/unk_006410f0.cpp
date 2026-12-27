@@ -6,6 +6,15 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "emptystring_unk.h"
 
+struct SuitRouteList;
+extern SuitRouteList g_unk00965a68;
+
+// GLOBAL: LEGOBATMAN 0x00965a14
+SuitRouteList *g_itemTable = &g_unk00965a68;
+// GLOBAL: LEGOBATMAN 0x00966474
+i32 g_unk00966474 = -1;
+// GLOBAL: LEGOBATMAN 0x00966478
+i32 g_unk00966478 = -1;
 // GLOBAL: LEGOBATMAN 0x00ad0c0c
 i32 g_unk00ad0c0c = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0c10
@@ -27,10 +36,6 @@ struct Item {
   i16 id1;
   char pad4c[4];
 };
-
-struct SuitRouteList;
-// GLOBAL: LEGOBATMAN 0x00965a14
-extern SuitRouteList *g_itemTable;
 // GLOBAL: LEGOBATMAN 0x00aca450
 extern u32 g_itemMask;
 
@@ -205,10 +210,6 @@ struct Unk641450Obj {
 void Hint_SetComplete(i32 id);
 extern i32 g_unk00960db0;
 extern i32 g_unk00960db4;
-// GLOBAL: LEGOBATMAN 0x00966474
-extern i32 g_unk00966474;
-// GLOBAL: LEGOBATMAN 0x00966478
-extern i32 g_unk00966478;
 
 // FUNCTION: LEGOBATMAN 0x00641450
 void FUN_00641450(Unk641450Obj *o) {

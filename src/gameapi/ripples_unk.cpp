@@ -74,8 +74,6 @@ NUFPCOMJMP RippleEffect_ConfigKeywords[] = {
     {"end_radius", RE_end_radius},
     {0, 0},
 };
-// GLOBAL: LEGOBATMAN 0x00967214
-i32 g_unk00967214 = 1;
 // GLOBAL: LEGOBATMAN 0x00967218
 NUFPCOMJMP Lightning_ConfigKeywords[] = {
     {"set_automate", (void (*)(NUFPAR *))Unk_00657110},

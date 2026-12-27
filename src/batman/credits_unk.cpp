@@ -247,14 +247,6 @@ AREAFIXUP g_unk00940990[36] = {{"main_intro", &g_unk00aca568},
 f32 g_unk00940ee0 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00940ee4
 u32 g_unk00940ee4 = 1;
-// GLOBAL: LEGOBATMAN 0x00940ef4
-char *g_unk00940ef4 = "null.ico";
-// GLOBAL: LEGOBATMAN 0x00940ef8
-char g_unk00940ef8[12] = "LEGO Batman";
-// GLOBAL: LEGOBATMAN 0x00940f38
-char *g_unk00940f38 = "mem_card";
-// GLOBAL: LEGOBATMAN 0x00940f40
-i32 g_unk00940f40 = 1;
 // GLOBAL: LEGOBATMAN 0x009c9f78
 ANIMPACKET_s g_unk009c9f78 = {0};
 // GLOBAL: LEGOBATMAN 0x009c9fd0
@@ -547,6 +539,9 @@ f32 g_unk009ca9a8 = 0.0f;
 static f32 g_unk009cabb8 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009cabbc
 f32 g_unk009cabbc = 0.0f;
+
+// GLOBAL: LEGOBATMAN 0x00940f40
+extern i32 g_unk00940f40;
 
 // GLOBAL: LEGOBATMAN 0x029f1b40
 extern PcGlobalLightingState PCGlobalLightingState;

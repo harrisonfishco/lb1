@@ -3259,6 +3259,26 @@ void GizActions_ChangeObstTriggerType(void **flow, void *box, char **params,
 void GizAction_ForceBoxReProcess(Flow00482300 *flow, void *box, char **params,
                                  i32 count);
 // GLOBAL: LEGOBATMAN 0x0093dd78
+extern GIZACTIONDEFN_s g_gizActionDefs[38];
+
+// GLOBAL: LEGOBATMAN 0x0093e144
+extern i32 force_gizmotype_id;
+// GLOBAL: LEGOBATMAN 0x0093e148
+extern i32 GizForceSFX_load_version;
+// GLOBAL: LEGOBATMAN 0x0093e14c
+extern NUFPCOMJMP GizForceSFX_ConfigKeywords[5];
+// GLOBAL: LEGOBATMAN 0x0093e24c
+extern f32 g_unk0093e24c;
+// GLOBAL: LEGOBATMAN 0x009c6f38
+extern GIZFORCE_s *GizForceSFX_force;
+// GLOBAL: LEGOBATMAN 0x009c6f3c
+extern WORLDINFO_s *GizForceSFX_worldinfo;
+// GLOBAL: LEGOBATMAN 0x009c71c0
+extern Unk489c60Target g_unk009c71c0[461];
+// GLOBAL: LEGOBATMAN 0x009c8f24
+extern f32 g_unk009c8f24[2];
+
+// GLOBAL: LEGOBATMAN 0x0093dd78
 GIZACTIONDEFN_s g_gizActionDefs[38] = {
     {"SetVisibility", (void *)GizAction_SetVisibility, 0},
     {"SetGizmoVisibility", (void *)GizAction_SetGizmoVisibility, 0},
@@ -3298,7 +3318,6 @@ GIZACTIONDEFN_s g_gizActionDefs[38] = {
     {"HubSwitchHeroVillain", (void *)GizActions_HubSwitchHeroVillain, 0},
     {"SetRTL", (void *)GizActions_SetRTL, 0},
     {"ForceBoxReProcess", (void *)GizAction_ForceBoxReProcess, 0}};
-
 // GLOBAL: LEGOBATMAN 0x0093e144
 i32 force_gizmotype_id = -1;
 // GLOBAL: LEGOBATMAN 0x0093e148

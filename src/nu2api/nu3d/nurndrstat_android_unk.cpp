@@ -2750,6 +2750,245 @@ void Unk_006ef1e0(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a195c
+extern f32 g_unk009a195c;
+// GLOBAL: LEGOBATMAN 0x009a1960
+extern i32 g_unk009a1960;
+// GLOBAL: LEGOBATMAN 0x009a1964
+extern i32 DwaWeightCapacity;
+// GLOBAL: LEGOBATMAN 0x009a1968
+extern i32 DwaPointerCapacity;
+// GLOBAL: LEGOBATMAN 0x009a196c
+extern i32 DwaBlockCapacity;
+// GLOBAL: LEGOBATMAN 0x009a1970
+extern i32 g_dwa_limit;
+// GLOBAL: LEGOBATMAN 0x009a1974
+extern i32 g_dwa_count;
+// GLOBAL: LEGOBATMAN 0x009a1978
+extern i32 DwaEnabled;
+// GLOBAL: LEGOBATMAN 0x009a19ac
+extern i32 DwaStreamCapacity;
+// GLOBAL: LEGOBATMAN 0x009a19d4
+extern f32 NuRndrFxHeight;
+// GLOBAL: LEGOBATMAN 0x009a19d8
+extern f32 NuRndrFxPreviousHeight;
+// GLOBAL: LEGOBATMAN 0x009a19dc
+extern i32 g_unk009a19dc;
+// GLOBAL: LEGOBATMAN 0x009a19e8
+extern RPV_PREFIX RenderPostViewportPrefix;
+// GLOBAL: LEGOBATMAN 0x00b05f88
+extern i32 g_unk00b05f88;
+// GLOBAL: LEGOBATMAN 0x00b05ff0
+extern void *g_unk00b05ff0;
+// GLOBAL: LEGOBATMAN 0x00b05ff8
+extern void *g_unk00b05ff8;
+// GLOBAL: LEGOBATMAN 0x00b05ffc
+extern char g_unk00b05ffc[4];
+// GLOBAL: LEGOBATMAN 0x00b06000
+extern u32 clip_outcode_workspace_prefix[8];
+// GLOBAL: LEGOBATMAN 0x00b06080
+extern void *g_dwa_pool[2048];
+// GLOBAL: LEGOBATMAN 0x00b097c0
+extern f32 g_unk00b097c0;
+// GLOBAL: LEGOBATMAN 0x00b097c8
+extern NUMTX NuRndr_DebrisMtx;
+// GLOBAL: LEGOBATMAN 0x00b09808
+extern i32 PCDeviceSamplerInvalidation[16][2];
+// GLOBAL: LEGOBATMAN 0x00b09888
+extern void *g_unk00b09888;
+// GLOBAL: LEGOBATMAN 0x00b09890
+extern u8 g_unk00b09890[512];
+// GLOBAL: LEGOBATMAN 0x00b09a90
+extern u8 g_unk00b09a90[8192];
+// GLOBAL: LEGOBATMAN 0x00b0bab0
+extern f32 g_unk00b0bab0;
+// GLOBAL: LEGOBATMAN 0x00b0bab8
+extern i32 g_unk00b0bab8[16];
+// GLOBAL: LEGOBATMAN 0x00b0baf8
+extern f32 g_unk00b0baf8;
+// GLOBAL: LEGOBATMAN 0x00b0bb00
+extern RENDERER_CLEAR_RECORD RendererClearRecords[32];
+// GLOBAL: LEGOBATMAN 0x00b102c8
+extern NUGLOBALRNDRSTATE render_state;
+// GLOBAL: LEGOBATMAN 0x00b105a8
+extern PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
+// GLOBAL: LEGOBATMAN 0x00b109c0
+extern nuvec4_s g_rndr_b109c0;
+// GLOBAL: LEGOBATMAN 0x00b10a10
+extern RndrTexState006ec890 *g_rndr_tex_state_last;
+// Vertex shader constants: four blocks of three vectors, cleared and set as
+// one array.
+// GLOBAL: LEGOBATMAN 0x00b10a18
+extern i32 dat_00b10a18[4][12];
+// GLOBAL: LEGOBATMAN 0x00b111d8
+extern DebrisPlane NuRndr_DebrisPlane;
+// GLOBAL: LEGOBATMAN 0x00b1ba78
+extern i32 NuQFntScanY;
+// GLOBAL: LEGOBATMAN 0x00b1ba7c
+extern RndrMatView *g_rndr_mat_b1ba7c;
+// GLOBAL: LEGOBATMAN 0x00b1bf68
+extern VARIPTR g_stream_b1bf68;
+// GLOBAL: LEGOBATMAN 0x00b1bf6c
+extern f32 g_unk00b1bf6c;
+// GLOBAL: LEGOBATMAN 0x00b1bf70
+extern char g_dwa_block_pool[7506528];
+// GLOBAL: LEGOBATMAN 0x012449d0
+extern char g_unk012449d0[24309152];
+// GLOBAL: LEGOBATMAN 0x02973770
+extern char DwaBlockTable[0x400];
+// GLOBAL: LEGOBATMAN 0x02993f74
+extern u8 g_unk02993f74;
+// GLOBAL: LEGOBATMAN 0x02993f78
+extern u32 g_stream_used_2993f78;
+// GLOBAL: LEGOBATMAN 0x02993f80
+extern u8 NuPortalVisibilityBits[632];
+// GLOBAL: LEGOBATMAN 0x02995e00
+extern NUMTX clip_test_mtx;
+// GLOBAL: LEGOBATMAN 0x02995e4c
+extern f32 g_unk02995e4c;
+// GLOBAL: LEGOBATMAN 0x029960d0
+extern NUMTX RndrStateTransform;
+// GLOBAL: LEGOBATMAN 0x02996110
+extern RndrTexState006ec890 *g_rndr_tex_state_cur;
+// GLOBAL: LEGOBATMAN 0x02996158
+extern Unk_VtObj2 *NuDebrisVertexBuffers[260];
+// GLOBAL: LEGOBATMAN 0x0299656c
+extern u8 g_unk0299656c[32];
+// GLOBAL: LEGOBATMAN 0x0299658c
+extern u32 g_rndr_299658c;
+// GLOBAL: LEGOBATMAN 0x02996590
+extern u32 NuRndrFxColour;
+// GLOBAL: LEGOBATMAN 0x02996598
+extern void *g_unk02996598;
+// GLOBAL: LEGOBATMAN 0x0299659c
+extern "C" extern NUVEC4 PcGeometryDistanceOrigin;
+// GLOBAL: LEGOBATMAN 0x029965ac
+extern u32 g_unk029965ac;
+// GLOBAL: LEGOBATMAN 0x029965b0
+extern NUMTX g_unk029965b0;
+// GLOBAL: LEGOBATMAN 0x029be638
+extern NUVEC4 g_unk029be638[32];
+// GLOBAL: LEGOBATMAN 0x029d1040
+extern i32 g_unk029d1040;
+// GLOBAL: LEGOBATMAN 0x029d1048
+extern char *g_nuScreenDumpName;
+// GLOBAL: LEGOBATMAN 0x029d104c
+extern i32 g_nuScreenDumpIndex;
+// GLOBAL: LEGOBATMAN 0x029d1050
+extern i32 g_nuScreenDumpUnk029d1050;
+// GLOBAL: LEGOBATMAN 0x029d1054
+extern i32 g_nuScreenDumpUnk029d1054;
+// GLOBAL: LEGOBATMAN 0x029d1060
+extern u32 g_stream_max_used_29d1060;
+// GLOBAL: LEGOBATMAN 0x029d1064
+extern void *g_unk029d1064;
+// GLOBAL: LEGOBATMAN 0x029d106c
+extern void *g_unk029d106c;
+// GLOBAL: LEGOBATMAN 0x029d1070
+extern i32 NuQFntScanX;
+// GLOBAL: LEGOBATMAN 0x029d1078
+extern u8 g_unk029d1078[512];
+// GLOBAL: LEGOBATMAN 0x029d1278
+extern f32 g_unk029d1278;
+// GLOBAL: LEGOBATMAN 0x029dcac4
+extern int g_unk029dcac4;
+// GLOBAL: LEGOBATMAN 0x029dcac8
+extern numtx_s g_rndr_mtx_29dcac8;
+// GLOBAL: LEGOBATMAN 0x029dcb08
+extern unsigned int NuDebrisSystemBuffers[8];
+// GLOBAL: LEGOBATMAN 0x029dcb28
+extern u32 g_unk029dcb28[32];
+// GLOBAL: LEGOBATMAN 0x029dcba8
+extern void *g_unk029dcba8;
+// GLOBAL: LEGOBATMAN 0x029dcbb8
+extern i32 g_unk029dcbb8;
+// GLOBAL: LEGOBATMAN 0x029dcbcc
+extern f32 g_unk029dcbcc;
+// GLOBAL: LEGOBATMAN 0x029dcbd0
+extern f32 g_unk029dcbd0;
+// GLOBAL: LEGOBATMAN 0x029dcbd4
+extern int g_nutex_029dcbd4;
+// GLOBAL: LEGOBATMAN 0x029dcbd8
+extern i32 g_unk029dcbd8;
+// GLOBAL: LEGOBATMAN 0x029dcbdc
+extern int g_nutex_029dcbdc;
+// GLOBAL: LEGOBATMAN 0x029dcbe4
+extern i32 g_nutex_029dcbe4;
+// GLOBAL: LEGOBATMAN 0x029dcbec
+extern void *g_nutex_029dcbec;
+// GLOBAL: LEGOBATMAN 0x029dcbf0
+extern void *g_nutex_029dcbf0;
+// GLOBAL: LEGOBATMAN 0x029dcbf4
+extern Unk006effa0Dev *g_rndr_29dcbf4;
+// GLOBAL: LEGOBATMAN 0x029dcbfc
+extern i32 g_unk029dcbfc;
+// GLOBAL: LEGOBATMAN 0x029dcc00
+extern i32 g_unk029dcc00;
+// GLOBAL: LEGOBATMAN 0x029dcc04
+extern i32 g_unk029dcc04;
+// GLOBAL: LEGOBATMAN 0x029dcc10
+extern u8 g_pc_surface_registry_init;
+// GLOBAL: LEGOBATMAN 0x029dcc11
+extern char g_nuScreenDumpPending;
+// GLOBAL: LEGOBATMAN 0x029dcc12
+extern u8 g_unk029dcc12;
+// GLOBAL: LEGOBATMAN 0x029dcc13
+extern u8 g_unk029dcc13;
+// GLOBAL: LEGOBATMAN 0x029dcc14
+extern i32 g_unk029dcc14;
+// GLOBAL: LEGOBATMAN 0x029dcc18
+extern i32 g_unk029dcc18;
+// GLOBAL: LEGOBATMAN 0x029dcc1c
+extern u32 g_unk029dcc1c;
+// GLOBAL: LEGOBATMAN 0x029dcc24
+extern i32 g_unk029dcc24;
+// GLOBAL: LEGOBATMAN 0x029dcc2c
+extern i32 g_unk029dcc2c;
+// GLOBAL: LEGOBATMAN 0x029dcc34
+extern RndrV3 g_rndr_29dcc34;
+// GLOBAL: LEGOBATMAN 0x029dcc40
+extern void *g_unk029dcc40;
+// GLOBAL: LEGOBATMAN 0x029dcc50
+extern i32 g_unk029dcc50;
+// GLOBAL: LEGOBATMAN 0x029dcc54
+extern i32 g_stream_29dcc54;
+// GLOBAL: LEGOBATMAN 0x029dcc58
+extern i32 g_stream_29dcc58;
+// GLOBAL: LEGOBATMAN 0x029dcc5c
+extern i32 g_rndr_29dcc5c;
+// GLOBAL: LEGOBATMAN 0x029dcc60
+extern i32 g_rndr_size_c;
+// GLOBAL: LEGOBATMAN 0x029dcc64
+extern i32 g_rndr_size_8;
+// GLOBAL: LEGOBATMAN 0x029dcc68
+extern i32 DwaBlockCount;
+// GLOBAL: LEGOBATMAN 0x029dcc70
+extern i32 g_rndr_29dcc70;
+// GLOBAL: LEGOBATMAN 0x029dcc74
+extern i32 g_rndr_29dcc74;
+// GLOBAL: LEGOBATMAN 0x029dcc9c
+extern i32 g_unk029dcc9c;
+// GLOBAL: LEGOBATMAN 0x029dcca0
+extern i32 g_unk029dcca0;
+// GLOBAL: LEGOBATMAN 0x029dccb4
+extern i32 PCFogEnabled;
+// GLOBAL: LEGOBATMAN 0x029dccb8
+extern i32 g_unk029dccb8;
+// GLOBAL: LEGOBATMAN 0x029dccf0
+extern f32 NuRndrFxHeightOverride;
+// GLOBAL: LEGOBATMAN 0x029dccf4
+extern void *g_unk029dccf4;
+// GLOBAL: LEGOBATMAN 0x029dccf8
+extern i32 g_unk029dccf8;
+// GLOBAL: LEGOBATMAN 0x029dcd04
+extern void *g_unk029dcd04;
+// GLOBAL: LEGOBATMAN 0x029dcd08
+extern void (*g_unk029dcd08)(void);
+// GLOBAL: LEGOBATMAN 0x029dcd0c
+extern NUMTX *g_unk029dcd0c;
+// GLOBAL: LEGOBATMAN 0x029dcd1c
+extern i32 NuDebrisVertexBufferSize;
+
+// GLOBAL: LEGOBATMAN 0x009a195c
 f32 g_unk009a195c = -1.0f;
 // GLOBAL: LEGOBATMAN 0x009a1960
 i32 g_unk009a1960 = 1;
@@ -2829,8 +3068,6 @@ PC_EFFECT_SURFACE *PcSurfaceRegistry[256] = {0};
 __declspec(align(16)) nuvec4_s g_rndr_b109c0 = {0};
 // GLOBAL: LEGOBATMAN 0x00b10a10
 RndrTexState006ec890 *g_rndr_tex_state_last = 0;
-// Vertex shader constants: four blocks of three vectors, cleared and set as
-// one array.
 // GLOBAL: LEGOBATMAN 0x00b10a18
 i32 dat_00b10a18[4][12] = {0};
 // GLOBAL: LEGOBATMAN 0x00b111d8

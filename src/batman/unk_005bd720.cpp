@@ -24,6 +24,16 @@ typedef struct SUPERCOUNTER {
 } SUPERCOUNTER;
 struct Rec6;
 
+// GLOBAL: LEGOBATMAN 0x00960304
+i32 SuperStoryEpisode = -1;
+// GLOBAL: LEGOBATMAN 0x00960308
+i32 pause_i_pad = -1;
+// GLOBAL: LEGOBATMAN 0x0096030c
+i32 g_unk0096030c = 1;
+// GLOBAL: LEGOBATMAN 0x00960310
+i32 g_unk00960310 = 1;
+// GLOBAL: LEGOBATMAN 0x00960314
+i32 BonusWinner = -1;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 i32 ChallengeMode = 0;
 // GLOBAL: LEGOBATMAN 0x00ab0850
@@ -189,8 +199,6 @@ extern f32 DoubleScoreTime;
 // GLOBAL: LEGOBATMAN 0x00a9600c
 struct TIMER_s;
 extern TIMER_s JoinInTimer;
-// GLOBAL: LEGOBATMAN 0x00960308
-extern i32 pause_i_pad;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0096069c
@@ -325,8 +333,6 @@ void RestoreOptions() {
   if (Game_OptionsSave != NULL)
     NuVideoSetBrightness((f32)Game_OptionsSave->brightness / 10.0f);
 }
-// GLOBAL: LEGOBATMAN 0x00960304
-extern i32 SuperStoryEpisode;
 // GLOBAL: LEGOBATMAN 0x00a96030
 extern TIMER SuperStoryTimer;
 
@@ -478,9 +484,6 @@ i32 Game_AutoSaving() {
 
 struct GAMECAMERA_s;
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-
-// GLOBAL: LEGOBATMAN 0x00960314
-extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x00a96370
 extern i32 LookAtBoth;
 

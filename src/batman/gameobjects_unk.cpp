@@ -2085,6 +2085,19 @@ void Unk_004a6250(void) {}
 void Unk_004a6260(i32 a, i32 b) {}
 
 // GLOBAL: LEGOBATMAN 0x009c9f54
+extern i32 g_unk009c9f54;
+// GLOBAL: LEGOBATMAN 0x009c9f58
+extern GameObject_s *g_unk009c9f58;
+// GLOBAL: LEGOBATMAN 0x009c9f5c
+extern GameObject_s *g_unk009c9f5c;
+// GLOBAL: LEGOBATMAN 0x009c9f60
+extern f32 g_unk009c9f60;
+// GLOBAL: LEGOBATMAN 0x009c9f64
+extern i32 g_unk009c9f64;
+// GLOBAL: LEGOBATMAN 0x009c9f68
+extern i32 g_unk009c9f68;
+
+// GLOBAL: LEGOBATMAN 0x009c9f54
 i32 g_unk009c9f54 = 0;
 // GLOBAL: LEGOBATMAN 0x009c9f58
 GameObject_s *g_unk009c9f58 = 0;

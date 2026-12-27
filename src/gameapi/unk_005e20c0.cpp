@@ -7,6 +7,8 @@
 #include "emptystring_unk.h"
 #include <string.h>
 
+// GLOBAL: LEGOBATMAN 0x00961664
+i32 g_unk00961664 = -1;
 // GLOBAL: LEGOBATMAN 0x00ac74ec
 i32 g_unkac74ec = 0;
 // GLOBAL: LEGOBATMAN 0x00ac74f0

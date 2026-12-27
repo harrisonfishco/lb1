@@ -25,8 +25,9 @@ struct Unk649e40Mtl {
   f32 f70;
   u16 tex_id;
 };
-extern u16 g_unk00966a74[2];
 
+// GLOBAL: LEGOBATMAN 0x00966a74
+u16 g_unk00966a74[2] = {0xffff, 0xffff};
 // GLOBAL: LEGOBATMAN 0x00966a78
 u16 *g_unk00966a78 = g_unk00966a74;
 // GLOBAL: LEGOBATMAN 0x00966a7c

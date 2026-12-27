@@ -1787,6 +1787,17 @@ void Unk_00539200(void) {}
 void Unk_00539210(...) {}
 
 // GLOBAL: LEGOBATMAN 0x0094eb90
+extern f32 g_unk0094eb90;
+// GLOBAL: LEGOBATMAN 0x0094eb94
+extern "C" extern const char *NuMusicVoiceStatusText[8];
+// GLOBAL: LEGOBATMAN 0x0094ebb4
+extern "C" extern "C" u32 NuMusicDebugColour;
+// GLOBAL: LEGOBATMAN 0x0094ebb8
+extern NUFPCOMJMP track_jmp_tab[];
+// GLOBAL: LEGOBATMAN 0x0094ec30
+extern NUFPCOMJMP top_jmp_tab[];
+
+// GLOBAL: LEGOBATMAN 0x0094eb90
 f32 g_unk0094eb90 = 1.0f; // PCMusicDuckOverride
 // GLOBAL: LEGOBATMAN 0x0094eb94
 extern "C" const char *NuMusicVoiceStatusText[8] = {

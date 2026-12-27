@@ -34,6 +34,161 @@ i32 g_unk00960db0 = -1;
 i32 g_unk00960db4 = -1;
 // GLOBAL: LEGOBATMAN 0x00960db8
 i32 LEGOHINT_FREEPLAYTOGGLE = -1;
+// GLOBAL: LEGOBATMAN 0x00960dbc
+i32 g_unk00960dbc = -1;
+// GLOBAL: LEGOBATMAN 0x00960dc0
+i32 g_unk00960dc0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dc4
+i32 g_unk00960dc4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dc8
+i32 g_unk00960dc8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dcc
+i32 g_unk00960dcc = -1;
+// GLOBAL: LEGOBATMAN 0x00960dd0
+i32 g_unk00960dd0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dd4
+i32 g_unk00960dd4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dd8
+i32 g_unk00960dd8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ddc
+i32 g_unk00960ddc = -1; // the zipup hint
+// GLOBAL: LEGOBATMAN 0x00960de0
+i32 g_unk00960de0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960de4
+i32 g_unk00960de4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960de8
+i32 g_unk00960de8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dec
+i32 g_unk00960dec = -1;
+// GLOBAL: LEGOBATMAN 0x00960df0
+i32 g_unk00960df0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960df4
+i32 g_unk00960df4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960df8
+i32 g_unk00960df8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dfc
+i32 g_unk00960dfc = -1;
+// GLOBAL: LEGOBATMAN 0x00960e00
+i32 g_unk00960e00 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e04
+i32 g_unk00960e04 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e08
+i32 g_unk00960e08 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e0c
+i32 g_unk00960e0c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e10
+i32 g_unk00960e10 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e14
+i32 g_unk00960e14 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e18
+i32 g_unk00960e18 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e1c
+i32 g_unk00960e1c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e20
+i32 g_unk00960e20 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e24
+i32 g_unk00960e24 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e28
+i32 g_unk00960e28 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e2c
+i32 g_unk00960e2c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e30
+i32 g_unk00960e30 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e34
+i32 g_unk00960e34 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e38
+i32 g_unk00960e38 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e3c
+i32 g_unk00960e3c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e40
+i32 g_unk00960e40 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e44
+i32 g_unk00960e44 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e48
+i32 g_unk00960e48 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e4c
+i32 g_unk00960e4c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e50
+i32 g_unk00960e50 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e54
+i32 g_unk00960e54 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e58
+i32 g_unk00960e58 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e5c
+i32 Unk00960e5c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e60
+i32 g_unk00960e60 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e68
+i32 g_unk00960e68 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e6c
+i32 g_unk00960e6c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e70
+i32 g_unk00960e70 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e74
+i32 g_unk00960e74 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e78
+i32 g_unk00960e78 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e7c
+i32 g_unk00960e7c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e80
+i32 g_unk00960e80 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e84
+i32 g_unk00960e84 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e88
+i32 g_unk00960e88 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e8c
+i32 g_unk00960e8c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e90
+i32 g_unk00960e90 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e94
+i32 g_unk00960e94 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e98
+i32 g_unk00960e98 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e9c
+i32 g_unk00960e9c = -1;
+// GLOBAL: LEGOBATMAN 0x00960ea0
+i32 g_unk00960ea0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ea4
+i32 g_unk00960ea4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ea8
+i32 g_unk00960ea8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960eac
+i32 g_unk00960eac = -1;
+// GLOBAL: LEGOBATMAN 0x00960eb0
+i32 g_unk00960eb0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960eb4
+i32 g_unk00960eb4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960eb8
+i32 g_unk00960eb8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ebc
+i32 g_unk00960ebc = -1;
+// GLOBAL: LEGOBATMAN 0x00960ec0
+i32 g_unk00960ec0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ec4
+i32 g_unk00960ec4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ec8
+i32 g_unk00960ec8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ecc
+i32 g_unk00960ecc = -1;
+// GLOBAL: LEGOBATMAN 0x00960ed0
+i32 g_unk00960ed0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ed4
+i32 g_unk00960ed4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960ed8
+u8 g_unk00960ed8[62][3] = {
+    {255},        {0, 255},      {0, 127, 255}, {127, 0, 255}, {255, 255},
+    {0},          {0},           {0},           {0, 0, 128},   {63},
+    {0},          {0},           {0, 0, 128},   {63},          {0},
+    {0, 128, 63}, {0},           {0},           {128, 63},     {0},
+    {0},          {0},           {128, 63},     {0, 128, 63},  {0},
+    {0},          {128, 63},     {0},           {0, 0, 128},   {63},
+    {0},          {0, 128, 191}, {0},           {0},           {128, 63},
+    {0},          {0},           {0},           {0},           {0, 128, 63},
+    {0, 0, 128},  {63},          {0},           {0},           {0},
+    {0},          {0},           {0, 128, 63},  {0},           {0},
+    {0},          {0},           {0},           {0},           {128, 63},
+    {0},          {0},           {0},           {0},           {0},
+    {0, 0, 128},  {63, 116, 17}}; // HintRGB
 
 // FUNCTION: LEGOBATMAN 0x005d4570
 static f32 NuSinApprox(i32 angle);
@@ -171,8 +326,6 @@ extern f32 ICONX; // ICONX
 extern TIMER g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00ad697c
 extern f32 SmartTextLongestWidth;
-// GLOBAL: LEGOBATMAN 0x00960ed8
-extern u8 g_unk00960ed8[62][3];
 // GLOBAL: LEGOBATMAN 0x009631e0
 extern i32 g_unk009631e0;
 // GLOBAL: LEGOBATMAN 0x009631e4

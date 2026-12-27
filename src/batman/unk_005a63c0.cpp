@@ -13,6 +13,47 @@
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
+typedef struct TECHNOTYPE {
+  char *name; // 0x00
+  i32 i04;
+  i32 i08;
+  i32 i0c;
+  i16 s10;
+  i16 s12;
+  u8 b14;   // 0x14
+  char b15; // 0x15, pickup platform type, -1 for none
+  i16 s16;
+  i16 s18;
+  i16 s1a;
+  struct {
+    i16 id;
+    i16 s02;
+    i32 pad[4];
+  } slots[6]; // 0x1c
+  i32 i94;
+  i32 i98;
+  i32 i9c;
+} TECHNOTYPE;
+extern TECHNOTYPE g_unk0095fa08[2];
+
+// GLOBAL: LEGOBATMAN 0x0095fa04
+TECHNOTYPE *g_unk0095fa04 = g_unk0095fa08;
+// GLOBAL: LEGOBATMAN 0x0095fa08
+TECHNOTYPE g_unk0095fa08[2] = {{"Default",
+                                0,
+                                0,
+                                0,
+                                -1,
+                                0,
+                                0xff,
+                                -1,
+                                -1,
+                                -1,
+                                0,
+                                {{-1}, {-1}, {-1}, {-1}, {-1}, {-1, 9}},
+                                0,
+                                0,
+                                -1}};
 // GLOBAL: LEGOBATMAN 0x0095fb50
 static char *Techno_OutputNames[3] = {"Active", "Special Button Down",
                                       "Got Handle"};
@@ -65,28 +106,6 @@ typedef struct TECHNOPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-
-typedef struct TECHNOTYPE {
-  char *name; // 0x00
-  i32 i04;
-  i32 i08;
-  i32 i0c;
-  i16 s10;
-  i16 s12;
-  u8 b14;   // 0x14
-  char b15; // 0x15, pickup platform type, -1 for none
-  i16 s16;
-  i16 s18;
-  i16 s1a;
-  struct {
-    i16 id;
-    i16 s02;
-    i32 pad[4];
-  } slots[6]; // 0x1c
-  i32 i94;
-  i32 i98;
-  i32 i9c;
-} TECHNOTYPE;
 
 // GLOBAL: LEGOBATMAN 0x0095fb48
 extern TECHNOTYPE **g_unk0095fb48;
@@ -1290,24 +1309,5 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
 
 // FUNCTION: LEGOBATMAN 0x005a8c80
 void Unk_005a8c80(void) {}
-
-// GLOBAL: LEGOBATMAN 0x0095fa08
-TECHNOTYPE g_unk0095fa08[2] = {{"Default",
-                                0,
-                                0,
-                                0,
-                                -1,
-                                0,
-                                0xff,
-                                -1,
-                                -1,
-                                -1,
-                                0,
-                                {{-1}, {-1}, {-1}, {-1}, {-1}, {-1, 9}},
-                                0,
-                                0,
-                                -1}};
-// GLOBAL: LEGOBATMAN 0x0095fa04
-TECHNOTYPE *g_unk0095fa04 = g_unk0095fa08;
 // GLOBAL: LEGOBATMAN 0x0095fb48
 extern TECHNOTYPE **g_unk0095fb48;

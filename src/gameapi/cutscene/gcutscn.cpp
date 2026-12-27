@@ -520,12 +520,6 @@ i32 g_unk0099f17c = 1;
 i32 g_unk0099f180 = 1;
 // GLOBAL: LEGOBATMAN 0x0099f184
 i32 g_unk0099f184 = 1;
-// GLOBAL: LEGOBATMAN 0x0099f18c
-i32 g_unk0099f18c = 100;
-// GLOBAL: LEGOBATMAN 0x0099f190
-i32 g_unk0099f190 = 30;
-// GLOBAL: LEGOBATMAN 0x0099f194
-i32 g_unk0099f194 = -1;
 // GLOBAL: LEGOBATMAN 0x0099f198
 char CutLocatorSfxFilter[4] = {3, -1};
 // GLOBAL: LEGOBATMAN 0x0099f19c
@@ -562,8 +556,6 @@ void *g_Defrag_ad7528 = 0;
 void *g_Defrag_ad752c = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7530
 INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ad7534
-instnugcutscene_s *active_cutscene_instances = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7538
 CUT_CLEANUP_ENTRY *g_Defrag_ad7538 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad753c
@@ -647,6 +639,9 @@ CsAppCommand *g_unk00ad75dc = 0;
 __declspec(align(16)) numtx_s g_unk00ad75f0 = {0};
 // GLOBAL: LEGOBATMAN 0x00ad7630
 extern "C" extern "C" int num_extensions = 0;
+
+// GLOBAL: LEGOBATMAN 0x00ad7534
+instnugcutscene_s *active_cutscene_instances = 0;
 
 struct Unk006c9a80Obj;
 

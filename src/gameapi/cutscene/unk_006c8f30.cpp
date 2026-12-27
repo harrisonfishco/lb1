@@ -3,11 +3,20 @@
 
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_fn_unk.h"
+#include "../../nu2api/numath/numtx.h"
+#include "../../nu2api/numath/numtx_api.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "cutscene_types.h"
 #include <float.h>
 #include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x0099f18c
+i32 g_unk0099f18c = 100;
+// GLOBAL: LEGOBATMAN 0x0099f190
+i32 g_unk0099f190 = 30;
+// GLOBAL: LEGOBATMAN 0x0099f194
+i32 g_unk0099f194 = -1;
 
 // FUNCTION: LEGOBATMAN 0x006c8f30
 static void NuMtxCopyInline(f32 *dst, f32 *src);
@@ -56,9 +65,6 @@ struct CsVariptr {
 
 // FUNCTION: LEGOBATMAN 0x006c9030
 void Unk_006c9030(void) {}
-
-#include "../../nu2api/numath/numtx.h"
-#include "../../nu2api/numath/numtx_api.h"
 struct ListNodeView {
   ListNodeView *next;
   ListNodeView *prev;
@@ -247,11 +253,6 @@ f32 instNuGCutSceneTotalTime(CsTimeInst *instance) {
   return NuFdiv((f32)instance->saved_scene->total_stream_frames,
                 instance->rate);
 }
-
-// GLOBAL: LEGOBATMAN 0x0099f18c
-extern i32 g_unk0099f18c;
-// GLOBAL: LEGOBATMAN 0x0099f190
-extern i32 g_unk0099f190;
 
 // FUNCTION: LEGOBATMAN 0x006c9370
 void FUN_006c9370(i32 a, i32 b) {
@@ -918,9 +919,6 @@ i32 instNuGCutSceneSwapBuffers(Unk006c9a80Obj *o, i32 arg) {
   Unk_006c8d50(o->scene->v2c);
   return 1;
 }
-
-// GLOBAL: LEGOBATMAN 0x0099f194
-extern i32 g_unk0099f194;
 
 // FUNCTION: LEGOBATMAN 0x006c9b10
 void Unk_006c9b10(i32 v) { g_unk0099f194 = v; }

@@ -17,6 +17,8 @@
 #include <stddef.h>
 #include <string.h>
 
+// GLOBAL: LEGOBATMAN 0x0093e824
+f32 g_unk0093e824 = 5.76f;
 // GLOBAL: LEGOBATMAN 0x009c8fe4
 i32 giztorpmachine_gizmotype_id = 0;
 

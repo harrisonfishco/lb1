@@ -28,6 +28,13 @@ union variptr_u;
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/nu3d/numtl.h"
 
+struct Unk512150Vec {
+  f32 x, y, z, w;
+};
+
+// GLOBAL: LEGOBATMAN 0x00945a70
+Unk512150Vec g_945a70 = {0.0f, 0.0f, 0.0f, 1.0f};
+
 NUMTL *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(NUMTL *mtl);
 
@@ -115,10 +122,6 @@ void LightFlickerOverlay::InitializePerm(char *name, variptr_u *buf,
   mtl->tex_id = 0;
   NuMtlUpdate(mtl);
 }
-
-struct Unk512150Vec {
-  f32 x, y, z, w;
-};
 struct Unk512150Save {
   char pad0[0x7be4];
   f32 f7be4;
@@ -135,8 +138,6 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
-// GLOBAL: LEGOBATMAN 0x00945a70
-Unk512150Vec g_945a70 = {0.0f, 0.0f, 0.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x00512150
 void LightFlickerOverlay::Update(f32 dt) {
