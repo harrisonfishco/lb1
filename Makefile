@@ -142,6 +142,9 @@ hooks:
 	git config core.hooksPath tools/hooks
 	git config submodule.recurse true
 
+# once per clone: the hooks, the compiler and the SDKs
+setup: hooks vc8
+
 # --- ghidra: make ghidra-import, ghidra-sync, ghidra and fid -----------------
 GAME_NAME   := LB1
 GAME_MODULE := LEGOBATMAN
@@ -149,4 +152,4 @@ GAME_EXE    := LEGOBatman.exe
 GAME_VERIFY := verify-steam
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup hybrid steam-hybrid gog-hybrid playtest steam-crt match match-v fmt fmt-check vc8
+.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup hybrid steam-hybrid gog-hybrid playtest steam-crt match match-v fmt fmt-check vc8 setup

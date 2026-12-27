@@ -53,10 +53,9 @@ here.
 git clone --recurse-submodules https://github.com/wasdhjklxyz/lb1
 cd lb1
 nix develop          # or set up by hand: docs/setup.md
-make hooks           # once per clone
+make setup           # once per clone: git hooks, compiler, DirectX SDK
 # copy LEGOBatman.exe from your install into orig/
 make verify          # checks you have a known exe
-make vc8             # fetches the compiler and DirectX SDK
 make match           # should end with 0 differ
 ```
 

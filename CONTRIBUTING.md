@@ -15,10 +15,9 @@ be. Full details are in `docs/setup.md`; the minimum to build and check is:
 git clone --recurse-submodules https://github.com/wasdhjklxyz/lb1
 cd lb1
 nix develop          # or the manual path in docs/setup.md
-make hooks           # once per clone
+make setup           # once per clone: git hooks, compiler, DirectX SDK
 # copy LEGOBatman.exe from your install into orig/
 make verify          # sha1 must be one of orig/checksum.sha1
-make vc8             # compiler + DirectX SDK
 make match           # should end with 0 differ
 ```
 

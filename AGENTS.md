@@ -2,7 +2,7 @@
 
 LB1 is a byte-matching decompilation of LEGO Batman (PC): C/C++ that VC8
 compiles to the exact bytes of the original. Set up as in `CONTRIBUTING.md`
-section 1 (including `make hooks`) and work inside `nix develop`.
+section 1 (including `make setup`) and work inside `nix develop`.
 
 ## what is left
 

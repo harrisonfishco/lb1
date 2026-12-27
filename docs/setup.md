@@ -23,8 +23,8 @@ gitignored directories (`toolchain/`, `ghidra/`, `play/`, `build/`).
 | p7zip | any | optional, `make steam-crt` |
 
 The compiler (VC8 SP1) and the DirectX SDK (August 2007) are not packages
-anywhere: `make vc8` fetches them and checks every file against a pinned
-hash. See `docs/toolchain.md`.
+anywhere: `make vc8`, which `make setup` runs too, fetches them and checks every
+file against a pinned hash. See `docs/toolchain.md`.
 
 The tools that work the same in every TT Games decompilation are in
 [decomp-tools](https://github.com/opensagadev/decomp-tools), the submodule
