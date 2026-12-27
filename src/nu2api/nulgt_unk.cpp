@@ -1025,7 +1025,7 @@ void Unk_006f1b50(void *scene);
 // Empty varargs diagnostic hook (0x006fced0): VC8 sees that it clobbers
 // nothing.
 static void Unk_006fced0(...) {}
-void Unk_HookUser_006fced0(void *p) { Unk_006fced0(p); }
+void Unk_HookUser_006fced0_007200b0(void *p) { Unk_006fced0(p); }
 struct Unk720900Link {
   char pad0[0xc];
   Unk720900Link *next;

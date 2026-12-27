@@ -2756,7 +2756,7 @@ struct StageTexView {
   u32 flags;
 };
 // GLOBAL: LEGOBATMAN 0x00b09808
-extern i32 PCDeviceSamplerInvalidation[][2];
+i32 PCDeviceSamplerInvalidation[16][2];
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 
@@ -3161,8 +3161,6 @@ f32 g_unk009a227c = 1.0f;
 f32 g_unk009a2280 = 0.99f;
 f32 g_unk009a2284 = 12.0f;
 f32 g_unk009a2288 = 0.5f;
-extern u32 g_unk00b09808;
-u32 g_unk00b0980c;
 // GLOBAL: LEGOBATMAN 0x029de3c8
 char g_unk029de3c8;
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
@@ -6683,7 +6681,8 @@ void Unk6f8280Obj::FUN_006f8280() {
   PCDeviceSetPixelShaderConstantsF(0x8a, c, 1);
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(0xf, 0);
-  if (g_unk00b09808 != st[0] || g_unk00b0980c != st[1]) {
+  if ((u32)PCDeviceSamplerInvalidation[0][0] != st[0] ||
+      (u32)PCDeviceSamplerInvalidation[0][1] != st[1]) {
     PCGraphicsSetSamplerTuple(0, st);
   }
   PCDeviceSetTexture(0, src->tex);

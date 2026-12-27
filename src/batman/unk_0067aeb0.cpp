@@ -169,8 +169,6 @@ i32 saveloadCheckSlotsUsed(void) {
 
 #include <windows.h>
 
-static i32 statuswait;
-
 static u32 savetimer;
 
 i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size);
@@ -301,8 +299,8 @@ void saveloadASLoad(i32 slot, void *buffer, i32 size) {
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067b680
 void saveloadASCallEachFrame(void) {
-  if (statuswait != 0 && (i32)(GetTickCount() - savetimer) > 1000) {
-    statuswait = 0;
+  if (SaveloadPending != 0 && (i32)(GetTickCount() - savetimer) > 1000) {
+    SaveloadPending = 0;
     saveload_getinfo();
     saveload_status = 1;
   }

@@ -110,8 +110,6 @@ LAYOUT_EXEMPT = {
         "21 matched functions in 2 runs of the exe with 13 functions of 1 other file between them",
     "src/batman/players_unk.cpp":
         "107 matched functions in 10 runs of the exe with 3357 functions of 136 other files between them",
-    "src/batman/status_unk.cpp":
-        "11 matched functions in 3 runs of the exe with 8 functions of 2 other files between them",
     "src/batman/text_unk.cpp":
         "29 matched functions in 5 runs of the exe with 3093 functions of 139 other files between them",
     "src/batman/unk_00512530.cpp":

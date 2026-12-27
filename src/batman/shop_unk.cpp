@@ -2888,6 +2888,7 @@ extern Unk004e59a0Ent *g_unk009ccd18;
 extern f32 g_unk009ccbe4;
 extern f32 g_unk009ccbe8;
 extern f32 g_unk009ccc00;
+static const f32 wait = 0.001f;
 
 // FUNCTION: LEGOBATMAN 0x004ed2d0
 i32 FUN_004ed2d0(void) {
@@ -2901,7 +2902,6 @@ i32 FUN_004ed2d0(void) {
   i32 moved = 0, left = 0, right = 0, confirm = 0, cancel = 0;
   ShopStickIn in;
   nuvec_s v;
-  static f32 wait = 0.001f;
   if (s == 0) {
     return 1;
   }
@@ -3188,7 +3188,6 @@ extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x004ee0a0
 i32 FUN_004ee0a0(void) {
-  static f32 wait = 0.001f;
   ShopStickIn in;
   char code[7];
   i32 i;
@@ -3509,7 +3508,6 @@ i32 FUN_004eef50(i32 x) {
   i32 picked = g_unk009ccce8;
   i32 selection = -1;
   i32 cancel = 0;
-  static const f32 wait = 0.001f;
   if (s == 0) {
     return 0;
   }

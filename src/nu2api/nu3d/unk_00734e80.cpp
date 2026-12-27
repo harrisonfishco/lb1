@@ -44,11 +44,11 @@ i32 g_unk029f189c;
 // Empty varargs diagnostic hooks (0x006fceb0 to 0x006fced0): VC8 sees that they
 // clobber nothing.
 static void NuErrorUnk006fceb0(...) {}
-void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
+void Unk_HookUser_006fceb0_00734e80(void *p) { NuErrorUnk006fceb0(p); }
 static void Unk_006fced0(...) {}
-void Unk_HookUser_006fced0(void *p) { Unk_006fced0(p); }
+void Unk_HookUser_006fced0_00734e80(void *p) { Unk_006fced0(p); }
 static void Unk_006fcec0(...) {}
-void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
+void Unk_HookUser_006fcec0_00734e80(void *p) { Unk_006fcec0(p); }
 
 struct QFntLoadMtl {
   char pad0[0x40];

@@ -24,6 +24,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 Arcade;
 
+// GLOBAL: LEGOBATMAN 0x00966914
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
 
 f32 FRAMETIME;
@@ -340,9 +341,6 @@ struct ArcThreshold {
 };
 extern ArcThreshold g_unk0093f4f4[];
 signed char g_unk0093f550 = 0;
-// GLOBAL: LEGOBATMAN 0x00966914
-static f32 g_unk00966914 = 1.0f;
-
 extern i32 g_unk00aca448[2];
 void PlaySfx(char *name, nuvec_s *position);
 
@@ -369,7 +367,7 @@ void Arcade_AIKilled(i32 p) {
       if (((ArcPlayer *)Player[p]) && ((ArcPlayer *)Player[p])->b88) {
         ((ArcPlayer *)Player[p])->b88->f4 = 1.5f;
       }
-      g_unk00966914 = 1.5f;
+      Arcade_NeedTwoPlayers_Scale = 1.5f;
     }
   }
 }
@@ -412,7 +410,7 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
     }
   } else {
     *score = previous_score;
-    g_unk00966914 = 1.25f;
+    Arcade_NeedTwoPlayers_Scale = 1.25f;
   }
 }
 

@@ -2482,10 +2482,7 @@ u32 g_unk00ad3b8c;
 u32 g_unk029965a0;
 u32 g_unk029965a4;
 u32 g_unk029965a8;
-extern struct {
-  void *p;
-  i32 v;
-} g_unk00b09808[16];
+extern i32 PCDeviceSamplerInvalidation[][2];
 u8 g_unk02993f74;
 extern char g_unk012449d0[];
 
@@ -2526,10 +2523,10 @@ void NuTexResetState(void) {
   g_unk029965a4 = g_unk00ad3b88;
   g_unk029965a8 = g_unk00ad3b8c;
   for (i32 i = 0; i != 16; i++) {
-    g_unk00b09808[i].v = 0;
-    g_unk00b09808[i].p = g_unk012449d0;
+    PCDeviceSamplerInvalidation[i][1] = 0;
+    PCDeviceSamplerInvalidation[i][0] = (i32)g_unk012449d0;
   }
-  memset(g_unk00b09808, 0xff, 0x80);
+  memset(PCDeviceSamplerInvalidation, 0xff, 0x80);
   memset(((char *)dat_00b10a18), 0, 0xc0);
   g_unk02993f74 = 0;
 }

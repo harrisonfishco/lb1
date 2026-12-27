@@ -863,7 +863,7 @@ NUPLANE NuPortalCameraPlane;
 static i32 *NuPortalFrustumCount;
 static NUPORTAL_FRUSTUM **NuPortalFrusta;
 static void Hook_006fceb0(...) {}
-void Unk_HookUser_006fceb0(void *p) { Hook_006fceb0(p); }
+void Unk_HookUser_006fceb0_nuportal(void *p) { Hook_006fceb0(p); }
 // FUNCTION: LEGOBATMAN 0x00718570
 static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {
   NUPORTAL_FRUSTUM *frustum = (NUPORTAL_FRUSTUM *)fstack_top.void_ptr;
@@ -1636,7 +1636,7 @@ struct Unk719950Table {
 };
 
 static void Hook_006fced0(...) {}
-void Unk_HookUser_006fced0(void *p) { Hook_006fced0(p); }
+void Unk_HookUser_006fced0_nuportal(void *p) { Hook_006fced0(p); }
 
 // FUNCTION: LEGOBATMAN 0x00719950
 i32 StateAnimEvaluate(struct TfAnim *animation, u8 *idx, u8 *out, f32 t) {

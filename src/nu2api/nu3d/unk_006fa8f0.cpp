@@ -357,7 +357,7 @@ nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
 static void Unk_006e40d0(...) {}
 
-void Unk_HookUser_006e40d0(void *p) { Unk_006e40d0(p); }
+void Unk_HookUser_006e40d0_006fa8f0(void *p) { Unk_006e40d0(p); }
 
 // Stand-in for 0x006f9820 (lives in unk_006f3b70.cpp): gives NuRndrSwapScreen
 // its register convention.

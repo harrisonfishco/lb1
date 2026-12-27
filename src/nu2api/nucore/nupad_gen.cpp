@@ -2208,13 +2208,13 @@ static volatile NUDATOPENFILEINFO *unpack_file_odi;
 static volatile __int64 unpack_file_pos;
 // GLOBAL: LEGOBATMAN 0x00aecb84
 static int decode_buffer_left;
-// Buffer sizes unknown (saga's 0x40000 would overlap neighbouring globals).
+// Both buffers end where the next global starts.
 // GLOBAL: LEGOBATMAN 0x00ae4558
-static char decode_buffer[0x10000];
+static char decode_buffer[0x8000];
 // GLOBAL: LEGOBATMAN 0x00ae434c
 static int decode_buffer_pos;
 // GLOBAL: LEGOBATMAN 0x00ad7648
-static char read_buffer[0xc000];
+static char read_buffer[0x8000];
 // GLOBAL: LEGOBATMAN 0x00af886c
 static volatile int read_buffer_size;
 // GLOBAL: LEGOBATMAN 0x00afa23c
@@ -3672,9 +3672,6 @@ static __forceinline __int64 NuDatFileSeekStart(int file, __int64 offset) {
   return info->i10;
 }
 
-// GLOBAL: LEGOBATMAN 0x00b03898
-int g_nuDatUnk0b03898;
-
 // FUNCTION: LEGOBATMAN 0x006deec0
 NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
   char name[256];
@@ -3695,11 +3692,11 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
       while (NuFileStatus(file) != 0) {
       }
     }
-    if (g_nuDatUnk0b03898 != 0)
-      NuFileSeek(file, g_nuDatUnk0b03898, 0);
+    if (datsys_offset != 0)
+      NuFileSeek(file, datsys_offset, 0);
     while (NuFileRead(file, read_buf, 8) < 0) {
       Unk006d24d0();
-      while (NuFileSeekStart(file, g_nuDatUnk0b03898) < 0)
+      while (NuFileSeekStart(file, datsys_offset) < 0)
         Unk006d24d0();
     }
     if (mode == 3) {
@@ -3709,7 +3706,7 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
     offset = read_buf[0];
     if (offset < 0)
       offset *= -0x100;
-    offset += g_nuDatUnk0b03898;
+    offset += datsys_offset;
     while (NuFileSeekStart(file, offset) < 0)
       Unk006d24d0();
     if (mode == 3) {

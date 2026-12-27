@@ -544,3 +544,54 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
     }
   }
 }
+
+struct GIZFLOW_s;
+struct FLOWBOX_s;
+struct GIZAIMESSAGESYS_s;
+
+struct GIZAIMESSAGE_s {
+  u8 pad0[0x28];
+  f32 value; // 0x28
+};
+
+// GLOBAL: LEGOBATMAN 0x00ad210c
+extern GIZAIMESSAGESYS_s *gizaimessagesys;
+GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, const char *name,
+                                  GIZAIMESSAGE_s *def);
+
+// FUNCTION: LEGOBATMAN 0x00482ed0
+void GizAction_SetAIMessage(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                            int count) {
+  f32 value = 0.0f;
+  i32 mode = 0;
+  char *name = 0;
+  for (i32 index = 0; index < count; index++) {
+    char *argument = NuStrIStr(params[index], "Name");
+    if (argument != 0)
+      name = argument + NuStrLen("Name") + 1;
+    else if ((argument = NuStrIStr(params[index], "Val")) != 0) {
+      argument += NuStrLen("Val") + 1;
+      value = NuAToF(argument);
+    } else if ((argument = NuStrIStr(params[index], "increment=")) != 0) {
+      argument += NuStrLen("increment=");
+      value = NuAToF(argument);
+      mode = 1;
+    } else if ((argument = NuStrIStr(params[index], "decrement=")) != 0) {
+      argument += NuStrLen("decrement=");
+      value = NuAToF(argument);
+      mode = -1;
+    }
+  }
+  GIZAIMESSAGE_s *message = CheckGizAIMessage(gizaimessagesys, name, 0);
+  switch (mode) {
+  case 0:
+    message->value = value;
+    break;
+  case 1:
+    message->value = message->value + value;
+    break;
+  case -1:
+    message->value = message->value - value;
+    break;
+  }
+}

@@ -38,8 +38,10 @@ extern MENUFNINFO MenuInfo[0x64]; // first 0x1f reserved
 i32 MenusUsed = 31;
 // GLOBAL: LEGOBATMAN 0x0099e388
 i32 MenuLanguages = 1;
+// MENUHEADERR/G/B and header_r/g/b are also static in saveload_unk.cpp,
+// probably one file in the original: MenuEnterSave needs them static.
 // GLOBAL: LEGOBATMAN 0x00ad7352
-static u8 g_unk00ad7352 = 0;
+static u8 MENUHEADERR = 0;
 extern u8 MENUNORMALB;
 extern u8 MENUENTRYR;
 extern u8 MENUWARNG;
@@ -47,17 +49,17 @@ extern u8 MENUWARNB;
 extern u8 MENUFLASH0R;
 extern u8 MENUFLASH1G;
 // GLOBAL: LEGOBATMAN 0x00ad69cc
-static i32 g_unk00ad69cc = 0;
+static i32 header_r = 0;
 // GLOBAL: LEGOBATMAN 0x00ad6988
 extern char MenuHeader[];
 // GLOBAL: LEGOBATMAN 0x0099e3d4
-static u8 MENUHEADERR = 0x7f;
+static u8 MENUHEADERG = 0x7f;
 // GLOBAL: LEGOBATMAN 0x0099e3d5
-static u8 MENUHEADERG = 0xff;
+static u8 MENUHEADERB = 0xff;
 // GLOBAL: LEGOBATMAN 0x00ad6978
-static i32 header_r = 0;
-// GLOBAL: LEGOBATMAN 0x00ad6984
 static i32 header_g = 0;
+// GLOBAL: LEGOBATMAN 0x00ad6984
+static i32 header_b = 0;
 // GLOBAL: LEGOBATMAN 0x0099e3a8
 extern void (*drawslotinfofn)(f32, f32, i32, i32);
 // GLOBAL: LEGOBATMAN 0x00ad7308
@@ -390,10 +392,10 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
   sprintf(menus_used_str, "Menus used: %d", MenusUsed);
 
   MenuLanguages = language_count;
-  g_unk00ad69cc = g_unk00ad7352;
-  MenuHeader[0] = '\0';
   header_r = MENUHEADERR;
+  MenuHeader[0] = '\0';
   header_g = MENUHEADERG;
+  header_b = MENUHEADERB;
 
   if (draw_save_slots_info_fn != 0)
     drawslotinfofn = draw_save_slots_info_fn;
@@ -450,8 +452,6 @@ u8 MENUENTRYG = 127;
 
 u8 MENUENTRYB = 255;
 
-static u8 MENUHEADERB = 0xff;
-
 u8 MENUWARNR = 255;
 
 u8 MENUWARNG = 0;
@@ -484,10 +484,10 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
   MENUENTRYR = entry_r;
   MENUENTRYG = entry_g;
   MENUENTRYB = entry_b;
-  g_unk00ad7352 = header_r;
-  MENUHEADERR = header_g;
-  MENUHEADERG = header_b;
-  MENUHEADERB = warn_r;
+  MENUHEADERR = header_r;
+  MENUHEADERG = header_g;
+  MENUHEADERB = header_b;
+  MENUWARNR = warn_r;
   MENUWARNG = warn_g;
   MENUWARNB = warn_b;
   MENUFLASH0R = flash0_r;
@@ -1194,9 +1194,9 @@ void MenuEnterSave(MENU *menu) {
   slideleft = slideright = 0;
   NuStrCpy(MenuHeader, (char *)g_txt_GEN_SAVEGAME);
   menu->last_row = 1;
-  g_unk00ad69cc = g_unk00ad7352;
   header_r = MENUHEADERR;
   header_g = MENUHEADERG;
+  header_b = MENUHEADERB;
   if (saveload_cardtype != 2) {
     NewMenuBatte(0x3ea, -1, -1);
   } else if (saveload_filecorrupt != 0) {

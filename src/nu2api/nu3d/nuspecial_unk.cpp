@@ -1711,14 +1711,16 @@ static u32 nta_sig_off = 0;
 
 static u32 nta_sig_old = 0;
 
-static i32 xdeflabtabcnt = 0;
+extern int g_texAnmNumVars;
 
-static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
+struct NuTexAnmNode;
+// GLOBAL: LEGOBATMAN 0x029f3f50
+extern NuTexAnmNode *g_nta_free;
 
 static PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
 
 // GLOBAL: LEGOBATMAN 0x029f3f48
-static void *GHGTextureProgramsPC = 0;
+extern struct NuTexAnmProg *g_texAnmProgs;
 
 // FUNCTION: LEGOBATMAN 0x00710ff0
 void Unk_00710ff0(void) {}
@@ -1817,14 +1819,14 @@ void Unk_007111b0(void) {
 // FUNCTION: LEGOBATMAN 0x007111c0
 void NuTexAnimProgSysInit(void) {
   i32 i;
-  GHGTextureProgramsPC = NULL;
+  g_texAnmProgs = NULL;
   for (i = 0; i < 63; i++) {
     TextureAnimationListBuffer[i].next = &TextureAnimationListBuffer[i + 1];
   }
   TextureAnimationListBuffer[63].next = NULL;
-  ntal_free = TextureAnimationListBuffer;
+  g_nta_free = (NuTexAnmNode *)TextureAnimationListBuffer;
   ntal_first = NULL;
-  xdeflabtabcnt = 0;
+  g_texAnmNumVars = 0;
   nta_sig_old = 0;
   nta_sig_off = 0;
   nta_sig_on = 0;
@@ -1832,14 +1834,14 @@ void NuTexAnimProgSysInit(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00711220
-void Unk_00711220(void) { GHGTextureProgramsPC = 0; }
+void Unk_00711220(void) { g_texAnmProgs = 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00711230
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgFind(const char *name) {
   TEXTURE_ANIM_PROGRAM *program;
-  for (program = (TEXTURE_ANIM_PROGRAM *)GHGTextureProgramsPC; program != NULL;
+  for (program = (TEXTURE_ANIM_PROGRAM *)g_texAnmProgs; program != NULL;
        program = program->next) {
     if (NuStrICmp(name, program->name) == 0) {
       break;
@@ -1855,7 +1857,7 @@ void _NuTexAnimProgDestroy(TEXTURE_ANIM_PROGRAM *program) {
   if (program->previous != NULL) {
     program->previous->next = program->next;
   } else {
-    GHGTextureProgramsPC = program->next;
+    g_texAnmProgs = (NuTexAnmProg *)program->next;
   }
   if (program->next != NULL) {
     program->next->previous = program->previous;
@@ -1918,7 +1920,7 @@ void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
 
 #define TEXANIM_OP_TEX 0
 
-static i32 TextureAnimationLabelOffsetsPrivate[64] = {0};
+extern int g_texAnmNameOp[0x40];
 
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
 typedef i32 NUFILE;
@@ -1985,13 +1987,13 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
     }
     NuFileRead(file, program, size);
     NuFileClose(file);
-    head = (TEXTURE_ANIM_PROGRAM *)GHGTextureProgramsPC;
+    head = (TEXTURE_ANIM_PROGRAM *)g_texAnmProgs;
     program->next = head;
     if (head != NULL) {
       head->previous = program;
     }
     program->previous = NULL;
-    GHGTextureProgramsPC = program;
+    g_texAnmProgs = (NuTexAnmProg *)program;
     if (buffer != NULL) {
       program->flags &= ~1;
     } else {
@@ -2027,18 +2029,18 @@ void NuTexAnimProgAssembleEnd(TEXTURE_ANIM_PROGRAM *program) {
       index += 3;
       break;
     case TEXANIM_OP_GOTO:
-      program->instructions[index + 1] = (i16)
-          TextureAnimationLabelOffsetsPrivate[program->instructions[index + 1]];
+      program->instructions[index + 1] =
+          (i16)g_texAnmNameOp[program->instructions[index + 1]];
       index += 2;
       break;
     case TEXANIM_OP_GOSUB:
-      program->instructions[index + 1] = (i16)
-          TextureAnimationLabelOffsetsPrivate[program->instructions[index + 1]];
+      program->instructions[index + 1] =
+          (i16)g_texAnmNameOp[program->instructions[index + 1]];
       index += 2;
       break;
     case TEXANIM_OP_BTEX:
-      program->instructions[index + 3] = (i16)
-          TextureAnimationLabelOffsetsPrivate[program->instructions[index + 3]];
+      program->instructions[index + 3] =
+          (i16)g_texAnmNameOp[program->instructions[index + 3]];
       index += 4;
       break;
     case TEXANIM_OP_RET:
