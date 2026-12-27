@@ -5,6 +5,7 @@
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numath.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -284,7 +285,6 @@ void Unk_00492d50_s::Set(f32 x, f32 y) {
   b = y;
 }
 
-#include "../nu2api/numath/nuvec.h"
 struct Unk_00492de0_s {
   u8 unk_00[0x48];
   nuvec_s value; // 0x48

@@ -9,6 +9,7 @@
 #include "nudynamiclight_unk.h"
 #include "nuqfnt.h"
 #include "nurndr_dbg.h"
+#include "nurndrlibscene.h"
 #include "nurndrstat.h"
 #include "pc/pc_types.h"
 #include <stddef.h>
@@ -4912,9 +4913,6 @@ struct Unk00737dc0Scene {
   i32 dyn_light_count;
   char pad3c[0x25c - 0x3c];
 };
-struct NURNDRLIBSCENE;
-// GLOBAL: LEGOBATMAN 0x029f2b30
-extern NURNDRLIBSCENE currentScene;
 extern Unk00737dc0Scene g_unk029e3dc0[];
 i32 g_unk029df988;
 i32 NuDisplayListAddRenderScene(void);
@@ -4922,12 +4920,11 @@ i32 NuDisplayListAddRenderScene(void);
 // FUNCTION: LEGOBATMAN 0x00737dc0
 void NuRndrEndScene(void) {
   i32 scene_id = NuDisplayListAddRenderScene();
-  (*(Unk00737dc0Scene *)&currentScene).scene_id = scene_id;
-  if ((*(Unk00737dc0Scene *)&currentScene).dyn_light_count != 0 &&
-      scene_id != -1) {
-    (*(Unk00737dc0Scene *)&currentScene).scene_id = -1;
+  currentScene.scene_id = scene_id;
+  if (currentScene.dyn_light_count != 0 && scene_id != -1) {
+    currentScene.scene_id = -1;
   }
-  g_unk029e3dc0[g_unk029df988] = (*(Unk00737dc0Scene *)&currentScene);
+  g_unk029e3dc0[g_unk029df988] = *(Unk00737dc0Scene *)&currentScene;
   g_unk029df988 += 1;
 }
 
@@ -8169,7 +8166,8 @@ void FUN_0073b110(Unk73b110Item *item, Unk73b110Vis *vis, i32 param3) {
 
   vis = (Unk73b110Vis *)FUN_007380a0(item->vis, &param3);
   a = (vis != 0 && g_unk009a7270 != 0 && vis->f18 != 0 && g_unk009a7214 != 0);
-  b = (g_unk029f2b68 != 0 && nuspecial_shadow_manager.first != 0);
+  b = (currentScene.dyn_light_count != 0 &&
+       nuspecial_shadow_manager.first != 0);
   if ((item->flags & 1) == 0 && g_unk029f4618 == 0) {
     p = item->vis;
     if (p == 0) {
@@ -8249,7 +8247,8 @@ void NuDisplaySceneRndr(nudisplay_list_s *scene) {
   }
   FUN_006eb810(scene->local_state);
   visibility = (Unk73b110Vis *)FUN_007380a0(scene->gscene, visibility_context);
-  if (g_unk029f2b68 != 0 && nuspecial_shadow_manager.first != 0) {
+  if (currentScene.dyn_light_count != 0 &&
+      nuspecial_shadow_manager.first != 0) {
     if (visibility == 0 || (*((u8 *)visibility + 0x28) & 1) == 0) {
       FUN_00733bf0((ClipScene7338b0 *)scene);
     }

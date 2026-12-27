@@ -11,6 +11,7 @@
 #include "../numath/nutrig.h"
 #include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
+#include "nurndrlibscene.h"
 #include "nurndrstat.h"
 #include <string.h>
 
@@ -80,6 +81,9 @@ int g_texAnmNameOp[0x40];
 
 // Line number of the allocation in TT's file is 564; it is an immediate.
 // from saga-pc nu2api/nu3d_includes.cpp
+// GLOBAL: LEGOBATMAN 0x029f2b30
+NURNDRLIBSCENE currentScene;
+
 // FUNCTION: LEGOBATMAN 0x00711580
 NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
   NuTexAnm *anm;
@@ -2157,122 +2161,26 @@ void NuRndrAnglesZX(NUVEC *direction, NUVEC *angles) {
   angles->z = -(f32)NuAtan2D(rotated.x, rotated.y);
 }
 
-struct Unk714980Block {
-  u32 enabled; // 0x00
-  u8 pad4[0x10 - 4];
-  f32 f10;
-  f32 f14;
-  u8 pad18[0x24 - 0x18];
-  f32 f24;
-  u8 pad28[0x54 - 0x28];
-};
-
-// GLOBAL: LEGOBATMAN 0x029f2b88
-Unk714980Block g_unk029f2b88;
-
 // FUNCTION: LEGOBATMAN 0x007147f0
 void Unk_007147f0(void) {
-  if (g_unk029f2b88.f14 == 0.0f || g_unk029f2b88.f10 == 0.0f ||
-      g_unk029f2b88.f24 == 1.0f) {
-    g_unk029f2b88.enabled = 0;
+  if (currentScene.burnout_parameters.intensity == 0.0f ||
+      currentScene.burnout_parameters.max_intensity == 0.0f ||
+      currentScene.burnout_parameters.threshold == 1.0f) {
+    currentScene.burnout_parameters.enabled = 0;
   }
 }
 
-struct Unk714a70Block {
-  i32 enabled;
-  f32 f4;
-  f32 f8;
-  f32 fc;
-  i32 f10;
-  i32 f14;
-};
-Unk714a70Block g_unk029f2bdc;
-
 // FUNCTION: LEGOBATMAN 0x00714840
 void Unk_00714840(void) {
-  if ((f32)g_unk029f2bdc.f10 == 0.0f || g_unk029f2bdc.f4 == 0.0f ||
-      g_unk029f2bdc.f8 == 0.0f) {
-    g_unk029f2bdc.enabled = 0;
+  if ((f32)currentScene.dof.mode == 0.0f || currentScene.dof.strength == 0.0f ||
+      currentScene.dof.near_distance == 0.0f) {
+    currentScene.dof.enabled = 0;
   }
 }
 
 #include "../numath/nuvec4.h"
 
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NU_POST_SPEED_PARAMETERS { // size 0x8c
-  i32 enabled;                            // 0x00
-  NUMTX previous;                         // 0x04
-  NUMTX current;                          // 0x44
-  f32 frame_time;                         // 0x84
-  f32 scale;                              // 0x88
-} NU_POST_SPEED_PARAMETERS;
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NU_POST_DOF_PARAMETERS { // size 0x18
-  i32 enabled;                          // 0x00
-  f32 strength;                         // 0x04
-  f32 near_distance;                    // 0x08
-  f32 far_distance;                     // 0x0c
-  i32 mode;                             // 0x10
-  i32 bias;                             // 0x14
-} NU_POST_DOF_PARAMETERS;
-
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NURNDRLIBSCENE { // size 0x218
-  i32 scene_id;                 // 0x000
-  u32 clear_flags;              // 0x004
-  u32 clear_flags_08;           // 0x008
-  i32 bg_colour;                // 0x00c
-  f32 clear_alpha;              // 0x010
-  f32 viewport_x;               // 0x014
-  f32 viewport_y;               // 0x018
-  f32 calc_1c;                  // 0x01c
-  f32 calc_20;                  // 0x020
-  u32 render_frame_flags;       // 0x024
-  u32 burnout_enabled;          // 0x028
-  u8 burnout_intensity;         // 0x02c
-  f32 burnout_flare;            // 0x030
-  f32 burnout_threshold;        // 0x034
-  i32 dyn_light_count;          // 0x038
-  void *dyn_light_ptr;          // 0x03c
-  f32 shadow_coefficients[3];   // 0x040
-  u8 opaque_4c_58[0xc];         // 0x04c
-
-  union { // size 0x54
-
-    struct {                 // size 0x54
-      u32 bloom_enabled;     // 0x058
-      u8 opaque_5c_ac[0x50]; // 0x05c
-    };
-
-    BURN_PARAMETERS burnout_parameters;
-  }; // 0x058
-
-  NU_POST_DOF_PARAMETERS dof;          // 0x0ac
-  u32 texture_blend_enabled;           // 0x0c4
-  i32 texture_blend_arg0;              // 0x0c8
-  i32 texture_blend_arg1;              // 0x0cc
-  NUVEC4 texture_blend_parameters;     // 0x0d0
-  u32 motion_params_set;               // 0x0e0
-  u32 motion_effect_set;               // 0x0e4
-  NUMTX motion_previous;               // 0x0e8
-  NUMTX motion_current;                // 0x128
-  f32 motion_scale;                    // 0x168
-  f32 motion_maximum;                  // 0x16c
-  f32 motion_falloff;                  // 0x170
-  u32 accumulation_params_set;         // 0x174
-  u32 accumulation_effect_set;         // 0x178
-  i32 accumulation_frames;             // 0x17c
-  f32 accumulation_mode;               // 0x180
-  f32 accumulation_blend;              // 0x184
-  i32 accumulation_speed_enabled;      // 0x188
-  NU_POST_SPEED_PARAMETERS speed_blur; // 0x18c
-} NURNDRLIBSCENE;
-
-// GLOBAL: LEGOBATMAN 0x029f2b30
-extern NURNDRLIBSCENE currentScene;
 
 // name is a pairing hint (saga-pc twin)
 // FUNCTION: LEGOBATMAN 0x00714890
@@ -2300,41 +2208,42 @@ extern "C" void NuLightBurnoutEffect(i32 unused, f32 threshold, f32 intensity,
 }
 
 // FUNCTION: LEGOBATMAN 0x00714980
-void Unk_SetPostBlock(void *unused, Unk714980Block *src) {
-  g_unk029f2b88 = *src;
-  if (g_unk029f2b88.f14 == 0.0f || g_unk029f2b88.f10 == 0.0f ||
-      g_unk029f2b88.f24 == 1.0f) {
-    g_unk029f2b88.enabled = 0;
+void Unk_SetPostBlock(void *unused, BURN_PARAMETERS *src) {
+  currentScene.burnout_parameters = *src;
+  if (currentScene.burnout_parameters.intensity == 0.0f ||
+      currentScene.burnout_parameters.max_intensity == 0.0f ||
+      currentScene.burnout_parameters.threshold == 1.0f) {
+    currentScene.burnout_parameters.enabled = 0;
   }
 }
 
 extern i32 NuRndrDoingScreenGrab;
 
 // FUNCTION: LEGOBATMAN 0x007149e0
-void Unk_007149e0(Unk714a70Block *src) {
-  g_unk029f2bdc = *src;
-  if ((f32)g_unk029f2bdc.f10 == 0.0f || g_unk029f2bdc.f4 == 0.0f ||
-      g_unk029f2bdc.f8 == 0.0f) {
-    g_unk029f2bdc.enabled = 0;
+void Unk_007149e0(NU_POST_DOF_PARAMETERS *src) {
+  currentScene.dof = *src;
+  if ((f32)currentScene.dof.mode == 0.0f || currentScene.dof.strength == 0.0f ||
+      currentScene.dof.near_distance == 0.0f) {
+    currentScene.dof.enabled = 0;
   }
   if (NuRndrDoingScreenGrab != 0) {
-    g_unk029f2bdc.enabled = 0;
+    currentScene.dof.enabled = 0;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00714a70
 void Unk_SetFogParams(f32 a, f32 b, f32 c) {
-  g_unk029f2bdc.f4 = a;
-  g_unk029f2bdc.enabled = 1;
-  g_unk029f2bdc.f14 = 0;
-  g_unk029f2bdc.f8 = b;
-  g_unk029f2bdc.f10 = 3;
-  g_unk029f2bdc.fc = c;
+  currentScene.dof.strength = a;
+  currentScene.dof.enabled = 1;
+  currentScene.dof.bias = 0;
+  currentScene.dof.near_distance = b;
+  currentScene.dof.mode = 3;
+  currentScene.dof.far_distance = c;
   if (a == 0.0f || b == 0.0f) {
-    g_unk029f2bdc.enabled = 0;
+    currentScene.dof.enabled = 0;
   }
   if (NuRndrDoingScreenGrab != 0) {
-    g_unk029f2bdc.enabled = 0;
+    currentScene.dof.enabled = 0;
   }
 }
 
@@ -2367,7 +2276,7 @@ extern "C" void NuTextureBlendEffect(i32 arg0, i32 arg1, NUVEC4 *parameters) {
   currentScene.texture_blend_arg0 = arg0;
   currentScene.texture_blend_enabled = 1;
   currentScene.texture_blend_arg1 = arg1;
-  currentScene.texture_blend_parameters = *parameters;
+  *(NUVEC4 *)currentScene.texture_blend_parameters = *parameters;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2423,14 +2332,13 @@ extern int g_shadowMethod;
 // GLOBAL: LEGOBATMAN 0x0094c0a4
 extern u8 g_shadowsEnabled;
 extern int g_unk0094c0a8;
-int g_unk029f2b6c;
 
 // FUNCTION: LEGOBATMAN 0x00714cd0
 void UpdateShadowFlag(void) {
   if ((g_shadowMethod == 2 && g_shadowsEnabled) || g_unk0094c0a8 == 2) {
-    g_unk029f2b6c = 1;
+    currentScene.unknown_3c = 1;
   } else {
-    g_unk029f2b6c = 0;
+    currentScene.unknown_3c = 0;
   }
 }
 
@@ -2473,15 +2381,8 @@ extern "C" void NuDynamicLightingGetParameterfv(i32 parameter, f32 *out) {
   }
 }
 
-struct Unk714d90Params {
-  f32 v[7];
-  i32 f1c;
-  i32 enabled; // 0x20
-};
 // GLOBAL: LEGOBATMAN 0x009a6eac
 i32 g_unk009a6eac = 1;
-// GLOBAL: LEGOBATMAN 0x029f2d48
-extern Unk714d90Params g_unk029f2d48;
 
 // FUNCTION: LEGOBATMAN 0x00714d90
 void Unk_00714d90(Unk714d90Params *p) {
@@ -2492,9 +2393,9 @@ void Unk_00714d90(Unk714d90Params *p) {
         p->v[6] == 0.5f) {
       neutral = true;
     }
-    g_unk029f2d48 = *p;
+    currentScene.unknown_218 = *p;
     if (neutral) {
-      g_unk029f2d48.enabled = 0;
+      currentScene.unknown_218.enabled = 0;
     }
   }
 }
@@ -2508,66 +2409,39 @@ void NuLightSpeedBlurOldCameraPos(NUMTX *camera) {
   NuMtxInv(&parameters->current, &parameters->current);
 }
 
-i32 g_unk029f2d88;
-
-struct Unk714e50Params {
-  i32 v[7];
-};
-extern Unk714e50Params g_unk029f2d6c;
-i32 g_unk029f2d84;
-
 // FUNCTION: LEGOBATMAN 0x00714e50
 void SetUnk029f2d6c(Unk714e50Params *p) {
-  g_unk029f2d6c = *p;
-  g_unk029f2d84 = 1;
+  currentScene.unknown_23c = *p;
+  currentScene.unknown_23c.enabled = 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00714e70
-void SetUnk029f2d88(i32 v) { g_unk029f2d88 = v; }
-
-u32 g_unk029f2b38;
-f32 g_unk029f2b70;
-i32 g_unk029f2b54;
-i32 g_unk029f2b58;
-extern i32 g_unk029f2b6c;
-i32 g_unk029f2b7c;
-i32 g_unk029f2b80;
-i32 g_unk029f2b84;
-i32 g_unk029f2bf4;
-i32 g_unk029f2c14;
-i32 g_unk029f2c10;
-i32 g_unk029f2ca8;
-i32 g_unk029f2ca4;
-struct Unk029f2cbcBlur;
-extern Unk029f2cbcBlur g_unk029f2cbc;
-i32 g_unk029f2d68;
-extern i32 g_unk029f2d84;
-extern i32 g_unk029f2d88;
+void SetUnk029f2d88(i32 v) { currentScene.backbuffer_copy_texture = v; }
 
 // FUNCTION: LEGOBATMAN 0x00713a10
 i32 FUN_00713a10(void) {
-  g_unk029f2b38 = 0;
-  g_unk029f2b70 = 0.0f;
-  g_unk029f2b34 = 0;
-  g_unk029f2b54 = 0;
-  g_unk029f2b58 = 0;
-  *(i32 *)&g_unk029f2b88 = 0;
-  g_unk029f2b68 = 0;
-  g_unk029f2b6c = 0;
-  g_unk029f2b7c = 0;
-  g_unk029f2b80 = 0;
-  g_unk029f2b84 = 0;
-  *(i32 *)&g_unk029f2bdc = 0;
-  g_unk029f2bf4 = 0;
-  g_unk029f2c14 = 0;
-  g_unk029f2c10 = 0;
-  g_unk029f2ca8 = 0;
-  g_unk029f2ca4 = 0;
-  (*(i32 *)&g_unk029f2cbc) = 0;
-  g_unk029f2d68 = 0;
-  g_unk029f2d84 = 0;
-  g_unk029f2d88 = 0;
-  (*(i32 *)&currentScene) = -1;
+  currentScene.clear_flags_08 = 0;
+  currentScene.shadow_coefficients[0] = 0.0f;
+  currentScene.clear_flags = 0;
+  currentScene.render_frame_flags = 0;
+  currentScene.burnout_enabled = 0;
+  currentScene.burnout_parameters.enabled = 0;
+  currentScene.dyn_light_count = 0;
+  currentScene.unknown_3c = 0;
+  currentScene.unknown_4c = 0;
+  currentScene.unknown_50 = 0;
+  currentScene.unknown_54 = 0;
+  currentScene.dof.enabled = 0;
+  currentScene.texture_blend_enabled = 0;
+  currentScene.motion_effect_set = 0;
+  currentScene.motion_params_set = 0;
+  currentScene.accumulation_effect_set = 0;
+  currentScene.accumulation_params_set = 0;
+  currentScene.speed_blur.enabled = 0;
+  currentScene.unknown_218.enabled = 0;
+  currentScene.unknown_23c.enabled = 0;
+  currentScene.backbuffer_copy_texture = 0;
+  currentScene.scene_id = -1;
   return 1;
 }
 
@@ -2578,7 +2452,7 @@ i32 NuRndrBeginScene(i32) { return FUN_00713a10(); }
 i32 FUN_00713aa0(i32, i32, i32) { return FUN_00713a10(); }
 
 // FUNCTION: LEGOBATMAN 0x00713ab0
-void Unk_00713ab0(void) { g_unk029f2b54 = 1; }
+void Unk_00713ab0(void) { currentScene.render_frame_flags = 1; }
 
 // GLOBAL: LEGOBATMAN 0x009a6ea0
 i32 g_unk009a6ea0 = 13;
@@ -2722,7 +2596,3 @@ void FUN_00714f20(i32 a, f32 *v) {
     }
   }
 }
-
-i32 g_unk029f2b34;
-
-i32 g_unk029f2b68;

@@ -5,6 +5,7 @@
 #include "../numath/nufloat.h"
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4_state.h"
+#include "nurndrlibscene.h"
 #include "nurndrstat.h"
 #include "pc/pc_types.h"
 #include <stddef.h>
@@ -1128,7 +1129,6 @@ f32 NuRndrFxHeight = -10000.0f;
 // GLOBAL: LEGOBATMAN 0x009a19d8
 f32 NuRndrFxPreviousHeight = -10000.0f;
 u32 NuRndrFxColour;
-extern i32 g_unk029f2b34;
 
 // FUNCTION: LEGOBATMAN 0x006ece50
 void Unk_006ece50(void) {}
@@ -1249,7 +1249,7 @@ void NuRndrFx(i32 paused, nuvec_s *unused) {
   } else {
     NuRndrFxPreviousHeight = NuRndrFxHeight;
   }
-  g_unk029f2b34 = 1;
+  currentScene.clear_flags = 1;
 }
 
 // GLOBAL: LEGOBATMAN 0x029dccf4

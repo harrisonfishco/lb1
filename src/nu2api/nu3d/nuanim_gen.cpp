@@ -3,6 +3,7 @@
 
 #include "../nucore/nuthread.h"
 #include "../numath/nutrig.h"
+#include "nurndrlibscene.h"
 #include <xmmintrin.h>
 
 #include "../nu2api_types.h"
@@ -3467,13 +3468,6 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
 
 void NuVpGetPosition2(f32 *x, f32 *y);
 
-extern u32 g_unk029f2b38;
-i32 g_unk029f2b3c;
-f32 g_unk029f2b40;
-f32 g_unk029f2b44;
-f32 g_unk029f2b48;
-f32 g_unk029f2b4c;
-f32 g_unk029f2b50;
 i32 g_unk029e3ae8;
 i32 g_unk029e3aec;
 extern i32 PS2_REZ_W;
@@ -3852,23 +3846,16 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
 
 // FUNCTION: LEGOBATMAN 0x0072f040
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
-  g_unk029f2b40 = alpha;
-  g_unk029f2b38 |= clear_flags;
-  g_unk029f2b3c = background_colour;
-  NuVpGetPosition2(&g_unk029f2b44, &g_unk029f2b48);
-  g_unk029f2b4c = (f32)(g_unk029e3ae8 * 0.0625 / ((f64)PS2_REZ_W / PS2_VREZ_W));
-  g_unk029f2b50 = (f32)(g_unk029e3aec * 0.0625 / ((f64)PS2_REZ_H / PS2_VREZ_H));
+  currentScene.clear_alpha = alpha;
+  currentScene.clear_flags_08 |= clear_flags;
+  currentScene.bg_colour = background_colour;
+  NuVpGetPosition2(&currentScene.viewport_x, &currentScene.viewport_y);
+  currentScene.calc_1c =
+      (f32)(g_unk029e3ae8 * 0.0625 / ((f64)PS2_REZ_W / PS2_VREZ_W));
+  currentScene.calc_20 =
+      (f32)(g_unk029e3aec * 0.0625 / ((f64)PS2_REZ_H / PS2_VREZ_H));
 }
 
-struct Unk029f2cbcBlur {
-  i32 enabled;
-  NUMTX previous;
-  NUMTX current;
-  f32 frame_time;
-  f32 scale;
-};
-// GLOBAL: LEGOBATMAN 0x029f2cbc
-Unk029f2cbcBlur g_unk029f2cbc;
 // GLOBAL: LEGOBATMAN 0x009a6ea8
 i32 g_unk009a6ea8 = 1;
 // GLOBAL: LEGOBATMAN 0x02a11868
@@ -3884,7 +3871,7 @@ extern f32 g_unk00adf688;
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072f0b0
 void NuLightSpeedBlur(i32 reuse_camera, f32 scale) {
-  Unk029f2cbcBlur *parameters = &g_unk029f2cbc;
+  NU_POST_SPEED_PARAMETERS *parameters = &currentScene.speed_blur;
   f32 frame_time;
   if (g_unk009a6ea8 == 0) {
     return;

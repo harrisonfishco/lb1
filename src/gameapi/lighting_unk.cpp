@@ -3,6 +3,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
+#include "../nu2api/nu3d/nurndrlibscene.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -206,7 +207,7 @@ void Unk_0063dda0Obj::Activate(i32 value) {
   if (on) {
     ((InstSurfSlots *)&nuspecial_shadow_manager)->Add((InstSurfSlot *)this);
     v = value;
-    g_unk029f2b68 = 1;
+    currentScene.dyn_light_count = 1;
   }
 }
 
@@ -815,7 +816,7 @@ struct nucamera_s;
 nucamera_s *NuCameraGetAxes(void);
 numtx_s *NuCameraGetMtx(void);
 void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void Unk_007149e0(struct Unk714a70Block *src);
+void Unk_007149e0(NU_POST_DOF_PARAMETERS *src);
 
 struct CutStopInfo_unk;
 // GLOBAL: LEGOBATMAN 0x00acb71c
@@ -906,7 +907,7 @@ void FUN_0063f0f0(void) {
     }
   }
   if (blk.active != 0) {
-    Unk_007149e0((struct Unk714a70Block *)&blk);
+    Unk_007149e0((NU_POST_DOF_PARAMETERS *)&blk);
   }
 }
 
@@ -2484,7 +2485,7 @@ extern f32 FRAMETIME;
 extern NUVEC FadeCamX;
 void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,
                              NUVEC *camera_position, f32 frame_time);
-void Unk_SetPostBlock(void *unused, struct Unk714980Block *src);
+void Unk_SetPostBlock(void *unused, BURN_PARAMETERS *src);
 extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value);
 void UpdateShadowFlag(void);
 
@@ -2503,7 +2504,7 @@ void FUN_00439fd0(void *view) {
         FRAMETIME);
   }
   if (parameters.intensity > 0.0f) {
-    Unk_SetPostBlock(view, (struct Unk714980Block *)&parameters);
+    Unk_SetPostBlock(view, (BURN_PARAMETERS *)&parameters);
   }
   if ((Players_AveragePos(&average, NULL) != 0 || netclient != 0) &&
       ((Light00439fd0 *)PCShadowCurrentLight)->enabled != 0) {

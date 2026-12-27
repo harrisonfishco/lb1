@@ -1,6 +1,7 @@
 // nu2api/nu3d: NuSSAOFilterGen (RTTI vtable 0x897dc4; saga
 // nupostfilter_generic.cpp). File boundary unproven.
 
+#include "nurndrlibscene.h"
 #include "pc/pc_types.h"
 #include <stdlib.h>
 #include <string.h>
@@ -3282,7 +3283,6 @@ struct ShadowSlotView {
 struct NuShadowLightManagerUnk;
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
-extern i32 g_unk029f2b68;
 
 // FUNCTION: LEGOBATMAN 0x0072af80
 void NuOcclusionManagerRenderZPass(void) {
@@ -3296,7 +3296,7 @@ void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
   if (slot->flag) {
     (*(InstSurfSlots *)&nuspecial_shadow_manager).Add((InstSurfSlot *)slot);
     slot->value = value;
-    g_unk029f2b68 = 1;
+    currentScene.dyn_light_count = 1;
   }
 }
 
