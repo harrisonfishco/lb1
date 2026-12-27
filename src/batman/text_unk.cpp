@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/nusound/nusound_types.h"
 #include "batman_types.h"
+#include "pcsettings_unk.h"
 #include "windowoptions_unk.h"
 #include <stdio.h>
 #include <string.h>
@@ -185,9 +186,6 @@ i32 g_unk0093546c = 1;
 i32 g_unk009be5a0;
 i32 g_unk009be59c;
 extern i32 g_unk0093555c;
-struct PcCfgLoadView;
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
 extern i32 g_unk009d0efc;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc

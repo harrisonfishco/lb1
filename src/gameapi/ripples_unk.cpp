@@ -580,10 +580,10 @@ static f32 NuCosApprox(i32 angle);
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 int NuAToI(const char *s);
 
+struct Special00656990;
 // WORLDINFO +0x53b4
-class LightningManager {
-public:
-  void Unk00656a10(i32 frame, nuhspecial_s *special);
+struct LightningManager {
+  int Add(void *id, Special00656990 *special);
   LightningManager();
   void Init();
   static void Lightning_Configure(WORLDINFO_s *world, char *buffer);
@@ -614,7 +614,7 @@ void LMC_AddCutSceneStrike(NUFPAR *parser) {
   if (frame != -1) {
     if (special_name != NULL) {
       NuSpecialFind(world->scn140, &special, special_name, 0);
-      LM_OF(world)->Unk00656a10(frame, &special);
+      LM_OF(world)->Add((void *)frame, (Special00656990 *)&special);
       return;
     }
     LightningManager *lm = LM_OF(world);

@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/vuvec_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00511ea0
@@ -78,17 +79,12 @@ public:
   NUMTL *mtl; // 0x350
 };
 
-struct Vec3Scale00512030 {
-  f32 x, y, z;
-  Vec3Scale00512030 *Scale(f32 s);
-};
-
 // FUNCTION: LEGOBATMAN 0x00512030
-Vec3Scale00512030 *Vec3Scale00512030::Scale(f32 s) {
-  x *= s;
-  y *= s;
-  z *= s;
-  return this;
+JobOccVec &JobOccVec::operator*=(float s) {
+  v[0] *= s;
+  v[1] *= s;
+  v[2] *= s;
+  return *this;
 }
 
 // FUNCTION: LEGOBATMAN 0x00512060

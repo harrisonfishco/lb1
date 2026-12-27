@@ -12,6 +12,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
+#include "pcsettings_unk.h"
 #include "windowoptions_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x004b18d0
@@ -428,22 +429,6 @@ extern u32 pc_aspect_mode;
 // GLOBAL: LEGOBATMAN 0x009d0efc
 extern i32 g_unk009d0efc;
 
-struct PcCfgLoadView {
-  char pad000[0x440];
-  i32 sfx_volume;    // 0x440
-  i32 music_volume;  // 0x444
-  i32 master_volume; // 0x448
-  u8 music_enabled;  // 0x44c
-
-  void SetSfxVolume(i32 value) { sfx_volume = value; }
-  void SetMusicVolume(i32 value) { music_volume = value; }
-  void SetMasterVolume(i32 value) { master_volume = value; }
-  void SetMusicEnabled(bool value) { music_enabled = value; }
-  void FUN_00524330();
-};
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
-
 static inline u32 Unk_004b2300_State() {
   return pc_aspect_mode == 3 ? g_unk009d0efc : pc_aspect_mode;
 }
@@ -498,10 +483,10 @@ void FUN_004b2300(MENU *menu) {
     i32 sound = GameAudio_GetSfxId(different == 0 ? 0x44 : 0x43);
     *(OPTIONSSAVE_s *)((char *)Game_ + 4) = *options;
     g_unk00ad343c = ((u8 *)options)[pause_i_pad] == 0;
-    g_PCSettings.SetSfxVolume(options->sfx_volume);
-    g_PCSettings.SetMusicVolume(options->music_volume);
-    g_PCSettings.SetMasterVolume(options->master_volume);
-    g_PCSettings.SetMusicEnabled(options->music_enabled != 0);
+    g_PCSettings.sfxvolume = options->sfx_volume;
+    g_PCSettings.music_volume = options->music_volume;
+    g_PCSettings.master_volume = options->master_volume;
+    g_PCSettings.music_enabled = options->music_enabled != 0;
     g_PCSettings.FUN_00524330();
     BackupMenu();
     MenuSFX = sound;

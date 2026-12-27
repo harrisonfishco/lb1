@@ -6,6 +6,7 @@
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
+#include "../pcsettings_unk.h"
 
 i32 g_unk0094e494 = -4;
 
@@ -338,12 +339,8 @@ struct Unk532ee0Message {
 };
 struct CD3DCore {
   void SetNextDisplayMode(u32 width, u32 height, u32 depth);
-  char HaveVideoChangesPending();
+  i32 HaveVideoChangesPending();
   void BuildDeviceFromResolution(i32 flag);
-};
-struct PCSettingsView2 {
-  void SetV(i32 v);
-  void FUN_00524330();
 };
 extern "C" const Unk532ee0Option *oaGetNextOption();
 extern "C" void oaInitMessage(Unk532ee0Message *message);
@@ -352,9 +349,6 @@ extern "C" void PcQuitToWindows(void);
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
-struct PcCfgLoadView;
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
 // GLOBAL: LEGOBATMAN 0x0094c064
 extern u32 g_unk0094c064;
 // GLOBAL: LEGOBATMAN 0x009d0f3c
@@ -393,8 +387,8 @@ void SetOptions() {
     } else if (NuStrICmp(opt->name, "VSync") == 0) {
       g_unk009d0f3c = opt->value.i == 1;
     } else if (NuStrICmp(opt->name, "Widescreen") == 0) {
-      (*(PCSettingsView2 *)&g_PCSettings).SetV(opt->value.i == 1);
-      (*(PCSettingsView2 *)&g_PCSettings).FUN_00524330();
+      g_PCSettings.SetV(opt->value.i == 1);
+      g_PCSettings.FUN_00524330();
       i32 t = pc_aspect_mode;
       if (t == 3) {
         t = g_unk009d0efc;
@@ -426,7 +420,7 @@ void SetOptions() {
       g_unk0094c09a = opt->value.i == 1;
     }
   }
-  if ((*(CD3DCore *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
+  if ((char)(*(CD3DCore *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
     Unk532ee0Message msg;
     oaInitMessage(&msg);
     msg.type = 2;

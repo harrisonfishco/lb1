@@ -2882,9 +2882,10 @@ public:
   void *material;          // 0x974
 };
 
+struct numtl_s;
 class DynamicMaterialManager {
 public:
-  void *GetMaterial(char const *a, char const *b, int c);
+  numtl_s *GetMaterial(char const *a, char const *b, int c);
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2af8

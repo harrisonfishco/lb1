@@ -142,9 +142,6 @@ struct Unk533e40Obj {
   void FreeSlot(int i);
 };
 char g_unk009e6db4[24];
-extern void(__stdcall *g_unk02a17938)(void *);
-extern void(__stdcall *g_unk02a17934)(void *);
-
 struct Unk539b10Shut {
   void Shutdown();
   void *dtor(unsigned flags);
@@ -191,14 +188,14 @@ Unk533e00Obj::Unk533e00Obj() {
 
 // FUNCTION: LEGOBATMAN 0x00533e40
 void Unk533e40Obj::FreeSlot(int i) {
-  g_unk02a17938(g_unk009e6db4);
+  EnterCriticalSection((CRITICAL_SECTION *)g_unk009e6db4);
   if (slots[i].obj) {
     slots[i].obj->Release();
     slots[i].obj = 0;
   }
   slots[i].obj = 0;
   slots[i].flag = 0;
-  g_unk02a17934(g_unk009e6db4);
+  LeaveCriticalSection((CRITICAL_SECTION *)g_unk009e6db4);
 }
 
 #include <string.h>
@@ -676,12 +673,12 @@ int Unk5346b0Obj::FUN_005346b0(int i, int flag) {
   for (j = lo; j < hi; j++) {
     if (ents[j].obj == 0) {
       hr = 0x80004005;
-      g_unk02a17938(g_unk009e6db4);
+      EnterCriticalSection((CRITICAL_SECTION *)g_unk009e6db4);
       o = slots[i].obj;
       if (o != 0) {
         hr = dev->vt->f14(dev, o, &ents[j]);
       }
-      g_unk02a17934(g_unk009e6db4);
+      LeaveCriticalSection((CRITICAL_SECTION *)g_unk009e6db4);
       if (hr >= 0) {
         ents[j].arg = i;
         ents[j].slot = &slots[i];
@@ -921,7 +918,7 @@ char g_unk009e6d98[24];
 // FUNCTION: LEGOBATMAN 0x00534600
 void Unk534600Obj::FUN_00534600() {
   int i;
-  g_unk02a17938(g_unk009e6d98);
+  EnterCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
   for (i = 0; i < 64; i++) {
     if (ents[i].obj != 0) {
       ents[i].obj->Release();
@@ -938,7 +935,7 @@ void Unk534600Obj::FUN_00534600() {
   }
   field_d10 = 0;
   field0 = 0;
-  g_unk02a17934(g_unk009e6d98);
+  LeaveCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
 }
 
 extern float g_nuSoundVolumeTable[0x4000];
@@ -2019,18 +2016,15 @@ struct UnkNuSoundObjSuspend {
   void FUN_00539a10();
 };
 
-extern void(__stdcall *g_nuSoundSleepFn)(int);
-
 // FUNCTION: LEGOBATMAN 0x00536190
 void NuSoundMgrStopAllWait(int wait) {
   ((UnkNuSoundMgr3 *)&g_nuSoundMgr)->Unk00535ec0();
   if (wait) {
     NuSoundStopStereo(g_nuSoundUnk009e6de0);
     NuSoundStopStereo(g_unk0094eabc);
-    void(__stdcall * sleepFn)(int) = g_nuSoundSleepFn;
     while (NuSoundGetStateUnk(g_nuSoundUnk009e6de0) ||
            NuSoundGetStateUnk(g_unk0094eabc)) {
-      sleepFn(10);
+      Sleep(10);
     }
   }
 }

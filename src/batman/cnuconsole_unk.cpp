@@ -440,6 +440,13 @@ void Unk_InlineUser_0052fe40(f32 *out, f32 x, f32 y, f32 z, f32 w) {
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 
+class CD3DCore {
+public:
+  void FUN_0052af60();
+  i32 FUN_0052afb0();
+  void SetViewport(const D3DVIEWPORT9 *vp);
+};
+
 struct Unk_0052fe60_s {
   i32 value; // 0x0
   i32 Get();
@@ -495,7 +502,7 @@ extern PC_DEVICE_STATE_CACHE g_unk009d6978;
 // FUNCTION: LEGOBATMAN 0x0052fef0
 void FUN_0052fef0() {
   g_unk009d6978.Invalidate();
-  g_d3dCoreGrab.FUN_0052af60();
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052af60();
 }
 
 // FUNCTION: LEGOBATMAN 0x0052ff10
@@ -662,7 +669,7 @@ void Unk_00530330(void) {}
 void Unk_00530340(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00530350
-void FUN_00530350() { g_d3dCoreGrab.FUN_0052afb0(); }
+void FUN_00530350() { ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052afb0(); }
 
 // FUNCTION: LEGOBATMAN 0x00530360
 extern "C" void PCDeviceEndStateBlock(IDirect3DStateBlock9 **block) {
@@ -1224,7 +1231,7 @@ extern void NudxFw_D3DEndCriticalSection(void);
 // FUNCTION: LEGOBATMAN 0x00531110
 extern "C" void NuVpSubmit(const void *viewport) {
   if (viewport != NULL) {
-    g_d3dCoreGrab.FUN_0052b750(viewport);
+    ((CD3DCore *)&g_d3dCoreGrab)->SetViewport((const D3DVIEWPORT9 *)viewport);
   }
 }
 

@@ -478,8 +478,8 @@ struct Unk0058f820Obj {
 u32 g_unk00a93e08;
 extern u32 g_unk00a93dfc[];
 u32 g_unk00a93e0c;
-// GLOBAL: LEGOBATMAN 0x02a17974
-extern u32(__stdcall *g_unk02a17974)(void *, i32, i32, void *);
+extern "C" __declspec(dllimport) u32 __stdcall
+CreateSemaphoreA(void *attributes, i32 initial, i32 maximum, void *name);
 void Unk_0058fd30(i32 *arg);
 i32 NuThreadCreate(unsigned long(__stdcall *)(void *), void *param,
                    i32 priority);
@@ -502,7 +502,7 @@ i32 NuStreamProcessManager_Initialize(u32 count) {
         (unsigned long(__stdcall *)(void *))((void *)Unk_0058fd30),
         &g_unk00a93dfc[i], 1);
   }
-  g_unk00a93e0c = g_unk02a17974(0, 0, 8, 0);
+  g_unk00a93e0c = CreateSemaphoreA(0, 0, 8, 0);
   printf("Initialized NuStreamProcessManager [%ukB]", 0x172);
   return 0;
 }
@@ -579,7 +579,8 @@ i32 Unk00590090Obj::GetFirst() { return first; }
 #pragma optimize("", on)
 
 extern u32 g_unk00a93e0c;
-extern void(__stdcall *g_unk02a17978)(u32, i32, i32);
+extern "C" __declspec(dllimport) i32 __stdcall
+ReleaseSemaphore(u32 handle, i32 count, i32 *previous);
 
 #pragma optimize("", off)
 
@@ -651,14 +652,15 @@ i32 Unk_00590260(Unk0058f800Obj *p) {
 i32 Unk_005902c0(void) { return ((Unk00590140Obj *)Unk_0058f9b0())->Fn(3, 0); }
 
 // FUNCTION: LEGOBATMAN 0x005902e0
-void Unk_005902e0(void) { g_unk02a17978(g_unk00a93e0c, 1, 0); }
+void Unk_005902e0(void) { ReleaseSemaphore(g_unk00a93e0c, 1, 0); }
 #pragma optimize("", on)
 
-extern void(__stdcall *g_unk02a1793c)(u32, i32);
+extern "C"
+    __declspec(dllimport) u32 __stdcall WaitForSingleObject(u32 handle, u32 ms);
 
 #pragma optimize("", off)
 // FUNCTION: LEGOBATMAN 0x00590300
-void Unk_00590300(i32 a) { g_unk02a1793c(g_unk00a93e0c, a); }
+void Unk_00590300(i32 a) { WaitForSingleObject(g_unk00a93e0c, a); }
 #pragma optimize("", on)
 
 extern "C" int sprintf(char *dst, const char *fmt, ...);

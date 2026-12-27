@@ -4,6 +4,7 @@
 
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
+#include <d3d9.h>
 
 struct nueffecttex_s;
 
@@ -189,7 +190,9 @@ void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
-struct CD3DCoreGrab {
+struct CD3DCoreGrab;
+class CD3DCore {
+public:
   void FUN_0052bb00(char a, char b, i32 mode);
 };
 
@@ -516,9 +519,9 @@ void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
   i32 n = f->b1c ? 1 : 2;
   PCGraphicsEffectTextureSetFilterFields(f->filter14, n, n, 0);
   Unk_BindSampled((PCEffectTexView *)f->filter14, 5);
-  g_d3dCoreGrab.FUN_0052bb00(0, 1, 0);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(0, 1, 0);
   FUN_006e84a0();
-  g_d3dCoreGrab.FUN_0052bb00(0, 0, 0);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
   PCGraphicsBindEffectTexture(0, 5);
 }
 

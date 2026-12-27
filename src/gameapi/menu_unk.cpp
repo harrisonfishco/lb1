@@ -1,6 +1,7 @@
 // gameapi/menu_unk.cpp: menu system setup (saga legoapi/menus/screens/
 // gamemenuall.cpp); after AIBugPit.cpp, before apisave.c. File name unproven.
 
+#include "../batman/pcsettings_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -125,12 +126,9 @@ struct Unk6befa0 {
   bool Differs();
 };
 
-struct Unk005329c0View {
+struct Unk_005329c0 {
   i32 FUN_005329c0();
 };
-struct PcCfgLoadView;
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
 
 struct Unk_006bedf0_s {
   u8 unk_00[0x47d];
@@ -252,7 +250,7 @@ bool Unk6befa0::Differs() {
   if (f1c != g_unk0094c074)
     return true;
   if ((f20 == 1) !=
-      (u8)((Unk005329c0View *)((char *)&g_PCSettings))->FUN_005329c0())
+      (u8)((Unk_005329c0 *)((char *)&g_PCSettings))->FUN_005329c0())
     return true;
   if ((f24 == 1) != (u8)((MenuFlagsView2 *)((char *)&g_PCSettings))->Check())
     return true;
@@ -278,17 +276,13 @@ void Unk6befa0::Fill() {
   f24 = (u8)v;
 }
 
-struct PCSettingsView2 {
-  void SetV(i32 v);
-  void FUN_00524330();
-};
 extern i32 g_unk009d0efc, g_unk00adf658;
 
 // FUNCTION: LEGOBATMAN 0x006bf090
 void Unk6befa0::Apply() {
   Unk6befa0 *s = this;
-  ((PCSettingsView2 *)((char *)&g_PCSettings))->SetV(s->f0);
-  ((PCSettingsView2 *)((char *)&g_PCSettings))->FUN_00524330();
+  g_PCSettings.SetV(s->f0);
+  g_PCSettings.FUN_00524330();
   i32 t = pc_aspect_mode;
   if (t == 3)
     t = g_unk009d0efc;
@@ -302,7 +296,7 @@ void Unk6befa0::Apply() {
   g_unk0094c074 = s->f1c;
   g_unk0094c0b6 = s->f20 == 1;
   g_unk0094c0b8 = s->f24 == 1;
-  ((PCSettingsView2 *)((char *)&g_PCSettings))->FUN_00524330();
+  g_PCSettings.FUN_00524330();
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7294

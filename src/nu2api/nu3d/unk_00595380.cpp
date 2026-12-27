@@ -455,7 +455,8 @@ struct Unk595a20Vtbl {
 struct Unk595a20Obj {
   Unk595a20Vtbl *vtbl;
 };
-extern i32(__stdcall *g_unk02a17c84)(void *, i32);
+extern "C" __declspec(dllimport) i32 __stdcall BinkGetRects(void *bink,
+                                                            i32 flags);
 
 struct FMVBINK_s;
 // FUNCTION: LEGOBATMAN 0x00595a20
@@ -484,7 +485,7 @@ void FUN_00595a20(void *a1, char *obj, FMVBINK_s *rects_) {
     } while (i < *(i32 *)(obj + 0x40));
   }
   Unk595a20Obj **sl = (Unk595a20Obj **)(obj + *(i32 *)(obj + 0x54) * 0x20);
-  i32 cnt = g_unk02a17c84(rects, 0);
+  i32 cnt = BinkGetRects(rects, 0);
   if (cnt > 0) {
     i32 *r = (i32 *)(rects + 0x3c);
     i32 n = cnt;

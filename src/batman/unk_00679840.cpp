@@ -120,6 +120,10 @@ struct WMCOLOUR_s {
   f32 r, g, b;
 };
 
+struct IDProj {
+  void Unk005c40b0(f32 *out, f32 *in);
+};
+
 class WorldMapBase {
 public:
   static void parse_worldmap_end(NUFPAR *fp);
@@ -137,7 +141,6 @@ public:
   static void parse_episodeid(NUFPAR *fp);
   static void parse_specialobjectname(NUFPAR *fp);
   static void parse_mapimageaspectratio(NUFPAR *fp);
-  void LoadSettings(char *name);
   static void parse_worldmap_start(NUFPAR *fp);
   i32 GetLocationId(int id) const;
   i32 GetLocationId(char *name) const;
@@ -155,9 +158,7 @@ public:
   void ZoomFull(f32 duration);
   void UpdatePointer(f32 dt);
   void Unk00679170(f32 dt);
-  void Unk005c40b0(VuVec *out, VuVec *in);
   void ToggleInteractive(int a, int b);
-  void Unk006792c0(f32 dt);
   void Unk00679020(i32 id, f32 duration, f32 scale);
   // Slots 0..16 as in InteractiveDisplay (src/batman/unk_006000c0.cpp).
   virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
@@ -178,7 +179,7 @@ public:
   virtual i32 IsCameraTarget() const;
   virtual i32 IsInteractiveMode() const;
   virtual f32 Unk00000044();
-  virtual void Unk00000048();
+  virtual void LoadSettings(char *name);
   virtual void Unk0000004c();
   virtual void Unk00000050();
   virtual i32 Unk00000054();
@@ -257,8 +258,8 @@ extern i32 Paused;
 
 class InteractiveDisplay {
 public:
-  void DumpLevel(WORLDINFO_s *world);
-  void Update(f32 dt);
+  virtual void DumpLevel(WORLDINFO_s *world);
+  virtual void Update(f32 dt);
 };
 
 void NuGScnRemove(nugscn_s *scene);
@@ -399,7 +400,7 @@ f32 WorldMapBase::GetTotalDistance(int from, int to) {
 
 // FUNCTION: LEGOBATMAN 0x00678fc0
 void WorldMapBase::DumpLevel(WORLDINFO_s *world) {
-  ((InteractiveDisplay *)this)->DumpLevel(world);
+  ((InteractiveDisplay *)this)->InteractiveDisplay::DumpLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
     if (scene != 0) {
       NuGScnRemove(scene);
@@ -460,7 +461,7 @@ void WorldMapBase::Unk00679170(f32 dt) {
   v.x = (f32)((v.x - 0.5) * u + 0.5);
   v.y = (f32)((v.y - 0.5) * u + 0.5);
   camera_pos = v;
-  Unk005c40b0(&out, &v);
+  ((IDProj *)this)->Unk005c40b0(&out.x, &v.x);
   if (Unk00000054()) {
     f32 *pos = (f32 *)NuSpecialGetPos((nuhspecial_s *)((char *)this + 0x90));
     tmp.x = pos[0];
@@ -847,13 +848,13 @@ void WorldMapBase::UpdatePointer(f32 dt) {
 void WorldMapBase::Update(f32 dt) {
   if (active == 0)
     return;
-  ((InteractiveDisplay *)this)->Update(dt);
+  ((InteractiveDisplay *)this)->InteractiveDisplay::Update(dt);
   if (Paused && !IsInteractiveMode())
     dt = 0.0f;
   UpdatePointer(dt);
   UpdateLocationNodesScale(dt, 0);
   Unk00679170(dt);
-  Unk006792c0(dt);
+  UpdateFade(dt);
 }
 
 // FUNCTION: LEGOBATMAN 0x0067a3e0

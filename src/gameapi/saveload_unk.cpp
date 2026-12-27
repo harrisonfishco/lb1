@@ -1,6 +1,7 @@
 // gameapi/saveload_unk.cpp: placed by tools/new.py. The leaked __FILE__ says
 // gameapi/gui/gamemenu/apisave.c (C linkage below to match).
 
+#include "../batman/pcsettings_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1737,7 +1738,7 @@ extern u8 g_unk0094c0bb;
 extern u8 g_unk0094c0bc;
 
 struct CD3DCore {
-  char HaveVideoChangesPending();
+  i32 HaveVideoChangesPending();
   void FUN_0052a890();
   void FUN_0052a9a0();
   void FUN_0052aab0();
@@ -1788,12 +1789,6 @@ u8 g_unk0094c0bd = 1;
 
 i32 MenuCanChangeMultisample(void);
 i32 MenuCanChangeShadows(void);
-struct PcCfgDefaultsView {
-  void FUN_00524140();
-};
-struct PcCfgLoadView;
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
 // GLOBAL: LEGOBATMAN 0x0094c0c0
 extern i32 g_unk0094c0c0;
 // GLOBAL: LEGOBATMAN 0x0094c04c
@@ -1816,7 +1811,7 @@ void FUN_006c4140(bool confirmed) {
     u8 b = g_unk0094c0bc;
     u8 c = g_unk0094c0bd;
     i32 d = g_unk0094c0c0;
-    (*(PcCfgDefaultsView *)&g_PCSettings).FUN_00524140();
+    g_PCSettings.FUN_00524140();
     g_unk0094c0bb = a;
     g_unk0094c0bc = b;
     g_unk0094c0bd = c;
@@ -1828,7 +1823,7 @@ void FUN_006c4140(bool confirmed) {
     g_unk009d0f3c = g_unk0094c068;
     g_menuShadowsLocked = g_unk0094c06c;
   }
-  if ((*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
+  if ((char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending()) {
     MenuSFX = g_unk0099e394;
     g_unk00ad7294.Apply();
     (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).BuildDeviceFromResolution(1);
@@ -3719,7 +3714,7 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
   }
   NuSPrintf(text, "%s: %s", MenuSettingsString(23), value);
   _DrawMenuEntryEx(menu, text, (u8)((g_unk0094c0bd ? 255 : 64) * MenuAlpha));
-  if (!(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
+  if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
       !g_unk00ad7294.Differs()) {
     NuSPrintf(text, "%s", MenuSettingsString(10));
     _DrawMenuEntryEx(menu, text, (u8)MenuA);
@@ -3810,7 +3805,7 @@ extern "C" void MenuPCEffectsSettingsDraw(MENU *menu) {
   }
   NuSPrintf(text, "%s: %s", MenuSettingsString(38), value);
   _DrawMenuEntryEx(menu, text, (u8)((g_unk0094c0b7 ? 255 : 64) * MenuAlpha));
-  if (!(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
+  if (!(char)(*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).HaveVideoChangesPending() &&
       !g_unk00ad7294.Differs()) {
     NuSPrintf(text, "%s", MenuSettingsString(10));
     _DrawMenuEntryEx(menu, text, (u8)MenuA);

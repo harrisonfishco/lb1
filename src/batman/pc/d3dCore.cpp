@@ -15,6 +15,7 @@
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../batman_types.h"
+#include "../pcsettings_unk.h"
 #include "../windowoptions_unk.h"
 #include <d3d9.h>
 
@@ -579,20 +580,12 @@ struct Unk_0052a270_s {
 // FUNCTION: LEGOBATMAN 0x0052a270
 void Unk_0052a270_s::Set(u8 v) { value = v; }
 
-struct PCSettingsView2 {
-  void SetV(i32 v);
-  void FUN_00524330();
-};
-struct PcCfgLoadView;
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
-
 extern i32 g_unk00adf658;
 
 // FUNCTION: LEGOBATMAN 0x0052a280
 void CD3DCore::ApplyAspectMode(i32 mode) {
-  (*(PCSettingsView2 *)&g_PCSettings).SetV(mode);
-  (*(PCSettingsView2 *)&g_PCSettings).FUN_00524330();
+  g_PCSettings.SetV(mode);
+  g_PCSettings.FUN_00524330();
   i32 v = pc_aspect_mode;
   if (v == 3) {
     v = nominal_aspect2;
@@ -1490,9 +1483,6 @@ void CD3DCore::FUN_0052b7b0() {
   NuVpSubmit(&viewport);
 }
 
-struct PCSettingsView {
-  void SetFlag(bool v);
-};
 struct Unk52b8b0View {
   u8 p0[0x638];
   i32 f638;
@@ -1536,7 +1526,7 @@ extern u8 g_unk0094c0bb;
 void CD3DCore::FUN_0052b8b0() {
   Unk52b8b0View *v = (Unk52b8b0View *)this;
   u32 n;
-  ((PCSettingsView *)(PCSettingsView2 *)&g_PCSettings)->SetFlag(true);
+  g_PCSettings.SetFlag(true);
   g_unk0094c098 = 1;
   g_unk0094c099 = 1;
   g_unk0094c0a8 = g_unk0094c0ac;
@@ -1626,7 +1616,7 @@ void CD3DCore::FUN_0052b8b0() {
     n++;
   }
   v->f674 = (u16)n;
-  (*(PCSettingsView2 *)&g_PCSettings).FUN_00524330();
+  g_PCSettings.FUN_00524330();
 }
 
 // FUNCTION: LEGOBATMAN 0x0052bac0
@@ -1731,7 +1721,6 @@ struct CD3DCoreRes {
   i32 f688;
   char pad12[0x71c - 0x68c];
   u16 f71c;
-  void BuildDeviceFromResolution(int);
   void FUN_0052e230();
   void SaveSettings();
 };
@@ -2511,7 +2500,6 @@ void CD3DCoreStretch2::FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture) {
 u8 g_unk0094c0c8;
 i32 g_unk0094c0cc = 0;
 extern HWND g_hwnd;
-extern i32(__stdcall *g_unk02a17b80)(HWND, i32, i32, i32);
 void FUN_00533400();
 extern "C" i32 PCDeviceTestCooperativeLevel();
 struct CD3DCorePresent {
@@ -2522,7 +2510,6 @@ struct CD3DCorePresent {
   i32 f604;
   char pad2[0x730 - 0x608];
   i32 f730, f734, f738, f73c, f740;
-  void BuildDeviceFromResolution(int);
   void FUN_0052e170(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
 };
 
@@ -2923,7 +2910,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   }
   g_unk0094c068 = s->vsync;
   g_unk0094c06c = s->multisample_index;
-  (*(PCSettingsView2 *)&g_PCSettings).FUN_00524330();
+  g_PCSettings.FUN_00524330();
   s->full_viewport.X = 0;
   s->full_viewport.Y = 0;
   s->full_viewport.Width = PS2_REZ_W;
@@ -3057,14 +3044,14 @@ void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
   if (hr < 0) {
     if (hr == (i32)0x88760868) {
       if (PCDeviceTestCooperativeLevel() == (i32)0x88760869) {
-        BuildDeviceFromResolution(1);
+        ((CD3DCore *)this)->BuildDeviceFromResolution(1);
       }
     } else {
       Unk_00529dd0();
       if (hr != (i32)0x88760827) {
-        g_unk02a17b80(g_hwnd, 0x10, 0, 0);
+        SendMessageA(g_hwnd, 0x10, 0, 0);
       } else {
-        g_unk02a17b80(g_hwnd, 0x10, 0, 0);
+        SendMessageA(g_hwnd, 0x10, 0, 0);
       }
     }
   }
@@ -3086,14 +3073,14 @@ void CD3DCoreRes::FUN_0052e230() {
   f66c = f67c;
   f670 = f680;
   f674 = f684;
-  (*(PCSettingsView2 *)&g_PCSettings).SetV(f688);
-  (*(PCSettingsView2 *)&g_PCSettings).FUN_00524330();
+  g_PCSettings.SetV(f688);
+  g_PCSettings.FUN_00524330();
   i32 v = pc_aspect_mode;
   if (v == 3) {
     v = f62c;
   }
   g_unk00adf658 = v;
-  BuildDeviceFromResolution(1);
+  ((CD3DCore *)this)->BuildDeviceFromResolution(1);
 }
 
 extern "C" void

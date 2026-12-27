@@ -191,6 +191,7 @@ struct PC_DEVICE_BACKEND { // size 0x700
   u8 unk_654[0x90];
   IDirect3DVertexDeclaration9 *decl; // 0x6e4
 
+  u32 GetMultisampleType();
   i32 GetMultisampleQuality();
   void Unk_006e44f0();
 };
@@ -746,12 +747,9 @@ struct nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
 extern i32 g_menuMultisampleMode;
 extern i32 g_menuMultisampleLevels[5];
-struct Unk6e4eb0Backend {
-  u32 GetMultisampleType();
-  u32 GetMultisampleQuality() {
-    return g_menuMultisampleLevels[g_menuMultisampleMode];
-  }
-};
+static __forceinline u32 MultisampleQuality() {
+  return g_menuMultisampleLevels[g_menuMultisampleMode];
+}
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
@@ -796,9 +794,8 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
     t->fmt = 1;
     PCDeviceCreateDepthSurface(
         t->w, t->h, PCGraphicsFormatToD3d(format),
-        (*(Unk6e4eb0Backend *)&g_d3dCoreGrab).GetMultisampleType(),
-        (*(Unk6e4eb0Backend *)&g_d3dCoreGrab).GetMultisampleQuality(), TRUE,
-        (void **)&t->b, NULL);
+        (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetMultisampleType(),
+        MultisampleQuality(), TRUE, (void **)&t->b, NULL);
     g_unk029dcbb8 += (i32)((u32)t->w * t->h * 4u);
     return;
   }

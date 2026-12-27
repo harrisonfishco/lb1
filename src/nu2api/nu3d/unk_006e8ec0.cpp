@@ -118,6 +118,16 @@ struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 
+class CD3DCore {
+public:
+  void FUN_0052b200();
+  void DrawGrid();
+  void FUN_0052b2f0(char flag);
+  void FUN_0052b3f0(char flag);
+  void FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth, f32 farDepth,
+                    char flag);
+};
+
 struct Unk6e4dd0Tex;
 extern void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width,
                                           i32 height, i32 levels);
@@ -156,24 +166,24 @@ void FUN_006e83b0(u32 width, u32 height) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e84a0
-void FUN_006e84a0() { (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b200(); }
+void FUN_006e84a0() { ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b200(); }
 
 // FUNCTION: LEGOBATMAN 0x006e84b0
-void FUN_006e84b0() { (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b2a0(); }
+void FUN_006e84b0() { ((CD3DCore *)&g_d3dCoreGrab)->DrawGrid(); }
 
 // FUNCTION: LEGOBATMAN 0x006e84c0
 void FUN_006e84c0(char flag) {
-  (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b2f0(flag);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b2f0(flag);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e84d0
 void FUN_006e84d0(char flag) {
-  (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b3f0(flag);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b3f0(flag);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e84e0
 void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b) {
-  (*(CD3DCoreGrabView *)&g_d3dCoreGrab).FUN_0052b470(a, x, y, z, w, b);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b470((f32 *)a, x, y, z, w, (char)b);
 }
 
 void Unk_006e40d0(...);

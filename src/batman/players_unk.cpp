@@ -5227,15 +5227,15 @@ struct IDVEC_s {
 struct __declspec(align(16)) IDVEC2_s {
   f32 x, y, z, w;
 };
+struct NUVEC4 {
+  f32 x, y, z, w;
+  f32 Length() const;
+};
 struct IDSub0 {
-  f32 Unk00401e97();
   u8 pad[0x10];
 };
 struct InteractiveDisplay {
-  void Unk005c6df0(f32 *pos, f32 *target);
   static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
-  void RenderRectangle(VuVec const &pos, f32 width, f32 height,
-                       u32 const &colour, numtl_s *mtl, f32 depth) const;
   void RenderSquare(VuVec const &pos, f32 size, u32 const &colour, numtl_s *mtl,
                     f32 depth) const;
   i32 Unk005c3ed0(WORLDINFO_s *world);
@@ -5264,7 +5264,7 @@ struct InteractiveDisplay {
   virtual f32 GetDisplayAspectRatio() const;                               // 17
   virtual void LoadSettings(char *name);                                   // 18
   virtual f32 GetTextScaleMultiplier() const;                              // 19
-  virtual void Vfn20();                                                    // 20
+  virtual void Unk005c6df0(f32 *pos, f32 *target);                         // 20
   virtual i32 IsCameraTransitioning() const;                               // 21
 
   void UpdateBackgroundAlpha(f32 dt);
@@ -5274,7 +5274,7 @@ struct InteractiveDisplay {
                    f32 alpha, f32 alpha2, i32 u0, i32 u1);
   i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
                  u8 p9, u8 wrap, i32 nodraw);
-  void Unk005c5070(f32 *c, f32 r, i32 p4, i32 segs, void *mtl, u32 colour);
+  void Unk005c5070(f32 *c, f32 r, f32 width, i32 segs, void *mtl, u32 colour);
   void RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
   void Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width, f32 p5, void *mtl,
                    u32 colour, i32 closed, i32 aspect, f32 *cap_a, f32 *cap_b);
@@ -5367,13 +5367,13 @@ void *InteractiveDisplay::GetFirstSpecialMaterial(nugscn_s *scene, char *name) {
   return NuSpecialGetMtl(&special, 0);
 }
 
-class DynamicTextureManager {
+class HiresTextureManager {
 public:
-  u16 Unk0067aae0(char *name, WORLDINFO_s *world);
-};
+  i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
 
-// GLOBAL: LEGOBATMAN 0x00ad2d78
-extern DynamicTextureManager g_unk00ad2d78;
+  // GLOBAL: LEGOBATMAN 0x00ad2d78
+  static HiresTextureManager m_oSingleton;
+};
 
 void NuMtlUpdate(numtl_s *mtl);
 
@@ -5764,8 +5764,8 @@ i32 FUN_005c4c60(f32 *pa, f32 *pb) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005c5070
-void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, i32 p4, i32 segs, void *mtl,
-                                     u32 colour) {
+void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, f32 width, i32 segs,
+                                     void *mtl, u32 colour) {
   if (!(r <= 0.0f)) {
     i32 step = 0x10000 / segs;
     FUN_006f5cc0(0xe, 5, (struct PrimMtl *)mtl,
@@ -6019,7 +6019,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
 
 class DynamicMaterialManager {
 public:
-  void *GetMaterial(char const *a, char const *b, int c);
+  numtl_s *GetMaterial(char const *a, char const *b, int c);
   static i32 IsDynamicMaterial(numtl_s *mtl);
 };
 
@@ -6289,7 +6289,7 @@ void InteractiveDisplay::Unk005c6df0(f32 *pos, f32 *target) {
   tg.y = v100.y;
   tg.z = v100.z;
   if (fa0 > 0.001f && f9c > 0.001f) {
-    f32 t = sub0d0.Unk00401e97();
+    f32 t = ((NUVEC4 *)&sub0d0)->Length();
     f32 s1;
     t = t > 0.01f ? t : 0.01f;
     s1 = NuSinApprox(0x4000 -
@@ -6493,16 +6493,19 @@ void InteractiveDisplay::InitializePerm(char *name, variptr_u *buf,
 void InteractiveDisplay::InitializeLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0) {
     if (GetUsesInterlacePattern() && interlace_mtl != 0) {
-      interlace_mtl->tid = g_unk00ad2d78.Unk0067aae0(
-          "stuff/interactivedisplay/common/interlacepattern", world);
+      interlace_mtl->tid =
+          HiresTextureManager::m_oSingleton.GetTexture_Internal(
+              "stuff/interactivedisplay/common/interlacepattern", world);
       NuMtlUpdate((numtl_s *)interlace_mtl);
     }
     if (mtl_a != 0) {
-      mtl_a->tid = g_unk00ad2d78.Unk0067aae0(texture_name_a, world);
+      mtl_a->tid = HiresTextureManager::m_oSingleton.GetTexture_Internal(
+          texture_name_a, world);
       NuMtlUpdate((numtl_s *)mtl_a);
     }
     if (mtl_b != 0) {
-      mtl_b->tid = g_unk00ad2d78.Unk0067aae0(texture_name_b, world);
+      mtl_b->tid = HiresTextureManager::m_oSingleton.GetTexture_Internal(
+          texture_name_b, world);
       NuMtlUpdate((numtl_s *)mtl_b);
     }
     i224 = 0;
@@ -6725,7 +6728,7 @@ void InteractiveDisplay::Update(f32 dt) {
 void InteractiveDisplay::RenderSquare(VuVec const &pos, f32 size,
                                       u32 const &colour, numtl_s *mtl,
                                       f32 depth) const {
-  RenderRectangle(pos, size, size, colour, mtl, depth);
+  RenderRectangle((IDVEC2_s *)&pos, size, size, (u32 *)&colour, mtl, depth);
 }
 
 // Keeps the header-static copies above alive until their real callers are

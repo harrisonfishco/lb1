@@ -14,12 +14,9 @@ struct AIAreaOwner_s {
 class InputRemapClass {
 public:
   u8 pad_0x0[0x1];
-  i32 MakeCtrlStringEx(int pad, int ctrl, char *out, int a4, int a5, int a6,
-                       int a7, char *brackets);
   void FUN_00522d00();
   i32 FUN_00523c30(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2,
                    u8 *r1, u8 *r2, u32 *buttons, u8 *unknown, i32 *flags);
-  void DebugGenMappingText(char *out, KNOWNJOYPADMAPPINGS *m);
   void DebugSaveMappingAsText(char *dir, KNOWNJOYPADMAPPINGS *m);
 };
 

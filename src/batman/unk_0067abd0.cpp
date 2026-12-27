@@ -34,6 +34,15 @@ public:
 // GLOBAL: LEGOBATMAN 0x00968de4
 i16 g_unk00968de4 = 1;
 
+struct IDVEC2_s;
+struct numtl_s;
+
+class InteractiveDisplay {
+public:
+  void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
+                   f32 depth, i32 z) const;
+};
+
 // Slots 0..16 are other virtuals; 17 is GetDisplayAspectRatio.
 class PointerDisplay {
 public:
@@ -56,8 +65,6 @@ public:
   virtual void V16();
   virtual f32 GetDisplayAspectRatio() const;
 
-  void Unk005c47e0(PointerVec_s *pos, PointerVec_s *size, u32 colour,
-                   PointerMtl_s *mtl, f32 depth, i32 flag) const;
   void Unk0067abf0(f32 scale, f32 alpha);
 
   u8 pad004[0x22c - 4];
@@ -104,10 +111,11 @@ void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
     for (i32 i = 0; i < 3; i++) {
       f32 depth = f22c;
       PointerMtl_s *mtl = mtls[i];
-      Unk005c47e0(&a, &b,
-                  RingColour(mtl, base, base, base,
-                             (i16)(i32)(tbl[i] * sc) / g_unk00968de4),
-                  mtls[i], depth, angles[i]);
+      ((InteractiveDisplay *)this)
+          ->Unk005c47e0((IDVEC2_s *)&a, (IDVEC2_s *)&b,
+                        RingColour(mtl, base, base, base,
+                                   (i16)(i32)(tbl[i] * sc) / g_unk00968de4),
+                        (numtl_s *)mtls[i], depth, angles[i]);
     }
   }
 }

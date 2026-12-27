@@ -109,16 +109,11 @@ public:
 };
 #pragma pack(pop)
 
-extern void(__stdcall *g_unk02a17bfc)(void *);
-
 struct Ptr64Holder {
   char pad0[0x64];
   void *p;
   void Release();
 };
-
-extern void(__stdcall *g_unk02a17934)(void *);
-extern void(__stdcall *g_unk02a17938)(void *);
 
 struct SqSoundBuffer;
 
@@ -180,8 +175,6 @@ struct Unk539420 {
   i32 Pop(i32 *out);
 };
 
-extern void(__stdcall *g_unk02a17950)(void *);
-
 struct Unk5393a0 {
   char pad0[0x60];
   void *event;
@@ -200,7 +193,7 @@ extern char g_unk008a6ad4[];
 // FUNCTION: LEGOBATMAN 0x005393a0
 i32 Unk5393a0::Push(i32 a, i32 b) {
   i32 r = 0;
-  g_unk02a17938(cs);
+  EnterCriticalSection((CRITICAL_SECTION *)cs);
   if (count < 0x20) {
     items[tail] = a;
     extra[tail] = b;
@@ -208,9 +201,9 @@ i32 Unk5393a0::Push(i32 a, i32 b) {
     tail = (tail + 1) & 0x1f;
     count++;
   }
-  g_unk02a17934(cs);
+  LeaveCriticalSection((CRITICAL_SECTION *)cs);
   if (r) {
-    g_unk02a17950(event);
+    SetEvent(event);
   }
   return r;
 }
@@ -218,7 +211,7 @@ i32 Unk5393a0::Push(i32 a, i32 b) {
 // FUNCTION: LEGOBATMAN 0x00539420
 i32 Unk539420::Pop(i32 *out) {
   i32 r = 0;
-  g_unk02a17938(cs);
+  EnterCriticalSection((CRITICAL_SECTION *)cs);
   if (count > 0) {
     r = items[head];
     if (out != NULL) {
@@ -227,21 +220,21 @@ i32 Unk539420::Pop(i32 *out) {
     head = (head + 1) & 0x1f;
     count += -1;
   }
-  g_unk02a17934(cs);
+  LeaveCriticalSection((CRITICAL_SECTION *)cs);
   return r;
 }
 
 // FUNCTION: LEGOBATMAN 0x00539480
 bool Unk539480::Contains(i32 v) {
   bool found = false;
-  g_unk02a17938(cs);
+  EnterCriticalSection((CRITICAL_SECTION *)cs);
   for (i32 i = 0; i != count; i++) {
     if (items[i] == v) {
       found = true;
       break;
     }
   }
-  g_unk02a17934(cs);
+  LeaveCriticalSection((CRITICAL_SECTION *)cs);
   return found;
 }
 
@@ -319,7 +312,7 @@ struct SoundQueue {
   SqSoundBuffer *volume_sink;    // 0x054
   i32 buffer_seconds;            // 0x058
   i32 wait_events[2];            // 0x05c, [0] timer callback, [1] wake event
-  void *timer_id;                // 0x064
+  u32 timer_id;                  // 0x064
   i32 thread;                    // 0x068
   u32 thread_id;                 // 0x06c
   u32 lock[6];                   // 0x070
@@ -591,14 +584,14 @@ int Unk539930::SetValue(i32 v) {
     return 0;
   }
   f14;
-  g_unk02a17938(cs);
+  EnterCriticalSection((CRITICAL_SECTION *)cs);
   Unk539930Sub *s = sub;
   f10 = v;
   if (s != NULL) {
     s->vtbl->slot3c(sub, f10);
     f14 = f10;
   }
-  g_unk02a17934(cs);
+  LeaveCriticalSection((CRITICAL_SECTION *)cs);
   return 1;
 }
 
@@ -648,8 +641,6 @@ void Unk539a10::Unlock() {
   }
 }
 
-extern void *(__stdcall *g_unk02a17c00)(i32, i32, void *, i32, i32);
-
 struct Unk539ac0 {
   char pad0[0x5c];
   void *f5c;
@@ -674,22 +665,18 @@ void Unk539a10::Release() {
 // FUNCTION: LEGOBATMAN 0x00539ac0
 void Unk539ac0::Create() {
   if (p) {
-    g_unk02a17bfc(p);
+    timeKillEvent((UINT)p);
   }
-  p = g_unk02a17c00(0x1f4, 0x64, f5c, 0, 0x21);
+  p = (void *)timeSetEvent(0x1f4, 0x64, (LPTIMECALLBACK)f5c, 0, 0x21);
 }
 
 // FUNCTION: LEGOBATMAN 0x00539af0
 void Ptr64Holder::Release() {
   if (p)
-    g_unk02a17bfc(p);
+    timeKillEvent((UINT)p);
   p = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x02a1790c
-extern void(__stdcall *g_nuSoundSleepFn)(int);
-extern void(__stdcall *g_unk02a17958)(void *);
-extern void(__stdcall *g_unk02a17954)(i32);
 struct Unk539b10Obj;
 struct Unk539b10Vtbl {
   void *pad0;
@@ -733,32 +720,29 @@ void Unk539b10::Shutdown() {
       }
       ((Unk5393a0 *)this)->Push(6, 0);
       if (f68 != 0) {
-        void(__stdcall * sleep)(i32) = g_nuSoundSleepFn;
         do {
-          sleep(10);
+          Sleep(10);
         } while (f68 != 0);
       }
     }
     if (p1dc != NULL) {
       delete p1dc;
     }
-    void(__stdcall * del)(void *) = g_unk02a17958;
     p1dc = NULL;
-    del(locka0);
-    del(lock88);
-    del(lock70);
-    void(__stdcall * close)(i32) = g_unk02a17954;
+    DeleteCriticalSection((CRITICAL_SECTION *)locka0);
+    DeleteCriticalSection((CRITICAL_SECTION *)lock88);
+    DeleteCriticalSection((CRITICAL_SECTION *)lock70);
     if (h60 != -1) {
-      close(h60);
+      CloseHandle((HANDLE)h60);
     }
     if (h5c != -1) {
-      close(h5c);
+      CloseHandle((HANDLE)h5c);
     }
     void *t = p64;
     h60 = -1;
     h5c = -1;
     if (t != NULL) {
-      g_unk02a17bfc(t);
+      timeKillEvent((UINT)t);
     }
     Unk539b10Obj *o = obj54;
     p64 = NULL;
@@ -772,28 +756,26 @@ void Unk539b10::Shutdown() {
 
 // Debug log, compiled out except for its arguments.
 
-extern u32(__stdcall *g_unk02a17960)(i32, void *, i32, i32);
-extern void(__stdcall *g_unk02a1795c)(i32);
-
 // FUNCTION: LEGOBATMAN 0x00539c00
 u32 SoundQueue::Run() {
   i32 quitting = 0;
   i32 command_arg;
   do {
-    u32 wait = g_unk02a17960(2, wait_events, 0, -1);
+    u32 wait =
+        WaitForMultipleObjects(2, (HANDLE *)wait_events, FALSE, INFINITE);
     switch (wait) {
     case 1: {
-      g_unk02a1795c(wait_events[1]);
+      ResetEvent((HANDLE)wait_events[1]);
       i32 cmd = ((Unk539420 *)this)->Pop(&command_arg);
       while (cmd != 0) {
-        g_unk02a17938(operation_lock);
+        EnterCriticalSection((CRITICAL_SECTION *)operation_lock);
         switch (cmd) {
         case 1: {
           NuStrNCpy(current_path, stream_path, 0x104);
           current_offset = start_offset;
           if (stream_state == 2) {
             if (timer_id != 0) {
-              g_unk02a17bfc(timer_id);
+              timeKillEvent(timer_id);
             }
             timer_id = 0;
             SqSoundBuffer *buffer = volume_sink;
@@ -866,12 +848,12 @@ u32 SoundQueue::Run() {
             }
             Unk_00539210();
             if (timer_id != 0) {
-              g_unk02a17bfc(timer_id);
+              timeKillEvent(timer_id);
             }
             timer_id = 0;
           } else {
             if (timer_id != 0) {
-              g_unk02a17bfc(timer_id);
+              timeKillEvent(timer_id);
             }
             timer_id = 0;
             Unk_00539210(this);
@@ -879,7 +861,7 @@ u32 SoundQueue::Run() {
           break;
         case 3: {
           if (timer_id != 0) {
-            g_unk02a17bfc(timer_id);
+            timeKillEvent(timer_id);
           }
           timer_id = 0;
           SqSoundBuffer *buffer = volume_sink;
@@ -894,7 +876,7 @@ u32 SoundQueue::Run() {
         case 4:
           if (stream_state == 2) {
             if (timer_id != 0) {
-              g_unk02a17bfc(timer_id);
+              timeKillEvent(timer_id);
             }
             timer_id = 0;
             SqSoundBuffer *buffer = volume_sink;
@@ -911,9 +893,10 @@ u32 SoundQueue::Run() {
             stream_flags = 1;
             Unk_00539210(this);
             if (timer_id != 0) {
-              g_unk02a17bfc(timer_id);
+              timeKillEvent(timer_id);
             }
-            timer_id = g_unk02a17c00(500, 100, (void *)wait_events[0], 0, 0x21);
+            timer_id =
+                timeSetEvent(500, 100, (LPTIMECALLBACK)wait_events[0], 0, 0x21);
           }
           break;
         case 6:
@@ -921,17 +904,17 @@ u32 SoundQueue::Run() {
           quitting = 1;
           break;
         }
-        g_unk02a17934(operation_lock);
+        LeaveCriticalSection((CRITICAL_SECTION *)operation_lock);
         cmd = ((Unk539420 *)this)->Pop(&command_arg);
         i32 volume = applied_volume;
         if (volume != requested_volume || applied_volume == 1) {
-          g_unk02a17938(volume_lock);
+          EnterCriticalSection((CRITICAL_SECTION *)volume_lock);
           if (volume_sink != NULL) {
             volume_sink->SetVolume(requested_volume);
             Unk_00539210(serial, requested_volume, applied_volume);
             applied_volume = requested_volume;
           }
-          g_unk02a17934(volume_lock);
+          LeaveCriticalSection((CRITICAL_SECTION *)volume_lock);
         }
       }
       break;
@@ -947,7 +930,7 @@ u32 SoundQueue::Run() {
           stream_state = 0;
           Unk_00539210();
           if (timer_id != 0) {
-            g_unk02a17bfc(timer_id);
+            timeKillEvent(timer_id);
           }
           timer_id = 0;
         }
@@ -956,13 +939,13 @@ u32 SoundQueue::Run() {
     }
     i32 volume = applied_volume;
     if (volume != requested_volume || applied_volume == 1) {
-      g_unk02a17938(volume_lock);
+      EnterCriticalSection((CRITICAL_SECTION *)volume_lock);
       if (volume_sink != NULL) {
         volume_sink->SetVolume(requested_volume);
         Unk_00539210(serial, requested_volume, applied_volume);
         applied_volume = requested_volume;
       }
-      g_unk02a17934(volume_lock);
+      LeaveCriticalSection((CRITICAL_SECTION *)volume_lock);
     }
   } while (quitting == 0);
   return 0;

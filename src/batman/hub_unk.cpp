@@ -9,7 +9,10 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/vuvec_unk.h"
 #include "worldinfo_unk.h"
+#include <d3d9.h>
+#include <math.h>
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -82,11 +85,8 @@ struct __declspec(align(16)) NUVEC4 {
   void NormaliseXYZ();
 };
 
-struct Unk00492ab0 {
-  Unk00492ab0();
-};
 // FUNCTION: LEGOBATMAN 0x00492ab0
-Unk00492ab0::Unk00492ab0() {}
+JobOccVec::JobOccVec() {}
 
 struct Vec4FromVec3 {
   f32 x, y, z, w;
@@ -130,31 +130,21 @@ struct Byte5Setter {
   void Set(char c);
 };
 
-struct Vec4Copy_492b70 {
-  float x, y, z, w;
-  Vec4Copy_492b70 *Assign(const Vec4Copy_492b70 *o);
-};
-
 // FUNCTION: LEGOBATMAN 0x00492b70
-Vec4Copy_492b70 *Vec4Copy_492b70::Assign(const Vec4Copy_492b70 *o) {
-  x = o->x;
-  y = o->y;
-  z = o->z;
-  w = o->w;
-  return this;
+JobOccVec &JobOccVec::Set(const float *src) {
+  v[0] = src[0];
+  v[1] = src[1];
+  v[2] = src[2];
+  v[3] = src[3];
+  return *this;
 }
 
-struct Vec3Add_492ba0 {
-  float x, y, z;
-  Vec3Add_492ba0 *Add(const Vec3Add_492ba0 *o);
-};
-
 // FUNCTION: LEGOBATMAN 0x00492ba0
-Vec3Add_492ba0 *Vec3Add_492ba0::Add(const Vec3Add_492ba0 *o) {
-  x = o->x + x;
-  y = o->y + y;
-  z = o->z + z;
-  return this;
+JobOccVec &JobOccVec::Add(const float *o) {
+  v[0] = o[0] + v[0];
+  v[1] = o[1] + v[1];
+  v[2] = o[2] + v[2];
+  return *this;
 }
 
 struct nuvec_s;
@@ -435,7 +425,7 @@ void *NewCutScene(void *info, void *system, char *name, i32 extra);
 void BackupMenu(void);
 enum HubFadeType { HUBFADE_3 = 3, HUBFADE_6 = 6 };
 struct FadeSystem {
-  i32 SetFade(HubFadeType const &type, u32 frames);
+  i32 SetFade(FADETYPE const &type, u32 frames);
   void SetStage(char stage);
 };
 // GLOBAL: LEGOBATMAN 0x00a97d6c
@@ -461,7 +451,7 @@ void Hub_StartLevelEntry(char *level) {
     }
   } else {
     g_unk009ca990 = 1;
-    HubFadeType t = HUBFADE_6;
+    FADETYPE t = {HUBFADE_6};
     FadeSys.SetFade(t, 2);
     FadeSys.SetStage(2);
     g_unk00a97d74 = 1.0f;
@@ -970,7 +960,7 @@ i32 HubMiniKitArea;
 i32 g_unk009c96f4;
 
 struct Customiser {
-  static i32 LoadAll(WORLDINFO_s *);
+  static void LoadAll(WORLDINFO_s *);
   static void Draw3D();
 };
 
@@ -1811,10 +1801,10 @@ void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
   }
 }
 
-struct InteractiveDisplay;
+class InteractiveDisplay;
 struct HubWmDisp;
 struct InteractiveDisplayManager {
-  static HubWmDisp *IsDisplayOfClassInteractiveMode(char const *name);
+  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
   static InteractiveDisplay *IsDisplayOfClassPresent(char const *name);
 };
 
@@ -2781,7 +2771,8 @@ void Unk_00499250(void) {
   }
   if (g_unk009c5870 == 0) {
     HubWmDisp *disp =
-        InteractiveDisplayManager::IsDisplayOfClassInteractiveMode("WorldMap");
+        (HubWmDisp *)InteractiveDisplayManager::IsDisplayOfClassInteractiveMode(
+            "WorldMap");
     HubWmArea *sel = disp != 0 ? disp->sel : 0;
     if (sel != g_unk009c9768) {
       if (g_unk009c98cc != 1 && g_unk009c98d0 == 0.0f) {
@@ -6573,7 +6564,7 @@ void Unk_004a1e10(void) {
       i32 confirm = g_unk00aca68c;
       i32 cancel = g_unk00aca690;
       if (confirm != 0) {
-        HubWmDisp *disp =
+        HubWmDisp *disp = (HubWmDisp *)
             InteractiveDisplayManager::IsDisplayOfClassInteractiveMode(
                 "WorldMap");
         HubWmArea *sel;
@@ -6803,7 +6794,9 @@ void HubUpdateSelectMode(void) {
     FreePlay = 1;
     g_unk00aca89c = (char *)Area_FindNextPlayLevel(hub_new_level);
     g_unk009ca990 = 1;
-    FadeSys.SetFade(HUBFADE_3, 0);
+    FadeSys.SetFade(reinterpret_cast<FADETYPE const &>(
+                        static_cast<HubFadeType const &>(HUBFADE_3)),
+                    0);
     g_unk0095f834 = 0;
     return;
   }

@@ -136,9 +136,10 @@ u32 Hint_isComplete(i32 id) {
 unsigned int Unk_GetByte16_005d4830(const unsigned char *p) { return p[0x16]; }
 
 struct IDISPLAY;
+class InteractiveDisplay;
 class InteractiveDisplayManager {
 public:
-  static IDISPLAY *IsDisplayOfClassInteractiveMode(char const *name);
+  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
 };
 f32 CurrentHintAlpha(void);
 void Batman_Text_ExpandAllButtonStrings(char *src, char *dst);

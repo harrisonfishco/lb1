@@ -36,13 +36,16 @@ struct SpecialE {
   i32 i40;
   char pad44[0xc];
 };
-struct SpecialInit {
+// Mac: WorldMapInfo (0x554 bytes on both), constructed in WorldMapBase.
+struct WorldMapInfo {
   char pad0[0x10];
   SpecialE e[16];
   char pad510[4];
-  f32 f514, f518, f51c, f520, f524, f528, f52c, f530, f534, f538, f53c, f540,
-      f544;
-  SpecialInit();
+  f32 f514, f518, f51c, f520, f524;
+  f32 pointer_radius; // 0x528
+  f32 f52c, f530, f534, f538, f53c, f540, f544;
+  char pad548[0x554 - 0x548];
+  WorldMapInfo();
 };
 extern f32 g_unk008515b0;
 f32 g_unk00944260 = 0.075f;
@@ -126,7 +129,7 @@ Unk_004f44f0_s::Unk_004f44f0_s() {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f4540
-SpecialInit::SpecialInit() {
+WorldMapInfo::WorldMapInfo() {
   f32 zero = 0.0f;
   f32 twenty = 20.0f;
   f32 one = 1.0f;
@@ -155,7 +158,7 @@ SpecialInit::SpecialInit() {
   f520 = 0.6f;
   f524 = 0.75f;
   f514 = one;
-  f528 = g_unk00944260;
+  pointer_radius = g_unk00944260;
   f52c = 1.6f;
   f530 = one;
   f540 = one;
@@ -1404,12 +1407,8 @@ struct VuVec {
   f32 Length() const { return NuFsqrt(LengthSq()); }
 };
 
-// Mac: WorldMapInfo (0x554 bytes on both), constructed in WorldMapBase.
-struct WorldMapInfo {
-  WorldMapInfo();
-  u8 pad000[0x528];
-  f32 pointer_radius; // 0x528
-  u8 pad52c[0x554 - 0x52c];
+struct NearestPlayerView {
+  f32 NearestPlayerDist();
 };
 
 // Slot order from the PC vtable at 0x0085d75c; names of the inline ones from
@@ -1423,7 +1422,6 @@ public:
   InteractiveDisplay();
   char *Unk004f7000();
   i32 Unk004f6d40() const;
-  f32 Unk005c6270() const;
 
   virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
   virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
@@ -1435,8 +1433,8 @@ public:
   virtual i32 GetUsesWhiteNoise() const;                                   // 7
   virtual i32 GetUsesInterlacePattern() const;                             // 8
   virtual i32 GetUsesOverlayTexture() const;                               // 9
-  virtual void Vfn10();                                                    // 10
-  virtual void Vfn11();                                                    // 11
+  virtual void Update(f32 dt);                                             // 10
+  virtual void Render();                                                   // 11
   virtual i32 ShouldUpdate() const;                                        // 12
   virtual i32 IsVisible() const;                                           // 13
   virtual i32 RenderWhenPaused() const;                                    // 14
@@ -1445,7 +1443,7 @@ public:
   virtual f32 GetDisplayAspectRatio() const;                               // 17
   virtual void LoadSettings(char *name);                                   // 18
   virtual f32 GetTextScaleMultiplier() const;                              // 19
-  virtual void Vfn20();                                                    // 20
+  virtual void Unk005c6df0(f32 *pos, f32 *target);                         // 20
   virtual i32 IsCameraTransitioning() const;                               // 21
 
   u8 pad004[0x10 - 4];
@@ -1472,6 +1470,7 @@ public:
   virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
   virtual void InitializeLevel(WORLDINFO_s *world);
   virtual void DumpLevel(WORLDINFO_s *world);
+  virtual void Update(f32 dt);
   virtual void LoadSettings(char *name);
   virtual const char *GetClassNameA() const;
   virtual i32 GetUsesInterlacePattern() const;
@@ -1512,6 +1511,8 @@ public:
   virtual f32 GetPointerRadiusWithScale() const;
   virtual f32 GetTextScaleMultiplier() const;
   virtual i32 IsVisible() const;
+  virtual void Update(f32 dt);
+  virtual void Render();
 
   u8 pad8b8[0x984 - 0x8b8];
   f32 pointer_scale; // 0x984
@@ -1532,8 +1533,11 @@ public:
   virtual i32 GetUsesWhiteNoise() const;
   virtual i32 IsCameraTarget() const;
   virtual i32 RenderWhenPaused() const;
+  virtual void Update(f32 dt);
+  virtual void Render();
 
-  void InitializePerm(i32 type, variptr_u *buf, variptr_u *end);
+  enum SecurityCameraType {};
+  void InitializePerm(SecurityCameraType type, variptr_u *buf, variptr_u *end);
   u8 pad33c[0x3ec - 0x33c];
   i32 kind; // 0x3ec
 };
@@ -1568,6 +1572,8 @@ public:
   virtual i32 RenderWhenPaused() const;
   virtual i32 IsInteractiveMode() const;
   virtual i32 IsCameraTransitioning() const;
+  virtual void Update(f32 dt);
+  virtual void Render();
   virtual i32 IsVillainMode() const; // 22
 
   u8 pad33c[0x340 - 0x33c];
@@ -1590,6 +1596,8 @@ public:
   virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
   i32 Unk004f74d0() const;
   virtual const char *GetClassNameA() const;
+  virtual void Update(f32 dt);
+  virtual void Render();
   virtual i32 IsVisible() const;
   virtual i32 ShouldUpdate() const;
 };
@@ -1806,7 +1814,8 @@ i32 ShopComputer::IsVillainMode() const { return villain_mode; }
 
 // FUNCTION: LEGOBATMAN 0x004f72f0
 i32 ShopComputer::IsInteractiveMode() const {
-  if (GetMenuID() == 13 && Unk005c6270() < 3.0f)
+  if (GetMenuID() == 13 &&
+      ((NearestPlayerView *)this)->NearestPlayerDist() < 3.0f)
     return 1;
   return 0;
 }
@@ -1957,8 +1966,10 @@ void LoadPerm2(void) {
     cams[i] = new ((void *)PERMPTR) SecurityCamera();
     PERMPTR += 0x410;
   }
-  cams[0]->InitializePerm(1, &permbuffer_ptr, &permbuffer_end);
-  cams[1]->InitializePerm(2, &permbuffer_ptr, &permbuffer_end);
+  cams[0]->InitializePerm((SecurityCamera::SecurityCameraType)1,
+                          &permbuffer_ptr, &permbuffer_end);
+  cams[1]->InitializePerm((SecurityCamera::SecurityCameraType)2,
+                          &permbuffer_ptr, &permbuffer_end);
   for (i = 0; i < 2; i++)
     InteractiveDisplayManager::AddDisplay(cams[i]);
   PERMALIGN;

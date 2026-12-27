@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "pcsettings_unk.h"
 #include <stdarg.h>
 #include <stdlib.h>
 #include <windows.h>
@@ -16,21 +17,12 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00524ff0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-struct PcCfgView {
-  void FUN_00524d80(void *a, bool b, u8 c);
-};
-struct PcCfgLoadView {
-  void FUN_00524df0();
-  void FUN_00524330();
-};
 class CD3DCore {
 public:
   void PreInitialize();
 };
 struct NUPAD;
 
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
@@ -96,8 +88,6 @@ extern u32 pc_aspect_mode;
 extern i32 g_unk009d0efc;
 // GLOBAL: LEGOBATMAN 0x00adf658
 extern i32 g_unk00adf658;
-// GLOBAL: LEGOBATMAN 0x02a17bb4
-extern i32(__stdcall *g_unk02a17bb4)(void *);
 // GLOBAL: LEGOBATMAN 0x009d0f2c
 extern u32 g_unk009d0f2c;
 
@@ -604,8 +594,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
     PcRegisterSaveFolder(publisher, game_title, title, parameter33);
   }
   (*(CD3DCore *)&g_d3dCoreGrab).PreInitialize();
-  ((PcCfgView *)&g_PCSettings)
-      ->FUN_00524d80((void *)registry_key, windowed == 1, flag);
+  g_PCSettings.FUN_00524d80(registry_key, windowed == 1, flag);
   g_PCSettings.FUN_00524df0();
   if (flags == 0) {
     g_shadowsEnabled = 0;
@@ -700,7 +689,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   }
   g_unk00adf658 = mode;
   NuVideoSetBrightness(1.0f);
-  g_unk02a17bb4(NULL);
+  SetCursor(NULL);
   if (!FUN_0052fee0()) {
     PCDeviceShowCursor(0);
   }

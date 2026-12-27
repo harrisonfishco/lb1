@@ -13,15 +13,15 @@ struct Unk00531ff0VersionInfo {
   u32 major;
   char rest[0x8c];
 };
-typedef i32(__stdcall *Unk00531ff0GetVersionFn)(Unk00531ff0VersionInfo *);
-extern Unk00531ff0GetVersionFn g_unk_02a1791c;
+extern "C" __declspec(dllimport) i32 __stdcall
+GetVersionExA(Unk00531ff0VersionInfo *info);
 
 // FUNCTION: LEGOBATMAN 0x00531ff0
 i32 FUN_00531ff0(void) {
   Unk00531ff0VersionInfo info;
   i32 result = 0;
   info.size = 0x94;
-  if (g_unk_02a1791c(&info)) {
+  if (GetVersionExA(&info)) {
     result = info.major >= 6;
   }
   return result;
@@ -30,14 +30,11 @@ i32 FUN_00531ff0(void) {
 static i32 FUN_00532160(u32 *out);
 static i32 FUN_00532210(u32 *out);
 
-typedef void *(__stdcall *Unk532160CreateDCFn)(const char *, void *, void *,
-                                               void *);
-typedef i32(__stdcall *Unk532160ExtEscapeFn)(void *, i32, i32, void *, i32,
-                                             void *);
-typedef i32(__stdcall *Unk532160DeleteDCFn)(void *);
-extern Unk532160CreateDCFn g_unk_02a17818;
-extern Unk532160ExtEscapeFn g_unk_02a17814;
-extern Unk532160DeleteDCFn g_unk_02a1781c;
+extern "C" __declspec(dllimport) void *__stdcall
+CreateDCA(const char *driver, void *device, void *port, void *mode);
+extern "C" __declspec(dllimport) i32 __stdcall
+ExtEscape(void *dc, i32 escape, i32 in_size, void *in, i32 out_size, void *out);
+extern "C" __declspec(dllimport) i32 __stdcall DeleteDC(void *dc);
 
 struct Unk532160Buf {
   u32 in[0x14];
@@ -54,10 +51,10 @@ static i32 FUN_00532160(u32 *out) {
   b.in[4] = 0x40;
   b.in[5] = 1;
   memset(b.out, 0, 0x140);
-  void *dc = g_unk_02a17818("DISPLAY", 0, 0, 0);
+  void *dc = CreateDCA("DISPLAY", 0, 0, 0);
   i32 result = 0;
-  i32 r = g_unk_02a17814(dc, 0x7306, 0x50, b.in, 0x140, b.out);
-  g_unk_02a1781c(dc);
+  i32 r = ExtEscape(dc, 0x7306, 0x50, b.in, 0x140, b.out);
+  DeleteDC(dc);
   if (r == 0) {
     *out = b.out[1];
     result = 1;
@@ -127,16 +124,16 @@ static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open, u32 *vidpn,
     i++;
     r = enumDevices(0, i, &dd, 0);
   }
-  dc = g_unk_02a17818(0, dd.name, 0, 0);
+  dc = CreateDCA(0, dd.name, 0, 0);
   if (dc != 0) {
     oa.hdc = dc;
     if (open(&oa) >= 0) {
-      g_unk_02a1781c(dc);
+      DeleteDC(dc);
       *adapter = oa.adapter;
       *vidpn = oa.vidpn;
       return 0;
     }
-    g_unk_02a1781c(dc);
+    DeleteDC(dc);
   }
   return 0x80004005;
 }

@@ -1,5 +1,6 @@
 // batman/unk_00529c30.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nu2api/nu2api_types.h"
 #include "../nu2api/nucore/common.h"
 #include "batman_types.h"
 #include <stddef.h>
@@ -15,9 +16,6 @@ void NudxFw_ReleaseThumbnailScreenshotData() {
   g_unk009d5900 = 0;
 }
 
-struct CNuConsoleView {
-  void CloseOutputUnk0052e540();
-};
 struct NuKeyboardOwner {
   void Shutdown();
 };
@@ -26,7 +24,6 @@ public:
   void FUN_0052c160();
   void FUN_0052d030();
 };
-struct CNuConsole;
 // GLOBAL: LEGOBATMAN 0x009d0380
 extern CNuConsole g_nuConsole;
 // GLOBAL: LEGOBATMAN 0x009d0888
@@ -38,7 +35,7 @@ void FUN_00528eb0(int);
 
 // FUNCTION: LEGOBATMAN 0x00529c60
 void PcDestroyPlatform(void) {
-  (*(CNuConsoleView *)&g_nuConsole).CloseOutputUnk0052e540();
+  g_nuConsole.CloseOutputUnk0052e540();
   nu_keyboard_owner.Shutdown();
   FUN_00528eb0(0);
   (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052c160();

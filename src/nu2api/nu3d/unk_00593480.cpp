@@ -21,11 +21,10 @@ struct Unk_005934a0_s {
 // FUNCTION: LEGOBATMAN 0x005934a0
 void Unk_005934a0_s::Clear() { flag = 0; }
 
-// GLOBAL: LEGOBATMAN 0x02a1790c
-extern void(__stdcall *g_nuSoundSleepFn)(int); // imported Sleep
+extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
 // FUNCTION: LEGOBATMAN 0x005934b0
-static __declspec(noinline) void Unk_005934b0(u32 ms) { g_nuSoundSleepFn(ms); }
+static __declspec(noinline) void Unk_005934b0(u32 ms) { Sleep(ms); }
 
 // Keeps Unk_005934b0 alive and static; no caller of it is known.
 void Unk_InlineUser_005934b0(u32 ms) { Unk_005934b0(ms); }

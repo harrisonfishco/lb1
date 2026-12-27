@@ -3819,12 +3819,61 @@ void _DrawMenuEntryEx(struct menu_s *, char *, u8);
 // GLOBAL: LEGOBATMAN 0x00960048
 extern i32 lever_gizmotype_id;
 
-class InteractiveDisplayBase {
+// Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).
+struct __declspec(align(16)) VuVec {
+  f32 x, y, z, w;
+  VuVec() {}
+  VuVec(f32 a, f32 b, f32 c, f32 d) {
+    x = a;
+    y = b;
+    z = c;
+    w = d;
+  }
+};
+
+struct numtl_s;
+struct IDVEC2_s;
+class InteractiveDisplay {
 public:
-  void InitializePerm(char *name, variptr_u *buffer, variptr_u *buffer_end);
-  void InitializeLevel(WORLDINFO_s *world);
-  void ActivateLevel(WORLDINFO_s *world);
-  void DumpLevel(WORLDINFO_s *world);
+  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
+  virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
+  virtual void ActivateLevel(WORLDINFO_s *world);                          // 2
+  virtual void DumpLevel(WORLDINFO_s *world);                              // 3
+  virtual i32 GetDoesLevelLoadRender() const;                              // 4
+  virtual const char *GetClassNameA() const;                               // 5
+  virtual i32 GetUsesStrobePattern() const;                                // 6
+  virtual i32 GetUsesWhiteNoise() const;                                   // 7
+  virtual i32 GetUsesInterlacePattern() const;                             // 8
+  virtual i32 GetUsesOverlayTexture() const;                               // 9
+  virtual void Update(f32 dt);                                             // 10
+  virtual void Render();                                                   // 11
+  virtual i32 ShouldUpdate() const;                                        // 12
+  virtual i32 IsVisible() const;                                           // 13
+  virtual i32 RenderWhenPaused() const;                                    // 14
+  virtual i32 IsCameraTarget() const;                                      // 15
+  virtual i32 IsInteractiveMode() const;                                   // 16
+  virtual f32 GetDisplayAspectRatio() const;                               // 17
+  virtual void LoadSettings(char *name);                                   // 18
+
+  static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
+  void RenderWhiteNoise(f32 alpha) const;
+  void RenderBackground(u8 r, u8 g, u8 b, numtl_s *mtl);
+  void FUN_00512eb0(f32 level, numtl_s *mtl);
+  void RenderInterlacePattern();
+  void RenderStrobePattern();
+  void RenderOverlay();
+  void RenderSquare(const VuVec &pos, f32 size, const u32 &colour, numtl_s *mtl,
+                    f32 depth) const;
+  i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
+                 u8 p9, u8 wrap, i32 nodraw);
+  void RenderRectangle(IDVEC2_s *pos, f32 w, f32 h, u32 *color, numtl_s *mtl,
+                       f32 depth) const;
+  void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
+                   f32 depth, i32 z) const;
+  void RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
+  void *GetCharacterIconMaterial(WORLDINFO_s *world, i32 character,
+                                 i32 alt) const;
+  void *GetFrameMaterial(WORLDINFO_s *world, i32 index) const;
 };
 
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
@@ -3833,7 +3882,7 @@ struct numtl_s;
 class DynamicMaterialManager {
 public:
   static i32 IsDynamicMaterial(numtl_s *mtl);
-  void *GetMaterial(char const *a, char const *b, int c);
+  numtl_s *GetMaterial(char const *a, char const *b, int c);
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2af8
@@ -3843,27 +3892,32 @@ i32 g_unk00960684[2] = {-1, -1};
 // GLOBAL: LEGOBATMAN 0x0096068c
 i32 g_unk0096068c[2] = {-1, -1};
 
-class SecurityCamera : public InteractiveDisplayBase {
+class SecurityCamera : public InteractiveDisplay {
 public:
   // GLOBAL: LEGOBATMAN 0x00945bf4
   static f32 m_noFocusCameraTime;
 
   enum SecurityCameraType {};
-  void ActivateLevel(WORLDINFO_s *world);
-  void InitializeLevel(WORLDINFO_s *world);
-  void DumpLevel(WORLDINFO_s *world);
-  void Update(f32 dt);
+  virtual void ActivateLevel(WORLDINFO_s *world);
+  virtual void InitializeLevel(WORLDINFO_s *world);
+  virtual void DumpLevel(WORLDINFO_s *world);
+  virtual void Update(f32 dt);
+  virtual void Render();
+  void FUN_00513a40();
+  void FUN_00513240();
   static i32 AllowPlayerDropOut();
   static f32 FUN_00512f20();
   static i32 AreVillainLevelsAvailable();
   void InitializePerm(SecurityCameraType type, variptr_u *buffer,
                       variptr_u *buffer_end);
 
-  u8 pad0[0x10];
+  u8 pad004[0x10 - 0x4];
   char level_name[0x40];      // 0x010
   char transition_name[0x40]; // 0x050
   nuhspecial_s screen;        // 0x090
-  u8 pad09c[0x23c - 0x9c];
+  u8 pad09c[0x22c - 0x9c];
+  f32 depth; // 0x22c
+  u8 pad230[0x23c - 0x230];
   char background_name[0x40]; // 0x23c
   char frame_name[0x40];      // 0x27c
   u8 pad2bc[0x340 - 0x2bc];
@@ -4112,59 +4166,6 @@ struct Unk_00512ea0_s {
 // FUNCTION: LEGOBATMAN 0x00512ea0
 i32 *Unk_00512ea0_s::Get() { return &value; }
 
-// Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).
-struct __declspec(align(16)) ShopTextVec {
-  f32 x, y, z, w;
-  ShopTextVec() {}
-  ShopTextVec(f32 a, f32 b, f32 c, f32 d) {
-    x = a;
-    y = b;
-    z = c;
-    w = d;
-  }
-};
-
-struct numtl_s;
-class InteractiveDisplay {
-public:
-  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
-  virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
-  virtual void ActivateLevel(WORLDINFO_s *world);                          // 2
-  virtual void DumpLevel(WORLDINFO_s *world);                              // 3
-  virtual i32 GetDoesLevelLoadRender() const;                              // 4
-  virtual const char *GetClassNameA() const;                               // 5
-  virtual i32 GetUsesStrobePattern() const;                                // 6
-  virtual i32 GetUsesWhiteNoise() const;                                   // 7
-  virtual i32 GetUsesInterlacePattern() const;                             // 8
-  virtual i32 GetUsesOverlayTexture() const;                               // 9
-  virtual void Update(f32 dt);                                             // 10
-  virtual void Render();                                                   // 11
-  virtual i32 ShouldUpdate() const;                                        // 12
-  virtual i32 IsVisible() const;                                           // 13
-  virtual i32 RenderWhenPaused() const;                                    // 14
-  virtual i32 IsCameraTarget() const;                                      // 15
-  virtual i32 IsInteractiveMode() const;                                   // 16
-  virtual f32 Vfn17();                                                     // 17
-  virtual void LoadSettings(char *name);                                   // 18
-
-  void RenderWhiteNoise(f32 alpha) const;
-  void RenderBackground(u8 r, u8 g, u8 b, numtl_s *mtl);
-  void FUN_00512eb0(f32 level, numtl_s *mtl);
-  void RenderInterlacePattern();
-  void RenderStrobePattern();
-  void RenderOverlay();
-  void RenderSquare(const ShopTextVec &pos, f32 size, const u32 &colour,
-                    numtl_s *mtl, f32 depth) const;
-  i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
-                 u8 p9, u8 wrap, i32 nodraw);
-  void FUN_005c6660(f32 a);
-  void RenderRectangle(f32 *pos, f32 w, f32 h, u32 *color, void *mtl,
-                       f32 depth);
-  void *GetCharacterIconMaterial(WORLDINFO_s *world, i32 character,
-                                 i32 alt) const;
-  void *GetFrameMaterial(WORLDINFO_s *world, i32 index) const;
-};
-
 // FUNCTION: LEGOBATMAN 0x00512eb0
 void InteractiveDisplay::FUN_00512eb0(f32 level, numtl_s *mtl) {
   u8 c = (u8)(level * 128.0);
@@ -4252,7 +4253,7 @@ void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
   mtl3f4 = g_dynamicMaterialManager.GetMaterial(
       "Stuff\\interactivedisplay\\securitycamera\\icon_play", level_name, 4);
   mtl3f0 = g_dynamicMaterialManager.GetMaterial(NULL, level_name, 3);
-  InteractiveDisplayBase::InitializePerm("", buffer, buffer_end);
+  InteractiveDisplay::InitializePerm("", buffer, buffer_end);
   b3f8 = 0;
   lever = NULL;
 }
@@ -4285,7 +4286,7 @@ void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00513580
 void SecurityCamera::InitializeLevel(WORLDINFO_s *world) {
-  InteractiveDisplayBase::InitializeLevel(world);
+  InteractiveDisplay::InitializeLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
     SCMTL_s *mtl = NuSpecialGetMtl(&screen, 0);
     if (mtl != NULL) {
@@ -4357,7 +4358,7 @@ i32 SecurityCamera::AllowPlayerDropOut() {
 
 // FUNCTION: LEGOBATMAN 0x00513070
 void SecurityCamera::DumpLevel(WORLDINFO_s *world) {
-  InteractiveDisplayBase::DumpLevel(world);
+  InteractiveDisplay::DumpLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
     if (mtl3f4 != NULL) {
       ((SCMTL_s *)mtl3f4)->tid = 0;
@@ -4381,7 +4382,7 @@ i32 Unk006004d0(char *class_name);
 void *Unk00600530(char *class_name, i32 index);
 
 struct SHOPMENU_s {
-  void Unk00511aa0(WORLDINFO_s *world, i32 a2, i32 a3);
+  void Init(WORLDINFO_s *world, i32 n, i32 value);
   void SetIcon(i32 index, void *icon) { icons[index] = icon; }
   void ResetScroll() {
     f1c = 1.0f;
@@ -4404,7 +4405,6 @@ void NuGScnRemove(nugscn_s *scene);
 
 class ShopComputer : public InteractiveDisplay {
 public:
-  using InteractiveDisplay::RenderText;
   static i32 IsAnyMenuChanging();
   i32 IsMenuChanging();
   void RenderWhiteNoise() const;
@@ -4422,23 +4422,15 @@ public:
   i32 FUN_00515200(i32 a, char *s, i32 f);
   void FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing, f32 alpha);
   void Update(f32 dt);
-  void FUN_005c40b0(f32 *out, f32 *in);
-  void FUN_005c47e0(f32 *a, f32 *b, u32 colour, void *mtl, f32 depth, i32 z);
-  void RenderSolidCircle(f32 *v, f32 f, i32 n, void *mtl, u32 colour);
   void FUN_00515540();
-  i32 RenderText(char *text, ShopTextVec *v, f32 s, i32 a, i32 b, i32 c, i32 d,
-                 i32 e, i32 f, i32 g);
   void FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel);
-  void FUN_00514080();
-  void FUN_00517f60();
+  void Render();
   void FUN_00517290();
   void FUN_00517ba0();
   void FUN_00517c00();
   void FUN_00515860();
   void FUN_005160a0();
   void FUN_00515dd0();
-  void FUN_00513a40();
-  void FUN_00513240();
 
   u8 pad4[0x10 - 4];
   char level_name[0x40];      // 0x010
@@ -4488,8 +4480,8 @@ i32 g_unk009631a8 = -1; // frame special index
 char *g_shopIconNames[7] = {"hints_icon", "characters_icon", "extras_icon",
                             "code_icon",  "clips_icon",      "suits_icon"};
 
-struct InteractiveDisplayStatics {
-  static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
+struct IDProj {
+  void Unk005c40b0(f32 *out, f32 *in);
 };
 
 extern char **TTab;
@@ -4505,8 +4497,8 @@ f32 g_unk00945ca4 = 1.0f;
 f32 g_unk00945ca8 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x00513240
-void ShopComputer::FUN_00513240() {
-  ShopTextVec pos;
+void SecurityCamera::FUN_00513240() {
+  VuVec pos;
   f32 d;
   pos.x = g_unk00945ca0 * 0.5;
   pos.y = g_unk00945ca4 * 0.5;
@@ -4514,12 +4506,12 @@ void ShopComputer::FUN_00513240() {
   Unk00512cf0Mtl *mtl = *(Unk00512cf0Mtl **)((char *)this + 0x3f0);
   u32 color = Unk_00512cf0(0, 0x80, 0, 0x40, mtl, 0);
   d = depth;
-  RenderRectangle(&pos.x, Vfn17(), 1.0f, &color,
-                  *(void **)((char *)this + 0x3f0), d);
+  RenderRectangle((IDVEC2_s *)&pos, GetDisplayAspectRatio(), 1.0f, &color,
+                  *(numtl_s **)((char *)this + 0x3f0), d);
 }
 
 // FUNCTION: LEGOBATMAN 0x00514080
-void ShopComputer::FUN_00514080() {
+void SecurityCamera::Render() {
   char *base = (char *)this;
   if (*(i32 *)(base + 0x400) == 3) {
     depth = -0.95f;
@@ -4529,7 +4521,7 @@ void ShopComputer::FUN_00514080() {
     depth = 0.0f;
     FUN_00513240();
     depth += 0.05f;
-    static ShopTextVec vs(0.5f, 0.8f, 0.0f, 1.0f);
+    static VuVec vs(0.5f, 0.8f, 0.0f, 1.0f);
     if (*(u8 *)(base + 0x3f8) != 0) {
       u32 c = Unk_00512cf0(0xff, 0xff, 0xff, *(u8 *)(base + 0x3f8),
                            *(Unk00512cf0Mtl **)(base + 0x3f4), 0);
@@ -4541,14 +4533,14 @@ void ShopComputer::FUN_00514080() {
     RenderBackground(0x2a, 0x2a, 0x2a, 0);
     i32 st = *(i32 *)(base + 0x400);
     if (st == 1 || st == 2) {
-      static ShopTextVec vt(0.5f, 0.66667f, 0.0f, 1.0f);
+      static VuVec vt(0.5f, 0.66667f, 0.0f, 1.0f);
       depth = 0.5f;
-      RenderText(TTab[g_unk009cd704], &vt, 0.15f, 0, 0x80, 0x80, 0x80, 0x80, 0,
-                 0);
+      RenderText(TTab[g_unk009cd704], &vt.x, 0.15f, 0, 0x80, 0x80, 0x80, 0x80,
+                 0, 0);
     }
   }
   depth += 0.05f;
-  FUN_005c6660(*(f32 *)(base + 0x3e4));
+  InteractiveDisplay::RenderWhiteNoise(*(f32 *)(base + 0x3e4));
   depth += 0.05f;
   RenderInterlacePattern();
   depth += 0.05f;
@@ -4590,8 +4582,8 @@ i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
   f32 depth_f = menu ? menu->f8 : 0.0f;
   f32 alpha_f = depth_f;
   depth_f = depth;
-  ShopTextVec off;
-  ShopTextVec pos;
+  VuVec off;
+  VuVec pos;
   char buf[0x80];
   off.x = g_unk00945d60 * depth_f;
   off.y = g_unk00945d64 * depth_f;
@@ -4651,8 +4643,8 @@ extern char *g_unk00936e70;
 
 // FUNCTION: LEGOBATMAN 0x005155a0
 void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
-  ShopTextVec p;
-  ShopTextVec off;
+  VuVec p;
+  VuVec off;
   if (s == 0)
     return;
   union {
@@ -4677,16 +4669,17 @@ void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
   if (0 < len) {
     do {
       ch[0] = s[i];
-      RenderText(ch, &p, scale * f4dc[i], 0, 0x80, 0x80, 0x80, col.w, 0, 0);
+      RenderText(ch, &p.x, scale * f4dc[i], 0, 0x80, 0x80, 0x80, col.w, 0, 0);
       if (i == sel) {
         f32 ls = scale * (f64)0.6f;
         f64 d = (f64)1.1f * ls;
-        ShopTextVec label = p;
+        VuVec label = p;
         label.y = p.y - d;
-        RenderText(g_unk00936e6c[0], &label, ls, 0, 0x80, 0x80, 0x80, col.w, 0,
-                   0);
+        RenderText(g_unk00936e6c[0], &label.x, ls, 0, 0x80, 0x80, 0x80, col.w,
+                   0, 0);
         label.y = (f64)1.2f * ls + d + label.y;
-        RenderText(g_unk00936e70, &label, ls, 0, 0x80, 0x80, 0x80, col.w, 0, 0);
+        RenderText(g_unk00936e70, &label.x, ls, 0, 0x80, 0x80, 0x80, col.w, 0,
+                   0);
       }
       i++;
       p.x = p.x + scale * g_unk00945e3c;
@@ -4740,10 +4733,10 @@ void ShopComputer::FUN_00515dd0() {
   }
   u8 bg = Unk00515dd0Byte(0.0f);
   RenderBackground(bg, bg, bg, 0);
-  static ShopTextVec vs(0.5f, 0.75f, depth, 1.0f);
+  static VuVec vs(0.5f, 0.75f, depth, 1.0f);
   depth += 0.05f;
-  RenderText(base + 0x4b8, &vs, 0.075f, 0, 0x80, 0x80, 0x80, 0x80, 0, 0);
-  static ShopTextVec vq(0.5f, 0.45f, 0.0f, 1.0f);
+  RenderText(base + 0x4b8, &vs.x, 0.075f, 0, 0x80, 0x80, 0x80, 0x80, 0, 0);
+  static VuVec vq(0.5f, 0.45f, 0.0f, 1.0f);
   i32 col =
       Unk_00512cf0(0, 0xff, 0, 0x80, *(Unk00512cf0Mtl **)(base + 0x518), 1);
   RenderSquare(vq, 0.5f, col, *(numtl_s **)(base + 0x518), depth);
@@ -5099,18 +5092,18 @@ i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
                            void *character_data);
 
 // FUNCTION: LEGOBATMAN 0x00513a40
-void ShopComputer::FUN_00513a40() {
-  static ShopTextVec pos[2] = {ShopTextVec(0.35f, 0.775f, 0.0f, 1.0f),
-                               ShopTextVec(0.65f, 0.74f, 0.0f, 1.0f)};
+void SecurityCamera::FUN_00513a40() {
+  static VuVec pos[2] = {VuVec(0.35f, 0.775f, 0.0f, 1.0f),
+                         VuVec(0.65f, 0.74f, 0.0f, 1.0f)};
   char *base = (char *)this;
   for (i32 k = 0; k < 2; k++) {
     void **q = &((void **)(base + 0x3dc))[k];
     if (q[-2] == 0 || q[0] == 0)
       continue;
-    ShopTextVec a = pos[k];
+    VuVec a = pos[k];
     a.z = depth;
-    ShopTextVec out;
-    FUN_005c40b0(&out.x, &a.x);
+    VuVec out;
+    ((IDProj *)this)->Unk005c40b0(&out.x, &a.x);
     VuMtx m1;
     m1.FUN_00512c50(*(VuMtx *)((f32 *)&vumtx_identity));
     struct Rot {
@@ -5119,12 +5112,12 @@ void ShopComputer::FUN_00513a40() {
     Rot rot = ((Rot *)g_unk0085f558)[k];
     rot.y += 0x8000;
     m1.FUN_00512c30(&rot.x);
-    ShopTextVec s(g_unk0085f574[k], g_unk0085f574[k], g_unk0085f574[k], 1.0f);
+    VuVec s(g_unk0085f574[k], g_unk0085f574[k], g_unk0085f574[k], 1.0f);
     VuMtx m2;
     m2.FUN_00512c50(*(VuMtx *)((f32 *)&vumtx_identity));
     m2.FUN_00512c00(*(VuVector *)&s);
     m1.FUN_00512c50(m2.FUN_00512c90(m1));
-    static ShopTextVec sc(1.0f, 1.0f, 0.1f, 1.0f);
+    static VuVec sc(1.0f, 1.0f, 0.1f, 1.0f);
     m2.FUN_00512c50(*(VuMtx *)((f32 *)&vumtx_identity));
     m2.FUN_00512c00(*(VuVector *)&sc);
     m1.FUN_00512c70(m2);
@@ -5144,31 +5137,31 @@ u8 g_unk00945e40[8] = {32, 128, 64, 32, 95, 128, 75, 95};
 
 // FUNCTION: LEGOBATMAN 0x00515860
 void ShopComputer::FUN_00515860() {
-  static ShopTextVec lo(0.275f, 0.2f, 0.0f, 0.0f);
-  static ShopTextVec hi(0.75f, 0.8f, 0.0f, 0.0f);
-  ShopTextVec d;
+  static VuVec lo(0.275f, 0.2f, 0.0f, 0.0f);
+  static VuVec hi(0.75f, 0.8f, 0.0f, 0.0f);
+  VuVec d;
   f32 right = hi.x;
   d.x = right - lo.x;
   d.y = hi.y - lo.y;
   f32 step = (f32)(d.y / 6.0);
   for (i32 i = 0; i < 6; i++) {
-    ShopTextVec v40 = lo;
+    VuVec v40 = lo;
     v40.y += (f32)i * step;
-    ShopTextVec v30 = v40;
+    VuVec v30 = v40;
     v30.y = (f32)((f32)(v30.y + step) - (f64)0.01f);
     v30.x = ((f32 *)((char *)this + 0x348))[i] * d.x + v30.x;
     f32 z = depth;
-    FUN_005c47e0(&v40.x, &v30.x,
-                 Unk_00512cf0(g_unk00945e40[7], g_unk00945e40[4],
-                              g_unk00945e40[5], (u8)(g_unk00945e40[6] * f380),
-                              (Unk00512cf0Mtl *)mtl384, 0),
-                 mtl384, z, 0);
+    Unk005c47e0((IDVEC2_s *)&v40, (IDVEC2_s *)&v30,
+                Unk_00512cf0(g_unk00945e40[7], g_unk00945e40[4],
+                             g_unk00945e40[5], (u8)(g_unk00945e40[6] * f380),
+                             (Unk00512cf0Mtl *)mtl384, 0),
+                (numtl_s *)mtl384, z, 0);
   }
-  ShopTextVec v50 = lo;
+  VuVec v50 = lo;
   v50.y = (f32)((f37c + 0.5) * step + lo.y);
   v50.x = (f32)(v50.x - (f64)0.03f);
   f32 al = g_unk00945e40[2];
-  RenderSolidCircle(&v50.x, 0.02f, 0x10, mtl384,
+  RenderSolidCircle((IDVEC2_s *)&v50, 0.02f, 0x10, mtl384,
                     Unk_00512cf0(g_unk00945e40[3], g_unk00945e40[1],
                                  g_unk00945e40[0], (u8)(al * f380),
                                  (Unk00512cf0Mtl *)mtl384, 0));
@@ -5236,7 +5229,7 @@ void ShopComputer::LoadSettings(char *name) {
 void ShopComputer::InitializeLevel(WORLDINFO_s *world) {
   InteractiveDisplay::InitializeLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
-    menu_data[0].Unk00511aa0(world, 6, 0);
+    menu_data[0].Init(world, 6, 0);
     i32 plane = NuMtlSetCurrentRenderPlane(3);
     icons_scene = NuGScnRead(
         &world->buf104, world->bufEnd108,
@@ -5244,9 +5237,8 @@ void ShopComputer::InitializeLevel(WORLDINFO_s *world) {
     NuMtlSetCurrentRenderPlane(plane);
     if (icons_scene != NULL) {
       for (i32 i = 0; g_shopIconNames[i] != NULL; i++)
-        menu_data[0].icons[i] =
-            InteractiveDisplayStatics::GetFirstSpecialMaterial(
-                icons_scene, g_shopIconNames[i]);
+        menu_data[0].icons[i] = InteractiveDisplay::GetFirstSpecialMaterial(
+            icons_scene, g_shopIconNames[i]);
     }
     f4d4 = 0.0f;
     i4c8 = 0;
@@ -5260,18 +5252,18 @@ void ShopComputer::InitializeLevel(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x00514d10
 void ShopComputer::ActivateLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0 && i4c8++ == 0) {
-    menu_data[1].Unk00511aa0(world, Unk004e8d00(0, world), 0);
-    menu_data[2].Unk00511aa0(world, Unk004e8d00(1, world), 0);
-    menu_data[3].Unk00511aa0(world, Unk004e8d00(2, world), 0);
-    menu_data[4].Unk00511aa0(world, 0, 0);
-    menu_data[5].Unk00511aa0(world, Unk004e8d00(4, world), 0);
-    menu_data[6].Unk00511aa0(world, Unk004e8d00(5, world), 0);
+    menu_data[1].Init(world, Unk004e8d00(0, world), 0);
+    menu_data[2].Init(world, Unk004e8d00(1, world), 0);
+    menu_data[3].Init(world, Unk004e8d00(2, world), 0);
+    menu_data[4].Init(world, 0, 0);
+    menu_data[5].Init(world, Unk004e8d00(4, world), 0);
+    menu_data[6].Init(world, Unk004e8d00(5, world), 0);
     for (i32 i = 0; i < 6; i++) {
       for (i32 j = 0; j < Unk004e8d00(i, world); j++) {
         char name[32];
         NuSPrintf(name, "%s_%i", g_shopIconNames[i], j);
-        void *icon = InteractiveDisplayStatics::GetFirstSpecialMaterial(
-            icons_scene, name);
+        void *icon =
+            InteractiveDisplay::GetFirstSpecialMaterial(icons_scene, name);
         if (icon == NULL)
           icon = menu_data[0].icons[i];
         menu_data[i + 1].SetIcon(j, icon);
@@ -5377,7 +5369,7 @@ static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
 void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
                                 f32 alpha) {
   char buf[16];
-  ShopTextVec pos;
+  VuVec pos;
   pos.x = x;
   pos.y = y;
   pos.z = depth;
@@ -5405,13 +5397,13 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     f32 ends[2][4];
     f32 *pp = &pos.x;
     pp[0] = pp[0] - k * spacing;
-    FUN_005c40b0(ends[0], pp);
+    ((IDProj *)this)->Unk005c40b0(ends[0], pp);
     pp[0] = spacing * 2.0f * k + pp[0];
-    FUN_005c40b0(ends[1], pp);
+    ((IDProj *)this)->Unk005c40b0(ends[1], pp);
     __declspec(align(16)) numtx_s m1, m2, m3;
     NuMtxCopyInline((f32 *)&m1, (f32 *)((char *)this + 0x120));
     NuMtxCopyInline((f32 *)&m2, ((f32 *)&vumtx_identity));
-    ShopTextVec v(1.0f, 1.0f, 1.0f, 1.0f);
+    VuVec v(1.0f, 1.0f, 1.0f, 1.0f);
     v.x *= mod * (f64)0.3f * alpha;
     v.y *= mod * (f64)0.3f * alpha;
     v.z *= mod * (f64)0.3f * alpha;
@@ -5513,7 +5505,7 @@ void ShopComputer::FUN_00517290() {
       t = t * 0.3f + x;
       f64 d = t - 0.5f;
       if (!(ShopFabs((f32)d) > 0.325f)) {
-        ShopTextVec pos(t, 0.5f, 0.0f, 1.0f);
+        VuVec pos(t, 0.5f, 0.0f, 1.0f);
         f32 e = d + 0.325f;
         e /= 0.65f;
         if (0.0 > e) {
@@ -5572,7 +5564,7 @@ void ShopComputer::FUN_00517290() {
   }
   char *icn = (char *)menu_data[0].icons[menuIdx];
   if (flag40 != 0 && icn != 0) {
-    ShopTextVec pos(0.5f, f4a8, 0.0f, 1.0f);
+    VuVec pos(0.5f, f4a8, 0.0f, 1.0f);
     u32 col = Unk_00512cf0(0xff, 0xff, 0xff, 0x7f, (Unk00512cf0Mtl *)icn, 0);
     RenderSquare(pos, *(f32 *)(((char *)this) + 0x4ac) * 0.1f, col,
                  (numtl_s *)icn, depth);
@@ -5591,8 +5583,8 @@ void ShopComputer::FUN_00517ba0() {
 void ShopComputer::FUN_00517c00() {
   if (menu == &menu_data[4]) {
     f32 depth_f = depth;
-    ShopTextVec off;
-    ShopTextVec pos;
+    VuVec off;
+    VuVec pos;
     off.x = g_unk00945d60 * depth_f;
     off.y = g_unk00945d64 * depth_f;
     off.z = depth_f * g_unk00945d68;
@@ -5621,18 +5613,11 @@ void Unk517cd0::FUN_00517cd0(void *arg) {
         ->FUN_00516e90((i32)arg, 0.5f, 0.85f, 0.06000000238418579f, 0.008f, v);
 }
 
-struct __declspec(align(16)) Unk517d90Vec {
-  f32 x, y, z, w;
-};
 struct Unk517d90 {
   char pad0[0x22c];
   f32 f22c;
   char pad230[0x4a4 - 0x230];
   Unk517cd0Menu *menu;
-  i32 RenderText(char *text, Unk517d90Vec *v, f32 s, i32 a, i32 b, i32 c, i32 d,
-                 i32 e, i32 f, i32 g);
-  i32 FUN_00401bdb(i32 a, i32 b, i32 c);
-  void FUN_00401334(i32 a);
   void FUN_00517d90();
   void FUN_00517d40();
 };
@@ -5646,15 +5631,16 @@ i32 GetUnk009ccd48(void);
 // FUNCTION: LEGOBATMAN 0x00517d40
 void Unk517d90::FUN_00517d40() {
   i32 a = (i32)GetUnk009ccca8Ptr();
-  i32 b = (i32)GetUnk009ccc48Ptr();
-  if (GetUnk009ccd48() < 0 || FUN_00401bdb(a, b, 1) != 0)
-    FUN_00401334(GetUnk009ccd48());
+  char *b = (char *)GetUnk009ccc48Ptr();
+  if (GetUnk009ccd48() < 0 ||
+      ((ShopComputer *)this)->FUN_00515200(a, b, 1) != 0)
+    ((Unk517cd0 *)this)->FUN_00517cd0((void *)GetUnk009ccd48());
 }
 
 // FUNCTION: LEGOBATMAN 0x00517d90
 void Unk517d90::FUN_00517d90() {
   if ((i16 *)g_unk00ac6f24 != 0 && *(i16 *)g_unk00ac6f24 >= 0) {
-    Unk517d90Vec v;
+    VuVec v;
     v.x = 0.5f;
     v.y = 0.75f;
     v.z = 0.0f;
@@ -5662,17 +5648,19 @@ void Unk517d90::FUN_00517d90() {
     f22c = (f32)(f22c + (f64)0.05f);
     i32 alpha;
     *(u8 *)&alpha = menu ? (u8)(i32)(menu->f8 * 128.0) : 0;
-    i32 r = RenderText(TTab[*(i16 *)g_unk00ac6f24], &v, 0.036000002f, 0, 0x80,
-                       0x80, 0x80, alpha, 0x38, 1);
+    i32 r = ((InteractiveDisplay *)this)
+                ->RenderText(TTab[*(i16 *)g_unk00ac6f24], &v.x, 0.036000002f, 0,
+                             0x80, 0x80, 0x80, alpha, 0x38, 1);
     v.y = v.y - (f32)r * 0.018000001087784767;
-    RenderText(TTab[*(i16 *)g_unk00ac6f24], &v, 0.036000002f, 0, 0x80, 0x80,
-               0x80, alpha, 0x38, 0);
+    ((InteractiveDisplay *)this)
+        ->RenderText(TTab[*(i16 *)g_unk00ac6f24], &v.x, 0.036000002f, 0, 0x80,
+                     0x80, 0x80, alpha, 0x38, 0);
   } else {
     i32 a = (i32)GetUnk009ccca8Ptr();
-    i32 b = (i32)GetUnk009ccc48Ptr();
+    char *b = (char *)GetUnk009ccc48Ptr();
     i32 c = GetUnk009ccd48();
-    if (c < 0 || FUN_00401bdb(a, b, 1) != 0)
-      FUN_00401334(GetUnk009ccd48());
+    if (c < 0 || ((ShopComputer *)this)->FUN_00515200(a, b, 1) != 0)
+      ((Unk517cd0 *)this)->FUN_00517cd0((void *)GetUnk009ccd48());
   }
 }
 
@@ -5682,7 +5670,7 @@ extern const f32 g_unk0085f724;
 extern const f32 g_unk0085caec;
 
 // FUNCTION: LEGOBATMAN 0x00517f60
-void ShopComputer::FUN_00517f60() {
+void ShopComputer::Render() {
   char *base = (char *)this;
   depth = 0.0f;
   if (villain_mode != 0) {
@@ -5727,7 +5715,7 @@ void ShopComputer::FUN_00517f60() {
 tail:
   depth += 0.05f;
   if (white_noise > 0.001f)
-    FUN_005c6660(white_noise);
+    InteractiveDisplay::RenderWhiteNoise(white_noise);
   depth += 0.05f;
   RenderInterlacePattern();
   depth += 0.05f;

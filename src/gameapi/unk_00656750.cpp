@@ -105,32 +105,44 @@ struct NUMTL_P {
   f32 f70;
 };
 
-struct Lightning006567d0 {
+struct Entry00656a10 {
+  void *id;
+  Special00656990 sp;
+  u32 pad[2];
+};
+
+// WORLDINFO +0x53b4
+struct LightningManager {
   char b0;
   u8 flags1;
   char b2;
-  char b3;
+  char count; // 0x03
   u32 d4;
   char pad8[0xc0];
-  char padc8[0x308];
+  u32 c8;
+  Entry00656a10 e[32]; // 0xcc
+  u32 pad3cc;
   f32 f3d0;
   char pad3d4[8];
   NUMTL_P *m3dc;
   NUMTL_P *m3e0;
+
   void Init();
+  int Add(void *id, Special00656990 *sp);
+  int AddId(void *id);
 };
 
 // FUNCTION: LEGOBATMAN 0x006567d0
-void Lightning006567d0::Init() {
+void LightningManager::Init() {
   Colour006567d0 white;
   f3d0 = 0.0f;
   b0 = 0;
   flags1 = (flags1 & 0xe0) | 0x20;
   b2 = 0;
   d4 = 0;
-  b3 = 0;
+  count = 0;
   memset(pad8, 0, 0xc0);
-  memset(padc8, 0, 0x300);
+  memset(&c8, 0, 0x300);
   // The original stores blue, then red, then green.
   white.b = 0.25f;
   white.r = 0.25f;
@@ -206,24 +218,8 @@ struct Obj00656ba0 {
 };
 i32 g_unk00967214 = 1;
 
-struct Entry00656a10 {
-  void *id;
-  Special00656990 sp;
-  u32 pad[2];
-};
-
-struct List00656a10 {
-  char pad0[3];
-  char count;
-  char pad1[0xc8];
-  Entry00656a10 e[32];
-
-  int Add(void *id, Special00656990 *sp);
-  int AddId(void *id);
-};
-
 // FUNCTION: LEGOBATMAN 0x006569e0
-int List00656a10::AddId(void *id) {
+int LightningManager::AddId(void *id) {
   if (count >= 32) {
     return 0;
   }
@@ -233,7 +229,7 @@ int List00656a10::AddId(void *id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00656a10
-int List00656a10::Add(void *id, Special00656990 *sp) {
+int LightningManager::Add(void *id, Special00656990 *sp) {
   if (count >= 32) {
     return 0;
   }

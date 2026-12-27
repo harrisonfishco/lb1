@@ -145,16 +145,10 @@ bool JobOccUnk0073c590(const float *a, const float *b, const float *c,
   return result;
 }
 
-// 16-byte aligned 4-float vector; its methods live in batman/ (0x00492ab0
-// empty ctor, 0x00492b70 Set, 0x00512030 xyz scale), reached through
-// incremental-link thunks here.
-struct __declspec(align(16)) JobOccVec {
-  float v[4];
-  JobOccVec();
-  JobOccVec &Set(const float *src);
-  JobOccVec &operator*=(float s);
-  JobOccVec &Add(const float *o);
-  void Unk00529f70(float x, float y, float z, float w);
+struct __declspec(align(16)) NUVEC4 {
+  float x, y, z, w;
+  void SetXYZW(float nx, float ny, float nz, float nw);
+  NUVEC4 operator-(const NUVEC4 &o) const;
 };
 
 void JobOccAlignedVec4Mul(JobOccVec *vec, const float *m);
@@ -181,7 +175,6 @@ void JobOccProject(JobOccVec *vec, const float *m) {
 
 struct JobOccVecSet {
   float v[4];
-  void Unk00529f70(float x, float y, float z, float w);
 };
 
 // Unreferenced axis vectors and identity matrix from a header's statics.
@@ -209,14 +202,14 @@ JobOccVec g_jobOccCube[8];
 // FUNCTION: LEGOBATMAN 0x0073bfb0
 void JobOccInitCube() {
   if (g_jobOccCubeInitialised == 0) {
-    g_jobOccCube[0].Unk00529f70(1.0f, 1.0f, 1.0f, 1.0f);
-    g_jobOccCube[1].Unk00529f70(1.0f, 1.0f, -1.0f, 1.0f);
-    g_jobOccCube[2].Unk00529f70(-1.0f, 1.0f, -1.0f, 1.0f);
-    g_jobOccCube[3].Unk00529f70(-1.0f, 1.0f, 1.0f, 1.0f);
-    g_jobOccCube[4].Unk00529f70(-1.0f, -1.0f, 1.0f, 1.0f);
-    g_jobOccCube[5].Unk00529f70(-1.0f, -1.0f, -1.0f, 1.0f);
-    g_jobOccCube[6].Unk00529f70(1.0f, -1.0f, -1.0f, 1.0f);
-    g_jobOccCube[7].Unk00529f70(1.0f, -1.0f, 1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[0])->SetXYZW(1.0f, 1.0f, 1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[1])->SetXYZW(1.0f, 1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[2])->SetXYZW(-1.0f, 1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[3])->SetXYZW(-1.0f, 1.0f, 1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[4])->SetXYZW(-1.0f, -1.0f, 1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[5])->SetXYZW(-1.0f, -1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[6])->SetXYZW(1.0f, -1.0f, -1.0f, 1.0f);
+    ((NUVEC4 *)&g_jobOccCube[7])->SetXYZW(1.0f, -1.0f, 1.0f, 1.0f);
     g_jobOccCubeInitialised = 1;
   }
 }
@@ -224,7 +217,6 @@ void JobOccInitCube() {
 // Same 16-byte aligned layout, no constructor (no ctor call in the original).
 struct __declspec(align(16)) JobOccVecB {
   float v[4];
-  JobOccVecB &Unk004a35f0(JobOccVecB *out, const JobOccVecB *other);
 };
 
 // Counts edges of a 4-vertex polygon crossed by the horizontal ray from p;
@@ -236,10 +228,9 @@ unsigned char JobOccPointInQuad(const float *p, JobOccVecB *quad) {
   for (i = 0; i < 4; i++) {
     JobOccVecB *a = &quad[i];
     JobOccVecB *b = &quad[(i + 1) % 4];
-    JobOccVecB d;
-    b->Unk004a35f0(&d, a);
-    float t = (p[1] - a->v[1]) / d.v[1];
-    float x = t * d.v[0] + a->v[0];
+    NUVEC4 d = *(NUVEC4 *)b - *(NUVEC4 *)a;
+    float t = (p[1] - a->v[1]) / d.y;
+    float x = t * d.x + a->v[0];
     if (t > 0.0 && t < 1.0 && x > p[0])
       count++;
     if (count == 2)
@@ -285,8 +276,8 @@ int JobOccUnk0073c770(JobOccVec **out, JobOccSrc *src, const float *m) {
     outs = (box - culled) * 6;
     loPtr = (JobOccVecSet *)&(*out)[outs + 4];
     max = (JobOccVecSet *)&(*out)[outs + 5];
-    loPtr->Unk00529f70(2.0f, 2.0f, 2.0f, 1.0f);
-    max->Unk00529f70(-2.0f, -2.0f, -2.0f, 1.0f);
+    ((NUVEC4 *)loPtr)->SetXYZW(2.0f, 2.0f, 2.0f, 1.0f);
+    ((NUVEC4 *)max)->SetXYZW(-2.0f, -2.0f, -2.0f, 1.0f);
     for (j = 0; j < 4; j++) {
       (*out)[outs + j].Set(source[j + box * 4].v);
       numP = &(*out)[outs + j];

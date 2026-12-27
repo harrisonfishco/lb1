@@ -223,7 +223,6 @@ i32 Players_AveragePos(struct nuvec_s *position,
                        struct SOCKPOSITION_s *socket_position);
 
 struct Obj005c8340 {
-  void Destroy();
   Obj005c8340 *Fn(int a);
 };
 void FUN_00657270(void);
@@ -259,7 +258,7 @@ void FUN_005c82d0(WorldView140 *w) {
 
 // FUNCTION: LEGOBATMAN 0x005c8340
 Obj005c8340 *Obj005c8340::Fn(int a) {
-  Destroy();
+  ((LightningMtlView *)this)->DestroyMtls();
   return this;
 }
 

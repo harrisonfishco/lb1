@@ -85,7 +85,9 @@ struct MovieGrabThreads {
 };
 // GLOBAL: LEGOBATMAN 0x029f1ab0
 extern MovieGrabThreads g_movieGrabThreads;
-extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, i32);
+extern "C" __declspec(dllimport) i32 __stdcall
+CreateThread(i32 security, i32 stack, void *start, void *param, i32 flags,
+             i32 id);
 i32 FUN_006e8f40(i32 n, i32 *handles);
 
 extern "C" __declspec(dllimport) unsigned long __stdcall
@@ -147,7 +149,7 @@ i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
   g_movieGrabThreads.chunks[count - 1].f8 = end;
   for (i32 i = 1; i < count; i++) {
     g_movieGrabThreads.handles[i] =
-        g_unk02a17948(0, 0, (void *)fn, &g_movieGrabThreads.chunks[i], 0, 0);
+        CreateThread(0, 0, (void *)fn, &g_movieGrabThreads.chunks[i], 0, 0);
   }
   fn(&g_movieGrabThreads.chunks[0]);
   return FUN_006e8f40(count - 1, &g_movieGrabThreads.handles[1]) != 0;
@@ -743,6 +745,13 @@ void NuMovieGrabDetachFrameBuffer(NUMOVIEGRABINFO *info) {
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 
+class CD3DCore {
+public:
+  void FUN_0052b0e0(char flag);
+  void FUN_0052bb00(char a, char b, i32 mode);
+  void FUN_0052b1c0();
+};
+
 // Grabs the back buffer as a .bmp image and copies its pixels out.
 // FUNCTION: LEGOBATMAN 0x006ea2d0
 i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
@@ -751,7 +760,8 @@ i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
   i32 width = info->width;
   i32 height = info->height;
   u8 *bitmap = 0;
-  i32 size = g_d3dCoreGrab.SaveBackBufferAsBMPInMemory(width, height, &bitmap);
+  i32 size = ((CD3DCoreGrabView *)&g_d3dCoreGrab)
+                 ->SaveBackBufferAsBMPInMemory(width, height, (void **)&bitmap);
   if (size == *(i32 *)(bitmap + 2)) {
     u8 *pixels = bitmap + 0x36;
     if (info->bpp == 4) {
@@ -851,7 +861,7 @@ void NuMovieGrabClear(u32 flags, u32 color, f32 z) {
         return;
       }
     } else {
-      g_d3dCoreGrab.FUN_0052b0e0(mode == 2);
+      ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b0e0(mode == 2);
     }
   }
 }
@@ -865,9 +875,11 @@ struct nueffecttex_s;
 extern nueffecttex_s *g_unk029dcc08;
 void FUN_006ea4b0(Unk006ea520Obj *obj);
 
-struct Unk006ea4b0Grab {
-  void FUN_0052d240(Unk006ea520Obj *obj);
-  void FUN_0052d320(Unk006ea520Obj *obj);
+struct CD3DCoreStretch2 {
+  void FUN_0052d240(GRAPHICS_RENDER_TEXTURE *texture);
+};
+struct CD3DCoreStretch {
+  void FUN_0052d320(GRAPHICS_RENDER_TEXTURE *texture);
 };
 void Unk_006e40d0(...);
 
@@ -878,12 +890,14 @@ void FUN_006ea4b0(Unk006ea520Obj *obj) {
   case 2:
     if (obj != 0)
       obj->f30 = g_unkadf68c;
-    ((Unk006ea4b0Grab *)&g_d3dCoreGrab)->FUN_0052d240(obj);
+    ((CD3DCoreStretch2 *)&g_d3dCoreGrab)
+        ->FUN_0052d240((GRAPHICS_RENDER_TEXTURE *)obj);
     return;
   case 3:
     if (obj != 0)
       obj->f30 = g_unkadf68c;
-    ((Unk006ea4b0Grab *)&g_d3dCoreGrab)->FUN_0052d320(obj);
+    ((CD3DCoreStretch *)&g_d3dCoreGrab)
+        ->FUN_0052d320((GRAPHICS_RENDER_TEXTURE *)obj);
     return;
   case 4:
     Unk_006e40d0(obj);
@@ -909,7 +923,9 @@ void FUN_006ea520(i32 v) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006ea560
-void FUN_006ea560(char flag) { g_d3dCoreGrab.FUN_0052bb00(flag, flag, 0); }
+void FUN_006ea560(char flag) {
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(flag, flag, 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x006ea580
 void Unk_006ea580(i32 *width, i32 *height) {
@@ -947,7 +963,7 @@ void FUN_006ea5f0(void) {
 void Unk_006ea610(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006ea620
-void FUN_006ea620(void) { g_d3dCoreGrab.FUN_0052b1c0(); }
+void FUN_006ea620(void) { ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b1c0(); }
 
 // FUNCTION: LEGOBATMAN 0x006ea630
 void Unk_006ea630(void) {}
@@ -1121,7 +1137,7 @@ void FUN_006ea9b0() {
   PCDeviceSetRenderState(0x1b, 1);
   PCDeviceSetRenderState(0x13, 1);
   PCDeviceSetRenderState(0x14, 2);
-  g_d3dCoreGrab.FUN_0052bb00(1, 1, 0);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(1, 1, 0);
   PCDeviceSetRenderState(0x34, 1);
   PCDeviceSetRenderState(0xb9, 0);
   PCDeviceSetRenderState(0x38, 8);
@@ -1138,7 +1154,7 @@ void FUN_006ea9b0() {
   PCDeviceSetRenderState(0x36, 5);
   FUN_006ea930();
   PCDeviceSetRenderState(0x1b, 0);
-  g_d3dCoreGrab.FUN_0052bb00(0, 0, 0);
+  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
   MovieGrab_SetupQuadState();
   PCDeviceSetRenderState(7, 1);
   PCDeviceSetRenderState(0x34, 0);

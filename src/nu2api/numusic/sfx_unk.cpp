@@ -1676,12 +1676,11 @@ i32 Unk_0055ba10(void) { return Music.state; }
 // FUNCTION: LEGOBATMAN 0x0055ba20
 i32 Unk_0055ba20(void) { return 0; }
 
-// GLOBAL: LEGOBATMAN 0x02a1790c
-extern void(__stdcall *g_nuSoundSleepFn)(int);
+extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
 // FUNCTION: LEGOBATMAN 0x0055ba30
 static __declspec(noinline) void Unk_0055ba30(void *p) {
-  (*(void(__stdcall * (*))(void *)) & g_nuSoundSleepFn)(p);
+  Sleep((unsigned long)p);
 }
 
 // Keeps Unk_0055ba30 alive and static until its caller is in this file.

@@ -1,6 +1,7 @@
 // batman/pc/windows.cpp (leaked __FILE__ ".\windows.cpp", anchor 0x00527d60).
 
 #include "../../nu2api/nucore/common.h"
+#include "../pcsettings_unk.h"
 #include <string.h>
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -97,12 +98,6 @@ extern "C" void PCRenderMouseCursor(f32 size) {
 // FUNCTION: LEGOBATMAN 0x00527ef0
 const char *GetPCStartupMessage(void) { return NULL; }
 
-struct PcSettingsSaveView {
-  void FUN_00524330();
-};
-struct PcCfgLoadView;
-// GLOBAL: LEGOBATMAN 0x0094bc40
-extern PcCfgLoadView g_PCSettings;
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern void *g_hwnd;
 // GLOBAL: LEGOBATMAN 0x009d1380
@@ -122,11 +117,17 @@ struct PC_FILTERKEYS {
 extern PC_STICKYKEYS PcStickyKeys;
 extern PC_STICKYKEYS PcToggleKeys;
 extern PC_FILTERKEYS PcFilterKeys;
+extern "C" {
 __declspec(dllimport) i32 __stdcall DestroyWindow(void *hwnd);
 __declspec(dllimport) void __stdcall CoUninitialize(void);
 __declspec(dllimport) i32 __stdcall
 SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
 __declspec(dllimport) u32 __stdcall SetThreadExecutionState(u32 flags);
+__declspec(dllimport) void *__stdcall GetCurrentThread(void);
+__declspec(dllimport) u32 __stdcall SetThreadAffinityMask(void *thread,
+                                                          u32 mask);
+__declspec(dllimport) i32 __stdcall CoInitializeEx(void *reserved, u32 flags);
+}
 void NudxFw_ReleaseThumbnailScreenshotData();
 void NuRndrShutdown_00528ea0(void);
 void PcDestroyPlatform(void);
@@ -134,7 +135,7 @@ void RelaunchMediaCenterIfNecessary();
 
 // FUNCTION: LEGOBATMAN 0x00527f00
 extern "C" __declspec(noinline) void FUN_00527f00(void) {
-  (*(PcSettingsSaveView *)&g_PCSettings).FUN_00524330();
+  g_PCSettings.FUN_00524330();
   DestroyWindow(g_hwnd);
   NudxFw_ReleaseThumbnailScreenshotData();
   NuRndrShutdown_00528ea0();
@@ -161,10 +162,6 @@ extern "C" void CpuDetectFeatures(void);
 extern void NuLanguageSet(i32 value);
 i32 Batte_main(i32 argc, char **argv);
 extern "C" void Hub_ResetPanel(void);
-extern void *(__stdcall *g_fn_02a17908)(i32);
-extern void(__stdcall *g_fn_02a17904)(void *);
-extern void(__stdcall *g_fn_02a17d80)(i32, i32);
-
 // FUNCTION: LEGOBATMAN 0x00527f80
 extern "C" i32 __stdcall FUN_00527f80(void *hinst, void *prev, char *cmdline,
                                       i32 ncmdshow) {
@@ -178,11 +175,11 @@ extern "C" i32 __stdcall FUN_00527f80(void *hinst, void *prev, char *cmdline,
   SystemParametersInfoA(0x11, 0, 0, 2);
   SetThreadExecutionState(0x80000003);
   CpuDetectFeatures();
-  g_fn_02a17d80(0, 2);
+  CoInitializeEx(0, 2);
   NuLanguageSet(2);
   NuPCProcessCommandLineArguments(cmdline);
   if ((u8)PcPlatformPolicy(1)) {
-    g_fn_02a17904(g_fn_02a17908(1));
+    SetThreadAffinityMask(GetCurrentThread(), 1);
     Batte_main((i32)g_unk0094d3f4, (char **)g_009d11a0);
   }
   FUN_00527f00();
@@ -241,10 +238,12 @@ extern void *g_unk009d1170;
 NuKeyboardOwner nu_keyboard_owner;
 // GLOBAL: LEGOBATMAN 0x00850fe4
 extern f32 g_unk00850fe4;
+extern "C" {
 __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
 __declspec(dllimport) i32 __stdcall DefWindowProcA(void *hwnd, u32 msg,
                                                    u32 wparam, u32 lparam);
 __declspec(dllimport) void *__stdcall SetCursor(void *cursor);
+}
 extern "C" __declspec(noreturn) void __cdecl exit(int);
 i32 FUN_0052fee0();
 extern "C" i32 PCDeviceShowCursor(i32 show);
@@ -371,6 +370,7 @@ struct PC_RECT {
   i32 right;
   i32 bottom;
 };
+extern "C" {
 __declspec(dllimport) void *__stdcall LoadIconA(HINSTANCE__ *instance,
                                                 const char *name);
 __declspec(dllimport) void *__stdcall LoadCursorA(HINSTANCE__ *instance,
@@ -389,6 +389,7 @@ __declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
 __declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
 __declspec(dllimport) i32 __stdcall SendMessageA(HWND__ *hwnd, u32 msg,
                                                  u32 wparam, void *lparam);
+}
 extern "C" void *memset(void *dst, int value, unsigned int size);
 i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
 // GLOBAL: LEGOBATMAN 0x009d1154

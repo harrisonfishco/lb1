@@ -563,9 +563,6 @@ extern "C" i32 PCDeviceShowCursor(i32 show);
 i32 g_unk0094d3a0 = 1;
 void *g_unk009d1170;
 i32 g_unk009d1370;
-extern i32(__stdcall *g_unk02a17ba4)(i32);
-extern i32(__stdcall *g_unk02a17bb4)(void *);
-
 struct PC_WNDCLASSEXA;
 // GLOBAL: LEGOBATMAN 0x009d1154
 extern PC_WNDCLASSEXA g_pcWindowClass;
@@ -586,25 +583,23 @@ void Unk_00527bb0(i32 value) { g_unk009d1330 = value; }
 void NuPCShowWinCursor(i32 show) {
   g_unk009d1370 = show;
   if (show == 1) {
-    g_unk02a17bb4(g_unk009d1170);
+    SetCursor((HCURSOR)g_unk009d1170);
     if (g_unk0094d3a0 != 0) {
       PCDeviceShowCursor(1);
       return;
     }
-    i32(__stdcall * sc)(i32) = g_unk02a17ba4;
-    if (sc(1) <= 0) {
-      while (sc(1) <= 0) {
+    if (ShowCursor(1) <= 0) {
+      while (ShowCursor(1) <= 0) {
       }
     }
   } else {
-    g_unk02a17bb4(NULL);
+    SetCursor(NULL);
     if (g_unk0094d3a0 != 0) {
       PCDeviceShowCursor(0);
       return;
     }
-    i32(__stdcall * sc)(i32) = g_unk02a17ba4;
-    if (sc(0) > 0) {
-      while (sc(0) > 0) {
+    if (ShowCursor(0) > 0) {
+      while (ShowCursor(0) > 0) {
       }
     }
   }

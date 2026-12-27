@@ -1298,12 +1298,12 @@ void FUN_0064d2c0(void *world) {
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern void *g_hwnd;
-// GLOBAL: LEGOBATMAN 0x02a17b80
-extern i32(__stdcall *g_unk02a17b80)(void *, i32, i32, i32);
+extern "C" __declspec(dllimport) i32 __stdcall
+SendMessageA(void *hwnd, u32 msg, u32 wparam, i32 lparam);
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x0064e700
-void fun_00485010(void) { g_unk02a17b80(g_hwnd, 0x10, 0, 0); }
+void fun_00485010(void) { SendMessageA(g_hwnd, 0x10, 0, 0); }
 
 struct Obj64e720 {
   char pad0[0xac];
@@ -2715,7 +2715,7 @@ void UpdateStatusScreen(void) {
           GameAudio_PlaySfx(0x43, 0, 0, 0);
           switch (g_unk00ad1a10) {
           case 1:
-            g_unk02a17b80(g_hwnd, 0x10, 0, 0);
+            SendMessageA(g_hwnd, 0x10, 0, 0);
             break;
           }
         } else if (up != 0) {
@@ -2732,7 +2732,7 @@ void UpdateStatusScreen(void) {
         break;
       case 2:
         if (GameTimer.time_elapsed >= 8.0f) {
-          g_unk02a17b80(g_hwnd, 0x10, 0, 0);
+          SendMessageA(g_hwnd, 0x10, 0, 0);
         }
         break;
       }

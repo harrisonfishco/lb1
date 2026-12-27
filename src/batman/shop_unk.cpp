@@ -95,8 +95,11 @@ struct ShopSub {
   char pad0[0x1334];
   i32 mode;
 };
-struct InteractiveDisplay;
-InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
+class InteractiveDisplay;
+struct InteractiveDisplayManager {
+  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
+  static InteractiveDisplay *IsDisplayOfClassRegistered(char const *name);
+};
 
 struct Unk004e59a0Ent {
   i16 id;
@@ -157,7 +160,8 @@ i32 FUN_004e5ae0(ShopArg *a) {
   if (s->mode == 4) {
     return 0;
   }
-  return IsDisplayOfClassInteractiveMode("ShopComputer") == 0;
+  return InteractiveDisplayManager::IsDisplayOfClassInteractiveMode(
+             "ShopComputer") == 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004e5b30
@@ -3748,9 +3752,6 @@ i32 FUN_004ef8e0(i32 x) {
   return FUN_004ecaa0(x, s) != 0;
 }
 
-struct InteractiveDisplayManager {
-  static void *IsDisplayOfClassRegistered(char const *name);
-};
 extern i32 g_unk009ccd14;
 extern i32 g_unk009ccce8;
 i32 g_unk00943cc4 = -1;
