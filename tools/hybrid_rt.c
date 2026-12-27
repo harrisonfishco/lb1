@@ -1,4 +1,4 @@
-/* The runtime of `make hybrid`: tools/hybrid.py links this into its copy of the
+/* The runtime of tools/hybrid.py's exe: it links this into its copy of the
    exe. It logs the first call of every stub and undecompiled function (or, with
    --crash, stops at an undecompiled one), names the function a crash or hang
    happened in, and records or replays the pad. No CRT: it may only use what the

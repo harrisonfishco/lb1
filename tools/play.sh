@@ -26,9 +26,10 @@
 #                      play/gog/prefix)
 #   GAME_DIR=...       installed game directory (default ./game)
 #   GAME_EXE=LEGOBatman.exe
-#                      the exe in play/game to start (make hybrid: LB1.exe)
+#                      the exe in play/game to start (tools/hybrid.py: LB1.exe),
+#                      or the path of one to copy there (make play)
 #   HEADLESS=1         no window: run inside gamescope's headless backend
-#                      (make playtest)
+#                      (tools/playtest.py)
 #
 # The exe and anything you drop next to it (e.g. a test dinput8.dll) live
 # only in play/game; the Steam install is never written.
@@ -125,6 +126,10 @@ prepare() {
 
 run() {
   prepare
+  if [[ $GAME_EXE == */* ]]; then   # a file from elsewhere: play a copy of it
+    install -m755 "$GAME_EXE" "$PLAY/game/LB1src.exe"
+    GAME_EXE=LB1src.exe
+  fi
   cd "$PLAY/game"
   if [ "${FULLSCREEN:-0}" = 1 ]; then
     res=${RES:-1920x1080}

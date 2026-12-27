@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run `make hybrid`'s exe unattended, without a window, and say how it went.
+"""Run tools/hybrid.py's exe unattended, without a window, and say how it went.
 
     tools/playtest.py [--secs N] [--replay REC] [--bisect]
                       [--skip ADDR[,ADDR...]] [--no-stubs]
@@ -134,7 +134,7 @@ def bisect(build, secs, replay, skip, no_stubs, linked, moved, target):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description="Play make hybrid unattended (see the top of this file).")
+    ap = argparse.ArgumentParser(description="Play tools/hybrid.py's exe unattended (see the top of this file).")
     ap.add_argument("--secs", type=int, help="how long the game runs")
     ap.add_argument("--replay", help="a play/logs/*.rec to feed it first")
     ap.add_argument("--bisect", action="store_true", help="find the function behind a failure")

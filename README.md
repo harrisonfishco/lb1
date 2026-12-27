@@ -60,9 +60,9 @@ make match           # should end with 0 differ
 ```
 
 [docs/setup.md](docs/setup.md) covers the manual setup, the GOG build and
-running the game. `make hybrid` links the code in `src/` into a copy of your
-exe, erases the original bytes it replaces and runs the result under wine
-([docs/toolchain.md](docs/toolchain.md), "trying the game").
+running the game. `make exe` (or `nix build`) links `src/` into
+`LEGOBatman.exe`, with only the art taken from your own exe, and `make play`
+(or `nix run`) plays it under wine.
 
 ## Contributing
 

@@ -11,8 +11,6 @@ endif
 EXE         ?= $(ORIG)/LEGOBatman.exe
 # fails unless file $(1) is Steam's exe
 steam_exe    = EXE="$(1)" LB1_VERSION=steam tools/builds.py --verify >/dev/null
-# the flags of make hybrid and make playtest
-HYBRID_OPTS  = $(if $(filter 0,$(STUBS)),--no-stubs) $(if $(SKIP),--skip $(SKIP)) $(if $(REPLAY),--replay "$(REPLAY)")
 
 # --- compiler (make vc8) ----------------------------------------------------
 TOOLCHAIN ?= $(or $(LB1_TOOLCHAIN),toolchain)
@@ -45,7 +43,7 @@ vendor:
 	python3 tools/vendor.py $(TOOLCHAIN)
 
 # link src/ and the vendors' libraries into build/LEGOBatman.exe, without anything from orig/ (tools/exe.py)
-exe: vendor
+exe: $(VC8)/bin/cl.exe vendor
 	python3 tools/exe.py
 
 # compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
@@ -87,37 +85,19 @@ next:
 brief:
 	tools/decomp.py brief $(FUNC)
 
-# run the game under wine from play/ (outside Steam): windowed WINDOW=1280x720 by
-# default, FULLSCREEN=1 [RES=1920x1080]; WINE=, D3DX9_DLL=, DXVK=0 to use your own
-# (all settings: tools/play.sh help)
-play:
-	tools/play.sh run
-
-play-setup:
-	tools/play.sh setup
-
-# the game running on our code: src/ linked into a copy of the exe, the original
-# bytes of matched functions erased. steam-hybrid and gog-hybrid name the build,
-# hybrid takes the one you have (make steam and make gog stay free for exes
-# built from src/ alone). CRASH=1 stops at the first undecompiled function no
-# earlier session needed; STUBS=0; SKIP=0x...,0x.... Each session leaves a log
-# and its inputs in play/logs/; REPLAY=play/logs/x.rec feeds them back, then
-# hands you the pad.
-steam-hybrid: export LB1_VERSION := steam
-gog-hybrid: export LB1_VERSION := gog
-hybrid steam-hybrid gog-hybrid:
-	tools/hybrid.py $(if $(CRASH),--crash) $(HYBRID_OPTS)
-	GAME_EXE=LB1.exe tools/play.sh run
-
-# the same, unattended and without a window: crashed, hung or alive (SECS=,
-# REPLAY=, STUBS=0, SKIP=; BISECT=1 finds the function behind a failure)
-playtest:
-	tools/playtest.py $(if $(SECS),--secs $(SECS)) $(if $(BISECT),--bisect) $(HYBRID_OPTS)
+# play src/: make exe, run under wine from play/ (outside Steam). Windowed WINDOW=1280x720 by default,
+# FULLSCREEN=1 [RES=1920x1080]; WINE=, D3DX9_DLL=, DXVK=0 to use your own (all settings: tools/play.sh help)
+play: exe
+	GAME_EXE=build/LEGOBatman.exe tools/play.sh run
 
 # fetch + verify the VC8 SP1 and RTM compilers and the August 2007 DirectX SDK into $(TOOLCHAIN)/
 vc8:
 	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8 msvc8-rtm dxsdk
 	python3 tools/decomp-tools/vc8/casefold.py $(TOOLCHAIN) src
+
+# for the targets that need a compiler and may be the first you run
+$(VC8)/bin/cl.exe:
+	$(MAKE) vc8
 
 # print progress and build the site + todo.md into build/site/, as CI
 # publishes them (python3 -m http.server -d build/site). Reads tracked files
@@ -129,7 +109,7 @@ progress:
 # from it, from ghidra's dump, from the Mac binary or from src/
 # (docs/pipeline.md has the list). No change afterwards = nothing was stale;
 # otherwise commit what changed
-refresh:
+refresh: $(VC8)/bin/cl.exe
 	@$(call steam_exe,$(EXE))
 	@mkdir -p build
 	@if [ -f "$(STATS)" ]; then tools/progress.py --functions "$(STATS)"; \
@@ -160,4 +140,4 @@ GAME_EXE    := LEGOBatman.exe
 GAME_VERIFY := verify-steam
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup hybrid steam-hybrid gog-hybrid playtest steam-crt vendor exe match match-v fmt fmt-check vc8 setup
+.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play steam-crt vendor exe match match-v fmt fmt-check vc8 setup

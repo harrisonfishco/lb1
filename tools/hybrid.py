@@ -25,11 +25,12 @@ Every build names a new session, play/logs/<time>. The game writes <time>.log
 or hang happened in) and <time>.rec (the pad of every frame). --replay plays a
 .rec back, then hands over the pad.
 
-tools/hybrid_rt.c is the part that runs inside the exe. `make hybrid` builds
-and starts it; tools/playtest.py runs it unattended. This is for looking at;
+tools/hybrid_rt.c is the part that runs inside the exe. GAME_EXE=LB1.exe
+tools/play.sh run starts it; tools/playtest.py runs it unattended. This is
+for looking at;
 only matching bytes count.
 
-The exe is the one of the installed game (tools/builds.py; VERSION= asks for
+The exe is the one of the installed game (tools/builds.py; LB1_VERSION= asks for
 one). With GOG's it is play/gog/ and build/gog/. Addresses given to --skip and
 written to logs, recordings and the map's second column stay Steam's.
 """
@@ -411,7 +412,7 @@ def link_exe(b, skip=(), no_stubs=False, crash=False, replay=None, limit=0, quie
             logged |= {int(line.split()[0], 16) for line in old.read_text(errors="replace").splitlines()
                        if line.startswith("0x")}
         if not logged:
-            print("hybrid: no logs in play/logs: run make hybrid first, or this stops before the intro")
+            print("hybrid: no logs in play/logs: play a session first, or this stops before the intro")
 
     log, rec = session()
     rt = b.runtime

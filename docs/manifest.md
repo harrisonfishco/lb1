@@ -67,9 +67,9 @@ the few the exe gets wrong.
 ## what src/ may not carry
 
 Code or data that nothing compares with the original could still be run by
-`make hybrid`, so `make check` refuses it (`tools/decomp-tools/annotated/surface.py`):
+`make play`, so `make check` refuses it (`tools/decomp-tools/annotated/surface.py`):
 
-- a `// STUB:`: it isn't compared, and `make hybrid` runs it
+- a `// STUB:`: it isn't compared, and `make play` runs it
 - files other than `.c`, `.cpp` and `.h`, dotfiles, symlinks (in `brain/`,
   anything but `.md`)
 - linker directives, `#pragma`s other than a short list, `#import`, `#using`,
