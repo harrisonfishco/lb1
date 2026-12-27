@@ -41,19 +41,19 @@ extern i32 g_unk0093b104;
 // GLOBAL: LEGOBATMAN 0x0093b108
 extern i32 g_unk0093b108;
 // GLOBAL: LEGOBATMAN 0x00936460
-extern u16 g_unk00936460;
+extern u16 id_POLICEMAN1;
 // GLOBAL: LEGOBATMAN 0x0093640c
-extern i16 g_unk0093640c;
+extern i16 id_PENGUIN_GOON;
 // GLOBAL: LEGOBATMAN 0x00936410
-extern i16 g_unk00936410;
+extern i16 id_PENGUIN_GOON_GUN;
 // GLOBAL: LEGOBATMAN 0x00936414
-extern i16 g_unk00936414;
+extern i16 id_JOKER_GOON;
 // GLOBAL: LEGOBATMAN 0x00936418
-extern i16 g_unk00936418;
+extern i16 id_JOKER_GOON_GUN;
 // GLOBAL: LEGOBATMAN 0x0093641c
-extern i16 g_unk0093641c;
+extern i16 id_RIDDLER_GOON;
 // GLOBAL: LEGOBATMAN 0x00936420
-extern i16 g_unk00936420;
+extern i16 id_RIDDLER_GOON_GUN;
 
 // FUNCTION: LEGOBATMAN 0x0044c6f0
 u16 GetGenericGoon(i32 second, i32 random) {
@@ -68,34 +68,34 @@ u16 GetGenericGoon(i32 second, i32 random) {
     return g_unk0093b108;
   }
   if ((*(u32 *)(*(u8 **)(((u8 *)WORLD) + 0x130) + 0x7c) & 0x8000) &&
-      g_unk00936460 != 0xffff && APICharacterLoaded((i16)g_unk00936460)) {
-    return g_unk00936460;
+      id_POLICEMAN1 != 0xffff && APICharacterLoaded((i16)id_POLICEMAN1)) {
+    return id_POLICEMAN1;
   }
   count = 0;
   if (second != 0) {
-    if (g_unk00936410 != -1 && APICharacterLoaded(g_unk00936410)) {
-      ids[0] = g_unk00936410;
+    if (id_PENGUIN_GOON_GUN != -1 && APICharacterLoaded(id_PENGUIN_GOON_GUN)) {
+      ids[0] = id_PENGUIN_GOON_GUN;
       count = 1;
     }
-    if (g_unk00936418 != -1 && APICharacterLoaded(g_unk00936418)) {
-      ids[count] = g_unk00936418;
+    if (id_JOKER_GOON_GUN != -1 && APICharacterLoaded(id_JOKER_GOON_GUN)) {
+      ids[count] = id_JOKER_GOON_GUN;
       count++;
     }
-    if (g_unk00936420 != -1 && APICharacterLoaded(g_unk00936420)) {
-      ids[count] = g_unk00936420;
+    if (id_RIDDLER_GOON_GUN != -1 && APICharacterLoaded(id_RIDDLER_GOON_GUN)) {
+      ids[count] = id_RIDDLER_GOON_GUN;
       count++;
     }
   } else {
-    if (g_unk0093640c != -1 && APICharacterLoaded(g_unk0093640c)) {
-      ids[0] = g_unk0093640c;
+    if (id_PENGUIN_GOON != -1 && APICharacterLoaded(id_PENGUIN_GOON)) {
+      ids[0] = id_PENGUIN_GOON;
       count = 1;
     }
-    if (g_unk00936414 != -1 && APICharacterLoaded(g_unk00936414)) {
-      ids[count] = g_unk00936414;
+    if (id_JOKER_GOON != -1 && APICharacterLoaded(id_JOKER_GOON)) {
+      ids[count] = id_JOKER_GOON;
       count++;
     }
-    if (g_unk0093641c != -1 && APICharacterLoaded(g_unk0093641c)) {
-      ids[count] = g_unk0093641c;
+    if (id_RIDDLER_GOON != -1 && APICharacterLoaded(id_RIDDLER_GOON)) {
+      ids[count] = id_RIDDLER_GOON;
       count++;
     }
   }

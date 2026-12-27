@@ -253,7 +253,7 @@ struct WorldView140 {
   char pad0[0x140];
   WorldScene110 *scene;
 };
-extern i32 g_unk00acb764;
+extern i32 CUTCAM;
 void NuPortalInit(void);
 i32 NuPortalVisibility(struct PortalScene *scene);
 struct nugscn_s;
@@ -262,7 +262,7 @@ void FUN_006f04f0(nugscn_s *);
 // FUNCTION: LEGOBATMAN 0x005c82d0
 void FUN_005c82d0(WorldView140 *w) {
   if (w->scene != 0) {
-    if (g_unk00acb764 == 0 && w->scene->f110 == 0) {
+    if (CUTCAM == 0 && w->scene->f110 == 0) {
       NuPortalInit();
       NuPortalVisibility((struct PortalScene *)w->scene);
       WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);

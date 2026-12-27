@@ -602,7 +602,7 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
 // GLOBAL: LEGOBATMAN 0x009364fc
-extern u16 g_unk009364fc;
+extern u16 id_POLICECHOPPERBOSS;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 i32 SuperWeirdo(GameObject_s *object);
@@ -720,7 +720,7 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
       }
     }
   } else if (WORLD->lev_objs[0xd0].active != 0 &&
-             (TAT(object, 0x15b0, u16) == g_unk009364fc ||
+             (TAT(object, 0x15b0, u16) == id_POLICECHOPPERBOSS ||
               (TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x144, u8) &
                2)) &&
              TAT(object, 0x9db, i8) < 1) {

@@ -304,7 +304,7 @@ extern i32 g_unk00960e68;
 // GLOBAL: LEGOBATMAN 0x00960dbc
 extern i32 g_unk00960dbc;
 // GLOBAL: LEGOBATMAN 0x00936438
-extern i16 g_unk00936438;
+extern i16 id_PENGUIN;
 
 // FUNCTION: LEGOBATMAN 0x00641560
 i32 FUN_00641560(i16 *id) {
@@ -341,7 +341,7 @@ i32 FUN_00641560(i16 *id) {
           Unk641500Player *p = (Unk641500Player *)Player[j];
           if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 &&
               (p->flags & 0x80)) {
-            if ((*id == g_unk00960ecc && p->s15b0 == (u16)g_unk00936438) ||
+            if ((*id == g_unk00960ecc && p->s15b0 == (u16)id_PENGUIN) ||
                 (*id == g_unk00960e68 && p->inner != 0 &&
                  (p->inner->mask & 4))) {
               if (NuVecDistSqr((nuvec_s *)g->pos, (nuvec_s *)p->pos, 0) <

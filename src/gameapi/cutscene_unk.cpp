@@ -405,9 +405,9 @@ void *g_unk00acb73c[8] = {0};
 // GLOBAL: LEGOBATMAN 0x00acb75c
 static i32 g_unk00acb75c = 0;
 // GLOBAL: LEGOBATMAN 0x00acb760
-i32 g_unk00acb760 = 0;
+i32 CUTCAMONLY = 0;
 // GLOBAL: LEGOBATMAN 0x00acb764
-i32 g_unk00acb764 = 0;
+i32 CUTCAM = 0;
 // GLOBAL: LEGOBATMAN 0x00acb768
 VARIPTR *CS_buffptr = 0;
 // GLOBAL: LEGOBATMAN 0x00acb76c
@@ -4012,10 +4012,10 @@ void CutScenes_Update(CutWorld *world, i32 arg) {
   CutInstEndCount = 0;
   g_unk00acb72c = -1;
   CUTSTOPGAME = 0;
-  g_unk00acb760 = 0;
+  CUTCAMONLY = 0;
   (*(void **)&g_unk00acb71c) = NULL;
   g_unk00acb798 = 0;
-  g_unk00acb764 = 0;
+  CUTCAM = 0;
   g_unk00acb728 = 0;
   g_unk00acb78c = 0;
   PcSetFlag009d58f8(0);
@@ -4031,7 +4031,7 @@ void CutScenes_Update(CutWorld *world, i32 arg) {
         goto found;
       }
       if ((cut->flags & 0x20) != 0) {
-        g_unk00acb760 = 1;
+        CUTCAMONLY = 1;
       }
     }
   }

@@ -84,8 +84,8 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0040d5c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-extern i16 g_unk009363c0;
-extern u16 g_unk009364e4;
+extern i16 id_ROBIN;
+extern u16 id_NIGHTWING;
 
 struct Unk0040e190Inner {
   char pad0[0x208];
@@ -227,15 +227,15 @@ extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x009363b4
-extern i16 g_unk009363b4;
+extern i16 id_WEIRDO1;
 // GLOBAL: LEGOBATMAN 0x009363b8
-extern i16 g_unk009363b8;
+extern i16 id_WEIRDO2;
 // GLOBAL: LEGOBATMAN 0x00936410
-extern i16 g_unk00936410;
+extern i16 id_PENGUIN_GOON_GUN;
 // GLOBAL: LEGOBATMAN 0x00936418
-extern i16 g_unk00936418;
+extern i16 id_JOKER_GOON_GUN;
 // GLOBAL: LEGOBATMAN 0x00936420
-extern i16 g_unk00936420;
+extern i16 id_RIDDLER_GOON_GUN;
 // GLOBAL: LEGOBATMAN 0x009ca814
 extern i32 g_unk009ca814;
 struct Unk4208f0Level;
@@ -258,14 +258,15 @@ static __forceinline i32 Unk_WorldFlag_0040d7a0(void) {
   return 0;
 }
 static __forceinline i32 Unk_IsBat_0040d7a0(GameObject_s *o) {
-  if ((o->type15b0 == g_unk009363b4 || o->type15b0 == g_unk009363b8) != 0)
+  if ((o->character_id == id_WEIRDO1 || o->character_id == id_WEIRDO2) != 0)
     return 1;
   else
     return 0;
 }
 static __forceinline i32 Unk_IsTarget_0040d7a0(GameObject_s *o) {
-  if ((o->type15b0 == g_unk00936418 || o->type15b0 == g_unk00936410 ||
-       o->type15b0 == g_unk00936420) != 0)
+  if ((o->character_id == id_JOKER_GOON_GUN ||
+       o->character_id == id_PENGUIN_GOON_GUN ||
+       o->character_id == id_RIDDLER_GOON_GUN) != 0)
     return 1;
   else
     return 0;
@@ -795,15 +796,15 @@ struct Unk40eb00Plr {
   u16 chr;
 };
 extern WORLDINFO_s *WORLD;
-extern i16 g_unk009363bc;
-extern i16 g_unk009364e8;
+extern i16 id_BATMAN;
+extern i16 id_BATGIRL;
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 
 // FUNCTION: LEGOBATMAN 0x0040eb00
 static void FUN_0040eb00(Unk40eb00Plr *plr, i32 arg) {
   u16 c = plr->chr;
-  if (c == (u16)g_unk009363bc || c == (u16)g_unk009364e8) {
+  if (c == (u16)id_BATMAN || c == (u16)id_BATGIRL) {
     AddVariableShotDebrisEffect(((Unk40eb00Mid *)WORLD->p138)->p8->e384,
                                 (nuvec_s *)arg, 3, 0, 0);
   } else {
@@ -1035,7 +1036,7 @@ void FUN_0040f1e0(void *data) {
 
 // FUNCTION: LEGOBATMAN 0x0040f330
 void SelectModeValues(i32 mode, i16 *a, i16 *b) {
-  if (mode == g_unk009363c0 || mode == (i16)g_unk009364e4) {
+  if (mode == id_ROBIN || mode == (i16)id_NIGHTWING) {
     if (a) {
       *a = 0x21;
     }
@@ -1054,7 +1055,7 @@ void SelectModeValues(i32 mode, i16 *a, i16 *b) {
 
 // FUNCTION: LEGOBATMAN 0x0040f3a0
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name) {
-  if (mode == g_unk009363c0 || mode == (i16)g_unk009364e4) {
+  if (mode == id_ROBIN || mode == (i16)id_NIGHTWING) {
     *a = 0xff;
     *b = 0;
     *c = 0x1f;
@@ -1746,11 +1747,11 @@ struct Unk410fe0Ent {
   u32 pad18c;
 };
 // GLOBAL: LEGOBATMAN 0x009363e8
-extern u16 g_unk009363e8;
+extern u16 id_CATWOMAN;
 // GLOBAL: LEGOBATMAN 0x00936438
-extern i16 g_unk00936438;
+extern i16 id_PENGUIN;
 // GLOBAL: LEGOBATMAN 0x009363fc
-extern i16 g_unk009363fc;
+extern i16 id_POISONBATTRAP;
 struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x009ca7cc
 extern LEVELDATA_s *g_unk009ca7cc;
@@ -1872,24 +1873,24 @@ void FUN_00410fe0(char *pl) {
           e->idx++;
           if (type == 0) {
             i32 gb = (i32)g_unk009ca7cc;
-            if (SB_AT(tgt, 0x15b0, u16) == g_unk009363e8 &&
+            if (SB_AT(tgt, 0x15b0, u16) == id_CATWOMAN &&
                 SB_AT(pl, 0x12c, i32) == gb && SB_AT(tgt, 0x24c, u8) == 0xff) {
               SB_AT(tgt, 0x140c, u32) |= 2;
               StunGameObject((GameObject_s *)tgt, (GameObject_s *)e->owner,
                              g_unk00935890, 0);
-            } else if (SB_AT(tgt, 0x15b0, u16) == g_unk009363e8 &&
+            } else if (SB_AT(tgt, 0x15b0, u16) == id_CATWOMAN &&
                        SB_AT(tgt, 0x24c, u8) == 0xff) {
               SB_AT(tgt, 0x140c, u32) |= 1;
               StunGameObject((GameObject_s *)tgt, (GameObject_s *)e->owner,
                              g_unk00935890, 0);
             } else if (SB_AT(pl, 0x12c, i32) == (i32)g_unk009ca80c &&
-                       SB_AT(tgt, 0x15b0, u16) == (u16)g_unk00936438 &&
+                       SB_AT(tgt, 0x15b0, u16) == (u16)id_PENGUIN &&
                        (SB_AT(tgt, 0x140c, u32) & 0x80000000) &&
                        SB_AT(tgt, 0x24c, u8) == 0xff &&
                        (SB_AT(e->owner, 0x1fc, u8) & 0x80)) {
               SB_AT(tgt, 0x140c, u32) |= 2;
             } else if (SB_AT(pl, 0x12c, i32) == gb &&
-                       SB_AT(tgt, 0x15b0, u16) == (u16)g_unk009363fc &&
+                       SB_AT(tgt, 0x15b0, u16) == (u16)id_POISONBATTRAP &&
                        SB_AT(tgt, 0x24c, u8) == 0xff) {
               SB_AT(tgt, 0x140c, u32) |= 2;
             } else if (SB_AT(tgt, 0x140c, u32) & 0x80000000) {

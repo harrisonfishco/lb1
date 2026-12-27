@@ -665,7 +665,7 @@ struct ShockObj {
   char pad1636[0x1648 - 0x1636];
 };
 // GLOBAL: LEGOBATMAN 0x00936408
-extern i16 g_unk00936408;
+extern i16 id_PENGUIN_BOMB;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
@@ -821,7 +821,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
     for (index = 0; index < HIGHGAMEOBJECT; index++, cand++) {
       if ((cand->flags1fc & 0x1000) == 0 || cand->dead != 0 ||
           (cand->f140c & 0x80000000) != 0 || (cand->ch->flags4 & 0x2000) != 0 ||
-          cand->id == g_unk00936408) {
+          cand->id == id_PENGUIN_BOMB) {
         continue;
       }
       if (cand->p1158 != 0 && cand->state == 0x3b) {

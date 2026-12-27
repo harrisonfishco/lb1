@@ -875,7 +875,7 @@ typedef struct LEVERUSER_s {
   u8 pad1148[0x1420 - 0x1148];
   u8 b1420; // 0x1420
   u8 pad1421[0x15b0 - 0x1421];
-  i16 type15b0; // 0x15b0
+  i16 character_id; // 0x15b0
 } LEVERUSER;
 
 // GLOBAL: LEGOBATMAN 0x00961a44
@@ -995,7 +995,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   obj->anim = g_unk00961a44;
   obj->f98c = 0.0f;
   obj->f988 = 0.0f;
-  obj->f998 = AnimDuration(obj->type15b0, obj->anim, 0.0f, 0.0f, 1);
+  obj->f998 = AnimDuration(obj->character_id, obj->anim, 0.0f, 0.0f, 1);
   if (obj->f998 <= 0.0f)
     obj->f998 = 1.0f;
   obj->flags9e4 &= ~0x40;

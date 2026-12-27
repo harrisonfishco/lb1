@@ -1066,9 +1066,9 @@ EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character);
 i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b);
 // GLOBAL: LEGOBATMAN 0x009364f4
-extern i16 g_unk009364f4;
-extern i16 g_unk009364a0;
-extern i16 g_unk00936408;
+extern i16 id_BOMBCAR;
+extern i16 id_TWO_FACE_TRUCK;
+extern i16 id_PENGUIN_BOMB;
 extern i32 g_unk0096058c;
 extern WORLDINFO_s *WORLD;
 
@@ -1183,9 +1183,9 @@ extern i32 g_unk00960480;
 // GLOBAL: LEGOBATMAN 0x009364a4
 extern i16 id_DRAGBOMBGROUND;
 // GLOBAL: LEGOBATMAN 0x009364d4
-extern u16 g_unk009364d4;
+extern u16 id_MANBAT;
 // GLOBAL: LEGOBATMAN 0x00936494
-extern i16 g_unk00936494;
+extern i16 id_PENG_MINES;
 // GLOBAL: LEGOBATMAN 0x009c5a04
 extern i32 g_unk009c5a04;
 // GLOBAL: LEGOBATMAN 0x009c5a00
@@ -1379,7 +1379,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
     if (damage > 1 || damage < 0) {
       damage = 1;
     }
-    if (target->type15b0 == g_unk009364a0 && !(flags & 0x4000)) {
+    if (target->character_id == id_TWO_FACE_TRUCK && !(flags & 0x4000)) {
       damage = 0;
     }
   } else if (attacker && sabre && attacker->b9db == 5 &&
@@ -1408,7 +1408,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
   } else if (!(flags & 1)) {
     if ((flags & 2) && !(target->flags1fc & 0x80) &&
         !(((Unk0043ee70Level *)WORLD->current_level)->flags & 0x1000000) &&
-        !Unk_005d7750(target) && target->type15b0 != id_DRAGBOMBGROUND) {
+        !Unk_005d7750(target) && target->character_id != id_DRAGBOMBGROUND) {
       if (!(target->flags140c & 0x80000000) && !(flags & 0x10000) &&
           g_unk0093ae6c != 0 && attacker && attacker->b24c != -1 &&
           target->b24c == -1 && !(target->flags1fc & 2) &&
@@ -1514,7 +1514,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
         PlayerTakeHit(target, attacker);
       }
     } else if (target->b9db == 0x15 && (target->flags140c & 0x80000000)) {
-      if (target->type15b0 == (i16)g_unk009364d4) {
+      if (target->character_id == (i16)id_MANBAT) {
         if (target->f1534 <= 0.0f) {
           target->f1534 = 0.4f;
         }
@@ -1661,8 +1661,8 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               } else {
                 coins = 0;
               }
-              if ((attacker && attacker->type15b0 != g_unk00936494) ||
-                  target->type15b0 != g_unk00936494) {
+              if ((attacker && attacker->character_id != id_PENG_MINES) ||
+                  target->character_id != id_PENG_MINES) {
                 hearts = ReleaseHearts();
               }
             }
@@ -1760,7 +1760,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
         Arcade_Kill(attacker->b24c, target->b24c);
       }
     }
-    if (target->type15b0 == g_unk00936494) {
+    if (target->character_id == id_PENG_MINES) {
       Detonate(&target->position, 7, 1.0f);
     }
   }
@@ -1816,7 +1816,7 @@ static i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
       Unk440960Flags info = *(Unk440960Flags *)&a->p54->p24->flags144;
       if ((info.crushes && info.explodes && !(b->flags1fc & 0x80)) ||
           (info.crushes && !info.explodes && !(b->flags140c & 0x80000000))) {
-        if (a->type15b0 == g_unk009364f4) {
+        if (a->character_id == id_BOMBCAR) {
           flags |= 0x20;
         }
         if (info.explodes) {
@@ -1824,14 +1824,14 @@ static i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
         } else {
           Detonate(&a->position, flags, 1.0f);
         }
-        if (b->type15b0 == g_unk009364a0 && b->b9db == g_unk0096058c) {
+        if (b->character_id == id_TWO_FACE_TRUCK && b->b9db == g_unk0096058c) {
           ObjHitObj(0, b, -1, 1, 0, 0);
         }
       }
       info = *(Unk440960Flags *)&b->p54->p24->flags144;
       if ((info.crushes && info.explodes && !(a->flags1fc & 0x80)) ||
           (info.crushes && !info.explodes && !(a->flags140c & 0x80000000))) {
-        if (b->type15b0 == g_unk009364f4) {
+        if (b->character_id == id_BOMBCAR) {
           flags |= 0x20;
         }
         if (info.explodes) {
@@ -1839,18 +1839,18 @@ static i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
         } else {
           Detonate(&b->position, flags, 1.0f);
         }
-        if (a->type15b0 == g_unk009364a0 && a->b9db == g_unk0096058c) {
+        if (a->character_id == id_TWO_FACE_TRUCK && a->b9db == g_unk0096058c) {
           ObjHitObj(0, a, -1, 1, 0, 0);
         }
       }
     }
-    if (a->type15b0 == g_unk00936408) {
+    if (a->character_id == id_PENGUIN_BOMB) {
       DETONATOR_s *detonator = Detonator_FindCharacterDetonator(a);
       if (detonator != 0 && *(GameObject_s **)((char *)detonator + 0x24) != b) {
         KillGameObject(a, 2, 0);
       }
     }
-    if (b->type15b0 == g_unk00936408) {
+    if (b->character_id == id_PENGUIN_BOMB) {
       DETONATOR_s *detonator = Detonator_FindCharacterDetonator(b);
       if (detonator != 0 && *(GameObject_s **)((char *)detonator + 0x24) != a) {
         KillGameObject(b, 2, 0);
@@ -2280,7 +2280,7 @@ struct UgoObj {
   u8 pad26[0x1260 - 0x1210];
   f32 arrow_blend; // 0x1260
   u8 pad27[0x1278 - 0x1264];
-  f32 f1278; // 0x1278
+  f32 powerup_time; // 0x1278
   u8 pad28[0x1284 - 0x127c];
   f32 f1284;              // 0x1284
   f32 f1288;              // 0x1288
@@ -2343,7 +2343,7 @@ struct UgoObj {
   u8 pad40[0x1560 - 0x1550];
   f32 scale_override; // 0x1560
   u8 pad41[0x15b0 - 0x1564];
-  i16 type15b0; // 0x15b0
+  i16 character_id; // 0x15b0
   u8 pad42[0x15b6 - 0x15b2];
   i16 room; // 0x15b6
   u8 pad43[0x15c1 - 0x15b8];
@@ -2702,7 +2702,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       object->b130c_5 = 0;
       if (object->f1534 > 0.0f)
         object->f1534 -= FRAMETIME;
-      object->f1278 = 0.0f;
+      object->powerup_time = 0.0f;
       UgoMove(object);
       UgoUpdateRoom(world, object);
       FRAMETIME = frame_time;
@@ -2737,8 +2737,9 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     if (object->f1534 > 0.0f)
       object->f1534 -= FRAMETIME;
     PowerupTimerTick((char *)object);
-    if (object->b1fc_7 && (object->f1278 > 0.0f || Cheats_CheckFlags(0x1000) ||
-                           object->cd->cfg->b14c_25))
+    if (object->b1fc_7 &&
+        (object->powerup_time > 0.0f || Cheats_CheckFlags(0x1000) ||
+         object->cd->cfg->b14c_25))
       RegenerateHearts((Obj005dfad0 *)object);
     object->b1414_30 = 0;
     if (object->f133c < 1.0f)
@@ -2969,8 +2970,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         GameAudio_PlaySfx(0x33, &((UgoObj *)g_unk009c9f58)->v80, 0, 0);
         GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
         RememberPlayerIDs(
-            0, Player[0] != 0 ? ((UgoObj *)Player[0])->type15b0 : -1,
-            Player[1] != 0 ? ((UgoObj *)Player[1])->type15b0 : -1);
+            0, Player[0] != 0 ? ((UgoObj *)Player[0])->character_id : -1,
+            Player[1] != 0 ? ((UgoObj *)Player[1])->character_id : -1);
         ((UgoObj *)g_unk009c9f58)->f120c = 2.0f;
         ((UgoObj *)g_unk009c9f5c)->f120c = 2.0f;
       }
@@ -4045,7 +4046,7 @@ GameObject_s *Player_FindByID(i32 id) {
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *object = Player[i];
     if (object != 0 && (object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
-        object->type15b0 == id)
+        object->character_id == id)
       return object;
   }
   return 0;
@@ -4513,7 +4514,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
       object->b9db == g_unk0096049c && object->b9e0 > 1) {
     return;
   }
-  old_id = object->type15b0;
+  old_id = object->character_id;
   if (direction != 0) {
     left = 0;
     right = 0;
@@ -4571,7 +4572,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   for (index = 0;
        index < ((Unk005c2250CharSys *)(Unk00a94740 *)apicharsys)->count;
        ++index) {
-    if (object->type15b0 ==
+    if (object->character_id ==
         ((Unk005c2250CharSys *)(Unk00a94740 *)apicharsys)->models[index].id) {
       break;
     }
@@ -4690,7 +4691,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
     allowed = 1;
   } while (attempts <=
                ((Unk005c2250CharSys *)(Unk00a94740 *)apicharsys)->count &&
-           allowed == 0 && id != object->type15b0);
+           allowed == 0 && id != object->character_id);
   if (attempts >= ((Unk005c2250CharSys *)(Unk00a94740 *)apicharsys)->count ||
       allowed == 0) {
     return;
@@ -4709,8 +4710,8 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
     block = *(Unk005c2250Block *)((char *)object + 0x94c);
   }
   NewPlayerCharacter((char *)object, id, old_id, 1);
-  RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->type15b0 : -1,
-                    Player[1] != NULL ? Player[1]->type15b0 : -1);
+  RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->character_id : -1,
+                    Player[1] != NULL ? Player[1]->character_id : -1);
   if (Player_ToggledCharacterFn != NULL) {
     Player_ToggledCharacterFn(object, left);
   }
@@ -4770,7 +4771,7 @@ extern i32 g_unk00960b10;
 i32 Player_HasInvincibility(GameObject_s *object) {
   if (Cheats_CheckFlags(0x80) != 0)
     return 1;
-  if (object != 0 && object->f1278 > 0.0f)
+  if (object != 0 && object->powerup_time > 0.0f)
     return 1;
   return 0;
 }
@@ -4779,7 +4780,7 @@ i32 Player_HasInvincibility(GameObject_s *object) {
 i32 Player_HasFastBuild(GameObject_s *player) {
   if (Cheats_CheckFlags(0x4000) != 0)
     return 1;
-  if (player != 0 && player->f1278 > 0.0f)
+  if (player != 0 && player->powerup_time > 0.0f)
     return 1;
   return (player->p54->p24->b150 >> 1) & 1;
 }
@@ -4791,7 +4792,7 @@ i32 Player_HasDeflectBolts(GameObject_s *object) {
   if (object->p1144 != 0 && (object->p1144->flags14 & 4) &&
       g_unk00960b10 != 0 && Cheat_IsOn(&g_unk00936f10[g_unk00960b10]))
     return 1;
-  if (object->f1278 > 0.0f)
+  if (object->powerup_time > 0.0f)
     return 1;
   return 0;
 }
@@ -4800,7 +4801,7 @@ i32 Player_HasDeflectBolts(GameObject_s *object) {
 i32 Player_HasDoubleBoltDamage(GameObject_s *object) {
   if (Cheats_CheckFlags(2) != 0)
     return 1;
-  if (object != 0 && object->f1278 > 0.0f)
+  if (object != 0 && object->powerup_time > 0.0f)
     return 1;
   return 0;
 }
@@ -4826,7 +4827,7 @@ i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt) {
 i32 Player_HasDoubleWeaponDamage(GameObject_s *object) {
   if (Cheats_CheckFlags(0x400) != 0)
     return 1;
-  if (object != 0 && object->f1278 > 0.0f)
+  if (object != 0 && object->powerup_time > 0.0f)
     return 1;
   return 0;
 }
@@ -4835,7 +4836,7 @@ i32 Player_HasDoubleWeaponDamage(GameObject_s *object) {
 i32 Player_HasFastDig(GameObject_s *object) {
   if (Cheats_CheckFlags(0x8000000) != 0)
     return 1;
-  if (object != 0 && object->f1278 > 0.0f)
+  if (object != 0 && object->powerup_time > 0.0f)
     return 1;
   return 0;
 }
@@ -4844,7 +4845,7 @@ i32 Player_HasFastDig(GameObject_s *object) {
 i32 Player_HasFastMech(GameObject_s *object) {
   if (Cheats_CheckFlags(0x10000000) != 0)
     return 1;
-  if (object != 0 && object->f1278 > 0.0f)
+  if (object != 0 && object->powerup_time > 0.0f)
     return 1;
   return 0;
 }
@@ -5145,8 +5146,8 @@ i32 SuperWeirdo(GameObject_s *object) {
   if (g_unk00ab39c0 != 0 && (object->b1fc & 0x80) &&
       Game_CompletionSave != NULL && (Game_CompletionSave->flags & 1) &&
       g_obj00acad30.chars != NULL &&
-      (object->type15b0 == g_obj00acad30.chars->id_weirdo1 ||
-       object->type15b0 == g_obj00acad30.chars->id_weirdo2))
+      (object->character_id == g_obj00acad30.chars->id_weirdo1 ||
+       object->character_id == g_obj00acad30.chars->id_weirdo2))
     return 1;
   return 0;
 }

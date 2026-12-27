@@ -226,13 +226,13 @@ struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009363f4
-extern i16 g_unk009363f4;
+extern i16 id_RIDDLER;
 // GLOBAL: LEGOBATMAN 0x00936408
-extern i16 g_unk00936408;
+extern i16 id_PENGUIN_BOMB;
 // GLOBAL: LEGOBATMAN 0x00936438
-extern i16 g_unk00936438;
+extern i16 id_PENGUIN;
 // GLOBAL: LEGOBATMAN 0x00936454
-extern i16 g_unk00936454;
+extern i16 id_MRFREEZE;
 // GLOBAL: LEGOBATMAN 0x00a95cb8
 extern u16 CurrentSFXTAB[];
 
@@ -545,15 +545,15 @@ void SetLevelSfxBits(WORLDINFO_s *world) {
           effect++;
         }
       }
-      if (character_id == g_unk00936438 || character_id == g_unk00936408) {
+      if (character_id == id_PENGUIN || character_id == id_PENGUIN_BOMB) {
         AddSfxIdUnique0059f2d0(0x87, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0x88, sfx_ids, &sfx_count, 0x400);
       }
-      if (character_id == g_unk00936454) {
+      if (character_id == id_MRFREEZE) {
         AddSfxIdUnique0059f2d0(0xb8, sfx_ids, &sfx_count, 0x400);
         AddSfxIdUnique0059f2d0(0xb9, sfx_ids, &sfx_count, 0x400);
       }
-      if (character_id == g_unk009363f4) {
+      if (character_id == id_RIDDLER) {
         AddLevelSfxFromName("Riddler_MindControl_Zap", sfx_ids, &sfx_count,
                             0x400);
       }

@@ -9,4 +9,4 @@ struct CutDrawSystem {
   u8 normal_layers; // 0x0a
 };
 
-extern u8 g_unk00ad7555;
+extern u8 CutSceneCameraCTRL;

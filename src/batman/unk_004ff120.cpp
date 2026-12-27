@@ -298,9 +298,9 @@ extern WORLDINFO_s *WORLD;
 extern f32 FRAMETIME;
 
 // GLOBAL: LEGOBATMAN 0x00936440
-extern u16 g_unk00936440;
+extern u16 id_POISONIVY;
 // GLOBAL: LEGOBATMAN 0x00936454
-extern i16 g_unk00936454;
+extern i16 id_MRFREEZE;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
@@ -323,7 +323,7 @@ i32 Unk_004ffa50(u16 *action) {
   f32 range = 4.0f;
 
   if (*action == 0x1b7) {
-    GameObject_s *p = PlayerOfType_004ffa50((u16)g_unk00936454);
+    GameObject_s *p = PlayerOfType_004ffa50((u16)id_MRFREEZE);
     if (p != 0 && (p->b1fc & 0x80) != 0) {
       Tf450Item *item =
           FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, 2.0f);
@@ -336,7 +336,7 @@ i32 Unk_004ffa50(u16 *action) {
       return 0;
     }
   } else if (*action == 0x1b9) {
-    GameObject_s *p = PlayerOfType_004ffa50(g_unk00936440);
+    GameObject_s *p = PlayerOfType_004ffa50(id_POISONIVY);
     if (p != 0 && (p->b1fc & 0x80) != 0) {
       Tf450Item *item =
           FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, 2.0f);
@@ -847,11 +847,11 @@ void FUN_00500590(FzWorld *world, GameObject_s *obj_, i32 flag, f32 radius) {
     }
     obj->f5a = NuAtan2D(((Tf590Item *)obj->target)->v58.x - obj->x,
                         ((Tf590Item *)obj->target)->v58.z - obj->z);
-    if ((u16)obj->id == (u16)g_unk00936454) {
+    if ((u16)obj->id == (u16)id_MRFREEZE) {
       Hint_SetComplete(g_unk00960e9c);
       return;
     }
-    if ((u16)obj->id == g_unk00936440) {
+    if ((u16)obj->id == id_POISONIVY) {
       Hint_SetComplete(g_unk00960ed4);
     }
     return;

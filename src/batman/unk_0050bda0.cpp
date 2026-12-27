@@ -754,7 +754,7 @@ struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x00936544
-extern u16 g_unk00936544;
+extern u16 id_HOVERGUNKER;
 f32 g_unk00945724 = 2.0f;
 extern i32 pickup_gizmotype_id;
 extern i32 minicut_gizmotype_id;
@@ -778,7 +778,7 @@ extern AILOCATOR_s *g_unk009ca2dc[];
 void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
   (*(Unk0050db90Tgt **)&g_unk009ca264[0]) = (Unk0050db90Tgt *)CheckGizAIMessage(
       (GIZAIMESSAGESYS_s *)gizaimessagesys, "GoopCount", 0);
-  i32 idx = ((Unk0050d6b0CharSys *)apicharsys)->remap[(i16)g_unk00936544];
+  i32 idx = ((Unk0050d6b0CharSys *)apicharsys)->remap[(i16)id_HOVERGUNKER];
   if (idx != -1) {
     Unk0050d6b0Model *model = &((Unk0050d6b0CharSys *)apicharsys)->models[idx];
     if (model->p0c->p0c != 0) {

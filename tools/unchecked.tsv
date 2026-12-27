@@ -602,8 +602,8 @@ fn	c11ed67a43aa73edb68237ebfa1faa71	src/batman/unk_00409200.cpp	struct TriggerSe
 fn	19cad16289102032ca4309ee34522146	src/batman/unk_0040d270.cpp	char * __cdecl Unk410fe0Weapon(char *)
 fn	820e1267fdcaee78f00128a724b946bc	src/batman/unk_0040d270.cpp	float __cdecl Unk_Fabs_0040d7a0(float)
 fn	188fa7e9769d632e67b87055883c85cb	src/batman/unk_0040d270.cpp	int __cdecl Unk_AnySide_0040d7a0(struct GameObject_s *)
-fn	1944f63b45199ea9c5cf163e14f5ab1c	src/batman/unk_0040d270.cpp	int __cdecl Unk_IsBat_0040d7a0(struct GameObject_s *)
-fn	a951f7a0b66e317917d3ee4e883ee2d4	src/batman/unk_0040d270.cpp	int __cdecl Unk_IsTarget_0040d7a0(struct GameObject_s *)
+fn	4ab3b228aec6472ef2e079e3a6f19c03	src/batman/unk_0040d270.cpp	int __cdecl Unk_IsBat_0040d7a0(struct GameObject_s *)
+fn	60677e263bed923326d1a3bfd603c465	src/batman/unk_0040d270.cpp	int __cdecl Unk_IsTarget_0040d7a0(struct GameObject_s *)
 fn	dab2b8b74b2b0f433201042ca7e66f30	src/batman/unk_0040d270.cpp	int __cdecl Unk_WorldFlag_0040d7a0(void)
 fn	08434e898a85e32f2db7b9d0570bc3c8	src/batman/unk_0040d270.cpp	short __cdecl BatarangACos(float)
 fn	bdb1890ed00a8fb5f74262dbf29a2db6	src/batman/unk_0040d270.cpp	unsigned short __cdecl Unk_InlineUser_0040d4b0(float)
@@ -650,7 +650,7 @@ fn	f6d1e5493e7c2bfa02eeba17c43cf7ee	src/batman/unk_0044c5d0.cpp	void __cdecl Unk
 fn	721ee9adc84f8d9246d779f94449c0b6	src/batman/unk_0044c5d0.cpp	void __cdecl Unk_InlineUser_unk_0044c5d0(float *, float, int)
 fn	2db95582281e32e6f6ebbeb61cb70bef	src/batman/unk_004782f0.cpp	float __cdecl StatusFinishedAlpha(struct STATUSPACKET_s *)
 fn	fd7615f20b2baacccd271534a8da00da	src/batman/unk_004782f0.cpp	float __cdecl getFinishedStatusAlpha(struct STATUSPACKET_s *)
-fn	c2bee6259f41c5c0f779c1ca3a9ab762	src/batman/unk_00485150.cpp	int __cdecl Unk_DragBombModel(void)
+fn	6ad8ba29e6537e3db92a5d5b703032a1	src/batman/unk_00485150.cpp	int __cdecl Unk_DragBombModel(void)
 fn	0112acce38198323662fcc0ce2ee08da	src/batman/unk_00485150.cpp	int __cdecl Unk_PlayerNearBombGenerator(struct GIZBOMBGEN_s *)
 fn	66a32e95f2c53ab61e13858015cb8689	src/batman/unk_00485150.cpp	void __cdecl Unk_BombGeneratorReset(struct GIZBOMBGEN_s *, struct GIZBOMBGENSYS_s *)
 fn	7dd711b26f24bcf8419774fde5e65624	src/batman/unk_00485150.cpp	void __cdecl Unk_InlineUser_004853c0(struct GIZBOMBGEN_s *, struct GIZBOMBGEN_s *, int)
@@ -2310,7 +2310,7 @@ fn	df5666ea271f5197a12e4d30e8f5cbbe	src/nu2api/nuwin32/d3dCalls_unk.cpp	struct P
 fn	aac556de9dfe079b9a2eb06099a956a4	src/nu2api/nuwin32/d3dCalls_unk.cpp	void __cdecl CpuEnsureDetected(void)
 pp	88b24510fc63697c16986aef50715592	src/batman/aiactions_unk.cpp	if 0
 pp	2695cf4102065376158e4a388494c068	src/batman/credits_unk.cpp	if 0
-pp	4b6d4337699046287d710143b023bfea	src/batman/gameobjects_unk.cpp	if 0
+pp	88d96840858df7f385db7970a9ce79cc	src/batman/gameobjects_unk.cpp	if 0
 pp	2d24cfaac96243e277f9e7a7aea1cfed	src/batman/shop_unk.cpp	if 0
 pp	a3d0e6fcca0b66c8e16a352ffb81262c	src/batman/unk_004e26d0.cpp	ifndef NULL
 pp	105e6897f6f37bc3e7c4cab022c450c2	src/gameapi/bolts_unk.cpp	if 0

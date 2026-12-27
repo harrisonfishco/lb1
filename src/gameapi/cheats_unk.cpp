@@ -217,7 +217,7 @@ void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object) {
   if (ONEPLAYERPOWERUPS != 0) {
     if (object == 0)
       return;
-    object->f1278 = CHEAT_POWERUPTIME;
+    object->powerup_time = CHEAT_POWERUPTIME;
     NewRumble(object->p112c->pad0, 0.7f, 0);
     GameCam_HitRoll();
   } else {
@@ -243,7 +243,7 @@ i32 Cheat_PowerUpActive(i32 index) {
   if (ONEPLAYERPOWERUPS != 0) {
     if (index == 0 || index == 1) {
       for (i32 i = 0; i < 2; i++) {
-        if (Player[i] != 0 && Player[i]->f1278 > 0.0f &&
+        if (Player[i] != 0 && Player[i]->powerup_time > 0.0f &&
             (index == -1 || Player[i]->b24c == index))
           return 1;
       }

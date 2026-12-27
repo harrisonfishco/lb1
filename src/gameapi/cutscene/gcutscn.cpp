@@ -527,7 +527,7 @@ char CutLocatorFilter[4] = {6, 7, -1};
 // GLOBAL: LEGOBATMAN 0x0099f1a0
 char CutLocatorScaleFilter[4] = {6, 7, 8, -1};
 // GLOBAL: LEGOBATMAN 0x00ad7490
-__declspec(align(16)) numtx_s g_unk00ad7490 = {0};
+__declspec(align(16)) numtx_s cutscenecammtx = {0};
 // GLOBAL: LEGOBATMAN 0x00ad74d4
 static CUT_TRIGGER_SET *g_unk00ad74d4 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad74f8
@@ -543,7 +543,7 @@ void *g_Defrag_ad7508 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad750c
 i32 ReleaseLocatorVfxFn = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7510
-nuvec_s g_unk00ad7510 = {0};
+nuvec_s cutscenecam_focusloc = {0};
 // GLOBAL: LEGOBATMAN 0x00ad751c
 static CUT_TRIGGER_SET *g_unk00ad751c = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7520
@@ -567,19 +567,19 @@ i32 CutSceneLookupAllDebrisPages = 0;
 // GLOBAL: LEGOBATMAN 0x00ad754c
 static i32 g_cutCounter_ad754c = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7554
-u8 g_unk00ad7554 = 0;
+u8 set_cutscenecammtx = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7555
-u8 g_unk00ad7555 = 0;
+u8 CutSceneCameraCTRL = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7556
-u8 g_unk00ad7556 = 0;
+u8 cutscenecam_usefocusloc = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7558
-i32 g_unk00ad7558 = 0;
+i32 cutscenecamchange = 0;
 // GLOBAL: LEGOBATMAN 0x00ad755c
-f32 g_unk00ad755c = 0.0f;
+f32 cutscenecam_focalLength = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad7560
-f32 g_unk00ad7560 = 0.0f;
+f32 cutscenecam_focusDistance = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad7568
-f32 g_unk00ad7568 = 0.0f;
+f32 cutscenecam_fstop = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad756c
 i32 g_cut_ad756c = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7570
@@ -4473,7 +4473,7 @@ void instNuGCutSceneStop(instnugcutscene_s *owner_) {
   }
   if (instance->camera_instance != 0 &&
       instance->camera_instance->camera_index >= 0) {
-    g_unk00ad7555 = 0;
+    CutSceneCameraCTRL = 0;
   }
 }
 
@@ -4530,7 +4530,7 @@ void Unk_006cf0c0(instnugcutscene_s *cutscene) {
     }
     Unk6cf0c0Hdr *h = p->f9c;
     if (h && h->f9 >= 0) {
-      g_unk00ad7555 = 0;
+      CutSceneCameraCTRL = 0;
     }
   }
 }
@@ -4863,10 +4863,10 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
   u8 focus_value;
   i32 index;
 
-  g_unk00ad755c = 0.0f;
-  g_unk00ad7560 = 0.0f;
-  g_unk00ad7556 = 0;
-  g_unk00ad7568 = 0.0f;
+  cutscenecam_focalLength = 0.0f;
+  cutscenecam_focusDistance = 0.0f;
+  cutscenecam_usefocusloc = 0;
+  cutscenecam_fstop = 0.0f;
   if ((instance->scene->version & 0xff) >= 5 &&
       system->focus_state_animation != NULL &&
       StateAnimEvaluate((TfAnim *)system->focus_state_animation,
@@ -4925,10 +4925,10 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
     rewound->event_index = state->next_target_index;
   }
   if (state->camera_index >= 0) {
-    g_unk00ad7555 = 1;
-    g_unk00ad7558 = 2;
+    CutSceneCameraCTRL = 1;
+    cutscenecamchange = 2;
   } else {
-    g_unk00ad7555 = 0;
+    CutSceneCameraCTRL = 0;
   }
   if (state->camera_index < 0) {
     return;
@@ -4939,11 +4939,11 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
   }
   camera = &system->cameras[index];
   CUT_LOAD_CAMERA_STATE *camera_state = &state->states[index];
-  g_unk00ad755c = (f32)(camera->focal_length * (f64)1.3f);
-  g_unk00ad7568 = camera->f_stop;
+  cutscenecam_focalLength = (f32)(camera->focal_length * (f64)1.3f);
+  cutscenecam_fstop = camera->f_stop;
   if ((camera->flags & 1) == 0 ||
       camera->animation_node >= NuAnimNumNodes(system->animation)) {
-    g_unk00ad7490 = *(numtx_s *)&camera->matrix;
+    cutscenecammtx = *(numtx_s *)&camera->matrix;
   } else {
     if ((instance->scene->version & 0xff) >= 5 &&
         system->focus_animation != NULL &&
@@ -4951,20 +4951,20 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
       f32 *values = NuAnimCurveExtractAllNodeCurves_3(
           system->focus_animation, camera->animation_node,
           instance->render_frame, NULL);
-      g_unk00ad7568 = values[2];
-      g_unk00ad755c = (f32)(values[0] * (f64)1.3f);
+      cutscenecam_fstop = values[2];
+      cutscenecam_focalLength = (f32)(values[0] * (f64)1.3f);
     }
     if ((*(u32 *)system->animation & 0xffffff00) == 0x414e4900) {
       FUN_0072d640((Unk0072d640Anim *)system->animation, camera->animation_node,
-                   instance->render_frame, &g_unk00ad7490);
+                   instance->render_frame, &cutscenecammtx);
     } else {
       FUN_006c8d20();
     }
   }
   if ((instance->flags_88 & 0x80) != 0) {
-    NuMtxMul(&g_unk00ad7490, &g_unk00ad7490, (numtx_s *)&instance->matrix);
+    NuMtxMul(&cutscenecammtx, &cutscenecammtx, (numtx_s *)&instance->matrix);
   }
-  g_unk00ad7554 = 1;
+  set_cutscenecammtx = 1;
   if (system->focus_state_animation != NULL) {
     i32 focus_index = state->focus_index;
     if (focus_index >= 0 && instance->scene->locator_system != NULL) {
@@ -4981,13 +4981,13 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
           NuMtxMul((numtx_s *)&focus_matrix, (numtx_s *)&focus_matrix,
                    (numtx_s *)&instance->matrix);
         }
-        NuMtxGetTranslation((numtx_s *)&focus_matrix, &g_unk00ad7510);
-        g_unk00ad7556 = 1;
+        NuMtxGetTranslation((numtx_s *)&focus_matrix, &cutscenecam_focusloc);
+        cutscenecam_usefocusloc = 1;
       }
     }
   }
-  if (!g_unk00ad7556) {
-    g_unk00ad7568 = 0.0f;
+  if (!cutscenecam_usefocusloc) {
+    cutscenecam_fstop = 0.0f;
   }
   if ((camera_state->flags & 2) == 0) {
     return;
@@ -4999,8 +4999,8 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
     camera_state->flags &= ~2;
     return;
   }
-  NUVEC translation = *(NUVEC *)&g_unk00ad7490.m30;
-  NUMTX look_at = *(NUMTX *)&g_unk00ad7490;
+  NUVEC translation = *(NUVEC *)&cutscenecammtx.m30;
+  NUMTX look_at = *(NUMTX *)&cutscenecammtx;
   NuMtxLookAtZ((numtx_s *)&look_at, (nuvec_s *)target->target);
   f32 blend;
   if (duration > 0.01f) {
@@ -5020,10 +5020,10 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
   NUQUAT camera_rotation;
   NUQUAT blended_rotation;
   NuMtxToQuat(&look_at, &target_rotation);
-  NuMtxToQuat((NUMTX *)&g_unk00ad7490, &camera_rotation);
+  NuMtxToQuat((NUMTX *)&cutscenecammtx, &camera_rotation);
   NuQuatSlerp(&blended_rotation, &camera_rotation, &target_rotation, blend);
-  NuQuatToMtx(&blended_rotation, (NUMTX *)&g_unk00ad7490);
-  *(NUVEC *)&g_unk00ad7490.m30 = translation;
+  NuQuatToMtx(&blended_rotation, (NUMTX *)&cutscenecammtx);
+  *(NUVEC *)&cutscenecammtx.m30 = translation;
 }
 
 struct CutNUMTL {
@@ -6001,7 +6001,7 @@ void FUN_006d1200(CutEndInst_s *inst) {
   {
     u8 *q = inst->p9c;
     if (q != NULL && (i8)q[9] >= 0) {
-      g_unk00ad7555 = 0;
+      CutSceneCameraCTRL = 0;
     }
   }
 }
@@ -6034,7 +6034,7 @@ void FUN_006d1300(CutEndInst_s *inst) {
   }
   u8 *q = inst->p9c;
   if (q != NULL && (i8)q[9] >= 0) {
-    g_unk00ad7555 = 0;
+    CutSceneCameraCTRL = 0;
   }
 }
 
@@ -6061,7 +6061,7 @@ static void FUN_006d13f0(CutEndInst_s *inst, u16 flag) {
   ForcePlayEndFrame = 0;
   u8 *q = inst->p9c;
   if (q != NULL && (i8)q[9] >= 0) {
-    g_unk00ad7555 = 0;
+    CutSceneCameraCTRL = 0;
   }
 }
 

@@ -337,11 +337,11 @@ struct CableLink {
 struct Unk006be0e0Proc;
 struct GIZOBSTACLE;
 // GLOBAL: LEGOBATMAN 0x00936444
-extern u16 g_unk00936444;
+extern u16 id_BATBIKE;
 // GLOBAL: LEGOBATMAN 0x00936470
-extern u16 g_unk00936470;
+extern u16 id_BATBOAT;
 // GLOBAL: LEGOBATMAN 0x009364fc
-extern u16 g_unk009364fc;
+extern u16 id_POLICECHOPPERBOSS;
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -470,7 +470,7 @@ void UpdateCables(void) {
           (cable->can_detach && cable->source->pad &&
            (cable->source->pad->pressed & g_unk0095f730)) ||
           (WORLD->current_level == (void *)g_unk009ca8c0 &&
-           cable->source->id == g_unk009364fc)) {
+           cable->source->id == id_POLICECHOPPERBOSS)) {
         release = 1;
       } else {
         cable->can_detach = 1;
@@ -507,7 +507,7 @@ void UpdateCables(void) {
             distance = NuVecDistSqr(&path[0], &path[1], &delta);
             if (NewRayCastScaleYMask(&path[1], &delta, 0.0f, 1.0f, 0,
                                      g_unk00aca1f0 | 0x1f)) {
-              if (cable->source->id == g_unk009364fc) {
+              if (cable->source->id == id_POLICECHOPPERBOSS) {
                 return;
               }
               if (g_unk00aca580 != 0 &&
@@ -538,7 +538,7 @@ void UpdateCables(void) {
                     object == cable->source->linked ||
                     object == cable->target ||
                     (cable->target && object == cable->target->linked) ||
-                    (cable->flags1f9 & 1) || object->id == g_unk00936444) {
+                    (cable->flags1f9 & 1) || object->id == id_BATBIKE) {
                   continue;
                 }
                 line_distance = NuLineSegToPointDistSqrEx(
@@ -577,14 +577,14 @@ void UpdateCables(void) {
                 }
                 NuVecScale(&delta, &delta, FRAMETIME);
                 NuVecScale(&offset, &delta, g_unk00936038 * strength);
-                if (cable->source->id == g_unk00936470 && cable->target) {
+                if (cable->source->id == id_BATBOAT && cable->target) {
                   strength = 0.3f;
                 }
                 NuVecScale(&source_impulse, &delta, g_unk0093603c * strength);
                 strength = 1.0f;
                 if (cable->max_length == 1000000000.0 &&
                     (cable->target || cable->target2)) {
-                  if (cable->source->id != g_unk009364fc) {
+                  if (cable->source->id != id_POLICECHOPPERBOSS) {
                     offset.y = 0.0f;
                   }
                   if (cable->target) {
@@ -799,7 +799,7 @@ void FUN_00417720(void) {
       cable->slack = (1.0f - fraction) * g_unk00936058;
     }
     if (cable->slack == 0.0f ||
-        (cable->source && cable->source->w15b0 == g_unk009364fc)) {
+        (cable->source && cable->source->w15b0 == id_POLICECHOPPERBOSS)) {
       for (segment = 0; segment < cable->point_count - 1; segment++) {
         fraction = NuFdiv(distance_along, cable->total_length);
         vertices[0].pos = cable->points[segment];
@@ -947,7 +947,7 @@ struct AREADATA_s;
 // GLOBAL: LEGOBATMAN 0x009ca8d8
 extern AREADATA_s *g_unk009ca8d8;
 // GLOBAL: LEGOBATMAN 0x009364c4
-extern u16 g_unk009364c4;
+extern u16 id_SCARECROWPLANE;
 struct GravityLevel;
 // GLOBAL: LEGOBATMAN 0x009ca864
 extern GravityLevel *g_unk009ca864;
@@ -1001,7 +1001,7 @@ GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
     if (!(candidate->model->data->flags144 & 1)) {
       continue;
     }
-    if (candidate->id == g_unk009364c4 &&
+    if (candidate->id == id_SCARECROWPLANE &&
         ((CableTargetWorld *)WORLD)->level != (i32)g_unk009ca864) {
       continue;
     }
@@ -1093,11 +1093,11 @@ Unk418870Slot *Unk_00418870(char *obj, i32 unused, f32 radius) {
 f32 Unk_00418970(void) { return g_cableUnk009c54a0; }
 
 // GLOBAL: LEGOBATMAN 0x00936448
-extern u16 g_unk00936448;
+extern u16 id_BATMOBILE;
 // GLOBAL: LEGOBATMAN 0x009364cc
-extern u16 g_unk009364cc;
+extern u16 id_JOKERCOPTER;
 // GLOBAL: LEGOBATMAN 0x00936504
-extern u16 g_unk00936504;
+extern u16 id_BATCOPTER;
 // GLOBAL: LEGOBATMAN 0x009c61d4
 extern u32 g_unk009c61d4;
 // GLOBAL: LEGOBATMAN 0x00aca574
@@ -1133,7 +1133,7 @@ i32 FUN_00418980(i16 *ability) {
   switch (*ability) {
   case 0x1e9:
     if (VehicleArea != 0) {
-      u16 type = g_unk00936448;
+      u16 type = id_BATMOBILE;
       if (CableUnkFlaggedIsType(3, Player[0], type) ||
           CableUnkFlaggedIsType(3, Player[1], type)) {
         g_unk009c61d4 &= ~8;
@@ -1143,7 +1143,7 @@ i32 FUN_00418980(i16 *ability) {
     break;
   case 0x1ea:
     if (VehicleArea != 0) {
-      u16 type = g_unk00936448;
+      u16 type = id_BATMOBILE;
       if (CableUnkFlaggedIsType(2, Player[0], type) ||
           CableUnkFlaggedIsType(2, Player[1], type)) {
         g_unk009c61d4 &= ~4;
@@ -1153,7 +1153,7 @@ i32 FUN_00418980(i16 *ability) {
     break;
   case 0x1eb:
     if (VehicleArea != 0) {
-      u16 type = g_unk00936444;
+      u16 type = id_BATBIKE;
       if (CableUnkIsType(Player[0], type) || CableUnkIsType(Player[1], type)) {
         return 1;
       }
@@ -1161,7 +1161,7 @@ i32 FUN_00418980(i16 *ability) {
     break;
   case 0x1ec:
     if (VehicleArea != 0) {
-      u16 type = g_unk00936470;
+      u16 type = id_BATBOAT;
       if (CableUnkIsType(Player[0], type) || CableUnkIsType(Player[1], type)) {
         return 1;
       }
@@ -1169,8 +1169,8 @@ i32 FUN_00418980(i16 *ability) {
     break;
   case 0x1ef:
     if (VehicleArea != 0) {
-      u16 a = g_unk009364cc;
-      u16 b = g_unk00936504;
+      u16 a = id_JOKERCOPTER;
+      u16 b = id_BATCOPTER;
       if (CableUnkIsEitherType(Player[0], a, b) ||
           CableUnkIsEitherType(Player[1], a, b)) {
         return 1;

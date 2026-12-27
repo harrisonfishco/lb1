@@ -633,7 +633,7 @@ struct Unk5081e0Anim {
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00936474
-extern u16 g_unk00936474;
+extern u16 id_ROBINJETSKI;
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 
@@ -653,7 +653,7 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
     if (g_unk507d70_boss_state <= 1) {
       Unk5081e0Player *p = (Unk5081e0Player *)Player[n];
       if (p != 0 && p->f114c != 0 && *p->f114c != 0 &&
-          p->f15b0 != g_unk00936474 &&
+          p->f15b0 != id_ROBINJETSKI &&
           !Cheat_IsOn(&g_unk00936f10[CHEAT_INFINITETORPEDOS])) {
         *((Unk5081e0Player *)Player[n])->f114c = 0;
       }

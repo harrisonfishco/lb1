@@ -104,7 +104,7 @@ static void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
                        difference.z * difference.z;
     if (type_count != 0) {
       for (type_index = 0; type_index < type_count; ++type_index) {
-        if (object->type15b0 == types[type_index]) {
+        if (object->character_id == types[type_index]) {
           matching_type = 1;
         }
       }

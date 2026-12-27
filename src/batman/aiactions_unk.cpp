@@ -305,10 +305,10 @@ extern GameObject_s *Player[8];
 extern i16 id_DRAGBOMBGROUND;
 extern i16 id_DRAGBOMBAIR;
 extern i16 id_DRAGBOMBWATER;
-extern i16 id_DRAGBOMBLAND;
-extern i16 id_DRAGBOMBSPACE;
+extern i16 id_DRAGBOMBBONUS;
+extern i16 id_DRAGBOMBBONUS2;
 // GLOBAL: LEGOBATMAN 0x00936494
-extern i16 g_unk00936494;
+extern i16 id_PENG_MINES;
 // GLOBAL: LEGOBATMAN 0x0093b0a4
 extern f32 g_unk0093b0a4;
 // GLOBAL: LEGOBATMAN 0x009c5ff0
@@ -499,10 +499,10 @@ void FUN_00443f20(AiSelectSys *system, i32 count, AiAlertObj **objects,
                      goody->owner->id == id_DRAGBOMBGROUND ||
                      goody->owner->id == id_DRAGBOMBAIR ||
                      goody->owner->id == id_DRAGBOMBWATER ||
-                     goody->owner->id == id_DRAGBOMBLAND ||
-                     goody->owner->id == id_DRAGBOMBSPACE) {
+                     goody->owner->id == id_DRAGBOMBBONUS ||
+                     goody->owner->id == id_DRAGBOMBBONUS2) {
             baddy_object->excluded_opponents |= (u64)1 << goody->object_id;
-          } else if (baddy_object->id == g_unk00936494) {
+          } else if (baddy_object->id == id_PENG_MINES) {
             goody->owner->excluded_opponents |= (u64)1 << goody->object_id;
           }
           if (!(baddy->owner->excluded_opponents &
@@ -4571,9 +4571,9 @@ extern "C++" i32 Arcade_GetMode(u32 *flags);
 // GLOBAL: LEGOBATMAN 0x009cac1c
 extern i32 g_unk009cac1c;
 // GLOBAL: LEGOBATMAN 0x009364b0
-extern i16 id_DRAGBOMBLAND;
+extern i16 id_DRAGBOMBBONUS;
 // GLOBAL: LEGOBATMAN 0x009364b4
-extern i16 id_DRAGBOMBSPACE;
+extern i16 id_DRAGBOMBBONUS2;
 // GLOBAL: LEGOBATMAN 0x009693f0
 extern i32 complexsockposition_forcesock;
 // GLOBAL: LEGOBATMAN 0x009c5a58
@@ -5275,9 +5275,9 @@ extern i32 FireBoltCreatureDefault;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x00936454
-extern i16 g_unk00936454;
+extern i16 id_MRFREEZE;
 // GLOBAL: LEGOBATMAN 0x00936440
-extern u16 g_unk00936440;
+extern u16 id_POISONIVY;
 
 // AiPartyFlags with the test for the disguise area in front.
 static __forceinline u32 GameAIBaddieFlags(Ai445230Data *const &data) {
@@ -5845,8 +5845,8 @@ void FUN_00449ff0(void) {
             object->pad->buttons_pressed |= g_unk0095f72c;
           }
         } else if ((object->pad->buttons_pressed & g_unk0095f72c) == 0 &&
-                   object->id != g_unk00936454 &&
-                   object->id != (i16)g_unk00936440 &&
+                   object->id != id_MRFREEZE &&
+                   object->id != (i16)id_POISONIVY &&
                    (object->flags_130c & 0x80000) != 0 &&
                    object->character_context != 6 &&
                    object->weapon_draw_state == 0) {
@@ -6067,11 +6067,11 @@ extern i32 g_unk009ca7dc;
 // GLOBAL: LEGOBATMAN 0x0093af9c
 extern f32 g_unk0093af9c;
 // GLOBAL: LEGOBATMAN 0x00936550
-extern i16 g_unk00936550;
+extern i16 id_DUMMYCHAR;
 // GLOBAL: LEGOBATMAN 0x00936554
-extern i16 g_unk00936554;
+extern i16 id_DUMMYCHARB;
 // GLOBAL: LEGOBATMAN 0x00936558
-extern i16 g_unk00936558;
+extern i16 id_DUMMYCHARC;
 extern f32 drop_back_in_timer;
 i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 extern "C++" i32 FUN_0064b500(GameObject_s *obj, nuvec_s *pos);
@@ -6122,9 +6122,9 @@ i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
     UnkAIReset((UnkAIResetView *)object);
     return 1;
   }
-  if (TELEPORT_AT(i16, object, 0x15b0) == g_unk00936550 ||
-      TELEPORT_AT(i16, object, 0x15b0) == g_unk00936554 ||
-      TELEPORT_AT(i16, object, 0x15b0) == g_unk00936558) {
+  if (TELEPORT_AT(i16, object, 0x15b0) == id_DUMMYCHAR ||
+      TELEPORT_AT(i16, object, 0x15b0) == id_DUMMYCHARB ||
+      TELEPORT_AT(i16, object, 0x15b0) == id_DUMMYCHARC) {
     return 0;
   }
   if (tightrope != 0) {
@@ -9364,7 +9364,7 @@ static f32 Condition_CharacterTypeExists(AISYS_s *sys,
   if ((i32)data < 0)
     return 0.0f;
   for (i = 0; i < HIGHGAMEOBJECT; i++)
-    if (Obj[i].type15b0 == (i32)data)
+    if (Obj[i].character_id == (i32)data)
       return 1.0f;
   return 0.0f;
 }
@@ -9643,7 +9643,7 @@ static f32 Condition_EmptyTakeOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < HIGHGAMEOBJECT; ++i) {
       GameObject_s *object = &Obj[i];
       if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
-          (object->flags1f8 & 0x400) && object->type15b0 == character) {
+          (object->flags1f8 & 0x400) && object->character_id == character) {
         if (object->takeover_target == NULL || object->p1158 == NULL ||
             object->p1158->b9db != 0x3b)
           return 1.0f;
@@ -10121,7 +10121,7 @@ static f32 Condition_ShouldAttackOpponent(AISYS_s *sys,
     GameObjectAIView_s *object = (GameObjectAIView_s *)packet->owner->obj;
     if (object->opponent != NULL && object->opponent->obj != NULL &&
         (object->flags480 & 0x800) != 0 && object->opponent_metric < 1.0f &&
-        object->opponent->obj->type15b0 == id_BAT)
+        object->opponent->obj->character_id == id_BAT)
       return 1.0f;
   }
   return 0.0f;
@@ -10549,7 +10549,7 @@ static i32 Action_SetTakeOverTarget(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 index = 0; index < HIGHGAMEOBJECT; index++) {
       GameObject_s *candidate = &Obj[index];
       if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
-          candidate->type15b0 != type)
+          candidate->character_id != type)
         continue;
       if (candidate->takeover_target != NULL &&
           candidate->takeover_target != object)
@@ -10662,7 +10662,7 @@ static i32 Action_ThrowItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         for (i32 index = 0; index < HIGHGAMEOBJECT; index++) {
           GameObject_s *candidate = &Obj[index];
           if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
-              candidate->type15b0 != type)
+              candidate->character_id != type)
             continue;
           nuvec_s difference;
           NuVecSub(&difference, &candidate->v80,
@@ -10690,7 +10690,7 @@ static i32 Action_ThrowItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         else
           object->s9d0 = 0x10d;
         object->f98c =
-            AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+            AnimDuration(object->character_id, object->s9d0, 0.0f, 0.0f, 1);
         if (object->f98c <= 0.0f)
           object->f98c = 0.5f;
       }
@@ -11045,7 +11045,7 @@ static i32 Action_SetSide(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
         }
 
         for (type_index = 0; type_index < type_count; ++type_index) {
-          if (candidate->type15b0 == type_ids[type_index]) {
+          if (candidate->character_id == type_ids[type_index]) {
             type_matches = 1;
           }
         }
@@ -11154,7 +11154,7 @@ static i32 Action_SetStateArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (type_count != 0) {
         i32 match = 0;
         for (i32 j = 0; j < type_count; j++) {
-          if (obj->type15b0 == types[j])
+          if (obj->character_id == types[j])
             match = 1;
         }
         if (match && (range_sq == 0.0f || dist < range_sq)) {
@@ -12268,7 +12268,7 @@ static i32 Action_SetOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       // The original increments the argument index instead of j: it only
       // ever compares Obj[0] (and spins if that does not match).
       for (i32 j = 0; j < HIGHGAMEOBJECT; i++) {
-        if (Obj[j].type15b0 == type) {
+        if (Obj[j].character_id == type) {
           opponent = &Obj[j];
           break;
         }
@@ -13227,7 +13227,7 @@ static i32 Action_SetInvulnerable(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000))
         continue;
       for (i32 j = 0; j < type_count; j++) {
-        if (candidate->type15b0 == types[j]) {
+        if (candidate->character_id == types[j]) {
           candidate->invulnerable_except = except;
           if (enabled) {
             candidate->invulnerable = 1;
@@ -13322,7 +13322,7 @@ static i32 Batman_Action_DontPush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if ((o->flags1fc & 1) != 0 && (o->flags1fc & 0x1000) != 0 &&
           (o->flags1f8 & 0x400) != 0) {
         for (i32 k = 0; k < count; k++) {
-          if (o->type15b0 == types[k])
+          if (o->character_id == types[k])
             o->dont_push = on;
         }
       }
@@ -15731,9 +15731,10 @@ static i32 Action_ContextSetAnimation(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if (infinite != 0)
         obj->f98c = 1000000000.0f;
       else if (ncycles != 0)
-        obj->f98c = AnimDuration(obj->type15b0, anim, 0.0f, 0.0f, 1) * ncycles;
+        obj->f98c =
+            AnimDuration(obj->character_id, anim, 0.0f, 0.0f, 1) * ncycles;
       else
-        obj->f98c = AnimDuration(obj->type15b0, anim, 0.0f, 0.0f, 1);
+        obj->f98c = AnimDuration(obj->character_id, anim, 0.0f, 0.0f, 1);
     }
   }
   if (process->action_data_1 != 0 && obj->b9db == 0x73 &&
@@ -20001,7 +20002,7 @@ static i32 Action_ThrowDetonator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     obj->s9d0 = 0x65;
   obj->flags9e4 &= ~0x40;
   if (((void **)obj->p50->p0c)[obj->s9d0] != NULL)
-    obj->f98c = AnimDuration(obj->type15b0, obj->s9d0, 0.0f, 0.0f, 1);
+    obj->f98c = AnimDuration(obj->character_id, obj->s9d0, 0.0f, 0.0f, 1);
   else
     obj->f98c = 1.0f;
   return 1;
@@ -21577,7 +21578,7 @@ i32 Unk00471d90(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
     if (!(dist < r2))
       return 1;
     process->action_timer =
-        AnimDuration(obj->type15b0, g_unk00961b0c, 0.0f, 0.0f, 1);
+        AnimDuration(obj->character_id, g_unk00961b0c, 0.0f, 0.0f, 1);
     if (have_pos)
       Unk_00664c20((char *)obj, (i32)blowup, (i32 *)&pos);
     else
@@ -21649,7 +21650,7 @@ static i32 Action_IgnorePhobia(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       GameObject_s *o = Obj;
       for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
         if ((o->flags1fc & 1) != 0 && (o->flags1fc & 0x1000) != 0 &&
-            o->type15b0 == type)
+            o->character_id == type)
           o->ignore_phobia = on;
       }
     } else if (obj != 0) {
@@ -23844,9 +23845,10 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       }
       model = models[NuRand(NULL) % model_count];
       if (WORLD->current_level->flags & 0x1000000) {
-        if (model == Player[0]->type15b0 || model == Player[1]->type15b0 ||
-            model == g_unk00960684[0] || model == g_unk00960684[1] ||
-            model == g_unk0096068c[0] || model == g_unk0096068c[1]) {
+        if (model == Player[0]->character_id ||
+            model == Player[1]->character_id || model == g_unk00960684[0] ||
+            model == g_unk00960684[1] || model == g_unk0096068c[0] ||
+            model == g_unk0096068c[1]) {
           break;
         }
       }
@@ -24030,8 +24032,8 @@ static i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                 if (g_unk009618f4 != -1 &&
                     ((void **)object->p50->p0c)[g_unk009618f4] != NULL) {
                   object->s9d0 = g_unk009618f4;
-                  object->f988 = AnimDuration(object->type15b0, object->s9d0,
-                                              0.0f, 0.0f, 1);
+                  object->f988 = AnimDuration(object->character_id,
+                                              object->s9d0, 0.0f, 0.0f, 1);
                 } else {
                   object->s9d0 = g_unk009618fc;
                 }

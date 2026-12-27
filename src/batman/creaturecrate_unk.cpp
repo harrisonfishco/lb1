@@ -712,9 +712,9 @@ extern i32 g_unk00aca418;
 // GLOBAL: LEGOBATMAN 0x009ca95c
 extern i32 g_unk009ca95c;
 // GLOBAL: LEGOBATMAN 0x00936408
-extern i16 g_unk00936408;
+extern i16 id_PENGUIN_BOMB;
 // GLOBAL: LEGOBATMAN 0x009363fc
-extern i16 g_unk009363fc;
+extern i16 id_POISONBATTRAP;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00936f10
@@ -793,7 +793,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       ++g_unk00aca418;
       ++g_unk009ca95c;
     }
-    if (object->id == g_unk00936408) {
+    if (object->id == id_PENGUIN_BOMB) {
       DETONATOR_s *det = Detonator_FindCharacterDetonator(obj);
       if (det) {
         Detonator_Explode((DETWORLD_s *)WorldInfo_CurrentlyActive(), det, 1);
@@ -838,7 +838,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
           part_debris = 1;
           PlaySfx("exp_thermalDet", &object->v80);
         }
-      } else if (object->id == g_unk009363fc) {
+      } else if (object->id == id_POISONBATTRAP) {
         GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
         NewRumbleAllPlayers(0.35f, 0.0f, 2, 0);
         GameAudio_PlaySfx(0x83, &object->v80, 0, 0);

@@ -18,7 +18,7 @@ f32 DrawGameObjectsFarClip = 20.0f;
 // GLOBAL: LEGOBATMAN 0x00936398
 f32 DrawGameObjectsVehicleFarClip = 50.0f;
 // GLOBAL: LEGOBATMAN 0x009364f8
-u16 g_unk009364f8 = 65535;
+u16 id_STOMPYROBOT = 65535;
 // GLOBAL: LEGOBATMAN 0x00936b74
 i32 g_unk00936b74 = 3;
 // GLOBAL: LEGOBATMAN 0x00936b78
@@ -173,7 +173,7 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
           (AISCRIPTPROCESS_s *)((char *)object + 0x290), "Base");
     } else {
       ResetAICreature((GameObject_s *)object, WORLD->ai_sys);
-      if (WORLD->level == g_unk009ca890 && object->f15b0 == g_unk009364f8) {
+      if (WORLD->level == g_unk009ca890 && object->f15b0 == id_STOMPYROBOT) {
         object->context = -1;
         ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), 1);
       }
@@ -879,7 +879,7 @@ struct Unk42e280Obj {
   char pad4[0x112c - 0x9dc];
   GAMEPAD_s *f112c;
   char pad5[0x1278 - 0x1130];
-  f32 f1278;
+  f32 powerup_time;
   char pad6[0x1304 - 0x127c];
   i16 f1304;
   i16 f1306;
@@ -933,7 +933,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
     } else {
       PlayerProgress[player].hitpoints = o->f15c6;
     }
-    o->f1278 = 0.0f;
+    o->powerup_time = 0.0f;
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
       GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
     } else {

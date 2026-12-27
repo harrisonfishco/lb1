@@ -188,7 +188,7 @@ extern i32 g_unk00960de0;
 // GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x00936444
-extern u16 g_unk00936444;
+extern u16 id_BATBIKE;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
@@ -233,7 +233,7 @@ void FUN_00631120(Unk631120Obj *obj) {
           obj->f6c = g_unk00965074;
         }
         if (obj->a != 0 && obj->a->b != 0) {
-          if (obj->f15b0 == (i16)g_unk00936444)
+          if (obj->f15b0 == (i16)id_BATBIKE)
             obj->a->b->c->fe4 = 0;
           obj->a->b->f6c = g_unk0096507c;
         }

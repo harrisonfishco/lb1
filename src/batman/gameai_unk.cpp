@@ -462,9 +462,9 @@ extern "C++" i32 Arcade_GetMode(u32 *flags);
 // GLOBAL: LEGOBATMAN 0x009cac1c
 extern i32 g_unk009cac1c;
 // GLOBAL: LEGOBATMAN 0x009364b0
-extern i16 id_DRAGBOMBLAND;
+extern i16 id_DRAGBOMBBONUS;
 // GLOBAL: LEGOBATMAN 0x009364b4
-extern i16 id_DRAGBOMBSPACE;
+extern i16 id_DRAGBOMBBONUS2;
 // GLOBAL: LEGOBATMAN 0x009693f0
 extern i32 complexsockposition_forcesock;
 // GLOBAL: LEGOBATMAN 0x009c5a58
@@ -535,8 +535,8 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
   }
   if (g_unk009cac1c != 0 &&
       (model != id_DRAGBOMBGROUND || model != id_DRAGBOMBAIR ||
-       model != id_DRAGBOMBWATER || model != id_DRAGBOMBLAND ||
-       model != id_DRAGBOMBSPACE)) {
+       model != id_DRAGBOMBWATER || model != id_DRAGBOMBBONUS ||
+       model != id_DRAGBOMBBONUS2)) {
     return NULL;
   }
   if (Arcade_GetMode(NULL) == 0 || (u32)model > 0x147 ||

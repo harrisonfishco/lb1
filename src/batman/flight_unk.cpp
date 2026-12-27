@@ -24,7 +24,7 @@ typedef struct FLIGHTOBJ_s {
   u8 pad200[0x24d - 0x200];
   i8 b24d; // 0x24d
   u8 pad24e[0x15b0 - 0x24e];
-  i16 type15b0; // 0x15b0
+  i16 character_id; // 0x15b0
   u8 pad15b2[0x15c7 - 0x15b2];
   i8 current_hp; // 0x15c7
   u8 pad15c8[0x1600 - 0x15c8];
@@ -327,11 +327,11 @@ i32 TurnOnCraneDirtyHack() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00936538
-extern i16 g_unk00936538;
+extern i16 id_FAIRCRANE;
 
 // FUNCTION: LEGOBATMAN 0x005117d0
 i32 CraneDirtyHackCheck(FLIGHTOBJ *obj, FLIGHTOBJ *other) {
-  if (obj != NULL && other != NULL && other->type15b0 == g_unk00936538)
+  if (obj != NULL && other != NULL && other->character_id == id_FAIRCRANE)
     return 1;
   return obj->b24d;
 }

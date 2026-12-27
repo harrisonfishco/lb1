@@ -2394,7 +2394,7 @@ extern i32 g_unk00960574;
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;
 // GLOBAL: LEGOBATMAN 0x0093648c
-extern u16 g_unk0093648c;
+extern u16 id_PENGUIN_UBOAT;
 // GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x009623b4
@@ -2474,7 +2474,7 @@ void FUN_00675b60(GameObject_s *obj_, i32 a2, i32 a3, i32 a4) {
     }
   }
   if ((*(u8 *)(obj + 0x1fc) & 0x80) &&
-      *(u16 *)(obj + 0x15b0) == g_unk0093648c && g_unk00aca588 != 0) {
+      *(u16 *)(obj + 0x15b0) == id_PENGUIN_UBOAT && g_unk00aca588 != 0) {
     if (*(u8 **)(obj + 0x114c) != 0 && (*(u8 **)(obj + 0x114c))[0] != 0 &&
         *(f32 *)(*(u8 **)(obj + 0x114c) + 8) >= 0.4f) {
       for (i32 k = 0; k < (*(u8 **)(obj + 0x114c))[0]; k++) {

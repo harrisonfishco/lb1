@@ -231,7 +231,7 @@ void FUN_0065bb40(void *vp) {
             obj->b9d8 = 0;
             obj->techno = (TECHNO_s *)p;
             obj->s9d0 = g_unk00961a60;
-            f32 t = AnimDuration(obj->type15b0, obj->s9d0, 0.0f, 0.0f, 1);
+            f32 t = AnimDuration(obj->character_id, obj->s9d0, 0.0f, 0.0f, 1);
             obj->f98c = t;
             if (t <= 0.0f) {
               obj->f98c = 0.5f;

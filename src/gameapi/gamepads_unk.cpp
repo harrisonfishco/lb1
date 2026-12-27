@@ -148,7 +148,7 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
 // GLOBAL: LEGOBATMAN 0x009364b8
-extern u16 g_unk009364b8;
+extern u16 id_CROCODILE;
 extern i32 g_unk009604ac;
 struct CHARACTERMODEL_s;
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
@@ -1022,7 +1022,7 @@ void FUN_005a0200(char *obj) {
   } else {
     mask = 0;
   }
-  if (*(i32 *)(obj + 0x1158) != 0 && *(u16 *)(obj + 0x15b0) == g_unk009364b8)
+  if (*(i32 *)(obj + 0x1158) != 0 && *(u16 *)(obj + 0x15b0) == id_CROCODILE)
     mask = 0;
   if ((f64)qrand() * 1.5259021893143654e-05 > 0.5)
     mask = 0;

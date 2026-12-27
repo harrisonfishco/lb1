@@ -39,7 +39,7 @@ typedef struct CHARFIXUP_s {
 } CHARFIXUP;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009364f8
-extern u16 g_unk009364f8;
+extern u16 id_STOMPYROBOT;
 
 // GLOBAL: LEGOBATMAN 0x0093639c
 f32 g_unk0093639c = 2.5f;
@@ -48,127 +48,127 @@ EXTRAMODEL g_unk009363a0 = {0, -1, 0};
 // GLOBAL: LEGOBATMAN 0x009363ac
 EXTRAMODEL *g_unk009363ac = &g_unk009363a0;
 // GLOBAL: LEGOBATMAN 0x009363b0
-i16 g_9363b0[2] = {-1, -1};
+i16 id_DEFAULTCHARACTER[2] = {-1, -1};
 // GLOBAL: LEGOBATMAN 0x009363b4
-i16 g_unk009363b4 = -1;
+i16 id_WEIRDO1 = -1;
 // GLOBAL: LEGOBATMAN 0x009363b8
-i16 g_unk009363b8 = -1;
+i16 id_WEIRDO2 = -1;
 // GLOBAL: LEGOBATMAN 0x009363bc
-i16 g_unk009363bc = -1;
+i16 id_BATMAN = -1;
 // GLOBAL: LEGOBATMAN 0x009363c0
-i16 g_unk009363c0 = -1;
+i16 id_ROBIN = -1;
 // GLOBAL: LEGOBATMAN 0x009363c4
-u16 g_unk009363c4 = 65535;
+u16 id_BATCAR = 65535;
 // GLOBAL: LEGOBATMAN 0x009363c8
-i16 g_unk009363c8 = -1;
+i16 id_ALFRED = -1;
 // GLOBAL: LEGOBATMAN 0x009363cc
-u16 g_unk009363cc = 65535;
+u16 id_HENCHMAN = 65535;
 // GLOBAL: LEGOBATMAN 0x009363d0
-i16 g_unk009363d0 = -1;
+i16 id_BUGGY = -1;
 // GLOBAL: LEGOBATMAN 0x009363d4
-i16 g_unk009363d4 = -1;
+i16 id_GLIDEPACK = -1;
 // GLOBAL: LEGOBATMAN 0x009363d8
-i16 g_unk009363d8 = -1;
+i16 id_RADIOCAR = -1;
 // GLOBAL: LEGOBATMAN 0x009363dc
-i16 g_unk009363dc = -1;
+i16 id_POLICECAR = -1;
 // GLOBAL: LEGOBATMAN 0x009363e0
-i16 g_unk009363e0 = -1;
+i16 id_TWOFACE = -1;
 // GLOBAL: LEGOBATMAN 0x009363e4
-u16 dat_009363e4 = 65535;
+u16 id_HARLEYQUINN = 65535;
 // GLOBAL: LEGOBATMAN 0x009363e8
-u16 g_unk009363e8 = 65535;
+u16 id_CATWOMAN = 65535;
 // GLOBAL: LEGOBATMAN 0x009363ec
-i16 g_unk009363ec = -1;
+i16 id_CATWOMAN2 = -1;
 // GLOBAL: LEGOBATMAN 0x009363f0
-i16 g_unk009363f0 = -1;
+i16 id_SCARECROW = -1;
 // GLOBAL: LEGOBATMAN 0x009363f4
-i16 g_unk009363f4 = -1;
+i16 id_RIDDLER = -1;
 // GLOBAL: LEGOBATMAN 0x009363f8
-u16 g_unk009363f8 = 65535;
+u16 id_MADHATTER = 65535;
 // GLOBAL: LEGOBATMAN 0x009363fc
-i16 g_unk009363fc = -1;
+i16 id_POISONBATTRAP = -1;
 // GLOBAL: LEGOBATMAN 0x00936400
-i16 g_unk00936400 = -1;
+i16 id_CIVVY = -1;
 // GLOBAL: LEGOBATMAN 0x00936404
-i16 g_unk00936404 = -1;
+i16 id_WHIP = -1;
 // GLOBAL: LEGOBATMAN 0x00936408
-i16 g_unk00936408 = -1;
+i16 id_PENGUIN_BOMB = -1;
 // GLOBAL: LEGOBATMAN 0x0093640c
-i16 g_unk0093640c = -1;
+i16 id_PENGUIN_GOON = -1;
 // GLOBAL: LEGOBATMAN 0x00936410
-i16 g_unk00936410 = -1;
+i16 id_PENGUIN_GOON_GUN = -1;
 // GLOBAL: LEGOBATMAN 0x00936414
-i16 g_unk00936414 = -1;
+i16 id_JOKER_GOON = -1;
 // GLOBAL: LEGOBATMAN 0x00936418
-i16 g_unk00936418 = -1;
+i16 id_JOKER_GOON_GUN = -1;
 // GLOBAL: LEGOBATMAN 0x0093641c
-i16 g_unk0093641c = -1;
+i16 id_RIDDLER_GOON = -1;
 // GLOBAL: LEGOBATMAN 0x00936420
-i16 g_unk00936420 = -1;
+i16 id_RIDDLER_GOON_GUN = -1;
 // GLOBAL: LEGOBATMAN 0x00936424
-i16 g_unk00936424 = -1;
+i16 id_JACKINABOX = -1;
 // GLOBAL: LEGOBATMAN 0x00936428
-i16 g_unk00936428 = -1;
+i16 id_MOWER = -1;
 // GLOBAL: LEGOBATMAN 0x0093642c
-u16 g_unk0093642c = 65535;
+u16 id_DODGEM = 65535;
 // GLOBAL: LEGOBATMAN 0x00936430
-i16 g_unk00936430 = -1;
+i16 id_GYROCOPTER = -1;
 // GLOBAL: LEGOBATMAN 0x00936434
-i16 g_unk00936434 = -1;
+i16 id_CLAYFACE = -1;
 // GLOBAL: LEGOBATMAN 0x00936438
-i16 g_unk00936438 = -1;
+i16 id_PENGUIN = -1;
 // GLOBAL: LEGOBATMAN 0x0093643c
-i16 g_unk0093643c = -1;
+i16 id_UMBRELLA = -1;
 // GLOBAL: LEGOBATMAN 0x00936440
-u16 g_unk00936440 = 65535;
+u16 id_POISONIVY = 65535;
 // GLOBAL: LEGOBATMAN 0x00936444
-u16 g_unk00936444 = 65535;
+u16 id_BATBIKE = 65535;
 // GLOBAL: LEGOBATMAN 0x00936448
-u16 g_unk00936448 = 65535;
+u16 id_BATMOBILE = 65535;
 // GLOBAL: LEGOBATMAN 0x0093644c
-i16 g_unk0093644c = -1;
+i16 id_RGOON_VAN = -1;
 // GLOBAL: LEGOBATMAN 0x00936450
-i16 g_unk00936450 = -1;
+i16 id_RGOON_CAR = -1;
 // GLOBAL: LEGOBATMAN 0x00936454
-i16 g_unk00936454 = -1;
+i16 id_MRFREEZE = -1;
 // GLOBAL: LEGOBATMAN 0x00936458
-i16 g_unk00936458 = -1;
+i16 id_POLICECHOPPER = -1;
 // GLOBAL: LEGOBATMAN 0x0093645c
-i16 g_unk0093645c = -1;
+i16 id_FACTORYCANNON = -1;
 // GLOBAL: LEGOBATMAN 0x00936460
-u16 g_unk00936460 = 65535;
+u16 id_POLICEMAN1 = 65535;
 // GLOBAL: LEGOBATMAN 0x00936464
-i16 g_unk00936464 = -1;
+i16 id_POLICEMAN2 = -1;
 // GLOBAL: LEGOBATMAN 0x00936468
 i16 id_BAT = -1;
 // GLOBAL: LEGOBATMAN 0x0093646c
-i16 g_unk0093646c = -1;
+i16 id_RAT = -1;
 // GLOBAL: LEGOBATMAN 0x00936470
-u16 g_unk00936470 = 65535;
+u16 id_BATBOAT = 65535;
 // GLOBAL: LEGOBATMAN 0x00936474
-u16 g_unk00936474 = 65535;
+u16 id_ROBINJETSKI = 65535;
 // GLOBAL: LEGOBATMAN 0x00936478
-u16 g_unk00936478 = 65535;
+u16 id_POLICEJETSKI = 65535;
 // GLOBAL: LEGOBATMAN 0x0093647c
-i16 g_unk0093647c = -1;
+i16 id_HEROSUPERKIT = -1;
 // GLOBAL: LEGOBATMAN 0x00936480
-i16 g_unk00936480 = -1;
+i16 id_VILLAINSUPERKIT = -1;
 // GLOBAL: LEGOBATMAN 0x00936484
-u16 g_unk00936484 = 65535;
+u16 id_ROBINSUB = 65535;
 // GLOBAL: LEGOBATMAN 0x00936488
-u16 g_unk00936488 = 65535;
+u16 id_PENGUIN_SUB = 65535;
 // GLOBAL: LEGOBATMAN 0x0093648c
-u16 g_unk0093648c = 65535;
+u16 id_PENGUIN_UBOAT = 65535;
 // GLOBAL: LEGOBATMAN 0x00936490
-u16 g_unk00936490 = 65535;
+u16 id_WATER_CANNON = 65535;
 // GLOBAL: LEGOBATMAN 0x00936494
-i16 g_unk00936494 = -1;
+i16 id_PENG_MINES = -1;
 // GLOBAL: LEGOBATMAN 0x00936498
-i16 g_unk00936498 = -1;
+i16 id_JOKER = -1;
 // GLOBAL: LEGOBATMAN 0x0093649c
-i16 g_unk0093649c = -1;
+i16 id_JOKERFORKLIFT = -1;
 // GLOBAL: LEGOBATMAN 0x009364a0
-i16 g_unk009364a0 = -1;
+i16 id_TWO_FACE_TRUCK = -1;
 // GLOBAL: LEGOBATMAN 0x009364a4
 i16 id_DRAGBOMBGROUND = -1;
 // GLOBAL: LEGOBATMAN 0x009364a8
@@ -176,217 +176,217 @@ i16 id_DRAGBOMBAIR = -1;
 // GLOBAL: LEGOBATMAN 0x009364ac
 i16 id_DRAGBOMBWATER = -1;
 // GLOBAL: LEGOBATMAN 0x009364b0
-i16 id_DRAGBOMBLAND = -1;
+i16 id_DRAGBOMBBONUS = -1;
 // GLOBAL: LEGOBATMAN 0x009364b4
-i16 id_DRAGBOMBSPACE = -1;
+i16 id_DRAGBOMBBONUS2 = -1;
 // GLOBAL: LEGOBATMAN 0x009364b8
-u16 g_unk009364b8 = 65535;
+u16 id_CROCODILE = 65535;
 // GLOBAL: LEGOBATMAN 0x009364bc
-i16 g_unk009364bc = -1;
+i16 id_GRABBERCONTROL = -1;
 // GLOBAL: LEGOBATMAN 0x009364c0
-u16 g_unk009364c0 = 65535;
+u16 id_BATWING = 65535;
 // Keeps FUN_00415c20 alive and static until its address-taking user is in this
 // file.
 
 // GLOBAL: LEGOBATMAN 0x009364c4
-u16 g_unk009364c4 = 65535;
+u16 id_SCARECROWPLANE = 65535;
 // GLOBAL: LEGOBATMAN 0x009364c8
-u16 g_unk009364c8 = 65535;
+u16 id_BATTANK = 65535;
 // GLOBAL: LEGOBATMAN 0x009364cc
-u16 g_unk009364cc = 65535;
+u16 id_JOKERCOPTER = 65535;
 // GLOBAL: LEGOBATMAN 0x009364d0
-i16 g_unk009364d0 = -1;
+i16 id_JGOONHELI = -1;
 // GLOBAL: LEGOBATMAN 0x009364d4
-u16 g_unk009364d4 = 65535;
+u16 id_MANBAT = 65535;
 // GLOBAL: LEGOBATMAN 0x009364d8
-u16 g_unk009364d8 = 65535;
+u16 id_KILLERMOTH = 65535;
 // GLOBAL: LEGOBATMAN 0x009364dc
-u16 g_unk009364dc = 65535;
+u16 id_TREX = 65535;
 // GLOBAL: LEGOBATMAN 0x009364e0
-u16 g_unk009364e0 = 65535;
+u16 id_RAPTOR = 65535;
 // GLOBAL: LEGOBATMAN 0x009364e4
-u16 g_unk009364e4 = 65535;
+u16 id_NIGHTWING = 65535;
 // GLOBAL: LEGOBATMAN 0x009364e8
-i16 g_unk009364e8 = -1;
+i16 id_BATGIRL = -1;
 // GLOBAL: LEGOBATMAN 0x009364ec
-u16 g_unk009364ec = 65535;
+u16 id_JOKERTRUCK = 65535;
 // GLOBAL: LEGOBATMAN 0x009364f0
-u16 g_unk009364f0 = 65535;
+u16 id_HARLEY4X4 = 65535;
 // GLOBAL: LEGOBATMAN 0x009364f4
-i16 g_unk009364f4 = -1;
+i16 id_BOMBCAR = -1;
 // GLOBAL: LEGOBATMAN 0x009364fc
-u16 g_unk009364fc = 65535;
+u16 id_POLICECHOPPERBOSS = 65535;
 // GLOBAL: LEGOBATMAN 0x00936500
-i16 g_936500 = -1;
+i16 id_WRECKINGBALLARM = -1;
 // GLOBAL: LEGOBATMAN 0x00936504
-u16 g_unk00936504 = 65535;
+u16 id_BATCOPTER = 65535;
 // GLOBAL: LEGOBATMAN 0x00936508
-u16 g_unk00936508 = 65535;
+u16 id_DUSTBINLORRY = 65535;
 // GLOBAL: LEGOBATMAN 0x0093650c
-u16 g_unk0093650c = 65535;
+u16 id_KILLERCROCJETSKI = 65535;
 // GLOBAL: LEGOBATMAN 0x00936510
-i16 g_unk00936510 = -1;
+i16 id_POLICETRUCK = -1;
 // GLOBAL: LEGOBATMAN 0x00936514
-u16 g_unk00936514 = 65535;
+u16 id_CLOWNWALKER = 65535;
 // GLOBAL: LEGOBATMAN 0x00936518
-u16 MoveAimCharacterId = 65535;
+u16 id_CLOWNWALKERP2 = 65535;
 // GLOBAL: LEGOBATMAN 0x0093651c
-i16 g_unk0093651c = -1;
+i16 id_FBI_AGENT = -1;
 // GLOBAL: LEGOBATMAN 0x00936520
-i16 g_unk00936520 = -1;
+i16 id_SWAT_TEAM = -1;
 // GLOBAL: LEGOBATMAN 0x00936524
-i16 g_unk00936524 = -1;
+i16 id_RIOT_POLICE = -1;
 // GLOBAL: LEGOBATMAN 0x00936528
-i16 g_unk00936528 = -1;
+i16 id_POLICE_MARKSMAN = -1;
 // GLOBAL: LEGOBATMAN 0x0093652c
-i16 g_unk0093652c = -1;
+i16 id_BANE = -1;
 // GLOBAL: LEGOBATMAN 0x00936530
-u16 g_unk00936530 = 65535;
+u16 id_COMMIGORDON = 65535;
 // GLOBAL: LEGOBATMAN 0x00936534
-u16 g_unk00936534 = 65535;
+u16 id_BOSSBOT = 65535;
 // GLOBAL: LEGOBATMAN 0x00936538
-i16 g_unk00936538 = -1; // character id the hack applies to
+i16 id_FAIRCRANE = -1;
 // GLOBAL: LEGOBATMAN 0x0093653c
-i16 g_unk0093653c = -1;
+i16 id_BULLDOZER = -1;
 // GLOBAL: LEGOBATMAN 0x00936540
-u16 g_unk00936540 = 65535;
+u16 id_WALKERSUIT = 65535;
 // GLOBAL: LEGOBATMAN 0x00936544
-u16 g_unk00936544 = 65535;
+u16 id_HOVERGUNKER = 65535;
 // GLOBAL: LEGOBATMAN 0x00936548
-u16 g_unk00936548 = 65535;
+u16 id_RIDDLERJET = 65535;
 // GLOBAL: LEGOBATMAN 0x0093654c
-u16 g_93654c = 65535;
+u16 id_RIDECROC = 65535;
 // GLOBAL: LEGOBATMAN 0x00936550
-i16 g_unk00936550 = -1;
+i16 id_DUMMYCHAR = -1;
 // GLOBAL: LEGOBATMAN 0x00936554
-i16 g_unk00936554 = -1;
+i16 id_DUMMYCHARB = -1;
 // GLOBAL: LEGOBATMAN 0x00936558
-i16 g_unk00936558 = -1;
+i16 id_DUMMYCHARC = -1;
 // GLOBAL: LEGOBATMAN 0x0093655c
-u16 g_unk0093655c = 65535;
+u16 id_POLICEBIKE = 65535;
 // GLOBAL: LEGOBATMAN 0x00936560
-u16 g_unk00936560 = 65535;
+u16 id_ICECREAMVAN = 65535;
 // GLOBAL: LEGOBATMAN 0x00936564
-u16 g_unk00936564 = 65535;
+u16 id_BIGMOWER = 65535;
 // GLOBAL: LEGOBATMAN 0x00936568
-i16 g_unk00936568 = -1;
+i16 id_FREEZE_GOON = -1;
 // GLOBAL: LEGOBATMAN 0x0093656c
-i16 g_unk0093656c = -1;
+i16 id_FREEZE_GOON_GUN = -1;
 // GLOBAL: LEGOBATMAN 0x00936570
 char g_unk00936570[8] = {-1, -1, 0, 0, -1, -1, -1, -1};
 // GLOBAL: LEGOBATMAN 0x00936578
 CHARFIXUP g_unk00936578[112] = {
-    {"weirdo1", &g_unk009363b4},
-    {"weirdo2", &g_unk009363b8},
-    {"batman", &g_unk009363bc},
-    {"batcar", (i16 *)&g_unk009363c4},
-    {"robin", &g_unk009363c0},
-    {"alfred", &g_unk009363c8},
-    {"henchman", (i16 *)&g_unk009363cc},
-    {"buggy", &g_unk009363d0},
-    {"glide_pack", &g_unk009363d4},
-    {"radiocar", &g_unk009363d8},
-    {"policecar", &g_unk009363dc},
-    {"twoface", &g_unk009363e0},
-    {"harleyquinn", (i16 *)&dat_009363e4},
-    {"catwoman", (i16 *)&g_unk009363e8},
-    {"catwoman2", &g_unk009363ec},
-    {"scarecrow", &g_unk009363f0},
-    {"riddler", &g_unk009363f4},
-    {"madhatter", (i16 *)&g_unk009363f8},
-    {"poisonbattrap", &g_unk009363fc},
-    {"civvy", &g_unk00936400},
-    {"whip", &g_unk00936404},
-    {"PenguinBomb", &g_unk00936408},
-    {"p_goon", &g_unk0093640c},
-    {"p_goon_gun", &g_unk00936410},
-    {"j_goon", &g_unk00936414},
-    {"j_goon_gun", &g_unk00936418},
-    {"r_goon", &g_unk0093641c},
-    {"r_goon_gun", &g_unk00936420},
-    {"jackinabox", &g_unk00936424},
-    {"mower", &g_unk00936428},
-    {"dodgem", (i16 *)&g_unk0093642c},
-    {"gyrocopter", &g_unk00936430},
-    {"clayface", &g_unk00936434},
-    {"penguin", &g_unk00936438},
-    {"umbrella", &g_unk0093643c},
-    {"poisonivy", (i16 *)&g_unk00936440},
-    {"batbike", (i16 *)&g_unk00936444},
-    {"batcar", (i16 *)&g_unk00936448},
-    {"riddlerGoonVan", &g_unk0093644c},
-    {"riddlerGoonCar", &g_unk00936450},
-    {"MrFreeze", &g_unk00936454},
-    {"policeChopper", &g_unk00936458},
-    {"factoryCannon", &g_unk0093645c},
-    {"policeman_1", (i16 *)&g_unk00936460},
-    {"policeman_2", &g_unk00936464},
+    {"weirdo1", &id_WEIRDO1},
+    {"weirdo2", &id_WEIRDO2},
+    {"batman", &id_BATMAN},
+    {"batcar", (i16 *)&id_BATCAR},
+    {"robin", &id_ROBIN},
+    {"alfred", &id_ALFRED},
+    {"henchman", (i16 *)&id_HENCHMAN},
+    {"buggy", &id_BUGGY},
+    {"glide_pack", &id_GLIDEPACK},
+    {"radiocar", &id_RADIOCAR},
+    {"policecar", &id_POLICECAR},
+    {"twoface", &id_TWOFACE},
+    {"harleyquinn", (i16 *)&id_HARLEYQUINN},
+    {"catwoman", (i16 *)&id_CATWOMAN},
+    {"catwoman2", &id_CATWOMAN2},
+    {"scarecrow", &id_SCARECROW},
+    {"riddler", &id_RIDDLER},
+    {"madhatter", (i16 *)&id_MADHATTER},
+    {"poisonbattrap", &id_POISONBATTRAP},
+    {"civvy", &id_CIVVY},
+    {"whip", &id_WHIP},
+    {"PenguinBomb", &id_PENGUIN_BOMB},
+    {"p_goon", &id_PENGUIN_GOON},
+    {"p_goon_gun", &id_PENGUIN_GOON_GUN},
+    {"j_goon", &id_JOKER_GOON},
+    {"j_goon_gun", &id_JOKER_GOON_GUN},
+    {"r_goon", &id_RIDDLER_GOON},
+    {"r_goon_gun", &id_RIDDLER_GOON_GUN},
+    {"jackinabox", &id_JACKINABOX},
+    {"mower", &id_MOWER},
+    {"dodgem", (i16 *)&id_DODGEM},
+    {"gyrocopter", &id_GYROCOPTER},
+    {"clayface", &id_CLAYFACE},
+    {"penguin", &id_PENGUIN},
+    {"umbrella", &id_UMBRELLA},
+    {"poisonivy", (i16 *)&id_POISONIVY},
+    {"batbike", (i16 *)&id_BATBIKE},
+    {"batcar", (i16 *)&id_BATMOBILE},
+    {"riddlerGoonVan", &id_RGOON_VAN},
+    {"riddlerGoonCar", &id_RGOON_CAR},
+    {"MrFreeze", &id_MRFREEZE},
+    {"policeChopper", &id_POLICECHOPPER},
+    {"factoryCannon", &id_FACTORYCANNON},
+    {"policeman_1", (i16 *)&id_POLICEMAN1},
+    {"policeman_2", &id_POLICEMAN2},
     {"bat", &id_BAT},
-    {"rat", &g_unk0093646c},
-    {"Bat_Boat", (i16 *)&g_unk00936470},
-    {"RobinJetSki", (i16 *)&g_unk00936474},
-    {"PoliceJetSki", (i16 *)&g_unk00936478},
-    {"mini_waynemansion", &g_unk0093647c},
-    {"mini_arkham", &g_unk00936480},
-    {"robin_sub", (i16 *)&g_unk00936484},
-    {"PenguinSub", (i16 *)&g_unk00936488},
-    {"Penguin_uBoat", (i16 *)&g_unk0093648c},
-    {"water_cannon", (i16 *)&g_unk00936490},
-    {"Penguin_Mine", &g_unk00936494},
-    {"Joker", &g_unk00936498},
-    {"jokerforklift", &g_unk0093649c},
-    {"TwoFaceTruck", &g_unk009364a0},
+    {"rat", &id_RAT},
+    {"Bat_Boat", (i16 *)&id_BATBOAT},
+    {"RobinJetSki", (i16 *)&id_ROBINJETSKI},
+    {"PoliceJetSki", (i16 *)&id_POLICEJETSKI},
+    {"mini_waynemansion", &id_HEROSUPERKIT},
+    {"mini_arkham", &id_VILLAINSUPERKIT},
+    {"robin_sub", (i16 *)&id_ROBINSUB},
+    {"PenguinSub", (i16 *)&id_PENGUIN_SUB},
+    {"Penguin_uBoat", (i16 *)&id_PENGUIN_UBOAT},
+    {"water_cannon", (i16 *)&id_WATER_CANNON},
+    {"Penguin_Mine", &id_PENG_MINES},
+    {"Joker", &id_JOKER},
+    {"jokerforklift", &id_JOKERFORKLIFT},
+    {"TwoFaceTruck", &id_TWO_FACE_TRUCK},
     {"dragbombGround", &id_DRAGBOMBGROUND},
     {"dragbombAir", &id_DRAGBOMBAIR},
     {"dragbombWater", &id_DRAGBOMBWATER},
-    {"dragBombBonus", &id_DRAGBOMBLAND},
-    {"dragBombBonus2", &id_DRAGBOMBSPACE},
-    {"crocodile", (i16 *)&g_unk009364b8},
-    {"GrabberControl", &g_unk009364bc},
-    {"batWing", (i16 *)&g_unk009364c0},
-    {"scarecrowPlane", (i16 *)&g_unk009364c4},
-    {"battank", (i16 *)&g_unk009364c8},
-    {"JokerHelicopter", (i16 *)&g_unk009364cc},
-    {"JGoonHeli", &g_unk009364d0},
-    {"ManBat", (i16 *)&g_unk009364d4},
-    {"KillerMoth", (i16 *)&g_unk009364d8},
-    {"t-rex", (i16 *)&g_unk009364dc},
-    {"raptor", (i16 *)&g_unk009364e0},
-    {"Nightwing", (i16 *)&g_unk009364e4},
-    {"Batgirl", &g_unk009364e8},
-    {"jokerVanFP", (i16 *)&g_unk009364ec},
-    {"harlequin4x4", (i16 *)&g_unk009364f0},
-    {"bombCar", &g_unk009364f4},
-    {"stompyRobot", (i16 *)&g_unk009364f8},
-    {"policeBossChopper", (i16 *)&g_unk009364fc},
-    {"wrecking_ball_arm", &g_936500},
-    {"policeTruckCab", &g_unk00936510},
-    {"batCopter", (i16 *)&g_unk00936504},
-    {"dustbinlorry", (i16 *)&g_unk00936508},
-    {"killerkrocjetski", (i16 *)&g_unk0093650c},
-    {"bossbot", (i16 *)&g_unk00936534},
-    {"FBI_Agent", &g_unk0093651c},
-    {"SwatTeam", &g_unk00936520},
-    {"RiotPolice", &g_unk00936524},
-    {"PoliceMarksman", &g_unk00936528},
-    {"Bane", &g_unk0093652c},
-    {"CommissionerGordon", (i16 *)&g_unk00936530},
-    {"clownWalker", (i16 *)&g_unk00936514},
-    {"clownWalkerP2", (i16 *)&MoveAimCharacterId},
-    {"FairCrane", &g_unk00936538},
-    {"bulldozer", &g_unk0093653c},
-    {"walkersuit", (i16 *)&g_unk00936540},
-    {"hovergunker", (i16 *)&g_unk00936544},
-    {"riddlerJet", (i16 *)&g_unk00936548},
-    {"ride_croc", (i16 *)&g_93654c},
-    {"dummyChar", &g_unk00936550},
-    {"dummyCharB", &g_unk00936554},
-    {"dummyCharC", &g_unk00936558},
-    {"policebike", (i16 *)&g_unk0093655c},
-    {"icecreamvan", (i16 *)&g_unk00936560},
-    {"bigmower", (i16 *)&g_unk00936564},
-    {"f_goon", &g_unk00936568},
-    {"f_goon_gun", &g_unk0093656c},
+    {"dragBombBonus", &id_DRAGBOMBBONUS},
+    {"dragBombBonus2", &id_DRAGBOMBBONUS2},
+    {"crocodile", (i16 *)&id_CROCODILE},
+    {"GrabberControl", &id_GRABBERCONTROL},
+    {"batWing", (i16 *)&id_BATWING},
+    {"scarecrowPlane", (i16 *)&id_SCARECROWPLANE},
+    {"battank", (i16 *)&id_BATTANK},
+    {"JokerHelicopter", (i16 *)&id_JOKERCOPTER},
+    {"JGoonHeli", &id_JGOONHELI},
+    {"ManBat", (i16 *)&id_MANBAT},
+    {"KillerMoth", (i16 *)&id_KILLERMOTH},
+    {"t-rex", (i16 *)&id_TREX},
+    {"raptor", (i16 *)&id_RAPTOR},
+    {"Nightwing", (i16 *)&id_NIGHTWING},
+    {"Batgirl", &id_BATGIRL},
+    {"jokerVanFP", (i16 *)&id_JOKERTRUCK},
+    {"harlequin4x4", (i16 *)&id_HARLEY4X4},
+    {"bombCar", &id_BOMBCAR},
+    {"stompyRobot", (i16 *)&id_STOMPYROBOT},
+    {"policeBossChopper", (i16 *)&id_POLICECHOPPERBOSS},
+    {"wrecking_ball_arm", &id_WRECKINGBALLARM},
+    {"policeTruckCab", &id_POLICETRUCK},
+    {"batCopter", (i16 *)&id_BATCOPTER},
+    {"dustbinlorry", (i16 *)&id_DUSTBINLORRY},
+    {"killerkrocjetski", (i16 *)&id_KILLERCROCJETSKI},
+    {"bossbot", (i16 *)&id_BOSSBOT},
+    {"FBI_Agent", &id_FBI_AGENT},
+    {"SwatTeam", &id_SWAT_TEAM},
+    {"RiotPolice", &id_RIOT_POLICE},
+    {"PoliceMarksman", &id_POLICE_MARKSMAN},
+    {"Bane", &id_BANE},
+    {"CommissionerGordon", (i16 *)&id_COMMIGORDON},
+    {"clownWalker", (i16 *)&id_CLOWNWALKER},
+    {"clownWalkerP2", (i16 *)&id_CLOWNWALKERP2},
+    {"FairCrane", &id_FAIRCRANE},
+    {"bulldozer", &id_BULLDOZER},
+    {"walkersuit", (i16 *)&id_WALKERSUIT},
+    {"hovergunker", (i16 *)&id_HOVERGUNKER},
+    {"riddlerJet", (i16 *)&id_RIDDLERJET},
+    {"ride_croc", (i16 *)&id_RIDECROC},
+    {"dummyChar", &id_DUMMYCHAR},
+    {"dummyCharB", &id_DUMMYCHARB},
+    {"dummyCharC", &id_DUMMYCHARC},
+    {"policebike", (i16 *)&id_POLICEBIKE},
+    {"icecreamvan", (i16 *)&id_ICECREAMVAN},
+    {"bigmower", (i16 *)&id_BIGMOWER},
+    {"f_goon", &id_FREEZE_GOON},
+    {"f_goon_gun", &id_FREEZE_GOON_GUN},
     {0, 0},
 };
 // GLOBAL: LEGOBATMAN 0x009368f8
@@ -690,10 +690,10 @@ void ExtraCharacterFixUpAfterConfig(void) {
     CDataList[id_DRAGBOMBAIR].move_fn = (void *)Move_DRAGBOMB;
   if (id_DRAGBOMBWATER != -1)
     CDataList[id_DRAGBOMBWATER].move_fn = (void *)Move_DRAGBOMB;
-  if (id_DRAGBOMBLAND != -1)
-    CDataList[id_DRAGBOMBLAND].move_fn = (void *)Move_DRAGBOMB;
-  if (id_DRAGBOMBSPACE != -1)
-    CDataList[id_DRAGBOMBSPACE].move_fn = (void *)Move_DRAGBOMB;
+  if (id_DRAGBOMBBONUS != -1)
+    CDataList[id_DRAGBOMBBONUS].move_fn = (void *)Move_DRAGBOMB;
+  if (id_DRAGBOMBBONUS2 != -1)
+    CDataList[id_DRAGBOMBBONUS2].move_fn = (void *)Move_DRAGBOMB;
 }
 
 void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *obj, AIPACKET_s *ai,
@@ -4237,7 +4237,7 @@ static void FUN_00424e90(GameObject_s *obj, i32 reflect) {
     model = 0xb;
   } else {
     angle = At<u16>(obj, 0x15b0);
-    if (angle == g_unk009363f8) {
+    if (angle == id_MADHATTER) {
       model = 0x4c;
     } else {
       other = At<char *>(obj, 0x1144);
@@ -4247,7 +4247,7 @@ static void FUN_00424e90(GameObject_s *obj, i32 reflect) {
         } else if (At<u8>(other, 0x4c) == 4) {
           model = 0x49;
         } else if (At<u8>(other, 0x4c) == 9) {
-          model = (angle == g_unk009364e4) + 0x4a;
+          model = (angle == id_NIGHTWING) + 0x4a;
         }
       }
     }
@@ -4576,7 +4576,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
 void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                   i32 anim, u16 angle, nuvec_s *pos, u32 layers,
                   GameObject_s *obj, nuhspecial_s *special, f32 extra_scale) {
-  if (slot == g_unk009363e0) {
+  if (slot == id_TWOFACE) {
     f32 *cur = AnimPlaying(packet, anim, 0, 0);
     if (cur != 0) {
       f32 start = AnimListFrame(model, anim, 0);
@@ -4905,8 +4905,8 @@ void FUN_00426510(void) {
     if (CHARCOUNT > 0) {
       do {
         if (mode != 0) {
-          if (ch != g_unk009363bc && ch != g_unk009363c0 &&
-              ch != (i16)g_unk009364e4 && ch != g_unk009364e8) {
+          if (ch != id_BATMAN && ch != id_ROBIN && ch != (i16)id_NIGHTWING &&
+              ch != id_BATGIRL) {
             goto next;
           }
         } else if ((((Unk426510Model *)(GCDATA *)GCDataList)[ch].flags &
@@ -4947,7 +4947,7 @@ void FUN_00426510(void) {
 
 struct Unk426f80Obj {
   char pad0[0x1278];
-  f32 f1278;
+  f32 powerup_time;
 };
 
 struct CharSysView2 {
@@ -5109,7 +5109,7 @@ u32 FUN_004269a0(u32 bits, Unk4269a0Obj *obj) {
     bits &= ~m;
   }
   if (*(i32 *)(((char *)WORLD) + 0x12c) == g_unk009ca894 &&
-      obj->s15b0 == g_unk009363fc) {
+      obj->s15b0 == id_POISONBATTRAP) {
     bits = 0xe;
   }
   if ((obj->p1158 != 0 && obj->b9db == ';') || obj->b9db == 'E') {
@@ -5186,7 +5186,7 @@ i32 FUN_00426f80(Unk426f80Obj *obj) {
   if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERSABRES])) {
     return 1;
   }
-  if (obj != NULL && obj->f1278 > 0.0f) {
+  if (obj != NULL && obj->powerup_time > 0.0f) {
     return 1;
   }
   return 0;
@@ -5888,7 +5888,7 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
                                      OF(i16, object, 0x15b0) * 0x48,
                                  0x24),
                               0x104);
-  if (OF(i16, object, 0x15b0) == g_unk00936400) {
+  if (OF(i16, object, 0x15b0) == id_CIVVY) {
     FUN_00426d10(object);
   } else if ((OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x146) & 1) !=
              0) {
@@ -6217,7 +6217,7 @@ i32 InitCreature(GameObject_s *object_, i32 id, i32 parameter) {
   OF(Unk428c70Bits, object, 0x1414).b14 =
       OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x13c) >> 17;
   FUN_004c51e0((struct Unk4c51e0 *)object);
-  if (OF(i16, object, 0x15b0) == g_unk00936400) {
+  if (OF(i16, object, 0x15b0) == id_CIVVY) {
     FUN_00426d10(object);
   } else if ((OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x146) & 1) !=
              0) {
@@ -6542,7 +6542,8 @@ i32 DrawGameObjectsProcess(void) {
       continue;
     }
     if (OF(i32, object, 0x1164) == 1 || OF(i32, object, 0x1164) == 2 ||
-        (OF(u16, object, 0x15b0) == g_unk009364fc && g_unk00aca580 != 0)) {
+        (OF(u16, object, 0x15b0) == id_POLICECHOPPERBOSS &&
+         g_unk00aca580 != 0)) {
       OF(u32, object, 0x1fc) |= 0x200000;
     }
     OF(u32, object, 0x1f8) ^= 0x800;
@@ -6673,7 +6674,7 @@ static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
           FUN_00424630((char *)o, flag_a, ids, flag_b, flag_c, flag_d,
                        &main_id);
         }
-      } else if (o->f15b0 == g_unk009363cc) {
+      } else if (o->f15b0 == id_HENCHMAN) {
         ids[0] = 9;
       } else if (o->f9db == 0x56) {
         ids[0] = 0xdb;
@@ -6835,20 +6836,20 @@ void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3) {
   if (held != 0 && (OF(u8, held, 0x14) & 2)) {
     if (OF(i32, obj, 0x1158) != 0 && OF(u8, obj, 0x9db) == 0x3b)
       return;
-    ci = g_unk009363d4;
+    ci = id_GLIDEPACK;
     AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)obj + 0x9f8),
                           (ANIMPACKET_s *)&packet);
     a4 = OF(i32, obj, 0x134c);
-  } else if (OF(u16, obj, 0x15b0) == (u16)g_unk00936438) {
-    ci = g_unk0093643c;
+  } else if (OF(u16, obj, 0x15b0) == (u16)id_PENGUIN) {
+    ci = id_UMBRELLA;
     AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)obj + 0x9f8),
                           (ANIMPACKET_s *)&packet);
   } else if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x148) &
               0x200) &&
              !(OF(u32, obj, 0x1418) & 0x400000) &&
              Unk59b640((Unk59b640Info *)((char *)obj + 8), OF(i16, obj, 0x15b0),
-                       g_unk00936404)) {
-    ci = g_unk00936404;
+                       id_WHIP)) {
+    ci = id_WHIP;
     packet = OF(Unk42ab30Packet, obj, 8);
     if (locator == -1 || OF(i32, obj->f50 + locator * 4, 0x14) == 0)
       override_matrix = (numtx_s *)((char *)obj + 0xb8);
@@ -6925,8 +6926,8 @@ struct RemoteNumberText_unk {
 // GLOBAL: LEGOBATMAN 0x00935750
 RemoteNumberText_unk g_unk00935750[3] = {
     {0, 0.04f, -0.0175f, 0.7f, 0.3f},
-    {(i16 *)&g_unk009363c0, 0.0375f, -0.035f, 0.65f, 0.3f},
-    {(i16 *)&g_unk009364e4, 0.0375f, -0.035f, 0.65f, 0.3f}};
+    {(i16 *)&id_ROBIN, 0.0375f, -0.035f, 0.65f, 0.3f},
+    {(i16 *)&id_NIGHTWING, 0.0375f, -0.035f, 0.65f, 0.3f}};
 // GLOBAL: LEGOBATMAN 0x00961974
 extern i16 g_unk00961974;
 // GLOBAL: LEGOBATMAN 0x00aca578
@@ -7034,8 +7035,8 @@ static void FUN_0042ad10(void *object) {
       }
       if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES])) {
         i32 locator;
-        if ((g_unk009363b4 >= 0 && OF(i16, carried, 0x15b0) == g_unk009363b4) ||
-            (g_unk009363b8 >= 0 && OF(i16, carried, 0x15b0) == g_unk009363b8)) {
+        if ((id_WEIRDO1 >= 0 && OF(i16, carried, 0x15b0) == id_WEIRDO1) ||
+            (id_WEIRDO2 >= 0 && OF(i16, carried, 0x15b0) == id_WEIRDO2)) {
           locator = 2;
         } else {
           locator = OF(i8, OF(char *, OF(char *, carried, 0x54), 0x24), 0x214);
@@ -7047,8 +7048,8 @@ static void FUN_0042ad10(void *object) {
       }
 
       ((void (*)(void *, void *))FUN_0042ab30)(carried, carried + 0xb98);
-      if (OF(i16, carried, 0x15b0) == g_unk009363b4 ||
-          OF(i16, carried, 0x15b0) == g_unk009363b8) {
+      if (OF(i16, carried, 0x15b0) == id_WEIRDO1 ||
+          OF(i16, carried, 0x15b0) == id_WEIRDO2) {
         FUN_00610df0((struct Obj00610df0 *)carried, (f32 *)(carried + 0xb98));
       }
       FUN_00424720(carried);
@@ -7198,8 +7199,8 @@ static void FUN_0042ad10(void *object) {
   }
   if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES])) {
     i32 locator;
-    if ((g_unk009363b4 >= 0 && OF(i16, obj, 0x15b0) == g_unk009363b4) ||
-        (g_unk009363b8 >= 0 && OF(i16, obj, 0x15b0) == g_unk009363b8)) {
+    if ((id_WEIRDO1 >= 0 && OF(i16, obj, 0x15b0) == id_WEIRDO1) ||
+        (id_WEIRDO2 >= 0 && OF(i16, obj, 0x15b0) == id_WEIRDO2)) {
       locator = 2;
     } else {
       locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x214);
@@ -7243,11 +7244,11 @@ static void FUN_0042ad10(void *object) {
       OF(i32 *, OF(char *, obj, 0x50), 0xc)[OF(i16, obj, 0x9d0)] != 0 &&
       OF(u8, obj, 0x9d9) == 0 && (OF(u8, obj, 0x1310) & 0x20) != 0) {
     char *model = 0;
-    if (OF(i16, obj, 0x15b0) == g_unk009363c0 ||
-        OF(u16, obj, 0x15b0) == g_unk009364e4) {
+    if (OF(i16, obj, 0x15b0) == id_ROBIN ||
+        OF(u16, obj, 0x15b0) == id_NIGHTWING) {
       model = OF(char *, obj, 0x50);
-    } else if (OF(u16, obj, 0x15b0) == (u16)g_unk00936438) {
-      model = (char *)APICharacterLoaded(g_unk00936408);
+    } else if (OF(u16, obj, 0x15b0) == (u16)id_PENGUIN) {
+      model = (char *)APICharacterLoaded(id_PENGUIN_BOMB);
     }
     if (model != 0) {
       if (AnimFrameFraction_00425560((AnimObjView *)obj, OF(i16, obj, 0x9d0),
@@ -7392,14 +7393,14 @@ drawn:
       }
     }
   }
-  if (OF(i16, obj, 0x15b0) == g_unk009363e0) {
+  if (OF(i16, obj, 0x15b0) == id_TWOFACE) {
     FUN_00425ed0(OF(i16, obj, 0x15b0),
                  (CHARACTERMODEL_s *)OF(void *, obj, 0x50),
                  (ANIMPACKET_s *)(obj + 8), OF(i16, obj, 0x162c),
                  OF(u16, obj, 0x246), (nuvec_s *)(obj + 0xbc8),
                  OF(u32, obj, 0x1584), (GameObject_s *)obj, 0, 0.0f);
   }
-  if (OF(i16, obj, 0x15b0) == g_unk00936498) {
+  if (OF(i16, obj, 0x15b0) == id_JOKER) {
     f32 *frame = AnimPlaying((ANIMPACKET_s *)(obj + 8), 0xd2, 0, 0);
     if (frame != 0) {
       f32 start = AnimListFrame(OF(CHARACTERMODEL_s *, obj, 0x50), 0xd2, 0);

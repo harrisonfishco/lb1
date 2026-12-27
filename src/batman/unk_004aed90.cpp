@@ -521,7 +521,7 @@ void FUN_004396c0(void);
 void UpdateRippleSet(RIPPLE_SET *set);
 void FUN_006425e0(Unk6425e0Obj *o, i32 i);
 void SetUnk009a7280(int v);
-void FUN_0041a080(GAMECAMERA_s *camera);
+void MoveGameCamera(GAMECAMERA_s *camera);
 void GameObjectToCameraDistances();
 void SetCameraMatrices(void);
 void FUN_005d7ee0(f32 dt);
@@ -568,7 +568,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00a97c54
 extern f32 MainRenderTime;
 // GLOBAL: LEGOBATMAN 0x00acb764
-extern i32 g_unk00acb764;
+extern i32 CUTCAM;
 // GLOBAL: LEGOBATMAN 0x009c5b24
 extern RIPPLE_SET *g_unk009c5b24;
 // GLOBAL: LEGOBATMAN 0x00965850
@@ -902,7 +902,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     FUN_006425e0((Unk6425e0Obj *)world, 0x3e);
     SetUnk009a7284(1.0f);
     SetUnk009a7280(0xffff);
-    FUN_0041a080((GAMECAMERA_s *)GameCam);
+    MoveGameCamera((GAMECAMERA_s *)GameCam);
     GameObjectToCameraDistances();
     SetCameraMatrices();
     if (CUTSTOPGAME == 0) {
@@ -1074,7 +1074,7 @@ static __declspec(noinline) void NuMainRenderWorld(World004afd60 *world) {
     BackDrop_Draw(1.0f - MainRenderTime, 0);
   }
   Unk_006ed480();
-  Unk_SetGlobal_00560b50(g_unk00acb764);
+  Unk_SetGlobal_00560b50(CUTCAM);
   DrawRippleSet(g_unk009c5b24);
   Unk004374c0(world);
   FUN_0063f0f0();

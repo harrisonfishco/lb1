@@ -708,7 +708,7 @@ u32 FUN_0062f2e0(i32 idx, u32 mask) {
 
 extern i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x00936530
-extern u16 g_unk00936530;
+extern u16 id_COMMIGORDON;
 extern i32 g_unk009ca8a8;
 struct WorldInfo0062f320 {
   char pad0[0x12c];
@@ -726,7 +726,7 @@ i32 SpecialMove_CanUse_0062f320(i32 idx, char *obj, char *player, u32 flags) {
       return 0;
     }
     WorldInfo0062f320 *w = (WorldInfo0062f320 *)WorldInfo_CurrentlyActive();
-    if (!(*(u16 *)(player + 0x15b0) == g_unk00936530 && w != 0 &&
+    if (!(*(u16 *)(player + 0x15b0) == id_COMMIGORDON && w != 0 &&
           w->f12c == g_unk009ca8a8 && !(*(f32 *)(player + 0x1534) > 0.0f) &&
           !(*(u32 *)(player + 0x1410) & 0x4000000))) {
       if (*(u32 *)(player + 0x140c) & 0x80000000) {
@@ -871,9 +871,9 @@ extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x009363bc
-extern i16 g_unk009363bc;
+extern i16 id_BATMAN;
 // GLOBAL: LEGOBATMAN 0x009363c0
-extern i16 g_unk009363c0;
+extern i16 id_ROBIN;
 // GLOBAL: LEGOBATMAN 0x00960ea4
 extern i32 g_unk00960ea4;
 // GLOBAL: LEGOBATMAN 0x00960ea8
@@ -952,7 +952,7 @@ void SpecialMove_Start(char *a, char *b, i32 idx, i32 flag) {
     Hint_SetComplete(g_unk00960ea4);
   } else {
     i16 id = *(i16 *)(a + 0x15b0);
-    if (id == g_unk009363bc || id == g_unk009363c0)
+    if (id == id_BATMAN || id == id_ROBIN)
       Hint_SetComplete(g_unk00960ea8);
   }
   phase = -1;

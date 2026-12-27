@@ -307,8 +307,8 @@ extern "C" nuvec_s ShadNorm;
 extern "C" f32 ShadRoofY;
 extern nuvec_s v010;
 extern f32 g_unk009ca98c;
-extern i16 g_unk009363bc;
-extern i16 g_unk009363c0;
+extern i16 id_BATMAN;
+extern i16 id_ROBIN;
 struct SuitRouteList;
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;
@@ -351,12 +351,12 @@ static void FUN_004f0700(SIGNAL *s) {
     s->s6e = 0x29;
     s->s70 = 0x2a;
     s->s72 = 0x2b;
-    s->sae = g_unk009363c0;
+    s->sae = id_ROBIN;
   } else {
     s->s6e = 0x26;
     s->s70 = 0x27;
     s->s72 = 0x28;
-    s->sae = g_unk009363bc;
+    s->sae = id_BATMAN;
   }
   b = *((u8 *)s + 0x77) & 0xbb | 3;
   *((u8 *)s + 0x77) = b;
@@ -581,7 +581,7 @@ static void Signals_LateUpdate(WORLDINFO_s *world) {
         FUN_0063e260(&s->position, (char *)s + 0xc0, world->rtl_set);
         if (s->sae != -1) {
           if (s->b74 == 'b') {
-            i16 m = ((SignalCharSys *)apicharsys)->model_ids[g_unk009363bc];
+            i16 m = ((SignalCharSys *)apicharsys)->model_ids[id_BATMAN];
             if (m != -1) {
               UpdateMiniAnimPacket(
                   (CHARACTERMODEL_s *)&((SignalCharSys *)apicharsys)->models[m],
@@ -589,7 +589,7 @@ static void Signals_LateUpdate(WORLDINFO_s *world) {
                   1.0f, FRAMETIME);
             }
           } else if (s->b74 == 'r') {
-            i16 m = ((SignalCharSys *)apicharsys)->model_ids[g_unk009363c0];
+            i16 m = ((SignalCharSys *)apicharsys)->model_ids[id_ROBIN];
             if (m != -1) {
               UpdateMiniAnimPacket(
                   (CHARACTERMODEL_s *)&((SignalCharSys *)apicharsys)->models[m],
@@ -708,11 +708,11 @@ struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x009363d4
-extern i16 g_unk009363d4;
+extern i16 id_GLIDEPACK;
 // GLOBAL: LEGOBATMAN 0x009364e4
-extern u16 g_unk009364e4;
+extern u16 id_NIGHTWING;
 // GLOBAL: LEGOBATMAN 0x009364e8
-extern i16 g_unk009364e8;
+extern i16 id_BATGIRL;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 struct ANIMPACKET_s;
@@ -741,7 +741,7 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
     return;
   }
   if (s->b74 == 'b') {
-    i16 a = g_unk009363bc;
+    i16 a = id_BATMAN;
     u16 t;
     if (a != -1 &&
         (i16)(t = ((SignalCharSys *)apicharsys)->model_ids[a]) != -1) {
@@ -749,7 +749,7 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
       h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
       model = (char *)((SignalCharSys *)apicharsys)->models + (i16)t * 0x6c;
     } else {
-      a = g_unk009364e8;
+      a = id_BATGIRL;
       if (a != -1 &&
           (i16)(t = ((SignalCharSys *)apicharsys)->model_ids[a]) != -1) {
         cd = (char *)CDataList + a * 0x48;
@@ -758,7 +758,7 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
       }
     }
     if (*(u8 *)(s->item8c + 0x14) & 2) {
-      u16 u = ((SignalCharSys *)apicharsys)->model_ids[g_unk009363d4];
+      u16 u = ((SignalCharSys *)apicharsys)->model_ids[id_GLIDEPACK];
       if ((i16)u != -1) {
         model2 = (char *)((SignalCharSys *)apicharsys)->models + (i16)u * 0x6c;
       }
@@ -770,11 +770,11 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
       special = 0x49;
     }
   } else if (s->b74 == 'r') {
-    u16 a = g_unk009363c0;
+    u16 a = id_ROBIN;
     u16 t;
     if (a != 0xffff &&
         (i16)(t = ((SignalCharSys *)apicharsys)->model_ids[(i16)a]) != -1) {
-      cd = (char *)CDataList + g_unk009363bc * 0x48;
+      cd = (char *)CDataList + id_BATMAN * 0x48;
       h = *(f32 *)((char *)CDataList + (i16)a * 0x48 + 0x38) -
           *(f32 *)((char *)CDataList + (i16)a * 0x48 + 0x34);
       model = (char *)((SignalCharSys *)apicharsys)->models + (i16)t * 0x6c;
@@ -782,7 +782,7 @@ static void FUN_004f1550(SIGNAL *s, f32 scale) {
         special = 0x4a;
       }
     } else {
-      a = g_unk009364e4;
+      a = id_NIGHTWING;
       if (a == 0xffff) {
         return;
       }

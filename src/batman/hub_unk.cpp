@@ -812,8 +812,8 @@ extern CHARACTERDATA *CDataList;
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-extern i16 g_unk009363b4;
-extern i16 g_unk009363b8;
+extern i16 id_WEIRDO1;
+extern i16 id_WEIRDO2;
 extern i32 g_unk0096068c[2];
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
@@ -825,7 +825,7 @@ i32 Hub_GetRandomCharType() {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     if ((*(u32 *)((char *)GCDataList + i * 0x240 + 0x148) & 0x200000) &&
         !(*(u32 *)((char *)CDataList + i * 0x48 + 4) & 0x4002000) &&
-        i != g_unk009363b4 && i != g_unk009363b8 && Collection_Got(i) &&
+        i != id_WEIRDO1 && i != id_WEIRDO2 && Collection_Got(i) &&
         APICharacterLoaded(i) && i != g_unk0096068c[0] &&
         i != g_unk0096068c[1]) {
       i32 n = HIGHGAMEOBJECT;
@@ -2774,13 +2774,13 @@ void Unk_00499220(void) {
 struct EXTRAMODEL_s;
 
 // GLOBAL: LEGOBATMAN 0x009363bc
-extern i16 g_unk009363bc;
+extern i16 id_BATMAN;
 // GLOBAL: LEGOBATMAN 0x009363c0
-extern i16 g_unk009363c0;
+extern i16 id_ROBIN;
 // GLOBAL: LEGOBATMAN 0x00936434
-extern i16 g_unk00936434;
+extern i16 id_CLAYFACE;
 // GLOBAL: LEGOBATMAN 0x009363f4
-extern i16 g_unk009363f4;
+extern i16 id_RIDDLER;
 // GLOBAL: LEGOBATMAN 0x009363ac
 extern EXTRAMODEL_s *g_unk009363ac;
 // GLOBAL: LEGOBATMAN 0x00aca8c4
@@ -2962,29 +2962,29 @@ void Hub_MakeModelList(AREADATA_s *area) {
 
   if (g_unk00aca8c4 > -1) {
     if (g_unk00960684[0] < 0) {
-      g_unk00960684[0] = g_unk009363bc;
+      g_unk00960684[0] = id_BATMAN;
     }
     if (g_unk00960684[1] < 0) {
-      g_unk00960684[1] = g_unk009363c0;
+      g_unk00960684[1] = id_ROBIN;
     }
     if (g_unk0096068c[0] < 0) {
-      g_unk0096068c[0] = g_unk00936434;
+      g_unk0096068c[0] = id_CLAYFACE;
     }
     if (g_unk0096068c[1] < 0) {
-      g_unk0096068c[1] = g_unk009363f4;
+      g_unk0096068c[1] = id_RIDDLER;
     }
     if (g_unk00960684[0] == g_unk00960684[1]) {
-      if (g_unk00960684[0] == g_unk009363bc) {
-        g_unk00960684[1] = g_unk009363c0;
+      if (g_unk00960684[0] == id_BATMAN) {
+        g_unk00960684[1] = id_ROBIN;
       } else {
-        g_unk00960684[0] = g_unk009363bc;
+        g_unk00960684[0] = id_BATMAN;
       }
     }
     if (g_unk0096068c[0] == g_unk0096068c[1]) {
-      if (g_unk0096068c[0] == g_unk00936434) {
-        g_unk0096068c[1] = g_unk009363f4;
+      if (g_unk0096068c[0] == id_CLAYFACE) {
+        g_unk0096068c[1] = id_RIDDLER;
       } else {
-        g_unk0096068c[0] = g_unk00936434;
+        g_unk0096068c[0] = id_CLAYFACE;
       }
     }
     if (NuStrIStr((char *)(((char *)LDataList) + g_unk00aca8c4 * 0x150 + 0x40),
@@ -5970,10 +5970,12 @@ void Hub_Update(WORLDINFO_s *world) {
       FUN_006158f0(WORLD, (DOOR_s *)g_unk009c9728, 0, 1);
       FUN_00492ec0(g_unk009c9720 == 1 ? 1 : 2, 1);
       i32 *pair = g_unk009c9720 == 1 ? g_unk00960684 : g_unk0096068c;
-      NewPlayerCharacter((char *)Player[0], pair[0], Player[0]->type15b0, 0);
-      NewPlayerCharacter((char *)Player[1], pair[1], Player[0]->type15b0, 0);
-      PlayerID[0] = Player[0]->type15b0;
-      PlayerID[1] = Player[1]->type15b0;
+      NewPlayerCharacter((char *)Player[0], pair[0], Player[0]->character_id,
+                         0);
+      NewPlayerCharacter((char *)Player[1], pair[1], Player[0]->character_id,
+                         0);
+      PlayerID[0] = Player[0]->character_id;
+      PlayerID[1] = Player[1]->character_id;
       g_unk009c9720 = 0;
     }
   } else if (g_unk009cf570 != 0) {

@@ -350,9 +350,9 @@ struct GameObject_s {
   u8 pad1258[0x1264 - 0x1258];
   f32 f1264; // 0x1264
   u8 pad1268[0x1270 - 0x1268];
-  f32 f1270; // 0x1270
-  f32 f1274; // 0x1274
-  f32 f1278; // 0x1278, > 0 grants every Player_Has* power
+  f32 f1270;        // 0x1270
+  f32 f1274;        // 0x1274
+  f32 powerup_time; // 0x1278, > 0 grants every Player_Has* power
   u8 pad14a[0x128c - 0x127c];
   nuvec_s reset_velocity;      // 0x128c, SnapCreaturePos: v000, then velocity
   i32 dynamic_light_id;        // 0x1298
@@ -579,7 +579,7 @@ struct GameObject_s {
   u32 flags1580;      // 0x1580, 4 = can shoot off screen
   u32 u1584;          // 0x1584, AddGameObject: 1
   u8 pad18[0x15b0 - 0x1588];
-  i16 type15b0; // 0x15b0
+  i16 character_id; // 0x15b0
   u8 pad15b2[0x15b6 - 0x15b2];
   i16 room;  // 0x15b6, PortalGameObject
   i16 s15b8; // 0x15b8, platform id compared with LevSafePlatID

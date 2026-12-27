@@ -284,13 +284,13 @@ extern f32 g_unk00960c94;
 extern i8 g_unk009ce749;
 
 // GLOBAL: LEGOBATMAN 0x0093648c
-extern u16 g_unk0093648c;
+extern u16 id_PENGUIN_UBOAT;
 // GLOBAL: LEGOBATMAN 0x009364c0
-extern u16 g_unk009364c0;
+extern u16 id_BATWING;
 // GLOBAL: LEGOBATMAN 0x009364c4
-extern u16 g_unk009364c4;
+extern u16 id_SCARECROWPLANE;
 // GLOBAL: LEGOBATMAN 0x00936548
-extern u16 g_unk00936548;
+extern u16 id_RIDDLERJET;
 struct GIZOBSTACLE_s;
 // GLOBAL: LEGOBATMAN 0x009ca128
 extern GIZOBSTACLE_s *g_fa0[8];
@@ -309,10 +309,10 @@ static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {
     return 0;
   }
   if (flags & 0x40)
-    return *(u16 *)(object + 0x15b0) != g_unk009364c0;
+    return *(u16 *)(object + 0x15b0) != id_BATWING;
   if (flags & 0x80) {
     u16 id = *(u16 *)(object + 0x15b0);
-    if (id != g_unk009364c4 && id != g_unk00936548)
+    if (id != id_SCARECROWPLANE && id != id_RIDDLERJET)
       return 1;
     return 0;
   }
@@ -320,7 +320,7 @@ static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {
       (i32)obstacle == ((i32 *)&g_fa0[0])[0] && g_unk009cf40c == 0)
     return 0;
   if (flags & 0x100)
-    return *(u16 *)(object + 0x15b0) != g_unk0093648c;
+    return *(u16 *)(object + 0x15b0) != id_PENGUIN_UBOAT;
   return 0;
 }
 

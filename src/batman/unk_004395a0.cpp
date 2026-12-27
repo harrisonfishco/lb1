@@ -28,20 +28,20 @@ void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
 
 #include <stddef.h>
 
-extern i16 g_unk00936408;
+extern i16 id_PENGUIN_BOMB;
 // GLOBAL: LEGOBATMAN 0x009ca904
 extern i32 g_unk009ca904;
 // GLOBAL: LEGOBATMAN 0x00aca894
 struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x009363d4
-extern i16 g_unk009363d4;
-extern i16 g_unk009363bc;
-extern i16 g_unk009364e8;
-extern i16 g_unk00936404;
-extern i16 g_unk00936438;
-extern i16 g_unk0093643c;
+extern i16 id_GLIDEPACK;
+extern i16 id_BATMAN;
+extern i16 id_BATGIRL;
+extern i16 id_WHIP;
+extern i16 id_PENGUIN;
+extern i16 id_UMBRELLA;
 // GLOBAL: LEGOBATMAN 0x009363ec
-extern i16 g_unk009363ec;
+extern i16 id_CATWOMAN2;
 extern LEVELDATA_s *BatcaveLevels[6];
 extern AREADATA_s *AREA_9ca8f8;
 extern AREADATA_s *AREA_9ca8fc;
@@ -121,13 +121,13 @@ struct Unk5a64b0Block {
 };
 struct RIPPLE_SET;
 extern i16 id_BAT;
-extern i16 g_unk00936418;
-extern i16 g_unk009363b4;
-extern i16 g_unk009363b8;
-extern i16 g_unk00936410;
-extern i16 g_unk00936420;
+extern i16 id_JOKER_GOON_GUN;
+extern i16 id_WEIRDO1;
+extern i16 id_WEIRDO2;
+extern i16 id_PENGUIN_GOON_GUN;
+extern i16 id_RIDDLER_GOON_GUN;
 // GLOBAL: LEGOBATMAN 0x009363c8
-extern i16 g_unk009363c8;
+extern i16 id_ALFRED;
 extern i16 g_unk009cd9d8;
 extern i16 g_unk009cd9dc;
 extern i16 g_unk009cd9e0;
@@ -206,12 +206,12 @@ extern Unk5a64b0Entry g_unk009373d0[3];
 char *g_unk00936e6c[5] = {"\xc2\xab", "\xc2\xa3", "<", ">", "\xc2\xa4"};
 // GLOBAL: LEGOBATMAN 0x00936eb0
 EXTRAMODEL g_unk00936eb0[7] = {
-    {&g_unk009363bc, -1, &g_unk009363d4},
-    {&g_unk009364e8, -1, &g_unk009363d4},
-    {0, 0xc, &g_unk00936404},
-    {&g_unk009363ec, -1, &g_unk00936404},
-    {&g_unk00936438, -1, &g_unk0093643c},
-    {&g_unk00936438, -1, &g_unk00936408},
+    {&id_BATMAN, -1, &id_GLIDEPACK},
+    {&id_BATGIRL, -1, &id_GLIDEPACK},
+    {0, 0xc, &id_WHIP},
+    {&id_CATWOMAN2, -1, &id_WHIP},
+    {&id_PENGUIN, -1, &id_UMBRELLA},
+    {&id_PENGUIN, -1, &id_PENGUIN_BOMB},
     {0, -1, 0},
 };
 // The cheats. Code reaches them by number from the first, so they stay together
@@ -594,8 +594,8 @@ Unk004e59a0Ent g_unk00937928[55] = {
 };
 // GLOBAL: LEGOBATMAN 0x00937bbc
 i16 *g_unk00937bbc[8] = {
-    &id_BAT,        &g_unk00936418, &g_unk009363b4, &g_unk009363b8,
-    &g_unk009363c8, &g_unk00936410, &g_unk00936420, 0};
+    &id_BAT,    &id_JOKER_GOON_GUN,   &id_WEIRDO1,          &id_WEIRDO2,
+    &id_ALFRED, &id_PENGUIN_GOON_GUN, &id_RIDDLER_GOON_GUN, 0};
 // GLOBAL: LEGOBATMAN 0x00937d84
 Unk60f560Entry g_unk00937d84[5] = {
     {(i32 *)BatcaveLevels, 4, 0x232},
@@ -745,7 +745,7 @@ void GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup) {
   i32 count;
   if (*(i32 *)((char *)WORLD + 0x130) == (i32)g_unk009ca8e4) {
     NuStrCpy(script, "PenguinBox");
-    model = g_unk00936408;
+    model = id_PENGUIN_BOMB;
   }
   choice = qrand() * (1.0f / 65535.0f) * 100.0f;
   if (choice < 50.0f) {
@@ -828,7 +828,7 @@ extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x009c5b58
 extern u8 aicreature_sets_alive[16];
 // GLOBAL: LEGOBATMAN 0x0093646c
-extern i16 g_unk0093646c;
+extern i16 id_RAT;
 
 // FUNCTION: LEGOBATMAN 0x004372c0
 void GameBlowUpBlownUpFn_Batman(GIZMOBLOWUP_s *blowup) {
@@ -842,8 +842,8 @@ void GameBlowUpBlownUpFn_Batman(GIZMOBLOWUP_s *blowup) {
       char *name = NuSpecialGetName(
           (nuhspecial_s *)(*(char **)((char *)blowup + 0xb0) + 0x30));
       if (name != 0 && NuStrIStr(name, "bin") != 0) {
-        AddDynamicCreature(g_unk0093646c, (nuvec_s *)((char *)blowup + 0x30), 0,
-                           "rat", 0, 0, 1, 0, 0, 0, 0x10, 0);
+        AddDynamicCreature(id_RAT, (nuvec_s *)((char *)blowup + 0x30), 0, "rat",
+                           0, 0, 1, 0, 0, 0, 0x10, 0);
       }
     }
   }
@@ -2491,7 +2491,7 @@ void InitGameAfterConfig(void) {
   Unk_SetPair_0060d0f0((i32)g_unk0093faa8, (i32)g_unk009ca9a0);
   FUN_005fc400(&permbuffer_ptr, permbuffer_end);
   Unk_InitItemTable((char *)g_unk00937608, 10);
-  g_unk00937608[2].s1a = g_unk009363d4;
+  g_unk00937608[2].s1a = id_GLIDEPACK;
   g_unk00966470 = 2;
   Collection_Configure("chars\\collection.txt", &permbuffer_ptr,
                        &permbuffer_end);
@@ -2977,7 +2977,7 @@ void InitGameAfterConfig(void) {
   type.light = -1;
   type.u0a = -1;
   type.v10 = v000;
-  type.u28 = g_unk00936408;
+  type.u28 = id_PENGUIN_BOMB;
   type.u2a = 3;
   NuStrCpy(type.name, "PengDetonator");
   type.u1e = 0x87;

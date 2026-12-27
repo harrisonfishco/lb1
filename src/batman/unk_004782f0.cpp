@@ -2585,9 +2585,9 @@ struct SuitRouteList;
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;
 // GLOBAL: LEGOBATMAN 0x009363bc
-extern i16 g_unk009363bc;
+extern i16 id_BATMAN;
 // GLOBAL: LEGOBATMAN 0x009363c0
-extern i16 g_unk009363c0;
+extern i16 id_ROBIN;
 // GLOBAL: LEGOBATMAN 0x0093dd60
 extern f32 g_unk0093dd60;
 
@@ -2688,9 +2688,9 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 id;
       if (found) {
         if (((Unk47ea60Table *)g_itemTable)->items[i].type == 0x62) {
-          id = g_unk009363bc;
+          id = id_BATMAN;
         } else {
-          id = g_unk009363c0;
+          id = id_ROBIN;
         }
       } else {
         id = -1;
@@ -2725,9 +2725,9 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 id;
       if (found) {
         if (((Unk47ea60Table *)g_itemTable)->items[i].type == 0x62) {
-          id = g_unk009363bc;
+          id = id_BATMAN;
         } else {
-          id = g_unk009363c0;
+          id = id_ROBIN;
         }
       } else {
         id = -1;
@@ -2743,9 +2743,9 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
     i32 id;
     IconDrawName *item = &((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210];
     if (((Unk47ea60Table *)g_itemTable)->items[g_unk009c6210].type == 0x62) {
-      id = g_unk009363bc;
+      id = id_BATMAN;
     } else {
-      id = g_unk009363c0;
+      id = id_ROBIN;
     }
     if (stage->timer < 1.0f) {
       f32 scale;
@@ -2818,9 +2818,9 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       i32 id;
       if (found) {
         if (((Unk47ea60Table *)g_itemTable)->items[i].type == 0x62) {
-          id = g_unk009363bc;
+          id = id_BATMAN;
         } else {
-          id = g_unk009363c0;
+          id = id_ROBIN;
         }
       } else {
         id = -1;

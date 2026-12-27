@@ -927,9 +927,9 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7555
-extern u8 g_unk00ad7555;
+extern u8 CutSceneCameraCTRL;
 // GLOBAL: LEGOBATMAN 0x00ad755c
-extern f32 g_unk00ad755c;
+extern f32 cutscenecam_focalLength;
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 void SetUnk0099efec(f32 a, f32 b);
 
@@ -959,13 +959,13 @@ void FUN_005a5020(i32 widescreen) {
     }
     aspect = 1.0f / ratio;
     CAMF(0x48) = aspect;
-    if (!g_unk00ad7555) {
+    if (!CutSceneCameraCTRL) {
       CAMF(0x40) = (f32)((aspect + 0.75) * 0.5);
-    } else if (g_unk00ad755c == 0.0f) {
+    } else if (cutscenecam_focalLength == 0.0f) {
       CAMF(0x40) = aspect;
     } else {
-      CAMF(0x40) =
-          (f32)(NuCameraFocalLenToFOV(g_unk00ad755c) * (aspect / 0.75));
+      CAMF(0x40) = (f32)(NuCameraFocalLenToFOV(cutscenecam_focalLength) *
+                         (aspect / 0.75));
     }
     ratio = 1.3333334f;
     switch (g_PCSettings.widescreen) {
@@ -989,12 +989,12 @@ void FUN_005a5020(i32 widescreen) {
   } else {
     f32 a;
     CAMF(0x48) = a = 0.75f;
-    if (!g_unk00ad7555) {
+    if (!CutSceneCameraCTRL) {
       CAMF(0x40) = a;
-    } else if (g_unk00ad755c <= 0.0f) {
+    } else if (cutscenecam_focalLength <= 0.0f) {
       CAMF(0x40) = a;
     } else {
-      CAMF(0x40) = NuCameraFocalLenToFOV(g_unk00ad755c);
+      CAMF(0x40) = NuCameraFocalLenToFOV(cutscenecam_focalLength);
     }
     SetUnk0099efec(1.0f, 1.0f);
   }

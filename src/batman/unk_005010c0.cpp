@@ -247,15 +247,15 @@ struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0093655c
-extern u16 g_unk0093655c;
+extern u16 id_POLICEBIKE;
 // GLOBAL: LEGOBATMAN 0x00936560
-extern u16 g_unk00936560;
+extern u16 id_ICECREAMVAN;
 // GLOBAL: LEGOBATMAN 0x00936540
-extern u16 g_unk00936540;
+extern u16 id_WALKERSUIT;
 // GLOBAL: LEGOBATMAN 0x009363fc
-extern i16 g_unk009363fc;
+extern i16 id_POISONBATTRAP;
 // GLOBAL: LEGOBATMAN 0x00936564
-extern u16 g_unk00936564;
+extern u16 id_BIGMOWER;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
@@ -286,19 +286,19 @@ void Unk_005014a0(Unk005014a0World *world) {
     if (p != 0 && (p->f1fc & 0x1000) && p->b257 == 0 && p->b24c >= 0 &&
         p->f1158 != 0 && p->f1158->b9db == 0x3b) {
       u16 t = p->f15b0;
-      if (t == g_unk0093655c) {
+      if (t == id_POLICEBIKE) {
         a = ~g_unk009ce780;
         fa = 0xff;
-      } else if (t == g_unk00936560) {
+      } else if (t == id_ICECREAMVAN) {
         b = ~g_unk009ce74d;
         fb = 0xff;
-      } else if (t == g_unk00936540) {
+      } else if (t == id_WALKERSUIT) {
         c = ~g_unk009ce74e;
         fc = 0xff;
-      } else if (t == (u16)g_unk009363fc) {
+      } else if (t == (u16)id_POISONBATTRAP) {
         d = ~g_unk009ce74c;
         fd = 0xff;
-      } else if (t == g_unk00936564) {
+      } else if (t == id_BIGMOWER) {
         e = ~g_unk009ce74f;
         fe = 0xff;
       }

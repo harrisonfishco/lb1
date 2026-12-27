@@ -210,11 +210,11 @@ struct Unk004fc450Obj {
   char pad[0x15b0];
   u16 f15b0;
 };
-extern u16 g_unk00936474;
+extern u16 id_ROBINJETSKI;
 
 // FUNCTION: LEGOBATMAN 0x004fc450
 i32 getMaxTorpedos(Unk004fc450Obj *obj) {
-  if (obj != 0 && obj->f15b0 == g_unk00936474) {
+  if (obj != 0 && obj->f15b0 == id_ROBINJETSKI) {
     return 1;
   }
   return 3;
@@ -349,9 +349,9 @@ struct Unk004fcca0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x009364c4
-extern u16 g_unk009364c4;
+extern u16 id_SCARECROWPLANE;
 // GLOBAL: LEGOBATMAN 0x009364fc
-extern u16 g_unk009364fc;
+extern u16 id_POLICECHOPPERBOSS;
 // GLOBAL: LEGOBATMAN 0x0094176c
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
@@ -430,7 +430,7 @@ void Torpedo_UpdateJobbies(struct GameObject_s *obj) {
 
   for (index = 0; index < object->packet->count; ++index) {
     cos_y = NuCosApprox(object->packet->pickup_flags[index]);
-    if (object->model == g_unk009364fc &&
+    if (object->model == id_POLICECHOPPERBOSS &&
         *(u32 *)((char *)WORLD + 0x12c) == g_unk009ca8c0) {
       i32 locator =
           *(i8 *)(*(char **)(object->f54 + 0x24) + object->f1323 + 0x1ee);
@@ -438,7 +438,7 @@ void Torpedo_UpdateJobbies(struct GameObject_s *obj) {
         position = *(NUVEC *)((char *)object + locator * 0x40 + 0xbc8);
       }
     } else {
-      if (object->model == g_unk00936474) {
+      if (object->model == id_ROBINJETSKI) {
         i32 angle = object->angle + 0x8000;
         distance = -(object->radius * (f64)1.2f);
         f64 height = object->collision_position.y;
@@ -579,8 +579,8 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
   for (i = 0; i < HIGHGAMEOBJECT; i++, p++) {
     if ((p->f1fc & 0x1000) && p->f257 == 0) {
       if (world->f12c == g_unk009ca8c0) {
-        if (self == 0 || self->f15b0 != g_unk009364fc || MiniCutCam != 0 ||
-            p->f24c == -1) {
+        if (self == 0 || self->f15b0 != id_POLICECHOPPERBOSS ||
+            MiniCutCam != 0 || p->f24c == -1) {
           continue;
         }
         if ((((CInfoEntry *)CInfo)[p->f9db].f8 & 0x8000) != 0) {
@@ -591,7 +591,7 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
             p == (Unk004fcca0Obj *)Player[1] ||
             (((CInfoEntry *)CInfo)[p->f9db].f8 & 0x8000) != 0 ||
             !(p->f54->f24[0x144] & 0x20) ||
-            (p->f15b0 == g_unk009364c4 && !(p->f1310 & 0x20000000))) {
+            (p->f15b0 == id_SCARECROWPLANE && !(p->f1310 & 0x20000000))) {
           continue;
         }
       }
@@ -610,7 +610,7 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
     Unk004fcca0Anim *q = world->anims->items;
     for (i = 0; i < world->anims->count; i++, q++) {
       if ((q->f13a & 4) && (q->f13a & 2) && !(q->f13a & 0x30) && q->f1c != 0) {
-        if (self != 0 && self->f15b0 == g_unk009364fc) {
+        if (self != 0 && self->f15b0 == id_POLICECHOPPERBOSS) {
           if (!MiniCutCam)
             continue;
         } else if (!(q->f108 & 0x80000))
@@ -998,11 +998,11 @@ extern i32 g_unk00961c40;
 // GLOBAL: LEGOBATMAN 0x00961c44
 extern i32 g_unk00961c44;
 // GLOBAL: LEGOBATMAN 0x009364c0
-extern u16 g_unk009364c0;
-extern u16 g_unk0093648c;
-extern u16 g_unk009364c4;
+extern u16 id_BATWING;
+extern u16 id_PENGUIN_UBOAT;
+extern u16 id_SCARECROWPLANE;
 // GLOBAL: LEGOBATMAN 0x00936548
-extern u16 g_unk00936548;
+extern u16 id_RIDDLERJET;
 bolt_s *Bolt_Add(struct BoltObj_s *owner, NUVEC *position, NUMTX *matrix,
                  i32 type_id, u32 hit_flags);
 void Hint_SetComplete(i32 id);
@@ -1043,16 +1043,16 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
              (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
     bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
                                        (numtx_s *)m, g_unk00961c0c, 0);
-  } else if (obj->f15b0 == g_unk009364c0) {
+  } else if (obj->f15b0 == id_BATWING) {
     bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
                                        (numtx_s *)m, g_unk00961c38, 0);
-  } else if (obj->f15b0 == g_unk00936474) {
+  } else if (obj->f15b0 == id_ROBINJETSKI) {
     bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
                                        (numtx_s *)m, g_unk00961c3c, 0);
-  } else if (obj->f15b0 == g_unk0093648c) {
+  } else if (obj->f15b0 == id_PENGUIN_UBOAT) {
     bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
                                        (numtx_s *)m, g_unk00961c40, 0);
-  } else if (obj->f15b0 == g_unk009364c4 || obj->f15b0 == g_unk00936548) {
+  } else if (obj->f15b0 == id_SCARECROWPLANE || obj->f15b0 == id_RIDDLERJET) {
     bolt = (Unk004fdce0Bolt *)Bolt_Add((struct BoltObj_s *)obj, &pos,
                                        (numtx_s *)m, g_unk00961c44, 0);
   }
@@ -1066,9 +1066,9 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
   }
   obj->f114c[0]--;
   obj->f114c[1] |= 2;
-  if (obj->player_active && obj->f15b0 == g_unk0093648c) {
+  if (obj->player_active && obj->f15b0 == id_PENGUIN_UBOAT) {
     Hint_SetComplete(0x1f2);
-  } else if (obj->player_active && obj->f15b0 == g_unk00936474) {
+  } else if (obj->player_active && obj->f15b0 == id_ROBINJETSKI) {
     Hint_SetComplete(0x1ed);
   }
 }
@@ -1099,17 +1099,17 @@ i32 FUN_0073c990(f64 v);
 // GLOBAL: LEGOBATMAN 0x00969630
 extern "C" struct numtx_s vumtx_identity;
 // GLOBAL: LEGOBATMAN 0x009364fc
-extern u16 g_unk009364fc;
+extern u16 id_POLICECHOPPERBOSS;
 // GLOBAL: LEGOBATMAN 0x009364c0
-extern u16 g_unk009364c0;
+extern u16 id_BATWING;
 // GLOBAL: LEGOBATMAN 0x00936474
-extern u16 g_unk00936474;
+extern u16 id_ROBINJETSKI;
 // GLOBAL: LEGOBATMAN 0x0093648c
-extern u16 g_unk0093648c;
+extern u16 id_PENGUIN_UBOAT;
 // GLOBAL: LEGOBATMAN 0x009364c4
-extern u16 g_unk009364c4;
+extern u16 id_SCARECROWPLANE;
 // GLOBAL: LEGOBATMAN 0x00936548
-extern u16 g_unk00936548;
+extern u16 id_RIDDLERJET;
 // GLOBAL: LEGOBATMAN 0x00961c34
 extern i32 g_unk00961c34;
 // GLOBAL: LEGOBATMAN 0x00961c38
@@ -1243,22 +1243,22 @@ static __forceinline i32 Unk_AnyPlayerTargeting(u16 model) {
 i32 FUN_004fdfa0(i16 *id) {
   switch (*id) {
   case 0x1f2:
-    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk0093648c)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(id_PENGUIN_UBOAT)) {
       return 1;
     }
     break;
   case 0x1ed:
-    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk00936474)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(id_ROBINJETSKI)) {
       return 1;
     }
     break;
   case 0x1ee:
-    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk009364c0)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(id_BATWING)) {
       return 1;
     }
     break;
   case 0x1f0:
-    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(g_unk009364c4)) {
+    if (VehicleArea != 0 && Unk_AnyPlayerTargeting(id_SCARECROWPLANE)) {
       return 1;
     }
     break;
@@ -1308,7 +1308,7 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
       (obj->packet->flags & 2) == 0 && obj->packet->pickup_timer >= (f64)0.4f &&
       (obj->player_index == -1 || (obj->flags1fc & 0x80) != 0) &&
       obj->packet->count > 0 && obj->packet->pickup_timer >= (f64)0.4f) {
-    if (obj->model == g_unk009364fc &&
+    if (obj->model == id_POLICECHOPPERBOSS &&
         *(u32 *)((char *)WORLD + 0x12c) == g_unk009ca8c0) {
       obj->f1323 ^= 1;
     }
@@ -1319,17 +1319,17 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     obj->cooldown = fire_cooldown;
     obj->f140c |= 0x8000;
     obj->packet->ricochet_count = 0;
-    if (obj->player_active && obj->model == g_unk0093648c) {
+    if (obj->player_active && obj->model == id_PENGUIN_UBOAT) {
       Hint_SetComplete(0x1f2);
-    } else if (obj->player_active && obj->model == g_unk00936474) {
+    } else if (obj->player_active && obj->model == id_ROBINJETSKI) {
       Hint_SetComplete(0x1ed);
-    } else if (obj->player_active && obj->model == g_unk009364c0) {
+    } else if (obj->player_active && obj->model == id_BATWING) {
       Hint_SetComplete(0x1ee);
-    } else if (obj->player_active && obj->model == g_unk009364c4) {
+    } else if (obj->player_active && obj->model == id_SCARECROWPLANE) {
       Hint_SetComplete(0x1f0);
     }
   }
-  i32 maximum = obj->model == g_unk00936474 ? 1 : 3;
+  i32 maximum = obj->model == id_ROBINJETSKI ? 1 : 3;
   while (obj->packet->count > maximum) {
     if (WORLD != 0 && WORLD->area != 0 &&
         ((Unk004fe0c0Area *)WORLD->area)->flag7c_2) {
@@ -1348,7 +1348,7 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     if (obj->packet->pickup_timer >= (f64)0.4f) {
       obj->packet->pickup_state = 0;
     }
-  } else if (obj->model == g_unk00936474 && (obj->flags1fc & 0x80) != 0 &&
+  } else if (obj->model == id_ROBINJETSKI && (obj->flags1fc & 0x80) != 0 &&
              obj->cooldown <= 0.0f && obj->dead == 0 &&
              (obj->packet->flags & 2) == 0 && obj->packet->count < maximum) {
     obj->packet->pickup_positions[obj->packet->count] = obj->position;
@@ -1400,13 +1400,13 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
   } else if (WORLD != 0 && WORLD->area != 0 &&
              (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
     type = BoltType_FindByID(g_unk00961c0c, (BTWorld_s *)WORLD);
-  } else if (obj->model == g_unk009364c0) {
+  } else if (obj->model == id_BATWING) {
     type = BoltType_FindByID(g_unk00961c38, (BTWorld_s *)WORLD);
-  } else if (obj->model == g_unk00936474) {
+  } else if (obj->model == id_ROBINJETSKI) {
     type = BoltType_FindByID(g_unk00961c3c, (BTWorld_s *)WORLD);
-  } else if (obj->model == g_unk0093648c) {
+  } else if (obj->model == id_PENGUIN_UBOAT) {
     type = BoltType_FindByID(g_unk00961c40, (BTWorld_s *)WORLD);
-  } else if (obj->model == g_unk009364c4 || obj->model == g_unk00936548) {
+  } else if (obj->model == id_SCARECROWPLANE || obj->model == id_RIDDLERJET) {
     type = BoltType_FindByID(g_unk00961c44, (BTWorld_s *)WORLD);
   } else {
     return;
@@ -1503,7 +1503,7 @@ void Unk_004fecd0(Unk004fecd0Obj *obj) {
   f32 mbuf[16];
   numtx_s &matrix = *(numtx_s *)mbuf;
   i32 index;
-  if (obj->packet == 0 || obj->f15b0 == g_unk009364fc) {
+  if (obj->packet == 0 || obj->f15b0 == id_POLICECHOPPERBOSS) {
     return;
   }
   for (index = 0; index < obj->packet->count; index++) {
@@ -1536,13 +1536,13 @@ void Unk_004fecd0(Unk004fecd0Obj *obj) {
     NuMtxPreRotateX(&matrix, 0x4000 - pitch);
     NuMtxRotateYInline(&matrix.m00, obj->f246);
     NuMtxTranslate(&matrix, (nuvec_s *)&obj->packet->pickup_positions[index]);
-    if (obj->f15b0 == g_unk009364c0) {
+    if (obj->f15b0 == id_BATWING) {
       id = g_unk00961c38;
-    } else if (obj->f15b0 == g_unk00936474) {
+    } else if (obj->f15b0 == id_ROBINJETSKI) {
       id = g_unk00961c3c;
-    } else if (obj->f15b0 == g_unk0093648c) {
+    } else if (obj->f15b0 == id_PENGUIN_UBOAT) {
       id = g_unk00961c40;
-    } else if (obj->f15b0 == g_unk009364c4 || obj->f15b0 == g_unk00936548) {
+    } else if (obj->f15b0 == id_SCARECROWPLANE || obj->f15b0 == id_RIDDLERJET) {
       id = g_unk00961c44;
     } else {
       id = g_unk00961c34;
@@ -1550,17 +1550,17 @@ void Unk_004fecd0(Unk004fecd0Obj *obj) {
     bolt = BoltType_FindByID(id, (BTWorld_s *)WORLD);
     scale = bolt ? bolt->scale : 1.0f;
     NuMtxPreScaleU(&matrix, scale);
-    if (WORLD->lev_objs[0x68].active && obj->f15b0 == g_unk009364c0) {
+    if (WORLD->lev_objs[0x68].active && obj->f15b0 == id_BATWING) {
       NuSpecialDrawAt(&WORLD->lev_objs[0x68].special, &matrix);
     }
-    if (WORLD->lev_objs[0x69].active && obj->f15b0 == g_unk00936474) {
+    if (WORLD->lev_objs[0x69].active && obj->f15b0 == id_ROBINJETSKI) {
       NuSpecialDrawAt(&WORLD->lev_objs[0x69].special, &matrix);
     }
-    if (WORLD->lev_objs[0x6a].active && obj->f15b0 == g_unk0093648c) {
+    if (WORLD->lev_objs[0x6a].active && obj->f15b0 == id_PENGUIN_UBOAT) {
       NuSpecialDrawAt(&WORLD->lev_objs[0x6a].special, &matrix);
     }
     if (WORLD->lev_objs[0x6b].active &&
-        (obj->f15b0 == g_unk009364c4 || obj->f15b0 == g_unk00936548)) {
+        (obj->f15b0 == id_SCARECROWPLANE || obj->f15b0 == id_RIDDLERJET)) {
       NuSpecialDrawAt(&WORLD->lev_objs[0x6b].special, &matrix);
       if (WORLD->lev_objs[0x6f].active) {
         NuSpecialDrawAt(&WORLD->lev_objs[0x6f].special, &matrix);

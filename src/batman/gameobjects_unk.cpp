@@ -367,12 +367,6 @@ struct ANIMPACKET_s {
 
 i32 CurrentAnim(ANIMPACKET_s *packet);
 
-i16 id_BUGGY, id_GYROCOPTER, id_BANTHA, id_BOMARRMONK, id_DEWBACK;
-
-i16 id_ATAT, id_SPEEDERBIKE;
-
-i16 id_HEAVYREPEATINGCANNON, id_BIGGUN, id_TROOPERCANNON, id_STAP2, id_CLONEWALKER;
-
 #endif
 
 // Keeps the header-static copies above alive until their real callers are
@@ -959,7 +953,7 @@ AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 extern WORLDINFO_s *WORLD;
 
 extern i32 g_unk009c9f68;
-extern u16 g_unk009364dc;
+extern u16 id_TREX;
 extern f32 g_unk0096549c;
 extern f32 FRAMETIME;
 extern const nuvec_s g_unk0093f990 = {0.0f};
@@ -1024,7 +1018,7 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a) {
     rider->context = -1;
     if (special == 0) {
       FUN_004a4040(0, (Obj_004a4040 *)rider);
-      if (object->id == g_unk009364dc) {
+      if (object->id == id_TREX) {
         f32 saved = g_unk0096549c;
         g_unk0096549c = 0.5f;
         FUN_00638420((char *)rider, (char *)object);
@@ -1317,7 +1311,7 @@ struct Obj004a4b70 {
   u8 pad1468[0x146c - 0x1468];
   f32 facing_z; // 0x146c
   u8 pad1470[0x15b0 - 0x1470];
-  u16 type15b0; // 0x15b0
+  u16 character_id; // 0x15b0
   u8 pad15b2[0x1648 - 0x15b2];
 };
 struct ActInfo004a4b70 {
@@ -1369,7 +1363,7 @@ extern ACTIONINFO_s *APIActionInfo;
 // GLOBAL: LEGOBATMAN 0x009ca868
 extern i32 g_unk009ca868;
 // GLOBAL: LEGOBATMAN 0x00936490
-extern u16 g_unk00936490;
+extern u16 id_WATER_CANNON;
 extern f32 FRAMETIME;
 extern f32 g_unk00965494;
 extern WORLDINFO_s *WORLD;
@@ -1514,7 +1508,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
                             ? candidate->part1160
                             : candidate;
     if (((World004a4b70 *)WORLD)->current_level == (void *)g_unk009ca868 &&
-        candidate->type15b0 == g_unk00936490) {
+        candidate->character_id == id_WATER_CANNON) {
       if (object->min_y > part->max_y + 0.5) {
         continue;
       }
@@ -1528,7 +1522,7 @@ void TakeOverCode(GameObject_s *object_, i32 tag_pressed) {
     }
     f32 range;
     if (((World004a4b70 *)WORLD)->current_level == (void *)g_unk009ca868 &&
-        candidate->type15b0 == g_unk00936490) {
+        candidate->character_id == id_WATER_CANNON) {
       range = part->radius * 2.0 + object->radius * 2.0;
     } else {
       range = part->radius * 2.0f + object->radius;
@@ -1889,7 +1883,7 @@ struct GameObject_s {
   u32 flags1414; // 0x1414
   u32 flags1418; // 0x1418
   u8 pad141c[0x15b0 - 0x141c];
-  i16 type15b0; // 0x15b0
+  i16 character_id; // 0x15b0
 };
 
 // FUNCTION: LEGOBATMAN 0x004a5ac0
@@ -1946,7 +1940,7 @@ void Tag_Check(GameObject_s *object) {
             from = object;
             to = (GameObject_s *)Tag_FindGameObject_TRANSFER((char *)object);
             if (to != NULL) {
-              if (InCollectList_Index(to->type15b0, NULL, 0) == -1 ||
+              if (InCollectList_Index(to->character_id, NULL, 0) == -1 ||
                   (to->script294 != NULL &&
                    NuStrICmp(*(char **)(to->script294 + 8), "arkham_goon") ==
                        0)) {
@@ -2059,10 +2053,10 @@ check:
     }
     RememberPlayerIDs(0,
                       ((Tag4a54c0Obj *)Player[0]) != NULL
-                          ? ((GameObject_s *)Player[0])->type15b0
+                          ? ((GameObject_s *)Player[0])->character_id
                           : -1,
                       ((Tag4a54c0Obj *)Player[1]) != NULL
-                          ? ((GameObject_s *)Player[1])->type15b0
+                          ? ((GameObject_s *)Player[1])->character_id
                           : -1);
     FUN_006380a0((Unk006380a0Src *)from, (Unk006380a0Player *)to);
     Tag_SetDone((char *)to);

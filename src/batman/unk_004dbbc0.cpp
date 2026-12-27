@@ -895,7 +895,7 @@ struct PanelObjView_004dfc30 {
   u8 pad141c[0x1544 - 0x141c];
   f32 invulnerable_timer; // 0x1544
   u8 pad1548[0x15b0 - 0x1548];
-  i16 type15b0; // 0x15b0
+  i16 character_id; // 0x15b0
   u8 pad15b2[0x15c6 - 0x15b2];
   u8 max_hitpoints;       // 0x15c6
   signed char current_hp; // 0x15c7
@@ -923,7 +923,7 @@ extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00ab3990
 extern i32 g_unk00ab3990;
 // GLOBAL: LEGOBATMAN 0x009364d0
-extern i16 g_unk009364d0;
+extern i16 id_JGOONHELI;
 struct Unk4208f0Level;
 // GLOBAL: LEGOBATMAN 0x009ca870
 extern Unk4208f0Level *g_unk009ca870;
@@ -981,7 +981,7 @@ i32 DrawHitPoints(GameObject_s *obj_, f32 x, f32 y, f32 scale, f32 scale_factor,
       i32 odd = (hitpoints & 1) != 0 && hitpoints == current ? 0 : current & 1;
       current = current / 2 + odd;
       hitpoints = (hitpoints & 1) != 0 ? hitpoints / 2 + 1 : hitpoints / 2;
-    } else if (obj->type15b0 == g_unk009364d0 &&
+    } else if (obj->character_id == id_JGOONHELI &&
                ((WorldView04de700 *)WORLD)->f12c == (void *)g_unk009ca870 &&
                g_unk009453e8 > 0) {
       hitpoints = hitpoints / g_unk009453e8;
@@ -1205,9 +1205,9 @@ extern i32 pause_i_pad;
 // GLOBAL: LEGOBATMAN 0x00963cc8
 extern i32 drawcharicon_i_panel;
 // GLOBAL: LEGOBATMAN 0x00936488
-extern u16 g_unk00936488;
+extern u16 id_PENGUIN_SUB;
 // GLOBAL: LEGOBATMAN 0x0093648c
-extern u16 g_unk0093648c;
+extern u16 id_PENGUIN_UBOAT;
 // GLOBAL: LEGOBATMAN 0x009cd868
 extern i16 g_unk009cd868;
 // GLOBAL: LEGOBATMAN 0x009606a4
@@ -1312,12 +1312,12 @@ static void FUN_004de8f0(i32 paused) {
       drawcharicon_i_panel = player;
       i32 id;
       if (object->takeover_source != NULL && (object->flags1418 & 0x800) == 0) {
-        id = ((PanelObjView_004dfc30 *)object->takeover_source)->type15b0;
+        id = ((PanelObjView_004dfc30 *)object->takeover_source)->character_id;
       } else {
-        id = object->type15b0;
+        id = object->character_id;
       }
-      if (id == (i16)g_unk00936488) {
-        id = (i16)g_unk0093648c;
+      if (id == (i16)id_PENGUIN_SUB) {
+        id = (i16)id_PENGUIN_UBOAT;
       }
       visible = object->hud_icon_timer <= 0.0f ||
                 (object->hud_icon_timer < 2.0f &&
@@ -1567,13 +1567,13 @@ static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,
     if (FadeSys.fade == 0.0f) {
       alpha = g_unk009ccae0 != 0 ? 1.0f : statstime;
       if (other != 0) {
-        FUN_0061f8f0(obj->type15b0, 0, -g_unk009606c4 * 0.5, g_unk009606c0,
+        FUN_0061f8f0(obj->character_id, 0, -g_unk009606c4 * 0.5, g_unk009606c0,
                      0.0f, g_unk009606c4, 0x86, alpha, alpha, 1, 0);
-        FUN_0061f8f0(other->type15b0, 0, g_unk009606c4 * 0.5, g_unk009606c0,
+        FUN_0061f8f0(other->character_id, 0, g_unk009606c4 * 0.5, g_unk009606c0,
                      0.0f, g_unk009606c4, 0x86, alpha, alpha, 1, 0);
       } else {
-        FUN_0061f8f0(obj->type15b0, 0, 0.0f, g_unk009606c0, 0.0f, g_unk009606c4,
-                     0x86, alpha, alpha, 1, 0);
+        FUN_0061f8f0(obj->character_id, 0, 0.0f, g_unk009606c0, 0.0f,
+                     g_unk009606c4, 0x86, alpha, alpha, 1, 0);
       }
       DrawHitPoints((GameObject_s *)obj, 0.0f, BOSSHEARTY, BOSSHEARTSIZE, 1.0f,
                     0, alpha, 1, (struct HEARTPOS_s *)&g_unk009606f8);

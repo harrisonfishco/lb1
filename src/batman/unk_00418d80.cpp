@@ -48,7 +48,7 @@ Unk41a080ViewCam g_unk00936168v = {
     0,     {1000000000.0f, 0.0f, 0.0f}, -0x2000, -29500, 2.66f, 0.0f, 120.0f,
     200.0f};
 // GLOBAL: LEGOBATMAN 0x009c57e8
-numtx_s g_unk009c57e8 = {0};
+numtx_s CutCamMtx = {0};
 // GLOBAL: LEGOBATMAN 0x009c5828
 i32 MiniCutCam = 0;
 // GLOBAL: LEGOBATMAN 0x009c582c
@@ -853,17 +853,17 @@ extern i32 g_unk00acb6c0;
 // GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00acb760
-extern i32 g_unk00acb760;
+extern i32 CUTCAMONLY;
 // GLOBAL: LEGOBATMAN 0x00acb764
-extern i32 g_unk00acb764;
+extern i32 CUTCAM;
 // GLOBAL: LEGOBATMAN 0x00ad7490
-extern numtx_s g_unk00ad7490;
+extern numtx_s cutscenecammtx;
 // GLOBAL: LEGOBATMAN 0x00ad7554
-extern u8 g_unk00ad7554;
+extern u8 set_cutscenecammtx;
 // GLOBAL: LEGOBATMAN 0x00ad7555
-extern u8 g_unk00ad7555;
+extern u8 CutSceneCameraCTRL;
 // GLOBAL: LEGOBATMAN 0x00ad755c
-extern f32 g_unk00ad755c;
+extern f32 cutscenecam_focalLength;
 
 #define WORLD41A080 ((Unk41a080World *)WORLD)
 #define PLAYER41A080(i) ((Unk41a080Obj *)Player[i])
@@ -887,14 +887,13 @@ f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 void NuCameraSet(i32 a);
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 
-// Saga's MoveGameCamera by its caller; saga-pc has no source for it.
 static __forceinline f32 MagSqrXZ(NUVEC v) { return v.x * v.x + v.z * v.z; }
 static __forceinline f32 DotXZ(NUVEC a, NUVEC b) {
   return a.x * b.x + a.z * b.z;
 }
 
 // FUNCTION: LEGOBATMAN 0x0041a080
-void FUN_0041a080(GAMECAMERA_s *cam) {
+void MoveGameCamera(GAMECAMERA_s *cam) {
   NUVEC pos;
   NUVEC target;
   NUVEC v50;
@@ -951,21 +950,22 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     }
     g_unk009c5830--;
   }
-  if (g_unk00ad7555 != 0 && (CUTSTOPGAME != 0 || g_unk00acb760 != 0)) {
-    cam->render_mtx = g_unk00ad7490;
+  if (CutSceneCameraCTRL != 0 && (CUTSTOPGAME != 0 || CUTCAMONLY != 0)) {
+    cam->render_mtx = cutscenecammtx;
     cam->mtx = cam->render_mtx;
-    g_unk00ad7554 = 0;
+    set_cutscenecammtx = 0;
     ((Unk41a080Camera *)pNuCam)->mtx = cam->render_mtx;
-    if (g_unk00ad755c > 0.0f) {
-      ((Unk41a080Camera *)pNuCam)->fov = NuCameraFocalLenToFOV(g_unk00ad755c);
+    if (cutscenecam_focalLength > 0.0f) {
+      ((Unk41a080Camera *)pNuCam)->fov =
+          NuCameraFocalLenToFOV(cutscenecam_focalLength);
       if (((Unk41a080Save *)Game_)->b10 != 0) {
         ((Unk41a080Camera *)pNuCam)->fov =
             ((Unk41a080Camera *)pNuCam)->fov * 0.75f;
       }
     }
     NuCameraSet((i32)((Unk41a080Camera *)pNuCam));
-    g_unk009c57e8 = cam->render_mtx;
-    g_unk00acb764 = 1;
+    CutCamMtx = cam->render_mtx;
+    CUTCAM = 1;
     return;
   }
   if (CUTSTOPGAME == 0 && NewMode == 0 && NewLData == 0) {

@@ -79,8 +79,8 @@ struct Obj00501bd0 {
   u16 key;
 };
 // GLOBAL: LEGOBATMAN 0x009363e4
-extern u16 dat_009363e4;
-extern i16 g_unk00936498;
+extern u16 id_HARLEYQUINN;
+extern i16 id_JOKER;
 struct GIZOBSTACLE_s;
 extern GIZOBSTACLE_s *g_fa0[8];
 
@@ -208,9 +208,9 @@ void Cathedral_C_Reset(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x00501bd0
 void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
   Top00501bd0 *t;
-  if (obj->key == dat_009363e4) {
+  if (obj->key == id_HARLEYQUINN) {
     t = ((Top00501bd0 *)g_fa0[0]);
-  } else if (obj->key == (u16)g_unk00936498) {
+  } else if (obj->key == (u16)id_JOKER) {
     t = ((Top00501bd0 *)g_fa0[1]);
   } else {
     return;

@@ -151,7 +151,7 @@ struct Unk006c9110CutScene {
 // FUNCTION: LEGOBATMAN 0x006c9110
 void instNuGCutSceneResetCamLock(Unk006c9110CutScene *cs) {
   if (cs != NULL && cs->target != NULL && cs->target->unk9 >= 0) {
-    g_unk00ad7555 = 0;
+    CutSceneCameraCTRL = 0;
   }
 }
 
@@ -305,7 +305,7 @@ void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
   cs->flags8c &= ~0x40;
   cs->flags88 = (cs->flags88 & ~2) | 0x1000;
   if (cs->aux && cs->aux->b9 >= 0)
-    g_unk00ad7555 = 0;
+    CutSceneCameraCTRL = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006c9400

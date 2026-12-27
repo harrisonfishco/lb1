@@ -364,7 +364,7 @@ void FUN_00637cf0(void) {
         ((Unk00637cf0Area *)g_unk00acaff8)->mask != 0 &&
         (((Unk00637cf0Area *)g_unk00acaff8)->mask == CharacterMaskAll ||
          ((character_index =
-               (u8)Area_CharIDInCurrentList((i16)object->type15b0)) < 63 &&
+               (u8)Area_CharIDInCurrentList((i16)object->character_id)) < 63 &&
           (((Unk00637cf0Area *)g_unk00acaff8)->mask &
            ((u64)1 << character_index)) != 0))) {
       takeoverobjects[index].contact_index =

@@ -1012,7 +1012,7 @@ static void Credits_TitlePath_004a6f40(char *dst) {
 
 extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x009363b0
-extern i16 g_9363b0[2];
+extern i16 id_DEFAULTCHARACTER[2];
 extern f32 g_unk009cadec;
 extern i32 g_unk009cacc4;
 extern i32 g_unk009cae54;
@@ -1037,7 +1037,7 @@ static void Titles_Init(WORLDINFO_s *world) {
   if (GAMEDEMO != 0)
     GAMEDEMO = 1;
   else
-    SetPlayerIDs(g_9363b0[0], g_9363b0[1]);
+    SetPlayerIDs(id_DEFAULTCHARACTER[0], id_DEFAULTCHARACTER[1]);
   Door_Reset();
   g_unk009cadec = 1.0f;
   if (GAMEDEMO == 0) {
@@ -1557,8 +1557,8 @@ extern i32 FreePlay;
 struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca898
 extern LEVELDATA_s *LastLData;
-extern i16 g_unk009363b4;
-extern i16 g_unk009363b8;
+extern i16 id_WEIRDO1;
+extern i16 id_WEIRDO2;
 
 // FUNCTION: LEGOBATMAN 0x004a8340
 static void FUN_004a8340(void) {
@@ -1591,9 +1591,9 @@ static void FUN_004a8340(void) {
           r = qrand() / 0x8000;
         }
         g_unk0093fa60 = PlayerList[r];
-        if (g_unk0093fa60 == g_unk009363b4 || g_unk0093fa60 == g_unk009363b8) {
+        if (g_unk0093fa60 == id_WEIRDO1 || g_unk0093fa60 == id_WEIRDO2) {
           i32 v = PlayerList[(r - 1) & 1];
-          if (v == g_unk009363b4 || v == g_unk009363b8) {
+          if (v == id_WEIRDO1 || v == id_WEIRDO2) {
             g_unk0093fa60 = -1;
           } else {
             g_unk0093fa60 = v;
@@ -1651,17 +1651,17 @@ void DrawObjectOnCharacter(WORLDINFO_s *, GameObject_s *, i32, nuhspecial_s *,
                            i32, i32, numtx_s *, i32, u32, numtx_s *, nuvec_s *,
                            f32, f32, i32, numtx_s *);
 // GLOBAL: LEGOBATMAN 0x00936438
-extern i16 g_unk00936438;
+extern i16 id_PENGUIN;
 // GLOBAL: LEGOBATMAN 0x0093643c
-extern i16 g_unk0093643c;
+extern i16 id_UMBRELLA;
 // GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
 // GLOBAL: LEGOBATMAN 0x009618ac
 extern i16 g_unk009618ac;
 // GLOBAL: LEGOBATMAN 0x009363fc
-extern i16 g_unk009363fc;
+extern i16 id_POISONBATTRAP;
 // GLOBAL: LEGOBATMAN 0x009363e0
-extern i16 g_unk009363e0;
+extern i16 id_TWOFACE;
 // GLOBAL: LEGOBATMAN 0x009cca74
 extern f32 PANEL3DMULX;
 // GLOBAL: LEGOBATMAN 0x009ccac4
@@ -1734,8 +1734,8 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       if (g_unk009ca978 == 0.0f) {
         g_unk009ca978 = a_time;
       }
-      if (g_unk0093fa60 == g_unk00936438) {
-        g_unk009ca97c = (Unk4a84c0Model *)APICharacterLoaded(g_unk0093643c);
+      if (g_unk0093fa60 == id_PENGUIN) {
+        g_unk009ca97c = (Unk4a84c0Model *)APICharacterLoaded(id_UMBRELLA);
         if (g_unk009ca97c != NULL && g_unk009ca97c->loaded != 0) {
           i32 id = g_unk009ca97c->id;
           g_unk009ca980 = &((Unk4a6580Cdata *)CDataList)[id];
@@ -1776,7 +1776,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
                          &g_unk009ca0e0, FRAMETIME * 30.0f, speed, FRAMETIME,
                          0.0f);
       }
-      if (g_unk0093fa60 == g_unk00936438 && g_unk009ca97c != NULL &&
+      if (g_unk0093fa60 == id_PENGUIN && g_unk009ca97c != NULL &&
           g_unk009ca97c->anims != NULL) {
         g_unk009c9f78.previous_animation = g_unk009c9f78.animation_index;
         g_unk009c9f78.requested_animation =
@@ -1788,13 +1788,15 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
                          &g_unk009c9f78, FRAMETIME * 30.0f,
                          g_unk009ca96c->p24->fac, FRAMETIME, 0.0f);
       }
-      if ((g_unk009ca96c->flags & 0x2000) || g_unk0093fa60 == g_unk009363fc) {
+      if ((g_unk009ca96c->flags & 0x2000) ||
+          g_unk0093fa60 == id_POISONBATTRAP) {
         sy = sz = sx = 0.175f;
       }
       scale.x = sx;
       scale.y = sy;
       scale.z = sz;
-      if ((g_unk009ca96c->flags & 0x2000) || g_unk0093fa60 == g_unk009363fc) {
+      if ((g_unk009ca96c->flags & 0x2000) ||
+          g_unk0093fa60 == id_POISONBATTRAP) {
         yrot = 0x2000;
       }
       pos.x = PANEL3DMULX * 0.25f;
@@ -1832,7 +1834,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
         DrawObjectOnCharacter(WORLD, &obj, -1, &special, locator, -1, locators,
                               0, -1, 0, 0, 1.0f, 1.0f, 0, 0);
       }
-      if (g_unk0093fa60 == g_unk009363e0) {
+      if (g_unk0093fa60 == id_TWOFACE) {
         NuSpecialFind(things_scene, &special, "silver_coin1", 0);
         if (NuSpecialExistsFn(&special) != 0) {
           FUN_00425ed0(g_unk0093fa60, (CHARACTERMODEL_s *)g_unk009ca968,
@@ -1841,9 +1843,9 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
                        0.25f);
         }
       }
-      if (g_unk0093fa60 == g_unk00936438 && g_unk009ca97c != NULL &&
+      if (g_unk0093fa60 == id_PENGUIN && g_unk009ca97c != NULL &&
           g_unk009ca97c->loaded != 0) {
-        FUN_0042aaf0((Unk42a990Obj *)&obj, g_unk0093643c,
+        FUN_0042aaf0((Unk42a990Obj *)&obj, id_UMBRELLA,
                      g_unk009ca96c->p24->b221, (numtx_s *)locators, 0, 0, 0,
                      (i32)&g_unk009c9f78);
       }
@@ -1863,7 +1865,7 @@ static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       }
       g_unk009cabb8 += FRAMETIME;
       if (g_unk009cabb8 > g_unk009cabbc &&
-          (g_unk0093fa60 != g_unk00936438 ||
+          (g_unk0093fa60 != id_PENGUIN ||
            (g_unk009ca97c != NULL && g_unk009ca97c->loaded != 0))) {
         g_unk009cabb8 = 0.0f;
         if (g_unk009ca96c->flags & 0x2000) {
@@ -2096,7 +2098,8 @@ static void LoadAreaData(bgprocinfo_s *) {
       MakeFreePlayModelList(Area_PlayerModelList[0].model_id,
                             Area_PlayerModelList[1].model_id, area, level, 0);
     else
-      MakeFreePlayModelList(g_9363b0[0], g_9363b0[1], area, level, 0);
+      MakeFreePlayModelList(id_DEFAULTCHARACTER[0], id_DEFAULTCHARACTER[1],
+                            area, level, 0);
     list = ((Unk4a64e0Entry *)FreePlayModelList);
     story = ((Unk4a64e0Entry *)Area_StoryModelList);
     g_unk009ca1dc = 0;
@@ -4133,7 +4136,7 @@ void FUN_004ac000(void) {
 
   if (g_unk009629c4 == -1 || g_unk009629c4 != g_unk00aca34c) {
     Area_Configure(g_unk009629c4, g_unk00aca8c4,
-                   (AreaExtraModel *)g_unk009363ac, &g_9363b0[0]);
+                   (AreaExtraModel *)g_unk009363ac, &id_DEFAULTCHARACTER[0]);
   }
   if (AREA_HAS(0xc000)) {
     has_dialog = 1;
@@ -4747,13 +4750,13 @@ extern char *g_unk0093a4d0[];
 // GLOBAL: LEGOBATMAN 0x00acb820
 extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x009363bc
-extern i16 g_unk009363bc;
+extern i16 id_BATMAN;
 // GLOBAL: LEGOBATMAN 0x009364e8
-extern i16 g_unk009364e8;
+extern i16 id_BATGIRL;
 // GLOBAL: LEGOBATMAN 0x00936480
-extern i16 g_unk00936480;
+extern i16 id_VILLAINSUPERKIT;
 // GLOBAL: LEGOBATMAN 0x0093647c
-extern i16 g_unk0093647c;
+extern i16 id_HEROSUPERKIT;
 // GLOBAL: LEGOBATMAN 0x00ad12b4
 extern i32 g_unk00ad12b4;
 // GLOBAL: LEGOBATMAN 0x009cced4
@@ -4946,8 +4949,8 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if (world->config_count > 0)
     GizFlock_ConfigureExtras(
         world, ConfigBuffer,
-        (Unk4a84c0Model *)APICharacterLoaded(g_unk009363bc) != 0 ||
-            (Unk4a84c0Model *)APICharacterLoaded(g_unk009364e8) != 0);
+        (Unk4a84c0Model *)APICharacterLoaded(id_BATMAN) != 0 ||
+            (Unk4a84c0Model *)APICharacterLoaded(id_BATGIRL) != 0);
   GizmoBlowupResetNameTable();
   LoadGizmoSys(world->gizmoSys2b0c, world, world->config_file);
   if (g_unk00ab39d0.abort != 0)
@@ -4969,11 +4972,11 @@ void WorldInfo_Load(WORLDINFO_s *world) {
     }
     if ((AREAF(0x7c, u32) & 0x8000) != 0)
       ((void (*)(MINIKIT *, i32, variptr_u *, variptr_u *, i32))MiniKit_Load)(
-          &WF(0x2994, MINIKIT) + g_unk00ad12b4, g_unk00936480, &world->buf104,
-          &world->bufEnd108, 0);
+          &WF(0x2994, MINIKIT) + g_unk00ad12b4, id_VILLAINSUPERKIT,
+          &world->buf104, &world->bufEnd108, 0);
     else if ((AREAF(0x7c, u32) & 0x4000) != 0)
       ((void (*)(MINIKIT *, i32, variptr_u *, variptr_u *, i32))MiniKit_Load)(
-          &WF(0x2994, MINIKIT) + g_unk00ad12b4, g_unk0093647c, &world->buf104,
+          &WF(0x2994, MINIKIT) + g_unk00ad12b4, id_HEROSUPERKIT, &world->buf104,
           &world->bufEnd108, 0);
     if ((&WF(0x2994, MINIKIT))[g_unk00ad12b4].gscn != 0)
       MiniKit_InitPieces(&WF(0x2994, MINIKIT) + g_unk00ad12b4, 15,

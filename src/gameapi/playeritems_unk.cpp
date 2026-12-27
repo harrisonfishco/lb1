@@ -7072,7 +7072,7 @@ void SlowWeaponOut(GameObject_s *object) {
             object->b9db = (i8)LEGOCONTEXT_WEAPONOUT;
             object->s9d0 = (i16)action;
             object->f98c =
-                AnimDuration(object->type15b0, (i16)action, 0.0f, 0.0f, 1);
+                AnimDuration(object->character_id, (i16)action, 0.0f, 0.0f, 1);
             object->weapon_scale = 0.0f;
             return;
           }
@@ -7132,7 +7132,7 @@ void WeaponOutCode(GameObject_s *object) {
   end = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 1);
   object->weapon_scale_state = 1;
   object->weapon_scale_rate =
-      1.0f / AnimDuration(object->type15b0, object->s9d0, start, end, 0);
+      1.0f / AnimDuration(object->character_id, object->s9d0, start, end, 0);
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
       GameAudio_PlaySfx(0x53, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
@@ -7311,7 +7311,7 @@ void SlowWeaponIn(GameObject_s *object) {
             object->b9db = (i8)LEGOCONTEXT_WEAPONIN;
             object->s9d0 = (i16)action;
             object->f98c =
-                AnimDuration(object->type15b0, (i16)action, 0.0f, 0.0f, 1);
+                AnimDuration(object->character_id, (i16)action, 0.0f, 0.0f, 1);
             object->weapon_scale = 1.0f;
             return;
           }
@@ -7367,7 +7367,7 @@ void WeaponInCode(GameObject_s *object) {
   f32 end = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 1);
   object->weapon_scale_state = 2;
   object->weapon_scale_rate =
-      1.0f / AnimDuration(object->type15b0, object->s9d0, start, end, 0);
+      1.0f / AnimDuration(object->character_id, object->s9d0, start, end, 0);
   if ((object->p54->model_flags & 8) != 0) {
     if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
       GameAudio_PlaySfx(0x52, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
@@ -7803,7 +7803,7 @@ extern i32 g_unk00ace0ac;
 // GLOBAL: LEGOBATMAN 0x00ace0b0
 extern i32 g_unk00ace0b0;
 // GLOBAL: LEGOBATMAN 0x009364b8
-extern u16 g_unk009364b8;
+extern u16 id_CROCODILE;
 // GLOBAL: LEGOBATMAN 0x00ac7454
 extern i32 g_unk00ac7454;
 // GLOBAL: LEGOBATMAN 0x00ab3994
@@ -7850,7 +7850,7 @@ nuvec_s *FUN_0063a750(Unk63a750Obj *attacker, Unk63a750Obj *target, f32 unused,
             (attacker->def->data->flags13c & 0x800000)) {
           damage = -1;
         }
-        if (attacker->w15b0 == g_unk009364b8) {
+        if (attacker->w15b0 == id_CROCODILE) {
           damage = 2;
         }
         if (!(((Unk0063a2f0Slot *)CInfo)[target->context].flags & 0x80)) {

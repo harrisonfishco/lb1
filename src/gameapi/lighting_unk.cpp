@@ -916,11 +916,11 @@ struct CutStopInfo_unk;
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern CutStopInfo_unk *g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x00ad7555
-extern u8 g_unk00ad7555;
+extern u8 CutSceneCameraCTRL;
 // GLOBAL: LEGOBATMAN 0x00ad7556
-extern u8 g_unk00ad7556;
+extern u8 cutscenecam_usefocusloc;
 // GLOBAL: LEGOBATMAN 0x00ad7558
-extern i32 g_unk00ad7558;
+extern i32 cutscenecamchange;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00a97c40
@@ -928,13 +928,13 @@ extern f32 dof_fstop;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00ad7568
-extern f32 g_unk00ad7568;
+extern f32 cutscenecam_fstop;
 // GLOBAL: LEGOBATMAN 0x00ad755c
-extern f32 g_unk00ad755c;
+extern f32 cutscenecam_focalLength;
 // GLOBAL: LEGOBATMAN 0x00ad7560
-extern f32 g_unk00ad7560;
+extern f32 cutscenecam_focusDistance;
 // GLOBAL: LEGOBATMAN 0x00ad7510
-extern nuvec_s g_unk00ad7510;
+extern nuvec_s cutscenecam_focusloc;
 
 // GLOBAL: LEGOBATMAN 0x0086e14c
 static const f32 g_unk0086e14c = 22.0f;
@@ -950,7 +950,7 @@ void FUN_0063f0f0(void) {
     blk.f4 = 1;
   }
   blk.f5 = (g_unk00acb71c == 0);
-  if (g_unk00ad7555 == 0 && g_unk00ad7558 <= 0) {
+  if (CutSceneCameraCTRL == 0 && cutscenecamchange <= 0) {
     if (Players_AveragePos(&pos, 0) != 0 || editor_active != 0) {
       if (g_unk00ad0bc8 != 0) {
         g_unk00ad0bd4 = dof_fstop;
@@ -968,21 +968,21 @@ void FUN_0063f0f0(void) {
       }
     }
   } else {
-    g_unk00ad7558 -= 1;
-    if (!(g_unk00ad7568 > 1.0f))
+    cutscenecamchange -= 1;
+    if (!(cutscenecam_fstop > 1.0f))
       return;
-    if (!(g_unk008515b0 > g_unk00ad7568))
+    if (!(g_unk008515b0 > cutscenecam_fstop))
       return;
-    blk.f2 = g_unk00ad755c;
-    if (g_unk00ad7556 != 0) {
-      NuVecInvMtxRotateTranslate_00692400(&pos, &g_unk00ad7510,
+    blk.f2 = cutscenecam_focalLength;
+    if (cutscenecam_usefocusloc != 0) {
+      NuVecInvMtxRotateTranslate_00692400(&pos, &cutscenecam_focusloc,
                                           (numtx_s *)NuCameraGetMtx());
       blk.f3 = pos.z;
     } else {
-      blk.f3 = g_unk00ad7560 * 10.0;
+      blk.f3 = cutscenecam_focusDistance * 10.0;
     }
     if (blk.f3 > 0.0f) {
-      blk.f1 = NuCameraCalcAperture(blk.f2, g_unk00ad7568);
+      blk.f1 = NuCameraCalcAperture(blk.f2, cutscenecam_fstop);
       blk.active = 1;
     }
   }

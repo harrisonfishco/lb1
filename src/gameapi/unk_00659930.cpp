@@ -717,7 +717,7 @@ struct PushObj {
   char pad1421[0x1578 - 0x1421];
   void *p1578;
   char pad157c[0x15b0 - 0x157c];
-  i16 type15b0;
+  i16 character_id;
 };
 struct GameObject_s;
 struct ANIMPACKET_s;
@@ -1038,7 +1038,7 @@ void PushCode(PushObj *object, i32 allow_push) {
       ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
       object->context_animation = g_unk00961958;
       object->context_timer = AnimDuration(
-          object->type15b0, object->context_animation, 0.0f, 0.0f, 0);
+          object->character_id, object->context_animation, 0.0f, 0.0f, 0);
       if (object->context_timer <= 0.0f) {
         object->context_timer = 0.3f;
       }
@@ -1130,7 +1130,7 @@ void PushCode(PushObj *object, i32 allow_push) {
                   qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f, 0);
         NewBuzzFrames(object->pad->pad, 1, 0);
       }
-      if (object->context_timer > AnimDuration(object->type15b0,
+      if (object->context_timer > AnimDuration(object->character_id,
                                                object->context_animation, 0.0f,
                                                0.0f, 1)) {
         if (g_unk009604bc != -1 && object->character_context == g_unk009604bc) {

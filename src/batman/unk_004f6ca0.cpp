@@ -1752,7 +1752,7 @@ static void LoadPermData(u32 *p, i32 end) {
         BatIdent.unknown_5c = 0.0f;
         BatIdent.time = 0.0f;
         BatIdent.music_track = -1;
-        g_unk00ad7555 = 0;
+        CutSceneCameraCTRL = 0;
       }
     }
   }
@@ -1843,9 +1843,9 @@ struct Cam4f5ae0 {
   f32 pad44, pad48;
   f32 f4c, f50;
 };
-extern numtx_s g_unk00ad7490;
-extern u8 g_unk00ad7555;
-extern f32 g_unk00ad755c;
+extern numtx_s cutscenecammtx;
+extern u8 CutSceneCameraCTRL;
+extern f32 cutscenecam_focalLength;
 extern numtl_s *g_unk00a97cf0;
 extern f32 NuCameraFocalLenToFOV(f32 focal_length);
 void NuCameraSet(i32 a);
@@ -1865,10 +1865,11 @@ struct F8View {
 };
 // FUNCTION: LEGOBATMAN 0x004f5ae0
 static void Unk_004f5ae0(void) {
-  if (g_unk00944150 != 0 && g_unk009cd0b8 == 6 && g_unk00ad7555 != 0) {
-    *(SpecialMtx *)((Unk4f4ea0Cam *)pNuCam) = (*(SpecialMtx *)&g_unk00ad7490);
-    if (g_unk00ad755c > 0.0f) {
-      ((Cam4f5ae0 *)pNuCam)->f40 = NuCameraFocalLenToFOV(g_unk00ad755c);
+  if (g_unk00944150 != 0 && g_unk009cd0b8 == 6 && CutSceneCameraCTRL != 0) {
+    *(SpecialMtx *)((Unk4f4ea0Cam *)pNuCam) = (*(SpecialMtx *)&cutscenecammtx);
+    if (cutscenecam_focalLength > 0.0f) {
+      ((Cam4f5ae0 *)pNuCam)->f40 =
+          NuCameraFocalLenToFOV(cutscenecam_focalLength);
       if (((Unk4f4ea0Game *)Game_)->f10 != 0) {
         ((Cam4f5ae0 *)pNuCam)->f40 = ((Cam4f5ae0 *)pNuCam)->f40 * 0.75;
       }
@@ -3688,108 +3689,108 @@ struct CHARFIXUP_s {
   i16 *id;
 };
 typedef struct CHARFIXUP_s CHARFIXUP;
-extern i16 g_unk009363b4;
-extern i16 g_unk009363b8;
-extern i16 g_unk009363bc;
-extern u16 g_unk009363c4;
-extern i16 g_unk009363c0;
-extern i16 g_unk009363c8;
-extern u16 g_unk009363cc;
-extern i16 g_unk009363d4;
-extern i16 g_unk009363e0;
-extern u16 dat_009363e4;
-extern u16 g_unk009363e8;
-extern i16 g_unk009363ec;
-extern i16 g_unk009363f4;
-extern u16 g_unk009363f8;
-extern i16 g_unk009363fc;
-extern i16 g_unk00936400;
-extern i16 g_unk00936404;
-extern i16 g_unk00936408;
-extern i16 g_unk0093640c;
-extern i16 g_unk00936410;
-extern i16 g_unk00936414;
-extern i16 g_unk00936418;
-extern i16 g_unk0093641c;
-extern i16 g_unk00936420;
-extern u16 g_unk0093642c;
-extern i16 g_unk00936434;
-extern i16 g_unk00936438;
-extern i16 g_unk0093643c;
-extern u16 g_unk00936440;
-extern u16 g_unk00936444;
-extern u16 g_unk00936448;
-extern i16 g_unk00936454;
-extern i16 g_unk00936458;
-extern u16 g_unk00936460;
+extern i16 id_WEIRDO1;
+extern i16 id_WEIRDO2;
+extern i16 id_BATMAN;
+extern u16 id_BATCAR;
+extern i16 id_ROBIN;
+extern i16 id_ALFRED;
+extern u16 id_HENCHMAN;
+extern i16 id_GLIDEPACK;
+extern i16 id_TWOFACE;
+extern u16 id_HARLEYQUINN;
+extern u16 id_CATWOMAN;
+extern i16 id_CATWOMAN2;
+extern i16 id_RIDDLER;
+extern u16 id_MADHATTER;
+extern i16 id_POISONBATTRAP;
+extern i16 id_CIVVY;
+extern i16 id_WHIP;
+extern i16 id_PENGUIN_BOMB;
+extern i16 id_PENGUIN_GOON;
+extern i16 id_PENGUIN_GOON_GUN;
+extern i16 id_JOKER_GOON;
+extern i16 id_JOKER_GOON_GUN;
+extern i16 id_RIDDLER_GOON;
+extern i16 id_RIDDLER_GOON_GUN;
+extern u16 id_DODGEM;
+extern i16 id_CLAYFACE;
+extern i16 id_PENGUIN;
+extern i16 id_UMBRELLA;
+extern u16 id_POISONIVY;
+extern u16 id_BATBIKE;
+extern u16 id_BATMOBILE;
+extern i16 id_MRFREEZE;
+extern i16 id_POLICECHOPPER;
+extern u16 id_POLICEMAN1;
 extern i16 id_BAT;
-extern i16 g_unk0093646c;
-extern u16 g_unk00936470;
-extern u16 g_unk00936474;
-extern u16 g_unk00936478;
-extern i16 g_unk0093647c;
-extern i16 g_unk00936480;
-extern u16 g_unk00936484;
-extern u16 g_unk00936488;
-extern u16 g_unk0093648c;
-extern u16 g_unk00936490;
-extern i16 g_unk00936494;
-extern i16 g_unk00936498;
+extern i16 id_RAT;
+extern u16 id_BATBOAT;
+extern u16 id_ROBINJETSKI;
+extern u16 id_POLICEJETSKI;
+extern i16 id_HEROSUPERKIT;
+extern i16 id_VILLAINSUPERKIT;
+extern u16 id_ROBINSUB;
+extern u16 id_PENGUIN_SUB;
+extern u16 id_PENGUIN_UBOAT;
+extern u16 id_WATER_CANNON;
+extern i16 id_PENG_MINES;
+extern i16 id_JOKER;
 // GLOBAL: LEGOBATMAN 0x009364a0
-extern i16 g_unk009364a0;
+extern i16 id_TWO_FACE_TRUCK;
 extern i16 id_DRAGBOMBGROUND;
 extern i16 id_DRAGBOMBAIR;
 extern i16 id_DRAGBOMBWATER;
-extern i16 id_DRAGBOMBLAND;
-extern i16 id_DRAGBOMBSPACE;
-extern u16 g_unk009364b8;
-extern u16 g_unk009364c0;
-extern u16 g_unk009364c4;
-extern u16 g_unk009364c8;
-extern u16 g_unk009364cc;
-extern i16 g_unk009364d0;
-extern u16 g_unk009364d4;
-extern u16 g_unk009364d8;
-extern u16 g_unk009364dc;
-extern u16 g_unk009364e0;
-extern u16 g_unk009364e4;
-extern i16 g_unk009364e8;
-extern u16 g_unk009364ec;
-extern u16 g_unk009364f0;
+extern i16 id_DRAGBOMBBONUS;
+extern i16 id_DRAGBOMBBONUS2;
+extern u16 id_CROCODILE;
+extern u16 id_BATWING;
+extern u16 id_SCARECROWPLANE;
+extern u16 id_BATTANK;
+extern u16 id_JOKERCOPTER;
+extern i16 id_JGOONHELI;
+extern u16 id_MANBAT;
+extern u16 id_KILLERMOTH;
+extern u16 id_TREX;
+extern u16 id_RAPTOR;
+extern u16 id_NIGHTWING;
+extern i16 id_BATGIRL;
+extern u16 id_JOKERTRUCK;
+extern u16 id_HARLEY4X4;
 // GLOBAL: LEGOBATMAN 0x009364f4
-extern i16 g_unk009364f4;
-extern u16 g_unk009364f8;
-extern u16 g_unk009364fc;
-extern i16 g_936500;
-extern i16 g_unk00936510;
-extern u16 g_unk00936504;
-extern u16 g_unk00936508;
-extern u16 g_unk0093650c;
-extern u16 g_unk00936534;
-extern u16 g_unk00936530;
-extern u16 g_unk00936514;
-extern u16 MoveAimCharacterId;
-extern i16 g_unk00936538;
+extern i16 id_BOMBCAR;
+extern u16 id_STOMPYROBOT;
+extern u16 id_POLICECHOPPERBOSS;
+extern i16 id_WRECKINGBALLARM;
+extern i16 id_POLICETRUCK;
+extern u16 id_BATCOPTER;
+extern u16 id_DUSTBINLORRY;
+extern u16 id_KILLERCROCJETSKI;
+extern u16 id_BOSSBOT;
+extern u16 id_COMMIGORDON;
+extern u16 id_CLOWNWALKER;
+extern u16 id_CLOWNWALKERP2;
+extern i16 id_FAIRCRANE;
 // GLOBAL: LEGOBATMAN 0x0093653c
-extern i16 g_unk0093653c;
-extern u16 g_unk00936540;
-extern u16 g_unk00936544;
-extern u16 g_unk00936548;
-extern u16 g_93654c;
-extern i16 g_unk00936550;
-extern i16 g_unk00936554;
-extern i16 g_unk00936558;
-extern u16 g_unk0093655c;
-extern u16 g_unk00936560;
-extern u16 g_unk00936564;
+extern i16 id_BULLDOZER;
+extern u16 id_WALKERSUIT;
+extern u16 id_HOVERGUNKER;
+extern u16 id_RIDDLERJET;
+extern u16 id_RIDECROC;
+extern i16 id_DUMMYCHAR;
+extern i16 id_DUMMYCHARB;
+extern i16 id_DUMMYCHARC;
+extern u16 id_POLICEBIKE;
+extern u16 id_ICECREAMVAN;
+extern u16 id_BIGMOWER;
 // GLOBAL: LEGOBATMAN 0x00936578
 extern CHARFIXUP g_unk00936578[112];
 // GLOBAL: LEGOBATMAN 0x009363bc
-extern i16 g_unk009363bc;
+extern i16 id_BATMAN;
 // GLOBAL: LEGOBATMAN 0x009363c0
-extern i16 g_unk009363c0;
+extern i16 id_ROBIN;
 // GLOBAL: LEGOBATMAN 0x009363b0
-extern i16 g_9363b0[2];
+extern i16 id_DEFAULTCHARACTER[2];
 // GLOBAL: LEGOBATMAN 0x00937394
 extern CHARVARIANT g_unk00937394[14];
 struct CHEATENTRY_s {
@@ -3868,9 +3869,9 @@ extern EDATA_s *EDataList;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 // GLOBAL: LEGOBATMAN 0x009363b4
-extern i16 g_unk009363b4;
+extern i16 id_WEIRDO1;
 // GLOBAL: LEGOBATMAN 0x009363b8
-extern i16 g_unk009363b8;
+extern i16 id_WEIRDO2;
 struct SGO_Action_s;
 // GLOBAL: LEGOBATMAN 0x00942cb0
 extern SGO_Action_s *g_unk00942cb0;
@@ -3992,9 +3993,9 @@ static void Unk_004f7d80(i32 show_legal) {
   FixUpCharacters(g_unk00936578);
   MiniKits_Init(THINGS_BUF, THINGS_END);
   CharacterBitsAlloc((u32 *)THINGS_BUF);
-  g_9363b0[0] = g_unk009363bc;
-  g_9363b0[1] = g_unk009363c0;
-  SetPlayerIDs(g_9363b0[0], g_9363b0[1]);
+  id_DEFAULTCHARACTER[0] = id_BATMAN;
+  id_DEFAULTCHARACTER[1] = id_ROBIN;
+  SetPlayerIDs(id_DEFAULTCHARACTER[0], id_DEFAULTCHARACTER[1]);
   CharVariants_Init(g_unk00937394, 0xe);
   CheatSys_Init(g_unk00937dc8);
   LDataList = Levels_ConfigureList("levels\\levels.txt", THINGS_BUF, THINGS_END,
@@ -4006,8 +4007,8 @@ static void Unk_004f7d80(i32 show_legal) {
   (*(EpisodeRec **)&EDataList) = Episodes_ConfigureList(
       "levels\\episodes.txt", THINGS_BUF, THINGS_END, 6, &EPISODECOUNT);
   Customiser::Configure("chars\\weirdo\\customiser_data.txt", THINGS_BUF,
-                        THINGS_END, g_unk009363b4, g_unk009363b8, 0xc, 0x12,
-                        0xf, LevelObject_FindIndexFromName);
+                        THINGS_END, id_WEIRDO1, id_WEIRDO2, 0xc, 0x12, 0xf,
+                        LevelObject_FindIndexFromName);
   FUN_00434120();
   InitGameAfterConfig();
   CutScenes_ConfigureList("cut\\cutscenes.txt", THINGS_BUF, permbuffer_end);

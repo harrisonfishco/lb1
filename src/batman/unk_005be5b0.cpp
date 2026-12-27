@@ -232,7 +232,7 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
     if (required_flags != 0 &&
         (object->flags1f8 & required_flags) != required_flags)
       continue;
-    if (character_id != -1 && object->type15b0 != character_id)
+    if (character_id != -1 && object->character_id != character_id)
       continue;
     if (alive_only != 0 &&
         (object->b257 != 0 || (CInfo[object->b9db].flags & 0x8000)))
@@ -262,7 +262,7 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
         object->b257 != 0 || (object->flags130c & 0x20) ||
         (CInfo[object->b9db].flags & 0x8000))
       continue;
-    if (character_id != -1 && object->type15b0 != character_id)
+    if (character_id != -1 && object->character_id != character_id)
       continue;
     if (player_index >= 0) {
       if (player_index < 2) {
@@ -1335,9 +1335,9 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
   if (object != NULL) {
     if (!(object->flags1418 & 0x800) && object->p1158 != NULL &&
         object->p1158->p54->name_id != -1)
-      model = object->p1158->type15b0;
+      model = object->p1158->character_id;
     else
-      model = object->type15b0;
+      model = object->character_id;
   } else if (model == -1) {
     return txt_UNKNOWN;
   }

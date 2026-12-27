@@ -924,8 +924,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               object->b9d9 = 5;
               object->s9d0 = LEGOACT_SUPERCARRY_BASH;
               object->flags9e4 &= ~0x40;
-              object->f98c =
-                  AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+              object->f98c = AnimDuration(object->character_id, object->s9d0,
+                                          0.0f, 0.0f, 1);
               if (object->f98c <= 0.0f) {
                 object->f98c = 0.5f;
               }
@@ -941,8 +941,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               object->b9d9 = 4;
               object->s9d0 = LEGOACT_SUPERCARRY_THROW;
               object->flags9e4 &= ~0x40;
-              object->f98c =
-                  AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+              object->f98c = AnimDuration(object->character_id, object->s9d0,
+                                          0.0f, 0.0f, 1);
               if (object->f98c <= 0.0f) {
                 object->f98c = 0.5f;
               }
@@ -963,8 +963,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               object->b9d9 = 1;
               object->s9d0 = LEGOACT_SUPERCARRY_PUTDOWN;
               object->flags9e4 &= ~0x40;
-              object->f98c =
-                  AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+              object->f98c = AnimDuration(object->character_id, object->s9d0,
+                                          0.0f, 0.0f, 1);
               if (object->f98c <= 0.0f) {
                 object->f98c = 0.5f;
               }
@@ -1008,7 +1008,7 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         object->velocity.y = SUPERCARRY_JUMPSPEED;
         if (HAS_ANIM(object, object->s9d0)) {
           object->f998 =
-              AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 0);
+              AnimDuration(object->character_id, object->s9d0, 0.0f, 0.0f, 0);
         } else {
           object->f998 =
               (-object->velocity.y / OF(object->p54->p24, f32, 0xb8)) * 2.0f;
@@ -1128,8 +1128,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
               object->s9d0 = LEGOACT_SUPERCARRY_LAND;
             }
             if (object->s9d0 != -1 && HAS_ANIM(object, object->s9d0)) {
-              object->f98c =
-                  AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+              object->f98c = AnimDuration(object->character_id, object->s9d0,
+                                          0.0f, 0.0f, 1);
               if (object->f98c <= 0.0f) {
                 object->f98c = 0.5f;
               }
