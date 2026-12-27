@@ -2,6 +2,8 @@
 """The shared decomp tools for this repository: tools/decomp.py TOOL ARGUMENTS...
 
     tools/decomp.py whyline 0x0041de50       # address or name of a // FUNCTION: or // STUB:
+    tools/decomp.py symbols                  # the comments' names and addresses as build/symbols.csv; --check, --problems
+    SYMBOLS=build/symbols.csv make check     # the same check, from that file instead of the comments (make match too)
     tools/decomp.py TOOL --help
 
 The tools are in the submodule tools/decomp-tools. Lb1 is all they have to know about this repository. The scripts
