@@ -88,6 +88,16 @@ extern "C" Head g_obj00acad30;
 } // namespace CustomiserMenu
 // g_obj00acad30 as this file reads it. The type of the object itself stays
 // incomplete here: with its size known, FUN_006130b0 compiles differently.
+struct CustomiserRecord00acaec0 { // size 0x60
+  i32 unknown_00[9];
+  i32 active;      // 0x24
+  f32 f28;         // 0x28
+  f32 f2c;         // 0x2c
+  f32 position[3]; // 0x30
+  i32 unknown_3c[5];
+  i32 angle; // 0x50
+  i32 unknown_54[3];
+};
 struct CustomiserSettingsView {
   u8 *saved;          // 0x00
   Unk00acad34 *chars; // 0x04
@@ -100,6 +110,21 @@ struct CustomiserSettingsView {
   i32 f48;            // 0x48
   u8 pad4c[0x7c - 0x4c];
   i32 f7c; // 0x7c
+  u8 pad80[0xc8 - 0x80];
+  i32 fc8[2];                          // 0xc8
+  f32 mtx[32];                         // 0xd0, two matrices
+  f32 f150[2][4];                      // 0x150
+  i32 rot[6];                          // 0x170, two sets of angles
+  f32 f188[2];                         // 0x188
+  CustomiserRecord00acaec0 records[2]; // 0x190
+  void *material;                      // 0x250
+  u32 buffer_start;                    // 0x254
+  u32 buffer;                          // 0x258
+  u32 buffer_end;                      // 0x25c
+  u32 load_state;                      // 0x260
+  u8 pad264[0x270 - 0x264];
+  f32 f270; // 0x270
+  i32 f274; // 0x274
 };
 #define CUSTOMISER_SETTINGS ((CustomiserSettingsView *)&g_obj00acad30)
 
@@ -119,11 +144,6 @@ public:
   static void LoadAll(WORLDINFO_s *world);
   static void Draw3D();
 };
-
-u32 g_unk00acaf84;
-u32 g_unk00acaf88;
-u32 g_unk00acaf8c;
-u32 g_unk00acaf90;
 
 i32 g_unk00acacf4;
 
@@ -311,16 +331,16 @@ void Unk_0060ff20(i32 i, i32 v) {
 
 // FUNCTION: LEGOBATMAN 0x0060ff40
 void Unk0060ff40(u32 *buf, u32 buf_end) {
-  g_unk00acaf90 = 0;
-  g_unk00acaf8c = 0;
-  g_unk00acaf88 = 0;
-  g_unk00acaf84 = 0;
+  CUSTOMISER_SETTINGS->load_state = 0;
+  CUSTOMISER_SETTINGS->buffer_end = 0;
+  CUSTOMISER_SETTINGS->buffer = 0;
+  CUSTOMISER_SETTINGS->buffer_start = 0;
   u32 cur = *buf;
   if (cur + 0x200000 <= buf_end) {
-    g_unk00acaf88 = cur;
-    g_unk00acaf84 = cur;
+    CUSTOMISER_SETTINGS->buffer = cur;
+    CUSTOMISER_SETTINGS->buffer_start = cur;
     *buf += 0x200000;
-    g_unk00acaf8c = *buf;
+    CUSTOMISER_SETTINGS->buffer_end = *buf;
   }
 }
 
@@ -470,20 +490,19 @@ Customiser006101c0 *Customiser006101c0::Init() {
   return p;
 }
 
-f32 g_unk00acae00[32];
-i32 g_unk00acaea0[6];
-
 // FUNCTION: LEGOBATMAN 0x00610220
-f32 *Unk_00610220(i32 i) { return ((f32(*)[16]) & g_unk00acae00[12])[i]; }
+f32 *Unk_00610220(i32 i) {
+  return ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i];
+}
 
 // FUNCTION: LEGOBATMAN 0x00610230
-i32 Unk_00610230(i32 i) { return g_unk00acaea0[i * 3]; }
+i32 Unk_00610230(i32 i) { return CUSTOMISER_SETTINGS->rot[i * 3]; }
 
 // FUNCTION: LEGOBATMAN 0x00610240
-i32 Unk_00610240(i32 i) { return g_unk00acaea0[i * 3 + 2]; }
+i32 Unk_00610240(i32 i) { return CUSTOMISER_SETTINGS->rot[i * 3 + 2]; }
 
 // FUNCTION: LEGOBATMAN 0x00610250
-f32 *Unk_00610250(i32 i) { return &g_unk00acae00[i * 16]; }
+f32 *Unk_00610250(i32 i) { return &CUSTOMISER_SETTINGS->mtx[i * 16]; }
 
 struct Unk610260Item {
   char *name;
@@ -1195,9 +1214,7 @@ struct Mtl006111a0 {
 i32 g_unk00acacf0;
 // GLOBAL: LEGOBATMAN 0x00963594
 extern i32 g_unk00963594;
-// GLOBAL: LEGOBATMAN 0x00acaf80
-void *g_unk00acaf80;
-#define MTL006111A0 ((Mtl006111a0 *)g_unk00acaf80)
+#define MTL006111A0 ((Mtl006111a0 *)CUSTOMISER_SETTINGS->material)
 void Unk_0060f8d0(char *path);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
@@ -1310,7 +1327,7 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
       }
     }
   }
-  g_unk00acaf80 = NuMtlCreate(1);
+  CUSTOMISER_SETTINGS->material = NuMtlCreate(1);
   MTL006111A0->f54 = 0.0f;
   MTL006111A0->f58 = 0.0f;
   MTL006111A0->f5c = 0.0f;
@@ -1606,8 +1623,6 @@ struct World006118e0 {
   char pad0[0x2b08];
   i32 **table;
 };
-extern f32 g_unk00acae00[32];
-extern i32 g_unk00acaea0[6];
 // GLOBAL: LEGOBATMAN 0x00acacc8
 i32 g_arr00acacc8[2][5];
 // GLOBAL: LEGOBATMAN 0x00aca960
@@ -1641,7 +1656,7 @@ void FUN_006118e0(World006118e0 *world) {
   }
   if (((World006118e0 *)(World00610ce0 *)WORLD)->table[g_unk00963508] != 0) {
     for (i = 0; i < 2; i++) {
-      MtxSetIdentity006118e0(&g_unk00acae00[i * 16]);
+      MtxSetIdentity006118e0(&CUSTOMISER_SETTINGS->mtx[i * 16]);
       VuVec00612dd0 a((f32 *)(((World006118e0 *)(World00610ce0 *)WORLD)
                                   ->table[g_unk00963508][2] +
                               i * 24));
@@ -1653,10 +1668,11 @@ void FUN_006118e0(World006118e0 *world) {
       VuVec00612dd0 e = d;
       e.y = 0.0f;
       NuVec4NormInline(&e.x, &e.x);
-      g_unk00acaea0[i * 3] = 0;
-      g_unk00acaea0[i * 3 + 1] = NuAtan2D(d.x, d.z) + 0x8000;
-      CustomiserEulerToMtxUnk(&g_unk00acae00[i * 16], &g_unk00acaea0[i * 3]);
-      NuMtxSetTransInline(&g_unk00acae00[i * 16], &a.x);
+      CUSTOMISER_SETTINGS->rot[i * 3] = 0;
+      CUSTOMISER_SETTINGS->rot[i * 3 + 1] = NuAtan2D(d.x, d.z) + 0x8000;
+      CustomiserEulerToMtxUnk(&CUSTOMISER_SETTINGS->mtx[i * 16],
+                              &CUSTOMISER_SETTINGS->rot[i * 3]);
+      NuMtxSetTransInline(&CUSTOMISER_SETTINGS->mtx[i * 16], &a.x);
       ((CustomiserInternal *)(u8 **)&g_obj00acad30)
           ->Vec_SetRandomZ((NuVecAng_s *)&((f32 *)g_arr00acacc8)[i * 5]);
       ((CustomiserInternal *)(u8 **)&g_obj00acad30)
@@ -1733,7 +1749,7 @@ void FUN_00611d20(nuvec_s *position, nuvec_s *target) {
     cur.z = p[2];
     cur.y = cur.y - (f64)0.9f;
     ((Obj00672ad0 *)(u8 **)&g_obj00acad30)->GetModes(&mode_a, &mode_b);
-#define CAMSLOTS ((CamSlot00611d20 *)&g_unk00acae00[12])
+#define CAMSLOTS ((CamSlot00611d20 *)&CUSTOMISER_SETTINGS->mtx[12])
     look.x = CAMSLOTS[0].x;
     look.y = CAMSLOTS[0].y;
     look.z = CAMSLOTS[0].z;
@@ -2345,7 +2361,6 @@ struct CustCounts00612c20 {
   i32 counts[0xb];
 };
 extern i32 g_unk00acacf0;
-extern void *g_unk00acaf80;
 void FUN_00611640();
 void NuMtlDestroy(struct MtlFlags *material);
 
@@ -2384,8 +2399,8 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
         }
       }
     }
-    if (g_unk00acaf80 != NULL) {
-      NuMtlDestroy((struct MtlFlags *)g_unk00acaf80);
+    if (CUSTOMISER_SETTINGS->material != NULL) {
+      NuMtlDestroy((struct MtlFlags *)CUSTOMISER_SETTINGS->material);
     }
     if (owner->f52ec != 0) {
       NuGScnRemove((nugscn_s *)owner->f52ec);
@@ -2424,20 +2439,6 @@ struct WorldHdr00612dd0 {
   char *level;
 };
 #define PL00612DD0(n) ((Pl00612dd0 *)((PlayerView00610300 **)Player)[n])
-struct CustomiserRecord00acaec0 { // size 0x60
-  i32 unknown_00[9];
-  i32 active; // 0x24
-  f32 f28;    // 0x28
-  i32 unknown_2c;
-  f32 position[3]; // 0x30
-  i32 unknown_3c[5];
-  i32 angle; // 0x50
-  i32 unknown_54[3];
-};
-// GLOBAL: LEGOBATMAN 0x00acaec0
-CustomiserRecord00acaec0 g_unk00acaec0[2];
-// GLOBAL: LEGOBATMAN 0x00acadf8
-i32 g_unk00acadf8[2];
 extern "C" f32 NuFsqrt(f32 f);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
@@ -2472,12 +2473,13 @@ i32 FUN_00612dd0(void) {
       res[i] = 0;
       continue;
     }
-    VuVec00612dd0 a(&g_unk00acae00[i * 16 + 12]);
+    VuVec00612dd0 a(&CUSTOMISER_SETTINGS->mtx[i * 16 + 12]);
     VuVec00612dd0 b(pl->pos);
     VuVec00612dd0 v = b - a;
     f32 d = v.Length();
-    if (g_unk00acaec0[i].active == 0) {
-      g_unk00acaec0[i].active = d > 0.15f && g_unk00acaec0[i].f28 > 1.0f;
+    if (CUSTOMISER_SETTINGS->records[i].active == 0) {
+      CUSTOMISER_SETTINGS->records[i].active =
+          d > 0.15f && CUSTOMISER_SETTINGS->records[i].f28 > 1.0f;
       res[i] = 0;
     } else {
       res[i] = d <= 0.15f;
@@ -2491,7 +2493,7 @@ i32 FUN_00612dd0(void) {
       CUSTOMISER_SLOTS->state[0] = 0;
   }
   if (CUSTOMISER_SLOTS->state[0] == 2)
-    g_unk00acadf8[0] = res[0];
+    CUSTOMISER_SETTINGS->fc8[0] = res[0];
   if (CUSTOMISER_SLOTS->state[1] == 2) {
     if ((((PlayerView00610300 **)Player)[0] == NULL ||
          PL00612DD0(0)->id != CUSTOMISER_SLOTS->chars->ids[1]) &&
@@ -2500,7 +2502,7 @@ i32 FUN_00612dd0(void) {
       CUSTOMISER_SLOTS->state[1] = 0;
   }
   if (CUSTOMISER_SLOTS->state[1] == 2)
-    g_unk00acadf8[1] = res[1];
+    CUSTOMISER_SETTINGS->fc8[1] = res[1];
   if (((PlayerView00610300 **)Player)[0] != NULL &&
       (PL00612DD0(0)->f1fc & 0x80) != 0 &&
       ((PlayerView00610300 **)Player)[1] != NULL &&
@@ -2522,10 +2524,6 @@ struct Cust006130b0Obj {};
 f32 g_unk00acafa0;
 // GLOBAL: LEGOBATMAN 0x00acad00
 f32 g_unk00acad00[12];
-// GLOBAL: LEGOBATMAN 0x00acaeb8
-f32 g_unk00acaeb8[2];
-// GLOBAL: LEGOBATMAN 0x00acae80
-f32 g_unk00acae80[2][4];
 
 // GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
@@ -2635,7 +2633,7 @@ void FUN_006130b0(CustomiserOwnerView *world) {
     Unk611640Model *model;
     f32 radius;
     if (Customiser_GetSlotState_00610300(side) == 2) {
-      g_unk00acaec0[side].f28 += FRAMETIME;
+      CUSTOMISER_SETTINGS->records[side].f28 += FRAMETIME;
     }
     if (((Unk672460View *)&g_obj00acad30)->Check(side) != 0) {
       ((Cls00672f80 *)&g_obj00acad30)->Fn(FRAMETIME, side);
@@ -2675,23 +2673,24 @@ void FUN_006130b0(CustomiserOwnerView *world) {
       } else {
         Customiser_SetAnimation(side, g_unk0096195c);
       }
-      g_unk00acaeb8[side] =
-          SeekValF(g_unk00acaeb8[side], 1.0f, FRAMETIME * 80.0);
+      CUSTOMISER_SETTINGS->f188[side] =
+          SeekValF(CUSTOMISER_SETTINGS->f188[side], 1.0f, FRAMETIME * 80.0);
       UpdateAnimPacket(
           (struct CHARACTER_MODEL_LAYERS *)model,
           (struct ANIMPACKET_s *)&customiser->animation_packets[side],
-          g_unk00acaeb8[side] * (FRAMETIME * 30.0), 0.0f, FRAMETIME, 0.0f);
+          CUSTOMISER_SETTINGS->f188[side] * (FRAMETIME * 30.0), 0.0f, FRAMETIME,
+          0.0f);
       f32 time_x = (side != 0 ? 0.56f : 0.0f) + g_unk00acafa0;
       f32 time_y = (side != 0 ? 0.64f : 0.0f) + g_unk00acafa0;
-      ((Vec006130b0 *)g_unk00acae80)[side] =
+      ((Vec006130b0 *)CUSTOMISER_SETTINGS->f150)[side] =
           *(Vec006130b0 *)g_unk009635a0 * 0.01f *
           NuSinApprox((i32)(NuFmod(time_x * 360.0 * 0.3f, 360.0f) *
                             182.04444885253906));
-      ((Vec006130b0 *)g_unk00acae80)[side] +=
+      ((Vec006130b0 *)CUSTOMISER_SETTINGS->f150)[side] +=
           *(Vec006130b0 *)g_unk009635c0 * 0.025f *
           NuSinApprox((i32)(NuFmod(time_y * 360.0 * 0.18f, 360.0f) *
                             182.04444885253906));
-      ((Vec006130b0 *)g_unk00acae80)[side] +=
+      ((Vec006130b0 *)CUSTOMISER_SETTINGS->f150)[side] +=
           *(Vec006130b0 *)g_unk009635b0 * 0.2f;
       if (Customiser_GetSlotState_00610300(0) == 2 ||
           Customiser_GetSlotState_00610300(1) == 2) {
@@ -2726,8 +2725,8 @@ void FUN_006130b0(CustomiserOwnerView *world) {
     }
     radius = CUSTOMISER_SETTINGS->f48 != 0 ? 1.5f : 0.5f;
     if (Customiser_GetSlotState_00610300(side) != 2 && radius > 0.0f) {
-      PushAway((nuvec_s *)((f32(*)[16]) & g_unk00acae00[12])[side], radius, 0,
-               0, 0, 0, 0, 2.5f, 5);
+      PushAway((nuvec_s *)((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[side],
+               radius, 0, 0, 0, 0, 0, 2.5f, 5);
     }
   }
   CUSTOMISER_SETTINGS->f28 = SeekLinearF(
@@ -2810,16 +2809,12 @@ void SetLevelLights(void *set, f32 scale);
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-// GLOBAL: LEGOBATMAN 0x00acafa4
-i32 g_unk00acafa4;
 // GLOBAL: LEGOBATMAN 0x00963640
 i32 g_unk00963640 = -5000;
 // GLOBAL: LEGOBATMAN 0x00963644
 i32 g_unk00963644 = -9000;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
-// GLOBAL: LEGOBATMAN 0x00acaf80
-extern void *g_unk00acaf80;
 
 static __forceinline Unk610260Item *CustomiserItem006137e0(i32 i) {
   return ((Unk610260Chars *)CustomiserMenu::g_obj00acad30.chars)->items +
@@ -2877,11 +2872,12 @@ void Customiser::Draw3D() {
       if (((Unk6723e0View *)(u8 **)&g_obj00acad30)->Select(i) >= 0 &&
           Customiser_GetSlotState_00610300(i) == 2) {
         static const f32 scale = 1.0f;
-        f32 s = g_unk00acadf8[(i + 1) % 2] != 0 ? pulse : scale;
+        f32 s = CUSTOMISER_SETTINGS->fc8[(i + 1) % 2] != 0 ? pulse : scale;
         f32 d = s - 1.0f;
-        FloorTarget_Draw((WORLDINFO_s *)(World00610ce0 *)WORLD,
-                         (nuvec_s *)((f32(*)[16]) & g_unk00acae00[12])[i], 0, 0,
-                         1.0f + d, scale, -1, -1);
+        FloorTarget_Draw(
+            (WORLDINFO_s *)(World00610ce0 *)WORLD,
+            (nuvec_s *)((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i], 0, 0,
+            1.0f + d, scale, -1, -1);
         continue;
       }
       i32 id = CUST006137E0->ids[i];
@@ -2900,8 +2896,8 @@ void Customiser::Draw3D() {
       __declspec(align(16)) i32 lights[0xbb];
       rtlResetEx((char *)lights, 1);
       ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
-          world->lights, lights, ((f32(*)[16]) & g_unk00acae00[12])[i], 0, -1,
-          1.0f, 0);
+          world->lights, lights,
+          ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i], 0, -1, 1.0f, 0);
       FUN_0063de30(lights, 1.0f);
       ((Cls00673be0 *)(u8 **)&g_obj00acad30)->Fn(i);
       u32 r[2];
@@ -2918,14 +2914,14 @@ void Customiser::Draw3D() {
         if (((Unk672460View *)(u8 **)&g_obj00acad30)->Check(i)) {
           i32 ang[3];
           ang[0] = CUST_TAIL006118E0->rot[i][0];
-          ang[1] = g_unk00acaec0[i].angle;
+          ang[1] = CUSTOMISER_SETTINGS->records[i].angle;
           ang[2] = CUST_TAIL006118E0->rot[i][2];
           NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
           CustomiserEulerToMtxUnk(m, ang);
-          NuVec3Copy006137e0(p, g_unk00acaec0[i].position);
+          NuVec3Copy006137e0(p, CUSTOMISER_SETTINGS->records[i].position);
         } else {
-          NuMtxCopyInline(m, &g_unk00acae00[i * 16]);
-          NuVecAddInline(p, g_unk00acae80[i], &m[12]);
+          NuMtxCopyInline(m, &CUSTOMISER_SETTINGS->mtx[i * 16]);
+          NuVecAddInline(p, CUSTOMISER_SETTINGS->f150[i], &m[12]);
         }
         m[12] = p[0];
         m[13] = p[1];
@@ -2945,13 +2941,13 @@ void Customiser::Draw3D() {
       {
         __declspec(align(16)) f32 q[4];
         SETROW006137E0(q, i, 4);
-        q[1] = ((f32(*)[16]) & g_unk00acae00[12])[i][1];
+        q[1] = ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][1];
         FUN_0071ddc0(q, 0.1f, 0x32, 0, 0, 0, 1);
         SETROW006137E0(q, i, 5);
-        q[1] = ((f32(*)[16]) & g_unk00acae00[12])[i][1];
+        q[1] = ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][1];
         FUN_0071ddc0(q, 0.1f, 0x32, 0, 0, 0, 1);
         SETROW006137E0(q, i, 16);
-        q[1] = ((f32(*)[16]) & g_unk00acae00[12])[i][1];
+        q[1] = ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][1];
         FUN_0071ddc0(q, 0.275f, 0x64, 0, 0, 0, 1);
       }
       if (drawn == 0) {
@@ -2964,12 +2960,13 @@ void Customiser::Draw3D() {
         SETROW006137E0(&pts[1].x, i, 0);
         VuVec00612dd0 up(g_unk009635b0[0] * 1.25, g_unk009635b0[1] * 1.25,
                          g_unk009635b0[2] * 1.25);
-        VuVec00612dd0 pos(((f32(*)[16]) & g_unk00acae00[12])[i][0],
-                          ((f32(*)[16]) & g_unk00acae00[12])[i][1],
-                          ((f32(*)[16]) & g_unk00acae00[12])[i][2]);
+        VuVec00612dd0 pos(((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][0],
+                          ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][1],
+                          ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][2]);
         VuVec00612dd0 sum = pos + up;
         NuVec4Copy(&pts[2].x, &sum.x);
-        NuRndrCurve(&pts[0].x, 3, 1, 4.0f, 1.0f, g_unk00acaf80, 0, 0.0f);
+        NuRndrCurve(&pts[0].x, 3, 1, 4.0f, 1.0f, CUSTOMISER_SETTINGS->material,
+                    0, 0.0f);
       }
       for (i32 k = 0; k < 11; k++) {
         i32 joint;
@@ -3050,7 +3047,7 @@ void Customiser::Draw3D() {
                                     "batarang") == 0) {
         NuMtxPreRotateZ((numtx_s *)rot, g_unk00963644);
         NuMtxPreRotateY((numtx_s *)rot, g_unk00963640);
-        NuMtxPreRotateZ((numtx_s *)rot, g_unk00acafa4);
+        NuMtxPreRotateZ((numtx_s *)rot, CUSTOMISER_SETTINGS->f274);
         NuMtxCopyInline(tmp, ((f32 *)&vumtx_identity));
         ((VuMtx *)tmp)->SetTranslation(*(VuVector *)&offset);
         CustomiserMtxMulUnk(tmp2, tmp, rot);
@@ -3117,9 +3114,10 @@ void FUN_00614400(f32 *timer) {
     if (Customiser_GetSlotState_00610300(0) == 2 ||
         Customiser_GetSlotState_00610300(1) == 2) {
       CustomiserFlushMaterials(0);
-      g_unk00acaf88 = g_unk00acaf84;
-      FUN_006125f0(0, &g_unk00acaf88, g_unk00acaf8c, 3);
-      g_unk00acaf90 = 1;
+      CUSTOMISER_SETTINGS->buffer = CUSTOMISER_SETTINGS->buffer_start;
+      FUN_006125f0(0, &CUSTOMISER_SETTINGS->buffer,
+                   CUSTOMISER_SETTINGS->buffer_end, 3);
+      CUSTOMISER_SETTINGS->load_state = 1;
     }
   }
 }
@@ -3127,10 +3125,11 @@ void FUN_00614400(f32 *timer) {
 // FUNCTION: LEGOBATMAN 0x00614590
 void FUN_00614590() {
   void FUN_006125f0(i32 a, void *b, u32 c, i32 d);
-  if (g_unk00acaf90 == 1) {
-    g_unk00acaf90 = 2;
-    FUN_006125f0(0, &g_unk00acaf88, g_unk00acaf8c, 1);
-    g_unk00acaf90 = 3;
+  if (CUSTOMISER_SETTINGS->load_state == 1) {
+    CUSTOMISER_SETTINGS->load_state = 2;
+    FUN_006125f0(0, &CUSTOMISER_SETTINGS->buffer,
+                 CUSTOMISER_SETTINGS->buffer_end, 1);
+    CUSTOMISER_SETTINGS->load_state = 3;
   }
 }
 
@@ -3183,10 +3182,11 @@ static __forceinline void Reset00614650(void) {
 
 // FUNCTION: LEGOBATMAN 0x00614650
 void FUN_00614650(CustomiserOwnerView *o) {
-  if (g_unk00acaf90 == 1) {
-    g_unk00acaf90 = 2;
-    FUN_006125f0(0, &g_unk00acaf88, g_unk00acaf8c, 1);
-    g_unk00acaf90 = 3;
+  if (CUSTOMISER_SETTINGS->load_state == 1) {
+    CUSTOMISER_SETTINGS->load_state = 2;
+    FUN_006125f0(0, &CUSTOMISER_SETTINGS->buffer,
+                 CUSTOMISER_SETTINGS->buffer_end, 1);
+    CUSTOMISER_SETTINGS->load_state = 3;
   }
   if (CustomiserMenu::g_obj00acad30.chars != NULL && g_unk009c5874 == 0 &&
       g_unk00963508 > -1 && o != NULL && o->table != NULL &&
