@@ -54,7 +54,7 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 struct GIZMO_s;
 extern GIZMO_s *g_unk009ca180[12];
-extern GameObject_s *g_unk009c9fd0[];
+extern GameObject_s *g_unk009c9fd0[8];
 struct GIZMOSYS_s;
 struct GIZMO_s;
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);

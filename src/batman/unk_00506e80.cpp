@@ -109,7 +109,7 @@ extern GIZMOBLOWUP_s *g_unk009ca23c[9];
 // GLOBAL: LEGOBATMAN 0x009455e4
 extern i32 g_unk009455e4;
 // GLOBAL: LEGOBATMAN 0x009c9fd0
-extern GameObject_s *g_unk009c9fd0[];
+extern GameObject_s *g_unk009c9fd0[8];
 extern i32 door_gizmotype_id;
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 

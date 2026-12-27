@@ -886,10 +886,11 @@ extern i32 FreePlayModelCount;
 extern i32 FreePlayResidentCount;
 // GLOBAL: LEGOBATMAN 0x009ca158
 extern i32 FreePlayBonusCount;
-struct HubCollectionView {
+struct HubCollectionView { // size 0x18, a COLLECTION_s
   void *list;
   u16 pad4;
   u16 count;
+  u8 pad8[0x18 - 0x8];
 };
 // GLOBAL: LEGOBATMAN 0x009c591c
 HubCollectionView MiniKitCollection;
@@ -5248,8 +5249,10 @@ struct Unk49e860Vec4 {
 struct HubUpdateView9114;
 struct nugspline_s;
 HubUpdateView9114 *g_unk009c9114;
+// Four: the level init that clears twelve runs on through g_unk009c9fd0.
+// Defined with twelve, so that it stays inside in the linked exe.
 // GLOBAL: LEGOBATMAN 0x009c9fc0
-HubSpecialView *g_unk009c9fc0;
+HubSpecialView *g_unk009c9fc0[12];
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 f32 g_unk0093ea10 = 1.0f;
 f32 g_unk0093f5a0[6] = {-0.4f, 0.0f, 0.4f, 99.99f, 99.99f, 99.99f};
@@ -5313,12 +5316,12 @@ void Hub_Init(WORLDINFO_s *wi) {
   }
   hub_startoutsidebonusdoor_area = -1;
   CutScenePlayer_Reset();
-  g_unk009c9fc0 =
+  g_unk009c9fc0[0] =
       (HubSpecialView *)FUN_005cab70((struct Unk005cab70Obj *)wi, "fountain");
   g_unk009ca180[0] =
       (GIZMO_s *)GizmoFindByName(wi->gizmoSys2b0c, -1, "fountain");
-  if (g_unk009c9fc0 == 0 || g_unk009ca180[0] == 0) {
-    g_unk009c9fc0 = 0;
+  if (g_unk009c9fc0[0] == 0 || g_unk009ca180[0] == 0) {
+    g_unk009c9fc0[0] = 0;
     g_unk009ca180[0] = 0;
   }
   last_hub_area = -1;
@@ -5729,7 +5732,7 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
 
   if (HubEpisode != -1 && HubStatsTime > 0.0f) {
     if (HubEpisode == 999) {
-      const u8 *buildit = (u8 *)g_unk009c9fc0;
+      const u8 *buildit = (u8 *)g_unk009c9fc0[0];
       const u8 *game = (u8 *)(char *)Game_;
       const i32 total = buildit[0x70] * 2;
       Hub_DrawImportantBrick(181, 0.0f, HubEpisodeSubtitleY, HubStatsTime,
@@ -6451,8 +6454,8 @@ void Hub_Update(WORLDINFO_s *world) {
       if (buildit == -1 && !GizmoGetOutput(world->gizmoSys2b0c,
                                            (GIZMO_s *)g_unk009ca180[0], 0, 0)) {
         if (HUB_IS_PLAYER(Player[0]) && Player[0]->b9db != 0x2d) {
-          if ((*((u8 *)g_unk009c9fc0 + 0x7e) & 4) ||
-              (near_buildit != 0 && near_buildit == g_unk009c9fc0)) {
+          if ((*((u8 *)g_unk009c9fc0[0] + 0x7e) & 4) ||
+              (near_buildit != 0 && near_buildit == g_unk009c9fc0[0])) {
             buildit = 999;
           }
         }
