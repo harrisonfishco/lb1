@@ -388,21 +388,24 @@ extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA_s *ADataList;
 char *EDataList;
-extern char *CurLevelData;
+// GLOBAL: LEGOBATMAN 0x00aca89c
+extern LEVELDATA_s *NewLData;
 typedef struct LEVELDATA_s LEVELDATA;
 // GLOBAL: LEGOBATMAN 0x00aca8a0
 extern LEVELDATA_s *PrevLevelData;
 
 // FUNCTION: LEGOBATMAN 0x00492fc0
 void HubSelectLevelFromEvent(void) {
-  if (FreePlay == 0 && CurLevelData[0xab] != -1 &&
-      *(char *)((char *)ADataList + CurLevelData[0xab] * 0xbc + 0x8f) == 0 &&
-      CurLevelData[0xaa] != -1 &&
-      *(i32 *)(EDataList + CurLevelData[0xaa] * 0x20 + 0x1c) != 0) {
-    (*(char **)&PrevLevelData) = CurLevelData;
-    CurLevelData =
+  if (FreePlay == 0 && (*(char **)&NewLData)[0xab] != -1 &&
+      *(char *)((char *)ADataList + (*(char **)&NewLData)[0xab] * 0xbc +
+                0x8f) == 0 &&
+      (*(char **)&NewLData)[0xaa] != -1 &&
+      *(i32 *)(EDataList + (*(char **)&NewLData)[0xaa] * 0x20 + 0x1c) != 0) {
+    (*(char **)&PrevLevelData) = (*(char **)&NewLData);
+    (*(char **)&NewLData) =
         ((char *)LDataList) +
-        *(i16 *)(*(char **)(EDataList + CurLevelData[0xaa] * 0x20 + 0x1c) +
+        *(i16 *)(*(char **)(EDataList + (*(char **)&NewLData)[0xaa] * 0x20 +
+                            0x1c) +
                  0x60) *
             0x150;
   }
@@ -437,12 +440,13 @@ void Hub_StartLevelEntry(char *level) {
   if (level[0xab] >= 0) {
     flag = *(i32 *)((char *)ADataList + level[0xab] * 0xbc + 0x7c) & 0x800000;
   }
-  CurLevelData = level;
+  (*(char **)&NewLData) = level;
   HubSelectLevelFromEvent();
   g_unk009c9f68 = 0;
   if (flag == 0 && g_unk009c971c != 0) {
-    *(i16 *)((char *)g_unk009c971c + 0xf4) = *(i16 *)(CurLevelData + 0x62);
-    CurLevelData = 0;
+    *(i16 *)((char *)g_unk009c971c + 0xf4) =
+        *(i16 *)((*(char **)&NewLData) + 0x62);
+    (*(char **)&NewLData) = 0;
     NewCutScene(g_unk009c971c, *(void **)((char *)WORLD + 0x2af0), 0, 0);
     if (g_unk0099e384 != 0) {
       do {
@@ -1027,7 +1031,7 @@ f32 g_unk009c9104[2];
 // GLOBAL: LEGOBATMAN 0x009c9174
 i32 g_unk009c9174[2];
 // GLOBAL: LEGOBATMAN 0x009c911c
-extern i32 g_unk009c911c[2];
+i32 g_unk009c911c[2];
 // GLOBAL: LEGOBATMAN 0x00aca814
 extern i16 HubFreePlayModel[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
@@ -4088,11 +4092,9 @@ COLLECTION_s *VehicleArea_GetCollection(AREADATA_s *area);
 
 i32 g_unk00960680 = -1;
 
-u16 g_unk00aca816;
 extern f32 g_unk009c90bc;
 extern i32 g_unk009c9124;
 extern f32 g_unk009c90a0;
-i32 g_unk009c9120;
 extern i32 g_unk009c96b0;
 
 // FUNCTION: LEGOBATMAN 0x0049b2e0
@@ -4118,16 +4120,16 @@ void FUN_0049b2e0(i32 area, i32 a, i32 b) {
   Hub_MakeFreePlayList(first, second);
   if (first != -1 && second != -1) {
     HubFreePlayModel[0] = (u16)first;
-    g_unk00aca816 = (u16)second;
+    HubFreePlayModel[1] = (u16)second;
   } else {
     HubFreePlayModel[0] = (u16)PlayerID[0];
-    g_unk00aca816 = (u16)g_unk00960680;
+    HubFreePlayModel[1] = (u16)g_unk00960680;
   }
   g_unk009c90bc = 0.0f;
   g_unk009c9124 = 0;
   g_unk009c911c[0] = 0;
   g_unk009c90a0 = 1.0f;
-  g_unk009c9120 = 0;
+  g_unk009c911c[1] = 0;
   g_unk009cacb0[0] = 0.0f;
   g_unk009caca8[0] = 0.0f;
   g_unk009cacdc[0] = 0.0f;
@@ -4598,7 +4600,6 @@ extern u32 g_unk0095f728;
 extern u32 g_unk0095f72c;
 
 extern u8 HubMissionActive1;
-extern f32 g_unk00a96024;
 extern "C" int abs(int);
 i32 RotDiff(u16 current, u16 target);
 u16 SeekRot(u16 current, u16 target, f32 rate);
@@ -4788,7 +4789,7 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
     }
     if (kit->displayed_count != kit->target_count &&
         (i32)(*(f32 *)&GameTimer / (f64)0.15f) !=
-            (i32)(g_unk00a96024 / (f64)0.15f)) {
+            (i32)(((f32 *)&GameTimer)[1] / (f64)0.15f)) {
       if (kit->displayed_count < kit->target_count) {
         kit->displayed_count++;
       } else if (kit->displayed_count > kit->target_count) {
@@ -4881,7 +4882,6 @@ extern TERRSURFACE_s TerSurface[32];
 i32 g_unk00964e54 = 1;
 // GLOBAL: LEGOBATMAN 0x00966860
 f32 g_unk00966860 = 0.025f;
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x0093ea44
 static f32 HubMiniKitViewerBaseY = 0.143f;
 // GLOBAL: LEGOBATMAN 0x0093ea48
@@ -5038,7 +5038,7 @@ void Hub_DrawMiniKits(WORLDINFO_s *wi) {
         if (pieces->pieces[piece].enabled) {
           drawn =
               NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
-        } else if (NuFmod(g_unk00a96028, 0.5f) < 0.25f) {
+        } else if (NuFmod(((f32 *)&GameTimer)[2], 0.5f) < 0.25f) {
           NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
         }
         NuSpecialGetBounds(&pieces->pieces[piece].special, &min, &max);

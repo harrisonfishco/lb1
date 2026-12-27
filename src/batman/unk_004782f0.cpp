@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -993,8 +994,6 @@ extern i32 g_unk00ad125c;
 static f32 g_unk009c622c;
 // GLOBAL: LEGOBATMAN 0x0093dd50
 nuvec_s g_unk0093dd50 = {0.0f, -0.017f, 0.1f};
-// GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 PickupFlickerFrame;
 
 struct GAMEMESSAGE_s;
 int FindGameMsgs(int type, int unused, int clear, int player,
@@ -1161,7 +1160,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
         NextStatusStage((StatusPacket64 *)pkt);
       }
     } else {
-      u32 frame = PickupFlickerFrame;
+      u32 frame = (u32)GameTimer.update_count;
       if (frame % 6 < 3 && (frame - 1) % 6 >= 3) {
         NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 2);
       }

@@ -1724,10 +1724,6 @@ struct DoInputPlayer {
   u8 pad1210[0x1534 - 0x1210];
   f32 f1534; // 0x1534
 };
-struct DoInputMenu {
-  i16 menu;
-  u8 pad2[0xe0 - 2];
-};
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 int NuPadGetPort(int i);
 i32 NuKeyboard_db(i32 key);
@@ -1748,16 +1744,14 @@ extern "C" i32 g_unk009cae30;
 extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 g_unk0099e384;
-// GLOBAL: LEGOBATMAN 0x00ad69e4
-extern DoInputMenu g_unk00ad69e4[];
+// GLOBAL: LEGOBATMAN 0x00ad69d0
+extern GAMEMENU_s GameMenu[10];
 // GLOBAL: LEGOBATMAN 0x00ad7394
 extern i32 memcard_autosavestarted;
 // GLOBAL: LEGOBATMAN 0x00ad739c
 extern f32 memcard_autosavepostdelay;
 // GLOBAL: LEGOBATMAN 0x00ad7398
 extern f32 memcard_autosavepredelay;
-// GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00ab0940
 extern i32 NetPaused;
 // GLOBAL: LEGOBATMAN 0x00960308
@@ -1858,10 +1852,10 @@ void DoInput(WORLDINFO_s *world) {
         world->current_level == TITLES_LDATA) {
       continue;
     }
-    if (Paused == 0 && g_unk00ad69e4[g_unk0099e384].menu == -1 &&
+    if (Paused == 0 && GameMenu[g_unk0099e384].menu == -1 &&
         g_unk00acb788 == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 &&
         memcard_autosavestarted == 0 && !(memcard_autosavepostdelay > 0.0f) &&
-        !(memcard_autosavepredelay > 0.0f) && PickupFlickerFrame > 0) {
+        !(memcard_autosavepredelay > 0.0f) && (u32)GameTimer.update_count > 0) {
       PauseGame(player->gamepad - GamePad);
       changed = 1;
     } else if ((Paused != 0 || NetPaused != 0) &&

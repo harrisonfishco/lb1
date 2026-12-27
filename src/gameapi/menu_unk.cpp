@@ -408,7 +408,7 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad69d0
-extern GAMEMENU_s GameMenu[10];
+GAMEMENU_s GameMenu[10];
 // GLOBAL: LEGOBATMAN 0x0099e380
 i32 MenuSFX = -1;
 // GLOBAL: LEGOBATMAN 0x0099e384
@@ -1767,16 +1767,10 @@ void FUN_006c0f40(MENU *menu) {
 extern i32 memcard_autosaveinprogress;
 extern i32 memcard_autosaveneeded;
 extern f32 memcard_autosavepostdelay;
-struct MenuIdxA {
-  i16 menu;
-  char pad[0xde];
-};
 struct MenuIdB {
   i32 id;
   char pad[0x18];
 };
-struct DoInputMenu;
-extern DoInputMenu g_unk00ad69e4[];
 
 // FUNCTION: LEGOBATMAN 0x006c0fc0
 i32 Unk_006c0fc0(void) { return memcard_slot; }
@@ -1791,7 +1785,7 @@ i32 MenuAutosaveBusyCheck(void) {
         !(memcard_autosavepostdelay > 0.0f)) {
       if (MenuValidated == 0)
         return 0;
-      i32 id = ((MenuIdB *)MenuInfo)[((MenuIdxA *)g_unk00ad69e4)[i].menu].id;
+      i32 id = ((MenuIdB *)MenuInfo)[GameMenu[i].menu].id;
       if (id < 1000)
         return 0;
       if (id >= 1031)
@@ -1808,9 +1802,7 @@ i32 FUN_006c1050(void) {
         !(memcard_autosavepostdelay > 0.0f)) {
       if (MenuValidated == 0)
         return 0;
-      switch (
-          ((MenuIdB *)MenuInfo)[((MenuIdxA *)g_unk00ad69e4)[g_unk0099e384].menu]
-              .id) {
+      switch (((MenuIdB *)MenuInfo)[GameMenu[g_unk0099e384].menu].id) {
       case 1001:
       case 1007:
       case 1009:
@@ -1910,7 +1902,7 @@ i32 Unk_006c1100(void) { return MenuValidated != 0 ? g_unk00ad72f4 : 0; }
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x006c1110
 i32 Menu_CurrentId(void) {
-  return MenuInfo[((MenuIdxA *)g_unk00ad69e4)[g_unk0099e384].menu].data[0];
+  return MenuInfo[GameMenu[g_unk0099e384].menu].data[0];
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7478

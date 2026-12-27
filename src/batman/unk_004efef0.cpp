@@ -255,7 +255,6 @@ struct Unk4f0c80Sig {
   char pad1[0x76 - 0x5c];
   u8 b76;
 };
-extern u32 PickupFlickerFrame;
 extern const f32 g_unk0085d324;
 extern const f32 g_unk0085d328;
 
@@ -458,7 +457,7 @@ void FUN_004f0c80(Unk4f0c80Sig *s) {
   f32 dy = GameCam->position.y - s->y;
   f32 dz = GameCam->position.z - s->z;
   f32 d = NuFsqrt(dx * dx + dy * dy + dz * dz);
-  if (PickupFlickerFrame > 0) {
+  if ((u32)GameTimer.update_count > 0) {
     if (d > 5.5f) {
       s->b76 = 3;
     } else if (d > 2.75f) {

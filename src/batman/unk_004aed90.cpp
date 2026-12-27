@@ -2,9 +2,11 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "adaptivedifficulty_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x004aed90
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -189,11 +191,6 @@ struct GameSave004aee90 {
   u8 pad7be8[0x7e10 - 0x7be8];
   u16 super_counter[1]; // 0x7e10
 };
-struct Menu004aee90 {
-  i16 menu;
-  u16 pad2;
-  u32 pad4[(0xe0 - 4) / 4];
-};
 struct MenuInfo004aee90 {
   i32 id;
   u32 pad4[(0x1c - 4) / 4];
@@ -212,9 +209,6 @@ struct Cut004aee90 {
 struct Mission004aee90 {
   u8 pad0[0xc];
   i32 state; // 0xc
-};
-struct FADETYPE {
-  i32 type;
 };
 struct FadeSystem {
   i32 SetFade(FADETYPE const &type, u32 frames);
@@ -343,9 +337,8 @@ extern i32 MiniCutCam;
 extern i32 g_unk00acb788;
 // GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 g_unk0099e384;
-struct DoInputMenu;
-// GLOBAL: LEGOBATMAN 0x00ad69e4
-extern DoInputMenu g_unk00ad69e4[];
+// GLOBAL: LEGOBATMAN 0x00ad69d0
+extern GAMEMENU_s GameMenu[10];
 struct MENUFNINFO;
 // GLOBAL: LEGOBATMAN 0x0099e4e0
 extern MENUFNINFO MenuInfo[0x64];
@@ -368,20 +361,13 @@ struct nucamera_s;
 extern nucamera_s *pNuCam;
 // GLOBAL: LEGOBATMAN 0x009cca68
 extern i32 g_unk009cca68;
-struct ADAPTIVEDIFFICULTY;
-// GLOBAL: LEGOBATMAN 0x009c59d4
-extern ADAPTIVEDIFFICULTY adaptivedifficulty;
-// GLOBAL: LEGOBATMAN 0x009c59d8
-f32 g_unk009c59d8;
 struct CutStopInfo_unk;
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern CutStopInfo_unk *g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a97bac
-extern f32 g_unk00a97bac[2];
-// GLOBAL: LEGOBATMAN 0x00a97bb0
-f32 g_unk00a97bb0;
+f32 g_unk00a97bac[2];
 // GLOBAL: LEGOBATMAN 0x00ad10b8
 extern i32 g_unk00ad10b8;
 // GLOBAL: LEGOBATMAN 0x00aca6b4
@@ -684,14 +670,12 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
       FadeSys.fade == 0.0f && editor_active == 0 &&
       (g_unk00a97bb4 == 0 || g_unk00a97bb4(world) == 0)) {
     if (CUTSTOPGAME == 0 && MiniCutCam == 0 && g_unk00acb788 == 0) {
-      if (((Menu004aee90 *)g_unk00ad69e4)[g_unk0099e384].menu != -1) {
+      if (GameMenu[g_unk0099e384].menu != -1) {
         if (MenuAutosaveBusyCheck() == 0 &&
-            ((MenuInfo004aee90 *)
-                 MenuInfo)[((Menu004aee90 *)g_unk00ad69e4)[g_unk0099e384].menu]
-                    .id != 1 &&
-            ((MenuInfo004aee90 *)
-                 MenuInfo)[((Menu004aee90 *)g_unk00ad69e4)[g_unk0099e384].menu]
-                    .id != 4) {
+            ((MenuInfo004aee90 *)MenuInfo)[GameMenu[g_unk0099e384].menu].id !=
+                1 &&
+            ((MenuInfo004aee90 *)MenuInfo)[GameMenu[g_unk0099e384].menu].id !=
+                4) {
           NewMenuBatte(0x3f3, 0, -1);
         } else {
           memcard_autosavedisabled = 0;
@@ -720,8 +704,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
   packet.controller_count = 2;
   ((GameThings004afd60 *)g_sfxThingManager)->ProcessThings(&packet);
   if (g_unk00a28b4c == 0) {
-    if (Paused != 0 &&
-        ((Menu004aee90 *)g_unk00ad69e4)[g_unk0099e384].menu == 4) {
+    if (Paused != 0 && GameMenu[g_unk0099e384].menu == 4) {
       Unk_00535a80((*(Options004aee90 *)&TempOptions).dolby_surround, 0);
     } else {
       Unk_00535a80(((GameSave004aee90 *)Game_)->options.dolby_surround, 0);
@@ -817,8 +800,8 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     if (g_unk00a97bac[0] > 0.0f) {
       g_unk00a97bac[0] -= FRAMETIME;
     }
-    if (g_unk00a97bb0 > 0.0f) {
-      g_unk00a97bb0 -= FRAMETIME;
+    if (g_unk00a97bac[1] > 0.0f) {
+      g_unk00a97bac[1] -= FRAMETIME;
     }
     g_unk00ad10b8 = 0;
     g_unk00aca6b4 = 0;
@@ -836,7 +819,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     ResetShoveSystem();
     if (CUTSTOPGAME == 0) {
       if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY]) == 0) {
-        g_unk009c59d8 = 0.0f;
+        adaptivedifficulty.accumulator = 0.0f;
       }
       FloorTarget_Update();
       FUN_006428f0(g_unk00ac73a8, g_unk009c3500);

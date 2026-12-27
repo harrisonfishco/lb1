@@ -466,8 +466,6 @@ struct Unk608fc0Obj;
 extern i32 g_unk00ab0938;
 // GLOBAL: LEGOBATMAN 0x00ab3998
 i32 (*g_unk00ab3998)(void *obj);
-// GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00a97d70
 extern f32 FadeSysFade;
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -512,7 +510,7 @@ void FUN_004199a0(void) {
       i32 prev = p->fl.grounded;
       if (g_unk00ab3998 != 0 && g_unk00ab3998(p) != 0) {
         p->fl.grounded = 0;
-      } else if ((PickupFlickerFrame & 1) == i) {
+      } else if (((u32)GameTimer.update_count & 1) == i) {
         Unk4198e0Vec a;
         Unk4198e0Vec e;
         Unk4198e0Vec c;
@@ -1052,7 +1050,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     }
     if (cam->mode == -1) {
       cam->mode = 0;
-      if (Door_UseCutCam != 0 && PickupFlickerFrame == 0) {
+      if (Door_UseCutCam != 0 && (u32)GameTimer.update_count == 0) {
         cam->mode = 4;
       } else if (WORLD41A080->level == ((Unk41a080Level *)TITLES_LDATA) &&
                  WORLD41A080->splines->spline8 != 0) {
@@ -1156,7 +1154,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
           if (BonusWinner != -1 && i != BonusWinner) {
             continue;
           }
-          if (PickupFlickerFrame != 0 && (obj->f1fc & 0x1000) == 0) {
+          if ((u32)GameTimer.update_count != 0 && (obj->f1fc & 0x1000) == 0) {
             continue;
           }
           flagged[i] = obj->def->flags4 & 0x2000;

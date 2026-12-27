@@ -3678,8 +3678,7 @@ extern DOOR_s *g_unk00acaff8;
 extern f32 g_unk00ac9fe8;
 extern i32 g_unk00ac9fec;
 // GLOBAL: LEGOBATMAN 0x009c6234
-extern void *BombGenerator_PlayerBomb[2];
-i32 g_unk009c6238;
+void *BombGenerator_PlayerBomb[2];
 i32 g_unk00aca8c8;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void SuperCounters_Reset(i32 area);
@@ -3739,7 +3738,7 @@ void FUN_004abda0(void) {
   g_unk00ac9fe8 = 0.0f;
   g_unk00ac9fec = 0;
   BombGenerator_PlayerBomb[0] = 0;
-  g_unk009c6238 = 0;
+  BombGenerator_PlayerBomb[1] = 0;
   g_unk00aca8c8 = 1;
 }
 

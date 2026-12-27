@@ -49,6 +49,7 @@ NUGSCN *area_scene;
 NUGSCN *vehicle_scene;
 
 #include "../batman/leveldata_unk.h"
+#include "timer_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
@@ -678,12 +679,10 @@ struct Part8380 {
 };
 extern PART_s *Part;
 
-extern u32 PickupFlickerFrame;
-
 // FUNCTION: LEGOBATMAN 0x005f7d00
 i32 PartDraw_Flickerer(PART_s *part) {
   i32 result = 1;
-  if (part->f100 > 0.0f && PickupFlickerFrame % 6 >= 3) {
+  if (part->f100 > 0.0f && (u32)GameTimer.update_count % 6 >= 3) {
     u8 b = part->b21a;
     if (b & 0x40) {
       if (((Part8380 *)part)->flags148 & 2) {

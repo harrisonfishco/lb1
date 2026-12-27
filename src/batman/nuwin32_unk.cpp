@@ -23,8 +23,9 @@ extern "C" void *NuDatSet(void *value);
 
 // GLOBAL: LEGOBATMAN 0x009d10cc
 i32 StartupDatCount;
+typedef struct nudathdr_s NUDATHDR; // saga-pc nu2api/nufile/nufile.h
 // GLOBAL: LEGOBATMAN 0x009d109c
-extern void *g_nuWin32Unk009d109c[];
+extern NUDATHDR *StartupDatList[7];
 
 struct Unk_00525e50_s {
   u8 unk_00[0x480];
@@ -261,18 +262,18 @@ void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
   StartupDatCount = count;
   if (names != NULL && count > 0) {
     for (index = 0; index < StartupDatCount; index++) {
-      g_nuWin32Unk009d109c[index] =
-          (void *)NuDatOpen((char *)names[index], (variptr_u *)arena, NULL);
+      StartupDatList[index] =
+          NuDatOpen((char *)names[index], (variptr_u *)arena, NULL);
     }
-    NuDatSet(g_nuWin32Unk009d109c[0]);
-    NuSoundSetUnk009e6e18((int)g_nuWin32Unk009d109c[0]);
+    NuDatSet(StartupDatList[0]);
+    NuSoundSetUnk009e6e18((int)StartupDatList[0]);
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00526230
 extern "C" void NuWin32SetDFS(i32 index) {
-  if (StartupDatCount > 0 && g_nuWin32Unk009d109c[0] != NULL)
-    NuDatSet(g_nuWin32Unk009d109c[index]);
+  if (StartupDatCount > 0 && StartupDatList[0] != NULL)
+    NuDatSet(StartupDatList[index]);
 }
 
 // GLOBAL: LEGOBATMAN 0x009d1354
@@ -280,11 +281,6 @@ i32 g_nuWin32Unk009d1354; // launched from Media Center
 
 // GLOBAL: LEGOBATMAN 0x02a1a000
 extern HWND g_nuPCWindow;
-
-// TCS layout, from saga-pc nu2api/nufile/nufile.h
-typedef struct nudathdr_s NUDATHDR;
-
-extern NUDATHDR *StartupDatList[7];
 
 extern PC_WINDOW_OPTIONS PcWindowOptions;
 

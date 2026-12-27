@@ -6,6 +6,7 @@
 #include "../nucore/nuapi_unk.h"
 #include "../numath/nuvec4_state.h"
 #include "nucamera.h"
+#include "nurndrlibscene.h"
 #include <stdexcept>
 #include <xutility>
 
@@ -215,7 +216,7 @@ struct Unk00737dc0Scene {
 // GLOBAL: LEGOBATMAN 0x009a2344
 extern f32 g_unk009a2344;
 // GLOBAL: LEGOBATMAN 0x029e3dc0
-extern Unk00737dc0Scene g_unk029e3dc0[];
+extern NURNDRLIBSCENE g_unk029e3dc0[16];
 // GLOBAL: LEGOBATMAN 0x029df988
 extern i32 g_unk029df988;
 // GLOBAL: LEGOBATMAN 0x029de408
@@ -422,7 +423,7 @@ i32 NuRndrSwapScreen(i32 mode) {
 
   i32 i;
   for (i = 0; i < g_unk029df988; i++) {
-    Unk00737dc0Scene *s = &g_unk029e3dc0[i];
+    Unk00737dc0Scene *s = (Unk00737dc0Scene *)&g_unk029e3dc0[i];
     if (!(NuPostEffectIsInitialised(4) && g_unk0094c097 && g_unk0094c096))
       s->filter58[0] = 0;
     if (!(NuPostEffectIsInitialised(8) && g_unk0094c09a && g_unk0094c099))
@@ -481,7 +482,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   PCDeviceResetSamplerDefaults();
 
   for (i = 0; i < g_unk029df988; i++) {
-    Unk00737dc0Scene *s = &g_unk029e3dc0[i];
+    Unk00737dc0Scene *s = (Unk00737dc0Scene *)&g_unk029e3dc0[i];
     i32 done = 0;
     if (s->filter3c[0]) {
       FUN_006ff1a0(0x20);

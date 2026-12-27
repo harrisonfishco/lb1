@@ -21,7 +21,7 @@ void Unk_InlineUser_004e26d0(f32 *v, f32 a, i32 i) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ccafc
-extern char g_Unk_009ccafc_bytes[2];
+char g_Unk_009ccafc_bytes[2];
 
 // FUNCTION: LEGOBATMAN 0x004e27f0
 void Unk_Shift_004e27f0(void) {

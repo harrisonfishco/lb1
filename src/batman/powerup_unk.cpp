@@ -51,6 +51,7 @@ void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 extern WORLDINFO_s *WORLD;
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
+#include "adaptivedifficulty_unk.h"
 extern ADDGAMEMSG AddGameMsg_Default;
 // The game message callbacks (gameapi/carrying_unk.cpp).
 struct Unk00647b60Obj;
@@ -1233,9 +1234,6 @@ extern PART_s *Part;
 extern i32 MAXPARTS;
 
 extern i8 (*g_unk00936e68)[4];
-struct ADAPTIVEDIFFICULTY;
-// GLOBAL: LEGOBATMAN 0x009c59d4
-extern ADAPTIVEDIFFICULTY adaptivedifficulty;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
 struct HeartPlayerView {

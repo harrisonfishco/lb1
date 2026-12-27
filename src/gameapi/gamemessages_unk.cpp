@@ -1429,8 +1429,6 @@ struct DetDrawOwner {
   u8 pad1270[0x130c - 0x1270];
   u32 flags_130c; // 0x130c
 };
-// GLOBAL: LEGOBATMAN 0x00a9602c
-extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *m);
@@ -1456,7 +1454,7 @@ void FUN_005d6870() {
           NuMtxPreTranslate((numtx_s *)mtx,
                             (nuvec_s *)&Detonator->bombs[d->pad28].v10);
         }
-        if (PickupFlickerFrame % 6 < 3 &&
+        if ((u32)GameTimer.update_count % 6 < 3 &&
             (d->timer >= Detonator->bombs[d->pad28].f00 ||
              (d->owner != 0 && *((u8 *)d->owner + 0x257) == 0 &&
               ((DetDrawOwner *)d->owner)->f126c >= g_unk00960f94))) {

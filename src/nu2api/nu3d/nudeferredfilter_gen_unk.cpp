@@ -5,6 +5,8 @@
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
 #include "../nucore/nufile.h"
+#include "../numath/numtx.h"
+#include "pc/devicestatecache_unk.h"
 #include <d3d9.h>
 
 struct nueffecttex_s;
@@ -200,8 +202,6 @@ public:
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;
-// GLOBAL: LEGOBATMAN 0x009d6b64
-extern i32 g_unk009d6b64;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x00851018
@@ -491,13 +491,13 @@ void DeferredItemList::FUN_00708a40(i32 a, i32 b, i32 c) {
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  if (PCDeviceStateCacheEnabled == 0 || g_unk009d6b64 != 1) {
+  if (PCDeviceStateCacheEnabled == 0 || g_unk009d6978.state_key != 1) {
     PCDeviceSetRenderState(0xce, 0);
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(0xab, 1);
     PCDeviceSetRenderState(0x13, 5);
     PCDeviceSetRenderState(0x14, 6);
-    g_unk009d6b64 = 1;
+    g_unk009d6978.state_key = 1;
   }
   f32 v = 0.0f;
   if (f->f3c > 0.0f) {

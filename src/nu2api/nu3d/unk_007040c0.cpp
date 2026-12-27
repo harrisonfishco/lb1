@@ -15,6 +15,7 @@
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 #include "nucamera.h"
+#include "pc/devicestatecache_unk.h"
 
 extern "C" f32 NuFsqrt(f32 f);
 
@@ -1299,8 +1300,6 @@ void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;
-// GLOBAL: LEGOBATMAN 0x009d6b64
-extern i32 g_unk009d6b64;
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
 // GLOBAL: LEGOBATMAN 0x029dcc0c
@@ -1399,13 +1398,13 @@ void FUN_00706d40(struct DeferredItem *item, PCEffectTexView *tex6,
   PCDeviceSetRenderState(0x35, 1);
   PCDeviceSetRenderState(0x3a, 0xff);
   PCDeviceSetRenderState(0x3b, 0xff);
-  if (!PCDeviceStateCacheEnabled || g_unk009d6b64 != 2) {
+  if (!PCDeviceStateCacheEnabled || g_unk009d6978.state_key != 2) {
     PCDeviceSetRenderState(0xce, 0);
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(0xab, 1);
     PCDeviceSetRenderState(0x13, 5);
     PCDeviceSetRenderState(0x14, 2);
-    g_unk009d6b64 = 2;
+    g_unk009d6978.state_key = 2;
   }
   if (light->type == 1) {
     Nu3dSetShaders(g_unk029f3e90);

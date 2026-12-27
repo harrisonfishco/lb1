@@ -7,6 +7,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nuvec.h"
+#include "timer_unk.h"
 #include <stddef.h>
 
 struct MtlView439e00;
@@ -413,12 +414,11 @@ struct RippleMtlOwner {
   int count;
 };
 
-extern u32 PickupFlickerFrame;
 extern "C" void DrawRipple(RIPPLE_NODE *node);
 
 // FUNCTION: LEGOBATMAN 0x006565d0
 void DrawRippleSet(RIPPLE_SET *set) {
-  if (PickupFlickerFrame >= 3) {
+  if ((u32)GameTimer.update_count >= 3) {
     if (set != NULL) {
       RIPPLE_NODE *node = set->newest;
       for (i32 i = 0; i < set->active_count; i++) {
