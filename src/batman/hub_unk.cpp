@@ -787,6 +787,7 @@ extern char **TTab;
 // from saga-pc legogame/hub.cpp
 void PlaySfx(char *name, struct nuvec_s *position);
 struct LEVELDATA_s;
+#include "../gameapi/customiser_settings_unk.h"
 extern LEVELDATA_s *NewLData;
 
 // FUNCTION: LEGOBATMAN 0x00494350
@@ -3703,9 +3704,6 @@ struct HubGameSave {
   HubGameAreaSave area_save[1]; // 0x77d8
 };
 
-// GLOBAL: LEGOBATMAN 0x00acad64
-extern i32 g_unk00acad64;
-
 // GLOBAL: LEGOBATMAN 0x00969630
 extern "C" struct numtx_s vumtx_identity;
 
@@ -3731,7 +3729,7 @@ void Unk_00499ff0_s::CopyFromGlobal() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0049a000
-void Unk_0049a000(i32 value) { g_unk00acad64 = value; }
+void Unk_0049a000(i32 value) { g_obj00acad30.f34 = value; }
 
 // GLOBAL: LEGOBATMAN 0x00aca68c
 extern i32 g_unk00aca68c;
@@ -5943,8 +5941,6 @@ f32 g_unk00aca84c;
 f32 g_unk00aca850;
 // GLOBAL: LEGOBATMAN 0x00aca890
 f32 g_unk00aca890;
-// GLOBAL: LEGOBATMAN 0x00acad64
-extern i32 g_unk00acad64;
 // GLOBAL: LEGOBATMAN 0x00acb6d8
 i32 g_unk00acb6d8;
 // GLOBAL: LEGOBATMAN 0x00acb6dc
@@ -6263,7 +6259,7 @@ void Hub_Update(WORLDINFO_s *world) {
     MakeMenuPacket();
     NewMenuBatte(0xc, -1, -1);
     Hint_CancelCurrent();
-    g_unk00acad64 = 0;
+    g_obj00acad30.f34 = 0;
   }
   FUN_006130b0((CustomiserOwnerView *)world);
 

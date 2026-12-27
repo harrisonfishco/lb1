@@ -4,6 +4,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
@@ -5220,8 +5221,6 @@ extern STATUSCOLLECT_s *Game_CompletionSave;
 i32 g_unk00ab39c0;
 
 // The two customisable character ids (saga CharacterCustomiser).
-// GLOBAL: LEGOBATMAN 0x00acad34
-extern Unk00acad34 *g_unk00acad34;
 
 // saga misc/supportall.cpp body (player, 100% flag, customiser ids) behind
 // one more Batman global; Mac file order puts SuperWeirdo here.
@@ -5229,9 +5228,9 @@ extern Unk00acad34 *g_unk00acad34;
 i32 SuperWeirdo(GameObject_s *object) {
   if (g_unk00ab39c0 != 0 && (object->b1fc & 0x80) &&
       Game_CompletionSave != NULL && (Game_CompletionSave->flags & 1) &&
-      g_unk00acad34 != NULL &&
-      (object->type15b0 == g_unk00acad34->id_weirdo1 ||
-       object->type15b0 == g_unk00acad34->id_weirdo2))
+      g_obj00acad30.chars != NULL &&
+      (object->type15b0 == g_obj00acad30.chars->id_weirdo1 ||
+       object->type15b0 == g_obj00acad30.chars->id_weirdo2))
     return 1;
   return 0;
 }

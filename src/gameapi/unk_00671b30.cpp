@@ -999,11 +999,11 @@ void Mtx00672f60::FUN_00672f60() {
   MtxCopy_00671d10(m, ((f32 *)&vumtx_identity));
 }
 
-// GLOBAL: LEGOBATMAN 0x00acaea4
-i32 g_unk00acaea4[5];
+// GLOBAL: LEGOBATMAN 0x00acaea0
+extern i32 g_unk00acaea0[6];
 
 // FUNCTION: LEGOBATMAN 0x00672f70
-i32 FUN_00672f70(i32 i) { return g_unk00acaea4[i * 3]; }
+i32 FUN_00672f70(i32 i) { return g_unk00acaea0[i * 3 + 1]; }
 
 #include <stdlib.h>
 // GLOBAL: LEGOBATMAN 0x009686c0
@@ -1013,7 +1013,8 @@ struct Vec00674140 {
   char pad[0x40];
 };
 struct Hold00612dd0;
-extern Hold00612dd0 g_unk00acae30[2];
+// GLOBAL: LEGOBATMAN 0x00acae00
+extern f32 g_unk00acae00[32];
 i32 Customiser_GetSlotState_00610300(i32 i);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
@@ -1048,7 +1049,7 @@ void Cls00672f80::Fn(f32 dt, i32 i) {
   f64 h = t * 0.5;
   f32 s = NuSinApprox(0x4000 - (i32)(h * -32768.0));
   f32 f = 1.0f - (s + 1.0f) * 0.5;
-  f32 *g = (f32 *)&((Vec00674140 *)g_unk00acae30)[i];
+  f32 *g = (f32 *)&((Vec00674140 *)&g_unk00acae00[12])[i];
   a[0] = g[0];
   a[1] = g[1];
   a[2] = g[2];
@@ -1063,7 +1064,7 @@ void Cls00672f80::Fn(f32 dt, i32 i) {
   NuVec4Copy(p->pos, a);
   f32 x = (f32)p->val;
   *(i32 *)((char *)this + (i * 3 + 0xf) * 0x20) =
-      (i32)(x + f * ((f32)g_unk00acaea4[i * 3] - x));
+      (i32)(x + f * ((f32)g_unk00acaea0[i * 3 + 1] - x));
 }
 
 struct Cls00674140 {
@@ -1161,7 +1162,7 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
     nuvec_s *v = &((Pl00673130 *)Player[idx])->pos;
     NuVec4Set(slots[a].pos, v->x, v->y, v->z, 1.0f);
     NuVec4Copy(slots[a].tgt, slots[a].pos);
-    i32 g = g_unk00acaea4[a * 3];
+    i32 g = g_unk00acaea0[a * 3 + 1];
     i32 nc = ((Pl00673130 *)Player[idx])->a58 - 0x8000;
     i32 step = g > nc ? 0x10000 : -0x10000;
     i32 n = 0;
@@ -1457,7 +1458,7 @@ void Cls00673be0::Fn(i32 a) {
   i32 n = ((Unk6723b0View *)this)->Sum();
   Unk672870Al p0;
   Unk672870Al pos;
-  f32 *src = (f32 *)&((Vec00674140 *)g_unk00acae30)[a];
+  f32 *src = (f32 *)&((Vec00674140 *)&g_unk00acae00[12])[a];
   f32 *dst = &p0.x;
   dst[0] = src[0];
   dst[1] = src[1];
@@ -1499,7 +1500,7 @@ void Cls00673be0::Fn(i32 a) {
 
 // FUNCTION: LEGOBATMAN 0x00673ef0
 void Cls00673ef0::RandomizeCharacter(i32 i) {
-  PlaySfx("ToggleChar", (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i]);
+  PlaySfx("ToggleChar", (nuvec_s *)&((Vec00674140 *)&g_unk00acae00[12])[i]);
   i32 j;
   if (f7c != 0) {
     j = (i + 1) % 2;
@@ -1593,7 +1594,8 @@ void Cls00674010::Fn(i32 i) {
   default:
     return;
   }
-  GameAudio_PlaySfx(0x43, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
+  GameAudio_PlaySfx(0x43, (nuvec_s *)&((Vec00674140 *)&g_unk00acae00[12])[i], 0,
+                    0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00674140
@@ -1624,7 +1626,8 @@ void Cls00674140::Fn(i32 i, i32 d) {
   }
   f2c[i] %= 12;
 sfx:
-  GameAudio_PlaySfx(0x6c, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
+  GameAudio_PlaySfx(0x6c, (nuvec_s *)&((Vec00674140 *)&g_unk00acae00[12])[i], 0,
+                    0);
 }
 
 struct Cls00674230 {
@@ -1708,7 +1711,8 @@ void Cls00674230::Fn(i32 i, i32 d) {
     k %= 0x26;
     *p = "- ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[k];
   }
-  GameAudio_PlaySfx(0x42, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[i], 0, 0);
+  GameAudio_PlaySfx(0x42, (nuvec_s *)&((Vec00674140 *)&g_unk00acae00[12])[i], 0,
+                    0);
 }
 
 extern f32 HubBlipL[8];
@@ -1779,8 +1783,8 @@ void Cls00674420::Fn() {
         } else {
           fc0[sl] = 1;
         }
-        GameAudio_PlaySfx(0x44, (nuvec_s *)&((Vec00674140 *)g_unk00acae30)[sl],
-                          0, 0);
+        GameAudio_PlaySfx(
+            0x44, (nuvec_s *)&((Vec00674140 *)&g_unk00acae00[12])[sl], 0, 0);
       }
     }
   }
@@ -1857,13 +1861,13 @@ void Cls00674610::Fn(i32 a) {
     }
   }
   __declspec(align(16)) f32 t[4];
-  f32 *g = (f32 *)&((Vec00674140 *)g_unk00acae30)[a];
+  f32 *g = (f32 *)&((Vec00674140 *)&g_unk00acae00[12])[a];
   t[0] = g[0];
   t[1] = g[1];
   t[2] = g[2];
   NuVecAddInline(t, v150[a], t);
   *(nuvec_s *)((Pl00674610 *)Player[idx])->pos = *(nuvec_s *)t;
-  ((Pl00674610 *)Player[idx])->a5a = (u16)(g_unk00acaea4[a * 3] + 0x8000);
+  ((Pl00674610 *)Player[idx])->a5a = (u16)(g_unk00acaea0[a * 3 + 1] + 0x8000);
   ((Pl00674610 *)Player[idx])->a58 = ((Pl00674610 *)Player[idx])->a5a;
   *(nuvec_s *)((Pl00674610 *)Player[idx])->vel = *(nuvec_s *)g_unk00968670;
   fc0[idx] = 1;

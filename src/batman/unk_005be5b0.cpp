@@ -4,6 +4,7 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
@@ -1316,8 +1317,6 @@ extern char *txt_UNKNOWN;
 extern i16 *g_unk00a9581c;
 
 // The two weirdo character ids (saga's id_WEIRDO1/id_WEIRDO2).
-// GLOBAL: LEGOBATMAN 0x00acad34
-extern Unk00acad34 *g_unk00acad34;
 
 // saga's Game.customizer[i] fields
 struct Unk_0060ff90 {
@@ -1349,12 +1348,12 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
   } else if (model == -1) {
     return txt_UNKNOWN;
   }
-  if (buffer != NULL && g_unk00acad34 != NULL) {
+  if (buffer != NULL && g_obj00acad30.chars != NULL) {
     i32 index = -1;
-    if (model == g_unk00acad34->id_weirdo1) {
+    if (model == g_obj00acad30.chars->id_weirdo1) {
       if (((struct Unk_0060ff90 *)Unk_0060ff90(0, 0))->use_saved_name)
         index = 0;
-    } else if (model == g_unk00acad34->id_weirdo2) {
+    } else if (model == g_obj00acad30.chars->id_weirdo2) {
       if (((struct Unk_0060ff90 *)Unk_0060ff90(1, 0))->use_saved_name)
         index = 1;
     }
