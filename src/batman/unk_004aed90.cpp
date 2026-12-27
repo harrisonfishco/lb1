@@ -1,6 +1,7 @@
 // batman/unk_004aed90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -297,7 +298,6 @@ struct nuvec_s;
 struct menu_s;
 struct GAMECAMERA_s;
 struct NUCAMERA;
-struct CHEAT_s;
 struct Ai446990Sys;
 struct Ai447fb0System;
 struct Unk431ac0Ctr;
@@ -389,8 +389,8 @@ f32 g_unk00a97bb0;
 extern i32 g_unk00ad10b8;
 // GLOBAL: LEGOBATMAN 0x00aca6b4
 extern i32 g_unk00aca6b4;
-// GLOBAL: LEGOBATMAN 0x00937260
-extern CHEAT_s g_unk00937260;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x009c3500
 extern f32 g_unk009c3500;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
@@ -837,7 +837,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     }
     ResetShoveSystem();
     if (CUTSTOPGAME == 0) {
-      if (Cheat_IsOn((CHEAT_s *)((char *)&g_unk00937260)) == 0) {
+      if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY]) == 0) {
         g_unk009c59d8 = 0.0f;
       }
       FloorTarget_Update();

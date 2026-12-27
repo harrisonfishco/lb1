@@ -10261,3 +10261,8 @@ void TerrainForSoundId(i32 id, void (*cb)(i32)) {
     cb(NuSound3GroupSampleIds[NuSound3Groups[g].start + i]);
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00a28cf8
+i32 g_unk00a28cf8[2];
+// GLOBAL: LEGOBATMAN 0x0095df48
+i32 *g_unk0095df48 = g_unk00a28cf8;

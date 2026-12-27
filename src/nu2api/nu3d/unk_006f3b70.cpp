@@ -5042,8 +5042,17 @@ i32 g_unk029dcd94;
 i32 g_unk029dcd9c;
 // GLOBAL: LEGOBATMAN 0x00b08080
 extern char g_unkb08080[];
-// GLOBAL: LEGOBATMAN 0x0099c740
-extern f32 g_unk0099c740[];
+struct ShaderConstant0099c740 {
+  f32 value[16];
+  char *name;
+  i32 f44;
+  i32 f48;
+  i32 f4c;
+  i32 f50;
+  i32 f54;
+  i32 f58;
+};
+extern ShaderConstant0099c740 g_unk0099c740;
 // GLOBAL: LEGOBATMAN 0x0099c79c
 extern f32 g_unk0099c79c[];
 // GLOBAL: LEGOBATMAN 0x0099b548
@@ -5099,7 +5108,7 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
     if (g_unk0094c0bb == 0 || PCDeviceHardwareVertexProcessingPC != 4) {
       Unk6f5e60Mtx();
     }
-    PCDeviceSetPixelShaderConstantsF(0, g_unk0099c740, 1);
+    PCDeviceSetPixelShaderConstantsF(0, g_unk0099c740.value, 1);
     if (o->f99 == 0x97) {
       if (g_unk029dcc08) {
         ((u32 *)g_unk029dcc08)[0x30 / 4] = g_unkadf68c;
@@ -5135,7 +5144,7 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
     if (PCDeviceHardwareVertexProcessingPC != 4) {
       Unk6f5e60Mtx();
     }
-    PCDeviceSetPixelShaderConstantsF(0, g_unk0099c740, 1);
+    PCDeviceSetPixelShaderConstantsF(0, g_unk0099c740.value, 1);
     i32 id = o->f74 ? (i32)o->f74 : o->fb8;
     if (id) {
       PCDeviceSetTexture(0, Unk6f5e60Res(o->f74 ? (i32)o->f74 : o->fb8));
@@ -7774,5 +7783,9 @@ PC_EFFECT_SURFACE g_unk029ddd94;
 Unk006f1ff0Entry *g_unk009a2010 = g_unk029941f8;
 
 void (**CurrentItemTable)(void *) = PCDisplayItemHandlerPrefix;
+
+// GLOBAL: LEGOBATMAN 0x0099c740
+ShaderConstant0099c740 g_unk0099c740 = {{0.0f}, "fog_params", 0, 1, 1,
+                                        1,      0x30,         1};
 
 PC_EFFECT_SURFACE *PcSurfaceRegistry[256];

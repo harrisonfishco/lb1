@@ -1,6 +1,7 @@
 // batman/unk_00415b90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -88,9 +89,9 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
 
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk009370a0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 struct Unk415c20Set {
   char pad0[0x17c];
   i32 effect; // 0x17c
@@ -174,7 +175,8 @@ EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
 static void FUN_00415ef0(u8 *part) {
   u8 *owner = *(u8 **)(part + 4);
   i32 flags = 0x227;
-  if (owner != NULL && (owner[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0)) {
+  if (owner != NULL && (owner[0x1fc] & 0x80) &&
+      Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR])) {
     flags = 0x1227;
   }
   u8 *explosion = (u8 *)Detonate((nuvec_s *)(part + 0x88), flags, 0.75f);
@@ -199,3 +201,8 @@ static f32 Unk_00415fb0(f32 x) { return (f32)ceil((f64)x); }
 // file.
 void *Unk_InlineUser_00415ef0(void) { return (void *)FUN_00415ef0; }
 f32 Unk_InlineUser_00415f80(f32 x) { return Unk_00415f80(x) + Unk_00415fb0(x); }
+
+// GLOBAL: LEGOBATMAN 0x0093f588
+f32 g_unk0093f588[6] = {-0.3f, 0.0f, 0.6f, -0.6f, -99.99f, 0.3f};
+// GLOBAL: LEGOBATMAN 0x0093f5b8
+f32 *HubAreaPanelX = g_unk0093f588;

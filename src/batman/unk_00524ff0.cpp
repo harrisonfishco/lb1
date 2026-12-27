@@ -28,7 +28,7 @@ struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x0094d3a4
-extern i32 g_unk0094d3a4;
+extern char *g_unk0094d3a4;
 // GLOBAL: LEGOBATMAN 0x009d1024
 i32 g_unk009d1024[10];
 // GLOBAL: LEGOBATMAN 0x0094c274
@@ -295,7 +295,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   i32 stream_count = 0;
   i32 material_count = 0x400;
   i32 stream_channels = 3;
-  i32 title = g_unk0094d3a4;
+  i32 title = (i32)g_unk0094d3a4;
   const char *registry_key = "TTalesKey";
   i32 save_title = 0;
   i32 publisher = 0;

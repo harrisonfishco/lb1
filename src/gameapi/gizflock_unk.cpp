@@ -3481,3 +3481,7 @@ void Unk_InlineUser_Dot_00665af0(f32 *v) {
 
 // FUNCTION: LEGOBATMAN 0x0066c270
 void Unk_0066c270(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00967db8
+void *g_unk00967db8[4] = {"anim_speed", (void *)GizFlock_Config_anim_speed, 0,
+                          0};

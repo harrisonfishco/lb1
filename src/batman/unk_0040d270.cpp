@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -111,9 +112,9 @@ static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
   return 0;
 }
 
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk00937300;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 
 struct Slot40d670 {
   void *object;
@@ -135,7 +136,7 @@ static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
   i32 limit = 5;
   if (selected == 0)
     return 0;
-  if (Cheat_IsOn(&g_unk00937300))
+  if (Cheat_IsOn(&g_unk00936f10[CHEAT_MOREBATARANGTARGETS]))
     limit = 10;
   if (b->count >= limit) {
     if ((i32)(GameTimer.time_elapsed / (f64)0.2f) ==
@@ -481,7 +482,6 @@ struct BatarangView40e1e0 {
 };
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk00937320;
 extern WORLDINFO_s *WORLD;
 void HitRumble(GameObject_s *object);
 void Hint_SetComplete(i32 id);
@@ -493,7 +493,7 @@ void FUN_0040e1e0(char *object, i32 mode) {
   (*(BatarangView40e1e0 **)(object + 0x1148))->inFlight = 1;
   (*(BatarangView40e1e0 **)(object + 0x1148))->currentTarget = 0;
   (*(BatarangView40e1e0 **)(object + 0x1148))->flightTime = 0.0f;
-  f32 scale = Cheat_IsOn(&g_unk00937320) ? 2.0f : 1.0f;
+  f32 scale = Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS]) ? 2.0f : 1.0f;
   (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.x =
       (f32)(NuSinApprox(*(u16 *)(object + 0x5a)) * 4.0 * scale);
   (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.y =
@@ -818,7 +818,6 @@ struct numtx_s;
 void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk00937320;
 
 struct BatarangRicochet40eb80 {
   char pad0[0xd4];
@@ -842,7 +841,7 @@ i32 FUN_0040eb80(BatarangRicochet40eb80 *batarang, nuvec_s *normal) {
   if (batarang == 0 || normal == 0) {
     return 0;
   }
-  u32 step = Cheat_IsOn(&g_unk00937320) ? 25 : 10;
+  u32 step = Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS]) ? 25 : 10;
   if (batarang->count > 4) {
     batarang->flags &= ~1u;
     --batarang->count;
@@ -1344,8 +1343,6 @@ i32 g_unk00935884 = 1;
 f32 g_unk00935888 = 3.25f;
 // GLOBAL: LEGOBATMAN 0x00936e70
 extern char *g_unk00936e70;
-// GLOBAL: LEGOBATMAN 0x00937300
-extern CHEAT_s g_unk00937300;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f72c
@@ -1475,7 +1472,7 @@ void FUN_0040fc20(GameObject_s *o_) {
           }
         }
         if (*(u8 *)(OB(char *, 0x1148) + 0x188) < 5 ||
-            (Cheat_IsOn(&g_unk00937300) &&
+            (Cheat_IsOn(&g_unk00936f10[CHEAT_MOREBATARANGTARGETS]) &&
              *(u8 *)(OB(char *, 0x1148) + 0x188) < 10)) {
           if (FUN_0040d7a0(WORLD, o, 0) && (OB(u32, 0x1fc) & 0x80)) {
             NewBuzzFrames((nupad_s *)(*(void **)OB(char *, 0x112c)), 1, 0);
@@ -1582,7 +1579,6 @@ void FUN_0040fc20(GameObject_s *o_) {
 
 #define SB_AT(p, o, T) (*(T *)((char *)(p) + (o)))
 
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 a);
@@ -1597,13 +1593,6 @@ void AddVariableShotDebrisEffectTimed5(i32 effect_index, NUVEC *position,
                                        NUMTX *emitter_orientation,
                                        NUMTX *particle_orientation,
                                        u16 render_priority, i8 timed_flags);
-
-// GLOBAL: LEGOBATMAN 0x00937320
-extern CHEAT_s g_unk00937320;
-// GLOBAL: LEGOBATMAN 0x00937350
-extern CHEAT_s g_unk00937350;
-// GLOBAL: LEGOBATMAN 0x00937360
-extern CHEAT_s g_unk00937360;
 
 // Moves a hovering craft toward the point FUN_0040e510 picks for it: steers
 // its velocity, banks and spins it, draws the trail and debris sprays.
@@ -1633,7 +1622,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
   if (out != 0) {
     *out = pos;
   }
-  rate = Cheat_IsOn(&g_unk00937320) ? 10.0f : 5.0f;
+  rate = Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS]) ? 10.0f : 5.0f;
   if (SB_AT(obj, 0x16c, f32) > 1.0f) {
     rate += (SB_AT(obj, 0x16c, f32) - 1.0) * 5.0;
   }
@@ -1645,7 +1634,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
     NuVecSub(&dir, &pos, (nuvec_s *)(obj + 0xc8));
     NuVecNorm(&dir, &dir);
     nuvec_s *vel = (nuvec_s *)(obj + 0xd4);
-    if (Cheat_IsOn(&g_unk00937320)) {
+    if (Cheat_IsOn(&g_unk00936f10[CHEAT_FASTBATARANGS])) {
       NuVecScale(&dir, &dir, 7.5f);
     } else {
       NuVecScale(&dir, &dir, 5.0f);
@@ -1691,7 +1680,8 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
   NuVecSub(&seg[1], (nuvec_s *)(obj + 0xc8), &offset);
   if (SB_AT(obj, 0x164, char *) != 0 &&
       (info = SB_AT(SB_AT(obj, 0x164, char *), 0x1144, char *)) != 0) {
-    if ((SB_AT(info, 0x14, u8) & 1) && Cheat_IsOn(&g_unk00937350)) {
+    if ((SB_AT(info, 0x14, u8) & 1) &&
+        Cheat_IsOn(&g_unk00936f10[CHEAT_FLAMINGBATARANGS])) {
       effect[0] = 0x75;
       amount[0] = 20.0f;
       effect[1] = 0x7d;
@@ -1700,7 +1690,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
     } else if ((SB_AT(SB_AT(SB_AT(obj, 0x164, char *), 0x1144, char *), 0x14,
                       u8) &
                 0x10) &&
-               Cheat_IsOn(&g_unk00937360)) {
+               Cheat_IsOn(&g_unk00936f10[CHEAT_FREEZINGBATARANGS])) {
       effect[0] = 0x7e;
       amount[0] = 75.0f;
       colour = 0xffffbf00;
@@ -1782,8 +1772,6 @@ struct GravityLevel;
 extern GravityLevel *g_unk009ca80c;
 // GLOBAL: LEGOBATMAN 0x00935890
 f32 g_unk00935890 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00937310
-extern CHEAT_s g_unk00937310;
 // GLOBAL: LEGOBATMAN 0x00ac7460
 extern i32 g_unk00ac7460;
 // GLOBAL: LEGOBATMAN 0x009612e4
@@ -1929,15 +1917,15 @@ void FUN_00410fe0(char *pl) {
               SB_AT(tgt, 0x140c, u32) |= 2;
             } else if (SB_AT(tgt, 0x140c, u32) & 0x80000000) {
               FUN_004c1a90((struct JObj *)tgt);
-            } else if (Cheat_IsOn(&g_unk00937310) ||
-                       (Cheat_IsOn(&g_unk00937350) && e->owner != 0 &&
-                        Unk410fe0Weapon(e->owner) != 0 &&
+            } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_BATARANGMAXDMG]) ||
+                       (Cheat_IsOn(&g_unk00936f10[CHEAT_FLAMINGBATARANGS]) &&
+                        e->owner != 0 && Unk410fe0Weapon(e->owner) != 0 &&
                         (SB_AT(Unk410fe0Weapon(e->owner), 0x14, u8) & 1))) {
               g_unk00ac7460 = 1;
               ObjHitObj((GameObject_s *)e->owner, (GameObject_s *)tgt, -1, 0, 0,
                         1);
-            } else if (Cheat_IsOn(&g_unk00937360) && e->owner != 0 &&
-                       Unk410fe0Weapon(e->owner) != 0 &&
+            } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_FREEZINGBATARANGS]) &&
+                       e->owner != 0 && Unk410fe0Weapon(e->owner) != 0 &&
                        (SB_AT(Unk410fe0Weapon(e->owner), 0x14, u8) & 0x10)) {
               if (!FreezePlayer((GameObject_s *)tgt, Unk009612e4,
                                 (GameObject_s *)e->owner)) {
@@ -1999,3 +1987,138 @@ void FUN_00410fe0(char *pl) {
     }
   }
 }
+
+// CHARCONTEXTINFO with its first 8 bytes named.
+struct CharContextInit {
+  char *name;
+  i32 i04;
+  unsigned __int64 flags;
+};
+// GLOBAL: LEGOBATMAN 0x009417d0
+CharContextInit g_unk009417d0[124] = {
+    {"Jump", -1, 0x8001000000},
+    {"LandJump", -1, 0x15},
+    {"LandJump2", -1, 0x15},
+    {"LandFlip", -1, 0x15},
+    {"LandComboJump", -1, 0x15},
+    {"Combo", -1, 0x100800010},
+    {"WeaponIn", -1, 0x1013},
+    {"WeaponOut", -1, 0x1013},
+    {"Force", -1, 0x222},
+    {"ComboRotate", -1, 0x11},
+    {"Shoot", -1, 0x11},
+    {"Interface", -1, 0x933},
+    {"Block", -1, 0x4000010},
+    {"LandLunge", -1, 0x800011},
+    {"LandSlam", -1, 0x800011},
+    {"Teleport", -1, 0xc000009b3},
+    {"Swipe", -1, 0x800010},
+    {"Tube", -1, 0x408},
+    {"ForceThrow", -1, 0x12},
+    {"HoverUp", -1, 0x30},
+    {"Rocket", -1, 0x11},
+    {"TakeHit", -1, 0x10000031},
+    {"Zap", -1, 0x20000000011},
+    {"Deactivated", -1, 0x40010200031},
+    {"Hold", -1, 0x4000010},
+    {"LandSpecial", -1, 0x15},
+    {"Communicate", -1, 0x33},
+    {"ForcePush", -1, 2},
+    {"ForcePushed", -1, 0x231},
+    {"ForceDeflect", -1, 2},
+    {"Frozen", -1, 0x10b},
+    {"BigJump", -1, 0x2400111},
+    {"BackFlip", -1, 0x91},
+    {"Recoil", -1, 9},
+    {"ForcedBack", -1, 8},
+    {"DropIn", -1, 0x40113},
+    {"DropOut", -1, 0x40113},
+    {"Dodge", -1, 0x100000092},
+    {"Punch", -1, 0x100010032},
+    {"Push", -1, 0x2030},
+    {"PushSpinner", -1, 0x3010},
+    {"LandCombatRoll", -1, 0xb4},
+    {"Turn", -1, 0x190},
+    {"Doomed", -1, 0x20000400110},
+    {"Launch", -1, 0},
+    {"BuildIt", -1, 0x10},
+    {"ThrowDetonator", -1, 0x33},
+    {"Grabbed", -1, 0x13},
+    {"SpecialMoveVictim", -1, 0x40080000023},
+    {"Roll", -1, 0x1000000010},
+    {"UnRoll", -1, 0x1000000013},
+    {"Slide", -1, 0x40000030},
+    {"BeenDragged", -1, 0},
+    {"ZipDown", -1, 0x30},
+    {"Loop", -1, 0x190},
+    {"Poo", -1, 0x33},
+    {"Grab", -1, 0x33},
+    {"Eaten", -1, 0x60020933},
+    {"BarrelRoll", -1, 0x190},
+    {"BeenTakenOver", -1, 0x600209b0},
+    {"GetIn", -1, 0x60400130},
+    {"Flatten", -1, 0x40000000033},
+    {"Buck", -1, 0x33},
+    {"Eat", -1, 0x33},
+    {"Disorientate", -1, 0x40000000100},
+    {"Activate", -1, 0x200033},
+    {"ZappedByFloor", -1, 0x31},
+    {"Climb", -1, 0x48000000431},
+    {"Tightrope", -1, 0x44000080431},
+    {"WallShuffle", -1, 0x48000003031},
+    {"Grapple", -1, 0x40040000431},
+    {"ZipUp", -1, 0x40000430},
+    {"PlaceDetonator", -1, 0x33},
+    {"PickUpDetonator", -1, 0x31},
+    {"PullLever", -1, 0x131},
+    {"Float", -1, 0x44200000030},
+    {"Signal", -1, 0x4000433},
+    {"Batarang", -1, 0x10008000033},
+    {"Hang", -1, 0x4c000080430},
+    {"Glide", -1, 0x40000000430},
+    {"Catch", -1, 0x13},
+    {"Techno", -1, 0x20080000031},
+    {"AttractoTarget", -1, 0x4000033},
+    {"AttractoDeposit", -1, 0x33},
+    {"Sonar", -1, 0x33},
+    {"LedgeTerrain", -1, 0x8000080431},
+    {"Transform", -1, 0x33},
+    {"WallJumpWait", -1, 0x2431},
+    {"SuperCarry", -1, 0x33},
+    {"PushObstacle", -1, 0x3010},
+    {"Stunned", -1, 0x40010000031},
+    {"Ledge", -1, 0xe000000431},
+    {"Security", -1, 0x20004000133},
+    {"Ballooning", -1, 0x100010},
+    {"ThrowQuick", -1, 0x33},
+    {"DieAir", -1, 0x80b1},
+    {"DieGround", -1, 0x80b1},
+    {"PickingUpHat", -1, 0x33},
+    {"Whip", -1, 0x100000033},
+    {"NetWait", -1, 0x23},
+    {"DigIt", -1, 0x10},
+    {"RoofHang", -1, 0},
+    {"ThrowPlayeritem", -1, 0x33},
+    {"Phobia", -1, 0x10},
+    {"DoorTeleport", -1, 0x10},
+    {"Puzzle", -1, 0x84000831},
+    {"MindControl", -1, 0x50084000233},
+    {"GrappleBatarang", -1, 0x8000433},
+    {"GrappleCatch", -1, 0x8000433},
+    {"InBarrel", -1, 0x1000000030},
+    {"TightropeBatarang", -1, 0x4008080433},
+    {"TightropeCatch", -1, 0x4008080433},
+    {"wheelie", -1, 0x10},
+    {"ZappedByFloor", -1, 0x20000000033},
+    {"RideObject", -1, 0x2000933},
+    {"AIScriptAnimation", -1, 0x932},
+    {"SpecialMoveAttacker", -1, 0x40100010020},
+    {"GrabThrow", -1, 0x33},
+    {"Barge", -1, 0x4004000011},
+    {"MindControl_Enter", -1, 0x10084000833},
+    {"PushObstHelp", -1, 0x1033},
+    {"Cower", -1, 0x33},
+    {"Detonate", -1, 0x33},
+    {"ElectricZap", -1, 0x20000000033}};
+// GLOBAL: LEGOBATMAN 0x0094176c
+CHARCONTEXTINFO *CInfo = (CHARCONTEXTINFO *)g_unk009417d0;

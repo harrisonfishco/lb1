@@ -1,6 +1,7 @@
 // batman/unk_00485150.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -289,9 +290,8 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
-struct CHEAT_s;
-// GLOBAL: LEGOBATMAN 0x00936f60
-extern CHEAT_s g_unk00936f60;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 struct APIDEBRISSYS_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
@@ -441,7 +441,7 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
                   AddDynamicCreature(model, &position, 0, "dragbomb", NULL,
                                      NULL, 1, NULL, NULL, 0, 0, NULL);
             }
-            if (Cheat_IsOn(&g_unk00936f60)) {
+            if (Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR])) {
               AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x40, &position);
               AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x41, &position);
             }

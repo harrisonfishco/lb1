@@ -3707,4 +3707,15 @@ void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   m[15] = 1.0f;
 }
 
+struct RtlModifierValue {
+  f32 value;
+  char *name;
+};
+// GLOBAL: LEGOBATMAN 0x0095e250
+RtlModifierValue g_unk0095e250 = {1.0f, "default"};
+// GLOBAL: LEGOBATMAN 0x0095e258
+f32 *modifiers = &g_unk0095e250.value;
+// GLOBAL: LEGOBATMAN 0x0095e25c
+char **g_unk0095e25c = &g_unk0095e250.name;
+
 char *g_unk0095e39c[32];

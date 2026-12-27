@@ -839,7 +839,7 @@ void Detonators_Reset() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00936f10
-extern CHEAT_s g_unk00936f10[];
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00960b00
 i32 g_unk00960b00 = -1; // the detonator cheat
 

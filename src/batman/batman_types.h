@@ -38,16 +38,17 @@ struct Unk00acad34 {
 
 typedef float f32;
 
-extern CHEAT_s g_unk00937260;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 extern char g_unk00851578[];
 extern char g_unk009cabdc[];
 extern char g_unk009d1340[];
 extern f32 g_unk00851120;
 extern f32 g_unk00a96078;
 extern i32 Text_Language;
-extern i32 g_unk0094d3a4;
-extern i32 g_unk0094d3a8;
-extern i32 g_unk0094d3ac;
+extern char *g_unk0094d3a4;
+extern char *g_unk0094d3a8;
+extern char *g_unk0094d3ac;
 extern i32 g_unk00960578;
 extern i32 g_unk009c5a04;
 extern i32 g_unk009ca868;

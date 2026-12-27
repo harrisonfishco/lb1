@@ -1,6 +1,7 @@
 // batman/unk_004e26d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -31,9 +32,9 @@ void Unk_Shift_004e27f0(void) {
 #ifndef NULL
 #define NULL 0
 #endif
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk009370a0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 struct nuvec_s;
 struct WORLDINFO_s;
 struct GameObject_s;
@@ -76,7 +77,8 @@ void FUN_004e2810(u8 *desc, u8 *target, u8 *owner) {
       if (*(u16 *)(desc + 0xc8) == 0x55) {
         if (owner != NULL) {
           flags = 0x200;
-          if ((owner[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0))
+          if ((owner[0x1fc] & 0x80) &&
+              Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR]))
             flags = 0x1200;
         } else
           flags = 0x200;

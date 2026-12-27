@@ -389,8 +389,12 @@ char reverb_buffer[4];
 char plathitid[8];
 // GLOBAL: LEGOBATMAN 0x00a28b60
 extern char g_audioBasePath[];
-// GLOBAL: LEGOBATMAN 0x0095da20
-extern char audioCom[];
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+extern NUFPCOMJMP audioCom[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -832,7 +836,7 @@ typedef struct sfxent_s {
 } SFXENT;
 extern char g_reverbBase[];
 
-extern char g_audioCom2[];
+extern NUFPCOMJMP g_audioCom2[];
 i32 g_sfxEntIdx;
 
 // GLOBAL: LEGOBATMAN 0x009e9468
@@ -3716,3 +3720,15 @@ i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore) {
   }
   return -1;
 }
+
+// GLOBAL: LEGOBATMAN 0x0095da20
+NUFPCOMJMP audioCom[2] = {{"EndIfPlatform", Unk_0055a1f0}, {0, 0}};
+
+// GLOBAL: LEGOBATMAN 0x0095da30
+NUFPCOMJMP g_audioCom2[7] = {{"IfPlatform", fnIfPlatform},
+                             {"BasePath", fnBasePath},
+                             {"Audio", fnAudioAudio},
+                             {"Sample", fnAudioSample},
+                             {"Group", fnAudioGroup},
+                             {"Reverb", fnReverb},
+                             {0, 0}};

@@ -2262,7 +2262,7 @@ void StoreLocatorCoordinates(struct CutDrawModel *model, NUMTX *world,
 
 struct DwaAnim;
 // GLOBAL: LEGOBATMAN 0x0095ea64
-extern i32 MakeLayerList;
+i32 MakeLayerList = (i32)MakeLayerList_Index;
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
                             f32 frame_a, DwaAnim *animation_b, f32 frame_b,
                             f32 blend);

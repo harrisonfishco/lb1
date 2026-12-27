@@ -3850,3 +3850,144 @@ void Unk_006c8d50(i32 unused) {}
 void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
 
 void (*headerdrawfn)(void) = DrawMenuHeader;
+
+// GLOBAL: LEGOBATMAN 0x0099e404
+unsigned short *apitxt_YES = (unsigned short *)"Yes";
+// GLOBAL: LEGOBATMAN 0x0099e408
+unsigned short *apitxt_NO = (unsigned short *)"No";
+// GLOBAL: LEGOBATMAN 0x0099e40c
+unsigned short *g_txt_GEN_OK = (unsigned short *)"OK";
+// GLOBAL: LEGOBATMAN 0x0099e410
+unsigned short *g_txt_GEN_CANCEL = (unsigned short *)"Cancel";
+// GLOBAL: LEGOBATMAN 0x0099e414
+unsigned short *apitxt_RETRY = (unsigned short *)"Retry";
+// GLOBAL: LEGOBATMAN 0x0099e418
+unsigned short *g_txt_GEN_SLOT = (unsigned short *)"Profile";
+// GLOBAL: LEGOBATMAN 0x0099e41c
+unsigned short *g_txt_GEN_PRESENT = (unsigned short *)"Present";
+// GLOBAL: LEGOBATMAN 0x0099e420
+unsigned short *g_txt_GEN_EMPTY = (unsigned short *)"Empty";
+// GLOBAL: LEGOBATMAN 0x0099e424
+unsigned short *g_txt_GEN_NOSPACE = (unsigned short *)"No Space";
+// GLOBAL: LEGOBATMAN 0x0099e428
+unsigned short *g_txt_GEN_CONTINUE = (unsigned short *)"Continue";
+// GLOBAL: LEGOBATMAN 0x0099e42c
+unsigned short *g_txt_GEN_SAVEGAME = (unsigned short *)"Save Game";
+// GLOBAL: LEGOBATMAN 0x0099e430
+unsigned short *apitxt_LOADGAME = (unsigned short *)"Load Game";
+// GLOBAL: LEGOBATMAN 0x0099e434
+unsigned short *apitxt_DELETEGAME = (unsigned short *)"Delete Game";
+// GLOBAL: LEGOBATMAN 0x0099e438
+unsigned short *g_txt_GEN_GAMESAVED = (unsigned short *)"Save Successful";
+// GLOBAL: LEGOBATMAN 0x0099e43c
+unsigned short *g_txt_GEN_GAMEOVERWRITTEN =
+    (unsigned short *)"Overwrite Successful";
+// GLOBAL: LEGOBATMAN 0x0099e440
+unsigned short *g_txt_GEN_GAMELOADED = (unsigned short *)"Game Loaded";
+// GLOBAL: LEGOBATMAN 0x0099e444
+unsigned short *g_txt_GEN_DELETING = (unsigned short *)"Deleting data.";
+// GLOBAL: LEGOBATMAN 0x0099e448
+unsigned short *g_txt_GEN_FORMATTING = (unsigned short *)"Formatting.";
+// GLOBAL: LEGOBATMAN 0x0099e44c
+unsigned short *g_txt_GEN_GAMEOVERWRITING =
+    (unsigned short *)"Overwriting data.";
+// GLOBAL: LEGOBATMAN 0x0099e450
+unsigned short *g_txt_GEN_CORRUPTLOAD = (unsigned short *)"Load Corrupted";
+// GLOBAL: LEGOBATMAN 0x0099e454
+unsigned short *apitxt_CONFIRMLOAD = (unsigned short *)"Confirm Load?";
+// GLOBAL: LEGOBATMAN 0x0099e458
+unsigned short *g_txt_GEN_CONFIRMSAVE = (unsigned short *)"Confirm Save?";
+// GLOBAL: LEGOBATMAN 0x0099e45c
+unsigned short *g_txt_GEN_CONFIRMOVERWRITE =
+    (unsigned short *)"Are you sure you wish to overwrite this save file?";
+// GLOBAL: LEGOBATMAN 0x0099e460
+unsigned short *g_txt_GEN_DOYOUWANTTOSTART =
+    (unsigned short *)"Do you want to start the game?";
+// GLOBAL: LEGOBATMAN 0x0099e464
+unsigned short *g_txt_GEN_DOYOUWANTTOABORT =
+    (unsigned short *)"Do you want to cancel the Save?";
+// GLOBAL: LEGOBATMAN 0x0099e468
+unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD =
+    (unsigned short *)"Do you want to cancel the Load?";
+// GLOBAL: LEGOBATMAN 0x0099e46c
+unsigned short *apitxt_DOYOUWANTTOABORTFORMAT =
+    (unsigned short *)"Do you want to cancel the Format?";
+// GLOBAL: LEGOBATMAN 0x0099e470
+unsigned short *g_txt_GEN_CONTINUEWITHOUTSAVING =
+    (unsigned short *)"Continue without Saving";
+// GLOBAL: LEGOBATMAN 0x0099e474
+unsigned short *g_txt_GEN_NEWSAVE = (unsigned short *)"New Save";
+// GLOBAL: LEGOBATMAN 0x0099e478
+unsigned short *g_txt_GEN_CONTINUEWITHOUTLOADING =
+    (unsigned short *)"Continue without loading";
+// GLOBAL: LEGOBATMAN 0x0099e47c
+unsigned short *g_txt_GEN_COMPLETED = (unsigned short *)"Completed";
+// GLOBAL: LEGOBATMAN 0x0099e480
+unsigned short *g_txt_GEN_SELECT = (unsigned short *)"Select";
+// GLOBAL: LEGOBATMAN 0x0099e484
+unsigned short *g_txt_GEN_BACK = (unsigned short *)"Back";
+// GLOBAL: LEGOBATMAN 0x0099e488
+unsigned short *g_txt_GEN_VIBRATION = (unsigned short *)"Vibration";
+// GLOBAL: LEGOBATMAN 0x0099e48c
+unsigned short *apitxt_CONFIRMDELETE =
+    (unsigned short *)"Are you sure you wish to delete this save file?";
+// GLOBAL: LEGOBATMAN 0x0099e490
+unsigned short *g_txt_GEN_PROGRESS = (unsigned short *)"Progress: %.1f%%";
+// GLOBAL: LEGOBATMAN 0x0099e494
+unsigned short *g_txt_GEN_TIMEPLAYED = (unsigned short *)"Time Played: %s";
+// GLOBAL: LEGOBATMAN 0x0099e498
+unsigned short *g_txt_PC_CONTROLLERREMOVED =
+    (unsigned short *)"The controller in controller port %i has been removed. "
+                      "Please insert a controller into controller port %i to "
+                      "continue with the game.";
+// GLOBAL: LEGOBATMAN 0x0099e49c
+unsigned short *g_txt_GEN_PCPRESSSTART = (unsigned short *)"Press START";
+// GLOBAL: LEGOBATMAN 0x0099e4a0
+unsigned short *g_txt_GEN_OVERWRITEWARNING =
+    (unsigned short *)"Overwriting this save file will delete all previous "
+                      "progress stored in that file.";
+// GLOBAL: LEGOBATMAN 0x0099e4a4
+unsigned short *g_txt_GEN_CONFIRMDISABLESAVE =
+    (unsigned short
+         *)"Are you sure you want to continue without progress being saved?";
+// GLOBAL: LEGOBATMAN 0x0099e4a8
+unsigned short *g_txt_GEN_PCPRESSSTARTFE = (unsigned short *)"FE Start?";
+// GLOBAL: LEGOBATMAN 0x0099e4ac
+unsigned short *g_txt_GEN_PCPRESSSTARTP1 = (unsigned short *)"P1 ?";
+// GLOBAL: LEGOBATMAN 0x0099e4b0
+unsigned short *g_txt_GEN_PCPRESSSTARTP2 = (unsigned short *)"P2 ?";
+// GLOBAL: LEGOBATMAN 0x0099e4b4
+unsigned short *g_txt_PC_GAMESAVING = (unsigned short *)"Saving game...";
+// GLOBAL: LEGOBATMAN 0x0099e4b8
+unsigned short *g_txt_PC_GAMELOADING = (unsigned short *)"Loading game...";
+// GLOBAL: LEGOBATMAN 0x0099e4bc
+unsigned short *g_txt_PC_FAILEDTOLOAD = (unsigned short *)"Failed to Load";
+// GLOBAL: LEGOBATMAN 0x0099e4c0
+unsigned short *g_txt_PC_FAILEDTOSAVE = (unsigned short *)"Failed to Save";
+// GLOBAL: LEGOBATMAN 0x0099e4c4
+unsigned short *g_txt_PC_FAILEDTOOVERWRITE =
+    (unsigned short *)"Failed to Overwrite";
+// GLOBAL: LEGOBATMAN 0x0099e4c8
+unsigned short *g_txt_PC_NODATAAVAILABLE =
+    (unsigned short *)"No %s data present";
+// GLOBAL: LEGOBATMAN 0x0099e4cc
+unsigned short *g_txt_PC_AUTOSAVE_ENABLED =
+    (unsigned short *)"Autosave will now use Game %i";
+// GLOBAL: LEGOBATMAN 0x0099e4d0
+unsigned short *g_txt_PC_FORMATTINGCOMPLETE =
+    (unsigned short *)"Formatting complete";
+// GLOBAL: LEGOBATMAN 0x0099e4d4
+unsigned short *g_txt_PC_DELETECOMPLETE = (unsigned short *)"Delete complete";
+// GLOBAL: LEGOBATMAN 0x0099e4d8
+unsigned short *apitxt_NOTENOUGHSPACE =
+    (unsigned short *)"Insufficient drive space to save games.";
+// GLOBAL: LEGOBATMAN 0x0099f29c
+unsigned short *g_txt_GAMENAME = (unsigned short *)"Game";
+// GLOBAL: LEGOBATMAN 0x0099f2a0
+unsigned short *g_txt_GAMETITLE = (unsigned short *)"Game";
+// GLOBAL: LEGOBATMAN 0x0099f030
+char *TextInputButtonGlyphs[12] = {
+    "\xd4\xb1", "\xd4\xb2", "\xd4\xb3", "\xd4\xb4", "\xd4\xb5", "\xd4\xb6",
+    "\xd4\xbd", "\xd4\xbe", "",         "",         "\xd4\xb8", "\xd4\xb7"};
+// GLOBAL: LEGOBATMAN 0x0099f060
+char *TextInputAxisGlyphs[4] = {"\xd4\xbc", "\xd4\xba", "\xd4\xb9", "\xd4\xbb"};

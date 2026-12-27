@@ -3335,7 +3335,9 @@ void BonusTime_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
 
 struct Unk0064cdd0Entry;
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src);
-extern char dat_0093d7b0[];
+// GLOBAL: LEGOBATMAN 0x0093d7b0
+void *dat_0093d7b0[3] = {(void *)FUN_00480420, (void *)FUN_0047ffe0,
+                         (void *)FUN_0047ff80};
 char dat_009c621c[16];
 
 struct Unk4818e0Player {

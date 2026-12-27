@@ -1,6 +1,7 @@
 // batman/unk_0042f290.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/headtarget.h"
@@ -139,7 +140,6 @@ i32 FUN_0042f410(Unk0042f410Obj *o) {
   return 0;
 }
 
-struct CHEAT_s;
 struct Unk4b5ed0Obj;
 struct Unk4b5ed0Vec;
 struct nupad_s;
@@ -215,10 +215,8 @@ struct Zap4e0Obj {
   i16 shoot_anim;
   char pad163a[0x1648 - 0x163a];
 };
-// GLOBAL: LEGOBATMAN 0x00937190
-char g_unk00937190 = -12;
-// GLOBAL: LEGOBATMAN 0x00937080
-char g_unk00937080 = -4;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00ac7454
 extern i32 g_unk00ac7454;
 // GLOBAL: LEGOBATMAN 0x009612e4
@@ -291,7 +289,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
                    obj->pos80.z - target->pos80.z);
           i32 deactivated;
           if ((obj->flags1fc & 0x80) != 0 &&
-              Cheat_IsOn((CHEAT_s *)&g_unk00937190) != 0 &&
+              Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERZAPPER]) != 0 &&
               (target->ch->flags4 & 0x10) != 0) {
             g_unk00ac7454 = 1;
             if (ObjHitObj((GameObject_s *)obj, (GameObject_s *)target, -1,
@@ -306,7 +304,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
           }
           if (deactivated != 0 && (obj->flags1fc & 0x80) != 0) {
             GameCam_HitJudder();
-            if (Cheat_IsOn((CHEAT_s *)&g_unk00937080) != 0 &&
+            if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERASTROMECH]) != 0 &&
                 (target->ch->flags4 & 0x10) != 0 &&
                 (target->ch->game->f13c & 0x40) == 0) {
               target->b9df = 2;
@@ -435,7 +433,7 @@ void FUN_0042f4e0(GameObject_s *obj_, i32 unused, i32 pressed) {
           continue;
         }
         if ((obj->ch->flags4 & 0x40) == 0 || cand->ch->game->f22b != 1) {
-          if (Cheat_IsOn((CHEAT_s *)&g_unk00937190) == 0 ||
+          if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERZAPPER]) == 0 ||
               cand->model->table[0x41] == 0) {
             continue;
           }

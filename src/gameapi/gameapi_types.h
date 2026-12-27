@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/numath/nuvec.h"
+#include "cheat_types.h"
 
 struct ChainNodeB;
 struct PLAYERITEMTYPE_s;
@@ -34,12 +35,6 @@ typedef struct AREASAVE_s {
   u8 minikit_complete;
   u8 pad_0x7[0x5];
 } AREASAVE_s;
-
-typedef struct CHEAT_s {
-  char *name;
-  u32 pad4;
-  unsigned __int64 flags;
-} CHEAT_s;
 
 typedef struct COINPACKET_s {
   u32 coins;              // 0x00

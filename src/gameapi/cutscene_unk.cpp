@@ -13,6 +13,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "area_unk.h"
+#include "cutscene/cutscene_types.h"
 #include "gameapi_types.h"
 
 #include <stddef.h>
@@ -1811,6 +1812,8 @@ struct DcoCutScene {
   u8 pad0[4];
   i16 blaster_object_0; // 0x4
   i16 blaster_object_1; // 0x6
+  i16 s08;
+  i16 s0a;
 };
 // GLOBAL: LEGOBATMAN 0x00963964
 extern DcoCutScene *CutSceneSys;
@@ -1969,7 +1972,15 @@ typedef void (*GCutsceneCallback)(void *);
 typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t,
                                       void *user);
 
-extern i32 g_unk00963b88;
+typedef struct cut_locator_function_entry_s { // size 0x14
+  char *name;
+  u32 unknown_04;
+  void *reset;
+  u32 unknown_0c;
+  void *update;
+} CUT_LOCATOR_FUNCTION_ENTRY;
+
+extern CUT_LOCATOR_FUNCTION_ENTRY g_unk00963b88[];
 void Unk_006c9050(i32 v);
 void GCutsceneSetCallback_ad7590(GCutsceneItemCallback fn);
 void GCutsceneSetCallback_ad7598(GCutsceneCallback fn);
@@ -2237,13 +2248,6 @@ struct GCutscene {
   u8 pad89[0xa4 - 0x89];
   CutDrawCharInst **character_instance;    // 0xa4
   CutDrawLocatorInstSys *locator_instance; // 0xa8
-};
-
-struct CutDrawSystem {
-  void *cheat; // 0x00
-  u32 pad4;
-  i16 object_id;    // 0x08
-  u8 normal_layers; // 0x0a
 };
 
 struct CutDrawItem { // size 0x50
@@ -2850,7 +2854,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
 // FUNCTION: LEGOBATMAN 0x0061cc40
 void CutScenes_InitSystem(i32 system) {
   (*(i32 *)&CutSceneSys) = system;
-  Unk_006c9050((i32)&g_unk00963b88);
+  Unk_006c9050((i32)g_unk00963b88);
   GCutsceneSetCallback_ad7590((GCutsceneItemCallback)CutScene_Cb_0061bb10);
   GCutsceneSetCallback_ad759c((GCutsceneCallback)CutScene_Cb_0061a710);
   GCutsceneSetCallback_ad75a8(
@@ -4212,3 +4216,12 @@ found:
     CutInstEndCount++;
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00963b88
+CUT_LOCATOR_FUNCTION_ENTRY g_unk00963b88[2] = {
+    {"blaster", 0, 0, 0, (void *)LocatorFunction_Blaster}, {0}};
+
+// GLOBAL: LEGOBATMAN 0x00963958
+DcoCutScene g_unk00963958 = {{0}, -1, -1, -1, 0};
+// GLOBAL: LEGOBATMAN 0x00963964
+DcoCutScene *CutSceneSys = &g_unk00963958;

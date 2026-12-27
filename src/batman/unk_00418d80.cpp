@@ -1,6 +1,7 @@
 // batman/unk_00418d80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
@@ -739,9 +740,8 @@ struct Unk41a080ViewCam {
   GAMEPAD_s *pad; // 0x24
 };
 
-struct CHEAT_s;
-// GLOBAL: LEGOBATMAN 0x00937270
-extern CHEAT_s g_unk00937270;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00936144
 f32 g_unk00936144 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00936148
@@ -1670,7 +1670,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     }
     if (Cheat_PowerUpActive(-1) != 0)
       shake = 0.5f;
-    else if (Cheat_IsOn(&g_unk00937270) != 0 &&
+    else if (Cheat_IsOn(&g_unk00936f10[CHEAT_SONARDISABLE]) != 0 &&
              ((((Unk41a080Obj *)player) != 0 &&
                ((Unk41a080Obj *)player)->b9db == 0x54) ||
               ((Unk41a080Obj *)player2 != 0 &&

@@ -3004,3 +3004,8 @@ void FUN_007349e0(u32 *buffer, i32 material_count) {
   NuMtlUpdatePS((NUMTL *)material);
   ++material->version;
 }
+
+// GLOBAL: LEGOBATMAN 0x00969630
+extern "C" struct numtx_s vumtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                                            0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+                                            0.0f, 0.0f, 0.0f, 1.0f};

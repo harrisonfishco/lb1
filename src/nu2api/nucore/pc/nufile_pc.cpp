@@ -506,3 +506,7 @@ void Unk_006e40e0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e40f0
 void Unk_006e40f0(void) {}
+
+extern NUFILEDEVICE g_unk0099f4a0;
+// GLOBAL: LEGOBATMAN 0x0099f6d4
+NUFILEDEVICE *nudir_default_device = &g_unk0099f4a0;

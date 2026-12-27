@@ -2393,3 +2393,9 @@ void Unk_005b2cc0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005b2cd0
 void Unk_005b2cd0(char *unused0, char *unused1) {}
+
+struct NURAND_s {
+  i32 value;
+};
+// GLOBAL: LEGOBATMAN 0x0095fd58
+NURAND_s GAMERAND = {0x1f3ad27f};

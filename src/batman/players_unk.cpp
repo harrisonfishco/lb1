@@ -3,6 +3,7 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gizmo_unk.h"
@@ -901,7 +902,6 @@ extern WORLDINFO_s *WORLD;
 #include "../nu2api/gamelib/socksys_unk.h"
 #include <stdlib.h>
 
-struct CHEAT_s;
 struct GAMECAMERA_s;
 struct TORPEDOPACKET;
 struct ADAPTIVEDIFFICULTY;
@@ -1041,8 +1041,8 @@ f32 BuildUpScale;
 extern f32 DrawBuildUpTime;
 // GLOBAL: LEGOBATMAN 0x00ab0850
 f32 builduptime;
-// GLOBAL: LEGOBATMAN 0x00937030
-extern CHEAT_s g_937030;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00936e3c
 f32 g_unk00936e3c = 0.01f;
 // GLOBAL: LEGOBATMAN 0x00936e40
@@ -1493,7 +1493,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
             } else if (!(target->flags1fc & 0x80)) {
               if (BonusArea) {
                 coins = *(u16 *)&target->p54->p24->pad2[0];
-              } else if (Cheat_IsOn(&g_937030)) {
+              } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_CHARACTERSTUDS])) {
                 coins = 350;
               } else if (g_unk00960578 != -1 &&
                          (target->b9db == g_unk00960578 ||
@@ -2220,8 +2220,6 @@ extern JObj *g_unk009cf40c;
 // GLOBAL: LEGOBATMAN 0x00936e68
 extern i8 (*g_unk00936e68)[4];
 
-extern CHEAT_s g_unk00937260;
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 u64 Cheats_CheckFlags(u64 flags);
 extern f32 g_unk009657e0;
@@ -2468,7 +2466,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
   SetPlayer();
   g_unk0093af74 = 1.0f;
   g_unk009cf40c = 0;
-  if (Cheat_IsOn((CHEAT_s *)((char *)&g_unk00937260))) {
+  if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY])) {
     i32 setting = g_unk00936e68[(*(i32 *)&adaptivedifficulty)][3];
     if (setting == 1)
       g_unk0093af74 *= 0.5;
@@ -2597,7 +2595,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       object->f133c = SeekLinearF(object->f133c, 1.0f, FRAMETIME);
     f32 decay = 1.0f;
     if (object->flicker_time > 0.0f && object->b1fc_7 &&
-        Cheat_IsOn((CHEAT_s *)((char *)&g_unk00937260))) {
+        Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY])) {
       i32 setting = g_unk00936e68[(*(i32 *)&adaptivedifficulty)][2];
       if (setting == 1)
         decay = 2.0f;
@@ -4782,8 +4780,6 @@ i32 Players_BothActive() {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00936f10
-extern CHEAT_s g_unk00936f10[];
 // GLOBAL: LEGOBATMAN 0x00960b08
 extern i32 g_unk00960b08;
 // GLOBAL: LEGOBATMAN 0x00960674

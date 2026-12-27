@@ -1,6 +1,7 @@
 // batman/, file unknown: power-up pickups (0x0048d650).
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
@@ -453,7 +454,23 @@ static void FUN_0048c8e0(void *message) {
 struct CoinPickupType {
   i16 first_model_id;
   u16 score;
-  char pad4[56];
+  f32 f04;
+  f32 f08;
+  f32 f0c;
+  f32 f10;
+  void *f14;
+  void *f18;
+  i16 f1c;
+  i16 f1e;
+  i16 f20;
+  i16 f22;
+  i32 f24;
+  i32 f28;
+  char *name;       // 0x2c
+  char *model_name; // 0x30
+  i32 f34;
+  u16 f38;
+  u16 f3a;
 };
 struct CoinPlayerView {
   char pad0[0x1fc];
@@ -469,7 +486,6 @@ struct CoinObjView {
   char pad24d[0xb88 - 0x24d];
   CoinMultPacket *packet;
 };
-struct CHEAT_s;
 
 extern f32 DoubleScoreTime;
 extern f32 g_unk00acd9c4[2];
@@ -490,7 +506,8 @@ extern f32 DrawBuildUpTime;
 extern CoinPickupType g_unk0093e358[];
 extern i32 g_unk009cca68;
 extern i32 g_unk009c5a04, g_unk009c5a00, g_unk00960b0c;
-extern CHEAT_s g_unk00936f10[];
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 void NewBuzz(void *pad, f32 duration, i32 mode);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -581,8 +598,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
                 ? ((CoinObjView *)object)->packet->multiplier
                 : 5;
     } else if (g_unk00960b0c != -1 &&
-               Cheat_IsOn(
-                   (CHEAT_s *)(((char *)g_unk00936f10) + g_unk00960b0c * 16))) {
+               Cheat_IsOn(&g_unk00936f10[g_unk00960b0c])) {
       req = ((CoinObjView *)object)->packet->multiplier > 3
                 ? ((CoinObjView *)object)->packet->multiplier
                 : 3;
@@ -1208,7 +1224,6 @@ extern i8 *g_unk00936e68;
 struct ADAPTIVEDIFFICULTY;
 // GLOBAL: LEGOBATMAN 0x009c59d4
 extern ADAPTIVEDIFFICULTY adaptivedifficulty;
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
 struct HeartPlayerView {
@@ -1272,7 +1287,7 @@ i32 ReleaseHearts(void) {
     missing_hitpoints = 0;
   }
   chance = (missing_hitpoints << 16) / total_hitpoints;
-  if (Cheat_IsOn(&g_unk00937260)) {
+  if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY])) {
     adjustment = ((i8(*)[4])g_unk00936e68)[(*(i32 *)&adaptivedifficulty)][1];
     if (adjustment == 1) {
       chance /= 2;
@@ -1352,7 +1367,6 @@ void FUN_0048de90(i32 coins, u8 *counts) {
   }
 }
 
-struct CHEAT_s;
 extern f32 DoubleScoreTime;
 extern i8 *g_unk00936e68;
 
@@ -1397,7 +1411,7 @@ u32 FUN_0048df00(Unk0048df00Obj *obj, i32 type) {
     amount = 0;
     break;
   }
-  if (Cheat_IsOn(&g_unk00937260)) {
+  if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY])) {
     i32 m = g_unk00936e68[(*(i32 *)&adaptivedifficulty) * 4];
     if (m == 1) {
       amount += amount;
@@ -1786,3 +1800,18 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
 
 // FUNCTION: LEGOBATMAN 0x0048eed0
 void Unk_0048eed0(void) {}
+
+// GLOBAL: LEGOBATMAN 0x0093e358
+CoinPickupType g_unk0093e358[5] = {
+    {150, 10, 0.045f, 0.045f, 10.0f, 0.0f, 0, (void *)Pup_CollectCoin, -1, -1,
+     -1, 0, 0, 0, "Gold Coin", 0, 0, 0x467, 0x40},
+    {158, 100, 0.045f, 0.045f, 10.0f, 0.0f, 0, (void *)Pup_CollectCoin, -1, -1,
+     -1, 0, 0, 0, "Blue Coin", "PickupCoinB", 0, 0x462, 0x40},
+    {166, 1000, 0.045f, 0.045f, 6.0f, 0.0f, (void *)FUN_0048bf10,
+     (void *)Pup_CollectCoin, 4, -1, -1, 0, 0, 0, "Purple Coin", "PickupCoinB",
+     0, 0x470, 0x40},
+    {184, 10000, 0.045f, 0.045f, 6.0f, 0.0f, (void *)FUN_0048bf40,
+     (void *)Pup_CollectCoin, 4, -1, -1, 0, 0, 0, "Minikit", "MK-Appear", 0,
+     0x6d, 0x45},
+    {173, 0, 0.125f, 0.15f, 2.0f, 0.05f, 0, (void *)FUN_0048e440, 13, 174, 175,
+     0, 0, 0, "Heart", 0, 0, 0x68, 0x82}};

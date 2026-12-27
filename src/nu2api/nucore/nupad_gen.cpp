@@ -943,9 +943,15 @@ void NuFileUnk006d9400(int id) {
 struct NUFILEDEVICE {
   int id;      // 0x0
   int unit_id; // 0x4
-  unsigned char pad8[0x10 - 0x8];
+  int f08;
+  int f0c;
   char separator; // 0x10
-  unsigned char pad11[0x34 - 0x11];
+  unsigned char pad11[3];
+  int f14;
+  int f18;
+  int f1c;
+  int f20;
+  unsigned char pad24[0x34 - 0x24];
   char name[16];      // 0x34
   int match_len;      // 0x44
   int name_len;       // 0x48
@@ -8483,3 +8489,33 @@ int Unk006de9e0(int file, void *buf, int size, int offset) {
 }
 
 char *rdp_multichar_tokens = rdp_default_multichar_tokens;
+
+struct nudev_s;
+int DEV_FormatName(nudev_s *device, char *formatted_name, char *path,
+                   int buf_size);
+int DEVHOST_Interrogate(nudev_s *dev);
+// GLOBAL: LEGOBATMAN 0x0099f4a0
+NUFILEDEVICE g_unk0099f4a0 = {
+    0,
+    0,
+    0xe,
+    0,
+    '\\',
+    {0},
+    0x400,
+    -1,
+    -1,
+    -1,
+    {0},
+    "",
+    4,
+    6,
+    "",
+    "Host pc filesystem",
+    "",
+    "",
+    "",
+    (int (*)(NUFILEDEVICE *, char *, char *, int))DEV_FormatName,
+    (int (*)(NUFILEDEVICE *))DEVHOST_Interrogate};
+// GLOBAL: LEGOBATMAN 0x0099f288
+NuFileDevice_s *g_unk0099f288 = (NuFileDevice_s *)&g_unk0099f4a0;

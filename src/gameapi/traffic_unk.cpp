@@ -100,10 +100,13 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
 
-// GLOBAL: LEGOBATMAN 0x009674d8
-extern u8 TrafficAnim_ConfigKeywords[];
-// GLOBAL: LEGOBATMAN 0x009674e8
-extern u8 g_unk009674e8[]; // the keywords of the whole system
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+extern NUFPCOMJMP TrafficAnim_ConfigKeywords[];
+extern NUFPCOMJMP g_unk009674e8[]; // the keywords of the whole system
 
 // FUNCTION: LEGOBATMAN 0x00658e80
 // The parse globals are file statics (Mac: local bss); as externs the count
@@ -518,3 +521,15 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
     }
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x009674d8
+NUFPCOMJMP TrafficAnim_ConfigKeywords[2] = {{"yoffset", TrafficAnim_yoffset},
+                                            {0, 0}};
+
+// GLOBAL: LEGOBATMAN 0x009674e8
+NUFPCOMJMP g_unk009674e8[6] = {{"animobj", Traffic_animobj},
+                               {"frame_interval", Traffic_frame_interval},
+                               {"rand_interval", Traffic_rand_interval},
+                               {"tfactor", Traffic_tfactor},
+                               {"vehicle", Traffic_vehicle},
+                               {0, 0}};

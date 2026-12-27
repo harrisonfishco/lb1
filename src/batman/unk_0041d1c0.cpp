@@ -6,6 +6,7 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
@@ -77,13 +78,49 @@ static __declspec(noinline) void MtxSetRotationXY_0041d2c0(NUMTX *m, i32 x,
 // Mac order: Collection_CheckDrivingVehicleFn, ..Floating.., ..Flying..,
 // VehicleArea_GetCollection, FixUpCharacters (after InitDefaultGame).
 
-typedef struct GCDATA_s {
-  u8 pad0[0x14c];
+typedef struct GCDATA_s { // size 0x240
+  void *f000;
+  i32 f004[7];
+  f32 f020[4];
+  i32 f030;
+  i32 f034[6];
+  f32 f04c[4];
+  i32 f05c[4];
+  u32 f06c;
+  i32 f070[2];
+  f32 f078[4];
+  i32 f088[4];
+  u32 f098;
+  i32 f09c;
+  f32 f0a0[31];
+  i32 f11c;
+  f32 f120[3];
+  f32 f12c[4];
+  i32 f13c[4];
   u32 flags_lo : 13; // 0x14c
   u32 floating : 1;
   u32 flying : 1;
   u32 flags_hi : 17;
-  u8 pad150[0x240 - 0x150];
+  i32 f150;
+  i32 f154[5];
+  f32 f168[10];
+  i32 f190;
+  i16 f194[34];
+  i16 f1d8;
+  i16 f1da;
+  i16 f1dc[18];
+  i8 f200[4];
+  i16 f204[16];
+  i16 f224;
+  i16 f226;
+  i8 f228[3];
+  i8 movement_type; // 0x22b
+  i8 f22c[4];
+  i32 f230;
+  u8 f234[4];
+  u16 f238;
+  u16 f23a;
+  i32 f23c;
 } GCDATA;
 
 struct GAMECHARACTERDATA_s;
@@ -162,6 +199,7 @@ extern CHARACTERDATA *CDataList;
 extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x00963cd0
 extern GCDATA g_unk00963cd0;
+i32 MakeLayerList_Index(struct CHARACTERMODEL_s *model, i16 *layers, u32 mask);
 // GLOBAL: LEGOBATMAN 0x009cd6c8
 extern i16 tUNKNOWN;
 
@@ -3127,8 +3165,8 @@ void TerrainPlayer(GameObject_s *obj) {
 extern i32 LEGOCONTEXT_SPECIALMOVE;
 // GLOBAL: LEGOBATMAN 0x0096052c
 extern i32 g_unk0096052c;
-// GLOBAL: LEGOBATMAN 0x009372c0
-extern u8 g_unk009372c0[];
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00961714
 extern f32 g_unk00961714;
 // GLOBAL: LEGOBATMAN 0x00961914
@@ -3452,7 +3490,7 @@ void FUN_00424090(char *obj) {
              *(u8 *)(obj + 0x9de) != 0) {
     m = FUN_0062f230(obj);
   } else if (mode == 0x43 && *(u8 *)(obj + 0x9dd) == 5 &&
-             Cheat_IsOn((CHEAT_s *)g_unk009372c0) &&
+             Cheat_IsOn(&g_unk00936f10[CHEAT_MAGNETMOVE]) &&
              *(u16 *)(obj + 0x9d0) != 0xffff &&
              (*(u16 *)(obj + 0x9d0) == (u16)g_unk00961914 ||
               *(u16 *)(obj + 0x9d0) == (u16)g_unk00961918 ||
@@ -3461,7 +3499,7 @@ void FUN_00424090(char *obj) {
               *(u16 *)(obj + 0x9d0) == (u16)ClimbOverride)) {
     m = g_unk00961714;
   } else if (*(u8 *)(obj + 0x9db) == 0x4e &&
-             Cheat_IsOn((CHEAT_s *)g_unk009372c0) &&
+             Cheat_IsOn(&g_unk00936f10[CHEAT_MAGNETMOVE]) &&
              *(u8 *)(obj + 0x9dd) == 5 &&
              (*(u16 *)(obj + 0x9d0) == 0xc6 || *(u16 *)(obj + 0x9d0) == 0xc8)) {
     m = g_unk00961714;
@@ -4565,9 +4603,6 @@ void FUN_00426510(void) {
   } while (mode > -1);
 }
 
-struct CHEAT_s;
-
-extern CHEAT_s g_unk009370f0;
 struct Unk426f80Obj {
   char pad0[0x1278];
   f32 f1278;
@@ -4779,7 +4814,7 @@ u8 g_unk00936b5c[4] = {8, 10, 12};
 u8 g_unk00936b60[4] = {18, 19, 20};
 u8 g_unk00936b64[4] = {3, 5, 7};
 u8 g_unk00936b68[4] = {2, 4, 6};
-extern u8 g_unk00936b6c[];
+u8 g_unk00936b6c[3] = {15, 16, 17};
 
 // FUNCTION: LEGOBATMAN 0x00426d10
 static void FUN_00426d10(char *obj) {
@@ -4819,7 +4854,7 @@ void FUN_00426ec0(void) {
 
 // FUNCTION: LEGOBATMAN 0x00426f80
 i32 FUN_00426f80(Unk426f80Obj *obj) {
-  if (Cheat_IsOn((CHEAT_s *)&g_unk009370f0)) {
+  if (Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERSABRES])) {
     return 1;
   }
   if (obj != NULL && obj->f1278 > 0.0f) {
@@ -5741,8 +5776,6 @@ struct Unk429060TerLayer {
   u32 flags;
   u32 pad4[6];
 };
-// GLOBAL: LEGOBATMAN 0x00936f60
-extern CHEAT_s g_unk00936f60;
 // GLOBAL: LEGOBATMAN 0x0096323c
 i32 g_unk0096323c = -1;
 // GLOBAL: LEGOBATMAN 0x009c5980
@@ -5899,7 +5932,7 @@ i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
   drag_bomb = 0;
   if (object != NULL &&
       (OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x144) & 8) != 0 &&
-      Cheat_IsOn((CHEAT_s *)&g_unk00936f60) && g_unk0096323c != -1 &&
+      Cheat_IsOn(&g_unk00936f10[CHEAT_TOWDEATHSTAR]) && g_unk0096323c != -1 &&
       WORLD->lev_objs[g_unk0096323c].active != 0) {
     ResetShadowMapRendering();
     special_matrix = *matrix;
@@ -6274,8 +6307,6 @@ struct Unk42a440World {
 };
 // GLOBAL: LEGOBATMAN 0x009363cc
 u16 g_unk009363cc = 65535;
-// GLOBAL: LEGOBATMAN 0x009370c0
-extern CHEAT_s g_unk009370c0;
 
 i32 LevelObject_GetReflection(i32 index);
 
@@ -6314,7 +6345,7 @@ void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
       if (ids[0] != -1) {
         if (ids[0] == 0x5a || ids[0] == 0x5c || ids[0] == 0x5e ||
             ids[0] == 0x60) {
-          if (o->f24c != 0xff && Cheat_IsOn((CHEAT_s *)&g_unk009370c0)) {
+          if (o->f24c != 0xff && Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
             flag_a = 1;
           } else if (o->f24c != 0xff && FUN_00426f80((Unk426f80Obj *)o) != 0) {
             flag_d = 1;
@@ -6602,8 +6633,6 @@ i32 g_unk0093691c = 1;
 u16 g_unk00936920[6] = {42323, 0, 59038, 65535, 45594, 65535};
 // GLOBAL: LEGOBATMAN 0x0093692c
 nuvec_s g_unk0093692c = {0.0295f, -0.0215f, -0.0548f};
-// GLOBAL: LEGOBATMAN 0x00936f30
-extern CHEAT_s g_unk00936f30;
 // GLOBAL: LEGOBATMAN 0x009363b4
 i16 g_unk009363b4 = -1;
 // GLOBAL: LEGOBATMAN 0x009363b8
@@ -6717,7 +6746,7 @@ void FUN_0042ad10(void *object) {
             locator, -1, (numtx_s *)(carried + 0xb98), OF(u8, carried, 0x15c4),
             OF(u32, carried, 0x1584), 0, 0, 1.0f, 1.0f, 0, 0);
       }
-      if (Cheat_IsOn((CHEAT_s *)&g_unk00936f30)) {
+      if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES])) {
         i32 locator;
         if ((g_unk009363b4 >= 0 && OF(i16, carried, 0x15b0) == g_unk009363b4) ||
             (g_unk009363b8 >= 0 && OF(i16, carried, 0x15b0) == g_unk009363b8)) {
@@ -6881,7 +6910,7 @@ void FUN_0042ad10(void *object) {
                         OF(i16, obj, 0xb80),
                         OF(f32, obj, 0xb6c) / ForceGlowTime, obj);
   }
-  if (Cheat_IsOn((CHEAT_s *)&g_unk00936f30)) {
+  if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES])) {
     i32 locator;
     if ((g_unk009363b4 >= 0 && OF(i16, obj, 0x15b0) == g_unk009363b4) ||
         (g_unk009363b8 >= 0 && OF(i16, obj, 0x15b0) == g_unk009363b8)) {
@@ -7271,3 +7300,55 @@ extern "C" void DrawGameObjectsDraw(i32 pass) {
   ResetShadowMapRendering();
   SetUnk0095e230(1);
 }
+
+// GLOBAL: LEGOBATMAN 0x00963cd0
+GCDATA g_unk00963cd0 = {
+    (void *)MakeLayerList_Index,
+    {0},
+    {0.2f, 0.2f, 0.2f, -0.2f},
+    -1,
+    {0},
+    {2.0f, 2.0f, 1.0f, 0.82f},
+    {0},
+    0x00ff0000,
+    {0},
+    {2.0f, 2.0f, 1.0f, 0.82f},
+    {0},
+    0x00ff0000,
+    0,
+    {0.1f,    0.0f,       1.0f,        2.0f,  3.0f,        0.75f, -5.0f, 0.0f,
+     2.0f,    1.0f,       1.0f,        2.0f,  1.0f,        1.0f,  5.0f,  0.0f,
+     0.3375f, 1.0471976f, 0.34906587f, 10.0f, -1.8325958f, 0.0f,  6.0f,  3.0f,
+     0.5f,    -0.5f,      1.0f,        1.0f,  1.0f,        1.0f,  1.0f},
+    0,
+    {99.0f, 1.0f, 0.5f},
+    {0.0f, 0.0f, 0.0f, 1.0f},
+    {0},
+    0,
+    0,
+    0,
+    0,
+    0,
+    {1, 1, 1, 1, 1},
+    {0.0f, 2.75f, 5.5f, 0.0f, 0.0f, 0.0f, 10.0f, 5.0f},
+    0x204,
+    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+    0x456,
+    -1,
+    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+    {32, 32, 32, 32},
+    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+    -1,
+    1,
+    {-1, -1, -1},
+    -1,
+    {-1, -1, -1, -1},
+    0,
+    {0xff, 0xff, 0xff, 0},
+    0xffff};
+
+// GLOBAL: LEGOBATMAN 0x009363a0
+EXTRAMODEL g_unk009363a0 = {0, -1, 0};
+// GLOBAL: LEGOBATMAN 0x009363ac
+EXTRAMODEL *g_unk009363ac = &g_unk009363a0;

@@ -3288,7 +3288,7 @@ struct HubArcadeEntry {
 struct HubArcadeMode {
   i16 *text;
   u32 target;
-  u32 unk8;
+  u32 flags;
 };
 // GLOBAL: LEGOBATMAN 0x0093f544
 extern HubArcadeEntry HubArcadeEntries[5];
@@ -7151,3 +7151,17 @@ void Unk_004a33d0(void) { HubUpdateSelectMode(); }
 
 // FUNCTION: LEGOBATMAN 0x004a33e0
 void Unk_004a33e0(void) { HubUpdateBonusMode(); }
+
+// GLOBAL: LEGOBATMAN 0x009cd7d8
+i16 g_unk009cd7d8;
+// GLOBAL: LEGOBATMAN 0x009cd7dc
+i16 g_unk009cd7dc;
+// GLOBAL: LEGOBATMAN 0x009cd7e0
+i16 g_unk009cd7e0;
+// GLOBAL: LEGOBATMAN 0x0093f4f0
+HubArcadeMode HubArcadeModes[7] = {
+    {&g_unk009cd7d8, 0, 0x19},   {&g_unk009cd7dc, 10, 0x12},
+    {&g_unk009cd7dc, 25, 0x12},  {&g_unk009cd7dc, 50, 0x12},
+    {&g_unk009cd7e0, 50000, 4},  {&g_unk009cd7e0, 100000, 4},
+    {&g_unk009cd7e0, 250000, 4},
+};

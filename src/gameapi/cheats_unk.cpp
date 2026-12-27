@@ -1,5 +1,6 @@
 // gameapi/cheats_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "cheats_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -319,7 +320,7 @@ i32 GameAudio_GetSfxId(i32 sfx);
 void Players_UpdateHitPoints(void);
 void BackupMenu(void);
 // GLOBAL: LEGOBATMAN 0x00936f10
-extern CHEAT_s g_unk00936f10[];
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00960b08
 i32 g_unk00960b08 = -1;
 // GLOBAL: LEGOBATMAN 0x0099e380
@@ -460,7 +461,7 @@ void MenuDrawExtras(MENU *menu) {
                  g_unk00a9587c ? TTab[*g_unk00a9587c] : "Available To Buy");
       }
       if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000))
-        NuSPrintf(text, "%s: %s", TTab[*(i16 *)cheat->pad4], number);
+        NuSPrintf(text, "%s: %s", TTab[*cheat->text_id], number);
     }
     dme_sy = menu->item_scale;
     if ((CheatSystem->cheats[i].cheat->flags & 0x1000000) != 0) {
@@ -490,3 +491,8 @@ void MenuDrawExtras(MENU *menu) {
       _DrawMenuEntryEx(menu, text, (u8)(MenuA * alpha));
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00abe2a0
+CHEATSYSTEM_s g_unk00abe2a0;
+// GLOBAL: LEGOBATMAN 0x00960af4
+CHEATSYSTEM_s *CheatSystem = &g_unk00abe2a0;

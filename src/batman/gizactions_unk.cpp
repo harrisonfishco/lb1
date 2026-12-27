@@ -2,6 +2,7 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameanim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
@@ -2999,8 +3000,8 @@ struct Unk489c60Pool {
 extern Unk489c60Target g_unk009c71c0[];
 // GLOBAL: LEGOBATMAN 0x00a9606c
 extern i32 g_unk00a9606c;
-// GLOBAL: LEGOBATMAN 0x009370c0
-extern CHEAT_s g_unk009370c0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 
 i32 SuperWeirdo(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -3032,8 +3033,9 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
   if (object == NULL) {
     return 0;
   }
-  super_force = SuperWeirdo(game_object) ||
-                ((object->flags1fc & 0x80) && Cheat_IsOn(&g_unk009370c0));
+  super_force =
+      SuperWeirdo(game_object) ||
+      ((object->flags1fc & 0x80) && Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE]));
   object->gizforce_target = NULL;
   object->gizforce_target_object = NULL;
   facing.x = NuSinApprox(object->facing_angle);

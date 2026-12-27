@@ -1,6 +1,7 @@
 // batman/unk_00506e80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
@@ -659,7 +660,6 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
       CheckGizAIMessage(gizaimessagesys, "AttackBoss", 0);
 }
 
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *special);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
@@ -718,8 +718,8 @@ Unk5081e0Blowup *g_unk5081e0_boss_blowup;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00936474
 extern u16 g_unk00936474;
-// GLOBAL: LEGOBATMAN 0x009371d0
-extern CHEAT_s g_unk009371d0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 
 // FUNCTION: LEGOBATMAN 0x005081e0
 void EvilHarbourC_Update(Unk5081e0World *world) {
@@ -737,7 +737,8 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
     if (g_unk507d70_boss_state <= 1) {
       Unk5081e0Player *p = (Unk5081e0Player *)Player[n];
       if (p != 0 && p->f114c != 0 && *p->f114c != 0 &&
-          p->f15b0 != g_unk00936474 && !Cheat_IsOn(&g_unk009371d0)) {
+          p->f15b0 != g_unk00936474 &&
+          !Cheat_IsOn(&g_unk00936f10[CHEAT_INFINITETORPEDOS])) {
         *((Unk5081e0Player *)Player[n])->f114c = 0;
       }
       if (!(((Unk5081e0Anim **)g_unk507d70_anims)[index]->flags & 1)) {

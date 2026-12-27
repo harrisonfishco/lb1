@@ -562,7 +562,7 @@ struct CustomPiece00610360 {
 struct CustomSet00963510 {
   const char *name;
   i32 f4;
-  i32 f8;
+  const char *scene_path;
 };
 struct Customiser00610360 {
   CustomSet00963510 *categories[11];
@@ -3196,3 +3196,17 @@ void FUN_00614650(CustomiserOwnerView *o) {
 
 // FUNCTION: LEGOBATMAN 0x00614750
 void Unk_00614750(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00963510
+CustomSet00963510 g_unk00963510[11] = {
+    {"hat", 0x0001ff01, "chars\\weirdo\\all\\hat_all.gsc"},
+    {"hair", 0x0001ff01, "chars\\weirdo\\all\\hair_all.gsc"},
+    {"head", 0x0000ff01, "chars\\weirdo\\all\\head_all.gsc"},
+    {0, 0x0000ff00},
+    {0, 0x0000ff00},
+    {"arm", 0x00010200},
+    {"hand", 0x00000400},
+    {"cape", 0x00020700},
+    {"body", 0x00030100},
+    {"under_pants", 0x00010600},
+    {"leg", 0x00020500}};

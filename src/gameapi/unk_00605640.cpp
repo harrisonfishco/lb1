@@ -55,11 +55,21 @@ typedef struct WHIPPER_s {
 } WHIPPER;
 
 typedef struct WHIPPERSTATE_s {
-  u8 pad0[4];
+  i16 s00;
+  i16 s02;
   f32 f4; // 0x04
   f32 f8; // 0x08
-  u8 pad0c[0x28 - 0xc];
+  f32 f0c;
+  f32 f10;
+  f32 f14;
+  f32 f18;
+  f32 f1c;
+  f32 f20;
+  f32 f24;
   i16 sfx; // 0x28
+  i16 s2a;
+  i16 s2c;
+  i16 s2e;
 } WHIPPERSTATE;
 
 typedef struct WHIPPERPROGRESS_s {
@@ -598,12 +608,8 @@ i32 (*g_unk00aca6bc)(i32, i32);
 i32 g_unk00960dec = -1;
 void Hint_SetComplete(i32 id);
 
-extern i16 *g_unk00962eb0;
-extern i16 *g_unk00962eb4;
-extern i16 *g_unk00962eb8;
-extern i16 *g_unk00962ebc;
-extern i16 *g_unk00962ec0;
-extern i16 *g_unk00962ec4;
+extern i16 *g_unk00962eb0[3];
+extern i16 *g_unk00962ebc[3];
 struct PickSub00606430 {
   char pad0[0xc];
   i32 *tbl;
@@ -658,18 +664,18 @@ static i32 FUN_00606430(PickView00606430 *v, i32 dflt) {
   i32 cand[3];
   i32 n = 0;
   i32 a, b;
-  if (g_unk00962eb0 && g_unk00962ebc && (a = *g_unk00962eb0) != -1 &&
-      v->p50->tbl[a] != 0 && (b = *g_unk00962ebc) != -1 &&
+  if (g_unk00962eb0[0] && g_unk00962ebc[0] && (a = *g_unk00962eb0[0]) != -1 &&
+      v->p50->tbl[a] != 0 && (b = *g_unk00962ebc[0]) != -1 &&
       v->p50->tbl[b] != 0) {
     cand[n++] = a;
   }
-  if (g_unk00962eb4 && g_unk00962ec0 && (a = *g_unk00962eb4) != -1 &&
-      v->p50->tbl[a] != 0 && (b = *g_unk00962ec0) != -1 &&
+  if (g_unk00962eb0[1] && g_unk00962ebc[1] && (a = *g_unk00962eb0[1]) != -1 &&
+      v->p50->tbl[a] != 0 && (b = *g_unk00962ebc[1]) != -1 &&
       v->p50->tbl[b] != 0) {
     cand[n++] = a;
   }
-  if (g_unk00962eb8 && g_unk00962ec4 && (a = *g_unk00962eb8) != -1 &&
-      v->p50->tbl[a] != 0 && (b = *g_unk00962ec4) != -1 &&
+  if (g_unk00962eb0[2] && g_unk00962ebc[2] && (a = *g_unk00962eb0[2]) != -1 &&
+      v->p50->tbl[a] != 0 && (b = *g_unk00962ebc[2]) != -1 &&
       v->p50->tbl[b] != 0) {
     cand[n++] = a;
   }
@@ -701,27 +707,27 @@ static i32 FUN_00606520(PickView00606520 *v) {
   if (v->f9d0 != -1 && v->p50->tbl[v->f9d0] != 0) {
     tbl = v->p50->tbl;
     for (i = 0; i < 3; i++) {
-      if ((&g_unk00962eb0)[i] && v->f9d0 == *(&g_unk00962eb0)[i] &&
-          (&g_unk00962ebc)[i] && *(&g_unk00962ebc)[i] != -1 &&
-          tbl[*(&g_unk00962ebc)[i]] != 0) {
-        v->f9d0 = *(&g_unk00962ebc)[i];
+      if (g_unk00962eb0[i] && v->f9d0 == *g_unk00962eb0[i] &&
+          g_unk00962ebc[i] && *g_unk00962ebc[i] != -1 &&
+          tbl[*g_unk00962ebc[i]] != 0) {
+        v->f9d0 = *g_unk00962ebc[i];
         return 1;
       }
     }
     return 0;
   }
   n = 0;
-  i32 a = *g_unk00962ebc;
+  i32 a = *g_unk00962ebc[0];
   if (a != -1 && v->p50->tbl[a] != 0) {
     cand[0] = a;
     n = 1;
   }
-  i32 b = *g_unk00962ec0;
+  i32 b = *g_unk00962ebc[1];
   if (b != -1 && v->p50->tbl[b] != 0) {
     cand[n] = b;
     n++;
   }
-  i32 c = *g_unk00962ec4;
+  i32 c = *g_unk00962ebc[2];
   if (c != -1 && v->p50->tbl[c] != 0) {
     cand[n] = c;
     n++;
@@ -2233,6 +2239,25 @@ i32 FUN_00608980(Unk00608980Obj *o) {
 // FUNCTION: LEGOBATMAN 0x00608af0
 void Unk_00608af0(void) {}
 
-i16 *g_unk00962eb0 = &g_unk009619f0;
+// GLOBAL: LEGOBATMAN 0x009619f8
+i16 g_unk009619f8 = -1;
+// GLOBAL: LEGOBATMAN 0x00961a00
+i16 g_unk00961a00 = -1;
+extern i16 g_unk009619fc;
+extern i16 g_unk00961a04;
+// GLOBAL: LEGOBATMAN 0x00962eb0
+i16 *g_unk00962eb0[3] = {&g_unk009619f0, &g_unk009619f8, &g_unk00961a00};
 
-i16 *g_unk00962ebc = &g_unk009619f4;
+// GLOBAL: LEGOBATMAN 0x00962ebc
+i16 *g_unk00962ebc[3] = {&g_unk009619f4, &g_unk009619fc, &g_unk00961a04};
+
+// GLOBAL: LEGOBATMAN 0x00962e74
+WHIPPERSTATE g_unk00962e74 = {-1,     -1,   0.0f, 0.0f,  0.0f,
+                              -0.21f, 1.0f, 0.0f, -1.0f, 0.0f,
+                              0.25f,  -1,   -1,   -1,    0};
+// GLOBAL: LEGOBATMAN 0x00962ea4
+WHIPPERSTATE *Whipper_State = &g_unk00962e74;
+// GLOBAL: LEGOBATMAN 0x00962ea8
+char *Whipper_OutputNames[1] = {"Done"};
+// GLOBAL: LEGOBATMAN 0x00962eac
+f32 g_unk00962eac = 5.0f;

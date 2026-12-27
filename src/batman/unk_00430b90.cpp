@@ -1,6 +1,7 @@
 // batman/unk_00430b90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
@@ -24,7 +25,6 @@ void Unk_InlineUser_00430b90(f32 *v, f32 a, i32 i) {
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nurand.h"
 
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
@@ -35,10 +35,8 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void Hint_SetComplete(i32 id);
 
-// GLOBAL: LEGOBATMAN 0x009372f0
-extern CHEAT_s g_unk009372f0;
-// GLOBAL: LEGOBATMAN 0x00937230
-extern CHEAT_s g_unk00937230;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00aca574
@@ -58,10 +56,11 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
     return 0;
   }
   if (obj->p1144 != 0 && (((u8 *)obj->p1144)[0x14] & 1) != 0 &&
-      Cheat_IsOn(&g_unk009372f0) != 0) {
+      Cheat_IsOn(&g_unk00936f10[CHEAT_HEATAURA]) != 0) {
     return 0;
   }
-  if ((obj->flags1fc & 0x80) != 0 && Cheat_IsOn(&g_unk00937230) != 0) {
+  if ((obj->flags1fc & 0x80) != 0 &&
+      Cheat_IsOn(&g_unk00936f10[CHEAT_IMMUNETOFREEZE]) != 0) {
     return 0;
   }
   if ((obj->flags140c & 0x80000000) != 0) {

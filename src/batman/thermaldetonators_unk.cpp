@@ -1,5 +1,6 @@
 // batman/thermaldetonators_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
@@ -204,9 +205,9 @@ struct GAMEPAD_s;
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk009370a0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 void Unk00501a40(struct Unk00501a40Obj *obj, i32 unused);
@@ -226,7 +227,8 @@ void PartKill_ThermalDetonator(PART_s *obj_, i32 arg) {
     }
     u8 *p = *(u8 **)(obj + 0xd4);
     i32 id = 0x227;
-    if (p != NULL && (p[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0)) {
+    if (p != NULL && (p[0x1fc] & 0x80) &&
+        Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR])) {
       id = 0x1227;
     }
     u8 *r = (u8 *)Detonate((nuvec_s *)(obj + 0x30), id, 0.75f);

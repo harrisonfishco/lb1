@@ -4,6 +4,7 @@
 
 #include "../gameapi/addpart_unk.h"
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
@@ -930,7 +931,6 @@ void FUN_004b8c10(GameObject_s *go, i32 reset) {
 #undef RENDER
 }
 
-struct CHEAT_s;
 struct Unk426f80Obj;
 i32 qrand(void);
 i32 rtlDynamicEnable(i32 id, i32 enabled);
@@ -939,8 +939,8 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 FUN_00426f80(Unk426f80Obj *obj);
 f32 FUN_004b87f0(GameObject_s *object);
 static i32 FUN_004b8420(JObj *object);
-// GLOBAL: LEGOBATMAN 0x009370c0
-extern CHEAT_s g_unk009370c0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 
@@ -1009,7 +1009,8 @@ void FUN_004b8eb0(GameObject_s *go) {
   for (i32 i = 0; i < 4; i++) {
     *(u8 *)(o + 0x1330 + i) = 0xff;
     if (*(u8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + i + 0x1f4) != 0xff) {
-      if (*(u8 *)(o + 0x24c) != 0xff && Cheat_IsOn(&g_unk009370c0)) {
+      if (*(u8 *)(o + 0x24c) != 0xff &&
+          Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
         *(u8 *)(o + 0x1334 + i) = 0;
       } else if (*(u8 *)(o + 0x24c) != 0xff &&
                  FUN_00426f80((Unk426f80Obj *)go)) {
@@ -3295,7 +3296,6 @@ static void FUN_004be680(GameObject_s *go) {
 
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuvec.h"
-struct CHEAT_s;
 extern f32 FRAMETIME;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimDuration(i32, i32, f32, f32, i32);
@@ -3315,7 +3315,6 @@ extern i32 Arcade;
 struct SGO_Action_s;
 // GLOBAL: LEGOBATMAN 0x00942cb0
 extern SGO_Action_s *g_unk00942cb0;
-extern CHEAT_s g_937030;
 
 struct Unk4be910Config {
   i32 pad0;
@@ -3499,7 +3498,7 @@ void FUN_004be910(GameObject_s *obj) {
   }
   if (BonusArea != 0) {
     coins = object->character_data->game_character->coin_value;
-  } else if (Cheat_IsOn(&g_937030) != 0) {
+  } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_CHARACTERSTUDS]) != 0) {
     coins = 350;
   }
   hearts = ReleaseHearts();
@@ -6479,7 +6478,8 @@ static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
   if (g_unk009cb0d8 != 0 && (object->sabre_flags & 2) != 0) {
     BladeInfo *info;
     u32 packed;
-    if (object->player_index != -1 && Cheat_IsOn(&g_unk009370c0)) {
+    if (object->player_index != -1 &&
+        Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
       object->blade_states[blade] = 0;
     } else if (object->player_index != -1 &&
                FUN_00426f80((Unk426f80Obj *)object)) {
@@ -6516,7 +6516,8 @@ static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
   if ((object->sabre_flags & 7) == 0) {
     return;
   }
-  if (object->player_index != -1 && Cheat_IsOn(&g_unk009370c0)) {
+  if (object->player_index != -1 &&
+      Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
     effect = g_unk00941770[0].hit_effect;
   } else if (object->player_index != -1 &&
              FUN_00426f80((Unk426f80Obj *)object)) {
@@ -6576,7 +6577,8 @@ static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
     nearest = NULL;
     nearest_point = 0;
     nearest_distance = 1000000.0f;
-    if (object->player_index != -1 && Cheat_IsOn(&g_unk009370c0)) {
+    if (object->player_index != -1 &&
+        Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
       effect = g_unk00941770[0].hit_effect;
     } else if (object->player_index != -1 &&
                FUN_00426f80((Unk426f80Obj *)object)) {
@@ -6853,7 +6855,8 @@ static void FUN_004c4d40(GameObject_s *go) {
                          (f32)(radius + 0.5));
       brightness = qrand() < 0x8000 ? 0.003921569f : 0.007843138f;
       blade = -1;
-      if (*(i8 *)(o + 0x24c) != -1 && Cheat_IsOn(&g_unk009370c0)) {
+      if (*(i8 *)(o + 0x24c) != -1 &&
+          Cheat_IsOn(&g_unk00936f10[CHEAT_DARKSIDE])) {
         blade = 0;
       } else if (*(i8 *)(o + 0x24c) != -1 && FUN_00426f80((Unk426f80Obj *)go)) {
         blade = 3;
@@ -7921,8 +7924,6 @@ struct MvFaceObj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00937060
-extern char g_unk00937060[];
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 
@@ -7932,7 +7933,7 @@ i32 Move_FaceTarget(MvFaceObj *o) {
   if (t != 0 && t->b9db == 0x1b && !(t->f130c & 0x80) && !(t->f130c & 0x300) &&
       (o->f68 != 0.0f || o->f70 != 0.0f)) {
     o->f5a = (u16)(NuAtan2D(o->f68, o->f70) + 0x8000);
-    if (o->b9df == 4 && Cheat_IsOn((CHEAT_s *)&g_unk00937060[0])) {
+    if (o->b9df == 4 && Cheat_IsOn(&g_unk00936f10[CHEAT_FORCEPULL])) {
       o->f5a += 0x8000;
     }
     return 0;
@@ -8972,7 +8973,7 @@ static void ForcePushed_MoveCode(MoveObj *object) {
     return;
   }
   if (object->action_movement_state == 4 &&
-      Cheat_IsOn((CHEAT_s *)&g_unk00937060[0])) {
+      Cheat_IsOn(&g_unk00936f10[CHEAT_FORCEPULL])) {
     if ((source->collision_identity_mask & object->collision_contact_mask) !=
         0) {
       angle = (i16)NuAtan2D(
@@ -9098,7 +9099,7 @@ i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
     if (!((source->flags_e20 & 0x80) != 0 ||
           (source->flags_e20 & 0x100) != 0)) {
       if (object->action_movement_state == 4 &&
-          Cheat_IsOn((CHEAT_s *)&g_unk00937060[0])) {
+          Cheat_IsOn(&g_unk00936f10[CHEAT_FORCEPULL])) {
         angle = NuAtan2D(
             object->collision_position.x - source->collision_position.x,
             object->collision_position.z - source->collision_position.z);
@@ -10083,7 +10084,7 @@ void FindForcePushTarget(MoveObj *object, i32 activate, i32 target_filter) {
           }
           best->action_movement_state = 0;
           if ((object->flags_1fc & 0x80) &&
-              Cheat_IsOn((CHEAT_s *)&g_unk00937060[0])) {
+              Cheat_IsOn(&g_unk00936f10[CHEAT_FORCEPULL])) {
             best->action_movement_state = 4;
           }
         }
@@ -10889,9 +10890,6 @@ void PartStop_Poo(PART_s *part) {
   PlaySfx("lego_PLOP", &part->pos);
 }
 
-// GLOBAL: LEGOBATMAN 0x00936f10
-extern CHEAT_s g_unk00936f10[];
-
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      nuvec_s *target_position, float target_scale,
@@ -11063,7 +11061,7 @@ static void FUN_004ccf50(PooObj *object) {
           velocity.y = (f32)qrand() * (f64)(1.0f / 65535.0f) - 0.5;
           velocity.z = (f32)qrand() * (f64)(1.0f / 65535.0f) - 0.5 -
                        NuCosApprox(object->angle);
-          if (Cheat_IsOn(&g_unk00936f10[11])) {
+          if (Cheat_IsOn(&g_unk00936f10[CHEAT_POOMONEY])) {
             nuvec_s direction;
             NuVecNorm(&direction, &velocity);
             f32 random = (f32)qrand() * (f64)(1.0f / 65535.0f);
@@ -11073,7 +11071,7 @@ static void FUN_004ccf50(PooObj *object) {
             AddPickups(count, 0, 0, 0, &position, &direction, 0.0f, -1, 1.0f,
                        2000000.0f, 0, 0, 0);
           }
-          if (Cheat_IsOn(&g_unk00936f10[1])) {
+          if (Cheat_IsOn(&g_unk00936f10[CHEAT_POO])) {
             PooAddPart params = (*(PooAddPart *)&Default_ADDPART);
             nuvec_s center;
             numtx_s matrix;
@@ -11111,8 +11109,8 @@ static void FUN_004ccf50(PooObj *object) {
                (object->data->game_character->flags148 & 0x800) != 0 &&
                object->context == -1 && object->on_ground != 0 &&
                (object->flags_1fc & 0x80) != 0 &&
-               (Cheat_IsOn(&g_unk00936f10[1]) ||
-                Cheat_IsOn(&g_unk00936f10[11]))) {
+               (Cheat_IsOn(&g_unk00936f10[CHEAT_POO]) ||
+                Cheat_IsOn(&g_unk00936f10[CHEAT_POOMONEY]))) {
       object->context_timer = 0.0f;
       object->context = 0x37;
       object->context_anim = object->anim162c;
@@ -11258,7 +11256,8 @@ void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
 // FUNCTION: LEGOBATMAN 0x004cd690
 static void SmartBombCode(SmartBombObj *object) {
   SmartBombObj *self = object;
-  if (!Cheat_IsOn(&g_unk00936f10[22]) || (object->flags_1fc & 0x80) == 0 ||
+  if (!Cheat_IsOn(&g_unk00936f10[CHEAT_VEHICLESMARTBOMB]) ||
+      (object->flags_1fc & 0x80) == 0 ||
       (object->character_data->model_flags & 0x2000) == 0 ||
       InCollectList_Index(object->id, 0, 0) == -1) {
     self->combo_input_timer = 0.0f;
@@ -11639,7 +11638,6 @@ void Animate_CHARACTER(GameObject_s *obj) {
   }
 }
 
-extern char g_unk00937100[];
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *g_unk00ab3980;
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
@@ -11662,7 +11660,8 @@ void TractorBeamCode(GameObject_s *object) {
   if ((object->flags1fc & 0x80) == 0) {
     return;
   }
-  if (!Cheat_IsOn((CHEAT_s *)g_unk00937100) && !(object->f1278 > 0.0f)) {
+  if (!Cheat_IsOn(&g_unk00936f10[CHEAT_TRACTORBEAM]) &&
+      !(object->f1278 > 0.0f)) {
     return;
   }
   if ((object->p54->model_flags & 0x2000) == 0) {
@@ -12193,7 +12192,7 @@ void Cheat_SpecialHits(float damage, nuvec_s *position) {
   char *hits[14] = {"Pow!",   "Smack!", "Bing!",   "KaPow!", "Krakt!",
                     "Zowie!", "Clank!", "Crunch!", "Zap!",   "Slap!",
                     "Zoink!", "Splat!", "Biff!",   "Crack!"};
-  if (damage != 0.0f && Cheat_IsOn(&g_unk00936f10[8]))
+  if (damage != 0.0f && Cheat_IsOn(&g_unk00936f10[CHEAT_HITBUBBLES]))
     AddGameMessage(hits[qrand() / (0xffff / 14 + 1)], position, 0.0f, 0, 2.0f,
                    0xff, 0xff, 0xff, 0x47, 0.2f);
 }
@@ -15519,10 +15518,6 @@ extern u32 g_unk0095f730;
 extern i16 g_unk00936458;
 // GLOBAL: LEGOBATMAN 0x0093642c
 u16 g_unk0093642c = 65535;
-// GLOBAL: LEGOBATMAN 0x00936f80
-extern char g_unk00936f80[];
-// GLOBAL: LEGOBATMAN 0x00937100
-extern char g_unk00937100[];
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009ca88c
@@ -15554,7 +15549,6 @@ void KeepWeaponOut(GameObject_s *o);
 void FUN_005051d0(char *self);
 i32 FUN_004fb660(GameObject_s *o, i32 alt);
 void FUN_004cc1e0(GameObject_s *o, i32 pressed, f32 time);
-i32 Cheat_IsOn(void *cheat);
 void TractorBeamCode(GameObject_s *o);
 void FUN_0065cc60(char *o);
 void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world);
@@ -15596,7 +15590,6 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
                       float speed);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume);
-extern CHEAT_s g_unk00936f10[];
 extern f32 AreaPickupScale;
 
 void ObjHitObj(void *a, void *b, i32 c, i32 d, i32 e, i32 f);
@@ -15675,7 +15668,8 @@ void Move_VEHICLE(GameObject_s *go) {
   if (((DragWorld *)WORLD)->area != NULL &&
       (*(u8 *)(((DragWorld *)WORLD)->area + 0x7c) & 1) &&
       (OF(u8, 0x1fc) & 0x80) &&
-      (Cheat_IsOn(g_unk00937100) || OF(f32, 0x1278) > 0.0f)) {
+      (Cheat_IsOn(&g_unk00936f10[CHEAT_TRACTORBEAM]) ||
+       OF(f32, 0x1278) > 0.0f)) {
     TractorBeamCode(go);
   }
   FUN_004be500(go);
@@ -15721,7 +15715,7 @@ void Move_VEHICLE(GameObject_s *go) {
       }
     }
   }
-  if ((OF(u8, 0x1fc) & 0x80) && Cheat_IsOn(g_unk00936f80) &&
+  if ((OF(u8, 0x1fc) & 0x80) && Cheat_IsOn(&g_unk00936f10[CHEAT_BEEPBEEP]) &&
       ((pad->hi & g_unk0095f730) ||
        (!VehicleArea && (pad->hi & g_unk0095f72c)))) {
     i32 sfx = GCData_GetSfxId(OF(i16, 0x15b0));
@@ -15939,8 +15933,6 @@ struct HubCharInfo;
 // GLOBAL: LEGOBATMAN 0x009ca7b8
 extern HubCharInfo *g_9ca7b8;
 
-// GLOBAL: LEGOBATMAN 0x009372e0
-extern char g_unk009372e0[];
 // GLOBAL: LEGOBATMAN 0x00962144
 extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x00936440
@@ -16025,7 +16017,6 @@ i32 Cheat_PowerUpActive(i32 index);
 void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume);
 void ComboRotateCode(GameObject_s *o, i32 action_held);
 
-extern char g_unk00937060[];
 extern i32 Unk009cb0e0;
 extern i32 Arcade;
 void NewBuzz(void *pad, f32 time, i32 frames);
@@ -16243,8 +16234,6 @@ void FUN_004d9290(GameObject_s *o_) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00937020
-extern char g_unk00937020[];
 struct Unk62c8e0Rgb;
 // GLOBAL: LEGOBATMAN 0x00960694
 extern Unk62c8e0Rgb g_unk00960694[];
@@ -16502,7 +16491,7 @@ static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
   if ((*(u32 *)(SHOOT_CONFIG + 0x144) & 0x4000) != 0) {
     return 0;
   }
-  if (Cheat_IsOn((CHEAT_s *)g_unk00937020)) {
+  if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISARMTROOPERS])) {
     u8 kind = *(u8 *)(SHOOT_CONFIG + 0x22b);
     if (kind == 1 || kind == 4) {
       if ((OF(u8, 0x1fc) & 0x80) != 0) {
@@ -16939,7 +16928,8 @@ after_move:
   {
     char *e = *(char **)(c + 0x1144);
     if ((e && (e[0x14] & 4)) || *(u16 *)(c + 0x15b0) == (u16)g_unk00936438 ||
-        (e && (e[0x14] & 0x20) && Cheat_IsOn(g_unk009372e0))) {
+        (e && (e[0x14] & 0x20) &&
+         Cheat_IsOn(&g_unk00936f10[CHEAT_TECHNODECOY]))) {
       FUN_005d6d10((struct DETWORLD_s *)(((DragWorld *)WORLD)),
                    (struct Unk5d6d10Obj *)object);
     }

@@ -2,6 +2,7 @@
 // original file with unk_0060ce80.cpp: 0x0060f640 calls the NuSinApprox copy at
 // 0x0060d030.
 
+#include "../gameapi/unk_0060f560.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -10,11 +11,6 @@ static f32 NuSinApprox(i32 angle);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 i32 GetMenuID();
-struct Unk60f560Entry {
-  i32 *key;
-  u32 mask;
-  u16 idx;
-};
 struct Unk60f560Obj {
   char pad0[0x12c];
   char *f12c;

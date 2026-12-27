@@ -1,6 +1,7 @@
 // batman/unk_004fbc90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/cheats_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -1132,7 +1133,6 @@ extern i32 g_unk00961c44;
 struct BoltSlotFind;
 BoltSlotFind *Bolt_Find(i32 type, nuvec_s *pos, void *owner);
 struct nupad_s;
-struct CHEAT_s;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);
@@ -1161,8 +1161,8 @@ struct Entry004919b0 {
 Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
                                           f32 *out_dist);
 void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
-// GLOBAL: LEGOBATMAN 0x009371d0
-extern CHEAT_s g_unk009371d0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x0093e824
 extern f32 g_unk0093e824;
 // GLOBAL: LEGOBATMAN 0x009c8fe8
@@ -1365,10 +1365,10 @@ void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     obj->packet->pickup_positions[obj->packet->count] = obj->position;
     ++obj->packet->count;
     obj->packet->pickup_timer = 0.0f;
-  } else if (Cheat_IsOn(&g_unk009371d0) != 0 && (obj->flags1fc & 0x80) != 0 &&
-             obj->cooldown <= 0.0f && obj->dead == 0 &&
-             (obj->packet->flags & 2) == 0 && obj->packet->count < maximum &&
-             (obj->f54->f24[0x144] & 4) != 0) {
+  } else if (Cheat_IsOn(&g_unk00936f10[CHEAT_INFINITETORPEDOS]) != 0 &&
+             (obj->flags1fc & 0x80) != 0 && obj->cooldown <= 0.0f &&
+             obj->dead == 0 && (obj->packet->flags & 2) == 0 &&
+             obj->packet->count < maximum && (obj->f54->f24[0x144] & 4) != 0) {
     obj->packet->pickup_positions[obj->packet->count] = obj->position;
     ++obj->packet->count;
     obj->packet->pickup_timer = 0.0f;

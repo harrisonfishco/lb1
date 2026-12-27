@@ -1,5 +1,6 @@
 // batman/, file unknown: credits / titles scene (0x004a6c60..0x004aacb0).
 
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
@@ -220,11 +221,6 @@ struct Unk4a6580Gc {
   i8 b214;
   u8 pad215[0x240 - 0x215];
 };
-struct Unk4a6580Arcade {
-  u32 f0;
-  u32 f4;
-  u32 f8;
-};
 struct Unk4a6580Coll;
 struct COLLECTION_s;
 struct EXTRAMODEL_s;
@@ -233,8 +229,13 @@ struct EXTRAMODEL_s;
 extern i32 g_unk009c90a4;
 // GLOBAL: LEGOBATMAN 0x0093f550
 extern i8 g_unk0093f550;
-// GLOBAL: LEGOBATMAN 0x0093f4f8
-extern Unk4a6580Arcade g_unk0093f4f8[];
+struct HubArcadeMode { // also in hub_unk.cpp, which defines the table
+  i16 *text;
+  u32 target;
+  u32 flags;
+};
+// GLOBAL: LEGOBATMAN 0x0093f4f0
+extern HubArcadeMode HubArcadeModes[];
 // GLOBAL: LEGOBATMAN 0x009ca014
 i32 FreePlayResidentCount;
 // GLOBAL: LEGOBATMAN 0x009ca158
@@ -286,7 +287,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
   i16 ids[328];
   if (WORLD != 0 && WORLD->area != 0 &&
       (((Unk4a6580Area *)WORLD->area)->flags & 0x40) != 0 && g_unk009c90a4 != 0)
-    flags = g_unk0093f4f8[g_unk0093f550].f0;
+    flags = HubArcadeModes[g_unk0093f550].flags;
   else
     flags = 0;
   FreePlayModelCount = 0;
@@ -1289,8 +1290,8 @@ extern i32 Paused;
 extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x009389ec
 char *g_unk009389ec = "moustache";
-// GLOBAL: LEGOBATMAN 0x00936f30
-extern CHEAT_s g_unk00936f30;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x00a97cf0
 struct numtl_s;
 extern numtl_s *g_unk00a97cf0;
@@ -1430,7 +1431,7 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
       api.character_data = g_unk009ca96c;
       api.model = g_unk009ca968;
       *(Unk4a84c0Api *)&obj = api;
-      if (Cheat_IsOn(&g_unk00936f30) != 0) {
+      if (Cheat_IsOn(&g_unk00936f10[CHEAT_DISGUISES]) != 0) {
         i32 locator = ((Unk4a6580Gc *)GCDataList)[g_unk0093fa60].b214;
         NuSpecialFind(things_scene, &special, g_unk009389ec, 0);
         DrawObjectOnCharacter(WORLD, &obj, -1, &special, locator, -1, locators,
@@ -3547,7 +3548,6 @@ i32 g_unk009c5a0c;
 extern f32 g_unk00960bc4;
 extern i32 Arcade;
 #define WRLD ((char *)WORLD)
-extern CHEAT_s g_unk00937240;
 extern i32 g_unk00960674;
 extern i32 g_unk00960678;
 struct Unk14 {
@@ -3609,7 +3609,8 @@ void FUN_004abda0(void) {
     char **q = (char **)Player;
     Unk14 *p = g_unk00ab3660;
     do {
-      p->b = Cheat_IsOn(&g_unk00937240) != 0 ? g_unk00960678 : g_unk00960674;
+      p->b = Cheat_IsOn(&g_unk00936f10[CHEAT_EXTRAHEARTS]) != 0 ? g_unk00960678
+                                                                : g_unk00960674;
       if (*q != 0)
         (*q)[0x15c7] = (*q)[0x15c6];
       p++;

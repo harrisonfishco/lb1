@@ -3324,3 +3324,8 @@ void FUN_005adf10(char *obj, f32 *out) {
 
 // FUNCTION: LEGOBATMAN 0x005adf90
 void Unk_005adf90(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00a96130
+GAMECAMERA_s g_unk00a96130;
+// GLOBAL: LEGOBATMAN 0x0095f624
+GAMECAMERA_s *GameCam = &g_unk00a96130;

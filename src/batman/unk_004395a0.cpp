@@ -1,8 +1,11 @@
 // batman/unk_004395a0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/unk_0060f560.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -491,8 +494,23 @@ extern i16 g_unk009363d4;
 extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x00936e6c
 extern char *g_unk00936e6c[5];
+extern i16 g_unk009363bc;
+extern i16 g_unk009364e8;
+extern i16 g_unk00936404;
+extern i16 g_unk00936438;
+extern i16 g_unk0093643c;
+// GLOBAL: LEGOBATMAN 0x009363ec
+i16 g_unk009363ec = -1;
 // GLOBAL: LEGOBATMAN 0x00936eb0
-extern i16 g_unk00936eb0;
+EXTRAMODEL g_unk00936eb0[7] = {
+    {&g_unk009363bc, -1, &g_unk009363d4},
+    {&g_unk009364e8, -1, &g_unk009363d4},
+    {0, 0xc, &g_unk00936404},
+    {&g_unk009363ec, -1, &g_unk00936404},
+    {&g_unk00936438, -1, &g_unk0093643c},
+    {&g_unk00936438, -1, &g_unk00936408},
+    {0, -1, 0},
+};
 // GLOBAL: LEGOBATMAN 0x009375cc
 i16 g_unk009375cc = 61;
 // GLOBAL: LEGOBATMAN 0x00937604
@@ -501,8 +519,15 @@ u16 g_unk00937604 = 46;
 i16 g_unk009376c2 = -1;
 // GLOBAL: LEGOBATMAN 0x00937bbc
 extern i16 *g_unk00937bbc[];
+extern LEVELDATA_s *BatcaveLevels[6];
 // GLOBAL: LEGOBATMAN 0x00937d84
-extern i16 g_unk00937d84;
+Unk60f560Entry g_unk00937d84[5] = {
+    {(i32 *)BatcaveLevels, 4, 0x232},
+    {(i32 *)BatcaveLevels, 8, 0x16d},
+    {(i32 *)BatcaveLevels, 0x10, 0x16d},
+    {(i32 *)BatcaveLevels, 0x20, 0x16d},
+    {0, 0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x0093f57c
 i32 Arcade_TextCrawlID = -1;
 // GLOBAL: LEGOBATMAN 0x0093f580
@@ -1519,7 +1544,6 @@ extern i32 LEVELCOUNT;
 i32 dat_00aca904;
 // GLOBAL: LEGOBATMAN 0x00aca908
 i32 g_unk00aca908;
-struct Unk60f560Entry;
 // GLOBAL: LEGOBATMAN 0x00aca90c
 Unk60f560Entry *g_unk00aca90c;
 struct DoorCallback;
@@ -2167,7 +2191,7 @@ void InitGameAfterConfig(void) {
   g_unk00ace098 = 1;
   g_unk00ace0ac = 1;
   g_unk00ace0b0 = 1;
-  (*(void **)&g_unk00aca90c) = &g_unk00937d84;
+  g_unk00aca90c = g_unk00937d84;
   g_unk00aca908 = 1;
   FUN_005a64b0((struct Unk5a64b0Block *)g_unk009373cc);
   HubAreaInfo_Set(&g_unk0093ea80);
@@ -2284,7 +2308,7 @@ void InitGameAfterConfig(void) {
   (*(void **)&g_unk009638ac) = (void *)FUN_00433f50;
   (*(void **)&g_unk00a95d88) = (void *)Unk_00433870;
   (*(void **)&g_unk00a95d8c) = (void *)Unk_00433860;
-  (*(void **)&g_unk009363ac) = &g_unk00936eb0;
+  (*(void **)&g_unk009363ac) = g_unk00936eb0;
   g_unk009c34f8 = 1;
   g_unk00ac73a8 = 1;
   g_unk00ad39dc = (void *)FUN_004159b0;
@@ -2559,8 +2583,8 @@ void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag) {
 
 struct GameObject_s;
 struct EXPLOSION;
-struct CHEAT_s;
-extern CHEAT_s g_unk00937090;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void FUN_005cfc30(struct Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
@@ -2575,7 +2599,7 @@ void FUN_00439d10(char *obj) {
   i32 b;
   FUN_005cfc30((struct Unk5cfc30Obj *)obj, (nuvec_s *)pos, NULL);
   flags = 0x17;
-  if ((obj[0x1fc] & 0x80) && Cheat_IsOn(&g_unk00937090)) {
+  if ((obj[0x1fc] & 0x80) && Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERJEDISLAM])) {
     radius = 1.0f;
     flags = 0x37;
     b = flags - 0x35;
@@ -2920,3 +2944,20 @@ void AddSurfaceRipples(GameObject_s *obj) {
 
 // FUNCTION: LEGOBATMAN 0x0043a810
 void Unk_0043a810(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00966a74
+u16 g_unk00966a74[2] = {0xffff, 0xffff};
+// GLOBAL: LEGOBATMAN 0x00966a78
+u16 *g_unk00966a78 = g_unk00966a74;
+extern i16 id_BAT;
+extern i16 g_unk00936418;
+extern i16 g_unk009363b4;
+extern i16 g_unk009363b8;
+extern i16 g_unk00936410;
+extern i16 g_unk00936420;
+// GLOBAL: LEGOBATMAN 0x009363c8
+i16 g_unk009363c8 = -1;
+// GLOBAL: LEGOBATMAN 0x00937bbc
+i16 *g_unk00937bbc[8] = {
+    &id_BAT,        &g_unk00936418, &g_unk009363b4, &g_unk009363b8,
+    &g_unk009363c8, &g_unk00936410, &g_unk00936420, 0};

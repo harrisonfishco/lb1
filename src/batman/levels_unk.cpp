@@ -4,6 +4,7 @@ struct AIPATH_s;
 
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/timer_unk.h"
@@ -1530,9 +1531,9 @@ Unk0050b6a0Aim(Unk0050b6a0Obj **light, const Unk0050b6a0V3 &colour, f32 sine) {
   o->f40 = 1.0f;
 }
 
-struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk009370a0;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
@@ -1551,7 +1552,8 @@ void FUN_0050b410(PART_s *obj_) {
     }
     u8 *p = *(u8 **)(obj + 0xd4);
     i32 id = 0x227;
-    if (p != NULL && (p[0x1fc] & 0x80) && Cheat_IsOn(&g_unk009370a0)) {
+    if (p != NULL && (p[0x1fc] & 0x80) &&
+        Cheat_IsOn(&g_unk00936f10[CHEAT_SUPERTHERMALDETONATOR])) {
       id = 0x1227;
     }
     u8 *r = (u8 *)Detonate((nuvec_s *)(obj + 0x30), id, 0.75f);
@@ -4559,10 +4561,12 @@ void Unk_00514330(char *name); // empty in the release build
 
 // GLOBAL: LEGOBATMAN 0x009cf618
 ShopComputer *g_unk009cf618; // the shop computer being parsed
-// GLOBAL: LEGOBATMAN 0x00945d00
-extern u8 g_unk00945d00[]; // ShopComputer
-                           // keyword
-                           // table
+typedef struct nufpcomjmp_s {
+  char *name;
+  void (*fn)(NUFPAR *parser);
+} nufpcomjmp_s;
+
+extern nufpcomjmp_s g_unk00945d00[]; // ShopComputer keyword table
 
 // FUNCTION: LEGOBATMAN 0x00514330
 void Unk_00514330(void) {}
@@ -5864,11 +5868,6 @@ LEVELDATA *Level_FindByFlags(u32 mask, u32 value, i32 *idx_out) {
   }
   return 0;
 }
-
-typedef struct nufpcomjmp_s {
-  char *name;
-  void (*fn)(NUFPAR *parser);
-} nufpcomjmp_s;
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParPushCom2(nufpar_s *parser, void *a, void *b);
@@ -7200,3 +7199,13 @@ nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5] = {
     {"fix_strobing_anims", LC_BL_fix_strobing_anims},
     {"max_ter_groups", LC_BL_max_ter_groups},
     {"max_ter_platforms", LC_BL_max_ter_platforms}};
+
+// GLOBAL: LEGOBATMAN 0x00945d00
+nufpcomjmp_s g_unk00945d00[7] = {
+    {"levelpath", ShopComputer::parse_levelpath},
+    {"specialobjectname", ShopComputer::parse_specialobjectname},
+    {"bgimagefilename", ShopComputer::parse_bgimagefilename},
+    {"overlayimagefilename", ShopComputer::parse_overlayimagefilename},
+    {"reversedirection", ShopComputer::parse_reversedirection},
+    {"villainmode", ShopComputer::parse_villainmode},
+    {0, 0}};

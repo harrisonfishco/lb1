@@ -1,5 +1,6 @@
 // batman/, file unknown: tow cable (0x00416460).
 
+#include "../gameapi/cheats_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -283,7 +284,6 @@ struct CableLink {
   u8 pad1fb;
 };
 struct Unk006be0e0Proc;
-struct CHEAT_s;
 struct GIZOBSTACLE;
 
 // GLOBAL: LEGOBATMAN 0x00936004
@@ -310,8 +310,8 @@ extern u16 g_unk00936444;
 extern u16 g_unk00936470;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
-// GLOBAL: LEGOBATMAN 0x00937210
-extern CHEAT_s g_unk00937210;
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 struct ClimbType_s;
@@ -588,7 +588,7 @@ void UpdateCables(void) {
               }
               if (cable->max_length == 1000000000.0) {
                 cable->latched_time = FRAMETIME + cable->latched_time;
-                if (Cheat_IsOn(&g_unk00937210)) {
+                if (Cheat_IsOn(&g_unk00936f10[CHEAT_INSTANTCABLEZAP])) {
                   cable->latched_time = g_unk00936018 + cable->latched_time;
                 }
               }

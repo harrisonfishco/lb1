@@ -403,7 +403,7 @@ extern i32 g_unk0094c05c;
 // GLOBAL: LEGOBATMAN 0x0094c060
 extern i32 g_unk0094c060;
 // GLOBAL: LEGOBATMAN 0x0094d3a4
-extern i32 g_unk0094d3a4;
+extern char *g_unk0094d3a4;
 
 // from saga-pc nu2api/pc_window.cpp (CreateGameWindow)
 // FUNCTION: LEGOBATMAN 0x00528460

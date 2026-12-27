@@ -89,24 +89,30 @@ static f32 NuVecDotInline(f32 *a, f32 *b);
 static f32 NuVecMagSqrInline(f32 *v);
 
 typedef struct AIACTIONENTRY_s {
-  void *func;    // 0x0
-  u8 pad[5];     // 0x4
+  char *name;    // 0x0
+  void *eval_fn; // 0x4
+  u8 pad8;       // 0x8
   u8 registered; // 0x9
   u16 id;        // 0xa
 } AIACTIONENTRY;
+
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(struct nufpar_s *parser);
+} NUFPCOMJMP;
 
 // GLOBAL: LEGOBATMAN 0x00ad4504
 AIACTIONENTRY *g_unk00ad4504;
 extern AIACTIONENTRY ai_builtin_actions[];
 
 typedef struct AICONDITIONENTRY_s {
-  char *name; // 0x0
-  u8 pad[8];  // 0x4
+  char *name;    // 0x0
+  void *eval_fn; // 0x4
+  void *init_fn; // 0x8
 } AICONDITIONENTRY;
 
 // GLOBAL: LEGOBATMAN 0x00ad4500
 AICONDITIONENTRY *ai_script_conditions;
-// GLOBAL: LEGOBATMAN 0x0099dd28
 extern AICONDITIONENTRY ai_builtin_conditions[];
 struct __declspec(align(16)) AiVecXZ {
   f32 x, y, z;
@@ -242,14 +248,14 @@ static AIACTIONENTRY *AIActionFind(char *name) {
   a = g_unk00ad4504;
   if (a != NULL) {
     char *n;
-    while ((n = (char *)a->func) != NULL) {
+    while ((n = a->name) != NULL) {
       if (NuStrICmp(name, n) == 0)
         return a;
       a++;
     }
   }
-  for (a = ai_builtin_actions; a->func != NULL; a++) {
-    if (NuStrICmp(name, (char *)a->func) == 0)
+  for (a = ai_builtin_actions; a->name != NULL; a++) {
+    if (NuStrICmp(name, a->name) == 0)
       return a;
   }
   return NULL;
@@ -262,12 +268,12 @@ void RegisterAIScriptActions(AIACTIONENTRY *actions) {
 
   i = 0;
   g_unk00ad4504 = actions;
-  for (a = actions; a->func != NULL; a++, i++) {
+  for (a = actions; a->name != NULL; a++, i++) {
     a->registered = 1;
     a->id = (u16)i;
   }
   i = 0;
-  for (a = ai_builtin_actions; a->func != NULL; a++, i++) {
+  for (a = ai_builtin_actions; a->name != NULL; a++, i++) {
     a->registered = 0;
     a->id = (u16)i;
   }
@@ -760,8 +766,7 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
 extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-// GLOBAL: LEGOBATMAN 0x0099dcb8
-extern char g_unk0099dcb8[];
+extern NUFPCOMJMP g_unk0099dcb8[];
 // GLOBAL: LEGOBATMAN 0x00ad4508
 NULISTHDR *g_unk00ad4508;
 // GLOBAL: LEGOBATMAN 0x00ad4510
@@ -3828,10 +3833,10 @@ f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAngAdd(i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x0099e298
-extern i32 AiLevelPathName;
+char *AiLevelPathName = "";
 
 // FUNCTION: LEGOBATMAN 0x006a7430
-void Unk_006a7430(i32 value) { AiLevelPathName = value; }
+void Unk_006a7430(i32 value) { AiLevelPathName = (char *)value; }
 
 // FUNCTION: LEGOBATMAN 0x006a7440
 void FUN_006a7440(AISYS_s *system, APIOBJECT_s *player_1,
@@ -17043,5 +17048,154 @@ void Unk_006bec10(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006bec20
 void Unk_006bec20(void) {}
+
+// GLOBAL: LEGOBATMAN 0x0099dd28
+AICONDITIONENTRY ai_builtin_conditions[52] = {
+    {"PreviousResult", 0, 0},
+    {"AlwaysTrue", (void *)Condition_AlwaysTrue,
+     (void *)Condition_AlwaysTrueInit},
+    {"LocatorRange", (void *)Condition_LocatorRange,
+     (void *)Condition_LocatorRangeInit},
+    {"LocatorRangeXZ", (void *)Condition_LocatorRangeXZ,
+     (void *)Condition_LocatorRangeInit},
+    {"LocatorRangeY", (void *)Condition_LocatorRangeY,
+     (void *)Condition_LocatorRangeInit},
+    {"Timer", (void *)Condition_Timer, 0},
+    {"Random", (void *)Condition_Random, 0},
+    {"GotLocator", (void *)Condition_GotLocator, 0},
+    {"GotLocatorSet", (void *)Condition_GotLocatorSet, 0},
+    {"CurrentLocatorIs", (void *)Condition_CurrentLocatorIs,
+     (void *)Condition_CurrentLocatorIsInit},
+    {"InTriggerArea", (void *)Condition_InTriggerArea,
+     (void *)Condition_InTriggerAreaInit},
+    {"PlayerRange", (void *)Condition_PlayerRange, 0},
+    {"Player2Range", (void *)Condition_Player2Range, 0},
+    {"NearestPlayerRange", (void *)AIUnk_DistToObjPos, 0},
+    {"NearestPlayerXZRange", (void *)AIUnk_DistXZToObjPos, 0},
+    {"InLevelNode", (void *)AIUnk_IsIndexCurrent,
+     (void *)Condition_InLevelNodeInit},
+    {"PlayerInLevelNode", (void *)AIUnk_IsIndexCurrentPlayer,
+     (void *)Condition_PlayerInLevelNodeInit},
+    {"EitherPlayerInLevelNode", (void *)AIUnk_IsIndexCurrentEither,
+     (void *)Condition_PlayerInLevelNodeInit},
+    {"NodeRange", (void *)Condition_NodeRange,
+     (void *)Condition_LevelNodeRangeInit},
+    {"GotTriggerArea", (void *)Condition_GotTriggerArea, 0},
+    {"PlayerInTriggerArea", (void *)Condition_Player1InTriggerArea,
+     (void *)Condition_PlayerInTriggerAreaInit},
+    {"Player2InTriggerArea", (void *)Condition_Player2InTriggerArea,
+     (void *)Condition_PlayerInTriggerAreaInit},
+    {"EitherPlayerInTriggerArea", (void *)Condition_EitherPlayerInTriggerArea,
+     (void *)Condition_PlayerInTriggerAreaInit},
+    {"BaddyInTriggerArea", (void *)Condition_BaddyInTriggerArea,
+     (void *)Condition_BaddyInTriggerAreaInit},
+    {"GoodyInTriggerArea", (void *)Condition_GoodyInTriggerArea,
+     (void *)Condition_GoodyInTriggerAreaInit},
+    {"OpponentInTriggerArea", (void *)Condition_OpponentInTriggerArea,
+     (void *)Condition_OpponentInTriggerAreaInit},
+    {"GotOpponent", (void *)Condition_GotOpponent, 0},
+    {"OpponentIsAThreat", (void *)FUN_006a3e20, 0},
+    {"OpponentOnSamePath", (void *)Condition_OpponentOnSamePath, 0},
+    {"OpponentRange", (void *)Condition_OpponentRange, 0},
+    {"NearestOpponentRange", (void *)Condition_NearestOpponentRange, 0},
+    {"YawToOpponent", (void *)Condition_YawToOpponent, 0},
+    {"OpponentBelow", (void *)Condition_OpponentBelow, 0},
+    {"OriginRange", (void *)Condition_OriginRange, 0},
+    {"OriginRangeXZ", (void *)Condition_OriginRangeXZ, 0},
+    {"OpponentToOrigin", (void *)Condition_OpponentToOrigin, 0},
+    {"PlayerToOrigin", (void *)Condition_PlayerToOrigin, 0},
+    {"OpponentToLocator", (void *)Condition_OpponentToLocator,
+     (void *)Condition_OpponentToLocatorInit},
+    {"OpponentToLocatorXZ", (void *)Condition_OpponentToLocatorXZ,
+     (void *)Condition_OpponentToLocatorInit},
+    {"OpponentToLocatorY", (void *)Condition_OpponentToLocatorY,
+     (void *)Condition_OpponentToLocatorInit},
+    {"PlayerToLocator", (void *)AIUnk_DistToTarget,
+     (void *)Condition_PlayerToLocatorInit},
+    {"NearestPlayerToLocator", (void *)AIUnk_DistToTargets,
+     (void *)Condition_PlayerToLocatorInit},
+    {"OnPath", (void *)Condition_OnPath, 0},
+    {"PlayerOnPath", (void *)Condition_PlayerOnPath, 0},
+    {"OpponentOnPath", (void *)Condition_OpponentOnPath, 0},
+    {"TimeOffPath", (void *)Condition_TimeOffPath, 0},
+    {"PathBlocked", (void *)Condition_PathBlocked, 0},
+    {"InterruptID", (void *)Condition_InterruptID, 0},
+    {"IAm", (void *)Condition_IAm, (void *)Condition_IAmInit},
+    {"StuckTime", (void *)Condition_StuckTime, 0},
+    {"Param", (void *)Condition_Param, 0},
+    {0, 0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x0099df98
+AIACTIONENTRY ai_builtin_actions[61] = {
+    {"Idle", (void *)Action_Idle},
+    {"SetState", (void *)Action_SetState},
+    {"ResetTimer", (void *)Action_ResetTimer},
+    {"RetreatFromNearestOpponent", (void *)Action_RetreatFromNearestOpponent},
+    {"RetreatFromOpponent", (void *)Action_RetreatFromOpponent},
+    {"MoveAwayFromPlayer", (void *)Action_MoveAwayFromPlayer},
+    {"MoveAwayFromPlayer2", (void *)Action_MoveAwayFromPlayer2},
+    {"SetCircleDirection", (void *)Action_SetCircleDirection},
+    {"Circle", (void *)Action_Circle},
+    {"CircleOpponent", (void *)Action_CircleOpponent},
+    {"CirclePlayer", (void *)Action_CirclePlayer},
+    {"FollowPlayer", (void *)Action_FollowPlayer},
+    {"MoveAwayFromOpponent", (void *)Action_MoveAwayFromOpponent},
+    {"FollowOpponent", (void *)Action_FollowOpponent},
+    {"FacePlayer", (void *)Action_FacePlayer},
+    {"FaceOpponent", (void *)Action_FaceOpponent},
+    {"FaceLocator", (void *)Action_FaceLocator},
+    {"IgnoreWallSplines", (void *)Action_IgnoreWallSplines},
+    {"CheckWallSplines", (void *)Action_CheckWallSplines},
+    {"NoTerrain", (void *)Action_NoTerrain},
+    {"FlatTerrain", (void *)Action_FlatTerrain},
+    {"ShadowTerrain", (void *)Action_ShadowTerrain},
+    {"DontUseShadowTerrain", (void *)Action_DontUseShadowTerrain},
+    {"DontPush", (void *)Action_DontPush},
+    {"CanSeeBehind", (void *)Action_CanSeeBehind},
+    {"RequiresLOS", (void *)Action_RequiresLOS},
+    {"SetFullPathSearch", (void *)Action_SetFullPathSearch},
+    {"SetViewDistance", (void *)Action_SetViewDistance},
+    {"SetMaxViewHeight", (void *)Action_SetMaxViewHeight},
+    {"SetMinViewHeight", (void *)Action_SetMinViewHeight},
+    {"SetHearDistance", (void *)Action_SetHearDistance},
+    {"SetMoveRadius", (void *)Action_SetMoveRadius},
+    {"GoToNode", (void *)Action_GoToNode},
+    {"GoToNodeRandom", (void *)Action_GoToNodeRandom},
+    {"GoToOrigin", (void *)Action_GoToOrigin},
+    {"GoToLocator", (void *)Action_GoToLocator},
+    {"SetLocator", (void *)Action_SetLocator},
+    {"SetRespawnLocator", (void *)Action_SetRespawnLocator},
+    {"FollowPath", (void *)Action_FollowPath},
+    {"MoveAwayFromNode", (void *)Action_MoveAwayFromNode},
+    {"OverrideAnimation", (void *)Action_OverrideAnimation},
+    {"BlockPath", (void *)Action_BlockPath},
+    {"PathConnectionObstacle", (void *)Action_PathConnectionObstacle},
+    {"PathConnectionMaxLength", (void *)Action_PathConnectionMaxLength},
+    {"NoLosCheck", (void *)Action_NoLosCheck},
+    {"ResetToOrigin", (void *)Action_ResetToOrigin},
+    {"SetInterrupt", (void *)Action_SetInterrupt},
+    {"ClearInterrupt", (void *)Action_ClearInterrupt},
+    {"SetIgnoreAntinodes", (void *)Action_SetIgnoreAntinodes},
+    {"NoShadows", (void *)Action_NoShadows},
+    {"SetParam", (void *)Action_SetParam},
+    {"SetReturnToState", (void *)Action_SetReturnToState},
+    {"ReturnToState", (void *)Action_ReturnToState},
+    {"NotifyStateChange", (void *)Action_NotifyStateChange},
+    {"If", (void *)Action_If},
+    {"Else", (void *)Action_Else},
+    {"ElseIf", (void *)Action_ElseIf},
+    {"AndIf", (void *)Action_AndIf},
+    {"OrIf", (void *)Action_OrIf},
+    {"EndIf", (void *)Action_EndIf},
+    {0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x0099dcb8
+NUFPCOMJMP g_unk0099dcb8[5] = {
+    {"CONDITIONS", xConditions},
+    {"ACTIONS", xActions},
+    {"REFERENCESCRIPT", xRefScript},
+    {"}", xEndState},
+    {0, 0},
+};
 
 u8 (*g_unk00ad68ec)(char *name);

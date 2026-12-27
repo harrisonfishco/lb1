@@ -13694,3 +13694,12 @@ i32 Action_CycleCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1;
 }
+
+// GLOBAL: LEGOBATMAN 0x00936e70
+char *g_unk00936e70 = "\xc2\xa3";
+// GLOBAL: LEGOBATMAN 0x00936e74
+char *g_unk00936e74 = "<";
+// GLOBAL: LEGOBATMAN 0x00936e78
+char *g_unk00936e78 = ">";
+// GLOBAL: LEGOBATMAN 0x00936e7c
+char *g_unk00936e7c = "\xc2\xa4";

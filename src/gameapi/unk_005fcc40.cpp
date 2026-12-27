@@ -28,8 +28,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x005fcdd0
 u16 FUN_005fcdd0(f32 cosine) { return 0x4000 - NuASin(cosine); }
 
-// GLOBAL: LEGOBATMAN 0x00969650
-extern f32 g_unk00969650[8];
+extern "C" struct numtx_s vumtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x005fcee0
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
@@ -43,14 +42,14 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   m[5] = cosx;
   m[6] = 0.0f;
   m[7] = 0.0f;
-  m[8] = g_unk00969650[0];
-  m[9] = g_unk00969650[1];
-  m[10] = g_unk00969650[2];
-  m[11] = g_unk00969650[3];
-  m[12] = g_unk00969650[4];
-  m[13] = g_unk00969650[5];
-  m[14] = g_unk00969650[6];
-  m[15] = g_unk00969650[7];
+  m[8] = ((f32 *)&vumtx_identity)[8];
+  m[9] = ((f32 *)&vumtx_identity)[9];
+  m[10] = ((f32 *)&vumtx_identity)[10];
+  m[11] = ((f32 *)&vumtx_identity)[11];
+  m[12] = ((f32 *)&vumtx_identity)[12];
+  m[13] = ((f32 *)&vumtx_identity)[13];
+  m[14] = ((f32 *)&vumtx_identity)[14];
+  m[15] = ((f32 *)&vumtx_identity)[15];
 }
 
 void Unk_InlineUser_005fcee0(f32 *m, i32 a) { NuMtxSetRotationZInline(m, a); }
@@ -1660,3 +1659,22 @@ void FUN_005ffe80() {
     }
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00962a74
+ZIPUPSTATE g_unk00962a74 = {0xffff,
+                            0xffff,
+                            0xffff,
+                            0xffff,
+                            0xffff,
+                            0xffff,
+                            {0.0f, -0.1143f, -0.0859f},
+                            0.0f,
+                            0.0f,
+                            1.9236159f,
+                            0.251503f,
+                            0.9229f,
+                            0.84f,
+                            {1},
+                            -1};
+// GLOBAL: LEGOBATMAN 0x00962aac
+ZIPUPSTATE *ZipUp_State = &g_unk00962a74;

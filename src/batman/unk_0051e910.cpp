@@ -2836,9 +2836,13 @@ struct PC_INPUT_RUNTIME_AVAILVIEW {
   i32 BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value);
 };
 
-extern i32 g_PcInputValue_0094aa98;
+extern char g_unk00946ca0[];
+// GLOBAL: LEGOBATMAN 0x0094aa98
+char **g_PcInputValue_0094aa98 = (char **)g_unk00946ca0;
 // FUNCTION: LEGOBATMAN 0x0051ff60
-extern "C" i32 PcInput_GetValue_0051ff60() { return g_PcInputValue_0094aa98; }
+extern "C" i32 PcInput_GetValue_0051ff60() {
+  return (i32)g_PcInputValue_0094aa98;
+}
 
 // FUNCTION: LEGOBATMAN 0x0051ff70
 void PcInput_SetValue_0051ff70(i32 v) { (*(i32 *)&PcInputCommandFilter) = v; }
@@ -3647,7 +3651,7 @@ i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
   case 8:
   case 9:
     if (value >= 1) {
-      NuStrCpy(destination, (*(char ***)&g_PcInputValue_0094aa98)[value]);
+      NuStrCpy(destination, g_PcInputValue_0094aa98[value]);
     }
     break;
   default:
@@ -4348,7 +4352,7 @@ struct BindCfgView {
 
 extern "C" char *PcGetUserFolder(const char *unused_company,
                                  const char *unused_game);
-extern i32 g_unk0094d3a8, g_unk0094d3ac;
+extern char *g_unk0094d3a8, *g_unk0094d3ac;
 extern "C" int sprintf(char *, const char *, ...);
 
 struct Unk522be0View {
@@ -5656,7 +5660,7 @@ i32 NuLanguageGet(void);
 #define SET_TEXT_INPUT_TABLES(names, labels)                                   \
   g_unk009cfae8 = (TextLabels005219d0 *)names;                                 \
   g_unk009cfb1c = (TextLabels005219d0 *)names;                                 \
-  (*(char ***)&g_PcInputValue_0094aa98) = (char **)labels;                     \
+  g_PcInputValue_0094aa98 = (char **)labels;                                   \
   break
 
 // FUNCTION: LEGOBATMAN 0x00523750

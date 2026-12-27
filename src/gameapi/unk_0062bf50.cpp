@@ -349,7 +349,7 @@ struct Unk0062c340 {
 struct Unk0062c340Entry {
   i32 a;
   i32 b;
-  i32 c;
+  char *name;
 };
 
 struct Unk0062c240Target {
@@ -1441,3 +1441,45 @@ i32 Missions_PickupsOff(MISSIONSYS *ms) {
   }
   return 1;
 }
+
+// GLOBAL: LEGOBATMAN 0x00964bd4
+Unk0062c340Entry g_unk0062c340Table[39] = {
+    {5, 0x0, "GLOW_FORCE_FORCEOBJECT"},
+    {5, 0x0, "GLOW_FORCE_GAMEOBJECT"},
+    {1, 0x1, "GLOW_FORCE_PART"},
+    {4, 0x0, "GLOW_FORCE_GIZMOBLOWUP"},
+    {2, 0x0, "GLOW_FORCE_GIZMOOBSTACLE"},
+    {6, 0x0, "GLOW_CABLE_GAMEOBJECT"},
+    {1, 0x10, "GLOW_CABLE_OBSTACLE"},
+    {6, 0x10, "GLOW_THROW_OBJ"},
+    {1, 0x1, "GLOW_THROW_BLOWUP"},
+    {2, 0x1, "GLOW_THROW_PLUG"},
+    {3, 0x1, "GLOW_THROW_NO_TGT"},
+    {0, 0x4, "GLOW_PICKUP_BLOWUP"},
+    {2, 0x2, "GLOW_PICKUP_PART"},
+    {4, 0x2, "GLOW_PLUG_PLAYERITEM"},
+    {3, 0x2, "GLOW_PLUG_SUPERCARRY"},
+    {3, 0x2, "GLOW_WHIPPICKUP_PLAYERITEM"},
+    {2, 0xa, "GLOW_WHIPPICKUP_SUPERCARRY"},
+    {2, 0x2, "GLOW_WHIPPICKUP_PART"},
+    {4, 0xa, "GLOW_WHIPPER"},
+    {7, 0x4, "GLOW_WHIPOBJ_NEAR"},
+    {1, 0x4, "GLOW_WHIPOBJ_MID"},
+    {1, 0x4, "GLOW_WHIPOBJRUN_FAR"},
+    {1, 0x4, "GLOW_WHIPBLOWUP_NEAR"},
+    {2, 0xc, "GLOW_WHIPBLOWUP_MID"},
+    {2, 0xc, "GLOW_WHIPBLOWUPRUN_FAR"},
+    {2, 0xc, "GLOW_WHIP_AIRCRACK"},
+    {0, 0x4, "GLOW_WHIPOBJ_SPECIAL"},
+    {1, 0x4, "GLOW_BUILDIT"},
+    {8, 0x4, "GLOW_LEVER"},
+    {9, 0x4, "GLOW_DIG"},
+    {10, 0x4, "GLOW_PUZZLE"},
+    {11, 0x4, "GLOW_TECHNO"},
+    {12, 0x4, "GLOW_ITEM_IN_OUT"},
+    {0, 0x4, "GLOW_RAILS_BLOWUP"},
+    {2, 0x1, "GLOW_TELEPORT"},
+    {13, 0x4, "GLOW_TRANSFORM_OBST"},
+    {6, 0x0, "GLOW_TRANSFORM_BLOW"},
+    {2, 0x0, "GLOW_GRABTHROW"},
+    {2, 0x2, 0}};

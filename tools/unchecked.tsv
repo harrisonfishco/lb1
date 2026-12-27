@@ -1,9 +1,13 @@
 # kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
 # regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
+data	ac090f29382f0d9157fa1eba2630a3f7	src/batman/aiactions_unk.cpp	char *g_unk00936e74
+data	5928439ceed0f06f0939b143e3a2b5b6	src/batman/aiactions_unk.cpp	char *g_unk00936e78
+data	c97608e5e9e8ccc83c118883ed5885fc	src/batman/aiactions_unk.cpp	char *g_unk00936e7c
 data	13a12d4b838a39176defba730a13edca	src/batman/unk_004782f0.cpp	_kPanelZ
 data	170333c4285b2b94095d3e6014f51d85	src/batman/unk_0067a810.cpp	__bad_alloc_Message
 data	f09021aa33020dd37a9bbf9fe00db1f3	src/batman/worldmap_unk.cpp	_VuVec_X
 data	aaca7adee59d4f0967d51fdb908ece24	src/gameapi/carrying_unk.cpp	struct WORLDINFO_s *g_unk00960894
+data	1d8f95a33b52a0c1ed3c76f15161505d	src/gameapi/gamelib/terrain.c	_g_unk0095df48
 data	74b7aeb5590a8f410dd88f49503e087e	src/gameapi/screen_unk.cpp	class BlackCrossFade g_unk0095f920
 data	5a350c2460ae875190a70d6b3d98403f	src/gameapi/screen_unk.cpp	class BlackWipe g_unk0095f8f8
 data	ab1c170664a25fbd17416b70fd84bc1a	src/gameapi/screen_unk.cpp	class CrossFade g_unk0095f918
@@ -11,7 +15,9 @@ data	d22fde25bbdee1ded0243bd1e1826c25	src/gameapi/screen_unk.cpp	class Fade g_un
 data	35fd90dd1e910761f141704a7f4b06fe	src/gameapi/screen_unk.cpp	class SpinWipe g_unk0095f910
 data	d922f0216be1ee86a3d87846f710ec9b	src/gameapi/screen_unk.cpp	class StillScreen g_unk0095f908
 data	0e8d0682faa73c22795374fb7bfac13a	src/gameapi/screen_unk.cpp	class StillScreenWipe g_unk0095f900
+data	0c1dde6909d876da8f4ea2bd7f5772c6	src/gameapi/unk_0058b6d0.cpp	char **g_unk0095e25c
 data	d07917a7b2d440f8a9c21fde832d0f6e	src/gameapi/unk_005c1280.cpp	struct nuvec4_s g_unk00963900
+data	485b8cd8ad0c37593e33897c724a0cbf	src/gameapi/unk_00605640.cpp	float g_unk00962eac
 data	503fd524bfb52ee02c424fce3da73954	src/gameapi/unk_0065e670.cpp	void *Unk_InlineUser_0065f200
 data	15a56a25f5b6f3ff17c3234d3dd873ae	src/gameapi/unk_00671b30.cpp	_g_unk0086ed4c
 data	a3c77baa0f5303a5ab5981ca7117b33c	src/gameapi/unk_00671b30.cpp	_kAcc
@@ -3502,8 +3508,6 @@ ref	gog:589330:?Free@GMemPool@@QAEXPAXHH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	pub
 ref	steam:589330:?Free@GMemPool@@QAEXPAXHH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall GMemPool::Free(void *, int, int)
 ref	gog:6a1180:?NuASin@@YAFM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	short __cdecl NuASin(float)
 ref	steam:6a1180:?NuASin@@YAFM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	short __cdecl NuASin(float)
-ref	gog:99df98:?ai_builtin_actions@@3PAUAIACTIONENTRY_s@@A	src/gameapi/ai/aisys/AIBugPit.cpp	struct AIACTIONENTRY_s *ai_builtin_actions
-ref	steam:99df98:?ai_builtin_actions@@3PAUAIACTIONENTRY_s@@A	src/gameapi/ai/aisys/AIBugPit.cpp	struct AIACTIONENTRY_s *ai_builtin_actions
 ref	gog:ad52d0:?dynamic_antinodes@@3PAUAIANTINODE@@A	src/gameapi/ai/aisys/AIBugPit.cpp	struct AIANTINODE *dynamic_antinodes
 ref	steam:ad52d0:?dynamic_antinodes@@3PAUAIANTINODE@@A	src/gameapi/ai/aisys/AIBugPit.cpp	struct AIANTINODE *dynamic_antinodes
 ref	gog:95ea44:?MAXFORCEAPART@@3MA	src/gameapi/apiobject_unk.cpp	float MAXFORCEAPART
@@ -3960,30 +3964,6 @@ ref	gog:ad72f8:?Menu_InHeaderSave@@3HA	src/gameapi/menu_unk.cpp	int Menu_InHeade
 ref	steam:ad72f8:?Menu_InHeaderSave@@3HA	src/gameapi/menu_unk.cpp	int Menu_InHeaderSave
 ref	gog:99f2a4:?g_txt_GAMESUBTITLE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GAMESUBTITLE
 ref	steam:99f2a4:?g_txt_GAMESUBTITLE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GAMESUBTITLE
-ref	gog:99f2a0:?g_txt_GAMETITLE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GAMETITLE
-ref	steam:99f2a0:?g_txt_GAMETITLE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GAMETITLE
-ref	gog:99e47c:?g_txt_GEN_COMPLETED@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_COMPLETED
-ref	steam:99e47c:?g_txt_GEN_COMPLETED@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_COMPLETED
-ref	gog:99e4a4:?g_txt_GEN_CONFIRMDISABLESAVE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONFIRMDISABLESAVE
-ref	steam:99e4a4:?g_txt_GEN_CONFIRMDISABLESAVE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONFIRMDISABLESAVE
-ref	gog:99e428:?g_txt_GEN_CONTINUE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONTINUE
-ref	steam:99e428:?g_txt_GEN_CONTINUE@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONTINUE
-ref	gog:99e478:?g_txt_GEN_CONTINUEWITHOUTLOADING@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONTINUEWITHOUTLOADING
-ref	steam:99e478:?g_txt_GEN_CONTINUEWITHOUTLOADING@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONTINUEWITHOUTLOADING
-ref	gog:99e470:?g_txt_GEN_CONTINUEWITHOUTSAVING@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONTINUEWITHOUTSAVING
-ref	steam:99e470:?g_txt_GEN_CONTINUEWITHOUTSAVING@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_CONTINUEWITHOUTSAVING
-ref	gog:99e460:?g_txt_GEN_DOYOUWANTTOSTART@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_DOYOUWANTTOSTART
-ref	steam:99e460:?g_txt_GEN_DOYOUWANTTOSTART@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_DOYOUWANTTOSTART
-ref	gog:99e44c:?g_txt_GEN_GAMEOVERWRITING@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_GAMEOVERWRITING
-ref	steam:99e44c:?g_txt_GEN_GAMEOVERWRITING@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_GAMEOVERWRITING
-ref	gog:99e43c:?g_txt_GEN_GAMEOVERWRITTEN@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_GAMEOVERWRITTEN
-ref	steam:99e43c:?g_txt_GEN_GAMEOVERWRITTEN@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_GAMEOVERWRITTEN
-ref	gog:99e490:?g_txt_GEN_PROGRESS@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_PROGRESS
-ref	steam:99e490:?g_txt_GEN_PROGRESS@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_PROGRESS
-ref	gog:99e494:?g_txt_GEN_TIMEPLAYED@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_TIMEPLAYED
-ref	steam:99e494:?g_txt_GEN_TIMEPLAYED@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_TIMEPLAYED
-ref	gog:99e488:?g_txt_GEN_VIBRATION@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_VIBRATION
-ref	steam:99e488:?g_txt_GEN_VIBRATION@@3PAGA	src/gameapi/menu_unk.cpp	unsigned short *g_txt_GEN_VIBRATION
 ref	gog:6becf0:?NuPrim2DAddCLR@@YAXI@Z	src/gameapi/menu_unk.cpp	void __cdecl NuPrim2DAddCLR(unsigned int)
 ref	steam:6becf0:?NuPrim2DAddCLR@@YAXI@Z	src/gameapi/menu_unk.cpp	void __cdecl NuPrim2DAddCLR(unsigned int)
 ref	gog:557d40:?NuFdiv@@YAMMM@Z	src/gameapi/parts_unk.cpp	float __cdecl NuFdiv(float, float)
@@ -4626,8 +4606,6 @@ ref	gog:9a6dd8:?script_mask@@3GA	src/nu2api/nu3d/nutexanm_gen.cpp	unsigned short
 ref	steam:9a6dd8:?script_mask@@3GA	src/nu2api/nu3d/nutexanm_gen.cpp	unsigned short script_mask
 ref	gog:29f4624:?PCShadowPacketSequence@@3HA	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	int PCShadowPacketSequence
 ref	steam:29f4624:?PCShadowPacketSequence@@3HA	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	int PCShadowPacketSequence
-ref	gog:b10448:?PCRndrSpecular@@3USpecState@@A	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	struct SpecState PCRndrSpecular
-ref	steam:b10448:?PCRndrSpecular@@3USpecState@@A	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	struct SpecState PCRndrSpecular
 ref	gog:743ebe:__flushall	src/nu2api/nu3d/pc/nutex_pc.cpp	__flushall
 ref	steam:743ebe:__flushall	src/nu2api/nu3d/pc/nutex_pc.cpp	__flushall
 ref	gog:29d1070:?NuQFntScanX@@3HA	src/nu2api/nu3d/pc/nutex_pc.cpp	int NuQFntScanX
@@ -4878,8 +4856,6 @@ ref	gog:8979bc:??_7NuSSAOFilter@@6B@	src/nu2api/nu3d/unk_006f3b70.cpp	const NuSS
 ref	steam:8979bc:??_7NuSSAOFilter@@6B@	src/nu2api/nu3d/unk_006f3b70.cpp	const NuSSAOFilter::`vftable'
 ref	gog:89766c:??_7Unk006f3b60Base@@6B@	src/nu2api/nu3d/unk_006f3b70.cpp	const Unk006f3b60Base::`vftable'
 ref	steam:89766c:??_7Unk006f3b60Base@@6B@	src/nu2api/nu3d/unk_006f3b70.cpp	const Unk006f3b60Base::`vftable'
-ref	gog:b10444:?g_rndr_global_specular@@3MA	src/nu2api/nu3d/unk_006f3b70.cpp	float g_rndr_global_specular
-ref	steam:b10444:?g_rndr_global_specular@@3MA	src/nu2api/nu3d/unk_006f3b70.cpp	float g_rndr_global_specular
 ref	gog:6fa8b0:??_GNuMainFilter@@UAEPAXI@Z	src/nu2api/nu3d/unk_006f3b70.cpp	public: virtual void * __thiscall NuMainFilter::`scalar deleting dtor'(unsigned int)
 ref	steam:6fa8b0:??_GNuMainFilter@@UAEPAXI@Z	src/nu2api/nu3d/unk_006f3b70.cpp	public: virtual void * __thiscall NuMainFilter::`scalar deleting dtor'(unsigned int)
 ref	gog:6e8cd0:?destroyTextureResources@NuProcessColourFilter@@UAEXXZ	src/nu2api/nu3d/unk_006f3b70.cpp	public: virtual void __thiscall NuProcessColourFilter::destroyTextureResources(void)
@@ -5128,8 +5104,6 @@ ref	gog:94ebb8:?track_jmp_tab@@3PAEA	src/nu2api/numusic/numusic_unk.cpp	unsigned
 ref	steam:94ebb8:?track_jmp_tab@@3PAEA	src/nu2api/numusic/numusic_unk.cpp	unsigned char *track_jmp_tab
 ref	gog:557db0:_NuASin	src/nu2api/numusic/sfx_unk.cpp	_NuASin
 ref	steam:557db0:_NuASin	src/nu2api/numusic/sfx_unk.cpp	_NuASin
-ref	gog:95da30:?g_audioCom2@@3PADA	src/nu2api/numusic/sfx_unk.cpp	char *g_audioCom2
-ref	steam:95da30:?g_audioCom2@@3PADA	src/nu2api/numusic/sfx_unk.cpp	char *g_audioCom2
 ref	gog:9f6800:?g_reverbBase@@3PADA	src/nu2api/numusic/sfx_unk.cpp	char *g_reverbBase
 ref	steam:9f6800:?g_reverbBase@@3PADA	src/nu2api/numusic/sfx_unk.cpp	char *g_reverbBase
 ref	gog:a28cd8:?debris_sort_this_stack@@3HA	src/nu2api/numusic/sfx_unk.cpp	int debris_sort_this_stack

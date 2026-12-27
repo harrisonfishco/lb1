@@ -43,8 +43,7 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00600860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// GLOBAL: LEGOBATMAN 0x00969650
-f32 g_unk00969650[8] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+extern "C" struct numtx_s vumtx_identity;
 
 // FUNCTION: LEGOBATMAN 0x00600880
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
@@ -58,14 +57,16 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   m[5] = cosz;
   m[6] = 0.0f;
   m[7] = 0.0f;
-  m[8] = g_unk00969650[0];
-  m[9] = g_unk00969650[1];
-  m[10] = g_unk00969650[2];
-  m[11] = g_unk00969650[3];
-  m[12] = g_unk00969650[4];
-  m[13] = g_unk00969650[5];
-  m[14] = g_unk00969650[6];
-  m[15] = g_unk00969650[7];
+  // the lower rows of the second identity
+  extern struct numtx_s vumtx_identity;
+  m[8] = vumtx_identity.m20;
+  m[9] = vumtx_identity.m21;
+  m[10] = vumtx_identity.m22;
+  m[11] = vumtx_identity.m23;
+  m[12] = vumtx_identity.m30;
+  m[13] = vumtx_identity.m31;
+  m[14] = vumtx_identity.m32;
+  m[15] = vumtx_identity.m33;
 }
 
 // FUNCTION: LEGOBATMAN 0x00600910
