@@ -373,7 +373,8 @@ i8 g_unk009ce592;
 // GLOBAL: LEGOBATMAN 0x009ce593
 i8 g_unk009ce593;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern Unk004fcca0Obj *Player[8];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 
 struct TorpObj {
   char pad0[0x50];
@@ -603,7 +604,8 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
           continue;
         }
       } else {
-        if (p == Player[0] || p == Player[1] ||
+        if (p == (Unk004fcca0Obj *)Player[0] ||
+            p == (Unk004fcca0Obj *)Player[1] ||
             (((CInfoEntry *)CInfo)[p->f9db].f8 & 0x8000) != 0 ||
             !(p->f54->f24[0x144] & 0x20) ||
             (p->f15b0 == g_unk009364c4 && !(p->f1310 & 0x20000000))) {

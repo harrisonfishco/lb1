@@ -126,13 +126,18 @@ void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3efc
-void *JointProcAnimFn;
+struct Unk0072e970Buf;
+struct Unk0072e970Obj;
+extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *,
+                               void *);
 
 // FUNCTION: LEGOBATMAN 0x0070b400
 i32 Unk_0070b400(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x0070b410
-void SetProceduralAnimationFn(void *function) { JointProcAnimFn = function; }
+void SetProceduralAnimationFn(void *function) {
+  (*(void **)&JointProcAnimFn) = function;
+}
 
 typedef struct nuanimbuff_s {
   int joint_count;  // 0x00
@@ -3209,7 +3214,7 @@ struct nunativetex_s;
 i32 NuTexCreateNative(nunativetex_s *tex);
 QFntLoadResult *NuQFntReadPS(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
-extern Mtl727b60 *g_unk029ee864;
+extern u8 *g_unk029ee864;
 extern i32 g_unk029f189c;
 extern i32 g_unk029f45f4;
 extern i32 g_unk029f44ac;
@@ -3906,7 +3911,7 @@ NUMTX *NuCameraGetMtx(void);
 void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 #include "nucamera.h"
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 // GLOBAL: LEGOBATMAN 0x029f3f94
 static Mtl727b60 *g_unk029f3f94 = 0;
@@ -4659,7 +4664,7 @@ void NuMtxCalcCheapFaceOn(NUMTX *m, NUVEC *position) {
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00730660
 extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
-  NUMTX *view = &g_unk009a6ed0;
+  NUMTX *view = &vmtx;
   NUVEC right;
   NUVEC forward;
 
@@ -4711,7 +4716,7 @@ void FUN_00730730(f32 *m, NUVEC *dir) {
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00730790
 void NuMtxCalcDebrisFaceOn(NUMTX *m) {
-  NUMTX *view = &g_unk009a6ed0;
+  NUMTX *view = &vmtx;
 
   m->m00 = -view->m00;
   m->m10 = view->m01;

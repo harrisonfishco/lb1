@@ -20,6 +20,12 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern HWND g_hwnd;
+// Declared here so the extern "C" functions below name the C++ objects.
+extern u8 PCDeviceStateCacheEnabled;
+extern i32 PCDeviceSamplerInvalidation[][2];
+extern i32 PCDeviceLastResult;
+extern i32 g_unk009d697c;
+extern i32 g_unk009d6b64;
 // GLOBAL: LEGOBATMAN 0x009d5970
 static char g_error_msg[0x800];
 // GLOBAL: LEGOBATMAN 0x009d6170
@@ -630,12 +636,12 @@ extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(
     i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count,
     const void *indices, i32 index_format, const void *vertices, u32 stride) {
   extern i32 g_unk009d1088;
-  extern void *g_unk009d697c;
+  extern i32 g_unk009d697c;
   extern void *g_unk009d6980;
   extern i32 PCDeviceLastResult;
   ++g_unk009d1088;
   g_unk009d6980 = NULL;
-  g_unk009d697c = NULL;
+  g_unk009d697c = 0;
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult = device->DrawIndexedPrimitiveUP(
       (D3DPRIMITIVETYPE)type, minimum_vertex, vertex_count, primitive_count,
@@ -646,12 +652,12 @@ extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
                                           const void *vertices, u32 stride) {
   extern i32 g_unk009d1084;
-  extern void *g_unk009d697c;
+  extern i32 g_unk009d697c;
   extern void *g_unk009d6980;
   extern i32 PCDeviceLastResult;
   ++g_unk009d1084;
   g_unk009d6980 = NULL;
-  g_unk009d697c = NULL;
+  g_unk009d697c = 0;
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult =
       device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);

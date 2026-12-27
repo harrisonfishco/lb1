@@ -127,7 +127,7 @@ typedef struct ZIPUPPROGRESS_s {
   u32 visible[1]; // 0x04
 } ZIPUPPROGRESS;
 
-typedef struct ZIPUPSTATE_s {
+typedef struct ZIPUPSTATE {
   u16 hook;            // 0x00
   u16 swirl_a;         // 0x02
   u16 swirl_b;         // 0x04

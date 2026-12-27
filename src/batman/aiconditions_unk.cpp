@@ -1901,7 +1901,7 @@ extern "C++" i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32,
 u32 Techno_GetFlag25(struct TechnoFlagView *t);
 void ResetPlayerMoves(GameObject_s *object_);
 // GLOBAL: LEGOBATMAN 0x00851120
-static const f32 g_851120 = 2.0f;
+extern const f32 g_unk00851120 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 extern u32 g_ab0570;
@@ -1915,7 +1915,8 @@ i32 FUN_00447990(char *ai) {
       !Techno_GetFlag25((struct TechnoFlagView *)(*(void **)ai))) {
     if (*(u8 *)(*(char **)ai + 0x9db) != 0x2b &&
         *(u32 *)(*(char **)ai + 0x1158) == 0 &&
-        *(f32 *)(ai + 0x1d8) > g_851120 && (*(u32 *)(ai + 0x1fc) & 0x2000)) {
+        *(f32 *)(ai + 0x1d8) > g_unk00851120 &&
+        (*(u32 *)(ai + 0x1fc) & 0x2000)) {
       if (!(*(u32 *)(*(char **)(ai + 0x54) + 4) & 0x200000)) {
         StartBigJump(*(GameObject_s **)ai, (nuvec_s *)(ai + 0x1cc), 0, 0.5f,
                      1.0f, 0, 0);
@@ -8072,7 +8073,7 @@ f32 Condition_PlayerOnElephantInWater(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" struct TERRAIN_SET *CurrentTerrain;
+extern "C" struct TERRAIN_SET *CurTerr;
 
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
@@ -8080,8 +8081,7 @@ extern "C" i32 FindPlatInst(i32 instance);
 // FUNCTION: LEGOBATMAN 0x0044eaa0
 void *Condition_OnObjectInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
   nuhspecial_s special;
-  if (CurrentTerrain != NULL &&
-      NuSpecialFind(WORLD->scn140, &special, name, 1) != 0)
+  if (CurTerr != NULL && NuSpecialFind(WORLD->scn140, &special, name, 1) != 0)
     return (void *)FindPlatInst(NuSpecialGetInstanceix(&special));
   return (void *)-1;
 }
@@ -8330,8 +8330,7 @@ f32 Condition_OnForcePlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       i16 platform = *(i16 *)((u8 *)object + 0x24a);
       if (platform == -1)
         return 0.0f;
-      numtx_s *mtx =
-          ((TerrPlatforms_s *)CurrentTerrain)->platforms[platform].mtx;
+      numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)->platforms[platform].mtx;
       if (object->position.y >= mtx->m31) {
         for (ForcePlatAnimObj_s *anim = force->anim_set->objects; anim != NULL;
              anim = anim->next) {
@@ -8355,8 +8354,7 @@ f32 Condition_PlayerOnForcePlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       i16 platform = *(i16 *)((u8 *)object + 0x24a);
       if (platform == -1)
         return 0.0f;
-      numtx_s *mtx =
-          ((TerrPlatforms_s *)CurrentTerrain)->platforms[platform].mtx;
+      numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)->platforms[platform].mtx;
       if (object->position.y >= mtx->m31) {
         for (ForcePlatAnimObj_s *anim = force->anim_set->objects; anim != NULL;
              anim = anim->next) {
@@ -8379,7 +8377,7 @@ f32 Condition_EitherPlayerOnForcePlatform(AISYS_s *sys,
     i32 players = 0;
     if ((((u8 *)player)[0x24d] != 0 || ((u8 *)player)[0x24e] != 0) &&
         *(i16 *)((u8 *)player + 0x24a) != -1) {
-      numtx_s *mtx = ((TerrPlatforms_s *)CurrentTerrain)
+      numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)
                          ->platforms[*(i16 *)((u8 *)player + 0x24a)]
                          .mtx;
       if (player->position.y >= mtx->m31)
@@ -8388,7 +8386,7 @@ f32 Condition_EitherPlayerOnForcePlatform(AISYS_s *sys,
     if (player2 != NULL &&
         (((u8 *)player2)[0x24d] != 0 || ((u8 *)player2)[0x24e] != 0) &&
         *(i16 *)((u8 *)player2 + 0x24a) != -1) {
-      numtx_s *mtx = ((TerrPlatforms_s *)CurrentTerrain)
+      numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)
                          ->platforms[*(i16 *)((u8 *)player2 + 0x24a)]
                          .mtx;
       if (player2->position.y >= mtx->m31)

@@ -888,7 +888,8 @@ struct NuFileUnk0b00878 {
 // GLOBAL: LEGOBATMAN 0x00ae3740
 FILEINFO file_info[0x21];
 // GLOBAL: LEGOBATMAN 0x00afa0a8
-NuFileUnk0afa0a8 g_nuFileUnk0afa0a8[20];
+struct numemfile_s;
+extern numemfile_s memfiles[20];
 // GLOBAL: LEGOBATMAN 0x00ae3f80
 NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20];
 // GLOBAL: LEGOBATMAN 0x00b00878
@@ -912,8 +913,8 @@ __int64 NuFileOpenSize(int id) {
     return e->i18;
   }
   if (id >= 0x400)
-    return g_nuFileUnk0afa0a8[id - 0x400].end -
-           g_nuFileUnk0afa0a8[id - 0x400].start;
+    return ((NuFileUnk0afa0a8 *)memfiles)[id - 0x400].end -
+           ((NuFileUnk0afa0a8 *)memfiles)[id - 0x400].start;
   return file_info[id - 1].file_len;
 }
 
@@ -924,7 +925,8 @@ __int64 NuMemFilePos(int id) {
     return e->i10 - e->i8;
   }
   id -= 0x400;
-  return g_nuFileUnk0afa0a8[id].i8 - g_nuFileUnk0afa0a8[id].start;
+  return ((NuFileUnk0afa0a8 *)memfiles)[id].i8 -
+         ((NuFileUnk0afa0a8 *)memfiles)[id].start;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d9400
@@ -937,7 +939,7 @@ void NuFileUnk006d9400(int id) {
     e->i24 = 0;
     return;
   }
-  g_nuFileUnk0afa0a8[id - 0x400].i10 = 0;
+  ((NuFileUnk0afa0a8 *)memfiles)[id - 0x400].i10 = 0;
 }
 
 struct NUFILEDEVICE {
@@ -1089,7 +1091,8 @@ int NuFileFormatName(char *dest, char *name, int capacity) {
 // FUNCTION: LEGOBATMAN 0x006d2ef0
 int NuMemFileOpenSize(int file) {
   file -= 0x400;
-  return g_nuFileUnk0afa0a8[file].end - g_nuFileUnk0afa0a8[file].start;
+  return ((NuFileUnk0afa0a8 *)memfiles)[file].end -
+         ((NuFileUnk0afa0a8 *)memfiles)[file].start;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d2f10
@@ -2130,16 +2133,20 @@ __int64 NuMemFileSeek(int file, __int64 offset, int whence) {
   file -= 0x400;
   switch (whence) {
   default:
-    g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].start + (int)offset;
+    ((NuFileUnk0afa0a8 *)memfiles)[file].i8 =
+        ((NuFileUnk0afa0a8 *)memfiles)[file].start + (int)offset;
     break;
   case 1:
-    g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].i8 + (int)offset;
+    ((NuFileUnk0afa0a8 *)memfiles)[file].i8 =
+        ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + (int)offset;
     break;
   case 2:
-    g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].end - (int)offset;
+    ((NuFileUnk0afa0a8 *)memfiles)[file].i8 =
+        ((NuFileUnk0afa0a8 *)memfiles)[file].end - (int)offset;
     break;
   }
-  return g_nuFileUnk0afa0a8[file].i8 - g_nuFileUnk0afa0a8[file].start;
+  return ((NuFileUnk0afa0a8 *)memfiles)[file].i8 -
+         ((NuFileUnk0afa0a8 *)memfiles)[file].start;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d9620
@@ -2321,7 +2328,7 @@ int NuDatFileRead(int file, void *buf, int size) {
 // FUNCTION: LEGOBATMAN 0x006dca60
 int NuFileInitEx(int device_id, int reboot_iop, int eject) {
   NuPSFileInitDevices(device_id, reboot_iop, eject);
-  memset(g_nuFileUnk0afa0a8, 0, 0x190);
+  memset(((NuFileUnk0afa0a8 *)memfiles), 0, 0x190);
   memset(g_nuFileUnk0ae3f80, 0, 0x3c0);
   file_criticalsection = NuThreadCreateCriticalSection();
   NuFileExtInit();
@@ -2398,12 +2405,13 @@ int NuMemFileOpen(void *buf, int buf_size, int mode) {
 
   if (buf_size > 0 && (mode == 0 || mode == 1)) {
     for (i = 0; i < 20; i++) {
-      if (!g_nuFileUnk0afa0a8[i].i10) {
-        g_nuFileUnk0afa0a8[i].start = (int)buf;
-        g_nuFileUnk0afa0a8[i].end = (int)buf + buf_size - 1;
-        g_nuFileUnk0afa0a8[i].i8 = g_nuFileUnk0afa0a8[i].start;
-        g_nuFileUnk0afa0a8[i].ic = mode;
-        g_nuFileUnk0afa0a8[i].i10 = 1;
+      if (!((NuFileUnk0afa0a8 *)memfiles)[i].i10) {
+        ((NuFileUnk0afa0a8 *)memfiles)[i].start = (int)buf;
+        ((NuFileUnk0afa0a8 *)memfiles)[i].end = (int)buf + buf_size - 1;
+        ((NuFileUnk0afa0a8 *)memfiles)[i].i8 =
+            ((NuFileUnk0afa0a8 *)memfiles)[i].start;
+        ((NuFileUnk0afa0a8 *)memfiles)[i].ic = mode;
+        ((NuFileUnk0afa0a8 *)memfiles)[i].i10 = 1;
         return i + 0x400;
       }
     }
@@ -2413,18 +2421,21 @@ int NuMemFileOpen(void *buf, int buf_size, int mode) {
 
 // FUNCTION: LEGOBATMAN 0x006d31f0
 void *NuMemFileAddr(int file) {
-  return (void *)g_nuFileUnk0afa0a8[file - 0x400].i8;
+  return (void *)((NuFileUnk0afa0a8 *)memfiles)[file - 0x400].i8;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d3210
 int NuMemFileWrite(int file, void *data, int size) {
   file -= 0x400;
-  size = g_nuFileUnk0afa0a8[file].end - g_nuFileUnk0afa0a8[file].i8 + 1 < size
-             ? g_nuFileUnk0afa0a8[file].end - g_nuFileUnk0afa0a8[file].i8 + 1
+  size = ((NuFileUnk0afa0a8 *)memfiles)[file].end -
+                     ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1 <
+                 size
+             ? ((NuFileUnk0afa0a8 *)memfiles)[file].end -
+                   ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1
              : size;
   if (size != 0) {
-    memcpy((void *)g_nuFileUnk0afa0a8[file].i8, data, size);
-    g_nuFileUnk0afa0a8[file].i8 += size;
+    memcpy((void *)((NuFileUnk0afa0a8 *)memfiles)[file].i8, data, size);
+    ((NuFileUnk0afa0a8 *)memfiles)[file].i8 += size;
   }
   return size;
 }
@@ -2772,12 +2783,16 @@ int NuMemFileRead(int file, void *buf, int size) {
   if (file >= 0x800)
     return NuDatFileRead(file, buf, size);
   file -= 0x400;
-  size = g_nuFileUnk0afa0a8[file].end - g_nuFileUnk0afa0a8[file].i8 + 1 < size
-             ? g_nuFileUnk0afa0a8[file].end - g_nuFileUnk0afa0a8[file].i8 + 1
+  size = ((NuFileUnk0afa0a8 *)memfiles)[file].end -
+                     ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1 <
+                 size
+             ? ((NuFileUnk0afa0a8 *)memfiles)[file].end -
+                   ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + 1
              : size;
   if (size != 0) {
-    memcpy(buf, (void *)g_nuFileUnk0afa0a8[file].i8, size);
-    g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].i8 + size;
+    memcpy(buf, (void *)((NuFileUnk0afa0a8 *)memfiles)[file].i8, size);
+    ((NuFileUnk0afa0a8 *)memfiles)[file].i8 =
+        ((NuFileUnk0afa0a8 *)memfiles)[file].i8 + size;
   }
   return size;
 }
@@ -3641,8 +3656,10 @@ static __forceinline __int64 NuMemFileSeekFromDat(int file, __int64 offset) {
     return seek(file, offset, 0);
   }
   file -= 0x400;
-  g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].start + (int)offset;
-  return g_nuFileUnk0afa0a8[file].i8 - g_nuFileUnk0afa0a8[file].start;
+  ((NuFileUnk0afa0a8 *)memfiles)[file].i8 =
+      ((NuFileUnk0afa0a8 *)memfiles)[file].start + (int)offset;
+  return ((NuFileUnk0afa0a8 *)memfiles)[file].i8 -
+         ((NuFileUnk0afa0a8 *)memfiles)[file].start;
 }
 
 static __forceinline __int64 NuFileSeekFromDat(int file, __int64 offset) {
@@ -3855,7 +3872,7 @@ class NuRndrFrameLightsUnk {
 public:
   void ResetUnk0070a470();
 };
-struct NuShadowLightManagerUnk;
+class NuShadowLightManagerUnk;
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 
@@ -6265,7 +6282,7 @@ void *NuMemFileUnk006db2d0(int file) {
   int *slot;
   int i;
 
-  p = (char *)g_nuFileUnk0afa0a8[file - 0x400].i8;
+  p = (char *)((NuFileUnk0afa0a8 *)memfiles)[file - 0x400].i8;
   data = p + 4;
   p += *(int *)p;
   n = *(int *)p;
@@ -7589,8 +7606,10 @@ static __forceinline __int64 NuMemFileSeekLoad(int file, __int64 offset) {
   if (file >= 0x800)
     return NuDatFileSeekLoad(file, offset);
   file -= 0x400;
-  g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].start + (int)offset;
-  return g_nuFileUnk0afa0a8[file].i8 - g_nuFileUnk0afa0a8[file].start;
+  ((NuFileUnk0afa0a8 *)memfiles)[file].i8 =
+      ((NuFileUnk0afa0a8 *)memfiles)[file].start + (int)offset;
+  return ((NuFileUnk0afa0a8 *)memfiles)[file].i8 -
+         ((NuFileUnk0afa0a8 *)memfiles)[file].start;
 }
 
 static __forceinline __int64 NuFileSeekLoad(int file, __int64 offset) {

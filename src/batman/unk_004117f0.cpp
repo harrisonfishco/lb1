@@ -147,7 +147,7 @@ struct AIPATHNODE_s;
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 void AIPathNodeUpdatePos(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node);
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" struct TERRAIN_SET *CurrentTerrain;
+extern "C" struct TERRAIN_SET *CurTerr;
 
 struct PathNode00411d90 { // 0x5c
   char pad0[4];
@@ -256,11 +256,10 @@ i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
         AIPathNodeUpdatePos((AISYS_s *)system, (AIPATH_s *)path,
                             (AIPATHNODE_s *)node);
     }
-    if (UAT(go, 0x24d, u8) != 0 && UAT(go, 0x24a, i16) != -1 &&
-        CurrentTerrain != 0 &&
+    if (UAT(go, 0x24d, u8) != 0 && UAT(go, 0x24a, i16) != -1 && CurTerr != 0 &&
         NuSpecialGetInstanceix(
             (nuhspecial_s *)UAT(go, 0x418, PathNode00411d90 *)
-                ->special_handle) == UAT(UAT(CurrentTerrain, 0x68, char *),
+                ->special_handle) == UAT(UAT(CurTerr, 0x68, char *),
                                          UAT(go, 0x24a, i16) * 0x6c + 0x4a,
                                          i16))
       skip_inside = 0;

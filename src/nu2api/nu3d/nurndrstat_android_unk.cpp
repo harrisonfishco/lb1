@@ -171,7 +171,8 @@ skip:
 struct RndrQ4 {
   u32 a, b, c, d;
 };
-extern u32 g_rndr_b109c0;
+struct nuvec4_s;
+extern nuvec4_s g_rndr_b109c0;
 u32 g_rndr_b109c4;
 u32 g_rndr_b109c8;
 u32 g_rndr_b109cc;
@@ -405,7 +406,7 @@ void Unk_006ec180(f32 *p) {
   f32 a = p[0x3c / 4];
   f32 b = p[0x2c / 4];
   RndrQ4 q;
-  q.a = g_rndr_b109c0;
+  q.a = *(u32 *)&g_rndr_b109c0;
   q.b = g_rndr_b109c4;
   q.c = g_rndr_b109c8;
   q.d = g_rndr_b109cc;
@@ -431,7 +432,7 @@ void NuRndrSetFaceOnState(f32 *p) {
   f32 a = p[0x3c / 4];
   f32 b = p[0x38 / 4];
   RndrQ4 q;
-  q.a = g_rndr_b109c0;
+  q.a = *(u32 *)&g_rndr_b109c0;
   q.b = g_rndr_b109c4;
   q.c = g_rndr_b109c8;
   q.d = g_rndr_b109cc;
@@ -516,7 +517,8 @@ struct RndrVec5View {
   f32 w10;
 };
 extern i32 g_rndr_29dcc5c;
-extern u32 g_rndr_b109c0;
+struct nuvec4_s;
+extern nuvec4_s g_rndr_b109c0;
 extern u32 g_rndr_b109c4;
 extern u32 g_rndr_b109c8;
 extern u32 g_rndr_b109cc;
@@ -564,7 +566,7 @@ void NuDisplayListFaceOnTransform(void *arg) {
   mtx = *(RndrFaceMtx *)cursor;
   NuMtxTranspose((numtx_s *)&mtx, (numtx_s *)&mtx);
   PCDeviceSetVertexShaderConstantsF(0x55, mtx.m, 4);
-  *(u32 *)&tint.x = g_rndr_b109c0;
+  *(u32 *)&tint.x = *(u32 *)&g_rndr_b109c0;
   *(u32 *)&tint.y = g_rndr_b109c4;
   *(u32 *)&tint.z = g_rndr_b109c8;
   *(u32 *)&tint.w = g_rndr_b109cc;
@@ -737,7 +739,7 @@ void NuRndrSetVec006ec7f0(RndrVec5View *p) {
   g_rndr_29dcc5c = p->w0;
   v[2] = p->w10;
   v[3] = p->w4;
-  g_rndr_b109c0 = *(u32 *)&v[0];
+  *(u32 *)&g_rndr_b109c0 = *(u32 *)&v[0];
   g_rndr_b109c4 = *(u32 *)&v[1];
   g_rndr_b109c8 = *(u32 *)&v[2];
   g_rndr_b109cc = *(u32 *)&v[3];
@@ -1432,11 +1434,7 @@ void NuRndrRect2dUV(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0,
 i32 PS2_REZ_W;
 i32 PS2_REZ_H;
 extern f32 g_vpCurrentMinZ;
-struct VPST_MAT {
-  f32 m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32,
-      m33;
-};
-extern VPST_MAT NuCameraScalingTemplate;
+extern numtx_s NuCameraScalingTemplate;
 
 // FUNCTION: LEGOBATMAN 0x006ed460
 i32 Unk_006ed460(void) {
@@ -1908,7 +1906,7 @@ extern i32 g_unk0094c0a8;
 extern u8 g_shadowsEnabled;
 // GLOBAL: LEGOBATMAN 0x0094c09c
 extern i32 g_shadowMethod;
-struct NuShadowLightManagerUnk;
+class NuShadowLightManagerUnk;
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 struct DynList738df0;
@@ -2009,7 +2007,7 @@ numtx_s g_rndr_mtx_29dcac8;
 typedef nuvec4_s NUVEC4;
 typedef numtx_s NUMTX;
 struct nucamera_s;
-extern nucamera_s global_camera;
+extern "C" nucamera_s global_camera;
 extern NUMTX numtx_identity;
 void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);

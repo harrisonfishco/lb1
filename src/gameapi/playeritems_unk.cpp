@@ -207,7 +207,8 @@ struct UnkDstView {
   u16 f14;
 };
 
-extern i32 g_unk00aca89c;
+struct LEVELDATA_s;
+extern LEVELDATA_s *NewLData;
 extern i32 HIGHGAMEOBJECT;
 struct Unk639100Obj;
 struct GameObject_s;
@@ -229,7 +230,7 @@ struct Unk005edce0Ent {
 // FUNCTION: LEGOBATMAN 0x005edce0
 void FUN_005edce0(struct CreditsObj_s *obj) {
   i32 i;
-  if (g_unk00aca89c != 0) {
+  if (NewLData != 0) {
     g_unk00aca008 = 1;
     char *o = (char *)Obj;
     for (i = 0; i < HIGHGAMEOBJECT; i++) {
@@ -2929,7 +2930,7 @@ struct Unk5f2ad0Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" struct TERRAIN_SET *CurrentTerrain;
+extern "C" struct TERRAIN_SET *CurTerr;
 // GLOBAL: LEGOBATMAN 0x00aca004
 void *g_unk00aca004;
 extern i32 g_unk00960550;
@@ -2947,7 +2948,7 @@ void FUN_005f2ad0(Unk5f2ad0Obj *p) {
   Unk5f2ad0Type *type = p->type;
   if (type == 0)
     return;
-  if (p->f30.y < (f32)((Unk5f2ad0Terr *)CurrentTerrain)->f1bac - 5.0) {
+  if (p->f30.y < (f32)((Unk5f2ad0Terr *)CurTerr)->f1bac - 5.0) {
   clear:
     p->f148 &= ~1;
     PlayerItem_ReleaseBlowup((nuvec_s *)p->f230, 1);

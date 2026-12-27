@@ -235,9 +235,11 @@ struct NuInstSurfGeom {
   static i32 DestroyPS();
 };
 
+struct DynLight738df0;
+
 class NuShadowLightManagerUnk {
 public:
-  u8 pad_0x0[0x1];
+  DynLight738df0 *first;
   void AddUnk0070a420(void *light);
   void AddUnk0070a420(nulight_s *light);
   void ResetUnk0070a470();
@@ -298,7 +300,7 @@ typedef struct numtx_s NUMTX;
 typedef unsigned int u32;
 typedef unsigned short u16;
 
-extern NUMTX g_unk009a6ed0;
+extern NUMTX vmtx;
 extern NUMTX g_unk009a6fd0;
 extern OcclusionManager g_OcclusionManager;
 extern PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
@@ -314,7 +316,7 @@ extern i32 g_unk009a7214;
 extern i32 g_unk009d1014;
 extern i32 g_unk009d101c;
 extern i32 g_unk029edb20[16];
-extern i32 g_unk029f1ab0;
+
 extern i32 g_unk029f2b34;
 extern i32 g_unk029f2b68;
 extern i32 g_unk029f3f40;

@@ -459,9 +459,9 @@ struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-struct LEVELDATA;
+struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA *NewLData; // NewLData
+extern LEVELDATA_s *NewLData; // NewLData
 // GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
 // GLOBAL: LEGOBATMAN 0x00acb6e0

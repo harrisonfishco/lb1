@@ -1549,17 +1549,17 @@ static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
   }
 }
 
-struct Unk006e5de0State {
+struct Unk006ec850State {
   Unk6e5cf0 tex;
   i32 f18;
 };
 // GLOBAL: LEGOBATMAN 0x009a18c8
 i32 g_unk009a18c8 = 1;
 // GLOBAL: LEGOBATMAN 0x009a18cc
-extern Unk006e5de0State g_unk009a18cc;
+extern Unk006ec850State g_unk009a18cc;
 
 // FUNCTION: LEGOBATMAN 0x006e5de0
-static __declspec(noinline) void Unk_006e5de0(const Unk006e5de0State *src) {
+static __declspec(noinline) void Unk_006e5de0(const Unk006ec850State *src) {
   g_unk009a18cc = *src;
   if (g_unk009a18c8 == 0) {
     FUN_006e5cf0(&g_unk009a18cc.tex, 0);
@@ -1567,7 +1567,7 @@ static __declspec(noinline) void Unk_006e5de0(const Unk006e5de0State *src) {
 }
 
 // Keeps Unk_006e5de0 alive and static: its callers are not known.
-void Unk_InlineUser_006e5de0(const Unk006e5de0State *src) { Unk_006e5de0(src); }
+void Unk_InlineUser_006e5de0(const Unk006ec850State *src) { Unk_006e5de0(src); }
 
 // FUNCTION: LEGOBATMAN 0x006e5e10
 static __declspec(noinline) void Unk_006e5e10(i32 value) {
@@ -2261,7 +2261,7 @@ f32 g_unk009a18c0 = 0.7f;
 NUVEC4 g_unk029be638[32];
 #include "../nucamera.h"
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 // FUNCTION: LEGOBATMAN 0x006e6bc0
 void FUN_006e6bc0(f32 time, i32 unused, WaterMaterial *material) {

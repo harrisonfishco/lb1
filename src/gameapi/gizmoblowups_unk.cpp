@@ -1817,7 +1817,7 @@ typedef struct BlowupBolt_s {
   u64 flags; // 0xf0
 } BlowupBolt;
 
-typedef struct GizForceBoltSys_s {
+typedef struct GizForceBoltSys {
   u8 pad0[0xc];
   void (*stop_targeting)(void *owner, nuvec_s *points, i32 flag); // 0x0c
 } GizForceBoltSys;

@@ -29,9 +29,9 @@ int g_unk0094eabc = 2;
 int g_nuSoundUnk009e7b48;
 
 void *g_unk009e6e20;
-struct NUCAMERA;
+typedef struct nucamera_s NUCAMERA;
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 struct UnkNuSoundObjResume {
   void FUN_00539a60();

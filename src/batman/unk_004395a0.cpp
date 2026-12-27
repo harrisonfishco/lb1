@@ -1220,7 +1220,8 @@ extern i32 g_unk009c582c;
 // GLOBAL: LEGOBATMAN 0x009c5a18
 i16 *g_unk009c5a18[1];
 // GLOBAL: LEGOBATMAN 0x009c5ff0
-extern void *g_unk009c5ff0;
+struct AiAlertObj;
+extern i32 (*g_unk009c5ff0)(struct AiAlertObj *);
 // GLOBAL: LEGOBATMAN 0x009cb0ac
 extern i32 g_unk009cb0ac;
 // GLOBAL: LEGOBATMAN 0x009cb0b0
@@ -1362,9 +1363,10 @@ extern i32 (*g_unk00a95da0)(void);
 // GLOBAL: LEGOBATMAN 0x00a95da8
 extern void *g_unk00a95da8;
 // GLOBAL: LEGOBATMAN 0x00a96094
-extern void *g_unk00a96094;
+struct Unk5a1770Pl;
+extern i32 (*g_unk00a96094)(struct Unk5a1770Pl *);
 // GLOBAL: LEGOBATMAN 0x00a97bb4
-extern void *g_unk00a97bb4;
+extern i32 (*g_unk00a97bb4)(void *);
 // GLOBAL: LEGOBATMAN 0x00a97d28
 extern i32 g_unk00a97d28;
 // GLOBAL: LEGOBATMAN 0x00a97d48
@@ -1465,7 +1467,10 @@ extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
 // GLOBAL: LEGOBATMAN 0x00abe20c
 extern void *g_unk00abe20c;
 // GLOBAL: LEGOBATMAN 0x00abe210
-extern void *GizBuildIt_CanStartBuildingFn;
+struct GIZBUILDIT_s;
+struct GameObject_s;
+extern i32 (*GizBuildIt_CanStartBuildingFn)(struct GIZBUILDIT_s *,
+                                            struct GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x00abe214
 extern void *g_unk00abe214;
 // GLOBAL: LEGOBATMAN 0x00abe218
@@ -1481,7 +1486,8 @@ extern void *g_unk00abe2dc;
 // GLOBAL: LEGOBATMAN 0x00abe2e0
 extern void *g_unk00abe2e0;
 // GLOBAL: LEGOBATMAN 0x00abe2e4
-extern void *g_unk00abe2e4;
+struct Unk5cfc30Obj;
+extern i32 (*g_unk00abe2e4)(struct Unk5cfc30Obj *);
 // GLOBAL: LEGOBATMAN 0x00abe2e8
 extern i32 (*g_unk00abe2e8)(GameObject_s *, i32);
 // GLOBAL: LEGOBATMAN 0x00abe2ec
@@ -1499,7 +1505,9 @@ extern i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x00ac73ac
 extern void *g_unk00ac73ac;
 // GLOBAL: LEGOBATMAN 0x00ac73b0
-extern void *g_unk00ac73b0;
+struct WORLDINFO_s;
+struct MoveObj;
+extern i32 (*g_unk00ac73b0)(struct WORLDINFO_s *, struct MoveObj *);
 // GLOBAL: LEGOBATMAN 0x00ac73b4
 extern i32 g_unk00ac73b4;
 // GLOBAL: LEGOBATMAN 0x00ac7444
@@ -1513,7 +1521,8 @@ extern f32 g_unk00ac74f8;
 // GLOBAL: LEGOBATMAN 0x00ac757c
 extern i32 (*g_unk00ac757c)(char *, i32);
 // GLOBAL: LEGOBATMAN 0x00ac9ff4
-extern void *g_unk00ac9ff4;
+struct Unk5f04d0Obj;
+extern i32 (*g_unk00ac9ff4)(struct Unk5f04d0Obj *, i32);
 // GLOBAL: LEGOBATMAN 0x00ac9ff8
 extern void *g_unk00ac9ff8;
 // GLOBAL: LEGOBATMAN 0x00ac9ffc
@@ -1548,7 +1557,9 @@ i32 g_unk00aca908;
 Unk60f560Entry *g_unk00aca90c;
 struct DoorCallback;
 // GLOBAL: LEGOBATMAN 0x00acb084
-extern DoorCallback g_unk00acb084;
+struct WORLDINFO_s;
+struct DOOR_s;
+extern void (*g_unk00acb084)(struct WORLDINFO_s *, struct DOOR_s *);
 // GLOBAL: LEGOBATMAN 0x00acb6c4
 i32 (*g_unk00acb6c4)(void);
 // GLOBAL: LEGOBATMAN 0x00acb6d0
@@ -1560,7 +1571,8 @@ extern i32 g_unk00acb7e0;
 // GLOBAL: LEGOBATMAN 0x00acb7f0
 extern i32 g_unk00acb7f0;
 // GLOBAL: LEGOBATMAN 0x00acb808
-extern void *g_unk00acb808;
+struct CfgClip_unk;
+extern int (*g_cutAccept_acb808)(struct CfgClip_unk *);
 // GLOBAL: LEGOBATMAN 0x00acd770
 extern void *g_unk00acd770;
 // GLOBAL: LEGOBATMAN 0x00acd810
@@ -1574,7 +1586,8 @@ extern void *g_unk00acd9b0;
 // GLOBAL: LEGOBATMAN 0x00acd9b4
 extern void *g_unk00acd9b4;
 // GLOBAL: LEGOBATMAN 0x00acd9c0
-extern void *g_unk00acd9c0;
+struct Pk6352d0Obj;
+extern i32 (*g_unk00acd9c0)(struct Pk6352d0Obj *, f32 *);
 // GLOBAL: LEGOBATMAN 0x00acd9cc
 extern i32 g_unk00acd9cc;
 // GLOBAL: LEGOBATMAN 0x00ace074
@@ -1598,7 +1611,8 @@ extern i32 g_unk00ace0ac;
 // GLOBAL: LEGOBATMAN 0x00ace0b0
 extern i32 g_unk00ace0b0;
 // GLOBAL: LEGOBATMAN 0x00ad0bc0
-extern void *g_unk00ad0bc0;
+struct Unk63e9b0Obj;
+extern i32 (*g_unk00ad0bc0)(struct Unk63e9b0Obj *);
 // GLOBAL: LEGOBATMAN 0x00ad0bf8
 extern i32 g_unk00ad0bf8;
 // GLOBAL: LEGOBATMAN 0x00ad0c00
@@ -1620,7 +1634,7 @@ extern i16 *g_unk00ad117c;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 // GLOBAL: LEGOBATMAN 0x00ad1d58
-extern void *g_unk00ad1d58;
+extern void *(*g_unk00ad1d58)(void *, void *);
 // GLOBAL: LEGOBATMAN 0x00ad1dc0
 extern i32 (*g_unk00ad1dc0)(char *obj);
 // GLOBAL: LEGOBATMAN 0x00ad1dc4
@@ -1775,7 +1789,7 @@ void InitGameAfterConfig(void) {
   g_unk00a97d28 = 1;
   g_unk00965840 = 1;
   g_unk0096583c = 1;
-  g_unk00a96094 = (void *)Unk_00434040;
+  (*(void **)&g_unk00a96094) = (void *)Unk_00434040;
   g_unk00a9475c = 1;
   SurfaceMaskOn(&g_unk009623b4);
   FUN_005f8b20((i32 *)&g_unk00aca1f0);
@@ -1785,13 +1799,13 @@ void InitGameAfterConfig(void) {
   g_unk00ad0c08 = 0.0305f;
   (*(void **)&g_unk00a95d90) = (void *)Unk_00432e50;
   g_unk00ac74f8 = 0.3895f;
-  g_unk009c5ff0 = (void *)Unk_005d7750;
+  (*(void **)&g_unk009c5ff0) = (void *)Unk_005d7750;
   g_unk00961228 = 2;
   PUNCHGAP = 0.3f;
   g_unk00960da4 = 0x1a4;
   g_unk00962178 = 0;
   g_unk00965608 = 0.5f;
-  g_unk00ad0bc0 = (void *)FUN_004b8610;
+  (*(void **)&g_unk00ad0bc0) = (void *)FUN_004b8610;
   g_unk00960cd0 = (void *)FUN_00432860;
   g_unk00abe178 = (void *)CreditsGetUnk004ab9e0;
   g_unk00abe17c = (void *)FUN_004aba20;
@@ -2088,12 +2102,12 @@ void InitGameAfterConfig(void) {
   GizSpinnerGDeb_Fail[0] = 0x33;
   GizSpinnerGDeb_Fail[1] = 0;
   GizSpinnerGDeb_Fail[2] = 0x34;
-  g_unk00a97bb4 = (void *)FUN_00434000;
+  (*(void **)&g_unk00a97bb4) = (void *)FUN_00434000;
   (*(void **)&g_unk00acb084) = (void *)Unk_004321c0;
   g_unk00ac73ac = (void *)GizmoBlowup_TransformDraw_Game;
   g_unk00ac738c = (void *)GameBlowUpBlownUpFn_Batman;
   g_unk009c582c = 1;
-  g_unk00acb808 = (void *)Unk_004332f0;
+  (*(void **)&g_cutAccept_acb808) = (void *)Unk_004332f0;
   if (g_unk00936e34 != 0) {
     g_unk00ab06e8 = (void *)Unk_004321d0;
   }
@@ -2101,7 +2115,7 @@ void InitGameAfterConfig(void) {
   g_unk00acd810 = 1;
   (*(void **)&ClimbCheckFn) = (void *)Unk_00432200;
   g_unk00965964 = -0.45f;
-  g_unk00ad1d58 = (void *)Unk_00432230;
+  (*(void **)&g_unk00ad1d58) = (void *)Unk_00432230;
   g_unk00965968 = -0.45f;
   (*(void **)&CanSuperCarryFn) = (void *)Unk_00432280;
   g_unk00aca78c = (void *)FUN_00432290;
@@ -2113,7 +2127,7 @@ void InitGameAfterConfig(void) {
   g_unk00962ec8 = 0;
   g_unk00962ecc = 1;
   g_unk00aca004 = (void *)FUN_004e2810;
-  g_unk00ac9ff4 = (void *)FUN_004e29d0;
+  (*(void **)&g_unk00ac9ff4) = (void *)FUN_004e29d0;
   g_unk00ac9ff8 = (void *)PartCollide_3D;
   (*(void **)&g_unkac9ffc) = (void *)FUN_004e2b10;
   g_unk00aca000 = (void *)FUN_004e3060;
@@ -2153,7 +2167,7 @@ void InitGameAfterConfig(void) {
   Grass_Available = 1;
   PauseGame_ExtraCodeFn = (void *)FUN_00432ea0;
   (*(void **)&g_unk00acb6c4) = (void *)Hub_PanelBusy;
-  GizBuildIt_CanStartBuildingFn = (void *)FUN_00432f70;
+  (*(void **)&GizBuildIt_CanStartBuildingFn) = (void *)FUN_00432f70;
   GizBuildIt_FinishFn = (void *)FUN_004374e0;
   g_unk00acd770 = (void *)Unk_00433110;
   g_unk00a97d48 = (void *)FUN_00432ff0;
@@ -2162,8 +2176,8 @@ void InitGameAfterConfig(void) {
   (*(void **)&LastSafePosExtraFn) = (void *)Unk_00433130;
   (*(void **)&g_unk00a95da0) = (void *)FUN_00433150;
   (*(void **)&g_unk00a97d68) = (void *)Unk_004332c0;
-  g_unk00abe2e4 = (void *)Unk_004332d0;
-  g_unk00ac73b0 = (void *)Unk_00433570;
+  (*(void **)&g_unk00abe2e4) = (void *)Unk_004332d0;
+  (*(void **)&g_unk00ac73b0) = (void *)Unk_00433570;
   g_unk00acd9cc = 0xf4240;
   MatrixReflection_CanOverrideFn = Unk_004332e0;
   (*(void **)&g_unk00abe2d8) = (void *)Unk_00433300;
@@ -2171,7 +2185,7 @@ void InitGameAfterConfig(void) {
   (*(void **)&g_unk00ac6f44) = (void *)Unk_00433420;
   Arcade_TextCrawlID = 0x1f1;
   Arcade_TextCrawlParagraphs = 2;
-  g_unk00acd9c0 = (void *)Unk_00433460;
+  (*(void **)&g_unk00acd9c0) = (void *)Unk_00433460;
   (*(i32 *)&g_unk009631f0) = 0x96;
   g_unk00ad0c00 = (void *)FUN_004334d0;
   (*(void **)&g_unk00ac6efc) = (void *)Unk_004335a0;

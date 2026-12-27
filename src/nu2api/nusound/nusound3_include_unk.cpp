@@ -468,7 +468,7 @@ struct SceNumtx {
 };
 // GLOBAL: LEGOBATMAN 0x029f3d20
 struct nucamera_s;
-extern nucamera_s global_camera;
+extern "C" nucamera_s global_camera;
 void NuMtxInvR(numtx_s *m, numtx_s *m0);
 void NuMtxScale(numtx_s *m, nuvec_s *s);
 i32 Unk_ReturnOne_006ecb20(SceNumtx *m);

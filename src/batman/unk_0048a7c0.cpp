@@ -270,7 +270,8 @@ void Unk_0048ae60(char *obstacle, i32 on) {
 
 void Unk0048af80(void *unused, char *obj);
 
-extern void (*g_unk00ab06d8)(void *world, void *obstacle);
+struct GIZOBSTACLE_s;
+extern i32 (*g_unk00ab06d8)(struct GIZOBSTACLE_s *, char *, i32);
 extern void (*g_unk00ab06e4)(void *world, void *obstacle);
 
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
@@ -361,7 +362,7 @@ void Unk0048af80(void *unused, char *obj) {
 
 // FUNCTION: LEGOBATMAN 0x0048b190
 void InitObstacleCallbacks(void) {
-  g_unk00ab06d8 = (void (*)(void *, void *))Unk_0048aea0;
+  (*(void **)&g_unk00ab06d8) = (void *)Unk_0048aea0;
   g_unk00ab06e4 = ((void (*)(void *, void *))Unk0048af80);
 }
 

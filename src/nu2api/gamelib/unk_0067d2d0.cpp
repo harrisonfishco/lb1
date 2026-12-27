@@ -64,7 +64,7 @@ i32 NuRainWob;
 // GLOBAL: LEGOBATMAN 0x00ad39b0
 f32 NuRainFall;
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 // from saga-pc nu2api/nurain.c
 // FUNCTION: LEGOBATMAN 0x0067d3c0

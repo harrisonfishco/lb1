@@ -98,7 +98,7 @@ struct NuWSpecial {
   void *display_special; // 0x08
 };
 NuWGrp *g_nuWindCur;
-struct NUVEC;
+typedef struct nuvec_s NUVEC;
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC FadeCamX;
 // GLOBAL: LEGOBATMAN 0x029f3d54

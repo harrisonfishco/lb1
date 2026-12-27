@@ -32,7 +32,7 @@ i32 FUN_00674860(const char *name) {
 void FUN_006748a0(const char *name, char *bik, char *sub) {
   char buf[0x40];
   NuStrCpy(buf, name);
-  if (NuStrICmp(name, "demointro") == 0 && g_a96070 != 0) {
+  if (NuStrICmp(name, "demointro") == 0 && g_unk00a96070 != 0) {
     NuStrCat(buf, "_pal");
   }
   NuStrCpy(bik, "movies\\");
@@ -77,7 +77,7 @@ struct GameThings004afd60 {
   virtual void f7();
   virtual void ProcessThings(void *p);
 };
-struct SfxThingManager;
+class SfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
 extern SfxThingManager *g_sfxThingManager;
 
@@ -121,7 +121,7 @@ i32 FUN_00674a00(const char *name, void *buffer, void **end, f32 frameTime,
 
   char buf[0x40];
   NuStrCpy(buf, name);
-  if (NuStrICmp(buf, "demointro") == 0 && g_a96070 != 0) {
+  if (NuStrICmp(buf, "demointro") == 0 && g_unk00a96070 != 0) {
     NuStrCat(buf, "_pal");
   }
   NuStrCpy(bik, "movies\\");

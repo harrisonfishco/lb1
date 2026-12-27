@@ -1220,7 +1220,7 @@ void FUN_0048db00(PowerObjView *obj, nuvec_s *pos) {
 extern PART_s *Part;
 extern i32 MAXPARTS;
 
-extern i8 *g_unk00936e68;
+extern i8 (*g_unk00936e68)[4];
 struct ADAPTIVEDIFFICULTY;
 // GLOBAL: LEGOBATMAN 0x009c59d4
 extern ADAPTIVEDIFFICULTY adaptivedifficulty;
@@ -1368,7 +1368,7 @@ void FUN_0048de90(i32 coins, u8 *counts) {
 }
 
 extern f32 DoubleScoreTime;
-extern i8 *g_unk00936e68;
+extern i8 (*g_unk00936e68)[4];
 
 extern "C" i32 Player_HasInvincibility(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -1412,7 +1412,7 @@ u32 FUN_0048df00(Unk0048df00Obj *obj, i32 type) {
     break;
   }
   if (Cheat_IsOn(&g_unk00936f10[CHEAT_ADAPTIVEDIFFICULTY])) {
-    i32 m = g_unk00936e68[(*(i32 *)&adaptivedifficulty) * 4];
+    i32 m = g_unk00936e68[(*(i32 *)&adaptivedifficulty)][0];
     if (m == 1) {
       amount += amount;
     } else if (m == -1) {

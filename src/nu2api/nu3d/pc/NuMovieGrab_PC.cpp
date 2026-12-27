@@ -19,7 +19,7 @@ typedef struct numoviegrabinfo_s {
   void *buffer; // 0x0c
 } NUMOVIEGRABINFO;
 
-typedef struct nudisplaymode_s {
+typedef struct NUDISPLAYMODE {
   i32 width;
   i32 height;
   i32 f8;
@@ -596,7 +596,7 @@ u8 FUN_006e9c90(i32 a, Unk006e9c90Arg *b, i32 *c) {
   g_unk029f1b1c = *c;
   ((void (*)(i32, i32, i32, i32(__stdcall *)(void *)))NuMovieGrabRunThreads)(
       0, b->f8, 0x64, FUN_006e9550);
-  for (i32 i = 0; i < g_unk029f1ab0; i++) {
+  for (i32 i = 0; i < g_movieGrabThreads.count; i++) {
     if (g_unk029f1ad0[i].v > 0) {
       *c += g_unk029f1ad0[i].v;
     }

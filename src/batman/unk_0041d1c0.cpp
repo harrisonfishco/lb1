@@ -181,7 +181,7 @@ COLLECTION *VehicleArea_GetCollection(AREADATA *area) {
   return &g_unk009c58a0;
 }
 
-typedef struct CHARACTERDATA_s {
+typedef struct CHARACTERDATA {
   i32 type; // 0x00
   u8 pad04[0x14];
   void *move_fn;    // 0x18
@@ -1867,7 +1867,7 @@ static __declspec(noinline) void FUN_00420700(char *obj) {
   }
 }
 
-extern struct {
+extern struct ClimbType_s {
   u32 flags;
   char pad[24];
 } ClimbTypes[];
@@ -2062,7 +2062,7 @@ extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00936e34
 extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" struct TERRAIN_SET *CurrentTerrain;
+extern "C" struct TERRAIN_SET *CurTerr;
 
 struct GAMEPAD_s;
 struct GAMECHARACTERDATA_s;
@@ -3132,10 +3132,10 @@ void TerrainPlayer(GameObject_s *obj) {
       }
 
       if ((object->flags140c & 0x400000) == 0 &&
-          (Unk4208f0Terrain *)CurrentTerrain != NULL && object->dead == 0 &&
+          (Unk4208f0Terrain *)CurTerr != NULL && object->dead == 0 &&
           (((Unk4208f0Level *)WORLD->current_level)->flags & 0xe0) == 0 &&
           object->position.y <
-              ((Unk4208f0Terrain *)CurrentTerrain)->minimum_height - 5.0f) {
+              ((Unk4208f0Terrain *)CurTerr)->minimum_height - 5.0f) {
         char *escape = object->doomed_escape_locator;
         if (escape != NULL && object->player_active == 0) {
           if ((object->flags_ef0 & 0x8000) != 0) {

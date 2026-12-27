@@ -657,7 +657,7 @@ void NuPortalDrawDebugBox(NUVEC *center, NUVEC *extent, i32 colour) {
   if ((i32)g_cam29f3fb8 == 1) {
     NuCameraSet((i32)((NUCAMERA *)&g_cam29f3d90));
   }
-  NuRndrBoundingBox(&minimum, &maximum, &NuMtxSetIdentityTemplate, colour);
+  NuRndrBoundingBox(&minimum, &maximum, &numtx_identity, colour);
   if ((i32)g_cam29f3fb8 == 1) {
     NuCameraSet((i32)((NUCAMERA *)&g_cam29f2de0));
   }
@@ -786,7 +786,7 @@ void NuRndrSphere(nuvec_s *center, f32 radius, i32 colour, f32 a);
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecScale(NUVEC *out, NUVEC *v, float s);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 struct Unk00730b40Vert {
   f32 x, y, z, w;
@@ -3266,8 +3266,7 @@ public:
   }
 };
 } // namespace
-struct DynLight738df0;
-DynLight738df0 *nuspecial_shadow_manager;
+NuShadowLightManagerUnk nuspecial_shadow_manager;
 
 static __forceinline bool TestBounds00733bf0(Frustum00733bf0 *set,
                                              const NUVEC4 *bounds,
@@ -3312,10 +3311,10 @@ static void FUN_00733bf0(ClipScene7338b0 *scene) {
           ++clip_index;
         }
         if (TestBounds00733bf0(
-                (Frustum00733bf0 *)nuspecial_shadow_manager,
+                (Frustum00733bf0 *)nuspecial_shadow_manager.first,
                 &scene->clip_bounds[group_index * 2],
                 &scene->clip_bounds[group_index * 2 + 1],
-                *(i32 *)((u8 *)nuspecial_shadow_manager + 0x12e8))) {
+                *(i32 *)((u8 *)nuspecial_shadow_manager.first + 0x12e8))) {
           for (i32 material = 0;
                material < scene->clip_objects[clip_index].material_count;
                ++material) {
@@ -3335,10 +3334,10 @@ static void FUN_00733bf0(ClipScene7338b0 *scene) {
       }
     } else if ((scene->visibility_flags[group_index] & 0x20) != 0) {
       if (TestBounds00733bf0(
-              (Frustum00733bf0 *)nuspecial_shadow_manager,
+              (Frustum00733bf0 *)nuspecial_shadow_manager.first,
               &scene->clip_bounds[group_index * 2],
               &scene->clip_bounds[group_index * 2 + 1],
-              *(i32 *)((u8 *)nuspecial_shadow_manager + 0x12e8))) {
+              *(i32 *)((u8 *)nuspecial_shadow_manager.first + 0x12e8))) {
         for (i32 material = 0;
              material < scene->clip_objects[clip_index].material_count;
              ++material) {
@@ -3433,7 +3432,7 @@ struct RPV_PREFIX {
 // GLOBAL: LEGOBATMAN 0x009a19e8
 extern RPV_PREFIX RenderPostViewportPrefix;
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x029e6410
 extern u8 g_unk029e6410[];
 
@@ -5625,7 +5624,7 @@ struct Unk738fb0 {
   Unk738fb0 *FUN_00738fb0();
 };
 
-extern DynLight738df0 *nuspecial_shadow_manager;
+extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 // The array at 0x029e6384 and the count after it, one object: the count is
 // read again after each store into the array.
 struct DynList738df0 {
@@ -5737,7 +5736,7 @@ void FUN_00738df0() {
     DynLight738df0 *l = &((DynLight738df0 *)g_dynamicLights)[i];
     if (g_dynamicLightUsed[i] && l->f4 && l->f12e4 == 0) {
       if (l->f0 == 0) {
-        nuspecial_shadow_manager = l;
+        nuspecial_shadow_manager.first = l;
       } else {
         g_unk029e6384.items[g_unk029e6384.count] = (int)l;
         g_unk029e6384.count++;
@@ -8231,7 +8230,7 @@ struct Unk73b110Local {
 i32 g_unk009a7270 = 1;
 i32 g_unk029f4618;
 struct DynLight738df0;
-extern DynLight738df0 *nuspecial_shadow_manager;
+extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 void *FUN_007380a0(void *a, void *b);
 
 // FUNCTION: LEGOBATMAN 0x0073b110
@@ -8248,7 +8247,7 @@ void FUN_0073b110(Unk73b110Item *item, Unk73b110Vis *vis, i32 param3) {
 
   vis = (Unk73b110Vis *)FUN_007380a0(item->vis, &param3);
   a = (vis != 0 && g_unk009a7270 != 0 && vis->f18 != 0 && g_unk009a7214 != 0);
-  b = (g_unk029f2b68 != 0 && nuspecial_shadow_manager != 0);
+  b = (g_unk029f2b68 != 0 && nuspecial_shadow_manager.first != 0);
   if ((item->flags & 1) == 0 && g_unk029f4618 == 0) {
     p = item->vis;
     if (p == 0) {
@@ -8328,7 +8327,7 @@ void NuDisplaySceneRndr(nudisplay_list_s *scene) {
   }
   FUN_006eb810(scene->local_state);
   visibility = (Unk73b110Vis *)FUN_007380a0(scene->gscene, visibility_context);
-  if (g_unk029f2b68 != 0 && nuspecial_shadow_manager != 0) {
+  if (g_unk029f2b68 != 0 && nuspecial_shadow_manager.first != 0) {
     if (visibility == 0 || (*((u8 *)visibility + 0x28) & 1) == 0) {
       FUN_00733bf0((ClipScene7338b0 *)scene);
     }

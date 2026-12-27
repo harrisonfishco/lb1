@@ -415,8 +415,7 @@ extern "C" nuvec_s ShadNorm;
 struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
-// GLOBAL: LEGOBATMAN 0x00acd774
-char *g_unk00acd774;
+
 // GLOBAL: LEGOBATMAN 0x00961ae4
 extern i16 g_unk00961ae4;
 // GLOBAL: LEGOBATMAN 0x00961ae8
@@ -526,7 +525,8 @@ static void FUN_00629fa0(char *o) {
       }
     }
   }
-  if ((*(u8 *)(*(i8 *)(o + 0x1ba) * 0x8c + 0x44 + g_unk00acd774) & 1) &&
+  if ((*(u8 *)(*(i8 *)(o + 0x1ba) * 0x8c + 0x44 + (char *)SecurityDoorTypes) &
+       1) &&
       (*(u16 *)(o + 0x16c) & 0x400)) {
     ResetMiniAnimPacket((MINIANIMPACKET_s *)(o + 0x194), g_unk00961b04);
   } else {

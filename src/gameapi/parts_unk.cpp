@@ -227,7 +227,7 @@ void FUN_0057dd70(i32 handle, f32 duration) {
 // FUNCTION: LEGOBATMAN 0x0057dfd0
 void DebrisShift(NUMTX *transform) {
   i32 i;
-  for (i = 0; i < g_unk00a28cb0; ++i) {
+  for (i = 0; i < maxdebkeys; ++i) {
     DsKey *key = &((DsKey *)debkeydata)[i];
     i32 slot;
     i32 found;
@@ -1159,9 +1159,8 @@ struct LpTerrain {
   i32 max_platforms; // 0xa48c
 };
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" struct TERRAIN_SET *CurrentTerrain;
-#define CurrentTerrain_x                                                       \
-  ((LpTerrain *)(*(struct TERRAIN_SET **)&CurrentTerrain))
+extern "C" struct TERRAIN_SET *CurTerr;
+#define CurrentTerrain_x ((LpTerrain *)(*(struct TERRAIN_SET **)&CurTerr))
 void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 i32 NuGScnFindSpecialByName(char *name, struct NUGSCN_s *scene);
@@ -1782,8 +1781,8 @@ void edgraStartPage(i8 page) {
       edgra_page_on[page]) {
     return;
   }
-  saved_terrain = (*(void **)&CurrentTerrain);
-  (*(void **)&CurrentTerrain) = edgra_page_terrain[page];
+  saved_terrain = (*(void **)&CurTerr);
+  (*(void **)&CurTerr) = edgra_page_terrain[page];
   if (!edgra_page_calculate_done[page]) {
     if (edgra_page_vectors_valid[page] == 0) {
       edgraCalculatePage(page, 1);
@@ -1836,7 +1835,7 @@ void edgraStartPage(i8 page) {
     }
   }
   edgra_page_on[page] = 1;
-  (*(void **)&CurrentTerrain) = saved_terrain;
+  (*(void **)&CurTerr) = saved_terrain;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2161,11 +2160,11 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
       EdFileSetReadWrongEndianess(0);
       EdFileClose();
       {
-        void *saved_terrain = (*(void **)&CurrentTerrain);
+        void *saved_terrain = (*(void **)&CurTerr);
         if (edgra_page_vectors_valid[page]) {
-          (*(void **)&CurrentTerrain) = terrain;
+          (*(void **)&CurTerr) = terrain;
           edgraCalculatePage(page, 0);
-          (*(void **)&CurrentTerrain) = saved_terrain;
+          (*(void **)&CurTerr) = saved_terrain;
         }
       }
       if (edbits_editmode != 1 || edgra_vecbuffer == NULL) {
@@ -2711,7 +2710,7 @@ void edppStopPage(i8 page) {
   for (i32 e = 1; e < debinf_count; e++) {
     if (((Unk5819e0Eff **)(DebEffectView **)debtab)[e] != 0 &&
         ((Unk5819e0Eff **)(DebEffectView **)debtab)[e]->page == page) {
-      for (i32 k = 0; k < g_unk00a28cb0; k++) {
+      for (i32 k = 0; k < maxdebkeys; k++) {
         if (debkeydata[k].effect_index == e) {
           i32 key = k;
           DebFreeInstantly(&key);
@@ -2770,7 +2769,7 @@ void edppClearPage(i8 page) {
         } while (effecttypes[i].disabled != 0);
       }
       effecttypes[i].disabled = 1;
-      for (k = 0; k < g_unk00a28cb0; k++) {
+      for (k = 0; k < maxdebkeys; k++) {
         if (((PageFreeKey *)debkeydata)[k].effect_index == i) {
           key = k;
           DebFreeInstantly(&key);
@@ -2817,7 +2816,7 @@ void FUN_00581ca0(i32 a) {
       }
     }
   }
-  for (i32 i = 0; i < g_unk00a28cb0; i++) {
+  for (i32 i = 0; i < maxdebkeys; i++) {
     if (debkeydata[i].effect_index == a) {
       if (page == -1) {
         i32 k = i;
@@ -2858,7 +2857,7 @@ struct TpTerrain {
   i32 max_platforms; // 0xa48c
 };
 
-#define CT ((TpTerrain *)(*(struct TERRAIN_SET **)&CurrentTerrain))
+#define CT ((TpTerrain *)(*(struct TERRAIN_SET **)&CurTerr))
 // GLOBAL: LEGOBATMAN 0x00a0fa4c
 static i32 curPickInst;
 // GLOBAL: LEGOBATMAN 0x009f78f0
@@ -2869,7 +2868,7 @@ extern "C" i32 DeletePlatinst(i32 index);
 void TerrainPlatformOldUpdate(void) {
   i32 i;
   i32 j;
-  if ((*(struct TERRAIN_SET **)&CurrentTerrain) == NULL) {
+  if ((*(struct TERRAIN_SET **)&CurTerr) == NULL) {
     return;
   }
   curPickInst = 0;
@@ -2976,7 +2975,7 @@ struct SyLastImpact {
   NUVEC position;
   f32 hit_type;
 };
-#define SY_TERRAIN ((SyTerrain *)(*(struct TERRAIN_SET **)&CurrentTerrain))
+#define SY_TERRAIN ((SyTerrain *)(*(struct TERRAIN_SET **)&CurTerr))
 
 // The statics below are terrain.c's; static here too because the original
 // keeps TerI in a register across the float stores, which an extern blocks.
@@ -3369,7 +3368,7 @@ void *Unk_AddrUser_00570060(void) { return (void *)TerrainImpact; }
 
 static inline SyTrackSlot *SyScanTerrId(void *id) {
   i32 i;
-  if ((*(struct TERRAIN_SET **)&CurrentTerrain) == NULL)
+  if ((*(struct TERRAIN_SET **)&CurTerr) == NULL)
     return NULL;
   for (i = 0; i < 64; i++) {
     if (SY_TERRAIN->track_slots[i].id == id)
@@ -3707,7 +3706,7 @@ struct AtTerrain {
   i32 max_groups;        // 0xa488
   i32 max_platforms;     // 0xa48c
 };
-#define AT ((AtTerrain *)(*(struct TERRAIN_SET **)&CurrentTerrain))
+#define AT ((AtTerrain *)(*(struct TERRAIN_SET **)&CurTerr))
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x005826a0
@@ -3722,8 +3721,8 @@ extern "C" i32 AddMSituExtraTerrRot(i32 source_index, NUMTX *matrix,
   if (source == NULL) {
     return -1;
   }
-  if ((*(struct TERRAIN_SET **)&CurrentTerrain) == NULL) {
-    (*(struct TERRAIN_SET **)&CurrentTerrain) = (struct TERRAIN_SET *)source;
+  if ((*(struct TERRAIN_SET **)&CurTerr) == NULL) {
+    (*(struct TERRAIN_SET **)&CurTerr) = (struct TERRAIN_SET *)source;
     for (i = 0; i < AT->removed_platform_count; ++i) {
       DeletePlatinst(AT->removed_platforms[i]);
     }
@@ -3841,7 +3840,7 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags,
   terrhitflags = 0;
   castnum = -1;
 
-  if ((*(struct TERRAIN_SET **)&CurrentTerrain) == NULL) {
+  if ((*(struct TERRAIN_SET **)&CurTerr) == NULL) {
     TerImpactData = 0;
     return;
   }
@@ -4302,7 +4301,7 @@ void FUN_005836a0(i32 a) {
 void NewTerrain(NUVEC *position, NUVEC *movement, u8 *hit_flags,
                 i32 object_index, f32 radius, f32 collision_radius,
                 i32 scan_flags) {
-  if ((*(struct TERRAIN_SET **)&CurrentTerrain) != NULL) {
+  if ((*(struct TERRAIN_SET **)&CurTerr) != NULL) {
     NewTerrainScaleYMask(position, movement, hit_flags, object_index, radius,
                          collision_radius, 1.0f, 0, scan_flags, 0);
   }

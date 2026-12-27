@@ -147,9 +147,9 @@ extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x00aca894
 struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
-struct LEVELDATA;
+struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA *NewLData;
+extern LEVELDATA_s *NewLData;
 static f32 MissionsAlpha;        // 0x009cb020
 static f32 MissionIconScale[20]; // 0x009caf30
 

@@ -96,7 +96,7 @@ void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
 NUMTX VisibilityPrimaryWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 // GLOBAL: LEGOBATMAN 0x029f2b20
 NUPLANE VisibilityDepthPlane;

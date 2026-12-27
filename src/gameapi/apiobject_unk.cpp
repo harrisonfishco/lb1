@@ -72,7 +72,7 @@ struct APICHARDATA {
   u8 pad08[0x48 - 0x08];
 };
 
-struct APICHARACTERSYS_s {
+struct APICHARSYS_s {
   i32 character_count;       // 0x00
   i32 model_capacity;        // 0x04
   i32 model_id_capacity;     // 0x08
@@ -88,7 +88,7 @@ struct APICHARACTERSYS_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARACTERSYS_s *apicharsys;
+extern APICHARSYS_s *apicharsys;
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 
@@ -970,9 +970,9 @@ struct DEBRISTYPE_s {
 // GLOBAL: LEGOBATMAN 0x00a28cb4
 extern i32 debinf_count;
 
-struct DEBRIS_INFO;
+struct debris_info_s;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
-extern DEBRIS_INFO **debtab;
+extern debris_info_s **debtab;
 
 i32 LookupDebrisEffectPage(char *name, i32 page);
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
@@ -1512,7 +1512,7 @@ struct Unk598e00Sys {
   char pad1[4];
   i32 count;
 };
-extern Unk598e00Sys *g_unk00a94740;
+
 i32 g_unk00a94744;
 i32 g_unk00a94748;
 
@@ -1542,8 +1542,8 @@ static i32 FUN_00598e00(char *name, char *buf, i32 flag) {
     buf[len] = 'b';
     buf[len + 1] = 0;
   }
-  Unk598e00Entry *e = (Unk598e00Entry *)g_unk00a94740->names;
-  for (i32 i = 0; i < g_unk00a94740->count; i++, e++) {
+  Unk598e00Entry *e = (Unk598e00Entry *)((Unk598e00Sys *)apicharsys)->names;
+  for (i32 i = 0; i < ((Unk598e00Sys *)apicharsys)->count; i++, e++) {
     if (NuStrCmp(buf, (char *)e) == 0) {
       return e->value;
     }
@@ -1561,7 +1561,7 @@ struct Unk598eb0Sys {
   i32 f30;
 };
 void *FUN_007398c0(struct Hdr00737650 *block, int tag);
-#define SYS598EB0 ((Unk598eb0Sys *)g_unk00a94740)
+#define SYS598EB0 ((Unk598eb0Sys *)((Unk598e00Sys *)apicharsys))
 
 // FUNCTION: LEGOBATMAN 0x00598eb0
 static void *FUN_00598eb0(char *name, void *block, i32 flag, i32 tag,
@@ -3668,7 +3668,7 @@ void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
   if (apicharsys != NULL) {
     ((void (*)(...))Unk_00595e80)();
   }
-  apicharsys = (APICHARACTERSYS_s *)((cursor->addr + 15) & ~15u);
+  apicharsys = (APICHARSYS_s *)((cursor->addr + 15) & ~15u);
   cursor->addr = ((cursor->addr + 15) & ~15u) + sizeof(*apicharsys);
   memset(apicharsys, 0, sizeof(*apicharsys));
   apicharsys->character_count = character_count;

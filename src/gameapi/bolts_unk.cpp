@@ -1079,7 +1079,7 @@ struct BTFixUp_s {
   void (*fn[5])(struct bolt_s *); // 0x08, copied to the type at 0x40
 };
 
-struct BTSys_s {
+struct GizForceBoltSys {
   BoltTypeKw_s *types;                                         // 0x0
   BTFixUp_s *fixups;                                           // 0x4
   i32 count;                                                   // 0x8
@@ -1107,7 +1107,7 @@ struct GAMECHARACTERDATA_s;
 extern GAMECHARACTERDATA_s *GCDataList;
 
 // GLOBAL: LEGOBATMAN 0x00962094
-extern BTSys_s *BoltSys;
+extern GizForceBoltSys *BoltSys;
 
 struct BTVec_s {
   i32 x, y, z;
@@ -1233,7 +1233,8 @@ struct APIDEBRISSYS_s;
 extern APIDEBRISSYS_s *perm_debrissys;
 
 // FUNCTION: LEGOBATMAN 0x005e9790
-void BoltSys_Init(char *path, BTSys_s *system, void *buf, void *buf_end) {
+void BoltSys_Init(char *path, GizForceBoltSys *system, void *buf,
+                  void *buf_end) {
   i32 file;
   i32 count;
   i32 inside;

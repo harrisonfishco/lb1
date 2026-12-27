@@ -21,11 +21,11 @@ typedef struct TECHNO_s {
   nuvec_s position; // 0x50
   nuvec_s v5c;      // 0x5c
   f32 f68;
-  f32 f6c;                   // 0x6c
-  void *p70;                 // 0x70
-  f32 f74;                   // 0x74
-  struct TECHNOTYPE_s *type; // 0x78
-  i16 s7c;                   // 0x7c
+  f32 f6c;                 // 0x6c
+  void *p70;               // 0x70
+  f32 f74;                 // 0x74
+  struct TECHNOTYPE *type; // 0x78
+  i16 s7c;                 // 0x7c
   u16 s7e;
   u16 s80;
   u8 b82;  // 0x82
@@ -62,7 +62,7 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 static char *Techno_OutputNames[3] = {"Active", "Special Button Down",
                                       "Got Handle"};
 
-typedef struct TECHNOTYPE_s {
+typedef struct TECHNOTYPE {
   char *name; // 0x00
   i32 i04;
   i32 i08;

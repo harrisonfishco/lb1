@@ -23,7 +23,7 @@ static void NuPrimPushCoordSystemInline(i32 cs);
 // FUNCTION: LEGOBATMAN 0x006bed70
 static void NuPrimPopCoordSystemInline(void);
 
-typedef struct MENUFNINFO_s {
+typedef struct MENUFNINFO {
   u32 data[5];
   i16 memory_x;
   i16 memory_y;
@@ -590,7 +590,7 @@ void MenuRegisterSoundFX(int a, int b, int c, int d) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006bf5c0
-// does not compile yet: C2039: 'memory_x' : is not a member of 'MENUFNINFO_s'
+// does not compile yet: C2039: 'memory_x' : is not a member of 'MENUFNINFO'
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuRememberCursor(MENU *menu) {

@@ -1995,9 +1995,9 @@ void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
                             CUT_LOAD_CHARACTER *character, f32 frame);
 void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix);
 
-struct INSTNUGCUTSCENE;
+struct instnugcutscene_s;
 // GLOBAL: LEGOBATMAN 0x00ad7578
-extern volatile INSTNUGCUTSCENE *g_cutSceneLoadingInstance;
+extern volatile instnugcutscene_s *g_cutSceneLoadingInstance;
 // GLOBAL: LEGOBATMAN 0x00acb7fc
 volatile int g_streamCutIssued_acb7fc;
 void bgLoadStreamCutScene_0061b970(void *);

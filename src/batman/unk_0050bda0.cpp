@@ -762,7 +762,7 @@ struct AILOCATOR_s;
 struct AISYS_s;
 AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 // GLOBAL: LEGOBATMAN 0x009ca2dc
-extern AILOCATOR_s *g_unk009ca2dc;
+extern AILOCATOR_s *g_unk009ca2dc[];
 
 // FUNCTION: LEGOBATMAN 0x0050d6b0
 void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
@@ -786,7 +786,7 @@ void ChemicalWorks_A_Reset(WORLDINFO_s *world_) {
       GetNamedGameObject(world->ai_sys, "Char_Hove");
   g_unk009ca160[0] = AISysFindArea(world->ai_sys, "Goop_Right");
   g_unk009ca160[1] = AISysFindArea(world->ai_sys, "Goop_Left");
-  g_unk009ca2dc = AIPathFindLocator((AISYS_s *)world->ai_sys, "Gunker_snap");
+  g_unk009ca2dc[0] = AIPathFindLocator((AISYS_s *)world->ai_sys, "Gunker_snap");
 }
 
 struct Unk0050d800PathPos {
@@ -808,7 +808,7 @@ extern nuvec_s v000;
 void ChemicalWorks_A_Update(WORLDINFO_s *world_) {
   Unk50c100World *world = (Unk50c100World *)world_;
   GameObject_s *&hover = *(GameObject_s **)(Unk0050db90Obj **)g_unk009c9fd0;
-  Unk0050d800Locator *&snap = *(Unk0050d800Locator **)&g_unk009ca2dc;
+  Unk0050d800Locator *&snap = *(Unk0050d800Locator **)&g_unk009ca2dc[0];
   if (hover == 0) {
     hover = (GameObject_s *)GetNamedGameObject(world->ai_sys, "char_hove");
   }

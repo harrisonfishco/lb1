@@ -706,9 +706,9 @@ extern u8 *g_unk00ab08b0;
 struct STATUSCOLLECT_s;
 // GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
-struct LEVELDATA;
+struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA *NewLData;
+extern LEVELDATA_s *NewLData;
 struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca8bc
 extern LEVELDATA_s *STATUS_LDATA;
@@ -1297,7 +1297,8 @@ void FUN_0064d2c0(void *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
-extern void *g_hwnd;
+struct HWND__;
+extern HWND__ *g_hwnd;
 extern "C" __declspec(dllimport) i32 __stdcall
 SendMessageA(void *hwnd, u32 msg, u32 wparam, i32 lparam);
 

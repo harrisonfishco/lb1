@@ -175,7 +175,7 @@ extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x009f78f4
-extern "C" struct TERRAIN_SET *CurrentTerrain;
+extern "C" struct TERRAIN_SET *CurTerr;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -208,7 +208,7 @@ void FUN_0065bb40(void *vp) {
   HatPartHit *p = (HatPartHit *)vp;
   GameObject_s *other = 0;
   i32 found = 0;
-  if (p->pos.y < *(i32 *)((char *)CurrentTerrain + 0x1bac) - 5.0)
+  if (p->pos.y < *(i32 *)((char *)CurTerr + 0x1bac) - 5.0)
     p->flags &= ~1;
   if ((p->flags & 2) && g_unk009605a0 != -1) {
     for (i32 i = 0; i < 8; i++) {

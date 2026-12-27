@@ -1599,7 +1599,7 @@ extern "C" void DrawFadeScreenWipe(void) {
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a5fb0
 extern "C" void NoRender(void) {
-  pNuCam->mtx = NuMtxSetIdentityTemplate;
+  pNuCam->mtx = numtx_identity;
   NuCameraSet((i32)pNuCam);
   NuRndrBeginScene(1);
   if (back_rgba[0] == back_rgba[1]) {

@@ -1931,7 +1931,7 @@ void NuMtx24BitCorrection(NUMTX *correction, NUMTX *matrix) {
   NUMTX truncated;
   NUMTX product;
   NuMtxTruncate24Bit(&truncated, matrix);
-  *correction = NuMtxSetIdentityTemplate;
+  *correction = numtx_identity;
   for (pass = 0; pass < 100; ++pass) {
     for (element = 0; element < 16; ++element) {
       f32 previous;

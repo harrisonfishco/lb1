@@ -2764,12 +2764,12 @@ void AddClimbHelper(WORLDINFO_s *world_, AIPATHCNX_s *connection,
 void AddLedgeHelper(WORLDINFO_s *world_, struct Unk5e1f10Link *link, i32 id,
                     i32 a, i32 b, i32 mode);
 
-struct AIPathCnxType_s {
+struct AIPATHCNXTYPE_s {
   i32 type;
   char pad[0x44];
   char name[0x24];
 };
-extern AIPathCnxType_s aipathcnxtypes[];
+extern AIPATHCNXTYPE_s aipathcnxtypes[];
 extern i32 naipathcnxtypes;
 
 // FUNCTION: LEGOBATMAN 0x00461220

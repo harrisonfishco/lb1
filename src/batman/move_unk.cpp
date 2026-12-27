@@ -781,7 +781,7 @@ extern i32 g_unk00aca584;
 // GLOBAL: LEGOBATMAN 0x00ab3964
 extern JObj *g_ab3964;
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern JObj *g_ab3980;
+extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x009cb0c0
@@ -809,7 +809,8 @@ f32 FUN_004b8940(GameObject_s *obj, f32 *out) {
       v = o->character_data->game_character->unknown_bc;
     }
   }
-  if (g_unk00aca584 != 0 && !(g_ab3980 != 0 && (g_ab3980->flags_130c & 0x20)) &&
+  if (g_unk00aca584 != 0 &&
+      !(player != 0 && (((JObj *)player)->flags_130c & 0x20)) &&
       !((JObj *)player2 != 0 && (((JObj *)player2)->flags_130c & 0x20))) {
     f32 t =
         (((JObj *)Player[0])->unknown_1e0 + g_ab3964->unknown_1e0) * (f32)0.6f;
@@ -11639,7 +11640,7 @@ void Animate_CHARACTER(GameObject_s *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern GameObject_s *g_unk00ab3980;
+extern GameObject_s *player;
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
@@ -11715,7 +11716,7 @@ void TractorBeamCode(GameObject_s *object) {
       FUN_004cdef0((Unk4cdef0Obj *)candidate, (u32 *)&direction, range);
     }
   }
-  PlaySfx("env_tractorbeam_lp", &g_unk00ab3980->v80);
+  PlaySfx("env_tractorbeam_lp", &player->v80);
 }
 
 f32 InverseLerpFactor(f32 a, f32 b, f32 c);
@@ -14805,7 +14806,7 @@ f32 g_unk00942e64 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x00ab3980
-extern char *player;
+extern GameObject_s *player;
 i32 qrand(void);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
@@ -14883,7 +14884,7 @@ static void ForceDeflectCode(char *object, i32 pressed, i32 held) {
   }
   if (((OF(u32, 0x1fc) >> 7) & 1) == 0 && (OF(u32, 0x1410) & 0x1000) != 0 &&
       player != NULL) {
-    assist = *(char **)(player + 0x1140);
+    assist = *(char **)((char *)player + 0x1140);
   }
   if (((OF(u32, 0x1fc) >> 7) & 1) == 0 && assist == NULL) {
     return;

@@ -94,7 +94,7 @@ struct Unk7162f0Block {
   u32 d[27];
 };
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 struct CamProjView {
   char pad0[0x40];
@@ -271,7 +271,7 @@ void FUN_00715310() {
   m.m11 *= sy;
   m.m21 *= sy;
   m.m21 *= sy; // the game scales m21 twice and leaves m31
-  NuMtxMulH(&r, &g_unk009a6ed0, &m);
+  NuMtxMulH(&r, &vmtx, &m);
   ExtractSidePlanes(pb, &r);
 
   for (i32 i = 0; i < 4; i++) {
@@ -571,7 +571,7 @@ i32 FUN_007164c0(void) {
     state->zy = zy;
     state->zxs = g_unk029e3c6c;
     state->zys = g_unk029edc9c;
-    state->view = g_unk009a6ed0;
+    state->view = vmtx;
     state->projection = g_unk009a6f10;
     state->screen = *(NUMTX *)((u8 *)&g_unk009a6f90);
     state->view_projection = g_unk009a6fd0;
@@ -966,12 +966,12 @@ void BoxTreeRndrRec(NUVISIBOXTREE *tree, u8 *results, NUVISIBOXTREENODE *node,
                     i32 instance_count, f32 far_clip, NUGSCN *scene) {
   if (node->children[0] == 0xffff) {
     i32 clip = NuCameraClipTestExtents(&node->minimum, &node->maximum,
-                                       &NuMtxSetIdentityTemplate, far_clip, 0);
+                                       &numtx_identity, far_clip, 0);
     u32 instance = tree->instances[node->first_instance];
     results[instance >> 2] |= clip << ((instance & 3) * 2);
   } else {
     i32 clip = NuCameraClipTestExtents(&node->minimum, &node->maximum,
-                                       &NuMtxSetIdentityTemplate, far_clip, 1);
+                                       &numtx_identity, far_clip, 1);
     if (clip == 0) {
       return;
     }

@@ -680,7 +680,7 @@ void FUN_00529c00(void) { (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052e160(); }
 // FUNCTION: LEGOBATMAN 0x00529c10
 i32 PcGetValue009d5900(void) { return g_unk009d5900; }
 
-extern void *pc_value_009d58fc;
+extern void *g_unk009d58fc;
 
 // FUNCTION: LEGOBATMAN 0x00529c20
-i32 PcGetValue009d58fc(void) { return (i32)pc_value_009d58fc; }
+i32 PcGetValue009d58fc(void) { return (i32)g_unk009d58fc; }

@@ -810,9 +810,9 @@ extern f32 g_unk00a97d4c;
 extern NUVEC v000;
 // GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
-struct PLAYERSTARTENTRY;
+struct PLAYERSTARTENTRY_s;
 // GLOBAL: LEGOBATMAN 0x00ab3710
-extern PLAYERSTARTENTRY PlayerStart[8];
+extern PLAYERSTARTENTRY_s PlayerStart[8];
 
 // GLOBAL: LEGOBATMAN 0x00ab3984
 GameObject_s *player2;
@@ -820,9 +820,9 @@ GameObject_s *player2;
 i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00aca880
 extern i32 g_unk00aca880[4];
-struct LEVELDATA;
+struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA *NewLData;
+extern LEVELDATA_s *NewLData;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;

@@ -1567,9 +1567,9 @@ typedef struct CutDebrisType { // only the fields used here
   u8 unknown_00[0x16];         // 0x00
   i16 frequency;               // 0x16
 } CutDebrisType;
-struct DEBRIS_INFO;
+struct debris_info_s;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
-extern DEBRIS_INFO **debtab;
+extern debris_info_s **debtab;
 // GLOBAL: LEGOBATMAN 0x0095dec0
 extern f32 g_debrisSetterF32;
 // GLOBAL: LEGOBATMAN 0x00ad75d0
@@ -4515,7 +4515,7 @@ void Unk_006cf0c0(instnugcutscene_s *cutscene) {
     }
     Unk6cf0c0Hdr *h = p->f9c;
     if (h && h->f9 >= 0) {
-      g_Unk00ad7555 = 0;
+      g_unk00ad7555 = 0;
     }
   }
 }

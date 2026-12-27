@@ -522,10 +522,10 @@ struct Unk00649250World {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-typedef struct MISSIONSYS_s MISSIONSYS;
+typedef struct MISSIONSYS MISSIONSYS;
 struct MISSIONDATA;
 struct MISSIONDATA_s;
-MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+MISSIONDATA_s *Mission_Active(MISSIONSYS *ms);
 void Mission_Clear(MISSIONSYS *ms);
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;

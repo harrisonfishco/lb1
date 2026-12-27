@@ -1719,7 +1719,7 @@ NUVEC debris_box_corners[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f},
                                {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},
                                {-0.5f, 0.5f, 0.8f},    {0.5f, 0.5f, 0.8f}};
 
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 NUMTX debris_box_camera_cache;
 
@@ -2219,25 +2219,25 @@ typedef struct NU_POST_DOF_PARAMETERS { // size 0x18
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct nurndrlibscene_s { // size 0x218
-  i32 scene_id;                   // 0x000
-  u32 clear_flags;                // 0x004
-  u32 clear_flags_08;             // 0x008
-  i32 bg_colour;                  // 0x00c
-  f32 clear_alpha;                // 0x010
-  f32 viewport_x;                 // 0x014
-  f32 viewport_y;                 // 0x018
-  f32 calc_1c;                    // 0x01c
-  f32 calc_20;                    // 0x020
-  u32 render_frame_flags;         // 0x024
-  u32 burnout_enabled;            // 0x028
-  u8 burnout_intensity;           // 0x02c
-  f32 burnout_flare;              // 0x030
-  f32 burnout_threshold;          // 0x034
-  i32 dyn_light_count;            // 0x038
-  void *dyn_light_ptr;            // 0x03c
-  f32 shadow_coefficients[3];     // 0x040
-  u8 opaque_4c_58[0xc];           // 0x04c
+typedef struct NURNDRLIBSCENE { // size 0x218
+  i32 scene_id;                 // 0x000
+  u32 clear_flags;              // 0x004
+  u32 clear_flags_08;           // 0x008
+  i32 bg_colour;                // 0x00c
+  f32 clear_alpha;              // 0x010
+  f32 viewport_x;               // 0x014
+  f32 viewport_y;               // 0x018
+  f32 calc_1c;                  // 0x01c
+  f32 calc_20;                  // 0x020
+  u32 render_frame_flags;       // 0x024
+  u32 burnout_enabled;          // 0x028
+  u8 burnout_intensity;         // 0x02c
+  f32 burnout_flare;            // 0x030
+  f32 burnout_threshold;        // 0x034
+  i32 dyn_light_count;          // 0x038
+  void *dyn_light_ptr;          // 0x03c
+  f32 shadow_coefficients[3];   // 0x040
+  u8 opaque_4c_58[0xc];         // 0x04c
 
   union { // size 0x54
 

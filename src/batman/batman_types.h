@@ -43,7 +43,7 @@ extern CHEAT_s g_unk00936f10[71];
 extern char g_unk00851578[];
 extern char g_unk009cabdc[];
 extern char g_unk009d1340[];
-extern f32 g_unk00851120;
+extern const f32 g_unk00851120;
 extern f32 g_unk00a96078;
 extern i32 Text_Language;
 extern char *g_unk0094d3a4;

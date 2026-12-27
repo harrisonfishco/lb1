@@ -61,8 +61,12 @@ struct Unk_00525e80_s {
 // FUNCTION: LEGOBATMAN 0x00525e80
 void Unk_00525e80_s::Set(u8 v) { value = v; }
 
+struct PC_FRAME_STATS {
+  char raw[0x48];
+};
+extern PC_FRAME_STATS PcFrameStats;
+
 // FUNCTION: LEGOBATMAN 0x00525e90
-extern char PcFrameStats[0x48];
 extern "C" void PcFrameStatsReset(void) {
   memset(&PcFrameStats, 0, sizeof(PcFrameStats));
 }

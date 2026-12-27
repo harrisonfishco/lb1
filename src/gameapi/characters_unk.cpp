@@ -14,7 +14,7 @@
 // FUNCTION: LEGOBATMAN 0x0061f0e0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-typedef struct CHARACTERDATA_s {
+typedef struct CHARACTERDATA {
   u32 pad0;
   u32 model_flags; // 0x04
   char *dir;       // 0x08

@@ -128,8 +128,8 @@ void NuSpecialSetDrawMtx(nuhspecial_s *special, numtx_s *matrix);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 // GLOBAL: LEGOBATMAN 0x00ad75b4
-void (*g_unk00ad75b4)(CutRigid_s *rigid, nuhspecial_s *special,
-                      numtx_s *matrix);
+typedef void (*GCutsceneCallback)(void *);
+extern GCutsceneCallback g_cutsceneCallback_ad75b4;
 // GLOBAL: LEGOBATMAN 0x00ad75b0
 extern i32 g_unk00ad75b0;
 
@@ -227,8 +227,10 @@ void FUN_006d0eb0(void *inst_p, f32 frame, i32 paused) {
     } else {
       NuSpecialDrawAtAlpha(&object->special, &matrix, inst->alpha);
     }
-    if (g_unk00ad75b4 != NULL) {
-      g_unk00ad75b4(rigid, &object->special, &matrix);
+    if (g_cutsceneCallback_ad75b4 != NULL) {
+      ((void (*)(CutRigid_s *, nuhspecial_s *,
+                 numtx_s *))g_cutsceneCallback_ad75b4)(rigid, &object->special,
+                                                       &matrix);
     }
     if ((*(void (*(*))(CutRigid_s *rigid, numtx_s *matrix))&g_unk00ad75b0) !=
         NULL) {
@@ -706,7 +708,7 @@ extern i32 g_unk0099f17c;
 extern i32 g_unk0099f180;
 
 struct SwInstance;
-struct CUT_SCENE_LOAD;
+struct cut_scene_load_s;
 struct GCutscene;
 struct instnugcutscene_s;
 struct TfAnim;
@@ -716,7 +718,7 @@ struct HoldInst {
 numtx_s *NuCameraGetMtx(void);
 void instNuGCutSceneStart(instnugcutscene_s *instance);
 void Unk_006c8d50(i32 unused);
-void copyAnims(CUT_SCENE_LOAD *target, CUT_SCENE_LOAD *source);
+void copyAnims(cut_scene_load_s *target, cut_scene_load_s *source);
 void CutSceneSwapStreamAsset(SwInstance *instance);
 
 void FUN_006cf820(instnugcutscene_s *instance, f32 frame);
@@ -799,8 +801,8 @@ static void Unk_006cf6b0(CutUpdateInst_s *instance, f32 elapsed) {
       Unk_006c8d50((i32)instance->scene->filename);
     }
     if (g_unk0099f174 < 2) {
-      copyAnims((CUT_SCENE_LOAD *)instance->scene,
-                (CUT_SCENE_LOAD *)instance
+      copyAnims((cut_scene_load_s *)instance->scene,
+                (cut_scene_load_s *)instance
                     ->stream_buffers[instance->active_stream_buffer & 1]);
     } else {
       CutSceneSwapStreamAsset((SwInstance *)instance);
@@ -1016,8 +1018,8 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
               } else {
                 if (g_unk0099f174 < 2) {
                   copyAnims(
-                      (CUT_SCENE_LOAD *)instance->scene,
-                      (CUT_SCENE_LOAD *)instance
+                      (cut_scene_load_s *)instance->scene,
+                      (cut_scene_load_s *)instance
                           ->stream_buffers[instance->active_stream_buffer & 1]);
                 } else {
                   CutSceneSwapStreamAsset((SwInstance *)instance);
@@ -1365,7 +1367,7 @@ struct CutCleanupScene_s {
   u8 pad2c[0x58 - 0x2c];
   u32 loaded_size; // 0x58
 };
-struct CUT_CLEANUP_ENTRY {
+struct cut_cleanup_entry_s {
   i32 handle;               // 0x0
   CutCleanupScene_s *scene; // 0x4
   f32 accumulated_duration; // 0x8
@@ -1380,9 +1382,10 @@ struct CutCleanupInst_s {
 // GLOBAL: LEGOBATMAN 0x00ad74d0
 extern INSTNUGCUTSCENE *g_unk00ad74d0;
 // GLOBAL: LEGOBATMAN 0x00ad74f8
-extern INSTNUGCUTSCENE *(*g_Defrag_ad74f8)(void *, CUT_SCENE_LOAD *, VARIPTR *);
+extern INSTNUGCUTSCENE *(*g_Defrag_ad74f8)(void *, cut_scene_load_s *,
+                                           VARIPTR *);
 // GLOBAL: LEGOBATMAN 0x00ad7500
-extern CUT_CLEANUP_ENTRY *g_Defrag_ad7500;
+extern cut_cleanup_entry_s *g_Defrag_ad7500;
 extern void *g_Defrag_ad7528;
 extern void *g_Defrag_ad752c;
 extern INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *);
@@ -1507,10 +1510,10 @@ CutSceneRelocate(CutCleanupScene_s *source, u32 *cursor) {
 // FUNCTION: LEGOBATMAN 0x006d2270
 u32 FUN_006d2270(void) {
   u32 cursor;
-  CUT_CLEANUP_ENTRY *entry;
-  CUT_CLEANUP_ENTRY *other;
-  CUT_CLEANUP_ENTRY *end = g_Defrag_ad7500 + g_Defrag_ad75d8;
-  CUT_CLEANUP_ENTRY *first = NULL;
+  cut_cleanup_entry_s *entry;
+  cut_cleanup_entry_s *other;
+  cut_cleanup_entry_s *end = g_Defrag_ad7500 + g_Defrag_ad75d8;
+  cut_cleanup_entry_s *first = NULL;
 
   for (entry = g_Defrag_ad7500; entry < end; ++entry) {
     if ((entry->flags & 1) != 0) {

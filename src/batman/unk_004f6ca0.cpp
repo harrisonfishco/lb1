@@ -2022,9 +2022,9 @@ void initHose();
 extern char g_unk00936288[];
 // GLOBAL: LEGOBATMAN 0x00936570
 char g_unk00936570[8] = {-1, -1, 0, 0, -1, -1, -1, -1};
-struct COLLECTION;
+struct COLLECTION_s;
 // GLOBAL: LEGOBATMAN 0x009c58a0
-extern COLLECTION g_unk009c58a0;
+extern COLLECTION_s g_unk009c58a0;
 struct COLLECTION_s;
 // GLOBAL: LEGOBATMAN 0x009c58b8
 extern COLLECTION_s g_unk009c58b8;
@@ -2033,15 +2033,15 @@ UnkCollection4f7920 g_unk009c58d4;
 struct ShopSrc;
 // GLOBAL: LEGOBATMAN 0x009c58ec
 ShopSrc *g_unk009c58ec;
-struct COLLECTION;
+struct COLLECTION_s;
 // GLOBAL: LEGOBATMAN 0x009c5904
-extern COLLECTION g_unk009c5904;
+extern COLLECTION_s g_unk009c5904;
 struct HubCollectionView;
 // GLOBAL: LEGOBATMAN 0x009c591c
 extern HubCollectionView MiniKitCollection;
-struct COLLECTION;
+struct COLLECTION_s;
 // GLOBAL: LEGOBATMAN 0x009c5934
-extern COLLECTION g_unk009c5934;
+extern COLLECTION_s g_unk009c5934;
 // GLOBAL: LEGOBATMAN 0x009cd804
 i32 g_unk009cd804[2];
 struct Collection00434630;
@@ -2122,7 +2122,7 @@ void Unk_004f7920() {
 }
 
 class FadeBase;
-class FadeSystem {
+struct FadeSystem {
 public:
   void Init();
   i32 AddFade(FadeBase *fade);
@@ -2259,19 +2259,26 @@ extern i32 LevelHackDataSize;
 // GLOBAL: LEGOBATMAN 0x00a97d6c
 extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x0095f8f0
-extern FadeBase g_unk0095f8f0;
+class Fade;
+extern Fade g_unk0095f8f0;
 // GLOBAL: LEGOBATMAN 0x0095f8f8
-extern FadeBase g_unk0095f8f8;
+class BlackWipe;
+extern BlackWipe g_unk0095f8f8;
 // GLOBAL: LEGOBATMAN 0x0095f900
-extern FadeBase g_unk0095f900;
+class StillScreenWipe;
+extern StillScreenWipe g_unk0095f900;
 // GLOBAL: LEGOBATMAN 0x0095f908
-extern FadeBase g_unk0095f908;
+class StillScreen;
+extern StillScreen g_unk0095f908;
 // GLOBAL: LEGOBATMAN 0x0095f910
-extern FadeBase g_unk0095f910;
+class SpinWipe;
+extern SpinWipe g_unk0095f910;
 // GLOBAL: LEGOBATMAN 0x0095f918
-extern FadeBase g_unk0095f918;
+class CrossFade;
+extern CrossFade g_unk0095f918;
 // GLOBAL: LEGOBATMAN 0x0095f920
-extern FadeBase g_unk0095f920;
+class BlackCrossFade;
+extern BlackCrossFade g_unk0095f920;
 // GLOBAL: LEGOBATMAN 0x009cabec
 extern FadeSystem *g_unk009cabec;
 // GLOBAL: LEGOBATMAN 0x00936e34
@@ -2347,7 +2354,7 @@ extern char g_unk00942cb8[];
 struct GIZAIMESSAGESYS_s;
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
-struct SfxThingManager;
+class SfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
 extern SfxThingManager *g_sfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00ad7448
@@ -2386,13 +2393,13 @@ void Unk_004f7d80(i32 show_legal) {
   LevelHackDataSize = 0;
   ((void (*)(variptr_u *, variptr_u))FUN_004a77c0)(THINGS_BUF, permbuffer_end);
   FadeSys.Init();
-  FadeSys.AddFade(&g_unk0095f8f0);
-  FadeSys.AddFade(&g_unk0095f8f8);
-  FadeSys.AddFade(&g_unk0095f900);
-  FadeSys.AddFade(&g_unk0095f908);
-  FadeSys.AddFade(&g_unk0095f918);
-  FadeSys.AddFade(&g_unk0095f910);
-  FadeSys.AddFade(&g_unk0095f920);
+  FadeSys.AddFade((FadeBase *)&g_unk0095f8f0);
+  FadeSys.AddFade((FadeBase *)&g_unk0095f8f8);
+  FadeSys.AddFade((FadeBase *)&g_unk0095f900);
+  FadeSys.AddFade((FadeBase *)&g_unk0095f908);
+  FadeSys.AddFade((FadeBase *)&g_unk0095f918);
+  FadeSys.AddFade((FadeBase *)&g_unk0095f910);
+  FadeSys.AddFade((FadeBase *)&g_unk0095f920);
   g_unk009cabec = &FadeSys;
   if (g_unk00936e34 != 0) {
     g_unk00ad10a4 = 1;

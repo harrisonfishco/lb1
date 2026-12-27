@@ -19,7 +19,7 @@ void Unk_InlineUser_0069cae0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 float NuRandFloatSeeded(unsigned int *seed);
 
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 struct ShaderParamTableView {
   u8 pad0[0x130];

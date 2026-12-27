@@ -334,13 +334,13 @@ extern i32 memcard_autosaveenabled;
 extern i32 memcard_autosavedisabled;
 // GLOBAL: LEGOBATMAN 0x009c5a10
 extern i32 NewMode;
-struct LEVELDATA;
+struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA *NewLData;
+extern LEVELDATA_s *NewLData;
 // GLOBAL: LEGOBATMAN 0x00a97d6c
 extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x00a97bb4
-extern i32 (*g_unk00a97bb4)(World004afd60 *world);
+extern i32 (*g_unk00a97bb4)(void *);
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00acb788
@@ -357,7 +357,8 @@ struct Unk432ff0Stage;
 // GLOBAL: LEGOBATMAN 0x00ad19e0
 extern Unk432ff0Stage *g_unk00ad19e0;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern Object004aee90 *Player[8];
+struct GameObject_s;
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00a28b4c
 extern i32 g_unk00a28b4c;
 struct Save4_00434120;
@@ -535,7 +536,7 @@ i32 editor_active;
 BlurParams004afd60 g_unk009cabc0;
 // GLOBAL: LEGOBATMAN 0x00abe184
 extern i32 Grass_Available;
-struct SfxThingManager;
+class SfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
 extern SfxThingManager *g_sfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00acd7f4
@@ -706,7 +707,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
         }
       } else if (Paused == 0) {
         for (i = 0; i < 2; ++i) {
-          object = Player[i];
+          object = ((Object004aee90 **)Player)[i];
           if (object != 0 && object->active) {
             PauseGame(object->pad - GamePad);
             break;
@@ -731,14 +732,15 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     }
     NuSound3Update();
     UpdateLevelSfx((WORLDINFO_s *)world, Paused);
-    Unk_00535b90(((GameSave004aee90 *)Game_)->options.rumble[0] != 0 &&
-                         Player[0] != 0 && Player[0]->active
-                     ? Player[0]->pad->bound_pad
-                     : 0,
-                 ((GameSave004aee90 *)Game_)->options.rumble[1] != 0 &&
-                         Player[1] != 0 && Player[1]->active
-                     ? Player[1]->pad->bound_pad
-                     : 0);
+    Unk_00535b90(
+        ((GameSave004aee90 *)Game_)->options.rumble[0] != 0 && Player[0] != 0 &&
+                ((Object004aee90 **)Player)[0]->active
+            ? ((Object004aee90 **)Player)[0]->pad->bound_pad
+            : 0,
+        ((GameSave004aee90 *)Game_)->options.rumble[1] != 0 && Player[1] != 0 &&
+                ((Object004aee90 **)Player)[1]->active
+            ? ((Object004aee90 **)Player)[1]->pad->bound_pad
+            : 0);
     Unk_00535b80(FRAMETIME);
     SoundUpdate(FRAMETIME);
     ProcessMusicChanges(
@@ -747,7 +749,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
   }
   for (i = 0; i < 8; ++i) {
     if (Player[i] != 0) {
-      wind_objects[i] = &Player[i]->lower_position;
+      wind_objects[i] = &((Object004aee90 **)Player)[i]->lower_position;
     } else {
       wind_objects[i] = 0;
     }
@@ -760,7 +762,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     NuCameraSet((i32)((NUCAMERA *)pNuCam));
     FUN_004b3560(GamePad, 1);
     for (i = 0; i < 2; ++i) {
-      object = Player[i];
+      object = ((Object004aee90 **)Player)[i];
       if (object != 0) {
         UpdateCoinPacket(object->coin_packet, object->active,
                          object->player_index);
@@ -829,7 +831,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
       UpdateGameObjects((WORLDINFO_s *)world);
     } else {
       for (i = 0; i < 8; ++i) {
-        object = Player[i];
+        object = ((Object004aee90 **)Player)[i];
         if (object != 0 && object->active && object->pad->bound_pad != 0) {
           UpdateRumble(&object->pad->rumble);
         }
@@ -1906,10 +1908,10 @@ i32 Batte_main(i32 argc, char **argv) {
       FreePlay = NextArea_FreePlay;
       if (FreePlay != 0) {
         if (Player[0] != 0) {
-          Player[0]->id = -1;
+          ((Object004aee90 **)Player)[0]->id = -1;
         }
         if (Player[1] != 0) {
-          Player[1]->id = -1;
+          ((Object004aee90 **)Player)[1]->id = -1;
         }
         g_unk009ca1dc = 1;
       }

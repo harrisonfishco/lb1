@@ -885,7 +885,7 @@ extern u32 g_unk009623b4;
 
 struct Unk0050d450Area;
 extern Unk0050d450Area *g_unk009ca160[3];
-extern AILOCATOR_s *g_unk009ca2dc;
+extern AILOCATOR_s *g_unk009ca2dc[];
 // GLOBAL: LEGOBATMAN 0x00aca1f4
 extern u32 g_unk00aca1f4;
 

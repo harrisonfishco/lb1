@@ -2273,7 +2273,7 @@ void FUN_0058c4f0(char *obj) {
 
 #include "../nu2api/nu3d/nucamera.h"
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00969604
 extern NUVEC g_unk00969604;
 // GLOBAL: LEGOBATMAN 0x00ad3b80

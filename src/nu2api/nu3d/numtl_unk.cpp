@@ -497,7 +497,8 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
   g_unk009d6b64 = mode;
 }
 u32 g_unk009a21c4[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
-extern u32 g_unk00b109c0[4];
+struct nuvec4_s;
+extern nuvec4_s g_rndr_b109c0;
 extern i32 g_unk029dcd9c;
 extern f32 g_unk009a195c;
 
@@ -559,10 +560,10 @@ void FUN_006efba0(Unk006efba0Mtl *m) {
     }
     break;
   }
-  g_unk00b109c0[0] = g_unk009a21c4[0];
-  g_unk00b109c0[1] = g_unk009a21c4[1];
-  g_unk00b109c0[2] = g_unk009a21c4[2];
-  g_unk00b109c0[3] = g_unk009a21c4[3];
+  ((u32 *)&g_rndr_b109c0)[0] = g_unk009a21c4[0];
+  ((u32 *)&g_rndr_b109c0)[1] = g_unk009a21c4[1];
+  ((u32 *)&g_rndr_b109c0)[2] = g_unk009a21c4[2];
+  ((u32 *)&g_rndr_b109c0)[3] = g_unk009a21c4[3];
   FUN_00692d10(0x37, g_unk009a21c4);
   g_unk009a195c = -1.0f;
 }

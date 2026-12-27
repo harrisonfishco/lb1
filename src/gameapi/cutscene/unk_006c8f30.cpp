@@ -73,8 +73,8 @@ struct ListNodeView {
 static ListNodeView *g_listA_ad74d0 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7534
 static ListNodeView *g_listB_ad7534 = 0;
-struct CUT_LOCATOR_FUNCTION_ENTRY;
-CUT_LOCATOR_FUNCTION_ENTRY *CutSceneLocatorFunctions;
+struct cut_locator_function_entry_s;
+cut_locator_function_entry_s *CutSceneLocatorFunctions;
 extern numtx_s g_unk00ad75f0;
 
 // FUNCTION: LEGOBATMAN 0x006c9040
@@ -84,7 +84,7 @@ void Unk_006c9040(void) { g_listA_ad74d0 = 0; }
 void Unk_006c9050(i32 v) {
   g_listA_ad74d0 = 0;
   g_listB_ad7534 = 0;
-  CutSceneLocatorFunctions = (CUT_LOCATOR_FUNCTION_ENTRY *)v;
+  CutSceneLocatorFunctions = (cut_locator_function_entry_s *)v;
   NuMtxSetIdentity(&g_unk00ad75f0);
 }
 
@@ -123,9 +123,9 @@ struct FlagNodeView {
   char pad0[0x84];
   u32 flags;
 };
-struct INSTNUGCUTSCENE;
+struct instnugcutscene_s;
 // GLOBAL: LEGOBATMAN 0x00ad7534
-INSTNUGCUTSCENE *active_cutscene_instances;
+instnugcutscene_s *active_cutscene_instances;
 
 // FUNCTION: LEGOBATMAN 0x006c90d0
 i32 AnyNodeFlagged(void) {
@@ -310,7 +310,7 @@ void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
   cs->flags8c &= ~0x40;
   cs->flags88 = (cs->flags88 & ~2) | 0x1000;
   if (cs->aux && cs->aux->b9 >= 0)
-    g_Unk00ad7555 = 0;
+    g_unk00ad7555 = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006c9400
@@ -890,9 +890,9 @@ struct Unk006c9a80Obj {
 // FUNCTION: LEGOBATMAN 0x006c9a50
 i32 Unk_006c9a50(void) { return 1; }
 
-struct INSTNUGCUTSCENE;
+struct instnugcutscene_s;
 // GLOBAL: LEGOBATMAN 0x00ad7578
-extern volatile INSTNUGCUTSCENE *g_cutSceneLoadingInstance;
+extern volatile instnugcutscene_s *g_cutSceneLoadingInstance;
 
 // FUNCTION: LEGOBATMAN 0x006c9a60
 i32 instNuGCutScenePreload(i32 inst) {

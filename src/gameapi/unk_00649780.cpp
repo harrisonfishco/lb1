@@ -804,7 +804,7 @@ extern i16 g_unk00961a84;
 // GLOBAL: LEGOBATMAN 0x00966a80
 i32 g_unk00966a80 = 60;
 // GLOBAL: LEGOBATMAN 0x00851120
-extern f32 g_unk00851120;
+extern const f32 g_unk00851120;
 
 // FUNCTION: LEGOBATMAN 0x0064aed0
 // Walks the player along a tightrope for one frame; flag != 0 is the

@@ -17,7 +17,7 @@ void Unk_InlineUser_006162c0(f32 *v, f32 a, i32 i) {
 }
 
 #include <string.h>
-struct MINICAM;
+union MINICAM;
 // GLOBAL: LEGOBATMAN 0x00acb130
 extern MINICAM MiniCam;
 

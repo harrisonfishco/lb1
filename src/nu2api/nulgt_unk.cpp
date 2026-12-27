@@ -75,10 +75,10 @@ typedef struct nudisplaylist_s {       // size 0x44
 
 extern i32 g_unk029f45f4;
 
-typedef struct nudisplaysortnode_s {
+typedef struct NUDISPLAYSORTNODE {
   i32 key;
   i32 unknown_04;
-  struct nudisplaysortnode_s *next;
+  struct NUDISPLAYSORTNODE *next;
 } NUDISPLAYSORTNODE;
 
 extern i32 g_unk029f4528;
@@ -129,7 +129,7 @@ typedef struct nusortpri_s {
   u16 mtl_first;                          // 0x22
 } NUSORTPRI;
 
-typedef struct nudisplay_scene_view_s {
+typedef struct NUDISPLAY_LIST_VIEW {
   u8 pad0[4];
   i32 item_count;           // 0x04
   NUDISPLAYLISTITEM *items; // 0x08
@@ -3086,7 +3086,7 @@ struct NU_POST_BLOOM_PARAMETERS { // size 0x54
 };
 
 // GLOBAL: LEGOBATMAN 0x029f3d20
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 f32 NuPow(f32 x, f32 y);
 i16 NuASin(f32 sin);

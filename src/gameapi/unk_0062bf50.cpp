@@ -45,7 +45,7 @@ bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item) { return p->field_b68 == 0; }
 
 typedef struct MISSIONDATA_s MISSIONDATA;
 
-typedef struct MISSIONSYS_s {
+typedef struct MISSIONSYS {
   int unk0;                      // 0x00
   MISSIONDATA *mission;          // 0x04
   unsigned char timer[0x1d - 8]; // 0x08 TIMER_s

@@ -19,10 +19,10 @@ struct NuPostFilter {
   static void blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
                       i32 dst_level, i32 a, i32 b, bool c, f32 scale,
                       nushaderprogram_s *program);
-
-  // GLOBAL: LEGOBATMAN 0x029dcbf8
-  static nushaderprogram_s *blurSM1Program;
 };
+
+// GLOBAL: LEGOBATMAN 0x029dcbf8
+extern nushaderprogram_s *blurSM1Program;
 
 void Unk007002c0(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
                  i32 dst_level, i32 a, i32 b, bool c, f32 scale,
@@ -138,7 +138,7 @@ typedef HWND__ *HWND;
 struct _RGNDATA;
 typedef _RGNDATA RGNDATA;
 
-struct D3DVIEWPORT9 {
+struct _D3DVIEWPORT9 {
   u32 X;
   u32 Y;
   u32 Width;
@@ -172,7 +172,7 @@ struct CD3DCorePresent {
   void FUN_0052e170(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
 };
 
-struct NUNATIVETEX {
+struct Unk006f3890Tex {
   u8 pad0[4];
   u16 width;  // 0x04
   u16 height; // 0x06
@@ -284,12 +284,12 @@ extern u32 g_unk009d0a10;
 // GLOBAL: LEGOBATMAN 0x009d0a14
 extern u32 g_unk009d0a14;
 // GLOBAL: LEGOBATMAN 0x00b0ba90
-extern D3DVIEWPORT9 g_nutex_viewport;
+extern _D3DVIEWPORT9 g_nutex_viewport;
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x029dd080
-extern NUNATIVETEX g_Unk029dd080[16];
+extern Unk006f3890Tex g_Unk029dd080[16];
 // GLOBAL: LEGOBATMAN 0x029dcd08
 void (*g_unk029dcd08)(void);
 // GLOBAL: LEGOBATMAN 0x029dcac4
@@ -554,8 +554,8 @@ i32 NuRndrSwapScreen(i32 mode) {
     u32 height, width;
     switch (g_unk029dcc24) {
     case 4:
-      width = ((NUNATIVETEX *)g_unk029dcc28)->width;
-      height = ((NUNATIVETEX *)g_unk029dcc28)->height;
+      width = ((Unk006f3890Tex *)g_unk029dcc28)->width;
+      height = ((Unk006f3890Tex *)g_unk029dcc28)->height;
       break;
     case 1:
     case 2:
@@ -633,7 +633,8 @@ i32 NuRndrSwapScreen(i32 mode) {
     if (s->bucket != -1 && IsUnk720790Positive(s->bucket))
       DrawBucketFlush_007330f0(s->bucket, 1);
     if (s->texture) {
-      NUNATIVETEX *tex = (NUNATIVETEX *)NuTextureGetDimensions(s->texture);
+      Unk006f3890Tex *tex =
+          (Unk006f3890Tex *)NuTextureGetDimensions(s->texture);
       i32 index = tex - g_Unk029dd080;
       if (index >= 0 && index < 16) {
         GRAPHICS_RENDER_TEXTURE *target = tex->target;

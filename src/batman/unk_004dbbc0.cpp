@@ -1860,7 +1860,7 @@ struct Unk4e2520Disp {
 };
 // GLOBAL: LEGOBATMAN 0x00a97d6c
 extern FadeSystem FadeSys;
-struct SfxThingManager;
+class SfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
 extern SfxThingManager *g_sfxThingManager;
 struct LEVELDATA_s;

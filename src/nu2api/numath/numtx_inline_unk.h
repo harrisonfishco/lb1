@@ -88,7 +88,13 @@ static void NuMtxCopyInline(f32 *dst, f32 *src) {
 // vuvec_m1m1m1m1, nuvec4_one, nuvec4_x..w, numtx_identity 0x9696f0; the zero
 // objects went to .bss).
 // GLOBAL: LEGOBATMAN 0x00969630
+#ifdef __cplusplus
+extern "C" {
+#endif
 extern struct numtx_s vumtx_identity;
+#ifdef __cplusplus
+}
+#endif
 
 // saga NuMtxSetRotationYInline; rows 1 and 3 come from vumtx_identity.
 static void NuMtxSetRotationYInline(f32 *m, i32 a) {

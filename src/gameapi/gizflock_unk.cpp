@@ -1845,14 +1845,14 @@ struct FlockCharModel {
   void **animations; // 0x0c
   u32 pad10[(0x6c - 0x10) / 4];
 };
-struct FlockCharSys {
+struct APICHARSYS_s {
   u32 pad0[6];
   FlockCharModel *models; // 0x18
   i16 *model_ids;         // 0x1c
   u8 *char_data;          // 0x20
 };
 // GLOBAL: LEGOBATMAN 0x00a94740
-extern FlockCharSys *apicharsys;
+extern APICHARSYS_s *apicharsys;
 
 struct FlockPlayerView {
   u32 pad0[0x17];

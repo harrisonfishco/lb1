@@ -275,7 +275,7 @@ extern i32 edgra_clumps_used;
 extern i32 edgra_ind_clumps_used;
 extern i32 edgra_page_on[8];
 extern i32 edgra_page_used[8];
-extern i32 g_a96070;
+extern i32 g_unk00a96070;
 extern i32 g_unk0095f750;
 extern i32 g_unk0095f834;
 extern i32 g_unk00960478;

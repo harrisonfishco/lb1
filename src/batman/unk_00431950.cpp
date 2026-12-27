@@ -1796,7 +1796,7 @@ extern void (*g_unk00ac6f40)(void);
 extern i32 AREACOUNT;
 
 // GLOBAL: LEGOBATMAN 0x009363b0
-extern i16 g_9363b0;
+extern i16 g_9363b0[];
 // GLOBAL: LEGOBATMAN 0x009363b2
 extern i16 g_9363b2;
 // GLOBAL: LEGOBATMAN 0x009363b4
@@ -1912,9 +1912,9 @@ void FUN_00434120() {
     SAVE_00434120->episodes[i].score = 100000;
   }
   Customiser_CopyNames_006145d0();
-  if (g_9363b0 != -1) {
-    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0 + 0x7cc4] |= 2;
-    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0 + 0x7cc4] |= 1;
+  if (g_9363b0[0] != -1) {
+    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0[0] + 0x7cc4] |= 2;
+    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0[0] + 0x7cc4] |= 1;
   }
   if (g_9363b2 != -1) {
     ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b2 + 0x7cc4] |= 2;
@@ -2359,9 +2359,9 @@ i32 NewMode;
 extern i32 g_unk00aca424, g_unk00aca42c, g_unk00aca434;
 // GLOBAL: LEGOBATMAN 0x00aca438
 extern i32 g_unk00aca438;
-struct LEVELDATA;
+struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA *NewLData;
+extern LEVELDATA_s *NewLData;
 
 void MenuReset(void);
 void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,

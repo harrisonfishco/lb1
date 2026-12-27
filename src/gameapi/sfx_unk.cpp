@@ -1348,7 +1348,7 @@ void DebrisKeyFree(DEBRISKEY *key) {
 // FUNCTION: LEGOBATMAN 0x0057bf90
 void DebFreeAllCreatedEffects(void) {
   i32 i;
-  for (i = 0; i < g_unk00a28cb0; ++i) {
+  for (i = 0; i < maxdebkeys; ++i) {
     SfxMtxEntry *key = &((SfxMtxEntry *)debkeydata)[i];
     if (key->f182 != 0 && key->f2f9 != 0) {
       i32 handle = i;

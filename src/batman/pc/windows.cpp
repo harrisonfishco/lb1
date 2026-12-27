@@ -100,7 +100,8 @@ extern "C" void PCRenderMouseCursor(f32 size) {
 const char *GetPCStartupMessage(void) { return NULL; }
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
-extern void *g_hwnd;
+struct HWND__;
+extern HWND__ *g_hwnd;
 // GLOBAL: LEGOBATMAN 0x009d1380
 u32 g_pcScreenSaverEnabled;
 struct PC_STICKYKEYS {
@@ -150,11 +151,12 @@ extern "C" __declspec(noinline) void FUN_00527f00(void) {
   SetThreadExecutionState(0x80000000);
 }
 
-struct HINSTANCE;
+struct HINSTANCE__;
+typedef HINSTANCE__ *HINSTANCE;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 extern HINSTANCE g_hinstance;
 extern i32 g_ncmdshow_00ad31c8;
-extern void *g_unk0094d3f4;
+extern i32 g_unk0094d3f4;
 extern char g_009d11a0[];
 extern "C" void SetAccessibility(u8 restore);
 extern void NuPCProcessCommandLineArguments(char *);
@@ -395,7 +397,8 @@ extern "C" void *memset(void *dst, int value, unsigned int size);
 i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
 // GLOBAL: LEGOBATMAN 0x009d1154
 extern PC_WNDCLASSEXA g_pcWindowClass;
-struct MSG;
+struct tagMSG;
+typedef tagMSG MSG;
 // GLOBAL: LEGOBATMAN 0x009d1184
 extern MSG g_pcWindowMessage;
 // GLOBAL: LEGOBATMAN 0x0094c05c
