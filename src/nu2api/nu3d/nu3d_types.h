@@ -311,8 +311,6 @@ extern const char g_str0086fb14[];
 extern f32 zx;
 extern f32 zy;
 extern i32 g_unk009a7214;
-extern i32 g_unk009d1014;
-extern i32 g_unk009d101c;
 extern i32 g_unk029edb20[16];
 extern i32 g_unk029f3f40;
 extern i32 numtl_renderplane;

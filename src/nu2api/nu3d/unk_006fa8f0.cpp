@@ -130,6 +130,7 @@ void NuDeferredFilter::template_blurLuminanceMap() {
 i32 NuRndrSwapScreen(i32 mode);
 
 #include "../numath/numtx.h"
+#include "pc/pc_types.h"
 
 struct tagRECT;
 typedef tagRECT RECT;
@@ -248,10 +249,6 @@ extern void *g_nutex_029dcbf0;
 extern i32 nuspecial_vertex_noffsets;
 // GLOBAL: LEGOBATMAN 0x029f3f18
 extern u32 nuspecial_vertex_offsets;
-// GLOBAL: LEGOBATMAN 0x009d0a10
-extern u32 g_unk009d0a10;
-// GLOBAL: LEGOBATMAN 0x009d0a14
-extern u32 g_unk009d0a14;
 // GLOBAL: LEGOBATMAN 0x00b0ba90
 extern _D3DVIEWPORT9 g_nutex_viewport;
 struct CD3DCoreGrab;
@@ -350,8 +347,8 @@ static void FUN_006f9820(Unk00737dc0Scene *obj, char skip_post) {
     g_nutex_viewport.MaxZ = 1.0f;
     g_nutex_viewport.X = 0;
     g_nutex_viewport.Y = 0;
-    g_nutex_viewport.Width = g_unk009d0a10;
-    g_nutex_viewport.Height = g_unk009d0a14;
+    g_nutex_viewport.Width = g_d3dCoreGrab.parameters.back_buffer_width;
+    g_nutex_viewport.Height = g_d3dCoreGrab.parameters.back_buffer_height;
     NuVpSubmit(&g_nutex_viewport);
     if (!skip_post) {
       PCDeviceSetTexture(0, 0);
@@ -504,18 +501,18 @@ i32 NuRndrSwapScreen(i32 mode) {
     if (last != -1 && i == 0) {
       (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052ddc0(0);
       g_unk029dcc24 = 1;
-      vw = g_unk009d0a10;
-      vh = g_unk009d0a14;
+      vw = g_d3dCoreGrab.parameters.back_buffer_width;
+      vh = g_d3dCoreGrab.parameters.back_buffer_height;
     } else if (last != -1 && i <= last) {
       (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052ddc0(1);
       g_unk029dcc24 = 2;
-      vw = g_unk009d0a10;
-      vh = g_unk009d0a14;
+      vw = g_d3dCoreGrab.parameters.back_buffer_width;
+      vh = g_d3dCoreGrab.parameters.back_buffer_height;
     } else {
       (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052d040();
       g_unk029dcc24 = 3;
-      vw = g_unk009d0a10;
-      vh = g_unk009d0a14;
+      vw = g_d3dCoreGrab.parameters.back_buffer_width;
+      vh = g_d3dCoreGrab.parameters.back_buffer_height;
     }
 
     g_nutex_viewport.MinZ = 0.0f;
@@ -535,8 +532,8 @@ i32 NuRndrSwapScreen(i32 mode) {
     case 1:
     case 2:
     case 3:
-      width = g_unk009d0a10;
-      height = g_unk009d0a14;
+      width = g_d3dCoreGrab.parameters.back_buffer_width;
+      height = g_d3dCoreGrab.parameters.back_buffer_height;
       break;
     default:
       Unk_006e40d0();

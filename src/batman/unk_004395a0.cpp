@@ -738,7 +738,7 @@ extern i32 g_unk00960b10;
 // GLOBAL: LEGOBATMAN 0x00960be4
 extern f32 g_unk00960be4;
 // GLOBAL: LEGOBATMAN 0x00960cd0
-extern void *g_unk00960cd0;
+void *g_unk00960cd0;
 // GLOBAL: LEGOBATMAN 0x00960da4
 extern i32 g_unk00960da4;
 // GLOBAL: LEGOBATMAN 0x00960e04

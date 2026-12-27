@@ -580,8 +580,7 @@ extern i32 g_unk009631ac; // green frame
 extern i32 g_unk009631b0; // blue frame
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade; // fade
+#include "fadesys_unk.h"
 struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
@@ -623,7 +622,7 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
   f32 size = g_unk00965960 * scale;
   i32 saved = g_unk00ad0bfc;
   g_unk00ad0bfc = 0;
-  if (collection->list == 0 || FadeSysFade > 0.0f) {
+  if (collection->list == 0 || FadeSys.fade > 0.0f) {
     return;
   }
   const i32 count = collection->count;

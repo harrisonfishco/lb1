@@ -370,7 +370,8 @@ struct DdMaterial {
 
 // GLOBAL: LEGOBATMAN 0x00a28c6c
 extern i32 debris_suspended;
-DdMaterial *DebMat[5];
+// GLOBAL: LEGOBATMAN 0x009f79c0
+DdMaterial *DebMat[8];
 // GLOBAL: LEGOBATMAN 0x00a28ccc
 i32 debris_rt;
 // GLOBAL: LEGOBATMAN 0x009f79a4

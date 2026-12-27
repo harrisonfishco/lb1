@@ -100,7 +100,7 @@ void Flight_Init(WORLDINFO *world) {
 
 #include "../nu2api/nu3d/nuhspecial.h"
 i32 g_unk009ca8b8;
-u8 g_unk00961c48 = 255;
+extern i32 g_unk00961c48;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 struct nuvec_s *NuSpecialGetPos(struct nuhspecial_s *sp);
@@ -150,7 +150,7 @@ void Flight_Reset(WORLDINFO *world) {
           e->vecs = FlightData.vecs;
           e->state = 0;
           FlightData.count++;
-          e->turret->b12d = g_unk00961c48;
+          e->turret->b12d = *(u8 *)&g_unk00961c48;
         }
       }
     }
@@ -227,7 +227,7 @@ void Flight_Update(WORLDINFO *world) {
           e->state = 0;
           e->turret->flags &= ~1;
           e->turret->flags &= ~0x2000;
-          FlightData.ent[i].turret->b12d = g_unk00961c48;
+          FlightData.ent[i].turret->b12d = *(u8 *)&g_unk00961c48;
         } else if (world->area == (void *)g_unk009ca8b8) {
           e->timer -= FRAMETIME;
           if (e->timer <= 0.0f) {

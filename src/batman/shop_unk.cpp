@@ -676,11 +676,11 @@ void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
 void Hint_SetHint(struct HINT *h_, i32 force, i32 arg3);
 // Local view; the full struct is in gameapi_types.h.
 struct HINTSYS {
-  u8 pad00[8];
-  struct HINT *active_hint; // 0x08
-  u8 pad0c[0x18 - 0xc];
-  f32 display_elapsed; // 0x18
-  f32 alpha;           // 0x1c
+  u8 pad00[4];
+  struct HINT *active_hint; // 0x04
+  u8 pad08[0x14 - 8];
+  f32 display_elapsed; // 0x14
+  f32 alpha;           // 0x18
 };
 extern HINTSYS hintsys;
 // GLOBAL: LEGOBATMAN 0x00943cd8
@@ -1234,8 +1234,6 @@ struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 struct JObj;
-// GLOBAL: LEGOBATMAN 0x00ab3964
-extern JObj *g_ab3964;
 static i32 g_unk009ccc94[3] = {0}, g_unk009ccc3c[3] = {0};
 static i32 g_unk009ccc34 = 0, g_unk009ccd10 = 0, g_unk009ccc0c = 0,
            g_unk009ccc24 = 0, g_unk009ccc8c = 0;
@@ -1322,7 +1320,7 @@ static i32 SelectSubItem(char *shop, ShopListItem *items, i32 idx) {
     ((u32 *)&g_unk00acb6f0[0])[0] = ((u32 *)p)[0];
     ((u32 *)&g_unk00acb6f0[0])[1] = ((u32 *)p)[1];
     ((u32 *)&g_unk00acb6f0[0])[2] = ((u32 *)p)[2];
-    p = (char *)g_ab3964 ? (char *)g_ab3964 + 0x5c : (char *)g_unk00943dd0;
+    p = (char *)Player[1] ? (char *)Player[1] + 0x5c : (char *)g_unk00943dd0;
     ((u32 *)&g_unk00acb6f0[1])[0] = ((u32 *)p)[0];
     ((u32 *)&g_unk00acb6f0[1])[1] = ((u32 *)p)[1];
     ((u32 *)&g_unk00acb6f0[1])[2] = ((u32 *)p)[2];
@@ -3835,9 +3833,7 @@ i16 g_unk009cd8f8;
 // GLOBAL: LEGOBATMAN 0x009cda70
 extern i16 g_unk009cda70;
 // GLOBAL: LEGOBATMAN 0x00aca818
-extern u8 MissionPacket[2];
-// GLOBAL: LEGOBATMAN 0x00aca819
-extern u8 HubMissionActive1;
+extern u8 MissionPacket[];
 
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
                            i32 back0, i32 alternate0, i32 selecting0,
@@ -3872,7 +3868,7 @@ void FUN_004efca0(void) {
   }
   if (select != -1 || back != -1) {
     DrawPlayerIconPrompts(MissionPacket[0], select, alpha, -1, back, -1,
-                          g_unk009cda70, HubMissionActive1, select, alpha, -1,
+                          g_unk009cda70, MissionPacket[1], select, alpha, -1,
                           back, -1, g_unk009cda70);
   }
 }

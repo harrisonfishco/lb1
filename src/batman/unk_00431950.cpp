@@ -63,7 +63,7 @@ struct Unk431ac0Ctr {
 
 struct Cust006130b0Obj;
 // GLOBAL: LEGOBATMAN 0x00acad30
-extern Cust006130b0Obj g_obj00acad30;
+extern "C" Cust006130b0Obj g_obj00acad30;
 
 // FUNCTION: LEGOBATMAN 0x00431a70
 u8 *Unk_00431a70(void) { return ((u8 *)&g_obj00acad30); }
@@ -1101,7 +1101,6 @@ extern LEVELDATA_s *CREDITS_LDATA;
 extern i32 CreditsFlag;
 // GLOBAL: LEGOBATMAN 0x00ad1a70
 extern f32 CreditsAlpha;
-
 struct Unk432ff0Stage {
   char pad0[0xc];
   i32 type;
@@ -1359,9 +1358,7 @@ extern i32 g_unk009c911c[2];
 // GLOBAL: LEGOBATMAN 0x00aca814
 extern i16 HubFreePlayModel[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
-extern u8 MissionPacket[2];
-// GLOBAL: LEGOBATMAN 0x00aca819
-extern u8 HubMissionActive1;
+extern u8 MissionPacket[];
 
 // FUNCTION: LEGOBATMAN 0x004334d0
 void FUN_004334d0(i16 *ids) {
@@ -1378,7 +1375,7 @@ void FUN_004334d0(i16 *ids) {
     ids[0] = HubFreePlayModel[0];
     count = 1;
   }
-  if (HubMissionActive1 != 0 && g_unk009c911c[1] <= 2) {
+  if (MissionPacket[1] != 0 && g_unk009c911c[1] <= 2) {
     ids[count] = HubFreePlayModel[1];
   }
 }
@@ -1650,7 +1647,7 @@ i32 Unk_00433de0(void) { return -1; }
 i32 Unk_00433df0(void) { return 0; }
 
 i32 g_unk00ab0938;
-extern f32 FadeSysFade;
+#include "../gameapi/fadesys_unk.h"
 extern i32 (*g_unk00ace078)(void *obj);
 void FUN_00638900(char *obj, i32 alpha);
 
@@ -1659,7 +1656,7 @@ void FUN_00433e00(char *obj) {
   if (VehicleArea != 0 && g_unk00ab0938 != 0) {
     return;
   }
-  if (FadeSysFade == 0.0f && (*(u8 *)(obj + 0x1fc) & 0x80)) {
+  if (FadeSys.fade == 0.0f && (*(u8 *)(obj + 0x1fc) & 0x80)) {
     if (*(f32 *)(obj + 0x120c) > 0.0f) {
       if (*(f32 *)(obj + 0x120c) >= 2.0f ||
           NuFmod(*(f32 *)(obj + 0x120c), 0.4f) >= (f64)0.2f) {
@@ -1764,11 +1761,9 @@ void FUN_00434090(char *dst) {
   NuStrCpy(dst, s);
 }
 
-struct Save4_00434120 {
-  i32 a, b, c, d;
-};
+#include "tempoptions_unk.h"
 // GLOBAL: LEGOBATMAN 0x009c59f0
-extern Save4_00434120 TempOptions;
+Save4_00434120 TempOptions;
 
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
@@ -2336,7 +2331,7 @@ extern i32 g_unk00aca424, g_unk00aca42c, g_unk00aca434;
 extern i32 g_unk00aca438;
 struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
-extern LEVELDATA_s *NewLData;
+LEVELDATA_s *NewLData;
 
 void MenuReset(void);
 void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
@@ -2565,12 +2560,6 @@ i32 g_unk009c5a54;
 extern u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s LevHSpecial[88];
-// GLOBAL: LEGOBATMAN 0x009c59f4
-u8 g_unk009c59f4;
-// GLOBAL: LEGOBATMAN 0x009c59f5
-u8 g_unk009c59f5;
-// GLOBAL: LEGOBATMAN 0x009c59f6
-u8 TempOptions_master_volume;
 i32 g_unk009c5a60;
 extern i32 g_unk00acb070;
 extern i32 g_unk00acafd0;
@@ -2855,9 +2844,9 @@ void CheckResetBits() {
   SetDefaultAudioOptions005a0700(
       (i32)WORLD,
       (OPTIONSSAVE_s *)((char *)(*(EpisodeCheckGame **)&Game_) + 4));
-  g_unk009c59f4 = ((u8 *)(*(EpisodeCheckGame **)&Game_))[8];
-  g_unk009c59f5 = ((u8 *)(*(EpisodeCheckGame **)&Game_))[9];
-  TempOptions_master_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[10];
+  TempOptions.sound_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[8];
+  TempOptions.music_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[9];
+  TempOptions.master_volume = ((u8 *)(*(EpisodeCheckGame **)&Game_))[10];
   if (WORLD00435140->progress != 0 &&
       (WORLD00435140->progress->flags & 2) == 0 &&
       WORLD00435140->splines[1] != 0 && g_unk00acb070 == 0 &&
@@ -3085,8 +3074,6 @@ void DeflectPart(PART_s *part, Deflector00435ea0 *object, f32 speed,
 }
 
 struct JObj;
-// GLOBAL: LEGOBATMAN 0x00ab3964
-extern JObj *g_ab3964;
 struct nupad_s;
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 
@@ -3412,10 +3399,10 @@ void Game_KillPart(char *obj, i32 mode) {
         }
       }
       if (obj[0x216] & 2) {
-        if ((char *)g_ab3964 != 0) {
-          NewBuzz((nupad_s *)(**(void ***)((char *)g_ab3964 + 0x112c)), 0.2f,
+        if ((char *)Player[1] != 0) {
+          NewBuzz((nupad_s *)(**(void ***)((char *)Player[1] + 0x112c)), 0.2f,
                   0);
-          NewRumble((nupad_s *)(**(void ***)((char *)g_ab3964 + 0x112c)), 0.8f,
+          NewRumble((nupad_s *)(**(void ***)((char *)Player[1] + 0x112c)), 0.8f,
                     0);
         }
       }

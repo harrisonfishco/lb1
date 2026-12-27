@@ -14,8 +14,8 @@ sampler2D color_tex : register(s0);
 
 static const float3 LUMINANCE = float3(0.3, 0.59, 0.11);
 
-// Not in the build: the original adds up the three lerps as they stand, but the
-// compiler merges their constants here and needs one instruction more.
+// The original adds up the three lerps as they stand; here the compiler merges
+// their constants and the code comes out longer, with the same result.
 // STUB: LEGOBATMAN 0x0088f9e0 g_unk0088f9e0 ps_2_0 processColour_px /Gpp
 float4 processColour_px(float2 uv : TEXCOORD0) : COLOR {
   float4 color = tex2D(color_tex, uv);

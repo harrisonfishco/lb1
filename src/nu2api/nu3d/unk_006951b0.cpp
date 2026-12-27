@@ -114,6 +114,8 @@ extern char g_unk0096a100[];
 extern i32 PCDeviceHardwareVertexProcessingPC;
 extern u8 g_unk009d10c8;
 
+struct numtl_s;
+
 class Unk00695120Table {
 public:
   NuShaderObject slots[1000];
@@ -125,6 +127,11 @@ public:
     slots[0].AddRef();
   }
   virtual ~Unk00695120Table() {}
+  virtual bool CreateShader(ShaderMtlDescFilter *filter, bool c,
+                            NuShaderObject *slot, u32 key) {
+    return false;
+  }
+  virtual void AdaptDescriptor(nushadermtldesc_s *shader_desc, numtl_s *mtl) {}
 };
 
 // from saga-pc nu3d/ShaderObjectKey.h: two words of the shader material
@@ -140,6 +147,9 @@ struct ShaderManagerHLSL : Unk00695120Table {
   ShaderCompilerBufferAllocator b;
   ShaderManagerHLSL(VirtualStackAllocator &allocator);
   ~ShaderManagerHLSL();
+  bool CreateShader(ShaderMtlDescFilter *filter, bool c, NuShaderObject *slot,
+                    u32 key);
+  void AdaptDescriptor(nushadermtldesc_s *shader_desc, numtl_s *mtl);
   void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
                               const char *vertex_text, i32 vertex_length,
                               const char *pixel_text, i32 pixel_length);

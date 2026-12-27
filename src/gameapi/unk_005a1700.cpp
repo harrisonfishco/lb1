@@ -14,11 +14,7 @@ void Unk_InlineUser_005a1700(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gamecamera_unk.h"
-
-typedef struct KEEP_SCREEN_PLANE { // size 0x18
-  NUVEC point;                     // 0x00
-  NUVEC normal;                    // 0x0c
-} KEEP_SCREEN_PLANE;
+#include "playplane_unk.h"
 
 struct GAMECAMERA_s;
 // FUNCTION: LEGOBATMAN 0x005a1720
@@ -241,7 +237,8 @@ NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
                              {0.85f, -0.85f, 1.0f}};
 f32 PP_dist = 5.0f;
 i32 PlayPlanesUseRenderMtx;
-extern KEEP_SCREEN_PLANE PlayPlane[6];
+// GLOBAL: LEGOBATMAN 0x00a96098
+KEEP_SCREEN_PLANE PlayPlane[6];
 
 // FUNCTION: LEGOBATMAN 0x005a1e30
 void MakePlayPlanes(GAMECAMERA_s *camera) {

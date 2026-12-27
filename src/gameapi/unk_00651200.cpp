@@ -447,11 +447,7 @@ struct MENU_s {
   u8 pad0[0x44];
   u32 buttons_pressed; // 0x44
 };
-struct FadeSystem {
-  i32 SetFade(FADETYPE const &type, u32 frames);
-  i32 f0;
-  f32 fade; // 0x04
-};
+#include "fadesys_unk.h"
 struct LEVELDATA_s;
 struct OPTIONSSAVE_s;
 
@@ -466,8 +462,6 @@ extern LEVELDATA_s *NewLData; // NewLData
 extern LEVELDATA_s *BatcaveLevelE;
 // GLOBAL: LEGOBATMAN 0x00acb6e0
 extern LEVELDATA_s *g_unk00acb6e0;
-// GLOBAL: LEGOBATMAN 0x00a97d6c
-extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x0095f750
 extern i32 g_unk0095f750; // skip buttons
 

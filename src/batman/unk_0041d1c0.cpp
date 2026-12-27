@@ -818,9 +818,7 @@ struct Unk41eb50Plane {
   nuvec_s point;
   nuvec_s normal;
 };
-struct KEEP_SCREEN_PLANE;
-// GLOBAL: LEGOBATMAN 0x00a96098
-extern KEEP_SCREEN_PLANE PlayPlane[6];
+#include "../gameapi/playplane_unk.h"
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00aca574
@@ -1499,8 +1497,7 @@ u16 g_unk00a97b98[2]; // PlayerPadPreviousAngle
 f32 g_unk00a97b9c[2]; // PlayerPadCurrentSpeed
 // GLOBAL: LEGOBATMAN 0x00a97bac
 extern f32 g_unk00a97bac[2]; // time left before the pad history may repeat
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade; // FadeSys.fade
+#include "../gameapi/fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x00ab39b4
 extern i32 LIFTPLAYER;
 // GLOBAL: LEGOBATMAN 0x00acb6a0
@@ -1587,7 +1584,7 @@ void MovePlayer(GameObject_s *obj) {
     object->catch_up = 0;
     menu_id = GetMenuID();
     if (object->player_active && !object->flag1fc_100) {
-      if (FadeSysFade > 0.0f || g_unk009cae58 != 0 || MiniCutCam == 2 ||
+      if (FadeSys.fade > 0.0f || g_unk009cae58 != 0 || MiniCutCam == 2 ||
           (menu_id != -1 && menu_id != 14 && menu_id != 15 && menu_id != 16)) {
         input.x = input.z = 0.0f;
         pad->input_mode = 1;

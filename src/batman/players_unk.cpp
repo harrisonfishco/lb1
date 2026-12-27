@@ -2256,7 +2256,7 @@ f32 g_unk00942e38 = 10.0f;
 // GLOBAL: LEGOBATMAN 0x00942e3c
 f32 g_unk00942e3c = 10.0f;
 extern nuvec_s plr_lastpos;
-extern f32 FadeSysFade;
+#include "../gameapi/fadesys_unk.h"
 i32 g_unk009cca68;
 extern char *g_unk00936e6c[5];
 // GLOBAL: LEGOBATMAN 0x00960c98
@@ -2739,7 +2739,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     FUN_0041eb50(UGO_GAME(object));
     Doors_Check(world, UGO_GAME(object));
     UgoScale(object);
-    if (object->b1fc_7 && FadeSysFade == 0.0f && FUN_004de700((char *)object))
+    if (object->b1fc_7 && FadeSys.fade == 0.0f && FUN_004de700((char *)object))
       g_unk009cca68 |= 1 << object->player_index;
     UpdateCoinPacket(object->coin_packet, object->b1fc_7, object->player_index);
     if (object->b1fc_7 && object->dead == 0 && UgoCanCollect(object))
@@ -3045,7 +3045,7 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *Player[8];
+GameObject_s *Player[8];
 
 typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
@@ -4521,7 +4521,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   if ((world->area != NULL && (world->area->flags7c & 0x40) &&
        Customiser_GetSlotState_00610300(0) != 2 &&
        Customiser_GetSlotState_00610300(1) != 2) ||
-      FadeSysFade != 0.0f || (CInfo[object->b9db].flags & 0x100) != 0 ||
+      FadeSys.fade != 0.0f || (CInfo[object->b9db].flags & 0x100) != 0 ||
       FUN_00631c30((Unk631c30Obj *)object) != 0 || object->p1158 != NULL ||
       (object->p54->p24->flags148 & 0x20000000) != 0 || FreePlay == 0) {
     return;

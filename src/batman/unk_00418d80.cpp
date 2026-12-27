@@ -42,13 +42,24 @@ struct Unk00419830Player {
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 GameObject_s *player;
-struct Unk41a080ViewCam;
+struct GAMEPAD_s;
+
+// Saga's VIEWCAM without its first word.
+struct Unk41a080ViewCam {
+  void *mode;     // 0x00
+  NUVEC target;   // 0x04
+  i16 pitch;      // 0x10
+  i16 yaw;        // 0x12
+  f32 distance;   // 0x14
+  f32 height;     // 0x18
+  f32 f1c;        // 0x1c
+  f32 f20;        // 0x20
+  GAMEPAD_s *pad; // 0x24
+};
 // GLOBAL: LEGOBATMAN 0x00936168
-extern Unk41a080ViewCam g_unk00936168v;
-// GLOBAL: LEGOBATMAN 0x0093616c
-nuvec_s g_unk0093616c = {1000000000.0f};
-// GLOBAL: LEGOBATMAN 0x0093618c
-i32 g_unk0093618c = 0;
+Unk41a080ViewCam g_unk00936168v = {
+    0,     {1000000000.0f, 0.0f, 0.0f}, -0x2000, -29500, 2.66f, 0.0f, 120.0f,
+    200.0f};
 
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
@@ -315,23 +326,23 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
 void ViewCamSetActive(void *cam, i32 flag) {
   if ((Unk00419830Player *)player == 0)
     return;
-  (*(void **)&g_unk00936168v) = cam;
+  g_unk00936168v.mode = cam;
   if (cam != 0) {
-    g_unk0093618c = flag;
-    g_unk0093616c = ((Unk00419830Player *)player)->pos;
+    g_unk00936168v.pad = (GAMEPAD_s *)flag;
+    g_unk00936168v.target = ((Unk00419830Player *)player)->pos;
   } else {
-    g_unk0093618c = 0;
+    g_unk00936168v.pad = 0;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x004198a0
-void *GetUnk00936168() { return (*(void **)&g_unk00936168v); }
+void *GetUnk00936168() { return g_unk00936168v.mode; }
 
 // FUNCTION: LEGOBATMAN 0x004198b0
-i32 GetUnk0093618c() { return g_unk0093618c; }
+i32 GetUnk0093618c() { return (i32)g_unk00936168v.pad; }
 
 // FUNCTION: LEGOBATMAN 0x004198c0
-nuvec_s *GetUnk0093616cPtr() { return &g_unk0093616c; }
+nuvec_s *GetUnk0093616cPtr() { return (nuvec_s *)&g_unk00936168v.target; }
 
 // FUNCTION: LEGOBATMAN 0x004198d0
 void Unk004198d0(void) {}
@@ -474,8 +485,7 @@ struct Unk608fc0Obj;
 extern i32 g_unk00ab0938;
 // GLOBAL: LEGOBATMAN 0x00ab3998
 i32 (*g_unk00ab3998)(void *obj);
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade;
+#include "../gameapi/fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -506,7 +516,7 @@ void FUN_004199a0(void) {
     if (p == 0 || (p->f1fc & 0x80) == 0) {
       continue;
     }
-    if (FadeSysFade != 0.0f || p->f257 != 0 || p->f9db == 0x2b ||
+    if (FadeSys.fade != 0.0f || p->f257 != 0 || p->f9db == 0x2b ||
         p->f120c > 0.0f || GetMenuID() != -1 || p->f9db == 0xf ||
         p->f1158 != 0 || (p->f1310 & 0x20) == 0 ||
         ((p->def->flags4 & 0x40) != 0 && p->f11d4 > 0.0f)) {
@@ -724,19 +734,6 @@ struct Unk41a080Camera {
 struct Unk41a080Save {
   u8 pad0[0x10];
   u8 b10; // 0x10
-};
-
-// Saga's VIEWCAM without its first word.
-struct Unk41a080ViewCam {
-  void *mode;     // 0x00
-  NUVEC target;   // 0x04
-  i16 pitch;      // 0x10
-  i16 yaw;        // 0x12
-  f32 distance;   // 0x14
-  f32 height;     // 0x18
-  f32 f1c;        // 0x1c
-  f32 f20;        // 0x20
-  GAMEPAD_s *pad; // 0x24
 };
 
 // GLOBAL: LEGOBATMAN 0x00936f10

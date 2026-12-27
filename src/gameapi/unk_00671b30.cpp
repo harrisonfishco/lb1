@@ -632,9 +632,7 @@ char *CustomiserInternal::MenuGetItemName(MenuItemType type) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca818
-extern u8 MissionPacket[2];
-// GLOBAL: LEGOBATMAN 0x00aca819
-extern u8 HubMissionActive1;
+extern u8 MissionPacket[];
 
 struct Unk672870Vec {
   f32 x, y, z, w;
@@ -724,12 +722,12 @@ struct Obj00672ad0 {
 // FUNCTION: LEGOBATMAN 0x00672ad0
 void Obj00672ad0::GetModes(i32 *a, i32 *b) {
   if (MissionPacket[0]) {
-    if (!HubMissionActive1) {
+    if (!MissionPacket[1]) {
       *a = 0;
       *b = 1;
       return;
     }
-  } else if (HubMissionActive1) {
+  } else if (MissionPacket[1]) {
     *a = 1;
     *b = 1;
     return;
@@ -1209,11 +1207,11 @@ void Cls00673370::Fn() {
   fb8 = 0;
   fbc = 0;
   if (MissionPacket[0] != 0) {
-    if (HubMissionActive1 != 0) {
+    if (MissionPacket[1] != 0) {
       goto set;
     }
   } else {
-    if (HubMissionActive1 == 0) {
+    if (MissionPacket[1] == 0) {
     set:
       fb4 = 0;
     }
@@ -1738,7 +1736,7 @@ struct Cls00674420 {
 extern i16 HubFreePlayModel[2];
 
 static __inline i32 Unk_Slot00674420(i32 k, i32 solo) {
-  if ((!MissionPacket[0] || !HubMissionActive1) && solo != 0) {
+  if ((!MissionPacket[0] || !MissionPacket[1]) && solo != 0) {
     return (k + 1) % 2;
   }
   return k;

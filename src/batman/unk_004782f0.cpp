@@ -3044,6 +3044,7 @@ struct COLLECTION_s {
   u16 count_y;            // 0x06
   u8 pad8[0x10 - 0x8];
   f32 unknown_10; // 0x10
+  f32 unknown_14; // 0x14
 };
 struct CollectEntry_s;
 struct Unk00640b80Collection;
@@ -3064,8 +3065,14 @@ void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y);
 i32 Text_SelectFont(TextFontView *t);
 void TextResetState_0059ef00(TextResetView *view);
 
+// GLOBAL: LEGOBATMAN 0x009c58a0
+COLLECTION_s g_unk009c58a0;
 // GLOBAL: LEGOBATMAN 0x009c58b8
 COLLECTION_s g_unk009c58b8;
+// GLOBAL: LEGOBATMAN 0x009c5904
+COLLECTION_s g_unk009c5904;
+// GLOBAL: LEGOBATMAN 0x009c5934
+COLLECTION_s g_unk009c5934;
 // GLOBAL: LEGOBATMAN 0x00965968
 extern f32 g_unk00965968;
 // GLOBAL: LEGOBATMAN 0x00943810
@@ -3767,8 +3774,7 @@ void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade;
+#include "../gameapi/fadesys_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00481a70
 void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
@@ -3784,7 +3790,7 @@ void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     stage->timer = now;
     if (stage->timer >= stage->duration) {
       FUN_00650410(packet->bc8);
-      FadeSysFade = 1.0f;
+      FadeSys.fade = 1.0f;
     }
     break;
   }

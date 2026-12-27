@@ -812,7 +812,7 @@ void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
 void FUN_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);
 void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
-extern f32 FadeSysFade;
+#include "fadesys_unk.h"
 extern f32 ForceGlowTime;
 extern f32 ForceGlowHoldDuration;
 extern i32 MiniCutCam;
@@ -838,7 +838,7 @@ void FUN_0062c8e0(char *arg) {
   f32 prev;
   i32 cur;
   char *pos;
-  if (o->f257 != 0 || FadeSysFade != 0.0f) {
+  if (o->f257 != 0 || FadeSys.fade != 0.0f) {
     o->fb6c = 0.0f;
     o->fb70 = 0.0f;
     o->fb64 = 0;

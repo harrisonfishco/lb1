@@ -11,6 +11,7 @@
 #include "../nu2api/numusic/sfx_id.h"
 #include "../nu2api/nusound/nusound_api.h"
 #include "gameapi_types.h"
+#include "streamstate_unk.h"
 #include "timer_unk.h"
 #include <string.h>
 
@@ -262,6 +263,9 @@ typedef struct nupad_s nupad_s;
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "gamecamera_unk.h"
 #include "gamepads_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x00a96388
+GAMEPAD_s GamePad[64];
 
 struct GruntCharacterData_s;
 
@@ -1517,7 +1521,7 @@ extern i32 g_unk00963088;
 extern i32 g_unk00963094;
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
-extern f32 FadeSysFade;
+#include "fadesys_unk.h"
 extern i32 (*g_unk00a97bb4)(void *);
 extern i32 MiniCutCam;
 
@@ -1553,7 +1557,7 @@ void FUN_005a3160(i32 pad, PlrView *plr) {
     return;
   if (NewMode != 0 || NewLData != 0)
     return;
-  if (FadeSysFade != 0.0f)
+  if (FadeSys.fade != 0.0f)
     return;
   if (g_unk00a97bb4 != 0 && g_unk00a97bb4(plr) != 0)
     return;
@@ -1728,8 +1732,6 @@ i32 NuKeyboard_db(i32 key);
 i32 PlayersDropInOut(void);
 void ResumeGame(i32 play_sound);
 void RestoreOptions(void);
-// GLOBAL: LEGOBATMAN 0x00ab39dc
-extern volatile i32 g_unk00ab39dc; // waiting_for_level
 // GLOBAL: LEGOBATMAN 0x00acb7a4
 extern i32 g_unk00acb7a4;
 // GLOBAL: LEGOBATMAN 0x00ab399c
@@ -1779,7 +1781,8 @@ void DoInput(WORLDINFO_s *world) {
   for (index = 0; index < 2; ++index) {
     DoInputPlayer *player = (DoInputPlayer *)Player[index];
     FRAME_PAD *pad = GamePad[index].bound_pad;
-    if (CUTSTOPGAME == 0 && (g_unk00ab39dc == -1 || g_unk00acb7a4 == 0) &&
+    if (CUTSTOPGAME == 0 &&
+        (g_unk00ab39d0.current == -1 || g_unk00acb7a4 == 0) &&
         MiniCutCam == 0) {
       if (world != 0 && (world->current_level == TITLES_LDATA ||
                          world->current_level == CREDITS_LDATA ||
@@ -1845,7 +1848,7 @@ void DoInput(WORLDINFO_s *world) {
     if (!start) {
       continue;
     }
-    if (player == 0 || NewMode != 0 || NewLData != 0 || FadeSysFade != 0.0f ||
+    if (player == 0 || NewMode != 0 || NewLData != 0 || FadeSys.fade != 0.0f ||
         editor_active != 0 || !(GameTimer.time_elapsed > 0.0f) || world == 0 ||
         world->current_level == TITLES_LDATA) {
       continue;

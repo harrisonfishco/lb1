@@ -182,6 +182,7 @@ f32 g_alertConstB = 2.0f;
 nuvec_s g_unk009c5fc8;
 AiAlertObj *g_alertObjA;
 f32 g_unk009c5ffc;
+// GLOBAL: LEGOBATMAN 0x009c5fd4
 nuvec_s g_alertPosB;
 AiAlertObj *g_alertObjB;
 f32 g_alertTimerB;
@@ -307,7 +308,7 @@ f32 g_unk0093b0a4 = 0.5f; // OpponentSelectionHysteresis
 i32 (*g_unk009c5ff0)(AiAlertObj *object);
 i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x009c5b54
-extern i32 g_unk009c5b54;
+i32 g_unk009c5b54;
 // GLOBAL: LEGOBATMAN 0x009c5b4c
 i32 g_unk009c5b4c;
 
@@ -9989,13 +9990,12 @@ f32 Condition_ShopActive(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade;
+#include "../gameapi/fadesys_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x004518f0
 f32 Condition_ScreenWipe(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char *str, void *argument) {
-  if (FadeSysFade > 0.0f)
+  if (FadeSys.fade > 0.0f)
     return 1.0f;
   return 0.0f;
 }

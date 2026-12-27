@@ -18,20 +18,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "fade_unk.h"
 
-// Mac: FadeSystem; starts with the FADEINFO_s handed to every fade.
-struct FadeSystem : FADEINFO_s {
-  void Init();
-  void Draw();
-  void SetStage(char stage);
-  i32 AddFade(FadeBase *fade);
-  i32 SetFade(FADETYPE const &type, u32 frames);
-  void Update();
-
-  FadeBase *fades[7]; // 0x14
-  i32 current;        // 0x30
-  i32 i34;            // 0x34
-};
-
 struct nuvec_s;
 
 // Raw view of the current area (((FDWORLD_s *)WORLD) + 0x12c).
@@ -100,8 +86,6 @@ static f32 NuSinApprox(i32 angle);
 i32 wait_till_next_frame;
 // GLOBAL: LEGOBATMAN 0x00a97d34
 extern i32 g_unk00a97d34;
-// GLOBAL: LEGOBATMAN 0x00a97da0
-extern i32 g_unk00a97da0;
 // GLOBAL: LEGOBATMAN 0x00968494
 i32 FRAMES_TO_WAIT = 1;
 // GLOBAL: LEGOBATMAN 0x009684a8
@@ -316,10 +300,10 @@ void StillScreenWipe::InitFade() {
     g_unk00a97d34 = 0;
     info->fade = 1.0f;
     info->rate = 2.0f;
-    if (g_unk00a97da0)
+    if (FadeSys.i34)
       NeedScreenGrab(1);
     else
-      g_unk00a97da0 = 1;
+      FadeSys.i34 = 1;
     wait_till_next_frame = FRAMES_TO_WAIT;
   }
   do {
@@ -359,10 +343,10 @@ void CrossFade::InitFade() {
     g_unk00a97d34 = 0;
     info->fade = 1.0f;
     info->rate = 2.0f;
-    if (g_unk00a97da0)
+    if (FadeSys.i34)
       NeedScreenGrab(1);
     else
-      g_unk00a97da0 = 1;
+      FadeSys.i34 = 1;
     wait_till_next_frame = FRAMES_TO_WAIT;
   }
   do {
@@ -405,10 +389,10 @@ void BlackCrossFade::InitFade() {
     g_unk00a97d34 = 0;
     info->fade = 0.0f;
     info->rate = 2.0f;
-    if (g_unk00a97da0)
+    if (FadeSys.i34)
       NeedScreenGrab(1);
     else
-      g_unk00a97da0 = 1;
+      FadeSys.i34 = 1;
     wait_till_next_frame = FRAMES_TO_WAIT;
   }
 }
@@ -538,10 +522,10 @@ void SpinWipe::InitFade() {
     g_unk00a97d34 = 0;
     info->fade = 0.0f;
     info->rate = 1.0f / SPINFADETIME;
-    if (g_unk00a97da0)
+    if (FadeSys.i34)
       NeedScreenGrab(1);
     else
-      g_unk00a97da0 = 1;
+      FadeSys.i34 = 1;
     wait_till_next_frame = FRAMES_TO_WAIT;
   }
   do {

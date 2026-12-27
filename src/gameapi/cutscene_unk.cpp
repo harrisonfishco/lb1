@@ -17,6 +17,7 @@
 #include "area_unk.h"
 #include "cutscene/cutscene_types.h"
 #include "gameapi_types.h"
+#include "streamstate_unk.h"
 
 #include <stddef.h>
 
@@ -1844,7 +1845,7 @@ extern LEVELDATA_s *CREDITS_LDATA;
 i32 FUN_00648e40(u8 mask, i32 *total);
 
 extern LEVELDATA_s *TITLES_LDATA;
-extern f32 FadeSysFade;
+#include "fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
 
@@ -1855,7 +1856,7 @@ i32 g_unk00acb788;
 i32 FUN_0061b620(char *a, char *b) {
   char *p = *(char **)(a + 0x12c);
   if (p != ((char *)TITLES_LDATA) && !(*(u32 *)(p + 0x64) & 0x1000400) &&
-      FadeSysFade == 0.0f && NewMode == 0 && NewLData == 0 && b != 0 &&
+      FadeSys.fade == 0.0f && NewMode == 0 && NewLData == 0 && b != 0 &&
       !(*(u32 *)(b + 0x50) & 0x40000)) {
     if ((*(void **)&g_unk00acb71c) == b && g_unk00acb788 != 0 &&
         g_unk00acb75c != 0) {
@@ -3292,12 +3293,6 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-struct FadeSystem {
-  void SetStage(char stage);
-  i32 SetFade(FADETYPE const &type, u32 frames);
-};
-// GLOBAL: LEGOBATMAN 0x00a97d6c
-extern FadeSystem FadeSys;
 struct Unk61d8d0Ent {
   i16 area;
   char pad02[0x44];
@@ -3805,7 +3800,6 @@ void GameCam_Reset(GAMECAMERA_s *cam);
 i32 CutInstEndCount;
 i32 g_unk00acb72c;
 void *g_unk00acb76c[4];
-i32 g_unk00a97da0;
 
 extern i32 g_unk009c5a58;
 i32 g_unk00acb7b0;
@@ -3869,7 +3863,7 @@ void FUN_0061e4a0() {
     FADETYPE type;
     type.type = 6;
     FadeSys.SetFade(type, 2);
-    g_unk00a97da0 = 1;
+    FadeSys.i34 = 1;
     return;
   }
   if (CutInstEndCount > 0) {
@@ -3906,9 +3900,6 @@ extern LEVELDATA_s *GothamStreetsIntroLevel;
 AREADATA *g_unk00aca568;
 extern i32 RenderHubFromCutscenePlayer;
 extern i32 SuperStory;
-struct StreamState00ab39d0;
-extern StreamState00ab39d0 g_unk00ab39d0;
-extern volatile i32 g_unk00ab39dc;
 i32 g_unk00963954 = 1;
 struct DOOR_s;
 struct GameObject_s;
@@ -4175,13 +4166,14 @@ found:
       }
     }
     if (NewLData != NULL) {
-      if (g_unk00ab39dc != -1 && g_unk00ab39dc != NewLData->index &&
-          (*(i32 *)&g_unk00ab39d0) == 0) {
+      if (g_unk00ab39d0.current != -1 &&
+          g_unk00ab39d0.current != NewLData->index &&
+          g_unk00ab39d0.abort == 0) {
         Unk_00719d90Set(1);
-        (*(i32 *)&g_unk00ab39d0) = 1;
+        g_unk00ab39d0.abort = 1;
       }
       NeedScreenGrab(1);
-      FadeSysFade = 1.0f;
+      FadeSys.fade = 1.0f;
     } else {
       FADETYPE type;
       type.type = g_unk009441a0();
@@ -4234,13 +4226,13 @@ found:
       type.type = 5;
       FadeSys.SetFade(type, 2);
       NeedScreenGrab(1);
-      FadeSysFade = 1.0f;
+      FadeSys.fade = 1.0f;
     }
     if ((cut->flags & 0x10) != 0 || grab != 0) {
       NeedScreenGrab(1);
-      FadeSysFade = 1.0f;
+      FadeSys.fade = 1.0f;
     }
-    if (g_unk00ab39dc != -1) {
+    if (g_unk00ab39d0.current != -1) {
       g_unk00acb7a4 = 1;
       PauseGameCut();
       music_man.PauseTrack(16);
@@ -4270,7 +4262,7 @@ found:
       g_unk00acb7e8 = 1;
     } else if ((cut->flags & 0x10) != 0) {
       NeedScreenGrab(1);
-      FadeSysFade = 1.0f;
+      FadeSys.fade = 1.0f;
     }
   }
   g_unk00acb728 = 0;

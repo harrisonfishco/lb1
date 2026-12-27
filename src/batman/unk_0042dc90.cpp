@@ -649,8 +649,6 @@ struct Unk42de40 {
 };
 extern f32 FRAMETIME;
 struct JObj;
-// GLOBAL: LEGOBATMAN 0x00ab3964
-JObj *g_ab3964;
 
 struct Unk42ddb0Fl {
   u32 f0;
@@ -712,7 +710,7 @@ void DropInOutCode(Unk42de40 *o) {
       if (o->type == 0x24) {
         Unk42de40 *p = (Unk42de40 *)Player[0];
         if (o == p)
-          p = (Unk42de40 *)g_ab3964;
+          p = (Unk42de40 *)Player[1];
         o->pos = p->pos;
       }
       o->type = 0xff;
@@ -886,7 +884,7 @@ struct Unk42e280Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca818
-extern u8 MissionPacket[2];
+extern u8 MissionPacket[];
 extern i32 g_unk00ab0938;
 void NuPadSetStatus(int slot, int state);
 extern void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
@@ -1031,8 +1029,7 @@ extern i32 MiniCutCam;
 extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00acb7b4
 extern i32 g_unk00acb7b4;
-// GLOBAL: LEGOBATMAN 0x00a97d9c
-extern i32 g_unk00a97d9c;
+#include "../gameapi/fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x0093af98
@@ -1256,7 +1253,7 @@ i32 PlayersDropInOut() {
     }
   }
   if ((VehicleArea == 0 || g_unk00ab0938 == 0) && CUTSTOPGAME == 0 &&
-      MiniCutCam == 0 && g_unk00acb7b4 == 0 && g_unk00a97d9c == -1 &&
+      MiniCutCam == 0 && g_unk00acb7b4 == 0 && FadeSys.current == -1 &&
       menu != 0xd && menu != 0xc && menu != 0xe && menu != 0xf &&
       menu != 0x11 && menu != 0x12 && menu != 0x13 && menu != 0x10 &&
       menu != 8 && SecurityCamera::AllowPlayerDropOut()) {

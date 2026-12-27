@@ -1760,6 +1760,7 @@ i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
   }
 }
 
+#include "../../gameapi/addpart_unk.h"
 #include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 i32 FUN_0073c990(f32 v);
@@ -2808,10 +2809,6 @@ void *FUN_006f3890(i32 tex_id) {
   }
   return texture->f80;
 }
-// GLOBAL: LEGOBATMAN 0x009d0a14
-u32 g_unk009d0a14;
-// GLOBAL: LEGOBATMAN 0x009d0a10
-u32 g_unk009d0a10;
 
 struct Unk6f3990Tex {
   char pad0[0x20];
@@ -2820,27 +2817,21 @@ struct Unk6f3990Tex {
 
 static __forceinline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels,
                                                  i32 usage) {
-  u32 h = g_unk009d0a14 / div;
-  u32 w = g_unk009d0a10 / div;
+  u32 h = g_d3dCoreGrab.parameters.back_buffer_height / div;
+  u32 w = g_d3dCoreGrab.parameters.back_buffer_width / div;
   nueffecttex_s *tex = NuEffectTexAlloc();
   FUN_006e4eb0((Unk6e4dd0Tex *)tex, w, h, levels, 1, 0, usage);
   Unk6f3990Tex *t = (Unk6f3990Tex *)tex;
   t->flags = (t->flags & 0xffffdbff) | 0x1b00;
   return tex;
 }
-// GLOBAL: LEGOBATMAN 0x009d0a18
-i32 g_unk009d0a18;
-// GLOBAL: LEGOBATMAN 0x009d1014
-i32 g_unk009d1014;
-// GLOBAL: LEGOBATMAN 0x009d101c
-i32 g_unk009d101c;
 
 static __forceinline i32 Unk_ScreenUsage6f38d0(void) {
   i32 usage;
-  i32 m = g_unk009d0a18;
-  if (m == g_unk009d1014) {
+  i32 m = g_d3dCoreGrab.parameters.back_buffer_format;
+  if (m == g_d3dCoreGrab.f744) {
     usage = 0xd;
-  } else if (m == g_unk009d101c) {
+  } else if (m == g_d3dCoreGrab.f74c) {
     usage = 0xf;
   } else {
     switch (m) {
@@ -2867,8 +2858,8 @@ nueffecttex_s *Unk006f38d0(u32 div, i32 levels) {
 
 // FUNCTION: LEGOBATMAN 0x006f3990
 nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage) {
-  u32 h = g_unk009d0a14 / div;
-  u32 w = g_unk009d0a10 / div;
+  u32 h = g_d3dCoreGrab.parameters.back_buffer_height / div;
+  u32 w = g_d3dCoreGrab.parameters.back_buffer_width / div;
   nueffecttex_s *tex = NuEffectTexAlloc();
   FUN_006e4eb0((Unk6e4dd0Tex *)tex, w, h, levels, 1, 0, usage);
   Unk6f3990Tex *t = (Unk6f3990Tex *)tex;
@@ -2892,8 +2883,9 @@ extern void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width,
 // FUNCTION: LEGOBATMAN 0x006f3ad0
 void PCGraphicsResizeEffectTextureToScreen(Unk6e4dd0Tex *texture, u32 divisor,
                                            i32 levels) {
-  PCGraphicsResizeEffectTexture(texture, g_unk009d0a10 / divisor,
-                                g_unk009d0a14 / divisor, levels);
+  PCGraphicsResizeEffectTexture(
+      texture, g_d3dCoreGrab.parameters.back_buffer_width / divisor,
+      g_d3dCoreGrab.parameters.back_buffer_height / divisor, levels);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3b00
@@ -4137,7 +4129,7 @@ extern i32 g_unk029dcd7c;
 extern Unk6f5590Shaders *g_unk029dcd80;
 // The same variable under a second name, see FUN_006f5590.
 // GLOBAL: LEGOBATMAN 0x029dcbec
-void *g_unk029dcbec;
+extern void *g_unk029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
 struct PCEffectTexView;

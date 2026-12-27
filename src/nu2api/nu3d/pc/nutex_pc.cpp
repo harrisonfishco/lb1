@@ -742,16 +742,11 @@ struct Unk6e5060Src {
 struct NuTexUnk006e6880Tex;
 struct nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
-// GLOBAL: LEGOBATMAN 0x009d0f08
-i32 g_menuMultisampleMode;
-// GLOBAL: LEGOBATMAN 0x009d0f10
-i32 g_menuMultisampleLevels[5];
-static __forceinline u32 MultisampleQuality() {
-  return g_menuMultisampleLevels[g_menuMultisampleMode];
-}
-struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
+static __forceinline u32 MultisampleQuality() {
+  return g_d3dCoreGrab.quality[g_d3dCoreGrab.multisample_index];
+}
 extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format,
                                            i32 multisample, u32 quality,
                                            BOOL discard, void **surface,

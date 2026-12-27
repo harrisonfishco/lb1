@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include "gamelib/terrain_init.h"
+#include "streamstate_unk.h"
 #include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
@@ -389,14 +390,8 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
 i32 g_unk009cac28;
-struct StreamState00ab39d0 {
-  i32 abort;            // 0x0
-  f32 timer;            // 0x4
-  i32 target;           // 0x8
-  volatile i32 current; // 0xc
-};
 // GLOBAL: LEGOBATMAN 0x00ab39d0
-extern StreamState00ab39d0 g_unk00ab39d0;
+StreamState00ab39d0 g_unk00ab39d0;
 extern LEVELDATA *LDataList;
 
 // FUNCTION: LEGOBATMAN 0x005c8670

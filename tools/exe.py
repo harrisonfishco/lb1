@@ -39,8 +39,10 @@ LIBS = ("kernel32 user32 gdi32 advapi32 shell32 ole32 oleaut32 uuid winmm ws2_32
         "wbemuuid d3d9 d3dx9 dxerr9 dsound dinput8 xinput dxguid").split()
 FLAGS = ("/nologo /machine:x86 /subsystem:windows /base:0x400000 /fixed /incremental:no /manifest:no "
          "/opt:noref /opt:noicf").split()
-# ResetPlayer (src/batman/unk_0041d1c0.cpp) only matches when it calls its file's copy by another name
-ALIASES = {"?FUN_0041d1e0@@YAMH@Z": "?NuSinApprox@@YAMH@Z"}
+# ResetPlayer (src/batman/unk_0041d1c0.cpp) only matches when it calls its file's copy by another name, FUN_006f5590
+# (src/nu2api/nu3d/unk_006f3b70.cpp) only when it writes the current shader by another name
+ALIASES = {"?FUN_0041d1e0@@YAMH@Z": "?NuSinApprox@@YAMH@Z",
+           "?g_unk029dcbec@@3PAXA": "?g_nutex_029dcbec@@3PAXA"}
 
 I386 = 0x14C  # IMAGE_FILE_MACHINE_I386
 EXTERNAL = 2

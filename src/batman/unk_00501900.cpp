@@ -32,6 +32,7 @@ struct Obj00501bd0 {
   char pad[0x15b0];
   u16 key;
 };
+// GLOBAL: LEGOBATMAN 0x009363e4
 u16 dat_009363e4 = 65535;
 extern i16 g_unk00936498;
 struct GIZOBSTACLE_s;

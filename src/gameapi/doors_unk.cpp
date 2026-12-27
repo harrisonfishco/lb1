@@ -1068,46 +1068,6 @@ struct MINICAM_SUBTITLE_s {
   f32 f10[6]; // 0x10
 };
 
-// One block: writing a subtitle may alias the count and the clock.
-struct MINICAM_s {
-  MINICAM_SUBTITLE_s subtitles[8]; // 0x000
-  i8 subtitle_count;               // 0x140
-  u8 pad141[0x1b4 - 0x141];
-  f32 time; // 0x1b4
-};
-
-// GLOBAL: LEGOBATMAN 0x00acb4b8
-MINICAM_s Minicam;
-
-// FUNCTION: LEGOBATMAN 0x006163b0
-void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
-  if (add != 0 && add->id != -1 && Minicam.subtitle_count < 8) {
-    MINICAM_SUBTITLE_s *sub = &Minicam.subtitles[Minicam.subtitle_count];
-    sub->id = add->id;
-    sub->b2 = add->b2;
-    sub->b3 = add->b3;
-    sub->b4 = add->b4;
-    sub->b5 = add->b5;
-    sub->b6 = add->b6;
-    sub->id = add->id;
-    if (add->flags & 1)
-      sub->start = add->start + Minicam.time;
-    else
-      sub->start = add->start;
-    if (add->flags & 2)
-      sub->end = add->end + Minicam.time;
-    else
-      sub->end = add->end;
-    sub->f10[0] = add->f10[0];
-    sub->f10[1] = add->f10[1];
-    sub->f10[2] = add->f10[2];
-    sub->f10[3] = add->f10[3];
-    sub->f10[4] = add->f10[4];
-    sub->f10[5] = add->f10[5];
-    Minicam.subtitle_count++;
-  }
-}
-
 // GLOBAL: LEGOBATMAN 0x00963708
 i32 door_gizmotype_id = -1;
 
@@ -1274,7 +1234,12 @@ typedef union MINICAM { // size 0x540
     u8 mode;                         // 0x382
     u8 easing;                       // 0x383
     u8 borders;                      // 0x384
-    u8 unknown_385_b[0x4cc - 0x385]; // 0x385, LB1 subtitles at 0x388
+    u8 unknown_385_b[0x388 - 0x385]; // 0x385
+    // The LB1 subtitles (Minicam_AddSubtitle) cover 0x388..0x4c9; TCS has
+    // other members there.
+    MINICAM_SUBTITLE_s subtitles[8]; // 0x388
+    i8 subtitle_count;               // 0x4c8
+    u8 unknown_4c9[0x4cc - 0x4c9];   // 0x4c9
     f32 distance;                    // 0x4cc
     u16 pitch;                       // 0x4d0
     u16 yaw;                         // 0x4d2
@@ -1306,7 +1271,36 @@ typedef union MINICAM { // size 0x540
 } MINICAM;
 
 // GLOBAL: LEGOBATMAN 0x00acb130
-extern MINICAM MiniCam;
+MINICAM MiniCam;
+
+// FUNCTION: LEGOBATMAN 0x006163b0
+void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
+  if (add != 0 && add->id != -1 && MiniCam.subtitle_count < 8) {
+    MINICAM_SUBTITLE_s *sub = &MiniCam.subtitles[MiniCam.subtitle_count];
+    sub->id = add->id;
+    sub->b2 = add->b2;
+    sub->b3 = add->b3;
+    sub->b4 = add->b4;
+    sub->b5 = add->b5;
+    sub->b6 = add->b6;
+    sub->id = add->id;
+    if (add->flags & 1)
+      sub->start = add->start + MiniCam.elapsed_time;
+    else
+      sub->start = add->start;
+    if (add->flags & 2)
+      sub->end = add->end + MiniCam.elapsed_time;
+    else
+      sub->end = add->end;
+    sub->f10[0] = add->f10[0];
+    sub->f10[1] = add->f10[1];
+    sub->f10[2] = add->f10[2];
+    sub->f10[3] = add->f10[3];
+    sub->f10[4] = add->f10[4];
+    sub->f10[5] = add->f10[5];
+    MiniCam.subtitle_count++;
+  }
+}
 
 // from saga-pc legoapi/minicamcut.cpp
 // FUNCTION: LEGOBATMAN 0x00616470
@@ -1461,19 +1455,19 @@ extern char **TTab;
 // Draws the active minicam subtitles (saga-pc CutScene_DrawSubtitles shape).
 // FUNCTION: LEGOBATMAN 0x00616870
 void FUN_00616870(void) {
-  for (i32 i = 0; i < Minicam.subtitle_count; ++i) {
-    MINICAM_SUBTITLE_s *sub = &Minicam.subtitles[i];
-    if (sub->id != -1 && Minicam.time >= sub->start &&
-        Minicam.time <= sub->end) {
+  for (i32 i = 0; i < MiniCam.subtitle_count; ++i) {
+    MINICAM_SUBTITLE_s *sub = &MiniCam.subtitles[i];
+    if (sub->id != -1 && MiniCam.elapsed_time >= sub->start &&
+        MiniCam.elapsed_time <= sub->end) {
       f32 alpha = 1.0f;
       if (sub->f10[5] > 0.0f) {
         f32 fade = sub->start + sub->f10[5];
-        if (Minicam.time < fade) {
-          alpha = (Minicam.time - sub->start) / (fade - sub->start);
+        if (MiniCam.elapsed_time < fade) {
+          alpha = (MiniCam.elapsed_time - sub->start) / (fade - sub->start);
         } else {
           fade = sub->end - sub->f10[5];
-          if (Minicam.time > fade) {
-            alpha = 1.0f - (Minicam.time - fade) / (sub->end - fade);
+          if (MiniCam.elapsed_time > fade) {
+            alpha = 1.0f - (MiniCam.elapsed_time - fade) / (sub->end - fade);
           }
         }
       }

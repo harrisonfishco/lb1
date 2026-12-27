@@ -708,6 +708,7 @@ u32 FUN_0062f2e0(i32 idx, u32 mask) {
 }
 
 extern i32 nbaddies_can_see_players;
+// GLOBAL: LEGOBATMAN 0x00936530
 u16 g_unk00936530 = 65535;
 extern i32 g_unk009ca8a8;
 struct WorldInfo0062f320 {

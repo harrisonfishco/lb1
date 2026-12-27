@@ -3616,7 +3616,6 @@ struct RtlModifierValue {
 RtlModifierValue g_unk0095e250 = {1.0f, "default"};
 // GLOBAL: LEGOBATMAN 0x0095e258
 f32 *modifiers = &g_unk0095e250.value;
-// GLOBAL: LEGOBATMAN 0x0095e25c
-char **g_unk0095e25c = &g_unk0095e250.name;
 
+// GLOBAL: LEGOBATMAN 0x0095e25c
 char **modifier_names = (char **)((char *)&g_unk0095e250 + 4);

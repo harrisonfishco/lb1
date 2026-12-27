@@ -6468,8 +6468,7 @@ struct MISSIONSYS_s;
 typedef struct MISSIONSYS_s MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade;
+#include "fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00967a14
@@ -6624,7 +6623,7 @@ static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
   nearest_distance = 10000.0f;
   nearest = NULL;
   detectors = 0;
-  if (play_nearby && FadeSysFade == 0.0f &&
+  if (play_nearby && FadeSys.fade == 0.0f &&
       NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) < (f64)0.1f) {
     if (Cheats_CheckFlags(0x200)) {
       detectors = 1;

@@ -1987,7 +1987,7 @@ i32 g_unk0096772c = -1;
 extern TIMER g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00966b44
 f32 g_unk00966b44 = 6.0f;
-extern f32 FadeSysFade;
+#include "fadesys_unk.h"
 extern const i32 g_unk0085ad44;
 extern i32 GAMEDEMO;
 i32 g_unk0096030c = 1;
@@ -2018,7 +2018,7 @@ void DrawStatusScreen(void) {
   g_unk00ad12a4 = -1.0f;
   memset(g_unk00ad15b0, 0, sizeof(StatusMiniKitCache64) * 10);
   if (GAMEDEMO != 0) {
-    if (GAMEDEMO != 1 || g_unk0096030c == 0 || FadeSysFade != 0.0f) {
+    if (GAMEDEMO != 1 || g_unk0096030c == 0 || FadeSys.fade != 0.0f) {
       return;
     }
     char *labels[2];
@@ -2058,7 +2058,7 @@ void DrawStatusScreen(void) {
     }
     return;
   }
-  if (FadeSysFade > 0.0f) {
+  if (FadeSys.fade > 0.0f) {
     return;
   }
   StatusPacket64 &packet = *(StatusPacket64 *)&g_unk00ad18a8;
@@ -2192,9 +2192,6 @@ struct MISSIONSYS_s {
   char pad0[4];
   StatusMission64 *active;
 };
-struct FadeSystem {
-  i32 SetFade(FADETYPE const &type, u32 frames);
-};
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca894
 struct LEVELDATA_s;
@@ -2213,8 +2210,6 @@ extern i32 g_unk009ca990;
 extern i32 g_unk00a97d3c;
 // GLOBAL: LEGOBATMAN 0x00a97d5c
 extern i32 g_unk00a97d5c;
-// GLOBAL: LEGOBATMAN 0x00a97d6c
-extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x00ab0840
 extern i32 g_unk00ab0840;
 // GLOBAL: LEGOBATMAN 0x00ab0844
@@ -2539,7 +2534,6 @@ extern u32 g_unk0095f778;
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x00ad1a10
 extern i32 g_unk00ad1a10;
-
 struct Unk432ff0Stage;
 // GLOBAL: LEGOBATMAN 0x00ad1270
 extern i32 g_unk00ad1270;
@@ -2585,7 +2579,7 @@ void UpdateStatusScreen(void) {
     if (g_unk0096030c != 0) {
       switch (GAMEDEMO) {
       case 1:
-        if (FadeSysFade != 0.0f || (*(i32 *)&NewLData) != 0) {
+        if (FadeSys.fade != 0.0f || (*(i32 *)&NewLData) != 0) {
           return;
         }
         for (player = 0; player < 2; ++player) {

@@ -65,10 +65,7 @@ u8 g_unk0094105d = 255;
 u8 g_unk0094105e = 31;
 // GLOBAL: LEGOBATMAN 0x0094105f
 u8 g_unk0094105f = 128;
-// GLOBAL: LEGOBATMAN 0x009cae41
-u8 g_unk009cae41;
-// GLOBAL: LEGOBATMAN 0x009cae42
-u8 g_unk009cae42;
+extern u8 g_unk009cae40[3];
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 // GLOBAL: LEGOBATMAN 0x00aca81c
@@ -146,7 +143,7 @@ void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big) {
         0.5;
     red = (i32)(t * (g_unk0094105d - g_unk0094105a) + g_unk0094105a);
     green = (i32)(t * (g_unk0094105e - g_unk0094105b) + g_unk0094105b);
-    blue = (i32)(t * (g_unk009cae42 - g_unk009cae41) + g_unk009cae41);
+    blue = (i32)(t * (g_unk009cae40[2] - g_unk009cae40[1]) + g_unk009cae40[1]);
     base = (i32)(t * (g_unk0094105f - g_unk0094105c) + g_unk0094105c);
     alpha = (i32)(base * (MenuA * 0.0078125));
     k = (big != 0) ? 2.0f : 1.0f;
@@ -332,18 +329,18 @@ void GameDrawMenuEntry(MENU *menu, char *text);
 extern char **TTab;
 extern i32 menu_flash;
 extern f32 dme_sy;
+// GLOBAL: LEGOBATMAN 0x009cd95c
 i16 tAUDIOVOLUME;
+// GLOBAL: LEGOBATMAN 0x009cd97c
 i16 tMUSIC;
 i16 tON;
 i16 tOFF;
+// GLOBAL: LEGOBATMAN 0x009cd8b8
 i16 tACCEPT;
 i16 tBACK;
+// GLOBAL: LEGOBATMAN 0x009cdab0
 i16 tOPT_EXTRA;
-extern u8 TempOptions_master_volume;
-u8 TempOptions_music_enabled;
-struct Save4_00434120;
-// GLOBAL: LEGOBATMAN 0x009c59f0
-extern Save4_00434120 TempOptions;
+#include "tempoptions_unk.h"
 
 char *g_unk009d5898;
 char *g_unk009d58c4;
@@ -506,14 +503,14 @@ void MenuDrawOptions(MENU *menu) {
   i32 changed;
   menu->item_scale = 1.0f;
 
-  NuSPrintf(text, "%s: %i/%i", TTab[tAUDIOVOLUME], TempOptions_master_volume,
+  NuSPrintf(text, "%s: %i/%i", TTab[tAUDIOVOLUME], TempOptions.master_volume,
             10);
   dme_sy = menu->item_scale;
   GameDrawMenuEntry(menu, text);
 
   NuStrCpy(text, TTab[tMUSIC]);
   NuStrCat(text, ": ");
-  NuStrCat(text, TempOptions_music_enabled != 0 ? TTab[tON] : TTab[tOFF]);
+  NuStrCat(text, TempOptions.music_enabled != 0 ? TTab[tON] : TTab[tOFF]);
   dme_sy = menu->item_scale;
   GameDrawMenuEntry(menu, text);
 
@@ -908,15 +905,19 @@ struct Unk00aca554Area {
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cd858
 i16 g_unk009cd858;
 }
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cd938
 i16 g_unk009cd938;
 }
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cda98
 i16 g_unk009cda98;
 }
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cd884
 i16 g_unk009cd884;
 }
 
@@ -1043,8 +1044,7 @@ extern i32 editor_active;
 i32 g_unk00936284 = -1;
 // GLOBAL: LEGOBATMAN 0x00ad341c
 extern i32 saveload_status;
-// GLOBAL: LEGOBATMAN 0x00a97d70
-extern f32 FadeSysFade;
+#include "../gameapi/fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x009c5a10
 extern i32 NewMode;
 // GLOBAL: LEGOBATMAN 0x0095f754
@@ -1159,7 +1159,7 @@ void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons) {
     }
     ((char *)Game_)[0x10] = widescreen;
   }
-  if (!(FadeSysFade > 0.0f) && NewMode == 0 && (*(i32 *)&NewLData) == 0 &&
+  if (!(FadeSys.fade > 0.0f) && NewMode == 0 && (*(i32 *)&NewLData) == 0 &&
       editor_active == 0) {
     u32 held;
     u32 pressed;
@@ -1370,15 +1370,19 @@ extern MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 void FUN_00499f20(i32 unused, i32 *a, i32 *b);
 extern "C" i32 g_unk009cae30;
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cd894
 i16 g_unk009cd894;
 }
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cd8d0
 i16 g_unk009cd8d0;
 }
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cd928
 i16 g_unk009cd928;
 }
 extern "C" {
+// GLOBAL: LEGOBATMAN 0x009cd86c
 i16 g_unk009cd86c;
 }
 extern "C" i16 g_unk009cd884;
@@ -1577,7 +1581,7 @@ u8 g_unk00941058[1] = {255};
 // GLOBAL: LEGOBATMAN 0x00941059
 u8 g_unk00941059 = 191;
 // GLOBAL: LEGOBATMAN 0x009cae40
-u8 g_unk009cae40[1];
+u8 g_unk009cae40[3];
 
 // FUNCTION: LEGOBATMAN 0x004b4370
 void MenuDrawPauseRestart(MENU *menu) {
@@ -1641,11 +1645,6 @@ void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d);
 extern LEVELDATA_s *(*g_unk009638ac)(i32);
 void NuPadResetState(int keep);
 void NuPadSetStatus(int slot, int state);
-struct FadeSystem {
-  i32 SetFade(FADETYPE const &type, u32 frames);
-};
-// GLOBAL: LEGOBATMAN 0x00a97d6c
-extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x009cae38
 i32 g_unk009cae38;
 // GLOBAL: LEGOBATMAN 0x00ad1170
@@ -1801,9 +1800,7 @@ i32 FUN_00499d70();
 void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
                     f32 icon_phase, i32 red, i32 green, i32 blue);
 // GLOBAL: LEGOBATMAN 0x00aca818
-extern u8 MissionPacket[2];
-// GLOBAL: LEGOBATMAN 0x00aca819
-extern u8 HubMissionActive1;
+extern u8 MissionPacket[];
 // GLOBAL: LEGOBATMAN 0x009437e8
 extern f32 MissionDropInAlpha;
 // GLOBAL: LEGOBATMAN 0x00aca814
@@ -1918,7 +1915,7 @@ void FUN_004b4c50(MENU *menu) {
             : 0,
         -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, first_alpha,
         first_alpha, 1, 0);
-    const f32 second_alpha = HubMissionActive1 != 0 ? 1.0f : MissionDropInAlpha;
+    const f32 second_alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
     FUN_0061f8f0(
         HubFreePlayModel[1],
         ((Unk004b3560Player *)Player[1]) != 0
@@ -1960,7 +1957,7 @@ void MenuDrawMiniKit(MENU *menu) {
                                0x1144)
           : 0,
       -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, alpha, alpha, 1, 0);
-  alpha = HubMissionActive1 != 0 ? 1.0f : MissionDropInAlpha;
+  alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
   FUN_0061f8f0(
       HubFreePlayModel[1],
       ((Unk004b3560Player *)Player[1]) != 0
@@ -1982,7 +1979,7 @@ void MenuDrawMiniKit(MENU *menu) {
     text_id = -1;
   }
   DrawPlayerIconPrompts(MissionPacket[0], text_id, prompt_scale, -1,
-                        g_unk009cd878, -1, g_unk009cda70, HubMissionActive1,
+                        g_unk009cd878, -1, g_unk009cda70, MissionPacket[1],
                         text_id, prompt_scale, -1, g_unk009cd878, -1,
                         g_unk009cda70);
   if (g_unk00acb6dc != 0 && MenuStopDraw == 0 && FUN_00499d70() != 0) {
@@ -2013,7 +2010,7 @@ void MenuDrawMiniKit(MENU *menu) {
                   0.3f, 0.3f, 0.3f, 0, colour, colour, colour, 0.15f, 1, 0, 0,
                   opacity);
     }
-    if (HubMissionActive1 != 0) {
+    if (MissionPacket[1] != 0) {
       scale = (f32)(0.5 - pulse);
       Text3DEx("[[lb]]", ICONX, g_unk00941084 + STATSPOSY, 1.0f, scale, scale,
                scale, 0, 0xff, 0xff, 0xff, opacity);
@@ -2058,7 +2055,7 @@ static void FUN_004b54b0(MENU *menu) {
             : 0,
         -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x85, first_alpha,
         first_alpha, 1, 0);
-    const f32 second_alpha = HubMissionActive1 != 0 ? 1.0f : MissionDropInAlpha;
+    const f32 second_alpha = MissionPacket[1] != 0 ? 1.0f : MissionDropInAlpha;
     FUN_0061f8f0(
         HubFreePlayModel[1],
         ((Unk004b3560Player *)Player[1]) != 0
@@ -2068,7 +2065,7 @@ static void FUN_004b54b0(MENU *menu) {
         ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0x84, second_alpha,
         second_alpha, 1, 0);
     DrawPlayerIconPrompts(MissionPacket[0], g_unk009cd8bc, 1.0f, -1, tBACK, -1,
-                          g_unk009cda70, HubMissionActive1, g_unk009cd8bc, 1.0f,
+                          g_unk009cda70, MissionPacket[1], g_unk009cd8bc, 1.0f,
                           -1, tBACK, -1, g_unk009cda70);
   }
   GameDrawMenuEntry(menu, TTab[g_unk009cd898]);

@@ -6,6 +6,7 @@
 #include "../nucore/nuapi_unk.h"
 #include "../numath/numtx.h"
 #include "pc/devicestatecache_unk.h"
+#include "pc/pc_types.h"
 
 struct nueffecttex_s;
 
@@ -264,8 +265,6 @@ void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *texture, i32 first,
 void PCGraphicsEffectTextureSetSamplerExtra(nueffecttex_s *texture, i32 value);
 void FUN_00706c90(char *p, Unk006fe540Shaders *shaders);
 extern numtx_s numtx_identity;
-// GLOBAL: LEGOBATMAN 0x009d1020
-u8 g_unk009d1020;
 // GLOBAL: LEGOBATMAN 0x029f3e50
 extern Unk006fe540Shaders *g_unk029f3e50;
 // GLOBAL: LEGOBATMAN 0x029f3e70
@@ -384,7 +383,7 @@ void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
   Unk_BindSampled(g_unk029dcc0c, 1);
   Unk_BindSampled((PCEffectTexView *)normal, 2);
   Unk_BindSampled((PCEffectTexView *)previous, 3);
-  if (g_unk009d1020 != 0) {
+  if (g_d3dCoreGrab.f750 != 0) {
     Unk_BindSampled((PCEffectTexView *)tex28[0], 4);
     Unk_BindSampled((PCEffectTexView *)tex28[1], 5);
   } else {

@@ -83,7 +83,8 @@ struct Unk448a10Ent {
 struct Unk448a10Row {
   Unk448a10Ent ents[17];
 };
-extern Unk448a10Row g_unk009c5b68[9];
+// GLOBAL: LEGOBATMAN 0x009c5b68
+Unk448a10Row g_unk009c5b68[8];
 static i32 AtOnce_attackersPerRow = 32;
 f32 g_unk0093af80 = 0.75f;
 f32 g_unk0093af84 = 0.75f;

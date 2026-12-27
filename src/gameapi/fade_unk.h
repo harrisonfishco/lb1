@@ -5,15 +5,8 @@
 // unk_006710d0.cpp. GetFadeType values from the PC vtables.
 
 #include "../nu2api/nucore/common.h"
+#include "fadesys_unk.h"
 #include <stddef.h>
-
-struct FADEINFO_s {
-  i32 mask;  // 0x00
-  f32 fade;  // 0x04
-  f32 rate;  // 0x08
-  i32 busy;  // 0x0c
-  u32 flags; // 0x10
-};
 
 class FadeBase {
 public:
