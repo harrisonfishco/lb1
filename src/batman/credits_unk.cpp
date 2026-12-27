@@ -91,9 +91,7 @@ extern nuhspecial_s LevHSpecial[88];
 // GLOBAL: LEGOBATMAN 0x009ca954
 i32 Credits_SpecialCount;
 // GLOBAL: LEGOBATMAN 0x00aca840
-extern f32 LevTime[];
-// GLOBAL: LEGOBATMAN 0x00aca844
-extern f32 g_unk00aca844;
+extern f32 LevTime[16];
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
@@ -474,7 +472,7 @@ void Credits_Init_Game(WORLDINFO_s *world) {
       }
     }
   }
-  LevTime[0] = g_unk00aca844 = 0.0f;
+  LevTime[0] = LevTime[1] = 0.0f;
 }
 
 // GLOBAL: LEGOBATMAN 0x0085ad44
@@ -631,9 +629,9 @@ void Titles_Update(WORLDINFO_s *world) {
         SeekLinearF((*(f32 *)&g_unk009ca23c[8]), target, FRAMETIME + FRAMETIME);
   }
   g_unk009ca260 = SeekLinearF(g_unk009ca260, 1.0f, FRAMETIME + FRAMETIME);
-  g_unk00aca844 =
+  LevTime[1] =
       (GetMenuID() == 0 && GameTimer.time_elapsed >= 4.0f) ? 1.0f : 0.0f;
-  LevTime[0] = SeekLinearF(LevTime[0], g_unk00aca844, FRAMETIME + FRAMETIME);
+  LevTime[0] = SeekLinearF(LevTime[0], LevTime[1], FRAMETIME + FRAMETIME);
 }
 
 struct nucamera_s;
@@ -906,10 +904,10 @@ struct GameObject_s;
 extern GameObject_s *g_unk009c9fd0[8];
 // GLOBAL: LEGOBATMAN 0x009c9ff0
 struct nuinstanim_s;
-extern nuinstanim_s *g_unk009c9ff0;
+extern nuinstanim_s *g_unk009c9ff0[4];
 // GLOBAL: LEGOBATMAN 0x009ca128
 struct GIZOBSTACLE_s;
-extern GIZOBSTACLE_s *g_fa0;
+extern GIZOBSTACLE_s *g_fa0[8];
 // GLOBAL: LEGOBATMAN 0x009ca148
 i32 g_unk009ca148[2];
 // GLOBAL: LEGOBATMAN 0x009ca154
@@ -919,7 +917,7 @@ struct Unk0050d450Area;
 Unk0050d450Area *g_unk009ca160[8];
 // GLOBAL: LEGOBATMAN 0x009ca180
 struct GIZMO_s;
-extern GIZMO_s *g_unk009ca180;
+extern GIZMO_s *g_unk009ca180[12];
 // GLOBAL: LEGOBATMAN 0x009ca1bc
 i32 g_unk009ca1bc[8];
 // GLOBAL: LEGOBATMAN 0x009ca1e0
@@ -934,7 +932,7 @@ struct GIZMOBLOWUP_s;
 extern GIZMOBLOWUP_s *g_unk009ca23c[9];
 // GLOBAL: LEGOBATMAN 0x009ca264
 struct GIZAIMESSAGE_s;
-extern GIZAIMESSAGE_s *g_unk009ca264;
+extern GIZAIMESSAGE_s *g_unk009ca264[8];
 // GLOBAL: LEGOBATMAN 0x009ca284
 i32 g_unk009ca284[4];
 // GLOBAL: LEGOBATMAN 0x009ca29c
@@ -958,21 +956,21 @@ extern AIANTINODE dynamic_antinodes[64];
 void ClearLevData(void) {
   memset(g_unk00aca880, 0, sizeof(g_unk00aca880));
   memset(LevLock, 0, sizeof(LevLock));
-  memset(&LevTime[0], 0, 0x40);
+  memset(LevTime, 0, sizeof(LevTime));
   memset(g_unk009ca22c, 0, sizeof(g_unk009ca22c));
   memset(LevHSpecial, 0, 0x420);
   memset(dynamic_antinodes, 0, sizeof(dynamic_antinodes));
-  memset(&g_unk009c9ff0, 0, 0x10);
+  memset(g_unk009c9ff0, 0, sizeof(g_unk009c9ff0));
   memset(g_unk009ca160, 0, sizeof(g_unk009ca160));
   memset(g_unk009ca2bc, 0, sizeof(g_unk009ca2bc));
   memset(g_unk009ca1e0, 0, sizeof(g_unk009ca1e0));
   memset(g_unk009c9fd0, 0, sizeof(g_unk009c9fd0));
   memset(g_unk009ca1bc, 0, sizeof(g_unk009ca1bc));
-  memset(&g_unk009ca264, 0, 0x20);
+  memset(g_unk009ca264, 0, sizeof(g_unk009ca264));
   memset(g_unk009ca2dc, 0, sizeof(g_unk009ca2dc));
   memset(g_unk009ca23c, 0, 0x20);
-  memset(&g_fa0, 0, 0x20);
-  memset(&g_unk009ca180, 0, 0x30);
+  memset(g_fa0, 0, sizeof(g_fa0));
+  memset(g_unk009ca180, 0, sizeof(g_unk009ca180));
   memset(g_unk009ca284, 0, sizeof(g_unk009ca284));
   memset(g_unk009ca29c, 0, sizeof(g_unk009ca29c));
   g_unk009ca148[1] = -1;
@@ -2270,8 +2268,8 @@ void Credits_Update_Game(void) {
   i32 flag;
 
   Credits_GetInfo(0, &flag, 0);
-  g_unk00aca844 = (flag == 0) ? 1.0f : 0.0f;
-  LevTime[0] = SeekLinearF(LevTime[0], g_unk00aca844, FRAMETIME * 2.0f);
+  LevTime[1] = (flag == 0) ? 1.0f : 0.0f;
+  LevTime[0] = SeekLinearF(LevTime[0], LevTime[1], FRAMETIME * 2.0f);
 }
 
 struct LEVELFIXUP;

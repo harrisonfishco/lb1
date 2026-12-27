@@ -67,8 +67,8 @@ struct LEVELSFXENTRY_s {
 typedef struct WORLDINFO_s {
   u8 pad0[0x100];
   variptr_u buffer_start; // 0x100
-  u8 pad104[0x108 - 0x104];
-  variptr_u buffer_end; // 0x108
+  variptr_u buffer_ptr;   // 0x104
+  variptr_u buffer_end;   // 0x108
   u8 pad10c[0x12c - 0x10c];
   LEVELDATA_s *current_level; // 0x12c
   u8 pad130[0x29cc - 0x130];
@@ -83,9 +83,6 @@ typedef struct WORLDINFO_s {
 } WORLDINFO;
 // GLOBAL: LEGOBATMAN 0x00ab39e8
 extern WORLDINFO_s WorldInfo[2];
-u32 g_wi0_start;
-u32 g_wi0_giz;
-u32 g_wi1_giz;
 VARIPTR editbuffer_end;
 i32 EDITBUFFERENDSIZE;
 
@@ -106,10 +103,10 @@ void EndPerm(void) {
   superbuffer_base.addr = world_start;
 
   world_mid = world_start + ((superbuffer_end.addr - world_start) >> 1);
-  g_wi0_giz = world_start;
-  g_wi0_start = world_start;
+  WorldInfo[0].buffer_ptr.addr = world_start;
+  WorldInfo[0].buffer_start.addr = world_start;
   WorldInfo[0].buffer_end.addr = world_mid;
-  g_wi1_giz = world_mid;
+  WorldInfo[1].buffer_ptr.addr = world_mid;
   WorldInfo[1].buffer_start.addr = world_mid;
   WorldInfo[1].buffer_end.addr = superbuffer_end.addr;
   editbuffer_end.addr = superbuffer_end.addr - (u32)EDITBUFFERENDSIZE;
@@ -122,14 +119,15 @@ void SetupWorldBuffers(i32 size, i32 mode) {
   }
   u32 end = size + (*(u32 *)&characterbuffer_base);
   (*(u32 *)&characterbuffer_end) = end;
-  g_wi0_start = end;
-  g_wi0_giz = end;
+  WorldInfo[0].buffer_start.addr = end;
+  WorldInfo[0].buffer_ptr.addr = end;
   if (mode == 1) {
-    g_wi1_giz = WorldInfo[1].buffer_start.addr = WorldInfo[0].buffer_end.addr =
-        WorldInfo[1].buffer_end.addr;
+    WorldInfo[1].buffer_ptr.addr = WorldInfo[1].buffer_start.addr =
+        WorldInfo[0].buffer_end.addr = WorldInfo[1].buffer_end.addr;
   } else {
-    g_wi1_giz = WorldInfo[1].buffer_start.addr = WorldInfo[0].buffer_end.addr =
-        ((WorldInfo[1].buffer_end.addr - end) >> 1) + end;
+    WorldInfo[1].buffer_ptr.addr = WorldInfo[1].buffer_start.addr =
+        WorldInfo[0].buffer_end.addr =
+            ((WorldInfo[1].buffer_end.addr - end) >> 1) + end;
   }
 }
 
@@ -182,11 +180,11 @@ i32 FUN_0059f0a0(i32 force) {
   u32 end = size + base;
   u32 mid = ((WorldInfo[1].buffer_end.addr - end) >> 1) + end;
   (*(u32 *)&characterbuffer_end) = end;
-  g_wi0_start = end;
-  g_wi0_giz = end;
+  WorldInfo[0].buffer_start.addr = end;
+  WorldInfo[0].buffer_ptr.addr = end;
   WorldInfo[0].buffer_end.addr = mid;
   WorldInfo[1].buffer_start.addr = mid;
-  g_wi1_giz = mid;
+  WorldInfo[1].buffer_ptr.addr = mid;
   memset((void *)base, 0, end - base);
   ((UnkCharSysView *)apicharsys)->f10 = ((UnkCharSysView *)apicharsys)->f0c;
   ((UnkCharSysView *)apicharsys)->f30 = ((UnkCharSysView *)apicharsys)->f28;

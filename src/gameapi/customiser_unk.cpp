@@ -65,8 +65,8 @@ extern i32 g_unk0099e384;
 extern TIMER_s JoinInTimer; // customiser timer
 // GLOBAL: LEGOBATMAN 0x00aca82c
 extern u8 LevLock[16];
-// GLOBAL: LEGOBATMAN 0x00aca850
-extern f32 g_unk00aca850;
+// GLOBAL: LEGOBATMAN 0x00aca840
+extern f32 LevTime[16];
 
 // GLOBAL: LEGOBATMAN 0x009c59d0
 extern u8 *g_unk009c59d0; // the current character settings (0x78 bytes)
@@ -393,7 +393,7 @@ void Unk_00610150(void) {}
 // FUNCTION: LEGOBATMAN 0x00610160
 void Customiser::MenuEnd() {
   LevLock[4] = 1;
-  g_unk00aca850 = 0.6f;
+  LevTime[4] = 0.6f;
   MenuRememberCursor((menu_s *)&GameMenu[g_unk0099e384]);
   MenuReset();
   ResetTimer(&JoinInTimer, 0.0f);

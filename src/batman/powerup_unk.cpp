@@ -933,8 +933,6 @@ struct Unk48d2c0Add {
 struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-f32 g_unk0093e53c = 0.1f;
-f32 g_unk0093e55c = 0.0f;
 extern f32 AreaPickupGravity;
 struct PART_s;
 struct AddPartParams;
@@ -949,8 +947,8 @@ void FUN_0048d2c0(void *a, void *b, f32 c, f32 d, i32 unused) {
   Unk48d2c0Add p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   p = (*(Unk48d2c0Add *)&Default_ADDPART);
-  p.f14 = g_unk0093e53c * 4.0;
-  p.f18 = 4.0 * g_unk0093e55c;
+  p.f14 = g_unk0093e348[8].radius * 4.0;
+  p.f18 = 4.0 * g_unk0093e348[8].height;
   p.matrix = a;
   p.velocity = b;
   p.f28 = 0x6c;
@@ -995,8 +993,6 @@ i32 PartDraw_Flickerer(PART_s *part);
 void AddOffsetToVec80(char *obj);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
 i32 FUN_006338d0(struct PickV *o);
-f32 g_unk0093e488 = 0.1f;
-f32 g_unk0093e4a8 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x0048d480
 void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
@@ -1006,8 +1002,8 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
     return;
   }
   p = (*(Unk48d2c0Add *)&Default_ADDPART);
-  p.f14 = g_unk0093e488 * d;
-  p.f18 = d * g_unk0093e4a8;
+  p.f14 = g_unk0093e348[5].radius * d;
+  p.f18 = d * g_unk0093e348[5].height;
   p.gravity = AreaPickupGravity;
   p.matrix = b;
   p.velocity = c;
@@ -1082,8 +1078,6 @@ struct Unk0048dd90Obj {
   u8 v25;
 };
 
-u8 g_unk0048dd90Tab[3] = {4, 64};
-
 i32 PartDraw_Flickerer(PART_s *m);
 
 struct Unk0048d720Obj {
@@ -1123,15 +1117,13 @@ i32 FUN_005b9aa0(struct Unk5b9aaObj *obj);
 i32 GizTurrets_TotalScore(struct TurretOwnerView *owner);
 i32 FUN_00449f70(void);
 
-f32 g_unk0093e578 = 0.125f;
-f32 g_unk0093e598;
 // FUNCTION: LEGOBATMAN 0x0048d870
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {
   Unk48d2c0Add p;
   WORLDINFO_s *w = WorldInfo_CurrentlyActive();
   p = (*(Unk48d2c0Add *)&Default_ADDPART);
-  p.f14 = g_unk0093e578 * c;
-  p.f18 = g_unk0093e598 * c;
+  p.f14 = g_unk0093e348[9].radius * c;
+  p.f18 = g_unk0093e348[9].height * c;
   p.gravity = AreaPickupGravity;
   p.matrix = a;
   p.velocity = b;
@@ -1323,7 +1315,7 @@ void FUN_0048dd90(i32 id, Unk0048dd90Obj *o) {
     o->v25 = 3;
     o->v16 = (u8)(id - 0xb8);
   }
-  u8 n = g_unk0048dd90Tab[o->v25 * 0x3c];
+  u8 n = g_unk0093e348[o->v25].random_model_count;
   if (n > 0) {
     o->v16 = (u8)(o->v16 % n);
   } else {
