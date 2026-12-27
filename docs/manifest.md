@@ -78,7 +78,8 @@ Code or data that nothing compares with the original could still be run by
 - `__FILE__` used so that the code depends on where the repo lies: every
   statement that has the path in it after the preprocessor is pinned (`path`
   below) and may only pass it to a function called by its plain name, and its
-  users are compiled a second time, from another directory
+  users are compiled a second time, from another directory. For the original's
+  path write `SOURCE_DIR "\\nu2api\\..."` instead: that is compared
 
 What exists today of the following is pinned by content in
 `tools/unchecked.tsv`; anything else fails, and so does editing one of them:

@@ -821,16 +821,10 @@ opened:
       g_unk029f1898 = 0;
       return 1;
     }
-    g_unk029ee7a4 =
-        (u32 *)NuMemAllocFn(0x46500,
-                            "c:\\tt\\legobatman1_clean\\batman_"
-                            "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
-                            0x1a1);
-    g_unk029edc94 =
-        (u32 *)NuMemAllocFn(0x46500,
-                            "c:\\tt\\legobatman1_clean\\batman_"
-                            "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
-                            0x1a2);
+    g_unk029ee7a4 = (u32 *)NuMemAllocFn(
+        0x46500, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a1);
+    g_unk029edc94 = (u32 *)NuMemAllocFn(
+        0x46500, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a2);
     NuFileWriteBlockHeader(file, (void *)"RIFF", (void *)"AVI ");
     NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"hdrl");
     NuFileWriteBlockHeader(file, (void *)"avih", 0);
@@ -952,13 +946,9 @@ void FUN_00709550(void) {
     NuFileSeek(g_unk029f1898, g_unk029df92c, 0);
     NuFileWriteInt(g_unk029f1898, g_unk029e3ad0);
   }
-  NuMemFreeFn(g_unk029ee7a4,
-              "c:\\tt\\legobatman1_clean\\batman_"
-              "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+  NuMemFreeFn(g_unk029ee7a4, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp",
               0x24d);
-  NuMemFreeFn(g_unk029edc94,
-              "c:\\tt\\legobatman1_clean\\batman_"
-              "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+  NuMemFreeFn(g_unk029edc94, SOURCE_DIR "\\nu2api\\nu3d\\numoviegrab_gen.cpp",
               0x24e);
   NuFileClose(g_unk029f1898);
   g_unk029f1898 = 0;

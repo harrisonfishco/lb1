@@ -391,38 +391,6 @@ eh	f5dbde03f536f401f9830e7093065d5a	src/nu2api/nuwin32/d3dCalls_unk.cpp	__ehhand
 eh	3389a23fd3d5c5b82b6848ff7f313745	src/nu2api/nuwin32/d3dCalls_unk.cpp	__sehtable$_CpuDetectFeatures
 eh	94c5e64ebb873e2c2f73a9072b0b34f6	src/nu2api/nuwin32/d3dCalls_unk.cpp	__unwindfunclet$?Unk_InlineUser_005318b0@@YAPAUPC_DEVICE_STATE_CACHE@@XZ$0
 eh	10be6ce9bb2a04ae4e0257c469f26508	src/nu2api/nuwin32/d3dCalls_unk.cpp	__unwindtable$?Unk_InlineUser_005318b0@@YAPAUPC_DEVICE_STATE_CACHE@@XZ
-file	gog:865bc0	src/batman/pc/windows.cpp	PCCreateMouseCursorMaterial
-file	steam:865bc0	src/batman/pc/windows.cpp	PCCreateMouseCursorMaterial
-file	gog:872880	src/gameapi/saveload_unk.cpp	SaveSystemInitialiseEx
-file	steam:872880	src/gameapi/saveload_unk.cpp	SaveSystemInitialiseEx
-file	gog:86f180	src/nu2api/gamelib/listman_gen.cpp	NuLstCreate
-file	steam:86f180	src/nu2api/gamelib/listman_gen.cpp	NuLstCreate
-file	gog:897fa8	src/nu2api/nu3d/nuanim_gen.cpp	NuAnimDataChunkCreate
-file	steam:897fa8	src/nu2api/nu3d/nuanim_gen.cpp	NuAnimDataChunkCreate
-file	gog:898178	src/nu2api/nu3d/nucamera_gen.cpp	NuCameraCreate
-file	steam:898178	src/nu2api/nu3d/nucamera_gen.cpp	NuCameraCreate
-file	gog:897f58	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	NuInstSurfGeom::Destroy
-file	steam:897f58	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	NuInstSurfGeom::Destroy
-file	gog:898108	src/nu2api/nu3d/nutexanm_gen.cpp	NuTexAnimEnvCreate
-file	steam:898108	src/nu2api/nu3d/nutexanm_gen.cpp	NuTexAnimEnvCreate
-file	gog:897808	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabAttachFrameBuffer
-file	steam:897808	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabAttachFrameBuffer
-file	gog:897690	src/nu2api/nu3d/pc/nutex_pc.cpp	NuTexRead
-file	steam:897690	src/nu2api/nu3d/pc/nutex_pc.cpp	NuTexRead
-file	gog:873034	src/nu2api/nucore/numem_unk.cpp	NuMemDestroyDiscardable
-file	steam:873034	src/nu2api/nucore/numem_unk.cpp	NuMemDestroyDiscardable
-file	gog:872cd8	src/nu2api/nucore/numemblk_gen.cpp	NuMemBlkCreate
-file	steam:872cd8	src/nu2api/nucore/numemblk_gen.cpp	NuMemBlkCreate
-file	gog:872c90	src/nu2api/nucore/nupad_gen.cpp	NuFileInitAddress
-file	steam:872c90	src/nu2api/nucore/nupad_gen.cpp	NuFileInitAddress
-file	gog:872d38	src/nu2api/nucore/nupad_gen.cpp	NuPadOpen
-file	steam:872d38	src/nu2api/nucore/nupad_gen.cpp	NuPadOpen
-file	gog:8730c0	src/nu2api/nucore/pc/nufile_pc.cpp	NuSysDirOpen
-file	steam:8730c0	src/nu2api/nucore/pc/nufile_pc.cpp	NuSysDirOpen
-file	gog:86f6e0	src/nu2api/numath/nugraph_gen.cpp	nugraphFreeTempCurveData
-file	steam:86f6e0	src/nu2api/numath/nugraph_gen.cpp	nugraphFreeTempCurveData
-file	gog:86f750	src/nu2api/numath/nutrig_gen.cpp	NuLog10
-file	steam:86f750	src/nu2api/numath/nutrig_gen.cpp	NuLog10
 fn	021f2eee85cf56e9c43117706062f7ae	src/batman/aiactions_unk.cpp	float __cdecl RunSpeedFabs(float)
 fn	dd3af99cc241ca363a22c339f522a073	src/batman/aiactions_unk.cpp	int __cdecl EntryReverse(struct Ai445Entry *)
 fn	ed8d799ae3f3bf5014294eccd6f43ec6	src/batman/aiactions_unk.cpp	int __cdecl MovementSplineDone(struct GameObject_s *)
@@ -964,6 +932,7 @@ fn	fc73ce4e108cb361e6989a45d538b3d4	src/gameapi/ai/aisys/AIBugPit.cpp	public: st
 fn	db53eecf2e54f6d199b7e49b21c74cfe	src/gameapi/ai/aisys/AIBugPit.cpp	public: static void __cdecl BugPitGrid32Full::operator delete(void *)
 fn	6c63fcbf512bd2f2cd274e597d15740e	src/gameapi/ai/aisys/AIBugPit.cpp	public: static void __cdecl BugPitGrid48Full::operator delete(void *)
 fn	48c37d01b0c52745951e67eb6963d13e	src/gameapi/ai/aisys/AIBugPit.cpp	public: struct BugPitFrP & __thiscall BugPitFrP::operator=(struct BugPitFrP const &)
+fn	921d96bf0d3a8730a98f86933b6d7c4d	src/gameapi/ai/aisys/AIBugPit.cpp	public: void * __thiscall BugPitGridBuffer::Allocate(int)
 fn	a531c077f9e03725abff16de8c336d6a	src/gameapi/ai/aisys/AIBugPit.cpp	public: void * __thiscall BugPitGridBuffer::Allocate(int)
 fn	b445e8382a01b2c8861b66bc484d9ab7	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall BugPitFrP::Set(float, float, float)
 fn	ad26d42330ecf75e592094e6e208de2b	src/gameapi/ai/aisys/AIBugPit.cpp	public: void __thiscall BugPitFreePool::DeleteData(void *)
@@ -1070,6 +1039,7 @@ fn	291ec292bed28e6712b5b5936d214013	src/gameapi/cutscene/gcutscn.cpp	int __cdecl
 fn	3a2fc34c1b82a68036bc99dde3a19e67	src/gameapi/cutscene/gcutscn.cpp	int __cdecl Unk_KeepFUN_006cb1e0(struct CutObjView *, int)
 fn	350a97dc2e16ff20280e6e05a4096c6f	src/gameapi/cutscene/gcutscn.cpp	int __cdecl instNuGCutSceneSwapBuffers(struct instnugcutscene_s *, int)
 fn	34d2b84bd64d67bb85c5e3c0b5f1129e	src/gameapi/cutscene/gcutscn.cpp	struct CutCleanupScene_s * __cdecl CutSceneRelocate(struct CutCleanupScene_s *, unsigned int *)
+fn	0257a9144578bc27dcfe3794bd9a79dd	src/gameapi/cutscene/gcutscn.cpp	struct Unk006c9ca0Out * __cdecl Unk_006c9ca0(int *, unsigned int *)
 fn	6b539b7b6ef29af2d38ae75aa58963eb	src/gameapi/cutscene/gcutscn.cpp	struct Unk006c9ca0Out * __cdecl Unk_006c9ca0(int *, unsigned int *)
 fn	154f9acc2abada677f3f5e4f6f08892e	src/gameapi/cutscene/gcutscn.cpp	struct Unk006cc7f0Out * __cdecl Unk_KeepUnk006cc7f0(struct Unk006cc7f0Cnt *, unsigned char **, int)
 fn	02ceef081178ff4c9a2f87ab830dac9b	src/gameapi/cutscene/gcutscn.cpp	void __cdecl CutCameraSysStart(struct cut_load_camera_instance_s *, struct cut_load_camera_system_s *)
@@ -1129,6 +1099,7 @@ fn	b30380b608b826e47d4753eb1c9dcbc5	src/gameapi/edtools/unk_00795900.cpp	public:
 fn	9396668076889d6b6d515d366e54b139	src/gameapi/edtools/unk_00795900.cpp	public: virtual int __thiscall Unk_StreamUser::SerialiseString(char **, int)
 fn	7dfb1f103625b2864f9d6f7e98572d2a	src/gameapi/edtools/unk_00795900.cpp	public: virtual int __thiscall Unk_StreamUser::SerialiseString(char *, int)
 fn	59129906342146ef0caa63de09bdd170	src/gameapi/edtools/unk_00795900.cpp	public: virtual void __thiscall Unk_StreamUser::EndBlock(void)
+fn	5a5629c9d8572e3462481cd3fc093ed6	src/gameapi/edtools/unk_00795900.cpp	public: void __thiscall ChainOwnerB::AllocString(char *&, int)
 fn	f3b41d5f456ddc5b2d1167c9847abf46	src/gameapi/edtools/unk_00795900.cpp	public: void __thiscall ChainOwnerB::AllocString(char *&, int)
 fn	3771e022f00485f31b4d1c526621b0e6	src/gameapi/edtools/unk_00795900.cpp	public: void __thiscall ChainOwnerB::Free(void *, int)
 fn	4915702d36f5dffd040f9533a62371e7	src/gameapi/edtools/unk_00795900.cpp	struct VuVec __cdecl VuVecMake(float, float, float, float)
@@ -1551,6 +1522,7 @@ fn	4e3c60644f5d2a2adddb2257d7fbbafc	src/gameapi/unk_005912b0.cpp	public: struct 
 fn	72a554380f228b631db9ca6f8129a9a7	src/gameapi/unk_005912b0.cpp	public: unsigned int __thiscall Unk00591ff0Obj::HeadGuardSize(void)
 fn	287994b758ef6151ba48db112b75f81b	src/gameapi/unk_005912b0.cpp	public: unsigned int __thiscall Unk00591ff0Obj::TailGuardSize(void)
 fn	5b7d79a4bc30c6c464782019a6f339f8	src/gameapi/unk_005912b0.cpp	struct RtlFog0058f540 * __cdecl fogAlloc0058f540(void)
+fn	903342ada29cafb696d5719efaf124e0	src/gameapi/unk_005912b0.cpp	struct RtlFog0058f540 * __cdecl fogAlloc0058f540(void)
 fn	6e319ea6f071f280bb283ee6bafbd196	src/gameapi/unk_005912b0.cpp	void __cdecl Unk00592b00Assign(struct Unk00591c70Obj *, char const *)
 fn	f385024781c9a012684e477dbc306634	src/gameapi/unk_005912b0.cpp	void __cdecl Unk_InlineUser_005913a0(class ThingManager *)
 fn	4b44d544f299c522b95edb34766fecd0	src/gameapi/unk_005912b0.cpp	void __cdecl Unk_InlineUser_unk_005912b0(float *, float, int)
@@ -1757,6 +1729,7 @@ fn	b844a635e745f9703a1190f367b6c1da	src/nu2api/nu3d/nuanim_gen.cpp	float (__cdec
 fn	4ee16756aee097396c3c5fc166adee9e	src/nu2api/nu3d/nuanim_gen.cpp	float __cdecl Ani3GetBlend6(unsigned int, int)
 fn	5f90f36db984cbbc27b26e76b048fe55	src/nu2api/nu3d/nuanim_gen.cpp	float __cdecl Unk_InlineUser_0070bf40(unsigned int *, int)
 fn	14b5cfa4b0364fcca934b26d94baae71	src/nu2api/nu3d/nuanim_gen.cpp	int __cdecl CreateTimeBar(union variptr_u *, union variptr_u, int *, int)
+fn	ffeb52bbc3a057536eeb35f84ff34cc2	src/nu2api/nu3d/nuanim_gen.cpp	int __cdecl CreateTimeBar(union variptr_u *, union variptr_u, int *, int)
 fn	3ff38a98a1d04c5f20fda788970d1bc1	src/nu2api/nu3d/nuanim_gen.cpp	struct Mtl727b60 * __cdecl FUN_00727b60(int, int, unsigned int)
 fn	b93e412e7ee8cf7430fca6d90dbe26b8	src/nu2api/nu3d/nuanim_gen.cpp	unsigned int __cdecl Unk_InlineUser_0070bf30(unsigned char *, unsigned int *)
 fn	5026e68eb4d2547c8382236c1e65e5bd	src/nu2api/nu3d/nuanim_gen.cpp	unsigned short __cdecl QFntEncodeM(struct QFntView *)
@@ -1839,8 +1812,10 @@ fn	6d5ebf166b4c76a8b1bd7a248e289570	src/nu2api/nu3d/numotionaccumfilter_gen_unk.
 fn	31e400f4fb6115b9a613cd116419c9c3	src/nu2api/nu3d/numotionaccumfilter_gen_unk.cpp	void __cdecl MotionAccumSetSampling<struct nueffecttex_s>(struct nueffecttex_s *const &)
 fn	46bb68cae8119a1e00b5d87b229e5bf4	src/nu2api/nu3d/numotionaccumfilter_gen_unk.cpp	void __cdecl MotionAccumSetShaders(struct MotionAccumShaders *)
 fn	d00a2e03c4ba2495ff5baf45aaf98a29	src/nu2api/nu3d/numtl_unk.cpp	public: struct Vec4Copy007287d0 & __thiscall Vec4Copy007287d0::operator=(struct Vec4Copy007287d0 const &)
+fn	210b99f5932c235d322532523e2c5bb9	src/nu2api/nu3d/numtl_unk.cpp	struct AnimChunk0072c4a0 * __cdecl AnimChunkCreate0072c4a0(int)
 fn	85aee9be875064b8a87b125857a7f2ba	src/nu2api/nu3d/numtl_unk.cpp	struct AnimChunk0072c4a0 * __cdecl AnimChunkCreate0072c4a0(int)
 fn	0e07ad96bf8cad2b1191af11ed14c298	src/nu2api/nu3d/numtl_unk.cpp	struct AnimData0072c4a0 * __cdecl AnimDataCreate0072c4a0(int)
+fn	9203738df1cb5b721a1a00e7eec46692	src/nu2api/nu3d/numtl_unk.cpp	struct AnimData0072c4a0 * __cdecl AnimDataCreate0072c4a0(int)
 fn	bfbf3106fab5ddecc5d627520dd09af3	src/nu2api/nu3d/numtl_unk.cpp	void __cdecl AnimFixReloc0072c390(unsigned int &, unsigned int)
 fn	d83bc8e456a053994e0189bf748bf6ae	src/nu2api/nu3d/numtl_unk.cpp	void __cdecl FUN_006e5b20(int)
 fn	ddd27ca4988e393623898771b7073e5c	src/nu2api/nu3d/numtl_unk.cpp	void __cdecl NuPtlDmaSlotsExhausted006e40e0(...)
@@ -1892,7 +1867,8 @@ fn	d4a6ef4444af7c93eaf08c723a1ddae9	src/nu2api/nu3d/pc/nutex_pc.cpp	int __cdecl 
 fn	ecce4867f2e204a46e077d187ab4091d	src/nu2api/nu3d/pc/nutex_pc.cpp	int __cdecl Unk_InlineUser_006e5450(int *)
 fn	c44fb23ee740d471d9bd1f49d30b49be	src/nu2api/nu3d/pc/nutex_pc.cpp	int __cdecl Unk_InlineUser_006e5460(int *)
 fn	1fc997eb94c22ed8d4a1e8e866c8887a	src/nu2api/nu3d/pc/nutex_pc.cpp	int __cdecl Unk_InlineUser_006e5490(int *)
-fn	b4ba26a695e780a1d0b690b11255e98e	src/nu2api/nu3d/pc/nutex_pc.cpp	struct NuTexBmp * __cdecl NuTexCreateBmp(char *)
+fn	45307133db3d52b2c4820a65cff91399	src/nu2api/nu3d/pc/nutex_pc.cpp	struct NuTexBmp * __cdecl NuTexCreateBmp(char *)
+fn	81a08a2111c02767386f7bda1091e197	src/nu2api/nu3d/pc/nutex_pc.cpp	struct NuTexBmp * __cdecl NuTexCreateBmp(char *)
 fn	826c154eb7bf29ea326db52319c72b71	src/nu2api/nu3d/pc/nutex_pc.cpp	unsigned int __cdecl MultisampleQuality(void)
 fn	a336b6383a1aa7ecef7399c95a890555	src/nu2api/nu3d/pc/nutex_pc.cpp	unsigned short __cdecl NuQFntMapFind(struct vucharidx_s *, int, unsigned short)
 fn	79951b97b729d779139aa1ac0b8390c8	src/nu2api/nu3d/pc/nutex_pc.cpp	unsigned short __cdecl Unk_InlineUser_006e7a00(struct vucharidx_s *, int, unsigned short)
@@ -2661,77 +2637,6 @@ fn	6e8c90958e02bb22d224e34ea19bc401	src/nu2api/nuvp_unk.cpp	void __cdecl FUN_006
 fn	042a8b9300698ab05d793591e5e1f526	src/nu2api/nuvp_unk.cpp	void __cdecl ScaleCornerTo(struct BoxCorner *, struct BoxCorner const *, float)
 fn	df5666ea271f5197a12e4d30e8f5cbbe	src/nu2api/nuwin32/d3dCalls_unk.cpp	struct PC_DEVICE_STATE_CACHE * __cdecl Unk_InlineUser_005318b0(void)
 fn	aac556de9dfe079b9a2eb06099a956a4	src/nu2api/nuwin32/d3dCalls_unk.cpp	void __cdecl CpuEnsureDetected(void)
-path	2c33a14ab2eeb60cea60966a3fdbf1e1	src/batman/pc/windows.cpp	CURSORTEX_s *tex = (CURSORTEX_s *)NuMemAllocFn(0x80, "__FILE__", 0x679);
-path	04d8671b6820dcdf2ca5b248476b2df5	src/gameapi/saveload_unk.cpp	memcard_headerdatabuffer = NuMemAllocFn(header_size + 4, "__FILE__", 0x84);
-path	c57474cb5ad7629e84bb87e66cc54b00	src/gameapi/saveload_unk.cpp	memcard_savedatabuffer = NuMemAllocFn(save_size + 4, "__FILE__", 0x6d);
-path	c4c65c8555429516a252da1da79e764f	src/gameapi/saveload_unk.cpp	memcard_savedatabuffer = NuMemAllocFn(save_size + 4, "__FILE__", 0x7f);
-path	953562ee983fa06eb861be273564819b	src/nu2api/gamelib/listman_gen.cpp	NuMemFreeFn(list, "__FILE__", 0xf5);
-path	a588210e4b0b5d608c760ffee18e070f	src/nu2api/gamelib/listman_gen.cpp	list = (nulst_s *)NuMemAllocFn( element_count * element_size_total + sizeof(nulst_s), "__FILE__", 0x74);
-path	42cec630842b0ea3b68d14136cfaa116	src/nu2api/nu3d/nuanim_gen.cpp	NUANIMDATA *animation = (NUANIMDATA *)NuMemAllocFn(size, "__FILE__", 0x530);
-path	f5240a49fd36288aad6dbb4b274ca3d0	src/nu2api/nu3d/nuanim_gen.cpp	NUANIMDATACHUNK *chunk = (NUANIMDATACHUNK *)NuMemAllocFn(sizeof(NUANIMDATACHUNK), "__FILE__", 0x51d);
-path	7516482a87ac12142faefded84d4064e	src/nu2api/nu3d/nuanim_gen.cpp	NuMemFreeFn(chunk, "__FILE__", 0x558);
-path	c9333fc3ff2340749feaf33cb53c61f6	src/nu2api/nu3d/nuanim_gen.cpp	NuMemFreeFn(chunk->curve_data, "__FILE__", 0x551);
-path	0b1407d12f14c2823fdb5196a3a3d19e	src/nu2api/nu3d/nuanim_gen.cpp	NuMemFreeFn(chunk->curve_sets, "__FILE__", 0x556);
-path	e00106541d3e2872d635742a27101f34	src/nu2api/nu3d/nuanim_gen.cpp	NuMemFreeFn(chunk->shared_data, "__FILE__", 0x553);
-path	0c546ff454c728ed3aea5c7116c677fd	src/nu2api/nu3d/nuanim_gen.cpp	NuMemFreeFn(curve, "__FILE__", 0x578);
-path	5778c05cc1584bb7a67e2a3163c39fdf	src/nu2api/nu3d/nuanim_gen.cpp	NuMemFreeFn(set, "__FILE__", 0x593);
-path	d68beb0d19ef9ec8e13c9d372ddc8108	src/nu2api/nu3d/nuanim_gen.cpp	NuMemFreeFn(set->curves, "__FILE__", 0x58d);
-path	79d2ee79b3338a0555c858306137a969	src/nu2api/nu3d/nuanim_gen.cpp	chunk->curve_sets = (NUANIMCURVESET **)NuMemAllocFn( curve_set_count * sizeof(void *), "__FILE__", 0x521);
-path	64a0c09b1bee9b09bc70401315de6f66	src/nu2api/nu3d/nuanim_gen.cpp	if (curve->data != 0) NuMemFreeFn(curve->data, "__FILE__", 0x577);
-path	23ba8be713b91b7e3f2103f0fa6aa716	src/nu2api/nu3d/nuanim_gen.cpp	if (set->curve_flags != 0) NuMemFreeFn(set->curve_flags, "__FILE__", 0x591);
-path	f72f1b84a65e11375355fac7d550bb9e	src/nu2api/nu3d/nuanim_gen.cpp	set = (NUANIMCURVESET *)NuMemAllocFn(sizeof(NUANIMCURVESET), "__FILE__", 0x561);
-path	bbdf9f23e837ab7417869888347bd2d7	src/nu2api/nu3d/nuanim_gen.cpp	set->curve_flags = NuMemAllocFn(curve_count * sizeof(void *), "__FILE__", 0x56d);
-path	bd4ae81ad3d287c0fd15fe2812451a11	src/nu2api/nu3d/nuanim_gen.cpp	set->curves = (NUANIMCURVE **)NuMemAllocFn(curve_count * sizeof(void *), "__FILE__", 0x568);
-path	8dc9e9f234ac0c7205198501c8ec3051	src/nu2api/nu3d/nucamera_gen.cpp	NUCAMERA *cam = (NUCAMERA *)NuMemAllocFn(sizeof(NUCAMERA), "__FILE__", 0x12a);
-path	6974563b4c4a71c530045b0eb893111f	src/nu2api/nu3d/nucamera_gen.cpp	NuMemFreeFn(camera, "__FILE__", 0x147);
-path	cf3b6c3064d270c34501d05d8f6e8665	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc, "__FILE__", 0xed);
-path	b25bd991c6f0ea8542caf3c276d50677	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	NuMemFreeFn(g_unk029f3ec4, "__FILE__", 0x10b);
-path	daa66b14639ffc7c4c5254c0e1a3740f	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	NuMemFreeFn(old, "__FILE__", 0x128);
-path	f5b55d7d78e55fc8f63ce22e8a028a10	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	NuMemFreeFn(old, "__FILE__", 0xc1);
-path	38fc53d6dfe86e6f865cb61dd1f1f9f8	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	g_nuInstSurfGeomUnk029f3ed0 = NuMemAllocFn((maximum + 2) * 64, "__FILE__", 0xe0);
-path	6c95c2e0b84b20662f6cbef1094fc4b2	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	g_nuInstSurfGeomUnk029f3edc = NuMemAllocFn(count * 0x50 + 0x80, "__FILE__", 0xf1);
-path	bb8265731f1356e3ebb291aeb5113325	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn( (g_unk029f3ec0 + 1) * sizeof(InstSurfEntry44), "__FILE__", 0xbc);
-path	17f5d50564ea20c4b3f9357e7352ef46	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn( (g_unk029f3ec0 - 1) * sizeof(InstSurfEntry44), "__FILE__", 0x113);
-path	b039d2e9b45a0e27dd93b352b932bbf8	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	if (g_nuInstSurfGeomUnk029f3ed0 != 0) NuMemFreeFn(g_nuInstSurfGeomUnk029f3ed0, "__FILE__", 0x84);
-path	3e3a5f14b9949db964af83b5e0ad892b	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	if (g_nuInstSurfGeomUnk029f3edc != 0) NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc, "__FILE__", 0x86);
-path	f691ecc9636705eac69f27cac8bdf6c4	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	if (old->x10 != 0) NuMemFreeFn(old->x10, "__FILE__", 0x124);
-path	a5597ec0d559b6d3c11abe2fc41d0d66	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	if (old->x14 != 0) NuMemFreeFn(old->x14, "__FILE__", 0x126);
-path	7004770bfff66e4d88929f1cfaf91974	src/nu2api/nu3d/nuinstsurfgeom_gen.cpp	void *items = NuMemAllocFn(count * 12 + 0x10, "__FILE__", 0xd3);
-path	feaf486222acf8f2edd4342a0dc7997d	src/nu2api/nu3d/nutexanm_gen.cpp	NuMemFreeFn(animation, "__FILE__", 0x6ca);
-path	36c6d062eed59e2004549387a4c3fb4b	src/nu2api/nu3d/nutexanm_gen.cpp	NuMemFreeFn(animation->environment, "__FILE__", 0x218);
-path	6faa084c2e7bceb4dd6fb675d20afc88	src/nu2api/nu3d/nutexanm_gen.cpp	animation = (TEXTURE_ANIMATION *)NuMemAllocFn( sizeof(*animation) + texture_count * 2, "__FILE__", 0x6e8);
-path	da8771a62f95a40a5c25a886bec42c44	src/nu2api/nu3d/nutexanm_gen.cpp	anm = (NuTexAnm *)NuMemAllocFn(sizeof(NuTexAnm), "__FILE__", 564);
-path	b6a7f0177906c62f710b7d15881c7308	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMemFreeFn(bitmap, "__FILE__", 0x87);
-path	d789dfeccec4dc2688d2d65f9cdd802f	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMemFreeFn(bitmap, "__FILE__", 0x8c);
-path	8fbf297a022832f4f722573f6f2a6c1d	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMemFreeFn(info->buffer, "__FILE__", 0x3f);
-path	fd001d55d3ba22c890ac67b507ab1b1e	src/nu2api/nu3d/pc/NuMovieGrab_PC.cpp	info->buffer = NuMemAllocFn(info->bpp * mode.height * mode.width + 0x3c, "__FILE__", 0x2e);
-path	c80469937444e0f63843ec81e37b5e01	src/nu2api/nu3d/pc/nutex_pc.cpp	NuMemFreeFn(bitmap, "__FILE__", 0x213);
-path	1aeb29341996b0d70894f9f076a00a51	src/nu2api/nu3d/pc/nutex_pc.cpp	NuMemFreeFn(data, "__FILE__", 0x5c);
-path	ef2ad2bc8e890e4e4683f34be42e1136	src/nu2api/nu3d/pc/nutex_pc.cpp	NuTex *tex = (NuTex *)NuMemAllocFn(0x80, "__FILE__", 0x107);
-path	61399c800fa500e6396c15a5f402c091	src/nu2api/nu3d/pc/nutex_pc.cpp	NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp), "__FILE__", 0x20f);
-path	546f61fc7151baf99a7cb4d114226fa2	src/nu2api/nu3d/pc/nutex_pc.cpp	void *data = NuMemAllocFn(size, "__FILE__", 0x45);
-path	c78fb1ec54f46a4ac28135f8b818283a	src/nu2api/nucore/numem_unk.cpp	NuMemFreeFn(buffer, "__FILE__", 0x8a);
-path	f3d264a39d33a1eb47287e084ea0910c	src/nu2api/nucore/numemblk_gen.cpp	NUMEMBLK *pool = (NUMEMBLK *)NuMemAllocFn( ((sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask) + stride * count, "__FILE__", 0x6c);
-path	b0d7d6d5c179f3c8a9f0d5d6a69cbafb	src/nu2api/nucore/numemblk_gen.cpp	if (!(pool->flags & 1)) NuMemFreeFn(pool, "__FILE__", 0xda);
-path	f84bfe9f93121418301a0f798fb4587f	src/nu2api/nucore/nupad_gen.cpp	NuMemFreeFn(addr_pos, "__FILE__", 0xc73);
-path	a4c957aadd81f4939079b0f26e05436e	src/nu2api/nucore/nupad_gen.cpp	NuMemFreeFn(addr_ref, "__FILE__", 0xc6e);
-path	29430bbc02ae7cb8c87b16b946292f5f	src/nu2api/nucore/nupad_gen.cpp	NuMemFreeFn(pad, "__FILE__", 0xcc);
-path	b3c08994bf5dbaf07271c4cad162f87b	src/nu2api/nucore/nupad_gen.cpp	addr_pos = (NuFileAddress *)NuMemAllocFn(MAX_FILE_ADDRESS * 16, "__FILE__", 0xc64);
-path	20b30d767c0dd8ec10735a9daa4842ed	src/nu2api/nucore/nupad_gen.cpp	addr_ref = (NuFileAddress *)NuMemAllocFn(count * 16, "__FILE__", 0xc63);
-path	db54708abdfcf6339c015b85956f1315	src/nu2api/nucore/nupad_gen.cpp	buf = NuMemAllocFn(size, "__FILE__", 0x82a);
-path	ed28f3676bd04f06e9c15809ce54d69e	src/nu2api/nucore/nupad_gen.cpp	if (addr_pos != 0) NuMemFreeFn(addr_pos, "__FILE__", 0xc5f);
-path	760a28f22426ef1c6355b8585e7c43d2	src/nu2api/nucore/nupad_gen.cpp	if (addr_ref != 0) NuMemFreeFn(addr_ref, "__FILE__", 0xc5e);
-path	dc8a7613b365bb271a27b202413e7b85	src/nu2api/nucore/nupad_gen.cpp	if (header->unknown != 0) NuMemFreeFn(header, "__FILE__", 0xf4c);
-path	c2cf2695970306fa6a24c1ed47c430ca	src/nu2api/nucore/nupad_gen.cpp	nuapi.pad_record.record.u8_ptr = (unsigned char *)NuMemAllocFn(size + 4, "__FILE__", 0x433);
-path	4525182e3f38509c175919c9cbc2625f	src/nu2api/nucore/nupad_gen.cpp	nuapi.pad_record.record.u8_ptr = (unsigned char *)NuMemAllocFn(size + 4, "__FILE__", 0x462);
-path	eee5a1e384afc514a843ba49a8b20b7a	src/nu2api/nucore/nupad_gen.cpp	pad = (NUPAD *)NuMemAllocFn(sizeof(NUPAD) + 0x800, "__FILE__", 0xb4);
-path	97afec6ab7d0e2263d0b6d8d6d4eb559	src/nu2api/nucore/pc/nufile_pc.cpp	NuMemFreeFn(nusysdir_names[dir], "__FILE__", 0x23e);
-path	4fc5cc831ee2e000c2c464ad4025884e	src/nu2api/nucore/pc/nufile_pc.cpp	NuMemFreeFn(nusysdir_names[i], "__FILE__", 0x232);
-path	1dd483706fd6757484ff64b69ba332b8	src/nu2api/nucore/pc/nufile_pc.cpp	nusysdir_names[i] = (char *)NuMemAllocFn(strlen(buf) + 4, "__FILE__", 0x22a);
-path	37bcf9ccd00a45b45a047ea63a3934d4	src/nu2api/numath/nugraph_gen.cpp	if (control != 0) NuMemFreeFn(control, "__FILE__", 0x1f9);
-path	b23d1b25c5570fb72a3355a2cbce0d8e	src/nu2api/numath/nugraph_gen.cpp	if (curve != 0) NuMemFreeFn(curve, "__FILE__", 0x1f7);
-path	df54a9706bd9519cd8ed9f43444aad4e	src/nu2api/numath/nutrig_gen.cpp	NuExp10Table = static_cast<f32 *>(NuMemAllocFn(40000, "__FILE__", 871));
-path	3a45ce7a60563c2c6900604b97614d52	src/nu2api/numath/nutrig_gen.cpp	NuLog10Table = static_cast<f32 *>(NuMemAllocFn(36000, "__FILE__", 810));
 pp	88b24510fc63697c16986aef50715592	src/batman/aiactions_unk.cpp	if 0
 pp	2695cf4102065376158e4a388494c068	src/batman/credits_unk.cpp	if 0
 pp	4b6d4337699046287d710143b023bfea	src/batman/gameobjects_unk.cpp	if 0

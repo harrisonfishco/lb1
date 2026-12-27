@@ -60,11 +60,8 @@ struct RtlSet0058f540 {
 static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
   i32 slot = Placeable_CurrentLedFile;
   if (theRTLHelper.tables[slot] == 0) {
-    theRTLHelper.tables[slot] =
-        g_unk02a125cc->Alloc(0x6fac, 1,
-                             (i32) "c:\\tt\\legobatman1_clean\\batman_"
-                                   "resub2\\gameapi\\rtl\\rtleditor.cpp",
-                             0x16d);
+    theRTLHelper.tables[slot] = g_unk02a125cc->Alloc(
+        0x6fac, 1, (i32)SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
     *(i32 *)(theRTLHelper.tables[slot] + 0x4f84) = 0;
   }
   (*(char **)&curr_set) = theRTLHelper.tables[slot];

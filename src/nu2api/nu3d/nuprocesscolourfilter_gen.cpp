@@ -112,11 +112,9 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 f32 NuFloorF(f32 f);
 // FUNCTION: LEGOBATMAN 0x00701e80
 u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
-  u8 *buf =
-      (u8 *)NuMemAllocFn(width * height * 4,
-                         "c:\\tt\\legobatman1_clean\\batman_"
-                         "resub2\\nu2api\\nu3d\\nuprocesscolourfilter_gen.cpp",
-                         0x23);
+  u8 *buf = (u8 *)NuMemAllocFn(
+      width * height * 4,
+      SOURCE_DIR "\\nu2api\\nu3d\\nuprocesscolourfilter_gen.cpp", 0x23);
   u8 *p = buf;
   for (i32 j = 0; j < height; j++) {
     f32 v = (f32)j / (f32)(height - 1);

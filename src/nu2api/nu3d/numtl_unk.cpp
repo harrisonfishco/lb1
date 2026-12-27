@@ -1029,11 +1029,8 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
     return -1;
   }
   if (g_unk029dcdd8 == 0) {
-    g_unk029dcdd8 =
-        (u8 *)NuMemAllocFn(g_unk009a1e70,
-                           "c:\\tt\\legobatman1_clean\\batman_"
-                           "resub2\\nu2api\\nu3d\\pc\\nugscn_dlist.cpp",
-                           0x49);
+    g_unk029dcdd8 = (u8 *)NuMemAllocFn(
+        g_unk009a1e70, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nugscn_dlist.cpp", 0x49);
     g_unk029dcde0 = g_unk029dcdd8 + g_unk009a1e70;
   }
   g_unk029dcddc = g_unk029dcdd8;
@@ -2508,16 +2505,12 @@ i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
   if (matrix_count > geometry->matrix_count) {
     if (geometry->matrices != NULL) {
       NuMemFreeFn(geometry->matrices,
-                  "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
-                  "nuinstsurfgeom_gen.cpp",
-                  0x159);
+                  SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x159);
     }
     geometry->matrix_count = matrix_count;
     geometry->matrices = (NUMTX *)NuMemAllocFn(
         matrix_count * 3 * sizeof(NUMTX),
-        "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
-        "nuinstsurfgeom_gen.cpp",
-        0x15c);
+        SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x15c);
     if (geometry->matrices == NULL) {
       geometry->matrix_count = 0;
       return 0;
@@ -2770,8 +2763,7 @@ struct AnimData0072c4a0 {
 typedef struct nuanimcurveset_s NUANIMCURVESET;
 NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count);
 
-#define NUANIM_FILE                                                            \
-  "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\nuanim_gen.cpp"
+#define NUANIM_FILE SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp"
 
 // Stand-ins for 0x0070b1f0 and 0x0070b240 (live in nuanim_gen.cpp): the
 // original inlines both into NuAnimDataRead.

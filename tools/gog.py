@@ -95,19 +95,10 @@ class Table:
         return bool(r and r[3])
 
 
-def built(string):
-    """A source literal as GOG's build has it: its __FILE__ strings start where
-    that build kept the source."""
-    for ours, theirs in ((rb"c:\tt\legobatman1_clean\batman_resub2", rb"d:\projects"),
-                         (rb"c:\TT\legobatman1_clean\Batman_Resub2", rb"d:\Projects")):
-        string = string.replace(ours, theirs)
-    return string
-
-
 class View:
     """pefile.PE of the GOG exe, addressed as Steam's."""
 
-    built = staticmethod(built)
+    built = staticmethod(bytes)  # src/ has each build's own constants
 
     def __init__(self, pe):
         self.real = pe

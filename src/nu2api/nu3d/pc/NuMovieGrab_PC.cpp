@@ -729,14 +729,16 @@ i32 NuMovieGrabAttachFrameBuffer(NUMOVIEGRABINFO *info) {
   info->width = mode.width;
   info->height = mode.height;
   info->buffer =
-      NuMemAllocFn(info->bpp * mode.height * mode.width + 0x3c, __FILE__, 0x2e);
+      NuMemAllocFn(info->bpp * mode.height * mode.width + 0x3c,
+                   SOURCE_DIR "\\nu2api\\nu3d\\pc\\NuMovieGrab_PC.cpp", 0x2e);
   return info->buffer != 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006ea2a0
 void NuMovieGrabDetachFrameBuffer(NUMOVIEGRABINFO *info) {
   if (info->buffer != 0) {
-    NuMemFreeFn(info->buffer, __FILE__, 0x3f);
+    NuMemFreeFn(info->buffer,
+                SOURCE_DIR "\\nu2api\\nu3d\\pc\\NuMovieGrab_PC.cpp", 0x3f);
     info->buffer = 0;
   }
 }
@@ -777,10 +779,12 @@ i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
         }
       }
     }
-    NuMemFreeFn(bitmap, __FILE__, 0x87);
+    NuMemFreeFn(bitmap, SOURCE_DIR "\\nu2api\\nu3d\\pc\\NuMovieGrab_PC.cpp",
+                0x87);
     return 1;
   }
-  NuMemFreeFn(bitmap, __FILE__, 0x8c);
+  NuMemFreeFn(bitmap, SOURCE_DIR "\\nu2api\\nu3d\\pc\\NuMovieGrab_PC.cpp",
+              0x8c);
   return 0;
 }
 

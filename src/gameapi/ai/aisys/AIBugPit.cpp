@@ -9026,11 +9026,10 @@ BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop,
   if (!points_only) {
     size += (count - 1) * 40;
   }
-  BioSpline *bio = (BioSpline *)((ChainOwnerB *)g_memPool)
-                       ->Alloc(size, 1,
-                               (i32) "c:\\tt\\legobatman1_clean\\batman_resub2"
-                                     "\\gameapi\\ai\\aisys\\AISupport.cpp",
-                               0x165);
+  BioSpline *bio =
+      (BioSpline *)((ChainOwnerB *)g_memPool)
+          ->Alloc(size, 1,
+                  (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AISupport.cpp", 0x165);
   if (!bio) {
     AIDebugUnk006a10a0();
     return 0;
@@ -12591,11 +12590,8 @@ struct BugPitElem48Buffer {
 void BugPitElem48Buffer::Alloc(BugPitElem48 *&out, i32 count) {
   i32 bytes = count * sizeof(BugPitElem48);
   data = (BugPitElem48 *)((ChainOwnerB *)g_memPool)
-             ->Alloc(
-                 bytes, 1,
-                 (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                       "aisys\\AIBugPit.h",
-                 0x23);
+             ->Alloc(bytes, 1,
+                     (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
   size = bytes;
   out = data;
 }
@@ -12624,11 +12620,8 @@ struct BugDensityZoneBuffer {
 void BugDensityZoneBuffer::Alloc(BugDensityZone *&out, i32 count) {
   i32 bytes = count * sizeof(BugDensityZone);
   data = (BugDensityZone *)((ChainOwnerB *)g_memPool)
-             ->Alloc(
-                 bytes, 1,
-                 (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                       "aisys\\AIBugPit.h",
-                 0x23);
+             ->Alloc(bytes, 1,
+                     (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
   size = bytes;
   out = data;
 }
@@ -15893,11 +15886,8 @@ struct BugPitGridBuffer : AIBugPitBufferA {
   void *Allocate(i32 bytes) {
     data =
         ((ChainOwnerB *)g_memPool)
-            ->Alloc(
-                bytes, 1,
-                (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                      "aisys\\AIBugPit.h",
-                0x23);
+            ->Alloc(bytes, 1,
+                    (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
     size = bytes;
     return data;
   }
@@ -16591,12 +16581,10 @@ static __forceinline i32 BugPitBoxHas(Unk6b15b0 *box, AIVec *p) {
 void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
                                     struct nugscn_s **scenes, i32 count) {
   cellCount = count;
-  aux = ((ChainOwnerB *)g_memPool)
-            ->Alloc(
-                count * 12, 1,
-                (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
-                      "aisys\\AIBugPit.cpp",
-                0x1da);
+  aux =
+      ((ChainOwnerB *)g_memPool)
+          ->Alloc(count * 12, 1,
+                  (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp", 0x1da);
   for (i32 i = 0; i < cellCount; i++) {
     NuSpecialFind(scenes[i], (struct nuhspecial_s *)((char *)aux + i * 12),
                   name, 0);
@@ -16608,12 +16596,10 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
   cells = 0;
   Unk6b15b0 *box = &spline;
   if (box) {
-    cells =
-        (void **)((ChainOwnerB *)g_memPool)
-            ->Alloc(cellCount * 4, 1,
-                    (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\"
-                          "ai\\aisys\\AIBugPit.cpp",
-                    0x1f2);
+    cells = (void **)((ChainOwnerB *)g_memPool)
+                ->Alloc(cellCount * 4, 1,
+                        (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp",
+                        0x1f2);
     for (i32 j = 0; j < density->height; j++) {
       AIVec mn;
       AIVec mx;
@@ -16716,9 +16702,7 @@ void BugPitDataList::SpecialParse(struct biospline_s *spline, void *unused,
   BugPitData *node =
       (BugPitData *)((ChainOwnerB *)((char *)this + 0x1c))
           ->Alloc(0x120, 1,
-                  (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\"
-                        "gameapi\\ai\\aisys\\AIBugPit.cpp",
-                  0x38a);
+                  (i32)SOURCE_DIR "\\gameapi\\ai\\aisys\\AIBugPit.cpp", 0x38a);
   out = node;
   node->f_bc = 0.0f;
   node->f_c0 = 1.0f;

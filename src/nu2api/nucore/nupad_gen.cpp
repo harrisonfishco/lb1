@@ -100,7 +100,9 @@ void Unk_006d3b00(void) {}
 NUPAD *NuPadOpen(int port, int slot) {
   NUPAD *pad;
 
-  pad = (NUPAD *)NuMemAllocFn(sizeof(NUPAD) + 0x800, __FILE__, 0xb4);
+  pad =
+      (NUPAD *)NuMemAllocFn(sizeof(NUPAD) + 0x800,
+                            SOURCE_DIR "\\nu2api\\nucore\\nupad_gen.cpp", 0xb4);
 
   if (pad != 0) {
     memset(pad, 0, sizeof(NUPAD));
@@ -2526,13 +2528,17 @@ extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 void NuFileInitAddress(int count) {
   if (count != MAX_FILE_ADDRESS) {
     if (addr_ref != NULL)
-      NuMemFreeFn(addr_ref, __FILE__, 0xc5e);
+      NuMemFreeFn(addr_ref, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp",
+                  0xc5e);
     if (addr_pos != NULL)
-      NuMemFreeFn(addr_pos, __FILE__, 0xc5f);
+      NuMemFreeFn(addr_pos, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp",
+                  0xc5f);
     MAX_FILE_ADDRESS = count;
-    addr_ref = (NuFileAddress *)NuMemAllocFn(count * 16, __FILE__, 0xc63);
-    addr_pos =
-        (NuFileAddress *)NuMemAllocFn(MAX_FILE_ADDRESS * 16, __FILE__, 0xc64);
+    addr_ref = (NuFileAddress *)NuMemAllocFn(
+        count * 16, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xc63);
+    addr_pos = (NuFileAddress *)NuMemAllocFn(
+        MAX_FILE_ADDRESS * 16, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp",
+        0xc64);
   }
   ref_count = 0;
   pos_count = 0;
@@ -2541,11 +2547,11 @@ void NuFileInitAddress(int count) {
 // FUNCTION: LEGOBATMAN 0x006d37a0
 void NuFileTidyAddress(void) {
   if (addr_ref != NULL) {
-    NuMemFreeFn(addr_ref, __FILE__, 0xc6e);
+    NuMemFreeFn(addr_ref, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xc6e);
     addr_ref = NULL;
   }
   if (addr_pos != NULL) {
-    NuMemFreeFn(addr_pos, __FILE__, 0xc73);
+    NuMemFreeFn(addr_pos, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xc73);
     addr_pos = NULL;
   }
   MAX_FILE_ADDRESS = 0;
@@ -3444,7 +3450,7 @@ void NuDatClose(NUDATHDR *header) {
       g_nuFileUnk0ae3f80[header->open_files[index].info_idx].i24 = 0;
   }
   if (header->unknown != 0)
-    NuMemFreeFn(header, __FILE__, 0xf4c);
+    NuMemFreeFn(header, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xf4c);
 }
 
 // FUNCTION: LEGOBATMAN 0x006dccf0
@@ -3953,8 +3959,8 @@ void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
     int file = NuFileOpenDF(filepath, 0, curr_dat, 0);
     if (file != 0) {
       int size = NuFileReadInt(file);
-      nuapi.pad_record.record.u8_ptr =
-          (unsigned char *)NuMemAllocFn(size + 4, __FILE__, 0x433);
+      nuapi.pad_record.record.u8_ptr = (unsigned char *)NuMemAllocFn(
+          size + 4, SOURCE_DIR "\\nu2api\\nucore\\nupad_gen.cpp", 0x433);
       nuapi.pad_record.record.u8_ptr =
           (unsigned char *)(((unsigned int)nuapi.pad_record.record.u8_ptr + 3) &
                             ~3);
@@ -3980,8 +3986,8 @@ void NuPadRecordInit(int mode, char *filepath, VARIPTR *buffer, VARIPTR end,
     break;
   case 1:
     nuapi.pad_record.mode = 1;
-    nuapi.pad_record.record.u8_ptr =
-        (unsigned char *)NuMemAllocFn(size + 4, __FILE__, 0x462);
+    nuapi.pad_record.record.u8_ptr = (unsigned char *)NuMemAllocFn(
+        size + 4, SOURCE_DIR "\\nu2api\\nucore\\nupad_gen.cpp", 0x462);
     nuapi.pad_record.record.u8_ptr =
         (unsigned char *)(((unsigned int)nuapi.pad_record.record.u8_ptr + 3) &
                           ~3);
@@ -4207,7 +4213,7 @@ extern "C" void NuPadClosePS(NUPAD *pad);
 // FUNCTION: LEGOBATMAN 0x006d5770
 void NuPadClose(NUPAD *pad) {
   NuPadClosePS(pad);
-  NuMemFreeFn(pad, __FILE__, 0xcc);
+  NuMemFreeFn(pad, SOURCE_DIR "\\nu2api\\nucore\\nupad_gen.cpp", 0xcc);
 }
 
 // FUNCTION: LEGOBATMAN 0x006d5870
@@ -7651,7 +7657,8 @@ void *NuFileLoad(char *filepath) {
   if (file != 0) {
     size = (int)NuFileOpenSize(file);
     if (size > 0) {
-      buf = NuMemAllocFn(size, __FILE__, 0x82a);
+      buf = NuMemAllocFn(size, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp",
+                         0x82a);
       if (buf != NULL)
         NuFileRead(file, buf, size);
     }

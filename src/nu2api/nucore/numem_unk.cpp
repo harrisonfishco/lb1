@@ -502,7 +502,7 @@ NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
 
 // FUNCTION: LEGOBATMAN 0x006e2580
 void NuMemDestroyDiscardable(NUMEMDISCARDABLE *buffer) {
-  NuMemFreeFn(buffer, __FILE__, 0x8a);
+  NuMemFreeFn(buffer, ".\\numem_gen.cpp", 0x8a);
 }
 
 // Keeps the header-static copies above alive until their real callers are

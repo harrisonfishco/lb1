@@ -1002,15 +1002,9 @@ static Unk006c9ca0Out *Unk_006c9ca0(u32 *arena, i32 *count) {
       memset((void *)out->data, 0, *count * 4);
     } else {
       out = (Unk006c9ca0Out *)g_unk00ad7584->Alloc(
-          0x10, 1,
-          (i32) "c:\\tt\\legobatman1_clean\\batman_"
-                "resub2\\gameapi\\cutscene\\gcutscn."
-                "cpp",
-          0xbb4);
+          0x10, 1, (i32)SOURCE_DIR "\\gameapi\\cutscene\\gcutscn.cpp", 0xbb4);
       out->data = (u32)g_unk00ad7584->Alloc(
-          *count * 4, 1,
-          (i32) "c:\\tt\\legobatman1_clean\\batman_"
-                "resub2\\gameapi\\cutscene\\gcutscn.cpp",
+          *count * 4, 1, (i32)SOURCE_DIR "\\gameapi\\cutscene\\gcutscn.cpp",
           0xbb5);
     }
   }

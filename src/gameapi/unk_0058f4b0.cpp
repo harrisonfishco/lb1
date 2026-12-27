@@ -75,11 +75,8 @@ static inline Unk58f350Light *rtlAlloc(void) {
 void *RTLHelper::CreateObject(void *data, i32 index, i32 flags) {
   i32 slot = Placeable_CurrentLedFile;
   if (tables[slot] == 0) {
-    tables[slot] =
-        g_unk02a125cc->Alloc(0x6fac, 1,
-                             (i32) "c:\\tt\\legobatman1_clean\\batman_"
-                                   "resub2\\gameapi\\rtl\\rtleditor.cpp",
-                             0x16d);
+    tables[slot] = g_unk02a125cc->Alloc(
+        0x6fac, 1, (i32)SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
     *(i32 *)(tables[slot] + 0x4f84) = 0;
   }
   (*(RTL_LIGHT **)&curr_set) = (RTL_LIGHT *)tables[slot];

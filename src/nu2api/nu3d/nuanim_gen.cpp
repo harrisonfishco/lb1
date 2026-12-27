@@ -57,12 +57,14 @@ int NuAnimDataFindVersion(char *path) {
 
 // FUNCTION: LEGOBATMAN 0x0070b1f0
 NUANIMDATACHUNK *NuAnimDataChunkCreate(int curve_set_count) {
-  NUANIMDATACHUNK *chunk =
-      (NUANIMDATACHUNK *)NuMemAllocFn(sizeof(NUANIMDATACHUNK), __FILE__, 0x51d);
+  NUANIMDATACHUNK *chunk = (NUANIMDATACHUNK *)NuMemAllocFn(
+      sizeof(NUANIMDATACHUNK), SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+      0x51d);
   memset(chunk, 0, sizeof(NUANIMDATACHUNK));
   chunk->curve_set_count = curve_set_count;
   chunk->curve_sets = (NUANIMCURVESET **)NuMemAllocFn(
-      curve_set_count * sizeof(void *), __FILE__, 0x521);
+      curve_set_count * sizeof(void *),
+      SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x521);
   memset(chunk->curve_sets, 0, curve_set_count * sizeof(void *));
   return chunk;
 }
@@ -77,7 +79,8 @@ typedef struct nuanimdata_s {
 // FUNCTION: LEGOBATMAN 0x0070b250
 NUANIMDATA *NuAnimDataCreate(int chunk_count) {
   unsigned int size = chunk_count * sizeof(void *) + 0x10;
-  NUANIMDATA *animation = (NUANIMDATA *)NuMemAllocFn(size, __FILE__, 0x530);
+  NUANIMDATA *animation = (NUANIMDATA *)NuMemAllocFn(
+      size, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x530);
   memset(animation, 0, size);
   animation->chunks = animation->chunk_data;
   animation->chunk_count = chunk_count;
@@ -88,15 +91,18 @@ NUANIMDATA *NuAnimDataCreate(int chunk_count) {
 NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
   NUANIMCURVESET *set = 0;
   if (curve_count != 0) {
-    set =
-        (NUANIMCURVESET *)NuMemAllocFn(sizeof(NUANIMCURVESET), __FILE__, 0x561);
+    set = (NUANIMCURVESET *)NuMemAllocFn(
+        sizeof(NUANIMCURVESET), SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+        0x561);
     memset(set, 0, sizeof(NUANIMCURVESET));
     set->count = (signed char)curve_count;
-    set->curves = (NUANIMCURVE **)NuMemAllocFn(curve_count * sizeof(void *),
-                                               __FILE__, 0x568);
+    set->curves = (NUANIMCURVE **)NuMemAllocFn(
+        curve_count * sizeof(void *),
+        SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x568);
     memset(set->curves, 0, curve_count * sizeof(void *));
     set->curve_flags =
-        NuMemAllocFn(curve_count * sizeof(void *), __FILE__, 0x56d);
+        NuMemAllocFn(curve_count * sizeof(void *),
+                     SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x56d);
     memset(set->curve_flags, 0, curve_count * sizeof(void *));
   }
   return set;
@@ -105,8 +111,9 @@ NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
 // FUNCTION: LEGOBATMAN 0x0070b310
 void NuAnimCurveDestroy(NUANIMCURVE *curve) {
   if (curve->data != 0)
-    NuMemFreeFn(curve->data, __FILE__, 0x577);
-  NuMemFreeFn(curve, __FILE__, 0x578);
+    NuMemFreeFn(curve->data, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+                0x577);
+  NuMemFreeFn(curve, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x578);
 }
 
 // FUNCTION: LEGOBATMAN 0x0070b350
@@ -120,11 +127,13 @@ void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
           NuAnimCurveDestroy(set->curves[i]);
       }
     }
-    NuMemFreeFn(set->curves, __FILE__, 0x58d);
+    NuMemFreeFn(set->curves, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+                0x58d);
   }
   if (set->curve_flags != 0)
-    NuMemFreeFn(set->curve_flags, __FILE__, 0x591);
-  NuMemFreeFn(set, __FILE__, 0x593);
+    NuMemFreeFn(set->curve_flags, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+                0x591);
+  NuMemFreeFn(set, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x593);
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3efc
@@ -2325,15 +2334,18 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
   }
 
   if (chunk->curve_data != 0) {
-    NuMemFreeFn(chunk->curve_data, __FILE__, 0x551);
+    NuMemFreeFn(chunk->curve_data, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+                0x551);
   }
   if (chunk->shared_data != 0) {
-    NuMemFreeFn(chunk->shared_data, __FILE__, 0x553);
+    NuMemFreeFn(chunk->shared_data, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+                0x553);
   }
   if (chunk->curve_sets != 0) {
-    NuMemFreeFn(chunk->curve_sets, __FILE__, 0x556);
+    NuMemFreeFn(chunk->curve_sets, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp",
+                0x556);
   }
-  NuMemFreeFn(chunk, __FILE__, 0x558);
+  NuMemFreeFn(chunk, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x558);
 }
 
 void NuDisplayListUpdateSpecial(struct nuhspecial_s *special);
@@ -4711,8 +4723,7 @@ i32 g_timeBarDefaultColours[16] = {
     1145307200, -2004352960, 1145324608, -2004318144};
 
 #define TB_ALIGN(x) (((x) + 3) & ~3)
-#define TB_FILE                                                                \
-  "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\nutimebar_gen.cpp"
+#define TB_FILE SOURCE_DIR "\\nu2api\\nu3d\\nutimebar_gen.cpp"
 
 // Stand-in for 0x007173c0 (lives in nuportal_unk.cpp): gives NuTimeBarInitEx
 // its register convention.

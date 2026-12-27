@@ -184,7 +184,8 @@ extern "C" void SaveSystemInitialiseEx(i32 slots, SAVE_HASH_FN make_save_hash,
   memcard_hashfn = make_save_hash;
   memcard_savedata = save;
   memcard_savedatasize = save_size;
-  memcard_savedatabuffer = NuMemAllocFn(save_size + 4, __FILE__, 0x6d);
+  memcard_savedatabuffer = NuMemAllocFn(
+      save_size + 4, SOURCE_DIR "\\gameapi\\gui\\gamemenu\\apisave.c", 0x6d);
   memcard_autosave = arg5;
   g_saveUnk00ad741c = arg6;
 }
@@ -208,12 +209,14 @@ extern "C" void SaveSystemInitialiseExHeader(i32 slots,
   memcard_hashfn = make_save_hash;
   memcard_savedata = save;
   memcard_savedatasize = save_size;
-  memcard_savedatabuffer = NuMemAllocFn(save_size + 4, __FILE__, 0x7f);
+  memcard_savedatabuffer = NuMemAllocFn(
+      save_size + 4, SOURCE_DIR "\\gameapi\\gui\\gamemenu\\apisave.c", 0x7f);
   memcard_autosave = autosave;
   g_saveUnk00ad741c = draw_save_icon;
   memcard_headerdata = header;
   memcard_headerdatasize = header_size;
-  memcard_headerdatabuffer = NuMemAllocFn(header_size + 4, __FILE__, 0x84);
+  memcard_headerdatabuffer = NuMemAllocFn(
+      header_size + 4, SOURCE_DIR "\\gameapi\\gui\\gamemenu\\apisave.c", 0x84);
   if (header != NULL) {
     SAVESLOTS = slots < 5 ? slots : 5;
   } else {

@@ -1729,7 +1729,8 @@ int NuTexRead(char *path, Unk6e6060Tex **cursor, void *buf_end) {
     return 0;
   }
   int size = (int)NuFileOpenSize(file);
-  void *data = NuMemAllocFn(size, __FILE__, 0x45);
+  void *data =
+      NuMemAllocFn(size, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x45);
   NuFileRead(file, data, size);
   NuFileClose(file);
   Unk6e6060Tex *tex = *cursor;
@@ -1738,7 +1739,7 @@ int NuTexRead(char *path, Unk6e6060Tex **cursor, void *buf_end) {
   tex->data = data;
   tex->size = size;
   int id = NuTexCreateNative((nunativetex_s *)tex);
-  NuMemFreeFn(data, __FILE__, 0x5c);
+  NuMemFreeFn(data, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x5c);
   return id;
 }
 
@@ -1845,7 +1846,8 @@ extern unsigned char g_nutex_unresolved_bits[];
 // FUNCTION: LEGOBATMAN 0x006e6340
 int NuTexGetUnresolvedTextureTIDPS() {
   if (g_nutex_unresolved_tid == -1) {
-    NuTex *tex = (NuTex *)NuMemAllocFn(0x80, __FILE__, 0x107);
+    NuTex *tex = (NuTex *)NuMemAllocFn(
+        0x80, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x107);
     memset(tex, 0, 0x80);
     tex->unk74 = (int)g_nutex_unresolved_bits;
     tex->unk78 = 0x2080;
@@ -2021,16 +2023,10 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
         size += level_size;
       } while (levels != 0);
       bitmap->data = (u8 *)NuMemAllocFn(
-          size,
-          "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
-          "nutex_pc.cpp",
-          0x1c3);
+          size, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1c3);
       if (palette_size != 0) {
         bitmap->palette = (u8 *)NuMemAllocFn(
-            palette_size,
-            "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
-            "nutex_pc.cpp",
-            0x1c6);
+            palette_size, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1c6);
       } else {
         bitmap->palette = NULL;
       }
@@ -2040,10 +2036,7 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
                  NuTexFormatBpp(bitmap->type) * bitmap->height * bitmap->width /
                      8);
       row = (u8 *)NuMemAllocFn(
-          row_size,
-          "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
-          "nutex_pc.cpp",
-          0x1ce);
+          row_size, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1ce);
       top = bitmap->data;
       bottom =
           top +
@@ -2056,10 +2049,7 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
         top += row_size;
         bottom -= row_size;
       }
-      NuMemFreeFn(row,
-                  "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
-                  "nutex_pc.cpp",
-                  0x1dd);
+      NuMemFreeFn(row, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1dd);
       if (palette_size != 0) {
         memcpy(bitmap->palette, g_unk029dde70, palette_size);
       }
@@ -2073,16 +2063,10 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
 
 // FUNCTION: LEGOBATMAN 0x006e6830
 NuTexBmp *FUN_006e6830(char *path) {
-  NuTexBmp *bitmap =
-      (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp),
-                               "c:\\tt\\legobatman1_clean\\batman_"
-                               "resub2\\nu2api\\nu3d\\pc\\nutex_pc.cpp",
-                               0x20f);
+  NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(
+      sizeof(NuTexBmp), SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x20f);
   if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
-    NuMemFreeFn(bitmap,
-                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
-                "nutex_pc.cpp",
-                0x213);
+    NuMemFreeFn(bitmap, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x213);
     return NULL;
   }
   return bitmap;
@@ -3145,10 +3129,10 @@ extern "C" void qsort(void *base, size_t count, size_t size,
                       int (*compare)(const void *, const void *));
 
 static inline NuTexBmp *NuTexCreateBmp(char *path) {
-  NuTexBmp *bitmap =
-      (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp), __FILE__, 0x20f);
+  NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(
+      sizeof(NuTexBmp), SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x20f);
   if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
-    NuMemFreeFn(bitmap, __FILE__, 0x213);
+    NuMemFreeFn(bitmap, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x213);
     return NULL;
   }
   return bitmap;
@@ -3354,14 +3338,9 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
         resource->UnlockRect(0);
       }
     }
-    NuMemFreeFn(bitmap->data,
-                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
-                "nuqfnt_PC.cpp",
+    NuMemFreeFn(bitmap->data, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nuqfnt_PC.cpp",
                 0x264);
-    NuMemFreeFn(bitmap,
-                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
-                "nuqfnt_PC.cpp",
-                0x265);
+    NuMemFreeFn(bitmap, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nuqfnt_PC.cpp", 0x265);
     NuTexGetWidth(texture_id);
     NuTexGetHeight(texture_id);
 

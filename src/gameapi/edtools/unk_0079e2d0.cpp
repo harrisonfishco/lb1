@@ -590,10 +590,7 @@ void SceneObjectHelper::LoadLevel(u32 slot) {
   i32 count = NuGScnNumSpecials((struct NUGSCN_s *)scene);
   slots_9c[slot] = count;
   slots_1c[slot] = (u32)g_unk02a125cc->Alloc(
-      count * 4, 1,
-      (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\edlevel\\"
-            "edspecial.cpp",
-      0x173);
+      count * 4, 1, (i32)SOURCE_DIR "\\gameapi\\edlevel\\edspecial.cpp", 0x173);
   for (i32 index = 0; index < (i32)slots_9c[slot]; index++) {
     SceneObject *object = new SceneObject(0);
     ((SceneObject **)slots_1c[slot])[index] = object;
@@ -802,9 +799,7 @@ void SceneObjectHelper::DestroyObject(void *object, i32) {
   delete instance;
 }
 
-#define EDSPLINE_FILE                                                          \
-  ((i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\edlevel\\"        \
-         "edspline.cpp")
+#define EDSPLINE_FILE ((i32)SOURCE_DIR "\\gameapi\\edlevel\\edspline.cpp")
 
 class SplineObject;
 

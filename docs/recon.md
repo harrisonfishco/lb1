@@ -58,7 +58,8 @@ Compared with Steam's, operands aside:
   grew from 56 to 64 bytes (`imul eax,eax,0x38` against `shl eax,6`). The CRT
   is not counted in progress.
 - `__FILE__` strings start `d:\projects` instead of
-  `c:\tt\legobatman1_clean\batman_resub2`; the checker allows for it.
+  `c:\tt\legobatman1_clean\batman_resub2`. `src/` writes these paths out:
+  `SOURCE_DIR` (`src/nu2api/nucore/common.h`) is the start in either build.
 
 `tools/symbols/gog.tsv` is the address map (`tools/gog.py`).
 

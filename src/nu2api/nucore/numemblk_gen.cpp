@@ -27,7 +27,7 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
   u32 stride = (element_size + alignment_mask) & ~alignment_mask;
   NUMEMBLK *pool = (NUMEMBLK *)NuMemAllocFn(
       ((sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask) + stride * count,
-      __FILE__, 0x6c);
+      SOURCE_DIR "\\nu2api\\nucore\\numemblk_gen.cpp", 0x6c);
   NUMEMBLKLINK *link =
       (NUMEMBLKLINK *)(((u32)pool + sizeof(NUMEMBLK) + alignment_mask) &
                        ~alignment_mask);
@@ -95,7 +95,7 @@ NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask,
 // FUNCTION: LEGOBATMAN 0x006d4370
 void NuMemBlkDestroy(NUMEMBLK *pool) {
   if (!(pool->flags & 1))
-    NuMemFreeFn(pool, __FILE__, 0xda);
+    NuMemFreeFn(pool, SOURCE_DIR "\\nu2api\\nucore\\numemblk_gen.cpp", 0xda);
 }
 
 // FUNCTION: LEGOBATMAN 0x006d4390

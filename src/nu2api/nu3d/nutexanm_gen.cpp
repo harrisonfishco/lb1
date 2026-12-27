@@ -94,7 +94,8 @@ NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
     anm = (NuTexAnm *)*heap;
     *heap += sizeof(NuTexAnm);
   } else {
-    anm = (NuTexAnm *)NuMemAllocFn(sizeof(NuTexAnm), __FILE__, 564);
+    anm = (NuTexAnm *)NuMemAllocFn(
+        sizeof(NuTexAnm), SOURCE_DIR "\\nu2api\\nu3d\\nutexanm_gen.cpp", 564);
   }
   if (anm != NULL) {
     anm->f0 = p4;
@@ -493,10 +494,7 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
     prog = (NuTexAnmProg *)((buffer->addr + 3) & ~3u);
   } else {
     prog = (NuTexAnmProg *)NuMemAllocFn(
-        1024,
-        "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\nutexanm_gen."
-        "cpp",
-        978);
+        1024, SOURCE_DIR "\\nu2api\\nu3d\\nutexanm_gen.cpp", 978);
     end.addr = (u32)prog + 1023;
   }
   memset(g_texAnmNames, 0, sizeof(g_texAnmNames));
@@ -1220,10 +1218,12 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
 // FUNCTION: LEGOBATMAN 0x00712f00
 void NuTexAnimDestroy(TEXTURE_ANIMATION *animation) {
   if (animation->environment != NULL && (animation->environment->flags & 1)) {
-    NuMemFreeFn(animation->environment, __FILE__, 0x218);
+    NuMemFreeFn(animation->environment,
+                SOURCE_DIR "\\nu2api\\nu3d\\nutexanm_gen.cpp", 0x218);
   }
   if (animation->flags != 0) {
-    NuMemFreeFn(animation, __FILE__, 0x6ca);
+    NuMemFreeFn(animation, SOURCE_DIR "\\nu2api\\nu3d\\nutexanm_gen.cpp",
+                0x6ca);
   }
 }
 
@@ -1240,7 +1240,8 @@ TEXTURE_ANIMATION *NuTexAnimCreate(VARIPTR *buffer, void *program,
     buffer->addr = (u32)(animation + 1) + texture_count * 2;
   } else {
     animation = (TEXTURE_ANIMATION *)NuMemAllocFn(
-        sizeof(*animation) + texture_count * 2, __FILE__, 0x6e8);
+        sizeof(*animation) + texture_count * 2,
+        SOURCE_DIR "\\nu2api\\nu3d\\nutexanm_gen.cpp", 0x6e8);
   }
   animation->previous = NULL;
   animation->next = NULL;

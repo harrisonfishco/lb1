@@ -792,27 +792,19 @@ void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options,
 
   if (ScaleTerrainT1 == NULL) {
     ScaleTerrainT1 = (TERRAIN_SHAPE *)NuMemAllocFn(
-        0xc800,
-        "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\gamelib\\terrain.c",
-        466);
+        0xc800, SOURCE_DIR "\\gameapi\\gamelib\\terrain.c", 466);
   }
   if (ScaleTerrainT2 == NULL) {
-    ScaleTerrainT2 = NuMemAllocFn(
-        0xc800,
-        "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\gamelib\\terrain.c",
-        468);
+    ScaleTerrainT2 =
+        NuMemAllocFn(0xc800, SOURCE_DIR "\\gameapi\\gamelib\\terrain.c", 468);
   }
   if (TempScanStack == NULL) {
-    TempScanStack = NuMemAllocFn(
-        0x2000,
-        "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\gamelib\\terrain.c",
-        470);
+    TempScanStack =
+        NuMemAllocFn(0x2000, SOURCE_DIR "\\gameapi\\gamelib\\terrain.c", 470);
   }
   if (WallSplList == NULL) {
     WallSplList = (TERRAIN_WALL_POINT *)NuMemAllocFn(
-        0x600,
-        "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\gamelib\\terrain.c",
-        472);
+        0x600, SOURCE_DIR "\\gameapi\\gamelib\\terrain.c", 472);
   }
 
   terrain = (TERRSET *)(cursor->char_ptr);

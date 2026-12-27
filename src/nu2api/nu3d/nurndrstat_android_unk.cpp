@@ -134,15 +134,9 @@ void NuRndrSwapStreamBuffers(void) {
 void NuRndrStreamInit(i32 size, VARIPTR *buffer) {
   if (buffer == NULL) {
     g_stream_b1bf68.void_ptr =
-        NuMemAllocFn(size,
-                     "c:\\tt\\legobatman1_clean\\batman_"
-                     "resub2\\nu2api\\nu3d\\pc\\nustream.cpp",
-                     0x78);
+        NuMemAllocFn(size, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nustream.cpp", 0x78);
     g_stream_29d1074.void_ptr =
-        NuMemAllocFn(size,
-                     "c:\\tt\\legobatman1_clean\\batman_"
-                     "resub2\\nu2api\\nu3d\\pc\\nustream.cpp",
-                     0x79);
+        NuMemAllocFn(size, SOURCE_DIR "\\nu2api\\nu3d\\pc\\nustream.cpp", 0x79);
   } else {
     g_stream_b1bf68.addr = (buffer->addr + 31) & ~31u;
     buffer->addr = (g_stream_b1bf68.addr + size + 31) & ~31u;

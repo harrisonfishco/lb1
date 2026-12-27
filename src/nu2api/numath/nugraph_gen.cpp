@@ -18,10 +18,10 @@ static nuvec_s *control;
 // FUNCTION: LEGOBATMAN 0x0068e660
 extern "C" void nugraphFreeTempCurveData(void) {
   if (curve != NULL)
-    NuMemFreeFn(curve, __FILE__, 0x1f7);
+    NuMemFreeFn(curve, SOURCE_DIR "\\nu2api\\numath\\nugraph_gen.cpp", 0x1f7);
   curve = NULL;
   if (control != NULL)
-    NuMemFreeFn(control, __FILE__, 0x1f9);
+    NuMemFreeFn(control, SOURCE_DIR "\\nu2api\\numath\\nugraph_gen.cpp", 0x1f9);
   control = NULL;
 }
 
@@ -54,16 +54,12 @@ i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
   if (curve == NULL) {
     curve = static_cast<NUVEC *>(
         NuMemAllocFn(100 * sizeof(NUVEC),
-                     "c:\\tt\\legobatman1_clean\\batman_"
-                     "resub2\\nu2api\\numath\\nugraph_gen.cpp",
-                     518));
+                     SOURCE_DIR "\\nu2api\\numath\\nugraph_gen.cpp", 518));
   }
   if (control == NULL) {
     control = static_cast<NUVEC *>(
         NuMemAllocFn(8 * sizeof(NUVEC),
-                     "c:\\tt\\legobatman1_clean\\batman_"
-                     "resub2\\nu2api\\numath\\nugraph_gen.cpp",
-                     523));
+                     SOURCE_DIR "\\nu2api\\numath\\nugraph_gen.cpp", 523));
   }
   if (curve == NULL || control == NULL) {
     return 0;

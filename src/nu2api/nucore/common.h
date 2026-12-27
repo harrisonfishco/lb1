@@ -7,6 +7,14 @@
 // Basic typedefs after ref/saga/src/nu2api/nucore/common.h (VC8 has no
 // stdint.h).
 
+// Where the original's source lay when it was compiled. Its __FILE__ strings,
+// written out in src/, start with it.
+#ifdef LB1_GOG
+#define SOURCE_DIR "d:\\projects"
+#else
+#define SOURCE_DIR "c:\\tt\\legobatman1_clean\\batman_resub2"
+#endif
+
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;

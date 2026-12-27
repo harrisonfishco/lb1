@@ -1268,9 +1268,7 @@ struct ChainOwnerB {
 };
 // GLOBAL: LEGOBATMAN 0x00ad7584
 ChainOwnerB *g_unk00ad7584;
-#define CUT_SOURCE_FILE                                                        \
-  (i32) "c:\\tt\\legobatman1_clean\\batman_"                                   \
-        "resub2\\gameapi\\cutscene\\gcutscn.cpp"
+#define CUT_SOURCE_FILE (i32) SOURCE_DIR "\\gameapi\\cutscene\\gcutscn.cpp"
 
 // FUNCTION: LEGOBATMAN 0x006ca4f0
 static CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *

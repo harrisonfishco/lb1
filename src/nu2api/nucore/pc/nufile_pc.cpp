@@ -67,13 +67,15 @@ i32 NuSysDirOpen(char *path) {
   if (buf[strlen(buf) - 1] != '\\')
     strcat(buf, "\\");
   strcat(buf, "*.*");
-  nusysdir_names[i] = (char *)NuMemAllocFn(strlen(buf) + 4, __FILE__, 0x22a);
+  nusysdir_names[i] = (char *)NuMemAllocFn(
+      strlen(buf) + 4, SOURCE_DIR "\\nu2api\\nucore\\pc\\nufile_pc.cpp", 0x22a);
   strcpy(nusysdir_names[i], buf);
   nusysdir_count++;
   nusysdir_handles[i] =
       FindFirstFileA(nusysdir_names[i], &nusysdir_finddata[i]);
   if (nusysdir_handles[i] == INVALID_HANDLE_VALUE) {
-    NuMemFreeFn(nusysdir_names[i], __FILE__, 0x232);
+    NuMemFreeFn(nusysdir_names[i],
+                SOURCE_DIR "\\nu2api\\nucore\\pc\\nufile_pc.cpp", 0x232);
     nusysdir_count--;
     nusysdir_names[i - 1] = NULL; // sic (Mac too)
     return -1;
@@ -83,7 +85,8 @@ i32 NuSysDirOpen(char *path) {
 
 // FUNCTION: LEGOBATMAN 0x006e3610
 i32 NuSysDirClose(i32 dir) {
-  NuMemFreeFn(nusysdir_names[dir], __FILE__, 0x23e);
+  NuMemFreeFn(nusysdir_names[dir],
+              SOURCE_DIR "\\nu2api\\nucore\\pc\\nufile_pc.cpp", 0x23e);
   nusysdir_names[dir - 1] = NULL; // sic
   FindClose(nusysdir_handles[dir]);
   nusysdir_count--;

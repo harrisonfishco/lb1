@@ -286,10 +286,6 @@ def read_consts(version):
     return {k: h for k, h in out.items() if h != "-"}
 
 
-def built(version):
-    return gog.built if version == "gog" else lambda s: s
-
-
 def versions():
     for version in ("steam", "gog"):
         match.set_version(version)

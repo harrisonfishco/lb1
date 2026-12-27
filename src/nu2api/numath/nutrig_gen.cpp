@@ -408,7 +408,8 @@ f32 NuLog10(f32 value) {
   f32 fraction;
   i32 index;
   if (NuLog10FirstTime) {
-    NuLog10Table = static_cast<f32 *>(NuMemAllocFn(36000, __FILE__, 810));
+    NuLog10Table = static_cast<f32 *>(NuMemAllocFn(
+        36000, SOURCE_DIR "\\nu2api\\numath\\nutrig_gen.cpp", 810));
     if (NuLog10Table == 0) {
       return 0.0f;
     }
@@ -453,7 +454,8 @@ f32 NuExp10(f32 value) {
   i32 exponent;
   i32 index;
   if (NuExp10FirstTime) {
-    NuExp10Table = static_cast<f32 *>(NuMemAllocFn(40000, __FILE__, 871));
+    NuExp10Table = static_cast<f32 *>(NuMemAllocFn(
+        40000, SOURCE_DIR "\\nu2api\\numath\\nutrig_gen.cpp", 871));
     if (NuExp10Table == 0) {
       return 0.0f;
     }

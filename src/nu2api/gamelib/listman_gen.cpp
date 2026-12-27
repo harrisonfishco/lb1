@@ -39,7 +39,8 @@ nulst_s *NuLstCreate(int element_count, int element_size) {
 
   element_size_total = element_size + sizeof(nulstnode_s);
   list = (nulst_s *)NuMemAllocFn(
-      element_count * element_size_total + sizeof(nulst_s), __FILE__, 0x74);
+      element_count * element_size_total + sizeof(nulst_s),
+      SOURCE_DIR "\\nu2api\\gamelib\\listman_gen.cpp", 0x74);
 
   if (list != 0) {
     list->free = (nulstnode_s *)(list + 1);
@@ -115,7 +116,9 @@ nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer, VARIPTR end,
 }
 
 // FUNCTION: LEGOBATMAN 0x0067de40
-void NuLstDestroy(nulst_s *list) { NuMemFreeFn(list, __FILE__, 0xf5); }
+void NuLstDestroy(nulst_s *list) {
+  NuMemFreeFn(list, SOURCE_DIR "\\nu2api\\gamelib\\listman_gen.cpp", 0xf5);
+}
 
 // FUNCTION: LEGOBATMAN 0x0067de60
 nulstnode_s *NuLstAllocHead(nulst_s *list) {

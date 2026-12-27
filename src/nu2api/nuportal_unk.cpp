@@ -140,8 +140,7 @@ extern i32 g_timeBarEngineColours[];
 extern i32 g_timeBarDefaultColours[];
 
 #define TB_ALIGN(x) (((x) + 3) & ~3)
-#define TB_FILE                                                                \
-  "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\nutimebar_gen.cpp"
+#define TB_FILE SOURCE_DIR "\\nu2api\\nu3d\\nutimebar_gen.cpp"
 
 // FUNCTION: LEGOBATMAN 0x007173c0
 static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours,

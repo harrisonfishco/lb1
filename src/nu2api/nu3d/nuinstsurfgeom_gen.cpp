@@ -33,9 +33,11 @@ void Unk_00709dd0(void) { g_nuInstSurfGeomUnk029f3ebc = FUN_006f3f00(); }
 // FUNCTION: LEGOBATMAN 0x00709de0
 i32 NuInstSurfGeom::Destroy() {
   if (g_nuInstSurfGeomUnk029f3ed0 != NULL)
-    NuMemFreeFn(g_nuInstSurfGeomUnk029f3ed0, __FILE__, 0x84);
+    NuMemFreeFn(g_nuInstSurfGeomUnk029f3ed0,
+                SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x84);
   if (g_nuInstSurfGeomUnk029f3edc != NULL)
-    NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc, __FILE__, 0x86);
+    NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc,
+                SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x86);
   (*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) = 0;
   g_nuInstSurfGeomUnk029f3ed0 = NULL;
   (*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) = 0;
@@ -124,12 +126,13 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
 
   InstSurfEntry44 *old = g_unk029f3ec4;
   g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn(
-      (g_unk029f3ec0 + 1) * sizeof(InstSurfEntry44), __FILE__, 0xbc);
+      (g_unk029f3ec0 + 1) * sizeof(InstSurfEntry44),
+      SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xbc);
   for (i32 i = 0; i < g_unk029f3ec0; i++) {
     g_unk029f3ec4[i] = old[i];
   }
   if (old != NULL) {
-    NuMemFreeFn(old, __FILE__, 0xc1);
+    NuMemFreeFn(old, SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xc1);
   }
   g_unk029f3ec0++;
   InstSurfEntry44 *record = &g_unk029f3ec4[g_unk029f3ec0 - 1];
@@ -143,7 +146,9 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
   if (!FUN_006e90b0((GeomStrip *)record, count)) {
     return 0;
   }
-  void *items = NuMemAllocFn(count * 12 + 0x10, __FILE__, 0xd3);
+  void *items =
+      NuMemAllocFn(count * 12 + 0x10,
+                   SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xd3);
   record->x10 = items;
   record->xc = (char *)items - (i32)items % 16 + 16;
   for (i32 i = 0; i < count; i++) {
@@ -159,7 +164,8 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
   if (g_unk029f3ec8 < maximum || (*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) == 0) {
     g_unk029f3ec8 = maximum;
     g_nuInstSurfGeomUnk029f3ed0 =
-        NuMemAllocFn((maximum + 2) * 64, __FILE__, 0xe0);
+        NuMemAllocFn((maximum + 2) * 64,
+                     SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xe0);
     (*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) =
         ((i32)g_nuInstSurfGeomUnk029f3ed0 + 0x7f) & 0xffffff00;
     if ((*(i32 *)&g_nuInstSurfGeomUnk029f3ecc) == 0) {
@@ -168,11 +174,13 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
   }
   if (g_unk029f3ed4 <= count || (*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) == 0) {
     if (g_nuInstSurfGeomUnk029f3edc != NULL) {
-      NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc, __FILE__, 0xed);
+      NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc,
+                  SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xed);
     }
     g_unk029f3ed4 = count;
     g_nuInstSurfGeomUnk029f3edc =
-        NuMemAllocFn(count * 0x50 + 0x80, __FILE__, 0xf1);
+        NuMemAllocFn(count * 0x50 + 0x80,
+                     SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0xf1);
     (*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) =
         ((i32)g_nuInstSurfGeomUnk029f3edc + 0x7f) & 0xffffff00;
     if ((*(i32 *)&g_nuInstSurfGeomUnk029f3ed8) == 0) {
@@ -188,13 +196,15 @@ i32 Unk_0070a0a0(void *key) {
     if (key == g_unk029f3ec4[i].key) {
       FUN_006e92a0((RelHolder *)&g_unk029f3ec4[i]);
       if (g_unk029f3ec0 == 1) {
-        NuMemFreeFn(g_unk029f3ec4, __FILE__, 0x10b);
+        NuMemFreeFn(g_unk029f3ec4,
+                    SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x10b);
         g_unk029f3ec4 = NULL;
         g_unk029f3ec0 = 0;
       } else {
         InstSurfEntry44 *old = g_unk029f3ec4;
         g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn(
-            (g_unk029f3ec0 - 1) * sizeof(InstSurfEntry44), __FILE__, 0x113);
+            (g_unk029f3ec0 - 1) * sizeof(InstSurfEntry44),
+            SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x113);
         i32 n = 0;
         for (i32 j = 0; j < g_unk029f3ec0; j++) {
           if (key != old[j].key)
@@ -202,10 +212,15 @@ i32 Unk_0070a0a0(void *key) {
         }
         if (old != NULL) {
           if (old->x10 != NULL)
-            NuMemFreeFn(old->x10, __FILE__, 0x124);
+            NuMemFreeFn(old->x10,
+                        SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp",
+                        0x124);
           if (old->x14 != NULL)
-            NuMemFreeFn(old->x14, __FILE__, 0x126);
-          NuMemFreeFn(old, __FILE__, 0x128);
+            NuMemFreeFn(old->x14,
+                        SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp",
+                        0x126);
+          NuMemFreeFn(old, SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp",
+                      0x128);
         }
         g_unk029f3ec0--;
         return 1;

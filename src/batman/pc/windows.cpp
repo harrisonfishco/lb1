@@ -568,7 +568,8 @@ void NuMtlUpdate(numtl_s *mtl);
 // FUNCTION: LEGOBATMAN 0x00527d60
 void PCCreateMouseCursorMaterial() {
   if (g_mouseCursorTid == -1) {
-    CURSORTEX_s *tex = (CURSORTEX_s *)NuMemAllocFn(0x80, __FILE__, 0x679);
+    CURSORTEX_s *tex =
+        (CURSORTEX_s *)NuMemAllocFn(0x80, ".\\windows.cpp", 0x679);
     memset(tex, 0, 0x80);
     tex->bits = g_mouseCursorBits;
     tex->size = 0x1080;

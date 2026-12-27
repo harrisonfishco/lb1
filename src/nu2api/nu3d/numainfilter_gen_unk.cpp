@@ -96,10 +96,7 @@ extern "C" void Nu360MtlInit(void) {
   PCDeviceCreateVertexDeclaration(g_unk009a1dd8, (void **)&g_unk029dcd88);
   PCDeviceCreateVertexDeclaration(g_unk009a1db8, (void **)&g_unk029dcd90);
   Nu360DistortTex *tex = (Nu360DistortTex *)NuMemAllocFn(
-      0x80,
-      "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\numtl_dlist."
-      "cpp",
-      0x14d);
+      0x80, SOURCE_DIR "\\nu2api\\nu3d\\pc\\numtl_dlist.cpp", 0x14d);
   memset(tex, 0, 0x80);
   tex->image = g_unk009a1a80;
   tex->size = 0x338;

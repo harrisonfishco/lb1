@@ -697,10 +697,7 @@ __forceinline void DropBlock(ChainOwnerB *pool, char *t) {
 char *RTLHelper::Get(i32 i) {
   if (tables[i] == 0) {
     tables[i] = g_unk02a125cc->Alloc(
-        0x6fac, 1,
-        (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\rtl\\"
-              "rtleditor.cpp",
-        0x16d);
+        0x6fac, 1, (i32)SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
     *(i32 *)(tables[i] + 0x4f84) = 0;
   }
   return tables[i];

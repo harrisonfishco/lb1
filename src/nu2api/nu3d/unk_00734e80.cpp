@@ -3956,15 +3956,9 @@ void NuAnimDataDestroy(NuAnimData7378b0 *data) {
     NuAnimDataChunkDestroy(data->chunks[i]);
   }
   if (data->name != NULL) {
-    NuMemFreeFn(data->name,
-                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
-                "nuanim_gen.cpp",
-                0x513);
+    NuMemFreeFn(data->name, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x513);
   }
-  NuMemFreeFn(data,
-              "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
-              "nuanim_gen.cpp",
-              0x515);
+  NuMemFreeFn(data, SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp", 0x515);
 }
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

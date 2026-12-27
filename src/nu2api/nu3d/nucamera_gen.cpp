@@ -16,7 +16,8 @@ extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 // FUNCTION: LEGOBATMAN 0x00715180
 NUCAMERA *NuCameraCreate() {
-  NUCAMERA *cam = (NUCAMERA *)NuMemAllocFn(sizeof(NUCAMERA), __FILE__, 0x12a);
+  NUCAMERA *cam = (NUCAMERA *)NuMemAllocFn(
+      sizeof(NUCAMERA), SOURCE_DIR "\\nu2api\\nu3d\\nucamera_gen.cpp", 0x12a);
 
   NuMtxSetIdentity(&cam->mtx);
 
@@ -38,7 +39,7 @@ NUCAMERA *NuCameraCreate() {
 // FUNCTION: LEGOBATMAN 0x007151e0
 void NuCameraDestroy(NUCAMERA *camera) {
   if (camera != 0) {
-    NuMemFreeFn(camera, __FILE__, 0x147);
+    NuMemFreeFn(camera, SOURCE_DIR "\\nu2api\\nu3d\\nucamera_gen.cpp", 0x147);
   }
 }
 

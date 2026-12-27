@@ -421,9 +421,7 @@ struct ChainOwnerB {
   // A string block with its capacity (rounded up to 32) in the first byte.
   __forceinline void AllocString(char *&out, i32 size) {
     i32 last = PoolMax(size - 1, 0);
-    out = Alloc(size, 1,
-                (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi"
-                      "\\edlevel\\edstring.cpp",
+    out = Alloc(size, 1, (i32)SOURCE_DIR "\\gameapi\\edlevel\\edstring.cpp",
                 0x28);
     *out = (char)((last / 32 + 1) * 32);
   }
