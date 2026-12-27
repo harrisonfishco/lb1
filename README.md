@@ -25,7 +25,7 @@ which are checked separately as far as they can be
 ([docs/pipeline.md](docs/pipeline.md)). It does not cover the whole executable.
 Statically linked libraries, static initialisers, data, resources and the link
 layout are not reproduced, so `src/` does not yet build a standalone exe
-([#468](https://github.com/wasdhjklxyz/lb1/issues/468)).
+([#468](https://github.com/opensagadev/lb1/issues/468)).
 
 What the rest of the exe takes ([full inventory](docs/exe-inventory.md)):
 
@@ -34,7 +34,7 @@ What the rest of the exe takes ([full inventory](docs/exe-inventory.md)):
 | data | 1.5 MB | define the game's globals, tables and strings in `src/`: many are only declared today |
 | library code | 1.1 MB | nothing to decompile: link Microsoft's and NVIDIA's libraries. About 0.7 MB of it is linker filler |
 | resources | 1.5 MB | icons and embedded files, extracted from your own exe at build time |
-| the link | | one signature per function and global ([#35](https://github.com/wasdhjklxyz/lb1/issues/35)), then every object in the original's order |
+| the link | | one signature per function and global ([#35](https://github.com/opensagadev/lb1/issues/35)), then every object in the original's order |
 
 | | |
 |---|---|
@@ -50,7 +50,7 @@ You need Linux and your own copy of the game. No game files are distributed
 here.
 
 ```sh
-git clone --recurse-submodules https://github.com/wasdhjklxyz/lb1
+git clone --recurse-submodules https://github.com/opensagadev/lb1
 cd lb1
 nix develop          # or set up by hand: docs/setup.md
 make setup           # once per clone: git hooks, compiler, DirectX SDK
@@ -69,10 +69,10 @@ running the game. `make exe` (or `nix build`) links `src/` into
 Help is welcome. The matching is done; what is left is turning it into good
 source without losing a match:
 
-- one definition per type ([#55](https://github.com/wasdhjklxyz/lb1/issues/55))
-- one prototype per function ([#35](https://github.com/wasdhjklxyz/lb1/issues/35))
-- one `.cpp` per original file ([#12](https://github.com/wasdhjklxyz/lb1/issues/12))
-- an exe built from `src/` alone ([#468](https://github.com/wasdhjklxyz/lb1/issues/468))
+- one definition per type ([#55](https://github.com/opensagadev/lb1/issues/55))
+- one prototype per function ([#35](https://github.com/opensagadev/lb1/issues/35))
+- one `.cpp` per original file ([#12](https://github.com/opensagadev/lb1/issues/12))
+- an exe built from `src/` alone ([#468](https://github.com/opensagadev/lb1/issues/468))
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the workflow. Most of this repository
 was written with AI coding agents, and their commits say so in a

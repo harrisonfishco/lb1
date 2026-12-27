@@ -38,7 +38,7 @@
     <a href="#faq">FAQ</a>
     <a href="#credits">Credits</a>
   </nav>
-  <a class="gh" href="https://github.com/wasdhjklxyz/lb1">GitHub ↗</a>
+  <a class="gh" href="https://github.com/opensagadev/lb1">GitHub ↗</a>
 </header>
 
 <section class="hero" id="top">
@@ -163,29 +163,29 @@
     <div class="panel how reveal">
       <h3>Four steps</h3>
       <ol class="steps">
-        <li><b>Set up</b><p>Bring your own copy of the game, then follow <a href="https://github.com/wasdhjklxyz/lb1/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></li>
+        <li><b>Set up</b><p>Bring your own copy of the game, then follow <a href="https://github.com/opensagadev/lb1/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></li>
         <li><b>Pick a job</b><p>Take one from the list, and say so on its issue, so two people don't do the same work. Everything known about a function:</p><pre>make brief FUNC=0x…</pre></li>
         <li><b>Keep it matching</b><p>Names, types and files may change; the bytes may not.</p><pre>make check</pre></li>
         <li><b>Open a pull request</b><p>If it only changes <code>src/</code>, it merges itself once CI is green. A maintainer reviews anything else.</p></li>
       </ol>
       <div class="btns">
-        <a class="btn" href="https://github.com/wasdhjklxyz/lb1/issues">Open issues</a>
-        <a class="btn ghost" href="https://github.com/wasdhjklxyz/lb1/blob/main/AGENTS.md">For AI agents</a>
+        <a class="btn" href="https://github.com/opensagadev/lb1/issues">Open issues</a>
+        <a class="btn ghost" href="https://github.com/opensagadev/lb1/blob/main/AGENTS.md">For AI agents</a>
       </div>
     </div>
     <div class="panel ready reveal"><h3>What is left</h3><div>
-      <div class="next"><span class="tag n">types</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/55">One definition per type</a></b><small>#55 · shared headers, fields toward saga-pc's layouts</small></div></div>
-      <div class="next"><span class="tag n">types</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/35">One prototype per function</a></b><small>#35 · declare each shared function once</small></div></div>
-      <div class="next"><span class="tag n">names</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/tree/main/src">Real names</a></b><small>for functions, fields and globals still named by address</small></div></div>
-      <div class="next"><span class="tag n">layout</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/12">The file layout of src/</a></b><small>#12, #375 · each function in the file TT had it in</small></div></div>
-      <div class="next"><span class="tag n">build</span><div><b><a href="https://github.com/wasdhjklxyz/lb1/issues/468">A standalone exe of our own</a></b><small>#468 · what a link from src/ alone still lacks; <a href="#exe">the whole file so far</a></small></div></div>
+      <div class="next"><span class="tag n">types</span><div><b><a href="https://github.com/opensagadev/lb1/issues/55">One definition per type</a></b><small>#55 · shared headers, fields toward saga-pc's layouts</small></div></div>
+      <div class="next"><span class="tag n">types</span><div><b><a href="https://github.com/opensagadev/lb1/issues/35">One prototype per function</a></b><small>#35 · declare each shared function once</small></div></div>
+      <div class="next"><span class="tag n">names</span><div><b><a href="https://github.com/opensagadev/lb1/tree/main/src">Real names</a></b><small>for functions, fields and globals still named by address</small></div></div>
+      <div class="next"><span class="tag n">layout</span><div><b><a href="https://github.com/opensagadev/lb1/issues/12">The file layout of src/</a></b><small>#12, #375 · each function in the file TT had it in</small></div></div>
+      <div class="next"><span class="tag n">build</span><div><b><a href="https://github.com/opensagadev/lb1/issues/468">A standalone exe of our own</a></b><small>#468 · what a link from src/ alone still lacks; <a href="#exe">the whole file so far</a></small></div></div>
     </div></div>
   </div>
   <div class="start" data-open>
     <div class="panel how reveal">
       <h3>Four steps</h3>
       <ol class="steps">
-        <li><b>Set up</b><p>Bring your own copy of the game, then follow <a href="https://github.com/wasdhjklxyz/lb1/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></li>
+        <li><b>Set up</b><p>Bring your own copy of the game, then follow <a href="https://github.com/opensagadev/lb1/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></li>
         <li><b>Pick a function</b><p>See what is ready, then everything known about one.</p><pre>make next
 make brief FUNC=0x…</pre></li>
         <li><b>Match it</b><p>Put it in its file, write it, and check until it says matched.</p><pre>make new FUNC=0x…
@@ -194,7 +194,7 @@ make match FUNC=0x…</pre></li>
       </ol>
       <div class="btns">
         <a class="btn ghost" href="todo.md">Full todo list</a>
-        <a class="btn ghost" href="https://github.com/wasdhjklxyz/lb1/blob/main/AGENTS.md">For AI agents</a>
+        <a class="btn ghost" href="https://github.com/opensagadev/lb1/blob/main/AGENTS.md">For AI agents</a>
       </div>
     </div>
     <div class="panel ready reveal"><h3>Most ready</h3><div id="next"></div></div>
@@ -214,7 +214,7 @@ make match FUNC=0x…</pre></li>
     </details>
     <details>
       <summary>Can I play it? Is it a PC port?</summary>
-      <p>No. There is nothing to download and play, and it is not a port or a remake. It is a study of how the 2008 game works. If you own the game, <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/toolchain.md#trying-the-game"><code>make hybrid</code></a> runs your copy on the code in <code>src/</code>. The goal is all of <code>LEGOBatman.exe</code> from source, until its hash is the original's.</p>
+      <p>No. There is nothing to download and play, and it is not a port or a remake. It is a study of how the 2008 game works. If you own the game, <a href="https://github.com/opensagadev/lb1/blob/main/docs/toolchain.md#trying-the-game"><code>make hybrid</code></a> runs your copy on the code in <code>src/</code>. The goal is all of <code>LEGOBatman.exe</code> from source, until its hash is the original's.</p>
     </details>
     <details>
       <summary>Do you share the game or its files?</summary>
@@ -222,7 +222,7 @@ make match FUNC=0x…</pre></li>
     </details>
     <details>
       <summary>Which version of the game is it?</summary>
-      <p>The Windows release on Steam. The GOG version is the older 2008 build; the same source <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/setup.md#gog">builds it too</a>, but only Steam's is counted here.</p>
+      <p>The Windows release on Steam. The GOG version is the older 2008 build; the same source <a href="https://github.com/opensagadev/lb1/blob/main/docs/setup.md#gog">builds it too</a>, but only Steam's is counted here.</p>
     </details>
     <details>
       <summary>Is AI used?</summary>
@@ -230,7 +230,7 @@ make match FUNC=0x…</pre></li>
     </details>
     <details>
       <summary>How do you know a match is real?</summary>
-      <p>An automated check compiles every change and compares the bytes, call targets and constants with <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/manifest.md">fingerprints of the original</a>; it needs no copy of the game. Code that only behaves the same is marked a stub and not counted, and hand-written assembly is refused, apart from a few pinned functions that were assembly in the game's own source. It proves the bytes, not the names: those are best guesses until something in the game says so.</p>
+      <p>An automated check compiles every change and compares the bytes, call targets and constants with <a href="https://github.com/opensagadev/lb1/blob/main/docs/manifest.md">fingerprints of the original</a>; it needs no copy of the game. Code that only behaves the same is marked a stub and not counted, and hand-written assembly is refused, apart from a few pinned functions that were assembly in the game's own source. It proves the bytes, not the names: those are best guesses until something in the game says so.</p>
     </details>
     <details>
       <summary>How can I help?</summary>
@@ -245,7 +245,7 @@ make match FUNC=0x…</pre></li>
   <p class="sub reveal">This project stands on other people's work.</p>
   <div class="saga reveal">
     <div class="tk">saga</div>
-    <p><b>Huge thanks to <a href="https://github.com/opensagadev/saga">saga</a></b>, the LEGO® Star Wars™: The Complete Saga decompilation. It turns out to be built from the same code tree as this game, and a lot of what is here stands on their work. Its PC sibling <a href="https://github.com/opensagadev/saga-pc">saga-pc</a> uses our exact compiler and flags, so its matched engine code is the first place we look. This page borrows the idea of their <a href="https://opensaga.dev/progress/">progress map</a> too. Everyone else is in <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/credits.md">docs/credits.md</a>.</p>
+    <p><b>Huge thanks to <a href="https://github.com/opensagadev/saga">saga</a></b>, the LEGO® Star Wars™: The Complete Saga decompilation. It turns out to be built from the same code tree as this game, and a lot of what is here stands on their work. Its PC sibling <a href="https://github.com/opensagadev/saga-pc">saga-pc</a> uses our exact compiler and flags, so its matched engine code is the first place we look. This page borrows the idea of their <a href="https://opensaga.dev/progress/">progress map</a> too. Everyone else is in <a href="https://github.com/opensagadev/lb1/blob/main/docs/credits.md">docs/credits.md</a>.</p>
   </div>
   <div class="panel reveal" id="board"></div>
   <div class="crew reveal" id="crew"></div>
@@ -257,7 +257,7 @@ make match FUNC=0x…</pre></li>
 </section>
 </main>
 
-<footer><div class="wrap"><span id="foot">LB1</span><span>An independent, educational preservation project. <a href="https://github.com/wasdhjklxyz/lb1/blob/main/LICENSE">GPL-3.0</a> for the code we wrote.</span></div></footer>
+<footer><div class="wrap"><span id="foot">LB1</span><span>An independent, educational preservation project. <a href="https://github.com/opensagadev/lb1/blob/main/LICENSE">GPL-3.0</a> for the code we wrote.</span></div></footer>
 
 <div id="tip"></div>
 <noscript><p class="err">This page draws itself with JavaScript. The plain list is in <a href="todo.md">todo.md</a>.</p></noscript>

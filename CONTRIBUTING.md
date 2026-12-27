@@ -12,7 +12,7 @@ one being decompiled; GOG's is the 2008 build, which the same `src/` also builds
 be. Full details are in `docs/setup.md`; the minimum to build and check is:
 
 ```
-git clone --recurse-submodules https://github.com/wasdhjklxyz/lb1
+git clone --recurse-submodules https://github.com/opensagadev/lb1
 cd lb1
 nix develop          # or the manual path in docs/setup.md
 make setup           # once per clone: git hooks, compiler, DirectX SDK
@@ -35,8 +35,8 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 
 ## 2. say what you're taking
 
-Comment on the issue ([#55](https://github.com/wasdhjklxyz/lb1/issues/55), [#35](https://github.com/wasdhjklxyz/lb1/issues/35), [#12](https://github.com/wasdhjklxyz/lb1/issues/12),
-[#468](https://github.com/wasdhjklxyz/lb1/issues/468)) before a large change, or open one.
+Comment on the issue ([#55](https://github.com/opensagadev/lb1/issues/55), [#35](https://github.com/opensagadev/lb1/issues/35), [#12](https://github.com/opensagadev/lb1/issues/12),
+[#468](https://github.com/opensagadev/lb1/issues/468)) before a large change, or open one.
 
 ## 3. keep it matching
 

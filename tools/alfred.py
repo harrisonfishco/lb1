@@ -35,7 +35,7 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = os.environ.get("GITHUB_REPOSITORY", "wasdhjklxyz/lb1")
+REPO = os.environ.get("GITHUB_REPOSITORY", "opensagadev/lb1")
 BOT = "lb1-alfred[bot]"
 HOME = Path(os.environ.get("ALFRED_HOME", Path.home() / ".config/lb1-alfred"))
 SITE = "https://lb1.dev"

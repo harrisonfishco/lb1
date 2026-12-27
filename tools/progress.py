@@ -56,7 +56,7 @@ if not (HERE / "decomp-tools/annotated/counting.py").is_file():
     sys.exit("tools/decomp-tools is empty or old: run git submodule update --init tools/decomp-tools")
 
 ROOT = HERE.parent
-REPO = "wasdhjklxyz/lb1"  # where the issues and the site live, also for forks
+REPO = "opensagadev/lb1"  # where the issues and the site live, also for forks
 MODULE = "LEGOBATMAN"
 # Game code in .text (docs/recon.md). The CRT and the other static libraries
 # lie between the two: the linker put the editor library (gameapi/edtools,

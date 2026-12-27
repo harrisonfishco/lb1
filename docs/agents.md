@@ -128,8 +128,8 @@ is in another file:
 ## picking work
 
 Nothing is left to match. The work is the cleanup in
-[#35](https://github.com/wasdhjklxyz/lb1/issues/35), [#55](https://github.com/wasdhjklxyz/lb1/issues/55),
-[#12](https://github.com/wasdhjklxyz/lb1/issues/12) and [#468](https://github.com/wasdhjklxyz/lb1/issues/468);
+[#35](https://github.com/opensagadev/lb1/issues/35), [#55](https://github.com/opensagadev/lb1/issues/55),
+[#12](https://github.com/opensagadev/lb1/issues/12) and [#468](https://github.com/opensagadev/lb1/issues/468);
 `tools/decomp.py protos` lists the functions with more than one prototype. Should a
 function be a stub again, `make next` lists it and `tools/decomp.py permute --batch
 --minutes 1` searches every stub at 95% or more by itself.

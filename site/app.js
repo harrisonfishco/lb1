@@ -39,7 +39,7 @@
   }
 
   // --- the data ----------------------------------------------------------------
-  const GH = "https://github.com/" + (D.repo || "wasdhjklxyz/lb1");
+  const GH = "https://github.com/" + (D.repo || "opensagadev/lb1");
   const REF = D.sha || "main";
   const NOTES = "https://github.com/opensagadev/decomp-tools/blob/main/notes/";  // the compiler notes the games share
   const U = D.units || [];
@@ -943,7 +943,7 @@
   }
   // a pinned function's code, fetched from the repository at the commit this page was built from
   const texts = new Map(); // file -> the promise of its text
-  const raw = (ref, file) => fetch(`https://raw.githubusercontent.com/${D.repo || "wasdhjklxyz/lb1"}/${ref}/${file}`)
+  const raw = (ref, file) => fetch(`https://raw.githubusercontent.com/${D.repo || "opensagadev/lb1"}/${ref}/${file}`)
     .then(r => r.ok ? r.text() : Promise.reject(new Error(r.status)));
   async function source(f, el) {
     let text = texts.get(f.file);
