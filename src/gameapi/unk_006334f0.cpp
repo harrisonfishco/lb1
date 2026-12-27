@@ -12,16 +12,6 @@
 #include "gizmo_unk.h"
 #include "timer_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00633670
-static void NuMtxSetRotationYInline(f32 *m, i32 a);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00633710
-static void NuMtxRotateYInline(f32 *m, i32 a);
-// FUNCTION: LEGOBATMAN 0x006337e0
-static void NuMtxRotateZInline(f32 *m, i32 a);
-
 // FUNCTION: LEGOBATMAN 0x006334f0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00633590
@@ -46,6 +36,16 @@ static void PickupSetRotationX(f32 *matrix, i32 angle) {
   matrix[11] = 0.0f;
   NuVec4Copy(&matrix[12], &((f32 *)&vumtx_identity)[12]);
 }
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00633670
+static void NuMtxSetRotationYInline(f32 *m, i32 a);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00633710
+static void NuMtxRotateYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x006337e0
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

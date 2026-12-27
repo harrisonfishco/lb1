@@ -24,6 +24,19 @@ static void NuPrimPushCoordSystemInline(i32 cs);
 // FUNCTION: LEGOBATMAN 0x006bed70
 static void NuPrimPopCoordSystemInline(void);
 
+// GLOBAL: LEGOBATMAN 0x009d5850
+extern const char *g_pcStringTable[40];
+// GLOBAL: LEGOBATMAN 0x009d58f0
+extern i32 g_pcStringsInit;
+void PCInitStrings(void);
+
+// FUNCTION: LEGOBATMAN 0x006bed90
+static const char *Unk_006bed90(i32 id) {
+  if (g_pcStringsInit == 0)
+    PCInitStrings();
+  return g_pcStringTable[id];
+}
+
 #include "../nu2api/nu3d/numtl.h"
 #include "menu_unk.h"
 
@@ -652,19 +665,6 @@ void Unk_InlineUser_Hs_006becf0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
 void Unk_InlineUser_Hs_006bed60(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
-}
-
-// GLOBAL: LEGOBATMAN 0x009d5850
-extern const char *g_pcStringTable[40];
-// GLOBAL: LEGOBATMAN 0x009d58f0
-extern i32 g_pcStringsInit;
-void PCInitStrings(void);
-
-// FUNCTION: LEGOBATMAN 0x006bed90
-static const char *Unk_006bed90(i32 id) {
-  if (g_pcStringsInit == 0)
-    PCInitStrings();
-  return g_pcStringTable[id];
 }
 
 // Keeps Unk_006bed90 alive and static; no caller is recorded.

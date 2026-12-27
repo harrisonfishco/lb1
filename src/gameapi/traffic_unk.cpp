@@ -333,6 +333,17 @@ static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system,
   return instance;
 }
 
+// FUNCTION: LEGOBATMAN 0x00659440
+static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system,
+                                        TrafficLink *instance) {
+  if (system != NULL && instance != NULL) {
+    NuListRemove(&system->active_instances, instance);
+    instance->f0 = 0;
+    NuListAppend(&system->free_instances, instance);
+  }
+  return instance;
+}
+
 // FUNCTION: LEGOBATMAN 0x00659480
 void FUN_00659480(char *sys) {
   i32 i;
@@ -370,17 +381,6 @@ void FUN_00659480(char *sys) {
                              animation->rand_interval +
                              animation->rand_interval * 2.0f * NuRandFloat();
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x00659440
-static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system,
-                                        TrafficLink *instance) {
-  if (system != NULL && instance != NULL) {
-    NuListRemove(&system->active_instances, instance);
-    instance->f0 = 0;
-    NuListAppend(&system->free_instances, instance);
-  }
-  return instance;
 }
 
 // FUNCTION: LEGOBATMAN 0x006595f0

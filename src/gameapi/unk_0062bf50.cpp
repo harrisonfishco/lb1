@@ -257,6 +257,44 @@ Unk0062c0f0Target *FUN_0062c0f0(Unk0062c0f0Obj *o) {
   return 0;
 }
 
+struct Unk0062c160Target {
+  char pad0[0x26];
+  u8 flags;
+  char pad27[5];
+  u16 f2c;
+};
+struct Unk0062c160Obj {
+  char pad0[0xb64];
+  Unk0062c160Target *target;
+  i32 fb68;
+  f32 fb6c;
+  f32 fb70;
+  f32 fb74;
+  char padb78[4];
+  f32 fb7c;
+  char padb80[2];
+  u8 index;
+};
+
+// FUNCTION: LEGOBATMAN 0x0062c160
+Unk0062c160Target *FUN_0062c160(Unk0062c160Obj *o) {
+  Unk0062c160Target *t = o->target;
+  if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 3) {
+    u8 f = t->flags;
+    if ((f & 1) == 0 || (f & 2) == 0 || t->f2c != 0) {
+      o->target = 0;
+      o->fb6c = 0.0f;
+      o->fb68 = 0;
+      o->fb70 = 0.0f;
+      o->fb7c = 0.0f;
+      o->fb74 = 0.2f;
+      return 0;
+    }
+    return t;
+  }
+  return 0;
+}
+
 struct Unk0062c540Target {
   char pad0[0xb0];
   u8 flags;
@@ -489,44 +527,6 @@ Unk0062c450Target *FUN_0062c450(Unk0062c450Obj *o) {
       ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 0xb) {
     u16 f = t->flags;
     if ((f & 1) == 0 || (f & 2) == 0 || (f & 4) != 0) {
-      o->target = 0;
-      o->fb6c = 0.0f;
-      o->fb68 = 0;
-      o->fb70 = 0.0f;
-      o->fb7c = 0.0f;
-      o->fb74 = 0.2f;
-      return 0;
-    }
-    return t;
-  }
-  return 0;
-}
-
-struct Unk0062c160Target {
-  char pad0[0x26];
-  u8 flags;
-  char pad27[5];
-  u16 f2c;
-};
-struct Unk0062c160Obj {
-  char pad0[0xb64];
-  Unk0062c160Target *target;
-  i32 fb68;
-  f32 fb6c;
-  f32 fb70;
-  f32 fb74;
-  char padb78[4];
-  f32 fb7c;
-  char padb80[2];
-  u8 index;
-};
-
-// FUNCTION: LEGOBATMAN 0x0062c160
-Unk0062c160Target *FUN_0062c160(Unk0062c160Obj *o) {
-  Unk0062c160Target *t = o->target;
-  if (t != 0 && ((Unk_0062c5b0Entry *)g_unk0062c340Table)[o->index].v[0] == 3) {
-    u8 f = t->flags;
-    if ((f & 1) == 0 || (f & 2) == 0 || t->f2c != 0) {
       o->target = 0;
       o->fb6c = 0.0f;
       o->fb68 = 0;

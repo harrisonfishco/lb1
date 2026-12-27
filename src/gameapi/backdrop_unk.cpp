@@ -137,21 +137,6 @@ void Backdrop_preceeded_by(NUFPAR *parser) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00658100
-void Backdrop_posx(NUFPAR *parser) {
-  g_unk00ad1bfc->posx = NuFParGetFloat(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00658120
-void Backdrop_posy(NUFPAR *parser) {
-  g_unk00ad1bfc->posy = NuFParGetFloat(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00658140
-void Backdrop_posz(NUFPAR *parser) {
-  g_unk00ad1bfc->posz = NuFParGetFloat(parser);
-}
-
 // FUNCTION: LEGOBATMAN 0x006580a0
 void Backdrop_velx(NUFPAR *parser) {
   g_unk00ad1bfc->velx = NuFParGetFloat(parser);
@@ -165,6 +150,21 @@ void Backdrop_vely(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x006580e0
 void Backdrop_velz(NUFPAR *parser) {
   g_unk00ad1bfc->velz = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00658100
+void Backdrop_posx(NUFPAR *parser) {
+  g_unk00ad1bfc->posx = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00658120
+void Backdrop_posy(NUFPAR *parser) {
+  g_unk00ad1bfc->posy = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00658140
+void Backdrop_posz(NUFPAR *parser) {
+  g_unk00ad1bfc->posz = NuFParGetFloat(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00658160

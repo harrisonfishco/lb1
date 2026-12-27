@@ -50,6 +50,10 @@ extern "C" NUCAMERA global_camera;
 
 #include <stdio.h>
 
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00533c70
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
 // FUNCTION: LEGOBATMAN 0x00533c90
 int Unk_00533c90(FILE *file, __int64 offset, int origin) {
   if (!file)
@@ -594,6 +598,43 @@ unsigned char Unk534560Obj::FUN_005345d0(int i) {
   return 0;
 }
 
+struct Unk534600Ent {
+  Unk533e40If *obj;
+  char pad4[0x34 - 4];
+};
+struct Unk534600Obj {
+  int field0;
+  char pad4[8];
+  Unk534600Ent ents[64];
+  Unk533e40Slot *slots;
+  int field_d10;
+  void FUN_00534600();
+};
+char g_unk009e6d98[24];
+
+// FUNCTION: LEGOBATMAN 0x00534600
+void Unk534600Obj::FUN_00534600() {
+  int i;
+  EnterCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
+  for (i = 0; i < 64; i++) {
+    if (ents[i].obj != 0) {
+      ents[i].obj->Release();
+      ents[i].obj = 0;
+    }
+  }
+  for (i = 0; i < g_nuSoundUnk009e6de4; i++) {
+    if (slots[i].obj) {
+      slots[i].obj->Release();
+      slots[i].obj = 0;
+    }
+    slots[i].flag = 0;
+    *(&slots[i].flag + 1) = 0;
+  }
+  field_d10 = 0;
+  field0 = 0;
+  LeaveCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
+}
+
 struct Unk534ac0If;
 struct Unk534ac0Vt {
   int(__stdcall *query)(void *, const void *, Unk534ac0If **);
@@ -915,43 +956,6 @@ void UnkNuSoundMgr::Unk00534ac0(int i, float *pos, int flag) {
   e->obj3d->vt->f4c(e->obj3d, pos[0], pos[1], pos[2], imm);
 }
 
-struct Unk534600Ent {
-  Unk533e40If *obj;
-  char pad4[0x34 - 4];
-};
-struct Unk534600Obj {
-  int field0;
-  char pad4[8];
-  Unk534600Ent ents[64];
-  Unk533e40Slot *slots;
-  int field_d10;
-  void FUN_00534600();
-};
-char g_unk009e6d98[24];
-
-// FUNCTION: LEGOBATMAN 0x00534600
-void Unk534600Obj::FUN_00534600() {
-  int i;
-  EnterCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
-  for (i = 0; i < 64; i++) {
-    if (ents[i].obj != 0) {
-      ents[i].obj->Release();
-      ents[i].obj = 0;
-    }
-  }
-  for (i = 0; i < g_nuSoundUnk009e6de4; i++) {
-    if (slots[i].obj) {
-      slots[i].obj->Release();
-      slots[i].obj = 0;
-    }
-    slots[i].flag = 0;
-    *(&slots[i].flag + 1) = 0;
-  }
-  field_d10 = 0;
-  field0 = 0;
-  LeaveCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
-}
-
 extern float g_nuSoundVolumeTable[0x4000];
 struct Unk534b60Vt {
   char pad[0x3c];
@@ -1179,24 +1183,7 @@ int g_unk0094eacc = -300;
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-// FUNCTION: LEGOBATMAN 0x005351e0
-void NuSoundUnk005351e0(float volume) {
-  volume = MAX(0.0f, MIN(1.0f, volume));
-  g_nuSoundVolumeScale = (int)(volume * 16384.0);
-}
-
-// FUNCTION: LEGOBATMAN 0x00535270
-static __declspec(noinline) void NuSoundUnk00535270(int *a, int *b) {
-  int scale = g_nuSoundVolumeScale;
-  if (scale != 0x4000) {
-    int volume = g_nuSoundVolumeScale;
-    if (a)
-      *a = *a * volume >> 15;
-    if (b)
-      *b = *b * volume >> 15;
-  }
-}
+static __declspec(noinline) void NuSoundUnk00535270(int *a, int *b);
 
 // Keeps NuSoundUnk00535270 alive and static until its caller is in this file.
 void Unk_InlineUser_00535270(int x, int y, int *out) {
@@ -1207,43 +1194,8 @@ void Unk_InlineUser_00535270(int x, int y, int *out) {
   out[1] = b;
 }
 
-// Only the first two parameters are used; the rest match the callers.
-// FUNCTION: LEGOBATMAN 0x005352a0
-void NuSoundUnk005352a0(int chan, int vol, int p3, int p4, float p5, int p6,
-                        float p7, float p8, int p9) {
-  if (!((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan))
-    return;
-  if (g_nuSoundVolumeScale != 0x4000)
-    vol = g_nuSoundVolumeScale * vol >> 15;
-  int handle = g_nuSoundMgr.Unk005346b0(chan, 0);
-  if (handle > -1)
-    g_nuSoundMgr.Unk005347c0(handle, 0, NuSoundVolume(vol), 0);
-}
-
 void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
                         float p6, int p7, float p8, float p9, int p10);
-
-// FUNCTION: LEGOBATMAN 0x00535320
-void NuSoundUnk00535320(int p1, int p2, int p3, int p4, float p5, int p6,
-                        float p7, float p8) {
-  NuSoundUnk005352a0(p1, p2, p3, p4, p5, p6, p7, p8, 0);
-}
-
-// FUNCTION: LEGOBATMAN 0x00535470
-void NuSoundUnk00535470(int p1, int p2, int p3, int p4, int p5, float p6,
-                        int p7, float p8, float p9) {
-  NuSoundUnk00535360((const f32 *)p1, p2, p3, p4, p5, p6, p7, p8, p9, 0);
-}
-
-// FUNCTION: LEGOBATMAN 0x005356c0
-void NuSound3SetStreamVolume(int which, int vol) {
-  if (which)
-    which = 1;
-  int value = (int)NuSoundVolume(vol) + g_unk0094eacc;
-  if (value < -10000)
-    value = -10000;
-  g_nuSoundObjs[which]->SetVolume(value);
-}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 void Unk_00533c40();
@@ -1301,31 +1253,6 @@ i32 PCStereoChannel1B = 3;
 // GLOBAL: LEGOBATMAN 0x009e6db0
 static Unk009e6db0Record *g_nuSoundUnk009e6db0;
 
-// FUNCTION: LEGOBATMAN 0x00535780
-void NuSoundUnk00535780(UnkNuSoundRequest *req) {
-  int a, b;
-  if (req->which) {
-    a = g_unk0094eabc;
-    b = PCStereoChannel1B;
-  } else {
-    a = g_nuSoundUnk009e6de0;
-    b = g_unk0094eab8;
-  }
-  if (req->unk10 == -1)
-    req->unk10 = req->chan + 1;
-  if (a != -1 && b != -1) {
-    unsigned int flags = 0;
-    if (req->unk1c == 0)
-      flags = 2;
-    if (g_nuSoundUnk009e6db0 && g_nuSoundUnk009e6db0[req->chan].unk8 == 0)
-      flags |= 1;
-    g_nuSoundObjs[req->which]->Stop();
-    g_nuSoundObjs[req->which]->Load(
-        (const char *)&g_nuSoundMgr.channels[req->chan].pad[4], req->unk20);
-    g_nuSoundObjs[req->which]->Play(flags);
-  }
-}
-
 #include <windows.h>
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
@@ -1338,59 +1265,10 @@ int g_nuSoundThreadRunning;
 // GLOBAL: LEGOBATMAN 0x009e6e14
 volatile unsigned char g_nuSoundThreadQuit;
 
-// FUNCTION: LEGOBATMAN 0x00535110
-void NuSoundShutdown() {
-  if (g_nuSoundInitialised) {
-    if (g_nuSoundObjs[1])
-      delete g_nuSoundObjs[1];
-    if (g_nuSoundObjs[0])
-      delete g_nuSoundObjs[0];
-    g_nuSoundObjs[1] = 0;
-    g_nuSoundObjs[0] = 0;
-    if (g_nuSoundThreadEvent && g_nuSoundThreadRunning) {
-      g_nuSoundThreadQuit = 1;
-      SetEvent(g_nuSoundThreadEvent);
-      while (g_nuSoundThreadRunning)
-        Sleep(10);
-      DeleteObject(g_nuSoundThreadEvent);
-      g_nuSoundThreadEvent = 0;
-      g_nuSoundThreadRunning = 0;
-    }
-    if (g_nuSoundUnk009e6ddc)
-      NuMemFreeFn((void *)g_nuSoundUnk009e6ddc, ".\\pc\\nusound.cpp", 0x72f);
-    g_nuSoundUnk009e6ddc = 0;
-    g_nuSoundInitialised = 0;
-  }
-}
-
 // GLOBAL: LEGOBATMAN 0x009e7bd8
 NUVEC nusound_special_positions[5];
 // GLOBAL: LEGOBATMAN 0x009e6df4
 int g_nuSoundUnk009e6df4;
-
-// FUNCTION: LEGOBATMAN 0x00535360
-void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
-                        float p6, int p7, float p8, float p9, int p10) {
-  NUVEC local;
-  if (((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan) &&
-      (pos < (const float *)&nusound_special_positions[1] ||
-       pos > (const float *)&nusound_special_positions[1] + 9 ||
-       pos[0] != ((float *)nusound_special_positions)[0] ||
-       pos[1] != ((float *)nusound_special_positions)[1] ||
-       pos[2] != ((float *)nusound_special_positions)[2])) {
-    if (g_nuSoundVolumeScale != 0x4000)
-      vol = g_nuSoundVolumeScale * vol >> 15;
-    int v = FUN_005349f0(&local, (NUVEC *)pos, vol);
-    if (v) {
-      int handle = g_nuSoundMgr.Unk005346b0(chan, 0);
-      if (handle > -1) {
-        g_nuSoundMgr.Unk00534ac0(handle, (float *)&local, 1);
-        g_nuSoundMgr.Unk005347c0(handle, 0, NuSoundVolume(v), p5);
-        g_nuSoundUnk009e6df4++;
-      }
-    }
-  }
-}
 
 struct Unk5ctlEnt {
   const float *pos;
@@ -1414,51 +1292,6 @@ static inline unsigned char Unk_00534e00Active(int i) {
   if (g_nuSoundMgr.channels != 0)
     return g_nuSoundMgr.channels[i].active;
   return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x005354c0
-void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
-                          float p6, int p7, float p8, float p9) {
-  NUVEC local;
-  int scaled_volume;
-  int v;
-  int table_index;
-  int h;
-  bool r;
-  if (!Unk_00534e00Active(chan))
-    return;
-  if (pos >= (const float *)&nusound_special_positions[1] &&
-      pos <= (const float *)&nusound_special_positions[1] + 9 &&
-      pos[0] == ((float *)nusound_special_positions)[0] &&
-      pos[1] == ((float *)nusound_special_positions)[1] &&
-      pos[2] == ((float *)nusound_special_positions)[2])
-    return;
-  if (g_nuSoundVolumeScale != 0x4000)
-    scaled_volume = g_nuSoundVolumeScale * vol >> 15;
-  else
-    scaled_volume = vol;
-  v = FUN_005349f0(&local, (NUVEC *)pos, scaled_volume);
-  if (v == 0)
-    return;
-  r = ((Unk534980Obj *)&g_nuSoundMgr)->FUN_00534980((int)pos, chan, &h);
-  if (h <= -1)
-    return;
-  ((Unk534940Obj *)&g_nuSoundMgr)
-      ->FUN_00534940(h, (int)pos, chan, g_nuSoundFadeStart, g_unk0094eaa8,
-                     scaled_volume);
-  if (!r) {
-    g_nuSoundMgr.Unk00534ac0(h, (float *)&local, 1);
-    table_index = v;
-    if (table_index > 0x3fff)
-      table_index = 0;
-    g_nuSoundMgr.Unk005347c0(h, 1, g_nuSoundVolumeTable[table_index], p5);
-    g_unk009e6df8++;
-  } else {
-    g_nuSoundMgr.Unk00534ac0(h, (float *)&local, 0);
-    ((Unk534b60Mgr *)&g_nuSoundMgr)->FUN_00534b60(h, v);
-    ((Unk534bd0Mgr *)&g_nuSoundMgr)->FUN_00534bd0(h, p5);
-    g_unk009e6dfc++;
-  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005359e0
@@ -1545,10 +1378,6 @@ void NuSoundAddRumble(nupad_s *pad, f32 duration, i32 amount, f32 unk,
 
 #include "../../nu2api/numath/nuinline_unk.h"
 #include <stdio.h>
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00533c70
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 void Unk_00533c60();
 
@@ -1749,6 +1578,178 @@ DWORD WINAPI FUN_00534e00(LPVOID p) {
   } while (!g_nuSoundThreadQuit);
   g_nuSoundThreadRunning = 0;
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00535110
+void NuSoundShutdown() {
+  if (g_nuSoundInitialised) {
+    if (g_nuSoundObjs[1])
+      delete g_nuSoundObjs[1];
+    if (g_nuSoundObjs[0])
+      delete g_nuSoundObjs[0];
+    g_nuSoundObjs[1] = 0;
+    g_nuSoundObjs[0] = 0;
+    if (g_nuSoundThreadEvent && g_nuSoundThreadRunning) {
+      g_nuSoundThreadQuit = 1;
+      SetEvent(g_nuSoundThreadEvent);
+      while (g_nuSoundThreadRunning)
+        Sleep(10);
+      DeleteObject(g_nuSoundThreadEvent);
+      g_nuSoundThreadEvent = 0;
+      g_nuSoundThreadRunning = 0;
+    }
+    if (g_nuSoundUnk009e6ddc)
+      NuMemFreeFn((void *)g_nuSoundUnk009e6ddc, ".\\pc\\nusound.cpp", 0x72f);
+    g_nuSoundUnk009e6ddc = 0;
+    g_nuSoundInitialised = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005351e0
+void NuSoundUnk005351e0(float volume) {
+  volume = MAX(0.0f, MIN(1.0f, volume));
+  g_nuSoundVolumeScale = (int)(volume * 16384.0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00535270
+static __declspec(noinline) void NuSoundUnk00535270(int *a, int *b) {
+  int scale = g_nuSoundVolumeScale;
+  if (scale != 0x4000) {
+    int volume = g_nuSoundVolumeScale;
+    if (a)
+      *a = *a * volume >> 15;
+    if (b)
+      *b = *b * volume >> 15;
+  }
+}
+
+// Only the first two parameters are used; the rest match the callers.
+// FUNCTION: LEGOBATMAN 0x005352a0
+void NuSoundUnk005352a0(int chan, int vol, int p3, int p4, float p5, int p6,
+                        float p7, float p8, int p9) {
+  if (!((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan))
+    return;
+  if (g_nuSoundVolumeScale != 0x4000)
+    vol = g_nuSoundVolumeScale * vol >> 15;
+  int handle = g_nuSoundMgr.Unk005346b0(chan, 0);
+  if (handle > -1)
+    g_nuSoundMgr.Unk005347c0(handle, 0, NuSoundVolume(vol), 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00535320
+void NuSoundUnk00535320(int p1, int p2, int p3, int p4, float p5, int p6,
+                        float p7, float p8) {
+  NuSoundUnk005352a0(p1, p2, p3, p4, p5, p6, p7, p8, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00535360
+void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
+                        float p6, int p7, float p8, float p9, int p10) {
+  NUVEC local;
+  if (((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan) &&
+      (pos < (const float *)&nusound_special_positions[1] ||
+       pos > (const float *)&nusound_special_positions[1] + 9 ||
+       pos[0] != ((float *)nusound_special_positions)[0] ||
+       pos[1] != ((float *)nusound_special_positions)[1] ||
+       pos[2] != ((float *)nusound_special_positions)[2])) {
+    if (g_nuSoundVolumeScale != 0x4000)
+      vol = g_nuSoundVolumeScale * vol >> 15;
+    int v = FUN_005349f0(&local, (NUVEC *)pos, vol);
+    if (v) {
+      int handle = g_nuSoundMgr.Unk005346b0(chan, 0);
+      if (handle > -1) {
+        g_nuSoundMgr.Unk00534ac0(handle, (float *)&local, 1);
+        g_nuSoundMgr.Unk005347c0(handle, 0, NuSoundVolume(v), p5);
+        g_nuSoundUnk009e6df4++;
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00535470
+void NuSoundUnk00535470(int p1, int p2, int p3, int p4, int p5, float p6,
+                        int p7, float p8, float p9) {
+  NuSoundUnk00535360((const f32 *)p1, p2, p3, p4, p5, p6, p7, p8, p9, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x005354c0
+void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
+                          float p6, int p7, float p8, float p9) {
+  NUVEC local;
+  int scaled_volume;
+  int v;
+  int table_index;
+  int h;
+  bool r;
+  if (!Unk_00534e00Active(chan))
+    return;
+  if (pos >= (const float *)&nusound_special_positions[1] &&
+      pos <= (const float *)&nusound_special_positions[1] + 9 &&
+      pos[0] == ((float *)nusound_special_positions)[0] &&
+      pos[1] == ((float *)nusound_special_positions)[1] &&
+      pos[2] == ((float *)nusound_special_positions)[2])
+    return;
+  if (g_nuSoundVolumeScale != 0x4000)
+    scaled_volume = g_nuSoundVolumeScale * vol >> 15;
+  else
+    scaled_volume = vol;
+  v = FUN_005349f0(&local, (NUVEC *)pos, scaled_volume);
+  if (v == 0)
+    return;
+  r = ((Unk534980Obj *)&g_nuSoundMgr)->FUN_00534980((int)pos, chan, &h);
+  if (h <= -1)
+    return;
+  ((Unk534940Obj *)&g_nuSoundMgr)
+      ->FUN_00534940(h, (int)pos, chan, g_nuSoundFadeStart, g_unk0094eaa8,
+                     scaled_volume);
+  if (!r) {
+    g_nuSoundMgr.Unk00534ac0(h, (float *)&local, 1);
+    table_index = v;
+    if (table_index > 0x3fff)
+      table_index = 0;
+    g_nuSoundMgr.Unk005347c0(h, 1, g_nuSoundVolumeTable[table_index], p5);
+    g_unk009e6df8++;
+  } else {
+    g_nuSoundMgr.Unk00534ac0(h, (float *)&local, 0);
+    ((Unk534b60Mgr *)&g_nuSoundMgr)->FUN_00534b60(h, v);
+    ((Unk534bd0Mgr *)&g_nuSoundMgr)->FUN_00534bd0(h, p5);
+    g_unk009e6dfc++;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005356c0
+void NuSound3SetStreamVolume(int which, int vol) {
+  if (which)
+    which = 1;
+  int value = (int)NuSoundVolume(vol) + g_unk0094eacc;
+  if (value < -10000)
+    value = -10000;
+  g_nuSoundObjs[which]->SetVolume(value);
+}
+
+// FUNCTION: LEGOBATMAN 0x00535780
+void NuSoundUnk00535780(UnkNuSoundRequest *req) {
+  int a, b;
+  if (req->which) {
+    a = g_unk0094eabc;
+    b = PCStereoChannel1B;
+  } else {
+    a = g_nuSoundUnk009e6de0;
+    b = g_unk0094eab8;
+  }
+  if (req->unk10 == -1)
+    req->unk10 = req->chan + 1;
+  if (a != -1 && b != -1) {
+    unsigned int flags = 0;
+    if (req->unk1c == 0)
+      flags = 2;
+    if (g_nuSoundUnk009e6db0 && g_nuSoundUnk009e6db0[req->chan].unk8 == 0)
+      flags |= 1;
+    g_nuSoundObjs[req->which]->Stop();
+    g_nuSoundObjs[req->which]->Load(
+        (const char *)&g_nuSoundMgr.channels[req->chan].pad[4], req->unk20);
+    g_nuSoundObjs[req->which]->Play(flags);
+  }
 }
 // GLOBAL: LEGOBATMAN 0x009e6e1c
 extern Unk535df0If *g_nuSoundUnk009e6e1c;

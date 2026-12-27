@@ -553,6 +553,33 @@ void Levers_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x005bada0
+void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
+  LEVERPROGRESS *progress = (LEVERPROGRESS *)progress_ptr;
+  if (progress == NULL)
+    return;
+  progress->down[0] = 0;
+  memset(progress->active, 0xff, 8);
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (world == NULL)
+    return;
+  LEVER *lever = (LEVER *)world->levers;
+  if (lever == NULL)
+    return;
+  for (i32 i = 0; i < world->lever_count; i++, lever++) {
+    if (i >= 32)
+      break;
+    i32 word = i / 32;
+    u32 bit = 1 << (i & 31);
+    if (lever->being_pulled && lever->pull >= 0.6f)
+      progress->down[word] |= bit;
+    if (!lever->visible)
+      progress->visible[word] &= ~bit;
+    if (!lever->active)
+      progress->active[word] &= ~bit;
+  }
+}
+
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 ActivePlayerInRange(nuvec_s *position, f32 range_squared, f32 *out);
 
@@ -721,33 +748,6 @@ void Levers_Update(void *world_ptr, void *unused, f32 dt) {
       target = 0.0f;
     if (lever->fac != target)
       lever->fac = SeekLinearF(lever->fac, target, FRAMETIME * 4.0f);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005bada0
-void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
-  LEVERPROGRESS *progress = (LEVERPROGRESS *)progress_ptr;
-  if (progress == NULL)
-    return;
-  progress->down[0] = 0;
-  memset(progress->active, 0xff, 8);
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  if (world == NULL)
-    return;
-  LEVER *lever = (LEVER *)world->levers;
-  if (lever == NULL)
-    return;
-  for (i32 i = 0; i < world->lever_count; i++, lever++) {
-    if (i >= 32)
-      break;
-    i32 word = i / 32;
-    u32 bit = 1 << (i & 31);
-    if (lever->being_pulled && lever->pull >= 0.6f)
-      progress->down[word] |= bit;
-    if (!lever->visible)
-      progress->visible[word] &= ~bit;
-    if (!lever->active)
-      progress->active[word] &= ~bit;
   }
 }
 

@@ -335,6 +335,15 @@ i32 SoundQueue::Load(const char *path, f32 offset) {
   return Push(1, 0);
 }
 
+// FUNCTION: LEGOBATMAN 0x005398b0
+i32 SoundQueue::Play(i32 flags) {
+  if (this == 0)
+    return 0;
+  if (active == 0)
+    return 0;
+  return Push(2, flags);
+}
+
 // FUNCTION: LEGOBATMAN 0x005398d0
 i32 SoundQueue::Stop() {
   if (this == 0)
@@ -360,15 +369,6 @@ i32 SoundQueue::Unpause() {
   if (active == 0)
     return 0;
   return Push(5, 0);
-}
-
-// FUNCTION: LEGOBATMAN 0x005398b0
-i32 SoundQueue::Play(i32 flags) {
-  if (this == 0)
-    return 0;
-  if (active == 0)
-    return 0;
-  return Push(2, flags);
 }
 
 // IDirectSoundBuffer as its C vtable: SetVolume below reads the table through

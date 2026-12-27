@@ -440,18 +440,6 @@ void EndScoreMessage(Unk48bf70Msg *message) {
   }
 }
 
-// from saga-pc legogame/gizmopickup.cpp (EndRedBrickMessage)
-// FUNCTION: LEGOBATMAN 0x0048c8e0
-static void FUN_0048c8e0(void *message) {
-  if (g_unk00aca420 != 0) {
-    g_unk00aca420 = 2;
-  }
-  RedBrickScale = 2.0f;
-  GameAudio_PlaySfx(0x39, 0, 0, 0);
-  NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
-  GameCam_Judder((GAMECAMERA_s *)GameCam, -0.2f, 0, 0);
-}
-
 struct Unk0093e348 {
   char *name;
   char *model_name;
@@ -677,6 +665,18 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
     }
     AddGameMsg(&message);
   }
+}
+
+// from saga-pc legogame/gizmopickup.cpp (EndRedBrickMessage)
+// FUNCTION: LEGOBATMAN 0x0048c8e0
+static void FUN_0048c8e0(void *message) {
+  if (g_unk00aca420 != 0) {
+    g_unk00aca420 = 2;
+  }
+  RedBrickScale = 2.0f;
+  GameAudio_PlaySfx(0x39, 0, 0, 0);
+  NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
+  GameCam_Judder((GAMECAMERA_s *)GameCam, -0.2f, 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x0048c970
@@ -1480,14 +1480,6 @@ void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
                           flags);
 }
 
-// from saga-pc legogame/gizmopickup.cpp (Pup_CollectRedBrick)
-// FUNCTION: LEGOBATMAN 0x0048e4a0
-void FUN_0048e4a0(void *world, PupPickupView *pickup, int type, void *object,
-                  int flags) {
-  FUN_0048c970((nuvec_s *)&pickup->position);
-  NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
-}
-
 // FUNCTION: LEGOBATMAN 0x0048e440
 void FUN_0048e440(void *world, PupPickupView *pickup, int type, void *object,
                   int flags) {
@@ -1497,6 +1489,14 @@ void FUN_0048e440(void *world, PupPickupView *pickup, int type, void *object,
   if (object != 0) {
     NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
   }
+}
+
+// from saga-pc legogame/gizmopickup.cpp (Pup_CollectRedBrick)
+// FUNCTION: LEGOBATMAN 0x0048e4a0
+void FUN_0048e4a0(void *world, PupPickupView *pickup, int type, void *object,
+                  int flags) {
+  FUN_0048c970((nuvec_s *)&pickup->position);
+  NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
 }
 
 // from saga-pc legogame/gizmopickup.cpp

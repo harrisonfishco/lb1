@@ -92,6 +92,16 @@ APICHARSYS_s *apicharsys;
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00595ea0
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x00595ec0
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x00595f00
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00595fa0
+static f32 NuCosApprox(i32 angle);
+
 // FUNCTION: LEGOBATMAN 0x00595fb0
 f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation) {
   if (model != 0 && animation >= 0 &&
@@ -941,16 +951,6 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00595ea0
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00595ec0
-static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00595f00
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00595fa0
-static f32 NuCosApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x00597e10
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {

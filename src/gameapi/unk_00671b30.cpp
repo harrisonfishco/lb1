@@ -11,6 +11,38 @@
 #include "gamecamera_unk.h"
 #include "timer_unk.h"
 
+// FUNCTION: LEGOBATMAN 0x00671b30
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x00671b50
+static i32 NuAngSubInline(i32 a, i32 b);
+
+// A second copy of NuAngSubInline's body; the header it came from is unknown.
+// FUNCTION: LEGOBATMAN 0x00671b70
+static i32 NuRotDiffInline(i32 a, i32 b) {
+  i32 d = (a - b) & 0xffff;
+  if (d >= 0x8000)
+    d -= 0x10000;
+  return d;
+}
+// FUNCTION: LEGOBATMAN 0x00671b90
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00671c30
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00671c40
+static void NuVec4Copy(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x00671c60
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00671c80
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00671ca0
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00671cc0
+static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x00671ce0
+static void NuVec4NormInline(f32 *out, f32 *v);
+// FUNCTION: LEGOBATMAN 0x00671d00
+static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
+
 // FUNCTION: LEGOBATMAN 0x00671d10
 static void MtxCopy_00671d10(f32 *dst, f32 *src) {
   dst[0] = src[0];
@@ -45,38 +77,6 @@ static void NuMtxSetDiagInline(f32 *m, f32 *v) {
   m[10] = v[2];
   m[15] = v[3];
 }
-
-// FUNCTION: LEGOBATMAN 0x00671b30
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x00671b50
-static i32 NuAngSubInline(i32 a, i32 b);
-
-// A second copy of NuAngSubInline's body; the header it came from is unknown.
-// FUNCTION: LEGOBATMAN 0x00671b70
-static i32 NuRotDiffInline(i32 a, i32 b) {
-  i32 d = (a - b) & 0xffff;
-  if (d >= 0x8000)
-    d -= 0x10000;
-  return d;
-}
-// FUNCTION: LEGOBATMAN 0x00671b90
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00671c30
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00671c40
-static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00671c60
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00671c80
-static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00671ca0
-static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00671cc0
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-// FUNCTION: LEGOBATMAN 0x00671ce0
-static void NuVec4NormInline(f32 *out, f32 *v);
-// FUNCTION: LEGOBATMAN 0x00671d00
-static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

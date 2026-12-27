@@ -569,6 +569,143 @@ void GizActions_StopCutscene(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
   }
 }
 
+struct GIZTURRET_s;
+struct GIZMOBLOWUP_s;
+
+// GLOBAL: LEGOBATMAN 0x00967a14
+extern i32 turret_gizmotype_id;
+// GLOBAL: LEGOBATMAN 0x00961104
+extern i32 blowup_gizmotype_id;
+
+i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
+                   i32 player, i32 damage);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *object, i32 hit_context);
+f32 NuAToF(char *string);
+
+// GLOBAL: LEGOBATMAN 0x00967e84
+extern i32 teleport_gizmotype_id;
+struct SUPERCOUNTER;
+struct SUPERCOUNTERSAVE;
+// GLOBAL: LEGOBATMAN 0x00ab096c
+extern SUPERCOUNTER *g_unk00ab096c;
+struct GAMESAVE_s;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern GAMESAVE_s *Game_;
+GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
+i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
+                           char *mask, i32 count);
+
+// FUNCTION: LEGOBATMAN 0x004842b0
+void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                                int count) {
+  i32 char_id = -1;
+  i32 teleport_index = -1;
+  char *char_name = 0;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  GIZMOBLOWUP_s *blowup = 0;
+  char *obstacle = 0;
+  char *teleport = 0;
+  char *out = 0;
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "char_name=");
+    if (value != 0) {
+      char_name = value + NuStrLen("char_name") + 1;
+    } else if ((value = NuStrIStr(params[i], "blowup=")) != 0) {
+      value += NuStrLen("blowup") + 1;
+      blowup = GizmoBlowUp_FindByName(world, value);
+    } else if ((value = NuStrIStr(params[i], "obstacle=")) != 0) {
+      value += NuStrLen("obstacle") + 1;
+      GIZMO_s *gizmo =
+          GizmoFindByName(world->gizmoSys2b0c, obstacle_gizmotype_id, value);
+      if (gizmo != 0 && gizmo->object != 0)
+        obstacle = (char *)gizmo->object;
+    } else if ((value = NuStrIStr(params[i], "teleport0=")) != 0) {
+      value += NuStrLen("teleport0") + 1;
+      GIZMO_s *gizmo =
+          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
+      if (gizmo != 0 && gizmo->object != 0) {
+        teleport_index = 1;
+        teleport = (char *)gizmo->object;
+      }
+    } else if ((value = NuStrIStr(params[i], "teleport1=")) != 0) {
+      value += NuStrLen("teleport1") + 1;
+      GIZMO_s *gizmo =
+          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
+      if (gizmo != 0 && gizmo->object != 0) {
+        teleport_index = 3;
+        teleport = (char *)gizmo->object;
+      }
+    }
+  }
+  if (char_name != 0)
+    char_id = CharIDFromName(char_name);
+  if (blowup != 0)
+    out = (char *)blowup + 0x58;
+  else if (obstacle != 0)
+    out = obstacle + 0x10;
+  else if (teleport != 0 && teleport_index != -1)
+    out = teleport + 0x40 + teleport_index * 12;
+  if (char_id != -1 && out != 0)
+    SuperCounter_CharCheck(char_id, (nuvec_s *)out, WORLD->level_idx,
+                           (char *)g_unk00ab096c,
+                           (char *)((char *)Game_ + 0x7e10), 1);
+}
+
+// from saga legoapi/gizmo/gizmos/gizactions.cpp
+// FUNCTION: LEGOBATMAN 0x00484590
+void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                          int count) {
+  i8 gizmo_type = 0;
+  i32 damage = 0;
+  char *name = 0;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "name=");
+    if (value != 0) {
+      name = value + NuStrLen("name=");
+    } else if (NuStrICmp(params[index], "BLOWUP") == 0) {
+      gizmo_type = 0;
+    } else if (NuStrICmp(params[index], "TURRET") == 0) {
+      gizmo_type = 1;
+    } else if ((value = NuStrIStr(params[index], "damage=")) != 0) {
+      value += NuStrLen("damage=");
+      damage = (i32)NuAToF(value);
+    }
+  }
+  if (name == 0 || damage == 0)
+    return;
+  switch (gizmo_type) {
+  case 0: {
+    GIZMO_s *gizmo =
+        GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
+    if (gizmo != 0 && gizmo->object != 0)
+      GizmoBlowupBlowup((GIZMOBLOWUP_s *)gizmo->object, 1, -1, damage, 0, 1);
+    break;
+  }
+  case 1: {
+    GIZMO_s *gizmo =
+        GizmoFindByName(WORLD->gizmoSys2b0c, turret_gizmotype_id, name);
+    if (gizmo != 0 && gizmo->object != 0)
+      GizTurrets_Hit(WORLD, (GIZTURRET_s *)gizmo->object, 0, -1, damage);
+    break;
+  }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00484760
+void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                             int count) {
+  i8 active = 1;
+  for (i32 index = 0; index < count; ++index) {
+    if (NuStrICmp(params[index], "FALSE") == 0) {
+      active = 0;
+    } else if (NuStrICmp(params[index], "TRUE") == 0) {
+      active = 1;
+    }
+  }
+  *(i32 *)((u8 *)WorldInfo_CurrentlyActive() + 0x5304) = active;
+}
+
 struct GRABBERSYS_s {
   u8 pad0[0x692];
   u8 active;  // 0x692
@@ -991,129 +1128,6 @@ void GizForceSFX_Configure(WORLDINFO_s *world, char *config) {
   NuFParDestroy(parser);
 }
 
-struct GIZTURRET_s;
-struct GIZMOBLOWUP_s;
-
-// GLOBAL: LEGOBATMAN 0x00967a14
-extern i32 turret_gizmotype_id;
-// GLOBAL: LEGOBATMAN 0x00961104
-extern i32 blowup_gizmotype_id;
-
-i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
-                   i32 player, i32 damage);
-i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
-                      i32 damage, GameObject_s *object, i32 hit_context);
-f32 NuAToF(char *string);
-
-// GLOBAL: LEGOBATMAN 0x00967e84
-extern i32 teleport_gizmotype_id;
-struct SUPERCOUNTER;
-struct SUPERCOUNTERSAVE;
-// GLOBAL: LEGOBATMAN 0x00ab096c
-extern SUPERCOUNTER *g_unk00ab096c;
-struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
-extern GAMESAVE_s *Game_;
-GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
-i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
-                           char *mask, i32 count);
-
-// FUNCTION: LEGOBATMAN 0x004842b0
-void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
-                                int count) {
-  i32 char_id = -1;
-  i32 teleport_index = -1;
-  char *char_name = 0;
-  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  GIZMOBLOWUP_s *blowup = 0;
-  char *obstacle = 0;
-  char *teleport = 0;
-  char *out = 0;
-  for (i32 i = 0; i < count; i++) {
-    char *value = NuStrIStr(params[i], "char_name=");
-    if (value != 0) {
-      char_name = value + NuStrLen("char_name") + 1;
-    } else if ((value = NuStrIStr(params[i], "blowup=")) != 0) {
-      value += NuStrLen("blowup") + 1;
-      blowup = GizmoBlowUp_FindByName(world, value);
-    } else if ((value = NuStrIStr(params[i], "obstacle=")) != 0) {
-      value += NuStrLen("obstacle") + 1;
-      GIZMO_s *gizmo =
-          GizmoFindByName(world->gizmoSys2b0c, obstacle_gizmotype_id, value);
-      if (gizmo != 0 && gizmo->object != 0)
-        obstacle = (char *)gizmo->object;
-    } else if ((value = NuStrIStr(params[i], "teleport0=")) != 0) {
-      value += NuStrLen("teleport0") + 1;
-      GIZMO_s *gizmo =
-          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
-      if (gizmo != 0 && gizmo->object != 0) {
-        teleport_index = 1;
-        teleport = (char *)gizmo->object;
-      }
-    } else if ((value = NuStrIStr(params[i], "teleport1=")) != 0) {
-      value += NuStrLen("teleport1") + 1;
-      GIZMO_s *gizmo =
-          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
-      if (gizmo != 0 && gizmo->object != 0) {
-        teleport_index = 3;
-        teleport = (char *)gizmo->object;
-      }
-    }
-  }
-  if (char_name != 0)
-    char_id = CharIDFromName(char_name);
-  if (blowup != 0)
-    out = (char *)blowup + 0x58;
-  else if (obstacle != 0)
-    out = obstacle + 0x10;
-  else if (teleport != 0 && teleport_index != -1)
-    out = teleport + 0x40 + teleport_index * 12;
-  if (char_id != -1 && out != 0)
-    SuperCounter_CharCheck(char_id, (nuvec_s *)out, WORLD->level_idx,
-                           (char *)g_unk00ab096c,
-                           (char *)((char *)Game_ + 0x7e10), 1);
-}
-
-// from saga legoapi/gizmo/gizmos/gizactions.cpp
-// FUNCTION: LEGOBATMAN 0x00484590
-void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
-                          int count) {
-  i8 gizmo_type = 0;
-  i32 damage = 0;
-  char *name = 0;
-  for (i32 index = 0; index < count; ++index) {
-    char *value = NuStrIStr(params[index], "name=");
-    if (value != 0) {
-      name = value + NuStrLen("name=");
-    } else if (NuStrICmp(params[index], "BLOWUP") == 0) {
-      gizmo_type = 0;
-    } else if (NuStrICmp(params[index], "TURRET") == 0) {
-      gizmo_type = 1;
-    } else if ((value = NuStrIStr(params[index], "damage=")) != 0) {
-      value += NuStrLen("damage=");
-      damage = (i32)NuAToF(value);
-    }
-  }
-  if (name == 0 || damage == 0)
-    return;
-  switch (gizmo_type) {
-  case 0: {
-    GIZMO_s *gizmo =
-        GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
-    if (gizmo != 0 && gizmo->object != 0)
-      GizmoBlowupBlowup((GIZMOBLOWUP_s *)gizmo->object, 1, -1, damage, 0, 1);
-    break;
-  }
-  case 1: {
-    GIZMO_s *gizmo =
-        GizmoFindByName(WORLD->gizmoSys2b0c, turret_gizmotype_id, name);
-    if (gizmo != 0 && gizmo->object != 0)
-      GizTurrets_Hit(WORLD, (GIZTURRET_s *)gizmo->object, 0, -1, damage);
-    break;
-  }
-  }
-}
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_gizactions_unk(f32 *v, f32 a, i32 i) {
@@ -1166,20 +1180,6 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
-
-// FUNCTION: LEGOBATMAN 0x00484760
-void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
-                             int count) {
-  i8 active = 1;
-  for (i32 index = 0; index < count; ++index) {
-    if (NuStrICmp(params[index], "FALSE") == 0) {
-      active = 0;
-    } else if (NuStrICmp(params[index], "TRUE") == 0) {
-      active = 1;
-    }
-  }
-  *(i32 *)((u8 *)WorldInfo_CurrentlyActive() + 0x5304) = active;
-}
 
 SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
 void SockOn(SOCKSYS_s *sys, i32 index);

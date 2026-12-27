@@ -249,6 +249,49 @@ void Unk_004f0650(Unk004f0650View *view, const nuvec_s *pos) {
   }
 }
 
+struct MINIANIMPACKET_s;
+struct CHARACTERMODEL_s;
+void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
+void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet);
+struct SignalCharModelInner {
+  char pad0[0x550];
+  i32 f550;
+};
+struct SignalCharModel {
+  char pad0[0xc];
+  SignalCharModelInner *inner;
+  char pad10[0x6c - 0x10];
+};
+struct SignalCharSys {
+  char pad0[0x18];
+  SignalCharModel *models;
+  i16 *model_ids;
+};
+struct APICHARSYS_s;
+// GLOBAL: LEGOBATMAN 0x00a94740
+extern APICHARSYS_s *apicharsys;
+struct SignalAnimView {
+  char pad0[0xae];
+  i16 char_index;
+};
+
+// FUNCTION: LEGOBATMAN 0x004f0690
+static void Signal_ResetAnim(SignalAnimView *signal) {
+  SignalCharSys *sys = (SignalCharSys *)apicharsys;
+  i16 *ids = sys->model_ids;
+  SignalCharModel *model = NULL;
+  i32 anim = 0x154;
+  i32 id = ids[signal->char_index];
+  if (id != -1) {
+    model = &sys->models[id];
+    if (model->inner->f550 == 0)
+      anim = 1;
+  }
+  ResetMiniAnimPacket((MINIANIMPACKET_s *)((char *)signal + 0x3ac), anim);
+  SetMiniAnimTimeRandom((CHARACTERMODEL_s *)model,
+                        (MINIANIMPACKET_s *)((char *)signal + 0x3ac));
+}
+
 struct Unk4f0c80Sig {
   char pad0[0x50];
   f32 x, y, z;
@@ -473,49 +516,6 @@ void Signals_EarlyUpdate(void *world_info, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   for (i32 i = 0; i < world->signal_count; i++)
     world->signals[i].f3d0 = 1.0f;
-}
-
-struct MINIANIMPACKET_s;
-struct CHARACTERMODEL_s;
-void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
-void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet);
-struct SignalCharModelInner {
-  char pad0[0x550];
-  i32 f550;
-};
-struct SignalCharModel {
-  char pad0[0xc];
-  SignalCharModelInner *inner;
-  char pad10[0x6c - 0x10];
-};
-struct SignalCharSys {
-  char pad0[0x18];
-  SignalCharModel *models;
-  i16 *model_ids;
-};
-struct APICHARSYS_s;
-// GLOBAL: LEGOBATMAN 0x00a94740
-extern APICHARSYS_s *apicharsys;
-struct SignalAnimView {
-  char pad0[0xae];
-  i16 char_index;
-};
-
-// FUNCTION: LEGOBATMAN 0x004f0690
-static void Signal_ResetAnim(SignalAnimView *signal) {
-  SignalCharSys *sys = (SignalCharSys *)apicharsys;
-  i16 *ids = sys->model_ids;
-  SignalCharModel *model = NULL;
-  i32 anim = 0x154;
-  i32 id = ids[signal->char_index];
-  if (id != -1) {
-    model = &sys->models[id];
-    if (model->inner->f550 == 0)
-      anim = 1;
-  }
-  ResetMiniAnimPacket((MINIANIMPACKET_s *)((char *)signal + 0x3ac), anim);
-  SetMiniAnimTimeRandom((CHARACTERMODEL_s *)model,
-                        (MINIANIMPACKET_s *)((char *)signal + 0x3ac));
 }
 
 extern f32 FRAMETIME;

@@ -255,6 +255,54 @@ public:
 // FUNCTION: LEGOBATMAN 0x007994e0
 void __stdcall Unk_007994e0(i32 a, i32 b, i32 c, i32 d) {}
 
+// saga: EdRef::GetAttributeData; EdRef.h has no declaration for it yet.
+struct EdRefAttribute : EdRef {
+  i32 GetAttributeData(void *object, i32 attribute, i32 requested_type,
+                       void *data, i32 data_size);
+  i32 SetAttributeData(void *object, i32 attribute, i32 requested_type,
+                       void *data, i32 data_size);
+};
+
+// saga: EdType_VuMtx
+// GLOBAL: LEGOBATMAN 0x02a12604
+extern i32 g_unk02a12604;
+
+// FUNCTION: LEGOBATMAN 0x007994f0
+i32 EdRefAttribute::GetAttributeData(void *object, i32 attribute,
+                                     i32 requested_type, void *data,
+                                     i32 data_size) {
+  if (attributes & attribute) {
+    if ((attribute & 8) && type_id == g_unk02a12604) {
+      __declspec(align(16)) numtx_s matrix;
+      GetMemberData(object, g_unk02a12604, &matrix, 0);
+      NuMemCpy(data, &matrix.m30, 0x10);
+      return 1;
+    }
+    GetMemberData(object, requested_type, data, data_size);
+    return 1;
+  }
+  return 0;
+}
+
+// saga: EdRef::SetAttributeData
+// FUNCTION: LEGOBATMAN 0x00799570
+i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute,
+                                     i32 requested_type, void *data,
+                                     i32 data_size) {
+  if (attributes & attribute) {
+    if ((attribute & 8) && type_id == g_unk02a12604) {
+      __declspec(align(16)) numtx_s matrix;
+      GetMemberData(object, g_unk02a12604, &matrix, 0);
+      NuMemCpy(&matrix.m30, data, 0x10);
+      SetMemberData(object, g_unk02a12604, &matrix, 0, 0);
+      return 1;
+    }
+    SetMemberData(object, requested_type, data, data_size, 0);
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00799620
 void EdRegistry::Initialise(VARIPTR &buffer, VARIPTR &, i32 table_1c_capacity,
                             i32 table_18_capacity, i32 mapping_capacity,
@@ -611,54 +659,6 @@ i32 Unk_InlineUser_00799da0(EdStream &stream, EdRef *members,
   return count;
 }
 
-// saga: EdRef::GetAttributeData; EdRef.h has no declaration for it yet.
-struct EdRefAttribute : EdRef {
-  i32 GetAttributeData(void *object, i32 attribute, i32 requested_type,
-                       void *data, i32 data_size);
-  i32 SetAttributeData(void *object, i32 attribute, i32 requested_type,
-                       void *data, i32 data_size);
-};
-
-// saga: EdType_VuMtx
-// GLOBAL: LEGOBATMAN 0x02a12604
-extern i32 g_unk02a12604;
-
-// FUNCTION: LEGOBATMAN 0x007994f0
-i32 EdRefAttribute::GetAttributeData(void *object, i32 attribute,
-                                     i32 requested_type, void *data,
-                                     i32 data_size) {
-  if (attributes & attribute) {
-    if ((attribute & 8) && type_id == g_unk02a12604) {
-      __declspec(align(16)) numtx_s matrix;
-      GetMemberData(object, g_unk02a12604, &matrix, 0);
-      NuMemCpy(data, &matrix.m30, 0x10);
-      return 1;
-    }
-    GetMemberData(object, requested_type, data, data_size);
-    return 1;
-  }
-  return 0;
-}
-
-// saga: EdRef::SetAttributeData
-// FUNCTION: LEGOBATMAN 0x00799570
-i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute,
-                                     i32 requested_type, void *data,
-                                     i32 data_size) {
-  if (attributes & attribute) {
-    if ((attribute & 8) && type_id == g_unk02a12604) {
-      __declspec(align(16)) numtx_s matrix;
-      GetMemberData(object, g_unk02a12604, &matrix, 0);
-      NuMemCpy(&matrix.m30, data, 0x10);
-      SetMemberData(object, g_unk02a12604, &matrix, 0, 0);
-      return 1;
-    }
-    SetMemberData(object, requested_type, data, data_size, 0);
-    return 1;
-  }
-  return 0;
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00799de0
@@ -716,14 +716,14 @@ const char *SpecialObject::GetName() const {
 // FUNCTION: LEGOBATMAN 0x00799e20
 i32 SpecialObject::GetNumMtls() { return NuSpecialNumMtls(&special); }
 
-// FUNCTION: LEGOBATMAN 0x00799e50
-i32 SpecialObject::GetVisibility() const {
-  return NuSpecialGetVisibilityFn(const_cast<nuhspecial_s *>(&special));
-}
-
 // FUNCTION: LEGOBATMAN 0x00799e30
 void *SpecialObject::GetMtl(i32 index) {
   return NuSpecialGetMtl(&special, index);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799e50
+i32 SpecialObject::GetVisibility() const {
+  return NuSpecialGetVisibilityFn(const_cast<nuhspecial_s *>(&special));
 }
 
 // FUNCTION: LEGOBATMAN 0x00799e60
@@ -892,14 +892,14 @@ void SceneInstance::SetInitialTransform(const VuMtx *matrix) {
   NuMtxCopyInline(initial_transform, (f32 *)matrix);
 }
 
-// FUNCTION: LEGOBATMAN 0x0079a0a0
-void SceneInstance::SetCurrentTransform(const VuMtx *matrix) {
-  NuMtxCopyInline(current_transform.m, (f32 *)matrix);
-}
-
 // FUNCTION: LEGOBATMAN 0x0079a080
 void SceneInstance::GetCurrentTransform(VuMtx *out) const {
   NuMtxCopyInline((f32 *)out, const_cast<f32 *>(current_transform.m));
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a0a0
+void SceneInstance::SetCurrentTransform(const VuMtx *matrix) {
+  NuMtxCopyInline(current_transform.m, (f32 *)matrix);
 }
 
 // FUNCTION: LEGOBATMAN 0x0079a0c0
@@ -907,6 +907,25 @@ void SceneInstance::GetInitialPosition(VuVec *out) const {
   __declspec(align(16)) EdVec4 position;
   EdCopyVec4(position, *(const EdVec4 *)&initial_transform[12]);
   EdCopyVec4(*(EdVec4 *)out, position);
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a110
+void SceneInstance::SetInitialPosition(const VuVec *position) {
+  EdCopyVec4(current_transform.translation, *(const EdVec4 *)position);
+  current_transform.translation.w = 1.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a150
+void SceneInstance::GetCurrentPosition(VuVec *out) const {
+  __declspec(align(16)) EdVec4 position;
+  EdCopyVec4(position, current_transform.translation);
+  EdCopyVec4(*(EdVec4 *)out, position);
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a1b0
+void SceneInstance::SetCurrentPosition(const VuVec *position) {
+  EdCopyVec4(current_transform.translation, *(const EdVec4 *)position);
+  current_transform.translation.w = 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0079a1f0
@@ -934,25 +953,6 @@ struct Unk0079a240View {
 void Unk0079a240View::Unk_0079a240(const char *text) {
   if (text != NULL)
     NuStrCpy(name, text);
-}
-
-// FUNCTION: LEGOBATMAN 0x0079a110
-void SceneInstance::SetInitialPosition(const VuVec *position) {
-  EdCopyVec4(current_transform.translation, *(const EdVec4 *)position);
-  current_transform.translation.w = 1.0f;
-}
-
-// FUNCTION: LEGOBATMAN 0x0079a150
-void SceneInstance::GetCurrentPosition(VuVec *out) const {
-  __declspec(align(16)) EdVec4 position;
-  EdCopyVec4(position, current_transform.translation);
-  EdCopyVec4(*(EdVec4 *)out, position);
-}
-
-// FUNCTION: LEGOBATMAN 0x0079a1b0
-void SceneInstance::SetCurrentPosition(const VuVec *position) {
-  EdCopyVec4(current_transform.translation, *(const EdVec4 *)position);
-  current_transform.translation.w = 1.0f;
 }
 
 // TCS layout, from saga-pc nu2api/nucore/nuvuvectype.h

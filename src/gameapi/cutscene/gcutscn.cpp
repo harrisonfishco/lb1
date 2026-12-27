@@ -14,13 +14,6 @@
 struct Unk006c9a80Obj;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x006c8ed0
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-// FUNCTION: LEGOBATMAN 0x006c8f90
-static void NuPrim2DAddCLR(u32 c);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006c8d60
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x006c8d80
@@ -45,6 +38,13 @@ void Unk_InlineUser_006c8e70(numtx_s *matrix) { Nu3dIncludesMtxFlipZ(matrix); }
 
 // FUNCTION: LEGOBATMAN 0x006c8eb0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x006c8ed0
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+
+// FUNCTION: LEGOBATMAN 0x006c8f90
+static void NuPrim2DAddCLR(u32 c);
 // gameapi/cutscene/gcutscn.cpp: certain range 0x006c9ca0..0x006ceef0.
 
 struct GCutscene;
@@ -2404,6 +2404,18 @@ static void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user) {
   }
 }
 
+// Original hoists the ebx/ebp arg loads above the g_cb test; every shape
+// tried sinks them below it. Static twin with cs in ebx: 0x006cbcd0 (its
+// callers past 0x006d1000 prove gcutscn.cpp extends at least that far).
+// FUNCTION: LEGOBATMAN 0x006cbd20
+static void GCutsceneFireItemCallback(GCutscene *cs, float t, void *user) {
+  if (g_cutsceneCallback_ad7590) {
+    GCutsceneSeq *seq = cs->data->seq18;
+    for (int i = 0; i < seq->count; i++)
+      g_cutsceneCallback_ad7590(i, cs, t, user);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006cbd70
 void CutSceneEndCharactersPC(EndCharInstance *owner, f32 frame) {
   EndCharInstance *instance = owner;
@@ -2880,27 +2892,6 @@ Unk006cc7f0Out *Unk_KeepUnk006cc7f0(Unk006cc7f0Cnt *self, u8 **arena, i32 a) {
   return Unk006cc7f0(self, arena, a);
 }
 
-// FUNCTION: LEGOBATMAN 0x006cc930
-static void CutSceneTriggerSysReset(TfInstance *instance) {
-  TfInst *states = instance->trigger_instance;
-  TfSys *system = instance->scene->trigger_system;
-  i32 i;
-  for (i = 0; i < system->count; ++i) {
-    TfEvent *event = &system->events[i];
-    u8 value;
-    u8 *state = &states->states[i * 4];
-    *state = 0;
-    if (StateAnimEvaluate(*(TfAnim **)((char *)event + 8), state, &value,
-                          1.0f) != 0) {
-      if (value != 0) {
-        states->owner->trigger_states[event->index * 4 + 2] |= 1;
-      } else {
-        states->owner->trigger_states[event->index * 4 + 2] &= ~1;
-      }
-    }
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x006cc880
 static void CutSceneTriggerSysUpdate(INSTNUGCUTSCENE *instance, f32 frame) {
   CUT_LOAD_TRIGGER_INSTANCE *states = instance->trigger_instance;
@@ -2929,6 +2920,27 @@ static void CutTriggerSysStart(TfInstance *instance) {
   i32 i;
   for (i = 0; i < system->count; ++i) {
     states->states[i * 4] = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006cc930
+static void CutSceneTriggerSysReset(TfInstance *instance) {
+  TfInst *states = instance->trigger_instance;
+  TfSys *system = instance->scene->trigger_system;
+  i32 i;
+  for (i = 0; i < system->count; ++i) {
+    TfEvent *event = &system->events[i];
+    u8 value;
+    u8 *state = &states->states[i * 4];
+    *state = 0;
+    if (StateAnimEvaluate(*(TfAnim **)((char *)event + 8), state, &value,
+                          1.0f) != 0) {
+      if (value != 0) {
+        states->owner->trigger_states[event->index * 4 + 2] |= 1;
+      } else {
+        states->owner->trigger_states[event->index * 4 + 2] &= ~1;
+      }
+    }
   }
 }
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
@@ -3860,6 +3872,22 @@ i32 CutTriggerSetTest(CUT_TRIGGER_SET *set, char *name, NUVEC *pos, f32 radius,
 // FUNCTION: LEGOBATMAN 0x006ce700
 void Unk_006ce700(void) {}
 
+// Sets or clears bit (bit - 1) of flags2 on the entry whose item is named key.
+// FUNCTION: LEGOBATMAN 0x006ce710
+void SetUnk006ce710Flag(Unk006ce710 *o, const char *key, int bit, int set) {
+  Unk006ce710Table *t = o->table;
+  for (int i = 0; i < t->count; i++) {
+    if (NuStrICmp(t->items[i].name, key) == 0) {
+      unsigned char m = (unsigned char)(1 << (bit - 1));
+      if (set)
+        o->entries[i].flags2 |= m;
+      else
+        o->entries[i].flags2 &= ~m;
+      return;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006ce780
 void CutTriggerEnable(Unk006ce780 *cs, const char *name) {
   Unk006ce780Defs *d = cs->defs;
@@ -3918,6 +3946,33 @@ struct CutCamFixSys {
   CutCamFixAnim *focus_animation;
   CutCamFixState *focus_state_animation;
 };
+static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
+                             i32 relocation_delta, i32 mode);
+extern "C" int NuFileExtConvert(char *dest, char *path, int size);
+extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
+bool IsUnk0094c0bbSet(void);
+void NuStrSubstituteString(char *dst, char *src, char *search,
+                           char *replacement);
+// FUNCTION: LEGOBATMAN 0x006c9130
+void CutSceneRemapFocus(CUT_SCENE_LOAD *scene, VARIPTR *buffer) {
+  CUT_LOAD_LOCATOR *locator;
+  i32 i;
+  if ((scene->version & 0xff) < 5 || scene->camera_system == NULL ||
+      scene->camera_system->focus_state_animation == NULL ||
+      scene->locator_system == NULL) {
+    return;
+  }
+  locator = scene->locator_system->locators;
+  buffer->addr = (buffer->addr + 1) & ~1;
+  scene->focus_indices = (u16 *)buffer->addr;
+  for (i = 0; i < scene->locator_system->count; ++i, ++locator) {
+    if ((scene->locator_system->types[locator->type_index].flags & 8) != 0) {
+      u16 *index = (u16 *)buffer->addr;
+      buffer->addr += 2;
+      *index = (u16)i;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006c9bb0
 static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
@@ -3948,6 +4003,54 @@ static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
     }
   }
 }
+
+// Returns 1-based index of the item with the given type byte, 0 if none.
+// FUNCTION: LEGOBATMAN 0x006ca380
+int FindUnk006ca380Item(Unk006ca380 *o, int type) {
+  int i = 0;
+  if (o->itemCount > 0) {
+    Unk006ca380Item **p = o->items;
+    do {
+      i++;
+      if ((*p)->type == type)
+        return i;
+      p++;
+    } while (i < o->itemCount);
+  }
+  return 0;
+}
+
+// Returns 1-based index of the entry with the given id, 0 if none.
+// FUNCTION: LEGOBATMAN 0x006ca3c0
+int FindUnk006ca3c0Entry(Unk006ca3c0 *o, int id) {
+  int i = 0;
+  if (o->entryCount > 0) {
+    Unk006ca3c0Entry *e = o->entries;
+    do {
+      i++;
+      if (e->id == id)
+        return i;
+      e++;
+    } while (i < o->entryCount);
+  }
+  return 0;
+}
+
+// Returns a pointer to flags3 of the matched entry; falls off the end if none.
+// FUNCTION: LEGOBATMAN 0x006ce890
+unsigned char *ResetUnk006ce710Entry(Unk006ce710 *o, const char *key) {
+  if (o) {
+    Unk006ce710Table *t = o->table;
+    for (int i = 0; i < t->count; i++) {
+      if (NuStrICmp(t->items[i].name, key) == 0) {
+        o->entries[i].flags2 = t->items[i].value_a;
+        unsigned char *p = &o->entries[i].flags3;
+        *p &= ~1;
+        return p;
+      }
+    }
+  }
+}
 // FUNCTION: LEGOBATMAN 0x006ce900
 static void NuGCutSceneFixPtrs(CutSceneFixView *scene, i32 relocation_delta,
                                i32 mode) {
@@ -3973,31 +4076,6 @@ static void NuGCutSceneFixPtrs(CutSceneFixView *scene, i32 relocation_delta,
   }
   scene->bounds =
       scene->bounds ? (char *)((u32)scene->bounds + scene->string_delta) : 0;
-}
-extern "C" int NuFileExtConvert(char *dest, char *path, int size);
-extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
-bool IsUnk0094c0bbSet(void);
-void NuStrSubstituteString(char *dst, char *src, char *search,
-                           char *replacement);
-// FUNCTION: LEGOBATMAN 0x006c9130
-void CutSceneRemapFocus(CUT_SCENE_LOAD *scene, VARIPTR *buffer) {
-  CUT_LOAD_LOCATOR *locator;
-  i32 i;
-  if ((scene->version & 0xff) < 5 || scene->camera_system == NULL ||
-      scene->camera_system->focus_state_animation == NULL ||
-      scene->locator_system == NULL) {
-    return;
-  }
-  locator = scene->locator_system->locators;
-  buffer->addr = (buffer->addr + 1) & ~1;
-  scene->focus_indices = (u16 *)buffer->addr;
-  for (i = 0; i < scene->locator_system->count; ++i, ++locator) {
-    if ((scene->locator_system->types[locator->type_index].flags & 8) != 0) {
-      u16 *index = (u16 *)buffer->addr;
-      buffer->addr += 2;
-      *index = (u16)i;
-    }
-  }
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f174
@@ -4157,82 +4235,6 @@ void *NuGCutSceneLoadAddr(char *path, CUT_SCENE_LOAD *scene, i32 loaded_size,
 void NuGCutSceneDestroy(GCutscene *cs) {
   if (cs->field_18 != 0 && g_cutsceneCallback_ad75a0 != 0)
     g_cutsceneCallback_ad75a0(cs);
-}
-
-// Returns 1-based index of the entry with the given id, 0 if none.
-// FUNCTION: LEGOBATMAN 0x006ca3c0
-int FindUnk006ca3c0Entry(Unk006ca3c0 *o, int id) {
-  int i = 0;
-  if (o->entryCount > 0) {
-    Unk006ca3c0Entry *e = o->entries;
-    do {
-      i++;
-      if (e->id == id)
-        return i;
-      e++;
-    } while (i < o->entryCount);
-  }
-  return 0;
-}
-
-// Returns 1-based index of the item with the given type byte, 0 if none.
-// FUNCTION: LEGOBATMAN 0x006ca380
-int FindUnk006ca380Item(Unk006ca380 *o, int type) {
-  int i = 0;
-  if (o->itemCount > 0) {
-    Unk006ca380Item **p = o->items;
-    do {
-      i++;
-      if ((*p)->type == type)
-        return i;
-      p++;
-    } while (i < o->itemCount);
-  }
-  return 0;
-}
-
-// Original hoists the ebx/ebp arg loads above the g_cb test; every shape
-// tried sinks them below it. Static twin with cs in ebx: 0x006cbcd0 (its
-// callers past 0x006d1000 prove gcutscn.cpp extends at least that far).
-// FUNCTION: LEGOBATMAN 0x006cbd20
-static void GCutsceneFireItemCallback(GCutscene *cs, float t, void *user) {
-  if (g_cutsceneCallback_ad7590) {
-    GCutsceneSeq *seq = cs->data->seq18;
-    for (int i = 0; i < seq->count; i++)
-      g_cutsceneCallback_ad7590(i, cs, t, user);
-  }
-}
-
-// Sets or clears bit (bit - 1) of flags2 on the entry whose item is named key.
-// FUNCTION: LEGOBATMAN 0x006ce710
-void SetUnk006ce710Flag(Unk006ce710 *o, const char *key, int bit, int set) {
-  Unk006ce710Table *t = o->table;
-  for (int i = 0; i < t->count; i++) {
-    if (NuStrICmp(t->items[i].name, key) == 0) {
-      unsigned char m = (unsigned char)(1 << (bit - 1));
-      if (set)
-        o->entries[i].flags2 |= m;
-      else
-        o->entries[i].flags2 &= ~m;
-      return;
-    }
-  }
-}
-
-// Returns a pointer to flags3 of the matched entry; falls off the end if none.
-// FUNCTION: LEGOBATMAN 0x006ce890
-unsigned char *ResetUnk006ce710Entry(Unk006ce710 *o, const char *key) {
-  if (o) {
-    Unk006ce710Table *t = o->table;
-    for (int i = 0; i < t->count; i++) {
-      if (NuStrICmp(t->items[i].name, key) == 0) {
-        o->entries[i].flags2 = t->items[i].value_a;
-        unsigned char *p = &o->entries[i].flags3;
-        *p &= ~1;
-        return p;
-      }
-    }
-  }
 }
 
 // Keeps the header-static copies above alive until their real callers are

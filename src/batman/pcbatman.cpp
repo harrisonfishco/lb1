@@ -9,12 +9,6 @@
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004043f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x004044f0
-static void NuPrim2DAddCLR(u32 c);
-// FUNCTION: LEGOBATMAN 0x00404580
-static void NuPrimPushCoordSystemInline(i32 cs);
-// FUNCTION: LEGOBATMAN 0x004045a0
-static void NuPrimPopCoordSystemInline(void);
 // pcbatman.cpp: first object linked; 0x00401000..0x00408900 by link order.
 
 // FUNCTION: LEGOBATMAN 0x00404420
@@ -46,6 +40,12 @@ Unk00404450::Unk00404450(float a, float b, float c, float d, float e, float f,
   f38 = o;
   f3c = p;
 }
+// FUNCTION: LEGOBATMAN 0x004044f0
+static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x00404580
+static void NuPrimPushCoordSystemInline(i32 cs);
+// FUNCTION: LEGOBATMAN 0x004045a0
+static void NuPrimPopCoordSystemInline(void);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

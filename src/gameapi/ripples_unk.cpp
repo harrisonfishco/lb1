@@ -62,6 +62,10 @@ RIPPLEEFFECT_s *RE_rippleeffect;
 
 i32 NuFParGetInt(NUFPAR *parser);
 
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00655b30
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
 // FUNCTION: LEGOBATMAN 0x00655b50
 void RE_texture_name(NUFPAR *parser) {
   if (NuFParGetWord(parser) && NuStrLen(parser->word_buf) < 16)
@@ -82,6 +86,23 @@ void RE_end_colour(NUFPAR *parser) {
   RE_rippleeffect->end_color[1] = NuFParGetInt(parser);
   RE_rippleeffect->end_color[2] = NuFParGetInt(parser);
   RE_rippleeffect->end_color[3] = NuFParGetInt(parser);
+}
+
+f32 NuFParGetFloat(NUFPAR *parser);
+
+// FUNCTION: LEGOBATMAN 0x00655c40
+void RE_life(NUFPAR *parser) {
+  RE_rippleeffect->lifetime = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00655c60
+void RE_start_radius(NUFPAR *parser) {
+  RE_rippleeffect->initial_size = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00655c80
+void RE_end_radius(NUFPAR *parser) {
+  RE_rippleeffect->end_size = NuFParGetFloat(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00655ca0
@@ -205,6 +226,27 @@ static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
   }
 }
 
+struct RippleResetView {
+  u16 count;
+  u16 pad2;
+  RIPPLE_NODE *nodes;
+  RIPPLE_NODE *head;
+  u32 f0c;
+  u32 f10;
+};
+
+// FUNCTION: LEGOBATMAN 0x00655ef0
+void RippleReset(RippleResetView *v) {
+  u16 count = v->count;
+  RIPPLE_NODE *nodes = v->nodes;
+  memset(v->nodes, 0, v->count * sizeof(*v->nodes));
+  memset(v, 0, sizeof(*v));
+  v->nodes = nodes;
+  v->count = count;
+  SetupMainPoolPtrs(v->nodes, v->count);
+  v->head = v->nodes;
+}
+
 // FUNCTION: LEGOBATMAN 0x00655f40
 static RIPPLE_NODE *RippleAllocNodes(VARIPTR *buffer, i32 count) {
   RIPPLE_NODE *nodes = (RIPPLE_NODE *)((buffer->addr + 127) & ~127u);
@@ -225,27 +267,6 @@ static RIPPLE_NODE *RippleAllocPool(VARIPTR *buffer, i32 count) {
   SetupMainPoolPtrs(nodes, count);
   eraselist = RippleAllocEraseList(buffer, count);
   return nodes;
-}
-
-struct RippleResetView {
-  u16 count;
-  u16 pad2;
-  RIPPLE_NODE *nodes;
-  RIPPLE_NODE *head;
-  u32 f0c;
-  u32 f10;
-};
-
-// FUNCTION: LEGOBATMAN 0x00655ef0
-void RippleReset(RippleResetView *v) {
-  u16 count = v->count;
-  RIPPLE_NODE *nodes = v->nodes;
-  memset(v->nodes, 0, v->count * sizeof(*v->nodes));
-  memset(v, 0, sizeof(*v));
-  v->nodes = nodes;
-  v->count = count;
-  SetupMainPoolPtrs(v->nodes, v->count);
-  v->head = v->nodes;
 }
 
 // FUNCTION: LEGOBATMAN 0x00655f90
@@ -438,21 +459,6 @@ struct RippleMtlOwner {
 
 extern "C" void DrawRipple(RIPPLE_NODE *node);
 
-// FUNCTION: LEGOBATMAN 0x006565d0
-void DrawRippleSet(RIPPLE_SET *set) {
-  if (GameTimer.update_count >= 3) {
-    if (set != NULL) {
-      RIPPLE_NODE *node = set->newest;
-      for (i32 i = 0; i < set->active_count; i++) {
-        if (node != NULL) {
-          DrawRipple(node);
-          node = node->next;
-        }
-      }
-    }
-  }
-}
-
 struct NURND_VERTEX3D {
   NUVEC position;
   NUVEC normal;
@@ -501,6 +507,21 @@ extern "C" void DrawRipple(RIPPLE_NODE *node) {
   vertices[3].colour = colour;
   matrix = *(NUMTX *)node;
   NuRndrTriStrip3dClip(vertices, 4, &matrix, *(void **)((char *)node + 0x4c));
+}
+
+// FUNCTION: LEGOBATMAN 0x006565d0
+void DrawRippleSet(RIPPLE_SET *set) {
+  if (GameTimer.update_count >= 3) {
+    if (set != NULL) {
+      RIPPLE_NODE *node = set->newest;
+      for (i32 i = 0; i < set->active_count; i++) {
+        if (node != NULL) {
+          DrawRipple(node);
+          node = node->next;
+        }
+      }
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00656610
@@ -573,30 +594,9 @@ void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
   }
 }
 
-f32 NuFParGetFloat(NUFPAR *parser);
-
-// FUNCTION: LEGOBATMAN 0x00655c40
-void RE_life(NUFPAR *parser) {
-  RE_rippleeffect->lifetime = NuFParGetFloat(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00655c60
-void RE_start_radius(NUFPAR *parser) {
-  RE_rippleeffect->initial_size = NuFParGetFloat(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00655c80
-void RE_end_radius(NUFPAR *parser) {
-  RE_rippleeffect->end_size = NuFParGetFloat(parser);
-}
-
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00655b30
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x006566a0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00656740

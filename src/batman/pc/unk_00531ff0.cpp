@@ -41,27 +41,6 @@ struct Unk532160Buf {
   u32 out[0x50];
 };
 
-// FUNCTION: LEGOBATMAN 0x00532160
-static i32 FUN_00532160(u32 *out) {
-  Unk532160Buf b;
-  b.in[0] = 0x10;
-  b.in[1] = 0x400134;
-  b.in[2] = 0;
-  b.in[3] = 0;
-  b.in[4] = 0x40;
-  b.in[5] = 1;
-  memset(b.out, 0, 0x140);
-  void *dc = CreateDCA("DISPLAY", 0, 0, 0);
-  i32 result = 0;
-  i32 r = ExtEscape(dc, 0x7306, 0x50, b.in, 0x140, b.out);
-  DeleteDC(dc);
-  if (r == 0) {
-    *out = b.out[1];
-    result = 1;
-  }
-  return result;
-}
-
 extern "C" __declspec(dllimport) void *__stdcall LoadLibraryA(const char *name);
 extern "C" __declspec(dllimport) void *__stdcall
 GetProcAddress(void *module, const char *name);
@@ -136,6 +115,27 @@ static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open, u32 *vidpn,
     DeleteDC(dc);
   }
   return 0x80004005;
+}
+
+// FUNCTION: LEGOBATMAN 0x00532160
+static i32 FUN_00532160(u32 *out) {
+  Unk532160Buf b;
+  b.in[0] = 0x10;
+  b.in[1] = 0x400134;
+  b.in[2] = 0;
+  b.in[3] = 0;
+  b.in[4] = 0x40;
+  b.in[5] = 1;
+  memset(b.out, 0, 0x140);
+  void *dc = CreateDCA("DISPLAY", 0, 0, 0);
+  i32 result = 0;
+  i32 r = ExtEscape(dc, 0x7306, 0x50, b.in, 0x140, b.out);
+  DeleteDC(dc);
+  if (r == 0) {
+    *out = b.out[1];
+    result = 1;
+  }
+  return result;
 }
 
 // FUNCTION: LEGOBATMAN 0x00532210

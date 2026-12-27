@@ -17,16 +17,6 @@ struct GRABBERSYS_s {
   u8 active; // 0x692
 };
 
-// FUNCTION: LEGOBATMAN 0x00601280
-i32 Grabber_IsActiveGrabber(GameObject_s *object) {
-  GRABBERSYS_s *sys = WorldInfo_CurrentlyActive()->grabber_sys;
-  if (sys == 0)
-    return -1;
-  if ((object->p54->p24->flags148 & 0x8000000) == 0)
-    return -1;
-  return sys->active != 0;
-}
-
 #include "../batman/leveldata_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/nustring.h"
@@ -154,31 +144,6 @@ void Grab_move_x(NUFPAR *parser) { Grab_grabber->move = 2; }
 // FUNCTION: LEGOBATMAN 0x00600a90
 void Grab_invert_x(NUFPAR *parser) { Grab_grabber->invert_x = 1; }
 
-// FUNCTION: LEGOBATMAN 0x00600ae0
-void Grab_shadow(NUFPAR *parser) {
-  Grab_grabber->flags |= 0x20;
-  if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
-    Grab_grabber->flags &= ~0x20;
-}
-
-// FUNCTION: LEGOBATMAN 0x00600c40
-void Grab_hide_grabber(NUFPAR *parser) { Grab_grabber->show_grabber = 0; }
-
-// FUNCTION: LEGOBATMAN 0x00600c60
-void Grab_can_bounce_heavy(NUFPAR *parser) { Grab_grabber->flags |= 0x100; }
-
-// FUNCTION: LEGOBATMAN 0x00600c70
-void Grab_seek_to_plug(NUFPAR *parser) { Grab_grabber->flags |= 0x80; }
-
-// FUNCTION: LEGOBATMAN 0x00600c80
-void Grab_magnet(NUFPAR *parser) { Grab_grabber->flags |= 0x800; }
-
-// FUNCTION: LEGOBATMAN 0x00600c90
-void Grab_crane(NUFPAR *parser) { Grab_grabber->flags |= 0x200; }
-
-// FUNCTION: LEGOBATMAN 0x00600ca0
-void Grab_not_active(NUFPAR *parser) { Grab_grabber->active = 0; }
-
 // GLOBAL: LEGOBATMAN 0x00ad6900
 extern i32 (*g_unk00ad6900)(char *name);
 
@@ -191,6 +156,13 @@ int NuAToI(const char *s);
 void Grab_character(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     Grab_grabber->character = g_unk00ad6900(parser->word_buf);
+}
+
+// FUNCTION: LEGOBATMAN 0x00600ae0
+void Grab_shadow(NUFPAR *parser) {
+  Grab_grabber->flags |= 0x20;
+  if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
+    Grab_grabber->flags &= ~0x20;
 }
 
 // FUNCTION: LEGOBATMAN 0x00600b30
@@ -215,8 +187,26 @@ void Grab_start_ang(NUFPAR *parser) {
     Grab_grabber->start_ang = (NuAToI(parser->word_buf) << 16) / 360;
 }
 
+// FUNCTION: LEGOBATMAN 0x00600c40
+void Grab_hide_grabber(NUFPAR *parser) { Grab_grabber->show_grabber = 0; }
+
 // FUNCTION: LEGOBATMAN 0x00600c50
 void Grab_can_bounce(NUFPAR *parser) { Grab_grabber->flags |= 0x40; }
+
+// FUNCTION: LEGOBATMAN 0x00600c60
+void Grab_can_bounce_heavy(NUFPAR *parser) { Grab_grabber->flags |= 0x100; }
+
+// FUNCTION: LEGOBATMAN 0x00600c70
+void Grab_seek_to_plug(NUFPAR *parser) { Grab_grabber->flags |= 0x80; }
+
+// FUNCTION: LEGOBATMAN 0x00600c80
+void Grab_magnet(NUFPAR *parser) { Grab_grabber->flags |= 0x800; }
+
+// FUNCTION: LEGOBATMAN 0x00600c90
+void Grab_crane(NUFPAR *parser) { Grab_grabber->flags |= 0x200; }
+
+// FUNCTION: LEGOBATMAN 0x00600ca0
+void Grab_not_active(NUFPAR *parser) { Grab_grabber->active = 0; }
 
 // FUNCTION: LEGOBATMAN 0x00600cb0
 void Grab_swapblowup(NUFPAR *parser) { Grab_grabber->flags |= 0x400; }
@@ -404,6 +394,16 @@ void Grabber_Configure(WORLDINFO_s *world, char *config) {
   ((GRABBER_s *)world->grabber_sys)->platform_id = -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00601280
+i32 Grabber_IsActiveGrabber(GameObject_s *object) {
+  GRABBERSYS_s *sys = WorldInfo_CurrentlyActive()->grabber_sys;
+  if (sys == 0)
+    return -1;
+  if ((object->p54->p24->flags148 & 0x8000000) == 0)
+    return -1;
+  return sys->active != 0;
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_grabber_unk(f32 *v, f32 a, i32 i) {
@@ -475,21 +475,6 @@ extern i16 g_unk00961a4c;
 // GLOBAL: LEGOBATMAN 0x00960dd8
 extern i32 g_unk00960dd8;
 
-// FUNCTION: LEGOBATMAN 0x006013b0
-static void Grabber_GrabVictim(GRVVictim *victim) {
-  Player_ClearContext((GameObject_s *)victim, 0);
-  victim->b9db = g_unk0096054c;
-  victim->ctx_anim = g_unk00961a4c;
-  if (victim->vmodel->anims[victim->ctx_anim] == 0)
-    victim->ctx_anim = g_unk009618d0;
-  NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
-  victim->ctx_timer = 0.0f;
-  victim->ctx_duration = 0.75f;
-  victim->ext = victim->start_pos;
-  victim->ctx_phase = 0;
-  Hint_SetComplete(g_unk00960dd8);
-}
-
 struct Unk00601460Mtx {
   u32 m[16];
 };
@@ -559,6 +544,21 @@ static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
     }
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006013b0
+static void Grabber_GrabVictim(GRVVictim *victim) {
+  Player_ClearContext((GameObject_s *)victim, 0);
+  victim->b9db = g_unk0096054c;
+  victim->ctx_anim = g_unk00961a4c;
+  if (victim->vmodel->anims[victim->ctx_anim] == 0)
+    victim->ctx_anim = g_unk009618d0;
+  NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
+  victim->ctx_timer = 0.0f;
+  victim->ctx_duration = 0.75f;
+  victim->ext = victim->start_pos;
+  victim->ctx_phase = 0;
+  Hint_SetComplete(g_unk00960dd8);
 }
 
 // FUNCTION: LEGOBATMAN 0x00601460

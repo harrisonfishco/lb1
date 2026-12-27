@@ -15,9 +15,6 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004f29a0
 static f32 NuCosApprox(i32 angle);
 
-// FUNCTION: LEGOBATMAN 0x004f2b90
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_004f28c0(f32 *v, f32 a, i32 i) {
@@ -96,6 +93,29 @@ f32 FUN_004f29c0(f32 value) {
   return angle;
 }
 
+#include "../gameapi/gamecamera_unk.h"
+#include "../nu2api/numath/nuvec.h"
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 HIGHGAMEOBJECT;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern GameObject_s *Obj;
+struct Unk004f3110Obj {
+  char raw[0x1648];
+};
+#define OBJ(n) (((Unk004f3110Obj *)Obj)[n])
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
+
+// FUNCTION: LEGOBATMAN 0x004f2b60
+__declspec(noinline) static f32 FUN_004f2b60(f32 value) {
+  f32 r = (f32)((f64)1.5707964f - FUN_004f29c0(value));
+  return r;
+}
+
+// FUNCTION: LEGOBATMAN 0x004f2b90
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
 // FUNCTION: LEGOBATMAN 0x004f2bc0
 void FUN_004f2bc0(char *world) {
   for (i32 i = 0; i < 2; i++) {
@@ -145,26 +165,6 @@ void FUN_004f2bc0(char *world) {
     Unk006661b0(world, (nuhspecial_s *)(o + 0xbc), "Bat_Special");
     *(f32 *)(o + 0xc8) = 20.0f;
   }
-}
-
-#include "../gameapi/gamecamera_unk.h"
-#include "../nu2api/numath/nuvec.h"
-// GLOBAL: LEGOBATMAN 0x00ab3648
-extern i32 HIGHGAMEOBJECT;
-// GLOBAL: LEGOBATMAN 0x00ab364c
-extern GameObject_s *Obj;
-struct Unk004f3110Obj {
-  char raw[0x1648];
-};
-#define OBJ(n) (((Unk004f3110Obj *)Obj)[n])
-extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
-                                    f32 radius, f32 scale_y, i32 scan_flags,
-                                    u32 terrain_mask);
-
-// FUNCTION: LEGOBATMAN 0x004f2b60
-__declspec(noinline) static f32 FUN_004f2b60(f32 value) {
-  f32 r = (f32)((f64)1.5707964f - FUN_004f29c0(value));
-  return r;
 }
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c

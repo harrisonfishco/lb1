@@ -8,16 +8,16 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00649850
-static void NuVecZeroInline(f32 *v);
-
 // FUNCTION: LEGOBATMAN 0x00649780
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x006497a0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00649840
 static f32 NuCosApprox(i32 angle);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00649850
+static void NuVecZeroInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x00649860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 

@@ -18,11 +18,6 @@
 // GLOBAL: LEGOBATMAN 0x00ad18a8
 StatusPacket64d2c0 g_unk00ad18a8;
 
-// FUNCTION: LEGOBATMAN 0x0064c3e0
-static void NuMtxRotateYInline(f32 *m, i32 a);
-// FUNCTION: LEGOBATMAN 0x0064c4b0
-static void NuMtxRotateZInline(f32 *m, i32 a);
-
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0064c200
 static f32 NuFdiv(f32 a, f32 b);
@@ -34,6 +29,11 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x0064c310
 static void NuMtxRotateXInline(f32 *m, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x0064c3e0
+static void NuMtxRotateYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x0064c4b0
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 i32 g_unk00ad12b8;
 i32 g_unk00ad12bc;
@@ -376,6 +376,40 @@ static inline void StatusStage_Reset64(StatusStage64 *stage) {
   }
 }
 
+void AddToGoldBricks();
+i32 g_unk00ad12a8;
+
+#include "gamepads_unk.h"
+
+extern double g_unk00850fd8;
+void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
+i32 FUN_0073c990(f32 v);
+void NuPadSetMotors(int *slot);
+
+// FUNCTION: LEGOBATMAN 0x0064cf80
+void Unk_UpdateAllRumble() {
+  RumbleSlot64cf80 *packet = (RumbleSlot64cf80 *)g_unk00ad18a8.rumble0;
+  i32 player;
+  for (player = 0; player < 2; ++player, ++packet) {
+    i32 motor1;
+    UpdateRumble((RUMBLE_PACKET_RESOURCE *)packet);
+    if (((char *)Game_OptionsSave)[player] != 0 &&
+        g_unk00ad18a8.player_active[player] != 0) {
+      if (packet->f1 > 0.0f) {
+        motor1 = (i32)((packet->f0 * packet->f1) * 255.0f / packet->f2);
+      } else {
+        motor1 = 0;
+      }
+      ((void (*)(void *, i32, i32))NuPadSetMotors)(
+          GamePad[player].bound_pad, packet->f3 > 0.0f || packet->b > 0,
+          motor1);
+    } else {
+      ((void (*)(void *, i32, i32))NuPadSetMotors)(GamePad[player].bound_pad, 0,
+                                                   0);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0064d030
 void NextStatusStage(StatusPacket64 *packet) {
   if (packet->stage != 0 && packet->stage->step == -1 &&
@@ -415,40 +449,6 @@ void NextStatusStage(StatusPacket64 *packet) {
   }
   if (packet->stage != 0 && packet->stage->type == 11) {
     ReCalculateCompletionPoints();
-  }
-}
-
-void AddToGoldBricks();
-i32 g_unk00ad12a8;
-
-#include "gamepads_unk.h"
-
-extern double g_unk00850fd8;
-void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
-i32 FUN_0073c990(f32 v);
-void NuPadSetMotors(int *slot);
-
-// FUNCTION: LEGOBATMAN 0x0064cf80
-void Unk_UpdateAllRumble() {
-  RumbleSlot64cf80 *packet = (RumbleSlot64cf80 *)g_unk00ad18a8.rumble0;
-  i32 player;
-  for (player = 0; player < 2; ++player, ++packet) {
-    i32 motor1;
-    UpdateRumble((RUMBLE_PACKET_RESOURCE *)packet);
-    if (((char *)Game_OptionsSave)[player] != 0 &&
-        g_unk00ad18a8.player_active[player] != 0) {
-      if (packet->f1 > 0.0f) {
-        motor1 = (i32)((packet->f0 * packet->f1) * 255.0f / packet->f2);
-      } else {
-        motor1 = 0;
-      }
-      ((void (*)(void *, i32, i32))NuPadSetMotors)(
-          GamePad[player].bound_pad, packet->f3 > 0.0f || packet->b > 0,
-          motor1);
-    } else {
-      ((void (*)(void *, i32, i32))NuPadSetMotors)(GamePad[player].bound_pad, 0,
-                                                   0);
-    }
   }
 }
 

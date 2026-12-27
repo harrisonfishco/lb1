@@ -93,6 +93,13 @@ void LC_BL_max_shards(NUFPAR *parser) {
   levelconfig_ldata->max_shards = NuFParGetInt(parser);
 }
 
+// FUNCTION: LEGOBATMAN 0x004aa620
+void LC_BL_max_spinners(NUFPAR *parser) {
+  levelconfig_ldata->max_spinners = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_spinners > 0x20)
+    levelconfig_ldata->max_spinners = 0x20;
+}
+
 // FUNCTION: LEGOBATMAN 0x004aa660
 void LC_BL_max_minicuts(NUFPAR *parser) {
   levelconfig_ldata->max_minicuts = NuFParGetInt(parser);
@@ -102,6 +109,34 @@ void LC_BL_max_minicuts(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x004aa680
 void LC_BL_max_minicutParts(NUFPAR *parser) {
   levelconfig_ldata->max_minicutParts = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa6a0
+void LC_BL_max_gizmoblowuptypes(NUFPAR *parser) {
+  levelconfig_ldata->max_gizmoblowuptypes = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_gizmoblowuptypes > 0xff)
+    levelconfig_ldata->max_gizmoblowuptypes = 0xff;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa6f0
+void LC_BL_max_gizmoblowups(NUFPAR *parser) {
+  levelconfig_ldata->max_gizmoblowups = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_gizmoblowups > 0x200)
+    levelconfig_ldata->max_gizmoblowups = 0x200;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa740
+void LC_BL_max_pushblocks(NUFPAR *parser) {
+  levelconfig_ldata->max_pushblocks = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_pushblocks > 16)
+    levelconfig_ldata->max_pushblocks = 16;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa780
+void LC_BL_max_pushblock_endpos(NUFPAR *parser) {
+  levelconfig_ldata->max_pushblock_endpos = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_pushblock_endpos > 0x40)
+    levelconfig_ldata->max_pushblock_endpos = 0x40;
 }
 
 // FUNCTION: LEGOBATMAN 0x004aa7c0
@@ -239,6 +274,12 @@ void LC_BL_max_dynamic_flock_antinodes(NUFPAR *parser) {
   levelconfig_ldata->max_dynamic_flock_antinodes = NuFParGetInt(parser);
 }
 
+// Shares the field with max_dynamic_flock_antinodes in the shipped code.
+// FUNCTION: LEGOBATMAN 0x004aab80
+void LC_BL_flock_extras(NUFPAR *parser) {
+  levelconfig_ldata->max_dynamic_flock_antinodes = NuFParGetInt(parser);
+}
+
 // keyword "windspeed"
 // FUNCTION: LEGOBATMAN 0x004aaba0
 void LC_BL_wind_speed(NUFPAR *parser) {
@@ -259,45 +300,4 @@ void LC_BL_slide_speed(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x004aac00
 void LC_BL_lateral_slide_speed(NUFPAR *parser) {
   levelconfig_ldata->lateral_slide_speed = NuFParGetFloat(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x004aa620
-void LC_BL_max_spinners(NUFPAR *parser) {
-  levelconfig_ldata->max_spinners = NuFParGetInt(parser);
-  if (levelconfig_ldata->max_spinners > 0x20)
-    levelconfig_ldata->max_spinners = 0x20;
-}
-
-// FUNCTION: LEGOBATMAN 0x004aa740
-void LC_BL_max_pushblocks(NUFPAR *parser) {
-  levelconfig_ldata->max_pushblocks = NuFParGetInt(parser);
-  if (levelconfig_ldata->max_pushblocks > 16)
-    levelconfig_ldata->max_pushblocks = 16;
-}
-
-// FUNCTION: LEGOBATMAN 0x004aa780
-void LC_BL_max_pushblock_endpos(NUFPAR *parser) {
-  levelconfig_ldata->max_pushblock_endpos = NuFParGetInt(parser);
-  if (levelconfig_ldata->max_pushblock_endpos > 0x40)
-    levelconfig_ldata->max_pushblock_endpos = 0x40;
-}
-
-// Shares the field with max_dynamic_flock_antinodes in the shipped code.
-// FUNCTION: LEGOBATMAN 0x004aab80
-void LC_BL_flock_extras(NUFPAR *parser) {
-  levelconfig_ldata->max_dynamic_flock_antinodes = NuFParGetInt(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x004aa6a0
-void LC_BL_max_gizmoblowuptypes(NUFPAR *parser) {
-  levelconfig_ldata->max_gizmoblowuptypes = NuFParGetInt(parser);
-  if (levelconfig_ldata->max_gizmoblowuptypes > 0xff)
-    levelconfig_ldata->max_gizmoblowuptypes = 0xff;
-}
-
-// FUNCTION: LEGOBATMAN 0x004aa6f0
-void LC_BL_max_gizmoblowups(NUFPAR *parser) {
-  levelconfig_ldata->max_gizmoblowups = NuFParGetInt(parser);
-  if (levelconfig_ldata->max_gizmoblowups > 0x200)
-    levelconfig_ldata->max_gizmoblowups = 0x200;
 }

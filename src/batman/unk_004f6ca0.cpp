@@ -65,6 +65,14 @@ struct ClearView2 {
   void Clear();
 };
 
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x004f4340
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x004f4400
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x004f4420
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
 // FUNCTION: LEGOBATMAN 0x004f4450
 i32 Unk_004f4450(i32 a, i32 b) { return b; }
 
@@ -461,29 +469,6 @@ void Unk4f5000(Unk4f5000Obj *obj) {
   }
 }
 
-static void *g_unk009cd0c0;
-extern void FUN_004f5d40();
-
-extern i32 Text_Language;
-extern i32 g_unk00a96070;
-char *Text_GetLanguagePath(i32 language);
-
-// FUNCTION: LEGOBATMAN 0x004f5d90
-static void Legal_GetName(char *buf) {
-  i32 flag = g_unk00a96070;
-  NuStrCpy(buf, "legal");
-  if (!flag && (Text_Language == 2 || Text_Language == 3)) {
-    NuStrCat(buf, "_us");
-  } else if (!flag && Text_Language == 5) {
-    NuStrCat(buf, "_usfrench");
-  } else if (!flag && Text_Language == 6) {
-    NuStrCat(buf, "_usspanish");
-  } else {
-    NuStrCat(buf, "_");
-    NuStrCat(buf, Text_GetLanguagePath(Text_Language));
-  }
-}
-
 struct BatIdentChar {
   void *result;
   char *dir;
@@ -779,56 +764,6 @@ static void LoadPermData(u32 *p, i32 end) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004f6080
-static int FUN_004f6080(SpecialMtx *mtx, SpecialSlot *out) {
-  char name[0x40];
-  memset(out, 0, sizeof(*out));
-  if (g_unk009cd0c0 != 0) {
-    Legal_GetName(name);
-    if (NuSpecialFind((nugscn_s *)g_unk009cd0c0, (nuhspecial_s *)out, name,
-                      1) != 0) {
-      *mtx = *(SpecialMtx *)NuSpecialGetDrawMtx((nuhspecial_s *)out);
-      return 1;
-    }
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x004f6130
-void FUN_004f6130() {
-  if (g_unk009cd0c0 != 0) {
-    NuGScnRemove((nugscn_s *)g_unk009cd0c0);
-    g_unk009cd0c0 = 0;
-  }
-  if (g_unk009ccedc != 0) {
-    NuGScnRemove((nugscn_s *)g_unk009ccedc);
-    g_unk009ccedc = 0;
-  }
-  FUN_004f5d40();
-}
-
-struct Slot944158 {
-  void *p;
-  char pad[12];
-};
-
-extern void *g_unk009ccef8;
-extern void NuHGobjDestroy(void *);
-
-// FUNCTION: LEGOBATMAN 0x004f5d40
-void FUN_004f5d40() {
-  Slot944158 *s = ((Slot944158 *)g_slots944158);
-  do {
-    if (s->p != 0)
-      NuHGobjDestroy(s->p);
-    s++;
-  } while ((i32)s < (i32)(((Slot944158 *)g_slots944158) + 4));
-  if (g_unk009ccef8 != 0) {
-    NuGScnRemove((nugscn_s *)g_unk009ccef8);
-    g_unk009ccef8 = 0;
-  }
-}
-
 f32 g_unk00944198 = 3.0f;
 f32 g_unk0094419c = -1.0f;
 extern f32 g_unk00944148, g_unk0094414c;
@@ -985,6 +920,51 @@ void Unk_004f5ae0(void) {
   }
 }
 
+struct Slot944158 {
+  void *p;
+  char pad[12];
+};
+
+extern void *g_unk009ccef8;
+extern void NuHGobjDestroy(void *);
+
+// FUNCTION: LEGOBATMAN 0x004f5d40
+void FUN_004f5d40() {
+  Slot944158 *s = ((Slot944158 *)g_slots944158);
+  do {
+    if (s->p != 0)
+      NuHGobjDestroy(s->p);
+    s++;
+  } while ((i32)s < (i32)(((Slot944158 *)g_slots944158) + 4));
+  if (g_unk009ccef8 != 0) {
+    NuGScnRemove((nugscn_s *)g_unk009ccef8);
+    g_unk009ccef8 = 0;
+  }
+}
+
+static void *g_unk009cd0c0;
+extern void FUN_004f5d40();
+
+extern i32 Text_Language;
+extern i32 g_unk00a96070;
+char *Text_GetLanguagePath(i32 language);
+
+// FUNCTION: LEGOBATMAN 0x004f5d90
+static void Legal_GetName(char *buf) {
+  i32 flag = g_unk00a96070;
+  NuStrCpy(buf, "legal");
+  if (!flag && (Text_Language == 2 || Text_Language == 3)) {
+    NuStrCat(buf, "_us");
+  } else if (!flag && Text_Language == 5) {
+    NuStrCat(buf, "_usfrench");
+  } else if (!flag && Text_Language == 6) {
+    NuStrCat(buf, "_usspanish");
+  } else {
+    NuStrCat(buf, "_");
+    NuStrCat(buf, Text_GetLanguagePath(Text_Language));
+  }
+}
+
 extern i32 NuLanguageGet(void);
 // GLOBAL: LEGOBATMAN 0x00a958d8
 extern variptr_u superbuffer_end;
@@ -1034,6 +1014,34 @@ void Unk_004f5e40(void) {
     g_unk009cd0c4 = 1;
     LoadPermData(&cur, end);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004f6080
+static int FUN_004f6080(SpecialMtx *mtx, SpecialSlot *out) {
+  char name[0x40];
+  memset(out, 0, sizeof(*out));
+  if (g_unk009cd0c0 != 0) {
+    Legal_GetName(name);
+    if (NuSpecialFind((nugscn_s *)g_unk009cd0c0, (nuhspecial_s *)out, name,
+                      1) != 0) {
+      *mtx = *(SpecialMtx *)NuSpecialGetDrawMtx((nuhspecial_s *)out);
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x004f6130
+void FUN_004f6130() {
+  if (g_unk009cd0c0 != 0) {
+    NuGScnRemove((nugscn_s *)g_unk009cd0c0);
+    g_unk009cd0c0 = 0;
+  }
+  if (g_unk009ccedc != 0) {
+    NuGScnRemove((nugscn_s *)g_unk009ccedc);
+    g_unk009ccedc = 0;
+  }
+  FUN_004f5d40();
 }
 
 // FUNCTION: LEGOBATMAN 0x004f6180
@@ -1569,30 +1577,6 @@ void Unk4f6ad0::FUN_004f6ad0(int *cursor, int unused, int size) {
   memset(b0, 0, 0x22c);
 }
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x004f6be0
-static f32 NuVecMagSqrInline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x004f6c10
-static f32 NuVecMagInline(f32 *v);
-
-struct NuVec {
-  f32 x, y, z;
-  f32 LengthSquared() const;
-};
-
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x004f6c50
-f32 NuVec::LengthSquared() const { return x * x + y * y + z * z; }
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x004f4340
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004f4400
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004f4420
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 // The Mac names end in A: windows.h maps GetClassName to GetClassNameA.
 
 struct WORLDINFO_s;
@@ -1820,6 +1804,22 @@ InteractiveDisplay::InteractiveDisplay() {
   f234 = 0.0f;
   i230 = 0;
 }
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x004f6be0
+static f32 NuVecMagSqrInline(f32 *v);
+// FUNCTION: LEGOBATMAN 0x004f6c10
+static f32 NuVecMagInline(f32 *v);
+
+struct NuVec {
+  f32 x, y, z;
+  f32 LengthSquared() const;
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x004f6c50
+f32 NuVec::LengthSquared() const { return x * x + y * y + z * z; }
 
 // FUNCTION: LEGOBATMAN 0x004f6c80
 void InteractiveDisplay::ActivateLevel(WORLDINFO_s *world) {}

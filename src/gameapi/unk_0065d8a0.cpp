@@ -124,37 +124,6 @@ struct Unk65dc50Box {
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOBATMAN 0x0065dc50
-void FUN_0065dc50(Unk65dc50Box *b) {
-  f32 cell_x = (b->x1 - b->x0) * (1.0 / 64.0);
-  f32 cell_z = (b->z1 - b->z0) * (1.0 / 64.0);
-  f32 i;
-  f64 x;
-  f64 z;
-  nuvec_s start;
-  nuvec_s end;
-  for (i = 0.0f; i < 64.0f; i++) {
-    x = i * cell_x + b->x0;
-    start.x = x;
-    start.y = ((Unk65dc50Player *)Player[0])->y;
-    start.z = b->z0;
-    end.x = x;
-    end.y = ((Unk65dc50Player *)Player[0])->y;
-    end.z = b->z1;
-    NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff0000ff);
-  }
-  for (i = 0.0f; i < 64.0f; i++) {
-    start.x = b->x0;
-    start.y = ((Unk65dc50Player *)Player[0])->y;
-    z = i * cell_z + b->z0;
-    start.z = z;
-    end.x = b->x1;
-    end.y = ((Unk65dc50Player *)Player[0])->y;
-    end.z = z;
-    NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff00ff00);
-  }
-}
-
 typedef struct antinodesys_s {
   u8 unknown_00[4];        // 0x00
   struct antinode_s *used; // 0x04
@@ -233,6 +202,37 @@ void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position,
     if (*max_z > 63) {
       *max_z = 63;
     }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0065dc50
+void FUN_0065dc50(Unk65dc50Box *b) {
+  f32 cell_x = (b->x1 - b->x0) * (1.0 / 64.0);
+  f32 cell_z = (b->z1 - b->z0) * (1.0 / 64.0);
+  f32 i;
+  f64 x;
+  f64 z;
+  nuvec_s start;
+  nuvec_s end;
+  for (i = 0.0f; i < 64.0f; i++) {
+    x = i * cell_x + b->x0;
+    start.x = x;
+    start.y = ((Unk65dc50Player *)Player[0])->y;
+    start.z = b->z0;
+    end.x = x;
+    end.y = ((Unk65dc50Player *)Player[0])->y;
+    end.z = b->z1;
+    NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff0000ff);
+  }
+  for (i = 0.0f; i < 64.0f; i++) {
+    start.x = b->x0;
+    start.y = ((Unk65dc50Player *)Player[0])->y;
+    z = i * cell_z + b->z0;
+    start.z = z;
+    end.x = b->x1;
+    end.y = ((Unk65dc50Player *)Player[0])->y;
+    end.z = z;
+    NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff00ff00);
   }
 }
 

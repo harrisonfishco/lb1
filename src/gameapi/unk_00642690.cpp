@@ -100,15 +100,6 @@ Slot00ad1080 *Unk_00642ac0(void *p) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00642b40
-Slot00ad1080 *Unk_00642b40() {
-  for (i32 i = 0; i < 1; i++) {
-    if (!((Slot00ad1080 *)g_unk00ad1080)[i].active)
-      return &((Slot00ad1080 *)g_unk00ad1080)[i];
-  }
-  return 0;
-}
-
 struct Unk00ad1080 {
   char active;
   char pad1[7];
@@ -126,6 +117,15 @@ Unk00ad1080 *SuperCarry_FindCoopCarryByObj(struct GameObject_s *obj) {
         (((Unk00ad1080 *)((Slot00ad1080 *)g_unk00ad1080))[i].p[0] == key ||
          ((Unk00ad1080 *)((Slot00ad1080 *)g_unk00ad1080))[i].p[1] == key))
       return &((Unk00ad1080 *)((Slot00ad1080 *)g_unk00ad1080))[i];
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00642b40
+Slot00ad1080 *Unk_00642b40() {
+  for (i32 i = 0; i < 1; i++) {
+    if (!((Slot00ad1080 *)g_unk00ad1080)[i].active)
+      return &((Slot00ad1080 *)g_unk00ad1080)[i];
   }
   return 0;
 }

@@ -12,49 +12,16 @@
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00588d80
-static void NuVecZeroInline(f32 *v);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00589050
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x005890b0
-static void NuMtxSetTransInline(f32 *m, f32 *v);
-
-struct Unk005890d0 {
-  char *Get(i32 index);
-  i32 Unk_005890e0(i32 count);
-  i32 Unk_00589100(i32 count);
-};
-
-// FUNCTION: LEGOBATMAN 0x005890d0
-char *Unk005890d0::Get(i32 index) { return (char *)this + index * 16; }
-
-// FUNCTION: LEGOBATMAN 0x005890e0
-i32 Unk005890d0::Unk_005890e0(i32 count) {
-  return (count - 1 > 0 ? count - 1 : 0) / 32;
-}
-
-// FUNCTION: LEGOBATMAN 0x00589100
-i32 Unk005890d0::Unk_00589100(i32 count) {
-  return ((count - 1 > 0 ? count - 1 : 0) / 32 + 1) * 32;
-}
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00588c90
 static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x00588cd0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00588d70
 static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00588fd0
-static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00588ff0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00589010
-static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00589030
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00588d80
+static void NuVecZeroInline(f32 *v);
 #include "../nu2api/numath/nuvec.h"
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
@@ -140,6 +107,39 @@ static void FUN_00588f40(const NUVEC *direction, const NUVEC4 *intensity) {
     g_unk029f1bfc = 0;
   }
   NuRndrSetSpecularLightPS(direction, intensity);
+}
+// FUNCTION: LEGOBATMAN 0x00588fd0
+static void NuVec4Copy(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x00588ff0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00589010
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00589030
+static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00589050
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x005890b0
+static void NuMtxSetTransInline(f32 *m, f32 *v);
+
+struct Unk005890d0 {
+  char *Get(i32 index);
+  i32 Unk_005890e0(i32 count);
+  i32 Unk_00589100(i32 count);
+};
+
+// FUNCTION: LEGOBATMAN 0x005890d0
+char *Unk005890d0::Get(i32 index) { return (char *)this + index * 16; }
+
+// FUNCTION: LEGOBATMAN 0x005890e0
+i32 Unk005890d0::Unk_005890e0(i32 count) {
+  return (count - 1 > 0 ? count - 1 : 0) / 32;
+}
+
+// FUNCTION: LEGOBATMAN 0x00589100
+i32 Unk005890d0::Unk_00589100(i32 count) {
+  return ((count - 1 > 0 ? count - 1 : 0) / 32 + 1) * 32;
 }
 
 // Keeps FUN_00588f40 alive and static until its caller is in this file.
@@ -525,9 +525,6 @@ i32 Unk_00589660(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00589670
 RTLHelper::RTLHelper() { memset(tables, 0, sizeof(tables)); }
 
-// FUNCTION: LEGOBATMAN 0x005896c0
-FogHelper::FogHelper() {}
-
 // GLOBAL: LEGOBATMAN 0x0095e390
 RTLHelper theRTLHelper;
 // GLOBAL: LEGOBATMAN 0x0095e41c
@@ -542,6 +539,9 @@ struct Unk005896b0 : EdClassInterface {
 
 // FUNCTION: LEGOBATMAN 0x005896b0
 Unk005896b0::~Unk005896b0() {}
+
+// FUNCTION: LEGOBATMAN 0x005896c0
+FogHelper::FogHelper() {}
 
 struct Unk005896d0 : EdClassInterface {
   virtual ~Unk005896d0();
@@ -1050,6 +1050,60 @@ void edrtlInitBurnset(BURN_SET *set) {
   for (i = 0; i < 32; ++i) {
     set->burnouts[i].active = 0;
   }
+}
+
+// GLOBAL: LEGOBATMAN 0x0095e268
+char *g_unk0095e268[16] = {"ID 0",  "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
+                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
+                           "ID 12", "ID 13", "ID 14", "ID 15"};
+// GLOBAL: LEGOBATMAN 0x0095e2a8
+char *g_unk0095e2a8[16] = {"NO ID", "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
+                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
+                           "ID 12", "ID 13", "ID 14", "ID 15"};
+
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058b070
+void rtlSetAssocName(i32 index, char *name) {
+  if (index < 16) {
+    g_unk0095e268[index] = name;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0058b090
+void rtlSetUserIdName(i32 index, char *name) {
+  if (index < 16 && index > 0) {
+    g_unk0095e2a8[index] = name;
+  }
+}
+
+struct RtlDirectionEntry { // size 0x8c
+  u8 pad00[0x5c];
+  u8 active; // 0x5c
+  u8 pad5d[0x0f];
+  u16 user_id; // 0x6c
+  u8 pad6e[0x1e];
+};
+
+// FUNCTION: LEGOBATMAN 0x0058b0b0
+extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
+  if (entries != NULL) {
+    for (i32 i = 0; i < 0x80; i++) {
+      if (entries[i].active != 0 && entries[i].user_id == user_id) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0058b0f0
+extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
+                               void **out) {
+  if (entries != NULL && out != NULL && index <= 0x80) {
+    *out = (u8 *)&entries[index] + 0x10;
+    return 1;
+  }
+  return 0;
 }
 
 struct RtlDynLightUnk {
@@ -2089,60 +2143,6 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
   modifiers = values;
   modifier_names = names;
   modifier_cnt = count > 32 ? 32 : count;
-}
-
-// GLOBAL: LEGOBATMAN 0x0095e268
-char *g_unk0095e268[16] = {"ID 0",  "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
-                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
-                           "ID 12", "ID 13", "ID 14", "ID 15"};
-// GLOBAL: LEGOBATMAN 0x0095e2a8
-char *g_unk0095e2a8[16] = {"NO ID", "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
-                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
-                           "ID 12", "ID 13", "ID 14", "ID 15"};
-
-// from saga-pc gameapi/rtl.cpp
-// FUNCTION: LEGOBATMAN 0x0058b070
-void rtlSetAssocName(i32 index, char *name) {
-  if (index < 16) {
-    g_unk0095e268[index] = name;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x0058b090
-void rtlSetUserIdName(i32 index, char *name) {
-  if (index < 16 && index > 0) {
-    g_unk0095e2a8[index] = name;
-  }
-}
-
-struct RtlDirectionEntry { // size 0x8c
-  u8 pad00[0x5c];
-  u8 active; // 0x5c
-  u8 pad5d[0x0f];
-  u16 user_id; // 0x6c
-  u8 pad6e[0x1e];
-};
-
-// FUNCTION: LEGOBATMAN 0x0058b0b0
-extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
-  if (entries != NULL) {
-    for (i32 i = 0; i < 0x80; i++) {
-      if (entries[i].active != 0 && entries[i].user_id == user_id) {
-        return i;
-      }
-    }
-  }
-  return -1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0058b0f0
-extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
-                               void **out) {
-  if (entries != NULL && out != NULL && index <= 0x80) {
-    *out = (u8 *)&entries[index] + 0x10;
-    return 1;
-  }
-  return 0;
 }
 
 i32 rtltimer1;

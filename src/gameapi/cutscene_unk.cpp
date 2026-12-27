@@ -291,6 +291,60 @@ void CS_fpsec(NUFPAR *parser) {
   CS_CutInfo->frames_per_second = NuFParGetFloat(parser);
 }
 
+// FUNCTION: LEGOBATMAN 0x00618d20
+void CS_no_fog(NUFPAR *parser) { CS_CutInfo->flags |= 4; }
+
+// FUNCTION: LEGOBATMAN 0x00618d30
+void CS_draw_world(NUFPAR *parser) {
+  if (NuFParGetWord(parser) != 0) {
+    if (NuStrICmp(parser->word_buf, "on") == 0)
+      CS_CutInfo->flags |= 2;
+    else if (NuStrICmp(parser->word_buf, "off") == 0)
+      CS_CutInfo->flags &= ~2;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00618d90
+void CS_draw_gizmo_sys(NUFPAR *parser) {
+  if (NuFParGetWord(parser) != 0) {
+    if (NuStrICmp(parser->word_buf, "on") == 0)
+      CS_CutInfo->flags |= 0x8000;
+    else if (NuStrICmp(parser->word_buf, "off") == 0)
+      CS_CutInfo->flags &= ~0x8000;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00618df0
+void CS_update_gizmo_flow(NUFPAR *parser) {
+  if (NuFParGetWord(parser) != 0) {
+    if (NuStrICmp(parser->word_buf, "on") == 0)
+      CS_CutInfo->flags |= 0x20000;
+    else if (NuStrICmp(parser->word_buf, "off") == 0)
+      CS_CutInfo->flags &= ~0x20000;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00618e50
+void CS_always_load(NUFPAR *parser) { CS_CutInfo->flags |= 0x10000; }
+
+// FUNCTION: LEGOBATMAN 0x00618e60
+void CS_unskippable(NUFPAR *parser) { CS_CutInfo->flags |= 0x40000; }
+
+i32 CharIDFromName(char *name);
+
+// FUNCTION: LEGOBATMAN 0x00618e70
+void CS_replace_suits(NUFPAR *parser) {
+  CS_CutInfo->flags |= 0x80000;
+  while (NuFParGetWord(parser) != 0) {
+    if (NuStrICmp(parser->word_buf, "no_offsets") == 0) {
+      CS_CutInfo->flags |= 0x100000;
+    } else if (NuStrICmp(parser->word_buf, "only") == 0) {
+      if (NuFParGetWord(parser) != 0)
+        CS_CutInfo->suit_character = CharIDFromName(parser->word_buf);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00618f10
 void CS_in_game(NUFPAR *parser) {
   CS_CutInfo->flags = (CS_CutInfo->flags & ~3) | 0x800;
@@ -336,6 +390,14 @@ void CS_deb_page(NUFPAR *parser) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00619030
+void CS_stop_debris(NUFPAR *parser) {
+  CS_CutInfo->stop_debris = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00619050
+void CS_snap_out(NUFPAR *parser) { CS_CutInfo->flags |= 0x10; }
+
 // FUNCTION: LEGOBATMAN 0x00619060
 void CS_fade_up_at_start(NUFPAR *parser) {
   CS_CutInfo->fade_up_time = g_unk0096397c;
@@ -349,71 +411,6 @@ void CS_fade_down_at_end(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     CS_CutInfo->fade_down_time = NuAToF(parser->word_buf);
 }
-
-// FUNCTION: LEGOBATMAN 0x00619030
-void CS_stop_debris(NUFPAR *parser) {
-  CS_CutInfo->stop_debris = NuFParGetFloat(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00619150
-void CS_burnout_threshold(NUFPAR *parser) {
-  CS_CutInfo->burnout_threshold = NuFParGetFloat(parser);
-  CS_CutInfo->flags |= 0x80;
-}
-
-// FUNCTION: LEGOBATMAN 0x00619170
-void CS_burnout_intensity(NUFPAR *parser) {
-  CS_CutInfo->burnout_intensity = NuFParGetFloat(parser);
-  CS_CutInfo->flags |= 0x80;
-}
-
-// FUNCTION: LEGOBATMAN 0x00619190
-void CS_burnout_flare(NUFPAR *parser) {
-  CS_CutInfo->burnout_flare = NuFParGetFloat(parser);
-  CS_CutInfo->flags |= 0x80;
-}
-
-// FUNCTION: LEGOBATMAN 0x00618d20
-void CS_no_fog(NUFPAR *parser) { CS_CutInfo->flags |= 4; }
-
-// FUNCTION: LEGOBATMAN 0x00618d30
-void CS_draw_world(NUFPAR *parser) {
-  if (NuFParGetWord(parser) != 0) {
-    if (NuStrICmp(parser->word_buf, "on") == 0)
-      CS_CutInfo->flags |= 2;
-    else if (NuStrICmp(parser->word_buf, "off") == 0)
-      CS_CutInfo->flags &= ~2;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00618d90
-void CS_draw_gizmo_sys(NUFPAR *parser) {
-  if (NuFParGetWord(parser) != 0) {
-    if (NuStrICmp(parser->word_buf, "on") == 0)
-      CS_CutInfo->flags |= 0x8000;
-    else if (NuStrICmp(parser->word_buf, "off") == 0)
-      CS_CutInfo->flags &= ~0x8000;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00618df0
-void CS_update_gizmo_flow(NUFPAR *parser) {
-  if (NuFParGetWord(parser) != 0) {
-    if (NuStrICmp(parser->word_buf, "on") == 0)
-      CS_CutInfo->flags |= 0x20000;
-    else if (NuStrICmp(parser->word_buf, "off") == 0)
-      CS_CutInfo->flags &= ~0x20000;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00618e50
-void CS_always_load(NUFPAR *parser) { CS_CutInfo->flags |= 0x10000; }
-
-// FUNCTION: LEGOBATMAN 0x00618e60
-void CS_unskippable(NUFPAR *parser) { CS_CutInfo->flags |= 0x40000; }
-
-// FUNCTION: LEGOBATMAN 0x00619050
-void CS_snap_out(NUFPAR *parser) { CS_CutInfo->flags |= 0x10; }
 
 // FUNCTION: LEGOBATMAN 0x006190e0
 void CS_cam_only(NUFPAR *parser) { CS_CutInfo->flags |= 0x20; }
@@ -435,6 +432,24 @@ void CS_start_cam(NUFPAR *parser) { CS_CutInfo->flags |= 0x2000; }
 
 // FUNCTION: LEGOBATMAN 0x00619140
 void CS_super_widescreen(NUFPAR *parser) { CS_CutInfo->flags |= 0x4000; }
+
+// FUNCTION: LEGOBATMAN 0x00619150
+void CS_burnout_threshold(NUFPAR *parser) {
+  CS_CutInfo->burnout_threshold = NuFParGetFloat(parser);
+  CS_CutInfo->flags |= 0x80;
+}
+
+// FUNCTION: LEGOBATMAN 0x00619170
+void CS_burnout_intensity(NUFPAR *parser) {
+  CS_CutInfo->burnout_intensity = NuFParGetFloat(parser);
+  CS_CutInfo->flags |= 0x80;
+}
+
+// FUNCTION: LEGOBATMAN 0x00619190
+void CS_burnout_flare(NUFPAR *parser) {
+  CS_CutInfo->burnout_flare = NuFParGetFloat(parser);
+  CS_CutInfo->flags |= 0x80;
+}
 
 // FUNCTION: LEGOBATMAN 0x006191b0
 void CS_go_through_door(NUFPAR *parser) {
@@ -491,21 +506,6 @@ void CS_next_cut_scene(NUFPAR *parser) {
   }
 }
 
-i32 CharIDFromName(char *name);
-
-// FUNCTION: LEGOBATMAN 0x00618e70
-void CS_replace_suits(NUFPAR *parser) {
-  CS_CutInfo->flags |= 0x80000;
-  while (NuFParGetWord(parser) != 0) {
-    if (NuStrICmp(parser->word_buf, "no_offsets") == 0) {
-      CS_CutInfo->flags |= 0x100000;
-    } else if (NuStrICmp(parser->word_buf, "only") == 0) {
-      if (NuFParGetWord(parser) != 0)
-        CS_CutInfo->suit_character = CharIDFromName(parser->word_buf);
-    }
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x00619570
 void CS_level_intro(NUFPAR *parser) { CS_CutInfo->flags |= 0x1000; }
 
@@ -521,14 +521,6 @@ void CS_farclip(NUFPAR *parser) {
 
 // FUNCTION: LEGOBATMAN 0x006195c0
 void CS_hold_audio(NUFPAR *parser) { CS_CutInfo->linked_audio = 1; }
-
-// FUNCTION: LEGOBATMAN 0x0061a020
-void CS_playonce(NUFPAR *parser) { CS_CutInfo->end_flags |= 1; }
-
-// FUNCTION: LEGOBATMAN 0x0061a030
-void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
-  CS_CutInfo->end_flags |= 2;
-}
 
 #include "../batman/leveldata_unk.h"
 #include "gamecamera_unk.h"
@@ -630,73 +622,6 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x00acb768
 VARIPTR *CS_buffptr;
-
-// FUNCTION: LEGOBATMAN 0x00619e20
-void CS_map_overlay(NUFPAR *fp) {
-  if (CS_CutInfo->map_overlays == 0)
-    CS_CutInfo->map_overlays =
-        (CUTINFO_s::CUTSCENEMAPOVERLAY_s *)CS_buffptr->addr;
-  CUTINFO_s::CUTSCENEMAPOVERLAY_s *overlay =
-      &CS_CutInfo->map_overlays[CS_CutInfo->map_overlay_count];
-  overlay->start_time = 0.0f;
-  overlay->end_time = 0.0f;
-  overlay->start_location = -1;
-  overlay->end_location = -1;
-  overlay->fade_time = 0.0f;
-  overlay->max_alpha = 0.0f;
-  while (NuFParGetWord(fp) != 0) {
-    if (NuStrICmp(fp->word_buf, "start_location") == 0) {
-      overlay->start_location = NuFParGetInt(fp);
-    } else if (NuStrICmp(fp->word_buf, "end_location") == 0) {
-      overlay->end_location = NuFParGetInt(fp);
-    } else if (NuStrICmp(fp->word_buf, "start_time") == 0) {
-      overlay->start_time = NuFabs(NuFParGetFloat(fp));
-    } else if (NuStrICmp(fp->word_buf, "end_time") == 0) {
-      overlay->end_time = NuFabs(NuFParGetFloat(fp));
-    } else if (NuStrICmp(fp->word_buf, "fade_time") == 0) {
-      overlay->fade_time = NuFabs(NuFParGetFloat(fp));
-    } else if (NuStrICmp(fp->word_buf, "max_alpha") == 0) {
-      overlay->max_alpha = NuFabs(NuFParGetFloat(fp));
-    }
-  }
-  if (overlay->end_time > overlay->start_time && overlay->fade_time >= 0.0f &&
-      overlay->max_alpha > 0.0f && overlay->start_location >= 0 &&
-      overlay->end_location >= 0) {
-    if (overlay->fade_time * 2.0f > overlay->end_time - overlay->start_time)
-      overlay->fade_time = 0.0f;
-    CS_buffptr->addr += sizeof(CUTINFO_s::CUTSCENEMAPOVERLAY_s);
-    CS_CutInfo->map_overlay_count++;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x0061a040
-void CS_cutsceneplayerobj(NUFPAR *fp) {
-  if (CS_CutInfo->state_count >= 0x20 || NuFParGetWord(fp) == 0)
-    return;
-  if (NuSpecialFind(CS_worldinfo->current_gscn,
-                    &CS_CutInfo->state_entries[CS_CutInfo->state_count].special,
-                    fp->word_buf, 1) == 0)
-    return;
-  CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
-  CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
-  while (NuFParGetWord(fp) != 0) {
-    if (NuStrICmp(fp->word_buf, "on") == 0) {
-      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 1;
-      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
-    } else if (NuStrICmp(fp->word_buf, "off") == 0) {
-      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
-      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 2;
-    } else if (NuStrICmp(fp->word_buf, "end_anim") == 0 ||
-               NuStrICmp(fp->word_buf, "endanim") == 0 ||
-               NuStrICmp(fp->word_buf, "anim_end") == 0 ||
-               NuStrICmp(fp->word_buf, "animend") == 0) {
-      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
-      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
-      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 4;
-    }
-  }
-  CS_CutInfo->state_count++;
-}
 
 // FUNCTION: LEGOBATMAN 0x00619720
 void CS_fadescreen(NUFPAR *parser) { CS_fade(parser, 0); }
@@ -856,6 +781,81 @@ void CS_subtitle(NUFPAR *fp) {
     CS_buffptr->addr += sizeof(CUT_LOAD_SUBTITLE);
     CS_CutInfo->subtitle_count++;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00619e20
+void CS_map_overlay(NUFPAR *fp) {
+  if (CS_CutInfo->map_overlays == 0)
+    CS_CutInfo->map_overlays =
+        (CUTINFO_s::CUTSCENEMAPOVERLAY_s *)CS_buffptr->addr;
+  CUTINFO_s::CUTSCENEMAPOVERLAY_s *overlay =
+      &CS_CutInfo->map_overlays[CS_CutInfo->map_overlay_count];
+  overlay->start_time = 0.0f;
+  overlay->end_time = 0.0f;
+  overlay->start_location = -1;
+  overlay->end_location = -1;
+  overlay->fade_time = 0.0f;
+  overlay->max_alpha = 0.0f;
+  while (NuFParGetWord(fp) != 0) {
+    if (NuStrICmp(fp->word_buf, "start_location") == 0) {
+      overlay->start_location = NuFParGetInt(fp);
+    } else if (NuStrICmp(fp->word_buf, "end_location") == 0) {
+      overlay->end_location = NuFParGetInt(fp);
+    } else if (NuStrICmp(fp->word_buf, "start_time") == 0) {
+      overlay->start_time = NuFabs(NuFParGetFloat(fp));
+    } else if (NuStrICmp(fp->word_buf, "end_time") == 0) {
+      overlay->end_time = NuFabs(NuFParGetFloat(fp));
+    } else if (NuStrICmp(fp->word_buf, "fade_time") == 0) {
+      overlay->fade_time = NuFabs(NuFParGetFloat(fp));
+    } else if (NuStrICmp(fp->word_buf, "max_alpha") == 0) {
+      overlay->max_alpha = NuFabs(NuFParGetFloat(fp));
+    }
+  }
+  if (overlay->end_time > overlay->start_time && overlay->fade_time >= 0.0f &&
+      overlay->max_alpha > 0.0f && overlay->start_location >= 0 &&
+      overlay->end_location >= 0) {
+    if (overlay->fade_time * 2.0f > overlay->end_time - overlay->start_time)
+      overlay->fade_time = 0.0f;
+    CS_buffptr->addr += sizeof(CUTINFO_s::CUTSCENEMAPOVERLAY_s);
+    CS_CutInfo->map_overlay_count++;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0061a020
+void CS_playonce(NUFPAR *parser) { CS_CutInfo->end_flags |= 1; }
+
+// FUNCTION: LEGOBATMAN 0x0061a030
+void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
+  CS_CutInfo->end_flags |= 2;
+}
+
+// FUNCTION: LEGOBATMAN 0x0061a040
+void CS_cutsceneplayerobj(NUFPAR *fp) {
+  if (CS_CutInfo->state_count >= 0x20 || NuFParGetWord(fp) == 0)
+    return;
+  if (NuSpecialFind(CS_worldinfo->current_gscn,
+                    &CS_CutInfo->state_entries[CS_CutInfo->state_count].special,
+                    fp->word_buf, 1) == 0)
+    return;
+  CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
+  CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
+  while (NuFParGetWord(fp) != 0) {
+    if (NuStrICmp(fp->word_buf, "on") == 0) {
+      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 1;
+      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
+    } else if (NuStrICmp(fp->word_buf, "off") == 0) {
+      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
+      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 2;
+    } else if (NuStrICmp(fp->word_buf, "end_anim") == 0 ||
+               NuStrICmp(fp->word_buf, "endanim") == 0 ||
+               NuStrICmp(fp->word_buf, "anim_end") == 0 ||
+               NuStrICmp(fp->word_buf, "animend") == 0) {
+      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~1;
+      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags &= ~2;
+      CS_CutInfo->state_entries[CS_CutInfo->state_count].flags |= 4;
+    }
+  }
+  CS_CutInfo->state_count++;
 }
 
 // Keeps the header-static copies above alive until their real callers are

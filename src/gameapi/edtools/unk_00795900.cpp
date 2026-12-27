@@ -255,6 +255,14 @@ i32 Unk_00795e00_s::Get() {
   return 0;
 }
 
+// EdStream's destructor body again, for another derived-class destructor.
+struct Unk_EdStreamDtorC : EdStream {
+  ~Unk_EdStreamDtorC();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795e10
+Unk_EdStreamDtorC::~Unk_EdStreamDtorC() {}
+
 #include <string.h>
 
 // TCS layout, from saga-pc editor/edlevelall.cpp
@@ -305,14 +313,6 @@ struct Unk_00795e60_s {
 
 // FUNCTION: LEGOBATMAN 0x00795e60
 void Unk_00795e60_s::Set(i32 v) { value = v; }
-
-// EdStream's destructor body again, for another derived-class destructor.
-struct Unk_EdStreamDtorC : EdStream {
-  ~Unk_EdStreamDtorC();
-};
-
-// FUNCTION: LEGOBATMAN 0x00795e10
-Unk_EdStreamDtorC::~Unk_EdStreamDtorC() {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
@@ -1213,6 +1213,51 @@ void Unk00796c30(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
   NuPrimFlushCount2();
 }
 
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
+// LB1 draw-range test on a point (camera distance against a threshold).
+i32 Unk796a50(nuvec_s *point);
+// EdDrawLineSegment
+void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour);
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796d40
+void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour) {
+  if (Unk796a50(a) && Unk796a50(b)) {
+    if (NewPrim == EDDRAW_PRIM_PENDING) {
+      FUN_006f5cc0(0xe, 5, (struct PrimMtl *)EdDrawMtl[NewMtl],
+                   (struct DLMtx *)NewMtx);
+      NewPrim = EDDRAW_PRIM_LINES;
+    }
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZInline(a->x, a->y, a->z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZInline(b->x, b->y, b->z);
+  }
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796e40
+void Unk00796e40(NUVEC *position, f32 size, i32 colour) {
+  if (Unk796a50(position)) {
+    VuVec start;
+    __declspec(align(16)) VuVec end;
+    start.y = end.y = position->y;
+    start.z = end.z = position->z;
+    start.x = position->x - size;
+    end.x = position->x + size;
+    Unk00796d40(&start.xyz, &end.xyz, colour);
+    start.x = end.x = position->x;
+    start.y = position->y - size;
+    end.y = position->y + size;
+    Unk00796d40(&start.xyz, &end.xyz, colour);
+    start.y = end.y = position->y;
+    start.z = position->z - size;
+    end.z = position->z + size;
+    Unk00796d40(&start.xyz, &end.xyz, colour);
+  }
+}
+
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00797910
 void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
@@ -1228,6 +1273,109 @@ void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
   NuPrim2DAddXYZInline(b->x, b->y, b->z);
   NuPrim2DAddCLR(vertex_colour);
   NuPrim2DAddXYZInline(c->x, c->y, c->z);
+}
+
+void NuPrimFlushCount2(void);
+
+// d = VuVec(px, py, pz, 1.0f), member by member through a temporary.
+#define VUSET(d, px, py, pz)                                                   \
+  {                                                                            \
+    VuVec t_;                                                                  \
+    t_.x = px;                                                                 \
+    t_.y = py;                                                                 \
+    t_.z = pz;                                                                 \
+    t_.w = 1.0f;                                                               \
+    d.x = t_.x;                                                                \
+    d.y = t_.y;                                                                \
+    d.z = t_.z;                                                                \
+    d.w = t_.w;                                                                \
+  }
+
+// from saga-pc editor/edlevelall.cpp EdDrawPolyCylinder
+// FUNCTION: LEGOBATMAN 0x00797cb0
+void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
+                 i32 segments, u32 colour, i32 cap_bottom, i32 cap_top) {
+  VuVec a;
+  __declspec(align(16)) VuVec b;
+  VuVec c;
+  f32 scale = top_radius / radius;
+  u32 dark = ((((colour >> 16) & 0xff) * 0xdc00) & 0xff0000) |
+             ((((colour & 0xff) * 0xdc) >> 8) & 0xff) |
+             ((((colour >> 8) & 0xff) * 0xdc) & 0xff00) | (colour & 0xff000000);
+  u32 tri_colour = 0;
+  f32 s0;
+  f32 c0;
+  f32 s1;
+  f32 c1;
+  f32 s2;
+  f32 c2;
+  i32 i;
+
+  if (NewPrim != EDDRAW_PRIM_NONE) {
+    if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+      NuPrimFlushCount2();
+    }
+    NewPrim = EDDRAW_PRIM_NONE;
+  }
+  Unk796af0();
+  NewPrim = EDDRAW_PRIM_PENDING;
+  NewMtl = 0;
+  NewMtx = matrix;
+  s0 = NuSinApprox(0) * radius;
+  c0 = NuCosApprox(0) * radius;
+  for (i = 0; i < segments; i++) {
+    i32 angle;
+    tri_colour = (i & 1) ? dark : colour;
+    angle = ((i + 1) << 16) / segments;
+    s1 = NuSinApprox(angle) * radius;
+    c1 = NuCosApprox(angle) * radius;
+    VUSET(a, s0 * scale, c0 * scale, half_height);
+    VUSET(b, s1 * scale, c1 * scale, half_height);
+    VUSET(c, s1, c1, -half_height);
+    EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+    VUSET(a, s0 * scale, c0 * scale, half_height);
+    VUSET(b, s1, c1, -half_height);
+    VUSET(c, s0, c0, -half_height);
+    EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+    s0 = s1;
+    c0 = c1;
+  }
+  if (cap_bottom != 0 || cap_top != 0) {
+    i32 angle = 0x10000 / segments;
+    s0 = NuSinApprox(0) * radius;
+    c0 = NuCosApprox(0) * radius;
+    s1 = NuSinApprox(angle) * radius;
+    c1 = NuCosApprox(angle) * radius;
+    for (i = 0; i < segments - 2; i++) {
+      angle = ((i + 2) << 16) / segments;
+      s2 = NuSinApprox(angle) * radius;
+      c2 = NuCosApprox(angle) * radius;
+      if (cap_top != 0) {
+        VUSET(a, s0 * scale, c0 * scale, half_height);
+        VUSET(b, s2 * scale, c2 * scale, half_height);
+        VUSET(c, s1 * scale, c1 * scale, half_height);
+        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+      }
+      if (cap_bottom != 0) {
+        VUSET(a, s0, c0, -half_height);
+        VUSET(b, s1, c1, -half_height);
+        VUSET(c, s2, c2, -half_height);
+        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+      }
+      s1 = s2;
+      c1 = c2;
+    }
+  }
+  if (NewPrim != EDDRAW_PRIM_NONE) {
+    if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+      NuPrimFlushCount2();
+    }
+    NewPrim = EDDRAW_PRIM_NONE;
+  }
+  Unk796af0();
+  NewPrim = EDDRAW_PRIM_PENDING;
+  NewMtl = 0;
+  NewMtx = 0;
 }
 
 // saga-pc editor/edlevelall.cpp VuVec helpers
@@ -1326,6 +1474,47 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour,
     Unk00797cb0(&matrix, half_length, radius, 0.0f, segments, colour, 1, 0);
   }
 }
+
+// Destructor of a BaseThing with a member of the 0x90ace0 interface.
+struct __declspec(novtable) Unk_007989a0_s : BaseThing {
+  Unk007961e0 member; // 0x10
+  ~Unk_007989a0_s();
+};
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x007987b0
+void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
+  NUVEC *origin = (NUVEC *)&transform->m30;
+  __declspec(align(16)) VuVec tip;
+  tip.x = transform->m00 * size;
+  tip.y = transform->m01 * size;
+  tip.z = transform->m02 * size;
+  VuVecCopy(tip, *(VuVec *)origin + tip);
+  EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000),
+                  size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
+  {
+    VuVec axis;
+    axis.x = transform->m10 * size;
+    axis.y = transform->m11 * size;
+    axis.z = transform->m12 * size;
+    VuVecCopy(tip, *(VuVec *)origin + axis);
+    EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000),
+                    size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
+  }
+  {
+    VuVec axis;
+    axis.x = transform->m20 * size;
+    axis.y = transform->m21 * size;
+    axis.z = transform->m22 * size;
+    VuVecCopy(tip, *(VuVec *)origin + axis);
+    EdDrawPolyArrow(origin, &tip.xyz, 8,
+                    (((opacity & 0xff) << 16) | 0xff000000), size * (f64)0.02f,
+                    size * (f64)0.02f, 0.02f, 0.0f);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007989a0
+Unk_007989a0_s::~Unk_007989a0_s() {}
 
 // theClassEditor (0x009a92e0) broadcasts; 0x796910 / 0x796960 are saga's
 // PreLoadInitialisation / PostLoadInitialisation (call sites in the multi-load
@@ -1788,51 +1977,6 @@ void FUN_00799340(EdStream &stream, void *data, i32) {
   stream.SerialiseBuffer(data, 4, 16);
 }
 
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
-// LB1 draw-range test on a point (camera distance against a threshold).
-i32 Unk796a50(nuvec_s *point);
-// EdDrawLineSegment
-void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour);
-
-// from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOBATMAN 0x00796d40
-void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour) {
-  if (Unk796a50(a) && Unk796a50(b)) {
-    if (NewPrim == EDDRAW_PRIM_PENDING) {
-      FUN_006f5cc0(0xe, 5, (struct PrimMtl *)EdDrawMtl[NewMtl],
-                   (struct DLMtx *)NewMtx);
-      NewPrim = EDDRAW_PRIM_LINES;
-    }
-    NuPrim2DAddCLR(colour);
-    NuPrim2DAddXYZInline(a->x, a->y, a->z);
-    NuPrim2DAddCLR(colour);
-    NuPrim2DAddXYZInline(b->x, b->y, b->z);
-  }
-}
-
-// from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOBATMAN 0x00796e40
-void Unk00796e40(NUVEC *position, f32 size, i32 colour) {
-  if (Unk796a50(position)) {
-    VuVec start;
-    __declspec(align(16)) VuVec end;
-    start.y = end.y = position->y;
-    start.z = end.z = position->z;
-    start.x = position->x - size;
-    end.x = position->x + size;
-    Unk00796d40(&start.xyz, &end.xyz, colour);
-    start.x = end.x = position->x;
-    start.y = position->y - size;
-    end.y = position->y + size;
-    Unk00796d40(&start.xyz, &end.xyz, colour);
-    start.y = end.y = position->y;
-    start.z = position->z - size;
-    end.z = position->z + size;
-    Unk00796d40(&start.xyz, &end.xyz, colour);
-  }
-}
-
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00796f20
 void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
@@ -2166,150 +2310,6 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
     angle = next_angle;
   } while (remaining > 0);
 }
-
-void NuPrimFlushCount2(void);
-
-// d = VuVec(px, py, pz, 1.0f), member by member through a temporary.
-#define VUSET(d, px, py, pz)                                                   \
-  {                                                                            \
-    VuVec t_;                                                                  \
-    t_.x = px;                                                                 \
-    t_.y = py;                                                                 \
-    t_.z = pz;                                                                 \
-    t_.w = 1.0f;                                                               \
-    d.x = t_.x;                                                                \
-    d.y = t_.y;                                                                \
-    d.z = t_.z;                                                                \
-    d.w = t_.w;                                                                \
-  }
-
-// from saga-pc editor/edlevelall.cpp EdDrawPolyCylinder
-// FUNCTION: LEGOBATMAN 0x00797cb0
-void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
-                 i32 segments, u32 colour, i32 cap_bottom, i32 cap_top) {
-  VuVec a;
-  __declspec(align(16)) VuVec b;
-  VuVec c;
-  f32 scale = top_radius / radius;
-  u32 dark = ((((colour >> 16) & 0xff) * 0xdc00) & 0xff0000) |
-             ((((colour & 0xff) * 0xdc) >> 8) & 0xff) |
-             ((((colour >> 8) & 0xff) * 0xdc) & 0xff00) | (colour & 0xff000000);
-  u32 tri_colour = 0;
-  f32 s0;
-  f32 c0;
-  f32 s1;
-  f32 c1;
-  f32 s2;
-  f32 c2;
-  i32 i;
-
-  if (NewPrim != EDDRAW_PRIM_NONE) {
-    if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-      NuPrimFlushCount2();
-    }
-    NewPrim = EDDRAW_PRIM_NONE;
-  }
-  Unk796af0();
-  NewPrim = EDDRAW_PRIM_PENDING;
-  NewMtl = 0;
-  NewMtx = matrix;
-  s0 = NuSinApprox(0) * radius;
-  c0 = NuCosApprox(0) * radius;
-  for (i = 0; i < segments; i++) {
-    i32 angle;
-    tri_colour = (i & 1) ? dark : colour;
-    angle = ((i + 1) << 16) / segments;
-    s1 = NuSinApprox(angle) * radius;
-    c1 = NuCosApprox(angle) * radius;
-    VUSET(a, s0 * scale, c0 * scale, half_height);
-    VUSET(b, s1 * scale, c1 * scale, half_height);
-    VUSET(c, s1, c1, -half_height);
-    EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
-    VUSET(a, s0 * scale, c0 * scale, half_height);
-    VUSET(b, s1, c1, -half_height);
-    VUSET(c, s0, c0, -half_height);
-    EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
-    s0 = s1;
-    c0 = c1;
-  }
-  if (cap_bottom != 0 || cap_top != 0) {
-    i32 angle = 0x10000 / segments;
-    s0 = NuSinApprox(0) * radius;
-    c0 = NuCosApprox(0) * radius;
-    s1 = NuSinApprox(angle) * radius;
-    c1 = NuCosApprox(angle) * radius;
-    for (i = 0; i < segments - 2; i++) {
-      angle = ((i + 2) << 16) / segments;
-      s2 = NuSinApprox(angle) * radius;
-      c2 = NuCosApprox(angle) * radius;
-      if (cap_top != 0) {
-        VUSET(a, s0 * scale, c0 * scale, half_height);
-        VUSET(b, s2 * scale, c2 * scale, half_height);
-        VUSET(c, s1 * scale, c1 * scale, half_height);
-        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
-      }
-      if (cap_bottom != 0) {
-        VUSET(a, s0, c0, -half_height);
-        VUSET(b, s1, c1, -half_height);
-        VUSET(c, s2, c2, -half_height);
-        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
-      }
-      s1 = s2;
-      c1 = c2;
-    }
-  }
-  if (NewPrim != EDDRAW_PRIM_NONE) {
-    if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-      NuPrimFlushCount2();
-    }
-    NewPrim = EDDRAW_PRIM_NONE;
-  }
-  Unk796af0();
-  NewPrim = EDDRAW_PRIM_PENDING;
-  NewMtl = 0;
-  NewMtx = 0;
-}
-
-// Destructor of a BaseThing with a member of the 0x90ace0 interface.
-struct __declspec(novtable) Unk_007989a0_s : BaseThing {
-  Unk007961e0 member; // 0x10
-  ~Unk_007989a0_s();
-};
-
-// from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOBATMAN 0x007987b0
-void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
-  NUVEC *origin = (NUVEC *)&transform->m30;
-  __declspec(align(16)) VuVec tip;
-  tip.x = transform->m00 * size;
-  tip.y = transform->m01 * size;
-  tip.z = transform->m02 * size;
-  VuVecCopy(tip, *(VuVec *)origin + tip);
-  EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000),
-                  size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
-  {
-    VuVec axis;
-    axis.x = transform->m10 * size;
-    axis.y = transform->m11 * size;
-    axis.z = transform->m12 * size;
-    VuVecCopy(tip, *(VuVec *)origin + axis);
-    EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000),
-                    size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
-  }
-  {
-    VuVec axis;
-    axis.x = transform->m20 * size;
-    axis.y = transform->m21 * size;
-    axis.z = transform->m22 * size;
-    VuVecCopy(tip, *(VuVec *)origin + axis);
-    EdDrawPolyArrow(origin, &tip.xyz, 8,
-                    (((opacity & 0xff) << 16) | 0xff000000), size * (f64)0.02f,
-                    size * (f64)0.02f, 0.02f, 0.0f);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x007989a0
-Unk_007989a0_s::~Unk_007989a0_s() {}
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x007981e0

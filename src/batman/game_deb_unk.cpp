@@ -648,6 +648,12 @@ i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene) {
   return -1;
 }
 
+// GLOBAL: LEGOBATMAN 0x009f7a10
+i32 edanim_page_on[8];
+
+// FUNCTION: LEGOBATMAN 0x00560c30
+extern "C" void edanimStopPage(i32 page) { edanim_page_on[page] = 0; }
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560c40
 float edanimPlayerAnimDistance(i32 parameter_index) {
@@ -879,12 +885,6 @@ void edanimParticleCreate(NUVEC *position) {
     ++AnimParams[edanim_nearest_param_id].effect_count;
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009f7a10
-i32 edanim_page_on[8];
-
-// FUNCTION: LEGOBATMAN 0x00560c30
-extern "C" void edanimStopPage(i32 page) { edanim_page_on[page] = 0; }
 
 // GLOBAL: LEGOBATMAN 0x00a28ab8
 extern i32 edanim_page_used[8];
