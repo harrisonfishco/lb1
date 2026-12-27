@@ -4,6 +4,7 @@
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/cutscene/cutscene_types.h"
+#include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1121,8 +1122,6 @@ void BoltSys_Init(char *path, GizForceBoltSys *system, void *buf,
 
 // GLOBAL: LEGOBATMAN 0x0095dee4
 extern f32 debris_thinning_level;
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
 // GLOBAL: LEGOBATMAN 0x00abe184
 extern i32 Grass_Available;
 // GLOBAL: LEGOBATMAN 0x009cd0cc
@@ -1172,7 +1171,7 @@ void LoadPerm1(void) {
               0xc0);
   Unk_SetGlobal_00560ba0(0);
   debris_thinning_level = 1.0f;
-  Unk_SetGlobal_0055fe60((i32)&FadeCamX);
+  Unk_SetGlobal_0055fe60((i32)(NUVEC *)&global_camera.mtx.m30);
   if (Grass_Available != 0)
     edgraSetup(&permbuffer_ptr, *(VARIPTR **)&permbuffer_end, 0x80, 0x10, 0x20);
   g_unk009cd0cc = (UnkMtl4f6230 *)NuMtlCreateEx(1, 10);

@@ -7,6 +7,7 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include "pc/pc_types.h"
+#include "pc/pcframestats.h"
 
 // FUNCTION: LEGOBATMAN 0x00528e10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -337,22 +338,6 @@ void NuQFntSet(VUFNT *font);
 void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height);
 f32 NuQFntHeight(VUFNT *font);
 extern "C" void PcFrameStatsReset(void);
-
-// The per-frame draw counters PcFrameStatsReset clears.
-struct PC_FRAME_STATS {
-  i32 scene_gobjs;             // 0x00
-  i32 scene_gobjs_drawn;       // 0x04
-  i32 blank_gobjs_drawn;       // 0x08
-  i32 geoms_drawn;             // 0x0c
-  u32 pad10[4];                // 0x10
-  i32 opaque_geoms_drawn;      // 0x20
-  i32 trans_geoms_drawn;       // 0x24
-  i32 primitive_calls;         // 0x28
-  i32 indexed_primitive_calls; // 0x2c
-  u32 pad30[6];                // 0x30
-};
-// GLOBAL: LEGOBATMAN 0x009d1054
-extern PC_FRAME_STATS PcFrameStats;
 
 // name from the Mac build
 // FUNCTION: LEGOBATMAN 0x00529440

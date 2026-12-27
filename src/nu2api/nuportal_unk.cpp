@@ -95,9 +95,6 @@ void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
 // GLOBAL: LEGOBATMAN 0x029ee7b0
 NUMTX VisibilityPrimaryWorldMatrix;
 
-// GLOBAL: LEGOBATMAN 0x029f3d20
-extern "C" NUCAMERA global_camera;
-
 // GLOBAL: LEGOBATMAN 0x029f2b20
 NUPLANE VisibilityDepthPlane;
 
@@ -446,7 +443,7 @@ void Unk_00717b10(i32 value) { g_unk029f3fd4 = value; }
 
 // FUNCTION: LEGOBATMAN 0x00717b20
 void VisibilityTreeInitialise(void) {
-  f32 near_distance = g_unk029f3d6c;
+  f32 near_distance = global_camera.near_clip;
   f32 near_squared;
   TreeInitialised = 1;
   near_squared = near_distance * near_distance;
@@ -496,15 +493,12 @@ void VisibilityTreeInitialise(void) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
-
 // FUNCTION: LEGOBATMAN 0x00717d10
 void NuSortByCameraDistance(i32 *index, NUVEC *position, f32 *distances) {
   NUVEC delta;
   f32 distance;
   if (distances[*index] != 0.0f) {
-    NuVecSub(&delta, position, &FadeCamX);
+    NuVecSub(&delta, position, (NUVEC *)&global_camera.mtx.m30);
     distance = NuVecMagSqr(&delta);
     while (distances[*index] > distance) {
       ++*index;
@@ -2029,7 +2023,7 @@ Unk0071a1c0Node *FUN_0071a030(Unk0071a1c0Node *node, char *mtx, i32 *count,
     NuVecAdd(&centre, &node->min, &node->max);
     NuVecScale(&centre, &centre, 0.5f);
     NuVecAdd(&centre, &centre, (NUVEC *)(mtx + 0x30));
-    f32 len = NuVecDist(&centre, &FadeCamX, 0);
+    f32 len = NuVecDist(&centre, (NUVEC *)&global_camera.mtx.m30, 0);
     d = len - node->f1a4 * (f64)3.0f;
     f32 t = d;
     t = t < 0.0f ? 0.0f : t;

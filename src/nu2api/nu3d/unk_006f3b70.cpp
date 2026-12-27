@@ -51,6 +51,7 @@ static inline nueffecttex_s *NuEffectTexAlloc() {
 #include "../numath/nuvec4.h"
 
 #include "../numath/nuinline_unk.h"
+#include "../numath/nuvec4_state.h"
 #include "nugscn_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x029dcde8

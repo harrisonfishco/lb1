@@ -2,6 +2,7 @@
 
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
+#include "../nu2api/nu3d/pc/pcframestats.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nufile.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -623,9 +624,8 @@ extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex,
                                              u32 primitive_count) {
   IDirect3DDevice9 *device;
   extern i32 PCDeviceLastResult;
-  extern i32 g_unk009d1080;
   device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
-  ++g_unk009d1080;
+  ++PcFrameStats.indexed_primitive_calls;
   PCDeviceLastResult = device->DrawIndexedPrimitive(
       (D3DPRIMITIVETYPE)type, base_vertex, minimum_vertex, vertex_count,
       start_index, primitive_count);
@@ -635,11 +635,10 @@ extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex,
 extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(
     i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count,
     const void *indices, i32 index_format, const void *vertices, u32 stride) {
-  extern i32 g_unk009d1088;
   extern i32 g_unk009d697c;
   extern void *g_unk009d6980;
   extern i32 PCDeviceLastResult;
-  ++g_unk009d1088;
+  ++PcFrameStats.indexed_primitive_up_calls;
   g_unk009d6980 = NULL;
   g_unk009d697c = 0;
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
@@ -651,11 +650,10 @@ extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(
 // FUNCTION: LEGOBATMAN 0x005302f0
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
                                           const void *vertices, u32 stride) {
-  extern i32 g_unk009d1084;
   extern i32 g_unk009d697c;
   extern void *g_unk009d6980;
   extern i32 PCDeviceLastResult;
-  ++g_unk009d1084;
+  ++PcFrameStats.primitive_up_calls;
   g_unk009d6980 = NULL;
   g_unk009d697c = 0;
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
@@ -1345,7 +1343,6 @@ extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
 }
 
 extern i32 g_unk009d697c;
-i32 g_unk009d107c;
 extern u8 PCDeviceStateCacheEnabled;
 
 // FUNCTION: LEGOBATMAN 0x00530bb0
@@ -1516,7 +1513,7 @@ extern "C" void PCDeviceSetVertexShaderConstantI(u32 reg, const i32 *data,
 extern "C" void PCDeviceDrawPrimitive(D3DPRIMITIVETYPE type, u32 start,
                                       u32 count) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
-  g_unk009d107c++;
+  PcFrameStats.primitive_calls++;
   PCDeviceLastResult = device->DrawPrimitive(type, start, count);
 }
 

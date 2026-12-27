@@ -93,8 +93,6 @@ extern NUCAMERAREFLECT global_reflect;
 struct Unk7162f0Block {
   u32 d[27];
 };
-// GLOBAL: LEGOBATMAN 0x029f3d20
-extern "C" NUCAMERA global_camera;
 
 struct CamProjView {
   char pad0[0x40];
@@ -158,12 +156,6 @@ f32 g_unk029e3cf0[16];
 f32 g_unk029e3d40[16];
 // GLOBAL: LEGOBATMAN 0x029e3d80
 f32 g_unk029e3d80[16];
-// GLOBAL: LEGOBATMAN 0x029f3d40
-extern f32 g_unk029f3d40[3];
-// GLOBAL: LEGOBATMAN 0x029f3d6c
-extern f32 g_unk029f3d6c;
-// GLOBAL: LEGOBATMAN 0x029f3d70
-extern f32 g_unk029f3d70;
 
 #include "../numath/nuinline_unk.h"
 
@@ -283,8 +275,8 @@ void FUN_00715310() {
   AbsTable(g_unk029e3c70 + 52, g_unk029e3c70);
 
   NUCAMERA *camera = (NUCAMERA *)(Unk7162f0Block *)&global_camera;
-  BuildNearFarPlanes(g_unk029e3c70 + 32, &camera->mtx, g_unk029f3d6c,
-                     g_unk029f3d70);
+  BuildNearFarPlanes(g_unk029e3c70 + 32, &camera->mtx, global_camera.near_clip,
+                     global_camera.far_clip);
   g_unk029e3c70[34] = NuFabs(g_unk029e3c70[32]);
   g_unk029e3c70[38] = NuFabs(g_unk029e3c70[36]);
   g_unk029e3c70[42] = NuFabs(g_unk029e3c70[40]);
@@ -310,7 +302,7 @@ extern f32 g_unk029edc9c;
 #define NUCAMERA_CLIP_CODE_EX(code, v, near_enabled, far_clip, horizontal,     \
                               vertical)                                        \
   {                                                                            \
-    if ((v).z < g_unk029f3d6c && (near_enabled))                               \
+    if ((v).z < global_camera.near_clip && (near_enabled))                     \
       (code) |= 0x20;                                                          \
     if ((v).z > (far_clip))                                                    \
       (code) |= 0x10;                                                          \
@@ -334,7 +326,7 @@ i32 FUN_00715be0(NUVEC *min, NUVEC *max, NUMTX *world_mtx, f32 far_clip,
   char results[8];
   i32 i;
   if (far_clip == 0.0f) {
-    far_clip = g_unk029f3d70;
+    far_clip = global_camera.far_clip;
   }
   if (world_mtx == NULL || world_mtx == &numtx_identity) {
     transform = vmtx;
@@ -603,9 +595,6 @@ void NuCameraTransformView(NUVEC *view, NUVEC *world, i32 count,
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716660
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
@@ -683,8 +672,8 @@ i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
   NUVEC4 b;
   NuVecMtxTransform(&a, v, m);
   NuVecMtxTransform(&a, &a, &vmtx);
-  if (!(0.0f > (a.z - g_unk029f3d6c) + r) &&
-      !(0.0f > (g_unk029f3d70 - a.z) + r)) {
+  if (!(0.0f > (a.z - global_camera.near_clip) + r) &&
+      !(0.0f > (global_camera.far_clip - a.z) + r)) {
     NuVec4MtxTransform(&b, &a, &g_unk009a7150);
     r = -r;
     if (!(b.x < r) && !(b.y < r) && !(b.z < r) && !(b.w < r))
@@ -711,10 +700,10 @@ int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
     int flags;
     NuVecMtxTransform(&t, &pts[i], &mtx);
     flags = 0;
-    if (t.z < g_unk029f3d6c) {
+    if (t.z < global_camera.near_clip) {
       flags |= 0x20;
     }
-    if (t.z > g_unk029f3d70) {
+    if (t.z > global_camera.far_clip) {
       flags |= 0x10;
     }
     if (t.x < -t.z * zx) {
@@ -747,16 +736,20 @@ i32 Unk_00716a60(const void *a) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00716a80
-f32 DistSqrToUnk716a80(nuvec_s *a) { return NuVecDistSqr(a, &FadeCamX, 0); }
+f32 DistSqrToUnk716a80(nuvec_s *a) {
+  return NuVecDistSqr(a, (NUVEC *)&global_camera.mtx.m30, 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x00716aa0
-f32 DistToUnk716aa0(nuvec_s *a) { return NuVecDist(a, &FadeCamX, 0); }
+f32 DistToUnk716aa0(nuvec_s *a) {
+  return NuVecDist(a, (NUVEC *)&global_camera.mtx.m30, 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x00716ac0
-void GetUnk716ac0(nuvec_s *out) { *out = FadeCamX; }
+void GetUnk716ac0(nuvec_s *out) { *out = (*(NUVEC *)&global_camera.mtx.m30); }
 
 // FUNCTION: LEGOBATMAN 0x00716ae0
-void GetUnk716ae0(nuvec_s *out) { *out = FadeCamX; }
+void GetUnk716ae0(nuvec_s *out) { *out = (*(NUVEC *)&global_camera.mtx.m30); }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -813,7 +806,7 @@ i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *center, nuvec_s *extent,
 
   f32 saved_far = g_unk029e3cf0[12];
   if (far_clip != 0.0f) {
-    g_unk029e3cf0[12] -= g_unk029f3d70;
+    g_unk029e3cf0[12] -= global_camera.far_clip;
     g_unk029e3cf0[12] += far_clip;
   }
   NuVecMtxTransform(&distance.sides, center, (numtx_s *)g_unk029e3c70);

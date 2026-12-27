@@ -1,6 +1,7 @@
 // batman/unk_0067c070.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -99,12 +100,6 @@ struct NuWSpecial {
 };
 NuWGrp *g_nuWindCur;
 typedef struct nuvec_s NUVEC;
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
-// GLOBAL: LEGOBATMAN 0x029f3d54
-extern f32 FadeCamY;
-// GLOBAL: LEGOBATMAN 0x029f3d58
-extern f32 FadeCamZ;
 struct nuhspecial_s;
 struct numtx_s;
 extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -252,10 +247,12 @@ void NuWindUpdateArray(NuWVec **positions) {
   any_interaction = 0;
   for (index = 0; index < g_nuWindCount; ++index, ++group) {
     if (group->in_use != 0) {
-      if (((group->center.x - (*(f32 *)&FadeCamX)) *
-           (group->center.x - (*(f32 *)&FadeCamX))) +
-              ((group->center.y - FadeCamY) * (group->center.y - FadeCamY)) +
-              ((group->center.z - FadeCamZ) * (group->center.z - FadeCamZ)) <
+      if (((group->center.x - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) *
+           (group->center.x - (*(f32 *)(NUVEC *)&global_camera.mtx.m30))) +
+              ((group->center.y - global_camera.mtx.m31) *
+               (group->center.y - global_camera.mtx.m31)) +
+              ((group->center.z - global_camera.mtx.m32) *
+               (group->center.z - global_camera.mtx.m32)) <
           group->extended_radius_squared) {
         group->visible = 1;
         if (group->drawn != 0 && group->value20 > 0.0f) {
@@ -481,10 +478,13 @@ void NuWindDraw(void) {
         saved_m23 = matrix->m23;
         saved_m33 = matrix->m33;
         matrix->m33 = 1.0f;
-        distance_squared = (matrix->m30 - (*(f32 *)&FadeCamX)) *
-                               (matrix->m30 - (*(f32 *)&FadeCamX)) +
-                           (matrix->m31 - FadeCamY) * (matrix->m31 - FadeCamY) +
-                           (matrix->m32 - FadeCamZ) * (matrix->m32 - FadeCamZ);
+        distance_squared =
+            (matrix->m30 - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) *
+                (matrix->m30 - (*(f32 *)(NUVEC *)&global_camera.mtx.m30)) +
+            (matrix->m31 - global_camera.mtx.m31) *
+                (matrix->m31 - global_camera.mtx.m31) +
+            (matrix->m32 - global_camera.mtx.m32) *
+                (matrix->m32 - global_camera.mtx.m32);
         if (distance_squared < far_squared) {
           if (near_squared > distance_squared) {
             matrix->m23 = 0.0f;

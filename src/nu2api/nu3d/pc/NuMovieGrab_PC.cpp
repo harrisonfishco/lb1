@@ -5,6 +5,7 @@
 #include "../../nucore/numem.h"
 #include "../../nucore/nustub.h"
 #include "../nu3d_types.h"
+#include "../nurndrlibscene.h"
 #include "../nurndrstat.h"
 #include "pc_types.h"
 #include <stdio.h>
@@ -1259,7 +1260,7 @@ void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
           PCEnqueueHierarchyShadowGroup(&tmp, g->ellipse, g->ellipse_count,
                                         g->cylinder, g->cylinder_count,
                                         g->third, g->third_count);
-          g_unk029f2b34 = 1;
+          currentScene.clear_flags = 1;
         }
         g++;
       } while (g->joint != 0xff);

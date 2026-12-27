@@ -2,6 +2,7 @@
 // job_occlusion.cpp and edstring.cpp, found by its header-static copies (the
 // functions after them are not matched yet).
 
+#include "../../nu2api/nu3d/nucamera.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
@@ -1099,8 +1100,6 @@ void ClassEditor::Unk7969f0() {
 
 // GLOBAL: LEGOBATMAN 0x009a9224
 f32 g_unk009a9224 = 50.0f;
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
 
 // FUNCTION: LEGOBATMAN 0x00796a30
 void Unk_00796a30(f32 value) { g_unk009a9224 = value; }
@@ -1116,7 +1115,7 @@ i32 Unk796a50(NUVEC *p) {
   i32 result = 1;
 
   if (g_unk009a9224 > 0.0f) {
-    a = FadeCamX;
+    a = (*(NUVEC *)&global_camera.mtx.m30);
     d.x = a.x - p->x;
     d.y = a.y - p->y;
     d.z = a.z - p->z;

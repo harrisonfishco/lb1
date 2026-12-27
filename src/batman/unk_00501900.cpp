@@ -1,6 +1,7 @@
 // batman/unk_00501900.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gamefog_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -69,7 +70,6 @@ struct numtx_s;
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s g_unk5081e0_lights[6];
 extern i32 blowup_gizmotype_id;
-extern f32 DAT_00a97cb8;
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
@@ -132,11 +132,11 @@ void Unk00501a40(Unk00501a40Obj *obj, i32 unused) {
 // FUNCTION: LEGOBATMAN 0x00501b10
 void Cathedral_A_Draw(WORLDINFO_s *world) {
   numtx_s *mtx = NuSpecialGetDrawMtx(g_unk5081e0_lights);
-  f32 saved = DAT_00a97cb8;
-  DAT_00a97cb8 = 0.0f;
+  f32 saved = GameFog.density;
+  GameFog.density = 0.0f;
   FUN_00409140();
   NuSpecialDrawAt(g_unk5081e0_lights, mtx);
-  DAT_00a97cb8 = saved;
+  GameFog.density = saved;
   FUN_00409140();
 }
 
