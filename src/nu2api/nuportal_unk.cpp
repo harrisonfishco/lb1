@@ -1982,19 +1982,17 @@ struct VpDevViewF;
 // GLOBAL: LEGOBATMAN 0x029e3ae0
 extern VpDevViewF vpCurrent_29e3ae0;
 
-extern i32 g_unk00adf6d0;
 // FUNCTION: LEGOBATMAN 0x0071a010
 i32 FUN_0071a010(i32 v) {
-  i32 old = g_unk00adf6d0;
-  g_unk00adf6d0 = v;
+  i32 old = nuapi.reversible_characters;
+  nuapi.reversible_characters = v;
   return old;
 }
 
-extern i32 g_unk00adf6d8;
 // FUNCTION: LEGOBATMAN 0x0071a020
 i32 FUN_0071a020(i32 v) {
-  i32 old = g_unk00adf6d8;
-  g_unk00adf6d8 = v;
+  i32 old = nuapi.force_shadows_on_characters;
+  nuapi.force_shadows_on_characters = v;
   return old;
 }
 

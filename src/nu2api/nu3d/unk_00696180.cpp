@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00696180.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/nuapi_unk.h"
 #include "../nucore/numem.h"
 #include "../nucore/nustring.h"
 #include "../numath/nuinline_unk.h"
@@ -147,8 +148,6 @@ void NuShaderObjectBaseUnInit(NuShaderObject *);
 void NuShaderObjectBaseDestroy(struct nushaderobjectbase_s *shader);
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
-extern i32 g_unk00adf6ec;
-extern i32 g_unk00adf6f0;
 
 // FUNCTION: LEGOBATMAN 0x00696340
 static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage,
@@ -159,12 +158,12 @@ static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage,
   if (tex) {
     value = *tex;
   } else {
-    value = g_unk00adf6f0;
+    value = nuapi.unka8;
   }
   if (!(bias < 0.0f) && !((f32)value > 1.0f)) {
-    level = g_unk00adf6f0;
+    level = nuapi.unka8;
   } else {
-    level = g_unk00adf6ec;
+    level = nuapi.unka4;
   }
   if (level < 1) {
     level = 1;
@@ -354,10 +353,6 @@ i32 ClampPositiveF32(f32 x);
 
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
-// GLOBAL: LEGOBATMAN 0x00adf68c
-extern i32 g_unkadf68c;
-// GLOBAL: LEGOBATMAN 0x00adf6cc
-extern NUWIND *g_unk00adf6cc;
 struct NuTexMat16;
 // GLOBAL: LEGOBATMAN 0x00b109d0
 extern NuTexMat16 g_unk00b109d0;
@@ -1037,7 +1032,7 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
     }
     // back buffer sampler
     case 60: {
-      FUN_006ea520(g_unkadf68c);
+      FUN_006ea520(nuapi.frame_count);
       PCGraphicsBindEffectTexture((PCEffectTexView *)g_unk029dcc08,
                                   parameter->register_index);
       PCDeviceSetSamplerState(parameter->register_index, 1, 3);
@@ -1079,7 +1074,7 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
     }
     // wind
     case 86: {
-      NUWIND *wind = g_unk00adf6cc;
+      NUWIND *wind = ((NUWIND *)nuapi.wind);
       if (wind != NULL) {
         f32 parameter4c = wind->f4c;
         f32 component0 =

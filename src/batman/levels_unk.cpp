@@ -23,10 +23,11 @@ struct AIPATH_s;
 
 struct GIZBUILDIT_s;
 
-struct TRENCHRUN_s {
+struct TRENCHRUN_s { // size 0x20
   GameObject_s *objects[3];
-  NUVEC position;
-  u8 reserved_0x18[8];
+  GameObject_s *copter;   // 0x0c
+  GIZMOBLOWUP_s *safe;    // 0x10
+  nuhspecial_s heli_bomb; // 0x14
 };
 
 // GLOBAL: LEGOBATMAN 0x009ceacc
@@ -986,19 +987,12 @@ struct GIZMOBLOWUP_s;
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 // The rooftop level's copter and the safe it lifts.
-struct RoofBottomsB {
-  GameObject_s *copter;
-  GIZMOBLOWUP_s *safe;
-};
-// GLOBAL: LEGOBATMAN 0x009cead8
-extern RoofBottomsB g_unk009cead8;
-extern nuhspecial_s g_unk009ceae0;
 
 // FUNCTION: LEGOBATMAN 0x0050a380
 void RoofBottoms_B_Reset(WORLDINFO_s *world) {
-  g_unk009cead8.copter = GetNamedGameObject(world->aiSys2bf8, "rcCopter_gre_1");
-  g_unk009cead8.safe = GizmoBlowUp_FindByName(world, "SilverSAFE11");
-  NuSpecialFind(world->scn140, &g_unk009ceae0, "heli_bomb", 0);
+  trenchrun.copter = GetNamedGameObject(world->aiSys2bf8, "rcCopter_gre_1");
+  trenchrun.safe = GizmoBlowUp_FindByName(world, "SilverSAFE11");
+  NuSpecialFind(world->scn140, &trenchrun.heli_bomb, "heli_bomb", 0);
 }
 
 struct CutStopInfo_unk;
@@ -1057,7 +1051,6 @@ struct Unk50a3e0Dims {
 };
 void PartImpact_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
-extern nuhspecial_s g_unk009ceae0;
 struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
@@ -1291,7 +1284,7 @@ void RoofBottoms_A_Update(WORLDINFO_s *world) {
 
 // FUNCTION: LEGOBATMAN 0x0050a3e0
 void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
-  if (obj != 0 && pos != 0 && NuSpecialExistsFn(&g_unk009ceae0) != 0) {
+  if (obj != 0 && pos != 0 && NuSpecialExistsFn(&trenchrun.heli_bomb) != 0) {
     Unk50b530Part part = (*(Unk50b530Part *)&Default_ADDPART);
     numtx_s mtx;
     nuvec_s vec;
@@ -1309,10 +1302,10 @@ void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     NuVecScale(&vec, &vec, 2.0f);
     part.matrix = &mtx;
     part.velocity = &vec;
-    NuSpecialGetRadius(&g_unk009ceae0, &centre, &part.start_radius);
+    NuSpecialGetRadius(&trenchrun.heli_bomb, &centre, &part.start_radius);
     part.end_radius = part.start_radius;
     part.gravity = 0.0f;
-    part.special = &g_unk009ceae0;
+    part.special = &trenchrun.heli_bomb;
     part.padc[0] = (u32)obj;
     part.start_radius = part.start_radius * 0.75;
     part.padc[1] = 0;
@@ -1344,22 +1337,21 @@ extern u32 g_unk0095f730;
 
 // FUNCTION: LEGOBATMAN 0x0050a6a0
 void FUN_0050a6a0(void) {
-  if (g_unk009cead8.copter != NULL) {
+  if (trenchrun.copter != NULL) {
     i32 fell = 0;
-    if (g_unk009cead8.copter->position.x < -4.2f) {
-      g_unk009cead8.copter->position.x = -4.2f;
-      *(nuvec_s *)((u8 *)g_unk009cead8.copter + 0x1608) =
-          g_unk009cead8.copter->position;
-      g_unk009cead8.copter->v8c =
-          *(nuvec_s *)((u8 *)g_unk009cead8.copter + 0x1608);
-      g_unk009cead8.copter->facing_angle = 0x4000;
-      NuVecZeroInline(&g_unk009cead8.copter->velocity.x);
+    if (trenchrun.copter->position.x < -4.2f) {
+      trenchrun.copter->position.x = -4.2f;
+      *(nuvec_s *)((u8 *)trenchrun.copter + 0x1608) =
+          trenchrun.copter->position;
+      trenchrun.copter->v8c = *(nuvec_s *)((u8 *)trenchrun.copter + 0x1608);
+      trenchrun.copter->facing_angle = 0x4000;
+      NuVecZeroInline(&trenchrun.copter->velocity.x);
       fell = 1;
     }
     for (i32 i = 0; i < 2; i++) {
       GameObject_s *p = (GameObject_s *)Player[i];
       if (p != NULL && p->b9db == 0x51 && p->techno != NULL &&
-          *(GameObject_s **)((u8 *)p->techno + 0xb8) == g_unk009cead8.copter) {
+          *(GameObject_s **)((u8 *)p->techno + 0xb8) == trenchrun.copter) {
         if (fell) {
           *(i32 *)((u8 *)((GameObject_s *)Player[i])->techno + 0x70) = 0;
           ((GameObject_s *)Player[i])->b9db = -1;
@@ -1367,12 +1359,12 @@ void FUN_0050a6a0(void) {
         }
         if (*(u32 *)((u8 *)p->p112c + 8) & g_unk0095f730) {
           nuvec_s vec;
-          vec.y = GameShadow(g_unk009cead8.copter,
-                             &g_unk009cead8.copter->position, 1.0f, -1);
-          if (g_unk009cead8.copter->position.y > vec.y + (f64)0.2f) {
-            vec.x = g_unk009cead8.copter->position.x;
-            vec.z = g_unk009cead8.copter->position.z;
-            FUN_0050a3e0(g_unk009cead8.copter, &vec);
+          vec.y = GameShadow(trenchrun.copter, &trenchrun.copter->position,
+                             1.0f, -1);
+          if (trenchrun.copter->position.y > vec.y + (f64)0.2f) {
+            vec.x = trenchrun.copter->position.x;
+            vec.z = trenchrun.copter->position.z;
+            FUN_0050a3e0(trenchrun.copter, &vec);
           }
         }
       }

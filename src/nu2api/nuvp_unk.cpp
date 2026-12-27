@@ -3,6 +3,7 @@
 #include "nu2api_types.h"
 #include "nu3d/nurndr_dbg.h"
 #include "nucore/common.h"
+#include "nucore/nuapi_unk.h"
 #include "numath/numtx_api.h"
 #include "numath/nutrig_unk.h"
 #include "numath/nuvec.h"
@@ -1913,9 +1914,6 @@ struct NUWIND {
   f32 unk74; // 0x74
 };
 
-// GLOBAL: LEGOBATMAN 0x00adf6cc
-extern NUWIND *g_unk00adf6cc;
-
 struct Unk71f0e0 {
   i32 a[8];
   i32 b[8];
@@ -1959,10 +1957,10 @@ void FUN_0071f0e0(Unk71f0e0 *p) {
 // FUNCTION: LEGOBATMAN 0x0071f170
 extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
   if (wind == NULL || index >= 8) {
-    g_unk00adf6cc = NULL;
+    nuapi.wind = NULL;
   } else if (wind->texture_ids[index] >= 0) {
     wind->current = index;
-    g_unk00adf6cc = wind;
+    nuapi.wind = wind;
   }
 }
 

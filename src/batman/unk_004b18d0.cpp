@@ -48,6 +48,7 @@ i32 GetMenuID();
 i32 NuKeyboard_db(i32 key);
 i32 g_unk009cadf0[15];
 
+#include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/numath/nufloat.h"
 
 // GLOBAL: LEGOBATMAN 0x00a95ff8
@@ -730,12 +731,6 @@ void MenuEnterNewGame(MENU *menu) {
   }
 }
 
-struct Unk004b3560Progress {
-  u8 active;
-  u8 pad01[0x14 - 0x1];
-};
-// GLOBAL: LEGOBATMAN 0x00ab365e
-extern Unk004b3560Progress g_unk00ab365eProgress[2];
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
 // GLOBAL: LEGOBATMAN 0x00aca8b0
@@ -821,7 +816,7 @@ void FUN_004b2f10(MENU *menu) {
     }
     if (GamePad[player].input_ready == 0 ||
         (GamePad[player].bound_pad->flags & 4) == 0) {
-      g_unk00ab365eProgress[player].active = 0;
+      PlayerProgress[player].active = 0;
     } else if ((GamePad[player].buttons_held &
                 (g_unk0095f740 | g_unk0095f744 | g_unk0095f748 | g_unk0095f74c |
                  g_unk0095f724 | g_unk0095f728 | g_unk0095f72c | g_unk0095f730 |
@@ -829,7 +824,7 @@ void FUN_004b2f10(MENU *menu) {
                (GamePad[player].left_held & (g_unk0095f740 | g_unk0095f744 |
                                              g_unk0095f748 | g_unk0095f74c)) !=
                    0) {
-      g_unk00ab365eProgress[player].active = 1;
+      PlayerProgress[player].active = 1;
     }
   }
   startnewgame = 0;
@@ -1113,8 +1108,8 @@ void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons) {
   } else if (menu_id != -1 &&
              *(i32 *)(((char *)WORLD) + 0x12c) == (i32)TITLES_LDATA) {
     both_pads = 0;
-  } else if ((menu_id == 0x14 && g_unk00ab365eProgress[0].active != 0 &&
-              g_unk00ab365eProgress[1].active != 0) ||
+  } else if ((menu_id == 0x14 && PlayerProgress[0].active != 0 &&
+              PlayerProgress[1].active != 0) ||
              (((Unk004b3560Player *)Player[0]) != 0 &&
               (((Unk004b3560Player *)Player[0])->flags_1fc & 0x80) != 0 &&
               ((Unk004b3560Player *)Player[1]) != 0 &&
@@ -1122,8 +1117,8 @@ void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons) {
     both_pads = 1;
   } else if (pad == &GamePad[0]) {
     if (*(i32 *)(((char *)WORLD) + 0x12c) == (i32)CREDITS_LDATA) {
-      first_active = g_unk00ab365eProgress[0].active;
-      second_active = g_unk00ab365eProgress[1].active;
+      first_active = PlayerProgress[0].active;
+      second_active = PlayerProgress[1].active;
       if (second_active != 0 && first_active == 0) {
         pad = &GamePad[1];
       }

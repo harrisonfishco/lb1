@@ -3,6 +3,7 @@
 
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nuapi_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -37,10 +38,6 @@ extern char *g_unk0094c274;
 extern char *g_unk0094c270;
 // GLOBAL: LEGOBATMAN 0x009d104c
 i32 g_unk009d104c;
-// GLOBAL: LEGOBATMAN 0x00adf714
-extern i32 g_unk00adf714;
-// GLOBAL: LEGOBATMAN 0x00adf718
-extern i32 g_unk00adf718;
 // GLOBAL: LEGOBATMAN 0x009d1374
 extern u32 g_unk009d1374;
 // GLOBAL: LEGOBATMAN 0x009d1378
@@ -77,8 +74,6 @@ i32 g_ncmdshow_00ad31c8;
 HINSTANCE g_hinstance;
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-// GLOBAL: LEGOBATMAN 0x00adf658
-extern i32 g_unk00adf658;
 
 void NuAPIInit(void);
 void NuFileInitEarly(void);
@@ -544,10 +539,10 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
       flags |= va_arg(args, i32) ? 0x200 : 0;
       break;
     case 0x4f:
-      g_unk00adf714 = va_arg(args, i32) != 0;
+      nuapi.unkcc = va_arg(args, i32) != 0;
       break;
     case 0x50:
-      g_unk00adf718 = va_arg(args, i32) != 0;
+      nuapi.unkd0 = va_arg(args, i32) != 0;
       break;
     case 0x59:
       NuPadUnk006d5ca0(va_arg(args, i32));
@@ -676,7 +671,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   if (mode == 3) {
     mode = g_d3dCoreGrab.aspect_mode2;
   }
-  g_unk00adf658 = mode;
+  nuapi.video_aspect = mode;
   NuVideoSetBrightness(1.0f);
   SetCursor(NULL);
   if (!FUN_0052fee0()) {

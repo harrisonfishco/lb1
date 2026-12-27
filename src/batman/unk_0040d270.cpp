@@ -83,15 +83,26 @@ struct Slot40d5f0 {
   char pad4[0x14 - 4];
 };
 
-struct Group40d5f0 {
-  Slot40d5f0 slots[19];
-  char pad17c[0x188 - 0x17c];
-  u8 count;
-  char pad189[0x190 - 0x189];
+struct Group40d5f0 { // size 0x190
+  union {
+    Slot40d5f0 slots[19];
+    struct {
+      char pad0[0x164];
+      i32 owner; // 0x164
+      char pad168[0x174 - 0x168];
+      i32 f174;
+      char pad178[0x184 - 0x178];
+      i16 f184;
+      i16 f186;
+    };
+  };
+  u8 count;  // 0x188
+  u8 active; // 0x189
+  char pad18a[0x190 - 0x18a];
 };
 
 // GLOBAL: LEGOBATMAN 0x009be678
-extern Group40d5f0 DAT_009be678[8];
+Group40d5f0 DAT_009be678[8];
 
 // FUNCTION: LEGOBATMAN 0x0040d5f0
 static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
@@ -670,19 +681,6 @@ i32 FUN_0040e790(char *obj) {
   return 0;
 }
 
-struct Unk0040e990Ent {
-  i32 f0;
-  char pad4[0xc];
-  i32 f10;
-  char pad14[0xc];
-  i16 f20;
-  i16 f22;
-  u8 f24;
-  u8 f25;
-  char pad26[0x190 - 0x26];
-};
-extern Unk0040e990Ent g_unk009be7dc[8];
-
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -732,54 +730,54 @@ void FUN_0040e830(char *o) {
 
 // FUNCTION: LEGOBATMAN 0x0040e990
 void Unk_0040e990(void) {
-  g_unk009be7dc[0].f25 = 0;
-  g_unk009be7dc[0].f24 = 0;
-  g_unk009be7dc[0].f0 = 0;
-  g_unk009be7dc[0].f20 = 0x1f;
-  g_unk009be7dc[0].f22 = 0x20;
-  g_unk009be7dc[0].f10 = 0;
-  g_unk009be7dc[1].f25 = 0;
-  g_unk009be7dc[1].f24 = 0;
-  g_unk009be7dc[1].f0 = 0;
-  g_unk009be7dc[1].f20 = 0x1f;
-  g_unk009be7dc[1].f22 = 0x20;
-  g_unk009be7dc[1].f10 = 0;
-  g_unk009be7dc[2].f25 = 0;
-  g_unk009be7dc[2].f24 = 0;
-  g_unk009be7dc[2].f0 = 0;
-  g_unk009be7dc[2].f20 = 0x1f;
-  g_unk009be7dc[2].f22 = 0x20;
-  g_unk009be7dc[2].f10 = 0;
-  g_unk009be7dc[3].f25 = 0;
-  g_unk009be7dc[3].f24 = 0;
-  g_unk009be7dc[3].f0 = 0;
-  g_unk009be7dc[3].f20 = 0x1f;
-  g_unk009be7dc[3].f22 = 0x20;
-  g_unk009be7dc[3].f10 = 0;
-  g_unk009be7dc[4].f25 = 0;
-  g_unk009be7dc[4].f24 = 0;
-  g_unk009be7dc[4].f0 = 0;
-  g_unk009be7dc[4].f20 = 0x1f;
-  g_unk009be7dc[4].f22 = 0x20;
-  g_unk009be7dc[4].f10 = 0;
-  g_unk009be7dc[5].f25 = 0;
-  g_unk009be7dc[5].f24 = 0;
-  g_unk009be7dc[5].f0 = 0;
-  g_unk009be7dc[5].f20 = 0x1f;
-  g_unk009be7dc[5].f22 = 0x20;
-  g_unk009be7dc[5].f10 = 0;
-  g_unk009be7dc[6].f25 = 0;
-  g_unk009be7dc[6].f24 = 0;
-  g_unk009be7dc[6].f0 = 0;
-  g_unk009be7dc[6].f20 = 0x1f;
-  g_unk009be7dc[6].f22 = 0x20;
-  g_unk009be7dc[6].f10 = 0;
-  g_unk009be7dc[7].f25 = 0;
-  g_unk009be7dc[7].f24 = 0;
-  g_unk009be7dc[7].f0 = 0;
-  g_unk009be7dc[7].f20 = 0x1f;
-  g_unk009be7dc[7].f22 = 0x20;
-  g_unk009be7dc[7].f10 = 0;
+  DAT_009be678[0].active = 0;
+  DAT_009be678[0].count = 0;
+  DAT_009be678[0].owner = 0;
+  DAT_009be678[0].f184 = 0x1f;
+  DAT_009be678[0].f186 = 0x20;
+  DAT_009be678[0].f174 = 0;
+  DAT_009be678[1].active = 0;
+  DAT_009be678[1].count = 0;
+  DAT_009be678[1].owner = 0;
+  DAT_009be678[1].f184 = 0x1f;
+  DAT_009be678[1].f186 = 0x20;
+  DAT_009be678[1].f174 = 0;
+  DAT_009be678[2].active = 0;
+  DAT_009be678[2].count = 0;
+  DAT_009be678[2].owner = 0;
+  DAT_009be678[2].f184 = 0x1f;
+  DAT_009be678[2].f186 = 0x20;
+  DAT_009be678[2].f174 = 0;
+  DAT_009be678[3].active = 0;
+  DAT_009be678[3].count = 0;
+  DAT_009be678[3].owner = 0;
+  DAT_009be678[3].f184 = 0x1f;
+  DAT_009be678[3].f186 = 0x20;
+  DAT_009be678[3].f174 = 0;
+  DAT_009be678[4].active = 0;
+  DAT_009be678[4].count = 0;
+  DAT_009be678[4].owner = 0;
+  DAT_009be678[4].f184 = 0x1f;
+  DAT_009be678[4].f186 = 0x20;
+  DAT_009be678[4].f174 = 0;
+  DAT_009be678[5].active = 0;
+  DAT_009be678[5].count = 0;
+  DAT_009be678[5].owner = 0;
+  DAT_009be678[5].f184 = 0x1f;
+  DAT_009be678[5].f186 = 0x20;
+  DAT_009be678[5].f174 = 0;
+  DAT_009be678[6].active = 0;
+  DAT_009be678[6].count = 0;
+  DAT_009be678[6].owner = 0;
+  DAT_009be678[6].f184 = 0x1f;
+  DAT_009be678[6].f186 = 0x20;
+  DAT_009be678[6].f174 = 0;
+  DAT_009be678[7].active = 0;
+  DAT_009be678[7].count = 0;
+  DAT_009be678[7].owner = 0;
+  DAT_009be678[7].f184 = 0x1f;
+  DAT_009be678[7].f186 = 0x20;
+  DAT_009be678[7].f174 = 0;
 }
 
 struct Unk40eb00Eff {
@@ -1783,9 +1781,7 @@ i32 g_unk009c34fc;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
 extern i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x009bf2f8
-extern u32 g_unk009bf2f8[];
-// GLOBAL: LEGOBATMAN 0x009bfb38
-extern u32 g_unk009bfb38[];
+u32 g_unk009bf2f8[2][0x210];
 // GLOBAL: LEGOBATMAN 0x0093588c
 f32 g_unk0093588c = 3.5f;
 // GLOBAL: LEGOBATMAN 0x00960c98
@@ -1953,8 +1949,8 @@ void FUN_00410fe0(char *pl) {
     i32 i;
     cnt = 0;
     for (i = 0; i < total; i++, p += 0x12c) {
-      if ((g_unk009bf2f8[i >> 5] & (1 << (i & 31))) ||
-          (g_unk009bfb38[i >> 5] & (1 << (i & 31)))) {
+      if ((g_unk009bf2f8[0][i >> 5] & (1 << (i & 31))) ||
+          (g_unk009bf2f8[1][i >> 5] & (1 << (i & 31)))) {
         list[cnt++] = p;
       }
     }

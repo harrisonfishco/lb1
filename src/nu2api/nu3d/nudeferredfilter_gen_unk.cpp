@@ -4,6 +4,7 @@
 
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
+#include "../nucore/nufile.h"
 #include <d3d9.h>
 
 struct nueffecttex_s;

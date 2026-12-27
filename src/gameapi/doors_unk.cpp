@@ -21,6 +21,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuplane.h"
+#include "playerprogress_unk.h"
 
 typedef struct DOORSPLINE_s {
   i16 length; // 0x00
@@ -548,11 +549,6 @@ struct AREADATA_s {
 };
 
 // Per-player state at 0x00ab3661, stride 0x14.
-struct Unk3661Entry {
-  u8 value;
-  u8 flag;
-  u8 pad2[0x12];
-};
 
 struct AISYS_s;
 struct GAMECAMERA_s;
@@ -560,8 +556,6 @@ struct Unk5f8e80View;
 
 typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
 
-// GLOBAL: LEGOBATMAN 0x00ab3661
-extern Unk3661Entry g_unk00ab3661[8];
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
 // GLOBAL: LEGOBATMAN 0x00ab0894
@@ -701,8 +695,9 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       NewGameMode();
       for (i = 0; i < 8; i++) {
         if (Player[i] != NULL) {
-          g_unk00ab3661[i].flag = Player[i]->b131c == 1;
-          g_unk00ab3661[i].value = Player[i]->b257 ? 4 : Player[i]->b1322;
+          PlayerProgress[i].jump_variant = Player[i]->b131c == 1;
+          PlayerProgress[i].saved_hitpoints =
+              Player[i]->b257 ? 4 : Player[i]->b1322;
         }
       }
       g_unk00acb070 = 1;

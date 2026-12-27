@@ -4,6 +4,7 @@
 // separate TU: it passes an argument in ebx, impossible with common.h.
 
 #include "../../nu2api/nu3d/pc/pc_types.h"
+#include "../../nu2api/nucore/nuapi_unk.h"
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
@@ -352,8 +353,6 @@ struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x0094c064
 extern u32 g_unk0094c064;
-// GLOBAL: LEGOBATMAN 0x00adf658
-extern i32 g_unk00adf658;
 // GLOBAL: LEGOBATMAN 0x0094c0bc
 extern u8 g_unk0094c0bc;
 
@@ -388,7 +387,7 @@ void SetOptions() {
       if (t == 3) {
         t = g_d3dCoreGrab.aspect_mode2;
       }
-      g_unk00adf658 = t;
+      nuapi.video_aspect = t;
     } else if (NuStrICmp(opt->name, "HiresTextures") == 0) {
       g_unk0094c074 = opt->value.i == 1;
     } else if (NuStrICmp(opt->name, "EnhancedGraphics") == 0) {

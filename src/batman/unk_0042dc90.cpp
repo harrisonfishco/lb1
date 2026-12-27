@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+#include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
 extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00aca574
@@ -294,15 +295,6 @@ struct Unk42d220Obj {
   void *f15e8;
   void *f15ec;
 };
-struct Unk42d220Progress {
-  i32 coins;
-  u16 helmet;        // 4
-  u8 active;         // 6
-  u8 weapon_out;     // 7
-  u8 hitpoints;      // 8
-  f32 powerup_time;  // 0xc
-  i32 attract_count; // 0x10
-};
 struct Unk42d220Story {
   u16 model_id;
   u16 pad;
@@ -314,9 +306,6 @@ struct Unk42de40;
 struct GameObject_s;
 extern GameObject_s *Player[8];
 #define PLAYER(i) (((Unk42d220Obj **)Player)[i])
-struct Unk0041e150Rec;
-// GLOBAL: LEGOBATMAN 0x00ab3658
-extern Unk0041e150Rec PlayerProgress[8];
 // GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00ab398c
@@ -350,7 +339,7 @@ extern u16 g_unk009631f0;
 // GLOBAL: LEGOBATMAN 0x009c62d8
 extern char g_unk009c62d8[][0x630];
 // GLOBAL: LEGOBATMAN 0x009bf2f8
-extern u32 g_unk009bf2f8[];
+extern u32 g_unk009bf2f8[2][0x210];
 struct SuitRouteList;
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;
@@ -395,9 +384,8 @@ void Players_Init() {
       list = PlayerList;
     }
     if (LevelChangesInArea == 0 && UsePlayerList != 0 &&
-        ((Unk42d220Progress *)PlayerProgress)[0].active == 0 &&
-        ((Unk42d220Progress *)PlayerProgress)[1].active != 0 && FreePlay == 0 &&
-        (WORLD->area->flags & 5) == 1 && list[0] != -1 &&
+        PlayerProgress[0].active == 0 && PlayerProgress[1].active != 0 &&
+        FreePlay == 0 && (WORLD->area->flags & 5) == 1 && list[0] != -1 &&
         (u16)list[0] == ((Unk42d220Story *)Area_StoryModelList)[0].model_id &&
         list[1] != -1 &&
         (u16)list[1] == ((Unk42d220Story *)Area_StoryModelList)[1].model_id &&
@@ -430,26 +418,19 @@ void Players_Init() {
       object->max_hitpoints = GetMaxHitPoints((GameObject_s *)object);
       object->attract_count = 0;
       if (UsePlayerList != 0) {
-        SetPlayerControl(
-            (GameObject_s *)object,
-            ((Unk42d220Progress *)PlayerProgress)[object->player_index].active);
+        SetPlayerControl((GameObject_s *)object,
+                         PlayerProgress[object->player_index].active);
         if (g_unk009629c4 != g_unk00aca34c) {
           object->weapon_out = 0;
           object->helmet = 0;
         } else if (UsePlayerList == 1) {
-          object->weapon_out =
-              ((Unk42d220Progress *)PlayerProgress)[object->player_index]
-                  .weapon_out;
-          SetHitPoints(
-              (GameObject_s *)object,
-              ((Unk42d220Progress *)PlayerProgress)[object->player_index]
-                  .hitpoints);
+          object->weapon_out = PlayerProgress[object->player_index].weapon_out;
+          SetHitPoints((GameObject_s *)object,
+                       PlayerProgress[object->player_index].hitpoints);
           i32 slot = object->player_index;
-          object->attract_count =
-              ((Unk42d220Progress *)PlayerProgress)[slot].attract_count;
-          object->helmet = ((Unk42d220Progress *)PlayerProgress)[slot].helmet;
-          object->powerup_time =
-              ((Unk42d220Progress *)PlayerProgress)[slot].powerup_time;
+          object->attract_count = PlayerProgress[slot].attract_count;
+          object->helmet = PlayerProgress[slot].helmet;
+          object->powerup_time = PlayerProgress[slot].powerup_time;
           object->suit = g_unk009c5880[slot];
           if (object->torpedo != 0) {
             object->torpedo->count = g_unk009cdd08[slot];
@@ -461,8 +442,7 @@ void Players_Init() {
         } else {
           SetPlayerControl((GameObject_s *)object, 0);
         }
-        ((Unk42d220Progress *)PlayerProgress)[object->object_id].hitpoints =
-            object->hitpoints;
+        PlayerProgress[object->object_id].hitpoints = object->hitpoints;
         object->helmet = 0;
       }
       object->view_distance = *(
@@ -506,13 +486,12 @@ void Players_Init() {
       PLAYER(index)->score = &g_unk009c594c[index];
       PLAYER(index)->score->last_coin = g_unk009631f0;
       if (g_unk009629c4 == g_unk00aca34c) {
-        PLAYER(index)->score->coins =
-            ((Unk42d220Progress *)PlayerProgress)[index].coins;
+        PLAYER(index)->score->coins = PlayerProgress[index].coins;
       } else {
         PLAYER(index)->score->coins = 0;
       }
       PLAYER(index)->fb8c = g_unk009c62d8[index];
-      PLAYER(index)->fb94 = ((char (*)[0x840])g_unk009bf2f8)[index];
+      PLAYER(index)->fb94 = (char *)g_unk009bf2f8[index];
     }
   }
   if ((char *)g_itemTable != 0) {
@@ -884,10 +863,6 @@ i32 FUN_0042e010(Unk0042Obj *object) {
 
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamepads_unk.h"
-struct Unk42e280Slot {
-  u8 b0;
-  u8 pad[19];
-};
 struct Unk42e280Obj {
   char pad0[0x54];
   void *f54;
@@ -910,8 +885,6 @@ struct Unk42e280Obj {
   u8 f15c7;
 };
 
-struct Unk14;
-extern Unk14 g_unk00ab3660[8];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[2];
 extern i32 g_unk00ab0938;
@@ -952,9 +925,9 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
       FUN_0042de00((Unk42ddb0 *)o);
     }
     if (o->f257 == 0 && o->f9db != 0x2b) {
-      ((Unk42e280Slot *)g_unk00ab3660)[player].b0 = o->f15c7;
+      PlayerProgress[player].hitpoints = o->f15c7;
     } else {
-      ((Unk42e280Slot *)g_unk00ab3660)[player].b0 = o->f15c6;
+      PlayerProgress[player].hitpoints = o->f15c6;
     }
     o->f1278 = 0.0f;
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
@@ -1259,8 +1232,7 @@ i32 PlayersDropInOut() {
       NuSound3StopRumble();
       ResetTimer(&JoinInTimer, 0.0f);
       changed = 1;
-      SetHitPoints((GameObject_s *)object,
-                   ((Unk42e280Slot *)g_unk00ab3660)[index].b0);
+      SetHitPoints((GameObject_s *)object, PlayerProgress[index].hitpoints);
       FUN_00486120((GameObject_s *)object);
       FUN_0040f450((GameObject_s *)object);
       object->flags1410 &= 0xfe7fffff;

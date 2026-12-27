@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nucore/common.h"
+#include "../nucore/nuapi_unk.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
@@ -36,7 +37,6 @@ f32 g_unk00a946a4;
 static f32 *g_unk00a946a8;
 f32 *g_unk00a946ac;
 i32 g_unk00a946b0;
-extern f32 g_unk00adf664;
 void Unk_00711090(i32 a);
 
 struct SubParser00594dc0 {
@@ -129,7 +129,7 @@ void FUN_00594f50(f32 dt) {
   }
   Unk_00711090(g_unk00a946b0);
   if (dt <= 0.0f) {
-    switch ((i32)g_unk00adf664) {
+    switch ((i32)nuapi.fps) {
     case 25:
     case 50:
       g_unk00a946a4 = (f32)(g_unk00a946a4 + (f64)0.04f);

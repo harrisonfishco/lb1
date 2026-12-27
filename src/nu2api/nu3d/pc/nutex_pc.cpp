@@ -1,5 +1,6 @@
 // nu2api/nu3d/pc/nutex_pc.cpp: certain range 0x006e6060..0x006e7bf0.
 
+#include "../../nucore/nuapi_unk.h"
 #include "../../nucore/nufile.h"
 #include "../../nucore/nustring.h"
 #include "../../nucore/nustub.h"
@@ -880,7 +881,6 @@ struct Unk6e5270View {
   char pad0[0x30];
   i32 value;
 };
-extern i32 g_unkadf68c;
 
 extern void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a,
                          i32 b, i32 c);
@@ -927,14 +927,14 @@ void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width, i32 height,
 // FUNCTION: LEGOBATMAN 0x006e5270
 void SetUnk6e5270Value(Unk6e5270View *p) {
   if (p != NULL) {
-    p->value = g_unkadf68c;
+    p->value = nuapi.frame_count;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x006e5290
 void SetUnk6e5290Value(Unk6e5270View *p) {
   if (p != NULL) {
-    *(i32 *)((char *)p + 0x34) = g_unkadf68c;
+    *(i32 *)((char *)p + 0x34) = nuapi.frame_count;
   }
 }
 

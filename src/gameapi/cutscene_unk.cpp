@@ -3,6 +3,7 @@
 
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nuapi_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
@@ -3631,7 +3632,6 @@ void FUN_0061e040(CutsceneOwner_s *o) {
 
 void (*g_unk00acb7c4)(CUTINFO *);
 i32 g_unk0096399c = -1;
-extern i32 g_unkadf68c;
 // GLOBAL: LEGOBATMAN 0x00acb784
 static i32 g_unk00acb784;
 i32 g_unk00acb7a4;
@@ -3673,7 +3673,7 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
       ((void (*)(char *))Unk_00618700)((char *)cut->music_handle);
     }
     i32 status = music_man.PlayTrack(16, 1);
-    g_unk0096399c = g_unkadf68c;
+    g_unk0096399c = nuapi.frame_count;
     if (status != 1) {
       status = ((i32 (*)(char *))Unk_00618700)((char *)status);
     }
@@ -3946,7 +3946,8 @@ found:
               g_unk00acb75c != 0 && music_man.GetStatus(16, NULL) != 4) {
             cut->instance->rate = 0.0f;
             g_unk00acb788 = 1;
-          } else if (g_unk0096399c != -1 && g_unkadf68c < g_unk0096399c + 5) {
+          } else if (g_unk0096399c != -1 &&
+                     nuapi.frame_count < g_unk0096399c + 5) {
             cut->instance->rate = 0.0f;
             g_unk00acb788 = 1;
           } else {

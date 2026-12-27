@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -243,13 +244,6 @@ struct Trailer004b01d0 {
 struct FadeInfo004b01d0 {
   u8 pad0[0xc];
   i32 busy; // 0xc
-};
-struct PlayerProgress004b01d0 {
-  i32 coins;
-  u8 pad4[6 - 4];
-  u8 active;     // 0x6
-  u8 weapon_out; // 0x7
-  u8 pad8[0x14 - 8];
 };
 struct StatusPacket004b01d0 {
   u8 pad0[0xac];
@@ -1263,9 +1257,6 @@ struct StatusPacket64d2c0;
 extern StatusPacket64d2c0 g_unk00ad18a8;
 // GLOBAL: LEGOBATMAN 0x00ad12ac
 u8 g_unk00ad12ac[8];
-struct Unk0041e150Rec;
-// GLOBAL: LEGOBATMAN 0x00ab3658
-extern Unk0041e150Rec PlayerProgress[8];
 // GLOBAL: LEGOBATMAN 0x00ab36f8
 extern i16 PlayerList[8];
 // GLOBAL: LEGOBATMAN 0x00ab398c
@@ -1871,7 +1862,7 @@ i32 Batte_main(i32 argc, char **argv) {
     if (netclient != 0) {
       UsePlayerList = 2;
       for (i = 0; i < 8; ++i) {
-        ((PlayerProgress004b01d0 *)PlayerProgress)[i].active = g_unk00ad12ac[i];
+        PlayerProgress[i].active = g_unk00ad12ac[i];
       }
     } else if (g_unk009629c4 != -1 && g_unk009629c4 == g_unk00aca34c) {
       if (g_unk009cae34 != 0) {
@@ -1930,14 +1921,14 @@ i32 Batte_main(i32 argc, char **argv) {
         if (i < 2) {
           PlayerList[i] =
               (*(StatusPacket004b01d0 *)&g_unk00ad18a8).player_models[i];
-          ((PlayerProgress004b01d0 *)PlayerProgress)[i].active =
+          PlayerProgress[i].active =
               (*(StatusPacket004b01d0 *)&g_unk00ad18a8).player_active[i];
         } else {
           PlayerList[i] = -1;
-          ((PlayerProgress004b01d0 *)PlayerProgress)[i].active = 0;
+          PlayerProgress[i].active = 0;
         }
-        ((PlayerProgress004b01d0 *)PlayerProgress)[i].weapon_out = 0;
-        ((PlayerProgress004b01d0 *)PlayerProgress)[i].coins = 0;
+        PlayerProgress[i].weapon_out = 0;
+        PlayerProgress[i].coins = 0;
       }
       UsePlayerList =
           g_unk009629c4 != -1 &&

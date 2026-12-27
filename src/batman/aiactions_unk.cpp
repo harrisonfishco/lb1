@@ -31,7 +31,7 @@ extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
                                   f32 stopping_distance, AIPATHINFO *path_info,
                                   i32 mode, f32 movement_parameter);
 void Player_ClearContext(GameObject_s *obj, i32 mode);
-extern u8 aicreature_sets_alive[16];
+u8 aicreature_sets_alive[16];
 
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 void AddMiscPickups(nuvec_s *pos, i32 player_id, i32 coins, i32 torpedoes,
