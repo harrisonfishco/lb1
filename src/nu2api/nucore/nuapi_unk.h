@@ -25,42 +25,46 @@ typedef struct nupadrec_s {
 } NUPADREC;
 
 typedef struct nuapi_s {
-  i32 language;               // 0x00
-  i32 unk04;                  // 0x04
-  i32 video_mode;             // 0x08
-  i32 video_swap_mode;        // 0x0c
-  i32 video_aspect;           // 0x10
-  i32 screen_width;           // 0x14
-  i32 screen_height;          // 0x18
-  f32 fps;                    // 0x1c
-  i32 nuframe_begin_cnt;      // 0x20
-  u32 pad24;                  // 0x24
-  NUTIME time;                // 0x28: frame start
-  u32 pad30[2];               // 0x30
-  NUTIME time2;               // 0x38
-  f32 frametime;              // 0x40
-  i32 frame_count;            // 0x44
-  f32 forced_frame_time;      // 0x48
-  f32 unk4c;                  // 0x4c: frame time summed while 0x029f3ee4 == 0
-  volatile i32 unk50;         // 0x50: read again on each turn of 0x006db310
-  NUPADREC pad_record;        // 0x54
-  u32 pad7c[2];               // 0x7c
-  void *wind;                 // 0x84: NUWIND *, NuWindAnimate(nuapi.wind, ...)
-  u32 pad88[3];               // 0x88
-  i32 disable_os_menu_freeze; // 0x94
-  f32 video_brightness;       // 0x98
-  u32 pad9c[2];               // 0x9c
-  i32 unka4;                  // 0xa4
-  i32 unka8;                  // 0xa8
-  i32 multi_thread_render;    // 0xac
-  u32 padb0;                  // 0xb0
-  volatile i32 unkb4;         // 0xb4
-  f32 unkb8[4];               // 0xb8
-  void *current_gscene;       // 0xc8
-  i32 unkcc;                  // 0xcc
-  u32 padd0[4];               // 0xd0
-  i32 unke0[4];               // 0xe0
-  f32 unkf0;                  // 0xf0
+  i32 language;              // 0x00
+  i32 unk04;                 // 0x04
+  i32 video_mode;            // 0x08
+  i32 video_swap_mode;       // 0x0c
+  i32 video_aspect;          // 0x10
+  i32 screen_width;          // 0x14
+  i32 screen_height;         // 0x18
+  f32 fps;                   // 0x1c
+  i32 nuframe_begin_cnt;     // 0x20
+  u32 pad24;                 // 0x24
+  NUTIME time;               // 0x28: frame start
+  u32 pad30[2];              // 0x30
+  NUTIME time2;              // 0x38
+  f32 frametime;             // 0x40
+  i32 frame_count;           // 0x44
+  f32 forced_frame_time;     // 0x48
+  f32 unk4c;                 // 0x4c: frame time summed while 0x029f3ee4 == 0
+  volatile i32 unk50;        // 0x50: read again on each turn of 0x006db310
+  NUPADREC pad_record;       // 0x54
+  u32 pad7c[2];              // 0x7c
+  void *wind;                // 0x84: NUWIND *, NuWindAnimate(nuapi.wind, ...)
+  i32 reversible_characters; // 0x88
+  i32 loading_hgobj;         // 0x8c
+  i32 force_shadows_on_characters; // 0x90
+  i32 disable_os_menu_freeze;      // 0x94
+  f32 video_brightness;            // 0x98
+  u32 pad9c[2];                    // 0x9c
+  i32 unka4;                       // 0xa4
+  i32 unka8;                       // 0xa8
+  i32 multi_thread_render;         // 0xac
+  u32 padb0;                       // 0xb0
+  volatile i32 unkb4;              // 0xb4
+  f32 unkb8[4];                    // 0xb8
+  void *current_gscene;            // 0xc8
+  i32 unkcc;                       // 0xcc
+  i32 unkd0;                       // 0xd0
+  i32 unkd4;                       // 0xd4
+  u32 padd8[2];                    // 0xd8
+  i32 unke0[4];                    // 0xe0
+  f32 unkf0;                       // 0xf0
 } NUAPI;
 
 extern NUAPI nuapi;

@@ -4,6 +4,7 @@
 #include "../batman/pcsettings_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nuapi_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -271,8 +272,6 @@ void Unk6befa0::Fill() {
   f24 = (u8)v;
 }
 
-extern i32 g_unk00adf658;
-
 // FUNCTION: LEGOBATMAN 0x006bf090
 void Unk6befa0::Apply() {
   Unk6befa0 *s = this;
@@ -281,7 +280,7 @@ void Unk6befa0::Apply() {
   i32 t = pc_aspect_mode;
   if (t == 3)
     t = g_d3dCoreGrab.aspect_mode2;
-  g_unk00adf658 = t;
+  nuapi.video_aspect = t;
   g_shadowsEnabled = s->f4 == 1;
   g_unk0094c0a8 = s->f8;
   g_unk0094c097 = s->fc == 1;

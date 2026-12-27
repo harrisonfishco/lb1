@@ -4057,7 +4057,7 @@ GameObject_s *Player_FindByID(i32 id) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab3710
-extern PLAYERSTARTENTRY PlayerStart[8];
+PLAYERSTARTENTRY PlayerStart[8];
 
 // FUNCTION: LEGOBATMAN 0x005c18b0
 nuvec_s *Player_StartPos(GameObject_s *obj) {

@@ -3387,8 +3387,7 @@ extern i16 id_DRAGBOMBSPACE;
 extern i32 complexsockposition_forcesock;
 // GLOBAL: LEGOBATMAN 0x009c5a58
 extern i32 g_unk009c5a58;
-// GLOBAL: LEGOBATMAN 0x009c5b57
-extern u8 g_unk009c5b57[17];
+extern u8 aicreature_sets_alive[16];
 
 extern "C++" GameObject_s *FUN_0042d1c0(u32 idx, void *arg);
 void InitPlayerAI(GameObject_s *object_);
@@ -3666,7 +3665,7 @@ GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle,
     object->last_safe_position = object->ai_update_position = object->position;
     if ((u32)(creature_set - 1) <= 15) {
       object->creature_set = (u8)creature_set;
-      ++g_unk009c5b57[creature_set];
+      ++aicreature_sets_alive[creature_set - 1];
     }
     object->dynamic_light_id = rtlDynamicAlloc();
     if (object->dynamic_light_id != -1) {

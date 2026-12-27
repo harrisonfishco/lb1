@@ -1,6 +1,7 @@
 // nu2api/nu3d/numtl_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nucore/common.h"
+#include "../nucore/nuapi_unk.h"
 #include "../nucore/nuthread.h"
 #include "../numath/nufloat.h"
 #include "../numath/nutrig.h"
@@ -2471,8 +2472,6 @@ extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
                                   i32 node, char *curve_mask);
 extern i32 g_unk009a2478;
-// GLOBAL: LEGOBATMAN 0x00adf68c
-extern i32 g_unkadf68c;
 
 struct IsgKey;
 i32 NuInstSurfGeom_Add(IsgKey *format);
@@ -2529,7 +2528,7 @@ i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
   NuMtxSetIdentity(&geometry->matrices[0]);
   NuMtxSetIdentity(&geometry->matrices[1]);
   NuMtxSetIdentity(&geometry->matrices[2]);
-  if (g_unk009a2478 != 0 && geometry->frame_stamp < (i32)g_unkadf68c &&
+  if (g_unk009a2478 != 0 && geometry->frame_stamp < (i32)nuapi.frame_count &&
       animation != NULL) {
     for (i32 node = 0; node < animation->node_count; ++node) {
       f32 curves[9];

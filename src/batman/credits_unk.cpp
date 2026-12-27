@@ -2,6 +2,7 @@
 
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
@@ -582,9 +583,6 @@ extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x009363b0
 i16 g_9363b0[2] = {-1, -1};
 extern f32 g_unk009cadec;
-struct Unk004b3560Progress;
-extern Unk004b3560Progress g_unk00ab365eProgress[2];
-char g_unk00ab3672;
 extern i32 g_unk009cacc4;
 extern i32 g_unk009cae54;
 void SetPlayerIDs(i32 id0, i32 id1);
@@ -612,8 +610,8 @@ void Titles_Init(WORLDINFO_s *world) {
   Door_Reset();
   g_unk009cadec = 1.0f;
   if (GAMEDEMO == 0) {
-    g_unk00ab3672 = 0;
-    (*(char *)g_unk00ab365eProgress) = 0;
+    PlayerProgress[1].active = 0;
+    PlayerProgress[0].active = 0;
     g_unk009cacc4 = 0;
     g_unk009cae54 = 0;
   }
@@ -1132,7 +1130,6 @@ struct AREADATA_s;
 extern i32 FreePlay;
 struct LEVELDATA_s;
 LEVELDATA_s *LastLData;
-extern char g_unk00ab3672;
 extern i16 g_unk009363b4;
 extern i16 g_unk009363b8;
 
@@ -1155,13 +1152,13 @@ void FUN_004a8340(void) {
       if (((Unk4a8340Level *)LastLData) != 0 &&
           (((Unk4a8340Level *)LastLData)->f64 & 0x1000000)) {
         i32 r;
-        if ((*(char *)g_unk00ab365eProgress) != 0) {
-          if (g_unk00ab3672 == 0) {
+        if (PlayerProgress[0].active != 0) {
+          if (PlayerProgress[1].active == 0) {
             r = 0;
           } else {
             r = qrand() / 0x8000;
           }
-        } else if (g_unk00ab3672 != 0) {
+        } else if (PlayerProgress[1].active != 0) {
           r = 1;
         } else {
           r = qrand() / 0x8000;
@@ -3668,7 +3665,6 @@ struct Unk14 {
   u16 p2;
   u32 p4, p8, pc, p10;
 };
-extern Unk14 g_unk00ab3660[8];
 extern TIMER g_unk00a96040;
 extern TIMER g_unk00a95fd0;
 extern f32 g_unk009cb090;
@@ -3719,7 +3715,7 @@ void FUN_004abda0(void) {
   FUN_004a7ad0();
   {
     char **q = (char **)Player;
-    Unk14 *p = g_unk00ab3660;
+    Unk14 *p = (Unk14 *)&PlayerProgress[0].hitpoints;
     do {
       p->b = Cheat_IsOn(&g_unk00936f10[CHEAT_EXTRAHEARTS]) != 0 ? g_unk00960678
                                                                 : g_unk00960674;
@@ -3727,7 +3723,7 @@ void FUN_004abda0(void) {
         (*q)[0x15c7] = (*q)[0x15c6];
       p++;
       q++;
-    } while ((i32)p < (i32)&g_unk00ab3660[8]);
+    } while ((i32)p < (i32)&PlayerProgress[8].hitpoints);
   }
   ResetTimer((TIMER_s *)&g_unk00a96040, 0.0f);
   memcpy(g_unk009c59e0, (char *)Game_, 0x7e18);

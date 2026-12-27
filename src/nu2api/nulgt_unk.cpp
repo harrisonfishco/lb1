@@ -2,6 +2,7 @@
 
 #include "nu3d/nurndrstat.h"
 #include "nucore/common.h"
+#include "nucore/nuapi_unk.h"
 #include "numath/nutrig_unk.h"
 #include <stddef.h>
 
@@ -1360,8 +1361,6 @@ f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end) {
   return alpha;
 }
 
-extern volatile i32 g_unk00adf6fc;
-
 extern NUDISPLAY_LIST_VIEW g_unk029f441c;
 extern i32 g_unk029f4530;
 void FUN_006eb8a0(void);
@@ -1534,7 +1533,7 @@ void FUN_007216d0(void) {
   g_unk029f441c.render_flags = (g_unk029f441c.render_flags & ~0x8000u) |
                                (~g_unk029f441c.render_flags & 0x8000u);
   ResetSceneBeforeFramePC(&g_unk029f441c, 0);
-  if (g_unk00adf6fc == 0) {
+  if (nuapi.unkb4 == 0) {
     i = 0;
     if ((*(i32 *)&PCDisplaySceneList) > 0) {
       NUDISPLAY_LIST_VIEW **scenes = g_unk029f401c;

@@ -1,6 +1,7 @@
 // nu2api/nu3d/nuanim_gen.cpp: __FILE__ anchor at 0x0072c750
 // (NuAnimDataChunkDestroy).
 
+#include "../nucore/nuapi_unk.h"
 #include "../nucore/nuthread.h"
 #include "../numath/nutrig.h"
 #include "nurndrlibscene.h"
@@ -3866,7 +3867,6 @@ NUMTX vmtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
               0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 NUMTX g_unk009a6f10 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                        0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-extern f32 g_unk00adf688;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072f0b0
@@ -3881,7 +3881,7 @@ void NuLightSpeedBlur(i32 reuse_camera, f32 scale) {
     NuMtxMulH(&g_unk02a118a8, &parameters->current, &g_unk009a6f10);
     NuMtxMulH(&g_unk02a11868, &vmtx, &g_unk009a6f10);
   }
-  frame_time = g_unk00adf688;
+  frame_time = nuapi.frametime;
   parameters->previous = g_unk02a11868;
   parameters->current = g_unk02a118a8;
   parameters->frame_time = frame_time;

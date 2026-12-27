@@ -3,6 +3,7 @@
 // 16-bit opcodes in a program block.
 
 #include "../nucore/common.h"
+#include "../nucore/nuapi_unk.h"
 #include "../nucore/nufile.h"
 #include "../nucore/nustring.h"
 #include "../nucore/nuthread.h"
@@ -1858,9 +1859,6 @@ extern "C" void NuRndrEndReflectionRender(void) {
 
 extern f32 NuTrigTable[32768];
 
-// GLOBAL: LEGOBATMAN 0x00adf694
-extern f32 g_unk00adf694;
-
 float NuRandFloatSeeded(unsigned int *seed);
 extern "C" int qrand(void); // 0x0068b5b0, nu2api's own
 f32 FUN_006fd120(i32 angle);
@@ -1917,7 +1915,7 @@ static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
   f32 amplitude = (f32)(((f64)wind_scale / 65535.0) * global_windscale);
   f32 speed = (f32)(((f64)wind_speed / 65535.0) * global_windspeed);
   f32 random_phase = Unk00713f50Phase(wind_speed);
-  f32 phase = (f32)(g_unk00adf694 * 30.0) * speed + random_phase;
+  f32 phase = (f32)(nuapi.unk4c * 30.0) * speed + random_phase;
   f32 sin_half = (f32)((f32)(FUN_006fd120((i32)(((f32)(phase * (f64)2.1f)) *
                                                 10430.3779296875)) *
                              0.5) *

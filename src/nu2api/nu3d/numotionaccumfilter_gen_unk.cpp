@@ -3,6 +3,7 @@
 // nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
 
 #include "../nucore/common.h"
+#include "../nucore/nuapi_unk.h"
 #include "pc/pc_types.h"
 #include <string.h>
 
@@ -217,12 +218,10 @@ void NuMotionAccumFilterGen::render() {
   FUN_006e84a0();
 }
 
-extern f32 g_unk00adf690;
-
 // FUNCTION: LEGOBATMAN 0x007017a0
 f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
   i32 n = f10;
-  if (n == 0 || g_unk00adf690 == 0.0f) {
+  if (n == 0 || nuapi.forced_frame_time == 0.0f) {
     *out = 1;
     return 0.0f;
   }
@@ -232,7 +231,7 @@ f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
   if (blend < 0.0f) {
     blend = 0.0f;
   }
-  f32 r = g_unk00adf690 / n;
+  f32 r = nuapi.forced_frame_time / n;
   *out = current_frame == 0;
   return r;
 }

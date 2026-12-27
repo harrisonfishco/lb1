@@ -1,5 +1,6 @@
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
+#include "../nu2api/nucore/nuapi_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -6053,7 +6054,6 @@ extern "C" void PcInputLoadPlayerConfigs(i32 player) {
 
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-extern i32 g_unk00adf658;
 
 struct Unk_00524100_s {
   u8 unk_00[0x47b];
@@ -6093,7 +6093,7 @@ void PCSettingsManager::SetV(i32 v) {
   i32 t = pc_aspect_mode;
   if (t == 3)
     t = g_d3dCoreGrab.aspect_mode2;
-  g_unk00adf658 = t;
+  nuapi.video_aspect = t;
 }
 
 // FUNCTION: LEGOBATMAN 0x00524700

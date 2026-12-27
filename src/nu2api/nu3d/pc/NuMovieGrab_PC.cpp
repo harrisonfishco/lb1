@@ -2,6 +2,7 @@
 // 0x006ea240..0x006ea2d0.
 
 #include "../../nucore/common.h"
+#include "../../nucore/nuapi_unk.h"
 #include "../../nucore/numem.h"
 #include "../../nucore/nustub.h"
 #include "../nu3d_types.h"
@@ -823,7 +824,6 @@ struct Unk006ea3e0Surface {
   i32 f34;
 };
 i32 g_unk029dcc2c;
-extern i32 g_unkadf68c;
 extern "C" void PCDeviceClear(u32 count, const struct RECT *rectangles,
                               u32 flags, u32 colour, f32 depth, u32 stencil);
 
@@ -852,7 +852,7 @@ void NuMovieGrabClear(u32 flags, u32 color, f32 z) {
     if (mode > 2) {
       if (mode == 4 && (Unk006ea580Surface *)g_unk029dcc28 != 0) {
         ((Unk006ea3e0Surface *)(Unk006ea580Surface *)g_unk029dcc28)->f34 =
-            g_unkadf68c;
+            nuapi.frame_count;
         return;
       }
     } else {
@@ -884,13 +884,13 @@ void FUN_006ea4b0(Unk006ea520Obj *obj) {
   case 1:
   case 2:
     if (obj != 0)
-      obj->f30 = g_unkadf68c;
+      obj->f30 = nuapi.frame_count;
     ((CD3DCoreStretch2 *)&g_d3dCoreGrab)
         ->FUN_0052d240((GRAPHICS_RENDER_TEXTURE *)obj);
     return;
   case 3:
     if (obj != 0)
-      obj->f30 = g_unkadf68c;
+      obj->f30 = nuapi.frame_count;
     ((CD3DCoreStretch *)&g_d3dCoreGrab)
         ->FUN_0052d320((GRAPHICS_RENDER_TEXTURE *)obj);
     return;
@@ -912,7 +912,7 @@ void FUN_006ea520(i32 v) {
     g_unk_009a2194 = v;
   }
   if ((Unk006ea520Obj *)g_unk029dcc08 != 0) {
-    ((Unk006ea520Obj *)g_unk029dcc08)->f30 = g_unkadf68c;
+    ((Unk006ea520Obj *)g_unk029dcc08)->f30 = nuapi.frame_count;
   }
   FUN_006ea4b0((Unk006ea520Obj *)g_unk029dcc08);
 }

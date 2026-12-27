@@ -3,6 +3,7 @@
 
 #include "../../nu2api/nu3d/pc/pc_types.h"
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/nuapi_unk.h"
 #include "../../nu2api/nucore/numem.h"
 #include <math.h>
 #include <stddef.h>
@@ -581,8 +582,6 @@ struct Unk_0052a270_s {
 // FUNCTION: LEGOBATMAN 0x0052a270
 void Unk_0052a270_s::Set(u8 v) { value = v; }
 
-extern i32 g_unk00adf658;
-
 // FUNCTION: LEGOBATMAN 0x0052a280
 void CD3DCore::ApplyAspectMode(i32 mode) {
   g_PCSettings.SetV(mode);
@@ -591,7 +590,7 @@ void CD3DCore::ApplyAspectMode(i32 mode) {
   if (v == 3) {
     v = nominal_aspect2;
   }
-  g_unk00adf658 = v;
+  nuapi.video_aspect = v;
 }
 
 struct Unk_0052a2c0_s {
@@ -2814,7 +2813,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   if (pc_aspect_mode != 3) {
     aspect_mode = pc_aspect_mode;
   }
-  g_unk00adf658 = aspect_mode;
+  nuapi.video_aspect = aspect_mode;
   if (s->pp.Windowed != 0) {
     s->current_mode =
         FindNearestMode(s->pp.BackBufferWidth, s->pp.BackBufferHeight,
@@ -3021,7 +3020,7 @@ void CD3DCoreRes::FUN_0052e230() {
   if (v == 3) {
     v = f62c;
   }
-  g_unk00adf658 = v;
+  nuapi.video_aspect = v;
   ((CD3DCore *)this)->BuildDeviceFromResolution(1);
 }
 
