@@ -492,7 +492,7 @@ struct PlaceableObjectType {
 struct PlaceableHelperView {
   i32 object_type_count;
   u32 unknown_04;
-  PlaceableObjectType object_types[1];
+  PlaceableObjectType object_types[16];
 
   void Initialise();
 };
