@@ -1463,7 +1463,7 @@ struct View_00510220 {
 // GLOBAL: LEGOBATMAN 0x009cef58
 View_00510220 *g_unk009cef58;
 // GLOBAL: LEGOBATMAN 0x009cef4c
-extern const char *g_unk009cef4c;
+const char *g_unk009cef4c;
 // GLOBAL: LEGOBATMAN 0x009cef50
 nuvec_s *g_unk009cef50;
 // GLOBAL: LEGOBATMAN 0x009cef54
@@ -3806,7 +3806,7 @@ typedef struct MENU_s {
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00aca81c
-extern i32 PauseMenus_Align;
+i32 PauseMenus_Align;
 // GLOBAL: LEGOBATMAN 0x00aca820
 f32 PauseMenus_X;
 // GLOBAL: LEGOBATMAN 0x00ad735c
@@ -6024,7 +6024,7 @@ i32 ExtraLevelObject_NameTableIndex;
 // GLOBAL: LEGOBATMAN 0x00aca8f0
 i32 ExtraLevelObject_NameTableSize;
 // GLOBAL: LEGOBATMAN 0x00aca8dc
-extern LEVELOBJECT *ObjTabList;
+LEVELOBJECT *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00aca8e8
 i32 EXTRALEVELOBJECTCOUNT;
 
@@ -6862,7 +6862,7 @@ void FUN_0060f050(WORLDINFO_s *world, char *cutscene) {
 
 struct Unk5dfbd0;
 Unk5dfbd0 *FUN_005dfbd0(i32 id);
-extern i32 g_unk00aca880[4];
+i32 g_unk00aca880[4];
 // GLOBAL: LEGOBATMAN 0x00aca840
 extern f32 LevTime[];
 extern f32 FRAMETIME;
@@ -7076,12 +7076,12 @@ i32 FUN_0060f510(i32 id, i32 idx, f32 t, char *name) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00aca950
-extern LEVELDATA_s *Chapter1IntroALevel;
+LEVELDATA_s *Chapter1IntroALevel;
 // GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
 extern LEVELDATA *g_unk00aca8ac;
 // GLOBAL: LEGOBATMAN 0x00aca954
-extern LEVELDATA_s *GothamStreetsIntroLevel;
+LEVELDATA_s *GothamStreetsIntroLevel;
 
 extern i32 g_unk009686d4;
 extern char *g_unk00936e90;

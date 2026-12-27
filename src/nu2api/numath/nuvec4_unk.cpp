@@ -761,7 +761,7 @@ struct ShaderManagerHLSL {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad3c1c
-extern ShaderManagerHLSL *PCShaderSlots;
+ShaderManagerHLSL *PCShaderSlots;
 
 // FUNCTION: LEGOBATMAN 0x00692c20
 void Unk_00692c20(void) {}

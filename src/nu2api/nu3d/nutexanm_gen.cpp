@@ -736,7 +736,7 @@ struct TexAnmList712620 {
 };
 
 struct PC_TEXTURE_ANIM_LIST;
-extern PC_TEXTURE_ANIM_LIST *ntal_first;
+PC_TEXTURE_ANIM_LIST *ntal_first;
 
 // FUNCTION: LEGOBATMAN 0x00712620
 void TexAnmResetByID_712620(i32 id, TexAnmObj712620 *skip) {
@@ -1938,7 +1938,7 @@ static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
 struct Blk8 {
   i32 v[8];
 };
-extern Blk8 g_unk029f1920;
+Blk8 g_unk029f1920;
 i32 g_unk029f2b18;
 extern i16 g_unk00b102e8;
 extern i32 g_unk00b10560;

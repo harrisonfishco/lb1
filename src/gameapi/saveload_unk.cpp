@@ -101,7 +101,7 @@ extern i32 MenuSaveOccurred;
 SAVE_VOID_FN savesuccessfn;
 
 // GLOBAL: LEGOBATMAN 0x00ad6974
-extern i32 menu_flash;
+i32 menu_flash;
 // GLOBAL: LEGOBATMAN 0x00ad7355
 extern u8 MENUFLASH0R;
 // GLOBAL: LEGOBATMAN 0x0099e3d7
@@ -478,7 +478,7 @@ i32 TriggerAutoSave(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad746c
-extern i32 buttonmapfn;
+i32 buttonmapfn;
 int PcInput_GetCtrlStringPlayer();
 extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out);
 
@@ -525,7 +525,7 @@ void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font) {
 // FUNCTION: LEGOBATMAN 0x006c1e50
 extern VUFNT *SmartTextFont;
 // GLOBAL: LEGOBATMAN 0x00ad7434
-extern struct vufnt_s *QFont2D;
+struct vufnt_s *QFont2D;
 void Text3DStringEncode(char *source, u16 *destination) {
   void *font = SmartTextFont;
   if (font == 0) {
@@ -747,7 +747,7 @@ extern f32 TextScaleX;
 extern f32 TextScaleY;
 enum { TEXT_ALIGN_TOP = 1, TEXT_ALIGN_BOTTOM = 4 };
 // GLOBAL: LEGOBATMAN 0x00ad7290
-extern f32 text3d_width;
+f32 text3d_width;
 // GLOBAL: LEGOBATMAN 0x00ad69c8
 f32 text3d_height;
 // GLOBAL: LEGOBATMAN 0x00ad7468
@@ -778,6 +778,9 @@ f32 NuQFntBaseline(VUFNT *font);
 #define IS_BUTTON(d, i)                                                        \
   (((d)[i] == 0xd4 && (d)[(i) + 1] >= 0xb1 && (d)[(i) + 1] <= 0xbf) ||         \
    ((d)[i] == 0xd5 && (d)[(i) + 1] == 0x80))
+
+// GLOBAL: LEGOBATMAN 0x00ad72c8
+i32 MenuStopDraw;
 
 // FUNCTION: LEGOBATMAN 0x006c24b0
 void Text3DExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale,
@@ -1319,7 +1322,7 @@ void SetUnk00ad7448(i32 v) { SmartTextFont = (VUFNT *)v; }
 void FUN_006c37b0(void *font) { (*(void **)&QFont2D) = font; }
 
 // GLOBAL: LEGOBATMAN 0x00ad7444
-extern struct vufnt_s *QFont3DZ;
+struct vufnt_s *QFont3DZ;
 
 // FUNCTION: LEGOBATMAN 0x006c37c0
 void FUN_006c37c0(void *font) { (*(void **)&QFont3DZ) = font; }
@@ -2400,6 +2403,12 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad7404
+i32 memcard_cardchanged;
+
+// GLOBAL: LEGOBATMAN 0x00ad342c
+i32 saveload_savepresent;
+
 // FUNCTION: LEGOBATMAN 0x006c5350
 void loadsaveCallEachFrame(void) {
   saveloadASCallEachFrame();
@@ -2826,11 +2835,11 @@ extern u8 MENUFLASH1R;
 extern u8 MENUFLASH1G;
 extern u8 MENUFLASH1B;
 // GLOBAL: LEGOBATMAN 0x00ad6970
-extern u8 dme_b;
+u8 dme_b;
 // GLOBAL: LEGOBATMAN 0x00ad6971
-extern u8 dme_r;
+u8 dme_r;
 // GLOBAL: LEGOBATMAN 0x00ad6972
-extern u8 dme_g;
+u8 dme_g;
 extern u8 MENUENTRYR;
 extern u8 MENUENTRYG;
 extern u8 MENUENTRYB;
@@ -3279,7 +3288,7 @@ void DrawMenuHeader(void) {
 // GLOBAL: LEGOBATMAN 0x0099e434
 extern unsigned short *apitxt_DELETEGAME;
 
-extern char MenuHeader[64];
+char MenuHeader[64];
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c7490

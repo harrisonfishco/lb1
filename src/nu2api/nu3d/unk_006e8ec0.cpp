@@ -471,7 +471,7 @@ struct Unk006e8d00Tga {
 #pragma pack(pop)
 
 // GLOBAL: LEGOBATMAN 0x029dcc1c
-extern u32 g_unk029dcc1c;
+u32 g_unk029dcc1c;
 extern "C" void d3dxCreateTextureFromFileInMemory(void *data, u32 size,
                                                   void *dest);
 

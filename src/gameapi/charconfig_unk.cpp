@@ -214,7 +214,7 @@ i32 NuFParGetLine(NUFPAR *parser);
 struct APIDEBRISSYS_s;
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 // GLOBAL: LEGOBATMAN 0x00ab057c
-extern APIDEBRISSYS_s *perm_debrissys;
+APIDEBRISSYS_s *perm_debrissys;
 // GLOBAL: LEGOBATMAN 0x00aca1e8
 extern u32 g_unkaca1e8;
 
@@ -2465,7 +2465,7 @@ void CC_dance_action(NUFPAR *parser) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00acd770
-extern void *g_unk00acd770;
+void *g_unk00acd770;
 
 // FUNCTION: LEGOBATMAN 0x00627ac0
 void CC_phobia(NUFPAR *parser) {

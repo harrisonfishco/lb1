@@ -2008,7 +2008,7 @@ f32 g_unk0093639c = 2.5f;
 // GLOBAL: LEGOBATMAN 0x00960584
 extern i32 g_unk00960584;
 // GLOBAL: LEGOBATMAN 0x009ca870
-extern Unk4208f0Level *g_unk009ca870;
+Unk4208f0Level *g_unk009ca870;
 // GLOBAL: LEGOBATMAN 0x009e9530
 extern "C" i16 TerrImpact;
 // GLOBAL: LEGOBATMAN 0x009cac24
@@ -5196,7 +5196,7 @@ extern i32 complexsockposition_forcesock;
 // GLOBAL: LEGOBATMAN 0x00936160
 extern i32 movegamecamera_forcesock;
 // GLOBAL: LEGOBATMAN 0x00ab089c
-extern u32 ResetBits;
+u32 ResetBits;
 // GLOBAL: LEGOBATMAN 0x00ab371c
 extern u8 g_unk00ab371c[];
 struct Unk3661Entry;

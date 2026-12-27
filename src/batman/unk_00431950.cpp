@@ -146,7 +146,7 @@ void *FUN_00431cb0(char **p) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009c59e0
-extern char *g_unk009c59e0;
+char *g_unk009c59e0;
 u8 *g_unk009c59d0;
 
 // FUNCTION: LEGOBATMAN 0x00431cd0
@@ -250,7 +250,7 @@ extern f32 DEFAULTFPS;
 extern f32 g_unk00a9601c;
 struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
-extern OPTIONSSAVE_s *Game_OptionsSave;
+OPTIONSSAVE_s *Game_OptionsSave;
 struct SC_LEVELSAVE;
 extern SC_LEVELSAVE *g_unk00aca8fc;
 struct AREASAVE_s;
@@ -260,7 +260,7 @@ extern struct EPISODESAVE_s *EpisodeSave;
 extern u8 *Game_CharacterSave;
 struct STATUSCOLLECT_s;
 // GLOBAL: LEGOBATMAN 0x00ab08ac
-extern STATUSCOLLECT_s *Game_CompletionSave;
+STATUSCOLLECT_s *Game_CompletionSave;
 // GLOBAL: LEGOBATMAN 0x00acd7fc
 extern u8 *g_unk00acd7fc;
 // GLOBAL: LEGOBATMAN 0x00ab08b0
@@ -274,7 +274,7 @@ extern u32 *g_unk00abe2c0;
 extern u8 *g_unk00ad115c;
 struct Rec6;
 // GLOBAL: LEGOBATMAN 0x00ab09b0
-extern Rec6 *g_unk00ab09b0;
+Rec6 *g_unk00ab09b0;
 // GLOBAL: LEGOBATMAN 0x00ad1160
 extern u8 *g_unk00ad1160;
 // GLOBAL: LEGOBATMAN 0x00ad1164
@@ -741,7 +741,7 @@ init:
 extern i32 VehicleArea;
 extern i32 g_unk00aca57c;
 extern f32 g_unk009652c8;
-extern f32 DrawBuildUpTime;
+f32 DrawBuildUpTime;
 extern f32 AreaPickupScale;
 extern WORLDINFO_s *WORLD;
 i32 FUN_006338d0(struct PickV *o);
@@ -2049,23 +2049,23 @@ extern Unk004e59a0Ent *g_unk009ccd18;
 // GLOBAL: LEGOBATMAN 0x00ab08d0
 extern i32 g_unk00ab08d0; // points per character
 // GLOBAL: LEGOBATMAN 0x00ab08d4
-extern i32 g_unk00ab08d4; // points per super story
+i32 g_unk00ab08d4; // points per super story
 // GLOBAL: LEGOBATMAN 0x00ab08d8
-extern i32 g_unk00ab08d8; // points per super bonus
+i32 g_unk00ab08d8; // points per super bonus
 // GLOBAL: LEGOBATMAN 0x00ab08dc
-extern i32 g_unk00ab08dc; // points per time trial
+i32 g_unk00ab08dc; // points per time trial
 // GLOBAL: LEGOBATMAN 0x00ab08e0
-extern i32 g_unk00ab08e0; // points per story
+i32 g_unk00ab08e0; // points per story
 // GLOBAL: LEGOBATMAN 0x00ab08e4
-extern i32 g_unk00ab08e4; // points per challenge
+i32 g_unk00ab08e4; // points per challenge
 // GLOBAL: LEGOBATMAN 0x00ab08e8
-extern i32 g_unk00ab08e8; // points per minikit
+i32 g_unk00ab08e8; // points per minikit
 // GLOBAL: LEGOBATMAN 0x00ab08ec
-extern i32 g_unk00ab08ec; // points per true hero
+i32 g_unk00ab08ec; // points per true hero
 // GLOBAL: LEGOBATMAN 0x00ab08f0
 extern i32 g_unk00ab08f0; // points per red brick
 // GLOBAL: LEGOBATMAN 0x00ab08f4
-extern i32 g_unk00ab08f4; // points per mission
+i32 g_unk00ab08f4; // points per mission
 // GLOBAL: LEGOBATMAN 0x00ab08f8
 extern i32 g_unk00ab08f8; // points per cheat
 // GLOBAL: LEGOBATMAN 0x00ab08fc
@@ -2537,7 +2537,7 @@ struct TIMER_s;
 extern TIMER PauseTimer;
 extern TIMER_s JoinInTimer;
 // GLOBAL: LEGOBATMAN 0x009c59e4
-extern nuvec_s g_unk009c59e4;
+nuvec_s g_unk009c59e4;
 // GLOBAL: LEGOBATMAN 0x00ad10bc
 extern i32 g_unk00ad10bc;
 extern f32 DEFAULT_MOVE_RANGE;

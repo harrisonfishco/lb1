@@ -976,9 +976,9 @@ struct Customiser {
 
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009c9734
-extern u16 HubIconWibbleAngle[4];
+u16 HubIconWibbleAngle[4];
 // GLOBAL: LEGOBATMAN 0x009c973c
-extern f32 HubIconWibbleTime[4];
+f32 HubIconWibbleTime[4];
 i32 HubIconWibbleRate[4];
 // FUNCTION: LEGOBATMAN 0x00494e10
 // from saga-pc legogame/hub.cpp
@@ -2452,9 +2452,9 @@ i32 Episode_CountOpenAreas(i32 episode, i32 area);
 void MakeMenuPacket();
 void Hint_CancelCurrent(void);
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
-extern Hub4988f0Obj *g_unk00acb6c8;
+Hub4988f0Obj *g_unk00acb6c8;
 
-extern LEVELDATA_s *BatcaveLevelE;
+LEVELDATA_s *BatcaveLevelE;
 
 struct STATUSCOLLECT_s {
   u16 completion_points; // 0x00
@@ -2716,7 +2716,7 @@ extern i32 g_unk00960684[2];
 // GLOBAL: LEGOBATMAN 0x0096068c
 extern i32 g_unk0096068c[2];
 // GLOBAL: LEGOBATMAN 0x009c90c0
-extern APICHARACTERMODELLIST_s Hub_ModelList[16];
+APICHARACTERMODELLIST_s Hub_ModelList[16];
 
 void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count,
                           EXTRAMODEL_s *extra, i16 *out, i32 max);
@@ -2759,7 +2759,7 @@ extern i16 g_unk009cd8bc;
 // GLOBAL: LEGOBATMAN 0x009cd8c0
 extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cda70
-extern i16 g_unk009cda70;
+i16 g_unk009cda70;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 

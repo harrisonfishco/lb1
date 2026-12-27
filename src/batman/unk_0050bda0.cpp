@@ -1047,7 +1047,7 @@ extern nuhspecial_s g_unk5081e0_lights[6];
 // GLOBAL: LEGOBATMAN 0x009ca30c
 extern nuhspecial_s g_unk009ca30c;
 // GLOBAL: LEGOBATMAN 0x009ca1b0
-extern u32 g_unk009ca1b0[2];
+u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009c9ff0
 extern nuinstanim_s *g_unk009c9ff0;
 // GLOBAL: LEGOBATMAN 0x009c9ff4

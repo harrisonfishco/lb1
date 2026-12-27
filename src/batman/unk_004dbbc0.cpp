@@ -46,16 +46,16 @@ void Arcade_ResetPanel();
 
 f32 goldbricktime;
 
-extern f32 CoinTotalScale;
+f32 CoinTotalScale;
 
 f32 cointotaltime;
 
-extern f32 DrawCoinTotalTime;
+f32 DrawCoinTotalTime;
 
 f32 RedBrickScale;
 
 // GLOBAL: LEGOBATMAN 0x009cca80
-extern f32 DrawRedBrickTime;
+f32 DrawRedBrickTime;
 
 f32 redbrickslidetime;
 
@@ -376,7 +376,7 @@ extern i32 g_unk00ab090c;
 extern i32 g_unk00aca420;
 extern i16 g_unk009cd6ec;
 extern i16 g_unk009cd6f0;
-extern u16 g_unk009c8f2c[2];
+u16 g_unk009c8f2c[2];
 extern f32 FRAMETIME;
 extern char **TTab;
 struct GAMEMESSAGE_s;
@@ -631,7 +631,7 @@ extern f32 g_unk0094380c;
 extern f32 g_unk00965314;
 f32 g_unk00943860 = 2000000.0f;
 // GLOBAL: LEGOBATMAN 0x00a96030
-extern TIMER SuperStoryTimer;
+TIMER SuperStoryTimer;
 // GLOBAL: LEGOBATMAN 0x00ab0858
 extern i32 SuperStoryScore;
 extern i32 g_unk00ab0870;

@@ -125,7 +125,7 @@ extern i16 ClimbDefault;
 extern i16 g_unk00961a94;
 extern i16 g_anim0065cc10;
 extern i16 g_unk00961aa0;
-extern i16 (*g_unk00ad1dc4)(void *);
+i16 (*g_unk00ad1dc4)(void *);
 struct Obj65c720Tab {
   char pad0[0xc];
   i32 *tbl;
@@ -371,7 +371,7 @@ i32 g_unk00ad1db8;
 // GLOBAL: LEGOBATMAN 0x00ad1dbc
 f32 g_unk00ad1dbc;
 // GLOBAL: LEGOBATMAN 0x00ad1dc0
-extern i32 (*g_unk00ad1dc0)(char *obj);
+i32 (*g_unk00ad1dc0)(char *obj);
 // GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
 // GLOBAL: LEGOBATMAN 0x00960488

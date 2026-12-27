@@ -1832,7 +1832,9 @@ extern AREASAVE_s *Game_AreaSave;
 // GLOBAL: LEGOBATMAN 0x009cda70
 extern i16 g_unk009cda70;
 // GLOBAL: LEGOBATMAN 0x009cd878
-extern "C" i16 g_unk009cd878;
+extern "C" {
+i16 g_unk009cd878;
+}
 // GLOBAL: LEGOBATMAN 0x009cd8f8
 extern "C" i16 g_unk009cd8f8;
 // GLOBAL: LEGOBATMAN 0x00ad7300
@@ -1848,7 +1850,7 @@ f32 g_unk00941088 = -0.275f;
 // GLOBAL: LEGOBATMAN 0x0094108c
 f32 g_unk0094108c = -0.375f;
 // GLOBAL: LEGOBATMAN 0x009cd8bc
-extern i16 g_unk009cd8bc;
+i16 g_unk009cd8bc;
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 FUN_004ef8e0(i32 x);

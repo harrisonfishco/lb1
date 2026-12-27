@@ -70,6 +70,9 @@ void Tag_SetMode(i32 mode, f32 a, i32 b) {
 // FUNCTION: LEGOBATMAN 0x006376b0
 i32 GetUnk00ace070() { return g_unk00ace070; }
 
+// GLOBAL: LEGOBATMAN 0x009c9f50
+i32 g_unk009c9f50;
+
 // FUNCTION: LEGOBATMAN 0x006376c0
 void Tag_SetDone(char *obj) {
   if (*(u32 *)(obj + 0x1fc) & 0x80) {

@@ -1648,7 +1648,7 @@ void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab0584
-extern i32 texanimbits;
+i32 texanimbits;
 
 // Name after saga (0x712c70).
 void NuTexAnimSetSignals(u32 signals);
@@ -1827,7 +1827,7 @@ extern f32 dco_reflectcoord;
 // GLOBAL: LEGOBATMAN 0x00ab0588
 void *dco_gcdata;
 // GLOBAL: LEGOBATMAN 0x00ab058c
-extern DcoModel *dco_cmodel;
+DcoModel *dco_cmodel;
 // GLOBAL: LEGOBATMAN 0x00ab0590
 i32 dco_reflectaxis;
 // GLOBAL: LEGOBATMAN 0x00ab0594

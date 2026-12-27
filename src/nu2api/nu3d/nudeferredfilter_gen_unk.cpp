@@ -204,7 +204,7 @@ extern f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00851088
 extern f64 g_unk00851088;
 // GLOBAL: LEGOBATMAN 0x029f3e88
-extern Unk006fe540Shaders *g_unk029f3e88;
+Unk006fe540Shaders *g_unk029f3e88;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
 // GLOBAL: LEGOBATMAN 0x00b09808
@@ -269,17 +269,17 @@ extern u8 g_unk009d1020;
 // GLOBAL: LEGOBATMAN 0x029f3e50
 extern Unk006fe540Shaders *g_unk029f3e50;
 // GLOBAL: LEGOBATMAN 0x029f3e70
-extern Unk006fe540Shaders *g_unk029f3e70;
+Unk006fe540Shaders *g_unk029f3e70;
 // GLOBAL: LEGOBATMAN 0x029f3e74
-extern Unk006fe540Shaders *g_unk029f3e74;
+Unk006fe540Shaders *g_unk029f3e74;
 // GLOBAL: LEGOBATMAN 0x029f3e78
-extern Unk006fe540Shaders *g_unk029f3e78;
+Unk006fe540Shaders *g_unk029f3e78;
 // GLOBAL: LEGOBATMAN 0x029f3e7c
-extern Unk006fe540Shaders *g_unk029f3e7c;
+Unk006fe540Shaders *g_unk029f3e7c;
 // GLOBAL: LEGOBATMAN 0x029f3e80
-extern Unk006fe540Shaders *g_unk029f3e80;
+Unk006fe540Shaders *g_unk029f3e80;
 // GLOBAL: LEGOBATMAN 0x029f3e84
-extern Unk006fe540Shaders *g_unk029f3e84;
+Unk006fe540Shaders *g_unk029f3e84;
 
 static __forceinline void DeferredSetOpaqueState() {
   PCDeviceSetRenderState(0x16, 1);

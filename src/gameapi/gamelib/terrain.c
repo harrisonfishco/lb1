@@ -10209,7 +10209,7 @@ typedef struct TerrSndGroup8 {
 extern TerrSndInfo40 *g_soundInfo;
 extern TerrSndGroup8 NuSound3Groups[];
 // GLOBAL: LEGOBATMAN 0x009e8a08
-extern i16 NuSound3GroupSampleIds[512];
+i16 NuSound3GroupSampleIds[512];
 
 // FUNCTION: LEGOBATMAN 0x005796f0
 void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {

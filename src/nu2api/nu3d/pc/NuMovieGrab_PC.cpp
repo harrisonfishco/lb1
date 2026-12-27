@@ -48,7 +48,7 @@ i32 NuInstSurfGeom::DestroyPS() {
 }
 
 // GLOBAL: LEGOBATMAN 0x029dcc11
-extern char g_nuScreenDumpPending;
+char g_nuScreenDumpPending;
 // GLOBAL: LEGOBATMAN 0x029d1048
 char *g_nuScreenDumpName;
 // GLOBAL: LEGOBATMAN 0x029d104c
@@ -789,10 +789,10 @@ union PC_HG_SHADOW_STATE { // size 0xc
 };
 
 // GLOBAL: LEGOBATMAN 0x029f462c
-extern f32 g_rndr_29f462c;
+f32 g_rndr_29f462c;
 
 // GLOBAL: LEGOBATMAN 0x029f4628
-extern f32 g_rndr_29f4628;
+f32 g_rndr_29f4628;
 
 struct RndrV3;
 // GLOBAL: LEGOBATMAN 0x029dcc34
@@ -809,7 +809,7 @@ struct Unk006ea580Surface {
 };
 i32 g_unk029dcc24;
 struct GRAPHICS_RENDER_TEXTURE;
-extern GRAPHICS_RENDER_TEXTURE *g_unk029dcc28;
+GRAPHICS_RENDER_TEXTURE *g_unk029dcc28;
 extern u32 g_unk009d0a10;
 extern u32 g_unk009d0a14;
 
@@ -988,7 +988,7 @@ i32 PCShadowPacketSequence;
 extern struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
 
 // GLOBAL: LEGOBATMAN 0x029f4630
-extern i32 PCShadowPacketCount;
+i32 PCShadowPacketCount;
 
 i32 g_unk029dcc50;
 extern "C" void PCDeviceReleaseTexture(void **texture);
@@ -998,7 +998,7 @@ extern UnkIBuf *g_unk029dcc44;
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, void *data,
                                           u32 stride);
 i32 g_unk029f4634;
-extern u32 g_unk029f4638;
+u32 g_unk029f4638;
 u32 g_unk029f463c;
 extern u32 *g_unk029e3c58;
 extern i32 *g_unk029ee870;
@@ -1013,7 +1013,7 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
                                         u32 stride);
 extern "C" void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count);
 extern void *g_unk009d0fb4;
-extern MovieVB *g_unk029dcc30_vb;
+MovieVB *g_unk029dcc30_vb;
 
 // FUNCTION: LEGOBATMAN 0x006ea690
 void MovieGrab_CreateQuadVB() {
@@ -1279,7 +1279,7 @@ extern PartList_s g_unk029f44d0;
 u8 *Unk_006ead80(void) { return ((u8 *)&g_unk029f44d0); }
 
 // GLOBAL: LEGOBATMAN 0x029ee87c
-extern i32 g_unk029ee87c;
+i32 g_unk029ee87c;
 // GLOBAL: LEGOBATMAN 0x029dcac4
 extern i32 g_unk029dcac4;
 struct DLVertexGroupCursor;

@@ -44,6 +44,9 @@ void APIObjectDestroyAll(APIOBJECTSYS_s *system);
 // GLOBAL: LEGOBATMAN 0x00ab3648
 i32 HIGHGAMEOBJECT;
 
+// GLOBAL: LEGOBATMAN 0x00ab364c
+GameObject_s *Obj;
+
 // from saga legoapi/items/base/game_object.cpp
 // FUNCTION: LEGOBATMAN 0x005be6a0
 void ClearGameObjects(APIOBJECTSYS_s *api_object_sys) {
@@ -1008,7 +1011,7 @@ extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00963244
 extern i32 LevSafePlatID[2];
 // GLOBAL: LEGOBATMAN 0x00ab3654
-extern i32 (*LastSafePosExtraFn)(GameObject_s *object);
+i32 (*LastSafePosExtraFn)(GameObject_s *object);
 i32 NoLayerKill(GameObject_s *object);
 
 // Inlined into UpdateLastSafePosition three times (saga

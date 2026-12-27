@@ -2953,9 +2953,9 @@ struct InitMtl {
   u16 version;
 };
 // GLOBAL: LEGOBATMAN 0x029edb64
-extern InitMtl *g_defaultMtl29edb64;
+InitMtl *g_defaultMtl29edb64;
 extern InitMtl *g_unk029de420;
-extern InitMtl *g_unk029e3c5c;
+InitMtl *g_unk029e3c5c;
 void FUN_006fce60(u32 *buffer);
 
 // Here, not with its neighbours in unk_00734e80.cpp: it shares the static pool

@@ -1544,7 +1544,7 @@ struct Unk5f0ec0Obj {
 struct nuhspecial_s;
 struct GAMECAMERA_s;
 // GLOBAL: LEGOBATMAN 0x00ac9ffc
-extern void (*g_unkac9ffc)(char *, numtx_s *, char *, f32);
+void (*g_unkac9ffc)(char *, numtx_s *, char *, f32);
 // GLOBAL: LEGOBATMAN 0x009631cc
 extern i32 g_unk009631cc;
 // GLOBAL: LEGOBATMAN 0x00966734
@@ -2186,9 +2186,9 @@ u16 FUN_005f1830(Unk5f1830View *p) {
 // GLOBAL: LEGOBATMAN 0x00ac7390
 extern i32 g_unk00ac7390;
 // GLOBAL: LEGOBATMAN 0x00aca00c
-extern i32 (*g_unk00aca00c)(void *, void *);
+i32 (*g_unk00aca00c)(void *, void *);
 // GLOBAL: LEGOBATMAN 0x00aca010
-extern i32 (*g_unk00aca010)(void *, void *);
+i32 (*g_unk00aca010)(void *, void *);
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
 // GLOBAL: LEGOBATMAN 0x009604c4
@@ -2926,7 +2926,7 @@ struct Unk5f2ad0Obj {
 // GLOBAL: LEGOBATMAN 0x009f78f4
 extern "C" struct TERRAIN_SET *CurrentTerrain;
 // GLOBAL: LEGOBATMAN 0x00aca004
-extern void *g_unk00aca004;
+void *g_unk00aca004;
 extern i32 g_unk00960550;
 struct GIZMOBLOWUP_s;
 struct PLAYERITEM_s;
@@ -2935,7 +2935,7 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
                                   GIZMOBLOWUP_s *blowup, i32 held, i32 current,
                                   i32 def, f32 f);
 // GLOBAL: LEGOBATMAN 0x00aca000
-extern void *g_unk00aca000;
+void *g_unk00aca000;
 
 // FUNCTION: LEGOBATMAN 0x005f2ad0
 void FUN_005f2ad0(Unk5f2ad0Obj *p) {
@@ -6224,7 +6224,7 @@ void PartUpdate_Heart(Unk00636080Obj *o) {
 
 extern u32 g_unkab0880;
 extern i32 g_unk00aca57c;
-extern i32 g_unk00acd9cc;
+i32 g_unk00acd9cc;
 i32 FUN_0048da20(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5,
                  i32 *o6, i32 *o7);
 
@@ -7018,7 +7018,7 @@ void FastWeaponOut(GameObject_s *object, i32 force_sound) {
   }
 }
 
-extern i32 (*Fighting_WeaponOutActionFn)(GameObject_s *);
+i32 (*Fighting_WeaponOutActionFn)(GameObject_s *);
 extern "C" float NuAnimEndFrame(void *animation_data);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 // FUNCTION: LEGOBATMAN 0x006397b0
@@ -7282,7 +7282,7 @@ struct Obj0063a110 {
   u8 f131d;
 };
 
-extern i32 (*Fighting_WeaponInActionFn)(GameObject_s *);
+i32 (*Fighting_WeaponInActionFn)(GameObject_s *);
 
 // FUNCTION: LEGOBATMAN 0x00639c90
 void SlowWeaponIn(GameObject_s *object) {
@@ -7628,7 +7628,7 @@ void FUN_0063a5a0(Unk0063a5a0View *o, u8 v) {
 
 struct nuvec_s;
 void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused);
-extern i32 (*g_unk00ace090)(char *);
+i32 (*g_unk00ace090)(char *);
 
 // FUNCTION: LEGOBATMAN 0x0063a620
 void FUN_0063a620(char *obj) {
@@ -7794,7 +7794,7 @@ extern i32 g_unk009604ac;
 // GLOBAL: LEGOBATMAN 0x00ace0a0
 i32 (*g_unk00ace0a0)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0a4
-extern void *g_unk00ace0a4;
+void *g_unk00ace0a4;
 // GLOBAL: LEGOBATMAN 0x00ace0a8
 void (*g_unk00ace0a8)(Unk63a750Obj *, Unk63a750Obj *);
 // GLOBAL: LEGOBATMAN 0x00ace0ac

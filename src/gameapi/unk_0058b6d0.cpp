@@ -70,11 +70,11 @@ extern nuvec_s g_unk029f1b7c;
 // GLOBAL: LEGOBATMAN 0x029f1b88
 extern nuvec_s g_unk029f1b88;
 // GLOBAL: LEGOBATMAN 0x029f1b94
-extern nuvec_s g_unk029f1b94;
+nuvec_s g_unk029f1b94;
 // GLOBAL: LEGOBATMAN 0x029f1ba0
-extern nuvec_s g_unk029f1ba0;
+nuvec_s g_unk029f1ba0;
 // GLOBAL: LEGOBATMAN 0x029f1bac
-extern nuvec_s g_unk029f1bac;
+nuvec_s g_unk029f1bac;
 // GLOBAL: LEGOBATMAN 0x029f1bb8
 nuvec_s g_unk029f1bb8;
 // GLOBAL: LEGOBATMAN 0x029f1bc4
@@ -1564,7 +1564,7 @@ typedef struct RTL_SET { // size 0x4f84
 } RTL_SET;
 
 // GLOBAL: LEGOBATMAN 0x00a37420
-extern RTL_SET *curr_set;
+RTL_SET *curr_set;
 
 struct nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer,
                                 VARIPTR end, int alignment);

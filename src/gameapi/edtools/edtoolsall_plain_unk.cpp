@@ -249,6 +249,9 @@ u32 NuRandIntSeeded(u32 *seed);
 f32 NuRandFloatSeeded(u32 *seed);
 f32 *FUN_0067b920(f32 *out, void *pos);
 
+// GLOBAL: LEGOBATMAN 0x009e8984
+i32 edgra_page_on[8];
+
 // from saga-pc gameapi/gameliball.cpp (edgraCalculatePage)
 // FUNCTION: LEGOBATMAN 0x00561840
 void edgraCalculatePage(i8 page, i32 calculate_vectors) {
@@ -903,6 +906,12 @@ struct Unk00562be0Entry {
 };
 extern Unk00562be0Entry g_unk009eaf08[512];
 extern "C" i32 edpp_page_used[8];
+
+// GLOBAL: LEGOBATMAN 0x009e8954
+i32 g_unk009e8954[8];
+
+// GLOBAL: LEGOBATMAN 0x009e89a8
+i32 g_unk009e89a8;
 
 // FUNCTION: LEGOBATMAN 0x00562be0
 void FUN_00562be0(void) {

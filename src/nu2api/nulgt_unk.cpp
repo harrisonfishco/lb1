@@ -31,7 +31,7 @@ i32 NuLgtSeed = 12345;
 i32 NuLgtArcLaserCnt;
 
 // GLOBAL: LEGOBATMAN 0x029f2d9c
-extern i32 NuLgtArcLaserFrame;
+i32 NuLgtArcLaserFrame;
 
 NULGTLASER NuLgtLaserData[64];
 
@@ -3537,8 +3537,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
 }
 
 extern u32 g_unk029f4638;
-extern u32 *g_unk029e3c58;
-extern i32 *g_unk029ee870;
+u32 *g_unk029e3c58;
+i32 *g_unk029ee870;
 
 // FUNCTION: LEGOBATMAN 0x00725880
 void FUN_00725880(u32 *cursor, i32 unused) {
@@ -3559,7 +3559,7 @@ extern i32 g_unk029f4634;
 // GLOBAL: LEGOBATMAN 0x029f463c
 extern u32 g_unk029f463c;
 // GLOBAL: LEGOBATMAN 0x029f1968
-extern NUVEC g_NumtlUnk_29f1968[8];
+NUVEC g_NumtlUnk_29f1968[8];
 // GLOBAL: LEGOBATMAN 0x029f2b14
 i32 g_unk029f2b14;
 

@@ -1091,7 +1091,7 @@ extern i16 g_unk009618d0;
 // GLOBAL: LEGOBATMAN 0x00960bd8
 extern i16 (*g_unk00960bd8)(char *);
 // GLOBAL: LEGOBATMAN 0x00abe2e0
-extern void *g_unk00abe2e0;
+void *g_unk00abe2e0;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 struct SplashObjView;
@@ -1196,13 +1196,13 @@ i32 g_unk00abe2d0;
 // GLOBAL: LEGOBATMAN 0x00abe2d4
 i32 g_unk00abe2d4;
 // GLOBAL: LEGOBATMAN 0x00abe2d8
-extern i32 (*g_unk00abe2d8)(GameObject_s *);
+i32 (*g_unk00abe2d8)(GameObject_s *);
 // GLOBAL: LEGOBATMAN 0x00abe2dc
-extern void *g_unk00abe2dc;
+void *g_unk00abe2dc;
 // GLOBAL: LEGOBATMAN 0x00abe2e8
-extern i32 (*g_unk00abe2e8)(GameObject_s *, i32);
+i32 (*g_unk00abe2e8)(GameObject_s *, i32);
 // GLOBAL: LEGOBATMAN 0x00abe2ec
-extern i32 (*g_unk00abe2ec)(GameObject_s *);
+i32 (*g_unk00abe2ec)(GameObject_s *);
 
 // from saga-pc legoapi/jumping.cpp JumpCode
 static inline bool ReachesSecondJumpHeight(GameObject_s *object) {

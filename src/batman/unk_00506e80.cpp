@@ -351,7 +351,7 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 // GLOBAL: LEGOBATMAN 0x009cebf8
 extern u8 *g_unk009cebf8;
 // GLOBAL: LEGOBATMAN 0x009cebfc
-extern u8 *g_unk009cebfc;
+u8 *g_unk009cebfc;
 // FUNCTION: LEGOBATMAN 0x00507700
 void EvilHarbourA_Update(WORLDINFO_s *world) {
   if (g_unk009cebf0 != 0 && NuSpecialExistsFn(&g_unk009cebe4)) {
@@ -439,11 +439,11 @@ void EvilHarbourB_Reset(WORLDINFO_s *world) {
 // GLOBAL: LEGOBATMAN 0x009ceba8
 extern u8 *g_unk009ceba8;
 // GLOBAL: LEGOBATMAN 0x009cebac
-extern u8 *g_unk009cebac;
+u8 *g_unk009cebac;
 // GLOBAL: LEGOBATMAN 0x009cebd0
 extern u8 *g_unk009cebd0;
 // GLOBAL: LEGOBATMAN 0x009cebd4
-extern u8 *g_unk009cebd4;
+u8 *g_unk009cebd4;
 
 // FUNCTION: LEGOBATMAN 0x00507a20
 void EvilHarbourB_Update(WORLDINFO_s *world) {
@@ -571,14 +571,14 @@ extern nuhspecial_s g_unk5081e0_lights[6];
 // GLOBAL: LEGOBATMAN 0x009ca324
 extern nuhspecial_s g_unk507d70_searchlights[3];
 // GLOBAL: LEGOBATMAN 0x009ceb68
-extern Unk507d70Anim *g_unk507d70_anims[3];
+Unk507d70Anim *g_unk507d70_anims[3];
 
 // GLOBAL: LEGOBATMAN 0x009ceb7c
 i32 g_unk507d70_boss_state;
 // GLOBAL: LEGOBATMAN 0x009ceb80
 AIAREA_s *g_unk507d70_boss_area;
 // GLOBAL: LEGOBATMAN 0x009ceb84
-extern GIZAIMESSAGE_s *g_unk507d70_attack_message;
+GIZAIMESSAGE_s *g_unk507d70_attack_message;
 
 // FUNCTION: LEGOBATMAN 0x00507d70
 void EvilHarbourC_Reset(WORLDINFO_s *world) {

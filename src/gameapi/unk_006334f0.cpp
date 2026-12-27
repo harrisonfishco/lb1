@@ -148,11 +148,11 @@ extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00acd9ac
-extern i32 (*g_unk00acd9ac)(void);
+i32 (*g_unk00acd9ac)(void);
 // GLOBAL: LEGOBATMAN 0x00acd9b0
-extern void *g_unk00acd9b0;
+void *g_unk00acd9b0;
 // GLOBAL: LEGOBATMAN 0x00acd9b4
-extern void *g_unk00acd9b4;
+void *g_unk00acd9b4;
 
 struct PickupValue00633910 {
   i16 icon;
@@ -809,7 +809,7 @@ extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 extern i32 SuperStory;
 struct SC_LEVELSAVE;
 // GLOBAL: LEGOBATMAN 0x00aca8fc
-extern SC_LEVELSAVE *g_unk00aca8fc;
+SC_LEVELSAVE *g_unk00aca8fc;
 // GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;

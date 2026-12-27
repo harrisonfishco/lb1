@@ -159,7 +159,7 @@ struct EXPLOSION {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca018
-extern EXPLOSION Explosion[8];
+EXPLOSION Explosion[8];
 // GLOBAL: LEGOBATMAN 0x00aca1d8
 i32 i_explosion;
 
@@ -1879,9 +1879,9 @@ typedef struct apicharactermodellist_s { // size 0x4
   i16 count;                             // 0x2
 } APICHARACTERMODELLIST;
 
-extern struct apicharactermodellist_s *CurrentStoryCList;
+struct apicharactermodellist_s *CurrentStoryCList;
 
-extern struct apicharactermodellist_s *CurrentCList;
+struct apicharactermodellist_s *CurrentCList;
 
 // from saga-pc legoapi/areas.cpp
 // FUNCTION: LEGOBATMAN 0x005fc3c0
@@ -1949,7 +1949,7 @@ struct AreaSaveView5fcbd0 {
 };
 
 struct AREASAVE_s;
-extern AREASAVE_s *Game_AreaSave;
+AREASAVE_s *Game_AreaSave;
 
 struct AreaPosView5fc4d0 {
   char pad0[8];

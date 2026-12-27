@@ -570,11 +570,11 @@ DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
 // GLOBAL: LEGOBATMAN 0x00a28ca0
 i16 *freedebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cbc
-extern DEBRIS_INFO *effecttypes;
+DEBRIS_INFO *effecttypes;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRIS_INFO **debtab;
 // GLOBAL: LEGOBATMAN 0x00a28cac
-extern struct debris_part_header_s **DmaDebTypes;
+struct debris_part_header_s **DmaDebTypes;
 // GLOBAL: LEGOBATMAN 0x0095ded8
 extern i32 EDPP_MAX_DMADEBTYPES;
 // GLOBAL: LEGOBATMAN 0x009f7a50
@@ -600,7 +600,7 @@ extern DdMaterial *DebMat[];
 // GLOBAL: LEGOBATMAN 0x009eaeec
 extern i32 freeDmaDebType;
 // GLOBAL: LEGOBATMAN 0x00a28c6c
-extern i32 debris_suspended;
+i32 debris_suspended;
 // GLOBAL: LEGOBATMAN 0x00a0f880
 extern NUMTX xzfacingmtx;
 // GLOBAL: LEGOBATMAN 0x00a28b14
@@ -885,7 +885,7 @@ extern i32 freedebchkptr;
 // GLOBAL: LEGOBATMAN 0x00a28c78
 extern f32 globaltime;
 // GLOBAL: LEGOBATMAN 0x00a28c7c
-extern f32 panelglobaltime;
+f32 panelglobaltime;
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk,
                            DEBRIS_RENDER_CHUNK **stack);
 void LinkDmaParticalSets(struct DEBRIS_PARTICLE_CHUNK **chunks, i32 count);
@@ -1093,7 +1093,7 @@ void RemoveDebrisEffectFromStack(DEBRISKEY *key);
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
 // GLOBAL: LEGOBATMAN 0x00a28cc4
-extern DEBRISKEY *debris_keystack;
+DEBRISKEY *debris_keystack;
 
 static __forceinline void DebGetLockInline() {
   while (g_unk00a28c74 != 0)
@@ -1936,7 +1936,7 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position,
 }
 
 struct nuvec_s;
-extern nuvec_s APIObjectZeroMomentumPC;
+nuvec_s APIObjectZeroMomentumPC;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0057d5a0

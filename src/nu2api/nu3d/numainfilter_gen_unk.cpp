@@ -37,15 +37,19 @@ extern u8 g_unk00896b98[], g_unk00896c48[], g_unk00896db8[], g_unk00896fd8[];
 extern u8 g_unk00897090[], g_unk008971b8[], g_unk008972b0[], g_unk008974f0[];
 extern u8 g_unk00897590[], g_unk008731b8[], g_unk008733b0[], g_unk00873458[];
 extern u8 g_unk009a1df8[], g_unk009a1dd8[], g_unk009a1db8[], g_unk009a1a80[];
-extern i32 g_unk029dcd58, g_unk029dcd5c, g_unk029dcd60, g_unk029dcd64;
+i32 g_unk029dcd60;
+i32 g_unk029dcd64;
+extern i32 g_unk029dcd58, g_unk029dcd5c;
 i32 g_unk029dcd70;
-extern i32 g_unk029dcd68, g_unk029dcd6c, g_unk029dcd74;
-extern i32 g_unk029dcd78;
-extern i32 g_unk029dcd7c;
+i32 g_unk029dcd68;
+i32 g_unk029dcd6c;
+i32 g_unk029dcd74;
+i32 g_unk029dcd78;
+i32 g_unk029dcd7c;
 struct Unk6f5590Shaders;
-extern Unk6f5590Shaders *g_unk029dcd80;
-extern i32 g_unk029dcd84;
-extern i32 g_unk029dcd88;
+Unk6f5590Shaders *g_unk029dcd80;
+i32 g_unk029dcd84;
+i32 g_unk029dcd88;
 extern i32 g_unk029dcd8c;
 extern i32 g_unk029dcd90;
 extern i32 g_unk029dcd94;
@@ -1348,9 +1352,9 @@ void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 first,
 void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first,
                                           i32 second);
 // GLOBAL: LEGOBATMAN 0x029f3e2c
-extern nushaderprogram_s *g_unk029f3e2c;
+nushaderprogram_s *g_unk029f3e2c;
 // GLOBAL: LEGOBATMAN 0x029f3e48
-extern nushaderprogram_s *g_unk029f3e48;
+nushaderprogram_s *g_unk029f3e48;
 
 // GLOBAL: LEGOBATMAN 0x009a7620
 f32 g_unk009a7620[4] = {1.0f, 1.0f, 0.0f, 0.0f};
@@ -2501,14 +2505,14 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
 extern u32 g_unk009a18ec;
 extern u32 g_unk009a18e8;
-extern nueffecttex_s *g_unk029f3e5c;
+nueffecttex_s *g_unk029f3e5c;
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
 extern "C" void PCDisplayHandlerSetZModeHook(i32 mode);
 void FUN_006e84a0();
-extern Unk006fe540Shaders *g_unk029f3e38;
+Unk006fe540Shaders *g_unk029f3e38;
 
 struct Unk6ff9c0Obj {
   void m8570(i32 a, i32 b);
@@ -3033,7 +3037,7 @@ void FUN_00700200(UnkGraphicsRenderTexture *tex0,
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3e4c
-extern Unk006fe540Shaders *g_unk029f3e4c; // saga: PostBlur7x7Program
+Unk006fe540Shaders *g_unk029f3e4c; // saga: PostBlur7x7Program
 
 // FUNCTION: LEGOBATMAN 0x007002c0
 // from saga-pc nu2api/nu3d_includes.cpp (PostBlur7x7High)

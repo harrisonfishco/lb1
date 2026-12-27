@@ -105,7 +105,7 @@ struct Unk004e59a0Ent {
   u32 f8;
 };
 
-extern Unk004e59a0Ent *g_unk009ccd18;
+Unk004e59a0Ent *g_unk009ccd18;
 i32 g_unk009ccca0;
 i32 g_unk00ab08fc;
 i32 COMPLETIONPOINTS;
@@ -1197,7 +1197,7 @@ extern i32 CHARCOUNT;
 extern i32 g_unk00acb6c0;
 extern i32 g_unk009c96e4;
 i32 g_unk00ab08f8;
-extern i32 g_unk00ab08d0;
+i32 g_unk00ab08d0;
 extern NUVEC4 g_unk00acb6f0[2];
 extern u32 g_unk00943dd0[3];
 struct GameObject_s;
@@ -1372,7 +1372,8 @@ i16 g_unk009cd944;
 i16 g_unk009cd94c;
 i16 g_unk009cd724;
 i16 g_unk009cd830;
-extern i16 g_unk009cd948, tUNKNOWN;
+i16 g_unk009cd948;
+extern i16 tUNKNOWN;
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x004e8a50
@@ -3170,7 +3171,7 @@ f32 g_unk00943e88 = 0.125f;
 // GLOBAL: LEGOBATMAN 0x00943d3c
 extern char g_unk00943d3c[];
 // GLOBAL: LEGOBATMAN 0x00ab08f0
-extern i32 g_unk00ab08f0;
+i32 g_unk00ab08f0;
 extern u8 *Game_CharacterSave;
 extern "C" u32 CRC_ProcessStringIgnoreCase(const char *str);
 void AddToCompletionPoints(u32 points);

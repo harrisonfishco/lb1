@@ -28,7 +28,7 @@ void Unk_InlineUser_005bd720(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 void Cheats_TurnOff(i32 cheat);
 
 // GLOBAL: LEGOBATMAN 0x00ab093c
-extern i32 Paused;
+i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0940
 i32 NetPaused;
 
@@ -69,7 +69,7 @@ extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x00ab0948
-extern void *PauseGame_ExtraCodeFn;
+void *PauseGame_ExtraCodeFn;
 // GLOBAL: LEGOBATMAN 0x00ab0944
 i32 g_unk00ab0944;
 
@@ -206,13 +206,13 @@ void RestoreOptions() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab0898
-extern i32 SuperStory;
+i32 SuperStory;
 // GLOBAL: LEGOBATMAN 0x00960304
 extern i32 SuperStoryEpisode;
 // GLOBAL: LEGOBATMAN 0x00a96030
 extern TIMER SuperStoryTimer;
 // GLOBAL: LEGOBATMAN 0x00ab0858
-extern i32 SuperStoryScore;
+i32 SuperStoryScore;
 // GLOBAL: LEGOBATMAN 0x00ab0884
 i32 NextArea_FreePlay;
 // GLOBAL: LEGOBATMAN 0x00ab0894
@@ -292,7 +292,7 @@ i32 Game_Exit(i32 last_area) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab0950
-extern i32 GAMEDEMO;
+i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x00aca594
 extern AREASAVE_s *Game_AreaSave;
 // GLOBAL: LEGOBATMAN 0x00aca430
@@ -321,9 +321,9 @@ extern i32 COMPLETIONPOINTS;
 // GLOBAL: LEGOBATMAN 0x00ab0930
 i32 GOLDBRICKPOINTS;
 // GLOBAL: LEGOBATMAN 0x00ab0960
-extern void *Game_100PercentFn;
+void *Game_100PercentFn;
 // GLOBAL: LEGOBATMAN 0x00ab0964
-extern void *Game_AllGoldBricksFn;
+void *Game_AllGoldBricksFn;
 
 // FUNCTION: LEGOBATMAN 0x005bde60
 void AddToCompletionPoints(u32 points) {
@@ -397,7 +397,7 @@ void SetBonusWinner(i32 player) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab085c
-extern TIMER ChallengeTimer;
+TIMER ChallengeTimer;
 // GLOBAL: LEGOBATMAN 0x00aca434
 extern i32 g_unk00aca434;
 

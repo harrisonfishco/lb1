@@ -52,7 +52,7 @@ typedef struct RADIOWORLD_s {
 } RADIOWORLD;
 
 // GLOBAL: LEGOBATMAN 0x009ccb08
-extern RADIO radios[8];
+RADIO radios[8];
 // GLOBAL: LEGOBATMAN 0x009ccb00
 extern i32 radios_playing;
 // GLOBAL: LEGOBATMAN 0x00960894

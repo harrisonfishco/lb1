@@ -2249,7 +2249,7 @@ extern f32 g_unk00942e38;
 f32 g_unk00942e3c = 10.0f;
 extern nuvec_s plr_lastpos;
 extern f32 FadeSysFade;
-extern i32 g_unk009cca68;
+i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a96003
 extern i8 g_unk00a96003;
 extern char *g_unk00936e70;
@@ -4119,7 +4119,7 @@ void Lever_Release(GameObject_s *object);
 void ZipUp_Release(GameObject_s *object);
 
 // GLOBAL: LEGOBATMAN 0x00ab39a8
-extern void (*Player_ClearContextFn)(GameObject_s *object, i32 mode);
+void (*Player_ClearContextFn)(GameObject_s *object, i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x005c1b10
 void Player_ClearContext(GameObject_s *object, i32 mode) {
@@ -4186,7 +4186,7 @@ void Player_ResetContexts(GameObject_s *object) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab39ac
-extern void (*SetPlayerControlFn)(GameObject_s *object);
+void (*SetPlayerControlFn)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00ab399c
 extern f32 g_unk00ab399c[2];
 
@@ -4459,9 +4459,9 @@ i32 FULLDEBUGTOGGLE;
 // GLOBAL: LEGOBATMAN 0x00ab39b4
 i32 LIFTPLAYER;
 // GLOBAL: LEGOBATMAN 0x00ab39b8
-extern i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
+i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 // GLOBAL: LEGOBATMAN 0x00ab39bc
-extern void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
+void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x009606a0
@@ -5093,7 +5093,7 @@ f32 LOSEHEARTMSGTIME = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00960714
 f32 LOSEHEARTMSGSCALE2 = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00ab39c4
-extern GameObject_s *drawbosshitpoints;
+GameObject_s *drawbosshitpoints;
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00960894

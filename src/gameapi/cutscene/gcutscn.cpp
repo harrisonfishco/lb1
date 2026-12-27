@@ -900,7 +900,7 @@ struct LkInstance {
   LkScene *scene;
 };
 // GLOBAL: LEGOBATMAN 0x00ad7588
-extern LkHier *(*NuCutSceneGetHGObj)(LkInstance *, i32);
+LkHier *(*NuCutSceneGetHGObj)(LkInstance *, i32);
 int FindUnk006ca380Item(Unk006ca380 *o, int type);
 int FindUnk006ca3c0Entry(Unk006ca3c0 *o, int id);
 
@@ -1263,7 +1263,7 @@ struct Unk006cc7f0Alloc {
 };
 struct ChainOwnerB;
 // GLOBAL: LEGOBATMAN 0x00ad7584
-extern ChainOwnerB *g_unk00ad7584;
+ChainOwnerB *g_unk00ad7584;
 #define CUT_SOURCE_FILE                                                        \
   "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\cutscene\\gcutscn.cpp"
 
@@ -1372,9 +1372,9 @@ void CutSceneLocatorSysReset(INSTNUGCUTSCENE *instance) {
 }
 
 i32 CutSceneLookupAllDebrisPages;
-extern i32 (*LookupLocatorVfxFn)(char *);
+i32 (*LookupLocatorVfxFn)(char *);
 // GLOBAL: LEGOBATMAN 0x00ad75b8
-extern u16 (*NuCutSceneRequestSFX)(char *);
+u16 (*NuCutSceneRequestSFX)(char *);
 i32 LookupDebrisEffectPage(char *name, i32 page);
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 char *NuStrRChr(char *s, char c);
@@ -1419,7 +1419,7 @@ void CutSceneLocatorFixUp(CUT_SCENE_LOAD *scene, i32 page) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad750c
-extern i32 ReleaseLocatorVfxFn;
+i32 ReleaseLocatorVfxFn;
 void DebFreeInstantly(i32 *p);
 // FUNCTION: LEGOBATMAN 0x006ca890
 static void CutSceneEndLocatorsPC(CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *instance,
@@ -1675,8 +1675,8 @@ static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
 STATE_ANIM *StateAnimFixPtrs(STATE_ANIM *state, i32 delta);
 
 // GLOBAL: LEGOBATMAN 0x00ad74fc
-extern i32 UpdateLocatorVfxFn;
-extern i32 (*TriggerLocatorVfxFn)(i32, NUMTX *);
+i32 UpdateLocatorVfxFn;
+i32 (*TriggerLocatorVfxFn)(i32, NUMTX *);
 
 // FUNCTION: LEGOBATMAN 0x006cae70
 static void CutSceneLocatorVfxUpdate(CUT_LOAD_LOCATOR_SYSTEM *system,
@@ -2262,7 +2262,7 @@ struct InstCutView {
   CutCharInstSys *character_instance;
 };
 // GLOBAL: LEGOBATMAN 0x00ad7594
-extern i32 NuCutSceneCharacterRelease;
+i32 NuCutSceneCharacterRelease;
 
 struct EndCharSource {
   char pad0[0x5c];
@@ -2294,7 +2294,7 @@ typedef void (*EndCharEvalFn)(void *, void *, void *, void *, f32);
 extern int nu_current_thread_id;
 
 // GLOBAL: LEGOBATMAN 0x00ad758c
-extern GCutsceneItemCallback g_cutsceneCallback_ad758c;
+GCutsceneItemCallback g_cutsceneCallback_ad758c;
 
 typedef void (*CutCharacterCreateFn)(CUT_LOAD_CHARACTER *,
                                      CUT_LOAD_CHARACTER_INSTANCE *, VARIPTR *);
@@ -2687,13 +2687,13 @@ void GCutsceneSetCallback_ad75a8(GCutsceneCallback fn) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad75ac
-extern i32 NuCutSceneCharacterDestroyData;
+i32 NuCutSceneCharacterDestroyData;
 
 // FUNCTION: LEGOBATMAN 0x006cc690
 void Unk_006cc690(i32 value) { NuCutSceneCharacterDestroyData = value; }
 
 // GLOBAL: LEGOBATMAN 0x00ad75b0
-extern i32 g_unk00ad75b0;
+i32 g_unk00ad75b0;
 
 // FUNCTION: LEGOBATMAN 0x006cc6a0
 void Unk_006cc6a0(i32 value) { g_unk00ad75b0 = value; }
@@ -2715,7 +2715,7 @@ void Unk_006cc6c0(void (*update)(CUT_LOAD_LOCATOR_SYSTEM *,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad75c0
-extern i32 g_unk00ad75c0;
+i32 g_unk00ad75c0;
 
 // FUNCTION: LEGOBATMAN 0x006cc6d0
 void Unk_006cc6d0(i32 value) { g_unk00ad75c0 = value; }
@@ -2963,7 +2963,7 @@ i32 g_Defrag_ad75d8;
 // GLOBAL: LEGOBATMAN 0x00ad74f8
 extern INSTNUGCUTSCENE *(*g_Defrag_ad74f8)(void *, CUT_SCENE_LOAD *, VARIPTR *);
 // GLOBAL: LEGOBATMAN 0x00ad753c
-extern void (*g_Defrag_ad753c)(void *);
+void (*g_Defrag_ad753c)(void *);
 
 // FUNCTION: LEGOBATMAN 0x006ccad0
 void instNuGCutSceneResetCleanUp(
@@ -4849,7 +4849,7 @@ int NuAnimNumNodes(void *animation);
 struct Unk0072d640Anim;
 void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
 // GLOBAL: LEGOBATMAN 0x00ad7490
-extern numtx_s g_unk00ad7490;
+numtx_s g_unk00ad7490;
 // GLOBAL: LEGOBATMAN 0x00ad7510
 nuvec_s g_unk00ad7510;
 // GLOBAL: LEGOBATMAN 0x00ad7554

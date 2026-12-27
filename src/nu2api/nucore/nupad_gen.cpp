@@ -892,7 +892,7 @@ NuFileUnk0afa0a8 g_nuFileUnk0afa0a8[20];
 // GLOBAL: LEGOBATMAN 0x00ae3f80
 NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20];
 // GLOBAL: LEGOBATMAN 0x00b00878
-NuFileUnk0b00878 g_nuFileUnk0b00878[1];
+NuFileUnk0b00878 g_nuFileUnk0b00878[256];
 // GLOBAL: LEGOBATMAN 0x00b038a4
 int g_nuFileUnk0b038a4;
 

@@ -163,7 +163,7 @@ numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 
 struct KnMiniKit;
 // GLOBAL: LEGOBATMAN 0x00ad1158
-extern KnMiniKit **Char_MiniKit;
+KnMiniKit **Char_MiniKit;
 
 // from saga-pc legoapi/minikits.cpp
 // FUNCTION: LEGOBATMAN 0x00647020
@@ -540,7 +540,7 @@ extern i32 g_unk009cb0d4; // objopponent_ignoreaiopponent
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ad10a0
-extern i32 (*CanSuperCarryFn)(GameObject_s *object);
+i32 (*CanSuperCarryFn)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00ad10a4
 i32 g_unk00ad10a4;
 // GLOBAL: LEGOBATMAN 0x00ad10a8

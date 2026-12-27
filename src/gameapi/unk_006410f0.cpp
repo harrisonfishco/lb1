@@ -129,7 +129,7 @@ char *Unk_FindItemByIds(i32 id) {
   return 0;
 }
 
-extern u32 *g_unk00ad0c10;
+u32 *g_unk00ad0c10;
 
 // FUNCTION: LEGOBATMAN 0x006412f0
 void Unk_006412f0(void) {

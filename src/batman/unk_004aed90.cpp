@@ -529,7 +529,7 @@ i32 g_unk00ab0888;
 // GLOBAL: LEGOBATMAN 0x00a97d30
 extern i32 screendump;
 // GLOBAL: LEGOBATMAN 0x009cabf4
-extern i32 editor_active;
+i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x009cabc0
 BlurParams004afd60 g_unk009cabc0;
 // GLOBAL: LEGOBATMAN 0x00abe184
@@ -1150,7 +1150,7 @@ extern GIZAIMESSAGESYS_s *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x00aca570
 extern i32 g_unk00aca570;
 // GLOBAL: LEGOBATMAN 0x00ad2110
-extern GIZAIMESSAGE_s *g_unk00ad2110;
+GIZAIMESSAGE_s *g_unk00ad2110;
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
@@ -1163,7 +1163,7 @@ extern MISSIONSYS *MissionSys;
 extern i32 ChallengeMode;
 struct SUPERCOUNTER;
 // GLOBAL: LEGOBATMAN 0x00ab096c
-extern SUPERCOUNTER *g_unk00ab096c;
+SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x009686d4
 extern i32 g_unk009686d4;
 // GLOBAL: LEGOBATMAN 0x009608a8

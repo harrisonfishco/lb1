@@ -57,7 +57,7 @@ i32 GetSfxId(const char *name) {
 
 void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
 
-extern f32 debris_render_global_time;
+f32 debris_render_global_time;
 
 extern "C" void Unk_00557d10(const char *name);
 
@@ -482,7 +482,9 @@ void fnAudioAudio(NUFPAR *fpar) { g_audioVersion = NuFParGetFloat(fpar); }
 // GLOBAL: LEGOBATMAN 0x00a0f9b8
 SFX_FILE_INFO *g_sfxFileInfo;
 // GLOBAL: LEGOBATMAN 0x00a28b44
-extern "C" i32 g_sfxFileCount;
+extern "C" {
+i32 g_sfxFileCount;
+}
 // GLOBAL: LEGOBATMAN 0x00a28b30
 static i32 g_numSfxNames = 0;
 // GLOBAL: LEGOBATMAN 0x00a0fa50
@@ -816,10 +818,10 @@ extern "C" i32 NuSoundPlayStereoV(i32 token, ...);
 
 void NuSound3Update(void);
 
-extern i32 NOMUSIC;
+i32 NOMUSIC;
 
 // GLOBAL: LEGOBATMAN 0x00a28b4c
-extern i32 g_unk00a28b4c;
+i32 g_unk00a28b4c;
 
 void NuSound3SetSFXPitch(i32 pitch);
 
@@ -878,7 +880,9 @@ sfx_file_info_s *SfxFileTable;
 // GLOBAL: LEGOBATMAN 0x0095d918
 extern char g_sfxConfigFilename[];
 // GLOBAL: LEGOBATMAN 0x00a0f8f0
-extern "C" u16 g_globalSfxBits[100];
+extern "C" {
+u16 g_globalSfxBits[100];
+}
 
 // FUNCTION: LEGOBATMAN 0x0055a3b0
 void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
@@ -2087,6 +2091,9 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
+// GLOBAL: LEGOBATMAN 0x00a28c78
+f32 globaltime;
+
 // FUNCTION: LEGOBATMAN 0x0055bf20
 DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
                                   float time) {
@@ -2535,6 +2542,9 @@ void UpdateDebrisRenderStackPriority(void) {
     }
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x009e89a4
+i32 freedebkeyptr;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -3081,7 +3091,7 @@ void RemoveDebrisEffectFromStack(DEBRISKEY *key) {
   key->previous = NULL;
 }
 
-extern f32 debris_render_panel_time;
+f32 debris_render_panel_time;
 
 void DebrisTimeSlip(i32);
 
@@ -3537,7 +3547,7 @@ void DebrisProcessTimeSlip(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a28c88
-extern i32 globalframes;
+i32 globalframes;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055f610

@@ -406,7 +406,7 @@ void MaskSounds(const u16 *mask) {
 }
 
 i32 g_numGroups;
-extern i32 g_lenGroupBuffer;
+i32 g_lenGroupBuffer;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005589c0

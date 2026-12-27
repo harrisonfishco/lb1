@@ -653,7 +653,7 @@ typedef Unk_AIPacketObj APIOBJECT_s;
 // GLOBAL: LEGOBATMAN 0x0095ea60
 i32 g_unk0095ea60 = 1;
 // GLOBAL: LEGOBATMAN 0x00a9473c
-extern f32 (*g_unk00a9473c)(f32, f32, f32);
+f32 (*g_unk00a9473c)(f32, f32, f32);
 
 // FUNCTION: LEGOBATMAN 0x00597080
 i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {

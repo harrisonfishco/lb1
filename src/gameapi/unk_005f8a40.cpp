@@ -156,7 +156,7 @@ extern i32 VehicleArea;
 extern i16 temp_zrot;
 extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00aca1fc
-extern void *g_unk00aca1fc;
+void *g_unk00aca1fc;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // from saga-pc legoapi/surfaces.cpp (GetSurfaceInfo)
@@ -674,7 +674,7 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ac74f4
-extern i32 (*ClimbCheckFn)(char *);
+i32 (*ClimbCheckFn)(char *);
 
 // FUNCTION: LEGOBATMAN 0x005f98d0
 void FUN_005f98d0(char *obj) {

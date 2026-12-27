@@ -44,7 +44,7 @@ static inline nueffecttex_s *NuEffectTexAlloc() {
 #include "nugscn_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x029dcde8
-extern struct NUGSCN_s *PCRegisteredNativeScenes[100];
+struct NUGSCN_s *PCRegisteredNativeScenes[100];
 
 struct Unk006f0bb0Item {
   char pad0[0x74];
@@ -885,7 +885,7 @@ static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix) {
 extern f32 g_unk009a1a18, g_unk009a1a1c, g_unk009a1a20, g_unk009a1a24;
 DLMtx g_unk029de348;
 // GLOBAL: LEGOBATMAN 0x029de388
-extern DLMtx g_unk029de388;
+DLMtx g_unk029de388;
 
 // FUNCTION: LEGOBATMAN 0x006f1720
 void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
@@ -2675,7 +2675,7 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
 }
 
 // GLOBAL: LEGOBATMAN 0x029dcc08
-extern nueffecttex_s *g_unk029dcc08; // the back buffer's effect texture
+nueffecttex_s *g_unk029dcc08; // the back buffer's effect texture
 // GLOBAL: LEGOBATMAN 0x0094c0bb
 extern u8 g_unk0094c0bb;
 
@@ -3091,19 +3091,19 @@ extern u32 g_unk00895830[];
 extern VtxElem g_unk009a18f0[];
 struct Unk006e92e0Geom;
 // GLOBAL: LEGOBATMAN 0x029f1b04
-extern Unk006e92e0Geom *g_unk029f1b04;
+Unk006e92e0Geom *g_unk029f1b04;
 // GLOBAL: LEGOBATMAN 0x029f1b08
 void *g_unk029f1b08;
 // GLOBAL: LEGOBATMAN 0x029f1b0c
 void *g_unk029f1b0c;
 struct PC_DYNAMIC_GEOMETRY;
 // GLOBAL: LEGOBATMAN 0x029f1b14
-extern PC_DYNAMIC_GEOMETRY *g_unk029f1b14;
+PC_DYNAMIC_GEOMETRY *g_unk029f1b14;
 struct Unk006e9c90Arg;
 // GLOBAL: LEGOBATMAN 0x029f1b18
-extern Unk006e9c90Arg *g_unk029f1b18;
+Unk006e9c90Arg *g_unk029f1b18;
 // GLOBAL: LEGOBATMAN 0x029f1b1c
-extern i32 g_unk029f1b1c;
+i32 g_unk029f1b1c;
 // GLOBAL: LEGOBATMAN 0x029f1b20
 void *g_unk029f1b20;
 // GLOBAL: LEGOBATMAN 0x029f1b24
@@ -3117,9 +3117,9 @@ void *g_unk029f1b30;
 // GLOBAL: LEGOBATMAN 0x029f1b34
 void *g_unk029f1b34;
 // GLOBAL: LEGOBATMAN 0x029f1b38
-extern nueffecttex_s *g_nuInstSurfGeomUnk029f1b38;
+nueffecttex_s *g_nuInstSurfGeomUnk029f1b38;
 // GLOBAL: LEGOBATMAN 0x029f1b3c
-extern nueffecttex_s *g_nuInstSurfGeomUnk029f1b3c;
+nueffecttex_s *g_nuInstSurfGeomUnk029f1b3c;
 
 struct Unk6f3d80Tex {
   void *tex;
@@ -3544,7 +3544,7 @@ struct UnkIBuf {
   UnkIBufVtbl *vtbl;
 };
 // GLOBAL: LEGOBATMAN 0x029dcc44
-extern UnkIBuf *g_unk029dcc44;
+UnkIBuf *g_unk029dcc44;
 // GLOBAL: LEGOBATMAN 0x029dcc48
 UnkIBuf *g_unk029dcc48;
 extern "C" void PCDeviceReleaseTexture(void *texture);
@@ -4074,7 +4074,7 @@ unsigned int NuDebrisIdealDynamicVBSize = 0x40000;
 // GLOBAL: LEGOBATMAN 0x029dcd20
 unsigned int NuDebrisMaxVertexCount;
 // GLOBAL: LEGOBATMAN 0x029dcd1c
-extern i32 NuDebrisVertexBufferSize;
+i32 NuDebrisVertexBufferSize;
 // GLOBAL: LEGOBATMAN 0x029dcb08
 extern unsigned int NuDebrisSystemBuffers[8];
 void FUN_006ee350(void);
@@ -4152,7 +4152,7 @@ extern u8 g_unk0094c096;
 extern i32 g_unk0094c0a8;
 struct PCEffectTexView;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
-extern PCEffectTexView *g_unk029dcc0c;
+PCEffectTexView *g_unk029dcc0c;
 // GLOBAL: LEGOBATMAN 0x009d0ff8
 extern Unk6f3d80Tex *g_unk009d0ff8;
 // GLOBAL: LEGOBATMAN 0x009d0fc8
@@ -4405,7 +4405,7 @@ void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 // GLOBAL: LEGOBATMAN 0x029d1040
 extern void *g_unk029d1040;
 // GLOBAL: LEGOBATMAN 0x029dcd54
-extern i32 g_unk029dcd54;
+i32 g_unk029dcd54;
 // GLOBAL: LEGOBATMAN 0x029dcd34
 extern void **g_unk029dcd34;
 // GLOBAL: LEGOBATMAN 0x029d106c
@@ -4415,7 +4415,7 @@ struct InitMtl;
 extern InitMtl *g_defaultMtl29edb64;
 struct InitMtl;
 // GLOBAL: LEGOBATMAN 0x029de420
-extern InitMtl *g_unk029de420;
+InitMtl *g_unk029de420;
 // GLOBAL: LEGOBATMAN 0x029dcc13
 u8 g_unk029dcc13;
 // GLOBAL: LEGOBATMAN 0x029f44d0
@@ -4453,9 +4453,9 @@ extern f32 NuPrimXScale;
 // GLOBAL: LEGOBATMAN 0x009a1a74
 extern f32 NuPrimYScale;
 // GLOBAL: LEGOBATMAN 0x029dcd44
-extern f32 NuPrimXBias;
+f32 NuPrimXBias;
 // GLOBAL: LEGOBATMAN 0x029dcd48
-extern f32 NuPrimYBias;
+f32 NuPrimYBias;
 
 // 0x006ef210 to 0x006ef800 are here, not with their neighbours in
 // nurndrstat_android_unk.cpp: they share the two statics above with the
@@ -4526,7 +4526,7 @@ struct Unk_VtObj;
 i32 FUN_00531520(Unk_VtObj *o);
 extern void *g_unk029d1040;
 
-extern i32 g_unk029dcd40;
+i32 g_unk029dcd40;
 extern i32 g_unk00b0bab8[];
 
 // FUNCTION: LEGOBATMAN 0x006ef3d0
@@ -5051,7 +5051,7 @@ static void FUN_006e5cf0(Unk6f5e60Cache *t, i32 zero) {
 }
 struct RndrMatView;
 // GLOBAL: LEGOBATMAN 0x00b1ba7c
-extern RndrMatView *g_rndr_mat_b1ba7c;
+RndrMatView *g_rndr_mat_b1ba7c;
 struct RndrTexState006ec890;
 // GLOBAL: LEGOBATMAN 0x00b10a10
 extern RndrTexState006ec890 *g_rndr_tex_state_last;
@@ -5060,13 +5060,13 @@ extern i32 g_unk009a1960;
 // GLOBAL: LEGOBATMAN 0x029dcd88
 extern i32 g_unk029dcd88;
 // GLOBAL: LEGOBATMAN 0x029dcd8c
-extern i32 g_unk029dcd8c;
+i32 g_unk029dcd8c;
 // GLOBAL: LEGOBATMAN 0x029dcd90
-extern i32 g_unk029dcd90;
+i32 g_unk029dcd90;
 // GLOBAL: LEGOBATMAN 0x029dcd5c
-extern i32 g_unk029dcd5c;
+i32 g_unk029dcd5c;
 // GLOBAL: LEGOBATMAN 0x029dcd58
-extern i32 g_unk029dcd58;
+i32 g_unk029dcd58;
 // GLOBAL: LEGOBATMAN 0x029dcd60
 extern i32 g_unk029dcd60;
 // GLOBAL: LEGOBATMAN 0x029dcd64
@@ -6775,11 +6775,11 @@ static i32 NuDebrisUseSystemMemory = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd18
 static u32 NuDebrisCurrentVertexCount = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd24
-extern DebrisVertex *NuDebrisVertexData;
+DebrisVertex *NuDebrisVertexData;
 // GLOBAL: LEGOBATMAN 0x029dcd28
 static DebrisPacket *NuDebrisCurrentPacket = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd30
-extern i32 NuDebrisFrameVertexCount;
+i32 NuDebrisFrameVertexCount;
 
 // FUNCTION: LEGOBATMAN 0x006f9d80
 void BuildDebrisVerts(DebrisPartHeader *header, DebrisChunk *chunk,

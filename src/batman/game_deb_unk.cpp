@@ -316,7 +316,10 @@ struct TorusCollData {
 };
 struct DebCollEntry;
 // GLOBAL: LEGOBATMAN 0x00a28b10
-extern DebCollEntry *toruscolldata;
+DebCollEntry *toruscolldata;
+// GLOBAL: LEGOBATMAN 0x009e818c
+i32 numtoruscolldata;
+
 // FUNCTION: LEGOBATMAN 0x00560530
 // from saga-pc gameapi/gameliball.cpp
 i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *position, f32 radius,
@@ -426,7 +429,10 @@ struct SphereCollEntry {
 };
 struct DebCollEntry;
 // GLOBAL: LEGOBATMAN 0x009f7a50
-extern DebCollEntry *spherecolldata;
+DebCollEntry *spherecolldata;
+
+// GLOBAL: LEGOBATMAN 0x009f7980
+i32 numspherecolldata;
 
 // FUNCTION: LEGOBATMAN 0x00560870
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale,
@@ -664,6 +670,9 @@ i32 NuGScnNumSpecials(NUGSCN *);
 
 NUVEC edanim_cam_pos;
 
+// GLOBAL: LEGOBATMAN 0x00a28b28
+i32 edanim_nearest_param_id;
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560cb0
 void edanimDetermineNearestAnim(f32 distance) {
@@ -872,7 +881,7 @@ void edanimParticleCreate(NUVEC *position) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009f7a10
-extern i32 edanim_page_on[8];
+i32 edanim_page_on[8];
 
 // FUNCTION: LEGOBATMAN 0x00560c30
 extern "C" void edanimStopPage(i32 page) { edanim_page_on[page] = 0; }
