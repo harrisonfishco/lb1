@@ -15,7 +15,7 @@ steam_exe    = EXE="$(1)" LB1_VERSION=steam tools/builds.py --verify >/dev/null
 HYBRID_OPTS  = $(if $(filter 0,$(STUBS)),--no-stubs) $(if $(SKIP),--skip $(SKIP)) $(if $(REPLAY),--replay "$(REPLAY)")
 
 # --- compiler (make vc8) ----------------------------------------------------
-TOOLCHAIN ?= toolchain
+TOOLCHAIN ?= $(or $(LB1_TOOLCHAIN),toolchain)
 VC8       ?= $(TOOLCHAIN)/msvc8
 WINSDK6   ?= $(TOOLCHAIN)/msvc8/PlatformSDK
 
@@ -39,6 +39,14 @@ refresh-gog: verify-steam
 # fetch + verify the later libcmt.lib/libcpmt.lib Steam's exe was linked with, into $(TOOLCHAIN)/msvc8-runtime
 steam-crt:
 	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8-runtime
+
+# fetch + verify the libraries the exe links that no SDK of make vc8 has (tools/vendor.json), into $(TOOLCHAIN)
+vendor:
+	python3 tools/vendor.py $(TOOLCHAIN)
+
+# link src/ and the vendors' libraries into build/LEGOBatman.exe, without anything from orig/ (tools/exe.py)
+exe: vendor
+	tools/exe.py
 
 # compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
 match:
@@ -152,4 +160,4 @@ GAME_EXE    := LEGOBatman.exe
 GAME_VERIFY := verify-steam
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup hybrid steam-hybrid gog-hybrid playtest steam-crt match match-v fmt fmt-check vc8 setup
+.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup hybrid steam-hybrid gog-hybrid playtest steam-crt vendor exe match match-v fmt fmt-check vc8 setup

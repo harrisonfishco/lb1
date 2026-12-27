@@ -42,6 +42,27 @@ Microsoft's update KB971090 (#566). It lands in `toolchain/msvc8-runtime/lib/`.
 Only a real link of Steam's exe needs it, so nothing uses it yet and CI does
 not fetch it.
 
+## linking the exe
+
+```
+make vendor         # the libraries make vc8 lacks: NVIDIA's nvapi.lib (440 KB, MIT)
+make exe            # link src/ into build/LEGOBatman.exe (runs make vendor)
+```
+
+`make exe` (`tools/exe.py`) links the objects of `make match` with the libraries
+of the toolchain. It does not read `orig/`, and it does not aim at the original's
+layout. It fails while `src/` lacks a symbol or defines one twice, and lists them
+all in `build/exe-link.txt`. `build/exe-dups.txt` has every symbol that several
+objects define: where inline functions or vtables of one name differ, the linker
+keeps the first and says nothing.
+
+- `tools/vendor.json` pins what `make vendor` fetches by commit and sha256, in
+  the format of `vc8/toolchain.json`. It lands in `toolchain/nvapi/`.
+- `tools/exe/binkw32.txt` names what the game imports from `binkw32.dll`. The
+  import library is made from it; the DLL is the player's own.
+- `tools/exe/nvidia.cpp` stands in for four NVIDIA functions that no public
+  library has.
+
 ## flags
 
 `CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy

@@ -30,7 +30,7 @@ No legal conclusions are drawn here.
 | SDK libraries, code | 365,910 | 0 | `make vc8` and, for Steam, `make steam-crt` (section 2), then the link | nothing |
 | SDK libraries, data | 366,136 | 0 | same | nothing |
 | unattributed code in the library ranges | 2,563 | 0 | 1,276 B: import thunks, from the link; 1,287 B: unknown (section 2) | nothing if a library turns up, else source |
-| NVIDIA code in the game ranges, and `CONST` | 1,543 | 0 | NVIDIA's `nvapi.lib`, in no downloaded SDK | nothing |
+| NVIDIA code in the game ranges, and `CONST` | 1,543 | 0 | `make vendor`: NVIDIA's public `nvapi.lib`, a later one, so not these bytes; `tools/exe/nvidia.cpp` for what it lacks | a source file for four functions |
 | media resources: icons, GDF, two SPAFILE blobs | 1,516,106 | 0 | extracted from the user's exe into a gitignored `.res` | a `.rc` or an extractor |
 | version and manifest resources | 1,386 | 0 | same `.res`, or written by hand | a `.rc` or nothing |
 | game data: strings, vtables, tables, shaders | 1,126,156 | 116,951 | see below | see below |
@@ -135,8 +135,14 @@ compiler emits for the game's own objects. `[likely]`
   `NVPMQueryInterface`. `[confirmed]`
 - Two nvapi functions (`0x53249a`, `0x532846`, 240 B, plus 972 B of `jmp` stubs
   after them) are hand-written asm that
-  fill a function table, in two copies. No downloaded SDK has `nvapi.lib`.
-  `[confirmed]` C cannot produce them.
+  fill a function table, in two copies. `[confirmed]` C cannot produce them.
+- The first copy is an old `nvapi.lib`. NVIDIA publishes a current one under MIT
+  (https://github.com/NVIDIA/nvapi), and `make vendor` fetches it. It has all
+  the documented functions the game calls, but not these bytes, and not three
+  undocumented ones (`0x53267c`, `0x532682`, `0x532688`, about SLI). `[confirmed]`
+- The second copy is of PerfKit's nvpmapi, a profiler; the game calls one
+  function of it (`0x5328b6`). `[confirmed]` `make exe` has
+  `tools/exe/nvidia.cpp` in place of these four.
 - The OpenAutomate client glue is already decompiled in
   `src/batman/pc/openautomate_unk.cpp`.
 - Bink is only an import of `binkw32.dll`.
@@ -255,7 +261,8 @@ In order.
    Two signs of a wrong file boundary: a `static` function called from another
    of our files (12 pairs of files), and header helpers out of the fixed order
    above (18 files, each likely two originals).
-6. **Unattributed vendor code.** `nvapi.lib` (1,212 B) and 1,287 B unknown.
+6. **Vendor code.** The old `nvapi.lib` and nvpmapi (1,212 B): the public
+   `nvapi.lib` links in their place, but has other bytes. 1,287 B are unknown.
    Steam's `libcmt.lib` comes from `make steam-crt`; no link uses it yet.
 7. **`.res` from the user's exe**: 34 resources, 1,517,492 B.
 8. **Post-link stamp**: TimeDateStamp, PDB path and GUID, checksum.

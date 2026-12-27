@@ -49,6 +49,20 @@ checking the licence and the engine revision.
 - **lego-batman-recomp** — experimental static recompilation of this exe.
   https://github.com/Heus-Sueh/lego-batman-recomp
 
+## libraries the exe is linked with
+
+`make exe` links them; none of their files is in this repo. "SDK" means that
+`make vc8` fetches it from Microsoft, under the licence of that SDK.
+
+| library | from | licence |
+|---|---|---|
+| C and C++ runtime (`libcmt`, `libcpmt`) | Visual C++ 2005 SP1 | Microsoft's, not redistributable by us |
+| Windows import libraries, `uuid`, `wbemuuid` | the Platform SDK with it | same |
+| Direct3D 9, D3DX, DirectSound, DirectInput, XInput, DxErr | DirectX SDK, August 2007 | same |
+| NVAPI (`nvapi.lib`) | https://github.com/NVIDIA/nvapi , pinned in `tools/vendor.json` (`make vendor`) | MIT, © NVIDIA Corporation & affiliates; its `License.txt` is installed beside it |
+| Bink (`binkw32.dll`) | RAD Game Tools; only imported, from the player's copy of the game | proprietary, nothing of it is used to build |
+| libogg, libvorbis | Xiph.Org, decompiled in `src/lib/` | BSD |
+
 ## engine and format documentation
 
 - TT modding wiki: https://ttmodding.fandom.com/wiki/Engine (GSC, GHG,

@@ -1,0 +1,19 @@
+{
+  "nvapi": {
+    "name": "NVIDIA NVAPI",
+    "git": {
+      "url": "https://github.com/NVIDIA/nvapi",
+      "commit": "51e5aae4bc40c3ccd3fb7d4dfd94256e7bfc496e"
+    },
+    "files": {
+      "x86/nvapi.lib": {
+        "from": "x86/nvapi.lib",
+        "sha256": "a978cfd614997950695475385ec9a455274c70175854cdfda86fcf3156c4f68e"
+      },
+      "License.txt": {
+        "from": "License.txt",
+        "sha256": "84726b60c17fe0f71f92a6c074c3d4087370886eba5d21ccc4ec55db37d6c8ba"
+      }
+    }
+  }
+}
