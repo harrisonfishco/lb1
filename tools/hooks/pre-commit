@@ -1,17 +1,7 @@
 #!/usr/bin/env bash
-# LB1 pre-commit, for commits that touch src/ or the name lists
-# (tools/symbols/confirmed.txt, rejected.txt):
-#   0. name lists changed: re-run tools/macnames.py (needs the exe, and the
-#      Mac binary in orig/donors/) and stage tools/symbols/pc-names.csv
-#   1. clang-format the staged sources (re-staged; files with unstaged edits
-#      are only checked, so nothing you didn't stage sneaks in)
-#   2. re-run the match harness on them (whole tree if a header changed);
-#      refuse the commit if a // FUNCTION: no longer matches (bytes or
-#      relocation targets) or if tools/manifest.py (what CI runs) disagrees:
-#      tools/match.py takes a function that is only the first bytes of the
-#      original's, and an address that is no function start; the manifest
-#      takes neither. The two share one set of objects in build/
-#      (tools/match.py compile_tu), so each file is compiled once
+# LB1 pre-commit: when the name lists changed (tools/symbols/confirmed.txt, rejected.txt), re-run tools/macnames.py
+# (needs the exe, and the Mac binary in orig/donors/) and stage tools/symbols/pc-names.csv. Then the shared checks of
+# tools/decomp-tools/annotated/hooks/pre-commit, for commits that touch src/.
 # Nothing else generated is committed here: the files derived from the exe
 # (tools/symbols/fuzzy.tsv, sizes.tsv, manifest.tsv, ...) would make every PR
 # touch tools/ and conflict with each other. The maintainer regenerates them
@@ -22,17 +12,10 @@ set -euo pipefail
 [ $# -eq 0 ] || { sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
 
-# need the devshell (lief/pefile/capstone, clang-format, wibo, VC8 env)
-if ! python3 -c 'import pefile, capstone' 2>/dev/null || ! command -v clang-format >/dev/null; then
-  exec nix develop --command "$0" "$@"
-fi
-
-staged=$(git diff --cached --name-only --diff-filter=ACMR -- src/)
-names=$(git diff --cached --name-only --diff-filter=ACMR -- tools/symbols/confirmed.txt tools/symbols/rejected.txt)
-[ -z "$staged" ] && [ -z "$names" ] && exit 0
-
-# 0. names
-if [ -n "$names" ]; then
+if ! git diff --cached --quiet --diff-filter=ACMR -- tools/symbols/confirmed.txt tools/symbols/rejected.txt; then
+  if ! python3 -c 'import pefile, capstone' 2>/dev/null; then
+    exec nix develop --command "$0"
+  fi
   if [ -f "orig/donors/mac/LEGO Batman" ] && [ -f orig/LEGOBatman.exe ]; then
     echo "pre-commit: name lists changed; re-pairing Mac names"
     tools/macnames.py 2>&1 | tail -1
@@ -41,40 +24,4 @@ if [ -n "$names" ]; then
     echo "pre-commit: name lists changed but orig/donors/mac/LEGO Batman or orig/LEGOBatman.exe is missing; run make refresh where both are" >&2
   fi
 fi
-
-# 1. format
-code=$(printf '%s\n' $staged | grep -E '\.(c|cpp|h)$' || true)
-for f in $code; do
-  if git diff --quiet -- "$f"; then
-    clang-format -i "$f" && git add "$f"
-  elif ! clang-format --dry-run -Werror "$f" 2>/dev/null; then
-    echo "pre-commit: $f is not formatted and has unstaged edits; run make fmt and stage it" >&2
-    exit 1
-  fi
-done
-
-# 2. match
-srcs=$(printf '%s\n' $code | grep -E '\.(c|cpp)$' || true)
-VC8=${VC8:-toolchain/msvc8}
-if [ -n "$code" ] && [ -f "$VC8/bin/cl.exe" ]; then
-  printf '%s\n' $code | grep -qE '\.h$' && srcs=""     # header changed: check every TU
-  mkdir -p build
-  if ! NO_COLOR=1 tools/match.py $srcs > build/pre-commit-match.log 2>&1; then
-    grep -E '^(DIFF|MISS|  wrong target|  original is)' build/pre-commit-match.log || tail -20 build/pre-commit-match.log
-    echo "pre-commit: functions above no longer match; fix them or mark them // STUB:" >&2
-    exit 1
-  fi
-  echo "pre-commit: $(tail -1 build/pre-commit-match.log)"
-  # same judge as CI, so a commit that passes here passes there
-  if ! NO_COLOR=1 tools/manifest.py verify -s $srcs > build/pre-commit-manifest.log 2>&1; then
-    grep -E '^(DIFF|LINT|DUP)' build/pre-commit-manifest.log || tail -20 build/pre-commit-manifest.log
-    echo "pre-commit: the manifest (make check, what CI runs) rejects the above; fix them or mark them // STUB:" >&2
-    exit 1
-  fi
-  echo "pre-commit: $(grep -E 'match the manifest' build/pre-commit-manifest.log)"
-elif [ -n "$code" ]; then
-  echo "pre-commit: no VC8 toolchain (make vc8); skipping the match check" >&2
-fi
-
-# names in src/ that contradict tools/symbols/confirmed.txt (warning only)
-tools/decomp.py namecheck | sed 's/^/pre-commit: warning: /' >&2 || true
+exec tools/decomp-tools/annotated/hooks/pre-commit

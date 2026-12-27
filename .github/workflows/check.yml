@@ -137,10 +137,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0 # the site's chart is the history
-      - name: progress
-        run: python3 tools/progress.py --complete
       - name: ref/saga, ref/saga-pc (the todo list's saga columns), the shared tools
         run: git submodule update --init --depth 1
+      - name: progress
+        run: python3 tools/progress.py --complete
       - name: site
         run: |
           echo '[]' >"$RUNNER_TEMP/contributors.json"
