@@ -21,3 +21,12 @@ typedef struct nucamera_s { // size 0x6c
   f32 portal_nearclip;      // 0x5c
   NUVEC scale;              // 0x60
 } NUCAMERA;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+// GLOBAL: LEGOBATMAN 0x029f3d20
+extern NUCAMERA global_camera;
+#ifdef __cplusplus
+}
+#endif

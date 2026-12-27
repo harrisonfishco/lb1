@@ -798,7 +798,6 @@ void NuRndrSphere(nuvec_s *center, f32 radius, i32 colour, f32 a);
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecScale(NUVEC *out, NUVEC *v, float s);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-extern "C" NUCAMERA global_camera;
 
 struct Unk00730b40Vert {
   f32 x, y, z, w;
@@ -3098,12 +3097,6 @@ struct ClipVisibility7338b0 {
   u8 *instance_tree_bits; // 0x24
 };
 
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
-// GLOBAL: LEGOBATMAN 0x029f3d54
-extern f32 FadeCamY;
-// GLOBAL: LEGOBATMAN 0x029f3d58
-extern f32 FadeCamZ;
 i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *min, nuvec_s *max,
                                        f32 far_clip);
 f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end);
@@ -3166,7 +3159,7 @@ static void FUN_007338b0(ClipScene7338b0 *scene,
     }
     if (visible == 1 && (flags & 1) != 0) {
       __declspec(align(16)) NUVEC4 delta;
-      VecSub7338b0(delta, *(NUVEC4 *)&FadeCamX,
+      VecSub7338b0(delta, *(NUVEC4 *)(NUVEC *)&global_camera.mtx.m30,
                    scene->clip_bounds[instance_index * 2]);
       f32 distance = LenSq7338b0(delta);
       if (scene->fade_levels[clip_index] != 0.0f) {
@@ -3263,9 +3256,9 @@ static void FUN_00733bf0(ClipScene7338b0 *scene) {
     if (*range != 0.0f) {
       if ((scene->visibility_flags[group_index] & 0x20) != 0) {
         __declspec(align(16)) NUVEC4 delta;
-        delta.x = FadeCamX.x - scene->clip_bounds[group_index * 2].x;
-        delta.y = FadeCamY - scene->clip_bounds[group_index * 2].y;
-        delta.z = FadeCamZ - scene->clip_bounds[group_index * 2].z;
+        delta.x = global_camera.mtx.m30 - scene->clip_bounds[group_index * 2].x;
+        delta.y = global_camera.mtx.m31 - scene->clip_bounds[group_index * 2].y;
+        delta.z = global_camera.mtx.m32 - scene->clip_bounds[group_index * 2].z;
         f32 distance =
             (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
         while (*range > distance) {
@@ -3393,8 +3386,6 @@ struct RPV_PREFIX {
 };
 // GLOBAL: LEGOBATMAN 0x009a19e8
 extern RPV_PREFIX RenderPostViewportPrefix;
-// GLOBAL: LEGOBATMAN 0x029f3d20
-extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x029e6410
 extern u8 g_unk029e6410[];
 
@@ -3954,10 +3945,6 @@ struct Frustum00736e20 {
 };
 
 extern int g_unk029ee87c;
-f32 g_unk029f3d60;
-f32 g_unk029f3d68;
-f32 g_unk029f3d6c;
-f32 g_unk029f3d70;
 f32 g_unk009a7878[3] = {0.0f, 1.0f, 0.0f};
 extern i32 g_unk00adf718;
 extern i32 g_unk00adf71c;
@@ -4148,8 +4135,9 @@ void Frustum00736e20::FUN_00737020() {
     FUN_006889b0(&m120, f38, f40, f3c, f34);
     m1c0 = m120;
     NuMtxMulH(&m200, &m180, &m1c0);
-    FUN_006889b0(&m0a0, g_unk029f3d60 * 180.0 / 3.1415927410125732,
-                 1.0f / g_unk029f3d68, g_unk029f3d6c, g_unk029f3d70);
+    FUN_006889b0(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
+                 1.0f / global_camera.aspect, global_camera.near_clip,
+                 global_camera.far_clip);
     NuMtxInv(&m060, &global_camera.mtx);
     if (on != 0) {
       FUN_00736e20();
@@ -4157,8 +4145,9 @@ void Frustum00736e20::FUN_00737020() {
     return;
   }
   if (mode == 1) {
-    FUN_006889b0(&m0a0, g_unk029f3d60 * 180.0 / 3.1415927410125732,
-                 1.0f / g_unk029f3d68, g_unk029f3d6c, g_unk029f3d70);
+    FUN_006889b0(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
+                 1.0f / global_camera.aspect, global_camera.near_clip,
+                 global_camera.far_clip);
     NuMtxInv(&m060, &global_camera.mtx);
     if (on != 0) {
       *(u32 **)NuDisplayListStreamCursor =
@@ -4187,8 +4176,9 @@ void Frustum00736e20::FUN_00737020() {
   if (g_unk00adf71c == 0) {
     return;
   }
-  FUN_006889b0(&m0a0, g_unk029f3d60 * 180.0 / 3.1415927410125732,
-               1.0f / g_unk029f3d68, g_unk029f3d6c, g_unk029f3d70);
+  FUN_006889b0(&m0a0, global_camera.fov * 180.0 / 3.1415927410125732,
+               1.0f / global_camera.aspect, global_camera.near_clip,
+               global_camera.far_clip);
   NuMtxInv(&m060, &global_camera.mtx);
   if (on != 0) {
     *(u32 **)NuDisplayListStreamCursor =
@@ -7476,7 +7466,7 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *matrix, int skinned,
   NuVecAdd(&center, &special->bounds_min, &special->bounds_max);
   NuVecScale(&center, &center, 0.5f);
   NuVecMtxTransform(&center, &center, matrix);
-  f32 distance = NuVecDistSqr(&center, &FadeCamX, NULL);
+  f32 distance = NuVecDistSqr(&center, (NUVEC *)&global_camera.mtx.m30, NULL);
   if (distance < 0.0f) {
     distance = 0.0f;
   }
@@ -8566,8 +8556,9 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
       continue;
     }
     NUVEC4 *bounds = display->clip_bounds + instance * 2;
-    __declspec(align(16)) NUVEC delta = {
-        FadeCamX.x - bounds->x, FadeCamX.y - bounds->y, FadeCamX.z - bounds->z};
+    __declspec(align(16)) NUVEC delta = {global_camera.mtx.m30 - bounds->x,
+                                         global_camera.mtx.m31 - bounds->y,
+                                         global_camera.mtx.m32 - bounds->z};
     f32 fade_level = display->fade_levels[clip];
     if (fade_level != 0.0f) {
       f32 distance =

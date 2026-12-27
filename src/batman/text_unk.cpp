@@ -1,6 +1,7 @@
 // batman/, file unknown (between LoadPerm2 and Text_LoadStrings).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamefog_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -321,8 +322,6 @@ void FUN_004090c0(void) {
   }
 }
 
-extern f32 DAT_00a97cb0, DAT_00a97cb4, DAT_00a97cb8, DAT_00a97cd8, DAT_00a97cdc;
-extern i32 DAT_00a97cbc;
 void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i);
 
@@ -331,8 +330,8 @@ void Unk_00409130(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00409140
 void FUN_00409140(void) {
-  FUN_006f0220(DAT_00a97cb0, DAT_00a97cb4, DAT_00a97cbc, 0, 0, 1, DAT_00a97cb8,
-               DAT_00a97cd8, DAT_00a97cdc);
+  FUN_006f0220(GameFog.start, GameFog.end, (i32)GameFog.colour, 0, 0, 1,
+               GameFog.density, GameFog.f38, GameFog.f3c);
 }
 
 // FUNCTION: LEGOBATMAN 0x004f9a60

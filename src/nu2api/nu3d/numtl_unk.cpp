@@ -7,6 +7,7 @@
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
+#include "nucamera.h"
 #include "nudynamiclight_unk.h"
 #include "nurndrstat.h"
 #include "pc/pc_types.h"
@@ -1291,8 +1292,6 @@ extern struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
 extern i32 PCShadowPacketCount;
 // GLOBAL: LEGOBATMAN 0x029f2b14
 extern i32 g_unk029f2b14;
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
 
 struct Unk7258f0Cyl;
 struct Unk7272d0Face;
@@ -1322,16 +1321,18 @@ void FUN_00727880(i32 unused0, i32 unused1) {
       high = -10000000.0f;
       near_value = ((Unk29e6960Packet *)PCShadowPackets)[i].near_value;
       far_value = ((Unk29e6960Packet *)PCShadowPackets)[i].far_value;
-      distance =
-          (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m30 - FadeCamX.x) *
-              (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m30 -
-               FadeCamX.x) +
-          (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m31 - FadeCamX.y) *
-              (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m31 -
-               FadeCamX.y) +
-          (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m32 - FadeCamX.z) *
-              (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m32 -
-               FadeCamX.z);
+      distance = (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m30 -
+                  global_camera.mtx.m30) *
+                     (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m30 -
+                      global_camera.mtx.m30) +
+                 (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m31 -
+                  global_camera.mtx.m31) *
+                     (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m31 -
+                      global_camera.mtx.m31) +
+                 (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m32 -
+                  global_camera.mtx.m32) *
+                     (((Unk29e6960Packet *)PCShadowPackets)[i].matrix.m32 -
+                      global_camera.mtx.m32);
       if (distance >= far_value * far_value) {
         visible = 0;
         continue;

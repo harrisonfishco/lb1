@@ -109,4 +109,3 @@ extern NUMTX NuMtxSetIdentityTemplate;
 extern NUMTX vmtx;
 extern NUVEC NuPortalWorldCamera;
 extern VUFNT *system_qfont;
-extern f32 g_unk029f3d6c;

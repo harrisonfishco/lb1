@@ -3900,7 +3900,6 @@ extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
                            const nuvec_s *right);
 
 #include "nucamera.h"
-extern "C" NUCAMERA global_camera;
 
 void RenderPostViewportReset(void);
 
@@ -4654,13 +4653,11 @@ extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
   m->m32 = position->z;
 }
 
-extern NUVEC g_unk029f3d40;
-
 // FUNCTION: LEGOBATMAN 0x00730730
 void FUN_00730730(f32 *m, NUVEC *dir) {
   NUVEC *row0 = (NUVEC *)m;
   NUVEC *row1 = (NUVEC *)(m + 4);
-  NuVecCross(row0, dir, &g_unk029f3d40);
+  NuVecCross(row0, dir, (NUVEC *)&global_camera.mtx.m20);
   NuVecNorm(row0, row0);
   *row1 = *dir;
   NuVecCross((NUVEC *)(m + 8), row0, row1);

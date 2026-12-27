@@ -2,6 +2,7 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/nu3d/nurndrlibscene.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -235,8 +236,6 @@ void rtlApplySetScale(void *a, struct RtlSrchView *p, void *c, i32 d, void *e,
 // GLOBAL: LEGOBATMAN 0x00ad08c8
 extern u8 LevelLightingData[0x2ec];
 f32 LevelLightingAmbient[3];
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
 f32 rtlSpecularValue(char *p);
 void Unk_0058cbc0(char *p, f32 v);
 void FUN_0058c4f0(char *obj);
@@ -298,10 +297,12 @@ void SetLevelLights(void *set, f32 scale) {
   LvlAmbient4 ambient;
   rtlResetEx((char *)(((char *)LevelLightingData)), 1);
   ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
-      set, ((char *)LevelLightingData), &FadeCamX, 0, 0x10, 1.0f, 2);
+      set, ((char *)LevelLightingData), (NUVEC *)&global_camera.mtx.m30, 0,
+      0x10, 1.0f, 2);
   SetLights_Specular_RTLDATA(((char *)LevelLightingData), scale);
   ((void (*)(void *, void *, void *, i32, i32, f32, i32))rtlApplySetScale)(
-      set, ((char *)LevelLightingData), &FadeCamX, 0, 0x10, 1.0f, 0);
+      set, ((char *)LevelLightingData), (NUVEC *)&global_camera.mtx.m30, 0,
+      0x10, 1.0f, 0);
   if (rtlSpecularValue(((char *)LevelLightingData)) == 0.0f) {
     Unk_0058cbc0(((char *)LevelLightingData), old_specular);
   }
@@ -839,8 +840,6 @@ f32 g_unk00ad0bd4;
 extern f32 dof_fstop;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
-// GLOBAL: LEGOBATMAN 0x029f3d60
-extern f32 g_unk029f3d60;
 // GLOBAL: LEGOBATMAN 0x00965924
 f32 g_unk00965924 = 0.004f;
 // GLOBAL: LEGOBATMAN 0x00965920
@@ -880,7 +879,7 @@ void FUN_0063f0f0(void) {
       g_unk00ad0bd4 = (target - g_unk00ad0bd4) * 0.00390625 + g_unk00ad0bd4;
       if (g_unk00ad0bd4 > 0.0f && g_unk00ad0bd4 < g_unk0086e14c) {
         blk.f3 = NuVecDist(&GameCam->position, &pos, 0);
-        blk.f2 = NuCameraFOVToFocalLen(g_unk029f3d60);
+        blk.f2 = NuCameraFOVToFocalLen(global_camera.fov);
         blk.f1 = NuCameraCalcAperture(blk.f2, g_unk00ad0bd4);
         blk.f2 = g_unk00965924 * blk.f2;
         blk.active = 1;
@@ -2453,7 +2452,6 @@ char *Unk_InlineUser_00644ab0(GameObject_s *obj, char *w, char *p) {
 
 struct BURN_SET;
 struct BURN_PARAMETERS;
-struct Unk714980Block;
 extern i32 netclient;
 
 struct BurnParams00439fd0 {
@@ -2481,8 +2479,6 @@ struct BurnWorld00439fd0 {
 struct CutStopInfo_unk;
 extern CutStopInfo_unk *g_unk00acb71c;
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
 void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,
                              NUVEC *camera_position, f32 frame_time);
 void Unk_SetPostBlock(void *unused, BURN_PARAMETERS *src);
@@ -2500,8 +2496,8 @@ void FUN_00439fd0(void *view) {
       ((BurnWorld00439fd0 *)WORLD)->burnset != NULL) {
     edrtlCalculateBurnoutEx(
         (struct BURN_SET *)(((BurnWorld00439fd0 *)WORLD)->burnset),
-        (BURN_PARAMETERS *)&parameters, (nuvec_s *)(((char *)&FadeCamX)),
-        FRAMETIME);
+        (BURN_PARAMETERS *)&parameters,
+        (nuvec_s *)(((char *)(NUVEC *)&global_camera.mtx.m30)), FRAMETIME);
   }
   if (parameters.intensity > 0.0f) {
     Unk_SetPostBlock(view, (BURN_PARAMETERS *)&parameters);

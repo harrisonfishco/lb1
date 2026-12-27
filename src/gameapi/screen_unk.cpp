@@ -11,6 +11,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "gameapi_types.h"
+#include "gamefog_unk.h"
 
 struct nuhspecial_s;
 
@@ -554,7 +555,6 @@ void HideAllSpecials(Unk005a46b0Obj *obj) {
   }
 }
 
-extern f32 DAT_00a97cb8;
 void FUN_00409140(void);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -562,8 +562,8 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 // FUNCTION: LEGOBATMAN 0x005a4700
 void FUN_005a4700(char *obj) {
   if (*(char **)(obj + 0x53bc) != 0) {
-    f32 saved = DAT_00a97cb8;
-    DAT_00a97cb8 = 0.0f;
+    f32 saved = GameFog.density;
+    GameFog.density = 0.0f;
     FUN_00409140();
     i32 i = 0;
     if (*(i32 *)(obj + 0x53b8) > 0) {
@@ -577,12 +577,11 @@ void FUN_005a4700(char *obj) {
         off += 12;
       } while (i < *(i32 *)(obj + 0x53b8));
     }
-    DAT_00a97cb8 = saved;
+    GameFog.density = saved;
     FUN_00409140();
   }
 }
 
-extern f32 DAT_00a97cb4;
 extern struct nucamera_s *pNuCam;
 
 // FUNCTION: LEGOBATMAN 0x005a4780
@@ -596,13 +595,13 @@ void FUN_005a4780(nuhspecial_s *sp) {
   mtx.m30 = c[0x30 / 4];
   mtx.m31 = c[0x34 / 4];
   mtx.m32 = c[0x38 / 4];
-  f32 sv8 = DAT_00a97cb8;
-  f32 svc = DAT_00a97cb4;
-  DAT_00a97cb8 = 0.0f;
+  f32 sv8 = GameFog.density;
+  f32 svc = GameFog.end;
+  GameFog.density = 0.0f;
   FUN_00409140();
   NuSpecialDrawAt(sp, &mtx);
-  DAT_00a97cb8 = sv8;
-  DAT_00a97cb4 = svc;
+  GameFog.density = sv8;
+  GameFog.end = svc;
   FUN_00409140();
 }
 
@@ -614,18 +613,6 @@ void GameFog_Reset(void) {
   GameFogSet = 0;
   GameFogTime = 0.0f;
 }
-struct GameFog_unk {
-  f32 colour_channels[4]; // 0x00
-  f32 start;              // 0x10
-  f32 end;                // 0x14
-  f32 density;            // 0x18
-  u32 colour;             // 0x1c
-  f32 low_quality_density;
-  f32 low_quality_colour_channels[4]; // 0x24
-  u32 low_quality_colour;             // 0x34
-  f32 f38;
-  f32 f3c;
-};
 struct FogSet_unk {
   f32 start;               // 0x00
   f32 end;                 // 0x04

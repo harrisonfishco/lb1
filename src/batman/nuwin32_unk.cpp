@@ -8,6 +8,7 @@
 #include <windows.h>
 
 // needs windows.h first
+#include "../nu2api/nu3d/pc/pcframestats.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "batman_types.h"
 #include "windowoptions_unk.h"
@@ -61,10 +62,8 @@ struct Unk_00525e80_s {
 // FUNCTION: LEGOBATMAN 0x00525e80
 void Unk_00525e80_s::Set(u8 v) { value = v; }
 
-struct PC_FRAME_STATS {
-  char raw[0x48];
-};
-extern PC_FRAME_STATS PcFrameStats;
+// GLOBAL: LEGOBATMAN 0x009d1054
+PC_FRAME_STATS PcFrameStats;
 
 // FUNCTION: LEGOBATMAN 0x00525e90
 extern "C" void PcFrameStatsReset(void) {
