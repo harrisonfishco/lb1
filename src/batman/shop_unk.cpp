@@ -104,7 +104,8 @@ struct InteractiveDisplayManager {
 struct Unk004e59a0Ent {
   i16 id;
   u8 b2;
-  char pad3[5];
+  i8 b3;
+  void *area;
   u32 f8;
 };
 
@@ -112,7 +113,8 @@ Unk004e59a0Ent *g_unk009ccd18;
 i32 g_unk009ccca0;
 i32 g_unk00ab08fc;
 i32 COMPLETIONPOINTS;
-i32 g_unk00ab08c8;
+// GLOBAL: LEGOBATMAN 0x00ab08b4
+extern i32 CompletionPointInfo[7];
 
 // FUNCTION: LEGOBATMAN 0x004e59a0
 void Unk_004e59a0(Unk004e59a0Ent *e) {
@@ -125,7 +127,7 @@ void Unk_004e59a0(Unk004e59a0Ent *e) {
       }
       if (e->f8 > 0 && e->b2 != 3 && e->b2 != 4) {
         COMPLETIONPOINTS += g_unk00ab08fc;
-        g_unk00ab08c8 += g_unk00ab08fc;
+        CompletionPointInfo[5] += g_unk00ab08fc;
       }
       g_unk009ccca0++;
       e++;
@@ -188,8 +190,12 @@ struct ShopObj {
   char pad0[0xc7c];
   ShopDst *dst;
 };
-extern ShopSrc *g_unk009c58ec;
-u16 g_unk009c58f2;
+struct UnkCollection4f7920 {
+  ShopSrc *list;
+  u16 columns, count;
+  u8 pad08[0x18 - 8];
+};
+extern UnkCollection4f7920 g_unk009c58ec;
 
 i32 NuAtan2D(f32 dx, f32 dy);
 struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
@@ -243,8 +249,8 @@ static __declspec(noinline) void FUN_004e5b70(char *name) {
 // FUNCTION: LEGOBATMAN 0x004e5d80
 static void FUN_004e5d80(ShopObj *o) {
   i32 i = 0;
-  for (; i < g_unk009c58f2; i++) {
-    ShopSrc *s = g_unk009c58ec;
+  for (; i < g_unk009c58ec.count; i++) {
+    ShopSrc *s = g_unk009c58ec.list;
     u32 b = s[i].b;
     u16 a = s[i].a;
     o->dst[i].a = a;
@@ -931,11 +937,11 @@ void FUN_004e70a0(char *world) {
   memset(s->codes, 0, sizeof(s->codes));
   code_count = 0;
   s->character_count = 0;
-  for (i = 0; i < g_unk009c58f2; i++) {
+  for (i = 0; i < g_unk009c58ec.count; i++) {
     if (i >= 128) {
       break;
     }
-    char *e = (char *)&g_unk009c58ec[i];
+    char *e = (char *)&g_unk009c58ec.list[i];
     if (e != 0) {
       i32 id = *(i16 *)e;
       s->character_items[s->character_count].type = 1;
@@ -1424,8 +1430,9 @@ i32 g_unk009ccc48;
 i32 *GetUnk009ccc48Ptr() { return &g_unk009ccc48; }
 
 // FUNCTION: LEGOBATMAN 0x004e8b40
-extern i32 g_unk00943d74;
-i32 *GetUnk00943d74Ptr() { return &g_unk00943d74; }
+// GLOBAL: LEGOBATMAN 0x00943d74
+char g_unk00943d74[8] = "AAAAAA";
+i32 *GetUnk00943d74Ptr() { return (i32 *)g_unk00943d74; }
 
 extern void (*g_unk009ccc88)();
 static i32 g_unk009ccd2c = 0;
@@ -2698,7 +2705,7 @@ void Unk004ecdb0() {
   g_unk009ccd30 = 0;
   g_unk009ccd34 = 0;
   g_unk009ccd38 = 0;
-  memset(&g_unk00943d74, 'A', 6);
+  memset(g_unk00943d74, 'A', 6);
 }
 
 // FUNCTION: LEGOBATMAN 0x004ecde0
@@ -2706,7 +2713,7 @@ void Unk004ecde0(i32 mode, char *world) {
   char *p = world != 0 ? *(char **)(world + 0x53b0) : 0;
   if (mode != 0)
     return;
-  for (i32 i = 0; i < g_unk009c58f2 && i < 128; i++) {
+  for (i32 i = 0; i < g_unk009c58ec.count && i < 128; i++) {
     if (p != 0)
       (*(ShopListItem **)(p + 0xc7c))[i].unlocked = 1;
     ((u32 *)((*(char **)&Game_) + 0x7b88))[i / 32] |= (u32)((u64)1 << (i % 32));
@@ -3265,7 +3272,7 @@ i32 FUN_004ee0a0(void) {
         g_unk009ccc08 = 0x23;
       }
       g_unk009ccd24 = 0;
-      ((char *)&g_unk00943d74)[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
+      g_unk00943d74[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
       GameAudio_PlaySfx(0x42, 0, 0, 0);
     } else if (up) {
       g_unk009ccc08++;
@@ -3274,7 +3281,7 @@ i32 FUN_004ee0a0(void) {
         g_unk009ccc08 = 0;
       }
       g_unk009ccd24 = 0;
-      ((char *)&g_unk00943d74)[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
+      g_unk00943d74[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
       GameAudio_PlaySfx(0x42, 0, 0, 0);
     } else if (left) {
       g_unk009ccd20 = g_unk009ccd2c;
@@ -3282,7 +3289,7 @@ i32 FUN_004ee0a0(void) {
       if (g_unk009ccd2c < 0) {
         g_unk009ccd2c = 0;
       }
-      char c = ((char *)&g_unk00943d74)[g_unk009ccd2c];
+      char c = g_unk00943d74[g_unk009ccd2c];
       g_unk009ccd24 = 0;
       if (c == 0) {
         g_unk009ccc08 = 0;
@@ -3306,7 +3313,7 @@ i32 FUN_004ee0a0(void) {
       if (g_unk009ccd2c >= 6) {
         g_unk009ccd2c = 5;
       }
-      char c = ((char *)&g_unk00943d74)[g_unk009ccd2c];
+      char c = g_unk00943d74[g_unk009ccd2c];
       g_unk009ccd24 = 0;
       if (c == 0) {
         g_unk009ccc08 = 0;
@@ -3337,7 +3344,7 @@ i32 FUN_004ee0a0(void) {
     } else if (confirm) {
       u32 crc;
       i32 accepted;
-      ((char *)&g_unk00943d74)[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
+      g_unk00943d74[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
       memcpy(code, &g_unk00943d74, 6);
       code[6] = 0;
       crc = CRC_ProcessStringIgnoreCase(code);

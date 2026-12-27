@@ -823,9 +823,19 @@ static inline void NuVec4Transform(NUVEC4 *out, const NUVEC4 *in,
 }
 
 // GLOBAL: LEGOBATMAN 0x009a74a0
-extern NUVEC4 PostShadowSymmetricCorners[8];
+f32 PostShadowSymmetricCorners[8][4] = {
+    {-1.0f, -1.0f, -1.0f, 1.0f}, {-1.0f, 1.0f, -1.0f, 1.0f},
+    {1.0f, 1.0f, -1.0f, 1.0f},   {1.0f, -1.0f, -1.0f, 1.0f},
+    {-1.0f, -1.0f, 1.0f, 1.0f},  {-1.0f, 1.0f, 1.0f, 1.0f},
+    {1.0f, 1.0f, 1.0f, 1.0f},    {1.0f, -1.0f, 1.0f, 1.0f},
+};
 // GLOBAL: LEGOBATMAN 0x009a7520
-extern NUVEC4 PostShadowPositiveCorners[8];
+f32 PostShadowPositiveCorners[8][4] = {
+    {-1.0f, -1.0f, 0.0f, 1.0f}, {-1.0f, 1.0f, 0.0f, 1.0f},
+    {1.0f, 1.0f, 0.0f, 1.0f},   {1.0f, -1.0f, 0.0f, 1.0f},
+    {-1.0f, -1.0f, 1.0f, 1.0f}, {-1.0f, 1.0f, 1.0f, 1.0f},
+    {1.0f, 1.0f, 1.0f, 1.0f},   {1.0f, -1.0f, 1.0f, 1.0f},
+};
 
 // FUNCTION: LEGOBATMAN 0x00705ab0
 void PostShadowComputeBoundingSpace(const NUVEC4 *points, NUMTX *matrix) {
@@ -868,7 +878,8 @@ void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
                                      NUVEC4 *bottom, NUVEC4 *top,
                                      NUVEC4 *near_plane, NUVEC4 *far_plane) {
   const NUVEC4 *source =
-      zero_near ? PostShadowPositiveCorners : PostShadowSymmetricCorners;
+      (const NUVEC4 *)(zero_near ? PostShadowPositiveCorners
+                                 : PostShadowSymmetricCorners);
   NUVEC4 corners[8];
   for (i32 i = 0; i < 8; ++i) {
     NUVEC4 &out = corners[i];

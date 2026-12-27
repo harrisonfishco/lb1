@@ -217,10 +217,48 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+typedef struct nufpcomjmp_s {
+  char *name;
+  void (*fn)(NUFPAR *parser);
+} nufpcomjmp_s;
+void Backdrop_piece(NUFPAR *parser);
+void Backdrop_velx(NUFPAR *parser);
+void Backdrop_vely(NUFPAR *parser);
+void Backdrop_velz(NUFPAR *parser);
+void Backdrop_posx(NUFPAR *parser);
+void Backdrop_posy(NUFPAR *parser);
+void Backdrop_posz(NUFPAR *parser);
+void Backdrop_useBB(NUFPAR *parser);
+void Backdrop_sizex(NUFPAR *parser);
+void Backdrop_sizey(NUFPAR *parser);
+void Backdrop_sizez(NUFPAR *parser);
+void Backdrop_deletedist(NUFPAR *parser);
 // GLOBAL: LEGOBATMAN 0x009673a8
-extern char g_unk009673a8[];
+nufpcomjmp_s g_unk009673a8[13] = {
+    {"obj", (void (*)(NUFPAR *))Backdrop_piece},
+    {"velx", (void (*)(NUFPAR *))Backdrop_velx},
+    {"vely", (void (*)(NUFPAR *))Backdrop_vely},
+    {"velz", (void (*)(NUFPAR *))Backdrop_velz},
+    {"startposx", (void (*)(NUFPAR *))Backdrop_posx},
+    {"startposy", (void (*)(NUFPAR *))Backdrop_posy},
+    {"startposz", (void (*)(NUFPAR *))Backdrop_posz},
+    {"useBB", (void (*)(NUFPAR *))Backdrop_useBB},
+    {"sizex", (void (*)(NUFPAR *))Backdrop_sizex},
+    {"sizey", (void (*)(NUFPAR *))Backdrop_sizey},
+    {"sizez", (void (*)(NUFPAR *))Backdrop_sizez},
+    {"deletedist", (void (*)(NUFPAR *))Backdrop_deletedist},
+    {0, 0},
+};
+void Backdrop_piece2(NUFPAR *parser);
+void Backdrop_followed_by(NUFPAR *parser);
+void Backdrop_preceeded_by(NUFPAR *parser);
 // GLOBAL: LEGOBATMAN 0x00967410
-extern char g_unk00967410[];
+nufpcomjmp_s g_unk00967410[4] = {
+    {"obj", (void (*)(NUFPAR *))Backdrop_piece2},
+    {"followed_by", (void (*)(NUFPAR *))Backdrop_followed_by},
+    {"preceeded_by", (void (*)(NUFPAR *))Backdrop_preceeded_by},
+    {0, 0},
+};
 
 // FUNCTION: LEGOBATMAN 0x00658260
 void BackdropSys_Configure(BDWORLD_s *world, char *config) {

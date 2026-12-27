@@ -592,7 +592,7 @@ typedef struct nustringbank_s {
 // GLOBAL: LEGOBATMAN 0x00b03900
 NUSTRINGBANK StringBank[3];
 // GLOBAL: LEGOBATMAN 0x0099f30c
-extern NUWCHAR *NuBlankString;
+NUWCHAR *NuBlankString = (NUWCHAR *)L" ";
 
 // FUNCTION: LEGOBATMAN 0x006dc6b0
 int NuStringTableGetIdByName(char *name) {
@@ -962,7 +962,7 @@ struct NuFileDevice_s;
 extern NuFileDevice_s *g_unk0099f288;
 
 // GLOBAL: LEGOBATMAN 0x00af6528
-extern NUFILEDEVICE devices[];
+NUFILEDEVICE devices[16];
 // GLOBAL: LEGOBATMAN 0x00af318c
 int numdevices;
 int NuStrNICmp(const char *a, const char *b, int n);
@@ -991,7 +991,7 @@ NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00af41c0
-extern NUFILEDEVICE enum_devices[];
+NUFILEDEVICE enum_devices[16];
 // GLOBAL: LEGOBATMAN 0x00b00850
 int enum_numdevices;
 extern int nufile_lasterror;

@@ -184,20 +184,60 @@ struct Unk0058f780Obj {
   char pad[0x5b4];
   Unk0058f780Obj *next;
 };
-struct Unk00590650Obj;
-// GLOBAL: LEGOBATMAN 0x00a93de8
-Unk00590650Obj *g_unk00a93de8;
-// GLOBAL: LEGOBATMAN 0x00a93dec
-Unk0058f780Obj *g_unk00a93dec;
+
+struct Unk00590650Obj {
+  char pad0[4];
+  u8 f4;
+  u8 f5;
+  char pad6[2];
+  void *f8;
+  char padc[0x9c - 0xc];
+  u8 f9c;
+  char pad9d[0xac - 0x9d];
+  i32 fac;
+  char padb0[0x5b4 - 0xb0];
+  i32 f5b4;
+  i32 f5b8;
+  u8 f5bc;
+  void Init();
+  void Reset();
+  Unk00590650Obj();
+};
+
+struct Unk005905e0Obj {
+  i32 f0;
+  i32 f4;
+  Unk005905e0Obj();
+};
+
+// The stream manager.
+struct Unk590590 {
+  int pad0;
+  Unk005905e0Obj a[0x100];
+  int pad804;
+  Unk00590650Obj b[0x100];
+  i32 job_count; // 0x5c808
+  char pad5c80c[0x5c810 - 0x5c80c];
+  Unk00590650Obj *free_head;    // 0x5c810
+  Unk0058f780Obj *free_tail;    // 0x5c814
+  unsigned __int64 wait_cycles; // 0x5c818
+  i32 claimed_count;            // 0x5c820
+  u32 threads[3];               // 0x5c824
+  u32 thread_count;             // 0x5c830
+  u32 semaphore;                // 0x5c834
+  Unk590590();
+};
+
+extern Unk590590 g_unk00a375d8;
 
 // FUNCTION: LEGOBATMAN 0x0058f780
 void Unk_0058f780(Unk0058f780Obj *obj) {
-  if (g_unk00a93de8 == 0) {
-    g_unk00a93dec = obj;
-    g_unk00a93de8 = (Unk00590650Obj *)g_unk00a93dec;
+  if (g_unk00a375d8.free_head == 0) {
+    g_unk00a375d8.free_tail = obj;
+    g_unk00a375d8.free_head = (Unk00590650Obj *)g_unk00a375d8.free_tail;
   } else {
-    g_unk00a93dec->next = obj;
-    g_unk00a93dec = obj;
+    g_unk00a375d8.free_tail->next = obj;
+    g_unk00a375d8.free_tail = obj;
   }
   ((Unk0058f800Obj *)obj)->SetB4(4);
   obj->next = 0;
@@ -210,8 +250,6 @@ void Unk0058f800Obj::SetB4(i32 v) { *(i32 *)GetB4Addr() = v; }
 char *Unk0058f800Obj::GetB4Addr() { return &fb4; }
 #pragma optimize("", on)
 
-i32 g_unk00a93de0;
-
 #pragma optimize("", off)
 
 struct Unk0058fab0Obj {
@@ -221,7 +259,6 @@ struct Unk0058fab0Obj {
 };
 i32 Unk_0058f9a0(void);
 i32 *Unk_0058f9b0(void);
-unsigned __int64 g_unk00a93df0;
 extern "C" int printf(const char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x0058f8a0
@@ -243,15 +280,12 @@ void DebugPrintJobStatuses(void) {
   Unk_0058f9b0();
   printf("[%u] Jobs: not submitted [%u] waiting [%u] running [%u] finished "
          "[%u] total [%u] (%u wait-cycles)\n",
-         Unk_0058f9a0(), a, b, active, idle, n, (i32)g_unk00a93df0);
+         Unk_0058f9a0(), a, b, active, idle, n, (i32)g_unk00a375d8.wait_cycles);
 }
 
 // FUNCTION: LEGOBATMAN 0x0058f9a0
-i32 Unk_0058f9a0(void) { return g_unk00a93de0; }
+i32 Unk_0058f9a0(void) { return g_unk00a375d8.job_count; }
 #pragma optimize("", on)
-
-struct Unk590590;
-extern Unk590590 g_unk00a375d8;
 
 #pragma optimize("", off)
 // FUNCTION: LEGOBATMAN 0x0058f9b0
@@ -365,13 +399,12 @@ struct Unk0058fce0Obj {
 #pragma optimize("", off)
 
 void Unk_00590300(i32 a);
-extern unsigned __int64 g_unk00a93df0;
 
 // FUNCTION: LEGOBATMAN 0x0058fbc0
 void Unk0058fbc0(Unk0058f800Obj *obj) {
   while (obj && obj->IsB4NotThree()) {
     Unk_00590300(1);
-    g_unk00a93df0++;
+    g_unk00a375d8.wait_cycles++;
   }
 }
 
@@ -451,25 +484,6 @@ struct Unk0058feb0Obj {
   i32 Init();
 };
 
-struct Unk00590650Obj {
-  char pad0[4];
-  u8 f4;
-  u8 f5;
-  char pad6[2];
-  void *f8;
-  char padc[0x9c - 0xc];
-  u8 f9c;
-  char pad9d[0xac - 0x9d];
-  i32 fac;
-  char padb0[0x5b4 - 0xb0];
-  i32 f5b4;
-  i32 f5b8;
-  u8 f5bc;
-  void Init();
-  void Reset();
-  Unk00590650Obj();
-};
-
 struct Unk0058f820Obj {
   char pad0[0x5c810];
   i32 f5c810;
@@ -477,9 +491,6 @@ struct Unk0058f820Obj {
   void Init();
 };
 
-u32 g_unk00a93e08;
-extern u32 g_unk00a93dfc[];
-u32 g_unk00a93e0c;
 extern "C" __declspec(dllimport) u32 __stdcall
 CreateSemaphoreA(void *attributes, i32 initial, i32 maximum, void *name);
 void Unk_0058fd30(i32 *arg);
@@ -498,13 +509,13 @@ i32 NuStreamProcessManager_Initialize(u32 count) {
   ((Unk0058feb0Obj *)&g_unk00a375d8)->Init();
   ((Unk0058f820Obj *)&g_unk00a375d8)->Init();
   g_unk00a375d0 = 1;
-  g_unk00a93e08 = count;
+  g_unk00a375d8.thread_count = count;
   for (u32 i = 0; i < count; i++) {
-    g_unk00a93dfc[i] = NuThreadCreate(
+    g_unk00a375d8.threads[i] = NuThreadCreate(
         (unsigned long(__stdcall *)(void *))((void *)Unk_0058fd30),
-        &g_unk00a93dfc[i], 1);
+        &g_unk00a375d8.threads[i], 1);
   }
-  g_unk00a93e0c = CreateSemaphoreA(0, 0, 8, 0);
+  g_unk00a375d8.semaphore = CreateSemaphoreA(0, 0, 8, 0);
   printf("Initialized NuStreamProcessManager [%ukB]", 0x172);
   return 0;
 }
@@ -580,13 +591,11 @@ i32 Unk0058ff70Obj::Step() {
 i32 Unk00590090Obj::GetFirst() { return first; }
 #pragma optimize("", on)
 
-extern u32 g_unk00a93e0c;
-extern "C" __declspec(dllimport) i32 __stdcall
-ReleaseSemaphore(u32 handle, i32 count, i32 *previous);
+extern "C"
+    __declspec(dllimport) i32 __stdcall ReleaseSemaphore(u32 handle, i32 count,
+                                                         i32 *previous);
 
 #pragma optimize("", off)
-
-i32 g_unk00a93df8;
 
 // FUNCTION: LEGOBATMAN 0x005900a0
 i32 Unk_005900a0(i32 *out) {
@@ -600,7 +609,7 @@ i32 Unk_005900a0(i32 *out) {
                            ((Unk0058ff70Obj *)Unk_0058f9b0())->f5c820 * 8 + 4);
   if (cur->GetFirst() == 0) {
     *out = ((Unk0058fba0Obj *)cur)->GetF4();
-    g_unk00a93df8 = g_unk00a93df8 + 1;
+    g_unk00a375d8.claimed_count = g_unk00a375d8.claimed_count + 1;
     claimed = 1;
   }
   NuThreadCriticalSectionEnd(*Unk_0058f9b0());
@@ -654,7 +663,7 @@ i32 Unk_00590260(Unk0058f800Obj *p) {
 i32 Unk_005902c0(void) { return ((Unk00590140Obj *)Unk_0058f9b0())->Fn(3, 0); }
 
 // FUNCTION: LEGOBATMAN 0x005902e0
-void Unk_005902e0(void) { ReleaseSemaphore(g_unk00a93e0c, 1, 0); }
+void Unk_005902e0(void) { ReleaseSemaphore(g_unk00a375d8.semaphore, 1, 0); }
 #pragma optimize("", on)
 
 extern "C"
@@ -662,7 +671,7 @@ extern "C"
 
 #pragma optimize("", off)
 // FUNCTION: LEGOBATMAN 0x00590300
-void Unk_00590300(i32 a) { WaitForSingleObject(g_unk00a93e0c, a); }
+void Unk_00590300(i32 a) { WaitForSingleObject(g_unk00a375d8.semaphore, a); }
 #pragma optimize("", on)
 
 extern "C" int sprintf(char *dst, const char *fmt, ...);
@@ -727,21 +736,6 @@ void NuStreamProcessManager_DebugPrintCommandList(void) {
 void Unk_00590550(char *) {}
 #pragma optimize("", on)
 
-struct Unk005905e0Obj {
-  i32 f0;
-  i32 f4;
-  Unk005905e0Obj();
-};
-
-struct Unk590590 {
-  int pad0;
-  Unk005905e0Obj a[0x100];
-  int pad804;
-  Unk00590650Obj b[0x100];
-  char pad5c808[0x5c838 - 0x5c808];
-  Unk590590();
-};
-
 #pragma optimize("", off)
 
 // FUNCTION: LEGOBATMAN 0x00590560
@@ -794,8 +788,6 @@ Unk00404420 g_unk00a93e20(0.0f, 0.0f, 0.0f, 1.0f);
 Unk00404450 g_unk00a93e40(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                           0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
-// The stream manager; its counters and list heads at +0x5c808 are still
-// separate globals.
 // GLOBAL: LEGOBATMAN 0x00a375d8
 Unk590590 g_unk00a375d8;
 
@@ -864,14 +856,12 @@ void Unk0058f820Obj::Init() {
   }
 }
 
-extern Unk00590650Obj *g_unk00a93de8;
-
 // FUNCTION: LEGOBATMAN 0x0058fa10
 Unk00590650Obj *Unk0058fa10(void) {
   Unk00590650Obj *o = 0;
   NuThreadCriticalSectionBegin(g_unk00a375d8.pad0);
-  o = g_unk00a93de8;
-  g_unk00a93de8 = (Unk00590650Obj *)o->f5b4;
+  o = g_unk00a375d8.free_head;
+  g_unk00a375d8.free_head = (Unk00590650Obj *)o->f5b4;
   o->Reset();
   return o;
 }

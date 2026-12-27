@@ -102,7 +102,7 @@ struct Unk415c20Debris {
 };
 
 // FUNCTION: LEGOBATMAN 0x00415c20
-static void FUN_00415c20(char *part) {
+void FUN_00415c20(char *part) {
   AddVariableShotDebrisEffect(
       ((Unk415c20Debris *)((Unk415d00World *)WORLD)->debris)->set->effect,
       (nuvec_s *)((NUVEC *)(part + 0x88)), 2, 0, 0);
@@ -110,7 +110,6 @@ static void FUN_00415c20(char *part) {
 
 // Keeps FUN_00415c20 alive and static until its address-taking user is in this
 // file.
-void *Unk_InlineUser_00415c20(void) { return (void *)FUN_00415c20; }
 
 // GLOBAL: LEGOBATMAN 0x009364c4
 u16 g_unk009364c4 = 65535;
@@ -120,7 +119,7 @@ u16 g_unk009364c8 = 65535;
 extern u16 g_unk009364fc;
 
 // FUNCTION: LEGOBATMAN 0x00415c60
-static i32 FUN_00415c60(char *object, i32 kind) {
+i32 FUN_00415c60(char *object, i32 kind) {
   u16 id = *(u16 *)(object + 0x15b0);
   if (id == g_unk009364c4) {
     if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 2)) ||
@@ -140,7 +139,6 @@ static i32 FUN_00415c60(char *object, i32 kind) {
 
 // Keeps FUN_00415c60 alive and static until its address-taking user is in this
 // file.
-void *Unk_InlineUser_00415c60(void) { return (void *)FUN_00415c60; }
 
 // FUNCTION: LEGOBATMAN 0x00415d00
 EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
@@ -172,7 +170,7 @@ EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00415ef0
-static void FUN_00415ef0(u8 *part) {
+void FUN_00415ef0(u8 *part) {
   u8 *owner = *(u8 **)(part + 4);
   i32 flags = 0x227;
   if (owner != NULL && (owner[0x1fc] & 0x80) &&
@@ -199,7 +197,6 @@ static f32 Unk_00415fb0(f32 x) { return (f32)ceil((f64)x); }
 
 // Keeps the functions above alive and static until their users are in this
 // file.
-void *Unk_InlineUser_00415ef0(void) { return (void *)FUN_00415ef0; }
 f32 Unk_InlineUser_00415f80(f32 x) { return Unk_00415f80(x) + Unk_00415fb0(x); }
 
 // GLOBAL: LEGOBATMAN 0x0093f588

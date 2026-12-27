@@ -344,7 +344,7 @@ void Unk0048af80(void *unused, char *obj) {
     f64 scale = *(char **)(((char *)WORLD) + 0x130) != 0
                     ? *(f32 *)(*(char **)(((char *)WORLD) + 0x130) + 0xb8)
                     : AreaPickupScale;
-    char *m = (char *)AddGameMessage(g_unk00936e70, (nuvec_s *)pos,
+    char *m = (char *)AddGameMessage(g_unk00936e6c[1], (nuvec_s *)pos,
                                      scale * g_unk00960c94, 0, 0.0f, 0, 0x7f,
                                      0xff, 0x10c7, 0.0f);
     if (m != 0) {

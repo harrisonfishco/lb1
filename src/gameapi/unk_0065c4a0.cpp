@@ -326,7 +326,14 @@ struct Unk005c2250TerLayer;
 extern Unk005c2250TerLayer TerLayer[];
 #include "../nu2api/numath/nuvec.h"
 extern nuvec_s v000;
-extern i32 (*g_unk00967808)(char *obj, nuvec_s *v);
+i32 Unk0065ca80(char *obj, f32 *out);
+i32 FUN_0065c880(char *obj);
+struct GameObject_s;
+// GLOBAL: LEGOBATMAN 0x00967804
+i32 (*g_unk00967804)(GameObject_s *) = (i32 (*)(GameObject_s *))FUN_0065c880;
+// GLOBAL: LEGOBATMAN 0x00967808
+i32 (*g_unk00967808)(char *obj,
+                     nuvec_s *v) = (i32 (*)(char *, nuvec_s *))Unk0065ca80;
 
 // FUNCTION: LEGOBATMAN 0x0065cad0
 i32 FUN_0065cad0(struct JObj *object) {

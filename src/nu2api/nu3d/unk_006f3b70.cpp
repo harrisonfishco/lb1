@@ -9,6 +9,7 @@
 #include "../numath/nufloat.h"
 #include "../numath/nuvec_api.h"
 #include "nu3d_types.h"
+#include "nulightstate_unk.h"
 #include "nurndrstat.h"
 #include "pc/pc_types.h"
 #include <math.h>
@@ -51,8 +52,6 @@ static inline nueffecttex_s *NuEffectTexAlloc() {
 #include "../numath/nuvec4.h"
 
 #include "../numath/nuinline_unk.h"
-#include "../numath/numtx_api.h"
-#include "../numath/nuvec4_state.h"
 #include "nugscn_unk.h"
 #include "pc/devicestatecache_unk.h"
 
@@ -895,9 +894,16 @@ static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix) {
   out->m[14] = saved;
   out->m[15] = matrix->m[15];
 }
-// GLOBAL: LEGOBATMAN 0x009a1a18
-f32 g_unk009a1a18 = 1.0f;
-f32 g_unk009a1a1c = 1.0f;
+struct RPV_PREFIX {
+  f32 source_x, source_y, source_right, source_bottom;
+  f32 dest_x, dest_y, dest_right, dest_bottom;
+  f32 width_scale, height_scale, x_offset, y_offset;
+  struct {
+    f32 x_scale, y_scale, x_offset, y_offset;
+  } projection_adjust;
+};
+// GLOBAL: LEGOBATMAN 0x009a19e8
+extern RPV_PREFIX RenderPostViewportPrefix;
 f32 g_unk009a1a20;
 // GLOBAL: LEGOBATMAN 0x009a1a24
 f32 g_unk009a1a24;
@@ -916,8 +922,8 @@ void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
   ((DLMtx * (*)()) NuCameraGetViewportMtx)();
   scale.z = 1.0f;
   translation.z = translation.y = translation.x = 0.0f;
-  scale.x = g_unk009a1a18;
-  scale.y = g_unk009a1a1c;
+  scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
+  scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
   NuMtxSetScale((numtx_s *)&g_unk029de388, (nuvec_s *)&scale);
   translation.x = g_unk009a1a20;
   translation.y = g_unk009a1a24;
@@ -1306,7 +1312,7 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
 extern "C" NUCAMERA global_camera;
 
 struct Unk6f1e80Vp {
-  char pad[0x80];
+  f32 m[16];
 };
 // GLOBAL: LEGOBATMAN 0x009a6f50
 extern Unk6f1e80Vp g_unk009a6f50;
@@ -2564,15 +2570,15 @@ struct Unk006f3620Pair {
 };
 
 // GLOBAL: LEGOBATMAN 0x00b102f8
-extern f32 PCRndrAmbientB;
+f32 PCRndrAmbientB;
 // GLOBAL: LEGOBATMAN 0x00b102f0
-extern f32 PCRndrAmbientR;
+f32 PCRndrAmbientR;
 // GLOBAL: LEGOBATMAN 0x00b102d8
-extern u16 PCRndrAmbientId;
+u16 PCRndrAmbientId;
 // GLOBAL: LEGOBATMAN 0x00b102ec
-extern i32 PCRndrAmbientFlag;
+i32 PCRndrAmbientFlag;
 // GLOBAL: LEGOBATMAN 0x00b102f4
-extern f32 PCRndrAmbientG;
+f32 PCRndrAmbientG;
 // FUNCTION: LEGOBATMAN 0x006f3620
 template Unk006f3620Pair *
 std::_Copy_backward_opt<Unk006f3620Pair *, Unk006f3620Pair *,
@@ -2582,7 +2588,7 @@ std::_Copy_backward_opt<Unk006f3620Pair *, Unk006f3620Pair *,
     std::_Range_checked_iterator_tag);
 
 // GLOBAL: LEGOBATMAN 0x029f1b40
-extern nuvec_s PCGlobalLightingState;
+extern PcGlobalLightingState PCGlobalLightingState;
 
 static inline void SetAmbientIntensity_006f3650(const NUVEC *colour) {
   PCRndrAmbientR = colour->x;
@@ -2595,7 +2601,7 @@ static inline void SetAmbientIntensity_006f3650(const NUVEC *colour) {
 
 // FUNCTION: LEGOBATMAN 0x006f3650
 static void PcSetAmbientLight(const NUVEC *colour) {
-  PCGlobalLightingState = *colour;
+  PCGlobalLightingState.ambient = *colour;
   SetAmbientIntensity_006f3650(colour);
 }
 
@@ -3690,7 +3696,7 @@ void FUN_006f4c90(int a, int b) {
 // FUNCTION: LEGOBATMAN 0x006f4d00
 i32 NuRndrSetAmbientLightSpecular(const NUVEC4 *colour) {
   render_state.global_specular = colour->w;
-  PCGlobalLightingState = *(const NUVEC *)colour;
+  PCGlobalLightingState.ambient = *(const NUVEC *)colour;
   PCRndrAmbientR = colour->x;
   PCRndrAmbientG = colour->y;
   PCRndrAmbientB = colour->z;
@@ -4563,7 +4569,8 @@ struct PFR_SCN {
   char pad24[0xec];
   void *display_list;
 };
-extern u8 NuPortalVisibilityBits[];
+// GLOBAL: LEGOBATMAN 0x02993f80
+u8 NuPortalVisibilityBits[632];
 
 // FUNCTION: LEGOBATMAN 0x006ef4c0
 void PortalFlagRoomVisible(PFR_ROOM *room, PFR_SCN *scene) {
@@ -4936,6 +4943,7 @@ void NuShaderManagerBindShader(struct ShaderPair *s);
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;
+void FUN_006f9060(struct Unk6f9060Obj *obj);
 
 struct Unk006efb80Obj {
   char pad0[0x3c];
@@ -5057,23 +5065,20 @@ i32 g_unk029dcd9c;
 // GLOBAL: LEGOBATMAN 0x00b08080
 struct NuTexMat16;
 extern NuTexMat16 g_unk00b08080;
-struct ShaderConstant0099c740 {
-  f32 value[16];
-  char *name;
-  i32 f44;
-  i32 f48;
-  i32 f4c;
-  i32 f50;
-  i32 f54;
-  i32 f58;
-};
-extern ShaderConstant0099c740 g_unk0099c740;
-// GLOBAL: LEGOBATMAN 0x0099c79c
-extern f32 g_unk0099c79c[];
-// GLOBAL: LEGOBATMAN 0x0099b548
-extern f32 g_unk0099b548[];
+typedef struct ShaderUniformRecord { // size 0x5c
+  const char *vertex_name;           // 0x00
+  const char *fragment_name;         // 0x04
+  i32 value_count;                   // 0x08
+  i32 register_count;                // 0x0c
+  i32 stage_mask;                    // 0x10
+  i32 register_index;                // 0x14
+  i32 binding_scope;                 // 0x18
+  f32 values[16];                    // 0x1c
+} ShaderUniformRecord;
+// GLOBAL: LEGOBATMAN 0x0099af10
+extern ShaderUniformRecord ShaderUniformRecords[118];
 // GLOBAL: LEGOBATMAN 0x009a1e20
-extern char g_unk009a1e20[];
+extern f32 g_unk009a1e20[4];
 // GLOBAL: LEGOBATMAN 0x00b10a18
 extern i32 dat_00b10a18[12];
 // GLOBAL: LEGOBATMAN 0x00b10a28
@@ -5100,7 +5105,7 @@ static __forceinline void Unk6f5e60Mtx(void) {
   PCDeviceSetVertexShaderConstantsF(0, a, 4);
   NuMtxTranspose((numtx_s *)a, (numtx_s *)&g_unk00b109d0);
   PCDeviceSetVertexShaderConstantsF(0xc, a, 4);
-  PCDeviceSetVertexShaderConstantsF(0x30, g_unk0099c79c, 1);
+  PCDeviceSetVertexShaderConstantsF(0x30, ShaderUniformRecords[68].values, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f5e60
@@ -5123,7 +5128,7 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
     if (g_unk0094c0bb == 0 || PCDeviceHardwareVertexProcessingPC != 4) {
       Unk6f5e60Mtx();
     }
-    PCDeviceSetPixelShaderConstantsF(0, g_unk0099c740.value, 1);
+    PCDeviceSetPixelShaderConstantsF(0, ShaderUniformRecords[67].values, 1);
     if (o->f99 == 0x97) {
       if (g_unk029dcc08) {
         ((u32 *)g_unk029dcc08)[0x30 / 4] = g_unkadf68c;
@@ -5159,7 +5164,7 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
     if (PCDeviceHardwareVertexProcessingPC != 4) {
       Unk6f5e60Mtx();
     }
-    PCDeviceSetPixelShaderConstantsF(0, g_unk0099c740.value, 1);
+    PCDeviceSetPixelShaderConstantsF(0, ShaderUniformRecords[67].values, 1);
     i32 id = o->f74 ? (i32)o->f74 : o->fb8;
     if (id) {
       PCDeviceSetTexture(0, Unk6f5e60Res(o->f74 ? (i32)o->f74 : o->fb8));
@@ -5169,7 +5174,8 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
     if (PCDeviceHardwareVertexProcessingPC != 4) {
       FUN_006e7280((numtx_s *)&g_unk00b109d0,
                    (numtx_s *)(((char *)&g_unk029965b0)));
-      PCDeviceSetVertexShaderConstantsF(0x10, g_unk0099b548, 4);
+      PCDeviceSetVertexShaderConstantsF(0x10, ShaderUniformRecords[17].values,
+                                        4);
     }
     NuShaderManagerBindShader(0);
     FUN_006e7020((void **)g_unk029dcd74);
@@ -5200,7 +5206,8 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
       if (PCDeviceHardwareVertexProcessingPC != 4) {
         FUN_006e7280((numtx_s *)&g_unk00b109d0,
                      (numtx_s *)(((char *)&g_unk029965b0)));
-        PCDeviceSetVertexShaderConstantsF(0x10, g_unk0099b548, 4);
+        PCDeviceSetVertexShaderConstantsF(0x10, ShaderUniformRecords[17].values,
+                                          4);
       }
     } else {
       generic = true;
@@ -5247,7 +5254,7 @@ void FUN_006f5e60(Unk006efb80Obj *o) {
     }
   }
   g_unk029dcd9c = 0;
-  FUN_00692d10(0x49, g_unk009a1e20);
+  FUN_00692d10(0x49, (char *)g_unk009a1e20);
   i32 two = (o->f40 & 0xf) == 2;
   if (g_unk009a18c8 != two) {
     g_unk009a18c8 = two;
@@ -7789,9 +7796,127 @@ Unk006f1ff0Entry *g_unk009a2010 = g_unk029941f8;
 
 void (**CurrentItemTable)(void *) = PCDisplayItemHandlerPrefix;
 
-// GLOBAL: LEGOBATMAN 0x0099c740
-ShaderConstant0099c740 g_unk0099c740 = {{0.0f}, "fog_params", 0, 1, 1,
-                                        1,      0x30,         1};
+// GLOBAL: LEGOBATMAN 0x0099af10
+ShaderUniformRecord ShaderUniformRecords[118] = {
+    {"ambientColor", "ambientColor", 1, 1, 7, -1, 0, {0.0f}},
+    {"vs_sceneAmbientColor", "sceneAmbientColor", 1, 1, 3, 28, 2, {0.0f}},
+    {"incandescentGlow", "incandescentGlow", 1, 1, 7, -1, 0, {0.0f}},
+    {"vs_lightColor0", "lightColor0", 1, 1, 3, 29, 2, {0.0f}},
+    {"vs_lightColor1", "lightColor1", 1, 1, 3, 30, 2, {0.0f}},
+    {"vs_lightColor2", "lightColor2", 1, 1, 3, 31, 2, {0.0f}},
+    {"vs_lightPosition0", "lightPosition0", 1, 1, 3, 32, 2, {0.0f}},
+    {"vs_lightPosition1", "lightPosition1", 1, 1, 3, 33, 2, {0.0f}},
+    {"vs_lightPosition2", "lightPosition2", 1, 1, 3, 34, 2, {0.0f}},
+    {"bitangentFlip", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {0, "surface_params", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "surface_params2", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "specular_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "envmap_params", 1, 1, 6, -1, 0, {0.0f}},
+    {"vtf_kHeight", 0, 1, 1, 5, -1, 0, {0.0f}},
+    {0, "vtf_kNormal", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "gooch_params", 1, 1, 2, -1, 0, {0.0f}},
+    {"world", 0, 4, 4, 1, 16, 0, {0.0f}},
+    {"vs_view", 0, 4, 4, 1, 12, 1, {0.0f}},
+    {"viewProj", 0, 4, 4, 1, 0, 2, {0.0f}},
+    {"worldViewProj", 0, 4, 4, 1, 20, 0, {0.0f}},
+    {"worldView", 0, 4, 4, 1, 24, 0, {0.0f}},
+    {"motion", 0, 4, 4, 1, 41, 0, {0.0f}},
+    {"waterTable", 0, 32, 1, 1, -1, 0, {0.0f}},
+    {"skinMatrix", 0, 32, 4, 1, -1, 0, {0.0f}},
+    {"blendShapesCount", 0, 1, 1, 1, 55, 0, {0.0f}},
+    {"blendShapes", 0, 16, 1, 1, -1, 0, {0.0f}},
+    {"blendShapes[0]", 0, 1, 1, 1, 56, 0, {0.0f}},
+    {"blendShapes[1]", 0, 1, 1, 1, 57, 0, {0.0f}},
+    {"blendShapes[2]", 0, 1, 1, 1, 58, 0, {0.0f}},
+    {"blendShapes[3]", 0, 1, 1, 1, 69, 0, {0.0f}},
+    {"blendShapes[4]", 0, 1, 1, 1, 60, 0, {0.0f}},
+    {"blendShapes[5]", 0, 1, 1, 1, 61, 0, {0.0f}},
+    {"blendShapes[6]", 0, 1, 1, 1, 62, 0, {0.0f}},
+    {"blendShapes[7]", 0, 1, 1, 1, 63, 0, {0.0f}},
+    {0, "fs_lightParams", 6, 1, 2, 29, 1, {0.0f}},
+    {0, "layer0_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "layer1_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "layer2_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "layer3_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "specular_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "specular2_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "surface_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "surface2_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "detailSurface_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"vertexFetch_sampler", 0, 0, 0, 1, -1, 0, {0.0f}},
+    {0, "envmap_samplerCube", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "envmap_samplerSphere", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "ps2_shinemap_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "vtfNormal_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "fragmentUniforms_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"layer0_diffuse", "layer0_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "layer1_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "layer2_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "layer3_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {"kTint", 0, 1, 1, 1, 40, 2, {0.0f}},
+    {0, "specular_specular", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "specular2_specular", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "refraction_color", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "refraction_kIndex", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "backBuffer_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"vs_screenSize", "fs_screenSize", 1, 1, 3, 45, 1, {0.0f}},
+    {0, "time", 1, 1, 2, 46, 1, {0.0f}},
+    {"uvOffset0", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"uvOffset1", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"uvOffset2", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"uvOffset3", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {0, "fog_color", 1, 1, 2, 47, 1, {0.0f}},
+    {"fog_params", 0, 1, 1, 1, 48, 1, {0.0f}},
+    {"vs_projection_params", "fs_projection_params", 1, 1, 3, 49, 1, {0.0f}},
+    {"vs_frustum_params", "fs_frustum_params", 1, 1, 3, 50, 1, {0.0f}},
+    {0, "lego_params", 1, 1, 2, -1, 0, {0.0f}},
+    {"ps2ShineMtx", 0, 4, 4, 1, 35, 1, {0.0f}},
+    {"vs_lightingAdjust", "fs_lightingAdjust", 1, 1, 3, 64, 2, {0.0f}},
+    {0, "averageLightColor", 1, 1, 2, 0, 2, {0.0f}},
+    {0, "averageLightDir", 1, 1, 2, 1, 2, {0.0f}},
+    {"lightRotationMtx", 0, 4, 4, 1, 67, 1, {0.0f}},
+    {"offsetTable", 0, 8, 1, 1, 71, 0, {0.0f}},
+    {"vertexGroupStates", 0, 32, 1, 1, 79, 0, {0.0f}},
+    {"fxAttributes", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"dappleLimit", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {0, "diffenvmap_samplerCube", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "carpaint_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "carpaint_tints", 4, 1, 2, -1, 0, {0.0f}},
+    {"worldParams", 0, 12, 4, 1, 16, 0, {0.0f}},
+    {"wind_sampler", 0, 0, 0, 1, -1, 0, {0.0f}},
+    {"wind_params", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"worldViewInverseTranspose", 0, 4, 4, 1, 24, 1, {0.0f}},
+    {"vs_viewInverseTranspose", 0, 4, 4, 1, 12, 1, {0.0f}},
+    {"worldCamPos", 0, 1, 1, 1, 39, 0, {0.0f}},
+    {0, "diffenv_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "fractal_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "perm_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "permgrad_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "specularDirection", 1, 1, 2, 51, 2, {0.0f}},
+    {"lightmapOffset", 0, 1, 1, 1, 52, 2, {0.0f}},
+    {0, "texAnimMap_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "texAnimCurves_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"shadowCastingObject", 0, 1, 1, 1, 111, 0, {0.0f}},
+    {0, "dynamicPointLight_Color", 4, 1, 2, 65, 0, {0.0f}},
+    {0, "dynamicPointLight_Position", 4, 1, 2, 69, 0, {0.0f}},
+    {0, "dynamicPointLightData", 9, 1, 2, 65, 0, {0.0f}},
+    {0, "spotLightColor", 1, 1, 2, 74, 0, {0.0f}},
+    {0, "spotLightPosRadius", 1, 1, 2, 75, 0, {0.0f}},
+    {0, "spotLightFactors", 1, 1, 2, 76, 0, {0.0f}},
+    {0, "spotLightData", 7, 1, 2, 74, 0, {0.0f}},
+    {0, "envRotation", 4, 4, 2, -1, 0, {0.0f}},
+    {"vs_fastBlendWeights", 0, 1, 1, 1, 4, 2, {0.0f}},
+    {"vtf_kOffset", 0, 1, 1, 5, -1, 0, {0.0f}},
+    {0, "dynamicPointLight_Ambient", 1, 1, 2, 73, 0, {0.0f}},
+    {0, "spotLightViewProj", 4, 4, 2, 77, 0, {0.0f}},
+    {0, "specLightColor0", 1, 1, 2, 81, 2, {0.0f}},
+    {0, "specLightColor1", 1, 1, 2, 82, 2, {0.0f}},
+    {0, "specLightColor2", 1, 1, 2, 83, 2, {0.0f}},
+    {0, "specLightPosition0", 1, 1, 2, 84, 2, {0.0f}},
+    {0, "specLightPosition1", 1, 1, 2, 85, 2, {0.0f}},
+    {0, "specLightPosition2", 1, 1, 2, 86, 2, {0.0f}},
+    {0, "specLightData", 6, 1, 2, 81, 2, {0.0f}},
+};
 
 PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
 

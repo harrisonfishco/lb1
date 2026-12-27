@@ -807,7 +807,7 @@ extern "C" void NuShaderManagerBuildPrecompiledShader(
 }
 
 // GLOBAL: LEGOBATMAN 0x00969d60
-extern char g_unk00969d60[];
+char g_unk00969d60[256] = "shaders";
 
 // FUNCTION: LEGOBATMAN 0x00692da0
 void Unk_00692da0(const char *src) { strcpy(g_unk00969d60, src); }

@@ -758,7 +758,8 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
 }
 
 extern PC_CONTROL_ITEM *PcControlRows[];
-extern const char *PcControlText[];
+// GLOBAL: LEGOBATMAN 0x009bd9e0
+const char *PcControlText[670];
 extern i16 *PcControlTextIds[];
 extern char **TTab;
 extern PC_CONTROL_SCREEN PcControlScreen;
@@ -783,11 +784,13 @@ u8 g_unk00934239 = 0;
 // FUNCTION: LEGOBATMAN 0x00405c70
 i32 FUN_00405c70(void) { return g_unk00934239; }
 
+// GLOBAL: LEGOBATMAN 0x0093428c
+i32 pc_ctrl_port[4] = {-1, -1, -1, -1};
+
 // FUNCTION: LEGOBATMAN 0x00405c80
 i32 PC_CtrlConfigGetPlayerPort(i32 player) {
   if (player < 0)
     return -1;
-  extern i32 pc_ctrl_port[];
   return pc_ctrl_port[player];
 }
 

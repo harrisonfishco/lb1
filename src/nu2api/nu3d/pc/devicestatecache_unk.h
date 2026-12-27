@@ -15,10 +15,12 @@ struct PC_DEVICE_STATE_CACHE {
   i32 sampler_states[8][14];
   i32 state_key;
   i32 render_states[12];
-  PC_DEVICE_STATE_CACHE() { Invalidate(); }
+  PC_DEVICE_STATE_CACHE();
   // noinline: the start-up stub jumps to 0x52fdc0.
   __declspec(noinline) void Invalidate();
 };
 
 // GLOBAL: LEGOBATMAN 0x009d6978
 extern PC_DEVICE_STATE_CACHE g_unk009d6978;
+
+extern "C" void PCDeviceSetTexture(u32 stage, void *texture);

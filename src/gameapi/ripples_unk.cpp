@@ -32,7 +32,29 @@ void InitRippleMtl(char *name, MtlView439e00 **material, VARIPTR *buf,
                    void **end);
 
 // GLOBAL: LEGOBATMAN 0x00967130
-extern u8 RippleEffect_ConfigKeywords[];
+void RE_texture_name(NUFPAR *parser);
+void RE_effect_type(NUFPAR *parser);
+void RE_start_colour(NUFPAR *parser);
+void RE_end_colour(NUFPAR *parser);
+void RE_life(NUFPAR *parser);
+void RE_start_radius(NUFPAR *parser);
+void RE_end_radius(NUFPAR *parser);
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+// GLOBAL: LEGOBATMAN 0x00967130
+NUFPCOMJMP RippleEffect_ConfigKeywords[] = {
+    {"texture_name", RE_texture_name},
+    {"effect_type", RE_effect_type},
+    {"start_colour", RE_start_colour},
+    {"end_colour", RE_end_colour},
+    {"life", RE_life},
+    {"start_radius", RE_start_radius},
+    {"end_radius", RE_end_radius},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x00ad1bec
 WORLDINFO_s *RE_worldinfo;
 // GLOBAL: LEGOBATMAN 0x00ad1bf0
@@ -418,7 +440,7 @@ extern "C" void DrawRipple(RIPPLE_NODE *node);
 
 // FUNCTION: LEGOBATMAN 0x006565d0
 void DrawRippleSet(RIPPLE_SET *set) {
-  if ((u32)GameTimer.update_count >= 3) {
+  if (GameTimer.update_count >= 3) {
     if (set != NULL) {
       RIPPLE_NODE *node = set->newest;
       for (i32 i = 0; i < set->active_count; i++) {
@@ -629,7 +651,17 @@ void LMC_AddCutSceneStrike(NUFPAR *parser) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00967218
-extern u8 Lightning_ConfigKeywords[];
+void Unk_00657110(void);
+struct ParserView;
+void ParseHiddenSpecial(ParserView *parser);
+
+// GLOBAL: LEGOBATMAN 0x00967218
+NUFPCOMJMP Lightning_ConfigKeywords[] = {
+    {"set_automate", (void (*)(NUFPAR *))Unk_00657110},
+    {"add_special", (void (*)(NUFPAR *))ParseHiddenSpecial},
+    {"add_cutscene_strike", LMC_AddCutSceneStrike},
+    {0, 0},
+};
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 

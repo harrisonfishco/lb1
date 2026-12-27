@@ -836,7 +836,7 @@ void xConst(NUFPAR *parser) {
 
 i32 NuFParGetLine(NUFPAR *parser);
 
-extern char g_unk0099dce0[];
+extern NUFPCOMJMP g_unk0099dce0[];
 
 // FUNCTION: LEGOBATMAN 0x006a2540
 static void AIScriptLoadBody(VARIPTR *buff, NUFPAR *parser, VARIPTR *endbuff,
@@ -3110,21 +3110,7 @@ u8 (*SpecialRouteCharacterTypeIDFn)(char *name);
 i32 g_ad4380;
 struct Unk6addf0Obj;
 // GLOBAL: LEGOBATMAN 0x00ad4394
-extern Unk6addf0Obj *g_ad4394[8];
-// GLOBAL: LEGOBATMAN 0x00ad4398
-i32 g_unk00ad4398;
-// GLOBAL: LEGOBATMAN 0x00ad439c
-i32 g_unk00ad439c;
-// GLOBAL: LEGOBATMAN 0x00ad43a0
-i32 g_unk00ad43a0;
-// GLOBAL: LEGOBATMAN 0x00ad43a4
-i32 g_unk00ad43a4;
-// GLOBAL: LEGOBATMAN 0x00ad43a8
-i32 g_unk00ad43a8;
-// GLOBAL: LEGOBATMAN 0x00ad43ac
-i32 g_unk00ad43ac;
-// GLOBAL: LEGOBATMAN 0x00ad43b0
-i32 g_unk00ad43b0;
+Unk6addf0Obj *g_ad4394[8];
 
 // GLOBAL: LEGOBATMAN 0x0099e278
 i32 Unk_99e278 = 1;
@@ -3139,13 +3125,13 @@ i32 Unk_006a60c0(void) { return Unk_99e278; }
 void Unk_006a60d0(void) {
   g_ad4380 = 0;
   g_ad4394[0] = 0;
-  g_unk00ad4398 = 0;
-  g_unk00ad439c = 0;
-  g_unk00ad43a0 = 0;
-  g_unk00ad43a4 = 0;
-  g_unk00ad43a8 = 0;
-  g_unk00ad43ac = 0;
-  g_unk00ad43b0 = 0;
+  g_ad4394[1] = 0;
+  g_ad4394[2] = 0;
+  g_ad4394[3] = 0;
+  g_ad4394[4] = 0;
+  g_ad4394[5] = 0;
+  g_ad4394[6] = 0;
+  g_ad4394[7] = 0;
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e290
@@ -10437,7 +10423,6 @@ struct nufpar_s *NuFParCreate(char *filename);
 void NuFParDestroy(struct nufpar_s *parser);
 i32 NuFParPushCom(struct nufpar_s *parser, void *commands);
 i32 NuFParInterpretWord(struct nufpar_s *parser);
-extern char g_unk0099dce0[];
 // GLOBAL: LEGOBATMAN 0x00ad4520
 extern i32 aiscript_const_curr;
 
@@ -17174,6 +17159,26 @@ NUFPCOMJMP g_unk0099dcb8[5] = {
     {"ACTIONS", xActions},
     {"REFERENCESCRIPT", xRefScript},
     {"}", xEndState},
+    {0, 0},
+};
+void xState(NUFPAR *parser);
+void xParam(NUFPAR *parser);
+void xConst(NUFPAR *parser);
+void xConditionMacro(struct nufpar_s *parser);
+void xActionMacro(struct nufpar_s *parser);
+void xRefScript(struct nufpar_s *parser);
+void xDeriveFromScript(NUFPAR *parser);
+void xInclude(struct nufpar_s *parser);
+// GLOBAL: LEGOBATMAN 0x0099dce0
+NUFPCOMJMP g_unk0099dce0[9] = {
+    {"STATE", (void (*)(NUFPAR *))xState},
+    {"PARAM", (void (*)(NUFPAR *))xParam},
+    {"CONST", (void (*)(NUFPAR *))xConst},
+    {"CONDITIONMACRO", (void (*)(NUFPAR *))xConditionMacro},
+    {"ACTIONMACRO", (void (*)(NUFPAR *))xActionMacro},
+    {"REFERENCESCRIPT", (void (*)(NUFPAR *))xRefScript},
+    {"DERIVEFROMSCRIPT", (void (*)(NUFPAR *))xDeriveFromScript},
+    {"INCLUDE", (void (*)(NUFPAR *))xInclude},
     {0, 0},
 };
 

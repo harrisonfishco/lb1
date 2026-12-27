@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00671d10
 static void MtxCopy_00671d10(f32 *dst, f32 *src) {
@@ -711,8 +712,8 @@ void CustomiserInternal::FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
     p.y = q.y;
     p.z = q.z;
     p.w = q.w;
-    AddGameMessage(g_unk00936e70, (nuvec_s *)&p, 0.75f, 0, 0.75f, 255, 255, 255,
-                   0x87, 0.0f);
+    AddGameMessage(g_unk00936e6c[1], (nuvec_s *)&p, 0.75f, 0, 0.75f, 255, 255,
+                   255, 0x87, 0.0f);
   }
 }
 
@@ -751,9 +752,9 @@ f32 g_unk00ad2a20[2];
 
 // FUNCTION: LEGOBATMAN 0x00672b50
 static __declspec(noinline) i32 FUN_00672b50(i32 index) {
-  if (g_unk00a95ff0 - g_unk00ad2a20[index] < g_unk0086ede8[index])
+  if (g_unk00a95ff0.time_elapsed - g_unk00ad2a20[index] < g_unk0086ede8[index])
     return 0;
-  g_unk00ad2a20[index] = g_unk00a95ff0;
+  g_unk00ad2a20[index] = g_unk00a95ff0.time_elapsed;
   return 1;
 }
 
@@ -1316,7 +1317,6 @@ i32 NuVideoGetAspect(void);
 extern f32 ICONX;
 extern f32 STATSPOSY;
 extern f32 MissionPlayerIconSize;
-extern char *g_unk00936e70;
 extern i32 g_unk009631a8;
 // GLOBAL: LEGOBATMAN 0x00ad6974
 extern i32 menu_flash;
@@ -1389,8 +1389,8 @@ void Cls00673610::MenuDrawNames() {
           u32 sh = menu_flash != 0 ? 0xff - 0x40 : 0xff;
           SmartTextEx(g_unk00936e6c[0], cx, sy + 0.075f, 1.0f, sc, sc, sc,
                       align, sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
-          SmartTextEx(g_unk00936e70, cx, sy - 0.075f, 1.0f, sc, sc, sc, align,
-                      sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
+          SmartTextEx(g_unk00936e6c[1], cx, sy - 0.075f, 1.0f, sc, sc, sc,
+                      align, sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
         } else if (ci > f2c[pl] && ci >= last && c[0] == ' ') {
           c[0] = '.';
         }
@@ -1616,10 +1616,10 @@ void Cls00674140::Fn(i32 i, i32 d) {
   if (d == 0) {
     return;
   }
-  if (g_unk00a95ff0 - g_unk00ad2a20[i] < g_unk0086ede8[i]) {
+  if (g_unk00a95ff0.time_elapsed - g_unk00ad2a20[i] < g_unk0086ede8[i]) {
     return;
   }
-  g_unk00ad2a20[i] = g_unk00a95ff0;
+  g_unk00ad2a20[i] = g_unk00a95ff0.time_elapsed;
   f2c[i] += d;
   while (f2c[i] < 0) {
     f2c[i] += 12;
@@ -1654,10 +1654,10 @@ void Cls00674230::Fn(i32 i, i32 d) {
   if (d == 0) {
     return;
   }
-  if (g_unk00a95ff0 - g_unk00ad2a20[i] < g_unk0086ede8[i]) {
+  if (g_unk00a95ff0.time_elapsed - g_unk00ad2a20[i] < g_unk0086ede8[i]) {
     return;
   }
-  g_unk00ad2a20[i] = g_unk00a95ff0;
+  g_unk00ad2a20[i] = g_unk00a95ff0.time_elapsed;
   if (Customiser_GetSlotState_00610300(i) == 0) {
     if (f6c[i] != 0.0f) {
       return;

@@ -60,18 +60,9 @@ void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
                   nuvec_s *a4, nuvec_s *a5);
-// GLOBAL: LEGOBATMAN 0x029f1b4c
-extern nuvec_s g_credits_v[6];
-// GLOBAL: LEGOBATMAN 0x029f1b58
-nuvec_s g_unk029f1b58;
-// GLOBAL: LEGOBATMAN 0x029f1b64
-nuvec_s g_unk029f1b64;
-// GLOBAL: LEGOBATMAN 0x029f1b70
-nuvec_s g_unk029f1b70;
-// GLOBAL: LEGOBATMAN 0x029f1b7c
-nuvec_s g_unk029f1b7c;
-// GLOBAL: LEGOBATMAN 0x029f1b88
-nuvec_s g_unk029f1b88;
+#include "../nu2api/nu3d/nulightstate_unk.h"
+// GLOBAL: LEGOBATMAN 0x029f1b40
+PcGlobalLightingState PCGlobalLightingState;
 // GLOBAL: LEGOBATMAN 0x029f1b94
 nuvec_s g_unk029f1b94;
 // GLOBAL: LEGOBATMAN 0x029f1ba0
@@ -88,12 +79,12 @@ nuvec_s g_unk029f1bd0;
 // FUNCTION: LEGOBATMAN 0x00588d90
 static void FUN_00588d90(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
                          nuvec_s *q4, nuvec_s *q5) {
-  g_credits_v[0] = *q0;
-  g_unk029f1b58 = *q2;
-  g_unk029f1b64 = *q4;
-  g_unk029f1b70 = *q1;
-  g_unk029f1b7c = *q3;
-  g_unk029f1b88 = *q5;
+  PCGlobalLightingState.direction[0] = *q0;
+  PCGlobalLightingState.direction[1] = *q2;
+  PCGlobalLightingState.direction[2] = *q4;
+  PCGlobalLightingState.intensity[0] = *q1;
+  PCGlobalLightingState.intensity[1] = *q3;
+  PCGlobalLightingState.intensity[2] = *q5;
   NuRndrSetDirectionalLightsPS(q0, q1, q2, q3, q4, q5);
 }
 
@@ -116,12 +107,9 @@ extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
                                     const NUVEC4 *intensity);
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
-// GLOBAL: LEGOBATMAN 0x029f1b40
-extern nuvec_s PCGlobalLightingState;
-
 // FUNCTION: LEGOBATMAN 0x00588f10
 static __declspec(noinline) i32 FUN_00588f10(nuvec_s *colour) {
-  PCGlobalLightingState = *colour;
+  PCGlobalLightingState.ambient = *colour;
   return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)((NUVEC *)colour);
 }
 
@@ -2177,17 +2165,15 @@ void NuTimeBarSlotReset(i32 a, i32 b);
 
 static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
-extern "C" i32 dat_029f1b44;
-extern "C" i32 dat_029f1b48;
 // FUNCTION: LEGOBATMAN 0x0058c440
 void FUN_0058c440(char *obj) {
   FUN_00588d90((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0),
                (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
                (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
   i32 *amb = (i32 *)(obj + 0xf8);
-  (*(i32 *)&PCGlobalLightingState) = amb[0];
-  dat_029f1b44 = amb[1];
-  dat_029f1b48 = amb[2];
+  ((i32 *)&PCGlobalLightingState.ambient)[0] = amb[0];
+  ((i32 *)&PCGlobalLightingState.ambient)[1] = amb[1];
+  ((i32 *)&PCGlobalLightingState.ambient)[2] = amb[2];
   ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)((NUVEC *)amb);
 }
 
@@ -2211,7 +2197,7 @@ extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00969604
 extern NUVEC g_unk00969604;
 // GLOBAL: LEGOBATMAN 0x00ad3b80
-extern NUVEC4 g_unk00ad3b80;
+NUVEC4 g_unk00ad3b80;
 
 // FUNCTION: LEGOBATMAN 0x0058c560
 static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,

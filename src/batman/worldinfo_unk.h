@@ -67,7 +67,8 @@ struct LEVEL_OBJECT_RUNTIME_s {
 
 struct WORLDINFO_s {
   u8 pad0[0x80];
-  char config_file[0x84]; // 0x80
+  char config_file[0x80]; // 0x80
+  variptr_u buf100;       // 0x100
   variptr_u buf104;       // 0x104
   variptr_u bufEnd108;    // 0x108
   i32 config_count;       // 0x10c
@@ -75,9 +76,8 @@ struct WORLDINFO_s {
   i32 i114; // 0x114, nonzero: Game_Exit dumps this world
   u8 pad118[0x11c - 0x118];
   u8 reset_flags; // 0x11c, bit 0 kill bombs on reset
-  u8 pad11d[0x120 - 0x11d];
-  i32 level_idx; // 0x120
-  i32 i124;      // 0x124, SuperCounter_AreaCheck area
+  i32 level_idx;  // 0x120
+  i32 i124;       // 0x124, SuperCounter_AreaCheck area
   u8 pad128[0x12c - 0x128];
   struct LEVELDATA_s *current_level; // 0x12c
   struct AREADATA_s *area;           // 0x130

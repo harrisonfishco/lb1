@@ -1258,7 +1258,7 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
         blowup->visible = 1;
         if (blowup->respawn_timer <= 0.0f) {
           GizBlowup_Respawn(blowup);
-        } else if ((u32)GameTimer.update_count % 6 >= 3) {
+        } else if (GameTimer.update_count % 6 >= 3) {
           blowup->visible = 0;
         }
         f32 rx = (blowup->bounds_max.x - blowup->bounds_min.x) * 0.5f;

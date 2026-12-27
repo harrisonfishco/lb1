@@ -381,7 +381,7 @@ public:
 PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() { memset(this, 0, sizeof(*this)); }
 
 // GLOBAL: LEGOBATMAN 0x0099a98c
-extern u32 ShaderProgramHashPC[4];
+u32 ShaderProgramHashPC[4] = {0xd77b321a, 0xcb8728ea, 0x7756387b, 0xa06153ad};
 
 extern "C" {
 u8 NuShaderKeyHash[16];

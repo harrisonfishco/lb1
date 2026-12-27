@@ -1679,7 +1679,8 @@ void FUN_006c3f10(Fnt006c3f10 *dst, Fnt006c3f10 *src) {
 
 extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4);
 int NuPadGetPort(int i);
-extern char g_getbutton_buf[];
+// GLOBAL: LEGOBATMAN 0x0099f120
+char g_getbutton_buf[80] = "\?\?\?";
 
 extern "C" void *memset(void *, int, unsigned);
 
@@ -2190,20 +2191,7 @@ static i32 lastslot = 0;
 
 #include "../nu2api/numath/nutrig_unk.h"
 
-struct MenuInfoView {
-  u32 pad0[2];
-  void (*draw_fn)(MENU *menu);
-  u32 pad0c[2];
-  i16 memory_x;
-  i16 memory_y;
-  u8 pad18;
-  i8 confirm_prompt;
-  i8 cancel_prompt;
-  u8 pad1b;
-};
-
 extern char MenuHeader[];
-struct MENUFNINFO;
 // GLOBAL: LEGOBATMAN 0x0099e4e0
 extern MENUFNINFO MenuInfo[0x64];
 struct GAMEMENU_s;
@@ -2252,17 +2240,16 @@ void DrawMenu(i32 paused) {
   if (predrawfn != 0) {
     predrawfn(menu);
   }
-  if (((MenuInfoView *)MenuInfo)[menu->menu].draw_fn != 0) {
-    ((MenuInfoView *)MenuInfo)[menu->menu].draw_fn(menu);
+  if (MenuInfo[menu->menu].draw_fn != 0) {
+    MenuInfo[menu->menu].draw_fn(menu);
   }
   if (headerdrawfn != 0) {
     headerdrawfn();
   }
   if (MenuAlpha >= g_menuPromptAlphaMin && g_enableButtonPrompts != 0) {
     DrawMenuButtonPrompts(
-        ((MenuInfoView *)MenuInfo)[menu->menu].confirm_prompt,
-        ((MenuInfoView *)MenuInfo)[menu->menu].cancel_prompt, 1, MENUNORMALR,
-        MENUNORMALG, MENUNORMALB,
+        MenuInfo[menu->menu].confirm_prompt, MenuInfo[menu->menu].cancel_prompt,
+        1, MENUNORMALR, MENUNORMALG, MENUNORMALB,
         (i32)(NuSinApprox((i32)((MenuAlpha - g_menuPromptAlphaMin) /
                                 (1.0f - g_menuPromptAlphaMin) * 16384.0)) *
               128.0) &

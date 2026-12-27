@@ -44,6 +44,7 @@ typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
   NUVEC4 specular_intensity;              // 0x64
   i32 specular_intensity_present;         // 0x74
 } PC_GLOBAL_LIGHTING_STATE;
+#include "../nu2api/nu3d/nulightstate_unk.h"
 
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
@@ -51,10 +52,10 @@ void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
 // GLOBAL: LEGOBATMAN 0x029f1b40
-extern nuvec_s PCGlobalLightingState;
+extern PcGlobalLightingState PCGlobalLightingState;
 
 static i32 LightingSetAmbientLight(NUVEC *ambient) {
-  (*(PC_GLOBAL_LIGHTING_STATE *)&PCGlobalLightingState).ambient = *ambient;
+  PCGlobalLightingState.ambient = *ambient;
   return ((i32 (*)(const NUVEC *))NuRndrSetAmbientLightPS)(ambient);
 }
 
@@ -62,15 +63,12 @@ static i32 LightingSetAmbientLight(NUVEC *ambient) {
 static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
                                   NUVEC *direction1, NUVEC *colour1,
                                   NUVEC *direction2, NUVEC *colour2) {
-  (*(PC_GLOBAL_LIGHTING_STATE *)&PCGlobalLightingState).direction[0] =
-      *direction0;
-  (*(PC_GLOBAL_LIGHTING_STATE *)&PCGlobalLightingState).direction[1] =
-      *direction1;
-  (*(PC_GLOBAL_LIGHTING_STATE *)&PCGlobalLightingState).direction[2] =
-      *direction2;
-  (*(PC_GLOBAL_LIGHTING_STATE *)&PCGlobalLightingState).intensity[0] = *colour0;
-  (*(PC_GLOBAL_LIGHTING_STATE *)&PCGlobalLightingState).intensity[1] = *colour1;
-  (*(PC_GLOBAL_LIGHTING_STATE *)&PCGlobalLightingState).intensity[2] = *colour2;
+  PCGlobalLightingState.direction[0] = *direction0;
+  PCGlobalLightingState.direction[1] = *direction1;
+  PCGlobalLightingState.direction[2] = *direction2;
+  PCGlobalLightingState.intensity[0] = *colour0;
+  PCGlobalLightingState.intensity[1] = *colour1;
+  PCGlobalLightingState.intensity[2] = *colour2;
   NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1,
                                direction2, colour2);
 }
@@ -234,7 +232,7 @@ void rtlApplySetScale(void *a, struct RtlSrchView *p, void *c, i32 d, void *e,
                       f32 f, i32 g);
 
 // GLOBAL: LEGOBATMAN 0x00ad08c8
-extern u8 LevelLightingData[0x2ec];
+u8 LevelLightingData[0x2ec];
 f32 LevelLightingAmbient[3];
 f32 rtlSpecularValue(char *p);
 void Unk_0058cbc0(char *p, f32 v);
@@ -319,7 +317,11 @@ void SetLevelLights(void *set, f32 scale) {
 nuvec_s PanelLightingColours[3] = {
     {1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
 // GLOBAL: LEGOBATMAN 0x0096580c
-extern NUVEC g_unk0096580c[3];
+NUVEC g_unk0096580c[3] = {
+    {-1.0f, 0.0f, 0.0f},
+    {0.0f, 1.0f, 1.0f},
+    {0.0f, 0.0f, -1.0f},
+};
 // GLOBAL: LEGOBATMAN 0x00965818
 NUVEC g_unk00965818 = {0.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00965824

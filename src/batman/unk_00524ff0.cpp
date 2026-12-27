@@ -33,9 +33,9 @@ extern char *g_unk0094d3a4;
 // GLOBAL: LEGOBATMAN 0x009d1024
 i32 g_unk009d1024[10];
 // GLOBAL: LEGOBATMAN 0x0094c274
-extern char *g_unk0094c274;
+char *g_unk0094c274 = "";
 // GLOBAL: LEGOBATMAN 0x0094c270
-extern char *g_unk0094c270;
+char *g_unk0094c270 = "";
 // GLOBAL: LEGOBATMAN 0x009d104c
 i32 g_unk009d104c;
 // GLOBAL: LEGOBATMAN 0x009d1374
@@ -754,13 +754,16 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   return 1;
 }
 
-struct NuKeyboardOwner;
+struct NuKeyboardOwner {
+  u8 pad0[0x10];
+  u8 device_present[0x10]; // 0x10
+};
 // GLOBAL: LEGOBATMAN 0x009d0888
 extern NuKeyboardOwner nu_keyboard_owner;
 
 // FUNCTION: LEGOBATMAN 0x00525df0
 extern "C" i32 NuKeyboardDevicePresent(i32 index) {
-  return ((u8 *)&nu_keyboard_owner)[0x10 + index];
+  return nu_keyboard_owner.device_present[index];
 }
 
 // FUNCTION: LEGOBATMAN 0x00525e00

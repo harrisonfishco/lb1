@@ -387,13 +387,13 @@ extern "C" i32 g_lenGroupBuffer;
 // GLOBAL: LEGOBATMAN 0x00a28c60
 i32 num_reverb_defs;
 // GLOBAL: LEGOBATMAN 0x009f5f00
-extern REVERBDEF reverb_defs[];
+REVERBDEF reverb_defs[64];
 // GLOBAL: LEGOBATMAN 0x009e8948
 char reverb_buffer[4];
 // GLOBAL: LEGOBATMAN 0x009f7800
 char plathitid[8];
 // GLOBAL: LEGOBATMAN 0x00a28b60
-extern char g_audioBasePath[];
+char g_audioBasePath[256];
 typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
@@ -449,7 +449,7 @@ SfxEntryView *g_soundInfoDefaults;
 // GLOBAL: LEGOBATMAN 0x00a28b34
 static i32 g_soundNameIndex = 0;
 // GLOBAL: LEGOBATMAN 0x00a02fa0
-extern char g_soundNames[];
+char g_soundNames[51232];
 
 // FUNCTION: LEGOBATMAN 0x00559540
 void SfxResetEntry(i32 id) {
@@ -497,11 +497,11 @@ i32 g_sfxFileCount;
 // GLOBAL: LEGOBATMAN 0x00a28b30
 static i32 g_numSfxNames = 0;
 // GLOBAL: LEGOBATMAN 0x00a0fa50
-extern char g_sfxFilenameSlots[][64];
+char g_sfxFilenameSlots[1601][64];
 // GLOBAL: LEGOBATMAN 0x00a28b2c
 static i32 g_unk00a28b2c = 0;
 // GLOBAL: LEGOBATMAN 0x009e9580
-extern i32 g_sfxRefCounts[];
+i32 g_sfxRefCounts[1601];
 
 // Stand-in for 0x558440 (lives in ../gamelib/crc_unk.cpp): the original had the
 // hash in this translation unit, so VC8 knows the call leaves the sound
@@ -821,7 +821,8 @@ typedef struct music_playback_s { // size 0x24
 } MUSICPLAYBACK;
 
 // GLOBAL: LEGOBATMAN 0x0095da68
-extern MUSICPLAYBACK Music;
+MUSICPLAYBACK Music = {0, -1, 0, -1,   0,    -1, 0,  0, 0,
+                       0, 0,  0, 0.0f, 0.0f, 0,  -1, 0};
 
 extern "C" i32 NuSoundPlayStereoV(i32 token, ...);
 
@@ -839,7 +840,8 @@ void NuSound3StopSFX(void);
 typedef struct sfxent_s {
   i32 a, b, c, d, e, f, g;
 } SFXENT;
-extern char g_reverbBase[];
+// GLOBAL: LEGOBATMAN 0x009f6800
+char g_reverbBase[4096];
 
 extern NUFPCOMJMP g_audioCom2[];
 i32 g_sfxEntIdx;
@@ -1034,11 +1036,8 @@ i32 Unk_0055a770(void) { return Music.current_track; }
 // FUNCTION: LEGOBATMAN 0x0055a780
 i32 Unk_0055a780(void) { return Music.queued_track; }
 
-// GLOBAL: LEGOBATMAN 0x0095da7c
-extern f32 g_unk0095da7c;
-
 // FUNCTION: LEGOBATMAN 0x0055a790
-void Unk_0055a790(f32 value) { g_unk0095da7c = value; }
+void Unk_0055a790(f32 value) { Music.seek_offset = value; }
 
 // GLOBAL: LEGOBATMAN 0x0095d908
 f32 MusicVolume = 1.0f;

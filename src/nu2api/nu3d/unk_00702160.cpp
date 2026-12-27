@@ -637,22 +637,28 @@ struct Unk703f10Obj {
   char pad[0x20c];
   void *f20c;
 };
-extern nuvec_s PCGlobalLightingState;
+extern Unk703f10Obj *g_adf710;
+// GLOBAL: LEGOBATMAN 0x00adf700
+extern f32 g_unkadf700;
+// GLOBAL: LEGOBATMAN 0x00adf704
+extern f32 g_unkadf704;
+// GLOBAL: LEGOBATMAN 0x00adf708
+extern f32 g_unkadf708;
+#include "nulightstate_unk.h"
+extern PcGlobalLightingState PCGlobalLightingState;
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
-// GLOBAL: LEGOBATMAN 0x029f1b4c
-extern nuvec_s g_credits_v[6];
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 // Stand-in for 0x006fd220 (lives in numainfilter_gen_unk.cpp): gives
 // FUN_00703f10 its register convention.
 static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1,
                               nuvec_s *a4, nuvec_s *a2, nuvec_s *a5) {
-  g_credits_v[0] = *a0;
-  g_credits_v[1] = *a1;
-  g_credits_v[2] = *a2;
-  g_credits_v[3] = *a3;
-  g_credits_v[4] = *a4;
-  g_credits_v[5] = *a5;
+  PCGlobalLightingState.direction[0] = *a0;
+  PCGlobalLightingState.direction[1] = *a1;
+  PCGlobalLightingState.direction[2] = *a2;
+  PCGlobalLightingState.intensity[0] = *a3;
+  PCGlobalLightingState.intensity[1] = *a4;
+  PCGlobalLightingState.intensity[2] = *a5;
   NuRndrSetDirectionalLightsPS(a0, a1, a2, a3, a4, a5);
 }
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
@@ -847,7 +853,7 @@ void FUN_00703f10(char *a) {
     v[0].y = nuapi.unkb8[1];
     v[0].z = nuapi.unkb8[2];
     SetGlobalsAndCall(&v[1], &v[4], &v[2], &v[5], &v[3], &v[6]);
-    PCGlobalLightingState = v[0];
+    PCGlobalLightingState.ambient = v[0];
     NuRndrSetAmbientLightPS(&v[0]);
   }
 }

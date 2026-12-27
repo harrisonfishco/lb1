@@ -1,5 +1,6 @@
 // nu2api/nuwin32/d3dCalls_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nu3d/pc/devicestatecache_unk.h"
 #include "../nu3d/pc/pc_types.h"
 #include "../nucore/common.h"
 #include "../nucore/nufile.h"
@@ -249,10 +250,6 @@ extern "C" void NuPCSaveSurfaceToFile(const char *prefix,
   NudxFw_D3DEndCriticalSection();
 }
 
-struct PC_DEVICE_STATE_CACHE {
-  PC_DEVICE_STATE_CACHE();
-  void Invalidate();
-};
 // FUNCTION: LEGOBATMAN 0x005318b0
 PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
 
@@ -341,7 +338,7 @@ CpuVendorWords CpuVendorName = {1061109567, 1061109567, 1061109567};
 // GLOBAL: LEGOBATMAN 0x0094e470
 CpuVendorWords CpuVendorNoCpuid = {1867407199, 1431323487, 1600078921};
 // GLOBAL: LEGOBATMAN 0x0094e480
-extern CpuVendorWords CpuVendorIntel;
+CpuVendorWords CpuVendorIntel = {0x756e6547, 0x49656e69, 0x6c65746e};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp

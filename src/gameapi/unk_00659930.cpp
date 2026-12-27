@@ -127,8 +127,8 @@ extern i32 g_unk009604b8;
 extern i16 g_unk00961928;
 extern i16 g_unk0096192c;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 i32 ClimbType_Allowed(void *obj, u32 type);
 struct GameObject_s;
 struct GAMEPAD_s;
@@ -519,7 +519,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
     }
     i32 both = Players_BothActive();
     if (obj->b24d != 0 &&
-        (!both || (i32)((u32)GameTimer.update_count & 1) == (i32)obj->b24c)) {
+        (!both || (i32)(GameTimer.update_count & 1) == (i32)obj->b24c)) {
       nuvec_s a;
       nuvec_s b;
       a.x = obj->f5c;

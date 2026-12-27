@@ -644,7 +644,25 @@ i32 NuFParGetLine(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 // The top-level command table (NUFPCOMJMP).
 // GLOBAL: LEGOBATMAN 0x0094ec30
-extern u8 top_jmp_tab[];
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+// GLOBAL: LEGOBATMAN 0x0094ec30
+NUFPCOMJMP top_jmp_tab[] = {
+    {"ALBUM", (void (*)(NUFPAR *))NuMusic::xsAlbum},
+    {"ACTION", (void (*)(NUFPAR *))NuMusic::xsAction},
+    {"QUIET", (void (*)(NUFPAR *))NuMusic::xsQuiet},
+    {"OVERLAY", (void (*)(NUFPAR *))NuMusic::xsOverlay},
+    {"SIGNATURE", (void (*)(NUFPAR *))NuMusic::xsSignature},
+    {"CUTSCENE", (void (*)(NUFPAR *))NuMusic::xsCutscene},
+    {"NOMUSIC", (void (*)(NUFPAR *))NuMusic::xsNoMusicC},
+    {"GLOBALATTENUATION", (void (*)(NUFPAR *))NuMusic::xsGlobalAttenuation},
+    {"PATH", (void (*)(NUFPAR *))NuMusic::xsPath},
+    {"STRICT", (void (*)(NUFPAR *))NuMusic::xsStrict},
+    {0, 0},
+};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nusound_music.cpp
@@ -1667,7 +1685,25 @@ void NuMusic::xAttenuation(NUFPAR *parser) {
 }
 
 // track keyword table
-extern u8 track_jmp_tab[];
+
+// GLOBAL: LEGOBATMAN 0x0094ebb8
+NUFPCOMJMP track_jmp_tab[] = {
+    {"IDENT", (void (*)(NUFPAR *))NuMusic::xsIdent},
+    {"ID", (void (*)(NUFPAR *))NuMusic::xsIdent},
+    {"IDENT", (void (*)(NUFPAR *))NuMusic::xsIdent},
+    {"INDEX", (void (*)(NUFPAR *))NuMusic::xsIndex},
+    {"IX", (void (*)(NUFPAR *))NuMusic::xsIndex},
+    {"NOMUSIC", (void (*)(NUFPAR *))NuMusic::xsNoMusic},
+    {"STARTPOINT", (void (*)(NUFPAR *))NuMusic::xsIndex},
+    {"NODUCK", (void (*)(NUFPAR *))NuMusic::xsNoDuck},
+    {"DUCK", (void (*)(NUFPAR *))NuMusic::xsDuck},
+    {"LOOPING", (void (*)(NUFPAR *))NuMusic::xsLooping},
+    {"LOOP", (void (*)(NUFPAR *))NuMusic::xsLooping},
+    {"NONLOOPING", (void (*)(NUFPAR *))NuMusic::xsNonLooping},
+    {"NOLOOP", (void (*)(NUFPAR *))NuMusic::xsNonLooping},
+    {"ATTENUATION", (void (*)(NUFPAR *))NuMusic::xsAttenuation},
+    {0, 0},
+};
 
 // FUNCTION: LEGOBATMAN 0x00538c90
 void NuMusic::ParseTrack(i32 track_class, NUFPAR *parser) {

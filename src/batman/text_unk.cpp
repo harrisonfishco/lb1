@@ -176,7 +176,8 @@ void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
                   const char *icon, const char *title, i32 flags);
 
 extern variptr_u permbuffer_end;
-extern char g_unk009be490[];
+// GLOBAL: LEGOBATMAN 0x009be490
+char g_unk009be490[260];
 struct FRAME_PAD;
 FRAME_PAD **Game_NuPad;
 i32 g_unk00a97b88[2];
@@ -1339,14 +1340,14 @@ f32 g_unk00a9607c;
 extern i32 Paused;
 extern i32 screendump;
 TIMER PauseTimer;
-f32 g_unk00a96060;
+TIMER g_unk00a96060;
 struct TIMER_s;
 TIMER_s JoinInTimer;
 extern i32 CUTSTOPGAME;
 extern i32 g_unk00a97d34;
 extern GameObject_s *Player[8];
-f32 g_unk00a95fa4;
-f32 g_unk00a96050;
+TIMER g_unk00a95fa4;
+TIMER g_unk00a96050;
 extern i32 BonusWinner;
 extern TIMER SuperStoryTimer;
 extern i32 ChallengeMode;
@@ -1357,8 +1358,7 @@ extern AREASAVE_s *Game_AreaSave;
 extern MISSIONSYS *MissionSys;
 extern i32 netclient;
 f32 DoubleScoreTime;
-f32 g_unk00a95ff0;
-f32 g_unk00a95ff8;
+TIMER g_unk00a95ff0;
 extern i32 menu_flash;
 f32 g_unk00a96078;
 f32 MainRenderTargetTime;
@@ -1405,7 +1405,7 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
     if (game_time != 0)
       *game_time += FRAMETIME;
     UpdateTimer(&GameTimer);
-    UpdateTimer((TIMER *)((u8 *)&g_unk00a96060));
+    UpdateTimer(&g_unk00a96060);
     UpdateTimer((TIMER *)&g_unk00a96040);
     UpdateTimer(&JoinInTimer);
     if (CUTSTOPGAME != 0) {
@@ -1413,8 +1413,8 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
     } else {
       if (world->current_level != 0 && (world->current_level->flags & 2) != 0 &&
           g_unk00a97d34 == 0 && (Player[0] != 0 || Player[1] != 0)) {
-        UpdateTimer((TIMER *)&g_unk00a95fa4);
-        UpdateTimer((TIMER *)&g_unk00a96050);
+        UpdateTimer(&g_unk00a95fa4);
+        UpdateTimer(&g_unk00a96050);
         if (BonusWinner == -1)
           UpdateTimer((TIMER *)&g_unk00a95fd0);
         if ((world->current_level->flags & 0x2000) != 0) {
@@ -1450,12 +1450,13 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
       DoubleScoreTime = SeekLinearF(DoubleScoreTime, target, FRAMETIME);
     }
   }
-  UpdateTimer((TIMER *)&g_unk00a95ff0);
-  menu_flash = NuFmod(g_unk00a95ff8, 0.2f) < 0.1f;
+  UpdateTimer(&g_unk00a95ff0);
+  menu_flash = NuFmod(g_unk00a95ff0.time_elapsed_mod_seconds, 0.2f) < 0.1f;
   g_unk00a96078 = NuSinApprox(
       (u16)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0));
   g_unk00a9607c =
-      NuSinApprox((u16)(NuFmod(g_unk00a95ff8, 0.5f) * 2.0f * 65536.0));
+      NuSinApprox((u16)(NuFmod(g_unk00a95ff0.time_elapsed_mod_seconds, 0.5f) *
+                        2.0f * 65536.0));
   MainRenderTime = SeekLinearF(MainRenderTime, MainRenderTargetTime, FRAMETIME);
   qrand();
 }

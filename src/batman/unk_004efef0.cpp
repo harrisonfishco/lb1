@@ -457,7 +457,7 @@ void FUN_004f0c80(Unk4f0c80Sig *s) {
   f32 dy = GameCam->position.y - s->y;
   f32 dz = GameCam->position.z - s->z;
   f32 d = NuFsqrt(dx * dx + dy * dy + dz * dz);
-  if ((u32)GameTimer.update_count > 0) {
+  if (GameTimer.update_count > 0) {
     if (d > 5.5f) {
       s->b76 = 3;
     } else if (d > 2.75f) {

@@ -3,6 +3,7 @@
 
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/menu_unk.h"
 #include "../gameapi/playerprogress_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -191,10 +192,6 @@ struct GameSave004aee90 {
   u8 pad7be8[0x7e10 - 0x7be8];
   u16 super_counter[1]; // 0x7e10
 };
-struct MenuInfo004aee90 {
-  i32 id;
-  u32 pad4[(0x1c - 4) / 4];
-};
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/numtx.h"
 struct NuCam004aee90 {
@@ -233,7 +230,7 @@ struct MissionSys004b01d0 {
 };
 struct Trailer004b01d0 {
   char *name;
-  i32 unk4;
+  i16 *text_id;
 };
 struct FadeInfo004b01d0 {
   u8 pad0[0xc];
@@ -262,7 +259,6 @@ struct NuMusic {
 };
 
 struct GIZAIMESSAGESYS_s;
-struct MENUFNINFO_s;
 struct LANGUAGEDATA_s;
 struct AREADATA_s;
 struct Unk663300Pool;
@@ -672,10 +668,8 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     if (CUTSTOPGAME == 0 && MiniCutCam == 0 && g_unk00acb788 == 0) {
       if (GameMenu[g_unk0099e384].menu != -1) {
         if (MenuAutosaveBusyCheck() == 0 &&
-            ((MenuInfo004aee90 *)MenuInfo)[GameMenu[g_unk0099e384].menu].id !=
-                1 &&
-            ((MenuInfo004aee90 *)MenuInfo)[GameMenu[g_unk0099e384].menu].id !=
-                4) {
+            MenuInfo[GameMenu[g_unk0099e384].menu].id != 1 &&
+            MenuInfo[GameMenu[g_unk0099e384].menu].id != 4) {
           NewMenuBatte(0x3f3, 0, -1);
         } else {
           memcard_autosavedisabled = 0;
@@ -1070,7 +1064,7 @@ static __declspec(noinline) void NuMainRenderWorld(World004afd60 *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00941090
-extern MENUFNINFO_s g_unk00941090[];
+extern MENUFNINFO g_unk00941090[];
 // GLOBAL: LEGOBATMAN 0x0095eb94
 extern i32 LANGUAGECOUNT;
 // GLOBAL: LEGOBATMAN 0x00944cd0
@@ -1079,8 +1073,18 @@ extern LANGUAGEDATA_s g_unk00944cd0[];
 extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
+// GLOBAL: LEGOBATMAN 0x009cd838
+extern i16 g_unk009cd838;
+// The videos, with their names in the menu.
 // GLOBAL: LEGOBATMAN 0x00936e80
-extern Trailer004b01d0 g_unk00936e80[];
+Trailer004b01d0 g_unk00936e80[6] = {
+    {"demointro", &g_unk009cd838},
+    {"guinness", 0},
+    {"mainintro", 0},
+    {"?", 0},
+    {"mainoutro", 0},
+    {"tt", 0},
+};
 // GLOBAL: LEGOBATMAN 0x00a958b8
 extern VARIPTR characterbuffer_base;
 // GLOBAL: LEGOBATMAN 0x00a958bc
@@ -1256,7 +1260,7 @@ void NuCommandLine(int *__restrict argc, char ***__restrict argv);
 void WorldInfo_InitOnce(void);
 extern "C" void InitOnce(i32 argc, char **argv);
 void DrawSaveSlots(menu_s *menu, f32 y);
-void MenuInitialise(MENUFNINFO_s *menu_info, i32 menu_id_count,
+void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count,
                     i32 language_count,
                     void (*draw_save_slots_fn)(menu_s *, f32),
                     i32 is_fade_enabled, i32 is_shadow_enabled);

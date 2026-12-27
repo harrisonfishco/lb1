@@ -918,7 +918,75 @@ struct CutLoadSys {
 void *CutSceneFindModel(char *name, i32 flag, i32 *out);
 
 // GLOBAL: LEGOBATMAN 0x009639a0
-extern char CutScene_ConfigKeywords[];
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+// GLOBAL: LEGOBATMAN 0x009639a0
+NUFPCOMJMP CutScene_ConfigKeywords[] = {
+    {"fpsec", CS_fpsec},
+    {"no_fog", CS_no_fog},
+    {"draw_world", CS_draw_world},
+    {"in_game", CS_in_game},
+    {"blobshadow_alpha", CS_blobshadow_alpha},
+    {"blobshadow_fadenear", CS_blobshadow_fadenear},
+    {"blobshadow_fadefar", CS_blobshadow_fadefar},
+    {"reflect_range", CS_reflect_range},
+    {"render_group", CS_render_group},
+    {"deb_page", CS_deb_page},
+    {"stop_debris", CS_stop_debris},
+    {"snap_out", CS_snap_out},
+    {"fade_in_at_start", CS_fade_up_at_start},
+    {"fade_up_at_start", CS_fade_up_at_start},
+    {"fade_out_at_end", CS_fade_down_at_end},
+    {"fade_down_at_end", CS_fade_down_at_end},
+    {"wipe_out", CS_wipe_out},
+    {"new_mode", CS_new_mode},
+    {"cam_only", CS_cam_only},
+    {"replace_players", CS_replace_players},
+    {"burnout_threshold", CS_burnout_threshold},
+    {"burnout_intensity", CS_burnout_intensity},
+    {"burnout_flare", CS_burnout_flare},
+    {"looping", CS_looping},
+    {"start_cam", CS_start_cam},
+    {"super_widescreen", CS_super_widescreen},
+    {"go_through_door", CS_go_through_door},
+    {"sfx", CS_sfx},
+    {"play_sfx", CS_play_sfx},
+    {"goto_level", CS_goto_level},
+    {"go_to_level", CS_goto_level},
+    {"skipto_level", CS_skipto_level},
+    {"skip_to_level", CS_skipto_level},
+    {"next_cut_scene", CS_next_cut_scene},
+    {"holdaudio", CS_hold_audio},
+    {"hold_audio", CS_hold_audio},
+    {"level_intro", CS_level_intro},
+    {"tex_anim", CS_tex_anim},
+    {"fadescreen", CS_fadescreen},
+    {"fade_screen", CS_fadescreen},
+    {"fadefog", CS_fadefog},
+    {"fade_fog", CS_fadefog},
+    {"subtitle", CS_subtitle},
+    {"map_overlay", CS_map_overlay},
+    {"play_once", CS_playonce},
+    {"nextcutscene_inplayablelevel", CS_nextcutscene_inplayablelevel},
+    {"cutsceneplayerobj", CS_cutsceneplayerobj},
+    {"cutsceneplayer_obj", CS_cutsceneplayerobj},
+    {"nearclip_pc", CS_nearclip},
+    {"farclip_pc", CS_farclip},
+    {"nearclip", CS_nearclip},
+    {"farclip", CS_farclip},
+    {"drawgizmosys", CS_draw_gizmo_sys},
+    {"draw_gizmo_sys", CS_draw_gizmo_sys},
+    {"updategizmoflow", CS_update_gizmo_flow},
+    {"update_gizmo_flow", CS_update_gizmo_flow},
+    {"always_load", CS_always_load},
+    {"unskippable", CS_unskippable},
+    {"replace_suit", CS_replace_suits},
+    {"replace_suits", CS_replace_suits},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x00acb718
 static VARIPTR *CS_buffend;
 i32 g_unk00acb7e0;

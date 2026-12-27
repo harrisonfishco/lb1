@@ -3381,7 +3381,7 @@ struct RPV_PREFIX {
 // GLOBAL: LEGOBATMAN 0x009a19e8
 extern RPV_PREFIX RenderPostViewportPrefix;
 // GLOBAL: LEGOBATMAN 0x029e6410
-extern u8 g_unk029e6410[];
+u8 g_unk029e6410[256];
 
 void RenderPostViewportReset(void);
 extern "C" void RenderPostClearScreen(void);
@@ -5314,7 +5314,7 @@ struct Unk897c70Filter : NuPostFilterGen {
 u32 NuPostEffectInitialisedFlags;
 
 // GLOBAL: LEGOBATMAN 0x029f464c
-extern u32 g_unk029f464c;
+u32 g_unk029f464c;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e04
 NuPostFilterGen *g_filterParams;
@@ -5523,14 +5523,6 @@ struct Unk738fb0 {
 };
 
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
-// The array at 0x029e6384 and the count after it, one object: the count is
-// read again after each store into the array.
-struct DynList738df0 {
-  int items[32];
-  int count;
-};
-extern DynList738df0 g_unk029e6384;
-
 // GLOBAL: LEGOBATMAN 0x029f3f2c
 extern f32 nuqfnt_space_width;
 // GLOBAL: LEGOBATMAN 0x009a6dc8
@@ -5636,8 +5628,8 @@ void FUN_00738df0() {
       if (l->f0 == 0) {
         nuspecial_shadow_manager.first = l;
       } else {
-        g_unk029e6384.items[g_unk029e6384.count] = (int)l;
-        g_unk029e6384.count++;
+        nuspecial_shadow_manager.items[nuspecial_shadow_manager.count] = l;
+        nuspecial_shadow_manager.count++;
       }
       l->f12e4 = 1;
       ((Frustum00736e20 *)l)->FUN_00737020();

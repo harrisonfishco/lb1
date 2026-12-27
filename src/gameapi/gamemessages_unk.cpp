@@ -1454,7 +1454,7 @@ void FUN_005d6870() {
           NuMtxPreTranslate((numtx_s *)mtx,
                             (nuvec_s *)&Detonator->bombs[d->pad28].v10);
         }
-        if ((u32)GameTimer.update_count % 6 < 3 &&
+        if (GameTimer.update_count % 6 < 3 &&
             (d->timer >= Detonator->bombs[d->pad28].f00 ||
              (d->owner != 0 && *((u8 *)d->owner + 0x257) == 0 &&
               ((DetDrawOwner *)d->owner)->f126c >= g_unk00960f94))) {

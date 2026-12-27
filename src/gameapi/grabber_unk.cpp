@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/sfx_id.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00600790
@@ -258,8 +259,62 @@ void Grab_sfx(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x00600e80
 void Grab_drop_when_disabled(NUFPAR *parser) { Grab_grabber->flags |= 0x1000; }
 
+typedef struct nufpcomjmp_s {
+  char *name;
+  void (*fn)(NUFPAR *parser);
+} nufpcomjmp_s;
+void Grab_radius(NUFPAR *parser);
+void Grab_speed(NUFPAR *parser);
+void Grab_rotate(NUFPAR *parser);
+void Grab_scale(NUFPAR *parser);
+void Grab_move_zy(NUFPAR *parser);
+void Grab_move_x(NUFPAR *parser);
+void Grab_character(NUFPAR *parser);
+void Grab_invert_x(NUFPAR *parser);
+void Grab_shadow(NUFPAR *parser);
+void Grab_minrot(NUFPAR *parser);
+void Grab_maxrot(NUFPAR *parser);
+void Grab_start_ang(NUFPAR *parser);
+void Grab_not_active(NUFPAR *parser);
+void Grab_hide_grabber(NUFPAR *parser);
+void Grab_can_bounce(NUFPAR *parser);
+void Grab_can_bounce_heavy(NUFPAR *parser);
+void Grab_seek_to_plug(NUFPAR *parser);
+void Grab_magnet(NUFPAR *parser);
+void Grab_crane(NUFPAR *parser);
+void Grab_grabeffect(NUFPAR *parser);
+void Grab_grabsoundeffect(NUFPAR *parser);
+void Grab_swapblowup(NUFPAR *parser);
+void Grab_sfx(NUFPAR *parser);
+void Grab_drop_when_disabled(NUFPAR *parser);
 // GLOBAL: LEGOBATMAN 0x00962c48
-extern char g_unk00962c48[];
+nufpcomjmp_s g_unk00962c48[25] = {
+    {"radius", (void (*)(NUFPAR *))Grab_radius},
+    {"speed", (void (*)(NUFPAR *))Grab_speed},
+    {"rotate", (void (*)(NUFPAR *))Grab_rotate},
+    {"scale", (void (*)(NUFPAR *))Grab_scale},
+    {"move_zy", (void (*)(NUFPAR *))Grab_move_zy},
+    {"move_x", (void (*)(NUFPAR *))Grab_move_x},
+    {"character", (void (*)(NUFPAR *))Grab_character},
+    {"invert_x", (void (*)(NUFPAR *))Grab_invert_x},
+    {"shadow", (void (*)(NUFPAR *))Grab_shadow},
+    {"min_rot", (void (*)(NUFPAR *))Grab_minrot},
+    {"max_rot", (void (*)(NUFPAR *))Grab_maxrot},
+    {"start_ang", (void (*)(NUFPAR *))Grab_start_ang},
+    {"not_active", (void (*)(NUFPAR *))Grab_not_active},
+    {"hide_grabber", (void (*)(NUFPAR *))Grab_hide_grabber},
+    {"can_drop", (void (*)(NUFPAR *))Grab_can_bounce},
+    {"can_bounce_heavy", (void (*)(NUFPAR *))Grab_can_bounce_heavy},
+    {"seek_to_plug", (void (*)(NUFPAR *))Grab_seek_to_plug},
+    {"magnet", (void (*)(NUFPAR *))Grab_magnet},
+    {"crane", (void (*)(NUFPAR *))Grab_crane},
+    {"grab_effect", (void (*)(NUFPAR *))Grab_grabeffect},
+    {"grab_sound_effect", (void (*)(NUFPAR *))Grab_grabsoundeffect},
+    {"swap_blowup", (void (*)(NUFPAR *))Grab_swapblowup},
+    {"sfx", (void (*)(NUFPAR *))Grab_sfx},
+    {"drop_when_disabled", (void (*)(NUFPAR *))Grab_drop_when_disabled},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
@@ -465,8 +520,8 @@ struct ClimbTypeEnt {
   char pad4[0x18];
 };
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;

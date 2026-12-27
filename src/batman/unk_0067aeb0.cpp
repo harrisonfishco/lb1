@@ -29,7 +29,7 @@ i32 saveload_slotused[6] = {0};
 #include <string.h>
 
 // GLOBAL: LEGOBATMAN 0x00ad3450
-extern char g_saveGameName[];
+char g_saveGameName[256];
 
 // FUNCTION: LEGOBATMAN 0x0067aed0
 char *slotname(i32 slot) {
@@ -37,8 +37,10 @@ char *slotname(i32 slot) {
   return g_saveGameName;
 }
 
-extern char g_savePath1[];
-extern char g_savePath2[];
+// GLOBAL: LEGOBATMAN 0x00ad3550
+char g_savePath1[256];
+// GLOBAL: LEGOBATMAN 0x00ad3650
+char g_savePath2[256];
 extern void PcCreateUserFolder(char *path);
 i32 NuFileCreateDir(char *path);
 
@@ -61,7 +63,8 @@ void FUN_0067af40(i32 slot) {
   NuFileCreateDir(g_savePath2);
 }
 
-extern char g_savePath3[];
+// GLOBAL: LEGOBATMAN 0x00ad3750
+char g_savePath3[256];
 extern char g_saveGameName[];
 
 // FUNCTION: LEGOBATMAN 0x0067afa0
@@ -80,7 +83,7 @@ char *fullslotname(i32 slot) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad3850
-extern char g_savePath4[];
+char g_savePath4[256];
 
 // FUNCTION: LEGOBATMAN 0x0067b070
 char *FUN_0067b070(void) {

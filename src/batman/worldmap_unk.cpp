@@ -446,7 +446,8 @@ Unk_00518590_s::Item *Unk_00518590_s::Get(i32 index) { return &items[index]; }
 // FUNCTION: LEGOBATMAN 0x005185b0
 int Field870_005185b0::Get870() { return field870; }
 
-extern VuVec g_unk00945ec0;
+// GLOBAL: LEGOBATMAN 0x00945ec0
+__declspec(align(16)) f32 g_unk00945ec0[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
 struct Color_00518630 {
   char pad0[0x890];
@@ -623,7 +624,7 @@ void WorldMap::RenderTrueHeroInfo(f32 dt) {
 
 // FUNCTION: LEGOBATMAN 0x0051a0e0
 VuVec FUN_0051a0e0(const VuVec &v, f32 s) {
-  VuVec r = g_unk00945ec0;
+  VuVec r = *(const VuVec *)g_unk00945ec0;
   f32 q = v.y / v.x;
   f32 t = 1.0f + q * q * s * s;
   f32 u = t / (s * s);
@@ -670,9 +671,9 @@ struct WMGrid {
 // GLOBAL: LEGOBATMAN 0x0085f90c
 extern const f32 g_unk0085f90c = 0.12f;
 // GLOBAL: LEGOBATMAN 0x00945e70
-extern VuVec g_unk00945e70;
+__declspec(align(16)) f32 g_unk00945e70[4] = {1.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00945e80
-extern VuVec g_unk00945e80;
+__declspec(align(16)) f32 g_unk00945e80[4] = {0.0f, 1.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00945f2c
 f32 g_unk00945f2c = 0.001f;
 // GLOBAL: LEGOBATMAN 0x00945f30
@@ -697,8 +698,8 @@ static __forceinline u32 MtlColour(WMSquareMtl *mtl, u8 r, u8 g, u8 b, u8 a,
 // FUNCTION: LEGOBATMAN 0x0051a1e0
 void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
   static f32 width = g_unk0085f90c;
-  const VuVec &right = g_unk00945e70;
-  const VuVec &up = g_unk00945e80;
+  const VuVec &right = *(const VuVec *)g_unk00945e70;
+  const VuVec &up = *(const VuVec *)g_unk00945e80;
   u8 a = (u8)(alpha * 128.0);
   f32 size =
       (f32)(g_unk00945f28 / (f64)(*(WMGridVFn *)(*(char **)this + 0x44))(this));
@@ -761,16 +762,17 @@ void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
   }
 }
 
-extern VuVec g_unk00945f10;
+// GLOBAL: LEGOBATMAN 0x00945f10
+__declspec(align(16)) f32 g_unk00945f10[4] = {1.0f, 1.0f, 0.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x0051af00
 void WorldMap::RenderFadeLayer() {
   VuVec pos;
   if (!(f9a8 < 0.001f)) {
     WMSquareMtl *mtl = mtl2cc;
-    pos.x = (f32)(g_unk00945f10.x * 0.5);
-    pos.y = (f32)(g_unk00945f10.y * 0.5);
-    pos.z = (f32)(g_unk00945f10.z * 0.5);
+    pos.x = (f32)(g_unk00945f10[0] * 0.5);
+    pos.y = (f32)(g_unk00945f10[1] * 0.5);
+    pos.z = (f32)(g_unk00945f10[2] * 0.5);
     u8 al = (u8)(f9a8 * 128.0);
     u32 color = MtlColour(mtl, 0, 0, 0, al, 0.0);
     WMSquareMtl *m2 = mtl2cc;
@@ -1203,14 +1205,16 @@ void WorldMap::RenderSelectedLocationInfo() {
       Unk_00512cf0(0xff, 0xff, 0xff, glow, (struct Unk00512cf0Mtl *)mtl974, 0);
   f32 k = height * 0.5f / NuFabs(d.y);
   VuVec end = ref - d * k;
-  Unk005c7400(&p.x, &end.x, line, color, mtl974, 0, &g_unk00945e70.x);
+  Unk005c7400(&p.x, &end.x, line, color, mtl974, 0, g_unk00945e70);
   depth -= 0.05f;
   RenderRectangle((IDVEC2_s *)&ref, width, height, &color, (numtl_s *)mtl974,
                   depth);
   depth += 0.05f;
   depth += 0.05f;
-  VuVec half = g_unk00945e70 * width + g_unk00945e80 * height;
-  half -= (g_unk00945e70 + g_unk00945e80) * (line * 2.0f);
+  VuVec half = (*(const VuVec *)g_unk00945e70) * width +
+               (*(const VuVec *)g_unk00945e80) * height;
+  half -= (*(const VuVec *)g_unk00945e70 + *(const VuVec *)g_unk00945e80) *
+          (line * 2.0f);
   half.x = half.x / Slot17();
   VuVec v[4];
   v[0] = ref - half * 0.5f;

@@ -240,6 +240,8 @@ struct DynLight738df0;
 class NuShadowLightManagerUnk {
 public:
   DynLight738df0 *first;
+  DynLight738df0 *items[32];
+  i32 count;
   void AddUnk0070a420(void *light);
   void AddUnk0070a420(nulight_s *light);
   void ResetUnk0070a470();

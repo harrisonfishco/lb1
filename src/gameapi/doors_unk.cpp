@@ -224,13 +224,58 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x00963658
-extern u8 Door_ConfigKeywords[];
+void D_spline(NUFPAR *parser);
+void D_level(NUFPAR *parser);
+void D_level_again(NUFPAR *parser);
+void D_level_freeplay(NUFPAR *parser);
+void D_cam_spline(NUFPAR *parser);
+void D_cam_wait(NUFPAR *parser);
+void D_cam_blend_time(NUFPAR *parser);
+void D_cam_lookatplayers(NUFPAR *parser);
+void D_one_way(NUFPAR *parser);
+void D_two_player_only(NUFPAR *parser);
+void D_do_not_use(NUFPAR *parser);
+void D_next_sock(NUFPAR *parser);
+void D_vehicle(NUFPAR *parser);
+void D_use_as_start(NUFPAR *parser);
+void D_cut_scene(NUFPAR *parser);
+void D_teleport_player(NUFPAR *parser);
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+// GLOBAL: LEGOBATMAN 0x00963658
+NUFPCOMJMP Door_ConfigKeywords[] = {
+    {"spline", D_spline},
+    {"level", D_level},
+    {"level_again", D_level_again},
+    {"level_freeplay", D_level_freeplay},
+    {"cam_spline", D_cam_spline},
+    {"cam_wait", D_cam_wait},
+    {"cam_blend_time", D_cam_blend_time},
+    {"cam_lookatplayers", D_cam_lookatplayers},
+    {"1_way", D_one_way},
+    {"one_way", D_one_way},
+    {"2_player_only", D_two_player_only},
+    {"2_players_only", D_two_player_only},
+    {"two_player_only", D_two_player_only},
+    {"two_players_only", D_two_player_only},
+    {"do_not_use", D_do_not_use},
+    {"next_sock", D_next_sock},
+    {"vehicle", D_vehicle},
+    {"use_as_start", D_use_as_start},
+    {"cut_scene", D_cut_scene},
+    {"cutscene", D_cut_scene},
+    {"teleport_player", D_teleport_player},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x00acaffc
 static WORLDINFO_s *D_worldinfo;
 // GLOBAL: LEGOBATMAN 0x00acafe0
 static DOOR_s *D_door;
 // GLOBAL: LEGOBATMAN 0x00ab056c
-extern nuvec_s v000;
+nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 

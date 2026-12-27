@@ -688,9 +688,9 @@ struct Unk006effa0Dev {
 // GLOBAL: LEGOBATMAN 0x029dcbf4
 extern Unk006effa0Dev *g_rndr_29dcbf4;
 // GLOBAL: LEGOBATMAN 0x009a1e20
-extern char g_unk009a1e20[];
+f32 g_unk009a1e20[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a1e30
-extern char g_unk009a1e30[];
+f32 g_unk009a1e30[4] = {1.0f, -1.0f, 1.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x006effa0
 void FUN_006effa0(i32 *p) {
@@ -719,7 +719,8 @@ void FUN_006effa0(i32 *p) {
     } else {
       PCDeviceSetRenderState(0x34, 0);
     }
-    FUN_00692d10(0x49, g_unk029dcd9c == 1 ? g_unk009a1e30 : g_unk009a1e20);
+    FUN_00692d10(0x49,
+                 (char *)(g_unk029dcd9c == 1 ? g_unk009a1e30 : g_unk009a1e20));
   }
 }
 

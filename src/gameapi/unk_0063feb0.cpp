@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x0063feb0
@@ -577,8 +578,8 @@ extern i32 g_unk009631a8; // neutral frame
 extern i32 g_unk009631ac; // green frame
 // GLOBAL: LEGOBATMAN 0x009631b0
 extern i32 g_unk009631b0; // blue frame
-// GLOBAL: LEGOBATMAN 0x00a95ff8
-extern f32 g_unk00a95ff8;
+// GLOBAL: LEGOBATMAN 0x00a95ff0
+extern TIMER g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00a97d70
 extern f32 FadeSysFade; // fade
 struct OPTIONSSAVE_s;
@@ -693,9 +694,11 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
             if (other_model != 0) {
               opacity = .25f;
             } else {
-              opacity =
-                  (f32)(NuSinApprox((i32)(g_unk00a95ff8 * 65536.0)) * .125 +
-                        .375);
+              opacity = (f32)(NuSinApprox(
+                                  (i32)(g_unk00a95ff0.time_elapsed_mod_seconds *
+                                        65536.0)) *
+                                  .125 +
+                              .375);
             }
           }
           if (Collection_Got(id) == 0 || saved != 0) {
@@ -739,7 +742,8 @@ void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
               opacity = (f32)(opacity * .6660000085830688);
             }
             if ((item->can_buy & 1) == 0 ||
-                !(NuFmod(g_unk00a95ff8, .25f) < 0.125f)) {
+                !(NuFmod(g_unk00a95ff0.time_elapsed_mod_seconds, .25f) <
+                  0.125f)) {
               FUN_0061f8f0(id, 0, px, py, .002f, size, frame, opacity, opacity,
                            1, 0);
             }

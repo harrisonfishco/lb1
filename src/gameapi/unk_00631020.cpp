@@ -159,8 +159,8 @@ struct Unk631120ClimbType {
   char pad[24];
 };
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x00960588
 extern i32 g_unk00960588;
 // GLOBAL: LEGOBATMAN 0x00960574

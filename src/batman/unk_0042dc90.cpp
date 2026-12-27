@@ -335,11 +335,11 @@ extern u8 g_unk009cdd08[8];
 // GLOBAL: LEGOBATMAN 0x009c594c
 Unk42d220Score g_unk009c594c[2];
 // GLOBAL: LEGOBATMAN 0x009631f0
-extern u16 g_unk009631f0;
+extern i32 g_unk009631f0;
 // GLOBAL: LEGOBATMAN 0x009c62d8
-extern char g_unk009c62d8[][0x630];
+char g_unk009c62d8[2][0x630];
 // GLOBAL: LEGOBATMAN 0x009bf2f8
-extern u32 g_unk009bf2f8[2][0x210];
+extern u32 g_unk009bf2f8[8][0x210];
 struct SuitRouteList;
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern SuitRouteList *g_itemTable;

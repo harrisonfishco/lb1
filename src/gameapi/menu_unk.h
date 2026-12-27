@@ -2,6 +2,7 @@
 // gameapi/menu_unk.h: the record of an open menu.
 
 #include "../nu2api/nucore/common.h"
+#include "menuinfo_unk.h"
 
 typedef struct menu_s {     // size 0xe0
   f32 menu_time;            // 0x00

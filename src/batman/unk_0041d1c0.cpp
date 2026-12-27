@@ -1864,10 +1864,12 @@ static __declspec(noinline) void FUN_00420700(char *obj) {
   }
 }
 
-extern struct ClimbType_s {
+struct ClimbType_s {
   u32 flags;
   char pad[24];
-} ClimbTypes[];
+};
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 i32 Unk_006370f0(f32 *pos, struct Unk00637080Obj *o);
 void FUN_0043eab0(struct Unk43eab0Obj *o, int a, f32 f);
 u32 FUN_0048df00(struct Unk0048df00Obj *obj, i32 type);
@@ -2008,7 +2010,7 @@ extern u32 g_unk00aca1f0;
 // GLOBAL: LEGOBATMAN 0x00aca1f4
 extern u32 g_unk00aca1f4;
 // GLOBAL: LEGOBATMAN 0x00aca1f8
-extern u8 g_unk00aca1f8;
+extern u32 g_unk00aca1f8;
 struct JObj;
 // GLOBAL: LEGOBATMAN 0x009cf40c
 extern JObj *g_unk009cf40c;
@@ -2181,7 +2183,7 @@ void TerrainPlayer(GameObject_s *obj) {
         terrain_mask |= g_unk00aca1f4;
       }
       if (object->p1144 == NULL || (object->p1144[0x14] & 1) == 0) {
-        terrain_mask |= (*(u32 *)&g_unk00aca1f8);
+        terrain_mask |= g_unk00aca1f8;
       }
       ai_controlled = object->flags1f8 & 0x400;
       if (ai_controlled && (GAMECHAR(object)->flags144 & 8) != 0) {
@@ -2381,7 +2383,7 @@ void TerrainPlayer(GameObject_s *obj) {
           object->player_active == 0 && (object->flags130c & 0x40000000) == 0 &&
           object->jump_variant_state == 0 && object->character_context != 0 &&
           object->character_context != 0x1c && object->floor_surface != 8 &&
-          ((u32)GameTimer.update_count >= 2 || (object->flags1f8 & 5) != 0) &&
+          (GameTimer.update_count >= 2 || (object->flags1f8 & 5) != 0) &&
           (object->ground_flags & 3) != 0 &&
           object->supporting_platform_id == -1 &&
           speed_sq <= movement_threshold * movement_threshold &&
@@ -3748,7 +3750,7 @@ static __declspec(noinline) void FUN_00424a20(Unk424a20Obj *obj, i32 reflect) {
   i32 idx = ch->f213;
   nuvec_s s;
   if (obj->f1321 == 0 && ch->f227 > 0 && obj->f11d0 > 0.0f) {
-    if (((u32)GameTimer.update_count & 3) >= 2)
+    if ((GameTimer.update_count & 3) >= 2)
       return;
     s.x = 1.0f;
   } else {

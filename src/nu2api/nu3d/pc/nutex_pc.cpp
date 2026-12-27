@@ -289,7 +289,7 @@ struct Unk_006e4500_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x012449d0
-extern char g_unk012449d0[];
+char g_unk012449d0[24309152];
 
 // FUNCTION: LEGOBATMAN 0x006e4500
 static __declspec(noinline) void FUN_006e4500(Unk_006e4500_s *tuple) {
@@ -1938,7 +1938,7 @@ struct NuTexBmp { // 0x24
 };
 
 // GLOBAL: LEGOBATMAN 0x029dddf0
-extern char g_unk029dddf0[];
+char g_unk029dddf0[128];
 // GLOBAL: LEGOBATMAN 0x029dde70
 NuTexBmpColour g_unk029dde70[256];
 
@@ -2549,10 +2549,16 @@ void FUN_006e7250(i32 *x, i32 *y, i32 *width, i32 *height) {
 
 // GLOBAL: LEGOBATMAN 0x009a18e4
 f32 g_unk009a18e4 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009a1a18
-extern f32 g_unk009a1a18;
-// GLOBAL: LEGOBATMAN 0x009a1a1c
-extern f32 g_unk009a1a1c;
+struct RPV_PREFIX {
+  f32 source_x, source_y, source_right, source_bottom;
+  f32 dest_x, dest_y, dest_right, dest_bottom;
+  f32 width_scale, height_scale, x_offset, y_offset;
+  struct {
+    f32 x_scale, y_scale, x_offset, y_offset;
+  } projection_adjust;
+};
+// GLOBAL: LEGOBATMAN 0x009a19e8
+extern RPV_PREFIX RenderPostViewportPrefix;
 // GLOBAL: LEGOBATMAN 0x009a1a20
 extern f32 g_unk009a1a20;
 // GLOBAL: LEGOBATMAN 0x009a1a24
@@ -2570,8 +2576,8 @@ void FUN_006e7280(NUMTX *view, NUMTX *projection) {
   NUVEC translation;
   scale.z = 1.0f;
   translation.z = translation.y = translation.x = 0.0f;
-  scale.x = g_unk009a1a18;
-  scale.y = g_unk009a1a1c;
+  scale.x = RenderPostViewportPrefix.projection_adjust.x_scale;
+  scale.y = RenderPostViewportPrefix.projection_adjust.y_scale;
   NuMtxSetScale(&g_unk029de2f0, &scale);
   translation.x = g_unk009a1a20;
   translation.y = g_unk009a1a24;

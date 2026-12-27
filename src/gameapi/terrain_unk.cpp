@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include "gamelib/terrain_init.h"
+#include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -130,7 +131,7 @@ i32 NuFileExists(char *name);
 i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain);
 
 // GLOBAL: LEGOBATMAN 0x00ab39e8
-extern WORLDINFO WorldInfo[]; // 0xa790 bytes in all
+WORLDINFO WorldInfo[2];
 
 // FUNCTION: LEGOBATMAN 0x005c8120
 void Unk_005c8120(void) {}
@@ -451,7 +452,7 @@ extern LEVELDATA *NewLData;
 // GLOBAL: LEGOBATMAN 0x00acb6d8
 extern i32 g_unk00acb6d8;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
-extern f32 g_unk00a95ff0;
+extern TIMER g_unk00a95ff0;
 extern i32 FUN_005fa160(i32 area);
 
 // FUNCTION: LEGOBATMAN 0x005c8820
@@ -465,15 +466,17 @@ void LevelStreaming_DrawDebugDestination(WorldView005c9920 *world) {
       idx = FUN_005c8410((WORLDINFO *)world);
       if (idx != -1) {
         NuSPrintf(buf, "''%s''", (char *)LDataList + idx * 0x150 + 0x40);
-        Text3D(buf,
-               (f32)NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff0, 0.479f) /
-                                           (f64)0.479f * 65536.0)) *
-                   (f64)0.035f,
-               NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff0, 0.43f) /
-                                      (f64)0.43f * 65536.0)) *
-                       (f64)0.035f -
-                   STATSPOSY,
-               1.0f, 0.3f, 0.3f, 0.3f, 0, 0xff, 0xff, 0xff);
+        Text3D(
+            buf,
+            (f32)NuSinApprox(
+                (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 0.479f) /
+                           (f64)0.479f * 65536.0)) *
+                (f64)0.035f,
+            NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed, 0.43f) /
+                                   (f64)0.43f * 65536.0)) *
+                    (f64)0.035f -
+                STATSPOSY,
+            1.0f, 0.3f, 0.3f, 0.3f, 0, 0xff, 0xff, 0xff);
       }
     }
   }
@@ -642,7 +645,7 @@ extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x00aca8a0
 extern LEVELDATA *PrevLevelData;
 // GLOBAL: LEGOBATMAN 0x00a96060
-extern f32 g_unk00a96060;
+extern TIMER g_unk00a96060;
 // GLOBAL: LEGOBATMAN 0x009c5a58
 extern i32 g_unk009c5a58;
 // GLOBAL: LEGOBATMAN 0x00abe17c
@@ -660,7 +663,6 @@ extern AREADATA_s *ADataList;
 extern LEVELDATA_s *TITLES_LDATA;
 extern int g_unk009cae34;
 extern int g_unk00940f40;
-extern u8 g_unk00ab8db0[];
 
 void WorldInfo_Init(WORLDINFO *);
 void WorldInfo_Dump(WORLDINFO *world);
@@ -787,7 +789,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   if (PrevLevelData != 0 && (world->current_level->flags & 0xe0) == 0) {
     PrevLevelData = 0;
   }
-  ResetTimer((TIMER_s *)((u8 *)&g_unk00a96060), 0.0f);
+  ResetTimer(&g_unk00a96060, 0.0f);
   if ((world->current_level->flags & 0xe0) == 0) {
     WorldInfo_LoadObjectAnimFile(world);
   }
@@ -912,8 +914,7 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
   }
   WorldInfo_Dump(world);
   if (g_unk009cae34 != 0) {
-    WORLDINFO *other =
-        world == &WorldInfo[0] ? (WORLDINFO *)g_unk00ab8db0 : &WorldInfo[0];
+    WORLDINFO *other = world == &WorldInfo[0] ? &WorldInfo[1] : &WorldInfo[0];
     if (other->loaded != 0 && other->level_idx == level_index) {
       WorldInfo_Dump(other);
     }
@@ -971,7 +972,7 @@ void WorldInfo_ClearAllIfScreenFaded(void) {
   if ((int)LastLData == (int)TITLES_LDATA || g_unk009cae34 != 0 ||
       g_unk009629c4 != g_unk00aca34c || g_unk00940f40 == 0) {
     FUN_005c9620(WorldInfo, -1);
-    FUN_005c9620((WORLDINFO *)g_unk00ab8db0, -1);
+    FUN_005c9620(&WorldInfo[1], -1);
     g_unk009608a8 = -1;
   }
 }

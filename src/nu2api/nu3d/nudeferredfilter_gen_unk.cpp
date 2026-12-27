@@ -2,6 +2,7 @@
 // NuDeferredFilterGen.h, nupostfilter_generic.cpp). PC layout; file name by
 // analogy with the nuprocesscolourfilter_gen.cpp anchor; unproven.
 
+#include "../../gameapi/addpart_unk.h"
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
 #include "../nucore/nufile.h"
@@ -762,6 +763,7 @@ i32 g_unk009a235c = 1;
 u32 g_unk009a234c = 1200;
 // GLOBAL: LEGOBATMAN 0x029e3ad0
 static i32 g_unk029e3ad0;
+extern "C" i32 NuMovieGrabFrame(void);
 // GLOBAL: LEGOBATMAN 0x029df928
 i32 g_unk029df928;
 // GLOBAL: LEGOBATMAN 0x029df92c

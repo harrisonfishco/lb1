@@ -35,10 +35,10 @@ TIMER GameTimer;
 
 void GameAudio_PlaySfx(i32, nuvec_s *, i32, i32);
 
-struct ARCADE_MODE_s {
+struct HubArcadeMode {
   i16 *text;
-  i32 target;
-  i32 field8_0x8;
+  u32 target;
+  u32 flags;
 };
 
 struct HubArcadeEntry {
@@ -47,7 +47,7 @@ struct HubArcadeEntry {
   u8 count;
 };
 
-ARCADE_MODE_s Arcade_Mode[];
+extern HubArcadeMode HubArcadeModes[];
 
 // GLOBAL: LEGOBATMAN 0x009cd918
 i16 tLEVEL;
@@ -111,7 +111,7 @@ i32 Arcade_GetMode(u32 *flags) {
     return -1;
   }
   if (flags != NULL) {
-    *flags = Arcade_Mode[HubArcadeEntries[1].index].field8_0x8;
+    *flags = HubArcadeModes[HubArcadeEntries[1].index].flags;
   }
   return HubArcadeEntries[1].index;
 }
@@ -140,7 +140,7 @@ i32 Players_BothActive();
 void Arcade_AwardPoint(i32 player_index, i32 a, i32 extra);
 
 // GLOBAL: LEGOBATMAN 0x00aca440
-extern i32 Arcade_PlayerKills[2];
+i32 Arcade_PlayerKills[2];
 
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00ad117c
@@ -308,7 +308,7 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
 // FUNCTION: LEGOBATMAN 0x006486e0
 void Arcade_PlayerKilled(i32 player_index, i32 extra) {
   if ((player_index == 0 || player_index == 1) &&
-      (Arcade_Mode[HubArcadeEntries[1].index].field8_0x8 & 1) != 0) {
+      (HubArcadeModes[HubArcadeEntries[1].index].flags & 1) != 0) {
     if (Players_BothActive()) {
       ++Arcade_PlayerKills[player_index];
       Arcade_AwardPoint(player_index, 0, extra);
@@ -333,20 +333,17 @@ struct ArcPlayer {
   char pad0[0xb88];
   ArcPlayerB88 *b88;
 };
-struct ArcThreshold {
-  u32 threshold;
-  u32 flags;
-  u32 pad;
-};
-extern ArcThreshold g_unk0093f4f4[];
+// GLOBAL: LEGOBATMAN 0x0093f4f0
+extern HubArcadeMode HubArcadeModes[7];
 
-extern i32 g_unk00aca448[2];
+// GLOBAL: LEGOBATMAN 0x00aca448
+i32 g_unk00aca448[2];
 void PlaySfx(char *name, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00648740
 void Arcade_AIKilled(i32 p) {
   if ((p == 0 || p == 1) &&
-      (g_unk0093f4f4[HubArcadeEntries[1].index].flags & 2)) {
+      (HubArcadeModes[HubArcadeEntries[1].index].flags & 2)) {
     if (Players_BothActive()) {
       g_unk00aca448[p] += 1;
       PlaySfx("env_padLight_on", NULL);
@@ -354,7 +351,7 @@ void Arcade_AIKilled(i32 p) {
         ((ArcPlayer *)Player[p])->b88->f4 = 1.5f;
       }
       if (g_unk00aca448[p] >=
-          g_unk0093f4f4[HubArcadeEntries[1].index].threshold) {
+          HubArcadeModes[HubArcadeEntries[1].index].target) {
         Arcade_AwardPoint(p, 0, 0);
         g_unk00aca448[0] = 0;
         g_unk00aca448[1] = 0;
@@ -379,7 +376,7 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
   ArcPlayerB88 *packet;
   i32 other;
   if ((player_index != 0 && player_index != 1) ||
-      (g_unk0093f4f4[HubArcadeEntries[1].index].flags & 4) == 0) {
+      (HubArcadeModes[HubArcadeEntries[1].index].flags & 4) == 0) {
     return;
   }
   if (Players_BothActive()) {
@@ -388,7 +385,7 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
       return;
     }
     packet = object->b88;
-    if (packet->count < g_unk0093f4f4[HubArcadeEntries[1].index].threshold) {
+    if (packet->count < HubArcadeModes[HubArcadeEntries[1].index].target) {
       return;
     }
     Arcade_AwardPoint(player_index, 0, 0);

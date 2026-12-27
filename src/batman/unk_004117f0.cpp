@@ -1296,7 +1296,19 @@ i32 Batman_PreparingForSpecialMove(Packet00411d90 *packet,
 extern f32 FRAMETIME;
 typedef i32 (*MidSpecialMoveFn00414850)(void *, void *, Object00412f80 *);
 // GLOBAL: LEGOBATMAN 0x00935998
-extern MidSpecialMoveFn00414850 g_unk00935998[];
+// GLOBAL: LEGOBATMAN 0x00935998
+MidSpecialMoveFn00414850 g_unk00935998[] = {
+    (MidSpecialMoveFn00414850)FUN_00411d90,
+    (MidSpecialMoveFn00414850)FUN_004140a0,
+    (MidSpecialMoveFn00414850)FUN_00412da0,
+    (MidSpecialMoveFn00414850)FUN_00412f80,
+    (MidSpecialMoveFn00414850)FUN_00413080,
+    (MidSpecialMoveFn00414850)FUN_00413910,
+    (MidSpecialMoveFn00414850)FUN_00413a30,
+    (MidSpecialMoveFn00414850)Unk_00413b70,
+    (MidSpecialMoveFn00414850)FUN_00413cf0,
+    (MidSpecialMoveFn00414850)FUN_00413330,
+};
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_MidSpecialMove)
 // FUNCTION: LEGOBATMAN 0x00414850

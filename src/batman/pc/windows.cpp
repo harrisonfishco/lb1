@@ -363,11 +363,11 @@ char *ParseArgumentToken(char *p, char delim, char **out) {
 // GLOBAL: LEGOBATMAN 0x0094d3f4
 static i32 g_unk0094d3f4 = 1;
 // GLOBAL: LEGOBATMAN 0x009d1388
-extern char g_unk009d1388[];
+char g_unk009d1388[264];
 // GLOBAL: LEGOBATMAN 0x009d11a0
-extern char g_009d11a0[];
+char g_009d11a0[400];
 // GLOBAL: LEGOBATMAN 0x00ad2db8
-extern char PcExecutableFilename[];
+char PcExecutableFilename[1024];
 // GLOBAL: LEGOBATMAN 0x009d1354
 extern i32 g_nuWin32Unk009d1354;
 // GLOBAL: LEGOBATMAN 0x009d1334

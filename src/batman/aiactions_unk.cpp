@@ -5922,7 +5922,7 @@ i32 Action_ForceDropSuperCarryItems(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x00960594
-extern char g_unk00960594;
+extern i32 g_unk00960594;
 
 // FUNCTION: LEGOBATMAN 0x00472ff0
 i32 Action_GetOutRideObject(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -10660,8 +10660,7 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOBATMAN 0x00936e70
-extern char *g_unk00936e70;
+extern char *g_unk00936e6c[5];
 // GLOBAL: LEGOBATMAN 0x009c5830
 extern i32 g_unk009c5830;
 
@@ -10741,7 +10740,7 @@ i32 Action_TagHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                 amplitude +
             position.z;
         char text[0x80];
-        NuStrCpy(text, g_unk00936e70);
+        NuStrCpy(text, g_unk00936e6c[1]);
         ADDGAMEMSG message = AddGameMsg_Default;
         message.scale = process->action_data_5;
         message.text = text;
@@ -13683,12 +13682,3 @@ i32 Action_CycleCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1;
 }
-
-// GLOBAL: LEGOBATMAN 0x00936e70
-char *g_unk00936e70 = "\xc2\xa3";
-// GLOBAL: LEGOBATMAN 0x00936e74
-char *g_unk00936e74 = "<";
-// GLOBAL: LEGOBATMAN 0x00936e78
-char *g_unk00936e78 = ">";
-// GLOBAL: LEGOBATMAN 0x00936e7c
-char *g_unk00936e7c = "\xc2\xa4";

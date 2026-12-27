@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00636e70
 static f32 NuSinApprox(i32 angle);
@@ -106,7 +107,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
       v.y = f.y;
       v.z = f.z;
       v.w = 1.0f;
-      a->inner.FUN_006be150((i32)&v, r, g_unk00a96060);
+      a->inner.FUN_006be150((i32)&v, r, g_unk00a96060.time_elapsed);
     }
   }
 }
@@ -168,8 +169,8 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
 }
 
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 i32 g_unk00960e34 = -1;
 void Hint_SetComplete(i32 id);
 

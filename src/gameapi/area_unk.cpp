@@ -14,6 +14,7 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "bolt_unk.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -682,7 +683,7 @@ extern PART_s *Part;
 // FUNCTION: LEGOBATMAN 0x005f7d00
 i32 PartDraw_Flickerer(PART_s *part) {
   i32 result = 1;
-  if (part->f100 > 0.0f && (u32)GameTimer.update_count % 6 >= 3) {
+  if (part->f100 > 0.0f && GameTimer.update_count % 6 >= 3) {
     u8 b = part->b21a;
     if (b & 0x40) {
       if (((Part8380 *)part)->flags148 & 2) {

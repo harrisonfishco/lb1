@@ -379,7 +379,8 @@ i32 DebrisCutSceneMode;
 i32 DebrisSuspendDrawObjectSwitch = -1;
 i32 freeDmaDebType;
 extern i32 EDPP_MAX_DMADEBTYPES;
-extern i32 *edbits_editor_enabled;
+// GLOBAL: LEGOBATMAN 0x0095df48
+extern "C" i32 *g_unk0095df48;
 i32 edbits_editmode;
 i32 g_renderingDebris;
 f32 debris_render_scale = 1.0f;
@@ -472,7 +473,7 @@ void DebrisDraw(i32 unused, i32 pass) {
           }
           if (pass != 4 && visible && effect->generator_type == 0 &&
               effect->use_explicit_clip_box == 0 && !assigned) {
-            if (key->clip_radius == 0.0f || *edbits_editor_enabled != 0) {
+            if (key->clip_radius == 0.0f || *g_unk0095df48 != 0) {
               DebrisDrawCalculateClipBoxes((debris_info_s *)effect, key);
             }
             if (edbits_editmode == 0 && key->gscene != NULL &&

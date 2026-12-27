@@ -389,7 +389,9 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
 
 extern i32 g_unk009604a0;
-extern i16 (*g_unk00960bd4)(GameObject_s *);
+i32 Unk005cf990(char *obj);
+// GLOBAL: LEGOBATMAN 0x00960bd4
+i16 (*g_unk00960bd4)(GameObject_s *) = (i16 (*)(GameObject_s *))Unk005cf990;
 
 // FUNCTION: LEGOBATMAN 0x005cfa30
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
@@ -885,8 +887,8 @@ struct ClimbTypeEnt {
   char pad4[0x18];
 };
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 f32 g_unk00960bc8 = 1.0f;
 f32 g_unk00960bcc = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00961a40
@@ -1088,8 +1090,9 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
 extern i16 g_unk009618c8;
 // GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
+i32 Unk005cf9e0(char *obj);
 // GLOBAL: LEGOBATMAN 0x00960bd8
-extern i16 (*g_unk00960bd8)(char *);
+i16 (*g_unk00960bd8)(char *) = (i16 (*)(char *))Unk005cf9e0;
 // GLOBAL: LEGOBATMAN 0x00abe2e0
 void *g_unk00abe2e0;
 // GLOBAL: LEGOBATMAN 0x009ca98c

@@ -1,6 +1,7 @@
 // batman/, file unknown: tow cable (0x00416460).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -315,8 +316,8 @@ extern CHEAT_s g_unk00936f10[71];
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x009ca8c0
 extern u32 g_unk009ca8c0;
 // GLOBAL: LEGOBATMAN 0x00a95fe0

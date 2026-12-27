@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "gameapi_types.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x006320d0
 static f32 NuFabs(f32 f);
@@ -239,7 +240,7 @@ void RailSys_Update(List00632480 *list, f32 blend) {
       } else {
         o = 0;
       }
-      if (g_unk00a96060 > 0.0f) {
+      if (g_unk00a96060.time_elapsed > 0.0f) {
         if (o && (o->flags & 0x1000)) {
           if ((flags & 4) && o->b257) {
             e->flags = flags & ~4;

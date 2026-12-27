@@ -880,7 +880,78 @@ BoltTypeKw_s GlobalBoltType_Default = {
     {-1, -1}, {0},  -1,    1,      -1,     0,    {0},  {0}, 0ll,
     -1,       -1,   6.25f, 100.0f, 10922,  8192, 5461};
 // GLOBAL: LEGOBATMAN 0x00961f10
-extern u8 BoltType_ConfigKeywords[];
+void BT_name(NUFPAR *parser);
+void BT_sceneconfig(NUFPAR *parser);
+void BT_obj(NUFPAR *parser);
+void BT_ref_obj(NUFPAR *parser);
+void BT_glow_obj(NUFPAR *parser);
+void BT_ref_glow_obj(NUFPAR *parser);
+void BT_shadow_obj(NUFPAR *parser);
+void BT_debris_shoot(NUFPAR *parser);
+void BT_debris_hit(NUFPAR *parser);
+void BT_debris_moving(NUFPAR *parser);
+void BT_part_hit(NUFPAR *parser);
+void BT_sfx_shoot(NUFPAR *parser);
+void BT_sfx_hit(NUFPAR *parser);
+void BT_TargetDist_Near(NUFPAR *parser);
+void BT_TargetDist_Mid(NUFPAR *parser);
+void BT_TargetDeg_Near(NUFPAR *parser);
+void BT_TargetDeg_Mid(NUFPAR *parser);
+void BT_TargetDeg_Far(NUFPAR *parser);
+void BT_NoOffscreenCull(NUFPAR *parser);
+void BT_flags(NUFPAR *parser);
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+// GLOBAL: LEGOBATMAN 0x00961f10
+NUFPCOMJMP BoltType_ConfigKeywords[] = {
+    {"name", BT_name},
+    {"speed", BT_speed},
+    {"duration", BT_duration},
+    {"radius", BT_radius},
+    {"scale", BT_scale},
+    {"scaletime", BT_scaletime},
+    {"gravity", BT_gravity},
+    {"rand_angle", BT_rand_angle},
+    {"scene", BT_sceneconfig},
+    {"obj", BT_obj},
+    {"ref_obj", BT_ref_obj},
+    {"glow_obj", BT_glow_obj},
+    {"ref_glow_obj", BT_ref_glow_obj},
+    {"shadow_obj", BT_shadow_obj},
+    {"debris_shoot", BT_debris_shoot},
+    {"debris", BT_debris_hit},
+    {"debris_hit", BT_debris_hit},
+    {"debris_moving", BT_debris_moving},
+    {"part_hit", BT_part_hit},
+    {"sfx", BT_sfx_shoot},
+    {"sfx_shoot", BT_sfx_shoot},
+    {"sfx_hit", BT_sfx_hit},
+    {"TargetDist_Near", BT_TargetDist_Near},
+    {"TargetDist_Mid", BT_TargetDist_Mid},
+    {"TargetDeg_Near", BT_TargetDeg_Near},
+    {"TargetDeg_Mid", BT_TargetDeg_Mid},
+    {"TargetDeg_Far", BT_TargetDeg_Far},
+    {"damage", BT_damage},
+    {"nodeflect", BT_nodeflect},
+    {"converge", BT_converge},
+    {"canonlyhitplayers", BT_canonlyhitplayers},
+    {"no_terrain", BT_no_terrain},
+    {"no_collide", BT_no_collide},
+    {"trooper_bolt", BT_trooper_bolt},
+    {"single_debris", BT_single_debris},
+    {"torpedo", BT_torpedo},
+    {"TypeA", BT_typea},
+    {"TypeB", BT_typeb},
+    {"TypeC", BT_typec},
+    {"TypeD", BT_typed},
+    {"No_offscreen_cull", BT_NoOffscreenCull},
+    {"bolt_water", BT_bolt_water},
+    {"flags", BT_flags},
+    {0, 0},
+};
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
@@ -1645,7 +1716,40 @@ struct BoltTerSurface_s {
 };
 struct TERRSURFACE_s;
 // GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
+TERRSURFACE_s TerSurface[32] = {
+    {1.0f, 0x0, -1, 0, "kill"},
+    {1.0f, 0x41, -1, 0, "reflect"},
+    {1.0f, 0x2, -1, 0, "unused1"},
+    {1.0f, 0x0, -1, 0, "climb"},
+    {1.0f, 0x10000, -1, 0, "magnet"},
+    {1.0f, 0x10400, -1, 0, "hack"},
+    {1.0f, 0x0, -1, 0, "deflecto"},
+    {1.0f, 0x800, -1, 0, "alwaysterrain"},
+    {1.0f, 0x0, -1, 0, "trampoline"},
+    {1.0f, 0x40000, -1, 0, "misc2"},
+    {1.0f, 0x0, -1, 0, "killreflect"},
+    {1.0f, 0x43, -1, 0, "spark"},
+    {1.0f, 0x10, -1, 0, "hot"},
+    {1.0f, 0x60, -1, 0, "misc1"},
+    {1.0f, 0x0, -1, 0, "phobiakill"},
+    {1.0f, 0x80040, -1, 0, "slippy"},
+    {0.1f, 0x440, -1, 0, "pushslippy"},
+    {0.2f, 0x20002, -1, 0, "shield"},
+    {1.0f, 0x51, -1, 0, "grabber"},
+    {1.0f, 0x200, -1, 0, "nowallshuffle"},
+    {1.0f, 0x800000, -1, 0, "grabberreflect"},
+    {1.0f, 0x202, -1, 0, "unsafe"},
+    {1.0f, 0x40, -1, 0, "damage"},
+    {1.0f, 0xc0, -1, 0, "misc3"},
+    {1.0f, 0x0, -1, 0, "detonator"},
+    {1.0f, 0x1040, -1, 0, "endhover"},
+    {1.0f, 0x0, -1, 0, "detonatorslippy"},
+    {1.0f, 0x1440, -1, 0, "conveyor"},
+    {1.0f, 0x100, -1, 0, "unsafeconveyor"},
+    {1.0f, 0x140, -1, 0, "spinforwards"},
+    {1.0f, 0x40, -1, 0, "spinbackwards"},
+    {1.0f, 0x40, -1, 0, "default"},
+};
 // GLOBAL: LEGOBATMAN 0x00aa0558
 extern i32 i_temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00ab0568

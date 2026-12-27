@@ -90,8 +90,8 @@ i32 RotDiff(u16 current, u16 target);
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" NUVEC ShadNorm;
 // GLOBAL: LEGOBATMAN 0x009ca98c

@@ -2325,17 +2325,12 @@ Unk00723da0Entry g_unk029e6520[16];
 
 // GLOBAL: LEGOBATMAN 0x029e3ad4
 i32 g_unk029e3ad4;
-struct Unk007233b0Slot;
+struct Unk007233b0Slot {
+  i32 material;
+  f32 u0, v0, u1, v1;
+};
 // GLOBAL: LEGOBATMAN 0x029ee7f0
-extern Unk007233b0Slot g_arr029ee7f0[4];
-// GLOBAL: LEGOBATMAN 0x029ee7f4
-f32 g_unk029ee7f4;
-// GLOBAL: LEGOBATMAN 0x029ee7f8
-f32 g_unk029ee7f8;
-// GLOBAL: LEGOBATMAN 0x029ee7fc
-f32 g_unk029ee7fc;
-// GLOBAL: LEGOBATMAN 0x029ee800
-f32 g_unk029ee800;
+Unk007233b0Slot g_arr029ee7f0[4];
 // GLOBAL: LEGOBATMAN 0x009a7050
 extern numtx_s vpc_vport_mtx;
 // GLOBAL: LEGOBATMAN 0x009a6f90
@@ -2404,10 +2399,10 @@ void FUN_007228d0(i32 paused) {
     return;
   }
 
-  tex_v[0] = g_unk029ee7f8;
-  tex_v[1] = g_unk029ee7f8;
-  tex_v[2] = g_unk029ee800;
-  tex_v[3] = g_unk029ee800;
+  tex_v[0] = g_arr029ee7f0[0].v0;
+  tex_v[1] = g_arr029ee7f0[0].v0;
+  tex_v[2] = g_arr029ee7f0[0].v1;
+  tex_v[3] = g_arr029ee7f0[0].v1;
   saved_seed = NuLgtSeed;
   vertices = (NUVEC4 *)NuScratchAlloc128(0x80);
   g_unk009a6f90.m22 = 1.0f;
@@ -2545,8 +2540,8 @@ void FUN_007228d0(i32 paused) {
       length = 1.0f;
     }
 
-    tex_u[0] = tex_u[2] = g_unk029ee7f4;
-    tex_u[1] = tex_u[3] = g_unk029ee7fc;
+    tex_u[0] = tex_u[2] = g_arr029ee7f0[0].u0;
+    tex_u[1] = tex_u[3] = g_arr029ee7f0[0].u1;
     vertices[4].x = vertices[6].x;
     vertices[4].y = vertices[6].y;
     vertices[4].z = vertices[6].z;
@@ -2588,9 +2583,10 @@ void FUN_007228d0(i32 paused) {
         vertices[5].x = vertices[7].x + vertices[6].x;
         vertices[5].y = vertices[7].y + vertices[6].y;
         vertices[5].z = vertices[7].z + vertices[6].z;
-        tex_u[0] = tex_u[2] =
-            g_unk029ee7fc +
-            (1.0f - fraction) * (g_unk029ee7f4 - g_unk029ee7fc) / length;
+        tex_u[0] = tex_u[2] = g_arr029ee7f0[0].u1 +
+                              (1.0f - fraction) *
+                                  (g_arr029ee7f0[0].u0 - g_arr029ee7f0[0].u1) /
+                                  length;
       } else {
         if (NuLgtLaserData[i].arc) {
           alphas[1] = (i32)((1.0f - fraction - length) * alpha);
@@ -2669,11 +2665,6 @@ void FUN_007228d0(i32 paused) {
 extern NUMTX g_unk009a70d0;
 // GLOBAL: LEGOBATMAN 0x029e6408
 i32 g_unk029e6408;
-struct Unk007233b0Slot {
-  i32 material;
-  f32 u0, v0, u1, v1;
-};
-
 #define e (&g_unk029e6520[j])
 // FUNCTION: LEGOBATMAN 0x007233b0
 void FUN_007233b0(i32 paused) {
@@ -3018,11 +3009,11 @@ void NuLgtSetArcMatEx(i32 type, i32 material, f32 u0, f32 v0, f32 u1, f32 v1) {
 
 // FUNCTION: LEGOBATMAN 0x00722770
 extern "C" void NuLgtSetArcMat(i32 mat, f32 a, f32 b, f32 c, f32 d) {
-  g_unk029ee7f4 = a;
+  g_arr029ee7f0[0].u0 = a;
   (*(i32 *)g_arr029ee7f0) = mat;
-  g_unk029ee7f8 = b;
-  g_unk029ee7fc = c;
-  g_unk029ee800 = d;
+  g_arr029ee7f0[0].v0 = b;
+  g_arr029ee7f0[0].u1 = c;
+  g_arr029ee7f0[0].v1 = d;
 }
 
 // FUNCTION: LEGOBATMAN 0x00724040

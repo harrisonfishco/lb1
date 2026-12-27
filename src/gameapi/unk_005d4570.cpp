@@ -156,8 +156,8 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
 extern f32 FadeSysFade; // FadeSys.fade
 // GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX; // ICONX
-// GLOBAL: LEGOBATMAN 0x00a95ff8
-extern f32 g_unk00a95ff8;
+// GLOBAL: LEGOBATMAN 0x00a95ff0
+extern TIMER g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00ad697c
 extern f32 SmartTextLongestWidth;
 // GLOBAL: LEGOBATMAN 0x00960ed8
@@ -218,7 +218,9 @@ void DrawHint_005d4840(HINT *hint, i32 max_lines) {
   if (TTab[hint->id] != NULL) {
     Batman_Text_ExpandAllButtonStrings(TTab[hint->id], expanded);
     pulse = NuSinApprox(
-                (u16)(i32)((f64)NuFmod(g_unk00a95ff8, 0.5f) * 2.0 * 65536.0)) *
+                (u16)(i32)((f64)NuFmod(g_unk00a95ff0.time_elapsed_mod_seconds,
+                                       0.5f) *
+                           2.0 * 65536.0)) *
                 0.5 +
             0.5;
     colour_index = hint->colour_index;

@@ -280,7 +280,7 @@ extern "C" void NuWin32SetDFS(i32 index) {
 i32 g_nuWin32Unk009d1354; // launched from Media Center
 
 // GLOBAL: LEGOBATMAN 0x02a1a000
-extern HWND g_nuPCWindow;
+HWND g_nuPCWindow;
 
 extern PC_WINDOW_OPTIONS PcWindowOptions;
 
@@ -360,7 +360,8 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
 i32 NuHwParameter33;
 
 i32 g_unk0094d3b0 = 1;
-extern char g_unk009d1490[];
+// GLOBAL: LEGOBATMAN 0x009d1490
+char g_unk009d1490[264];
 extern "C" __declspec(dllimport) HRESULT __stdcall
 SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 

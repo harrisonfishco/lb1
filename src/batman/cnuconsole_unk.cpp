@@ -379,8 +379,11 @@ void Unk_InlineUser_cnuconsole_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+inline PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
+
 // FUNCTION: LEGOBATMAN 0x0052fdc0
-void PC_DEVICE_STATE_CACHE::Invalidate() {
+// noinline: the start-up stub jumps here.
+__declspec(noinline) void PC_DEVICE_STATE_CACHE::Invalidate() {
   vertex_declaration = (void *)-1;
   index_buffer = (void *)-1;
   vertex_buffer = (void *)-1;
@@ -1439,7 +1442,7 @@ extern "C" void PCDeviceSetTransform(D3DTRANSFORMSTATETYPE state,
 // FUNCTION: LEGOBATMAN 0x00530b00
 extern "C" void PCDeviceSetFVFPc(DWORD fvf) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
-  (*(i32 *)&g_unk009d6978) = 0;
+  g_unk009d6978.vertex_declaration = NULL;
   PCDeviceLastResult = device->SetFVF(fvf);
 }
 
@@ -1515,9 +1518,9 @@ extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
 extern "C" void
 PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl) {
   if (PCDeviceStateCacheEnabled) {
-    if ((IDirect3DVertexDeclaration9 *)(*(i32 *)&g_unk009d6978) == decl)
+    if (g_unk009d6978.vertex_declaration == decl)
       return;
-    (*(i32 *)&g_unk009d6978) = (i32)decl;
+    g_unk009d6978.vertex_declaration = decl;
   }
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult = device->SetVertexDeclaration(decl);

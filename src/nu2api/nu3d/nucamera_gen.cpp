@@ -452,9 +452,28 @@ NUMTX *NuCameraGetViewportMtx(void) { return &vmtx; }
 // FUNCTION: LEGOBATMAN 0x007163c0
 NUMTX *NuCameraGetScissorMtx(void) { return &g_unk009a6f10; }
 
-struct Unk6f1e80Vp;
+struct Unk6f1e80Vp {
+  f32 m[16];
+};
 // GLOBAL: LEGOBATMAN 0x009a6f50
-extern Unk6f1e80Vp g_unk009a6f50;
+Unk6f1e80Vp g_unk009a6f50 = {{
+    1.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    1.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    1.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    1.0f,
+}};
 
 // FUNCTION: LEGOBATMAN 0x007163d0
 numtx_s *NuCameraGetClippingMtx(void) {
@@ -542,7 +561,7 @@ struct CameraSavedState { // size 0x410
 };
 
 // GLOBAL: LEGOBATMAN 0x029df990
-extern CameraSavedState CameraSavedStates[];
+CameraSavedState CameraSavedStates[16];
 // GLOBAL: LEGOBATMAN 0x009a7010
 struct numtx_s;
 // GLOBAL: LEGOBATMAN 0x009a7110

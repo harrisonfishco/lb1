@@ -249,8 +249,30 @@ public:
 
 // GLOBAL: LEGOBATMAN 0x00ad2af4
 static WorldMapBase *pCurrentLoadDataMap; // Mac: local bss
+typedef struct nufpcomjmp_s {
+  char *name;
+  void (*fn)(NUFPAR *parser);
+} nufpcomjmp_s;
 // GLOBAL: LEGOBATMAN 0x00968b38
-extern u8 g_unk00968b38[]; // WorldMapBase keyword table
+nufpcomjmp_s g_unk00968b38[17] = {
+    {"worldmap_start", WorldMapBase::parse_worldmap_start},
+    {"worldmap_end", WorldMapBase::parse_worldmap_end},
+    {"episodeid", WorldMapBase::parse_episodeid},
+    {"specialobjectname", WorldMapBase::parse_specialobjectname},
+    {"levelpath", WorldMapBase::parse_levelpath},
+    {"reversedirection", WorldMapBase::parse_reversedirection},
+    {"mapimagefilename", WorldMapBase::parse_mapimagefilename},
+    {"overlayimagefilename", WorldMapBase::parse_overlayimagefilename},
+    {"mapimageaspectratio", WorldMapBase::parse_mapimageaspectratio},
+    {"zoomplaybackminmax", WorldMapBase::parse_zoomplaybackminmax},
+    {"zoominteractiveminmax", WorldMapBase::parse_zoominteractiveminmax},
+    {"pointerradius", WorldMapBase::parse_pointerradius},
+    {"magnificationfactor", WorldMapBase::parse_magnificationfactor},
+    {"colour_mainline", WorldMapBase::parse_colour_mainline},
+    {"colour_nextlocationnode", WorldMapBase::parse_colour_nextlocationnode},
+    {"location", WorldMapBase::parse_location},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x009c5870
 extern i32 g_unk009c5870;
 // GLOBAL: LEGOBATMAN 0x00ab093c
@@ -775,7 +797,7 @@ f32 g_unk00aca684;
 // GLOBAL: LEGOBATMAN 0x00aca688
 f32 g_unk00aca688;
 // GLOBAL: LEGOBATMAN 0x00968c10
-extern VuVec g_unk00968c10;
+__declspec(align(16)) f32 g_unk00968c10[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00968c60
 extern f32 g_unk00968c60[4];
 
@@ -807,7 +829,7 @@ void WorldMapBase::UpdatePointer(f32 dt) {
       v940 *= s;
     }
     v930 += v940 * dt;
-    VuVec limit = g_unk00968c10;
+    VuVec limit = *(const VuVec *)g_unk00968c10;
     NuVecMax((struct nuvec_s *)&v930, (struct nuvec_s *)&v930,
              (struct nuvec_s *)&limit);
     limit = *(VuVec *)g_unk00968c60;

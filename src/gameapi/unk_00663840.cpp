@@ -353,7 +353,7 @@ struct Obj00663ec0 {
   char pad9dc[0x1608 - 0x9dc];
   nuvec_s p1608;
 };
-extern char g_unk00960594;
+extern i32 g_unk00960594;
 
 // FUNCTION: LEGOBATMAN 0x00663ec0
 Ent00663ec0 *FUN_00663ec0(Obj00663ec0 *obj, void *key) {
@@ -526,10 +526,10 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
   Unk663fb0Ent *e;
   nuvec_s tgt;
   Unk664920Mtx *dm;
-  if (*(i32 *)&g_unk00960594 == -1) {
+  if (g_unk00960594 == -1) {
     return;
   }
-  if (obj->b9db == *(i32 *)&g_unk00960594) {
+  if (obj->b9db == g_unk00960594) {
     e = (Unk663fb0Ent *)FUN_00663db0(obj->f9bc);
     if (e == 0) {
       return;

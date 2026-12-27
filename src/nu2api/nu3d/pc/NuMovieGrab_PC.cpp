@@ -81,7 +81,7 @@ struct MovieGrabThreads {
   MovieGrabChunk chunks[4];
 };
 // GLOBAL: LEGOBATMAN 0x029f1ab0
-extern MovieGrabThreads g_movieGrabThreads;
+MovieGrabThreads g_movieGrabThreads;
 extern "C" __declspec(dllimport) i32 __stdcall
 CreateThread(i32 security, i32 stack, void *start, void *param, i32 flags,
              i32 id);

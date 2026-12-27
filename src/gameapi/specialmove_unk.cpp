@@ -789,7 +789,7 @@ static i32 FUN_0062f480(char *obj, char *other) {
   return 0;
 }
 
-extern char g_unk00960594;
+extern i32 g_unk00960594;
 int qrand(void);
 
 static inline i32 RandMod_0062f510(i32 n) { return qrand() % n; }
@@ -805,8 +805,7 @@ i32 SpecialMove_Check(char *player, char *target, u32 flags, i32 type) {
     return -1;
   if (LEGOCONTEXT_SPECIALMOVE == -1 || g_unk0096052c == -1)
     return -1;
-  if ((*(i32 *)&g_unk00960594) != -1 &&
-      *(char *)(target + 0x9db) == (*(i32 *)&g_unk00960594))
+  if (g_unk00960594 != -1 && *(char *)(target + 0x9db) == g_unk00960594)
     return -1;
   if (*(f32 *)(target + 0x1534) > 0.0f ||
       (*(u32 *)(target + 0x1410) & 0x4000000) ||

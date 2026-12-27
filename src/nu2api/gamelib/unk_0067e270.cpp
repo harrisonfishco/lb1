@@ -64,7 +64,136 @@ static VARIPTR *sockpar_buffer_end = 0;
 // GLOBAL: LEGOBATMAN 0x02a14e2c
 SOCK *sockpar_sock;
 // GLOBAL: LEGOBATMAN 0x009693f8
-extern u8 SockSys_ConfigKeywords[];
+void SockParCircuit(NUFPAR *, void *);
+void Unk_00680100(NUFPAR *parser, void *);
+void SockParMidRangeInner(NUFPAR *parser, void *);
+void SockParMidRangeOuter(NUFPAR *parser, void *);
+void Unk_00680180(NUFPAR *parser, void *);
+void SockParMidforce(NUFPAR *parser);
+void SockParMidForceDown(NUFPAR *, void *);
+void Unk_00680240(NUFPAR *parser, void *);
+void SockParCamScaleLateral(NUFPAR *, void *);
+// from saga-pc nu2api/socksysall.c void SockParCamLookRatio(NUFPAR *parser,
+// void *context);
+void SockParCamLookRatio(NUFPAR *parser, void *);
+void SockParCamLockRatioY(NUFPAR *parser, void *);
+void SockParCamPosSeek(NUFPAR *parser, void *);
+void SockParCamAngSeek(NUFPAR *parser, void *);
+void SockParCamSegAhead(NUFPAR *parser, void *);
+void SockParCamLateralRatio(NUFPAR *parser, void *);
+void Unk_006803f0(NUFPAR *parser, void *);
+void SockParCamOffset(NUFPAR *parser, void *);
+void Unk_00680450(NUFPAR *parser, void *);
+void Unk_00680470(NUFPAR *parser, void *);
+void Unk_00680490(NUFPAR *parser, void *);
+void Unk_006804b0(NUFPAR *parser, void *);
+void Unk_006804d0(NUFPAR *parser, void *);
+void SockParOffsetBlendRatio(NUFPAR *parser, void *);
+void Unk_00680530(NUFPAR *parser, void *);
+void Unk_00680550(NUFPAR *parser, void *);
+void Unk_00680570(NUFPAR *parser, void *);
+void SockParCamDistToTargetXZ(NUFPAR *parser, void *);
+void SockParCamPullBackYRef(NUFPAR *, void *);
+void SockParCamDistToTarget(NUFPAR *parser, void *);
+void Unk_006805f0(NUFPAR *parser, void *);
+void FUN_006807b0(NUFPAR *parser, void *);
+void SockParYLimits(NUFPAR *, void *);
+void SockParTurnOff(NUFPAR *, void *);
+i32 SockParseName(NUFPAR *parser, void *);
+void SockParMoveAngle(NUFPAR *parser, void *);
+void SockParCamBehind(NUFPAR *parser, void *);
+void Unk_006806c0(NUFPAR *parser, void *);
+void Unk_006806e0(NUFPAR *parser, void *);
+void Unk_00680700(NUFPAR *parser, void *);
+void SockParPullbackRatioXZ(NUFPAR *parser, void *);
+void SockParCamHeightAboveTerrain(NUFPAR *parser, void *);
+void Unk_00680770(NUFPAR *parser, void *);
+void SockParMisc1(NUFPAR *, void *);
+void SockParMisc2(NUFPAR *, void *);
+void SockParObj(NUFPAR *parser, void *);
+void SockParBlend(NUFPAR *parser, void *);
+void Unk_00680a10(NUFPAR *parser, void *);
+void Unk_00680a30(NUFPAR *parser, void *);
+void Unk_00680a50(NUFPAR *parser, void *);
+void Unk_00680a70(NUFPAR *parser, void *);
+void Unk_00680a90(NUFPAR *parser, void *);
+void Unk_00680ab0(NUFPAR *parser, void *);
+void SockCamATSTTILT(NUFPAR *parser, void *);
+void SockCamATSTTILTRATE(NUFPAR *parser, void *);
+void Unk_00680b10(NUFPAR *parser, void *);
+void Unk_00680b30(NUFPAR *, void *);
+void Unk_00680b40(NUFPAR *parser, void *);
+i32 SockParCamCutPlayerReset(NUFPAR *parser, void *);
+void Unk_00680bc0(NUFPAR *parser, void *);
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+// GLOBAL: LEGOBATMAN 0x009693f8
+NUFPCOMJMP SockSys_ConfigKeywords[] = {
+    {"circuit", (void (*)(NUFPAR *))SockParCircuit},
+    {"current_speed", (void (*)(NUFPAR *))Unk_00680100},
+    {"mid_range_inner", (void (*)(NUFPAR *))SockParMidRangeInner},
+    {"mid_range_outer", (void (*)(NUFPAR *))SockParMidRangeOuter},
+    {"mid_force_yscale", (void (*)(NUFPAR *))Unk_00680180},
+    {"mid_force", SockParMidforce},
+    {"mid_force_down", (void (*)(NUFPAR *))SockParMidForceDown},
+    {"mid_force_yscale", (void (*)(NUFPAR *))Unk_00680240},
+    {"cam_scale_lateral", (void (*)(NUFPAR *))SockParCamScaleLateral},
+    {"cam_look_ratio", (void (*)(NUFPAR *))SockParCamLookRatio},
+    {"cam_look_ratio_y", (void (*)(NUFPAR *))SockParCamLockRatioY},
+    {"campos_seek", (void (*)(NUFPAR *))SockParCamPosSeek},
+    {"camang_seek", (void (*)(NUFPAR *))SockParCamAngSeek},
+    {"cam_segments_ahead", (void (*)(NUFPAR *))SockParCamSegAhead},
+    {"cam_lateral_ratio", (void (*)(NUFPAR *))SockParCamLateralRatio},
+    {"cam_vertical_ratio", (void (*)(NUFPAR *))Unk_006803f0},
+    {"cam_offset", (void (*)(NUFPAR *))SockParCamOffset},
+    {"cam_x_offset", (void (*)(NUFPAR *))Unk_00680450},
+    {"cam_y_offset", (void (*)(NUFPAR *))Unk_00680470},
+    {"cam_z_offset", (void (*)(NUFPAR *))Unk_00680490},
+    {"cam_rail_offset", (void (*)(NUFPAR *))Unk_006804b0},
+    {"cam_arena_offset", (void (*)(NUFPAR *))Unk_006804d0},
+    {"offset_blend_ratio", (void (*)(NUFPAR *))SockParOffsetBlendRatio},
+    {"offset_blend_x_ratio", (void (*)(NUFPAR *))Unk_00680530},
+    {"offset_blend_y_ratio", (void (*)(NUFPAR *))Unk_00680550},
+    {"offset_blend_z_ratio", (void (*)(NUFPAR *))Unk_00680570},
+    {"cam_dist_to_target_xz", (void (*)(NUFPAR *))SockParCamDistToTargetXZ},
+    {"cam_pullback_yref", (void (*)(NUFPAR *))SockParCamPullBackYRef},
+    {"cam_dist_to_target", (void (*)(NUFPAR *))SockParCamDistToTarget},
+    {"cam_dist_ratio", (void (*)(NUFPAR *))Unk_006805f0},
+    {"ignore_socks", (void (*)(NUFPAR *))FUN_006807b0},
+    {"y_limits", (void (*)(NUFPAR *))SockParYLimits},
+    {"turn_off", (void (*)(NUFPAR *))SockParTurnOff},
+    {"name", (void (*)(NUFPAR *))SockParseName},
+    {"move_angle", (void (*)(NUFPAR *))SockParMoveAngle},
+    {"cam_behind_setting", (void (*)(NUFPAR *))SockParCamBehind},
+    {"cam_blend_time", (void (*)(NUFPAR *))Unk_006806c0},
+    {"cam_1player_zoom", (void (*)(NUFPAR *))Unk_006806e0},
+    {"cam_pullback_ratio", (void (*)(NUFPAR *))Unk_00680700},
+    {"cam_pullback_ratio_xz", (void (*)(NUFPAR *))SockParPullbackRatioXZ},
+    {"cam_height_above_terrain",
+     (void (*)(NUFPAR *))SockParCamHeightAboveTerrain},
+    {"cam_shake", (void (*)(NUFPAR *))Unk_00680770},
+    {"set_misc_1", (void (*)(NUFPAR *))SockParMisc1},
+    {"set_misc_2", (void (*)(NUFPAR *))SockParMisc2},
+    {"obj", (void (*)(NUFPAR *))SockParObj},
+    {"blend", (void (*)(NUFPAR *))SockParBlend},
+    {"CamCharCloseLift", (void (*)(NUFPAR *))Unk_00680a10},
+    {"CamMinDist", (void (*)(NUFPAR *))Unk_00680a30},
+    {"CamRangeOfEffect", (void (*)(NUFPAR *))Unk_00680a50},
+    {"CamTiltAngChange", (void (*)(NUFPAR *))Unk_00680a70},
+    {"CamTiltAngRate", (void (*)(NUFPAR *))Unk_00680a90},
+    {"CamTiltDist", (void (*)(NUFPAR *))Unk_00680ab0},
+    {"CamTiltHeight", (void (*)(NUFPAR *))SockCamATSTTILT},
+    {"ManCam_MAX_X", (void (*)(NUFPAR *))SockCamATSTTILTRATE},
+    {"ManCam_MAX_Y", (void (*)(NUFPAR *))Unk_00680b10},
+    {"TerrainCamInActive", (void (*)(NUFPAR *))Unk_00680b30},
+    {"MaxPoiCamBackoffDist", (void (*)(NUFPAR *))Unk_00680b40},
+    {"CamCutPlayerReset", (void (*)(NUFPAR *))SockParCamCutPlayerReset},
+    {"GAME", (void (*)(NUFPAR *))Unk_00680bc0},
+    {0, 0},
+};
 
 #include "../nu3d/nuhspecial.h"
 #include "../numath/nuvec.h"

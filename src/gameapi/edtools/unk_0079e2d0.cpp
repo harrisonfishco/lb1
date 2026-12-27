@@ -126,6 +126,76 @@ public:
   i32 count;
 };
 
+struct RiaScene;
+struct EdSubSystem;
+class EdFileInputStream;
+class EdFileOutputStream;
+
+// Inline destructor: only the vptr store shows in ~LevelEditor.
+class EditorSettings {
+public:
+  EditorSettings() {
+    cursor_radius = 1.0f;
+    snap_terrain = 1;
+  }
+  virtual ~EditorSettings() {}
+  f32 cursor_radius;
+  i32 snap_terrain;
+};
+
+class LevelEditor : public BaseThing {
+public:
+  LevelEditor();
+  virtual const char *GetName();
+  virtual void ProcessEvenWhenPaused(ThingProcessData *data);
+  virtual void Display(ThingRenderData *data);
+  i32 Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end, i32 flags);
+  i32 Save();
+  i32 ReadStream(EdFileInputStream &stream);
+  i32 WriteStream(EdFileOutputStream &stream);
+  i32 LoadState(VARIPTR *buffer, VARIPTR *buffer_end, VARIPTR *scratch_begin,
+                VARIPTR *scratch_end, VARIPTR *file_begin, VARIPTR *file_end);
+  i32 SaveState(VARIPTR *buffer, VARIPTR *buffer_end);
+  i32 SaveState(i32 scene_index, VARIPTR *buffer, VARIPTR *buffer_end);
+  void SetSaveFilename(char *name);
+  i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
+  void SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit, i32 from_front);
+
+  EditorSettings settings; // 0x10
+  i32 unknown_1c;          // 0x1c
+  i32 active;              // 0x20
+  char loading;            // 0x24
+  u8 destroying_objects;   // 0x25
+  char unknown_26[2];
+  i32 buffer_from_front; // 0x28
+  u32 unknown_2c;
+  i32 scene_count; // 0x30
+  struct Scene {   // size 0xa8
+    char name[0x20];
+    char directory[0x80];
+    RiaScene *scene; // 0xa0
+    union {          // 0xa4
+      u32 flags;     // 2 editable, 4 saved
+      struct {
+        i32 unknown_a4_0 : 3;
+        i32 visible : 1;
+      };
+    };
+  } scenes[0x20];             // 0x34
+  CSList<BaseEditor> editors; // 0x1534
+  BaseEditor *current_editor; // 0x1540
+  char save_filename[0x80];   // 0x1544
+  char editor_filename[0x80]; // 0x15c4
+  i32 file_version;           // 0x1644
+  i32 multi_load_active;      // 0x1648
+  char led_file_id;           // 0x164c
+  VARIPTR buffer_cursor;      // 0x1650
+  VARIPTR buffer_begin;       // 0x1654
+  VARIPTR buffer_end;         // 0x1658
+};
+
+extern LevelEditor g_unk02a126a8;
+
 // GLOBAL: LEGOBATMAN 0x02a125bf
 char Placeable_CurrentLedFile;
 
@@ -250,9 +320,6 @@ template <class T> void CSList<T>::InsertAfter(T *entry, T *position) {
     count++;
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x02a126cd
-u8 g_unk02a126cd; // saga: theLevelEditor.destroying_objects
 
 class SceneInstance : public SceneObject, public CSListLink<SceneInstance> {
 public:
@@ -428,13 +495,13 @@ void SceneObjectHelper::ClearScene() {
        instance = next) {
     next = instance->next;
     if (instance->reserved_14 != 0) {
-      g_unk02a126cd = 1;
+      g_unk02a126a8.destroying_objects = 1;
       i32 scene = (i32)object_class;
       for (i32 index = 0; index < g_unk009a9340; index++) {
         g_unk009a9314[index]->DefunctObject(instance, scene, 0, 0);
       }
       DestroyObject(instance, 0);
-      g_unk02a126cd = 0;
+      g_unk02a126a8.destroying_objects = 0;
     }
   }
   owned.Clear();
@@ -503,20 +570,8 @@ inline void SceneInstance::operator delete(void *memory) {
 }
 
 struct PortalRefOut;
-struct RiaScene;
 i32 NuGScnNumSpecials(struct NUGSCN_s *scene_);
 void NuGScnGetSpecial(nuhspecial_s *out_, struct NUGSCN_s *scene_, i32 idx);
-
-struct SceneSlotEntry {
-  RiaScene *scene; // 0x00
-  i32 unknown_04_0 : 3;
-  i32 visible : 1;
-  i32 unknown_04_4 : 28;
-  u32 unknown_08[0x28];
-};
-
-// GLOBAL: LEGOBATMAN 0x02a1277c
-extern SceneSlotEntry g_unk02a1277c[32];
 
 __forceinline SceneObject::SceneObject(i32 owned) {
   scene_id = (i16)theSceneObjectHelper.scene_id;
@@ -528,7 +583,7 @@ void SceneObjectHelper::LoadLevel(u32 slot) {
   if (slot > 0x1f) {
     return;
   }
-  RiaScene *scene = g_unk02a1277c[slot].scene;
+  RiaScene *scene = g_unk02a126a8.scenes[slot].scene;
   if (scene == NULL) {
     return;
   }
@@ -660,10 +715,10 @@ void SceneObjectHelper::ClearLevel(i32 level) {
   while (instance != NULL) {
     following = instance->next;
     if ((char)instance->led_file == level) {
-      g_unk02a126cd = 1;
+      g_unk02a126a8.destroying_objects = 1;
       theRegistry.NotifyDestroyObject(instance, object_class, 0, 0);
       DestroyObject(instance, 0);
-      g_unk02a126cd = 0;
+      g_unk02a126a8.destroying_objects = 0;
     }
     instance = following;
   }
@@ -739,7 +794,7 @@ void *SceneObjectHelper::CreateObject(void *a, i32, i32) {
 // FUNCTION: LEGOBATMAN 0x0079eac0
 void SceneObjectHelper::DestroyObject(void *object, i32) {
   SceneInstance *instance = (SceneInstance *)object;
-  g_unk02a126cd = 1;
+  g_unk02a126a8.destroying_objects = 1;
   if (instance->editor_owned == 0) {
     return;
   }
@@ -1198,9 +1253,6 @@ void NuPrimFlushCount2(void);
 static i32 g_unk02a125c0;
 // GLOBAL: LEGOBATMAN 0x02a125c4
 static i32 NewMtl;
-// GLOBAL: LEGOBATMAN 0x02a126c4
-i32 g_unk02a126c4;
-
 // Slot 14 draws a scene instance.
 struct SceneInstanceRenderView {
   virtual void Unk00();
@@ -1241,7 +1293,7 @@ static inline i32 SceneSlotVisible(i32 scene) {
     return 1;
   }
   if (scene < 32) {
-    return g_unk02a1277c[scene].visible;
+    return g_unk02a126a8.scenes[scene].visible;
   }
   return 0;
 }
@@ -1255,7 +1307,7 @@ void SceneObjectHelper::SubRender() {
     }
     if (SceneSlotVisible((char)object->led_file) != 0) {
       if (object->visibility == 0 &&
-          (show_hidden_solid == 0 || g_unk02a126c4 == 0)) {
+          (show_hidden_solid == 0 || g_unk02a126a8.unknown_1c == 0)) {
         continue;
       }
       EdDrawBegin(0);
@@ -1749,7 +1801,8 @@ void SplineHelper::LoadLevel(u32 slot) {
   if (unknown_1c != 0 || slot > 0x1f) {
     return;
   }
-  SceneSplineSource *scene = (SceneSplineSource *)g_unk02a1277c[slot].scene;
+  SceneSplineSource *scene =
+      (SceneSplineSource *)g_unk02a126a8.scenes[slot].scene;
   if (scene == NULL) {
     return;
   }
@@ -1794,22 +1847,22 @@ void SplineHelper::ClearLevel(i32 level) {
       SplineObject *next = spline->next;
       if ((i8)spline->led_file == level) {
         if (spline->knots.count == 0) {
-          g_unk02a126cd = 1;
+          g_unk02a126a8.destroying_objects = 1;
           theRegistry.NotifyDestroyObject(spline, object_class, 0, 0);
           DestroyObject(spline, 0);
-          g_unk02a126cd = 0;
+          g_unk02a126a8.destroying_objects = 0;
         } else {
           SplineKnot *knot = spline->knots.first;
           while (knot != NULL) {
             SplineKnot *following = knot->next;
             i32 knot_class = (i32)theKnotHelper.object_class;
-            g_unk02a126cd = 1;
+            g_unk02a126a8.destroying_objects = 1;
             for (i32 index = 0; index < g_unk009a9340; index++) {
               g_unk009a9314[index]->DefunctObject(knot, knot_class, 0, 0);
             }
             KnotHelper &helper = theKnotHelper;
             helper.DestroyObject(knot, 0);
-            g_unk02a126cd = 0;
+            g_unk02a126a8.destroying_objects = 0;
             knot = following;
           }
         }
@@ -1878,7 +1931,7 @@ void *SplineHelper::CreateObject(void *, i32, i32) {
 
 // FUNCTION: LEGOBATMAN 0x0079fde0
 void SplineHelper::DestroyObject(void *object, i32) {
-  g_unk02a126cd = 1;
+  g_unk02a126a8.destroying_objects = 1;
   SplineObject *spline = (SplineObject *)object;
   for (SplineObject *other = objects.first; other != NULL;
        other = other->next) {
@@ -1893,13 +1946,13 @@ void SplineHelper::DestroyObject(void *object, i32) {
         while (knot != NULL) {
           SplineKnot *following = knot->next;
           i32 knot_class = (i32)theKnotHelper.object_class;
-          g_unk02a126cd = 1;
+          g_unk02a126a8.destroying_objects = 1;
           for (i32 index = 0; index < g_unk009a9340; index++) {
             g_unk009a9314[index]->DefunctObject(knot, knot_class, 0, 0);
           }
           KnotHelper &helper = theKnotHelper;
           helper.DestroyObject(knot, 0);
-          g_unk02a126cd = 0;
+          g_unk02a126a8.destroying_objects = 0;
           knot = following;
         }
       }
@@ -1970,16 +2023,16 @@ void *KnotHelper::GetNextObject(void *current) {
 // FUNCTION: LEGOBATMAN 0x007a0020
 void KnotHelper::DestroyObject(void *object, i32) {
   SplineKnot *knot = static_cast<SplineKnot *>(object);
-  g_unk02a126cd = 1;
+  g_unk02a126a8.destroying_objects = 1;
   SplineObject *spline = knot->spline;
   spline->knots.Remove(knot);
   delete knot;
   if (spline->knots.count == 0) {
-    g_unk02a126cd = 1;
+    g_unk02a126a8.destroying_objects = 1;
     theRegistry.NotifyDestroyObject(spline, theSplineHelper.object_class, 0, 0);
     SplineHelper &helper = theSplineHelper;
     helper.DestroyObject(spline, 0);
-    g_unk02a126cd = 0;
+    g_unk02a126a8.destroying_objects = 0;
   }
 }
 
@@ -2482,65 +2535,10 @@ EdView::EdView() {
   items.Push(item);
 }
 
-// Inline destructor: only the vptr store shows in ~LevelEditor.
-class EditorSettings {
-public:
-  EditorSettings() {
-    cursor_radius = 1.0f;
-    snap_terrain = 1;
-  }
-  virtual ~EditorSettings() {}
-  f32 cursor_radius;
-  i32 snap_terrain;
-};
-
-class LevelEditor : public BaseThing {
-public:
-  LevelEditor();
-  virtual const char *GetName();
-  virtual void ProcessEvenWhenPaused(ThingProcessData *data);
-  virtual void Display(ThingRenderData *data);
-  i32 Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end, i32 flags);
-  i32 Save();
-  i32 ReadStream(EdFileInputStream &stream);
-  i32 WriteStream(EdFileOutputStream &stream);
-  i32 LoadState(VARIPTR *buffer, VARIPTR *buffer_end, VARIPTR *scratch_begin,
-                VARIPTR *scratch_end, VARIPTR *file_begin, VARIPTR *file_end);
-  i32 SaveState(VARIPTR *buffer, VARIPTR *buffer_end);
-  i32 SaveState(i32 scene_index, VARIPTR *buffer, VARIPTR *buffer_end);
-  void SetSaveFilename(char *name);
-  i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
-  void SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit, i32 from_front);
-
-  EditorSettings settings; // 0x10
-  u32 unknown_1c;
-  i32 active;   // 0x20
-  char loading; // 0x24
-  char unknown_25[3];
-  i32 buffer_from_front; // 0x28
-  u32 unknown_2c[2];
-  struct Scene { // size 0xa8
-    char name[0x20];
-    char directory[0x80];
-    u32 value;
-    u32 flags;                // 2 editable, 4 saved
-  } scenes[0x20];             // 0x34
-  CSList<BaseEditor> editors; // 0x1534
-  BaseEditor *current_editor; // 0x1540
-  char save_filename[0x80];   // 0x1544
-  char editor_filename[0x80]; // 0x15c4
-  i32 file_version;           // 0x1644
-  i32 multi_load_active;      // 0x1648
-  char led_file_id;           // 0x164c
-  VARIPTR buffer_cursor;      // 0x1650
-  VARIPTR buffer_begin;       // 0x1654
-  VARIPTR buffer_end;         // 0x1658
-};
-
 // FUNCTION: LEGOBATMAN 0x007a0e60
 LevelEditor::LevelEditor() {
   active = 0;
-  unknown_2c[1] = 0;
+  scene_count = 0;
 }
 
 // Below the constructor so that it is inlined into the dynamic initialiser.

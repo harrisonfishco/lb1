@@ -38,7 +38,7 @@ static f32 MissionIconX[20];       // 0x009caf80
 
 struct MENU;
 // GLOBAL: LEGOBATMAN 0x00aca82c
-extern i32 LevLock[4];
+extern u8 LevLock[16];
 extern f32 LevTime[];
 struct GAMEMENU_e0 {
   char pad[0xe0];
@@ -56,7 +56,7 @@ void ResetTimer(TIMER_s *timer, f32 reset_time);
 
 // FUNCTION: LEGOBATMAN 0x004b6a10
 __declspec(noinline) void EndMissionsMenu() {
-  ((u8 *)LevLock)[3] = 1;
+  LevLock[3] = 1;
   LevTime[3] = 0.6f;
   MenuRememberCursor((menu_s *)&GameMenu[g_unk0099e384]);
   MenuReset();

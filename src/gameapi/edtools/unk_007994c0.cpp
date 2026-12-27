@@ -153,20 +153,34 @@ void Unk_00799380(EdStream &stream, void *data, i32) {
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 char *NuSpecialGetName(nuhspecial_s *sp);
 
-struct Unk_007993a0_SceneSlot {
-  nugscn_s *scene; // 0x00
-  u8 unknown_04[0xa4];
+struct BaseEditor;
+// from saga-pc editor/edlevelall.cpp
+class LevelEditor {
+public:
+  u32 unknown_00[12];
+  i32 reset_pending; // 0x30
+  struct SceneEntry {
+    char name[0x20];
+    u32 unknown_20[0x20];
+    u32 value;     // 0xa0
+    i32 flag0 : 1; // 0xa4
+    i32 flag1 : 2;
+    i32 flag3 : 1;
+  } scenes[0x20];          // 0x34
+  BaseEditor *editors;     // 0x1534
+  BaseEditor *last_editor; // 0x1538
+  i32 editor_count;        // 0x153c
+  void RegisterEditor(BaseEditor *editor);
+  void Flush();
+  i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
+  void ClearLevel(i32 index);
 };
 
-// GLOBAL: LEGOBATMAN 0x02a126d8
-i32 g_unk02a126d8;
-struct SceneSlotEntry;
-// GLOBAL: LEGOBATMAN 0x02a1277c
-extern SceneSlotEntry g_unk02a1277c[32];
+extern LevelEditor g_unk02a126a8;
 
 static inline nugscn_s *Unk_007993a0_GetScene(i32 index) {
   if ((u32)index <= 31) {
-    return ((Unk_007993a0_SceneSlot *)g_unk02a1277c)[index].scene;
+    return (nugscn_s *)g_unk02a126a8.scenes[index].value;
   }
   return NULL;
 }
@@ -183,7 +197,7 @@ void Unk_007993a0(EdStream &stream, void *data, i32) {
     char name[128];
     stream.SerialiseString(name, 128);
     NuSpecialFind(NULL, special, name, 0);
-    for (i32 index = 0; index < g_unk02a126d8; index++) {
+    for (i32 index = 0; index < g_unk02a126a8.reset_pending; index++) {
       if (NuSpecialFind(Unk_007993a0_GetScene(index), special, name, 0)) {
         break;
       }
@@ -3317,27 +3331,6 @@ void ViewStackOwner::Unk_0079cfe0(u32 a, u32 b) {
     list->first = item;
   list->count++;
 }
-
-// from saga-pc editor/edlevelall.cpp
-struct LevelEditor {
-  u32 unknown_00[12];
-  i32 reset_pending; // 0x30
-  struct SceneEntry {
-    char name[0x20];
-    u32 unknown_20[0x20];
-    u32 value;     // 0xa0
-    i32 flag0 : 1; // 0xa4
-    i32 flag1 : 2;
-    i32 flag3 : 1;
-  } scenes[0x20];          // 0x34
-  BaseEditor *editors;     // 0x1534
-  BaseEditor *last_editor; // 0x1538
-  i32 editor_count;        // 0x153c
-  void RegisterEditor(BaseEditor *editor);
-  void Flush();
-  i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
-  void ClearLevel(i32 index);
-};
 
 struct Unk_0079d060_s {
   i32 field_00; // 0x0

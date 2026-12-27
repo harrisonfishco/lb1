@@ -3003,7 +3003,7 @@ struct Unk489c60Pool {
 };
 
 // GLOBAL: LEGOBATMAN 0x009c71c0
-extern Unk489c60Target g_unk009c71c0[];
+Unk489c60Target g_unk009c71c0[461];
 // GLOBAL: LEGOBATMAN 0x00a9606c
 extern i32 g_unk00a9606c;
 // GLOBAL: LEGOBATMAN 0x00936f10

@@ -54,15 +54,37 @@ variptr_u characterbuffer_ptr;
 
 VARIPTR superbuffer_ptr;
 VARIPTR superbuffer_base;
+struct LEVELSFXENTRY_s {
+  nuvec_s position; // 0x00
+  i16 id;           // 0x0c
+  u8 references;    // 0x0e
+  u8 pad0f;
+};
+
+#include "../batman/leveldata_unk.h"
+
+typedef struct WORLDINFO_s {
+  u8 pad0[0x100];
+  variptr_u buffer_start; // 0x100
+  u8 pad104[0x108 - 0x104];
+  variptr_u buffer_end; // 0x108
+  u8 pad10c[0x12c - 0x10c];
+  LEVELDATA_s *current_level; // 0x12c
+  u8 pad130[0x29cc - 0x130];
+  struct SOCKSYS_s *sock_sys; // 0x29cc
+  u8 pad29d0[0x4824 - 0x29d0];
+  LEVELSFXENTRY_s level_sfx[64]; // 0x4824
+  i32 level_sfx_count;           // 0x4c24
+  u8 pad4c28[0x51ec - 0x4c28];
+  struct TECHNO_s *technos; // 0x51ec
+  i32 ntechnos;             // 0x51f0
+  u8 pad51f4[0x53c8 - 0x51f4];
+} WORLDINFO;
+// GLOBAL: LEGOBATMAN 0x00ab39e8
+extern WORLDINFO_s WorldInfo[2];
 u32 g_wi0_start;
 u32 g_wi0_giz;
-// GLOBAL: LEGOBATMAN 0x00ab3af0
-extern VARIPTR g_wi0_end;
-// GLOBAL: LEGOBATMAN 0x00ab8eb0
-extern VARIPTR g_wi1_start;
 u32 g_wi1_giz;
-// GLOBAL: LEGOBATMAN 0x00ab8eb8
-extern VARIPTR g_wi1_end;
 VARIPTR editbuffer_end;
 i32 EDITBUFFERENDSIZE;
 
@@ -85,10 +107,10 @@ void EndPerm(void) {
   world_mid = world_start + ((superbuffer_end.addr - world_start) >> 1);
   g_wi0_giz = world_start;
   g_wi0_start = world_start;
-  (*(u32 *)&g_wi0_end) = world_mid;
+  WorldInfo[0].buffer_end.addr = world_mid;
   g_wi1_giz = world_mid;
-  (*(u32 *)&g_wi1_start) = world_mid;
-  (*(u32 *)&g_wi1_end) = superbuffer_end.addr;
+  WorldInfo[1].buffer_start.addr = world_mid;
+  WorldInfo[1].buffer_end.addr = superbuffer_end.addr;
   editbuffer_end.addr = superbuffer_end.addr - (u32)EDITBUFFERENDSIZE;
 }
 
@@ -102,11 +124,11 @@ void SetupWorldBuffers(i32 size, i32 mode) {
   g_wi0_start = end;
   g_wi0_giz = end;
   if (mode == 1) {
-    g_wi1_giz = (*(u32 *)&g_wi1_start) = (*(u32 *)&g_wi0_end) =
-        (*(u32 *)&g_wi1_end);
+    g_wi1_giz = WorldInfo[1].buffer_start.addr = WorldInfo[0].buffer_end.addr =
+        WorldInfo[1].buffer_end.addr;
   } else {
-    g_wi1_giz = (*(u32 *)&g_wi1_start) = (*(u32 *)&g_wi0_end) =
-        (((*(u32 *)&g_wi1_end) - end) >> 1) + end;
+    g_wi1_giz = WorldInfo[1].buffer_start.addr = WorldInfo[0].buffer_end.addr =
+        ((WorldInfo[1].buffer_end.addr - end) >> 1) + end;
   }
 }
 
@@ -119,8 +141,6 @@ struct Unk5a0300Obj {
   Unk5a0300Info *info;
 };
 struct GAMEAUDIO;
-struct WORLDINFO_s;
-typedef struct WORLDINFO_s WORLDINFO;
 extern WORLDINFO_s *WORLD;
 extern GAMEAUDIO *GameAudio;
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
@@ -159,12 +179,12 @@ i32 FUN_0059f0a0(i32 force) {
     size = 0x100000;
   }
   u32 end = size + base;
-  u32 mid = (((*(u32 *)&g_wi1_end) - end) >> 1) + end;
+  u32 mid = ((WorldInfo[1].buffer_end.addr - end) >> 1) + end;
   (*(u32 *)&characterbuffer_end) = end;
   g_wi0_start = end;
   g_wi0_giz = end;
-  (*(u32 *)&g_wi0_end) = mid;
-  (*(u32 *)&g_wi1_start) = mid;
+  WorldInfo[0].buffer_end.addr = mid;
+  WorldInfo[1].buffer_start.addr = mid;
   g_wi1_giz = mid;
   memset((void *)base, 0, end - base);
   ((UnkCharSysView *)apicharsys)->f10 = ((UnkCharSysView *)apicharsys)->f0c;
@@ -407,28 +427,6 @@ f32 GameGetMusicVolume(OPTIONSSAVE_s *options) {
   f32 volume = (f32)options->b5 / 10.0f;
   return volume * ((f32)options->b6 / 10.0f);
 }
-
-struct LEVELSFXENTRY_s {
-  nuvec_s position; // 0x00
-  i16 id;           // 0x0c
-  u8 references;    // 0x0e
-  u8 pad0f;
-};
-
-#include "../batman/leveldata_unk.h"
-
-typedef struct WORLDINFO_s {
-  u8 pad0[0x12c];
-  LEVELDATA_s *current_level; // 0x12c
-  u8 pad130[0x29cc - 0x130];
-  struct SOCKSYS_s *sock_sys; // 0x29cc
-  u8 pad29d0[0x4824 - 0x29d0];
-  LEVELSFXENTRY_s level_sfx[64]; // 0x4824
-  i32 level_sfx_count;           // 0x4c24
-  u8 pad4c28[0x51ec - 0x4c28];
-  struct TECHNO_s *technos; // 0x51ec
-  i32 ntechnos;             // 0x51f0
-} WORLDINFO;
 
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
@@ -1164,8 +1162,8 @@ extern i32 g_unk00960574;
 // GLOBAL: LEGOBATMAN 0x009604ec
 extern i32 g_unk009604ec;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623cc
-extern ClimbType_s ClimbTypes[32];
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern struct TERRSURFACE_s TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00a95da8
@@ -1855,7 +1853,7 @@ void DoInput(WORLDINFO_s *world) {
     if (Paused == 0 && GameMenu[g_unk0099e384].menu == -1 &&
         g_unk00acb788 == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 &&
         memcard_autosavestarted == 0 && !(memcard_autosavepostdelay > 0.0f) &&
-        !(memcard_autosavepredelay > 0.0f) && (u32)GameTimer.update_count > 0) {
+        !(memcard_autosavepredelay > 0.0f) && GameTimer.update_count > 0) {
       PauseGame(player->gamepad - GamePad);
       changed = 1;
     } else if ((Paused != 0 || NetPaused != 0) &&

@@ -1007,8 +1007,8 @@ struct Unk50de30Part {
 struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-// GLOBAL: LEGOBATMAN 0x009ca318
-extern nuhspecial_s g_unk009ca318;
+// GLOBAL: LEGOBATMAN 0x009ca300
+extern nuhspecial_s g_unk5081e0_lights[6];
 extern f32 FRAMETIME;
 void FUN_0050dcd0(Unk0050dcd0Obj *obj);
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
@@ -1025,8 +1025,8 @@ static void FUN_0050de30(void *obj) {
     Unk50de30Part part = (*(Unk50de30Part *)&Default_ADDPART);
     part.obj = obj;
     part.velocity = &vel;
-    NuSpecialGetRadius(&g_unk009ca318, &centre, &part.start_radius);
-    part.special = &g_unk009ca318;
+    NuSpecialGetRadius(&g_unk5081e0_lights[2], &centre, &part.start_radius);
+    part.special = &g_unk5081e0_lights[2];
     part.end_radius = part.start_radius;
     part.start_radius = (f64)part.start_radius * 0.5;
     part.pad50 = 0;
@@ -1058,8 +1058,6 @@ extern i32 obstacle_gizmotype_id;
 extern f32 LevTime[];
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s g_unk5081e0_lights[6];
-// GLOBAL: LEGOBATMAN 0x009ca30c
-extern nuhspecial_s g_unk009ca30c;
 // GLOBAL: LEGOBATMAN 0x009ca1b0
 u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009c9ff0
@@ -1089,15 +1087,15 @@ void ChemicalWorks_C_Reset(WORLDINFO_s *world) {
   LevTime[0] = 0.0f;
   NuSpecialFind((nugscn_s *)world->scn140,
                 (nuhspecial_s *)&g_unk5081e0_lights[0], "sliders1", 0);
-  NuSpecialFind((nugscn_s *)world->scn140, (nuhspecial_s *)&g_unk009ca30c,
-                "PaintPipe1", 0);
-  NuSpecialFind((nugscn_s *)WORLD->scn140, (nuhspecial_s *)&g_unk009ca318,
-                "Bomb", 0);
+  NuSpecialFind((nugscn_s *)world->scn140,
+                (nuhspecial_s *)&g_unk5081e0_lights[1], "PaintPipe1", 0);
+  NuSpecialFind((nugscn_s *)WORLD->scn140,
+                (nuhspecial_s *)&g_unk5081e0_lights[2], "Bomb", 0);
   if (g_unk009ca1b0[0] & 1) {
     g_unk009c9ff0 = NuSpecialGetInstAnim(&g_unk5081e0_lights[0]);
   }
   if (g_unk009ca1b0[0] & 2) {
-    g_unk009c9ff4 = NuSpecialGetInstAnim(&g_unk009ca30c);
+    g_unk009c9ff4 = NuSpecialGetInstAnim(&g_unk5081e0_lights[1]);
   }
   g_unk009ceff0 = 0.0f;
   g_unk009cefe4 = g_unk0085eb1c;
@@ -1286,10 +1284,11 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
   }
 sliders_done:
   if (NuSpecialExistsFn(&g_unk5081e0_lights[0]) != 0 &&
-      NuSpecialExistsFn(&g_unk009ca30c) != 0) {
+      NuSpecialExistsFn(&g_unk5081e0_lights[1]) != 0) {
     nuvec_s *draw_pos = NuSpecialGetDrawPos(&g_unk5081e0_lights[0]);
     NuVecAdd(&draw, draw_pos, &g_unk009cefe4);
-    NuSpecialSetDrawPos((nuhspecial_s *)&g_unk009ca30c, (nuvec_s *)&draw.x);
+    NuSpecialSetDrawPos((nuhspecial_s *)&g_unk5081e0_lights[1],
+                        (nuvec_s *)&draw.x);
   }
 }
 

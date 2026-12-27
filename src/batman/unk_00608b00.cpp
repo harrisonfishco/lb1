@@ -128,7 +128,7 @@ typedef struct PUSHBLOCKPROGRESS_s {
 } PUSHBLOCKPROGRESS;
 
 // GLOBAL: LEGOBATMAN 0x00962f9c
-extern char PushBlock_OutputNameBuf[];
+char PushBlock_OutputNameBuf[20] = "Any Complete";
 
 char *NuIToA(i32 value, char *buffer, i32 radix);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);

@@ -144,7 +144,7 @@ void FUN_0043d6a0(Unk43d6a0Obj *object) {
   Unk43d6a0GameChar *data;
   u32 mask;
 
-  if ((u32)GameTimer.update_count != 0 &&
+  if (GameTimer.update_count != 0 &&
       object->distance <
           ((Unk43d6a0Level *)WORLD->current_level)->blob_shadow_fade_far) {
     if (object->distance >
@@ -161,7 +161,7 @@ void FUN_0043d6a0(Unk43d6a0Obj *object) {
   } else {
     object->shadow_opacity = 0.0f;
   }
-  if ((u32)GameTimer.update_count > 0) {
+  if (GameTimer.update_count > 0) {
     data = object->data->gc;
     if ((data->flags144 & 0x8000) == 0) {
       if (object->dead != 0 && (mask = ((Unk43d6a0CharSys *)apicharsys)
@@ -460,7 +460,7 @@ struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00ad05d8
-extern char ZeroRTL[];
+char ZeroRTL[0x2ec]; // an RTL_DATA of zeros
 // GLOBAL: LEGOBATMAN 0x00ad1158
 extern KnMiniKit **Char_MiniKit;
 // GLOBAL: LEGOBATMAN 0x00aca574
@@ -1011,7 +1011,7 @@ extern i32 g_unk00acb68c;
 // GLOBAL: LEGOBATMAN 0x00936e34
 extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x00961c4c
-u8 g_unk00961c4c = 255;
+i32 g_unk00961c4c = -1;
 // GLOBAL: LEGOBATMAN 0x00960518
 extern i32 g_unk00960518;
 // GLOBAL: LEGOBATMAN 0x00960514
@@ -1166,8 +1166,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
       damage = 0;
     }
     if (WORLD->area == (void *)AREA_9ca938 && bolt &&
-        *((u8 *)bolt + 0x103) == (*(i32 *)&g_unk00961c4c) &&
-        !(target->f1534 > 0.0f) &&
+        *((u8 *)bolt + 0x103) == g_unk00961c4c && !(target->f1534 > 0.0f) &&
         (!(target->flags1410 & 0x4000000) ||
          (target->invulnerable_except & flags))) {
       flags |= 1;
@@ -2221,8 +2220,12 @@ f32 g_unk0093af74 = 1.0f;
 struct JObj;
 // GLOBAL: LEGOBATMAN 0x009cf40c
 extern JObj *g_unk009cf40c;
+// Settings by adaptive difficulty level.
+// GLOBAL: LEGOBATMAN 0x00936e54
+i8 g_unk00936e54[5][4] = {
+    {0, 0, 0, 0}, {1, 0, 0, 0}, {1, 1, 0, 0}, {1, 1, 1, 0}, {1, 1, 1, 1}};
 // GLOBAL: LEGOBATMAN 0x00936e68
-extern i8 (*g_unk00936e68)[4];
+i8 (*g_unk00936e68)[4] = g_unk00936e54;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 u64 Cheats_CheckFlags(u64 flags);
@@ -2256,7 +2259,7 @@ extern f32 FadeSysFade;
 i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a96003
 i8 g_unk00a96003;
-extern char *g_unk00936e70;
+extern char *g_unk00936e6c[5];
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x0093ae60
@@ -2526,7 +2529,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       object->b1414_7 = 1;
     else
       object->b1414_7 = 0;
-    if ((object->index + (u32)GameTimer.update_count) % interval == 0) {
+    if ((object->index + GameTimer.update_count) % interval == 0) {
       object->b1414_6 = 1;
       if (object->b1f8_10 && !object->b1f8_18)
         object->position = object->saved_position;
@@ -2791,7 +2794,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
                       phase_base) *
               arrow_offset +
           position.z;
-      NuStrCpy(text, g_unk00936e70);
+      NuStrCpy(text, g_unk00936e6c[1]);
       message = AddGameMsg_Default;
       message.scale = g_unk0093ae60;
       message.text = text;
@@ -2878,7 +2881,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     }
     message = AddGameMsg_Default;
     message.scale = 0.666f;
-    message.text = g_unk00936e70;
+    message.text = g_unk00936e6c[1];
     message.position = &position;
     message.red = ((u8(*)[3])g_unk00960694)[i][0];
     message.green = ((u8(*)[3])g_unk00960694)[i][1];
@@ -4193,7 +4196,7 @@ void Player_ResetContexts(GameObject_s *object) {
 // GLOBAL: LEGOBATMAN 0x00ab39ac
 void (*SetPlayerControlFn)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00ab399c
-extern f32 g_unk00ab399c[2];
+f32 g_unk00ab399c[2];
 
 struct Flags1fc {
   u32 low : 7;
@@ -5252,6 +5255,8 @@ struct NUVEC4 {
   f32 x, y, z, w;
   f32 Length() const;
 };
+// GLOBAL: LEGOBATMAN 0x00942ed0
+NUVEC4 g_unk00942ed0 = {0.0f, 0.0f, 1.0f, 1.0f};
 struct IDSub0 {
   u8 pad[0x10];
 };

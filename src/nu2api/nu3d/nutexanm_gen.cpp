@@ -447,7 +447,36 @@ void NuTexAnimProgInit(struct TEXTURE_ANIM_PROGRAM *program);
 void NuTexAnimProgAssembleEnd(struct TEXTURE_ANIM_PROGRAM *program);
 
 // GLOBAL: LEGOBATMAN 0x009a6de0
-extern unsigned char g_texAnmComTab[];
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+// GLOBAL: LEGOBATMAN 0x009a6de0
+NUFPCOMJMP g_texAnmComTab[] = {
+    {"scriptmask", (void (*)(NUFPAR *))pftaScriptMask},
+    {"tex", (void (*)(NUFPAR *))pftaTex},
+    {"texr", (void (*)(NUFPAR *))pftaTexR},
+    {"texadj", (void (*)(NUFPAR *))pftaTexAdj},
+    {"texadjr", (void (*)(NUFPAR *))pftaTexAdjR},
+    {"wait", (void (*)(NUFPAR *))pftaWait},
+    {"rate", (void (*)(NUFPAR *))pftaRate},
+    {"on", (void (*)(NUFPAR *))pftaOn},
+    {"off", (void (*)(NUFPAR *))pftaOff},
+    {"label", (void (*)(NUFPAR *))pftaLabel},
+    {"goto", (void (*)(NUFPAR *))pftaGoto},
+    {"btex", (void (*)(NUFPAR *))pftaBtex},
+    {"gosub", (void (*)(NUFPAR *))pftaGosub},
+    {"ret", (void (*)(NUFPAR *))pftaRet},
+    {"repeat", (void (*)(NUFPAR *))pftaRepeat},
+    {"repend", (void (*)(NUFPAR *))pftaRepend},
+    {"untiltex", (void (*)(NUFPAR *))pftaUntiltex},
+    {"end", (void (*)(NUFPAR *))pftaEnd},
+    {"scriptname", (void (*)(NUFPAR *))pftaScriptname},
+    {"xdef", (void (*)(NUFPAR *))pftaXDef},
+    {"xref", (void (*)(NUFPAR *))pftaXRef},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x029f3f48
 NuTexAnmProg *g_texAnmProgs;
 

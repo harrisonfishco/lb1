@@ -10,6 +10,7 @@
 #include "area_unk.h"
 #include "gizmo_unk.h"
 #include "gizobstacle_unk.h"
+#include "timer_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005b6c50
 static f32 NuSinApprox(i32 angle);
@@ -1002,7 +1003,7 @@ void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
             }
           } else {
             GameAnimSet_SetVisibility(obstacle->parts,
-                                      (u32)GameTimer.update_count % 6 < 3);
+                                      GameTimer.update_count % 6 < 3);
           }
         }
       }

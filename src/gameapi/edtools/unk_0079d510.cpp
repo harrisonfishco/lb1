@@ -254,9 +254,13 @@ void EdRegistry::RegisterBaseTypes() {
 
 // GLOBAL: LEGOBATMAN 0x009a92f0
 extern EdRegistry theRegistry;
-// theLevelEditor's "destroying objects" flag.
-// GLOBAL: LEGOBATMAN 0x02a126cd
-extern u8 g_unk02a126cd;
+// theLevelEditor (unk_0079e2d0.cpp), as far as this file needs it.
+class LevelEditor {
+public:
+  u8 unknown_00[0x25];
+  u8 destroying_objects; // 0x25
+};
+extern LevelEditor g_unk02a126a8;
 
 // LB1 view of the editor object-class interface (saga EdClassInterface).
 struct EdClassInterface {
@@ -412,14 +416,14 @@ void *EdRegistry::CreateObject(EdClassInterface *object_interface, void *source,
 // FUNCTION: LEGOBATMAN 0x0079dac0
 void EdRegistry::DestroyObject(EdClassInterface *object_interface, void *object,
                                i32 index, i32 flags) {
-  g_unk02a126cd = 1;
+  g_unk02a126a8.destroying_objects = 1;
   if (object != NULL) {
     if (!(flags & 2)) {
       NotifyDestroyObject(object, object_interface->object_class, index, flags);
     }
     object_interface->DestroyObject(object, flags);
   }
-  g_unk02a126cd = 0;
+  g_unk02a126a8.destroying_objects = 0;
 }
 
 struct Unk0079db10_s {

@@ -6705,7 +6705,7 @@ static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
       if (pickup->timer <= 2.0f) {
         if (pickup->timer <= 0.0f) {
           pickup->flags &= ~2;
-        } else if ((u32)GameTimer.update_count % 6 >= 3) {
+        } else if (GameTimer.update_count % 6 >= 3) {
           pickup->flags &= ~0x20;
         }
       }

@@ -510,7 +510,7 @@ void FUN_004199a0(void) {
       i32 prev = p->fl.grounded;
       if (g_unk00ab3998 != 0 && g_unk00ab3998(p) != 0) {
         p->fl.grounded = 0;
-      } else if (((u32)GameTimer.update_count & 1) == i) {
+      } else if ((GameTimer.update_count & 1) == i) {
         Unk4198e0Vec a;
         Unk4198e0Vec e;
         Unk4198e0Vec c;
@@ -796,7 +796,7 @@ extern f32 *g_unk009c9718;
 // GLOBAL: LEGOBATMAN 0x009cb344
 i32 g_unk009cb344;
 // GLOBAL: LEGOBATMAN 0x00a95fa4
-extern f32 g_unk00a95fa4;
+extern TIMER g_unk00a95fa4;
 // GLOBAL: LEGOBATMAN 0x00a96128
 struct nucamera_s;
 extern nucamera_s *pNuCam;
@@ -1050,7 +1050,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
     }
     if (cam->mode == -1) {
       cam->mode = 0;
-      if (Door_UseCutCam != 0 && (u32)GameTimer.update_count == 0) {
+      if (Door_UseCutCam != 0 && GameTimer.update_count == 0) {
         cam->mode = 4;
       } else if (WORLD41A080->level == ((Unk41a080Level *)TITLES_LDATA) &&
                  WORLD41A080->splines->spline8 != 0) {
@@ -1154,7 +1154,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
           if (BonusWinner != -1 && i != BonusWinner) {
             continue;
           }
-          if ((u32)GameTimer.update_count != 0 && (obj->f1fc & 0x1000) == 0) {
+          if (GameTimer.update_count != 0 && (obj->f1fc & 0x1000) == 0) {
             continue;
           }
           flagged[i] = obj->def->flags4 & 0x2000;
@@ -1396,7 +1396,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
       break;
     case 12: {
       tmp = ((u8 *)g_unk00aca880)[0] == 2 ? g_unk00936158 : 6.0f;
-      tmp = (g_unk00a95fa4 + tmp) / 100.0f;
+      tmp = (g_unk00a95fa4.time_elapsed + tmp) / 100.0f;
       f32 t2 = tmp;
       if (g_unk00936148 < tmp) {
         ((u8 *)g_unk00aca880)[1] = 1;

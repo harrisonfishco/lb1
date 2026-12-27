@@ -2063,7 +2063,7 @@ f32 g_unk00966b68 = 0.6f;
 // GLOBAL: LEGOBATMAN 0x0096772c
 i32 g_unk0096772c = -1;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
-extern f32 g_unk00a95ff0;
+extern TIMER g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00966b44
 f32 g_unk00966b44 = 6.0f;
 extern f32 FadeSysFade;
@@ -2161,7 +2161,8 @@ void DrawStatusScreen(void) {
       } else {
         duration = packet.stage->f28;
       }
-      u16 rotation = (u16)(NuFmod(g_unk00a95ff0, 4.0f) * 0.25f * 65536.0f);
+      u16 rotation =
+          (u16)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25f * 65536.0f);
       u16 tilt = (u16)(NuSinApprox(rotation * 2) * 1820.0f);
       f32 quarter = duration * 0.25f;
       f32 three_quarters = duration * 0.75f;
@@ -2292,8 +2293,9 @@ extern LEVELDATA_s *LDataList;
 
 // GLOBAL: LEGOBATMAN 0x009638a0
 extern i32 g_unk009638a0;
+i32 GetUnk00aca8b4();
 // GLOBAL: LEGOBATMAN 0x009638ac
-extern LEVELDATA_s *(*g_unk009638ac)(i32);
+LEVELDATA_s *(*g_unk009638ac)(i32) = (LEVELDATA_s * (*)(i32)) GetUnk00aca8b4;
 // GLOBAL: LEGOBATMAN 0x009441a0
 extern i32 (*g_unk009441a0)(void);
 // GLOBAL: LEGOBATMAN 0x009ca990

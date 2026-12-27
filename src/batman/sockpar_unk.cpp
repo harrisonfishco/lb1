@@ -30,7 +30,16 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 void NuFParPopCom(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x00935b14
-extern char g_unk00935b14[];
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+// GLOBAL: LEGOBATMAN 0x00935b14
+NUFPCOMJMP g_unk00935b14[] = {
+    {"one_player_only", (void (*)(NUFPAR *))SockParBATMAN_one_player_only},
+    {"two_player_only", (void (*)(NUFPAR *))SockParBATMAN_two_player_only},
+    {0, 0},
+};
 
 // FUNCTION: LEGOBATMAN 0x004159b0
 void FUN_004159b0(NUFPAR *parser, void *ctx) {
