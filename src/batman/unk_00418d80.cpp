@@ -27,11 +27,6 @@ void Unk_InlineUser_00418d80(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00418da0(f32 *v, i32 i) {
-  v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
-}
-
 #include "../nu2api/numath/nuvec.h"
 
 struct Unk00419830Player {

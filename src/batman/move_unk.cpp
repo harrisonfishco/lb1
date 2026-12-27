@@ -4503,38 +4503,15 @@ void Unk_InlineUser_jumping_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-void Unk_InlineUser_2_jumping_unk(f32 *v, f32 a, i32 i) {
-  NuMtxRotateYInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
 void Unk_InlineUser_3_jumping_unk(f32 *v, f32 a, i32 i) {
   v[48] = NuVecMagInline(v);
 }
-
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_004b7b60(f32 a) { return NuASin(a); }
 
 // Keeps the vector add/sub copies above alive.
 void Unk_InlineUser_AddSub_004b7e50(f32 *v) { NuVecSubInline(v, v + 4, v + 8); }
 
 // Keeps the vector dot/magnitude copies above alive.
 void Unk_InlineUser_Dot_004b7ed0(f32 *v) { v[12] = NuVecDotInline(v, v + 4); }
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_004b7eb0(f32 *v) { NuVec4NormInline(v, v + 4); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004b8000(f32 *v, i32 i) {
-  NuMtxRotateXInline(v + 16, i);
-  NuMtxRotateZInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004b7f40(f32 *v, i32 i) {
-  NuMtxSetRotationXInline(v + 64, i);
-}
 
 struct JumpAnimData {
   char pad0[0xc0];
@@ -7813,39 +7790,6 @@ void FUN_004c6fa0(GameObject_s *obj_, i32 arg) {
     Unk_ResetJumpCamera((Unk4c6980Obj *)obj, arg);
     break;
   }
-}
-
-i32 Unk_InlineUser_jumping_unk(JObj *o, i32 a, i32 *b, i32 *c) {
-  BeastCrushCode(o);
-  FUN_004be500((GameObject_s *)o);
-  FUN_004be680((GameObject_s *)o);
-  FUN_004bfa00((GameObject_s *)o);
-  FUN_004b9d10((Obj4b9d10 *)o);
-  if (FUN_004bf140((GameObject_s *)o, (GameObject_s *)b))
-    return 6;
-  if (Unk_004bf280((GameObject_s *)o, (GameObject_s *)b))
-    return 5;
-  FUN_004c1990((GameObject_s *)o, a);
-  FUN_004c1c60(o, c[2], *b, c[0], c[1]);
-  FUN_004c2000(o);
-  FUN_004c0630(o, 1.0f, a);
-  FUN_004c0900(o, 1.0f, a, a);
-  FUN_004c4d10((Unk4c4d10 *)o, a);
-  FUN_004c4d40((GameObject_s *)o);
-  FUN_004c65f0(o, a, *b);
-  Unk_PlaySfx59((char *)o);
-  FUN_004b8420(o);
-  FUN_004c69f0(o, (JForce *)c, (u8 *)b);
-  FUN_004c0be0(o, (JBolt *)b, a, a);
-  FUN_004b92d0(o);
-  if (MovementWalkingSpeedPC(o, 1.0f) > 0.0f)
-    return 4;
-  IsTurnRequested(o, (u16)a, b, a);
-  if (BlockFindAttack(o) != NULL)
-    return 2;
-  if (BlockFindSpecialAttack(o) != NULL)
-    return 3;
-  return 0;
 }
 
 // batman/move_unk.cpp: placed by tools/new.py; file name unproven.

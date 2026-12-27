@@ -39,18 +39,6 @@ void Unk_InlineUser_005b2ce0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_005b2ce0(f32 *v, f32 a, i32 i) {
-  NuMtxRotateYInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_unk_005b2ce0(f32 *v, f32 a, i32 i) {
-  NuMtxSetRotationYInline(v + 64, i);
-}
-
 // The rest of this TU is the Mac's Spinner file (GizSpinner_Load 0x5b30f0 ..
 // Spinner_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
 // slot.
@@ -1699,14 +1687,6 @@ static void SpinnerSeekOutput(SPINNER *spinner, i32 output) {
     GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, 0.25f, 1);
     spinner->s7c += (i32)(direction * ((f64)frequency * difference * 5461.0));
   }
-}
-
-// Keeps SpinnerFindSpecial alive and static until its caller is in this file.
-void Unk_InlineUser_005b2fa0(WORLDINFO_s *world, nuhspecial_s *special,
-                             char *name, i32 *out) {
-  out[0] = SpinnerFindSpecial(world, special, name);
-  out[1] = SpinnerFindSpecial(world, special + 1, name);
-  out[2] = SpinnerFindSpecial(world, special + 2, name);
 }
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);

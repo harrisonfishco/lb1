@@ -37,15 +37,6 @@ void Unk_InlineUser_004dbbc0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004dbcd0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004dbd60(f32 *v, i32 i) {
-  NuPrimPushCoordSystemInline(i);
-  NuPrimPopCoordSystemInline();
-}
-
 void Arcade_ResetPanel();
 
 f32 goldbricktime;

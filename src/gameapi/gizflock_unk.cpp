@@ -3464,18 +3464,6 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_00665a90(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}
-
-// Keeps the vector dot/magnitude copies above alive.
-void Unk_InlineUser_Dot_00665af0(f32 *v) {
-  v[12] = NuVecDotInline(v, v + 4);
-  v[13] = NuVecMagSqrInline(v);
-}
-
 // FUNCTION: LEGOBATMAN 0x0066c270
 void Unk_0066c270(void) {}
 

@@ -2877,24 +2877,6 @@ static i32 IsStreamObject(EdStream &stream, EdClass *object_class,
   return result;
 }
 
-// Keeps IsStreamObject alive and static until its caller (0x007a3b70) is in
-// this file.
-i32 Unk_InlineUser_007a19e0(EdStream &stream, EdClass *object_class,
-                            void **objects, i32 count) {
-  i32 total = 0;
-  for (i32 index = 0; index < count; index++) {
-    if (IsStreamObject(stream, object_class, objects[index])) {
-      total++;
-    }
-  }
-  for (i32 other = 0; other < count; other++) {
-    if (IsStreamObject(stream, object_class, objects[other])) {
-      total--;
-    }
-  }
-  return total;
-}
-
 // The object-class interface as far as DefunctObject needs it.
 struct EdDefunctInterfaceView {
   virtual void Unk00();

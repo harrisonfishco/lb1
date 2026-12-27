@@ -35,9 +35,6 @@ void Unk_InlineUser_004ff120(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_004ff180(f32 a) { return NuASin(a); }
-
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/gizmoblowup_unk.h"

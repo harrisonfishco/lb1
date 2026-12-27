@@ -280,13 +280,6 @@ static void FUN_004e5e00(struct nugscn_s *scene, char *name, i32 count,
   }
 }
 
-// Keeps FUN_004e5e00 alive and static until its caller is in this file.
-void Unk_InlineUser_004e5e00(struct nugscn_s *scene, char *name, i32 count,
-                             struct nugspline_s **out, u16 *angle) {
-  FUN_004e5e00(scene, name, count, out, angle);
-  FUN_004e5e00(scene, name, count, out + 1, angle + 1);
-}
-
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 
@@ -1101,18 +1094,6 @@ void Unk_InlineUser_shop_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_shop_unk(f32 *v, f32 a, i32 i) {
-  NuMtxRotateYInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004e5660(f32 *v, i32 i) {
-  NuMtxRotateXInline(v + 16, i);
-  NuMtxRotateZInline(v + 16, i);
 }
 
 extern i32 g_unk009ccca0;

@@ -2227,9 +2227,6 @@ Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem, const Unk00591a50Obj &src) {
 ThingManager::~ThingManager();
 #endif
 #pragma inline_depth(0)
-void Unk_InlineUser_005913a0(ThingManager *manager) {
-  manager->ThingManager::~ThingManager();
-}
 #pragma inline_depth()
 
 // Keeps the header-static copies above alive until their real callers are

@@ -97,22 +97,12 @@ static void NuVec4SseNegate(NuVec4Sse *out, NuVec4Sse *src) {
   out->v = _mm_sub_ps(_mm_setzero_ps(), src->v);
 }
 
-// Keeps NuVec4SseNegate alive and static until its caller is in this file.
-void Unk_InlineUser_00684360(NuVec4Sse *out, NuVec4Sse *src) {
-  NuVec4SseNegate(out, src);
-}
-
 // FUNCTION: LEGOBATMAN 0x00684380
 static f32 NuVec4SseDot(NuVec4Sse *o, NuVec4Sse *self) {
   __m128 m = _mm_mul_ps(o->v, self->v);
   __m128 s = _mm_add_ps(_mm_shuffle_ps(m, m, 0x4e), m);
   s = _mm_add_ss(_mm_shuffle_ps(s, s, 0xb1), s);
   return s.m128_f32[0];
-}
-
-// Keeps NuVec4SseDot alive and static until its caller is in this file.
-f32 Unk_InlineUser_00684380(NuVec4Sse *o, NuVec4Sse *self) {
-  return NuVec4SseDot(o, self);
 }
 
 // FUNCTION: LEGOBATMAN 0x006843c0
@@ -123,13 +113,6 @@ static NUQUAT Unk_006843c0(const __m128 *left, const __m128 *right,
                _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left),
                           _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
   return result;
-}
-
-// Keeps Unk_006843c0 alive and static until its caller is in this file.
-void Unk_InlineUser_006843c0(NUQUAT *out, const __m128 *left,
-                             const __m128 *right, f32 left_scale,
-                             f32 right_scale) {
-  *out = Unk_006843c0(left, right, left_scale, right_scale);
 }
 
 // FUNCTION: LEGOBATMAN 0x00684400
@@ -155,11 +138,6 @@ static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
   s = _mm_add_ps(s, _mm_shuffle_ps(s, s, 0xb1));
   __m128 r = _mm_div_ss(*(__m128 *)&vumtx_identity, _mm_sqrt_ss(s));
   out->v = _mm_mul_ps(_mm_shuffle_ps(r, r, 0), a);
-}
-
-// Keeps NuVec4SseNormalise alive and static until its caller is in this file.
-void Unk_InlineUser_00684430(NuVec4Sse *out, NuVec4Sse *src) {
-  NuVec4SseNormalise(out, src);
 }
 
 // FUNCTION: LEGOBATMAN 0x006844f0

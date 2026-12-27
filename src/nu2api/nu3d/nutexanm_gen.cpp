@@ -169,19 +169,6 @@ static i32 EvalVars(i32 condition, i32 texture, i32 value) {
   return 0;
 }
 
-// Keeps EvalVars alive and static until its callers
-// (0x007126c0, 0x007127b0) are in this file.
-i32 Unk_InlineUser_00711660(const i16 *code, const i32 *reg) {
-  i32 n = 0;
-  if (EvalVars(code[0], *reg, code[1])) {
-    n++;
-  }
-  if (EvalVars(code[2], *reg, code[3])) {
-    n++;
-  }
-  return n;
-}
-
 // 0 '=', 1 '<', 2 '>', 3 '<=', 4 '>=', 5 '!=' or '<>'.
 // FUNCTION: LEGOBATMAN 0x007116d0
 static int ParGetCC(NuParse *p) {

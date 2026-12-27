@@ -28,12 +28,6 @@ void Unk_InlineUser_00637650(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00637650(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-}
-
 #include "gameobject_unk.h"
 
 #include "../nu2api/numath/nuvec.h"

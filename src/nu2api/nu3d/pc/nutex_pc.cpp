@@ -1518,10 +1518,6 @@ static __declspec(noinline) void Unk_006e5e10(i32 value) {
 // Keeps Unk_006e5e10 alive and static: its callers are not known.
 void Unk_InlineUser_006e5e10(i32 value) { Unk_006e5e10(value); }
 
-// Keeps FUN_006e5cf0 alive and static until its caller (0x006f5e60 cache
-// object) is in this file.
-void Unk_InlineUser_006e5cf0(Unk6e5cf0 *t, i32 two) { FUN_006e5cf0(t, two); }
-
 // FUNCTION: LEGOBATMAN 0x006e5e30
 void Unk_006e5e30(void) {}
 
@@ -2378,15 +2374,6 @@ static void FUN_006e7020(void **pair) {
     g_nutex_029dcbec = 0;
     g_nutex_029dcbf0 = 0;
   }
-}
-
-// Keeps FUN_006e7020 alive and static until its callers (0x006f3d80,
-// 0x006f8a70, ...) are in this file.
-void Unk_InlineUser_006e7020(void **a, void **b, void **c) {
-  FUN_006e7020(a);
-  FUN_006e7020(b);
-  FUN_006e7020(c);
-  FUN_006e7020(0);
 }
 
 NuTexMat16 g_unk029965f8;

@@ -53,8 +53,6 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
   m[15] = ((f32 *)&vumtx_identity)[15];
 }
 
-void Unk_InlineUser_005fcee0(f32 *m, i32 a) { NuMtxSetRotationZInline(m, a); }
-
 // FUNCTION: LEGOBATMAN 0x005fcf70
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
@@ -386,8 +384,6 @@ struct Unk5fd7a0World {
   Unk5fd7a0Ent *ents;
   i32 count;
 };
-
-extern i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e);
 
 // FUNCTION: LEGOBATMAN 0x005fd7a0
 Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
@@ -1472,14 +1468,6 @@ ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
   addtype.fns.add_level_sfx_fn = NULL;
   zipup_gizmotype_id = type_id;
   return &addtype;
-}
-
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_005fcc90(f32 a) { return NuASin(a); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005fcf70(f32 *v, i32 i) {
-  NuMtxRotateXInline(v + 16, i);
 }
 
 struct Unk5ff920Mtl {

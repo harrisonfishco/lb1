@@ -2192,12 +2192,6 @@ static i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world,
   return 0;
 }
 
-// Keeps GizUnk00487ca0 alive and static until its callers (0x487e60, 0x487f10,
-// 0x4883b0) are in this file.
-i32 Unk_InlineUser_00487ca0(GIZFORCE_s *giz, WORLDINFO_s *world, i32 player) {
-  return GizUnk00487ca0(giz, world, player);
-}
-
 struct GizForceBoltOwner {
   u8 pad0[0x24c];
   i8 player_index; // 0x24c

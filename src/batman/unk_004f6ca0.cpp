@@ -456,11 +456,6 @@ static void Unk4f5000Init(Unk4f5000Obj *obj, Unk4f5000Ent *e) {
   }
 }
 
-// Keeps Unk4f5000Init alive and static until its other caller is in this file.
-void Unk_InlineUser_004f4fa0(Unk4f5000Obj *obj, Unk4f5000Ent *e) {
-  Unk4f5000Init(obj, e);
-}
-
 // FUNCTION: LEGOBATMAN 0x004f5000
 void Unk4f5000(Unk4f5000Obj *obj) {
   Unk4f5000List *list = obj->list;

@@ -2137,20 +2137,6 @@ void Unk_InlineUser_3_hub_unk(f32 *v, f32 a, i32 i) {
   NuMtxSetRotationYInline(v + 64, i);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_004921c0(f32 a) { return NuASin(a); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004927b0(f32 *v, i32 i) {
-  NuMtxRotateXInline(v + 16, i);
-  NuMtxRotateZInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004925a0(f32 *v, i32 i) {
-  NuMtxSetRotationXInline(v + 64, i);
-}
-
 extern f32 goldbricktime;
 
 extern f32 cointotaltime;

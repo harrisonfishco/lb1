@@ -574,13 +574,6 @@ static void Credits_TitlePath_004a6f40(char *dst) {
   NuStrCat(dst, buf);
 }
 
-// Keeps Credits_TitlePath_004a6f40 alive and static until its caller
-// (0x004adf10) is in this file.
-void Unk_InlineUser_004a6f40(char *a, char *b) {
-  Credits_TitlePath_004a6f40(a);
-  Credits_TitlePath_004a6f40(b);
-}
-
 extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x009363b0
 i16 g_9363b0[2] = {-1, -1};

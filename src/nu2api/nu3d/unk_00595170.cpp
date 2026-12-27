@@ -111,11 +111,3 @@ i32 NuFmvStream::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
 void Unk_InlineUser_unk_00595170(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005950a0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00595110(f32 *v, i32 i) {
-  NuPrim2DAddUVInline(v[0], v[1]);
-}

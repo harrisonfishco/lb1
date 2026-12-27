@@ -89,12 +89,6 @@ void Unk_InlineUser_00671b30(f32 *v, f32 a, i32 i) {
   NuVecScaleInline(v + 8, v, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00671b30(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
 // Keeps the vector add/sub copies above alive.
 void Unk_InlineUser_AddSub_00671c80(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
@@ -105,11 +99,6 @@ void Unk_InlineUser_AddSub_00671c80(f32 *v) {
 void Unk_InlineUser_VecWrap_00671ce0(f32 *v) {
   NuVec4NormInline(v, v + 4);
   NuVecCrossInline(v, v + 4, v + 8);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00671dd0(f32 *v, i32 i) {
-  NuMtxSetTransInline(v + 16, v);
 }
 
 // Keeps the angle-difference and diagonal copies above alive.

@@ -6683,12 +6683,6 @@ void Unk_InlineUser_levels_unk(f32 *v, f32 a, i32 i) {
   NuVecScaleInline(v + 8, v, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_levels_unk(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_00512800(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);

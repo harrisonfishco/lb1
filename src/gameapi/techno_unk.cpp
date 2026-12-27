@@ -2009,11 +2009,6 @@ static u16 Grapple_QuantizeAngle(GrappleAngleObj *obj, u16 angle) {
   return obj->angle - 0x4000;
 }
 
-void Unk_InlineUser_Grapple_005abae0(GrappleAngleObj *obj, u16 angle,
-                                     u16 *out) {
-  out[0] = Grapple_QuantizeAngle(obj, angle);
-}
-
 struct GrappleSelView {
   char pad0[0x9bc];
   struct GrappleSelA *a;
@@ -2061,13 +2056,6 @@ static void Unk_005abb10(Unk5abb10 *obj) {
   if (g_unk0095fc20 == 1) {
     obj->s9ca = Grapple_QuantizeAngle(obj->p9bc, obj->s9ca);
   }
-}
-
-// Keeps Unk_005abb10 alive and static until its callers (0x005ac180 ...) are
-// in this file.
-void Unk_InlineUser_005abb10(Unk5abb10 *a, Unk5abb10 *b) {
-  Unk_005abb10(a);
-  Unk_005abb10(b);
 }
 
 struct Unk5abbd0Inner2 {
@@ -2176,10 +2164,6 @@ static void Unk5abbd0(Unk5abbd0Obj *o) {
   }
 }
 
-// Keeps the static above alive until its callers (0x5ac180, 0x5ac380,
-// 0x5ac420) are matched.
-void Unk_InlineUser_005abbd0(Unk5abbd0Obj *o) { Unk5abbd0(o); }
-
 struct Unk5abdf0Obj {
   char pad0[0x50];
   void *model;
@@ -2229,13 +2213,6 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   }
 }
 
-// Keeps Unk5abdf0 alive and static until its callers (0x5ac180, 0x5ac380,
-// 0x5ac420, 0x5aca00) are in this file.
-void Unk_InlineUser_005abdf0(Unk5abdf0Obj *o, f32 *a, f32 *b) {
-  Unk5abdf0(o, a, b);
-  Unk5abdf0(o, b, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x005abf20
 static u16 Grapple_SelectAngle(GrappleSelView *obj, u16 angle) {
   u32 base = obj->b->base;
@@ -2248,10 +2225,6 @@ static u16 Grapple_SelectAngle(GrappleSelView *obj, u16 angle) {
     }
   }
   return (u16)base;
-}
-
-u16 Unk_InlineUser_Grapple_005abf20(GrappleSelView *obj, u16 angle) {
-  return Grapple_SelectAngle(obj, angle);
 }
 
 struct TechnoView_005ade50 {

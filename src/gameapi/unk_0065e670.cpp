@@ -677,8 +677,5 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, nuvec_s *outPt,
   return 0;
 }
 
-// Emits FUN_0065f200: its other callers are in other files.
-void *Unk_InlineUser_0065f200 = (void *)FUN_0065f200;
-
 // FUNCTION: LEGOBATMAN 0x0065f9c0
 void Unk_0065f9c0(void) {}

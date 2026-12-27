@@ -4356,16 +4356,6 @@ static void FUN_005f4730(Unk5f4730Obj *o) {
   }
 }
 
-// Keeps FUN_005f2270 alive and static until its caller (0x005f56d0) is in
-// this file.
-u8 *Unk_InlineUser_005f2270(u8 *obj, u8 *only) {
-  return FUN_005f2270(obj, only);
-}
-
-// Keeps FUN_005f4730 alive and static until its caller (0x005f56d0) is in
-// this file.
-void Unk_InlineUser_005f4730(Unk5f4730Obj *o) { FUN_005f4730(o); }
-
 struct Unk5f4b50Slot {
   PLAYERITEMTYPE_s *type;
   u32 id;

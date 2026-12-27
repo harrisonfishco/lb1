@@ -16,12 +16,6 @@ static void NuPrimPushCoordSystemInline(i32 cs);
 // FUNCTION: LEGOBATMAN 0x006c9010
 static void NuPrimPopCoordSystemInline(void);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006c8f30(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_006c9000(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);

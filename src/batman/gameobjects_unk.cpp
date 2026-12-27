@@ -875,13 +875,6 @@ static void FUN_004a4040(nuvec_s *v, Obj_004a4040 *o) {
   GameObjectOrigin((GameObject_s *)o);
 }
 
-// Keeps FUN_004a4040 alive and static until its callers (0x4a40f0, 0x4a4b70)
-// are in this file.
-void Unk_InlineUser_004a4040(Obj_004a4040 *o, Obj_004a4040 *p) {
-  FUN_004a4040(0, o);
-  FUN_004a4040(0, p);
-}
-
 struct Script004a40f0 {
   u8 pad0[0xb4];
   u8 creature_set; // 0xb4

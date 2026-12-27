@@ -436,13 +436,6 @@ static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
   }
 }
 
-// Keeps FUN_00651cd0 alive and static until its caller (0x651f30) is in this
-// file.
-void Unk_InlineUser_00651cd0(CreditsEntry *credit, f32 time) {
-  FUN_00651cd0(credit, time);
-  FUN_00651cd0(credit, time);
-}
-
 struct MENU_s {
   u8 pad0[0x44];
   u32 buttons_pressed; // 0x44

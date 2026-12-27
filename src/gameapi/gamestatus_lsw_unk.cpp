@@ -298,18 +298,6 @@ void Unk_InlineUser_gamestatus_lsw_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_gamestatus_lsw_unk(f32 *v, f32 a, i32 i) {
-  NuMtxRotateYInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_0064c310(f32 *v, i32 i) {
-  NuMtxRotateXInline(v + 16, i);
-  NuMtxRotateZInline(v + 16, i);
-}
-
 // Status stage and packet, at the offsets this file's functions use.
 struct StatusPacket64;
 struct StatusStage64 {

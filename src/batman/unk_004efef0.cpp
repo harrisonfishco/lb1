@@ -1105,11 +1105,6 @@ ADDGIZMOTYPE *Signals_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004f0000(f32 *v, i32 i) {
-  NuMtxRotateZInline(v + 16, i);
-}
-
 struct PlayerCheckInfo {
   char pad0[0x48];
   u16 id_a;

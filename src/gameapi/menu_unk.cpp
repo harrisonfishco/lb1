@@ -658,15 +658,6 @@ void Unk_InlineUser_menu_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006becf0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006bed60(f32 *v, i32 i) {
-  NuPrimPushCoordSystemInline(i);
-  NuPrimPopCoordSystemInline();
-}
-
 // Keeps Unk_006bed90 alive and static; no caller is recorded.
 const char *Unk_InlineUser_006bed90(i32 *ids) {
   const char *a = Unk_006bed90(ids[0]);

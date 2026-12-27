@@ -635,28 +635,6 @@ static void FUN_006063f0(HitObjView *a, HitObjView *b) {
   b->flags140c |= 4;
 }
 
-// Keeps Whipper_CheckSmash, Whipper_PlayObstacle and FUN_006063f0 alive and
-// static until their caller (0x006073a0) is in this file.
-void Unk_InlineUser_006073a0(char *obj, i32 mode) {
-  if (mode == 1) {
-    Whipper_CheckSmash(obj);
-  } else if (mode == 2) {
-    Whipper_CheckSmash(obj);
-  } else if (mode == 3) {
-    HitObjView *t = *(HitObjView **)(obj + 0x9a8);
-    if (t != 0)
-      FUN_006063f0((HitObjView *)obj, t);
-  } else if (mode == 4) {
-    HitObjView *t = *(HitObjView **)(obj + 0x9a8);
-    if (t != 0)
-      FUN_006063f0((HitObjView *)obj, t);
-  } else if (mode == 5) {
-    Whipper_PlayObstacle((WhipperView *)obj);
-  } else {
-    Whipper_CheckSmash(obj);
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x00606430
 static i32 FUN_00606430(PickView00606430 *v, i32 dflt) {
   i32 cand[3];
@@ -681,12 +659,6 @@ static i32 FUN_00606430(PickView00606430 *v, i32 dflt) {
     return cand[qrand() / (0xffff / n + 1)];
   }
   return dflt;
-}
-
-// Keeps FUN_00606430 alive and static until its caller (0x006086d0) is in this
-// file.
-i32 Unk_InlineUser_00606430(PickView00606430 *v, i32 a, i32 b) {
-  return FUN_00606430(v, a) + FUN_00606430(v, b);
 }
 
 struct PickView00606520 {
@@ -980,16 +952,6 @@ static void FUN_00606640(Unk606640View *o, Unk606640Target *a,
   o->f9d9 = o->f9e1;
   o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
   o->f9e4 &= ~0x40;
-}
-
-// Keeps FUN_00606640 alive and static until its caller (0x006073a0) is in this
-// file.
-void Unk_InlineUser_00606640(Unk606640View *o, Unk606640Target *t, i32 mode) {
-  if (mode == 0) {
-    FUN_00606640(o, o->p9a8, o->p9bc);
-  } else {
-    FUN_00606640(o, t, o->p9bc);
-  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00606cf0

@@ -2753,11 +2753,6 @@ struct __declspec(novtable) Unk_InlineUser_0079c650 : EdOutputStream {
   Unk_InlineUser_0079c650();
 };
 #pragma inline_depth(0)
-Unk_InlineUser_0079b1a0::Unk_InlineUser_0079b1a0(MemoryBuffer *buffer)
-    : EdStream(buffer, buffer) {}
-Unk_InlineUser_0079c600::Unk_InlineUser_0079c600(MemoryBuffer *buffer)
-    : EdInputStream(buffer, buffer) {}
-Unk_InlineUser_0079c650::Unk_InlineUser_0079c650() {}
 void Unk_InlineUser_0079c6a0(MemoryBuffer *buffer) {
   new EdFileInputStream(buffer, buffer);
   new EdFileOutputStream;
@@ -2784,7 +2779,6 @@ struct EdPlaceableLink {
 #if 0
 EdRef::EdRef();
 #endif
-EdRef *Unk_InlineUser_0079c770() { return new EdRef[2]; }
 
 struct Unk_0079c790_s {
   void *object;                  // 0x0
@@ -2819,7 +2813,6 @@ BaseEditor::BaseEditor() throw() {}
 Placeable::Placeable();
 #endif
 #pragma inline_depth(0)
-Placeable *Unk_InlineUser_0079c7f0() { return new Placeable; }
 #pragma inline_depth()
 
 // FUNCTION: LEGOBATMAN 0x0079c820

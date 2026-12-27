@@ -234,6 +234,3 @@ void Unk_InlineUser_unk_00512060(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
   NuVecScaleInline(v + 8, v, a);
 }
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_00511fd0(f32 *v) { NuVecAddInline(v, v + 4, v + 8); }

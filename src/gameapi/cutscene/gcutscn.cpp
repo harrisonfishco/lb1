@@ -4247,12 +4247,6 @@ void Unk_InlineUser_gcutscn(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_gcutscn(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
 // GLOBAL: LEGOBATMAN 0x00ad7555
 u8 g_unk00ad7555;
 

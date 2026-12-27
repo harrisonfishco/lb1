@@ -409,10 +409,6 @@ static void NuMtxCopyRaw(f32 *dst, f32 *src) {
   dst[15] = src[15];
 }
 
-// Keeps NuMtxCopyRaw alive, emitted out-of-line with the original's convention,
-// until its real caller is matched.
-void Unk_InlineUser_006fd7b0(f32 *dst, f32 *src) { NuMtxCopyRaw(dst, src); }
-
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fd810
 static void NuMtxCopyInline(f32 *dst, f32 *src);
@@ -919,12 +915,6 @@ static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture,
     }
   }
   PCGraphicsBindEffectTexture((struct PCEffectTexView *)texture, stage);
-}
-
-// Keeps Nu3dIncludesBindEffectTexture alive (emitted out-of-line with its
-// custom convention) until its real caller is matched.
-void Unk_InlineUser_006fde60(UnkGraphicsRenderTexture *texture, u32 stage) {
-  Nu3dIncludesBindEffectTexture(texture, stage);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fdea0
@@ -3337,5 +3327,4 @@ void Unk897c70Filter::reset() {}
 // matched.
 #pragma inline_depth(0)
 NuPostFilterGen *Unk_InlineUser_006ff0b0() { return new Unk897c70Filter; }
-NuPostFilterGen *Unk_InlineUser_006fe5b0() { return new NuPostFilterGen; }
 #pragma inline_depth()

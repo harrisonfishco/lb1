@@ -2019,28 +2019,8 @@ void Unk_InlineUser_customiser_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-void Unk_InlineUser_2_customiser_unk(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
 void Unk_InlineUser_3_customiser_unk(f32 *v, f32 a, i32 i) {
   v[48] = NuVecMagInline(v);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_0060f9d0(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_0060fa30(f32 *v) { NuVec4NormInline(v, v + 4); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_0060fae0(f32 *v, i32 i) {
-  NuMtxSetTransInline(v + 16, v);
 }
 
 typedef Res00610df0 Res00612960;

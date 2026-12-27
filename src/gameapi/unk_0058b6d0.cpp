@@ -142,12 +142,6 @@ i32 Unk005890d0::Unk_00589100(i32 count) {
   return ((count - 1 > 0 ? count - 1 : 0) / 32 + 1) * 32;
 }
 
-// Keeps FUN_00588f40 alive and static until its caller is in this file.
-void Unk_InlineUser_00588f40(const NUVEC *direction, const NUVEC4 *intensity) {
-  FUN_00588f40(direction, intensity);
-  FUN_00588f40(intensity != NULL ? direction : NULL, intensity);
-}
-
 // gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
 
 // GLOBAL: LEGOBATMAN 0x0095e230
@@ -1456,12 +1450,6 @@ void Unk_InlineUser_unk_0058b6d0(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-void Unk_InlineUser_2_unk_0058b6d0(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
 void Unk_InlineUser_3_unk_0058b6d0(f32 *v, f32 a, i32 i) {
   NuVecZeroInline(v + 80);
 }
@@ -2127,13 +2115,6 @@ static f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data,
   }
   strength *= 1.0f - anti_strength;
   return strength;
-}
-
-// Keeps ApplyAntilights alive, emitted out-of-line with the
-// original's convention, until its real caller (0x58c560) is matched.
-void Unk_InlineUser_0058c2d0(RTL_LIGHT *light, RTL_DATA *lighting_data,
-                             f32 strength) {
-  ApplyAntilights(light, lighting_data, strength);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

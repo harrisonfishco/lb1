@@ -80,9 +80,6 @@ static void NuVec4NormInline(f32 *out, f32 *v);
 
 // Keeps that copy alive until a real caller keeps the call.
 #pragma inline_depth(0)
-void Unk_InlineUser_0063daa0(NUVEC *ambient) {
-  LightingSetAmbientLight(ambient);
-}
 #pragma inline_depth()
 
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
@@ -1925,9 +1922,6 @@ void Unk_InlineUser_lighting_unk(f32 *v, f32 a, i32 i) {
   v[2] = NuFabs(a);
   v[5] = NuFsign(a);
 }
-
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_00641850(f32 a) { return NuASin(a); }
 
 // Keeps the vector wrapper copies above alive.
 void Unk_InlineUser_VecWrap_0063db80(f32 *v) { NuVec4NormInline(v, v + 4); }

@@ -6743,19 +6743,9 @@ void Unk_InlineUser_players_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-void Unk_InlineUser_2_players_unk(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-  MtxMulAffineUnk005c3b60(v, v + 16, v + 32);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
 void Unk_InlineUser_3_players_unk(f32 *v, f32 a, i32 i) {
   v[48] = NuVecMagInline(v);
 }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005c3e00(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_005c3e70(f32 *v, i32 i) {

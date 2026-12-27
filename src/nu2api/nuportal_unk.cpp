@@ -344,13 +344,6 @@ static f32 TimeUnitsToValue(u32 ticks, i32 mode, i32 flag) {
   return (f32)((f32)ticks * 60.0 / 1000000.0);
 }
 
-// Keeps TimeUnitsToValue alive and static until its callers are in this file.
-f32 Unk_InlineUser_007179d0(i32 *modes, u32 *ticks, i32 *flags) {
-  return TimeUnitsToValue(ticks[0], modes[0], flags[0]) +
-         TimeUnitsToValue(ticks[1], modes[1], flags[1]) +
-         TimeUnitsToValue(ticks[2], modes[2], flags[2]);
-}
-
 // FUNCTION: LEGOBATMAN 0x00717a50
 i32 Unk_00717a50(i32 set, i32 slot) {
   NUTIMEBAR *b;

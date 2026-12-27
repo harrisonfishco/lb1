@@ -151,14 +151,6 @@ void Unk_InlineUser_00795900(f32 *v, f32 a, i32 i) {
   v[49] = NuMtxGetTransInline(v + 32)[0];
 }
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00795c70(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00795ce0(f32 *v, i32 i) {
-  NuPrim2DAddXYZInline(v[0], v[1], v[2]);
-}
-
 #define EDDRAW_PRIM_TRIANGLES 3
 
 #define EDDRAW_PRIM_LINES 2

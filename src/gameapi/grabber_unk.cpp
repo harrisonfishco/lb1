@@ -412,17 +412,6 @@ void Unk_InlineUser_grabber_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_grabber_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00600910(f32 *v, i32 i) {
-  NuMtxRotateXInline(v + 16, i);
-}
-
 struct GRVVicModel {
   char pad0[0xc];
   void **anims;

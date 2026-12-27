@@ -477,12 +477,6 @@ static void DisplayRemoveSortPC(NUSORTPRI *sort) {
   --manager->sort_count;
 }
 
-// Keeps DisplayRemoveSortPC alive and static until its callers use it.
-void Unk_InlineUser_0071fd40(NUSORTPRI *a, NUSORTPRI *b) {
-  DisplayRemoveSortPC(a);
-  DisplayRemoveSortPC(b);
-}
-
 // FUNCTION: LEGOBATMAN 0x0071fd80
 NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *unused,
                                                MtlView74 *material,

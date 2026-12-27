@@ -378,9 +378,6 @@ static void RippleErase(RIPPLE_SET *set, RIPPLE_NODE *node) {
 // Keeps the out-of-line copy of RippleErase alive and static (UpdateRippleSet
 // inlines it); no caller of 0x00656200 is known.
 #pragma inline_depth(0)
-void Unk_InlineUser_00656200(RIPPLE_SET *set, RIPPLE_NODE *node) {
-  RippleErase(set, node);
-}
 #pragma inline_depth()
 
 // FUNCTION: LEGOBATMAN 0x00656220

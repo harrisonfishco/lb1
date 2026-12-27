@@ -50,9 +50,6 @@ void Unk_InlineUser_0040d270(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_0040d320(f32 a) { return NuASin(a); }
-
 extern i16 g_unk009363c0;
 extern u16 g_unk009364e4;
 

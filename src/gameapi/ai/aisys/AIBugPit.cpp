@@ -5093,9 +5093,6 @@ void Unk_InlineUser_4_aistate_unk(f32 *v, f32 a, i32 i) {
   NuVecZeroInline(v + 80);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_006a1180(f32 a) { return NuASin(a); }
-
 // Keeps the vector add/sub copies above alive.
 void Unk_InlineUser_AddSub_006a13c0(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);

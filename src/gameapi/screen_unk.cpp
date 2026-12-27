@@ -1290,15 +1290,6 @@ void Unk_InlineUser_screen_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005a3b70(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005a3be0(f32 *v, i32 i) {
-  NuPrimPushCoordSystemInline(i);
-  NuPrimPopCoordSystemInline();
-}
-
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

@@ -261,10 +261,6 @@ extern "C" i32 NuAtan2DA(f32 dx, f32 dy) {
   return fxyda(dx, dy);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_nutrig_gen(f32 *v, f32 a, i32 i) { v[0] = NuSinApprox(i); }
-
 extern u16 ang[513];
 
 static f32 NuAngAtanQuadrantInterpF(f32 dx, f32 dy) {

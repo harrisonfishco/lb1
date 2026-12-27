@@ -39,9 +39,6 @@ void Unk_InlineUser_unk_00506e80(f32 *v, f32 a, i32 i) {
   NuVecZeroInline(v + 80);
 }
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_00506ee0(f32 a) { return NuASin(a); }
-
 // Keeps NuACos alive and static until its caller is known.
 i32 Unk_InlineUser_00507070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 

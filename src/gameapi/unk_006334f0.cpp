@@ -56,18 +56,6 @@ void Unk_InlineUser_006334f0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_006334f0(f32 *v, f32 a, i32 i) {
-  NuMtxRotateYInline(v + 16, i);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_unk_006334f0(f32 *v, f32 a, i32 i) {
-  NuMtxSetRotationYInline(v + 64, i);
-}
-
 // GizmoPickup gizmo callbacks (Mac GizmoPickups_* / GizmoPickup_*), named by
 // their RegisterGizmo 0x636d40 slot.
 
@@ -1030,9 +1018,4 @@ ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
   addtype.fns.add_level_sfx_fn = NULL;
   pickup_gizmotype_id = type_id;
   return &addtype;
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006337e0(f32 *v, i32 i) {
-  NuMtxRotateZInline(v + 16, i);
 }

@@ -1402,6 +1402,3 @@ void Unk_InlineUser_AddSub_00518380(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
   NuVecSubInline(v, v + 4, v + 8);
 }
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_00518410(f32 *v) { NuVec4NormInline(v, v + 4); }

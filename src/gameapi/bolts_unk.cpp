@@ -1233,18 +1233,6 @@ void Unk_InlineUser_bolts_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_bolts_unk(f32 *v, f32 a, i32 i) {
-  NuMtxSetRotationYInline(v + 64, i);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005e7d20(f32 *v, i32 i) {
-  NuMtxRotateXInline(v + 16, i);
-  NuMtxRotateZInline(v + 16, i);
-}
-
 struct BoltPart_s {
   u8 pad0[0x30];
   NUVEC position; // 0x30

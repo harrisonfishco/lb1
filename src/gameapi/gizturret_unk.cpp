@@ -167,13 +167,6 @@ static void Unk_0065fa80(numtx_s *m, i32 x, i32 y) {
 // FUNCTION: LEGOBATMAN 0x0065faa0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the out-of-line copy of Unk_0065fa80; its only known caller
-// (GizTurrets_Update, 0x660890) has it inlined.
-void Unk_InlineUser_0065fa80(numtx_s *m, i32 *p) {
-  Unk_0065fa80(m, p[0], p[1]);
-  Unk_0065fa80(m, p[2], p[3]);
-}
-
 // FUNCTION: LEGOBATMAN 0x0065fac0
 static void GizTurret_ClearUnk0065fac0(GIZTURRET_s *turret) {
   if (turret == NULL)
@@ -1198,12 +1191,6 @@ static i32 GizTurretPointWithinBounds(GIZTURRET_s *turret, nuvec_s *position) {
     }
   }
   return 1;
-}
-
-// Keeps GizTurretPointWithinBounds alive, emitted out-of-line with the
-// original's convention, until its real caller is matched.
-void Unk_InlineUser_006616b0(GIZTURRET_s *turret, nuvec_s *position) {
-  GizTurretPointWithinBounds(turret, position);
 }
 
 struct TurretApiObject {

@@ -3048,8 +3048,6 @@ NuMotionFilter::NuMotionFilter();
 #endif
 #pragma inline_depth(0)
 inline void *operator new(size_t, void *p) { return p; }
-// Keeps the out-of-line copy of the constructor above.
-void Unk_InlineUser_00734f40(void *p) { new (p) NuMotionFilter; }
 #pragma inline_depth()
 
 // SYNTHETIC: LEGOBATMAN 0x00734f80 NuMotionFilter::~NuMotionFilter

@@ -11258,12 +11258,6 @@ void PCSettingsManager::xReadForceShaderModel(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x00524b60
 i32 Unk_00524b60(NUFPAR *parser) { return NuFParGetIntRDP(parser); }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_pcsettingsmanager_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x00524b70
 void PCSettingsManager::Validate() {
   if (screen_width <= 0)

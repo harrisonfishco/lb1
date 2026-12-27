@@ -54,15 +54,6 @@ void Unk_InlineUser_pcbatman(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004044f0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00404580(f32 *v, i32 i) {
-  NuPrimPushCoordSystemInline(i);
-  NuPrimPopCoordSystemInline();
-}
-
 // TCS layout, from saga-pc gameapi/apitext.h
 struct PC_CONTROL_ITEM { // size 0x8
   u8 kind;               // 0x0

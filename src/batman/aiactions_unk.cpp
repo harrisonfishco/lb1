@@ -1384,9 +1384,6 @@ static void FUN_00446470(Ai446470Obj *o) {
   }
 }
 
-// Keeps FUN_00446470 alive until its caller (0x449ff0) is ported.
-void Unk_InlineUser_00446470(Ai446470Obj *o) { FUN_00446470(o); }
-
 // FUNCTION: LEGOBATMAN 0x00446710
 void AiApplyMask(AISYS_s *sys) {
   AiMaskOwner *owner = (AiMaskOwner *)sys;

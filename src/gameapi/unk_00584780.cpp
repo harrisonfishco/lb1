@@ -1028,12 +1028,6 @@ void Unk_InlineUser_unk_00584780(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_unk_00584780(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
 extern void *unk_00a28d00;
 
 // from saga-pc gameapi/objectsall.cpp
