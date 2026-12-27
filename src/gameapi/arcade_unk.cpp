@@ -41,19 +41,10 @@ struct ARCADE_MODE_s {
   i32 field8_0x8;
 };
 
-struct ARCADEITEM_s {
-  i16 *level_text;
-  i8 level;
-  u8 level_count;
-  u16 pad_06;
-  i16 *mode_text;
-  char field_c_0xc;
-  u8 mode_count;
-  u16 pad_0e;
-  i16 *play_text;
-  i8 play;
-  u8 play_count;
-  u16 pad_16;
+struct HubArcadeEntry {
+  i16 *text;
+  i8 index;
+  u8 count;
 };
 
 ARCADE_MODE_s Arcade_Mode[];
@@ -64,8 +55,16 @@ i16 tLEVEL;
 i16 tMODE;
 // GLOBAL: LEGOBATMAN 0x009cd824
 i16 tPLAY;
+// GLOBAL: LEGOBATMAN 0x009cd7f8
+i16 g_unk009cd7f8;
+extern i16 g_unk009cd8f4;
 
-ARCADEITEM_s ArcadeItem = {&tLEVEL, 0, 1, 0, &tMODE, 0, 7, 0, &tPLAY, 0, 5};
+// GLOBAL: LEGOBATMAN 0x0093f544
+HubArcadeEntry HubArcadeEntries[5] = {{&tLEVEL, 0, 1},
+                                      {&tMODE, 0, 7},
+                                      {&tPLAY, 0, 5},
+                                      {&g_unk009cd7f8, 0, 2},
+                                      {&g_unk009cd8f4, 0, 1}};
 
 i32 Players_BothActive();
 
@@ -79,7 +78,7 @@ struct ArcLevel {
 struct ArcSave {
   char b[12];
 };
-extern signed char g_unk0093f548;
+
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 extern i32 Arcade;
@@ -87,13 +86,13 @@ extern i32 Arcade;
 // FUNCTION: LEGOBATMAN 0x00648150
 i32 FUN_00648150(void) {
   if (Arcade == 0)
-    return g_unk0093f548;
+    return HubArcadeEntries[0].index;
   return -1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00648170
 ArcLevel *FUN_00648170(i32 *out, ArcLevel **tbl[]) {
-  ArcLevel *l = *tbl[g_unk0093f548];
+  ArcLevel *l = *tbl[HubArcadeEntries[0].index];
   if (l && ((ArcSave *)Game_AreaSave) &&
       ((ArcSave *)Game_AreaSave)[l->idx].b[2] != 0)
     return l;
@@ -112,9 +111,9 @@ i32 Arcade_GetMode(u32 *flags) {
     return -1;
   }
   if (flags != NULL) {
-    *flags = Arcade_Mode[ArcadeItem.field_c_0xc].field8_0x8;
+    *flags = Arcade_Mode[HubArcadeEntries[1].index].field8_0x8;
   }
-  return ArcadeItem.field_c_0xc;
+  return HubArcadeEntries[1].index;
 }
 
 // name is a Mac pairing hint (order): verify
@@ -196,7 +195,7 @@ extern WORLDINFO_s *WORLD;
 extern i32 g_unk00ad1168[2];
 extern i32 HubArcadeScore[2];
 i32 HubArcadePointGoals[5] = {5, 10, 25, 50};
-extern signed char g_unk0093f558;
+
 extern i32 g_unk009630a4;
 f32 g_unk00966918 = -0.55f;
 extern i32 g_unk009631b0;
@@ -228,7 +227,7 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
     }
     if (Players_BothActive()) {
       earned = 1;
-      goal = HubArcadePointGoals[g_unk0093f558];
+      goal = HubArcadePointGoals[HubArcadeEntries[2].index];
       g_unk00ad1168[player_index]++;
       if (goal > 0 && g_unk00ad1168[player_index] >= goal) {
         SetBonusWinner(player_index);
@@ -309,7 +308,7 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {
 // FUNCTION: LEGOBATMAN 0x006486e0
 void Arcade_PlayerKilled(i32 player_index, i32 extra) {
   if ((player_index == 0 || player_index == 1) &&
-      (Arcade_Mode[ArcadeItem.field_c_0xc].field8_0x8 & 1) != 0) {
+      (Arcade_Mode[HubArcadeEntries[1].index].field8_0x8 & 1) != 0) {
     if (Players_BothActive()) {
       ++Arcade_PlayerKills[player_index];
       Arcade_AwardPoint(player_index, 0, extra);
@@ -340,20 +339,22 @@ struct ArcThreshold {
   u32 pad;
 };
 extern ArcThreshold g_unk0093f4f4[];
-signed char g_unk0093f550 = 0;
+
 extern i32 g_unk00aca448[2];
 void PlaySfx(char *name, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00648740
 void Arcade_AIKilled(i32 p) {
-  if ((p == 0 || p == 1) && (g_unk0093f4f4[g_unk0093f550].flags & 2)) {
+  if ((p == 0 || p == 1) &&
+      (g_unk0093f4f4[HubArcadeEntries[1].index].flags & 2)) {
     if (Players_BothActive()) {
       g_unk00aca448[p] += 1;
       PlaySfx("env_padLight_on", NULL);
       if (((ArcPlayer *)Player[p]) && ((ArcPlayer *)Player[p])->b88) {
         ((ArcPlayer *)Player[p])->b88->f4 = 1.5f;
       }
-      if (g_unk00aca448[p] >= g_unk0093f4f4[g_unk0093f550].threshold) {
+      if (g_unk00aca448[p] >=
+          g_unk0093f4f4[HubArcadeEntries[1].index].threshold) {
         Arcade_AwardPoint(p, 0, 0);
         g_unk00aca448[0] = 0;
         g_unk00aca448[1] = 0;
@@ -378,7 +379,7 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
   ArcPlayerB88 *packet;
   i32 other;
   if ((player_index != 0 && player_index != 1) ||
-      (g_unk0093f4f4[g_unk0093f550].flags & 4) == 0) {
+      (g_unk0093f4f4[HubArcadeEntries[1].index].flags & 4) == 0) {
     return;
   }
   if (Players_BothActive()) {
@@ -387,7 +388,7 @@ void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
       return;
     }
     packet = object->b88;
-    if (packet->count < g_unk0093f4f4[g_unk0093f550].threshold) {
+    if (packet->count < g_unk0093f4f4[HubArcadeEntries[1].index].threshold) {
       return;
     }
     Arcade_AwardPoint(player_index, 0, 0);

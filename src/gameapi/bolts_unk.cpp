@@ -3139,3 +3139,16 @@ BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
 
 // FUNCTION: LEGOBATMAN 0x005ed980
 void Unk_005ed980(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00962070
+GizForceBoltSys BoltSys_Default = {
+    &GlobalBoltType_Default,
+    0,
+    1,
+    0,
+    (void (*)(struct bolt_s *, NUVEC *, i32, NUVEC *, i32))FUN_005e95a0,
+    (void (*)(struct BoltObj_s *, NUVEC *))Bolt_GetShootOrigin_Default,
+    (i32 (*)(struct BoltObj_s *, NUVEC *,
+             struct BoltTypeKw_s *))Bolt_GetShootDirection_Default};
+// GLOBAL: LEGOBATMAN 0x00962094
+GizForceBoltSys *BoltSys = &BoltSys_Default;

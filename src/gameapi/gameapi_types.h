@@ -171,9 +171,9 @@ typedef struct PLAYERSTARTENTRY_s {
 } PLAYERSTARTENTRY;
 
 typedef struct SHARDSYS_s {
-  i16 *list; // 0x00, -1 terminated
-  u8 pad4[4];
-  i32 count; // 0x08
+  i16 *list;    // 0x00, -1 terminated
+  void *update; // 0x04
+  i32 count;    // 0x08
 } SHARDSYS;
 
 struct TERRSURFACE_s {

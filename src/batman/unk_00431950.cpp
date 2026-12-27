@@ -1797,8 +1797,6 @@ extern i32 AREACOUNT;
 
 // GLOBAL: LEGOBATMAN 0x009363b0
 extern i16 g_9363b0[];
-// GLOBAL: LEGOBATMAN 0x009363b2
-extern i16 g_9363b2;
 // GLOBAL: LEGOBATMAN 0x009363b4
 extern i16 g_unk009363b4;
 // GLOBAL: LEGOBATMAN 0x009363b8
@@ -1916,9 +1914,9 @@ void FUN_00434120() {
     ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0[0] + 0x7cc4] |= 2;
     ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0[0] + 0x7cc4] |= 1;
   }
-  if (g_9363b2 != -1) {
-    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b2 + 0x7cc4] |= 2;
-    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b2 + 0x7cc4] |= 1;
+  if (g_9363b0[1] != -1) {
+    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0[1] + 0x7cc4] |= 2;
+    ((char *)(*(EpisodeCheckGame **)&Game_))[g_9363b0[1] + 0x7cc4] |= 1;
   }
   if (g_unk009363b4 != -1) {
     ((char *)(*(EpisodeCheckGame **)&Game_))[g_unk009363b4 + 0x7cc4] |= 2;
@@ -3492,3 +3490,12 @@ void Areas_OpenAll(i32 flag) {
 }
 
 char g_unk009cabdc[16];
+
+// GLOBAL: LEGOBATMAN 0x0093ab10
+char *g_unk0093ab10[64] = {"PART_BLACK_3", "DRAG_PART_1",   "RED_BRICK",
+                           "PART_ICE",     "PART_PURPLE_2", "RUBBISH"};
+
+// GLOBAL: LEGOBATMAN 0x009375b0
+i16 g_unk009375b0[8] = {'0', '1', '2', '3', '4', '5', '6', -1};
+// GLOBAL: LEGOBATMAN 0x009375c0
+SHARDSYS g_unk009375c0 = {g_unk009375b0, (void *)Unk_004335f0, 0};

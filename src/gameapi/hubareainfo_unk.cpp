@@ -40,8 +40,10 @@ typedef struct HUBAREAINFO_s {
   char *special; // 0x08
   char *gizmo2;  // 0x0c
   char *camera;  // 0x10
-  u8 pad14[0x1d - 0x14];
-  u8 b1d; // 0x1d
+  u8 pad14[4];
+  f32 f18; // 0x18
+  u8 b1c;  // 0x1c
+  u8 b1d;  // 0x1d
   u8 pad1e[0x20 - 0x1e];
   HIAREADATA_s *areadata;     // 0x20
   GIZMO_s *gizmo_ptr;         // 0x24
@@ -53,12 +55,13 @@ typedef struct HUBAREAINFO_s {
 
 // 0x3c bytes, terminated by episode -1.
 typedef struct HUBEPISODEINFO_s {
-  i16 episode;    // 0x00
-  char *gizmo;    // 0x04
-  char *special;  // 0x08
-  char *special2; // 0x0c
-  char *spline;   // 0x10
-  u8 pad14[0x18 - 0x14];
+  i16 episode;             // 0x00
+  i16 h02;                 // 0x02
+  char *gizmo;             // 0x04
+  char *special;           // 0x08
+  char *special2;          // 0x0c
+  char *spline;            // 0x10
+  i32 b14;                 // 0x14
   HILEVELDATA_s *level;    // 0x18
   GIZMO_s *gizmo_ptr;      // 0x1c
   u32 sp[3];               // 0x20, an nuhspecial_s
@@ -385,3 +388,51 @@ void Unk_006186f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00618700
 void Unk_00618700(char *name, char *unused2, char *unused3) {}
+
+// GLOBAL: LEGOBATMAN 0x0093ea80
+HUBAREAINFO g_unk0093ea80[33] = {
+    {"gothamstreets", "h1_1", 0, 0, "mini_01", {0}, 1.0f, 1},
+    {"factory", "h1_2", 0, 0, "mini_02", {0}, 1.0f, 1},
+    {"streetschase", "h1_3", 0, 0, "mini_03", {0}, 1.0f, 1},
+    {"botanicgardens", "h1_4", 0, 0, "mini_04", {0}, 1.0f, 1},
+    {"fortblox", "h1_5", 0, 0, "mini_05", {0}, 1.0f, 1},
+    {"rooftops", "h2_1", 0, 0, "mini_06", {0}, 1.0f, 1},
+    {"theharbour", "h2_2", 0, 0, "mini_07", {0}, 1.0f, 1},
+    {"sewers", "h2_3", 0, 0, "mini_08", {0}, 1.0f, 1},
+    {"zoo", "h2_4", 0, 0, "mini_09", {0}, 1.0f, 1},
+    {"arctic", "h2_5", 0, 0, "mini_10", {0}, 1.0f, 1},
+    {"chemicalworks", "h3_1", 0, 0, "mini_11", {0}, 1.0f, 1},
+    {"fairground", "h3_2", 0, 0, "mini_12", {0}, 1.0f, 1},
+    {"rooftopflight", "h3_3", 0, 0, "mini_13", {0}, 1.0f, 1},
+    {"slums", "h3_4", 0, 0, "mini_14", {0}, 1.0f, 1},
+    {"cathedral", "h3_5", 0, 0, "mini_15", {0}, 1.0f, 1},
+    {"evilstreets", "v1_1", 0, 0, "mini_16", {0}, 1.0f, 1},
+    {"evilicecream", "v1_2", 0, 0, "mini_17", {0}, 1.0f, 1},
+    {"botanicvillain", "v1_3", 0, 0, "mini_18", {0}, 1.0f, 1},
+    {"waynevillain", "v1_4", 0, 0, "mini_19", {0}, 1.0f, 1},
+    {"fortbloxvillain", "v1_5", 0, 0, "mini_20", {0}, 1.0f, 1},
+    {"evil_docks", "v2_1", 0, 0, "mini_21", {0}, 1.0f, 1},
+    {"roofbottoms", "v2_2", 0, 0, "mini_22", {0}, 1.0f, 1},
+    {"evilharbour", "v2_3", 0, 0, "mini_23", {0}, 1.0f, 1},
+    {"nastysewers", "v2_4", 0, 0, "mini_24", {0}, 1.0f, 1},
+    {"evilarctic", "v2_5", 0, 0, "mini_25", {0}, 1.0f, 1},
+    {"fairgroundbad", "v3_1", 0, 0, "mini_26", {0}, 1.0f, 1},
+    {"flight", "v3_2", 0, 0, "mini_27", {0}, 1.0f, 1},
+    {"gallery", "v3_3", 0, 0, "mini_28", {0}, 1.0f, 1},
+    {"evilslums", "v3_4", 0, 0, "mini_29", {0}, 1.0f, 1},
+    {"evilcathedral", "v3_5", 0, 0, "mini_30", {0}, 1.0f, 1},
+    {"WayneManor", "herobonus", 0, 0, "super_01", {0}, 1.0f, 1},
+    {"ArkhamAsylum", "villainbonus", 0, 0, "super_02", {0}, 1.0f, 1},
+    {0}};
+
+// GLOBAL: LEGOBATMAN 0x0093f2c0
+HUBEPISODEINFO g_unk0093f2c0[9] = {
+    {0, 1, "DE_1", "lock_1_on", "herolevselect1_on", "level_cam1"},
+    {1, 1, "DE_2", "lock_2_on", "herolevselect2_on", "level_cam2"},
+    {2, 1, "DE_3", "lock_3_on", "herolevselect3_on", "level_cam3"},
+    {3, 1, "DE_4", "lock_4_on", "villevselect1_on", "level_cam4"},
+    {4, 1, "DE_5", "lock_5_on", "villevselect2_on", "level_cam5"},
+    {5, 1, "DE_6", "lock_6_on", "villevselect3_on", "level_cam6"},
+    {102, 1, "DE_7", "lock_7_on", 0, 0, 1},
+    {100, 2, "stats", 0, 0, 0, 1},
+    {-1, 0, 0, 0, 0, 0}};

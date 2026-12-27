@@ -159,9 +159,9 @@ struct PickupValue00633910 {
   u16 score;
   char pad4[0x3c - 4];
 };
-struct CoinPickupType;
-// GLOBAL: LEGOBATMAN 0x0093e358
-extern CoinPickupType g_unk0093e358[];
+struct Unk0093e348;
+// GLOBAL: LEGOBATMAN 0x0093e348
+extern Unk0093e348 g_unk0093e348[];
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 Arcade_GetMode(u32 *flags);
@@ -244,7 +244,8 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
       i32 score;
       do {
         type = g_unk00acd9ac();
-        score = ((PickupValue00633910 *)g_unk0093e358)[type].score;
+        score =
+            ((PickupValue00633910 *)((char *)g_unk0093e348 + 0x10))[type].score;
       } while (remaining - score < 0);
       ++counts[type];
       remaining -= score;
@@ -328,8 +329,10 @@ struct GIZMOPICKUPSYS_s {
   i8 type_e; // 0x0e
 };
 
+struct Unk0093e5a4;
+extern Unk0093e5a4 g_unk0093e5a4;
 // GLOBAL: LEGOBATMAN 0x009652e4
-extern GIZMOPICKUPSYS_s *GizmoPickupSys;
+GIZMOPICKUPSYS_s *GizmoPickupSys = (GIZMOPICKUPSYS_s *)&g_unk0093e5a4;
 
 // FUNCTION: LEGOBATMAN 0x00633e40
 static i32 FindPickupTypeIndex(u8 type_code) {

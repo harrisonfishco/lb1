@@ -1053,7 +1053,7 @@ extern variptr_u permbuffer_end;
 typedef union variptr_u VARIPTR;
 union PartVariPtr;
 struct RIPPLE_SET;
-struct BTSys_s;
+struct GizForceBoltSys;
 struct AISYS_s;
 
 // The fields of NUMTL that LoadPerm1 writes.
@@ -1116,7 +1116,8 @@ i32 edpartLoadPage(char *path, i8 mode, NUGSCN_s *scene);
 void PlayerItemTypeSys_LoadGlobal(char *file, nugscn_s *scene,
                                   variptr_u *buffer, variptr_u *buffer_end);
 void AIScriptLoadAll(char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys);
-void BoltSys_Init(char *path, BTSys_s *system, void *buf, void *buf_end);
+void BoltSys_Init(char *path, GizForceBoltSys *system, void *buf,
+                  void *buf_end);
 
 // GLOBAL: LEGOBATMAN 0x0095dee4
 extern f32 debris_thinning_level;
@@ -1237,7 +1238,7 @@ void LoadPerm1(void) {
   PlayerItemTypeSys_LoadGlobal("Chars\\PlayerItemTypes.txt", things_scene,
                                &permbuffer_ptr, &permbuffer_end);
   AIScriptLoadAll("scripts", &permbuffer_ptr, &permbuffer_end, NULL);
-  BoltSys_Init("Stuff\\BoltTypes.txt", (BTSys_s *)g_unk00935c04,
+  BoltSys_Init("Stuff\\BoltTypes.txt", (GizForceBoltSys *)g_unk00935c04,
                &permbuffer_ptr, &permbuffer_end);
 }
 
@@ -2121,7 +2122,7 @@ void Unk_004f7920() {
   initHose();
 }
 
-class FadeBase;
+#include "../gameapi/fade_unk.h"
 struct FadeSystem {
 public:
   void Init();
@@ -2259,25 +2260,18 @@ extern i32 LevelHackDataSize;
 // GLOBAL: LEGOBATMAN 0x00a97d6c
 extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x0095f8f0
-class Fade;
 extern Fade g_unk0095f8f0;
 // GLOBAL: LEGOBATMAN 0x0095f8f8
-class BlackWipe;
 extern BlackWipe g_unk0095f8f8;
 // GLOBAL: LEGOBATMAN 0x0095f900
-class StillScreenWipe;
 extern StillScreenWipe g_unk0095f900;
 // GLOBAL: LEGOBATMAN 0x0095f908
-class StillScreen;
 extern StillScreen g_unk0095f908;
 // GLOBAL: LEGOBATMAN 0x0095f910
-class SpinWipe;
 extern SpinWipe g_unk0095f910;
 // GLOBAL: LEGOBATMAN 0x0095f918
-class CrossFade;
 extern CrossFade g_unk0095f918;
 // GLOBAL: LEGOBATMAN 0x0095f920
-class BlackCrossFade;
 extern BlackCrossFade g_unk0095f920;
 // GLOBAL: LEGOBATMAN 0x009cabec
 extern FadeSystem *g_unk009cabec;

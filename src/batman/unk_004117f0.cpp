@@ -1643,3 +1643,17 @@ void Batman_GameAISysInit(void) {
   SetUnk00ad6958((i32)Batman_MidSpecialMove);
   g_unkac74ec = (u32)FUN_004151c0;
 }
+
+// GLOBAL: LEGOBATMAN 0x009359c0
+PrepareSpecialMove00414670 g_unk009359c0[12] = {
+    {0x1000000, (PrepareSpecialMoveFn00414670)FUN_00413830},
+    {0x4, (PrepareSpecialMoveFn00414670)FUN_004121f0},
+    {0x23, (PrepareSpecialMoveFn00414670)FUN_004121f0},
+    {0x8, (PrepareSpecialMoveFn00414670)FUN_00413b80},
+    {0x20000000, (PrepareSpecialMoveFn00414670)FUN_00414140},
+    {0x10, (PrepareSpecialMoveFn00414670)FUN_00412be0},
+    {0x40, (PrepareSpecialMoveFn00414670)FUN_004143a0},
+    {0x1000, (PrepareSpecialMoveFn00414670)FUN_00412e60},
+    {0x8000, (PrepareSpecialMoveFn00414670)FUN_004145c0},
+    {0xc0000, (PrepareSpecialMoveFn00414670)FUN_00412fe0},
+    {0x300000, (PrepareSpecialMoveFn00414670)FUN_00413160}};

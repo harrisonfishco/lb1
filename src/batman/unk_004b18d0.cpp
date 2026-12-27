@@ -1606,8 +1606,13 @@ extern i32 g_unk00ad1168[2];
 // GLOBAL: LEGOBATMAN 0x00ad3444
 i32 memcard_autosave_blocked;
 extern i32 pause_i_pad;
-// GLOBAL: LEGOBATMAN 0x0093f558
-extern signed char g_unk0093f558;
+struct HubArcadeEntry {
+  i16 *text;
+  i8 index;
+  u8 count;
+};
+// GLOBAL: LEGOBATMAN 0x0093f544
+extern HubArcadeEntry HubArcadeEntries[5];
 // GLOBAL: LEGOBATMAN 0x0093f4dc
 extern i32 HubArcadePointGoals[];
 // GLOBAL: LEGOBATMAN 0x009cd92c
@@ -1678,7 +1683,7 @@ void FUN_004b4480(MENU *menu) {
               g_unk009638ac(*(i32 *)((char *)WORLD + 0x12c)), -1, -1, 1);
           if (Arcade != 0 && pause_i_pad != -1) {
             i32 other = pause_i_pad == 0;
-            if (HubArcadePointGoals[g_unk0093f558] > 0 &&
+            if (HubArcadePointGoals[HubArcadeEntries[2].index] > 0 &&
                 g_unk00ad1168[pause_i_pad] < g_unk00ad1168[other]) {
               HubArcadeScore[other]++;
             }
@@ -1725,7 +1730,7 @@ void FUN_004b46c0(MENU *menu) {
     if (Arcade != 0) {
       sub = 0;
       if (pause_i_pad != -1) {
-        if (HubArcadePointGoals[g_unk0093f558] > 0 &&
+        if (HubArcadePointGoals[HubArcadeEntries[2].index] > 0 &&
             g_unk00ad1168[pause_i_pad] < g_unk00ad1168[pause_i_pad == 0]) {
           sub = TTab[g_unk009cd7fc];
         } else {

@@ -274,7 +274,17 @@ struct NameFlag00672220 {
   u32 b;
 };
 
-extern NameFlag00672220 g_nameFlags00672220[];
+// GLOBAL: LEGOBATMAN 0x009685a8
+NameFlag00672220 g_nameFlags00672220[10] = {
+    {"bountyhunter", 0x1000000, 0x0},
+    {"combat_roll", 0x0, 0x40000000},
+    {"zipup", 0x100000, 0x0},
+    {"jedi", 0x8, 0x0},
+    {"sith", 0xc, 0x2},
+    {"blaster", 0x100080, 0x40000000},
+    {"alreadygothat", 0x0, 0x10},
+    {"stormtrooperhelmet", 0x0, 0x40000},
+    {"batarang", 0x0, 0x20000000}};
 
 struct Obj00672220 {
   char pad0[0x910];

@@ -1652,9 +1652,9 @@ extern char g_unk00937608[];
 // GLOBAL: LEGOBATMAN 0x009373cc
 extern char g_unk009373cc[];
 // GLOBAL: LEGOBATMAN 0x0093ea80
-extern HUBAREAINFO g_unk0093ea80;
+extern HUBAREAINFO g_unk0093ea80[];
 // GLOBAL: LEGOBATMAN 0x0093f2c0
-extern HUBEPISODEINFO g_unk0093f2c0;
+extern HUBEPISODEINFO g_unk0093f2c0[];
 // GLOBAL: LEGOBATMAN 0x009375c0
 extern SHARDSYS_s g_unk009375c0;
 // GLOBAL: LEGOBATMAN 0x009450e4
@@ -2208,8 +2208,8 @@ void InitGameAfterConfig(void) {
   g_unk00aca90c = g_unk00937d84;
   g_unk00aca908 = 1;
   FUN_005a64b0((struct Unk5a64b0Block *)g_unk009373cc);
-  HubAreaInfo_Set(&g_unk0093ea80);
-  HubEpisodeInfo_Set(&g_unk0093f2c0);
+  HubAreaInfo_Set(g_unk0093ea80);
+  HubEpisodeInfo_Set(g_unk0093f2c0);
   g_unk009cb0b0 = 1;
   g_unk009cb0ac = 1;
   g_unk00ad10ac = 1;

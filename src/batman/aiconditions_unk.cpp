@@ -1654,8 +1654,21 @@ struct SuitRouteList {
   SuitRouteRecord *items;
   i32 count;
 };
+struct SuitRouteItemData {
+  char *names[3];
+  i32 pad0c[3];
+  char icon[0x30];
+  i32 id;
+  i32 pad4c;
+};
+extern char g_emptystr[];
+// GLOBAL: LEGOBATMAN 0x00965a18
+SuitRouteItemData g_unk00965a18[1] = {
+    {{g_emptystr, g_emptystr, g_emptystr}, {0}, "??", -1}};
+// GLOBAL: LEGOBATMAN 0x00965a68
+SuitRouteList g_unk00965a68 = {(SuitRouteRecord *)g_unk00965a18, 1};
 // GLOBAL: LEGOBATMAN 0x00965a14
-extern SuitRouteList *g_itemTable;
+SuitRouteList *g_itemTable = &g_unk00965a68;
 
 // FUNCTION: LEGOBATMAN 0x00446e30
 static char SpecialRouteCharacterTypeID(char *name) {
@@ -9485,3 +9498,6 @@ void Unk_InlineUser_aiconditions_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
   v[3] = NuFdiv(a, v[4]);
 }
+
+// GLOBAL: LEGOBATMAN 0x0093afb8
+char *g_unk0093afb8[4] = {"Batman", "Robin", "Glide_Pack"};

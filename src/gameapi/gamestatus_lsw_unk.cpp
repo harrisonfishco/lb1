@@ -1589,9 +1589,9 @@ struct AddPartParams;
 extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
-struct CoinPickupType;
-// GLOBAL: LEGOBATMAN 0x0093e358
-extern CoinPickupType g_unk0093e358[];
+struct Unk0093e348;
+// GLOBAL: LEGOBATMAN 0x0093e348
+extern Unk0093e348 g_unk0093e348[];
 // GLOBAL: LEGOBATMAN 0x00acd9c4
 extern f32 g_unk00acd9c4[];
 // GLOBAL: LEGOBATMAN 0x0096530c
@@ -1653,7 +1653,8 @@ void FUN_0064ef10(i32 count, i32 id) {
       AddPart((AddPartParams *)&part);
     }
     if (id != -1) {
-      icon = qrand() / 0x4000 + ((StatusMiniKitRow64 *)g_unk0093e358)[id].icon;
+      icon = qrand() / 0x4000 +
+             ((StatusMiniKitRow64 *)((char *)g_unk0093e348 + 0x10))[id].icon;
     }
     if (icon == -1 ||
         ((StatusWorldObjects64 *)WORLD)->objects[icon].exists == 0) {
@@ -1676,7 +1677,8 @@ void FUN_0064ef10(i32 count, i32 id) {
       message.flags = 0x112d;
       message.duration = g_unk009652c8;
       message.b4e = 1;
-      message.score = ((StatusMiniKitRow64 *)g_unk0093e358)[id].score;
+      message.score =
+          ((StatusMiniKitRow64 *)((char *)g_unk0093e348 + 0x10))[id].score;
       message.delay_fn = (void (*)(GAMEMESSAGE_s *))FUN_0064eea0;
       message.delay = delay;
       if (!(delay > 0.0f)) {

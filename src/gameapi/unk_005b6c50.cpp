@@ -1800,3 +1800,14 @@ ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
 
 // FUNCTION: LEGOBATMAN 0x005b9e20
 void Unk_005b9e20(void) {}
+
+// GLOBAL: LEGOBATMAN 0x0095ff68
+void (*GizObstacleUpdateFns[8])(GIZOBSTACLE *obstacle) = {
+    FUN_005b9c80,
+    GizObstacleUpdate_Proximity,
+    GizObstacleUpdate_Proximity,
+    GizObstacleUpdate_NoTrigger,
+    (void (*)(GIZOBSTACLE *))Unk_005b8350,
+    GizObstacleUpdate_Proximity,
+    GizObstacleUpdate_Proximity,
+    (void (*)(GIZOBSTACLE *))Unk_005b8360};

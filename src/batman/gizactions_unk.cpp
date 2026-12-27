@@ -433,9 +433,13 @@ void GizActions_PlayRadio(GIZFLOW_s *flow, FLOWBOX_s *box, char **args,
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
-struct GIZACTIONDEFN_s;
+struct GIZACTIONDEFN_s {
+  char *name;
+  void *action;
+  void *load;
+};
 void SetGizActionDefs(GIZACTIONDEFN_s *defs);
-extern GIZACTIONDEFN_s g_gizActionDefs;
+extern GIZACTIONDEFN_s g_gizActionDefs[];
 
 struct Unk00487280Player;
 extern GameObject_s *Player[8];
@@ -764,7 +768,7 @@ void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00485130
-void SetGizActionDefsDefault(void) { SetGizActionDefs(&g_gizActionDefs); }
+void SetGizActionDefsDefault(void) { SetGizActionDefs(g_gizActionDefs); }
 
 // FUNCTION: LEGOBATMAN 0x00485140
 void Unk_00485140(void) {}
@@ -3238,3 +3242,71 @@ ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
   force_gizmotype_id = type_id;
   return &addtype;
 }
+
+// GLOBAL: LEGOBATMAN 0x0093e14c
+NUFPCOMJMP GizForceSFX_ConfigKeywords[5] = {
+    {"forcename", GizForceSFX_forcename},
+    {"processsfx", GizForceSFX_processsfx},
+    {"completesfx", GizForceSFX_completesfx},
+    {"returnsfx", GizForceSFX_returnsfx}};
+
+struct List00482180;
+struct Flow00482300;
+void GizAction_SetVisibility(void *a, void *b, char **args, i32 count);
+void GizAction_SetGizmoVisibility(void **sys, void *b, char **args, i32 count);
+void GizAction_SetPickupVisibility(void *flow, void *box, char **params,
+                                   i32 count);
+void GizAction_ActivateGizmo(void **sys, void *b, char **args, i32 count);
+void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count);
+void GizAction_TurnOnFlowBox(List00482180 *list, void *b, char **args,
+                             i32 count);
+void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count);
+void GizAction_ActivatePartEffect(void *flow, void *box, char **params,
+                                  i32 count);
+void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params, i32 count);
+void GizAction_SetAIMessage(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                            int count);
+void GizActions_ChangeObstTriggerType(void **flow, void *box, char **params,
+                                      i32 count);
+void GizAction_ForceBoxReProcess(Flow00482300 *flow, void *box, char **params,
+                                 i32 count);
+// GLOBAL: LEGOBATMAN 0x0093dd78
+GIZACTIONDEFN_s g_gizActionDefs[38] = {
+    {"SetVisibility", (void *)GizAction_SetVisibility, 0},
+    {"SetGizmoVisibility", (void *)GizAction_SetGizmoVisibility, 0},
+    {"SetPickupVisibility", (void *)GizAction_SetPickupVisibility, 0},
+    {"ActivateGizmo", (void *)GizAction_ActivateGizmo, 0},
+    {"ActivateChar", (void *)GizAction_ActivateChar, 0},
+    {"TurnOnFlowBox", (void *)GizAction_TurnOnFlowBox, 0},
+    {"ActivateEffect", (void *)GizAction_ActivateEffect, 0},
+    {"ActivatePartEffect", (void *)GizAction_ActivatePartEffect, 0},
+    {"ChangeTechnoTarget", (void *)GizAction_ChangeTechnoTgt, 0},
+    {"SetAIMessage", (void *)GizAction_SetAIMessage, 0},
+    {"SetAIState", (void *)GizAction_SetAIState, 0},
+    {"CompleteLevel", (void *)GizActions_CompleteLevel, 0},
+    {"GoToNewLevel", (void *)GizActions_GoToNewLevel, 0},
+    {"GoThroughDoor", (void *)GizActions_GoThroughDoor, 0},
+    {"PlayObstacle", (void *)GizActions_PlayObstacle, 0},
+    {"PlaySpecial", (void *)GizActions_PlaySpecial, 0},
+    {"PlayForce", (void *)GizActions_PlayForce, 0},
+    {"ChangeObstTriggerType", (void *)GizActions_ChangeObstTriggerType, 0},
+    {"PlayRadio", (void *)GizActions_PlayRadio, 0},
+    {"PlayCutscene", (void *)GizActions_PlayCutscene, 0},
+    {"StopCutscene", (void *)GizActions_StopCutscene, 0},
+    {"HitBlowup", (void *)GizActions_HitBlowup, 0},
+    {"ActivateBelt", (void *)GizActions_ActivateBelt, 0},
+    {"EnableSock", (void *)GizActions_EnableSock, 0},
+    {"ActivateGrabber", (void *)GizActions_ActivateGrabber, 0},
+    {"canTakeOver", (void *)GizActions_CanTakeOver, 0},
+    {"canReleaseTakeOver", (void *)GizActions_CanReleaseTakeOver, 0},
+    {"SetRailSpecial", (void *)GizActions_SetRailSpecial, 0},
+    {"PlaySfx", (void *)GizActions_PlaySfx, (void *)GizActions_PlaySfxInit},
+    {"SetObstacleLooping", (void *)GizActions_SetObstacleLooping, 0},
+    {"PlayOverlay", (void *)GizActions_PlayOverlay, 0},
+    {"SetSuperCounter", (void *)GizActions_SetSuperCounter, 0},
+    {"GetNextSignalSuit", (void *)GizActions_GetNextSignalSuit, 0},
+    {"ActivateEpisodeLevelSelect",
+     (void *)GizActions_ActivateEpisodeLevelSelect, 0},
+    {"HubSwitchHeroVillain", (void *)GizActions_HubSwitchHeroVillain, 0},
+    {"SetRTL", (void *)GizActions_SetRTL, 0},
+    {"ForceBoxReProcess", (void *)GizAction_ForceBoxReProcess, 0}};

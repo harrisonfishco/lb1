@@ -2938,8 +2938,6 @@ ref	gog:4a33f0:?NuSinApprox@@YAMH@Z	src/batman/gameobjects_unk.cpp	float __cdecl
 ref	steam:4a33f0:?NuSinApprox@@YAMH@Z	src/batman/gameobjects_unk.cpp	float __cdecl NuSinApprox(int)
 ref	gog:486010:?NuSinApprox@@YAMH@Z	src/batman/gizactions_unk.cpp	float __cdecl NuSinApprox(int)
 ref	steam:486010:?NuSinApprox@@YAMH@Z	src/batman/gizactions_unk.cpp	float __cdecl NuSinApprox(int)
-ref	gog:93dd78:?g_gizActionDefs@@3UGIZACTIONDEFN_s@@A	src/batman/gizactions_unk.cpp	struct GIZACTIONDEFN_s g_gizActionDefs
-ref	steam:93dd78:?g_gizActionDefs@@3UGIZACTIONDEFN_s@@A	src/batman/gizactions_unk.cpp	struct GIZACTIONDEFN_s g_gizActionDefs
 ref	gog:aca89c:?CurLevelData@@3PADA	src/batman/hub_unk.cpp	char *CurLevelData
 ref	steam:aca89c:?CurLevelData@@3PADA	src/batman/hub_unk.cpp	char *CurLevelData
 ref	gog:93f578:?HubForceBackRadius@@3MA	src/batman/hub_unk.cpp	float HubForceBackRadius
@@ -3102,10 +3100,8 @@ ref	gog:404330:?NuSinApprox@@YAMH@Z	src/batman/pcbatman.cpp	float __cdecl NuSinA
 ref	steam:404330:?NuSinApprox@@YAMH@Z	src/batman/pcbatman.cpp	float __cdecl NuSinApprox(int)
 ref	gog:93428c:?pc_ctrl_port@@3PAHA	src/batman/pcbatman.cpp	int *pc_ctrl_port
 ref	steam:93428c:?pc_ctrl_port@@3PAHA	src/batman/pcbatman.cpp	int *pc_ctrl_port
-ref	gog:934000:?PcControlTextIds@@3PAPAFA	src/batman/pcbatman.cpp	short **PcControlTextIds
-ref	steam:934000:?PcControlTextIds@@3PAPAFA	src/batman/pcbatman.cpp	short **PcControlTextIds
-ref	gog:934180:?PcControlRows@@3PAPAUPC_CONTROL_ITEM@@A	src/batman/pcbatman.cpp	struct PC_CONTROL_ITEM **PcControlRows
-ref	steam:934180:?PcControlRows@@3PAPAUPC_CONTROL_ITEM@@A	src/batman/pcbatman.cpp	struct PC_CONTROL_ITEM **PcControlRows
+ref	gog:9cd8b8:?tACCEPT@@3FA	src/batman/pcbatman.cpp	short tACCEPT
+ref	steam:9cd8b8:?tACCEPT@@3FA	src/batman/pcbatman.cpp	short tACCEPT
 ref	gog:934230:?PcControlScreen@@3UPC_CONTROL_SCREEN@@A	src/batman/pcbatman.cpp	struct PC_CONTROL_SCREEN PcControlScreen
 ref	steam:934230:?PcControlScreen@@3UPC_CONTROL_SCREEN@@A	src/batman/pcbatman.cpp	struct PC_CONTROL_SCREEN PcControlScreen
 ref	gog:4044f0:?NuPrim2DAddCLR@@YAXI@Z	src/batman/pcbatman.cpp	void __cdecl NuPrim2DAddCLR(unsigned int)
@@ -3254,8 +3250,6 @@ ref	gog:9cae64:?startnewgame@@3HA	src/batman/unk_004b18d0.cpp	int startnewgame
 ref	steam:9cae64:?startnewgame@@3HA	src/batman/unk_004b18d0.cpp	int startnewgame
 ref	gog:9cae60:?startnewgame_initiated@@3HA	src/batman/unk_004b18d0.cpp	int startnewgame_initiated
 ref	steam:9cae60:?startnewgame_initiated@@3HA	src/batman/unk_004b18d0.cpp	int startnewgame_initiated
-ref	gog:9cd8b8:?tACCEPT@@3FA	src/batman/unk_004b18d0.cpp	short tACCEPT
-ref	steam:9cd8b8:?tACCEPT@@3FA	src/batman/unk_004b18d0.cpp	short tACCEPT
 ref	gog:9cd95c:?tAUDIOVOLUME@@3FA	src/batman/unk_004b18d0.cpp	short tAUDIOVOLUME
 ref	steam:9cd95c:?tAUDIOVOLUME@@3FA	src/batman/unk_004b18d0.cpp	short tAUDIOVOLUME
 ref	gog:9cd97c:?tMUSIC@@3FA	src/batman/unk_004b18d0.cpp	short tMUSIC
@@ -3496,8 +3490,6 @@ ref	gog:595f00:?NuSinApprox@@YAMH@Z	src/gameapi/apiobject_unk.cpp	float __cdecl 
 ref	steam:595f00:?NuSinApprox@@YAMH@Z	src/gameapi/apiobject_unk.cpp	float __cdecl NuSinApprox(int)
 ref	gog:648080:?NuSinApprox@@YAMH@Z	src/gameapi/arcade_unk.cpp	float __cdecl NuSinApprox(int)
 ref	steam:648080:?NuSinApprox@@YAMH@Z	src/gameapi/arcade_unk.cpp	float __cdecl NuSinApprox(int)
-ref	gog:93f544:?ArcadeItem@@3UARCADEITEM_s@@A	src/gameapi/arcade_unk.cpp	struct ARCADEITEM_s ArcadeItem
-ref	steam:93f544:?ArcadeItem@@3UARCADEITEM_s@@A	src/gameapi/arcade_unk.cpp	struct ARCADEITEM_s ArcadeItem
 ref	gog:93f4f0:?Arcade_Mode@@3PAUARCADE_MODE_s@@A	src/gameapi/arcade_unk.cpp	struct ARCADE_MODE_s *Arcade_Mode
 ref	steam:93f4f0:?Arcade_Mode@@3PAUARCADE_MODE_s@@A	src/gameapi/arcade_unk.cpp	struct ARCADE_MODE_s *Arcade_Mode
 ref	gog:5f6d00:?NuSinApprox@@YAMH@Z	src/gameapi/area_unk.cpp	float __cdecl NuSinApprox(int)
@@ -4148,8 +4140,6 @@ ref	gog:ad2a2c:?sy2@?1??MenuDrawNames@Cls00673610@@QAEXXZ@4MA	src/gameapi/unk_00
 ref	steam:ad2a2c:?sy2@?1??MenuDrawNames@Cls00673610@@QAEXXZ@4MA	src/gameapi/unk_00671b30.cpp	float `public: void __thiscall Cls00673610::MenuDrawNames(void)'::`2'::sy2
 ref	gog:ad2a14:?acc@?9??Fn@Cls00672540@@QAEXH@Z@4UAcc00672540@@A	src/gameapi/unk_00671b30.cpp	struct Acc00672540 `public: void __thiscall Cls00672540::Fn(int)'::`10'::acc
 ref	steam:ad2a14:?acc@?9??Fn@Cls00672540@@QAEXH@Z@4UAcc00672540@@A	src/gameapi/unk_00671b30.cpp	struct Acc00672540 `public: void __thiscall Cls00672540::Fn(int)'::`10'::acc
-ref	gog:9685a8:?g_nameFlags00672220@@3PAUNameFlag00672220@@A	src/gameapi/unk_00671b30.cpp	struct NameFlag00672220 *g_nameFlags00672220
-ref	steam:9685a8:?g_nameFlags00672220@@3PAUNameFlag00672220@@A	src/gameapi/unk_00671b30.cpp	struct NameFlag00672220 *g_nameFlags00672220
 ref	gog:ad2a1c:?$S1@?9??Fn@Cls00672540@@QAEXH@Z@4IA	src/gameapi/unk_00671b30.cpp	unsigned int `public: void __thiscall Cls00672540::Fn(int)'::`10'::$S1
 ref	steam:ad2a1c:?$S1@?9??Fn@Cls00672540@@QAEXH@Z@4IA	src/gameapi/unk_00671b30.cpp	unsigned int `public: void __thiscall Cls00672540::Fn(int)'::`10'::$S1
 ref	gog:ad2a3c:?$S2@?1??MenuDrawNames@Cls00673610@@QAEXXZ@4IA	src/gameapi/unk_00671b30.cpp	unsigned int `public: void __thiscall Cls00673610::MenuDrawNames(void)'::`2'::$S2

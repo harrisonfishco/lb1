@@ -451,26 +451,39 @@ static void FUN_0048c8e0(void *message) {
   GameCam_Judder((GAMECAMERA_s *)GameCam, -0.2f, 0, 0);
 }
 
-struct CoinPickupType {
+struct Unk0093e348 {
+  char *name;
+  char *model_name;
+  char *appear_sfx;
+  u8 code;
+  u8 random_model_count;
+  u8 flags;
+  u8 disabled;
   i16 first_model_id;
   u16 score;
-  f32 f04;
-  f32 f08;
-  f32 f0c;
-  f32 f10;
-  void *f14;
-  void *f18;
-  i16 f1c;
-  i16 f1e;
-  i16 f20;
-  i16 f22;
-  i32 f24;
-  i32 f28;
-  char *name;       // 0x2c
-  char *model_name; // 0x30
-  i32 f34;
-  u16 f38;
-  u16 f3a;
+  f32 radius;
+  f32 f18;
+  f32 f1c;
+  f32 f20;
+  void *f24;
+  void *collect;
+  i16 f2c;
+  i16 f2e;
+  i16 f30;
+  i16 pad32;
+  f32 height;
+  u32 f38;
+};
+extern Unk0093e348 g_unk0093e348[];
+struct Unk0093e5a4 {
+  Unk0093e348 *types;
+  u8 *tab;
+  u16 count;
+  u8 pada;
+  i8 type_b;
+  i8 type_c;
+  i8 type_d;
+  i8 type_e;
 };
 struct CoinPlayerView {
   char pad0[0x1fc];
@@ -503,7 +516,7 @@ extern f32 g_unk0096530c;
 extern f32 DrawCoinTotalTime;
 // GLOBAL: LEGOBATMAN 0x00ab0848
 extern f32 DrawBuildUpTime;
-extern CoinPickupType g_unk0093e358[];
+
 extern i32 g_unk009cca68;
 extern i32 g_unk009c5a04, g_unk009c5a00, g_unk00960b0c;
 // GLOBAL: LEGOBATMAN 0x00936f10
@@ -581,7 +594,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
     target_scale = PANEL_COINSCALE_END;
   }
   target.z = 1.0f;
-  model_id = g_unk0093e358[type_index].first_model_id + model_variant;
+  model_id = g_unk0093e348[type_index].first_model_id + model_variant;
   if (model_id == -1 || world->lev_objs[model_id].active == 0) {
     return;
   }
@@ -590,7 +603,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
   message.icon = (i16)model_id;
   message.special = &world->lev_objs[message.icon].special;
   message.player = (i8)player_index;
-  message.score = g_unk0093e358[type_index].score;
+  message.score = g_unk0093e348[type_index].score;
   if (object != 0 && ((CoinObjView *)object)->packet != 0) {
     i32 req = 0;
     if (g_unk009cca68 & (1 << player_index)) {
@@ -1337,18 +1350,6 @@ extern "C" i32 IsACoinType(i32 type) {
   return 0;
 }
 
-struct Unk0093e348 {
-  char pad0[0xd];
-  u8 random_model_count;
-  char pade;
-  u8 disabled;
-  i16 first_model_id;
-  u16 score;
-  f32 radius;
-  char pad18[0x34 - 0x18];
-  f32 height;
-  char pad38[0x3c - 0x38];
-};
 extern Unk0093e348 g_unk0093e348[];
 
 // FUNCTION: LEGOBATMAN 0x0048de90
@@ -1801,17 +1802,110 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
 // FUNCTION: LEGOBATMAN 0x0048eed0
 void Unk_0048eed0(void) {}
 
-// GLOBAL: LEGOBATMAN 0x0093e358
-CoinPickupType g_unk0093e358[5] = {
-    {150, 10, 0.045f, 0.045f, 10.0f, 0.0f, 0, (void *)Pup_CollectCoin, -1, -1,
-     -1, 0, 0, 0, "Gold Coin", 0, 0, 0x467, 0x40},
-    {158, 100, 0.045f, 0.045f, 10.0f, 0.0f, 0, (void *)Pup_CollectCoin, -1, -1,
-     -1, 0, 0, 0, "Blue Coin", "PickupCoinB", 0, 0x462, 0x40},
-    {166, 1000, 0.045f, 0.045f, 6.0f, 0.0f, (void *)FUN_0048bf10,
-     (void *)Pup_CollectCoin, 4, -1, -1, 0, 0, 0, "Purple Coin", "PickupCoinB",
-     0, 0x470, 0x40},
-    {184, 10000, 0.045f, 0.045f, 6.0f, 0.0f, (void *)FUN_0048bf40,
-     (void *)Pup_CollectCoin, 4, -1, -1, 0, 0, 0, "Minikit", "MK-Appear", 0,
-     0x6d, 0x45},
-    {173, 0, 0.125f, 0.15f, 2.0f, 0.05f, 0, (void *)FUN_0048e440, 13, 174, 175,
-     0, 0, 0, "Heart", 0, 0, 0x68, 0x82}};
+// GLOBAL: LEGOBATMAN 0x0093e348
+Unk0093e348 g_unk0093e348[10] = {
+    {"Silver Coin",
+     0,
+     0,
+     's',
+     4,
+     0x40,
+     0,
+     150,
+     10,
+     0.045f,
+     0.045f,
+     1e+01f,
+     0.0f,
+     0,
+     (void *)Pup_CollectCoin,
+     -1,
+     -1,
+     -1,
+     0,
+     0.0f},
+    {"Gold Coin", 0,      0,    'g', 4,
+     0x40,        0,      158,  100, 0.045f,
+     0.045f,      1e+01f, 0.0f, 0,   (void *)Pup_CollectCoin,
+     -1,          -1,     -1,   0,   0.0f},
+    {"Blue Coin",
+     "PickupCoinB",
+     0,
+     'b',
+     4,
+     0x40,
+     0,
+     166,
+     1000,
+     0.045f,
+     0.045f,
+     6.0f,
+     0.0f,
+     (void *)FUN_0048bf10,
+     (void *)Pup_CollectCoin,
+     4,
+     -1,
+     -1,
+     0,
+     0.0f},
+    {"Purple Coin",
+     "PickupCoinB",
+     0,
+     'p',
+     4,
+     0x40,
+     0,
+     184,
+     10000,
+     0.045f,
+     0.045f,
+     6.0f,
+     0.0f,
+     (void *)FUN_0048bf40,
+     (void *)Pup_CollectCoin,
+     4,
+     -1,
+     -1,
+     0,
+     0.0f},
+    {"Minikit", "MK-Appear", 0,     'm', 0,
+     0x45,      0,           173,   0,   0.125f,
+     0.15f,     2.0f,        0.05f, 0,   (void *)FUN_0048e440,
+     13,        174,         175,   0,   0.0f},
+    {"Heart", 0,    0,    'h', 0,
+     0x82,    0,    170,  0,   0.1f,
+     0.08f,   4.0f, 0.0f, 0,   (void *)Pup_CollectHeart,
+     -1,      -1,   -1,   0,   0.0f},
+    {"Red Brick", "MK-Appear", 0,    'r', 0,
+     0x49,        0,           180,  0,   0.12f,
+     0.06f,       2.0f,        0.1f, 0,   (void *)FUN_0048e4a0,
+     9,           -1,          -1,   0,   0.0f},
+    {"Charkit", "MK-Appear", "MK-Pickup", 'c', 0,
+     0x21,      0,           177,         0,   0.125f,
+     0.15f,     2.0f,        0.05f,       0,   (void *)FUN_0048bd00,
+     13,        -1,          -1,          0,   0.0f},
+    {"Torpedo", 0,    0,    't', 0, 0x2, 0,  108, 0, 0.1f,
+     0.1f,      5.0f, 0.0f, 0,   0, -1,  -1, -1,  0, 0.0f},
+    {"Power Up",
+     "MK-Appear",
+     0,
+     'u',
+     0,
+     0x1,
+     0,
+     178,
+     0,
+     0.125f,
+     0.125f,
+     2.0f,
+     0.05f,
+     (void *)Pup_UpdatePowerUp,
+     (void *)Pup_CollectPowerUp,
+     -1,
+     179,
+     -1,
+     0,
+     0.0f}};
+
+// GLOBAL: LEGOBATMAN 0x0093e5a4
+Unk0093e5a4 g_unk0093e5a4 = {g_unk0093e348, CoinTab, 10, 4, 4, 2, 6, 3};
