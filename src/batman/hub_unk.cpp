@@ -2221,37 +2221,7 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 // GLOBAL: LEGOBATMAN 0x009c9710
 void (*g_unk009c9710)(WORLDINFO_s *wi);
 // GLOBAL: LEGOBATMAN 0x009ca300
-nuhspecial_s g_unk5081e0_lights[6];
-// GLOBAL: LEGOBATMAN 0x009ca348
-nuhspecial_s g_unk009ca348;
-// GLOBAL: LEGOBATMAN 0x009ca354
-nuhspecial_s g_unk009ca354;
-// GLOBAL: LEGOBATMAN 0x009ca360
-nuhspecial_s g_unk009ca360;
-// GLOBAL: LEGOBATMAN 0x009ca36c
-nuhspecial_s g_unk009ca36c;
-// GLOBAL: LEGOBATMAN 0x009ca378
-nuhspecial_s g_unk009ca378;
-// GLOBAL: LEGOBATMAN 0x009ca384
-nuhspecial_s g_unk009ca384;
-// GLOBAL: LEGOBATMAN 0x009ca390
-nuhspecial_s g_unk009ca390;
-// GLOBAL: LEGOBATMAN 0x009ca39c
-nuhspecial_s g_unk009ca39c;
-// GLOBAL: LEGOBATMAN 0x009ca3b4
-nuhspecial_s g_unk009ca3b4;
-char g_unk009ca3c0[12];
-char g_unk009ca3cc[12];
-char g_unk009ca3d8[12];
-char g_unk009ca3e4[12];
-// GLOBAL: LEGOBATMAN 0x009ca3f0
-nuhspecial_s Credits_Specials[1];
-char g_unk009ca3fc[12];
-char g_unk009ca408[12];
-char g_unk009ca414[12];
-char g_unk009ca420[24];
-// GLOBAL: LEGOBATMAN 0x009ca438
-nuhspecial_s g_unk009ca438[2];
+nuhspecial_s LevHSpecial[88];
 // GLOBAL: LEGOBATMAN 0x009c9110
 f32 g_unk009c9110;
 // GLOBAL: LEGOBATMAN 0x009c96dc
@@ -2295,49 +2265,43 @@ void Hub_Reset(WORLDINFO_s *wi) {
       NuSpecialSetVisibility(&off, 0);
     }
   }
-  NuSpecialFind(wi->scn140, &g_unk5081e0_lights[0], "lock_4_off", 1);
-  NuSpecialFind(wi->scn140, &g_unk5081e0_lights[1], "lock_4_on", 1);
-  NuSpecialFind(wi->scn140, &g_unk5081e0_lights[2], "lock_5_off", 1);
-  NuSpecialFind(wi->scn140, &g_unk5081e0_lights[3], "lock_5_on", 1);
-  NuSpecialFind(wi->scn140, &g_unk5081e0_lights[4], "lock_6_off", 1);
-  NuSpecialFind(wi->scn140, &g_unk5081e0_lights[5], "lock_6_on", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca348, "lock_b_off", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca354, "lock_b_on", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca360, "lock_4_7_off", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca36c, "lock_4_7_on", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca378, "lock_5_7_off", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca384, "lock_5_7_on", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca390, "lock_6_7_off", 1);
-  NuSpecialFind(wi->scn140, &g_unk009ca39c, "lock_6_7_on", 1);
-  if (NuSpecialFind(wi->scn140, &g_unk009ca3b4, "holo", 1))
-    NuSpecialSetVisibility(&g_unk009ca3b4, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca3c0, "ray1", 1))
-    NuSpecialSetVisibility(g_unk009ca3c0, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca3cc, "ray2", 1))
-    NuSpecialSetVisibility(g_unk009ca3cc, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca3d8, "ray3", 1))
-    NuSpecialSetVisibility(g_unk009ca3d8, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca3e4, "relicGlow_A_1",
-                    1))
-    NuSpecialSetVisibility(g_unk009ca3e4, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)((char *)Credits_Specials),
-                    "relicGlow_A_2", 1))
-    NuSpecialSetVisibility(((char *)Credits_Specials), 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca3fc, "relicGlow_B_1",
-                    1))
-    NuSpecialSetVisibility(g_unk009ca3fc, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca408, "relicGlow_B_2",
-                    1))
-    NuSpecialSetVisibility(g_unk009ca408, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca414, "relicGlow_C_1",
-                    1))
-    NuSpecialSetVisibility(g_unk009ca414, 0);
-  if (NuSpecialFind(wi->scn140, (nuhspecial_s *)g_unk009ca420, "relicGlow_C_2",
-                    1))
-    NuSpecialSetVisibility(g_unk009ca420, 0);
+  NuSpecialFind(wi->scn140, &LevHSpecial[0], "lock_4_off", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[1], "lock_4_on", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[2], "lock_5_off", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[3], "lock_5_on", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[4], "lock_6_off", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[5], "lock_6_on", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[6], "lock_b_off", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[7], "lock_b_on", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[8], "lock_4_7_off", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[9], "lock_4_7_on", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[10], "lock_5_7_off", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[11], "lock_5_7_on", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[12], "lock_6_7_off", 1);
+  NuSpecialFind(wi->scn140, &LevHSpecial[13], "lock_6_7_on", 1);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[15], "holo", 1))
+    NuSpecialSetVisibility(&LevHSpecial[15], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[16], "ray1", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[16], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[17], "ray2", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[17], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[18], "ray3", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[18], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[19], "relicGlow_A_1", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[19], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[20], "relicGlow_A_2", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[20], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[21], "relicGlow_B_1", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[21], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[22], "relicGlow_B_2", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[22], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[23], "relicGlow_C_1", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[23], 0);
+  if (NuSpecialFind(wi->scn140, &LevHSpecial[24], "relicGlow_C_2", 1))
+    NuSpecialSetVisibility((char *)&LevHSpecial[24], 0);
   if ((void *)wi->current_level != (void *)BatcaveLevels[0] &&
       (void *)wi->current_level != BatcaveLevels[4]) {
-    memset(g_unk009ca438, 0, sizeof(g_unk009ca438));
+    memset(&LevHSpecial[26], 0, 2 * sizeof(nuhspecial_s));
     if (g_unk009c9754) {
       NuDynamicLight::destroy(g_unk009c9754);
       g_unk009c9754 = 0;
@@ -2347,9 +2311,9 @@ void Hub_Reset(WORLDINFO_s *wi) {
       g_unk009c9758 = 0;
     }
   } else {
-    NuSpecialFind(wi->scn140, &g_unk009ca438[0], "lightBeam1", 1);
-    NuSpecialFind(wi->scn140, &g_unk009ca438[1], "lightBeam2", 1);
-    if (NuSpecialExistsFn(&g_unk009ca438[0])) {
+    NuSpecialFind(wi->scn140, &LevHSpecial[26], "lightBeam1", 1);
+    NuSpecialFind(wi->scn140, &LevHSpecial[27], "lightBeam2", 1);
+    if (NuSpecialExistsFn(&LevHSpecial[26])) {
       if (g_unk009c9754) {
         NuDynamicLight::destroy(g_unk009c9754);
         g_unk009c9754 = 0;
@@ -2361,7 +2325,7 @@ void Hub_Reset(WORLDINFO_s *wi) {
         light->type = 2;
       }
     }
-    if (NuSpecialExistsFn(&g_unk009ca438[1])) {
+    if (NuSpecialExistsFn(&LevHSpecial[27])) {
       if (g_unk009c9758) {
         NuDynamicLight::destroy(g_unk009c9758);
         g_unk009c9758 = 0;
@@ -4559,15 +4523,7 @@ void HubDrawFreePlaySelect(void) {
                  draw_alpha, 1, NULL);
   }
 }
-extern char g_unk009ca3c0[];
-extern char g_unk009ca3cc[];
-extern char g_unk009ca3d8[];
-extern char g_unk009ca3e4[];
 
-extern char g_unk009ca3fc[];
-extern char g_unk009ca408[];
-extern char g_unk009ca414[];
-extern char g_unk009ca420[];
 struct HubMkPiece {
   nuhspecial_s special;
   numtx_s matrix; // 0x0c
@@ -4841,22 +4797,22 @@ static char *FUN_0049d190(i32 area, i32 mode) {
                        *(u8 *)(list[i - 1] + 0x7a))) {
       if (mode == 0) {
         if (i == 0)
-          return g_unk009ca3c0;
+          return (char *)&LevHSpecial[16];
         if (i == 1)
-          return g_unk009ca3cc;
-        return i == 2 ? g_unk009ca3d8 : 0;
+          return (char *)&LevHSpecial[17];
+        return i == 2 ? (char *)&LevHSpecial[18] : 0;
       } else if (mode == 1) {
         if (i == 0)
-          return g_unk009ca414;
+          return (char *)&LevHSpecial[23];
         if (i == 1)
-          return g_unk009ca3e4;
-        return i == 2 ? g_unk009ca3fc : 0;
+          return (char *)&LevHSpecial[19];
+        return i == 2 ? (char *)&LevHSpecial[21] : 0;
       } else if (mode == 2) {
         if (i == 0)
-          return g_unk009ca420;
+          return (char *)&LevHSpecial[24];
         if (i == 1)
-          return ((char *)Credits_Specials);
-        return i == 2 ? g_unk009ca408 : 0;
+          return (char *)&LevHSpecial[20];
+        return i == 2 ? (char *)&LevHSpecial[22] : 0;
       }
     }
   }
@@ -5520,11 +5476,11 @@ void Hub_Draw3D(WORLDINFO_s *world) {
         0.0f);
     NuQFntPrintU(QFont3DZ, text);
     NuQFntPopPrintMode();
-    if (NuSpecialExistsFn(&g_unk009ca3b4)) {
-      const nuvec_s position = *NuSpecialGetDrawPos(&g_unk009ca3b4);
+    if (NuSpecialExistsFn(&LevHSpecial[15])) {
+      const nuvec_s position = *NuSpecialGetDrawPos(&LevHSpecial[15]);
       NuMtxSetRotationYInline(matrix, angle);
       NuMtxTranslate((numtx_s *)matrix, (nuvec_s *)&position);
-      NuSpecialDrawAtAlpha(&g_unk009ca3b4, (numtx_s *)matrix,
+      NuSpecialDrawAtAlpha(&LevHSpecial[15], (numtx_s *)matrix,
                            (f32)(g_unk009c96dc * (f64)0.2f + (f64)0.8f));
     }
   }
@@ -5978,11 +5934,11 @@ void Hub_Update(WORLDINFO_s *world) {
   int num_done;
 
   if ((void *)world->current_level == (void *)BatcaveLevels[0]) {
-    if (NuSpecialExistsFn(&g_unk009ca438[0]) && g_unk009c9754 != 0) {
-      numtx_s *mtx = NuSpecialGetDrawMtx(&g_unk009ca438[0]);
+    if (NuSpecialExistsFn(&LevHSpecial[26]) && g_unk009c9754 != 0) {
+      numtx_s *mtx = NuSpecialGetDrawMtx(&LevHSpecial[26]);
       nuvec_s direction = v001;
       NuVecMtxRotate(&direction, &direction, mtx);
-      nuvec_s *origin = NuSpecialGetDrawPos(&g_unk009ca438[0]);
+      nuvec_s *origin = NuSpecialGetDrawPos(&LevHSpecial[26]);
       ((Unk00492d90 *)g_unk009c9754)->SetFromSin(0.82f);
       HubLight *light = (HubLight *)g_unk009c9754;
       light->f30 = 5.0f;
@@ -5992,11 +5948,11 @@ void Hub_Update(WORLDINFO_s *world) {
       ((Unk00492d00 *)light)->SetPos(&direction.x);
       light->on = 1;
     }
-    if (NuSpecialExistsFn(&g_unk009ca438[1]) && g_unk009c9758 != 0) {
-      numtx_s *mtx = NuSpecialGetDrawMtx(&g_unk009ca438[1]);
+    if (NuSpecialExistsFn(&LevHSpecial[27]) && g_unk009c9758 != 0) {
+      numtx_s *mtx = NuSpecialGetDrawMtx(&LevHSpecial[27]);
       nuvec_s direction = v001;
       NuVecMtxRotate(&direction, &direction, mtx);
-      nuvec_s *origin = NuSpecialGetDrawPos(&g_unk009ca438[1]);
+      nuvec_s *origin = NuSpecialGetDrawPos(&LevHSpecial[27]);
       ((Unk00492d90 *)g_unk009c9758)->SetFromSin(0.82f);
       HubLight *light = (HubLight *)g_unk009c9758;
       light->f30 = 5.0f;
@@ -6019,12 +5975,12 @@ void Hub_Update(WORLDINFO_s *world) {
     } else {
       g_unk0093f928 += FRAMETIME;
     }
-    if (NuSpecialExistsFn(&g_unk009ca438[0]) && g_unk009c9754 != 0) {
-      numtx_s *mtx = NuSpecialGetDrawMtx(&g_unk009ca438[0]);
+    if (NuSpecialExistsFn(&LevHSpecial[26]) && g_unk009c9754 != 0) {
+      numtx_s *mtx = NuSpecialGetDrawMtx(&LevHSpecial[26]);
       nuvec_s direction = v001;
       nuvec_s colour = g_unk00859ed0;
       NuVecMtxRotate(&direction, &direction, mtx);
-      nuvec_s *origin = NuSpecialGetDrawPos(&g_unk009ca438[0]);
+      nuvec_s *origin = NuSpecialGetDrawPos(&LevHSpecial[26]);
       colour.x = g_unk0093f928 * 0.7f;
       colour.y = g_unk0093f928 * 0.0f;
       colour.z = g_unk0093f928 * 0.0f;
@@ -6047,12 +6003,12 @@ void Hub_Update(WORLDINFO_s *world) {
         }
       }
     }
-    if (NuSpecialExistsFn(&g_unk009ca438[1]) && g_unk009c9758 != 0) {
-      numtx_s *mtx = NuSpecialGetDrawMtx(&g_unk009ca438[1]);
+    if (NuSpecialExistsFn(&LevHSpecial[27]) && g_unk009c9758 != 0) {
+      numtx_s *mtx = NuSpecialGetDrawMtx(&LevHSpecial[27]);
       nuvec_s direction = v001;
       nuvec_s colour = g_unk00859ed0;
       NuVecMtxRotate(&direction, &direction, mtx);
-      nuvec_s *origin = NuSpecialGetDrawPos(&g_unk009ca438[1]);
+      nuvec_s *origin = NuSpecialGetDrawPos(&LevHSpecial[27]);
       colour.x = g_unk0093f928 * 0.7f;
       colour.y = g_unk0093f928 * 0.0f;
       colour.z = g_unk0093f928 * 0.0f;

@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../gameapi/statuspacket_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -3614,8 +3615,6 @@ extern ADDGAMEMSG AddGameMsg_Default;
 extern i32 g_unk00ab0878[];
 // GLOBAL: LEGOBATMAN 0x00ad12a4
 extern f32 g_unk00ad12a4;
-// GLOBAL: LEGOBATMAN 0x00ad1958
-extern u8 g_unk00ad1958[];
 // GLOBAL: LEGOBATMAN 0x009cd788
 extern i16 g_unk009cd788;
 
@@ -3696,13 +3695,13 @@ void BonusWin_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
                   0.7f, second != 0 ? 8 : 2, 0, 255, 0, 0.35f, 1, 0, 0,
                   opacity);
     }
-    FUN_004de370(STATSPOSY, g_unk00ad1958[0], g_unk00ad1958[1], g_unk00ad12a4,
-                 g_unk00ab0878);
+    FUN_004de370(STATSPOSY, g_unk00ad18a8.player_active[0],
+                 g_unk00ad18a8.player_active[1], g_unk00ad12a4, g_unk00ab0878);
   } else if (stage->shown != 0) {
     f32 alpha = StatusFinishedAlpha(packet);
     if (packet->stage->type != 0x19) {
-      FUN_004de370(STATSPOSY, g_unk00ad1958[0], g_unk00ad1958[1], alpha,
-                   g_unk00ab0878);
+      FUN_004de370(STATSPOSY, g_unk00ad18a8.player_active[0],
+                   g_unk00ad18a8.player_active[1], alpha, g_unk00ab0878);
     }
   }
 }

@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/playerprogress_unk.h"
+#include "../gameapi/statuspacket_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "adaptivedifficulty_unk.h"
@@ -339,8 +340,6 @@ struct MENUFNINFO;
 // GLOBAL: LEGOBATMAN 0x0099e4e0
 extern MENUFNINFO MenuInfo[0x64];
 struct Unk432ff0Stage;
-// GLOBAL: LEGOBATMAN 0x00ad19e0
-extern Unk432ff0Stage *g_unk00ad19e0;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 extern GameObject_s *Player[8];
@@ -526,8 +525,6 @@ extern LEVELDATA_s *TITLES_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
 // GLOBAL: LEGOBATMAN 0x00aca8bc
 extern LEVELDATA_s *STATUS_LDATA;
-// GLOBAL: LEGOBATMAN 0x00ad1964
-extern u32 g_unk00ad1964;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00a97c54
@@ -676,7 +673,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
           memcard_autosaveenabled = 0;
         }
       } else if (world != 0 && world->current_level->bits.status) {
-        if (((Mission004aee90 *)g_unk00ad19e0)->state == 0xb) {
+        if (((Mission004aee90 *)g_unk00ad18a8.stage)->state == 0xb) {
           NewMenuBatte(0x3f3, 0, -1);
         }
       } else if (Paused == 0) {
@@ -1032,7 +1029,7 @@ static __declspec(noinline) void NuMainRenderWorld(World004afd60 *world) {
       (world->current_level->flags & 0x400) != 0 ||
       world->current_level == ((LevelData004afd60 *)CREDITS_LDATA) ||
       (world->current_level == ((LevelData004afd60 *)STATUS_LDATA) &&
-       (g_unk00ad1964 & 0x400) != 0)) {
+       (g_unk00ad18a8.flag_bits & 0x400) != 0)) {
     BackDrop_Draw(1.0f, 0);
   }
   if (MainRenderTime != 1.0f) {
@@ -1239,9 +1236,6 @@ extern i32 LevelChangesInArea;
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x009638a8
 i32 hub_from_arcade = -1;
-struct StatusPacket64d2c0;
-// GLOBAL: LEGOBATMAN 0x00ad18a8
-extern StatusPacket64d2c0 g_unk00ad18a8;
 // GLOBAL: LEGOBATMAN 0x00ad12ac
 u8 g_unk00ad12ac[8];
 // GLOBAL: LEGOBATMAN 0x00ab36f8

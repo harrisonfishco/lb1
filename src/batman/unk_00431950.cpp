@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
+#include "../gameapi/statuspacket_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -1100,8 +1101,6 @@ extern LEVELDATA_s *CREDITS_LDATA;
 extern i32 CreditsFlag;
 // GLOBAL: LEGOBATMAN 0x00ad1a70
 extern f32 CreditsAlpha;
-// GLOBAL: LEGOBATMAN 0x00ad1968
-extern u8 g_unk00ad1968;
 
 struct Unk432ff0Stage {
   char pad0[0xc];
@@ -1110,10 +1109,6 @@ struct Unk432ff0Stage {
   f32 step_time;
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad19e0
-extern Unk432ff0Stage *g_unk00ad19e0;
-// GLOBAL: LEGOBATMAN 0x00ad1964
-extern u32 g_unk00ad1964;
 // GLOBAL: LEGOBATMAN 0x009c90ac
 extern i32 g_unk009c90ac;
 // GLOBAL: LEGOBATMAN 0x009c9184
@@ -1136,10 +1131,10 @@ void FUN_00432ff0(f32 *alpha) {
       return;
     }
     if ((*(u32 *)(((Unk432480World *)WORLD)->level + 0x64) & 0x400) != 0 &&
-        g_unk00ad1968 != 0 && g_unk00ad19e0->type == 0xc &&
-        (g_unk00ad1964 & 0x1000) == 0) {
-      if (g_unk00ad19e0->step_time < 0.5f) {
-        *alpha = 1.0f - g_unk00ad19e0->step_time * 2.0f;
+        g_unk00ad18a8.status_flags != 0 && g_unk00ad18a8.stage->type == 0xc &&
+        (g_unk00ad18a8.flag_bits & 0x1000) == 0) {
+      if (g_unk00ad18a8.stage->step_time < 0.5f) {
+        *alpha = 1.0f - g_unk00ad18a8.stage->step_time * 2.0f;
       } else {
         *alpha = 0.0f;
       }
@@ -2569,7 +2564,7 @@ i32 g_unk009c5a54;
 // GLOBAL: LEGOBATMAN 0x009ca1b0
 extern u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009ca300
-extern nuhspecial_s g_unk5081e0_lights[6];
+extern nuhspecial_s LevHSpecial[88];
 // GLOBAL: LEGOBATMAN 0x009c59f4
 u8 g_unk009c59f4;
 // GLOBAL: LEGOBATMAN 0x009c59f5
@@ -2845,7 +2840,7 @@ void CheckResetBits() {
   }
   memset(g_unk009ca1b0, 0, sizeof(g_unk009ca1b0));
   for (i = 0; i < 88; ++i) {
-    if (NuSpecialExistsFn(&g_unk5081e0_lights[i]) != 0) {
+    if (NuSpecialExistsFn(&LevHSpecial[i]) != 0) {
       g_unk009ca1b0[(u32)i >> 5] |= (unsigned __int64)1 << (i & 31);
     }
   }
