@@ -17,8 +17,8 @@ of [opensaga](https://opensaga.dev/).
 
 ## Build and play
 
-You need Linux and your own copy of the game. Building the exe needs Steam's;
-GOG's is enough for `make match`. No game files are distributed here.
+You need Linux and your own copy of the game, from Steam or GOG. No game files
+are distributed here.
 
 ```sh
 git clone --recurse-submodules https://github.com/opensagadev/lb1
@@ -31,7 +31,7 @@ make play
 
 | command | what it does |
 |---|---|
-| `make exe` | links `src/` into `build/LEGOBatman.exe` |
+| `make exe` | links `src/` into `build/LEGOBatman.exe` (`build/gog/LEGOBatman.exe` with GOG's) |
 | `make play` | builds the exe and runs it under wine, from `play/` |
 | `make match` | compares every function with the original; should end with `0 differ` |
 
@@ -39,10 +39,11 @@ The first build downloads the compiler and the DirectX SDK. The exe's code
 comes from `src/` and Microsoft's and NVIDIA's libraries. Its art and some text are
 read from your copy, so don't share an exe you built.
 
-`nix build` and `nix run` do the same without a shell, once
-the nix store has your copy: `nix-store --add-fixed sha256 orig/LEGOBatman.exe`.
+`nix build` and `nix run` do the same without a shell (with GOG's,
+`nix build .#exe-gog` and `nix run .#play-gog`), once the nix store has your copy:
+`nix-store --add-fixed sha256 orig/LEGOBatman.exe`.
 
-Window size, GOG and running the original: [docs/setup.md](docs/setup.md).
+Window size, using both builds and running the original: [docs/setup.md](docs/setup.md).
 
 ## Status
 
