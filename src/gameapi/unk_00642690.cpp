@@ -236,8 +236,8 @@ u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
 extern f32 g_unk009ca98c;
 extern i32 g_unk00ad10a4;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 extern "C" void NewTerrPlatformsOff(void);
 extern "C" i32 ShadowInfo(void);
 extern "C" i32 EShadowInfo(void);
@@ -470,8 +470,8 @@ void FUN_00643460(char *obj) {
 
 extern "C" f32 EShadY;
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
@@ -489,7 +489,7 @@ void FUN_006435c0(char *obj) {
       u32 flags;
       if ((u32)layer <= 0x10 && !((flags = *(u32 *)(obj + 0x148)) & 0x8000) &&
           *(f32 *)(obj + 0x34) < shady) {
-        u32 ct = *(volatile u32 *)&TerLayer[layer].flags;
+        u32 ct = *(volatile u32 *)&LayerTypes[layer].flags;
         if ((ct & 9) != 0 || layer == 9) {
           *(u32 *)(obj + 0x148) = flags | 0x8000;
         }

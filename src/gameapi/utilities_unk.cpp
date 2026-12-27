@@ -2332,8 +2332,8 @@ u8 StreakTimeCharFromFloat(f32 time) {
 // FUNCTION: LEGOBATMAN 0x005b2b90
 f32 StreakTimeFloatFromChar(u8 time) { return time * 0.0078125f; }
 
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
 
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
@@ -2347,7 +2347,7 @@ f32 FindReflectionNoPlatforms(nuvec_s *position) {
   f32 height = NewShadowEx(position, 0.0f, g_unk009ca98c, g_unk009ca98c, -1);
   if (height != 2000000.0f) {
     u32 surface = ShadowInfo();
-    if (surface <= 31 && (TerSurface[surface].flags & 2) != 0)
+    if (surface <= 31 && (SurfaceTypes[surface].flags & 2) != 0)
       return height;
   }
   return 2000000.0f;

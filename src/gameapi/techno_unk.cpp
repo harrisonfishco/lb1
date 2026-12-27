@@ -1168,8 +1168,8 @@ extern i32 g_unk009631ec;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 extern "C" f32 EShadY;
 extern "C" i32 EShadowInfo(void);
 struct nuvtx_tc1_s {
@@ -1228,7 +1228,7 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
             if (pos.y != 2000000.0) {
               i32 layer = EShadowInfo();
               if (EShadY == 2000000.0 || (u32)layer > 0x10 ||
-                  (TerLayer[layer].flags & 1) == 0) {
+                  (LayerTypes[layer].flags & 1) == 0) {
                 pos.y = pos.y + 0.004999999888241291;
                 u32 xr;
                 u32 zr;

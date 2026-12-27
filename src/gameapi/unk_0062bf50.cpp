@@ -1124,8 +1124,8 @@ extern f32 g_unk009ca98c;
 extern "C" f32 EShadY;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 
 struct GameObject_s;
 extern "C" i32 EShadowInfo(void);
@@ -1181,7 +1181,7 @@ void FUN_0062d160(void) {
           i32 layer = EShadowInfo();
           f32 extended_height = EShadY;
           if (extended_height != 2000000.0 && (u32)layer <= 16 &&
-              (TerLayer[layer].flags & 1) != 0) {
+              (LayerTypes[layer].flags & 1) != 0) {
             if (height < extended_height ||
                 locator_position->y + (f64)0.075f < height) {
               slot->position.y = 2000000.0f;

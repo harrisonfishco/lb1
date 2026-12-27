@@ -12229,8 +12229,8 @@ extern i16 g_unk00961a88;
 // GLOBAL: LEGOBATMAN 0x00960578
 extern i32 g_unk00960578;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 // GLOBAL: LEGOBATMAN 0x00942e14
 f32 g_unk00942e14 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00942e10
@@ -13090,8 +13090,8 @@ i16 g_unk00961b24 = -1;
 f32 g_unk009677f8 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00ad1fd8
 extern i32 g_unk00ad1fd8;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
 
 struct WORLDINFO_s;
 struct Unk5d7ee0Node;
@@ -13922,7 +13922,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
         object->target_velocity.z = 0.0f;
         if (!(object->ground_flags != 0 && object->floor_surface >= 0 &&
               object->floor_surface < 32 &&
-              (TerSurface[object->floor_surface].f0 < 1.0f ||
+              (SurfaceTypes[object->floor_surface].f0 < 1.0f ||
                Cheats_CheckFlags(0x20000000) != 0))) {
           object->velocity.x = 0.0f;
           object->velocity.z = 0.0f;
@@ -14231,7 +14231,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
         object->target_velocity.z = 0.0f;
         if (!(object->ground_flags != 0 && object->floor_surface >= 0 &&
               object->floor_surface < 32 &&
-              (TerSurface[object->floor_surface].f0 < 1.0f ||
+              (SurfaceTypes[object->floor_surface].f0 < 1.0f ||
                Cheats_CheckFlags(0x20000000) != 0))) {
           object->velocity.x = 0.0f;
           object->velocity.z = 0.0f;
@@ -14332,7 +14332,7 @@ void FUN_004d1100(Unk4d1100Obj *object) {
   if ((object->flags1418 & 0x800000) == 0 &&
       (object->flags130c & 0x40000000) == 0 && object->ground_flags != 0 &&
       object->floor_surface != -1 &&
-      (TerSurface[object->floor_surface].flags & 0x100) != 0) {
+      (SurfaceTypes[object->floor_surface].flags & 0x100) != 0) {
     WorldApplyOffset(&object->target_velocity.x);
   }
   FUN_0065cad0((JObj *)object);

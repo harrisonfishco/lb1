@@ -1715,66 +1715,54 @@ struct BoltTerSurface_s {
   u32 pad8[5];
 };
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-TERRSURFACE_s TerSurface[32] = {
-    {1.0f, 0x0, -1, 0, "kill"},
-    {1.0f, 0x41, -1, 0, "reflect"},
-    {1.0f, 0x2, -1, 0, "unused1"},
-    {1.0f, 0x0, -1, 0, "climb"},
-    {1.0f, 0x10000, -1, 0, "magnet"},
-    {1.0f, 0x10400, -1, 0, "hack"},
-    {1.0f, 0x0, -1, 0, "deflecto"},
-    {1.0f, 0x800, -1, 0, "alwaysterrain"},
-    {1.0f, 0x0, -1, 0, "trampoline"},
-    {1.0f, 0x40000, -1, 0, "misc2"},
-    {1.0f, 0x0, -1, 0, "killreflect"},
-    {1.0f, 0x43, -1, 0, "spark"},
-    {1.0f, 0x10, -1, 0, "hot"},
-    {1.0f, 0x60, -1, 0, "misc1"},
-    {1.0f, 0x0, -1, 0, "phobiakill"},
-    {1.0f, 0x80040, -1, 0, "slippy"},
-    {0.1f, 0x440, -1, 0, "pushslippy"},
-    {0.2f, 0x20002, -1, 0, "shield"},
-    {1.0f, 0x51, -1, 0, "grabber"},
-    {1.0f, 0x200, -1, 0, "nowallshuffle"},
-    {1.0f, 0x800000, -1, 0, "grabberreflect"},
-    {1.0f, 0x202, -1, 0, "unsafe"},
-    {1.0f, 0x40, -1, 0, "damage"},
-    {1.0f, 0xc0, -1, 0, "misc3"},
-    {1.0f, 0x0, -1, 0, "detonator"},
-    {1.0f, 0x1040, -1, 0, "endhover"},
-    {1.0f, 0x0, -1, 0, "detonatorslippy"},
-    {1.0f, 0x1440, -1, 0, "conveyor"},
-    {1.0f, 0x100, -1, 0, "unsafeconveyor"},
-    {1.0f, 0x140, -1, 0, "spinforwards"},
-    {1.0f, 0x40, -1, 0, "spinbackwards"},
-    {1.0f, 0x40, -1, 0, "default"},
+// GLOBAL: LEGOBATMAN 0x009623b8
+TERRSURFACE_s SurfaceTypes[32] = {
+    {"default", 1.0f, 0x0, -1, 0},
+    {"kill", 1.0f, 0x41, -1, 0},
+    {"reflect", 1.0f, 0x2, -1, 0},
+    {"unused1", 1.0f, 0x0, -1, 0},
+    {"climb", 1.0f, 0x10000, -1, 0},
+    {"magnet", 1.0f, 0x10400, -1, 0},
+    {"hack", 1.0f, 0x0, -1, 0},
+    {"deflecto", 1.0f, 0x800, -1, 0},
+    {"alwaysterrain", 1.0f, 0x0, -1, 0},
+    {"trampoline", 1.0f, 0x40000, -1, 0},
+    {"misc2", 1.0f, 0x0, -1, 0},
+    {"killreflect", 1.0f, 0x43, -1, 0},
+    {"spark", 1.0f, 0x10, -1, 0},
+    {"hot", 1.0f, 0x60, -1, 0},
+    {"misc1", 1.0f, 0x0, -1, 0},
+    {"phobiakill", 1.0f, 0x80040, -1, 0},
+    {"slippy", 0.1f, 0x440, -1, 0},
+    {"pushslippy", 0.2f, 0x20002, -1, 0},
+    {"shield", 1.0f, 0x51, -1, 0},
+    {"grabber", 1.0f, 0x200, -1, 0},
+    {"nowallshuffle", 1.0f, 0x800000, -1, 0},
+    {"grabberreflect", 1.0f, 0x202, -1, 0},
+    {"unsafe", 1.0f, 0x40, -1, 0},
+    {"damage", 1.0f, 0xc0, -1, 0},
+    {"misc3", 1.0f, 0x0, -1, 0},
+    {"detonator", 1.0f, 0x1040, -1, 0},
+    {"endhover", 1.0f, 0x0, -1, 0},
+    {"detonatorslippy", 1.0f, 0x1440, -1, 0},
+    {"conveyor", 1.0f, 0x100, -1, 0},
+    {"unsafeconveyor", 1.0f, 0x140, -1, 0},
+    {"spinforwards", 1.0f, 0x40, -1, 0},
+    {"spinbackwards", 1.0f, 0x40, -1, 0},
 };
 // The layer surfaces, indexed by terrain layer. The last entry has no name; the
 // original's unused name bytes there hold the tail of a 1.0f.
-// GLOBAL: LEGOBATMAN 0x00962748
-TERRSURFACE_s TerLayer[17] = {
-    {1.0f, 0x0, -1, 0, "water"},
-    {2.0f, 0x8, -1, 0, "ignoreweapons"},
-    {2.0f, 0x0, -1, 0, "kill"},
-    {1.0f, 0x1, -1, 0, "snow"},
-    {1.0f, 0x0, -1, 0, "upkill"},
-    {1.0f, 0x0, -1, 0, "mudkill"},
-    {1.0f, 0x1, -1, 0, "hover"},
-    {1.0f, 0x0, -1, 0, "push"},
-    {1.0f, 0x20000, -1, 0, "swamp"},
-    {1.0f, 0x0, -1, 0, "misc1"},
-    {1.0f, 0x0, -1, 0, "misc2"},
-    {1.0f, 0x0, -1, 0, "misc3"},
-    {1.0f, 0x0, -1, 0, "phobia1"},
-    {1.0f, 0x100000, -1, 0, "phobia2"},
-    {1.0f, 0x200000, -1, 0, "phobia3"},
-    {1.0f, 0x400000, -1, 0, "hover2"},
-    {1.0f,
-     0x0,
-     -1,
-     0,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '\x80', '\x3f'}},
+// GLOBAL: LEGOBATMAN 0x00962738
+TERRSURFACE_s LayerTypes[17] = {
+    {"default", 1.0f, 0x0, -1, 0},       {"water", 2.0f, 0x8, -1, 0},
+    {"ignoreweapons", 2.0f, 0x0, -1, 0}, {"kill", 1.0f, 0x1, -1, 0},
+    {"snow", 1.0f, 0x0, -1, 0},          {"upkill", 1.0f, 0x0, -1, 0},
+    {"mudkill", 1.0f, 0x1, -1, 0},       {"hover", 1.0f, 0x0, -1, 0},
+    {"push", 1.0f, 0x20000, -1, 0},      {"swamp", 1.0f, 0x0, -1, 0},
+    {"misc1", 1.0f, 0x0, -1, 0},         {"misc2", 1.0f, 0x0, -1, 0},
+    {"misc3", 1.0f, 0x0, -1, 0},         {"phobia1", 1.0f, 0x100000, -1, 0},
+    {"phobia2", 1.0f, 0x200000, -1, 0},  {"phobia3", 1.0f, 0x400000, -1, 0},
+    {"hover2", 1.0f, 0x0, -1, 0},
 };
 // GLOBAL: LEGOBATMAN 0x00aa0558
 extern i32 i_temp_xrot;
@@ -1807,7 +1795,7 @@ void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal,
   NuVecNorm(&reflected, &reflected);
   FindAnglesXY(&reflected, NULL, NULL);
   if (bolt->impact_surface < 0 || bolt->impact_surface >= 32 ||
-      !(TerSurface[bolt->impact_surface].flags & 0x800)) {
+      !(SurfaceTypes[bolt->impact_surface].flags & 0x800)) {
     i_temp_xrot +=
         (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
     temp_yrot +=
@@ -1907,7 +1895,7 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
     found = 1;
   }
   if (((bolt->impact_surface != -1 &&
-        (TerSurface[bolt->impact_surface].flags & 0x1800) != 0 &&
+        (SurfaceTypes[bolt->impact_surface].flags & 0x1800) != 0 &&
         (bolt->flags & 0x100000100ULL) == 0) ||
        found != 0) &&
       (bolt->flags & 0x100) == 0) {
@@ -2457,7 +2445,7 @@ void Bolts_Update(BTWorld_s *world) {
                          &bolt->surface_z_rotation);
           }
           u32 surface = ShadowInfo();
-          if (surface <= 31 && ((TerSurface[surface].flags >> 1) & 1) != 0) {
+          if (surface <= 31 && ((SurfaceTypes[surface].flags >> 1) & 1) != 0) {
             bolt->reflection_height = height;
           } else if (static_cast<f32>(NewShadowOnPlatform()) != -1.0f) {
             bolt->reflection_height =
@@ -2503,7 +2491,7 @@ void Bolts_Update(BTWorld_s *world) {
         NuVecScale(&reflection, &reflection, 0.2f);
         surface_hit = 1;
         if (bolt->hit_platform != -1 && bolt->impact_surface != -1 &&
-            (TerSurface[bolt->impact_surface].flags & 0x1000) != 0) {
+            (SurfaceTypes[bolt->impact_surface].flags & 0x1000) != 0) {
           BoltSys->debris(bolt, points, -1, &reflection, 1);
         } else {
           BoltSys->debris(bolt, points, -1, &reflection, 0);
@@ -2544,7 +2532,7 @@ void Bolts_Update(BTWorld_s *world) {
         }
       } else if (surface_hit && bolt->hit_platform != -1 &&
                  bolt->impact_surface != -1 &&
-                 (TerSurface[bolt->impact_surface].flags & 0x1000) != 0) {
+                 (SurfaceTypes[bolt->impact_surface].flags & 0x1000) != 0) {
         GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
         Bolt_AddDeflectedBolt(bolt, &bolt->direction, &bolt->hit_normal,
                               processed);
@@ -2552,7 +2540,7 @@ void Bolts_Update(BTWorld_s *world) {
       if (!hit) {
         if (surface_hit && bolt->impact_surface >= 0 &&
             bolt->impact_surface < 32 &&
-            (TerSurface[bolt->impact_surface].flags & 0x800) != 0 &&
+            (SurfaceTypes[bolt->impact_surface].flags & 0x800) != 0 &&
             (bolt->flags & 0x8000) == 0) {
           GameAudio_PlaySfx(0x3c, &bolt->position, 0, 0);
           Bolt_AddDeflectedBolt(bolt, &bolt->velocity, &bolt->hit_normal,

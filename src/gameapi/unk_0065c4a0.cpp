@@ -322,8 +322,8 @@ struct Obj0065cc10 {
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 #include "../nu2api/numath/nuvec.h"
 extern nuvec_s v000;
 i32 Unk0065ca80(char *obj, f32 *out);
@@ -343,7 +343,7 @@ i32 FUN_0065cad0(struct JObj *object) {
       *(signed char *)(obj + 0x9db) == g_unk00960574) {
     if (*(signed char *)(obj + 0x24f) >= 0) {
       if (*(signed char *)(obj + 0x24f) < 0x11 &&
-          (TerLayer[*(signed char *)(obj + 0x24f)].flags & 8) != 0) {
+          (LayerTypes[*(signed char *)(obj + 0x24f)].flags & 8) != 0) {
         v = v000;
         if (g_unk00967808 != 0 && g_unk00967808(obj, &v) != 0) {
           u16 a = (u16)NuAtan2D(v.x, v.z);
@@ -471,7 +471,7 @@ void FUN_0065cc60(char *o) {
              ? 1
              : 0;
   hang = (*(i8 *)(o + 0x24f) >= 0 && *(i8 *)(o + 0x24f) < 0x11 &&
-          (TerLayer[*(i8 *)(o + 0x24f)].flags & 8) != 0)
+          (LayerTypes[*(i8 *)(o + 0x24f)].flags & 8) != 0)
              ? 1
              : 0;
   if ((hang || *(i8 *)(o + 0x24f) == 6) && *(f32 *)(o + 0x220) > hi &&

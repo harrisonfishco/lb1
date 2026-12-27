@@ -38,8 +38,8 @@ void Unk_InlineUser_unk_005f8a40(f32 *v, f32 a, i32 i) { v[2] = NuFabs(a); }
 void SurfaceMaskOn(u32 *surface_mask) { *surface_mask = 0x20; }
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 
 struct Obj005f8fb0 {
   char pad0[0x84];
@@ -75,8 +75,8 @@ struct Ent005f8b30 {
   char pad[0x1b];
 };
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 
 // FUNCTION: LEGOBATMAN 0x005f8b30
 void FUN_005f8b30() {
@@ -307,7 +307,7 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
     if (s >= 0x11) {
       return 0;
     }
-    if (!(TerLayer[s].flags & 8)) {
+    if (!(LayerTypes[s].flags & 8)) {
       return 0;
     }
   }
@@ -317,8 +317,6 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
   return 0;
 }
 
-char g_unk009623b8[8] = "default";
-char g_unk00962738[8] = "default";
 // GLOBAL: LEGOBATMAN 0x00aca200
 static u8 *g_unk00aca200 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca204
@@ -352,7 +350,7 @@ static inline bool Unk_GroundLayerIsLiquid(char layer) {
   if (layer >= 0x11) {
     return false;
   }
-  if (TerLayer[layer].flags & 8) {
+  if (LayerTypes[layer].flags & 8) {
     return true;
   }
   return false;
@@ -427,7 +425,7 @@ void FUN_005f9110(nuvec_s *normal, nuvec_s *movement, nuvec_s *result,
 // FUNCTION: LEGOBATMAN 0x005f91b0
 i32 FindNameInTable(const char *name) {
   for (i32 i = 0; i < 32; i++) {
-    if (NuStrICmp(g_unk009623b8 + i * 0x1c, name) == 0) {
+    if (NuStrICmp(SurfaceTypes[i].name, name) == 0) {
       return i;
     }
   }
@@ -437,7 +435,7 @@ i32 FindNameInTable(const char *name) {
 // FUNCTION: LEGOBATMAN 0x005f91f0
 i32 FindNameInTable2(const char *name) {
   for (i32 i = 0; i < 17; i++) {
-    if (NuStrICmp(g_unk00962738 + i * 0x1c, name) == 0) {
+    if (NuStrICmp(LayerTypes[i].name, name) == 0) {
       return i;
     }
   }
@@ -547,11 +545,11 @@ void CopyTables_005f9580(u8 **cursor) {
   u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
   *cursor = p;
   g_unk00aca200 = p;
-  NuMemCpy(p, g_unk009623b8, 0x380);
+  NuMemCpy(p, SurfaceTypes, 0x380);
   p = (u8 *)(((u32)*cursor + 0x383) & ~3);
   *cursor = p;
   g_unk00aca204 = p;
-  NuMemCpy(p, g_unk00962738, 0x1dc);
+  NuMemCpy(p, LayerTypes, 0x1dc);
   *cursor += 0x1dc;
 }
 
@@ -672,13 +670,13 @@ i32 (*ClimbCheckFn)(char *);
 // FUNCTION: LEGOBATMAN 0x005f98d0
 void FUN_005f98d0(char *obj) {
   if (g_unk00aca200 != 0 && g_unk00aca204 != 0) {
-    NuMemCpy(g_unk009623b8, g_unk00aca200, 0x380);
+    NuMemCpy(SurfaceTypes, g_unk00aca200, 0x380);
     if (*(char **)(obj + 0x5390) != 0) {
-      NuMemCpy(g_unk009623b8, *(char **)(obj + 0x5390), 0x380);
+      NuMemCpy(SurfaceTypes, *(char **)(obj + 0x5390), 0x380);
     }
-    NuMemCpy(g_unk00962738, g_unk00aca204, 0x1dc);
+    NuMemCpy(LayerTypes, g_unk00aca204, 0x1dc);
     if (*(char **)(obj + 0x5394) != 0) {
-      NuMemCpy(g_unk00962738, *(char **)(obj + 0x5394), 0x1dc);
+      NuMemCpy(LayerTypes, *(char **)(obj + 0x5394), 0x1dc);
     }
   }
 }
@@ -699,8 +697,8 @@ struct Unk005f9e70Entry {
   f32 v[7];
 };
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
 f32 g_unk00960afc = 0.05f;
 
 extern u64 Cheats_CheckFlags(u64 flags);
@@ -874,7 +872,7 @@ void FUN_005f9e70(struct JObj *object, f32 *vec) {
         (*(u32 *)(obj + 0x140c) & 0x80000000) == 0) {
       s = g_unk00960afc;
     } else {
-      s = ((Unk005f9e70Entry *)TerSurface)[*(i8 *)(obj + 0x251)].v[0];
+      s = SurfaceTypes[*(i8 *)(obj + 0x251)].f0;
     }
     if (s != 1.0f) {
       vec[0] *= s;

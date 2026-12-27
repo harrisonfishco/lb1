@@ -143,15 +143,15 @@ struct Unk00637080Obj {
 };
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 
 // FUNCTION: LEGOBATMAN 0x00637080
 static i32 Unk_00637080(Unk00637080Obj *o) {
   if (!(o->flags1418 & 0x100)) {
     u8 b = o->mid54->info24->b232;
     if (b) {
-      u32 m = TerLayer[o->b24f].flags;
+      u32 m = LayerTypes[o->b24f].flags;
       if (m & 0x700000) {
         if ((m & 0x100000) && (b & 1)) {
           return 1;
@@ -169,8 +169,8 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
 }
 
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 i32 g_unk00960e34 = -1;
 void Hint_SetComplete(i32 id);
 

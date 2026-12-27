@@ -900,10 +900,10 @@ struct PushBlockAnim {
   f32 saved_tfactor; // 0x54
 };
 
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00960d9c
@@ -1058,7 +1058,7 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
       u32 surface = p->terrain_info[0];
       if (p->terrain_info[1] == surface && p->terrain_info[2] == surface &&
           p->terrain_info[3] == surface) {
-        if (surface <= 31 && (TerSurface[surface].flags & 0x20000) != 0) {
+        if (surface <= 31 && (SurfaceTypes[surface].flags & 0x20000) != 0) {
           p->b6 = 1;
         } else {
           p->b6 = 0;
@@ -1083,7 +1083,7 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
         i8 type = p->terrain_info[0];
         if (type == p->terrain_info[1] && type == p->terrain_info[2] &&
             type == p->terrain_info[3]) {
-          f32 rate = TerSurface[type].f0 * g_unk00962f98;
+          f32 rate = SurfaceTypes[type].f0 * g_unk00962f98;
           p->target_velocity.x = SeekValF(p->target_velocity.x, 0.0f, rate);
           p->target_velocity.z = SeekValF(p->target_velocity.z, 0.0f, rate);
         } else {
@@ -1245,7 +1245,7 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
     for (i32 j = 0; j < 4; ++j) {
       if (p->extra_terrain_info.bytes[j] >= 0 &&
           p->extra_terrain_info.bytes[j] < 17 &&
-          (TerLayer[p->extra_terrain_info.bytes[j]].flags & 0x20000) != 0) {
+          (LayerTypes[p->extra_terrain_info.bytes[j]].flags & 0x20000) != 0) {
         ++safe;
       }
     }
@@ -1377,7 +1377,7 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
       for (i32 j = 0; j < 4; ++j) {
         if (p->extra_terrain_info.bytes[j] >= 0 &&
             p->extra_terrain_info.bytes[j] < 17 &&
-            (TerLayer[p->extra_terrain_info.bytes[j]].flags & 0x20000) != 0) {
+            (LayerTypes[p->extra_terrain_info.bytes[j]].flags & 0x20000) != 0) {
           ++safe;
         }
       }

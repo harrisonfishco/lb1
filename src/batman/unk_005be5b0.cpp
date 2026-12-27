@@ -625,8 +625,8 @@ extern i16 g_unk009618d0;
 // GLOBAL: LEGOBATMAN 0x00961a88
 extern i16 g_unk00961a88;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 // GLOBAL: LEGOBATMAN 0x00aa0560
 extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00aa055c
@@ -1001,10 +1001,10 @@ extern i32 g_unk00960524;
 // GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
 
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00aca578
@@ -1040,13 +1040,13 @@ void UpdateLastSafePosition(GameObject_s *object) {
                                        : object;
     i8 surface = terrain_object->surface;
     i32 unsafe;
-    if (surface != -1 && (TerSurface[surface].flags & 0x8e041)) {
+    if (surface != -1 && (SurfaceTypes[surface].flags & 0x8e041)) {
       unsafe = 1;
     } else {
       i8 layer = terrain_object->b24f;
-      if (layer != -1 && ((TerLayer[layer].flags & 1) || layer == 9))
+      if (layer != -1 && ((LayerTypes[layer].flags & 1) || layer == 9))
         unsafe = 1;
-      else if (TerLayer[layer].flags & 0x700000)
+      else if (LayerTypes[layer].flags & 0x700000)
         unsafe = 1;
       else
         unsafe = 0;
@@ -1105,7 +1105,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
     {
       i8 edge_layer;
       if ((object->b1fc & 0x80) && (edge_layer = object->b24f) != -1 &&
-          (TerLayer[edge_layer].flags & 1) && !NoLayerKill(object)) {
+          (LayerTypes[edge_layer].flags & 1) && !NoLayerKill(object)) {
         if (object->fall_recovery_timer <= 0.0f)
           object->fall_hover_height = object->position.y;
         object->fall_recovery_timer += VOLATILE_FRAMETIME;

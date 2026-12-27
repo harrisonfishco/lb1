@@ -319,7 +319,7 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
   NewMenuBatte(menu, -1, -1);
 }
 
-extern TERRSURFACE_s TerSurface[32];
+extern TERRSURFACE_s SurfaceTypes[32];
 i32 ObjLandReady(GameObject_s *obj);
 // GLOBAL: LEGOBATMAN 0x0096057c
 extern i32 g_unk0096057c;
@@ -344,7 +344,7 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
         (g_unk00960580 == -1 || obj->b9db != g_unk00960580))
       continue;
     i32 surface = obj->surface;
-    u32 flags = TerSurface[surface].flags;
+    u32 flags = SurfaceTypes[surface].flags;
     if (surface == 12) {
       if (mask == 0x10) {
         players |= 1 << i;
@@ -356,7 +356,7 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
     if ((u32)surface < 32 && (mask & flags)) {
       players |= 1 << i;
       if (out != NULL)
-        *out |= TerSurface[obj->surface].flags & mask;
+        *out |= SurfaceTypes[obj->surface].flags & mask;
     }
   }
   return players;

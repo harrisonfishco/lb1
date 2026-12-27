@@ -1865,8 +1865,8 @@ struct ClimbType_s {
   u32 flags;
   char pad[24];
 };
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 i32 Unk_006370f0(f32 *pos, struct Unk00637080Obj *o);
 void FUN_0043eab0(struct Unk43eab0Obj *o, int a, f32 f);
 u32 FUN_0048df00(struct Unk0048df00Obj *obj, i32 type);
@@ -1988,11 +1988,11 @@ struct Unk4208f0Surface {
   u8 pad08[0x1c - 8];
 };
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 // GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x009623b4
@@ -2313,8 +2313,7 @@ void TerrainPlayer(GameObject_s *obj) {
         if ((object->flags1418 & 0x10000000) != 0) {
           if ((GAMECHAR(object)->flags13c & 0x4000000) != 0 &&
               object->floor_surface >= 0 && object->floor_surface < 32 &&
-              (((Unk4208f0Surface *)TerSurface)[object->floor_surface].flags &
-               1) != 0) {
+              (SurfaceTypes[object->floor_surface].flags & 1) != 0) {
             Hint_SetComplete(g_unk00960e88);
           }
           object->f1280 = 0.75f;
@@ -2354,8 +2353,7 @@ void TerrainPlayer(GameObject_s *obj) {
           object->character_context != 0x33 &&
           !(object->ground_flags != 0 && object->floor_surface >= 0 &&
             object->floor_surface < 32 &&
-            (((Unk4208f0Surface *)TerSurface)[object->floor_surface]
-                     .movement_scale < 1.0f ||
+            (SurfaceTypes[object->floor_surface].f0 < 1.0f ||
              Cheats_CheckFlags(0x20000000) != 0)) &&
           AnimSpeedXZ((CHARACTERMODEL_s *)object->character_model,
                       CurrentAnim((ANIMPACKET_s *)&object->anim_packet), NULL,
@@ -2898,7 +2896,7 @@ void TerrainPlayer(GameObject_s *obj) {
               NoLayerKill((GameObject_s *)object) == 0 &&
               object->character_context != 0x5d) {
             i32 sinking = 0;
-            u32 layer_flags = TerLayer[object->ground_layer].flags;
+            u32 layer_flags = LayerTypes[object->ground_layer].flags;
             if (((layer_flags & 1) != 0 &&
                  object->position.y < object->water_height &&
                  !(VehicleArea != 0 && BonusArea != 0 &&
@@ -2950,9 +2948,7 @@ void TerrainPlayer(GameObject_s *obj) {
                 if (g_unk00936e34 != 0 && object->ground_layer == 6 &&
                     object->floor_surface >= 0 && object->floor_surface < 32 &&
                     MiniCutCam == 0) {
-                  if ((((Unk4208f0Surface *)TerSurface)[object->floor_surface]
-                           .flags &
-                       1) != 0) {
+                  if ((SurfaceTypes[object->floor_surface].flags & 1) != 0) {
                     deadly_surface = 1;
                   } else {
                     if (object->flicker_time <= 0.0f) {
@@ -3005,7 +3001,7 @@ void TerrainPlayer(GameObject_s *obj) {
                             coins, 0, 0, 0, &object->collision_position, NULL,
                             2.0f, object->player_index, 1.0f,
                             object->water_height != 2000000.0f &&
-                                    (TerLayer[object->ground_layer].flags &
+                                    (LayerTypes[object->ground_layer].flags &
                                      1) != 0
                                 ? object->water_height
                                 : 2000000.0f,
@@ -3036,8 +3032,7 @@ void TerrainPlayer(GameObject_s *obj) {
                       object->ground_layer == 6) {
                     break;
                   }
-                  if ((((Unk4208f0Surface *)TerSurface)[surface].flags &
-                       0x80) != 0) {
+                  if ((SurfaceTypes[surface].flags & 0x80) != 0) {
                     NewRumble(PAD_BOUND(object), 0.6f, 0);
                     NewBuzz(PAD_BOUND(object), 0.1f, 0);
                     if (object->shield_scale != 1.0f &&
@@ -3049,8 +3044,7 @@ void TerrainPlayer(GameObject_s *obj) {
                   if (FUN_00420770(surface, (char *)object, &normal->x) != 0) {
                     break;
                   }
-                  if ((((Unk4208f0Surface *)TerSurface)[surface].flags &
-                       0x80) != 0) {
+                  if ((SurfaceTypes[surface].flags & 0x80) != 0) {
                     NewRumble(PAD_BOUND(object), 0.6f, 0);
                     NewBuzz(PAD_BOUND(object), 0.1f, 0);
                     if (object->shield_scale != 1.0f &&
@@ -5989,7 +5983,7 @@ __declspec(noinline) i32 GameDrawCharacterModel(
       if (level_alpha > 0 && OF(f32, object, 0x1554) > 0.0f &&
           OF(f32, object, 0x1450) > 0.0f &&
           (OF(f32, object, 0x220) == -1.0f ||
-           (TerLayer[OF(i8, object, 0x24f)].flags & 1) == 0) &&
+           (LayerTypes[OF(i8, object, 0x24f)].flags & 1) == 0) &&
           g_unk00964e54 != 0) {
         config = OF(char *, OF(char *, object, 0x54), 0x24);
         if (OF(u8, config, 0x1da) < 0xff) {

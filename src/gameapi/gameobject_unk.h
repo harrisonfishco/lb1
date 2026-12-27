@@ -175,7 +175,7 @@ struct GameObject_s {
   u8 pad24e[0x24f - 0x24e];
   i8 b24f;    // 0x24f, 9 = in swamp (Condition_InSwamp)
   i8 b250;    // 0x250, AddGameObject: -1
-  i8 surface; // 0x251, TerSurface index (Hub_CanStartMenu)
+  i8 surface; // 0x251, SurfaceTypes index (Hub_CanStartMenu)
   u8 pad4[0x254 - 0x252];
   u8 b254; // 0x254, Action_FollowDirection: drawn (fire only if set)
   u8 pad255[0x257 - 0x255];

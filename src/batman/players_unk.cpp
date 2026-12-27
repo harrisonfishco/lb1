@@ -4493,8 +4493,8 @@ extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 
 // from saga-pc legoapi/players.cpp
 // FUNCTION: LEGOBATMAN 0x005c2250
@@ -4674,7 +4674,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
           continue;
         }
         if (object->b24f >= 0 && object->b24f < 17 &&
-            (TerLayer[object->b24f].flags & 1) &&
+            (LayerTypes[object->b24f].flags & 1) &&
             ((Unk005c2250GameChar *)GCDataList)[id].hover_height <= 0.0f) {
           continue;
         }

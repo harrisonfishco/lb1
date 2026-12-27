@@ -127,8 +127,8 @@ extern i32 g_unk009604b8;
 extern i16 g_unk00961928;
 extern i16 g_unk0096192c;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 i32 ClimbType_Allowed(void *obj, u32 type);
 struct GameObject_s;
 struct GAMEPAD_s;

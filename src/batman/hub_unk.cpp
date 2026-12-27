@@ -4821,8 +4821,8 @@ struct HubTerSurface {
   u32 pad8[5];
 };
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
 // GLOBAL: LEGOBATMAN 0x00964e54
 i32 g_unk00964e54 = 1;
 // GLOBAL: LEGOBATMAN 0x00966860
@@ -5009,7 +5009,7 @@ void Hub_DrawMiniKits(WORLDINFO_s *wi) {
         pieces_drawn++;
         const f32 plane = g_unk009c9130 != 0 ? HubMiniKitViewerReflectY
                           : kit->shadow_surface != -1 &&
-                                  (TerSurface[kit->shadow_surface].flags & 2)
+                                  (SurfaceTypes[kit->shadow_surface].flags & 2)
                               ? kit->position.y
                               : 2000000.0f;
         numtx_s reflected;

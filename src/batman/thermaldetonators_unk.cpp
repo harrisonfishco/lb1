@@ -26,10 +26,10 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Both tables are 0x1c-byte entries tested at +0x9623cc / +0x96274c, 0x380
 // (32 entries) apart; the +4 flags offset (and so both bases) is assumed.
 
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 // GLOBAL: LEGOBATMAN 0x009e81c4
 extern "C" f32 EShadY; // C data in terrain.c (Mac: _EShadY)
 // GLOBAL: LEGOBATMAN 0x009ca98c
@@ -62,20 +62,20 @@ void PartImpact_ThermalDetonator(PART_s *part) {
     KillPart(part, 0);
   } else {
     if ((i8)part->surface219 >= 0 && (i8)part->surface219 < 32 &&
-        (TerSurface[(i8)part->surface219].flags & 0x1000) != 0) {
+        (SurfaceTypes[(i8)part->surface219].flags & 0x1000) != 0) {
       stuck = 2;
     } else {
       GameShadow(0, &part->pos, g_unk009ca98c, -1);
       shadow = ShadowInfo();
       if (shadow <= 31) {
-        if ((TerSurface[shadow].flags & 0x1000) != 0) {
+        if ((SurfaceTypes[shadow].flags & 0x1000) != 0) {
           stuck = 2;
         } else {
           water = EShadY;
           if ((f64)water != 2000000.0) {
             layer = EShadowInfo();
             if ((layer == 9 ||
-                 ((u32)layer <= 16 && (TerLayer[layer].flags & 9))) &&
+                 ((u32)layer <= 16 && (LayerTypes[layer].flags & 9))) &&
                 part->pos.y < water) {
               stuck = 1;
             }
@@ -127,7 +127,7 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
     return;
   if (part->pos.y > height) {
     i32 surface = ShadowInfo();
-    if (surface >= -1 && surface <= 16 && (TerSurface[surface].flags & 2)) {
+    if (surface >= -1 && surface <= 16 && (SurfaceTypes[surface].flags & 2)) {
       part->reflection_height = height;
       part->flags148 |= 0x20000;
     }
@@ -139,7 +139,7 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
   if ((u32)layer > 16)
     return;
   if (!(part->flags148 & 0x8000) && part->radius + part->pos.y < water &&
-      ((TerLayer[layer].flags & 9) || layer == 9))
+      ((LayerTypes[layer].flags & 9) || layer == 9))
     part->flags148 |= 0x8000;
 }
 

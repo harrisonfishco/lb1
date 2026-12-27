@@ -171,15 +171,15 @@ typedef struct SHARDSYS_s {
 } SHARDSYS;
 
 struct TERRSURFACE_s {
-  f32 f0;
-  u32 flags; // 0x04
-  i16 sfx;   // 0x08
+  char name[16];
+  f32 f0;    // 0x10
+  u32 flags; // 0x14
+  i16 sfx;   // 0x18
   i16 padA;
-  char name[16]; // 0x0c
 };
 
 // The terrain code addresses the surface flags on their own (0x009623cc).
-#define ClimbTypes ((struct ClimbType_s *)&TerSurface[0].flags)
+#define ClimbTypes ((struct ClimbType_s *)&SurfaceTypes[0].flags)
 
 struct Unk5e7600Ent {
   i32 a;

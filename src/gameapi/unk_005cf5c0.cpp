@@ -877,15 +877,15 @@ void FUN_005d0400(char *obj) {
 }
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 struct ClimbTypeEnt {
   u32 flags;
   char pad4[0x18];
 };
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 f32 g_unk00960bc8 = 1.0f;
 f32 g_unk00960bcc = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00961a40
@@ -1964,7 +1964,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
     object->jump_press_timer = 0.0f;
     object->flags_1310 &= ~0x800000;
     if (object->ground_layer >= 0 && object->ground_layer < 0x11 &&
-        (TerLayer[object->ground_layer].flags & 8) != 0 &&
+        (LayerTypes[object->ground_layer].flags & 8) != 0 &&
         object->collision_min_y < object->water_height && object->b253 != 0) {
       FUN_00439bf0((SplashObjView *)object,
                    (nuvec_s *)&object->collision_position, 1);

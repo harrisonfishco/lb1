@@ -3368,8 +3368,8 @@ extern u16 g_unk00936444;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern struct TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
 // GLOBAL: LEGOBATMAN 0x0085e144
 f32 g_unk0085e144[4] = {50.0f, 0.0f, 0.0f, 50.0f};
 // GLOBAL: LEGOBATMAN 0x0085e154

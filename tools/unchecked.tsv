@@ -1577,7 +1577,7 @@ fn	536d7e57496dc8bb4f7fddd4922cdf98	src/gameapi/unk_005e4dd0.cpp	void __cdecl Un
 fn	a1bd4a88206f29d3f4035128513304e0	src/gameapi/unk_005e4dd0.cpp	void __cdecl Unk_InlineUser_Dot_005e4f00(float *)
 fn	500e952e43c8af4e254eb459fe764866	src/gameapi/unk_005e4dd0.cpp	void __cdecl Unk_InlineUser_unk_005e4dd0(float *, float, int)
 fn	4e61e740c20c71776b42acdd5744544b	src/gameapi/unk_005f7790.cpp	void __cdecl Unk_InlineUser_005f7790(float *, float, int)
-fn	1b03701bda4785b6fcc1a4cc2ee9d05a	src/gameapi/unk_005f8a40.cpp	bool __cdecl Unk_GroundLayerIsLiquid(char)
+fn	6c69cc270a48709ef71dd357f8050a00	src/gameapi/unk_005f8a40.cpp	bool __cdecl Unk_GroundLayerIsLiquid(char)
 fn	cc4c874f175c3a4ef3b1faf815286273	src/gameapi/unk_005f8a40.cpp	float __cdecl Abs5f95d0(float)
 fn	152f466f37440f254e5f3cde472c2130	src/gameapi/unk_005f8a40.cpp	void __cdecl Unk_InlineUser_005f8a40(float *, float, int)
 fn	798462f370224a22014a05c39353686b	src/gameapi/unk_005f8a40.cpp	void __cdecl Unk_InlineUser_unk_005f8a40(float *, float, int)

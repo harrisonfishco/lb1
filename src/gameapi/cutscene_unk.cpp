@@ -2106,8 +2106,8 @@ struct Unk0061b9d0Surf {
   u32 pad8[5];
 };
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
 i32 (*g_unk00acb800)();
 extern f32 g_unk009ca98c;
 struct CutLevelObject {
@@ -2148,7 +2148,7 @@ void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix) {
   }
   i32 surface = ShadowInfo();
   if (static_cast<u32>(surface) > 0x20 ||
-      (TerSurface[surface].flags & 2) == 0) {
+      (SurfaceTypes[surface].flags & 2) == 0) {
     return;
   }
   NUMTX reflection = *matrix;
@@ -2835,7 +2835,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
         surface = ShadowInfo();
       }
     }
-    if (surface < 0 || surface > 31 || (TerSurface[surface].flags & 2) == 0) {
+    if (surface < 0 || surface > 31 || (SurfaceTypes[surface].flags & 2) == 0) {
       ground_height = 2000000.0f;
     }
     if (ground_height == 2000000.0f && platform != -1) {

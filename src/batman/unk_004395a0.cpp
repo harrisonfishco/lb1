@@ -1012,10 +1012,11 @@ i16 g_unk00961b18 = -1;
 i16 g_unk00961b1c = -1;
 // GLOBAL: LEGOBATMAN 0x00962178
 extern i32 g_unk00962178;
+struct TERRSURFACE_s;
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern TERRSURFACE_s SurfaceTypes[32];
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
-// GLOBAL: LEGOBATMAN 0x00962520
-i16 g_unk00962520 = -1;
 struct ZIPUPSTATE;
 // GLOBAL: LEGOBATMAN 0x00962aac
 extern ZIPUPSTATE *ZipUp_State;
@@ -2315,7 +2316,7 @@ void InitGameAfterConfig(void) {
   g_unk00960cd0 = (void *)FUN_00432860;
   g_unk00abe178 = (void *)CreditsGetUnk004ab9e0;
   g_unk00abe17c = (void *)FUN_004aba20;
-  g_unk00962520 = 0xe;
+  SurfaceTypes[12].sfx = 0xe;
   g_unk00abe2cc = 1;
   (*(void **)&g_unk00a9473c) = (void *)SeekValF;
   (*(void **)&g_unk00ad1dc0) = (void *)Unk_004340d0;
@@ -3001,8 +3002,8 @@ void FUN_004396c0(void) {
 }
 
 struct TERRSURFACE_s;
-// GLOBAL: LEGOBATMAN 0x00962748
-extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00962738
+extern TERRSURFACE_s LayerTypes[17];
 extern f32 FRAMETIME;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct CHARACTERMODEL_s;
@@ -3020,7 +3021,7 @@ void FUN_00439850(char *obj) {
     return;
   }
   i8 c = *(i8 *)(obj + 0x24f);
-  if (c != -1 && (TerLayer[c].flags & 1) != 0) {
+  if (c != -1 && (LayerTypes[c].flags & 1) != 0) {
     return;
   }
   if (*(f32 *)(obj + 0x21c) == 2000000.0 || c != 4 ||

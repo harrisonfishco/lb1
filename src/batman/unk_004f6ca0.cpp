@@ -3108,9 +3108,10 @@ extern i32 g_unk00936e34;
 extern i32 g_unk00ad10a4;
 // GLOBAL: LEGOBATMAN 0x00962144
 extern i32 g_unk00962144;
-// The level objects, ended by type 0xff.
+// The level objects, ended by type 0xff;
+// LevelObject_AddExtra puts the ones of the level files after them.
 // GLOBAL: LEGOBATMAN 0x00938378
-Unk426270Sc g_unk00938378[247] = {
+Unk426270Sc g_unk00938378[750] = {
     {4, {0, 0, 0}, "save_icon"},
     {1, {0, 0, 0}, "parallax"},
     {1, {0, 0, 0}, "legal"},
