@@ -739,7 +739,7 @@ DoorCheckCallback g_unk00acb074;
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x00960544
-extern i32 g_unk00960544;
+i32 g_unk00960544 = -1;
 // GLOBAL: LEGOBATMAN 0x00960548
 i32 g_unk00960548 = -1;
 
@@ -912,7 +912,7 @@ struct CUTINFO_s *CutScene_Find(struct cutsys_s *system, char *name);
 
 // annotated in batman/aiactions_unk.cpp (0x00ad68ec)
 // GLOBAL: LEGOBATMAN 0x0095fd48
-extern u64 CharacterMaskAll;
+u64 CharacterMaskAll = 18446744073709551615ll;
 
 // FUNCTION: LEGOBATMAN 0x00614b10
 void D_vehicle(NUFPAR *parser) {

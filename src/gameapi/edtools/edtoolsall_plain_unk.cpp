@@ -58,7 +58,7 @@ void NuGScnGetSpecial(SpecialBuf *out, struct nugscn_s *scene, i32 idx);
 i32 Unk_00561590(void) { return -1; }
 
 // GLOBAL: LEGOBATMAN 0x0095df50
-extern i32 g_unk0095df50;
+i32 g_unk0095df50 = 100;
 
 // FUNCTION: LEGOBATMAN 0x005615a0
 void Unk_005615a0(i32 value) { g_unk0095df50 = value; }

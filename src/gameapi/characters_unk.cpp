@@ -296,7 +296,7 @@ void CharScenes_AreaDump() {
 // GLOBAL: LEGOBATMAN 0x00acb810
 static NUGSCN **IconScene;
 // GLOBAL: LEGOBATMAN 0x00963c58
-extern char IconPath[64];
+char IconPath[64] = "stuff\\icons\\";
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x0061f630
@@ -418,7 +418,7 @@ extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x00acb844
 i32 g_unk00acb844;
 // GLOBAL: LEGOBATMAN 0x00963cc8
-extern i32 drawcharicon_i_panel;
+i32 drawcharicon_i_panel = -1;
 // GLOBAL: LEGOBATMAN 0x009631b4
 extern i32 g_unk009631b4;
 // GLOBAL: LEGOBATMAN 0x009631b8

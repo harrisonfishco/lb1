@@ -59,7 +59,7 @@ struct Unk00647dd0Msg;
 // GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX;
 // GLOBAL: LEGOBATMAN 0x00943808
-extern f32 STATSPOSY;
+f32 STATSPOSY = 0.745f;
 extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_004dbdd0(i32 index);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
@@ -116,7 +116,7 @@ static void FUN_0048b9d0(void *message) {
 }
 
 extern i32 ONEPLAYERPOWERUPS;
-extern f32 g_unk009437d4;
+f32 g_unk009437d4 = 0.25f;
 extern u16 g_unk009c8f2c[2];
 u16 FUN_005a28f0(GAMECAMERA_s *camera);
 i32 RotDiff(u16 current, u16 target);
@@ -478,9 +478,9 @@ f32 g_unk009437fc = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009437f0
 extern f32 PANEL_COINX;
 // GLOBAL: LEGOBATMAN 0x009437f4
-extern f32 PANEL_COINY;
+f32 PANEL_COINY = 0.045f;
 // GLOBAL: LEGOBATMAN 0x00943800
-extern f32 PANEL_COINSCALE_END;
+f32 PANEL_COINSCALE_END = 0.35f;
 extern f32 g_unk009652c8;
 extern f32 g_unk0096530c;
 // GLOBAL: LEGOBATMAN 0x009cca7c
@@ -904,8 +904,8 @@ struct Unk48d2c0Add {
 struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
-extern f32 g_unk0093e53c;
-extern f32 g_unk0093e55c;
+f32 g_unk0093e53c = 0.1f;
+f32 g_unk0093e55c = 0.0f;
 extern f32 AreaPickupGravity;
 struct PART_s;
 struct AddPartParams;
@@ -966,8 +966,8 @@ i32 PartDraw_Flickerer(PART_s *part);
 void AddOffsetToVec80(char *obj);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
 i32 FUN_006338d0(struct PickV *o);
-extern f32 g_unk0093e488;
-extern f32 g_unk0093e4a8;
+f32 g_unk0093e488 = 0.1f;
+f32 g_unk0093e4a8 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x0048d480
 void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
@@ -1053,7 +1053,7 @@ struct Unk0048dd90Obj {
   u8 v25;
 };
 
-extern u8 g_unk0048dd90Tab[];
+u8 g_unk0048dd90Tab[3] = {4, 64};
 
 i32 PartDraw_Flickerer(numtx_s *m);
 
@@ -1094,7 +1094,7 @@ i32 FUN_005b9aa0(struct Unk5b9aaObj *obj);
 i32 GizTurrets_TotalScore(struct TurretOwnerView *owner);
 i32 FUN_00449f70(void);
 
-extern f32 g_unk0093e578;
+f32 g_unk0093e578 = 0.125f;
 extern f32 g_unk0093e598;
 // FUNCTION: LEGOBATMAN 0x0048d870
 void FUN_0048d870(void *a, void *b, f32 c, f32 d, i32 unused) {

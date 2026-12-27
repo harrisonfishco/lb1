@@ -113,7 +113,6 @@ static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
 
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-// GLOBAL: LEGOBATMAN 0x00937300
 extern CHEAT_s g_unk00937300;
 
 struct Slot40d670 {
@@ -1770,7 +1769,7 @@ struct Unk410fe0Ent {
 // GLOBAL: LEGOBATMAN 0x009c3500
 f32 g_unk009c3500;
 // GLOBAL: LEGOBATMAN 0x009363e8
-extern u16 g_unk009363e8;
+u16 g_unk009363e8 = 65535;
 // GLOBAL: LEGOBATMAN 0x00936438
 extern i16 g_unk00936438;
 // GLOBAL: LEGOBATMAN 0x009363fc

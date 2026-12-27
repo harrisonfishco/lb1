@@ -331,7 +331,7 @@ struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00944024
-extern const f32 g_unk00944024;
+extern const f32 g_unk00944024 = 0.25f;
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);

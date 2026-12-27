@@ -458,7 +458,7 @@ extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x00960e50
-extern i32 g_unk00960e50;
+i32 g_unk00960e50 = -1;
 // GLOBAL: LEGOBATMAN 0x00ab06d8
 extern i32 (*g_unk00ab06d8)(GIZOBSTACLE *ob, char *o, i32 z);
 // GLOBAL: LEGOBATMAN 0x00ab06dc
@@ -838,7 +838,7 @@ void GizObstacle_ShakeUnk005b8370(void) {
 // GLOBAL: LEGOBATMAN 0x0095ff68
 extern void (*GizObstacleUpdateFns[])(GIZOBSTACLE *obstacle);
 // GLOBAL: LEGOBATMAN 0x0095fd20
-extern nuvec_s v010;
+nuvec_s v010 = {0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00a9602c
 extern u32 PickupFlickerFrame;
 extern i32 obstacle_gizmotype_id;

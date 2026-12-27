@@ -308,7 +308,7 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz,
                       f32 scale, f32 alpha, i32 a, i32 b);
 // GLOBAL: LEGOBATMAN 0x00967f30
-extern nuvec_s g_unk00967f30;
+nuvec_s g_unk00967f30 = {0.0f, 0.2515f};
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 

@@ -160,7 +160,20 @@ extern f32 g_unk00a95ff8;
 // GLOBAL: LEGOBATMAN 0x00ad697c
 extern f32 SmartTextLongestWidth;
 // GLOBAL: LEGOBATMAN 0x00960ed8
-extern u8 g_unk00960ed8[][3]; // HintRGB
+u8 g_unk00960ed8[62][3] = {
+    {255},        {0, 255},      {0, 127, 255}, {127, 0, 255}, {255, 255},
+    {0},          {0},           {0},           {0, 0, 128},   {63},
+    {0},          {0},           {0, 0, 128},   {63},          {0},
+    {0, 128, 63}, {0},           {0},           {128, 63},     {0},
+    {0},          {0},           {128, 63},     {0, 128, 63},  {0},
+    {0},          {128, 63},     {0},           {0, 0, 128},   {63},
+    {0},          {0, 128, 191}, {0},           {0},           {128, 63},
+    {0},          {0},           {0},           {0},           {0, 128, 63},
+    {0, 0, 128},  {63},          {0},           {0},           {0},
+    {0},          {0},           {0, 128, 63},  {0},           {0},
+    {0},          {0},           {0},           {0},           {128, 63},
+    {0},          {0},           {0},           {0},           {0},
+    {0, 0, 128},  {63, 116, 17}}; // HintRGB
 // GLOBAL: LEGOBATMAN 0x009631e0
 extern i32 g_unk009631e0;
 // GLOBAL: LEGOBATMAN 0x009631e4
@@ -628,7 +641,7 @@ i32 GetMenuID();
 float SeekLinearF(float current, float target, float step);
 
 // GLOBAL: LEGOBATMAN 0x00960d94
-extern i32 g_unk00960d94;
+i32 g_unk00960d94 = 1;
 extern i32 CUTSTOPGAME;
 extern i32 MiniCutCam;
 extern i32 SuperStory;

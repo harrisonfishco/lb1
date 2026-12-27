@@ -1604,7 +1604,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
 void Hint_SetComplete(i32 id);
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 extern nuvec_s v010;
-extern i32 g_unk00960d98;
+i32 g_unk00960d98 = -1;
 extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x00661d60

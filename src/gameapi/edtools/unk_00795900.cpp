@@ -1452,7 +1452,7 @@ struct LevelEditor {
 };
 
 // GLOBAL: LEGOBATMAN 0x009a9228
-extern char *EdLevelFileExtension;
+char *EdLevelFileExtension = ".led";
 // GLOBAL: LEGOBATMAN 0x009a92e0
 extern ClassEditorView theClassEditor;
 

@@ -1474,7 +1474,7 @@ static void SetDepthMode(i32 mode) {
 void Unk_InlineUser_006e5b20(u32 attribs) { SetDepthMode((attribs >> 14) & 3); }
 
 // GLOBAL: LEGOBATMAN 0x0094e324
-extern u8 PCDeviceStateCacheEnabled;
+u8 PCDeviceStateCacheEnabled = 1;
 // GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 
@@ -1561,7 +1561,7 @@ struct Unk006e5de0State {
   i32 f18;
 };
 // GLOBAL: LEGOBATMAN 0x009a18c8
-extern i32 g_unk009a18c8;
+i32 g_unk009a18c8 = 1;
 // GLOBAL: LEGOBATMAN 0x009a18cc
 extern Unk006e5de0State g_unk009a18cc;
 
@@ -1844,7 +1844,7 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 int NuTexCreateNative(NuTex *tex);
 
 // GLOBAL: LEGOBATMAN 0x009a2190
-extern int g_nutex_unresolved_tid; // initialised to -1
+int g_nutex_unresolved_tid = -1; // initialised to -1
 // GLOBAL: LEGOBATMAN 0x0099f830
 extern unsigned char g_nutex_unresolved_bits[];
 
@@ -2558,7 +2558,7 @@ void FUN_006e7250(i32 *x, i32 *y, i32 *width, i32 *height) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a18e4
-extern f32 g_unk009a18e4;
+f32 g_unk009a18e4 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a1a18
 extern f32 g_unk009a1a18;
 // GLOBAL: LEGOBATMAN 0x009a1a1c

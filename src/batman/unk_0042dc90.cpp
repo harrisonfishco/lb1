@@ -827,9 +827,9 @@ struct CHARCONTEXTINFO {
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 // GLOBAL: LEGOBATMAN 0x00936b74
-extern i32 g_unk00936b74;
+i32 g_unk00936b74 = 3;
 // GLOBAL: LEGOBATMAN 0x00936b78
-extern i32 g_unk00936b78;
+i32 g_unk00936b78 = 1;
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -1047,9 +1047,9 @@ u8 g_unk00936c58[2] = {5, 5};
 // GLOBAL: LEGOBATMAN 0x00936c5c
 i16 g_unk00936c5c[2] = {-1, -1};
 // GLOBAL: LEGOBATMAN 0x00936b7c
-extern i8 DropInPendingPlayer;
+i8 DropInPendingPlayer = -1;
 // GLOBAL: LEGOBATMAN 0x00936b7d
-extern i8 DropInConfigurationPlayer;
+i8 DropInConfigurationPlayer = -1;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 
@@ -1062,7 +1062,7 @@ extern i32 g_unk00a97d9c;
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x0093af98
-extern f32 g_unk0093af98;
+f32 g_unk0093af98 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x00a9600c

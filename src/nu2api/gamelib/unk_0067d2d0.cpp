@@ -41,7 +41,10 @@ i32 NuRainKey = -1;
 // GLOBAL: LEGOBATMAN 0x00969214
 i32 testrain = 1;
 // GLOBAL: LEGOBATMAN 0x00969218
-extern NUMTX NuRainOldCameraMtx;
+NUMTX NuRainOldCameraMtx = {123456.0f, 123456.0f, 123456.0f, 123456.0f,
+                            123456.0f, 123456.0f, 123456.0f, 123456.0f,
+                            123456.0f, 123456.0f, 123456.0f, 123456.0f,
+                            123456.0f, 123456.0f, 123456.0f, 123456.0f};
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRIS_INFO **debtab;
 // GLOBAL: LEGOBATMAN 0x00a28cc0

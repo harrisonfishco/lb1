@@ -39,7 +39,7 @@ struct IndexEntryView {
   i32 *idx;
 };
 i32 g_unk00967968 = -2;
-extern i32 g_unk0096796c;
+i32 g_unk0096796c = -1;
 static IndexEntryView *g_unk00ad1fc8;
 i32 g_unk00ad1fcc;
 // Spline type ids, unset until edSpline_RegisterSplineTypes runs.
@@ -123,7 +123,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
 // GLOBAL: LEGOBATMAN 0x00967964
-extern char *g_unk00967964;
+char *g_unk00967964 = "EDSPLINE v. ";
 
 // FUNCTION: LEGOBATMAN 0x0065e780
 i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,

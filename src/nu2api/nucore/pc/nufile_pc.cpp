@@ -306,7 +306,7 @@ volatile i32 g_nuCritSecCount;
 volatile CRITICAL_SECTION g_nuCritSecs[13];
 // LockCount of a freshly initialised section.
 // GLOBAL: LEGOBATMAN 0x0099f774
-extern LONG g_nuCritSecUnlocked;
+LONG g_nuCritSecUnlocked = -1;
 
 // FUNCTION: LEGOBATMAN 0x006e3950
 i32 NuThreadCreateCriticalSection(void) {
@@ -413,7 +413,7 @@ void NuThreadSignalRecieveTimeout(i32 thread, i32 timeout) {
 
 extern HANDLE g_nuPSFileHandles[64]; // nufile_ps_unk.cpp
 // GLOBAL: LEGOBATMAN 0x0099f820
-extern volatile i32 g_nuPSFileCritSec; // -1 until the first open
+volatile i32 g_nuPSFileCritSec = -1; // -1 until the first open
 
 // getpointer (nufile_ps_unk.cpp 0x006e3220), inlined here: this file and
 // that one are one translation unit in the original.

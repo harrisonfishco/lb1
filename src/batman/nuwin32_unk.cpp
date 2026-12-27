@@ -560,7 +560,7 @@ extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
 }
 
 extern "C" i32 PCDeviceShowCursor(i32 show);
-extern i32 g_unk0094d3a0;
+i32 g_unk0094d3a0 = 1;
 extern void *g_unk009d1170;
 i32 g_unk009d1370;
 extern i32(__stdcall *g_unk02a17ba4)(i32);

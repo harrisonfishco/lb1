@@ -36,7 +36,7 @@ void Unk_InlineUser_00642690(f32 *v, f32 a, i32 i) {
 i32 Unk_InlineUser_NuASin_006426e0(f32 a) { return NuASin(a); }
 
 // GLOBAL: LEGOBATMAN 0x00966734
-extern f32 g_unk00966734[4];
+f32 g_unk00966734[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00966744
 f32 g_unk00966744 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00966748
@@ -251,7 +251,7 @@ extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
 // GLOBAL: LEGOBATMAN 0x00960e14
-extern i32 g_unk00960e14;
+i32 g_unk00960e14 = -1;
 struct Unk642e40Mtx {
   u32 w[16];
 };
@@ -517,7 +517,7 @@ u16 g_unk00966758 = 10;
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
 // GLOBAL: LEGOBATMAN 0x0096671c
-extern i32 g_unk0096671c;
+i32 g_unk0096671c = 1;
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c

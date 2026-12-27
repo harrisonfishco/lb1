@@ -1301,7 +1301,7 @@ struct Unk63ca10Obj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00965710
-extern nuvec_s g_unk00965710;
+nuvec_s g_unk00965710 = {0.1f, 0.0f, 0.2f};
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -1313,7 +1313,7 @@ f32 g_unk009656d4 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00966638
 extern i32 g_unk00966638;
 // GLOBAL: LEGOBATMAN 0x009622f4
-extern i32 g_unk009622f4;
+i32 g_unk009622f4 = -1;
 // GLOBAL: LEGOBATMAN 0x00961948
 extern i16 g_unk00961948;
 struct CHARACTERMODEL_s;
@@ -1793,3 +1793,9 @@ static __declspec(noinline) void FUN_0063d910(NUMTX *mtx, NUVEC *eye,
 void Unk_InlineUser_0063d910(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
   FUN_0063d910(mtx, eye, center, up);
 }
+
+NUFPCOMJMP GizDigSFX_ConfigKeywords[5] = {
+    {"digname", GizDigSFX_digname},
+    {"processsfx", GizDigSFX_processsfx},
+    {"completesfx", GizDigSFX_completesfx},
+    {"returnsfx", GizDigSFX_returnsfx}};

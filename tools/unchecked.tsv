@@ -1,9 +1,9 @@
 # kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
 # regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
 data	13a12d4b838a39176defba730a13edca	src/batman/status_unk.cpp	_kPanelZ
-data	761cf11a4883e33ba0acc14db8e0af88	src/batman/unk_0059d680.cpp	struct LANGUAGEDATA_s *g_unk0095ec80
 data	170333c4285b2b94095d3e6014f51d85	src/batman/unk_0067a810.cpp	__bad_alloc_Message
 data	f09021aa33020dd37a9bbf9fe00db1f3	src/batman/worldmap_unk.cpp	_VuVec_X
+data	aaca7adee59d4f0967d51fdb908ece24	src/gameapi/carrying_unk.cpp	struct WORLDINFO_s *g_unk00960894
 data	74b7aeb5590a8f410dd88f49503e087e	src/gameapi/screen_unk.cpp	class BlackCrossFade g_unk0095f920
 data	5a350c2460ae875190a70d6b3d98403f	src/gameapi/screen_unk.cpp	class BlackWipe g_unk0095f8f8
 data	ab1c170664a25fbd17416b70fd84bc1a	src/gameapi/screen_unk.cpp	class CrossFade g_unk0095f918
@@ -11,6 +11,7 @@ data	d22fde25bbdee1ded0243bd1e1826c25	src/gameapi/screen_unk.cpp	class Fade g_un
 data	35fd90dd1e910761f141704a7f4b06fe	src/gameapi/screen_unk.cpp	class SpinWipe g_unk0095f910
 data	d922f0216be1ee86a3d87846f710ec9b	src/gameapi/screen_unk.cpp	class StillScreen g_unk0095f908
 data	0e8d0682faa73c22795374fb7bfac13a	src/gameapi/screen_unk.cpp	class StillScreenWipe g_unk0095f900
+data	d07917a7b2d440f8a9c21fde832d0f6e	src/gameapi/unk_005c1280.cpp	struct nuvec4_s g_unk00963900
 data	503fd524bfb52ee02c424fce3da73954	src/gameapi/unk_0065e670.cpp	void *Unk_InlineUser_0065f200
 data	15a56a25f5b6f3ff17c3234d3dd873ae	src/gameapi/unk_00671b30.cpp	_g_unk0086ed4c
 data	a3c77baa0f5303a5ab5981ca7117b33c	src/gameapi/unk_00671b30.cpp	_kAcc
@@ -2941,8 +2942,6 @@ ref	gog:a28cf0:?edanim_emitrotz@@3HA	src/batman/game_deb_unk.cpp	int edanim_emit
 ref	steam:a28cf0:?edanim_emitrotz@@3HA	src/batman/game_deb_unk.cpp	int edanim_emitrotz
 ref	gog:9eae84:?edanim_nearest@@3HA	src/batman/game_deb_unk.cpp	int edanim_nearest
 ref	steam:9eae84:?edanim_nearest@@3HA	src/batman/game_deb_unk.cpp	int edanim_nearest
-ref	gog:a28b28:?edanim_nearest_param_id@@3HA	src/batman/game_deb_unk.cpp	int edanim_nearest_param_id
-ref	steam:a28b28:?edanim_nearest_param_id@@3HA	src/batman/game_deb_unk.cpp	int edanim_nearest_param_id
 ref	gog:a28cec:?edanim_params_used@@3HA	src/batman/game_deb_unk.cpp	int edanim_params_used
 ref	steam:a28cec:?edanim_params_used@@3HA	src/batman/game_deb_unk.cpp	int edanim_params_used
 ref	gog:9eaea4:?edanim_particle_type@@3HA	src/batman/game_deb_unk.cpp	int edanim_particle_type
@@ -3207,8 +3206,6 @@ ref	gog:600470:?IsDisplayOfClassInteractiveMode@@YAPAUInteractiveDisplay@@PBD@Z	
 ref	steam:600470:?IsDisplayOfClassInteractiveMode@@YAPAUInteractiveDisplay@@PBD@Z	src/batman/shop_unk.cpp	struct InteractiveDisplay * __cdecl IsDisplayOfClassInteractiveMode(char const *)
 ref	gog:9ccda0:?delay@?1??ShopStickEdges_Get@@YAXPAUShopStickEdges@@@Z@4UShopRepeatDelay@@A	src/batman/shop_unk.cpp	struct ShopRepeatDelay `void __cdecl ShopStickEdges_Get(struct ShopStickEdges *)'::`2'::delay
 ref	steam:9ccda0:?delay@?1??ShopStickEdges_Get@@YAXPAUShopStickEdges@@@Z@4UShopRepeatDelay@@A	src/batman/shop_unk.cpp	struct ShopRepeatDelay `void __cdecl ShopStickEdges_Get(struct ShopStickEdges *)'::`2'::delay
-ref	gog:acb830:?Game_CharacterSave@@3PAEA	src/batman/shop_unk.cpp	unsigned char *Game_CharacterSave
-ref	steam:acb830:?Game_CharacterSave@@3PAEA	src/batman/shop_unk.cpp	unsigned char *Game_CharacterSave
 ref	gog:9ccda4:?$S1@?1??ShopStickEdges_Get@@YAXPAUShopStickEdges@@@Z@4IA	src/batman/shop_unk.cpp	unsigned int `void __cdecl ShopStickEdges_Get(struct ShopStickEdges *)'::`2'::$S1
 ref	steam:9ccda4:?$S1@?1??ShopStickEdges_Get@@YAXPAUShopStickEdges@@@Z@4IA	src/batman/shop_unk.cpp	unsigned int `void __cdecl ShopStickEdges_Get(struct ShopStickEdges *)'::`2'::$S1
 ref	gog:4e5660:?NuMtxRotateXInline@@YAXPAMH@Z	src/batman/shop_unk.cpp	void __cdecl NuMtxRotateXInline(float *, int)
@@ -3629,8 +3626,6 @@ ref	gog:6a10f0:?NuFdiv@@YAMMM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl 
 ref	steam:6a10f0:?NuFdiv@@YAMMM@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuFdiv(float, float)
 ref	gog:6a12c0:?NuSinApprox@@YAMH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuSinApprox(int)
 ref	steam:6a12c0:?NuSinApprox@@YAMH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	float __cdecl NuSinApprox(int)
-ref	gog:ad4514:?condition_has_no_goto@@3HA	src/gameapi/ai/aisys/AIBugPit.cpp	int condition_has_no_goto
-ref	steam:ad4514:?condition_has_no_goto@@3HA	src/gameapi/ai/aisys/AIBugPit.cpp	int condition_has_no_goto
 ref	gog:ad6964:?geom@@3HA	src/gameapi/ai/aisys/AIBugPit.cpp	int geom
 ref	steam:ad6964:?geom@@3HA	src/gameapi/ai/aisys/AIBugPit.cpp	int geom
 ref	gog:590ca0:?Overflow@BugPitFreePool@@QAEHPAXH@Z	src/gameapi/ai/aisys/AIBugPit.cpp	public: int __thiscall BugPitFreePool::Overflow(void *, int)
@@ -3767,26 +3762,12 @@ ref	gog:a29218:?edbits_level_save_name@@3PADA	src/gameapi/edtools/edtoolsall_pla
 ref	steam:a29218:?edbits_level_save_name@@3PADA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	char *edbits_level_save_name
 ref	gog:557ef0:?NuSinApprox@@YAMH@Z	src/gameapi/edtools/edtoolsall_plain_unk.cpp	float __cdecl NuSinApprox(int)
 ref	steam:557ef0:?NuSinApprox@@YAMH@Z	src/gameapi/edtools/edtoolsall_plain_unk.cpp	float __cdecl NuSinApprox(int)
-ref	gog:a29530:?IndGrassClumpsUsed@@3PAHA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int *IndGrassClumpsUsed
-ref	steam:a29530:?IndGrassClumpsUsed@@3PAHA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int *IndGrassClumpsUsed
-ref	gog:9e8984:?edgra_page_on@@3PAHA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int *edgra_page_on
-ref	steam:9e8984:?edgra_page_on@@3PAHA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int *edgra_page_on
-ref	gog:9e8198:?edgra_page_used@@3PAHA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int *edgra_page_used
-ref	steam:9e8198:?edgra_page_used@@3PAHA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int *edgra_page_used
 ref	gog:a29524:?EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP
 ref	steam:a29524:?EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP
-ref	gog:a2951c:?EdgraMaxClumps@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int EdgraMaxClumps
-ref	steam:a2951c:?EdgraMaxClumps@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int EdgraMaxClumps
 ref	gog:a29520:?EdgraMaxIndividualClumps@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int EdgraMaxIndividualClumps
 ref	steam:a29520:?EdgraMaxIndividualClumps@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int EdgraMaxIndividualClumps
-ref	gog:a2953c:?edgra_clumps_used@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int edgra_clumps_used
-ref	steam:a2953c:?edgra_clumps_used@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int edgra_clumps_used
-ref	gog:a29534:?edgra_ind_clumps_used@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int edgra_ind_clumps_used
-ref	steam:a29534:?edgra_ind_clumps_used@@3HA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	int edgra_ind_clumps_used
 ref	gog:9e894e:?edbits_what_game@@3CA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	signed char edbits_what_game
 ref	steam:9e894e:?edbits_what_game@@3CA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	signed char edbits_what_game
-ref	gog:a28a90:?edgra_page_scene@@3PAPAXA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	void **edgra_page_scene
-ref	steam:a28a90:?edgra_page_scene@@3PAPAXA	src/gameapi/edtools/edtoolsall_plain_unk.cpp	void **edgra_page_scene
 ref	gog:74311b:__purecall	src/gameapi/edtools/unk_00795900.cpp	__purecall
 ref	gog:796400:__purecall	src/gameapi/edtools/unk_00795900.cpp	__purecall
 ref	gog:799470:__purecall	src/gameapi/edtools/unk_00795900.cpp	__purecall
@@ -5265,8 +5246,6 @@ ref	gog:7052a0:?ClipVec4Max@@YAPAUClipV4@@PAU1@PBU1@1@Z	src/nu2api/nu3d/unk_0073
 ref	steam:7052a0:?ClipVec4Max@@YAPAUClipV4@@PAU1@PBU1@1@Z	src/nu2api/nu3d/unk_00734e80.cpp	struct ClipV4 * __cdecl ClipVec4Max(struct ClipV4 *, struct ClipV4 const *, struct ClipV4 const *)
 ref	gog:705210:?ClipVec4Min@@YAPAUClipV4@@PAU1@PBU1@1@Z	src/nu2api/nu3d/unk_00734e80.cpp	struct ClipV4 * __cdecl ClipVec4Min(struct ClipV4 *, struct ClipV4 const *, struct ClipV4 const *)
 ref	steam:705210:?ClipVec4Min@@YAPAUClipV4@@PAU1@PBU1@1@Z	src/nu2api/nu3d/unk_00734e80.cpp	struct ClipV4 * __cdecl ClipVec4Min(struct ClipV4 *, struct ClipV4 const *, struct ClipV4 const *)
-ref	gog:29f2d8c:?NuPortalWorldCamera@@3Unuvec_s@@A	src/nu2api/nu3d/unk_00734e80.cpp	struct nuvec_s NuPortalWorldCamera
-ref	steam:29f2d8c:?NuPortalWorldCamera@@3Unuvec_s@@A	src/nu2api/nu3d/unk_00734e80.cpp	struct nuvec_s NuPortalWorldCamera
 ref	gog:743a78:_putc	src/nu2api/nucore/implode_unk.cpp	_putc
 ref	steam:743a78:_putc	src/nu2api/nucore/implode_unk.cpp	_putc
 ref	gog:7438e5:_vfprintf	src/nu2api/nucore/implode_unk.cpp	_vfprintf

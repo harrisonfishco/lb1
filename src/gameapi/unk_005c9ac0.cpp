@@ -58,7 +58,7 @@ typedef struct SHARDPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x00960964
 extern SHARDSYS *ShardSys;
 // GLOBAL: LEGOBATMAN 0x0096096c
-extern char *Shard_OutputName;
+char *Shard_OutputName = "Got";
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);

@@ -887,7 +887,7 @@ void GizPanels_StoreProgress(void *world_ptr, void *unused, void *data) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0093e748
-extern char *g_unk0093e748;
+char *g_unk0093e748 = "ElecHand_Mach";
 
 void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count,
                          i32 max_sfx_count);

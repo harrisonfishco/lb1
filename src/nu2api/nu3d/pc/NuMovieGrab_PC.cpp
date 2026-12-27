@@ -860,7 +860,7 @@ struct Unk006ea520Obj {
   char pad0[0x30];
   i32 f30;
 };
-extern i32 g_unk_009a2194;
+i32 g_unk_009a2194 = -1;
 struct nueffecttex_s;
 extern nueffecttex_s *g_unk029dcc08;
 void FUN_006ea4b0(Unk006ea520Obj *obj);
@@ -1246,7 +1246,7 @@ struct Unk6eac90Obj {
   u8 disabled;
 };
 extern i32 g_shadowMethod;
-extern i32 g_unk009a727c;
+i32 g_unk009a727c = 1;
 
 // FUNCTION: LEGOBATMAN 0x006eac90
 void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
@@ -1923,7 +1923,7 @@ NUMTX RndrStateTransform;
 // GLOBAL: LEGOBATMAN 0x00b05940
 NUMTX RndrStateScaledTransform;
 // GLOBAL: LEGOBATMAN 0x009a1958
-extern f32 RndrStateTransformScale;
+f32 RndrStateTransformScale = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x006eb8b0
 u8 *Unk_006eb8b0(void) { return ((u8 *)&DAT_00b102c8); }

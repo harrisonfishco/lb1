@@ -8518,8 +8518,8 @@ i32 Action_SetShieldHitPoints(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-extern i32 g_unk0093b104;
-extern i32 g_unk0093b108;
+i32 g_unk0093b104 = -1;
+i32 g_unk0093b108 = -1;
 
 // FUNCTION: LEGOBATMAN 0x00471b00
 i32 Action_SetGenericGoon(AISYS_s *sys, AISCRIPTPROCESS_s *process,

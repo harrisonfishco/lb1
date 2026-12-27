@@ -194,10 +194,10 @@ extern GAMECHARACTERDATA_s *GCDataList;
 extern WORLDINFO_s *WORLD;
 extern i32 g_unk00ad1168[2];
 extern i32 HubArcadeScore[2];
-extern i32 HubArcadePointGoals[];
+i32 HubArcadePointGoals[5] = {5, 10, 25, 50};
 extern signed char g_unk0093f558;
 extern i32 g_unk009630a4;
-extern f32 g_unk00966918;
+f32 g_unk00966918 = -0.55f;
 extern i32 g_unk009631b0;
 extern i32 g_unk009631ac;
 void SetBonusWinner(i32 player);
@@ -339,7 +339,7 @@ struct ArcThreshold {
   u32 pad;
 };
 extern ArcThreshold g_unk0093f4f4[];
-extern signed char g_unk0093f550;
+signed char g_unk0093f550 = 0;
 // GLOBAL: LEGOBATMAN 0x00966914
 static f32 g_unk00966914 = 1.0f;
 

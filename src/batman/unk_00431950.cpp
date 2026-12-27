@@ -233,9 +233,9 @@ extern CHEAT_s g_unk009370c0;
 // GLOBAL: LEGOBATMAN 0x00941774
 extern i16 Unk00941774[][8];
 // GLOBAL: LEGOBATMAN 0x00941784
-extern i16 g_unk00941784;
+i16 g_unk00941784 = 1;
 // GLOBAL: LEGOBATMAN 0x009417a4
-extern i16 g_unk009417a4;
+i16 g_unk009417a4 = 3;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 FUN_00426f80(struct Unk426f80Obj *obj);
 
@@ -299,7 +299,7 @@ extern char ZeroRTL[];
 extern char *g_unk0093ab10[];
 extern i32 g_unk009c5a00;
 extern i32 g_unk00936e34;
-extern i32 g_unk00961b30;
+i32 g_unk00961b30 = 1;
 extern u8 g_unk00941058[];
 extern u8 g_unk009cae40[];
 
@@ -2564,7 +2564,7 @@ f32 g_unk009c5b30;
 f32 g_unk009c5b34;
 extern i32 last_chatter_sfx;
 // GLOBAL: LEGOBATMAN 0x0093a4c8
-extern i32 g_unk0093a4c8;
+i32 g_unk0093a4c8 = -1;
 extern f32 g_unk00aca890;
 // GLOBAL: LEGOBATMAN 0x0093a4c4
 extern i32 g_unk0093a4c4[2];

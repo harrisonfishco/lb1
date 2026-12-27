@@ -113,7 +113,7 @@ static void FUN_00415c20(char *part) {
 void *Unk_InlineUser_00415c20(void) { return (void *)FUN_00415c20; }
 
 // GLOBAL: LEGOBATMAN 0x009364c4
-extern u16 g_unk009364c4;
+u16 g_unk009364c4 = 65535;
 // GLOBAL: LEGOBATMAN 0x009364c8
 u16 g_unk009364c8 = 65535;
 // GLOBAL: LEGOBATMAN 0x009364fc

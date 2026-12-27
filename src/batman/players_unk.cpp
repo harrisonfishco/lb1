@@ -67,7 +67,7 @@ struct Unk43d630Obj {
 struct GameObject_s;
 GameObject_s *Player_FindByID(i32 id);
 // GLOBAL: LEGOBATMAN 0x0093af94
-extern f32 DEFENDTIME;
+f32 DEFENDTIME = 4.0f;
 
 // from saga-pc legogame/game_obj.cpp
 // FUNCTION: LEGOBATMAN 0x0043d630
@@ -300,7 +300,7 @@ static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
 // GLOBAL: LEGOBATMAN 0x0093ae68
 static i32 g_unk0093ae68 = 200000;
 f32 g_unk0093af4c = 0.1f;
-extern f32 g_unk0093af50[];
+f32 g_unk0093af50[4] = {0.0f, 0.0f, -0.05f};
 void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                        NUVEC *momentum, i32 count, f32 time,
                                        NUMTX *emitter_orientation,
@@ -814,7 +814,7 @@ void TakeHitRumble(GameObject_s *object);
 extern "C" i32 Player_HasInvincibility(GameObject_s *object);
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00941744
-extern f32 g_unk00941744;
+f32 g_unk00941744 = 0.1f;
 
 // from saga-pc legogame/game_obj.cpp
 // FUNCTION: LEGOBATMAN 0x0043ebf0
@@ -891,7 +891,9 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b,
 EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character);
 i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b);
-extern i16 g_unk009364f4, g_unk009364a0, g_unk00936408;
+i16 g_unk009364f4 = -1;
+extern i16 g_unk009364a0;
+extern i16 g_unk00936408;
 extern i32 g_unk0096058c;
 extern WORLDINFO_s *WORLD;
 
@@ -1000,7 +1002,7 @@ extern i32 g_unk00acb68c;
 // GLOBAL: LEGOBATMAN 0x00936e34
 extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x00961c4c
-extern u8 g_unk00961c4c;
+u8 g_unk00961c4c = 255;
 // GLOBAL: LEGOBATMAN 0x00960518
 extern i32 g_unk00960518;
 // GLOBAL: LEGOBATMAN 0x00960514
@@ -1024,7 +1026,7 @@ extern i32 g_unk009c5a04;
 // GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00960314
-extern i32 BonusWinner;
+i32 BonusWinner = -1;
 // GLOBAL: LEGOBATMAN 0x009cb0b0
 i32 g_unk009cb0b0;
 // GLOBAL: LEGOBATMAN 0x00942e4c
@@ -2224,7 +2226,7 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 u64 Cheats_CheckFlags(u64 flags);
 extern f32 g_unk009657e0;
 // GLOBAL: LEGOBATMAN 0x009657e4
-extern f32 g_unk009657e4;
+f32 g_unk009657e4 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00aca208
 extern i32 g_unk00aca208;
 extern i32 HIGHGAMEOBJECT;
@@ -2244,7 +2246,7 @@ extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x009cb0cc
 f32 g_unk009cb0cc;
 // GLOBAL: LEGOBATMAN 0x00942e38
-extern f32 g_unk00942e38;
+f32 g_unk00942e38 = 10.0f;
 // GLOBAL: LEGOBATMAN 0x00942e3c
 f32 g_unk00942e3c = 10.0f;
 extern nuvec_s plr_lastpos;
@@ -3198,7 +3200,7 @@ void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end,
 }
 
 // GLOBAL: LEGOBATMAN 0x00960114
-extern i32 gizmoerrorlogsize;
+i32 gizmoerrorlogsize = 2048;
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 // FUNCTION: LEGOBATMAN 0x005bbdd0
@@ -3630,7 +3632,7 @@ struct GIZACTIONDEFN_s {
 // GLOBAL: LEGOBATMAN 0x00ad1bcc
 extern "C" GIZACTIONDEFN_s *gizactiondefs;
 // GLOBAL: LEGOBATMAN 0x00960240
-extern i32 GizmoInfoVersion;
+i32 GizmoInfoVersion = 4;
 // GLOBAL: LEGOBATMAN 0x00967aec
 extern i32 gizspecial_gizmotype_id;
 
@@ -4463,7 +4465,7 @@ i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 // GLOBAL: LEGOBATMAN 0x00ab39bc
 void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
 // GLOBAL: LEGOBATMAN 0x0096069c
-extern f32 TOGGLEHOLDTIME;
+f32 TOGGLEHOLDTIME = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009606a0
 f32 TOGGLEREPEATTIME = 0.25f;
 // GLOBAL: LEGOBATMAN 0x009604fc
@@ -4473,11 +4475,11 @@ extern i32 g_unk0096049c;
 // GLOBAL: LEGOBATMAN 0x009604e0
 extern i32 g_unk009604e0;
 // GLOBAL: LEGOBATMAN 0x0095f738
-extern u32 GAMEPAD_TOGGLELEFT;
+u32 GAMEPAD_TOGGLELEFT = 5;
 // GLOBAL: LEGOBATMAN 0x0095f73c
-extern u32 g_unk0095f73c;
+u32 g_unk0095f73c = 10;
 // GLOBAL: LEGOBATMAN 0x0095f770
-extern u32 GAMEPAD_LIFT;
+u32 GAMEPAD_LIFT = 8;
 // GLOBAL: LEGOBATMAN 0x00960db8
 extern i32 LEGOHINT_FREEPLAYTOGGLE;
 // GLOBAL: LEGOBATMAN 0x009ca950
@@ -4785,9 +4787,9 @@ extern CHEAT_s g_unk00936f10[];
 // GLOBAL: LEGOBATMAN 0x00960b08
 extern i32 g_unk00960b08;
 // GLOBAL: LEGOBATMAN 0x00960674
-extern i32 g_unk00960674;
+i32 g_unk00960674 = 4;
 // GLOBAL: LEGOBATMAN 0x00960678
-extern i32 g_unk00960678;
+i32 g_unk00960678 = 6;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
@@ -4799,7 +4801,7 @@ struct Unk_GameObject1144 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00960b10
-extern i32 g_unk00960b10;
+i32 g_unk00960b10 = -1;
 
 // FUNCTION: LEGOBATMAN 0x005c2be0
 i32 Player_HasInvincibility(GameObject_s *object) {
@@ -5079,9 +5081,9 @@ extern f32 STATSPOSY;
 // GLOBAL: LEGOBATMAN 0x0094380c
 extern f32 g_unk0094380c;
 // GLOBAL: LEGOBATMAN 0x009606a4
-extern f32 PANEL_HITPOINTSX;
+f32 PANEL_HITPOINTSX = 0.65f;
 // GLOBAL: LEGOBATMAN 0x009606a8
-extern f32 PANEL_HEARTY;
+f32 PANEL_HEARTY = -0.045f;
 // GLOBAL: LEGOBATMAN 0x009606ac
 extern f32 HEARTSIZE;
 // GLOBAL: LEGOBATMAN 0x009606b8
@@ -5099,7 +5101,7 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00960308
-extern i32 pause_i_pad;
+i32 pause_i_pad = -1;
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 i32 CanDrawCoins(u32 arg);

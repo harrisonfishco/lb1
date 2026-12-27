@@ -146,7 +146,7 @@ WORLDINFO *WORLD = &WorldInfo[0];
 WORLDINFO *WorldInfo_CurrentlyActive(void) { return WORLD; }
 
 // GLOBAL: LEGOBATMAN 0x00960898
-extern WORLDINFO *LWORLD;
+WORLDINFO *LWORLD = WorldInfo;
 
 // FUNCTION: LEGOBATMAN 0x005c8160
 WORLDINFO *WorldInfo_CurrentlyLoading(void) { return LWORLD; }
@@ -309,7 +309,7 @@ LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void *CutScenePlayer_Active(void);
 
 // GLOBAL: LEGOBATMAN 0x009608a0
-extern i32 g_unk009608a0;
+i32 g_unk009608a0 = -1;
 extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00acb71c
 extern CutStopInfo_unk *g_unk00acb71c;
@@ -965,7 +965,7 @@ i32 FUN_005c9620(WORLDINFO *world, i32 level_index) {
 extern LEVELDATA_s *LastLData;
 extern int g_unk009629c4;
 extern int g_unk00aca34c;
-extern volatile i32 g_unk009608a8;
+volatile i32 g_unk009608a8 = -1;
 
 // FUNCTION: LEGOBATMAN 0x005c9800
 void WorldInfo_ClearAllIfScreenFaded(void) {
@@ -1009,7 +1009,7 @@ void FUN_005c9860(i32 unused) {
 // GLOBAL: LEGOBATMAN 0x009cac38
 i32 g_unk009cac38;
 // GLOBAL: LEGOBATMAN 0x0096089c
-extern i32 g_unk0096089c;
+i32 g_unk0096089c = -1;
 // GLOBAL: LEGOBATMAN 0x00ab39e4
 extern i32 g_unk00ab39e4;
 struct MISSIONDATA_s;

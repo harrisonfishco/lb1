@@ -1153,7 +1153,7 @@ extern i16 g_unk0096191c;
 // GLOBAL: LEGOBATMAN 0x00961920
 extern i16 g_unk00961920;
 // GLOBAL: LEGOBATMAN 0x00961714
-extern f32 g_unk00961714;
+f32 g_unk00961714 = 2.0f;
 
 struct Unk5e4080Obj {
   char pad0[0x50];

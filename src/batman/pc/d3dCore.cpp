@@ -1506,11 +1506,11 @@ struct Unk52b8b0View {
   u32 f744;
 };
 // GLOBAL: LEGOBATMAN 0x0094c096
-extern u8 g_unk0094c096;
+u8 g_unk0094c096 = 1;
 // GLOBAL: LEGOBATMAN 0x0094c098
-extern u8 g_unk0094c098;
+u8 g_unk0094c098 = 1;
 // GLOBAL: LEGOBATMAN 0x0094c099
-extern u8 g_unk0094c099;
+u8 g_unk0094c099 = 1;
 // GLOBAL: LEGOBATMAN 0x0094c09c
 extern i32 g_shadowMethod;
 // GLOBAL: LEGOBATMAN 0x0094c0a8
@@ -1518,11 +1518,11 @@ extern i32 g_unk0094c0a8;
 // GLOBAL: LEGOBATMAN 0x0094c0ac
 extern i32 g_unk0094c0ac;
 // GLOBAL: LEGOBATMAN 0x0094c0b0
-extern u8 g_unk0094c0b0;
+u8 g_unk0094c0b0 = 1;
 // GLOBAL: LEGOBATMAN 0x0094c0b1
-extern u8 g_unk0094c0b1;
+u8 g_unk0094c0b1 = 1;
 // GLOBAL: LEGOBATMAN 0x0094c0b3
-extern u8 g_unk0094c0b3;
+u8 g_unk0094c0b3 = 1;
 // GLOBAL: LEGOBATMAN 0x0094c0b5
 extern u8 g_unk0094c0b5;
 // GLOBAL: LEGOBATMAN 0x0094c0b7
@@ -2070,7 +2070,11 @@ struct Unk52c230Vec4 {
   f32 w;
 };
 // GLOBAL: LEGOBATMAN 0x0094e200
-extern Unk52c230Vec4 g_unk0094e200[8];
+Unk52c230Vec4 g_unk0094e200[8] = {
+    {{-0.5f, -0.5f, -0.5f}, 1.0f}, {{-0.5f, 0.5f, -0.5f}, 1.0f},
+    {{0.5f, 0.5f, -0.5f}, 1.0f},   {{0.5f, -0.5f, -0.5f}, 1.0f},
+    {{-0.5f, -0.5f, 0.5f}, 1.0f},  {{-0.5f, 0.5f, 0.5f}, 1.0f},
+    {{0.5f, 0.5f, 0.5f}, 1.0f},    {{0.5f, -0.5f, 0.5f}, 1.0f}};
 // GLOBAL: LEGOBATMAN 0x00866a80
 extern u16 g_unk00866a80[36];
 
@@ -2504,7 +2508,7 @@ void CD3DCoreStretch2::FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture) {
 }
 
 extern u8 g_unk0094c0c8;
-extern i32 g_unk0094c0cc;
+i32 g_unk0094c0cc = 0;
 extern HWND g_hwnd;
 extern i32(__stdcall *g_unk02a17b80)(HWND, i32, i32, i32);
 void FUN_00533400();
@@ -2523,7 +2527,8 @@ struct CD3DCorePresent {
 
 extern i32 g_shadowMethod;
 extern i32 g_unk0094c0a8;
-extern u8 g_unk0094c099, g_unk0094c09a;
+extern u8 g_unk0094c099;
+extern u8 g_unk0094c09a;
 
 // GLOBAL: LEGOBATMAN 0x0094c04c
 extern i32 g_unk0094c04c;
@@ -3094,9 +3099,12 @@ extern "C" void
 PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
                                 IDirect3DVertexDeclaration9 **decl);
 // GLOBAL: LEGOBATMAN 0x0094dff0
-extern D3DVERTEXELEMENT9 g_unk0094dff0[];
+D3DVERTEXELEMENT9 g_unk0094dff0[6] = {{0, 0, 3},       {0, 16, 1, 0, 5},
+                                      {255, 0, 17},    {0, 0, 1, 0, 9},
+                                      {0, 8, 1, 0, 5}, {255, 0, 17}};
 // GLOBAL: LEGOBATMAN 0x0094e020
-extern D3DVERTEXELEMENT9 g_unk0094e020[];
+D3DVERTEXELEMENT9 g_unk0094e020[4] = {
+    {0, 0, 3, 0, 9}, {0, 16, 4, 0, 10}, {0, 20, 1, 0, 5}, {255, 0, 17}};
 
 // FUNCTION: LEGOBATMAN 0x0052e2d0
 void CD3DCore::FUN_0052e2d0() {

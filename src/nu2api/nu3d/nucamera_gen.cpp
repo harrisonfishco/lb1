@@ -436,7 +436,7 @@ extern "C" void NuCameraSetReflect(NUCAMERA *camera, NUCAMERAREFLECT *reflect) {
   *reflect = global_reflect;
 }
 
-extern NUVEC cam_axes;
+NUVEC cam_axes = {1.0f, 1.0f, 1.0f};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

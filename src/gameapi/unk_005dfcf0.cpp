@@ -1380,7 +1380,7 @@ AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 // GLOBAL: LEGOBATMAN 0x00961664
-extern i32 g_unk00961664;
+i32 g_unk00961664 = -1;
 
 // FUNCTION: LEGOBATMAN 0x005e1f10
 void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,

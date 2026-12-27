@@ -32,7 +32,7 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x00968de4
-extern i16 g_unk00968de4;
+i16 g_unk00968de4 = 1;
 
 // Slots 0..16 are other virtuals; 17 is GetDisplayAspectRatio.
 class PointerDisplay {

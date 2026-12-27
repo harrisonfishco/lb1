@@ -293,7 +293,7 @@ void NuMtlAnimateShaderMtlTextures(f32 frame_time);
 void NuDisplayListAnimateMtls(f32 frame_time);
 
 // GLOBAL: LEGOBATMAN 0x009a7284
-extern f32 FrameMaterialAnimationSpeed;
+f32 FrameMaterialAnimationSpeed = 1.0f;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // inline: keeps VC8 from using this body's register use in NuMtlSpecialSetUV,
@@ -920,7 +920,7 @@ u8 *g_unk029dcddc;
 // GLOBAL: LEGOBATMAN 0x029dcde0
 u8 *g_unk029dcde0;
 // GLOBAL: LEGOBATMAN 0x009a1e70
-extern i32 g_unk009a1e70;
+i32 g_unk009a1e70 = 41943040;
 // GLOBAL: LEGOBATMAN 0x00b109a8
 extern u32 g_unkb109a8;
 // GLOBAL: LEGOBATMAN 0x00b109ac
@@ -1679,7 +1679,7 @@ typedef struct nugscn_s NUGSCN;
 // GLOBAL: LEGOBATMAN 0x029f1884
 static NUNATIVETEX **g_unk029f1884 = 0;
 
-extern int g_unk_009a7280;
+int g_unk_009a7280 = 16777215;
 
 // FUNCTION: LEGOBATMAN 0x00727f40
 void SetUnk009a7280(int v) { g_unk_009a7280 = v; }

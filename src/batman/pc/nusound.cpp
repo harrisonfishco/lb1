@@ -379,7 +379,7 @@ struct Unk5340f0Obj {
   Unk5340f0Slot *slots;
   void FUN_005340f0(const char *name, int i);
 };
-extern char *g_unk0094eaa0;
+char *g_unk0094eaa0 = ".ogg";
 
 // FUNCTION: LEGOBATMAN 0x005340f0
 void Unk5340f0Obj::FUN_005340f0(const char *name, int i) {
@@ -524,7 +524,7 @@ int Unk534180Obj::FUN_00534180(char *name, int index) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0094eaa4
-extern char *g_unk0094eaa4;
+char *g_unk0094eaa4 = ".wav";
 
 struct Unk534510Obj : Unk534180Obj {
   int FUN_00534510(char *name, int index);
@@ -864,8 +864,8 @@ bool Unk534980Obj::FUN_00534980(int a, int b, int *out) {
   return false;
 }
 
-extern float g_unk0094eaa8;
-extern f32 g_nuSoundFadeStart;
+float g_unk0094eaa8 = 15.0f;
+f32 g_nuSoundFadeStart = 2.0f;
 // FUNCTION: LEGOBATMAN 0x005349f0
 static int FUN_005349f0(NUVEC *out, NUVEC *v, int n) {
   NUMTX *m = (NUMTX *)g_unk009e6e20;
@@ -1313,7 +1313,7 @@ struct Unk009e6db0Record {
 // GLOBAL: LEGOBATMAN 0x0094eab8
 int g_unk0094eab8 = 1;
 // GLOBAL: LEGOBATMAN 0x0094eac0
-extern i32 PCStereoChannel1B;
+i32 PCStereoChannel1B = 3;
 // GLOBAL: LEGOBATMAN 0x009e6db0
 static Unk009e6db0Record *g_nuSoundUnk009e6db0;
 

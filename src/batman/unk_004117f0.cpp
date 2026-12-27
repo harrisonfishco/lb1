@@ -302,7 +302,7 @@ int FUN_005e5a20(Unk5e5a20Obj *o);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern f32 ai_moveradius;
 // GLOBAL: LEGOBATMAN 0x00935974
-extern f32 BatmanJumpDistance[];
+f32 BatmanJumpDistance[3] = {0.8f, 1.2f, 10000.0f};
 // GLOBAL: LEGOBATMAN 0x0093afa0
 extern f32 jump_stuck_time;
 // GLOBAL: LEGOBATMAN 0x00ab3648

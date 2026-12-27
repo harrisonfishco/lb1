@@ -1713,7 +1713,10 @@ NUVEC NuRndrDebRange;
 
 NUVEC NuRndrDebBase;
 
-extern NUVEC debris_box_corners[8];
+NUVEC debris_box_corners[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f},
+                               {-0.2f, 0.2f, -0.05f},  {0.2f, 0.2f, -0.05f},
+                               {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},
+                               {-0.5f, 0.5f, 0.8f},    {0.5f, 0.5f, 0.8f}};
 
 extern NUCAMERA global_camera;
 
@@ -2476,7 +2479,7 @@ struct Unk714d90Params {
   i32 enabled; // 0x20
 };
 // GLOBAL: LEGOBATMAN 0x009a6eac
-extern i32 g_unk009a6eac;
+i32 g_unk009a6eac = 1;
 // GLOBAL: LEGOBATMAN 0x029f2d48
 extern Unk714d90Params g_unk029f2d48;
 

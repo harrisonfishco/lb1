@@ -702,7 +702,7 @@ struct Unk006be0e0Proc;
 struct Unk4c6fa0Obj;
 
 // GLOBAL: LEGOBATMAN 0x0093ae64
-extern i32 g_unk0093ae64;
+i32 g_unk0093ae64 = 1;
 // GLOBAL: LEGOBATMAN 0x00aca418
 extern i32 g_unk00aca418;
 // GLOBAL: LEGOBATMAN 0x009ca95c

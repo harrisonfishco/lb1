@@ -51,17 +51,17 @@ i32 g_unk009cadf0[15];
 // GLOBAL: LEGOBATMAN 0x00a95ff8
 extern f32 g_unk00a95ff8;
 // GLOBAL: LEGOBATMAN 0x0094105a
-extern u8 g_unk0094105a;
+u8 g_unk0094105a = 191;
 // GLOBAL: LEGOBATMAN 0x0094105b
-extern u8 g_unk0094105b;
+u8 g_unk0094105b = 95;
 // GLOBAL: LEGOBATMAN 0x0094105c
-extern u8 g_unk0094105c;
+u8 g_unk0094105c = 128;
 // GLOBAL: LEGOBATMAN 0x0094105d
-extern u8 g_unk0094105d;
+u8 g_unk0094105d = 255;
 // GLOBAL: LEGOBATMAN 0x0094105e
-extern u8 g_unk0094105e;
+u8 g_unk0094105e = 31;
 // GLOBAL: LEGOBATMAN 0x0094105f
-extern u8 g_unk0094105f;
+u8 g_unk0094105f = 128;
 // GLOBAL: LEGOBATMAN 0x009cae41
 extern u8 g_unk009cae41;
 // GLOBAL: LEGOBATMAN 0x009cae42
@@ -230,7 +230,7 @@ extern u8 MENUFLASH1R;
 // GLOBAL: LEGOBATMAN 0x0099e3da
 extern u8 MENUFLASH1B;
 // GLOBAL: LEGOBATMAN 0x00969014
-extern i32 saveload_freespace;
+i32 saveload_freespace = 2048;
 // GLOBAL: LEGOBATMAN 0x0099efdc
 extern i32 SAVESIZE_ADDITIONAL;
 // GLOBAL: LEGOBATMAN 0x00ab0904
@@ -784,7 +784,7 @@ extern u32 g_unk0095f74c;
 // GLOBAL: LEGOBATMAN 0x00941070
 i32 g_unk00941070 = -1;
 // GLOBAL: LEGOBATMAN 0x00960310
-extern i32 g_unk00960310;
+i32 g_unk00960310 = 1;
 // GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
 void SuperCounters_SetFromSave(char *obj, u16 *mask, i32 n);
@@ -1057,7 +1057,7 @@ extern i32 readpads_always;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00936284
-extern i32 g_unk00936284;
+i32 g_unk00936284 = -1;
 // GLOBAL: LEGOBATMAN 0x00ad341c
 extern i32 saveload_status;
 // GLOBAL: LEGOBATMAN 0x00a97d70
@@ -1065,7 +1065,7 @@ extern f32 FadeSysFade;
 // GLOBAL: LEGOBATMAN 0x009c5a10
 extern i32 NewMode;
 // GLOBAL: LEGOBATMAN 0x0095f754
-extern u32 g_unk0095f754;
+u32 g_unk0095f754 = 256;
 // GLOBAL: LEGOBATMAN 0x0095f778
 extern u32 g_unk0095f778;
 // GLOBAL: LEGOBATMAN 0x0095f77c
@@ -1588,9 +1588,9 @@ i16 g_unk009cd8a8;
 // GLOBAL: LEGOBATMAN 0x00ad72c8
 extern i32 MenuStopDraw;
 // GLOBAL: LEGOBATMAN 0x00941058
-extern u8 g_unk00941058[];
+u8 g_unk00941058[1] = {255};
 // GLOBAL: LEGOBATMAN 0x00941059
-extern u8 g_unk00941059;
+u8 g_unk00941059 = 191;
 // GLOBAL: LEGOBATMAN 0x009cae40
 extern u8 g_unk009cae40[];
 
@@ -2303,3 +2303,5 @@ void MenuE3DrawConfirmReset(MENU *menu) {
 
 // FUNCTION: LEGOBATMAN 0x004b5e70
 void Unk_004b5e70(void) {}
+
+i32 saveload_autosave = -1;

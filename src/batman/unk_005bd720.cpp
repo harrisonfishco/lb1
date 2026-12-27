@@ -54,7 +54,7 @@ extern i32 memcard_autosaveenabled;
 // GLOBAL: LEGOBATMAN 0x00ad73a4
 extern i32 memcard_autosavedisabled;
 // GLOBAL: LEGOBATMAN 0x0096308c
-extern i32 g_unk0096308c;
+i32 g_unk0096308c = -1;
 // GLOBAL: LEGOBATMAN 0x00a95fc0
 extern TIMER PauseTimer;
 // GLOBAL: LEGOBATMAN 0x00a96008
@@ -177,7 +177,7 @@ void ClearPause() {
 // GLOBAL: LEGOBATMAN 0x009c5a10
 extern i32 NewMode;
 // GLOBAL: LEGOBATMAN 0x009608ac
-extern i32 reset_load;
+i32 reset_load = 1;
 
 // FUNCTION: LEGOBATMAN 0x005bdc30
 void NewGameMode() {
@@ -565,15 +565,15 @@ extern f32 g_unk0096549c;
 // GLOBAL: LEGOBATMAN 0x0095ed7c
 extern i32 g_unk0095ed7c[];
 // GLOBAL: LEGOBATMAN 0x0095ed80
-extern i32 g_unk0095ed80;
+i32 g_unk0095ed80 = -1;
 // GLOBAL: LEGOBATMAN 0x0095ed84
-extern i32 g_unk0095ed84;
+i32 g_unk0095ed84 = -1;
 // GLOBAL: LEGOBATMAN 0x0095ed88
-extern i32 g_unk0095ed88;
+i32 g_unk0095ed88 = -1;
 // GLOBAL: LEGOBATMAN 0x0095ed8c
-extern i32 g_unk0095ed8c;
+i32 g_unk0095ed8c = -1;
 // GLOBAL: LEGOBATMAN 0x0095ed90
-extern i32 g_unk0095ed90;
+i32 g_unk0095ed90 = -1;
 // GLOBAL: LEGOBATMAN 0x00adf738
 extern f32 g_unk00adf738;
 

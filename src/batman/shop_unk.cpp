@@ -1199,7 +1199,7 @@ extern i32 g_unk009c96e4;
 i32 g_unk00ab08f8;
 i32 g_unk00ab08d0;
 extern NUVEC4 g_unk00acb6f0[2];
-extern u32 g_unk00943dd0[3];
+u32 g_unk00943dd0[3] = {0};
 struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
@@ -3169,7 +3169,7 @@ static i32 g_unk009ccc08 = 0;
 // GLOBAL: LEGOBATMAN 0x00943e88
 f32 g_unk00943e88 = 0.125f;
 // GLOBAL: LEGOBATMAN 0x00943d3c
-extern char g_unk00943d3c[];
+char g_unk00943d3c[37] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 // GLOBAL: LEGOBATMAN 0x00ab08f0
 i32 g_unk00ab08f0;
 extern u8 *Game_CharacterSave;

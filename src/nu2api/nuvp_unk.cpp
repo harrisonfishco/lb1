@@ -209,7 +209,8 @@ f32 FUN_0071a6f0(f32 y) {
   return y;
 }
 
-extern numtx_s g_unk009a7220;
+numtx_s g_unk009a7220 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                         0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // FUNCTION: LEGOBATMAN 0x0071a710
 void FUN_0071a710(NUVPCURRENT *out) {
   if (out)

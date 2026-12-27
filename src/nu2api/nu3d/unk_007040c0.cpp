@@ -22,7 +22,7 @@ extern u16 cubeEdgeIndices[12][2];
 // GLOBAL: LEGOBATMAN 0x00897b90
 extern i32 cubeEdgeTopologies[12][2];
 // GLOBAL: LEGOBATMAN 0x009a76c8
-extern f32 PostShadowPlaneExtrusion;
+f32 PostShadowPlaneExtrusion = 120.0f;
 
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
   difference.x = a.x - b.x;
@@ -1491,7 +1491,7 @@ struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009a2348
-extern i32 g_unk009a2348;
+i32 g_unk009a2348 = 10;
 // GLOBAL: LEGOBATMAN 0x0094c0a8
 extern i32 g_unk0094c0a8;
 // GLOBAL: LEGOBATMAN 0x009d0968

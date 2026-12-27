@@ -38,7 +38,7 @@ typedef struct GIZPORTALPROGRESS_s {
 } GIZPORTALPROGRESS;
 
 // GLOBAL: LEGOBATMAN 0x009680d4
-extern char *g_unk009680d4; // "portal_"
+char *g_unk009680d4 = "portal_"; // "portal_"
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);

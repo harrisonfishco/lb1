@@ -155,7 +155,8 @@ struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 // GLOBAL: LEGOBATMAN 0x00966804
-extern char *minikit_direction_names[6];
+char *minikit_direction_names[6] = {"NegX", "PosX", "NegY",
+                                    "PosY", "NegZ", "PosZ"};
 
 int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
@@ -173,7 +174,7 @@ void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
   buffer->addr += (u32)CHARCOUNT * 4u;
 }
 
-extern char g_unk0096683c[];
+char g_unk0096683c[16] = "chars\\minikits\\";
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 
@@ -332,11 +333,11 @@ struct Unk00ad1080 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00966720
-extern i32 g_unk00966720;
+i32 g_unk00966720 = 1;
 // GLOBAL: LEGOBATMAN 0x0096671c
 extern i32 g_unk0096671c;
 // GLOBAL: LEGOBATMAN 0x00966750
-extern i32 g_unk00966750;
+i32 g_unk00966750 = 5599;
 // GLOBAL: LEGOBATMAN 0x00ab0598
 extern i32 dco_locatorposonly;
 // GLOBAL: LEGOBATMAN 0x009ca98c
@@ -571,7 +572,9 @@ i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type);
 
 // Stand-in for 0x00642e40 (lives in unk_00642690.cpp): gives FUN_00645f20 its
 // register convention.
-extern WORLDINFO_s *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00ab39e8
+extern WORLDINFO_s WorldInfo[];
+WORLDINFO_s *g_unk00960894 = WorldInfo;
 
 static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 dist;
@@ -1538,20 +1541,20 @@ extern i32 g_unk009631c4;
 // GLOBAL: LEGOBATMAN 0x009631c8
 extern i32 g_unk009631c8;
 // GLOBAL: LEGOBATMAN 0x0096681c
-extern f32 g_unk0096681c;
+f32 g_unk0096681c = -0.725f;
 // GLOBAL: LEGOBATMAN 0x00966820
-extern f32 g_unk00966820;
+f32 g_unk00966820 = -0.7f;
 // GLOBAL: LEGOBATMAN 0x00966824
 f32 g_unk00966824 = -1.275f;
 // GLOBAL: LEGOBATMAN 0x00966828
 f32 g_unk00966828 = -1.3f;
-extern f32 g_unk0096682c;
+f32 g_unk0096682c = 0.25f;
 // GLOBAL: LEGOBATMAN 0x00966830
-extern f32 g_unk00966830;
+f32 g_unk00966830 = 0.03f;
 // GLOBAL: LEGOBATMAN 0x00966834
-extern f32 g_unk00966834;
+f32 g_unk00966834 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00966838
-extern f32 g_unk00966838;
+f32 g_unk00966838 = -0.1f;
 
 // from saga-pc legoapi/minikits.cpp (_DrawMiniKitCount)
 // FUNCTION: LEGOBATMAN 0x00647850

@@ -1447,7 +1447,7 @@ extern u32 g_unk0095f74c; // GAMEPAD_DRIGHT
 // GLOBAL: LEGOBATMAN 0x0095f770
 extern u32 GAMEPAD_LIFT;
 // GLOBAL: LEGOBATMAN 0x0095f780
-extern f32 g_unk0095f780;
+f32 g_unk0095f780 = 0.4f;
 // GLOBAL: LEGOBATMAN 0x0093af9c
 extern f32 g_unk0093af9c; // OFFSCREEN_CATCHUP_TIME
 // GLOBAL: LEGOBATMAN 0x0099e294
@@ -3804,7 +3804,7 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 // GLOBAL: LEGOBATMAN 0x009363f8
 u16 g_unk009363f8 = 65535;
 // GLOBAL: LEGOBATMAN 0x009364e4
-extern u16 g_unk009364e4;
+u16 g_unk009364e4 = 65535;
 
 // ParaphernaliaCommunicate
 // FUNCTION: LEGOBATMAN 0x00424e90
@@ -4167,7 +4167,7 @@ static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
   }
 }
 
-extern i16 g_unk009363e0;
+i16 g_unk009363e0 = -1;
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 object_id, nuhspecial_s *special, i32 locator,
                            i32 second_locator, numtx_s *joints, i32 reflect,
@@ -4288,7 +4288,7 @@ struct Unk426270Sc {
   char *name;
 };
 // GLOBAL: LEGOBATMAN 0x00963c54
-extern i32 g_unk00963c54;
+i32 g_unk00963c54 = -1;
 // GLOBAL: LEGOBATMAN 0x00963fc4
 extern i32 g_unk00963fc4;
 // GLOBAL: LEGOBATMAN 0x00a94750
@@ -4300,7 +4300,7 @@ extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x0093693c
 i32 g_unk0093693c = 1;
 // GLOBAL: LEGOBATMAN 0x00936940
-extern i32 g_unk00936940;
+i32 g_unk00936940 = -1;
 struct EXTRAMODEL_s;
 // GLOBAL: LEGOBATMAN 0x009363ac
 extern EXTRAMODEL_s *g_unk009363ac;
@@ -4393,13 +4393,13 @@ void FUN_00426270(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009363bc
-extern i16 g_unk009363bc;
+i16 g_unk009363bc = -1;
 // GLOBAL: LEGOBATMAN 0x009363c0
-extern i16 g_unk009363c0;
+i16 g_unk009363c0 = -1;
 // GLOBAL: LEGOBATMAN 0x009364e8
 extern i16 g_unk009364e8;
 // GLOBAL: LEGOBATMAN 0x00936944
-extern f32 g_unk00936944;
+f32 g_unk00936944 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x009c58d0
 f32 g_unk009c58d0;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -4590,9 +4590,9 @@ struct GCDataView2 {
 struct NUHGOBJ_EVAL;
 i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object);
 
-extern u8 g_unk00936b4c[];
-extern u8 g_unk00936b50[];
-extern u8 g_unk00936b54[];
+u8 g_unk00936b4c[4] = {2, 4, 6};
+u8 g_unk00936b50[4] = {1, 3, 5};
+u8 g_unk00936b54[4] = {8, 9, 10};
 
 // FUNCTION: LEGOBATMAN 0x00426960
 struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object) {
@@ -4660,7 +4660,7 @@ struct Unk4269a0Obj {
 // GLOBAL: LEGOBATMAN 0x009ca894
 i32 g_unk009ca894;
 // GLOBAL: LEGOBATMAN 0x009363fc
-extern i16 g_unk009363fc;
+i16 g_unk009363fc = -1;
 i32 FUN_005e76b0(struct Unk5e76b0Obj *o);
 i32 FUN_005e7810(struct Unk5e76b0Obj *o);
 struct GameObject_s;
@@ -4774,11 +4774,11 @@ static void FUN_00426c50(char *obj) {
   *(u32 *)(obj + 0x1584) |= 1 << g_unk00936b4c[qrand() / 21846];
 }
 
-extern u8 g_unk00936b58[];
-extern u8 g_unk00936b5c[];
-extern u8 g_unk00936b60[];
-extern u8 g_unk00936b64[];
-extern u8 g_unk00936b68[];
+u8 g_unk00936b58[4] = {9, 11, 13};
+u8 g_unk00936b5c[4] = {8, 10, 12};
+u8 g_unk00936b60[4] = {18, 19, 20};
+u8 g_unk00936b64[4] = {3, 5, 7};
+u8 g_unk00936b68[4] = {2, 4, 6};
 extern u8 g_unk00936b6c[];
 
 // FUNCTION: LEGOBATMAN 0x00426d10
@@ -5369,7 +5369,7 @@ struct Unk427de0Flags {
   u32 hi : 6;
 };
 // GLOBAL: LEGOBATMAN 0x00936400
-extern i16 g_unk00936400;
+i16 g_unk00936400 = -1;
 char *Unk_FindItemByIds(i32 id);
 struct Unk427de0F1fc {
   u32 lo : 13;
@@ -5744,7 +5744,7 @@ struct Unk429060TerLayer {
 // GLOBAL: LEGOBATMAN 0x00936f60
 extern CHEAT_s g_unk00936f60;
 // GLOBAL: LEGOBATMAN 0x0096323c
-extern i32 g_unk0096323c;
+i32 g_unk0096323c = -1;
 // GLOBAL: LEGOBATMAN 0x009c5980
 i32 g_unk009c5980;
 // GLOBAL: LEGOBATMAN 0x00a9476c
@@ -6481,7 +6481,7 @@ void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
 
 i32 Unk59b640(Unk59b640Info *info, i32 a, i32 b);
 // GLOBAL: LEGOBATMAN 0x009363d4
-extern i16 g_unk009363d4;
+i16 g_unk009363d4 = -1;
 // GLOBAL: LEGOBATMAN 0x00936438
 extern i16 g_unk00936438;
 // GLOBAL: LEGOBATMAN 0x0093643c
@@ -6592,25 +6592,28 @@ struct RemoteNumberText_unk {
   f32 scale_add;  // 0x10
 };
 // GLOBAL: LEGOBATMAN 0x00935750
-extern RemoteNumberText_unk g_unk00935750[3];
+RemoteNumberText_unk g_unk00935750[3] = {
+    {0, 0.04f, -0.0175f, 0.7f, 0.3f},
+    {(i16 *)&g_unk009363c0, 0.0375f, -0.035f, 0.65f, 0.3f},
+    {(i16 *)&g_unk009364e4, 0.0375f, -0.035f, 0.65f, 0.3f}};
 // GLOBAL: LEGOBATMAN 0x0093691c
 i32 g_unk0093691c = 1;
 // GLOBAL: LEGOBATMAN 0x00936920
 u16 g_unk00936920[6] = {42323, 0, 59038, 65535, 45594, 65535};
 // GLOBAL: LEGOBATMAN 0x0093692c
-extern nuvec_s g_unk0093692c;
+nuvec_s g_unk0093692c = {0.0295f, -0.0215f, -0.0548f};
 // GLOBAL: LEGOBATMAN 0x00936f30
 extern CHEAT_s g_unk00936f30;
 // GLOBAL: LEGOBATMAN 0x009363b4
-extern i16 g_unk009363b4;
+i16 g_unk009363b4 = -1;
 // GLOBAL: LEGOBATMAN 0x009363b8
-extern i16 g_unk009363b8;
+i16 g_unk009363b8 = -1;
 // GLOBAL: LEGOBATMAN 0x00936408
-extern i16 g_unk00936408;
+i16 g_unk00936408 = -1;
 // GLOBAL: LEGOBATMAN 0x009363e0
 extern i16 g_unk009363e0;
 // GLOBAL: LEGOBATMAN 0x00936498
-extern i16 g_unk00936498;
+i16 g_unk00936498 = -1;
 // GLOBAL: LEGOBATMAN 0x00961974
 extern i16 g_unk00961974;
 // GLOBAL: LEGOBATMAN 0x00aca578
@@ -6624,7 +6627,7 @@ extern u16 dco_prerotatez;
 // GLOBAL: LEGOBATMAN 0x00ab059c
 extern i32 dco_normalize;
 // GLOBAL: LEGOBATMAN 0x00961c5c
-extern f32 BoltShootParameter;
+f32 BoltShootParameter = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00964bc4
 extern f32 ForceGlowTime;
 // GLOBAL: LEGOBATMAN 0x00a96078

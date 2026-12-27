@@ -618,7 +618,7 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
 }
 
 extern nuvec_s g_unk009c59e4;
-extern f32 g_unk009622fc;
+f32 g_unk009622fc = 10.0f;
 f32 brickimpactwait;
 void KillPart(PART_s *part, i32 reason);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
@@ -2039,7 +2039,7 @@ struct AreaMenuView5fc600 {
   i32 f64;
   i32 f68;
 };
-extern i32 g_unk009629c4;
+i32 g_unk009629c4 = -1;
 extern i32 ChallengeMode;
 
 extern LEVELDATA *LDataList;

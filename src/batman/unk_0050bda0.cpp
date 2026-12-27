@@ -743,7 +743,7 @@ struct APICHARSYS_s;
 extern APICHARSYS_s *apicharsys;
 // GLOBAL: LEGOBATMAN 0x00936544
 extern u16 g_unk00936544;
-extern f32 g_unk00945724;
+f32 g_unk00945724 = 2.0f;
 extern i32 pickup_gizmotype_id;
 extern i32 minicut_gizmotype_id;
 struct CHARACTERMODEL_s;

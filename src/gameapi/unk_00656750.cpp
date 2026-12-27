@@ -204,7 +204,7 @@ struct Obj00656ba0 {
 
   void Set(i32 unused, i32 randomise, i32 flag);
 };
-extern i32 g_unk00967214;
+i32 g_unk00967214 = 1;
 
 struct Entry00656a10 {
   void *id;

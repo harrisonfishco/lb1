@@ -627,7 +627,7 @@ void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
   }
 }
 
-extern f32 g_unk0094380c;
+f32 g_unk0094380c = 1.255f;
 extern f32 g_unk00965314;
 f32 g_unk00943860 = 2000000.0f;
 // GLOBAL: LEGOBATMAN 0x00a96030
@@ -635,7 +635,7 @@ TIMER SuperStoryTimer;
 // GLOBAL: LEGOBATMAN 0x00ab0858
 extern i32 SuperStoryScore;
 extern i32 g_unk00ab0870;
-extern i32 SuperStoryEpisode;
+i32 SuperStoryEpisode = -1;
 void Text_MakeScore(u32 score, char *text);
 void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember, f32 phase,
                     i32 red, i32 green, i32 blue);
@@ -795,7 +795,7 @@ extern OPTIONSSAVE_s *Game_OptionsSave;
 // GLOBAL: LEGOBATMAN 0x00ab3990
 i32 g_unk00ab3990;
 // GLOBAL: LEGOBATMAN 0x009364d0
-extern i16 g_unk009364d0;
+i16 g_unk009364d0 = -1;
 struct Unk4208f0Level;
 // GLOBAL: LEGOBATMAN 0x009ca870
 extern Unk4208f0Level *g_unk009ca870;
@@ -807,10 +807,10 @@ f32 PANEL3DMULX;
 f32 PANEL3DMULY;
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x009606c8
-extern HeartSlot_004ddc80 g_unk009606c8;
+HeartSlot_004ddc80 g_unk009606c8 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
 // GLOBAL: LEGOBATMAN 0x009606e0
-extern HeartSlot_004ddc80 g_unk009606e0;
-extern u32 g_unk009606f8;
+HeartSlot_004ddc80 g_unk009606e0 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
+u32 g_unk009606f8 = 0;
 
 // from saga-pc legogame/panel.cpp DrawHitPoints
 // FUNCTION: LEGOBATMAN 0x004ddc80
@@ -1018,7 +1018,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
 f32 g_unk009437cc = -0.5f;
-extern f32 g_unk009437d0;
+f32 g_unk009437d0 = 0.5f;
 extern char **TTab;
 i16 g_unk009cd9d4;
 
@@ -1077,11 +1077,11 @@ i32 TrueHeroBarActive(void);
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 // GLOBAL: LEGOBATMAN 0x00943814
-extern f32 ICONX;
+f32 ICONX = 0.775f;
 // GLOBAL: LEGOBATMAN 0x00943810
-extern f32 MissionPlayerIconSize;
+f32 MissionPlayerIconSize = 0.16f;
 // GLOBAL: LEGOBATMAN 0x009437e8
-extern f32 MissionDropInAlpha;
+f32 MissionDropInAlpha = 0.5f;
 // GLOBAL: LEGOBATMAN 0x009437e0
 f32 g_unk009437e0 = -0.4f;
 // GLOBAL: LEGOBATMAN 0x00963cc8
@@ -1123,7 +1123,7 @@ extern f32 PANEL_HITPOINTSX;
 // GLOBAL: LEGOBATMAN 0x009606a8
 extern f32 PANEL_HEARTY;
 // GLOBAL: LEGOBATMAN 0x009606ac
-extern f32 HEARTSIZE;
+f32 HEARTSIZE = 0.195f;
 // GLOBAL: LEGOBATMAN 0x009437e4
 f32 HudDropInX = 0.685f;
 // GLOBAL: LEGOBATMAN 0x009437ec
@@ -1143,13 +1143,13 @@ extern ArcThreshold g_unk0093f4f4[];
 // GLOBAL: LEGOBATMAN 0x0093f550
 extern i8 g_unk0093f550;
 // GLOBAL: LEGOBATMAN 0x009437f8
-extern f32 HudScoreX;
+f32 HudScoreX = 0.61f;
 // GLOBAL: LEGOBATMAN 0x009437f0
-extern f32 PANEL_COINX;
+f32 PANEL_COINX = 0.65f;
 // GLOBAL: LEGOBATMAN 0x009437f4
 extern f32 PANEL_COINY;
 // GLOBAL: LEGOBATMAN 0x00943804
-extern f32 HudScoreScale;
+f32 HudScoreScale = 0.375f;
 // GLOBAL: LEGOBATMAN 0x00965304
 extern f32 HudCoinAdjustY;
 // GLOBAL: LEGOBATMAN 0x00943800
@@ -1159,15 +1159,15 @@ i32 g_unk00aca438;
 // GLOBAL: LEGOBATMAN 0x00aca42c
 extern i32 g_unk00aca42c;
 // GLOBAL: LEGOBATMAN 0x0094381c
-extern f32 REDBRICKPOSX;
+f32 REDBRICKPOSX = 0.725f;
 // GLOBAL: LEGOBATMAN 0x00943820
-extern f32 REDBRICKPOSY;
+f32 REDBRICKPOSY = -0.745f;
 // GLOBAL: LEGOBATMAN 0x00943824
 f32 REDBRICKPOS2X = 1.275f;
 // GLOBAL: LEGOBATMAN 0x00943828
 f32 REDBRICKPOS2Y = -1.255f;
 // GLOBAL: LEGOBATMAN 0x00943818
-extern f32 PANEL_REDBRICKSCALE;
+f32 PANEL_REDBRICKSCALE = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00a96008
 extern f32 DoubleScoreTime;
 // GLOBAL: LEGOBATMAN 0x00aca578
@@ -1481,8 +1481,8 @@ void Panel_Clear() {
 
 i32 g_unk009ccae0;
 extern i32 g_unk009ccadc;
-extern f32 BOSSHEARTY;
-extern f32 BOSSHEARTSIZE;
+f32 BOSSHEARTY = 0.47f;
+f32 BOSSHEARTSIZE = 0.2f;
 f32 g_unk009606c0 = 0.6125f;
 f32 g_unk009606c4 = 0.16f;
 extern u32 g_unk009606f8;

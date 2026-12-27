@@ -237,7 +237,10 @@ struct PlayCorner {
 #include "../nu2api/numath/numtx.h"
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
-extern NUVEC PlayPlaneCorners[4];
+NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
+                             {0.85f, 0.85f, 1.0f},
+                             {-0.85f, -0.85f, 1.0f},
+                             {0.85f, -0.85f, 1.0f}};
 f32 PP_dist = 5.0f;
 i32 PlayPlanesUseRenderMtx;
 extern KEEP_SCREEN_PLANE PlayPlane[6];

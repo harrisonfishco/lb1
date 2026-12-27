@@ -126,7 +126,7 @@ extern const f32 g_unk0085948c;
 extern i32 g_unk00965484;
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-extern f32 g_unk00965488;
+f32 g_unk00965488 = 0.7f;
 extern GameObject_s *Player[8];
 
 // GLOBAL: LEGOBATMAN 0x00960544
@@ -588,7 +588,7 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
   }
 }
 
-extern f32 g_unk0096549c;
+f32 g_unk0096549c = 1.0f;
 struct Unk00638420Inner {
   char padb8[0xb8];
   f32 fb8;
@@ -721,8 +721,8 @@ void FUN_006386f0(char *obj, i32 flag) {
   }
 }
 
-extern i32 g_unk00960e44;
-extern i32 g_unk00960e48;
+i32 g_unk00960e44 = -1;
+i32 g_unk00960e48 = -1;
 
 // Whether a player on a takeover can use the sound effect *sfx.
 // FUNCTION: LEGOBATMAN 0x00638860

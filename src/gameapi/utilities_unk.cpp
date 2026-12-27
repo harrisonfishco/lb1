@@ -333,7 +333,7 @@ u16 TurnRotAntiClockwise(u16 current, u16 target, i32 rate) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
-extern nuvec_s v001;
+nuvec_s v001 = {0.0f, 0.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x005ae950
 f32 PushingTowardsAngle(u16 input_angle, u16 direction) {
@@ -354,7 +354,7 @@ void AnglesBetweenPoints(nuvec_s *from, nuvec_s *to, u16 *vertical,
 }
 
 // GLOBAL: LEGOBATMAN 0x0095fd14
-extern nuvec_s v100;
+nuvec_s v100 = {1.0f};
 
 // FUNCTION: LEGOBATMAN 0x005aea20
 i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
@@ -527,7 +527,7 @@ struct CHARPLATFORMSYS_s {
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x0095fd44
-extern u32 LAYER_HOVERIGNORE;
+u32 LAYER_HOVERIGNORE = 0xffffffff;
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
@@ -1821,9 +1821,9 @@ struct DcoCutScene {
 };
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x0095fd60
-extern i32 dco_id;
+i32 dco_id = -1;
 // GLOBAL: LEGOBATMAN 0x0095fd64
-extern f32 dco_reflectcoord;
+f32 dco_reflectcoord = 2000000.0f;
 // GLOBAL: LEGOBATMAN 0x00ab0588
 void *dco_gcdata;
 // GLOBAL: LEGOBATMAN 0x00ab058c

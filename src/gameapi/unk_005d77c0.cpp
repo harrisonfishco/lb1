@@ -360,7 +360,7 @@ Unk5d8480Mtl *g_unk00ac6f6c;
 // GLOBAL: LEGOBATMAN 0x00ac6f54
 Unk5d8480Mtl *g_unk00ac6f54;
 // GLOBAL: LEGOBATMAN 0x00961054
-extern f32 g_unk00961054;
+f32 g_unk00961054 = 2.0f;
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                          void *material);
 

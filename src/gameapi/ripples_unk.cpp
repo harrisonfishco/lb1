@@ -118,7 +118,7 @@ void RippleEffects_Configure(WORLDINFO_s *world, char *config) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00967124
-extern char *RippleEffectNames[2];
+char *RippleEffectNames[2] = {"watereffect", "forcefield"};
 
 // FUNCTION: LEGOBATMAN 0x00655e50
 i32 LookupRippleEffectIndex(char *name) {

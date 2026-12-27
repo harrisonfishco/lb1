@@ -264,7 +264,7 @@ extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00963898
 i32 last_hub_area = -1;
 // GLOBAL: LEGOBATMAN 0x00963894
-extern i32 hub_new_level;
+i32 hub_new_level = -1;
 // GLOBAL: LEGOBATMAN 0x009630b4
 extern i32 g_unk009630b4; // door menu for bonus areas
 // GLOBAL: LEGOBATMAN 0x009630b8

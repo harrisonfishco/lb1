@@ -3866,13 +3866,14 @@ struct Unk029f2cbcBlur {
 // GLOBAL: LEGOBATMAN 0x029f2cbc
 extern Unk029f2cbcBlur g_unk029f2cbc;
 // GLOBAL: LEGOBATMAN 0x009a6ea8
-extern i32 g_unk009a6ea8;
+i32 g_unk009a6ea8 = 1;
 // GLOBAL: LEGOBATMAN 0x02a11868
 NUMTX g_unk02a11868;
 // GLOBAL: LEGOBATMAN 0x02a118a8
 NUMTX g_unk02a118a8;
 extern NUMTX vmtx;
-extern NUMTX g_unk009a6f10;
+NUMTX g_unk009a6f10 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 extern f32 g_unk00adf688;
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -4212,7 +4213,7 @@ struct OCTREE_STACK_ENTRY {
   NUVISIOCTREENODE *node;
   i32 next_child;
 };
-extern i32 OctreeDrawBounds;
+i32 OctreeDrawBounds = 1;
 i32 FUN_00715be0(NUVEC *, NUVEC *, NUMTX *, f32, i32, f32 *);
 
 // FUNCTION: LEGOBATMAN 0x00715140
@@ -4300,7 +4301,7 @@ void NuVisiOctree(Unk0072fd50Result *result) {
 }
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-extern f32 g_unk009a6ecc;
+f32 g_unk009a6ecc = 0.1f;
 extern f32 g_unk029e3b10;
 extern f32 g_unk029e3b14;
 // GLOBAL: LEGOBATMAN 0x009a7090
@@ -4417,19 +4418,26 @@ void FUN_006eb340(void);
 // GLOBAL: LEGOBATMAN 0x009a6f10
 extern NUMTX g_unk009a6f10;
 // GLOBAL: LEGOBATMAN 0x009a6f90
-extern NUMTX g_unk009a6f90;
+NUMTX g_unk009a6f90 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a6fd0
-extern NUMTX g_unk009a6fd0;
+NUMTX g_unk009a6fd0 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a7010
-extern numtx_s vpc_sci_mtx;
+numtx_s vpc_sci_mtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a7050
-extern numtx_s vpc_vport_mtx;
+numtx_s vpc_vport_mtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                         0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a70d0
-extern NUMTX g_unk009a70d0;
+NUMTX g_unk009a70d0 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a7110
-extern NUMTX g_unk009a7110;
+NUMTX g_unk009a7110 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009a7150
-extern NUMTX g_unk009a7150;
+NUMTX g_unk009a7150 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x029f19d8
 extern NUMTX NuCameraScalingTemplate;
 // GLOBAL: LEGOBATMAN 0x029f3394
@@ -4449,9 +4457,9 @@ extern f32 g_unk029e3c6c;
 // GLOBAL: LEGOBATMAN 0x029edc9c
 extern f32 g_unk029edc9c;
 // GLOBAL: LEGOBATMAN 0x009a1e48
-extern i32 g_unk009a1e48;
+i32 g_unk009a1e48 = 4096;
 // GLOBAL: LEGOBATMAN 0x009a1e4c
-extern i32 g_unk009a1e4c;
+i32 g_unk009a1e4c = 4096;
 // GLOBAL: LEGOBATMAN 0x029f1be8
 extern i32 g_unk029f1be8;
 // GLOBAL: LEGOBATMAN 0x029f1bfc
@@ -4733,8 +4741,13 @@ struct TbView {
   i32 visible;
 };
 
-extern i32 g_timeBarEngineColours[];
-extern i32 g_timeBarDefaultColours[];
+i32 g_timeBarEngineColours[10] = {2130706559, 2130738944, 2130739024,
+                                  2135981904, 2130706512, 2134917247,
+                                  2139029504, 2135949312};
+i32 g_timeBarDefaultColours[16] = {
+    64,         572662336,   17472,      34880,      1140850752, -2013265856,
+    1140868160, -2013231040, 4456512,    8912960,    4473920,    8947776,
+    1145307200, -2004352960, 1145324608, -2004318144};
 
 #define TB_ALIGN(x) (((x) + 3) & ~3)
 #define TB_FILE                                                                \

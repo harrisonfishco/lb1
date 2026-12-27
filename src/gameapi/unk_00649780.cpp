@@ -418,7 +418,7 @@ f32 g_unk00966a7c = 0.004f;
 // GLOBAL: LEGOBATMAN 0x0096661c
 extern i32 g_unk0096661c;
 // GLOBAL: LEGOBATMAN 0x00969604
-extern nuvec_s g_unk00969604;
+nuvec_s g_unk00969604 = {0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;
 // GLOBAL: LEGOBATMAN 0x00961a88

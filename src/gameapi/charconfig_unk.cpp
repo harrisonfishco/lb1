@@ -3425,7 +3425,7 @@ extern APICHARSYS_s *apicharsys;
 extern variptr_u superbuffer_end;
 extern variptr_u permbuffer_ptr;
 extern variptr_u permbuffer_end;
-extern i32 g_unk00963fc4;
+i32 g_unk00963fc4 = 1;
 extern i32 g_unk00acd754;
 
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,

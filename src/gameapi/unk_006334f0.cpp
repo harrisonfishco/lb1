@@ -85,7 +85,7 @@ typedef struct GIZMOPICKUPPROGRESS_s {
 } GIZMOPICKUPPROGRESS;
 
 // GLOBAL: LEGOBATMAN 0x00965300
-extern char *GizmoPickup_OutputName;
+char *GizmoPickup_OutputName = "Collected";
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -136,13 +136,13 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00aca57c
 extern i32 g_unk00aca57c;
 // GLOBAL: LEGOBATMAN 0x009652cc
-extern f32 AreaPickupScale;
+f32 AreaPickupScale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x00ab0848
 extern f32 DrawBuildUpTime;
 // GLOBAL: LEGOBATMAN 0x009652c8
-extern f32 g_unk009652c8;
+f32 g_unk009652c8 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00ab056c
@@ -686,7 +686,7 @@ extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x009652d0
-extern f32 AreaPickupGravity;
+f32 AreaPickupGravity = -10.0f;
 
 // FUNCTION: LEGOBATMAN 0x006347e0
 static f32 GizmoPickupsAreaScaleUnk006347e0(i32 area) {

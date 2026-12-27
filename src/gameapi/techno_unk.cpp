@@ -31,7 +31,7 @@ struct nuvec_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void Hint_SetComplete(i32 id);
-extern i32 g_unk00960df8;
+i32 g_unk00960df8 = -1;
 
 struct ViewA_005a7d20 {
   char pad0[0x78];
@@ -1126,7 +1126,7 @@ static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095fc14
-extern nuvec_s GrapplePointOffset;
+nuvec_s GrapplePointOffset = {0.0f, -0.023f, 0.169f};
 // GLOBAL: LEGOBATMAN 0x00a97e48
 extern GRAPPLE DynamicGrapple[4];
 
@@ -2049,7 +2049,7 @@ struct Unk5abb10 {
   u8 pad9cc[0x112c - 0x9cc];
   Unk5abb10Inner *p112c;
 };
-extern i32 g_unk0095fc20;
+i32 g_unk0095fc20 = 1;
 
 // FUNCTION: LEGOBATMAN 0x005abb10
 static void Unk_005abb10(Unk5abb10 *obj) {
@@ -2523,7 +2523,7 @@ struct CHARACTERMODEL_s;
 struct HeadObj;
 
 // GLOBAL: LEGOBATMAN 0x0095f728
-extern u32 g_unk0095f728;
+u32 g_unk0095f728 = 64;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095fc24

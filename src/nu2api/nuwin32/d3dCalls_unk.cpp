@@ -320,13 +320,13 @@ u32 CpuUnk9d6ce4;
 // GLOBAL: LEGOBATMAN 0x009d6d08
 i32 CpuFeaturesDetected;
 // GLOBAL: LEGOBATMAN 0x0094e440
-extern CpuVendorWords CpuVendorAmd;
+CpuVendorWords CpuVendorAmd = {1752462657, 1769238117, 1145913699};
 // GLOBAL: LEGOBATMAN 0x0094e450
-extern CpuVendorWords CpuVendorCyrix;
+CpuVendorWords CpuVendorCyrix = {1769109827, 1936607608, 1684104564};
 // GLOBAL: LEGOBATMAN 0x0094e460
-extern CpuVendorWords CpuVendorName;
+CpuVendorWords CpuVendorName = {1061109567, 1061109567, 1061109567};
 // GLOBAL: LEGOBATMAN 0x0094e470
-extern CpuVendorWords CpuVendorNoCpuid;
+CpuVendorWords CpuVendorNoCpuid = {1867407199, 1431323487, 1600078921};
 // GLOBAL: LEGOBATMAN 0x0094e480
 extern CpuVendorWords CpuVendorIntel;
 

@@ -157,8 +157,8 @@ struct debris_chunk_control_s;
 extern debris_chunk_control_s **freechunkcontrols;
 struct debris_render_chunk_s;
 extern debris_render_chunk_s *ParticleChunkToRender;
-extern i32 debrischunks;
-extern i32 debrischunksglass;
+i32 debrischunks = 256;
+i32 debrischunksglass = 32;
 void DebReAlloc(debris_key_s *key, i32 particle_count);
 void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
@@ -169,8 +169,8 @@ extern f32 g_unk008513fc;
 extern f32 globaltime;
 // GLOBAL: LEGOBATMAN 0x00a28c7c
 extern f32 panelglobaltime;
-extern f32 g_debrisSetterF32;
-extern f32 debris_thinning_level;
+f32 g_debrisSetterF32 = 0.016666668f;
+f32 debris_thinning_level = 1.0f;
 extern i32 forced_debris_thinning;
 f32 NuFmin(f32 a, f32 b);
 f32 NuFmax(f32 a, f32 b);
@@ -699,9 +699,9 @@ void DebrisProcessAllocation(void) {
 extern f32 debris_thinning_level;
 extern i32 forced_debris_thinning;
 extern i32 debris_render_group;
-extern i32 debris_detail_level;
+i32 debris_detail_level = 4;
 // GLOBAL: LEGOBATMAN 0x0095dedc
-extern i32 debrisseed;
+i32 debrisseed = 6031769;
 
 f32 NuFmin(f32 a, f32 b);
 f32 NuFmax(f32 a, f32 b);
@@ -1091,7 +1091,7 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
 
 extern i32 DebrisGlassInitialized;
 
-extern i32 g_unk0095da8c;
+i32 g_unk0095da8c = -1;
 extern i32 freedebchkptrg;
 int NuTexUnk006e6220(int a, int b);
 int NuTexUnk006e6230(int a);
@@ -4104,7 +4104,7 @@ struct Fse2Key {
   char pad328[0x330 - 0x328];
 };
 // GLOBAL: LEGOBATMAN 0x0095deb8
-extern i32 update_debris_enabled;
+i32 update_debris_enabled = 1;
 extern char *g_unk_00a28cc0;
 // Takes the stand-in's address so it keeps the original's stack convention.
 void *Unk_AddrUser_00558580(void) { return (void *)SetSfxBitOnByIndex; }
@@ -4241,7 +4241,9 @@ struct Unk5835b0Eff {
 };
 #define DT ((Unk5835b0Eff **)(DebEffectView **)debtab)
 i32 g_unk00a2958c;
-extern i32 g_unk0095e060, freeDmaDebType, debinf_count;
+i32 g_unk0095e060 = 1;
+extern i32 freeDmaDebType;
+extern i32 debinf_count;
 
 void FUN_00581ca0(i32 a);
 

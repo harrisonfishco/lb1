@@ -1007,7 +1007,10 @@ i32 g_unk00961c38 = -1;
 i32 g_unk00961c3c = -1;
 i32 g_unk00961c40 = -1;
 i32 g_unk00961c44 = -1;
-extern u16 g_unk009364c0, g_unk0093648c, g_unk009364c4, g_unk00936548;
+u16 g_unk009364c0 = 65535;
+extern u16 g_unk0093648c;
+extern u16 g_unk009364c4;
+u16 g_unk00936548 = 65535;
 bolt_s *Bolt_Add(struct BoltObj_s *owner, NUVEC *position, NUMTX *matrix,
                  i32 type_id, u32 hit_flags);
 void Hint_SetComplete(i32 id);
@@ -1167,7 +1170,7 @@ extern f32 g_unk009c8fe8;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00960ce8
-extern f32 g_unk00960ce8;
+f32 g_unk00960ce8 = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00859b84
 extern char g_unk00859b84[];
 

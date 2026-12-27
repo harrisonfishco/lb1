@@ -1571,3 +1571,14 @@ i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
 
 // FUNCTION: LEGOBATMAN 0x00655760
 void Unk_00655760(void) {}
+
+FLOWCONDITIONTYPE ConditionTypes[7] = {
+    {0, "All"},  {1, "Any"},
+    {2, "None"}, {3, "Sum", GizFlowConfigSumBox},
+    {4, "loop"}, {5, "exactly", GizFlowConfigSumBox},
+    {-1}};
+
+extern const FLOWBOX_CALLBACKS flowbox_callbacks[3] = {
+    {ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},
+    {0, ProcessConditionFlowBox, CheckOutputConditionFlowBox},
+    {0, ProcessActionFlowBox, CheckOutputActionFlowBox}};

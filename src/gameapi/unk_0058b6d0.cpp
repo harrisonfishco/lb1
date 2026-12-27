@@ -2184,9 +2184,13 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095e268
-extern char *g_unk0095e268[16];
+char *g_unk0095e268[16] = {"ID 0",  "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
+                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
+                           "ID 12", "ID 13", "ID 14", "ID 15"};
 // GLOBAL: LEGOBATMAN 0x0095e2a8
-extern char *g_unk0095e2a8[16];
+char *g_unk0095e2a8[16] = {"NO ID", "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
+                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
+                           "ID 12", "ID 13", "ID 14", "ID 15"};
 
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058b070
@@ -3657,7 +3661,7 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
   }
 }
 
-extern f32 g_unk0095e224;
+f32 g_unk0095e224 = 0.25f;
 
 struct Unk58f250V4 {
   f32 x, y, z, w;

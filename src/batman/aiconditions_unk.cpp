@@ -293,7 +293,7 @@ extern i16 id_DRAGBOMBWATER;
 extern i16 id_DRAGBOMBLAND;
 extern i16 id_DRAGBOMBSPACE;
 // GLOBAL: LEGOBATMAN 0x00936494
-extern i16 g_unk00936494;
+i16 g_unk00936494 = -1;
 // GLOBAL: LEGOBATMAN 0x0093b0a4
 f32 g_unk0093b0a4 = 0.5f; // OpponentSelectionHysteresis
 // GLOBAL: LEGOBATMAN 0x009c5ff0
@@ -4085,7 +4085,7 @@ f32 draw_attention_distance = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0093afa8
 static f32 GameAiPartyFollowSpacing = 0.2f;
 // GLOBAL: LEGOBATMAN 0x0093afa0
-extern f32 jump_stuck_time;
+f32 jump_stuck_time = 0.1f;
 // GLOBAL: LEGOBATMAN 0x0093af90
 i32 GameAiLosDivisor = 2;
 // GLOBAL: LEGOBATMAN 0x009c5828
@@ -4954,7 +4954,7 @@ struct TeleportNodeView {
 // GLOBAL: LEGOBATMAN 0x009ca7dc
 i32 g_unk009ca7dc;
 // GLOBAL: LEGOBATMAN 0x0093af9c
-extern f32 g_unk0093af9c;
+f32 g_unk0093af9c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00936550
 i16 g_unk00936550 = -1;
 // GLOBAL: LEGOBATMAN 0x00936554

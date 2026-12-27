@@ -66,7 +66,7 @@ f32 g_unk00936034 = 6.0f;
 f32 g_unk00936038 = 4.0f;
 f32 g_unk0093603c = 5.0f;
 f32 g_unk00936044 = 6.0f;
-extern f32 g_unk00936040;
+f32 g_unk00936040 = 10.0f;
 
 // FUNCTION: LEGOBATMAN 0x004161e0
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,

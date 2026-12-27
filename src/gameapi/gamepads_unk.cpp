@@ -126,7 +126,7 @@ extern GAMEAUDIO *GameAudio;
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
-extern u16 g_unk009364b8;
+u16 g_unk009364b8 = 65535;
 extern i32 g_unk009604ac;
 struct CHARACTERMODEL_s;
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation);
@@ -381,7 +381,7 @@ void AddSfxIdUnique0059f2d0(i32 sfx, i32 *list, i32 *count, i32 max) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095ed74
-extern f32 sticky_attack_timeout[2];
+f32 sticky_attack_timeout[2] = {1.0f, 6.0f};
 
 // FUNCTION: LEGOBATMAN 0x0059f320
 void GameAudio_SetActionMusicTimes(f32 initial_delay, f32 hold_time) {
@@ -501,7 +501,7 @@ void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
 // GLOBAL: LEGOBATMAN 0x00a95da4
 f32 chattersfxwait;
 // GLOBAL: LEGOBATMAN 0x0095ed98
-extern i32 last_chatter_sfx;
+i32 last_chatter_sfx = -1;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
@@ -1583,15 +1583,15 @@ extern LEVELDATA_s *CREDITS_LDATA;
 // GLOBAL: LEGOBATMAN 0x00a97ba4
 FRAME_PAD *g_unk00a97ba4;
 // GLOBAL: LEGOBATMAN 0x0095f724
-extern u32 g_unk0095f724;
+u32 g_unk0095f724 = 2048;
 // GLOBAL: LEGOBATMAN 0x0095f740
-extern u32 g_unk0095f740;
+u32 g_unk0095f740 = 4096;
 // GLOBAL: LEGOBATMAN 0x0095f744
-extern u32 g_unk0095f744;
+u32 g_unk0095f744 = 16384;
 // GLOBAL: LEGOBATMAN 0x0095f748
-extern u32 g_unk0095f748;
+u32 g_unk0095f748 = 32768;
 // GLOBAL: LEGOBATMAN 0x0095f74c
-extern u32 g_unk0095f74c;
+u32 g_unk0095f74c = 8192;
 
 // FUNCTION: LEGOBATMAN 0x005a3260
 void Unk_005a3260(void) {}
@@ -2049,13 +2049,13 @@ void Hint_SetComplete(i32 id);
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 current, i32 a);
 // GLOBAL: LEGOBATMAN 0x0095f72c
-extern u32 g_unk0095f72c;
+u32 g_unk0095f72c = 128;
 // GLOBAL: LEGOBATMAN 0x0095f730
-extern u32 g_unk0095f730;
+u32 g_unk0095f730 = 32;
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00960e00
-extern i32 g_unk00960e00;
+i32 g_unk00960e00 = -1;
 // GLOBAL: LEGOBATMAN 0x00a97dbc
 extern f32 g_unk00a97dbc[];
 
@@ -2179,3 +2179,7 @@ void Unk_InlineUser_gamepads_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
 }
+
+GAMEAUDIO *GameAudio = &GameAudio_Default;
+
+i32 g_unk0095f750 = 2128;

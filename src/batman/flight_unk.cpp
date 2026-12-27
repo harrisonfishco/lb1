@@ -100,7 +100,7 @@ void Flight_Init(WORLDINFO *world) {
 
 #include "../nu2api/nu3d/nuhspecial.h"
 i32 g_unk009ca8b8;
-extern u8 g_unk00961c48;
+u8 g_unk00961c48 = 255;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 struct nuvec_s *NuSpecialGetPos(struct nuhspecial_s *sp);
@@ -166,9 +166,9 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00961c4c
 extern u8 g_unk00961c4c;
 // GLOBAL: LEGOBATMAN 0x00961c54
-extern i16 g_unk00961c54;
+i16 g_unk00961c54 = -1;
 // GLOBAL: LEGOBATMAN 0x00961c58
-extern i16 g_unk00961c58;
+i16 g_unk00961c58 = -1;
 
 // FUNCTION: LEGOBATMAN 0x005111f0
 void Flight_Update(WORLDINFO *world) {
@@ -326,7 +326,7 @@ i32 TurnOnCraneDirtyHack() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00936538
-extern i16 g_unk00936538; // character id the hack applies to
+i16 g_unk00936538 = -1; // character id the hack applies to
 
 // FUNCTION: LEGOBATMAN 0x005117d0
 i32 CraneDirtyHackCheck(FLIGHTOBJ *obj, FLIGHTOBJ *other) {

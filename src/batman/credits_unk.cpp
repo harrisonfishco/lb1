@@ -112,7 +112,7 @@ extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00a958c0
 extern variptr_u characterbuffer_end;
 // GLOBAL: LEGOBATMAN 0x00935480
-extern i32 CHARACTERBUFFERSIZE;
+i32 CHARACTERBUFFERSIZE = 41943040;
 
 // Annotated where the class is defined (unk_00512060.cpp).
 struct LoadScreenDisplay {
@@ -575,7 +575,7 @@ void Unk_InlineUser_004a6f40(char *a, char *b) {
 extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x009363b0
 extern i16 g_9363b0[2];
-extern i16 g_9363b2;
+i16 g_9363b2 = -1;
 extern f32 g_unk009cadec;
 struct Unk004b3560Progress;
 extern Unk004b3560Progress g_unk00ab365eProgress[2];
@@ -640,7 +640,7 @@ i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
 void NuCameraSet(i32 a);
 // GLOBAL: LEGOBATMAN 0x0093fa38
-extern f32 g_unk0093fa38;
+f32 g_unk0093fa38 = 3.0f;
 
 // FUNCTION: LEGOBATMAN 0x004a72d0
 void Titles_Draw(void *world) {
@@ -786,8 +786,8 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
-extern f32 g_unk00963450;
-extern f32 g_unk0096345c;
+f32 g_unk00963450 = -0.745f;
+f32 g_unk0096345c = 1.0f;
 f32 g_unk0093faa4 = 0.75f;
 
 // 0xdc-byte entries of WORLDINFO_s::processors.
@@ -889,7 +889,7 @@ static void FUN_004a7a80(WORLDINFO_s *world, LEVEL_PROGRESS *progress) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00963244
-extern i32 LevSafePlatID[2];
+i32 LevSafePlatID[2] = {-1, -1};
 // GLOBAL: LEGOBATMAN 0x009c9fd0
 extern i32 g_unk009c9fd0[8];
 // GLOBAL: LEGOBATMAN 0x009c9ff0
@@ -998,7 +998,7 @@ i32 g_unk0093fa50 = 15;
 // GLOBAL: LEGOBATMAN 0x0093fa58
 f32 g_unk0093fa58 = 0.475f;
 // GLOBAL: LEGOBATMAN 0x0093fa5c
-extern char *g_unk0093fa5c;
+char *g_unk0093fa5c = "LoadScreen_Blip";
 // GLOBAL: LEGOBATMAN 0x0093fa60
 i32 g_unk0093fa60 = -1;
 // GLOBAL: LEGOBATMAN 0x0093fa14
@@ -1288,7 +1288,7 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x009389ec
-extern char *g_unk009389ec;
+char *g_unk009389ec = "moustache";
 // GLOBAL: LEGOBATMAN 0x00936f30
 extern CHEAT_s g_unk00936f30;
 // GLOBAL: LEGOBATMAN 0x00a97cf0
@@ -1617,7 +1617,7 @@ extern StreamState00ab39d0 g_unk00ab39d0;
 // GLOBAL: LEGOBATMAN 0x00ab39d8
 extern i32 g_unk00ab39d8;
 // GLOBAL: LEGOBATMAN 0x0093fa20
-extern volatile i32 g_unk0093fa20;
+volatile i32 g_unk0093fa20 = 1;
 
 i32 FUN_005fa160(i32 area);
 i32 FUN_006115a0();
@@ -3706,7 +3706,7 @@ extern volatile i32 g_unk009608a8;
 // GLOBAL: LEGOBATMAN 0x009cac38
 extern i32 g_unk009cac38;
 // GLOBAL: LEGOBATMAN 0x00940f40
-extern i32 g_unk00940f40;
+i32 g_unk00940f40 = 1;
 // GLOBAL: LEGOBATMAN 0x00a97d6c
 extern FadeSystem FadeSys;
 // GLOBAL: LEGOBATMAN 0x00940ee0
@@ -3734,9 +3734,9 @@ struct HubCharInfo;
 extern HubCharInfo *g_9ca7ac;
 
 // GLOBAL: LEGOBATMAN 0x00963454
-extern f32 g_unk00963454;
+f32 g_unk00963454 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00963458
-extern f32 g_unk00963458;
+f32 g_unk00963458 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00a97c54
 extern f32 MainRenderTime;
 // GLOBAL: LEGOBATMAN 0x009ca99c
@@ -3800,7 +3800,8 @@ struct SfxThingManager;
 // GLOBAL: LEGOBATMAN 0x00ad2a50
 extern SfxThingManager *g_sfxThingManager;
 // GLOBAL: LEGOBATMAN 0x009441a0
-extern i32 (*g_unk009441a0)(void);
+int Ret6_004f6840();
+i32 (*g_unk009441a0)(void) = Ret6_004f6840;
 
 void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s);
 i32 WorldInfo_OtherLevel(WORLDINFO_s *world);
@@ -4485,7 +4486,7 @@ extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x009363bc
 extern i16 g_unk009363bc;
 // GLOBAL: LEGOBATMAN 0x009364e8
-extern i16 g_unk009364e8;
+i16 g_unk009364e8 = -1;
 // GLOBAL: LEGOBATMAN 0x00936480
 i16 g_unk00936480 = -1;
 // GLOBAL: LEGOBATMAN 0x0093647c
@@ -4499,7 +4500,7 @@ extern i32 g_unk009cced4;
 // GLOBAL: LEGOBATMAN 0x00940ee4
 u32 g_unk00940ee4 = 1;
 // GLOBAL: LEGOBATMAN 0x0093e824
-extern f32 g_unk0093e824;
+f32 g_unk0093e824 = 5.76f;
 // GLOBAL: LEGOBATMAN 0x009c8fe8
 f32 g_unk009c8fe8 = g_unk0093e824 * 3.0;
 // GLOBAL: LEGOBATMAN 0x00ad435c

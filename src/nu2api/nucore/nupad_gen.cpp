@@ -1090,7 +1090,7 @@ int NuMemFileOpenSize(int file) {
 int NuMcFileOpenSize(int file) { return 0; }
 
 // GLOBAL: LEGOBATMAN 0x0099f280
-extern char *iop_image_name;
+char *iop_image_name = "ioprp300.img";
 
 void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
 
@@ -1833,7 +1833,7 @@ static FILEEXTINFO extensions[0x60];
 // GLOBAL: LEGOBATMAN 0x00ad7630
 static int num_extensions;
 // GLOBAL: LEGOBATMAN 0x0099f270
-extern int g_unk0099f270;
+int g_unk0099f270 = -1;
 
 bool IsUnk0094c0bbSet(void);
 
@@ -3867,7 +3867,7 @@ extern i32 g_unk009d1334;
 // GLOBAL: LEGOBATMAN 0x00b038d0
 extern void (*nuapi_endframe_callbackfn)(void);
 // GLOBAL: LEGOBATMAN 0x0099f298
-extern int nuapi_min_delay;
+int nuapi_min_delay = 20;
 // GLOBAL: LEGOBATMAN 0x00af6500
 f32 elapsedShaderTimeAPI;
 // GLOBAL: LEGOBATMAN 0x029f3ee4
@@ -8484,3 +8484,5 @@ int Unk006de9e0(int file, void *buf, int size, int offset) {
   }
   return read;
 }
+
+char *rdp_multichar_tokens = rdp_default_multichar_tokens;

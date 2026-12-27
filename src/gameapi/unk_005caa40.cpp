@@ -2084,3 +2084,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
     GizBuildItPushAwayFromEnd(player);
   }
 }
+
+i16 g_unk00960a2c[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+
+i32 g_unk00960a28 = 7;

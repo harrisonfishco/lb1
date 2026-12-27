@@ -3247,7 +3247,7 @@ typedef struct NURAND {
 } NURAND;
 
 // GLOBAL: LEGOBATMAN 0x00969730
-extern NURAND global_rand;
+NURAND global_rand = {1};
 
 // FUNCTION: LEGOBATMAN 0x0068b5d0
 void NuRandSetSeed(NURAND *rand, int seed) {

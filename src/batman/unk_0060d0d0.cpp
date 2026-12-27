@@ -38,7 +38,7 @@ int NuStrCpy(char *dst, const char *src);
 void Unk_0060d010(void);
 
 // GLOBAL: LEGOBATMAN 0x00963184
-extern i32 g_unk00963184;
+i32 g_unk00963184 = 100;
 // GLOBAL: LEGOBATMAN 0x00aca8ac
 LEVELDATA *g_unk00aca8ac;
 // GLOBAL: LEGOBATMAN 0x00aca8b0

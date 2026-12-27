@@ -1625,7 +1625,7 @@ i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation,
 // GLOBAL: LEGOBATMAN 0x00a94758
 void *RedirectAnimList;
 // GLOBAL: LEGOBATMAN 0x0095ea68
-extern char RedirectAnimDir[];
+char RedirectAnimDir[19] = "chars\\commonanims\\";
 
 // FUNCTION: LEGOBATMAN 0x00599030
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list,

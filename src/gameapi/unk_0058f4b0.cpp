@@ -27,13 +27,13 @@ extern RTL_SET *curr_set;
 struct ChainOwnerB;
 extern ChainOwnerB *g_unk02a125cc;
 extern char Placeable_CurrentLedFile;
-extern f32 g_unk0095e228;
+f32 g_unk0095e228 = 2.0f;
 struct Unk58f350IV3 {
   i32 a, b, c;
 };
 // GLOBAL: LEGOBATMAN 0x00ad3b60
 extern nuvec_s APIObjectZeroMomentumPC;
-extern Unk58f350IV3 g_unk00969610;
+Unk58f350IV3 g_unk00969610 = {0, 0, 1065353216};
 i32 g_unk00a37464;
 
 #include "../nu2api/numath/nuvec.h"
@@ -156,3 +156,5 @@ RTL_SET *Unk0058f4b0Set::GetIndexedSet(u32 i) {
   }
   return 0;
 }
+
+f32 g_unk0095e22c = 1.0f;

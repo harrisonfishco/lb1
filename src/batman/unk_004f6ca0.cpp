@@ -44,7 +44,8 @@ struct SpecialInit {
       f544;
   SpecialInit();
 };
-extern f32 g_unk008515b0, g_unk00944260;
+extern f32 g_unk008515b0;
+f32 g_unk00944260 = 0.075f;
 
 struct ClearView2 {
   i32 i0;
@@ -213,9 +214,9 @@ struct numtx_s;
 extern i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *sp, numtx_s *m);
 extern void FUN_0063e140(f32 v);
 // GLOBAL: LEGOBATMAN 0x00944140
-extern f32 g_unk00944140;
+f32 g_unk00944140 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0094413c
-extern f32 g_unk0094413c;
+f32 g_unk0094413c = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00944134
 u16 g_unk00944134 = 2730;
 // GLOBAL: LEGOBATMAN 0x00944138
@@ -223,9 +224,9 @@ u16 g_unk00944138 = 24576;
 // GLOBAL: LEGOBATMAN 0x00944144
 f32 g_unk00944144 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00944128
-extern nuvec_s g_unk00944128;
+nuvec_s g_unk00944128 = {-0.5f, -0.5f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009440dc
-extern nuvec_s g_unk009440dc;
+nuvec_s g_unk009440dc = {0.16f, 0.16f, 0.16f};
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x009cca74
@@ -316,8 +317,8 @@ struct SpecialMtx {
 };
 void *g_unk009cd0c8;
 // GLOBAL: LEGOBATMAN 0x00944058
-extern char g_unk00944058[];
-extern char g_unk00944078[];
+char g_unk00944058[9] = "esrb_ten";
+char g_unk00944078[9] = "esrb_ten";
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 struct Unk4f4ea0Game {
@@ -826,7 +827,7 @@ f32 g_unk00944198 = 3.0f;
 f32 g_unk0094419c = -1.0f;
 extern f32 g_unk00944148, g_unk0094414c;
 volatile i32 g_unk009cced8; // set by the loading thread
-extern char *g_unk00944154;
+char *g_unk00944154 = "Ident_WB_Batman";
 i32 g_unk009ccf04;
 extern i32 g_unk00a28b4c;
 // GLOBAL: LEGOBATMAN 0x00a28b50
@@ -834,7 +835,7 @@ extern i32 NOMUSIC;
 extern f32 FRAMETIME;
 f32 g_unk009cd0b4;
 #include "../gameapi/gamepads_unk.h"
-extern volatile i32 g_unk00944098;
+volatile i32 g_unk00944098 = 1;
 void Unk_006cf0c0(struct instnugcutscene_s *cutscene);
 void instNuGCutSceneStart(struct instnugcutscene_s *instance);
 extern void rtlFrameUpdate(f32 frame_time);
@@ -1134,7 +1135,7 @@ extern APIDEBRISSYS_s *perm_debrissys;
 // GLOBAL: LEGOBATMAN 0x009c5b24
 extern RIPPLE_SET *g_unk009c5b24;
 // GLOBAL: LEGOBATMAN 0x009622f8
-extern i32 g_unk009622f8;
+i32 g_unk009622f8 = -1;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x00935c04
@@ -1237,7 +1238,7 @@ void LoadPerm1(void) {
 }
 
 extern nugscn_s *g_unk00a958b4;
-extern char *g_unk00940f38;
+char *g_unk00940f38 = "mem_card";
 extern char *g_unk0093837c;
 
 // FUNCTION: LEGOBATMAN 0x004f67d0
@@ -2008,7 +2009,7 @@ void initHose();
 // GLOBAL: LEGOBATMAN 0x00936288
 extern char g_unk00936288[];
 // GLOBAL: LEGOBATMAN 0x00936570
-extern char g_unk00936570[];
+char g_unk00936570[8] = {-1, -1, 0, 0, -1, -1, -1, -1};
 struct COLLECTION;
 // GLOBAL: LEGOBATMAN 0x009c58a0
 extern COLLECTION g_unk009c58a0;
@@ -2041,7 +2042,7 @@ extern i32 g_unk00963fc4;
 // GLOBAL: LEGOBATMAN 0x00a94750
 extern i32 g_unk00a94750;
 // GLOBAL: LEGOBATMAN 0x0096595c
-extern f32 g_unk0096595c;
+f32 g_unk0096595c = 0.6f;
 // GLOBAL: LEGOBATMAN 0x00acd808
 SPECIALMOVEFIXUP_s *g_unk00acd808;
 // GLOBAL: LEGOBATMAN 0x00aca894
@@ -2783,3 +2784,8 @@ void FUN_004f84b0(void) {
 
 // FUNCTION: LEGOBATMAN 0x004f9840
 void Unk_004f9840(void) {}
+
+BatIdentChar g_slots944158[4] = {{0, "batman", "batman_titles", 1050905},
+                                 {0, "batman", "batman", 1050905},
+                                 {0, "henchman", "r_goon", 99},
+                                 {0, "bat", "bat", 1}};

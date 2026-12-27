@@ -44,7 +44,7 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00600860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // GLOBAL: LEGOBATMAN 0x00969650
-extern f32 g_unk00969650[8];
+f32 g_unk00969650[8] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x00600880
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
@@ -683,7 +683,7 @@ struct Unk601750Obj {
   char padec[0x220 - 0xec];
   char *p220;
 };
-extern f32 g_unk00962c44;
+f32 g_unk00962c44 = 1.0f;
 static f32 g_unk00962db0 = 0.5f;
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);

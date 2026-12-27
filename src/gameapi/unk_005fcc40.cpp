@@ -631,7 +631,7 @@ i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e) { return Unk_005fd970(e); }
 // GLOBAL: LEGOBATMAN 0x0096055c
 extern i32 g_unk0096055c; // the zipup special move
 // GLOBAL: LEGOBATMAN 0x00960ddc
-extern i32 g_unk00960ddc; // the zipup hint
+i32 g_unk00960ddc = -1; // the zipup hint
 // GLOBAL: LEGOBATMAN 0x009619e4
 extern i16 g_unk009619e4;
 // GLOBAL: LEGOBATMAN 0x00961a1c

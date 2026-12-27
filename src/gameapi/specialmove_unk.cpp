@@ -708,7 +708,7 @@ u32 FUN_0062f2e0(i32 idx, u32 mask) {
 }
 
 extern i32 nbaddies_can_see_players;
-extern u16 g_unk00936530;
+u16 g_unk00936530 = 65535;
 extern i32 g_unk009ca8a8;
 struct WorldInfo0062f320 {
   char pad0[0x12c];
@@ -880,7 +880,7 @@ extern i32 g_unk00960ea4;
 // GLOBAL: LEGOBATMAN 0x00960ea8
 extern i32 g_unk00960ea8;
 // GLOBAL: LEGOBATMAN 0x00964fb4
-extern f32 g_unk00964fb4;
+f32 g_unk00964fb4 = 8.0f;
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void Player_ClearContext(GameObject_s *object, i32 mode);

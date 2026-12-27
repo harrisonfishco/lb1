@@ -170,7 +170,7 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
 struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623cc
 extern ClimbType_s ClimbTypes[32];
-extern i32 g_unk00960e34;
+i32 g_unk00960e34 = -1;
 void Hint_SetComplete(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x006370f0

@@ -321,7 +321,7 @@ f32 g_unk00a97d1c;
 // GLOBAL: LEGOBATMAN 0x00a97d20
 f32 g_unk00a97d20;
 // GLOBAL: LEGOBATMAN 0x0095f83c
-extern f32 g_unk0095f83c;
+f32 g_unk0095f83c = 24.0f;
 // GLOBAL: LEGOBATMAN 0x00a97d24
 f32 g_unk00a97d24;
 
@@ -1013,8 +1013,8 @@ void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
 }
 
 extern i32 g_unk00acb7e8;
-extern i32 g_unk0095f628;
-extern i32 g_unk0095f62c;
+i32 g_unk0095f628 = -1;
+i32 g_unk0095f62c = -1;
 
 // GLOBAL: LEGOBATMAN 0x00a97d4c
 f32 g_unk00a97d4c;
@@ -1387,7 +1387,7 @@ i32 g_unk00a97d54; // old_pause_state
 // GLOBAL: LEGOBATMAN 0x00a97d68
 i32 (*g_unk00a97d68)(void); // PauseRenderOffFn
 // GLOBAL: LEGOBATMAN 0x0095f84c
-extern i32 g_unk0095f84c; // clear_screen_onstill
+i32 g_unk0095f84c = 1; // clear_screen_onstill
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused; // Paused
 // GLOBAL: LEGOBATMAN 0x00ab0950
@@ -1712,3 +1712,5 @@ void Unk_005a63a0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005a63b0
 void Unk_005a63b0(char *unused) {}
+
+i32 g_unk0095f834 = 1;

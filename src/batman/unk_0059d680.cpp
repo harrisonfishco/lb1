@@ -41,7 +41,7 @@ LANGUAGEDATA g_unk0095ec80[] = {{2, g_unk0099e3e8},
                                 {10, g_unk0099e3fc},
                                 {-1, 0}};
 // GLOBAL: LEGOBATMAN 0x0095eb94
-extern i32 LANGUAGECOUNT;
+i32 LANGUAGECOUNT = 6;
 
 // from saga legoapi/menus/core/text.cpp
 // FUNCTION: LEGOBATMAN 0x0059d6a0
@@ -67,19 +67,19 @@ void Text_SetLanguage(i32 language, i32 unused) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095eb70
-extern char *txtpath_ENGLISH;
+char *txtpath_ENGLISH = "english";
 // GLOBAL: LEGOBATMAN 0x0095eb74
-extern char *txtpath_eb74;
+char *txtpath_eb74 = "french";
 // GLOBAL: LEGOBATMAN 0x0095eb78
-extern char *txtpath_eb78;
+char *txtpath_eb78 = "german";
 // GLOBAL: LEGOBATMAN 0x0095eb7c
-extern char *txtpath_eb7c;
+char *txtpath_eb7c = "italian";
 // GLOBAL: LEGOBATMAN 0x0095eb80
-extern char *txtpath_eb80;
+char *txtpath_eb80 = "spanish";
 // GLOBAL: LEGOBATMAN 0x0095eb84
-extern char *txtpath_eb84;
+char *txtpath_eb84 = "danish";
 // GLOBAL: LEGOBATMAN 0x0095eb88
-extern char *txtpath_eb88;
+char *txtpath_eb88 = "japanese";
 
 // saga legoapi/menus/core/text.cpp; case order from the jump targets
 // FUNCTION: LEGOBATMAN 0x0059d700
@@ -101,3 +101,5 @@ char *Text_GetLanguagePath(i32 language) {
     return txtpath_ENGLISH;
   }
 }
+
+LANGUAGEDATA *Text_LanguageList = g_unk0095ec80;

@@ -1209,8 +1209,14 @@ void Cls00673370::Fn() {
   fc8 = 0;
 }
 
-extern f32 g_unk00968670[3];
-extern char *g_unk00968568[];
+f32 g_unk00968670[3] = {0.0f};
+char *g_unk00968568[16] = {
+    "MenuIcon_Hat",        "MenuIcon_Hair",    "MenuIcon_Head",
+    "MenuIcon_Weapons",    "MenuIcon_Special", "MenuIcon_Arms",
+    "MenuIcon_Hands",      "MenuIcon_Cape",    "MenuIcon_Body",
+    "MenuIcon_Underpants", "MenuIcon_Legs",    "MenuIcon_Random",
+    "MenuIcon_ChangeName", "MenuIcon_Swap",    "MenuIcon_TestDrive",
+    "MenuIcon_Exit"};
 
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;

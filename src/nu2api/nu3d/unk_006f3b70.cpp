@@ -881,8 +881,12 @@ static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix) {
   out->m[14] = saved;
   out->m[15] = matrix->m[15];
 }
+// GLOBAL: LEGOBATMAN 0x009a1a18
+f32 g_unk009a1a18 = 1.0f;
+f32 g_unk009a1a1c = 1.0f;
+extern f32 g_unk009a1a20;
 // GLOBAL: LEGOBATMAN 0x009a1a24
-extern f32 g_unk009a1a18, g_unk009a1a1c, g_unk009a1a20, g_unk009a1a24;
+extern f32 g_unk009a1a24;
 DLMtx g_unk029de348;
 // GLOBAL: LEGOBATMAN 0x029de388
 DLMtx g_unk029de388;
@@ -3088,7 +3092,10 @@ extern u32 g_unk00895a20[];
 // GLOBAL: LEGOBATMAN 0x00895830
 extern u32 g_unk00895830[];
 // GLOBAL: LEGOBATMAN 0x009a18f0
-extern VtxElem g_unk009a18f0[];
+VtxElem g_unk009a18f0[7] = {{0, 0, 3},           {1, 0, 3, 0, 0, 1},
+                            {1, 16, 3, 0, 0, 2}, {1, 32, 3, 0, 0, 3},
+                            {1, 48, 3, 0, 0, 4}, {1, 64, 3, 0, 0, 5},
+                            {255, 0, 17}};
 struct Unk006e92e0Geom;
 // GLOBAL: LEGOBATMAN 0x029f1b04
 Unk006e92e0Geom *g_unk029f1b04;
@@ -3915,7 +3922,7 @@ extern void *g_unk029d106c;
 extern i32 g_rndr_size_c;
 // GLOBAL: LEGOBATMAN 0x029dcc64
 extern i32 g_rndr_size_8;
-extern i32 g_unk009a1a7c;
+i32 g_unk009a1a7c = -1;
 char *FUN_006930a0(void);
 void FUN_006ec890(void);
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
@@ -4449,9 +4456,9 @@ union NUPRIM_SBP {
 };
 extern NUPRIM_SBP *NuPrimStreamBufferPointer;
 // GLOBAL: LEGOBATMAN 0x009a1a70
-extern f32 NuPrimXScale;
+f32 NuPrimXScale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a1a74
-extern f32 NuPrimYScale;
+f32 NuPrimYScale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x029dcd44
 f32 NuPrimXBias;
 // GLOBAL: LEGOBATMAN 0x029dcd48
@@ -4512,7 +4519,7 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
 u32 g_unk029dcd4c;
 extern void *g_unk029d106c;
 
-extern u32 g_unk009a1a78;
+u32 g_unk009a1a78 = 0x80000;
 u32 g_unk029dcd50;
 
 // FUNCTION: LEGOBATMAN 0x006ef3a0
@@ -4850,7 +4857,8 @@ void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a1a30
-extern DLMtx g_unk009a1a30;
+DLMtx g_unk009a1a30 = {{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+                        0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}};
 
 // FUNCTION: LEGOBATMAN 0x006f5cc0
 void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
@@ -5902,9 +5910,9 @@ struct Unk6f6f50Tex {
   char pad[0x38];
 };
 // GLOBAL: LEGOBATMAN 0x009a18e8
-extern u32 g_unk009a18e8;
+u32 g_unk009a18e8 = 512;
 // GLOBAL: LEGOBATMAN 0x009a18ec
-extern u32 g_unk009a18ec;
+u32 g_unk009a18ec = 512;
 
 extern void Unk_006ffb10(u32 a, u32 b);
 
@@ -7385,11 +7393,11 @@ struct Unk6f9060Peel { // size 0x18
 };
 
 // GLOBAL: LEGOBATMAN 0x009a1928
-extern Unk6f9060Peel g_unk009a1928;
+Unk6f9060Peel g_unk009a1928 = {0.1f, 1.35f, 20.0f, -1, -1, 50};
 // GLOBAL: LEGOBATMAN 0x009a1940
-extern Unk6f9060Peel g_unk009a1940;
+Unk6f9060Peel g_unk009a1940 = {0.1f, 1.35f, 20.0f, -1, -1, 50};
 // GLOBAL: LEGOBATMAN 0x009a18b8
-extern f32 g_unk009a18b8;
+f32 g_unk009a18b8 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x029dcbcc
 f32 g_unk029dcbcc;
 // GLOBAL: LEGOBATMAN 0x029dcbd0
@@ -7616,7 +7624,7 @@ void FUN_006f9060(Unk6f9060Obj *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a2344
-extern f32 g_unk009a2344;
+f32 g_unk009a2344 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0085caec
 extern f32 g_unk0085caec;
 // GLOBAL: LEGOBATMAN 0x0094c06c
@@ -7818,3 +7826,7 @@ void Unk_InlineUser_006f9820(Unk6f9820Obj *obj, char skip_post) {
 PC_EFFECT_SURFACE g_unk029dddd0;
 // GLOBAL: LEGOBATMAN 0x029ddd94
 PC_EFFECT_SURFACE g_unk029ddd94;
+
+Unk006f1ff0Entry *g_unk009a2010 = g_unk029941f8;
+
+void (**CurrentItemTable)(void *) = PCDisplayItemHandlerPrefix;

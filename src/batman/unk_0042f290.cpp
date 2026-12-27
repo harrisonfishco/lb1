@@ -216,9 +216,9 @@ struct Zap4e0Obj {
   char pad163a[0x1648 - 0x163a];
 };
 // GLOBAL: LEGOBATMAN 0x00937190
-extern char g_unk00937190;
+char g_unk00937190 = -12;
 // GLOBAL: LEGOBATMAN 0x00937080
-extern char g_unk00937080;
+char g_unk00937080 = -4;
 // GLOBAL: LEGOBATMAN 0x00ac7454
 extern i32 g_unk00ac7454;
 // GLOBAL: LEGOBATMAN 0x009612e4

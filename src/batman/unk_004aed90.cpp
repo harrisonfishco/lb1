@@ -323,7 +323,7 @@ struct GameTimingWorld;
 struct LEVEL_DISPLAY_unk;
 
 // GLOBAL: LEGOBATMAN 0x00940f44
-extern i32 g_unk00940f44;
+i32 g_unk00940f44 = 1;
 // GLOBAL: LEGOBATMAN 0x00acd9a0
 f32 g_unk00acd9a0[2];
 // GLOBAL: LEGOBATMAN 0x009608a0
@@ -414,7 +414,8 @@ extern i32 SuperStory;
 // GLOBAL: LEGOBATMAN 0x00acb6c0
 extern i32 g_unk00acb6c0;
 // GLOBAL: LEGOBATMAN 0x009441a4
-extern i32 (*g_unk009441a4)(void);
+int Ret6_004f6850();
+i32 (*g_unk009441a4)(void) = Ret6_004f6850;
 // GLOBAL: LEGOBATMAN 0x009441a0
 extern i32 (*g_unk009441a0)(void);
 
@@ -557,7 +558,7 @@ extern i32 g_unk00acb764;
 // GLOBAL: LEGOBATMAN 0x009c5b24
 extern RIPPLE_SET *g_unk009c5b24;
 // GLOBAL: LEGOBATMAN 0x00965850
-extern i32 g_unk00965850;
+i32 g_unk00965850 = 1;
 // GLOBAL: LEGOBATMAN 0x00ab3790
 extern nuvec_s plr_lastpos;
 
@@ -1252,7 +1253,7 @@ extern i32 LevelChangesInArea;
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x009638a8
-extern i32 hub_from_arcade;
+i32 hub_from_arcade = -1;
 struct StatusPacket64d2c0;
 // GLOBAL: LEGOBATMAN 0x00ad18a8
 extern StatusPacket64d2c0 g_unk00ad18a8;

@@ -53,7 +53,7 @@ extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 
 // GLOBAL: LEGOBATMAN 0x009a22e0
-extern f32 g_unk009a22e0;
+f32 g_unk009a22e0 = 100000.0f;
 // GLOBAL: LEGOBATMAN 0x009a779c
 f32 g_unk009a779c = 1.0f;
 struct Unk6f3d80Tex;

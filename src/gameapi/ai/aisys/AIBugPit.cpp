@@ -3321,7 +3321,7 @@ f32 (*GetMinViewHeightFn)(i32 model_id);
 void FUN_006a6290(void *v) { GetMinViewHeightFn = (f32 (*)(i32))v; }
 
 // GLOBAL: LEGOBATMAN 0x0099e280
-extern f32 default_path_heighttol;
+f32 default_path_heighttol = 0.2f;
 
 // FUNCTION: LEGOBATMAN 0x006a62a0
 void Unk_006a62a0(f32 value) { default_path_heighttol = value; }
@@ -4066,10 +4066,10 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngSub(i32 a, i32 b);
 
 // GLOBAL: LEGOBATMAN 0x0099e29c
-extern f32 g_unk0099e29c;
+f32 g_unk0099e29c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0099e2a0
 f32 Unk_99e2a0 = 1.0f;
-extern f32 ai_moveradius;
+f32 ai_moveradius = 0.1f;
 
 // from saga-pc gameapi/aisysall.c
 // FUNCTION: LEGOBATMAN 0x006a7a10
@@ -4406,7 +4406,8 @@ void UnkBuildPosRotMtx(UnkPosRot6a8570 *o) {
 
 typedef void (*CHECK_ANTINODE_FN)(APIOBJECT_s *, AIANTINODE *, NUVEC *, f32);
 // GLOBAL: LEGOBATMAN 0x0099e2a4
-extern CHECK_ANTINODE_FN checkantinodefns[3];
+CHECK_ANTINODE_FN checkantinodefns[3] = {AISysCheckAntinode_Circle,
+                                         FUN_006a7c50, FUN_006a8080};
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
@@ -11144,7 +11145,7 @@ void Unk_006b4fc0(void) {
   g_ad4544 = 1;
 }
 // GLOBAL: LEGOBATMAN 0x0099e284
-extern u8 AiLoadActivationDifficulty;
+u8 AiLoadActivationDifficulty = 1;
 // GLOBAL: LEGOBATMAN 0x00ad52cc
 u8 AiLoadMinimumRespawnCount;
 // GLOBAL: LEGOBATMAN 0x00ad52cd

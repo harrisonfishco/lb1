@@ -237,7 +237,7 @@ struct DmaTagPc {
 };
 
 // GLOBAL: LEGOBATMAN 0x0094d5a0
-extern DmaTagPc g_dmaTag0094d5a0;
+DmaTagPc g_dmaTag0094d5a0 = {{0x60000000}};
 
 // GLOBAL: LEGOBATMAN 0x009d57b0
 u32 *g_dmaPacket009d57b0;

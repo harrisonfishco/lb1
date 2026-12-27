@@ -155,7 +155,7 @@ struct FadeSpecial {
   void *b;
   void *special;
 };
-extern i32 NuFadeObjEnabled;
+i32 NuFadeObjEnabled = 1;
 FadeGrpView *NuFadeObjCurGrp;
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC FadeCamX;

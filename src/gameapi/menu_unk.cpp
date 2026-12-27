@@ -422,9 +422,9 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
 // GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
 // GLOBAL: LEGOBATMAN 0x0099e380
-extern i32 MenuSFX;
+i32 MenuSFX = -1;
 // GLOBAL: LEGOBATMAN 0x0099e384
-extern i32 g_unk0099e384;
+i32 g_unk0099e384 = -1;
 
 // from saga-pc gameapi/gamemenuall.cpp
 struct menu_s;
@@ -513,7 +513,7 @@ void MenuSetPulsateSpeed(f32 speed) { menu_pulsate_speed = speed; }
 // GLOBAL: LEGOBATMAN 0x0099e3b4
 extern f32 MenuTopY;
 // GLOBAL: LEGOBATMAN 0x0099e3b8
-extern f32 MENUBOTY;
+f32 MENUBOTY = -0.75f;
 
 // FUNCTION: LEGOBATMAN 0x006bf510
 void _MenuSetTopBottom(f32 top, f32 bottom) {
@@ -590,8 +590,8 @@ extern i32 SAVESLOTS;
 
 i32 Menu_InHeaderSave;
 
-extern i32 MENUSFX_MENUMOVE;
-extern i32 g_unk0099e394;
+i32 MENUSFX_MENUMOVE = -1;
+i32 g_unk0099e394 = -1;
 extern i32 MENUSFX_MENUBACK;
 
 // FUNCTION: LEGOBATMAN 0x006bf590
@@ -1138,13 +1138,13 @@ extern "C" void MenuRequestSave(void) {
 // GLOBAL: LEGOBATMAN 0x0099efd8
 i32 SAVESIZE = 50;
 // GLOBAL: LEGOBATMAN 0x0099efdc
-extern i32 SAVESIZE_ADDITIONAL;
+i32 SAVESIZE_ADDITIONAL = 3;
 // GLOBAL: LEGOBATMAN 0x00969014
 extern i32 saveload_freespace;
 // GLOBAL: LEGOBATMAN 0x00969010
-extern i32 saveload_cardtype;
+i32 saveload_cardtype = 2;
 // GLOBAL: LEGOBATMAN 0x00969018
-extern i32 saveload_cardformatted;
+i32 saveload_cardformatted = 1;
 // GLOBAL: LEGOBATMAN 0x00ad3440
 i32 saveload_filecorrupt;
 // GLOBAL: LEGOBATMAN 0x00ad342c
@@ -1846,7 +1846,7 @@ extern int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
 extern unsigned short *NuStringTableGetByName(char *name);
 extern unsigned short *g_txt_GAMENAME;
 extern unsigned short *g_txt_GAMETITLE;
-extern unsigned short *g_txt_GAMESUBTITLE;
+unsigned short *g_txt_GAMESUBTITLE = (u16 *)&g_str00851479;
 // GLOBAL: LEGOBATMAN 0x0099e404
 extern unsigned short *apitxt_YES;
 // GLOBAL: LEGOBATMAN 0x0099e408

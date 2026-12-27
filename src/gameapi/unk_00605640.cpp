@@ -734,7 +734,7 @@ static i32 FUN_00606520(PickView00606520 *v) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009619f4
-extern i16 g_unk009619f4;
+i16 g_unk009619f4 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a08
 i16 g_unk00961a08 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a10
@@ -1235,8 +1235,8 @@ struct Unk00607140Obj {
   u8 b9e4;
 };
 
-extern i32 g_unk00962ec8;
-extern i32 g_unk00962ecc;
+i32 g_unk00962ec8 = 1;
+i32 g_unk00962ecc = 1;
 
 // FUNCTION: LEGOBATMAN 0x00607140
 i32 Unk_00607140(Unk00607140Obj *obj, i32 flag) {
@@ -2232,3 +2232,7 @@ i32 FUN_00608980(Unk00608980Obj *o) {
 
 // FUNCTION: LEGOBATMAN 0x00608af0
 void Unk_00608af0(void) {}
+
+i16 *g_unk00962eb0 = &g_unk009619f0;
+
+i16 *g_unk00962ebc = &g_unk009619f4;

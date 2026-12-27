@@ -369,7 +369,7 @@ i32 g_unk009d1338;
 // GLOBAL: LEGOBATMAN 0x009d133c
 i32 g_unk009d133c;
 // GLOBAL: LEGOBATMAN 0x0094c0c4
-extern i32 g_unk0094c0c4;
+i32 g_unk0094c0c4 = 90;
 
 // FUNCTION: LEGOBATMAN 0x00526b40
 void NuPCProcessCommandLineArguments(char *cmd) {

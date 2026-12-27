@@ -320,7 +320,8 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
   return 0;
 }
 
-extern char g_unk009623b8[], g_unk00962738[];
+char g_unk009623b8[8] = "default";
+char g_unk00962738[8] = "default";
 // GLOBAL: LEGOBATMAN 0x00aca200
 static u8 *g_unk00aca200 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca204
@@ -708,7 +709,7 @@ struct Unk005f9e70Entry {
 struct TERRSURFACE_s;
 // GLOBAL: LEGOBATMAN 0x009623c8
 extern TERRSURFACE_s TerSurface[32];
-extern f32 g_unk00960afc;
+f32 g_unk00960afc = 0.05f;
 
 extern u64 Cheats_CheckFlags(u64 flags);
 

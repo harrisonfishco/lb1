@@ -71,7 +71,7 @@ struct RndrMatView {
 };
 extern RndrMatView *g_rndr_mat_b1ba7c;
 f32 g_rndr_f_29de330[4];
-extern i32 g_unk009a1960;
+i32 g_unk009a1960 = 1;
 struct RndrSizePacket;
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -223,7 +223,7 @@ static void SetDepthMode(i32 mode) {
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;
 // GLOBAL: LEGOBATMAN 0x009a195c
-extern f32 g_unk009a195c;
+f32 g_unk009a195c = -1.0f;
 // GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 
@@ -957,8 +957,8 @@ void NuRndrSetSize(RndrSizePacket *p) {
   g_rndr_size_8 = p->b8;
 }
 
-extern i32 g_dwa_limit;
-extern i32 g_dwa_count;
+i32 g_dwa_limit = 61184;
+i32 g_dwa_count = 2048;
 i32 DwaBlockCount;
 i32 DwaWeightCapacity = 16384;
 i32 DwaPointerCapacity = 16384;
@@ -1134,9 +1134,9 @@ void FUN_007233b0(i32 paused);
 // GLOBAL: LEGOBATMAN 0x029dccf0
 f32 NuRndrFxHeightOverride;
 // GLOBAL: LEGOBATMAN 0x009a19d4
-extern f32 NuRndrFxHeight;
+f32 NuRndrFxHeight = -10000.0f;
 // GLOBAL: LEGOBATMAN 0x009a19d8
-extern f32 NuRndrFxPreviousHeight;
+f32 NuRndrFxPreviousHeight = -10000.0f;
 u32 NuRndrFxColour;
 extern i32 g_unk029f2b34;
 
@@ -1795,8 +1795,8 @@ struct RPV_PREFIX {
   } projection_adjust;
 };
 extern RPV_PREFIX RenderPostViewportPrefix;
-extern i32 PS2_VREZ_W;
-extern i32 PS2_VREZ_H;
+i32 PS2_VREZ_W = 640;
+i32 PS2_VREZ_H = 224;
 
 // FUNCTION: LEGOBATMAN 0x006edc80
 void NuVpSetRegions(f32 source_x, f32 source_y, f32 source_right,

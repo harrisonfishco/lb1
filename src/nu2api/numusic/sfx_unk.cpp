@@ -173,7 +173,7 @@ extern f32 g_nuSoundFadeStart;
 // GLOBAL: LEGOBATMAN 0x0094eaa8
 extern f32 g_unk0094eaa8;
 // GLOBAL: LEGOBATMAN 0x0095d914
-extern "C" u32 nusound_seed;
+extern "C" u32 nusound_seed = 0x20558057;
 // GLOBAL: LEGOBATMAN 0x009e7bd8
 extern NUVEC nusound_special_positions[5];
 // GLOBAL: LEGOBATMAN 0x00a2957c
@@ -878,7 +878,7 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
 struct sfx_file_info_s;
 sfx_file_info_s *SfxFileTable;
 // GLOBAL: LEGOBATMAN 0x0095d918
-extern char g_sfxConfigFilename[];
+char g_sfxConfigFilename[16] = "Audio/audio.cfg";
 // GLOBAL: LEGOBATMAN 0x00a0f8f0
 extern "C" {
 u16 g_globalSfxBits[100];

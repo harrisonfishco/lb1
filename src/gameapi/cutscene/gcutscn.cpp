@@ -1082,8 +1082,8 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix,
 }
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
                                        char *curve_mask);
-extern char CutLocatorSfxFilter[];
-extern char CutLocatorFilter[];
+char CutLocatorSfxFilter[4] = {3, -1};
+char CutLocatorFilter[4] = {6, 7, -1};
 extern char CutLocatorScaleFilter[];
 // FUNCTION: LEGOBATMAN 0x006ca120
 i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale,

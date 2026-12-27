@@ -408,12 +408,12 @@ void CastPart(PartX *part, f32 time) {
   part->impact_normal = PartImpactNormalPrivate;
 }
 
-extern i32 g_unk0095e160;
+i32 g_unk0095e160 = 1;
 
 // FUNCTION: LEGOBATMAN 0x00583ef0
 void FUN_00583ef0(i32 v) { g_unk0095e160 = v; }
 
-extern u32 partseed;
+u32 partseed = 0x5c0999;
 // FUNCTION: LEGOBATMAN 0x00583f00
 void NuPartSetSeed(u32 seed) { partseed = seed; }
 
@@ -427,7 +427,7 @@ f32 partglobaltime;
 void FUN_00583f20(void) { partglobaltime = 0.0f; }
 
 PART_s *Part;
-extern i32 MAXPARTS;
+i32 MAXPARTS = 32;
 
 i32 g_unk0095e14c = -1;
 
@@ -901,7 +901,7 @@ void KillPartsByScene(void *scene) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0095e164
-extern i32 edpart_load_particle_page;
+i32 edpart_load_particle_page = -1;
 
 // TCS layout, from saga-pc nu2api/nu3d/nugscn.h
 typedef struct nuvisibilityresult_s {                 // size 0x2c
@@ -997,7 +997,7 @@ void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
 i32 NuGScnNumSpecials(NUGSCN *);
 
-extern char PartNullInstanceName[14];
+char PartNullInstanceName[14] = "NULL instance";
 
 // from saga-pc gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00584f60
@@ -1791,7 +1791,13 @@ void FUN_005867a0(void) {
 
 i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
 
-extern AddPartParams Default_ADDPART;
+AddPartParams Default_ADDPART = {
+    0,          0,  0,    0,          0,     0.1f, 0.1f,       -5.0f,
+    0.75f,      0,  -1,   0,          0,     0,    0,          0,
+    0,          0,  0,    0,          0,     0,    0,          -1,
+    0,          -1, -1,   60.0f,      60.0f, -1,   -1,         -1,
+    1.0f,       -1, -1,   2000000.0f, 0,     -1,   2000000.0f, 0.016666668f,
+    0xffffffff, 0,  1.0f, 1.0f,       1.0f,  0.0f, {0},        1.0f};
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
 void PlaySfxById(i32 sfx_id, NUVEC *position);
 extern "C" void SetSfxBitOnByIndex(i32 index);

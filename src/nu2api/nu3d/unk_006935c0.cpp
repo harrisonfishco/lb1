@@ -393,7 +393,7 @@ public:
   static u32 hashInverse(const unsigned char *, i32);
 };
 
-extern u32 g_unk0099a990;
+u32 g_unk0099a990 = 0xcb8728ea;
 
 struct Unk693b10Key {
   u32 w0;

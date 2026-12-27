@@ -12,7 +12,7 @@
 typedef struct nusound_filename_info_s nusound_filename_info_s;
 
 // GLOBAL: LEGOBATMAN 0x0095d910
-extern char *audio_ps2_music_ext;
+char *audio_ps2_music_ext = ".vag";
 // GLOBAL: LEGOBATMAN 0x00a958f0
 i16 *ActionPairTab;
 // GLOBAL: LEGOBATMAN 0x00a95d84
@@ -125,8 +125,8 @@ struct Unk5a08a0Obj {
 struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
-extern i32 TitleSeqTracks[6];
-extern i32 g_unk0095ed7c[];
+i32 TitleSeqTracks[6] = {-1, -1, -1, -1, -1, -1};
+i32 g_unk0095ed7c[1] = {-1};
 
 // FUNCTION: LEGOBATMAN 0x005a08a0
 static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {

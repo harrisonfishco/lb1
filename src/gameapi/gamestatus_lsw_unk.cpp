@@ -469,8 +469,8 @@ __declspec(noinline) void Unk_PushPair(char *obj, i32 a, i32 b) {
   *(u8 *)(obj + 0xc5) += 1;
 }
 
-extern f32 g_unk00966b48;
-extern f32 g_unk00966b4c;
+f32 g_unk00966b48 = 0.1f;
+f32 g_unk00966b4c = 0.25f;
 int g_unk00ad1274;
 f32 g_unk00ad1278;
 f32 g_unk00ad1280;
@@ -1312,8 +1312,8 @@ struct Obj64e720 {
 };
 extern f32 MissionPlayerIconSize;
 extern f32 ICONX;
-extern i32 g_unk00967724;
-extern i32 g_unk00967728;
+i32 g_unk00967724 = -1;
+i32 g_unk00967728 = -1;
 #include "../nu2api/nu3d/nuhspecial.h"
 void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
@@ -1416,7 +1416,7 @@ extern f32 PANEL3DMULX;
 // GLOBAL: LEGOBATMAN 0x009ccac4
 extern f32 PANEL3DMULY;
 // GLOBAL: LEGOBATMAN 0x00967730
-extern i32 g_unk00967730;
+i32 g_unk00967730 = -1;
 i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix);
 
 // FUNCTION: LEGOBATMAN 0x0064e8a0
@@ -1775,7 +1775,7 @@ f32 g_unk00966b78 = 0.125f;
 // GLOBAL: LEGOBATMAN 0x00966b7c
 f32 g_unk00966b7c = 0.39f;
 // GLOBAL: LEGOBATMAN 0x00960e58
-extern i32 g_unk00960e58;
+i32 g_unk00960e58 = -1;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 
@@ -1783,8 +1783,8 @@ extern i32 EPISODECOUNT;
 extern i32 menu_flash;
 // GLOBAL: LEGOBATMAN 0x00ad7314
 extern f32 menu_pulsate;
-extern i32 g_unk00966b58;
-extern i32 g_unk00966b5c;
+i32 g_unk00966b58 = 255;
+i32 g_unk00966b5c = 191;
 i32 g_unk00ad1a08;
 extern u8 MENUENTRYR;
 extern u8 MENUFLASH0R;
@@ -2058,7 +2058,7 @@ f32 g_unk00966b64 = -0.666f;
 // GLOBAL: LEGOBATMAN 0x00966b68
 f32 g_unk00966b68 = 0.6f;
 // GLOBAL: LEGOBATMAN 0x0096772c
-extern i32 g_unk0096772c;
+i32 g_unk0096772c = -1;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern f32 g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00966b44
@@ -2066,7 +2066,7 @@ f32 g_unk00966b44 = 6.0f;
 extern f32 FadeSysFade;
 extern i32 g_unk0085ad44;
 extern i32 GAMEDEMO;
-extern i32 g_unk0096030c;
+i32 g_unk0096030c = 1;
 i32 g_unk00ad1a10;
 float NuFmod(float a, float b);
 void NuRndrEndScene(void);

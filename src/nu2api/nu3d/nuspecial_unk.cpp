@@ -378,7 +378,7 @@ void NuSpecialMtl(void *material) { nurndr_forced_mtl = material; }
 float nuspecial_const_alpha = 1.0f;
 
 // GLOBAL: LEGOBATMAN 0x009a2480
-extern nuvec_s nuspecial_const_tint;
+nuvec_s nuspecial_const_tint = {1.0f, 1.0f, 1.0f};
 
 // GLOBAL: LEGOBATMAN 0x029f3f08
 int nuspecial_const_alpha_enabled;
@@ -804,7 +804,7 @@ void NuSpecialClear(nuhspecial_s *special) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a248c
-extern int nuspecial_clip_state;
+int nuspecial_clip_state = -1;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct nuprim_vertex_group_source_s { // size 0x8

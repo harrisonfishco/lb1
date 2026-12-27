@@ -122,7 +122,7 @@ i32 g_unk009439d0 = 30;
 // GLOBAL: LEGOBATMAN 0x009439d4
 f32 g_unk009439d4 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00963230
-extern i32 g_unk00963230;
+i32 g_unk00963230 = -1;
 __int64 PlayerItems_GetField64(char *p);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,

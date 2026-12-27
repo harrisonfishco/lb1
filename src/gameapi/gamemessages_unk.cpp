@@ -841,7 +841,7 @@ void Detonators_Reset() {
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[];
 // GLOBAL: LEGOBATMAN 0x00960b00
-extern i32 g_unk00960b00; // the detonator cheat
+i32 g_unk00960b00 = -1; // the detonator cheat
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
@@ -1211,7 +1211,7 @@ void Hint_SetComplete(i32 id);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00960f94
-extern f32 g_unk00960f94;
+f32 g_unk00960f94 = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00961048
 f32 g_unk00961048 = 0.010000001f;
 // GLOBAL: LEGOBATMAN 0x00961040
@@ -1737,9 +1737,9 @@ struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960e2c
-extern i32 g_unk00960e2c;
+i32 g_unk00960e2c = -1;
 // GLOBAL: LEGOBATMAN 0x00960e30
-extern i32 g_unk00960e30;
+i32 g_unk00960e30 = -1;
 static __forceinline i32 Unk_005d75d0_Has(Unk5d75d0Char *p) {
   if (p->f1158 != 0 && (p->data[1] & 0x2000) != 0) {
     return 1;

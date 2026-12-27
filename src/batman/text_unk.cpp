@@ -192,8 +192,8 @@ extern i32 g_unk009d0efc;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
-extern char *g_unk00940ef4;
-extern char g_unk00940ef8[];
+char *g_unk00940ef4 = "null.ico";
+char g_unk00940ef8[12] = "LEGO Batman";
 struct nucamera_s;
 extern nucamera_s *pNuCam;
 i32 g_unk00a95fe8;
@@ -304,8 +304,8 @@ extern u32 g_unk0095f728;
 extern u32 g_unk0095f72c;
 extern u32 g_unk0095f730;
 extern u32 g_unk0095f734;
-extern u32 g_unk0095f778;
-extern u32 g_unk0095f77c;
+u32 g_unk0095f778 = 64;
+u32 g_unk0095f77c = 16;
 
 // FUNCTION: LEGOBATMAN 0x004090c0
 void FUN_004090c0(void) {
@@ -350,7 +350,7 @@ extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00a95814
 u32 *Text_StringBits;
 // GLOBAL: LEGOBATMAN 0x0095eb64
-extern char *Text_ErrString;
+char *Text_ErrString = (char *)&g_str00851479;
 
 typedef struct vufnt_s VUFNT;
 
@@ -516,9 +516,9 @@ i32 Text_StripComments(char *text, char *dest, i32 separators) {
 f32 NuQFntPrintJustifiedW(VUFNT *, u16 *, f32, f32, f32, f32, f32, f32, f32,
                           u32, struct numtx_s *);
 
-extern f32 INTROTEXT_SCALE;
+f32 INTROTEXT_SCALE = 0.79f;
 
-extern f32 INTROTEXT_Y;
+f32 INTROTEXT_Y = 0.175f;
 
 void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
 
@@ -1113,7 +1113,7 @@ static f32 NuSinApprox(i32 angle);
 void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
 
 // GLOBAL: LEGOBATMAN 0x0095eb8c
-extern i32 Text_Language;
+i32 Text_Language = 2;
 
 struct TEXTENTRY {
   i16 *text_id;

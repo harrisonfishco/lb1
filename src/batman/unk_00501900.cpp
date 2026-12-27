@@ -31,7 +31,7 @@ struct Obj00501bd0 {
   char pad[0x15b0];
   u16 key;
 };
-extern u16 dat_009363e4;
+u16 dat_009363e4 = 65535;
 extern i16 g_unk00936498;
 struct GIZOBSTACLE_s;
 extern GIZOBSTACLE_s *g_fa0;
@@ -226,13 +226,16 @@ struct Unk00501c60Player {
   nuvec_s v19c;
 };
 // GLOBAL: LEGOBATMAN 0x00945394
-extern nuvec_s g_unk00945394[4];
+nuvec_s g_unk00945394[4] = {{-1.3f, 1.6f, 6.4f},
+                            {-1.3f, 1.6f, 10.0f},
+                            {3.4f, 1.6f, 6.4f},
+                            {-6.0f, 1.6f, 6.4f}};
 // GLOBAL: LEGOBATMAN 0x009ce790
 static nuvec_s g_unk009ce790;
 // GLOBAL: LEGOBATMAN 0x009ce78c
 i32 g_unk009ce78c;
 // GLOBAL: LEGOBATMAN 0x009453e8
-extern i32 g_unk009453e8;
+i32 g_unk009453e8 = 4;
 // GLOBAL: LEGOBATMAN 0x009453c4
 static f32 g_unk009453c4 = 10.0f;
 // GLOBAL: LEGOBATMAN 0x009453c8

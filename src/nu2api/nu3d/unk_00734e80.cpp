@@ -1196,7 +1196,7 @@ static void roomRecursive(PortalScene *scene, NUPORTAL_FRUSTUM *frustum,
 // GLOBAL: LEGOBATMAN 0x029f3ff0
 extern NUVEC *NuPortalOverrideCamera;
 // GLOBAL: LEGOBATMAN 0x009a7214
-extern i32 g_unk009a7214;
+i32 g_unk009a7214 = 1;
 // GLOBAL: LEGOBATMAN 0x029e3c64
 extern i32 *NuPortalFrustumCount;
 // GLOBAL: LEGOBATMAN 0x029e3ad8
@@ -1214,7 +1214,7 @@ extern NUVEC NuPortalBoundsMinusOne;
 // GLOBAL: LEGOBATMAN 0x009695e0
 extern NUVEC NuPortalBoundsOne;
 // GLOBAL: LEGOBATMAN 0x009a7218
-extern i32 NuPortalDebugDraw;
+i32 NuPortalDebugDraw = -1;
 extern "C" void Initialise_PS(void *state);
 struct SAIV_SCN;
 void SetAllInstancesVisible(SAIV_SCN *scene);
@@ -2083,14 +2083,14 @@ struct NuMotionFilterGen {
 
 void NuVpSetPosition2(f32 x, f32 y);
 
-extern i32 PS2_VCNTR_X;
+i32 PS2_VCNTR_X = 320;
 
 extern i32 PS2_VREZ_W;
 
 // GLOBAL: LEGOBATMAN 0x029f3f74
 extern i32 PS2_REZ_W;
 
-extern i32 PS2_VCNTR_Y;
+i32 PS2_VCNTR_Y = 240;
 
 static f32 NuFdiv(f32 a, f32 b) {
   if (a == 0.0f || b == 0.0f) {
@@ -2237,7 +2237,7 @@ static i32 g_unk009a7264 = 8;
 // GLOBAL: LEGOBATMAN 0x009a7268
 static i32 g_unk009a7268 = 6;
 // GLOBAL: LEGOBATMAN 0x009a7830
-extern char *g_unk009a7830;
+char *g_unk009a7830 = "Dynamic Material Display Scene";
 // GLOBAL: LEGOBATMAN 0x029f4424
 extern DynItem732a40 *g_unk029f4424;
 // GLOBAL: LEGOBATMAN 0x029f4470
@@ -5013,9 +5013,9 @@ struct Unk7380a0Scene {
   char pad20[0x120 - 0x20];
   Unk7380a0Result visibility;
 };
-extern i32 g_unk009a6eb8;
+i32 g_unk009a6eb8 = 1;
 // GLOBAL: LEGOBATMAN 0x009a7210
-extern i32 do_InstTree;
+i32 do_InstTree = 1;
 void *g_unk029f3fac;
 
 struct PortalScene;
@@ -5638,13 +5638,13 @@ extern DynList738df0 g_unk029e6384;
 // GLOBAL: LEGOBATMAN 0x029f3f2c
 extern f32 nuqfnt_space_width;
 // GLOBAL: LEGOBATMAN 0x009a6dc8
-extern f32 qfnt_len_scale;
+f32 qfnt_len_scale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a6dcc
-extern f32 qfnt_height_scale;
+f32 qfnt_height_scale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a6dc0
-extern f32 qfnt_rezscale_w;
+f32 qfnt_rezscale_w = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a6dc4
-extern f32 qfnt_rezscale_h;
+f32 qfnt_rezscale_h = 1.0f;
 // GLOBAL: LEGOBATMAN 0x029f3f24
 extern f32 qfnt_offscale_x;
 // GLOBAL: LEGOBATMAN 0x029f3f28
@@ -6990,9 +6990,9 @@ extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
 }
 
 // GLOBAL: LEGOBATMAN 0x009a6dd0
-extern f32 qfnt_justify_squash;
+f32 qfnt_justify_squash = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009a6dd4
-extern f32 qfnt_justify_stretch;
+f32 qfnt_justify_stretch = 1.0f;
 
 static inline void SetICGap739a50(VUFNT *font, f32 ic_gap) {
   if (font == NULL) {
@@ -8233,7 +8233,7 @@ struct Unk73b110Local {
   i32 pad114[0x52];
 };
 
-extern i32 g_unk009a7270;
+i32 g_unk009a7270 = 1;
 i32 g_unk029f4618;
 struct DynLight738df0;
 extern DynLight738df0 *nuspecial_shadow_manager;

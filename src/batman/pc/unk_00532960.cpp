@@ -7,7 +7,7 @@
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 
-extern i32 g_unk0094e494;
+i32 g_unk0094e494 = -4;
 
 // FUNCTION: LEGOBATMAN 0x00532494
 i32 GetUnk0094e494() { return g_unk0094e494; }

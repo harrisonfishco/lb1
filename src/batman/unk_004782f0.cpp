@@ -434,7 +434,7 @@ static f32 g_unk009c620c;
 // GLOBAL: LEGOBATMAN 0x00966b48
 extern f32 g_unk00966b48;
 // GLOBAL: LEGOBATMAN 0x00966b50
-extern f32 g_unk00966b50;
+f32 g_unk00966b50 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x009cca78
 extern f32 CoinTotalScale;
 // GLOBAL: LEGOBATMAN 0x009cd904
@@ -989,7 +989,7 @@ extern i32 g_unk00ad125c;
 // GLOBAL: LEGOBATMAN 0x009c622c
 static f32 g_unk009c622c;
 // GLOBAL: LEGOBATMAN 0x0093dd50
-extern nuvec_s g_unk0093dd50;
+nuvec_s g_unk0093dd50 = {0.0f, -0.017f, 0.1f};
 // GLOBAL: LEGOBATMAN 0x00a9602c
 extern u32 PickupFlickerFrame;
 

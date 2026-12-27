@@ -221,7 +221,7 @@ void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1,
 
 extern nuvec_s APIObjectZeroMomentumPC;
 
-extern NUVEC LightingUnitDirection;
+NUVEC LightingUnitDirection = {1.0f};
 
 void rtlResetEx(char *o, i32 flag);
 void rtlApplySetScale(void *a, struct RtlSrchView *p, void *c, i32 d, void *e,
@@ -310,17 +310,18 @@ void SetLevelLights(void *set, f32 scale) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009657e8
-extern nuvec_s PanelLightingColours[3];
+nuvec_s PanelLightingColours[3] = {
+    {1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
 // GLOBAL: LEGOBATMAN 0x0096580c
 extern NUVEC g_unk0096580c[3];
 // GLOBAL: LEGOBATMAN 0x00965818
-extern NUVEC g_unk00965818;
+NUVEC g_unk00965818 = {0.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00965824
-extern NUVEC g_unk00965824;
+NUVEC g_unk00965824 = {0.0f, 0.0f, -1.0f};
 // GLOBAL: LEGOBATMAN 0x00965830
-extern nuvec_s PanelLightingAmbient;
+nuvec_s PanelLightingAmbient = {1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00965854
-extern NUVEC g_unk00965854;
+NUVEC g_unk00965854 = {0.5f, 1.0f, -1.0f};
 // GLOBAL: LEGOBATMAN 0x029f1bdc
 extern NUVEC g_unk029f1bdc;
 // GLOBAL: LEGOBATMAN 0x029f1be8
@@ -637,11 +638,11 @@ i32 qrand(void);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
 // GLOBAL: LEGOBATMAN 0x00965868
-extern f32 g_unk00965868;
+f32 g_unk00965868 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0096586c
-extern f32 g_unk0096586c;
+f32 g_unk0096586c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00965870
-extern f32 g_unk00965870;
+f32 g_unk00965870 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00965844
 f32 g_unk00965844 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00ad0bb4
@@ -649,7 +650,7 @@ f32 g_unk00ad0bb4;
 // GLOBAL: LEGOBATMAN 0x00ad0bb8
 f32 g_unk00ad0bb8;
 // GLOBAL: LEGOBATMAN 0x00965840
-extern i32 g_unk00965840;
+i32 g_unk00965840 = 1;
 // GLOBAL: LEGOBATMAN 0x00ad0bc0
 extern i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *);
 // GLOBAL: LEGOBATMAN 0x00ad0bbc
@@ -659,9 +660,9 @@ f32 g_unk00965848 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0096584c
 f32 g_unk0096584c = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0096583c
-extern i32 g_unk0096583c;
+i32 g_unk0096583c = 1;
 // GLOBAL: LEGOBATMAN 0x009657e0
-extern f32 g_unk009657e0;
+f32 g_unk009657e0 = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x0063e9b0
 extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
@@ -993,7 +994,7 @@ struct Unk736ba0 {
 f32 NuPowCached(f32 value, f32 power);
 
 // GLOBAL: LEGOBATMAN 0x0096592c
-extern nuvec_s g_unk0096592c;
+nuvec_s g_unk0096592c = {0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00965938
 static f32 g_unk00965938 = 5.0f;
 // GLOBAL: LEGOBATMAN 0x0096593c
@@ -1901,8 +1902,8 @@ void FUN_006424c0(UnkWorldPage2 *w) {
 extern "C" void edanimStopPage(i32 page);
 void edppStopPage(i8 page);
 void DebFreeAllCreatedEffects(void);
-extern i32 g_unk009665e8;
-extern i32 g_unk009665e4;
+i32 g_unk009665e8 = -1;
+i32 g_unk009665e4 = -1;
 
 // FUNCTION: LEGOBATMAN 0x00642510
 void FUN_00642510(UnkWorldPage2 *w) {

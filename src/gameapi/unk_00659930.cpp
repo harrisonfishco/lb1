@@ -87,7 +87,7 @@ struct Unk659c10Obj {
   char b9db;
 };
 extern i32 g_unk009604b4;
-extern i32 g_unk009675c4;
+i32 g_unk009675c4 = 4;
 i32 FUN_00659a20(Unk659c10Obj *obj, i32 *out_angle, i32 *out_type,
                  i32 *out_diff, i32 force);
 
@@ -765,9 +765,9 @@ extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960e40
-extern i32 g_unk00960e40;
+i32 g_unk00960e40 = -1;
 // GLOBAL: LEGOBATMAN 0x00960da0
-extern i32 g_unk00960da0;
+i32 g_unk00960da0 = -1;
 // GLOBAL: LEGOBATMAN 0x00ad1fd8
 extern i32 g_unk00ad1fd8;
 

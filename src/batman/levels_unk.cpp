@@ -76,7 +76,7 @@ static i32 g_unk009ce990;
 void *g_unk009ce988;
 // GLOBAL: LEGOBATMAN 0x009ce98c
 static GameObject_s *g_unk009ce98c;
-extern i16 g_unk009364a0;
+i16 g_unk009364a0 = -1;
 extern u16 g_unk009364fc;
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *special);
@@ -462,7 +462,7 @@ void StreetsChase_VanParticles(char *obj, i32 idx) {
 struct PlayerView_0060cfb0;
 extern GameObject_s *Player[8];
 extern GIZMOBLOWUP_s *g_unk009ca23c;
-extern u16 g_unk00936540;
+u16 g_unk00936540 = 65535;
 extern u32 g_unk0095f72c;
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
@@ -2170,7 +2170,7 @@ void FUN_00510d90(WORLDINFO_s *wi) {
 // FUNCTION: LEGOBATMAN 0x00510f40
 void Unk_00510f40(void) {}
 
-extern u16 g_unk00936514;
+u16 g_unk00936514 = 65535;
 extern GameObject_s *player;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
@@ -2693,9 +2693,9 @@ f32 g_unk009455f0 = 3.5f;
 f32 g_unk009455f4 = 7.0f;
 // GLOBAL: LEGOBATMAN 0x009455f8
 static f32 g_unk009455f8 = 0.9925f;
-extern f32 g_unk00945600;
-extern f32 g_unk00945604;
-extern nuvec_s g_unk00945614;
+f32 g_unk00945600 = 6.0f;
+f32 g_unk00945604 = 0.0f;
+nuvec_s g_unk00945614 = {5.0f, 5.0f, 5.0f};
 extern char *g_unk009cec70;
 extern char *g_unk009cec74;
 void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
@@ -2844,7 +2844,7 @@ void FUN_00507100(void);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 ignored);
 // GLOBAL: LEGOBATMAN 0x009455e4
-extern i32 g_unk009455e4;
+i32 g_unk009455e4 = 6;
 
 // FUNCTION: LEGOBATMAN 0x0050bcc0
 void FUN_0050bcc0(void) {
@@ -2968,7 +2968,7 @@ extern nuvec_s *g_unk009ce7ec;
 // GLOBAL: LEGOBATMAN 0x009ce814
 extern f32 g_unk009ce814[];
 // GLOBAL: LEGOBATMAN 0x00961c50
-extern i32 g_unk00961c50;
+i32 g_unk00961c50 = -1;
 
 // FUNCTION: LEGOBATMAN 0x00502c60
 void FUN_00502c60(Unk004fdce0Bolt *bolt) {
@@ -3145,7 +3145,7 @@ extern GIZMOBLOWUP_s *g_unk009ca25c;
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 GIZMO_s *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data);
 
-extern nuvec_s g_unk009454fc;
+nuvec_s g_unk009454fc = {0.0f, -1.0f, 2.0f};
 f32 g_unk00945508 = 0.5f;
 f32 g_unk0094550c = 0.2f;
 nuvec_s g_unk009ce96c;
@@ -3839,9 +3839,9 @@ public:
 // GLOBAL: LEGOBATMAN 0x00ad2af8
 extern DynamicMaterialManager g_dynamicMaterialManager;
 // GLOBAL: LEGOBATMAN 0x00960684
-extern i32 g_unk00960684[2];
+i32 g_unk00960684[2] = {-1, -1};
 // GLOBAL: LEGOBATMAN 0x0096068c
-extern i32 g_unk0096068c[2];
+i32 g_unk0096068c[2] = {-1, -1};
 
 class SecurityCamera : public InteractiveDisplayBase {
 public:
@@ -4482,10 +4482,11 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 
 i32 Unk004e8d00(i32 menu, WORLDINFO_s *world); // entries in a shop menu
 // GLOBAL: LEGOBATMAN 0x009631a8
-extern i32 g_unk009631a8; // frame special index
+i32 g_unk009631a8 = -1; // frame special index
 
 // GLOBAL: LEGOBATMAN 0x00945ce4
-extern char *g_shopIconNames[];
+char *g_shopIconNames[7] = {"hints_icon", "characters_icon", "extras_icon",
+                            "code_icon",  "clips_icon",      "suits_icon"};
 
 struct InteractiveDisplayStatics {
   static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
@@ -4501,7 +4502,7 @@ f32 g_unk00945ca0 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00945ca4
 f32 g_unk00945ca4 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00945ca8
-extern f32 g_unk00945ca8;
+f32 g_unk00945ca8 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x00513240
 void ShopComputer::FUN_00513240() {
@@ -4567,7 +4568,9 @@ void Unk_00514330(char *name); // empty in the release build
 // GLOBAL: LEGOBATMAN 0x009cf618
 ShopComputer *g_unk009cf618; // the shop computer being parsed
 // GLOBAL: LEGOBATMAN 0x00945d00
-extern u8 g_unk00945d00[]; // ShopComputer keyword table
+extern u8 g_unk00945d00[]; // ShopComputer
+                           // keyword
+                           // table
 
 // FUNCTION: LEGOBATMAN 0x00514330
 void Unk_00514330(void) {}
@@ -4580,7 +4583,7 @@ extern f32 g_unk00945d64;
 f32 g_unk00945d68 = 1.0f;
 f32 g_unk00945df0 = 0.5f;
 f32 g_unk00945df4 = 0.725f;
-extern f32 g_unk00945df8;
+f32 g_unk00945df8 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x00515200
 i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
@@ -4640,7 +4643,7 @@ f32 g_unk00945d40 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00945d44
 extern f32 g_unk00945d44;
 // GLOBAL: LEGOBATMAN 0x00945d48
-extern f32 g_unk00945d48;
+f32 g_unk00945d48 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00936e6c
 extern char *g_unk00936e6c[5];
 // GLOBAL: LEGOBATMAN 0x00936e70
@@ -6877,12 +6880,12 @@ struct StreamState00ab39d0;
 extern StreamState00ab39d0 g_unk00ab39d0;
 extern WORLDINFO_s *WORLD;
 extern i32 g_unk009cae34;
-extern i32 g_unk00963274;
+i32 g_unk00963274 = -1;
 i32 g_unk00aca900;
 extern i32 SuperStory;
 extern i32 SuperStoryEpisode;
-extern i32 hub_from_superstory;
-extern i32 g_unk009638a0;
+i32 hub_from_superstory = -1;
+i32 g_unk009638a0 = -1;
 // GLOBAL: LEGOBATMAN 0x00aca8a0
 extern LEVELDATA *PrevLevelData;
 void Unk_00719d90Set(i32 v);
@@ -7002,7 +7005,7 @@ struct Unk0060f330Menu {
   f32 fa4; // 0xa4
 };
 // GLOBAL: LEGOBATMAN 0x009630d0
-extern f32 g_unk009630d0;
+f32 g_unk009630d0 = 0.8f;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
 extern f32 MENUDY;
 // GLOBAL: LEGOBATMAN 0x0099e3e0
@@ -7084,7 +7087,7 @@ extern LEVELDATA *g_unk00aca8ac;
 LEVELDATA_s *GothamStreetsIntroLevel;
 
 extern i32 g_unk009686d4;
-extern char *g_unk00936e90;
+char *g_unk00936e90 = "mainintro";
 void FUN_006748a0(const char *name, char *bik, char *sub);
 i32 NuFileExists(char *name);
 
@@ -7143,3 +7146,69 @@ Unk_00509130 *Unk_00509130::Clear6c(void) {
   field_6c = 0;
   return this;
 }
+
+nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59] = {
+    {"backr", LC_AL_backr},
+    {"backg", LC_AL_backg},
+    {"backb", LC_AL_backb},
+    {"backr_top", LC_AL_backr_top},
+    {"backg_top", LC_AL_backg_top},
+    {"backb_top", LC_AL_backb_top},
+    {"backr_bottom", LC_AL_backr_bottom},
+    {"backg_bottom", LC_AL_backg_bottom},
+    {"backb_bottom", LC_AL_backb_bottom},
+    {"farclip_hack", LC_AL_farclip_hack},
+    {"farclip", LC_AL_farclip},
+    {"nearclip", LC_AL_nearclip},
+    {"farclip_pc", LC_AL_farclip},
+    {"nearclip_pc", LC_AL_nearclip},
+    {"hover_height", LC_AL_hover_height},
+    {"blobshadow_alpha", LC_AL_blobshadow_alpha},
+    {"blobshadow_fadenear", LC_AL_blobshadow_fadenear},
+    {"blobshadow_fadefar", LC_AL_blobshadow_fadefar},
+    {"reflect_range", LC_AL_reflect_range},
+    {"reflect_y", LC_AL_reflect_y},
+    {"metal", LC_AL_metal},
+    {"in_space", LC_AL_in_space},
+    {"override_nopickupgravity", LC_AL_override_nopickupgravity},
+    {"hidden_icons", LC_AL_hidden_icons},
+    {"underwater_hidden_icons", LC_AL_underwater_hidden_icons},
+    {"pickups_to_panel", LC_AL_pickups_to_panel},
+    {"forget_takeovers", LC_AL_forget_takeovers},
+    {"narrow_socks", LC_AL_narrow_socks},
+    {"camera_rain", LC_AL_camera_rain},
+    {"terrain_rain", LC_AL_terrain_rain},
+    {"double_score", LC_AL_double_score},
+    {"flat_terrain", LC_AL_flat_terrain},
+    {"cam_tilt", LC_AL_cam_tilt},
+    {"raycaststep", LC_AL_raycaststep},
+    {"plat_scan_dist", LC_AL_plat_scan_dist},
+    {"waterripple_startcol_r", LC_AL_waterripple_startcol_r},
+    {"waterripple_startcol_g", LC_AL_waterripple_startcol_g},
+    {"waterripple_startcol_b", LC_AL_waterripple_startcol_b},
+    {"waterripple_startcol_a", LC_AL_waterripple_startcol_a},
+    {"waterripple_endcol_r", LC_AL_waterripple_endcol_r},
+    {"waterripple_endcol_g", LC_AL_waterripple_endcol_g},
+    {"waterripple_endcol_b", LC_AL_waterripple_endcol_b},
+    {"waterripple_endcol_a", LC_AL_waterripple_endcol_a},
+    {"waterripple_life", LC_AL_waterripple_life},
+    {"cam_pullback_dist", LC_AL_cam_pullback_dist},
+    {"cam_lateral_dist", LC_AL_cam_lateral_dist},
+    {"cam_look_rot_mul", LC_AL_cam_look_rot_mul},
+    {"cam_look_rot_mul_x", LC_AL_cam_look_rot_mul_x},
+    {"cam_look_rot_mul_y", LC_AL_cam_look_rot_mul_y},
+    {"campos_seek", LC_AL_campos_seek},
+    {"camang_seek", LC_AL_camang_seek},
+    {"shadowtype", LC_AL_shadowtype},
+    {"shadow_type", LC_AL_shadowtype},
+    {"music", LC_AL_music},
+    {"music_other", LC_AL_music_other},
+    {"sfx_ambient", LC_AL_sfx_ambient},
+    {"conveyor", LC_AL_conveyor},
+    {"char_clip_dist", LC_AL_char_clip_dist}};
+
+nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5] = {
+    {"mipmapmode", LC_BL_mipmapmode},
+    {"fix_strobing_anims", LC_BL_fix_strobing_anims},
+    {"max_ter_groups", LC_BL_max_ter_groups},
+    {"max_ter_platforms", LC_BL_max_ter_platforms}};

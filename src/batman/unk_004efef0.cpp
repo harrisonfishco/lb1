@@ -270,7 +270,7 @@ extern "C" nuvec_s ShadNorm;
 extern "C" f32 ShadRoofY;
 extern nuvec_s v010;
 extern f32 g_unk009ca98c;
-extern f32 g_unk00943e94;
+f32 g_unk00943e94 = 1.8f;
 extern i16 g_unk009363bc;
 extern i16 g_unk009363c0;
 struct SuitRouteList;

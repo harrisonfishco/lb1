@@ -572,7 +572,7 @@ extern struct GameObject_s *g_unk009c9f58;
 extern struct GameObject_s *g_unk009c9f5c;
 extern f32 g_unk009c9f60;
 extern i32 g_unk009c9f64;
-extern f32 g_unk0096548c;
+f32 g_unk0096548c = 1.0f;
 f32 g_unk00965494 = 1.0f;
 extern f32 FRAMETIME;
 extern void (*g_unk00ab08a0)(struct GameObject_s *obj);
@@ -964,7 +964,7 @@ extern i32 g_unk009c9f68;
 extern u16 g_unk009364dc;
 extern f32 g_unk0096549c;
 extern f32 FRAMETIME;
-extern const nuvec_s g_unk0093f990;
+extern const nuvec_s g_unk0093f990 = {0.0f};
 
 static i32 AreaFlag40_004a40f0(void) {
   if (WORLD && ((World004a40f0 *)WORLD)->area &&
@@ -1350,15 +1350,15 @@ i32 TurnOnCraneDirtyHack();
 i32 CraneDirtyHackCheck(FLIGHTOBJ *obj, FLIGHTOBJ *other);
 i32 Grabber_IsActiveGrabber(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00960dc8
-extern i32 g_unk00960dc8;
+i32 g_unk00960dc8 = -1;
 // GLOBAL: LEGOBATMAN 0x00960dcc
-extern i32 g_unk00960dcc;
+i32 g_unk00960dcc = -1;
 // GLOBAL: LEGOBATMAN 0x00960dd0
 i32 g_unk00960dd0 = -1;
 // GLOBAL: LEGOBATMAN 0x00960dd4
 i32 g_unk00960dd4 = -1;
 // GLOBAL: LEGOBATMAN 0x00965498
-extern i32 g_unk00965498;
+i32 g_unk00965498 = 1;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f734
@@ -1624,8 +1624,13 @@ extern WORLDINFO_s *WORLD;
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-extern i32 g_unk00960e38, g_unk00960e3c, g_unk00960dcc, g_unk00960dc8,
-    g_unk00960dd0, g_unk00960dd4, g_unk00960dd8;
+i32 g_unk00960e38 = -1;
+i32 g_unk00960e3c = -1;
+extern i32 g_unk00960dcc;
+extern i32 g_unk00960dc8;
+extern i32 g_unk00960dd0;
+extern i32 g_unk00960dd4;
+i32 g_unk00960dd8 = -1;
 extern i32 g_unk009c9f54;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
@@ -1810,7 +1815,7 @@ void ResetTimer(TIMER_s *timer, f32 reset_time);
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00965484
-extern i32 g_unk00965484;
+i32 g_unk00965484 = 2;
 // GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00acb78c

@@ -135,7 +135,7 @@ struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x00945a70
-extern Unk512150Vec g_945a70;
+Unk512150Vec g_945a70 = {0.0f, 0.0f, 0.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x00512150
 void LightFlickerOverlay::Update(f32 dt) {

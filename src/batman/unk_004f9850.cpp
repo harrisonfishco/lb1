@@ -69,22 +69,23 @@ i16 g_unk009cd6d8;
 i16 g_unk009cd6dc;
 // GLOBAL: LEGOBATMAN 0x009cd6e0
 i16 g_unk009cd6e0;
+extern char g_emptystr[];
 // GLOBAL: LEGOBATMAN 0x0095eb68
-extern char *txt_NULL;
+char *txt_NULL = g_emptystr;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
 // GLOBAL: LEGOBATMAN 0x0099e3e8
-extern char *g_unk0099e3e8;
+char *g_unk0099e3e8 = "English";
 // GLOBAL: LEGOBATMAN 0x0099e3ec
-extern char *g_unk0099e3ec;
+char *g_unk0099e3ec = "Fran\303\247ais";
 // GLOBAL: LEGOBATMAN 0x0099e3f0
-extern char *g_unk0099e3f0;
+char *g_unk0099e3f0 = "Deutsch";
 // GLOBAL: LEGOBATMAN 0x0099e3f4
-extern char *g_unk0099e3f4;
+char *g_unk0099e3f4 = "Italiano";
 // GLOBAL: LEGOBATMAN 0x0099e3f8
-extern char *g_unk0099e3f8;
+char *g_unk0099e3f8 = "Espa\303\261ol";
 // GLOBAL: LEGOBATMAN 0x0099e3fc
-extern char *g_unk0099e3fc;
+char *g_unk0099e3fc = "Dansk";
 
 typedef struct LANGUAGEDATA_s {
   i32 language;

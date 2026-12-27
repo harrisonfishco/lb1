@@ -932,11 +932,11 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095f734
-extern u32 g_unk0095f734;
+u32 g_unk0095f734 = 16;
 // GLOBAL: LEGOBATMAN 0x00960550
 extern i32 g_unk00960550;
 // GLOBAL: LEGOBATMAN 0x00960dfc
-extern i32 g_unk00960dfc;
+i32 g_unk00960dfc = -1;
 // GLOBAL: LEGOBATMAN 0x00961acc
 extern i16 g_unk00961acc;
 // GLOBAL: LEGOBATMAN 0x00966624

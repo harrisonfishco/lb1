@@ -11,7 +11,7 @@
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 // GLOBAL: LEGOBATMAN 0x0099efd0
-extern i32 SAVESLOTS;
+i32 SAVESLOTS = 6;
 typedef void (*SAVE_VOID_FN)(void);
 // GLOBAL: LEGOBATMAN 0x0099efd4
 f32 memcard_autosavecanceldelay = 1.5f;
@@ -127,7 +127,7 @@ extern unsigned short *g_txt_GEN_NEWSAVE;
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 // GLOBAL: LEGOBATMAN 0x0099e3c4
-extern f32 MenuTextScale;
+f32 MenuTextScale = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00ad742c
 i32 memcard_slotsused;
 // GLOBAL: LEGOBATMAN 0x00ad7350
@@ -742,9 +742,9 @@ extern VUFNT *SmartTextFont;
 
 extern VUFNT *SmartTextFont;
 // GLOBAL: LEGOBATMAN 0x0099efe4
-extern f32 TextScaleX;
+f32 TextScaleX = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0099efe8
-extern f32 TextScaleY;
+f32 TextScaleY = 1.0f;
 enum { TEXT_ALIGN_TOP = 1, TEXT_ALIGN_BOTTOM = 4 };
 // GLOBAL: LEGOBATMAN 0x00ad7290
 f32 text3d_width;
@@ -759,11 +759,11 @@ i32 Unk0099f024 = 1;
 // GLOBAL: LEGOBATMAN 0x0099f020
 u32 Unk0099f020 = 0x80808080;
 // GLOBAL: LEGOBATMAN 0x0099f070
-extern i32 Unk0099f070;
+i32 Unk0099f070 = -1;
 // GLOBAL: LEGOBATMAN 0x0099f074
-extern i32 g_unk0099f074;
+i32 g_unk0099f074 = -1;
 // GLOBAL: LEGOBATMAN 0x0099f078
-extern i32 Unk0099f078;
+i32 Unk0099f078 = -1;
 // GLOBAL: LEGOBATMAN 0x0099effc
 u8 text_preset_r[12] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0, 0, 0};
 // GLOBAL: LEGOBATMAN 0x0099f008
@@ -1721,7 +1721,7 @@ extern i32 MenuDrawDropShadows;
 // GLOBAL: LEGOBATMAN 0x0099e380
 extern i32 MenuSFX;
 // GLOBAL: LEGOBATMAN 0x0099e398
-extern i32 MENUSFX_MENUBACK;
+i32 MENUSFX_MENUBACK = -1;
 
 void BackupMenu(void);
 extern "C" void PcQuitToWindows(void);
@@ -1770,7 +1770,7 @@ Unk6befa0 g_unk00ad7294;
 // GLOBAL: LEGOBATMAN 0x0099e390
 extern i32 MENUSFX_MENUMOVE;
 // GLOBAL: LEGOBATMAN 0x0099e39c
-extern i32 MENUSFX_MENUNOENTRY;
+i32 MENUSFX_MENUNOENTRY = -1;
 // GLOBAL: LEGOBATMAN 0x009d0f3c
 extern u8 g_unk009d0f3c;
 // GLOBAL: LEGOBATMAN 0x009d0f40
@@ -1784,7 +1784,7 @@ extern u8 g_unk0094c0b5;
 // GLOBAL: LEGOBATMAN 0x0094c0b7
 extern u8 g_unk0094c0b7;
 // GLOBAL: LEGOBATMAN 0x0094c0bd
-extern u8 g_unk0094c0bd;
+u8 g_unk0094c0bd = 1;
 
 i32 MenuCanChangeMultisample(void);
 i32 MenuCanChangeShadows(void);
@@ -2094,7 +2094,7 @@ void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
 extern unsigned short *g_txt_GEN_SELECT;
 // GLOBAL: LEGOBATMAN 0x0099e484
 extern unsigned short *g_txt_GEN_BACK;
-extern f32 MENUDY;
+f32 MENUDY = -0.10664f;
 extern f32 g_unk0099f02c;
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 extern "C" i32 PcInput_PortIsUC(i32 port);
@@ -2225,7 +2225,7 @@ extern void (*headerdrawfn)(void);
 // GLOBAL: LEGOBATMAN 0x0099e3a0
 i32 g_enableButtonPrompts = 1;
 // GLOBAL: LEGOBATMAN 0x0099e3a4
-extern f32 g_menuPromptAlphaMin;
+f32 g_menuPromptAlphaMin = 0.3f;
 
 // FUNCTION: LEGOBATMAN 0x006c4c90
 void DrawMenu(i32 paused) {
@@ -2802,7 +2802,7 @@ VUFNT *LoadButtonFont(char *path, char *name, variptr_u *buf,
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e3b4
-extern f32 MenuTopY;
+f32 MenuTopY = 0.8f;
 
 // FUNCTION: LEGOBATMAN 0x006c6360
 void Unk_006c6360(char *text, i32 red, i32 green, i32 blue) {
@@ -2822,8 +2822,8 @@ void Unk_006c6420(char *text, i32 red, i32 green, i32 blue) {
                   MenuTextScale, 0, red, green, blue, 1.7f, 4, NULL, 0, MenuA);
 }
 
-extern f32 dme_sx;
-extern f32 dme_sy;
+f32 dme_sx = 1.0f;
+f32 dme_sy = 1.0f;
 f32 g_unk0099e3e4 = 1.25f;
 i32 dme_align;
 
@@ -3126,7 +3126,7 @@ void Unk_006c6f30(void) {
 // GLOBAL: LEGOBATMAN 0x0099e4bc
 extern unsigned short *g_txt_PC_FAILEDTOLOAD;
 // GLOBAL: LEGOBATMAN 0x0099e4dc
-extern char *g_unk0099e4dc;
+char *g_unk0099e4dc = (char *)&g_str00859b14;
 // GLOBAL: LEGOBATMAN 0x00ad7334
 i32 g_unk00ad7334;
 
@@ -3444,7 +3444,7 @@ void DrawMenuEntryCancel(MENU *menu) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099e3ac
-extern void (*drawslotsfn)(MENU *, f32);
+void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
 extern i32 Menu_DisableCancel;
 
 // FUNCTION: LEGOBATMAN 0x006c78c0
@@ -3855,3 +3855,7 @@ void Unk_006c8d40(char *name) {}
 
 // FUNCTION: LEGOBATMAN 0x006c8d50
 void Unk_006c8d50(i32 unused) {}
+
+void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
+
+void (*headerdrawfn)(void) = DrawMenuHeader;

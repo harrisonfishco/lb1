@@ -693,7 +693,7 @@ int NuStrCpy(char *dst, const char *src);
 // GLOBAL: LEGOBATMAN 0x009a2358
 i32 g_unk009a2358 = 30;
 // GLOBAL: LEGOBATMAN 0x009a2360
-extern char g_unk009a2360[];
+char g_unk009a2360[10] = "moviegrab";
 // GLOBAL: LEGOBATMAN 0x029f3ea0
 i32 g_unk029f3ea0;
 // GLOBAL: LEGOBATMAN 0x029f3ea4
@@ -1074,13 +1074,13 @@ void Unk_00709d40(i32 value) {
 void Unk_00709d60(Unk6f9060Obj *obj) { FUN_006f9060(obj); }
 
 // GLOBAL: LEGOBATMAN 0x009a246c
-extern i32 g_unk009a246c;
+i32 g_unk009a246c = 1;
 // GLOBAL: LEGOBATMAN 0x009a2470
-extern i32 g_unk009a2470;
+i32 g_unk009a2470 = 1;
 // GLOBAL: LEGOBATMAN 0x009a2474
-extern i32 g_unk009a2474;
+i32 g_unk009a2474 = 1;
 // GLOBAL: LEGOBATMAN 0x009a2478
-extern i32 g_unk009a2478;
+i32 g_unk009a2478 = 1;
 i32 g_unk009a2460 = 1;
 
 // FUNCTION: LEGOBATMAN 0x00709d70
@@ -1092,7 +1092,7 @@ void Unk_00709d70(i32 value) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a2464
-extern i32 g_nuInstSurfGeomUnk009a2464;
+i32 g_nuInstSurfGeomUnk009a2464 = 1;
 
 // FUNCTION: LEGOBATMAN 0x00709da0
 void Unk_00709da0(i32 value) { g_nuInstSurfGeomUnk009a2464 = value; }

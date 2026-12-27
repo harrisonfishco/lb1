@@ -89,7 +89,7 @@ typedef struct LEVERPROGRESS_s {
 } LEVERPROGRESS;
 
 // GLOBAL: LEGOBATMAN 0x00960050
-extern char *Lever_OutputName;
+char *Lever_OutputName = "Down";
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -194,7 +194,7 @@ i32 Levers_Load(void *world_ptr, void *unused) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0096004c
-extern i32 g_unk0096004c; // lever platform type
+i32 g_unk0096004c = -1; // lever platform type
 
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
