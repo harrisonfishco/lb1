@@ -8,6 +8,7 @@ struct AIPATH_s;
 #include "../gameapi/gizobstacle_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nu3d/nudynamiclight_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"

@@ -24,7 +24,11 @@ public:
   static u32 hashInverse(const unsigned char *, i32);
 };
 
-extern u32 CRC16TablePC[256];
+// GLOBAL: LEGOBATMAN 0x00ad3c30
+u32 CRC16TablePC[256];
+// Constructed at start-up to fill the table.
+// GLOBAL: LEGOBATMAN 0x00ad4030
+CRC16 g_unk00ad4030;
 
 class ShaderBuilderGen {
 public:

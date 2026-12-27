@@ -13,17 +13,24 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern i32 dat_009c61d8[4];
-extern i32 dat_00ad1fd0[4];
+// GLOBAL: LEGOBATMAN 0x00ad1fd0
+extern i32 dat_00ad1fd0;
+// GLOBAL: LEGOBATMAN 0x00ad1fd4
+extern i32 g_unk00ad1fd4;
+// GLOBAL: LEGOBATMAN 0x00ad1fd8
+extern i32 g_unk00ad1fd8;
+// GLOBAL: LEGOBATMAN 0x00ad1fdc
+extern i32 g_unk00ad1fdc;
 extern char dat_0093d674[];
 void edSpline_RegisterSplineTypes(struct IndexEntryView *entries);
 
 // FUNCTION: LEGOBATMAN 0x00478140
 void Status_LoadVec(void) {
   edSpline_RegisterSplineTypes((struct IndexEntryView *)dat_0093d674);
-  dat_00ad1fd0[3] = dat_009c61d8[1];
-  dat_00ad1fd0[0] = dat_009c61d8[2];
-  dat_00ad1fd0[2] = dat_009c61d8[0];
-  dat_00ad1fd0[1] = dat_009c61d8[3];
+  g_unk00ad1fdc = dat_009c61d8[1];
+  dat_00ad1fd0 = dat_009c61d8[2];
+  g_unk00ad1fd8 = dat_009c61d8[0];
+  g_unk00ad1fd4 = dat_009c61d8[3];
 }
 
 // FUNCTION: LEGOBATMAN 0x00478190

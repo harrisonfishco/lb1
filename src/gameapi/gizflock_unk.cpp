@@ -802,7 +802,7 @@ nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
 i32 edSpline_GetNumSplines(WORLDINFO_s *p_);
 i32 edSpline_GetSplineType(WORLDINFO_s *p_, i32 i);
 i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i);
-extern i32 dat_00ad1fd0[4];
+extern i32 dat_00ad1fd0;
 
 // FUNCTION: LEGOBATMAN 0x00666610
 void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
@@ -813,7 +813,7 @@ void GizFlock_CalcSplineLengths(WORLDINFO_s *p_) {
       u32 n = edSpline_GetNumSplines((WORLDINFO_s *)p);
       f32 *acc = *(f32 **)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType((WORLDINFO_s *)p, i) == dat_00ad1fd0[0]) {
+        if (edSpline_GetSplineType((WORLDINFO_s *)p, i) == dat_00ad1fd0) {
           i16 *e = (i16 *)edSpline_GetSplinePtr((WORLDINFO_s *)p, i);
           *acc++ = 0.0f;
           if (e[0] > 1) {
@@ -846,7 +846,7 @@ void GizFlockSpline_SetLengthPtr(WORLDINFO_s *p_, i32 *q) {
       u32 n = edSpline_GetNumSplines((WORLDINFO_s *)p);
       i32 acc = *(i32 *)(s + 0x30);
       for (u32 i = 0; i < n; i++) {
-        if (edSpline_GetSplineType((WORLDINFO_s *)p, i) == dat_00ad1fd0[0]) {
+        if (edSpline_GetSplineType((WORLDINFO_s *)p, i) == dat_00ad1fd0) {
           i16 *e = (i16 *)edSpline_GetSplinePtr((WORLDINFO_s *)p, i);
           if ((i16 *)q[0] == e) {
             q[1] = acc;
@@ -3298,7 +3298,7 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
     count = edSpline_GetNumSplines((WORLDINFO_s *)world);
     total = 0;
     for (i = 0; i < count; i++) {
-      if (edSpline_GetSplineType((WORLDINFO_s *)world, i) == dat_00ad1fd0[0])
+      if (edSpline_GetSplineType((WORLDINFO_s *)world, i) == dat_00ad1fd0)
         total += *(i16 *)edSpline_GetSplinePtr((WORLDINFO_s *)world, i);
     }
     if (total > 0) {

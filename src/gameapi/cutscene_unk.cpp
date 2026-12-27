@@ -741,6 +741,24 @@ extern f32 CUTSUBTITLEDEFAULT_FITWIDTH;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 
+// The default subtitle, copied by Action_DynamicCameraCut_AddSubtitle.
+// GLOBAL: LEGOBATMAN 0x00963860
+CUT_LOAD_SUBTITLE g_unk00963860 = {-1,
+                                   CUTSUBTITLEDEFAULT_R,
+                                   CUTSUBTITLEDEFAULT_G,
+                                   CUTSUBTITLEDEFAULT_B,
+                                   CUTSUBTITLEDEFAULT_A,
+                                   CUTSUBTITLEDEFAULT_ALIGN,
+                                   0,
+                                   0.0f,
+                                   0.0f,
+                                   CUTSUBTITLEDEFAULT_X,
+                                   CUTSUBTITLEDEFAULT_Y,
+                                   CUTSUBTITLEDEFAULT_SCALEX,
+                                   CUTSUBTITLEDEFAULT_SCALEY,
+                                   CUTSUBTITLEDEFAULT_FITWIDTH,
+                                   0.0f};
+
 i32 Text_GetMaxOverallStrings(void);
 
 // FUNCTION: LEGOBATMAN 0x00619760

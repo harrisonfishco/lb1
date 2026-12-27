@@ -3,7 +3,7 @@
 // saga-pc's TCS layout (nu2api/numusic/numusic.h, size 0x1e4); a field is
 // named only where matched Batman code confirms its offset. Types and member
 // declarations only: an inline body here changes codegen in every TU that
-// sees it (brain/vc8/inlining-and-tu.md).
+// sees it (tools/decomp-tools/notes/spots/inlining-and-tu.md).
 
 #include "../nucore/common.h"
 

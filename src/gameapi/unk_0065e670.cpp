@@ -42,6 +42,17 @@ i32 g_unk00967968 = -2;
 extern i32 g_unk0096796c;
 static IndexEntryView *g_unk00ad1fc8;
 i32 g_unk00ad1fcc;
+// Spline type ids, unset until edSpline_RegisterSplineTypes runs.
+// GLOBAL: LEGOBATMAN 0x00ad1fd8
+i32 g_unk00ad1fd8 = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fdc
+i32 g_unk00ad1fdc = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fd0
+i32 dat_00ad1fd0 = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fd4
+i32 g_unk00ad1fd4 = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fe0
+i32 g_unk00ad1fe0 = g_unk0096796c;
 
 // FUNCTION: LEGOBATMAN 0x0065e6e0
 void edSpline_RegisterSplineTypes(IndexEntryView *entries) {

@@ -1,5 +1,19 @@
 // batman/job_occlusion.cpp (anchors 0x0073bbc0 and 0x0073c770).
 // This TU is unoptimized in the original (frame pointers, spilled locals).
+#include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/vuvec_unk.h"
+
+i32 Unk_0058fdb0(const char *name, i32 value);
+u32 HashStringFNV(const char *s);
+struct JobOccJob;
+void JobOccRun(JobOccJob *job);
+
+// The job's registration and its name hash (optimised, unlike the rest).
+// GLOBAL: LEGOBATMAN 0x029f82a4
+i32 g_unk029f82a4 = Unk_0058fdb0("job_occlusion", (i32)JobOccRun);
+// GLOBAL: LEGOBATMAN 0x029f557c
+i32 g_unk029f557c = HashStringFNV("job_occlusion");
+
 #pragma optimize("", off)
 #pragma inline_depth(0)
 
@@ -140,6 +154,7 @@ struct __declspec(align(16)) JobOccVec {
   JobOccVec &Set(const float *src);
   JobOccVec &operator*=(float s);
   JobOccVec &Add(const float *o);
+  void Unk00529f70(float x, float y, float z, float w);
 };
 
 void JobOccAlignedVec4Mul(JobOccVec *vec, const float *m);
@@ -166,14 +181,30 @@ void JobOccProject(JobOccVec *vec, const float *m) {
 
 struct JobOccVecSet {
   float v[4];
-  void Unk00404420(float x, float y, float z, float w);
   void Unk00529f70(float x, float y, float z, float w);
 };
+
+// Unreferenced axis vectors and identity matrix from a header's statics.
+// GLOBAL: LEGOBATMAN 0x02a11a00
+Unk00404420 g_unk02a11a00(1.0f, 0.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a119f0
+Unk00404420 g_unk02a119f0(0.0f, 1.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a11980
+Unk00404420 g_unk02a11980(0.0f, 0.0f, 1.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a11a90
+Unk00404420 g_unk02a11a90(0.0f, 1.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a119a0
+Unk00404420 g_unk02a119a0(0.0f, -1.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a11990
+Unk00404420 g_unk02a11990(0.0f, 0.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a119b0
+Unk00404450 g_unk02a119b0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+                          0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
 // GLOBAL: LEGOBATMAN 0x02a11970
 int g_jobOccCubeInitialised;
 // GLOBAL: LEGOBATMAN 0x02a11a10
-JobOccVecSet g_jobOccCube[8];
+JobOccVec g_jobOccCube[8];
 
 // FUNCTION: LEGOBATMAN 0x0073bfb0
 void JobOccInitCube() {
@@ -279,10 +310,8 @@ unsigned char JobOccUnk0073c1f0(const float *item, const float *m, void *buf,
   const float *a = item;
   const float *b = item + 4;
   JobOccVec vecs[8];
-  JobOccVecSet lo;
-  JobOccVecSet hi;
-  lo.Unk00404420(2.0f, 2.0f, 2.0f, 1.0f);
-  hi.Unk00404420(-2.0f, -2.0f, -2.0f, 1.0f);
+  Unk00404420 lo(2.0f, 2.0f, 2.0f, 1.0f);
+  Unk00404420 hi(-2.0f, -2.0f, -2.0f, 1.0f);
   for (unsigned int i = 0; i < 8; i++) {
     vecs[i].Set(((JobOccVecHolder *)&g_jobOccCube[i])->Mul(b).v);
     vecs[i].Add(a);
@@ -291,14 +320,14 @@ unsigned char JobOccUnk0073c1f0(const float *item, const float *m, void *buf,
     ((VecMinView *)&lo)->Min((VecMinView *)&vecs[i]);
     ((VecMinView *)&hi)->Max((VecMinView *)&vecs[i]);
   }
-  if (JobOccBoxOutsideClip(lo.v, hi.v)) {
+  if (JobOccBoxOutsideClip(&lo.f0, &hi.f0)) {
     return 1;
   }
   for (unsigned int j = 0; j < count; j++) {
     JobOccVecB *box = (JobOccVecB *)buf + j * 6;
     const float *r0 = (const float *)box + 0x10;
     const float *r1 = (const float *)box + 0x14;
-    if (!JobOccUnk0073c590(lo.v, hi.v, r0, r1)) {
+    if (!JobOccUnk0073c590(&lo.f0, &hi.f0, r0, r1)) {
       continue;
     }
     int all = 1;

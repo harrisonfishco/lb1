@@ -1544,9 +1544,9 @@ struct ShaderEntry006fc180 {
 };
 
 // GLOBAL: LEGOBATMAN 0x029dddb0
-extern std::vector<ShaderEntry006fc180> PostVertexShaderCache;
+std::vector<ShaderEntry006fc180> PostVertexShaderCache;
 // GLOBAL: LEGOBATMAN 0x029dddc0
-extern std::vector<ShaderEntry006fc180> PostPixelShaderCache;
+std::vector<ShaderEntry006fc180> PostPixelShaderCache;
 
 extern "C" void PCDeviceCreateVertexShader(const u32 *function, void **shader);
 extern "C" void PCDeviceCreatePixelShader(const u32 *function, void **shader);

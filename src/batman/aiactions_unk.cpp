@@ -7820,8 +7820,9 @@ struct MINICAM_ADDSUBTITLE_s {
   f32 fade_time; // 0x24
 };
 void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add);
+struct CUT_LOAD_SUBTITLE;
 // GLOBAL: LEGOBATMAN 0x00963860
-extern const MINICAM_ADDSUBTITLE_s g_unk00963860;
+extern CUT_LOAD_SUBTITLE g_unk00963860;
 
 // FUNCTION: LEGOBATMAN 0x004678a0
 i32 Action_DynamicCameraCut_AddSubtitle(AISYS_s *sys,
@@ -7829,7 +7830,7 @@ i32 Action_DynamicCameraCut_AddSubtitle(AISYS_s *sys,
                                         AIPACKET_s *packet, char **args,
                                         int argc, int flags, f32 time) {
   if (flags != 0) {
-    MINICAM_ADDSUBTITLE_s sub = g_unk00963860;
+    MINICAM_ADDSUBTITLE_s sub = *(MINICAM_ADDSUBTITLE_s *)&g_unk00963860;
     for (i32 i = 0; i < argc; i++) {
       char *s;
       if ((s = NuStrIStr(args[i], "text_id=")) != 0) {

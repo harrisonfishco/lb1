@@ -1,5 +1,5 @@
 // nu2api/, file unknown: NuFmvBuffer (RTTI .?AVNuFmvBuffer@@, vtable
-// 0x8686f4: deleting dtor, Unlock, Alloc, Free) and NuFmvStream::ReOpen
+// 0x8686f4: Init, Unlock, Alloc, Free) and NuFmvStream::ReOpen
 // (vtable 0x868708 slot 1), 0x595130..0x5951d8.
 
 #include "../nucore/common.h"
@@ -18,16 +18,24 @@ extern "C" void NuHeapDestroy(void *heap);
 extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);
 extern "C" void NuHeapFree(void *heap, void *ptr);
 
+struct Unk595130Varip {
+  char *ptr;
+};
+extern "C++" void *NuHeapCreate(Unk595130Varip *buffer, void *buffer_end,
+                                u32 size);
+
 class NuFmvBuffer {
 public:
-  virtual ~NuFmvBuffer();
+  virtual bool Init(Unk595130Varip *buf, char *end, i32 unused);
   virtual void Unlock();
   virtual void *Alloc(i32 size, i32 align);
   virtual void Free(void *ptr);
 
-  u8 pad04[0x10 - 4];
-  void *heap; // 0x10
-  i32 count;  // 0x14
+  u8 pad04[0x8 - 4];
+  char *start; // 0x08
+  u32 size;    // 0x0c
+  void *heap;  // 0x10
+  i32 count;   // 0x14
 };
 
 class NuFmvStream {
@@ -36,24 +44,9 @@ public:
   virtual bool ReOpen(char const *name);
 };
 
-struct Unk595130Varip {
-  char *ptr;
-};
-extern "C++" void *NuHeapCreate(Unk595130Varip *buffer, void *buffer_end,
-                                u32 size);
-
-struct Unk595130 {
-  char pad0[8];
-  char *start;
-  u32 size;
-  void *heap;
-  i32 f14;
-  bool Init(Unk595130Varip *buf, char *end, i32 unused);
-};
-
 // FUNCTION: LEGOBATMAN 0x00595130
-bool Unk595130::Init(Unk595130Varip *buf, char *end, i32 unused) {
-  f14 = 0;
+bool NuFmvBuffer::Init(Unk595130Varip *buf, char *end, i32 unused) {
+  count = 0;
   start = buf->ptr;
   u32 sz = end - buf->ptr;
   Unk595130Varip v;

@@ -20,7 +20,6 @@
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
@@ -112,7 +111,6 @@ public:
   void FUN_0052ab20();
   i32 FUN_0052bae0();
   void FUN_0052d030();
-  void FUN_0052d440();
   void FUN_0052d040();
   void FUN_0052b7b0();
   void FUN_0052b8b0();
@@ -668,7 +666,7 @@ i32 FUN_0052a330() {
 void FUN_0052a340() {}
 
 // The whole CD3DCore layout as its constructor writes it.
-struct CD3DCoreInit {
+struct CD3DCoreGrab {
   u32 f0;
   u32 d3d;               // 0x004
   u32 device;            // 0x008
@@ -722,11 +720,16 @@ struct CD3DCoreInit {
   u8 f750;
   u8 f751;
 
-  CD3DCoreInit();
+  CD3DCoreGrab();
+  // noinline: the atexit stub jumps to 0x52d440.
+  __declspec(noinline) ~CD3DCoreGrab();
 };
 
+// GLOBAL: LEGOBATMAN 0x009d08d0
+CD3DCoreGrab g_d3dCoreGrab;
+
 // FUNCTION: LEGOBATMAN 0x0052a350
-CD3DCoreInit::CD3DCoreInit() {
+CD3DCoreGrab::CD3DCoreGrab() {
   aspect = 1.3333334f;
   aspect2 = 1.3333334f;
   d3d = 0;
@@ -2636,7 +2639,7 @@ bool CD3DCore::FUN_0052d3f0() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0052d440
-void CD3DCore::FUN_0052d440() { FUN_0052c160(); }
+CD3DCoreGrab::~CD3DCoreGrab() { ((CD3DCore *)this)->FUN_0052c160(); }
 
 // FUNCTION: LEGOBATMAN 0x0052d450
 void CD3DCore::BuildDeviceFromResolution(i32 reposition) {

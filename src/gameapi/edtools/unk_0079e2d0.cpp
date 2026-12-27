@@ -410,7 +410,6 @@ public:
   i32 show_hidden_wire;       // 0x158
 };
 
-// GLOBAL: LEGOBATMAN 0x009a9350
 extern SceneObjectHelper theSceneObjectHelper;
 // GLOBAL: LEGOBATMAN 0x00969630
 struct numtx_s;
@@ -1184,7 +1183,7 @@ struct ClassObject { // size 0xc
 struct SplineObjectList : public CSList<SplineObject> {};
 
 struct EdClassInterface {
-  EdClassInterface();
+  EdClassInterface() : object_class(NULL) {}
   virtual ~EdClassInterface() {}
 
   f32 DistanceToObject(VuVec &origin, VuVec &direction, void *object,
@@ -1194,7 +1193,13 @@ struct EdClassInterface {
   EdClass *object_class; // 0x04
 };
 
-struct SplineHelper : public EdClassInterface { // size 0x20
+// Holds the -1 the constructor stores before the vtable pointer.
+struct SplineHelperBase : public EdClassInterface {
+  SplineHelperBase() : unknown_08(-1) {}
+  i32 unknown_08; // 0x08
+};
+
+struct SplineHelper : public SplineHelperBase { // size 0x20
   SplineHelper();
   virtual ~SplineHelper() {}
   virtual void ClearScene();
@@ -1221,7 +1226,6 @@ struct SplineHelper : public EdClassInterface { // size 0x20
   virtual void Unk58();
   virtual void GeneratePoints(i32 a, i32 b);
 
-  u32 unknown_08;
   SplineObjectList objects; // 0x0c
   i32 auto_generate_points; // 0x18
   u32 unknown_1c;
@@ -1234,14 +1238,12 @@ struct SplineHelper : public EdClassInterface { // size 0x20
   i32 Unk_0079ff50(char *name, SplineObject **found, i32 capacity);
 };
 
-struct KnotHelper { // size 0x14
-  virtual void Unk00();
+struct KnotHelper : public EdClassInterface { // size 0x14
   virtual void Unk04();
   virtual i32 GetObjectCount();
   virtual void Unk0c();
   virtual void Unk10();
   virtual void Unk14();
-  EdClass *object_class;
   EdRef *position_member;    // 0x08
   EdRef *in_tangent_member;  // 0x0c
   EdRef *out_tangent_member; // 0x10
@@ -1250,9 +1252,7 @@ struct KnotHelper { // size 0x14
   virtual void DestroyObject(void *object, i32 flags);
 };
 
-// GLOBAL: LEGOBATMAN 0x009a94b0
 extern SplineHelper theSplineHelper;
-// GLOBAL: LEGOBATMAN 0x009a94d0
 extern KnotHelper theKnotHelper;
 
 void Unk796af0(void);
@@ -2346,34 +2346,11 @@ EdRefKnot::EdRefKnot(char *type_name, char *member_name, i32 offset,
     : EdRefConstruct(type_name, member_name, offset, member_size,
                      member_attributes, member_control, 0) {}
 
-struct Unk007a0840Base {
-  Unk007a0840Base() : unknown_04(0), unknown_08(-1) {}
-  virtual void Unk00();
-
-  i32 unknown_04;
-  i32 unknown_08;
-};
-
-struct Unk007a0840 : public Unk007a0840Base {
-  Unk007a0840();
-  virtual void Unk00();
-
-  i32 unknown_0c;
-  i32 unknown_10;
-  i32 unknown_14;
-  i32 unknown_18;
-};
-
 // FUNCTION: LEGOBATMAN 0x007a0840
-Unk007a0840::Unk007a0840()
-    : unknown_0c(0), unknown_10(0), unknown_14(0), unknown_18(1) {}
+SplineHelper::SplineHelper() : auto_generate_points(1) {}
 
 // FUNCTION: LEGOBATMAN 0x007a0870
 void SplineHelper::Unk54(i32 a, i32 b) { GeneratePoints(a, b); }
-
-// Emits SplineHelper's vtable in this TU, so the deleting destructor below is
-// generated (the real constructor is not located yet).
-SplineHelper::SplineHelper() {}
 
 // SYNTHETIC: LEGOBATMAN 0x007a0880 SplineHelper::`scalar deleting destructor'
 
@@ -2673,6 +2650,17 @@ LevelEditor::LevelEditor() {
   active = 0;
   unknown_2c[1] = 0;
 }
+
+// Below the constructor so that it is inlined into the dynamic initialiser.
+// GLOBAL: LEGOBATMAN 0x02a126a8
+LevelEditor g_unk02a126a8;
+
+// GLOBAL: LEGOBATMAN 0x009a9350
+SceneObjectHelper theSceneObjectHelper;
+// GLOBAL: LEGOBATMAN 0x009a94b0
+SplineHelper theSplineHelper;
+// GLOBAL: LEGOBATMAN 0x009a94d0
+KnotHelper theKnotHelper;
 
 // FUNCTION: LEGOBATMAN 0x007a0ea0
 const char *LevelEditor::GetName() { return "LevelEditor"; }
@@ -4172,6 +4160,7 @@ i32 Unk007a4620::Unk_007a4630(const Unk007a4620 &other) const {
 
 // A 12-byte entry of a table sorted by its key.
 struct Unk007a4660Entry {
+  Unk007a4660Entry() : unknown_04(0), unknown_08(0) {}
   u32 key;
   u32 unknown_04;
   u32 unknown_08;
@@ -4200,7 +4189,7 @@ Unk007a4660Entry *Unk_007a4660(const Unk007a4660Entry *key,
 // GLOBAL: LEGOBATMAN 0x02a141a8
 i32 g_unk02a141a8;
 // GLOBAL: LEGOBATMAN 0x02a141b0
-extern Unk007a4660Entry g_unk02a141b0[];
+Unk007a4660Entry g_unk02a141b0[0x100];
 
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
@@ -4232,10 +4221,8 @@ static __forceinline Unk007a4660Entry *Unk007a46d0Find(Unk007a4660Entry key,
 i32 FUN_007a46d0(i32 a, i32 b) {
   u32 descriptor = a;
   i32 *stride = (i32 *)b;
-  Unk007a4660Entry key;
   u8 found = 0;
-  key.unknown_04 = 0;
-  key.unknown_08 = 0;
+  Unk007a4660Entry key;
   key.key = descriptor;
   Unk007a4660Entry *record = Unk007a46d0Find(key, &found);
   if (!found) {

@@ -1337,8 +1337,9 @@ struct NETMESSAGE_POOL {
     return 0;
   }
 };
+// Defined in batman/unk_004db8b0.cpp.
 // GLOBAL: LEGOBATMAN 0x009cb360
-extern NETMESSAGE_POOL g_unk009cb360;
+extern struct MessageDataPool g_unk009cb360;
 
 struct NETMESSAGE {
   NETMESSAGE_DATA *data; // 0x0
@@ -1347,7 +1348,7 @@ struct NETMESSAGE {
 
   // FUNCTION: LEGOBATMAN 0x005eadb0
   NETMESSAGE(u32 offset) {
-    data = g_unk009cb360.Allocate();
+    data = ((NETMESSAGE_POOL *)&g_unk009cb360)->Allocate();
     read = offset;
     write = offset;
   }

@@ -1138,30 +1138,42 @@ static u8 g_nuKeyboardPages[0x200] = {0};
 // GLOBAL: LEGOBATMAN 0x009cff51
 static i8 g_nuKeyboardPageIndex = 0;
 
-struct Unk0051e8b0Obj {
-  f32 f0;
-  i32 i4;
-  f32 f8;
-  i32 ic;
-  char p0[0x24 - 0x10];
-  i32 i24;
-  i32 i28;
-  char p1[0x3c - 0x2c];
-  i32 i3c;
-  u8 b40;
-  Unk0051e8b0Obj();
+struct MouseDevice;
+struct ShutCom;
+struct NuKeyboardOwner {
+  f32 rescan_interval;
+  i32 rescan_count;
+  f32 rescan_timer;
+  i32 device_count;
+  u8 pad10[0x20 - 0x10];
+  MouseDevice *mouse;
+  ShutCom *keyboard;
+  i32 poll_status;
+  i32 key_count;
+  ShutCom *factory;
+  i32 mouse_axes;
+  i32 mouse_buttons;
+  i32 mouse_cooperative;
+  u8 mouse_enabled;
+  NuKeyboardOwner();
+  void *GetFactory() { return factory; }
+  i32 GetMouseCaps(i32 *axes, i32 *buttons);
+  i32 SetMouseCooperative(i32 value);
+  struct PC_DI_MOUSE_STATE *PollMouse();
+  void Shutdown();
+  i32 HasDevice();
 };
 
 // FUNCTION: LEGOBATMAN 0x0051e8b0
-Unk0051e8b0Obj::Unk0051e8b0Obj() {
-  f0 = 0.0f;
-  f8 = 0.0f;
-  b40 = 1;
-  i4 = 0;
-  ic = 0;
-  i3c = 1;
-  i28 = 0;
-  i24 = 0;
+NuKeyboardOwner::NuKeyboardOwner() {
+  rescan_interval = 0.0f;
+  rescan_timer = 0.0f;
+  mouse_enabled = 1;
+  rescan_count = 0;
+  device_count = 0;
+  mouse_cooperative = 1;
+  poll_status = 0;
+  keyboard = 0;
   g_nuKeyboardPageIndex = 0;
   memset(g_nuKeyboardPages, 0, 0x100);
   memset(g_nuKeyboardPages + 0x100, 0, 0x100);
@@ -1205,24 +1217,6 @@ struct MouseDevice {
 };
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern HWND g_hwnd;
-
-struct ShutCom;
-struct NuKeyboardOwner {
-  char pad0[0x20];
-  MouseDevice *mouse;
-  ShutCom *keyboard;
-  char padk[0x30 - 0x28];
-  ShutCom *factory;
-  i32 mouse_axes;
-  i32 mouse_buttons;
-  i32 mouse_cooperative;
-  u8 mouse_enabled;
-  i32 GetMouseCaps(i32 *axes, i32 *buttons);
-  i32 SetMouseCooperative(i32 value);
-  struct PC_DI_MOUSE_STATE *PollMouse();
-  void Shutdown();
-  i32 HasDevice();
-};
 
 // FUNCTION: LEGOBATMAN 0x0051e920
 i32 NuKeyboardOwner::GetMouseCaps(i32 *axes, i32 *buttons) {
@@ -1396,7 +1390,8 @@ struct Unk009d0888Obj {
   i32 key_count;
   u8 *Fn51eb90();
 };
-extern Unk009d0888Obj g_unk009d0888;
+// GLOBAL: LEGOBATMAN 0x009d0888
+extern NuKeyboardOwner nu_keyboard_owner;
 
 struct Unk_0051eb70_s {
   u8 unk_00[0x20];
@@ -1424,7 +1419,7 @@ u8 *Unk009d0888Obj::Fn51eb90() {
     if (device->methods->fn64(device) < 0) {
       if (device->methods->fn1c(device) < 0) {
         memset(g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100, 0,
-               g_unk009d0888.key_count);
+               nu_keyboard_owner.key_count);
         return g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100;
       }
       device->methods->fn64(device);
@@ -1435,14 +1430,14 @@ u8 *Unk009d0888Obj::Fn51eb90() {
             device, 0x100, g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100) !=
         0) {
       memset(g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100, 0,
-             g_unk009d0888.key_count);
+             nu_keyboard_owner.key_count);
       return g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100;
     }
     page_index = g_nuKeyboardPageIndex;
     g_unk009cff90 = nu_keyboard_key_index;
     next_key_index = 0;
     pressed = 0;
-    for (i = 0; i < g_unk009d0888.key_count; ++i) {
+    for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
       if (g_nuKeyboardPages[page_index * 0x100 + i] != 0 &&
           nu_keyboard_key_index != i) {
         next_key_index = i;
@@ -1456,7 +1451,7 @@ u8 *Unk009d0888Obj::Fn51eb90() {
         g_unk009cff60 = 6;
       }
       memset(g_nuKeyboardPages + page_index * 0x100, 0,
-             g_unk009d0888.key_count);
+             nu_keyboard_owner.key_count);
     } else if (next_key_index != 0) {
       nu_keyboard_key_index = next_key_index;
       pressed = 1;
@@ -1472,7 +1467,7 @@ u8 *Unk009d0888Obj::Fn51eb90() {
   }
 
   memset(g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100, 0,
-         g_unk009d0888.key_count);
+         nu_keyboard_owner.key_count);
   return g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100;
 }
 
@@ -2241,7 +2236,6 @@ static i32 PcKeyboardPressedKey = 0;
 static i32 PcKeyboardPreviousKey = 0;
 // GLOBAL: LEGOBATMAN 0x009d02b8
 static i32 PcKeyboardHeldKey = 0;
-extern Unk009d0888Obj g_unk009d0888;
 
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051fe80
@@ -2252,7 +2246,7 @@ void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
   if (g_nuKeyboardPages[page * 0x100 + PcKeyboardHeldKey] == 0) {
     PcKeyboardHeldKey = 0;
   }
-  for (i = 0; i < g_unk009d0888.key_count; ++i) {
+  for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
     if (i != 0x2a && i != 0x36 && g_nuKeyboardPages[page * 0x100 + i] != 0 &&
         i != PcKeyboardPreviousKey) {
       PcKeyboardHeldKey = i;
@@ -2584,7 +2578,6 @@ struct Unk00521550Obj {
   u32 Fn(i32 a, u32 b);
 };
 
-extern Unk009d0888Obj g_unk009d0888;
 struct Unk00520b40Obj {
   char p0[0x4e10];
   u8 b4e10;
@@ -2597,7 +2590,7 @@ struct Unk00520b40Obj {
 i32 Unk00520b40Obj::Poll() {
   if (!b4e10) {
     b4e10 = 1;
-    i68b0 = (i32)g_unk009d0888.Fn51eb90();
+    i68b0 = (i32)((Unk009d0888Obj *)&nu_keyboard_owner)->Fn51eb90();
   }
   return 1;
 }
@@ -2727,22 +2720,6 @@ struct PC_INPUT_DEVICE {
   PC_INPUT_SAMPLE sample;
 };
 
-struct KbOwner {
-  f32 rescan_interval;
-  i32 rescan_count;
-  f32 rescan_timer;
-  i32 device_count;
-  u8 pad10[0x20 - 0x10];
-  PcDiDevice *mouse;
-  void *device;
-  i32 poll_status;
-  i32 key_count;
-  void *factory;
-  i32 mouse_axes;
-  i32 mouse_buttons;
-  void *GetFactory() { return factory; }
-};
-
 struct PC_XINPUT_GAMEPAD {
   u16 buttons;
   u8 left_trigger;
@@ -2844,9 +2821,6 @@ extern const char *PcInputBindingKindNames[14];
 // GLOBAL: LEGOBATMAN 0x0094ba38
 extern char PcInputPovBits[];
 extern "C" i32 __stdcall XInputGetState(u32 port, void *state);
-// GLOBAL: LEGOBATMAN 0x009d0888
-extern pcfull::KbOwner nu_keyboard_owner;
-
 // GLOBAL: LEGOBATMAN 0x009cff68
 f32 PcMouseAxisIdle[3];
 // GLOBAL: LEGOBATMAN 0x009cff9c
@@ -2864,8 +2838,7 @@ i32 pcfull::PC_INPUT_RUNTIME::UpdateMouse() {
             ? nu_keyboard_owner.mouse_buttons
             : 0;
     mouse_polled = 1;
-    const PC_DI_MOUSE_STATE *state =
-        ((::NuKeyboardOwner *)&nu_keyboard_owner)->PollMouse();
+    const PC_DI_MOUSE_STATE *state = nu_keyboard_owner.PollMouse();
     mouse.previous[0] = mouse.current[0];
     mouse.previous[1] = mouse.current[1];
     mouse.previous[2] = mouse.current[2];
@@ -3032,7 +3005,7 @@ void SvcCaptureView::ServicePendingCapture() {
   }
   if (!keyboard_polled) {
     keyboard_polled = 1;
-    keyboard_state = (i32)g_unk009d0888.Fn51eb90();
+    keyboard_state = (i32)((Unk009d0888Obj *)&nu_keyboard_owner)->Fn51eb90();
   }
   UpdateMouse();
   for (i32 port = 0; port < 14; ++port) {
@@ -4827,7 +4800,7 @@ void pcfull::PC_INPUT_RUNTIME::InitKeyboardProfiles() {
   if (config) {
     InstallConfig(config, 10, config->key, 0, 0);
   }
-  devices[11].device = nu_keyboard_owner.device;
+  devices[11].device = nu_keyboard_owner.keyboard;
   NuStrCpy(devices[11].name, "Keyboard1");
   devices[11].kind = PC_INPUT_DEVICE_KEYBOARD1;
   devices[11].product.Data1 = 3;
@@ -4858,7 +4831,7 @@ void pcfull::PC_INPUT_RUNTIME::InitKeyboardProfiles() {
   if (config) {
     InstallConfig(config, 12, config->key, 0, 0);
   }
-  devices[13].device = nu_keyboard_owner.device;
+  devices[13].device = nu_keyboard_owner.keyboard;
   NuStrCpy(devices[13].name, "Keyboard2");
   devices[13].kind = PC_INPUT_DEVICE_KEYBOARD2;
   devices[13].product.Data1 = 4;
@@ -5113,24 +5086,24 @@ i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused) {
     return 1;
   }
   if (factory->CreateDevice(PcSystemKeyboardId,
-                            (DiDevice **)&nu_keyboard_owner.device,
+                            (DiDevice **)&nu_keyboard_owner.keyboard,
                             NULL) != 0) {
     return 1;
   }
   PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
-  ((DiDevice *)nu_keyboard_owner.device)->SetCooperativeLevel(g_hwnd, 22);
-  ((DiDevice *)nu_keyboard_owner.device)->SetDataFormat(PcKeyboardDataFormat);
-  ((DiDevice *)nu_keyboard_owner.device)->Acquire();
-  ((DiDevice *)nu_keyboard_owner.device)
+  ((DiDevice *)nu_keyboard_owner.keyboard)->SetCooperativeLevel(g_hwnd, 22);
+  ((DiDevice *)nu_keyboard_owner.keyboard)->SetDataFormat(PcKeyboardDataFormat);
+  ((DiDevice *)nu_keyboard_owner.keyboard)->Acquire();
+  ((DiDevice *)nu_keyboard_owner.keyboard)
       ->GetCapabilities(&PcKeyboardCapabilities);
   state->InitKeyboardProfiles();
-  devices[10].device = nu_keyboard_owner.device;
+  devices[10].device = nu_keyboard_owner.keyboard;
   devices[10].button_count = (i16)PcKeyboardCapabilities.buttons;
-  devices[12].device = nu_keyboard_owner.device;
+  devices[12].device = nu_keyboard_owner.keyboard;
   devices[12].button_count = (i16)PcKeyboardCapabilities.buttons;
-  devices[11].device = nu_keyboard_owner.device;
+  devices[11].device = nu_keyboard_owner.keyboard;
   devices[11].button_count = (i16)PcKeyboardCapabilities.buttons;
-  devices[13].device = nu_keyboard_owner.device;
+  devices[13].device = nu_keyboard_owner.keyboard;
   devices[13].button_count = (i16)PcKeyboardCapabilities.buttons;
   nu_keyboard_owner.key_count = 256;
   return 1;
@@ -5368,7 +5341,6 @@ struct PCSettingsManager {
 };
 
 struct PcCfgLoadView;
-// GLOBAL: LEGOBATMAN 0x0094bc40
 extern PcCfgLoadView g_PCSettings;
 
 // GLOBAL: LEGOBATMAN 0x009d0300
@@ -6152,7 +6124,9 @@ void UnkSettingsClamp::Validate() {
 }
 
 struct PcCfgLoadView {
-  char pad0[4];
+  PcCfgLoadView();
+
+  i32 f00;
   char path[0x400];
   const char *p404;
   u8 f408;
@@ -6181,9 +6155,10 @@ struct PcCfgLoadView {
   i32 f450;
   u8 f454;
   u8 f455;
-  char pad456;
+  u8 f456;
   u8 f457;
-  char pad458[2];
+  u8 f458;
+  u8 f459;
   u8 f45a;
   char pad45b;
   i32 f45c;
@@ -6192,9 +6167,10 @@ struct PcCfgLoadView {
   char pad465[3];
   i32 f468;
   i32 f46c;
-  char pad470[2];
+  u8 f470;
+  u8 f471;
   u8 f472;
-  char pad473;
+  u8 f473;
   u8 f474;
   char pad475;
   u8 f476;
@@ -6204,7 +6180,7 @@ struct PcCfgLoadView {
   u8 f47a;
   u8 f47b;
   u8 f47c;
-  char pad47d;
+  u8 f47d;
   u8 f47e;
   char pad47f;
   i32 f480;
@@ -6481,6 +6457,22 @@ struct PcCfgDefaultsView {
   i32 f480;
   void FUN_00524140();
 };
+
+inline PcCfgLoadView::PcCfgLoadView() {
+  f00 = -1;
+  f43c = 1;
+  f456 = 1;
+  f458 = 1;
+  f459 = 1;
+  f470 = 1;
+  f471 = 1;
+  f473 = 1;
+  f47d = 1;
+  ((PcCfgDefaultsView *)this)->FUN_00524140();
+}
+
+// GLOBAL: LEGOBATMAN 0x0094bc40
+PcCfgLoadView g_PCSettings;
 
 // FUNCTION: LEGOBATMAN 0x00524140
 void PcCfgDefaultsView::FUN_00524140() {

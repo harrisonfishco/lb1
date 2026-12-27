@@ -84,7 +84,7 @@ NuMusic::NuMusic() {
 }
 
 // FUNCTION: LEGOBATMAN 0x00536300
-void Unk_00536300(void) {}
+NuMusic::~NuMusic() {}
 
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x00536310

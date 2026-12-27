@@ -202,6 +202,12 @@ typedef i32(__cdecl *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam,
                                        u32 lparam, i32 *handled);
 struct Unk0051e910 {
   void Set(float a, int b);
+  void Reset();
+};
+struct NuKeyboardOwner {
+  u8 pad0[0x48];
+  NuKeyboardOwner();
+  ~NuKeyboardOwner() { ((Unk0051e910 *)this)->Reset(); }
 };
 // GLOBAL: LEGOBATMAN 0x009d10e8
 extern PcWindowCallback g_pcWindowCallbacks[];
@@ -231,9 +237,8 @@ extern f32 g_pcMouseY;
 extern i32 g_unk009d1370;
 // GLOBAL: LEGOBATMAN 0x009d1170
 extern void *g_unk009d1170;
-struct NuKeyboardOwner;
 // GLOBAL: LEGOBATMAN 0x009d0888
-extern NuKeyboardOwner nu_keyboard_owner;
+NuKeyboardOwner nu_keyboard_owner;
 // GLOBAL: LEGOBATMAN 0x00850fe4
 extern f32 g_unk00850fe4;
 __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
@@ -330,7 +335,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     return DefWindowProcA(hwnd, 0x281, wparam, 0);
   case 0x219:
     if (wparam == 7 || wparam == 0x8000) {
-      (*(Unk0051e910 *)&nu_keyboard_owner).Set(2.0f, 3);
+      ((Unk0051e910 *)&nu_keyboard_owner)->Set(2.0f, 3);
     }
   case 0x104:
     return 1;

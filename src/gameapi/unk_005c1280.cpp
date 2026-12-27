@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -92,10 +93,11 @@ extern i32 Door_UseCutCam;
 extern nuvec_s Door_CutCamPos0;
 // GLOBAL: LEGOBATMAN 0x00acafe8
 extern nuvec_s Door_CutCamPos1;
+// GLOBAL: LEGOBATMAN 0x00963900
+extern NUVEC4 g_unk00963900;
+// The two players' start positions.
 // GLOBAL: LEGOBATMAN 0x00acb6f0
-extern nuvec_s g_unk00acb6f0;
-// GLOBAL: LEGOBATMAN 0x00acb700
-extern nuvec_s g_unk00acb700;
+NUVEC4 g_unk00acb6f0[2] = {g_unk00963900, g_unk00963900};
 
 i32 qrand(void);
 i32 FUN_00648d80(Unk00648d80Obj *o, u32 mask, u32 value);
@@ -204,8 +206,8 @@ void Players_InitPositions(WORLDINFO_s *world) {
   }
   Door_ExitCameraSplineName[0] = '\0';
   if (g_unk00acb6c0 != 0) {
-    PlayerStart[0].pos = &g_unk00acb6f0;
-    PlayerStart[1].pos = &g_unk00acb700;
+    PlayerStart[0].pos = (nuvec_s *)&g_unk00acb6f0[0];
+    PlayerStart[1].pos = (nuvec_s *)&g_unk00acb6f0[1];
   }
   for (index = 0; index < 8; ++index) {
     PLAYER_POSITION_SOCK position;

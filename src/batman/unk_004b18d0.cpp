@@ -1858,6 +1858,12 @@ void Unk_006506b0(void);
 i32 TriggerAutoSave(void);
 // GLOBAL: LEGOBATMAN 0x009cae78
 i32 g_unk009cae78;
+// Button masks, filled at start-up from the pad layout.
+// GLOBAL: LEGOBATMAN 0x009cae7c
+u32 g_unk009cae7c[15] = {
+    g_unk0095f734, g_unk0095f730, g_unk0095f730, g_unk0095f728, g_unk0095f728,
+    g_unk0095f728, g_unk0095f72c, g_unk0095f72c, g_unk0095f72c, g_unk0095f72c,
+    g_unk0095f734, g_unk0095f734, g_unk0095f734, g_unk0095f734, g_unk0095f734};
 // GLOBAL: LEGOBATMAN 0x009c96e4
 i32 g_unk009c96e4;
 // GLOBAL: LEGOBATMAN 0x009ccbe4

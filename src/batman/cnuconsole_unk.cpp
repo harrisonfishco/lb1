@@ -185,8 +185,6 @@ typedef struct PC_NATIVE_DEBUG_STATE {    // size 0x508
   u8 write_log;                           // 0x504
   u8 unknown_505[3];                      // 0x505
 #ifdef __cplusplus
-  PC_NATIVE_DEBUG_STATE();
-  ~PC_NATIVE_DEBUG_STATE();
   void InitializeHeader();
   void UpdateGeometry();
   void Initialize();
@@ -329,18 +327,21 @@ void CNuConsole::Unk0052e8e0() {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009d0380
+CNuConsole g_nuConsole;
+
 // FUNCTION: LEGOBATMAN 0x0052fcd0
-PC_NATIVE_DEBUG_STATE::PC_NATIVE_DEBUG_STATE() {
-  enabled = 1;
-  write_log = 0;
+CNuConsole::CNuConsole() {
+  debug_enabled = 1;
+  output_enabled = 0;
   cursor_x = 0;
   cursor_y = 0;
   line_count = 0;
-  log_file = 0;
+  output = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052fcf0
-void CNuConsole::CloseOutputUnk0052fcf0() {
+CNuConsole::~CNuConsole() {
   if (active) {
     active = 0;
     if (output_enabled) {
@@ -385,7 +386,9 @@ struct PC_DEVICE_STATE_CACHE {
   i32 sampler_states[8][14];
   i32 state_key;
   i32 render_states[12];
-  void Invalidate();
+  PC_DEVICE_STATE_CACHE() { Invalidate(); }
+  // noinline: the start-up stub jumps to 0x52fdc0.
+  __declspec(noinline) void Invalidate();
 };
 
 // FUNCTION: LEGOBATMAN 0x0052fdc0
@@ -416,6 +419,9 @@ void PC_DEVICE_STATE_CACHE::Invalidate() {
   render_states[10] = -1;
   render_states[11] = -1;
 }
+
+// GLOBAL: LEGOBATMAN 0x009d6978
+PC_DEVICE_STATE_CACHE g_unk009d6978;
 
 // FUNCTION: LEGOBATMAN 0x0052fe40
 static __declspec(noinline) void Unk_0052fe40(f32 *out, f32 x, f32 y, f32 z,

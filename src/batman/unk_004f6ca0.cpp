@@ -985,7 +985,8 @@ extern variptr_u superbuffer_end;
 extern VARIPTR permbuffer_base;
 extern void *g_unk009cd0c8;
 i32 g_unk009cd0c4;
-extern f32 g_unk009cd0d8;
+// GLOBAL: LEGOBATMAN 0x009cd0d8
+f32 g_unk009cd0d8 = g_unk0094413c + g_unk00944140;
 
 // FUNCTION: LEGOBATMAN 0x004f5e40
 void Unk_004f5e40(void) {

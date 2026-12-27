@@ -2,6 +2,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/vuvec_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00404330
@@ -16,53 +17,18 @@ static void NuPrimPushCoordSystemInline(i32 cs);
 static void NuPrimPopCoordSystemInline(void);
 // pcbatman.cpp: first object linked; 0x00401000..0x00408900 by link order.
 
-struct Unk00404420 {
-  float f0;
-  float f4;
-  float f8;
-  float fc;
-
-  Unk00404420 *Set(float a, float b, float c, float d);
-};
-
-// `return this` is what produces the `mov eax, ecx` before the stores.
 // FUNCTION: LEGOBATMAN 0x00404420
-Unk00404420 *Unk00404420::Set(float a, float b, float c, float d) {
+Unk00404420::Unk00404420(float a, float b, float c, float d) {
   f0 = a;
   f4 = b;
   f8 = c;
   fc = d;
-  return this;
 }
 
-struct Unk00404450 {
-  float f0;
-  float f4;
-  float f8;
-  float fc;
-  float f10;
-  float f14;
-  float f18;
-  float f1c;
-  float f20;
-  float f24;
-  float f28;
-  float f2c;
-  float f30;
-  float f34;
-  float f38;
-  float f3c;
-
-  Unk00404450 *Set(float a, float b, float c, float d, float e, float f,
-                   float g, float h, float i, float j, float k, float l,
-                   float m, float n, float o, float p);
-};
-
 // FUNCTION: LEGOBATMAN 0x00404450
-Unk00404450 *Unk00404450::Set(float a, float b, float c, float d, float e,
-                              float f, float g, float h, float i, float j,
-                              float k, float l, float m, float n, float o,
-                              float p) {
+Unk00404450::Unk00404450(float a, float b, float c, float d, float e, float f,
+                         float g, float h, float i, float j, float k, float l,
+                         float m, float n, float o, float p) {
   f0 = a;
   f4 = b;
   f8 = c;
@@ -79,7 +45,6 @@ Unk00404450 *Unk00404450::Set(float a, float b, float c, float d, float e,
   f34 = n;
   f38 = o;
   f3c = p;
-  return this;
 }
 
 // Keeps the header-static copies above alive until their real callers are

@@ -24,6 +24,22 @@ typedef struct LANGUAGEDATA_s {
 
 // GLOBAL: LEGOBATMAN 0x0095eb90
 extern LANGUAGEDATA *Text_LanguageList;
+
+extern char *g_unk0099e3e8;
+extern char *g_unk0099e3ec;
+extern char *g_unk0099e3f0;
+extern char *g_unk0099e3f4;
+extern char *g_unk0099e3f8;
+extern char *g_unk0099e3fc;
+// The default language list (Text_LanguageList points here).
+// GLOBAL: LEGOBATMAN 0x0095ec80
+LANGUAGEDATA g_unk0095ec80[] = {{2, g_unk0099e3e8},
+                                {5, g_unk0099e3ec},
+                                {4, g_unk0099e3f0},
+                                {7, g_unk0099e3f4},
+                                {6, g_unk0099e3f8},
+                                {10, g_unk0099e3fc},
+                                {-1, 0}};
 // GLOBAL: LEGOBATMAN 0x0095eb94
 extern i32 LANGUAGECOUNT;
 

@@ -8,6 +8,8 @@
 #include "../numath/numtx_api.h"
 #include "../numath/numtx_inline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "nu3d_types.h"
+#include "nudynamiclight_unk.h"
 
 #include <math.h>
 #include <string.h>
@@ -704,30 +706,20 @@ struct NuPostFilter : NuPostFilterGen {
                       nushaderprogram_s *program);
 };
 
-struct Unk_006fdba0_s {
-  i32 key;    // 0x0
-  i32 unk_04; // 0x4
-  i32 count;  // 0x8
-  Unk_006fdba0_s();
-  ~Unk_006fdba0_s();
-  i32 IsKey(i32 v);
-  void Push(i32 v, i32 k);
-};
-
 // FUNCTION: LEGOBATMAN 0x006fdb90
-Unk_006fdba0_s::Unk_006fdba0_s() { count = 0; }
+NuDataPortEntry::NuDataPortEntry() { refs = 0; }
 
 // FUNCTION: LEGOBATMAN 0x006fdba0
-Unk_006fdba0_s::~Unk_006fdba0_s() {}
+NuDataPortEntry::~NuDataPortEntry() {}
 
 // FUNCTION: LEGOBATMAN 0x006fdbb0
-i32 Unk_006fdba0_s::IsKey(i32 v) { return unk_04 == v; }
+i32 NuDataPortEntry::IsKey(i32 v) { return u04 == v; }
 
 // FUNCTION: LEGOBATMAN 0x006fdbc0
-void Unk_006fdba0_s::Push(i32 v, i32 k) {
-  ++count;
-  unk_04 = v;
-  key = k;
+void NuDataPortEntry::Push(i32 v, i32 k) {
+  ++refs;
+  u04 = v;
+  u00 = k;
 }
 
 struct Unk_006fdbe0_s {
@@ -1638,7 +1630,7 @@ void Unk_InlineUser_006fec20(i32 *width, i32 *height) {
 void Unk_006fec40(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006fec50
-void Unk_006fec50(void) {}
+NuDynamicLight::~NuDynamicLight() {}
 
 extern char NuPostFilterGen_vtable[];
 
@@ -2668,7 +2660,7 @@ void FUN_006ff9c0() {
 }
 
 struct Unk_006ffa40_s {
-  Unk_006fdba0_s entries[256];
+  NuDataPortEntry entries[256];
   Unk_006ffa40_s();
   ~Unk_006ffa40_s();
 };

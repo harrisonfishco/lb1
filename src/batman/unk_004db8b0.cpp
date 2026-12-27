@@ -176,3 +176,6 @@ MessageDataPool::~MessageDataPool() {
     }
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x009cb360
+MessageDataPool g_unk009cb360;

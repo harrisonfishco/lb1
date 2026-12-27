@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/numusic_unk.h"
 #include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -115,6 +116,9 @@ StillScreen::~StillScreen() {}
 i32 StillScreen::GetFadeType() const { return 3; }
 
 // SYNTHETIC: LEGOBATMAN 0x005a3e60 StillScreen::`scalar deleting destructor'
+
+// GLOBAL: LEGOBATMAN 0x00a95dc0
+NuMusic music_man;
 
 // GLOBAL: LEGOBATMAN 0x0095f8f0
 Fade g_unk0095f8f0;

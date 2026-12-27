@@ -258,7 +258,7 @@ struct NuPadUnk006d7400 {
   int ic;
 
   NuPadUnk006d7400 *Clear();
-  NuPadUnk006d7400 *Set(int start, int length);
+  NuPadUnk006d7400(int start, int length);
   NuPadUnk006d7400(int *pool, int size);
   NuPadUnk006d7400(int size);
   ~NuPadUnk006d7400();
@@ -411,12 +411,11 @@ f32 NuAToF(char *string) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006dc180
-NuPadUnk006d7400 *NuPadUnk006d7400::Set(int start, int length) {
+NuPadUnk006d7400::NuPadUnk006d7400(int start, int length) {
   i4 = start;
   ic = start;
   b0 = 0;
   i8 = start + length;
-  return this;
 }
 
 // FUNCTION: LEGOBATMAN 0x006dc120

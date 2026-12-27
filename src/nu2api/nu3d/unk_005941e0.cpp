@@ -165,12 +165,16 @@ struct NuFmvRefCountedObject {
 };
 
 // vtable 0x8686f4; the other members are in unk_00595170.cpp.
+struct Unk595130Varip;
+
 struct NuFmvBuffer : public NuFmvRefCountedObject {
   NuFmvBuffer();
-  virtual ~NuFmvBuffer();
+  virtual bool Init(Unk595130Varip *buf, char *end, i32 unused);
   virtual void Unlock();
   virtual void *Alloc(i32 size, i32 align);
   virtual void Free(void *ptr);
+
+  u8 pad05[0x18 - 5];
 };
 
 class NuFmvStream : public NuFmvRefCountedObject {
@@ -230,19 +234,15 @@ u8 g_unk00a94029; // video resources restored
 // GLOBAL: LEGOBATMAN 0x00a9402a
 static u8 g_unk00a9402a; // paused while inactive
 // GLOBAL: LEGOBATMAN 0x00a94030
-extern NuFmvStreamPCBink g_unk00a94030[2]; // the PC FMV streams
+NuFmvStreamPCBink g_unk00a94030[2]; // the PC FMV streams
 
 // GLOBAL: LEGOBATMAN 0x0095e6c0
 i32 NuFmvStreamPCBink::ms_OpenCriticalSection = -1;
 
-struct FmvSlot18 {
-  u32 u0;
-  u8 used;
-  u8 pad[0x18 - 5];
-};
+struct FmvSlot18; // NuFmvBuffer as unk_00593480.cpp sees it
 
 // GLOBAL: LEGOBATMAN 0x00a94670
-FmvSlot18 g_unk00a94670[2];
+NuFmvBuffer g_unk00a94670[2];
 
 // FUNCTION: LEGOBATMAN 0x005940d0
 void Unk_005940d0(void) {
@@ -297,16 +297,16 @@ bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot) {
   if (slot) {
     *slot = 0;
     i32 i = 0;
-    u8 *p = &g_unk00a94670[0].used;
+    u8 *p = &g_unk00a94670[0].open;
     do {
       if (*p != 1) {
         *p = 1;
-        *slot = &g_unk00a94670[i];
+        *slot = (FmvSlot18 *)&g_unk00a94670[i];
         break;
       }
       p += 0x18;
       i++;
-    } while (p != &g_unk00a94670[2].used);
+    } while (p != &g_unk00a94670[2].open);
   }
   return true;
 }

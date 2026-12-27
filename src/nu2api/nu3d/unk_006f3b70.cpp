@@ -2691,10 +2691,11 @@ struct PC_EFFECT_SURFACE {
   i16 f14;
   i16 f16;
   i16 registry_index;
-  char pad1a[6];
+  char pad1a[2];
   PC_EFFECT_SURFACE();
   ~PC_EFFECT_SURFACE();
   void Reset();
+  void Set(struct PC_EFFECT_TEXTURE *tex, u32 lvl, char owns);
 };
 
 struct NUATTACH_s : PC_EFFECT_SURFACE {
@@ -3556,9 +3557,6 @@ struct Unk006f4a80Core {
   void SetDepthSurfaceFrom(void *holder);
   i32 FUN_0052b020();
 };
-struct Unk006f4a80Surf {
-  void Set(void *tex, u32 lvl, char owns);
-};
 struct Unk006f4a80Vp {
   i32 x, y, w, h;
   f32 minz, maxz;
@@ -3572,8 +3570,8 @@ struct Unk006f4a80Tex {
   char pad1c[0x18];
   i32 f30;
 };
-extern Unk006f4a80Surf g_unk029dddd0;
-extern Unk006f4a80Surf g_unk029ddd94;
+extern PC_EFFECT_SURFACE g_unk029dddd0;
+extern PC_EFFECT_SURFACE g_unk029ddd94;
 // GLOBAL: LEGOBATMAN 0x00adf68c
 extern i32 g_unkadf68c;
 
@@ -3600,7 +3598,7 @@ static __forceinline void SetTargets6f4a80(Unk006f4a80Tex *color,
   Unk006f4a80Core *core = (Unk006f4a80Core *)(CD3DCore *)&g_d3dCoreGrab;
   if (color) {
     color->f30 = g_unkadf68c;
-    g_unk029dddd0.Set(color, level, 0);
+    g_unk029dddd0.Set((PC_EFFECT_TEXTURE *)color, level, 0);
     core->FUN_0052d130(&g_unk029dddd0, 0);
   } else {
     core->FUN_0052d130(0, 0);
@@ -3609,7 +3607,7 @@ static __forceinline void SetTargets6f4a80(Unk006f4a80Tex *color,
     if (depth->kind == 2) {
       core->FUN_0052b020();
     } else {
-      g_unk029ddd94.Set(depth, level, 0);
+      g_unk029ddd94.Set((PC_EFFECT_TEXTURE *)depth, level, 0);
       core->SetDepthSurfaceFrom(&g_unk029ddd94);
     }
   } else {
@@ -6593,7 +6591,7 @@ static __forceinline void Unk6f8280Target(Unk6f5590Tex *tex) {
   void *zero = 0;
   if (color) {
     color->f30 = g_unkadf68c;
-    g_unk029dddd0.Set(color, 0, (char)(u32)zero);
+    g_unk029dddd0.Set((PC_EFFECT_TEXTURE *)color, 0, (char)(u32)zero);
     core->FUN_0052d130(&g_unk029dddd0, (i32)zero);
   } else {
     core->FUN_0052d130(zero, (i32)zero);
@@ -7814,3 +7812,9 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
 void Unk_InlineUser_006f9820(Unk6f9820Obj *obj, char skip_post) {
   FUN_006f9820(obj, skip_post);
 }
+
+// Defined after FUN_006f9060: a definition ahead of it changes its code.
+// GLOBAL: LEGOBATMAN 0x029dddd0
+PC_EFFECT_SURFACE g_unk029dddd0;
+// GLOBAL: LEGOBATMAN 0x029ddd94
+PC_EFFECT_SURFACE g_unk029ddd94;

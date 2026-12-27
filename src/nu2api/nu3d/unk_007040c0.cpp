@@ -121,11 +121,6 @@ void SetUnk029f3e1c_v(i32 v) {
   }
 }
 
-struct Zero5_00704280 {
-  i32 a, b, c, d, e;
-  Zero5_00704280();
-};
-
 struct Unk_007041d0_s {
   u8 unk_00[0xc];
   i32 value; // 0xc
@@ -173,12 +168,6 @@ void Unk_00704260_s::Set(u8 v) { value = v; }
 // FUNCTION: LEGOBATMAN 0x00704270
 void Unk_00704270(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00704280
-Zero5_00704280::Zero5_00704280() : a(0), b(0), c(0), d(0), e(0) {}
-
-// FUNCTION: LEGOBATMAN 0x007042a0
-void Unk_007042a0(void) {}
-
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 struct OccluderSet { // size 0xa0
   OccluderSet();
@@ -209,6 +198,13 @@ struct OccluderSet { // size 0xa0
   void ResetQueries();
   void Clear();
 };
+
+// FUNCTION: LEGOBATMAN 0x00704280
+OccluderSet::OccluderSet()
+    : occluders(0), indices(0), capacity(0), count(0), valid_count(0) {}
+
+// FUNCTION: LEGOBATMAN 0x007042a0
+OccluderSet::~OccluderSet() {}
 
 struct PC_OCCLUDER_RECORD { // size 0xa0
   NUVEC4 vertices[4];       // 0x00
@@ -2643,7 +2639,6 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
 // FUNCTION: LEGOBATMAN 0x00704f90
 void OccluderSet::ResetQueries() { queries_prepared = false; }
 
-// GLOBAL: LEGOBATMAN 0x009a7330
 extern OcclusionManager g_OcclusionManager;
 
 // FUNCTION: LEGOBATMAN 0x00704fa0
@@ -3243,6 +3238,10 @@ OcclusionManager::OcclusionManager() : initialized(false), enabled(true) {
   current_set = 0;
   occluder_screen_threshold = -1.0f;
 }
+
+// Below the constructor so that it is inlined into the dynamic initialiser.
+// GLOBAL: LEGOBATMAN 0x009a7330
+OcclusionManager g_OcclusionManager;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

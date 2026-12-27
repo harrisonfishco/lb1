@@ -10,6 +10,7 @@
 #include "../nucore/nuthread.h"
 #include "../numath/nuvec_api.h"
 #include "nu3d_types.h"
+#include "nudynamiclight_unk.h"
 #include "nuqfnt.h"
 #include "nuspecial.h"
 #include <stdarg.h>

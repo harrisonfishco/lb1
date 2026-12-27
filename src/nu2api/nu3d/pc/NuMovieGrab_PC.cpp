@@ -934,13 +934,13 @@ void Unk_006ea580(i32 *width, i32 *height) {
 struct PC_EFFECT_SURFACE {
   void Reset();
 };
-extern PC_EFFECT_SURFACE g_unk_029dddd0;
-extern PC_EFFECT_SURFACE g_unk_029ddd94;
+extern PC_EFFECT_SURFACE g_unk029dddd0;
+extern PC_EFFECT_SURFACE g_unk029ddd94;
 
 // FUNCTION: LEGOBATMAN 0x006ea5f0
 void FUN_006ea5f0(void) {
-  g_unk_029dddd0.Reset();
-  g_unk_029ddd94.Reset();
+  g_unk029dddd0.Reset();
+  g_unk029ddd94.Reset();
 }
 
 // FUNCTION: LEGOBATMAN 0x006ea610

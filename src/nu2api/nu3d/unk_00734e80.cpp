@@ -6,6 +6,7 @@
 #include "../nucore/common.h"
 #include "../nucore/numem.h"
 #include "nu3d_types.h"
+#include "nudynamiclight_unk.h"
 #include "nuqfnt.h"
 #include "nurndr_dbg.h"
 #include <stddef.h>
@@ -7673,23 +7674,17 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *matrix, int skinned,
   return clip;
 }
 
-struct Unk0073a5b0 {
-  char pad[0x180];
-  char sub[6][0x2d0];
-  Unk0073a5b0 *Init();
-};
 struct Unk00738fb0 {
   void Init();
 };
 
 // FUNCTION: LEGOBATMAN 0x0073a5b0
-Unk0073a5b0 *Unk0073a5b0::Init() {
-  char *p = sub[0];
+NuDynamicLight::NuDynamicLight() {
+  char *p = (char *)this + 0x180;
   for (int i = 5; i >= 0; i--) {
     ((Unk00738fb0 *)p)->Init();
     p += 0x2d0;
   }
-  return this;
 }
 
 struct Src007395c0;

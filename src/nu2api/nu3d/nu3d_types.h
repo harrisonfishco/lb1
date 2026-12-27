@@ -212,22 +212,21 @@ typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
   u8 unknown_14[12];                  // 0x14
 } NUHGOBJ_TEXTURE_ANIM;
 
-struct NuDataPortEntry {
+struct NuDataPortEntry { // size 0xc
   u32 u00;
   u32 u04;
-  i32 refs; // 0x08
+  i32 refs;          // 0x08
+  NuDataPortEntry(); // 0x006fdb90
+  ~NuDataPortEntry();
+  i32 IsKey(i32 v);
+  void Push(i32 v, i32 k);
 };
 
 class NuDataPortManager {
 public:
   i32 registerPort(char const *name, void *data);
 
-  NuDataPortEntry ports[1];
-};
-
-struct NuDynamicLight {
-  unsigned int data[0x12f0 / 4];
-  static void destroy(NuDynamicLight *light);
+  NuDataPortEntry ports[256];
 };
 
 struct NuInstSurfGeom {

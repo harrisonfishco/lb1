@@ -2027,6 +2027,8 @@ void Unk_00497e30(WORLDINFO_s *wi) {
   }
 }
 
+#include "../nu2api/nu3d/nudynamiclight_unk.h"
+
 // GLOBAL: LEGOBATMAN 0x009ca7a4
 extern LEVELDATA_s *BatcaveLevels[6];
 // GLOBAL: LEGOBATMAN 0x009ca7b4

@@ -7,6 +7,7 @@
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
+#include "nudynamiclight_unk.h"
 #include <string.h>
 
 #include "numtl.h"
@@ -1430,12 +1431,23 @@ void NuMtlUpdate(NUMTL *mtl) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f8ef0
-extern NuDynamicLight g_dynamicLights[20];
+NuDynamicLight g_dynamicLights[20];
 // GLOBAL: LEGOBATMAN 0x029df970
 extern unsigned char g_dynamicLightUsed[20];
 
 // GLOBAL: LEGOBATMAN 0x029f4640
 i32 numtl_renderplane;
+
+// A linear pool over a static buffer (0x006dc180, nupad_gen.cpp).
+struct NuPadUnk006d7400 {
+  char pad[0x10];
+  NuPadUnk006d7400(int start, int length);
+  ~NuPadUnk006d7400();
+};
+// GLOBAL: LEGOBATMAN 0x029edfa0
+char g_unk029edfa0[0x800];
+// GLOBAL: LEGOBATMAN 0x029f4648
+NuPadUnk006d7400 g_unk029f4648((int)g_unk029edfa0, sizeof(g_unk029edfa0));
 
 // An empty function (0x006fceb0 is a lone `ret`), see nutexanm_gen.cpp.
 static void NuErrorUnk006fceb0(...) {}

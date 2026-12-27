@@ -189,7 +189,7 @@ void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
-struct CD3DCoreView {
+struct CD3DCoreGrab {
   void FUN_0052bb00(char a, char b, i32 mode);
 };
 
@@ -198,7 +198,7 @@ extern u8 PCDeviceStateCacheEnabled;
 // GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 // GLOBAL: LEGOBATMAN 0x009d08d0
-extern CD3DCoreView g_d3dCoreGrab;
+extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x00851018
 extern f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00851088

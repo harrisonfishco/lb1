@@ -2,8 +2,7 @@
 
 #include "../../nucore/common.h"
 
-class CD3DCoreGrab {
-public:
+struct CD3DCoreGrab {
   u8 pad_0x0[0x1];
   void FUN_0052afb0();
   void FUN_0052b750(const void *vp);

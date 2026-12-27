@@ -1163,6 +1163,14 @@ struct UnkNuSoundChannel {
 
 // Methods live past this file; thiscall on the global object below.
 struct UnkNuSoundMgr {
+  char pad[0xda8];
+  UnkNuSoundMgr() {
+    if (!g_unk009e6df0) {
+      InitializeCriticalSection(&g_unk009d6d78);
+      g_unk009e6df0 = 1;
+    }
+  }
+  ~UnkNuSoundMgr();
   int Unk005346b0(int chan, int zero);
   void Unk005347c0(int handle, int zero, float value, int zero2);
 };
@@ -1788,6 +1796,8 @@ struct Unk535df0Mgr {
   void Shutdown();
   void FUN_00536240();
 };
+
+inline UnkNuSoundMgr::~UnkNuSoundMgr() { ((Unk535df0Mgr *)this)->Shutdown(); }
 
 // FUNCTION: LEGOBATMAN 0x00535dc0
 i32 Unk_00535dc0(void) { return 0; }

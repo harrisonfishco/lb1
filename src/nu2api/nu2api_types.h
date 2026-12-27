@@ -9,7 +9,10 @@ class CNuConsole {
 public:
   u8 active;
   u8 debug_enabled;
-  u8 pad_0x2[0xe];
+  u8 pad_0x2[0x2];
+  i32 cursor_x;
+  i32 cursor_y;
+  i32 line_count;
   i32 i10;
   i32 i14;
   i32 i18;
@@ -25,6 +28,9 @@ public:
   void *output;
   u8 output_enabled;
   u8 pad_0x505[0x3];
+  // noinline: the start-up and atexit stubs call 0x52fcd0 and 0x52fcf0.
+  __declspec(noinline) CNuConsole();
+  __declspec(noinline) ~CNuConsole();
   void SendError(char *fmt, ...);
   void SendDebugText(char *fmt, ...);
   void ExitNow(char *fmt, ...);
@@ -34,7 +40,6 @@ public:
   void Unk0052e8e0();
   void Initialize();
   void CloseOutputUnk0052e540();
-  void CloseOutputUnk0052fcf0();
 };
 
 typedef struct PC_VIEWPORT { // size 0x18
