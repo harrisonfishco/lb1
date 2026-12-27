@@ -1,4 +1,4 @@
-# addr	size  (annotated functions whose size ghidra lacks or has wrong; 0: a start of ghidra's inside a matched function. make refresh writes this where orig/ has the exe)
+# addr	size  (annotated functions whose size ghidra lacks or has wrong; 0: a start of ghidra's inside a matched function. make refresh writes this with the original at hand)
 004208f0	9533
 00432ea0	5
 004335f0	5
