@@ -177,7 +177,7 @@ i32 FUN_004e5ae0(ShopArg *a) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004e5b30
-void Shop_BuyCheatFx() {
+static void Shop_BuyCheatFx() {
   PlaySfx("Shop_BuyCheat", 0);
   GameCam_HitJudder();
   NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
@@ -323,7 +323,7 @@ void UnlockCheat(i32 cheat);
 i32 Cheat_SetOn(struct CHEAT_s *cheat, i32 on, i32 unused);
 
 // FUNCTION: LEGOBATMAN 0x004e5e80
-void __fastcall Shop_Init(char *s) {
+static void __fastcall Shop_Init(char *s) {
   char name[32];
   i32 i;
   *(i32 *)(s + 0x628) = 0;
@@ -443,7 +443,7 @@ static void FUN_004e62b0(char *s) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004e6610
-void FUN_004e6610(char *obj) {
+static void FUN_004e6610(char *obj) {
   char *sp = obj + 0x104;
   void *spline;
   for (char c = 'a'; c <= 'z'; c++, sp += 12) {
@@ -479,7 +479,7 @@ void FUN_004e6610(char *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004e6800
-void FUN_004e6800(char *obj) {
+static void FUN_004e6800(char *obj) {
   char *sp = obj + 0x84;
   for (char c = '0'; c <= '9'; c++, sp += 0xc) {
     char name[16];
@@ -1106,7 +1106,7 @@ static __declspec(noinline) i32 FUN_004e8160(ShopListItem *items, i32 index) {
   return *(u32 *)((*(char **)&Game_) + 0x7bd0) >= items[index].price;
 }
 // FUNCTION: LEGOBATMAN 0x004e8190
-i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
+static i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
   u32 *bits = NULL;
   u8 *type = &items[index].type;
   u8 t = *type;
@@ -1410,7 +1410,7 @@ char *FUN_004e8a50(i32 n) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004e8b10
-void Unk_004e8b10(void) {}
+static void Unk_004e8b10(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004e8b20
 char g_unk009ccca8[64]; // the item's name
@@ -2218,7 +2218,7 @@ i32 FUN_0061d770(i32 id);
 
 // name is a pairing hint (saga-pc-guess, DrawSubItems): verify
 // FUNCTION: LEGOBATMAN 0x004eb900
-void FUN_004eb900(void) {
+static void FUN_004eb900(void) {
   f32 bing = 0.0f;
   f32 bing_scale;
   f32 item_scale = 0.0f;
@@ -2408,7 +2408,7 @@ void FUN_004eb900(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004ec310
-void FUN_004ec310(void) {
+static void FUN_004ec310(void) {
   char *s = (char *)WORLD->shop;
   if (s != 0 && *(char **)(s + 0x640) != 0) {
     nuvec_s pos = **(nuvec_s **)(*(char **)(s + 0x640) + 8);
@@ -2438,7 +2438,7 @@ void FUN_004ec310(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004ec4d0
-void FUN_004ec4d0(void) {
+static void FUN_004ec4d0(void) {
   char *w = (char *)WorldInfo_CurrentlyActive();
   char *p = (char *)WORLD->shop;
   if (p != 0 && *(short **)(p + 0x614) != 0) {
@@ -2508,7 +2508,7 @@ struct Unk004ec710Shop {
 };
 
 // FUNCTION: LEGOBATMAN 0x004ec710
-void FUN_004ec710(void) {
+static void FUN_004ec710(void) {
   Unk004ec710Shop *p = (Unk004ec710Shop *)WORLD->shop;
   if (p != 0 && p->spline != 0) {
     i32 cur = (p->num + g_unk009ccd34 - 3) % p->num;
@@ -2628,7 +2628,7 @@ static __forceinline i32 Unk004e8160Inline(Unk004e8d90Item *items, i32 index) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004ecb80
-i32 __fastcall FUN_004ecb80(char *s) {
+static i32 __fastcall FUN_004ecb80(char *s) {
   Unk004e8d90Item *e;
   u32 id;
   i32 index;
@@ -2896,7 +2896,7 @@ extern f32 g_unk009ccc00;
 static const f32 wait = 0.001f;
 
 // FUNCTION: LEGOBATMAN 0x004ed2d0
-i32 FUN_004ed2d0(void) {
+static i32 FUN_004ed2d0(void) {
   char *s = (char *)WORLD->shop;
   char *items;
   char *grid;
@@ -3185,7 +3185,7 @@ extern u8 *Game_CharacterSave;
 extern "C" u32 CRC_ProcessStringIgnoreCase(const char *str);
 void AddToCompletionPoints(u32 points);
 
-void Shop_BuyCheatFx();
+static void Shop_BuyCheatFx();
 extern i32 g_unk00ab08d0, g_unk00ab08f8;
 
 struct GAMESAVE_s;
@@ -3193,7 +3193,7 @@ extern GAMESAVE_s *Game_;
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x004ee0a0
-i32 FUN_004ee0a0(void) {
+static i32 FUN_004ee0a0(void) {
   ShopStickIn in;
   char code[7];
   i32 i;
@@ -3457,7 +3457,7 @@ f32 g_unk00943d70 = 0.0125f;
 extern i32 menu_flash;
 
 // FUNCTION: LEGOBATMAN 0x004eebe0
-void FUN_004eebe0(void) {
+static void FUN_004eebe0(void) {
   char *s = (char *)WORLD->shop;
   if (s != 0 && *(i32 *)(s + 0xfc) != 0) {
     i32 i;
@@ -3508,7 +3508,7 @@ static i32 g_unk009ccc2c = 0;
 static i32 g_unk009ccdb0 = 0, g_unk009ccdb4 = 0;
 
 // FUNCTION: LEGOBATMAN 0x004eef50
-i32 FUN_004eef50(i32 x) {
+static i32 FUN_004eef50(i32 x) {
   char *s = (char *)WORLD->shop;
   i32 entry = g_unk009ccce8;
   i32 picked = g_unk009ccce8;
@@ -3763,10 +3763,10 @@ i32 g_unk00943cc8 = -1;
 i32 g_unk00943ccc = -1;
 i32 g_unk00943cd0 = -1;
 void FUN_004e6e80(char *p, i32 a);
-void FUN_004eebe0(void);
-void FUN_004ec4d0(void);
-void FUN_004ec710(void);
-void FUN_004ec310(void);
+static void FUN_004eebe0(void);
+static void FUN_004ec4d0(void);
+static void FUN_004ec710(void);
+static void FUN_004ec310(void);
 void SetLevelLights(void *set, f32 scale);
 
 // FUNCTION: LEGOBATMAN 0x004efba0

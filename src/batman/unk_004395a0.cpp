@@ -292,7 +292,7 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position);
 
 // Hub build-it finish callback (saga-pc GizBuildIt_FinishFn_Game).
 // FUNCTION: LEGOBATMAN 0x004374e0
-void FUN_004374e0(void *buildit) {
+static void FUN_004374e0(void *buildit) {
   if (((WorldView004374e0 *)WORLD)->area != NULL &&
       (((WorldView004374e0 *)WORLD)->area->flags & 0x40) != 0 &&
       buildit == g_unk009c9fc0[0] && (*((u8 *)Game_ + 0x7bd8) & 0x80) == 0) {

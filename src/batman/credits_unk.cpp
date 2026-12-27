@@ -453,7 +453,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
 }
 
 // FUNCTION: LEGOBATMAN 0x004a6c60
-void Credits_Init_Game(WORLDINFO_s *world) {
+static void Credits_Init_Game(WORLDINFO_s *world) {
   char name[64];
 
   if (world->scn148 != 0 && world->i2974 != -1) {
@@ -585,7 +585,7 @@ void Door_Reset(void);
 void BackDrop_ResetColours(void);
 
 // FUNCTION: LEGOBATMAN 0x004a7030
-void Titles_Init(WORLDINFO_s *world) {
+static void Titles_Init(WORLDINFO_s *world) {
   char names[2][0x40];
   i32 i;
 
@@ -614,7 +614,7 @@ void Titles_Init(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004a7190
-void Titles_Update(WORLDINFO_s *world) {
+static void Titles_Update(WORLDINFO_s *world) {
   if (NuSpecialExistsFn(&LevHSpecial[0]) != 0) {
     i32 menu = GetMenuID();
     f32 target = (menu == -1 || menu == 0 || menu == 1) ? 1.0f : 0.0f;
@@ -642,7 +642,7 @@ i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
 void NuCameraSet(i32 a);
 
 // FUNCTION: LEGOBATMAN 0x004a72d0
-void Titles_Draw(void *world) {
+static void Titles_Draw(void *world) {
   NUMTX saved;
   f32 savedFov;
   f32 alpha =
@@ -915,7 +915,7 @@ i32 g_unk00ab086c;
 extern i32 Door_UseCutCam;
 
 // FUNCTION: LEGOBATMAN 0x004a7ad0
-void FUN_004a7ad0(void) {
+static void FUN_004a7ad0(void) {
   i32 v;
   g_unk00aca428 = 0;
   if (g_unk009629c4 != -1) {
@@ -1186,7 +1186,7 @@ extern i16 g_unk009363b4;
 extern i16 g_unk009363b8;
 
 // FUNCTION: LEGOBATMAN 0x004a8340
-void FUN_004a8340(void) {
+static void FUN_004a8340(void) {
   g_unk009ca988 = 0;
   g_unk009ca968 = 0;
   g_unk009ca96c = 0;
@@ -1352,8 +1352,9 @@ struct numtl_s;
 extern numtl_s *g_unk00a97cf0;
 
 // FUNCTION: LEGOBATMAN 0x004a84c0
-void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
-                                  f32 fade_pos, f32 fade_len, f32 a_time) {
+static void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
+                                         f32 fade_pos, f32 fade_len,
+                                         f32 a_time) {
   nuvec_s dir0 = {-0.707f, -0.707f, -0.5f};
   Unk4a84c0Vec ambient = (*(Unk4a84c0Vec *)&g_unk0095fd38);
   nuvec_s dir1 = {0.9f, 0.5f, -0.75f};
@@ -1696,7 +1697,7 @@ static inline void Unk_MarkSceneBuild(nugscn_s *scene) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004a9310
-void LoadAreaData(bgprocinfo_s *) {
+static void LoadAreaData(bgprocinfo_s *) {
   char path[0x100];
   Unk4a64e0Entry *list;
   Unk4a64e0Entry *story;
@@ -2193,12 +2194,12 @@ extern LEVELDATA_s *GothamStreetsIntroLevel;
 extern LEVELDATA_s *LDataList;
 extern i32 LEVELCOUNT;
 extern i32 TitleSeqTracks[6];
-void Titles_Init(WORLDINFO_s *);
-void Titles_Draw(void *world);
+static void Titles_Init(WORLDINFO_s *);
+static void Titles_Draw(void *world);
 void UpdateStatusScreen(void);
 void DrawStatusScreen(void);
 void Credits_Load(WORLDINFO_s *, variptr_u *, variptr_u *);
-void Credits_Draw_Game(WORLDINFO_s *);
+static void Credits_Draw_Game(WORLDINFO_s *);
 void Credits_DrawPanel(void);
 void FUN_00495d20(WORLDINFO_s *wi, i32 unused);
 void Hub_Init(WORLDINFO_s *wi);
@@ -2208,7 +2209,7 @@ void Hub_Draw3D(WORLDINFO_s *world);
 void Hub_DrawPanel(WORLDINFO_s *world);
 void Unk_00497e90(WORLDINFO_s *wi);
 void Unk_00497e30(WORLDINFO_s *wi);
-void Level_StatusUpdate2(WORLDINFO_s *world);
+static void Level_StatusUpdate2(WORLDINFO_s *world);
 
 char *Text_GetLanguagePath(i32 language);
 
@@ -2310,7 +2311,7 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x004aaf20
-void Credits_Update_Game(void) {
+static void Credits_Update_Game(void) {
   i32 flag;
 
   Credits_GetInfo(0, &flag, 0);
@@ -2331,7 +2332,7 @@ void NuMtxPreRotateZ(numtx_s *m, i32 a);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 // FUNCTION: LEGOBATMAN 0x004aafa0
-void Credits_Draw_Game(WORLDINFO_s *world) {
+static void Credits_Draw_Game(WORLDINFO_s *world) {
   if (Credits_SpecialCount > 0 && LevTime[0] > 0.0f && CreditsFlag == 0) {
     f32 time = CreditsTime;
     f32 duration;
@@ -2375,7 +2376,7 @@ void Credits_Draw_Game(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004ab260
-void Level_StatusUpdate2(WORLDINFO_s *world) {
+static void Level_StatusUpdate2(WORLDINFO_s *world) {
   char name[64];
   memset(&LevHSpecial[0], 0, sizeof(LevHSpecial[0]));
   if (world->scn148 != 0) {

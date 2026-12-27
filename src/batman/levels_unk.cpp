@@ -477,7 +477,7 @@ static void StreetsChase_Reset(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00503870
-void FUN_00503870(void) {
+static void FUN_00503870(void) {
   f32 a[10];
   u16 b[10];
   u8 c[12];
@@ -2390,7 +2390,7 @@ static void FUN_00508a10(PART_s *part) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00508b40
-void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
+static void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
   if (obj != 0 && pos != 0 && NuSpecialExistsFn(&g_unk009cea80.f18) != 0) {
     Unk50b530Part part = (*(Unk50b530Part *)&Default_ADDPART);
     numtx_s mtx;
@@ -2608,7 +2608,7 @@ extern "C" void FUN_005093e0(PART_s *part) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00509410
-void FUN_00509410(Fun509410Part *p) {
+static void FUN_00509410(Fun509410Part *p) {
   if (p == NULL) {
     return;
   }
@@ -2682,7 +2682,7 @@ static void FUN_00509620(PART_s *part) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005096b0
-void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
+static void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
   if (obj != 0 && pos != 0) {
     nuhspecial_s *sp = &g_unk009cec88.flare;
     if (a != 0) {
@@ -2927,7 +2927,7 @@ void RoofBottoms_B_Reset(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0050a3e0
-void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
+static void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
   if (obj != 0 && pos != 0 && NuSpecialExistsFn(&trenchrun.heli_bomb) != 0) {
     Unk50b530Part part = (*(Unk50b530Part *)&Default_ADDPART);
     numtx_s mtx;
@@ -4646,7 +4646,7 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void Unk_00514330(...); // empty in the release build
+static void Unk_00514330(...); // empty in the release build
 
 // GLOBAL: LEGOBATMAN 0x009cf618
 ShopComputer *g_unk009cf618; // the shop computer being parsed
@@ -4658,7 +4658,7 @@ typedef struct nufpcomjmp_s {
 extern nufpcomjmp_s g_unk00945d00[]; // ShopComputer keyword table
 
 // FUNCTION: LEGOBATMAN 0x00514330
-void Unk_00514330(...) {}
+static void Unk_00514330(...) {}
 
 // FUNCTION: LEGOBATMAN 0x00514bd0
 void ShopComputer::InitializeLevel(WORLDINFO_s *world) {

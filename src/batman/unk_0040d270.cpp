@@ -269,7 +269,7 @@ static __forceinline i32 Unk_AnySide_0040d7a0(GameObject_s *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040d7a0
-i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
+static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   World40d7a0 *world = (World40d7a0 *)w;
   GameObject_s *object = (GameObject_s *)obj;
   nuvec_s delta;
@@ -493,7 +493,7 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 extern WORLDINFO_s *WORLD;
 void HitRumble(GameObject_s *object);
 void Hint_SetComplete(i32 id);
-i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
+static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0040e1e0
 void FUN_0040e1e0(char *object, i32 mode) {
@@ -1347,7 +1347,7 @@ extern i32 g_unk009604f0;
 i32 Unk_0040f840(Unk40f840Obj *obj);
 void Unk_0040f480(WORLDINFO_s *sys_, Unk40f480Obj *obj);
 void FUN_0040e830(char *obj);
-i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
+static i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 i32 ObjLandReady(GameObject_s *obj);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);

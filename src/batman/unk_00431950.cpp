@@ -1406,7 +1406,9 @@ struct Unk0040c390Obj;
 void Unk0040c390(Unk0040c390Obj *obj, u32 *out);
 
 // FUNCTION: LEGOBATMAN 0x004335f0
-void Unk_004335f0(Unk0040c390Obj *obj, u32 *out) { Unk0040c390(obj, out); }
+static void Unk_004335f0(Unk0040c390Obj *obj, u32 *out) {
+  Unk0040c390(obj, out);
+}
 
 // FUNCTION: LEGOBATMAN 0x00433600
 void CharFlagsUpdate_00433600() {

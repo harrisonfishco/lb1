@@ -60,14 +60,14 @@ f32 NuFmax(f32 a, f32 b);
 
 // Arc sine in radians (same polynomial as NuASin in nuinline_unk.h, without the
 // final angle scale).
-f32 FUN_004f29c0(f32 value);
+static f32 FUN_004f29c0(f32 value);
 static f32 FUN_004f2b60(f32 value);
 
 // Keeps FUN_004f2b60 alive and static until its caller is in this file.
 void Unk_InlineUser_004f2b60(f32 *v) { v[0] = FUN_004f2b60(v[1]); }
 
 // FUNCTION: LEGOBATMAN 0x004f29c0
-f32 FUN_004f29c0(f32 value) {
+static f32 FUN_004f29c0(f32 value) {
   f32 absolute = NuFabs(value);
   f32 root = NuFsqrt(1.0f - value * value);
   f32 small = NuFmin(root, absolute);
@@ -170,7 +170,7 @@ void FUN_004f2bc0(char *world) {
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 f32 NuRandFloat(void);
-f32 FUN_004f29c0(f32 x);
+static f32 FUN_004f29c0(f32 x);
 
 struct Unk004f2da0Part {
   nuvec_s pos; // 0x00
@@ -271,7 +271,7 @@ static void FUN_004f3070(u32 index) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f3110
-i32 FUN_004f3110(u32 index) {
+static i32 FUN_004f3110(u32 index) {
   if (index >= 2) {
     g_unk009cce50[index].state = 0;
     return -1;

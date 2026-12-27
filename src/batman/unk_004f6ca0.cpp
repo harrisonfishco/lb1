@@ -372,7 +372,7 @@ f32 Unk_004f4e70(f32 a) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f4ea0
-void FUN_004f4ea0() {
+static void FUN_004f4ea0() {
   if (((Unk4f4ea0Game *)Game_)->f10 != 0) {
     f32 r;
     switch (g_PCSettings.widescreen) {
@@ -457,7 +457,7 @@ static void Unk4f5000Init(Unk4f5000Obj *obj, Unk4f5000Ent *e) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f5000
-void Unk4f5000(Unk4f5000Obj *obj) {
+static void Unk4f5000(Unk4f5000Obj *obj) {
   Unk4f5000List *list = obj->list;
   for (i32 i = 0; i < list->count; i++) {
     Unk4f5000Init(obj, &list->base[i]);
@@ -595,7 +595,7 @@ i32 Unk_InlineUser_004f5110(u16 *list, u32 mask, ShModel *model) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f5150
-void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
+static void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
   u16 list[32];
   f32 c1044[0x400]; // 64 matrices
   f32 mtx[16];
@@ -677,7 +677,7 @@ struct CutResetInstance;
 extern void CutScene_ResetCharacters(CutResetInstance *);
 
 // FUNCTION: LEGOBATMAN 0x004f53f0
-void FUN_004f53f0(void) {
+static void FUN_004f53f0(void) {
   GCutsceneSetCallback_ad7590(
       (void (*)(i32, struct GCutscene *, f32, void *))((void *)Unk_004f5150));
   GCutsceneSetCallback_ad759c((void (*)(void *))((void *)Unk4f5000));
@@ -781,7 +781,7 @@ extern i32 instNuGCutSceneIsFinished(void *cutscene);
 void FUN_006d1200(struct CutEndInst_s *inst);
 
 // FUNCTION: LEGOBATMAN 0x004f5740
-void Unk_004f5740(f32 a, f32 b) {
+static void Unk_004f5740(f32 a, f32 b) {
   f32 p;
   if (g_unk00944150 == 0) {
     return;
@@ -871,7 +871,7 @@ struct F8View {
   f32 f8;
 };
 // FUNCTION: LEGOBATMAN 0x004f5ae0
-void Unk_004f5ae0(void) {
+static void Unk_004f5ae0(void) {
   if (g_unk00944150 != 0 && g_unk009cd0b8 == 6 && g_unk00ad7555 != 0) {
     *(SpecialMtx *)((Unk4f4ea0Cam *)pNuCam) = (*(SpecialMtx *)&g_unk00ad7490);
     if (g_unk00ad755c > 0.0f) {
@@ -924,7 +924,7 @@ extern void *g_unk009ccef8;
 extern void NuHGobjDestroy(void *);
 
 // FUNCTION: LEGOBATMAN 0x004f5d40
-void FUN_004f5d40() {
+static void FUN_004f5d40() {
   Slot944158 *s = ((Slot944158 *)g_slots944158);
   do {
     if (s->p != 0)
@@ -938,7 +938,7 @@ void FUN_004f5d40() {
 }
 
 static void *g_unk009cd0c0;
-extern void FUN_004f5d40();
+static void FUN_004f5d40();
 
 extern i32 Text_Language;
 extern i32 g_unk00a96070;
@@ -971,7 +971,7 @@ i32 g_unk009cd0c4;
 f32 g_unk009cd0d8 = g_unk0094413c + g_unk00944140;
 
 // FUNCTION: LEGOBATMAN 0x004f5e40
-void Unk_004f5e40(void) {
+static void Unk_004f5e40(void) {
   char path[0x80];
   char name[0x40];
   u32 cur;
@@ -1027,7 +1027,7 @@ static int FUN_004f6080(SpecialMtx *mtx, SpecialSlot *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f6130
-void FUN_004f6130() {
+static void FUN_004f6130() {
   if (g_unk009cd0c0 != 0) {
     NuGScnRemove((nugscn_s *)g_unk009cd0c0);
     g_unk009cd0c0 = 0;
@@ -1355,7 +1355,7 @@ void Unk_InlineUser_004f61f0() { Unk_004f61f0(); }
 void Unk_004f6220(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004f6230
-void LoadPerm1(void) {
+static void LoadPerm1(void) {
   char path[0x100];
   u8 shadow_random[0x800];
   i32 i;
@@ -1446,7 +1446,7 @@ struct Unk426270Sc {
 extern Unk426270Sc g_unk00938378[];
 
 // FUNCTION: LEGOBATMAN 0x004f67d0
-void LoadPermLoadSaveIconScene(void) {
+static void LoadPermLoadSaveIconScene(void) {
   if (g_unk009c5a04 != 0) {
     g_unk00938378[0].name = g_unk00940f38;
     g_unk00a958b4 =
@@ -1497,7 +1497,7 @@ void Unk_004f6920(variptr_u *buf, variptr_u *buf_end) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f6970
-f32 FUN_004f6970(f32 t, f32 a) {
+static f32 FUN_004f6970(f32 t, f32 a) {
   if (t > 0.0f) {
     f32 total = g_unk00944148 + (g_unk00944148 + a) + g_unk0094414c;
     if (total > t) {
@@ -2109,7 +2109,7 @@ public:
 };
 
 // FUNCTION: LEGOBATMAN 0x004f7560
-void LoadPerm2(void) {
+static void LoadPerm2(void) {
   WorldMap *maps[6];
   ShopComputer *shops[2];
   SecurityCamera *cams[2];
@@ -2274,7 +2274,7 @@ extern i32 LEVELCOUNT;
 #define LEVELMUSIC(i) (((UnkLevelMusic4f7920 *)LDataList)[i])
 
 // FUNCTION: LEGOBATMAN 0x004f7920
-void Unk_004f7920() {
+static void Unk_004f7920() {
   LoadPerm2();
   AnimInclude_Init("chars\\animincludes.txt", &permbuffer_ptr, &permbuffer_end);
   ((void (*)(char *, variptr_u *, variptr_u *))Unk_LoadActionIndex)(
@@ -3846,7 +3846,7 @@ extern volatile i32 g_unk00944098;
 #define THINGS_END (&permbuffer_end)
 
 // FUNCTION: LEGOBATMAN 0x004f7d80
-void Unk_004f7d80(i32 show_legal) {
+static void Unk_004f7d80(i32 show_legal) {
   if (Text_Language == 0)
     Text_LoadFont("stuff\\text\\batman_font_j", THINGS_BUF, THINGS_END);
   else

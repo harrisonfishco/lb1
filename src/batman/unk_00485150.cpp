@@ -99,7 +99,7 @@ static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004851b0
-i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
+static i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
   u8 version = EdFileReadChar();
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
   system->count = EdFileReadShort();
@@ -123,7 +123,7 @@ i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00485290
-void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
+static void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)GameBufferAlloc(
       &world->buf104, &world->bufEnd108, sizeof(GIZBOMBGENSYS));
@@ -143,7 +143,7 @@ void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00485390
-void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
+static void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL) {
     GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
     bomb_generator->active = active != 0;
@@ -166,7 +166,7 @@ void Unk_InlineUser_004853c0(GIZBOMBGEN *a, GIZBOMBGEN *b, i32 v) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004853f0
-void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
+static void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL && gizmo->object != NULL) {
     GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
     GameAnimSet_SetVisibility((GAMEANIMSET_s *)bomb_generator->anim_set,
@@ -176,7 +176,7 @@ void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00485440
-nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
+static nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
   return &((GIZBOMBGEN *)gizmo->object)->position;
@@ -223,8 +223,8 @@ struct Unk4854e0World {
 };
 
 // FUNCTION: LEGOBATMAN 0x004854e0
-void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
-                              void *progress_ptr) {
+static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
+                                     void *progress_ptr) {
   Unk4854e0World *world = (Unk4854e0World *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
   system->reset = 1;
@@ -401,7 +401,7 @@ static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004858d0
-void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
+static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
   if (system != NULL) {
@@ -461,14 +461,14 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00485c50
-i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
+static i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world != NULL ? world->current_level->max_bombgens : 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00485c70
-void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world,
-                           void *system_ptr) {
+static void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world,
+                                  void *system_ptr) {
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
   if (system == NULL)
     return;
@@ -479,28 +479,30 @@ void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world,
 }
 
 // FUNCTION: LEGOBATMAN 0x00485ce0
-char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
+static char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZBOMBGEN *)gizmo->object)->name : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00485d00
-i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
+static i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return ((GIZBOMBGEN *)gizmo->object)->active;
 }
 
 // FUNCTION: LEGOBATMAN 0x00485d20
-char *GizmoBombGen_GetOutputName(GIZMO *gizmo, i32 output) { return "Active"; }
+static char *GizmoBombGen_GetOutputName(GIZMO *gizmo, i32 output) {
+  return "Active";
+}
 
 // FUNCTION: LEGOBATMAN 0x00485d30
-i32 GizmoBombGen_GetNumOutputs(GIZMO *gizmo) { return 1; }
+static i32 GizmoBombGen_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00485d40
-void *GizBombGens_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+static void *GizBombGens_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZBOMBGENPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x00485d60
-void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
+static void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
   GIZBOMBGENPROGRESS *progress = (GIZBOMBGENPROGRESS *)progress_ptr;
   if (progress != NULL) {
     memset(progress->active_masks, 0xff, sizeof(progress->active_masks));
@@ -525,8 +527,8 @@ GIZBOMBGEN *GizBombGen_FindByName(GIZBOMBGENSYS *system, char *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00485df0
-void GizBombGens_StoreProgress(void *world, void *system_ptr,
-                               void *progress_ptr) {
+static void GizBombGens_StoreProgress(void *world, void *system_ptr,
+                                      void *progress_ptr) {
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
   GIZBOMBGENPROGRESS *progress = (GIZBOMBGENPROGRESS *)progress_ptr;
   if (progress == NULL)

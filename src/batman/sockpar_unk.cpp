@@ -13,13 +13,13 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 typedef struct nufpar_s NUFPAR;
 
 // FUNCTION: LEGOBATMAN 0x00415970
-void SockParBATMAN_one_player_only(NUFPAR *parser, void *ctx) {
+static void SockParBATMAN_one_player_only(NUFPAR *parser, void *ctx) {
   if (ctx != 0)
     ((SOCK_s *)ctx)->player_flags |= 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00415990
-void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx) {
+static void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx) {
   if (ctx != 0)
     ((SOCK_s *)ctx)->player_flags |= 2;
 }

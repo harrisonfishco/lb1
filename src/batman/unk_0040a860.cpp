@@ -93,7 +93,7 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 // FUNCTION: LEGOBATMAN 0x0040a9a0
-i32 Attractos_Load(void *context, void *unused) {
+static i32 Attractos_Load(void *context, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   if (world->attracto_count == 0) {
     i32 version = EdFileReadInt();
@@ -129,7 +129,7 @@ void Attractos_InitTerrain(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040ab10
-void *Attractos_ReserveBufferSpace(void *context) {
+static void *Attractos_ReserveBufferSpace(void *context) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   world->attractos = NULL;
   world->attracto_count = 0;
@@ -143,7 +143,7 @@ void *Attractos_ReserveBufferSpace(void *context) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040ab70
-void Attracto_Activate(GIZMO *gizmo, i32 active) {
+static void Attracto_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL) {
     ATTRACTO *attracto = (ATTRACTO *)gizmo->object;
     attracto->active = active != 0;
@@ -156,7 +156,7 @@ extern "C" i32 FindPlatInst(i32 instance);
 extern "C" i32 DeletePlatinst(i32 index);
 
 // FUNCTION: LEGOBATMAN 0x0040aba0
-void Attracto_SetVisibility(GIZMO *gizmo, i32 visible) {
+static void Attracto_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo == NULL || gizmo->object == NULL)
     return;
   ATTRACTO *attracto = (ATTRACTO *)gizmo->object;
@@ -217,7 +217,7 @@ static void ResetAttractoUnk0040acb0(ATTRACTO *attracto) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040adb0
-void Attractos_Reset(void *context, void *unused, void *data) {
+static void Attractos_Reset(void *context, void *unused, void *data) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;
   if (world == NULL)
@@ -252,7 +252,7 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 void NuVecMtxTranslate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x0040ae90
-void Attractos_Update(void *context, void *unused, f32 dt) {
+static void Attractos_Update(void *context, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   if (world == NULL)
     return;
@@ -348,7 +348,7 @@ extern "C" void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d,
                            f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
 
 // FUNCTION: LEGOBATMAN 0x0040b3c0
-void Attractos_Draw(void *context, void *unused, f32 dt) {
+static void Attractos_Draw(void *context, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   LEVEL_OBJECT_RUNTIME_s *lev = world->lev_objs;
   if (lev[55].active == 0)
@@ -446,14 +446,14 @@ void Attracto_SetBuildItStepTime(GIZBUILDIT *buildit) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bcc0
-i32 Attractos_GetMaxGizmos(void *context) {
+static i32 Attractos_GetMaxGizmos(void *context) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   return world != NULL ? world->current_level->max_attractos : 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bce0
-void Attractos_AddGizmos(GIZMOSYS *gizmo_sys, i32 type, void *context,
-                         void *unused) {
+static void Attractos_AddGizmos(GIZMOSYS *gizmo_sys, i32 type, void *context,
+                                void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   for (i32 i = 0; i < world->attracto_count; i++) {
     if (NuStrLen(world->attractos[i].name) != 0)
@@ -462,30 +462,30 @@ void Attractos_AddGizmos(GIZMOSYS *gizmo_sys, i32 type, void *context,
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bd60
-char *Attracto_GetGizmoName(GIZMO *gizmo) {
+static char *Attracto_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((ATTRACTO *)gizmo->object)->name : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bd80
-i32 Attracto_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
+static i32 Attracto_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   return ((ATTRACTO *)gizmo->object)->filled;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bda0
-char *Attracto_GetOutputName(GIZMO *gizmo, i32 output) {
+static char *Attracto_GetOutputName(GIZMO *gizmo, i32 output) {
   return Attracto_OutputName;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bdb0
-i32 Attracto_GetNumOutputs(GIZMO *gizmo) { return 1; }
+static i32 Attracto_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x0040bdc0
-void *Attractos_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+static void *Attractos_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(ATTRACTOPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bde0
-void Attractos_ClearProgress(void *world, void *data) {
+static void Attractos_ClearProgress(void *world, void *data) {
   if (data != NULL) {
     ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;
     memset(progress->counts, 0, sizeof(progress->counts));
@@ -496,7 +496,7 @@ void Attractos_ClearProgress(void *world, void *data) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040be20
-void Attractos_StoreProgress(void *context, void *unused, void *data) {
+static void Attractos_StoreProgress(void *context, void *unused, void *data) {
   WORLDINFO_s *world = (WORLDINFO_s *)context;
   ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;
   if (progress == NULL)
@@ -523,7 +523,7 @@ void Attractos_StoreProgress(void *context, void *unused, void *data) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bf00
-nuvec_s *Attracto_GetPos(GIZMO *gizmo) {
+static nuvec_s *Attracto_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL)
     return NULL;
   return &((ATTRACTO *)gizmo->object)->pos;

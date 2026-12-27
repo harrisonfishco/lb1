@@ -93,7 +93,7 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 struct GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 
 // FUNCTION: LEGOBATMAN 0x004f0100
-i32 Signals_Load(void *world_ptr, void *unused) {
+static i32 Signals_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   char special_name[0x100];
   char blowup_name[0x100];
@@ -177,7 +177,7 @@ void Signals_InitTerrain(PickupHolder_s *w) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f04a0
-void *Signals_ReserveBufferSpace(void *world_info) {
+static void *Signals_ReserveBufferSpace(void *world_info) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   world->signals = NULL;
   world->signal_count = 0;
@@ -190,13 +190,13 @@ void *Signals_ReserveBufferSpace(void *world_info) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f0510
-void Signal_Activate(GIZMO *gizmo, i32 active) {
+static void Signal_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL)
     ((SIGNAL *)gizmo->object)->active = active != 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004f0540
-i32 Signal_ActivateRev(GIZMO *gizmo, i32 active, i32 reverse) {
+static i32 Signal_ActivateRev(GIZMO *gizmo, i32 active, i32 reverse) {
   if (gizmo == NULL || gizmo->object == NULL)
     return 0;
   SIGNAL *signal = (SIGNAL *)gizmo->object;
@@ -222,13 +222,13 @@ static void Signal_SetVisibility(SIGNAL *signal, i32 visible) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f0610
-void Signal_SetGizmoVisibility(GIZMO *gizmo, i32 visible) {
+static void Signal_SetGizmoVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     Signal_SetVisibility((SIGNAL *)gizmo->object, visible);
 }
 
 // FUNCTION: LEGOBATMAN 0x004f0630
-nuvec_s *Signal_GetPos(GIZMO *gizmo) {
+static nuvec_s *Signal_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL && gizmo->object != NULL)
     return &((SIGNAL *)gizmo->object)->position;
   return NULL;
@@ -388,7 +388,7 @@ struct Unk4f0970Sig {
 };
 
 // FUNCTION: LEGOBATMAN 0x004f0970
-void Signals_Reset(PickupHolder_s *w, i32 unused, char *data) {
+static void Signals_Reset(PickupHolder_s *w, i32 unused, char *data) {
   char *s;
   i32 i;
   if (w == NULL) {
@@ -512,7 +512,7 @@ void FUN_004f0c80(Unk4f0c80Sig *s) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f0d60
-void Signals_EarlyUpdate(void *world_info, void *unused, f32 dt) {
+static void Signals_EarlyUpdate(void *world_info, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   for (i32 i = 0; i < world->signal_count; i++)
     world->signals[i].f3d0 = 1.0f;
@@ -527,7 +527,7 @@ void UpdateMiniAnimPacket(CHARACTERMODEL_s *model,
                           f32 movement_speed, f32 blend_step);
 
 // FUNCTION: LEGOBATMAN 0x004f0db0
-void Signals_LateUpdate(WORLDINFO_s *world) {
+static void Signals_LateUpdate(WORLDINFO_s *world) {
   SIGNAL *s = world->signals;
   i32 i = 0;
   if (world->signal_count > 0) {
@@ -963,7 +963,7 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f1f10
-i32 Signals_GetMaxGizmos(void *world_ptr) {
+static i32 Signals_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world != NULL)
     return world->current_level->max_signals;
@@ -971,8 +971,8 @@ i32 Signals_GetMaxGizmos(void *world_ptr) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f1f30
-void Signals_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
-                       void *unused) {
+static void Signals_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id,
+                              void *world_info, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   for (i32 i = 0; i < world->signal_count; i++) {
     if (NuStrLen(world->signals[i].name) != 0)
@@ -981,12 +981,12 @@ void Signals_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info,
 }
 
 // FUNCTION: LEGOBATMAN 0x004f1fb0
-char *Signal_GetGizmoName(GIZMO *gizmo) {
+static char *Signal_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((SIGNAL *)gizmo->object)->name : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x004f1fd0
-i32 Signal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
+static i32 Signal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   SIGNAL *signal = (SIGNAL *)gizmo->object;
   if (signal->visible && signal->active)
     return 1;
@@ -994,18 +994,18 @@ i32 Signal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f1ff0
-char *Signal_GetOutputName(GIZMO *gizmo, i32 output) { return "Active"; }
+static char *Signal_GetOutputName(GIZMO *gizmo, i32 output) { return "Active"; }
 
 // FUNCTION: LEGOBATMAN 0x004f2000
-i32 Signal_GetNumOutputs(GIZMO *gizmo) { return 1; }
+static i32 Signal_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x004f2010
-void *Signals_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+static void *Signals_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(SIGNALPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x004f2030
-void Signals_ClearProgress(void *world, void *progress_data) {
+static void Signals_ClearProgress(void *world, void *progress_data) {
   SIGNALPROGRESS *progress = (SIGNALPROGRESS *)progress_data;
   if (progress != NULL) {
     memset(progress->suit_letters, 0, sizeof(progress->suit_letters));
@@ -1014,11 +1014,11 @@ void Signals_ClearProgress(void *world, void *progress_data) {
   }
 }
 
-void Signals_LateUpdate(WORLDINFO_s *world);
+static void Signals_LateUpdate(WORLDINFO_s *world);
 static void Signals_Draw(void *world, void *unused, f32 dt);
-void Signals_StoreProgress(void *world, void *unused, void *progress);
-void Signals_Reset(PickupHolder_s *w, i32 unused, char *data);
-i32 Signals_Load(void *world, void *unused);
+static void Signals_StoreProgress(void *world, void *unused, void *progress);
+static void Signals_Reset(PickupHolder_s *w, i32 unused, char *data);
+static i32 Signals_Load(void *world, void *unused);
 
 struct SignalWorldView {
   char pad0[0x51d4];
@@ -1040,7 +1040,7 @@ struct Unk4f2070Progress {
 };
 
 // FUNCTION: LEGOBATMAN 0x004f2070
-void Signals_StoreProgress(void *world, void *unused, void *progress) {
+static void Signals_StoreProgress(void *world, void *unused, void *progress) {
   SignalWorldView *w = (SignalWorldView *)world;
   Unk4f2070Progress *p = (Unk4f2070Progress *)progress;
   if (p == NULL)

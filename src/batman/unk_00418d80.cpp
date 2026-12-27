@@ -502,7 +502,7 @@ struct Unk609660Obj *FUN_00608fc0(WORLDINFO_s *world, Unk608fc0Obj *object,
                                   f32 range);
 
 // FUNCTION: LEGOBATMAN 0x004199a0
-void FUN_004199a0(void) {
+static void FUN_004199a0(void) {
   if (VehicleArea != 0 && g_unk00ab0938 != 0) {
     return;
   }

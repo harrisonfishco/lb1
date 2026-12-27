@@ -80,7 +80,7 @@ extern variptr_u characterbuffer_ptr;
 extern VARIPTR characterbuffer_base;
 
 // FUNCTION: LEGOBATMAN 0x004dbdb0
-i32 Unk_004dbdb0(void) {
+static i32 Unk_004dbdb0(void) {
   return (*(i32 *)&characterbuffer_ptr) - (*(i32 *)&characterbuffer_base);
 }
 
@@ -88,7 +88,7 @@ i32 Unk_004dbdb0(void) {
 extern variptr_u characterbuffer_end;
 
 // FUNCTION: LEGOBATMAN 0x004dbdc0
-i32 Unk_004dbdc0(void) {
+static i32 Unk_004dbdc0(void) {
   return (*(i32 *)&characterbuffer_end) - (*(i32 *)&characterbuffer_base);
 }
 
@@ -1186,7 +1186,7 @@ extern char VersionName[64];
 
 // from saga-pc legogame/panel.cpp DrawPlayerHud
 // FUNCTION: LEGOBATMAN 0x004de8f0
-void FUN_004de8f0(i32 paused) {
+static void FUN_004de8f0(i32 paused) {
   f32 width;
   f32 x;
   f32 y;

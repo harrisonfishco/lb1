@@ -3769,7 +3769,7 @@ i32 LevelObject_GetReflection(i32 index);
 
 // ParaphernaliaThrust
 // FUNCTION: LEGOBATMAN 0x00424bf0
-void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
+static void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
   f32 *noise_scale = &At<f32>(obj, 0x1258);
   i32 locator;
   i32 effect_index;
@@ -3828,7 +3828,7 @@ u16 g_unk009364e4 = 65535;
 
 // ParaphernaliaCommunicate
 // FUNCTION: LEGOBATMAN 0x00424e90
-void FUN_00424e90(GameObject_s *obj, i32 reflect) {
+static void FUN_00424e90(GameObject_s *obj, i32 reflect) {
   char *ch = At<char *>(At<char *>(obj, 0x54), 0x24);
   i32 locator = At<i8>(ch, 0x216);
   i32 model;
@@ -6295,7 +6295,7 @@ i32 LevelObject_GetReflection(i32 index);
 
 i32 FUN_00426f80(Unk426f80Obj *obj);
 // FUNCTION: LEGOBATMAN 0x0042a440
-void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
+static void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
   i32 ids[4] = {-1, -1, -1, -1};
   i32 main_id = -1;
   i32 refl[4] = {-1, -1, -1, -1};
@@ -6661,7 +6661,7 @@ static __forceinline i32 RemoteNumberText_Find(char *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0042ad10
-void FUN_0042ad10(void *object) {
+static void FUN_0042ad10(void *object) {
   char *obj = (char *)object;
   f32 fraction;
   nuvec_s offset;
@@ -7225,7 +7225,7 @@ void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 SetUnk0095e230(i32 value);
 void FUN_00641da0(struct SnakeObject_s *object);
-void FUN_0042ad10(void *object);
+static void FUN_0042ad10(void *object);
 
 // FUNCTION: LEGOBATMAN 0x0042cbd0
 extern "C" void DrawGameObjectsDraw(i32 pass) {

@@ -410,7 +410,7 @@ static i16 NuASin(f32 sin);
 // JOBJ-END
 
 // FUNCTION: LEGOBATMAN 0x004b7cf0
-i16 Jumping_AcosFromSin(f32 s) { return 0x4000 - NuASin(s); }
+static i16 Jumping_AcosFromSin(f32 s) { return 0x4000 - NuASin(s); }
 // FUNCTION: LEGOBATMAN 0x004b7d20
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004b7de0
@@ -521,7 +521,7 @@ inline NUVEC4 operator*(f32 s, const NUVEC4 &v) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004b83c0
-f32 InverseLerpFactor(f32 a, f32 b, f32 c) {
+static f32 InverseLerpFactor(f32 a, f32 b, f32 c) {
   if (b != c) {
     return (a - b) / (c - b);
   }
@@ -2476,7 +2476,7 @@ void FUN_004bc680(GameObject_s *go) {
 void FUN_0062fd70(char *obj);
 void Torpedo_UpdateJobbies(struct GameObject_s *obj);
 void Tag_Check(GameObject_s *obj);
-i16 Jumping_AcosFromSin(f32 s);
+static i16 Jumping_AcosFromSin(f32 s);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *out);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -7045,7 +7045,7 @@ static __inline void Unk4c5300_SetDir(Unk4c5300Fx *fx, nuvec_s *dir) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004c5300
-void FUN_004c5300(Unk4c5300Obj *obj) {
+static void FUN_004c5300(Unk4c5300Obj *obj) {
   WorldInfo_CurrentlyActive();
   for (i32 i = 0; i < 2; i++) {
     Unk4c5300Slot *s = &obj->slots[i];
@@ -11672,7 +11672,7 @@ void TractorBeamCode(GameObject_s *object) {
   PlaySfx("env_tractorbeam_lp", &player->v80);
 }
 
-f32 InverseLerpFactor(f32 a, f32 b, f32 c);
+static f32 InverseLerpFactor(f32 a, f32 b, f32 c);
 i32 RotDiff(u16 current, u16 target);
 extern "C" f32 NuFsqrt(f32 f);
 void AddVariableShotDebrisEffectTimed5(
@@ -13077,7 +13077,7 @@ i32 WhipObjCheck(struct WhipObjView *o);
 u32 FUN_0062eed0(struct SMObjView2_s *obj);
 u32 FUN_0062f2b0(char *obj);
 i32 SpecialMove_HasNextPhase(GameObject_s *object);
-f32 InverseLerpFactor(f32 a, f32 b, f32 c);
+static f32 InverseLerpFactor(f32 a, f32 b, f32 c);
 i32 FUN_005e5a20(Unk5e5a20Obj *object);
 i32 FUN_00659d40(struct Unk659d40Obj *obj, u16 input);
 int FUN_0065a0a0(struct Unk0065a0a0Obj *obj);

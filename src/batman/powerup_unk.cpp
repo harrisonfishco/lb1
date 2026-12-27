@@ -68,7 +68,7 @@ struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048b840
-void Pup_UpdatePowerUp(char *world, char *pickup) {
+static void Pup_UpdatePowerUp(char *world, char *pickup) {
   FUN_0048b7b0(world, (nuvec_s *)(pickup + 8));
   PlaySfx("Grv_GuardWeaponLp", (nuvec_s *)(pickup + 8));
 }
@@ -173,8 +173,8 @@ void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32 flags) {
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048bc20
-void Pup_CollectPowerUp(void *world, char *pickup, i32 type, char *object,
-                        i32 flags) {
+static void Pup_CollectPowerUp(void *world, char *pickup, i32 type,
+                               char *object, i32 flags) {
   FUN_0048ba20(object, (nuvec_s *)(pickup + 8), *(u16 *)(pickup + 0x26), flags);
 }
 
@@ -224,8 +224,8 @@ void MiniKit_End(Unk00647dd0Msg *message);
 
 // from saga-pc legogame/gizmopickup.cpp (_Pup_CollectCharKit)
 // FUNCTION: LEGOBATMAN 0x0048bd00
-void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
-                  i32 flags) {
+static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
+                         i32 flags) {
   NewBuzz(**(nupad_s ***)(object + 0x112c), 0.2f, 0);
   AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0xc, (nuvec_s *)(pickup + 8));
   if (WORLD->lev_objs[0xb1].active != 0) {
@@ -276,7 +276,7 @@ static void FUN_0048be60(i32 index, nuvec_s *position) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0048bf10
-void FUN_0048bf10(void *unused, char *obj) {
+static void FUN_0048bf10(void *unused, char *obj) {
   u16 f = *(u16 *)(obj + 0x18);
   if ((f & 0x10) && (f & 0x20)) {
     FUN_0048be60(0x16, (nuvec_s *)(obj + 8));
@@ -284,7 +284,7 @@ void FUN_0048bf10(void *unused, char *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0048bf40
-void FUN_0048bf40(void *unused, char *obj) {
+static void FUN_0048bf40(void *unused, char *obj) {
   u16 f = *(u16 *)(obj + 0x18);
   if ((f & 0x10) && (f & 0x20)) {
     FUN_0048be60(0x17, (nuvec_s *)(obj + 8));
@@ -680,7 +680,7 @@ static void FUN_0048c8e0(void *message) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0048c970
-void FUN_0048c970(nuvec_s *pos) {
+static void FUN_0048c970(nuvec_s *pos) {
   AddGameDebris((APIDEBRISSYS_s *)(*(void **)((char *)WORLD + 0x138)),
                 (VehicleArea != 0) + 9, pos);
   GameAudio_PlaySfx(0x38, pos, 3, 0);
@@ -806,7 +806,7 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048cdc0
-void PartImpact_Coin(PART_s *part) {
+static void PartImpact_Coin(PART_s *part) {
   CoinPartViewImpact *p = (CoinPartViewImpact *)part;
   if (g_unk009c8f30 <= 0.0f) {
     f32 speed = NuVecMag(&p->velocity);
@@ -873,7 +873,7 @@ static void FUN_0048cf80(PART_s *part, f32 timestep) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0048d120
-void FUN_0048d120(char *o) {
+static void FUN_0048d120(char *o) {
   char *t = *(char **)(o + 0xd8);
   f32 s = 1.0f - *(f32 *)(o + 0x100) / g_unk0093e5b4;
   nuvec_s a = *(nuvec_s *)(o + 0xc8);
@@ -884,7 +884,7 @@ void FUN_0048d120(char *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0048d210
-i32 FUN_0048d210(Unk0048d210Obj *o) {
+static i32 FUN_0048d210(Unk0048d210Obj *o) {
   nuvec_s v;
   v.x = (1.0f - o->f100 / g_unk0093e5b4) * g_unk0093e5bc;
   if (v.x > 0.0f) {
@@ -1043,7 +1043,7 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
 // FUNCTION: LEGOBATMAN 0x0048d650
 // The early returns are written as !(mag >= lo) / !(vol > 0.0f): the
 // NaN-aware `test ah, 0x41/5; jp` forms.
-void PowerUp_ImpactPart(PART_s *part) {
+static void PowerUp_ImpactPart(PART_s *part) {
   f32 lo = AreaPickupScale * 0.1f;
   f32 hi = AreaPickupScale * 2.5f;
   f32 mag = NuVecMag(&part->v80);
@@ -1088,7 +1088,7 @@ struct Unk0048d720Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x0048d720
-void FUN_0048d720(Unk0048d720Obj *o) {
+static void FUN_0048d720(Unk0048d720Obj *o) {
   nuvec_s pos = o->pos;
   o->f13e = (u16)(i32)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
   NuMtxSetRotationY((numtx_s *)o, o->f13e);
@@ -1098,7 +1098,7 @@ void FUN_0048d720(Unk0048d720Obj *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0048d800
-i32 FUN_0048d800(numtx_s *m) {
+static i32 FUN_0048d800(numtx_s *m) {
   i32 r = PartDraw_Flickerer((PART_s *)m);
   if (r != 0) {
     if (WORLD->lev_objs[0xb3].active != 0) {
@@ -1481,8 +1481,8 @@ void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
 }
 
 // FUNCTION: LEGOBATMAN 0x0048e440
-void FUN_0048e440(void *world, PupPickupView *pickup, int type, void *object,
-                  int flags) {
+static void FUN_0048e440(void *world, PupPickupView *pickup, int type,
+                         void *object, int flags) {
   ((void (*)(nuvec_s *, char *, u16, i32))FUN_0048cae0)(
       (nuvec_s *)&pickup->position, (char *)pickup,
       *(u16 *)((char *)pickup + 0x26), flags);
@@ -1493,16 +1493,16 @@ void FUN_0048e440(void *world, PupPickupView *pickup, int type, void *object,
 
 // from saga-pc legogame/gizmopickup.cpp (Pup_CollectRedBrick)
 // FUNCTION: LEGOBATMAN 0x0048e4a0
-void FUN_0048e4a0(void *world, PupPickupView *pickup, int type, void *object,
-                  int flags) {
+static void FUN_0048e4a0(void *world, PupPickupView *pickup, int type,
+                         void *object, int flags) {
   FUN_0048c970((nuvec_s *)&pickup->position);
   NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
 }
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048e4e0
-void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
-                      void *object, int flags) {
+static void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
+                             void *object, int flags) {
   ((void (*)(PowerObjView *, nuvec_s *, i32))FUN_0048db00)(
       (PowerObjView *)object, (nuvec_s *)&pickup->position, flags);
 }
@@ -1514,7 +1514,7 @@ void FUN_0048e780(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime,
 void FUN_0048dd90(i32 id, Unk0048dd90Obj *o);
 
 // FUNCTION: LEGOBATMAN 0x0048e510
-void FUN_0048e510(char *obj) {
+static void FUN_0048e510(char *obj) {
   char buf[0x2c];
   if (netclient == 0 && (*(u32 *)(obj + 0x148) & 0x200)) {
     char *p = (char *)Player[0];

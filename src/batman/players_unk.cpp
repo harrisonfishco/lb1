@@ -351,7 +351,7 @@ void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
                                        NUMTX *particle_orientation);
 
 // FUNCTION: LEGOBATMAN 0x0043da90
-void FUN_0043da90(Unk43d9d0Obj *o, f32 f) {
+static void FUN_0043da90(Unk43d9d0Obj *o, f32 f) {
   f32 v[3];
   *(i32 *)((char *)o + 0x134) = g_unk0093ae68;
   o->f140 = (u16)((f32)g_unk0093ae68 * FRAMETIME);
@@ -1677,7 +1677,7 @@ static __forceinline void ClampCollisionSpeed(GameObject_s *o) {
 
 // from saga-pc legogame/game_obj.cpp
 // FUNCTION: LEGOBATMAN 0x00440960
-i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
+static i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
   GameObject_s *first = (GameObject_s *)first_api;
   APIOBJECT_s *second_api_local = second_api;
   GameObject_s *second = (GameObject_s *)second_api_local;

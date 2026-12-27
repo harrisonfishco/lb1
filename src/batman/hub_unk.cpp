@@ -400,7 +400,7 @@ typedef struct LEVELDATA_s LEVELDATA;
 extern LEVELDATA_s *PrevLevelData;
 
 // FUNCTION: LEGOBATMAN 0x00492fc0
-void HubSelectLevelFromEvent(void) {
+static void HubSelectLevelFromEvent(void) {
   if (FreePlay == 0 && (*(char **)&NewLData)[0xab] != -1 &&
       *(char *)((char *)ADataList + (*(char **)&NewLData)[0xab] * 0xbc +
                 0x8f) == 0 &&
@@ -605,7 +605,7 @@ struct HubE64 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00493360
-void HubBuildits_Update() {
+static void HubBuildits_Update() {
   int i = 0;
   int bit = 0;
   HubE64 *info = (HubE64 *)HubAreaInfo_Get();
@@ -742,7 +742,7 @@ i32 g_unk009c90b8;
 i32 g_unk009c90ac;
 
 // FUNCTION: LEGOBATMAN 0x00493660
-void FUN_00493660() {
+static void FUN_00493660() {
   i32 area = *(char *)(((char *)LDataList) + hub_new_level * 0x150 + 0xab);
   if ((*(i32 *)((char *)ADataList + area * 0xbc + 0x7c) & 0x1000) == 0 &&
       *(char *)((char *)Game_ + area * 12 + 0x77db) != 0) {
@@ -754,7 +754,7 @@ void FUN_00493660() {
 }
 
 // FUNCTION: LEGOBATMAN 0x004942b0
-void fun_00476210() {
+static void fun_00476210() {
   if (GetMenuID() == -1 && ((i32 (*)())Arcade_BothPlayersActive)() == 0) {
     SetForceBack(NULL, &HubForceBackPosition, HubForceBackRadius, 4);
   } else {
@@ -935,7 +935,7 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
 
 // from saga-pc legogame/hub.cpp
 // FUNCTION: LEGOBATMAN 0x00494c70
-i32 HubCopyNetworkFreePlayList(void) {
+static i32 HubCopyNetworkFreePlayList(void) {
   if (net_recievedFreePlayList == 0) {
     return 0;
   }
@@ -3273,7 +3273,7 @@ struct ArcLevel;
 ArcLevel *FUN_00648170(int *out, ArcLevel **tbl[]);
 
 // FUNCTION: LEGOBATMAN 0x00493a00
-void HubDrawArcadeMenu(i32 selected, f32 alpha) {
+static void HubDrawArcadeMenu(i32 selected, f32 alpha) {
   const i32 full_opacity = (i32)(alpha * 128.0);
   f32 y = (f32)(HubArcadeMenuY - -0.3499999940395355);
   for (i32 i = 0; i < 5; ++i, y = (f32)(y - 0.17499999701976776)) {
@@ -3423,7 +3423,7 @@ i16 *g_unk00ad117c;
 void FUN_004de370(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores);
 
 // FUNCTION: LEGOBATMAN 0x00493fe0
-void HubDrawArcadeStats(f32 alpha) {
+static void HubDrawArcadeStats(f32 alpha) {
   const i32 menu = GetMenuID();
   const f64 alpha_scaled = alpha * 128.0;
   SmartTextEx(TTab[g_unk009cd7e4], 0.0f, HubEpisodeSubtitleY, 1.0f,
@@ -3494,7 +3494,7 @@ i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, short *out, int *a,
                  int *b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x004944b0
-void HubDrawBonusModeMenu(i32 selected, f32 alpha) {
+static void HubDrawBonusModeMenu(i32 selected, f32 alpha) {
   if (g_unk009c90a4 != 0) {
     HubDrawArcadeMenu(selected, alpha);
     return;
@@ -3830,7 +3830,7 @@ void FUN_00496b60(f32 alpha, i32 area, i32 flag);
 i32 GetParentMenuID(void);
 
 // FUNCTION: LEGOBATMAN 0x0049a810
-void HubDrawSelectMode(void) {
+static void HubDrawSelectMode(void) {
   const i32 state = g_unk009c90ac;
   if ((state == 2 || state == 1 || state == 3) && FadeSys.fade > 0.0f) {
     return;
@@ -3903,7 +3903,7 @@ f32 HubBlipL[8];
 extern char *g_unk00936e6c[5];
 
 // FUNCTION: LEGOBATMAN 0x0049abf0
-void HubDrawBonusMode(void) {
+static void HubDrawBonusMode(void) {
   const i32 state = g_unk009c96c4;
   if ((state == 1 || state == 2 || state == 3 || state == 4) &&
       FadeSys.fade > 0.0f) {
@@ -6581,7 +6581,7 @@ void FUN_004a2190(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004a21b0
-void HubUpdateSelectMode(void) {
+static void HubUpdateSelectMode(void) {
   i16 ids[328];
   i32 first;
   i32 second;
@@ -6741,7 +6741,7 @@ void HubUpdateSelectMode(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004a2860
-void HubUpdateBonusMode(void) {
+static void HubUpdateBonusMode(void) {
   i32 first;
   i32 second;
   i32 player_up[2];
