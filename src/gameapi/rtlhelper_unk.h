@@ -33,6 +33,7 @@ struct RTLHelper : EdClassInterface { // size 0x8c
 };
 
 struct FogHelper : EdClassInterface { // size 0x8
+  FogHelper();
   virtual ~FogHelper() {}
   virtual void ClearScene();
   virtual i32 GetObjectCount();

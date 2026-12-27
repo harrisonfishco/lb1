@@ -10,6 +10,7 @@
 #include "baseeditor_unk.h"
 #include "edclass_unk.h"
 #include "edtools_types.h"
+#include "knothelper_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h/
 // numtx_inline_unk.h).
@@ -654,21 +655,9 @@ struct Unk_00796260_s {
 // FUNCTION: LEGOBATMAN 0x00796260
 void Unk_00796260_s::Set(u8 v) { value = v; }
 
-// Common base of the editor's class interfaces: its constructor is inlined
-// into the derived ones (object_class is cleared before their vtable store).
-struct Unk_ObjectInterface {
-  virtual void V0() = 0;
-  void *object_class; // 0x04
-  Unk_ObjectInterface() : object_class(NULL) {}
-};
-
-// from saga-pc editor/edlevelall.cpp
-struct PlaceableInterface : Unk_ObjectInterface {
-  virtual void V1() = 0;
-  virtual void V2() = 0;
-  virtual void V3() = 0;
-  virtual void *GetNextObject(void *object) = 0;
-
+// from saga-pc editor/edlevelall.cpp. Vtable 0x90acec, the one
+// SceneObjectInterface (unk_0079e2d0.cpp) has.
+struct PlaceableInterface : EdClassInterface {
   i32 scene_id; // 0x08
 
   PlaceableInterface();
@@ -738,9 +727,9 @@ void Unk_007963a0(void *p) { g_unk02a125cc->Free(p, 0x60); }
 // FUNCTION: LEGOBATMAN 0x007963e0
 Unk_InterfaceDtorB::~Unk_InterfaceDtorB() {}
 
-struct Unk_007963f0_s : Unk_ObjectInterface {
+// KnotHelper's constructor.
+struct Unk_007963f0_s : KnotHelper {
   Unk_007963f0_s();
-  virtual void V1() = 0;
 };
 
 // FUNCTION: LEGOBATMAN 0x007963f0
@@ -813,23 +802,14 @@ void Unk_00796530(void *p) { g_unk02a125cc->Free(p, 0xe0); }
 
 // A class with two bases (vtables 0x86805c and, at +0xc, 0x90ae1c). It runs
 // both base destructors on a converted `this`, hence the null check.
-struct Unk_00796570_Base {
-  virtual ~Unk_00796570_Base() {}
-  u32 unk_04; // 0x4
-  u32 unk_08; // 0x8
-};
-struct Unk_00796570_Link {
-  virtual ~Unk_00796570_Link() {}
-};
-struct Unk_00796570_s : Unk_00796570_Base, Unk_00796570_Link {
+struct Unk_00796570_s : PlaceableInterface, EdSubSystem {
   void Destroy();
 };
 
 // FUNCTION: LEGOBATMAN 0x00796570
 void Unk_00796570_s::Destroy() {
-  static_cast<Unk_00796570_Link *>(this)
-      ->Unk_00796570_Link::~Unk_00796570_Link();
-  Unk_00796570_Base::~Unk_00796570_Base();
+  static_cast<EdSubSystem *>(this)->EdSubSystem::~EdSubSystem();
+  PlaceableInterface::~PlaceableInterface();
 }
 
 // FUNCTION: LEGOBATMAN 0x007965a0

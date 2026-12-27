@@ -100,13 +100,8 @@ void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
 
 // TCS layout, from saga-pc gamelib/util/CRC16.h
 
-// Layout declared with its global in unk_00696180.cpp.
-struct CharClassBits {
-  u8 b0 : 1;
-  u8 b1 : 1;
-  u8 rest : 6;
-};
-CharClassBits g_charClassTable[256];
+// GLOBAL: LEGOBATMAN 0x00ad4248
+char ShaderLexicalClasses[256];
 
 struct ShaderLexicalReader {
   bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor,
@@ -117,12 +112,12 @@ struct ShaderLexicalReader {
 
 // FUNCTION: LEGOBATMAN 0x0069cd50
 i32 ShaderLexicalReader::IsWordChar(u8 c) {
-  return ((u8 *)g_charClassTable)[c] & 1;
+  return ShaderLexicalClasses[c] & 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0069cd70
 i32 ShaderLexicalReader::IsTokenChar(u8 c) {
-  return (((u8 *)g_charClassTable)[c] & 3) != 0;
+  return (ShaderLexicalClasses[c] & 3) != 0;
 }
 
 struct Unk_0069cd90_s {
@@ -210,8 +205,6 @@ i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
 #define SHADER_CHAR_DIGIT 0x2
 
 #define SHADER_CHAR_IDENTIFIER 0x1 /* letters and '_' */
-
-static char ShaderLexicalClasses[256] = {0};
 
 static inline bool IsDigitChar(char c) {
   return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;

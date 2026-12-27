@@ -51,10 +51,10 @@ extern "C" void NuMtlUpdatePS(NUMTL *material);
 
 #include "../nucore/nuthread.h"
 i32 g_unk029f45f4;
-i32 g_unk029f44ac;
+// GLOBAL: LEGOBATMAN 0x029f4018
+UnkAnimSceneList PCDisplaySceneList;
 struct QFntLoadMtl;
 struct NUMTL_PS;
-NUMTL_PS **g_unk029f44b0;
 u8 *g_unk029ee864;
 i32 g_unk029f189c;
 // Empty varargs diagnostic hooks (0x006fceb0 to 0x006fced0): VC8 sees that they
@@ -118,11 +118,12 @@ static __declspec(noinline) QFntLoadMtl *FUN_00727b60(i32 is_3d, i32 count,
       *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
       if (is_3d != 0) {
         NuThreadCriticalSectionBegin(g_unk029f45f4);
-        if (g_unk029f44ac == 0x80) {
+        if (PCDisplaySceneList.new_material_count == 0x80) {
           NuErrorUnk006fceb0();
         } else {
-          (*(QFntLoadMtl ***)&g_unk029f44b0)[g_unk029f44ac] = m;
-          g_unk029f44ac++;
+          (*(QFntLoadMtl ***)&PCDisplaySceneList
+                .new_materials)[PCDisplaySceneList.new_material_count] = m;
+          PCDisplaySceneList.new_material_count++;
           NuThreadCriticalSectionEnd(g_unk029f45f4);
         }
       } else {
@@ -1456,9 +1457,8 @@ struct NuMotionFilterGen : NuPostFilterGen {
     fb0 = 0.0f;
     fb4 = 0.0f;
   }
-  // The original's out-of-line destructor is Obj734e20::Release: written as
-  // this destructor it keeps a store of the class's own vtable pointer.
-  virtual ~NuMotionFilterGen() {}
+  // The destructor is implicit: a written one stores the class's own vtable
+  // pointer, which the original does not.
   virtual void initResources();
   virtual void destroyResources();
   virtual void render();
@@ -1620,26 +1620,9 @@ struct DynList732a40 {
 struct Unk6eaf10;
 void NuDisplayListResetStateCache(struct nurndrlibstate_s *state);
 
-// GLOBAL: LEGOBATMAN 0x029f441c
-NUDISPLAY_LIST_VIEW g_unk029f441c;
 // GLOBAL: LEGOBATMAN 0x009a7830
 char *g_unk009a7830 = "Dynamic Material Display Scene";
-extern i32 g_unk029f44ac;
-// GLOBAL: LEGOBATMAN 0x029f44b4
-u32 g_unk029f44b4;
 struct Unk71fe90Obj;
-// GLOBAL: LEGOBATMAN 0x029f44b8
-Unk71fe90Obj **g_unk029f44b8;
-// GLOBAL: LEGOBATMAN 0x029f44bc
-u8 *g_unk029f44bc;
-// GLOBAL: LEGOBATMAN 0x029f44c4
-u32 g_unk029f44c4;
-// GLOBAL: LEGOBATMAN 0x029f44c8
-u32 g_unk029f44c8;
-// GLOBAL: LEGOBATMAN 0x029f44cc
-u8 *g_unk029f44cc;
-// GLOBAL: LEGOBATMAN 0x029f44d0
-PartList_s g_unk029f44d0;
 // Declared as PrimMtl** further down.
 struct PrimMtl;
 struct QFntLoadMtl;
@@ -1696,11 +1679,7 @@ struct SceneList732d50 {
 struct DLVertexGroupCursor;
 // GLOBAL: LEGOBATMAN 0x029f3d18
 DLVertexGroupCursor *NuDisplayListStreamCursor;
-// GLOBAL: LEGOBATMAN 0x029f4528
-i32 g_unk029f4528;
 struct NUDISPLAYSORTNODE;
-// GLOBAL: LEGOBATMAN 0x029f452c
-NUDISPLAYSORTNODE *g_unk029f452c;
 // GLOBAL: LEGOBATMAN 0x029f4530
 i32 g_unk029f4530;
 void *g_unk029f4534[24];
@@ -1715,8 +1694,9 @@ i32 NuDisplayListAddRenderScene(void) {
   u32 *cursor = (u32 *)(u32 **)NuDisplayListStreamCursor;
   if (nuapi.unkb4 == 0) {
     list = (void **)*cursor;
-    *cursor += g_unk029f4528 * 4 + 4;
-    for (Node732d50 *node = (Node732d50 *)(*(int *)&g_unk029f452c);
+    *cursor += PCDisplaySceneList.sort_count * 4 + 4;
+    for (Node732d50 *node =
+             (Node732d50 *)(*(int *)&PCDisplaySceneList.sort_list);
          node != NULL; node = node->next) {
       if (node->scene != NULL && (node->scene->flags & 0x10) != 0) {
         if ((node->scene->flags & 2) != 0) {
@@ -1772,8 +1752,8 @@ i32 NuDisplayListAddRenderScene(void) {
       }
     }
   }
-  if (n == 0 &&
-      (*(DynItem732a40 **)&g_unk029f44d0.mtl_last) == g_unk029f44d0.first) {
+  if (n == 0 && (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last) ==
+                    PCDisplaySceneList.particles.first) {
     return -1;
   }
   g_unk029f4534[g_unk029f4530] = (void *)((*cursor + 3) & ~3u);
@@ -1782,16 +1762,18 @@ i32 NuDisplayListAddRenderScene(void) {
   ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->entries = list;
   ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->pad8 = 0;
   ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->padc = 0;
-  DynItem732a40 *end = (*(DynItem732a40 **)&g_unk029f44d0.mtl_last);
-  if (end != g_unk029f44d0.first) {
+  DynItem732a40 *end =
+      (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last);
+  if (end != PCDisplaySceneList.particles.first) {
     end->type = 0x84;
     end->next = NULL;
     end->id = 4;
     ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->item =
-        *g_unk029f44d0.first;
+        *PCDisplaySceneList.particles.first;
     NuDisplayListResetStateCache(
-        (struct nurndrlibstate_s *)g_unk029f44d0.state);
-    (*(DynItem732a40 **)&g_unk029f44d0.mtl_last) = g_unk029f44d0.first;
+        (struct nurndrlibstate_s *)PCDisplaySceneList.particles.state);
+    (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last) =
+        PCDisplaySceneList.particles.first;
   } else {
     DynItem732a40 *item =
         &((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->item;
@@ -1802,18 +1784,6 @@ i32 NuDisplayListAddRenderScene(void) {
   g_unk029f4530++;
   return g_unk029f4530 - 1;
 }
-
-// A filter's destructor: the four data ports of NuMotionFilterGen's layout,
-// then the base vtable.
-struct Obj734e20 {
-  void *vtbl;
-  i32 pad4;
-  NuDataPort<NuFramebuffer *> out_framebuffer;
-  NuDataPort<NuProxyAttachment *> color_buffer;
-  NuDataPort<NuProxyAttachment *> velocity_buffer;
-  NuDataPort<NuProxyAttachment *> depth_buffer;
-  void Release();
-};
 
 struct DrawBucket007330f0 {
   i32 n0;
@@ -2052,8 +2022,6 @@ static void FUN_00722300(Unk722300 *s) {
 void FUN_007200b0(void);
 void Unk_006f1af0(void);
 void FUN_00722430(void);
-// GLOBAL: LEGOBATMAN 0x029f4018
-UnkAnimSceneList PCDisplaySceneList;
 
 // GLOBAL: LEGOBATMAN 0x029f4534
 extern void *g_unk029f4534[24];
@@ -2191,10 +2159,10 @@ static void ResetSceneBeforeFramePC(Scene733170 *scene, i32 force) {
 // The inlined copy of DisplayInsertSortPC (0x0071fce0).
 static __forceinline void InsertSort733170(SortPri733170 *node) {
   SortPri733170 *prev = NULL;
-  SortPri733170 *cur = (SortPri733170 *)(*(int *)&g_unk029f452c);
+  SortPri733170 *cur = (SortPri733170 *)(*(int *)&PCDisplaySceneList.sort_list);
 
-  if ((*(int *)&g_unk029f452c) == 0) {
-    (*(int *)&g_unk029f452c) = (int)node;
+  if ((*(int *)&PCDisplaySceneList.sort_list) == 0) {
+    (*(int *)&PCDisplaySceneList.sort_list) = (int)node;
     node->next = NULL;
   } else {
     while (cur != NULL && cur->sort_pri < node->sort_pri) {
@@ -2202,14 +2170,14 @@ static __forceinline void InsertSort733170(SortPri733170 *node) {
       cur = cur->next;
     }
     if (prev == NULL) {
-      node->next = (SortPri733170 *)(*(int *)&g_unk029f452c);
-      (*(int *)&g_unk029f452c) = (int)node;
+      node->next = (SortPri733170 *)(*(int *)&PCDisplaySceneList.sort_list);
+      (*(int *)&PCDisplaySceneList.sort_list) = (int)node;
     } else {
       node->next = cur;
       prev->next = node;
     }
   }
-  g_unk029f4528++;
+  PCDisplaySceneList.sort_count++;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuDisplaySceneClone)
@@ -2663,7 +2631,7 @@ void FUN_00733f50(void) {
   if (nuapi.unkb4 == 0) {
     FUN_007200b0();
     Unk_006f1af0();
-    FUN_00722300((Unk722300 *)((char *)&g_unk029f441c));
+    FUN_00722300((Unk722300 *)((char *)&PCDisplaySceneList.dynamic_scene));
     i32 i = 0;
     if (i < (*(i32 *)&PCDisplaySceneList)) {
       Unk007213d0 **slot = ((Unk007213d0 **)PCDisplaySceneList.scenes);
@@ -3054,14 +3022,8 @@ void *Pool00734d00::Alloc() {
 // FUNCTION: LEGOBATMAN 0x00734de0
 NuMotionFilterGen::NuMotionFilterGen() : fb0(0.0f), fb4(0.0f), fb8(1.0f) {}
 
-// FUNCTION: LEGOBATMAN 0x00734e20
-void Obj734e20::Release() {
-  depth_buffer.~NuDataPort();
-  velocity_buffer.~NuDataPort();
-  color_buffer.~NuDataPort();
-  out_framebuffer.~NuDataPort();
-  ((NuPostFilterGen *)this)->NuPostFilterGen::~NuPostFilterGen();
-}
+// SYNTHETIC: LEGOBATMAN 0x00734e20 NuMotionFilterGen::~NuMotionFilterGen
+// SYNTHETIC: LEGOBATMAN 0x007386c0 NuMotionFilterGen::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x00734e80
 void NuMotionFilterGen::initResources() {
@@ -3090,12 +3052,8 @@ inline void *operator new(size_t, void *p) { return p; }
 void Unk_InlineUser_00734f40(void *p) { new (p) NuMotionFilter; }
 #pragma inline_depth()
 
-struct Unk00734f80Obj : Obj734e20 {
-  void Release();
-};
-
-// FUNCTION: LEGOBATMAN 0x00734f80
-void Unk00734f80Obj::Release() { Obj734e20::Release(); }
+// SYNTHETIC: LEGOBATMAN 0x00734f80 NuMotionFilter::~NuMotionFilter
+// SYNTHETIC: LEGOBATMAN 0x00738b70 NuMotionFilter::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x00734f90
 void FUN_00734f90(Unk007325c0Obj **obj) {
@@ -4153,10 +4111,6 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
                        matrices, NULL, NULL);
 }
 
-struct Unk7386c0 {
-  Unk7386c0 *FUN_007386c0(unsigned int flags);
-};
-
 extern void NuRndrEndScene(void);
 
 // FUNCTION: LEGOBATMAN 0x00737d60
@@ -4575,15 +4529,6 @@ Gscn738510 *FUN_00738510(VARIPTR *buf, VARIPTR end, char *name, i32 count) {
 // FUNCTION: LEGOBATMAN 0x007386b0
 void *FUN_007386b0(void *unused, Pool00734d00 *pool) { return pool->Alloc(); }
 
-// FUNCTION: LEGOBATMAN 0x007386c0
-Unk7386c0 *Unk7386c0::FUN_007386c0(unsigned int flags) {
-  ((Obj734e20 *)this)->Release();
-  if (flags & 1) {
-    operator delete(this);
-  }
-  return this;
-}
-
 // The post filter set-up: each filter is bump-allocated from the permanent
 // buffer (16-byte aligned) and constructed in place.
 struct NuMainFilter : NuPostFilterGen {
@@ -4595,8 +4540,8 @@ struct NuProcessColourFilter : NuPostFilterGen {
 struct NuSSAOFilter : NuPostFilterGen {
   NuSSAOFilter();
 };
-struct Unk729390 : NuPostFilterGen {
-  Unk729390();
+struct NuEdgeAAFilter : NuPostFilterGen {
+  NuEdgeAAFilter();
 };
 
 struct NuMotionAccumFilterGen : NuPostFilterGen {
@@ -4678,6 +4623,7 @@ struct Unk897c70Filter : NuPostFilterGen {
   virtual void initResources();
   virtual void destroyResources();
   virtual void reset();
+  virtual void Unk24(i32 a);
   u8 pad08[0x10 - 0x8];
 };
 
@@ -4785,7 +4731,7 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x28;
-    NuPostFilterGen *r = m ? new (m) Unk729390() : 0;
+    NuPostFilterGen *r = m ? new (m) NuEdgeAAFilter() : 0;
     (*(NuPostFilterGen **)&g_unk029f3e20) = r;
   }
   if (flags & 0x20) {
@@ -4862,19 +4808,6 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
   (*(NuPostFilterGen **)&g_unk029f3e24)->initResources();
   NuPostEffectsRan = 0;
   NuPostLastFrameEffect = 0;
-}
-
-struct Unk738b70 {
-  Unk738b70 *FUN_00738b70(unsigned int flags);
-};
-
-// FUNCTION: LEGOBATMAN 0x00738b70
-Unk738b70 *Unk738b70::FUN_00738b70(unsigned int flags) {
-  ((Obj734e20 *)this)->Release();
-  if (flags & 1) {
-    operator delete(this);
-  }
-  return this;
 }
 
 Pool00734d00 g_pool029f5580;

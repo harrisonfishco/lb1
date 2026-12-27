@@ -1566,24 +1566,6 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center,
   return 1;
 }
 
-// Editor classes with an empty virtual destructor (their own vtables are
-// 0x90acec and 0x90ad9c); only their scalar deleting destructors, which store
-// the base's vtable (0x86805c), are in the exe.
-struct Unk00589550Obj {
-  virtual ~Unk00589550Obj() {}
-};
-struct Unk0079c9b0Obj : Unk00589550Obj {
-  virtual ~Unk0079c9b0Obj() {}
-};
-struct Unk0079cde0Obj : Unk00589550Obj {
-  virtual ~Unk0079cde0Obj() {}
-};
-
-// Constructing each class emits its vtable and with it the scalar deleting
-// destructor annotated below (no matched caller in this file yet).
-Unk0079c9b0Obj *Unk0079c9b0Make() { return new Unk0079c9b0Obj; }
-Unk0079cde0Obj *Unk0079cde0Make() { return new Unk0079cde0Obj; }
-
 // FUNCTION: LEGOBATMAN 0x0079bb00
 EdFileBlockStackUnk::EdFileBlockStackUnk() {
   EdFileBlockStackUnk *stack = this;
@@ -2902,8 +2884,6 @@ void Placeable::GetCurrentTransform(VuMtx *out) const {
 
 // SYNTHETIC: LEGOBATMAN 0x0079c990 Placeable::`scalar deleting destructor'
 
-// SYNTHETIC: LEGOBATMAN 0x0079c9b0 Unk0079c9b0Obj::`scalar deleting destructor'
-
 struct Unk_0079c9d0_s {
   i32 field_00; // 0x0
   i32 field_04; // 0x4
@@ -3161,8 +3141,6 @@ Unk_0079cdd0_s::Unk_0079cdd0_s() {
   field_04 = 0;
   field_08 = 0;
 }
-
-// SYNTHETIC: LEGOBATMAN 0x0079cde0 Unk0079cde0Obj::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x0079ce00
 #if 0

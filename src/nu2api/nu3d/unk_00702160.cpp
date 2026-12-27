@@ -24,18 +24,12 @@ struct NuPostFilterGen {
 };
 
 struct NuEdgeAAFilterGen : NuPostFilterGen {
-  NuEdgeAAFilterGen();
   virtual void initResources();
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void render();
 };
-
-// FUNCTION: LEGOBATMAN 0x00702160
-NuEdgeAAFilterGen::NuEdgeAAFilterGen() {}
-
-// SYNTHETIC: LEGOBATMAN 0x00702170 NuEdgeAAFilterGen::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x00702190
 void NuEdgeAAFilterGen::initResources() {}

@@ -1127,15 +1127,10 @@ ShaderLexicalClassesHolder::ShaderLexicalClassesHolder() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad4248
-struct CharClassBits {
-  u8 b0 : 1;
-  u8 b1 : 1;
-  u8 rest : 6;
-};
-extern CharClassBits g_charClassTable[];
+extern char ShaderLexicalClasses[256];
 
 static inline bool IsDigitChar(char c) {
-  return (((char *)g_charClassTable)[(u8)c] & 2) != 0;
+  return (ShaderLexicalClasses[(u8)c] & 2) != 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00697ae0

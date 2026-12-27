@@ -15,7 +15,6 @@
 #include "nulightstate_unk.h"
 #include "nurndrstat.h"
 #include "pc/pc_types.h"
-#include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include <xmemory>
@@ -635,18 +634,10 @@ i32 NuThreadCreateCriticalSection(void);
 struct UnkAnimSceneList;
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
-// GLOBAL: LEGOBATMAN 0x029f44c0
-int g_unk029f44c0;
 struct NUDISPLAYSORTNODE;
-// GLOBAL: LEGOBATMAN 0x029f452c
-extern NUDISPLAYSORTNODE *g_unk029f452c;
 // GLOBAL: LEGOBATMAN 0x029f45f8
 extern int g_unk029f45f8;
 struct DynItem732a40;
-// GLOBAL: LEGOBATMAN 0x029f44d0
-extern PartList_s g_unk029f44d0;
-// GLOBAL: LEGOBATMAN 0x029f4514
-char g_unk029f4514[20];
 // GLOBAL: LEGOBATMAN 0x029dcac4
 extern int g_unk029dcac4;
 struct Unk006f16d0Cursor;
@@ -664,13 +655,14 @@ extern char g_unk00b05ffc[];
 void FUN_006f1440(int a, int b) {
   FUN_006eb8c0();
   (*(i32 *)&PCDisplaySceneList) = 0;
-  g_unk029f44c0 = 0;
-  g_unk029f452c = 0;
+  PCDisplaySceneList.default_sort_flags = 0;
+  PCDisplaySceneList.sort_list = 0;
   g_unk029f45f8 = 0;
-  (*(void **)&g_unk029f44d0.first) = g_unk029f4514;
+  (*(void **)&PCDisplaySceneList.particles.first) =
+      PCDisplaySceneList.particle_state;
   FUN_00732a40(a, b);
-  g_unk029f441c.render_flags |= 0x10;
-  g_unk029f441c.unknown_7c = 0;
+  PCDisplaySceneList.dynamic_scene.render_flags |= 0x10;
+  PCDisplaySceneList.dynamic_scene.unknown_7c = 0;
   (*(Unk006f16d0Cursor **)&NuDisplayListStreamCursor) =
       (Unk006f16d0Cursor *)g_unk00b05ffc;
   g_unk029ee87c = g_unk029dcac4;
@@ -1472,13 +1464,13 @@ extern f32 zx;
 // GLOBAL: LEGOBATMAN 0x029f3414
 extern f32 zy;
 // GLOBAL: LEGOBATMAN 0x02995e00
-NUMTX clip_test_mtx;
+__declspec(align(16)) NUMTX clip_test_mtx;
 // GLOBAL: LEGOBATMAN 0x029dcf80
-NUVEC4BLOCK ClipCornerBlocks[2];
+__declspec(align(16)) NUVEC4BLOCK ClipCornerBlocks[2];
 // GLOBAL: LEGOBATMAN 0x029dd000
-NUVEC4BLOCK ClipTransformedBlocks[2];
+__declspec(align(16)) NUVEC4BLOCK ClipTransformedBlocks[2];
 // GLOBAL: LEGOBATMAN 0x00b06000
-u32 clip_outcode_workspace_prefix[8];
+__declspec(align(16)) u32 clip_outcode_workspace_prefix[8];
 
 // FUNCTION: LEGOBATMAN 0x006f20c0
 void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *matrix,
@@ -1760,7 +1752,6 @@ i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
   }
 }
 
-#include "../../gameapi/addpart_unk.h"
 #include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 i32 FUN_0073c990(f32 v);
@@ -2914,12 +2905,8 @@ void Unk_InlineUser_006f3b10(u32 stage, StageTexView *texture) {
   PCGraphicsBindStageTexture(stage, texture);
 }
 
-struct Unk006f3b60Base {
-  virtual ~Unk006f3b60Base();
-};
-
-// FUNCTION: LEGOBATMAN 0x006f3b60
-Unk006f3b60Base::~Unk006f3b60Base() {}
+// SYNTHETIC: LEGOBATMAN 0x006f3b60 NuMainFilterGen::~NuMainFilterGen
+// SYNTHETIC: LEGOBATMAN 0x006fa8b0 NuMainFilter::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x006f3b70
 void NuMainFilter::initTextureResources(i32 width, i32 height) {
@@ -3159,11 +3146,12 @@ struct Unk6f3d80Fx {
   char pad0[0x20];
   u32 flags;
 };
-struct Unk6f3d80Obj {
-  void FUN_006f3d80();
-  char pad0[8];
-  void **pair;
-  char name[1];
+struct NuEdgeAAFilterGen : NuPostFilterGen {
+  virtual void render();
+};
+struct NuEdgeAAFilter : NuEdgeAAFilterGen {
+  virtual void render();
+  NUATTACH_s attachment; // 0x0c
 };
 struct PCEffectTexView;
 // GLOBAL: LEGOBATMAN 0x009a227c
@@ -3253,16 +3241,17 @@ static __forceinline void BindStageChecked6f7080(u32 stage,
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3d80
-void Unk6f3d80Obj::FUN_006f3d80() {
+void NuEdgeAAFilter::render() {
   Unk6f3d80Tex *tex = ((Unk6f3d80Tex *)g_d3dCoreGrab.textures[0]);
   f32 c[8];
-  ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052b150(name, D3DTEXF_LINEAR);
+  ((CD3DCore *)&g_d3dCoreGrab)
+      ->FUN_0052b150((char *)&attachment, D3DTEXF_LINEAR);
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  FUN_006e7020(pair);
+  FUN_006e7020((void **)program);
   {
     i32 w = 0;
     i32 h = 0;
@@ -4773,7 +4762,7 @@ void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material) {
                               [list->material_id / 8] |=
         (u8)(1 << (list->material_id % 8));
   } else {
-    list = &g_unk029f44d0;
+    list = &PCDisplaySceneList.particles;
     FUN_0071ff40((DLCtx71ff40 *)list, (DLMtl71ff40 *)material);
   }
   render_state.global_id++;

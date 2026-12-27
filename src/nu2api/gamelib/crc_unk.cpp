@@ -190,9 +190,9 @@ typedef struct SFX_GROUP { // size 0x8
 
 extern u32 nusound_seed;
 
-extern i16 NuSound3GroupSampleIds[512];
+extern i16 NuSound3GroupSampleIds[1200];
 
-extern SFX_GROUP NuSound3Groups[128];
+extern SFX_GROUP NuSound3Groups[240];
 
 // GLOBAL: LEGOBATMAN 0x009e9468
 extern "C" u16 SfxBits[100];

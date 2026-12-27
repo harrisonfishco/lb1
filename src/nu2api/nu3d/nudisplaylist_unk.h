@@ -29,11 +29,6 @@ typedef struct NUDISPLAY_LIST_VIEW { // size 0x84
   void *local_state; // 0x80
 } NUDISPLAY_LIST_VIEW;
 
-struct UnkAnimSceneList { // size 0x404
-  i32 count;
-  NUDISPLAY_LIST_VIEW *scenes[256];
-};
-
 // The display list of particle groups whose material has none.
 struct PartList_s {                // size 0x44
   struct PartScene_s *scene;       // 0x00
@@ -48,5 +43,23 @@ struct PartList_s {                // size 0x44
   u8 pad28[0x44 - 0x28];
 };
 
-// GLOBAL: LEGOBATMAN 0x029f441c
-extern NUDISPLAY_LIST_VIEW g_unk029f441c;
+// The scenes to draw, and their materials.
+struct UnkAnimSceneList { // size 0x518
+  i32 count;
+  NUDISPLAY_LIST_VIEW *scenes[256];
+  NUDISPLAY_LIST_VIEW dynamic_scene; // 0x404
+  u8 pad488[0x494 - 0x488];
+  i32 new_material_count;                  // 0x494
+  struct NUMTL_PS **new_materials;         // 0x498
+  u32 deleted_material_count;              // 0x49c
+  struct Unk71fe90Obj **deleted_materials; // 0x4a0
+  u8 *material_used;                       // 0x4a4
+  i32 default_sort_flags;                  // 0x4a8
+  u32 material_buffer;                     // 0x4ac
+  u32 material_buffer_end;                 // 0x4b0
+  u8 *material_buffers_used;               // 0x4b4
+  PartList_s particles;                    // 0x4b8
+  char particle_state[20];                 // 0x4fc
+  i32 sort_count;                          // 0x510
+  struct NUDISPLAYSORTNODE *sort_list;     // 0x514
+};

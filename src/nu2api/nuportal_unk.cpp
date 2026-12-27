@@ -40,13 +40,13 @@ typedef struct visibility_extent_scratch_s { // size 0x10
 } VISIBILITY_EXTENT_SCRATCH;
 
 // GLOBAL: LEGOBATMAN 0x029f1a20
-NUMTX VisibilityAlternateAbsoluteMatrix;
+__declspec(align(16)) NUMTX VisibilityAlternateAbsoluteMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029edbf0
-NUMTX VisibilityAlternateWorldMatrix;
+__declspec(align(16)) NUMTX VisibilityAlternateWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f2da0
-NUMTX VisibilityPrimaryAbsoluteMatrix;
+__declspec(align(16)) NUMTX VisibilityPrimaryAbsoluteMatrix;
 
 // FUNCTION: LEGOBATMAN 0x006fd880
 static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
@@ -93,7 +93,7 @@ void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029ee7b0
-NUMTX VisibilityPrimaryWorldMatrix;
+__declspec(align(16)) NUMTX VisibilityPrimaryWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f2b20
 NUPLANE VisibilityDepthPlane;
@@ -405,9 +405,9 @@ extern "C" void NuTimeBarSetRender() {}
 // GLOBAL: LEGOBATMAN 0x009a6ed0
 extern NUMTX vmtx;
 // GLOBAL: LEGOBATMAN 0x029edb70
-NUMTX VisibilityPrimaryPlaneMatrix;
+__declspec(align(16)) NUMTX VisibilityPrimaryPlaneMatrix;
 // GLOBAL: LEGOBATMAN 0x029edc30
-NUMTX VisibilityAlternatePlaneMatrix;
+__declspec(align(16)) NUMTX VisibilityAlternatePlaneMatrix;
 
 // FUNCTION: LEGOBATMAN 0x006fd3a0
 static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
@@ -1105,9 +1105,9 @@ i32 clipTestBox(NUVEC *minimum, NUVEC *maximum, NUPLANE *planes,
 }
 
 // GLOBAL: LEGOBATMAN 0x02a10ba0
-numtx_s NuPortalProjectionInverse = {0};
+__declspec(align(16)) numtx_s NuPortalProjectionInverse = {0};
 // GLOBAL: LEGOBATMAN 0x02a10be0
-numtx_s NuPortalProjectionScratch = {0};
+__declspec(align(16)) numtx_s NuPortalProjectionScratch = {0};
 extern numtx_s vpc_vport_mtx;
 // GLOBAL: LEGOBATMAN 0x009695e0
 NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
@@ -2371,7 +2371,7 @@ static void drawSceneSphere(PortalScene *scene, i32 sphere_index) {
 }
 
 extern "C" void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
-NUMTX NuPortalLocalView;
+__declspec(align(16)) NUMTX NuPortalLocalView;
 
 struct PFR_ROOM;
 struct PFR_SCN;

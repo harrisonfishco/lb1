@@ -5,6 +5,7 @@
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
 #include "nucamera.h"
+#include "nufmv_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00595080
@@ -23,26 +24,6 @@ struct Unk595130Varip {
 };
 union variptr_u;
 extern "C" void *NuHeapCreate(variptr_u *buffer, void *buffer_end, u32 size);
-
-class NuFmvBuffer {
-public:
-  virtual bool Init(Unk595130Varip *buf, char *end, i32 unused);
-  virtual void Unlock();
-  virtual void *Alloc(i32 size, i32 align);
-  virtual void Free(void *ptr);
-
-  u8 pad04[0x8 - 4];
-  char *start; // 0x08
-  u32 size;    // 0x0c
-  void *heap;  // 0x10
-  i32 count;   // 0x14
-};
-
-class NuFmvStream {
-public:
-  virtual void Vfn0() = 0;
-  virtual bool ReOpen(char const *name);
-};
 
 // FUNCTION: LEGOBATMAN 0x00595130
 bool NuFmvBuffer::Init(Unk595130Varip *buf, char *end, i32 unused) {
@@ -76,17 +57,6 @@ void NuFmvBuffer::Free(void *ptr) {
 // FUNCTION: LEGOBATMAN 0x005951d0
 bool NuFmvStream::ReOpen(char const *name) { return false; }
 
-struct Unk005951e0Obj {
-  virtual void Vfn0() = 0;
-  virtual void Vfn1() = 0;
-  virtual void Vfn2() = 0;
-  virtual void Vfn3() = 0;
-  virtual void Vfn4() = 0;
-  virtual void Vfn5() = 0;
-  virtual i32 GetState() = 0;
-  i32 DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha);
-};
-
 extern nucamera_s *NuCameraCreate(void);
 void NuCameraDestroy(NUCAMERA *camera);
 i32 NuRndrBeginScene(i32 flags);
@@ -105,15 +75,14 @@ NUCAMERA g_unk00a946b8;
 u8 g_unk00a94724;
 
 // FUNCTION: LEGOBATMAN 0x005951e0
-i32 Unk005951e0Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale,
-                             f32 alpha) {
+i32 NuFmvStream::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
   if (!g_unk00a94724) {
     NUCAMERA *cam = NuCameraCreate();
     g_unk00a946b8 = *cam;
     NuCameraDestroy(cam);
     g_unk00a94724 = 1;
   }
-  i32 state = GetState();
+  i32 state = GetNextFrame();
   if (state == 1) {
     NuRndrBeginScene(1);
     NuRndrClear(0xb00, 0, 1.0f);

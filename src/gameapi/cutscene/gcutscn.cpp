@@ -4405,7 +4405,7 @@ INSTNUGCUTSCENE *g_unk00ad74d0;
 // GLOBAL: LEGOBATMAN 0x00ad7534
 extern INSTNUGCUTSCENE *active_cutscene_instances;
 // GLOBAL: LEGOBATMAN 0x00ad75f0
-numtx_s g_unk00ad75f0;
+__declspec(align(16)) numtx_s g_unk00ad75f0;
 
 // FUNCTION: LEGOBATMAN 0x006ceef0
 struct instnugcutscene_s *FUN_006ceef0(void *asset, i32 a, i32 b, char *name,
@@ -4873,7 +4873,7 @@ int NuAnimNumNodes(void *animation);
 struct Unk0072d640Anim;
 void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
 // GLOBAL: LEGOBATMAN 0x00ad7490
-numtx_s g_unk00ad7490;
+__declspec(align(16)) numtx_s g_unk00ad7490;
 // GLOBAL: LEGOBATMAN 0x00ad7510
 nuvec_s g_unk00ad7510;
 // GLOBAL: LEGOBATMAN 0x00ad7554

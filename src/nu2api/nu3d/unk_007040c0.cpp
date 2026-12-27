@@ -328,12 +328,12 @@ struct Unk63dc90Obj {
   void SetParam(i32 parameter, f32 value);
 };
 
-struct PartList_s;
-// GLOBAL: LEGOBATMAN 0x029f44d0
-extern PartList_s g_unk029f44d0;
+#include "nudisplaylist_unk.h"
+// GLOBAL: LEGOBATMAN 0x029f4018
+extern UnkAnimSceneList PCDisplaySceneList;
 
 // FUNCTION: LEGOBATMAN 0x00705020
-u8 *Unk_00705020(void) { return ((u8 *)&g_unk029f44d0); }
+u8 *Unk_00705020(void) { return ((u8 *)&PCDisplaySceneList.particles); }
 
 // GLOBAL: LEGOBATMAN 0x029ee87c
 extern i32 g_unk029ee87c;
@@ -2964,8 +2964,6 @@ void OcclusionManager::RenderZPass() const {
 struct NUMTL_PS;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 extern i32 g_unk029f45f4;
-extern i32 g_unk029f44ac;
-extern NUMTL_PS **g_unk029f44b0;
 extern u8 *g_unk029ee864;
 extern i32 g_unk029f189c;
 extern i32 numtl_renderplane;
@@ -3015,11 +3013,12 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
       *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
       if (is_3d != 0) {
         NuThreadCriticalSectionBegin(g_unk029f45f4);
-        if (g_unk029f44ac == 0x80) {
+        if (PCDisplaySceneList.new_material_count == 0x80) {
           NuErrorUnk006fceb0();
         } else {
-          g_unk029f44b0[g_unk029f44ac] = m;
-          g_unk029f44ac++;
+          PCDisplaySceneList
+              .new_materials[PCDisplaySceneList.new_material_count] = m;
+          PCDisplaySceneList.new_material_count++;
           NuThreadCriticalSectionEnd(g_unk029f45f4);
         }
       } else {

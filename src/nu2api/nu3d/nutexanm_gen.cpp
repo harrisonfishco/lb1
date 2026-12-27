@@ -1763,7 +1763,7 @@ NUVEC debris_box_corners[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f},
 
 extern "C" NUCAMERA global_camera;
 
-NUMTX debris_box_camera_cache;
+__declspec(align(16)) NUMTX debris_box_camera_cache;
 
 i32 NuRndrStopUpdate;
 

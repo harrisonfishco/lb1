@@ -26,6 +26,7 @@ sys.path.insert(0, str(HERE))
 import match  # noqa: E402  (puts the shared tools on the path)
 import reloccheck  # noqa: E402
 import assets  # noqa: E402
+import joined  # noqa: E402
 import shaders  # noqa: E402
 from annotated import linkstat, symbols  # noqa: E402
 from vc8 import coff  # noqa: E402
@@ -39,10 +40,6 @@ LIBS = ("kernel32 user32 gdi32 advapi32 shell32 ole32 oleaut32 uuid winmm ws2_32
         "wbemuuid d3d9 d3dx9 dxerr9 dsound dinput8 xinput dxguid").split()
 FLAGS = ("/nologo /machine:x86 /subsystem:windows /base:0x400000 /fixed /incremental:no /manifest:no "
          "/opt:noref /opt:noicf").split()
-# ResetPlayer (src/batman/unk_0041d1c0.cpp) only matches when it calls its file's copy by another name, FUN_006f5590
-# (src/nu2api/nu3d/unk_006f3b70.cpp) only when it writes the current shader by another name
-ALIASES = {"?FUN_0041d1e0@@YAMH@Z": "?NuSinApprox@@YAMH@Z",
-           "?g_unk029dcbec@@3PAXA": "?g_nutex_029dcbec@@3PAXA"}
 
 I386 = 0x14C  # IMAGE_FILE_MACHINE_I386
 EXTERNAL = 2
@@ -99,7 +96,7 @@ def compiled():
     run = match.cl(NVIDIA, f"/FoZ:{support}")
     if run.returncode:
         sys.exit(f"exe.py: {NVIDIA} does not compile:\n{run.stdout}")
-    return [*out, ("tools/shaders.py", shaders.build()), ("tools/assets.py", assets.build()), (f"tools/exe/{NVIDIA.name}", support)]
+    return [*joined.join(out), ("tools/shaders.py", shaders.build()), ("tools/assets.py", assets.build()), (f"tools/exe/{NVIDIA.name}", support)]
 
 
 def link(objects, exe):
@@ -109,7 +106,7 @@ def link(objects, exe):
     files = [obj for _, obj in objects] + [NVAPI, bink_library(match.BUILD / "exe-binkw32.lib")]
     response = match.BUILD / "exe-link.rsp"
     response.write_text("\n".join([
-        *FLAGS, *(f"/alternatename:{name}={real}" for name, real in ALIASES.items()),
+        *FLAGS,
         f'/out:"Z:{exe}"', f'/map:"Z:{exe.with_suffix(".map")}"', "/nodefaultlib:libc",
         *(f'/libpath:"Z:{path}"' for path in LIBPATH), *(f'"Z:{file}"' for file in files),
         *(f"{lib}.lib" for lib in LIBS)]))

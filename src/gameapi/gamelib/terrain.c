@@ -496,7 +496,7 @@ static u16 eshadhit;
 // GLOBAL: LEGOBATMAN 0x00a0f874
 static f32 wallover;
 // GLOBAL: LEGOBATMAN 0x009f7800
-static i32 plathitid;
+extern i32 plathitid;
 // GLOBAL: LEGOBATMAN 0x00a0fa4c
 static i32 curPickInst;
 // GLOBAL: LEGOBATMAN 0x00a0f8c8
@@ -10195,7 +10195,7 @@ typedef struct TerrSndGroup8 {
 extern TerrSndInfo40 *g_soundInfo;
 extern TerrSndGroup8 NuSound3Groups[];
 // GLOBAL: LEGOBATMAN 0x009e8a08
-i16 NuSound3GroupSampleIds[512];
+i16 NuSound3GroupSampleIds[1200];
 
 // FUNCTION: LEGOBATMAN 0x005796f0
 void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {

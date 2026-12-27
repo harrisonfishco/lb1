@@ -171,7 +171,7 @@ struct RndrQ4 {
   u32 a, b, c, d;
 };
 // GLOBAL: LEGOBATMAN 0x00b109c0
-nuvec4_s g_rndr_b109c0;
+__declspec(align(16)) nuvec4_s g_rndr_b109c0;
 struct Unk006effa0Dev;
 // GLOBAL: LEGOBATMAN 0x029dcbf4
 extern Unk006effa0Dev *g_rndr_29dcbf4;

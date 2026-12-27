@@ -5,6 +5,7 @@
 #include "../nucore/common.h"
 #include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
+#include "nufmv_unk.h"
 #include "pc/pc_types.h"
 #include <d3d9.h>
 #include <string.h>
@@ -155,36 +156,6 @@ struct NuTex {
   IDirect3DTexture9 *d3dtex; // 0x7c
 };
 
-// Mac typeinfo: NuFmvStream (and NuFmvBuffer) have one public base at offset
-// 4; NuFmvRefCountedObject is the only candidate. Non-polymorphic, so MSVC
-// runs its constructor before the vfptr store.
-struct NuFmvRefCountedObject {
-  NuFmvRefCountedObject() { open = 0; }
-  u8 open; // 0x04
-};
-
-// vtable 0x8686f4; the other members are in unk_00595170.cpp.
-struct Unk595130Varip;
-
-struct NuFmvBuffer : public NuFmvRefCountedObject {
-  NuFmvBuffer();
-  virtual bool Init(Unk595130Varip *buf, char *end, i32 unused);
-  virtual void Unlock();
-  virtual void *Alloc(i32 size, i32 align);
-  virtual void Free(void *ptr);
-
-  u8 pad05[0x18 - 5];
-};
-
-class NuFmvStream : public NuFmvRefCountedObject {
-public:
-  NuFmvStream();
-  virtual bool Open(char const *name, i32 language, NuFmvBuffer *buffer,
-                    numtl_s *mtl, u32 flags) = 0;
-  virtual bool ReOpen(char const *name);
-  virtual void Close() = 0;
-};
-
 class NuFmvStreamPCBink : public NuFmvStream {
 public:
   NuFmvStreamPCBink();
@@ -195,11 +166,11 @@ public:
   virtual void Start();
   virtual void Stop();
   virtual void SetVolume(f32 volume);
+  virtual i32 GetNextFrame();
 
   void ReleaseTextures(bool all);
   bool TrackExists(u32 track);
   void ReleaseVideoResources();
-  i32 GetNextFrame();
   void BlitSM1Texture();
   bool CreateTextures(bool all);
   void MapBinkTexturesToTIDs();

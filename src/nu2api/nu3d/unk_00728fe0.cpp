@@ -662,33 +662,33 @@ struct PC_EFFECT_SURFACE {
   ~PC_EFFECT_SURFACE();
 };
 
-struct Unk7293f0Base {
-  virtual ~Unk7293f0Base() {}
-  char pad04[8];
+struct NuEdgeAAFilterGen : NuPostFilterGen {
+  virtual void initResources();
+  virtual void destroyResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  virtual void render();
 };
 
-struct __declspec(novtable) Unk7293f0 : Unk7293f0Base {
-  virtual ~Unk7293f0();
-  PC_EFFECT_SURFACE surface;
+struct NuEdgeAAFilter : NuEdgeAAFilterGen {
+  NuEdgeAAFilter();
+  virtual void initResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  virtual void render();
+
+  PC_EFFECT_SURFACE attachment; // 0x0c
 };
 
-// FUNCTION: LEGOBATMAN 0x007293f0
-Unk7293f0::~Unk7293f0() {}
+// The base's constructor is implicit: its copy is emitted here, and its members
+// are in unk_00702160.cpp.
+// SYNTHETIC: LEGOBATMAN 0x00702160 NuEdgeAAFilterGen::NuEdgeAAFilterGen
+// SYNTHETIC: LEGOBATMAN 0x00702170 NuEdgeAAFilterGen::`scalar deleting destructor'
 
-struct Unk729390Base {
-  Unk729390Base() : enabled(false) {}
-  virtual ~Unk729390Base() {}
-  bool enabled;
-  char pad05[7];
-};
-
-struct Unk729390 : Unk729390Base {
-  Unk729390();
-  PC_EFFECT_SURFACE surface;
-};
+// SYNTHETIC: LEGOBATMAN 0x007293f0 NuEdgeAAFilter::~NuEdgeAAFilter
 
 // FUNCTION: LEGOBATMAN 0x00729390
-Unk729390::Unk729390() {}
+NuEdgeAAFilter::NuEdgeAAFilter() {}
 
 // FUNCTION: LEGOBATMAN 0x00729440
 inline NuDeferredFilter::NuDeferredFilter() {}
@@ -696,21 +696,9 @@ inline NuDeferredFilter::NuDeferredFilter() {}
 // FUNCTION: LEGOBATMAN 0x00729460
 inline NuDeferredFilter::~NuDeferredFilter() {}
 
-class Unk7294b0Gen {
-public:
-  Unk7294b0Gen *ScalarDelete(u32 flags);
-};
-
 // SYNTHETIC: LEGOBATMAN 0x00729470 NuMotionAccumFilter::`scalar deleting destructor'
 // SYNTHETIC: LEGOBATMAN 0x00729490 NuSpeedBlurFilter::`scalar deleting destructor'
-// FUNCTION: LEGOBATMAN 0x007294b0
-Unk7294b0Gen *Unk7294b0Gen::ScalarDelete(u32 flags) {
-  ((Unk7293f0 *)this)->Unk7293f0::~Unk7293f0();
-  if (flags & 1) {
-    operator delete(this);
-  }
-  return this;
-}
+// SYNTHETIC: LEGOBATMAN 0x007294b0 NuEdgeAAFilter::`scalar deleting destructor'
 
 // SYNTHETIC: LEGOBATMAN 0x007294d0 NuDeferredFilter::`scalar deleting destructor'
 
@@ -719,6 +707,7 @@ struct Unk897c70Filter : NuPostFilterGen {
   virtual void initResources();
   virtual void destroyResources();
   virtual void reset();
+  virtual void Unk24(i32 a);
 };
 
 // Keeps the header-inline destructor below alive: the filter is built in

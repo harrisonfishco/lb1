@@ -380,10 +380,10 @@ struct SFX_GROUP { // size 0x8
 };
 // GLOBAL: LEGOBATMAN 0x009e81c8
 extern "C" {
-SFX_GROUP NuSound3Groups[128];
+SFX_GROUP NuSound3Groups[240];
 }
 // GLOBAL: LEGOBATMAN 0x009e8a08
-extern "C" i16 NuSound3GroupSampleIds[512];
+extern "C" i16 NuSound3GroupSampleIds[1200];
 // GLOBAL: LEGOBATMAN 0x00a28b38
 extern "C" i32 g_lenGroupBuffer;
 // GLOBAL: LEGOBATMAN 0x00a28c60
@@ -393,7 +393,9 @@ REVERBDEF reverb_defs[64];
 // GLOBAL: LEGOBATMAN 0x009e8948
 char reverb_buffer[4];
 // GLOBAL: LEGOBATMAN 0x009f7800
+extern "C" {
 char plathitid[8];
+}
 // GLOBAL: LEGOBATMAN 0x00a28b60
 char g_audioBasePath[256];
 typedef struct nufpcomjmp_s {

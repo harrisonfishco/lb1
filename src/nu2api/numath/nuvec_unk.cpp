@@ -500,7 +500,7 @@ float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad3b90
-numtx_s numtx_zero;
+__declspec(align(16)) numtx_s numtx_zero;
 
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006851d0
@@ -4152,8 +4152,9 @@ void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *out,
   out[n - 1].z = control_points[segment_count].z;
 }
 
-numtx_s numtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-                          0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+__declspec(align(16)) numtx_s numtx_identity = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum);
 void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);

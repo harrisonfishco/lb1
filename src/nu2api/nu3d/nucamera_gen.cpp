@@ -112,7 +112,7 @@ struct CamSrcView {
   f32 aspect;
 };
 #include "../numath/nutrig_unk.h"
-NUMTX g_unk02a10b60;
+__declspec(align(16)) NUMTX g_unk02a10b60;
 void FUN_006922f0(NUMTX *m, NUMTX *m0);
 
 // FUNCTION: LEGOBATMAN 0x00715200

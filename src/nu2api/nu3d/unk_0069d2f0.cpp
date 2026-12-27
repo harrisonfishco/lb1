@@ -102,7 +102,7 @@ struct ShaderLexicalTokenPredicate {
   i32 IsSpecialToken(const char *);
 };
 
-static u8 ShaderLexicalClasses[256] = {0};
+extern char ShaderLexicalClasses[256];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp

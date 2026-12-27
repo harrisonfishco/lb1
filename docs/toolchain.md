@@ -58,6 +58,9 @@ defines one twice, and lists them all in `build/exe-link.txt`.
 `build/exe-dups.txt` has every symbol that several
 objects define: where inline functions or vtables of one name differ, the linker
 keeps the first and says nothing.
+Where two files of `src/` each have a copy of one variable of the original,
+`tools/joined.py` makes them use the same one; `build/exe-joined.txt` lists the
+copies.
 
 - `tools/vendor.json` pins what `make vendor` fetches by commit and sha256, in
   the format of `vc8/toolchain.json`. It lands in `toolchain/nvapi/` and

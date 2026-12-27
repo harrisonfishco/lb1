@@ -1013,6 +1013,9 @@ struct Str070 {
 struct LogicError070 : std::exception {
   Str070 msg;
   ~LogicError070();
+  virtual const char *what() const {
+    return msg.cap >= 16 ? msg.u.ptr : msg.u.buf;
+  }
 };
 
 // FUNCTION: LEGOBATMAN 0x006a0010
@@ -1055,7 +1058,6 @@ struct LogicErrorLike : std::exception {
   virtual ~LogicErrorLike();
   virtual const char *what() const;
   LogicErrorLike(const LogicErrorLike &o);
-  LogicErrorLike *Destroy(i32 flags);
 };
 
 // FUNCTION: LEGOBATMAN 0x006a00c0
@@ -1200,12 +1202,7 @@ void ShaderCompilerParser::AddValueNode(int value) {
   tail = &((ShaderParserNode *)n)->next;
 }
 
-struct CharClassBits {
-  u8 b0 : 1;
-  u8 b1 : 1;
-  u8 rest : 6;
-};
-extern CharClassBits g_charClassTable[];
+extern char ShaderLexicalClasses[256];
 
 struct ShaderConditionNode { // size 0xc
   ShaderConditionNode *left;
@@ -1229,7 +1226,7 @@ struct ShaderConditionNode { // size 0xc
 };
 
 inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
-  return (g_charClassTable[(u8)token[0]].rest & 1) != 0 ||
+  return (ShaderLexicalClasses[(u8)token[0]] & 4) != 0 ||
          strcmp(token, "defined") == 0;
 }
 
@@ -2047,14 +2044,7 @@ struct LengthErrorLike : LogicErrorLike {
 // FUNCTION: LEGOBATMAN 0x006a0590
 LogicErrorLike::~LogicErrorLike() {}
 
-// FUNCTION: LEGOBATMAN 0x006a05d0
-LogicErrorLike *LogicErrorLike::Destroy(i32 flags) {
-  this->LogicErrorLike::~LogicErrorLike();
-  if (flags & 1) {
-    operator delete(this);
-  }
-  return this;
-}
+// SYNTHETIC: LEGOBATMAN 0x006a05d0 LengthErrorLike::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x006a0620
 ShaderCompilerParser::~ShaderCompilerParser() { ClearIncludes(); }

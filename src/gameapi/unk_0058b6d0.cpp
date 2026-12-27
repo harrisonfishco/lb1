@@ -397,17 +397,15 @@ void ChainOwnerB::Release(ChainNodeB *node, i32 size, char keep) {
     peak = r;
 }
 
-struct Unk005893d0 {
-  virtual void V() = 0;
-  i32 f4;
+// Classes of unknown name whose vtable is EdClassInterface's (0x86805c).
+struct Unk005893d0 : EdClassInterface {
   Unk005893d0();
 };
 
 // FUNCTION: LEGOBATMAN 0x005893d0
-Unk005893d0::Unk005893d0() : f4(0) {}
+Unk005893d0::Unk005893d0() { object_class = NULL; }
 
-// Classes of unknown name whose destructor only restores the vtable (0x86805c).
-struct Unk005893e0 {
+struct Unk005893e0 : EdClassInterface {
   virtual ~Unk005893e0();
 };
 
@@ -527,6 +525,9 @@ i32 Unk_00589660(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00589670
 RTLHelper::RTLHelper() { memset(tables, 0, sizeof(tables)); }
 
+// FUNCTION: LEGOBATMAN 0x005896c0
+FogHelper::FogHelper() {}
+
 // GLOBAL: LEGOBATMAN 0x0095e390
 RTLHelper theRTLHelper;
 // GLOBAL: LEGOBATMAN 0x0095e41c
@@ -535,26 +536,14 @@ FogHelper theFogHelper;
 // FUNCTION: LEGOBATMAN 0x005896a0
 void RTLHelper::v15() {}
 
-struct Unk005896b0 {
+struct Unk005896b0 : EdClassInterface {
   virtual ~Unk005896b0();
 };
 
 // FUNCTION: LEGOBATMAN 0x005896b0
 Unk005896b0::~Unk005896b0() {}
 
-struct Unk005896c0Base {
-  i32 f0;
-  Unk005896c0Base() : f0(0) {}
-};
-struct Unk005896c0 : Unk005896c0Base {
-  virtual void V() = 0;
-  Unk005896c0();
-};
-
-// FUNCTION: LEGOBATMAN 0x005896c0
-Unk005896c0::Unk005896c0() {}
-
-struct Unk005896d0 {
+struct Unk005896d0 : EdClassInterface {
   virtual ~Unk005896d0();
 };
 
@@ -2194,7 +2183,7 @@ extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00969604
 extern NUVEC g_unk00969604;
 // GLOBAL: LEGOBATMAN 0x00ad3b80
-NUVEC4 g_unk00ad3b80;
+__declspec(align(16)) NUVEC4 g_unk00ad3b80;
 
 // FUNCTION: LEGOBATMAN 0x0058c560
 static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,

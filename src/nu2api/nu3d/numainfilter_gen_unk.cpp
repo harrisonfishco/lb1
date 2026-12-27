@@ -2146,6 +2146,7 @@ struct Unk897c70Filter : NuPostFilterGen {
   virtual void initResources();
   virtual void destroyResources();
   virtual void reset();
+  virtual void Unk24(i32 a);
 };
 
 // FUNCTION: LEGOBATMAN 0x006ff0b0
@@ -3327,7 +3328,7 @@ void Unk897c70Filter::initResources() {}
 void Unk897c70Filter::destroyResources() {}
 
 // FUNCTION: LEGOBATMAN 0x007012e0
-void __stdcall Unk_007012e0(i32 a) {}
+void Unk897c70Filter::Unk24(i32 a) {}
 
 // FUNCTION: LEGOBATMAN 0x007012f0
 void Unk897c70Filter::reset() {}

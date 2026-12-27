@@ -290,7 +290,7 @@ struct Unk_006e4500_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x012449d0
-char g_unk012449d0[24309152];
+__declspec(align(16)) char g_unk012449d0[24309152];
 
 // FUNCTION: LEGOBATMAN 0x006e4500
 static __declspec(noinline) void FUN_006e4500(Unk_006e4500_s *tuple) {
@@ -1174,7 +1174,7 @@ struct NuTexMat16 {
 // GLOBAL: LEGOBATMAN 0x00b109d0
 NuTexMat16 g_unk00b109d0;
 // GLOBAL: LEGOBATMAN 0x029965b0
-NUMTX g_unk029965b0;
+__declspec(align(16)) NUMTX g_unk029965b0;
 // GLOBAL: LEGOBATMAN 0x00b08080
 NuTexMat16 g_unk00b08080;
 // GLOBAL: LEGOBATMAN 0x0299659c
@@ -2392,9 +2392,6 @@ void Unk_InlineUser_006e7020(void **a, void **b, void **c) {
 NuTexMat16 g_unk029965f8;
 NuTexMat16 g_unk02996118;
 extern NUVEC4 g_unk00ad3b80;
-u32 g_unk00ad3b84;
-u32 g_unk00ad3b88;
-u32 g_unk00ad3b8c;
 
 extern i32 PCDeviceSamplerInvalidation[][2];
 u8 g_unk02993f74;
@@ -2433,9 +2430,9 @@ void NuTexResetState(void) {
   g_unk029965f8 = *(NuTexMat16 *)&numtx_identity;
   g_unk02996118 = *(NuTexMat16 *)&numtx_identity;
   (*(u32 *)&PcGeometryDistanceOrigin) = (*(u32 *)&g_unk00ad3b80);
-  (*(u32 *)&PcGeometryDistanceOrigin.y) = g_unk00ad3b84;
-  (*(u32 *)&PcGeometryDistanceOrigin.z) = g_unk00ad3b88;
-  (*(u32 *)&PcGeometryDistanceOrigin.w) = g_unk00ad3b8c;
+  (*(u32 *)&PcGeometryDistanceOrigin.y) = (*(u32 *)&g_unk00ad3b80.y);
+  (*(u32 *)&PcGeometryDistanceOrigin.z) = (*(u32 *)&g_unk00ad3b80.z);
+  (*(u32 *)&PcGeometryDistanceOrigin.w) = (*(u32 *)&g_unk00ad3b80.w);
   for (i32 i = 0; i != 16; i++) {
     PCDeviceSamplerInvalidation[i][1] = 0;
     PCDeviceSamplerInvalidation[i][0] = (i32)g_unk012449d0;
@@ -2480,11 +2477,11 @@ extern f32 g_unk009a1a20;
 // GLOBAL: LEGOBATMAN 0x009a1a24
 extern f32 g_unk009a1a24;
 // GLOBAL: LEGOBATMAN 0x029de270
-NUMTX g_unk029de270;
+__declspec(align(16)) NUMTX g_unk029de270;
 // GLOBAL: LEGOBATMAN 0x029de2b0
-NUMTX g_unk029de2b0;
+__declspec(align(16)) NUMTX g_unk029de2b0;
 // GLOBAL: LEGOBATMAN 0x029de2f0
-NUMTX g_unk029de2f0;
+__declspec(align(16)) NUMTX g_unk029de2f0;
 
 // FUNCTION: LEGOBATMAN 0x006e7280
 void FUN_006e7280(NUMTX *view, NUMTX *projection) {

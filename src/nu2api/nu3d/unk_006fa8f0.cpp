@@ -90,20 +90,6 @@ void NuPostFilter::blur7x7(nueffecttex_s *src, i32 src_level,
     blurSM1(src, src_level, dst, dst_level, a, b, c, scale, blurSM1Program);
 }
 
-class Unk6fa8b0Gen {
-public:
-  Unk6fa8b0Gen *ScalarDelete(u32 flags);
-};
-
-// FUNCTION: LEGOBATMAN 0x006fa8b0
-Unk6fa8b0Gen *Unk6fa8b0Gen::ScalarDelete(u32 flags) {
-  ((NuMainFilter *)this)->NuMainFilter::~NuMainFilter();
-  if (flags & 1) {
-    operator delete(this);
-  }
-  return this;
-}
-
 // FUNCTION: LEGOBATMAN 0x006fa8d0
 void NuMainFilter::render() {
   if (g_PCSettings.use_hires)

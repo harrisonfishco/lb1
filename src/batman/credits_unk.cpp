@@ -2218,7 +2218,7 @@ f32 g_unk0093fc6c = 1.0f;
 f32 g_unk009ca9a8;
 // GLOBAL: LEGOBATMAN 0x009686d4
 extern i32 g_unk009686d4;
-numtx_s g_unk009ca720;
+__declspec(align(16)) numtx_s g_unk009ca720;
 
 // FUNCTION: LEGOBATMAN 0x004aade0
 static void Credits_InitGame2(WORLDINFO_s *world) {

@@ -2160,9 +2160,9 @@ void UpdateSaveSlots(void);
 i32 saveload_cardchanged;
 extern i32 saveload_slotused[];
 
-static i32 slideright = 0;
-
 static i32 slideleft = 0;
+
+static i32 slideright = 0;
 
 static i32 lastslot = 0;
 
@@ -2247,18 +2247,18 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
   i32 blue;
   f32 x;
   f32 scale;
-  if (slideright > 0) {
-    --slideright;
-  }
   if (slideleft > 0) {
     --slideleft;
+  }
+  if (slideright > 0) {
+    --slideright;
   }
   if (SAVESLOTS > 3) {
     if (menu->selected_column != lastslot) {
       if (lastslot > menu->selected_column) {
-        slideright = 10;
-      } else {
         slideleft = 10;
+      } else {
+        slideright = 10;
       }
       lastslot = menu->selected_column;
     }
@@ -2268,11 +2268,11 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     last = SAVESLOTS - 1;
   } else {
     first = menu->selected_column - 1;
-    if (slideleft != 0) {
+    if (slideright != 0) {
       --first;
     }
     last = menu->selected_column + 1;
-    if (slideright != 0) {
+    if (slideleft != 0) {
       ++last;
     }
   }
@@ -2284,13 +2284,13 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
   if (SAVESLOTS <= 3) {
     x = (SAVESLOTS - 1) * -0.25;
   } else {
-    x = 0.0 - (menu->selected_column - first) * 0.5 - slideright * 0.5 / 10.0 +
-        slideleft * 0.5 / 10.0;
+    x = 0.0 - (menu->selected_column - first) * 0.5 - slideleft * 0.5 / 10.0 +
+        slideright * 0.5 / 10.0;
   }
   for (slot = first; slot <= last; ++slot, x += 0.5) {
     highlight = menu->selected_row == menu->first_row &&
-                menu->selected_column == slot && slideleft == 0 &&
-                slideright == 0;
+                menu->selected_column == slot && slideright == 0 &&
+                slideleft == 0;
     if (slot < 0 || slot > menu->last_column) {
       continue;
     }
@@ -2350,7 +2350,7 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     blue = MENUENTRYB;
   }
   scale = MenuTextScale + MenuTextScale;
-  if (slideleft == 0 && slideright == 0) {
+  if (slideright == 0 && slideleft == 0) {
     if (first > 0) {
       MenuText3DShadow("<", -0.8f, y, 1.0f, scale, scale, scale, 0, red, green,
                        blue, (u8)MenuA);

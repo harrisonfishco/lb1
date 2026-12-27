@@ -5229,7 +5229,7 @@ struct NUVEC4 {
   f32 Length() const;
 };
 // GLOBAL: LEGOBATMAN 0x00942ed0
-NUVEC4 g_unk00942ed0 = {0.0f, 0.0f, 1.0f, 1.0f};
+__declspec(align(16)) NUVEC4 g_unk00942ed0 = {0.0f, 0.0f, 1.0f, 1.0f};
 struct IDSub0 {
   u8 pad[0x10];
 };

@@ -329,10 +329,8 @@ struct UnkAnimDisplay {
   char pad2[0x24];
   UnkAnimGScene *gscene;
 };
-struct UnkAnimSceneList {
-  i32 count;
-  UnkAnimDisplay *scenes[1];
-};
+#include "nudisplaylist_unk.h"
+// GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 
 struct MtlShaderDescBlob {
@@ -371,7 +369,7 @@ void NuMtlAnimateShaderMtlTextures(f32 frame_time) {
   FrameShaderMaterialAnimationTime += frame_time;
   if (FrameShaderMaterialFirstCall != 0) {
     for (i = 0; i < PCDisplaySceneList.count; ++i) {
-      UnkAnimDisplay *scene = PCDisplaySceneList.scenes[i];
+      UnkAnimDisplay *scene = (UnkAnimDisplay *)PCDisplaySceneList.scenes[i];
       if (scene->gscene->shader_texture_animation_enabled != 0) {
         i32 j;
         for (j = 0; j < scene->material_count; ++j) {
@@ -1445,10 +1443,6 @@ void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
 struct NUMTL_PS;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 extern i32 g_unk029f45f4;
-// GLOBAL: LEGOBATMAN 0x029f44ac
-extern i32 g_unk029f44ac;
-// GLOBAL: LEGOBATMAN 0x029f44b0
-extern NUMTL_PS **g_unk029f44b0;
 
 // The material pool and its size. Only NuMtlInitEx (0x007349e0) and the
 // allocator below use them; both compile to the original only with them private
@@ -1519,10 +1513,12 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
     mtl->flag_04 = 1;
     if (is_3d != 0) {
       NuThreadCriticalSectionBegin(g_unk029f45f4);
-      if (g_unk029f44ac == 0x80) {
+      if (PCDisplaySceneList.new_material_count == 0x80) {
         NuErrorUnk006fceb0();
       } else {
-        g_unk029f44b0[g_unk029f44ac++] = (NUMTL_PS *)mtl;
+        PCDisplaySceneList
+            .new_materials[PCDisplaySceneList.new_material_count++] =
+            (NUMTL_PS *)mtl;
         NuThreadCriticalSectionEnd(g_unk029f45f4);
       }
     } else {
@@ -1551,11 +1547,12 @@ static NUMTL_PS *FUN_00727cc0(VARIPTR *buffer, VARIPTR buffer_end, i32 is_3d) {
   *(i16 *)b &= ~4;
   if (is_3d != 0) {
     NuThreadCriticalSectionBegin(g_unk029f45f4);
-    if (g_unk029f44ac == 0x80) {
+    if (PCDisplaySceneList.new_material_count == 0x80) {
       NuErrorUnk006fceb0();
     } else {
-      g_unk029f44b0[g_unk029f44ac] = m;
-      g_unk029f44ac++;
+      PCDisplaySceneList.new_materials[PCDisplaySceneList.new_material_count] =
+          m;
+      PCDisplaySceneList.new_material_count++;
       NuThreadCriticalSectionEnd(g_unk029f45f4);
     }
   } else {
@@ -2986,6 +2983,6 @@ void FUN_007349e0(u32 *buffer, i32 material_count) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00969630
-extern "C" struct numtx_s vumtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                            0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                            0.0f, 0.0f, 0.0f, 1.0f};
+extern "C" __declspec(align(16)) struct numtx_s vumtx_identity = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};

@@ -1272,12 +1272,12 @@ void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
   }
 }
 
-struct PartList_s;
-// GLOBAL: LEGOBATMAN 0x029f44d0
-extern PartList_s g_unk029f44d0;
+#include "../nudisplaylist_unk.h"
+// GLOBAL: LEGOBATMAN 0x029f4018
+extern UnkAnimSceneList PCDisplaySceneList;
 
 // FUNCTION: LEGOBATMAN 0x006ead80
-u8 *Unk_006ead80(void) { return ((u8 *)&g_unk029f44d0); }
+u8 *Unk_006ead80(void) { return ((u8 *)&PCDisplaySceneList.particles); }
 
 // GLOBAL: LEGOBATMAN 0x029ee87c
 i32 g_unk029ee87c;
@@ -1837,9 +1837,9 @@ void FUN_006eb840(char *p);
 void FUN_006eb8a0(void) { FUN_006eb840((char *)&render_state); }
 
 // GLOBAL: LEGOBATMAN 0x029960d0
-NUMTX RndrStateTransform;
+__declspec(align(16)) NUMTX RndrStateTransform;
 // GLOBAL: LEGOBATMAN 0x00b05940
-NUMTX RndrStateScaledTransform;
+__declspec(align(16)) NUMTX RndrStateScaledTransform;
 // GLOBAL: LEGOBATMAN 0x009a1958
 f32 RndrStateTransformScale = 1.0f;
 

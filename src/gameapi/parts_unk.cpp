@@ -389,7 +389,7 @@ f32 debris_render_scale = 1.0f;
 extern f32 debris_render_global_time;
 // GLOBAL: LEGOBATMAN 0x00a28c84
 extern f32 debris_render_panel_time;
-NUMTX xzfacingmtx;
+__declspec(align(16)) NUMTX xzfacingmtx;
 void DebrisFreeOldestDmaDebTypeTable(void);
 void FUN_006eea60(DEBRIS_INFO *effect);
 void DebrisDrawCalculateClipBoxes(debris_info_s *, debris_key_s *);

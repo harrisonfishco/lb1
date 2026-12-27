@@ -20,7 +20,24 @@ int g_nuSoundUnk009e6e18;
 // GLOBAL: LEGOBATMAN 0x0094eabc
 int g_unk0094eabc = 2;
 
-int g_nuSoundUnk009e7b48;
+struct UnkNuSoundChannel;
+struct UnkNuSoundMgr { // size 0xda8
+  char pad[0xd0c];
+  UnkNuSoundChannel *channels; // 0xd0c
+  char padd10[4];
+  unsigned char unk_d14; // 0xd14
+  int direct_sound;      // 0xd18
+  char padd1c[0xda8 - 0xd1c];
+  UnkNuSoundMgr();
+  ~UnkNuSoundMgr();
+  int Unk005346b0(int chan, int flag);
+  void Unk005347c0(int i, char b, float f, int v);
+  void Unk00534ac0(int i, float *pos, int flag);
+  void Unk00535ec0();
+  void Unk00535f30();
+};
+// GLOBAL: LEGOBATMAN 0x009e6e30
+extern UnkNuSoundMgr g_nuSoundMgr;
 
 void *g_unk009e6e20;
 typedef struct nucamera_s NUCAMERA;
@@ -320,8 +337,8 @@ void Unk533eb0Mgr::FUN_00533eb0(int a, unsigned char b, unsigned char c) {
       l->CommitDeferredSettings();
     }
     memset((char *)this + 0xc, 0, 0xd00);
-    g_nuSoundObjs[0] = new SoundQueue((SqSound *)g_nuSoundUnk009e7b48, 6);
-    g_nuSoundObjs[1] = new SoundQueue((SqSound *)g_nuSoundUnk009e7b48, 6);
+    g_nuSoundObjs[0] = new SoundQueue((SqSound *)g_nuSoundMgr.direct_sound, 6);
+    g_nuSoundObjs[1] = new SoundQueue((SqSound *)g_nuSoundMgr.direct_sound, 6);
   }
 }
 
@@ -627,21 +644,12 @@ extern int g_unk0094d3a0;
 
 // The sound manager, g_nuSoundMgr. Its methods read it through per-method
 // views.
-struct UnkNuSoundMgr {
-  char pad[0xda8];
-  UnkNuSoundMgr() {
-    if (!g_unk009e6df0) {
-      InitializeCriticalSection(&g_unk009d6d78);
-      g_unk009e6df0 = 1;
-    }
+inline UnkNuSoundMgr::UnkNuSoundMgr() {
+  if (!g_unk009e6df0) {
+    InitializeCriticalSection(&g_unk009d6d78);
+    g_unk009e6df0 = 1;
   }
-  ~UnkNuSoundMgr();
-  int Unk005346b0(int chan, int flag);
-  void Unk005347c0(int i, char b, float f, int v);
-  void Unk00534ac0(int i, float *pos, int flag);
-  void Unk00535ec0();
-  void Unk00535f30();
-};
+}
 
 inline unsigned char Unk5346b0Flag(Unk533e40Slot *s, int i) {
   if (s != 0) {
@@ -1000,13 +1008,12 @@ void Unk534bd0Mgr::FUN_00534bd0(int i, int v) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00534c60
-int NuSoundGetUnk009e7b48(void) { return g_nuSoundUnk009e7b48; }
+int NuSoundGetUnk009e7b48(void) { return g_nuSoundMgr.direct_sound; }
 
-unsigned char g_unk009e7b44;
 // FUNCTION: LEGOBATMAN 0x00534c70
 int NuSound3SetReverb(int v) {
-  int old = g_unk009e7b44;
-  g_unk009e7b44 = v != 0;
+  int old = g_nuSoundMgr.unk_d14;
+  g_nuSoundMgr.unk_d14 = v != 0;
   return old;
 }
 
@@ -1019,7 +1026,6 @@ struct UnkNuSoundInitParam {
   int count;
 };
 struct UnkNuSoundChannel;
-extern UnkNuSoundChannel *g_nuSoundChannels;
 extern HANDLE g_nuSoundThreadEvent;
 extern int g_nuSoundThreadRunning;
 
@@ -1035,12 +1041,12 @@ DWORD WINAPI FUN_00534e00(LPVOID p);
 
 // FUNCTION: LEGOBATMAN 0x00534ff0
 int NuSoundInitPS(UnkNuSoundInitParam *p) {
-  g_nuSoundChannels = (UnkNuSoundChannel *)((*p->mem + 3) & ~3);
+  g_nuSoundMgr.channels = (UnkNuSoundChannel *)((*p->mem + 3) & ~3);
   *p->mem = (*p->mem + 3) & ~3;
   *p->mem += p->count * 0x40c;
   if (*p->mem > p->limit)
     Unk_00533c40();
-  memset(g_nuSoundChannels, 0, p->count * 0x40c);
+  memset(g_nuSoundMgr.channels, 0, p->count * 0x40c);
   g_nuSoundUnk009e6de4 = p->count;
   int args[2];
   memset(args, 0, sizeof args);
@@ -1164,8 +1170,6 @@ struct UnkNuSoundChannel {
   unsigned char pad2[0x40c - 0x406];
 };
 
-// GLOBAL: LEGOBATMAN 0x009e7b3c
-UnkNuSoundChannel *g_nuSoundChannels;
 // GLOBAL: LEGOBATMAN 0x0094eae4
 int g_nuSoundVolumeScale = 16384;
 // GLOBAL: LEGOBATMAN 0x009e6e30
@@ -1317,7 +1321,7 @@ void NuSoundUnk00535780(UnkNuSoundRequest *req) {
       flags |= 1;
     g_nuSoundObjs[req->which]->Stop();
     g_nuSoundObjs[req->which]->Load(
-        (const char *)&g_nuSoundChannels[req->chan].pad[4], req->unk20);
+        (const char *)&g_nuSoundMgr.channels[req->chan].pad[4], req->unk20);
     g_nuSoundObjs[req->which]->Play(flags);
   }
 }
@@ -1407,8 +1411,8 @@ int g_unk009e6dfc;
 extern int g_unk0094ead8;
 
 static inline unsigned char Unk_00534e00Active(int i) {
-  if (g_nuSoundChannels != 0)
-    return g_nuSoundChannels[i].active;
+  if (g_nuSoundMgr.channels != 0)
+    return g_nuSoundMgr.channels[i].active;
   return 0;
 }
 

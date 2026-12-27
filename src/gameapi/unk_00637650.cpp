@@ -47,7 +47,7 @@ typedef struct tag_transfer_s { // size 0x38
   f32 elapsed;                  // 0x34
 } TAG_TRANSFER;
 
-static TAG_TRANSFER Tag_Transfer[2];
+TAG_TRANSFER Tag_Transfer[2];
 
 #define Tag_TransferResetTimer 0.5f
 
@@ -492,7 +492,7 @@ struct Unk006380a0Entry {
   f32 r[3];
   f32 f34;
 };
-Unk006380a0Entry g_unk00acdff8[2];
+#define g_unk00acdff8 ((Unk006380a0Entry *)Tag_Transfer)
 struct Unk006380a0Src {
   char pad0[0x80];
   f32 f80;

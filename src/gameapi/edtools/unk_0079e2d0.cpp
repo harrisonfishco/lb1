@@ -12,6 +12,7 @@
 #include "baseeditor_unk.h"
 #include "edclass_unk.h"
 #include "edref_unk.h"
+#include "knothelper_unk.h"
 #include <d3d9.h>
 #include <stddef.h>
 #include <string.h>
@@ -1217,16 +1218,8 @@ struct SplineHelper : public SplineHelperBase { // size 0x20
   i32 Unk_0079ff50(char *name, SplineObject **found, i32 capacity);
 };
 
-struct KnotHelper : public EdClassInterface { // size 0x14
-  virtual void ClearScene() {}
-  virtual i32 GetObjectCount();
-  virtual void *GetNextObject(void *current);
-  virtual void *CreateObject(void *, i32, i32) { return 0; }
-  virtual void DestroyObject(void *object, i32 flags);
-  EdRef *position_member;    // 0x08
-  EdRef *in_tangent_member;  // 0x0c
-  EdRef *out_tangent_member; // 0x10
-};
+// SYNTHETIC: LEGOBATMAN 0x0079c9b0 SceneObjectInterface::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x0079cde0 KnotHelper::`scalar deleting destructor'
 
 extern SplineHelper theSplineHelper;
 extern KnotHelper theKnotHelper;
