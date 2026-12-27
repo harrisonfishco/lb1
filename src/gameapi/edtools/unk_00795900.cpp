@@ -421,7 +421,7 @@ struct ChainOwnerB {
   }
 };
 // GLOBAL: LEGOBATMAN 0x02a125cc
-extern ChainOwnerB *g_unk02a125cc;
+ChainOwnerB *g_unk02a125cc;
 
 struct Unk_00795f40_s {
   u8 unk_00[0x30];

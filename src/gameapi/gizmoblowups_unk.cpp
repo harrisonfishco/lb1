@@ -919,7 +919,7 @@ typedef struct BLOWUPHITOBJ_s {
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ac738c
-extern void *g_unk00ac738c;
+void *g_unk00ac738c;
 // GLOBAL: LEGOBATMAN 0x00ab08a0
 extern void (*g_unk00ab08a0)(GameObject_s *object);
 
@@ -1373,7 +1373,7 @@ i32 g_unk00ac7394;
 // GLOBAL: LEGOBATMAN 0x00ac7398
 static u8 *g_unk00ac7398;
 // GLOBAL: LEGOBATMAN 0x00ac739c
-extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
+GIZMOBLOWUPTYPE_s *g_unk00ac739c;
 // GLOBAL: LEGOBATMAN 0x00ac73a0
 GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
 // GLOBAL: LEGOBATMAN 0x00960e1c
@@ -3332,7 +3332,7 @@ i32 g_unk00ac73a4;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
 i32 g_unk00ac73a8;
 // GLOBAL: LEGOBATMAN 0x00ac73ac
-extern void *g_unk00ac73ac;
+void *g_unk00ac73ac;
 // GLOBAL: LEGOBATMAN 0x00ac9ffc
 extern void (*g_unkac9ffc)(char *, numtx_s *, char *, f32);
 // GLOBAL: LEGOBATMAN 0x009631cc

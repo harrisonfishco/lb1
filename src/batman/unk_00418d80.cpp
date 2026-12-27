@@ -815,9 +815,9 @@ struct PLAYERSTARTENTRY;
 extern PLAYERSTARTENTRY PlayerStart[8];
 
 // GLOBAL: LEGOBATMAN 0x00ab3984
-extern GameObject_s *player2;
+GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x00ab3988
-extern i32 g_unk00ab3988;
+i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00aca880
 extern i32 g_unk00aca880[4];
 struct LEVELDATA;

@@ -573,7 +573,7 @@ extern u32 ResetBits;
 // GLOBAL: LEGOBATMAN 0x00acafd0
 i32 g_unk00acafd0;
 // GLOBAL: LEGOBATMAN 0x00acaff8
-extern DOOR_s *g_unk00acaff8;
+DOOR_s *g_unk00acaff8;
 // GLOBAL: LEGOBATMAN 0x00acb070
 i32 g_unk00acb070;
 // GLOBAL: LEGOBATMAN 0x00acb084
@@ -1571,7 +1571,7 @@ void Minicam_ResetForNextCommand(void) {
 void FUN_00617010(void) { memset(&MiniCam, 0, sizeof(MiniCam)); }
 
 // GLOBAL: LEGOBATMAN 0x00acb10c
-extern u16 ObstacleCamRotZ;
+u16 ObstacleCamRotZ;
 
 // from saga-pc legoapi/minicamcut.cpp
 // FUNCTION: LEGOBATMAN 0x00617030
@@ -1595,13 +1595,16 @@ f32 ObstacleCamBlendOutTime;
 f32 ObstacleCamTime;
 struct Unk41a080Spline;
 // GLOBAL: LEGOBATMAN 0x00acb114
-extern Unk41a080Spline *ObstacleCamSpl;
+Unk41a080Spline *ObstacleCamSpl;
 
 u8 g_unk00acb10e;
 nuvec_s *g_unk00acb694p;
 nuvec_s *g_unk00acb698p;
 i32 g_unk00acb68c;
 void Hint_CancelCurrent(void);
+
+// GLOBAL: LEGOBATMAN 0x00acb110
+i32 g_unk00acb110;
 
 // FUNCTION: LEGOBATMAN 0x006170b0
 void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {

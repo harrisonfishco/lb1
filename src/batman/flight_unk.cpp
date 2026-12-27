@@ -158,7 +158,7 @@ void Flight_Reset(WORLDINFO *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca8c0
-extern u32 g_unk009ca8c0;
+u32 g_unk009ca8c0;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -318,7 +318,7 @@ void Flight_C_Update(WORLDINFO *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca8a8
-extern i32 g_unk009ca8a8; // the crane level's area
+i32 g_unk009ca8a8; // the crane level's area
 
 // FUNCTION: LEGOBATMAN 0x005117b0
 i32 TurnOnCraneDirtyHack() {

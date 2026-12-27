@@ -160,7 +160,7 @@ extern i32 NOMUSIC;
 i32 g_unk00a95aac;
 i32 g_unk0095edb8 = -1;
 i32 g_unk00a95d94;
-extern i32 (*g_unk00a95d9c)(void);
+i32 (*g_unk00a95d9c)(void);
 struct Unk5a0960Flag {
   char pad0[7];
   char on;
@@ -245,7 +245,7 @@ struct MusicOptions005a0af0 {
   u8 music_enabled; // 7
 };
 
-extern i32 (*g_unk00a95da0)(void);
+i32 (*g_unk00a95da0)(void);
 extern i32 g_unk009cca68;
 struct GameObject_s;
 extern GameObject_s *Player[8];

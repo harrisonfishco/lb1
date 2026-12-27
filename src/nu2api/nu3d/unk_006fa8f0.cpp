@@ -753,7 +753,7 @@ extern NUMTX NuRndr_DebrisMtx;
 // GLOBAL: LEGOBATMAN 0x00b111d8
 extern DebrisPlane NuRndr_DebrisPlane;
 // GLOBAL: LEGOBATMAN 0x029dcd0c
-extern NUMTX *g_unk029dcd0c; // NuRndr_DebrisRotMtxPtr
+NUMTX *g_unk029dcd0c; // NuRndr_DebrisRotMtxPtr
 // These four are also defined static in unk_006f3b70.cpp, whose
 // BuildDebrisVerts shares them: one unit in the original. Static is needed for
 // the match, and with both functions in one file the last three arguments load
@@ -771,7 +771,7 @@ extern DebrisVertex *NuDebrisVertexData;
 // GLOBAL: LEGOBATMAN 0x029dcd28
 static DebrisPacket *NuDebrisCurrentPacket = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd2c
-extern DebrisPartHeader *NuDebrisLastHeader;
+DebrisPartHeader *NuDebrisLastHeader;
 // GLOBAL: LEGOBATMAN 0x02996158
 extern Unk_VtObj2 *NuDebrisVertexBuffers[];
 

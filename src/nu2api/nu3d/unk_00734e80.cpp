@@ -639,7 +639,7 @@ extern Cam716b20 g_cam29f3d90;
 
 struct Cam716b20;
 // GLOBAL: LEGOBATMAN 0x029f3fb8
-extern Cam716b20 *g_cam29f3fb8;
+Cam716b20 *g_cam29f3fb8;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -692,6 +692,9 @@ void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
 extern i32 NuPortalDebugEnabled;
+
+// GLOBAL: LEGOBATMAN 0x029f2d8c
+NUVEC NuPortalWorldCamera;
 
 // FUNCTION: LEGOBATMAN 0x00730930
 static void drawFullPortal(NUPORTAL *portal, NUGSCNROOM *room) {
@@ -829,6 +832,9 @@ static void drawPortalRectangle(NUVEC *minimum, NUVEC *maximum, i32 colour) {
   FUN_0071b1e0((f32 *)vertices, 0, 8);
 }
 
+// GLOBAL: LEGOBATMAN 0x029e640c
+f32 zx;
+
 // FUNCTION: LEGOBATMAN 0x00730c80
 void drawInitialFrustum(void) {
   NUVEC rays[4];
@@ -952,7 +958,7 @@ void computePortalExtents(NUPORTAL *portal, nuvec_s *maximum, nuvec_s *minimum);
 NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count);
 void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum);
 void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
-extern NUMTX NuPortalLocalView;
+NUMTX NuPortalLocalView;
 
 // Stand-in for 0x00719470 (lives in nuportal_unk.cpp): gives clipPartialPortal
 // its register convention.
@@ -2373,7 +2379,7 @@ struct SceneList732d50 {
 
 struct DLVertexGroupCursor;
 // GLOBAL: LEGOBATMAN 0x029f3d18
-extern DLVertexGroupCursor *NuDisplayListStreamCursor;
+DLVertexGroupCursor *NuDisplayListStreamCursor;
 extern volatile i32 g_unk00adf6fc;
 // GLOBAL: LEGOBATMAN 0x029f4528
 extern i32 g_unk029f4528;
@@ -2750,7 +2756,7 @@ void NuDisplaySceneAddPS(struct NuDisplayScene *scene);
 i32 Unk006f1b70(struct Unk006f1b70Obj *a, struct Unk006f1b70Obj *b, u32 *cursor,
                 u32 limit);
 // GLOBAL: LEGOBATMAN 0x029f45f8
-extern int g_unk029f45f8;
+int g_unk029f45f8;
 
 // The display scene and its parts (saga NUDISPLAY_LIST).
 struct Item733170 { // size 0x10
@@ -4116,7 +4122,7 @@ struct NuDynamicLight;
 // GLOBAL: LEGOBATMAN 0x029f8ef0
 extern NuDynamicLight g_dynamicLights[20];
 // GLOBAL: LEGOBATMAN 0x029df970
-extern unsigned char g_dynamicLightUsed[20];
+unsigned char g_dynamicLightUsed[20];
 
 struct Cam00705500;
 Cam00705500 *NuDynamicLightAlloc(void);
@@ -5420,25 +5426,25 @@ struct NuPostFilterGen;
 extern NuPostFilterGen *g_unk029f3e08;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e0c
-extern NuPostFilterGen *g_unk029f3e0c;
+NuPostFilterGen *g_unk029f3e0c;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e10
-extern NuPostFilterGen *g_v6ff600B;
+NuPostFilterGen *g_v6ff600B;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e14
-extern NuPostFilterGen *g_unk029f3e14;
+NuPostFilterGen *g_unk029f3e14;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e18
-extern NuPostFilterGen *g_unk029f3e18;
+NuPostFilterGen *g_unk029f3e18;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e1c
-extern NuPostFilterGen *g_unk029f3e1c;
+NuPostFilterGen *g_unk029f3e1c;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e20
-extern NuPostFilterGen *g_unk029f3e20;
+NuPostFilterGen *g_unk029f3e20;
 struct NuPostFilterGen;
 // GLOBAL: LEGOBATMAN 0x029f3e24
-extern NuPostFilterGen *g_unk029f3e24;
+NuPostFilterGen *g_unk029f3e24;
 // GLOBAL: LEGOBATMAN 0x029f3e28
 u32 g_unk029f3e28;
 // GLOBAL: LEGOBATMAN 0x029df984

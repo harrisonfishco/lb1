@@ -1288,11 +1288,11 @@ extern i32 PCDeviceSamplerInvalidation[][2];
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
 // GLOBAL: LEGOBATMAN 0x029f3e50
-extern Unk006fe540Shaders *g_unk029f3e50;
+Unk006fe540Shaders *g_unk029f3e50;
 // GLOBAL: LEGOBATMAN 0x029f3e90
-extern Unk006fe540Shaders *g_unk029f3e90;
+Unk006fe540Shaders *g_unk029f3e90;
 // GLOBAL: LEGOBATMAN 0x029f3e94
-extern Unk006fe540Shaders *g_unk029f3e94;
+Unk006fe540Shaders *g_unk029f3e94;
 
 static void Unk_BindSampled706d40(PCEffectTexView *tex, u32 stage) {
   if (tex != 0) {

@@ -1582,7 +1582,7 @@ i32 NuPortalDebugEnabled;
 void Unk_00719880(i32 value) { NuPortalDebugEnabled = value; }
 
 // GLOBAL: LEGOBATMAN 0x029f3ff0
-extern NUVEC *NuPortalOverrideCamera;
+NUVEC *NuPortalOverrideCamera;
 
 // FUNCTION: LEGOBATMAN 0x00719890
 void Unk_00719890(i32 value) { (*(i32 *)&NuPortalOverrideCamera) = value; }
@@ -1801,7 +1801,7 @@ extern "C" void ReadInstAnimBlock(NUFILE file, NUGSCN *scene) {
   }
 }
 
-extern volatile i32 g_unk029f4004;
+volatile i32 g_unk029f4004;
 
 // FUNCTION: LEGOBATMAN 0x00719c70
 i32 NuGScnNumSpecials(NUGSCN_s *scene_) {

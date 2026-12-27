@@ -508,7 +508,7 @@ struct CutIdent { // size 0x1ac
 CutIdent BatIdent;
 void *g_unk009ccefc;
 void *g_unk009ccf00;
-extern f32 g_unk00a95fe4;
+f32 g_unk00a95fe4;
 f32 g_unk009cd0bc;
 void *g_unk009ccef8;
 void *FUN_006ce9a0(char *name, variptr_u *p, variptr_u *end, i32 flag);
@@ -825,7 +825,7 @@ void FUN_004f5d40() {
 f32 g_unk00944198 = 3.0f;
 f32 g_unk0094419c = -1.0f;
 extern f32 g_unk00944148, g_unk0094414c;
-extern volatile i32 g_unk009cced8; // set by the loading thread
+volatile i32 g_unk009cced8; // set by the loading thread
 extern char *g_unk00944154;
 i32 g_unk009ccf04;
 extern i32 g_unk00a28b4c;
@@ -2231,11 +2231,11 @@ void NuAnimBuffProceduralAnimation(ANI3_BUFFER *, NUHGOBJ_EVAL *, i32,
                                    NUHGOBJ_JOINT_OVERRIDE *);
 
 // GLOBAL: LEGOBATMAN 0x009cd0d0
-extern volatile i32 g_unk009cd0d0;
+volatile i32 g_unk009cd0d0;
 // GLOBAL: LEGOBATMAN 0x009443b8
 extern char g_unk009443b8[];
 // GLOBAL: LEGOBATMAN 0x009cd0d4
-extern volatile i32 g_unk009cd0d4;
+volatile i32 g_unk009cd0d4;
 // GLOBAL: LEGOBATMAN 0x00a958fc
 nusound_filename_info_s *g_unk00a958fc;
 // GLOBAL: LEGOBATMAN 0x009cb1ec

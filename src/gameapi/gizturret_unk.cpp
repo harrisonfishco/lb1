@@ -2107,7 +2107,7 @@ NULISTLNK *QueryGizAIMessage(GIZAIMESSAGESYS_s *sys, GIZAIMESSAGE_s *message) {
 typedef struct GIZMOSYS_s GIZMOSYS;
 
 // GLOBAL: LEGOBATMAN 0x00ad210c
-extern GIZAIMESSAGESYS_s *gizaimessagesys;
+GIZAIMESSAGESYS_s *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x00967b94
 i32 gizaimessage_gizmotype_id = -1;
 

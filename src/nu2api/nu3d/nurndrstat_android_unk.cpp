@@ -774,8 +774,8 @@ struct RndrTexState006ec890 {
   f32 d;
 };
 // GLOBAL: LEGOBATMAN 0x02996110
-extern RndrTexState006ec890 *g_rndr_tex_state_cur;
-extern RndrTexState006ec890 *g_rndr_tex_state_last;
+RndrTexState006ec890 *g_rndr_tex_state_cur;
+RndrTexState006ec890 *g_rndr_tex_state_last;
 extern u8 g_unk0094c0bb;
 
 struct Unk6e5cf0 {
@@ -994,7 +994,7 @@ struct RndrV3 {
 };
 extern RndrV3 g_rndr_29dcc34;
 extern f32 g_rndr_29f4628, g_rndr_29f462c;
-extern u32 g_rndr_299658c;
+u32 g_rndr_299658c;
 extern RndrEntry28 g_rndr_entries_b0bb20[32];
 
 // FUNCTION: LEGOBATMAN 0x006ecbd0
@@ -1037,7 +1037,7 @@ i32 Unk_006ecc80(void) { return g_unk029f3f70; }
 // GLOBAL: LEGOBATMAN 0x029965ac
 extern u32 g_unk029965ac;
 // GLOBAL: LEGOBATMAN 0x029dccb8
-extern i32 g_unk029dccb8;
+i32 g_unk029dccb8;
 
 // FUNCTION: LEGOBATMAN 0x006ecc90
 void PCFogSetColour(u32 colour) {
@@ -1132,7 +1132,7 @@ void Unk_006ece40(void) {}
 void FUN_007228d0(i32 paused);
 void FUN_007233b0(i32 paused);
 // GLOBAL: LEGOBATMAN 0x029dccf0
-extern f32 NuRndrFxHeightOverride;
+f32 NuRndrFxHeightOverride;
 // GLOBAL: LEGOBATMAN 0x009a19d4
 extern f32 NuRndrFxHeight;
 // GLOBAL: LEGOBATMAN 0x009a19d8
@@ -2023,6 +2023,8 @@ struct numtx_s {
   f32 m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32,
       m33;
 };
+// GLOBAL: LEGOBATMAN 0x029dcac8
+numtx_s g_rndr_mtx_29dcac8;
 typedef nuvec4_s NUVEC4;
 typedef numtx_s NUMTX;
 struct nucamera_s;

@@ -10,12 +10,12 @@ extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 i32 g_nuInstSurfGeomUnk029f3ebc;
 struct Unk006f3fe0Out;
 // GLOBAL: LEGOBATMAN 0x029f3ecc
-extern Unk006f3fe0Out *g_nuInstSurfGeomUnk029f3ecc;
+Unk006f3fe0Out *g_nuInstSurfGeomUnk029f3ecc;
 // GLOBAL: LEGOBATMAN 0x029f3ed0
 void *g_nuInstSurfGeomUnk029f3ed0;
 struct PC_GEOMETRY_OUTPUT;
 // GLOBAL: LEGOBATMAN 0x029f3ed8
-extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
+PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
 // GLOBAL: LEGOBATMAN 0x029f3edc
 void *g_nuInstSurfGeomUnk029f3edc;
 
@@ -216,7 +216,7 @@ i32 Unk_0070a0a0(void *key) {
   return 0;
 }
 
-extern i32 NuAnimDataBitCountInitialized;
+i32 NuAnimDataBitCountInitialized;
 
 u8 NuAnimDataBitCount[256];
 

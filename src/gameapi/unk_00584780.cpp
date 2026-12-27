@@ -426,7 +426,7 @@ f32 partglobaltime;
 // FUNCTION: LEGOBATMAN 0x00583f20
 void FUN_00583f20(void) { partglobaltime = 0.0f; }
 
-extern PART_s *Part;
+PART_s *Part;
 extern i32 MAXPARTS;
 
 i32 g_unk0095e14c = -1;
@@ -451,7 +451,7 @@ extern PART_EMIT part_emits[40];
 // GLOBAL: LEGOBATMAN 0x00a37410
 i32 g_unk00a37410; // part_types_used
 // GLOBAL: LEGOBATMAN 0x00a37414
-extern i32 part_emits_used; // part_emits_used
+i32 part_emits_used; // part_emits_used
 // GLOBAL: LEGOBATMAN 0x00a37360
 i32 g_unk00a37360[8]; // part_page_used
 // GLOBAL: LEGOBATMAN 0x00a29590

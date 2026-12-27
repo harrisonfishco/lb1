@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
-extern char **TTab;
+char **TTab;
 extern "C" char *getbutton(i32 button, char *a, char *b);
 
 struct Unk_00408730_s {
@@ -72,7 +72,7 @@ u32 PC_DEVICE_BACKEND::GetAspectMode() {
 i32 g_unk0093547c = 157286400;
 // GLOBAL: LEGOBATMAN 0x00a958a0
 union variptr_u;
-extern variptr_u permbuffer_base;
+variptr_u permbuffer_base;
 // GLOBAL: LEGOBATMAN 0x00a9589c
 VARIPTR g_unk00a9589c;
 // GLOBAL: LEGOBATMAN 0x00a958d8
@@ -1329,9 +1329,9 @@ f32 g_unk00acb078;
 // GLOBAL: LEGOBATMAN 0x00acb07c
 f32 g_unk00acb07c;
 // GLOBAL: LEGOBATMAN 0x00a96040
-extern TIMER g_unk00a96040;
+TIMER g_unk00a96040;
 // GLOBAL: LEGOBATMAN 0x00a95fd0
-extern TIMER g_unk00a95fd0;
+TIMER g_unk00a95fd0;
 // GLOBAL: LEGOBATMAN 0x009cca68
 extern i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a9607c
@@ -1342,7 +1342,7 @@ extern i32 screendump;
 TIMER PauseTimer;
 extern f32 g_unk00a96060;
 struct TIMER_s;
-extern TIMER_s JoinInTimer;
+TIMER_s JoinInTimer;
 extern i32 CUTSTOPGAME;
 extern i32 g_unk00a97d34;
 extern GameObject_s *Player[8];

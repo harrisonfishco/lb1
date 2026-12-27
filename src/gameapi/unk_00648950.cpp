@@ -195,6 +195,9 @@ struct EDATA_s;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern EDATA_s *EDataList;
 
+// GLOBAL: LEGOBATMAN 0x00ad11c4
+i32 EPISODECOUNT;
+
 // FUNCTION: LEGOBATMAN 0x00648d00
 i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out) {
   for (i32 i = 0; i < EPISODECOUNT; i++) {
@@ -315,7 +318,7 @@ struct EpSaveEntry00648f60 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad11c8
-extern struct EPISODESAVE_s *EpisodeSave;
+struct EPISODESAVE_s *EpisodeSave;
 // GLOBAL: LEGOBATMAN 0x00ab090c
 extern i32 g_unk00ab090c; // both true hero bricks count
 // GLOBAL: LEGOBATMAN 0x00ab0910

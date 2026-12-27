@@ -1512,7 +1512,7 @@ struct Unk5ff920Mtl {
   f32 f70;
   i16 s74;
 };
-extern Unk5ff920Mtl *g_unk00aca5b0;
+Unk5ff920Mtl *g_unk00aca5b0;
 struct numtl_s;
 numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;

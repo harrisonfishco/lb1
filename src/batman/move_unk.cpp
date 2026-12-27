@@ -1475,7 +1475,7 @@ f32 FUN_004ba060(GameObject_s *go, f32 x) {
 extern CHARCONTEXTINFO *CInfo;
 
 // GLOBAL: LEGOBATMAN 0x009cf40c
-extern JObj *g_unk009cf40c;
+JObj *g_unk009cf40c;
 // GLOBAL: LEGOBATMAN 0x00936544
 extern u16 g_unk00936544;
 // GLOBAL: LEGOBATMAN 0x00943428
@@ -1493,10 +1493,10 @@ extern GIZMO_s *g_unk009ca180;
 // GLOBAL: LEGOBATMAN 0x009ca184
 extern struct VehiclePadObstacle *g_unk009ca184;
 // GLOBAL: LEGOBATMAN 0x009ca854
-extern i32 g_unk009ca854;
+i32 g_unk009ca854;
 struct AREADATA_s;
 // GLOBAL: LEGOBATMAN 0x009ca8d8
-extern AREADATA_s *g_unk009ca8d8;
+AREADATA_s *g_unk009ca8d8;
 // GLOBAL: LEGOBATMAN 0x009cb090
 f32 g_unk009cb090;
 // GLOBAL: LEGOBATMAN 0x0095f728
@@ -8105,7 +8105,7 @@ struct MoveNuCam {
 i32 Unk009cb0ec = 0;
 // GLOBAL: LEGOBATMAN 0x00a96128
 struct nucamera_s;
-extern nucamera_s *pNuCam;
+nucamera_s *pNuCam;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void ResetShadowMapRendering(void);
 void EnableShadowMapRendering(i32 enable);
@@ -10297,6 +10297,9 @@ void BobaRocket_Kill(MovePart *part) {
 struct BTObject_s;
 f32 Bolt_ObjTargetPosYAdjust(BTObject_s *object);
 
+// GLOBAL: LEGOBATMAN 0x009ca868
+i32 g_unk009ca868;
+
 // FUNCTION: LEGOBATMAN 0x004cb620
 i32 FUN_004cb620(char *a, char *b) {
   if ((i32)WORLD->current_level == g_unk009ca868 &&
@@ -12024,7 +12027,7 @@ void Animate_CANNON(GameObject_s *obj) {
 void Animate_DEFAULT(GameObject_s *obj) { obj->requested_anim = obj->s162c; }
 
 // GLOBAL: LEGOBATMAN 0x00ac757c
-extern i32 (*g_unk00ac757c)(char *, i32);
+i32 (*g_unk00ac757c)(char *, i32);
 
 // FUNCTION: LEGOBATMAN 0x004cf830
 void Animate_JEDI(GameObject_s *object) {
@@ -12201,17 +12204,17 @@ extern f32 g_unk009cb0bc;
 // GLOBAL: LEGOBATMAN 0x009cb0b8
 f32 g_unk009cb0b8;
 // GLOBAL: LEGOBATMAN 0x009ca80c
-extern GravityLevel *g_unk009ca80c;
+GravityLevel *g_unk009ca80c;
 // GLOBAL: LEGOBATMAN 0x009ca810
 GravityLevel *g_unk009ca810;
 // GLOBAL: LEGOBATMAN 0x009ca878
-extern GravityLevel *g_unk009ca878;
+GravityLevel *g_unk009ca878;
 // GLOBAL: LEGOBATMAN 0x009ca85c
 GravityLevel *g_unk009ca85c;
 // GLOBAL: LEGOBATMAN 0x009ca860
 GravityLevel *g_unk009ca860;
 // GLOBAL: LEGOBATMAN 0x009ca864
-extern GravityLevel *g_unk009ca864;
+GravityLevel *g_unk009ca864;
 // GLOBAL: LEGOBATMAN 0x009364d4
 extern u16 g_unk009364d4;
 // GLOBAL: LEGOBATMAN 0x009364d8
@@ -14454,8 +14457,8 @@ char *AREA_9ca8e8;
 char *AREA_9ca928;
 struct CableWorldInner;
 // GLOBAL: LEGOBATMAN 0x009ca900
-extern CableWorldInner *AREA_9ca900;
-extern char *AREA_9ca938;
+CableWorldInner *AREA_9ca900;
+char *AREA_9ca938;
 void DropInOutCode(struct Unk42de40 *o);
 void ApplyGravity(void *o, f32 *a, f32 b, f32 c, f32 *d);
 i32 KillGameObject(void *obj, i32 a, i32 b);

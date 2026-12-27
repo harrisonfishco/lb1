@@ -121,7 +121,7 @@ static i32 g_unk00acb75c;
 f32 g_unk0096397c = 0.6f;
 
 struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
+CutStopInfo_unk *g_unk00acb71c;
 f32 g_unk00963988 = 2.6f;
 
 struct Unk_00618750_s {
@@ -154,7 +154,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 void FUN_00434090(char *buf);
 i32 FUN_0073c990(f32 v);
-extern i32 g_unk00acb7f0;
+i32 g_unk00acb7f0;
 f32 g_unk0096398c = 0.775f;
 f32 g_unk00963990 = -0.745f;
 u32 g_unk00963994 = 8;
@@ -1668,6 +1668,9 @@ i32 FUN_0061b460(i32 *key) {
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x00acb714
+i32 CUTSTOPGAME;
+
 // FUNCTION: LEGOBATMAN 0x0061b4d0
 static void SetStopCutFlags(CUTINFO *cut) {
   CUTSTOPGAME = 1;
@@ -1761,7 +1764,7 @@ typedef struct CUT_PLAYER_ACTIVE { // size 0x28
 } CUT_PLAYER_ACTIVE;
 
 // GLOBAL: LEGOBATMAN 0x00acb804
-extern struct CUT_PLAYER_ACTIVE *CutScenePlayer;
+struct CUT_PLAYER_ACTIVE *CutScenePlayer;
 
 struct GIZMOSYS_s;
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
@@ -1775,6 +1778,9 @@ extern LEVELDATA_s *TITLES_LDATA;
 extern f32 FadeSysFade;
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
+
+// GLOBAL: LEGOBATMAN 0x00acb788
+i32 g_unk00acb788;
 
 // FUNCTION: LEGOBATMAN 0x0061b620
 i32 FUN_0061b620(char *a, char *b) {
@@ -1982,7 +1988,7 @@ struct INSTNUGCUTSCENE;
 // GLOBAL: LEGOBATMAN 0x00ad7578
 extern volatile INSTNUGCUTSCENE *g_cutSceneLoadingInstance;
 // GLOBAL: LEGOBATMAN 0x00acb7fc
-extern volatile int g_streamCutIssued_acb7fc;
+volatile int g_streamCutIssued_acb7fc;
 void bgLoadStreamCutScene_0061b970(void *);
 void bgAckStreamCutScene_0061b960(void *);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);

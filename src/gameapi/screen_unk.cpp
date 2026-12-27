@@ -258,11 +258,11 @@ struct FADEMTL_s {
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *);
 // GLOBAL: LEGOBATMAN 0x00a97ce8
-extern FADEMTL_s *g_unk00a97ce8;
+FADEMTL_s *g_unk00a97ce8;
 // GLOBAL: LEGOBATMAN 0x00a97cec
-extern FADEMTL_s *g_unk00a97cec;
+FADEMTL_s *g_unk00a97cec;
 // GLOBAL: LEGOBATMAN 0x00a97cf0
-extern numtl_s *g_unk00a97cf0;
+numtl_s *g_unk00a97cf0;
 
 // FUNCTION: LEGOBATMAN 0x005a3f60
 extern "C" void CreateFadeMaterials(void) {
@@ -449,7 +449,7 @@ void BackDrop_Update(f32 dt) {
 
 void NuGScnRemove(nugscn_s *);
 
-extern void *g_unk00a97d48;
+void *g_unk00a97d48;
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005a44e0
@@ -1016,6 +1016,9 @@ extern i32 g_unk00acb7e8;
 extern i32 g_unk0095f628;
 extern i32 g_unk0095f62c;
 
+// GLOBAL: LEGOBATMAN 0x00a97d4c
+f32 g_unk00a97d4c;
+
 // FUNCTION: LEGOBATMAN 0x005a5280
 void FUN_005a5280(void) {
   f32 target;
@@ -1216,7 +1219,7 @@ i32 g_unk00a97dac;
 // GLOBAL: LEGOBATMAN 0x0094c07c
 extern i32 g_unk0094c07c;
 // GLOBAL: LEGOBATMAN 0x00a97d60
-extern f32 pause_fade;
+f32 pause_fade;
 // GLOBAL: LEGOBATMAN 0x009a1e40
 extern i32 PS2_VREZ_W;
 // GLOBAL: LEGOBATMAN 0x009a1e44
@@ -1325,7 +1328,7 @@ extern f32 FRAMETIME;
 extern i32 NetPaused;
 
 // GLOBAL: LEGOBATMAN 0x00a97d30
-extern i32 screendump;
+i32 screendump;
 
 extern i32 editor_active;
 
@@ -1382,7 +1385,7 @@ i32 g_unk00a97d5c; // LevelCompletionFallbackFlagPC
 i32 g_unk00a97d54; // old_pause_state
                    // screendump
 // GLOBAL: LEGOBATMAN 0x00a97d68
-extern i32 (*g_unk00a97d68)(void); // PauseRenderOffFn
+i32 (*g_unk00a97d68)(void); // PauseRenderOffFn
 // GLOBAL: LEGOBATMAN 0x0095f84c
 extern i32 g_unk0095f84c; // clear_screen_onstill
 // GLOBAL: LEGOBATMAN 0x00ab093c

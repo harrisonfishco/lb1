@@ -85,6 +85,9 @@ AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 void CollectionConfigDiagnostic(void);
 i32 g_unk00ad0bf8;
 
+// GLOBAL: LEGOBATMAN 0x00ad0bf0
+i32 g_unk00ad0bf0;
+
 // FUNCTION: LEGOBATMAN 0x0063ffe0
 void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
   NUFPAR *parser = NuFParCreate(file);

@@ -91,7 +91,7 @@ extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d10d0
 u8 g_unk009d10d0;
 // GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 PCDeviceHardwareVertexProcessingPC;
+i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x009d10c8
 u8 g_unk009d10c8;
 
@@ -358,7 +358,7 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d136c
-extern i32 NuHwParameter33;
+i32 NuHwParameter33;
 
 i32 g_unk0094d3b0 = 1;
 extern char g_unk009d1490[];

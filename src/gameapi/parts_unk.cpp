@@ -99,9 +99,9 @@ extern i32 edanim_page_on[8];
 extern EDANIM_PARAM AnimParams[64];
 extern i32 edanim_params_used;
 // GLOBAL: LEGOBATMAN 0x00a28ab8
-extern i32 edanim_page_used[8];
+i32 edanim_page_used[8];
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
-extern NUGSCN_s *edanim_page_scene[8];
+NUGSCN_s *edanim_page_scene[8];
 
 struct DebrisKeyView {
   char pad0[0x186];
@@ -151,7 +151,7 @@ struct DsChunk {
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRIS_INFO **debtab;
 // GLOBAL: LEGOBATMAN 0x009f7890
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
+DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
 i32 freechunkcontrolsptr;
 struct debris_chunk_control_s;
 extern debris_chunk_control_s **freechunkcontrols;
@@ -313,9 +313,9 @@ struct PtEff {
   i32 sound_data[12];
 };
 // GLOBAL: LEGOBATMAN 0x009f7808
-extern char g_credits_flags[0x80];
+char g_credits_flags[0x80];
 struct nuvec_s;
-extern nuvec_s *g_cameraEmitterPos;
+nuvec_s *g_cameraEmitterPos;
 
 struct SOUNDINFO_00558580 {
   char pad0[4];
@@ -324,7 +324,9 @@ struct SOUNDINFO_00558580 {
 };
 struct NUSOUNDINFO;
 // GLOBAL: LEGOBATMAN 0x00a0f7e4
-extern "C" NUSOUNDINFO *g_soundInfo;
+extern "C" {
+NUSOUNDINFO *g_soundInfo;
+}
 // GLOBAL: LEGOBATMAN 0x009e9468
 extern "C" u16 SfxBits[100];
 
@@ -396,7 +398,7 @@ struct DdMaterial {
 extern i32 debris_suspended;
 extern DdMaterial *DebMat[];
 // GLOBAL: LEGOBATMAN 0x00a28ccc
-extern i32 debris_rt;
+i32 debris_rt;
 // GLOBAL: LEGOBATMAN 0x009f79a4
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 i32 DebrisCutSceneMode;
@@ -428,6 +430,9 @@ void NuRndrSetDebBox(NUVEC *);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+
+// GLOBAL: LEGOBATMAN 0x009f79a4
+struct debris_render_chunk_s *ParticleChunkRenderStack[5];
 
 // FUNCTION: LEGOBATMAN 0x0057e1d0
 void DebrisDraw(i32 unused, i32 pass) {
@@ -1205,6 +1210,9 @@ static __inline i32 LpFindPlat(i32 instance) {
   return found;
 }
 
+// GLOBAL: LEGOBATMAN 0x009f78a0
+i32 g_unk009f78a0[8];
+
 // FUNCTION: LEGOBATMAN 0x0057f450
 i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
   i32 page;
@@ -1738,7 +1746,7 @@ struct EdgraIndividualView { // size 0x20
 };
 struct PC_EDGRACLUMP;
 // GLOBAL: LEGOBATMAN 0x00a29528
-extern PC_EDGRACLUMP *GrassClumps;
+PC_EDGRACLUMP *GrassClumps;
 
 struct FadeSource;
 struct FadeMtx;
@@ -1754,6 +1762,15 @@ NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count,
                            f32 near_distance, f32 far_distance);
 void edgraCalculatePage(i8 page, i32 arg);
 void *edgra_page_terrain[8];
+
+// GLOBAL: LEGOBATMAN 0x00a2951c
+i32 EdgraMaxClumps;
+
+// GLOBAL: LEGOBATMAN 0x00a28a90
+void *edgra_page_scene[8];
+
+// GLOBAL: LEGOBATMAN 0x009e8198
+i32 edgra_page_used[8];
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00580330
@@ -1842,7 +1859,16 @@ void edgraStopPage(i8 page) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009f795c
-extern NUMTX *edgra_page_matrix_stack[8];
+NUMTX *edgra_page_matrix_stack[8];
+
+// GLOBAL: LEGOBATMAN 0x00a29530
+i32 *IndGrassClumpsUsed;
+
+// GLOBAL: LEGOBATMAN 0x00a2953c
+i32 edgra_clumps_used;
+
+// GLOBAL: LEGOBATMAN 0x00a29534
+i32 edgra_ind_clumps_used;
 
 // FUNCTION: LEGOBATMAN 0x00580580
 void edgraClearPage(i8 page) {
@@ -1900,7 +1926,7 @@ i32 EdgraMaxIndividualClumps;
 i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
 struct PC_EDGRAINDIVIDUAL;
 // GLOBAL: LEGOBATMAN 0x00a2952c
-extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
+PC_EDGRAINDIVIDUAL *IndGrassClumps;
 
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
@@ -2208,7 +2234,7 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
                               i8 category);
 extern "C" i32 edpp_page_used[8];
-extern i32 g_unk00a29550;
+i32 g_unk00a29550;
 extern i32 debinf_count;
 // GLOBAL: LEGOBATMAN 0x00a2954c
 i32 EdppUseMemcard;
@@ -2442,6 +2468,9 @@ static __forceinline void DebReflectionInline(i32 id, i16 z, i16 y, f32 offset,
     ((DebKeyView *)debkeydata)[id].refl_bounce = bounce;
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00a0fa1c
+i32 g_unk00a0fa1c[8];
 
 // FUNCTION: LEGOBATMAN 0x005813b0
 void FUN_005813b0(void) {
@@ -2957,7 +2986,9 @@ static SyQuery *TerI;
 static SyShape TerrPolyInfo;
 // Not static: the original keeps the TerrImpactPos loads below its store.
 // GLOBAL: LEGOBATMAN 0x009e9530
-extern "C" i16 TerrImpact;
+extern "C" {
+i16 TerrImpact;
+}
 // GLOBAL: LEGOBATMAN 0x009f7800
 static i32 plathitid;
 // GLOBAL: LEGOBATMAN 0x009f7a54

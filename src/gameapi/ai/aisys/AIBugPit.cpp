@@ -528,9 +528,12 @@ struct Unk6a1c90Script {
 // GLOBAL: LEGOBATMAN 0x00ad44fc
 AISTATE *g_unk00ad44fc;
 // GLOBAL: LEGOBATMAN 0x00ad4524
-extern i32 g_unk00ad4524;
+i32 g_unk00ad4524;
 void Unk_006a10a0(...);
 void Unk_006a10b0(...);
+
+// GLOBAL: LEGOBATMAN 0x00ad4514
+i32 condition_has_no_goto;
 
 // FUNCTION: LEGOBATMAN 0x006a1c90
 static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
@@ -762,7 +765,7 @@ extern char g_unk0099dcb8[];
 // GLOBAL: LEGOBATMAN 0x00ad4508
 NULISTHDR *g_unk00ad4508;
 // GLOBAL: LEGOBATMAN 0x00ad4510
-extern NULISTHDR *load_actionshdr;
+NULISTHDR *load_actionshdr;
 
 // keyword "STATE" in table 0x0099dce0
 // FUNCTION: LEGOBATMAN 0x006a22e0
@@ -1838,7 +1841,7 @@ i32 Action_SetHearDistance(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad6960
-extern nuvec_s *(*GetAICreatureOriginFn)(AISYS_s *sys, AIPACKET_s *packet);
+nuvec_s *(*GetAICreatureOriginFn)(AISYS_s *sys, AIPACKET_s *packet);
 
 // FUNCTION: LEGOBATMAN 0x006a57a0
 i32 Action_ResetToOrigin(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -8206,7 +8209,7 @@ i32 geom;
 i32 g_unk00ad6954;
 i32 g_unk00ad6958;
 // GLOBAL: LEGOBATMAN 0x00ad695c
-extern AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
+AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
 
 struct Unk6af250Inner {
   char pad0[0xa8];
@@ -11143,9 +11146,9 @@ void Unk_006b4fc0(void) {
 // GLOBAL: LEGOBATMAN 0x0099e284
 extern u8 AiLoadActivationDifficulty;
 // GLOBAL: LEGOBATMAN 0x00ad52cc
-extern u8 AiLoadMinimumRespawnCount;
+u8 AiLoadMinimumRespawnCount;
 // GLOBAL: LEGOBATMAN 0x00ad52cd
-extern u8 AiLoadMaximumRespawnCount;
+u8 AiLoadMaximumRespawnCount;
 // GLOBAL: LEGOBATMAN 0x00ad68d0
 f32 AiLoadMinimumRespawnTime;
 // GLOBAL: LEGOBATMAN 0x00ad68d4

@@ -253,9 +253,9 @@ u8 g_unk009ce74e;
 // GLOBAL: LEGOBATMAN 0x009ce74f
 u8 g_unk009ce74f;
 // GLOBAL: LEGOBATMAN 0x009ce760
-extern i32 g_aabGhostCount;
+i32 g_aabGhostCount;
 // GLOBAL: LEGOBATMAN 0x009ce764
-extern Unk005014a0Obj *g_aabGhosts[7];
+Unk005014a0Obj *g_aabGhosts[7];
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 

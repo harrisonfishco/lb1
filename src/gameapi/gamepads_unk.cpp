@@ -1052,7 +1052,7 @@ void UpdateRepeatSfx(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a95d90
-extern i32 (*g_unk00a95d90)(i32 a);
+i32 (*g_unk00a95d90)(i32 a);
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x0094eaa8
@@ -1170,7 +1170,7 @@ extern ClimbType_s ClimbTypes[32];
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00a95da8
-extern void *g_unk00a95da8;
+void *g_unk00a95da8;
 
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);

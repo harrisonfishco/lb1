@@ -80,7 +80,7 @@ extern EDATA_s *EDataList;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca558
-extern Unk_LastAData *LastAData;
+Unk_LastAData *LastAData;
 
 // GLOBAL: LEGOBATMAN 0x009ca3f0
 extern nuhspecial_s Credits_Specials[];
@@ -910,7 +910,7 @@ i32 g_unk009ca1bc[8];
 i32 g_unk009ca1e0[16];
 struct Unk601a40Obj;
 // GLOBAL: LEGOBATMAN 0x009ca220
-extern Unk601a40Obj *g_unk009ca220;
+Unk601a40Obj *g_unk009ca220;
 // GLOBAL: LEGOBATMAN 0x009ca22c
 i32 g_unk009ca22c[4];
 // GLOBAL: LEGOBATMAN 0x009ca23c
@@ -1117,7 +1117,7 @@ i32 g_unk0093fa64 = -1;
 struct AREADATA_s;
 extern i32 FreePlay;
 struct LEVELDATA_s;
-extern LEVELDATA_s *LastLData;
+LEVELDATA_s *LastLData;
 extern char g_unk00ab3672;
 extern i16 g_unk009363b4;
 extern i16 g_unk009363b8;
@@ -1228,7 +1228,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *, GameObject_s *, i32, nuhspecial_s *,
 // GLOBAL: LEGOBATMAN 0x0093fa64
 extern i32 g_unk0093fa64;
 // GLOBAL: LEGOBATMAN 0x009ca224
-extern volatile i32 g_unk009ca224;
+volatile i32 g_unk009ca224;
 // GLOBAL: LEGOBATMAN 0x009ca970
 static Unk4a6580Gc *g_unk009ca970;
 // GLOBAL: LEGOBATMAN 0x009ca97c
@@ -1880,7 +1880,7 @@ extern i32 g_unk00aca44c;
 i32 g_unk00aca454;
 i32 g_unk00aca458;
 // GLOBAL: LEGOBATMAN 0x00aca450
-extern u32 g_itemMask;
+u32 g_itemMask;
 i32 g_unk00ab0854;
 i32 g_unk00ab086c;
 // GLOBAL: LEGOBATMAN 0x00acb068
@@ -2274,9 +2274,9 @@ struct LEVELFIXUP;
 void Levels_FixUp(LEVELFIXUP *fixup);
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
 extern LEVELFIXUP LevelFixupTable[];
-extern LEVELDATA_s *TITLES_LDATA;
-extern LEVELDATA_s *STATUS_LDATA;
-extern LEVELDATA_s *CREDITS_LDATA;
+LEVELDATA_s *TITLES_LDATA;
+LEVELDATA_s *STATUS_LDATA;
+LEVELDATA_s *CREDITS_LDATA;
 // GLOBAL: LEGOBATMAN 0x009ca7a4
 extern LEVELDATA_s *BatcaveLevels[6];
 extern LEVELDATA_s *BatcaveLevelE;
@@ -3561,8 +3561,8 @@ extern TIMER g_unk00a96040;
 extern TIMER g_unk00a95fd0;
 extern f32 g_unk009cb090;
 i32 g_unk00ab0870;
-extern i32 g_unk00ab0840;
-extern i32 g_unk00ab0844;
+i32 g_unk00ab0840;
+i32 g_unk00ab0844;
 extern i32 g_unk00ab0878[];
 extern i32 g_unk00ab087c;
 struct DOOR_s;
@@ -3572,7 +3572,7 @@ extern i32 g_unk00ac9fec;
 // GLOBAL: LEGOBATMAN 0x009c6234
 extern void *BombGenerator_PlayerBomb[2];
 extern i32 g_unk009c6238;
-extern i32 g_unk00aca8c8;
+i32 g_unk00aca8c8;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void SuperCounters_Reset(i32 area);
 struct TIMER_s;
@@ -3580,6 +3580,9 @@ void ResetTimer(TIMER_s *timer, f32 reset_time);
 void NewAreaMusicChanges(void);
 void ClearTakeOverObjectSys(void);
 void Door_Reset(void);
+
+// GLOBAL: LEGOBATMAN 0x009c5a04
+i32 g_unk009c5a04;
 
 // FUNCTION: LEGOBATMAN 0x004abda0
 void FUN_004abda0(void) {
@@ -3685,9 +3688,9 @@ i32 g_unk00aca58c;
 // GLOBAL: LEGOBATMAN 0x00aca590
 i32 g_unk00aca590;
 // GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 VehicleArea;
+i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00aca57c
-extern i32 g_unk00aca57c;
+i32 g_unk00aca57c;
 // GLOBAL: LEGOBATMAN 0x00aca41c
 i32 g_unk00aca41c;
 // GLOBAL: LEGOBATMAN 0x009ca994

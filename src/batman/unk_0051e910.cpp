@@ -46,7 +46,7 @@ struct Unk0051e910 {
 
 i8 PcInputActionOrder[20];
 // GLOBAL: LEGOBATMAN 0x009cff64
-extern i32 (*PcInputCommandFilter)(i32, i32);
+i32 (*PcInputCommandFilter)(i32, i32);
 
 struct PC_INPUT_HASHBIND {
   u8 kind;
@@ -705,7 +705,7 @@ void PC_INPUT_RUNTIME::SetKeyboardUiOverride(i32 value) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cff88
-extern i32 g_PcInputValue;
+i32 g_PcInputValue;
 
 // FUNCTION: LEGOBATMAN 0x0051df60
 void Unk_0051df60(void) {}
@@ -1977,9 +1977,9 @@ extern volatile u8 PcKeyQueueModifiers[256];
 
 extern volatile u8 PcKeyQueueScanCodes[256];
 
-extern volatile u8 PcKeyQueueHead;
+volatile u8 PcKeyQueueHead;
 
-extern volatile u8 PcKeyQueueTail;
+volatile u8 PcKeyQueueTail;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp

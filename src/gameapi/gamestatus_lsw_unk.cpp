@@ -1697,6 +1697,9 @@ void FUN_0064ef10(i32 count, i32 id) {
   FUN_0063e140(1.0f);
 }
 
+// GLOBAL: LEGOBATMAN 0x00acb830
+u8 *Game_CharacterSave;
+
 // FUNCTION: LEGOBATMAN 0x0064f380
 int FUN_0064f380(u8 *p) {
   int n = 0;
@@ -1782,7 +1785,7 @@ extern i32 menu_flash;
 extern f32 menu_pulsate;
 extern i32 g_unk00966b58;
 extern i32 g_unk00966b5c;
-extern i32 g_unk00ad1a08;
+i32 g_unk00ad1a08;
 extern u8 MENUENTRYR;
 extern u8 MENUFLASH0R;
 extern u8 MENUFLASH1G;

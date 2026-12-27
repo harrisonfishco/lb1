@@ -100,9 +100,9 @@ i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ab06e0
-extern void (*g_unk00ab06e0)();
+void (*g_unk00ab06e0)();
 // GLOBAL: LEGOBATMAN 0x00ab06e8
-extern void *g_unk00ab06e8;
+void *g_unk00ab06e8;
 
 // FUNCTION: LEGOBATMAN 0x005b6d20
 static void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ *object, u8 version) {
@@ -1077,7 +1077,7 @@ GIZOBSTACLE *GizObstacle_FindNearest(GIZOBSTACLESYS *sys, nuvec_s *position,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab06e4
-extern void (*g_unk00ab06e4)(void *world, void *obstacle);
+void (*g_unk00ab06e4)(void *world, void *obstacle);
 
 void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 numtx_s *unk);

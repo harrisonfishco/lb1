@@ -340,7 +340,7 @@ unsigned int nuspecial_draw_state;
 
 struct Unk73a000Material;
 // GLOBAL: LEGOBATMAN 0x029f3f68
-extern Unk73a000Material **nurndr_forced_mtl_table;
+Unk73a000Material **nurndr_forced_mtl_table;
 
 // GLOBAL: LEGOBATMAN 0x029f3f6c
 int nurndr_nforced_mtls;
@@ -881,7 +881,7 @@ nulight_s *nuspecial_shadowlights[4];
 extern int nuspecial_shadowLightHaveClipOverrides;
 
 // GLOBAL: LEGOBATMAN 0x029ee850
-extern int nuspecial_shadowLightClipOverrides[4];
+int nuspecial_shadowLightClipOverrides[4];
 
 // FUNCTION: LEGOBATMAN 0x0070fe20
 void NuSpecialAddShadowLight(nulight_s *light) {
@@ -1049,12 +1049,12 @@ void NuSplineGetRandomPoint(nugspline_s *spline, nuvec_s *point) {
   NuVecLerp(point, start, end, (f32)((rand() & 0x7fff) * (1.0 / 32768.0)));
 }
 
-extern i32 g_unk029edb20[16];
+i32 g_unk029edb20[16];
 
-extern i32 g_unk029f3f40;
+i32 g_unk029f3f40;
 
 // GLOBAL: LEGOBATMAN 0x029f3f38
-extern u32 NuQFntMode;
+u32 NuQFntMode;
 
 // FUNCTION: LEGOBATMAN 0x007101c0
 void Unk_007101c0(i32 value) { NuQFntMode = value; }
@@ -1099,7 +1099,7 @@ void NuQFntSetICGap(VUFNT *font, f32 ic_gap) {
   }
 }
 
-extern f32 nuqfnt_space_width;
+f32 nuqfnt_space_width;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710260
@@ -1117,15 +1117,15 @@ extern f32 qfnt_height_scale;
 
 extern f32 qfnt_len_scale;
 
-extern f32 qfnt_offscale_y;
+f32 qfnt_offscale_y;
 
-extern f32 qfnt_offscale_x;
+f32 qfnt_offscale_x;
 
 extern f32 qfnt_rezscale_h;
 
 extern f32 qfnt_rezscale_w;
 
-extern i32 nuqfnt_cs_mode;
+i32 nuqfnt_cs_mode;
 // FUNCTION: LEGOBATMAN 0x00710270
 float NuQFntGetLengthScale(void) { return qfnt_len_scale; }
 
@@ -1288,7 +1288,7 @@ void NuQFntUTF8toQCode(VUFNT *font, char *text, u16 *encoded) {
 }
 
 struct vufnt_s;
-extern vufnt_s *system_qfont;
+vufnt_s *system_qfont;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
 // FUNCTION: LEGOBATMAN 0x007105a0

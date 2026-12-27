@@ -110,7 +110,7 @@ typedef struct GIZBUILDITPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x009604c8
 extern i32 g_unk009604c8; // the build-it special move
 // GLOBAL: LEGOBATMAN 0x00abe218
-extern void *GizBuildIt_FinishFn;
+void *GizBuildIt_FinishFn;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -188,8 +188,8 @@ NUMTX *NuSpecialGetDrawMtx(void *special);
 void NuSpecialSetDrawMtx(void *special, NUMTX *mtx);
 }
 // GLOBAL: LEGOBATMAN 0x00abe208
-extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
-                                        nuvec_s *result, u16 *angle);
+i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
+                                 nuvec_s *result, u16 *angle);
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s v010;
@@ -992,7 +992,7 @@ i32 FUN_005cc900(Unk5cc900Obj *obj) {
 void GameAnimSet_DrawReflection(struct GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 NUMTX *matrix);
 // GLOBAL: LEGOBATMAN 0x00abe214
-extern void *g_unk00abe214;
+void *g_unk00abe214;
 
 // FUNCTION: LEGOBATMAN 0x005cca60
 void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
@@ -1557,7 +1557,7 @@ f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
 // GLOBAL: LEGOBATMAN 0x00abe204
 f32 BuilditHopSfxWait;
 // GLOBAL: LEGOBATMAN 0x00abe20c
-extern void *g_unk00abe20c;
+void *g_unk00abe20c;
 
 // A set piece with its running animation (Unk5ccee0Part with the special).
 struct BuildItAnimPiece {

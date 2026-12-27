@@ -73,7 +73,7 @@ struct AiMaskOwner {
   AiMaskList *list;
 };
 // GLOBAL: LEGOBATMAN 0x00ab0800
-extern u32 LEGO_AIPATHCNX_BLOCKAGE;
+u32 LEGO_AIPATHCNX_BLOCKAGE;
 
 struct AiAlertObj;
 
@@ -1751,7 +1751,7 @@ struct UnkTargetView {
   u8 b24c; // 0x24c
 };
 
-extern i32 g_unkac74ec;
+i32 g_unkac74ec;
 void Batman_GameAISysInit(void);
 
 struct CharItemsView {
@@ -2036,7 +2036,7 @@ extern AIACTIONENTRY_s g_unk0093bb98[];
 extern AICONDITIONENTRY_s g_unk0093b148[];
 extern SECURITYDOORTYPE_s g_unk00937be0[];
 void *g_unk00ad6948;
-extern i32 (*g_unk00ad694c)(i32 type, char *name);
+i32 (*g_unk00ad694c)(i32 type, char *name);
 extern f32 default_path_heighttol;
 extern u8 AiLoadActivationDifficulty;
 // GLOBAL: LEGOBATMAN 0x00ad52cc
@@ -4121,16 +4121,16 @@ i32 active_goody_count;
 // GLOBAL: LEGOBATMAN 0x00ad68e8
 i32 active_baddy_count;
 // GLOBAL: LEGOBATMAN 0x00ab080c
-extern u32 LEGO_AIPATHCNX_WALLSHUFFLE; // wall shuffle
+u32 LEGO_AIPATHCNX_WALLSHUFFLE; // wall shuffle
 // GLOBAL: LEGOBATMAN 0x00ab0804
-extern u32 LEGO_AIPATHCNX_UNK1000000;
+u32 LEGO_AIPATHCNX_UNK1000000;
 // GLOBAL: LEGOBATMAN 0x00ab07fc
-extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1; // climb
+u32 LEGO_AIPATHCNX_VARIANT_FLAG1; // climb
 // GLOBAL: LEGOBATMAN 0x00ab0808
 u32 g_unk00ab0808;
 // blockage
 // GLOBAL: LEGOBATMAN 0x00ab0810
-extern u32 LEGO_AIPATHCNX_JUMP; // jump
+u32 LEGO_AIPATHCNX_JUMP; // jump
 // GLOBAL: LEGOBATMAN 0x00ab0814
 u32 g_unk00ab0814; // glide
 // GLOBAL: LEGOBATMAN 0x00ab0834
@@ -7474,7 +7474,7 @@ f32 Condition_MissionWon(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab084c
-extern i32 ChallengeMode;
+i32 ChallengeMode;
 
 // FUNCTION: LEGOBATMAN 0x00450710
 f32 Condition_ChallengeMode(AISYS_s *sys, AISCRIPTPROCESS_s *process,

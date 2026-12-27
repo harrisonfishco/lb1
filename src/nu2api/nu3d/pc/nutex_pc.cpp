@@ -518,6 +518,9 @@ i32 Unk_006e47d0(void) { return 0; }
 i32 Unk_006e47e0(void) { return 0; }
 
 struct nueffecttex_s;
+// GLOBAL: LEGOBATMAN 0x0299656c
+u8 g_unk0299656c[32];
+
 // FUNCTION: LEGOBATMAN 0x006e47f0
 void NuEffectTexDestroy(nueffecttex_s *t_) {
   Unk6e47f0Tex *t = (Unk6e47f0Tex *)t_;
@@ -1280,7 +1283,7 @@ u8 *Unk_006e5750(void) { return ((u8 *)&g_rndr_b109c0); }
 
 struct Unk006effa0Dev;
 // GLOBAL: LEGOBATMAN 0x029dcbf4
-extern Unk006effa0Dev *g_rndr_29dcbf4;
+Unk006effa0Dev *g_rndr_29dcbf4;
 
 // FUNCTION: LEGOBATMAN 0x006e5760
 static void FUN_006e5760(i32 mode) {

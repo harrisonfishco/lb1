@@ -619,7 +619,7 @@ void MenuRememberCursor(MENU *menu) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad7304
-extern i32 MenuA;
+i32 MenuA;
 // GLOBAL: LEGOBATMAN 0x00ad72e8
 i32 MenuValidated;
 // GLOBAL: LEGOBATMAN 0x00ad72c8
@@ -1223,6 +1223,9 @@ void Unk_006c03f0(void) {}
 // FUNCTION: LEGOBATMAN 0x006c0400
 void Unk_006c0400(void) {}
 
+// GLOBAL: LEGOBATMAN 0x00ad72dc
+i32 Menu_Overwriteflag;
+
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0410
 void MenuEnterSaveConfirm(MENU *menu) {
@@ -1503,6 +1506,9 @@ void MenuUpdateDeleting(MENU *menu) {
     BackupMenu();
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00ad7384
+i32 memcard_saveneeded;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0a40
