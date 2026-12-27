@@ -1746,7 +1746,7 @@ Unk510930Obj *g_unk009ced94;
 Unk510930Obj *g_unk009cefc4;
 Unk510930Obj *g_unk009cedf0;
 // GLOBAL: LEGOBATMAN 0x009ca300
-extern nuhspecial_s g_unk5081e0_lights[6];
+extern nuhspecial_s LevHSpecial[88];
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
@@ -1778,15 +1778,15 @@ Cam00705500 *NuDynamicLightAlloc(void);
 
 // FUNCTION: LEGOBATMAN 0x0050a9f0
 void EvilArctic_A_Init(WORLDINFO_s *world) {
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)g_unk5081e0_lights),
+  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)LevHSpecial),
                 "spotlight1null", 0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&g_unk5081e0_lights[1]),
+  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&LevHSpecial[1]),
                 "spotlight2null", 0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&g_unk5081e0_lights[2]),
+  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&LevHSpecial[2]),
                 "spotlight1_HL", 0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)&g_unk5081e0_lights[3],
-                "spotlight2_HL", 0);
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&g_unk5081e0_lights[4]),
+  NuSpecialFind(world->scn140, (nuhspecial_s *)&LevHSpecial[3], "spotlight2_HL",
+                0);
+  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)&LevHSpecial[4]),
                 "arrow_lightson", 0);
   g_unk009cec78 = NULL;
   g_unk009cec78 = (Unk0050b6a0Obj *)NuDynamicLightAlloc();
@@ -1821,11 +1821,11 @@ void FUN_0050ab50(void) {
     *(u32 *)((char *)go + 0x1418) |= 0x8000000;
   if (g_unk009cec78 != NULL &&
       NuSpecialGetVisibilityFn(
-          (nuhspecial_s *)(((char *)g_unk5081e0_lights) + 0x30))) {
+          (nuhspecial_s *)(((char *)LevHSpecial) + 0x30))) {
     nuvec_s *from =
-        NuSpecialGetDrawPos((nuhspecial_s *)(((char *)g_unk5081e0_lights)));
-    nuvec_s *to = NuSpecialGetDrawPos(
-        (nuhspecial_s *)(((char *)g_unk5081e0_lights) + 0x18));
+        NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial)));
+    nuvec_s *to =
+        NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial) + 0x18));
     NuVecSub(&d, to, from);
     NuVecNorm(&d, &d);
     View50b7f0Vec e;
@@ -1840,17 +1840,17 @@ void FUN_0050ab50(void) {
     g_unk009cec78->f4 = 1;
     g_unk009cec78->c48 = c;
     *(nuvec_s *)&A =
-        *NuSpecialGetDrawPos((nuhspecial_s *)(((char *)g_unk5081e0_lights)));
+        *NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial)));
     A.y = A.y + g_unk0094562c;
     Unk0050b6a0Set(g_unk009cec78->v10, A.x, A.y, A.z, 1.0f);
   }
   if (g_unk009ceaec != NULL &&
       NuSpecialGetVisibilityFn(
-          (nuhspecial_s *)(((char *)g_unk5081e0_lights) + 0x30))) {
-    nuvec_s *from = NuSpecialGetDrawPos(
-        (nuhspecial_s *)(((char *)g_unk5081e0_lights) + 0xc));
-    nuvec_s *to = NuSpecialGetDrawPos(
-        (nuhspecial_s *)(((char *)g_unk5081e0_lights) + 0x24));
+          (nuhspecial_s *)(((char *)LevHSpecial) + 0x30))) {
+    nuvec_s *from =
+        NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial) + 0xc));
+    nuvec_s *to =
+        NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial) + 0x24));
     NuVecSub(&d, to, from);
     NuVecNorm(&d, &d);
     View50b7f0Vec e;
@@ -1864,8 +1864,8 @@ void FUN_0050ab50(void) {
     g_unk009ceaec->f34 = g_unk00945624;
     g_unk009ceaec->f4 = 1;
     g_unk009ceaec->c48 = c;
-    *(nuvec_s *)&A = *NuSpecialGetDrawPos(
-        (nuhspecial_s *)(((char *)g_unk5081e0_lights) + 0xc));
+    *(nuvec_s *)&A =
+        *NuSpecialGetDrawPos((nuhspecial_s *)(((char *)LevHSpecial) + 0xc));
     A.y = A.y + g_unk0094562c;
     Unk0050b6a0Set(g_unk009ceaec->v10, A.x, A.y, A.z, 1.0f);
   }
@@ -2039,7 +2039,7 @@ void EvilSlums_D_Reset(WORLDINFO_s *world) {
   g_unk009ca26c = CheckGizAIMessage(gizaimessagesys, "StopPlayingHint", 0);
   g_unk009cedb4 = g_unk00936510;
   g_unk009cef78 = IconScene_FindById(g_unk009cedb4);
-  NuSpecialFind(g_unk009cef78, (nuhspecial_s *)((char *)g_unk5081e0_lights),
+  NuSpecialFind(g_unk009cef78, (nuhspecial_s *)((char *)LevHSpecial),
                 "ICON_POLICETRUCK", 0);
 }
 
@@ -2064,8 +2064,7 @@ void FUN_00510930(void) {
       flags[2] = g_unk009cedf0->flags;
     }
     ((void (*)(u16 *, NUVEC *, f32 *, i32, i32, i32))FUN_004e07b0)(
-        (u16 *)vols, (NUVEC *)flags, NULL, 3, (i32)((char *)g_unk5081e0_lights),
-        0);
+        (u16 *)vols, (NUVEC *)flags, NULL, 3, (i32)((char *)LevHSpecial), 0);
   }
 }
 
@@ -3176,7 +3175,7 @@ void FortBloxVillain_A_Reset(WORLDINFO_s *world) {
     NuVecAdd(&g_unk009ce96c, &g_unk009ce96c,
              &((GameObject_s *)(*(char **)g_unk009c9fd0))->v80);
   }
-  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)g_unk5081e0_lights),
+  NuSpecialFind(world->scn140, (nuhspecial_s *)((char *)LevHSpecial),
                 "LightCone", 0);
   (*(char **)&g_unk009c9fd4) =
       (char *)GetNamedGameObject(world->aiSys2bf8, "swatvan_1");
@@ -3291,10 +3290,10 @@ void FUN_005051d0(char *self) {
     SeekVec(&g_unk009ce96c, &g_unk009ce96c, &off, 5.0f);
   }
   *(nuvec_s **)(self + 0x12c4) = &g_unk009ce96c;
-  if (NuSpecialExistsFn((nuhspecial_s *)((char *)g_unk5081e0_lights))) {
+  if (NuSpecialExistsFn((nuhspecial_s *)((char *)LevHSpecial))) {
     NuMtxSetTranslation(&mtx, base);
     NuMtxInvLookAtY(&mtx, &g_unk009ce96c);
-    NuSpecialSetDrawMtx((nuhspecial_s *)((char *)g_unk5081e0_lights), &mtx);
+    NuSpecialSetDrawMtx((nuhspecial_s *)((char *)LevHSpecial), &mtx);
   }
 }
 

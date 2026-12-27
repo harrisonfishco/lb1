@@ -182,7 +182,7 @@ f32 g_alertConstB = 2.0f;
 nuvec_s g_unk009c5fc8;
 AiAlertObj *g_alertObjA;
 f32 g_unk009c5ffc;
-extern nuvec_s g_alertPosB;
+nuvec_s g_alertPosB;
 AiAlertObj *g_alertObjB;
 f32 g_alertTimerB;
 

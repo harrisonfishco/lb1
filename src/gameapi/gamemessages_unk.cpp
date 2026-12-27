@@ -32,17 +32,27 @@ extern ADDGAMEMSG AddGameMsg_Default;
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
-struct Unk5d31f0Slot {
-  u8 active;
-  char pad1[0x117];
-};
-extern Unk5d31f0Slot g_unk00abe3f4[128];
+// 0x118 bytes per message; only the fields FindGameMsgs reads are declared.
+typedef struct GAMEMESSAGE_s {
+  u8 pad000[0x94];
+  u8 f94;
+  u8 pad95[0xfc - 0x95];
+  u8 active; // 0xfc
+  u8 padfd[0x101 - 0xfd];
+  i8 player; // 0x101
+  i8 type;   // 0x102
+  u8 pad103[0x118 - 0x103];
+} GAMEMESSAGE_s;
+
+// GLOBAL: LEGOBATMAN 0x00abe2f8
+GAMEMESSAGE_s GameMsgs[128];
 
 // FUNCTION: LEGOBATMAN 0x005d31f0
 void ResetGameMessages(void) {
-  Unk5d31f0Slot *p;
-  for (p = g_unk00abe3f4; (i32)p < (i32)(g_unk00abe3f4 + 128); p++) {
-    p->active = 0;
+  u8 *p;
+  for (p = &GameMsgs[0].active; (i32)p < (i32)&GameMsgs[128].active;
+       p += sizeof(GAMEMESSAGE_s)) {
+    *p = 0;
   }
 }
 
@@ -83,7 +93,6 @@ typedef struct AGMSlot {
 } AGMSlot;
 
 struct GAMEMESSAGE_s;
-extern GAMEMESSAGE_s GameMsgs[];
 i32 GameMessageIndex;
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
@@ -395,21 +404,6 @@ DETONATORSYS_s *Detonator;
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-
-// 0x118 bytes per message; only the fields FindGameMsgs reads are declared.
-typedef struct GAMEMESSAGE_s {
-  u8 pad000[0x94];
-  u8 f94;
-  u8 pad95[0xfc - 0x95];
-  u8 active; // 0xfc
-  u8 padfd[0x101 - 0xfd];
-  i8 player; // 0x101
-  i8 type;   // 0x102
-  u8 pad103[0x118 - 0x103];
-} GAMEMESSAGE_s;
-
-// GLOBAL: LEGOBATMAN 0x00abe2f8
-extern GAMEMESSAGE_s GameMsgs[128];
 
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
                                  NUMTX *matrix);

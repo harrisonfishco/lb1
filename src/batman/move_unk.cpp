@@ -10817,10 +10817,6 @@ f32 g_unk00942e94 = 4.0f;
 extern i16 g_unk00936400;
 // GLOBAL: LEGOBATMAN 0x009c5fd4
 extern nuvec_s g_alertPosB;
-// GLOBAL: LEGOBATMAN 0x009c5fd8
-f32 g_unk009c5fd8;
-// GLOBAL: LEGOBATMAN 0x009c5fdc
-f32 g_unk009c5fdc;
 // GLOBAL: LEGOBATMAN 0x009c6000
 extern AiAlertObj *g_alertObjB;
 
@@ -10843,11 +10839,11 @@ static void FUN_004ccc30(char *o) {
     }
     if (a && g_alertObjB != 0 && WORLD->p2ad8[*(i16 *)(o + 0x15b6)] != 0) {
       nuvec_s d;
-      d.x = (*(f32 *)&g_alertPosB) - *(f32 *)(o + 0x80);
+      d.x = g_alertPosB.x - *(f32 *)(o + 0x80);
       if (d.x < *(f32 *)(o + 0x234)) {
-        d.z = g_unk009c5fdc - *(f32 *)(o + 0x88);
+        d.z = g_alertPosB.z - *(f32 *)(o + 0x88);
         if (d.z < *(f32 *)(o + 0x234)) {
-          d.y = g_unk009c5fd8 - *(f32 *)(o + 0x84);
+          d.y = g_alertPosB.y - *(f32 *)(o + 0x84);
           if (d.y < *(f32 *)(o + 0x238) && d.y > *(f32 *)(o + 0x23c)) {
             f32 dist = d.x * d.x + d.z * d.z;
             if (dist < *(f32 *)(o + 0x234) * *(f32 *)(o + 0x234))

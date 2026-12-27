@@ -492,38 +492,10 @@ struct Unk507d70Turret {
 };
 
 // GLOBAL: LEGOBATMAN 0x009ceaf0
-extern Unk507d70Turret g_unk507d70_turrets[3];
+Unk507d70Turret g_unk507d70_turrets[3];
 
-// GLOBAL: LEGOBATMAN 0x009ceaf8
-GIZAIMESSAGE_s *g_unk507d70_spotlight1;
-// GLOBAL: LEGOBATMAN 0x009ceafc
-nuhspecial_s g_unk507d70_detect1;
-// GLOBAL: LEGOBATMAN 0x009ceb08
-AIAREA_s *g_unk507d70_area1;
-// GLOBAL: LEGOBATMAN 0x009ceb0c
-TORPEDOPACKET_s *g_unk507d70_packet1;
-// GLOBAL: LEGOBATMAN 0x009ceb18
-GIZTURRET_s *g_unk507d70_turret2;
-// GLOBAL: LEGOBATMAN 0x009ceb20
-GIZAIMESSAGE_s *g_unk507d70_spotlight2;
-// GLOBAL: LEGOBATMAN 0x009ceb24
-nuhspecial_s g_unk507d70_detect2;
-// GLOBAL: LEGOBATMAN 0x009ceb30
-AIAREA_s *g_unk507d70_area2;
-// GLOBAL: LEGOBATMAN 0x009ceb34
-TORPEDOPACKET_s *g_unk507d70_packet2;
-// GLOBAL: LEGOBATMAN 0x009ceb40
-GIZTURRET_s *g_unk507d70_turret3;
-// GLOBAL: LEGOBATMAN 0x009ceb48
-GIZAIMESSAGE_s *g_unk507d70_spotlight3;
-// GLOBAL: LEGOBATMAN 0x009ceb4c
-nuhspecial_s g_unk507d70_detect3;
-// GLOBAL: LEGOBATMAN 0x009ceb58
-AIAREA_s *g_unk507d70_area3;
-// GLOBAL: LEGOBATMAN 0x009ceb5c
-TORPEDOPACKET_s *g_unk507d70_packet3;
 // GLOBAL: LEGOBATMAN 0x009ca300
-extern nuhspecial_s g_unk5081e0_lights[6];
+extern nuhspecial_s LevHSpecial[88];
 // GLOBAL: LEGOBATMAN 0x009ceb68
 Unk507d70Anim *g_unk507d70_anims[3];
 
@@ -536,51 +508,51 @@ GIZAIMESSAGE_s *g_unk507d70_attack_message;
 
 // FUNCTION: LEGOBATMAN 0x00507d70
 void EvilHarbourC_Reset(WORLDINFO_s *world) {
-  (*(GIZTURRET_s **)g_unk507d70_turrets) = GizTurret_FindByName(
+  g_unk507d70_turrets[0].turret = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret1");
-  g_unk507d70_spotlight1 =
+  g_unk507d70_turrets[0].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight1", 0);
-  g_unk507d70_area1 = AISysFindArea(world->aiSys2bf8, "Spot1");
-  NuSpecialFind(world->scn140, &g_unk507d70_detect1, "detect1", 1);
-  if (g_unk507d70_packet1 == 0) {
-    g_unk507d70_packet1 = (TORPEDOPACKET_s *)GetTorpedoPacket();
+  g_unk507d70_turrets[0].area = AISysFindArea(world->aiSys2bf8, "Spot1");
+  NuSpecialFind(world->scn140, &g_unk507d70_turrets[0].detect, "detect1", 1);
+  if (g_unk507d70_turrets[0].packet == 0) {
+    g_unk507d70_turrets[0].packet = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
-  g_unk507d70_turret2 = GizTurret_FindByName(
+  g_unk507d70_turrets[1].turret = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret4");
-  g_unk507d70_spotlight2 =
+  g_unk507d70_turrets[1].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight2", 0);
-  g_unk507d70_area2 = AISysFindArea(world->aiSys2bf8, "Spot2");
-  NuSpecialFind(world->scn140, &g_unk507d70_detect2, "detect2", 1);
-  if (g_unk507d70_packet2 == 0) {
-    g_unk507d70_packet2 = (TORPEDOPACKET_s *)GetTorpedoPacket();
+  g_unk507d70_turrets[1].area = AISysFindArea(world->aiSys2bf8, "Spot2");
+  NuSpecialFind(world->scn140, &g_unk507d70_turrets[1].detect, "detect2", 1);
+  if (g_unk507d70_turrets[1].packet == 0) {
+    g_unk507d70_turrets[1].packet = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
-  g_unk507d70_turret3 = GizTurret_FindByName(
+  g_unk507d70_turrets[2].turret = GizTurret_FindByName(
       *(GIZTURRETSYS_s **)((u8 *)world + 0x47cc), "turret3");
-  g_unk507d70_spotlight3 =
+  g_unk507d70_turrets[2].spotlight =
       CheckGizAIMessage(gizaimessagesys, "Onspotlight3", 0);
-  g_unk507d70_area3 = AISysFindArea(world->aiSys2bf8, "Spot3");
-  NuSpecialFind(world->scn140, &g_unk507d70_detect3, "detect3", 1);
-  if (g_unk507d70_packet3 == 0) {
-    g_unk507d70_packet3 = (TORPEDOPACKET_s *)GetTorpedoPacket();
+  g_unk507d70_turrets[2].area = AISysFindArea(world->aiSys2bf8, "Spot3");
+  NuSpecialFind(world->scn140, &g_unk507d70_turrets[2].detect, "detect3", 1);
+  if (g_unk507d70_turrets[2].packet == 0) {
+    g_unk507d70_turrets[2].packet = (TORPEDOPACKET_s *)GetTorpedoPacket();
   }
   g_unk009c9fd0[0] = GetNamedGameObject(world->aiSys2bf8, "boss");
-  NuSpecialFind(world->scn140, &g_unk5081e0_lights[0], "beam1", 0);
-  NuSpecialFind(world->scn140, &g_unk5081e0_lights[1], "beam2", 0);
-  NuSpecialFind(world->scn140, &g_unk5081e0_lights[2], "beam3", 0);
-  NuSpecialFind(world->scn140, &g_unk5081e0_lights[3], "searchlight1", 0);
-  NuSpecialFind(world->scn140, &g_unk5081e0_lights[4], "searchlight2", 0);
-  NuSpecialFind(world->scn140, &g_unk5081e0_lights[5], "searchlight3", 0);
-  if (NuSpecialExistsFn(&g_unk5081e0_lights[3])) {
+  NuSpecialFind(world->scn140, &LevHSpecial[0], "beam1", 0);
+  NuSpecialFind(world->scn140, &LevHSpecial[1], "beam2", 0);
+  NuSpecialFind(world->scn140, &LevHSpecial[2], "beam3", 0);
+  NuSpecialFind(world->scn140, &LevHSpecial[3], "searchlight1", 0);
+  NuSpecialFind(world->scn140, &LevHSpecial[4], "searchlight2", 0);
+  NuSpecialFind(world->scn140, &LevHSpecial[5], "searchlight3", 0);
+  if (NuSpecialExistsFn(&LevHSpecial[3])) {
     g_unk507d70_anims[0] =
-        (Unk507d70Anim *)NuSpecialGetInstAnim(&g_unk5081e0_lights[3]);
+        (Unk507d70Anim *)NuSpecialGetInstAnim(&LevHSpecial[3]);
   }
-  if (NuSpecialExistsFn(&g_unk5081e0_lights[4])) {
+  if (NuSpecialExistsFn(&LevHSpecial[4])) {
     g_unk507d70_anims[1] =
-        (Unk507d70Anim *)NuSpecialGetInstAnim(&g_unk5081e0_lights[4]);
+        (Unk507d70Anim *)NuSpecialGetInstAnim(&LevHSpecial[4]);
   }
-  if (NuSpecialExistsFn(&g_unk5081e0_lights[5])) {
+  if (NuSpecialExistsFn(&LevHSpecial[5])) {
     g_unk507d70_anims[2] =
-        (Unk507d70Anim *)NuSpecialGetInstAnim(&g_unk5081e0_lights[5]);
+        (Unk507d70Anim *)NuSpecialGetInstAnim(&LevHSpecial[5]);
   }
   if (g_unk009c9fd0[0] != 0) {
     g_unk507d70_boss_state = *(i8 *)((u8 *)g_unk009c9fd0[0] + 0x15c7);
@@ -593,8 +565,8 @@ void EvilHarbourC_Reset(WORLDINFO_s *world) {
   g_unk009ca23c[3] = GizmoBlowUp_FindByName(world, "boss_blowup1");
   Unk507d70Anim **anim = g_unk507d70_anims;
   Unk507d70Turret *turret = g_unk507d70_turrets;
-  for (nuhspecial_s *beam = g_unk5081e0_lights;
-       (i32)beam < (i32)(g_unk5081e0_lights + 3); beam++, turret++, anim++) {
+  for (nuhspecial_s *beam = LevHSpecial; (i32)beam < (i32)(LevHSpecial + 3);
+       beam++, turret++, anim++) {
     if (turret->turret != 0 && NuSpecialExistsFn(&turret->detect) &&
         NuSpecialExistsFn(beam) && *anim != 0) {
       NuSpecialSetVisibility(&turret->detect, 0);
@@ -690,8 +662,8 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
       if (!(((Unk5081e0Anim **)g_unk507d70_anims)[index]->flags & 1)) {
         ((Unk5081e0Anim **)g_unk507d70_anims)[index]->flags |= 1;
       }
-      nuhspecial_s *beam = &g_unk5081e0_lights[index];
-      nuhspecial_s *searchlight = &g_unk5081e0_lights[index + 3];
+      nuhspecial_s *beam = &LevHSpecial[index];
+      nuhspecial_s *searchlight = &LevHSpecial[index + 3];
       if (!NuSpecialGetVisibilityFn(beam)) {
         NuSpecialSetVisibility(beam, 1);
       }
@@ -784,9 +756,9 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
 
 // FUNCTION: LEGOBATMAN 0x005086f0
 void EvilHarbourC_End(void *) {
-  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_packet1);
-  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_packet2);
-  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_packet3);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_turrets[0].packet);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_turrets[1].packet);
+  FreeTorpedoPacket((TORPEDOPACKET **)&g_unk507d70_turrets[2].packet);
 }
 
 // FUNCTION: LEGOBATMAN 0x00508720
@@ -803,18 +775,20 @@ void *GetTurretTorpedoPacket() {
       g_unk009cebb0.packet != 0) {
     return g_unk009cebb0.packet;
   }
-  if ((*(GIZTURRET_s **)g_unk507d70_turrets) != 0 &&
-      ((*(GIZTURRET_s **)g_unk507d70_turrets)->flags & 2) &&
-      g_unk507d70_packet1 != 0) {
-    return g_unk507d70_packet1;
+  if (g_unk507d70_turrets[0].turret != 0 &&
+      (g_unk507d70_turrets[0].turret->flags & 2) &&
+      g_unk507d70_turrets[0].packet != 0) {
+    return g_unk507d70_turrets[0].packet;
   }
-  if (g_unk507d70_turret2 != 0 && (g_unk507d70_turret2->flags & 2) &&
-      g_unk507d70_packet2 != 0) {
-    return g_unk507d70_packet2;
+  if (g_unk507d70_turrets[1].turret != 0 &&
+      (g_unk507d70_turrets[1].turret->flags & 2) &&
+      g_unk507d70_turrets[1].packet != 0) {
+    return g_unk507d70_turrets[1].packet;
   }
-  if (g_unk507d70_turret3 != 0 && (g_unk507d70_turret3->flags & 2) &&
-      g_unk507d70_packet3 != 0) {
-    return g_unk507d70_packet3;
+  if (g_unk507d70_turrets[2].turret != 0 &&
+      (g_unk507d70_turrets[2].turret->flags & 2) &&
+      g_unk507d70_turrets[2].packet != 0) {
+    return g_unk507d70_turrets[2].packet;
   }
   return 0;
 }
