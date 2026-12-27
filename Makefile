@@ -46,7 +46,7 @@ vendor:
 
 # link src/ and the vendors' libraries into build/LEGOBatman.exe, without anything from orig/ (tools/exe.py)
 exe: vendor
-	tools/exe.py
+	python3 tools/exe.py
 
 # compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
 match:
