@@ -3,6 +3,7 @@
 
 #include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -1526,7 +1527,6 @@ void DrawBossHitPoints(i32 a, i32 b) {
 
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-extern i32 g_unk009d0efc;
 f32 g_unk00943794 = 1222.0f;
 f32 g_unk00943798 = 1145.0f;
 f32 g_unk00943898 = 740.0f;
@@ -1818,7 +1818,7 @@ void InitPanel(i32 flag) {
   if (flag) {
     i32 mode = pc_aspect_mode;
     if (mode == 3) {
-      mode = g_unk009d0efc;
+      mode = g_d3dCoreGrab.aspect_mode2;
     }
     if (mode == 2) {
       w = 700.0f;

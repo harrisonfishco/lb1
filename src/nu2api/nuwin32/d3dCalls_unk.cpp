@@ -1,5 +1,6 @@
 // nu2api/nuwin32/d3dCalls_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nu3d/pc/pc_types.h"
 #include "../nucore/common.h"
 #include "../nucore/nufile.h"
 #include <d3d9.h>
@@ -7,7 +8,6 @@
 #include <stdio.h>
 #include <windows.h>
 
-extern void *g_unk009d08d8;
 extern i32 PCDeviceLastResult;
 extern "C" i32 __stdcall D3DXCreateTextureFromFileInMemoryEx(
     void *device, const void *data, u32 size, u32 width, u32 height, u32 levels,
@@ -33,7 +33,7 @@ extern "C" void PCDeviceLoadFileLockedUnk(char *path, u32 c) {
     void *data = NuFileLoad(path);
     if (data != NULL) {
       PCDeviceLastResult = D3DXCreateTextureFromFileInMemory(
-          g_unk009d08d8, data, size, (void **)c);
+          g_d3dCoreGrab.device, data, size, (void **)c);
       NuMemFreeFn(data, ".\\d3dCalls.cpp", 0x41c);
     }
   }
@@ -63,7 +63,7 @@ extern "C" void PCDeviceCreateRenderToSurface(u32 width, u32 height, i32 format,
                                               i32 depth_stencil_format,
                                               void **render) {
   PCDeviceLastResult =
-      D3DXCreateRenderToSurface(g_unk009d08d8, width, height, format,
+      D3DXCreateRenderToSurface(g_d3dCoreGrab.device, width, height, format,
                                 depth_stencil, depth_stencil_format, render);
 }
 
@@ -76,7 +76,7 @@ extern "C" void PCDeviceCreateFont(i32 height, u32 width, u32 weight,
                                    u32 pitch_and_family, const char *face_name,
                                    void **font) {
   PCDeviceLastResult = D3DXCreateFontA(
-      g_unk009d08d8, height, width, weight, mip_levels, italic, char_set,
+      g_d3dCoreGrab.device, height, width, weight, mip_levels, italic, char_set,
       output_precision, quality, pitch_and_family, face_name, font);
 }
 
@@ -87,20 +87,21 @@ extern "C" void PCDeviceCreateEffectFromFile(const char *path,
                                              const void *defines, void *include,
                                              u32 flags, void *pool,
                                              void **effect, void **errors) {
-  PCDeviceLastResult = D3DXCreateEffectFromFileA(
-      g_unk009d08d8, path, defines, include, flags, pool, effect, errors);
+  PCDeviceLastResult =
+      D3DXCreateEffectFromFileA(g_d3dCoreGrab.device, path, defines, include,
+                                flags, pool, effect, errors);
 }
 
 // FUNCTION: LEGOBATMAN 0x00531350
 extern "C" void d3dxCreateTextureFromFileInMemory(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = D3DXCreateTextureFromFileInMemory(
-      g_unk009d08d8, (const void *)a, b, (void **)c);
+      g_d3dCoreGrab.device, (const void *)a, b, (void **)c);
 }
 
 // FUNCTION: LEGOBATMAN 0x00531370
 extern "C" void PCDeviceUnk00531370(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = D3DXCreateTextureFromFileInMemory(
-      g_unk009d08d8, (const void *)a, b, (void **)c);
+      g_d3dCoreGrab.device, (const void *)a, b, (void **)c);
 }
 
 // FUNCTION: LEGOBATMAN 0x00531390
@@ -109,8 +110,8 @@ extern "C" void PCDeviceCreateTextureFromMemoryEx(
     i32 format, i32 pool, u32 filter, u32 mip_filter, u32 colour_key,
     void *information, void *palette, void **resource) {
   PCDeviceLastResult = D3DXCreateTextureFromFileInMemoryEx(
-      g_unk009d08d8, data, size, width, height, levels, usage, format, pool,
-      filter, mip_filter, colour_key, information, palette, resource);
+      g_d3dCoreGrab.device, data, size, width, height, levels, usage, format,
+      pool, filter, mip_filter, colour_key, information, palette, resource);
 }
 
 extern "C" i32 __stdcall D3DXCreateCubeTextureFromFileInMemory(void *device,
@@ -121,7 +122,7 @@ extern "C" i32 __stdcall D3DXCreateCubeTextureFromFileInMemory(void *device,
 // FUNCTION: LEGOBATMAN 0x005313f0
 extern "C" void PCDeviceUnk005313f0(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = D3DXCreateCubeTextureFromFileInMemory(
-      g_unk009d08d8, (const void *)a, b, (void **)c);
+      g_d3dCoreGrab.device, (const void *)a, b, (void **)c);
 }
 
 extern "C" void NuMemFreeFn(void *p, const char *file, i32 line);
@@ -133,7 +134,7 @@ extern "C" void PCDeviceLoadFileUnk(char *path, u32 c) {
     void *data = NuFileLoad(path);
     if (data != NULL) {
       PCDeviceLastResult = D3DXCreateCubeTextureFromFileInMemory(
-          g_unk009d08d8, data, size, (void **)c);
+          g_d3dCoreGrab.device, data, size, (void **)c);
       NuMemFreeFn(data, ".\\d3dCalls.cpp", 0x470);
     }
   }
@@ -151,8 +152,9 @@ extern "C" void PCDeviceCreateEffect(const void *data, u32 size,
                                      const void *defines, void *include,
                                      u32 flags, void *pool, void **effect,
                                      void **errors) {
-  PCDeviceLastResult = D3DXCreateEffect(g_unk009d08d8, data, size, defines,
-                                        include, flags, pool, effect, errors);
+  PCDeviceLastResult =
+      D3DXCreateEffect(g_d3dCoreGrab.device, data, size, defines, include,
+                       flags, pool, effect, errors);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -197,7 +199,7 @@ extern "C" void NuPCSaveSurfaceToFile(const char *prefix,
   surface->GetDesc(&desc);
   width = desc.Width;
   height = desc.Height;
-  device = (IDirect3DDevice9 *)g_unk009d08d8;
+  device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   PCDeviceLastResult = device->CreateTexture(width, height, 1, 0, desc.Format,
                                              D3DPOOL_SYSTEMMEM, &texture, NULL);
   texture->GetSurfaceLevel(0, &copy);
@@ -206,7 +208,7 @@ extern "C" void NuPCSaveSurfaceToFile(const char *prefix,
   while (NuFileSize(path) > 0) {
     sprintf(path, "%s_pc%03d.bmp", prefix, index++);
   }
-  device = (IDirect3DDevice9 *)g_unk009d08d8;
+  device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   DXGetErrorString9A(device->GetRenderTargetData(surface, copy));
   file_header.bfType = 0x4d42;
   file_header.bfSize = width * height * 4 + 0x36;

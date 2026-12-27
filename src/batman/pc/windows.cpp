@@ -1,5 +1,6 @@
 // batman/pc/windows.cpp (leaked __FILE__ ".\windows.cpp", anchor 0x00527d60).
 
+#include "../../nu2api/nu3d/pc/pc_types.h"
 #include "../../nu2api/nucore/common.h"
 #include "../pcsettings_unk.h"
 #include <string.h>
@@ -397,12 +398,6 @@ extern PC_WNDCLASSEXA g_pcWindowClass;
 struct MSG;
 // GLOBAL: LEGOBATMAN 0x009d1184
 extern MSG g_pcWindowMessage;
-// GLOBAL: LEGOBATMAN 0x009d0a30
-extern i32 g_unk009d0a30;
-// GLOBAL: LEGOBATMAN 0x009d0ed8
-extern i32 g_unk009d0ed8;
-// GLOBAL: LEGOBATMAN 0x009d0edc
-extern i32 g_unk009d0edc;
 // GLOBAL: LEGOBATMAN 0x0094c05c
 extern i32 g_unk0094c05c;
 // GLOBAL: LEGOBATMAN 0x0094c060
@@ -432,17 +427,17 @@ i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
     MessageBoxA(0, "Window Registration Failed!", "Error!", 0x30);
     return 0;
   }
-  u32 style = g_unk009d0a30 == 1 ? 0xcf0000 : 0x90000000;
+  u32 style = g_d3dCoreGrab.parameters.windowed == 1 ? 0xcf0000 : 0x90000000;
   PC_RECT rect;
   rect.left = g_unk0094c05c;
   rect.top = g_unk0094c060;
   i32 width = g_unk0094c054;
   i32 height = g_unk0094c058;
   if (rect.left < 0) {
-    rect.left = (u32)(g_unk009d0ed8 - width) >> 1;
+    rect.left = (u32)(((i32)g_d3dCoreGrab.desktop_mode.width) - width) >> 1;
   }
   if (rect.top < 0) {
-    rect.top = (u32)(g_unk009d0edc - height) >> 1;
+    rect.top = (u32)(((i32)g_d3dCoreGrab.desktop_mode.height) - height) >> 1;
   }
   rect.right = rect.left + width;
   rect.bottom = rect.top + height;

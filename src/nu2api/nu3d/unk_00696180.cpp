@@ -7,6 +7,7 @@
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4.h"
 #include "nu3d_types.h"
+#include "pc/pc_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00696180
 static f32 NuSinApprox(i32 angle);
@@ -148,7 +149,6 @@ void NuShaderObjectBaseDestroy(struct nushaderobjectbase_s *shader);
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 extern i32 g_unk00adf6ec;
 extern i32 g_unk00adf6f0;
-extern i32 g_unk009d094c;
 
 // FUNCTION: LEGOBATMAN 0x00696340
 static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage,
@@ -168,8 +168,8 @@ static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage,
   }
   if (level < 1) {
     level = 1;
-  } else if (level > g_unk009d094c) {
-    level = g_unk009d094c;
+  } else if (level > ((i32)g_d3dCoreGrab.caps.max_anisotropy)) {
+    level = ((i32)g_d3dCoreGrab.caps.max_anisotropy);
   }
   PCDeviceSetSamplerState(*stage, 10, level);
 }
@@ -351,8 +351,6 @@ extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
 f32 NuVec4Unk00969f00(void);
 i32 ClampPositiveF32(f32 x);
 
-// GLOBAL: LEGOBATMAN 0x009d0920
-extern u32 g_unk009d0920;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x00adf68c
@@ -689,14 +687,14 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
                           parameter->register_index,
                           (material->attribs >> 10) & 3);
       u32 min_filter;
-      if (g_unk009d0920 & 0x400) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x400) {
         min_filter = 3;
       } else {
         min_filter = 2;
       }
       PCDeviceSetSamplerState(parameter->register_index, 6, min_filter);
       u32 mag_filter;
-      if (g_unk009d0920 & 0x4000000) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x4000000) {
         mag_filter = 3;
       } else {
         mag_filter = 2;
@@ -716,14 +714,14 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
                           parameter->register_index,
                           (material->attribs >> 10) & 3);
       u32 min_filter;
-      if (g_unk009d0920 & 0x400) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x400) {
         min_filter = 3;
       } else {
         min_filter = 2;
       }
       PCDeviceSetSamplerState(parameter->register_index, 6, min_filter);
       u32 mag_filter;
-      if (g_unk009d0920 & 0x4000000) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x4000000) {
         mag_filter = 3;
       } else {
         mag_filter = 2;
@@ -743,14 +741,14 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
                           parameter->register_index,
                           (material->attribs >> 10) & 3);
       u32 min_filter;
-      if (g_unk009d0920 & 0x400) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x400) {
         min_filter = 3;
       } else {
         min_filter = 2;
       }
       PCDeviceSetSamplerState(parameter->register_index, 6, min_filter);
       u32 mag_filter;
-      if (g_unk009d0920 & 0x4000000) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x4000000) {
         mag_filter = 3;
       } else {
         mag_filter = 2;
@@ -770,14 +768,14 @@ void FUN_006964a0(char *p, Unk006f6410Obj *material) {
                           parameter->register_index,
                           (material->attribs >> 10) & 3);
       u32 min_filter;
-      if (g_unk009d0920 & 0x400) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x400) {
         min_filter = 3;
       } else {
         min_filter = 2;
       }
       PCDeviceSetSamplerState(parameter->register_index, 6, min_filter);
       u32 mag_filter;
-      if (g_unk009d0920 & 0x4000000) {
+      if (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x4000000) {
         mag_filter = 3;
       } else {
         mag_filter = 2;

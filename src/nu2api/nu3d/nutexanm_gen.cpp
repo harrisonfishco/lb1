@@ -11,6 +11,7 @@
 #include "../numath/nutrig.h"
 #include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
+#include "nurndrstat.h"
 #include <string.h>
 
 // Not yet named (nupad_gen.cpp / numemblk_gen.cpp ranges).
@@ -1943,16 +1944,14 @@ struct Blk8 {
 };
 Blk8 g_unk029f1920;
 i32 g_unk029f2b18;
-extern i16 g_unk00b102e8;
-extern i32 g_unk00b10560;
 
 // FUNCTION: LEGOBATMAN 0x00713ed0
 i32 SetRndrBlock(Blk8 *src, i32 value) {
   g_unk029f1920 = *src;
   g_unk029f2b18 = value;
-  g_rndr_state_global_id += 1;
-  g_unk00b102e8 += 1;
-  g_unk00b10560 = 0;
+  render_state.global_id += 1;
+  render_state.unknown_020 += 1;
+  render_state.unknown_298 = 0;
   return 1;
 }
 

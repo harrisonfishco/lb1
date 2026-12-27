@@ -1,6 +1,7 @@
 // batman/, file unknown (between LoadPerm2 and Text_LoadStrings).
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/nusound/nusound_types.h"
@@ -186,7 +187,6 @@ i32 g_unk0093546c = 1;
 i32 g_unk009be5a0;
 i32 g_unk009be59c;
 extern i32 g_unk0093555c;
-extern i32 g_unk009d0efc;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
@@ -238,7 +238,7 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   }
   i32 m = (*(Unk408900Settings *)&g_PCSettings).widescreen;
   if (m == 3) {
-    m = g_unk009d0efc;
+    m = g_d3dCoreGrab.aspect_mode2;
   }
   ((Unk408900Game *)Game_)->options_save.widescreen = (m != 0);
   NuTimeBarInit();

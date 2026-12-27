@@ -134,8 +134,6 @@ void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
   PCSpecialTransposeMatrix(out, matrix);
 }
 
-extern i32 g_unk009d1018;
-
 // FUNCTION: LEGOBATMAN 0x006e43b0
 static void FUN_006e43b0(NUVEC *out, const NUVEC *in, const NUMTX *matrix) {
   f32 x = in->x * matrix->m00 + in->y * matrix->m10 + in->z * matrix->m20;
@@ -363,11 +361,11 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
   case 10:
     return 114;
   case 13:
-    return g_unk009d1014;
+    return g_d3dCoreGrab.f744;
   case 14:
-    return g_unk009d1018;
+    return g_d3dCoreGrab.f748;
   case 15:
-    return g_unk009d101c;
+    return g_d3dCoreGrab.f74c;
   default:
     return -1;
   }
@@ -375,10 +373,10 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
 
 // FUNCTION: LEGOBATMAN 0x006e4630
 static __declspec(noinline) i32 Unk_006e4630(i32 format) {
-  if (format == g_unk009d1014) {
+  if (format == g_d3dCoreGrab.f744) {
     return 13;
   }
-  if (format == g_unk009d101c) {
+  if (format == g_d3dCoreGrab.f74c) {
     return 15;
   }
   switch (format) {
@@ -450,39 +448,35 @@ extern i32 g_unk029dcc24;
 i32 Unk_006e4740(void) { return g_unk029dcc24; }
 
 struct PCEffectTexView;
-// GLOBAL: LEGOBATMAN 0x009d0fbc
-extern PCEffectTexView *g_unk009d0fbc;
 
 // FUNCTION: LEGOBATMAN 0x006e4750
-i32 Unk_006e4750(void) { return (i32)g_unk009d0fbc; }
+i32 Unk_006e4750(void) {
+  return (i32)((PCEffectTexView *)g_d3dCoreGrab.textures[0]);
+}
 
 struct Unk6f3d80Tex;
-// GLOBAL: LEGOBATMAN 0x009d0fc0
-extern Unk6f3d80Tex *g_unk009d0fc0;
 
 // FUNCTION: LEGOBATMAN 0x006e4760
-i32 Unk_006e4760(void) { return (i32)g_unk009d0fc0; }
+i32 Unk_006e4760(void) {
+  return (i32)((Unk6f3d80Tex *)g_d3dCoreGrab.textures[1]);
+}
 
 struct UnkRenderTexFilter;
-// GLOBAL: LEGOBATMAN 0x009d0fc4
-extern UnkRenderTexFilter *g_unk009d0fc4;
 
 // FUNCTION: LEGOBATMAN 0x006e4770
-i32 Unk_006e4770(void) { return (i32)g_unk009d0fc4; }
+i32 Unk_006e4770(void) {
+  return (i32)((UnkRenderTexFilter *)g_d3dCoreGrab.textures[2]);
+}
 
 struct UnkRenderTexFilter;
 struct Unk6f3d80Tex;
-// GLOBAL: LEGOBATMAN 0x009d0fc8
-extern UnkRenderTexFilter *g_unk009d0fc8;
-// GLOBAL: LEGOBATMAN 0x009d0ff8
-extern Unk6f3d80Tex *g_unk009d0ff8;
 
 // FUNCTION: LEGOBATMAN 0x006e4780
 void *Unk_006e4780(void) {
-  if (g_unk009d0ff8) {
-    return g_unk009d0ff8;
+  if (((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2])) {
+    return ((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]);
   }
-  return g_unk009d0fc8;
+  return ((UnkRenderTexFilter *)g_d3dCoreGrab.textures[3]);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e4790
@@ -745,7 +739,9 @@ struct Unk6e5060Src {
 struct NuTexUnk006e6880Tex;
 struct nunativetex_s *NuTextureGetDimensions(i32 tex_id);
 
+// GLOBAL: LEGOBATMAN 0x009d0f08
 extern i32 g_menuMultisampleMode;
+// GLOBAL: LEGOBATMAN 0x009d0f10
 extern i32 g_menuMultisampleLevels[5];
 static __forceinline u32 MultisampleQuality() {
   return g_menuMultisampleLevels[g_menuMultisampleMode];
@@ -835,9 +831,9 @@ void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
   out->f10 = 1;
   i32 fmt = desc.Format;
   i32 r;
-  if (fmt == g_unk009d1014) {
+  if (fmt == g_d3dCoreGrab.f744) {
     r = 13;
-  } else if (fmt == g_unk009d101c) {
+  } else if (fmt == g_d3dCoreGrab.f74c) {
     r = 15;
   } else {
     switch (fmt) {

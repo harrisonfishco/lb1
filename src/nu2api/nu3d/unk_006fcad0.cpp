@@ -4,6 +4,7 @@
 // saga's NuPostFilterGen.h.
 
 #include "../nucore/common.h"
+#include "pc/pc_types.h"
 
 #include <stdarg.h>
 
@@ -98,10 +99,6 @@ extern u8 g_unk0094c0ba;
 // GLOBAL: LEGOBATMAN 0x0094c0bb
 extern u8 g_unk0094c0bb;
 struct Unk6f3d80Tex;
-// GLOBAL: LEGOBATMAN 0x009d0ff8
-extern Unk6f3d80Tex *g_unk009d0ff8;
-// GLOBAL: LEGOBATMAN 0x009d1021
-extern char g_unk009d1021;
 // GLOBAL: LEGOBATMAN 0x0088fe58
 extern u8 g_unk0088fe58[];
 // GLOBAL: LEGOBATMAN 0x0088ff68
@@ -271,8 +268,6 @@ extern u8 g_unk0088bca0[];
 extern u8 g_unk0088c990[];
 extern u8 g_unk0088d548[];
 extern u8 g_unk0088e238[];
-// GLOBAL: LEGOBATMAN 0x009d1020
-extern u8 g_unk009d1020;
 extern i32 g_unk029dcc14;
 struct Unk006fe540Shaders;
 extern Unk006fe540Shaders *g_unk029f3e70;
@@ -335,8 +330,8 @@ struct NuDeferredFilter : NuDeferredFilterGen {
 void NuMainFilter::initResources() {
   NuMainFilterGen::initResources();
   if (g_unk0094c0bb) {
-    if (g_unk009d0ff8 != 0) {
-      if (!g_unk009d1021) {
+    if (((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]) != 0) {
+      if (!g_d3dCoreGrab.f751) {
         f1c = Unk006fc310(2, g_unk00877448, g_unk00878668);
         f24 = Unk006fc310(2, g_unk00877540, g_unk00878890);
         f2c = Unk006fc310(2, g_unk00877810, g_unk00878890);
@@ -353,7 +348,7 @@ void NuMainFilter::initResources() {
         f14 = Unk006fc310(2, g_unk00875a00, g_unk008767a0);
         f18 = Unk006fc310(2, g_unk00875a00, g_unk00876920);
       }
-    } else if (!g_unk0094c0ba || !g_unk009d1021) {
+    } else if (!g_unk0094c0ba || !g_d3dCoreGrab.f751) {
       f1c = Unk006fc310(2, g_unk00877448, g_unk00877c08);
       f24 = Unk006fc310(2, g_unk00877540, g_unk00877e30);
       f2c = Unk006fc310(2, g_unk00877810, g_unk00877e30);
@@ -394,9 +389,9 @@ void NuDeferredFilter::initResources() {
   NuDeferredFilterGen::initResources();
   (*(i32 *)&g_unk029f3e88) = g_unk029dcc14 =
       Unk006fc310(2, g_unk008731b8, g_unk00878fc0);
-  if (g_unk009d0ff8 != 0) {
-    if (!g_unk009d1020) {
-      if (!g_unk009d1021) {
+  if (((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]) != 0) {
+    if (!g_d3dCoreGrab.f750) {
+      if (!g_d3dCoreGrab.f751) {
         (*(i32 *)&g_unk029f3e70) = Unk006fc310(2, g_unk00878e58, g_unk0087e640);
         (*(i32 *)&g_unk029f3e74) = Unk006fc310(2, g_unk00879248, g_unk00884e48);
         (*(i32 *)&g_unk029f3e78) = Unk006fc310(2, g_unk00879248, g_unk0088a558);
@@ -417,7 +412,7 @@ void NuDeferredFilter::initResources() {
       }
       return;
     }
-  } else if (!g_unk009d1020 && !g_unk009d1021) {
+  } else if (!g_d3dCoreGrab.f750 && !g_d3dCoreGrab.f751) {
     (*(i32 *)&g_unk029f3e70) = Unk006fc310(2, g_unk00878e58, g_unk008810c8);
     (*(i32 *)&g_unk029f3e74) = Unk006fc310(2, g_unk00879248, g_unk00885890);
     (*(i32 *)&g_unk029f3e78) = Unk006fc310(2, g_unk00879248, g_unk0088b120);
@@ -428,8 +423,8 @@ void NuDeferredFilter::initResources() {
     (*(i32 *)&g_unk029f3e94) = Unk006fc310(2, g_unk00879248, g_unk00882e18);
     return;
   }
-  if (g_unk0094c0ba &&
-      (g_unk009d0ff8 != 0 || !g_unk009d1020 || g_unk009d1021)) {
+  if (g_unk0094c0ba && (((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2]) != 0 ||
+                        !g_d3dCoreGrab.f750 || g_d3dCoreGrab.f751)) {
     Unk_006e40d0();
     return;
   }
@@ -477,12 +472,12 @@ void NuProcessColourFilter::initResources() {
 void NuSSAOFilter::initResources() {
   NuSSAOFilterGen::initResources();
   if (g_unk0094c0bb) {
-    if (g_unk009d0ff8) {
-      if (!g_unk009d1021)
+    if (((Unk6f3d80Tex *)g_d3dCoreGrab.surfaces[2])) {
+      if (!g_d3dCoreGrab.f751)
         program = Unk006fc310(2, g_unk0088fe58, g_unk0088ff68);
       else
         program = Unk006fc310(2, g_unk0088fe58, g_unk00891028);
-    } else if (g_unk0094c0ba && g_unk009d1021) {
+    } else if (g_unk0094c0ba && g_d3dCoreGrab.f751) {
       Unk_006e40d0();
     } else {
       program = Unk006fc310(2, g_unk0088fe58, g_unk00891f08);

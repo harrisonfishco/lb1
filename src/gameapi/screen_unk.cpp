@@ -3,6 +3,7 @@
 
 #include "../batman/leveldata_unk.h"
 #include "../nu2api/nu2api_types.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -908,8 +909,6 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
 
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-// GLOBAL: LEGOBATMAN 0x009d0f00
-extern f32 pc_aspect_3;
 // GLOBAL: LEGOBATMAN 0x00ad7555
 extern u8 g_unk00ad7555;
 // GLOBAL: LEGOBATMAN 0x00ad755c
@@ -932,7 +931,7 @@ void FUN_005a5020(i32 widescreen) {
       ratio = 1.6f;
       break;
     case 3:
-      ratio = pc_aspect_3;
+      ratio = g_d3dCoreGrab.aspect2;
       break;
     case 0:
       ratio = 1.3333334f;
@@ -960,7 +959,7 @@ void FUN_005a5020(i32 widescreen) {
       ratio = 1.6f;
       break;
     case 3:
-      ratio = pc_aspect_3;
+      ratio = g_d3dCoreGrab.aspect2;
       break;
     case 0:
       ratio = 1.3333334f;

@@ -3,6 +3,7 @@
 
 #include "../nucore/common.h"
 #include "nu3d_types.h"
+#include "pc/pc_types.h"
 
 struct nueffecttex_s;
 
@@ -144,7 +145,8 @@ void FUN_006e83b0(u32 width, u32 height) {
   g_unk009a18e8 = w;
   u32 h = height < 0x200 ? height : 0x200;
   g_unk009a18ec = h;
-  if (g_unk009d091c & 2 || g_unk009d091c & 0x100) {
+  if (((u32)g_d3dCoreGrab.caps.texture_caps) & 2 ||
+      ((u32)g_d3dCoreGrab.caps.texture_caps) & 0x100) {
     w = 1;
     h = w;
     while (w <= (width < 0x200 ? width : 0x200)) {
@@ -378,8 +380,6 @@ struct Unk6e4dd0Tex {
 };
 void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
                   i32 format);
-// GLOBAL: LEGOBATMAN 0x009d1020
-extern u8 g_unk009d1020;
 // GLOBAL: LEGOBATMAN 0x00897c00
 extern i32 g_unk00897c00;
 // GLOBAL: LEGOBATMAN 0x029dcbb8
@@ -414,7 +414,7 @@ struct Unk6e8810Obj {
 // FUNCTION: LEGOBATMAN 0x006e8810
 void Unk6e8810Obj::FUN_006e8810(i32, i32) {
   i32 i;
-  if (g_unk009d1020 != 0) {
+  if (g_d3dCoreGrab.f750 != 0) {
     for (i = 0; i < g_unk00897c00; i++) {
       if (slot[2 + i] != 0)
         Unk6e8810ReleaseTex(slot[2 + i]);

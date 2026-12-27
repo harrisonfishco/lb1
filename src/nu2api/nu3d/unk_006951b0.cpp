@@ -6,6 +6,7 @@
 #include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4_state.h"
+#include "pc/pc_types.h"
 #include "shader_alloc_unk.h"
 #include <stddef.h>
 
@@ -932,11 +933,13 @@ void FUN_00696130(void *shader) {
   NuShaderObjectBaseUnInit((NuShaderObject *)shader);
 }
 
-// GLOBAL: LEGOBATMAN 0x009d0920
-extern u32 g_unk009d0920;
-
 // FUNCTION: LEGOBATMAN 0x00696140
-u32 Unk_00696140(void) { return (g_unk009d0920 & 0x400) != 0 ? 3 : 2; }
+u32 Unk_00696140(void) {
+  return (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x400) != 0 ? 3 : 2;
+}
 
 // FUNCTION: LEGOBATMAN 0x00696160
-u32 Unk_00696160(void) { return (g_unk009d0920 & 0x4000000) != 0 ? 3 : 2; }
+u32 Unk_00696160(void) {
+  return (((u32)g_d3dCoreGrab.caps.texture_filter_caps) & 0x4000000) != 0 ? 3
+                                                                          : 2;
+}

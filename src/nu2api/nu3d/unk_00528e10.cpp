@@ -6,6 +6,7 @@
 #include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "pc/pc_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00528e10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -33,7 +34,6 @@ f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
 
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-extern f32 pc_aspect_3;
 
 void Unk_006ecc70(void);
 void NuRndrReleaseVertexBuffer(void);
@@ -164,13 +164,11 @@ void FUN_00528eb0(i32 unused) {
   Unk_006e6320();
 }
 
-extern u8 g_unk009d0f34;
-
 // FUNCTION: LEGOBATMAN 0x00528f70
 extern "C" void PCDeviceSetMode(u32 width, u32 height, u32 refresh,
                                 i32 windowed, i32 reposition_window) {
   ((CD3DCore *)&g_d3dCoreGrab)->SetNextDisplayMode(width, height, refresh);
-  g_unk009d0f34 = windowed == 1;
+  g_d3dCoreGrab.requested_windowed = windowed == 1;
   ((CD3DCore *)&g_d3dCoreGrab)->BuildDeviceFromResolution(reposition_window);
 }
 
@@ -182,14 +180,11 @@ void Unk_00528fb0(u32 width, u32 height, u32 depth) {
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00528fd0
 extern "C" void PCDeviceRequestWindowed(i32 windowed) {
-  g_unk009d0f34 = windowed == 1;
+  g_d3dCoreGrab.requested_windowed = windowed == 1;
 }
 
-// GLOBAL: LEGOBATMAN 0x009d0f08
-extern i32 g_menuMultisampleMode;
-
 // FUNCTION: LEGOBATMAN 0x00528fe0
-i32 Unk_00528fe0(void) { return g_menuMultisampleMode != 0; }
+i32 Unk_00528fe0(void) { return g_d3dCoreGrab.multisample_index != 0; }
 
 // FUNCTION: LEGOBATMAN 0x00528ff0
 i32 Unk_00528ff0(void) { return 0; }
@@ -200,27 +195,18 @@ i32 Unk_00529000(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00529010
 i32 Unk_00529010(void) { return 0; }
 
-// GLOBAL: LEGOBATMAN 0x009d0a30
-extern i32 g_unk009d0a30;
-
 // FUNCTION: LEGOBATMAN 0x00529020
-i32 Unk_00529020(void) { return g_unk009d0a30 == 0; }
-
-// GLOBAL: LEGOBATMAN 0x009d0a10
-extern u32 g_unk009d0a10;
+i32 Unk_00529020(void) { return g_d3dCoreGrab.parameters.windowed == 0; }
 
 // FUNCTION: LEGOBATMAN 0x00529030
-i32 Unk_00529030(void) { return g_unk009d0a10; }
-
-// GLOBAL: LEGOBATMAN 0x009d0efc
-extern i32 g_unk009d0efc;
+i32 Unk_00529030(void) { return g_d3dCoreGrab.parameters.back_buffer_width; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00529040
 extern "C" u32 PCDeviceGetAspectMode(void) {
   u32 mode = pc_aspect_mode;
   if (mode == 3) {
-    mode = g_unk009d0efc;
+    mode = g_d3dCoreGrab.aspect_mode2;
   }
   return mode;
 }
@@ -239,7 +225,7 @@ f32 PcInputAspectRatio(void) {
     r = 1.6f;
     break;
   case 3:
-    r = pc_aspect_3;
+    r = g_d3dCoreGrab.aspect2;
     break;
   default:
     r = 1.3333334f;
@@ -250,11 +236,8 @@ f32 PcInputAspectRatio(void) {
 
 u8 pc_flag_009d58f8;
 
-// GLOBAL: LEGOBATMAN 0x009d0a14
-extern u32 g_unk009d0a14;
-
 // FUNCTION: LEGOBATMAN 0x005290b0
-i32 Unk_005290b0(void) { return g_unk009d0a14; }
+i32 Unk_005290b0(void) { return g_d3dCoreGrab.parameters.back_buffer_height; }
 
 // FUNCTION: LEGOBATMAN 0x005290c0
 void NudxFw_D3DBeginCriticalSection(void) {
@@ -447,7 +430,6 @@ extern "C" void PCDeviceSetWorldIdentity(void) {
 }
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
-extern u32 g_unk009d0978;
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
@@ -480,7 +462,7 @@ void PCDeviceSetDefaultRenderStates(void) {
 // FUNCTION: LEGOBATMAN 0x005297e0
 extern "C" void PCDeviceResetSamplerDefaults(void) {
   u32 stage = 0;
-  if (g_unk009d0978 == 0) {
+  if (((u32)g_d3dCoreGrab.caps.max_simultaneous_textures) == 0) {
     return;
   }
   do {
@@ -489,7 +471,7 @@ extern "C" void PCDeviceResetSamplerDefaults(void) {
     PCDeviceSetSamplerState(stage, 7, 2);
     PCDeviceSetSamplerState(stage, 9, 0);
     ++stage;
-  } while (stage != g_unk009d0978);
+  } while (stage != ((u32)g_d3dCoreGrab.caps.max_simultaneous_textures));
 }
 
 // name is a pairing hint (saga-pc-guess): verify

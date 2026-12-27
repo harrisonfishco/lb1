@@ -3,6 +3,7 @@
 
 #include "../gameapi/apiobject_load.h"
 #include "../gameapi/cutscene/cutscene_types.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -339,7 +340,6 @@ extern GAMESAVE_s *Game_;
 extern u32 pc_aspect_mode;
 struct nucamera_s;
 extern nucamera_s *pNuCam;
-extern f32 pc_aspect_3;
 
 struct nugscn_s;
 extern void NuGScnRemove(nugscn_s *);
@@ -372,7 +372,7 @@ void FUN_004f4ea0() {
       r = 1.6f;
       break;
     case 3:
-      r = pc_aspect_3;
+      r = g_d3dCoreGrab.aspect2;
       break;
     case 0:
       r = 4.0f / 3.0f;

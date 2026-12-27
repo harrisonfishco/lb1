@@ -1,4 +1,5 @@
 #include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -6047,7 +6048,6 @@ extern "C" void PcInputLoadPlayerConfigs(i32 player) {
 
 // GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
-extern i32 g_unk009d0efc;
 extern i32 g_unk00adf658;
 
 struct Unk_00524100_s {
@@ -6087,7 +6087,7 @@ void PCSettingsManager::SetV(i32 v) {
   widescreen = v;
   i32 t = pc_aspect_mode;
   if (t == 3)
-    t = g_unk009d0efc;
+    t = g_d3dCoreGrab.aspect_mode2;
   g_unk00adf658 = t;
 }
 
@@ -6279,22 +6279,18 @@ void Unk_InlineUser_pcsettingsmanager_unk(f32 *v, f32 a, i32 i) {
 
 extern u8 g_unk0094c0bb;
 
-extern i32 g_unk009d0ed8;
-extern i32 g_unk009d0edc;
-extern i32 g_unk009d0ee0;
-
 // FUNCTION: LEGOBATMAN 0x00524b70
 void PCSettingsManager::Validate() {
   if (screen_width <= 0)
-    screen_width = g_unk009d0ed8;
+    screen_width = ((i32)g_d3dCoreGrab.desktop_mode.width);
   if (screen_height <= 0)
-    screen_height = g_unk009d0edc;
+    screen_height = ((i32)g_d3dCoreGrab.desktop_mode.height);
   if (window_width <= 0)
     window_width = screen_width;
   if (window_height <= 0)
     window_height = screen_height;
   if (screen_refresh_rate < 0)
-    screen_refresh_rate = g_unk009d0ee0;
+    screen_refresh_rate = ((i32)g_d3dCoreGrab.desktop_mode.refresh_rate);
   if (fsaa < 0 || fsaa >= 5)
     fsaa = 0;
   if (widescreen < 0 || widescreen > 3)
@@ -6524,25 +6520,31 @@ void PCSettingsManager::FUN_00524140() {
   unsigned long size;
   i32 value;
 #ifdef LB1_GOG // GOG's defaults stop at 1024x768
-  screen_width = (u32)g_unk009d0ed8 > 1024 ? 1024 : g_unk009d0ed8;
-  screen_height = (u32)g_unk009d0ed8 > 1024 ? 768 : g_unk009d0edc;
+  screen_width = (u32)((i32)g_d3dCoreGrab.desktop_mode.width) > 1024
+                     ? 1024
+                     : ((i32)g_d3dCoreGrab.desktop_mode.width);
+  screen_height = (u32)((i32)g_d3dCoreGrab.desktop_mode.width) > 1024
+                      ? 768
+                      : ((i32)g_d3dCoreGrab.desktop_mode.height);
   window_width = 1024;
   window_height = 768;
 #else
   struct Res {
     i32 w, h;
   };
-  screen_width = g_unk009d0ed8;
-  screen_height = g_unk009d0edc;
+  screen_width = ((i32)g_d3dCoreGrab.desktop_mode.width);
+  screen_height = ((i32)g_d3dCoreGrab.desktop_mode.height);
   *(Res *)&window_width = *(Res *)&screen_width;
 #endif
   window_left = 0;
   window_top = 0;
-  screen_refresh_rate = g_unk009d0ee0;
+  screen_refresh_rate = ((i32)g_d3dCoreGrab.desktop_mode.refresh_rate);
   vertical_sync = 0;
   fsaa = 0;
   widescreen = (*(CD3DCore *)&g_d3dCoreGrab)
-                   .DetermineNominalAspectRatio(g_unk009d0ed8, g_unk009d0edc);
+                   .DetermineNominalAspectRatio(
+                       ((i32)g_d3dCoreGrab.desktop_mode.width),
+                       ((i32)g_d3dCoreGrab.desktop_mode.height));
   sfxvolume = 10;
   master_volume = 10;
   mouse_sensitivity = 10;
