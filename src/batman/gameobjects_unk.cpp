@@ -14,10 +14,6 @@
 struct nupad_s;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x004a3530
-static f32 NuVecMagInline(f32 *v);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004a33f0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004a34b0
@@ -26,6 +22,10 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x004a3500
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x004a3530
+static f32 NuVecMagInline(f32 *v);
 
 struct __declspec(align(16)) NUVEC4 {
   f32 x, y, z, w;

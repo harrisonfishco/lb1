@@ -166,169 +166,6 @@ i32 g_unk009ccad8;
 // FUNCTION: LEGOBATMAN 0x004dbe60
 void Unk_004dbe60(void) { g_unk009ccad8 = 1; }
 
-// FUNCTION: LEGOBATMAN 0x004dc880
-static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
-  *red = menu_flash != 0 ? g_unk00943840 : g_unk00943834;
-  *green = menu_flash != 0 ? g_unk00943844 : g_unk00943838;
-  *blue = menu_flash != 0 ? g_unk00943848 : g_unk0094383c;
-}
-
-// Keeps GetHubPromptColour alive and static (the exe has no direct call to it).
-void Unk_InlineUser_004dc880(i32 *a, i32 *b, i32 *c) {
-  GetHubPromptColour(a, b, c);
-  GetHubPromptColour(b, c, a);
-  GetHubPromptColour(c, a, b);
-}
-
-// FUNCTION: LEGOBATMAN 0x004dc8e0
-void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
-                           i32 back0, i32 alternate0, i32 selecting0,
-                           i32 active1, i32 select1, f32 alpha1, i32 other1,
-                           i32 back1, i32 alternate1, i32 selecting1) {
-  if (FadeSys.fade != 0.0f) {
-    return;
-  }
-  const i32 last_device = PcInput_GetCtrlStringPlayer();
-  const i32 active[2] = {active0, active1};
-  const i32 select[2] = {select0, select1};
-  const i32 other[2] = {other0, other1};
-  const i32 back[2] = {back0, back1};
-  const i32 alternate[2] = {alternate0, alternate1};
-  const f32 alpha[2] = {alpha0, alpha1};
-  GetMenuID();
-  const f32 max_width = g_unk00943858;
-  const i32 selecting[2] = {-1, -1};
-  const f32 spacing = g_unk00943850;
-  for (i32 player = 0; player < 2; ++player) {
-    const i32 is_uc = PcInput_PortIsUC(NuPadGetPort(player));
-    PcInput_SetCtrlStringPlayer(player);
-    f32 y = STATSPOSY;
-    i32 count = 0;
-    if (select[player] != -1) {
-      count = 1;
-    }
-    if (other[player] != -1) {
-      count++;
-    }
-    if (back[player] != -1) {
-      count++;
-    }
-    if (alternate[player] != -1) {
-      count++;
-    }
-    if (selecting[player] != -1) {
-      count++;
-    }
-    if (count == 5) {
-      y = (f32)(spacing * 3.5 + y);
-    } else if (count == 4) {
-      y = (f32)(spacing * 2.5 + y);
-    } else if (count == 3) {
-      y = (f32)(spacing * 1.5 + y);
-    } else if (count == 2) {
-      y = (f32)(spacing * 0.5 + y);
-    }
-    f32 x;
-    f32 x2;
-    i32 align;
-    if (player == 0) {
-      x = -g_unk0094384c;
-      align = 2;
-      x2 = -g_unk00943854;
-    } else {
-      x = g_unk0094384c;
-      align = 8;
-      x2 = g_unk00943854;
-    }
-    const f32 scale =
-        (f32)(NuSinApprox(
-                  (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed_mod_seconds,
-                                    0.5f) *
-                             2.0f * 65536.0)) *
-                  (f64)0.05f +
-              0.5);
-    if (active[player] == 0) {
-      continue;
-    }
-    y += spacing;
-    char text[256];
-    char label[256];
-    if (select[player] != -1) {
-      const i32 green = menu_flash != 0 ? 191 : 255;
-      y -= spacing;
-      NuStrCpy(text, "[[accept]]");
-      if (!is_uc) {
-        NuSPrintf(label, "%s ~0%s", TTab[select[player]], text);
-        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, 0, green, 0,
-                    max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
-      } else {
-        Text3DEx(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255,
-                 (u8)(i32)(alpha[player] * 128.0));
-        SmartTextEx(TTab[select[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
-                    0, green, 0, max_width, 1, NULL, 0,
-                    (u8)(i32)(alpha[player] * 128.0));
-      }
-    }
-    if (alternate[player] != -1) {
-      y -= spacing;
-      i32 red;
-      i32 green;
-      i32 blue;
-      red = menu_flash != 0 ? g_unk00943840 : g_unk00943834;
-      green = menu_flash != 0 ? g_unk00943844 : g_unk00943838;
-      blue = menu_flash != 0 ? g_unk00943848 : g_unk0094383c;
-      Text_ExpandButtonString("[O]", text);
-      if (!is_uc) {
-        NuSPrintf(label, "%s ~0%s", TTab[alternate[player]], text);
-        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green,
-                    blue, max_width, 1, NULL, 0,
-                    (u8)(i32)(alpha[player] * 128.0));
-      } else {
-        Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
-        SmartTextEx(TTab[alternate[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f,
-                    align, red, green, blue, max_width, 1, NULL, 0, 128);
-      }
-    }
-    if (other[player] != -1) {
-      y -= spacing;
-      const i32 red = menu_flash != 0 ? 192 : 255;
-      const i32 green = menu_flash != 0 ? 143 : 191;
-      Text_ExpandButtonString("[S]", text);
-      if (!is_uc) {
-        NuSPrintf(label, "%s ~0%s", TTab[other[player]], text);
-        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green, 0,
-                    max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
-      } else {
-        Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
-        SmartTextEx(TTab[other[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
-                    red, green, 0, max_width, 1, NULL, 0,
-                    (u8)(i32)(alpha[player] * 128.0));
-      }
-    }
-    if (back[player] != -1) {
-      const i32 red = menu_flash != 0 ? 191 : 255;
-      y -= spacing;
-      NuStrCpy(text, "[[back]]");
-      if (!is_uc) {
-        NuSPrintf(label, "%s ~0%s", TTab[back[player]], text);
-        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, 0, 0,
-                    max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
-      } else {
-        Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
-        SmartTextEx(TTab[back[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
-                    red, 0, 0, max_width, 1, NULL, 0, 128);
-      }
-    }
-    if (selecting[player] != -1) {
-      y -= spacing;
-      SmartTextEx(TTab[selecting[player]], x, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
-                  menu_flash != 0 ? 196 : 255, 0, menu_flash != 0 ? 196 : 255,
-                  max_width, 1, NULL, 0, 128);
-    }
-  }
-  PcInput_SetCtrlStringPlayer(last_device);
-}
-
 struct NUGSPLINE;
 struct WorldView04de700 {
   char pad0[0x124];
@@ -586,6 +423,169 @@ void FUN_004dbe70(void) {
     g_unk009c8f24[i] =
         SeekLinearF(g_unk009c8f24[i], target, FRAMETIME + FRAMETIME);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004dc880
+static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
+  *red = menu_flash != 0 ? g_unk00943840 : g_unk00943834;
+  *green = menu_flash != 0 ? g_unk00943844 : g_unk00943838;
+  *blue = menu_flash != 0 ? g_unk00943848 : g_unk0094383c;
+}
+
+// Keeps GetHubPromptColour alive and static (the exe has no direct call to it).
+void Unk_InlineUser_004dc880(i32 *a, i32 *b, i32 *c) {
+  GetHubPromptColour(a, b, c);
+  GetHubPromptColour(b, c, a);
+  GetHubPromptColour(c, a, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x004dc8e0
+void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
+                           i32 back0, i32 alternate0, i32 selecting0,
+                           i32 active1, i32 select1, f32 alpha1, i32 other1,
+                           i32 back1, i32 alternate1, i32 selecting1) {
+  if (FadeSys.fade != 0.0f) {
+    return;
+  }
+  const i32 last_device = PcInput_GetCtrlStringPlayer();
+  const i32 active[2] = {active0, active1};
+  const i32 select[2] = {select0, select1};
+  const i32 other[2] = {other0, other1};
+  const i32 back[2] = {back0, back1};
+  const i32 alternate[2] = {alternate0, alternate1};
+  const f32 alpha[2] = {alpha0, alpha1};
+  GetMenuID();
+  const f32 max_width = g_unk00943858;
+  const i32 selecting[2] = {-1, -1};
+  const f32 spacing = g_unk00943850;
+  for (i32 player = 0; player < 2; ++player) {
+    const i32 is_uc = PcInput_PortIsUC(NuPadGetPort(player));
+    PcInput_SetCtrlStringPlayer(player);
+    f32 y = STATSPOSY;
+    i32 count = 0;
+    if (select[player] != -1) {
+      count = 1;
+    }
+    if (other[player] != -1) {
+      count++;
+    }
+    if (back[player] != -1) {
+      count++;
+    }
+    if (alternate[player] != -1) {
+      count++;
+    }
+    if (selecting[player] != -1) {
+      count++;
+    }
+    if (count == 5) {
+      y = (f32)(spacing * 3.5 + y);
+    } else if (count == 4) {
+      y = (f32)(spacing * 2.5 + y);
+    } else if (count == 3) {
+      y = (f32)(spacing * 1.5 + y);
+    } else if (count == 2) {
+      y = (f32)(spacing * 0.5 + y);
+    }
+    f32 x;
+    f32 x2;
+    i32 align;
+    if (player == 0) {
+      x = -g_unk0094384c;
+      align = 2;
+      x2 = -g_unk00943854;
+    } else {
+      x = g_unk0094384c;
+      align = 8;
+      x2 = g_unk00943854;
+    }
+    const f32 scale =
+        (f32)(NuSinApprox(
+                  (u16)(i32)(NuFmod(g_unk00a95ff0.time_elapsed_mod_seconds,
+                                    0.5f) *
+                             2.0f * 65536.0)) *
+                  (f64)0.05f +
+              0.5);
+    if (active[player] == 0) {
+      continue;
+    }
+    y += spacing;
+    char text[256];
+    char label[256];
+    if (select[player] != -1) {
+      const i32 green = menu_flash != 0 ? 191 : 255;
+      y -= spacing;
+      NuStrCpy(text, "[[accept]]");
+      if (!is_uc) {
+        NuSPrintf(label, "%s ~0%s", TTab[select[player]], text);
+        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, 0, green, 0,
+                    max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
+      } else {
+        Text3DEx(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255,
+                 (u8)(i32)(alpha[player] * 128.0));
+        SmartTextEx(TTab[select[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
+                    0, green, 0, max_width, 1, NULL, 0,
+                    (u8)(i32)(alpha[player] * 128.0));
+      }
+    }
+    if (alternate[player] != -1) {
+      y -= spacing;
+      i32 red;
+      i32 green;
+      i32 blue;
+      red = menu_flash != 0 ? g_unk00943840 : g_unk00943834;
+      green = menu_flash != 0 ? g_unk00943844 : g_unk00943838;
+      blue = menu_flash != 0 ? g_unk00943848 : g_unk0094383c;
+      Text_ExpandButtonString("[O]", text);
+      if (!is_uc) {
+        NuSPrintf(label, "%s ~0%s", TTab[alternate[player]], text);
+        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green,
+                    blue, max_width, 1, NULL, 0,
+                    (u8)(i32)(alpha[player] * 128.0));
+      } else {
+        Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
+        SmartTextEx(TTab[alternate[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f,
+                    align, red, green, blue, max_width, 1, NULL, 0, 128);
+      }
+    }
+    if (other[player] != -1) {
+      y -= spacing;
+      const i32 red = menu_flash != 0 ? 192 : 255;
+      const i32 green = menu_flash != 0 ? 143 : 191;
+      Text_ExpandButtonString("[S]", text);
+      if (!is_uc) {
+        NuSPrintf(label, "%s ~0%s", TTab[other[player]], text);
+        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green, 0,
+                    max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
+      } else {
+        Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
+        SmartTextEx(TTab[other[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
+                    red, green, 0, max_width, 1, NULL, 0,
+                    (u8)(i32)(alpha[player] * 128.0));
+      }
+    }
+    if (back[player] != -1) {
+      const i32 red = menu_flash != 0 ? 191 : 255;
+      y -= spacing;
+      NuStrCpy(text, "[[back]]");
+      if (!is_uc) {
+        NuSPrintf(label, "%s ~0%s", TTab[back[player]], text);
+        SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, 0, 0,
+                    max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
+      } else {
+        Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
+        SmartTextEx(TTab[back[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
+                    red, 0, 0, max_width, 1, NULL, 0, 128);
+      }
+    }
+    if (selecting[player] != -1) {
+      y -= spacing;
+      SmartTextEx(TTab[selecting[player]], x, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
+                  menu_flash != 0 ? 196 : 255, 0, menu_flash != 0 ? 196 : 255,
+                  max_width, 1, NULL, 0, 128);
+    }
+  }
+  PcInput_SetCtrlStringPlayer(last_device);
 }
 
 // FUNCTION: LEGOBATMAN 0x004dd4d0
@@ -1621,33 +1621,6 @@ void FUN_004dfe30(i16 *targets, char *defeated, f32 *values, i32 count,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x004e05c0
-void FUN_004e05c0(i16 *targets, u8 *dimmed, f32 *values, i32 count) {
-  f32 size;
-  f32 spacing;
-  f32 offset;
-  f32 x;
-  i32 i;
-  if (FadeSys.fade != 0.0f || count <= 0) {
-    return;
-  }
-  size = g_unk009606c4 * g_unk00943878;
-  spacing = g_unk00943880 * 0.5 * g_unk00943878;
-  offset = g_unk00943884 * 0.5 * g_unk00943878;
-  x = (f64)(1 - count) * spacing * 0.5;
-  for (i = 0; i < count; ++i) {
-    f32 y = (i & 1) != 0 ? offset + g_unk0094387c : g_unk0094387c - offset;
-    if (values != 0) {
-      FUN_0061f8f0(targets[i], 0, x, y, 0.0f, size, 0x86, values[i], values[i],
-                   1, 0);
-    } else {
-      f32 alpha = dimmed[i] != 0 ? 0.25f : 1.0f;
-      FUN_0061f8f0(targets[i], 0, x, y, 0.0f, size, 0x86, alpha, alpha, 1, 0);
-    }
-    x += spacing;
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x004e0060
 void FUN_004e0060(i16 *targets, u8 *counts, i32 count, u8 reset,
                   void *special) {
@@ -1738,6 +1711,33 @@ void FUN_004e0060(i16 *targets, u8 *counts, i32 count, u8 reset,
                    meleeTarg_alpha[i], meleeTarg_alpha[i], 1, 0);
     }
     x += step;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004e05c0
+void FUN_004e05c0(i16 *targets, u8 *dimmed, f32 *values, i32 count) {
+  f32 size;
+  f32 spacing;
+  f32 offset;
+  f32 x;
+  i32 i;
+  if (FadeSys.fade != 0.0f || count <= 0) {
+    return;
+  }
+  size = g_unk009606c4 * g_unk00943878;
+  spacing = g_unk00943880 * 0.5 * g_unk00943878;
+  offset = g_unk00943884 * 0.5 * g_unk00943878;
+  x = (f64)(1 - count) * spacing * 0.5;
+  for (i = 0; i < count; ++i) {
+    f32 y = (i & 1) != 0 ? offset + g_unk0094387c : g_unk0094387c - offset;
+    if (values != 0) {
+      FUN_0061f8f0(targets[i], 0, x, y, 0.0f, size, 0x86, values[i], values[i],
+                   1, 0);
+    } else {
+      f32 alpha = dimmed[i] != 0 ? 0.25f : 1.0f;
+      FUN_0061f8f0(targets[i], 0, x, y, 0.0f, size, 0x86, alpha, alpha, 1, 0);
+    }
+    x += spacing;
   }
 }
 

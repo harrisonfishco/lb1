@@ -10,14 +10,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005b2df0
-static void NuMtxSetRotationYInline(f32 *m, i32 a);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005b2e90
-static void NuMtxRotateYInline(f32 *m, i32 a);
-
 // FUNCTION: LEGOBATMAN 0x005b2ce0
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005b2d00
@@ -28,6 +20,14 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005b2dd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005b2df0
+static void NuMtxSetRotationYInline(f32 *m, i32 a);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005b2e90
+static void NuMtxRotateYInline(f32 *m, i32 a);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -618,6 +618,33 @@ i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
   return ((SPINNER *)gizmo->object)->num_outputs;
 }
 
+// FUNCTION: LEGOBATMAN 0x005b4150
+static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
+  GAMEANIMOBJ *obj;
+  SPINNERANIM *anim;
+  if (spinner == NULL || spinner->parts == NULL ||
+      (obj = spinner->anim_obj) == NULL ||
+      (anim = (SPINNERANIM *)obj->instance_anim) == NULL)
+    return -1;
+  f32 hi = spinner->anim_obj->start_frame > spinner->anim_obj->end_frame
+               ? obj->start_frame
+               : obj->end_frame;
+  f32 lo = spinner->anim_obj->start_frame < spinner->anim_obj->end_frame
+               ? obj->start_frame
+               : obj->end_frame;
+  f32 range = hi - lo + 1.0f;
+  f32 tolerance = range / 40.0f;
+  i32 i;
+  for (i = 0; i < spinner->num_outputs - 1; i++) {
+    f32 frame = spinner->output_frames[i];
+    if (anim->frame < frame + tolerance && anim->frame > frame - tolerance)
+      return i;
+  }
+  if (anim->frame < range + tolerance && anim->frame > range - tolerance)
+    return spinner->num_outputs - 1;
+  return -1;
+}
+
 i32 GameAnimSet_IsAnimationReset(struct GAMEANIMSET_s *set);
 i32 GameAnimSet_GetAveragePos(struct GAMEANIMSET_s *set, nuvec_s *position,
                               i32 frame_selection, i32 include_animated,
@@ -684,86 +711,11 @@ typedef struct SPINNERSAVE_s {
 } SPINNERSAVE;
 
 f32 GameAnimSet_GetAnimPos(GAMEANIMOBJ_s *object);
-
-// FUNCTION: LEGOBATMAN 0x005b4150
-static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
-  GAMEANIMOBJ *obj;
-  SPINNERANIM *anim;
-  if (spinner == NULL || spinner->parts == NULL ||
-      (obj = spinner->anim_obj) == NULL ||
-      (anim = (SPINNERANIM *)obj->instance_anim) == NULL)
-    return -1;
-  f32 hi = spinner->anim_obj->start_frame > spinner->anim_obj->end_frame
-               ? obj->start_frame
-               : obj->end_frame;
-  f32 lo = spinner->anim_obj->start_frame < spinner->anim_obj->end_frame
-               ? obj->start_frame
-               : obj->end_frame;
-  f32 range = hi - lo + 1.0f;
-  f32 tolerance = range / 40.0f;
-  i32 i;
-  for (i = 0; i < spinner->num_outputs - 1; i++) {
-    f32 frame = spinner->output_frames[i];
-    if (anim->frame < frame + tolerance && anim->frame > frame - tolerance)
-      return i;
-  }
-  if (anim->frame < range + tolerance && anim->frame > range - tolerance)
-    return spinner->num_outputs - 1;
-  return -1;
-}
+static i32 GizSpinner_WithinOutput(SPINNER *spinner);
 
 i32 GameAnimSet_Stop(GAMEANIMSET_s *set);
 void GameAnimSet_JumpToAnimPos(GAMEANIMSET_s *set, f32 pos);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
-
-// FUNCTION: LEGOBATMAN 0x005b4270
-static void SpinnerSeekOutput(SPINNER *spinner, i32 output) {
-  GAMEANIMOBJ *obj;
-  SPINNERANIM *anim;
-  if (spinner == NULL || spinner->parts == NULL ||
-      (obj = spinner->anim_obj) == NULL ||
-      (anim = (SPINNERANIM *)obj->instance_anim) == NULL || output == -1 ||
-      (spinner->flags84 & 0x40))
-    return;
-  f32 rate = anim->rate;
-  u32 flags = spinner->flags84;
-  i32 direction = ((flags & 2) != 0 && (flags & 4) == 0) ||
-                          ((flags & 2) == 0 && (flags & 4) != 0)
-                      ? 1
-                      : -1;
-  f32 hi =
-      obj->start_frame > obj->end_frame ? obj->start_frame : obj->end_frame;
-  f32 lo =
-      obj->start_frame < obj->start_frame ? obj->start_frame : obj->start_frame;
-  f32 length = (f64)hi - lo + 1.0;
-  f32 target;
-  if (spinner->num_outputs == 1) {
-    target = 1.0f;
-  } else {
-    target = ((f64)spinner->output_frames[output] - obj->start_frame) /
-             ((f64)length - 1.0);
-  }
-  target = target < 0.0f ? 0.0f : (target > 100.0 ? 100.0f : target);
-  f32 duration = NuFabs(length / ((f64)spinner->f78 * rate * 60.0));
-  f32 frequency = NuFabs(60.0 * spinner->f78 * rate / length);
-  f32 difference = NuFabs((f64)target - spinner->f70);
-  if (difference < 0.001f) {
-    GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
-    GameAnimSet_JumpToAnimPos((GAMEANIMSET_s *)spinner->parts, target);
-    f32 rotation = (f64)duration * 30.0;
-    rotation = rotation / length;
-    rotation = rotation * (length / 100.0);
-    spinner->s7c = (u16)((i32)(direction * ((f64)target * 100.0 * rotation *
-                                            65536.0 / 360.0)) +
-                         spinner->s82);
-  } else if (spinner->f70 > target) {
-    GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, -0.25f, 1);
-    spinner->s7c -= (i32)(direction * ((f64)frequency * difference * 5461.0));
-  } else if (target > spinner->f70) {
-    GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, 0.25f, 1);
-    spinner->s7c += (i32)(direction * ((f64)frequency * difference * 5461.0));
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x005b46a0
 i32 FUN_005b46a0(SPINNER *spinner, i32 context) {
@@ -1698,6 +1650,55 @@ static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
   }
   NuSpecialFind((nugscn_s *)things_scene, special, name, 0);
   return NuSpecialExistsFn(special) != 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b4270
+static void SpinnerSeekOutput(SPINNER *spinner, i32 output) {
+  GAMEANIMOBJ *obj;
+  SPINNERANIM *anim;
+  if (spinner == NULL || spinner->parts == NULL ||
+      (obj = spinner->anim_obj) == NULL ||
+      (anim = (SPINNERANIM *)obj->instance_anim) == NULL || output == -1 ||
+      (spinner->flags84 & 0x40))
+    return;
+  f32 rate = anim->rate;
+  u32 flags = spinner->flags84;
+  i32 direction = ((flags & 2) != 0 && (flags & 4) == 0) ||
+                          ((flags & 2) == 0 && (flags & 4) != 0)
+                      ? 1
+                      : -1;
+  f32 hi =
+      obj->start_frame > obj->end_frame ? obj->start_frame : obj->end_frame;
+  f32 lo =
+      obj->start_frame < obj->start_frame ? obj->start_frame : obj->start_frame;
+  f32 length = (f64)hi - lo + 1.0;
+  f32 target;
+  if (spinner->num_outputs == 1) {
+    target = 1.0f;
+  } else {
+    target = ((f64)spinner->output_frames[output] - obj->start_frame) /
+             ((f64)length - 1.0);
+  }
+  target = target < 0.0f ? 0.0f : (target > 100.0 ? 100.0f : target);
+  f32 duration = NuFabs(length / ((f64)spinner->f78 * rate * 60.0));
+  f32 frequency = NuFabs(60.0 * spinner->f78 * rate / length);
+  f32 difference = NuFabs((f64)target - spinner->f70);
+  if (difference < 0.001f) {
+    GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
+    GameAnimSet_JumpToAnimPos((GAMEANIMSET_s *)spinner->parts, target);
+    f32 rotation = (f64)duration * 30.0;
+    rotation = rotation / length;
+    rotation = rotation * (length / 100.0);
+    spinner->s7c = (u16)((i32)(direction * ((f64)target * 100.0 * rotation *
+                                            65536.0 / 360.0)) +
+                         spinner->s82);
+  } else if (spinner->f70 > target) {
+    GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, -0.25f, 1);
+    spinner->s7c -= (i32)(direction * ((f64)frequency * difference * 5461.0));
+  } else if (target > spinner->f70) {
+    GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, 0.25f, 1);
+    spinner->s7c += (i32)(direction * ((f64)frequency * difference * 5461.0));
+  }
 }
 
 // Keeps SpinnerFindSpecial alive and static until its caller is in this file.

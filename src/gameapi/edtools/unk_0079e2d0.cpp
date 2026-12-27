@@ -2924,23 +2924,6 @@ void EdRegistry::DefunctObject(EdDefunctInterfaceView *object_interface,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x007a2140
-void *EdClass::FindObject(char *object_name) {
-  // LB1's class entry keeps the object interface at 0x24.
-  EdClassEntry *entry = (EdClassEntry *)this;
-  for (void *object =
-           ((EdObjectWalkView *)entry->object_interface)->GetNextObject(NULL);
-       object != NULL; object = ((EdObjectWalkView *)entry->object_interface)
-                                    ->GetNextObject(object)) {
-    char name[256];
-    if (GetAttributeData(object, 2, g_unk02a125f0, name, sizeof(name)) &&
-        NuStrICmp(object_name, name) == 0) {
-      return object;
-    }
-  }
-  return NULL;
-}
-
 // An EdRef read from a stream: EdRef (0x79d440 serialises it).
 struct __declspec(novtable) EdRefSerialise : EdRef {
   static void *operator new(size_t, void *memory) throw() { return memory; }
@@ -3129,6 +3112,23 @@ EdView *EdViewOwner::AddView(char const *name) {
   }
   count++;
   return view;
+}
+
+// FUNCTION: LEGOBATMAN 0x007a2140
+void *EdClass::FindObject(char *object_name) {
+  // LB1's class entry keeps the object interface at 0x24.
+  EdClassEntry *entry = (EdClassEntry *)this;
+  for (void *object =
+           ((EdObjectWalkView *)entry->object_interface)->GetNextObject(NULL);
+       object != NULL; object = ((EdObjectWalkView *)entry->object_interface)
+                                    ->GetNextObject(object)) {
+    char name[256];
+    if (GetAttributeData(object, 2, g_unk02a125f0, name, sizeof(name)) &&
+        NuStrICmp(object_name, name) == 0) {
+      return object;
+    }
+  }
+  return NULL;
 }
 
 // SYNTHETIC: LEGOBATMAN 0x007a2220 SpecialObject::`scalar deleting destructor'
@@ -3908,19 +3908,9 @@ extern i32 PCDeviceHardwareVertexProcessingPC;
 
 // FUNCTION: LEGOBATMAN 0x007a45a0
 i32 Unk_007a45a0() { return PCDeviceHardwareVertexProcessingPC; }
-
-// saga-pc VertexDeclarations.cpp PCVertexElementFill
-// FUNCTION: LEGOBATMAN 0x007a45c0
 static void PCVertexElementFill(D3DVERTEXELEMENT9 *element, u16 stream,
                                 u16 offset, u8 type, u8 method, u8 usage,
-                                u8 usage_index) {
-  element->Stream = stream;
-  element->Offset = offset;
-  element->Type = type;
-  element->Method = method;
-  element->Usage = usage;
-  element->UsageIndex = usage_index;
-}
+                                u8 usage_index);
 
 // Keeps PCVertexElementFill alive and static until its caller is in this file.
 void Unk_InlineUser_007a45c0(D3DVERTEXELEMENT9 *element, u16 stream, u16 offset,
@@ -3940,6 +3930,19 @@ struct Unk007a45b0 {
 
 // FUNCTION: LEGOBATMAN 0x007a45b0
 Unk007a45b0::Unk007a45b0() : unknown_00(0), unknown_04(0) {}
+
+// saga-pc VertexDeclarations.cpp PCVertexElementFill
+// FUNCTION: LEGOBATMAN 0x007a45c0
+static void PCVertexElementFill(D3DVERTEXELEMENT9 *element, u16 stream,
+                                u16 offset, u8 type, u8 method, u8 usage,
+                                u8 usage_index) {
+  element->Stream = stream;
+  element->Offset = offset;
+  element->Type = type;
+  element->Method = method;
+  element->Usage = usage;
+  element->UsageIndex = usage_index;
+}
 
 // Constructor of an unidentified class: clears the two dwords after the first.
 struct Unk007a45f0 {
@@ -3967,15 +3970,8 @@ struct Unk007a4600 {
 // FUNCTION: LEGOBATMAN 0x007a4600
 Unk007a4600::Unk007a4600(const u32 &new_key, const Unk007a4600Value &new_value)
     : key(new_key), value(new_value) {}
-
-// FUNCTION: LEGOBATMAN 0x007a4640
 static __declspec(noinline) void Unk_007a4640(f32 *out, f32 x, f32 y, f32 z,
-                                              f32 w) {
-  out[0] = x;
-  out[1] = y;
-  out[2] = z;
-  out[3] = w;
-}
+                                              f32 w);
 
 // Keeps Unk_007a4640 alive and static until its caller is in this file.
 void Unk_InlineUser_007a4640(f32 *out, const f32 *v) {
@@ -3998,6 +3994,15 @@ i32 Unk007a4620::Unk_007a4620(const Unk007a4620 &other) const {
 // FUNCTION: LEGOBATMAN 0x007a4630
 i32 Unk007a4620::Unk_007a4630(const Unk007a4620 &other) const {
   return key > other.key;
+}
+
+// FUNCTION: LEGOBATMAN 0x007a4640
+static __declspec(noinline) void Unk_007a4640(f32 *out, f32 x, f32 y, f32 z,
+                                              f32 w) {
+  out[0] = x;
+  out[1] = y;
+  out[2] = z;
+  out[3] = w;
 }
 
 // A 12-byte entry of a table sorted by its key.

@@ -6,8 +6,6 @@
 
 // FUNCTION: LEGOBATMAN 0x0060ce80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x0060d030
-static f32 NuSinApprox(i32 angle);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -21,3 +19,5 @@ void Unk_0060d010(...) {}
 
 // FUNCTION: LEGOBATMAN 0x0060d020
 void Unk_0060d020(void) {}
+// FUNCTION: LEGOBATMAN 0x0060d030
+static f32 NuSinApprox(i32 angle);

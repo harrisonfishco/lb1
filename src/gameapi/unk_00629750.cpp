@@ -283,6 +283,42 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
     }
   }
 }
+
+extern "C" i32 EdFileReadInt(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+i32 GizmoFileReadName(char *name);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
+
+// FUNCTION: LEGOBATMAN 0x00629ce0
+i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
+  char name[0x40];
+  if (world != NULL && sys != NULL && sys->count == 0) {
+    i32 version = EdFileReadInt();
+    i32 count = EdFileReadInt();
+    SECURITYDOOR *door = sys->doors;
+    for (i32 i = 0; i < count; i++) {
+      EdFileRead(door->name, 0x10);
+      EdFileReadNuVec(&door->position);
+      door->s16a = EdFileReadShort();
+      door->type = 0;
+      if (version >= 2 && GizmoFileReadName(name))
+        door->type = SecurityDoor_FindTypeIX(name);
+      memset(door->special1c4, 0, sizeof(door->special1c4));
+      if (version >= 3 && GizmoFileReadName(name))
+        NuSpecialFind(world->scn140, (nuhspecial_s *)door->special1c4, name, 1);
+      if (door->type != -1) {
+        sys->count++;
+        door++;
+      }
+    }
+    return 1;
+  }
+  return 0;
+}
 #undef DT
 
 // FUNCTION: LEGOBATMAN 0x00629e10
@@ -323,42 +359,6 @@ static __declspec(noinline) void SecurityDoor_PlatsOnOff(SECURITYDOOR *door,
       PlatOnOff(*plat, on);
     plat++;
   } while (--n);
-}
-
-extern "C" i32 EdFileReadInt(void);
-extern "C" i16 EdFileReadShort(void);
-extern "C" void EdFileRead(void *buf, i32 len);
-extern "C" void EdFileReadNuVec(nuvec_s *out);
-i32 GizmoFileReadName(char *name);
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
-
-// FUNCTION: LEGOBATMAN 0x00629ce0
-i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
-  char name[0x40];
-  if (world != NULL && sys != NULL && sys->count == 0) {
-    i32 version = EdFileReadInt();
-    i32 count = EdFileReadInt();
-    SECURITYDOOR *door = sys->doors;
-    for (i32 i = 0; i < count; i++) {
-      EdFileRead(door->name, 0x10);
-      EdFileReadNuVec(&door->position);
-      door->s16a = EdFileReadShort();
-      door->type = 0;
-      if (version >= 2 && GizmoFileReadName(name))
-        door->type = SecurityDoor_FindTypeIX(name);
-      memset(door->special1c4, 0, sizeof(door->special1c4));
-      if (version >= 3 && GizmoFileReadName(name))
-        NuSpecialFind(world->scn140, (nuhspecial_s *)door->special1c4, name, 1);
-      if (door->type != -1) {
-        sys->count++;
-        door++;
-      }
-    }
-    return 1;
-  }
-  return 0;
 }
 
 struct Unk629eb0List {
@@ -1046,6 +1046,44 @@ struct Unk62adf0CharSys {
 
 #define UNK62ADF0_SYS ((Unk62adf0CharSys *)(SecCharSys_0062b540 *)apicharsys)
 
+// FUNCTION: LEGOBATMAN 0x0062acf0
+Unk62acf0Entry *SecurityDoor_FindNearest(Unk62acf0World *world, nuvec_s *pos,
+                                         i32 mode, f32 *out, i32 id1, i32 id2) {
+  f32 best = 1e9f;
+  Unk62acf0Entry *result;
+  Unk62acf0Entry *e;
+  Unk62acf0List *list;
+  i32 i;
+  result = 0;
+  if (world == 0)
+    return 0;
+  list = world->list;
+  if (list == 0)
+    return 0;
+  e = list->entries;
+  for (i = 0; i < list->count; i++, e++) {
+    f32 d;
+    if (id1 != -1 && e->f1ba != id1)
+      continue;
+    if (id2 != -1 && e->f1ba == id2)
+      continue;
+    if (mode != 0) {
+      if (!(e->flags16c & 2) || !(e->flags16c & 1) || (e->flags16c & 4))
+        continue;
+      d = NuVecDistSqr(pos, &e->pos174, 0);
+    } else {
+      d = NuVecDistSqr(pos, &e->pos150, 0);
+    }
+    if (d < best) {
+      best = d;
+      result = e;
+    }
+  }
+  if (out != 0)
+    *out = best;
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x0062adf0
 void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
   if (world_ptr == NULL)
@@ -1125,44 +1163,6 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
                       (numtx_s *)&mtx);
     }
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x0062acf0
-Unk62acf0Entry *SecurityDoor_FindNearest(Unk62acf0World *world, nuvec_s *pos,
-                                         i32 mode, f32 *out, i32 id1, i32 id2) {
-  f32 best = 1e9f;
-  Unk62acf0Entry *result;
-  Unk62acf0Entry *e;
-  Unk62acf0List *list;
-  i32 i;
-  result = 0;
-  if (world == 0)
-    return 0;
-  list = world->list;
-  if (list == 0)
-    return 0;
-  e = list->entries;
-  for (i = 0; i < list->count; i++, e++) {
-    f32 d;
-    if (id1 != -1 && e->f1ba != id1)
-      continue;
-    if (id2 != -1 && e->f1ba == id2)
-      continue;
-    if (mode != 0) {
-      if (!(e->flags16c & 2) || !(e->flags16c & 1) || (e->flags16c & 4))
-        continue;
-      d = NuVecDistSqr(pos, &e->pos174, 0);
-    } else {
-      d = NuVecDistSqr(pos, &e->pos150, 0);
-    }
-    if (d < best) {
-      best = d;
-      result = e;
-    }
-  }
-  if (out != 0)
-    *out = best;
-  return result;
 }
 
 // FUNCTION: LEGOBATMAN 0x0062b240

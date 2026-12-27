@@ -17,6 +17,9 @@ static f32 NuFabs(f32 f);
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x005fcc90
 static i16 NuASin(f32 sin);
+
+// FUNCTION: LEGOBATMAN 0x005fcdd0
+u16 FUN_005fcdd0(f32 cosine) { return 0x4000 - NuASin(cosine); }
 // FUNCTION: LEGOBATMAN 0x005fcdf0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005fce90
@@ -25,9 +28,6 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005fcec0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// FUNCTION: LEGOBATMAN 0x005fcdd0
-u16 FUN_005fcdd0(f32 cosine) { return 0x4000 - NuASin(cosine); }
 
 extern "C" struct numtx_s vumtx_identity;
 

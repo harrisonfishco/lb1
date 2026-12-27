@@ -707,6 +707,17 @@ void PC_INPUT_RUNTIME::ClearMouseAccumulation() {
   mouse_accumulated[0] = mouse_accumulated[1] = mouse_accumulated[2] = 0.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x0051df90
+void PC_INPUT_RUNTIME::ResetInputRecords() {
+  for (i32 i = 0; i < 32; i++) {
+    records[i].state = 0;
+    records[i].key_b = -1;
+    records[i].key_a = -1;
+    records[i].value = 0;
+  }
+  record_count = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0051dfd0
 extern "C" i32 PcInput_SetValue_0051dfd0(i32 value) {
   g_PcInputValue = value;
@@ -824,6 +835,26 @@ i32 PC_INPUT_RUNTIME_CMDVIEW::FindCommand(i32 active, i32 code) {
     }
   }
   return -1;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051e1c0
+void PC_INPUT_RUNTIME::SetBlockedKeys(const char *keys) {
+  blocked_keys[0] = 0;
+  if (keys != NULL) {
+    NuStrCpy(blocked_keys, keys);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0051e1e0
+i32 PC_INPUT_RUNTIME::HasBinding(i32 port, i32 kind, i32 value) {
+  for (i32 action = 0; action < 32; ++action) {
+    if (devices[port].bindings[action].kind == kind &&
+        devices[port].bindings[action].value == value) {
+      return 1;
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051e240
@@ -2210,71 +2241,6 @@ PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
       {1, 130},
       {1, 131}}}};
 
-// FUNCTION: LEGOBATMAN 0x0051d5f0
-PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfig(u8 mask, i32 port,
-                                                      i32 key) {
-  if (port < 0) {
-    return NULL;
-  }
-  if (mask & 4) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (secondary[i].product_id == devices[port].product.Data1 &&
-          (key < 0 || secondary[i].key == key)) {
-        return &secondary[i];
-      }
-    }
-  }
-  if (mask & 2) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (primary[i].product_id == devices[port].product.Data1 &&
-          (key < 0 || primary[i].key == key)) {
-        return &primary[i];
-      }
-    }
-  }
-  if (mask & 1) {
-    for (u32 i = 0;
-         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
-         ++i) {
-      if (PcStaticInputConfigs[i].product_id == devices[port].product.Data1 &&
-          (key < 0 || PcStaticInputConfigs[i].key == key)) {
-        return &PcStaticInputConfigs[i];
-      }
-    }
-  }
-  return NULL;
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051d710
-PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfigByName(u8 mask,
-                                                            const char *name) {
-  if (mask & 4) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (NuStrICmp(secondary[i].name, name) == 0) {
-        return &secondary[i];
-      }
-    }
-  }
-  if (mask & 2) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (NuStrICmp(primary[i].name, name) == 0) {
-        return &primary[i];
-      }
-    }
-  }
-  if (mask & 1) {
-    for (u32 i = 0;
-         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
-         ++i) {
-      if (NuStrICmp(PcStaticInputConfigs[i].name, name) == 0) {
-        return &PcStaticInputConfigs[i];
-      }
-    }
-  }
-  return NULL;
-}
-
 // GLOBAL: LEGOBATMAN 0x009cff54
 void (*g_unk009cff54)(void *);
 
@@ -2381,12 +2347,83 @@ i32 Unk_0051f240(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x0051f250
 i32 Unk_0051f250(void) { return 0; }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f260
+extern "C" PC_DI_MOUSE_STATE *PcMouseCurrentSample(void) {
+  return &PcMouseSamples[PcMouseSampleIndex];
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f280
+extern "C" PC_DI_MOUSE_STATE *PcMousePreviousSample(void) {
+  return &PcMouseSamples[PcMouseSampleIndex ^ 1];
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f2a0
+extern "C" i32 NuPad_Interface_GetMaxDevices(void) { return 14; }
+
+// TCS layout, from saga-pc gameapi/edtools/edui.h
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f2b0
+extern "C" void NuPadOpenPS(FRAME_PAD *pad) { pad->flags |= 4; }
+
+// FUNCTION: LEGOBATMAN 0x0051f2c0
+void Unk_0051f2c0(void) {}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f2d0
+extern "C" void NuPadClosePS(FRAME_PAD *pad) { pad->flags &= ~4; }
+
 // FUNCTION: LEGOBATMAN 0x0051f2e0
 void NuPadInitPS(struct NuPad *pad) {}
 
 // FUNCTION: LEGOBATMAN 0x0051f2f0
 extern "C" i32 PcInputKeyboardDeadzone(void) {
   return ((PC_INPUT_RUNTIME *)g_inputRemap)->devices[10].alternate_deadzone;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f300
+extern "C" void PcInputSetKeyboardDeadzone(i32 value) {
+  if (value < 1) {
+    value = 1;
+  } else if (value > 10) {
+    value = 10;
+  }
+  ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->devices[10].alternate_deadzone =
+      value;
+}
+
+// The flags are a dword in the original (these setters store 4 bytes); the u8
+// declaration is shared with the PCSettingsManager code below.
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f340
+extern "C" void NuKeyboardEnableAllDevices(void) {
+  nu_keyboard_device_flags = 7;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f350
+extern "C" void NuKeyboardEnableKeyboardMouse(void) {
+  nu_keyboard_device_flags = 3;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f360
+void Unk_0051f360(void) { nu_keyboard_device_flags = 0; }
+
+// FUNCTION: LEGOBATMAN 0x0051f370
+extern "C" void TextInputSetKeyboardOverride(i32 value) {
+  i8 *slot = (i8 *)g_inputRemap + 0x67e0;
+  if (value != *slot) {
+    *slot = (i8)value;
+    g_unk009cff60 = 6;
+  } else {
+    *slot = (i8)value;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0051f3a0
@@ -2466,37 +2503,6 @@ extern "C" void PcInputSuppressKeyOne(u8 key) {
   ((u8 *)g_inputRemap)[0x4e12] = key;
 }
 
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f260
-extern "C" PC_DI_MOUSE_STATE *PcMouseCurrentSample(void) {
-  return &PcMouseSamples[PcMouseSampleIndex];
-}
-
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f280
-extern "C" PC_DI_MOUSE_STATE *PcMousePreviousSample(void) {
-  return &PcMouseSamples[PcMouseSampleIndex ^ 1];
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f2a0
-extern "C" i32 NuPad_Interface_GetMaxDevices(void) { return 14; }
-
-// TCS layout, from saga-pc gameapi/edtools/edui.h
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f2b0
-extern "C" void NuPadOpenPS(FRAME_PAD *pad) { pad->flags |= 4; }
-
-// FUNCTION: LEGOBATMAN 0x0051f2c0
-void Unk_0051f2c0(void) {}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f2d0
-extern "C" void NuPadClosePS(FRAME_PAD *pad) { pad->flags &= ~4; }
-
 // FUNCTION: LEGOBATMAN 0x0051f530
 void PcInput_SetCtrlStringPlayer(signed char v) { g_pcInputUnk009d02a9 = v; }
 
@@ -2575,6 +2581,24 @@ extern "C" i32 PcInputCapturedPort(void) {
   return *(i32 *)((u8 *)g_inputRemap + 0x6608);
 }
 
+// FUNCTION: LEGOBATMAN 0x0051f900
+extern "C" void PcInput_DisableAllKeyboards(void) {
+  u8 *keyboard = (u8 *)g_inputRemap + 0x5d34;
+  for (i32 i = 4; i != 0; i--) {
+    *keyboard = 0;
+    keyboard += 0x17c;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f920
+extern "C" void PcInputSetBlockedKeys(const char *keys) {
+  char *blocked = (char *)g_inputRemap + 0x4e13;
+  *blocked = 0;
+  if (keys != NULL) {
+    NuStrCpy(blocked, keys);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0051f980
 extern "C" i32 PcInput_PortIsKeyboard(i32 port) {
   return port >= 10 && port <= 13;
@@ -2603,6 +2627,11 @@ struct PcInputView {
 // FUNCTION: LEGOBATMAN 0x0051f9e0
 i32 PcInput_HashAuxiliaryBindings() {
   return ((PC_INPUT_RUNTIME_HASHVIEW *)g_inputRemap)->HashAuxiliaryBindings();
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f9f0
+extern "C" i32 PcInputMixConfigurationHash(i32 a, i32 b) {
+  return ((a & 0x80000000 ? a * 2 + 1 : a * 2) ^ b) ^ 0x12345678;
 }
 
 struct InstallConfigView {
@@ -3314,6 +3343,224 @@ i32 pcfull::PC_INPUT_RUNTIME::UpdateMouse() {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00520f60
+i32 pcfull::PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out,
+                                                i32 valid,
+                                                PC_INPUT_RAW_SAMPLE *raw,
+                                                PC_INPUT_MOUSE_RUNTIME *motion,
+                                                u8 **keys) {
+  u8 *key_state = *keys;
+  u32 buttons = 0;
+  i32 step;
+  if (ramp_seconds == 0.0f) {
+    step = 32768;
+  } else {
+    step = (i32)(NuTimeGetFrameTime() * (32768.0 / ramp_seconds));
+    if (step == 0) {
+      step = 1;
+    }
+  }
+  i32 device = port;
+  if (device >= 10 && device < 14 && keyboard_ui_override) {
+    step = 32768;
+  }
+  i16 sums[8];
+  memset(sums, 0, sizeof(sums));
+  for (i32 n = 0; n < shutdown_state; ++n) {
+    PC_INPUT_BINDING *binding = &devices[port].bindings[n];
+    PC_INPUT_COMMAND *command = &commands[n];
+    i16 *retained = (i16 *)&devices[port].reset_pairs[n].first;
+    i32 index = binding->value;
+    u8 digital = 1;
+    u8 pressed = 0;
+    if (index >= 0) {
+      i32 value;
+      switch (binding->kind) {
+      case PC_BINDING_MOUSE_BUTTON:
+        pressed = motion->buttons[index];
+        break;
+      case PC_BINDING_MOUSE_AXIS:
+      case PC_BINDING_MOUSE_AXIS_REVERSED:
+        if (valid) {
+          if (PcMouseAxisModes[index] == 0) {
+            value = (i32)motion->delta[index];
+            if (binding->kind == PC_BINDING_MOUSE_AXIS_REVERSED) {
+              value = -value;
+            }
+            pressed = value > 0;
+            value *= 8;
+            if (value > 32767) {
+              value = 32767;
+            }
+            if (value < -32767) {
+              value = -32767;
+            }
+          } else {
+            if (PcMouseAxisModes[index] == 2) {
+              if (motion->accumulated[index] > 256.0f) {
+                motion->accumulated[index] = 256.0f;
+              }
+              if (motion->accumulated[index] < -256.0f) {
+                motion->accumulated[index] = -256.0f;
+              }
+              i32 moved = (i32)motion->delta[index];
+              if (abs(moved) < 5) {
+                PcMouseAxisIdle[index] += NuTimeGetFrameTime();
+              } else {
+                PcMouseAxisIdle[index] = 0.0f;
+              }
+              if (PcMouseAxisIdle[index] > 0.5f) {
+                f32 accumulated = motion->accumulated[index];
+                if (accumulated != 0.0f) {
+                  if (accumulated > 0.0f && accumulated < 128.0f) {
+                    accumulated -= 1.0f;
+                  } else if (accumulated < 0.0f && accumulated > -128.0f) {
+                    accumulated += 1.0f;
+                  } else {
+                    accumulated = (f32)(accumulated - accumulated * 0.0078125);
+                  }
+                  motion->accumulated[index] = accumulated;
+                }
+              }
+            }
+            value = (i32)motion->accumulated[index];
+            if (binding->kind == PC_BINDING_MOUSE_AXIS_REVERSED) {
+              value = -value;
+            }
+            if (value >= 32) {
+              value = ((value - 31) * 32512) / 96;
+            } else if (value < -32) {
+              value = ((value + 32) * 32512) / 96;
+            } else {
+              value = 0;
+            }
+            if (value > 32767) {
+              value = 32767;
+            }
+            if (value < -32767) {
+              value = -32767;
+            }
+          }
+          if (command->active == 2 || command->active == 3) {
+            *retained = (i16)(value > 0 ? value : 0);
+          } else {
+            *retained = (i16)(value < 0 ? value : 0);
+          }
+          digital = 0;
+        }
+        break;
+      case PC_BINDING_KEY:
+        if (!suppress_key_1 || index != 1) {
+          pressed = key_state[index];
+        }
+        break;
+      case PC_BINDING_JOYSTICK_BUTTON:
+        if (valid) {
+          pressed = raw->buttons[index];
+        }
+        break;
+      case PC_BINDING_JOYSTICK_AXIS:
+      case PC_BINDING_JOYSTICK_AXIS_REVERSED:
+        if (valid) {
+          value = raw->axes[index];
+          if (binding->kind == PC_BINDING_JOYSTICK_AXIS_REVERSED) {
+            value = -value;
+          }
+          if (value > 32767) {
+            value = 32767;
+          }
+          if (command->active == 2 || command->active == 3) {
+            *retained = (i16)(value > 0 ? value : 0);
+          } else {
+            *retained = (i16)(value < 0 ? value : 0);
+          }
+          i32 magnitude = abs(*retained);
+          pressed = magnitude > axis_threshold;
+          digital = 0;
+        }
+        break;
+      }
+      i8 button = command->button;
+      if (button >= 0) {
+        if (pressed) {
+          buttons |= 1u << button;
+        } else if (!digital) {
+          if (*retained > axis_threshold) {
+            buttons |= 1u << button;
+          }
+          if (*retained < -axis_threshold) {
+            buttons |= 1u << button;
+          }
+        }
+      }
+    }
+    if (command->axis >= 0) {
+      if (digital) {
+        i32 value;
+        if (pressed) {
+          if (command->active == 2 || command->active == 3) {
+            value = *retained + step;
+            if (value > 32767) {
+              value = 32767;
+            }
+          } else {
+            value = *retained - step;
+            if (value < -32768) {
+              value = -32768;
+            }
+          }
+        } else {
+          value = *retained;
+          if (value < 0) {
+            value += step;
+            if (value > 0) {
+              value = 0;
+            }
+          } else {
+            value -= step;
+            if (value < 0) {
+              value = 0;
+            }
+          }
+        }
+        *retained = (i16)value;
+      }
+      sums[command->axis] = (i16)((u16)sums[command->axis] + (u16)*retained);
+    }
+  }
+  out->analog[0] = (u8)((sums[0] + 32768) >> 8);
+  out->analog[1] = (u8)((sums[1] + 32768) >> 8);
+  out->analog[2] = (u8)((sums[2] + 32768) >> 8);
+  out->analog[3] = (u8)((sums[3] + 32768) >> 8);
+  out->analog[4] = (u8)(sums[4] >> 7);
+  out->analog[5] = (u8)(sums[5] >> 7);
+  out->analog[6] = (u8)(sums[6] >> 7);
+  out->analog[7] = (u8)(sums[7] >> 7);
+  out->buttons = buttons;
+  return 1;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x005214b0
+u32 pcfull::PC_INPUT_RUNTIME::MergeKeyMouseButton(i32 port, u32 buttons,
+                                                  i32 key, i32 mouse_button,
+                                                  i32 axis, i32 direction,
+                                                  u32 bit) {
+  if (key >= 0 && g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + key]) {
+    buttons |= bit;
+  }
+  if (mouse_button >= 0 && mouse.buttons[mouse_button]) {
+    buttons |= bit;
+  }
+  if (axis >= 0) {
+    if ((direction > 0 && mouse.delta[axis] > 0.0f) ||
+        (direction < 0 && mouse.delta[axis] < 0.0f)) {
+      buttons |= bit;
+    }
+  }
+  return buttons;
+}
+
 // FUNCTION: LEGOBATMAN 0x00521550
 u32 Unk00521550Obj::Fn(i32 port, u32 buttons) {
   if (PcInput_PortIsKeyboard(port)) {
@@ -3374,6 +3621,107 @@ u32 Unk00521550Obj::Fn(i32 port, u32 buttons) {
     result |= 0x1000;
   }
   return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x00521670
+void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
+  u32 mask = 1u << port;
+  if (!(action_mask & mask) || (completed_mask & mask)) {
+    return;
+  }
+  completed_mask |= mask;
+  action_mask &= ~mask;
+  if ((u32)(port - 10) <= 3) {
+    if (capture_available) {
+      captures[port] = captures[10];
+      return;
+    }
+    capture_available = 1;
+    port = 10;
+    i32 groups = (nu_keyboard_owner.key_count + 3) / 4;
+    for (i32 group = 0; group < groups; ++group) {
+      if (((const u32 *)keyboard_state)[group] != 0) {
+        i32 key = group * 4;
+        for (i32 lane = 0; lane < 4; ++lane, ++key) {
+          if (key >= nu_keyboard_owner.key_count) {
+            break;
+          }
+          if (keyboard_state[key]) {
+            captures[port].kind[0] = PC_BINDING_KEY;
+            captures[port].value[0] = (i16)key;
+            break;
+          }
+        }
+        break;
+      }
+    }
+    if (nu_keyboard_owner.mouse_axes && nu_keyboard_owner.mouse_buttons &&
+        nu_keyboard_owner.mouse_axes >= 2 &&
+        nu_keyboard_owner.mouse_buttons >= 2) {
+      for (i32 button = 0; button < 8; ++button) {
+        if (mouse.buttons[button]) {
+          captures[port].kind[1] = PC_BINDING_MOUSE_BUTTON;
+          captures[port].value[1] = (i16)button;
+          break;
+        }
+      }
+      i32 x = (i32)mouse.accumulated[0];
+      i32 y = (i32)mouse.accumulated[1];
+      i32 z = (i32)mouse.accumulated[2];
+      if (abs(x) > abs(y)) {
+        if (abs(x) > motion_threshold) {
+          if (x > 0) {
+            captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
+          } else {
+            captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
+          }
+          captures[port].value[2] = 0;
+        }
+      } else if (abs(y) > motion_threshold) {
+        if (y > 0) {
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
+        } else {
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
+        }
+        captures[port].value[2] = 1;
+      }
+      if (z) {
+        if (z > 0) {
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
+        } else {
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
+        }
+        captures[port].value[2] = 2;
+      }
+    }
+    return;
+  }
+  for (i32 axis = 0; axis < 32; ++axis) {
+    if (raw_sample.axes[axis] > 16384) {
+      captures[port].kind[2] = PC_BINDING_JOYSTICK_AXIS;
+      captures[port].value[2] = (i16)axis;
+      break;
+    }
+    if (raw_sample.axes[axis] < -16384) {
+      captures[port].kind[2] = PC_BINDING_JOYSTICK_AXIS_REVERSED;
+      captures[port].value[2] = (i16)axis;
+      break;
+    }
+  }
+  for (i32 button = 0; button < devices[port].button_count; ++button) {
+    if (raw_sample.buttons[button]) {
+      captures[port].kind[0] = PC_BINDING_JOYSTICK_BUTTON;
+      captures[port].value[0] = (i16)button;
+      break;
+    }
+  }
+  for (i32 button = 128; button <= 131; ++button) {
+    if (raw_sample.buttons[button]) {
+      captures[port].kind[0] = PC_BINDING_JOYSTICK_BUTTON;
+      captures[port].value[0] = (i16)button;
+      break;
+    }
+  }
 }
 
 struct SvcCaptureView {
@@ -3974,6 +4322,14 @@ extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
   return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e50];
 }
 
+// FUNCTION: LEGOBATMAN 0x00522580
+extern "C" i32 PcInputAlternateDeadzone(i32 port) {
+  if ((u32)(port - 10) > 3) {
+    return 0;
+  }
+  return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e51];
+}
+
 struct PadMotorView {
   char pad[0x20];
   i32 left_trigger;
@@ -4009,92 +4365,8 @@ extern "C" i32 PcInputPlayerOnPadPort(i32 player) {
   return port >= 0 && port <= 3;
 }
 
-// FUNCTION: LEGOBATMAN 0x0051f900
-extern "C" void PcInput_DisableAllKeyboards(void) {
-  u8 *keyboard = (u8 *)g_inputRemap + 0x5d34;
-  for (i32 i = 4; i != 0; i--) {
-    *keyboard = 0;
-    keyboard += 0x17c;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x0051f920
-extern "C" void PcInputSetBlockedKeys(const char *keys) {
-  char *blocked = (char *)g_inputRemap + 0x4e13;
-  *blocked = 0;
-  if (keys != NULL) {
-    NuStrCpy(blocked, keys);
-  }
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f940
-extern "C" i32 PcInputXInputBackPressed(void) {
-  pcfull::PC_INPUT_RUNTIME *state = (pcfull::PC_INPUT_RUNTIME *)g_inputRemap;
-  for (i32 i = 0; i <= 3; ++i) {
-    if (state->devices[i].kind == PC_INPUT_DEVICE_XINPUT &&
-        state->devices[i].back_pressed != 0) {
-      return 1;
-    }
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0051f9f0
-extern "C" i32 PcInputMixConfigurationHash(i32 a, i32 b) {
-  return ((a & 0x80000000 ? a * 2 + 1 : a * 2) ^ b) ^ 0x12345678;
-}
-
-// FUNCTION: LEGOBATMAN 0x00522580
-extern "C" i32 PcInputAlternateDeadzone(i32 port) {
-  if ((u32)(port - 10) > 3) {
-    return 0;
-  }
-  return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e51];
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f300
-extern "C" void PcInputSetKeyboardDeadzone(i32 value) {
-  if (value < 1) {
-    value = 1;
-  } else if (value > 10) {
-    value = 10;
-  }
-  ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)->devices[10].alternate_deadzone =
-      value;
-}
-
-// The flags are a dword in the original (these setters store 4 bytes); the u8
-// declaration is shared with the PCSettingsManager code below.
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f340
-extern "C" void NuKeyboardEnableAllDevices(void) {
-  nu_keyboard_device_flags = 7;
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051f350
-extern "C" void NuKeyboardEnableKeyboardMouse(void) {
-  nu_keyboard_device_flags = 3;
-}
-
-// FUNCTION: LEGOBATMAN 0x0051f360
-void Unk_0051f360(void) { nu_keyboard_device_flags = 0; }
-
 // GLOBAL: LEGOBATMAN 0x009cff60
 extern i32 g_unk009cff60;
-
-// FUNCTION: LEGOBATMAN 0x0051f370
-extern "C" void TextInputSetKeyboardOverride(i32 value) {
-  i8 *slot = (i8 *)g_inputRemap + 0x67e0;
-  if (value != *slot) {
-    *slot = (i8)value;
-    g_unk009cff60 = 6;
-  } else {
-    *slot = (i8)value;
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x00522690
 extern "C" i32 PcInputPadButtonName(i32 player, i32 button, char *destination,
@@ -4131,57 +4403,6 @@ extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot) {
 
 static inline PC_INPUT_DEVICE *PcInputDevice(i32 port) {
   return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
-}
-
-// FUNCTION: LEGOBATMAN 0x005225b0
-extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
-  PC_INPUT_DEVICE *device = PcInputDevice(port);
-  if ((u32)(port - 10) > 3) {
-    device->deadzone = value;
-  } else {
-    device->deadzone = 0;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005225e0
-extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
-  PC_INPUT_DEVICE *device = PcInputDevice(port);
-  if ((u32)(port - 10) <= 3) {
-    device->alternate_deadzone = value;
-  } else {
-    device->alternate_deadzone = 0;
-  }
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051e1c0
-void PC_INPUT_RUNTIME::SetBlockedKeys(const char *keys) {
-  blocked_keys[0] = 0;
-  if (keys != NULL) {
-    NuStrCpy(blocked_keys, keys);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x0051e1e0
-i32 PC_INPUT_RUNTIME::HasBinding(i32 port, i32 kind, i32 value) {
-  for (i32 action = 0; action < 32; ++action) {
-    if (devices[port].bindings[action].kind == kind &&
-        devices[port].bindings[action].value == value) {
-      return 1;
-    }
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0051df90
-void PC_INPUT_RUNTIME::ResetInputRecords() {
-  for (i32 i = 0; i < 32; i++) {
-    records[i].state = 0;
-    records[i].key_b = -1;
-    records[i].key_a = -1;
-    records[i].value = 0;
-  }
-  record_count = 0;
 }
 
 struct NuKbRecView {
@@ -4258,14 +4479,14 @@ extern i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance,
 // GLOBAL: LEGOBATMAN 0x009cff8c
 static i32 PcXInputDeviceCount = 0;
 
-// FUNCTION: LEGOBATMAN 0x005227b0
-void PcInput_Call520530(i32 a, i32 b) {
-  ((Unk00520530View *)g_inputRemap)->Fn(a, b);
-}
-
 // FUNCTION: LEGOBATMAN 0x00522790
 void PcInput_SelectConfiguration(i32 a, i32 b, i32 c) {
   ((SelectCfgView *)g_inputRemap)->SelectConfiguration(a, b, c);
+}
+
+// FUNCTION: LEGOBATMAN 0x005227b0
+void PcInput_Call520530(i32 a, i32 b) {
+  ((Unk00520530View *)g_inputRemap)->Fn(a, b);
 }
 
 // FUNCTION: LEGOBATMAN 0x005227d0
@@ -4406,561 +4627,6 @@ void BindCfgView::BindPreferredConfig(i32 mask, i32 port) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005233f0
-void RsOwner::RescanDevices() {
-  RsDevice *devices = ((RsRuntime *)g_inputRemap)->devices;
-  RsRuntime *runtime = (RsRuntime *)g_inputRemap;
-  device_count = 0;
-  PcXInputDeviceCount = 0;
-  for (i32 port = 0; port < 4; ++port) {
-    u32 caps[5];
-    RsDevice *record = &devices[port];
-    if (XInputGetCapabilities(port, 1, caps) == 0) {
-      record->capabilities_valid = 1;
-      ((XIRuntimeView *)runtime)
-          ->InitXInputCaps((XICapsView *)caps, (XIRecordView *)record);
-      record->config_dirty = 1;
-      ++device_count;
-    } else {
-      record->kind = 0;
-      record->capabilities_valid = 0;
-      record->device = NULL;
-    }
-  }
-  for (i32 port = 4; port < 10; ++port) {
-    RsDevice *record = &devices[port];
-    if (record->device != NULL) {
-      record->device->methods->unacquire(record->device);
-      if (record->device != NULL) {
-        record->device->methods->release(record->device);
-        record->device = NULL;
-      }
-    }
-    record->kind = 0;
-    record->capabilities_valid = 0;
-  }
-  if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
-    ((RsCom *)nu_keyboard_owner.keyboard)
-        ->methods->unacquire(((RsCom *)nu_keyboard_owner.keyboard));
-    if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
-      ((RsCom *)nu_keyboard_owner.keyboard)
-          ->methods->release(((RsCom *)nu_keyboard_owner.keyboard));
-      nu_keyboard_owner.keyboard = NULL;
-    }
-    for (i32 port = 10; port < 14; ++port) {
-      devices[port].device = NULL;
-      devices[port].kind = 0;
-      devices[port].capabilities_valid = 0;
-    }
-  }
-  RsCom *f = factory;
-  device_count = 0;
-  PcXInputDeviceCount = 0;
-  f->methods->enum_devices(f, 3, DIEnumDevicesCallback, NULL, 1);
-  f = factory;
-  f->methods->enum_devices(f, 2, DIEnumDevicesCallback, NULL, 1);
-  f = factory;
-  f->methods->enum_devices(f, 4, DIEnumDevicesCallback, NULL, 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x005206c0
-i32 pcfull::PC_INPUT_RUNTIME::SampleDevice(i32 port,
-                                           PC_INPUT_RAW_SAMPLE *sample) {
-  memset(sample->axes, 0, sizeof(sample->axes));
-  memset(sample->buttons, 0, sizeof(sample->buttons));
-  if (port < 0) {
-    return 0;
-  }
-  if ((u32)(port - 10) <= 3) {
-    if (nu_keyboard_owner.poll_status == 0) {
-      return 0;
-    }
-    return (i8)devices[port].action_keys_active;
-  }
-  if (port < 4) {
-    devices[port].back_pressed = 0;
-    if (devices[port].kind != PC_INPUT_DEVICE_XINPUT) {
-      return 0;
-    }
-    PC_XINPUT_STATE state;
-    if (XInputGetState(port, &state) != 0) {
-      return 0;
-    }
-    if (!devices[port].capabilities_valid) {
-      PC_XINPUT_CAPABILITIES caps;
-      devices[port].capabilities_valid =
-          XInputGetCapabilities(port, 1, &caps) == 0;
-      if (devices[port].capabilities_valid) {
-        ((XIRuntimeView *)this)
-            ->InitXInputCaps((const XICapsView *)&caps,
-                             (XIRecordView *)&devices[port]);
-      }
-    }
-    sample->buttons[7] = (state.gamepad.buttons & 0x10) != 0;
-    sample->buttons[6] = (state.gamepad.buttons & 0x20) != 0;
-    devices[port].back_pressed = sample->buttons[6];
-    sample->buttons[128] = (u8)(state.gamepad.buttons & 1);
-    sample->buttons[130] = (state.gamepad.buttons & 0x2) != 0;
-    sample->buttons[131] = (state.gamepad.buttons & 0x4) != 0;
-    sample->buttons[129] = (state.gamepad.buttons & 0x8) != 0;
-    sample->buttons[3] = (state.gamepad.buttons & 0x8000) != 0;
-    sample->buttons[1] = (state.gamepad.buttons & 0x2000) != 0;
-    sample->buttons[0] = (state.gamepad.buttons & 0x1000) != 0;
-    sample->buttons[2] = (state.gamepad.buttons & 0x4000) != 0;
-    sample->buttons[4] = (state.gamepad.buttons & 0x100) != 0;
-    sample->buttons[5] = (state.gamepad.buttons & 0x200) != 0;
-    sample->buttons[8] = (state.gamepad.buttons & 0x40) != 0;
-    sample->buttons[9] = (state.gamepad.buttons & 0x80) != 0;
-    sample->axes[0] = state.gamepad.thumb_lx;
-    if (state.gamepad.thumb_ly == -32768) {
-      state.gamepad.thumb_ly = -32767;
-    }
-    sample->axes[1] = (i16)-state.gamepad.thumb_ly;
-    sample->axes[3] = state.gamepad.thumb_rx;
-    if (state.gamepad.thumb_ry == -32768) {
-      state.gamepad.thumb_ry = -32767;
-    }
-    sample->axes[4] = (i16)-state.gamepad.thumb_ry;
-    sample->axes[6] = (i16)((u16)state.gamepad.left_trigger << 7);
-    sample->axes[7] = (i16)((u16)state.gamepad.right_trigger << 7);
-    ((XIRuntimeView *)this)->FUN_0051da90(&sample->axes[0], &sample->axes[1]);
-    ((XIRuntimeView *)this)->FUN_0051da90(&sample->axes[3], &sample->axes[4]);
-  } else {
-    MouseDevice *device = (MouseDevice *)devices[port].device;
-    if (device == NULL) {
-      return 0;
-    }
-    if (device->methods->poll(device) < 0) {
-      device->methods->acquire(device);
-      return 0;
-    }
-    PC_DI_JOYSTICK_STATE state;
-    if (device->methods->get_state(device, 0x110, &state) != 0) {
-      return 0;
-    }
-    sample->axes[0] = state.axes[0];
-    sample->axes[1] = state.axes[1];
-    sample->axes[2] = state.axes[2];
-    sample->axes[3] = state.axes[3];
-    sample->axes[4] = state.axes[4];
-    sample->axes[5] = state.axes[5];
-    sample->axes[6] = state.axes[6];
-    sample->axes[7] = state.axes[7];
-    sample->axes[8] = state.extended_axes[0];
-    sample->axes[9] = state.extended_axes[1];
-    sample->axes[10] = state.extended_axes[2];
-    sample->axes[11] = state.extended_axes[3];
-    sample->axes[12] = state.extended_axes[4];
-    sample->axes[13] = state.extended_axes[5];
-    sample->axes[14] = state.extended_axes[6];
-    sample->axes[15] = state.extended_axes[7];
-    sample->axes[16] = state.extended_axes[8];
-    sample->axes[17] = state.extended_axes[9];
-    sample->axes[18] = state.extended_axes[10];
-    sample->axes[19] = state.extended_axes[11];
-    sample->axes[20] = state.extended_axes[12];
-    sample->axes[21] = state.extended_axes[13];
-    sample->axes[22] = state.extended_axes[14];
-    sample->axes[23] = state.extended_axes[15];
-    sample->axes[24] = state.extended_axes[16];
-    sample->axes[25] = state.extended_axes[17];
-    sample->axes[26] = state.extended_axes[18];
-    sample->axes[27] = state.extended_axes[19];
-    sample->axes[28] = state.extended_axes[20];
-    sample->axes[29] = state.extended_axes[21];
-    sample->axes[30] = state.extended_axes[22];
-    sample->axes[31] = state.extended_axes[23];
-    NuMemCpy(sample->buttons, state.buttons, devices[port].button_count);
-    if (state.pov[0] >= 0) {
-      i32 direction = state.pov[0] / 4500;
-      sample->buttons[128] = PcInputPovBits[direction] & 1;
-      sample->buttons[129] = (PcInputPovBits[direction] & 2) != 0;
-      sample->buttons[130] = (PcInputPovBits[direction] & 4) != 0;
-      sample->buttons[131] = (PcInputPovBits[direction] & 8) != 0;
-    } else {
-      sample->buttons[131] = 0;
-      sample->buttons[130] = 0;
-      sample->buttons[129] = 0;
-      sample->buttons[128] = 0;
-    }
-  }
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x00520f60
-i32 pcfull::PC_INPUT_RUNTIME::TranslateBindings(i32 port, PC_INPUT_SAMPLE *out,
-                                                i32 valid,
-                                                PC_INPUT_RAW_SAMPLE *raw,
-                                                PC_INPUT_MOUSE_RUNTIME *motion,
-                                                u8 **keys) {
-  u8 *key_state = *keys;
-  u32 buttons = 0;
-  i32 step;
-  if (ramp_seconds == 0.0f) {
-    step = 32768;
-  } else {
-    step = (i32)(NuTimeGetFrameTime() * (32768.0 / ramp_seconds));
-    if (step == 0) {
-      step = 1;
-    }
-  }
-  i32 device = port;
-  if (device >= 10 && device < 14 && keyboard_ui_override) {
-    step = 32768;
-  }
-  i16 sums[8];
-  memset(sums, 0, sizeof(sums));
-  for (i32 n = 0; n < shutdown_state; ++n) {
-    PC_INPUT_BINDING *binding = &devices[port].bindings[n];
-    PC_INPUT_COMMAND *command = &commands[n];
-    i16 *retained = (i16 *)&devices[port].reset_pairs[n].first;
-    i32 index = binding->value;
-    u8 digital = 1;
-    u8 pressed = 0;
-    if (index >= 0) {
-      i32 value;
-      switch (binding->kind) {
-      case PC_BINDING_MOUSE_BUTTON:
-        pressed = motion->buttons[index];
-        break;
-      case PC_BINDING_MOUSE_AXIS:
-      case PC_BINDING_MOUSE_AXIS_REVERSED:
-        if (valid) {
-          if (PcMouseAxisModes[index] == 0) {
-            value = (i32)motion->delta[index];
-            if (binding->kind == PC_BINDING_MOUSE_AXIS_REVERSED) {
-              value = -value;
-            }
-            pressed = value > 0;
-            value *= 8;
-            if (value > 32767) {
-              value = 32767;
-            }
-            if (value < -32767) {
-              value = -32767;
-            }
-          } else {
-            if (PcMouseAxisModes[index] == 2) {
-              if (motion->accumulated[index] > 256.0f) {
-                motion->accumulated[index] = 256.0f;
-              }
-              if (motion->accumulated[index] < -256.0f) {
-                motion->accumulated[index] = -256.0f;
-              }
-              i32 moved = (i32)motion->delta[index];
-              if (abs(moved) < 5) {
-                PcMouseAxisIdle[index] += NuTimeGetFrameTime();
-              } else {
-                PcMouseAxisIdle[index] = 0.0f;
-              }
-              if (PcMouseAxisIdle[index] > 0.5f) {
-                f32 accumulated = motion->accumulated[index];
-                if (accumulated != 0.0f) {
-                  if (accumulated > 0.0f && accumulated < 128.0f) {
-                    accumulated -= 1.0f;
-                  } else if (accumulated < 0.0f && accumulated > -128.0f) {
-                    accumulated += 1.0f;
-                  } else {
-                    accumulated = (f32)(accumulated - accumulated * 0.0078125);
-                  }
-                  motion->accumulated[index] = accumulated;
-                }
-              }
-            }
-            value = (i32)motion->accumulated[index];
-            if (binding->kind == PC_BINDING_MOUSE_AXIS_REVERSED) {
-              value = -value;
-            }
-            if (value >= 32) {
-              value = ((value - 31) * 32512) / 96;
-            } else if (value < -32) {
-              value = ((value + 32) * 32512) / 96;
-            } else {
-              value = 0;
-            }
-            if (value > 32767) {
-              value = 32767;
-            }
-            if (value < -32767) {
-              value = -32767;
-            }
-          }
-          if (command->active == 2 || command->active == 3) {
-            *retained = (i16)(value > 0 ? value : 0);
-          } else {
-            *retained = (i16)(value < 0 ? value : 0);
-          }
-          digital = 0;
-        }
-        break;
-      case PC_BINDING_KEY:
-        if (!suppress_key_1 || index != 1) {
-          pressed = key_state[index];
-        }
-        break;
-      case PC_BINDING_JOYSTICK_BUTTON:
-        if (valid) {
-          pressed = raw->buttons[index];
-        }
-        break;
-      case PC_BINDING_JOYSTICK_AXIS:
-      case PC_BINDING_JOYSTICK_AXIS_REVERSED:
-        if (valid) {
-          value = raw->axes[index];
-          if (binding->kind == PC_BINDING_JOYSTICK_AXIS_REVERSED) {
-            value = -value;
-          }
-          if (value > 32767) {
-            value = 32767;
-          }
-          if (command->active == 2 || command->active == 3) {
-            *retained = (i16)(value > 0 ? value : 0);
-          } else {
-            *retained = (i16)(value < 0 ? value : 0);
-          }
-          i32 magnitude = abs(*retained);
-          pressed = magnitude > axis_threshold;
-          digital = 0;
-        }
-        break;
-      }
-      i8 button = command->button;
-      if (button >= 0) {
-        if (pressed) {
-          buttons |= 1u << button;
-        } else if (!digital) {
-          if (*retained > axis_threshold) {
-            buttons |= 1u << button;
-          }
-          if (*retained < -axis_threshold) {
-            buttons |= 1u << button;
-          }
-        }
-      }
-    }
-    if (command->axis >= 0) {
-      if (digital) {
-        i32 value;
-        if (pressed) {
-          if (command->active == 2 || command->active == 3) {
-            value = *retained + step;
-            if (value > 32767) {
-              value = 32767;
-            }
-          } else {
-            value = *retained - step;
-            if (value < -32768) {
-              value = -32768;
-            }
-          }
-        } else {
-          value = *retained;
-          if (value < 0) {
-            value += step;
-            if (value > 0) {
-              value = 0;
-            }
-          } else {
-            value -= step;
-            if (value < 0) {
-              value = 0;
-            }
-          }
-        }
-        *retained = (i16)value;
-      }
-      sums[command->axis] = (i16)((u16)sums[command->axis] + (u16)*retained);
-    }
-  }
-  out->analog[0] = (u8)((sums[0] + 32768) >> 8);
-  out->analog[1] = (u8)((sums[1] + 32768) >> 8);
-  out->analog[2] = (u8)((sums[2] + 32768) >> 8);
-  out->analog[3] = (u8)((sums[3] + 32768) >> 8);
-  out->analog[4] = (u8)(sums[4] >> 7);
-  out->analog[5] = (u8)(sums[5] >> 7);
-  out->analog[6] = (u8)(sums[6] >> 7);
-  out->analog[7] = (u8)(sums[7] >> 7);
-  out->buttons = buttons;
-  return 1;
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x005214b0
-u32 pcfull::PC_INPUT_RUNTIME::MergeKeyMouseButton(i32 port, u32 buttons,
-                                                  i32 key, i32 mouse_button,
-                                                  i32 axis, i32 direction,
-                                                  u32 bit) {
-  if (key >= 0 && g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + key]) {
-    buttons |= bit;
-  }
-  if (mouse_button >= 0 && mouse.buttons[mouse_button]) {
-    buttons |= bit;
-  }
-  if (axis >= 0) {
-    if ((direction > 0 && mouse.delta[axis] > 0.0f) ||
-        (direction < 0 && mouse.delta[axis] < 0.0f)) {
-      buttons |= bit;
-    }
-  }
-  return buttons;
-}
-
-// FUNCTION: LEGOBATMAN 0x0051f650
-void pcfull::PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
-  (void)NuTimeGetFrameTime();
-  f32 goal = 0.0f;
-  PC_INPUT_RUNTIME *runtime = (PC_INPUT_RUNTIME *)g_inputRemap;
-  f32 x = (f32)(runtime->mouse.delta[0] * -4.0);
-  f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
-  f32 square = x * x + y * y;
-  if (square > 100000.0f) {
-    PcMouseTargetAngle = NuAtan2D(x, y);
-    i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
-    if (difference > 32768) {
-      PcMouseCurrentAngle += 65536;
-    } else if (difference < -32768) {
-      PcMouseCurrentAngle -= 65536;
-    }
-  }
-  f32 frame_time = NuTimeGetFrameTime();
-  PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, frame_time * 4.0);
-  i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
-  f32 movement = PcMouseInterpolation * (f32)difference;
-  f32 angle = movement + (f32)PcMouseCurrentAngle;
-  PcMouseCurrentAngle = (i32)angle;
-  difference = PcMouseTargetAngle - PcMouseCurrentAngle;
-  if (difference > 32768) {
-    difference -= 65536;
-  } else if (difference < -32768) {
-    difference += 65536;
-  }
-  if (abs(difference) > 100) {
-    goal = 0.3f;
-  }
-  if (sample->analog[1] < 112) {
-    goal = 0.7f;
-  }
-  if (sample->analog[1] > 144) {
-    goal = 1.0f;
-  }
-  f32 radius_delta = goal - PcMouseRadius;
-  radius_delta *= PcMouseInterpolation;
-  PcMouseRadius += radius_delta;
-  i32 cosine_angle = PcMouseCurrentAngle + 16384;
-  i32 sine_angle = PcMouseCurrentAngle;
-  f32 fx = -NuSinApprox(cosine_angle) * PcMouseRadius;
-  fx += 1.0;
-  f32 scaled_x;
-  f32 *px = &scaled_x;
-  *px = (f32)(fx * 127.5);
-  f32 fy = -NuSinApprox(sine_angle) * PcMouseRadius;
-  fy += 1.0;
-  f32 scaled_y = (f32)(fy * 127.5);
-  sample->analog[0] = (u8)(i32)scaled_y;
-  sample->analog[1] = (u8)(i32)scaled_x;
-}
-
-// FUNCTION: LEGOBATMAN 0x00521670
-void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
-  u32 mask = 1u << port;
-  if (!(action_mask & mask) || (completed_mask & mask)) {
-    return;
-  }
-  completed_mask |= mask;
-  action_mask &= ~mask;
-  if ((u32)(port - 10) <= 3) {
-    if (capture_available) {
-      captures[port] = captures[10];
-      return;
-    }
-    capture_available = 1;
-    port = 10;
-    i32 groups = (nu_keyboard_owner.key_count + 3) / 4;
-    for (i32 group = 0; group < groups; ++group) {
-      if (((const u32 *)keyboard_state)[group] != 0) {
-        i32 key = group * 4;
-        for (i32 lane = 0; lane < 4; ++lane, ++key) {
-          if (key >= nu_keyboard_owner.key_count) {
-            break;
-          }
-          if (keyboard_state[key]) {
-            captures[port].kind[0] = PC_BINDING_KEY;
-            captures[port].value[0] = (i16)key;
-            break;
-          }
-        }
-        break;
-      }
-    }
-    if (nu_keyboard_owner.mouse_axes && nu_keyboard_owner.mouse_buttons &&
-        nu_keyboard_owner.mouse_axes >= 2 &&
-        nu_keyboard_owner.mouse_buttons >= 2) {
-      for (i32 button = 0; button < 8; ++button) {
-        if (mouse.buttons[button]) {
-          captures[port].kind[1] = PC_BINDING_MOUSE_BUTTON;
-          captures[port].value[1] = (i16)button;
-          break;
-        }
-      }
-      i32 x = (i32)mouse.accumulated[0];
-      i32 y = (i32)mouse.accumulated[1];
-      i32 z = (i32)mouse.accumulated[2];
-      if (abs(x) > abs(y)) {
-        if (abs(x) > motion_threshold) {
-          if (x > 0) {
-            captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
-          } else {
-            captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-          }
-          captures[port].value[2] = 0;
-        }
-      } else if (abs(y) > motion_threshold) {
-        if (y > 0) {
-          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
-        } else {
-          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-        }
-        captures[port].value[2] = 1;
-      }
-      if (z) {
-        if (z > 0) {
-          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
-        } else {
-          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-        }
-        captures[port].value[2] = 2;
-      }
-    }
-    return;
-  }
-  for (i32 axis = 0; axis < 32; ++axis) {
-    if (raw_sample.axes[axis] > 16384) {
-      captures[port].kind[2] = PC_BINDING_JOYSTICK_AXIS;
-      captures[port].value[2] = (i16)axis;
-      break;
-    }
-    if (raw_sample.axes[axis] < -16384) {
-      captures[port].kind[2] = PC_BINDING_JOYSTICK_AXIS_REVERSED;
-      captures[port].value[2] = (i16)axis;
-      break;
-    }
-  }
-  for (i32 button = 0; button < devices[port].button_count; ++button) {
-    if (raw_sample.buttons[button]) {
-      captures[port].kind[0] = PC_BINDING_JOYSTICK_BUTTON;
-      captures[port].value[0] = (i16)button;
-      break;
-    }
-  }
-  for (i32 button = 128; button <= 131; ++button) {
-    if (raw_sample.buttons[button]) {
-      captures[port].kind[0] = PC_BINDING_JOYSTICK_BUTTON;
-      captures[port].value[0] = (i16)button;
-      break;
-    }
-  }
-}
-
 namespace pcfull {
 // The axis half of ExportConfig: one binding written as the config's axis
 // entry.
@@ -5020,151 +4686,6 @@ static __forceinline void ExportAxisBinding(PC_INPUT_CONFIG *config, i32 axis,
   }
 }
 } // namespace pcfull
-
-// FUNCTION: LEGOBATMAN 0x0051d280
-void pcfull::PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config,
-                                            i32 auxiliary, i32 bank, i32 key) {
-  PC_INPUT_BINDING *bindings =
-      auxiliary ? auxiliary_bindings[bank] : devices[port].bindings;
-  for (i32 i = 0; i < 8; ++i) {
-    config->axes[i][0] = 0;
-    config->axes[i][1] = 255;
-    config->axes[i][2] = 255;
-  }
-  for (i32 i = 0; i < 16; ++i) {
-    config->buttons[i][0] = 0;
-    config->buttons[i][1] = 0;
-  }
-  for (i32 action = 0; action < shutdown_state; ++action) {
-    i32 active = commands[action].active;
-    i32 axis = commands[action].axis;
-    i32 button = commands[action].button;
-    i32 kind = bindings[action].kind;
-    if (!kind) {
-      continue;
-    }
-    if (axis >= 0) {
-      ExportAxisBinding(config, axis, active, kind, &bindings[action]);
-    }
-
-    if (button >= 0 &&
-        (kind == PC_BINDING_JOYSTICK_AXIS ||
-         kind == PC_BINDING_JOYSTICK_AXIS_REVERSED ||
-         kind == PC_BINDING_JOYSTICK_BUTTON || kind == PC_BINDING_KEY ||
-         kind == 4 || kind == PC_BINDING_MOUSE_AXIS ||
-         kind == PC_BINDING_MOUSE_AXIS_REVERSED || kind == 12 || kind == 13)) {
-      config->buttons[button][0] = (u8)kind;
-      config->buttons[button][1] = (u8)bindings[action].value;
-    }
-  }
-  for (i32 i = 0; i < 8; ++i) {
-    if (config->axes[i][1] == 255 || config->axes[i][2] == 255) {
-      config->axes[i][0] = 0;
-      config->axes[i][2] = 0;
-      config->axes[i][1] = 0;
-    }
-  }
-  memset(config->name, 0, sizeof(config->name));
-  NuMemCpy(config->name, devices[port].name, NuStrLen(devices[port].name));
-  config->product_id = devices[port].product.Data1;
-  config->guid_data2 = devices[port].product.Data2;
-  config->guid_data3 = devices[port].product.Data3;
-  for (i32 i = 0; i < 8; ++i) {
-    config->guid_data4[i] = devices[port].product.Data4[i];
-  }
-  config->button_count = devices[port].button_count;
-  config->pov_count = devices[port].pov_count;
-  config->axis_count = devices[port].axis_count;
-  u16 deadzone = devices[port].deadzone;
-  i16 saved_key = (i16)key;
-  config->deadzone = deadzone;
-  config->alternate_deadzone = devices[port].alternate_deadzone;
-  config->key = saved_key;
-}
-
-// FUNCTION: LEGOBATMAN 0x0051d800
-void pcfull::PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port,
-                                             i32 key, i32 auxiliary,
-                                             i32 auxiliary_port) {
-  PC_INPUT_BINDING *bindings;
-  if (auxiliary) {
-    auxiliary_ports[auxiliary_port] = port;
-    bindings = auxiliary_bindings[auxiliary_port];
-  } else {
-    bindings = devices[port].bindings;
-  }
-  devices[port].config_present = config != NULL;
-  devices[port].config_dirty = 0;
-  for (i32 i = 0; i < 32; ++i) {
-    bindings[i].kind = PC_BINDING_NONE;
-    bindings[i].value = 0;
-  }
-  if (config != NULL) {
-    devices[port].config_installed = 1;
-    if (!auxiliary) {
-      devices[port].deadzone = config->deadzone;
-      devices[port].alternate_deadzone = config->alternate_deadzone;
-    }
-    PC_INPUT_BINDING *binding = bindings;
-    for (i32 i = 0; i < 32; ++i, ++binding) {
-      if (commands[i].active) {
-        i32 axis = commands[i].axis;
-        i32 button = commands[i].button;
-        if (axis >= 0) {
-          i32 kind = config->axes[axis][0];
-          i32 primary = config->axes[axis][1];
-          i32 secondary = config->axes[axis][2];
-          switch (kind) {
-          case 10:
-            binding->kind = PC_BINDING_KEY;
-            if (commands[i].active == 2) {
-              binding->value = secondary;
-            } else {
-              binding->value = primary;
-            }
-            break;
-          case 11:
-            binding->kind = PC_BINDING_JOYSTICK_BUTTON;
-            if (commands[i].active == 2) {
-              binding->value = secondary;
-            } else {
-              binding->value = primary;
-            }
-            break;
-          case PC_BINDING_JOYSTICK_AXIS:
-          case PC_BINDING_JOYSTICK_AXIS_REVERSED:
-          case PC_BINDING_MOUSE_AXIS:
-          case PC_BINDING_MOUSE_AXIS_REVERSED:
-          case 12:
-          case 13:
-            binding->kind = kind;
-            binding->value = secondary;
-            break;
-          }
-        }
-        if ((u32)button <= 15 && binding->kind == PC_BINDING_NONE) {
-          i32 kind = config->buttons[button][0];
-          i32 value = config->buttons[button][1];
-          switch (kind) {
-          case PC_BINDING_JOYSTICK_BUTTON:
-          case PC_BINDING_JOYSTICK_AXIS:
-          case PC_BINDING_JOYSTICK_AXIS_REVERSED:
-            binding->value = value;
-            binding->kind = kind;
-            break;
-          case PC_BINDING_MOUSE_BUTTON:
-          case PC_BINDING_MOUSE_AXIS:
-          case PC_BINDING_MOUSE_AXIS_REVERSED:
-          case PC_BINDING_KEY:
-            binding->value = value;
-            binding->kind = kind;
-            break;
-          }
-        }
-      }
-    }
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x00522dc0
 void pcfull::PC_INPUT_RUNTIME::InitKeyboardProfiles() {
@@ -5304,6 +4825,491 @@ void pcfull::PC_INPUT_RUNTIME::FormatConfigText(char *destination,
   }
   NuStrCat(text, "//lup,lright,ldown,lleft\n");
   NuStrCat(destination, text);
+}
+
+// FUNCTION: LEGOBATMAN 0x0051d280
+void pcfull::PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config,
+                                            i32 auxiliary, i32 bank, i32 key) {
+  PC_INPUT_BINDING *bindings =
+      auxiliary ? auxiliary_bindings[bank] : devices[port].bindings;
+  for (i32 i = 0; i < 8; ++i) {
+    config->axes[i][0] = 0;
+    config->axes[i][1] = 255;
+    config->axes[i][2] = 255;
+  }
+  for (i32 i = 0; i < 16; ++i) {
+    config->buttons[i][0] = 0;
+    config->buttons[i][1] = 0;
+  }
+  for (i32 action = 0; action < shutdown_state; ++action) {
+    i32 active = commands[action].active;
+    i32 axis = commands[action].axis;
+    i32 button = commands[action].button;
+    i32 kind = bindings[action].kind;
+    if (!kind) {
+      continue;
+    }
+    if (axis >= 0) {
+      ExportAxisBinding(config, axis, active, kind, &bindings[action]);
+    }
+
+    if (button >= 0 &&
+        (kind == PC_BINDING_JOYSTICK_AXIS ||
+         kind == PC_BINDING_JOYSTICK_AXIS_REVERSED ||
+         kind == PC_BINDING_JOYSTICK_BUTTON || kind == PC_BINDING_KEY ||
+         kind == 4 || kind == PC_BINDING_MOUSE_AXIS ||
+         kind == PC_BINDING_MOUSE_AXIS_REVERSED || kind == 12 || kind == 13)) {
+      config->buttons[button][0] = (u8)kind;
+      config->buttons[button][1] = (u8)bindings[action].value;
+    }
+  }
+  for (i32 i = 0; i < 8; ++i) {
+    if (config->axes[i][1] == 255 || config->axes[i][2] == 255) {
+      config->axes[i][0] = 0;
+      config->axes[i][2] = 0;
+      config->axes[i][1] = 0;
+    }
+  }
+  memset(config->name, 0, sizeof(config->name));
+  NuMemCpy(config->name, devices[port].name, NuStrLen(devices[port].name));
+  config->product_id = devices[port].product.Data1;
+  config->guid_data2 = devices[port].product.Data2;
+  config->guid_data3 = devices[port].product.Data3;
+  for (i32 i = 0; i < 8; ++i) {
+    config->guid_data4[i] = devices[port].product.Data4[i];
+  }
+  config->button_count = devices[port].button_count;
+  config->pov_count = devices[port].pov_count;
+  config->axis_count = devices[port].axis_count;
+  u16 deadzone = devices[port].deadzone;
+  i16 saved_key = (i16)key;
+  config->deadzone = deadzone;
+  config->alternate_deadzone = devices[port].alternate_deadzone;
+  config->key = saved_key;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051d5f0
+PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfig(u8 mask, i32 port,
+                                                      i32 key) {
+  if (port < 0) {
+    return NULL;
+  }
+  if (mask & 4) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (secondary[i].product_id == devices[port].product.Data1 &&
+          (key < 0 || secondary[i].key == key)) {
+        return &secondary[i];
+      }
+    }
+  }
+  if (mask & 2) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (primary[i].product_id == devices[port].product.Data1 &&
+          (key < 0 || primary[i].key == key)) {
+        return &primary[i];
+      }
+    }
+  }
+  if (mask & 1) {
+    for (u32 i = 0;
+         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
+         ++i) {
+      if (PcStaticInputConfigs[i].product_id == devices[port].product.Data1 &&
+          (key < 0 || PcStaticInputConfigs[i].key == key)) {
+        return &PcStaticInputConfigs[i];
+      }
+    }
+  }
+  return NULL;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051d710
+PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfigByName(u8 mask,
+                                                            const char *name) {
+  if (mask & 4) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (NuStrICmp(secondary[i].name, name) == 0) {
+        return &secondary[i];
+      }
+    }
+  }
+  if (mask & 2) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (NuStrICmp(primary[i].name, name) == 0) {
+        return &primary[i];
+      }
+    }
+  }
+  if (mask & 1) {
+    for (u32 i = 0;
+         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
+         ++i) {
+      if (NuStrICmp(PcStaticInputConfigs[i].name, name) == 0) {
+        return &PcStaticInputConfigs[i];
+      }
+    }
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051d800
+void pcfull::PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port,
+                                             i32 key, i32 auxiliary,
+                                             i32 auxiliary_port) {
+  PC_INPUT_BINDING *bindings;
+  if (auxiliary) {
+    auxiliary_ports[auxiliary_port] = port;
+    bindings = auxiliary_bindings[auxiliary_port];
+  } else {
+    bindings = devices[port].bindings;
+  }
+  devices[port].config_present = config != NULL;
+  devices[port].config_dirty = 0;
+  for (i32 i = 0; i < 32; ++i) {
+    bindings[i].kind = PC_BINDING_NONE;
+    bindings[i].value = 0;
+  }
+  if (config != NULL) {
+    devices[port].config_installed = 1;
+    if (!auxiliary) {
+      devices[port].deadzone = config->deadzone;
+      devices[port].alternate_deadzone = config->alternate_deadzone;
+    }
+    PC_INPUT_BINDING *binding = bindings;
+    for (i32 i = 0; i < 32; ++i, ++binding) {
+      if (commands[i].active) {
+        i32 axis = commands[i].axis;
+        i32 button = commands[i].button;
+        if (axis >= 0) {
+          i32 kind = config->axes[axis][0];
+          i32 primary = config->axes[axis][1];
+          i32 secondary = config->axes[axis][2];
+          switch (kind) {
+          case 10:
+            binding->kind = PC_BINDING_KEY;
+            if (commands[i].active == 2) {
+              binding->value = secondary;
+            } else {
+              binding->value = primary;
+            }
+            break;
+          case 11:
+            binding->kind = PC_BINDING_JOYSTICK_BUTTON;
+            if (commands[i].active == 2) {
+              binding->value = secondary;
+            } else {
+              binding->value = primary;
+            }
+            break;
+          case PC_BINDING_JOYSTICK_AXIS:
+          case PC_BINDING_JOYSTICK_AXIS_REVERSED:
+          case PC_BINDING_MOUSE_AXIS:
+          case PC_BINDING_MOUSE_AXIS_REVERSED:
+          case 12:
+          case 13:
+            binding->kind = kind;
+            binding->value = secondary;
+            break;
+          }
+        }
+        if ((u32)button <= 15 && binding->kind == PC_BINDING_NONE) {
+          i32 kind = config->buttons[button][0];
+          i32 value = config->buttons[button][1];
+          switch (kind) {
+          case PC_BINDING_JOYSTICK_BUTTON:
+          case PC_BINDING_JOYSTICK_AXIS:
+          case PC_BINDING_JOYSTICK_AXIS_REVERSED:
+            binding->value = value;
+            binding->kind = kind;
+            break;
+          case PC_BINDING_MOUSE_BUTTON:
+          case PC_BINDING_MOUSE_AXIS:
+          case PC_BINDING_MOUSE_AXIS_REVERSED:
+          case PC_BINDING_KEY:
+            binding->value = value;
+            binding->kind = kind;
+            break;
+          }
+        }
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f650
+void pcfull::PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
+  (void)NuTimeGetFrameTime();
+  f32 goal = 0.0f;
+  PC_INPUT_RUNTIME *runtime = (PC_INPUT_RUNTIME *)g_inputRemap;
+  f32 x = (f32)(runtime->mouse.delta[0] * -4.0);
+  f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
+  f32 square = x * x + y * y;
+  if (square > 100000.0f) {
+    PcMouseTargetAngle = NuAtan2D(x, y);
+    i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+    if (difference > 32768) {
+      PcMouseCurrentAngle += 65536;
+    } else if (difference < -32768) {
+      PcMouseCurrentAngle -= 65536;
+    }
+  }
+  f32 frame_time = NuTimeGetFrameTime();
+  PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, frame_time * 4.0);
+  i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+  f32 movement = PcMouseInterpolation * (f32)difference;
+  f32 angle = movement + (f32)PcMouseCurrentAngle;
+  PcMouseCurrentAngle = (i32)angle;
+  difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+  if (difference > 32768) {
+    difference -= 65536;
+  } else if (difference < -32768) {
+    difference += 65536;
+  }
+  if (abs(difference) > 100) {
+    goal = 0.3f;
+  }
+  if (sample->analog[1] < 112) {
+    goal = 0.7f;
+  }
+  if (sample->analog[1] > 144) {
+    goal = 1.0f;
+  }
+  f32 radius_delta = goal - PcMouseRadius;
+  radius_delta *= PcMouseInterpolation;
+  PcMouseRadius += radius_delta;
+  i32 cosine_angle = PcMouseCurrentAngle + 16384;
+  i32 sine_angle = PcMouseCurrentAngle;
+  f32 fx = -NuSinApprox(cosine_angle) * PcMouseRadius;
+  fx += 1.0;
+  f32 scaled_x;
+  f32 *px = &scaled_x;
+  *px = (f32)(fx * 127.5);
+  f32 fy = -NuSinApprox(sine_angle) * PcMouseRadius;
+  fy += 1.0;
+  f32 scaled_y = (f32)(fy * 127.5);
+  sample->analog[0] = (u8)(i32)scaled_y;
+  sample->analog[1] = (u8)(i32)scaled_x;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f940
+extern "C" i32 PcInputXInputBackPressed(void) {
+  pcfull::PC_INPUT_RUNTIME *state = (pcfull::PC_INPUT_RUNTIME *)g_inputRemap;
+  for (i32 i = 0; i <= 3; ++i) {
+    if (state->devices[i].kind == PC_INPUT_DEVICE_XINPUT &&
+        state->devices[i].back_pressed != 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00520220
+i32 pcfull::PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index,
+                                                        i32 bank_count) {
+  i32 missing = 0;
+  if (!PcInput_PortIsKeyboard(auxiliary_ports[auxiliary_index])) {
+    return 0;
+  }
+  PC_INPUT_BINDING *bindings = auxiliary_bindings[auxiliary_index];
+  for (i32 bank = 0; bank < bank_count; ++bank) {
+    if (bank == auxiliary_index ||
+        !PcInput_PortIsKeyboard(auxiliary_ports[bank])) {
+      continue;
+    }
+    PC_INPUT_BINDING *peer_bindings = auxiliary_bindings[bank];
+    if (PcInputActionOrder[0] >= 0) {
+      i8 *first_order = PcInputActionOrder;
+      i32 first;
+      while ((first = *first_order++) >= 0) {
+        if (!bindings[first].kind) {
+          continue;
+        }
+        i8 *second_order = PcInputActionOrder;
+        i32 second;
+        while ((second = *second_order++) >= 0) {
+          if (bindings[second].kind && bindings[second].value != 255 &&
+              bindings[first].value == peer_bindings[second].value &&
+              bindings[first].kind == peer_bindings[second].kind) {
+            bindings[first].value = 0;
+            bindings[first].kind = PC_BINDING_NONE;
+          }
+        }
+      }
+    } else {
+      for (i32 first = 0; first < 32; ++first) {
+        if (!bindings[first].kind) {
+          continue;
+        }
+        for (i32 second = 0; second < 32; ++second) {
+          if (bindings[second].kind &&
+              bindings[first].value == peer_bindings[second].value &&
+              bindings[first].kind == peer_bindings[second].kind) {
+            bindings[first].value = 0;
+            bindings[first].kind = PC_BINDING_NONE;
+          }
+        }
+      }
+    }
+  }
+  i8 *order = PcInputActionOrder;
+  i32 command;
+  while ((command = *order++) >= 0) {
+    i32 allowed = 1;
+    if (PcInputCommandFilter != NULL) {
+      allowed = PcInputCommandFilter(auxiliary_ports[auxiliary_index], command);
+    }
+    if (allowed && bindings[command].kind == PC_BINDING_NONE) {
+      missing = 1;
+      break;
+    }
+  }
+  return missing;
+}
+
+// FUNCTION: LEGOBATMAN 0x005206c0
+i32 pcfull::PC_INPUT_RUNTIME::SampleDevice(i32 port,
+                                           PC_INPUT_RAW_SAMPLE *sample) {
+  memset(sample->axes, 0, sizeof(sample->axes));
+  memset(sample->buttons, 0, sizeof(sample->buttons));
+  if (port < 0) {
+    return 0;
+  }
+  if ((u32)(port - 10) <= 3) {
+    if (nu_keyboard_owner.poll_status == 0) {
+      return 0;
+    }
+    return (i8)devices[port].action_keys_active;
+  }
+  if (port < 4) {
+    devices[port].back_pressed = 0;
+    if (devices[port].kind != PC_INPUT_DEVICE_XINPUT) {
+      return 0;
+    }
+    PC_XINPUT_STATE state;
+    if (XInputGetState(port, &state) != 0) {
+      return 0;
+    }
+    if (!devices[port].capabilities_valid) {
+      PC_XINPUT_CAPABILITIES caps;
+      devices[port].capabilities_valid =
+          XInputGetCapabilities(port, 1, &caps) == 0;
+      if (devices[port].capabilities_valid) {
+        ((XIRuntimeView *)this)
+            ->InitXInputCaps((const XICapsView *)&caps,
+                             (XIRecordView *)&devices[port]);
+      }
+    }
+    sample->buttons[7] = (state.gamepad.buttons & 0x10) != 0;
+    sample->buttons[6] = (state.gamepad.buttons & 0x20) != 0;
+    devices[port].back_pressed = sample->buttons[6];
+    sample->buttons[128] = (u8)(state.gamepad.buttons & 1);
+    sample->buttons[130] = (state.gamepad.buttons & 0x2) != 0;
+    sample->buttons[131] = (state.gamepad.buttons & 0x4) != 0;
+    sample->buttons[129] = (state.gamepad.buttons & 0x8) != 0;
+    sample->buttons[3] = (state.gamepad.buttons & 0x8000) != 0;
+    sample->buttons[1] = (state.gamepad.buttons & 0x2000) != 0;
+    sample->buttons[0] = (state.gamepad.buttons & 0x1000) != 0;
+    sample->buttons[2] = (state.gamepad.buttons & 0x4000) != 0;
+    sample->buttons[4] = (state.gamepad.buttons & 0x100) != 0;
+    sample->buttons[5] = (state.gamepad.buttons & 0x200) != 0;
+    sample->buttons[8] = (state.gamepad.buttons & 0x40) != 0;
+    sample->buttons[9] = (state.gamepad.buttons & 0x80) != 0;
+    sample->axes[0] = state.gamepad.thumb_lx;
+    if (state.gamepad.thumb_ly == -32768) {
+      state.gamepad.thumb_ly = -32767;
+    }
+    sample->axes[1] = (i16)-state.gamepad.thumb_ly;
+    sample->axes[3] = state.gamepad.thumb_rx;
+    if (state.gamepad.thumb_ry == -32768) {
+      state.gamepad.thumb_ry = -32767;
+    }
+    sample->axes[4] = (i16)-state.gamepad.thumb_ry;
+    sample->axes[6] = (i16)((u16)state.gamepad.left_trigger << 7);
+    sample->axes[7] = (i16)((u16)state.gamepad.right_trigger << 7);
+    ((XIRuntimeView *)this)->FUN_0051da90(&sample->axes[0], &sample->axes[1]);
+    ((XIRuntimeView *)this)->FUN_0051da90(&sample->axes[3], &sample->axes[4]);
+  } else {
+    MouseDevice *device = (MouseDevice *)devices[port].device;
+    if (device == NULL) {
+      return 0;
+    }
+    if (device->methods->poll(device) < 0) {
+      device->methods->acquire(device);
+      return 0;
+    }
+    PC_DI_JOYSTICK_STATE state;
+    if (device->methods->get_state(device, 0x110, &state) != 0) {
+      return 0;
+    }
+    sample->axes[0] = state.axes[0];
+    sample->axes[1] = state.axes[1];
+    sample->axes[2] = state.axes[2];
+    sample->axes[3] = state.axes[3];
+    sample->axes[4] = state.axes[4];
+    sample->axes[5] = state.axes[5];
+    sample->axes[6] = state.axes[6];
+    sample->axes[7] = state.axes[7];
+    sample->axes[8] = state.extended_axes[0];
+    sample->axes[9] = state.extended_axes[1];
+    sample->axes[10] = state.extended_axes[2];
+    sample->axes[11] = state.extended_axes[3];
+    sample->axes[12] = state.extended_axes[4];
+    sample->axes[13] = state.extended_axes[5];
+    sample->axes[14] = state.extended_axes[6];
+    sample->axes[15] = state.extended_axes[7];
+    sample->axes[16] = state.extended_axes[8];
+    sample->axes[17] = state.extended_axes[9];
+    sample->axes[18] = state.extended_axes[10];
+    sample->axes[19] = state.extended_axes[11];
+    sample->axes[20] = state.extended_axes[12];
+    sample->axes[21] = state.extended_axes[13];
+    sample->axes[22] = state.extended_axes[14];
+    sample->axes[23] = state.extended_axes[15];
+    sample->axes[24] = state.extended_axes[16];
+    sample->axes[25] = state.extended_axes[17];
+    sample->axes[26] = state.extended_axes[18];
+    sample->axes[27] = state.extended_axes[19];
+    sample->axes[28] = state.extended_axes[20];
+    sample->axes[29] = state.extended_axes[21];
+    sample->axes[30] = state.extended_axes[22];
+    sample->axes[31] = state.extended_axes[23];
+    NuMemCpy(sample->buttons, state.buttons, devices[port].button_count);
+    if (state.pov[0] >= 0) {
+      i32 direction = state.pov[0] / 4500;
+      sample->buttons[128] = PcInputPovBits[direction] & 1;
+      sample->buttons[129] = (PcInputPovBits[direction] & 2) != 0;
+      sample->buttons[130] = (PcInputPovBits[direction] & 4) != 0;
+      sample->buttons[131] = (PcInputPovBits[direction] & 8) != 0;
+    } else {
+      sample->buttons[131] = 0;
+      sample->buttons[130] = 0;
+      sample->buttons[129] = 0;
+      sample->buttons[128] = 0;
+    }
+  }
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005225b0
+extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
+  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  if ((u32)(port - 10) > 3) {
+    device->deadzone = value;
+  } else {
+    device->deadzone = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005225e0
+extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
+  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  if ((u32)(port - 10) <= 3) {
+    device->alternate_deadzone = value;
+  } else {
+    device->alternate_deadzone = 0;
+  }
 }
 
 struct InitKbView {
@@ -5484,67 +5490,61 @@ i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x00520220
-i32 pcfull::PC_INPUT_RUNTIME::ResolveAuxiliaryConflicts(i32 auxiliary_index,
-                                                        i32 bank_count) {
-  i32 missing = 0;
-  if (!PcInput_PortIsKeyboard(auxiliary_ports[auxiliary_index])) {
-    return 0;
-  }
-  PC_INPUT_BINDING *bindings = auxiliary_bindings[auxiliary_index];
-  for (i32 bank = 0; bank < bank_count; ++bank) {
-    if (bank == auxiliary_index ||
-        !PcInput_PortIsKeyboard(auxiliary_ports[bank])) {
-      continue;
-    }
-    PC_INPUT_BINDING *peer_bindings = auxiliary_bindings[bank];
-    if (PcInputActionOrder[0] >= 0) {
-      i8 *first_order = PcInputActionOrder;
-      i32 first;
-      while ((first = *first_order++) >= 0) {
-        if (!bindings[first].kind) {
-          continue;
-        }
-        i8 *second_order = PcInputActionOrder;
-        i32 second;
-        while ((second = *second_order++) >= 0) {
-          if (bindings[second].kind && bindings[second].value != 255 &&
-              bindings[first].value == peer_bindings[second].value &&
-              bindings[first].kind == peer_bindings[second].kind) {
-            bindings[first].value = 0;
-            bindings[first].kind = PC_BINDING_NONE;
-          }
-        }
-      }
+// FUNCTION: LEGOBATMAN 0x005233f0
+void RsOwner::RescanDevices() {
+  RsDevice *devices = ((RsRuntime *)g_inputRemap)->devices;
+  RsRuntime *runtime = (RsRuntime *)g_inputRemap;
+  device_count = 0;
+  PcXInputDeviceCount = 0;
+  for (i32 port = 0; port < 4; ++port) {
+    u32 caps[5];
+    RsDevice *record = &devices[port];
+    if (XInputGetCapabilities(port, 1, caps) == 0) {
+      record->capabilities_valid = 1;
+      ((XIRuntimeView *)runtime)
+          ->InitXInputCaps((XICapsView *)caps, (XIRecordView *)record);
+      record->config_dirty = 1;
+      ++device_count;
     } else {
-      for (i32 first = 0; first < 32; ++first) {
-        if (!bindings[first].kind) {
-          continue;
-        }
-        for (i32 second = 0; second < 32; ++second) {
-          if (bindings[second].kind &&
-              bindings[first].value == peer_bindings[second].value &&
-              bindings[first].kind == peer_bindings[second].kind) {
-            bindings[first].value = 0;
-            bindings[first].kind = PC_BINDING_NONE;
-          }
-        }
+      record->kind = 0;
+      record->capabilities_valid = 0;
+      record->device = NULL;
+    }
+  }
+  for (i32 port = 4; port < 10; ++port) {
+    RsDevice *record = &devices[port];
+    if (record->device != NULL) {
+      record->device->methods->unacquire(record->device);
+      if (record->device != NULL) {
+        record->device->methods->release(record->device);
+        record->device = NULL;
       }
     }
+    record->kind = 0;
+    record->capabilities_valid = 0;
   }
-  i8 *order = PcInputActionOrder;
-  i32 command;
-  while ((command = *order++) >= 0) {
-    i32 allowed = 1;
-    if (PcInputCommandFilter != NULL) {
-      allowed = PcInputCommandFilter(auxiliary_ports[auxiliary_index], command);
+  if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
+    ((RsCom *)nu_keyboard_owner.keyboard)
+        ->methods->unacquire(((RsCom *)nu_keyboard_owner.keyboard));
+    if (((RsCom *)nu_keyboard_owner.keyboard) != NULL) {
+      ((RsCom *)nu_keyboard_owner.keyboard)
+          ->methods->release(((RsCom *)nu_keyboard_owner.keyboard));
+      nu_keyboard_owner.keyboard = NULL;
     }
-    if (allowed && bindings[command].kind == PC_BINDING_NONE) {
-      missing = 1;
-      break;
+    for (i32 port = 10; port < 14; ++port) {
+      devices[port].device = NULL;
+      devices[port].kind = 0;
+      devices[port].capabilities_valid = 0;
     }
   }
-  return missing;
+  RsCom *f = factory;
+  device_count = 0;
+  PcXInputDeviceCount = 0;
+  f->methods->enum_devices(f, 3, DIEnumDevicesCallback, NULL, 1);
+  f = factory;
+  f->methods->enum_devices(f, 2, DIEnumDevicesCallback, NULL, 1);
+  f = factory;
+  f->methods->enum_devices(f, 4, DIEnumDevicesCallback, NULL, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x00523550
@@ -5556,6 +5556,19 @@ extern "C" void PcInputSavePlayerConfig(i32 player) {
   state->ExportConfig(port, &config, 0, 0, 0);
   state->PromoteConfig(state->primary, 64, &config);
   ((InputRemapClass *)state)->FUN_00522d00();
+}
+
+// FUNCTION: LEGOBATMAN 0x00523600
+extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out) {
+  InputRemapClass *remap = g_inputRemap;
+  if (pad < 0)
+    pad = 0;
+  pad = NuPadGetPort(pad);
+  if (ctrl >= 0)
+    return ((pcfull::PC_INPUT_RUNTIME *)remap)
+        ->ButtonName(pad, ctrl, out, 0, 0, 1, 1, "()");
+  *out = 0;
+  return 0;
 }
 // From here: PCSettingsManager (Mac symbols); between pcbatman.cpp and
 // pcapi.cpp by link order, file name unproven.
@@ -5575,43 +5588,6 @@ struct PadAutoCfgRuntime {
 int NuPadGetPort(int i);
 void NuPadMapPlayerToPort(int player, int port);
 void NuPadSetConnected(int pad, char connected);
-
-// FUNCTION: LEGOBATMAN 0x00523b60
-void PadAutoCfgRuntime::AutoConfigurePads(i32 count) {
-  i32 device = 0;
-  for (i32 pad = 0; pad < count; ++pad) {
-    i32 linked = NuPadGetPort(pad);
-    for (; device < 14; ++device) {
-      if (devices[device].kind != 0 &&
-          (device < 10 || device > 13 || devices[device].action_keys_active)) {
-        if (device != linked) {
-          NuPadMapPlayerToPort(pad, device);
-          NuPadSetConnected(device, 1);
-          pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)this;
-          PC_INPUT_CONFIG *config =
-              runtime->FindConfig(7, device, preferred_key);
-          if (!config) {
-            config = runtime->FindConfig(7, device, -1);
-          }
-          if (config) {
-            runtime->InstallConfig(config, device, config->key, 0, 0);
-          }
-        }
-        ++device;
-        break;
-      }
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005240c0
-extern "C" void NuPadAutoConfigure(i32 count) {
-  ((PadAutoCfgRuntime *)g_inputRemap)->AutoConfigurePads(count);
-}
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005240e0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct nufpar_s NUFPAR;
 
@@ -10747,6 +10723,34 @@ pcfull::PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00523b60
+void PadAutoCfgRuntime::AutoConfigurePads(i32 count) {
+  i32 device = 0;
+  for (i32 pad = 0; pad < count; ++pad) {
+    i32 linked = NuPadGetPort(pad);
+    for (; device < 14; ++device) {
+      if (devices[device].kind != 0 &&
+          (device < 10 || device > 13 || devices[device].action_keys_active)) {
+        if (device != linked) {
+          NuPadMapPlayerToPort(pad, device);
+          NuPadSetConnected(device, 1);
+          pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)this;
+          PC_INPUT_CONFIG *config =
+              runtime->FindConfig(7, device, preferred_key);
+          if (!config) {
+            config = runtime->FindConfig(7, device, -1);
+          }
+          if (config) {
+            runtime->InstallConfig(config, device, config->key, 0, 0);
+          }
+        }
+        ++device;
+        break;
+      }
+    }
+  }
+}
+
 #undef SET_TEXT_INPUT_TABLES
 
 struct PcDiDeviceCaps {
@@ -10995,19 +10999,6 @@ extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
   return g_pcInputName;
 }
 
-// FUNCTION: LEGOBATMAN 0x00523600
-extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out) {
-  InputRemapClass *remap = g_inputRemap;
-  if (pad < 0)
-    pad = 0;
-  pad = NuPadGetPort(pad);
-  if (ctrl >= 0)
-    return ((pcfull::PC_INPUT_RUNTIME *)remap)
-        ->ButtonName(pad, ctrl, out, 0, 0, 1, 1, "()");
-  *out = 0;
-  return 0;
-}
-
 void NuPadMapPlayerToPort(int player, int port);
 int NuPadGetPlayer(int pad);
 
@@ -11036,6 +11027,15 @@ extern "C" void PcInputLoadPlayerConfigs(i32 player) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005240c0
+extern "C" void NuPadAutoConfigure(i32 count) {
+  ((PadAutoCfgRuntime *)g_inputRemap)->AutoConfigurePads(count);
+}
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005240e0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct Unk_00524100_s {
   u8 unk_00[0x47b];
@@ -11414,65 +11414,6 @@ NUFPCOMJMP g_pcConfigKeywords[] = {
 // GLOBAL: LEGOBATMAN 0x0094bb90
 i32 g_unk0094bb90 = 2; // config file version
 
-// Writes the settings back to the config file (and the Hires registry value).
-// FUNCTION: LEGOBATMAN 0x00524330
-void PCSettingsManager::FUN_00524330() {
-  char buf[0x100];
-  HKEY key;
-  i32 value;
-  FILE *fp;
-  if (f408 != 0)
-    return;
-  fp = fopen(path, "w");
-  if (fp == 0)
-    return;
-  fprintf(fp, "FileVersion                 %d\n", g_unk0094bb90);
-  fprintf(fp, "ScreenWidth                 %d\n", screen_width);
-  fprintf(fp, "ScreenHeight                %d\n", screen_height);
-  fprintf(fp, "WindowWidth                 %d\n", window_width);
-  fprintf(fp, "WindowHeight                %d\n", window_height);
-  fprintf(fp, "WindowLeft                  %d\n", window_left);
-  fprintf(fp, "WindowTop                   %d\n", window_top);
-  fprintf(fp, "ScreenRefreshRate           %d\n", screen_refresh_rate);
-  fprintf(fp, "VerticalSync                %d\n", vertical_sync);
-  fprintf(fp, "FSAA                        %d\n", fsaa);
-  fprintf(fp, "Widescreen                  %d\n", widescreen);
-  fprintf(fp, "TextureQuality              %d\n", texture_quality);
-  fprintf(fp, "ForceMultithreadedD3D       %d\n", force_multithreaded_d3_d);
-  fprintf(fp, "IgnoreVendorPresets         %d\n", ignore_vendor_presets);
-  fprintf(fp, "SFXVolume                   %d\n", sfxvolume);
-  fprintf(fp, "MusicVolume                 %d\n", music_volume);
-  fprintf(fp, "MasterVolume                %d\n", master_volume);
-  fprintf(fp, "MusicEnabled                %d\n", music_enabled != 0);
-  fprintf(fp, "MouseSensitivity            %d\n", mouse_sensitivity);
-  fprintf(fp, "InvertY                     %d\n", invert_y);
-  fprintf(fp, "Vibration                   %d\n", vibration);
-  fprintf(fp, "BloomEnabled                %d\n", bloom_enabled != 0);
-  fprintf(fp, "DofEnabled                  %d\n", dof_enabled != 0);
-  fprintf(fp, "DesiredShadowMethod         %d\n", desired_shadow_method);
-  fprintf(fp, "ShadowsEnabled              %d\n", shadows_enabled != 0);
-  fprintf(fp, "DesiredDynamicLightQuality  %d\n",
-          desired_dynamic_light_quality);
-  fprintf(fp, "SpeedBlurEnabled            %d\n", speed_blur_enabled != 0);
-  fprintf(fp, "ProcessColourEnabled        %d\n", process_colour_enabled != 0);
-  fprintf(fp, "EdgeAAEnabled               %d\n", edge_aaenabled != 0);
-  fprintf(fp, "SSAOEnabled                 %d\n", ssaoenabled != 0);
-  fprintf(fp, "AllowVendorExtensions       %d\n", allow_vendor_extensions != 0);
-  fprintf(fp, "UseHires                    %d\n", use_hires != 0);
-  fprintf(fp, "UseHiresPending             %d\n", use_hires_pending != 0);
-  fprintf(fp, "ForceShaderModel            %d\n", force_shader_model);
-  if (p404 != 0 && f47e != 0) {
-    NuStrCpy(buf, "SOFTWARE\\");
-    NuStrCat(buf, p404);
-    if (RegOpenKeyExA((HKEY)0x80000001, buf, 0, 2, &key) == 0) {
-      value = use_hires_pending != 0;
-      RegSetValueExA(key, "Hires", 0, 4, (const unsigned char *)&value, 4);
-      RegCloseKey(key);
-    }
-  }
-  fclose(fp);
-}
-
 // FUNCTION: LEGOBATMAN 0x00524df0
 void PCSettingsManager::FUN_00524df0() {
   char buf[0x104];
@@ -11614,6 +11555,65 @@ void PCSettingsManager::FUN_00524140() {
     }
   }
   force_shader_model = 0;
+}
+
+// Writes the settings back to the config file (and the Hires registry value).
+// FUNCTION: LEGOBATMAN 0x00524330
+void PCSettingsManager::FUN_00524330() {
+  char buf[0x100];
+  HKEY key;
+  i32 value;
+  FILE *fp;
+  if (f408 != 0)
+    return;
+  fp = fopen(path, "w");
+  if (fp == 0)
+    return;
+  fprintf(fp, "FileVersion                 %d\n", g_unk0094bb90);
+  fprintf(fp, "ScreenWidth                 %d\n", screen_width);
+  fprintf(fp, "ScreenHeight                %d\n", screen_height);
+  fprintf(fp, "WindowWidth                 %d\n", window_width);
+  fprintf(fp, "WindowHeight                %d\n", window_height);
+  fprintf(fp, "WindowLeft                  %d\n", window_left);
+  fprintf(fp, "WindowTop                   %d\n", window_top);
+  fprintf(fp, "ScreenRefreshRate           %d\n", screen_refresh_rate);
+  fprintf(fp, "VerticalSync                %d\n", vertical_sync);
+  fprintf(fp, "FSAA                        %d\n", fsaa);
+  fprintf(fp, "Widescreen                  %d\n", widescreen);
+  fprintf(fp, "TextureQuality              %d\n", texture_quality);
+  fprintf(fp, "ForceMultithreadedD3D       %d\n", force_multithreaded_d3_d);
+  fprintf(fp, "IgnoreVendorPresets         %d\n", ignore_vendor_presets);
+  fprintf(fp, "SFXVolume                   %d\n", sfxvolume);
+  fprintf(fp, "MusicVolume                 %d\n", music_volume);
+  fprintf(fp, "MasterVolume                %d\n", master_volume);
+  fprintf(fp, "MusicEnabled                %d\n", music_enabled != 0);
+  fprintf(fp, "MouseSensitivity            %d\n", mouse_sensitivity);
+  fprintf(fp, "InvertY                     %d\n", invert_y);
+  fprintf(fp, "Vibration                   %d\n", vibration);
+  fprintf(fp, "BloomEnabled                %d\n", bloom_enabled != 0);
+  fprintf(fp, "DofEnabled                  %d\n", dof_enabled != 0);
+  fprintf(fp, "DesiredShadowMethod         %d\n", desired_shadow_method);
+  fprintf(fp, "ShadowsEnabled              %d\n", shadows_enabled != 0);
+  fprintf(fp, "DesiredDynamicLightQuality  %d\n",
+          desired_dynamic_light_quality);
+  fprintf(fp, "SpeedBlurEnabled            %d\n", speed_blur_enabled != 0);
+  fprintf(fp, "ProcessColourEnabled        %d\n", process_colour_enabled != 0);
+  fprintf(fp, "EdgeAAEnabled               %d\n", edge_aaenabled != 0);
+  fprintf(fp, "SSAOEnabled                 %d\n", ssaoenabled != 0);
+  fprintf(fp, "AllowVendorExtensions       %d\n", allow_vendor_extensions != 0);
+  fprintf(fp, "UseHires                    %d\n", use_hires != 0);
+  fprintf(fp, "UseHiresPending             %d\n", use_hires_pending != 0);
+  fprintf(fp, "ForceShaderModel            %d\n", force_shader_model);
+  if (p404 != 0 && f47e != 0) {
+    NuStrCpy(buf, "SOFTWARE\\");
+    NuStrCat(buf, p404);
+    if (RegOpenKeyExA((HKEY)0x80000001, buf, 0, 2, &key) == 0) {
+      value = use_hires_pending != 0;
+      RegSetValueExA(key, "Hires", 0, 4, (const unsigned char *)&value, 4);
+      RegCloseKey(key);
+    }
+  }
+  fclose(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524fc0

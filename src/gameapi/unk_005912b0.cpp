@@ -316,6 +316,16 @@ i32 Unk_0058f9c0(i32 value, u8 invert) {
   return sum;
 }
 
+// FUNCTION: LEGOBATMAN 0x0058fa10
+Unk00590650Obj *Unk0058fa10(void) {
+  Unk00590650Obj *o = 0;
+  NuThreadCriticalSectionBegin(g_unk00a375d8.pad0);
+  o = g_unk00a375d8.free_head;
+  g_unk00a375d8.free_head = (Unk00590650Obj *)o->f5b4;
+  o->Reset();
+  return o;
+}
+
 struct Unk005906b0Obj;
 Unk00590650Obj *Unk0058fa10(void);
 struct Unk005906b0Obj {
@@ -851,16 +861,6 @@ void Unk0058f820Obj::Init() {
     ((Unk00590650Obj *)((char *)this + 0x808 + i * 0x5c0))->Init();
     Unk_0058f780((Unk0058f780Obj *)((char *)this + 0x808 + i * 0x5c0));
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x0058fa10
-Unk00590650Obj *Unk0058fa10(void) {
-  Unk00590650Obj *o = 0;
-  NuThreadCriticalSectionBegin(g_unk00a375d8.pad0);
-  o = g_unk00a375d8.free_head;
-  g_unk00a375d8.free_head = (Unk00590650Obj *)o->f5b4;
-  o->Reset();
-  return o;
 }
 
 // FUNCTION: LEGOBATMAN 0x00590650
@@ -1484,6 +1484,208 @@ void BaseThing::Effects(ThingRenderData *data) {}
 // FUNCTION: LEGOBATMAN 0x00591350
 BaseThing::~BaseThing() {}
 
+// FUNCTION: LEGOBATMAN 0x00591360
+ThingManager::ThingManager() {
+  timer = NuTimeBarCreateSet(0);
+  show_timing = 0;
+  theThingManager = this;
+  count = 0;
+  permanent = 0;
+  pending = 0;
+}
+
+// SYNTHETIC: LEGOBATMAN 0x005913b0 ThingManager::`scalar deleting destructor'
+
+// FUNCTION: LEGOBATMAN 0x005913d0
+BaseThing *ThingManager::AddThing(BaseThing *thing) {
+  if (thing != 0 && count < 0x40) {
+    things[count] = thing;
+    count++;
+  }
+  count += pending;
+  pending = 0;
+  return thing;
+}
+
+// FUNCTION: LEGOBATMAN 0x00591410
+BaseThing *ThingManager::AddThingAfterThis(BaseThing *thing) {
+  if (thing != 0) {
+    pending++;
+    i32 index = count + pending;
+    if (index < 0x40)
+      things[index] = thing;
+    return thing;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00591440
+void ThingManager::EnableActions(u32 id, u32 flags, i32 clear) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != NULL && things[i]->u04 == id) {
+      if (clear != 0) {
+        things[i]->flags &= ~flags;
+      } else {
+        things[i]->flags |= flags;
+      }
+      return;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005914a0
+void ThingManager::RenderTimingBars() const {
+  if (show_timing)
+    NuTimeBarSetRender(timer);
+}
+
+// FUNCTION: LEGOBATMAN 0x005914c0
+void ThingManager::RemoveTemporaryThings() {
+  for (i32 i = count - 1; i >= permanent; i--) {
+    delete things[i];
+    things[i] = 0;
+  }
+  count = permanent;
+}
+
+// FUNCTION: LEGOBATMAN 0x00591530
+i32 ThingManager::RemoveDependanciesThings(ThingRemoveData *data) {
+  i32 ok = 1;
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != 0 && (~things[i]->flags & 1))
+      ok &= things[i]->RemoveDependancies(data);
+  }
+  return ok;
+}
+
+// FUNCTION: LEGOBATMAN 0x00591580
+void ThingManager::ResetThings(ThingResetData *data) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != 0 && (~(things[i]->flags >> 3) & 1)) {
+      if (things[i]->timed)
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 4, "Res");
+      things[i]->Reset(data);
+      if (things[i]->timed)
+        NuTimeBarSlotEnd(timer, 4);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591600
+void ThingManager::EnterLevelThings(ThingLevelData *data) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != 0 && (~(things[i]->flags >> 1) & 1))
+      things[i]->EnterLevel(data);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591650
+void ThingManager::ExitLevelThings(ThingLevelData *data) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != 0 && (~(things[i]->flags >> 2) & 1))
+      things[i]->ExitLevel(data);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005916a0
+void ThingManager::ProcessThings(ThingProcessData *data) {
+  i32 i;
+  for (i = 0; i < count; i++) {
+    if (things[i] != 0 && (~(things[i]->flags >> 5) & 1)) {
+      if (things[i]->timed)
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
+                                                               "PROC");
+      things[i]->ProcessEvenWhenPaused(data);
+      if (things[i]->timed)
+        NuTimeBarSlotEnd(timer, 0);
+    }
+  }
+  if (data->paused) {
+    for (i = 0; i < count; i++) {
+      if (things[i] != 0 && (~(things[i]->flags >> 6) & 1)) {
+        if (things[i]->timed)
+          ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
+                                                                 "PROC");
+        things[i]->ProcessOnlyWhenPaused(data);
+        if (things[i]->timed)
+          NuTimeBarSlotEnd(timer, 0);
+      }
+    }
+  } else {
+    for (i = 0; i < count; i++) {
+      if (things[i] != 0 && (~(things[i]->flags >> 4) & 1)) {
+        if (things[i]->timed)
+          ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
+                                                                 "PROC");
+        things[i]->Process(data);
+        if (things[i]->timed)
+          NuTimeBarSlotEnd(timer, 0);
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591810
+void ThingManager::RenderThings(ThingRenderData *data) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != 0 && (~(things[i]->flags >> 7) & 1)) {
+      if (things[i]->timed)
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 1, "Rnd");
+      things[i]->Render(data);
+      if (things[i]->timed)
+        NuTimeBarSlotEnd(timer, 1);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591890
+void ThingManager::DisplayThings(ThingRenderData *data) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != 0 && (~(things[i]->flags >> 8) & 1)) {
+      if (things[i]->timed)
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 3, "Dis");
+      things[i]->Display(data);
+      if (things[i]->timed)
+        NuTimeBarSlotEnd(timer, 3);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591910
+void ThingManager::EffectsThings(ThingRenderData *data) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != 0 && (~(things[i]->flags >> 9) & 1)) {
+      if (things[i]->timed)
+        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 5, "Fx");
+      things[i]->Effects(data);
+      if (things[i]->timed)
+        NuTimeBarSlotEnd(timer, 5);
+    }
+  }
+}
+
+struct Unk00591990Image {
+  i32 offset; // 0x0
+  u32 width;  // 0x4
+  i32 height; // 0x8
+};
+
+// Mirrors each 8-bit image left to right, in place.
+// FUNCTION: LEGOBATMAN 0x00591990
+void Unk_00591990(u8 *base, Unk00591990Image *images, i32 count) {
+  for (i32 i = 0; i < count; i++) {
+    u32 width = images[i].width;
+    for (i32 y = 0; y < images[i].height; y++) {
+      u8 *row = base + images[i].offset + y * width;
+      for (u32 x = 0; x < width / 2; x++) {
+        u8 t = row[x];
+        row[x] = row[width - 1 - x];
+        row[width - 1 - x] = t;
+      }
+    }
+  }
+}
+
 struct UnkListObj;
 struct UnkLink {
   UnkListObj *next;
@@ -2020,16 +2222,6 @@ Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem, const Unk00591a50Obj &src) {
   Fn(src.data);
 }
 
-// FUNCTION: LEGOBATMAN 0x00591360
-ThingManager::ThingManager() {
-  timer = NuTimeBarCreateSet(0);
-  show_timing = 0;
-  theThingManager = this;
-  count = 0;
-  permanent = 0;
-  pending = 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x005913a0
 #if 0
 ThingManager::~ThingManager();
@@ -2039,198 +2231,6 @@ void Unk_InlineUser_005913a0(ThingManager *manager) {
   manager->ThingManager::~ThingManager();
 }
 #pragma inline_depth()
-
-// SYNTHETIC: LEGOBATMAN 0x005913b0 ThingManager::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x005913d0
-BaseThing *ThingManager::AddThing(BaseThing *thing) {
-  if (thing != 0 && count < 0x40) {
-    things[count] = thing;
-    count++;
-  }
-  count += pending;
-  pending = 0;
-  return thing;
-}
-
-// FUNCTION: LEGOBATMAN 0x00591410
-BaseThing *ThingManager::AddThingAfterThis(BaseThing *thing) {
-  if (thing != 0) {
-    pending++;
-    i32 index = count + pending;
-    if (index < 0x40)
-      things[index] = thing;
-    return thing;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x00591440
-void ThingManager::EnableActions(u32 id, u32 flags, i32 clear) {
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != NULL && things[i]->u04 == id) {
-      if (clear != 0) {
-        things[i]->flags &= ~flags;
-      } else {
-        things[i]->flags |= flags;
-      }
-      return;
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005914a0
-void ThingManager::RenderTimingBars() const {
-  if (show_timing)
-    NuTimeBarSetRender(timer);
-}
-
-// FUNCTION: LEGOBATMAN 0x005914c0
-void ThingManager::RemoveTemporaryThings() {
-  for (i32 i = count - 1; i >= permanent; i--) {
-    delete things[i];
-    things[i] = 0;
-  }
-  count = permanent;
-}
-
-// FUNCTION: LEGOBATMAN 0x00591530
-i32 ThingManager::RemoveDependanciesThings(ThingRemoveData *data) {
-  i32 ok = 1;
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != 0 && (~things[i]->flags & 1))
-      ok &= things[i]->RemoveDependancies(data);
-  }
-  return ok;
-}
-
-// FUNCTION: LEGOBATMAN 0x00591580
-void ThingManager::ResetThings(ThingResetData *data) {
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != 0 && (~(things[i]->flags >> 3) & 1)) {
-      if (things[i]->timed)
-        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 4, "Res");
-      things[i]->Reset(data);
-      if (things[i]->timed)
-        NuTimeBarSlotEnd(timer, 4);
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591600
-void ThingManager::EnterLevelThings(ThingLevelData *data) {
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != 0 && (~(things[i]->flags >> 1) & 1))
-      things[i]->EnterLevel(data);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591650
-void ThingManager::ExitLevelThings(ThingLevelData *data) {
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != 0 && (~(things[i]->flags >> 2) & 1))
-      things[i]->ExitLevel(data);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005916a0
-void ThingManager::ProcessThings(ThingProcessData *data) {
-  i32 i;
-  for (i = 0; i < count; i++) {
-    if (things[i] != 0 && (~(things[i]->flags >> 5) & 1)) {
-      if (things[i]->timed)
-        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
-                                                               "PROC");
-      things[i]->ProcessEvenWhenPaused(data);
-      if (things[i]->timed)
-        NuTimeBarSlotEnd(timer, 0);
-    }
-  }
-  if (data->paused) {
-    for (i = 0; i < count; i++) {
-      if (things[i] != 0 && (~(things[i]->flags >> 6) & 1)) {
-        if (things[i]->timed)
-          ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
-                                                                 "PROC");
-        things[i]->ProcessOnlyWhenPaused(data);
-        if (things[i]->timed)
-          NuTimeBarSlotEnd(timer, 0);
-      }
-    }
-  } else {
-    for (i = 0; i < count; i++) {
-      if (things[i] != 0 && (~(things[i]->flags >> 4) & 1)) {
-        if (things[i]->timed)
-          ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0,
-                                                                 "PROC");
-        things[i]->Process(data);
-        if (things[i]->timed)
-          NuTimeBarSlotEnd(timer, 0);
-      }
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591810
-void ThingManager::RenderThings(ThingRenderData *data) {
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != 0 && (~(things[i]->flags >> 7) & 1)) {
-      if (things[i]->timed)
-        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 1, "Rnd");
-      things[i]->Render(data);
-      if (things[i]->timed)
-        NuTimeBarSlotEnd(timer, 1);
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591890
-void ThingManager::DisplayThings(ThingRenderData *data) {
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != 0 && (~(things[i]->flags >> 8) & 1)) {
-      if (things[i]->timed)
-        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 3, "Dis");
-      things[i]->Display(data);
-      if (things[i]->timed)
-        NuTimeBarSlotEnd(timer, 3);
-    }
-  }
-}
-
-struct Unk00591990Image {
-  i32 offset; // 0x0
-  u32 width;  // 0x4
-  i32 height; // 0x8
-};
-
-// Mirrors each 8-bit image left to right, in place.
-// FUNCTION: LEGOBATMAN 0x00591990
-void Unk_00591990(u8 *base, Unk00591990Image *images, i32 count) {
-  for (i32 i = 0; i < count; i++) {
-    u32 width = images[i].width;
-    for (i32 y = 0; y < images[i].height; y++) {
-      u8 *row = base + images[i].offset + y * width;
-      for (u32 x = 0; x < width / 2; x++) {
-        u8 t = row[x];
-        row[x] = row[width - 1 - x];
-        row[width - 1 - x] = t;
-      }
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00591910
-void ThingManager::EffectsThings(ThingRenderData *data) {
-  for (i32 i = 0; i < count; i++) {
-    if (things[i] != 0 && (~(things[i]->flags >> 9) & 1)) {
-      if (things[i]->timed)
-        ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 5, "Fx");
-      things[i]->Effects(data);
-      if (things[i]->timed)
-        NuTimeBarSlotEnd(timer, 5);
-    }
-  }
-}
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -2448,6 +2448,19 @@ Unk00592840::Unk00592840(const char *s) throw() {
 // FUNCTION: LEGOBATMAN 0x00592830
 Unk00592840::~Unk00592840() { ((UnkList00591d20 *)&head)->Clear(); }
 
+// FUNCTION: LEGOBATMAN 0x00592870
+Unk00592840::Unk00592840(Unk00592870Child *p) {
+  head = 0;
+  tail = 0;
+  count = 0;
+  Unk005925a0Str tmp("");
+  ((Unk00591bc0Obj *)&str)->Copy((Unk00591bc0Obj *)&tmp);
+  f38 = p;
+  if (p && !g_Unk00a93ff0) {
+    p->v2(this);
+  }
+}
+
 // SYNTHETIC: LEGOBATMAN 0x00592840 Unk00592840::`scalar deleting destructor'
 
 struct ChainNodeW {
@@ -2475,19 +2488,6 @@ Unk00592840 *Unk00592840::AddNode(void *a) {
   }
   count++;
   return n;
-}
-
-// FUNCTION: LEGOBATMAN 0x00592870
-Unk00592840::Unk00592840(Unk00592870Child *p) {
-  head = 0;
-  tail = 0;
-  count = 0;
-  Unk005925a0Str tmp("");
-  ((Unk00591bc0Obj *)&str)->Copy((Unk00591bc0Obj *)&tmp);
-  f38 = p;
-  if (p && !g_Unk00a93ff0) {
-    p->v2(this);
-  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005929c0
@@ -2838,6 +2838,18 @@ void Unk00593180Obj::Fn(const char *a, i32 b) {
   }
 }
 
+struct Unk005931b0Obj : Unk00592df0Obj {
+  void Fn(const char *a, i32 *out, char **list);
+};
+
+// FUNCTION: LEGOBATMAN 0x005931b0
+void Unk005931b0Obj::Fn(const char *a, i32 *out, char **list) {
+  if (Slot1()) {
+    Set(a);
+    Find(out, list);
+  }
+}
+
 struct Unk00593260Obj : Unk00592df0Obj {
   void Fn(const char *a, u32 *out);
 };
@@ -2877,18 +2889,6 @@ void Unk00593260Obj::Fn(const char *a, u32 *out) {
   if (Slot1()) {
     Set(a);
     Pack(out);
-  }
-}
-
-struct Unk005931b0Obj : Unk00592df0Obj {
-  void Fn(const char *a, i32 *out, char **list);
-};
-
-// FUNCTION: LEGOBATMAN 0x005931b0
-void Unk005931b0Obj::Fn(const char *a, i32 *out, char **list) {
-  if (Slot1()) {
-    Set(a);
-    Find(out, list);
   }
 }
 

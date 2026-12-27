@@ -897,6 +897,58 @@ static void FUN_004a7a80(WORLDINFO_s *world, LEVEL_PROGRESS *progress) {
   }
 }
 
+extern i32 g_unk009629c4;
+struct GAMESAVE_s;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern GAMESAVE_s *Game_;
+i32 g_unk00aca418;
+i32 g_unk00aca420;
+i32 g_unk00aca424;
+i32 g_unk00aca428;
+i32 g_unk00aca42c;
+i32 g_unk00aca430;
+i32 g_unk00aca434;
+i32 g_unk00aca43c;
+// GLOBAL: LEGOBATMAN 0x00aca440
+extern i32 Arcade_PlayerKills[2];
+extern i32 g_unk00aca448[2];
+i32 g_unk00aca454;
+i32 g_unk00aca458;
+// GLOBAL: LEGOBATMAN 0x00aca450
+u32 g_itemMask;
+i32 g_unk00ab0854;
+i32 g_unk00ab086c;
+// GLOBAL: LEGOBATMAN 0x00acb068
+extern i32 Door_UseCutCam;
+
+// FUNCTION: LEGOBATMAN 0x004a7ad0
+void FUN_004a7ad0(void) {
+  i32 v;
+  g_unk00aca428 = 0;
+  if (g_unk009629c4 != -1) {
+    v = *(u8 *)((char *)Game_ + g_unk009629c4 * 12 + 0x77dd);
+  } else {
+    v = 0;
+  }
+  g_unk00aca424 = v;
+  g_unk00aca42c = v;
+  g_unk00aca434 = 0;
+  g_itemMask = *(i32 *)((char *)Game_ + 0x7bb4);
+  g_unk00aca458 &= ~1;
+  Door_UseCutCam = 0;
+  g_unk00ab086c = 0;
+  g_unk00ab0854 = 0;
+  g_unk00aca418 = 0;
+  g_unk00aca420 = 0;
+  Arcade_PlayerKills[0] = 0;
+  g_unk00aca448[0] = 0;
+  Arcade_PlayerKills[1] = 0;
+  g_unk00aca448[1] = 0;
+  g_unk00aca430 = 0;
+  g_unk00aca43c = 0;
+  g_unk00aca454 = 0;
+}
+
 // GLOBAL: LEGOBATMAN 0x00963244
 i32 LevSafePlatID[2] = {-1, -1};
 // GLOBAL: LEGOBATMAN 0x009c9fd0
@@ -1864,58 +1916,6 @@ void FUN_004a9c60(f32 a) {
               0, 0, alpha);
 }
 
-extern i32 g_unk009629c4;
-struct GAMESAVE_s;
-// GLOBAL: LEGOBATMAN 0x009c59cc
-extern GAMESAVE_s *Game_;
-i32 g_unk00aca418;
-i32 g_unk00aca420;
-i32 g_unk00aca424;
-i32 g_unk00aca428;
-i32 g_unk00aca42c;
-i32 g_unk00aca430;
-i32 g_unk00aca434;
-i32 g_unk00aca43c;
-// GLOBAL: LEGOBATMAN 0x00aca440
-extern i32 Arcade_PlayerKills[2];
-extern i32 g_unk00aca448[2];
-i32 g_unk00aca454;
-i32 g_unk00aca458;
-// GLOBAL: LEGOBATMAN 0x00aca450
-u32 g_itemMask;
-i32 g_unk00ab0854;
-i32 g_unk00ab086c;
-// GLOBAL: LEGOBATMAN 0x00acb068
-extern i32 Door_UseCutCam;
-
-// FUNCTION: LEGOBATMAN 0x004a7ad0
-void FUN_004a7ad0(void) {
-  i32 v;
-  g_unk00aca428 = 0;
-  if (g_unk009629c4 != -1) {
-    v = *(u8 *)((char *)Game_ + g_unk009629c4 * 12 + 0x77dd);
-  } else {
-    v = 0;
-  }
-  g_unk00aca424 = v;
-  g_unk00aca42c = v;
-  g_unk00aca434 = 0;
-  g_itemMask = *(i32 *)((char *)Game_ + 0x7bb4);
-  g_unk00aca458 &= ~1;
-  Door_UseCutCam = 0;
-  g_unk00ab086c = 0;
-  g_unk00ab0854 = 0;
-  g_unk00aca418 = 0;
-  g_unk00aca420 = 0;
-  Arcade_PlayerKills[0] = 0;
-  g_unk00aca448[0] = 0;
-  Arcade_PlayerKills[1] = 0;
-  g_unk00aca448[1] = 0;
-  g_unk00aca430 = 0;
-  g_unk00aca43c = 0;
-  g_unk00aca454 = 0;
-}
-
 #include <string.h>
 struct SPROG_ENTRY {
   u32 frame : 11;
@@ -2184,6 +2184,61 @@ void FUN_004aa1b0(WORLDINFO_s *world) {
   *(nuvec_s *)((u8 *)world + 0x14c) = minimum; // level_min
 }
 
+struct LEVELFIXUP;
+void Levels_FixUp(LEVELFIXUP *fixup);
+LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
+extern LEVELFIXUP LevelFixupTable[];
+LEVELDATA_s *TITLES_LDATA;
+LEVELDATA_s *STATUS_LDATA;
+LEVELDATA_s *CREDITS_LDATA;
+// GLOBAL: LEGOBATMAN 0x009ca7a4
+extern LEVELDATA_s *BatcaveLevels[6];
+extern LEVELDATA_s *BatcaveLevelE;
+LEVELDATA_s *BatcaveLevelA;
+extern LEVELDATA_s *Chapter1IntroALevel;
+extern LEVELDATA_s *GothamStreetsIntroLevel;
+extern LEVELDATA_s *LDataList;
+extern i32 LEVELCOUNT;
+extern i32 TitleSeqTracks[6];
+void Titles_Init(WORLDINFO_s *);
+void Titles_Draw(void *world);
+void UpdateStatusScreen(void);
+void DrawStatusScreen(void);
+void Credits_Load(WORLDINFO_s *, variptr_u *, variptr_u *);
+void Credits_Draw_Game(WORLDINFO_s *);
+void Credits_DrawPanel(void);
+void FUN_00495d20(WORLDINFO_s *wi, i32 unused);
+void Hub_Init(WORLDINFO_s *wi);
+void Hub_Reset(WORLDINFO_s *wi);
+void Hub_Update(WORLDINFO_s *world);
+void Hub_Draw3D(WORLDINFO_s *world);
+void Hub_DrawPanel(WORLDINFO_s *world);
+void Unk_00497e90(WORLDINFO_s *wi);
+void Unk_00497e30(WORLDINFO_s *wi);
+void Level_StatusUpdate2(WORLDINFO_s *world);
+
+char *Text_GetLanguagePath(i32 language);
+
+// FUNCTION: LEGOBATMAN 0x004aac20
+static void DemoLevelPath(char *dst) {
+  i32 flag = 0;
+  if (g_unk00a96070 == flag) {
+    flag = 1;
+  }
+  NuStrCpy(dst, "demo_");
+  if (flag) {
+    if (Text_Language == 5) {
+      NuStrCat(dst, "usfrench");
+    } else if (Text_Language == 6) {
+      NuStrCat(dst, "usspanish");
+    } else {
+      NuStrCat(dst, "us");
+    }
+  } else {
+    NuStrCat(dst, Text_GetLanguagePath(Text_Language));
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004aacb0
 void Credits_LoadImages(WORLDINFO_s *wi) {
   char name[64];
@@ -2268,61 +2323,6 @@ void Credits_Update_Game(void) {
   Credits_GetInfo(0, &flag, 0);
   LevTime[1] = (flag == 0) ? 1.0f : 0.0f;
   LevTime[0] = SeekLinearF(LevTime[0], LevTime[1], FRAMETIME * 2.0f);
-}
-
-struct LEVELFIXUP;
-void Levels_FixUp(LEVELFIXUP *fixup);
-LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
-extern LEVELFIXUP LevelFixupTable[];
-LEVELDATA_s *TITLES_LDATA;
-LEVELDATA_s *STATUS_LDATA;
-LEVELDATA_s *CREDITS_LDATA;
-// GLOBAL: LEGOBATMAN 0x009ca7a4
-extern LEVELDATA_s *BatcaveLevels[6];
-extern LEVELDATA_s *BatcaveLevelE;
-LEVELDATA_s *BatcaveLevelA;
-extern LEVELDATA_s *Chapter1IntroALevel;
-extern LEVELDATA_s *GothamStreetsIntroLevel;
-extern LEVELDATA_s *LDataList;
-extern i32 LEVELCOUNT;
-extern i32 TitleSeqTracks[6];
-void Titles_Init(WORLDINFO_s *);
-void Titles_Draw(void *world);
-void UpdateStatusScreen(void);
-void DrawStatusScreen(void);
-void Credits_Load(WORLDINFO_s *, variptr_u *, variptr_u *);
-void Credits_Draw_Game(WORLDINFO_s *);
-void Credits_DrawPanel(void);
-void FUN_00495d20(WORLDINFO_s *wi, i32 unused);
-void Hub_Init(WORLDINFO_s *wi);
-void Hub_Reset(WORLDINFO_s *wi);
-void Hub_Update(WORLDINFO_s *world);
-void Hub_Draw3D(WORLDINFO_s *world);
-void Hub_DrawPanel(WORLDINFO_s *world);
-void Unk_00497e90(WORLDINFO_s *wi);
-void Unk_00497e30(WORLDINFO_s *wi);
-void Level_StatusUpdate2(WORLDINFO_s *world);
-
-char *Text_GetLanguagePath(i32 language);
-
-// FUNCTION: LEGOBATMAN 0x004aac20
-static void DemoLevelPath(char *dst) {
-  i32 flag = 0;
-  if (g_unk00a96070 == flag) {
-    flag = 1;
-  }
-  NuStrCpy(dst, "demo_");
-  if (flag) {
-    if (Text_Language == 5) {
-      NuStrCat(dst, "usfrench");
-    } else if (Text_Language == 6) {
-      NuStrCat(dst, "usspanish");
-    } else {
-      NuStrCat(dst, "us");
-    }
-  } else {
-    NuStrCat(dst, Text_GetLanguagePath(Text_Language));
-  }
 }
 
 // GLOBAL: LEGOBATMAN 0x0093fa24

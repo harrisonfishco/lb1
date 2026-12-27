@@ -22,6 +22,10 @@ struct Unk_00408730_s {
   i32 Get();
 };
 
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00408700
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
 // FUNCTION: LEGOBATMAN 0x00408730
 i32 Unk_00408730_s::Get() { return value; }
 
@@ -429,14 +433,137 @@ void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
 // FUNCTION: LEGOBATMAN 0x0059d840
 i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 
+void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
+
+// GLOBAL: LEGOBATMAN 0x0095eb8c
+i32 Text_Language = 2;
+
+struct TEXTENTRY {
+  i16 *text_id;
+  i16 value;
+  i16 pad;
+};
+
+// FUNCTION: LEGOBATMAN 0x0059db20
+void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
+  i32 index = 0;
+  if (entry == 0)
+    return;
+
+  u32 *bits = Text_StringBits;
+  do {
+    if (entry->text_id != 0 && entry->value != -1) {
+      index = entry->value;
+      if (index >= first && index <= last) {
+        entry->value = index;
+        *entry->text_id = index;
+      }
+      index++;
+      entry++;
+    }
+    while (entry->text_id != 0 && entry->value == -1) {
+      if (index >= first && index <= last) {
+        entry->value = index;
+        *entry->text_id = index;
+        bits[index / 32] |= 1 << (index & 0x1f);
+      } else {
+        entry->value = 0;
+        *entry->text_id = 0;
+      }
+      entry++;
+      index++;
+    }
+  } while (entry->text_id != 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x0059dbd0
+void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
+  char separator = ',';
+  if (Text_Language == 5 || (Text_Language != 2 && Text_Language != 3)) {
+    separator = '.';
+  }
+
+  i32 count = length < 0 ? NuStrLen(number) : length;
+
+  i32 output = 0;
+  for (i32 digit = 0; digit < count; ++digit) {
+    text[output++] = number[digit];
+    const i32 remaining = count - digit - 1;
+    if (remaining != 0 && remaining % 3 == 0) {
+      text[output++] = separator;
+    }
+  }
+  text[output] = '\0';
+}
+
+// from saga legoapi/menus/core/text.cpp
+// FUNCTION: LEGOBATMAN 0x0059dc80
+void Text_MakeScore(u32 score, char *text) {
+  char digits[64];
+  char *end = &digits[63];
+  char *first = end - 1;
+  *end = '\0';
+  *first = static_cast<char>('0' + score % 10);
+  score /= 10;
+  while (score != 0) {
+    *--first = static_cast<char>('0' + score % 10);
+    score /= 10;
+  }
+
+  Text_InsertCommasIntoNumber(first, text, static_cast<i32>(end - first));
+}
+
+// FUNCTION: LEGOBATMAN 0x0059dd10
+void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
+                   i32 show_centiseconds, char *text) {
+  if (time < 0.0f)
+    time = 0.0f;
+
+  i32 hours;
+  i32 minutes;
+  if (show_hours != 0) {
+    hours = static_cast<i32>(time / 3600.0f);
+    minutes = static_cast<i32>(NuFmod(time / 60.0f, 60.0f));
+  } else {
+    hours = 0;
+    minutes = static_cast<i32>(time / 60.0f);
+  }
+
+  i32 seconds;
+  if (show_hours != 0 || show_minutes != 0) {
+    seconds = static_cast<i32>(NuFmod(time, 60.0f));
+  } else {
+    seconds = static_cast<i32>(time);
+  }
+  const i32 centiseconds = static_cast<i32>(NuFmod(time, 1.0f) * 100.0f);
+
+  if (text == 0) {
+    return;
+  }
+
+  if (show_hours != 0) {
+    if (show_centiseconds != 0) {
+      sprintf(text, "%i:%.2i:%.2i.%.2i", hours, minutes, seconds, centiseconds);
+    } else {
+      sprintf(text, "%i:%.2i:%.2i", hours, minutes, seconds);
+    }
+  } else if (show_minutes != 0) {
+    if (show_centiseconds != 0) {
+      sprintf(text, "%i:%.2i.%.2i", minutes, seconds, centiseconds);
+    } else {
+      sprintf(text, "%i:%.2i", minutes, seconds);
+    }
+  } else if (show_centiseconds != 0) {
+    sprintf(text, "%i.%.2i", seconds, centiseconds);
+  } else {
+    sprintf(text, "%i", seconds);
+  }
+}
+
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00408700
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // The library's copy, which reads its own tables, is in
 // gameapi/unk_005d4570.cpp.
@@ -1107,133 +1234,6 @@ void TextResetState_0059ef00(TextResetView *view) {
 static f32 NuSinApprox(i32 angle);
 
 #include "../gameapi/timer_unk.h"
-
-void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
-
-// GLOBAL: LEGOBATMAN 0x0095eb8c
-i32 Text_Language = 2;
-
-struct TEXTENTRY {
-  i16 *text_id;
-  i16 value;
-  i16 pad;
-};
-
-// FUNCTION: LEGOBATMAN 0x0059db20
-void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
-  i32 index = 0;
-  if (entry == 0)
-    return;
-
-  u32 *bits = Text_StringBits;
-  do {
-    if (entry->text_id != 0 && entry->value != -1) {
-      index = entry->value;
-      if (index >= first && index <= last) {
-        entry->value = index;
-        *entry->text_id = index;
-      }
-      index++;
-      entry++;
-    }
-    while (entry->text_id != 0 && entry->value == -1) {
-      if (index >= first && index <= last) {
-        entry->value = index;
-        *entry->text_id = index;
-        bits[index / 32] |= 1 << (index & 0x1f);
-      } else {
-        entry->value = 0;
-        *entry->text_id = 0;
-      }
-      entry++;
-      index++;
-    }
-  } while (entry->text_id != 0);
-}
-
-// FUNCTION: LEGOBATMAN 0x0059dbd0
-void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
-  char separator = ',';
-  if (Text_Language == 5 || (Text_Language != 2 && Text_Language != 3)) {
-    separator = '.';
-  }
-
-  i32 count = length < 0 ? NuStrLen(number) : length;
-
-  i32 output = 0;
-  for (i32 digit = 0; digit < count; ++digit) {
-    text[output++] = number[digit];
-    const i32 remaining = count - digit - 1;
-    if (remaining != 0 && remaining % 3 == 0) {
-      text[output++] = separator;
-    }
-  }
-  text[output] = '\0';
-}
-
-// from saga legoapi/menus/core/text.cpp
-// FUNCTION: LEGOBATMAN 0x0059dc80
-void Text_MakeScore(u32 score, char *text) {
-  char digits[64];
-  char *end = &digits[63];
-  char *first = end - 1;
-  *end = '\0';
-  *first = static_cast<char>('0' + score % 10);
-  score /= 10;
-  while (score != 0) {
-    *--first = static_cast<char>('0' + score % 10);
-    score /= 10;
-  }
-
-  Text_InsertCommasIntoNumber(first, text, static_cast<i32>(end - first));
-}
-
-// FUNCTION: LEGOBATMAN 0x0059dd10
-void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
-                   i32 show_centiseconds, char *text) {
-  if (time < 0.0f)
-    time = 0.0f;
-
-  i32 hours;
-  i32 minutes;
-  if (show_hours != 0) {
-    hours = static_cast<i32>(time / 3600.0f);
-    minutes = static_cast<i32>(NuFmod(time / 60.0f, 60.0f));
-  } else {
-    hours = 0;
-    minutes = static_cast<i32>(time / 60.0f);
-  }
-
-  i32 seconds;
-  if (show_hours != 0 || show_minutes != 0) {
-    seconds = static_cast<i32>(NuFmod(time, 60.0f));
-  } else {
-    seconds = static_cast<i32>(time);
-  }
-  const i32 centiseconds = static_cast<i32>(NuFmod(time, 1.0f) * 100.0f);
-
-  if (text == 0) {
-    return;
-  }
-
-  if (show_hours != 0) {
-    if (show_centiseconds != 0) {
-      sprintf(text, "%i:%.2i:%.2i.%.2i", hours, minutes, seconds, centiseconds);
-    } else {
-      sprintf(text, "%i:%.2i:%.2i", hours, minutes, seconds);
-    }
-  } else if (show_minutes != 0) {
-    if (show_centiseconds != 0) {
-      sprintf(text, "%i:%.2i.%.2i", minutes, seconds, centiseconds);
-    } else {
-      sprintf(text, "%i:%.2i", minutes, seconds);
-    }
-  } else if (show_centiseconds != 0) {
-    sprintf(text, "%i.%.2i", seconds, centiseconds);
-  } else {
-    sprintf(text, "%i", seconds);
-  }
-}
 
 // from saga legoapi/core/input/timer.cpp
 // FUNCTION: LEGOBATMAN 0x005a1060

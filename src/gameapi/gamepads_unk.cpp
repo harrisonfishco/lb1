@@ -192,70 +192,6 @@ i32 FUN_0059f0a0(i32 force) {
   return 1;
 }
 
-// FUNCTION: LEGOBATMAN 0x005a0200
-void FUN_005a0200(char *obj) {
-  u8 player = *(u8 *)(obj + 0x24c);
-  i32 mask;
-  if (player == 0 || player == 1) {
-    mask = 1 << player;
-  } else {
-    mask = 0;
-  }
-  if (*(i32 *)(obj + 0x1158) != 0 && *(u16 *)(obj + 0x15b0) == g_unk009364b8)
-    mask = 0;
-  if ((f64)qrand() * 1.5259021893143654e-05 > 0.5)
-    mask = 0;
-  if (g_unk009604ac != -1 && *(char *)(obj + 0x9db) == g_unk009604ac &&
-      (AnimFlags((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)),
-                 *(i16 *)(obj + 0x9d0)) &
-       0x1000000)) {
-    GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe6),
-                          (nuvec_s *)(obj + 0x80), mask, 0);
-    return;
-  }
-  u16 id = *(u16 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x1b2);
-  if (id != 0xffff) {
-    GameAudio_PlaySfxById((i16)id, (nuvec_s *)(obj + 0x80), mask, 0);
-  } else {
-    GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe0),
-                          (nuvec_s *)(obj + 0x80), mask, 0);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005a0300
-void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused) {
-  u8 player = *(u8 *)(obj + 0x24c);
-  u32 mask = 0;
-  if (player == 0xff) {
-    if ((*(u8 **)((char *)WORLD + 0x2ad8))[*(i16 *)(obj + 0x15b6)] == 0) {
-      return;
-    }
-  }
-  if (*(u8 *)(obj + 0x1fc) & 0x80) {
-    mask = 1 << player;
-  }
-  if (sfx_id != -1) {
-    if (position == 0) {
-      position = (nuvec_s *)(obj + 0x80);
-    }
-    PlaySfxById(sfx_id, position);
-    return;
-  }
-  i16 s = *(i16 *)(((Unk5a0300Obj *)obj)->info->p24 + 0x1b0);
-  if (s != -1) {
-    GameAudio_PlaySfxById(s, (nuvec_s *)(obj + 0x80), mask, 1);
-    return;
-  }
-  PlaySfxById(*(i16 *)((char *)GameAudio + 0xb2), (nuvec_s *)(obj + 0x80));
-}
-
-// FUNCTION: LEGOBATMAN 0x005a1650
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005a2970
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005a2a10
-static f32 NuCosApprox(i32 angle);
-
 typedef struct nupad_s nupad_s;
 
 #include "../nu2api/gamelib/socksys_unk.h"
@@ -748,6 +684,191 @@ void PlayLandSfx(GameObject_s *object, i32 type, i32 unk) {
   }
 }
 
+__declspec(noinline) void GameCam_NewShake(GAMECAMERA_s *camera, float amount,
+                                           float duration, float speed);
+__declspec(noinline) void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+__declspec(noinline) void NewRumbleAllPlayers(float strength, float duration,
+                                              i32 frames, i32);
+struct FSGame {
+  u8 pad0[0x13c];
+  u32 flags13c;
+  u8 pad140[0x1ac - 0x140];
+  u16 sfx1ac;
+};
+struct FSChar {
+  u8 pad0[4];
+  u32 flags4;
+  u8 pad8[0x24 - 8];
+  FSGame *game;
+};
+struct FSCfg {
+  u8 pad0[4];
+  u32 flags;
+};
+struct FSModel {
+  u8 pad0[8];
+  FSCfg **configs;
+};
+struct FSPadHolder {
+  nupad_s *pad;
+};
+struct FSFlagObj {
+  u8 pad0[0x14];
+  u8 flags14;
+};
+struct FSClimb {
+  u32 flags;
+  u8 pad4[24];
+};
+struct FSObj {
+  u8 pad0[0x39];
+  u8 blending; // 0x39
+  u8 pad3a[4];
+  u16 anim_index; // 0x3e
+  u8 pad40[0x50 - 0x40];
+  FSModel *model; // 0x50
+  FSChar *chr;    // 0x54
+  u8 pad58[0x80 - 0x58];
+  nuvec_s pos80; // 0x80
+  u8 pad8c[0x19c - 0x8c];
+  nuvec_s lower; // 0x19c
+  u8 pad1a8[0x1fc - 0x1a8];
+  u8 flags1fc; // 0x1fc
+  u8 pad1fd[0x24a - 0x1fd];
+  i16 s24a; // 0x24a
+  u8 pad24c[0x24f - 0x24c];
+  u8 b24f; // 0x24f
+  u8 pad250[0x251 - 0x250];
+  i8 surface; // 0x251
+  u8 b252;    // 0x252
+  u8 b253;    // 0x253
+  u8 pad254[0x9db - 0x254];
+  i8 player; // 0x9db
+  u8 pad9dc;
+  u8 b9dd; // 0x9dd
+  u8 pad9de[0x112c - 0x9de];
+  FSPadHolder *padh; // 0x112c
+  u8 pad1130[0x1144 - 0x1130];
+  FSFlagObj *p1144; // 0x1144
+  u8 pad1148[0x140c - 0x1148];
+  u32 f140c; // 0x140c
+  u8 pad1410[0x15b8 - 0x1410];
+  i16 s15b8; // 0x15b8
+};
+
+// GLOBAL: LEGOBATMAN 0x00960494
+extern i32 g_unk00960494;
+// GLOBAL: LEGOBATMAN 0x0096048c
+extern i32 g_unk0096048c;
+// GLOBAL: LEGOBATMAN 0x00960574
+extern i32 g_unk00960574;
+// GLOBAL: LEGOBATMAN 0x009604ec
+extern i32 g_unk009604ec;
+struct ClimbType_s;
+// GLOBAL: LEGOBATMAN 0x009623b8
+extern struct TERRSURFACE_s SurfaceTypes[32];
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 VehicleArea;
+// GLOBAL: LEGOBATMAN 0x00a95da8
+void *g_unk00a95da8;
+
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
+
+// FUNCTION: LEGOBATMAN 0x0059fb60
+void PlayFootStepSfx(GameObject_s *object_) {
+  FSObj *object = (FSObj *)object_;
+  i32 on_platform;
+  i32 sound;
+  i32 alternate;
+  i32 result;
+  i32 (*override_footstep)(GameObject_s *, i32);
+  FSCfg *config;
+
+  sound = -1;
+  if ((g_unk00960494 != -1 && object->player == g_unk00960494) ||
+      (g_unk0096048c != -1 && object->player == g_unk0096048c)) {
+    if (object->b9dd == 5) {
+      sound = GameAudio->sfx_ids[25];
+      NewBuzzFrames(object->padh->pad, 2, 0);
+    } else {
+      sound = GameAudio->sfx_ids[27];
+    }
+  } else if (g_unk00960574 != -1 && object->player == g_unk00960574) {
+    sound = GameAudio->sfx_ids[28];
+  } else if (g_unk009604ec != -1 && object->player == g_unk009604ec) {
+    if ((object->chr->game->flags13c & 0x80000) != 0) {
+      sound = GameAudio->sfx_ids[29];
+    } else {
+      sound = GameAudio->sfx_ids[30];
+    }
+  }
+  if (sound == -1) {
+    if (object->s15b8 != -1 || object->s24a != -1 ||
+        (object->surface != -1 &&
+         (((FSClimb *)ClimbTypes)[object->surface].flags & 2) != 0)) {
+      on_platform = 1;
+    } else {
+      on_platform = 0;
+    }
+    if (object->b24f == 6 && GameAudio->sfx_ids[26] != -1) {
+      sound = GameAudio->sfx_ids[26];
+    } else if (object->chr->game->sfx1ac != 0xffff) {
+      sound = (i16)object->chr->game->sfx1ac;
+    } else if ((override_footstep = GameAudio->override_footstep_fn) != 0 &&
+               (result = override_footstep(object_, on_platform)) != -1) {
+      sound = result;
+    } else if (object->b252 == 0 && object->b253 == 0) {
+      alternate =
+          *(u32 *)(*(u8 **)((u8 *)WorldInfo_CurrentlyActive() + 0x12c) + 0x64) &
+          0x1000;
+      if (object->p1144 != 0 && (object->p1144->flags14 & 0x40) != 0) {
+        if (alternate) {
+          sound = GameAudio->sfx_ids[25];
+        } else {
+          sound = GameAudio->sfx_ids[24];
+        }
+      } else if ((object->chr->flags4 & 0x10) != 0) {
+        if (alternate) {
+          sound = GameAudio->sfx_ids[18];
+        } else {
+          sound = GameAudio->sfx_ids[17];
+        }
+      } else if ((object->chr->flags4 & 0x40000000) != 0) {
+        sound = GameAudio->sfx_ids[21];
+      } else if (alternate) {
+        sound = GameAudio->sfx_ids[16];
+      } else {
+        sound = GameAudio->sfx_ids[15];
+      }
+    } else {
+      sound = GameAudio->sfx_ids[19];
+    }
+  }
+  if (sound != -1) {
+    if ((object->flags1fc & 0x80) != 0 || (object->f140c & 0x80000000) != 0) {
+      PlaySfxById(sound, &object->lower);
+    } else {
+      PlaySfxByIdAndSetVolume(sound, &object->lower, 0.5f);
+    }
+  }
+  if (object->blending == 0 && object->anim_index != 0xffff) {
+    config = object->model->configs[(i16)object->anim_index];
+    if (config != 0) {
+      if ((config->flags & 0x1000) != 0) {
+        GameCam_Judder(GameCam, -0.25f, 0, &object->pos80);
+        NewRumbleAllPlayers(0.125f, 0.0f, 1, 0);
+      } else if ((config->flags & 0x2000) != 0 && VehicleArea == 0) {
+        GameCam_NewShake(GameCam, 0.5f, 0.5f, 1.0f);
+        NewRumbleAllPlayers(0.125f, 0.0f, 2, 0);
+      }
+    }
+  }
+  if ((*(void (*(*))(void *))&g_unk00a95da8) != 0) {
+    (*(void (*(*))(void *))&g_unk00a95da8)(object);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0059fe80
 void PlayGruntSfx(GameObject_s *object) {
   if ((object->flags_low & 0x80) || (object->flags140c & 0x80000000) ||
@@ -890,6 +1011,63 @@ void PlayDieSfx(GameObject_s *object) {
     if (ExtraDieSfxFn != 0)
       ExtraDieSfxFn(object);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x005a0200
+void FUN_005a0200(char *obj) {
+  u8 player = *(u8 *)(obj + 0x24c);
+  i32 mask;
+  if (player == 0 || player == 1) {
+    mask = 1 << player;
+  } else {
+    mask = 0;
+  }
+  if (*(i32 *)(obj + 0x1158) != 0 && *(u16 *)(obj + 0x15b0) == g_unk009364b8)
+    mask = 0;
+  if ((f64)qrand() * 1.5259021893143654e-05 > 0.5)
+    mask = 0;
+  if (g_unk009604ac != -1 && *(char *)(obj + 0x9db) == g_unk009604ac &&
+      (AnimFlags((CHARACTERMODEL_s *)(*(void **)(obj + 0x50)),
+                 *(i16 *)(obj + 0x9d0)) &
+       0x1000000)) {
+    GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe6),
+                          (nuvec_s *)(obj + 0x80), mask, 0);
+    return;
+  }
+  u16 id = *(u16 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x1b2);
+  if (id != 0xffff) {
+    GameAudio_PlaySfxById((i16)id, (nuvec_s *)(obj + 0x80), mask, 0);
+  } else {
+    GameAudio_PlaySfxById(*(i16 *)((char *)GameAudio + 0xe0),
+                          (nuvec_s *)(obj + 0x80), mask, 0);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005a0300
+void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused) {
+  u8 player = *(u8 *)(obj + 0x24c);
+  u32 mask = 0;
+  if (player == 0xff) {
+    if ((*(u8 **)((char *)WORLD + 0x2ad8))[*(i16 *)(obj + 0x15b6)] == 0) {
+      return;
+    }
+  }
+  if (*(u8 *)(obj + 0x1fc) & 0x80) {
+    mask = 1 << player;
+  }
+  if (sfx_id != -1) {
+    if (position == 0) {
+      position = (nuvec_s *)(obj + 0x80);
+    }
+    PlaySfxById(sfx_id, position);
+    return;
+  }
+  i16 s = *(i16 *)(((Unk5a0300Obj *)obj)->info->p24 + 0x1b0);
+  if (s != -1) {
+    GameAudio_PlaySfxById(s, (nuvec_s *)(obj + 0x80), mask, 1);
+    return;
+  }
+  PlaySfxById(*(i16 *)((char *)GameAudio + 0xb2), (nuvec_s *)(obj + 0x80));
 }
 
 // FUNCTION: LEGOBATMAN 0x005a03c0
@@ -1083,190 +1261,8 @@ i32 BeenAttacked;
 // FUNCTION: LEGOBATMAN 0x005a0770
 void NewAreaMusicChanges(void) { BeenAttacked = 0; }
 
-__declspec(noinline) void GameCam_NewShake(GAMECAMERA_s *camera, float amount,
-                                           float duration, float speed);
-__declspec(noinline) void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
-__declspec(noinline) void NewRumbleAllPlayers(float strength, float duration,
-                                              i32 frames, i32);
-struct FSGame {
-  u8 pad0[0x13c];
-  u32 flags13c;
-  u8 pad140[0x1ac - 0x140];
-  u16 sfx1ac;
-};
-struct FSChar {
-  u8 pad0[4];
-  u32 flags4;
-  u8 pad8[0x24 - 8];
-  FSGame *game;
-};
-struct FSCfg {
-  u8 pad0[4];
-  u32 flags;
-};
-struct FSModel {
-  u8 pad0[8];
-  FSCfg **configs;
-};
-struct FSPadHolder {
-  nupad_s *pad;
-};
-struct FSFlagObj {
-  u8 pad0[0x14];
-  u8 flags14;
-};
-struct FSClimb {
-  u32 flags;
-  u8 pad4[24];
-};
-struct FSObj {
-  u8 pad0[0x39];
-  u8 blending; // 0x39
-  u8 pad3a[4];
-  u16 anim_index; // 0x3e
-  u8 pad40[0x50 - 0x40];
-  FSModel *model; // 0x50
-  FSChar *chr;    // 0x54
-  u8 pad58[0x80 - 0x58];
-  nuvec_s pos80; // 0x80
-  u8 pad8c[0x19c - 0x8c];
-  nuvec_s lower; // 0x19c
-  u8 pad1a8[0x1fc - 0x1a8];
-  u8 flags1fc; // 0x1fc
-  u8 pad1fd[0x24a - 0x1fd];
-  i16 s24a; // 0x24a
-  u8 pad24c[0x24f - 0x24c];
-  u8 b24f; // 0x24f
-  u8 pad250[0x251 - 0x250];
-  i8 surface; // 0x251
-  u8 b252;    // 0x252
-  u8 b253;    // 0x253
-  u8 pad254[0x9db - 0x254];
-  i8 player; // 0x9db
-  u8 pad9dc;
-  u8 b9dd; // 0x9dd
-  u8 pad9de[0x112c - 0x9de];
-  FSPadHolder *padh; // 0x112c
-  u8 pad1130[0x1144 - 0x1130];
-  FSFlagObj *p1144; // 0x1144
-  u8 pad1148[0x140c - 0x1148];
-  u32 f140c; // 0x140c
-  u8 pad1410[0x15b8 - 0x1410];
-  i16 s15b8; // 0x15b8
-};
-
-// GLOBAL: LEGOBATMAN 0x00960494
-extern i32 g_unk00960494;
-// GLOBAL: LEGOBATMAN 0x0096048c
-extern i32 g_unk0096048c;
-// GLOBAL: LEGOBATMAN 0x00960574
-extern i32 g_unk00960574;
-// GLOBAL: LEGOBATMAN 0x009604ec
-extern i32 g_unk009604ec;
-struct ClimbType_s;
-// GLOBAL: LEGOBATMAN 0x009623b8
-extern struct TERRSURFACE_s SurfaceTypes[32];
-// GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x00a95da8
-void *g_unk00a95da8;
-
-void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
-                    nuvec_s *source);
-
-// FUNCTION: LEGOBATMAN 0x0059fb60
-void PlayFootStepSfx(GameObject_s *object_) {
-  FSObj *object = (FSObj *)object_;
-  i32 on_platform;
-  i32 sound;
-  i32 alternate;
-  i32 result;
-  i32 (*override_footstep)(GameObject_s *, i32);
-  FSCfg *config;
-
-  sound = -1;
-  if ((g_unk00960494 != -1 && object->player == g_unk00960494) ||
-      (g_unk0096048c != -1 && object->player == g_unk0096048c)) {
-    if (object->b9dd == 5) {
-      sound = GameAudio->sfx_ids[25];
-      NewBuzzFrames(object->padh->pad, 2, 0);
-    } else {
-      sound = GameAudio->sfx_ids[27];
-    }
-  } else if (g_unk00960574 != -1 && object->player == g_unk00960574) {
-    sound = GameAudio->sfx_ids[28];
-  } else if (g_unk009604ec != -1 && object->player == g_unk009604ec) {
-    if ((object->chr->game->flags13c & 0x80000) != 0) {
-      sound = GameAudio->sfx_ids[29];
-    } else {
-      sound = GameAudio->sfx_ids[30];
-    }
-  }
-  if (sound == -1) {
-    if (object->s15b8 != -1 || object->s24a != -1 ||
-        (object->surface != -1 &&
-         (((FSClimb *)ClimbTypes)[object->surface].flags & 2) != 0)) {
-      on_platform = 1;
-    } else {
-      on_platform = 0;
-    }
-    if (object->b24f == 6 && GameAudio->sfx_ids[26] != -1) {
-      sound = GameAudio->sfx_ids[26];
-    } else if (object->chr->game->sfx1ac != 0xffff) {
-      sound = (i16)object->chr->game->sfx1ac;
-    } else if ((override_footstep = GameAudio->override_footstep_fn) != 0 &&
-               (result = override_footstep(object_, on_platform)) != -1) {
-      sound = result;
-    } else if (object->b252 == 0 && object->b253 == 0) {
-      alternate =
-          *(u32 *)(*(u8 **)((u8 *)WorldInfo_CurrentlyActive() + 0x12c) + 0x64) &
-          0x1000;
-      if (object->p1144 != 0 && (object->p1144->flags14 & 0x40) != 0) {
-        if (alternate) {
-          sound = GameAudio->sfx_ids[25];
-        } else {
-          sound = GameAudio->sfx_ids[24];
-        }
-      } else if ((object->chr->flags4 & 0x10) != 0) {
-        if (alternate) {
-          sound = GameAudio->sfx_ids[18];
-        } else {
-          sound = GameAudio->sfx_ids[17];
-        }
-      } else if ((object->chr->flags4 & 0x40000000) != 0) {
-        sound = GameAudio->sfx_ids[21];
-      } else if (alternate) {
-        sound = GameAudio->sfx_ids[16];
-      } else {
-        sound = GameAudio->sfx_ids[15];
-      }
-    } else {
-      sound = GameAudio->sfx_ids[19];
-    }
-  }
-  if (sound != -1) {
-    if ((object->flags1fc & 0x80) != 0 || (object->f140c & 0x80000000) != 0) {
-      PlaySfxById(sound, &object->lower);
-    } else {
-      PlaySfxByIdAndSetVolume(sound, &object->lower, 0.5f);
-    }
-  }
-  if (object->blending == 0 && object->anim_index != 0xffff) {
-    config = object->model->configs[(i16)object->anim_index];
-    if (config != 0) {
-      if ((config->flags & 0x1000) != 0) {
-        GameCam_Judder(GameCam, -0.25f, 0, &object->pos80);
-        NewRumbleAllPlayers(0.125f, 0.0f, 1, 0);
-      } else if ((config->flags & 0x2000) != 0 && VehicleArea == 0) {
-        GameCam_NewShake(GameCam, 0.5f, 0.5f, 1.0f);
-        NewRumbleAllPlayers(0.125f, 0.0f, 2, 0);
-      }
-    }
-  }
-  if ((*(void (*(*))(void *))&g_unk00a95da8) != 0) {
-    (*(void (*(*))(void *))&g_unk00a95da8)(object);
-  }
-}
+// FUNCTION: LEGOBATMAN 0x005a1650
+static f32 NuFabs(f32 f);
 
 #include "../nu2api/numath/nuvec4.h"
 
@@ -1372,6 +1368,10 @@ void GameCam_UpdateShake(GAMECAMERA_s *camera, f32 ambient_amount) {
                   (i32)(offset.x / GameCamShakeRadius *
                         (camera->shake_amplitude * 910.0f)));
 }
+// FUNCTION: LEGOBATMAN 0x005a2970
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005a2a10
+static f32 NuCosApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x005a2d10
 void NewRumble(nupad_s *pad, float strength, i32) {

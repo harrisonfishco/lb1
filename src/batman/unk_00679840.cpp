@@ -11,14 +11,6 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00678c80
-static f32 NuVecMagInline(f32 *v);
-// FUNCTION: LEGOBATMAN 0x00678cb0
-static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
-// FUNCTION: LEGOBATMAN 0x00678cc0
-static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00678ba0
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00678bc0
@@ -33,6 +25,14 @@ static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 // FUNCTION: LEGOBATMAN 0x00678c50
 static f32 NuVecMagSqrInline(f32 *v);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00678c80
+static f32 NuVecMagInline(f32 *v);
+// FUNCTION: LEGOBATMAN 0x00678cb0
+static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00678cc0
+static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
@@ -530,15 +530,6 @@ void WorldMapBase::UpdateFade(f32 dt) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00679510
-i32 IsBonusArea(WMAREA_s *area) {
-  if (area->flags & 4)
-    return 1;
-  if (area->flags & 0x40)
-    return 0;
-  return area->b8e < 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x006793f0
 void WorldMapBase::UpdateLocationNodesScale(f32 dt, i32 reset) {
   for (i32 i = 0; i < location_count; i++) {
@@ -563,6 +554,15 @@ WorldMapLocation *WorldMapBase::GetLocation(WMAREA_s const *area) {
       return &locations[i];
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00679510
+i32 IsBonusArea(WMAREA_s *area) {
+  if (area->flags & 4)
+    return 1;
+  if (area->flags & 0x40)
+    return 0;
+  return area->b8e < 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00679540

@@ -6,12 +6,6 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00514520
-static __declspec(noinline) void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x005145a0
-static void NuMtxSetTransInline(f32 *m, f32 *v);
-
 // FUNCTION: LEGOBATMAN 0x00514340
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00514360
@@ -28,6 +22,12 @@ static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x005144f0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00514520
+static __declspec(noinline) void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x005145a0
+static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

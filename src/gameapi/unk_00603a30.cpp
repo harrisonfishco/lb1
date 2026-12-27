@@ -422,34 +422,6 @@ void GameAnimSet_ScaleFParam1(GAMEANIMSET *set, f32 scale) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00604690
-i32 GameAnimSet_IsAnimationReset(GAMEANIMSET *set) {
-  GAMEANIMOBJ *obj;
-
-  if (set != NULL) {
-    i32 animated_count = 0;
-    i32 repeating_count = 0;
-    for (obj = set->objects; obj != NULL; obj = obj->next) {
-      nuinstanim_s *animation = obj->instance_anim;
-      if (animation == NULL)
-        continue;
-      animated_count++;
-      if (animation->repeating) {
-        repeating_count++;
-        continue;
-      }
-      if (animation->playing)
-        return 0;
-      f32 direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
-      if (animation->ltime * direction > obj->start_frame * direction)
-        return 0;
-    }
-    if (animated_count > 0 && repeating_count == animated_count)
-      return 0;
-  }
-  return 1;
-}
-
 // FUNCTION: LEGOBATMAN 0x00604200
 i32 GameAnimSet_GetAveragePos(GAMEANIMSET *set, nuvec_s *position,
                               i32 frame_selection, i32 include_animated,
@@ -588,6 +560,34 @@ i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET *set, nuvec_s *centre,
     }
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00604690
+i32 GameAnimSet_IsAnimationReset(GAMEANIMSET *set) {
+  GAMEANIMOBJ *obj;
+
+  if (set != NULL) {
+    i32 animated_count = 0;
+    i32 repeating_count = 0;
+    for (obj = set->objects; obj != NULL; obj = obj->next) {
+      nuinstanim_s *animation = obj->instance_anim;
+      if (animation == NULL)
+        continue;
+      animated_count++;
+      if (animation->repeating) {
+        repeating_count++;
+        continue;
+      }
+      if (animation->playing)
+        return 0;
+      f32 direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
+      if (animation->ltime * direction > obj->start_frame * direction)
+        return 0;
+    }
+    if (animated_count > 0 && repeating_count == animated_count)
+      return 0;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00604730
@@ -761,6 +761,27 @@ i32 GameAnimSet_JumpToStart(GAMEANIMSET *set) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00604b80
+void GameAnimSet_JumpToAnimPos(GAMEANIMSET *set, f32 position) {
+  GAMEANIMOBJ *obj;
+
+  if (set == NULL)
+    return;
+  for (obj = set->objects; obj != NULL; obj = obj->next) {
+    if (obj->instance_anim == NULL || obj->animation == NULL)
+      continue;
+    obj->instance_anim->flags &= ~1;
+    f32 frame =
+        obj->start_frame + ((obj->end_frame - obj->start_frame) * position);
+    obj->instance_anim->ltime = frame;
+    f32 direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
+    if (obj->instance_anim->ltime * direction > obj->end_frame * direction)
+      obj->instance_anim->ltime = obj->end_frame;
+    if (obj->instance_anim->ltime * direction < obj->start_frame * direction)
+      obj->instance_anim->ltime = obj->start_frame;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00604c50
 i32 GameAnimSet_Playing(GAMEANIMSET *set) {
   GAMEANIMOBJ *obj;
@@ -839,6 +860,51 @@ void GameAnimSet_SetAnimPos(GAMEANIMOBJ *object, f32 position) {
       object->start_frame;
 }
 
+// FUNCTION: LEGOBATMAN 0x00604db0
+void GameAnimSet_SetOffset(GAMEANIMSET *set, nuvec_s *offset) {
+  GAMEANIMOBJ *obj;
+
+  if (set == NULL)
+    return;
+  for (obj = set->objects; obj != NULL; obj = obj->next) {
+    if (obj->f0 & 4)
+      continue;
+    numtx_s *source = NuSpecialGetMtx(&obj->special);
+    if (source == NULL)
+      continue;
+    numtx_s matrix = *source;
+    matrix.m30 += offset->x;
+    matrix.m31 += offset->y;
+    matrix.m32 += offset->z;
+    NuSpecialSetDrawMtx(&obj->special, &matrix);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00604e30
+f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET *set) {
+  GAMEANIMOBJ *obj;
+  f32 ratio = 0.0f;
+
+  if (set != NULL) {
+    for (obj = set->objects; obj != NULL; obj = obj->next) {
+      if (obj->instance_anim != NULL) {
+        if (obj->start_frame == obj->end_frame) {
+          ratio = 1.0f;
+        } else {
+          ratio = (obj->instance_anim->ltime - obj->start_frame) /
+                  (obj->end_frame - obj->start_frame);
+          if (ratio > 1.0f)
+            ratio = 1.0f;
+          else if (ratio < 0.0f)
+            ratio = 0.0f;
+        }
+        break;
+      }
+    }
+  }
+  return ratio;
+}
+
 // FUNCTION: LEGOBATMAN 0x00604ec0
 i32 GameAnimSet_GetVisibility(GAMEANIMSET *set) {
   GAMEANIMOBJ *obj;
@@ -880,47 +946,6 @@ void GameAnimSet_EvalAnim(GAMEANIMSET *set) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00604b80
-void GameAnimSet_JumpToAnimPos(GAMEANIMSET *set, f32 position) {
-  GAMEANIMOBJ *obj;
-
-  if (set == NULL)
-    return;
-  for (obj = set->objects; obj != NULL; obj = obj->next) {
-    if (obj->instance_anim == NULL || obj->animation == NULL)
-      continue;
-    obj->instance_anim->flags &= ~1;
-    f32 frame =
-        obj->start_frame + ((obj->end_frame - obj->start_frame) * position);
-    obj->instance_anim->ltime = frame;
-    f32 direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
-    if (obj->instance_anim->ltime * direction > obj->end_frame * direction)
-      obj->instance_anim->ltime = obj->end_frame;
-    if (obj->instance_anim->ltime * direction < obj->start_frame * direction)
-      obj->instance_anim->ltime = obj->start_frame;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00604db0
-void GameAnimSet_SetOffset(GAMEANIMSET *set, nuvec_s *offset) {
-  GAMEANIMOBJ *obj;
-
-  if (set == NULL)
-    return;
-  for (obj = set->objects; obj != NULL; obj = obj->next) {
-    if (obj->f0 & 4)
-      continue;
-    numtx_s *source = NuSpecialGetMtx(&obj->special);
-    if (source == NULL)
-      continue;
-    numtx_s matrix = *source;
-    matrix.m30 += offset->x;
-    matrix.m31 += offset->y;
-    matrix.m32 += offset->z;
-    NuSpecialSetDrawMtx(&obj->special, &matrix);
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x00604f80
 f32 GameAnimSet_AutoSetReflectY(GAMEANIMSET *set, nuvec_s *position,
                                 numtx_s *matrix) {
@@ -933,31 +958,6 @@ f32 GameAnimSet_AutoSetReflectY(GAMEANIMSET *set, nuvec_s *position,
       return ground - height;
   }
   return 0.0f;
-}
-
-// FUNCTION: LEGOBATMAN 0x00604e30
-f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET *set) {
-  GAMEANIMOBJ *obj;
-  f32 ratio = 0.0f;
-
-  if (set != NULL) {
-    for (obj = set->objects; obj != NULL; obj = obj->next) {
-      if (obj->instance_anim != NULL) {
-        if (obj->start_frame == obj->end_frame) {
-          ratio = 1.0f;
-        } else {
-          ratio = (obj->instance_anim->ltime - obj->start_frame) /
-                  (obj->end_frame - obj->start_frame);
-          if (ratio > 1.0f)
-            ratio = 1.0f;
-          else if (ratio < 0.0f)
-            ratio = 0.0f;
-        }
-        break;
-      }
-    }
-  }
-  return ratio;
 }
 
 // FUNCTION: LEGOBATMAN 0x00604ff0

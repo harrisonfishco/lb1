@@ -20,6 +20,19 @@ struct NUANGVEC {
   i32 z;
 };
 void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
+static void FUN_004e5600(i32 matrix, i32 x, i32 y, i32 z);
+
+// Keeps FUN_004e5600 alive and static (its callers are not in this file).
+void Unk_InlineUser_004e5600(i32 *p) {
+  FUN_004e5600(p[0], p[1], p[2], p[3]);
+  FUN_004e5600(p[4], p[5], p[6], p[7]);
+}
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x004e5520
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x004e55e0
+static f32 NuCosApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x004e5600
 static void FUN_004e5600(i32 matrix, i32 x, i32 y, i32 z) {
@@ -29,28 +42,16 @@ static void FUN_004e5600(i32 matrix, i32 x, i32 y, i32 z) {
   angles.z = z;
   NuMtxSetRotateXYZVU0((numtx_s *)matrix, &angles);
 }
-
-// Keeps FUN_004e5600 alive and static (its callers are not in this file).
-void Unk_InlineUser_004e5600(i32 *p) {
-  FUN_004e5600(p[0], p[1], p[2], p[3]);
-  FUN_004e5600(p[4], p[5], p[6], p[7]);
-}
+// FUNCTION: LEGOBATMAN 0x004e5630
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x004e5660
+static void NuMtxRotateXInline(f32 *m, i32 a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004e5760
 static void NuMtxRotateYInline(f32 *m, i32 a);
 // FUNCTION: LEGOBATMAN 0x004e5860
 static void NuMtxRotateZInline(f32 *m, i32 a);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x004e5520
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004e55e0
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004e5630
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x004e5660
-static void NuMtxRotateXInline(f32 *m, i32 a);
 
 #if 0
 #include "../nu2api/nu3d/nuspecial.h"
@@ -685,65 +686,6 @@ struct HINTSYS {
 extern HINTSYS hintsys;
 // GLOBAL: LEGOBATMAN 0x00943cd8
 static f32 g_unk00943cd8 = 0.35f;
-// FUNCTION: LEGOBATMAN 0x004e8190
-i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
-  u32 *bits = NULL;
-  u8 *type = &items[index].type;
-  u8 t = *type;
-  if (items[index].type == 0) {
-    bits = (u32 *)((*(char **)&Game_) + 0x7b80);
-  } else if (*type == 1) {
-    bits = (u32 *)((*(char **)&Game_) + 0x7b88);
-  } else if (*type == 2) {
-    bits = (u32 *)((*(char **)&Game_) + 0x7b98);
-    if ((((ShopCheatSystem *)CheatSystem)
-             ->cheats[(*(ShopListItem **)(shop + 0xc74))[index].id]
-             .data->flags &
-         0x4000000) != 0) {
-      Cheat_SetOn(
-          (struct CHEAT_s
-               *)(((ShopCheatSystem *)CheatSystem)
-                      ->cheats[(*(ShopListItem **)(shop + 0xc74))[index].id]
-                      .data),
-          1, 1);
-    }
-  } else if (t == 4) {
-    PlaySfx("MenuSelect", 0);
-    return 1;
-  } else if (t == 5) {
-    bits = (u32 *)((*(char **)&Game_) + 0x7ba8);
-    Cheat_SetOn(
-        (struct CHEAT_s
-             *)(((ShopCheatSystem *)CheatSystem)
-                    ->cheats[(*(ShopListItem **)(shop + 0xc8c))[index].id]
-                    .data),
-        1, 1);
-  }
-  if (bits != NULL) {
-    bits[index / 32] |= (u32)((u64)1 << (index % 32));
-  }
-  if (charge != 0) {
-    *(u32 *)((*(char **)&Game_) + 0x7bd0) -= items[index].price;
-  }
-  items[index].unlocked = 1;
-  *(f32 *)(shop + 0x13f0) = g_unk00943cd8;
-  if (*type == 0) {
-    hintsys.display_elapsed = 0.0f;
-    hintsys.alpha = 0.0f;
-    FUN_005d50f0(
-        g_unk009ccd18
-            [(*(ShopListItem **)(shop + 0xc80))[*(i32 *)(shop + 0x1344)].id]
-                .id,
-        6.0f, 2.0f);
-    Hint_SetHint(hintsys.active_hint, 1, 1);
-  }
-  if (charge != 0) {
-    PlaySfx("Shop_BuyCheat", 0);
-    GameCam_HitJudder();
-    NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
-  }
-  return 1;
-}
 
 struct Unk4e70a0V3 {
   u32 x, y, z;
@@ -1181,6 +1123,65 @@ extern i32 g_unk009ccce8;
 // FUNCTION: LEGOBATMAN 0x004e8160
 static __declspec(noinline) i32 FUN_004e8160(ShopListItem *items, i32 index) {
   return *(u32 *)((*(char **)&Game_) + 0x7bd0) >= items[index].price;
+}
+// FUNCTION: LEGOBATMAN 0x004e8190
+i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
+  u32 *bits = NULL;
+  u8 *type = &items[index].type;
+  u8 t = *type;
+  if (items[index].type == 0) {
+    bits = (u32 *)((*(char **)&Game_) + 0x7b80);
+  } else if (*type == 1) {
+    bits = (u32 *)((*(char **)&Game_) + 0x7b88);
+  } else if (*type == 2) {
+    bits = (u32 *)((*(char **)&Game_) + 0x7b98);
+    if ((((ShopCheatSystem *)CheatSystem)
+             ->cheats[(*(ShopListItem **)(shop + 0xc74))[index].id]
+             .data->flags &
+         0x4000000) != 0) {
+      Cheat_SetOn(
+          (struct CHEAT_s
+               *)(((ShopCheatSystem *)CheatSystem)
+                      ->cheats[(*(ShopListItem **)(shop + 0xc74))[index].id]
+                      .data),
+          1, 1);
+    }
+  } else if (t == 4) {
+    PlaySfx("MenuSelect", 0);
+    return 1;
+  } else if (t == 5) {
+    bits = (u32 *)((*(char **)&Game_) + 0x7ba8);
+    Cheat_SetOn(
+        (struct CHEAT_s
+             *)(((ShopCheatSystem *)CheatSystem)
+                    ->cheats[(*(ShopListItem **)(shop + 0xc8c))[index].id]
+                    .data),
+        1, 1);
+  }
+  if (bits != NULL) {
+    bits[index / 32] |= (u32)((u64)1 << (index % 32));
+  }
+  if (charge != 0) {
+    *(u32 *)((*(char **)&Game_) + 0x7bd0) -= items[index].price;
+  }
+  items[index].unlocked = 1;
+  *(f32 *)(shop + 0x13f0) = g_unk00943cd8;
+  if (*type == 0) {
+    hintsys.display_elapsed = 0.0f;
+    hintsys.alpha = 0.0f;
+    FUN_005d50f0(
+        g_unk009ccd18
+            [(*(ShopListItem **)(shop + 0xc80))[*(i32 *)(shop + 0x1344)].id]
+                .id,
+        6.0f, 2.0f);
+    Hint_SetHint(hintsys.active_hint, 1, 1);
+  }
+  if (charge != 0) {
+    PlaySfx("Shop_BuyCheat", 0);
+    GameCam_HitJudder();
+    NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
+  }
+  return 1;
 }
 
 // Keeps FUN_004e8160 alive and static until its caller is in this file.

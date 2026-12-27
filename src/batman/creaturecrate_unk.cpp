@@ -17,6 +17,10 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0043a820
 static f32 NuFdiv(f32 a, f32 b);
+
+// Body in nutrig_unk.h: a static that every user TU gets its own copy of.
+// FUNCTION: LEGOBATMAN 0x0043a870
+static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0043a930
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0043a950
@@ -28,10 +32,6 @@ i32 PARTLookupType(char *name);
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 void GameCam_Judder(GAMECAMERA_s *cam, f32 amount, i32 a, nuvec_s *pos);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
-
-// Body in nutrig_unk.h: a static that every user TU gets its own copy of.
-// FUNCTION: LEGOBATMAN 0x0043a870
-static f32 NuSinApprox(i32 angle);
 
 // Keeps the static NuSinApprox copy alive until its real caller is matched.
 f32 Unk_CreatureCrate_NuSinApproxUser(i32 angle) { return NuSinApprox(angle); }

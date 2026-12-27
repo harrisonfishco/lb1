@@ -205,19 +205,6 @@ static void Cleanup() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x005339b0
-extern "C" int oaGetNextCommand(struct oaCommand *command) {
-  if (!InitFlag) {
-    OaError("OA not initialized.");
-    return 0;
-  }
-  int type = FuncTable.GetNextCommand(command);
-  if (type == 0)
-    Cleanup();
-  *(int *)command = type;
-  return type;
-}
-
 // Replaces every find in str with repl, into a new malloc'd string. The
 // search restarts repl's length past each hit, and strcpy_s gets the whole
 // buffer size: both as shipped.
@@ -293,6 +280,19 @@ extern "C" void oaAddFrameValue(const oaChar *name, oaOptionDataType type,
   }
   if (FuncTable.AddFrameValue)
     FuncTable.AddFrameValue(name, type, value);
+}
+
+// FUNCTION: LEGOBATMAN 0x005339b0
+extern "C" int oaGetNextCommand(struct oaCommand *command) {
+  if (!InitFlag) {
+    OaError("OA not initialized.");
+    return 0;
+  }
+  int type = FuncTable.GetNextCommand(command);
+  if (type == 0)
+    Cleanup();
+  *(int *)command = type;
+  return type;
 }
 
 // Splits "path;init" (with %20 decoded) into the two buffers. The decoded

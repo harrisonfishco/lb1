@@ -120,89 +120,6 @@ extern i32 debrisseed;
 
 #include "../nu2api/numusic/debris_types.h"
 
-// FUNCTION: LEGOBATMAN 0x005798d0
-// from saga-pc gameapi/gameliball.cpp
-SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
-  i32 trail;
-  SpPart *particle;
-  NUVEC vector;
-  i32 angle_y;
-  f64 random;
-  f32 sine;
-  i32 angle_z;
-  NUMTX scale;
-  SpPart *trail_particle;
-  if (key->cursor >= key->count) {
-    key->cursor = 0;
-  }
-  if (effect->particle_type == 7) {
-    particle = &key->chunks[key->cursor / 12]->p[key->cursor % 12];
-  } else {
-    particle = &key->chunks[key->cursor / 32]->p[key->cursor % 32];
-  }
-  ++key->cursor;
-  particle->start = time;
-  key->epoch = time;
-  particle->inv = 64.0f / effect->lifetime;
-
-  vector.x = NuFsqrt(NuRandFloatSeeded((unsigned int *)&debrisseed));
-  vector.y = vector.z = 0.0f;
-  angle_y = (i32)(NuRandFloatSeeded((unsigned int *)&debrisseed) * 65536.0f);
-  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
-  sine = random + random - 1.0f;
-  angle_z = (i16)NuASin(sine);
-  NuVecRotateZ(&vector, &vector, angle_z);
-  NuVecRotateY(&vector, &vector, angle_y);
-
-  NuMtxCopyInline((f32 *)&scale, (f32 *)&vumtx_identity);
-  scale.m00 = effect->ex;
-  scale.m11 = effect->ey;
-  scale.m22 = effect->ez;
-  FUN_006928c0(&vector, &vector, &scale);
-  FUN_006928c0(&vector, &vector, &key->emitter);
-  particle->position.x = vector.x;
-  particle->position.y = vector.y;
-  particle->position.z = vector.z;
-  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
-  vector.x = (random + random) * effect->mrx - effect->mrx;
-  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
-  vector.y = (random + random) * effect->rsx - effect->rsx + effect->mbase;
-  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
-  vector.z = (random + random) * effect->rsy - effect->rsy;
-  FUN_006928c0(&vector, &vector, &key->emitter);
-  particle->momentum.x = vector.x;
-  particle->momentum.y = vector.y;
-  particle->momentum.z = vector.z;
-  if (key->adjuster != 0) {
-    key->adjuster(key, effect, particle);
-  }
-  particle->position.x = key->epos.x + particle->position.x;
-  particle->position.y = key->epos.y + particle->position.y;
-  particle->position.z = key->epos.z + particle->position.z;
-  particle->momentum.x = key->mom.x + particle->momentum.x;
-  particle->momentum.y = key->mom.y + particle->momentum.y;
-  particle->momentum.z = key->mom.z + particle->momentum.z;
-
-  for (trail = 0; trail < effect->trail_count; ++trail) {
-    if (key->cursor >= key->count) {
-      key->cursor = 0;
-    }
-    if (effect->particle_type == 7) {
-      trail_particle = &key->chunks[key->cursor / 12]->p[key->cursor % 12];
-    } else {
-      trail_particle = &key->chunks[key->cursor / 32]->p[key->cursor % 32];
-    }
-    ++key->cursor;
-    *trail_particle = *particle;
-    trail_particle->start += (f32)(trail + 1) * effect->trail_time;
-  }
-
-  if (effect->native_data == 0) {
-    FUN_006eea60((DEBRIS_INFO *)effect);
-  }
-  return particle;
-}
-
 void FUN_0055bb40();
 // GLOBAL: LEGOBATMAN 0x00a28c74
 static volatile i32 g_unk00a28c74 = 0;
@@ -250,207 +167,6 @@ i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
 }
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-// FUNCTION: LEGOBATMAN 0x00579bf0
-DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
-                                   float time) {
-  if (key->particle_cursor >= key->particle_count) {
-    key->particle_cursor = 0;
-  }
-  if (effect->particle_type == 7) {
-    return NULL;
-  }
-  debris_particle_chunk_s *chunk =
-      key->particle_chunks[key->particle_cursor / 32];
-  DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
-  particle->start_time = time;
-  key->emission_epoch = time;
-  particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
-
-  NUVEC vector;
-  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->emitter_random_extent.x -
-             effect->emitter_random_extent.x;
-  vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->emitter_random_extent.y -
-             effect->emitter_random_extent.y;
-  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->emitter_random_extent.z -
-             effect->emitter_random_extent.z;
-  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
-  particle->position.x = vector.x;
-  particle->position.y = vector.y;
-  particle->position.z = vector.z;
-  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->momentum_random_x -
-             effect->momentum_random_x;
-  vector.y = (NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                  effect->rotor_speed_x -
-              effect->rotor_speed_x) +
-             effect->momentum_base;
-  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->rotor_speed_y -
-             effect->rotor_speed_y;
-  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
-  particle->momentum.x = vector.x;
-  particle->momentum.y = vector.y;
-  particle->momentum.z = vector.z;
-
-  f32 first;
-  f32 second;
-  if (SolveQuadratic(effect->gravity, particle->momentum.y,
-                     particle->position.y - key->collision_plane, &first,
-                     &second)) {
-    if (MAX(first, second) > 0.0f &&
-        MAX(first, second) < effect->particle_lifetime) {
-      FUN_0055bb40();
-      if (freechunkcontrolsptr < debrischunks + debrischunksglass) {
-        freechunkcontrols[freechunkcontrolsptr]->particle_chunk = chunk;
-        freechunkcontrols[freechunkcontrolsptr]->expiry_time =
-            MAX(first, second) + time;
-        freechunkcontrols[freechunkcontrolsptr]->active = 5;
-        freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
-        freechunkcontrols[freechunkcontrolsptr]->effect_index =
-            key->effect_index;
-        freechunkcontrols[freechunkcontrolsptr]->rotation_y = 0;
-        freechunkcontrols[freechunkcontrolsptr]->frame = 0;
-        freechunkcontrols[freechunkcontrolsptr]->collision_plane =
-            key->collision_plane;
-        freechunkcontrols[freechunkcontrolsptr]->restitution =
-            key->reflection_scale;
-        freechunkcontrols[freechunkcontrolsptr]->particle_index =
-            key->particle_cursor % 32;
-        freechunkcontrols[freechunkcontrolsptr]->collision_time =
-            MAX(first, second);
-        AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr],
-                               &debris_chunk_control_stack[0]);
-        ++freechunkcontrolsptr;
-      }
-      g_unk00a28c74 = 0;
-    }
-  }
-  if (key->momentum_adjuster != NULL) {
-    key->momentum_adjuster(key, effect, particle);
-  }
-  ++key->particle_cursor;
-  particle->position.x += key->emission_position.x;
-  particle->position.y += key->emission_position.y;
-  particle->position.z += key->emission_position.z;
-  particle->momentum.x += key->momentum.x;
-  particle->momentum.y += key->momentum.y;
-  particle->momentum.z += key->momentum.z;
-  if (effect->native_data == NULL) {
-    FUN_006eea60((DEBRIS_INFO *)effect);
-  }
-  return particle;
-}
-
-// FUNCTION: LEGOBATMAN 0x0057a000
-DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
-                                    float time) {
-  NUVEC normal = {1.0f, 0.0f, 0.0f};
-  DEBRIS_INFO *effect_local = effect;
-
-  if (key->particle_cursor >= key->particle_count) {
-    key->particle_cursor = 0;
-  }
-  if (effect->particle_type == 7) {
-    return NULL;
-  }
-  debris_particle_chunk_s *chunk =
-      key->particle_chunks[key->particle_cursor / 32];
-  DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
-  particle->start_time = time;
-  key->emission_epoch = time;
-  particle->inverse_lifetime = 64.0 / effect_local->particle_lifetime;
-
-  NUVEC vector;
-  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->emitter_random_extent.x -
-             effect->emitter_random_extent.x;
-  vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->emitter_random_extent.y -
-             effect->emitter_random_extent.y;
-  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->emitter_random_extent.z -
-             effect->emitter_random_extent.z;
-  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
-  particle->position.x = vector.x;
-  particle->position.y = vector.y;
-  particle->position.z = vector.z;
-  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->momentum_random_x -
-             effect->momentum_random_x;
-  vector.y = (NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                  effect->rotor_speed_x -
-              effect->rotor_speed_x) +
-             effect->momentum_base;
-  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
-                 effect->rotor_speed_y -
-             effect->rotor_speed_y;
-  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
-  particle->momentum.x = vector.x;
-  particle->momentum.y = vector.y;
-  particle->momentum.z = vector.z;
-
-  NuVecRotateY(&normal, &normal, key->reflection_y);
-  NUVEC plane_position;
-  NuVecScale(&plane_position, &normal, key->collision_plane);
-  NUVEC end_position;
-  NUVEC *mom = &particle->momentum;
-  NUVEC *pos = &particle->position;
-  end_position.x = pos->x + mom->x * effect->particle_lifetime;
-  end_position.y = 0.0f;
-  end_position.z = pos->z + mom->z * effect->particle_lifetime;
-  NUVEC start_delta;
-  NUVEC end_delta;
-  NuVecSub(&start_delta, &plane_position, &particle->position);
-  NuVecSub(&end_delta, &plane_position, &end_position);
-  f32 start_distance = start_delta.x * normal.x + start_delta.z * normal.z;
-  f32 end_distance = normal.x * end_delta.x + normal.z * end_delta.z;
-  if ((start_distance < 0.0f && end_distance > 0.0f) ||
-      (start_distance > 0.0f && end_distance < 0.0f)) {
-    f32 collision_time = (0.0f - start_distance) /
-                         (end_distance - start_distance) *
-                         effect->particle_lifetime;
-    FUN_0055bb40();
-    if (freechunkcontrolsptr < debrischunks + debrischunksglass) {
-      freechunkcontrols[freechunkcontrolsptr]->particle_chunk = chunk;
-      freechunkcontrols[freechunkcontrolsptr]->expiry_time =
-          collision_time + time;
-      freechunkcontrols[freechunkcontrolsptr]->active = 6;
-      freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
-      freechunkcontrols[freechunkcontrolsptr]->effect_index = key->effect_index;
-      freechunkcontrols[freechunkcontrolsptr]->rotation_y = key->reflection_y;
-      freechunkcontrols[freechunkcontrolsptr]->frame = 0;
-      freechunkcontrols[freechunkcontrolsptr]->collision_plane =
-          key->collision_plane;
-      freechunkcontrols[freechunkcontrolsptr]->restitution =
-          key->reflection_scale;
-      freechunkcontrols[freechunkcontrolsptr]->particle_index =
-          key->particle_cursor % 32;
-      freechunkcontrols[freechunkcontrolsptr]->collision_time = collision_time;
-      AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr],
-                             &debris_chunk_control_stack[0]);
-      ++freechunkcontrolsptr;
-    }
-    g_unk00a28c74 = 0;
-  }
-  if (key->momentum_adjuster != NULL) {
-    key->momentum_adjuster(key, effect, particle);
-  }
-  ++key->particle_cursor;
-  particle->position.x += key->emission_position.x;
-  particle->position.y += key->emission_position.y;
-  particle->position.z += key->emission_position.z;
-  particle->momentum.x += key->momentum.x;
-  particle->momentum.y += key->momentum.y;
-  particle->momentum.z += key->momentum.z;
-  if (effect->native_data == NULL) {
-    FUN_006eea60((DEBRIS_INFO *)effect);
-  }
-  return particle;
-}
 
 // Local view of the debris materials (NUMTL).
 struct CopyMtl {
@@ -776,6 +492,325 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
   for (i = 0; i < 5; ++i) {
     ParticleChunkRenderStack[i] = NULL;
   }
+}
+
+void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
+
+// from saga legoapi/audio/sfx.cpp
+// FUNCTION: LEGOBATMAN 0x005797f0
+void PlaySfxById(i32 sfx_id, nuvec_s *position) {
+  PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
+}
+
+// PlaySfxByIdEx with pitch 1 (Mac PlaySfxByIdAndSetVolume)
+// FUNCTION: LEGOBATMAN 0x00579810
+void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume) {
+  PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
+}
+
+// PlaySfxByIdEx with volume 1 (Mac PlaySfxByIdAndSetPitch)
+// FUNCTION: LEGOBATMAN 0x00579840
+void PlaySfxByIdAndSetPitch(i32 sfx_id, nuvec_s *position, f32 pitch) {
+  PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
+}
+
+// FUNCTION: LEGOBATMAN 0x00579870
+void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume,
+                                     f32 pitch) {
+  PlaySfxByIdEx(sfx_id, position, volume, pitch);
+}
+
+// from saga legoapi/audio/sfx.cpp
+// FUNCTION: LEGOBATMAN 0x005798a0
+void PlaySfx(char *name, struct nuvec_s *position) {
+  i32 sfx_id = GetSfxId(name);
+  if (sfx_id != -1) {
+    PlaySfxById(sfx_id, position);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005798d0
+// from saga-pc gameapi/gameliball.cpp
+SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
+  i32 trail;
+  SpPart *particle;
+  NUVEC vector;
+  i32 angle_y;
+  f64 random;
+  f32 sine;
+  i32 angle_z;
+  NUMTX scale;
+  SpPart *trail_particle;
+  if (key->cursor >= key->count) {
+    key->cursor = 0;
+  }
+  if (effect->particle_type == 7) {
+    particle = &key->chunks[key->cursor / 12]->p[key->cursor % 12];
+  } else {
+    particle = &key->chunks[key->cursor / 32]->p[key->cursor % 32];
+  }
+  ++key->cursor;
+  particle->start = time;
+  key->epoch = time;
+  particle->inv = 64.0f / effect->lifetime;
+
+  vector.x = NuFsqrt(NuRandFloatSeeded((unsigned int *)&debrisseed));
+  vector.y = vector.z = 0.0f;
+  angle_y = (i32)(NuRandFloatSeeded((unsigned int *)&debrisseed) * 65536.0f);
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
+  sine = random + random - 1.0f;
+  angle_z = (i16)NuASin(sine);
+  NuVecRotateZ(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+
+  NuMtxCopyInline((f32 *)&scale, (f32 *)&vumtx_identity);
+  scale.m00 = effect->ex;
+  scale.m11 = effect->ey;
+  scale.m22 = effect->ez;
+  FUN_006928c0(&vector, &vector, &scale);
+  FUN_006928c0(&vector, &vector, &key->emitter);
+  particle->position.x = vector.x;
+  particle->position.y = vector.y;
+  particle->position.z = vector.z;
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
+  vector.x = (random + random) * effect->mrx - effect->mrx;
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
+  vector.y = (random + random) * effect->rsx - effect->rsx + effect->mbase;
+  random = NuRandFloatSeeded((unsigned int *)&debrisseed);
+  vector.z = (random + random) * effect->rsy - effect->rsy;
+  FUN_006928c0(&vector, &vector, &key->emitter);
+  particle->momentum.x = vector.x;
+  particle->momentum.y = vector.y;
+  particle->momentum.z = vector.z;
+  if (key->adjuster != 0) {
+    key->adjuster(key, effect, particle);
+  }
+  particle->position.x = key->epos.x + particle->position.x;
+  particle->position.y = key->epos.y + particle->position.y;
+  particle->position.z = key->epos.z + particle->position.z;
+  particle->momentum.x = key->mom.x + particle->momentum.x;
+  particle->momentum.y = key->mom.y + particle->momentum.y;
+  particle->momentum.z = key->mom.z + particle->momentum.z;
+
+  for (trail = 0; trail < effect->trail_count; ++trail) {
+    if (key->cursor >= key->count) {
+      key->cursor = 0;
+    }
+    if (effect->particle_type == 7) {
+      trail_particle = &key->chunks[key->cursor / 12]->p[key->cursor % 12];
+    } else {
+      trail_particle = &key->chunks[key->cursor / 32]->p[key->cursor % 32];
+    }
+    ++key->cursor;
+    *trail_particle = *particle;
+    trail_particle->start += (f32)(trail + 1) * effect->trail_time;
+  }
+
+  if (effect->native_data == 0) {
+    FUN_006eea60((DEBRIS_INFO *)effect);
+  }
+  return particle;
+}
+
+// FUNCTION: LEGOBATMAN 0x00579bf0
+DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
+                                   float time) {
+  if (key->particle_cursor >= key->particle_count) {
+    key->particle_cursor = 0;
+  }
+  if (effect->particle_type == 7) {
+    return NULL;
+  }
+  debris_particle_chunk_s *chunk =
+      key->particle_chunks[key->particle_cursor / 32];
+  DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
+  particle->start_time = time;
+  key->emission_epoch = time;
+  particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
+
+  NUVEC vector;
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->emitter_random_extent.x -
+             effect->emitter_random_extent.x;
+  vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->emitter_random_extent.y -
+             effect->emitter_random_extent.y;
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->emitter_random_extent.z -
+             effect->emitter_random_extent.z;
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->position.x = vector.x;
+  particle->position.y = vector.y;
+  particle->position.z = vector.z;
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->momentum_random_x -
+             effect->momentum_random_x;
+  vector.y = (NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                  effect->rotor_speed_x -
+              effect->rotor_speed_x) +
+             effect->momentum_base;
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->rotor_speed_y -
+             effect->rotor_speed_y;
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->momentum.x = vector.x;
+  particle->momentum.y = vector.y;
+  particle->momentum.z = vector.z;
+
+  f32 first;
+  f32 second;
+  if (SolveQuadratic(effect->gravity, particle->momentum.y,
+                     particle->position.y - key->collision_plane, &first,
+                     &second)) {
+    if (MAX(first, second) > 0.0f &&
+        MAX(first, second) < effect->particle_lifetime) {
+      FUN_0055bb40();
+      if (freechunkcontrolsptr < debrischunks + debrischunksglass) {
+        freechunkcontrols[freechunkcontrolsptr]->particle_chunk = chunk;
+        freechunkcontrols[freechunkcontrolsptr]->expiry_time =
+            MAX(first, second) + time;
+        freechunkcontrols[freechunkcontrolsptr]->active = 5;
+        freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+        freechunkcontrols[freechunkcontrolsptr]->effect_index =
+            key->effect_index;
+        freechunkcontrols[freechunkcontrolsptr]->rotation_y = 0;
+        freechunkcontrols[freechunkcontrolsptr]->frame = 0;
+        freechunkcontrols[freechunkcontrolsptr]->collision_plane =
+            key->collision_plane;
+        freechunkcontrols[freechunkcontrolsptr]->restitution =
+            key->reflection_scale;
+        freechunkcontrols[freechunkcontrolsptr]->particle_index =
+            key->particle_cursor % 32;
+        freechunkcontrols[freechunkcontrolsptr]->collision_time =
+            MAX(first, second);
+        AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr],
+                               &debris_chunk_control_stack[0]);
+        ++freechunkcontrolsptr;
+      }
+      g_unk00a28c74 = 0;
+    }
+  }
+  if (key->momentum_adjuster != NULL) {
+    key->momentum_adjuster(key, effect, particle);
+  }
+  ++key->particle_cursor;
+  particle->position.x += key->emission_position.x;
+  particle->position.y += key->emission_position.y;
+  particle->position.z += key->emission_position.z;
+  particle->momentum.x += key->momentum.x;
+  particle->momentum.y += key->momentum.y;
+  particle->momentum.z += key->momentum.z;
+  if (effect->native_data == NULL) {
+    FUN_006eea60((DEBRIS_INFO *)effect);
+  }
+  return particle;
+}
+
+// FUNCTION: LEGOBATMAN 0x0057a000
+DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
+                                    float time) {
+  NUVEC normal = {1.0f, 0.0f, 0.0f};
+  DEBRIS_INFO *effect_local = effect;
+
+  if (key->particle_cursor >= key->particle_count) {
+    key->particle_cursor = 0;
+  }
+  if (effect->particle_type == 7) {
+    return NULL;
+  }
+  debris_particle_chunk_s *chunk =
+      key->particle_chunks[key->particle_cursor / 32];
+  DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
+  particle->start_time = time;
+  key->emission_epoch = time;
+  particle->inverse_lifetime = 64.0 / effect_local->particle_lifetime;
+
+  NUVEC vector;
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->emitter_random_extent.x -
+             effect->emitter_random_extent.x;
+  vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->emitter_random_extent.y -
+             effect->emitter_random_extent.y;
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->emitter_random_extent.z -
+             effect->emitter_random_extent.z;
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->position.x = vector.x;
+  particle->position.y = vector.y;
+  particle->position.z = vector.z;
+  vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->momentum_random_x -
+             effect->momentum_random_x;
+  vector.y = (NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                  effect->rotor_speed_x -
+              effect->rotor_speed_x) +
+             effect->momentum_base;
+  vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f *
+                 effect->rotor_speed_y -
+             effect->rotor_speed_y;
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->momentum.x = vector.x;
+  particle->momentum.y = vector.y;
+  particle->momentum.z = vector.z;
+
+  NuVecRotateY(&normal, &normal, key->reflection_y);
+  NUVEC plane_position;
+  NuVecScale(&plane_position, &normal, key->collision_plane);
+  NUVEC end_position;
+  NUVEC *mom = &particle->momentum;
+  NUVEC *pos = &particle->position;
+  end_position.x = pos->x + mom->x * effect->particle_lifetime;
+  end_position.y = 0.0f;
+  end_position.z = pos->z + mom->z * effect->particle_lifetime;
+  NUVEC start_delta;
+  NUVEC end_delta;
+  NuVecSub(&start_delta, &plane_position, &particle->position);
+  NuVecSub(&end_delta, &plane_position, &end_position);
+  f32 start_distance = start_delta.x * normal.x + start_delta.z * normal.z;
+  f32 end_distance = normal.x * end_delta.x + normal.z * end_delta.z;
+  if ((start_distance < 0.0f && end_distance > 0.0f) ||
+      (start_distance > 0.0f && end_distance < 0.0f)) {
+    f32 collision_time = (0.0f - start_distance) /
+                         (end_distance - start_distance) *
+                         effect->particle_lifetime;
+    FUN_0055bb40();
+    if (freechunkcontrolsptr < debrischunks + debrischunksglass) {
+      freechunkcontrols[freechunkcontrolsptr]->particle_chunk = chunk;
+      freechunkcontrols[freechunkcontrolsptr]->expiry_time =
+          collision_time + time;
+      freechunkcontrols[freechunkcontrolsptr]->active = 6;
+      freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+      freechunkcontrols[freechunkcontrolsptr]->effect_index = key->effect_index;
+      freechunkcontrols[freechunkcontrolsptr]->rotation_y = key->reflection_y;
+      freechunkcontrols[freechunkcontrolsptr]->frame = 0;
+      freechunkcontrols[freechunkcontrolsptr]->collision_plane =
+          key->collision_plane;
+      freechunkcontrols[freechunkcontrolsptr]->restitution =
+          key->reflection_scale;
+      freechunkcontrols[freechunkcontrolsptr]->particle_index =
+          key->particle_cursor % 32;
+      freechunkcontrols[freechunkcontrolsptr]->collision_time = collision_time;
+      AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr],
+                             &debris_chunk_control_stack[0]);
+      ++freechunkcontrolsptr;
+    }
+    g_unk00a28c74 = 0;
+  }
+  if (key->momentum_adjuster != NULL) {
+    key->momentum_adjuster(key, effect, particle);
+  }
+  ++key->particle_cursor;
+  particle->position.x += key->emission_position.x;
+  particle->position.y += key->emission_position.y;
+  particle->position.z += key->emission_position.z;
+  particle->momentum.x += key->momentum.x;
+  particle->momentum.y += key->momentum.y;
+  particle->momentum.z += key->momentum.z;
+  if (effect->native_data == NULL) {
+    FUN_006eea60((DEBRIS_INFO *)effect);
+  }
+  return particle;
 }
 
 void NuMtxSetIdentity(NUMTX *m);
@@ -2378,6 +2413,15 @@ void SfxThingManager_Create(void) { g_sfxThingManager = new SfxThingManager(); }
 // FUNCTION: LEGOBATMAN 0x00674d00
 void Unk_00674d00(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00675430
+void LoadSpecialSfxFile(WORLDINFO *world) {
+  char path[256];
+  sprintf(path, "%s.sfx", world->config_file);
+  if (NuFileExists(path)) {
+    SpecialSfxLoad(path, world);
+  }
+}
+
 struct Unk675ab0B {
   char pad0[0x24];
   char *p24;
@@ -2611,50 +2655,6 @@ void FUN_00675b60(GameObject_s *obj_, i32 a2, i32 a3, i32 a4) {
   }
 }
 
-void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
-
-// from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOBATMAN 0x005797f0
-void PlaySfxById(i32 sfx_id, nuvec_s *position) {
-  PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
-}
-
-// PlaySfxByIdEx with pitch 1 (Mac PlaySfxByIdAndSetVolume)
-// FUNCTION: LEGOBATMAN 0x00579810
-void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume) {
-  PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
-}
-
-// PlaySfxByIdEx with volume 1 (Mac PlaySfxByIdAndSetPitch)
-// FUNCTION: LEGOBATMAN 0x00579840
-void PlaySfxByIdAndSetPitch(i32 sfx_id, nuvec_s *position, f32 pitch) {
-  PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
-}
-
-// FUNCTION: LEGOBATMAN 0x00579870
-void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume,
-                                     f32 pitch) {
-  PlaySfxByIdEx(sfx_id, position, volume, pitch);
-}
-
-// from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOBATMAN 0x005798a0
-void PlaySfx(char *name, struct nuvec_s *position) {
-  i32 sfx_id = GetSfxId(name);
-  if (sfx_id != -1) {
-    PlaySfxById(sfx_id, position);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00675430
-void LoadSpecialSfxFile(WORLDINFO *world) {
-  char path[256];
-  sprintf(path, "%s.sfx", world->config_file);
-  if (NuFileExists(path)) {
-    SpecialSfxLoad(path, world);
-  }
-}
-
 NUFPAR *NuFParCreate(char *file);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
@@ -2697,6 +2697,52 @@ struct Unk6757a0Data {
   char pad0[0x24];
   Unk6757a0Ctx *ctx;
 };
+
+// FUNCTION: LEGOBATMAN 0x006754c0
+void CharPivot_Init(char *file, VARIPTR *buf) {
+  i32 count = 0;
+  CharPivot = 0;
+  if (file == 0)
+    return;
+  NUFPAR *parser = NuFParCreate(file);
+  if (parser == 0)
+    return;
+  buf->addr = (buf->addr + 3) & ~3;
+  CharPivot = (CHARPIVOT *)buf->addr;
+  while (NuFParGetLine(parser)) {
+    CharPivot[count].start_frame = 0.0f;
+    CharPivot[count].end_frame = 0.0f;
+    CharPivot[count].character_id = -1;
+    CharPivot[count].action = -1;
+    CharPivot[count].locator = -1;
+    while (NuFParGetWord(parser)) {
+      if (NuStrICmp(parser->word_buf, "character") == 0) {
+        if (NuFParGetWord(parser))
+          CharPivot[count].character_id = CharIDFromName(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "action") == 0) {
+        if (NuFParGetWord(parser))
+          CharPivot[count].action = ActionFromName(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "locator") == 0) {
+        i32 locator = NuFParGetInt(parser);
+        if (locator >= 0 && locator < 20)
+          CharPivot[count].locator = locator;
+      } else if (NuStrICmp(parser->word_buf, "start_frame") == 0) {
+        CharPivot[count].start_frame = NuFParGetFloat(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_frame") == 0) {
+        CharPivot[count].end_frame = NuFParGetFloat(parser);
+      }
+    }
+    if (CharPivot[count].character_id != -1 && CharPivot[count].action != -1)
+      count++;
+  }
+  NuFParDestroy(parser);
+  if (count > 0) {
+    CharPivot[count].character_id = -1;
+    buf->addr += (count + 1) * sizeof(CHARPIVOT);
+  } else {
+    CharPivot = 0;
+  }
+}
 // FUNCTION: LEGOBATMAN 0x006757a0
 void FUN_006757a0(struct JObj *object, NUVEC *out) {
   char *obj = (char *)object;
@@ -2796,52 +2842,6 @@ void FUN_006757a0(struct JObj *object, NUVEC *out) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006754c0
-void CharPivot_Init(char *file, VARIPTR *buf) {
-  i32 count = 0;
-  CharPivot = 0;
-  if (file == 0)
-    return;
-  NUFPAR *parser = NuFParCreate(file);
-  if (parser == 0)
-    return;
-  buf->addr = (buf->addr + 3) & ~3;
-  CharPivot = (CHARPIVOT *)buf->addr;
-  while (NuFParGetLine(parser)) {
-    CharPivot[count].start_frame = 0.0f;
-    CharPivot[count].end_frame = 0.0f;
-    CharPivot[count].character_id = -1;
-    CharPivot[count].action = -1;
-    CharPivot[count].locator = -1;
-    while (NuFParGetWord(parser)) {
-      if (NuStrICmp(parser->word_buf, "character") == 0) {
-        if (NuFParGetWord(parser))
-          CharPivot[count].character_id = CharIDFromName(parser->word_buf);
-      } else if (NuStrICmp(parser->word_buf, "action") == 0) {
-        if (NuFParGetWord(parser))
-          CharPivot[count].action = ActionFromName(parser->word_buf);
-      } else if (NuStrICmp(parser->word_buf, "locator") == 0) {
-        i32 locator = NuFParGetInt(parser);
-        if (locator >= 0 && locator < 20)
-          CharPivot[count].locator = locator;
-      } else if (NuStrICmp(parser->word_buf, "start_frame") == 0) {
-        CharPivot[count].start_frame = NuFParGetFloat(parser);
-      } else if (NuStrICmp(parser->word_buf, "end_frame") == 0) {
-        CharPivot[count].end_frame = NuFParGetFloat(parser);
-      }
-    }
-    if (CharPivot[count].character_id != -1 && CharPivot[count].action != -1)
-      count++;
-  }
-  NuFParDestroy(parser);
-  if (count > 0) {
-    CharPivot[count].character_id = -1;
-    buf->addr += (count + 1) * sizeof(CHARPIVOT);
-  } else {
-    CharPivot = 0;
-  }
-}
-
 #include "../nu2api/nu3d/nuhspecial.h"
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
@@ -2925,6 +2925,27 @@ extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00968c74
 f32 g_unk00968c74 = 4.0f;
 
+// FUNCTION: LEGOBATMAN 0x00678ef0
+void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
+  nuhspecial_s special;
+  InteractiveDisplay::InitializeLevel(world);
+  if (NuStrICmp((char *)world, level_name) == 0) {
+    pointer_scene = NULL;
+    memset(pointer_mtls, 0, sizeof(pointer_mtls));
+    i32 plane = NuMtlSetCurrentRenderPlane(3);
+    pointer_scene = NuGScnRead(
+        &world->buf104, world->bufEnd108,
+        "stuff/interactivedisplay/worldmap/map_pointers/map_pointers.gsc");
+    NuMtlSetCurrentRenderPlane(plane);
+    for (i32 i = 0; i < 3; i++) {
+      NuSpecialFind(pointer_scene, &special, GetPointerSpecialName(world, i),
+                    0);
+      if (NuSpecialExistsFn(&special))
+        pointer_mtls[i] = NuSpecialGetMtl(&special, 0);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00679ca0
 void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
                                   variptr_u *buffer_end) {
@@ -2947,27 +2968,6 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
   pointer_scene = NULL;
   memset(pointer_mtls, 0, sizeof(pointer_mtls) + sizeof(p968));
   i340 = 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x00678ef0
-void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
-  nuhspecial_s special;
-  InteractiveDisplay::InitializeLevel(world);
-  if (NuStrICmp((char *)world, level_name) == 0) {
-    pointer_scene = NULL;
-    memset(pointer_mtls, 0, sizeof(pointer_mtls));
-    i32 plane = NuMtlSetCurrentRenderPlane(3);
-    pointer_scene = NuGScnRead(
-        &world->buf104, world->bufEnd108,
-        "stuff/interactivedisplay/worldmap/map_pointers/map_pointers.gsc");
-    NuMtlSetCurrentRenderPlane(plane);
-    for (i32 i = 0; i < 3; i++) {
-      NuSpecialFind(pointer_scene, &special, GetPointerSpecialName(world, i),
-                    0);
-      if (NuSpecialExistsFn(&special))
-        pointer_mtls[i] = NuSpecialGetMtl(&special, 0);
-    }
-  }
 }
 
 // Keeps the header-static copies above alive until their real callers are

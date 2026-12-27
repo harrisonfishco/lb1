@@ -10,6 +10,10 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
+// Body in nutrig_unk.h: this TU's copy of the static.
+// FUNCTION: LEGOBATMAN 0x00670c40
+static f32 NuSinApprox(i32 angle);
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00670ce0
 static f32 NuCosApprox(i32 angle);
@@ -77,10 +81,6 @@ i32 g_unk00968550[4] = {-32, -12, 10260,
 
 // GLOBAL: LEGOBATMAN 0x00a97cf0
 extern numtl_s *g_unk00a97cf0; // fade material
-
-// Body in nutrig_unk.h: this TU's copy of the static.
-// FUNCTION: LEGOBATMAN 0x00670c40
-static f32 NuSinApprox(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x00ad29ec
 i32 wait_till_next_frame;
@@ -397,6 +397,14 @@ void BlackCrossFade::InitFade() {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00671530
+void BlackCrossFade::UpdateFade() {
+  if (wait_till_next_frame > 0)
+    wait_till_next_frame--;
+  if ((info->flags & 2) && wait_till_next_frame == 0)
+    g_unk00a97d34 = 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00671560
 void BlackCrossFade::DrawFade() {
   if (wait_till_next_frame == 0) {
@@ -416,14 +424,6 @@ void BlackCrossFade::DrawFade() {
       DrawCurrentScreenWithAlpha(0, alpha);
     }
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x00671530
-void BlackCrossFade::UpdateFade() {
-  if (wait_till_next_frame > 0)
-    wait_till_next_frame--;
-  if ((info->flags & 2) && wait_till_next_frame == 0)
-    g_unk00a97d34 = 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00671600

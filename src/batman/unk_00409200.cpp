@@ -35,20 +35,8 @@ struct AITriggerSetSys00409230 { // size 0x4b04
   i8 assigned_trigger[64]; // 0x4ac0
   u8 pad4b00[4];
 };
-
-// FUNCTION: LEGOBATMAN 0x004092a0
 static AITriggerSetView00409230 *FUN_004092a0(AITriggerSetSys00409230 *system,
-                                              i32 index, i32 owner) {
-  if (system != 0 && (u32)index <= 31) {
-    AITriggerSetView00409230 *set = &system->sets[index];
-    if (!(set->flags & 1)) {
-      set->flags |= 1;
-      set->owner = owner;
-    }
-    return set;
-  }
-  return 0;
-}
+                                              i32 index, i32 owner);
 
 // Keeps FUN_004092a0 alive and static; the exe has no reference to it.
 i32 Unk_InlineUser_004092a0(AITriggerSetSys00409230 *system, i32 *index,
@@ -73,6 +61,20 @@ void FUN_00409230(char *p) {
     memset(system->sets[index].trigger_indices, 0xff,
            sizeof(system->sets[index].trigger_indices));
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004092a0
+static AITriggerSetView00409230 *FUN_004092a0(AITriggerSetSys00409230 *system,
+                                              i32 index, i32 owner) {
+  if (system != 0 && (u32)index <= 31) {
+    AITriggerSetView00409230 *set = &system->sets[index];
+    if (!(set->flags & 1)) {
+      set->flags |= 1;
+      set->owner = owner;
+    }
+    return set;
+  }
+  return 0;
 }
 
 extern i32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id,

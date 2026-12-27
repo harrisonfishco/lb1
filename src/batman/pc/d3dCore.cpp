@@ -53,12 +53,6 @@ static void Unk_00529de0(...) {}
 void Unk_HookUser_00529de0(void *p) { Unk_00529de0(p); }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00529f00
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00529f60
-static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00529df0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00529e90
@@ -69,6 +63,12 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x00529ee0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00529f00
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x00529f60
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 
 class CD3DCore {
 public:
@@ -843,6 +843,36 @@ i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
     }
   }
   return selected;
+}
+
+// 0: 4:3, 1: 16:9, 2: 16:10, whichever the desktop is closest to.
+// from saga-pc nu2api/nuwin32/d3dCore.cpp
+// FUNCTION: LEGOBATMAN 0x0052a7a0
+i32 CD3DCore::DetermineNominalAspectRatio(unsigned int width,
+                                          unsigned int height) const {
+  i32 result = 0;
+  f32 ratio = (f32)width / (f32)height;
+  f32 best = 1000.0f;
+  f32 diff;
+  diff = ratio - 1.3333334f;
+  diff = (f32)fabs((f64)diff);
+  if (diff < best) {
+    best = diff;
+    result = 0;
+  }
+  diff = ratio - 1.7777778f;
+  diff = (f32)fabs((f64)diff);
+  if (diff < best) {
+    best = diff;
+    result = 1;
+  }
+  diff = ratio - 1.6f;
+  diff = (f32)fabs((f64)diff);
+  if (diff < best) {
+    best = diff;
+    result = 2;
+  }
+  return result;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052a870
@@ -1634,16 +1664,6 @@ struct CD3DCoreRes {
   void SaveSettings();
 };
 
-// FUNCTION: LEGOBATMAN 0x0052be00
-void CD3DCoreRes::SaveSettings() {
-  f676 = f160 == 1;
-  f678 = f620;
-  f67c = f634;
-  f680 = f638;
-  f684 = f71c;
-  f688 = g_PCSettings.widescreen;
-}
-
 // Screenshot as an in-memory BMP, returning its size.
 // FUNCTION: LEGOBATMAN 0x0052bbf0
 int CD3DCoreGrabView::SaveBackBufferAsBMPInMemory(int width, int height,
@@ -1709,6 +1729,16 @@ int CD3DCoreGrabView::SaveBackBufferAsBMPInMemory(int width, int height,
     buffer->Release();
   }
   return size;
+}
+
+// FUNCTION: LEGOBATMAN 0x0052be00
+void CD3DCoreRes::SaveSettings() {
+  f676 = f160 == 1;
+  f678 = f620;
+  f67c = f634;
+  f680 = f638;
+  f684 = f71c;
+  f688 = g_PCSettings.widescreen;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052be50
@@ -1873,36 +1903,6 @@ void CD3DCore::SetNextDisplayMode(unsigned int width, unsigned int height,
   if (mode >= mode_count)
     mode = current_mode;
   next_mode = mode;
-}
-
-// 0: 4:3, 1: 16:9, 2: 16:10, whichever the desktop is closest to.
-// from saga-pc nu2api/nuwin32/d3dCore.cpp
-// FUNCTION: LEGOBATMAN 0x0052a7a0
-i32 CD3DCore::DetermineNominalAspectRatio(unsigned int width,
-                                          unsigned int height) const {
-  i32 result = 0;
-  f32 ratio = (f32)width / (f32)height;
-  f32 best = 1000.0f;
-  f32 diff;
-  diff = ratio - 1.3333334f;
-  diff = (f32)fabs((f64)diff);
-  if (diff < best) {
-    best = diff;
-    result = 0;
-  }
-  diff = ratio - 1.7777778f;
-  diff = (f32)fabs((f64)diff);
-  if (diff < best) {
-    best = diff;
-    result = 1;
-  }
-  diff = ratio - 1.6f;
-  diff = (f32)fabs((f64)diff);
-  if (diff < best) {
-    best = diff;
-    result = 2;
-  }
-  return result;
 }
 
 // Keeps the header-static copies above alive until their real callers are
@@ -2404,6 +2404,32 @@ void CD3DCoreStretch2::FUN_0052d240(struct GRAPHICS_RENDER_TEXTURE *texture) {
     s = src;
   }
   dev->StretchRect(s, NULL, (IDirect3DSurface9 *)surf.surface, NULL,
+                   (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
+}
+
+i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
+i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
+
+struct CD3DCoreStretch {
+  char pad0[8];
+  IDirect3DDevice9 *dev;
+  char pad1[0x6e8 - 0xc];
+  IDirect3DSurface9 *src;
+  void FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052d320
+void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
+  PC_EFFECT_SURFACE surf;
+  surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
+  bool diff;
+  if (PCGraphicsEffectTextureWidth(texture) == PS2_REZ_W &&
+      PCGraphicsEffectTextureHeight(texture) == PS2_REZ_H) {
+    diff = false;
+  } else {
+    diff = true;
+  }
+  dev->StretchRect(src, NULL, (IDirect3DSurface9 *)surf.surface, NULL,
                    (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
 }
 
@@ -3029,32 +3055,6 @@ void CD3DCore::FUN_0052e2d0() {
   PCDeviceSetRenderState(D3DRS_LIGHTING, 0);
   PCDeviceCreateVertexDeclaration(g_unk0094dff0, &position_uv_declaration);
   PCDeviceCreateVertexDeclaration(g_unk0094e020, &screen_uv_declaration);
-}
-
-i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
-i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
-
-struct CD3DCoreStretch {
-  char pad0[8];
-  IDirect3DDevice9 *dev;
-  char pad1[0x6e8 - 0xc];
-  IDirect3DSurface9 *src;
-  void FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture);
-};
-
-// FUNCTION: LEGOBATMAN 0x0052d320
-void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
-  PC_EFFECT_SURFACE surf;
-  surf.Set((PC_EFFECT_TEXTURE *)texture, 0, 0);
-  bool diff;
-  if (PCGraphicsEffectTextureWidth(texture) == PS2_REZ_W &&
-      PCGraphicsEffectTextureHeight(texture) == PS2_REZ_H) {
-    diff = false;
-  } else {
-    diff = true;
-  }
-  dev->StretchRect(src, NULL, (IDirect3DSurface9 *)surf.surface, NULL,
-                   (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
 }
 
 struct Unk_0052e4c0_s {

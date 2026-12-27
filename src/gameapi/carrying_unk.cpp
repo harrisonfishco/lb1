@@ -121,12 +121,6 @@ GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00646f60
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00647000
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 struct HUBMINIKITPIECE_s {
   nuhspecial_s special; // 0x00
   numtx_s matrix;       // 0x0c
@@ -166,40 +160,9 @@ struct KnMiniKit;
 // GLOBAL: LEGOBATMAN 0x00ad1158
 KnMiniKit **Char_MiniKit;
 
-// from saga-pc legoapi/minikits.cpp
-// FUNCTION: LEGOBATMAN 0x00647020
-void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
-  buffer->addr = (buffer->addr + 3) & ~3u;
-  (*(MINIKIT ***)&Char_MiniKit) = (MINIKIT **)buffer->void_ptr;
-  buffer->addr += (u32)CHARCOUNT * 4u;
-}
-
 char g_unk0096683c[16] = "chars\\minikits\\";
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-
-// FUNCTION: LEGOBATMAN 0x00647050
-void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end,
-                  i32 unused) {
-  char path[256];
-  minikit->gscn = 0;
-  minikit->pieces = 0;
-  minikit->piece_count = 0;
-  minikit->field_0x9 = -1;
-  minikit->id = (i16)id;
-  if (id != -1) {
-    i32 plane;
-    NuStrCpy(path, g_unk0096683c);
-    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
-    NuStrCat(path, "\\");
-    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
-    NuStrCat(path, ".gsc");
-    buf->addr = (buf->addr + 3) & ~3;
-    plane = NuMtlSetCurrentRenderPlane(1);
-    minikit->gscn = NuGScnRead(buf, *buf_end, path);
-    NuMtlSetCurrentRenderPlane(plane);
-  }
-}
 
 extern ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a95800;
@@ -1244,6 +1207,43 @@ i32 FUN_00646ee0(Unk646ee0Obj *obj) {
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 // FUNCTION: LEGOBATMAN 0x00646f50
 void Unk_00646f50(void) {}
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00646f60
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00647000
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// from saga-pc legoapi/minikits.cpp
+// FUNCTION: LEGOBATMAN 0x00647020
+void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
+  buffer->addr = (buffer->addr + 3) & ~3u;
+  (*(MINIKIT ***)&Char_MiniKit) = (MINIKIT **)buffer->void_ptr;
+  buffer->addr += (u32)CHARCOUNT * 4u;
+}
+
+// FUNCTION: LEGOBATMAN 0x00647050
+void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *buf_end,
+                  i32 unused) {
+  char path[256];
+  minikit->gscn = 0;
+  minikit->pieces = 0;
+  minikit->piece_count = 0;
+  minikit->field_0x9 = -1;
+  minikit->id = (i16)id;
+  if (id != -1) {
+    i32 plane;
+    NuStrCpy(path, g_unk0096683c);
+    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
+    NuStrCat(path, "\\");
+    NuStrCat(path, ((MiniKitCharData_s *)CDataList)[id].file);
+    NuStrCat(path, ".gsc");
+    buf->addr = (buf->addr + 3) & ~3;
+    plane = NuMtlSetCurrentRenderPlane(1);
+    minikit->gscn = NuGScnRead(buf, *buf_end, path);
+    NuMtlSetCurrentRenderPlane(plane);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00647150
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,

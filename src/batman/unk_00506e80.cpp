@@ -6,16 +6,19 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005070a0
-static void NuVecZeroInline(f32 *v);
-
 // FUNCTION: LEGOBATMAN 0x00506e80
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00506ea0
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00506ee0
 static i16 NuASin(f32 sin);
+
+// FUNCTION: LEGOBATMAN 0x00507070
+static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005070a0
+static void NuVecZeroInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x005070b0
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005070d0
@@ -38,9 +41,6 @@ void Unk_InlineUser_unk_00506e80(f32 *v, f32 a, i32 i) {
 
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_00506ee0(f32 a) { return NuASin(a); }
-
-// FUNCTION: LEGOBATMAN 0x00507070
-static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 
 // Keeps NuACos alive and static until its caller is known.
 i32 Unk_InlineUser_00507070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }

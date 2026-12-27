@@ -6,9 +6,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x005010c0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_005010c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
@@ -57,6 +54,9 @@ struct Cam00705500 *NuDynamicLightAlloc(void);
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00501070
 static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
+
+// FUNCTION: LEGOBATMAN 0x005010c0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Keeps NuACos alive and static.
 i32 Unk_InlineUser_00501070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }

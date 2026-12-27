@@ -16,16 +16,6 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0060fa50
-static f32 NuVecMagInline(f32 *v);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0060fa80
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x0060fae0
-static void NuMtxSetTransInline(f32 *m, f32 *v);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0060f8e0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0060f980
@@ -42,6 +32,16 @@ static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 // FUNCTION: LEGOBATMAN 0x0060fa30
 static void NuVec4NormInline(f32 *out, f32 *v);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x0060fa50
+static f32 NuVecMagInline(f32 *v);
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x0060fa80
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x0060fae0
+static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 struct nuvec_s;
 
@@ -973,44 +973,6 @@ void NuGScnRemove(nugscn_s *p);
 void NuTexDestroy(i32 tex_id);
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOBATMAN 0x00611070
-void CustomiserFlushMaterials(i32 a) {
-  i32 side;
-  i32 category;
-  CustSlot611070 *resource;
-  if (a != 0 || CustomiserMenu::g_obj00acad30.chars == NULL ||
-      !(g_unk00acacf4 & 1)) {
-    return;
-  }
-  g_unk00acacf4 &= ~1;
-  for (side = 0; side < 2; ++side) {
-    if (((CustApiChars611070 *)apicharsys)
-            ->tab[((CustomiserCfg611070 *)CustomiserMenu::g_obj00acad30.chars)
-                      ->ids[side]] == -1) {
-      continue;
-    }
-    resource = g_unkaca988[side];
-    for (category = 0; category < 11; ++category, ++resource) {
-      if (((CustomiserCfg611070 *)CustomiserMenu::g_obj00acad30.chars)
-                  ->categories[category]
-                  ->name == NULL ||
-          category == 4) {
-        continue;
-      }
-      if (resource->ptr0 != 0) {
-        NuGScnRemove((nugscn_s *)resource->ptr0);
-        resource->ptr0 = 0;
-      } else if (resource->p14 != 0) {
-        i32 material_index = resource->idx1c;
-        ((CustSlotMtl611070 *)resource->h20->list->arr[material_index])->v74 =
-            resource->v10;
-        NuMtlUpdate((numtl_s *)resource->h20->list->arr[material_index]);
-        NuTexDestroy((i32)((void *)resource->p14));
-      }
-    }
-  }
-}
-
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 struct Res00610df0 {
@@ -1150,6 +1112,44 @@ void FUN_00610df0(Obj00610df0 *obj, f32 *matrices) {
             NuRndrEndReflectionRender();
           }
         }
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00611070
+void CustomiserFlushMaterials(i32 a) {
+  i32 side;
+  i32 category;
+  CustSlot611070 *resource;
+  if (a != 0 || CustomiserMenu::g_obj00acad30.chars == NULL ||
+      !(g_unk00acacf4 & 1)) {
+    return;
+  }
+  g_unk00acacf4 &= ~1;
+  for (side = 0; side < 2; ++side) {
+    if (((CustApiChars611070 *)apicharsys)
+            ->tab[((CustomiserCfg611070 *)CustomiserMenu::g_obj00acad30.chars)
+                      ->ids[side]] == -1) {
+      continue;
+    }
+    resource = g_unkaca988[side];
+    for (category = 0; category < 11; ++category, ++resource) {
+      if (((CustomiserCfg611070 *)CustomiserMenu::g_obj00acad30.chars)
+                  ->categories[category]
+                  ->name == NULL ||
+          category == 4) {
+        continue;
+      }
+      if (resource->ptr0 != 0) {
+        NuGScnRemove((nugscn_s *)resource->ptr0);
+        resource->ptr0 = 0;
+      } else if (resource->p14 != 0) {
+        i32 material_index = resource->idx1c;
+        ((CustSlotMtl611070 *)resource->h20->list->arr[material_index])->v74 =
+            resource->v10;
+        NuMtlUpdate((numtl_s *)resource->h20->list->arr[material_index]);
+        NuTexDestroy((i32)((void *)resource->p14));
       }
     }
   }

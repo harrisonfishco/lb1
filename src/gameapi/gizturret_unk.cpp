@@ -151,6 +151,12 @@ i32 BoltType_FindIDByName(char *name, struct BTWorld_s *world);
 
 void FUN_006921e0(numtx_s *m, i32 *a);
 
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x0065f9d0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0065fa70
+static f32 NuCosApprox(i32 angle);
+
 // FUNCTION: LEGOBATMAN 0x0065fa80
 static void Unk_0065fa80(numtx_s *m, i32 x, i32 y) {
   i32 a[3];
@@ -158,6 +164,8 @@ static void Unk_0065fa80(numtx_s *m, i32 x, i32 y) {
   a[1] = y;
   FUN_006921e0(m, a);
 }
+// FUNCTION: LEGOBATMAN 0x0065faa0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Keeps the out-of-line copy of Unk_0065fa80; its only known caller
 // (GizTurrets_Update, 0x660890) has it inlined.
@@ -1459,14 +1467,6 @@ GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name) {
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0065f9d0
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0065fa70
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0065faa0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 struct GIZAIMESSAGE_s {
   NULISTLNK links;     // 0x00
   char name[0x20];     // 0x08
@@ -2059,6 +2059,62 @@ i32 GizTurrets_TotalScore(TurretOwnerView *owner) {
   return sum;
 }
 
+void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys);
+void GizTurrets_StoreProgress(void *world, void *sys, void *progress);
+void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
+                      void *progress_pointer);
+void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world);
+i32 GizTurrets_Load(void *world, void *sys);
+void GizTurrets_AddLevelSfx(void *world, void *sys, i32 *sfx_ids,
+                            i32 *sfx_count, i32 max_sfx);
+
+// GLOBAL: LEGOBATMAN 0x00967a14
+i32 turret_gizmotype_id = -1;
+
+// FUNCTION: LEGOBATMAN 0x006628b0
+ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
+  // GLOBAL: LEGOBATMAN 0x00967ad4
+  static char *name = "GizTurret";
+  // GLOBAL: LEGOBATMAN 0x00ad2010
+  static ADDGIZMOTYPE addtype;
+
+  addtype = Default_ADDGIZMOTYPE;
+  addtype.name = name;
+  addtype.prefix = "";
+  addtype.progress_size = sizeof(GIZTURRETPROGRESS);
+  addtype.fns.get_max_gizmos_fn = GizTurrets_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizTurrets_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = GizTurrets_Update;
+  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))GizTurrets_Draw);
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizTurret_GetGizmoName;
+  addtype.fns.get_output_fn = GizTurret_GetOutput;
+  addtype.fns.get_output_name_fn = GizTurret_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizTurret_GetNumOutputs;
+  addtype.fns.activate_fn = GizTurret_Activate;
+  addtype.fns.activate_rev_fn = GizTurret_ActivateRev;
+  addtype.fns.set_visibility_fn = GizTurret_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizTurret_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = GizTurrets_BoltHitPlat;
+  addtype.fns.get_best_bolt_target_fn = (void *)GizTurrets_GetBestBoltTarget;
+  addtype.fns.bolt_hit_fn = (void *)GizTurrets_BoltHit;
+  addtype.fns.allocate_progress_data_fn = GizTurrets_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizTurrets_ClearProgress;
+  addtype.fns.store_progress_fn = GizTurrets_StoreProgress;
+  addtype.fns.reset_fn = ((void (*)(void *, void *, void *))GizTurrets_Reset);
+  addtype.fns.reserve_buffer_space_fn =
+      ((void *(*)(void *))GizTurrets_ReserveBufferSpace);
+  addtype.fns.load_fn = GizTurrets_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = GizTurrets_PostLoad;
+  addtype.fns.add_level_sfx_fn = GizTurrets_AddLevelSfx;
+  turret_gizmotype_id = type_id;
+  return &addtype;
+}
+
 // FUNCTION: LEGOBATMAN 0x00662a00
 void Unk_00662a00(void) {}
 
@@ -2223,62 +2279,6 @@ void Unk_InlineUser_gizturret_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
-}
-
-void GizTurrets_Draw(Unk006619f0World *world, Unk006619f0Sys *sys);
-void GizTurrets_StoreProgress(void *world, void *sys, void *progress);
-void GizTurrets_Reset(TurretResetWorld *world, GIZTURRETSYS_s *system,
-                      void *progress_pointer);
-void *GizTurrets_ReserveBufferSpace(WORLDINFO_s *world);
-i32 GizTurrets_Load(void *world, void *sys);
-void GizTurrets_AddLevelSfx(void *world, void *sys, i32 *sfx_ids,
-                            i32 *sfx_count, i32 max_sfx);
-
-// GLOBAL: LEGOBATMAN 0x00967a14
-i32 turret_gizmotype_id = -1;
-
-// FUNCTION: LEGOBATMAN 0x006628b0
-ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
-  // GLOBAL: LEGOBATMAN 0x00967ad4
-  static char *name = "GizTurret";
-  // GLOBAL: LEGOBATMAN 0x00ad2010
-  static ADDGIZMOTYPE addtype;
-
-  addtype = Default_ADDGIZMOTYPE;
-  addtype.name = name;
-  addtype.prefix = "";
-  addtype.progress_size = sizeof(GIZTURRETPROGRESS);
-  addtype.fns.get_max_gizmos_fn = GizTurrets_GetMaxGizmos;
-  addtype.fns.add_gizmos_fn = GizTurrets_AddGizmos;
-  addtype.fns.early_update_fn = NULL;
-  addtype.fns.late_update_fn = GizTurrets_Update;
-  addtype.fns.draw_fn = ((void (*)(void *, void *, f32))GizTurrets_Draw);
-  addtype.fns.panel_draw_fn = NULL;
-  addtype.fns.get_gizmo_name_fn = GizTurret_GetGizmoName;
-  addtype.fns.get_output_fn = GizTurret_GetOutput;
-  addtype.fns.get_output_name_fn = GizTurret_GetOutputName;
-  addtype.fns.get_num_outputs_fn = GizTurret_GetNumOutputs;
-  addtype.fns.activate_fn = GizTurret_Activate;
-  addtype.fns.activate_rev_fn = GizTurret_ActivateRev;
-  addtype.fns.set_visibility_fn = GizTurret_SetVisibility;
-  addtype.fns.get_visibility_fn = NULL;
-  addtype.fns.get_pos_fn = GizTurret_GetPos;
-  addtype.fns.using_special_fn = NULL;
-  addtype.fns.bolt_hit_plat_fn = GizTurrets_BoltHitPlat;
-  addtype.fns.get_best_bolt_target_fn = (void *)GizTurrets_GetBestBoltTarget;
-  addtype.fns.bolt_hit_fn = (void *)GizTurrets_BoltHit;
-  addtype.fns.allocate_progress_data_fn = GizTurrets_AllocateProgressData;
-  addtype.fns.clear_progress_fn = GizTurrets_ClearProgress;
-  addtype.fns.store_progress_fn = GizTurrets_StoreProgress;
-  addtype.fns.reset_fn = ((void (*)(void *, void *, void *))GizTurrets_Reset);
-  addtype.fns.reserve_buffer_space_fn =
-      ((void *(*)(void *))GizTurrets_ReserveBufferSpace);
-  addtype.fns.load_fn = GizTurrets_Load;
-  addtype.fns.pre_load_fn = NULL;
-  addtype.fns.post_load_fn = GizTurrets_PostLoad;
-  addtype.fns.add_level_sfx_fn = GizTurrets_AddLevelSfx;
-  turret_gizmotype_id = type_id;
-  return &addtype;
 }
 
 // TCS layout, from saga-pc legoapi/gizmo/base/gizmessage.h

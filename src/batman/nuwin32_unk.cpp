@@ -516,24 +516,6 @@ i32 Unk_00527af0(void) { return 1; }
 // FUNCTION: LEGOBATMAN 0x00527b00
 void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = (char *)v; }
 
-// FUNCTION: LEGOBATMAN 0x00527b50
-void FUN_00527b50(void *src) {
-  if (src)
-    NuMemCpy(g_unk009d1340, src, 0x10);
-}
-
-// FUNCTION: LEGOBATMAN 0x00527b70
-void SetUnk009d136c(i32 v) { NuHwParameter33 = v; }
-
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/save_folder.cpp
-// FUNCTION: LEGOBATMAN 0x00527b80
-extern "C" void NuHwCallParameter33(void) {
-  if (NuHwParameter33 != NULL) {
-    ((void (*)(void))NuHwParameter33)();
-  }
-}
-
 // GLOBAL: LEGOBATMAN 0x0094d3a8
 char *g_unk0094d3a8 = "TTales";
 // GLOBAL: LEGOBATMAN 0x0094d3ac
@@ -552,6 +534,24 @@ extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
   g_unk0094d3a4 = (char *)c;
   g_unk0094d3b0 = d;
   g_unk009d1350 = 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00527b50
+void FUN_00527b50(void *src) {
+  if (src)
+    NuMemCpy(g_unk009d1340, src, 0x10);
+}
+
+// FUNCTION: LEGOBATMAN 0x00527b70
+void SetUnk009d136c(i32 v) { NuHwParameter33 = v; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/save_folder.cpp
+// FUNCTION: LEGOBATMAN 0x00527b80
+extern "C" void NuHwCallParameter33(void) {
+  if (NuHwParameter33 != NULL) {
+    ((void (*)(void))NuHwParameter33)();
+  }
 }
 
 extern "C" i32 PCDeviceShowCursor(i32 show);

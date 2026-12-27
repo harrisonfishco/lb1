@@ -2710,69 +2710,6 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad1260
-extern i16 g_unk00ad1260[];
-i32 AddToCollection(i32 id);
-
-// FUNCTION: LEGOBATMAN 0x0047f700
-void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-  if (stage->state <= 0) {
-    stage->state = 1;
-  }
-  while (g_unk00ad1260[stage->state - 1] != -1) {
-    AddToCollection(g_unk00ad1260[stage->state - 1]);
-    stage->state++;
-  }
-  NextStatusStage((struct StatusPacket64 *)((i32)packet));
-}
-
-// FUNCTION: LEGOBATMAN 0x0047f770
-void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
-  switch (stage->state) {
-  case -1:
-    break;
-  case 0:
-    stage->duration = 1.0f;
-    stage->timer += dt;
-    if (stage->timer >= stage->duration) {
-      stage->state = 1;
-      if (g_unk00ad1260[0] == -1) {
-        GameAudio_PlaySfx(0x45, 0, 0, 0);
-        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-        NextStatusStage((struct StatusPacket64 *)packet);
-      } else {
-        stage->timer = 0.0f;
-        stage->duration = 3.0f;
-      }
-    }
-    break;
-  case 100:
-    stage->state = 101;
-    stage->timer = 0.0f;
-    stage->duration = 1.0f;
-    break;
-  case 101:
-    stage->timer += dt;
-    if (stage->timer >= stage->duration) {
-      NextStatusStage((struct StatusPacket64 *)packet);
-    }
-    break;
-  default:
-    stage->timer += dt;
-    if (stage->timer >= stage->duration) {
-      AddToCollection(g_unk00ad1260[stage->state - 1]);
-      PlaySfx("LegoClicks", 0);
-      stage->state++;
-      stage->timer = 0.0f;
-      stage->duration = 3.0f;
-      if (g_unk00ad1260[stage->state - 1] == -1) {
-        stage->state = 100;
-      }
-    }
-    break;
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x0047ea60
 void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
   f32 x;
@@ -2938,6 +2875,69 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * g_unk0093dd60;
       FUN_0061f8f0(id, found ? &((Unk47ea60Table *)g_itemTable)->items[i] : 0,
                    x, y, 0.0f, 0.2f, 0x86, alpha, alpha, 1, 0);
+    }
+    break;
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x00ad1260
+extern i16 g_unk00ad1260[];
+i32 AddToCollection(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x0047f700
+void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+  if (stage->state <= 0) {
+    stage->state = 1;
+  }
+  while (g_unk00ad1260[stage->state - 1] != -1) {
+    AddToCollection(g_unk00ad1260[stage->state - 1]);
+    stage->state++;
+  }
+  NextStatusStage((struct StatusPacket64 *)((i32)packet));
+}
+
+// FUNCTION: LEGOBATMAN 0x0047f770
+void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
+  switch (stage->state) {
+  case -1:
+    break;
+  case 0:
+    stage->duration = 1.0f;
+    stage->timer += dt;
+    if (stage->timer >= stage->duration) {
+      stage->state = 1;
+      if (g_unk00ad1260[0] == -1) {
+        GameAudio_PlaySfx(0x45, 0, 0, 0);
+        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+        NextStatusStage((struct StatusPacket64 *)packet);
+      } else {
+        stage->timer = 0.0f;
+        stage->duration = 3.0f;
+      }
+    }
+    break;
+  case 100:
+    stage->state = 101;
+    stage->timer = 0.0f;
+    stage->duration = 1.0f;
+    break;
+  case 101:
+    stage->timer += dt;
+    if (stage->timer >= stage->duration) {
+      NextStatusStage((struct StatusPacket64 *)packet);
+    }
+    break;
+  default:
+    stage->timer += dt;
+    if (stage->timer >= stage->duration) {
+      AddToCollection(g_unk00ad1260[stage->state - 1]);
+      PlaySfx("LegoClicks", 0);
+      stage->state++;
+      stage->timer = 0.0f;
+      stage->duration = 3.0f;
+      if (g_unk00ad1260[stage->state - 1] == -1) {
+        stage->state = 100;
+      }
     }
     break;
   }

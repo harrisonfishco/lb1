@@ -993,56 +993,6 @@ void GameAnimSet_DrawReflection(struct GAMEANIMSET_s *set, i32 axis, f32 offset,
 // GLOBAL: LEGOBATMAN 0x00abe214
 void *g_unk00abe214;
 
-// FUNCTION: LEGOBATMAN 0x005cca60
-void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
-  NUMTX matrix;
-  if (sys == NULL)
-    return;
-  GIZBUILDIT *buildit = sys->buildits;
-  for (i32 i = 0; i < sys->count; i++, buildit++) {
-    if (!buildit->visible ||
-        (buildit->room_index >= 0 && world->p2ad8[buildit->room_index] == 0))
-      continue;
-    if (!(buildit->flags76 & 0x400))
-      ResetShadowMapRendering();
-    else
-      EnableShadowMapRendering(0);
-    if ((*(void (*(*))(WORLDINFO_s *world, GIZBUILDIT *buildit,
-                       i32 reflect))&g_unk00abe214) != NULL)
-      (*(void (*(*))(WORLDINFO_s *world, GIZBUILDIT *buildit,
-                     i32 reflect))&g_unk00abe214)(world, buildit,
-                                                  buildit->flags76 & 0x100);
-    if (buildit->p18 != NULL) {
-      BUILDITANIMSET *set = (BUILDITANIMSET *)buildit->parts;
-      if (set == NULL)
-        continue;
-      f32 reflection_height = 0.0f;
-      if ((buildit->flags76 & 0x100) && set->objects != NULL &&
-          set->objects->data != NULL)
-        reflection_height = buildit->f50 + set->objects->data->start_mtx.m31;
-      for (BUILDITANIMOBJ *object = set->objects; object != NULL;
-           object = object->next) {
-        BuildItAnimData *data = object->data;
-        matrix = data->draw_mtx;
-        data->was_drawn =
-            (u8)NuSpecialDrawAt((nuhspecial_s *)&object->special, &matrix);
-        if ((buildit->flags76 & 0x100) && !(object->pad20 & 2) &&
-            MatrixReflection(&data->draw_mtx, 2, reflection_height,
-                             WORLD->current_level->reflect_y, &matrix))
-          NuSpecialDrawAt((nuhspecial_s *)&object->special, &matrix);
-      }
-    } else {
-      ResetShadowMapRendering();
-      if (buildit->flags76 & 0x100)
-        GameAnimSet_DrawReflection((struct GAMEANIMSET_s *)buildit->parts, 2,
-                                   buildit->f50, NULL);
-    }
-  }
-  ResetShadowMapRendering();
-}
-
 struct KPAnimData {
   char pad0[0x40];
   numtx_s end_mtx;
@@ -1135,6 +1085,56 @@ void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
     }
     object = object->next;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x005cca60
+void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
+  NUMTX matrix;
+  if (sys == NULL)
+    return;
+  GIZBUILDIT *buildit = sys->buildits;
+  for (i32 i = 0; i < sys->count; i++, buildit++) {
+    if (!buildit->visible ||
+        (buildit->room_index >= 0 && world->p2ad8[buildit->room_index] == 0))
+      continue;
+    if (!(buildit->flags76 & 0x400))
+      ResetShadowMapRendering();
+    else
+      EnableShadowMapRendering(0);
+    if ((*(void (*(*))(WORLDINFO_s *world, GIZBUILDIT *buildit,
+                       i32 reflect))&g_unk00abe214) != NULL)
+      (*(void (*(*))(WORLDINFO_s *world, GIZBUILDIT *buildit,
+                     i32 reflect))&g_unk00abe214)(world, buildit,
+                                                  buildit->flags76 & 0x100);
+    if (buildit->p18 != NULL) {
+      BUILDITANIMSET *set = (BUILDITANIMSET *)buildit->parts;
+      if (set == NULL)
+        continue;
+      f32 reflection_height = 0.0f;
+      if ((buildit->flags76 & 0x100) && set->objects != NULL &&
+          set->objects->data != NULL)
+        reflection_height = buildit->f50 + set->objects->data->start_mtx.m31;
+      for (BUILDITANIMOBJ *object = set->objects; object != NULL;
+           object = object->next) {
+        BuildItAnimData *data = object->data;
+        matrix = data->draw_mtx;
+        data->was_drawn =
+            (u8)NuSpecialDrawAt((nuhspecial_s *)&object->special, &matrix);
+        if ((buildit->flags76 & 0x100) && !(object->pad20 & 2) &&
+            MatrixReflection(&data->draw_mtx, 2, reflection_height,
+                             WORLD->current_level->reflect_y, &matrix))
+          NuSpecialDrawAt((nuhspecial_s *)&object->special, &matrix);
+      }
+    } else {
+      ResetShadowMapRendering();
+      if (buildit->flags76 & 0x100)
+        GameAnimSet_DrawReflection((struct GAMEANIMSET_s *)buildit->parts, 2,
+                                   buildit->f50, NULL);
+    }
+  }
+  ResetShadowMapRendering();
 }
 
 // FUNCTION: LEGOBATMAN 0x005ccc30

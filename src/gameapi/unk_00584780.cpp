@@ -219,6 +219,10 @@ void NuRndrSetAmbientLightPS(NUVEC *colour);
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005837c0
+static f32 NuFdiv(f32 a, f32 b);
+
 // from saga gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00583800
 static void
@@ -244,16 +248,12 @@ static __declspec(noinline) i32 Unk_005838c0(NUVEC *colour) {
 
 // Keeps Unk_005838c0 alive and static until its caller is matched.
 i32 Unk_InlineUser_005838c0(NUVEC *colour) { return Unk_005838c0(colour); }
+// FUNCTION: LEGOBATMAN 0x005838f0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00583910
 static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005837c0
-static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x005838f0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position,
                                      NUVEC *orientation, NUVEC *momentum,

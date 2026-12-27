@@ -418,10 +418,6 @@ i32 Techno_GetOutput(GIZMO_s *gizmo, i32 output, i32 unused) {
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005a8e00
-static f32 NuVecMagInline(f32 *v);
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005a8c90
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005a8cb0
@@ -472,6 +468,10 @@ i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
   }
   return 0;
 }
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005a8e00
+static f32 NuVecMagInline(f32 *v);
 
 // Material view for the rope setup (bitfields as in menu_unk.cpp).
 struct GRAPPLEMTL_s {
@@ -822,107 +822,9 @@ Unk5a9b80Ent *FUN_005a9b80(Unk5a9b80Obj *obj, nuvec_s *pos) {
 // GLOBAL: LEGOBATMAN 0x00a984d0
 i32 g_unk00a984d0;
 
-// Picks the two grapple anchor points for an object into out[0..5] (two
-// nuvec_s) and returns how many are distinct: 1 or 2. Original takes obj in
-// ecx, out in esi and target in a stack slot.
-// FUNCTION: LEGOBATMAN 0x005aa000
-static __declspec(noinline) i32 Grapple_GetAttachPoints(char *obj, nuvec_s *out,
-                                                        char *target) {
-  i32 n = 1;
-  i32 a = *(i8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x20a);
-  if (a != -1 && *(i32 *)(*(char **)(obj + 0x50) + 0x14 + a * 4) != 0) {
-    *out = *(nuvec_s *)(obj + 0xbc8 + a * 0x40);
-    i32 b = *(i8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x20b);
-    if (b != -1 && *(i32 *)(*(char **)(obj + 0x50) + 0x14 + b * 4) != 0) {
-      *(out + 1) = *(nuvec_s *)(obj + 0xbc8 + b * 0x40);
-      n = 2;
-    }
-  } else {
-    if (*(u8 *)(*(char **)(obj + 0x9bc) + 0x1e) & 4) {
-      *out = *(nuvec_s *)(obj + 0x80);
-    } else {
-      *out = *(nuvec_s *)(obj + 0x190);
-    }
-  }
-  if (n == 2) {
-    nuvec_s *out2 = out + 1;
-    if (g_unk00a984d0 != 0) {
-      out->x = (out2->x + out->x) * 0.5;
-      out->y = (out[1].y + out->y) * 0.5;
-      out->z = (out[1].z + out->z) * 0.5;
-      n = 1;
-    } else {
-      f64 d1 = NuVecDistSqr(out, (nuvec_s *)(target + 0x30), 0);
-      if (NuVecDistSqr(out2, (nuvec_s *)(target + 0x30), 0) < d1) {
-        nuvec_s t = *out;
-        out[0] = out[1];
-        out[1] = t;
-      }
-    }
-  }
-  return n;
-}
-
 // GLOBAL: LEGOBATMAN 0x00a984bc
 static GRAPPLEMTL_s *g_unk00a984bc;
 struct numtl_s *NuMtlCreate3D(i32 count);
-
-// FUNCTION: LEGOBATMAN 0x005aa170
-void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
-  g_unk00a984bc = 0;
-  if (name != 0) {
-    buffer->addr = (buffer->addr + 0xf) & ~0xf;
-    i32 tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(name, buffer,
-                                                                   *buffer_end);
-    if (tid == 0) {
-      g_unk00a984bc = 0;
-    } else {
-      GRAPPLEMTL_s *mtl = (GRAPPLEMTL_s *)NuMtlCreate3D(1);
-      g_unk00a984bc = mtl;
-      mtl->f70 = 1.0f;
-      mtl->filter_mode = 0;
-      mtl->alpha_mode = 1;
-      mtl->attrib8 = 0;
-      mtl->attrib10 = 0;
-      mtl->attrib12 = 2;
-      mtl->z_mode = 0;
-      mtl->attrib16 = 2;
-      mtl->tid = tid;
-      NuMtlUpdate((numtl_s *)mtl);
-    }
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005aa1f0
-void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
-  char name[0x20];
-  if (GrappleMtls[0] != 0)
-    GrappleMtls[0]->head = 0x04040404;
-  for (i32 i = 0; i < 4; i++) {
-    GRAPPLEMTL_s *mtl = (GRAPPLEMTL_s *)NuMtlCreate(1);
-    if (mtl != 0) {
-      mtl->f70 = 1.0f;
-      mtl->filter_mode = 1;
-      mtl->alpha_mode = 1;
-      mtl->attrib8 = 0;
-      mtl->attrib10 = 0;
-      mtl->attrib12 = 2;
-      mtl->z_mode = 0;
-      mtl->attrib16 = 2;
-      sprintf(name, "stuff\\Rope%i", i + 1);
-      buffer->addr = (buffer->addr + 0xf) & ~0xf;
-      i32 tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(
-          name, buffer, *buffer_end);
-      if (tid == 0) {
-        NuMtlDestroy((struct MtlFlags *)mtl);
-      } else {
-        mtl->tid = tid;
-        GrappleMtls[i] = mtl;
-        NuMtlUpdate((numtl_s *)mtl);
-      }
-    }
-  }
-}
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -1295,6 +1197,104 @@ void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     grapple->active = 1;
     grapple->attached_object = NULL;
     grapple->has_terrain_platform = 1;
+  }
+}
+
+// Picks the two grapple anchor points for an object into out[0..5] (two
+// nuvec_s) and returns how many are distinct: 1 or 2. Original takes obj in
+// ecx, out in esi and target in a stack slot.
+// FUNCTION: LEGOBATMAN 0x005aa000
+static __declspec(noinline) i32 Grapple_GetAttachPoints(char *obj, nuvec_s *out,
+                                                        char *target) {
+  i32 n = 1;
+  i32 a = *(i8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x20a);
+  if (a != -1 && *(i32 *)(*(char **)(obj + 0x50) + 0x14 + a * 4) != 0) {
+    *out = *(nuvec_s *)(obj + 0xbc8 + a * 0x40);
+    i32 b = *(i8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x20b);
+    if (b != -1 && *(i32 *)(*(char **)(obj + 0x50) + 0x14 + b * 4) != 0) {
+      *(out + 1) = *(nuvec_s *)(obj + 0xbc8 + b * 0x40);
+      n = 2;
+    }
+  } else {
+    if (*(u8 *)(*(char **)(obj + 0x9bc) + 0x1e) & 4) {
+      *out = *(nuvec_s *)(obj + 0x80);
+    } else {
+      *out = *(nuvec_s *)(obj + 0x190);
+    }
+  }
+  if (n == 2) {
+    nuvec_s *out2 = out + 1;
+    if (g_unk00a984d0 != 0) {
+      out->x = (out2->x + out->x) * 0.5;
+      out->y = (out[1].y + out->y) * 0.5;
+      out->z = (out[1].z + out->z) * 0.5;
+      n = 1;
+    } else {
+      f64 d1 = NuVecDistSqr(out, (nuvec_s *)(target + 0x30), 0);
+      if (NuVecDistSqr(out2, (nuvec_s *)(target + 0x30), 0) < d1) {
+        nuvec_s t = *out;
+        out[0] = out[1];
+        out[1] = t;
+      }
+    }
+  }
+  return n;
+}
+
+// FUNCTION: LEGOBATMAN 0x005aa170
+void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
+  g_unk00a984bc = 0;
+  if (name != 0) {
+    buffer->addr = (buffer->addr + 0xf) & ~0xf;
+    i32 tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(name, buffer,
+                                                                   *buffer_end);
+    if (tid == 0) {
+      g_unk00a984bc = 0;
+    } else {
+      GRAPPLEMTL_s *mtl = (GRAPPLEMTL_s *)NuMtlCreate3D(1);
+      g_unk00a984bc = mtl;
+      mtl->f70 = 1.0f;
+      mtl->filter_mode = 0;
+      mtl->alpha_mode = 1;
+      mtl->attrib8 = 0;
+      mtl->attrib10 = 0;
+      mtl->attrib12 = 2;
+      mtl->z_mode = 0;
+      mtl->attrib16 = 2;
+      mtl->tid = tid;
+      NuMtlUpdate((numtl_s *)mtl);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005aa1f0
+void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
+  char name[0x20];
+  if (GrappleMtls[0] != 0)
+    GrappleMtls[0]->head = 0x04040404;
+  for (i32 i = 0; i < 4; i++) {
+    GRAPPLEMTL_s *mtl = (GRAPPLEMTL_s *)NuMtlCreate(1);
+    if (mtl != 0) {
+      mtl->f70 = 1.0f;
+      mtl->filter_mode = 1;
+      mtl->alpha_mode = 1;
+      mtl->attrib8 = 0;
+      mtl->attrib10 = 0;
+      mtl->attrib12 = 2;
+      mtl->z_mode = 0;
+      mtl->attrib16 = 2;
+      sprintf(name, "stuff\\Rope%i", i + 1);
+      buffer->addr = (buffer->addr + 0xf) & ~0xf;
+      i32 tid = ((i32 (*)(char *, variptr_u *, variptr_u))NuTexRead)(
+          name, buffer, *buffer_end);
+      if (tid == 0) {
+        NuMtlDestroy((struct MtlFlags *)mtl);
+      } else {
+        mtl->tid = tid;
+        GrappleMtls[i] = mtl;
+        NuMtlUpdate((numtl_s *)mtl);
+      }
+    }
   }
 }
 
