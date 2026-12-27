@@ -7,6 +7,33 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+// The rest of this TU is the Mac's TightRope file (TightRopes_Load ..
+// TightRopes_RegisterGizmo 0x64ac10); callbacks named by their
+// RegisterGizmo slot.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include <stddef.h>
+#include <stdlib.h>
+
+struct Unk649e40Mtl {
+  char pad0[0x40];
+  u32 attrib;
+  char pad44[0x70 - 0x44];
+  f32 f70;
+  u16 tex_id;
+};
+extern u16 g_unk00966a74[2];
+
+// GLOBAL: LEGOBATMAN 0x00966a78
+u16 *g_unk00966a78 = g_unk00966a74;
+// GLOBAL: LEGOBATMAN 0x00966a7c
+f32 g_unk00966a7c = 0.004f;
+// GLOBAL: LEGOBATMAN 0x00966a80
+i32 g_unk00966a80 = 60;
+// GLOBAL: LEGOBATMAN 0x00ad11d4
+static Unk649e40Mtl *g_unk00ad11d4 = 0;
 
 // FUNCTION: LEGOBATMAN 0x00649780
 static f32 NuFabs(f32 f);
@@ -29,15 +56,6 @@ void Unk_InlineUser_00649780(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's TightRope file (TightRopes_Load ..
-// TightRopes_RegisterGizmo 0x64ac10); callbacks named by their
-// RegisterGizmo slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include <stddef.h>
-#include <stdlib.h>
 
 typedef struct TIGHTROPE_s {
   nuvec_s position; // 0x00
@@ -257,19 +275,10 @@ TIGHTROPE *FUN_00649c50(char *o, WORLDINFO_s *world, nuvec_s *position) {
   }
   return NULL;
 }
-
-struct Unk649e40Mtl {
-  char pad0[0x40];
-  u32 attrib;
-  char pad44[0x70 - 0x44];
-  f32 f70;
-  u16 tex_id;
-};
 struct numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
-static Unk649e40Mtl *g_unk00ad11d4;
 
 // FUNCTION: LEGOBATMAN 0x00649e40
 void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
@@ -405,20 +414,15 @@ struct Unk64a130Vtx {
   u32 col;   // 0x18
   f32 u, v;  // 0x1c
 };
-#include "../nu2api/numath/numtx.h"
 struct Unk64a130World {
   char pad0[0x51cc];
   TIGHTROPE *ropes;
   i32 count;
 };
-// GLOBAL: LEGOBATMAN 0x00966a78
-extern u16 *g_unk00966a78;
-// GLOBAL: LEGOBATMAN 0x00966a7c
-f32 g_unk00966a7c = 0.004f;
 // GLOBAL: LEGOBATMAN 0x0096661c
 extern i32 g_unk0096661c;
 // GLOBAL: LEGOBATMAN 0x00969604
-nuvec_s g_unk00969604 = {0.0f, 1.0f};
+extern nuvec_s g_unk00969604;
 // GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;
 // GLOBAL: LEGOBATMAN 0x00961a88
@@ -801,8 +805,6 @@ extern i16 g_unk00961a7c;
 extern i16 g_unk00961a80;
 // GLOBAL: LEGOBATMAN 0x00961a84
 extern i16 g_unk00961a84;
-// GLOBAL: LEGOBATMAN 0x00966a80
-i32 g_unk00966a80 = 60;
 // GLOBAL: LEGOBATMAN 0x00851120
 extern const f32 g_unk00851120;
 

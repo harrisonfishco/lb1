@@ -1,20 +1,252 @@
 // batman/unk_004b18d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/fadesys_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
+#include "../gameapi/playerprogress_unk.h"
 #include "../gameapi/timer_unk.h"
+#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
 #include "pcsettings_unk.h"
+#include "tempoptions_unk.h"
 #include "windowoptions_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+// GLOBAL: LEGOBATMAN 0x0095f72c
+extern u32 g_unk0095f72c;
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+// GLOBAL: LEGOBATMAN 0x0095f734
+extern u32 g_unk0095f734;
+struct Unk009cac90Area {
+  char pad0[0x60];
+  i16 level; // 0x60
+  char pad62[0x84 - 0x62];
+  u8 index; // 0x84
+};
+struct MENU_s;
+struct CHEATMENU_s;
+void MenuDrawExtras(MENU *menu);
+void Unk_005ceeb0(CHEATMENU_s *menu);
+void MenuInitMissions(MENU *menu);
+void MenuDrawMissions(MENU *menu);
+void MenuUpdateMissions(MENU *menu);
+void MenuDrawEndMission(MENU *menu);
+void MenuUpdateEndMission(MENU *menu);
+void MenuDrawEndChallenge(MENU_s *menu);
+void MenuUpdateEndChallenge(MENU_s *menu);
+extern "C" void Arcade_DrawEndMenu(MENU *menu);
+void Unk_00494350(MENU *menu);
+void FUN_00610110();
+void FUN_00612340();
+void FUN_00614400(f32 *timer);
+void Unk_00499220(void);
+void Unk_00499250(void);
+void Unk_004a1e10(void);
+void Unk_00499850(void);
+void FUN_004a2150(void);
+void Unk_004a33d0(void);
+void Unk_00499860(void);
+void FUN_004a2170(void);
+void Unk_004a33e0(void);
+void Unk_004998c0(void);
+void FUN_004a2190(void);
+void Unk_004998d0(void);
+void Credits_UpdateMenu(MENU_s *menu);
+void FUN_004b22b0(void);
+void FUN_004b2300(MENU *menu);
+void FUN_004b2f10(MENU *menu);
+void FUN_004b32d0(MENU *menu);
+static void FUN_004b34d0(MENU *menu);
+void FUN_004b3a40(MENU *);
+void FUN_004b3be0(MENU *unused0);
+static void FUN_004b3c60(MENU *menu);
+static void FUN_004b3d60(MENU *menu);
+static void FUN_004b3e80(MENU *menu);
+static void FUN_004b40f0(MENU *menu);
+static void FUN_004b42e0(MENU *menu);
+static void FUN_004b4480(MENU *menu);
+static void FUN_004b46c0(MENU *menu);
+static void FUN_004b4a70(MENU *menu);
+static void FUN_004b4c50(MENU *menu);
+static void FUN_004b54b0(MENU *menu);
+static void FUN_004b5790(MENU *menu);
+static void FUN_004b58c0(MENU *menu);
+static void FUN_004b59c0(MENU *menu);
+static void FUN_004b5a70(MENU *menu);
+static void FUN_004b5b60(MENU *menu);
+static void FUN_004b5c70(MENU *menu);
+static void FUN_004b5d20(MENU *menu);
+static void MenuDrawBonusComplete(MENU *menu);
+static void MenuDrawBonusWin(MENU *unused0);
+static void MenuDrawMiniKit(MENU *menu);
+void MenuDrawOptions(MENU *menu);
+static void MenuDrawPauseRestart(MENU *menu);
+static void MenuDrawSelectLanguage(MENU *menu);
+static void MenuE3DrawConfirmReset(MENU *menu);
+void MenuEnterNewGame(MENU *menu);
+void MenuPlayBonusSfx(void);
+void MenuUpdateControlSetup(MENU *);
+void Unk_004b2a00(void);
+void Unk_004b3a70(void);
+void Unk_004b3c40(void);
+static void Unk_004b3c50(void);
+static void Unk_004b4db0(void);
+static void Unk_004b4dc0(MENU *menu);
+
+// GLOBAL: LEGOBATMAN 0x00941054
+static f32 g_unk00941054 = -0.5f;
+// The pause menu's colours: the text's green and blue, then the red, green and
+// blue it fades between.
+// GLOBAL: LEGOBATMAN 0x00941058
+u8 g_unk00941058[8] = {255, 191, 191, 95, 128, 255, 31, 128};
+// from saga-pc legogame/menu.cpp
+// GLOBAL: LEGOBATMAN 0x00941064
+f32 MenuSaveSlotsWidth = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0094106c
+f32 g_unk0094106c = 1.5f;
+// GLOBAL: LEGOBATMAN 0x00941070
+i32 g_unk00941070 = -1;
+// GLOBAL: LEGOBATMAN 0x00941074
+f32 g_unk00941074 = 0.225f;
+// GLOBAL: LEGOBATMAN 0x00941078
+f32 g_unk00941078 = 0.225f;
+// GLOBAL: LEGOBATMAN 0x0094107c
+f32 g_unk0094107c = -0.675f;
+// GLOBAL: LEGOBATMAN 0x00941080
+f32 g_unk00941080 = -0.65f;
+// GLOBAL: LEGOBATMAN 0x00941084
+f32 g_unk00941084 = -0.175f;
+// GLOBAL: LEGOBATMAN 0x00941088
+f32 g_unk00941088 = -0.275f;
+// GLOBAL: LEGOBATMAN 0x0094108c
+f32 g_unk0094108c = -0.375f;
+// GLOBAL: LEGOBATMAN 0x00941090
+MENUFNINFO g_unk00941090[28] = {
+    {0, (MENUFN)Unk_004b3c50, FUN_004b3d60, FUN_004b3c60, 0, -1, -1, 0, 0, 0},
+    {1, MenuEnterNewGame, FUN_004b32d0, FUN_004b2f10, 0, -1, -1, 0, 1, 0},
+    {2, 0, FUN_004b40f0, FUN_004b3e80, 0, -1, -1, 0, 0, 0},
+    {3, 0, MenuDrawPauseRestart, FUN_004b42e0, 0, -1, -1, 0, 0, 0},
+    {4, (MENUFN)FUN_004b22b0, MenuDrawOptions, FUN_004b2300,
+     (MENUFN)Unk_004b2a00, 0, 0, 0, 1, 1},
+    {5, 0, MenuDrawExtras, (MENUFN)Unk_005ceeb0, 0, 0, 0, 0, 0, 0},
+    {6, 0, FUN_004b46c0, FUN_004b4480, 0, -1, -1, 0, 0, 0},
+    {7, 0, MenuDrawSelectLanguage, FUN_004b34d0, 0, 0, 0, 0, 0, 0},
+    {8, MenuInitMissions, MenuDrawMissions, MenuUpdateMissions, 0, -1, -1, 0, 0,
+     0},
+    {9, 0, MenuDrawEndMission, MenuUpdateEndMission, 0, -1, -1, 0, 0, 0},
+    {10, 0, (MENUFN)MenuDrawEndChallenge, (MENUFN)MenuUpdateEndChallenge, 0, -1,
+     -1, 0, 0, 0},
+    {11, 0, Arcade_DrawEndMenu, Unk_00494350, 0, -1, -1, 0, 0, 0},
+    {12, (MENUFN)FUN_00610110, (MENUFN)FUN_00612340, (MENUFN)FUN_00614400, 0,
+     -1, -1, 0, 0, 0},
+    {13, 0, FUN_004b4c50, FUN_004b4a70, 0, -1, -1, 0, 0, 0},
+    {14, 0, MenuDrawMiniKit, (MENUFN)Unk_004b4db0, 0, -1, -1, 0, 0, 0},
+    {15, 0, FUN_004b54b0, Unk_004b4dc0, 0, -1, -1, 0, 0, 0},
+    {16, (MENUFN)Unk_00499220, (MENUFN)Unk_00499250, (MENUFN)Unk_004a1e10, 0,
+     -1, -1, 0, 0, 0},
+    {17, (MENUFN)Unk_00499850, (MENUFN)FUN_004a2150, (MENUFN)Unk_004a33d0, 0,
+     -1, -1, 0, 0, 0},
+    {18, (MENUFN)Unk_00499860, (MENUFN)FUN_004a2170, (MENUFN)Unk_004a33e0, 0,
+     -1, -1, 0, 0, 0},
+    {19, (MENUFN)Unk_004998c0, (MENUFN)FUN_004a2190, (MENUFN)Unk_004998d0, 0,
+     -1, -1, 0, 0, 0},
+    {20, 0, 0, (MENUFN)Credits_UpdateMenu, 0, -1, -1, 0, 0, 0},
+    {21, 0, MenuDrawBonusWin, FUN_004b5790, 0, -1, -1, 0, 0, 0},
+    {22, 0, MenuDrawBonusComplete, FUN_004b58c0, 0, -1, -1, 0, 0, 0},
+    {23, FUN_004b3a40, (MENUFN)Unk_004b3a70, MenuUpdateControlSetup,
+     (MENUFN)Unk_004b3c40, 0, 0, 0, 0, 0},
+    {24, (MENUFN)MenuPlayBonusSfx, (MENUFN)Unk_004b3a70, FUN_004b3be0,
+     (MENUFN)Unk_004b3c40, 0, 0, 0, 0, 0},
+    {25, 0, FUN_004b5a70, FUN_004b59c0, 0, -1, -1, 0, 0, 0},
+    {26, 0, FUN_004b5c70, FUN_004b5b60, 0, -1, -1, 0, 0, 0},
+    {27, 0, MenuE3DrawConfirmReset, FUN_004b5d20, 0, -1, -1, 0, 0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x00941528
+f32 g_unk00941528 = -0.07f;
+// GLOBAL: LEGOBATMAN 0x0094152c
+f32 g_unk0094152c = 0.6f;
+// GLOBAL: LEGOBATMAN 0x009cac90
+Unk009cac90Area *g_unk009cac90 = 0;
+// GLOBAL: LEGOBATMAN 0x009cac94
+f32 g_unk009cac94[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009caca8
+f32 g_unk009caca8[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009cacb0
+f32 g_unk009cacb0[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009cacc4
+i32 g_unk009cacc4 = 0;
+// GLOBAL: LEGOBATMAN 0x009cacc8
+u8 g_unk009cacc8[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009cacd8
+u8 g_unk009cacd8[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009cacdc
+f32 g_unk009cacdc[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009cace4
+f32 g_unk009cace4 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cade8
+u8 g_unk009cade8[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009cadec
+f32 g_unk009cadec = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cadf0
+i32 g_unk009cadf0[15] = {0};
+// GLOBAL: LEGOBATMAN 0x009cae2c
+i32 g_unk009cae2c = 0; // ShowPlayerCoordinate
+// GLOBAL: LEGOBATMAN 0x009cae30
+extern "C" extern "C" i32 g_unk009cae30 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae34
+i32 g_unk009cae34 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae38
+i32 g_unk009cae38 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae40
+u8 g_unk009cae40[3] = {0};
+// GLOBAL: LEGOBATMAN 0x009cae43
+u8 g_unk009cae43 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae48
+f32 g_unk009cae48 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cae4c
+f32 MenuSaveSlotsStepY = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cae50
+i32 g_unk009cae50 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae54
+i32 g_unk009cae54 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae58
+i32 g_unk009cae58 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae5c
+f32 g_unk009cae5c = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cae60
+i32 startnewgame_initiated = 0;
+// GLOBAL: LEGOBATMAN 0x009cae64
+i32 startnewgame = 0;
+// GLOBAL: LEGOBATMAN 0x009cae68
+i32 g_unk009cae68 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae6c
+f32 g_unk009cae6c = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cae70
+f32 g_unk009cae70 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cae74
+i32 g_unk009cae74 = 0;
+// GLOBAL: LEGOBATMAN 0x009cae78
+i32 g_unk009cae78 = 0;
+// Button masks, filled at start-up from the pad layout.
+// GLOBAL: LEGOBATMAN 0x009cae7c
+u32 g_unk009cae7c[15] = {
+    g_unk0095f734, g_unk0095f730, g_unk0095f730, g_unk0095f728, g_unk0095f728,
+    g_unk0095f728, g_unk0095f72c, g_unk0095f72c, g_unk0095f72c, g_unk0095f72c,
+    g_unk0095f734, g_unk0095f734, g_unk0095f734, g_unk0095f734, g_unk0095f734};
+// GLOBAL: LEGOBATMAN 0x009caf28
+u8 g_unk009caf28 = 0;
 
 // FUNCTION: LEGOBATMAN 0x004b18d0
 static f32 NuSinApprox(i32 angle);
@@ -27,10 +259,6 @@ void Unk_InlineUser_004b18d0(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-i32 startnewgame;
-
-i32 startnewgame_initiated;
 
 extern i32 MenuLoadOccurred;
 
@@ -46,18 +274,8 @@ void PC_WINDOW_OPTIONS::SetDesiredBloomMethod(i32 value) {
 
 i32 GetMenuID();
 i32 NuKeyboard_db(i32 key);
-i32 g_unk009cadf0[15];
-
-#include "../gameapi/playerprogress_unk.h"
-#include "../nu2api/numath/nufloat.h"
-
-// The pause menu's colours: the text's green and blue, then the red, green and
-// blue it fades between.
-// GLOBAL: LEGOBATMAN 0x00941058
-u8 g_unk00941058[8] = {255, 191, 191, 95, 128, 255, 31, 128};
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
-extern u8 g_unk009cae40[3];
 // GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
 // GLOBAL: LEGOBATMAN 0x00aca81c
@@ -97,9 +315,10 @@ struct Unk_004b19f0_s {
 void Unk_004b19f0_s::Set(u8 v) { value = v; }
 
 void PCInitStrings(void);
-i32 g_pcStringsInit;
+// GLOBAL: LEGOBATMAN 0x009d58f0
+extern i32 g_pcStringsInit;
 // GLOBAL: LEGOBATMAN 0x009d5850
-const char *g_pcStringTable[40];
+extern const char *g_pcStringTable[40];
 
 // FUNCTION: LEGOBATMAN 0x004b1a00
 static __declspec(noinline) const char *Unk_004b1a00(i32 index) {
@@ -184,19 +403,23 @@ static void FUN_004b1c60() {
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x009cd850
 extern "C" {
-i16 g_unk009cd850;
+// GLOBAL: LEGOBATMAN 0x009cd850
+extern i16 g_unk009cd850;
 }
 // GLOBAL: LEGOBATMAN 0x009cd854
 extern "C" {
-i16 g_unk009cd854;
+// GLOBAL: LEGOBATMAN 0x009cd854
+extern i16 g_unk009cd854;
 }
 // GLOBAL: LEGOBATMAN 0x009cda8c
 extern "C" {
-i16 g_unk009cda8c;
+// GLOBAL: LEGOBATMAN 0x009cda8c
+extern i16 g_unk009cda8c;
 }
 // GLOBAL: LEGOBATMAN 0x009cda90
 extern "C" {
-i16 g_unk009cda90;
+// GLOBAL: LEGOBATMAN 0x009cda90
+extern i16 g_unk009cda90;
 }
 // GLOBAL: LEGOBATMAN 0x00ad6974
 extern i32 menu_flash;
@@ -225,7 +448,7 @@ extern u8 MENUFLASH1R;
 // GLOBAL: LEGOBATMAN 0x0099e3da
 extern u8 MENUFLASH1B;
 // GLOBAL: LEGOBATMAN 0x00969014
-i32 saveload_freespace = 2048;
+extern i32 saveload_freespace;
 // GLOBAL: LEGOBATMAN 0x0099efdc
 extern i32 SAVESIZE_ADDITIONAL;
 // GLOBAL: LEGOBATMAN 0x00ab0904
@@ -285,12 +508,6 @@ void FUN_004b1d00(f32 x, f32 y, i32 highlight, i32 slot) {
                 0, MenuA);
   }
 }
-
-// from saga-pc legogame/menu.cpp
-// GLOBAL: LEGOBATMAN 0x00941064
-f32 MenuSaveSlotsWidth = 0.5f;
-// GLOBAL: LEGOBATMAN 0x009cae4c
-f32 MenuSaveSlotsStepY;
 void FUN_004b1d00(f32 x, f32 y, i32 highlight, i32 slot);
 
 // FUNCTION: LEGOBATMAN 0x004b2130
@@ -323,17 +540,19 @@ extern char **TTab;
 extern i32 menu_flash;
 extern f32 dme_sy;
 // GLOBAL: LEGOBATMAN 0x009cd95c
-i16 tAUDIOVOLUME;
+extern i16 tAUDIOVOLUME;
 // GLOBAL: LEGOBATMAN 0x009cd97c
-i16 tMUSIC;
-i16 tON;
-i16 tOFF;
+extern i16 tMUSIC;
+// GLOBAL: LEGOBATMAN 0x009cd8ac
+extern i16 tON;
+// GLOBAL: LEGOBATMAN 0x009cd8b0
+extern i16 tOFF;
 // GLOBAL: LEGOBATMAN 0x009cd8b8
-i16 tACCEPT;
-i16 tBACK;
+extern i16 tACCEPT;
+// GLOBAL: LEGOBATMAN 0x009cd8c0
+extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cdab0
-i16 tOPT_EXTRA;
-#include "tempoptions_unk.h"
+extern i16 tOPT_EXTRA;
 
 struct OPTIONSSAVE_s {
   i32 field_0;
@@ -408,16 +627,12 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 extern LEVELDATA_s *TITLES_LDATA;
-// GLOBAL: LEGOBATMAN 0x0094106c
-f32 g_unk0094106c = 1.5f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x009cae50
-i32 g_unk009cae50;
 // GLOBAL: LEGOBATMAN 0x0099e380
 extern i32 MenuSFX;
 // GLOBAL: LEGOBATMAN 0x00ad343c
-i32 g_unk00ad343c;
+extern i32 g_unk00ad343c;
 
 static inline u32 Unk_004b2300_State() {
   return g_PCSettings.widescreen == 3 ? g_d3dCoreGrab.aspect_mode2
@@ -566,16 +781,10 @@ struct Unk004b2a10Trailer {
 struct Trailer004b01d0;
 // GLOBAL: LEGOBATMAN 0x00936e80
 extern Trailer004b01d0 g_unk00936e80[];
-// GLOBAL: LEGOBATMAN 0x009cae68
-i32 g_unk009cae68;
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00a958c0
 extern variptr_u characterbuffer_end;
-// GLOBAL: LEGOBATMAN 0x009cacc4
-i32 g_unk009cacc4;
-// GLOBAL: LEGOBATMAN 0x009cace4
-f32 g_unk009cace4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00a95fe4
@@ -586,9 +795,6 @@ extern i32 g_unk00a28b4c;
 extern i32 NOMUSIC;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-
-// GLOBAL: LEGOBATMAN 0x009cadec
-f32 g_unk009cadec;
 
 void RestoreOptions(void);
 
@@ -675,21 +881,13 @@ struct Unk004b2d90Opts {
 };
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
-// GLOBAL: LEGOBATMAN 0x009cae6c
-f32 g_unk009cae6c;
-// GLOBAL: LEGOBATMAN 0x009cae70
-f32 g_unk009cae70;
-// GLOBAL: LEGOBATMAN 0x00941074
-f32 g_unk00941074 = 0.225f;
-// GLOBAL: LEGOBATMAN 0x00941078
-f32 g_unk00941078 = 0.225f;
 struct GIZMOBLOWUP_s;
 // GLOBAL: LEGOBATMAN 0x009ca23c
 extern GIZMOBLOWUP_s *g_unk009ca23c[9];
 // GLOBAL: LEGOBATMAN 0x009ca260
 extern f32 g_unk009ca260;
 // GLOBAL: LEGOBATMAN 0x009cd85c
-i16 g_unk009cd85c;
+extern i16 g_unk009cd85c;
 
 // FUNCTION: LEGOBATMAN 0x004b2d90
 static void FUN_004b2d90(void) {
@@ -733,14 +931,6 @@ struct SUPERCOUNTER;
 extern SUPERCOUNTER *g_unk00ab096c;
 // GLOBAL: LEGOBATMAN 0x0095f724
 extern u32 g_unk0095f724;
-// GLOBAL: LEGOBATMAN 0x0095f728
-extern u32 g_unk0095f728;
-// GLOBAL: LEGOBATMAN 0x0095f72c
-extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x0095f730
-extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x0095f734
-extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x0095f738
 extern u32 GAMEPAD_TOGGLELEFT;
 // GLOBAL: LEGOBATMAN 0x0095f73c
@@ -753,10 +943,8 @@ extern u32 g_unk0095f744;
 extern u32 g_unk0095f748;
 // GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
-// GLOBAL: LEGOBATMAN 0x00941070
-i32 g_unk00941070 = -1;
 // GLOBAL: LEGOBATMAN 0x00960310
-i32 g_unk00960310 = 1;
+extern i32 g_unk00960310;
 // GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
 void SuperCounters_SetFromSave(char *obj, u16 *mask, i32 n);
@@ -866,11 +1054,6 @@ done:
     UsePlayerList = 2;
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009cae54
-i32 g_unk009cae54;
-// GLOBAL: LEGOBATMAN 0x00941054
-static f32 g_unk00941054 = -0.5f;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 EPISODECOUNT;
 struct Unk00ad11c0 {
@@ -896,19 +1079,19 @@ struct AREADATA_s;
 extern AREADATA_s *ADataList;
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cd858
-i16 g_unk009cd858;
+extern i16 g_unk009cd858;
 }
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cd938
-i16 g_unk009cd938;
+extern i16 g_unk009cd938;
 }
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cda98
-i16 g_unk009cda98;
+extern i16 g_unk009cda98;
 }
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cd884
-i16 g_unk009cd884;
+extern i16 g_unk009cd884;
 }
 
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
@@ -1008,12 +1191,8 @@ extern i32 g_unk0099e384;
 struct GAMEMENU_s;
 // GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
-// GLOBAL: LEGOBATMAN 0x009caf28
-u8 g_unk009caf28;
 // GLOBAL: LEGOBATMAN 0x009cae30
-extern "C" {
-i32 g_unk009cae30;
-}
+extern "C" {}
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0940
@@ -1031,14 +1210,13 @@ extern i32 readpads_always;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 // GLOBAL: LEGOBATMAN 0x00936284
-i32 g_unk00936284 = -1;
+extern i32 g_unk00936284;
 // GLOBAL: LEGOBATMAN 0x00ad341c
 extern i32 saveload_status;
-#include "../gameapi/fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x009c5a10
 extern i32 NewMode;
 // GLOBAL: LEGOBATMAN 0x0095f754
-u32 g_unk0095f754 = 256;
+extern u32 g_unk0095f754;
 // GLOBAL: LEGOBATMAN 0x0095f778
 extern u32 g_unk0095f778;
 // GLOBAL: LEGOBATMAN 0x0095f77c
@@ -1238,9 +1416,6 @@ void FUN_004b3b20(MENU *) {
   GameAudio_PlaySfx(0x43, 0, 0, 0);
   PcControlInit(1, -1, -1, 1);
 }
-
-// GLOBAL: LEGOBATMAN 0x009cae43
-u8 g_unk009cae43;
 extern i32 UsePlayerList;
 void FUN_00434120();
 void FUN_0060f830();
@@ -1286,8 +1461,6 @@ struct InteractiveDisplayManager {
 void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
 void Hint_Reset(void);
-
-extern i32 g_unk009cacc4;
 extern i32 saveload_savepresent;
 i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2,
                             i32 check);
@@ -1358,22 +1531,21 @@ struct MISSIONSYS_s;
 extern MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
 void FUN_00499f20(i32 unused, i32 *a, i32 *b);
-extern "C" i32 g_unk009cae30;
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cd894
-i16 g_unk009cd894;
+extern i16 g_unk009cd894;
 }
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cd8d0
-i16 g_unk009cd8d0;
+extern i16 g_unk009cd8d0;
 }
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cd928
-i16 g_unk009cd928;
+extern i16 g_unk009cd928;
 }
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x009cd86c
-i16 g_unk009cd86c;
+extern i16 g_unk009cd86c;
 }
 extern "C" i16 g_unk009cd884;
 extern i16 g_unk009cd948;
@@ -1395,11 +1567,6 @@ struct WorldView {
   char *p130;
 };
 #define WORLD_V ((WorldView *)WORLD)
-
-// GLOBAL: LEGOBATMAN 0x0094107c
-f32 g_unk0094107c = -0.675f;
-// GLOBAL: LEGOBATMAN 0x00941080
-f32 g_unk00941080 = -0.65f;
 // GLOBAL: LEGOBATMAN 0x0099e4a8
 extern unsigned short *g_txt_GEN_PCPRESSSTARTFE;
 
@@ -1559,15 +1726,13 @@ static void FUN_004b42e0(MENU *menu) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cd874
-i16 g_unk009cd874;
+extern i16 g_unk009cd874;
 // GLOBAL: LEGOBATMAN 0x009cd898
-i16 g_unk009cd898;
+extern i16 g_unk009cd898;
 // GLOBAL: LEGOBATMAN 0x009cd8a8
-i16 g_unk009cd8a8;
+extern i16 g_unk009cd8a8;
 // GLOBAL: LEGOBATMAN 0x00ad72c8
 extern i32 MenuStopDraw;
-// GLOBAL: LEGOBATMAN 0x009cae40
-u8 g_unk009cae40[3];
 
 // FUNCTION: LEGOBATMAN 0x004b4370
 static void MenuDrawPauseRestart(MENU *menu) {
@@ -1591,7 +1756,7 @@ extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ad1168
 extern i32 g_unk00ad1168[2];
 // GLOBAL: LEGOBATMAN 0x00ad3444
-i32 memcard_autosave_blocked;
+extern i32 memcard_autosave_blocked;
 extern i32 pause_i_pad;
 struct HubArcadeEntry {
   i16 *text;
@@ -1603,36 +1768,34 @@ extern HubArcadeEntry HubArcadeEntries[5];
 // GLOBAL: LEGOBATMAN 0x0093f4dc
 extern i32 HubArcadePointGoals[];
 // GLOBAL: LEGOBATMAN 0x009cd92c
-i16 g_unk009cd92c;
+extern i16 g_unk009cd92c;
 // GLOBAL: LEGOBATMAN 0x009cd954
-i16 g_unk009cd954;
+extern i16 g_unk009cd954;
 // GLOBAL: LEGOBATMAN 0x009cd958
-i16 g_unk009cd958;
+extern i16 g_unk009cd958;
 // GLOBAL: LEGOBATMAN 0x009cd880
-i16 g_unk009cd880;
+extern i16 g_unk009cd880;
 // GLOBAL: LEGOBATMAN 0x009cd7c0
-i16 g_unk009cd7c0;
+extern i16 g_unk009cd7c0;
 // GLOBAL: LEGOBATMAN 0x009cd7fc
-i16 g_unk009cd7fc;
+extern i16 g_unk009cd7fc;
 // GLOBAL: LEGOBATMAN 0x009cd800
-i16 g_unk009cd800;
+extern i16 g_unk009cd800;
 // GLOBAL: LEGOBATMAN 0x009cd718
-i16 g_unk009cd718;
+extern i16 g_unk009cd718;
 // GLOBAL: LEGOBATMAN 0x009cd82c
-i16 g_unk009cd82c;
+extern i16 g_unk009cd82c;
 // GLOBAL: LEGOBATMAN 0x009cd6c8
 extern i16 tUNKNOWN;
 // GLOBAL: LEGOBATMAN 0x009cd780
-i16 g_unk009cd780;
+extern i16 g_unk009cd780;
 // GLOBAL: LEGOBATMAN 0x009cd8c4
-i16 g_unk009cd8c4;
+extern i16 g_unk009cd8c4;
 
 void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d);
 extern LEVELDATA_s *(*g_unk009638ac)(i32);
 void NuPadResetState(int keep);
 void NuPadSetStatus(int slot, int state);
-// GLOBAL: LEGOBATMAN 0x009cae38
-i32 g_unk009cae38;
 // GLOBAL: LEGOBATMAN 0x00ad1170
 extern i32 HubArcadeScore[2];
 typedef void (*LoadLevelFn004b4480)(LEVELDATA_s *, i32, i32, i32);
@@ -1770,10 +1933,7 @@ void FUN_004b49e0(void) {
 }
 
 struct IconDrawName;
-#include "../nu2api/nu3d/nuhspecial.h"
 void FUN_004efca0(void);
-// GLOBAL: LEGOBATMAN 0x009cae74
-i32 g_unk009cae74;
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   NUHSPECIAL *special);
@@ -1806,24 +1966,17 @@ extern AREASAVE_s *Game_AreaSave;
 extern i16 g_unk009cda70;
 // GLOBAL: LEGOBATMAN 0x009cd878
 extern "C" {
-i16 g_unk009cd878;
+// GLOBAL: LEGOBATMAN 0x009cd878
+extern i16 g_unk009cd878;
 }
 // GLOBAL: LEGOBATMAN 0x009cd8f8
 extern "C" i16 g_unk009cd8f8;
 // GLOBAL: LEGOBATMAN 0x00ad7300
 extern f32 MenuAlpha;
-// GLOBAL: LEGOBATMAN 0x009cae48
-f32 g_unk009cae48;
 // GLOBAL: LEGOBATMAN 0x009c96fc
 extern f32 g_unk009c96fc;
-// GLOBAL: LEGOBATMAN 0x00941084
-f32 g_unk00941084 = -0.175f;
-// GLOBAL: LEGOBATMAN 0x00941088
-f32 g_unk00941088 = -0.275f;
-// GLOBAL: LEGOBATMAN 0x0094108c
-f32 g_unk0094108c = -0.375f;
 // GLOBAL: LEGOBATMAN 0x009cd8bc
-i16 g_unk009cd8bc;
+extern i16 g_unk009cd8bc;
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 FUN_004ef8e0(i32 x);
@@ -1831,16 +1984,8 @@ extern "C" void Hub_ClearStats(void);
 void Text_FillInExtendedSaveInfo();
 void Unk_006506b0(void);
 i32 TriggerAutoSave(void);
-// GLOBAL: LEGOBATMAN 0x009cae78
-i32 g_unk009cae78;
-// Button masks, filled at start-up from the pad layout.
-// GLOBAL: LEGOBATMAN 0x009cae7c
-u32 g_unk009cae7c[15] = {
-    g_unk0095f734, g_unk0095f730, g_unk0095f730, g_unk0095f728, g_unk0095f728,
-    g_unk0095f728, g_unk0095f72c, g_unk0095f72c, g_unk0095f72c, g_unk0095f72c,
-    g_unk0095f734, g_unk0095f734, g_unk0095f734, g_unk0095f734, g_unk0095f734};
 // GLOBAL: LEGOBATMAN 0x009c96e4
-i32 g_unk009c96e4;
+extern i32 g_unk009c96e4;
 // GLOBAL: LEGOBATMAN 0x009ccbe4
 extern f32 g_unk009ccbe4;
 // GLOBAL: LEGOBATMAN 0x009ccd14
@@ -2016,9 +2161,9 @@ void CompleteLevel(WORLDINFO_s *world);
 void PlaySfx(char *name, struct nuvec_s *position);
 
 // GLOBAL: LEGOBATMAN 0x009cd9a4
-i16 g_unk009cd9a4;
+extern i16 g_unk009cd9a4;
 // GLOBAL: LEGOBATMAN 0x009cd9a8
-i16 g_unk009cd9a8;
+extern i16 g_unk009cd9a8;
 
 // FUNCTION: LEGOBATMAN 0x004b54b0
 static void FUN_004b54b0(MENU *menu) {
@@ -2091,7 +2236,8 @@ extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
                           f32 sz, i32 align, i32 red, i32 green, i32 blue,
                           f32 max_width, i32 center);
 
-i16 g_unk009cda9c;
+// GLOBAL: LEGOBATMAN 0x009cda9c
+extern i16 g_unk009cda9c;
 
 extern char **TTab;
 
@@ -2123,21 +2269,12 @@ static void MenuDrawBonusComplete(MENU *menu) {
   SmartText(TTab[g_unk009cda9c], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0,
             red, green, 0, 1.7f, 1);
 }
-
-struct Unk009cac90Area {
-  char pad0[0x60];
-  i16 level; // 0x60
-  char pad62[0x84 - 0x62];
-  u8 index; // 0x84
-};
-// GLOBAL: LEGOBATMAN 0x009cac90
-Unk009cac90Area *g_unk009cac90;
 // GLOBAL: LEGOBATMAN 0x009ca8e4
 extern Unk009cac90Area *g_unk009ca8e4;
 // GLOBAL: LEGOBATMAN 0x009ca910
-Unk009cac90Area *g_unk009ca910;
+extern Unk009cac90Area *g_unk009ca910;
 // GLOBAL: LEGOBATMAN 0x009ca934
-Unk009cac90Area *g_unk009ca934;
+extern Unk009cac90Area *g_unk009ca934;
 
 // FUNCTION: LEGOBATMAN 0x004b59c0
 static void FUN_004b59c0(MENU *menu) {
@@ -2161,9 +2298,9 @@ static void FUN_004b59c0(MENU *menu) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cd8d8
-i16 g_unk009cd8d8;
+extern i16 g_unk009cd8d8;
 // GLOBAL: LEGOBATMAN 0x009cd8dc
-i16 g_unk009cd8dc;
+extern i16 g_unk009cd8dc;
 
 // FUNCTION: LEGOBATMAN 0x004b5a70
 static void FUN_004b5a70(MENU *menu) {
@@ -2249,11 +2386,6 @@ static void FUN_004b5d20(MENU *menu) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00941528
-f32 g_unk00941528 = -0.07f;
-// GLOBAL: LEGOBATMAN 0x0094152c
-f32 g_unk0094152c = 0.6f;
-
 // FUNCTION: LEGOBATMAN 0x004b5d80
 static void MenuE3DrawConfirmReset(MENU *menu) {
   i32 alpha = (i32)((f32)MenuA * g_unk009cadec);
@@ -2266,77 +2398,3 @@ static void MenuE3DrawConfirmReset(MENU *menu) {
 
 // FUNCTION: LEGOBATMAN 0x004b5e70
 void Unk_004b5e70(void) {}
-
-i32 saveload_autosave = -1;
-
-struct MENU_s;
-struct CHEATMENU_s;
-void MenuDrawExtras(MENU *menu);
-void Unk_005ceeb0(CHEATMENU_s *menu);
-void MenuInitMissions(MENU *menu);
-void MenuDrawMissions(MENU *menu);
-void MenuUpdateMissions(MENU *menu);
-void MenuDrawEndMission(MENU *menu);
-void MenuUpdateEndMission(MENU *menu);
-void MenuDrawEndChallenge(MENU_s *menu);
-void MenuUpdateEndChallenge(MENU_s *menu);
-extern "C" void Arcade_DrawEndMenu(MENU *menu);
-void Unk_00494350(MENU *menu);
-void FUN_00610110();
-void FUN_00612340();
-void FUN_00614400(f32 *timer);
-void Unk_00499220(void);
-void Unk_00499250(void);
-void Unk_004a1e10(void);
-void Unk_00499850(void);
-void FUN_004a2150(void);
-void Unk_004a33d0(void);
-void Unk_00499860(void);
-void FUN_004a2170(void);
-void Unk_004a33e0(void);
-void Unk_004998c0(void);
-void FUN_004a2190(void);
-void Unk_004998d0(void);
-void Credits_UpdateMenu(MENU_s *menu);
-
-// GLOBAL: LEGOBATMAN 0x00941090
-MENUFNINFO g_unk00941090[28] = {
-    {0, (MENUFN)Unk_004b3c50, FUN_004b3d60, FUN_004b3c60, 0, -1, -1, 0, 0, 0},
-    {1, MenuEnterNewGame, FUN_004b32d0, FUN_004b2f10, 0, -1, -1, 0, 1, 0},
-    {2, 0, FUN_004b40f0, FUN_004b3e80, 0, -1, -1, 0, 0, 0},
-    {3, 0, MenuDrawPauseRestart, FUN_004b42e0, 0, -1, -1, 0, 0, 0},
-    {4, (MENUFN)FUN_004b22b0, MenuDrawOptions, FUN_004b2300,
-     (MENUFN)Unk_004b2a00, 0, 0, 0, 1, 1},
-    {5, 0, MenuDrawExtras, (MENUFN)Unk_005ceeb0, 0, 0, 0, 0, 0, 0},
-    {6, 0, FUN_004b46c0, FUN_004b4480, 0, -1, -1, 0, 0, 0},
-    {7, 0, MenuDrawSelectLanguage, FUN_004b34d0, 0, 0, 0, 0, 0, 0},
-    {8, MenuInitMissions, MenuDrawMissions, MenuUpdateMissions, 0, -1, -1, 0, 0,
-     0},
-    {9, 0, MenuDrawEndMission, MenuUpdateEndMission, 0, -1, -1, 0, 0, 0},
-    {10, 0, (MENUFN)MenuDrawEndChallenge, (MENUFN)MenuUpdateEndChallenge, 0, -1,
-     -1, 0, 0, 0},
-    {11, 0, Arcade_DrawEndMenu, Unk_00494350, 0, -1, -1, 0, 0, 0},
-    {12, (MENUFN)FUN_00610110, (MENUFN)FUN_00612340, (MENUFN)FUN_00614400, 0,
-     -1, -1, 0, 0, 0},
-    {13, 0, FUN_004b4c50, FUN_004b4a70, 0, -1, -1, 0, 0, 0},
-    {14, 0, MenuDrawMiniKit, (MENUFN)Unk_004b4db0, 0, -1, -1, 0, 0, 0},
-    {15, 0, FUN_004b54b0, Unk_004b4dc0, 0, -1, -1, 0, 0, 0},
-    {16, (MENUFN)Unk_00499220, (MENUFN)Unk_00499250, (MENUFN)Unk_004a1e10, 0,
-     -1, -1, 0, 0, 0},
-    {17, (MENUFN)Unk_00499850, (MENUFN)FUN_004a2150, (MENUFN)Unk_004a33d0, 0,
-     -1, -1, 0, 0, 0},
-    {18, (MENUFN)Unk_00499860, (MENUFN)FUN_004a2170, (MENUFN)Unk_004a33e0, 0,
-     -1, -1, 0, 0, 0},
-    {19, (MENUFN)Unk_004998c0, (MENUFN)FUN_004a2190, (MENUFN)Unk_004998d0, 0,
-     -1, -1, 0, 0, 0},
-    {20, 0, 0, (MENUFN)Credits_UpdateMenu, 0, -1, -1, 0, 0, 0},
-    {21, 0, MenuDrawBonusWin, FUN_004b5790, 0, -1, -1, 0, 0, 0},
-    {22, 0, MenuDrawBonusComplete, FUN_004b58c0, 0, -1, -1, 0, 0, 0},
-    {23, FUN_004b3a40, (MENUFN)Unk_004b3a70, MenuUpdateControlSetup,
-     (MENUFN)Unk_004b3c40, 0, 0, 0, 0, 0},
-    {24, (MENUFN)MenuPlayBonusSfx, (MENUFN)Unk_004b3a70, FUN_004b3be0,
-     (MENUFN)Unk_004b3c40, 0, 0, 0, 0, 0},
-    {25, 0, FUN_004b5a70, FUN_004b59c0, 0, -1, -1, 0, 0, 0},
-    {26, 0, FUN_004b5c70, FUN_004b5b60, 0, -1, -1, 0, 0, 0},
-    {27, 0, MenuE3DrawConfirmReset, FUN_004b5d20, 0, -1, -1, 0, 0, 0},
-};

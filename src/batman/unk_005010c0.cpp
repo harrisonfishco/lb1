@@ -4,13 +4,9 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include <string.h>
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005010c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-#include "../nu2api/numath/nuvec.h"
 struct Slot005010c0 {
   i32 i0;
   u8 pad4;
@@ -27,14 +23,66 @@ struct Slot005010c0 {
   char pad44[4];
   i32 v48[3];
 };
+struct Unk005014a0Info {
+  char pad0[0x9db];
+  u8 b9db;
+};
+struct Unk005014a0Obj {
+  char pad0[0x5c];
+  f32 pos5c[3];
+  char pad68[0x1fc - 0x68];
+  u32 f1fc;
+  char pad200[0x228 - 0x200];
+  f32 f228;
+  char pad22c[0x24c - 0x22c];
+  i8 b24c;
+  u8 b24d;
+  char pad24e[0x254 - 0x24e];
+  u8 b254;
+  char pad255[2];
+  u8 b257;
+  char pad258[0x2a4 - 0x258];
+  f32 f2a4;
+  char pad2a8[0x1158 - 0x2a8];
+  Unk005014a0Info *f1158;
+  char pad115c[0x15b0 - 0x115c];
+  u16 f15b0;
+};
+
+// GLOBAL: LEGOBATMAN 0x0085e098
+static f32 g_unk0085e098 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0085e09c
+static nuvec_s g_unk0085e09c = {2.0f, 2.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x0085e0ac
+static f32 g_unk0085e0ac = 0.82f;
+// GLOBAL: LEGOBATMAN 0x009ce74c
+u8 g_unk009ce74c = 0;
+// GLOBAL: LEGOBATMAN 0x009ce74d
+u8 g_unk009ce74d = 0;
+// GLOBAL: LEGOBATMAN 0x009ce74e
+u8 g_unk009ce74e = 0;
+// GLOBAL: LEGOBATMAN 0x009ce74f
+u8 g_unk009ce74f = 0;
+// The init clears 0x10 bytes from here: this pointer and g_unk009ce754, which
+// only match as two variables.
+// GLOBAL: LEGOBATMAN 0x009ce750
+Slot005010c0 *g_unk009ce750[4] = {0};
+// GLOBAL: LEGOBATMAN 0x009ce754
+i32 g_unk009ce754[3] = {0}; // a nuhspecial_s
+// GLOBAL: LEGOBATMAN 0x009ce760
+i32 g_aabGhostCount = 0;
+// GLOBAL: LEGOBATMAN 0x009ce764
+Unk005014a0Obj *g_aabGhosts[7] = {0};
+// GLOBAL: LEGOBATMAN 0x009ce780
+u8 g_unk009ce780 = 0;
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_005010c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 extern f32 g_unk0095fd30;
 extern f32 g_unk0095fd34;
-// The init clears 0x10 bytes from here: this pointer and g_unk009ce754, which
-// only match as two variables.
-Slot005010c0 *g_unk009ce750[4];
-i32 g_unk009ce754[3]; // a nuhspecial_s
 struct nuhspecial_s;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
@@ -73,13 +121,6 @@ static __forceinline void Vec4Set_005010c0(f32 *dst, f32 x, f32 y, f32 z,
   dst[2] = t[2];
   dst[3] = t[3];
 }
-
-// GLOBAL: LEGOBATMAN 0x0085e098
-static f32 g_unk0085e098 = 2.0f;
-// GLOBAL: LEGOBATMAN 0x0085e09c
-static nuvec_s g_unk0085e09c = {2.0f, 2.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0085e0ac
-static f32 g_unk0085e0ac = 0.82f;
 
 static __forceinline i16 Angle_005010c0(f32 sine) {
   i16 a = 0x4000;
@@ -171,32 +212,6 @@ void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,
                                        i32 count, f32 duration,
                                        numtx_s *emitter, numtx_s *particle,
                                        u16 priority, i8 flags);
-
-struct Unk005014a0Info {
-  char pad0[0x9db];
-  u8 b9db;
-};
-struct Unk005014a0Obj {
-  char pad0[0x5c];
-  f32 pos5c[3];
-  char pad68[0x1fc - 0x68];
-  u32 f1fc;
-  char pad200[0x228 - 0x200];
-  f32 f228;
-  char pad22c[0x24c - 0x22c];
-  i8 b24c;
-  u8 b24d;
-  char pad24e[0x254 - 0x24e];
-  u8 b254;
-  char pad255[2];
-  u8 b257;
-  char pad258[0x2a4 - 0x258];
-  f32 f2a4;
-  char pad2a8[0x1158 - 0x2a8];
-  Unk005014a0Info *f1158;
-  char pad115c[0x15b0 - 0x115c];
-  u16 f15b0;
-};
 struct Unk005014a0Ent {
   char pad0[0x17];
   u8 b17;
@@ -234,29 +249,15 @@ struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x0093655c
-u16 g_unk0093655c = 65535;
+extern u16 g_unk0093655c;
 // GLOBAL: LEGOBATMAN 0x00936560
-u16 g_unk00936560 = 65535;
+extern u16 g_unk00936560;
 // GLOBAL: LEGOBATMAN 0x00936540
 extern u16 g_unk00936540;
 // GLOBAL: LEGOBATMAN 0x009363fc
 extern i16 g_unk009363fc;
 // GLOBAL: LEGOBATMAN 0x00936564
-u16 g_unk00936564 = 65535;
-// GLOBAL: LEGOBATMAN 0x009ce780
-u8 g_unk009ce780;
-// GLOBAL: LEGOBATMAN 0x009ce74c
-u8 g_unk009ce74c;
-// GLOBAL: LEGOBATMAN 0x009ce74d
-u8 g_unk009ce74d;
-// GLOBAL: LEGOBATMAN 0x009ce74e
-u8 g_unk009ce74e;
-// GLOBAL: LEGOBATMAN 0x009ce74f
-u8 g_unk009ce74f;
-// GLOBAL: LEGOBATMAN 0x009ce760
-i32 g_aabGhostCount;
-// GLOBAL: LEGOBATMAN 0x009ce764
-Unk005014a0Obj *g_aabGhosts[7];
+extern u16 g_unk00936564;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 

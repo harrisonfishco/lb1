@@ -10,6 +10,69 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+// The rest of this TU is the Mac's Lever file (.. Levers_RegisterGizmo
+// 0x5bb4f0, Lever_MoveCode); callbacks named by their RegisterGizmo slot.
+
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/nulist.h"
+#include "leveldata_unk.h"
+#include "worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00960044
+f32 g_unk00960044 = 0.1441f;
+// GLOBAL: LEGOBATMAN 0x00960048
+i32 lever_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x0096004c
+i32 g_unk0096004c = -1; // lever platform type
+// GLOBAL: LEGOBATMAN 0x00960050
+char *Lever_OutputName = "Down";
+// GLOBAL: LEGOBATMAN 0x00ab07f4
+GIZMOTYPES *gizmotypes = 0;
+// GLOBAL: LEGOBATMAN 0x00ab07f8
+u32 LEGO_AIPATHCNX_VARIANT_FLAG0 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab07fc
+u32 LEGO_AIPATHCNX_VARIANT_FLAG1 = 0; // climb
+// GLOBAL: LEGOBATMAN 0x00ab0800
+u32 LEGO_AIPATHCNX_BLOCKAGE = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0804
+u32 LEGO_AIPATHCNX_UNK1000000 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0808
+u32 g_unk00ab0808 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab080c
+u32 LEGO_AIPATHCNX_WALLSHUFFLE = 0; // wall shuffle
+// blockage
+// GLOBAL: LEGOBATMAN 0x00ab0810
+u32 LEGO_AIPATHCNX_JUMP = 0; // jump
+// GLOBAL: LEGOBATMAN 0x00ab0814
+u32 g_unk00ab0814 = 0; // glide
+// GLOBAL: LEGOBATMAN 0x00ab0818
+u32 LEGO_AIPATHCNX_FORGOODIES = 0;
+// GLOBAL: LEGOBATMAN 0x00ab081c
+u32 LEGO_AIPATHCNX_FORBADDIES = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0820
+u32 LEGO_AIPATHCNX_BIGJUMP = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0824
+u32 LEGO_AIPATHCNX_REQUIRESPERMISSION = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0828
+u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK = 0;
+// GLOBAL: LEGOBATMAN 0x00ab082c
+u32 LEGO_AIPATHCNX_JUMP_NOW = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0830
+u32 LEGO_AIPATHCNX_DONT_JUMP_NOW = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0834
+u32 LEGO_AIPATHCNX_UNK2000000 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0838
+u32 g_unk00ab0838 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab083c
+u32 LEGO_AIPATHCNX_UNK8 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0840
+i32 g_unk00ab0840 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0844
+i32 g_unk00ab0844 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0848
+f32 DrawBuildUpTime = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x005b9e30
 static f32 NuFabs(f32 f);
@@ -28,16 +91,6 @@ void Unk_InlineUser_005b9e30(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's Lever file (.. Levers_RegisterGizmo
-// 0x5bb4f0, Lever_MoveCode); callbacks named by their RegisterGizmo slot.
-
-#include "../nu2api/nu3d/nuspecial.h"
-#include "../nu2api/nucore/nulist.h"
-#include "leveldata_unk.h"
-#include "worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct LEVER_s {
   u8 pad0[0x40];
@@ -88,9 +141,6 @@ typedef struct LEVERPROGRESS_s {
   u32 visible[1]; // 0x08
 } LEVERPROGRESS;
 
-// GLOBAL: LEGOBATMAN 0x00960050
-char *Lever_OutputName = "Down";
-
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
@@ -119,9 +169,6 @@ static void Lever_SetColour(LEVER *lever) {
   else if (lever->colour_code == 'l')
     lever->colour = g_unk00963200[8];
 }
-
-// GLOBAL: LEGOBATMAN 0x00960044
-f32 g_unk00960044 = 0.1441f;
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -192,9 +239,6 @@ i32 Levers_Load(void *world_ptr, void *unused) {
   }
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x0096004c
-i32 g_unk0096004c = -1; // lever platform type
 
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
@@ -750,9 +794,6 @@ void Levers_Update(void *world_ptr, void *unused, f32 dt) {
       lever->fac = SeekLinearF(lever->fac, target, FRAMETIME * 4.0f);
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00960048
-i32 lever_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x005bb4f0
 ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id) {

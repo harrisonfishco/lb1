@@ -27,6 +27,106 @@ struct NuTexAnmProg;
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "splinepos_unk.h"
+// The camera position is its matrix row 3 (+0x30).
+#include "../nu2api/nu3d/nucamera.h"
+#include "../nu2api/nufile/nufpar.h"
+
+struct USEFULMTL_s {
+  u8 pad0[0x40];
+  u32 filter_mode : 4; // 0x40
+  u32 attrib4 : 10;
+  u32 z_mode : 2;
+  u32 attrib16 : 2;
+  u32 attrib18 : 1;
+  u32 attrib19 : 13;
+};
+struct DcoModel {
+  u8 pad0[0x14];
+  void *points_of_interest[1]; // 0x14
+};
+typedef struct FLOORTARGETOBJ_s {
+  nuhspecial_s special; // 0x00
+  f32 period;           // 0x0c
+  u16 angle;            // 0x10
+  u16 pad12;
+} FLOORTARGETOBJ;
+typedef struct FLOORTARGET_s {
+  FLOORTARGETOBJ obj[2]; // 0x00
+  f32 cycle;             // 0x28
+  f32 timer;             // 0x2c
+} FLOORTARGET;
+struct NURAND_s {
+  i32 value;
+};
+struct OPTIONSSAVE_s;
+
+// GLOBAL: LEGOBATMAN 0x0095fd14
+nuvec_s v100 = {1.0f};
+// GLOBAL: LEGOBATMAN 0x0095fd20
+nuvec_s v010 = {0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+nuvec_s v001 = {0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x0095fd38
+nuvec_s g_unk0095fd38 = {1.0f, 1.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x0095fd44
+u32 LAYER_HOVERIGNORE = 0xffffffff;
+// annotated in batman/aiactions_unk.cpp (0x00ad68ec)
+// GLOBAL: LEGOBATMAN 0x0095fd48
+u64 CharacterMaskAll = 18446744073709551615ll;
+// GLOBAL: LEGOBATMAN 0x0095fd58
+NURAND_s GAMERAND = {0x1f3ad27f};
+// GLOBAL: LEGOBATMAN 0x0095fd60
+i32 dco_id = -1;
+// GLOBAL: LEGOBATMAN 0x0095fd64
+f32 dco_reflectcoord = 2000000.0f;
+// GLOBAL: LEGOBATMAN 0x0095fd6c
+static FLOORTARGET FloorTarget = {{}, 0.5f};
+// GLOBAL: LEGOBATMAN 0x0095fe40
+i32 g_unk0095fe40 = 3;
+// GLOBAL: LEGOBATMAN 0x0095fe44
+f32 g_unk0095fe44 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00aa0558
+i32 i_temp_xrot = 0;
+// GLOBAL: LEGOBATMAN 0x00aa055c
+i16 temp_zrot = 0;
+// Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
+// is x then z, so pairing its names by address is off by a slot.
+// GLOBAL: LEGOBATMAN 0x00aa0560
+u16 temp_xrot = 0;
+// GLOBAL: LEGOBATMAN 0x00aa0568
+char ConfigBuffer[65536] = {0};
+// GLOBAL: LEGOBATMAN 0x00ab0568
+u16 temp_yrot = 0;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+nuvec_s v000 = {0};
+// GLOBAL: LEGOBATMAN 0x00ab0578
+OPTIONSSAVE_s *Game_OptionsSave = 0;
+// GLOBAL: LEGOBATMAN 0x00ab057c
+APIDEBRISSYS_s *perm_debrissys = 0;
+// Saga's name; the Mac target is the static MatrixReflection_CanOverride(),
+// which takes no arguments.
+// GLOBAL: LEGOBATMAN 0x00ab0580
+i32 (*MatrixReflection_CanOverrideFn)(void) = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0584
+i32 texanimbits = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0588
+void *dco_gcdata = 0;
+// GLOBAL: LEGOBATMAN 0x00ab058c
+DcoModel *dco_cmodel = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0590
+i32 dco_reflectaxis = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0594
+u16 dco_prerotatez = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0598
+i32 dco_locatorposonly = 0;
+// GLOBAL: LEGOBATMAN 0x00ab059c
+i32 dco_normalize = 0;
+// GLOBAL: LEGOBATMAN 0x00ab05a0
+i32 DisguiseAdjustFn = 0;
+// GLOBAL: LEGOBATMAN 0x00ab05a4
+USEFULMTL_s *SolidMtl = 0;
+// GLOBAL: LEGOBATMAN 0x00ab05a8
+USEFULMTL_s *SolidMtl3D = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005adfa0
@@ -75,8 +175,6 @@ i32 getqseed(void) { return qseed; }
 struct NURAND;
 
 struct NURAND_s;
-// GLOBAL: LEGOBATMAN 0x0095fd58
-extern NURAND_s GAMERAND;
 
 extern "C" void srand(unsigned int seed);
 void NuRandSeed(unsigned int seed);
@@ -134,20 +232,6 @@ void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
   result->y = current->y + (target->y - current->y) * rate;
   result->z = current->z + (target->z - current->z) * rate;
 }
-
-// GLOBAL: LEGOBATMAN 0x00ab0568
-u16 temp_yrot;
-
-// GLOBAL: LEGOBATMAN 0x00aa0558
-i32 i_temp_xrot;
-
-// Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
-// is x then z, so pairing its names by address is off by a slot.
-// GLOBAL: LEGOBATMAN 0x00aa0560
-u16 temp_xrot;
-
-// GLOBAL: LEGOBATMAN 0x00aa055c
-i16 temp_zrot;
 
 // FUNCTION: LEGOBATMAN 0x005ae2e0
 void CapVec(nuvec_s *input, float maximum, nuvec_s *output) {
@@ -335,9 +419,6 @@ u16 TurnRotAntiClockwise(u16 current, u16 target, i32 rate) {
   return from - step;
 }
 
-// GLOBAL: LEGOBATMAN 0x0095fd2c
-nuvec_s v001 = {0.0f, 0.0f, 1.0f};
-
 // FUNCTION: LEGOBATMAN 0x005ae950
 f32 PushingTowardsAngle(u16 input_angle, u16 direction) {
   NUVEC input, target;
@@ -355,9 +436,6 @@ void AnglesBetweenPoints(nuvec_s *from, nuvec_s *to, u16 *vertical,
   *vertical = NuAtan2D(y, NuFsqrt(x * x + z * z));
   *horizontal = NuAtan2D(x, z);
 }
-
-// GLOBAL: LEGOBATMAN 0x0095fd14
-nuvec_s v100 = {1.0f};
 
 // FUNCTION: LEGOBATMAN 0x005aea20
 i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
@@ -426,11 +504,6 @@ void RotateGameMatrix(numtx_s *matrix, i32 order, u16 x, u16 y, u16 z) {
     break;
   }
 }
-
-// Saga's name; the Mac target is the static MatrixReflection_CanOverride(),
-// which takes no arguments.
-// GLOBAL: LEGOBATMAN 0x00ab0580
-i32 (*MatrixReflection_CanOverrideFn)(void);
 
 // FUNCTION: LEGOBATMAN 0x005aed70
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
@@ -526,8 +599,6 @@ struct CHARPLATFORMSYS_s {
 
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x0095fd44
-u32 LAYER_HOVERIGNORE = 0xffffffff;
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
@@ -570,10 +641,6 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
     PlatOnOff(disabled_platforms[i], 1);
   return shadow_height;
 }
-
-// The camera position is its matrix row 3 (+0x30).
-#include "../nu2api/nu3d/nucamera.h"
-#include "../nu2api/nufile/nufpar.h"
 
 // GLOBAL: LEGOBATMAN 0x00a96128
 extern NUCAMERA *pNuCam;
@@ -1604,7 +1671,7 @@ NuTexAnmProg *NuTexAnimProgReadScript(char *path, variptr_u *buffer,
                                       variptr_u end, i32 fps);
 
 // GLOBAL: LEGOBATMAN 0x00a958a4
-variptr_u permbuffer_ptr;
+extern variptr_u permbuffer_ptr;
 
 // GLOBAL: LEGOBATMAN 0x00a95fec
 extern f32 DEFAULTFPS;
@@ -1635,9 +1702,6 @@ void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
   for (u32 i = 0; i < count; i++)
     NuTexAnimProgReadScript(names[i], buffer, end, (i32)DEFAULTFPS);
 }
-
-// GLOBAL: LEGOBATMAN 0x00ab0584
-i32 texanimbits;
 
 // Name after saga (0x712c70).
 void NuTexAnimSetSignals(u32 signals);
@@ -1762,31 +1826,10 @@ i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
   return NuSpecialDrawAt(special, matrix);
 }
 
-struct USEFULMTL_s {
-  u8 pad0[0x40];
-  u32 filter_mode : 4; // 0x40
-  u32 attrib4 : 10;
-  u32 z_mode : 2;
-  u32 attrib16 : 2;
-  u32 attrib18 : 1;
-  u32 attrib19 : 13;
-};
-
 // Names after saga (0x727d90, 0x727dd0).
 numtl_s *NuMtlCreate(i32 count);
 numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
-
-// GLOBAL: LEGOBATMAN 0x00ab05a4
-USEFULMTL_s *SolidMtl;
-
-// GLOBAL: LEGOBATMAN 0x00ab05a8
-USEFULMTL_s *SolidMtl3D;
-
-struct DcoModel {
-  u8 pad0[0x14];
-  void *points_of_interest[1]; // 0x14
-};
 struct DcoLevel {
   u8 pad0[0xd0];
   f32 reflection_y; // 0xd0
@@ -1808,25 +1851,6 @@ struct DcoCutScene {
   u8 pad0[8];
   i16 object_id;
 };
-extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x0095fd60
-i32 dco_id = -1;
-// GLOBAL: LEGOBATMAN 0x0095fd64
-f32 dco_reflectcoord = 2000000.0f;
-// GLOBAL: LEGOBATMAN 0x00ab0588
-void *dco_gcdata;
-// GLOBAL: LEGOBATMAN 0x00ab058c
-DcoModel *dco_cmodel;
-// GLOBAL: LEGOBATMAN 0x00ab0590
-i32 dco_reflectaxis;
-// GLOBAL: LEGOBATMAN 0x00ab0594
-u16 dco_prerotatez;
-// GLOBAL: LEGOBATMAN 0x00ab0598
-i32 dco_locatorposonly;
-// GLOBAL: LEGOBATMAN 0x00ab059c
-i32 dco_normalize;
-// GLOBAL: LEGOBATMAN 0x00ab05a0
-i32 DisguiseAdjustFn;
 struct LEVELOBJECT;
 // GLOBAL: LEGOBATMAN 0x00aca8dc
 extern LEVELOBJECT *ObjTabList;
@@ -2107,24 +2131,8 @@ void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier) {
   *total = (u32)sum;
 }
 
-typedef struct FLOORTARGETOBJ_s {
-  nuhspecial_s special; // 0x00
-  f32 period;           // 0x0c
-  u16 angle;            // 0x10
-  u16 pad12;
-} FLOORTARGETOBJ;
-
-typedef struct FLOORTARGET_s {
-  FLOORTARGETOBJ obj[2]; // 0x00
-  f32 cycle;             // 0x28
-  f32 timer;             // 0x2c
-} FLOORTARGET;
-
-// GLOBAL: LEGOBATMAN 0x0095fd6c
-static FLOORTARGET FloorTarget = {{}, 0.5f};
-
 // GLOBAL: LEGOBATMAN 0x00a958ac
-nugscn_s *things_scene;
+extern nugscn_s *things_scene;
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
@@ -2212,9 +2220,6 @@ struct nuvtx_tc1_s {
 
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
-// GLOBAL: LEGOBATMAN 0x0095fe40
-i32 g_unk0095fe40 = 3;
-
 // FUNCTION: LEGOBATMAN 0x005b2600
 void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
                     numtl_s *material) {
@@ -2271,9 +2276,6 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
                             numtl_s *material, u32 colour, f32 d);
 
-// GLOBAL: LEGOBATMAN 0x0095fe44
-f32 g_unk0095fe44 = 0.5f;
-
 // FUNCTION: LEGOBATMAN 0x005b2890
 void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
                       i32 unused, numtl_s *material, f32 a, f32 b, u8 shade) {
@@ -2292,9 +2294,9 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
 }
 
 // GLOBAL: LEGOBATMAN 0x00a958a8
-variptr_u permbuffer_end;
+extern variptr_u permbuffer_end;
 // GLOBAL: LEGOBATMAN 0x00a958b0
-void *things_terrain;
+extern void *things_terrain;
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);
@@ -2382,9 +2384,3 @@ void Unk_005b2cc0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005b2cd0
 void Unk_005b2cd0(char *unused0, char *unused1) {}
-
-struct NURAND_s {
-  i32 value;
-};
-// GLOBAL: LEGOBATMAN 0x0095fd58
-NURAND_s GAMERAND = {0x1f3ad27f};

@@ -1,68 +1,22 @@
 // nu2api/gamelib/unk_0067e270.cpp: TU of unknown name, found by its
 // header-static copies (the functions after them are not matched yet).
 
-#include "../nucore/nustring.h"
-#include "../numath/nuinline_unk.h"
-#include "../numath/nutrig.h"
-#include "../numath/nutrig_unk.h"
-#include <math.h>
-#include <string.h>
-
-// FUNCTION: LEGOBATMAN 0x0067e270
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0067e290
-static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x0067e2d0
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0067e370
-static f32 NuCosApprox(i32 angle);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0067e270(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-}
-
+#include "../nu3d/nuhspecial.h"
 #include "../nucore/common.h"
+#include "../nucore/nustring.h"
 #include "../nufile/nufpar.h"
+#include "../numath/nuinline_unk.h"
 #include "../numath/numath_types.h"
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
-#include <stddef.h>
-
+#include "../numath/nutrig.h"
+#include "../numath/nutrig_unk.h"
 #include "../numath/nuvec.h"
 #include "socksys_unk.h"
+#include <math.h>
+#include <stddef.h>
+#include <string.h>
 
-// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
-typedef struct nugspline_s { // size 0xc
-  i16 length;                // 0x0
-  i16 pt_size;               // 0x2
-  char *name;                // 0x4
-  NUVEC *pts;                // 0x8
-} NUGSPLINE;
-
-typedef struct nugscn_s NUGSCN;
-
-NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
-i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
-i32 NuFParGetLine(NUFPAR *parser);
-i32 NuFParGetWord(NUFPAR *parser);
-i32 NuFParGetInt(NUFPAR *parser);
-f32 NuFParGetFloat(NUFPAR *parser);
-i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
-void NuFParDestroy(NUFPAR *parser);
-
-// GLOBAL: LEGOBATMAN 0x02a14dcc
-NUGSCN *sockpar_scene;
-// GLOBAL: LEGOBATMAN 0x00ad39b8
-static VARIPTR *sockpar_buffer_ptr = 0;
-// GLOBAL: LEGOBATMAN 0x00ad39cc
-static VARIPTR *sockpar_buffer_end = 0;
-// GLOBAL: LEGOBATMAN 0x02a14e2c
-SOCK *sockpar_sock;
 // GLOBAL: LEGOBATMAN 0x009693f8
 void SockParCircuit(NUFPAR *, void *);
 void Unk_00680100(NUFPAR *parser, void *);
@@ -130,6 +84,34 @@ typedef struct nufpcomjmp_s {
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
 
+// GLOBAL: LEGOBATMAN 0x009693c0
+static const char *tSockCAM = "sock_cam_";
+// GLOBAL: LEGOBATMAN 0x009693c4
+static const char *tSockA = "sock_a_";
+// GLOBAL: LEGOBATMAN 0x009693c8
+static const char *tSockB = "sock_b_";
+// GLOBAL: LEGOBATMAN 0x009693cc
+static const char *tSockC = "sock_c_";
+// GLOBAL: LEGOBATMAN 0x009693d0
+static const char *tSockD = "sock_d_";
+// GLOBAL: LEGOBATMAN 0x009693d4
+static const char *tSockMID = "sock_mid_";
+// GLOBAL: LEGOBATMAN 0x009693d8
+static const char *tSockLEFT = "sock_left_";
+// GLOBAL: LEGOBATMAN 0x009693dc
+static const char *tSockRIGHT = "sock_right_";
+// GLOBAL: LEGOBATMAN 0x009693e0
+static const char *tSockLOOK = "sock_look_";
+// GLOBAL: LEGOBATMAN 0x009693e4
+static const char *tSockLATERAL = "sock_lateral_";
+// GLOBAL: LEGOBATMAN 0x009693e8
+static const char *tSockTRACKIN = "sock_trackin_";
+// GLOBAL: LEGOBATMAN 0x009693ec
+static const char *tSockLIMIT = "sock_limit_";
+// GLOBAL: LEGOBATMAN 0x009693f0
+i32 complexsockposition_forcesock = -1;
+// GLOBAL: LEGOBATMAN 0x009693f4
+i32 LastSingleSockWeWereIn = -1;
 // GLOBAL: LEGOBATMAN 0x009693f8
 NUFPCOMJMP SockSys_ConfigKeywords[] = {
     {"circuit", (void (*)(NUFPAR *))SockParCircuit},
@@ -194,9 +176,76 @@ NUFPCOMJMP SockSys_ConfigKeywords[] = {
     {"GAME", (void (*)(NUFPAR *))Unk_00680bc0},
     {0, 0},
 };
+// GLOBAL: LEGOBATMAN 0x009695e0
+NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x009695ec
+NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
+// GLOBAL: LEGOBATMAN 0x009695f8
+NUVEC LightingUnitDirection = {1.0f};
+// GLOBAL: LEGOBATMAN 0x00969604
+nuvec_s g_unk00969604 = {0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00ad39b8
+static VARIPTR *sockpar_buffer_ptr = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39bc
+u32 g_unk00ad39bc[1] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad39c0
+NUVEC temp_sockmidpos = {0};
+// GLOBAL: LEGOBATMAN 0x00ad39cc
+static VARIPTR *sockpar_buffer_end = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39d0
+NUVEC temp_sockcampos = {0};
+// GLOBAL: LEGOBATMAN 0x00ad39dc
+void *g_unk00ad39dc = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39e0
+f32 NuPowKeyY[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad3a60
+f32 NuPowVal[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad3ae0
+f32 NuPowKeyX[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad3b60
+nuvec_s APIObjectZeroMomentumPC = {0};
 
-#include "../nu3d/nuhspecial.h"
-#include "../numath/nuvec.h"
+// FUNCTION: LEGOBATMAN 0x0067e270
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x0067e290
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x0067e2d0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0067e370
+static f32 NuCosApprox(i32 angle);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_0067e270(f32 *v, f32 a, i32 i) {
+  v[2] = NuFabs(a);
+  v[3] = NuFdiv(a, v[4]);
+  v[0] = NuSinApprox(i);
+  v[1] = NuCosApprox(i);
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
+typedef struct nugspline_s { // size 0xc
+  i16 length;                // 0x0
+  i16 pt_size;               // 0x2
+  char *name;                // 0x4
+  NUVEC *pts;                // 0x8
+} NUGSPLINE;
+
+typedef struct nugscn_s NUGSCN;
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
+i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
+void NuFParDestroy(NUFPAR *parser);
+
+// GLOBAL: LEGOBATMAN 0x02a14dcc
+NUGSCN *sockpar_scene;
+// GLOBAL: LEGOBATMAN 0x02a14e2c
+SOCK *sockpar_sock;
 
 // from saga-pc nu2api/socksysall.c
 static i32 SockAngleDifference(u16 from, u16 to) {
@@ -315,30 +364,6 @@ f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a,
 typedef i32 NUANG;
 
 extern "C" int sprintf(char *, const char *, ...);
-// GLOBAL: LEGOBATMAN 0x009693c0
-static const char *tSockCAM = "sock_cam_";
-// GLOBAL: LEGOBATMAN 0x009693c4
-static const char *tSockA = "sock_a_";
-// GLOBAL: LEGOBATMAN 0x009693c8
-static const char *tSockB = "sock_b_";
-// GLOBAL: LEGOBATMAN 0x009693cc
-static const char *tSockC = "sock_c_";
-// GLOBAL: LEGOBATMAN 0x009693d0
-static const char *tSockD = "sock_d_";
-// GLOBAL: LEGOBATMAN 0x009693d4
-static const char *tSockMID = "sock_mid_";
-// GLOBAL: LEGOBATMAN 0x009693d8
-static const char *tSockLEFT = "sock_left_";
-// GLOBAL: LEGOBATMAN 0x009693dc
-static const char *tSockRIGHT = "sock_right_";
-// GLOBAL: LEGOBATMAN 0x009693e0
-static const char *tSockLOOK = "sock_look_";
-// GLOBAL: LEGOBATMAN 0x009693e4
-static const char *tSockLATERAL = "sock_lateral_";
-// GLOBAL: LEGOBATMAN 0x009693e8
-static const char *tSockTRACKIN = "sock_trackin_";
-// GLOBAL: LEGOBATMAN 0x009693ec
-static const char *tSockLIMIT = "sock_limit_";
 NUGSPLINE *NuSplineFind(NUGSCN *scene, char *name);
 void Unk_0067e260(void);
 #define SOCK_FLAG_NO_CD 1
@@ -638,11 +663,6 @@ i32 SockSysTrackInSplineInfo(SOCKSYS *system, SOCKPOSITION *position,
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad39c0
-NUVEC temp_sockmidpos;
-// GLOBAL: LEGOBATMAN 0x00ad39d0
-NUVEC temp_sockcampos;
-
 // FUNCTION: LEGOBATMAN 0x0067f0b0
 static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
   SOCK *sock;
@@ -707,7 +727,7 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position,
 i32 TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy);
 f32 FUN_0067e680(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e);
 // GLOBAL: LEGOBATMAN 0x02a14f60
-u32 TempSLoc[2];
+extern u32 TempSLoc[2];
 
 // FUNCTION: LEGOBATMAN 0x0067f3a0
 static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point,
@@ -961,9 +981,9 @@ SOCKPOSITION *TempBestSPos;
 // GLOBAL: LEGOBATMAN 0x02a14e40
 SOCKPOSITION TempSPosList[4];
 // GLOBAL: LEGOBATMAN 0x02a14e18
-i32 TempSPosCount;
+extern i32 TempSPosCount;
 // GLOBAL: LEGOBATMAN 0x02a14e20
-NUVEC temp_pos;
+extern NUVEC temp_pos;
 
 // FUNCTION: LEGOBATMAN 0x0067fb30
 void ComplexSockAngles(SOCKROT *angles) {
@@ -1584,9 +1604,6 @@ i32 SockParCamCutPlayerReset(NUFPAR *parser, void *) {
                   parser->word_buf);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad39dc
-void *g_unk00ad39dc;
-
 // FUNCTION: LEGOBATMAN 0x00680bc0
 void Unk_00680bc0(NUFPAR *parser, void *) {
   if ((*(void (*(*))(NUFPAR *parser, SOCK *sock))&g_unk00ad39dc)) {
@@ -1720,8 +1737,6 @@ void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second,
   result->y = (second->y - first->y) * ratio + first->y;
   result->z = (second->z - first->z) * ratio + first->z;
 }
-
-u32 g_unk00ad39bc[1];
 
 // FUNCTION: LEGOBATMAN 0x00680ee0
 f32 CalculateDistanceToNearestSide(NUVEC *position, SOCKPOSITION *resolved,
@@ -2316,9 +2331,6 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009693f0
-i32 complexsockposition_forcesock = -1;
 
 // FUNCTION: LEGOBATMAN 0x00682430
 void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock,
@@ -2927,9 +2939,6 @@ struct SockCameraResult { // size 0x64
   f32 shake;              // 0x5c
   f32 separation;         // 0x60
 };
-
-// GLOBAL: LEGOBATMAN 0x009693f4
-i32 LastSingleSockWeWereIn = -1;
 
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x006839d0

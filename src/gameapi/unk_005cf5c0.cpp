@@ -5,7 +5,249 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
+
+struct Unk005cfd70Res {
+  char pad0[0xc];
+  i32 *list;
+};
+struct Unk5cfc30Inner {
+  char pad0[0x24];
+  char *p24;
+};
+struct Unk5cfc30Arr {
+  char pad0[0x14];
+  i32 slots[1];
+};
+struct Mtx5cfc30 {
+  f32 m[12];
+  nuvec_s translation;
+  f32 w;
+};
+struct Unk5cfc30Obj {
+  char pad0[0x50];
+  Unk5cfc30Arr *p50;
+  Unk5cfc30Inner *p54;
+  char pad58[4];
+  f32 f5c;
+  char pad60[4];
+  f32 f64;
+  char pad68[0x80 - 0x68];
+  f32 f80;
+  char pad84[4];
+  f32 f88;
+  char pad8c[0x21c - 0x8c];
+  f32 f21c;
+  char pad220[0x258 - 0x220];
+  u8 b258;
+  char pad259[0xb98 - 0x259];
+  Mtx5cfc30 locators[1];
+};
+struct CharacterConfig {
+  char pad0[0xc0];
+  f32 jump_speed; // 0xc0
+  char padc4[4];
+  f32 jump_height;       // 0xc8
+  f32 second_jump_speed; // 0xcc
+  char padd0[4];
+  f32 second_jump_height; // 0xd4
+  char padd8[4];
+  f32 jump_hold_duration; // 0xdc
+  char pade0[0x13c - 0xe0];
+  u32 flags_13c;
+  char pad140[4];
+  u32 flags_144;
+  u32 flags_148;
+  char pad14c[0x22b - 0x14c];
+  u8 hover_fall_mode; // 0x22b
+};
+struct CharacterData {
+  char pad0[4];
+  u32 model_flags; // 0x4
+  char pad8[0x24 - 8];
+  CharacterConfig *config; // 0x24
+};
+struct JumpPad {
+  void *bound_pad; // 0x0
+  char pad4[4];
+  u32 pressed; // 0x8
+  char padc[0x28 - 0xc];
+  f32 input_magnitude; // 0x28
+};
+struct JumpVehicle {
+  char pad0[0x14];
+  u8 flags_14;
+};
+struct GameObject_s {
+  char pad0[8];
+  char anim_packet[0x50 - 8];
+  Unk005cfd70Res *character_model; // 0x50
+  CharacterData *character_data;   // 0x54
+  u16 facing_angle;
+  u16 movement_facing_angle;
+  nuvec_s position;
+  nuvec_s velocity; // 0x68
+  char pad74[0x80 - 0x74];
+  nuvec_s collision_position; // 0x80
+  nuvec_s start_position;     // 0x8c
+  char pad98[0xa8 - 0x98];
+  f32 origin_scale;
+  char padac[0x17c - 0xac];
+  f32 collision_min_y; // 0x17c
+  char pad180[0x1e0 - 0x180];
+  f32 bounds_half_height; // 0x1e0
+  char pad1e4[0x1fc - 0x1e4];
+  u32 flags_1fc;
+  char pad200[0x220 - 0x200];
+  f32 water_height; // 0x220
+  char pad224[0x246 - 0x224];
+  u16 movement_angle;
+  char pad248[0x24d - 0x248];
+  u8 ground_flags; // 0x24d
+  char pad24e;
+  i8 ground_layer; // 0x24f
+  char pad250;
+  i8 context_251;
+  u8 is_underwater; // 0x252
+  u8 b253;
+  char pad254[0x418 - 0x254];
+  i32 path_target;
+  char pad41c[0x480 - 0x41c];
+  u32 ai_flags;
+  char pad484[0x94c - 0x484];
+  nuvec_s external_force;
+  nuvec_s launch_origin;
+  char pad964[0x978 - 0x964];
+  f32 jump_press_timer; // 0x978
+  char pad97c[0x98c - 0x97c];
+  f32 context_timer;
+  char pad990[0x998 - 0x990];
+  f32 context_duration;
+  char pad99c[0x9a4 - 0x99c];
+  f32 jump_start_height; // 0x9a4
+  i32 targets_9a8[3];    // 0x9a8
+  char pad9b4[0x9bc - 0x9b4];
+  nuvec_s *big_jump_destination;
+  char pad9c0[0x9d0 - 0x9c0];
+  i16 context_animation;
+  char pad9d2[0x9d7 - 0x9d2];
+  u8 landing_followup; // 0x9d7
+  char pad9d8;
+  u8 context_phase;
+  u8 big_jump_animation;
+  i8 character_context;
+  char pad9dc[0x9de - 0x9dc];
+  i8 b9de;
+  u8 action_movement_state; // 0x9df
+  u8 jump_sequence;         // 0x9e0
+  char pad9e1[0x9e4 - 0x9e1];
+  u32 context_variant_flags;
+  char pad9e8[0x9f8 - 0x9e8];
+  char mini_anim_packet[0x112c - 0x9f8]; // 0x9f8
+  JumpPad *pad;                          // 0x112c
+  char pad1130[0x1144 - 0x1130];
+  JumpVehicle *vehicle; // 0x1144
+  char pad1148[0x11b8 - 0x1148];
+  void *airborne_collision_target; // 0x11b8
+  char pad11bc[0x11c0 - 0x11bc];
+  f32 ground_contact_grace_timer; // 0x11c0
+  f32 jump_reentry_timer;         // 0x11c4
+  f32 airborne_input_timer;       // 0x11c8
+  char pad11cc[0x11d4 - 0x11cc];
+  f32 communicate_blend; // 0x11d4
+  char pad11d8[0x11e4 - 0x11d8];
+  f32 delayed_turn_timer; // 0x11e4
+  char pad11e8[0x1204 - 0x11e8];
+  f32 quick_shoot_timer; // 0x1204
+  char pad1208[0x1210 - 0x1208];
+  f32 jump_variant_timer; // 0x1210
+  f32 jump_chain_timer;   // 0x1214
+  char pad1218[0x123c - 0x1218];
+  f32 fall_animation_timer; // 0x123c
+  char pad1240[0x127c - 0x1240];
+  f32 f127c;
+  char pad1280[0x12f8 - 0x1280];
+  u16 current_input_angle; // 0x12f8
+  char pad12fa[0x130c - 0x12fa];
+  u32 flags_130c;
+  u32 flags_1310;
+  char pad1314[0x131c - 0x1314];
+  u8 jump_variant_state; // 0x131c
+  char pad131d[0x1324 - 0x131d];
+  u8 action_suppressed; // 0x1324
+  char pad1325[0x132a - 0x1325];
+  u8 slam_effect; // 0x132a
+  char pad132b[0x140c - 0x132b];
+  u32 flags_140c;
+  u32 flags_1410;
+  u32 flags_1414;
+  u32 flags_1418;
+  char pad141c[0x1434 - 0x141c];
+  f32 big_jump_height;
+  char pad1438[0x1524 - 0x1438];
+  f32 character_bottom;
+  char pad1528[0x1570 - 0x1528];
+  f32 fall_acceleration_timer; // 0x1570
+  char pad1574[0x159c - 0x1574];
+  i16 terrain_contact_mask; // 0x159c
+  char pad159e[0x15b0 - 0x159e];
+  i16 id;
+  char pad15b2[0x15c0 - 0x15b2];
+  u8 contact_count; // 0x15c0
+  char pad15c1[0x1640 - 0x15c1];
+  i16 jump_animation; // 0x1640
+  i16 land_animation; // 0x1642
+};
+i32 Unk005cf990(char *obj);
+i32 Unk005cf9e0(char *obj);
+
+// GLOBAL: LEGOBATMAN 0x00960bc4
+f32 g_unk00960bc4 = 1.14f;
+// GLOBAL: LEGOBATMAN 0x00960bc8
+f32 g_unk00960bc8 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00960bcc
+f32 g_unk00960bcc = 0.3f;
+// GLOBAL: LEGOBATMAN 0x00960bd4
+i16 (*g_unk00960bd4)(GameObject_s *) = (i16 (*)(GameObject_s *))Unk005cf990;
+// GLOBAL: LEGOBATMAN 0x00960bd8
+i16 (*g_unk00960bd8)(char *) = (i16 (*)(char *))Unk005cf9e0;
+// GLOBAL: LEGOBATMAN 0x00960bdc
+f32 g_unk00960bdc = 3.0f;
+// GLOBAL: LEGOBATMAN 0x00960be0
+f32 g_unk00960be0 = -15.0f;
+// GLOBAL: LEGOBATMAN 0x00960be4
+f32 g_unk00960be4 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00960c94
+f32 g_unk00960c94 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x00960ce8
+f32 g_unk00960ce8 = 4.0f;
+// GLOBAL: LEGOBATMAN 0x00abe2c4
+f32 g_unk00abe2c4 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00abe2c8
+i32 g_unk00abe2c8 = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2cc
+i32 g_unk00abe2cc = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2d0
+i32 g_unk00abe2d0 = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2d4
+i32 g_unk00abe2d4 = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2d8
+i32 (*g_unk00abe2d8)(GameObject_s *) = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2dc
+void *g_unk00abe2dc = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2e0
+void *g_unk00abe2e0 = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2e4
+i32 (*g_unk00abe2e4)(Unk5cfc30Obj *) = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2e8
+i32 (*g_unk00abe2e8)(GameObject_s *, i32) = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2ec
+i32 (*g_unk00abe2ec)(GameObject_s *) = 0;
+// GLOBAL: LEGOBATMAN 0x00abe2f0
+f32 g_unk00abe2f0 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x005cf5c0
 static f32 NuSinApprox(i32 angle);
@@ -174,214 +416,8 @@ struct Unk005cfd70Info {
 };
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
-struct Unk005cfd70Res {
-  char pad0[0xc];
-  i32 *list;
-};
 
 extern i32 g_unk00960520;
-
-struct Unk5cfc30Inner {
-  char pad0[0x24];
-  char *p24;
-};
-
-struct Unk5cfc30Arr {
-  char pad0[0x14];
-  i32 slots[1];
-};
-
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec_api.h"
-#include "gamecamera_unk.h"
-
-struct Mtx5cfc30 {
-  f32 m[12];
-  nuvec_s translation;
-  f32 w;
-};
-
-struct Unk5cfc30Obj {
-  char pad0[0x50];
-  Unk5cfc30Arr *p50;
-  Unk5cfc30Inner *p54;
-  char pad58[4];
-  f32 f5c;
-  char pad60[4];
-  f32 f64;
-  char pad68[0x80 - 0x68];
-  f32 f80;
-  char pad84[4];
-  f32 f88;
-  char pad8c[0x21c - 0x8c];
-  f32 f21c;
-  char pad220[0x258 - 0x220];
-  u8 b258;
-  char pad259[0xb98 - 0x259];
-  Mtx5cfc30 locators[1];
-};
-
-i32 (*g_unk00abe2e4)(Unk5cfc30Obj *);
-
-struct CharacterConfig {
-  char pad0[0xc0];
-  f32 jump_speed; // 0xc0
-  char padc4[4];
-  f32 jump_height;       // 0xc8
-  f32 second_jump_speed; // 0xcc
-  char padd0[4];
-  f32 second_jump_height; // 0xd4
-  char padd8[4];
-  f32 jump_hold_duration; // 0xdc
-  char pade0[0x13c - 0xe0];
-  u32 flags_13c;
-  char pad140[4];
-  u32 flags_144;
-  u32 flags_148;
-  char pad14c[0x22b - 0x14c];
-  u8 hover_fall_mode; // 0x22b
-};
-
-struct CharacterData {
-  char pad0[4];
-  u32 model_flags; // 0x4
-  char pad8[0x24 - 8];
-  CharacterConfig *config; // 0x24
-};
-
-struct JumpPad {
-  void *bound_pad; // 0x0
-  char pad4[4];
-  u32 pressed; // 0x8
-  char padc[0x28 - 0xc];
-  f32 input_magnitude; // 0x28
-};
-
-struct JumpVehicle {
-  char pad0[0x14];
-  u8 flags_14;
-};
-
-struct GameObject_s {
-  char pad0[8];
-  char anim_packet[0x50 - 8];
-  Unk005cfd70Res *character_model; // 0x50
-  CharacterData *character_data;   // 0x54
-  u16 facing_angle;
-  u16 movement_facing_angle;
-  nuvec_s position;
-  nuvec_s velocity; // 0x68
-  char pad74[0x80 - 0x74];
-  nuvec_s collision_position; // 0x80
-  nuvec_s start_position;     // 0x8c
-  char pad98[0xa8 - 0x98];
-  f32 origin_scale;
-  char padac[0x17c - 0xac];
-  f32 collision_min_y; // 0x17c
-  char pad180[0x1e0 - 0x180];
-  f32 bounds_half_height; // 0x1e0
-  char pad1e4[0x1fc - 0x1e4];
-  u32 flags_1fc;
-  char pad200[0x220 - 0x200];
-  f32 water_height; // 0x220
-  char pad224[0x246 - 0x224];
-  u16 movement_angle;
-  char pad248[0x24d - 0x248];
-  u8 ground_flags; // 0x24d
-  char pad24e;
-  i8 ground_layer; // 0x24f
-  char pad250;
-  i8 context_251;
-  u8 is_underwater; // 0x252
-  u8 b253;
-  char pad254[0x418 - 0x254];
-  i32 path_target;
-  char pad41c[0x480 - 0x41c];
-  u32 ai_flags;
-  char pad484[0x94c - 0x484];
-  nuvec_s external_force;
-  nuvec_s launch_origin;
-  char pad964[0x978 - 0x964];
-  f32 jump_press_timer; // 0x978
-  char pad97c[0x98c - 0x97c];
-  f32 context_timer;
-  char pad990[0x998 - 0x990];
-  f32 context_duration;
-  char pad99c[0x9a4 - 0x99c];
-  f32 jump_start_height; // 0x9a4
-  i32 targets_9a8[3];    // 0x9a8
-  char pad9b4[0x9bc - 0x9b4];
-  nuvec_s *big_jump_destination;
-  char pad9c0[0x9d0 - 0x9c0];
-  i16 context_animation;
-  char pad9d2[0x9d7 - 0x9d2];
-  u8 landing_followup; // 0x9d7
-  char pad9d8;
-  u8 context_phase;
-  u8 big_jump_animation;
-  i8 character_context;
-  char pad9dc[0x9de - 0x9dc];
-  i8 b9de;
-  u8 action_movement_state; // 0x9df
-  u8 jump_sequence;         // 0x9e0
-  char pad9e1[0x9e4 - 0x9e1];
-  u32 context_variant_flags;
-  char pad9e8[0x9f8 - 0x9e8];
-  char mini_anim_packet[0x112c - 0x9f8]; // 0x9f8
-  JumpPad *pad;                          // 0x112c
-  char pad1130[0x1144 - 0x1130];
-  JumpVehicle *vehicle; // 0x1144
-  char pad1148[0x11b8 - 0x1148];
-  void *airborne_collision_target; // 0x11b8
-  char pad11bc[0x11c0 - 0x11bc];
-  f32 ground_contact_grace_timer; // 0x11c0
-  f32 jump_reentry_timer;         // 0x11c4
-  f32 airborne_input_timer;       // 0x11c8
-  char pad11cc[0x11d4 - 0x11cc];
-  f32 communicate_blend; // 0x11d4
-  char pad11d8[0x11e4 - 0x11d8];
-  f32 delayed_turn_timer; // 0x11e4
-  char pad11e8[0x1204 - 0x11e8];
-  f32 quick_shoot_timer; // 0x1204
-  char pad1208[0x1210 - 0x1208];
-  f32 jump_variant_timer; // 0x1210
-  f32 jump_chain_timer;   // 0x1214
-  char pad1218[0x123c - 0x1218];
-  f32 fall_animation_timer; // 0x123c
-  char pad1240[0x127c - 0x1240];
-  f32 f127c;
-  char pad1280[0x12f8 - 0x1280];
-  u16 current_input_angle; // 0x12f8
-  char pad12fa[0x130c - 0x12fa];
-  u32 flags_130c;
-  u32 flags_1310;
-  char pad1314[0x131c - 0x1314];
-  u8 jump_variant_state; // 0x131c
-  char pad131d[0x1324 - 0x131d];
-  u8 action_suppressed; // 0x1324
-  char pad1325[0x132a - 0x1325];
-  u8 slam_effect; // 0x132a
-  char pad132b[0x140c - 0x132b];
-  u32 flags_140c;
-  u32 flags_1410;
-  u32 flags_1414;
-  u32 flags_1418;
-  char pad141c[0x1434 - 0x141c];
-  f32 big_jump_height;
-  char pad1438[0x1524 - 0x1438];
-  f32 character_bottom;
-  char pad1528[0x1570 - 0x1528];
-  f32 fall_acceleration_timer; // 0x1570
-  char pad1574[0x159c - 0x1574];
-  i16 terrain_contact_mask; // 0x159c
-  char pad159e[0x15b0 - 0x159e];
-  i16 id;
-  char pad15b2[0x15c0 - 0x15b2];
-  u8 contact_count; // 0x15c0
-  char pad15c1[0x1640 - 0x15c1];
-  i16 jump_animation; // 0x1640
-  i16 land_animation; // 0x1642
-};
 void Player_ClearContext(GameObject_s *obj, i32 mode);
 void Player_ResetContexts(GameObject_s *obj);
 
@@ -389,9 +425,6 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 subtract_blend_out);
 
 extern i32 g_unk009604a0;
-i32 Unk005cf990(char *obj);
-// GLOBAL: LEGOBATMAN 0x00960bd4
-i16 (*g_unk00960bd4)(GameObject_s *) = (i16 (*)(GameObject_s *))Unk005cf990;
 
 // FUNCTION: LEGOBATMAN 0x005cfa30
 i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
@@ -741,8 +774,6 @@ struct V3_5d0400 {
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x00960474
 extern i32 g_unk00960474;
-// GLOBAL: LEGOBATMAN 0x00960bdc
-f32 g_unk00960bdc = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009619bc
 extern i16 g_unk009619bc;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
@@ -886,15 +917,12 @@ struct ClimbTypeEnt {
 struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-f32 g_unk00960bc8 = 1.0f;
-f32 g_unk00960bcc = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00961a40
 extern i16 g_unk00961a40;
 void FUN_005cf890(char *obj, f32 a, i32 b);
 
 struct CHARACTERMODEL_s;
 extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
-f32 g_unk00abe2f0;
 
 // FUNCTION: LEGOBATMAN 0x005d0910
 i32 FUN_005d0910(struct JObj *object) {
@@ -1087,11 +1115,6 @@ void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj,
 extern i16 g_unk009618c8;
 // GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
-i32 Unk005cf9e0(char *obj);
-// GLOBAL: LEGOBATMAN 0x00960bd8
-i16 (*g_unk00960bd8)(char *) = (i16 (*)(char *))Unk005cf9e0;
-// GLOBAL: LEGOBATMAN 0x00abe2e0
-void *g_unk00abe2e0;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 struct SplashObjView;
@@ -1155,10 +1178,8 @@ extern i32 g_unk00960518;
 extern i32 g_unk00960534;
 // GLOBAL: LEGOBATMAN 0x00960558
 extern i32 LEGOCONTEXT_TECHNO;
-// GLOBAL: LEGOBATMAN 0x00960bc4
-f32 g_unk00960bc4 = 1.14f;
 // GLOBAL: LEGOBATMAN 0x00960e18
-i32 g_unk00960e18 = -1;
+extern i32 g_unk00960e18;
 // GLOBAL: LEGOBATMAN 0x00960e98
 extern i32 g_unk00960e98;
 // GLOBAL: LEGOBATMAN 0x009618bc
@@ -1187,22 +1208,6 @@ extern i16 g_unk009619d4;
 extern i16 g_unk009619d8;
 // GLOBAL: LEGOBATMAN 0x009619dc
 extern i16 g_unk009619dc;
-// GLOBAL: LEGOBATMAN 0x00abe2c4
-f32 g_unk00abe2c4;
-// GLOBAL: LEGOBATMAN 0x00abe2c8
-i32 g_unk00abe2c8;
-// GLOBAL: LEGOBATMAN 0x00abe2d0
-i32 g_unk00abe2d0;
-// GLOBAL: LEGOBATMAN 0x00abe2d4
-i32 g_unk00abe2d4;
-// GLOBAL: LEGOBATMAN 0x00abe2d8
-i32 (*g_unk00abe2d8)(GameObject_s *);
-// GLOBAL: LEGOBATMAN 0x00abe2dc
-void *g_unk00abe2dc;
-// GLOBAL: LEGOBATMAN 0x00abe2e8
-i32 (*g_unk00abe2e8)(GameObject_s *, i32);
-// GLOBAL: LEGOBATMAN 0x00abe2ec
-i32 (*g_unk00abe2ec)(GameObject_s *);
 
 // from saga-pc legoapi/jumping.cpp JumpCode
 static inline bool ReachesSecondJumpHeight(GameObject_s *object) {

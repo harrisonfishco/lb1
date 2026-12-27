@@ -86,7 +86,7 @@ struct AiMaskOwner {
   AiMaskList *list;
 };
 // GLOBAL: LEGOBATMAN 0x00ab0800
-u32 LEGO_AIPATHCNX_BLOCKAGE;
+extern u32 LEGO_AIPATHCNX_BLOCKAGE;
 
 struct AiAlertObj;
 
@@ -183,15 +183,15 @@ struct AiAlertObj {
   char pad15b8[0x15e8 - 0x15b8];
   AiAlertObj *forced_opponent; // 0x15e8
 };
-f32 g_alertConstA = 10.0f;
-f32 g_alertConstB = 2.0f;
-nuvec_s g_unk009c5fc8;
-AiAlertObj *g_alertObjA;
-f32 g_unk009c5ffc;
+extern f32 g_alertConstA;
+extern f32 g_alertConstB;
+extern nuvec_s g_unk009c5fc8;
+extern AiAlertObj *g_alertObjA;
+extern f32 g_unk009c5ffc;
 // GLOBAL: LEGOBATMAN 0x009c5fd4
-nuvec_s g_alertPosB;
-AiAlertObj *g_alertObjB;
-f32 g_alertTimerB;
+extern nuvec_s g_alertPosB;
+extern AiAlertObj *g_alertObjB;
+extern f32 g_alertTimerB;
 
 struct Unk443cf0Obj {
   struct Inner {
@@ -228,7 +228,7 @@ struct Unk443cf0World {
     u64 mask;
   } *f29d0;
 };
-i32 party_under_cover;
+extern i32 party_under_cover;
 extern f32 g_unk00850fb4;
 
 // The name the helpers below are recorded with; elsewhere it is WORLD.
@@ -307,16 +307,16 @@ extern i16 id_DRAGBOMBWATER;
 extern i16 id_DRAGBOMBLAND;
 extern i16 id_DRAGBOMBSPACE;
 // GLOBAL: LEGOBATMAN 0x00936494
-i16 g_unk00936494 = -1;
+extern i16 g_unk00936494;
 // GLOBAL: LEGOBATMAN 0x0093b0a4
-f32 g_unk0093b0a4 = 0.5f; // OpponentSelectionHysteresis
+extern f32 g_unk0093b0a4;
 // GLOBAL: LEGOBATMAN 0x009c5ff0
-i32 (*g_unk009c5ff0)(AiAlertObj *object);
-i32 nbaddies_can_see_players;
+extern i32 (*g_unk009c5ff0)(AiAlertObj *object);
+extern i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x009c5b54
-i32 g_unk009c5b54;
+extern i32 g_unk009c5b54;
 // GLOBAL: LEGOBATMAN 0x009c5b4c
-i32 g_unk009c5b4c;
+extern i32 g_unk009c5b4c;
 
 // Ages who is aware of whom and picks an opponent for every creature
 // (saga-pc GameCreatureOpponentSelection).
@@ -738,7 +738,7 @@ extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Player[8];
 extern i32 FreePlay;
 extern i32 g_unk00936e34;
-i32 party_cant_be_under_cover;
+extern i32 party_cant_be_under_cover;
 
 static __forceinline u32 AiBaddieFlags(Ai445230Data *data) {
   if (data != NULL) {
@@ -1768,7 +1768,8 @@ extern "C" i32 LevelCharacterGlobalID(u8 index) {
 struct GameObject_s;
 extern GameObject_s *Player[8];
 
-i32 g_unkac74ec;
+// GLOBAL: LEGOBATMAN 0x00ac74ec
+extern i32 g_unkac74ec;
 void Batman_GameAISysInit(void);
 
 struct CharItemsView {
@@ -3783,613 +3784,9 @@ static f32 Condition_NeutralInTriggerArea(AISYS_s *sys,
 static void *Condition_NeutralInTriggerAreaInit(AISYS_s *sys, char *name,
                                                 AISCRIPT_s *script);
 // GLOBAL: LEGOBATMAN 0x0093bb98
-AIACTIONENTRY_s g_unk0093bb98[273] = {
-    {"Activate", (void *)Action_Activate, 1},
-    {"DeActivate", (void *)Action_DeActivate, 1},
-    {"GoToLevelPath", (void *)Action_GoToLevelPath, 0},
-    {"SetPath", (void *)Action_SetPath, 0},
-    {"GoToOriginalPath", (void *)Action_GoToOriginalPath, 0},
-    {"SnapToLocator", (void *)Action_SnapToLocator, 1},
-    {"SetLocator", (void *)Batman_Action_SetLocator, 1},
-    {"SetLocatorSet", (void *)Action_SetLocatorSet, 0},
-    {"SnapToOrigin", (void *)Action_SnapToOrigin, 1},
-    {"BigJumpToLocator", (void *)Action_BigJumpToLocator, 0},
-    {"BigJump", (void *)Action_BigJump, 0},
-    {"SetDoomedEscapeLocator", (void *)Action_SetDoomedEscapeLocator, 0},
-    {"SnapToPosition", (void *)Action_SnapToPosition, 1},
-    {"SnapToSockPosition", (void *)Action_SnapToSockPosition, 1},
-    {"ContextSetAnimation", (void *)Action_ContextSetAnimation, 0},
-    {"AnimTimeRandom", (void *)Action_AnimTimeRandom, 0},
-    {"CanOpenDoors", (void *)Action_CanOpenDoors, 0},
-    {"CanShootOffScreen", (void *)Action_CanShootOffScreen, 0},
-    {"OnlyActiveWhenTakenOver", (void *)Action_OnlyActiveWhenTakenOver, 0},
-    {"KeepWeaponOut", (void *)Action_KeepWeaponOut, 0},
-    {"SnapWeaponOut", (void *)Action_SnapWeaponOut, 1},
-    {"ResetContext", (void *)Action_ResetContext, 0},
-    {"PrefersPlayers", (void *)Action_PrefersPlayers, 0},
-    {"SetBoltsDontGetDeflectedBack",
-     (void *)Action_SetBoltsDontGetDeflectedBack, 0},
-    {"CanShootObstructions", (void *)Action_CanShootObstructions, 0},
-    {"UseBigJumpToJump", (void *)Action_UseBigJumpToJump, 0},
-    {"SetTaggable", (void *)Action_SetTaggable, 1},
-    {"CatchUpForbidden", (void *)Action_CatchUpForbidden, 0},
-    {"CannotDropIn", (void *)Action_CannotDropIn, 1},
-    {"CanAttack", (void *)Action_CanAttack, 0},
-    {"NotWithParty", (void *)Action_NotWithParty, 1},
-    {"TakeDamage", (void *)Action_TakeDamage, 0},
-    {"TagCharacter", (void *)Action_TagCharacter, 1},
-    {"CanHitForceObjects", (void *)Action_CanHitForceObjects, 0},
-    {"AlwaysBackFlip", (void *)Action_AlwaysBackFlip, 0},
-    {"PlayerSpeederHack", (void *)Action_PlayerSpeederHack, 0},
-    {"SetAnimSpeedMul", (void *)Action_SetAnimSpeedMul, 0},
-    {"SetSide", (void *)Action_SetSide, 1},
-    {"SetStateArea", (void *)Action_SetStateArea, 0},
-    {"SetOpponent", (void *)Action_SetOpponent, 0},
-    {"AttackOpponent", (void *)Action_AttackOpponent, 0},
-    {"EngageOpponent", (void *)Action_EngageOpponent, 0},
-    {"ShootAtOpponent", (void *)Action_ShootAtOpponent, 0},
-    {"EngageObject", (void *)Action_EngageObject, 0},
-    {"GrabVictim", (void *)Action_GrabVictim, 0},
-    {"EatVictim", (void *)Action_EatVictim, 0},
-    {"ReleaseVictim", (void *)Action_ReleaseVictim, 0},
-    {"CanDefend", (void *)Action_CanDefend, 0},
-    {"DontAimAt", (void *)Action_DontAimAt, 0},
-    {"CanUseWeapon", (void *)Action_CanUseWeapon, 0},
-    {"SetBoss", (void *)Action_SetBoss, 0},
-    {"UpdateSockPos", (void *)Action_UpdateSockPos, 0},
-    {"UseForce", (void *)Action_UseForce, 0},
-    {"TriggerBlowUp", (void *)Action_TriggerBlowUp, 0},
-    {"ForcePush", (void *)Action_ForcePush, 0},
-    {"ZapOpponent", (void *)Action_ZapOpponent, 0},
-    {"DeflectPlayersPart", (void *)Action_DeflectPlayersPart, 0},
-    {"Kill", (void *)Action_Kill, 1},
-    {"Explode", (void *)Action_Explode, 0},
-    {"SetScriptState", (void *)Action_SetScriptState, 0},
-    {"SetAIOverrideControl", (void *)Action_SetAIOverrideControl, 0},
-    {"SetLastSafePathPos", (void *)Action_SetLastSafePathPos, 0},
-    {"SetDontMove", (void *)Action_SetDontMove, 0},
-    {"DontSetStoppedFlag", (void *)Action_DontSetStoppedFlag, 0},
-    {"PressSpecialButton", (void *)Action_PressSpecialButton, 0},
-    {"PressTagButton", (void *)Action_PressTagButton, 0},
-    {"PressActionButton", (void *)Action_PressActionButton, 0},
-    {"UseWeapon", (void *)Action_UseWeapon, 0},
-    {"SetIgnorePlayerItemsTargetting",
-     (void *)Action_SetIgnorePlayerItemsTargetting, 0},
-    {"SetInvulnerable", (void *)Action_SetInvulnerable, 0},
-    {"DontPush", (void *)Batman_Action_DontPush, 0},
-    {"DontAvoidCharacter", (void *)Action_DontAvoidCharacter, 0},
-    {"PressJumpButton", (void *)Action_PressJumpButton, 0},
-    {"AddToSet", (void *)Action_AddToSet, 0},
-    {"SetSpline", (void *)Action_SetSpline, 0},
-    {"SetControlSystem", (void *)Action_SetControlSystem, 0},
-    {"SetZeroAcceleration", (void *)Action_SetZeroAcceleration, 0},
-    {"FollowDirection", (void *)Action_FollowDirection, 0},
-    {"BreakFormation", (void *)Action_BreakFormation, 0},
-    {"FormationMove", (void *)Action_FormationMove, 0},
-    {"CreateCreatures", (void *)Action_CreateCreatures, 0},
-    {"SelectRandomSpline", (void *)Action_SelectRandomSpline, 0},
-    {"CreateSplineCreatures", (void *)Action_CreateSplineCreatures, 0},
-    {"Launch", (void *)Action_Launch, 0},
-    {"SetCurrentSpeed", (void *)Action_SetCurrentSpeed, 0},
-    {"SetRunSpeed", (void *)Action_SetRunSpeed, 0},
-    {"SetWalkSpeed", (void *)Action_SetWalkSpeed, 0},
-    {"SetMaxYRotSeek", (void *)Action_SetMaxYRotSeek, 0},
-    {"SetHitPoints", (void *)Action_SetHitPoints, 1},
-    {"SetShieldHitPoints", (void *)Action_SetShieldHitPoints, 1},
-    {"SetMessage", (void *)Action_SetMessage, 1},
-    {"CopyMessage", (void *)Action_CopyMessage, 0},
-    {"SetScriptParam", (void *)Action_SetScriptParam, 0},
-    {"AddPart", (void *)Action_AddPart, 0},
-    {"AddPartDebris", (void *)Action_AddPartDebris, 0},
-    {"AddExplosion", (void *)Action_AddExplosion, 0},
-    {"LaunchGuidedMissile", (void *)Action_LaunchGuidedMissile, 0},
-    {"SetHoverPhase", (void *)Action_SetHoverPhase, 0},
-    {"UseCurrentSpeed", (void *)Action_UseCurrentSpeed, 0},
-    {"SetMaxMovementRange", (void *)Action_SetMaxMovementRange, 0},
-    {"SetDefaultMovementRange", (void *)Action_SetDefaultMovementRange, 0},
-    {"SetGravityHeight", (void *)Action_SetGravityHeight, 0},
-    {"ApplyGravity", (void *)Action_ApplyGravity, 0},
-    {"ConveyorOverride", (void *)Action_ConveyorOverride, 0},
-    {"IgnoreShoveSystem", (void *)Action_IgnoreShoveSystem, 0},
-    {"CannotBeSeen", (void *)Action_CannotBeSeen, 0},
-    {"CannotBeForcedBack", (void *)Action_CannotBeForcedBack, 0},
-    {"CanTurn", (void *)Action_CanTurn, 0},
-    {"NoIdleSpeed", (void *)Action_NoIdleSpeed, 0},
-    {"SetVisibility", (void *)Action_SetVisibility, 1},
-    {"SpecialObjSetPos", (void *)Action_SpecialObjSetPos, 1},
-    {"EnableSock", (void *)Action_EnableSock, 1},
-    {"AddDebris", (void *)Action_AddDebris, 0},
-    {"JudderGameCamera", (void *)Action_JudderGameCamera, 0},
-    {"CameraShake", (void *)Action_CameraShake, 0},
-    {"ResetGameCamera", (void *)Action_ResetGameCamera, 1},
-    {"PlayCutScene", (void *)Action_PlayCutScene, 1},
-    {"SetLevelPath", (void *)Action_SetLevelPath, 0},
-    {"ImmuneToKillTerrain", (void *)Action_ImmuneToKillTerrain, 0},
-    {"ImmuneToBolts", (void *)Action_ImmuneToBolts, 0},
-    {"Respawnable", (void *)Action_Respawnable, 0},
-    {"SetPathCnxFlag", (void *)Action_SetPathCnxFlag, 1},
-    {"SetHint", (void *)Action_SetHint, 0},
-    {"SetHintComplete", (void *)Action_SetHintComplete, 0},
-    {"CancelHint", (void *)Action_CancelHint, 0},
-    {"CycleCharacter", (void *)Action_CycleCharacter, 0},
-    {"CnxController", (void *)Action_CnxController, 0},
-    {"CnxHelper", (void *)Action_CnxHelper, 0},
-    {"SetLoopingSfx", (void *)Action_SetLoopingSfx, 0},
-    {"PlaySfx", (void *)Action_PlaySfx, 0},
-    {"CameraCut", (void *)Action_CameraCut, 1},
-    {"DynamicCameraCut", (void *)Action_DynamicCameraCut, 1},
-    {"DynamicCameraCut_AddSubtitle",
-     (void *)Action_DynamicCameraCut_AddSubtitle, 0},
-    {"EndCameraCut", (void *)Action_EndCameraCut, 1},
-    {"DontRaycastLOS", (void *)Action_DontRaycastLOS, 0},
-    {"SetForceBack", (void *)Action_SetForceBack, 1},
-    {"FaceCamera", (void *)Action_FaceCamera, 0},
-    {"FaceCharacter", (void *)Action_FaceCharacter, 0},
-    {"SpinOnSpot", (void *)Action_SpinOnSpot, 0},
-    {"FaceLocator", (void *)Batman_Action_FaceLocator, 0},
-    {"FollowCharacter", (void *)Action_FollowCharacter, 0},
-    {"FollowPlayer", (void *)Action_GameFollowPlayer, 0},
-    {"MoveForward", (void *)Action_MoveForward, 0},
-    {"SetFormationCommander", (void *)Action_SetFormationCommander, 0},
-    {"RemoveThrownForceObjects", (void *)Action_RemoveThrownForceObjects, 0},
-    {"AlwaysTriggerObstacle", (void *)Action_AlwaysTriggerObstacle, 0},
-    {"CanTriggerObstacle", (void *)Action_CanTriggerObstacle, 0},
-    {"StopObstacleLooping", (void *)Action_StopObstacleLooping, 0},
-    {"PlayGizObstacle", (void *)Action_PlayGizObstacle, 1},
-    {"PlayObstacle", (void *)Action_PlayGizObstacle, 1},
-    {"PlayGizSpecial", (void *)Action_PlayGizSpecial, 1},
-    {"SetObstacleToEnd", (void *)Action_SetObstacleToEnd, 1},
-    {"HelpWithTriggers", (void *)Action_HelpWithTriggers, 0},
-    {"HelpWithCarry", (void *)FUN_00469d80, 0},
-    {"UseTriggerSet", (void *)Action_UseTriggerSet, 0},
-    {"PullLever", (void *)Action_PullLever, 0},
-    {"UsePanel", (void *)Action_UsePanel, 0},
-    {"UseTechno", (void *)Action_UseTechno, 0},
-    {"UseGrapple", (void *)Action_UseGrapple, 0},
-    {"UseLedge", (void *)Action_UseLedge, 0},
-    {"PickUpItem", (void *)Action_PickUpItem, 0},
-    {"ReleaseLocator", (void *)Action_ReleaseLocator, 0},
-    {"AssignLocator", (void *)Action_AssignLocatorInSet, 0},
-    {"GetLocatorFromSet", (void *)Action_GetLocatorFromSet, 0},
-    {"MoveAwayFromLastAttacker", (void *)Action_MoveAwayFromLastAttacker, 0},
-    {"ProbeDroid", (void *)Action_ProbeDroid, 0},
-    {"AlertCreatures", (void *)Action_AlertCreatures, 0},
-    {"SetLastAttacker", (void *)Action_SetLastAttacker, 0},
-    {"LinkTurretToController", (void *)Action_LinkTurretToController, 0},
-    {"TakeOver", (void *)Action_TakeOver, 1},
-    {"ReleaseTakeOver", (void *)Action_ReleaseTakeOver, 1},
-    {"RegisterTakeOverObject", (void *)Action_RegisterTakeOverObject, 0},
-    {"SetTakeOverTarget", (void *)Action_SetTakeOverTarget, 0},
-    {"ClearTakeOverTarget", (void *)Action_ClearTakeOverTarget, 0},
-    {"AddGameMsgCount", (void *)Action_AddGameMsgCount, 1},
-    {"AddMiscPickups", (void *)Action_AddMiscPickups, 0},
-    {"CanBeCarried", (void *)Action_CanBeCarried, 1},
-    {"CanBeTargettedByCable", (void *)Action_CanBeTargettedByCable, 1},
-    {"IgnoreLastSafePathPos", (void *)Action_IgnoreLastSafePathPos, 0},
-    {"AwkwardShapeOverride", (void *)Action_AwkwardShapeOverride, 0},
-    {"IgnoreSlideTerrain", (void *)Action_IgnoreSlideTerrain, 0},
-    {"SplineFollowTerrain", (void *)Action_SplineFollowTerrain, 0},
-    {"SetLayer", (void *)Action_SetLayer, 0},
-    {"CreateRider", (void *)Action_CreateRider, 0},
-    {"CreateCoupled", (void *)Action_CreateCoupled, 0},
-    {"AddTorpedoPacket", (void *)Action_AddTorpedoPacket, 1},
-    {"RestockTorpedos", (void *)Action_RestockTorpedos, 0},
-    {"ThrowDetonator", (void *)Action_ThrowDetonator, 0},
-    {"SetScaleOverride", (void *)Action_SetScaleOverride, 0},
-    {"DisableNarrowSocks", (void *)Action_DisableNarrowSocks, 1},
-    {"UseTimeBasedUpdate", (void *)Action_UseTimeBasedUpdate, 0},
-    {"ForceLightning", (void *)Action_ForceLightning, 0},
-    {"WalkBackwards", (void *)Action_WalkBackwards, 0},
-    {"AddScriptProcessor", (void *)Action_AddScriptProcessor, 0},
-    {"SetUseOneAtOnce", (void *)Action_SetUseOneAtOnce, 0},
-    {"SetAO_MaxAttackers", (void *)Action_SetAO_MaxAttackers, 0},
-    {"SetAO_AttackersPerRow", (void *)Action_SetAO_AttackersPerRow, 0},
-    {"SetAO_RowDist", (void *)Action_SetAO_RowDist, 0},
-    {"SetAO_InitRowDist", (void *)Action_SetAO_InitRowDist, 0},
-    {"SetTechnoComplete", (void *)Action_SetTechnoComplete, 0},
-    {"LetGoOfBalloon", (void *)Action_LetGoOfBalloon, 0},
-    {"DrawBossHitPoints", (void *)Action_DrawBossHitPoints, 1},
-    {"CompleteLevel", (void *)Action_CompleteLevel, 1},
-    {"GoToNewLevel", (void *)Action_GoToNewLevel, 0},
-    {"CircleLocator", (void *)Action_CircleLocator, 0},
-    {"GizmoActivate", (void *)Action_GizmoActivate, 0},
-    {"GizmoSetVisibility", (void *)Action_GizmoSetVisibility, 0},
-    {"TurnOnPickup", (void *)Action_TurnOnPickup, 0},
-    {"CanHelpWithTriggers", (void *)Action_CanHelpWithTriggers, 0},
-    {"IgnoreTriggerSet", (void *)Action_IgnoreTriggerSet, 0},
-    {"CanCollideWithObjects", (void *)Action_CanCollideWithObjects, 0},
-    {"SetShootOpponents", (void *)Action_SetShootOpponents, 0},
-    {"PartyCanBeUnderCover", (void *)Action_PartyCanBeUnderCover, 0},
-    {"IgnoreTurnAroundSpline", (void *)Action_IgnoreTurnAroundSpline, 0},
-    {"CanMoveWhenDeactivated", (void *)Action_CanMoveWhenDeactivated, 0},
-    {"ProcessScriptWhenDeactivated",
-     (void *)Action_ProcessScriptWhenDeactivated, 0},
-    {"DontAttack", (void *)Action_DontAttack, 0},
-    {"CanPullLevers", (void *)Action_CanPullLevers, 0},
-    {"DontTargetOthersOpponent", (void *)Action_DontTargetOthersOpponent, 0},
-    {"AttachToDynamicGrapple", (void *)Action_AttachToDynamicGrapple, 0},
-    {"SetDeflectBolts", (void *)Action_SetDeflectBolts, 0},
-    {"AddItem", (void *)Action_AddItem, 0},
-    {"TagHint", (void *)Action_TagHint, 0},
-    {"StunOpponent", (void *)Action_StunOpponent, 0},
-    {"MoveNode", (void *)Action_MoveNode, 0},
-    {"SetCanBeMindControlled", (void *)Action_SetCanBeMindControlled, 0},
-    {"ThrowItem", (void *)Action_ThrowItem, 0},
-    {"SetGenericGoon", (void *)Action_SetGenericGoon, 0},
-    {"DropCurrentItem", (void *)Action_DropCurrentItem, 0},
-    {"SetWoozy", (void *)Action_SetWoozy, 0},
-    {"ForceDropSuperCarryItems", (void *)Action_ForceDropSuperCarryItems, 0},
-    {"AIScriptAnimContextReset", (void *)Action_AIScriptAnimContextReset, 0},
-    {"CreateRailCreature", (void *)Action_CreateRailCreature, 0},
-    {"ResetContextAIAnimation", (void *)Action_ResetContextAIAnimation, 0},
-    {"BlowupSuperCarryItem", (void *)Action_BlowupSuperCarryItem, 0},
-    {"SetCapability", (void *)Action_SetCapability, 0},
-    {"CanUseSupercarry", (void *)Action_CanUseSupercarry, 0},
-    {"IgnorePhobia", (void *)Action_IgnorePhobia, 0},
-    {"SetFlockAntinodeActive", (void *)Action_SetFlockAntinodeActive, 0},
-    {"AttachNodeToPlatform", (void *)Action_AttachNodeToPlatform, 0},
-    {"PlayerItemIgnoreLOS", (void *)Action_PlayerItemIgnoreLOS, 0},
-    {"NoFightingZone", (void *)Action_NoFightingZone, 0},
-    {"SetHeadlights", (void *)Action_SetHeadlights, 0},
-    {"AllowFightingInMiniCut", (void *)Action_AllowFightingInMiniCut, 0},
-    {"SetDontDrawNumFrames", (void *)Action_SetDontDrawNumFrames, 0},
-    {"DisableWhip", (void *)Action_DisableWhip, 0},
-    {"TurnToFaceOpponent", (void *)Action_TurnToFaceOpponent, 0},
-    {"PlayOverlay", (void *)Action_PlayOverlay, 0},
-    {"GetOutRideObject", (void *)Action_GetOutRideObject, 0},
-    {"GetInRideObject", (void *)Action_GetInRideObject, 0},
-    {"CoupleVehicles", (void *)Action_CoupleVehicles, 0},
-    {"UncoupleVehicles", (void *)Action_UncoupleVehicles, 0},
-    {"JokerCopter_CathC", (void *)Action_JokerCopter_CathC, 0},
-    {"SetBallooning", (void *)Action_SetBallooning, 0},
-    {"ChangeTechnoTgt", (void *)GizAction_ChangeTechnoTgt, 0},
-    {"SetFlickerTime", (void *)Action_SetFlickerTime, 0},
-    {"GoToLocator", (void *)Batman_Action_GoToLocator, 0},
-    {"ChangeSpecialRoute", (void *)Action_ChangeSpecialRoute, 0},
-    {"SetSuperCounter", (void *)Action_SetSuperCounter, 0},
-    {"ZipDown", (void *)Action_ZipDown, 0},
-    {"EngageBlowup", (void *)Action_EngageBlowup, 0},
-    {"EngageLocator", (void *)Action_EngageLocator, 0},
-    {"FireSeed", (void *)Action_FireSeed, 0},
-    {"StartSpecialMove", (void *)Action_StartSpecialMove, 0},
-    {"HelpWithCoupledTakeOver", (void *)Unk00475500, 0},
-    {"AlwaysDrawBossHitPoints", (void *)Action_AlwaysDrawBossHitPoints, 0},
-    {"MakeTargetableByTorps", (void *)Action_MakeTargetableByTorps, 0},
-    {"ThrowBlowUp", (void *)Unk00471d90, 0},
-    {"ActivateDoor", (void *)Action_ActivateDoor, 0},
-    {"UseFreezeGun", (void *)FUN_004758e0, 0},
-    {"GoThroughDoor", (void *)Action_GoThroughDoor, 0},
-    {"UpdatePathInfo", (void *)Action_UpdatePathInfo, 0},
-    {0, 0, 0},
-};
+extern AIACTIONENTRY_s g_unk0093bb98[273];
 // GLOBAL: LEGOBATMAN 0x0093b148
-AICONDITIONENTRY_s g_unk0093b148[220] = {
-    {"GlynTest", (void *)Condition_GlynTest, 0},
-    {"Debug", (void *)Condition_Debug, 0},
-    {"Active", (void *)Condition_Active, 0},
-    {"GotGun", (void *)Condition_GotGun, 0},
-    {"PrefersBrawling", (void *)Condition_PrefersBrawling, 0},
-    {"LocatorExist", (void *)Condition_LocatorExist, 0},
-    {"LocatorSetExist", (void *)Condition_LocatorSetExist, 0},
-    {"IsAlive", (void *)Condition_IsAlive, (void *)Condition_IsAliveInit},
-    {"IsOnScreen", (void *)Condition_IsOnScreen,
-     (void *)Condition_IsOnScreenInit},
-    {"OffScreenTimer", (void *)Condition_OffScreenTimer,
-     (void *)Condition_OffScreenTimerInit},
-    {"OnObject", (void *)Condition_OnObject, (void *)Condition_OnObjectInit},
-    {"OnSameObjectAsPlayer", (void *)Condition_OnSameObjectAsPlayer, 0},
-    {"PlayerOnObject", (void *)Condition_PlayerOnObject,
-     (void *)Condition_OnObjectInit},
-    {"EitherPlayerOnObject", (void *)Condition_EitherPlayerOnObject,
-     (void *)Condition_OnObjectInit},
-    {"EitherPlayerLocatorRangeXZ", (void *)Condition_EitherPlayerLocatorRangeXZ,
-     (void *)Batman_Condition_LocatorRangeInit},
-    {"OnGround", (void *)Condition_OnGround, 0},
-    {"InMud", (void *)Condition_InMud, 0},
-    {"RidingElephantInWater", (void *)Condition_PlayerOnElephantInWater,
-     (void *)Condition_RidingElephantInWaterInit},
-    {"BeenAlerted", (void *)Condition_BeenAlerted, 0},
-    {"PlayerOnGround", (void *)Condition_PlayerOnGround, 0},
-    {"SpawnCount", (void *)Condition_SpawnCount, 0},
-    {"BehindCamera", (void *)Condition_BehindCamera, 0},
-    {"LocatorOnScreen", (void *)Condition_LocatorOnScreen,
-     (void *)Condition_LocatorOnScreenInit},
-    {"Blocking", (void *)Condition_Blocking, 0},
-    {"BeenHit", (void *)Condition_BeenHit, (void *)Condition_BeenHitInit},
-    {"BeenHitByBatarang", (void *)Condition_BeenHitByBatarang,
-     (void *)Condition_BeenHitByBatarangInit},
-    {"BeenHitByWhip", (void *)Condition_BeenHitByWhip,
-     (void *)Condition_BeenHitByWhipInit},
-    {"HoverPhase", (void *)Condition_HoverPhase, 0},
-    {"HitPoints", (void *)Condition_HitPoints, (void *)Condition_HitPointsInit},
-    {"OnDynamicGrapple", (void *)Condition_OnDynamicGrapple,
-     (void *)Condition_OnDynamicGrappleInit},
-    {"OnGrapple", (void *)Condition_OnGrapple, (void *)Condition_OnGrappleInit},
-    {"EitherPlayerOnLedge", (void *)Condition_EitherPlayerOnLedge,
-     (void *)Condition_EitherPlayerOnLedgeInit},
-    {"XPos", (void *)Condition_XPos, (void *)Condition_XYZPosInit},
-    {"YPos", (void *)Condition_YPos, (void *)Condition_XYZPosInit},
-    {"ZPos", (void *)Condition_ZPos, (void *)Condition_XYZPosInit},
-    {"PlayerXPos", (void *)Condition_PlayerXPos, 0},
-    {"PlayerYPos", (void *)Condition_PlayerYPos, 0},
-    {"PlayerZPos", (void *)Condition_PlayerZPos, 0},
-    {"CollidingWithOpponent", (void *)Condition_CollidingWithOpponent, 0},
-    {"CollidingWithObject", (void *)Condition_CollidingWithObject, 0},
-    {"Colliding", (void *)Condition_Colliding, 0},
-    {"ObstacleAtStart", (void *)Condition_ObstacleAtStart,
-     (void *)Condition_ObstacleInit},
-    {"ObstacleAtEnd", (void *)Condition_ObstacleAtEnd,
-     (void *)Condition_ObstacleInit},
-    {"ObstaclePlaying", (void *)Condition_ObstaclePlaying,
-     (void *)Condition_ObstaclePlayingInit},
-    {"SpecialAtStart", (void *)Condition_ObstacleAtStart,
-     (void *)Condition_GizSpecialInit},
-    {"SpecialAtEnd", (void *)Condition_ObstacleAtEnd,
-     (void *)Condition_GizSpecialInit},
-    {"ObstacleLockedOpen", (void *)Condition_ObstacleLockedOpen,
-     (void *)Condition_ObstacleOpenedByPlayerInit},
-    {"ObstacleLockedShut", (void *)Condition_ObstacleLockedShut,
-     (void *)Condition_ObstacleOpenedByPlayerInit},
-    {"ForceAtStart", (void *)Condition_ForceAtStart,
-     (void *)Condition_ForceInit},
-    {"ForceAtEnd", (void *)Condition_ForceAtEnd, (void *)Condition_ForceInit},
-    {"ObstacleOpenedByPlayer", (void *)Condition_ObstacleOpenedByPlayer,
-     (void *)Condition_ObstacleOpenedByPlayerInit},
-    {"ObstacleOpenedByEitherPlayer",
-     (void *)Condition_ObstacleOpenedByEitherPlayer,
-     (void *)Condition_ObstacleOpenedByPlayerInit},
-    {"NearestPartyRangeToOrigin", (void *)Condition_NearestPartyRangeToOrigin,
-     0},
-    {"AnimationFinished", (void *)Condition_AnimationFinished,
-     (void *)Condition_AnimationFinishedInit},
-    {"LeverActive", (void *)Condition_LeverActive,
-     (void *)Condition_LeverActiveInit},
-    {"EitherPlayerPullingLever", (void *)Condition_EitherPlayerPullingLever, 0},
-    {"EitherPlayerUsingPanel", (void *)Condition_EitherPlayerUsingPanel, 0},
-    {"EitherPlayerUsingTechno", (void *)Condition_EitherPlayerUsingTechno, 0},
-    {"EitherPlayerWearingHelmet", (void *)Condition_EitherPlayerWearingHelmet,
-     0},
-    {"PartyUnderCover", (void *)Condition_PartyUnderCover, 0},
-    {"NumBaddiesThatCanSeePlayers",
-     (void *)Condition_NumBaddiesThatCanSeePlayers, 0},
-    {"PlayerUsingForce", (void *)Condition_PlayerUsingForce,
-     (void *)Condition_UsingForceInit},
-    {"EitherPlayerUsingForce", (void *)Condition_EitherPlayerUsingForce,
-     (void *)Condition_UsingForceInit},
-    {"UsingForce", (void *)Condition_UsingForce,
-     (void *)Condition_UsingForceInit},
-    {"OnForcePlatform", (void *)Condition_OnForcePlatform,
-     (void *)Condition_OnForcePlatformInit},
-    {"PlayerOnForcePlatform", (void *)Condition_PlayerOnForcePlatform,
-     (void *)Condition_OnForcePlatformInit},
-    {"EitherPlayerOnForcePlatform",
-     (void *)Condition_EitherPlayerOnForcePlatform,
-     (void *)Condition_OnForcePlatformInit},
-    {"ForceBeingUsed", (void *)Condition_ForceBeingUsed,
-     (void *)Condition_UsingForceInit},
-    {"ForcePushing", (void *)Condition_ForcePushing,
-     (void *)Condition_ForcePushingInit},
-    {"TurretAlive", (void *)Condition_TurretAlive,
-     (void *)Condition_TurretAliveInit},
-    {"PlayerDeflectingPart", (void *)Condition_PlayerDeflectingPart, 0},
-    {"ForceComplete", (void *)Condition_ForceComplete,
-     (void *)Condition_ForceCompleteInit},
-    {"ForceFinished", (void *)Condition_ForceFinished,
-     (void *)Condition_ForceCompleteInit},
-    {"BuildItComplete", (void *)Condition_BuildItComplete,
-     (void *)Condition_BuildItCompleteInit},
-    {"DigComplete", (void *)Condition_DigComplete,
-     (void *)Condition_DigCompleteInit},
-    {"BlowupBlownup", (void *)Condition_BlowupBlownup,
-     (void *)Condition_BlowupInit},
-    {"BlowupBeenPickedUp", (void *)Condition_BlowupBeenPickedUp,
-     (void *)Condition_BlowupBeenPickedUpInit},
-    {"IAmA", (void *)Condition_IAmA, (void *)Condition_IAmAInit},
-    {"OpponentIsA", (void *)Condition_OpponentIsA,
-     (void *)Condition_OpponentIsAInit},
-    {"OpponentIsAThreat", (void *)Condition_OpponentIsAThreat, 0},
-    {"OpponentJustPickedUpWeapon", (void *)Condition_OpponentJustPickedUpWeapon,
-     0},
-    {"BeenHitBy", (void *)Condition_BeenHitBy, (void *)Condition_BeenHitByInit},
-    {"BeenHitByNamedObj", (void *)Condition_BeenHitByNamedObj,
-     (void *)Condition_BeenHitByNamedObjInit},
-    {"IAmAGoody", (void *)Condition_IAmAGoody, 0},
-    {"IAmABaddy", (void *)Condition_IAmABaddy, 0},
-    {"IAmANeutral", (void *)Condition_IAmANeutral, 0},
-    {"IAmAGoodyBaddy", (void *)Condition_IAmAGoodieBaddie, 0},
-    {"IAmAPartyCharacter", (void *)Condition_IAmAPartyCharacter, 0},
-    {"EitherPlayerIs", (void *)Condition_EitherPlayerIs,
-     (void *)Condition_EitherPlayerIsInit},
-    {"Player1Is", (void *)Condition_Player1Is,
-     (void *)Condition_EitherPlayerIsInit},
-    {"Player2Is", (void *)Condition_Player2Is,
-     (void *)Condition_EitherPlayerIsInit},
-    {"IsSetAlive", (void *)Condition_IsSetAlive,
-     (void *)Condition_IsSetAliveInit},
-    {"NumInSetAlive", (void *)Condition_NumInSetAlive,
-     (void *)Condition_IsSetAliveInit},
-    {"Context", (void *)Condition_Context, 0},
-    {"InContext", (void *)Condition_InContext, (void *)Condition_InContextInit},
-    {"EitherPlayerInContext", (void *)Condition_EitherPlayerInContext,
-     (void *)Condition_InContextInit},
-    {"OpponentContext", (void *)Condition_OpponentContext,
-     (void *)Condition_InContextInit},
-    {"InLayer", (void *)Condition_InLayer, (void *)Condition_InLayerInit},
-    {"OpponentInLayer", (void *)Condition_OpponentInLayer,
-     (void *)Condition_InLayerInit},
-    {"Player2Active", (void *)Condition_Player2Active, 0},
-    {"NumBaddies", (void *)Condition_NumBaddies,
-     (void *)Condition_NumBaddiesInit},
-    {"NumForceObjects", (void *)Condition_NumForceObjects,
-     (void *)Condition_NumForceObjectsInit},
-    {"BeenToLevel", (void *)Condition_BeenToLevel,
-     (void *)Condition_BeenToLevelInit},
-    {"LastLevel", (void *)Condition_LastLevel, (void *)Condition_LastLevelInit},
-    {"Message", (void *)Condition_Message, (void *)Condition_MessageInit},
-    {"ScriptParam", (void *)Condition_ScriptParam,
-     (void *)Condition_ScriptParamInit},
-    {"CutSceneStarted", (void *)Condition_CutSceneStarted,
-     (void *)Condition_CutSceneStartedInit},
-    {"CutSceneFinished", (void *)Condition_CutSceneFinished,
-     (void *)Condition_CutSceneFinishedInit},
-    {"CutSceneExists", (void *)Condition_CutSceneExists,
-     (void *)Condition_CutSceneExistsInit},
-    {"PlayerInSock", (void *)Condition_PlayerInSock,
-     (void *)Condition_PlayerInSockInit},
-    {"CutScenePlaying", (void *)Condition_CutScenePlaying,
-     (void *)Condition_CutScenePlayingInit},
-    {"RigidAnimFrame", (void *)Condition_RigidAnimFrame,
-     (void *)Condition_RigidAnimFrameInit},
-    {"SockDistanceToPlayer", (void *)Condition_SockDistanceToPlayer, 0},
-    {"SockDistanceToOpponent", (void *)Condition_SockDistanceToOpponent, 0},
-    {"SockXDistanceToPlayer", (void *)Condition_SockXDistanceToPlayer, 0},
-    {"PlayerDistanceAlongSock", (void *)Condition_PlayerDistanceAlongSock, 0},
-    {"FurthestPlayerDistanceAlongSock",
-     (void *)Condition_FurthestPlayerDistanceAlongSock, 0},
-    {"FinishedSpline", (void *)Condition_FinishedSpline, 0},
-    {"CurrentHintId", (void *)Condition_CurrentHintId, 0},
-    {"HintAvailable", (void *)Condition_HintAvailable,
-     (void *)Condition_HintAvailableInit},
-    {"HintComplete", (void *)Condition_HintComplete,
-     (void *)Condition_HintAvailableInit},
-    {"Freeplay", (void *)Condition_Freeplay, 0},
-    {"MissionMode", (void *)Condition_MissionMode, 0},
-    {"MissionWon", (void *)Condition_MissionWon, 0},
-    {"ChallengeMode", (void *)Condition_ChallengeMode, 0},
-    {"PSP", (void *)Condition_PSP, 0},
-    {"PS2", (void *)Condition_PS2, 0},
-    {"AIOverrideControl", (void *)Condition_AIOverrideControl,
-     (void *)Condition_AIOverrideControlInit},
-    {"BoltsDontGetDeflectedBack", (void *)Condition_BoltsDontGetDeflectedBack,
-     0},
-    {"CheatProgress", (void *)Condition_CheatProgress, 0},
-    {"BigJumpComplete", (void *)Condition_BigJumpComplete, 0},
-    {"RespawnLocatorIs", (void *)Condition_RespawnLocatorIs,
-     (void *)Condition_RespawnLocatorIsInit},
-    {"InMiniCut", (void *)Condition_InMiniCut, 0},
-    {"MaulShouldRunAway", (void *)Condition_MaulShouldRunAway, 0},
-    {"DropBackInTimer", (void *)Condition_DropBackInTimer, 0},
-    {"HelpWithTriggers", (void *)Condition_HelpWithTriggers, 0},
-    {"HelpWithCarry", (void *)Condition_HelpWithCarry, 0},
-    {"EitherPlayerPushingSpinner", (void *)Condition_EitherPlayerPushingSpinner,
-     (void *)Condition_EitherPlayerPushingSpinnerInit},
-    {"CharacterRange", (void *)Condition_CharacterRange,
-     (void *)Condition_CharacterRangeInit},
-    {"BeenSpawned", (void *)Condition_BeenSpawned, 0},
-    {"LastAttackerRange", (void *)Condition_LastAttackerRange, 0},
-    {"LastAttackerIsActivePlayer", (void *)Condition_LastAttackerIsActivePlayer,
-     0},
-    {"PartyContainsDroids", (void *)Condition_PartyContainsDroids, 0},
-    {"CannotReachDestination", (void *)Condition_CannotReachDestination, 0},
-    {"TakenOver", (void *)Condition_TakenOver, (void *)Condition_TakenOverInit},
-    {"PlayerTakenOver", (void *)Condition_PlayerTakenOver, 0},
-    {"HelpWithCoupledTakeOver", (void *)Condition_HelpWithCoupledTakeOver, 0},
-    {"Player2TakenOver", (void *)Condition_Player2TakenOver, 0},
-    {"EitherPlayerTakenOver", (void *)Condition_EitherPlayerTakenOver, 0},
-    {"BeenTakenOver", (void *)Condition_BeenTakenOver,
-     (void *)Condition_BeenTakenOverInit},
-    {"OnSpeederBike", (void *)Condition_OnSpeederBike,
-     (void *)Condition_OnSpeederBikeInit},
-    {"UnderPlayerControl", (void *)Condition_UnderPlayerControl,
-     (void *)Condition_UnderPlayerControlInit},
-    {"CharacterExists", (void *)Condition_CharacterExists,
-     (void *)Condition_CharacterExistsInit},
-    {"CharacterTypeExists", (void *)Condition_CharacterTypeExists,
-     (void *)Condition_CharacterTypeExistsInit},
-    {"GotLocatorInSet", (void *)Condition_GotLocatorInSet,
-     (void *)Condition_GotLocatorInSetInit},
-    {"LocatorIsFirstInSet", (void *)Condition_LocatorIsFirstInSet, 0},
-    {"GotOpponentLOS", (void *)Condition_GotOpponentLOS, 0},
-    {"EmptyTakeOver", (void *)Condition_EmptyTakeOver, 0},
-    {"HasTakeOverTarget", (void *)Condition_HasTakeOverTarget, 0},
-    {"TakeOverRange", (void *)Condition_TakeOverRange, 0},
-    {"TakeOverTargetInTriggerArea",
-     (void *)Condition_TakeOverTargetInTriggerArea,
-     (void *)Condition_TakeOverTargetInTriggerAreaInit},
-    {"EitherPlayerInMyTriggerArea",
-     (void *)Condition_EitherPlayerInMyTriggerArea, 0},
-    {"GotVictim", (void *)Condition_GotVictim, 0},
-    {"IsVisible", (void *)Condition_IsVisible, (void *)Condition_IsVisibleInit},
-    {"MySet", (void *)Condition_MySet, 0},
-    {"ScreenWipe", (void *)Condition_ScreenWipe, 0},
-    {"IAmPlayer2", (void *)Condition_IAmPlayer2, 0},
-    {"HeadTurnRestricted", (void *)Condition_HeadTurnRestricted, 0},
-    {"ShopActive", (void *)Condition_ShopActive, 0},
-    {"Side", (void *)Condition_Side, (void *)Condition_SideInit},
-    {"NearestPartyRange", (void *)Condition_NearestPartyRange, 0},
-    {"NearestPartyXZRange", (void *)Condition_NearestPartyXZRange, 0},
-    {"OpponentToPlayerRange", (void *)Condition_OpponentToPlayerRange, 0},
-    {"OpponentPathPosRange", (void *)Condition_OpponentPathPosRange, 0},
-    {"OpponentRangeY", (void *)Condition_OpponentRangeY, 0},
-    {"GizmoOutput0", (void *)Condition_GizmoOutput0,
-     (void *)Condition_GizmoOutputInit},
-    {"GizmoOutput1", (void *)Condition_GizmoOutput1,
-     (void *)Condition_GizmoOutputInit},
-    {"GizmoOutput2", (void *)Condition_GizmoOutput2,
-     (void *)Condition_GizmoOutputInit},
-    {"GizmoOutput3", (void *)Condition_GizmoOutput3,
-     (void *)Condition_GizmoOutputInit},
-    {"GizmoVisibility", (void *)Condition_GizmoVisibility,
-     (void *)Condition_GizmoVisibilityInit},
-    {"AngleAboutMyLocatorToPlayer",
-     (void *)Condition_AngleAboutMyLocatorToPlayer,
-     (void *)Condition_AngleAboutMyLocatorToPlayerInit},
-    {"AnimSpeedMul", (void *)Condition_AnimSpeedMul, 0},
-    {"PickupBeenTurnedOn", (void *)Condition_PickupBeenTurnedOn,
-     (void *)Condition_PickupBeenTurnedOnInit},
-    {"FlowBoxComplete", (void *)Condition_FlowBoxComplete,
-     (void *)Condition_FlowBoxCompleteInit},
-    {"CanHearRadio", (void *)Condition_CanHearRadio, 0},
-    {"BeingTowed", (void *)Condition_BeingTowed, 0},
-    {"MusicOn", (void *)Condition_MusicOn, 0},
-    {"CharacterLoaded", (void *)Condition_CharacterLoaded,
-     (void *)Condition_CharacterLoadedInit},
-    {"AreaComplete", (void *)Condition_AreaComplete,
-     (void *)Condition_AreaCompleteInit},
-    {"ShouldAttackOpponent", (void *)Condition_ShouldAttackOpponent, 0},
-    {"InSwamp", (void *)Condition_InSwamp, 0},
-    {"InSameTriggerAreaAsNearestPlayer",
-     (void *)Condition_InSameTriggerAreaAsNearestPlayer, 0},
-    {"NetworkGameOnGoing", (void *)Condition_NetworkGameOnGoing, 0},
-    {"EitherPlayerSuperCarrying", (void *)Condition_EitherPlayerSuperCarrying,
-     (void *)Condition_EitherPlayerSuperCarryingInit},
-    {"IsContextAnimationFinished", (void *)Condition_IsContextAnimationFinished,
-     0},
-    {"ContextAnimationFrame", (void *)Condition_ContextAnimationFrame, 0},
-    {"OnRideObject", (void *)Condition_OnRideObject, 0},
-    {"AnyPartyOnRideObject", (void *)Condition_AnyPartyOnRideObject, 0},
-    {"NumberOfActiveSwords", (void *)Condition_NumberOfActiveSwords, 0},
-    {"IsCarryingPlayerItem", (void *)Condition_IsCarryingPlayerItem,
-     (void *)Condition_IsCarryingPlayerItemInit},
-    {"AnyPartyInTriggerArea", (void *)Condition_AnyPartyInTriggerArea,
-     (void *)Condition_AnyPartyInTriggerAreaInit},
-    {"AllPartyInTriggerArea", (void *)Condition_AllPartyInTriggerArea,
-     (void *)Condition_AllPartyInTriggerAreaInit},
-    {"IAmWoozy", (void *)Condition_IAmWoozy, 0},
-    {"ImAGirl", (void *)Condition_ImAGirl, 0},
-    {"CanGetToNode", (void *)Condition_CanGetToNode,
-     (void *)Condition_CanGetToNodeInit},
-    {"PlayerCanGetToNode", (void *)Condition_PlayerCanGetToNode,
-     (void *)Condition_CanGetToNodeInit},
-    {"GotCnxCapability", (void *)Condition_GotCnxCapability,
-     (void *)Condition_GotCnxCapabilityInit},
-    {"CheckCoupled", (void *)Condition_CheckCoupled, 0},
-    {"HasAbility", (void *)Condition_HasAbility, 0},
-    {"AlertRange", (void *)Condition_AlertRange, 0},
-    {"LocatorSetIs", (void *)Condition_LocatorSetIs,
-     (void *)Condition_LocatorSetIsInit},
-    {"MindControlled", (void *)Condition_MindControlled, 0},
-    {"GoopVehicle", (void *)Condition_GoopVehicle, 0},
-    {"NotTaggableSet", (void *)Condition_NotTaggableSet,
-     (void *)Condition_NotTaggableSetInit},
-    {"OpponentInSpecialMove", (void *)Condition_OpponentInSpecialMove, 0},
-    {"IAmInSpecialMove", (void *)Condition_IAmInSpecialMove, 0},
-    {"OpponentAngle", (void *)Condition_OpponentAngle, 0},
-    {"OpponentIsAVehicle", (void *)Condition_OpponentIsAVehicle, 0},
-    {"NeutralInTriggerArea", (void *)Condition_NeutralInTriggerArea,
-     (void *)Condition_NeutralInTriggerAreaInit},
-    {0, 0, 0},
-};
+extern AICONDITIONENTRY_s g_unk0093b148[220];
 struct SECURITYDOORTYPE_s {
   char *name; // 0x00
   u16 unk04;
@@ -4497,8 +3894,10 @@ SECURITYDOORTYPE_s g_unk00937be0[3] = {
      0.0f},
     {0},
 };
-void *g_unk00ad6948;
-i32 (*g_unk00ad694c)(i32 type, char *name);
+// GLOBAL: LEGOBATMAN 0x00ad6948
+extern void *g_unk00ad6948;
+// GLOBAL: LEGOBATMAN 0x00ad694c
+extern i32 (*g_unk00ad694c)(i32 type, char *name);
 extern f32 default_path_heighttol;
 extern u8 AiLoadActivationDifficulty;
 // GLOBAL: LEGOBATMAN 0x00ad52cc
@@ -4825,7 +4224,7 @@ struct nuhspecial_s;
 struct nuinstanim_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 extern "C" float NuAnimEndFrameOld(void *animation_data);
-float g_unk009c5b50[1];
+extern float g_unk009c5b50[1];
 
 // FUNCTION: LEGOBATMAN 0x004483e0
 void FUN_004483e0(char *o, i32 first, i32 last) {
@@ -4947,7 +4346,7 @@ struct Giz004875b0;
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 i32 GizForce_Complete(GIZFORCE_s *force);
 extern "C++" i32 NuSpecialGetVisibilityFn(nuhspecial_s *special);
-float g_unk009c5fe0[1];
+extern float g_unk009c5fe0[1];
 
 // Updates which path connections the controllers have opened (saga-pc
 // AIPathCnxControlSysUpdate).
@@ -5347,7 +4746,7 @@ typedef struct AIPROCESSORGIZMO_s {
 } AIPROCESSORGIZMO;
 
 // GLOBAL: LEGOBATMAN 0x0093b0a8
-char AIProcessor_OutputName[84] = "Processing";
+extern char AIProcessor_OutputName[84];
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
@@ -5797,13 +5196,13 @@ void AISysProcessCharacter(AISYS_s *system, APIOBJECT_s *object,
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x0093afa4
-f32 draw_attention_distance = 2.0f;
+extern f32 draw_attention_distance;
 // GLOBAL: LEGOBATMAN 0x0093afa8
 static f32 GameAiPartyFollowSpacing = 0.2f;
 // GLOBAL: LEGOBATMAN 0x0093afa0
-f32 jump_stuck_time = 0.1f;
+extern f32 jump_stuck_time;
 // GLOBAL: LEGOBATMAN 0x0093af90
-i32 GameAiLosDivisor = 2;
+extern i32 GameAiLosDivisor;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x0095f724
@@ -5817,38 +5216,37 @@ extern u32 g_unk0095f730; // special button
 // GLOBAL: LEGOBATMAN 0x0095f73c
 extern u32 g_unk0095f73c; // toggle-right pad bit
 // GLOBAL: LEGOBATMAN 0x009c5fa8
-f32 party_follow_offsets[8];
+extern f32 party_follow_offsets[8];
 // GLOBAL: LEGOBATMAN 0x009c5fec
-i32 ai_fighting;
+extern i32 ai_fighting;
 // GLOBAL: LEGOBATMAN 0x009c5ff4
-i32 WALKSTEALTH;
+extern i32 WALKSTEALTH;
 // GLOBAL: LEGOBATMAN 0x009c6008
-f32 timetogetlos;
+extern f32 timetogetlos;
 // GLOBAL: LEGOBATMAN 0x009c600c
-f32 drop_back_in_timer;
+extern f32 drop_back_in_timer;
 // GLOBAL: LEGOBATMAN 0x009c6010
-i32 active_neutral_count;
+extern i32 active_neutral_count;
 // GLOBAL: LEGOBATMAN 0x009c6014
-i32 test_new_interaction;
+extern i32 test_new_interaction;
 // GLOBAL: LEGOBATMAN 0x009c6018
-i32 debug_ignore_players;
+extern i32 debug_ignore_players;
 // GLOBAL: LEGOBATMAN 0x00ad68e4
-i32 active_goody_count;
+extern i32 active_goody_count;
 // GLOBAL: LEGOBATMAN 0x00ad68e8
-i32 active_baddy_count;
+extern i32 active_baddy_count;
 // GLOBAL: LEGOBATMAN 0x00ab080c
-u32 LEGO_AIPATHCNX_WALLSHUFFLE; // wall shuffle
+extern u32 LEGO_AIPATHCNX_WALLSHUFFLE; // wall shuffle
 // GLOBAL: LEGOBATMAN 0x00ab0804
-u32 LEGO_AIPATHCNX_UNK1000000;
+extern u32 LEGO_AIPATHCNX_UNK1000000;
 // GLOBAL: LEGOBATMAN 0x00ab07fc
-u32 LEGO_AIPATHCNX_VARIANT_FLAG1; // climb
+extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1; // climb
 // GLOBAL: LEGOBATMAN 0x00ab0808
-u32 g_unk00ab0808;
-// blockage
+extern u32 g_unk00ab0808;
 // GLOBAL: LEGOBATMAN 0x00ab0810
-u32 LEGO_AIPATHCNX_JUMP; // jump
+extern u32 LEGO_AIPATHCNX_JUMP; // jump
 // GLOBAL: LEGOBATMAN 0x00ab0814
-u32 g_unk00ab0814; // glide
+extern u32 g_unk00ab0814; // glide
 // GLOBAL: LEGOBATMAN 0x00ab0834
 extern u32 LEGO_AIPATHCNX_UNK2000000; // don't toggle
 // GLOBAL: LEGOBATMAN 0x00ab083c
@@ -6671,15 +6069,15 @@ struct TeleportNodeView {
 #define TELEPORT_AT(type, base, off) (*(type *)((char *)(base) + (off)))
 
 // GLOBAL: LEGOBATMAN 0x009ca7dc
-i32 g_unk009ca7dc;
+extern i32 g_unk009ca7dc;
 // GLOBAL: LEGOBATMAN 0x0093af9c
-f32 g_unk0093af9c = 1.0f;
+extern f32 g_unk0093af9c;
 // GLOBAL: LEGOBATMAN 0x00936550
-i16 g_unk00936550 = -1;
+extern i16 g_unk00936550;
 // GLOBAL: LEGOBATMAN 0x00936554
-i16 g_unk00936554 = -1;
+extern i16 g_unk00936554;
 // GLOBAL: LEGOBATMAN 0x00936558
-i16 g_unk00936558 = -1;
+extern i16 g_unk00936558;
 extern f32 drop_back_in_timer;
 i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 extern "C++" i32 FUN_0064b500(GameObject_s *obj, nuvec_s *pos);
@@ -8846,7 +8244,7 @@ Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 i32 GizmoPickup_BeenTurnedOn(Unk_WorldInfo5220Entry *pickup);
 
 // GLOBAL: LEGOBATMAN 0x009ccb00
-i32 radios_playing;
+extern i32 radios_playing;
 
 // Only the fields the conditions read are evidenced.
 struct GAMESAVE_s {
@@ -9374,7 +8772,7 @@ static f32 Condition_MissionWon(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x00ab084c
-i32 ChallengeMode;
+extern i32 ChallengeMode;
 
 // FUNCTION: LEGOBATMAN 0x00450710
 static f32 Condition_ChallengeMode(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -11471,7 +10869,7 @@ static i32 Action_SetBoss(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x0093afb8
-char *g_unk0093afb8[4] = {"Batman", "Robin", "Glide_Pack"};
+extern char *g_unk0093afb8[4];
 
 struct AIPATHCNXOBS_s;
 
@@ -11482,7 +10880,7 @@ extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
                                   f32 stopping_distance, AIPATHINFO *path_info,
                                   i32 mode, f32 movement_parameter);
 void Player_ClearContext(GameObject_s *obj, i32 mode);
-u8 aicreature_sets_alive[16];
+extern u8 aicreature_sets_alive[16];
 
 struct EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius);
 void AddMiscPickups(nuvec_s *pos, i32 player_id, i32 coins, i32 torpedoes,
@@ -12417,7 +11815,7 @@ static i32 Action_BigJumpToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return obj->b9db != 0x1f;
 }
 // GLOBAL: LEGOBATMAN 0x0093b11c
-f32 direction_scale = 100.0f;
+extern f32 direction_scale;
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x00456e00
@@ -12889,8 +12287,8 @@ static i32 Action_SetOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // GLOBAL: LEGOBATMAN 0x009c5fec
 extern i32 ai_fighting;
 // GLOBAL: LEGOBATMAN 0x0093b118
-f32 aitol = 0.5f;
-i32 g_unk009c61c4;
+extern f32 aitol;
+extern i32 g_unk009c61c4;
 i32 SpecialMove_IsInMultiPhase(GameObject_s *object);
 i32 oneAtOnce_CanAttack(GameObject_s *object, GameObject_s *opponent);
 f32 oneAtOnce_GetHoldRange(GameObject_s *object);
@@ -13056,9 +12454,9 @@ static i32 Action_AttackOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // GLOBAL: LEGOBATMAN 0x0093b114
-f32 engagefiretime = 1.5f;
+extern f32 engagefiretime;
 // GLOBAL: LEGOBATMAN 0x0093b110
-f32 idealgoalrange = 1.5f;
+extern f32 idealgoalrange;
 // GLOBAL: LEGOBATMAN 0x009c5a08
 extern i32 LSW1;
 i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent);
@@ -14262,7 +13660,7 @@ int NuSplineFindAllBeg(nugscn_s *scene, char *name,
                        struct nugspline_s **results, int max);
 
 // GLOBAL: LEGOBATMAN 0x009c61c8
-struct nugspline_s *script_spline_selected;
+extern struct nugspline_s *script_spline_selected;
 
 // FUNCTION: LEGOBATMAN 0x0045c570
 static i32 Action_SelectRandomSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -14839,13 +14237,13 @@ struct Unk0045ef10Part {
 };
 
 // GLOBAL: LEGOBATMAN 0x0093b120
-f32 guided_speed = 30.0f;
+extern f32 guided_speed;
 // GLOBAL: LEGOBATMAN 0x0093b124
-f32 guided_life = 8.0f;
+extern f32 guided_life;
 // GLOBAL: LEGOBATMAN 0x0093b128
-f32 guided_start_time = 0.5f;
+extern f32 guided_start_time;
 // GLOBAL: LEGOBATMAN 0x0093b12c
-i32 guided_rotate_speed = 240000;
+extern i32 guided_rotate_speed;
 
 i32 NuAtan2D(f32 dx, f32 dy);
 u16 SeekRot(u16 current, u16 target, f32 rate);
@@ -14964,7 +14362,7 @@ struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x0093b130
-f32 test_missile_scale = 8.0f;
+extern f32 test_missile_scale;
 
 struct PART_s;
 struct AddPartParams;
@@ -22025,8 +21423,8 @@ i32 Action_SetCapability(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-i32 g_unk0093b104 = -1;
-i32 g_unk0093b108 = -1;
+extern i32 g_unk0093b104;
+extern i32 g_unk0093b108;
 
 // FUNCTION: LEGOBATMAN 0x00471b00
 i32 Action_SetGenericGoon(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -23797,7 +23195,7 @@ Unk00ad1080 *SuperCarry_FindCoopCarryByObj(struct GameObject_s *obj);
 i32 RotDiff(u16 current, u16 target);
 struct CableTargetView;
 // GLOBAL: LEGOBATMAN 0x0093b140
-f32 g_unk0093b140 = 0.1f;
+extern f32 g_unk0093b140;
 
 // FUNCTION: LEGOBATMAN 0x00469d80
 i32 FUN_00469d80(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet) {
@@ -24746,3 +24144,710 @@ static i32 Action_CycleCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1;
 }
+
+// GLOBAL: LEGOBATMAN 0x0093af88
+f32 g_alertConstA = 10.0f;
+// GLOBAL: LEGOBATMAN 0x0093af8c
+f32 g_alertConstB = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0093af90
+i32 GameAiLosDivisor = 2;
+// GLOBAL: LEGOBATMAN 0x0093af94
+f32 DEFENDTIME = 4.0f;
+// GLOBAL: LEGOBATMAN 0x0093af98
+f32 g_unk0093af98 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0093af9c
+f32 g_unk0093af9c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x0093afa0
+f32 jump_stuck_time = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0093afa4
+f32 draw_attention_distance = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0093afb8
+char *g_unk0093afb8[4] = {"Batman", "Robin", "Glide_Pack"};
+// GLOBAL: LEGOBATMAN 0x0093b0a4
+f32 g_unk0093b0a4 = 0.5f; // OpponentSelectionHysteresis
+// GLOBAL: LEGOBATMAN 0x0093b0a8
+char AIProcessor_OutputName[84] = "Processing";
+// GLOBAL: LEGOBATMAN 0x0093b104
+i32 g_unk0093b104 = -1;
+// GLOBAL: LEGOBATMAN 0x0093b108
+i32 g_unk0093b108 = -1;
+// GLOBAL: LEGOBATMAN 0x0093b110
+f32 idealgoalrange = 1.5f;
+// GLOBAL: LEGOBATMAN 0x0093b114
+f32 engagefiretime = 1.5f;
+// GLOBAL: LEGOBATMAN 0x0093b118
+f32 aitol = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0093b11c
+f32 direction_scale = 100.0f;
+// GLOBAL: LEGOBATMAN 0x0093b120
+f32 guided_speed = 30.0f;
+// GLOBAL: LEGOBATMAN 0x0093b124
+f32 guided_life = 8.0f;
+// GLOBAL: LEGOBATMAN 0x0093b128
+f32 guided_start_time = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0093b12c
+i32 guided_rotate_speed = 240000;
+// GLOBAL: LEGOBATMAN 0x0093b130
+f32 test_missile_scale = 8.0f;
+// GLOBAL: LEGOBATMAN 0x0093b140
+f32 g_unk0093b140 = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0093b148
+AICONDITIONENTRY_s g_unk0093b148[220] = {
+    {"GlynTest", (void *)Condition_GlynTest, 0},
+    {"Debug", (void *)Condition_Debug, 0},
+    {"Active", (void *)Condition_Active, 0},
+    {"GotGun", (void *)Condition_GotGun, 0},
+    {"PrefersBrawling", (void *)Condition_PrefersBrawling, 0},
+    {"LocatorExist", (void *)Condition_LocatorExist, 0},
+    {"LocatorSetExist", (void *)Condition_LocatorSetExist, 0},
+    {"IsAlive", (void *)Condition_IsAlive, (void *)Condition_IsAliveInit},
+    {"IsOnScreen", (void *)Condition_IsOnScreen,
+     (void *)Condition_IsOnScreenInit},
+    {"OffScreenTimer", (void *)Condition_OffScreenTimer,
+     (void *)Condition_OffScreenTimerInit},
+    {"OnObject", (void *)Condition_OnObject, (void *)Condition_OnObjectInit},
+    {"OnSameObjectAsPlayer", (void *)Condition_OnSameObjectAsPlayer, 0},
+    {"PlayerOnObject", (void *)Condition_PlayerOnObject,
+     (void *)Condition_OnObjectInit},
+    {"EitherPlayerOnObject", (void *)Condition_EitherPlayerOnObject,
+     (void *)Condition_OnObjectInit},
+    {"EitherPlayerLocatorRangeXZ", (void *)Condition_EitherPlayerLocatorRangeXZ,
+     (void *)Batman_Condition_LocatorRangeInit},
+    {"OnGround", (void *)Condition_OnGround, 0},
+    {"InMud", (void *)Condition_InMud, 0},
+    {"RidingElephantInWater", (void *)Condition_PlayerOnElephantInWater,
+     (void *)Condition_RidingElephantInWaterInit},
+    {"BeenAlerted", (void *)Condition_BeenAlerted, 0},
+    {"PlayerOnGround", (void *)Condition_PlayerOnGround, 0},
+    {"SpawnCount", (void *)Condition_SpawnCount, 0},
+    {"BehindCamera", (void *)Condition_BehindCamera, 0},
+    {"LocatorOnScreen", (void *)Condition_LocatorOnScreen,
+     (void *)Condition_LocatorOnScreenInit},
+    {"Blocking", (void *)Condition_Blocking, 0},
+    {"BeenHit", (void *)Condition_BeenHit, (void *)Condition_BeenHitInit},
+    {"BeenHitByBatarang", (void *)Condition_BeenHitByBatarang,
+     (void *)Condition_BeenHitByBatarangInit},
+    {"BeenHitByWhip", (void *)Condition_BeenHitByWhip,
+     (void *)Condition_BeenHitByWhipInit},
+    {"HoverPhase", (void *)Condition_HoverPhase, 0},
+    {"HitPoints", (void *)Condition_HitPoints, (void *)Condition_HitPointsInit},
+    {"OnDynamicGrapple", (void *)Condition_OnDynamicGrapple,
+     (void *)Condition_OnDynamicGrappleInit},
+    {"OnGrapple", (void *)Condition_OnGrapple, (void *)Condition_OnGrappleInit},
+    {"EitherPlayerOnLedge", (void *)Condition_EitherPlayerOnLedge,
+     (void *)Condition_EitherPlayerOnLedgeInit},
+    {"XPos", (void *)Condition_XPos, (void *)Condition_XYZPosInit},
+    {"YPos", (void *)Condition_YPos, (void *)Condition_XYZPosInit},
+    {"ZPos", (void *)Condition_ZPos, (void *)Condition_XYZPosInit},
+    {"PlayerXPos", (void *)Condition_PlayerXPos, 0},
+    {"PlayerYPos", (void *)Condition_PlayerYPos, 0},
+    {"PlayerZPos", (void *)Condition_PlayerZPos, 0},
+    {"CollidingWithOpponent", (void *)Condition_CollidingWithOpponent, 0},
+    {"CollidingWithObject", (void *)Condition_CollidingWithObject, 0},
+    {"Colliding", (void *)Condition_Colliding, 0},
+    {"ObstacleAtStart", (void *)Condition_ObstacleAtStart,
+     (void *)Condition_ObstacleInit},
+    {"ObstacleAtEnd", (void *)Condition_ObstacleAtEnd,
+     (void *)Condition_ObstacleInit},
+    {"ObstaclePlaying", (void *)Condition_ObstaclePlaying,
+     (void *)Condition_ObstaclePlayingInit},
+    {"SpecialAtStart", (void *)Condition_ObstacleAtStart,
+     (void *)Condition_GizSpecialInit},
+    {"SpecialAtEnd", (void *)Condition_ObstacleAtEnd,
+     (void *)Condition_GizSpecialInit},
+    {"ObstacleLockedOpen", (void *)Condition_ObstacleLockedOpen,
+     (void *)Condition_ObstacleOpenedByPlayerInit},
+    {"ObstacleLockedShut", (void *)Condition_ObstacleLockedShut,
+     (void *)Condition_ObstacleOpenedByPlayerInit},
+    {"ForceAtStart", (void *)Condition_ForceAtStart,
+     (void *)Condition_ForceInit},
+    {"ForceAtEnd", (void *)Condition_ForceAtEnd, (void *)Condition_ForceInit},
+    {"ObstacleOpenedByPlayer", (void *)Condition_ObstacleOpenedByPlayer,
+     (void *)Condition_ObstacleOpenedByPlayerInit},
+    {"ObstacleOpenedByEitherPlayer",
+     (void *)Condition_ObstacleOpenedByEitherPlayer,
+     (void *)Condition_ObstacleOpenedByPlayerInit},
+    {"NearestPartyRangeToOrigin", (void *)Condition_NearestPartyRangeToOrigin,
+     0},
+    {"AnimationFinished", (void *)Condition_AnimationFinished,
+     (void *)Condition_AnimationFinishedInit},
+    {"LeverActive", (void *)Condition_LeverActive,
+     (void *)Condition_LeverActiveInit},
+    {"EitherPlayerPullingLever", (void *)Condition_EitherPlayerPullingLever, 0},
+    {"EitherPlayerUsingPanel", (void *)Condition_EitherPlayerUsingPanel, 0},
+    {"EitherPlayerUsingTechno", (void *)Condition_EitherPlayerUsingTechno, 0},
+    {"EitherPlayerWearingHelmet", (void *)Condition_EitherPlayerWearingHelmet,
+     0},
+    {"PartyUnderCover", (void *)Condition_PartyUnderCover, 0},
+    {"NumBaddiesThatCanSeePlayers",
+     (void *)Condition_NumBaddiesThatCanSeePlayers, 0},
+    {"PlayerUsingForce", (void *)Condition_PlayerUsingForce,
+     (void *)Condition_UsingForceInit},
+    {"EitherPlayerUsingForce", (void *)Condition_EitherPlayerUsingForce,
+     (void *)Condition_UsingForceInit},
+    {"UsingForce", (void *)Condition_UsingForce,
+     (void *)Condition_UsingForceInit},
+    {"OnForcePlatform", (void *)Condition_OnForcePlatform,
+     (void *)Condition_OnForcePlatformInit},
+    {"PlayerOnForcePlatform", (void *)Condition_PlayerOnForcePlatform,
+     (void *)Condition_OnForcePlatformInit},
+    {"EitherPlayerOnForcePlatform",
+     (void *)Condition_EitherPlayerOnForcePlatform,
+     (void *)Condition_OnForcePlatformInit},
+    {"ForceBeingUsed", (void *)Condition_ForceBeingUsed,
+     (void *)Condition_UsingForceInit},
+    {"ForcePushing", (void *)Condition_ForcePushing,
+     (void *)Condition_ForcePushingInit},
+    {"TurretAlive", (void *)Condition_TurretAlive,
+     (void *)Condition_TurretAliveInit},
+    {"PlayerDeflectingPart", (void *)Condition_PlayerDeflectingPart, 0},
+    {"ForceComplete", (void *)Condition_ForceComplete,
+     (void *)Condition_ForceCompleteInit},
+    {"ForceFinished", (void *)Condition_ForceFinished,
+     (void *)Condition_ForceCompleteInit},
+    {"BuildItComplete", (void *)Condition_BuildItComplete,
+     (void *)Condition_BuildItCompleteInit},
+    {"DigComplete", (void *)Condition_DigComplete,
+     (void *)Condition_DigCompleteInit},
+    {"BlowupBlownup", (void *)Condition_BlowupBlownup,
+     (void *)Condition_BlowupInit},
+    {"BlowupBeenPickedUp", (void *)Condition_BlowupBeenPickedUp,
+     (void *)Condition_BlowupBeenPickedUpInit},
+    {"IAmA", (void *)Condition_IAmA, (void *)Condition_IAmAInit},
+    {"OpponentIsA", (void *)Condition_OpponentIsA,
+     (void *)Condition_OpponentIsAInit},
+    {"OpponentIsAThreat", (void *)Condition_OpponentIsAThreat, 0},
+    {"OpponentJustPickedUpWeapon", (void *)Condition_OpponentJustPickedUpWeapon,
+     0},
+    {"BeenHitBy", (void *)Condition_BeenHitBy, (void *)Condition_BeenHitByInit},
+    {"BeenHitByNamedObj", (void *)Condition_BeenHitByNamedObj,
+     (void *)Condition_BeenHitByNamedObjInit},
+    {"IAmAGoody", (void *)Condition_IAmAGoody, 0},
+    {"IAmABaddy", (void *)Condition_IAmABaddy, 0},
+    {"IAmANeutral", (void *)Condition_IAmANeutral, 0},
+    {"IAmAGoodyBaddy", (void *)Condition_IAmAGoodieBaddie, 0},
+    {"IAmAPartyCharacter", (void *)Condition_IAmAPartyCharacter, 0},
+    {"EitherPlayerIs", (void *)Condition_EitherPlayerIs,
+     (void *)Condition_EitherPlayerIsInit},
+    {"Player1Is", (void *)Condition_Player1Is,
+     (void *)Condition_EitherPlayerIsInit},
+    {"Player2Is", (void *)Condition_Player2Is,
+     (void *)Condition_EitherPlayerIsInit},
+    {"IsSetAlive", (void *)Condition_IsSetAlive,
+     (void *)Condition_IsSetAliveInit},
+    {"NumInSetAlive", (void *)Condition_NumInSetAlive,
+     (void *)Condition_IsSetAliveInit},
+    {"Context", (void *)Condition_Context, 0},
+    {"InContext", (void *)Condition_InContext, (void *)Condition_InContextInit},
+    {"EitherPlayerInContext", (void *)Condition_EitherPlayerInContext,
+     (void *)Condition_InContextInit},
+    {"OpponentContext", (void *)Condition_OpponentContext,
+     (void *)Condition_InContextInit},
+    {"InLayer", (void *)Condition_InLayer, (void *)Condition_InLayerInit},
+    {"OpponentInLayer", (void *)Condition_OpponentInLayer,
+     (void *)Condition_InLayerInit},
+    {"Player2Active", (void *)Condition_Player2Active, 0},
+    {"NumBaddies", (void *)Condition_NumBaddies,
+     (void *)Condition_NumBaddiesInit},
+    {"NumForceObjects", (void *)Condition_NumForceObjects,
+     (void *)Condition_NumForceObjectsInit},
+    {"BeenToLevel", (void *)Condition_BeenToLevel,
+     (void *)Condition_BeenToLevelInit},
+    {"LastLevel", (void *)Condition_LastLevel, (void *)Condition_LastLevelInit},
+    {"Message", (void *)Condition_Message, (void *)Condition_MessageInit},
+    {"ScriptParam", (void *)Condition_ScriptParam,
+     (void *)Condition_ScriptParamInit},
+    {"CutSceneStarted", (void *)Condition_CutSceneStarted,
+     (void *)Condition_CutSceneStartedInit},
+    {"CutSceneFinished", (void *)Condition_CutSceneFinished,
+     (void *)Condition_CutSceneFinishedInit},
+    {"CutSceneExists", (void *)Condition_CutSceneExists,
+     (void *)Condition_CutSceneExistsInit},
+    {"PlayerInSock", (void *)Condition_PlayerInSock,
+     (void *)Condition_PlayerInSockInit},
+    {"CutScenePlaying", (void *)Condition_CutScenePlaying,
+     (void *)Condition_CutScenePlayingInit},
+    {"RigidAnimFrame", (void *)Condition_RigidAnimFrame,
+     (void *)Condition_RigidAnimFrameInit},
+    {"SockDistanceToPlayer", (void *)Condition_SockDistanceToPlayer, 0},
+    {"SockDistanceToOpponent", (void *)Condition_SockDistanceToOpponent, 0},
+    {"SockXDistanceToPlayer", (void *)Condition_SockXDistanceToPlayer, 0},
+    {"PlayerDistanceAlongSock", (void *)Condition_PlayerDistanceAlongSock, 0},
+    {"FurthestPlayerDistanceAlongSock",
+     (void *)Condition_FurthestPlayerDistanceAlongSock, 0},
+    {"FinishedSpline", (void *)Condition_FinishedSpline, 0},
+    {"CurrentHintId", (void *)Condition_CurrentHintId, 0},
+    {"HintAvailable", (void *)Condition_HintAvailable,
+     (void *)Condition_HintAvailableInit},
+    {"HintComplete", (void *)Condition_HintComplete,
+     (void *)Condition_HintAvailableInit},
+    {"Freeplay", (void *)Condition_Freeplay, 0},
+    {"MissionMode", (void *)Condition_MissionMode, 0},
+    {"MissionWon", (void *)Condition_MissionWon, 0},
+    {"ChallengeMode", (void *)Condition_ChallengeMode, 0},
+    {"PSP", (void *)Condition_PSP, 0},
+    {"PS2", (void *)Condition_PS2, 0},
+    {"AIOverrideControl", (void *)Condition_AIOverrideControl,
+     (void *)Condition_AIOverrideControlInit},
+    {"BoltsDontGetDeflectedBack", (void *)Condition_BoltsDontGetDeflectedBack,
+     0},
+    {"CheatProgress", (void *)Condition_CheatProgress, 0},
+    {"BigJumpComplete", (void *)Condition_BigJumpComplete, 0},
+    {"RespawnLocatorIs", (void *)Condition_RespawnLocatorIs,
+     (void *)Condition_RespawnLocatorIsInit},
+    {"InMiniCut", (void *)Condition_InMiniCut, 0},
+    {"MaulShouldRunAway", (void *)Condition_MaulShouldRunAway, 0},
+    {"DropBackInTimer", (void *)Condition_DropBackInTimer, 0},
+    {"HelpWithTriggers", (void *)Condition_HelpWithTriggers, 0},
+    {"HelpWithCarry", (void *)Condition_HelpWithCarry, 0},
+    {"EitherPlayerPushingSpinner", (void *)Condition_EitherPlayerPushingSpinner,
+     (void *)Condition_EitherPlayerPushingSpinnerInit},
+    {"CharacterRange", (void *)Condition_CharacterRange,
+     (void *)Condition_CharacterRangeInit},
+    {"BeenSpawned", (void *)Condition_BeenSpawned, 0},
+    {"LastAttackerRange", (void *)Condition_LastAttackerRange, 0},
+    {"LastAttackerIsActivePlayer", (void *)Condition_LastAttackerIsActivePlayer,
+     0},
+    {"PartyContainsDroids", (void *)Condition_PartyContainsDroids, 0},
+    {"CannotReachDestination", (void *)Condition_CannotReachDestination, 0},
+    {"TakenOver", (void *)Condition_TakenOver, (void *)Condition_TakenOverInit},
+    {"PlayerTakenOver", (void *)Condition_PlayerTakenOver, 0},
+    {"HelpWithCoupledTakeOver", (void *)Condition_HelpWithCoupledTakeOver, 0},
+    {"Player2TakenOver", (void *)Condition_Player2TakenOver, 0},
+    {"EitherPlayerTakenOver", (void *)Condition_EitherPlayerTakenOver, 0},
+    {"BeenTakenOver", (void *)Condition_BeenTakenOver,
+     (void *)Condition_BeenTakenOverInit},
+    {"OnSpeederBike", (void *)Condition_OnSpeederBike,
+     (void *)Condition_OnSpeederBikeInit},
+    {"UnderPlayerControl", (void *)Condition_UnderPlayerControl,
+     (void *)Condition_UnderPlayerControlInit},
+    {"CharacterExists", (void *)Condition_CharacterExists,
+     (void *)Condition_CharacterExistsInit},
+    {"CharacterTypeExists", (void *)Condition_CharacterTypeExists,
+     (void *)Condition_CharacterTypeExistsInit},
+    {"GotLocatorInSet", (void *)Condition_GotLocatorInSet,
+     (void *)Condition_GotLocatorInSetInit},
+    {"LocatorIsFirstInSet", (void *)Condition_LocatorIsFirstInSet, 0},
+    {"GotOpponentLOS", (void *)Condition_GotOpponentLOS, 0},
+    {"EmptyTakeOver", (void *)Condition_EmptyTakeOver, 0},
+    {"HasTakeOverTarget", (void *)Condition_HasTakeOverTarget, 0},
+    {"TakeOverRange", (void *)Condition_TakeOverRange, 0},
+    {"TakeOverTargetInTriggerArea",
+     (void *)Condition_TakeOverTargetInTriggerArea,
+     (void *)Condition_TakeOverTargetInTriggerAreaInit},
+    {"EitherPlayerInMyTriggerArea",
+     (void *)Condition_EitherPlayerInMyTriggerArea, 0},
+    {"GotVictim", (void *)Condition_GotVictim, 0},
+    {"IsVisible", (void *)Condition_IsVisible, (void *)Condition_IsVisibleInit},
+    {"MySet", (void *)Condition_MySet, 0},
+    {"ScreenWipe", (void *)Condition_ScreenWipe, 0},
+    {"IAmPlayer2", (void *)Condition_IAmPlayer2, 0},
+    {"HeadTurnRestricted", (void *)Condition_HeadTurnRestricted, 0},
+    {"ShopActive", (void *)Condition_ShopActive, 0},
+    {"Side", (void *)Condition_Side, (void *)Condition_SideInit},
+    {"NearestPartyRange", (void *)Condition_NearestPartyRange, 0},
+    {"NearestPartyXZRange", (void *)Condition_NearestPartyXZRange, 0},
+    {"OpponentToPlayerRange", (void *)Condition_OpponentToPlayerRange, 0},
+    {"OpponentPathPosRange", (void *)Condition_OpponentPathPosRange, 0},
+    {"OpponentRangeY", (void *)Condition_OpponentRangeY, 0},
+    {"GizmoOutput0", (void *)Condition_GizmoOutput0,
+     (void *)Condition_GizmoOutputInit},
+    {"GizmoOutput1", (void *)Condition_GizmoOutput1,
+     (void *)Condition_GizmoOutputInit},
+    {"GizmoOutput2", (void *)Condition_GizmoOutput2,
+     (void *)Condition_GizmoOutputInit},
+    {"GizmoOutput3", (void *)Condition_GizmoOutput3,
+     (void *)Condition_GizmoOutputInit},
+    {"GizmoVisibility", (void *)Condition_GizmoVisibility,
+     (void *)Condition_GizmoVisibilityInit},
+    {"AngleAboutMyLocatorToPlayer",
+     (void *)Condition_AngleAboutMyLocatorToPlayer,
+     (void *)Condition_AngleAboutMyLocatorToPlayerInit},
+    {"AnimSpeedMul", (void *)Condition_AnimSpeedMul, 0},
+    {"PickupBeenTurnedOn", (void *)Condition_PickupBeenTurnedOn,
+     (void *)Condition_PickupBeenTurnedOnInit},
+    {"FlowBoxComplete", (void *)Condition_FlowBoxComplete,
+     (void *)Condition_FlowBoxCompleteInit},
+    {"CanHearRadio", (void *)Condition_CanHearRadio, 0},
+    {"BeingTowed", (void *)Condition_BeingTowed, 0},
+    {"MusicOn", (void *)Condition_MusicOn, 0},
+    {"CharacterLoaded", (void *)Condition_CharacterLoaded,
+     (void *)Condition_CharacterLoadedInit},
+    {"AreaComplete", (void *)Condition_AreaComplete,
+     (void *)Condition_AreaCompleteInit},
+    {"ShouldAttackOpponent", (void *)Condition_ShouldAttackOpponent, 0},
+    {"InSwamp", (void *)Condition_InSwamp, 0},
+    {"InSameTriggerAreaAsNearestPlayer",
+     (void *)Condition_InSameTriggerAreaAsNearestPlayer, 0},
+    {"NetworkGameOnGoing", (void *)Condition_NetworkGameOnGoing, 0},
+    {"EitherPlayerSuperCarrying", (void *)Condition_EitherPlayerSuperCarrying,
+     (void *)Condition_EitherPlayerSuperCarryingInit},
+    {"IsContextAnimationFinished", (void *)Condition_IsContextAnimationFinished,
+     0},
+    {"ContextAnimationFrame", (void *)Condition_ContextAnimationFrame, 0},
+    {"OnRideObject", (void *)Condition_OnRideObject, 0},
+    {"AnyPartyOnRideObject", (void *)Condition_AnyPartyOnRideObject, 0},
+    {"NumberOfActiveSwords", (void *)Condition_NumberOfActiveSwords, 0},
+    {"IsCarryingPlayerItem", (void *)Condition_IsCarryingPlayerItem,
+     (void *)Condition_IsCarryingPlayerItemInit},
+    {"AnyPartyInTriggerArea", (void *)Condition_AnyPartyInTriggerArea,
+     (void *)Condition_AnyPartyInTriggerAreaInit},
+    {"AllPartyInTriggerArea", (void *)Condition_AllPartyInTriggerArea,
+     (void *)Condition_AllPartyInTriggerAreaInit},
+    {"IAmWoozy", (void *)Condition_IAmWoozy, 0},
+    {"ImAGirl", (void *)Condition_ImAGirl, 0},
+    {"CanGetToNode", (void *)Condition_CanGetToNode,
+     (void *)Condition_CanGetToNodeInit},
+    {"PlayerCanGetToNode", (void *)Condition_PlayerCanGetToNode,
+     (void *)Condition_CanGetToNodeInit},
+    {"GotCnxCapability", (void *)Condition_GotCnxCapability,
+     (void *)Condition_GotCnxCapabilityInit},
+    {"CheckCoupled", (void *)Condition_CheckCoupled, 0},
+    {"HasAbility", (void *)Condition_HasAbility, 0},
+    {"AlertRange", (void *)Condition_AlertRange, 0},
+    {"LocatorSetIs", (void *)Condition_LocatorSetIs,
+     (void *)Condition_LocatorSetIsInit},
+    {"MindControlled", (void *)Condition_MindControlled, 0},
+    {"GoopVehicle", (void *)Condition_GoopVehicle, 0},
+    {"NotTaggableSet", (void *)Condition_NotTaggableSet,
+     (void *)Condition_NotTaggableSetInit},
+    {"OpponentInSpecialMove", (void *)Condition_OpponentInSpecialMove, 0},
+    {"IAmInSpecialMove", (void *)Condition_IAmInSpecialMove, 0},
+    {"OpponentAngle", (void *)Condition_OpponentAngle, 0},
+    {"OpponentIsAVehicle", (void *)Condition_OpponentIsAVehicle, 0},
+    {"NeutralInTriggerArea", (void *)Condition_NeutralInTriggerArea,
+     (void *)Condition_NeutralInTriggerAreaInit},
+    {0, 0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x0093bb98
+AIACTIONENTRY_s g_unk0093bb98[273] = {
+    {"Activate", (void *)Action_Activate, 1},
+    {"DeActivate", (void *)Action_DeActivate, 1},
+    {"GoToLevelPath", (void *)Action_GoToLevelPath, 0},
+    {"SetPath", (void *)Action_SetPath, 0},
+    {"GoToOriginalPath", (void *)Action_GoToOriginalPath, 0},
+    {"SnapToLocator", (void *)Action_SnapToLocator, 1},
+    {"SetLocator", (void *)Batman_Action_SetLocator, 1},
+    {"SetLocatorSet", (void *)Action_SetLocatorSet, 0},
+    {"SnapToOrigin", (void *)Action_SnapToOrigin, 1},
+    {"BigJumpToLocator", (void *)Action_BigJumpToLocator, 0},
+    {"BigJump", (void *)Action_BigJump, 0},
+    {"SetDoomedEscapeLocator", (void *)Action_SetDoomedEscapeLocator, 0},
+    {"SnapToPosition", (void *)Action_SnapToPosition, 1},
+    {"SnapToSockPosition", (void *)Action_SnapToSockPosition, 1},
+    {"ContextSetAnimation", (void *)Action_ContextSetAnimation, 0},
+    {"AnimTimeRandom", (void *)Action_AnimTimeRandom, 0},
+    {"CanOpenDoors", (void *)Action_CanOpenDoors, 0},
+    {"CanShootOffScreen", (void *)Action_CanShootOffScreen, 0},
+    {"OnlyActiveWhenTakenOver", (void *)Action_OnlyActiveWhenTakenOver, 0},
+    {"KeepWeaponOut", (void *)Action_KeepWeaponOut, 0},
+    {"SnapWeaponOut", (void *)Action_SnapWeaponOut, 1},
+    {"ResetContext", (void *)Action_ResetContext, 0},
+    {"PrefersPlayers", (void *)Action_PrefersPlayers, 0},
+    {"SetBoltsDontGetDeflectedBack",
+     (void *)Action_SetBoltsDontGetDeflectedBack, 0},
+    {"CanShootObstructions", (void *)Action_CanShootObstructions, 0},
+    {"UseBigJumpToJump", (void *)Action_UseBigJumpToJump, 0},
+    {"SetTaggable", (void *)Action_SetTaggable, 1},
+    {"CatchUpForbidden", (void *)Action_CatchUpForbidden, 0},
+    {"CannotDropIn", (void *)Action_CannotDropIn, 1},
+    {"CanAttack", (void *)Action_CanAttack, 0},
+    {"NotWithParty", (void *)Action_NotWithParty, 1},
+    {"TakeDamage", (void *)Action_TakeDamage, 0},
+    {"TagCharacter", (void *)Action_TagCharacter, 1},
+    {"CanHitForceObjects", (void *)Action_CanHitForceObjects, 0},
+    {"AlwaysBackFlip", (void *)Action_AlwaysBackFlip, 0},
+    {"PlayerSpeederHack", (void *)Action_PlayerSpeederHack, 0},
+    {"SetAnimSpeedMul", (void *)Action_SetAnimSpeedMul, 0},
+    {"SetSide", (void *)Action_SetSide, 1},
+    {"SetStateArea", (void *)Action_SetStateArea, 0},
+    {"SetOpponent", (void *)Action_SetOpponent, 0},
+    {"AttackOpponent", (void *)Action_AttackOpponent, 0},
+    {"EngageOpponent", (void *)Action_EngageOpponent, 0},
+    {"ShootAtOpponent", (void *)Action_ShootAtOpponent, 0},
+    {"EngageObject", (void *)Action_EngageObject, 0},
+    {"GrabVictim", (void *)Action_GrabVictim, 0},
+    {"EatVictim", (void *)Action_EatVictim, 0},
+    {"ReleaseVictim", (void *)Action_ReleaseVictim, 0},
+    {"CanDefend", (void *)Action_CanDefend, 0},
+    {"DontAimAt", (void *)Action_DontAimAt, 0},
+    {"CanUseWeapon", (void *)Action_CanUseWeapon, 0},
+    {"SetBoss", (void *)Action_SetBoss, 0},
+    {"UpdateSockPos", (void *)Action_UpdateSockPos, 0},
+    {"UseForce", (void *)Action_UseForce, 0},
+    {"TriggerBlowUp", (void *)Action_TriggerBlowUp, 0},
+    {"ForcePush", (void *)Action_ForcePush, 0},
+    {"ZapOpponent", (void *)Action_ZapOpponent, 0},
+    {"DeflectPlayersPart", (void *)Action_DeflectPlayersPart, 0},
+    {"Kill", (void *)Action_Kill, 1},
+    {"Explode", (void *)Action_Explode, 0},
+    {"SetScriptState", (void *)Action_SetScriptState, 0},
+    {"SetAIOverrideControl", (void *)Action_SetAIOverrideControl, 0},
+    {"SetLastSafePathPos", (void *)Action_SetLastSafePathPos, 0},
+    {"SetDontMove", (void *)Action_SetDontMove, 0},
+    {"DontSetStoppedFlag", (void *)Action_DontSetStoppedFlag, 0},
+    {"PressSpecialButton", (void *)Action_PressSpecialButton, 0},
+    {"PressTagButton", (void *)Action_PressTagButton, 0},
+    {"PressActionButton", (void *)Action_PressActionButton, 0},
+    {"UseWeapon", (void *)Action_UseWeapon, 0},
+    {"SetIgnorePlayerItemsTargetting",
+     (void *)Action_SetIgnorePlayerItemsTargetting, 0},
+    {"SetInvulnerable", (void *)Action_SetInvulnerable, 0},
+    {"DontPush", (void *)Batman_Action_DontPush, 0},
+    {"DontAvoidCharacter", (void *)Action_DontAvoidCharacter, 0},
+    {"PressJumpButton", (void *)Action_PressJumpButton, 0},
+    {"AddToSet", (void *)Action_AddToSet, 0},
+    {"SetSpline", (void *)Action_SetSpline, 0},
+    {"SetControlSystem", (void *)Action_SetControlSystem, 0},
+    {"SetZeroAcceleration", (void *)Action_SetZeroAcceleration, 0},
+    {"FollowDirection", (void *)Action_FollowDirection, 0},
+    {"BreakFormation", (void *)Action_BreakFormation, 0},
+    {"FormationMove", (void *)Action_FormationMove, 0},
+    {"CreateCreatures", (void *)Action_CreateCreatures, 0},
+    {"SelectRandomSpline", (void *)Action_SelectRandomSpline, 0},
+    {"CreateSplineCreatures", (void *)Action_CreateSplineCreatures, 0},
+    {"Launch", (void *)Action_Launch, 0},
+    {"SetCurrentSpeed", (void *)Action_SetCurrentSpeed, 0},
+    {"SetRunSpeed", (void *)Action_SetRunSpeed, 0},
+    {"SetWalkSpeed", (void *)Action_SetWalkSpeed, 0},
+    {"SetMaxYRotSeek", (void *)Action_SetMaxYRotSeek, 0},
+    {"SetHitPoints", (void *)Action_SetHitPoints, 1},
+    {"SetShieldHitPoints", (void *)Action_SetShieldHitPoints, 1},
+    {"SetMessage", (void *)Action_SetMessage, 1},
+    {"CopyMessage", (void *)Action_CopyMessage, 0},
+    {"SetScriptParam", (void *)Action_SetScriptParam, 0},
+    {"AddPart", (void *)Action_AddPart, 0},
+    {"AddPartDebris", (void *)Action_AddPartDebris, 0},
+    {"AddExplosion", (void *)Action_AddExplosion, 0},
+    {"LaunchGuidedMissile", (void *)Action_LaunchGuidedMissile, 0},
+    {"SetHoverPhase", (void *)Action_SetHoverPhase, 0},
+    {"UseCurrentSpeed", (void *)Action_UseCurrentSpeed, 0},
+    {"SetMaxMovementRange", (void *)Action_SetMaxMovementRange, 0},
+    {"SetDefaultMovementRange", (void *)Action_SetDefaultMovementRange, 0},
+    {"SetGravityHeight", (void *)Action_SetGravityHeight, 0},
+    {"ApplyGravity", (void *)Action_ApplyGravity, 0},
+    {"ConveyorOverride", (void *)Action_ConveyorOverride, 0},
+    {"IgnoreShoveSystem", (void *)Action_IgnoreShoveSystem, 0},
+    {"CannotBeSeen", (void *)Action_CannotBeSeen, 0},
+    {"CannotBeForcedBack", (void *)Action_CannotBeForcedBack, 0},
+    {"CanTurn", (void *)Action_CanTurn, 0},
+    {"NoIdleSpeed", (void *)Action_NoIdleSpeed, 0},
+    {"SetVisibility", (void *)Action_SetVisibility, 1},
+    {"SpecialObjSetPos", (void *)Action_SpecialObjSetPos, 1},
+    {"EnableSock", (void *)Action_EnableSock, 1},
+    {"AddDebris", (void *)Action_AddDebris, 0},
+    {"JudderGameCamera", (void *)Action_JudderGameCamera, 0},
+    {"CameraShake", (void *)Action_CameraShake, 0},
+    {"ResetGameCamera", (void *)Action_ResetGameCamera, 1},
+    {"PlayCutScene", (void *)Action_PlayCutScene, 1},
+    {"SetLevelPath", (void *)Action_SetLevelPath, 0},
+    {"ImmuneToKillTerrain", (void *)Action_ImmuneToKillTerrain, 0},
+    {"ImmuneToBolts", (void *)Action_ImmuneToBolts, 0},
+    {"Respawnable", (void *)Action_Respawnable, 0},
+    {"SetPathCnxFlag", (void *)Action_SetPathCnxFlag, 1},
+    {"SetHint", (void *)Action_SetHint, 0},
+    {"SetHintComplete", (void *)Action_SetHintComplete, 0},
+    {"CancelHint", (void *)Action_CancelHint, 0},
+    {"CycleCharacter", (void *)Action_CycleCharacter, 0},
+    {"CnxController", (void *)Action_CnxController, 0},
+    {"CnxHelper", (void *)Action_CnxHelper, 0},
+    {"SetLoopingSfx", (void *)Action_SetLoopingSfx, 0},
+    {"PlaySfx", (void *)Action_PlaySfx, 0},
+    {"CameraCut", (void *)Action_CameraCut, 1},
+    {"DynamicCameraCut", (void *)Action_DynamicCameraCut, 1},
+    {"DynamicCameraCut_AddSubtitle",
+     (void *)Action_DynamicCameraCut_AddSubtitle, 0},
+    {"EndCameraCut", (void *)Action_EndCameraCut, 1},
+    {"DontRaycastLOS", (void *)Action_DontRaycastLOS, 0},
+    {"SetForceBack", (void *)Action_SetForceBack, 1},
+    {"FaceCamera", (void *)Action_FaceCamera, 0},
+    {"FaceCharacter", (void *)Action_FaceCharacter, 0},
+    {"SpinOnSpot", (void *)Action_SpinOnSpot, 0},
+    {"FaceLocator", (void *)Batman_Action_FaceLocator, 0},
+    {"FollowCharacter", (void *)Action_FollowCharacter, 0},
+    {"FollowPlayer", (void *)Action_GameFollowPlayer, 0},
+    {"MoveForward", (void *)Action_MoveForward, 0},
+    {"SetFormationCommander", (void *)Action_SetFormationCommander, 0},
+    {"RemoveThrownForceObjects", (void *)Action_RemoveThrownForceObjects, 0},
+    {"AlwaysTriggerObstacle", (void *)Action_AlwaysTriggerObstacle, 0},
+    {"CanTriggerObstacle", (void *)Action_CanTriggerObstacle, 0},
+    {"StopObstacleLooping", (void *)Action_StopObstacleLooping, 0},
+    {"PlayGizObstacle", (void *)Action_PlayGizObstacle, 1},
+    {"PlayObstacle", (void *)Action_PlayGizObstacle, 1},
+    {"PlayGizSpecial", (void *)Action_PlayGizSpecial, 1},
+    {"SetObstacleToEnd", (void *)Action_SetObstacleToEnd, 1},
+    {"HelpWithTriggers", (void *)Action_HelpWithTriggers, 0},
+    {"HelpWithCarry", (void *)FUN_00469d80, 0},
+    {"UseTriggerSet", (void *)Action_UseTriggerSet, 0},
+    {"PullLever", (void *)Action_PullLever, 0},
+    {"UsePanel", (void *)Action_UsePanel, 0},
+    {"UseTechno", (void *)Action_UseTechno, 0},
+    {"UseGrapple", (void *)Action_UseGrapple, 0},
+    {"UseLedge", (void *)Action_UseLedge, 0},
+    {"PickUpItem", (void *)Action_PickUpItem, 0},
+    {"ReleaseLocator", (void *)Action_ReleaseLocator, 0},
+    {"AssignLocator", (void *)Action_AssignLocatorInSet, 0},
+    {"GetLocatorFromSet", (void *)Action_GetLocatorFromSet, 0},
+    {"MoveAwayFromLastAttacker", (void *)Action_MoveAwayFromLastAttacker, 0},
+    {"ProbeDroid", (void *)Action_ProbeDroid, 0},
+    {"AlertCreatures", (void *)Action_AlertCreatures, 0},
+    {"SetLastAttacker", (void *)Action_SetLastAttacker, 0},
+    {"LinkTurretToController", (void *)Action_LinkTurretToController, 0},
+    {"TakeOver", (void *)Action_TakeOver, 1},
+    {"ReleaseTakeOver", (void *)Action_ReleaseTakeOver, 1},
+    {"RegisterTakeOverObject", (void *)Action_RegisterTakeOverObject, 0},
+    {"SetTakeOverTarget", (void *)Action_SetTakeOverTarget, 0},
+    {"ClearTakeOverTarget", (void *)Action_ClearTakeOverTarget, 0},
+    {"AddGameMsgCount", (void *)Action_AddGameMsgCount, 1},
+    {"AddMiscPickups", (void *)Action_AddMiscPickups, 0},
+    {"CanBeCarried", (void *)Action_CanBeCarried, 1},
+    {"CanBeTargettedByCable", (void *)Action_CanBeTargettedByCable, 1},
+    {"IgnoreLastSafePathPos", (void *)Action_IgnoreLastSafePathPos, 0},
+    {"AwkwardShapeOverride", (void *)Action_AwkwardShapeOverride, 0},
+    {"IgnoreSlideTerrain", (void *)Action_IgnoreSlideTerrain, 0},
+    {"SplineFollowTerrain", (void *)Action_SplineFollowTerrain, 0},
+    {"SetLayer", (void *)Action_SetLayer, 0},
+    {"CreateRider", (void *)Action_CreateRider, 0},
+    {"CreateCoupled", (void *)Action_CreateCoupled, 0},
+    {"AddTorpedoPacket", (void *)Action_AddTorpedoPacket, 1},
+    {"RestockTorpedos", (void *)Action_RestockTorpedos, 0},
+    {"ThrowDetonator", (void *)Action_ThrowDetonator, 0},
+    {"SetScaleOverride", (void *)Action_SetScaleOverride, 0},
+    {"DisableNarrowSocks", (void *)Action_DisableNarrowSocks, 1},
+    {"UseTimeBasedUpdate", (void *)Action_UseTimeBasedUpdate, 0},
+    {"ForceLightning", (void *)Action_ForceLightning, 0},
+    {"WalkBackwards", (void *)Action_WalkBackwards, 0},
+    {"AddScriptProcessor", (void *)Action_AddScriptProcessor, 0},
+    {"SetUseOneAtOnce", (void *)Action_SetUseOneAtOnce, 0},
+    {"SetAO_MaxAttackers", (void *)Action_SetAO_MaxAttackers, 0},
+    {"SetAO_AttackersPerRow", (void *)Action_SetAO_AttackersPerRow, 0},
+    {"SetAO_RowDist", (void *)Action_SetAO_RowDist, 0},
+    {"SetAO_InitRowDist", (void *)Action_SetAO_InitRowDist, 0},
+    {"SetTechnoComplete", (void *)Action_SetTechnoComplete, 0},
+    {"LetGoOfBalloon", (void *)Action_LetGoOfBalloon, 0},
+    {"DrawBossHitPoints", (void *)Action_DrawBossHitPoints, 1},
+    {"CompleteLevel", (void *)Action_CompleteLevel, 1},
+    {"GoToNewLevel", (void *)Action_GoToNewLevel, 0},
+    {"CircleLocator", (void *)Action_CircleLocator, 0},
+    {"GizmoActivate", (void *)Action_GizmoActivate, 0},
+    {"GizmoSetVisibility", (void *)Action_GizmoSetVisibility, 0},
+    {"TurnOnPickup", (void *)Action_TurnOnPickup, 0},
+    {"CanHelpWithTriggers", (void *)Action_CanHelpWithTriggers, 0},
+    {"IgnoreTriggerSet", (void *)Action_IgnoreTriggerSet, 0},
+    {"CanCollideWithObjects", (void *)Action_CanCollideWithObjects, 0},
+    {"SetShootOpponents", (void *)Action_SetShootOpponents, 0},
+    {"PartyCanBeUnderCover", (void *)Action_PartyCanBeUnderCover, 0},
+    {"IgnoreTurnAroundSpline", (void *)Action_IgnoreTurnAroundSpline, 0},
+    {"CanMoveWhenDeactivated", (void *)Action_CanMoveWhenDeactivated, 0},
+    {"ProcessScriptWhenDeactivated",
+     (void *)Action_ProcessScriptWhenDeactivated, 0},
+    {"DontAttack", (void *)Action_DontAttack, 0},
+    {"CanPullLevers", (void *)Action_CanPullLevers, 0},
+    {"DontTargetOthersOpponent", (void *)Action_DontTargetOthersOpponent, 0},
+    {"AttachToDynamicGrapple", (void *)Action_AttachToDynamicGrapple, 0},
+    {"SetDeflectBolts", (void *)Action_SetDeflectBolts, 0},
+    {"AddItem", (void *)Action_AddItem, 0},
+    {"TagHint", (void *)Action_TagHint, 0},
+    {"StunOpponent", (void *)Action_StunOpponent, 0},
+    {"MoveNode", (void *)Action_MoveNode, 0},
+    {"SetCanBeMindControlled", (void *)Action_SetCanBeMindControlled, 0},
+    {"ThrowItem", (void *)Action_ThrowItem, 0},
+    {"SetGenericGoon", (void *)Action_SetGenericGoon, 0},
+    {"DropCurrentItem", (void *)Action_DropCurrentItem, 0},
+    {"SetWoozy", (void *)Action_SetWoozy, 0},
+    {"ForceDropSuperCarryItems", (void *)Action_ForceDropSuperCarryItems, 0},
+    {"AIScriptAnimContextReset", (void *)Action_AIScriptAnimContextReset, 0},
+    {"CreateRailCreature", (void *)Action_CreateRailCreature, 0},
+    {"ResetContextAIAnimation", (void *)Action_ResetContextAIAnimation, 0},
+    {"BlowupSuperCarryItem", (void *)Action_BlowupSuperCarryItem, 0},
+    {"SetCapability", (void *)Action_SetCapability, 0},
+    {"CanUseSupercarry", (void *)Action_CanUseSupercarry, 0},
+    {"IgnorePhobia", (void *)Action_IgnorePhobia, 0},
+    {"SetFlockAntinodeActive", (void *)Action_SetFlockAntinodeActive, 0},
+    {"AttachNodeToPlatform", (void *)Action_AttachNodeToPlatform, 0},
+    {"PlayerItemIgnoreLOS", (void *)Action_PlayerItemIgnoreLOS, 0},
+    {"NoFightingZone", (void *)Action_NoFightingZone, 0},
+    {"SetHeadlights", (void *)Action_SetHeadlights, 0},
+    {"AllowFightingInMiniCut", (void *)Action_AllowFightingInMiniCut, 0},
+    {"SetDontDrawNumFrames", (void *)Action_SetDontDrawNumFrames, 0},
+    {"DisableWhip", (void *)Action_DisableWhip, 0},
+    {"TurnToFaceOpponent", (void *)Action_TurnToFaceOpponent, 0},
+    {"PlayOverlay", (void *)Action_PlayOverlay, 0},
+    {"GetOutRideObject", (void *)Action_GetOutRideObject, 0},
+    {"GetInRideObject", (void *)Action_GetInRideObject, 0},
+    {"CoupleVehicles", (void *)Action_CoupleVehicles, 0},
+    {"UncoupleVehicles", (void *)Action_UncoupleVehicles, 0},
+    {"JokerCopter_CathC", (void *)Action_JokerCopter_CathC, 0},
+    {"SetBallooning", (void *)Action_SetBallooning, 0},
+    {"ChangeTechnoTgt", (void *)GizAction_ChangeTechnoTgt, 0},
+    {"SetFlickerTime", (void *)Action_SetFlickerTime, 0},
+    {"GoToLocator", (void *)Batman_Action_GoToLocator, 0},
+    {"ChangeSpecialRoute", (void *)Action_ChangeSpecialRoute, 0},
+    {"SetSuperCounter", (void *)Action_SetSuperCounter, 0},
+    {"ZipDown", (void *)Action_ZipDown, 0},
+    {"EngageBlowup", (void *)Action_EngageBlowup, 0},
+    {"EngageLocator", (void *)Action_EngageLocator, 0},
+    {"FireSeed", (void *)Action_FireSeed, 0},
+    {"StartSpecialMove", (void *)Action_StartSpecialMove, 0},
+    {"HelpWithCoupledTakeOver", (void *)Unk00475500, 0},
+    {"AlwaysDrawBossHitPoints", (void *)Action_AlwaysDrawBossHitPoints, 0},
+    {"MakeTargetableByTorps", (void *)Action_MakeTargetableByTorps, 0},
+    {"ThrowBlowUp", (void *)Unk00471d90, 0},
+    {"ActivateDoor", (void *)Action_ActivateDoor, 0},
+    {"UseFreezeGun", (void *)FUN_004758e0, 0},
+    {"GoThroughDoor", (void *)Action_GoThroughDoor, 0},
+    {"UpdatePathInfo", (void *)Action_UpdatePathInfo, 0},
+    {0, 0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x009c5b48
+i32 nbaddies_can_see_players = 0;
+// GLOBAL: LEGOBATMAN 0x009c5b4c
+i32 g_unk009c5b4c = 0;
+// GLOBAL: LEGOBATMAN 0x009c5b50
+float g_unk009c5b50[1] = {0};
+// GLOBAL: LEGOBATMAN 0x009c5b54
+i32 g_unk009c5b54 = 0;
+// GLOBAL: LEGOBATMAN 0x009c5b58
+u8 aicreature_sets_alive[16] = {0};
+// GLOBAL: LEGOBATMAN 0x009c5fa8
+f32 party_follow_offsets[8] = {0};
+// GLOBAL: LEGOBATMAN 0x009c5fc8
+nuvec_s g_unk009c5fc8 = {0};
+// GLOBAL: LEGOBATMAN 0x009c5fd4
+nuvec_s g_alertPosB = {0};
+// GLOBAL: LEGOBATMAN 0x009c5fe0
+float g_unk009c5fe0[1] = {0};
+// GLOBAL: LEGOBATMAN 0x009c5fe4
+i32 party_under_cover = 0;
+// GLOBAL: LEGOBATMAN 0x009c5fe8
+i32 party_cant_be_under_cover = 0;
+// GLOBAL: LEGOBATMAN 0x009c5fec
+i32 ai_fighting = 0;
+// GLOBAL: LEGOBATMAN 0x009c5ff0
+i32 (*g_unk009c5ff0)(AiAlertObj *object) = 0;
+// GLOBAL: LEGOBATMAN 0x009c5ff4
+i32 WALKSTEALTH = 0;
+// GLOBAL: LEGOBATMAN 0x009c5ff8
+AiAlertObj *g_alertObjA = 0;
+// GLOBAL: LEGOBATMAN 0x009c5ffc
+f32 g_unk009c5ffc = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009c6000
+AiAlertObj *g_alertObjB = 0;
+// GLOBAL: LEGOBATMAN 0x009c6004
+f32 g_alertTimerB = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009c6008
+f32 timetogetlos = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009c600c
+f32 drop_back_in_timer = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009c6010
+i32 active_neutral_count = 0;
+// GLOBAL: LEGOBATMAN 0x009c6014
+i32 test_new_interaction = 0;
+// GLOBAL: LEGOBATMAN 0x009c6018
+i32 debug_ignore_players = 0;
+// GLOBAL: LEGOBATMAN 0x009c61c4
+i32 g_unk009c61c4 = 0;
+// GLOBAL: LEGOBATMAN 0x009c61c8
+struct nugspline_s *script_spline_selected = 0;
+// GLOBAL: LEGOBATMAN 0x009c61d4
+u32 g_unk009c61d4 = 0;

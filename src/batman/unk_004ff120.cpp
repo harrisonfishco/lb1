@@ -1,11 +1,24 @@
 // batman/unk_004ff120.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gameobject_unk.h"
+#include "../gameapi/gizmoblowup_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x009451c8
+i16 g_unk009451c8 = 4096;
+// GLOBAL: LEGOBATMAN 0x009451cc
+f32 g_unk009451cc = 0.3f;
+// GLOBAL: LEGOBATMAN 0x009ce749
+i8 g_unk009ce749 = 0;
+// GLOBAL: LEGOBATMAN 0x009ce74a
+i8 g_unk009ce74a = 0;
 
 // FUNCTION: LEGOBATMAN 0x004ff120
 static f32 NuFabs(f32 f);
@@ -34,11 +47,6 @@ void Unk_InlineUser_004ff120(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-#include "../gameapi/gamecamera_unk.h"
-#include "../gameapi/gameobject_unk.h"
-#include "../gameapi/gizmoblowup_unk.h"
-#include <stddef.h>
 
 struct TfGameCharData {
   char pad0[0x13c];
@@ -114,11 +122,8 @@ struct FzObj {
   char pad5c[0x80 - 0x5c];
   nuvec_s v80;
 };
-extern i8 g_unk009ce749;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x009451c8
-i16 g_unk009451c8 = 4096;
 
 struct Tf450Item {
   char pad0[0x58];
@@ -290,10 +295,6 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x009ce749
-extern i8 g_unk009ce749;
-// GLOBAL: LEGOBATMAN 0x009ce74a
-extern i8 g_unk009ce74a;
 
 // GLOBAL: LEGOBATMAN 0x00936440
 extern u16 g_unk00936440;
@@ -436,11 +437,8 @@ struct NURAND_s;
 // GLOBAL: LEGOBATMAN 0x0095fd58
 extern NURAND_s GAMERAND;
 extern f32 FRAMETIME;
-f32 g_unk009451cc = 0.3f;
 extern f32 g_unk00ab3708;
 extern f32 g_unk00ab370c;
-extern signed char g_unk009ce749;
-extern signed char g_unk009ce74a;
 
 // FUNCTION: LEGOBATMAN 0x004fff70
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {

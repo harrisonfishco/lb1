@@ -17,11 +17,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "../nu2api/nu3d/nuhspecial.h"
 
-i32 NuFParGetWord(NUFPAR *parser);
-f32 NuFParGetFloat(NUFPAR *parser);
-char *NuSpecialGetName(nuhspecial_s *sp);
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
-
 struct TRAFFICANIM_s {
   nuhspecial_s special; // 0x00
   void *animation;      // 0x0c
@@ -37,12 +32,10 @@ struct TRAFFICANIM_s {
   u8 pad139[0x13c - 0x139];
   f32 spawn_timer; // 0x13c
 };
-
 struct NULISTHDR {
   void *head;
   void *tail;
 };
-
 struct TrafficLink {
   i32 f0;
   i32 f4;
@@ -50,7 +43,6 @@ struct TrafficLink {
   f32 time;
   u8 index;
 };
-
 struct TRAFFICANIMSYS_s {
   TRAFFICANIM_s animations[64]; // 0x0000
   nuhspecial_s vehicles[0x10];  // 0x5000
@@ -60,20 +52,46 @@ struct TRAFFICANIMSYS_s {
   i8 animation_count;           // 0x77e0
   i8 vehicle_count;             // 0x77e1
 };
-
 struct TRAFFICWORLD_s {
   u8 pad0[0x140];
   nugscn_s *current_gscn; // 0x140
 };
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+void TrafficAnim_yoffset(NUFPAR *parser);
+void Traffic_animobj(NUFPAR *parser);
+void Traffic_frame_interval(NUFPAR *parser);
+void Traffic_rand_interval(NUFPAR *parser);
+void Traffic_tfactor(NUFPAR *parser);
+void Traffic_vehicle(NUFPAR *parser);
 
+// GLOBAL: LEGOBATMAN 0x009674d4
+i32 g_unk009674d4 = 1;
+// GLOBAL: LEGOBATMAN 0x009674d8
+NUFPCOMJMP TrafficAnim_ConfigKeywords[2] = {{"yoffset", TrafficAnim_yoffset},
+                                            {0, 0}};
+// GLOBAL: LEGOBATMAN 0x009674e8
+NUFPCOMJMP g_unk009674e8[6] = {{"animobj", Traffic_animobj},
+                               {"frame_interval", Traffic_frame_interval},
+                               {"rand_interval", Traffic_rand_interval},
+                               {"tfactor", Traffic_tfactor},
+                               {"vehicle", Traffic_vehicle},
+                               {0, 0}};
 // GLOBAL: LEGOBATMAN 0x00ad1c08
-static TRAFFICANIMSYS_s *parse_trafficanimsys;
+static TRAFFICANIMSYS_s *parse_trafficanimsys = 0;
 // GLOBAL: LEGOBATMAN 0x00ad1c0c
-static TRAFFICANIM_s *parse_trafficanim;
+static TRAFFICANIM_s *parse_trafficanim = 0;
 // GLOBAL: LEGOBATMAN 0x00ad1c10
-static TRAFFICANIM_s reference_trafficanim;
+static TRAFFICANIM_s reference_trafficanim = {0};
 // GLOBAL: LEGOBATMAN 0x00ad1d50
-TRAFFICWORLD_s *parse_worldinfo;
+TRAFFICWORLD_s *parse_worldinfo = 0;
+
+i32 NuFParGetWord(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+char *NuSpecialGetName(nuhspecial_s *sp);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
 // FUNCTION: LEGOBATMAN 0x00658e60
 void TrafficAnim_yoffset(NUFPAR *parser) {
@@ -99,14 +117,6 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
-
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
-
-extern NUFPCOMJMP TrafficAnim_ConfigKeywords[];
-extern NUFPCOMJMP g_unk009674e8[]; // the keywords of the whole system
 
 // FUNCTION: LEGOBATMAN 0x00658e80
 // The parse globals are file statics (Mac: local bss); as externs the count
@@ -447,8 +457,6 @@ struct numtx_s;
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x009674d4
-i32 g_unk009674d4 = 1;
 
 // FUNCTION: LEGOBATMAN 0x00659770
 void FUN_00659770(TRAFFICANIMSYS_s *sys) {
@@ -521,15 +529,3 @@ void FUN_00659770(TRAFFICANIMSYS_s *sys) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009674d8
-NUFPCOMJMP TrafficAnim_ConfigKeywords[2] = {{"yoffset", TrafficAnim_yoffset},
-                                            {0, 0}};
-
-// GLOBAL: LEGOBATMAN 0x009674e8
-NUFPCOMJMP g_unk009674e8[6] = {{"animobj", Traffic_animobj},
-                               {"frame_interval", Traffic_frame_interval},
-                               {"rand_interval", Traffic_rand_interval},
-                               {"tfactor", Traffic_tfactor},
-                               {"vehicle", Traffic_vehicle},
-                               {0, 0}};

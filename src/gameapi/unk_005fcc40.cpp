@@ -10,6 +10,63 @@
 #include "timer_unk.h"
 #include "zipup_unk.h"
 #include <stdlib.h>
+// The rest of this TU is the Mac's ZipUp file (saga
+// legoapi/props/objects/zipup.cpp, ZipUps_Load .. ZipUps_RegisterGizmo
+// 0x5ff7f0); callbacks named by their RegisterGizmo slot.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/nuvec.h"
+#include "area_unk.h"
+#include "gameobject_unk.h"
+#include <stddef.h>
+
+struct Unk5ff920Mtl {
+  char pad0[0x40];
+  u32 flags40;
+  char pad44[0x70 - 0x44];
+  f32 f70;
+  i16 s74;
+};
+
+// GLOBAL: LEGOBATMAN 0x00962a74
+ZIPUPSTATE g_unk00962a74 = {0xffff,
+                            0xffff,
+                            0xffff,
+                            0xffff,
+                            0xffff,
+                            0xffff,
+                            {0.0f, -0.1143f, -0.0859f},
+                            0.0f,
+                            0.0f,
+                            1.9236159f,
+                            0.251503f,
+                            0.9229f,
+                            0.84f,
+                            {1},
+                            -1};
+// GLOBAL: LEGOBATMAN 0x00962aac
+ZIPUPSTATE *ZipUp_State = &g_unk00962a74;
+// GLOBAL: LEGOBATMAN 0x00962ab0
+i32 zipup_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00962ab4
+f32 g_unk00962ab4 = 0.01f;
+// GLOBAL: LEGOBATMAN 0x00962ab8
+static char *ZipUp_OutputNames[2] = {"Active", "InUse"};
+// GLOBAL: LEGOBATMAN 0x00962b60
+static f32 ZipUpRiderOffsetScale = 0.9f;
+// GLOBAL: LEGOBATMAN 0x00962b64
+static f32 ZipUpRiderHeight = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00962b68
+static f32 ZipUpSwingDuration = 1.5f;
+// GLOBAL: LEGOBATMAN 0x00962b70
+u32 g_unk00962b70 = 0xff505050;
+// GLOBAL: LEGOBATMAN 0x00aca5b0
+Unk5ff920Mtl *g_unk00aca5b0 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca634
+f32 g_unk00aca634 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x005fcc40
 static f32 NuFabs(f32 f);
@@ -66,18 +123,6 @@ void Unk_InlineUser_005fcc40(f32 *v, f32 a, i32 i) {
   NuVec4Copy(v + 4, v);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's ZipUp file (saga
-// legoapi/props/objects/zipup.cpp, ZipUps_Load .. ZipUps_RegisterGizmo
-// 0x5ff7f0); callbacks named by their RegisterGizmo slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
-#include "area_unk.h"
-#include "gameobject_unk.h"
-#include <stddef.h>
 
 typedef struct ZIPUP_s {
   numtx_s lower_mtx;             // 0x00
@@ -142,12 +187,6 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
-
-// GLOBAL: LEGOBATMAN 0x00962aac
-extern ZIPUPSTATE *ZipUp_State;
-
-// GLOBAL: LEGOBATMAN 0x00962ab8
-static char *ZipUp_OutputNames[2] = {"Active", "InUse"};
 
 // FUNCTION: LEGOBATMAN 0x005fd040
 static void ZipUp_RestartSfx(ZIPUP *zipup) {
@@ -340,7 +379,6 @@ struct Unk5fead0Tbl {
   char pad0[0x14];
   i32 flag[1];
 };
-#include "../nu2api/numath/nuvec.h"
 struct Unk5fead0Locator {
   char pad0[0x30];
   nuvec_s translation;
@@ -604,22 +642,15 @@ i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e) { return Unk_005fd970(e); }
 // GLOBAL: LEGOBATMAN 0x0096055c
 extern i32 g_unk0096055c; // the zipup special move
 // GLOBAL: LEGOBATMAN 0x00960ddc
-i32 g_unk00960ddc = -1; // the zipup hint
+extern i32 g_unk00960ddc;
 // GLOBAL: LEGOBATMAN 0x009619e4
 extern i16 g_unk009619e4;
 // GLOBAL: LEGOBATMAN 0x00961a1c
-i16 g_unk00961a1c = -1;
+extern i16 g_unk00961a1c;
 // GLOBAL: LEGOBATMAN 0x00961a20
-i16 g_unk00961a20 = -1;
+extern i16 g_unk00961a20;
 // GLOBAL: LEGOBATMAN 0x00961a24
-i16 g_unk00961a24 = -1;
-
-// GLOBAL: LEGOBATMAN 0x00962b60
-static f32 ZipUpRiderOffsetScale = 0.9f;
-// GLOBAL: LEGOBATMAN 0x00962b64
-static f32 ZipUpRiderHeight = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00962b68
-static f32 ZipUpSwingDuration = 1.5f;
+extern i16 g_unk00961a24;
 
 static inline i16 NuACos(f32 cosine) { return 0x4000 - NuASin(cosine); }
 
@@ -1424,9 +1455,6 @@ i32 ZipUp_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
 
 i32 ZipUps_Load(void *world, void *unused);
 
-// GLOBAL: LEGOBATMAN 0x00962ab0
-i32 zipup_gizmotype_id = -1;
-
 // FUNCTION: LEGOBATMAN 0x005ff7f0
 ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00962b6c
@@ -1469,15 +1497,6 @@ ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
   zipup_gizmotype_id = type_id;
   return &addtype;
 }
-
-struct Unk5ff920Mtl {
-  char pad0[0x40];
-  u32 flags40;
-  char pad44[0x70 - 0x44];
-  f32 f70;
-  i16 s74;
-};
-Unk5ff920Mtl *g_unk00aca5b0;
 struct numtl_s;
 numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
@@ -1515,13 +1534,6 @@ struct Unk5ffa50Vtx {
   u32 col;
   f32 u, v;
 };
-
-// GLOBAL: LEGOBATMAN 0x00962ab4
-f32 g_unk00962ab4 = 0.01f;
-// GLOBAL: LEGOBATMAN 0x00962b70
-u32 g_unk00962b70 = 0xff505050;
-// GLOBAL: LEGOBATMAN 0x00aca634
-f32 g_unk00aca634;
 
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                          void *material);
@@ -1625,22 +1637,3 @@ void FUN_005ffe80() {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00962a74
-ZIPUPSTATE g_unk00962a74 = {0xffff,
-                            0xffff,
-                            0xffff,
-                            0xffff,
-                            0xffff,
-                            0xffff,
-                            {0.0f, -0.1143f, -0.0859f},
-                            0.0f,
-                            0.0f,
-                            1.9236159f,
-                            0.251503f,
-                            0.9229f,
-                            0.84f,
-                            {1},
-                            -1};
-// GLOBAL: LEGOBATMAN 0x00962aac
-ZIPUPSTATE *ZipUp_State = &g_unk00962a74;

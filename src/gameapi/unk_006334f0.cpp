@@ -11,6 +11,73 @@
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
+// GizmoPickup gizmo callbacks (Mac GizmoPickups_* / GizmoPickup_*), named by
+// their RegisterGizmo 0x636d40 slot.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "gamecamera_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+struct GIZMOPICKUPSYS_s {
+  GIZMOPICKUPTYPE_s *types; // 0x00
+  u8 pad4[0x8 - 0x4];
+  u16 count; // 0x08
+  u8 pada;
+  i8 type_b; // 0x0b
+  i8 type_c; // 0x0c
+  i8 type_d; // 0x0d
+  i8 type_e; // 0x0e
+};
+struct Unk0093e5a4;
+extern Unk0093e5a4 g_unk0093e5a4;
+
+// GLOBAL: LEGOBATMAN 0x009652c4
+i32 pickup_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x009652c8
+f32 g_unk009652c8 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009652cc
+f32 AreaPickupScale = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009652d0
+f32 AreaPickupGravity = -10.0f;
+// GLOBAL: LEGOBATMAN 0x009652d4
+i32 g_unk009652d4 = -1;
+// GLOBAL: LEGOBATMAN 0x009652d8
+i32 g_unk009652d8 = -1;
+// GLOBAL: LEGOBATMAN 0x009652dc
+i32 g_unk009652dc = -1;
+// GLOBAL: LEGOBATMAN 0x009652e0
+f32 g_unk009652e0 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x009652e4
+GIZMOPICKUPSYS_s *GizmoPickupSys = (GIZMOPICKUPSYS_s *)&g_unk0093e5a4;
+// GLOBAL: LEGOBATMAN 0x00965300
+char *GizmoPickup_OutputName = "Collected";
+// GLOBAL: LEGOBATMAN 0x00965304
+f32 HudCoinAdjustY = -0.006f;
+// GLOBAL: LEGOBATMAN 0x00965308
+f32 g_unk00965308 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0096530c
+f32 g_unk0096530c = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00965310
+f32 g_unk00965310 = 0.05f;
+// GLOBAL: LEGOBATMAN 0x00965314
+f32 g_unk00965314 = -0.005f;
+// GLOBAL: LEGOBATMAN 0x00965318
+i32 g_unk00965318[1] = {-1};
+// GLOBAL: LEGOBATMAN 0x0096531c
+i32 g_unk0096531c = -1;
+// GLOBAL: LEGOBATMAN 0x00acd9ac
+i32 (*g_unk00acd9ac)(void) = 0;
+// GLOBAL: LEGOBATMAN 0x00acd9b0
+void *g_unk00acd9b0 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd9b4
+void *g_unk00acd9b4 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd9c4
+f32 g_unk00acd9c4[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00acd9cc
+i32 g_unk00acd9cc = 0;
 
 // FUNCTION: LEGOBATMAN 0x006334f0
 static f32 NuSinApprox(i32 angle);
@@ -56,24 +123,12 @@ void Unk_InlineUser_006334f0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// GizmoPickup gizmo callbacks (Mac GizmoPickups_* / GizmoPickup_*), named by
-// their RegisterGizmo 0x636d40 slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include "gamecamera_unk.h"
-#include <stddef.h>
-#include <string.h>
-
 typedef struct GIZMOPICKUPPROGRESS_s {
   u32 collected[16]; // 0x00
   u32 enabled[16];   // 0x40
   u32 visible[16];   // 0x80
   u32 activated[16]; // 0xc0
 } GIZMOPICKUPPROGRESS;
-
-// GLOBAL: LEGOBATMAN 0x00965300
-char *GizmoPickup_OutputName = "Collected";
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -99,7 +154,8 @@ struct PickV {
   PickV1 *a;
   PickV2 *b;
 };
-i32 g_unk00acd810;
+// GLOBAL: LEGOBATMAN 0x00acd810
+extern i32 g_unk00acd810;
 // FUNCTION: LEGOBATMAN 0x006338d0
 i32 FUN_006338d0(PickV *o) {
   if (o->a->flags & 0x80000)
@@ -123,24 +179,14 @@ extern GameObject_s *player2;
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00aca57c
 extern i32 g_unk00aca57c;
-// GLOBAL: LEGOBATMAN 0x009652cc
-f32 AreaPickupScale = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x00ab0848
 extern f32 DrawBuildUpTime;
-// GLOBAL: LEGOBATMAN 0x009652c8
-f32 g_unk009652c8 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009cb33c
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
-// GLOBAL: LEGOBATMAN 0x00acd9ac
-i32 (*g_unk00acd9ac)(void);
-// GLOBAL: LEGOBATMAN 0x00acd9b0
-void *g_unk00acd9b0;
-// GLOBAL: LEGOBATMAN 0x00acd9b4
-void *g_unk00acd9b4;
 
 struct PickupValue00633910 {
   i16 icon;
@@ -306,21 +352,6 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
 
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
-struct GIZMOPICKUPSYS_s {
-  GIZMOPICKUPTYPE_s *types; // 0x00
-  u8 pad4[0x8 - 0x4];
-  u16 count; // 0x08
-  u8 pada;
-  i8 type_b; // 0x0b
-  i8 type_c; // 0x0c
-  i8 type_d; // 0x0d
-  i8 type_e; // 0x0e
-};
-
-struct Unk0093e5a4;
-extern Unk0093e5a4 g_unk0093e5a4;
-// GLOBAL: LEGOBATMAN 0x009652e4
-GIZMOPICKUPSYS_s *GizmoPickupSys = (GIZMOPICKUPSYS_s *)&g_unk0093e5a4;
 
 // FUNCTION: LEGOBATMAN 0x00633e40
 static i32 FindPickupTypeIndex(u8 type_code) {
@@ -385,7 +416,6 @@ struct Unk633ef0Level {
   u8 pad0[0xa9];
   u8 intensity; // 0xa9
 };
-#include "../nu2api/numath/nuvec.h"
 f32 NuFmod(f32 a, f32 b);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void FUN_007328a0(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
@@ -674,11 +704,6 @@ extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
 
-// GLOBAL: LEGOBATMAN 0x009652cc
-extern f32 AreaPickupScale;
-// GLOBAL: LEGOBATMAN 0x009652d0
-f32 AreaPickupGravity = -10.0f;
-
 // FUNCTION: LEGOBATMAN 0x006347e0
 static f32 GizmoPickupsAreaScaleUnk006347e0(i32 area) {
   if (area >= 0 && area < AREACOUNT) {
@@ -800,7 +825,7 @@ extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 extern i32 SuperStory;
 struct SC_LEVELSAVE;
 // GLOBAL: LEGOBATMAN 0x00aca8fc
-SC_LEVELSAVE *g_unk00aca8fc;
+extern SC_LEVELSAVE *g_unk00aca8fc;
 // GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
@@ -930,9 +955,6 @@ nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo) {
 }
 
 void GizmoPickups_PostLoad(void *a, void *b);
-
-// GLOBAL: LEGOBATMAN 0x009652c4
-i32 pickup_gizmotype_id = -1;
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);

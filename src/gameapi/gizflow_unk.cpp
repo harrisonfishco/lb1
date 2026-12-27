@@ -63,47 +63,11 @@ struct FLOWCONDITIONTYPE {
   void (*load)(NUFPAR *parser);
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad1a79
-static i8 load_t_randomTime;
-// GLOBAL: LEGOBATMAN 0x00ad1a7c
-static i32 load_r_noutputs;
-// GLOBAL: LEGOBATMAN 0x00ad1a80
-static char load_gizmoname[32];
-// GLOBAL: LEGOBATMAN 0x00ad1ab4
-static i16 load_g_flags;
-// GLOBAL: LEGOBATMAN 0x00ad1ab8
-static i32 load_r_outputChance[8];
-// GLOBAL: LEGOBATMAN 0x00ad1ad8
-static char load_name[32];
-// GLOBAL: LEGOBATMAN 0x00ad1af8
-static i32 load_numgizmos;
-// GLOBAL: LEGOBATMAN 0x00ad1afc
-static i32 load_conditiontype;
-// GLOBAL: LEGOBATMAN 0x00ad1b00
-static f32 load_t_time;
-// GLOBAL: LEGOBATMAN 0x00ad1bc8
-static i32 load_gizmotype;
-// GLOBAL: LEGOBATMAN 0x00ad1bd8
-static GIZFLOW_s *load_gizflow;
-// GLOBAL: LEGOBATMAN 0x00ad1be0
-static FLOWBOX_s *load_flowbox;
-// GLOBAL: LEGOBATMAN 0x00966e48
-extern FLOWCONDITIONTYPE ConditionTypes[];
-
 struct FLOWREMAP {
   i16 parents[16];       // 0x00
   i16 children[32];      // 0x20
   u8 parent_outputs[16]; // 0x60
 };
-
-// GLOBAL: LEGOBATMAN 0x00ad1ab0
-static FLOWREMAP *remap;
-// GLOBAL: LEGOBATMAN 0x00ad1b04
-static i32 numRemaps;
-// GLOBAL: LEGOBATMAN 0x00ad1be4
-static i32 load_nparents;
-// GLOBAL: LEGOBATMAN 0x00ad1be8
-static i32 load_nchildren;
 
 #define LOG_INFO_IF(...)
 
@@ -117,6 +81,140 @@ typedef struct GIZACTIONDEF { // size 0x8
 } GIZACTIONDEF;
 
 #include "timer_unk.h"
+
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+struct GIZACTIONDEFN_s {
+  char *name; // 0x0
+  u8 pad4[4];
+  void (*load)(GIZFLOW_s *gizflow, FLOWBOX_s *flowbox, char **parameters,
+               i32 parameter_count); // 0x8
+};
+struct FLOWBOXACTION_s {
+  FLOWBOXACTION_s *next;       // 0x0
+  char **parameters;           // 0x4
+  i32 parameter_count;         // 0x8
+  GIZACTIONDEFN_s *definition; // 0xc
+};
+void GizFlowConfigSumBox(NUFPAR *parser);
+void xFlowBoxCount(nufpar_s *parser);
+void GizFlowConfigCollapse(NUFPAR *parser);
+void GizFlowConfigFlowBox(NUFPAR *parser);
+void xAIAssistID(NUFPAR *parser);
+void xAction(NUFPAR *parser);
+void xChild(NUFPAR *parser);
+void xCondition(NUFPAR *parser);
+void xGizmo(NUFPAR *parser);
+void xName(NUFPAR *parser);
+void xNumGizmos(NUFPAR *parser);
+void xParent(NUFPAR *parser);
+void xChild_Col(NUFPAR *parser);
+void xParent_Col(NUFPAR *parser);
+void xEndDeact(NUFPAR *parser);
+void xEndInvis(NUFPAR *parser);
+void xGizRandomTime(NUFPAR *parser);
+void xGizTimer(NUFPAR *parser);
+void xGizmoName(NUFPAR *parser);
+void xGizmoType(NUFPAR *parser);
+void xNotFreeplay(NUFPAR *parser);
+void xNotStoryMode(NUFPAR *parser);
+void xOutputOnly(NUFPAR *parser);
+void xRand_NumOutputs(NUFPAR *parser);
+void xRand_OutputChance(NUFPAR *parser);
+void xReverse(NUFPAR *parser);
+void xReverseInvis(NUFPAR *parser);
+void xStartInvis(NUFPAR *parser);
+void xConditionType(NUFPAR *parser);
+void xMonitorInputs(NUFPAR *parser);
+
+// GLOBAL: LEGOBATMAN 0x00966e48
+FLOWCONDITIONTYPE ConditionTypes[7] = {
+    {0, "All"},  {1, "Any"},
+    {2, "None"}, {3, "Sum", GizFlowConfigSumBox},
+    {4, "loop"}, {5, "exactly", GizFlowConfigSumBox},
+    {-1}};
+// GLOBAL: LEGOBATMAN 0x00966e9c
+NUFPCOMJMP cfgtab_gitcount[2] = {{"FlowBox", xFlowBoxCount}, {0, 0}};
+// GLOBAL: LEGOBATMAN 0x00966eac
+NUFPCOMJMP cfgtab_git[3] = {{"FlowBox", GizFlowConfigFlowBox},
+                            {"Collapse", GizFlowConfigCollapse},
+                            {0, 0}};
+// GLOBAL: LEGOBATMAN 0x00966ec8
+NUFPCOMJMP cfgtab_flowbox[9] = {
+    {"Parent", xParent},        {"Child", xChild},           {"Gizmo", xGizmo},
+    {"Condition", xCondition},  {"Action", xAction},         {"Name", xName},
+    {"Num_Gizmos", xNumGizmos}, {"AIAssistId", xAIAssistID}, {0, 0}};
+// GLOBAL: LEGOBATMAN 0x00966f10
+NUFPCOMJMP cfgtab_collapse[3] = {
+    {"Parent", xParent_Col}, {"Child", xChild_Col}, {0, 0}};
+// GLOBAL: LEGOBATMAN 0x00966f28
+NUFPCOMJMP cfgtab_Gizmo[15] = {{"Type", xGizmoType},
+                               {"Name", xGizmoName},
+                               {"StartInvisible", xStartInvis},
+                               {"FinishedInvisible", xEndInvis},
+                               {"FinishedDeactive", xEndDeact},
+                               {"Reverse", xReverse},
+                               {"RevInvis", xReverseInvis},
+                               {"NotStoryMode", xNotStoryMode},
+                               {"NotFreeplay", xNotFreeplay},
+                               {"OutputOnly", xOutputOnly},
+                               {"Timer", xGizTimer},
+                               {"RandomTime", xGizRandomTime},
+                               {"NumRandomOutputs", xRand_NumOutputs},
+                               {"RandomOutputChance", xRand_OutputChance},
+                               {0, 0}};
+// GLOBAL: LEGOBATMAN 0x00966fa0
+NUFPCOMJMP cfgtab_Condition[3] = {
+    {"Type", xConditionType}, {"MonitorInputs", xMonitorInputs}, {0, 0}};
+// Checksum of the current loop-input walk; 0 is skipped on wrap.
+// GLOBAL: LEGOBATMAN 0x00967060
+u8 g_unk00967060 = 1;
+// GLOBAL: LEGOBATMAN 0x00ad1a78
+static i8 load_conditionParam = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1a79
+static i8 load_t_randomTime = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1a7c
+static i32 load_r_noutputs = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1a80
+static char load_gizmoname[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1aa0
+static u8 load_parent_output_ix[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1ab0
+static FLOWREMAP *remap = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1ab4
+static i16 load_g_flags = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1ab8
+static i32 load_r_outputChance[8] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1ad8
+static char load_name[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1af8
+static i32 load_numgizmos = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1afc
+static i32 load_conditiontype = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1b00
+static f32 load_t_time = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad1b04
+static i32 numRemaps = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1b08
+static i32 load_children[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1b88
+static i32 load_parents[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1bc8
+static i32 load_gizmotype = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bcc
+extern "C" extern "C" GIZACTIONDEFN_s *gizactiondefs = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bd8
+static GIZFLOW_s *load_gizflow = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bdc
+static i32 load_nflowboxes = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1be0
+static FLOWBOX_s *load_flowbox = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1be4
+static i32 load_nparents = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1be8
+static i32 load_nchildren = 0;
 
 // TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
 typedef struct FLOWBOXACTION {     // size 0x10
@@ -287,9 +385,6 @@ i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
   }
   return result;
 }
-
-// GLOBAL: LEGOBATMAN 0x00967060
-u8 g_unk00967060 = 1;
 
 // FUNCTION: LEGOBATMAN 0x006536a0
 u8 FUN_006536a0(void) {
@@ -601,10 +696,6 @@ i32 CheckOutputActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
   return box->finished;
 }
 
-// Checksum of the current loop-input walk; 0 is skipped on wrap.
-// GLOBAL: LEGOBATMAN 0x00967060
-extern u8 g_unk00967060;
-
 static __forceinline void MarkParentsReversed(FLOWBOX *box) {
   i32 i;
   box->state_flags |= 0x120;
@@ -692,13 +783,6 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 void NuFParPopCom(NUFPAR *parser);
 
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
-
-extern NUFPCOMJMP cfgtab_collapse[];
-
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x00653f70
 void GizFlowConfigCollapse(NUFPAR *parser) {
@@ -731,13 +815,6 @@ void xChild_Col(NUFPAR *parser) {
   if (load_nchildren < 32)
     remap[numRemaps].children[load_nchildren++] = NuFParGetInt(parser);
 }
-
-// GLOBAL: LEGOBATMAN 0x00ad1b88
-static i32 load_parents[16];
-// GLOBAL: LEGOBATMAN 0x00ad1aa0
-static u8 load_parent_output_ix[16];
-// GLOBAL: LEGOBATMAN 0x00ad1b08
-static i32 load_children[32];
 
 // FUNCTION: LEGOBATMAN 0x006540e0
 static void remapParent(i32 id) {
@@ -776,9 +853,6 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *end, i32 size);
 static VARIPTR *load_buff;
 // GLOBAL: LEGOBATMAN 0x00ad1bd4
 static VARIPTR *load_endbuff;
-// GLOBAL: LEGOBATMAN 0x00ad1bdc
-static i32 load_nflowboxes = 0;
-extern NUFPCOMJMP cfgtab_flowbox[];
 
 // FUNCTION: LEGOBATMAN 0x006541d0
 void xFlowBoxCount(nufpar_s *parser) { ++load_nflowboxes; }
@@ -871,7 +945,6 @@ extern i32 gizspecial_gizmotype_id;
 extern i32 gizrandom_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00968338
 extern i32 giztimer_gizmotype_id;
-extern NUFPCOMJMP cfgtab_Gizmo[];
 
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x00654470
@@ -1021,17 +1094,12 @@ void xAIAssistID(NUFPAR *parser) {
   load_flowbox->runtime_id = NuFParGetInt(parser);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad1a78
-static i8 load_conditionParam;
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x006549a0
 void GizFlowConfigSumBox(NUFPAR *parser) {
   load_conditionParam = (i8)NuFParGetInt(parser);
 }
-
-extern NUFPCOMJMP cfgtab_Condition[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/gizflow.cpp
@@ -1093,24 +1161,8 @@ void xMonitorInputs(NUFPAR *parser) { load_flowbox->state_flags |= 0x200; }
 
 struct FLOWBOXACTION_s;
 
-struct GIZACTIONDEFN_s {
-  char *name; // 0x0
-  u8 pad4[4];
-  void (*load)(GIZFLOW_s *gizflow, FLOWBOX_s *flowbox, char **parameters,
-               i32 parameter_count); // 0x8
-};
-
-struct FLOWBOXACTION_s {
-  FLOWBOXACTION_s *next;       // 0x0
-  char **parameters;           // 0x4
-  i32 parameter_count;         // 0x8
-  GIZACTIONDEFN_s *definition; // 0xc
-};
-
 // GLOBAL: LEGOBATMAN 0x00ad1bcc
-extern "C" {
-GIZACTIONDEFN_s *gizactiondefs;
-}
+extern "C" {}
 
 // FUNCTION: LEGOBATMAN 0x00654b40
 static GIZACTIONDEFN_s *GizFlowFindActionDef(char *name) {
@@ -1228,9 +1280,6 @@ void NuFileClose(i32 file);
 NUFPAR *NuFParOpen(i32 file_handle);
 void NuFParClose(NUFPAR *parser);
 void Unk_00653440(char *path);
-
-extern NUFPCOMJMP cfgtab_gitcount[];
-extern NUFPCOMJMP cfgtab_git[];
 
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x00654e30
@@ -1572,52 +1621,7 @@ i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
 // FUNCTION: LEGOBATMAN 0x00655760
 void Unk_00655760(void) {}
 
-FLOWCONDITIONTYPE ConditionTypes[7] = {
-    {0, "All"},  {1, "Any"},
-    {2, "None"}, {3, "Sum", GizFlowConfigSumBox},
-    {4, "loop"}, {5, "exactly", GizFlowConfigSumBox},
-    {-1}};
-
 extern const FLOWBOX_CALLBACKS flowbox_callbacks[3] = {
     {ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},
     {0, ProcessConditionFlowBox, CheckOutputConditionFlowBox},
     {0, ProcessActionFlowBox, CheckOutputActionFlowBox}};
-
-// GLOBAL: LEGOBATMAN 0x00966e9c
-NUFPCOMJMP cfgtab_gitcount[2] = {{"FlowBox", xFlowBoxCount}, {0, 0}};
-
-// GLOBAL: LEGOBATMAN 0x00966eac
-NUFPCOMJMP cfgtab_git[3] = {{"FlowBox", GizFlowConfigFlowBox},
-                            {"Collapse", GizFlowConfigCollapse},
-                            {0, 0}};
-
-// GLOBAL: LEGOBATMAN 0x00966ec8
-NUFPCOMJMP cfgtab_flowbox[9] = {
-    {"Parent", xParent},        {"Child", xChild},           {"Gizmo", xGizmo},
-    {"Condition", xCondition},  {"Action", xAction},         {"Name", xName},
-    {"Num_Gizmos", xNumGizmos}, {"AIAssistId", xAIAssistID}, {0, 0}};
-
-// GLOBAL: LEGOBATMAN 0x00966f10
-NUFPCOMJMP cfgtab_collapse[3] = {
-    {"Parent", xParent_Col}, {"Child", xChild_Col}, {0, 0}};
-
-// GLOBAL: LEGOBATMAN 0x00966f28
-NUFPCOMJMP cfgtab_Gizmo[15] = {{"Type", xGizmoType},
-                               {"Name", xGizmoName},
-                               {"StartInvisible", xStartInvis},
-                               {"FinishedInvisible", xEndInvis},
-                               {"FinishedDeactive", xEndDeact},
-                               {"Reverse", xReverse},
-                               {"RevInvis", xReverseInvis},
-                               {"NotStoryMode", xNotStoryMode},
-                               {"NotFreeplay", xNotFreeplay},
-                               {"OutputOnly", xOutputOnly},
-                               {"Timer", xGizTimer},
-                               {"RandomTime", xGizRandomTime},
-                               {"NumRandomOutputs", xRand_NumOutputs},
-                               {"RandomOutputChance", xRand_OutputChance},
-                               {0, 0}};
-
-// GLOBAL: LEGOBATMAN 0x00966fa0
-NUFPCOMJMP cfgtab_Condition[3] = {
-    {"Type", xConditionType}, {"MonitorInputs", xMonitorInputs}, {0, 0}};

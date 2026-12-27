@@ -45,7 +45,8 @@ i32 Unk_InlineUser_0050bf90(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 // GLOBAL: LEGOBATMAN 0x009cf408
 static i32 g_unk009cf408 = 0;
 
-char g_unk009cf404;
+// GLOBAL: LEGOBATMAN 0x009cf404
+extern char g_unk009cf404;
 // FUNCTION: LEGOBATMAN 0x0050c0f0
 i32 FUN_0050c0f0() { return g_unk009cf404 != 0; }
 
@@ -131,7 +132,7 @@ Unk50c100Sp g_9cef40;
 // GLOBAL: LEGOBATMAN 0x009cef1c
 Unk50c100Sp g_9cef1c[3];
 // GLOBAL: LEGOBATMAN 0x009cf3ec
-void *g_9cf3ec[3];
+extern void *g_9cf3ec[3];
 struct HubSpecialView;
 // GLOBAL: LEGOBATMAN 0x009c9fc0
 extern HubSpecialView *g_unk009c9fc0[12];
@@ -142,7 +143,7 @@ extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x0093e144
 extern i32 force_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x009cedb8
-i32 g_9cedb8;
+extern i32 g_9cedb8;
 
 // FUNCTION: LEGOBATMAN 0x0050c100
 void SlumsB_Init(WORLDINFO_s *world_) {
@@ -242,15 +243,15 @@ void SlumsB_Init(WORLDINFO_s *world_) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009cf3f8
-i16 g_unk009cf3f8;
+extern i16 g_unk009cf3f8;
 // GLOBAL: LEGOBATMAN 0x009cf3fa
-i16 g_unk009cf3fa;
+extern i16 g_unk009cf3fa;
 // GLOBAL: LEGOBATMAN 0x009cf3fc
-i16 g_unk009cf3fc;
+extern i16 g_unk009cf3fc;
 // GLOBAL: LEGOBATMAN 0x009cf3fe
-i16 g_unk009cf3fe;
+extern i16 g_unk009cf3fe;
 // GLOBAL: LEGOBATMAN 0x009cf400
-i16 g_unk009cf400;
+extern i16 g_unk009cf400;
 
 struct Unk0050c6d0AnimSet {
   char pad0[0x18];
@@ -359,7 +360,7 @@ void PlaySfx(char *name, struct nuvec_s *position);
 void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 visible,
                         i32 b);
 // GLOBAL: LEGOBATMAN 0x009cf402
-i16 g_unk009cf402;
+extern i16 g_unk009cf402;
 
 // FUNCTION: LEGOBATMAN 0x0050c940
 // compare saga-pc legogame/episodeII.cpp KaminoDiscoUpdateVisuals
@@ -422,9 +423,9 @@ static void SlumsB_Update(WORLDINFO_s *world_) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0094582c
-f32 g_unk0094582c = 2.5f;
+extern f32 g_unk0094582c;
 // GLOBAL: LEGOBATMAN 0x00945830
-f32 g_unk00945830 = 0.2f;
+extern f32 g_unk00945830;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab3960
@@ -1055,13 +1056,13 @@ extern i32 obstacle_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00aca840
 extern f32 LevTime[16];
 // GLOBAL: LEGOBATMAN 0x009ca1b0
-u32 g_unk009ca1b0[2];
+extern u32 g_unk009ca1b0[2];
 // GLOBAL: LEGOBATMAN 0x009c9ff0
-nuinstanim_s *g_unk009c9ff0[4];
+extern nuinstanim_s *g_unk009c9ff0[4];
 // GLOBAL: LEGOBATMAN 0x009ceff0
-f32 g_unk009ceff0;
+extern f32 g_unk009ceff0;
 // GLOBAL: LEGOBATMAN 0x009cefe4
-nuvec_s g_unk009cefe4;
+extern nuvec_s g_unk009cefe4;
 // GLOBAL: LEGOBATMAN 0x0085eb1c
 extern const nuvec_s g_unk0085eb1c = {0.0f, -0.45f};
 
@@ -1134,7 +1135,7 @@ i32 qrand(void);
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009ceff5
-char g_unk009ceff5;
+extern char g_unk009ceff5;
 
 static __forceinline f32 Unk0050e0d0Ratio(const f32 &p, f32 a, f32 b,
                                           i32 strict) {

@@ -4,10 +4,27 @@
 #include "nu3d/nurndr_dbg.h"
 #include "nucore/common.h"
 #include "nucore/nuapi_unk.h"
+#include "numath/numtx.h"
 #include "numath/numtx_api.h"
 #include "numath/nutrig_unk.h"
 #include "numath/nuvec.h"
 #include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x00897b18
+u16 g_unk00897b18[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7,
+                         4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
+// GLOBAL: LEGOBATMAN 0x00898220
+u16 g_unk00898220[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6,
+                         6, 7, 7, 4, 1, 5, 2, 6, 0, 4, 3, 7};
+// GLOBAL: LEGOBATMAN 0x00898250
+u16 g_unk00898250[36] = {0, 1, 3, 3, 1, 2, 4, 0, 7, 7, 0, 3, 3, 2, 7, 7, 2, 6,
+                         6, 2, 5, 5, 2, 1, 5, 1, 4, 4, 1, 0, 4, 7, 5, 5, 7, 6};
+// GLOBAL: LEGOBATMAN 0x009a7220
+__declspec(align(16)) numtx_s g_unk009a7220 = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x02a10c40
+static f32 g_unk02a10c40 = 0.0f;
 
 typedef struct PC_SPECIAL_PROJECTION_ADJUST { // size 0x10
   f32 x_scale;                                // 0x0
@@ -208,19 +225,13 @@ f32 FUN_0071a6f0(f32 y) {
       (*(VpUnk029e3ae0 *)&vpCurrent_29e3ae0).y;
   return y;
 }
-
-__declspec(align(16)) numtx_s g_unk009a7220 = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 // FUNCTION: LEGOBATMAN 0x0071a710
 void FUN_0071a710(NUVPCURRENT *out) {
   if (out)
     *out = (*(NUVPCURRENT *)&g_unk009a7220);
 }
-
-#include "numath/numtx.h"
 // GLOBAL: LEGOBATMAN 0x029f19d8
-NUMTX NuCameraScalingTemplate;
+extern NUMTX NuCameraScalingTemplate;
 
 // FUNCTION: LEGOBATMAN 0x0071a730
 void FUN_0071a730(NUMTX *out) {
@@ -301,8 +312,10 @@ void RenderPostViewportReset(void) {
 }
 
 extern i32 g_unk029dcd40;
-i32 g_unk029f19d4;
-u32 g_unk029f1880;
+// GLOBAL: LEGOBATMAN 0x029f19d4
+extern i32 g_unk029f19d4;
+// GLOBAL: LEGOBATMAN 0x029f1880
+extern u32 g_unk029f1880;
 void NuRndrRoundDownTo24(void);
 void FUN_006ef3d0(i32 mode);
 
@@ -954,8 +967,6 @@ void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
 struct __declspec(align(16)) BoxCorner {
   f32 x, y, z, w;
 };
-u16 g_unk00897b18[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7,
-                         4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
 // GLOBAL: LEGOBATMAN 0x00897b60
 extern u16 cubeEdgeIndices[12][2];
 struct InitMtl;
@@ -1051,11 +1062,6 @@ void FUN_0071c380(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
   } while (off != 0x30);
   NuPrimFlushCount2();
 }
-
-u16 g_unk00898250[36] = {0, 1, 3, 3, 1, 2, 4, 0, 7, 7, 0, 3, 3, 2, 7, 7, 2, 6,
-                         6, 2, 5, 5, 2, 1, 5, 1, 4, 4, 1, 0, 4, 7, 5, 5, 7, 6};
-u16 g_unk00898220[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6,
-                         6, 7, 7, 4, 1, 5, 2, 6, 0, 4, 3, 7};
 
 static __forceinline void ScaleCornerTo(BoxCorner *out, const BoxCorner *v,
                                         f32 s) {
@@ -1650,8 +1656,6 @@ struct __declspec(align(16)) CurveV4 {
 static CurveV4 g_unk02a10c20;
 // GLOBAL: LEGOBATMAN 0x02a10c30
 static CurveV4 g_unk02a10c30;
-// GLOBAL: LEGOBATMAN 0x02a10c40
-static f32 g_unk02a10c40;
 extern i32 NuVideoGetAspect(void);
 
 #define CURVE_VTX(px, py, pz, pu, pv)                                          \

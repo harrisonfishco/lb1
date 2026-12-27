@@ -8,6 +8,51 @@
 #include "numath_types.h"
 #include "nuvec4.h"
 #include "nuvec4_state.h"
+#include <math.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct VirtualStackAllocator {
+  i32 base;    // 0x0
+  i32 current; // 0x4
+  i32 end;     // 0x8
+  i32 start;   // 0xc
+
+  VirtualStackAllocator();
+  ~VirtualStackAllocator() throw();
+  void setExternalMemoryPool(void *pool, unsigned long size) throw();
+  i32 GetUsed2() const;
+  i32 Alloc(i32 size, i32 align);
+};
+// from saga-pc nu3d/ShaderObjectKey.h: two words of the shader material
+// description from layer_flags on, passed by value.
+struct PC_SHADER_LAYER_WORD {
+  u32 flags;
+  u32 selectors;
+};
+struct ShaderManagerHLSL {
+  ShaderManagerHLSL(VirtualStackAllocator &a) throw();
+  void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
+                              const char *vertex_text, i32 vertex_length,
+                              const char *pixel_text, i32 pixel_length);
+  void FUN_006954e0(u32 idx, f32 *data);
+  void FUN_00695610(u32 idx, u32 off, f32 *data);
+  void FUN_00695760(u32 idx, u32 first, i32 count, f32 *data);
+  void FUN_00695920(u32 idx, u32 first, i32 count, f32 *data);
+  u8 data[0x1637b0];
+};
+
+// GLOBAL: LEGOBATMAN 0x00969d60
+char g_unk00969d60[256] = "shaders";
+// GLOBAL: LEGOBATMAN 0x00969f00
+f32 g_unk00969f00 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00ad3c00
+static NUVEC tempvec = {0};
+// GLOBAL: LEGOBATMAN 0x00ad3c0c
+static NUVEC4 tempvec4 = {0};
+// GLOBAL: LEGOBATMAN 0x00ad3c1c
+ShaderManagerHLSL *PCShaderSlots = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00691c20
@@ -119,8 +164,6 @@ void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
                      (D3DXMATRIX *)right);
 }
 
-#include <stdarg.h>
-
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 // FUNCTION: LEGOBATMAN 0x00691ef0
@@ -176,8 +219,6 @@ extern "C" void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     ++in;
   }
 }
-
-#include <stdlib.h>
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
@@ -277,8 +318,6 @@ void FUN_006922f0(NUMTX *m, NUMTX *m0) {
 // FUNCTION: LEGOBATMAN 0x006923d0
 f32 randyfloat(void) { return rand() / 32767.0; }
 
-static NUVEC tempvec = {0};
-
 // FUNCTION: LEGOBATMAN 0x006923f0
 i32 Unk_006923f0(void) { return 1; }
 
@@ -300,8 +339,6 @@ NUVEC *makenuvec(f32 x, f32 y, f32 z) {
   tempvec.z = z;
   return &tempvec;
 }
-
-static NUVEC4 tempvec4 = {0};
 
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x006924b0
@@ -326,9 +363,6 @@ u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
 // TCS layout, from saga-pc nu2api/numath/nuquat.h
 
 void NuMtxInv(numtx_s *m, numtx_s *m0);
-
-#include <math.h>
-#include <string.h>
 
 static __forceinline f32 FsqrtInl(f32 f) {
   f32 r = (f32)sqrt((double)f);
@@ -498,19 +532,6 @@ ShaderObjectKey::ShaderObjectKey(ShaderMtlDescFilter *filter, bool flag) {
 bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
   return key == other.key;
 }
-
-struct VirtualStackAllocator {
-  i32 base;    // 0x0
-  i32 current; // 0x4
-  i32 end;     // 0x8
-  i32 start;   // 0xc
-
-  VirtualStackAllocator();
-  ~VirtualStackAllocator() throw();
-  void setExternalMemoryPool(void *pool, unsigned long size) throw();
-  i32 GetUsed2() const;
-  i32 Alloc(i32 size, i32 align);
-};
 
 // FUNCTION: LEGOBATMAN 0x00692a00
 i32 VirtualStackAllocator::Alloc(i32 size, i32 align) {
@@ -731,28 +752,6 @@ struct Unk00692f20Mgr {
   Unk00692f20Slot *GetShader(u32 index);
 };
 
-// from saga-pc nu3d/ShaderObjectKey.h: two words of the shader material
-// description from layer_flags on, passed by value.
-struct PC_SHADER_LAYER_WORD {
-  u32 flags;
-  u32 selectors;
-};
-
-struct ShaderManagerHLSL {
-  ShaderManagerHLSL(VirtualStackAllocator &a) throw();
-  void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
-                              const char *vertex_text, i32 vertex_length,
-                              const char *pixel_text, i32 pixel_length);
-  void FUN_006954e0(u32 idx, f32 *data);
-  void FUN_00695610(u32 idx, u32 off, f32 *data);
-  void FUN_00695760(u32 idx, u32 first, i32 count, f32 *data);
-  void FUN_00695920(u32 idx, u32 first, i32 count, f32 *data);
-  u8 data[0x1637b0];
-};
-
-// GLOBAL: LEGOBATMAN 0x00ad3c1c
-ShaderManagerHLSL *PCShaderSlots;
-
 // FUNCTION: LEGOBATMAN 0x00692c20
 void Unk_00692c20(void) {}
 
@@ -805,9 +804,6 @@ extern "C" void NuShaderManagerBuildPrecompiledShader(
       ->BuildPrecompiledShader(layers, vertex_text, vertex_length, pixel_text,
                                pixel_length);
 }
-
-// GLOBAL: LEGOBATMAN 0x00969d60
-char g_unk00969d60[256] = "shaders";
 
 // FUNCTION: LEGOBATMAN 0x00692da0
 void Unk_00692da0(const char *src) { strcpy(g_unk00969d60, src); }
@@ -875,9 +871,6 @@ void Unk00692f20Mgr::BindShader(Unk00692f20Slot *slot) {
     PCDeviceSetPixelShader(slot->pixel_shader);
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00969f00
-f32 g_unk00969f00 = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x00692ec0
 void Unk_00692ec0(f32 value) { g_unk00969f00 = value; }

@@ -6,9 +6,33 @@
 #include <stdlib.h>
 
 #include "../nucore/common.h"
+#include "../numath/nuplane.h"
+#include "../numath/nuvec.h"
 #include "../numath/nuvec4.h"
 #include "nu3d_types.h"
+#include "nuspecial.h"
 #include "shader_alloc_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x009a779c
+f32 g_unk009a779c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a77a0
+f32 g_unk009a77a0 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x009a7828
+f32 g_unk009a7828 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a782c
+f32 g_unk009a782c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x02a10c60
+f32 g_unk02a10c60 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x02a10c64
+unsigned char g_dynamicLightsInit = 0;
+// GLOBAL: LEGOBATMAN 0x02a10c68
+NUVEC g_unk02a10c68[256] = {0};
+// GLOBAL: LEGOBATMAN 0x02a11868
+NUMTX g_unk02a11868 = {0};
+// GLOBAL: LEGOBATMAN 0x02a118a8
+NUMTX g_unk02a118a8 = {0};
+// GLOBAL: LEGOBATMAN 0x02a11910
+f32 g_unk02a11910[16] = {0};
 
 struct nueffecttex_s;
 struct nushaderprogram_s;
@@ -55,9 +79,7 @@ extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 
 // GLOBAL: LEGOBATMAN 0x009a22e0
-f32 g_unk009a22e0 = 100000.0f;
-// GLOBAL: LEGOBATMAN 0x009a779c
-f32 g_unk009a779c = 1.0f;
+extern f32 g_unk009a22e0;
 struct Unk6f3d80Tex;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
@@ -156,9 +178,6 @@ struct NuProxyAttachment {
   bool enabled;                      // 0x08
   bool resolved;                     // 0x09
 };
-
-// GLOBAL: LEGOBATMAN 0x009a77a0
-f32 g_unk009a77a0 = 0.5f;
 
 // RTTI vtable 0x8982bc; fields as in src/nu2api/nu3d/numainfilter_gen_unk.cpp.
 struct NuPostFilterGen {
@@ -536,12 +555,6 @@ struct NuMotionAccumFilter : NuMotionAccumFilterGen {
   virtual void render();
 };
 
-#include "../numath/nuplane.h"
-
-#include "nuspecial.h"
-
-#include "../numath/nuvec.h"
-
 // TCS layout, from saga-pc nu2api/nudynamiclight_gen.h
 typedef struct pc_frustum_group_s { // size 0x380
   u8 unknown_0000[0x1a0];           // 0x000
@@ -767,9 +780,8 @@ i32 NuMotionAccum_Process() {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00729680
-
 extern i32 motionBlurAccumActiveThisFrame;
+// FUNCTION: LEGOBATMAN 0x00729680
 f32 NuPostEffectTiming(i32 *last_frame) {
   if ((NuMotionAccumFilterGen *)g_v6ff600B != 0 &&
       motionBlurAccumActiveThisFrame != 0) {
@@ -794,8 +806,6 @@ void NuTexSetViewport(int x, int y, int w, int h);
 
 // GLOBAL: LEGOBATMAN 0x029f3e44
 extern Unk006fe540Shaders *g_unk029f3e44;
-// GLOBAL: LEGOBATMAN 0x02a10c60
-f32 g_unk02a10c60;
 
 // from saga-pc nu2api/nu3d_includes.cpp (PostBlurGaussianChain)
 // FUNCTION: LEGOBATMAN 0x007296c0

@@ -254,25 +254,7 @@ typedef struct nufpcomjmp_s {
   void (*fn)(NUFPAR *parser);
 } nufpcomjmp_s;
 // GLOBAL: LEGOBATMAN 0x00968b38
-nufpcomjmp_s g_unk00968b38[17] = {
-    {"worldmap_start", WorldMapBase::parse_worldmap_start},
-    {"worldmap_end", WorldMapBase::parse_worldmap_end},
-    {"episodeid", WorldMapBase::parse_episodeid},
-    {"specialobjectname", WorldMapBase::parse_specialobjectname},
-    {"levelpath", WorldMapBase::parse_levelpath},
-    {"reversedirection", WorldMapBase::parse_reversedirection},
-    {"mapimagefilename", WorldMapBase::parse_mapimagefilename},
-    {"overlayimagefilename", WorldMapBase::parse_overlayimagefilename},
-    {"mapimageaspectratio", WorldMapBase::parse_mapimageaspectratio},
-    {"zoomplaybackminmax", WorldMapBase::parse_zoomplaybackminmax},
-    {"zoominteractiveminmax", WorldMapBase::parse_zoominteractiveminmax},
-    {"pointerradius", WorldMapBase::parse_pointerradius},
-    {"magnificationfactor", WorldMapBase::parse_magnificationfactor},
-    {"colour_mainline", WorldMapBase::parse_colour_mainline},
-    {"colour_nextlocationnode", WorldMapBase::parse_colour_nextlocationnode},
-    {"location", WorldMapBase::parse_location},
-    {0, 0},
-};
+extern nufpcomjmp_s g_unk00968b38[17];
 // GLOBAL: LEGOBATMAN 0x009c5870
 extern i32 g_unk009c5870;
 // GLOBAL: LEGOBATMAN 0x00ab093c
@@ -584,7 +566,7 @@ i32 WorldMapBase::GetLocationId(char *name) const {
 }
 
 // GLOBAL: LEGOBATMAN 0x00968c60
-f32 g_unk00968c60[4] = {1.0f, 1.0f, 0.0f, 1.0f};
+extern f32 g_unk00968c60[4];
 
 static inline f32 WMBlend(f32 x, f32 t) {
   f32 p = (f32)((1.0 - t * 2.0) * x);
@@ -802,7 +784,7 @@ void WorldMapBase::ZoomFull(f32 duration) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00968c10
-__declspec(align(16)) f32 g_unk00968c10[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+extern f32 g_unk00968c10[4];
 // GLOBAL: LEGOBATMAN 0x00968c60
 extern f32 g_unk00968c60[4];
 
@@ -1023,3 +1005,30 @@ void Unk_InlineUser_Hs_00678be0(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
 
 // FUNCTION: LEGOBATMAN 0x0067a7e0
 void Unk_0067a7e0(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00968b38
+nufpcomjmp_s g_unk00968b38[17] = {
+    {"worldmap_start", WorldMapBase::parse_worldmap_start},
+    {"worldmap_end", WorldMapBase::parse_worldmap_end},
+    {"episodeid", WorldMapBase::parse_episodeid},
+    {"specialobjectname", WorldMapBase::parse_specialobjectname},
+    {"levelpath", WorldMapBase::parse_levelpath},
+    {"reversedirection", WorldMapBase::parse_reversedirection},
+    {"mapimagefilename", WorldMapBase::parse_mapimagefilename},
+    {"overlayimagefilename", WorldMapBase::parse_overlayimagefilename},
+    {"mapimageaspectratio", WorldMapBase::parse_mapimageaspectratio},
+    {"zoomplaybackminmax", WorldMapBase::parse_zoomplaybackminmax},
+    {"zoominteractiveminmax", WorldMapBase::parse_zoominteractiveminmax},
+    {"pointerradius", WorldMapBase::parse_pointerradius},
+    {"magnificationfactor", WorldMapBase::parse_magnificationfactor},
+    {"colour_mainline", WorldMapBase::parse_colour_mainline},
+    {"colour_nextlocationnode", WorldMapBase::parse_colour_nextlocationnode},
+    {"location", WorldMapBase::parse_location},
+    {0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x00968c10
+__declspec(align(16)) f32 g_unk00968c10[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00968c60
+f32 g_unk00968c60[4] = {1.0f, 1.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00968c74
+f32 g_unk00968c74 = 4.0f;

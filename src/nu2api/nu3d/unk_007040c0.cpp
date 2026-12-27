@@ -13,12 +13,14 @@
 #include "../nucore/nuthread.h"
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
+#include "../numath/numtx_inline_unk.h"
+#include "../numath/nuplane.h"
 #include "../numath/nutrig_unk.h"
+#include "../numath/nuvec.h"
 #include "nu3d_types.h"
 #include "nucamera.h"
+#include "nudisplaylist_unk.h"
 #include "pc/devicestatecache_unk.h"
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // GLOBAL: LEGOBATMAN 0x00897ae8
 u16 PostShadowCubeFaceIndices[6][4] = {{0, 1, 2, 3}, {3, 2, 6, 7},
@@ -31,8 +33,23 @@ u16 cubeEdgeIndices[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3},    {4, 5}, {5, 6},
 i32 cubeEdgeTopologies[12][2] = {{3},    {4},    {1},    {5},
                                  {2, 3}, {2, 4}, {2, 1}, {2, 5},
                                  {5, 3}, {3, 4}, {4, 1}, {1, 5}};
+// GLOBAL: LEGOBATMAN 0x00898390
+NUMTX g_unk00898390 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f,
+                       0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  1.0f};
+// GLOBAL: LEGOBATMAN 0x009a2348
+i32 g_unk009a2348 = 10;
+// GLOBAL: LEGOBATMAN 0x029f3e60
+struct numtl_s *g_unk029f3e60 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3e64
+struct numtl_s *g_unk029f3e64 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3e68
+struct numtl_s *g_unk029f3e68 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3e6c
+struct numtl_s *g_unk029f3e6c = 0;
+
+extern "C" f32 NuFsqrt(f32 f);
 // GLOBAL: LEGOBATMAN 0x009a76c8
-f32 PostShadowPlaneExtrusion = 120.0f;
+extern f32 PostShadowPlaneExtrusion;
 
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
   difference.x = a.x - b.x;
@@ -327,8 +344,6 @@ struct Cam00705500 {
 struct Unk63dc90Obj {
   void SetParam(i32 parameter, f32 value);
 };
-
-#include "nudisplaylist_unk.h"
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 
@@ -517,8 +532,6 @@ void Unk_InlineUser_007051c0(DlItem *item) { Unk_007051c0(item); }
 
 // FUNCTION: LEGOBATMAN 0x007051d0
 void Unk_007051d0(void) {}
-
-#include "../numath/nuplane.h"
 
 static inline f32 PlnDot(const NUVEC *left, const NUVEC *right) {
   return left->x * right->x + left->y * right->y + left->z * right->z;
@@ -859,19 +872,9 @@ static inline void NuVec4Transform(NUVEC4 *out, const NUVEC4 *in,
 }
 
 // GLOBAL: LEGOBATMAN 0x009a74a0
-f32 PostShadowSymmetricCorners[8][4] = {
-    {-1.0f, -1.0f, -1.0f, 1.0f}, {-1.0f, 1.0f, -1.0f, 1.0f},
-    {1.0f, 1.0f, -1.0f, 1.0f},   {1.0f, -1.0f, -1.0f, 1.0f},
-    {-1.0f, -1.0f, 1.0f, 1.0f},  {-1.0f, 1.0f, 1.0f, 1.0f},
-    {1.0f, 1.0f, 1.0f, 1.0f},    {1.0f, -1.0f, 1.0f, 1.0f},
-};
+extern f32 PostShadowSymmetricCorners[8][4];
 // GLOBAL: LEGOBATMAN 0x009a7520
-f32 PostShadowPositiveCorners[8][4] = {
-    {-1.0f, -1.0f, 0.0f, 1.0f}, {-1.0f, 1.0f, 0.0f, 1.0f},
-    {1.0f, 1.0f, 0.0f, 1.0f},   {1.0f, -1.0f, 0.0f, 1.0f},
-    {-1.0f, -1.0f, 1.0f, 1.0f}, {-1.0f, 1.0f, 1.0f, 1.0f},
-    {1.0f, 1.0f, 1.0f, 1.0f},   {1.0f, -1.0f, 1.0f, 1.0f},
-};
+extern f32 PostShadowPositiveCorners[8][4];
 
 // FUNCTION: LEGOBATMAN 0x00705ab0
 void PostShadowComputeBoundingSpace(const NUVEC4 *points, NUMTX *matrix) {
@@ -1134,8 +1137,6 @@ i32 PostShadowComputePlanes(const nuvec4_s *direction, const nuvec4_s *corners,
   }
   return count;
 }
-
-#include "../numath/nuvec.h"
 static inline f32 SscLenSq(const nuvec_s &v) {
   return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -1358,11 +1359,11 @@ extern i32 PCDeviceSamplerInvalidation[][2];
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
 // GLOBAL: LEGOBATMAN 0x029f3e50
-Unk006fe540Shaders *g_unk029f3e50;
+extern Unk006fe540Shaders *g_unk029f3e50;
 // GLOBAL: LEGOBATMAN 0x029f3e90
-Unk006fe540Shaders *g_unk029f3e90;
+extern Unk006fe540Shaders *g_unk029f3e90;
 // GLOBAL: LEGOBATMAN 0x029f3e94
-Unk006fe540Shaders *g_unk029f3e94;
+extern Unk006fe540Shaders *g_unk029f3e94;
 
 static void Unk_BindSampled706d40(PCEffectTexView *tex, u32 stage) {
   if (tex != 0) {
@@ -1560,8 +1561,6 @@ public:
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009a2348
-i32 g_unk009a2348 = 10;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
 struct NuTexMat16;
@@ -2269,8 +2268,6 @@ struct OccCorner {
   f32 x, y, z, w;
 };
 
-#include "../numath/numtx_inline_unk.h"
-
 static f32 Nu3dIncludesFabs(f32 f) {
   f32 rv;
 
@@ -2550,21 +2547,13 @@ struct Unk029dcd34V {
 // GLOBAL: LEGOBATMAN 0x029dcc13
 extern u8 g_unk029dcc13;
 // GLOBAL: LEGOBATMAN 0x029dcd34
-struct Unk029dcd34 **g_unk029dcd34;
+extern struct Unk029dcd34 **g_unk029dcd34;
 // GLOBAL: LEGOBATMAN 0x029dcd38
 extern i32 g_unk029dcd38;
 // GLOBAL: LEGOBATMAN 0x029dcd40
 extern i32 g_unk029dcd40;
 // GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
-// GLOBAL: LEGOBATMAN 0x029f3e60
-struct numtl_s *g_unk029f3e60;
-// GLOBAL: LEGOBATMAN 0x029f3e64
-struct numtl_s *g_unk029f3e64;
-// GLOBAL: LEGOBATMAN 0x029f3e68
-struct numtl_s *g_unk029f3e68;
-// GLOBAL: LEGOBATMAN 0x029f3e6c
-struct numtl_s *g_unk029f3e6c;
 
 void FUN_006ef3d0(i32 cs);
 void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
@@ -3033,11 +3022,6 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
   return m;
 }
 
-extern struct numtl_s *g_unk029f3e60;
-extern struct numtl_s *g_unk029f3e64;
-extern struct numtl_s *g_unk029f3e68;
-extern struct numtl_s *g_unk029f3e6c;
-
 struct MtlShaderDescBlob {
   u32 w[0x82];
 };
@@ -3314,7 +3298,8 @@ void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
   }
 }
 
-unsigned char g_dynamicLightsInit;
+// GLOBAL: LEGOBATMAN 0x02a10c64
+extern unsigned char g_dynamicLightsInit;
 void AnimationDiagnosticNoOp(void);
 
 // FUNCTION: LEGOBATMAN 0x0072afd0
@@ -3337,12 +3322,9 @@ Cam00705500 *NuDynamicLightAlloc(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a782c
-f32 g_unk009a782c = 1.0f;
+extern f32 g_unk009a782c;
 // GLOBAL: LEGOBATMAN 0x009a7828
-f32 g_unk009a7828 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00898390
-NUMTX g_unk00898390 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f,
-                       0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  1.0f};
+extern f32 g_unk009a7828;
 
 struct Vec4Copy007287d0 {
   f32 x, y, z, w;

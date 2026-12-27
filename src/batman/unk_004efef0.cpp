@@ -10,6 +10,19 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+// The rest of this TU is the Mac's Signal file (saga
+// legoapi/props/objects/signal.cpp, .. Signals_RegisterGizmo 0x4f2170);
+// callbacks named by their RegisterGizmo slot.
+
+#include "../gameapi/gamecamera_unk.h"
+#include "leveldata_unk.h"
+#include "worldinfo_unk.h"
+#include <math.h>
+#include <stddef.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00943e94
+f32 g_unk00943e94 = 1.8f;
 
 // FUNCTION: LEGOBATMAN 0x004efef0
 static f32 NuSinApprox(i32 angle);
@@ -27,17 +40,6 @@ void Unk_InlineUser_004efef0(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's Signal file (saga
-// legoapi/props/objects/signal.cpp, .. Signals_RegisterGizmo 0x4f2170);
-// callbacks named by their RegisterGizmo slot.
-
-#include "../gameapi/gamecamera_unk.h"
-#include "leveldata_unk.h"
-#include "worldinfo_unk.h"
-#include <math.h>
-#include <stddef.h>
-#include <string.h>
 
 typedef struct SIGNAL_s {
   u8 pad0[0x30];
@@ -312,7 +314,6 @@ extern "C" nuvec_s ShadNorm;
 extern "C" f32 ShadRoofY;
 extern nuvec_s v010;
 extern f32 g_unk009ca98c;
-f32 g_unk00943e94 = 1.8f;
 extern i16 g_unk009363bc;
 extern i16 g_unk009363c0;
 struct SuitRouteList;

@@ -19,6 +19,11 @@
 #include "edtools_types.h"
 #include <stddef.h>
 
+// GLOBAL: LEGOBATMAN 0x009a922c
+f32 BezierLineTolerance = 0.01f;
+// GLOBAL: LEGOBATMAN 0x009a9230
+i32 BezierLineMaxDepth = 2;
+
 // TCS layout, from saga-pc editor/edlevelall.cpp
 
 struct EdClass;
@@ -1034,13 +1039,8 @@ inline VuVec VuVec::operator*(f32 scale) const {
   VuVecScale(product, *this, scale);
   return product;
 }
-
-// GLOBAL: LEGOBATMAN 0x009a922c
-f32 BezierLineTolerance = 0.01f;
-// GLOBAL: LEGOBATMAN 0x009a9230
-i32 BezierLineMaxDepth = 2;
 // GLOBAL: LEGOBATMAN 0x02a12608
-i32 bezierline_depth;
+extern i32 bezierline_depth;
 
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end,
                      VuVec &second_control);
@@ -1394,7 +1394,7 @@ void Unk_0079b390(void) {}
 
 extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 // GLOBAL: LEGOBATMAN 0x02a12610
-i32 g_unk02a12610;
+extern i32 g_unk02a12610;
 
 // FUNCTION: LEGOBATMAN 0x0079b3a0
 f32 Unk_0079b3a0(NUVEC *position, f32 height_above, f32 height_below,

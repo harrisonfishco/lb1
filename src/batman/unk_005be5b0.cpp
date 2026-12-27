@@ -22,6 +22,17 @@
 #include "worldinfo_unk.h"
 #include <string.h>
 
+// GLOBAL: LEGOBATMAN 0x00ab3648
+i32 HIGHGAMEOBJECT = 0;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+GameObject_s *Obj = 0;
+// GLOBAL: LEGOBATMAN 0x00ab3650
+void (*g_unk00ab3650)(GameObject_s *object) = 0;
+// GLOBAL: LEGOBATMAN 0x00ab3654
+i32 (*LastSafePosExtraFn)(GameObject_s *object) = 0;
+// GLOBAL: LEGOBATMAN 0x00ab36f8
+i16 PlayerList[8] = {0};
+
 // FUNCTION: LEGOBATMAN 0x005be5b0
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005be5d0
@@ -41,12 +52,6 @@ void Unk_InlineUser_005be5b0(f32 *v, f32 a, i32 i) {
 
 struct APIOBJECTSYS_s;
 void APIObjectDestroyAll(APIOBJECTSYS_s *system);
-
-// GLOBAL: LEGOBATMAN 0x00ab3648
-i32 HIGHGAMEOBJECT;
-
-// GLOBAL: LEGOBATMAN 0x00ab364c
-GameObject_s *Obj;
 
 // from saga legoapi/items/base/game_object.cpp
 // FUNCTION: LEGOBATMAN 0x005be6a0
@@ -134,9 +139,6 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
                    (APIOBJECT_s *)object);
   GameObjectsUnk005be6d0();
 }
-
-// GLOBAL: LEGOBATMAN 0x00ab3650
-void (*g_unk00ab3650)(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x005be980
 void GameObjectDimensions(GameObject_s *object) {
@@ -1011,8 +1013,6 @@ extern i32 VehicleArea;
 extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00963244
 extern i32 LevSafePlatID[2];
-// GLOBAL: LEGOBATMAN 0x00ab3654
-i32 (*LastSafePosExtraFn)(GameObject_s *object);
 i32 NoLayerKill(GameObject_s *object);
 
 // Inlined into UpdateLastSafePosition three times (saga

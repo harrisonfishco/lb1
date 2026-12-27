@@ -35,9 +35,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern GameObject_s *Player[8];
-
+// GLOBAL: LEGOBATMAN 0x0093af78
 static i32 AtOnce_maxAttackers = 1;
+// GLOBAL: LEGOBATMAN 0x0093af7c
+static i32 AtOnce_attackersPerRow = 32;
+// GLOBAL: LEGOBATMAN 0x0093af80
+f32 g_unk0093af80 = 0.75f;
+// GLOBAL: LEGOBATMAN 0x0093af84
+f32 g_unk0093af84 = 0.75f;
+
+extern GameObject_s *Player[8];
 
 struct UnkPlayerSlotView {
   u8 pad0[0x1416];
@@ -85,9 +92,6 @@ struct Unk448a10Row {
 };
 // GLOBAL: LEGOBATMAN 0x009c5b68
 Unk448a10Row g_unk009c5b68[8];
-static i32 AtOnce_attackersPerRow = 32;
-f32 g_unk0093af80 = 0.75f;
-f32 g_unk0093af84 = 0.75f;
 
 // FUNCTION: LEGOBATMAN 0x004489b0
 i32 oneAtOnce_CanAttack(GameObject_s *obj_, GameObject_s *target_) {

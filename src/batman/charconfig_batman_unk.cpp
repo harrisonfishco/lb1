@@ -62,9 +62,9 @@ void CC_security_access(NUFPAR *parser) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00936e38
-i32 g_unk00936e38 = 1;
+extern i32 g_unk00936e38;
 // GLOBAL: LEGOBATMAN 0x00936e34
-i32 g_unk00936e34 = 1;
+extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x009c5a04
 extern i32 g_unk009c5a04;
 

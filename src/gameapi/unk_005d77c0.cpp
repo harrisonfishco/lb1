@@ -3,14 +3,6 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x005d77c0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005d77c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 
@@ -28,17 +20,6 @@ struct Unk5d83f0B {
   Unk5d83f0B *prev;
   char pad8[0xe0];
 };
-Unk5d83f0A *g_unk00ac6f68;
-// GLOBAL: LEGOBATMAN 0x00ac6f60
-Unk5d83f0A *g_unk00ac6f60;
-struct Unk5d7ee0Node;
-// GLOBAL: LEGOBATMAN 0x00ac6f64
-static Unk5d7ee0Node *g_unk00ac6f64 = 0;
-static Unk5d83f0B *g_unk00ac6f50;
-static int g_unk00ac6f58;
-// GLOBAL: LEGOBATMAN 0x00ac6f5c
-static Unk5d83f0B *g_unk00ac6f5c;
-
 struct Unk5d7ee0Child {
   Unk5d7ee0Child *next;
   Unk5d7ee0Child *prev;
@@ -62,6 +43,47 @@ struct Unk5d7ee0Node {
   u32 colour;
   void *owner;
 };
+struct Unk5d8480Mtl {
+  char pad0[0x40];
+  u32 flags40;
+  char pad44[0x64 - 0x44];
+  f32 f64;
+  char pad68[0x70 - 0x68];
+  f32 f70;
+  u16 s74;
+  u16 s76;
+  char pad78[0x99 - 0x78];
+  u8 b99;
+  char pad9a[0x270 - 0x9a];
+  u32 flags270;
+};
+
+// GLOBAL: LEGOBATMAN 0x00961054
+f32 g_unk00961054 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00ac6f50
+static Unk5d83f0B *g_unk00ac6f50 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac6f54
+Unk5d8480Mtl *g_unk00ac6f54 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac6f58
+static int g_unk00ac6f58 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac6f5c
+static Unk5d83f0B *g_unk00ac6f5c = 0;
+// GLOBAL: LEGOBATMAN 0x00ac6f60
+Unk5d83f0A *g_unk00ac6f60 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac6f64
+static Unk5d7ee0Node *g_unk00ac6f64 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac6f68
+Unk5d83f0A *g_unk00ac6f68 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac6f6c
+Unk5d8480Mtl *g_unk00ac6f6c = 0;
+
+// FUNCTION: LEGOBATMAN 0x005d77c0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_005d77c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+struct Unk5d7ee0Node;
 
 // from saga-pc legoapi/streaks.cpp StreakNodeFree
 // FUNCTION: LEGOBATMAN 0x005d77e0
@@ -355,12 +377,6 @@ struct Unk5d7fe0Vtx {
   f32 v;
 };
 struct Unk5d8480Mtl;
-// GLOBAL: LEGOBATMAN 0x00ac6f6c
-Unk5d8480Mtl *g_unk00ac6f6c;
-// GLOBAL: LEGOBATMAN 0x00ac6f54
-Unk5d8480Mtl *g_unk00ac6f54;
-// GLOBAL: LEGOBATMAN 0x00961054
-f32 g_unk00961054 = 2.0f;
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                          void *material);
 
@@ -439,21 +455,6 @@ void FUN_005d83f0(void) {
   g_unk00ac6f58 = 0;
   g_unk00ac6f5c = b;
 }
-
-struct Unk5d8480Mtl {
-  char pad0[0x40];
-  u32 flags40;
-  char pad44[0x64 - 0x44];
-  f32 f64;
-  char pad68[0x70 - 0x68];
-  f32 f70;
-  u16 s74;
-  u16 s76;
-  char pad78[0x99 - 0x78];
-  u8 b99;
-  char pad9a[0x270 - 0x9a];
-  u32 flags270;
-};
 struct numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);

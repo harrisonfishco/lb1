@@ -29,16 +29,18 @@ typedef struct nulgtlaser_s { // size 0x38
   i32 seed;                   // 0x34
 } NULGTLASER;
 
-i32 NuLgtSeed = 12345;
+extern i32 NuLgtSeed;
 
-i32 NuLgtArcLaserCnt;
+// GLOBAL: LEGOBATMAN 0x029f1a1c
+extern i32 NuLgtArcLaserCnt;
 
 // GLOBAL: LEGOBATMAN 0x029f2d9c
-i32 NuLgtArcLaserFrame;
+extern i32 NuLgtArcLaserFrame;
 
 NULGTLASER NuLgtLaserData[64];
 
-i32 NuLgtLaserCnt;
+// GLOBAL: LEGOBATMAN 0x029edc98
+extern i32 NuLgtLaserCnt;
 
 #define NUDLISTITEM_SKIP 0
 #define NUDLISTITEM_CALL 3
@@ -133,13 +135,13 @@ f32 NuFloorF(f32 x);
 // GLOBAL: LEGOBATMAN 0x00851018
 extern f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00851088
-f64 g_unk00851088 = 1.0;
+extern f64 g_unk00851088;
 // GLOBAL: LEGOBATMAN 0x0085ad50
-f64 g_unk0085ad50 = 0.0078125;
+extern f64 g_unk0085ad50;
 // GLOBAL: LEGOBATMAN 0x00898298
-f64 g_unk00898298 = 256.0;
+extern f64 g_unk00898298;
 // GLOBAL: LEGOBATMAN 0x008982a0
-f64 g_unk008982a0 = -256.0;
+extern f64 g_unk008982a0;
 
 // Vertex-colour/normal lookup: reads the 256x256 table at +0x40 (+0x44 in
 // the twin below) bilinearly at the wrapped (a, b) position.
@@ -1553,7 +1555,7 @@ struct Unk721800Set {
   i32 *material_indices;          // 0x08
   Unk721800Set *next;             // 0x0c
 };
-f32 g_unk02a10c44;
+extern f32 g_unk02a10c44;
 f32 NuFloorF(f32 x);
 void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u, f32 v);
 
@@ -1740,7 +1742,7 @@ struct Unk721a80Scene {
 #include "nu3d/nuhspecial.h"
 
 // GLOBAL: LEGOBATMAN 0x009a7274
-i32 g_unk009a7274 = 1;
+extern i32 g_unk009a7274;
 
 // FUNCTION: LEGOBATMAN 0x00721a70
 void Unk_00721a70(i32 value) { g_unk009a7274 = value; }
@@ -2289,7 +2291,7 @@ struct Unk00723da0Entry {
 Unk00723da0Entry g_unk029e6520[16];
 
 // GLOBAL: LEGOBATMAN 0x029e3ad4
-i32 g_unk029e3ad4;
+extern i32 g_unk029e3ad4;
 struct Unk007233b0Slot {
   i32 material;
   f32 u0, v0, u1, v1;
@@ -2629,7 +2631,7 @@ void FUN_007228d0(i32 paused) {
 // GLOBAL: LEGOBATMAN 0x009a70d0
 extern NUMTX g_unk009a70d0;
 // GLOBAL: LEGOBATMAN 0x029e6408
-i32 g_unk029e6408;
+extern i32 g_unk029e6408;
 #define e (&g_unk029e6520[j])
 // FUNCTION: LEGOBATMAN 0x007233b0
 void FUN_007233b0(i32 paused) {
@@ -3489,8 +3491,10 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
 }
 
 extern u32 g_unk029f4638;
-u32 *g_unk029e3c58;
-i32 *g_unk029ee870;
+// GLOBAL: LEGOBATMAN 0x029e3c58
+extern u32 *g_unk029e3c58;
+// GLOBAL: LEGOBATMAN 0x029ee870
+extern i32 *g_unk029ee870;
 
 // FUNCTION: LEGOBATMAN 0x00725880
 void FUN_00725880(u32 *cursor, i32 unused) {
@@ -3511,9 +3515,9 @@ extern i32 g_unk029f4634;
 // GLOBAL: LEGOBATMAN 0x029f463c
 extern u32 g_unk029f463c;
 // GLOBAL: LEGOBATMAN 0x029f1968
-NUVEC g_NumtlUnk_29f1968[8];
+extern NUVEC g_NumtlUnk_29f1968[8];
 // GLOBAL: LEGOBATMAN 0x029f2b14
-i32 g_unk029f2b14;
+extern i32 g_unk029f2b14;
 
 static f32 Unk726b80Fdiv(f32 a, f32 b) {
   if (a == 0.0f || b == 0.0f)
@@ -4196,3 +4200,22 @@ void FUN_00732a40(int buffer_ptr, int end) {
   (*(DynItem732a40 **)&PCDisplaySceneList.particles.mtl_last) =
       PCDisplaySceneList.particles.first;
 }
+
+// GLOBAL: LEGOBATMAN 0x00851088
+f64 g_unk00851088 = 1.0;
+// GLOBAL: LEGOBATMAN 0x0085ad50
+f64 g_unk0085ad50 = 0.0078125;
+// GLOBAL: LEGOBATMAN 0x00898298
+f64 g_unk00898298 = 256.0;
+// GLOBAL: LEGOBATMAN 0x008982a0
+f64 g_unk008982a0 = -256.0;
+// GLOBAL: LEGOBATMAN 0x009a7270
+i32 g_unk009a7270 = 1;
+// GLOBAL: LEGOBATMAN 0x009a7274
+i32 g_unk009a7274 = 1;
+// GLOBAL: LEGOBATMAN 0x009a7278
+i32 NuLgtSeed = 12345;
+// GLOBAL: LEGOBATMAN 0x009a727c
+i32 g_unk009a727c = 1;
+// GLOBAL: LEGOBATMAN 0x02a10c44
+f32 g_unk02a10c44 = 0.0f;

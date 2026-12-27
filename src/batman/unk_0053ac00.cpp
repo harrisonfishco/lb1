@@ -12,6 +12,11 @@
 #include <string.h>
 #include <windows.h>
 
+// GLOBAL: LEGOBATMAN 0x009e7c28
+u8 g_unk009e7c28[0x550] = {0};
+// GLOBAL: LEGOBATMAN 0x009e8178
+i32 g_unk009e8178 = 0; // OggReader critical section
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0053ab10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -54,11 +59,6 @@ extern "C" __int64 ov_pcm_tell(OggVorbis_File *vf);
 extern "C" long ov_read(OggVorbis_File *vf, char *buffer, i32 length,
                         i32 bigendianp, i32 word, i32 sgned, i32 *bitstream);
 extern "C" unsigned int NuTimeGetTime(void);
-
-// GLOBAL: LEGOBATMAN 0x009e8178
-i32 g_unk009e8178; // OggReader critical section
-// GLOBAL: LEGOBATMAN 0x009e7c28
-u8 g_unk009e7c28[0x550];
 
 class OggReader : public WavReader {
 public:

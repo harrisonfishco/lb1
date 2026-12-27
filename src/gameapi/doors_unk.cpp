@@ -84,9 +84,6 @@ typedef struct WORLDINFO_s {
 
 #define DOOR_FLAG_USE_AS_START 0x8
 
-// GLOBAL: LEGOBATMAN 0x00acb080
-DOOR_s *setlastdoor_last;
-
 void NuPlnEqn(NUPLANE *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2);
 
 // Partial view of a menu; only the fields this file touches.
@@ -124,15 +121,6 @@ void MenuReset(void);
 void BackupMenu(void);
 void ResumeGame(i32 play_sound);
 
-// GLOBAL: LEGOBATMAN 0x00acb000
-char Door_ExitName[64];
-
-// GLOBAL: LEGOBATMAN 0x00acb060
-i32 Door_Start;
-
-// GLOBAL: LEGOBATMAN 0x00963654
-i32 Door_NextSock = -1;
-
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
@@ -161,96 +149,21 @@ typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
-
-// GLOBAL: LEGOBATMAN 0x00963658
-NUFPCOMJMP Door_ConfigKeywords[] = {
-    {"spline", D_spline},
-    {"level", D_level},
-    {"level_again", D_level_again},
-    {"level_freeplay", D_level_freeplay},
-    {"cam_spline", D_cam_spline},
-    {"cam_wait", D_cam_wait},
-    {"cam_blend_time", D_cam_blend_time},
-    {"cam_lookatplayers", D_cam_lookatplayers},
-    {"1_way", D_one_way},
-    {"one_way", D_one_way},
-    {"2_player_only", D_two_player_only},
-    {"2_players_only", D_two_player_only},
-    {"two_player_only", D_two_player_only},
-    {"two_players_only", D_two_player_only},
-    {"do_not_use", D_do_not_use},
-    {"next_sock", D_next_sock},
-    {"vehicle", D_vehicle},
-    {"use_as_start", D_use_as_start},
-    {"cut_scene", D_cut_scene},
-    {"cutscene", D_cut_scene},
-    {"teleport_player", D_teleport_player},
-    {0, 0},
-};
-// GLOBAL: LEGOBATMAN 0x00acaffc
-static WORLDINFO_s *D_worldinfo;
-// GLOBAL: LEGOBATMAN 0x00acafe0
-static DOOR_s *D_door;
 // GLOBAL: LEGOBATMAN 0x00ab056c
-nuvec_s v000;
+extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-
-// GLOBAL: LEGOBATMAN 0x00acb068
-extern i32 Door_UseCutCam;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00acb040
-char Door_ExitCameraSplineName[32];
-// GLOBAL: LEGOBATMAN 0x00acafd4
-nuvec_s Door_CutCamPos0;
-// GLOBAL: LEGOBATMAN 0x00acafe8
-nuvec_s Door_CutCamPos1;
-// GLOBAL: LEGOBATMAN 0x00acafc8
-f32 Door_CutCamWaitTime;
-// GLOBAL: LEGOBATMAN 0x00acafe4
-f32 Door_CutCamWait;
-// GLOBAL: LEGOBATMAN 0x00acaff4
-f32 Door_CutCamBlendTime;
-// GLOBAL: LEGOBATMAN 0x00acb06c
-i32 Door_CutLookAtPlayers;
 void Door_SetCutCam(DOOR_s *door);
 
 // GLOBAL: LEGOBATMAN 0x00ab3710
 extern PLAYERSTARTENTRY PlayerStart[8];
 
 #include "../batman/leveldata_unk.h"
-
-// GLOBAL: LEGOBATMAN 0x00aca894
-extern LEVELDATA *LDataList;
-
-i32 FUN_0061b460(i32 *key);
-// GLOBAL: LEGOBATMAN 0x00acafcc
-i32 g_unk00acafcc;
-static void *Door_UnplayedCutScene(DOOR_s *door);
-
-// Keeps Door_UnplayedCutScene alive and static until its caller is found.
-void *Unk_InlineUser_006152c0(DOOR_s *a, DOOR_s *b) {
-  void *first = Door_UnplayedCutScene(a);
-  if (first != NULL) {
-    return first;
-  }
-  return Door_UnplayedCutScene(b);
-}
-
-// 0x2e90 bytes per entry; only the completion flag byte is evidenced.
-struct Unk009ca958 {
-  u8 pad0000[0x2800];
-  u8 flags2800; // 0x2800, bit 0 = completed
-  u8 pad2801[0x2e90 - 0x2801];
-};
-
-struct GRVLevelEnt;
-// GLOBAL: LEGOBATMAN 0x009ca958
-extern GRVLevelEnt *LevelProgressData;
-
-i32 InStory(void);
-i32 Door_DestinationLevel(DOOR_s *door);
+#include "../nu2api/numath/nurand.h"
+#include "gamecamera_unk.h"
+#include <string.h>
 
 // Partial view of a player/NPC object; only the fields this file touches.
 struct GameObject_s {
@@ -293,6 +206,231 @@ struct GameObject_s {
   f32 bottom; // 0x1524
   f32 top;    // 0x1528
 };
+struct AREADATA_s {
+  u8 pad0[0x7c];
+  u8 flags7c; // 0x7c
+};
+// Per-player state at 0x00ab3661, stride 0x14.
+
+struct AISYS_s;
+typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
+typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door,
+                                 GameObject_s *object);
+struct MINICAM_SUBTITLE_s {
+  i16 id; // 0x00
+  u8 b2;  // 0x02
+  u8 b3;  // 0x03
+  u8 b4;  // 0x04
+  u8 b5;  // 0x05
+  u8 b6;  // 0x06
+  u8 pad7;
+  f32 start;  // 0x08
+  f32 end;    // 0x0c
+  f32 f10[6]; // 0x10
+};
+// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
+typedef struct nugspline_s { // size 0xc
+  i16 length;                // 0x0
+  i16 pt_size;               // 0x2
+  char *name;                // 0x4
+  NUVEC *pts;                // 0x8
+} NUGSPLINE;
+// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
+typedef struct MINICAM_COMMAND { // size 0x1c
+  i32 type;                      // 0x00
+  f32 duration;                  // 0x04
+  i32 argument;                  // 0x08
+  NUVEC position;                // 0x0c
+  NUVEC *target;                 // 0x18
+} MINICAM_COMMAND;
+// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
+typedef union MINICAM { // size 0x540
+
+  struct {                           // size 0x540
+    MINICAM_COMMAND commands[32];    // 0x000
+    u8 command_count;                // 0x380
+    u8 current_command;              // 0x381
+    u8 mode;                         // 0x382
+    u8 easing;                       // 0x383
+    u8 borders;                      // 0x384
+    u8 unknown_385_b[0x388 - 0x385]; // 0x385
+    // The LB1 subtitles (Minicam_AddSubtitle) cover 0x388..0x4c9; TCS has
+    // other members there.
+    MINICAM_SUBTITLE_s subtitles[8]; // 0x388
+    i8 subtitle_count;               // 0x4c8
+    u8 unknown_4c9[0x4cc - 0x4c9];   // 0x4c9
+    f32 distance;                    // 0x4cc
+    u16 pitch;                       // 0x4d0
+    u16 yaw;                         // 0x4d2
+    u16 roll;                        // 0x4d4
+    u8 unknown_4d6[0x2];             // 0x4d6
+    f32 target_distance;             // 0x4d8
+    u16 target_pitch;                // 0x4dc
+    u16 target_yaw;                  // 0x4de
+    u16 target_roll;                 // 0x4e0
+    u8 unknown_4e2[0x2];             // 0x4e2
+    NUVEC focus_velocity;            // 0x4e4
+    NUVEC position_velocity;         // 0x4f0
+    f32 start_distance;              // 0x4fc
+    u16 start_pitch;                 // 0x500
+    u16 start_yaw;                   // 0x502
+    u16 start_roll;                  // 0x504
+    u8 unknown_506[0x508 - 0x506];   // 0x506
+    NUVEC *focus;                    // 0x508
+    NUVEC focus_offset;              // 0x50c
+    NUVEC target;                    // 0x518
+    NUVEC position;                  // 0x524
+    NUGSPLINE *position_spline;      // 0x530
+    f32 delta_time;                  // 0x534
+    f32 duration;                    // 0x538
+    f32 elapsed_time;                // 0x53c
+  };
+
+  MINICAM_COMMAND duplicate_search[33];
+} MINICAM;
+struct Unk41a080Spline;
+struct DoorCamState {
+  i16 w0;
+  i16 w2;
+  i32 pad4;
+  nuvec_s *pts;
+  i32 v;
+};
+
+// GLOBAL: LEGOBATMAN 0x00963654
+i32 Door_NextSock = -1;
+// GLOBAL: LEGOBATMAN 0x00963658
+NUFPCOMJMP Door_ConfigKeywords[] = {
+    {"spline", D_spline},
+    {"level", D_level},
+    {"level_again", D_level_again},
+    {"level_freeplay", D_level_freeplay},
+    {"cam_spline", D_cam_spline},
+    {"cam_wait", D_cam_wait},
+    {"cam_blend_time", D_cam_blend_time},
+    {"cam_lookatplayers", D_cam_lookatplayers},
+    {"1_way", D_one_way},
+    {"one_way", D_one_way},
+    {"2_player_only", D_two_player_only},
+    {"2_players_only", D_two_player_only},
+    {"two_player_only", D_two_player_only},
+    {"two_players_only", D_two_player_only},
+    {"do_not_use", D_do_not_use},
+    {"next_sock", D_next_sock},
+    {"vehicle", D_vehicle},
+    {"use_as_start", D_use_as_start},
+    {"cut_scene", D_cut_scene},
+    {"cutscene", D_cut_scene},
+    {"teleport_player", D_teleport_player},
+    {0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x00963708
+i32 door_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00acafc8
+f32 Door_CutCamWaitTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acafcc
+i32 g_unk00acafcc = 0;
+// GLOBAL: LEGOBATMAN 0x00acafd0
+i32 g_unk00acafd0 = 0;
+// GLOBAL: LEGOBATMAN 0x00acafd4
+nuvec_s Door_CutCamPos0 = {0};
+// GLOBAL: LEGOBATMAN 0x00acafe0
+static DOOR_s *D_door = 0;
+// GLOBAL: LEGOBATMAN 0x00acafe4
+f32 Door_CutCamWait = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acafe8
+nuvec_s Door_CutCamPos1 = {0};
+// GLOBAL: LEGOBATMAN 0x00acaff4
+f32 Door_CutCamBlendTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acaff8
+DOOR_s *g_unk00acaff8 = 0;
+// GLOBAL: LEGOBATMAN 0x00acaffc
+static WORLDINFO_s *D_worldinfo = 0;
+// GLOBAL: LEGOBATMAN 0x00acb000
+char Door_ExitName[64] = {0};
+// GLOBAL: LEGOBATMAN 0x00acb040
+char Door_ExitCameraSplineName[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00acb060
+i32 Door_Start = 0;
+// GLOBAL: LEGOBATMAN 0x00acb064
+nugspline_s *Door_CutSpline = 0;
+// GLOBAL: LEGOBATMAN 0x00acb068
+i32 Door_UseCutCam = 0;
+// GLOBAL: LEGOBATMAN 0x00acb06c
+i32 Door_CutLookAtPlayers = 0;
+// GLOBAL: LEGOBATMAN 0x00acb070
+i32 g_unk00acb070 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb074
+DoorCheckCallback g_unk00acb074 = {0};
+// GLOBAL: LEGOBATMAN 0x00acb078
+f32 g_unk00acb078 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb07c
+f32 g_unk00acb07c = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb080
+DOOR_s *setlastdoor_last = 0;
+// GLOBAL: LEGOBATMAN 0x00acb084
+DoorCallback g_unk00acb084 = {0};
+// GLOBAL: LEGOBATMAN 0x00acb108
+f32 g_unk00acb108 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb10c
+u16 ObstacleCamRotZ = 0;
+// GLOBAL: LEGOBATMAN 0x00acb10e
+u8 g_unk00acb10e = 0;
+// GLOBAL: LEGOBATMAN 0x00acb110
+i32 g_unk00acb110 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb114
+Unk41a080Spline *ObstacleCamSpl = 0;
+// GLOBAL: LEGOBATMAN 0x00acb118
+f32 ObstacleCamEnd = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb11c
+f32 ObstacleCamBlendOutTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb120
+DoorCamState g_unk00acb120 = {0};
+// GLOBAL: LEGOBATMAN 0x00acb130
+MINICAM MiniCam = {0};
+// GLOBAL: LEGOBATMAN 0x00acb670
+nuvec_s g_unk00acb670[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00acb688
+f32 g_unk00acb688 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb68c
+i32 g_unk00acb68c = 0;
+// GLOBAL: LEGOBATMAN 0x00acb690
+f32 ObstacleCamTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb694
+nuvec_s *g_unk00acb694p = 0;
+// GLOBAL: LEGOBATMAN 0x00acb698
+nuvec_s *g_unk00acb698p = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6a0
+u16 g_unk00acb6a0[2] = {0};
+
+// GLOBAL: LEGOBATMAN 0x00aca894
+extern LEVELDATA *LDataList;
+
+i32 FUN_0061b460(i32 *key);
+static void *Door_UnplayedCutScene(DOOR_s *door);
+
+// Keeps Door_UnplayedCutScene alive and static until its caller is found.
+void *Unk_InlineUser_006152c0(DOOR_s *a, DOOR_s *b) {
+  void *first = Door_UnplayedCutScene(a);
+  if (first != NULL) {
+    return first;
+  }
+  return Door_UnplayedCutScene(b);
+}
+
+// 0x2e90 bytes per entry; only the completion flag byte is evidenced.
+struct Unk009ca958 {
+  u8 pad0000[0x2800];
+  u8 flags2800; // 0x2800, bit 0 = completed
+  u8 pad2801[0x2e90 - 0x2801];
+};
+
+struct GRVLevelEnt;
+// GLOBAL: LEGOBATMAN 0x009ca958
+extern GRVLevelEnt *LevelProgressData;
+
+i32 InStory(void);
+i32 Door_DestinationLevel(DOOR_s *door);
 
 // Same layout as LEVELDATA_s, but the name Hub_ActivateDoorMenu mangles.
 struct HIDOORLEVEL_s {
@@ -301,19 +439,8 @@ struct HIDOORLEVEL_s {
   u8 pad68[0xab - 0x68];
   i8 area_index; // 0xab
 };
-
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u8 flags7c; // 0x7c
-};
-
-// Per-player state at 0x00ab3661, stride 0x14.
-
-struct AISYS_s;
 struct GAMECAMERA_s;
 struct Unk5f8e80View;
-
-typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
 
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA *NewLData;
@@ -323,18 +450,8 @@ extern i32 FreePlay;
 extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
-// GLOBAL: LEGOBATMAN 0x00acafd0
-i32 g_unk00acafd0;
-// GLOBAL: LEGOBATMAN 0x00acaff8
-DOOR_s *g_unk00acaff8;
-// GLOBAL: LEGOBATMAN 0x00acb070
-i32 g_unk00acb070;
-// GLOBAL: LEGOBATMAN 0x00acb084
-DoorCallback g_unk00acb084;
 // GLOBAL: LEGOBATMAN 0x00acb7a8
-void *g_unk00acb7a8;
-
-#include "../nu2api/numath/nurand.h"
+extern void *g_unk00acb7a8;
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 i32 SetObjOnSurface(GameObject_s *o, i32 mode);
@@ -361,17 +478,12 @@ typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 MISSIONDATA *Mission_Active(MISSIONSYS *ms);
 i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane);
-
-typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door,
-                                 GameObject_s *object);
-// GLOBAL: LEGOBATMAN 0x00acb074
-DoorCheckCallback g_unk00acb074;
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x00960544
-i32 g_unk00960544 = -1;
+extern i32 g_unk00960544;
 // GLOBAL: LEGOBATMAN 0x00960548
-i32 g_unk00960548 = -1;
+extern i32 g_unk00960548;
 
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
@@ -436,9 +548,8 @@ void D_level_freeplay(NUFPAR *parser) {
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 struct CUTINFO_s *CutScene_Find(struct cutsys_s *system, char *name);
 
-// annotated in batman/aiactions_unk.cpp (0x00ad68ec)
 // GLOBAL: LEGOBATMAN 0x0095fd48
-u64 CharacterMaskAll = 18446744073709551615ll;
+extern u64 CharacterMaskAll;
 
 // FUNCTION: LEGOBATMAN 0x006149e0
 void D_cam_spline(NUFPAR *parser) {
@@ -798,22 +909,6 @@ struct MINICAM_ADDSUBTITLE_s {
   f32 end;    // 0x0c
   f32 f10[6]; // 0x10
 };
-
-struct MINICAM_SUBTITLE_s {
-  i16 id; // 0x00
-  u8 b2;  // 0x02
-  u8 b3;  // 0x03
-  u8 b4;  // 0x04
-  u8 b5;  // 0x05
-  u8 b6;  // 0x06
-  u8 pad7;
-  f32 start;  // 0x08
-  f32 end;    // 0x0c
-  f32 f10[6]; // 0x10
-};
-
-// GLOBAL: LEGOBATMAN 0x00963708
-i32 door_gizmotype_id = -1;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name,
@@ -1210,72 +1305,6 @@ void Unk_InlineUser_doors_unk(f32 *v, f32 a, i32 i) {
 
 #define MINICAM_COMMAND_MODE 6
 
-// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
-typedef struct nugspline_s { // size 0xc
-  i16 length;                // 0x0
-  i16 pt_size;               // 0x2
-  char *name;                // 0x4
-  NUVEC *pts;                // 0x8
-} NUGSPLINE;
-
-// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
-typedef struct MINICAM_COMMAND { // size 0x1c
-  i32 type;                      // 0x00
-  f32 duration;                  // 0x04
-  i32 argument;                  // 0x08
-  NUVEC position;                // 0x0c
-  NUVEC *target;                 // 0x18
-} MINICAM_COMMAND;
-
-// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
-typedef union MINICAM { // size 0x540
-
-  struct {                           // size 0x540
-    MINICAM_COMMAND commands[32];    // 0x000
-    u8 command_count;                // 0x380
-    u8 current_command;              // 0x381
-    u8 mode;                         // 0x382
-    u8 easing;                       // 0x383
-    u8 borders;                      // 0x384
-    u8 unknown_385_b[0x388 - 0x385]; // 0x385
-    // The LB1 subtitles (Minicam_AddSubtitle) cover 0x388..0x4c9; TCS has
-    // other members there.
-    MINICAM_SUBTITLE_s subtitles[8]; // 0x388
-    i8 subtitle_count;               // 0x4c8
-    u8 unknown_4c9[0x4cc - 0x4c9];   // 0x4c9
-    f32 distance;                    // 0x4cc
-    u16 pitch;                       // 0x4d0
-    u16 yaw;                         // 0x4d2
-    u16 roll;                        // 0x4d4
-    u8 unknown_4d6[0x2];             // 0x4d6
-    f32 target_distance;             // 0x4d8
-    u16 target_pitch;                // 0x4dc
-    u16 target_yaw;                  // 0x4de
-    u16 target_roll;                 // 0x4e0
-    u8 unknown_4e2[0x2];             // 0x4e2
-    NUVEC focus_velocity;            // 0x4e4
-    NUVEC position_velocity;         // 0x4f0
-    f32 start_distance;              // 0x4fc
-    u16 start_pitch;                 // 0x500
-    u16 start_yaw;                   // 0x502
-    u16 start_roll;                  // 0x504
-    u8 unknown_506[0x508 - 0x506];   // 0x506
-    NUVEC *focus;                    // 0x508
-    NUVEC focus_offset;              // 0x50c
-    NUVEC target;                    // 0x518
-    NUVEC position;                  // 0x524
-    NUGSPLINE *position_spline;      // 0x530
-    f32 delta_time;                  // 0x534
-    f32 duration;                    // 0x538
-    f32 elapsed_time;                // 0x53c
-  };
-
-  MINICAM_COMMAND duplicate_search[33];
-} MINICAM;
-
-// GLOBAL: LEGOBATMAN 0x00acb130
-MINICAM MiniCam;
-
 // FUNCTION: LEGOBATMAN 0x006163b0
 void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
   if (add != 0 && add->id != -1 && MiniCam.subtitle_count < 8) {
@@ -1586,9 +1615,6 @@ void Minicam_ClearDeltas(void) {
   MiniCam.focus_offset = MiniCam.focus_velocity = v000;
 }
 
-#include "gamecamera_unk.h"
-#include <string.h>
-
 // from saga-pc legoapi/minicamcut.cpp
 // FUNCTION: LEGOBATMAN 0x00616f50
 void Minicam_ResetForNextCommand(void) {
@@ -1607,9 +1633,6 @@ void Minicam_ResetForNextCommand(void) {
 // FUNCTION: LEGOBATMAN 0x00617010
 void FUN_00617010(void) { memset(&MiniCam, 0, sizeof(MiniCam)); }
 
-// GLOBAL: LEGOBATMAN 0x00acb10c
-u16 ObstacleCamRotZ;
-
 // from saga-pc legoapi/minicamcut.cpp
 // FUNCTION: LEGOBATMAN 0x00617030
 void Minicam_CalcCamPos(void) {
@@ -1624,24 +1647,7 @@ void Minicam_CalcCamPos(void) {
 }
 
 extern i32 VehicleArea;
-f32 g_unk00acb688;
-f32 ObstacleCamEnd;
-f32 g_unk00acb108;
-f32 ObstacleCamBlendOutTime;
-// GLOBAL: LEGOBATMAN 0x00acb690
-f32 ObstacleCamTime;
-struct Unk41a080Spline;
-// GLOBAL: LEGOBATMAN 0x00acb114
-Unk41a080Spline *ObstacleCamSpl;
-
-u8 g_unk00acb10e;
-nuvec_s *g_unk00acb694p;
-nuvec_s *g_unk00acb698p;
-i32 g_unk00acb68c;
 void Hint_CancelCurrent(void);
-
-// GLOBAL: LEGOBATMAN 0x00acb110
-i32 g_unk00acb110;
 
 // FUNCTION: LEGOBATMAN 0x006170b0
 void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {
@@ -1669,16 +1675,6 @@ void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {
     g_unk00acb10e = 0;
   }
 }
-
-struct DoorCamState {
-  i16 w0;
-  i16 w2;
-  i32 pad4;
-  nuvec_s *pts;
-  i32 v;
-};
-DoorCamState g_unk00acb120;
-nuvec_s g_unk00acb670[2];
 
 // FUNCTION: LEGOBATMAN 0x006171a0
 void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 target_guid,

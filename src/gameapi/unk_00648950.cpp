@@ -7,6 +7,51 @@
 #include "gameapi_types.h"
 #include <string.h>
 
+struct EDATA_s;
+
+// GLOBAL: LEGOBATMAN 0x00ad1180
+i32 EpBuildUpTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1184
+i32 EpStoryBuildUpTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1188
+i32 EpMiniKitTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad118c
+i32 EpBuildUpCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1190
+i32 EpCompleteTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1194
+i32 EpGoldBrickCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1198
+i32 EpGoldBrickTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad119c
+i32 EpMiniKitCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11a0
+i32 EpStoryBuildUpCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11a4
+i32 EpRedBrickCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11a8
+i32 EpFreePlayBuildUpCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11ac
+i32 EpFreePlayBuildUpTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11b0
+i32 EpRedBrickTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11b4
+i32 EpCharKitCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11b8
+i32 EpCharKitTotal = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11bc
+i32 EpCompleteCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11c0
+EDATA_s *EDataList = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11c4
+i32 EPISODECOUNT = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11c8
+struct EPISODESAVE_s *EpisodeSave = 0;
+// GLOBAL: LEGOBATMAN 0x00ad11cc
+static i32 g_unk00ad11cc = 0; // episode picked in the goto menu
+// GLOBAL: LEGOBATMAN 0x00ad11d0
+static i32 g_unk00ad11d0 = 0; // area picked in the goto menu
+
 // FUNCTION: LEGOBATMAN 0x00648950
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -191,12 +236,6 @@ struct EpLevelEntry {
   u8 flags;
   char pad1c[0x20 - 0x1c];
 };
-struct EDATA_s;
-// GLOBAL: LEGOBATMAN 0x00ad11c0
-extern EDATA_s *EDataList;
-
-// GLOBAL: LEGOBATMAN 0x00ad11c4
-i32 EPISODECOUNT;
 
 // FUNCTION: LEGOBATMAN 0x00648d00
 i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out) {
@@ -316,9 +355,6 @@ struct EpSaveEntry00648f60 {
   u8 superstory_complete;
   char pad9[3];
 };
-
-// GLOBAL: LEGOBATMAN 0x00ad11c8
-struct EPISODESAVE_s *EpisodeSave;
 // GLOBAL: LEGOBATMAN 0x00ab090c
 extern i32 g_unk00ab090c; // both true hero bricks count
 // GLOBAL: LEGOBATMAN 0x00ab0910
@@ -335,38 +371,6 @@ extern i32 EpisodeGoldBrickForSuperStory;
 extern i32 g_unk00ab0924; // gold brick for challenge
 // GLOBAL: LEGOBATMAN 0x00ab0928
 extern i32 g_unk00ab0928; // gold brick for time trial
-// GLOBAL: LEGOBATMAN 0x00ad1180
-i32 EpBuildUpTotal;
-// GLOBAL: LEGOBATMAN 0x00ad1184
-i32 EpStoryBuildUpTotal;
-// GLOBAL: LEGOBATMAN 0x00ad1188
-i32 EpMiniKitTotal;
-// GLOBAL: LEGOBATMAN 0x00ad118c
-i32 EpBuildUpCount;
-// GLOBAL: LEGOBATMAN 0x00ad1190
-i32 EpCompleteTotal;
-// GLOBAL: LEGOBATMAN 0x00ad1194
-i32 EpGoldBrickCount;
-// GLOBAL: LEGOBATMAN 0x00ad1198
-i32 EpGoldBrickTotal;
-// GLOBAL: LEGOBATMAN 0x00ad119c
-i32 EpMiniKitCount;
-// GLOBAL: LEGOBATMAN 0x00ad11a0
-i32 EpStoryBuildUpCount;
-// GLOBAL: LEGOBATMAN 0x00ad11a4
-i32 EpRedBrickCount;
-// GLOBAL: LEGOBATMAN 0x00ad11a8
-i32 EpFreePlayBuildUpCount;
-// GLOBAL: LEGOBATMAN 0x00ad11ac
-i32 EpFreePlayBuildUpTotal;
-// GLOBAL: LEGOBATMAN 0x00ad11b0
-i32 EpRedBrickTotal;
-// GLOBAL: LEGOBATMAN 0x00ad11b4
-i32 EpCharKitCount;
-// GLOBAL: LEGOBATMAN 0x00ad11b8
-i32 EpCharKitTotal;
-// GLOBAL: LEGOBATMAN 0x00ad11bc
-i32 EpCompleteCount;
 
 // FUNCTION: LEGOBATMAN 0x00648f60
 i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
@@ -496,11 +500,6 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
 struct MENU_s;
 void GameDrawMenuEntry(struct menu_s *menu_, char *text);
 
-// GLOBAL: LEGOBATMAN 0x00ad11cc
-static i32 g_unk00ad11cc; // episode picked in the goto menu
-// GLOBAL: LEGOBATMAN 0x00ad11d0
-static i32 g_unk00ad11d0; // area picked in the goto menu
-
 struct MENU_s {
   char pad0[0xa];
   i16 selected_row; // 0x0a
@@ -534,9 +533,9 @@ extern i32 g_unk009629c4;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x009630ac
-i32 g_unk009630ac = -1;
+extern i32 g_unk009630ac;
 // GLOBAL: LEGOBATMAN 0x009630b0
-i32 g_unk009630b0 = -1;
+extern i32 g_unk009630b0;
 
 struct MENU;
 struct menu_s;

@@ -14,38 +14,19 @@
 #include "gameanim_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
-// GLOBAL: LEGOBATMAN 0x00a96060
-extern TIMER_s g_unk00a96060;
+// The gizmo callbacks (Mac GizDigs_* / GizmoDig_*), named by their
+// RegisterGizmo 0x63c750 slot.
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0063ae60
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x0063ae80
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0063af20
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0063af30
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-extern "C" void *memset(void *dst, int value, unsigned int size);
-
-struct Unk0063af50Obj {
-  u8 pad0[0xb90];
-  void *fb90;
-};
-
-// FUNCTION: LEGOBATMAN 0x0063af50
-void Unk_0063af50(Unk0063af50Obj *obj) {
-  if (obj->fb90) {
-    memset(obj->fb90, 0, 0x630);
-  }
-}
+#include "../batman/leveldata_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "gamecamera_unk.h"
+#include <stddef.h>
+#include <string.h>
 
 typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
-
 struct GIZDIG_s {
   char name[0x10];  // 0x00
   nuvec_s position; // 0x10
@@ -84,6 +65,74 @@ struct GIZDIG_s {
     };
   };
 };
+struct Unk0063d1f0Target {
+  GIZDIG_s *dig;       // 0x00
+  GAMEANIMOBJ_s *anim; // 0x04
+  f32 distance;        // 0x08
+  i32 index;           // 0x0c
+};
+void GizDigSFX_completesfx(NUFPAR *parser);
+void GizDigSFX_digname(NUFPAR *parser);
+void GizDigSFX_processsfx(NUFPAR *parser);
+void GizDigSFX_returnsfx(NUFPAR *parser);
+
+// GLOBAL: LEGOBATMAN 0x009656d4
+f32 g_unk009656d4 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x009656d8
+i32 dig_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x009656e0
+i32 GizDigSFX_load_version = 99999;
+// GLOBAL: LEGOBATMAN 0x009656e4
+NUFPCOMJMP GizDigSFX_ConfigKeywords[5] = {
+    {"digname", GizDigSFX_digname},
+    {"processsfx", GizDigSFX_processsfx},
+    {"completesfx", GizDigSFX_completesfx},
+    {"returnsfx", GizDigSFX_returnsfx}};
+// GLOBAL: LEGOBATMAN 0x0096570c
+f32 g_unk0096570c = 1.5f;
+// GLOBAL: LEGOBATMAN 0x00965710
+nuvec_s g_unk00965710 = {0.1f, 0.0f, 0.2f};
+// GLOBAL: LEGOBATMAN 0x009657c0
+f32 g_unk009657c0 = 5.0f;
+// GLOBAL: LEGOBATMAN 0x009657c4
+f32 g_unk009657c4 = 25.0f;
+// GLOBAL: LEGOBATMAN 0x00aced18
+f32 g_unk00aced18 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00aced20
+GIZDIG_s *GizDigSFX_dig = 0;
+// GLOBAL: LEGOBATMAN 0x00aced24
+WORLDINFO_s *GizDigSFX_worldinfo = 0;
+// GLOBAL: LEGOBATMAN 0x00acedd8
+Unk0063d1f0Target g_unk00acedd8[384] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad05d8
+char ZeroRTL[0x2ec] = {0}; // an RTL_DATA of zeros
+
+// GLOBAL: LEGOBATMAN 0x00a96060
+extern TIMER_s g_unk00a96060;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x0063ae60
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x0063ae80
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0063af20
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0063af30
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+extern "C" void *memset(void *dst, int value, unsigned int size);
+
+struct Unk0063af50Obj {
+  u8 pad0[0xb90];
+  void *fb90;
+};
+
+// FUNCTION: LEGOBATMAN 0x0063af50
+void Unk_0063af50(Unk0063af50Obj *obj) {
+  if (obj->fb90) {
+    memset(obj->fb90, 0, 0x630);
+  }
+}
 
 struct GIZDIGSYS_s {
   GIZDIG_s *digs; // 0x00
@@ -106,15 +155,6 @@ void NuFParPopCom(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
 extern "C" i32 GetSfxId(char *name);
-
-// GLOBAL: LEGOBATMAN 0x009656e0
-i32 GizDigSFX_load_version = 99999;
-// GLOBAL: LEGOBATMAN 0x00aced24
-WORLDINFO_s *GizDigSFX_worldinfo;
-// GLOBAL: LEGOBATMAN 0x00aced20
-GIZDIG_s *GizDigSFX_dig;
-// GLOBAL: LEGOBATMAN 0x009656e4
-extern NUFPCOMJMP GizDigSFX_ConfigKeywords[];
 
 // FUNCTION: LEGOBATMAN 0x0063af70
 static GIZDIG_s *GizDigFindByNameUnk0063af70(WORLDINFO_s *world, char *name) {
@@ -193,14 +233,6 @@ void Unk_InlineUser_gizdig_unk(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The gizmo callbacks (Mac GizDigs_* / GizmoDig_*), named by their
-// RegisterGizmo 0x63c750 slot.
-
-#include "../batman/leveldata_unk.h"
-#include "gamecamera_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct GIZDIGPROGRESS_s {
   u32 active[4];  // 0x00
@@ -626,8 +658,6 @@ struct DigDebrisSys {
   u8 pad0[8];
   DigDebrisEntry *entries; // 0x08
 };
-
-extern i32 dig_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00966600
 extern i32 g_unk00966600;
 // GLOBAL: LEGOBATMAN 0x00966608
@@ -644,10 +674,6 @@ extern i32 g_unk00966634;
 extern i32 g_unk0096663c;
 // GLOBAL: LEGOBATMAN 0x00966640
 extern i32 g_unk00966640;
-// GLOBAL: LEGOBATMAN 0x009657c0
-f32 g_unk009657c0 = 5.0f;
-// GLOBAL: LEGOBATMAN 0x009657c4
-f32 g_unk009657c4 = 25.0f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -815,9 +841,9 @@ void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
 
 // GLOBAL: LEGOBATMAN 0x00960df0
-i32 g_unk00960df0 = -1;
+extern i32 g_unk00960df0;
 // GLOBAL: LEGOBATMAN 0x00960df4
-i32 g_unk00960df4 = -1;
+extern i32 g_unk00960df4;
 
 struct HINT_s {
   i16 id; // 0x00
@@ -1113,9 +1139,6 @@ void GizDigs_Reset(void *unused, FUN_0063b840_hdr *hdr, u32 *bits);
 void GizDigs_LateUpdate(void *world, void *sys, f32 dt);
 void GizDigs_Draw(void *world, void *sys, f32 dt);
 
-// GLOBAL: LEGOBATMAN 0x009656d8
-i32 dig_gizmotype_id = -1;
-
 // FUNCTION: LEGOBATMAN 0x0063c750
 ADDGIZMOTYPE *GizDig_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x009657c8
@@ -1167,7 +1190,6 @@ struct DigObjView {
 };
 i32 Player_HasFastDig(GameObject_s *object);
 i32 Player_HasFastMech(GameObject_s *object);
-f32 g_unk00aced18;
 
 struct Unk63c870Tbl {
   char pad0[0xc];
@@ -1183,10 +1205,14 @@ struct Unk63c870Obj {
   char pad1[0x9d0 - 0x54];
   i16 sfx;
 };
-i16 g_unk00961a6c = -1;
-i16 g_unk00961a70 = -1;
-i16 g_unk00961a74 = -1;
-i16 g_unk00961a78 = -1;
+// GLOBAL: LEGOBATMAN 0x00961a6c
+extern i16 g_unk00961a6c;
+// GLOBAL: LEGOBATMAN 0x00961a70
+extern i16 g_unk00961a70;
+// GLOBAL: LEGOBATMAN 0x00961a74
+extern i16 g_unk00961a74;
+// GLOBAL: LEGOBATMAN 0x00961a78
+extern i16 g_unk00961a78;
 
 // FUNCTION: LEGOBATMAN 0x0063c870
 static void FUN_0063c870(Unk63c870Obj *o) {
@@ -1302,21 +1328,14 @@ struct Unk63ca10Obj {
   char pad19[0x15b0 - 0x141c];
   i16 s15b0; // 0x15b0
 };
-
-// GLOBAL: LEGOBATMAN 0x00965710
-nuvec_s g_unk00965710 = {0.1f, 0.0f, 0.2f};
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x0096570c
-f32 g_unk0096570c = 1.5f;
-// GLOBAL: LEGOBATMAN 0x009656d4
-f32 g_unk009656d4 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00966638
 extern i32 g_unk00966638;
 // GLOBAL: LEGOBATMAN 0x009622f4
-i32 g_unk009622f4 = -1;
+extern i32 g_unk009622f4;
 // GLOBAL: LEGOBATMAN 0x00961948
 extern i16 g_unk00961948;
 struct CHARACTERMODEL_s;
@@ -1612,15 +1631,6 @@ struct Unk0063d1f0Object {
   GIZDIG_s *target;             // 0x161c
   GAMEANIMOBJ_s *target_object; // 0x1620
 };
-struct Unk0063d1f0Target {
-  GIZDIG_s *dig;       // 0x00
-  GAMEANIMOBJ_s *anim; // 0x04
-  f32 distance;        // 0x08
-  i32 index;           // 0x0c
-};
-
-// GLOBAL: LEGOBATMAN 0x00acedd8
-Unk0063d1f0Target g_unk00acedd8[384];
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
@@ -1782,8 +1792,6 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
 // FUNCTION: LEGOBATMAN 0x0063d900
 void Unk_0063d900(void) {}
 
-#include "../nu2api/numath/numtx.h"
-
 // FUNCTION: LEGOBATMAN 0x0063d910
 static __declspec(noinline) void FUN_0063d910(NUMTX *mtx, NUVEC *eye,
                                               NUVEC *center, NUVEC *up) {
@@ -1794,9 +1802,3 @@ static __declspec(noinline) void FUN_0063d910(NUMTX *mtx, NUVEC *eye,
 void Unk_InlineUser_0063d910(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
   FUN_0063d910(mtx, eye, center, up);
 }
-
-NUFPCOMJMP GizDigSFX_ConfigKeywords[5] = {
-    {"digname", GizDigSFX_digname},
-    {"processsfx", GizDigSFX_processsfx},
-    {"completesfx", GizDigSFX_completesfx},
-    {"returnsfx", GizDigSFX_returnsfx}};

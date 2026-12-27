@@ -9,6 +9,36 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "worldinfo_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x0085fb04
+i32 g_unk0085fb04[3] = {0, 10000, -10000};
+// GLOBAL: LEGOBATMAN 0x00945e54
+char *g_unk00945e54[7] = {
+    "batmobile",  "batboat",    "batwing",
+    "twofacevan", "penguinsub", "jokercopter"}; // per-episode cutscene names
+// GLOBAL: LEGOBATMAN 0x00945e70
+__declspec(align(16)) f32 g_unk00945e70[4] = {1.0f, 0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00945e80
+__declspec(align(16)) f32 g_unk00945e80[4] = {0.0f, 1.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00945ec0
+__declspec(align(16)) f32 g_unk00945ec0[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00945f10
+__declspec(align(16)) f32 g_unk00945f10[4] = {1.0f, 1.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00945f28
+f32 g_unk00945f28 = 0.08f;
+// GLOBAL: LEGOBATMAN 0x00945f2c
+f32 g_unk00945f2c = 0.001f;
+// GLOBAL: LEGOBATMAN 0x00945f30
+f32 g_unk00945f30 = 0.035f;
+// GLOBAL: LEGOBATMAN 0x00945f61
+u8 g_unk00945f61 = 128;
+// GLOBAL: LEGOBATMAN 0x00945f62
+u8 g_unk00945f62 = 32;
+// GLOBAL: LEGOBATMAN 0x00945f64
+char *g_unk00945f64[7] = {"dummychar_1", "dummychar_3", "dummychar_5",
+                          "dummychar_1", "dummychar_2", "dummychar_3"};
+// GLOBAL: LEGOBATMAN 0x009cf69c
+char g_unk009cf69c[40] = {0}; // shared name buffer
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00518250
 static f32 NuFabs(f32 f);
@@ -120,10 +150,6 @@ extern i32 g_unk009c5870;
 struct Hub4988f0Obj;
 // GLOBAL: LEGOBATMAN 0x00acb6c8
 extern Hub4988f0Obj *g_unk00acb6c8;
-// GLOBAL: LEGOBATMAN 0x00945e54
-char *g_unk00945e54[7] = {
-    "batmobile",  "batboat",    "batwing",
-    "twofacevan", "penguinsub", "jokercopter"}; // per-episode cutscene names
 
 i32 GetMenuID();
 i32 MenuHasParentWithId(i32 id);
@@ -292,9 +318,6 @@ public:
   void *icons[8];           // 0x9c4
 };
 
-// GLOBAL: LEGOBATMAN 0x009cf69c
-char g_unk009cf69c[40]; // shared name buffer
-
 // FUNCTION: LEGOBATMAN 0x00518470
 VuVec VuVec::DividedBy(f32 s) const {
   VuVec r;
@@ -444,9 +467,6 @@ Unk_00518590_s::Item *Unk_00518590_s::Get(i32 index) { return &items[index]; }
 
 // FUNCTION: LEGOBATMAN 0x005185b0
 int Field870_005185b0::Get870() { return field870; }
-
-// GLOBAL: LEGOBATMAN 0x00945ec0
-__declspec(align(16)) f32 g_unk00945ec0[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
 struct Color_00518630 {
   char pad0[0x890];
@@ -607,8 +627,6 @@ struct WMSquare {
   void FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha);
 };
 
-f32 g_unk00945f28 = 0.08f;
-
 // Raw view of WorldMap for the pointer-frame grid.
 struct WMGrid {
   char pad0[0x22c];
@@ -623,14 +641,6 @@ struct WMGrid {
 
 // GLOBAL: LEGOBATMAN 0x0085f90c
 extern const f32 g_unk0085f90c = 0.12f;
-// GLOBAL: LEGOBATMAN 0x00945e70
-__declspec(align(16)) f32 g_unk00945e70[4] = {1.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00945e80
-__declspec(align(16)) f32 g_unk00945e80[4] = {0.0f, 1.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00945f2c
-f32 g_unk00945f2c = 0.001f;
-// GLOBAL: LEGOBATMAN 0x00945f30
-f32 g_unk00945f30 = 0.035f;
 
 typedef f32(__thiscall *WMGridVFn)(void *self);
 
@@ -645,9 +655,6 @@ static __forceinline u32 MtlColour(WMSquareMtl *mtl, u8 r, u8 g, u8 b, u8 a,
   }
   return (((a << 8) | b) << 8 | g) << 8 | r;
 }
-
-// GLOBAL: LEGOBATMAN 0x00945f10
-__declspec(align(16)) f32 g_unk00945f10[4] = {1.0f, 1.0f, 0.0f, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x00518880
 void WorldMap::ActivateLevel(WORLDINFO_s *world) {
@@ -729,9 +736,6 @@ i32 WorldMap::IsBeaconVisible(int index) const {
     return 1;
   return 0;
 }
-
-u8 g_unk00945f61 = 128;
-u8 g_unk00945f62 = 32;
 char *NuIToA(i32 value, char *buffer, i32 radix);
 
 // Mac: InteractiveDisplay::MakeColour32. The material's colour scales r, g, b;
@@ -1177,13 +1181,8 @@ extern AREASAVE_s *Game_AreaSave;
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x0085fb04
-i32 g_unk0085fb04[3] = {0, 10000, -10000};
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOBATMAN 0x00945f64
-char *g_unk00945f64[7] = {"dummychar_1", "dummychar_3", "dummychar_5",
-                          "dummychar_1", "dummychar_2", "dummychar_3"};
 GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
 i32 Episode_CountOpenAreas(i32 episode, i32 filter);
 

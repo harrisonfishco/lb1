@@ -4,7 +4,35 @@
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
+#include "gamepads_unk.h"
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00a96380
+u16 g_unk00a96380[2] = {0}; // PlayerPadCurrentAngle
+// GLOBAL: LEGOBATMAN 0x00a96384
+FRAME_PAD **Game_NuPad = 0;
+// GLOBAL: LEGOBATMAN 0x00a96388
+GAMEPAD_s GamePad[64] = {0};
+// GLOBAL: LEGOBATMAN 0x00a97b88
+i32 g_unk00a97b88[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00a97b90
+f32 g_unk00a97b90[2] = {0}; // PlayerPadPreviousSpeed
+// GLOBAL: LEGOBATMAN 0x00a97b98
+u16 g_unk00a97b98[2] = {0}; // PlayerPadPreviousAngle
+// GLOBAL: LEGOBATMAN 0x00a97b9c
+f32 g_unk00a97b9c[2] = {0}; // PlayerPadCurrentSpeed
+// GLOBAL: LEGOBATMAN 0x00a97ba4
+FRAME_PAD *g_unk00a97ba4 = 0;
+// GLOBAL: LEGOBATMAN 0x00a97ba8
+i32 readpads_always = 0;
+// GLOBAL: LEGOBATMAN 0x00a97bac
+f32 g_unk00a97bac[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00a97bb4
+i32 (*g_unk00a97bb4)(void *) = 0;
 
 // FUNCTION: LEGOBATMAN 0x005a2950
 static f32 NuFabs(f32 f);
@@ -18,12 +46,6 @@ void Unk_InlineUser_005a2950(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#include "../nu2api/numath/nuvec.h"
-
-#include <stddef.h>
-
-#include "gamepads_unk.h"
-
 // from saga-pc legoapi/gamepads.cpp
 // FUNCTION: LEGOBATMAN 0x005a2a40
 GAMEPAD_s *GamePad_Allocate(void) {
@@ -36,8 +58,6 @@ GAMEPAD_s *GamePad_Allocate(void) {
   }
   return NULL;
 }
-
-#include <string.h>
 
 // TCS layout, from saga-pc gameapi/edtools/edui.h
 
@@ -62,8 +82,6 @@ void GamePads_Init(void) {
   }
 }
 
-#include <stdlib.h>
-
 i32 RotDiff(u16 current, u16 target);
 
 struct PlayerObj005a2b30 {
@@ -73,10 +91,6 @@ struct PlayerObj005a2b30 {
 struct GameObject_s;
 extern GameObject_s *Player[8];
 extern f32 FRAMETIME;
-extern f32 g_unk00a97b9c[2];
-extern f32 g_unk00a97b90[2];
-extern u16 g_unk00a96380[2];
-extern u16 g_unk00a97b98[2];
 
 // FUNCTION: LEGOBATMAN 0x005a2b00
 void Unk_005a2b00(void) {}

@@ -7,6 +7,32 @@
 
 #include "../nu2api/nu3d/nuhspecial.h"
 
+struct LEVELOBJECT;
+struct SC_LEVELSAVE;
+
+// GLOBAL: LEGOBATMAN 0x00aca8dc
+LEVELOBJECT *ObjTabList = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8e0
+i32 LEVELOBJECTCOUNT = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8e8
+i32 EXTRALEVELOBJECTCOUNT = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8ec
+char *ExtraLevelObject_NameTable = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8f0
+i32 ExtraLevelObject_NameTableSize = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8f4
+i32 ExtraLevelObject_NameTableIndex = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8f8
+i32 g_unk00aca8f8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8fc
+SC_LEVELSAVE *g_unk00aca8fc = 0;
+// GLOBAL: LEGOBATMAN 0x00aca900
+i32 g_unk00aca900 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca904
+i32 dat_00aca904 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca908
+i32 g_unk00aca908 = 0;
+
 struct LevelObjectDef0060ea60 {
   i8 kind;
   char *name;
@@ -36,12 +62,6 @@ struct World0060ea60 {
   char pad297c[0x2b04 - 0x297c];
   LevelObject0060ea60 *lev_objs; // 0x2b04
 };
-
-struct LEVELOBJECT;
-// GLOBAL: LEGOBATMAN 0x00aca8dc
-extern LEVELOBJECT *ObjTabList;
-// GLOBAL: LEGOBATMAN 0x00aca8e0
-extern i32 LEVELOBJECTCOUNT;
 // GLOBAL: LEGOBATMAN 0x00acb820
 extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x00a958c8

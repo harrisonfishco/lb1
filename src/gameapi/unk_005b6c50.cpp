@@ -11,6 +11,57 @@
 #include "gizmo_unk.h"
 #include "gizobstacle_unk.h"
 #include "timer_unk.h"
+// The rest of this TU is the Mac's GizObstacle file (GizObstacles_Load 0x5b6d60
+// .. GizObstacles_RegisterGizmo 0x5b9cd0); callbacks named by their
+// RegisterGizmo slot.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "gameobject_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+typedef struct OBSTACLETRIGGER_s {
+  i32 type;     // 0x00
+  nuvec_s *pos; // 0x04
+} OBSTACLETRIGGER;
+void FUN_005b9c80(GIZOBSTACLE *obstacle);
+void GizObstacleUpdate_NoTrigger(GIZOBSTACLE *obstacle);
+void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle);
+void Unk_005b8350(void);
+void Unk_005b8360(void);
+
+// GLOBAL: LEGOBATMAN 0x0095ff24
+i32 obstacle_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x0095ff68
+void (*GizObstacleUpdateFns[8])(GIZOBSTACLE *obstacle) = {
+    FUN_005b9c80,
+    GizObstacleUpdate_Proximity,
+    GizObstacleUpdate_Proximity,
+    GizObstacleUpdate_NoTrigger,
+    (void (*)(GIZOBSTACLE *))Unk_005b8350,
+    GizObstacleUpdate_Proximity,
+    GizObstacleUpdate_Proximity,
+    (void (*)(GIZOBSTACLE *))Unk_005b8360};
+// GLOBAL: LEGOBATMAN 0x00ab0648
+u8 g_unk00ab0648 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab0650
+OBSTACLETRIGGER GizObstacle_Triggers[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00ab06d0
+i32 GizObstacle_TriggerCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ab06d4
+u32 g_unk00ab06d4 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab06d8
+i32 (*g_unk00ab06d8)(GIZOBSTACLE *ob, char *o, i32 z) = 0;
+// GLOBAL: LEGOBATMAN 0x00ab06dc
+i32 (*g_unk00ab06dc)(GIZOBSTACLE *ob, char *o, i32 z) = 0;
+// GLOBAL: LEGOBATMAN 0x00ab06e0
+void (*g_unk00ab06e0)() = 0;
+// GLOBAL: LEGOBATMAN 0x00ab06e4
+void (*g_unk00ab06e4)(void *world, void *obstacle) = 0;
+// GLOBAL: LEGOBATMAN 0x00ab06e8
+void *g_unk00ab06e8 = 0;
 
 // FUNCTION: LEGOBATMAN 0x005b6c50
 static f32 NuSinApprox(i32 angle);
@@ -26,18 +77,6 @@ void Unk_InlineUser_005b6c50(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's GizObstacle file (GizObstacles_Load 0x5b6d60
-// .. GizObstacles_RegisterGizmo 0x5b9cd0); callbacks named by their
-// RegisterGizmo slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include "../nu2api/nu3d/nuspecial.h"
-#include "gameobject_unk.h"
-#include "timer_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct GIZOBSTACLESYS_s {
   GIZOBSTACLE *obstacles; // 0x00
@@ -61,16 +100,6 @@ typedef struct GIZOBSTACLEPROGRESS_s {
   u32 a80[4];     // 0x80, flags bit 20
   u32 a90[4];     // 0x90, flags90 bit 21 and f80 > 0
 } GIZOBSTACLEPROGRESS;
-
-typedef struct OBSTACLETRIGGER_s {
-  i32 type;     // 0x00
-  nuvec_s *pos; // 0x04
-} OBSTACLETRIGGER;
-
-// GLOBAL: LEGOBATMAN 0x00ab0650
-OBSTACLETRIGGER GizObstacle_Triggers[16];
-// GLOBAL: LEGOBATMAN 0x00ab06d0
-i32 GizObstacle_TriggerCount;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -100,11 +129,6 @@ i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
                              char *prefix, char *suffix);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
-
-// GLOBAL: LEGOBATMAN 0x00ab06e0
-void (*g_unk00ab06e0)();
-// GLOBAL: LEGOBATMAN 0x00ab06e8
-void *g_unk00ab06e8;
 
 // FUNCTION: LEGOBATMAN 0x005b6d20
 static void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ *object, u8 version) {
@@ -460,11 +484,7 @@ extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x00960e50
-i32 g_unk00960e50 = -1;
-// GLOBAL: LEGOBATMAN 0x00ab06d8
-i32 (*g_unk00ab06d8)(GIZOBSTACLE *ob, char *o, i32 z);
-// GLOBAL: LEGOBATMAN 0x00ab06dc
-i32 (*g_unk00ab06dc)(GIZOBSTACLE *ob, char *o, i32 z);
+extern i32 g_unk00960e50;
 extern f32 FRAMETIME;
 extern "C" f32 NuFsqrt(f32 f);
 void Hint_SetComplete(i32 id);
@@ -836,12 +856,8 @@ void Unk_005b8360(void) {}
 void GizObstacle_ShakeUnk005b8370(void) {
   GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
 }
-
-// GLOBAL: LEGOBATMAN 0x0095ff68
-extern void (*GizObstacleUpdateFns[])(GIZOBSTACLE *obstacle);
 // GLOBAL: LEGOBATMAN 0x0095fd20
-nuvec_s v010 = {0.0f, 1.0f};
-extern i32 obstacle_gizmotype_id;
+extern nuvec_s v010;
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 void AddShoveObject(nuhspecial_s *special, i16 platform_id);
@@ -1075,9 +1091,6 @@ GIZOBSTACLE *GizObstacle_FindNearest(GIZOBSTACLESYS *sys, nuvec_s *position,
   }
   return NULL;
 }
-
-// GLOBAL: LEGOBATMAN 0x00ab06e4
-void (*g_unk00ab06e4)(void *world, void *obstacle);
 
 void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 numtx_s *unk);
@@ -1408,7 +1421,7 @@ struct GizForceBoltSys {
 // GLOBAL: LEGOBATMAN 0x00962094
 extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x009ca8c4
-LEVELDATA_s *g_unk009ca8c4;
+extern LEVELDATA_s *g_unk009ca8c4;
 extern WORLDINFO_s *WORLD;
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
@@ -1586,9 +1599,6 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker,
 void GizmoObstacle_Activate(GIZMO *gizmo, i32 active);
 i32 GizmoObstacle_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
-// GLOBAL: LEGOBATMAN 0x0095ff24
-i32 obstacle_gizmotype_id = -1;
-
 struct Unk5b9aaItem {
   char pad[0xbe];
   u16 v;
@@ -1607,7 +1617,6 @@ struct Unk5b9aaObj {
 extern WORLDINFO_s *WORLD;
 extern i16 g_unk0096193c;
 extern i32 g_unk00aca58c;
-u8 g_unk00ab0648;
 
 // FUNCTION: LEGOBATMAN 0x005b98a0
 i32 Unk5b98a0(void) {
@@ -1800,14 +1809,3 @@ ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
 
 // FUNCTION: LEGOBATMAN 0x005b9e20
 void Unk_005b9e20(void) {}
-
-// GLOBAL: LEGOBATMAN 0x0095ff68
-void (*GizObstacleUpdateFns[8])(GIZOBSTACLE *obstacle) = {
-    FUN_005b9c80,
-    GizObstacleUpdate_Proximity,
-    GizObstacleUpdate_Proximity,
-    GizObstacleUpdate_NoTrigger,
-    (void (*)(GIZOBSTACLE *))Unk_005b8350,
-    GizObstacleUpdate_Proximity,
-    GizObstacleUpdate_Proximity,
-    (void (*)(GIZOBSTACLE *))Unk_005b8360};

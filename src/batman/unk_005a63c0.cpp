@@ -13,6 +13,14 @@
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
+// GLOBAL: LEGOBATMAN 0x0095fb50
+static char *Techno_OutputNames[3] = {"Active", "Special Button Down",
+                                      "Got Handle"};
+// GLOBAL: LEGOBATMAN 0x0095fb5c
+i32 techno_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00a97dbc
+f32 g_unk00a97dbc[2] = {0};
+
 struct Unk5a7210Obj;
 
 typedef struct TECHNO_s {
@@ -57,10 +65,6 @@ typedef struct TECHNOPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-
-// GLOBAL: LEGOBATMAN 0x0095fb50
-static char *Techno_OutputNames[3] = {"Active", "Special Button Down",
-                                      "Got Handle"};
 
 typedef struct TECHNOTYPE {
   char *name; // 0x00
@@ -712,9 +716,6 @@ void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask);
 void *Technos_ReserveBufferSpace(WORLDINFO_s *world);
 i32 Technos_Load(void *world, void *unused);
 
-// GLOBAL: LEGOBATMAN 0x0095fb5c
-i32 techno_gizmotype_id = -1;
-
 struct TechnoFlagView {
   char pad0[0x1418];
   u32 flags;
@@ -944,17 +945,15 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095f734
-u32 g_unk0095f734 = 16;
+extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x00960550
 extern i32 g_unk00960550;
 // GLOBAL: LEGOBATMAN 0x00960dfc
-i32 g_unk00960dfc = -1;
+extern i32 g_unk00960dfc;
 // GLOBAL: LEGOBATMAN 0x00961acc
 extern i16 g_unk00961acc;
 // GLOBAL: LEGOBATMAN 0x00966624
 extern i32 g_unk00966624;
-// GLOBAL: LEGOBATMAN 0x00a97dbc
-f32 g_unk00a97dbc[2];
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
@@ -1311,4 +1310,4 @@ TECHNOTYPE g_unk0095fa08[2] = {{"Default",
 // GLOBAL: LEGOBATMAN 0x0095fa04
 TECHNOTYPE *g_unk0095fa04 = g_unk0095fa08;
 // GLOBAL: LEGOBATMAN 0x0095fb48
-TECHNOTYPE **g_unk0095fb48 = &g_unk0095fa04;
+extern TECHNOTYPE **g_unk0095fb48;

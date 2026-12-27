@@ -9,6 +9,26 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
+// The rest of this TU is the Mac's SecurityDoor file (SecurityDoors_Load ..
+// SecurityDoors_RegisterGizmo 0x62bd30); callbacks named by their
+// RegisterGizmo slot.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+typedef struct SECURITYDOORTYPE_s {
+  char *name;
+  u8 pad4[0x8c - 4];
+} SECURITYDOORTYPE;
+
+// GLOBAL: LEGOBATMAN 0x00964b04
+i32 g_unk00964b04 = -1;
+// GLOBAL: LEGOBATMAN 0x00964b08
+char *SecurityDoor_OutputName = "Opened";
+// GLOBAL: LEGOBATMAN 0x00acd774
+static SECURITYDOORTYPE *SecurityDoorTypes = 0;
 
 // FUNCTION: LEGOBATMAN 0x00629750
 static f32 NuSinApprox(i32 angle);
@@ -21,15 +41,6 @@ void Unk_InlineUser_00629750(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's SecurityDoor file (SecurityDoors_Load ..
-// SecurityDoors_RegisterGizmo 0x62bd30); callbacks named by their
-// RegisterGizmo slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct SECURITYDOOR_s {
   u8 pad0[0x140];
@@ -65,23 +76,10 @@ typedef struct SECURITYDOORPROGRESS_s {
   u32 open[1];    // 0x08
 } SECURITYDOORPROGRESS;
 
-// GLOBAL: LEGOBATMAN 0x00964b08
-char *SecurityDoor_OutputName = "Opened";
-
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
-
-typedef struct SECURITYDOORTYPE_s {
-  char *name;
-  u8 pad4[0x8c - 4];
-} SECURITYDOORTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00acd774
-static SECURITYDOORTYPE *SecurityDoorTypes = 0;
-
-i32 g_unk00964b04 = -1;
 
 // FUNCTION: LEGOBATMAN 0x00629810
 void SecurityDoorType_SetTable(SECURITYDOORTYPE *types) {

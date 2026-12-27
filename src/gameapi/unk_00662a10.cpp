@@ -51,9 +51,9 @@ i32 GameAnimSet_Stop(GAMEANIMSET_s *anim_set);
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
 
 // GLOBAL: LEGOBATMAN 0x00967ae4
-static char gizSpec_prefix[] = "qaz_";
+extern "C" char gizSpec_prefix[];
 // GLOBAL: LEGOBATMAN 0x00967aec
-i32 gizspecial_gizmotype_id = -1;
+extern i32 gizspecial_gizmotype_id;
 
 // FUNCTION: LEGOBATMAN 0x00662a30
 i32 GizSpecial_GetMaxGizmos(void *special) {

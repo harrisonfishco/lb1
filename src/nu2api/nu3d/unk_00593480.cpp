@@ -5,32 +5,9 @@
 #include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x00593480
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00593480(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-struct Unk_005934a0_s {
-  u8 flag; // 0x0
-  void Clear();
-};
-
-// FUNCTION: LEGOBATMAN 0x005934a0
-void Unk_005934a0_s::Clear() { flag = 0; }
-
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
-
-// FUNCTION: LEGOBATMAN 0x005934b0
-static __declspec(noinline) void Unk_005934b0(u32 ms) { Sleep(ms); }
-
-// Keeps Unk_005934b0 alive and static; no caller of it is known.
-void Unk_InlineUser_005934b0(u32 ms) { Unk_005934b0(ms); }
-
-// GLOBAL: LEGOBATMAN 0x0095e610
-static i32 g_unk0095e610[3] = {-1};
+// ---- NuFmvPlayV (0x593600) ----
+#include "../nucore/nuapi_unk.h"
+#include <stdarg.h>
 
 struct Unk5934Mtl {
   char pad0[0x40];
@@ -64,9 +41,36 @@ struct Unk593ff0 {
   Unk5936Slot *buf;      // 0x8
   Unk5936Stream *stream; // 0xc
 };
-Unk5934Mtl *g_unk00a94000;
+
+// GLOBAL: LEGOBATMAN 0x0095e610
+static i32 g_unk0095e610[3] = {-1};
+// GLOBAL: LEGOBATMAN 0x00a94000
+Unk5934Mtl *g_unk00a94000 = 0;
 // GLOBAL: LEGOBATMAN 0x00a94004
-Unk593ff0 g_unk00a94004[2];
+Unk593ff0 g_unk00a94004[2] = {0};
+
+// FUNCTION: LEGOBATMAN 0x00593480
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_00593480(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+struct Unk_005934a0_s {
+  u8 flag; // 0x0
+  void Clear();
+};
+
+// FUNCTION: LEGOBATMAN 0x005934a0
+void Unk_005934a0_s::Clear() { flag = 0; }
+
+extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+
+// FUNCTION: LEGOBATMAN 0x005934b0
+static __declspec(noinline) void Unk_005934b0(u32 ms) { Sleep(ms); }
+
+// Keeps Unk_005934b0 alive and static; no caller of it is known.
+void Unk_InlineUser_005934b0(u32 ms) { Unk_005934b0(ms); }
 struct numtl_s;
 numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
@@ -127,10 +131,6 @@ void NuFmvCriticalSection(i32 index, i32 lock) {
   else
     NuThreadCriticalSectionEnd(g_unk0095e610[index]);
 }
-
-// ---- NuFmvPlayV (0x593600) ----
-#include "../nucore/nuapi_unk.h"
-#include <stdarg.h>
 
 typedef i32 (*Unk5936Input)(void);
 typedef void (*Unk5936Draw)(void);

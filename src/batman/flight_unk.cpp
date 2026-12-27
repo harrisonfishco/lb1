@@ -99,7 +99,8 @@ void Flight_Init(WORLDINFO *world) {
 }
 
 #include "../nu2api/nu3d/nuhspecial.h"
-i32 g_unk009ca8b8;
+// GLOBAL: LEGOBATMAN 0x009ca8b8
+extern i32 g_unk009ca8b8;
 extern i32 g_unk00961c48;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -158,7 +159,7 @@ void Flight_Reset(WORLDINFO *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca8c0
-u32 g_unk009ca8c0;
+extern u32 g_unk009ca8c0;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
@@ -166,9 +167,9 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00961c4c
 extern i32 g_unk00961c4c;
 // GLOBAL: LEGOBATMAN 0x00961c54
-i16 g_unk00961c54 = -1;
+extern i16 g_unk00961c54;
 // GLOBAL: LEGOBATMAN 0x00961c58
-i16 g_unk00961c58 = -1;
+extern i16 g_unk00961c58;
 
 // FUNCTION: LEGOBATMAN 0x005111f0
 void Flight_Update(WORLDINFO *world) {
@@ -318,7 +319,7 @@ void Flight_C_Update(WORLDINFO *world) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca8a8
-i32 g_unk009ca8a8; // the crane level's area
+extern i32 g_unk009ca8a8; // the crane level's area
 
 // FUNCTION: LEGOBATMAN 0x005117b0
 i32 TurnOnCraneDirtyHack() {
@@ -326,7 +327,7 @@ i32 TurnOnCraneDirtyHack() {
 }
 
 // GLOBAL: LEGOBATMAN 0x00936538
-i16 g_unk00936538 = -1; // character id the hack applies to
+extern i16 g_unk00936538;
 
 // FUNCTION: LEGOBATMAN 0x005117d0
 i32 CraneDirtyHackCheck(FLIGHTOBJ *obj, FLIGHTOBJ *other) {

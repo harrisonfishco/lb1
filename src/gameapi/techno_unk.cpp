@@ -1,5 +1,7 @@
 // gameapi/techno_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -7,13 +9,102 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "timer_unk.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+// Material view for the rope setup (bitfields as in menu_unk.cpp).
+struct GRAPPLEMTL_s {
+  u32 head; // 0x00
+  u8 pad4[0x40 - 4];
+  u32 filter_mode : 4; // 0x40
+  u32 alpha_mode : 2;
+  u32 attrib6 : 2;
+  u32 attrib8 : 2;
+  u32 attrib10 : 2;
+  u32 attrib12 : 2;
+  u32 z_mode : 2;
+  u32 attrib16 : 2;
+  u32 attrib18 : 1;
+  u32 attrib19 : 13;
+  u8 pad44[0x70 - 0x44];
+  f32 f70; // 0x70
+  u16 tid; // 0x74
+};
+typedef struct GRAPPLEROPEPOINT_s {
+  nuvec_s pos; // 0x00
+  u8 padc[0x24 - 0xc];
+} GRAPPLEROPEPOINT;
+typedef struct GRAPPLE_s {
+  char name[0x10];         // 0x00
+  nuvec_s position;        // 0x10
+  u8 has_terrain_platform; // 0x1c
+  u8 pad1d;
+  u16 active : 1;                  // 0x1e
+  u16 visible : 1;                 // 0x1e bit 1
+  u16 disabled : 1;                // 0x1e bit 2
+  u16 reversed : 1;                // 0x1e bit 3
+  u16 b4 : 1;                      // 0x1e bit 4
+  u16 no_special : 1;              // 0x1e bit 5
+  u16 b6 : 2;                      // 0x1e bits 6-7
+  u16 b8 : 8;                      // 0x1f
+  u16 y_rotation;                  // 0x20
+  u16 x_rotation;                  // 0x22
+  nuvec_s ground_position;         // 0x24
+  nuvec_s hook_position;           // 0x30
+  nuvec_s shadow_probe_position;   // 0x3c
+  u16 ground_x_rotation;           // 0x48
+  u16 ground_z_rotation;           // 0x4a
+  f32 f4c;                         // 0x4c
+  f32 rope_length;                 // 0x50
+  void *attached_object;           // 0x54
+  f32 f58;                         // 0x58
+  GRAPPLEROPEPOINT rope_points[6]; // 0x5c
+  nuvec_s target_rope_points[6];   // 0x134
+  nuhspecial_s display_special;    // 0x17c
+  char name2[0x10];                // 0x188
+  struct GIZMO_s *gizmo;           // 0x198
+} GRAPPLE;
+
+// GLOBAL: LEGOBATMAN 0x0095fc14
+nuvec_s GrapplePointOffset = {0.0f, -0.023f, 0.169f};
+// GLOBAL: LEGOBATMAN 0x0095fc20
+i32 g_unk0095fc20 = 1;
+// GLOBAL: LEGOBATMAN 0x0095fc24
+i32 g_unk0095fc24 = 1;
+// GLOBAL: LEGOBATMAN 0x0095fc28
+u16 g_unk0095fc28 = 21845;
+// GLOBAL: LEGOBATMAN 0x0095fc2c
+u32 g_unk0095fc2c = 0xffffffff;
+// GLOBAL: LEGOBATMAN 0x0095fc30
+i32 grapple_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x0095fc34
+i32 g_95fc34 = 1;
+// GLOBAL: LEGOBATMAN 0x0095fc38
+f32 g_unk0095fc38[6] = {24.0f, 12.0f, 8.0f, 6.0f, 4.5f, 3.0f};
+// GLOBAL: LEGOBATMAN 0x0095fc50
+i32 g_unk0095fc50 = 45;
+// GLOBAL: LEGOBATMAN 0x0095fd00
+f32 g_unk0095fd00 = 0.20000002f;
+// GLOBAL: LEGOBATMAN 0x00a97e48
+GRAPPLE DynamicGrapple[4] = {0};
+// GLOBAL: LEGOBATMAN 0x00a984b8
+u8 g_unk00a984b8[4] = {0};
+// GLOBAL: LEGOBATMAN 0x00a984bc
+static GRAPPLEMTL_s *g_unk00a984bc = 0;
+// GLOBAL: LEGOBATMAN 0x00a984c0
+GRAPPLEMTL_s *GrappleMtls[4] = {0};
+// GLOBAL: LEGOBATMAN 0x00a984d0
+i32 g_unk00a984d0 = 0;
+// GLOBAL: LEGOBATMAN 0x00a98558
+char MiniBuffer[32768] = {0};
 
 // FUNCTION: LEGOBATMAN 0x005a7c80
 char *Unk_005a7c80(char *obj) {
@@ -31,7 +122,8 @@ struct nuvec_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void Hint_SetComplete(i32 id);
-i32 g_unk00960df8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960df8
+extern i32 g_unk00960df8;
 
 struct ViewA_005a7d20 {
   char pad0[0x78];
@@ -473,28 +565,6 @@ i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
 // FUNCTION: LEGOBATMAN 0x005a8e00
 static f32 NuVecMagInline(f32 *v);
 
-// Material view for the rope setup (bitfields as in menu_unk.cpp).
-struct GRAPPLEMTL_s {
-  u32 head; // 0x00
-  u8 pad4[0x40 - 4];
-  u32 filter_mode : 4; // 0x40
-  u32 alpha_mode : 2;
-  u32 attrib6 : 2;
-  u32 attrib8 : 2;
-  u32 attrib10 : 2;
-  u32 attrib12 : 2;
-  u32 z_mode : 2;
-  u32 attrib16 : 2;
-  u32 attrib18 : 1;
-  u32 attrib19 : 13;
-  u8 pad44[0x70 - 0x44];
-  f32 f70; // 0x70
-  u16 tid; // 0x74
-};
-
-// GLOBAL: LEGOBATMAN 0x00a984c0
-GRAPPLEMTL_s *GrappleMtls[4];
-
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 void NuMtlDestroy(struct MtlFlags *material);
@@ -606,49 +676,6 @@ struct Unk5a9b80Obj {
   Unk5a9b80Ent *ents;
   i32 count;
 };
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
-
-typedef struct GRAPPLEROPEPOINT_s {
-  nuvec_s pos; // 0x00
-  u8 padc[0x24 - 0xc];
-} GRAPPLEROPEPOINT;
-
-typedef struct GRAPPLE_s {
-  char name[0x10];         // 0x00
-  nuvec_s position;        // 0x10
-  u8 has_terrain_platform; // 0x1c
-  u8 pad1d;
-  u16 active : 1;                  // 0x1e
-  u16 visible : 1;                 // 0x1e bit 1
-  u16 disabled : 1;                // 0x1e bit 2
-  u16 reversed : 1;                // 0x1e bit 3
-  u16 b4 : 1;                      // 0x1e bit 4
-  u16 no_special : 1;              // 0x1e bit 5
-  u16 b6 : 2;                      // 0x1e bits 6-7
-  u16 b8 : 8;                      // 0x1f
-  u16 y_rotation;                  // 0x20
-  u16 x_rotation;                  // 0x22
-  nuvec_s ground_position;         // 0x24
-  nuvec_s hook_position;           // 0x30
-  nuvec_s shadow_probe_position;   // 0x3c
-  u16 ground_x_rotation;           // 0x48
-  u16 ground_z_rotation;           // 0x4a
-  f32 f4c;                         // 0x4c
-  f32 rope_length;                 // 0x50
-  void *attached_object;           // 0x54
-  f32 f58;                         // 0x58
-  GRAPPLEROPEPOINT rope_points[6]; // 0x5c
-  nuvec_s target_rope_points[6];   // 0x134
-  nuhspecial_s display_special;    // 0x17c
-  char name2[0x10];                // 0x188
-  struct GIZMO_s *gizmo;           // 0x198
-} GRAPPLE;
-
-u8 g_unk00a984b8[4];
 struct Unk5a9ab0Tech {
   u8 pad0[0x1dc];
   f32 f1dc;
@@ -699,7 +726,6 @@ struct Unk5a9860Tech {
     };
   };
 };
-GRAPPLE DynamicGrapple[4];
 
 // FUNCTION: LEGOBATMAN 0x005a9860
 __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
@@ -818,12 +844,6 @@ Unk5a9b80Ent *FUN_005a9b80(Unk5a9b80Obj *obj, nuvec_s *pos) {
   }
   return found;
 }
-
-// GLOBAL: LEGOBATMAN 0x00a984d0
-i32 g_unk00a984d0;
-
-// GLOBAL: LEGOBATMAN 0x00a984bc
-static GRAPPLEMTL_s *g_unk00a984bc;
 struct numtl_s *NuMtlCreate3D(i32 count);
 
 // Keeps the header-static copies above alive until their real callers are
@@ -1026,11 +1046,6 @@ static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
   }
   grapple->gizmo = NULL;
 }
-
-// GLOBAL: LEGOBATMAN 0x0095fc14
-nuvec_s GrapplePointOffset = {0.0f, -0.023f, 0.169f};
-// GLOBAL: LEGOBATMAN 0x00a97e48
-extern GRAPPLE DynamicGrapple[4];
 
 // FUNCTION: LEGOBATMAN 0x005a9c40
 GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
@@ -1297,8 +1312,6 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
     }
   }
 }
-
-#include "../nu2api/numath/nuvec.h"
 numtx_s *NuCameraGetViewportMtx(void);
 // FUNCTION: LEGOBATMAN 0x005aa2b0
 void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
@@ -1341,11 +1354,6 @@ struct Unk5aa370Vtx {
   u32 color;
   f32 u, v;
 };
-
-// GLOBAL: LEGOBATMAN 0x0095fc2c
-u32 g_unk0095fc2c = 0xffffffff;
-// GLOBAL: LEGOBATMAN 0x0095fd00
-f32 g_unk0095fd00 = 0.20000002f;
 // GLOBAL: LEGOBATMAN 0x009631c0
 extern i32 g_unk009631c0;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
@@ -1640,9 +1648,6 @@ void Grapples_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0095fc30
-i32 grapple_gizmotype_id = -1;
-
 struct Unk5aae80Plr {
   u8 pad0[0x80];
   u8 pos80[0x17c];
@@ -1675,7 +1680,6 @@ i32 FUN_005aae80(void) {
 
 extern f32 FRAMETIME;
 extern const f64 g_unk00869f28;
-f32 g_unk0095fc38[6] = {24.0f, 12.0f, 8.0f, 6.0f, 4.5f, 3.0f};
 extern i32 g_unk009604c0;
 f32 NuFmod(f32 a, f32 b);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
@@ -2044,7 +2048,6 @@ struct Unk5abb10 {
   u8 pad9cc[0x112c - 0x9cc];
   Unk5abb10Inner *p112c;
 };
-i32 g_unk0095fc20 = 1;
 
 // FUNCTION: LEGOBATMAN 0x005abb10
 static void Unk_005abb10(Unk5abb10 *obj) {
@@ -2285,7 +2288,6 @@ struct TechnoView_005abf70 {
   char pad4[0x15be - 0x1130];
   u8 f15be;
 };
-i32 g_95fc34 = 1;
 
 // FUNCTION: LEGOBATMAN 0x005abf70
 static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
@@ -2496,15 +2498,9 @@ struct CHARACTERMODEL_s;
 struct HeadObj;
 
 // GLOBAL: LEGOBATMAN 0x0095f728
-u32 g_unk0095f728 = 64;
+extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x0095fc24
-i32 g_unk0095fc24 = 1;
-// GLOBAL: LEGOBATMAN 0x0095fc28
-u16 g_unk0095fc28 = 21845;
-// GLOBAL: LEGOBATMAN 0x0095fc50
-i32 g_unk0095fc50 = 45;
 // GLOBAL: LEGOBATMAN 0x00960478
 extern i32 g_unk00960478;
 // GLOBAL: LEGOBATMAN 0x009618fc
@@ -3297,8 +3293,3 @@ void FUN_005adf10(char *obj, f32 *out) {
 
 // FUNCTION: LEGOBATMAN 0x005adf90
 void Unk_005adf90(void) {}
-
-// GLOBAL: LEGOBATMAN 0x00a96130
-GAMECAMERA_s g_unk00a96130;
-// GLOBAL: LEGOBATMAN 0x0095f624
-GAMECAMERA_s *GameCam = &g_unk00a96130;

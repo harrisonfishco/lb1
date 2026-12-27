@@ -6,6 +6,11 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+struct GIZAIMESSAGE_s;
+
+// GLOBAL: LEGOBATMAN 0x00ad2110
+GIZAIMESSAGE_s *g_unk00ad2110 = 0;
+
 // FUNCTION: LEGOBATMAN 0x006632e0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -24,8 +29,6 @@ struct Unk663300Pool {
 };
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-struct GIZAIMESSAGE_s;
-extern GIZAIMESSAGE_s *g_unk00ad2110;
 
 // FUNCTION: LEGOBATMAN 0x00663300
 void ResetGizAIMessageSys(struct gizaimessagesys_s *sys) {

@@ -11,6 +11,27 @@
 #include "gameapi_types.h"
 #include "timer_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x009651e4
+f32 g_unk009651e4 = 25.0f;
+// GLOBAL: LEGOBATMAN 0x009651e8
+f32 g_unk009651e8 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x009651ec
+f32 g_unk009651ec = 0.4f;
+// GLOBAL: LEGOBATMAN 0x009651f0
+f32 g_unk009651f0 = 1.5f;
+// GLOBAL: LEGOBATMAN 0x009651f8
+i32 g_unk009651f8 = 1;
+// GLOBAL: LEGOBATMAN 0x009651fc
+f32 g_unk009651fc = 1.3f;
+// GLOBAL: LEGOBATMAN 0x00965200
+f32 g_unk00965200 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x009652b0
+f32 g_unk009652b0 = 40.0f;
+// GLOBAL: LEGOBATMAN 0x00acd99c
+f32 g_unk00acd99c = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acd9a0
+f32 g_unk00acd9a0[2] = {0};
+
 // FUNCTION: LEGOBATMAN 0x006320d0
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x006320f0
@@ -424,16 +445,6 @@ void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x009651e4
-f32 g_unk009651e4 = 25.0f;
-// GLOBAL: LEGOBATMAN 0x009651e8
-f32 g_unk009651e8 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x009651ec
-f32 g_unk009651ec = 0.4f;
-// GLOBAL: LEGOBATMAN 0x009651f0
-f32 g_unk009651f0 = 1.5f;
-// GLOBAL: LEGOBATMAN 0x009652b0
-f32 g_unk009652b0 = 40.0f;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -642,17 +653,8 @@ i32 MovePlayer_Rails(GameObject_s *object) {
   }
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x009651f8
-i32 g_unk009651f8 = 1;
-// GLOBAL: LEGOBATMAN 0x009651fc
-f32 g_unk009651fc = 1.3f;
-// GLOBAL: LEGOBATMAN 0x00965200
-f32 g_unk00965200 = 0.7f;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x00acd99c
-f32 g_unk00acd99c;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 

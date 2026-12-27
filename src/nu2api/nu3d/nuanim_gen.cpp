@@ -161,7 +161,7 @@ typedef struct nuanimbuff_s {
 // GLOBAL: LEGOBATMAN 0x029f3ef8
 struct ANI3_BUFFER;
 // GLOBAL: LEGOBATMAN 0x029f3ef8
-ANI3_BUFFER *globalbuffer;
+extern ANI3_BUFFER *globalbuffer;
 
 extern "C" void *NuScratchAlloc32(int size);
 extern "C" void NuScratchRelease(void);
@@ -189,7 +189,7 @@ typedef i32 NUANG;
 void GameObjectOrigin(GameObject_s *object);
 
 // GLOBAL: LEGOBATMAN 0x029f3ee8
-i32 MaxAnimJoints;
+extern i32 MaxAnimJoints;
 
 #include "nuhgobj_unk.h"
 
@@ -317,7 +317,7 @@ void NuAnimBuffDestroyScratch(NUANIMBUFF *buffer) {
 extern unsigned char ForceEulerToQuat;
 
 // GLOBAL: LEGOBATMAN 0x029f3f00
-int NumQuatPushes;
+extern int NumQuatPushes;
 
 // GLOBAL: LEGOBATMAN 0x029ee7a0
 extern unsigned char QuatPushes[4];
@@ -387,7 +387,7 @@ struct Unk029f3eecHook {
   i32 *joints;
 };
 // GLOBAL: LEGOBATMAN 0x029f3eec
-Unk029f3eecHook g_unk029f3eec;
+extern Unk029f3eecHook g_unk029f3eec;
 
 // FUNCTION: LEGOBATMAN 0x0070b840
 void NuAnimBuffEvaluateCallback(Unk0072d000JointFn callback, void **data,
@@ -869,11 +869,11 @@ void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
   }
 }
 // GLOBAL: LEGOBATMAN 0x029f3e01
-u8 ForcePlayEndFrame;
+extern u8 ForcePlayEndFrame;
 // GLOBAL: LEGOBATMAN 0x029f3e02
 extern u8 ForceEulerToQuat;
 // GLOBAL: LEGOBATMAN 0x00897c0c
-u8 CurveGroupMasks[4] = {2, 1, 8};
+extern u8 CurveGroupMasks[4];
 // GLOBAL: LEGOBATMAN 0x00897c10
 extern const u8 KeyStructSizes[16] = {3, 4, 4, 3, 4, 3, 4, 8, 4, 8, 4};
 
@@ -2455,7 +2455,7 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
 typedef void (*Unk0072d000RootFn)(NUMTX *matrix, void *data, NUVEC *values,
                                   NUVEC *out, NUVEC *translation, f32 blend);
 // GLOBAL: LEGOBATMAN 0x02a10c68
-NUVEC g_unk02a10c68[256];
+extern NUVEC g_unk02a10c68[256];
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 void *NuScratchAlloc128(i32 size);
 void NuMtxPreScale(NUMTX *m, NUVEC *s);
@@ -3869,17 +3869,13 @@ void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a6ea8
-i32 g_unk009a6ea8 = 1;
+extern i32 g_unk009a6ea8;
 // GLOBAL: LEGOBATMAN 0x02a11868
-NUMTX g_unk02a11868;
+extern NUMTX g_unk02a11868;
 // GLOBAL: LEGOBATMAN 0x02a118a8
-NUMTX g_unk02a118a8;
-__declspec(align(16)) NUMTX vmtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                    0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                    0.0f, 0.0f, 0.0f, 1.0f};
-__declspec(align(16)) NUMTX g_unk009a6f10 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
+extern NUMTX g_unk02a118a8;
+// GLOBAL: LEGOBATMAN 0x009a6f10
+extern NUMTX g_unk009a6f10;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072f0b0
@@ -3947,9 +3943,9 @@ struct ScreenGrabBmpInfoHeader {
 };
 
 // GLOBAL: LEGOBATMAN 0x009a6eb0
-static i32 dump_state = -1;
+extern "C" i32 dump_state;
 // GLOBAL: LEGOBATMAN 0x029f3f9c
-i32 NuRndrDoingScreenGrab;
+extern i32 NuRndrDoingScreenGrab;
 
 float NuFmod(float a, float b);
 __int64 NuFileSize(char *filepath);
@@ -4189,7 +4185,8 @@ struct OCTREE_STACK_ENTRY {
   NUVISIOCTREENODE *node;
   i32 next_child;
 };
-i32 OctreeDrawBounds = 1;
+// GLOBAL: LEGOBATMAN 0x009a6eb4
+extern i32 OctreeDrawBounds;
 i32 FUN_00715be0(NUVEC *, NUVEC *, NUMTX *, f32, i32, f32 *);
 
 // FUNCTION: LEGOBATMAN 0x00715140
@@ -4262,7 +4259,7 @@ struct Unk0072fd50Result {
   u32 flags; // 0x28
 };
 // GLOBAL: LEGOBATMAN 0x029f3fa8
-i32 do_octree;
+extern i32 do_octree;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072fd50
@@ -4277,11 +4274,10 @@ void NuVisiOctree(Unk0072fd50Result *result) {
 }
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-f32 g_unk009a6ecc = 0.1f;
+// GLOBAL: LEGOBATMAN 0x009a6ecc
+extern f32 g_unk009a6ecc;
 // GLOBAL: LEGOBATMAN 0x009a7090
-__declspec(align(16)) NUMTX g_unk009a7090 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
+extern NUMTX g_unk009a7090;
 
 struct Unk0072fd90Cam {
   NUMTX mtx;
@@ -4332,7 +4328,7 @@ void FUN_0072fd90(NUMTX *out, NUMTX *in, Unk0072fd90Cam *cam, i32 flag) {
 }
 
 // GLOBAL: LEGOBATMAN 0x02a11910
-f32 g_unk02a11910[16];
+extern f32 g_unk02a11910[16];
 
 // Scissor clip matrix: rebuilds the cached projection unless `fast` is set.
 // FUNCTION: LEGOBATMAN 0x0072feb0
@@ -4389,33 +4385,17 @@ void FUN_006eb340(void);
 // GLOBAL: LEGOBATMAN 0x009a6f10
 extern NUMTX g_unk009a6f10;
 // GLOBAL: LEGOBATMAN 0x009a6f90
-__declspec(align(16)) NUMTX g_unk009a6f90 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x009a6fd0
-__declspec(align(16)) NUMTX g_unk009a6fd0 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
+extern NUMTX g_unk009a6f90;
 // GLOBAL: LEGOBATMAN 0x009a7010
-__declspec(align(16)) numtx_s vpc_sci_mtx = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
+extern numtx_s vpc_sci_mtx;
 // GLOBAL: LEGOBATMAN 0x009a7050
-__declspec(align(16)) numtx_s vpc_vport_mtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+extern numtx_s vpc_vport_mtx;
 // GLOBAL: LEGOBATMAN 0x009a70d0
-__declspec(align(16)) NUMTX g_unk009a70d0 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
+extern NUMTX g_unk009a70d0;
 // GLOBAL: LEGOBATMAN 0x009a7110
-__declspec(align(16)) NUMTX g_unk009a7110 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
+extern NUMTX g_unk009a7110;
 // GLOBAL: LEGOBATMAN 0x009a7150
-__declspec(align(16)) NUMTX g_unk009a7150 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                             0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                             0.0f, 0.0f, 0.0f, 1.0f};
+extern NUMTX g_unk009a7150;
 // GLOBAL: LEGOBATMAN 0x029f19d8
 extern NUMTX NuCameraScalingTemplate;
 struct nucamerareflect_s { // size 0x84, as in nucamera_gen.cpp
@@ -4426,13 +4406,11 @@ struct nucamerareflect_s { // size 0x84, as in nucamera_gen.cpp
 // GLOBAL: LEGOBATMAN 0x029f3390
 extern nucamerareflect_s global_reflect;
 // GLOBAL: LEGOBATMAN 0x029f3fb0
-i32 g_unk029f3fb0;
+extern i32 g_unk029f3fb0;
 // GLOBAL: LEGOBATMAN 0x029f3fbc
-i32 g_unk029f3fbc;
+extern i32 g_unk029f3fbc;
 // GLOBAL: LEGOBATMAN 0x029f3fc0
-i32 g_unk029f3fc0;
-// GLOBAL: LEGOBATMAN 0x029f3414
-f32 zy;
+extern i32 g_unk029f3fc0;
 // GLOBAL: LEGOBATMAN 0x029e640c
 extern f32 zx;
 // GLOBAL: LEGOBATMAN 0x029e3c6c
@@ -4440,9 +4418,9 @@ extern f32 g_unk029e3c6c;
 // GLOBAL: LEGOBATMAN 0x029edc9c
 extern f32 g_unk029edc9c;
 // GLOBAL: LEGOBATMAN 0x009a1e48
-i32 g_unk009a1e48 = 4096;
+extern i32 g_unk009a1e48;
 // GLOBAL: LEGOBATMAN 0x009a1e4c
-i32 g_unk009a1e4c = 4096;
+extern i32 g_unk009a1e4c;
 // GLOBAL: LEGOBATMAN 0x029f1be8
 extern i32 g_unk029f1be8;
 // GLOBAL: LEGOBATMAN 0x029f1bfc
@@ -4722,13 +4700,10 @@ struct TbView {
   i32 visible;
 };
 
-i32 g_timeBarEngineColours[10] = {2130706559, 2130738944, 2130739024,
-                                  2135981904, 2130706512, 2134917247,
-                                  2139029504, 2135949312};
-i32 g_timeBarDefaultColours[16] = {
-    64,         572662336,   17472,      34880,      1140850752, -2013265856,
-    1140868160, -2013231040, 4456512,    8912960,    4473920,    8947776,
-    1145307200, -2004352960, 1145324608, -2004318144};
+// GLOBAL: LEGOBATMAN 0x009a71a8
+extern i32 g_timeBarEngineColours[10];
+// GLOBAL: LEGOBATMAN 0x009a71d0
+extern i32 g_timeBarDefaultColours[16];
 
 #define TB_ALIGN(x) (((x) + 3) & ~3)
 #define TB_FILE SOURCE_DIR "\\nu2api\\nu3d\\nutimebar_gen.cpp"
@@ -4815,3 +4790,18 @@ void NuTimeBarInitEx(i32 a, i32 b) {
   NuMtlUpdate(g_unk029f3fdc);
   g_nuTimeBarEnabled = 1;
 }
+
+// GLOBAL: LEGOBATMAN 0x00897c0c
+u8 CurveGroupMasks[4] = {2, 1, 8};
+// GLOBAL: LEGOBATMAN 0x029f3ee8
+i32 MaxAnimJoints = 0;
+// GLOBAL: LEGOBATMAN 0x029f3eec
+Unk029f3eecHook g_unk029f3eec = {0};
+// GLOBAL: LEGOBATMAN 0x029f3ef8
+ANI3_BUFFER *globalbuffer = 0;
+// GLOBAL: LEGOBATMAN 0x029f3efc
+void (*JointProcAnimFn)(Unk0072e970Buf *, Unk0072e970Obj *, void *, void *) = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f00
+int NumQuatPushes = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f04
+int special_debug = 0;

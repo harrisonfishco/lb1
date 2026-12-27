@@ -3,6 +3,19 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
+
+// GLOBAL: LEGOBATMAN 0x00941534
+f32 Unk941534 = 0.03f;
+// GLOBAL: LEGOBATMAN 0x00941538
+f32 Unk941538 = 0.2f;
+// GLOBAL: LEGOBATMAN 0x0094153c
+f32 Unk94153c = 0.01f;
+// GLOBAL: LEGOBATMAN 0x00941540
+f32 Unk941540 = 0.1f;
+// GLOBAL: LEGOBATMAN 0x009caf2c
+i32 g_unk009caf2c = 0; // another lightning_type
 
 // FUNCTION: LEGOBATMAN 0x004b5e80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -24,9 +37,6 @@ u32 GetUnk4b5eb0Flag(GAMECHARACTERDATA_s *p_) {
     return (p->flags >> 26) & 1;
   return 0;
 }
-
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec_api.h"
 struct Unk4b5ed0Slot {
   nuvec_s pos;
   char pad[0x40 - 12];
@@ -59,7 +69,6 @@ void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out) {
 }
 
 struct GameObject_s;
-#include "../nu2api/numath/nuvec.h"
 struct Unk4b5f50Inner {
   char pad0[0x8fc];
   i32 effect;
@@ -92,16 +101,6 @@ void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
-// GLOBAL: LEGOBATMAN 0x009caf2c
-i32 g_unk009caf2c; // another lightning_type
-// GLOBAL: LEGOBATMAN 0x00941534
-f32 Unk941534 = 0.03f;
-// GLOBAL: LEGOBATMAN 0x00941538
-f32 Unk941538 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x0094153c
-f32 Unk94153c = 0.01f;
-// GLOBAL: LEGOBATMAN 0x00941540
-f32 Unk941540 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 

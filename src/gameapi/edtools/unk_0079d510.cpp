@@ -1,11 +1,31 @@
 // gameapi/edtools, file unknown: EdRef (saga edtoolsall.cpp), between
 // edstring.cpp and edspecial.cpp.
 
+#include "../../nu2api/nu3d/nuhspecial.h"
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "edref_unk.h"
 #include "edtools_types.h"
+#include <stddef.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x02a125ec
+i32 g_unk02a125ec = 0;
+// GLOBAL: LEGOBATMAN 0x02a125f0
+i32 g_unk02a125f0 = 0;
+// GLOBAL: LEGOBATMAN 0x02a125f4
+i32 g_unk02a125f4 = 0;
+// GLOBAL: LEGOBATMAN 0x02a125f8
+i32 g_unk02a125f8 = 0;
+// GLOBAL: LEGOBATMAN 0x02a125fc
+i32 g_unk02a125fc = 0; // a type id accepted for g_unk02a12600 (saga: VuVec)
+// GLOBAL: LEGOBATMAN 0x02a12600
+i32 g_unk02a12600 = 0; // saga: EdType_NuVec
+// GLOBAL: LEGOBATMAN 0x02a12604
+i32 g_unk02a12604 = 0;
+// GLOBAL: LEGOBATMAN 0x02a12608
+i32 bezierline_depth = 0;
 
 // saga: EdType (0x10 bytes here).
 struct EdType {
@@ -89,10 +109,6 @@ struct EdRegistry {
 
 // GLOBAL: LEGOBATMAN 0x009a92f0
 extern EdRegistry theRegistry;
-// GLOBAL: LEGOBATMAN 0x02a125fc
-i32 g_unk02a125fc; // a type id accepted for g_unk02a12600 (saga: VuVec)
-// GLOBAL: LEGOBATMAN 0x02a12600
-i32 g_unk02a12600; // saga: EdType_NuVec
 
 void Unk_007958e0(void); // empty in the release build
 
@@ -191,23 +207,13 @@ void FUN_00799340(EdStream &stream, void *data, i32);
 // GLOBAL: LEGOBATMAN 0x02a125d8
 extern i32 g_unk02a125d8;
 // GLOBAL: LEGOBATMAN 0x02a125dc
-i32 g_unk02a125dc;
+extern i32 g_unk02a125dc;
 // GLOBAL: LEGOBATMAN 0x02a125e0
-i32 g_unk02a125e0;
+extern i32 g_unk02a125e0;
 // GLOBAL: LEGOBATMAN 0x02a125e4
-i32 g_unk02a125e4;
+extern i32 g_unk02a125e4;
 // GLOBAL: LEGOBATMAN 0x02a125e8
-i32 g_unk02a125e8;
-// GLOBAL: LEGOBATMAN 0x02a125ec
-i32 g_unk02a125ec;
-// GLOBAL: LEGOBATMAN 0x02a125f0
-i32 g_unk02a125f0;
-// GLOBAL: LEGOBATMAN 0x02a125f4
-i32 g_unk02a125f4;
-// GLOBAL: LEGOBATMAN 0x02a125f8
-i32 g_unk02a125f8;
-// GLOBAL: LEGOBATMAN 0x02a12604
-i32 g_unk02a12604;
+extern i32 g_unk02a125e8;
 
 struct Unk_0079d770_s {
   i32 field_00; // 0x0
@@ -245,9 +251,6 @@ void EdRegistry::RegisterBaseTypes() {
   RegisterAlias("NuMtx", "Mtx");
   RegisterAlias("VuMtx", "Mtx");
 }
-
-#include <stddef.h>
-#include <string.h>
 
 // theLevelEditor (unk_0079e2d0.cpp), as far as this file needs it.
 class LevelEditor {
@@ -647,8 +650,6 @@ void EditorSettings::Serialise(EdStream &stream) {
   stream.SerialiseBuffer(&cursor_radius, sizeof(cursor_radius), 1);
   stream.SerialiseBuffer(&snap_terrain, sizeof(snap_terrain), 1);
 }
-
-#include "../../nu2api/nu3d/nuhspecial.h"
 
 void NuSpecialClear(nuhspecial_s *special) throw();
 

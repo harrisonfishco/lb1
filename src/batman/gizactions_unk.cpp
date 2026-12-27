@@ -1018,11 +1018,11 @@ typedef struct nufpcomjmp_s {
 } NUFPCOMJMP;
 
 // GLOBAL: LEGOBATMAN 0x0093e148
-i32 GizForceSFX_load_version = 99999;
+extern i32 GizForceSFX_load_version;
 // GLOBAL: LEGOBATMAN 0x009c6f3c
-WORLDINFO_s *GizForceSFX_worldinfo;
+extern WORLDINFO_s *GizForceSFX_worldinfo;
 // GLOBAL: LEGOBATMAN 0x009c6f38
-GIZFORCE_s *GizForceSFX_force;
+extern GIZFORCE_s *GizForceSFX_force;
 // GLOBAL: LEGOBATMAN 0x0093e14c
 extern NUFPCOMJMP GizForceSFX_ConfigKeywords[];
 
@@ -1567,7 +1567,7 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 // GLOBAL: LEGOBATMAN 0x0093e24c
-f32 g_unk0093e24c = 5.0f;
+extern f32 g_unk0093e24c;
 
 // FUNCTION: LEGOBATMAN 0x00486ec0
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
@@ -2126,7 +2126,7 @@ static void GizForces_StoreProgress(void *world, void *sys_ptr,
 }
 
 // GLOBAL: LEGOBATMAN 0x0093e144
-i32 force_gizmotype_id = -1;
+extern i32 force_gizmotype_id;
 
 struct Unk487ca0Pad {
   nupad_s *pad;
@@ -3004,7 +3004,7 @@ struct Unk489c60Pool {
 };
 
 // GLOBAL: LEGOBATMAN 0x009c71c0
-Unk489c60Target g_unk009c71c0[461];
+extern Unk489c60Target g_unk009c71c0[461];
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 
@@ -3243,11 +3243,7 @@ ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0093e14c
-NUFPCOMJMP GizForceSFX_ConfigKeywords[5] = {
-    {"forcename", GizForceSFX_forcename},
-    {"processsfx", GizForceSFX_processsfx},
-    {"completesfx", GizForceSFX_completesfx},
-    {"returnsfx", GizForceSFX_returnsfx}};
+extern NUFPCOMJMP GizForceSFX_ConfigKeywords[5];
 
 struct List00482180;
 struct Flow00482300;
@@ -3309,3 +3305,24 @@ GIZACTIONDEFN_s g_gizActionDefs[38] = {
     {"HubSwitchHeroVillain", (void *)GizActions_HubSwitchHeroVillain, 0},
     {"SetRTL", (void *)GizActions_SetRTL, 0},
     {"ForceBoxReProcess", (void *)GizAction_ForceBoxReProcess, 0}};
+
+// GLOBAL: LEGOBATMAN 0x0093e144
+i32 force_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x0093e148
+i32 GizForceSFX_load_version = 99999;
+// GLOBAL: LEGOBATMAN 0x0093e14c
+NUFPCOMJMP GizForceSFX_ConfigKeywords[5] = {
+    {"forcename", GizForceSFX_forcename},
+    {"processsfx", GizForceSFX_processsfx},
+    {"completesfx", GizForceSFX_completesfx},
+    {"returnsfx", GizForceSFX_returnsfx}};
+// GLOBAL: LEGOBATMAN 0x0093e24c
+f32 g_unk0093e24c = 5.0f;
+// GLOBAL: LEGOBATMAN 0x009c6f38
+GIZFORCE_s *GizForceSFX_force = 0;
+// GLOBAL: LEGOBATMAN 0x009c6f3c
+WORLDINFO_s *GizForceSFX_worldinfo = 0;
+// GLOBAL: LEGOBATMAN 0x009c71c0
+Unk489c60Target g_unk009c71c0[461] = {0};
+// GLOBAL: LEGOBATMAN 0x009c8f24
+f32 g_unk009c8f24[2] = {0};

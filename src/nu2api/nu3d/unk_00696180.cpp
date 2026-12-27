@@ -9,6 +9,146 @@
 #include "../numath/nuvec4.h"
 #include "nu3d_types.h"
 #include "pc/pc_types.h"
+#include "shader_builder_unk.h"
+#include <string.h>
+
+struct ShaderUniformRecord {
+  const char *vertex_name;   // 0x00
+  const char *fragment_name; // 0x04
+  u32 pad08[2];
+  u32 stage_mask;     // 0x10
+  i32 register_index; // 0x14
+  i32 binding_scope;  // 0x18
+  f32 values[16];     // 0x1c
+};
+
+// GLOBAL: LEGOBATMAN 0x0099ac20
+const char *g_unk0099ac20[22] = {
+    "undefined", "float",     "float",       "float2", "float3", "float4",
+    "float3x3",  "float4x4",  "half",        "half",   "half2",  "half3",
+    "half4",     "half3x3",   "half4x4",     "bool",   "int",    "sampler1D",
+    "sampler2D", "sampler3D", "samplerCUBE", "hook"};
+// GLOBAL: LEGOBATMAN 0x0099af10
+ShaderUniformRecord ShaderUniformRecords[118] = {
+    {"ambientColor", "ambientColor", 1, 1, 7, -1, 0, {0.0f}},
+    {"vs_sceneAmbientColor", "sceneAmbientColor", 1, 1, 3, 28, 2, {0.0f}},
+    {"incandescentGlow", "incandescentGlow", 1, 1, 7, -1, 0, {0.0f}},
+    {"vs_lightColor0", "lightColor0", 1, 1, 3, 29, 2, {0.0f}},
+    {"vs_lightColor1", "lightColor1", 1, 1, 3, 30, 2, {0.0f}},
+    {"vs_lightColor2", "lightColor2", 1, 1, 3, 31, 2, {0.0f}},
+    {"vs_lightPosition0", "lightPosition0", 1, 1, 3, 32, 2, {0.0f}},
+    {"vs_lightPosition1", "lightPosition1", 1, 1, 3, 33, 2, {0.0f}},
+    {"vs_lightPosition2", "lightPosition2", 1, 1, 3, 34, 2, {0.0f}},
+    {"bitangentFlip", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {0, "surface_params", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "surface_params2", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "specular_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "envmap_params", 1, 1, 6, -1, 0, {0.0f}},
+    {"vtf_kHeight", 0, 1, 1, 5, -1, 0, {0.0f}},
+    {0, "vtf_kNormal", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "gooch_params", 1, 1, 2, -1, 0, {0.0f}},
+    {"world", 0, 4, 4, 1, 16, 0, {0.0f}},
+    {"vs_view", 0, 4, 4, 1, 12, 1, {0.0f}},
+    {"viewProj", 0, 4, 4, 1, 0, 2, {0.0f}},
+    {"worldViewProj", 0, 4, 4, 1, 20, 0, {0.0f}},
+    {"worldView", 0, 4, 4, 1, 24, 0, {0.0f}},
+    {"motion", 0, 4, 4, 1, 41, 0, {0.0f}},
+    {"waterTable", 0, 32, 1, 1, -1, 0, {0.0f}},
+    {"skinMatrix", 0, 32, 4, 1, -1, 0, {0.0f}},
+    {"blendShapesCount", 0, 1, 1, 1, 55, 0, {0.0f}},
+    {"blendShapes", 0, 16, 1, 1, -1, 0, {0.0f}},
+    {"blendShapes[0]", 0, 1, 1, 1, 56, 0, {0.0f}},
+    {"blendShapes[1]", 0, 1, 1, 1, 57, 0, {0.0f}},
+    {"blendShapes[2]", 0, 1, 1, 1, 58, 0, {0.0f}},
+    {"blendShapes[3]", 0, 1, 1, 1, 69, 0, {0.0f}},
+    {"blendShapes[4]", 0, 1, 1, 1, 60, 0, {0.0f}},
+    {"blendShapes[5]", 0, 1, 1, 1, 61, 0, {0.0f}},
+    {"blendShapes[6]", 0, 1, 1, 1, 62, 0, {0.0f}},
+    {"blendShapes[7]", 0, 1, 1, 1, 63, 0, {0.0f}},
+    {0, "fs_lightParams", 6, 1, 2, 29, 1, {0.0f}},
+    {0, "layer0_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "layer1_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "layer2_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "layer3_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "specular_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "specular2_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "surface_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "surface2_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "detailSurface_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"vertexFetch_sampler", 0, 0, 0, 1, -1, 0, {0.0f}},
+    {0, "envmap_samplerCube", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "envmap_samplerSphere", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "ps2_shinemap_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "vtfNormal_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "fragmentUniforms_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"layer0_diffuse", "layer0_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "layer1_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "layer2_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "layer3_diffuse", 1, 1, 6, -1, 0, {0.0f}},
+    {"kTint", 0, 1, 1, 1, 40, 2, {0.0f}},
+    {0, "specular_specular", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "specular2_specular", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "refraction_color", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "refraction_kIndex", 1, 1, 6, -1, 0, {0.0f}},
+    {0, "backBuffer_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"vs_screenSize", "fs_screenSize", 1, 1, 3, 45, 1, {0.0f}},
+    {0, "time", 1, 1, 2, 46, 1, {0.0f}},
+    {"uvOffset0", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"uvOffset1", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"uvOffset2", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"uvOffset3", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {0, "fog_color", 1, 1, 2, 47, 1, {0.0f}},
+    {"fog_params", 0, 1, 1, 1, 48, 1, {0.0f}},
+    {"vs_projection_params", "fs_projection_params", 1, 1, 3, 49, 1, {0.0f}},
+    {"vs_frustum_params", "fs_frustum_params", 1, 1, 3, 50, 1, {0.0f}},
+    {0, "lego_params", 1, 1, 2, -1, 0, {0.0f}},
+    {"ps2ShineMtx", 0, 4, 4, 1, 35, 1, {0.0f}},
+    {"vs_lightingAdjust", "fs_lightingAdjust", 1, 1, 3, 64, 2, {0.0f}},
+    {0, "averageLightColor", 1, 1, 2, 0, 2, {0.0f}},
+    {0, "averageLightDir", 1, 1, 2, 1, 2, {0.0f}},
+    {"lightRotationMtx", 0, 4, 4, 1, 67, 1, {0.0f}},
+    {"offsetTable", 0, 8, 1, 1, 71, 0, {0.0f}},
+    {"vertexGroupStates", 0, 32, 1, 1, 79, 0, {0.0f}},
+    {"fxAttributes", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"dappleLimit", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {0, "diffenvmap_samplerCube", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "carpaint_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "carpaint_tints", 4, 1, 2, -1, 0, {0.0f}},
+    {"worldParams", 0, 12, 4, 1, 16, 0, {0.0f}},
+    {"wind_sampler", 0, 0, 0, 1, -1, 0, {0.0f}},
+    {"wind_params", 0, 1, 1, 1, -1, 0, {0.0f}},
+    {"worldViewInverseTranspose", 0, 4, 4, 1, 24, 1, {0.0f}},
+    {"vs_viewInverseTranspose", 0, 4, 4, 1, 12, 1, {0.0f}},
+    {"worldCamPos", 0, 1, 1, 1, 39, 0, {0.0f}},
+    {0, "diffenv_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "fractal_params", 1, 1, 2, -1, 0, {0.0f}},
+    {0, "perm_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "permgrad_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "specularDirection", 1, 1, 2, 51, 2, {0.0f}},
+    {"lightmapOffset", 0, 1, 1, 1, 52, 2, {0.0f}},
+    {0, "texAnimMap_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {0, "texAnimCurves_sampler", 0, 0, 2, -1, 0, {0.0f}},
+    {"shadowCastingObject", 0, 1, 1, 1, 111, 0, {0.0f}},
+    {0, "dynamicPointLight_Color", 4, 1, 2, 65, 0, {0.0f}},
+    {0, "dynamicPointLight_Position", 4, 1, 2, 69, 0, {0.0f}},
+    {0, "dynamicPointLightData", 9, 1, 2, 65, 0, {0.0f}},
+    {0, "spotLightColor", 1, 1, 2, 74, 0, {0.0f}},
+    {0, "spotLightPosRadius", 1, 1, 2, 75, 0, {0.0f}},
+    {0, "spotLightFactors", 1, 1, 2, 76, 0, {0.0f}},
+    {0, "spotLightData", 7, 1, 2, 74, 0, {0.0f}},
+    {0, "envRotation", 4, 4, 2, -1, 0, {0.0f}},
+    {"vs_fastBlendWeights", 0, 1, 1, 1, 4, 2, {0.0f}},
+    {"vtf_kOffset", 0, 1, 1, 5, -1, 0, {0.0f}},
+    {0, "dynamicPointLight_Ambient", 1, 1, 2, 73, 0, {0.0f}},
+    {0, "spotLightViewProj", 4, 4, 2, 77, 0, {0.0f}},
+    {0, "specLightColor0", 1, 1, 2, 81, 2, {0.0f}},
+    {0, "specLightColor1", 1, 1, 2, 82, 2, {0.0f}},
+    {0, "specLightColor2", 1, 1, 2, 83, 2, {0.0f}},
+    {0, "specLightPosition0", 1, 1, 2, 84, 2, {0.0f}},
+    {0, "specLightPosition1", 1, 1, 2, 85, 2, {0.0f}},
+    {0, "specLightPosition2", 1, 1, 2, 86, 2, {0.0f}},
+    {0, "specLightData", 6, 1, 2, 81, 2, {0.0f}},
+};
 
 // FUNCTION: LEGOBATMAN 0x00696180
 static f32 NuSinApprox(i32 angle);
@@ -34,9 +174,6 @@ void Unk_InlineUser_00696240(i32 *v, i32 lo, i32 hi) {
   v[1] = Unk_00696240(v[1], lo, hi);
   v[2] = Unk_00696240(v[2], lo, hi);
 }
-
-#include "shader_builder_unk.h"
-#include <string.h>
 
 // TCS layout, from saga-pc nu2api/nu3d/nushaderobject.h
 struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
@@ -304,18 +441,6 @@ struct Unk006f6410Obj {
   u8 pad76[0xb4 - 0x76];
   Unk006964a0Desc shader; // 0xb4
 };
-
-struct ShaderUniformRecord {
-  const char *vertex_name;   // 0x00
-  const char *fragment_name; // 0x04
-  u32 pad08[2];
-  u32 stage_mask;     // 0x10
-  i32 register_index; // 0x14
-  i32 binding_scope;  // 0x18
-  f32 values[16];     // 0x1c
-};
-// GLOBAL: LEGOBATMAN 0x0099af10
-extern ShaderUniformRecord ShaderUniformRecords[118];
 
 typedef struct nunativetex_s NUNATIVETEX;
 struct nunativetex_s {
@@ -1261,8 +1386,6 @@ ShaderCompilerBufferAllocator::operator<<(i32 v) {
 extern const i32 g_unk0086f9d0[22] = {
     -1, 1, 1, 2,  3, 4, 9,  16, 1,  1,  2,
     3,  4, 9, 16, 1, 1, -1, -1, -1, -1, -1}; // component count per type
-// GLOBAL: LEGOBATMAN 0x0099ac20
-extern const char *g_unk0099ac20[]; // name per type
 
 // FUNCTION: LEGOBATMAN 0x00697cd0
 i32 ShaderSourceNode::GetComponentCount() { return g_unk0086f9d0[type]; }
@@ -1605,10 +1728,3 @@ Unk00698450Entry *Unk00698450Table::FindFlagged(const char *name) {
   }
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x0099ac20
-const char *g_unk0099ac20[22] = {
-    "undefined", "float",     "float",       "float2", "float3", "float4",
-    "float3x3",  "float4x4",  "half",        "half",   "half2",  "half3",
-    "half4",     "half3x3",   "half4x4",     "bool",   "int",    "sampler1D",
-    "sampler2D", "sampler3D", "samplerCUBE", "hook"};

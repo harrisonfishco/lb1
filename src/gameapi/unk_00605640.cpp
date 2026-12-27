@@ -7,6 +7,71 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+// The rest of this TU is the Mac's Whipper file (.. Whippers_RegisterGizmo
+// 0x606240); callbacks named by their RegisterGizmo slot.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include <stddef.h>
+
+typedef struct WHIPPERSTATE_s {
+  i16 s00;
+  i16 s02;
+  f32 f4; // 0x04
+  f32 f8; // 0x08
+  f32 f0c;
+  f32 f10;
+  f32 f14;
+  f32 f18;
+  f32 f1c;
+  f32 f20;
+  f32 f24;
+  i16 sfx; // 0x28
+  i16 s2a;
+  i16 s2c;
+  i16 s2e;
+} WHIPPERSTATE;
+// GLOBAL: LEGOBATMAN 0x009619f4
+extern i16 g_unk009619f4;
+// GLOBAL: LEGOBATMAN 0x009619f0
+extern i16 g_unk009619f0;
+// GLOBAL: LEGOBATMAN 0x009619f8
+extern i16 g_unk009619f8;
+// GLOBAL: LEGOBATMAN 0x00961a00
+extern i16 g_unk00961a00;
+extern i16 g_unk009619fc;
+extern i16 g_unk00961a04;
+
+// GLOBAL: LEGOBATMAN 0x008514d0
+f32 g_unk008514d0 = -1.0f;
+// GLOBAL: LEGOBATMAN 0x00962e74
+WHIPPERSTATE g_unk00962e74 = {-1,     -1,   0.0f, 0.0f,  0.0f,
+                              -0.21f, 1.0f, 0.0f, -1.0f, 0.0f,
+                              0.25f,  -1,   -1,   -1,    0};
+// GLOBAL: LEGOBATMAN 0x00962ea4
+WHIPPERSTATE *Whipper_State = &g_unk00962e74;
+// GLOBAL: LEGOBATMAN 0x00962ea8
+char *Whipper_OutputNames[1] = {"Done"};
+// GLOBAL: LEGOBATMAN 0x00962eac
+f32 g_unk00962eac = 5.0f;
+// GLOBAL: LEGOBATMAN 0x00962eb0
+i16 *g_unk00962eb0[3] = {&g_unk009619f0, &g_unk009619f8, &g_unk00961a00};
+// GLOBAL: LEGOBATMAN 0x00962ebc
+i16 *g_unk00962ebc[3] = {&g_unk009619f4, &g_unk009619fc, &g_unk00961a04};
+// GLOBAL: LEGOBATMAN 0x00962ec8
+i32 g_unk00962ec8 = 1;
+// GLOBAL: LEGOBATMAN 0x00962ecc
+i32 g_unk00962ecc = 1;
+// GLOBAL: LEGOBATMAN 0x00aca6b0
+i32 whipper_gizmotype_id = 0;
+// GLOBAL: LEGOBATMAN 0x00aca6b4
+i32 g_unk00aca6b4 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca6b8
+i32 g_unk00aca6b8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca6bc
+i32 (*g_unk00aca6bc)(i32, i32) = 0;
 
 // FUNCTION: LEGOBATMAN 0x00605640
 static f32 NuSinApprox(i32 angle);
@@ -22,15 +87,6 @@ void Unk_InlineUser_00605640(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's Whipper file (.. Whippers_RegisterGizmo
-// 0x606240); callbacks named by their RegisterGizmo slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
-#include <stddef.h>
 
 typedef struct WHIPPER_s {
   char name[0x10];  // 0x00
@@ -54,34 +110,11 @@ typedef struct WHIPPER_s {
 
 } WHIPPER;
 
-typedef struct WHIPPERSTATE_s {
-  i16 s00;
-  i16 s02;
-  f32 f4; // 0x04
-  f32 f8; // 0x08
-  f32 f0c;
-  f32 f10;
-  f32 f14;
-  f32 f18;
-  f32 f1c;
-  f32 f20;
-  f32 f24;
-  i16 sfx; // 0x28
-  i16 s2a;
-  i16 s2c;
-  i16 s2e;
-} WHIPPERSTATE;
-
 typedef struct WHIPPERPROGRESS_s {
   u32 visible[1]; // 0x00
   u32 active[1];  // 0x04
   u32 whipped[1]; // 0x08
 } WHIPPERPROGRESS;
-
-// GLOBAL: LEGOBATMAN 0x00962ea4
-extern WHIPPERSTATE *Whipper_State;
-// GLOBAL: LEGOBATMAN 0x00962ea8
-extern char *Whipper_OutputNames[];
 // GLOBAL: LEGOBATMAN 0x00960534
 extern i32 g_unk00960534; // the whip special move
 // GLOBAL: LEGOBATMAN 0x00ab3960
@@ -505,9 +538,6 @@ void Whippers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca6b0
-i32 whipper_gizmotype_id;
-
 // FUNCTION: LEGOBATMAN 0x00606240
 ADDGIZMOTYPE *Whippers_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00962f70
@@ -574,8 +604,6 @@ struct WhipperView {
   WhipperObstacleData *data;
 };
 
-f32 g_unk008514d0 = -1.0f;
-
 struct SmashTarget {
   char pad0[0x74];
   f32 f74;
@@ -601,13 +629,9 @@ static void Whipper_PlayObstacle(WhipperView *w) {
   w->data->flags |= 4;
   w->data->f78 = w->data->f74;
 }
-
-i32 (*g_unk00aca6bc)(i32, i32);
-i32 g_unk00960dec = -1;
+// GLOBAL: LEGOBATMAN 0x00960dec
+extern i32 g_unk00960dec;
 void Hint_SetComplete(i32 id);
-
-extern i16 *g_unk00962eb0[3];
-extern i16 *g_unk00962ebc[3];
 struct PickSub00606430 {
   char pad0[0xc];
   i32 *tbl;
@@ -708,25 +732,22 @@ static i32 FUN_00606520(PickView00606520 *v) {
   }
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x009619f4
-i16 g_unk009619f4 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a08
-i16 g_unk00961a08 = -1;
+extern i16 g_unk00961a08;
 // GLOBAL: LEGOBATMAN 0x00961a10
-i16 g_unk00961a10 = -1;
+extern i16 g_unk00961a10;
 // GLOBAL: LEGOBATMAN 0x00961a14
-i16 g_unk00961a14 = -1;
+extern i16 g_unk00961a14;
 // GLOBAL: LEGOBATMAN 0x00961a18
-i16 g_unk00961a18 = -1;
+extern i16 g_unk00961a18;
 // GLOBAL: LEGOBATMAN 0x00961a2c
-i16 g_unk00961a2c = -1;
+extern i16 g_unk00961a2c;
 // GLOBAL: LEGOBATMAN 0x00961a30
-i16 g_unk00961a30 = -1;
+extern i16 g_unk00961a30;
 // GLOBAL: LEGOBATMAN 0x00961a38
-i16 g_unk00961a38 = -1;
+extern i16 g_unk00961a38;
 // GLOBAL: LEGOBATMAN 0x00961a3c
-i16 g_unk00961a3c = -1;
+extern i16 g_unk00961a3c;
 
 struct Unk606640Tbl {
   char pad0[0xc];
@@ -1120,9 +1141,9 @@ struct WhipPlayerObj {
 };
 
 // GLOBAL: LEGOBATMAN 0x00960de4
-i32 g_unk00960de4 = -1;
+extern i32 g_unk00960de4;
 // GLOBAL: LEGOBATMAN 0x00960de8
-i32 g_unk00960de8 = -1;
+extern i32 g_unk00960de8;
 // FUNCTION: LEGOBATMAN 0x00606f10
 i32 FUN_00606f10(WhipTargetObj *obj) {
   if (obj->b16 != 0) {
@@ -1180,11 +1201,6 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca6b4
-i32 g_unk00aca6b4;
-// GLOBAL: LEGOBATMAN 0x00aca6b8
-i32 g_unk00aca6b8;
-
 // FUNCTION: LEGOBATMAN 0x00607110
 i32 FUN_00607110(void) {
   return g_unk00aca6b4 != 0 &&
@@ -1200,9 +1216,6 @@ struct Unk00607140Obj {
   char pad9e2[2];
   u8 b9e4;
 };
-
-i32 g_unk00962ec8 = 1;
-i32 g_unk00962ecc = 1;
 
 // FUNCTION: LEGOBATMAN 0x00607140
 i32 Unk_00607140(Unk00607140Obj *obj, i32 flag) {
@@ -1423,12 +1436,10 @@ struct WhipUser {
 extern u32 g_unk0095f730; // special button
 // GLOBAL: LEGOBATMAN 0x00960488
 extern i32 g_unk00960488;
-// GLOBAL: LEGOBATMAN 0x009619f0
-i16 g_unk009619f0 = -1;
 // GLOBAL: LEGOBATMAN 0x00961a28
-i16 g_unk00961a28 = -1;
+extern i16 g_unk00961a28;
 // GLOBAL: LEGOBATMAN 0x00961a34
-i16 g_unk00961a34 = -1;
+extern i16 g_unk00961a34;
 extern nuvec_s v001;
 
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
@@ -2198,26 +2209,3 @@ i32 FUN_00608980(Unk00608980Obj *o) {
 
 // FUNCTION: LEGOBATMAN 0x00608af0
 void Unk_00608af0(void) {}
-
-// GLOBAL: LEGOBATMAN 0x009619f8
-i16 g_unk009619f8 = -1;
-// GLOBAL: LEGOBATMAN 0x00961a00
-i16 g_unk00961a00 = -1;
-extern i16 g_unk009619fc;
-extern i16 g_unk00961a04;
-// GLOBAL: LEGOBATMAN 0x00962eb0
-i16 *g_unk00962eb0[3] = {&g_unk009619f0, &g_unk009619f8, &g_unk00961a00};
-
-// GLOBAL: LEGOBATMAN 0x00962ebc
-i16 *g_unk00962ebc[3] = {&g_unk009619f4, &g_unk009619fc, &g_unk00961a04};
-
-// GLOBAL: LEGOBATMAN 0x00962e74
-WHIPPERSTATE g_unk00962e74 = {-1,     -1,   0.0f, 0.0f,  0.0f,
-                              -0.21f, 1.0f, 0.0f, -1.0f, 0.0f,
-                              0.25f,  -1,   -1,   -1,    0};
-// GLOBAL: LEGOBATMAN 0x00962ea4
-WHIPPERSTATE *Whipper_State = &g_unk00962e74;
-// GLOBAL: LEGOBATMAN 0x00962ea8
-char *Whipper_OutputNames[1] = {"Done"};
-// GLOBAL: LEGOBATMAN 0x00962eac
-f32 g_unk00962eac = 5.0f;

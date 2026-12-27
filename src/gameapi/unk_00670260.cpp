@@ -6,14 +6,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "gizmo_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x00670260
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00670260(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's GizMiniCut file (saga
 // legoapi/gizmos/trigger/gizminicut.cpp, GizMiniCut_Load ..
 // MiniCut_RegisterGizmo 0x670b20).
@@ -22,6 +14,16 @@ void Unk_InlineUser_00670260(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x009683e4
+i32 minicut_gizmotype_id = -1;
+
+// FUNCTION: LEGOBATMAN 0x00670260
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_00670260(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct MINICUTPART_s {
   char name[0x20];            // 0x00
@@ -330,9 +332,6 @@ i32 GizMiniCut_Load(void *world, void *unused);
 void MiniCut_UpdateStates(struct MiniCutWorld *world);
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active);
 i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
-
-// GLOBAL: LEGOBATMAN 0x009683e4
-i32 minicut_gizmotype_id = -1;
 
 extern i32 MiniCutCam;
 struct MiniCutEntry {

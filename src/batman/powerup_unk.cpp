@@ -3,6 +3,7 @@
 #include "../gameapi/area_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../gameapi/gamemsg_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
@@ -10,11 +11,190 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "adaptivedifficulty_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <string.h>
+
+struct Unk0093e348 {
+  char *name;
+  char *model_name;
+  char *appear_sfx;
+  u8 code;
+  u8 random_model_count;
+  u8 flags;
+  u8 disabled;
+  i16 first_model_id;
+  u16 score;
+  f32 radius;
+  f32 f18;
+  f32 f1c;
+  f32 f20;
+  void *f24;
+  void *collect;
+  i16 f2c;
+  i16 f2e;
+  i16 f30;
+  i16 pad32;
+  f32 height;
+  u32 f38;
+};
+struct Unk0093e5a4 {
+  Unk0093e348 *types;
+  u8 *tab;
+  u16 count;
+  u8 pada;
+  i8 type_b;
+  i8 type_c;
+  i8 type_d;
+  i8 type_e;
+};
+struct PupPickupView {
+  char pad0[8];
+  char position[14];
+  unsigned char model_variant;
+};
+static void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
+                         i32 flags);
+static void FUN_0048bf10(void *unused, char *obj);
+static void FUN_0048bf40(void *unused, char *obj);
+static void FUN_0048e440(void *world, PupPickupView *pickup, int type,
+                         void *object, int flags);
+static void FUN_0048e4a0(void *world, PupPickupView *pickup, int type,
+                         void *object, int flags);
+void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
+                     int flags);
+static void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
+                             void *object, int flags);
+static void Pup_CollectPowerUp(void *world, char *pickup, i32 type,
+                               char *object, i32 flags);
+static void Pup_UpdatePowerUp(char *world, char *pickup);
+
+// GLOBAL: LEGOBATMAN 0x0093e344
+f32 g_unk0093e344 = 5.0f;
+// GLOBAL: LEGOBATMAN 0x0093e348
+Unk0093e348 g_unk0093e348[10] = {
+    {"Silver Coin",
+     0,
+     0,
+     's',
+     4,
+     0x40,
+     0,
+     150,
+     10,
+     0.045f,
+     0.045f,
+     1e+01f,
+     0.0f,
+     0,
+     (void *)Pup_CollectCoin,
+     -1,
+     -1,
+     -1,
+     0,
+     0.0f},
+    {"Gold Coin", 0,      0,    'g', 4,
+     0x40,        0,      158,  100, 0.045f,
+     0.045f,      1e+01f, 0.0f, 0,   (void *)Pup_CollectCoin,
+     -1,          -1,     -1,   0,   0.0f},
+    {"Blue Coin",
+     "PickupCoinB",
+     0,
+     'b',
+     4,
+     0x40,
+     0,
+     166,
+     1000,
+     0.045f,
+     0.045f,
+     6.0f,
+     0.0f,
+     (void *)FUN_0048bf10,
+     (void *)Pup_CollectCoin,
+     4,
+     -1,
+     -1,
+     0,
+     0.0f},
+    {"Purple Coin",
+     "PickupCoinB",
+     0,
+     'p',
+     4,
+     0x40,
+     0,
+     184,
+     10000,
+     0.045f,
+     0.045f,
+     6.0f,
+     0.0f,
+     (void *)FUN_0048bf40,
+     (void *)Pup_CollectCoin,
+     4,
+     -1,
+     -1,
+     0,
+     0.0f},
+    {"Minikit", "MK-Appear", 0,     'm', 0,
+     0x45,      0,           173,   0,   0.125f,
+     0.15f,     2.0f,        0.05f, 0,   (void *)FUN_0048e440,
+     13,        174,         175,   0,   0.0f},
+    {"Heart", 0,    0,    'h', 0,
+     0x82,    0,    170,  0,   0.1f,
+     0.08f,   4.0f, 0.0f, 0,   (void *)Pup_CollectHeart,
+     -1,      -1,   -1,   0,   0.0f},
+    {"Red Brick", "MK-Appear", 0,    'r', 0,
+     0x49,        0,           180,  0,   0.12f,
+     0.06f,       2.0f,        0.1f, 0,   (void *)FUN_0048e4a0,
+     9,           -1,          -1,   0,   0.0f},
+    {"Charkit", "MK-Appear", "MK-Pickup", 'c', 0,
+     0x21,      0,           177,         0,   0.125f,
+     0.15f,     2.0f,        0.05f,       0,   (void *)FUN_0048bd00,
+     13,        -1,          -1,          0,   0.0f},
+    {"Torpedo", 0,    0,    't', 0, 0x2, 0,  108, 0, 0.1f,
+     0.1f,      5.0f, 0.0f, 0,   0, -1,  -1, -1,  0, 0.0f},
+    {"Power Up",
+     "MK-Appear",
+     0,
+     'u',
+     0,
+     0x1,
+     0,
+     178,
+     0,
+     0.125f,
+     0.125f,
+     2.0f,
+     0.05f,
+     (void *)Pup_UpdatePowerUp,
+     (void *)Pup_CollectPowerUp,
+     -1,
+     179,
+     -1,
+     0,
+     0.0f}};
+// GLOBAL: LEGOBATMAN 0x0093e5a0
+u8 CoinTab[4] = {0, 1, 2, 3};
+// GLOBAL: LEGOBATMAN 0x0093e5a4
+Unk0093e5a4 g_unk0093e5a4 = {g_unk0093e348, CoinTab, 10, 4, 4, 2, 6, 3};
+// GLOBAL: LEGOBATMAN 0x0093e5b4
+f32 g_unk0093e5b4 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x0093e5b8
+f32 g_unk0093e5b8 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x0093e5bc
+f32 g_unk0093e5bc = 5.0f;
+// GLOBAL: LEGOBATMAN 0x009c8f2c
+u16 g_unk009c8f2c[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009c8f30
+f32 g_unk009c8f30 = 0.0f;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0048b650
@@ -49,9 +229,6 @@ void FUN_0048b7b0(char *world, nuvec_s *pos) {
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
 
 extern WORLDINFO_s *WORLD;
-#include "../nu2api/numath/numtx_api.h"
-#include "../nu2api/numath/nuvec.h"
-#include "adaptivedifficulty_unk.h"
 extern ADDGAMEMSG AddGameMsg_Default;
 // The game message callbacks (gameapi/carrying_unk.cpp).
 struct Unk00647b60Obj;
@@ -60,8 +237,6 @@ void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
 struct Unk00647dd0Msg;
 // GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX;
-// GLOBAL: LEGOBATMAN 0x00943808
-f32 STATSPOSY = 0.745f;
 extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_004dbdd0(i32 index);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
@@ -118,8 +293,8 @@ static void FUN_0048b9d0(void *message) {
 }
 
 extern i32 ONEPLAYERPOWERUPS;
-f32 g_unk009437d4 = 0.25f;
-extern u16 g_unk009c8f2c[2];
+// GLOBAL: LEGOBATMAN 0x009437d4
+extern f32 g_unk009437d4;
 u16 FUN_005a28f0(GAMECAMERA_s *camera);
 i32 RotDiff(u16 current, u16 target);
 struct nupad_s;
@@ -192,9 +367,6 @@ void PowerupTimerTick(char *obj) {
                    (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.5), 0.0f);
   }
 }
-
-#include "../gameapi/gamecamera_unk.h"
-#include "../nu2api/numath/numtx.h"
 struct Unk0048d210Obj {
   char pad0[0x100];
   f32 f100;
@@ -203,8 +375,6 @@ struct Unk0048d210Obj {
   char pad14c[4];
   char special150[4];
 };
-f32 g_unk0093e5b4 = 1.0f;
-f32 g_unk0093e5bc = 5.0f;
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 extern WORLDINFO_s *WORLD;
@@ -212,7 +382,6 @@ struct Unk48be60Tbl {
   char pad0[8];
   i32 *ids;
 };
-f32 g_unk0093e344 = 5.0f;
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 
@@ -290,8 +459,6 @@ static void FUN_0048bf40(void *unused, char *obj) {
     FUN_0048be60(0x17, (nuvec_s *)(obj + 8));
   }
 }
-
-f32 g_unk0093e5b8 = 3.0f;
 
 // GLOBAL: LEGOBATMAN 0x0094381c
 extern f32 REDBRICKPOSX;
@@ -439,41 +606,6 @@ void EndScoreMessage(Unk48bf70Msg *message) {
     PlaySfx("Counter", NULL);
   }
 }
-
-struct Unk0093e348 {
-  char *name;
-  char *model_name;
-  char *appear_sfx;
-  u8 code;
-  u8 random_model_count;
-  u8 flags;
-  u8 disabled;
-  i16 first_model_id;
-  u16 score;
-  f32 radius;
-  f32 f18;
-  f32 f1c;
-  f32 f20;
-  void *f24;
-  void *collect;
-  i16 f2c;
-  i16 f2e;
-  i16 f30;
-  i16 pad32;
-  f32 height;
-  u32 f38;
-};
-extern Unk0093e348 g_unk0093e348[];
-struct Unk0093e5a4 {
-  Unk0093e348 *types;
-  u8 *tab;
-  u16 count;
-  u8 pada;
-  i8 type_b;
-  i8 type_c;
-  i8 type_d;
-  i8 type_e;
-};
 struct CoinPlayerView {
   char pad0[0x1fc];
   u8 flags_1fc;
@@ -491,14 +623,15 @@ struct CoinObjView {
 
 extern f32 DoubleScoreTime;
 extern f32 g_unk00acd9c4[2];
-f32 g_unk009437fc = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009437fc
+extern f32 g_unk009437fc;
 
 // GLOBAL: LEGOBATMAN 0x009437f0
 extern f32 PANEL_COINX;
 // GLOBAL: LEGOBATMAN 0x009437f4
-f32 PANEL_COINY = 0.045f;
+extern f32 PANEL_COINY;
 // GLOBAL: LEGOBATMAN 0x00943800
-f32 PANEL_COINSCALE_END = 0.35f;
+extern f32 PANEL_COINSCALE_END;
 extern f32 g_unk009652c8;
 extern f32 g_unk0096530c;
 // GLOBAL: LEGOBATMAN 0x009cca7c
@@ -722,9 +855,6 @@ extern i32 g_unk00aca428, g_unk00aca424, GAMEDEMO;
 f32 NuFmod(f32 a, f32 b);
 void Hint_SetHintFromId(i32 id, i32 force, i32 allow_completed);
 i32 RotDiff(u16 current, u16 target);
-
-// GLOBAL: LEGOBATMAN 0x009c8f30
-extern f32 g_unk009c8f30;
 extern const f64 g_unk00851bb8;
 extern i32 GAMEDEMO;
 
@@ -1069,8 +1199,6 @@ void Unk_InlineUser_powerup_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-u8 CoinTab[4] = {0, 1, 2, 3};
-
 struct Unk0048dd90Obj {
   char pad0[0x16];
   u8 v16;
@@ -1339,8 +1467,6 @@ extern "C" i32 IsACoinType(i32 type) {
   return 0;
 }
 
-extern Unk0093e348 g_unk0093e348[];
-
 // FUNCTION: LEGOBATMAN 0x0048de90
 void FUN_0048de90(i32 coins, u8 *counts) {
   i32 i;
@@ -1463,12 +1589,6 @@ void FUN_0048e060(void) {
     g_unk0093e348[index].disabled = off == 0;
   }
 }
-
-struct PupPickupView {
-  char pad0[8];
-  char position[14];
-  unsigned char model_variant;
-};
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *pos, i32 type,
                              i32 variant, GameObject_s *object, i32 flags);
 
@@ -1790,111 +1910,3 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
 
 // FUNCTION: LEGOBATMAN 0x0048eed0
 void Unk_0048eed0(void) {}
-
-// GLOBAL: LEGOBATMAN 0x0093e348
-Unk0093e348 g_unk0093e348[10] = {
-    {"Silver Coin",
-     0,
-     0,
-     's',
-     4,
-     0x40,
-     0,
-     150,
-     10,
-     0.045f,
-     0.045f,
-     1e+01f,
-     0.0f,
-     0,
-     (void *)Pup_CollectCoin,
-     -1,
-     -1,
-     -1,
-     0,
-     0.0f},
-    {"Gold Coin", 0,      0,    'g', 4,
-     0x40,        0,      158,  100, 0.045f,
-     0.045f,      1e+01f, 0.0f, 0,   (void *)Pup_CollectCoin,
-     -1,          -1,     -1,   0,   0.0f},
-    {"Blue Coin",
-     "PickupCoinB",
-     0,
-     'b',
-     4,
-     0x40,
-     0,
-     166,
-     1000,
-     0.045f,
-     0.045f,
-     6.0f,
-     0.0f,
-     (void *)FUN_0048bf10,
-     (void *)Pup_CollectCoin,
-     4,
-     -1,
-     -1,
-     0,
-     0.0f},
-    {"Purple Coin",
-     "PickupCoinB",
-     0,
-     'p',
-     4,
-     0x40,
-     0,
-     184,
-     10000,
-     0.045f,
-     0.045f,
-     6.0f,
-     0.0f,
-     (void *)FUN_0048bf40,
-     (void *)Pup_CollectCoin,
-     4,
-     -1,
-     -1,
-     0,
-     0.0f},
-    {"Minikit", "MK-Appear", 0,     'm', 0,
-     0x45,      0,           173,   0,   0.125f,
-     0.15f,     2.0f,        0.05f, 0,   (void *)FUN_0048e440,
-     13,        174,         175,   0,   0.0f},
-    {"Heart", 0,    0,    'h', 0,
-     0x82,    0,    170,  0,   0.1f,
-     0.08f,   4.0f, 0.0f, 0,   (void *)Pup_CollectHeart,
-     -1,      -1,   -1,   0,   0.0f},
-    {"Red Brick", "MK-Appear", 0,    'r', 0,
-     0x49,        0,           180,  0,   0.12f,
-     0.06f,       2.0f,        0.1f, 0,   (void *)FUN_0048e4a0,
-     9,           -1,          -1,   0,   0.0f},
-    {"Charkit", "MK-Appear", "MK-Pickup", 'c', 0,
-     0x21,      0,           177,         0,   0.125f,
-     0.15f,     2.0f,        0.05f,       0,   (void *)FUN_0048bd00,
-     13,        -1,          -1,          0,   0.0f},
-    {"Torpedo", 0,    0,    't', 0, 0x2, 0,  108, 0, 0.1f,
-     0.1f,      5.0f, 0.0f, 0,   0, -1,  -1, -1,  0, 0.0f},
-    {"Power Up",
-     "MK-Appear",
-     0,
-     'u',
-     0,
-     0x1,
-     0,
-     178,
-     0,
-     0.125f,
-     0.125f,
-     2.0f,
-     0.05f,
-     (void *)Pup_UpdatePowerUp,
-     (void *)Pup_CollectPowerUp,
-     -1,
-     179,
-     -1,
-     0,
-     0.0f}};
-
-// GLOBAL: LEGOBATMAN 0x0093e5a4
-Unk0093e5a4 g_unk0093e5a4 = {g_unk0093e348, CoinTab, 10, 4, 4, 2, 6, 3};

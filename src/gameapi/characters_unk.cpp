@@ -1,19 +1,17 @@
 // gameapi/characters_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "anim_unk.h"
 #include "apiobject_load.h"
 #include "area_unk.h"
 #include "customiser_settings_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0061f0e0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct CHARACTERDATA {
   u32 pad0;
@@ -27,6 +25,74 @@ typedef struct CHARACTERDATA {
   void *draw_fn;    // 0x20
   u32 pad24[(0x48 - 0x24) / 4];
 } CHARACTERDATA;
+struct GAMECHARACTERDATA_s;
+typedef struct nugscn_s NUGSCN;
+typedef struct CHARSCENE_s {
+  NUGSCN *scene;      // 0x00
+  NUHSPECIAL special; // 0x04
+} CHARSCENE;
+struct HOSEMTL_s {
+  u8 pad0[0x40];
+  u32 attrib_lo : 4; // 0x40
+  u32 attrib_4 : 8;
+  u32 alpha_mode : 2; // 0x40 bits 12-13
+  u32 attrib_14 : 2;  // 0x40 bits 14-15
+  u32 attrib_hi : 16;
+  u8 pad44[0x54 - 0x44];
+  f32 r; // 0x54
+  f32 g; // 0x58
+  f32 b; // 0x5c
+  u8 pad60[0x70 - 0x60];
+  f32 alpha; // 0x70
+  u16 tid;   // 0x74
+};
+
+// GLOBAL: LEGOBATMAN 0x00963c58
+char IconPath[64] = "stuff\\icons\\";
+// GLOBAL: LEGOBATMAN 0x00963c98
+char g_unk00963c98[26] = "stuff\\icons\\icons_all.gsc";
+// GLOBAL: LEGOBATMAN 0x00963cc8
+i32 drawcharicon_i_panel = -1;
+// GLOBAL: LEGOBATMAN 0x00963fb0
+f32 g_unk00963fb0 = 0.03f;
+// GLOBAL: LEGOBATMAN 0x00963fb4
+i32 g_hoseUseCharTexture = 1;
+// GLOBAL: LEGOBATMAN 0x00acb810
+static NUGSCN **IconScene = 0;
+// GLOBAL: LEGOBATMAN 0x00acb814
+HOSEMTL_s *g_hoseMtl = 0;
+// GLOBAL: LEGOBATMAN 0x00acb818
+HOSEMTL_s *g_hoseMtlTextured = 0;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+CHARACTERDATA *CDataList = 0;
+// GLOBAL: LEGOBATMAN 0x00acb820
+i32 CHARCOUNT = 0;
+// GLOBAL: LEGOBATMAN 0x00acb824
+static CHARSCENE *CharScene_Area = 0;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+GAMECHARACTERDATA_s *GCDataList = 0;
+// GLOBAL: LEGOBATMAN 0x00acb830
+u8 *Game_CharacterSave = 0;
+// GLOBAL: LEGOBATMAN 0x00acb834
+u32 g_unk00acb834 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb838
+i32 g_unk00acb838 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb83c
+i32 g_unk00acb83c = 0;
+// GLOBAL: LEGOBATMAN 0x00acb840
+u32 *g_unk00acb840 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb844
+i32 g_unk00acb844 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb848
+CHARVARIANT *CharVariants = 0;
+// GLOBAL: LEGOBATMAN 0x00acb84c
+i32 CharVariantCount = 0;
+// GLOBAL: LEGOBATMAN 0x00acb850
+i32 g_unk00acb850 = 0;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x0061f0e0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef struct CHARLAYER_s {
   char name[0x18];
@@ -50,18 +116,6 @@ typedef struct GCDATA_s {
   u8 layer_count; // 0x23c
   u8 pad23d[0x240 - 0x23d];
 } GCDATA;
-
-struct GAMECHARACTERDATA_s;
-// GLOBAL: LEGOBATMAN 0x00acb82c
-GAMECHARACTERDATA_s *GCDataList;
-
-// GLOBAL: LEGOBATMAN 0x00acb820
-i32 CHARCOUNT;
-
-// GLOBAL: LEGOBATMAN 0x00acb81c
-CHARACTERDATA *CDataList;
-
-u32 *g_unk00acb840;
 
 // FUNCTION: LEGOBATMAN 0x0061f100
 void CharacterBitsClear() { memset(g_unk00acb840, 0, 0x2c); }
@@ -135,19 +189,6 @@ i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST *animation,
   }
   return 0;
 }
-
-typedef struct nugscn_s NUGSCN;
-
-#include "../nu2api/nu3d/nuhspecial.h"
-#include "anim_unk.h"
-
-typedef struct CHARSCENE_s {
-  NUGSCN *scene;      // 0x00
-  NUHSPECIAL special; // 0x04
-} CHARSCENE;
-
-// GLOBAL: LEGOBATMAN 0x00acb824
-static CHARSCENE *CharScene_Area;
 
 // from saga legoapi/characters/core/characters.cpp
 // FUNCTION: LEGOBATMAN 0x0061f2a0
@@ -294,11 +335,6 @@ void CharScenes_AreaDump() {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00acb810
-static NUGSCN **IconScene;
-// GLOBAL: LEGOBATMAN 0x00963c58
-char IconPath[64] = "stuff\\icons\\";
-
 // from saga legoapi/menus/screens/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x0061f630
 void IconScenes_Init(char *path, VARIPTR *buf, VARIPTR *buf_end) {
@@ -416,10 +452,6 @@ struct LEVELOBJECT;
 extern LEVELOBJECT *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-// GLOBAL: LEGOBATMAN 0x00acb844
-i32 g_unk00acb844;
-// GLOBAL: LEGOBATMAN 0x00963cc8
-i32 drawcharicon_i_panel = -1;
 // GLOBAL: LEGOBATMAN 0x009631b4
 extern i32 g_unk009631b4;
 // GLOBAL: LEGOBATMAN 0x009631b8
@@ -622,11 +654,6 @@ i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability,
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00acb848
-CHARVARIANT *CharVariants;
-// GLOBAL: LEGOBATMAN 0x00acb84c
-i32 CharVariantCount;
-
 // FUNCTION: LEGOBATMAN 0x0061ff20
 void CharVariants_Init(CHARVARIANT *variants, i32 count) {
   if (variants != NULL && count > 0) {
@@ -733,29 +760,6 @@ struct HOSEOBJ_s {
   f32 hose_width;                 // 0x11d4
 };
 
-struct HOSEMTL_s {
-  u8 pad0[0x40];
-  u32 attrib_lo : 4; // 0x40
-  u32 attrib_4 : 8;
-  u32 alpha_mode : 2; // 0x40 bits 12-13
-  u32 attrib_14 : 2;  // 0x40 bits 14-15
-  u32 attrib_hi : 16;
-  u8 pad44[0x54 - 0x44];
-  f32 r; // 0x54
-  f32 g; // 0x58
-  f32 b; // 0x5c
-  u8 pad60[0x70 - 0x60];
-  f32 alpha; // 0x70
-  u16 tid;   // 0x74
-};
-
-// GLOBAL: LEGOBATMAN 0x00acb814
-HOSEMTL_s *g_hoseMtl;
-// GLOBAL: LEGOBATMAN 0x00acb818
-HOSEMTL_s *g_hoseMtlTextured;
-// GLOBAL: LEGOBATMAN 0x00963fb4
-i32 g_hoseUseCharTexture = 1;
-
 void NuMtlUpdate(numtl_s *mtl);
 numtl_s *NuMtlCreate(i32 count);
 
@@ -773,8 +777,6 @@ void initHose() {
   NuMtlUpdate((numtl_s *)g_hoseMtl);
   g_hoseMtlTextured = (HOSEMTL_s *)NuMtlCreate(1);
 }
-// GLOBAL: LEGOBATMAN 0x00963fb0
-f32 g_unk00963fb0 = 0.03f;
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
                             HOSEMTL_s *material, u32 colour, f32 d);
 

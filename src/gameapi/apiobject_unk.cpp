@@ -3,16 +3,20 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "ai/aisys_alloc.h"
 #include "ai/aisys_unk.h"
 #include "anim_unk.h"
 #include "apiobject_load.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -27,6 +31,113 @@ struct CHARACTERANIM_s {
   f32 action_speed;   // 0x20
   u8 event_frames[4]; // 0x24
 };
+struct APICHARACTERMODEL {
+  u16 model_id; // 0x00
+  union {
+    u8 flags;
+    u8 area : 1;
+  }; // 0x02
+  u8 field_0x3;                // 0x03
+  void *hierarchy;             // 0x04
+  void **model_data_a;         // 0x08
+  void **model_data_b;         // 0x0c
+  void **model_data_c;         // 0x10
+  u8 points_of_interest[0x50]; // 0x14
+  i32 geometry_size;           // 0x64
+  i32 animation_size;          // 0x68
+};
+struct APICHARDATA {
+  u32 pad00;
+  u32 model_flags; // 0x04
+  u8 pad08[0x48 - 0x08];
+};
+struct APICHARSYS_s {
+  i32 character_count;       // 0x00
+  i32 model_capacity;        // 0x04
+  i32 model_id_capacity;     // 0x08
+  i32 permanent_model_count; // 0x0c
+  i32 loaded_model_count;    // 0x10
+  i32 animation_capacity;    // 0x14
+  APICHARACTERMODEL *models; // 0x18
+  i16 *playermodelids;       // 0x1c
+  APICHARDATA *char_data;    // 0x20
+  void *animations;          // 0x24
+  u32 pad28[(0x34 - 0x28) / 4];
+  void *set_creature_lights; // 0x34
+};
+struct ACTIONINFO_s {
+  char *name; // 0x00
+  u32 flags;  // 0x04
+};
+struct EXTRAACTIONDATA_s {
+  char *name; // 0x00
+  i32 action; // 0x04
+};
+i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask);
+
+// GLOBAL: LEGOBATMAN 0x0095ea40
+f32 MINFORCEAPART = 0.333f;
+// GLOBAL: LEGOBATMAN 0x0095ea44
+f32 MAXFORCEAPART = 0.666f;
+// GLOBAL: LEGOBATMAN 0x0095ea48
+f32 g_unk0095ea48 = 0.2f;
+// GLOBAL: LEGOBATMAN 0x0095ea4c
+f32 g_unk0095ea4c = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0095ea50
+f32 g_unk0095ea50 = 0.3f;
+// GLOBAL: LEGOBATMAN 0x0095ea54
+f32 g_unk0095ea54 = 0.75f;
+// GLOBAL: LEGOBATMAN 0x0095ea58
+f32 g_unk0095ea58 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x0095ea5c
+static i32 AnimBlendMode = 1;
+// GLOBAL: LEGOBATMAN 0x0095ea60
+i32 g_unk0095ea60 = 1;
+// GLOBAL: LEGOBATMAN 0x0095ea64
+i32 MakeLayerList = (i32)MakeLayerList_Index;
+// GLOBAL: LEGOBATMAN 0x0095ea68
+char RedirectAnimDir[19] = "chars\\commonanims\\";
+// GLOBAL: LEGOBATMAN 0x00a94738
+f32 g_unk00a94738 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a9473c
+f32 (*g_unk00a9473c)(f32, f32, f32) = 0;
+// GLOBAL: LEGOBATMAN 0x00a94740
+APICHARSYS_s *apicharsys = 0;
+// GLOBAL: LEGOBATMAN 0x00a94744
+i32 g_unk00a94744 = 0;
+// GLOBAL: LEGOBATMAN 0x00a94748
+i32 g_unk00a94748 = 0;
+// GLOBAL: LEGOBATMAN 0x00a9474c
+i32 g_unk00a9474c = 0;
+// GLOBAL: LEGOBATMAN 0x00a94750
+i32 g_unk00a94750 = 0;
+// GLOBAL: LEGOBATMAN 0x00a94754
+i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation,
+                      char *path) = 0;
+// GLOBAL: LEGOBATMAN 0x00a94758
+void *RedirectAnimList = 0;
+// GLOBAL: LEGOBATMAN 0x00a9475c
+i32 g_unk00a9475c = 0;
+// GLOBAL: LEGOBATMAN 0x00a94760
+i32 drawcharactermodel_nobsa = 0;
+// GLOBAL: LEGOBATMAN 0x00a94764
+i32 drawcharactermodel_noani = 0;
+// GLOBAL: LEGOBATMAN 0x00a94768
+i32 drawcharactermodel_restpose = 0;
+// GLOBAL: LEGOBATMAN 0x00a9476c
+i32 drawcharactermodel_keepmergeaction = 0;
+// GLOBAL: LEGOBATMAN 0x00a94770
+i32 drawcharactermodel_locatorsupdated = 0;
+// GLOBAL: LEGOBATMAN 0x00a94774
+int g_unk00a94774 = 0;
+// GLOBAL: LEGOBATMAN 0x00a94778
+void (*APIObjResetShadowMapRenderingFn)(void) = 0;
+// GLOBAL: LEGOBATMAN 0x00a9477c
+void (*APIObjEnableShadowMapRenderingFn)(void) = 0;
+// GLOBAL: LEGOBATMAN 0x00a94780
+ACTIONINFO_s *APIActionInfo = 0;
+// GLOBAL: LEGOBATMAN 0x00a94784
+static EXTRAACTIONDATA_s *APIExtraActionData = 0;
 
 struct CHARACTERDATA {
   i32 name_id;                 // 0x00
@@ -49,46 +160,6 @@ struct CHARACTERDATA {
   u32 ai_path_capabilities;    // 0x40
   u32 extra_flags;             // 0x44
 };
-
-struct APICHARACTERMODEL {
-  u16 model_id; // 0x00
-  union {
-    u8 flags;
-    u8 area : 1;
-  }; // 0x02
-  u8 field_0x3;                // 0x03
-  void *hierarchy;             // 0x04
-  void **model_data_a;         // 0x08
-  void **model_data_b;         // 0x0c
-  void **model_data_c;         // 0x10
-  u8 points_of_interest[0x50]; // 0x14
-  i32 geometry_size;           // 0x64
-  i32 animation_size;          // 0x68
-};
-
-struct APICHARDATA {
-  u32 pad00;
-  u32 model_flags; // 0x04
-  u8 pad08[0x48 - 0x08];
-};
-
-struct APICHARSYS_s {
-  i32 character_count;       // 0x00
-  i32 model_capacity;        // 0x04
-  i32 model_id_capacity;     // 0x08
-  i32 permanent_model_count; // 0x0c
-  i32 loaded_model_count;    // 0x10
-  i32 animation_capacity;    // 0x14
-  APICHARACTERMODEL *models; // 0x18
-  i16 *playermodelids;       // 0x1c
-  APICHARDATA *char_data;    // 0x20
-  void *animations;          // 0x24
-  u32 pad28[(0x34 - 0x28) / 4];
-  void *set_creature_lights; // 0x34
-};
-
-// GLOBAL: LEGOBATMAN 0x00a94740
-APICHARSYS_s *apicharsys;
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 
@@ -117,9 +188,6 @@ u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation) {
     return ((CHARACTERANIM_s *)model->model_data_a[animation])->flags;
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x0095ea5c
-static i32 AnimBlendMode = 1;
 
 // FUNCTION: LEGOBATMAN 0x00596020
 void SetAnimBlendMode(i32 mode) { AnimBlendMode = mode; }
@@ -219,8 +287,6 @@ void APIObjectDestroyAll(APIOBJECTSYS_s *system) {
 
 u32 NuRandInt(void);
 static f32 NuFdiv(f32 a, f32 b);
-
-#include "gameobject_unk.h"
 
 extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
                           i32 scan_flags);
@@ -448,9 +514,6 @@ void APIObjectVelocities(GameObject_s *object) {
         NuFsqrt(object->velocity.y * object->velocity.y + horizontal_squared);
   }
 }
-
-f32 MINFORCEAPART = 0.333f;
-f32 MAXFORCEAPART = 0.666f;
 #define U64_PAIR(x) (x)
 
 // FUNCTION: LEGOBATMAN 0x00596960
@@ -653,16 +716,8 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
   }
 }
 
-#include "../nu2api/numath/nuinline_unk.h"
-#include "../nu2api/numath/nutrig_unk.h"
-
 struct Unk_AIPacketObj;
 typedef Unk_AIPacketObj APIOBJECT_s;
-
-// GLOBAL: LEGOBATMAN 0x0095ea60
-i32 g_unk0095ea60 = 1;
-// GLOBAL: LEGOBATMAN 0x00a9473c
-f32 (*g_unk00a9473c)(f32, f32, f32);
 
 // FUNCTION: LEGOBATMAN 0x00597080
 i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
@@ -948,10 +1003,6 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
   return ParticlesPerFrame(particles_per_second / 60.0f, frame_time);
 }
 
-#include "../nu2api/nucore/nustring.h"
-#include "../nu2api/numath/nuinline_unk.h"
-#include "../nu2api/numath/nutrig_unk.h"
-
 // FUNCTION: LEGOBATMAN 0x00597e10
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {
   for (i32 index = debris_sys->named_count; index < debris_sys->capacity;
@@ -1116,7 +1167,7 @@ i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
 }
 
 // GLOBAL: LEGOBATMAN 0x02a14dc8
-void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *);
+extern void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *);
 
 // FUNCTION: LEGOBATMAN 0x00598230
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *)) {
@@ -1512,9 +1563,6 @@ struct Unk598e00Sys {
   i32 count;
 };
 
-i32 g_unk00a94744;
-i32 g_unk00a94748;
-
 static inline i32 CopyLen598e00(char *dst, const char *src) {
   i32 n = 0;
   while (src[n] != 0) {
@@ -1618,14 +1666,6 @@ static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a94754
-i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation,
-                      char *path);
-// GLOBAL: LEGOBATMAN 0x00a94758
-void *RedirectAnimList;
-// GLOBAL: LEGOBATMAN 0x0095ea68
-char RedirectAnimDir[19] = "chars\\commonanims\\";
-
 // FUNCTION: LEGOBATMAN 0x00599030
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list,
                                                    CHARACTERANIM_s *animation,
@@ -1667,7 +1707,6 @@ struct Unk5990d0Tab {
   void **b;
   void **c;
 };
-i32 g_unk00a9475c;
 
 // FUNCTION: LEGOBATMAN 0x005990d0
 static void FUN_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
@@ -1747,11 +1786,6 @@ struct NUHGOBJ_EVAL;
 NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
 void Unk_00595e80(void);
 void Unk_00595e90(void);
-
-// GLOBAL: LEGOBATMAN 0x00a9474c
-i32 g_unk00a9474c;
-// GLOBAL: LEGOBATMAN 0x00a94750
-i32 g_unk00a94750;
 // FUNCTION: LEGOBATMAN 0x00599350
 void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                             VARIPTR *buffer, VARIPTR buffer_end,
@@ -2117,7 +2151,7 @@ struct ANIMLOCATOR_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x02a14db0
-f32 animduration_blendouttime;
+extern f32 animduration_blendouttime;
 
 // FUNCTION: LEGOBATMAN 0x0059a110
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
@@ -2259,8 +2293,6 @@ void StoreLocatorCoordinates(struct CutDrawModel *model, NUMTX *world,
 }
 
 struct DwaAnim;
-// GLOBAL: LEGOBATMAN 0x0095ea64
-i32 MakeLayerList = (i32)MakeLayerList_Index;
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
                             f32 frame_a, DwaAnim *animation_b, f32 frame_b,
                             f32 blend);
@@ -2859,14 +2891,6 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source) {
   return 0;
 }
 
-struct ACTIONINFO_s {
-  char *name; // 0x00
-  u32 flags;  // 0x04
-};
-
-// GLOBAL: LEGOBATMAN 0x00a94780
-ACTIONINFO_s *APIActionInfo;
-
 // FUNCTION: LEGOBATMAN 0x0059b410
 f32 *AnimPlayingHasFlags(ANIMPACKET_s *packet, u32 flags, i32 target,
                          i32 source) {
@@ -3052,8 +3076,6 @@ void APITransparentInit(void) {
   g_unk02a14dc4->sort_priority = 0;
   NuMtlUpdate((numtl_s *)g_unk02a14dc4);
 }
-
-int g_unk00a94774;
 extern void *nurndr_forced_mtl;
 void NuSpecialMtlMap(int count, void **materials);
 void NuSpecialConstAlpha(int enabled, float alpha);
@@ -3110,33 +3132,6 @@ void FUN_0059b860(struct CutDrawHier *hierarchy_, int world, int render_count,
     indices[zero] = 0;
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00a94760
-i32 drawcharactermodel_nobsa;
-// GLOBAL: LEGOBATMAN 0x00a94764
-i32 drawcharactermodel_noani;
-// GLOBAL: LEGOBATMAN 0x00a94768
-i32 drawcharactermodel_restpose;
-// GLOBAL: LEGOBATMAN 0x00a9476c
-i32 drawcharactermodel_keepmergeaction;
-// GLOBAL: LEGOBATMAN 0x00a94770
-i32 drawcharactermodel_locatorsupdated;
-// GLOBAL: LEGOBATMAN 0x00a94778
-void (*APIObjResetShadowMapRenderingFn)(void);
-// GLOBAL: LEGOBATMAN 0x00a9477c
-void (*APIObjEnableShadowMapRenderingFn)(void);
-// GLOBAL: LEGOBATMAN 0x00a94738
-f32 g_unk00a94738;
-// GLOBAL: LEGOBATMAN 0x0095ea48
-f32 g_unk0095ea48 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x0095ea4c
-f32 g_unk0095ea4c = 2.0f;
-// GLOBAL: LEGOBATMAN 0x0095ea50
-f32 g_unk0095ea50 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x0095ea54
-f32 g_unk0095ea54 = 0.75f;
-// GLOBAL: LEGOBATMAN 0x0095ea58
-f32 g_unk0095ea58 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x029f3f60
 extern i32 g_unk029f3f60;
 
@@ -3453,14 +3448,6 @@ i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index) {
     *out_index = -1;
   return 0;
 }
-
-struct EXTRAACTIONDATA_s {
-  char *name; // 0x00
-  i32 action; // 0x04
-};
-
-// GLOBAL: LEGOBATMAN 0x00a94784
-static EXTRAACTIONDATA_s *APIExtraActionData = 0;
 
 // FUNCTION: LEGOBATMAN 0x0059c430
 void SetActionInfo(ACTIONINFO_s *action_info,

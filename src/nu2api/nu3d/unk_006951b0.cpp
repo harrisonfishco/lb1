@@ -10,13 +10,6 @@
 #include "shader_builder_unk.h"
 #include <stddef.h>
 
-// FUNCTION: LEGOBATMAN 0x006951b0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006951b0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // TCS layout, from saga-pc gamelib/util/CRC16.h
 class CRC16 {
 public:
@@ -25,11 +18,24 @@ public:
   static u32 hashInverse(const unsigned char *, i32);
 };
 
+// GLOBAL: LEGOBATMAN 0x0086f904
+f32 g_clampMax_86f904 = 15.96875f;
+// GLOBAL: LEGOBATMAN 0x0086f908
+f64 g_clampLimit_86f908 = 15.96875;
+// GLOBAL: LEGOBATMAN 0x0099a98c
+u32 ShaderProgramHashPC[4] = {0xd77b321a, 0xcb8728ea, 0x7756387b, 0xa06153ad};
 // GLOBAL: LEGOBATMAN 0x00ad3c30
-u32 CRC16TablePC[256];
+u32 CRC16TablePC[256] = {0};
 // Constructed at start-up to fill the table.
 // GLOBAL: LEGOBATMAN 0x00ad4030
 CRC16 g_unk00ad4030;
+
+// FUNCTION: LEGOBATMAN 0x006951b0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_006951b0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 // FUNCTION: LEGOBATMAN 0x006951d0
 ShaderBuilderGen *ShaderBuilderGen::ScalarDelete(u32 flags) {
@@ -727,9 +733,6 @@ void Unk_InlineUser_00695d50(Unk00695d50Src *s) {
   NuColourUnpackToFloats(s->c[2], o + 8, s->a[2]);
   NuColourUnpackToFloats(s->c[3], o + 12, s->a[3]);
 }
-
-f32 g_clampMax_86f904 = 15.96875f;
-f64 g_clampLimit_86f908 = 15.96875;
 
 static inline f32 ClampF32(f32 x) {
   return x < 0.0f ? 0.0f : (x > g_clampLimit_86f908 ? g_clampMax_86f904 : x);

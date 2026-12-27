@@ -8,15 +8,55 @@
 #include "nu3d_types.h"
 #include <stddef.h>
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00528690
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// GLOBAL: LEGOBATMAN 0x009d17b0
-u8 PS2_SCRATCH_BASE[0x4000];
+struct BGPROC_HANDLER {
+  BGPROC_HANDLER *next;  // 0x0
+  u32 unk4;              // 0x4
+  void (*handler)(void); // 0x8
+};
+// One half of a 16-byte PS2 DMA tag: the transfer words, then the two VIF
+// codes.
+struct DmaTagHalfPc {
+  u32 word0;
+  u32 word1;
+};
+struct DmaTagPc {
+  DmaTagHalfPc transfer;
+  DmaTagHalfPc vif_codes;
+};
+extern u8 PS2_SCRATCH_BASE[0x4000];
 
 // GLOBAL: LEGOBATMAN 0x0094d4a0
 static u8 *ps2_scratch_free = PS2_SCRATCH_BASE;
+// GLOBAL: LEGOBATMAN 0x0094d5a0
+DmaTagPc g_dmaTag0094d5a0 = {{0x60000000}};
+// GLOBAL: LEGOBATMAN 0x009d1798
+i32 g_unk009d1798 = 0;
+// GLOBAL: LEGOBATMAN 0x009d17b0
+u8 PS2_SCRATCH_BASE[0x4000] = {0};
+// GLOBAL: LEGOBATMAN 0x009d57b0
+u32 *g_dmaPacket009d57b0 = 0;
+// GLOBAL: LEGOBATMAN 0x009d57b8
+NUMTX g_unk009d57b8 = {0};
+// GLOBAL: LEGOBATMAN 0x009d57fc
+i32 PcHandlersRunning = 0;
+// GLOBAL: LEGOBATMAN 0x009d5808
+BGPROC_HANDLER *PcFrameHandlers = 0;
+// GLOBAL: LEGOBATMAN 0x009d580c
+i32 g_unk009d580c = 0;
+// GLOBAL: LEGOBATMAN 0x009d5810
+i32 PcVBlankHandlersEnabled = 0;
+// GLOBAL: LEGOBATMAN 0x009d5818
+BGPROC_HANDLER *PcVBlankHandlers = 0;
+// GLOBAL: LEGOBATMAN 0x009d5824
+int nu_current_thread_id = 0;
+// GLOBAL: LEGOBATMAN 0x009d5834
+i32 g_unk009d5834 = 0;
+// GLOBAL: LEGOBATMAN 0x009d5844
+volatile i32 nuapi_forced_frame_time = 0;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00528690
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x005286b0
 void Unk_005286b0(void) {}
@@ -50,25 +90,6 @@ void Unk_00528740(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00528750
 void Unk_00528750(void) {}
-
-struct BGPROC_HANDLER {
-  BGPROC_HANDLER *next;  // 0x0
-  u32 unk4;              // 0x4
-  void (*handler)(void); // 0x8
-};
-
-// GLOBAL: LEGOBATMAN 0x009d57fc
-i32 PcHandlersRunning;
-// GLOBAL: LEGOBATMAN 0x009d5808
-BGPROC_HANDLER *PcFrameHandlers;
-// GLOBAL: LEGOBATMAN 0x009d580c
-i32 g_unk009d580c;
-// GLOBAL: LEGOBATMAN 0x009d5810
-i32 PcVBlankHandlersEnabled;
-// GLOBAL: LEGOBATMAN 0x009d5818
-BGPROC_HANDLER *PcVBlankHandlers;
-// GLOBAL: LEGOBATMAN 0x009d5844
-volatile i32 nuapi_forced_frame_time;
 
 // FUNCTION: LEGOBATMAN 0x00528760
 i32 BgProcRunHandlers(void) {
@@ -224,24 +245,6 @@ i32 Unk_00528a00(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00528a10
 void Unk_00528a10(void) {}
 
-// One half of a 16-byte PS2 DMA tag: the transfer words, then the two VIF
-// codes.
-struct DmaTagHalfPc {
-  u32 word0;
-  u32 word1;
-};
-
-struct DmaTagPc {
-  DmaTagHalfPc transfer;
-  DmaTagHalfPc vif_codes;
-};
-
-// GLOBAL: LEGOBATMAN 0x0094d5a0
-DmaTagPc g_dmaTag0094d5a0 = {{0x60000000}};
-
-// GLOBAL: LEGOBATMAN 0x009d57b0
-u32 *g_dmaPacket009d57b0;
-
 // FUNCTION: LEGOBATMAN 0x00528a20
 void Unk_00528a20(void) {}
 
@@ -272,9 +275,6 @@ u32 *FUN_00528a70(u32 *packet, u32 vif_code0, u32 vif_code1) {
 // FUNCTION: LEGOBATMAN 0x00528ab0
 void Unk_00528ab0(void) {}
 
-// GLOBAL: LEGOBATMAN 0x009d1798
-i32 g_unk009d1798;
-
 // FUNCTION: LEGOBATMAN 0x00528ac0
 i32 Unk_00528ac0(void) { return g_unk009d1798; }
 
@@ -284,14 +284,8 @@ void Unk_00528ad0(void) {}
 // FUNCTION: LEGOBATMAN 0x00528ae0
 i32 Unk_00528ae0(void) { return 0; }
 
-// GLOBAL: LEGOBATMAN 0x009d5834
-i32 g_unk009d5834;
-
 // FUNCTION: LEGOBATMAN 0x00528af0
 void Unk_00528af0(void) { g_unk009d5834 = 1; }
-
-// GLOBAL: LEGOBATMAN 0x009d57b8
-NUMTX g_unk009d57b8;
 
 // FUNCTION: LEGOBATMAN 0x00528b00
 void Unk_00528b00(NUVEC *out, NUVEC *in) {

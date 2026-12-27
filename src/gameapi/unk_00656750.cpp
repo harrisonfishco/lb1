@@ -6,6 +6,13 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x009672e0
+u8 g_unk009672e0 = 40;
+// GLOBAL: LEGOBATMAN 0x009672e4
+u8 g_unk009672e4 = 40;
+// GLOBAL: LEGOBATMAN 0x009672e8
+u8 g_unk009672e8 = 35;
+
 // FUNCTION: LEGOBATMAN 0x00656750
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -217,7 +224,8 @@ struct Obj00656ba0 {
 
   void Set(i32 unused, i32 randomise, i32 flag);
 };
-i32 g_unk00967214 = 1;
+// GLOBAL: LEGOBATMAN 0x00967214
+extern i32 g_unk00967214;
 
 // FUNCTION: LEGOBATMAN 0x006569e0
 int LightningManager::AddId(void *id) {
@@ -405,13 +413,6 @@ struct World00656ce0 {
   World00656ce0List *list;
 };
 struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-
-// GLOBAL: LEGOBATMAN 0x009672e0
-u8 g_unk009672e0 = 40;
-// GLOBAL: LEGOBATMAN 0x009672e4
-u8 g_unk009672e4 = 40;
-// GLOBAL: LEGOBATMAN 0x009672e8
-u8 g_unk009672e8 = 35;
 void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
                      u32 colour, void *material);
 

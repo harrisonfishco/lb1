@@ -36,53 +36,10 @@ typedef struct tertype {
   u8 flags;         // 0x62
   u8 normal_flags;  // 0x63
 } TERRAIN_SHAPE;
-
-typedef union TERRAIN_SCAN_WORD {
-  struct {
-    i16 shape_count;
-    i16 terrain_group;
-  } header;
-  TERRAIN_SHAPE *shape;
-  u32 opaque_bits;
-} TERRAIN_SCAN_WORD;
-
-#define TERRAIN_SHAPE_MATERIAL_OK(shape, mask)                                 \
-  ((shape)->material[1] == 0 || ((shape)->material[1] & (mask)) != 0)
-#define TERRAIN_GROUP_PLATFORM(group) (CurTerr->platforms[(group)->scene_index])
-#define TERRAIN_GROUP_MATRIX(group) (TERRAIN_GROUP_PLATFORM(group).scene_object)
-
-enum {
-  NUTRIGTABLE_COUNT = 32768,
-  TERRAIN_HIT_TYPE_NONE = 0,
-  TERRAIN_HIT_TYPE_FACE = 1,
-  TERRAIN_HIT_TYPE_CYLINDER = 2,
-  TERRAIN_HIT_TYPE_VERTEX = 3,
-  TERRAIN_HIT_TYPE_SPHERE = 4,
-  TERRAIN_HIT_TYPE_SECOND_NORMAL = 16,
-  TERRAIN_HIT_TYPE_CLASS_MASK = 15,
-  TERRAIN_HIT_EDGE_0_1 = 1,
-  TERRAIN_HIT_EDGE_2_0 = 3,
-  TERRAIN_HIT_EDGE_1_2 = 2,
-  TERRAIN_HIT_EDGE_1_3 = 4,
-  TERRAIN_HIT_EDGE_3_2 = 5,
-  TERRAIN_TRACK_FLAG_CONNECTED = 1,
-  TERRAIN_TRACK_CONTACT_ACTIVE = 4,
-  TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL = 1,
-  TERRAIN_SURFACE_CLASS_MASK = 0x7c,
-  TERRAIN_SURFACE_CLASS_WALL_OVERRIDE = 4,
-  TERRAIN_IMPACT_RESULT_WALL = 1,
-  TERRAIN_IMPACT_RESULT_GROUND = 2,
-  TERRAIN_IMPACT_RESULT_STATIC_WALL = 16,
-  TERRAIN_CHUNK_GROUP_SECONDARY = 1,
-  TERRAIN_PLATFORM_FLAG_ROTATING = 1,
-  TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED = 4
-};
-
 typedef struct TERRAIN_SPHERE {
   NUVEC position;
   f32 radius;
 } TERRAIN_SPHERE;
-
 typedef struct TERRAIN_IMPACT_RECORD {
   NUVEC position;
   NUVEC normal;    // 0x0c
@@ -90,7 +47,6 @@ typedef struct TERRAIN_IMPACT_RECORD {
   u8 flags;        // 0x1a
   u8 normal_flags; // 0x1b
 } TERRAIN_IMPACT_RECORD;
-
 typedef struct TerrainQuery_s {
   u32 flags;
   NUVEC start_position;           // 0x04
@@ -137,7 +93,6 @@ typedef struct TerrainQuery_s {
   u32 pad_0x12c[0x1c / 4];
   u8 scan_list_storage[0x800]; // 0x148
 } TerrainQuery_s;
-
 typedef struct TERRAIN_GROUP {
   NUVEC origin;       // 0x00
   void *data;         // 0x0c
@@ -149,7 +104,6 @@ typedef struct TERRAIN_GROUP {
   i16 field_0x32;
   f32 radius; // 0x34
 } TERRAIN_GROUP;
-
 typedef struct TERRAIN_PLATFORM {
   NUMTX previous_matrix;
   NUMTX *scene_object; // 0x40
@@ -173,7 +127,6 @@ typedef struct TERRAIN_PLATFORM {
   f32 bounce_damping;  // 0x64
   u32 *instance_flags; // 0x68
 } TERRAIN_PLATFORM;
-
 typedef struct TERRAIN_TRACK_SLOT {
   void *id;
   i16 platform_index; // 0x04
@@ -182,27 +135,23 @@ typedef struct TERRAIN_TRACK_SLOT {
   i16 wall_contact_state;
   NUVEC impact_normal; // 0x0c
 } TERRAIN_TRACK_SLOT;
-
 typedef struct TERRAIN_AXIS_FREEDOM_SHAPE {
   NUVEC offset;
   f32 angle; // 0x0c
   f32 radius;
 } TERRAIN_AXIS_FREEDOM_SHAPE;
-
 typedef struct nuvec4_s {
   f32 x;
   f32 y;
   f32 z;
   f32 w;
 } NUVEC4;
-
 typedef struct TERRAIN_SKIN_BLEND {
   NUMTX end_matrix;            // 0x00
   NUVEC row_amplitude;         // 0x40
   u8 pad_0x4c[4];              // 0x4c
   NUVEC translation_amplitude; // 0x50
 } TERRAIN_SKIN_BLEND;
-
 typedef struct PLATSKININFO {
   NUMTX *matrix;
   TERRAIN_SKIN_BLEND *skin_data;
@@ -214,12 +163,211 @@ typedef struct PLATSKININFO {
   i16 flags;
   i16 mirrored;
 } PLATSKININFO;
-
 typedef struct SKINMEMINFO {
   i32 last_use;   // TerrainUpadteCnt when the slot was last used
   i16 skin_index; // PlatSkinInfo index in the slot, or -1
   i16 pad;
 } SKINMEMINFO;
+typedef struct PLATCALLBACK {
+  void (*function)(void *);
+  void *argument;
+} PLATCALLBACK;
+typedef struct TERRAIN_SPATIAL_NODE {
+  u16 point_count;   // 0x0
+  u16 material_mask; // 0x2
+  NUVEC points[1];   // 0x4
+} TERRAIN_SPATIAL_NODE;
+typedef struct TERRPICKUPSET {
+  TERRAIN_GROUP *groups; // 0x00
+  void *shape_data;
+  i32 group_count;
+  i16 group_for_type[128];             // 0x0c
+  TERRAIN_PLATFORM platforms[32];      // 0x10c
+  TERRAIN_SPATIAL_NODE *spatial_nodes; // 0xe8c
+  u8 pad_0xe90[0xa490 - 0xe90];
+} TERRPICKUPSET;
+typedef struct TERRAIN_WALL_POINT {
+  NUVEC position;
+  u8 material[4]; // 0x0c
+} TERRAIN_WALL_POINT;
+
+// GLOBAL: LEGOBATMAN 0x0095df4c
+i32 g_unk_0095df4c = 2;
+// GLOBAL: LEGOBATMAN 0x0095df6c
+static i32 PlatSkinResetTotal = -1;
+// GLOBAL: LEGOBATMAN 0x0095df70
+static i32 TerrPlatDis = -1;
+// GLOBAL: LEGOBATMAN 0x0095df74
+static f32 TerConTol = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0095df78
+f32 TerrPlatScanDist = 10.0f;
+// GLOBAL: LEGOBATMAN 0x0095df7c
+i32 SkinFlipTab[8] = {0, 1, 2, 3, 0, 2, 1, 3};
+// GLOBAL: LEGOBATMAN 0x0095df9c
+static char *errstr[] = {"ERR_UNKNOWN",   "ERR_NOTERR", "ERR_MAXTERLIST",
+                         "ERR_MAXTERR",   "ERR_INOUT",  "ERR_PLATSKINMAX",
+                         "ERR_NOINSTANCE"};
+// GLOBAL: LEGOBATMAN 0x009e8190
+static TERRAIN_SHAPE *EShadRoofPoly = 0;
+// GLOBAL: LEGOBATMAN 0x009e894c
+static u16 EShadRoofValid = 0;
+// GLOBAL: LEGOBATMAN 0x009e894f
+static u8 TerrWallInfo = 0;
+// GLOBAL: LEGOBATMAN 0x009e8978
+static void *crashdata = 0;
+// GLOBAL: LEGOBATMAN 0x009e8980
+static i32 platinrange = 0;
+// GLOBAL: LEGOBATMAN 0x009e89b8
+static NUVEC EShadRoofNorm = {0};
+// GLOBAL: LEGOBATMAN 0x009e89c8
+static PLATCALLBACK PlatCallback[8] = {0};
+// GLOBAL: LEGOBATMAN 0x009e9368
+static TERRAIN_SPHERE SphereData[16] = {0};
+// GLOBAL: LEGOBATMAN 0x009e9534
+static TERRAIN_SHAPE *ShadRoofPoly = 0;
+// GLOBAL: LEGOBATMAN 0x009e9538
+static i32 PlatCrush = 0;
+// GLOBAL: LEGOBATMAN 0x009e953c
+static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape = 0;
+// GLOBAL: LEGOBATMAN 0x009e9564
+static TerrainQuery_s *TerI = 0;
+// GLOBAL: LEGOBATMAN 0x009e9568
+static i32 PlatSkinMax = 0;
+// GLOBAL: LEGOBATMAN 0x009eae8c
+static i16 ShadRoofGroup = 0;
+// GLOBAL: LEGOBATMAN 0x009eaea0
+static i32 WallSplCount = 0;
+// GLOBAL: LEGOBATMAN 0x009eaea8
+static TERRPICKUPSET *PickupTerr = 0;
+// GLOBAL: LEGOBATMAN 0x009eaec0
+static u16 ShadRoofValid = 0;
+// GLOBAL: LEGOBATMAN 0x009eaee4
+static TERRAIN_SHAPE *ScaleTerrain = 0;
+// GLOBAL: LEGOBATMAN 0x009eaee8
+static u8 TerrWallTab[4] = {0};
+// GLOBAL: LEGOBATMAN 0x009eaef0
+static i32 PlatSkinMaxStore = 0;
+// GLOBAL: LEGOBATMAN 0x009eaef4
+static u8 *PlatSkinMem = 0;
+// GLOBAL: LEGOBATMAN 0x009f5ef8
+static TERRAIN_WALL_POINT *WallSplList = 0;
+// GLOBAL: LEGOBATMAN 0x009f5efc
+static i16 NuTerrPlatsOff = 0;
+// GLOBAL: LEGOBATMAN 0x009f7888
+static TERRAIN_SHAPE *ShadPoly = 0;
+// GLOBAL: LEGOBATMAN 0x009f788c
+static i16 ecastnum = 0;
+// GLOBAL: LEGOBATMAN 0x009f7898
+static i32 TerrainUpadteCnt = 0;
+// GLOBAL: LEGOBATMAN 0x009f789c
+static i32 PlatSkinMaxSize = 0;
+// GLOBAL: LEGOBATMAN 0x009f78e0
+static NUVEC ShadRoofNorm = {0};
+// GLOBAL: LEGOBATMAN 0x009f78f0
+static i32 curSphereter = 0;
+// GLOBAL: LEGOBATMAN 0x009f78f8
+static TERRAIN_SHAPE PlatImpactTer = {0};
+// GLOBAL: LEGOBATMAN 0x009f79b8
+static TERRAIN_SHAPE *EShadPoly = 0;
+// GLOBAL: LEGOBATMAN 0x009f7a54
+static i32 TerrPolyObj = 0;
+// GLOBAL: LEGOBATMAN 0x009f7a98
+static u16 eshadhit = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f7cc
+static u8 *PlatSkinMemEnd = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f7e8
+static TERRAIN_SHAPE TerrPolyInfo = {0};
+// GLOBAL: LEGOBATMAN 0x00a0f86c
+static i32 PlatSkinCnt = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f870
+static f32 TerrWallDeflectYScale = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a0f874
+static f32 wallover = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a0f87c
+static i16 EShadRoofGroup = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f8c0
+static i32 TerrShapeAdjCnt = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f8c4
+static PLATSKININFO *PlatSkinInfo = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f8c8
+static TERRAIN_TRACK_SLOT *CurTrackInfo = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f8ec
+static void *TempScanStack = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f9bc
+static i32 PlatCodeCallback = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f9c8
+static TERRAIN_SHAPE *TerrPoly = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f9cc
+static u16 shadhit = 0;
+// GLOBAL: LEGOBATMAN 0x00a0fa3c
+static i32 TerImpactDataMax = 0;
+// GLOBAL: LEGOBATMAN 0x00a0fa40
+static i32 *TerImpactDataCount = 0;
+// GLOBAL: LEGOBATMAN 0x00a0fa44
+static void *TempStackPtr = 0;
+// GLOBAL: LEGOBATMAN 0x00a0fa48
+static TERRAIN_SHAPE **TerrOverRideScan = 0;
+// GLOBAL: LEGOBATMAN 0x00a0fa4c
+static i32 curPickInst = 0;
+// GLOBAL: LEGOBATMAN 0x00a28ab0
+static i32 PlatImpactId = 0;
+// GLOBAL: LEGOBATMAN 0x00a28ad8
+static NUVEC PlatImpactNorm = {0};
+// GLOBAL: LEGOBATMAN 0x00a28b08
+static i16 castnum = 0;
+// GLOBAL: LEGOBATMAN 0x00a28b0c
+static i32 terraincnt = 0;
+// GLOBAL: LEGOBATMAN 0x00a28b24
+static SKINMEMINFO *SkinMemInfo = 0;
+// GLOBAL: LEGOBATMAN 0x00a28b48
+f32 g_audioVersion = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a29570
+static void *ScaleTerrainT1 = 0;
+// GLOBAL: LEGOBATMAN 0x00a29574
+static void *ScaleTerrainT2 = 0;
+// GLOBAL: LEGOBATMAN 0x00a29578
+static TERRAIN_IMPACT_RECORD *TerImpactData = 0;
+
+typedef union TERRAIN_SCAN_WORD {
+  struct {
+    i16 shape_count;
+    i16 terrain_group;
+  } header;
+  TERRAIN_SHAPE *shape;
+  u32 opaque_bits;
+} TERRAIN_SCAN_WORD;
+
+#define TERRAIN_SHAPE_MATERIAL_OK(shape, mask)                                 \
+  ((shape)->material[1] == 0 || ((shape)->material[1] & (mask)) != 0)
+#define TERRAIN_GROUP_PLATFORM(group) (CurTerr->platforms[(group)->scene_index])
+#define TERRAIN_GROUP_MATRIX(group) (TERRAIN_GROUP_PLATFORM(group).scene_object)
+
+enum {
+  NUTRIGTABLE_COUNT = 32768,
+  TERRAIN_HIT_TYPE_NONE = 0,
+  TERRAIN_HIT_TYPE_FACE = 1,
+  TERRAIN_HIT_TYPE_CYLINDER = 2,
+  TERRAIN_HIT_TYPE_VERTEX = 3,
+  TERRAIN_HIT_TYPE_SPHERE = 4,
+  TERRAIN_HIT_TYPE_SECOND_NORMAL = 16,
+  TERRAIN_HIT_TYPE_CLASS_MASK = 15,
+  TERRAIN_HIT_EDGE_0_1 = 1,
+  TERRAIN_HIT_EDGE_2_0 = 3,
+  TERRAIN_HIT_EDGE_1_2 = 2,
+  TERRAIN_HIT_EDGE_1_3 = 4,
+  TERRAIN_HIT_EDGE_3_2 = 5,
+  TERRAIN_TRACK_FLAG_CONNECTED = 1,
+  TERRAIN_TRACK_CONTACT_ACTIVE = 4,
+  TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL = 1,
+  TERRAIN_SURFACE_CLASS_MASK = 0x7c,
+  TERRAIN_SURFACE_CLASS_WALL_OVERRIDE = 4,
+  TERRAIN_IMPACT_RESULT_WALL = 1,
+  TERRAIN_IMPACT_RESULT_GROUND = 2,
+  TERRAIN_IMPACT_RESULT_STATIC_WALL = 16,
+  TERRAIN_CHUNK_GROUP_SECONDARY = 1,
+  TERRAIN_PLATFORM_FLAG_ROTATING = 1,
+  TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED = 4
+};
 
 extern f32 NuTrigTable[32768];
 
@@ -270,27 +418,6 @@ typedef struct TERRSET {
   i32 max_platforms;                    // 0xa48c
 } TERRSET;
 
-typedef struct PLATCALLBACK {
-  void (*function)(void *);
-  void *argument;
-} PLATCALLBACK;
-
-typedef struct TERRAIN_SPATIAL_NODE {
-  u16 point_count;   // 0x0
-  u16 material_mask; // 0x2
-  NUVEC points[1];   // 0x4
-} TERRAIN_SPATIAL_NODE;
-
-typedef struct TERRPICKUPSET {
-  TERRAIN_GROUP *groups; // 0x00
-  void *shape_data;
-  i32 group_count;
-  i16 group_for_type[128];             // 0x0c
-  TERRAIN_PLATFORM platforms[32];      // 0x10c
-  TERRAIN_SPATIAL_NODE *spatial_nodes; // 0xe8c
-  u8 pad_0xe90[0xa490 - 0xe90];
-} TERRPICKUPSET;
-
 // One 0x34-byte descriptor per chunk of a .ter file; chunk_count is only
 // meaningful in the first.
 typedef struct TERRAIN_FILE_CHUNK {
@@ -314,11 +441,6 @@ typedef struct TERRAIN_SHAPE_BATCH {
   f32 min_z;
   f32 max_z;
 } TERRAIN_SHAPE_BATCH;
-
-typedef struct TERRAIN_WALL_POINT {
-  NUVEC position;
-  u8 material[4]; // 0x0c
-} TERRAIN_WALL_POINT;
 
 typedef struct TERRAIN_HANDLE_WALL_PAIR {
   TERRAIN_WALL_POINT *first;
@@ -363,120 +485,18 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
 
 // GLOBAL: LEGOBATMAN 0x009f78f4
 TERRSET *CurTerr;
-// GLOBAL: LEGOBATMAN 0x009e9564
-static TerrainQuery_s *TerI;
 // GLOBAL: LEGOBATMAN 0x009e89c4
 i32 terrhitflags;
 // GLOBAL: LEGOBATMAN 0x009eae94
 NUVEC TerrWallNorm;
-// GLOBAL: LEGOBATMAN 0x009eaea8
-static TERRPICKUPSET *PickupTerr;
-// GLOBAL: LEGOBATMAN 0x00a0f9c8
-static TERRAIN_SHAPE *TerrPoly;
-// GLOBAL: LEGOBATMAN 0x009e894f
-static u8 TerrWallInfo;
-// GLOBAL: LEGOBATMAN 0x009eaee8
-static u8 TerrWallTab[4];
-// GLOBAL: LEGOBATMAN 0x009f7888
-static TERRAIN_SHAPE *ShadPoly;
-// GLOBAL: LEGOBATMAN 0x009f79b8
-static TERRAIN_SHAPE *EShadPoly;
-// GLOBAL: LEGOBATMAN 0x009e9534
-static TERRAIN_SHAPE *ShadRoofPoly;
-// GLOBAL: LEGOBATMAN 0x009e8190
-static TERRAIN_SHAPE *EShadRoofPoly;
-// GLOBAL: LEGOBATMAN 0x009f5efc
-static i16 NuTerrPlatsOff;
-// GLOBAL: LEGOBATMAN 0x00a28b08
-static i16 castnum;
-// GLOBAL: LEGOBATMAN 0x009f7a54
-static i32 TerrPolyObj;
-// GLOBAL: LEGOBATMAN 0x009f78f0
-static i32 curSphereter;
-// GLOBAL: LEGOBATMAN 0x009e9368
-static TERRAIN_SPHERE SphereData[16];
-// GLOBAL: LEGOBATMAN 0x00a0f7e8
-static TERRAIN_SHAPE TerrPolyInfo;
-// GLOBAL: LEGOBATMAN 0x009e8978
-static void *crashdata;
-// GLOBAL: LEGOBATMAN 0x00a28ab0
-static i32 PlatImpactId;
-// GLOBAL: LEGOBATMAN 0x009f78f8
-static TERRAIN_SHAPE PlatImpactTer;
-// GLOBAL: LEGOBATMAN 0x00a28ad8
-static NUVEC PlatImpactNorm;
-// GLOBAL: LEGOBATMAN 0x009e9538
-static i32 PlatCrush;
-// GLOBAL: LEGOBATMAN 0x00a0f8ec
-static void *TempScanStack;
-// GLOBAL: LEGOBATMAN 0x00a0fa44
-static void *TempStackPtr;
-// GLOBAL: LEGOBATMAN 0x0095df70
-static i32 TerrPlatDis = -1;
 // GLOBAL: LEGOBATMAN 0x009eaec4
 i32 edpp_page_used[8]; // edpp page in use
 // GLOBAL: LEGOBATMAN 0x00a0f84c
 struct nugscn_s *EdppPageScenes[8]; // edpp page argument
-// GLOBAL: LEGOBATMAN 0x0095df4c
-i32 g_unk_0095df4c = 2;
-// GLOBAL: LEGOBATMAN 0x00a29578
-static TERRAIN_IMPACT_RECORD *TerImpactData;
-// GLOBAL: LEGOBATMAN 0x00a0fa40
-static i32 *TerImpactDataCount;
-// GLOBAL: LEGOBATMAN 0x00a0fa3c
-static i32 TerImpactDataMax;
-// GLOBAL: LEGOBATMAN 0x0095df74
-static f32 TerConTol = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00a0f870
-static f32 TerrWallDeflectYScale;
-// GLOBAL: LEGOBATMAN 0x00a0f8c0
-static i32 TerrShapeAdjCnt;
-// GLOBAL: LEGOBATMAN 0x009e9568
-static i32 PlatSkinMax;
-// GLOBAL: LEGOBATMAN 0x00a0f8c4
-static PLATSKININFO *PlatSkinInfo;
-// GLOBAL: LEGOBATMAN 0x009eaef4
-static u8 *PlatSkinMem;
-// GLOBAL: LEGOBATMAN 0x00a0f7cc
-static u8 *PlatSkinMemEnd;
-// GLOBAL: LEGOBATMAN 0x009f789c
-static i32 PlatSkinMaxSize;
-// GLOBAL: LEGOBATMAN 0x00a0f86c
-static i32 PlatSkinCnt;
-// GLOBAL: LEGOBATMAN 0x0095df6c
-static i32 PlatSkinResetTotal = -1;
-// GLOBAL: LEGOBATMAN 0x009eaef0
-static i32 PlatSkinMaxStore;
-// GLOBAL: LEGOBATMAN 0x00a28b24
-static SKINMEMINFO *SkinMemInfo;
-// GLOBAL: LEGOBATMAN 0x009f7898
-static i32 TerrainUpadteCnt;
-// GLOBAL: LEGOBATMAN 0x009eaee4
-static TERRAIN_SHAPE *ScaleTerrain;
-// GLOBAL: LEGOBATMAN 0x00a29570
-static void *ScaleTerrainT1;
-// GLOBAL: LEGOBATMAN 0x00a29574
-static void *ScaleTerrainT2;
-// GLOBAL: LEGOBATMAN 0x009f5ef8
-static TERRAIN_WALL_POINT *WallSplList;
-// GLOBAL: LEGOBATMAN 0x009eaea0
-static i32 WallSplCount;
 // GLOBAL: LEGOBATMAN 0x00a2956c
 i32 WallSplinesOnly;
 // GLOBAL: LEGOBATMAN 0x00a29568
 i32 IgnoreWallSplines;
-// GLOBAL: LEGOBATMAN 0x00a28b0c
-static i32 terraincnt;
-// GLOBAL: LEGOBATMAN 0x009e8980
-static i32 platinrange;
-// GLOBAL: LEGOBATMAN 0x0095df78
-f32 TerrPlatScanDist = 10.0f;
-// GLOBAL: LEGOBATMAN 0x00a0f9bc
-static i32 PlatCodeCallback;
-// GLOBAL: LEGOBATMAN 0x009e89c8
-static PLATCALLBACK PlatCallback[8];
-// GLOBAL: LEGOBATMAN 0x00a0fa48
-static TERRAIN_SHAPE **TerrOverRideScan;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 NUVEC ShadNorm;
 // GLOBAL: LEGOBATMAN 0x00a28b18
@@ -487,30 +507,12 @@ f32 EShadY;
 f32 ShadRoofY;
 // GLOBAL: LEGOBATMAN 0x009eaebc
 f32 EShadRoofY;
-// GLOBAL: LEGOBATMAN 0x009f788c
-static i16 ecastnum;
-// GLOBAL: LEGOBATMAN 0x00a0f9cc
-static u16 shadhit;
-// GLOBAL: LEGOBATMAN 0x009f7a98
-static u16 eshadhit;
-// GLOBAL: LEGOBATMAN 0x00a0f874
-static f32 wallover;
 // GLOBAL: LEGOBATMAN 0x009f7800
 extern i32 plathitid;
-// GLOBAL: LEGOBATMAN 0x00a0fa4c
-static i32 curPickInst;
-// GLOBAL: LEGOBATMAN 0x00a0f8c8
-static TERRAIN_TRACK_SLOT *CurTrackInfo;
-// GLOBAL: LEGOBATMAN 0x009e953c
-static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
 // GLOBAL: LEGOBATMAN 0x009f7a58
 NUMTX tertempmat;
 // GLOBAL: LEGOBATMAN 0x009e956c
 NUVEC4 tertempvec4;
-// GLOBAL: LEGOBATMAN 0x0095df9c
-static char *errstr[] = {"ERR_UNKNOWN",   "ERR_NOTERR", "ERR_MAXTERLIST",
-                         "ERR_MAXTERR",   "ERR_INOUT",  "ERR_PLATSKINMAX",
-                         "ERR_NOINSTANCE"};
 
 // FUNCTION: LEGOBATMAN 0x00562c90
 i32 edppGetNewPage(void *arg) {
@@ -2333,8 +2335,6 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
   return result;
 }
 
-i32 SkinFlipTab[8] = {0, 1, 2, 3, 0, 2, 1, 3};
-
 // FUNCTION: LEGOBATMAN 0x00566b60
 void SkinPlatform(TERRAIN_GROUP *group, TERRAIN_SKIN_STREAM *output,
                   PLATSKININFO *info) {
@@ -3092,19 +3092,6 @@ void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
   group_header->header.shape_count = 0;
   group_header->header.terrain_group = 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x009e894c
-static u16 EShadRoofValid;
-// GLOBAL: LEGOBATMAN 0x00a0f87c
-static i16 EShadRoofGroup;
-// GLOBAL: LEGOBATMAN 0x009e89b8
-static NUVEC EShadRoofNorm;
-// GLOBAL: LEGOBATMAN 0x009eaec0
-static u16 ShadRoofValid;
-// GLOBAL: LEGOBATMAN 0x009eae8c
-static i16 ShadRoofGroup;
-// GLOBAL: LEGOBATMAN 0x009f78e0
-static NUVEC ShadRoofNorm;
 
 // FUNCTION: LEGOBATMAN 0x005690c0
 void NewScanRot(NUVEC *position, i32 terrain_mask) {
@@ -10250,8 +10237,6 @@ void TerrainForSoundId(i32 id, void (*cb)(i32)) {
 
 // GLOBAL: LEGOBATMAN 0x00a28cf8
 i32 g_unk00a28cf8[2];
-// GLOBAL: LEGOBATMAN 0x0095df48
-i32 *g_unk0095df48 = g_unk00a28cf8;
 
 // GLOBAL: LEGOBATMAN 0x009e9530
 i16 TerrImpact;

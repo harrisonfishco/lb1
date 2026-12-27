@@ -1,11 +1,31 @@
 // gameapi/unk_00663840.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "timer_unk.h"
+#include <string.h>
+
+struct Unk663db0Entry {
+  void *key;
+  char pad[0x34];
+};
+
+// GLOBAL: LEGOBATMAN 0x00967c44
+f32 g_unk00967c44 = 0.4f;
+// GLOBAL: LEGOBATMAN 0x00967c48
+f32 g_unk00967c48 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x00ad2198
+Unk663db0Entry lbl_00ad2198[4] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad2278
+f32 g_unk00ad2278[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad2280
+i32 g_unk00ad2280 = 0;
 
 // FUNCTION: LEGOBATMAN 0x00663840
 static f32 NuSinApprox(i32 angle);
@@ -22,18 +42,8 @@ void Unk_InlineUser_00663840(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-struct Unk663db0Entry {
-  void *key;
-  char pad[0x34];
-};
-Unk663db0Entry lbl_00ad2198[4];
-
-#include <string.h>
-
 // FUNCTION: LEGOBATMAN 0x00663910
 void FUN_00663910(void) { memset(lbl_00ad2198, 0, 0xe0); }
-
-#include "../nu2api/numath/nufloat.h"
 
 struct nuhspecial_s;
 i32 ActionFromName(const char *name);
@@ -118,9 +128,6 @@ void Unk_00663930(Unk663930Ref *key, Unk663930Ref *other, const char *name,
   }
 #undef T
 }
-
-#include "../nu2api/numath/nuvec.h"
-#include "gamecamera_unk.h"
 struct Unk663ad0Obj {
   char pad0[0x5c];
   nuvec_s pos;
@@ -465,11 +472,6 @@ struct Unk663fb0Obj {
   char pad15b2[0x15c2 - 0x15b2];
   u8 b15c2;
 };
-
-// GLOBAL: LEGOBATMAN 0x00ad2278
-f32 g_unk00ad2278[2];
-// GLOBAL: LEGOBATMAN 0x00ad2280
-i32 g_unk00ad2280;
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
@@ -479,11 +481,7 @@ extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x00960e54
-i32 g_unk00960e54 = -1;
-// GLOBAL: LEGOBATMAN 0x00967c44
-f32 g_unk00967c44 = 0.4f;
-// GLOBAL: LEGOBATMAN 0x00967c48
-f32 g_unk00967c48 = 0.7f;
+extern i32 g_unk00960e54;
 // GLOBAL: LEGOBATMAN 0x0095ff24
 extern i32 obstacle_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00a95fe0

@@ -12,6 +12,120 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stdlib.h>
+// The rest of this TU is the Mac's PushBlocks file (.. PushBlocks
+// RegisterGizmo 0x60c5d0); callbacks named by their RegisterGizmo slot.
+
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nuvec_api.h"
+#include "leveldata_unk.h"
+#include "worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+struct Unk608c40Vec {
+  u32 x, y, z;
+};
+
+// GLOBAL: LEGOBATMAN 0x00962f84
+static f32 g_unk00962f84 = 0.01f;
+// GLOBAL: LEGOBATMAN 0x00962f98
+static f32 g_unk00962f98 = 20.0f; // slide slow-down
+// GLOBAL: LEGOBATMAN 0x00962f9c
+char PushBlock_OutputNameBuf[20] = "Any Complete";
+// GLOBAL: LEGOBATMAN 0x00963050
+u16 g_unk00963050 = 910;
+// GLOBAL: LEGOBATMAN 0x00963054
+f32 g_unk00963054 = 0.1f;
+// GLOBAL: LEGOBATMAN 0x00963058
+f32 g_unk00963058 = 0.25f;
+// GLOBAL: LEGOBATMAN 0x0096305c
+static f32 g_unk0096305c = 10.0f; // falling speed
+// GLOBAL: LEGOBATMAN 0x00963060
+static f32 g_unk00963060 = 1.0f; // velocity seek rate
+// GLOBAL: LEGOBATMAN 0x00963064
+static f32 g_unk00963064 = -0.001f; // ground probe offset
+// GLOBAL: LEGOBATMAN 0x00963068
+static f32 g_unk00963068 = -0.006f; // corner inset
+// GLOBAL: LEGOBATMAN 0x00963070
+static i32 g_pushblock_version = -1;
+// GLOBAL: LEGOBATMAN 0x00963078
+f32 g_unk00963078 = -0.001f;
+// GLOBAL: LEGOBATMAN 0x0096307c
+static f32 g_unk0096307c = -0.006f; // corner inset
+// GLOBAL: LEGOBATMAN 0x00963084
+i32 g_unk00963084 = -1;
+// GLOBAL: LEGOBATMAN 0x00963088
+i32 g_unk00963088 = -1;
+// GLOBAL: LEGOBATMAN 0x0096308c
+i32 g_unk0096308c = -1;
+// GLOBAL: LEGOBATMAN 0x00963090
+i32 g_unk00963090 = -1;
+// GLOBAL: LEGOBATMAN 0x00963094
+i32 g_unk00963094 = -1;
+// GLOBAL: LEGOBATMAN 0x009630a4
+i32 g_unk009630a4 = -1;
+// GLOBAL: LEGOBATMAN 0x009630ac
+i32 g_unk009630ac = -1;
+// GLOBAL: LEGOBATMAN 0x009630b0
+i32 g_unk009630b0 = -1;
+// GLOBAL: LEGOBATMAN 0x009630b4
+i32 g_unk009630b4 = -1;
+// GLOBAL: LEGOBATMAN 0x009630b8
+i32 g_unk009630b8 = -1;
+// GLOBAL: LEGOBATMAN 0x009630bc
+i32 g_unk009630bc = -1;
+// GLOBAL: LEGOBATMAN 0x009630c0
+i32 g_unk009630c0 = -1;
+// GLOBAL: LEGOBATMAN 0x009630cc
+i32 g_unk009630cc = -1;
+// GLOBAL: LEGOBATMAN 0x009630d0
+f32 g_unk009630d0 = 0.8f;
+// GLOBAL: LEGOBATMAN 0x00aca758
+i32 pushblock_gizmotype_id = 0;
+// GLOBAL: LEGOBATMAN 0x00aca774
+Unk608c40Vec g_unk00aca774 = {0};
+// GLOBAL: LEGOBATMAN 0x00aca780
+i32 g_unk00aca780 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca784
+i32 g_unk00aca784 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca78c
+void *g_unk00aca78c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca790
+f32 g_unk00aca790 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00aca814
+i16 HubFreePlayModel[2] = {0};
+// Players in [0..1], players who chose [2..3]. Unsized above on purpose: with
+// the size known the compiler loads [0] and [1] together, the original apart.
+// GLOBAL: LEGOBATMAN 0x00aca818
+u8 MissionPacket[4] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca81c
+i32 PauseMenus_Align = 0;
+// GLOBAL: LEGOBATMAN 0x00aca820
+f32 PauseMenus_X = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00aca828
+LEVELDATA *levelconfig_ldata = 0;
+// GLOBAL: LEGOBATMAN 0x00aca82c
+u8 LevLock[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca83c
+f32 g_unk00aca83c = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00aca840
+f32 LevTime[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca880
+i32 g_unk00aca880[4] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca890
+f32 g_unk00aca890 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00aca894
+LEVELDATA *LDataList = 0;
+// GLOBAL: LEGOBATMAN 0x00aca898
+LEVELDATA_s *LastLData = 0;
+// GLOBAL: LEGOBATMAN 0x00aca89c
+LEVELDATA_s *NewLData = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8a0
+LEVELDATA *PrevLevelData = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8a4
+i32 LEVELCOUNT = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8a8
+LEVELDATA_s *TITLES_LDATA = 0;
 
 // FUNCTION: LEGOBATMAN 0x00608b00
 static f32 NuFabs(f32 f);
@@ -30,16 +144,6 @@ void Unk_InlineUser_00608b00(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's PushBlocks file (.. PushBlocks
-// RegisterGizmo 0x60c5d0); callbacks named by their RegisterGizmo slot.
-
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/nuvec_api.h"
-#include "leveldata_unk.h"
-#include "worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 struct PUSHBOUNDS {
   nuvec_s min;
@@ -127,9 +231,6 @@ typedef struct PUSHBLOCKPROGRESS_s {
   nuvec_s pos[3][16]; // 0x1c, block then its parts
 } PUSHBLOCKPROGRESS;
 
-// GLOBAL: LEGOBATMAN 0x00962f9c
-char PushBlock_OutputNameBuf[20] = "Any Complete";
-
 char *NuIToA(i32 value, char *buffer, i32 radix);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -169,10 +270,6 @@ struct Unk60a2f0Ctx {
   Unk60a2f0Ent *ents;
   i32 count;
 };
-
-struct Unk608c40Vec {
-  u32 x, y, z;
-};
 struct Unk608c40View {
   char pad0[0x24];
   nuhspecial_s special;
@@ -196,8 +293,6 @@ extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
-Unk608c40Vec g_unk00aca774;
-i32 g_unk00aca780;
 
 // FUNCTION: LEGOBATMAN 0x00608c40
 void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
@@ -310,10 +405,6 @@ struct Unk608fc0Obj {
 };
 // GLOBAL: LEGOBATMAN 0x009604b0
 extern i32 g_unk009604b0;
-// GLOBAL: LEGOBATMAN 0x00963050
-u16 g_unk00963050 = 910;
-// GLOBAL: LEGOBATMAN 0x00962f84
-static f32 g_unk00962f84 = 0.01f;
 int NuSpecialGetOnScreenFn(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 static __inline f32 PushblocksFabs(f32 value) {
@@ -508,9 +599,6 @@ i32 FUN_00609660(Unk609660Src *src) {
   }
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x00aca790
-f32 g_unk00aca790;
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006096c0
@@ -681,10 +769,6 @@ struct Unk609cc0Pl {
 };
 f32 NuFmod(f32 a, f32 b);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-// GLOBAL: LEGOBATMAN 0x00963058
-f32 g_unk00963058 = 0.25f;
-// GLOBAL: LEGOBATMAN 0x00963054
-f32 g_unk00963054 = 0.1f;
 void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta);
 
@@ -908,16 +992,6 @@ extern TERRSURFACE_s LayerTypes[17];
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00960d9c
 extern i32 PushBlockHintId;
-// GLOBAL: LEGOBATMAN 0x00962f98
-static f32 g_unk00962f98 = 20.0f; // slide slow-down
-// GLOBAL: LEGOBATMAN 0x0096305c
-static f32 g_unk0096305c = 10.0f; // falling speed
-// GLOBAL: LEGOBATMAN 0x00963060
-static f32 g_unk00963060 = 1.0f; // velocity seek rate
-// GLOBAL: LEGOBATMAN 0x00963064
-static f32 g_unk00963064 = -0.001f; // ground probe offset
-// GLOBAL: LEGOBATMAN 0x00963068
-static f32 g_unk00963068 = -0.006f; // corner inset
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern "C" {
@@ -1646,8 +1720,6 @@ void Push_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     progress->f18[word] |= bit;
   }
 }
-// GLOBAL: LEGOBATMAN 0x00963070
-static i32 g_pushblock_version = -1;
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -1819,9 +1891,6 @@ void PushBlocks_PostLoad(void *world_ptr, void *) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca758
-i32 pushblock_gizmotype_id;
-
 struct PushBlockPickView {
   char pad0[0x4];
   char *p4;
@@ -1973,14 +2042,6 @@ struct Unk60c770World {
   nuvec_s *positions; // 0x47d8
   i32 position_count; // 0x47dc
 };
-// GLOBAL: LEGOBATMAN 0x00aca780
-extern i32 g_unk00aca780;
-// GLOBAL: LEGOBATMAN 0x00aca784
-i32 g_unk00aca784;
-// GLOBAL: LEGOBATMAN 0x0096307c
-static f32 g_unk0096307c = -0.006f; // corner inset
-// GLOBAL: LEGOBATMAN 0x00963078
-f32 g_unk00963078 = -0.001f;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 extern "C" float NuAnimEndFrameOld(void *animation_data);

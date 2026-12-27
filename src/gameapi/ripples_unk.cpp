@@ -1,16 +1,17 @@
 // gameapi/ripples_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "timer_unk.h"
 #include <stddef.h>
-
-struct MtlView439e00;
 
 struct RIPPLEEFFECT_s {
   u8 start_color[4];       // 0x00
@@ -21,16 +22,6 @@ struct RIPPLEEFFECT_s {
   char texture_name[0x10]; // 0x14
   void *material;          // 0x24
 };
-
-NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-i32 NuFParPushCom(NUFPAR *parser, void *commands);
-i32 NuFParGetLine(NUFPAR *parser);
-i32 NuFParGetWord(NUFPAR *parser);
-i32 NuFParInterpretWord(NUFPAR *parser);
-void NuFParDestroy(NUFPAR *parser);
-void InitRippleMtl(char *name, MtlView439e00 **material, VARIPTR *buf,
-                   void **end);
-
 // GLOBAL: LEGOBATMAN 0x00967130
 void RE_texture_name(NUFPAR *parser);
 void RE_effect_type(NUFPAR *parser);
@@ -43,7 +34,34 @@ typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
+struct RIPPLE_NODE {
+  u8 pad0[0x30];
+  f32 m30, m31, m32; // 0x30
+  u8 pad3c[4];
+  f32 vx, vy, vz; // 0x40
+  u8 pad4c[4];
+  f32 initial_size; // 0x50
+  f32 size;         // 0x54
+  f32 growth;       // 0x58
+  u8 start_rgba[4]; // 0x5c
+  u8 rgba[4];       // 0x60
+  u8 end_rgba[4];   // 0x64
+  f32 age;          // 0x68
+  f32 lifetime;     // 0x6c
+  f32 delay;        // 0x70
+  u16 flags;        // 0x74
+  u8 pad76[2];
+  RIPPLE_NODE *next;     // 0x78
+  RIPPLE_NODE *previous; // 0x7c
+};
+// GLOBAL: LEGOBATMAN 0x00967218
+void Unk_00657110(void);
+struct ParserView;
+void ParseHiddenSpecial(ParserView *parser);
+void LMC_AddCutSceneStrike(NUFPAR *parser);
 
+// GLOBAL: LEGOBATMAN 0x00967124
+char *RippleEffectNames[2] = {"watereffect", "forcefield"};
 // GLOBAL: LEGOBATMAN 0x00967130
 NUFPCOMJMP RippleEffect_ConfigKeywords[] = {
     {"texture_name", RE_texture_name},
@@ -55,10 +73,34 @@ NUFPCOMJMP RippleEffect_ConfigKeywords[] = {
     {"end_radius", RE_end_radius},
     {0, 0},
 };
+// GLOBAL: LEGOBATMAN 0x00967214
+i32 g_unk00967214 = 1;
+// GLOBAL: LEGOBATMAN 0x00967218
+NUFPCOMJMP Lightning_ConfigKeywords[] = {
+    {"set_automate", (void (*)(NUFPAR *))Unk_00657110},
+    {"add_special", (void (*)(NUFPAR *))ParseHiddenSpecial},
+    {"add_cutscene_strike", LMC_AddCutSceneStrike},
+    {0, 0},
+};
 // GLOBAL: LEGOBATMAN 0x00ad1bec
-WORLDINFO_s *RE_worldinfo;
+WORLDINFO_s *RE_worldinfo = 0;
 // GLOBAL: LEGOBATMAN 0x00ad1bf0
-RIPPLEEFFECT_s *RE_rippleeffect;
+RIPPLEEFFECT_s *RE_rippleeffect = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bf4
+static RIPPLE_NODE **eraselist = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bf8
+static i32 RippleEraseCount = 0;
+
+struct MtlView439e00;
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+void InitRippleMtl(char *name, MtlView439e00 **material, VARIPTR *buf,
+                   void **end);
 
 i32 NuFParGetInt(NUFPAR *parser);
 
@@ -164,9 +206,6 @@ void RippleEffects_Configure(WORLDINFO_s *world, char *config) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00967124
-char *RippleEffectNames[2] = {"watereffect", "forcefield"};
-
 // FUNCTION: LEGOBATMAN 0x00655e50
 i32 LookupRippleEffectIndex(char *name) {
   for (i32 i = 0; i < 2; i++) {
@@ -176,27 +215,6 @@ i32 LookupRippleEffectIndex(char *name) {
   return -1;
 }
 
-struct RIPPLE_NODE {
-  u8 pad0[0x30];
-  f32 m30, m31, m32; // 0x30
-  u8 pad3c[4];
-  f32 vx, vy, vz; // 0x40
-  u8 pad4c[4];
-  f32 initial_size; // 0x50
-  f32 size;         // 0x54
-  f32 growth;       // 0x58
-  u8 start_rgba[4]; // 0x5c
-  u8 rgba[4];       // 0x60
-  u8 end_rgba[4];   // 0x64
-  f32 age;          // 0x68
-  f32 lifetime;     // 0x6c
-  f32 delay;        // 0x70
-  u16 flags;        // 0x74
-  u8 pad76[2];
-  RIPPLE_NODE *next;     // 0x78
-  RIPPLE_NODE *previous; // 0x7c
-};
-
 struct RIPPLE_SET {
   u16 capacity;           // 0x00
   u16 active_count;       // 0x02
@@ -205,11 +223,6 @@ struct RIPPLE_SET {
   RIPPLE_NODE *newest;    // 0x0c
   RIPPLE_NODE *oldest;    // 0x10
 };
-
-// GLOBAL: LEGOBATMAN 0x00ad1bf4
-static RIPPLE_NODE **eraselist = 0;
-// GLOBAL: LEGOBATMAN 0x00ad1bf8
-static i32 RippleEraseCount = 0;
 
 // FUNCTION: LEGOBATMAN 0x00655e90
 static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
@@ -590,10 +603,6 @@ void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
     *(NUVEC *)&node->vx = v000;
   }
 }
-
-#include "../nu2api/nu3d/nuspecial.h"
-#include "../nu2api/numath/nuinline_unk.h"
-#include "../nu2api/numath/nutrig_unk.h"
 // FUNCTION: LEGOBATMAN 0x006566a0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00656740
@@ -646,19 +655,6 @@ void LMC_AddCutSceneStrike(NUFPAR *parser) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00967218
-void Unk_00657110(void);
-struct ParserView;
-void ParseHiddenSpecial(ParserView *parser);
-
-// GLOBAL: LEGOBATMAN 0x00967218
-NUFPCOMJMP Lightning_ConfigKeywords[] = {
-    {"set_automate", (void (*)(NUFPAR *))Unk_00657110},
-    {"add_special", (void (*)(NUFPAR *))ParseHiddenSpecial},
-    {"add_cutscene_strike", LMC_AddCutSceneStrike},
-    {0, 0},
-};
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 

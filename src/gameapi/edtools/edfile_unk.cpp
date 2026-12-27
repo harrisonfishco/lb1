@@ -4,14 +4,6 @@
 #include "../../nu2api/nucore/nufile.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x0059cb30
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0059cb30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is saga's gameapi/edtools/edfile.cpp, in source order
 // from 0x0059cb90; the four small functions before it touch the global right
 // after edfile_buffer, so they are this file's too.
@@ -20,6 +12,38 @@ void Unk_InlineUser_0059cb30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x0095eab0
+i32 edfile_handle = -1;
+// GLOBAL: LEGOBATMAN 0x0095eb64
+char *Text_ErrString = "";
+// GLOBAL: LEGOBATMAN 0x0095eb68
+char *txt_NULL = "?";
+// GLOBAL: LEGOBATMAN 0x0095eb6c
+char *txt_UNKNOWN = "?";
+// GLOBAL: LEGOBATMAN 0x00a94788
+i32 edfile_buffer_pointer = 0;
+// GLOBAL: LEGOBATMAN 0x00a94790
+i32 edfile_lock[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00a94798
+char edfile_buffer[0x1000] = {0};
+// GLOBAL: LEGOBATMAN 0x00a95798
+i32 g_unk00a95798 = 0;
+// GLOBAL: LEGOBATMAN 0x00a9579c
+static i32 edfile_media = 0;
+// GLOBAL: LEGOBATMAN 0x00a957a0
+static void *edfile_pakfile = 0;
+// GLOBAL: LEGOBATMAN 0x00a957a4
+i32 edfile_write_flag = 0;
+// GLOBAL: LEGOBATMAN 0x00a957a8
+i32 edfile_readwrongendianess = 0;
+
+// FUNCTION: LEGOBATMAN 0x0059cb30
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_0059cb30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef i32 NUFILE;
 
@@ -30,25 +54,6 @@ NUFILE NuMemFileOpen(void *buf, i32 buf_size, i32 mode);
 i32 NuFilePakGetItem(void *pak, char *name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
-
-// GLOBAL: LEGOBATMAN 0x0095eab0
-i32 edfile_handle = -1;
-// GLOBAL: LEGOBATMAN 0x00a94788
-i32 edfile_buffer_pointer;
-// GLOBAL: LEGOBATMAN 0x00a94790
-i32 edfile_lock[2];
-// GLOBAL: LEGOBATMAN 0x00a94798
-char edfile_buffer[0x1000];
-// GLOBAL: LEGOBATMAN 0x00a95798
-i32 g_unk00a95798;
-// GLOBAL: LEGOBATMAN 0x00a9579c
-static i32 edfile_media;
-// GLOBAL: LEGOBATMAN 0x00a957a0
-static void *edfile_pakfile;
-// GLOBAL: LEGOBATMAN 0x00a957a4
-i32 edfile_write_flag;
-// GLOBAL: LEGOBATMAN 0x00a957a8
-i32 edfile_readwrongendianess;
 
 // FUNCTION: LEGOBATMAN 0x0059cb50
 i32 Unk0059cb50(void) { return 0; }

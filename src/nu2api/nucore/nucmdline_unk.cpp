@@ -35,16 +35,16 @@ void NuCommandLine(int *__restrict argc, char ***__restrict argv) {
 // GLOBAL: LEGOBATMAN 0x0099f298
 extern int nuapi_min_delay;
 // GLOBAL: LEGOBATMAN 0x00b038d0
-void (*nuapi_endframe_callbackfn)(void);
+extern void (*nuapi_endframe_callbackfn)(void);
 // GLOBAL: LEGOBATMAN 0x00b038c9
-char UseCorrectDeadZoning;
+extern char UseCorrectDeadZoning;
 
 // --- NuAPIInit: nuapi (saga NUAPI) is 0xf4 bytes at 0x00adf648; its fields
 // are separate globals in this tree.
 // GLOBAL: LEGOBATMAN 0x009d5844
 extern volatile i32 nuapi_forced_frame_time;
 // GLOBAL: LEGOBATMAN 0x0099f294
-int nuapi_padrec_buffersize = 5242880;
+extern int nuapi_padrec_buffersize;
 
 // The whole struct, for the memset (its fields are declared above).
 // FUNCTION: LEGOBATMAN 0x006d5210
@@ -112,7 +112,7 @@ void NuQFntPopCoordinateSystem(void);
 // GLOBAL: LEGOBATMAN 0x029f3f30
 extern vufnt_s *system_qfont;
 // GLOBAL: LEGOBATMAN 0x00afa238
-int g_nuStartupStringY;
+extern int g_nuStartupStringY;
 
 // FUNCTION: LEGOBATMAN 0x006d5430
 void PrintStartupString(int colour, char *fmt, ...) {

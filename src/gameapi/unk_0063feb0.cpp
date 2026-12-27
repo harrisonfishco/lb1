@@ -6,9 +6,30 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
 #include <string.h>
+
+struct CollectEntry_s {
+  i16 id;
+  char pad2[0x1c - 2];
+};
+
+// GLOBAL: LEGOBATMAN 0x00ad0bf0
+i32 g_unk00ad0bf0 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad0bf4
+static CollectEntry_s *g_unk00ad0bf4 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad0bf8
+i32 g_unk00ad0bf8 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad0bfc
+i32 g_unk00ad0bfc = 0;
+// GLOBAL: LEGOBATMAN 0x00ad0c00
+void *g_unk00ad0c00 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad0c04
+f32 g_unk00ad0c04 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad0c08
+f32 g_unk00ad0c08 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x0063feb0
 static f32 NuSinApprox(i32 angle);
@@ -30,11 +51,6 @@ struct COLLECTION_s {     // size 0x18
   f32 unknown_10;         // 0x10
   f32 unknown_14;         // 0x14
 };
-
-struct CollectEntry_s {
-  i16 id;
-  char pad2[0x1c - 2];
-};
 struct GCDataView_s {
   char pad0[0x13c];
   u32 f13c;
@@ -42,7 +58,6 @@ struct GCDataView_s {
   i16 s1c8;
   char pad1ca[0x240 - 0x1ca];
 };
-static CollectEntry_s *g_unk00ad0bf4;
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
@@ -84,10 +99,6 @@ i32 CharIDFromName(char *name);
 struct AREADATA_s;
 AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
 void CollectionConfigDiagnostic(void);
-i32 g_unk00ad0bf8;
-
-// GLOBAL: LEGOBATMAN 0x00ad0bf0
-i32 g_unk00ad0bf0;
 
 // FUNCTION: LEGOBATMAN 0x0063ffe0
 void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
@@ -580,14 +591,9 @@ extern i32 g_unk009631ac; // green frame
 extern i32 g_unk009631b0; // blue frame
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
-#include "fadesys_unk.h"
 struct OPTIONSSAVE_s;
 // GLOBAL: LEGOBATMAN 0x00ab0578
 extern OPTIONSSAVE_s *Game_OptionsSave;
-// GLOBAL: LEGOBATMAN 0x00ad0bfc
-i32 g_unk00ad0bfc;
-// GLOBAL: LEGOBATMAN 0x00ad0c00
-void *g_unk00ad0c00;
 
 struct PC_DEVICE_BACKEND {
   f32 GetActiveAspect();

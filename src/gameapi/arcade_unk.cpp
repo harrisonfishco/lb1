@@ -22,12 +22,23 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include "gamecamera_unk.h"
 #include "timer_unk.h"
 
-i32 Arcade;
-
 // GLOBAL: LEGOBATMAN 0x00966914
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00966918
+f32 g_unk00966918 = -0.55f;
+// GLOBAL: LEGOBATMAN 0x00966a74
+u16 g_unk00966a74[2] = {0xffff, 0xffff};
+// GLOBAL: LEGOBATMAN 0x00ad1168
+i32 g_unk00ad1168[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1170
+i32 HubArcadeScore[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1178
+i32 Arcade = 0;
+// GLOBAL: LEGOBATMAN 0x00ad117c
+i16 *g_unk00ad117c = 0;
 
-f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
 
 float SeekLinearF(float current, float target, float step);
 
@@ -48,23 +59,10 @@ struct HubArcadeEntry {
 };
 
 extern HubArcadeMode HubArcadeModes[];
-
-// GLOBAL: LEGOBATMAN 0x009cd918
-i16 tLEVEL;
-// GLOBAL: LEGOBATMAN 0x009cd80c
-i16 tMODE;
-// GLOBAL: LEGOBATMAN 0x009cd824
-i16 tPLAY;
-// GLOBAL: LEGOBATMAN 0x009cd7f8
-i16 g_unk009cd7f8;
 extern i16 g_unk009cd8f4;
 
 // GLOBAL: LEGOBATMAN 0x0093f544
-HubArcadeEntry HubArcadeEntries[5] = {{&tLEVEL, 0, 1},
-                                      {&tMODE, 0, 7},
-                                      {&tPLAY, 0, 5},
-                                      {&g_unk009cd7f8, 0, 2},
-                                      {&g_unk009cd8f4, 0, 1}};
+extern HubArcadeEntry HubArcadeEntries[5];
 
 i32 Players_BothActive();
 
@@ -81,7 +79,6 @@ struct ArcSave {
 
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-extern i32 Arcade;
 
 // FUNCTION: LEGOBATMAN 0x00648150
 i32 FUN_00648150(void) {
@@ -140,11 +137,9 @@ i32 Players_BothActive();
 void Arcade_AwardPoint(i32 player_index, i32 a, i32 extra);
 
 // GLOBAL: LEGOBATMAN 0x00aca440
-i32 Arcade_PlayerKills[2];
+extern i32 Arcade_PlayerKills[2];
 
 extern char **TTab;
-// GLOBAL: LEGOBATMAN 0x00ad117c
-extern i16 *g_unk00ad117c;
 
 // alpha as i32 here: with u32 VC8 folds the cast into a float-to-unsigned.
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
@@ -192,12 +187,10 @@ struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
 extern WORLDINFO_s *WORLD;
-extern i32 g_unk00ad1168[2];
-extern i32 HubArcadeScore[2];
-i32 HubArcadePointGoals[5] = {5, 10, 25, 50};
+// GLOBAL: LEGOBATMAN 0x0093f4dc
+extern i32 HubArcadePointGoals[5];
 
 extern i32 g_unk009630a4;
-f32 g_unk00966918 = -0.55f;
 extern i32 g_unk009631b0;
 extern i32 g_unk009631ac;
 void SetBonusWinner(i32 player);
@@ -337,7 +330,7 @@ struct ArcPlayer {
 extern HubArcadeMode HubArcadeModes[7];
 
 // GLOBAL: LEGOBATMAN 0x00aca448
-i32 g_unk00aca448[2];
+extern i32 g_unk00aca448[2];
 void PlaySfx(char *name, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00648740

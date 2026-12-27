@@ -16,20 +16,25 @@
 #include <string.h>
 #include <windows.h>
 
+// Declared here so the extern "C" functions below name the C++ objects.
+// GLOBAL: LEGOBATMAN 0x0094e324
+u8 PCDeviceStateCacheEnabled = 1;
+// GLOBAL: LEGOBATMAN 0x009d5970
+static char g_error_msg[0x800] = {0};
+// GLOBAL: LEGOBATMAN 0x009d6170
+static char PCNativeDebugFormatBuffer[0x800] = {0};
+// GLOBAL: LEGOBATMAN 0x009d6970
+i32 PCDeviceLastResult = 0;
+// GLOBAL: LEGOBATMAN 0x009d6978
+PC_DEVICE_STATE_CACHE g_unk009d6978;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0052e510
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern HWND g_hwnd;
-// Declared here so the extern "C" functions below name the C++ objects.
-extern u8 PCDeviceStateCacheEnabled;
 extern i32 PCDeviceSamplerInvalidation[][2];
-i32 PCDeviceLastResult;
-// GLOBAL: LEGOBATMAN 0x009d5970
-static char g_error_msg[0x800];
-// GLOBAL: LEGOBATMAN 0x009d6170
-static char PCNativeDebugFormatBuffer[0x800];
 
 void Unk_0052e500(char *msg);
 int NuFileWriteString(int output, char *msg);
@@ -411,9 +416,6 @@ __declspec(noinline) void PC_DEVICE_STATE_CACHE::Invalidate() {
   render_states[11] = -1;
 }
 
-// GLOBAL: LEGOBATMAN 0x009d6978
-PC_DEVICE_STATE_CACHE g_unk009d6978;
-
 // FUNCTION: LEGOBATMAN 0x0052fe40
 static __declspec(noinline) void Unk_0052fe40(f32 *out, f32 x, f32 y, f32 z,
                                               f32 w) {
@@ -484,8 +486,6 @@ void Unk_0052fed0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0052fee0
 i32 FUN_0052fee0() { return g_d3dCoreGrab.device == 0; }
-
-extern PC_DEVICE_STATE_CACHE g_unk009d6978;
 
 // FUNCTION: LEGOBATMAN 0x0052fef0
 void FUN_0052fef0() {
@@ -1473,7 +1473,6 @@ struct Unk_Vt2 {
 struct Unk_VtObj2 {
   struct Unk_Vt2 *vt;
 };
-extern i32 PCDeviceLastResult;
 
 // FUNCTION: LEGOBATMAN 0x005314f0
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
@@ -1523,5 +1522,3 @@ extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_d3dCoreGrab.device;
   device->GetGammaRamp(0, ramp);
 }
-
-extern u8 PCDeviceStateCacheEnabled;

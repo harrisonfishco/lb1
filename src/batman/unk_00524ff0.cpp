@@ -12,6 +12,23 @@
 #include <stdlib.h>
 #include <windows.h>
 
+// GLOBAL: LEGOBATMAN 0x0094c270
+char *g_unk0094c270 = "";
+// GLOBAL: LEGOBATMAN 0x0094c274
+char *g_unk0094c274 = "";
+// GLOBAL: LEGOBATMAN 0x009d1024
+i32 g_unk009d1024[10] = {0};
+// GLOBAL: LEGOBATMAN 0x009d104c
+i32 g_unk009d104c = 0;
+// GLOBAL: LEGOBATMAN 0x009d10c4
+i32 PCDeviceHardwareVertexProcessingPC = 0;
+// GLOBAL: LEGOBATMAN 0x009d10c8
+u8 g_unk009d10c8 = 0;
+// GLOBAL: LEGOBATMAN 0x009d10cc
+i32 StartupDatCount = 0;
+// GLOBAL: LEGOBATMAN 0x009d10d0
+u8 g_unk009d10d0 = 0;
+
 // FUNCTION: LEGOBATMAN 0x00524ff0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -30,14 +47,6 @@ struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x0094d3a4
 extern char *g_unk0094d3a4;
-// GLOBAL: LEGOBATMAN 0x009d1024
-i32 g_unk009d1024[10];
-// GLOBAL: LEGOBATMAN 0x0094c274
-char *g_unk0094c274 = "";
-// GLOBAL: LEGOBATMAN 0x0094c270
-char *g_unk0094c270 = "";
-// GLOBAL: LEGOBATMAN 0x009d104c
-i32 g_unk009d104c;
 // GLOBAL: LEGOBATMAN 0x009d1374
 extern u32 g_unk009d1374;
 // GLOBAL: LEGOBATMAN 0x009d1378
@@ -50,10 +59,8 @@ extern int g_unk0099f270;
 extern i32 g_unk009d1338;
 // GLOBAL: LEGOBATMAN 0x009d133c
 extern i32 g_unk009d133c;
-// GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x00ad31c8
-i32 g_ncmdshow_00ad31c8;
+extern i32 g_ncmdshow_00ad31c8;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 HINSTANCE g_hinstance;
 

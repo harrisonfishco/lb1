@@ -2,10 +2,57 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+// TCS layout, from saga-pc legoapi/items/base/apiobject.h
+typedef struct TORPEDOPACKET { // size 0x88
+  u8 count;                    // 0x00
+  u8 flags;                    // 0x01
+  u8 ricochet_count;           // 0x02
+  u8 pickup_state;             // 0x03
+  u8 target_type;              // 0x04
+  u8 unknown_05[3];            // 0x05
+  f32 pickup_timer;            // 0x08
+  f32 ricochet_time;           // 0x0c
+  f32 steal_timer;             // 0x10
+  u32 pickup_data[5];          // 0x14
+  u32 pickup_flags[5];         // 0x28
+  NUVEC pickup_positions[5];   // 0x3c
+  NUVEC ricochet_position;     // 0x78
+
+  union { // size 0x4 by target_type (TORPEDO_TARGET_*)
+    void *target;
+    struct GIZMOBLOWUP *target_blowup;
+    struct GIZTURRET_s *target_turret;
+    struct gizobstacle_s *target_obstacle;
+  }; // 0x84
+} TORPEDOPACKET;
+
+// GLOBAL: LEGOBATMAN 0x00944ffc
+f32 g_unk00944ffc = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00945000
+f32 g_unk00945000 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x009450dc
+f32 g_unk009450dc = 10.0f;
+// GLOBAL: LEGOBATMAN 0x009cdd10
+static TORPEDOPACKET TorpedoPackets[16] = {0};
+// GLOBAL: LEGOBATMAN 0x009ce590
+i8 g_unk009ce590 = 0;
+// GLOBAL: LEGOBATMAN 0x009ce591
+i8 g_unk009ce591 = 0;
+// GLOBAL: LEGOBATMAN 0x009ce592
+i8 g_unk009ce592 = 0;
+// GLOBAL: LEGOBATMAN 0x009ce593
+i8 g_unk009ce593 = 0;
 
 // FUNCTION: LEGOBATMAN 0x004fbc90
 static f32 NuFabs(f32 f);
@@ -71,39 +118,6 @@ void Unk_InlineUser_004fbc90(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#include "../nu2api/numath/numtx_api.h"
-#include "../nu2api/numath/nuvec.h"
-
-#include <stddef.h>
-
-// TCS layout, from saga-pc legoapi/items/base/apiobject.h
-typedef struct TORPEDOPACKET { // size 0x88
-  u8 count;                    // 0x00
-  u8 flags;                    // 0x01
-  u8 ricochet_count;           // 0x02
-  u8 pickup_state;             // 0x03
-  u8 target_type;              // 0x04
-  u8 unknown_05[3];            // 0x05
-  f32 pickup_timer;            // 0x08
-  f32 ricochet_time;           // 0x0c
-  f32 steal_timer;             // 0x10
-  u32 pickup_data[5];          // 0x14
-  u32 pickup_flags[5];         // 0x28
-  NUVEC pickup_positions[5];   // 0x3c
-  NUVEC ricochet_position;     // 0x78
-
-  union { // size 0x4 by target_type (TORPEDO_TARGET_*)
-    void *target;
-    struct GIZMOBLOWUP *target_blowup;
-    struct GIZTURRET_s *target_turret;
-    struct gizobstacle_s *target_obstacle;
-  }; // 0x84
-} TORPEDOPACKET;
-
-static TORPEDOPACKET TorpedoPackets[16] = {0};
-
-#include <string.h>
-
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc2a0
 extern "C" void InitTorpedoPackets(void) {
@@ -122,8 +136,6 @@ TORPEDOPACKET *GetTorpedoPacket(void) {
   }
   return NULL;
 }
-
-#include <string.h>
 
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc310
@@ -243,8 +255,6 @@ static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
 }
 
 extern WORLDINFO_s *WORLD;
-#include "../gameapi/gamecamera_unk.h"
-#include "../nu2api/numath/numtx.h"
 i32 PartDraw_Flickerer(PART_s *part);
 extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
@@ -348,14 +358,6 @@ extern CHARCONTEXTINFO_s *CInfo;
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009ca8c0
 extern u32 g_unk009ca8c0;
-// GLOBAL: LEGOBATMAN 0x009ce590
-i8 g_unk009ce590;
-// GLOBAL: LEGOBATMAN 0x009ce591
-i8 g_unk009ce591;
-// GLOBAL: LEGOBATMAN 0x009ce592
-i8 g_unk009ce592;
-// GLOBAL: LEGOBATMAN 0x009ce593
-i8 g_unk009ce593;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 struct GameObject_s;
 extern GameObject_s *Player[8];
@@ -392,10 +394,6 @@ struct TorpObj {
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00944ffc
-f32 g_unk00944ffc = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00945000
-f32 g_unk00945000 = 2.0f;
 
 i32 NuAngAdd(i32 a, i32 b);
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
@@ -686,8 +684,6 @@ float SeekLinearF(float current, float target, float step);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 struct BoltTypeKw_s *BoltType_FindByName(char *name, struct BTWorld_s *world);
-// GLOBAL: LEGOBATMAN 0x009450dc
-f32 g_unk009450dc = 10.0f;
 
 // FUNCTION: LEGOBATMAN 0x004fd180
 void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
@@ -988,16 +984,24 @@ struct Unk004fdce0Bolt {
 struct GizForceBoltSys;
 // GLOBAL: LEGOBATMAN 0x00962094
 extern GizForceBoltSys *BoltSys;
-i32 g_unk00961c0c = -1;
-i32 g_unk00961c10 = -1;
-i32 g_unk00961c38 = -1;
-i32 g_unk00961c3c = -1;
-i32 g_unk00961c40 = -1;
-i32 g_unk00961c44 = -1;
-u16 g_unk009364c0 = 65535;
+// GLOBAL: LEGOBATMAN 0x00961c0c
+extern i32 g_unk00961c0c;
+// GLOBAL: LEGOBATMAN 0x00961c10
+extern i32 g_unk00961c10;
+// GLOBAL: LEGOBATMAN 0x00961c38
+extern i32 g_unk00961c38;
+// GLOBAL: LEGOBATMAN 0x00961c3c
+extern i32 g_unk00961c3c;
+// GLOBAL: LEGOBATMAN 0x00961c40
+extern i32 g_unk00961c40;
+// GLOBAL: LEGOBATMAN 0x00961c44
+extern i32 g_unk00961c44;
+// GLOBAL: LEGOBATMAN 0x009364c0
+extern u16 g_unk009364c0;
 extern u16 g_unk0093648c;
 extern u16 g_unk009364c4;
-u16 g_unk00936548 = 65535;
+// GLOBAL: LEGOBATMAN 0x00936548
+extern u16 g_unk00936548;
 bolt_s *Bolt_Add(struct BoltObj_s *owner, NUVEC *position, NUMTX *matrix,
                  i32 type_id, u32 hit_flags);
 void Hint_SetComplete(i32 id);
@@ -1106,7 +1110,7 @@ extern u16 g_unk009364c4;
 // GLOBAL: LEGOBATMAN 0x00936548
 extern u16 g_unk00936548;
 // GLOBAL: LEGOBATMAN 0x00961c34
-i32 g_unk00961c34 = -1;
+extern i32 g_unk00961c34;
 // GLOBAL: LEGOBATMAN 0x00961c38
 extern i32 g_unk00961c38;
 // GLOBAL: LEGOBATMAN 0x00961c3c
@@ -1156,7 +1160,7 @@ extern f32 g_unk009c8fe8;
 // GLOBAL: LEGOBATMAN 0x009652cc
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x00960ce8
-f32 g_unk00960ce8 = 4.0f;
+extern f32 g_unk00960ce8;
 
 struct Unk004fe0c0Area {
   u8 pad00[0x7c];

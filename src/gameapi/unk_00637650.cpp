@@ -7,10 +7,102 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include <stddef.h>
+
+// TCS layout, from saga-pc legoapi/actions/character/tagging.h
+typedef struct tag_transfer_s { // size 0x38
+  GameObject_s *source;         // 0x00
+  NUVEC previous[3];            // 0x04
+  f32 height_fraction[3];       // 0x28
+  f32 elapsed;                  // 0x34
+} TAG_TRANSFER;
+struct TagEntry00637c00 {
+  char *obj;
+  char pad4[0x14 - 4];
+  char name[0x10];
+  u16 w24;
+  u8 b26;
+  i8 b27;
+  i8 b28;
+  char pad29[3];
+};
+
+// GLOBAL: LEGOBATMAN 0x00965484
+i32 g_unk00965484 = 2;
+// GLOBAL: LEGOBATMAN 0x00965488
+f32 g_unk00965488 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x0096548c
+f32 g_unk0096548c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00965490
+f32 g_unk00965490 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00965494
+f32 g_unk00965494 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00965498
+i32 g_unk00965498 = 1;
+// GLOBAL: LEGOBATMAN 0x0096549c
+f32 g_unk0096549c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009654a0
+f32 g_unk009654a0 = 0.125f;
+// GLOBAL: LEGOBATMAN 0x00965604
+f32 PUNCHGAP = 0.3f;
+// GLOBAL: LEGOBATMAN 0x00965608
+f32 g_unk00965608 = 0.3f;
+// GLOBAL: LEGOBATMAN 0x0096560c
+f32 g_unk0096560c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00965610
+i32 g_unk00965610 = 1;
+// GLOBAL: LEGOBATMAN 0x00965614
+f32 g_unk00965614 = 1.25f;
+// GLOBAL: LEGOBATMAN 0x00965618
+i32 DAT_00965618 = 1;
+// GLOBAL: LEGOBATMAN 0x0096561c
+i32 g_unk0096561c = 10;
+// GLOBAL: LEGOBATMAN 0x00965620
+f32 g_unk00965620 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00acde98
+TagEntry00637c00 g_unk00acde98[8] = {0};
+// GLOBAL: LEGOBATMAN 0x00acdff8
+TAG_TRANSFER Tag_Transfer[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00ace068
+i32 g_unk00ace068 = 0;
+// GLOBAL: LEGOBATMAN 0x00ace06c
+f32 g_unk00ace06c = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ace070
+i32 g_unk00ace070 = 0;
+// GLOBAL: LEGOBATMAN 0x00ace074
+void (*g_unk00ace074)(GameObject_s *obj) = 0;
+// GLOBAL: LEGOBATMAN 0x00ace078
+i32 (*g_unk00ace078)(void *obj) = 0;
+// GLOBAL: LEGOBATMAN 0x00ace07c
+char *g_unk00ace07c = 0;
+// GLOBAL: LEGOBATMAN 0x00ace080
+void (*g_unk00ace080)(char *) = 0;
+// GLOBAL: LEGOBATMAN 0x00ace084
+i32 (*Fighting_WeaponInActionFn)(GameObject_s *) = 0;
+// GLOBAL: LEGOBATMAN 0x00ace088
+i32 (*Fighting_WeaponOutActionFn)(GameObject_s *) = 0;
+// GLOBAL: LEGOBATMAN 0x00ace08c
+i32 WeaponInOut_NoAIJediSfx = 0;
+// GLOBAL: LEGOBATMAN 0x00ace090
+i32 (*g_unk00ace090)(char *) = 0;
+// GLOBAL: LEGOBATMAN 0x00ace094
+i32 g_unk00ace094 = 0;
+// GLOBAL: LEGOBATMAN 0x00ace098
+i32 g_unk00ace098 = 0;
+// GLOBAL: LEGOBATMAN 0x00ace09c
+i32 g_unk00ace09c = 0;
+// GLOBAL: LEGOBATMAN 0x00ace0a4
+void *g_unk00ace0a4 = 0;
+// GLOBAL: LEGOBATMAN 0x00ace0ac
+i32 g_unk00ace0ac = 0;
+// GLOBAL: LEGOBATMAN 0x00ace0b0
+i32 g_unk00ace0b0 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006375b0
@@ -28,27 +120,7 @@ void Unk_InlineUser_00637650(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#include "gameobject_unk.h"
-
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec_api.h"
-
-// TCS layout, from saga-pc legoapi/actions/character/tagging.h
-typedef struct tag_transfer_s { // size 0x38
-  GameObject_s *source;         // 0x00
-  NUVEC previous[3];            // 0x04
-  f32 height_fraction[3];       // 0x28
-  f32 elapsed;                  // 0x34
-} TAG_TRANSFER;
-
-TAG_TRANSFER Tag_Transfer[2];
-
 #define Tag_TransferResetTimer 0.5f
-
-i32 g_unk00ace070;
-
-extern i32 g_unk00965484;
-f32 g_unk00ace06c;
 
 // FUNCTION: LEGOBATMAN 0x00637680
 void Tag_SetMode(i32 mode, f32 a, i32 b) {
@@ -64,9 +136,6 @@ void Tag_SetMode(i32 mode, f32 a, i32 b) {
 // FUNCTION: LEGOBATMAN 0x006376b0
 i32 GetUnk00ace070() { return g_unk00ace070; }
 
-// GLOBAL: LEGOBATMAN 0x009c9f50
-i32 g_unk009c9f50;
-
 // FUNCTION: LEGOBATMAN 0x006376c0
 void Tag_SetDone(char *obj) {
   if (*(u32 *)(obj + 0x1fc) & 0x80) {
@@ -78,17 +147,6 @@ void Tag_SetDone(char *obj) {
     g_unk009c9f50 = 1;
   }
 }
-
-struct TagEntry00637c00 {
-  char *obj;
-  char pad4[0x14 - 4];
-  char name[0x10];
-  u16 w24;
-  u8 b26;
-  i8 b27;
-  i8 b28;
-  char pad29[3];
-};
 struct TagWorldInner00637c00 {
   char pad0[0x64];
   u32 f64;
@@ -99,9 +157,6 @@ struct TagWorld00637c00 {
   char pad0[0x12c];
   TagWorldInner00637c00 *p12c;
 };
-// GLOBAL: LEGOBATMAN 0x00acde98
-TagEntry00637c00 g_unk00acde98[8];
-i32 g_unk00ace068;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
@@ -114,13 +169,9 @@ struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
 extern i32 g_unk0096058c;
 extern i32 g_unk00960590;
-char *g_unk00ace07c;
 extern const f32 g_unk0085948c;
-
-extern i32 g_unk00965484;
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-f32 g_unk00965488 = 0.7f;
 extern GameObject_s *Player[8];
 
 // GLOBAL: LEGOBATMAN 0x00960544
@@ -581,8 +632,6 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
     }
   }
 }
-
-f32 g_unk0096549c = 1.0f;
 struct Unk00638420Inner {
   char padb8[0xb8];
   f32 fb8;
@@ -648,7 +697,6 @@ i32 TagHasEntry(TagObj *obj) {
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 f32 AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
-void (*g_unk00ace080)(char *);
 // FUNCTION: LEGOBATMAN 0x00638620
 i32 FUN_00638620(char *obj, char *player) {
   if (!TagHasEntry((TagObj *)obj)) {
@@ -670,7 +718,8 @@ i32 FUN_00638620(char *obj, char *player) {
 }
 
 extern f32 FRAMETIME;
-i32 g_unk00960e4c = -1;
+// GLOBAL: LEGOBATMAN 0x00960e4c
+extern i32 g_unk00960e4c;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void Hint_SetComplete(i32 id);
 
@@ -715,8 +764,10 @@ void FUN_006386f0(char *obj, i32 flag) {
   }
 }
 
-i32 g_unk00960e44 = -1;
-i32 g_unk00960e48 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e44
+extern i32 g_unk00960e44;
+// GLOBAL: LEGOBATMAN 0x00960e48
+extern i32 g_unk00960e48;
 
 // Whether a player on a takeover can use the sound effect *sfx.
 // FUNCTION: LEGOBATMAN 0x00638860
@@ -769,8 +820,6 @@ extern i32 g_unk009631ac;
 extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
-// GLOBAL: LEGOBATMAN 0x009654a0
-f32 g_unk009654a0 = 0.125f;
 // GLOBAL: LEGOBATMAN 0x00943810
 extern f32 MissionPlayerIconSize;
 // GLOBAL: LEGOBATMAN 0x00a95800
@@ -889,5 +938,3 @@ void FUN_00638900(char *o, i32 alpha) {
     }
   }
 }
-
-i32 g_unk009c9f54;

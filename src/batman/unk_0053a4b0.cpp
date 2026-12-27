@@ -12,6 +12,13 @@
 #include "soundqueue_unk.h"
 #include <windows.h>
 
+// GLOBAL: LEGOBATMAN 0x009e7c18
+static i32 g_unk009e7c18 = 0;
+// GLOBAL: LEGOBATMAN 0x009e7c1c
+i32 g_unk009e7c1c = 0;
+// GLOBAL: LEGOBATMAN 0x009e7c20
+i32 g_unk009e7c20 = 0;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00539220
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -160,9 +167,6 @@ bool SoundQueue::Contains(i32 v) {
   LeaveCriticalSection((CRITICAL_SECTION *)lock);
   return found;
 }
-
-i32 g_unk009e7c1c;
-i32 g_unk009e7c20;
 
 // FUNCTION: LEGOBATMAN 0x00539290
 i32 SoundQueue::CreateBuffer(const SqFormat *format) {
@@ -710,8 +714,6 @@ u32 SoundQueue::Run() {
 static u32 __stdcall SoundQueueThread(void *context) {
   return ((SoundQueue *)context)->Run();
 }
-
-static i32 g_unk009e7c18;
 
 // Concrete decoder: only its constructor and size matter here.
 class OggReader : public WavReader {

@@ -25,12 +25,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005f6db0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// GLOBAL: LEGOBATMAN 0x00aca560
-i32 AREACOUNT;
-
-// GLOBAL: LEGOBATMAN 0x00aca554
-extern AREADATA *ADataList;
-
 typedef struct nugscn_s NUGSCN;
 
 void NuGScnRemove(NUGSCN *scene);
@@ -163,11 +157,186 @@ struct EXPLOSION {
 // GLOBAL: LEGOBATMAN 0x00aca018
 EXPLOSION Explosion[8];
 // GLOBAL: LEGOBATMAN 0x00aca1d8
-i32 i_explosion;
+extern i32 i_explosion;
 
 i32 ObjHitObj_Flags(GameObject_s *object);
 
 #include <string.h>
+
+struct AreaLevelLoad {
+  i16 level;  // 0x0
+  i16 first;  // 0x2
+  i16 second; // 0x4
+  u8 story : 1;
+  u8 freeplay : 1;
+};
+// TCS layout, from saga-pc legoapi/characters/core/characters.h
+typedef struct apicharactermodellist_s { // size 0x4
+  i16 model_id;                          // 0x0
+  i16 count;                             // 0x2
+} APICHARACTERMODELLIST;
+
+// GLOBAL: LEGOBATMAN 0x00962244
+static f32 g_unk00962244 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x009622f4
+i32 g_unk009622f4 = -1;
+// GLOBAL: LEGOBATMAN 0x009622f8
+i32 g_unk009622f8 = -1;
+// GLOBAL: LEGOBATMAN 0x009622fc
+f32 g_unk009622fc = 10.0f;
+// GLOBAL: LEGOBATMAN 0x009623a0
+static i32 g_unk009623a0 = 30;
+// GLOBAL: LEGOBATMAN 0x009623b4
+u32 g_unk009623b4 = 32;
+// GLOBAL: LEGOBATMAN 0x009623b8
+TERRSURFACE_s SurfaceTypes[32] = {
+    {"default", 1.0f, 0x0, -1, 0},
+    {"kill", 1.0f, 0x41, -1, 0},
+    {"reflect", 1.0f, 0x2, -1, 0},
+    {"unused1", 1.0f, 0x0, -1, 0},
+    {"climb", 1.0f, 0x10000, -1, 0},
+    {"magnet", 1.0f, 0x10400, -1, 0},
+    {"hack", 1.0f, 0x0, -1, 0},
+    {"deflecto", 1.0f, 0x800, -1, 0},
+    {"alwaysterrain", 1.0f, 0x0, -1, 0},
+    {"trampoline", 1.0f, 0x40000, -1, 0},
+    {"misc2", 1.0f, 0x0, -1, 0},
+    {"killreflect", 1.0f, 0x43, -1, 0},
+    {"spark", 1.0f, 0x10, -1, 0},
+    {"hot", 1.0f, 0x60, -1, 0},
+    {"misc1", 1.0f, 0x0, -1, 0},
+    {"phobiakill", 1.0f, 0x80040, -1, 0},
+    {"slippy", 0.1f, 0x440, -1, 0},
+    {"pushslippy", 0.2f, 0x20002, -1, 0},
+    {"shield", 1.0f, 0x51, -1, 0},
+    {"grabber", 1.0f, 0x200, -1, 0},
+    {"nowallshuffle", 1.0f, 0x800000, -1, 0},
+    {"grabberreflect", 1.0f, 0x202, -1, 0},
+    {"unsafe", 1.0f, 0x40, -1, 0},
+    {"damage", 1.0f, 0xc0, -1, 0},
+    {"misc3", 1.0f, 0x0, -1, 0},
+    {"detonator", 1.0f, 0x1040, -1, 0},
+    {"endhover", 1.0f, 0x0, -1, 0},
+    {"detonatorslippy", 1.0f, 0x1440, -1, 0},
+    {"conveyor", 1.0f, 0x100, -1, 0},
+    {"unsafeconveyor", 1.0f, 0x140, -1, 0},
+    {"spinforwards", 1.0f, 0x40, -1, 0},
+    {"spinbackwards", 1.0f, 0x40, -1, 0},
+};
+// The layer surfaces, indexed by terrain layer. The last entry has no name; the
+// original's unused name bytes there hold the tail of a 1.0f.
+// GLOBAL: LEGOBATMAN 0x00962738
+TERRSURFACE_s LayerTypes[17] = {
+    {"default", 1.0f, 0x0, -1, 0},       {"water", 2.0f, 0x8, -1, 0},
+    {"ignoreweapons", 2.0f, 0x0, -1, 0}, {"kill", 1.0f, 0x1, -1, 0},
+    {"snow", 1.0f, 0x0, -1, 0},          {"upkill", 1.0f, 0x0, -1, 0},
+    {"mudkill", 1.0f, 0x1, -1, 0},       {"hover", 1.0f, 0x0, -1, 0},
+    {"push", 1.0f, 0x20000, -1, 0},      {"swamp", 1.0f, 0x0, -1, 0},
+    {"misc1", 1.0f, 0x0, -1, 0},         {"misc2", 1.0f, 0x0, -1, 0},
+    {"misc3", 1.0f, 0x0, -1, 0},         {"phobia1", 1.0f, 0x100000, -1, 0},
+    {"phobia2", 1.0f, 0x200000, -1, 0},  {"phobia3", 1.0f, 0x400000, -1, 0},
+    {"hover2", 1.0f, 0x0, -1, 0},
+};
+// GLOBAL: LEGOBATMAN 0x009629c4
+i32 g_unk009629c4 = -1;
+// GLOBAL: LEGOBATMAN 0x009629c8
+i16 g_unk009629c8 = 300;
+// GLOBAL: LEGOBATMAN 0x009629cc
+i16 g_unk009629cc = 600;
+// GLOBAL: LEGOBATMAN 0x00aca210
+AreaLevelLoad LevelLoad[12] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca270
+i32 Area_PlayerModelCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca274
+i16 Area_PlayerIDList[10] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca288
+APICHARACTERMODELLIST_s Area_StoryModelList[49] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca34c
+i32 g_unk00aca34c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca350
+APICHARACTERMODELLIST_s Area_FreePlayModelList[49] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca414
+i32 Area_FreePlayModelCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca418
+i32 g_unk00aca418 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca41c
+i32 g_unk00aca41c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca420
+i32 g_unk00aca420 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca424
+i32 g_unk00aca424 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca428
+i32 g_unk00aca428 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca42c
+i32 g_unk00aca42c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca430
+i32 g_unk00aca430 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca434
+i32 g_unk00aca434 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca438
+i32 g_unk00aca438 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca43c
+i32 g_unk00aca43c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca440
+i32 Arcade_PlayerKills[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca448
+i32 g_unk00aca448[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca450
+u32 g_itemMask = 0;
+// GLOBAL: LEGOBATMAN 0x00aca454
+i32 g_unk00aca454 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca458
+i32 g_unk00aca458 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca45c
+APICHARACTERMODELLIST_s Area_PlayerModelList[9] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca480
+i32 LevelLoadCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca484
+i32 Area_MissionModelCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca488
+i32 Area_StoryModelCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca490
+APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca554
+AREADATA_s *ADataList = 0;
+// GLOBAL: LEGOBATMAN 0x00aca560
+i32 AREACOUNT = 0;
+// GLOBAL: LEGOBATMAN 0x00aca568
+AREADATA *g_unk00aca568 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca56c
+char *g_unkaca56c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca570
+i32 g_unk00aca570 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca574
+i32 VehicleArea = 0;
+// GLOBAL: LEGOBATMAN 0x00aca578
+i32 BonusArea = 0;
+// GLOBAL: LEGOBATMAN 0x00aca57c
+i32 g_unk00aca57c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca580
+i32 g_unk00aca580 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca584
+i32 g_unk00aca584 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca588
+i32 g_unk00aca588 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca58c
+i32 g_unk00aca58c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca590
+i32 g_unk00aca590 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca594
+AREASAVE_s *Game_AreaSave = 0;
+// GLOBAL: LEGOBATMAN 0x00aca598
+i32 g_unk00aca598 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca59c
+i32 g_unk00aca59c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca5a0
+struct apicharactermodellist_s *CurrentCList = 0;
+// GLOBAL: LEGOBATMAN 0x00aca5a4
+struct apicharactermodellist_s *CurrentStoryCList = 0;
+// GLOBAL: LEGOBATMAN 0x00aca5a8
+i16 *g_AreaIdList_aca5a8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca5ac
+i32 g_AreaIdCount_aca5ac = 0;
 
 // from saga-pc legoapi/explosions.cpp
 // FUNCTION: LEGOBATMAN 0x005f6dd0
@@ -217,9 +386,9 @@ struct WORLDINFO_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca1dc
-i32 part_debris_count;
+extern i32 part_debris_count;
 // GLOBAL: LEGOBATMAN 0x00aca1e0
-char **PDebNameList;
+extern char **PDebNameList;
 
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
@@ -270,8 +439,6 @@ extern GameObject_s *Obj;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
-// GLOBAL: LEGOBATMAN 0x00962244
-static f32 g_unk00962244 = 2.0f;
 
 struct APIDEBRISSYS_s;
 struct BoltTypeKw_s;
@@ -620,8 +787,8 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
 }
 
 extern nuvec_s g_unk009c59e4;
-f32 g_unk009622fc = 10.0f;
-f32 brickimpactwait;
+// GLOBAL: LEGOBATMAN 0x00aca1e4
+extern f32 brickimpactwait;
 void KillPart(PART_s *part, i32 reason);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 i32 FUN_0073c990(f32 v);
@@ -751,8 +918,6 @@ Part8380 *FUN_005f7d90(void *owner, nuvec_s *position, f32 radius, u32 flags,
 }
 
 extern nuvec_s v010;
-// GLOBAL: LEGOBATMAN 0x009623a0
-static i32 g_unk009623a0 = 30;
 extern i16 temp_zrot;
 extern u16 temp_xrot;
 extern f32 AreaPickupScale;
@@ -980,8 +1145,6 @@ struct KpObj {
   u32 pad1298[(0x1584 - 0x1298) / 4];
   u32 layers1584; // 0x1584
 };
-
-extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
 // GLOBAL: LEGOBATMAN 0x0095ea64
@@ -1264,8 +1427,6 @@ struct AreaGCDataView {
 };
 
 extern i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
-// GLOBAL: LEGOBATMAN 0x00aca45c
-extern APICHARACTERMODELLIST_s Area_PlayerModelList[];
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
@@ -1384,14 +1545,6 @@ struct AreaConfigView {
 
 #define AreaList ((AreaConfigView *)ADataList)
 
-struct AreaLevelLoad {
-  i16 level;  // 0x0
-  i16 first;  // 0x2
-  i16 second; // 0x4
-  u8 story : 1;
-  u8 freeplay : 1;
-};
-
 struct AreaAlternative {
   i16 character;
   i16 alternative;
@@ -1438,31 +1591,11 @@ typedef struct MISSIONSYS_s MISSIONSYS;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00acb7e4
-i32 g_unk00acb7e4;
+extern i32 g_unk00acb7e4;
 // GLOBAL: LEGOBATMAN 0x00a95900
-i32 AreaMusic;
+extern i32 AreaMusic;
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
-// GLOBAL: LEGOBATMAN 0x00aca270
-i32 Area_PlayerModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca274
-i16 Area_PlayerIDList[10];
-// GLOBAL: LEGOBATMAN 0x00aca288
-APICHARACTERMODELLIST_s Area_StoryModelList[49];
-// GLOBAL: LEGOBATMAN 0x00aca488
-i32 Area_StoryModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca350
-APICHARACTERMODELLIST_s Area_FreePlayModelList[49];
-// GLOBAL: LEGOBATMAN 0x00aca414
-i32 Area_FreePlayModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca490
-APICHARACTERMODELLIST_s Area_MissionModelList[49];
-// GLOBAL: LEGOBATMAN 0x00aca484
-i32 Area_MissionModelCount;
-// GLOBAL: LEGOBATMAN 0x00aca210
-AreaLevelLoad LevelLoad[12];
-// GLOBAL: LEGOBATMAN 0x00aca480
-i32 LevelLoadCount;
 
 // FUNCTION: LEGOBATMAN 0x005fb430
 void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
@@ -1883,16 +2016,6 @@ void Unk_InlineUser_area_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// TCS layout, from saga-pc legoapi/characters/core/characters.h
-typedef struct apicharactermodellist_s { // size 0x4
-  i16 model_id;                          // 0x0
-  i16 count;                             // 0x2
-} APICHARACTERMODELLIST;
-
-struct apicharactermodellist_s *CurrentStoryCList;
-
-struct apicharactermodellist_s *CurrentCList;
-
 // from saga-pc legoapi/areas.cpp
 // FUNCTION: LEGOBATMAN 0x005fc3c0
 extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
@@ -1909,9 +2032,6 @@ extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
   }
   return -1;
 }
-
-i16 *g_AreaIdList_aca5a8;
-i32 g_AreaIdCount_aca5ac;
 
 // FUNCTION: LEGOBATMAN 0x005fc400
 void FUN_005fc400(variptr_u *cursor_, variptr_u end) {
@@ -1959,7 +2079,6 @@ struct AreaSaveView5fcbd0 {
 };
 
 struct AREASAVE_s;
-AREASAVE_s *Game_AreaSave;
 
 struct AreaPosView5fc4d0 {
   char pad0[8];
@@ -2049,7 +2168,6 @@ struct AreaMenuView5fc600 {
   i32 f64;
   i32 f68;
 };
-i32 g_unk009629c4 = -1;
 extern i32 ChallengeMode;
 
 extern LEVELDATA *LDataList;

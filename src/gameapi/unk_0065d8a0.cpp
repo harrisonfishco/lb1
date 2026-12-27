@@ -2,10 +2,20 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nu3d/nurndr_dbg.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
+#include "gameobject_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00ad1dc8
+u64 GameAntinodeGrid[64] = {0};
 
 // FUNCTION: LEGOBATMAN 0x0065d8a0
 static f32 NuFabs(f32 f);
@@ -21,19 +31,6 @@ void Unk_InlineUser_0065d8a0(f32 *v, f32 a, i32 i) {
   v[3] = NuFdiv(a, v[4]);
   NuVec4Set(v, a, a, a, a);
 }
-
-#include "gameobject_unk.h"
-
-#include <string.h>
-
-#include <stddef.h>
-
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/nuvec_api.h"
-
-#include "../nu2api/numath/nuvec.h"
-
-#include "../nu2api/nu3d/nuspecial.h"
 
 // TCS layout, from saga-pc nu2api/numath/nuvec.h
 typedef struct GAME_ANTI_NODE_DATA {
@@ -278,8 +275,6 @@ struct GameObject_s;
 extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00ad1dc8
-u64 GameAntinodeGrid[64];
 
 // from saga-pc legoapi/gameantinode.cpp
 // FUNCTION: LEGOBATMAN 0x0065de00

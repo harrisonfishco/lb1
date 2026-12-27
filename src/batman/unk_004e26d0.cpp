@@ -3,7 +3,22 @@
 
 #include "../gameapi/cheats_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x009439c4
+i32 g_unk009439c4 = 60;
+// GLOBAL: LEGOBATMAN 0x009439c8
+i32 g_unk009439c8 = 5;
+// GLOBAL: LEGOBATMAN 0x009439cc
+i32 g_unk009439cc = 30;
+// GLOBAL: LEGOBATMAN 0x009439d0
+i32 g_unk009439d0 = 30;
+// GLOBAL: LEGOBATMAN 0x009439d4
+f32 g_unk009439d4 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009ccafc
+char g_Unk_009ccafc_bytes[2] = {0};
 
 // FUNCTION: LEGOBATMAN 0x004e26d0
 static f32 NuSinApprox(i32 angle);
@@ -19,9 +34,6 @@ void Unk_InlineUser_004e26d0(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// GLOBAL: LEGOBATMAN 0x009ccafc
-char g_Unk_009ccafc_bytes[2];
 
 // FUNCTION: LEGOBATMAN 0x004e27f0
 void Unk_Shift_004e27f0(void) {
@@ -106,25 +118,12 @@ void FUN_00636f40(f32 *pos, f32 r);
 extern const f32 g_unk00851120;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
-
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x009439c4
-i32 g_unk009439c4 = 60;
-// GLOBAL: LEGOBATMAN 0x009439c8
-i32 g_unk009439c8 = 5;
-// GLOBAL: LEGOBATMAN 0x009439cc
-i32 g_unk009439cc = 30;
-// GLOBAL: LEGOBATMAN 0x009439d0
-i32 g_unk009439d0 = 30;
-// GLOBAL: LEGOBATMAN 0x009439d4
-f32 g_unk009439d4 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00963230
-i32 g_unk00963230 = -1;
+extern i32 g_unk00963230;
 __int64 PlayerItems_GetField64(char *p);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,

@@ -5,25 +5,12 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
-
-// FUNCTION: LEGOBATMAN 0x0067b780
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0067b780(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 #include <stddef.h>
-
-i16 *NuFadeData;
-
-static i32 NuFadeMaxDataPC;
-
-// GLOBAL: LEGOBATMAN 0x00ad3954
-i32 NuFadeObjDataIndex;
 
 // saga-pc nu2api/nu3d/nuobject.h, size 0x40; only `active` has evidence here.
 struct PC_NUFADEGROUP_s {
@@ -36,19 +23,54 @@ struct PC_NUFADEGROUP_s {
   i16 count; // 0x2a
   u8 pad2c[0x40 - 0x2c];
 };
+struct FadeGrpView {
+  i16 active;
+  u8 pad2[2];
+  void *scene;
+  void *special;
+  u8 pad10[8];
+  numtx_s *matrices;
+  u8 pad18[0x28 - 0x18];
+  u8 drawn;
+  u8 in_range;
+  i16 count;
+  u8 pad2c[4];
+  f32 near_distance;
+  f32 far_distance;
+  u8 pad38[8];
+};
 
+// GLOBAL: LEGOBATMAN 0x009690c0
+i32 NuFadeObjEnabled = 1;
+// GLOBAL: LEGOBATMAN 0x00ad3950
+i32 NuFadeObjWave = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3954
+i32 NuFadeObjDataIndex = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3958
+i32 NuFadeObjDir = 0;
+// GLOBAL: LEGOBATMAN 0x00ad395c
+i32 NuFadeObjDir2 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3960
+i32 g_unk00ad3960 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3964
+i32 g_unk00ad3964 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3968
+static i32 NuFadeMaxDataPC = 0;
 // GLOBAL: LEGOBATMAN 0x00ad396c
-static i32 NuFadeMaxGroupsPC;
-
+static i32 NuFadeMaxGroupsPC = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3970
+i16 *NuFadeData = 0;
 // GLOBAL: LEGOBATMAN 0x00ad3974
 struct PC_NUFADEGROUP_s *NuFadeObjGroup = NULL;
+// GLOBAL: LEGOBATMAN 0x00ad3978
+FadeGrpView *NuFadeObjCurGrp = 0;
 
-// GLOBAL: LEGOBATMAN 0x00ad3958
-i32 NuFadeObjDir;
-// GLOBAL: LEGOBATMAN 0x00ad395c
-i32 NuFadeObjDir2;
-// GLOBAL: LEGOBATMAN 0x00ad3950
-i32 NuFadeObjWave;
+// FUNCTION: LEGOBATMAN 0x0067b780
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_0067b780(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 extern "C" struct TERRSET *TerrainGetCur(void);
 extern "C" void TerrainSetCur(void *terrain);
@@ -80,11 +102,6 @@ void NuFadeObjInit(void) {
   }
   TerrainSetCur(terrain);
 }
-
-// GLOBAL: LEGOBATMAN 0x00ad3960
-i32 g_unk00ad3960;
-// GLOBAL: LEGOBATMAN 0x00ad3964
-i32 g_unk00ad3964;
 
 // FUNCTION: LEGOBATMAN 0x0067b860
 void FUN_0067b860(i32 a, i32 b) {
@@ -133,33 +150,11 @@ i32 NuFadeSetFxCodeMtls(FadeGeom *geometry, u8 *codes) {
   }
   return count;
 }
-
-#include "../nu2api/nu3d/nucamera.h"
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
-struct FadeGrpView {
-  i16 active;
-  u8 pad2[2];
-  void *scene;
-  void *special;
-  u8 pad10[8];
-  numtx_s *matrices;
-  u8 pad18[0x28 - 0x18];
-  u8 drawn;
-  u8 in_range;
-  i16 count;
-  u8 pad2c[4];
-  f32 near_distance;
-  f32 far_distance;
-  u8 pad38[8];
-};
 struct FadeSpecial {
   void *scene;
   void *b;
   void *special;
 };
-i32 NuFadeObjEnabled = 1;
-FadeGrpView *NuFadeObjCurGrp;
 int NuSpecialDrawAt(struct nuhspecial_s *sp, numtx_s *mtx);
 
 struct FadeDispSpecial {
@@ -297,8 +292,6 @@ FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, numtx_s *matrices,
   group->active = 0;
   return NULL;
 }
-
-#include "../nu2api/numath/nuvec.h"
 extern "C" i32 NewPlatInst(void *object, i32 instance);
 extern "C" void PlatInstRotate(i32 index, i32 rotate);
 // FUNCTION: LEGOBATMAN 0x0067bce0

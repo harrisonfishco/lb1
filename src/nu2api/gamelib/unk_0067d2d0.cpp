@@ -7,6 +7,33 @@
 #include "../numath/nutrig_unk.h"
 #include "../numusic/debris_types.h"
 
+// GLOBAL: LEGOBATMAN 0x00969210
+i32 NuRainKey = -1;
+// GLOBAL: LEGOBATMAN 0x00969214
+i32 testrain = 1;
+// GLOBAL: LEGOBATMAN 0x00969218
+NUMTX NuRainOldCameraMtx = {123456.0f, 123456.0f, 123456.0f, 123456.0f,
+                            123456.0f, 123456.0f, 123456.0f, 123456.0f,
+                            123456.0f, 123456.0f, 123456.0f, 123456.0f,
+                            123456.0f, 123456.0f, 123456.0f, 123456.0f};
+// GLOBAL: LEGOBATMAN 0x00969258
+f32 NuRainUVs[8] = {0.7265625f, 0.171875f, 0.75f,      0.20703125f,
+                    0.75f,      0.171875f, 0.7734375f, 0.0087890625f};
+// GLOBAL: LEGOBATMAN 0x00ad3998
+i32 NuRainTwist = 0;
+// GLOBAL: LEGOBATMAN 0x00ad399c
+i32 NuRainYaw = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39a0
+i32 NuRainTilt = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39a4
+i32 NuRainPitch = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39a8
+i32 NuRainInactive = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39ac
+i32 NuRainWob = 0;
+// GLOBAL: LEGOBATMAN 0x00ad39b0
+f32 NuRainFall = 0.0f;
+
 // FUNCTION: LEGOBATMAN 0x0067d2d0
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x0067d2f0
@@ -36,33 +63,10 @@ i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 
 // GLOBAL: LEGOBATMAN 0x0095dec0
 extern f32 g_debrisSetterF32;
-// GLOBAL: LEGOBATMAN 0x00969210
-i32 NuRainKey = -1;
-// GLOBAL: LEGOBATMAN 0x00969214
-i32 testrain = 1;
-// GLOBAL: LEGOBATMAN 0x00969218
-NUMTX NuRainOldCameraMtx = {123456.0f, 123456.0f, 123456.0f, 123456.0f,
-                            123456.0f, 123456.0f, 123456.0f, 123456.0f,
-                            123456.0f, 123456.0f, 123456.0f, 123456.0f,
-                            123456.0f, 123456.0f, 123456.0f, 123456.0f};
 // GLOBAL: LEGOBATMAN 0x00a28cb8
 extern DEBRIS_INFO **debtab;
 // GLOBAL: LEGOBATMAN 0x00a28cc0
 extern DEBRISKEY *debkeydata;
-// GLOBAL: LEGOBATMAN 0x00ad3998
-i32 NuRainTwist;
-// GLOBAL: LEGOBATMAN 0x00ad399c
-i32 NuRainYaw;
-// GLOBAL: LEGOBATMAN 0x00ad39a0
-i32 NuRainTilt;
-// GLOBAL: LEGOBATMAN 0x00ad39a4
-i32 NuRainPitch;
-// GLOBAL: LEGOBATMAN 0x00ad39a8
-i32 NuRainInactive;
-// GLOBAL: LEGOBATMAN 0x00ad39ac
-i32 NuRainWob;
-// GLOBAL: LEGOBATMAN 0x00ad39b0
-f32 NuRainFall;
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA global_camera;
 
@@ -208,9 +212,6 @@ done:
   NuRainOldCameraMtx = global_camera.mtx;
   NuTimeBarSlotEnd(0, 3);
 }
-
-f32 NuRainUVs[8] = {0.7265625f, 0.171875f, 0.75f,      0.20703125f,
-                    0.75f,      0.171875f, 0.7734375f, 0.0087890625f};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c

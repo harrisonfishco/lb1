@@ -3,11 +3,14 @@
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "ai/aisys_alloc.h"
 #include "area_unk.h"
@@ -16,6 +19,45 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+
+struct GIZAIMESSAGE_s {
+  NULISTLNK links;     // 0x00
+  char name[0x20];     // 0x08
+  f32 value;           // 0x28
+  i8 output_values[8]; // 0x2c
+  i8 output_count;     // 0x34
+  u8 field_0x35;
+  u16 flags; // 0x36, bit 0 add as gizmo, bit 1 gizmo added
+};
+struct GIZAIMESSAGESYS_s {
+  i32 count;                // 0x00
+  GIZAIMESSAGE_s *messages; // 0x04
+  NULISTHDR free_list;      // 0x08
+  NULISTHDR active_list;    // 0x10
+};
+
+// GLOBAL: LEGOBATMAN 0x00967a14
+i32 turret_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00967a18
+u8 g_unk00967a18 = 7; // turret file version
+// GLOBAL: LEGOBATMAN 0x00967a1c
+i32 g_unk00967a1c = 3640;
+// GLOBAL: LEGOBATMAN 0x00967a20
+f32 g_unk00967a20 = 0.2f;
+// GLOBAL: LEGOBATMAN 0x00967ad0
+u16 g_unk00967ad0 = 1024;
+// GLOBAL: LEGOBATMAN 0x00967ae4
+extern "C" extern "C" char gizSpec_prefix[] = "qaz_";
+// GLOBAL: LEGOBATMAN 0x00967aec
+i32 gizspecial_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00967b94
+i32 gizaimessage_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00967b98
+static char gizaimessage_prefix[5] = "msg_";
+// GLOBAL: LEGOBATMAN 0x00ad1fec
+char GizTurret_OutputNameBuf[36] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad210c
+GIZAIMESSAGESYS_s *gizaimessagesys = 0;
 
 typedef struct GIZTURRET_s {
   u32 pad0[2];
@@ -119,9 +161,6 @@ GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
                                   GAMEANIMOBJPOOL_s *object_pool,
                                   GAMEANIMSYS_s *system);
 
-// GLOBAL: LEGOBATMAN 0x00ad1fec
-char GizTurret_OutputNameBuf[36];
-
 typedef struct TURRETANIMOBJ_s {
   struct TURRETANIMOBJ_s *next; // 0x00
   u8 pad4[0x24 - 4];
@@ -132,9 +171,6 @@ typedef struct TURRETANIMSET_s {
   u8 pad0[0x24];
   TURRETANIMOBJ *objects; // 0x24
 } TURRETANIMSET;
-
-// GLOBAL: LEGOBATMAN 0x00967a18
-u8 g_unk00967a18 = 7; // turret file version
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -401,7 +437,6 @@ nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
 }
 
 struct numtx_s;
-i32 g_unk00967a1c = 3640;
 void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target,
                               nuvec_s *velocity, f32 speed, nuvec_s *direction,
                               nuvec_s *intercept);
@@ -712,10 +747,6 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x00967a20
-f32 g_unk00967a20 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x00967ad0
-u16 g_unk00967ad0 = 1024;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00aa0560
@@ -1450,30 +1481,6 @@ GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name) {
   return turret;
 }
 
-#include "../nu2api/nucore/nulist.h"
-#include "../nu2api/numath/nuinline_unk.h"
-#include "../nu2api/numath/nutrig_unk.h"
-
-struct GIZAIMESSAGE_s {
-  NULISTLNK links;     // 0x00
-  char name[0x20];     // 0x08
-  f32 value;           // 0x28
-  i8 output_values[8]; // 0x2c
-  i8 output_count;     // 0x34
-  u8 field_0x35;
-  u16 flags; // 0x36, bit 0 add as gizmo, bit 1 gizmo added
-};
-
-struct GIZAIMESSAGESYS_s {
-  i32 count;                // 0x00
-  GIZAIMESSAGE_s *messages; // 0x04
-  NULISTHDR free_list;      // 0x08
-  NULISTHDR active_list;    // 0x10
-};
-
-// GLOBAL: LEGOBATMAN 0x00967b98
-static char gizaimessage_prefix[5] = "msg_";
-
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
@@ -1598,7 +1605,8 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
 void Hint_SetComplete(i32 id);
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
 extern nuvec_s v010;
-i32 g_unk00960d98 = -1;
+// GLOBAL: LEGOBATMAN 0x00960d98
+extern i32 g_unk00960d98;
 extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x00661d60
@@ -2055,9 +2063,6 @@ i32 GizTurrets_Load(void *world, void *sys);
 void GizTurrets_AddLevelSfx(void *world, void *sys, i32 *sfx_ids,
                             i32 *sfx_count, i32 max_sfx);
 
-// GLOBAL: LEGOBATMAN 0x00967a14
-i32 turret_gizmotype_id = -1;
-
 // FUNCTION: LEGOBATMAN 0x006628b0
 ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00967ad4
@@ -2155,11 +2160,6 @@ NULISTLNK *QueryGizAIMessage(GIZAIMESSAGESYS_s *sys, GIZAIMESSAGE_s *message) {
 }
 
 typedef struct GIZMOSYS_s GIZMOSYS;
-
-// GLOBAL: LEGOBATMAN 0x00ad210c
-GIZAIMESSAGESYS_s *gizaimessagesys;
-// GLOBAL: LEGOBATMAN 0x00967b94
-i32 gizaimessage_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x00663540
 i32 GizAIMessage_GetMaxGizmos(void *world) { return 0x40; }

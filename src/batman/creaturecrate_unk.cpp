@@ -14,6 +14,68 @@
 #include "worldinfo_unk.h"
 #include <string.h>
 
+// GLOBAL: LEGOBATMAN 0x0093a4c4
+i32 g_unk0093a4c4[2] = {-1, -1};
+// GLOBAL: LEGOBATMAN 0x0093a4d0
+char *g_unk0093a4d0[400] = {
+    "SABRE_RED",      "SABER_GREEN",    "SABER_BLUE",     "SABER_PURPLE",
+    "COIN_BLUE",      "R2D2THRUSTER",   "SPLASH",         "BIGSPLASH",
+    "MUDSPLASH",      "HEART",          "HEART_BIG",      "MINI_01",
+    "MINI_02",        "MINI_03",        "TER_SPARK",      "SPEEDERDUST",
+    "EXPLO_05",       "EXPLO_06",       "EXPLO_07",       "EXPLO_11",
+    "TAG_BLUE",       "TAG_GREEN",      "BlueTrail",      "PurpleTrail",
+    "LavaDie",        "ComboRed",       "ComboGreen",     "ComboBlue",
+    "ComboPurple",    "SABER_RED1",     "SABER_GREEN1",   "SABER_BLUE1",
+    "SABER_PURPLE1",  "PHOTON",         "EXPLO_ORAN_1AV", "PHOTON_EXPLO_S",
+    "EXPLO_ORAN_1B",  "EXPLO_ORAN_1D",  "EXPLO_ORAN_2A",  "EXPLO_ORAN_2B",
+    "EXPLO_ORAN_2C",  "BUILD_IT1",      "BUILD_IT2",      "BUILD_IT3",
+    "BUILD_IT4",      "BUILD_IT5",      "BUILD_IT6",      "BUILD_IT7",
+    "DRAG_POP_1",     "DRAG_POP_2",     "DRAG_POP_4",     "LEVER_SPARK",
+    "ZAPPER_1",       "CHAR_SMOKE1",    "CHAR_SMOKE2",    "TIE_HIT1",
+    "BUMP_01",        "EXPLO_06",       "EXPLO_06b",      "FORCE_BLUE",
+    "FORCE_RED",      "EXPLO_02",       "RAIN",           "CHAR_GHOST",
+    "DEATH_1",        "DEATH_2",        "DISH_1",         "DISH_2",
+    "PUNCH_1",        "PUNCH_2",        "BLACKSLEEP1",    "BLACKSLEEP2",
+    "BLACKSLEEP3",    "FREEZE_1",       "Freeze_2",       "Freeze_3",
+    "Grow_1",         "Grow_2",         "Grow_3",         "EXPLO_ICE_1A",
+    "EXPLO_ICE_1B",   "SONAR_1",        "TORCH_1",        "TORCH_2",
+    "TORCH_3",        "DIG1",           "DIG2",           "MECH1",
+    "MECH2",          "JOKER_PAN1",     "ROBIN_TARG",     "SNOW",
+    "VEHICLE_DUST",   "VEHICLE_MUD",    "VEHICLE_WATER",  "CHAR_DUST",
+    "CHAR_MUD",       "CHAR_WATER",     "PISTOL_F",       "EXPLO_ORAN_1C",
+    "DIG_IN",         "CHROME1",        "CHROME2",        "MAGN0_1",
+    "MAGN0_2",        "ATTRACTO_1",     "ATTRACTO_2",     "ATTRACTO_3",
+    "FREEZE",         "EXPLO_ORAN_1A",  "EXPLO_ORAN_3A",  "EXPLO_ORAN_4A",
+    "EXPLO_ORAN_3C",  "TRANS_1A",       "TRANS_1B",       "MIND1",
+    "FLARE",          "VEHICLE_G1",     "VEHICLE_G2",     "VEHICLE_G3",
+    "EXPLO_ORAN_1AV", "EXPLO_ORAN_1BV", "EXPLO_ORAN_1CV", "EXPLO_ORAN_1C",
+    "BATCARJET",      "BATFLAME",       "BATICE",         "DRAG_DUST",
+    "DRAG_SPARK",     "MOB_SMOKE",      "MOB_SPARK",      "LOVE",
+    "GOOP",           "GOOPSTEP",       "DAMAGE_SMOKE",   "DAMAGE_FLAME",
+    "TRANS_IMP",
+};
+// GLOBAL: LEGOBATMAN 0x0093ab10
+char *g_unk0093ab10[64] = {"PART_BLACK_3", "DRAG_PART_1",   "RED_BRICK",
+                           "PART_ICE",     "PART_PURPLE_2", "RUBBISH"};
+// GLOBAL: LEGOBATMAN 0x0093ae58
+i32 g_unk0093ae58 = 1;
+// GLOBAL: LEGOBATMAN 0x0093ae60
+f32 g_unk0093ae60 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x0093ae64
+i32 g_unk0093ae64 = 1;
+// GLOBAL: LEGOBATMAN 0x0093ae6c
+i32 g_unk0093ae6c = 3;
+// GLOBAL: LEGOBATMAN 0x0093ae70
+f32 g_unk0093ae70 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x0093af4c
+f32 g_unk0093af4c = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0093af50
+f32 g_unk0093af50[4] = {0.0f, 0.0f, -0.05f};
+// GLOBAL: LEGOBATMAN 0x0093af60
+u8 g_unk0093af60[3] = {6, 8, 7};
+// GLOBAL: LEGOBATMAN 0x0093af74
+f32 g_unk0093af74 = 1.0f;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0043a820
 static f32 NuFdiv(f32 a, f32 b);
@@ -357,7 +419,7 @@ extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x009c5b58
 extern u8 aicreature_sets_alive[16];
 // GLOBAL: LEGOBATMAN 0x009cb340
-i32 g_unk009cb340;
+extern i32 g_unk009cb340;
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
@@ -700,9 +762,6 @@ struct SnakeObject_s;
 struct GRAPPLE;
 struct Unk006be0e0Proc;
 struct Unk4c6fa0Obj;
-
-// GLOBAL: LEGOBATMAN 0x0093ae64
-i32 g_unk0093ae64 = 1;
 // GLOBAL: LEGOBATMAN 0x00aca418
 extern i32 g_unk00aca418;
 // GLOBAL: LEGOBATMAN 0x009ca95c
@@ -732,8 +791,6 @@ extern i32 MAXPARTS;
 extern EXPLOSION Explosion[8];
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x0093a4c4
-extern i32 g_unk0093a4c4[2];
 
 DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character);
 void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char);

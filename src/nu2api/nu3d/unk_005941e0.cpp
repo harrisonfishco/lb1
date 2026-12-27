@@ -60,6 +60,100 @@ struct FMVBINK_s {
 
 // Raw view of the material the FMV draws into.
 #include "numtl.h"
+
+// Bink's BINKTEXTURESET (0xd8 bytes).
+struct BINKTEXTURESET_s {
+  u8 pad00[0x40];
+  u32 total_frames; // 0x40, BINKFRAMEBUFFERS
+  u32 ya_width;     // 0x44
+  u32 ya_height;    // 0x48
+  u32 crcb_width;   // 0x4c
+  u32 crcb_height;  // 0x50
+  u8 pad54[0xb8 - 0x54];
+  IDirect3DTexture9 *tex[8]; // 0xb8
+};
+// Texture descriptor the FMV planes are mapped to (0x80 bytes, as in
+// nutex_pc.cpp).
+struct NuTex {
+  i32 width;  // 0x00
+  i32 height; // 0x04
+  u8 pad08[0x18 - 0x8];
+  u32 u18;
+  u32 u1c;
+  u32 u20;
+  u32 u24;
+  u32 u28;
+  u32 b2c : 5; // 0x2c
+  u32 b2c_rest : 27;
+  u32 u30;
+  u32 u34;
+  u32 u38;
+  u32 u3c;
+  u32 u40;
+  u32 u44;
+  u32 u48;
+  u32 u4c;
+  u32 u50;
+  u32 u54;
+  u8 pad58[0x74 - 0x58];
+  u32 u74;
+  u32 u78;
+  IDirect3DTexture9 *d3dtex; // 0x7c
+};
+class NuFmvStreamPCBink : public NuFmvStream {
+public:
+  NuFmvStreamPCBink();
+  virtual bool Open(char const *name, i32 language, NuFmvBuffer *buffer,
+                    numtl_s *mtl, u32 flags);
+  static i32 ms_OpenCriticalSection;
+  virtual void Close();
+  virtual void Start();
+  virtual void Stop();
+  virtual void SetVolume(f32 volume);
+  virtual i32 GetNextFrame();
+
+  void ReleaseTextures(bool all);
+  bool TrackExists(u32 track);
+  void ReleaseVideoResources();
+  void BlitSM1Texture();
+  bool CreateTextures(bool all);
+  void MapBinkTexturesToTIDs();
+  void RestoreVideoResources();
+
+  FMVBINK_s *bink;      // 0x08
+  char const *filename; // 0x0c
+  u32 first_track;      // 0x10
+  u32 tracks[5];        // 0x14
+  u32 track_count;      // 0x28
+  numtl_s *mtl;         // 0x2c
+  u8 b30;               // 0x30
+  u8 b31;               // 0x31
+  u8 b32;               // 0x32
+  u8 pad33;
+  BINKTEXTURESET_s textures; // 0x34
+  u32 u10c;                  // 0x10c
+  u32 u110;                  // 0x110
+  u32 u114;                  // 0x114
+  NuTex tex[3];              // 0x118, Y/cR/cB planes
+  u32 u298;                  // 0x298
+  NuTex sm1;                 // 0x29c, shader model 1 path
+  u8 b31c;                   // 0x31c
+  u8 pad31d[0x320 - 0x31d];
+};
+// GLOBAL: LEGOBATMAN 0x0095e6c0
+i32 NuFmvStreamPCBink::ms_OpenCriticalSection = -1;
+
+// GLOBAL: LEGOBATMAN 0x00a94028
+u8 g_unk00a94028 = 0; // video resources released
+// GLOBAL: LEGOBATMAN 0x00a94029
+u8 g_unk00a94029 = 0; // video resources restored
+// GLOBAL: LEGOBATMAN 0x00a9402a
+static u8 g_unk00a9402a = 0; // paused while inactive
+// GLOBAL: LEGOBATMAN 0x00a94030
+NuFmvStreamPCBink g_unk00a94030[2]; // the PC FMV streams
+// GLOBAL: LEGOBATMAN 0x00a94670
+NuFmvBuffer g_unk00a94670[2];
+
 struct NuFmvBuffer;
 // NuFile device (function table; get_path at 0x22c).
 struct NuFileDevice_s {
@@ -115,104 +209,7 @@ extern CNuConsole g_nuConsole;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 
-// Bink's BINKTEXTURESET (0xd8 bytes).
-struct BINKTEXTURESET_s {
-  u8 pad00[0x40];
-  u32 total_frames; // 0x40, BINKFRAMEBUFFERS
-  u32 ya_width;     // 0x44
-  u32 ya_height;    // 0x48
-  u32 crcb_width;   // 0x4c
-  u32 crcb_height;  // 0x50
-  u8 pad54[0xb8 - 0x54];
-  IDirect3DTexture9 *tex[8]; // 0xb8
-};
-
-// Texture descriptor the FMV planes are mapped to (0x80 bytes, as in
-// nutex_pc.cpp).
-struct NuTex {
-  i32 width;  // 0x00
-  i32 height; // 0x04
-  u8 pad08[0x18 - 0x8];
-  u32 u18;
-  u32 u1c;
-  u32 u20;
-  u32 u24;
-  u32 u28;
-  u32 b2c : 5; // 0x2c
-  u32 b2c_rest : 27;
-  u32 u30;
-  u32 u34;
-  u32 u38;
-  u32 u3c;
-  u32 u40;
-  u32 u44;
-  u32 u48;
-  u32 u4c;
-  u32 u50;
-  u32 u54;
-  u8 pad58[0x74 - 0x58];
-  u32 u74;
-  u32 u78;
-  IDirect3DTexture9 *d3dtex; // 0x7c
-};
-
-class NuFmvStreamPCBink : public NuFmvStream {
-public:
-  NuFmvStreamPCBink();
-  virtual bool Open(char const *name, i32 language, NuFmvBuffer *buffer,
-                    numtl_s *mtl, u32 flags);
-  static i32 ms_OpenCriticalSection;
-  virtual void Close();
-  virtual void Start();
-  virtual void Stop();
-  virtual void SetVolume(f32 volume);
-  virtual i32 GetNextFrame();
-
-  void ReleaseTextures(bool all);
-  bool TrackExists(u32 track);
-  void ReleaseVideoResources();
-  void BlitSM1Texture();
-  bool CreateTextures(bool all);
-  void MapBinkTexturesToTIDs();
-  void RestoreVideoResources();
-
-  FMVBINK_s *bink;      // 0x08
-  char const *filename; // 0x0c
-  u32 first_track;      // 0x10
-  u32 tracks[5];        // 0x14
-  u32 track_count;      // 0x28
-  numtl_s *mtl;         // 0x2c
-  u8 b30;               // 0x30
-  u8 b31;               // 0x31
-  u8 b32;               // 0x32
-  u8 pad33;
-  BINKTEXTURESET_s textures; // 0x34
-  u32 u10c;                  // 0x10c
-  u32 u110;                  // 0x110
-  u32 u114;                  // 0x114
-  NuTex tex[3];              // 0x118, Y/cR/cB planes
-  u32 u298;                  // 0x298
-  NuTex sm1;                 // 0x29c, shader model 1 path
-  u8 b31c;                   // 0x31c
-  u8 pad31d[0x320 - 0x31d];
-};
-
-// GLOBAL: LEGOBATMAN 0x00a94028
-u8 g_unk00a94028; // video resources released
-// GLOBAL: LEGOBATMAN 0x00a94029
-u8 g_unk00a94029; // video resources restored
-// GLOBAL: LEGOBATMAN 0x00a9402a
-static u8 g_unk00a9402a; // paused while inactive
-// GLOBAL: LEGOBATMAN 0x00a94030
-NuFmvStreamPCBink g_unk00a94030[2]; // the PC FMV streams
-
-// GLOBAL: LEGOBATMAN 0x0095e6c0
-i32 NuFmvStreamPCBink::ms_OpenCriticalSection = -1;
-
 struct FmvSlot18; // NuFmvBuffer as unk_00593480.cpp sees it
-
-// GLOBAL: LEGOBATMAN 0x00a94670
-NuFmvBuffer g_unk00a94670[2];
 
 // FUNCTION: LEGOBATMAN 0x005940d0
 void Unk_005940d0(void) {

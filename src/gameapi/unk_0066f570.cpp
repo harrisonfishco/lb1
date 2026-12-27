@@ -5,14 +5,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
 #include "gizmo_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x0066f570
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0066f570(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's edGizShadow file (saga
 // legoapi/gizmos/fx/edgizshadowmachine.cpp, edGizShadow_GetMaxGizmos ..
 // EdGizShadowMachine_RegisterGizmo 0x66f990); Batman's version has a preset
@@ -21,6 +13,20 @@ void Unk_InlineUser_0066f570(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00968270
+static char *edGizShadow_Name = "ShadowDirection";
+// GLOBAL: LEGOBATMAN 0x00968274
+static char *edGizShadow_OutputName = "Dont Use Me!";
+// GLOBAL: LEGOBATMAN 0x00ad27e8
+i32 edGizShadow_gizmotype_id = 0;
+
+// FUNCTION: LEGOBATMAN 0x0066f570
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_0066f570(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct EDGIZSHADOW_s {
   nuvec_s direction; // 0x00
@@ -53,11 +59,6 @@ void edGizShadow_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   AddGizmo(gizmo_sys, type_id, NULL, &world->shadow_editor);
 }
-
-// GLOBAL: LEGOBATMAN 0x00968270
-static char *edGizShadow_Name = "ShadowDirection";
-// GLOBAL: LEGOBATMAN 0x00968274
-static char *edGizShadow_OutputName = "Dont Use Me!";
 
 // FUNCTION: LEGOBATMAN 0x0066f5c0
 char *edGizShadow_GetGizmoName(GIZMO *gizmo) { return edGizShadow_Name; }
@@ -202,9 +203,6 @@ void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
   world->shadow_editor->preset = 0;
   return world->shadow_editor;
 }
-
-// GLOBAL: LEGOBATMAN 0x00ad27e8
-i32 edGizShadow_gizmotype_id;
 
 // FUNCTION: LEGOBATMAN 0x0066f990
 ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id) {

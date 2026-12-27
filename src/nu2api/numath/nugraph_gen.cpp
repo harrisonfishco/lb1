@@ -3,16 +3,21 @@
 #include "../nucore/common.h"
 #include "../nucore/numem.h"
 #include "numath_types.h"
+#include "nuvec.h"
 #include <stddef.h>
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+
+// GLOBAL: LEGOBATMAN 0x00ad3bd0
+static i32 curve_points = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3bd4
+static nuvec_s *curve = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3bd8
+static nuvec_s *control = 0;
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 struct nuvec_s;
-
-// GLOBAL: LEGOBATMAN 0x00ad3bd4
-static nuvec_s *curve;
-// GLOBAL: LEGOBATMAN 0x00ad3bd8
-static nuvec_s *control;
 
 // from saga legoapi/render/core/nugraph.cpp
 // FUNCTION: LEGOBATMAN 0x0068e660
@@ -24,12 +29,6 @@ extern "C" void nugraphFreeTempCurveData(void) {
     NuMemFreeFn(control, SOURCE_DIR "\\nu2api\\numath\\nugraph_gen.cpp", 0x1f9);
   control = NULL;
 }
-
-#include "nuvec.h"
-
-// TCS layout, from saga-pc legoapi/legoapi_types.h
-
-static i32 curve_points;
 
 extern "C" void *NuMemAllocFn(i32 size, const char *file, i32 line);
 

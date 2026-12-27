@@ -3,12 +3,924 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nufile.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "gameapi_types.h"
+#include <stddef.h>
+#include <stdlib.h>
+
+typedef struct HEADLIGHT_s {
+  unsigned char pad0[8];
+  f32 colour[3];      // 0x08
+  f32 angle;          // 0x14
+  f32 flash_on_time;  // 0x18
+  f32 flash_off_time; // 0x1c
+  unsigned char pad20[4];
+  i32 yrot_speed; // 0x24
+  u16 xang;       // 0x28
+  i8 locator;     // 0x2a
+  unsigned char pad2b[1];
+} HEADLIGHT_s;
+typedef struct CCLAYER_s {
+  char name[0x18];           // 0x00
+  i16 mask_bit;              // 0x18
+  i16 hierarchy_layer_index; // 0x1a
+} CCLAYER;
+typedef struct CHARCONFIG_RUNTIME_s {
+  void *layer_fn;  // 0x00
+  CCLAYER *layers; // 0x04
+  unsigned char pad8[0x20 - 8];
+  f32 wheel_front_x;         // 0x20
+  f32 wheel_front_z;         // 0x24
+  f32 wheel_back_x;          // 0x28
+  f32 wheel_back_z;          // 0x2c
+  i8 awkward_locator[4];     // 0x30
+  u8 awkward_type[4];        // 0x34
+  f32 awkward_radius[3];     // 0x38, slot 3 overlaps headlights[0]
+  HEADLIGHT_s headlights[2]; // 0x44
+  unsigned char pad9c[0xa0 - 0x9c];
+  f32 stop_speed;       // 0xa0
+  f32 idle_speed;       // 0xa4
+  f32 tiptoe_speed;     // 0xa8
+  f32 walk_speed;       // 0xac
+  f32 run_speed;        // 0xb0
+  f32 backwards_factor; // 0xb4
+  f32 air_gravity;      // 0xb8
+  f32 hover_height;     // 0xbc
+  f32 jump_speed;       // 0xc0
+  unsigned char padc4[0xcc - 0xc4];
+  f32 jump_2_speed; // 0xcc
+  unsigned char padd0[0xd8 - 0xd0];
+  f32 acceleration; // 0xd8
+  f32 hover_time;   // 0xdc
+  unsigned char pade0[0xe4 - 0xe0];
+  f32 maxheadturn;           // 0xe4
+  f32 maxheadtilt;           // 0xe8
+  f32 headrotrate;           // 0xec
+  f32 cloak_up_angle;        // 0xf0
+  f32 cloak_down_angle;      // 0xf4
+  f32 viewrange;             // 0xf8
+  f32 heardistance;          // 0xfc
+  f32 max_viewheight;        // 0x100
+  f32 min_viewheight;        // 0x104
+  f32 turn_rate_1;           // 0x108
+  f32 turn_rate_2;           // 0x10c
+  f32 speed_up_time;         // 0x110
+  f32 slow_down_time;        // 0x114
+  f32 jump_move_speed_scale; // 0x118
+  f32 loop_height;           // 0x11c
+  f32 blobshadow_size;       // 0x120
+  f32 weight;                // 0x124
+  f32 stun_die_chance;       // 0x128
+  f32 die_air_punch_chance;  // 0x12c
+  f32 banking;               // 0x130
+  f32 banking2;              // 0x134
+  f32 thrust_draw_scale;     // 0x138
+  u32 gcdata_flags;          // 0x13c
+  unsigned char pad140[0x144 - 0x140];
+  u32 flags144;              // 0x144
+  u32 flags148;              // 0x148
+  u32 flags;                 // 0x14c
+  u32 flags150;              // 0x150
+  u32 layer_mask_special;    // 0x154
+  u32 layer_mask;            // 0x158
+  u32 layer_mask_medium;     // 0x15c
+  u32 layer_mask_low;        // 0x160
+  u32 layer_mask_dead;       // 0x164
+  u32 ride_layers_off;       // 0x168
+  f32 mediumres_swapdist;    // 0x16c
+  f32 lowres_swapdist;       // 0x170
+  u32 shadow_locators;       // 0x174, bit per locator
+  u32 thrust_locators;       // 0x178
+  u32 splat_locators;        // 0x17c
+  f32 ai_update_distance[4]; // 0x180
+  u8 ai_update_interval[4];  // 0x190
+  i16 sfx_misc[6];           // 0x194
+  i16 sfx_die;               // 0x1a0
+  i16 sfx_hurt;              // 0x1a2
+  i16 sfx_doomed;            // 0x1a4
+  i16 sfx_grunt;             // 0x1a6
+  i16 sfx_engine;            // 0x1a8
+  i16 sfx_shoot;             // 0x1aa
+  i16 sfx_footstep;          // 0x1ac
+  i16 sfx_chatter;           // 0x1ae
+  i16 sfx_sabre;             // 0x1b0
+  i16 sfx_punch;             // 0x1b2
+  i16 sfx_punch_hit;         // 0x1b4
+  i16 sfx_beepbeep;          // 0x1b6
+  i16 sfx_phobia;            // 0x1b8
+  i16 sfx_land_normal;       // 0x1ba
+  i16 sfx_land_lunge;        // 0x1bc
+  i16 sfx_land_slam;         // 0x1be
+  i16 sfx_land_combatroll;   // 0x1c0
+  i16 sfx_siren;             // 0x1c2
+  i16 bolt_type;             // 0x1c4
+  i16 bolt_type_2;           // 0x1c6
+  unsigned char pad1c8[0x1ca - 0x1c8];
+  i16 weapon_model;           // 0x1ca
+  i16 default_items[5];       // 0x1cc
+  i16 rider_action;           // 0x1d6
+  i16 coin_value;             // 0x1d8
+  u8 blobshadow_alpha;        // 0x1da
+  i8 grapple_gun_locator;     // 0x1db
+  i8 defined_locators[0x10];  // 0x1dc
+  i8 weapon_locator[4];       // 0x1ec
+  i8 weapon_shoot_locator[4]; // 0x1f0
+  i8 streak_col[4];           // 0x1f4
+  i8 streak_joints[4][2];     // 0x1f8
+  u8 streak_time[4];          // 0x200
+  i8 hose_locators[4];        // 0x204
+  i8 hand_locators[2];        // 0x208
+  i8 grapple_locator[2];      // 0x20a
+  i8 pivot_locator_1;         // 0x20c
+  i8 pivot_locator_2;         // 0x20d
+  i8 backpack_locators[2];    // 0x20e
+  i8 debris_locators[2];      // 0x210
+  i8 rocket_locator;          // 0x212
+  i8 shield_locator;          // 0x213
+  i8 head_locator;            // 0x214
+  i8 collision_locator;       // 0x215
+  i8 thingy_locator;          // 0x216
+  i8 helmet_locator;          // 0x217
+  i8 hat_locator;             // 0x218
+  i8 throw_locator;           // 0x219
+  i8 ride_locator;            // 0x21a
+  i8 poo_locator;             // 0x21b
+  i8 boost_locator;           // 0x21c
+  i8 head_joint;              // 0x21d
+  i8 cloak_joint;             // 0x21e
+  i8 cloak_joint_2;           // 0x21f
+  i8 place_locator;           // 0x220
+  i8 extra_character_locator; // 0x221
+  i8 charplatform_locator;    // 0x222
+  i8 cable_locator;           // 0x223
+  i8 attracto_count_locator;  // 0x224
+  i8 attracto_suck_locator;   // 0x225
+  u8 hit_points;              // 0x226
+  u8 shield_hit_points;       // 0x227
+  i8 hair_layer;              // 0x228
+  i8 hat_layer;               // 0x229
+  i8 cape_layer;              // 0x22a
+  unsigned char pad22b[0x22c - 0x22b];
+  i8 backpack_layers[4]; // 0x22c
+  u8 wheel_pivot;        // 0x230
+  u8 pad231;
+  u8 phobias;       // 0x232
+  u8 chatter_delay; // 0x233
+  unsigned char pad234[0x236 - 0x234];
+  u8 detonator_type;      // 0x236
+  u8 transformatron_type; // 0x237, 1-based index into 0x00ac73b8
+  i16 dance_action;       // 0x238
+  unsigned char pad23a[0x23c - 0x23a];
+  u8 layer_count; // 0x23c
+  unsigned char pad23d[0x240 - 0x23d];
+} CHARCONFIG_RUNTIME_s;
+struct CCAnim00628a70 {
+  char *name; // 0x00
+  u8 pad4[4];
+  i16 action_id; // 0x08
+  u8 pada[0x28 - 0xa];
+};
+// No byte arrays here: /GS would move the array of these up beside the cookie.
+struct CCEffect00628a70 {
+  i16 character_id; // 0x00
+  i16 f2;
+  i32 f4[10];
+};
+struct CCData00628a70 {
+  i32 name_id;     // 0x00
+  u32 model_flags; // 0x04
+  u8 pad8[0x10 - 8];
+  CCAnim00628a70 *animations; // 0x10
+  u16 animation_count;        // 0x14
+  i16 icon;                   // 0x16
+  u8 pad18[0x24 - 0x18];
+  CHARCONFIG_RUNTIME_s *runtime; // 0x24
+  CCEffect00628a70 *effects;     // 0x28
+  f32 mass;                      // 0x2c
+  f32 radius;                    // 0x30
+  f32 miny;                      // 0x34
+  f32 maxy;                      // 0x38
+  f32 scale;                     // 0x3c
+  u8 pad40[0x48 - 0x40];
+};
+// The parser state (saga's charconfig).
+struct CCState00628a70 {
+  CCData00628a70 *character;     // 0x00
+  CHARCONFIG_RUNTIME_s *runtime; // 0x04
+  CCLAYER *layer_scratch;        // 0x08
+  u8 named_layers;               // 0x0c
+  u8 padd[3];
+  CCAnim00628a70 *animations; // 0x10
+  union {
+    u32 flags; // 8/0x10: turn rate 1/2 set
+    struct {
+      u32 flags_low : 7;
+      u32 permanent : 1;
+    };
+  }; // 0x14
+  i32 effect_count; // 0x18
+  i32 f1c;
+  CCEffect00628a70 *effect_scratch; // 0x20
+  i16 character_id;                 // 0x24
+  i16 source_id;                    // 0x26
+  u16 animation_count;              // 0x28
+  u8 pad2a[2];
+  VARIPTR *arena;                // 0x2c
+  VARIPTR *arena_end;            // 0x30
+  char animation_names[246][32]; // 0x34
+};
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+// GLOBAL: LEGOBATMAN 0x00963ff0
+void CC_headlight_locator(NUFPAR *parser);
+void CC_headlight_colour(NUFPAR *parser);
+void CC_headlight_angle(NUFPAR *parser);
+void CC_headlight_xang(NUFPAR *parser);
+void CC_headlight_yrot_speed(NUFPAR *parser);
+void CC_headlight_flash_on_time(NUFPAR *parser);
+void CC_headlight_flash_off_time(NUFPAR *parser);
+void CC_icon(NUFPAR *parser);
+void CC_weapon(NUFPAR *parser);
+void CC_blobshadow_alpha(NUFPAR *parser);
+void CC_hover_height(NUFPAR *parser);
+void CC_maxheadturn(NUFPAR *parser);
+void CC_maxheadtilt(NUFPAR *parser);
+void CC_headrotrate(NUFPAR *parser);
+void FUN_00621fd0(NUFPAR *parser);
+// GLOBAL: LEGOBATMAN 0x00964030
+void CC_name_id(NUFPAR *parser);
+void CC_mass(NUFPAR *parser);
+void CC_radius(NUFPAR *parser);
+void CC_miny(NUFPAR *parser);
+void CC_maxy(NUFPAR *parser);
+void CC_scale(NUFPAR *parser);
+void CC_layer(NUFPAR *parser);
+void CC_hair_layer(NUFPAR *parser);
+void CC_cape_layer(NUFPAR *parser);
+void CC_hat_layer(NUFPAR *parser);
+void CC_hair_layer_index(NUFPAR *parser);
+void CC_cape_layer_index(NUFPAR *parser);
+void CC_hat_layer_index(NUFPAR *parser);
+void CC_fixed_layers(NUFPAR *parser);
+void CC_crowd_character(NUFPAR *parser);
+void CC_layers_special(NUFPAR *parser);
+void CC_layers_high(NUFPAR *parser);
+void CC_layers_medium(NUFPAR *parser);
+void CC_layers_low(NUFPAR *parser);
+void CC_layers_dead(NUFPAR *parser);
+void CC_ride_layersoff(NUFPAR *parser);
+void CC_bsa_default(NUFPAR *parser);
+void CC_bsa_always(NUFPAR *parser);
+void CC_clear_sfx_misc(NUFPAR *parser);
+void CC_is_a_girl(NUFPAR *parser);
+void CC_is_a_boy(NUFPAR *parser);
+void CC_blobshadow_size(NUFPAR *parser);
+void CC_weight(NUFPAR *parser);
+void CC_stun_die_chance(NUFPAR *parser);
+void CC_hover_time(NUFPAR *parser);
+void CC_awkward_shape(NUFPAR *parser);
+void CC_wheel_base(NUFPAR *parser);
+void CC_CanMindControl(NUFPAR *parser);
+void CC_DeflectBolts(NUFPAR *parser);
+void CC_DieAir_PunchChance(NUFPAR *parser);
+void CC_HoseLocators(NUFPAR *parser);
+void CC_NeedsPaddling(NUFPAR *parser);
+void CC_acceleration(NUFPAR *parser);
+void CC_ai_terrain_awkwardshape(NUFPAR *parser);
+void CC_air_gravity(NUFPAR *parser);
+void CC_already_got_hat(NUFPAR *parser);
+void CC_always_check_anims(NUFPAR *parser);
+void CC_always_fast_build(NUFPAR *parser);
+void CC_always_regenerate_hearts(NUFPAR *parser);
+void CC_always_stop_to_shoot(NUFPAR *parser);
+void CC_astromech(NUFPAR *parser);
+void CC_atatheadmovement(NUFPAR *parser);
+void CC_attracto_count_locator(NUFPAR *parser);
+void CC_attracto_suck_locator(NUFPAR *parser);
+void CC_backpack_layer(NUFPAR *parser);
+void CC_backpack_locators(NUFPAR *parser);
+void CC_backwards_factor(NUFPAR *parser);
+void CC_baddie(NUFPAR *parser);
+void CC_banking(NUFPAR *parser);
+void CC_banking2(NUFPAR *parser);
+void CC_batarang_target(NUFPAR *parser);
+void CC_beast(NUFPAR *parser);
+void CC_blaster(NUFPAR *parser);
+void CC_bolt_type(NUFPAR *parser);
+void CC_boost_locator(NUFPAR *parser);
+void CC_bounty_hunter(NUFPAR *parser);
+void CC_buck_rider(NUFPAR *parser);
+void CC_bypass_security(NUFPAR *parser);
+void CC_cable_locator(NUFPAR *parser);
+void CC_can_be_towed(NUFPAR *parser);
+void CC_can_blend_to_punch(NUFPAR *parser);
+void CC_can_blend_to_shoot(NUFPAR *parser);
+void CC_can_communicate(NUFPAR *parser);
+void CC_can_electrocute(NUFPAR *parser);
+void CC_can_fire(NUFPAR *parser);
+void CC_can_flatten(NUFPAR *parser);
+void CC_can_open_doors(NUFPAR *parser);
+void CC_can_poo(NUFPAR *parser);
+void CC_can_scare(NUFPAR *parser);
+void CC_can_scream(NUFPAR *parser);
+void CC_can_shoot_offscreen(NUFPAR *parser);
+void CC_can_super_carry(NUFPAR *parser);
+void CC_can_take_over(NUFPAR *parser);
+void CC_can_use_cable(NUFPAR *parser);
+void CC_can_zap(NUFPAR *parser);
+void CC_cannon(NUFPAR *parser);
+void CC_cannot_freeze(NUFPAR *parser);
+void CC_cannot_kill(NUFPAR *parser);
+void CC_cannotbigjump(NUFPAR *parser);
+void CC_car_wheels(NUFPAR *parser);
+void CC_charplatform_locator(NUFPAR *parser);
+void CC_chatter_delay(NUFPAR *parser);
+void CC_choke(NUFPAR *parser);
+void CC_clear_default_items(NUFPAR *parser);
+void CC_cloak_down_angle(NUFPAR *parser);
+void CC_cloak_joint(NUFPAR *parser);
+void CC_cloak_joint2(NUFPAR *parser);
+void CC_cloak_up_angle(NUFPAR *parser);
+void CC_coin_value(NUFPAR *parser);
+void CC_collision_locator(NUFPAR *parser);
+void CC_combat_roll(NUFPAR *parser);
+void CC_complex_shadow(NUFPAR *parser);
+void CC_critter(NUFPAR *parser);
+void CC_dance_action(NUFPAR *parser);
+void CC_deactivate_backtonormal(NUFPAR *parser);
+void CC_debris_locators(NUFPAR *parser);
+void CC_default_item(NUFPAR *parser);
+void CC_define_locator(NUFPAR *parser);
+void CC_deflect_bolts_in_minikit_bonus(NUFPAR *parser);
+void CC_detonator_type(NUFPAR *parser);
+void CC_die_usecurrentlayers(NUFPAR *parser);
+void CC_diver(NUFPAR *parser);
+void CC_dont_draw_rider(NUFPAR *parser);
+void CC_dont_move_out_of_way(NUFPAR *parser);
+void CC_dont_trigger_vehicle_proximity(NUFPAR *parser);
+void CC_dont_turn(NUFPAR *parser);
+void CC_dontmove(NUFPAR *parser);
+void CC_dontpush(NUFPAR *parser);
+void CC_double_jump_hover(NUFPAR *parser);
+void CC_dragbomb(NUFPAR *parser);
+void CC_droid(NUFPAR *parser);
+void CC_explode_on_impact(NUFPAR *parser);
+void CC_extra_character_locator(NUFPAR *parser);
+void CC_extra_toggle(NUFPAR *parser);
+void CC_fight_sequential(NUFPAR *parser);
+void CC_flatten_die(NUFPAR *parser);
+void CC_float_high(NUFPAR *parser);
+void CC_floating_vehicle(NUFPAR *parser);
+void CC_flying_vehicle(NUFPAR *parser);
+void CC_freeze_flash(NUFPAR *parser);
+void CC_get_torpedos(NUFPAR *parser);
+void CC_ghost(NUFPAR *parser);
+void CC_glide_anytime(NUFPAR *parser);
+void CC_got_batarang(NUFPAR *parser);
+void CC_grabber_control(NUFPAR *parser);
+void CC_grapple_gun_locator(NUFPAR *parser);
+void CC_grapple_locator(NUFPAR *parser);
+void CC_hand_locators(NUFPAR *parser);
+void CC_has_grapple(NUFPAR *parser);
+void CC_has_no_turn(NUFPAR *parser);
+void CC_has_scene_element(NUFPAR *parser);
+void CC_has_whip(NUFPAR *parser);
+void CC_hat_locator(NUFPAR *parser);
+void CC_hazard_protection(NUFPAR *parser);
+void CC_head_joint(NUFPAR *parser);
+void CC_head_locator(NUFPAR *parser);
+void CC_headlight_start(NUFPAR *parser);
+void CC_heardistance(NUFPAR *parser);
+void CC_helicopter(NUFPAR *parser);
+void CC_helmet_locator(NUFPAR *parser);
+void CC_hero(NUFPAR *parser);
+void CC_high_jump(NUFPAR *parser);
+void CC_hit_points(NUFPAR *parser);
+void CC_hover_over_mud(NUFPAR *parser);
+void CC_hover_wings(NUFPAR *parser);
+void CC_idle_speed(NUFPAR *parser);
+void CC_immune_to_dragbombs(NUFPAR *parser);
+void CC_immune_to_forcepush(NUFPAR *parser);
+void CC_immune_to_magnets(NUFPAR *parser);
+void CC_jedi(NUFPAR *parser);
+void CC_jetpack(NUFPAR *parser);
+void CC_jump_2_speed(NUFPAR *parser);
+void CC_jump_move_speed_scale(NUFPAR *parser);
+void CC_jump_speed(NUFPAR *parser);
+void CC_lift_hover(NUFPAR *parser);
+void CC_lightning(NUFPAR *parser);
+void CC_loop_height(NUFPAR *parser);
+void CC_lowres_swapdist(NUFPAR *parser);
+void CC_max_viewheight(NUFPAR *parser);
+void CC_mediumres_swapdist(NUFPAR *parser);
+void CC_min_viewheight(NUFPAR *parser);
+void CC_minikit(NUFPAR *parser);
+void CC_minikit_noscenewhenplayable(NUFPAR *parser);
+void CC_minikit_with_scene(NUFPAR *parser);
+void CC_move_on_rails(NUFPAR *parser);
+void CC_neutral(NUFPAR *parser);
+void CC_no_category(NUFPAR *parser);
+void CC_no_collision(NUFPAR *parser);
+void CC_no_force(NUFPAR *parser);
+void CC_no_jump(NUFPAR *parser);
+void CC_no_jump_fire(NUFPAR *parser);
+void CC_no_kill_parts(NUFPAR *parser);
+void CC_no_offpath_teleport(NUFPAR *parser);
+void CC_no_shoot(NUFPAR *parser);
+void CC_no_start_punch_sfx(NUFPAR *parser);
+void CC_no_tiptoe(NUFPAR *parser);
+void CC_no_weapon_check(NUFPAR *parser);
+void CC_no_weapon_draw(NUFPAR *parser);
+void CC_non_stick(NUFPAR *parser);
+void CC_not_got_hat(NUFPAR *parser);
+void CC_not_using_item_sys(NUFPAR *parser);
+void CC_oldheadmovement(NUFPAR *parser);
+void CC_only_active_when_taken_over(NUFPAR *parser);
+void CC_only_animate_when_taken_over(NUFPAR *parser);
+void CC_orientate(NUFPAR *parser);
+void CC_phobia(NUFPAR *parser);
+void CC_pivot_locator_1(NUFPAR *parser);
+void CC_pivot_locator_2(NUFPAR *parser);
+void CC_place_locator(NUFPAR *parser);
+void CC_poo_locator(NUFPAR *parser);
+void CC_prefers_brawling(NUFPAR *parser);
+void CC_protocol(NUFPAR *parser);
+void CC_punch_weapon_out(NUFPAR *parser);
+void CC_put_weapon_away_on_shoot(NUFPAR *parser);
+void CC_resist_zap(NUFPAR *parser);
+void CC_respawn(NUFPAR *parser);
+void CC_ride_locator(NUFPAR *parser);
+void CC_rider_action(NUFPAR *parser);
+void CC_rocket_locator(NUFPAR *parser);
+void CC_run_speed(NUFPAR *parser);
+void CC_second_shot_only(NUFPAR *parser);
+void CC_set_timebaseupdate1(NUFPAR *parser);
+void CC_set_timebaseupdate2(NUFPAR *parser);
+void CC_set_timebaseupdate3(NUFPAR *parser);
+void CC_set_timebaseupdate4(NUFPAR *parser);
+void CC_sfx_beepbeep(NUFPAR *parser);
+void CC_sfx_chatter(NUFPAR *parser);
+void CC_sfx_die(NUFPAR *parser);
+void CC_sfx_doomed(NUFPAR *parser);
+void CC_sfx_engine(NUFPAR *parser);
+void CC_sfx_footstep(NUFPAR *parser);
+void CC_sfx_glide_is_brolly(NUFPAR *parser);
+void CC_sfx_grunt(NUFPAR *parser);
+void CC_sfx_hurt(NUFPAR *parser);
+void CC_sfx_land_combatroll(NUFPAR *parser);
+void CC_sfx_land_lunge(NUFPAR *parser);
+void CC_sfx_land_normal(NUFPAR *parser);
+void CC_sfx_land_slam(NUFPAR *parser);
+void CC_sfx_misc(NUFPAR *parser);
+void CC_sfx_phobia(NUFPAR *parser);
+void CC_sfx_punch(NUFPAR *parser);
+void CC_sfx_punch_hit(NUFPAR *parser);
+void CC_sfx_sabre(NUFPAR *parser);
+void CC_sfx_shoot(NUFPAR *parser);
+void CC_sfx_siren(NUFPAR *parser);
+void CC_shadow_locators(NUFPAR *parser);
+void CC_shadow_orientation(NUFPAR *parser);
+void CC_shield_hit_points(NUFPAR *parser);
+void CC_shield_locator(NUFPAR *parser);
+void CC_shoot_backwards(NUFPAR *parser);
+void CC_shoot_turning_circle(NUFPAR *parser);
+void CC_single_jump_slam(NUFPAR *parser);
+void CC_slide_orientation(NUFPAR *parser);
+void CC_slow_down_time(NUFPAR *parser);
+void CC_smash_vehicle_proximities(NUFPAR *parser);
+void CC_speed_up_time(NUFPAR *parser);
+void CC_splat_locators(NUFPAR *parser);
+void CC_stop_speed(NUFPAR *parser);
+void CC_streak_1_locators(NUFPAR *parser);
+void CC_streak_2_locators(NUFPAR *parser);
+void CC_streak_3_locators(NUFPAR *parser);
+void CC_streak_4_locators(NUFPAR *parser);
+void CC_streak_col(NUFPAR *parser);
+void CC_super_strength(NUFPAR *parser);
+void CC_super_turn(NUFPAR *parser);
+void CC_supercounter_character(NUFPAR *parser);
+void CC_swimmer(NUFPAR *parser);
+void CC_techno(NUFPAR *parser);
+void CC_teleport(NUFPAR *parser);
+void CC_thingy_locator(NUFPAR *parser);
+void CC_throw_kill_parts_up(NUFPAR *parser);
+void CC_throw_locator(NUFPAR *parser);
+void CC_thrust_draw_scale(NUFPAR *parser);
+void CC_thrust_locators(NUFPAR *parser);
+void CC_tightrope_tilt(NUFPAR *parser);
+void CC_tightrope_walk(NUFPAR *parser);
+void CC_tiptoe_speed(NUFPAR *parser);
+void CC_toggle_if_in_minikit_bonus(NUFPAR *parser);
+void CC_toggle_if_not_in_collection(NUFPAR *parser);
+void CC_torpedo_target(NUFPAR *parser);
+void CC_transformatron(NUFPAR *parser);
+void CC_turn_rate_1(NUFPAR *parser);
+void CC_turn_rate_2(NUFPAR *parser);
+void CC_turning_circle(NUFPAR *parser);
+void CC_untargetable(NUFPAR *parser);
+void CC_use_awkward_shapes(NUFPAR *parser);
+void CC_use_special(NUFPAR *parser);
+void CC_use_turnmul(NUFPAR *parser);
+void CC_vehicle(NUFPAR *parser);
+void CC_vehicle_explosion(NUFPAR *parser);
+void CC_viewrange(NUFPAR *parser);
+void CC_villain(NUFPAR *parser);
+void CC_wait_for_weapon_in_out(NUFPAR *parser);
+void CC_walk_speed(NUFPAR *parser);
+void CC_wall_jump(NUFPAR *parser);
+void CC_wall_shuffle_face_wall(NUFPAR *parser);
+void CC_weapon_locator_1(NUFPAR *parser);
+void CC_weapon_locator_2(NUFPAR *parser);
+void CC_weapon_locator_3(NUFPAR *parser);
+void CC_weapon_locator_4(NUFPAR *parser);
+void CC_weapon_shoot_locator_1(NUFPAR *parser);
+void CC_weapon_shoot_locator_2(NUFPAR *parser);
+void CC_weapon_shoot_locator_3(NUFPAR *parser);
+void CC_weapon_shoot_locator_4(NUFPAR *parser);
+void CC_wheelie(NUFPAR *parser);
+void CC_white_flash(NUFPAR *parser);
+void CC_zap_first(NUFPAR *parser);
+void CC_zipup(NUFPAR *parser);
+void FUN_00622e80(NUFPAR *parser);
+
+// GLOBAL: LEGOBATMAN 0x00963fc4
+i32 g_unk00963fc4 = 1;
+// GLOBAL: LEGOBATMAN 0x00963fc8
+f32 vehicle_timebase_dist[4] = {50.0f, 25.0f, 0.0f, 0.0f};
+// GLOBAL: LEGOBATMAN 0x00963fd8
+i32 vehicle_timebase_nframes[4] = {4, 2, 0, 0};
+// GLOBAL: LEGOBATMAN 0x00963fe8
+i32 g_unk00963fe8 = 1;
+// GLOBAL: LEGOBATMAN 0x00963fec
+i32 g_unk00963fec = -1;
+// GLOBAL: LEGOBATMAN 0x00963ff0
+NUFPCOMJMP g_unk00963ff0[] = {
+    {"locator", CC_headlight_locator},
+    {"colour", CC_headlight_colour},
+    {"angle", CC_headlight_angle},
+    {"xang", CC_headlight_xang},
+    {"yrot_speed", CC_headlight_yrot_speed},
+    {"flash_on_time", CC_headlight_flash_on_time},
+    {"flash_off_time", CC_headlight_flash_off_time},
+    {0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x00964030
+NUFPCOMJMP ConfigChar_Keywords[] = {
+    {"name_id", CC_name_id},
+    {"name", CC_name_id},
+    {"mass", CC_mass},
+    {"radius", CC_radius},
+    {"miny", CC_miny},
+    {"maxy", CC_maxy},
+    {"scale", CC_scale},
+    {"layer", CC_layer},
+    {"hair_layer", CC_hair_layer},
+    {"cape_layer", CC_cape_layer},
+    {"hat_layer", CC_hat_layer},
+    {"hair_layer_index", CC_hair_layer_index},
+    {"cape_layer_index", CC_cape_layer_index},
+    {"hat_layer_index", CC_hat_layer_index},
+    {"fixed_layers", CC_fixed_layers},
+    {"crowd_character", CC_crowd_character},
+    {"layers_special", CC_layers_special},
+    {"layers_high", CC_layers_high},
+    {"layers_medium", CC_layers_medium},
+    {"layers_low", CC_layers_low},
+    {"layers_dead", CC_layers_dead},
+    {"ride_layersoff", CC_ride_layersoff},
+    {"bsa_default", CC_bsa_default},
+    {"bsa_always", CC_bsa_always},
+    {"anim_start", FUN_00621fd0},
+    {"anim_include", FUN_00622e80},
+    {"collision_locator", CC_collision_locator},
+    {"weapon_locator", CC_weapon_locator_1},
+    {"weapon_locator_1", CC_weapon_locator_1},
+    {"weapon_locator_2", CC_weapon_locator_2},
+    {"weapon_locator_3", CC_weapon_locator_3},
+    {"weapon_locator_4", CC_weapon_locator_4},
+    {"weapon_shoot_locator", CC_weapon_shoot_locator_1},
+    {"weapon_shoot_locator_1", CC_weapon_shoot_locator_1},
+    {"weapon_shoot_locator_2", CC_weapon_shoot_locator_2},
+    {"weapon_shoot_locator_3", CC_weapon_shoot_locator_3},
+    {"weapon_shoot_locator_4", CC_weapon_shoot_locator_4},
+    {"shield_locator", CC_shield_locator},
+    {"throw_locator", CC_throw_locator},
+    {"place_locator", CC_place_locator},
+    {"grapple_gun_locator", CC_grapple_gun_locator},
+    {"grapple_locator", CC_grapple_locator},
+    {"grapple_locators", CC_grapple_locator},
+    {"extra_character_locator", CC_extra_character_locator},
+    {"charplatform_locator", CC_charplatform_locator},
+    {"cable_locator", CC_cable_locator},
+    {"attracto_count_locator", CC_attracto_count_locator},
+    {"attracto_suck_locator", CC_attracto_suck_locator},
+    {"pivot_locator", CC_pivot_locator_1},
+    {"pivot_locator_1", CC_pivot_locator_1},
+    {"pivot_locator_2", CC_pivot_locator_2},
+    {"ride_locator", CC_ride_locator},
+    {"poo_locator", CC_poo_locator},
+    {"boost_locator", CC_boost_locator},
+    {"head_locator", CC_head_locator},
+    {"rocket_locator", CC_rocket_locator},
+    {"thingy_locator", CC_thingy_locator},
+    {"helmet_locator", CC_helmet_locator},
+    {"hat_locator", CC_hat_locator},
+    {"shadow_locators", CC_shadow_locators},
+    {"thrust_locators", CC_thrust_locators},
+    {"hand_locators", CC_hand_locators},
+    {"streak_locators", CC_streak_1_locators},
+    {"streak_1_locators", CC_streak_1_locators},
+    {"streak_2_locators", CC_streak_2_locators},
+    {"streak_3_locators", CC_streak_3_locators},
+    {"streak_4_locators", CC_streak_4_locators},
+    {"headlight_start", CC_headlight_start},
+    {"backpack_locators", CC_backpack_locators},
+    {"splat_locators", CC_splat_locators},
+    {"debris_locators", CC_debris_locators},
+    {"define_locator", CC_define_locator},
+    {"head_joint", CC_head_joint},
+    {"cloak_joint", CC_cloak_joint},
+    {"cloak_joint2", CC_cloak_joint2},
+    {"sfx_die", CC_sfx_die},
+    {"sfx_hurt", CC_sfx_hurt},
+    {"sfx_doomed", CC_sfx_doomed},
+    {"sfx_grunt", CC_sfx_grunt},
+    {"sfx_engine", CC_sfx_engine},
+    {"sfx_shoot", CC_sfx_shoot},
+    {"sfx_footstep", CC_sfx_footstep},
+    {"sfx_footsteps", CC_sfx_footstep},
+    {"sfx_chatter", CC_sfx_chatter},
+    {"chatter_delay", CC_chatter_delay},
+    {"sfx_sabre", CC_sfx_sabre},
+    {"sfx_punch", CC_sfx_punch},
+    {"sfx_punch_hit", CC_sfx_punch_hit},
+    {"sfx_beepbeep", CC_sfx_beepbeep},
+    {"sfx_phobia", CC_sfx_phobia},
+    {"sfx_misc", CC_sfx_misc},
+    {"clear_sfx_misc", CC_clear_sfx_misc},
+    {"sfx_land_normal", CC_sfx_land_normal},
+    {"sfx_land_lunge", CC_sfx_land_lunge},
+    {"sfx_land_slam", CC_sfx_land_slam},
+    {"sfx_land_combatroll", CC_sfx_land_combatroll},
+    {"sfx_siren", CC_sfx_siren},
+    {"hero", CC_hero},
+    {"villain", CC_villain},
+    {"no_collision", CC_no_collision},
+    {"no_weapon_check", CC_no_weapon_check},
+    {"smash_vehicle_proximities", CC_smash_vehicle_proximities},
+    {"use_awkward_shapes", CC_use_awkward_shapes},
+    {"throw_kill_parts_up", CC_throw_kill_parts_up},
+    {"cloak_up_angle", CC_cloak_up_angle},
+    {"cloak_down_angle", CC_cloak_down_angle},
+    {"viewrange", CC_viewrange},
+    {"heardistance", CC_heardistance},
+    {"max_viewheight", CC_max_viewheight},
+    {"min_viewheight", CC_min_viewheight},
+    {"mediumres_swapdist", CC_mediumres_swapdist},
+    {"lowres_swapdist", CC_lowres_swapdist},
+    {"mediumres_swapdist_pc", CC_mediumres_swapdist},
+    {"lowres_swapdist_pc", CC_lowres_swapdist},
+    {"turn_rate", CC_turn_rate_1},
+    {"turn_rate_1", CC_turn_rate_1},
+    {"turn_rate_2", CC_turn_rate_2},
+    {"banking", CC_banking},
+    {"banking2", CC_banking2},
+    {"thrust_draw_scale", CC_thrust_draw_scale},
+    {"thrust_scale", CC_thrust_draw_scale},
+    {"can_be_towed", CC_can_be_towed},
+    {"use_special", CC_use_special},
+    {"get_torpedos", CC_get_torpedos},
+    {"dragbomb", CC_dragbomb},
+    {"explode_on_impact", CC_explode_on_impact},
+    {"immune_to_dragbombs", CC_immune_to_dragbombs},
+    {"always_check_anims", CC_always_check_anims},
+    {"torpedo_target", CC_torpedo_target},
+    {"zap_first", CC_zap_first},
+    {"vehicle_explosion", CC_vehicle_explosion},
+    {"choke", CC_choke},
+    {"lightning", CC_lightning},
+    {"resist_zap", CC_resist_zap},
+    {"ghost", CC_ghost},
+    {"has_no_turn", CC_has_no_turn},
+    {"speed_up_time", CC_speed_up_time},
+    {"speedup_time", CC_speed_up_time},
+    {"slow_down_time", CC_slow_down_time},
+    {"slowdown_time", CC_slow_down_time},
+    {"jump_move_speed_scale", CC_jump_move_speed_scale},
+    {"loop_height", CC_loop_height},
+    {"no_tiptoe", CC_no_tiptoe},
+    {"already_got_hat", CC_already_got_hat},
+    {"not_got_hat", CC_not_got_hat},
+    {"punch_weapon_out", CC_punch_weapon_out},
+    {"can_take_over", CC_can_take_over},
+    {"turning_circle", CC_turning_circle},
+    {"slide_orientation", CC_slide_orientation},
+    {"can_use_cable", CC_can_use_cable},
+    {"extra_toggle", CC_extra_toggle},
+    {"can_flatten", CC_can_flatten},
+    {"flatten_die", CC_flatten_die},
+    {"can_blend_to_shoot", CC_can_blend_to_shoot},
+    {"can_blend_to_punch", CC_can_blend_to_punch},
+    {"supercounter_character", CC_supercounter_character},
+    {"critter", CC_critter},
+    {"tightrope_walk", CC_tightrope_walk},
+    {"car_wheels", CC_car_wheels},
+    {"is_a_girl", CC_is_a_girl},
+    {"is_a_boy", CC_is_a_boy},
+    {"icon", CC_icon},
+    {"weapon", CC_weapon},
+    {"default_item", CC_default_item},
+    {"clear_default_items", CC_clear_default_items},
+    {"shield_hit_points", CC_shield_hit_points},
+    {"stop_speed", CC_stop_speed},
+    {"idle_speed", CC_idle_speed},
+    {"tiptoe_speed", CC_tiptoe_speed},
+    {"walk_speed", CC_walk_speed},
+    {"run_speed", CC_run_speed},
+    {"backwards_factor", CC_backwards_factor},
+    {"air_gravity", CC_air_gravity},
+    {"jump_speed", CC_jump_speed},
+    {"jump_2_speed", CC_jump_2_speed},
+    {"acceleration", CC_acceleration},
+    {"streak", CC_streak_col},
+    {"streak_col", CC_streak_col},
+    {"hit_points", CC_hit_points},
+    {"baddie", CC_baddie},
+    {"jedi", CC_jedi},
+    {"droid", CC_droid},
+    {"protocol", CC_protocol},
+    {"astromech", CC_astromech},
+    {"cannon", CC_cannon},
+    {"bounty_hunter", CC_bounty_hunter},
+    {"blaster", CC_blaster},
+    {"teleport", CC_teleport},
+    {"zipup", CC_zipup},
+    {"untargetable", CC_untargetable},
+    {"orientate", CC_orientate},
+    {"neutral", CC_neutral},
+    {"complex_shadow", CC_complex_shadow},
+    {"shadow_orientation", CC_shadow_orientation},
+    {"can_open_doors", CC_can_open_doors},
+    {"non_stick", CC_non_stick},
+    {"can_shoot_offscreen", CC_can_shoot_offscreen},
+    {"can_fire", CC_can_fire},
+    {"bolt_type", CC_bolt_type},
+    {"not_using_item_sys", CC_not_using_item_sys},
+    {"can_poo", CC_can_poo},
+    {"can_super_carry", CC_can_super_carry},
+    {"can_zap", CC_can_zap},
+    {"can_electrocute", CC_can_electrocute},
+    {"put_weapon_away_on_shoot", CC_put_weapon_away_on_shoot},
+    {"always_stop_to_shoot", CC_always_stop_to_shoot},
+    {"second_shot_only", CC_second_shot_only},
+    {"no_start_punch_sfx", CC_no_start_punch_sfx},
+    {"single_jump_slam", CC_single_jump_slam},
+    {"dont_draw_rider", CC_dont_draw_rider},
+    {"shoot_backwards", CC_shoot_backwards},
+    {"fire_backwards", CC_shoot_backwards},
+    {"minikit", CC_minikit},
+    {"minikit_with_scene", CC_minikit_with_scene},
+    {"minikit_noscenewhenplayable", CC_minikit_noscenewhenplayable},
+    {"lift_hover", CC_lift_hover},
+    {"freeze_flash", CC_freeze_flash},
+    {"shoot_turning_circle", CC_shoot_turning_circle},
+    {"always_regenerate_hearts", CC_always_regenerate_hearts},
+    {"always_fast_build", CC_always_fast_build},
+    {"glide_anytime", CC_glide_anytime},
+    {"can_communicate", CC_can_communicate},
+    {"immune_to_magnets", CC_immune_to_magnets},
+    {"immune_to_forcepush", CC_immune_to_forcepush},
+    {"cannot_kill", CC_cannot_kill},
+    {"wait_for_weapon_in_out", CC_wait_for_weapon_in_out},
+    {"double_jump_hover", CC_double_jump_hover},
+    {"no_category", CC_no_category},
+    {"no_force", CC_no_force},
+    {"white_flash", CC_white_flash},
+    {"buck_rider", CC_buck_rider},
+    {"die_usecurrentlayers", CC_die_usecurrentlayers},
+    {"no_weapon_draw", CC_no_weapon_draw},
+    {"no_jump_fire", CC_no_jump_fire},
+    {"hover_over_mud", CC_hover_over_mud},
+    {"toggle_if_not_in_collection", CC_toggle_if_not_in_collection},
+    {"toggle_if_in_minikit_bonus", CC_toggle_if_in_minikit_bonus},
+    {"deflect_bolts_in_minikit_bonus", CC_deflect_bolts_in_minikit_bonus},
+    {"has_grapple", CC_has_grapple},
+    {"hover_wings", CC_hover_wings},
+    {"has_whip", CC_has_whip},
+    {"can_scream", CC_can_scream},
+    {"respawn", CC_respawn},
+    {"vehicle", CC_vehicle},
+    {"water_vehicle", CC_floating_vehicle},
+    {"floating_vehicle", CC_floating_vehicle},
+    {"flying_vehicle", CC_flying_vehicle},
+    {"helicopter", CC_helicopter},
+    {"super_turn", CC_super_turn},
+    {"fight_sequential", CC_fight_sequential},
+    {"sequential_fight", CC_fight_sequential},
+    {"only_active_when_taken_over", CC_only_active_when_taken_over},
+    {"only_animate_when_taken_over", CC_only_animate_when_taken_over},
+    {"beast", CC_beast},
+    {"prefers_brawling", CC_prefers_brawling},
+    {"dontpush", CC_dontpush},
+    {"dont_push", CC_dontpush},
+    {"dont_move_out_of_way", CC_dont_move_out_of_way},
+    {"dontmove", CC_dontmove},
+    {"jetpack", CC_jetpack},
+    {"oldheadmovement", CC_oldheadmovement},
+    {"atatheadmovement", CC_atatheadmovement},
+    {"cannotbigjump", CC_cannotbigjump},
+    {"no_offpath_teleport", CC_no_offpath_teleport},
+    {"no_kill_parts", CC_no_kill_parts},
+    {"high_jump", CC_high_jump},
+    {"super_strength", CC_super_strength},
+    {"transformatron", CC_transformatron},
+    {"bypass_security", CC_bypass_security},
+    {"techno", CC_techno},
+    {"hazard_protection", CC_hazard_protection},
+    {"wall_jump", CC_wall_jump},
+    {"got_batarang", CC_got_batarang},
+    {"has_batarang", CC_got_batarang},
+    {"tightrope_tilt", CC_tightrope_tilt},
+    {"combat_roll", CC_combat_roll},
+    {"has_scene_element", CC_has_scene_element},
+    {"dont_turn", CC_dont_turn},
+    {"wheelie", CC_wheelie},
+    {"no_jump", CC_no_jump},
+    {"no_shoot", CC_no_shoot},
+    {"blobshadow_size", CC_blobshadow_size},
+    {"blobshadow_alpha", CC_blobshadow_alpha},
+    {"weight", CC_weight},
+    {"stun_die_chance", CC_stun_die_chance},
+    {"hover_height", CC_hover_height},
+    {"hover_time", CC_hover_time},
+    {"maxheadturn", CC_maxheadturn},
+    {"maxheadtilt", CC_maxheadtilt},
+    {"headrotrate", CC_headrotrate},
+    {"coinvalue", CC_coin_value},
+    {"coin_value", CC_coin_value},
+    {"timebaseupdate1", CC_set_timebaseupdate1},
+    {"timebaseupdate2", CC_set_timebaseupdate2},
+    {"timebaseupdate3", CC_set_timebaseupdate3},
+    {"timebaseupdate4", CC_set_timebaseupdate4},
+    {"rider_action", CC_rider_action},
+    {"dance_action", CC_dance_action},
+    {"phobia", CC_phobia},
+    {"awkward_shape", CC_awkward_shape},
+    {"wheel_base", CC_wheel_base},
+    {"wheelbase", CC_wheel_base},
+    {"deflect_bolts", CC_DeflectBolts},
+    {"can_deflect_bolts", CC_DeflectBolts},
+    {"hose_locators", CC_HoseLocators},
+    {"needs_paddling", CC_NeedsPaddling},
+    {"mind_control", CC_CanMindControl},
+    {"grabber_control", CC_grabber_control},
+    {"float_high", CC_float_high},
+    {"use_turnmul", CC_use_turnmul},
+    {"dont_trigger_vehicle_proximity", CC_dont_trigger_vehicle_proximity},
+    {"wall_shuffle_face_wall", CC_wall_shuffle_face_wall},
+    {"DieAir_PunchChance", CC_DieAir_PunchChance},
+    {"detonator_type", CC_detonator_type},
+    {"move_on_rails", CC_move_on_rails},
+    {"swimmer", CC_swimmer},
+    {"diver", CC_diver},
+    {"deactivate_backtonormal", CC_deactivate_backtonormal},
+    {"ai_terrain_awkwardshape", CC_ai_terrain_awkwardshape},
+    {"batarang_target", CC_batarang_target},
+    {"can_scare", CC_can_scare},
+    {"cannot_be_frozen", CC_cannot_freeze},
+    {"sfx_glide_is_brolly", CC_sfx_glide_is_brolly},
+    {"backpack_layer", CC_backpack_layer},
+    {0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x00acb858
+static i32 g_unk00acb858 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb85c
+i32 g_unk00acb85c = 0;
+// GLOBAL: LEGOBATMAN 0x00acb860
+CCState00628a70 CCS = {0};
+// GLOBAL: LEGOBATMAN 0x00acd754
+i32 g_unk00acd754 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd758
+i32 g_unk00acd758 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd75c
+i32 g_unk00acd75c = 0;
+// GLOBAL: LEGOBATMAN 0x00acd760
+static void *g_unk00acd760 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd764
+i32 g_unk00acd764 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd768
+char **DefinedLocatorNames = 0;
+// GLOBAL: LEGOBATMAN 0x00acd76c
+i32 DefinedLocatorCount = 0;
+// GLOBAL: LEGOBATMAN 0x00acd770
+void *g_unk00acd770 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006207a0
@@ -21,12 +933,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006208b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// GLOBAL: LEGOBATMAN 0x00acd768
-char **DefinedLocatorNames;
-
-// GLOBAL: LEGOBATMAN 0x00acd76c
-i32 DefinedLocatorCount;
 
 struct GCDataView {
   u8 pad0[0xc];
@@ -191,238 +1097,7 @@ static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
   return count;
 }
 
-typedef struct HEADLIGHT_s {
-  unsigned char pad0[8];
-  f32 colour[3];      // 0x08
-  f32 angle;          // 0x14
-  f32 flash_on_time;  // 0x18
-  f32 flash_off_time; // 0x1c
-  unsigned char pad20[4];
-  i32 yrot_speed; // 0x24
-  u16 xang;       // 0x28
-  i8 locator;     // 0x2a
-  unsigned char pad2b[1];
-} HEADLIGHT_s;
-
-typedef struct CCLAYER_s {
-  char name[0x18];           // 0x00
-  i16 mask_bit;              // 0x18
-  i16 hierarchy_layer_index; // 0x1a
-} CCLAYER;
-
-typedef struct CHARCONFIG_RUNTIME_s {
-  void *layer_fn;  // 0x00
-  CCLAYER *layers; // 0x04
-  unsigned char pad8[0x20 - 8];
-  f32 wheel_front_x;         // 0x20
-  f32 wheel_front_z;         // 0x24
-  f32 wheel_back_x;          // 0x28
-  f32 wheel_back_z;          // 0x2c
-  i8 awkward_locator[4];     // 0x30
-  u8 awkward_type[4];        // 0x34
-  f32 awkward_radius[3];     // 0x38, slot 3 overlaps headlights[0]
-  HEADLIGHT_s headlights[2]; // 0x44
-  unsigned char pad9c[0xa0 - 0x9c];
-  f32 stop_speed;       // 0xa0
-  f32 idle_speed;       // 0xa4
-  f32 tiptoe_speed;     // 0xa8
-  f32 walk_speed;       // 0xac
-  f32 run_speed;        // 0xb0
-  f32 backwards_factor; // 0xb4
-  f32 air_gravity;      // 0xb8
-  f32 hover_height;     // 0xbc
-  f32 jump_speed;       // 0xc0
-  unsigned char padc4[0xcc - 0xc4];
-  f32 jump_2_speed; // 0xcc
-  unsigned char padd0[0xd8 - 0xd0];
-  f32 acceleration; // 0xd8
-  f32 hover_time;   // 0xdc
-  unsigned char pade0[0xe4 - 0xe0];
-  f32 maxheadturn;           // 0xe4
-  f32 maxheadtilt;           // 0xe8
-  f32 headrotrate;           // 0xec
-  f32 cloak_up_angle;        // 0xf0
-  f32 cloak_down_angle;      // 0xf4
-  f32 viewrange;             // 0xf8
-  f32 heardistance;          // 0xfc
-  f32 max_viewheight;        // 0x100
-  f32 min_viewheight;        // 0x104
-  f32 turn_rate_1;           // 0x108
-  f32 turn_rate_2;           // 0x10c
-  f32 speed_up_time;         // 0x110
-  f32 slow_down_time;        // 0x114
-  f32 jump_move_speed_scale; // 0x118
-  f32 loop_height;           // 0x11c
-  f32 blobshadow_size;       // 0x120
-  f32 weight;                // 0x124
-  f32 stun_die_chance;       // 0x128
-  f32 die_air_punch_chance;  // 0x12c
-  f32 banking;               // 0x130
-  f32 banking2;              // 0x134
-  f32 thrust_draw_scale;     // 0x138
-  u32 gcdata_flags;          // 0x13c
-  unsigned char pad140[0x144 - 0x140];
-  u32 flags144;              // 0x144
-  u32 flags148;              // 0x148
-  u32 flags;                 // 0x14c
-  u32 flags150;              // 0x150
-  u32 layer_mask_special;    // 0x154
-  u32 layer_mask;            // 0x158
-  u32 layer_mask_medium;     // 0x15c
-  u32 layer_mask_low;        // 0x160
-  u32 layer_mask_dead;       // 0x164
-  u32 ride_layers_off;       // 0x168
-  f32 mediumres_swapdist;    // 0x16c
-  f32 lowres_swapdist;       // 0x170
-  u32 shadow_locators;       // 0x174, bit per locator
-  u32 thrust_locators;       // 0x178
-  u32 splat_locators;        // 0x17c
-  f32 ai_update_distance[4]; // 0x180
-  u8 ai_update_interval[4];  // 0x190
-  i16 sfx_misc[6];           // 0x194
-  i16 sfx_die;               // 0x1a0
-  i16 sfx_hurt;              // 0x1a2
-  i16 sfx_doomed;            // 0x1a4
-  i16 sfx_grunt;             // 0x1a6
-  i16 sfx_engine;            // 0x1a8
-  i16 sfx_shoot;             // 0x1aa
-  i16 sfx_footstep;          // 0x1ac
-  i16 sfx_chatter;           // 0x1ae
-  i16 sfx_sabre;             // 0x1b0
-  i16 sfx_punch;             // 0x1b2
-  i16 sfx_punch_hit;         // 0x1b4
-  i16 sfx_beepbeep;          // 0x1b6
-  i16 sfx_phobia;            // 0x1b8
-  i16 sfx_land_normal;       // 0x1ba
-  i16 sfx_land_lunge;        // 0x1bc
-  i16 sfx_land_slam;         // 0x1be
-  i16 sfx_land_combatroll;   // 0x1c0
-  i16 sfx_siren;             // 0x1c2
-  i16 bolt_type;             // 0x1c4
-  i16 bolt_type_2;           // 0x1c6
-  unsigned char pad1c8[0x1ca - 0x1c8];
-  i16 weapon_model;           // 0x1ca
-  i16 default_items[5];       // 0x1cc
-  i16 rider_action;           // 0x1d6
-  i16 coin_value;             // 0x1d8
-  u8 blobshadow_alpha;        // 0x1da
-  i8 grapple_gun_locator;     // 0x1db
-  i8 defined_locators[0x10];  // 0x1dc
-  i8 weapon_locator[4];       // 0x1ec
-  i8 weapon_shoot_locator[4]; // 0x1f0
-  i8 streak_col[4];           // 0x1f4
-  i8 streak_joints[4][2];     // 0x1f8
-  u8 streak_time[4];          // 0x200
-  i8 hose_locators[4];        // 0x204
-  i8 hand_locators[2];        // 0x208
-  i8 grapple_locator[2];      // 0x20a
-  i8 pivot_locator_1;         // 0x20c
-  i8 pivot_locator_2;         // 0x20d
-  i8 backpack_locators[2];    // 0x20e
-  i8 debris_locators[2];      // 0x210
-  i8 rocket_locator;          // 0x212
-  i8 shield_locator;          // 0x213
-  i8 head_locator;            // 0x214
-  i8 collision_locator;       // 0x215
-  i8 thingy_locator;          // 0x216
-  i8 helmet_locator;          // 0x217
-  i8 hat_locator;             // 0x218
-  i8 throw_locator;           // 0x219
-  i8 ride_locator;            // 0x21a
-  i8 poo_locator;             // 0x21b
-  i8 boost_locator;           // 0x21c
-  i8 head_joint;              // 0x21d
-  i8 cloak_joint;             // 0x21e
-  i8 cloak_joint_2;           // 0x21f
-  i8 place_locator;           // 0x220
-  i8 extra_character_locator; // 0x221
-  i8 charplatform_locator;    // 0x222
-  i8 cable_locator;           // 0x223
-  i8 attracto_count_locator;  // 0x224
-  i8 attracto_suck_locator;   // 0x225
-  u8 hit_points;              // 0x226
-  u8 shield_hit_points;       // 0x227
-  i8 hair_layer;              // 0x228
-  i8 hat_layer;               // 0x229
-  i8 cape_layer;              // 0x22a
-  unsigned char pad22b[0x22c - 0x22b];
-  i8 backpack_layers[4]; // 0x22c
-  u8 wheel_pivot;        // 0x230
-  u8 pad231;
-  u8 phobias;       // 0x232
-  u8 chatter_delay; // 0x233
-  unsigned char pad234[0x236 - 0x234];
-  u8 detonator_type;      // 0x236
-  u8 transformatron_type; // 0x237, 1-based index into 0x00ac73b8
-  i16 dance_action;       // 0x238
-  unsigned char pad23a[0x23c - 0x23a];
-  u8 layer_count; // 0x23c
-  unsigned char pad23d[0x240 - 0x23d];
-} CHARCONFIG_RUNTIME_s;
-
-struct CCAnim00628a70 {
-  char *name; // 0x00
-  u8 pad4[4];
-  i16 action_id; // 0x08
-  u8 pada[0x28 - 0xa];
-};
-
-// No byte arrays here: /GS would move the array of these up beside the cookie.
-struct CCEffect00628a70 {
-  i16 character_id; // 0x00
-  i16 f2;
-  i32 f4[10];
-};
-
-struct CCData00628a70 {
-  i32 name_id;     // 0x00
-  u32 model_flags; // 0x04
-  u8 pad8[0x10 - 8];
-  CCAnim00628a70 *animations; // 0x10
-  u16 animation_count;        // 0x14
-  i16 icon;                   // 0x16
-  u8 pad18[0x24 - 0x18];
-  CHARCONFIG_RUNTIME_s *runtime; // 0x24
-  CCEffect00628a70 *effects;     // 0x28
-  f32 mass;                      // 0x2c
-  f32 radius;                    // 0x30
-  f32 miny;                      // 0x34
-  f32 maxy;                      // 0x38
-  f32 scale;                     // 0x3c
-  u8 pad40[0x48 - 0x40];
-};
-
-// The parser state (saga's charconfig).
-struct CCState00628a70 {
-  CCData00628a70 *character;     // 0x00
-  CHARCONFIG_RUNTIME_s *runtime; // 0x04
-  CCLAYER *layer_scratch;        // 0x08
-  u8 named_layers;               // 0x0c
-  u8 padd[3];
-  CCAnim00628a70 *animations; // 0x10
-  union {
-    u32 flags; // 8/0x10: turn rate 1/2 set
-    struct {
-      u32 flags_low : 7;
-      u32 permanent : 1;
-    };
-  }; // 0x14
-  i32 effect_count; // 0x18
-  i32 f1c;
-  CCEffect00628a70 *effect_scratch; // 0x20
-  i16 character_id;                 // 0x24
-  i16 source_id;                    // 0x26
-  u16 animation_count;              // 0x28
-  u8 pad2a[2];
-  VARIPTR *arena;                // 0x2c
-  VARIPTR *arena_end;            // 0x30
-  char animation_names[246][32]; // 0x34
-};
-
 i32 NuFParGetWord(NUFPAR *parser);
-
-// GLOBAL: LEGOBATMAN 0x00acb860
-CCState00628a70 CCS;
 
 i32 NuFParGetInt(NUFPAR *parser);
 int NuAToI(const char *s);
@@ -445,12 +1120,10 @@ static void ParseFlagOnOff(FlagTarget *t, u32 mask, NUFPAR *parser) {
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
 
-#include <stdlib.h>
-
 struct APIDEBRISSYS_s;
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 // GLOBAL: LEGOBATMAN 0x00ab057c
-APIDEBRISSYS_s *perm_debrissys;
+extern APIDEBRISSYS_s *perm_debrissys;
 // GLOBAL: LEGOBATMAN 0x00aca1e8
 extern u32 g_unkaca1e8;
 
@@ -768,18 +1441,7 @@ static f32 CC_get_abs_byte_float(NUFPAR *parser) {
   }
   return v;
 }
-
-#include "../nu2api/nucore/numem.h"
 #define W (parser->word_buf)
-
-// GLOBAL: LEGOBATMAN 0x00acd758
-i32 g_unk00acd758;
-// GLOBAL: LEGOBATMAN 0x00acd75c
-i32 g_unk00acd75c;
-// GLOBAL: LEGOBATMAN 0x00acd764
-i32 g_unk00acd764;
-// GLOBAL: LEGOBATMAN 0x00963fe8
-i32 g_unk00963fe8 = 1;
 
 // Stand-ins for the empty 0x00620780 and 0x00620790 as seen with arguments:
 // calls that survive with both arguments pushed fit an empty (...) function.
@@ -1043,10 +1705,6 @@ struct AnimIncEntry {
   void *data;
   i32 count;
 };
-// GLOBAL: LEGOBATMAN 0x00acb858
-static i32 g_unk00acb858;
-// GLOBAL: LEGOBATMAN 0x00acd760
-static void *g_unk00acd760;
 
 // FUNCTION: LEGOBATMAN 0x00622e80
 void FUN_00622e80(NUFPAR *parser) {
@@ -1288,37 +1946,10 @@ i16 DefinedLocators_FindIX(char *name);
 
 f32 NuFParGetFloat(NUFPAR *parser);
 f32 Unk00620800(i32 angle);
-typedef struct nufpcomjmp_s {
-  char *fn_name;
-  void (*fn)(NUFPAR *parser);
-} NUFPCOMJMP;
 i32 NuFParPushCom(nufpar_s *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
-
-// GLOBAL: LEGOBATMAN 0x00963fec
-i32 g_unk00963fec = -1;
-// GLOBAL: LEGOBATMAN 0x00963ff0
-void CC_headlight_locator(NUFPAR *parser);
-void CC_headlight_colour(NUFPAR *parser);
-void CC_headlight_angle(NUFPAR *parser);
-void CC_headlight_xang(NUFPAR *parser);
-void CC_headlight_yrot_speed(NUFPAR *parser);
-void CC_headlight_flash_on_time(NUFPAR *parser);
-void CC_headlight_flash_off_time(NUFPAR *parser);
-
-// GLOBAL: LEGOBATMAN 0x00963ff0
-NUFPCOMJMP g_unk00963ff0[] = {
-    {"locator", CC_headlight_locator},
-    {"colour", CC_headlight_colour},
-    {"angle", CC_headlight_angle},
-    {"xang", CC_headlight_xang},
-    {"yrot_speed", CC_headlight_yrot_speed},
-    {"flash_on_time", CC_headlight_flash_on_time},
-    {"flash_off_time", CC_headlight_flash_off_time},
-    {0, 0},
-};
 
 // parser arrives in esi (static custom convention)
 // FUNCTION: LEGOBATMAN 0x00623850
@@ -1995,13 +2626,8 @@ void CC_hit_points(NUFPAR *parser) {
   CCS.runtime->hit_points = NuFParGetInt(parser);
 }
 
-// GLOBAL: LEGOBATMAN 0x00acb85c
-i32 g_unk00acb85c;
-
 i32 LevelObject_FindIndexFromName(char *name);
 i32 LevelObject_AddExtra(char *name, i32 kind);
-void CC_icon(NUFPAR *parser);
-void CC_weapon(NUFPAR *parser);
 
 // FUNCTION: LEGOBATMAN 0x006256c0
 static void CC_SetCDataFlagsj(NUFPAR *parser, u32 flags) {
@@ -2501,11 +3127,6 @@ void CC_got_batarang(NUFPAR *parser) { CC_SetGCDataFlagsj(parser, 0x20000000); }
 void CC_tightrope_tilt(NUFPAR *parser) {
   CC_SetGCDataFlagsj(parser, 0x10000000);
 }
-void CC_blobshadow_alpha(NUFPAR *parser);
-void CC_hover_height(NUFPAR *parser);
-void CC_maxheadturn(NUFPAR *parser);
-void CC_maxheadtilt(NUFPAR *parser);
-void CC_headrotrate(NUFPAR *parser);
 
 // FUNCTION: LEGOBATMAN 0x006274e0
 void CC_combat_roll(NUFPAR *parser) {
@@ -2660,9 +3281,6 @@ void CC_dance_action(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     CCS.runtime->dance_action = ActionFromName(parser->word_buf);
 }
-
-// GLOBAL: LEGOBATMAN 0x00acd770
-void *g_unk00acd770;
 
 // FUNCTION: LEGOBATMAN 0x00627ac0
 void CC_phobia(NUFPAR *parser) {
@@ -2832,7 +3450,6 @@ void NuFParDestroy(NUFPAR *parser);
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 buffer_size);
 extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 i32 Text_StripComments(char *text, char *dest, i32 separators);
-void FUN_00621fd0(NUFPAR *parser);
 extern "C" void *memset(void *dst, int c, size_t n);
 extern "C" void *memcpy(void *dst, const void *src, size_t n);
 #pragma intrinsic(memcpy)
@@ -2944,8 +3561,6 @@ struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
 
-#include <stddef.h>
-
 static f32 CharConfigFdiv(f32 a, f32 b) {
   if (a == 0.0f || b == 0.0f) {
     return 0.0f;
@@ -2993,375 +3608,7 @@ extern CHARACTERDATA *CDataList;
 #define CCDATA ((CCData00628a70 *)(CharData00629270 *)CDataList)
 
 // GLOBAL: LEGOBATMAN 0x00a98558
-char MiniBuffer[32768];
-// GLOBAL: LEGOBATMAN 0x00964030
-void CC_name_id(NUFPAR *parser);
-void CC_mass(NUFPAR *parser);
-void CC_radius(NUFPAR *parser);
-void CC_miny(NUFPAR *parser);
-void CC_maxy(NUFPAR *parser);
-void CC_scale(NUFPAR *parser);
-void CC_layer(NUFPAR *parser);
-void CC_hair_layer(NUFPAR *parser);
-void CC_cape_layer(NUFPAR *parser);
-void CC_hat_layer(NUFPAR *parser);
-void CC_hair_layer_index(NUFPAR *parser);
-void CC_cape_layer_index(NUFPAR *parser);
-void CC_hat_layer_index(NUFPAR *parser);
-void CC_fixed_layers(NUFPAR *parser);
-void CC_crowd_character(NUFPAR *parser);
-void CC_layers_special(NUFPAR *parser);
-void CC_layers_high(NUFPAR *parser);
-void CC_layers_medium(NUFPAR *parser);
-void CC_layers_low(NUFPAR *parser);
-void CC_layers_dead(NUFPAR *parser);
-void CC_ride_layersoff(NUFPAR *parser);
-void CC_bsa_default(NUFPAR *parser);
-void CC_bsa_always(NUFPAR *parser);
-void CC_clear_sfx_misc(NUFPAR *parser);
-void CC_is_a_girl(NUFPAR *parser);
-void CC_is_a_boy(NUFPAR *parser);
-void CC_blobshadow_size(NUFPAR *parser);
-void CC_weight(NUFPAR *parser);
-void CC_stun_die_chance(NUFPAR *parser);
-void CC_hover_time(NUFPAR *parser);
-void CC_awkward_shape(NUFPAR *parser);
-void CC_wheel_base(NUFPAR *parser);
-
-// GLOBAL: LEGOBATMAN 0x00964030
-NUFPCOMJMP ConfigChar_Keywords[] = {
-    {"name_id", CC_name_id},
-    {"name", CC_name_id},
-    {"mass", CC_mass},
-    {"radius", CC_radius},
-    {"miny", CC_miny},
-    {"maxy", CC_maxy},
-    {"scale", CC_scale},
-    {"layer", CC_layer},
-    {"hair_layer", CC_hair_layer},
-    {"cape_layer", CC_cape_layer},
-    {"hat_layer", CC_hat_layer},
-    {"hair_layer_index", CC_hair_layer_index},
-    {"cape_layer_index", CC_cape_layer_index},
-    {"hat_layer_index", CC_hat_layer_index},
-    {"fixed_layers", CC_fixed_layers},
-    {"crowd_character", CC_crowd_character},
-    {"layers_special", CC_layers_special},
-    {"layers_high", CC_layers_high},
-    {"layers_medium", CC_layers_medium},
-    {"layers_low", CC_layers_low},
-    {"layers_dead", CC_layers_dead},
-    {"ride_layersoff", CC_ride_layersoff},
-    {"bsa_default", CC_bsa_default},
-    {"bsa_always", CC_bsa_always},
-    {"anim_start", FUN_00621fd0},
-    {"anim_include", FUN_00622e80},
-    {"collision_locator", CC_collision_locator},
-    {"weapon_locator", CC_weapon_locator_1},
-    {"weapon_locator_1", CC_weapon_locator_1},
-    {"weapon_locator_2", CC_weapon_locator_2},
-    {"weapon_locator_3", CC_weapon_locator_3},
-    {"weapon_locator_4", CC_weapon_locator_4},
-    {"weapon_shoot_locator", CC_weapon_shoot_locator_1},
-    {"weapon_shoot_locator_1", CC_weapon_shoot_locator_1},
-    {"weapon_shoot_locator_2", CC_weapon_shoot_locator_2},
-    {"weapon_shoot_locator_3", CC_weapon_shoot_locator_3},
-    {"weapon_shoot_locator_4", CC_weapon_shoot_locator_4},
-    {"shield_locator", CC_shield_locator},
-    {"throw_locator", CC_throw_locator},
-    {"place_locator", CC_place_locator},
-    {"grapple_gun_locator", CC_grapple_gun_locator},
-    {"grapple_locator", CC_grapple_locator},
-    {"grapple_locators", CC_grapple_locator},
-    {"extra_character_locator", CC_extra_character_locator},
-    {"charplatform_locator", CC_charplatform_locator},
-    {"cable_locator", CC_cable_locator},
-    {"attracto_count_locator", CC_attracto_count_locator},
-    {"attracto_suck_locator", CC_attracto_suck_locator},
-    {"pivot_locator", CC_pivot_locator_1},
-    {"pivot_locator_1", CC_pivot_locator_1},
-    {"pivot_locator_2", CC_pivot_locator_2},
-    {"ride_locator", CC_ride_locator},
-    {"poo_locator", CC_poo_locator},
-    {"boost_locator", CC_boost_locator},
-    {"head_locator", CC_head_locator},
-    {"rocket_locator", CC_rocket_locator},
-    {"thingy_locator", CC_thingy_locator},
-    {"helmet_locator", CC_helmet_locator},
-    {"hat_locator", CC_hat_locator},
-    {"shadow_locators", CC_shadow_locators},
-    {"thrust_locators", CC_thrust_locators},
-    {"hand_locators", CC_hand_locators},
-    {"streak_locators", CC_streak_1_locators},
-    {"streak_1_locators", CC_streak_1_locators},
-    {"streak_2_locators", CC_streak_2_locators},
-    {"streak_3_locators", CC_streak_3_locators},
-    {"streak_4_locators", CC_streak_4_locators},
-    {"headlight_start", CC_headlight_start},
-    {"backpack_locators", CC_backpack_locators},
-    {"splat_locators", CC_splat_locators},
-    {"debris_locators", CC_debris_locators},
-    {"define_locator", CC_define_locator},
-    {"head_joint", CC_head_joint},
-    {"cloak_joint", CC_cloak_joint},
-    {"cloak_joint2", CC_cloak_joint2},
-    {"sfx_die", CC_sfx_die},
-    {"sfx_hurt", CC_sfx_hurt},
-    {"sfx_doomed", CC_sfx_doomed},
-    {"sfx_grunt", CC_sfx_grunt},
-    {"sfx_engine", CC_sfx_engine},
-    {"sfx_shoot", CC_sfx_shoot},
-    {"sfx_footstep", CC_sfx_footstep},
-    {"sfx_footsteps", CC_sfx_footstep},
-    {"sfx_chatter", CC_sfx_chatter},
-    {"chatter_delay", CC_chatter_delay},
-    {"sfx_sabre", CC_sfx_sabre},
-    {"sfx_punch", CC_sfx_punch},
-    {"sfx_punch_hit", CC_sfx_punch_hit},
-    {"sfx_beepbeep", CC_sfx_beepbeep},
-    {"sfx_phobia", CC_sfx_phobia},
-    {"sfx_misc", CC_sfx_misc},
-    {"clear_sfx_misc", CC_clear_sfx_misc},
-    {"sfx_land_normal", CC_sfx_land_normal},
-    {"sfx_land_lunge", CC_sfx_land_lunge},
-    {"sfx_land_slam", CC_sfx_land_slam},
-    {"sfx_land_combatroll", CC_sfx_land_combatroll},
-    {"sfx_siren", CC_sfx_siren},
-    {"hero", CC_hero},
-    {"villain", CC_villain},
-    {"no_collision", CC_no_collision},
-    {"no_weapon_check", CC_no_weapon_check},
-    {"smash_vehicle_proximities", CC_smash_vehicle_proximities},
-    {"use_awkward_shapes", CC_use_awkward_shapes},
-    {"throw_kill_parts_up", CC_throw_kill_parts_up},
-    {"cloak_up_angle", CC_cloak_up_angle},
-    {"cloak_down_angle", CC_cloak_down_angle},
-    {"viewrange", CC_viewrange},
-    {"heardistance", CC_heardistance},
-    {"max_viewheight", CC_max_viewheight},
-    {"min_viewheight", CC_min_viewheight},
-    {"mediumres_swapdist", CC_mediumres_swapdist},
-    {"lowres_swapdist", CC_lowres_swapdist},
-    {"mediumres_swapdist_pc", CC_mediumres_swapdist},
-    {"lowres_swapdist_pc", CC_lowres_swapdist},
-    {"turn_rate", CC_turn_rate_1},
-    {"turn_rate_1", CC_turn_rate_1},
-    {"turn_rate_2", CC_turn_rate_2},
-    {"banking", CC_banking},
-    {"banking2", CC_banking2},
-    {"thrust_draw_scale", CC_thrust_draw_scale},
-    {"thrust_scale", CC_thrust_draw_scale},
-    {"can_be_towed", CC_can_be_towed},
-    {"use_special", CC_use_special},
-    {"get_torpedos", CC_get_torpedos},
-    {"dragbomb", CC_dragbomb},
-    {"explode_on_impact", CC_explode_on_impact},
-    {"immune_to_dragbombs", CC_immune_to_dragbombs},
-    {"always_check_anims", CC_always_check_anims},
-    {"torpedo_target", CC_torpedo_target},
-    {"zap_first", CC_zap_first},
-    {"vehicle_explosion", CC_vehicle_explosion},
-    {"choke", CC_choke},
-    {"lightning", CC_lightning},
-    {"resist_zap", CC_resist_zap},
-    {"ghost", CC_ghost},
-    {"has_no_turn", CC_has_no_turn},
-    {"speed_up_time", CC_speed_up_time},
-    {"speedup_time", CC_speed_up_time},
-    {"slow_down_time", CC_slow_down_time},
-    {"slowdown_time", CC_slow_down_time},
-    {"jump_move_speed_scale", CC_jump_move_speed_scale},
-    {"loop_height", CC_loop_height},
-    {"no_tiptoe", CC_no_tiptoe},
-    {"already_got_hat", CC_already_got_hat},
-    {"not_got_hat", CC_not_got_hat},
-    {"punch_weapon_out", CC_punch_weapon_out},
-    {"can_take_over", CC_can_take_over},
-    {"turning_circle", CC_turning_circle},
-    {"slide_orientation", CC_slide_orientation},
-    {"can_use_cable", CC_can_use_cable},
-    {"extra_toggle", CC_extra_toggle},
-    {"can_flatten", CC_can_flatten},
-    {"flatten_die", CC_flatten_die},
-    {"can_blend_to_shoot", CC_can_blend_to_shoot},
-    {"can_blend_to_punch", CC_can_blend_to_punch},
-    {"supercounter_character", CC_supercounter_character},
-    {"critter", CC_critter},
-    {"tightrope_walk", CC_tightrope_walk},
-    {"car_wheels", CC_car_wheels},
-    {"is_a_girl", CC_is_a_girl},
-    {"is_a_boy", CC_is_a_boy},
-    {"icon", CC_icon},
-    {"weapon", CC_weapon},
-    {"default_item", CC_default_item},
-    {"clear_default_items", CC_clear_default_items},
-    {"shield_hit_points", CC_shield_hit_points},
-    {"stop_speed", CC_stop_speed},
-    {"idle_speed", CC_idle_speed},
-    {"tiptoe_speed", CC_tiptoe_speed},
-    {"walk_speed", CC_walk_speed},
-    {"run_speed", CC_run_speed},
-    {"backwards_factor", CC_backwards_factor},
-    {"air_gravity", CC_air_gravity},
-    {"jump_speed", CC_jump_speed},
-    {"jump_2_speed", CC_jump_2_speed},
-    {"acceleration", CC_acceleration},
-    {"streak", CC_streak_col},
-    {"streak_col", CC_streak_col},
-    {"hit_points", CC_hit_points},
-    {"baddie", CC_baddie},
-    {"jedi", CC_jedi},
-    {"droid", CC_droid},
-    {"protocol", CC_protocol},
-    {"astromech", CC_astromech},
-    {"cannon", CC_cannon},
-    {"bounty_hunter", CC_bounty_hunter},
-    {"blaster", CC_blaster},
-    {"teleport", CC_teleport},
-    {"zipup", CC_zipup},
-    {"untargetable", CC_untargetable},
-    {"orientate", CC_orientate},
-    {"neutral", CC_neutral},
-    {"complex_shadow", CC_complex_shadow},
-    {"shadow_orientation", CC_shadow_orientation},
-    {"can_open_doors", CC_can_open_doors},
-    {"non_stick", CC_non_stick},
-    {"can_shoot_offscreen", CC_can_shoot_offscreen},
-    {"can_fire", CC_can_fire},
-    {"bolt_type", CC_bolt_type},
-    {"not_using_item_sys", CC_not_using_item_sys},
-    {"can_poo", CC_can_poo},
-    {"can_super_carry", CC_can_super_carry},
-    {"can_zap", CC_can_zap},
-    {"can_electrocute", CC_can_electrocute},
-    {"put_weapon_away_on_shoot", CC_put_weapon_away_on_shoot},
-    {"always_stop_to_shoot", CC_always_stop_to_shoot},
-    {"second_shot_only", CC_second_shot_only},
-    {"no_start_punch_sfx", CC_no_start_punch_sfx},
-    {"single_jump_slam", CC_single_jump_slam},
-    {"dont_draw_rider", CC_dont_draw_rider},
-    {"shoot_backwards", CC_shoot_backwards},
-    {"fire_backwards", CC_shoot_backwards},
-    {"minikit", CC_minikit},
-    {"minikit_with_scene", CC_minikit_with_scene},
-    {"minikit_noscenewhenplayable", CC_minikit_noscenewhenplayable},
-    {"lift_hover", CC_lift_hover},
-    {"freeze_flash", CC_freeze_flash},
-    {"shoot_turning_circle", CC_shoot_turning_circle},
-    {"always_regenerate_hearts", CC_always_regenerate_hearts},
-    {"always_fast_build", CC_always_fast_build},
-    {"glide_anytime", CC_glide_anytime},
-    {"can_communicate", CC_can_communicate},
-    {"immune_to_magnets", CC_immune_to_magnets},
-    {"immune_to_forcepush", CC_immune_to_forcepush},
-    {"cannot_kill", CC_cannot_kill},
-    {"wait_for_weapon_in_out", CC_wait_for_weapon_in_out},
-    {"double_jump_hover", CC_double_jump_hover},
-    {"no_category", CC_no_category},
-    {"no_force", CC_no_force},
-    {"white_flash", CC_white_flash},
-    {"buck_rider", CC_buck_rider},
-    {"die_usecurrentlayers", CC_die_usecurrentlayers},
-    {"no_weapon_draw", CC_no_weapon_draw},
-    {"no_jump_fire", CC_no_jump_fire},
-    {"hover_over_mud", CC_hover_over_mud},
-    {"toggle_if_not_in_collection", CC_toggle_if_not_in_collection},
-    {"toggle_if_in_minikit_bonus", CC_toggle_if_in_minikit_bonus},
-    {"deflect_bolts_in_minikit_bonus", CC_deflect_bolts_in_minikit_bonus},
-    {"has_grapple", CC_has_grapple},
-    {"hover_wings", CC_hover_wings},
-    {"has_whip", CC_has_whip},
-    {"can_scream", CC_can_scream},
-    {"respawn", CC_respawn},
-    {"vehicle", CC_vehicle},
-    {"water_vehicle", CC_floating_vehicle},
-    {"floating_vehicle", CC_floating_vehicle},
-    {"flying_vehicle", CC_flying_vehicle},
-    {"helicopter", CC_helicopter},
-    {"super_turn", CC_super_turn},
-    {"fight_sequential", CC_fight_sequential},
-    {"sequential_fight", CC_fight_sequential},
-    {"only_active_when_taken_over", CC_only_active_when_taken_over},
-    {"only_animate_when_taken_over", CC_only_animate_when_taken_over},
-    {"beast", CC_beast},
-    {"prefers_brawling", CC_prefers_brawling},
-    {"dontpush", CC_dontpush},
-    {"dont_push", CC_dontpush},
-    {"dont_move_out_of_way", CC_dont_move_out_of_way},
-    {"dontmove", CC_dontmove},
-    {"jetpack", CC_jetpack},
-    {"oldheadmovement", CC_oldheadmovement},
-    {"atatheadmovement", CC_atatheadmovement},
-    {"cannotbigjump", CC_cannotbigjump},
-    {"no_offpath_teleport", CC_no_offpath_teleport},
-    {"no_kill_parts", CC_no_kill_parts},
-    {"high_jump", CC_high_jump},
-    {"super_strength", CC_super_strength},
-    {"transformatron", CC_transformatron},
-    {"bypass_security", CC_bypass_security},
-    {"techno", CC_techno},
-    {"hazard_protection", CC_hazard_protection},
-    {"wall_jump", CC_wall_jump},
-    {"got_batarang", CC_got_batarang},
-    {"has_batarang", CC_got_batarang},
-    {"tightrope_tilt", CC_tightrope_tilt},
-    {"combat_roll", CC_combat_roll},
-    {"has_scene_element", CC_has_scene_element},
-    {"dont_turn", CC_dont_turn},
-    {"wheelie", CC_wheelie},
-    {"no_jump", CC_no_jump},
-    {"no_shoot", CC_no_shoot},
-    {"blobshadow_size", CC_blobshadow_size},
-    {"blobshadow_alpha", CC_blobshadow_alpha},
-    {"weight", CC_weight},
-    {"stun_die_chance", CC_stun_die_chance},
-    {"hover_height", CC_hover_height},
-    {"hover_time", CC_hover_time},
-    {"maxheadturn", CC_maxheadturn},
-    {"maxheadtilt", CC_maxheadtilt},
-    {"headrotrate", CC_headrotrate},
-    {"coinvalue", CC_coin_value},
-    {"coin_value", CC_coin_value},
-    {"timebaseupdate1", CC_set_timebaseupdate1},
-    {"timebaseupdate2", CC_set_timebaseupdate2},
-    {"timebaseupdate3", CC_set_timebaseupdate3},
-    {"timebaseupdate4", CC_set_timebaseupdate4},
-    {"rider_action", CC_rider_action},
-    {"dance_action", CC_dance_action},
-    {"phobia", CC_phobia},
-    {"awkward_shape", CC_awkward_shape},
-    {"wheel_base", CC_wheel_base},
-    {"wheelbase", CC_wheel_base},
-    {"deflect_bolts", CC_DeflectBolts},
-    {"can_deflect_bolts", CC_DeflectBolts},
-    {"hose_locators", CC_HoseLocators},
-    {"needs_paddling", CC_NeedsPaddling},
-    {"mind_control", CC_CanMindControl},
-    {"grabber_control", CC_grabber_control},
-    {"float_high", CC_float_high},
-    {"use_turnmul", CC_use_turnmul},
-    {"dont_trigger_vehicle_proximity", CC_dont_trigger_vehicle_proximity},
-    {"wall_shuffle_face_wall", CC_wall_shuffle_face_wall},
-    {"DieAir_PunchChance", CC_DieAir_PunchChance},
-    {"detonator_type", CC_detonator_type},
-    {"move_on_rails", CC_move_on_rails},
-    {"swimmer", CC_swimmer},
-    {"diver", CC_diver},
-    {"deactivate_backtonormal", CC_deactivate_backtonormal},
-    {"ai_terrain_awkwardshape", CC_ai_terrain_awkwardshape},
-    {"batarang_target", CC_batarang_target},
-    {"can_scare", CC_can_scare},
-    {"cannot_be_frozen", CC_cannot_freeze},
-    {"sfx_glide_is_brolly", CC_sfx_glide_is_brolly},
-    {"backpack_layer", CC_backpack_layer},
-    {0, 0},
-};
-// GLOBAL: LEGOBATMAN 0x00963fc8
-f32 vehicle_timebase_dist[4] = {50.0f, 25.0f, 0.0f, 0.0f};
-// GLOBAL: LEGOBATMAN 0x00963fd8
-i32 vehicle_timebase_nframes[4] = {4, 2, 0, 0};
-// GLOBAL: LEGOBATMAN 0x00acd754
-i32 g_unk00acd754;
+extern char MiniBuffer[32768];
 
 i32 CharIDFromName(char *name);
 char *GCData_FindName(char *name);
@@ -3873,8 +4120,6 @@ extern APICHARSYS_s *apicharsys;
 extern variptr_u superbuffer_end;
 extern variptr_u permbuffer_ptr;
 extern variptr_u permbuffer_end;
-i32 g_unk00963fc4 = 1;
-extern i32 g_unk00acd754;
 
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                     i32 alignment);

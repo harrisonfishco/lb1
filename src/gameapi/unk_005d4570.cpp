@@ -3,12 +3,36 @@
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
+#include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x00960d94
+i32 g_unk00960d94 = 1;
+// GLOBAL: LEGOBATMAN 0x00960d98
+i32 g_unk00960d98 = -1;
+// GLOBAL: LEGOBATMAN 0x00960d9c
+i32 PushBlockHintId = -1;
+// GLOBAL: LEGOBATMAN 0x00960da0
+i32 g_unk00960da0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960da4
+i32 g_unk00960da4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960da8
+i32 g_unk00960da8 = -1;
+// GLOBAL: LEGOBATMAN 0x00960dac
+i32 g_unk00960dac = -1;
+// GLOBAL: LEGOBATMAN 0x00960db0
+i32 g_unk00960db0 = -1;
+// GLOBAL: LEGOBATMAN 0x00960db4
+i32 g_unk00960db4 = -1;
+// GLOBAL: LEGOBATMAN 0x00960db8
+i32 LEGOHINT_FREEPLAYTOGGLE = -1;
 
 // FUNCTION: LEGOBATMAN 0x005d4570
 static f32 NuSinApprox(i32 angle);
@@ -21,10 +45,6 @@ void Unk_InlineUser_005d4570(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-#include <stddef.h>
-
-#include "../nu2api/nucore/nustring.h"
 
 i32 Text_ExpandButtonString(char *input, char *output);
 
@@ -103,10 +123,7 @@ HINT *Hint_FindHint(i32 id) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ac6f04
-HINT g_unk00ac6f04;
-
-// GLOBAL: LEGOBATMAN 0x00ac6f20
-HINTSYS hintsys;
+extern HINT g_unk00ac6f04;
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x005d47b0
@@ -154,7 +171,6 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              f32 scale_z, u16 rotate_x, u16 rotate_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
-#include "fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX; // ICONX
 // GLOBAL: LEGOBATMAN 0x00a95ff0
@@ -162,20 +178,7 @@ extern TIMER g_unk00a95ff0;
 // GLOBAL: LEGOBATMAN 0x00ad697c
 extern f32 SmartTextLongestWidth;
 // GLOBAL: LEGOBATMAN 0x00960ed8
-u8 g_unk00960ed8[62][3] = {
-    {255},        {0, 255},      {0, 127, 255}, {127, 0, 255}, {255, 255},
-    {0},          {0},           {0},           {0, 0, 128},   {63},
-    {0},          {0},           {0, 0, 128},   {63},          {0},
-    {0, 128, 63}, {0},           {0},           {128, 63},     {0},
-    {0},          {0},           {128, 63},     {0, 128, 63},  {0},
-    {0},          {128, 63},     {0},           {0, 0, 128},   {63},
-    {0},          {0, 128, 191}, {0},           {0},           {128, 63},
-    {0},          {0},           {0},           {0},           {0, 128, 63},
-    {0, 0, 128},  {63},          {0},           {0},           {0},
-    {0},          {0},           {0, 128, 63},  {0},           {0},
-    {0},          {0},           {0},           {0},           {128, 63},
-    {0},          {0},           {0},           {0},           {0},
-    {0, 0, 128},  {63, 116, 17}}; // HintRGB
+extern u8 g_unk00960ed8[62][3];
 // GLOBAL: LEGOBATMAN 0x009631e0
 extern i32 g_unk009631e0;
 // GLOBAL: LEGOBATMAN 0x009631e4
@@ -292,8 +295,8 @@ extern "C" void HintSys_Dismiss(void) {
   hintsys.active_hint = NULL;
 }
 
-// from saga-pc legoapi/hint.cpp
-void *g_unk00ac6f00;
+// GLOBAL: LEGOBATMAN 0x00ac6f00
+extern void *g_unk00ac6f00;
 // FUNCTION: LEGOBATMAN 0x005d4d90
 void HintSys_Setup_005d4d90(void *fn, i32 a, i32 b, i32 c) {
   g_unk00ac6f00 = fn;
@@ -639,9 +642,6 @@ MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 WORLDINFO_s *WorldInfo_CurrentlyActive();
 i32 GetMenuID();
 float SeekLinearF(float current, float target, float step);
-
-// GLOBAL: LEGOBATMAN 0x00960d94
-i32 g_unk00960d94 = 1;
 extern i32 CUTSTOPGAME;
 extern i32 MiniCutCam;
 extern i32 SuperStory;
@@ -652,7 +652,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00acb6c4
 extern i32 (*g_unk00acb6c4)(void);
 // GLOBAL: LEGOBATMAN 0x00ac6f44
-f32 (*g_unk00ac6f44)(void);
+extern f32 (*g_unk00ac6f44)(void);
 
 // from saga-pc legoapi/hint.cpp (Hint_Process)
 // FUNCTION: LEGOBATMAN 0x005d5360

@@ -11,6 +11,52 @@
 #include <string.h>
 #include <windows.h>
 
+// --- NuFile directory API over NuSysDir
+// ---------------------------------------
+
+// The fields of nupad_gen.cpp's NUFILEDEVICE these use.
+struct NUFILEDEVICE {
+  i32 id; // 0x0, 1 = no directories (NuFileOpenDir returns 0x1000), 2 = ";1"
+  u8 pad4[0x22c - 4];
+  i32 (*format_name_fn)(NUFILEDEVICE *device, char *dst, char *path,
+                        i32 size); // 0x22c
+};
+extern NUFILEDEVICE g_unk0099f4a0;
+
+// GLOBAL: LEGOBATMAN 0x0099f6d4
+NUFILEDEVICE *nudir_default_device = &g_unk0099f4a0;
+// GLOBAL: LEGOBATMAN 0x0099f6f0
+HANDLE g_nuPSFileHandles[33] = {
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+};
+// LockCount of a freshly initialised section.
+// GLOBAL: LEGOBATMAN 0x0099f774
+LONG g_nuCritSecUnlocked = -1;
+// GLOBAL: LEGOBATMAN 0x0099f820
+volatile i32 g_nuPSFileCritSec = -1; // -1 until the first open
+// GLOBAL: LEGOBATMAN 0x00b058d8
+i32 nusysdir_count = 0;
+// --- NuThread ---------------------------------------------------------------
+
+// GLOBAL: LEGOBATMAN 0x00b058dc
+volatile i32 g_nuCritSecCount = 0;
+// GLOBAL: LEGOBATMAN 0x00b058e0
+char *nusysdir_names[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00b05920
+u8 g_nuThreadUsed[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00b05930
+int bgProcInitialised = 0;
+
 // --- NuSysDir ---------------------------------------------------------------
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -41,11 +87,6 @@ struct NUSYSDIRENTRY_s {
   u8 pad28[0x40 - 0x28];
   char name[MAX_PATH]; // 0x40
 };
-
-// GLOBAL: LEGOBATMAN 0x00b058d8
-i32 nusysdir_count;
-// GLOBAL: LEGOBATMAN 0x00b058e0
-char *nusysdir_names[16];
 // GLOBAL: LEGOBATMAN 0x00b03970
 HANDLE nusysdir_handles[16];
 // GLOBAL: LEGOBATMAN 0x00b03c70
@@ -141,22 +182,8 @@ i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry) {
   return strlen(entry->name);
 }
 
-// --- NuFile directory API over NuSysDir
-// ---------------------------------------
-
-// The fields of nupad_gen.cpp's NUFILEDEVICE these use.
-struct NUFILEDEVICE {
-  i32 id; // 0x0, 1 = no directories (NuFileOpenDir returns 0x1000), 2 = ";1"
-  u8 pad4[0x22c - 4];
-  i32 (*format_name_fn)(NUFILEDEVICE *device, char *dst, char *path,
-                        i32 size); // 0x22c
-};
-
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);
 void Unk_006e25b0(i32 error); // empty in the release build
-
-// GLOBAL: LEGOBATMAN 0x0099f6d4
-extern NUFILEDEVICE *nudir_default_device;
 
 // What NuFileReadDir returns (saga saveload reads it as raw bytes).
 struct NUFILEDIRTIME_s {
@@ -299,20 +326,12 @@ i32 NuFileGetInfo(char *path, NuFileInfo *info) {
 
 // FUNCTION: LEGOBATMAN 0x006e3940
 i32 NuFileDelete(char *path) { return DeleteFileA(path); }
-
-// --- NuThread ---------------------------------------------------------------
-
-// GLOBAL: LEGOBATMAN 0x00b058dc
-volatile i32 g_nuCritSecCount;
 // volatile like the count: other threads change LockCount between two reads.
 // Section ids start at 1: the code's base, 0x00b039a0, is one element before
 // the array and inside nusysdir_handles. NuThreadCreateCriticalSection allows a
 // 13th section, which lands on g_nuFileAppDirectory.
 // GLOBAL: LEGOBATMAN 0x00b039b8
 volatile CRITICAL_SECTION g_nuCritSecs[12];
-// LockCount of a freshly initialised section.
-// GLOBAL: LEGOBATMAN 0x0099f774
-LONG g_nuCritSecUnlocked = -1;
 
 // FUNCTION: LEGOBATMAN 0x006e3950
 i32 NuThreadCreateCriticalSection(void) {
@@ -356,9 +375,6 @@ struct nuthread_s {
 
 // GLOBAL: LEGOBATMAN 0x00b03be0
 nuthread_s g_nuThreads[16];
-
-// GLOBAL: LEGOBATMAN 0x00b05920
-u8 g_nuThreadUsed[16];
 
 static inline i32 NuThreadFindFree(void) {
   i32 i = 0;
@@ -414,12 +430,6 @@ void NuThreadSignalRecieve(i32 thread) {
 void NuThreadSignalRecieveTimeout(i32 thread, i32 timeout) {
   WaitForSingleObject(g_nuThreads[thread].signal, timeout);
 }
-
-// --- NuPSFile ----------------------------------------------------------------
-
-extern HANDLE g_nuPSFileHandles[64]; // nufile_ps_unk.cpp
-// GLOBAL: LEGOBATMAN 0x0099f820
-volatile i32 g_nuPSFileCritSec = -1; // -1 until the first open
 
 // getpointer (nufile_ps_unk.cpp 0x006e3220), inlined here: this file and
 // that one are one translation unit in the original.
@@ -510,7 +520,3 @@ void Unk_006e40e0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e40f0
 void Unk_006e40f0(void) {}
-
-extern NUFILEDEVICE g_unk0099f4a0;
-// GLOBAL: LEGOBATMAN 0x0099f6d4
-NUFILEDEVICE *nudir_default_device = &g_unk0099f4a0;

@@ -8,6 +8,8 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -15,6 +17,78 @@
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+
+struct Unk005e7ab0Entry {
+  short a;
+  unsigned short b;
+};
+
+// GLOBAL: LEGOBATMAN 0x00961b34
+static f32 HeadMovementThreshold = 0.0017453294f;
+// GLOBAL: LEGOBATMAN 0x00961be0
+static f32 CloakMovementRecoverRate = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00961be4
+static f32 CloakMovementFallRate = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00961be8
+static f32 HairMovementRecoverRate = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00961bec
+static f32 HairMovementFallRate = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00961bf0
+static f32 HairMovementFallAngle = -1.8325958f;
+// GLOBAL: LEGOBATMAN 0x00961c04
+i32 g_unk00961c04 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c08
+i32 g_unk00961c08 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c0c
+i32 g_unk00961c0c = -1;
+// GLOBAL: LEGOBATMAN 0x00961c10
+i32 g_unk00961c10 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c14
+i32 g_unk00961c14 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c18
+i32 FireBoltCreatureMinikit = -1;
+// GLOBAL: LEGOBATMAN 0x00961c1c
+i32 g_unk00961c1c = -1;
+// GLOBAL: LEGOBATMAN 0x00961c20
+i32 FireBoltCreatureDefault = -1;
+// GLOBAL: LEGOBATMAN 0x00961c24
+i32 FireBoltCreatureLarge = -1;
+// GLOBAL: LEGOBATMAN 0x00961c28
+i32 g_unk00961c28 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c2c
+i32 FireBoltCreatureSmall = -1;
+// GLOBAL: LEGOBATMAN 0x00961c30
+i32 g_unk00961c30 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c34
+i32 g_unk00961c34 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c38
+i32 g_unk00961c38 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c3c
+i32 g_unk00961c3c = -1;
+// GLOBAL: LEGOBATMAN 0x00961c40
+i32 g_unk00961c40 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c44
+i32 g_unk00961c44 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c48
+i32 g_unk00961c48 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c4c
+i32 g_unk00961c4c = -1;
+// GLOBAL: LEGOBATMAN 0x00961c50
+i32 g_unk00961c50 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c54
+i16 g_unk00961c54 = -1;
+// GLOBAL: LEGOBATMAN 0x00961c58
+i16 g_unk00961c58 = -1;
+// GLOBAL: LEGOBATMAN 0x00ac74fc
+u16 g_unk00ac74fc = 0;
+// GLOBAL: LEGOBATMAN 0x00ac757c
+i32 (*g_unk00ac757c)(char *, i32) = 0;
+// GLOBAL: LEGOBATMAN 0x00ac7580
+Unk005e7ab0Entry *g_unk00ac7580 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac7584
+int g_unk00ac7584 = 0;
+// GLOBAL: LEGOBATMAN 0x00ac7588
+static f32 HairMovementRestAngle = 0.0f;
 
 typedef struct TUBE_s {
   char name[0x10];  // 0x00
@@ -46,7 +120,7 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x009617e4
-static char *Tube_OutputName = "Active";
+extern "C" char *Tube_OutputName;
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -483,8 +557,6 @@ extern CHARCONTEXTINFO_s *CInfo;
 extern i32 g_unk00960474;
 // GLOBAL: LEGOBATMAN 0x0096058c
 extern i32 g_unk0096058c;
-// GLOBAL: LEGOBATMAN 0x00ac74fc
-u16 g_unk00ac74fc;
 
 // FUNCTION: LEGOBATMAN 0x005e5850
 void FUN_005e5850(GameObject_s *obj_, WORLDINFO_s *world) {
@@ -717,9 +789,6 @@ ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
   addtype.fns.add_level_sfx_fn = NULL;
   return &addtype;
 }
-
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
 struct HeadAnimCfg {
   u32 pad0;
   u32 flags; // 0x04
@@ -959,8 +1028,6 @@ void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target,
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00961b34
-static f32 HeadMovementThreshold = 0.0017453294f;
 f32 NuAtan2(f32 x, f32 y);
 
 // FUNCTION: LEGOBATMAN 0x005e6280
@@ -1309,18 +1376,6 @@ void HeadMovement(GameObject_s *object_) {
 
 // GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
-// GLOBAL: LEGOBATMAN 0x00961be0
-static f32 CloakMovementRecoverRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961be4
-static f32 CloakMovementFallRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961be8
-static f32 HairMovementRecoverRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961bec
-static f32 HairMovementFallRate = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00961bf0
-static f32 HairMovementFallAngle = -1.8325958f;
-// GLOBAL: LEGOBATMAN 0x00ac7588
-static f32 HairMovementRestAngle = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x005e7210
 void CloakMovement(GameObject_s *object_) {
@@ -1444,13 +1499,6 @@ i32 PickRandomExcluding_005e7660(i16 *list, i32 count, i32 exclude) {
   } while (exclude != -1 && v == exclude);
   return v;
 }
-
-struct Unk005e7ab0Entry {
-  short a;
-  unsigned short b;
-};
-Unk005e7ab0Entry *g_unk00ac7580;
-int g_unk00ac7584;
 
 struct Unk5e7900Obj {
   char pad0[8];

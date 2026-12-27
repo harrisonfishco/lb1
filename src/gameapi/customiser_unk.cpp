@@ -1,19 +1,95 @@
 // gameapi/, file unknown: Customiser (Mac Customiser::*; saga
 // legoapi/characters/core/customiser.cpp).
 
+#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
 #include <stdio.h>
 #include <string.h>
+
+struct CustomSet00963510 {
+  const char *name;
+  i32 f4;
+  const char *scene_path;
+};
+struct CustSlot611070 {
+  i32 ptr0;
+  char pad4[0xc];
+  i16 v10;
+  char pad12[2];
+  i32 p14;
+  char pad18[4];
+  i32 idx1c;
+  struct CustSlotHolder611070 *h20;
+};
+struct CustSlotMtlList611070 {
+  char pad0[0xc];
+  void **arr;
+};
+struct CustSlotHolder611070 {
+  char pad0[4];
+  CustSlotMtlList611070 *list;
+};
+
+// GLOBAL: LEGOBATMAN 0x00963504
+i32 g_unk00963504 = -1;
+// GLOBAL: LEGOBATMAN 0x00963508
+i32 g_unk00963508 = -1;
+// GLOBAL: LEGOBATMAN 0x0096350c
+i32 g_unk0096350c = -1;
+// GLOBAL: LEGOBATMAN 0x00963510
+CustomSet00963510 g_unk00963510[11] = {
+    {"hat", 0x0001ff01, "chars\\weirdo\\all\\hat_all.gsc"},
+    {"hair", 0x0001ff01, "chars\\weirdo\\all\\hair_all.gsc"},
+    {"head", 0x0000ff01, "chars\\weirdo\\all\\head_all.gsc"},
+    {0, 0x0000ff00},
+    {0, 0x0000ff00},
+    {"arm", 0x00010200},
+    {"hand", 0x00000400},
+    {"cape", 0x00020700},
+    {"body", 0x00030100},
+    {"under_pants", 0x00010600},
+    {"leg", 0x00020500}};
+// GLOBAL: LEGOBATMAN 0x00963594
+i32 g_unk00963594 = 1;
+// GLOBAL: LEGOBATMAN 0x009635a0
+f32 g_unk009635a0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x009635b0
+f32 g_unk009635b0[4] = {0.0f, 1.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x009635c0
+f32 g_unk009635c0[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00963640
+i32 g_unk00963640 = -5000;
+// GLOBAL: LEGOBATMAN 0x00963644
+i32 g_unk00963644 = -9000;
+// GLOBAL: LEGOBATMAN 0x00aca960
+i32 g_arr00aca960[2][5] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca988
+CustSlot611070 g_unkaca988[2][11] = {0};
+// GLOBAL: LEGOBATMAN 0x00acaca0
+i32 g_arr00acaca0[2][5] = {0};
+// GLOBAL: LEGOBATMAN 0x00acacc8
+i32 g_arr00acacc8[2][5] = {0};
+// GLOBAL: LEGOBATMAN 0x00acacf0
+i32 g_unk00acacf0 = 0;
+// GLOBAL: LEGOBATMAN 0x00acacf4
+i32 g_unk00acacf4 = 0;
+// GLOBAL: LEGOBATMAN 0x00acad00
+f32 g_unk00acad00[12] = {0};
+// GLOBAL: LEGOBATMAN 0x00acafa0
+f32 g_unk00acafa0 = 0.0f;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0060f8e0
@@ -144,8 +220,6 @@ public:
   static void LoadAll(WORLDINFO_s *world);
   static void Draw3D();
 };
-
-i32 g_unk00acacf4;
 
 // FUNCTION: LEGOBATMAN 0x0060fb00
 static void CustomiserEulerToMtxUnk(f32 *m, i32 *angles) {
@@ -301,8 +375,6 @@ i32 Customiser_BothPlayersActive(void) {
          (((PlayerView00610300 **)Player)[1]->flags_1fc & 0x80) != 0;
 }
 
-i32 g_unk00963504 = -1;
-
 // FUNCTION: LEGOBATMAN 0x0060fec0
 i32 Unk_0060fec0(void) { return g_unk00963504; }
 
@@ -314,8 +386,6 @@ void Unk_0060fee0(i32 flags) { g_unk00acacf4 &= ~flags; }
 
 // FUNCTION: LEGOBATMAN 0x0060fef0
 i32 Customiser_GetUnk00acacf4(void) { return g_unk00acacf4; }
-
-i32 g_unk00963594 = 1;
 
 // FUNCTION: LEGOBATMAN 0x0060ff00
 void Unk_0060ff00(i32 v) { g_unk00963594 = v; }
@@ -426,8 +496,8 @@ struct CustomiserModel {
 
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 
-i32 g_unk009c5874;
-i32 g_unk00963508 = -1;
+// GLOBAL: LEGOBATMAN 0x009c5874
+extern i32 g_unk009c5874;
 struct CustomiserOwnerView {
   char pad0[0x2b08];
   i32 *table;
@@ -593,11 +663,6 @@ struct CustomPiece00610360 {
   char pad1c[0x28 - 0x1c];
   i32 all_minikits;
 };
-struct CustomSet00963510 {
-  const char *name;
-  i32 f4;
-  const char *scene_path;
-};
 struct Customiser00610360 {
   CustomSet00963510 *categories[11];
   CustomPiece00610360 *piece_sets[11];
@@ -612,11 +677,6 @@ struct Customiser00610360 {
   f32 y_offsets[11];
   f32 z_offsets[11];
 };
-// GLOBAL: LEGOBATMAN 0x00963510
-extern CustomSet00963510 g_unk00963510[11];
-extern i32 g_unk00963504;
-extern i32 g_unk00963508;
-i32 g_unk0096350c = -1;
 struct NuVecAng_s;
 struct CustomPieceAnim;
 struct Out00672220;
@@ -928,25 +988,6 @@ i32 Customiser_Lookup_00610d60(i32 a, i32 b) {
   Ent00610ce0 *e = Ent00610ce0At(b, ((u16 *)g_unk009c59d0)[r * 30 + b]);
   return e->w;
 }
-
-struct CustSlot611070 {
-  i32 ptr0;
-  char pad4[0xc];
-  i16 v10;
-  char pad12[2];
-  i32 p14;
-  char pad18[4];
-  i32 idx1c;
-  struct CustSlotHolder611070 *h20;
-};
-struct CustSlotMtlList611070 {
-  char pad0[0xc];
-  void **arr;
-};
-struct CustSlotHolder611070 {
-  char pad0[4];
-  CustSlotMtlList611070 *list;
-};
 struct CustSlotMtl611070 {
   char pad0[0x74];
   i16 v74;
@@ -963,8 +1004,6 @@ struct CustomiserCfg611070 {
   char pad2c[0x84 - 0x2c];
   i16 ids[2];
 };
-// GLOBAL: LEGOBATMAN 0x00aca988
-CustSlot611070 g_unkaca988[2][11];
 struct APICHARSYS_s;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARSYS_s *apicharsys;
@@ -972,9 +1011,6 @@ struct nugscn_s;
 void NuGScnRemove(nugscn_s *p);
 void NuTexDestroy(i32 tex_id);
 void NuMtlUpdate(numtl_s *mtl);
-
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
 struct Res00610df0 {
   i32 pad0;
   i32 special[8];
@@ -1209,11 +1245,6 @@ struct Mtl006111a0 {
   char pad76[0x9a - 0x76];
   u8 f9a;
 };
-
-// GLOBAL: LEGOBATMAN 0x00acacf0
-i32 g_unk00acacf0;
-// GLOBAL: LEGOBATMAN 0x00963594
-extern i32 g_unk00963594;
 #define MTL006111A0 ((Mtl006111a0 *)CUSTOMISER_SETTINGS->material)
 void Unk_0060f8d0(char *path);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
@@ -1380,7 +1411,8 @@ struct CData00611850 {
   char pad18[0x48 - 0x18];
 };
 extern char **TTab;
-i16 g_unk009cdaac;
+// GLOBAL: LEGOBATMAN 0x009cdaac
+extern i16 g_unk009cdaac;
 
 struct Unk611640Mtl {
   char pad0[0x74];
@@ -1623,12 +1655,6 @@ struct World006118e0 {
   char pad0[0x2b08];
   i32 **table;
 };
-// GLOBAL: LEGOBATMAN 0x00acacc8
-i32 g_arr00acacc8[2][5];
-// GLOBAL: LEGOBATMAN 0x00aca960
-i32 g_arr00aca960[2][5];
-// GLOBAL: LEGOBATMAN 0x00acaca0
-i32 g_arr00acaca0[2][5];
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
@@ -1710,7 +1736,6 @@ struct CamSlot00611d20 {
   f32 z;
   f32 pad[13];
 };
-#include "../nu2api/numath/nuvec.h"
 struct V4_00611d20 {
   f32 x;
   f32 y;
@@ -1728,8 +1753,6 @@ struct CamWorld00611d20 {
 struct Obj00672ad0 {
   void GetModes(i32 *a, i32 *b);
 };
-// GLOBAL: LEGOBATMAN 0x0096350c
-extern i32 g_unk0096350c;
 
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[];
@@ -1954,14 +1977,13 @@ extern i16 g_unk009cd8bc;
 // GLOBAL: LEGOBATMAN 0x009cd8c0
 extern i16 tBACK;
 // GLOBAL: LEGOBATMAN 0x009cdb54
-i16 g_unk009cdb54;
+extern i16 g_unk009cdb54;
 // GLOBAL: LEGOBATMAN 0x009cda70
 extern i16 g_unk009cda70;
 
 struct Unk672520View {
   i32 Get(i32 i);
 };
-#include "../nu2api/nu3d/nuhspecial.h"
 void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, NUHSPECIAL *special);
@@ -2340,7 +2362,6 @@ struct CustCounts00612c20 {
   char pad0[0x58];
   i32 counts[0xb];
 };
-extern i32 g_unk00acacf0;
 void FUN_00611640();
 void NuMtlDestroy(struct MtlFlags *material);
 
@@ -2500,23 +2521,10 @@ struct Cls00672f80 {
 };
 struct Cust006130b0Obj {};
 
-// GLOBAL: LEGOBATMAN 0x00acafa0
-f32 g_unk00acafa0;
-// GLOBAL: LEGOBATMAN 0x00acad00
-f32 g_unk00acad00[12];
-
 // GLOBAL: LEGOBATMAN 0x009618a4
 extern i16 ClimbDefault;
 // GLOBAL: LEGOBATMAN 0x0096195c
 extern u16 g_unk0096195c;
-// GLOBAL: LEGOBATMAN 0x00963504
-extern i32 g_unk00963504;
-// GLOBAL: LEGOBATMAN 0x009635a0
-f32 g_unk009635a0[4] = {1.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x009635b0
-f32 g_unk009635b0[4] = {0.0f, 1.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x009635c0
-f32 g_unk009635c0[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
 void UpdateAnimPacket(struct CHARACTER_MODEL_LAYERS *model,
                       struct ANIMPACKET_s *packet, f32 frame_step,
@@ -2789,10 +2797,6 @@ void SetLevelLights(void *set, f32 scale);
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-// GLOBAL: LEGOBATMAN 0x00963640
-i32 g_unk00963640 = -5000;
-// GLOBAL: LEGOBATMAN 0x00963644
-i32 g_unk00963644 = -9000;
 // GLOBAL: LEGOBATMAN 0x00a95ff0
 extern TIMER g_unk00a95ff0;
 
@@ -3177,17 +3181,3 @@ void FUN_00614650(CustomiserOwnerView *o) {
 
 // FUNCTION: LEGOBATMAN 0x00614750
 void Unk_00614750(void) {}
-
-// GLOBAL: LEGOBATMAN 0x00963510
-CustomSet00963510 g_unk00963510[11] = {
-    {"hat", 0x0001ff01, "chars\\weirdo\\all\\hat_all.gsc"},
-    {"hair", 0x0001ff01, "chars\\weirdo\\all\\hair_all.gsc"},
-    {"head", 0x0000ff01, "chars\\weirdo\\all\\head_all.gsc"},
-    {0, 0x0000ff00},
-    {0, 0x0000ff00},
-    {"arm", 0x00010200},
-    {"hand", 0x00000400},
-    {"cape", 0x00020700},
-    {"body", 0x00030100},
-    {"under_pants", 0x00010600},
-    {"leg", 0x00020500}};

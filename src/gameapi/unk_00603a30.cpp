@@ -3,14 +3,6 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x00603a30
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00603a30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's GameAnimSet/GameAnimSys code (saga's
 // legoapi/characters/motion/gameanim.cpp has a later version of it; the
 // Batman layout differs: two system lists, a 0x28-byte set).
@@ -22,6 +14,24 @@ void Unk_InlineUser_00603a30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../nu2api/numath/numtx_api.h"
 #include "gameanim_unk.h"
 #include <stddef.h>
+
+typedef struct GAMEANIMSYSPROGRESS_s {
+  i32 count;      // 0x00
+  i32 entry_size; // 0x04
+  u8 **entries;   // 0x08
+} GAMEANIMSYSPROGRESS;
+
+// GLOBAL: LEGOBATMAN 0x00aca6a0
+GAMEANIMSYSPROGRESS gameanimsysprogress = {0};
+// GLOBAL: LEGOBATMAN 0x00aca6ac
+i32 g_unk00aca6ac = 0;
+
+// FUNCTION: LEGOBATMAN 0x00603a30
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_00603a30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct nuinstanim_s {
   u8 pad0[0x40];
@@ -41,17 +51,6 @@ typedef struct nuinstanim_s {
 } NUINSTANIM;
 
 struct GAMEANIMSET_s;
-
-typedef struct GAMEANIMSYSPROGRESS_s {
-  i32 count;      // 0x00
-  i32 entry_size; // 0x04
-  u8 **entries;   // 0x08
-} GAMEANIMSYSPROGRESS;
-
-// GLOBAL: LEGOBATMAN 0x00aca6a0
-GAMEANIMSYSPROGRESS gameanimsysprogress;
-// GLOBAL: LEGOBATMAN 0x00aca6ac
-i32 g_unk00aca6ac;
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);

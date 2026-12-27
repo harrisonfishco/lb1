@@ -16,9 +16,53 @@
 #include "shader_alloc_unk.h"
 #include <string.h>
 
+#include "../numath/numtx.h"
+#include "../numath/nuvec.h"
+#include "../numath/nuvec4.h"
+#include "nudisplaylist_unk.h"
 #include "numtl.h"
 #include "nutex.h"
 #include "pc/devicestatecache_unk.h"
+#include <float.h>
+#include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x00897c08
+i32 g_unk00897c08 = 1;
+// GLOBAL: LEGOBATMAN 0x009a7280
+int g_unk_009a7280 = 16777215;
+// GLOBAL: LEGOBATMAN 0x009a7284
+f32 FrameMaterialAnimationSpeed = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a74a0
+f32 PostShadowSymmetricCorners[8][4] = {
+    {-1.0f, -1.0f, -1.0f, 1.0f}, {-1.0f, 1.0f, -1.0f, 1.0f},
+    {1.0f, 1.0f, -1.0f, 1.0f},   {1.0f, -1.0f, -1.0f, 1.0f},
+    {-1.0f, -1.0f, 1.0f, 1.0f},  {-1.0f, 1.0f, 1.0f, 1.0f},
+    {1.0f, 1.0f, 1.0f, 1.0f},    {1.0f, -1.0f, 1.0f, 1.0f},
+};
+// GLOBAL: LEGOBATMAN 0x009a7520
+f32 PostShadowPositiveCorners[8][4] = {
+    {-1.0f, -1.0f, 0.0f, 1.0f}, {-1.0f, 1.0f, 0.0f, 1.0f},
+    {1.0f, 1.0f, 0.0f, 1.0f},   {1.0f, -1.0f, 0.0f, 1.0f},
+    {-1.0f, -1.0f, 1.0f, 1.0f}, {-1.0f, 1.0f, 1.0f, 1.0f},
+    {1.0f, 1.0f, 1.0f, 1.0f},   {1.0f, -1.0f, 1.0f, 1.0f},
+};
+// GLOBAL: LEGOBATMAN 0x009a7620
+f32 g_unk009a7620[4] = {1.0f, 1.0f, 0.0f, 0.0f};
+// GLOBAL: LEGOBATMAN 0x009a7630
+f32 g_unk009a7630 = 1.5f;
+// GLOBAL: LEGOBATMAN 0x009a7650
+f32 g_unk009a7650 = 1.0f; // saga: PostBlurHighOutputBias
+// GLOBAL: LEGOBATMAN 0x009a7654
+f32 g_unk009a7654 = -0.5f; // saga: PostBlurHighInputBias
+// GLOBAL: LEGOBATMAN 0x009a76c8
+f32 PostShadowPlaneExtrusion = 120.0f;
+// GLOBAL: LEGOBATMAN 0x009a76f0
+NUVEC debris_box_corners[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f},
+                               {-0.2f, 0.2f, -0.05f},  {0.2f, 0.2f, -0.05f},
+                               {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},
+                               {-0.5f, 0.5f, 0.8f},    {0.5f, 0.5f, 0.8f}};
+// GLOBAL: LEGOBATMAN 0x009a7750
+i32 g_unk009a7750 = 1; // saga: PCShadowSurfaceSamplingEnabled
 
 extern "C" void NuMtlUpdatePS(NUMTL *mtl);
 
@@ -299,9 +343,6 @@ void NuMtlAnimateShaderMtlTextures(f32 frame_time);
 
 void NuDisplayListAnimateMtls(f32 frame_time);
 
-// GLOBAL: LEGOBATMAN 0x009a7284
-f32 FrameMaterialAnimationSpeed = 1.0f;
-
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // inline: keeps VC8 from using this body's register use in NuMtlSpecialSetUV,
 // whose callee is in another object in the original.
@@ -312,8 +353,10 @@ __declspec(noinline) inline void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer,
   mtl->shader.animation_offsets[layer][1] = v;
 }
 
-f32 FrameShaderMaterialAnimationTime;
-i32 FrameShaderMaterialFirstCall = 1;
+// GLOBAL: LEGOBATMAN 0x029de340
+extern f32 FrameShaderMaterialAnimationTime;
+// GLOBAL: LEGOBATMAN 0x009a21c0
+extern i32 FrameShaderMaterialFirstCall;
 struct UnkAnimMtl {
   char pad[0x1d0];
   f32 animation_offsets[4][2];
@@ -329,7 +372,6 @@ struct UnkAnimDisplay {
   char pad2[0x24];
   UnkAnimGScene *gscene;
 };
-#include "nudisplaylist_unk.h"
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 
@@ -392,8 +434,6 @@ void NuMtlAnimate(f32 frame_time) {
   NuDisplayListAnimateMtls(frame_time * FrameMaterialAnimationSpeed);
   NuMtlAnimateShaderMtlTextures(frame_time);
 }
-
-#include "../numath/nuvec.h"
 
 struct PS {
   u32 d[9];
@@ -499,7 +539,8 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
   }
   g_unk009d6978.state_key = mode;
 }
-u32 g_unk009a21c4[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
+// GLOBAL: LEGOBATMAN 0x009a21c4
+extern u32 g_unk009a21c4[4];
 struct nuvec4_s;
 extern nuvec4_s g_rndr_b109c0;
 extern i32 g_unk029dcd9c;
@@ -684,9 +725,9 @@ struct Unk006effa0Dev {
 // GLOBAL: LEGOBATMAN 0x029dcbf4
 extern Unk006effa0Dev *g_rndr_29dcbf4;
 // GLOBAL: LEGOBATMAN 0x009a1e20
-f32 g_unk009a1e20[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+extern f32 g_unk009a1e20[4];
 // GLOBAL: LEGOBATMAN 0x009a1e30
-f32 g_unk009a1e30[4] = {1.0f, -1.0f, 1.0f, 1.0f};
+extern f32 g_unk009a1e30[4];
 
 // FUNCTION: LEGOBATMAN 0x006effa0
 void FUN_006effa0(i32 *p) {
@@ -848,9 +889,9 @@ void Unk_006f02b0(void) {}
 void Unk_006f02c0(void) {}
 
 // GLOBAL: LEGOBATMAN 0x00b097c0
-f32 g_unk00b097c0;
+extern f32 g_unk00b097c0;
 // GLOBAL: LEGOBATMAN 0x02995e4c
-f32 g_unk02995e4c;
+extern f32 g_unk02995e4c;
 
 // FUNCTION: LEGOBATMAN 0x006f02d0
 void Unk_006f02d0(f32 a, f32 b) {
@@ -912,16 +953,14 @@ void NuGScnRndr(NUGSCN_s *scene);
 // FUNCTION: LEGOBATMAN 0x006f04f0
 void FUN_006f04f0(NUGSCN *scene) { NuGScnRndr((NUGSCN_s *)scene); }
 
-// Scene upload buffer (nugscn_dlist.cpp): start / cursor / end of the
-// temporary read buffer.
 // GLOBAL: LEGOBATMAN 0x029dcdd8
-u8 *g_unk029dcdd8;
+extern u8 *g_unk029dcdd8;
 // GLOBAL: LEGOBATMAN 0x029dcddc
-u8 *g_unk029dcddc;
+extern u8 *g_unk029dcddc;
 // GLOBAL: LEGOBATMAN 0x029dcde0
-u8 *g_unk029dcde0;
+extern u8 *g_unk029dcde0;
 // GLOBAL: LEGOBATMAN 0x009a1e70
-i32 g_unk009a1e70 = 41943040;
+extern i32 g_unk009a1e70;
 // GLOBAL: LEGOBATMAN 0x00897bf0
 extern const i32 g_unk00897bf0 = 0x400;
 // GLOBAL: LEGOBATMAN 0x00897bf4
@@ -1425,12 +1464,8 @@ NuDynamicLight g_dynamicLights[20];
 // GLOBAL: LEGOBATMAN 0x029df970
 extern unsigned char g_dynamicLightUsed[20];
 
-// GLOBAL: LEGOBATMAN 0x029f4640
-i32 numtl_renderplane;
-
-// A linear pool over a static buffer.
 // GLOBAL: LEGOBATMAN 0x029edfa0
-char g_unk029edfa0[0x800];
+extern char g_unk029edfa0[0x800];
 // GLOBAL: LEGOBATMAN 0x029f4648
 VirtualStackAllocator g_unk029f4648(g_unk029edfa0, sizeof(g_unk029edfa0));
 
@@ -1663,14 +1698,10 @@ typedef struct nugscn_s NUGSCN;
 // GLOBAL: LEGOBATMAN 0x029f1884
 static NUNATIVETEX **g_unk029f1884 = 0;
 
-int g_unk_009a7280 = 16777215;
-
 // FUNCTION: LEGOBATMAN 0x00727f40
 void SetUnk009a7280(int v) { g_unk_009a7280 = v; }
-
-#include <stddef.h>
 // GLOBAL: LEGOBATMAN 0x029ee878
-i32 g_unk029ee878;
+extern i32 g_unk029ee878;
 // GLOBAL: LEGOBATMAN 0x029f1aac
 static i32 *g_unk029f1aac = 0;
 // GLOBAL: LEGOBATMAN 0x029e6510
@@ -1777,8 +1808,6 @@ void NuMtlDestroy(MtlFlags *material) {
     entry = next;
   }
 }
-
-#include <string.h>
 void NuTexInitExPS(void);
 
 // FUNCTION: LEGOBATMAN 0x00728110
@@ -2263,8 +2292,6 @@ void NuDynamicLight::destroy(NuDynamicLight *light) {
   }
 }
 
-#include "../numath/nuvec4.h"
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct ANI3_JOINT { // size 0x30
   NUVEC4 translation;       // 0x00
@@ -2346,13 +2373,11 @@ struct Unk005909b0Obj {
 struct Unk00590650Obj *Unk_00590970(i32 key);
 
 // GLOBAL: LEGOBATMAN 0x029f3e98
-i32 g_unk029f3e98;
+extern i32 g_unk029f3e98;
 // GLOBAL: LEGOBATMAN 0x029f557c
 extern i32 g_unk029f557c;
 // GLOBAL: LEGOBATMAN 0x029f82b0
-f32 g_unk029f82b0[16];
-// GLOBAL: LEGOBATMAN 0x00897c08
-i32 g_unk00897c08 = 1;
+extern f32 g_unk029f82b0[16];
 
 struct Unk0072bd40Obj {
   u8 pad0[0x10];
@@ -2427,8 +2452,6 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
     ((Unk005909b0Obj *)o)->Fn();
   }
 }
-
-#include "../numath/numtx.h"
 
 typedef struct ani3_playheader_s {
   i32 magic;
@@ -2559,8 +2582,6 @@ void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
   header->joint_count = 0;
   globalbuffer = header;
 }
-
-#include <stddef.h>
 
 // GLOBAL: LEGOBATMAN 0x029ee878
 extern i32 g_unk029ee878;
@@ -2715,8 +2736,6 @@ AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *data, u32 delta,
   }
   return anim;
 }
-
-#include <float.h>
 
 i32 NuFileReadInt(int file);
 f32 NuFileReadFloat(int file);
@@ -2929,9 +2948,10 @@ struct InitMtl {
   u16 version;
 };
 // GLOBAL: LEGOBATMAN 0x029edb64
-InitMtl *g_defaultMtl29edb64;
+extern InitMtl *g_defaultMtl29edb64;
 extern InitMtl *g_unk029de420;
-InitMtl *g_unk029e3c5c;
+// GLOBAL: LEGOBATMAN 0x029e3c5c
+extern InitMtl *g_unk029e3c5c;
 void FUN_006fce60(u32 *buffer);
 
 // Here, not with its neighbours in unk_00734e80.cpp: it shares the static pool
@@ -2983,6 +3003,4 @@ void FUN_007349e0(u32 *buffer, i32 material_count) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00969630
-extern "C" __declspec(align(16)) struct numtx_s vumtx_identity = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+extern "C" extern struct numtx_s vumtx_identity;

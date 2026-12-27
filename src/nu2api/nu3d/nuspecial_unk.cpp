@@ -20,7 +20,63 @@
 #include <stdlib.h>
 #include <string.h>
 
-int special_debug;
+struct NuTexAnmNode;
+
+// GLOBAL: LEGOBATMAN 0x009a247c
+float nuspecial_const_alpha = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a2480
+nuvec_s nuspecial_const_tint = {1.0f, 1.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x009a248c
+int nuspecial_clip_state = -1;
+// GLOBAL: LEGOBATMAN 0x009a6dc0
+f32 qfnt_rezscale_w = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a6dc4
+f32 qfnt_rezscale_h = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a6dc8
+f32 qfnt_len_scale = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a6dcc
+f32 qfnt_height_scale = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a6dd0
+f32 qfnt_justify_squash = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a6dd4
+f32 qfnt_justify_stretch = 1.0f;
+// GLOBAL: LEGOBATMAN 0x029f3f08
+int nuspecial_const_alpha_enabled = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f0c
+int nuspecial_const_tint_enabled = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f10
+unsigned int nuspecial_draw_state = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f14
+int nuspecial_vertex_noffsets = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f18
+unsigned int nuspecial_vertex_offsets = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f1c
+void *nuspecial_vertex_states = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f20
+i32 g_unk029f3f20 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f24
+f32 qfnt_offscale_x = 0.0f;
+// GLOBAL: LEGOBATMAN 0x029f3f28
+f32 qfnt_offscale_y = 0.0f;
+// GLOBAL: LEGOBATMAN 0x029f3f2c
+f32 nuqfnt_space_width = 0.0f;
+// GLOBAL: LEGOBATMAN 0x029f3f30
+vufnt_s *system_qfont = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f34
+i32 nuqfnt_cs_mode = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f38
+u32 NuQFntMode = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f3c
+i32 NuQFntCSModeStackIndex = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f40
+i32 g_unk029f3f40 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f4c
+PC_TEXTURE_ANIM_LIST *ntal_first = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f50
+NuTexAnmNode *g_nta_free = 0;
+
+// GLOBAL: LEGOBATMAN 0x029f3f04
+extern int special_debug;
 
 // 0x006fced0 again: static and empty, but called with a pointer argument, so
 // VC8 keeps the call and knows it clobbers nothing (matches the original's
@@ -301,21 +357,12 @@ char *NuSpecialGetName(nuhspecial_s *sp) {
   return sp->special != 0 ? sp->special->name : 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3f1c
-void *nuspecial_vertex_states;
-
 // FUNCTION: LEGOBATMAN 0x0070f360
 void NuSpecialVertexStates(void *states) {
   nuspecial_vertex_states = states;
   ++render_state.global_id;
   ++render_state.vertex_groups_id;
 }
-
-// GLOBAL: LEGOBATMAN 0x029f3f18
-unsigned int nuspecial_vertex_offsets;
-
-// GLOBAL: LEGOBATMAN 0x029f3f14
-int nuspecial_vertex_noffsets;
 
 // FUNCTION: LEGOBATMAN 0x0070f380
 void NuSpecialVertexOffsets(int count, unsigned int offsets) {
@@ -330,15 +377,12 @@ int NuSpecialExistsFn(nuhspecial_s *sp) {
   return 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3f10
-unsigned int nuspecial_draw_state;
-
 struct Unk73a000Material;
 // GLOBAL: LEGOBATMAN 0x029f3f68
-Unk73a000Material **nurndr_forced_mtl_table;
+extern Unk73a000Material **nurndr_forced_mtl_table;
 
 // GLOBAL: LEGOBATMAN 0x029f3f6c
-int nurndr_nforced_mtls;
+extern int nurndr_nforced_mtls;
 
 // FUNCTION: LEGOBATMAN 0x0070f3c0
 void NuSpecialMtlMap(int count, void **materials) {
@@ -353,7 +397,7 @@ void NuSpecialMtlMap(int count, void **materials) {
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f64
-void *nurndr_forced_mtl;
+extern void *nurndr_forced_mtl;
 
 // FUNCTION: LEGOBATMAN 0x0070f3f0
 void NuSpecialForceMtl(void *material) {
@@ -368,18 +412,6 @@ void NuSpecialForceMtl(void *material) {
 
 // FUNCTION: LEGOBATMAN 0x0070f420
 void NuSpecialMtl(void *material) { nurndr_forced_mtl = material; }
-
-// GLOBAL: LEGOBATMAN 0x009a247c
-float nuspecial_const_alpha = 1.0f;
-
-// GLOBAL: LEGOBATMAN 0x009a2480
-nuvec_s nuspecial_const_tint = {1.0f, 1.0f, 1.0f};
-
-// GLOBAL: LEGOBATMAN 0x029f3f08
-int nuspecial_const_alpha_enabled;
-
-// GLOBAL: LEGOBATMAN 0x029f3f0c
-int nuspecial_const_tint_enabled;
 
 void RndrStateSetConstAlphaTint(u8 a, u8 b, f32 c, nuvec_s *v_);
 
@@ -415,8 +447,6 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
 }
 
 void RndrStateSetReflection(i32 reflection);
-// GLOBAL: LEGOBATMAN 0x029f3f20
-i32 g_unk029f3f20;
 
 // FUNCTION: LEGOBATMAN 0x0070f4f0
 extern "C" void NuSpecialReflection(i32 reflection) {
@@ -798,9 +828,6 @@ void NuSpecialClear(nuhspecial_s *special) {
   special->display_special = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x009a248c
-int nuspecial_clip_state = -1;
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct nuprim_vertex_group_source_s { // size 0x8
   u8 count;                                   // 0x0
@@ -870,13 +897,13 @@ extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 extern int nuspecial_nshadowlights;
 
 // GLOBAL: LEGOBATMAN 0x029edc84
-nulight_s *nuspecial_shadowlights[4];
+extern nulight_s *nuspecial_shadowlights[4];
 
 // GLOBAL: LEGOBATMAN 0x029f1964
 extern int nuspecial_shadowLightHaveClipOverrides;
 
 // GLOBAL: LEGOBATMAN 0x029ee850
-int nuspecial_shadowLightClipOverrides[4];
+extern int nuspecial_shadowLightClipOverrides[4];
 
 // FUNCTION: LEGOBATMAN 0x0070fe20
 void NuSpecialAddShadowLight(nulight_s *light) {
@@ -1044,13 +1071,6 @@ void NuSplineGetRandomPoint(nugspline_s *spline, nuvec_s *point) {
   NuVecLerp(point, start, end, (f32)((rand() & 0x7fff) * (1.0 / 32768.0)));
 }
 
-i32 g_unk029edb20[16];
-
-i32 g_unk029f3f40;
-
-// GLOBAL: LEGOBATMAN 0x029f3f38
-u32 NuQFntMode;
-
 // FUNCTION: LEGOBATMAN 0x007101c0
 void Unk_007101c0(i32 value) { NuQFntMode = value; }
 
@@ -1094,8 +1114,6 @@ void NuQFntSetICGap(VUFNT *font, f32 ic_gap) {
   }
 }
 
-f32 nuqfnt_space_width;
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710260
 void NuQFntSetSpaceWidth(VUFNT *font, f32 width) { nuqfnt_space_width = width; }
@@ -1107,20 +1125,6 @@ void NuQFntSetSpaceWidth(VUFNT *font, f32 width) { nuqfnt_space_width = width; }
      */
 
 #define NUQFNT_CS_HALF_HEIGHT 2 /* unit width, half height */
-
-extern f32 qfnt_height_scale;
-
-extern f32 qfnt_len_scale;
-
-f32 qfnt_offscale_y;
-
-f32 qfnt_offscale_x;
-
-extern f32 qfnt_rezscale_h;
-
-extern f32 qfnt_rezscale_w;
-
-i32 nuqfnt_cs_mode;
 // FUNCTION: LEGOBATMAN 0x00710270
 float NuQFntGetLengthScale(void) { return qfnt_len_scale; }
 
@@ -1170,8 +1174,6 @@ i32 NuQFntSetCoordinateSystem(i32 mode) {
 }
 
 extern i32 NuQFntCSModeStack[16];
-
-i32 NuQFntCSModeStackIndex;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1283,7 +1285,6 @@ void NuQFntUTF8toQCode(VUFNT *font, char *text, u16 *encoded) {
 }
 
 struct vufnt_s;
-vufnt_s *system_qfont;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
 // FUNCTION: LEGOBATMAN 0x007105a0
@@ -1434,10 +1435,6 @@ f32 NuQFntBaseline(VUFNT *font) {
   }
   return *font->y_scale * font->baseline * qfnt_height_scale;
 }
-
-extern f32 qfnt_justify_stretch;
-
-extern f32 qfnt_justify_squash;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710830
@@ -1708,11 +1705,8 @@ static u32 nta_sig_old = 0;
 
 extern int g_texAnmNumVars;
 
-struct NuTexAnmNode;
-// GLOBAL: LEGOBATMAN 0x029f3f50
-extern NuTexAnmNode *g_nta_free;
-
-static PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
+// GLOBAL: LEGOBATMAN 0x029edca0
+extern "C" PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64];
 
 // GLOBAL: LEGOBATMAN 0x029f3f48
 extern struct NuTexAnmProg *g_texAnmProgs;

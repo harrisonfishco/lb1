@@ -4,6 +4,17 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+// The rest of this TU is the Mac's Portal gizmo file (saga
+// legoapi/gizmos/transport/gizportal.cpp, Portal_GetMaxGizmos ..
+// Portal_RegisterGizmo 0x66f460).
+
+#include "../batman/worldinfo_unk.h"
+#include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x009680d4
+char *g_unk009680d4 = "portal_"; // "portal_"
+// GLOBAL: LEGOBATMAN 0x00ad271c
+i32 portal_gizmotype_id = 0;
 
 // FUNCTION: LEGOBATMAN 0x0066f160
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -11,13 +22,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_0066f160(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-// The rest of this TU is the Mac's Portal gizmo file (saga
-// legoapi/gizmos/transport/gizportal.cpp, Portal_GetMaxGizmos ..
-// Portal_RegisterGizmo 0x66f460).
-
-#include "../batman/worldinfo_unk.h"
-#include <stddef.h>
 
 typedef struct NUPORTAL {
   u8 pad0[0x1a];
@@ -37,17 +41,11 @@ typedef struct GIZPORTALPROGRESS_s {
   u32 progress_mask[1];
 } GIZPORTALPROGRESS;
 
-// GLOBAL: LEGOBATMAN 0x009680d4
-char *g_unk009680d4 = "portal_"; // "portal_"
-
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void NuPortalSetActiveDirect(NUPORTAL *portal, i32 active);
 void PortalDoors_Reset(WORLDINFO_s *world);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
-
-// GLOBAL: LEGOBATMAN 0x00ad271c
-i32 portal_gizmotype_id;
 
 // FUNCTION: LEGOBATMAN 0x0066f180
 i32 Portal_GetMaxGizmos(void *world_info) {

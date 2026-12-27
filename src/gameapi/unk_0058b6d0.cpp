@@ -27,21 +27,256 @@ void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
                   nuvec_s *a4, nuvec_s *a5);
+#include "../nu2api/nu3d/nucamera.h"
 #include "../nu2api/nu3d/nulightstate_unk.h"
+#include "../nu2api/numath/nuvec4.h"
+#include <float.h>
+#include <stddef.h>
+#include <string.h>
+
+// TCS layout, from saga-pc nu2api/numath/nuvec.h
+typedef struct BURN_OUT { // size 0x24
+  i32 active;             // 0x00
+  NUVEC position;         // 0x04
+  f32 threshold;          // 0x10
+  f32 intensity;          // 0x14
+  f32 flare;              // 0x18
+  f32 radius;             // 0x1c
+  f32 falloff;            // 0x20
+} BURN_OUT;
+// TCS layout, from saga-pc legoapi/render/fx/game_deb.h
+
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct BURN_SET {          // size 0x564
+  BURN_PARAMETERS parameters;      // 0x000
+  BURN_PARAMETERS parameters_copy; // 0x054
+  i32 overshooting_up;             // 0x0a8
+  i32 overshooting_down;           // 0x0ac
+  i32 settling;                    // 0x0b0
+  i32 snap_next;                   // 0x0b4
+  f32 normal_rate;                 // 0x0b8
+  f32 overshoot_rate;              // 0x0bc
+  f32 overshoot_cutin;             // 0x0c0
+  f32 overshoot_amount;            // 0x0c4
+  f32 overbright_cap;              // 0x0c8
+  f32 overdark_cap;                // 0x0cc
+  BURN_OUT burnouts[32];           // 0x0d0
+  i32 active_count;                // 0x550
+  i32 selected_index;              // 0x554
+  f32 default_radius;              // 0x558
+  f32 default_falloff;             // 0x55c
+  i32 loaded;                      // 0x560
+} BURN_SET;
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct RTL_LIGHT { // size 0x8c
+  NUVEC position;          // 0x00
+  NUVEC direction;         // 0x0c
+  NUVEC ambient;           // 0x18
+  NUVEC colour;            // 0x24
+  NUVEC secondary_colour;  // 0x30
+  f32 inner_radius;        // 0x3c
+  f32 outer_radius;        // 0x40
+  f32 parameters[4];       // 0x44
+  f32 phase_timer;         // 0x54
+  u8 type;                 // 0x58
+
+  union { // size 0x1
+    u8 flags;
+
+    struct {                 // size 0x1
+      u8 disabled : 1;       // 0x59:0
+      u8 cast_shadow : 1;    // 0x59:1
+      u8 has_specular : 1;   // 0x59:2
+      u8 reserved_flags : 5; // 0x59:3
+    };
+  }; // 0x59
+
+  i16 pitch;                      // 0x5a
+  i16 yaw;                        // 0x5c
+  i16 association_mask;           // 0x5e
+  i16 exclusion_mask;             // 0x60
+  u8 unknown_62[2];               // 0x62
+  f32 blend_period;               // 0x64
+  u16 user_id;                    // 0x68
+  i16 uid;                        // 0x6a
+  f32 intensity;                  // 0x6c
+  f32 blend_rate;                 // 0x70
+  f32 blend;                      // 0x74
+  u8 group_id;                    // 0x78
+  i8 next_index;                  // 0x79
+  i8 previous_index;              // 0x7a
+  i8 modifier;                    // 0x7b
+  struct RTL_LIGHT *chain_lights; // 0x7c
+  i16 led_file;
+  /* Placeable::CurrentLedFile when the editor creates it */ // 0x80
+  u8 unknown_82[2];                                          // 0x82
+  f32 cone_cosine;                                           // 0x84
+  u8 unknown_88[4];                                          // 0x88
+} RTL_LIGHT;
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct rtl_fog_migration_s { // size 0x4c
+  f32 start;                         // 0x00
+  f32 end;                           // 0x04
+
+  union { // size 0x4
+    u32 colour;
+    u8 colour_bytes[4]; /* r, g, b and the fog alpha (against 128) */
+  }; // 0x08
+
+  i32 low_quality_density; // 0x0c
+
+  union { // size 0x4
+    u32 low_quality_colour;
+    u8 low_quality_colour_bytes[4]; /* r, g, b and the haze density (against
+                                       128) */
+  }; // 0x10
+
+  i32 type;                // 0x14
+  u8 depth_of_field_fstop; // 0x18
+  u8 unknown_19[3];        // 0x19
+  f32 radius;              // 0x1c
+  NUVEC position;          // 0x20
+  f32 density;             // 0x2c
+  f32 start_psp;           // 0x30
+  f32 end_psp;             // 0x34
+  i16 led_file;
+  /* Placeable::CurrentLedFile when the editor creates it */ // 0x38
+  u8 unknown_3a[2];                                          // 0x3a
+  f32 density_wii;                                           // 0x3c
+  u8 unknown_40[0xc];                                        // 0x40
+} RTL_FOG_MIGRATION;
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct RTL_SET { // size 0x4f84
+  u32 header;            // 0x0000
+
+  union { // size 0x4600
+    RTL_LIGHT lights[128];
+
+    /* Version 2 and 3 files kept their fog table in the light slots from 64
+     * onwards. */
+    struct {                            // size 0x2c80
+      RTL_LIGHT low_lights[64];         // 0x0004
+      RTL_FOG_MIGRATION legacy_fog[32]; // 0x2304
+    };
+  }; // 0x0004
+
+  RTL_FOG_MIGRATION fog[32]; // 0x4604
+} RTL_SET;
+typedef struct nulnkhdr_s { // size 0x10
+  struct nulsthdr_s *owner; // 0x0
+  struct nulnkhdr_s *next;  // 0x4
+  struct nulnkhdr_s *prev;  // 0x8
+  u16 id;                   // 0xc
+  u16 is_used : 1;          // 0xe:0
+} NULNKHDR;
+struct nulsthdr_s {       // size 0x20
+  NULNKHDR *free;         // 0x00
+  NULNKHDR *free_tail;    // 0x04
+  NULNKHDR *head;         // 0x08
+  NULNKHDR *tail;         // 0x0c
+  u16 element_count;      // 0x10
+  u16 element_size;       // 0x12
+  u16 element_size_total; // 0x14
+  i16 used_count;         // 0x16
+  u32 safe_thread;        // 0x18
+  u16 padding[2];         // 0x1c
+};
+struct RtlGridView {
+  i32 enabled; // 0x00
+  u32 pad04[2];
+  i32 width;    // 0x0c
+  i32 depth;    // 0x10
+  f32 scale;    // 0x14
+  f32 offset_x; // 0x18
+  f32 offset_z; // 0x1c
+  i8 **cells;   // 0x20
+};
+struct RtlModifierValue {
+  f32 value;
+  char *name;
+};
+
+// GLOBAL: LEGOBATMAN 0x0095e224
+f32 g_unk0095e224 = 0.25f;
+// GLOBAL: LEGOBATMAN 0x0095e228
+f32 g_unk0095e228 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0095e22c
+f32 g_unk0095e22c = 1.0f;
+// gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
+
+// GLOBAL: LEGOBATMAN 0x0095e230
+int g_unk_0095e230 = 1;
+// GLOBAL: LEGOBATMAN 0x0095e234
+i32 g_unk0095e234 = 7;
+// GLOBAL: LEGOBATMAN 0x0095e238
+f32 g_unk0095e238 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0095e23c
+static NUVEC g_unk0095e23c = {0.1f, 0.1f, 0.1f};
+// GLOBAL: LEGOBATMAN 0x0095e248
+static u16 rtl_uid_unk = 1;
+// GLOBAL: LEGOBATMAN 0x0095e250
+RtlModifierValue g_unk0095e250 = {1.0f, "default"};
+// GLOBAL: LEGOBATMAN 0x0095e258
+f32 *modifiers = &g_unk0095e250.value;
+// GLOBAL: LEGOBATMAN 0x0095e25c
+char **modifier_names = (char **)((char *)&g_unk0095e250 + 4);
+// GLOBAL: LEGOBATMAN 0x0095e260
+i32 modifier_cnt = 1;
+// GLOBAL: LEGOBATMAN 0x0095e268
+char *g_unk0095e268[16] = {"ID 0",  "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
+                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
+                           "ID 12", "ID 13", "ID 14", "ID 15"};
+// GLOBAL: LEGOBATMAN 0x0095e2a8
+char *g_unk0095e2a8[16] = {"NO ID", "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
+                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
+                           "ID 12", "ID 13", "ID 14", "ID 15"};
+// GLOBAL: LEGOBATMAN 0x0095e2e8
+f32 rtlwob = 0.05f;
+// GLOBAL: LEGOBATMAN 0x0095e2ec
+f32 rtltimer1adv = 2500.0f;
+// GLOBAL: LEGOBATMAN 0x0095e390
+RTLHelper theRTLHelper;
+// GLOBAL: LEGOBATMAN 0x0095e41c
+FogHelper theFogHelper;
+// GLOBAL: LEGOBATMAN 0x00a37420
+RTL_SET *curr_set = 0;
+// GLOBAL: LEGOBATMAN 0x00a37460
+BURN_SET *edrtl_edit_burnset = 0;
+// GLOBAL: LEGOBATMAN 0x00a37464
+i32 g_unk00a37464 = 0;
+// GLOBAL: LEGOBATMAN 0x00a37468
+struct nulsthdr_s *rtl_dynamic_pool = 0;
+// GLOBAL: LEGOBATMAN 0x00a3746c
+int rtl_dynamic_max = 0;
+// GLOBAL: LEGOBATMAN 0x00a37470
+static int rtl_dynamic_cnt = 0;
+// GLOBAL: LEGOBATMAN 0x00a3747c
+i32 g_unk00a3747c = 0;
+// GLOBAL: LEGOBATMAN 0x00a37484
+f32 g_unk00a37484 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a37488
+i32 rtl_light_mask = 0;
+// GLOBAL: LEGOBATMAN 0x00a3748c
+i32 g_unk00a3748c = 0; // point and spot tables in use
+// GLOBAL: LEGOBATMAN 0x00a37490
+i32 rtltimer1 = 0;
+// GLOBAL: LEGOBATMAN 0x00a37494
+static RtlGridView *dbg_rtlindex = 0;
+
 // GLOBAL: LEGOBATMAN 0x029f1b40
-PcGlobalLightingState PCGlobalLightingState;
+extern PcGlobalLightingState PCGlobalLightingState;
 // GLOBAL: LEGOBATMAN 0x029f1b94
-nuvec_s g_unk029f1b94;
+extern nuvec_s g_unk029f1b94;
 // GLOBAL: LEGOBATMAN 0x029f1ba0
-nuvec_s g_unk029f1ba0;
+extern nuvec_s g_unk029f1ba0;
 // GLOBAL: LEGOBATMAN 0x029f1bac
-nuvec_s g_unk029f1bac;
+extern nuvec_s g_unk029f1bac;
 // GLOBAL: LEGOBATMAN 0x029f1bb8
-nuvec_s g_unk029f1bb8;
+extern nuvec_s g_unk029f1bb8;
 // GLOBAL: LEGOBATMAN 0x029f1bc4
-nuvec_s g_unk029f1bc4;
+extern nuvec_s g_unk029f1bc4;
 // GLOBAL: LEGOBATMAN 0x029f1bd0
-nuvec_s g_unk029f1bd0;
+extern nuvec_s g_unk029f1bd0;
 
 // FUNCTION: LEGOBATMAN 0x00588d90
 static void FUN_00588d90(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
@@ -67,9 +302,6 @@ static void FUN_00588e50(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3,
   FUN_006eb080(q0, q1, q2, q3, q4, q5);
 }
 
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec4.h"
-
 extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
                                     const NUVEC4 *intensity);
 void NuRndrSetAmbientLightPS(NUVEC *colour);
@@ -84,13 +316,13 @@ static __declspec(noinline) i32 FUN_00588f10(nuvec_s *colour) {
 void Unk_InlineUser_00588f10(nuvec_s *colour) { FUN_00588f10(colour); }
 
 // GLOBAL: LEGOBATMAN 0x029f1bdc
-NUVEC g_unk029f1bdc;
+extern NUVEC g_unk029f1bdc;
 // GLOBAL: LEGOBATMAN 0x029f1be8
-i32 g_unk029f1be8;
+extern i32 g_unk029f1be8;
 // GLOBAL: LEGOBATMAN 0x029f1bec
-NUVEC4 g_unk029f1bec;
+extern NUVEC4 g_unk029f1bec;
 // GLOBAL: LEGOBATMAN 0x029f1bfc
-i32 g_unk029f1bfc;
+extern i32 g_unk029f1bfc;
 
 // FUNCTION: LEGOBATMAN 0x00588f40
 static void FUN_00588f40(const NUVEC *direction, const NUVEC4 *intensity) {
@@ -142,62 +374,12 @@ i32 Unk005890d0::Unk_00589100(i32 count) {
   return ((count - 1 > 0 ? count - 1 : 0) / 32 + 1) * 32;
 }
 
-// gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
-
-// GLOBAL: LEGOBATMAN 0x0095e230
-int g_unk_0095e230 = 1;
-
 struct nulsthdr_s;
 struct nulnkhdr_s;
-
-// GLOBAL: LEGOBATMAN 0x00a37468
-struct nulsthdr_s *rtl_dynamic_pool;
-// GLOBAL: LEGOBATMAN 0x00a3746c
-int rtl_dynamic_max;
-// GLOBAL: LEGOBATMAN 0x00a37470
-static int rtl_dynamic_cnt = 0;
 
 struct nulstnode_s *NuLstGetByIdx(struct nulst_s *list, int index);
 struct nulstnode_s;
 void NuLstFree(nulstnode_s *node);
-
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec4.h"
-
-// TCS layout, from saga-pc nu2api/numath/nuvec.h
-typedef struct BURN_OUT { // size 0x24
-  i32 active;             // 0x00
-  NUVEC position;         // 0x04
-  f32 threshold;          // 0x10
-  f32 intensity;          // 0x14
-  f32 flare;              // 0x18
-  f32 radius;             // 0x1c
-  f32 falloff;            // 0x20
-} BURN_OUT;
-
-// TCS layout, from saga-pc legoapi/render/fx/game_deb.h
-
-// TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct BURN_SET {          // size 0x564
-  BURN_PARAMETERS parameters;      // 0x000
-  BURN_PARAMETERS parameters_copy; // 0x054
-  i32 overshooting_up;             // 0x0a8
-  i32 overshooting_down;           // 0x0ac
-  i32 settling;                    // 0x0b0
-  i32 snap_next;                   // 0x0b4
-  f32 normal_rate;                 // 0x0b8
-  f32 overshoot_rate;              // 0x0bc
-  f32 overshoot_cutin;             // 0x0c0
-  f32 overshoot_amount;            // 0x0c4
-  f32 overbright_cap;              // 0x0c8
-  f32 overdark_cap;                // 0x0cc
-  BURN_OUT burnouts[32];           // 0x0d0
-  i32 active_count;                // 0x550
-  i32 selected_index;              // 0x554
-  f32 default_radius;              // 0x558
-  f32 default_falloff;             // 0x55c
-  i32 loaded;                      // 0x560
-} BURN_SET;
 
 struct RTL_FOG_VIEW {
   u8 pad00[8];
@@ -284,8 +466,6 @@ struct EdRefRTL : EdRefConstruct {
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
                              i16 *changed);
 };
-
-#include <string.h>
 
 struct Unk00589130 {
   char pad[0x240];
@@ -484,8 +664,6 @@ char *Unk_00589570(i32 size) {
 // FUNCTION: LEGOBATMAN 0x00589590
 void ChainPush(void *p) { ((ChainPool *)g_unk02a125cc)->Free(p, 0x40); }
 
-#include <string.h>
-
 // FUNCTION: LEGOBATMAN 0x005895d0
 i32 Unk_005895d0(void) { return 0; }
 
@@ -518,11 +696,6 @@ i32 Unk_00589660(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00589670
 RTLHelper::RTLHelper() { memset(tables, 0, sizeof(tables)); }
-
-// GLOBAL: LEGOBATMAN 0x0095e390
-RTLHelper theRTLHelper;
-// GLOBAL: LEGOBATMAN 0x0095e41c
-FogHelper theFogHelper;
 
 // FUNCTION: LEGOBATMAN 0x005896a0
 void RTLHelper::v15() {}
@@ -1046,15 +1219,6 @@ void edrtlInitBurnset(BURN_SET *set) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0095e268
-char *g_unk0095e268[16] = {"ID 0",  "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
-                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
-                           "ID 12", "ID 13", "ID 14", "ID 15"};
-// GLOBAL: LEGOBATMAN 0x0095e2a8
-char *g_unk0095e2a8[16] = {"NO ID", "ID 1",  "ID 2",  "ID 3", "ID 4",  "ID 5",
-                           "ID 6",  "ID 7",  "ID 8",  "ID 9", "ID 10", "ID 11",
-                           "ID 12", "ID 13", "ID 14", "ID 15"};
-
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058b070
 void rtlSetAssocName(i32 index, char *name) {
@@ -1129,8 +1293,6 @@ struct RtlDynLightUnk {
   f32 f84;
   i16 w88;
 };
-// GLOBAL: LEGOBATMAN 0x0095e248
-static u16 rtl_uid_unk = 1;
 struct nulstnode_s;
 nulstnode_s *NuLstAllocTail(struct nulst_s *list);
 
@@ -1198,55 +1360,6 @@ extern "C" void rtlDynamicFree(int id) {
     }
   }
 }
-
-#include <stddef.h>
-
-// TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct RTL_LIGHT { // size 0x8c
-  NUVEC position;          // 0x00
-  NUVEC direction;         // 0x0c
-  NUVEC ambient;           // 0x18
-  NUVEC colour;            // 0x24
-  NUVEC secondary_colour;  // 0x30
-  f32 inner_radius;        // 0x3c
-  f32 outer_radius;        // 0x40
-  f32 parameters[4];       // 0x44
-  f32 phase_timer;         // 0x54
-  u8 type;                 // 0x58
-
-  union { // size 0x1
-    u8 flags;
-
-    struct {                 // size 0x1
-      u8 disabled : 1;       // 0x59:0
-      u8 cast_shadow : 1;    // 0x59:1
-      u8 has_specular : 1;   // 0x59:2
-      u8 reserved_flags : 5; // 0x59:3
-    };
-  }; // 0x59
-
-  i16 pitch;                      // 0x5a
-  i16 yaw;                        // 0x5c
-  i16 association_mask;           // 0x5e
-  i16 exclusion_mask;             // 0x60
-  u8 unknown_62[2];               // 0x62
-  f32 blend_period;               // 0x64
-  u16 user_id;                    // 0x68
-  i16 uid;                        // 0x6a
-  f32 intensity;                  // 0x6c
-  f32 blend_rate;                 // 0x70
-  f32 blend;                      // 0x74
-  u8 group_id;                    // 0x78
-  i8 next_index;                  // 0x79
-  i8 previous_index;              // 0x7a
-  i8 modifier;                    // 0x7b
-  struct RTL_LIGHT *chain_lights; // 0x7c
-  i16 led_file;
-  /* Placeable::CurrentLedFile when the editor creates it */ // 0x80
-  u8 unknown_82[2];                                          // 0x82
-  f32 cone_cosine;                                           // 0x84
-  u8 unknown_88[4];                                          // 0x88
-} RTL_LIGHT;
 
 struct RtlDirectionEntry;
 extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id);
@@ -1462,83 +1575,8 @@ void Unk_InlineUser_Hs_005890b0(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);
 }
 
-// TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct rtl_fog_migration_s { // size 0x4c
-  f32 start;                         // 0x00
-  f32 end;                           // 0x04
-
-  union { // size 0x4
-    u32 colour;
-    u8 colour_bytes[4]; /* r, g, b and the fog alpha (against 128) */
-  }; // 0x08
-
-  i32 low_quality_density; // 0x0c
-
-  union { // size 0x4
-    u32 low_quality_colour;
-    u8 low_quality_colour_bytes[4]; /* r, g, b and the haze density (against
-                                       128) */
-  }; // 0x10
-
-  i32 type;                // 0x14
-  u8 depth_of_field_fstop; // 0x18
-  u8 unknown_19[3];        // 0x19
-  f32 radius;              // 0x1c
-  NUVEC position;          // 0x20
-  f32 density;             // 0x2c
-  f32 start_psp;           // 0x30
-  f32 end_psp;             // 0x34
-  i16 led_file;
-  /* Placeable::CurrentLedFile when the editor creates it */ // 0x38
-  u8 unknown_3a[2];                                          // 0x3a
-  f32 density_wii;                                           // 0x3c
-  u8 unknown_40[0xc];                                        // 0x40
-} RTL_FOG_MIGRATION;
-
-// TCS layout, from saga-pc legoapi/render/core/rtl.h
-typedef struct RTL_SET { // size 0x4f84
-  u32 header;            // 0x0000
-
-  union { // size 0x4600
-    RTL_LIGHT lights[128];
-
-    /* Version 2 and 3 files kept their fog table in the light slots from 64
-     * onwards. */
-    struct {                            // size 0x2c80
-      RTL_LIGHT low_lights[64];         // 0x0004
-      RTL_FOG_MIGRATION legacy_fog[32]; // 0x2304
-    };
-  }; // 0x0004
-
-  RTL_FOG_MIGRATION fog[32]; // 0x4604
-} RTL_SET;
-
-// GLOBAL: LEGOBATMAN 0x00a37420
-RTL_SET *curr_set;
-
 struct nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer,
                                 VARIPTR end, int alignment);
-
-typedef struct nulnkhdr_s { // size 0x10
-  struct nulsthdr_s *owner; // 0x0
-  struct nulnkhdr_s *next;  // 0x4
-  struct nulnkhdr_s *prev;  // 0x8
-  u16 id;                   // 0xc
-  u16 is_used : 1;          // 0xe:0
-} NULNKHDR;
-
-struct nulsthdr_s {       // size 0x20
-  NULNKHDR *free;         // 0x00
-  NULNKHDR *free_tail;    // 0x04
-  NULNKHDR *head;         // 0x08
-  NULNKHDR *tail;         // 0x0c
-  u16 element_count;      // 0x10
-  u16 element_size;       // 0x12
-  u16 element_size_total; // 0x14
-  i16 used_count;         // 0x16
-  u32 safe_thread;        // 0x18
-  u16 padding[2];         // 0x1c
-};
 typedef struct nulsthdr_s NULSTHDR;
 
 nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node);
@@ -1652,13 +1690,6 @@ RTL_FOG_MIGRATION *fogAlloc(void) {
   return NULL;
 }
 
-i32 modifier_cnt = 1;
-
-extern char **modifier_names;
-
-// GLOBAL: LEGOBATMAN 0x0095e258
-extern f32 *modifiers;
-
 typedef struct RTL_DATA {                  // size 0x2ec
   struct RTL_LIGHT *directional_lights[3]; // 0x000
   f32 directional_strengths[3];            // 0x00c
@@ -1716,16 +1747,10 @@ void FUN_0058b970(Unk0058b970Elem *e) {
   memset(e, 0, 0x4c);
 }
 
-// GLOBAL: LEGOBATMAN 0x0095e23c
-static NUVEC g_unk0095e23c = {0.1f, 0.1f, 0.1f};
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058b9d0
 void rtlSetShadowFlickerScale(NUVEC *scale) { g_unk0095e23c = *scale; }
-
-// GLOBAL: LEGOBATMAN 0x0095e238
-f32 g_unk0095e238 = 2.0f;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
@@ -1750,8 +1775,6 @@ struct RtlIndexGrid { // size 0x28
   i8 **cells;   // 0x20
   u32 pad24;
 };
-
-#include <float.h>
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -1862,9 +1885,6 @@ void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
   }
   grid->enabled = 1;
 }
-
-// GLOBAL: LEGOBATMAN 0x0095e234
-i32 g_unk0095e234 = 7;
 void Unk_00588c70(char *path);
 extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 
@@ -2000,9 +2020,6 @@ void rtlResetEx(char *o, i32 flag) {
 #undef I
 }
 
-// GLOBAL: LEGOBATMAN 0x00a3747c
-i32 g_unk00a3747c;
-
 // FUNCTION: LEGOBATMAN 0x0058c0f0
 void Unk_0058c0f0(char *o) { rtlResetEx((char *)o, 0); }
 
@@ -2125,9 +2142,6 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
   modifier_names = names;
   modifier_cnt = count > 32 ? 32 : count;
 }
-
-i32 rtltimer1;
-f32 rtltimer1adv = 2500.0f;
 void NuTimeBarSlotReset(i32 a, i32 b);
 
 static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
@@ -2157,14 +2171,12 @@ void FUN_0058c4f0(char *obj) {
     FUN_00588f40((NUVEC *)(obj + 0x2dc), NULL);
   }
 }
-
-#include "../nu2api/nu3d/nucamera.h"
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00969604
 extern NUVEC g_unk00969604;
 // GLOBAL: LEGOBATMAN 0x00ad3b80
-__declspec(align(16)) NUVEC4 g_unk00ad3b80;
+extern NUVEC4 g_unk00ad3b80;
 
 // FUNCTION: LEGOBATMAN 0x0058c560
 static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
@@ -2408,11 +2420,6 @@ void Unk_0058cbc0(char *p, f32 v) {
     *(f32 *)(p + 0x2e8) = v;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a3748c
-i32 g_unk00a3748c; // point and spot tables in use
-// GLOBAL: LEGOBATMAN 0x0095e2e8
-f32 rtlwob = 0.05f;
-
 // FUNCTION: LEGOBATMAN 0x0058cbe0
 void Unk_0058cbe0(i32 v) { g_unk00a3748c = v; }
 
@@ -2443,19 +2450,6 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
                          i32 spots, i32 mode);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
-
-struct RtlGridView {
-  i32 enabled; // 0x00
-  u32 pad04[2];
-  i32 width;    // 0x0c
-  i32 depth;    // 0x10
-  f32 scale;    // 0x14
-  f32 offset_x; // 0x18
-  f32 offset_z; // 0x1c
-  i8 **cells;   // 0x20
-};
-// GLOBAL: LEGOBATMAN 0x00a37494
-static RtlGridView *dbg_rtlindex = 0;
 extern "C" f32 NuFsqrt(f32 f);
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -2760,8 +2754,6 @@ static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
       NuVecNorm(&data->specular_direction, &data->specular_direction);
   }
 }
-
-f32 g_unk00a37484;
 f32 NuRandFloat(void);
 
 // from saga-pc gameapi/rtl.cpp (rtlCalcShadow)
@@ -2981,9 +2973,6 @@ static void RtlApplyModifiersToSinglePrivate(RTL_LIGHT *light) {
   light->ambient.y += light->colour.y * scale;
   light->ambient.z += light->colour.z * scale;
 }
-
-extern f32 g_unk00a37484;
-i32 rtl_light_mask;
 struct RtlUpdItem {
   char pad0[0x18];
   f32 f18[3];
@@ -3134,11 +3123,6 @@ void rtlFrameUpdate(f32 frame_time) {
   *(u16 *)&rtltimer1 += (u16)(i32)(rtltimer1adv * frame_time);
   NuTimeBarSlotReset(0, 6);
 }
-
-BURN_SET *edrtl_edit_burnset;
-
-// GLOBAL: LEGOBATMAN 0x00a37488
-extern i32 rtl_light_mask;
 struct RtlLightView {
   char pad0[0x14];
   i32 type;
@@ -3330,9 +3314,7 @@ void edrtlCalculateBurnout(BURN_SET *set, f32 *threshold, f32 *intensity,
   *intensity = set->parameters_copy.intensity;
   *dispersion = set->parameters_copy.dispersion;
 }
-
 // FUNCTION: LEGOBATMAN 0x0058ed40
-#include <string.h>
 // from saga-pc gameapi/rtl.cpp
 void edrtlCalculateBurnoutEx(BURN_SET *set, BURN_PARAMETERS *parameters,
                              NUVEC *camera_position, f32 frame_time) {
@@ -3532,8 +3514,6 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
   }
 }
 
-f32 g_unk0095e224 = 0.25f;
-
 struct Unk58f250V4 {
   f32 x, y, z, w;
   void Store(f32 *dst) const {
@@ -3577,15 +3557,3 @@ void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   rot.Store(m + 12);
   m[15] = 1.0f;
 }
-
-struct RtlModifierValue {
-  f32 value;
-  char *name;
-};
-// GLOBAL: LEGOBATMAN 0x0095e250
-RtlModifierValue g_unk0095e250 = {1.0f, "default"};
-// GLOBAL: LEGOBATMAN 0x0095e258
-f32 *modifiers = &g_unk0095e250.value;
-
-// GLOBAL: LEGOBATMAN 0x0095e25c
-char **modifier_names = (char **)((char *)&g_unk0095e250 + 4);

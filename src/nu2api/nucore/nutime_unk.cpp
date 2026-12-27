@@ -7,7 +7,7 @@ void NuTimeGetTicksPS(u32 *low, u32 *high);
 void NuTimeGetTicksPerSecondPS(u32 *low, u32 *high);
 
 // GLOBAL: LEGOBATMAN 0x00b038cc
-static u32 g_nuTimeStartFrame;
+extern "C" u32 g_nuTimeStartFrame;
 
 extern "C" unsigned int NuTimeGetTime(void);
 

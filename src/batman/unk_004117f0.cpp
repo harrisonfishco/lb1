@@ -3,6 +3,143 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
+
+struct AISYS_s;
+i32 FUN_004121f0(void *self, void *p2, void *p3);
+struct PathNode00411d90 { // 0x5c
+  char pad0[4];
+  nuvec_s position;
+  f32 radius;
+  f32 radius_squared;
+  f32 min_height;
+  char pad1c[0x2a - 0x1c];
+  u8 has_special;
+  u8 runtime_flags;
+  char pad2c[0x40 - 0x2c];
+  char special_handle[0x5c - 0x40];
+};
+struct Path00411d90 {
+  char pad0[0x18];
+  u8 updated_node_bits[0x38 - 0x18];
+  u8 inside_node_bits[0x7c - 0x38];
+  PathNode00411d90 *nodes;
+};
+struct Connection00411d90 {
+  u32 traversal_flags[4];
+  u8 node_indices[4];
+  char pad14[0x1c - 0x14];
+  f32 horizontal_distance;
+};
+struct Packet00411d90 {
+  char pad0[0x104];
+  nuvec_s movement_destination;
+  f32 movement_stopping_distance;
+  char pad114[0x120 - 0x114];
+  f32 mover_height;
+  i16 inside_path_node;
+  char pad126[0x139 - 0x126];
+  u8 path_connection_state;
+  char pad13a[0x158 - 0x13a];
+  Path00411d90 *path;
+  Connection00411d90 *connection;
+  u8 direction;
+  char pad161[0x166 - 0x161];
+  u8 path_flags;
+  char pad167;
+  f32 path_distance;
+  char pad16c[0x1ec - 0x16c];
+  nuvec_s *movement_look_target;
+  u32 flags;
+  char pad1f4[0x1fc - 0x1f4];
+  u32 capabilities;
+};
+struct Owner00412f80 {
+  char pad0[0x418];
+  char *node; // 0x418
+  char pad41c[0x958 - 0x41c];
+  nuvec_s launch_origin; // 0x958
+  char pad964[0x9db - 0x964];
+  u8 context; // 0x9db
+};
+struct Object00412f80 {
+  Owner00412f80 *owner;
+  char pad4[0x25e - 4];
+  u16 flags; // 0x25e
+};
+typedef i32 (*PrepareSpecialMoveFn00414670)(Packet00411d90 *, Object00412f80 *,
+                                            i32);
+struct PrepareSpecialMove00414670 {
+  u32 capabilities;
+  PrepareSpecialMoveFn00414670 prepare;
+};
+typedef i32 (*MidSpecialMoveFn00414850)(void *, void *, Object00412f80 *);
+static i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object);
+static i32 FUN_00412da0(AISYS_s *system, Packet00411d90 *packet,
+                        Object00412f80 *object);
+static i32 FUN_00412f80(void *system, void *packet, Object00412f80 *object);
+static i32 FUN_00413080(void *system, void *packet, Object00412f80 *object);
+static i32 FUN_00413330(void *system, Packet00411d90 *packet,
+                        Object00412f80 *object);
+static i32 FUN_00413910(void *system, Packet00411d90 *packet,
+                        Object00412f80 *object);
+static i32 FUN_00413a30(void *system, Packet00411d90 *packet,
+                        Object00412f80 *object);
+static i32 FUN_00413cf0(void *self, void *unused, void *p3);
+static i32 FUN_004140a0(void *system, void *packet, Object00412f80 *object);
+static i32 Unk_00413b70(void);
+static i32 FUN_00412be0(Packet00411d90 *packet, Object00412f80 *object);
+static i32 FUN_00412e60(Packet00411d90 *packet, Object00412f80 *object);
+static i32 FUN_00412fe0(Packet00411d90 *packet, Object00412f80 *object);
+static i32 FUN_00413160(Packet00411d90 *packet, Object00412f80 *object);
+static i32 FUN_00413830(Packet00411d90 *packet, void *p2, void *p3);
+static i32 FUN_00413b80(Packet00411d90 *packet, Object00412f80 *object);
+static i32 FUN_00414140(Packet00411d90 *packet, Object00412f80 *object);
+static i32 FUN_004143a0(Packet00411d90 *packet, Object00412f80 *object);
+static i32 FUN_004145c0(Packet00411d90 *packet, Object00412f80 *object);
+
+// GLOBAL: LEGOBATMAN 0x00935974
+f32 BatmanJumpDistance[3] = {0.8f, 1.2f, 10000.0f};
+// GLOBAL: LEGOBATMAN 0x00935980
+f32 g_unk00935980 = 0.25f;
+// GLOBAL: LEGOBATMAN 0x00935984
+f32 g_unk00935984 = 1.25f;
+// GLOBAL: LEGOBATMAN 0x00935988
+f32 g_unk00935988 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0093598c
+i32 g_unk0093598c = 1;
+// GLOBAL: LEGOBATMAN 0x00935990
+f32 g_unk00935990 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00935994
+i32 g_unk00935994 = 1;
+// GLOBAL: LEGOBATMAN 0x00935998
+// GLOBAL: LEGOBATMAN 0x00935998
+MidSpecialMoveFn00414850 g_unk00935998[] = {
+    (MidSpecialMoveFn00414850)FUN_00411d90,
+    (MidSpecialMoveFn00414850)FUN_004140a0,
+    (MidSpecialMoveFn00414850)FUN_00412da0,
+    (MidSpecialMoveFn00414850)FUN_00412f80,
+    (MidSpecialMoveFn00414850)FUN_00413080,
+    (MidSpecialMoveFn00414850)FUN_00413910,
+    (MidSpecialMoveFn00414850)FUN_00413a30,
+    (MidSpecialMoveFn00414850)Unk_00413b70,
+    (MidSpecialMoveFn00414850)FUN_00413cf0,
+    (MidSpecialMoveFn00414850)FUN_00413330,
+};
+// GLOBAL: LEGOBATMAN 0x009359c0
+PrepareSpecialMove00414670 g_unk009359c0[12] = {
+    {0x1000000, (PrepareSpecialMoveFn00414670)FUN_00413830},
+    {0x4, (PrepareSpecialMoveFn00414670)FUN_004121f0},
+    {0x23, (PrepareSpecialMoveFn00414670)FUN_004121f0},
+    {0x8, (PrepareSpecialMoveFn00414670)FUN_00413b80},
+    {0x20000000, (PrepareSpecialMoveFn00414670)FUN_00414140},
+    {0x10, (PrepareSpecialMoveFn00414670)FUN_00412be0},
+    {0x40, (PrepareSpecialMoveFn00414670)FUN_004143a0},
+    {0x1000, (PrepareSpecialMoveFn00414670)FUN_00412e60},
+    {0x8000, (PrepareSpecialMoveFn00414670)FUN_004145c0},
+    {0xc0000, (PrepareSpecialMoveFn00414670)FUN_00412fe0},
+    {0x300000, (PrepareSpecialMoveFn00414670)FUN_00413160}};
 
 struct AIPACKET_s;
 
@@ -25,11 +162,8 @@ void Unk_InlineUser_004117f0(f32 *v, f32 a, i32 i) {
 extern i16 g_unk009618fc;
 
 struct GameObject_s;
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec_api.h"
 
 struct AIPATHCNX_s;
-struct AISYS_s;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
 i32 Ledge_AttachTo(struct Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle);
@@ -47,7 +181,6 @@ typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
 static i32 FUN_00411890(GameObject_s *o);
 i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
                  i32 (*callback)(GameObject_s *));
-i32 FUN_004121f0(void *self, void *p2, void *p3);
 struct Ai445Entry *
 FUN_005e2220(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
              i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
@@ -65,16 +198,6 @@ struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
-// GLOBAL: LEGOBATMAN 0x00935980
-f32 g_unk00935980 = 0.25f;
-// GLOBAL: LEGOBATMAN 0x00935984
-f32 g_unk00935984 = 1.25f;
-// GLOBAL: LEGOBATMAN 0x00935988
-f32 g_unk00935988 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x0093598c
-i32 g_unk0093598c = 1;
-// GLOBAL: LEGOBATMAN 0x00935990
-f32 g_unk00935990 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -150,58 +273,10 @@ i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 void AIPathNodeUpdatePos(AISYS_s *context, AIPATH_s *path, AIPATHNODE_s *node);
 // GLOBAL: LEGOBATMAN 0x009f78f4
 extern "C" struct TERRAIN_SET *CurTerr;
-
-struct PathNode00411d90 { // 0x5c
-  char pad0[4];
-  nuvec_s position;
-  f32 radius;
-  f32 radius_squared;
-  f32 min_height;
-  char pad1c[0x2a - 0x1c];
-  u8 has_special;
-  u8 runtime_flags;
-  char pad2c[0x40 - 0x2c];
-  char special_handle[0x5c - 0x40];
-};
-struct Path00411d90 {
-  char pad0[0x18];
-  u8 updated_node_bits[0x38 - 0x18];
-  u8 inside_node_bits[0x7c - 0x38];
-  PathNode00411d90 *nodes;
-};
-struct Connection00411d90 {
-  u32 traversal_flags[4];
-  u8 node_indices[4];
-  char pad14[0x1c - 0x14];
-  f32 horizontal_distance;
-};
 struct Flags00411d90 { // GameObject +0x140c
   u32 low : 16;
   u32 jump_pending : 1;
   u32 high : 15;
-};
-struct Packet00411d90 {
-  char pad0[0x104];
-  nuvec_s movement_destination;
-  f32 movement_stopping_distance;
-  char pad114[0x120 - 0x114];
-  f32 mover_height;
-  i16 inside_path_node;
-  char pad126[0x139 - 0x126];
-  u8 path_connection_state;
-  char pad13a[0x158 - 0x13a];
-  Path00411d90 *path;
-  Connection00411d90 *connection;
-  u8 direction;
-  char pad161[0x166 - 0x161];
-  u8 path_flags;
-  char pad167;
-  f32 path_distance;
-  char pad16c[0x1ec - 0x16c];
-  nuvec_s *movement_look_target;
-  u32 flags;
-  char pad1f4[0x1fc - 0x1f4];
-  u32 capabilities;
 };
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_MidSpecialMove_Default)
@@ -302,8 +377,6 @@ struct Unk5e5a20Obj;
 int FUN_005e5a20(Unk5e5a20Obj *o);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern f32 ai_moveradius;
-// GLOBAL: LEGOBATMAN 0x00935974
-f32 BatmanJumpDistance[3] = {0.8f, 1.2f, 10000.0f};
 // GLOBAL: LEGOBATMAN 0x0093afa0
 extern f32 jump_stuck_time;
 // GLOBAL: LEGOBATMAN 0x00ab3648
@@ -549,21 +622,6 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
   }
   return 0;
 }
-
-struct Owner00412f80 {
-  char pad0[0x418];
-  char *node; // 0x418
-  char pad41c[0x958 - 0x41c];
-  nuvec_s launch_origin; // 0x958
-  char pad964[0x9db - 0x964];
-  u8 context; // 0x9db
-};
-
-struct Object00412f80 {
-  Owner00412f80 *owner;
-  char pad4[0x25e - 4];
-  u16 flags; // 0x25e
-};
 
 // from saga-pc legogame/hub.cpp (Indy_PrepareWhipSwing)
 // FUNCTION: LEGOBATMAN 0x00412be0
@@ -860,9 +918,6 @@ static i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
   packet->movement_destination = *(nuvec_s *)((char *)p2 + 0x5c);
   return Stop413470(packet, p2);
 }
-
-// GLOBAL: LEGOBATMAN 0x00935994
-i32 g_unk00935994 = 1;
 
 // FUNCTION: LEGOBATMAN 0x00413830
 static i32 FUN_00413830(Packet00411d90 *packet, void *p2, void *p3) {
@@ -1232,14 +1287,6 @@ struct AISCRIPTPROCESS_s;
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *processor, char *name);
 // GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
-typedef i32 (*PrepareSpecialMoveFn00414670)(Packet00411d90 *, Object00412f80 *,
-                                            i32);
-struct PrepareSpecialMove00414670 {
-  u32 capabilities;
-  PrepareSpecialMoveFn00414670 prepare;
-};
-// GLOBAL: LEGOBATMAN 0x009359c0
-extern PrepareSpecialMove00414670 g_unk009359c0[];
 
 // from saga-pc legogame/starwars_gameai.cpp
 // (StarWars_PreparingForSpecialMove)
@@ -1297,21 +1344,6 @@ static i32 Batman_PreparingForSpecialMove(Packet00411d90 *packet,
 }
 
 extern f32 FRAMETIME;
-typedef i32 (*MidSpecialMoveFn00414850)(void *, void *, Object00412f80 *);
-// GLOBAL: LEGOBATMAN 0x00935998
-// GLOBAL: LEGOBATMAN 0x00935998
-MidSpecialMoveFn00414850 g_unk00935998[] = {
-    (MidSpecialMoveFn00414850)FUN_00411d90,
-    (MidSpecialMoveFn00414850)FUN_004140a0,
-    (MidSpecialMoveFn00414850)FUN_00412da0,
-    (MidSpecialMoveFn00414850)FUN_00412f80,
-    (MidSpecialMoveFn00414850)FUN_00413080,
-    (MidSpecialMoveFn00414850)FUN_00413910,
-    (MidSpecialMoveFn00414850)FUN_00413a30,
-    (MidSpecialMoveFn00414850)Unk_00413b70,
-    (MidSpecialMoveFn00414850)FUN_00413cf0,
-    (MidSpecialMoveFn00414850)FUN_00413330,
-};
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_MidSpecialMove)
 // FUNCTION: LEGOBATMAN 0x00414850
@@ -1554,27 +1586,35 @@ void FUN_004151c0(void *ent) {
   }
 }
 
-u32 LEGO_AIPATHCNX_VARIANT_FLAG0;
+// GLOBAL: LEGOBATMAN 0x00ab07f8
+extern u32 LEGO_AIPATHCNX_VARIANT_FLAG0;
 // GLOBAL: LEGOBATMAN 0x00ab07fc
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1;
 extern u32 LEGO_AIPATHCNX_BLOCKAGE;
 // GLOBAL: LEGOBATMAN 0x00ab080c
 extern u32 LEGO_AIPATHCNX_WALLSHUFFLE;
-u32 LEGO_AIPATHCNX_FORBADDIES;
-u32 LEGO_AIPATHCNX_FORGOODIES;
+// GLOBAL: LEGOBATMAN 0x00ab081c
+extern u32 LEGO_AIPATHCNX_FORBADDIES;
+// GLOBAL: LEGOBATMAN 0x00ab0818
+extern u32 LEGO_AIPATHCNX_FORGOODIES;
 // GLOBAL: LEGOBATMAN 0x00ab0810
 extern u32 LEGO_AIPATHCNX_JUMP;
-u32 LEGO_AIPATHCNX_BIGJUMP;
-u32 LEGO_AIPATHCNX_REQUIRESPERMISSION;
-u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK;
-u32 LEGO_AIPATHCNX_JUMP_NOW;
-u32 LEGO_AIPATHCNX_DONT_JUMP_NOW;
+// GLOBAL: LEGOBATMAN 0x00ab0820
+extern u32 LEGO_AIPATHCNX_BIGJUMP;
+// GLOBAL: LEGOBATMAN 0x00ab0824
+extern u32 LEGO_AIPATHCNX_REQUIRESPERMISSION;
+// GLOBAL: LEGOBATMAN 0x00ab0828
+extern u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK;
+// GLOBAL: LEGOBATMAN 0x00ab082c
+extern u32 LEGO_AIPATHCNX_JUMP_NOW;
+// GLOBAL: LEGOBATMAN 0x00ab0830
+extern u32 LEGO_AIPATHCNX_DONT_JUMP_NOW;
 // GLOBAL: LEGOBATMAN 0x00ab0804
 extern u32 LEGO_AIPATHCNX_UNK1000000;
 // GLOBAL: LEGOBATMAN 0x00ab083c
-u32 LEGO_AIPATHCNX_UNK8;
+extern u32 LEGO_AIPATHCNX_UNK8;
 // GLOBAL: LEGOBATMAN 0x00ab0834
-u32 LEGO_AIPATHCNX_UNK2000000;
+extern u32 LEGO_AIPATHCNX_UNK2000000;
 // GLOBAL: LEGOBATMAN 0x00ac74ec
 extern i32 g_unkac74ec;
 void AISysClearAllPathCnxTypes(void);
@@ -1659,17 +1699,3 @@ void Batman_GameAISysInit(void) {
   SetUnk00ad6958((i32)Batman_MidSpecialMove);
   g_unkac74ec = (u32)FUN_004151c0;
 }
-
-// GLOBAL: LEGOBATMAN 0x009359c0
-PrepareSpecialMove00414670 g_unk009359c0[12] = {
-    {0x1000000, (PrepareSpecialMoveFn00414670)FUN_00413830},
-    {0x4, (PrepareSpecialMoveFn00414670)FUN_004121f0},
-    {0x23, (PrepareSpecialMoveFn00414670)FUN_004121f0},
-    {0x8, (PrepareSpecialMoveFn00414670)FUN_00413b80},
-    {0x20000000, (PrepareSpecialMoveFn00414670)FUN_00414140},
-    {0x10, (PrepareSpecialMoveFn00414670)FUN_00412be0},
-    {0x40, (PrepareSpecialMoveFn00414670)FUN_004143a0},
-    {0x1000, (PrepareSpecialMoveFn00414670)FUN_00412e60},
-    {0x8000, (PrepareSpecialMoveFn00414670)FUN_004145c0},
-    {0xc0000, (PrepareSpecialMoveFn00414670)FUN_00412fe0},
-    {0x300000, (PrepareSpecialMoveFn00414670)FUN_00413160}};

@@ -5,6 +5,21 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "gamepads_unk.h"
+
+class SfxThingManager;
+
+// The movie player's state (set here, read by the per-frame callback).
+// GLOBAL: LEGOBATMAN 0x00ad2a40
+f32 g_unk00ad2a40 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad2a44
+i32 g_unk00ad2a44 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad2a48
+i32 (*g_unk00ad2a48)(void) = 0;
+// GLOBAL: LEGOBATMAN 0x00ad2a4c
+f32 g_unk00ad2a4c = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad2a50
+SfxThingManager *g_sfxThingManager = 0;
 
 // FUNCTION: LEGOBATMAN 0x00674840
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -44,19 +59,7 @@ void FUN_006748a0(const char *name, char *bik, char *sub) {
     NuStrCat(sub, ".sub");
   }
 }
-
-// The movie player's state (set here, read by the per-frame callback).
-// GLOBAL: LEGOBATMAN 0x00ad2a40
-f32 g_unk00ad2a40;
-// GLOBAL: LEGOBATMAN 0x00ad2a44
-i32 g_unk00ad2a44;
-// GLOBAL: LEGOBATMAN 0x00ad2a48
-i32 (*g_unk00ad2a48)(void);
-// GLOBAL: LEGOBATMAN 0x00ad2a4c
-f32 g_unk00ad2a4c;
 extern i32 g_unk00a28b4c;
-
-#include "gamepads_unk.h"
 
 extern i32 Paused;
 
@@ -77,9 +80,6 @@ struct GameThings004afd60 {
   virtual void f7();
   virtual void ProcessThings(void *p);
 };
-class SfxThingManager;
-// GLOBAL: LEGOBATMAN 0x00ad2a50
-extern SfxThingManager *g_sfxThingManager;
 
 // FUNCTION: LEGOBATMAN 0x00674960
 i32 FUN_00674960(void) {

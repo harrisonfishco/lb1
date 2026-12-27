@@ -210,7 +210,7 @@ extern NURNDRLIBSCENE g_unk029e3dc0[16];
 // GLOBAL: LEGOBATMAN 0x029df988
 extern i32 g_unk029df988;
 // GLOBAL: LEGOBATMAN 0x029de408
-f32 g_unk029de408[4];
+extern f32 g_unk029de408[4];
 // GLOBAL: LEGOBATMAN 0x009a1970
 extern i32 g_dwa_limit;
 // GLOBAL: LEGOBATMAN 0x009a1974
@@ -243,7 +243,7 @@ extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x029dd080
 extern Unk006f3890TexPool g_Unk029dd080;
 // GLOBAL: LEGOBATMAN 0x029dcd08
-void (*g_unk029dcd08)(void);
+extern void (*g_unk029dcd08)(void);
 // GLOBAL: LEGOBATMAN 0x029dcac4
 extern i32 g_unk029dcac4;
 // GLOBAL: LEGOBATMAN 0x029ee87c

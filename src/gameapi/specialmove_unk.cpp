@@ -14,14 +14,6 @@
 #include "gameapi_types.h"
 #include <string.h>
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x0062ddd0
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0062de70
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x0062de80
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 // 0x9c bytes per special move (fields as SpecialMoves_Configure parses them).
 struct SPECIALMOVE_s {
   i16 attacker_action;       // 0x00
@@ -61,9 +53,31 @@ struct SPECIALMOVE_s {
   u8 kill_victim_frame;    // 0x9a
   u8 doomed_sfx;           // 0x9b
 };
+struct SPECIALMOVEFIXUP_s {
+  char *name; // 0x00
+  u16 *id;    // 0x04
+};
 
+// GLOBAL: LEGOBATMAN 0x00964fb4
+f32 g_unk00964fb4 = 8.0f;
 // GLOBAL: LEGOBATMAN 0x00acd800
-static SPECIALMOVE_s *SpecialMoves;
+static SPECIALMOVE_s *SpecialMoves = 0;
+// GLOBAL: LEGOBATMAN 0x00acd804
+i32 SpecialMoveCount = 0;
+// GLOBAL: LEGOBATMAN 0x00acd808
+SPECIALMOVEFIXUP_s *g_unk00acd808 = 0;
+// GLOBAL: LEGOBATMAN 0x00acd80c
+i32 g_unk00acd80c = 0;
+// GLOBAL: LEGOBATMAN 0x00acd810
+i32 g_unk00acd810 = 0;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x0062ddd0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0062de70
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0062de80
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;
@@ -209,14 +223,6 @@ i32 NuFParGetLine(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 void Unk_0062ddc0(void);
-
-struct SPECIALMOVEFIXUP_s {
-  char *name; // 0x00
-  u16 *id;    // 0x04
-};
-
-// GLOBAL: LEGOBATMAN 0x00acd804
-i32 SpecialMoveCount;
 
 // FUNCTION: LEGOBATMAN 0x0062e360
 void SpecialMoves_Configure(char *filename, variptr_u *buffer,
@@ -709,7 +715,7 @@ u32 FUN_0062f2e0(i32 idx, u32 mask) {
 
 extern i32 nbaddies_can_see_players;
 // GLOBAL: LEGOBATMAN 0x00936530
-u16 g_unk00936530 = 65535;
+extern u16 g_unk00936530;
 extern i32 g_unk009ca8a8;
 struct WorldInfo0062f320 {
   char pad0[0x12c];
@@ -879,8 +885,6 @@ extern i16 g_unk009363c0;
 extern i32 g_unk00960ea4;
 // GLOBAL: LEGOBATMAN 0x00960ea8
 extern i32 g_unk00960ea8;
-// GLOBAL: LEGOBATMAN 0x00964fb4
-f32 g_unk00964fb4 = 8.0f;
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
 void Player_ClearContext(GameObject_s *object, i32 mode);

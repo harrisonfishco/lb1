@@ -4,6 +4,21 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x00968de4
+i16 g_unk00968de4 = 1;
+// GLOBAL: LEGOBATMAN 0x00968eb4
+i32 g_unk00968eb4 = 45;
+// GLOBAL: LEGOBATMAN 0x00968f60
+i32 PS2_VCNTR_X = 320;
+// GLOBAL: LEGOBATMAN 0x00968f64
+i32 PS2_VCNTR_Y = 240;
+// GLOBAL: LEGOBATMAN 0x00969010
+i32 saveload_cardtype = 2;
+// GLOBAL: LEGOBATMAN 0x00969014
+i32 saveload_freespace = 2048;
+// GLOBAL: LEGOBATMAN 0x00969018
+i32 saveload_cardformatted = 1;
+
 // FUNCTION: LEGOBATMAN 0x0067abd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -30,9 +45,6 @@ class DynamicMaterialManager {
 public:
   static i32 IsDynamicMaterial(numtl_s *mtl);
 };
-
-// GLOBAL: LEGOBATMAN 0x00968de4
-i16 g_unk00968de4 = 1;
 
 struct IDVEC2_s;
 struct numtl_s;

@@ -180,7 +180,7 @@ Unk00404450 g_unk02a119b0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                           0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
 // GLOBAL: LEGOBATMAN 0x02a11970
-int g_jobOccCubeInitialised;
+extern int g_jobOccCubeInitialised;
 // GLOBAL: LEGOBATMAN 0x02a11a10
 JobOccVec g_jobOccCube[8];
 void JobOccInitCube();
@@ -425,3 +425,6 @@ void Unk_007958e0() {}
 
 // FUNCTION: LEGOBATMAN 0x007958f0
 void Unk_007958f0() {}
+
+// GLOBAL: LEGOBATMAN 0x02a11970
+int g_jobOccCubeInitialised = 0;

@@ -6,14 +6,6 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x0066fe30
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0066fe30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's GizTimer file (saga
 // legoapi/gizmos/trigger/giztimers.cpp, GizTimer_GetMaxGizmos ..
 // GizTimer_RegisterGizmo 0x670150).
@@ -21,6 +13,16 @@ void Unk_InlineUser_0066fe30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x00968338
+i32 giztimer_gizmotype_id = -1;
+
+// FUNCTION: LEGOBATMAN 0x0066fe30
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_0066fe30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct GIZTIMER_s {
   f32 time_remaining; // 0x00
@@ -39,9 +41,6 @@ extern "C" u16 EdFileReadUnsignedShort(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
-
-// GLOBAL: LEGOBATMAN 0x00968338
-i32 giztimer_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x0066fe50
 i32 GizTimer_GetMaxGizmos(void *world_info) {

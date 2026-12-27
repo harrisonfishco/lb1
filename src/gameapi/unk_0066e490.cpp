@@ -5,6 +5,34 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+// The rest of this TU is the Mac's Plugs file (saga
+// legoapi/gizmos/door/plugs.cpp, Plugs_Load .. Plugs_RegisterGizmo
+// 0x66f020); Batman's plugs have seven outputs and a bigger progress block.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "gameobject_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+struct Unk66ebf0 {
+  char pad0[0x22];
+  u16 f22;
+  char pad1[8];
+  u16 f2c;
+};
+
+// GLOBAL: LEGOBATMAN 0x00967ff4
+i32 plug_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00967ff8
+static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2",       "ID3",
+                                    "ID4",     "ID5", "NotPlugged"};
+// GLOBAL: LEGOBATMAN 0x009680c0
+static char *Plug_Name = "Plug";
+// GLOBAL: LEGOBATMAN 0x00ad2698
+void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32) = 0;
 
 // FUNCTION: LEGOBATMAN 0x0066e490
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -12,15 +40,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_0066e490(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-// The rest of this TU is the Mac's Plugs file (saga
-// legoapi/gizmos/door/plugs.cpp, Plugs_Load .. Plugs_RegisterGizmo
-// 0x66f020); Batman's plugs have seven outputs and a bigger progress block.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct PLUG_s {
   char name[0x10];  // 0x00
@@ -56,14 +75,6 @@ typedef struct PLUGPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-
-// GLOBAL: LEGOBATMAN 0x00967ff4
-i32 plug_gizmotype_id = -1;
-// GLOBAL: LEGOBATMAN 0x00967ff8
-static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2",       "ID3",
-                                    "ID4",     "ID5", "NotPlugged"};
-// GLOBAL: LEGOBATMAN 0x009680c0
-static char *Plug_Name = "Plug";
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -216,9 +227,6 @@ i32 Plug_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   return 1;
 }
 
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
-
 // TCS layout, from saga-pc legoapi/gizmos/door/plugs.h
 typedef struct carry_plug_s { // size 0x34
   char name[16];              // 0x00
@@ -316,8 +324,6 @@ void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
   NuMtxRotateX(matrix, plug->rotation_x);
   NuMtxTranslate(matrix, &plug->position);
 }
-
-#include "gameobject_unk.h"
 
 struct Unk5f1810View;
 u16 GetUnk5f1810(Unk5f1810View *p);
@@ -437,14 +443,6 @@ void Plugs_Update(Unk66e9c0World *world, void *unused0, f32 unused1) {
     }
   }
 }
-
-struct Unk66ebf0 {
-  char pad0[0x22];
-  u16 f22;
-  char pad1[8];
-  u16 f2c;
-};
-void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32);
 
 // FUNCTION: LEGOBATMAN 0x0066ebf0
 i32 Plug_Plug(Unk66ebf0 *p, i32 a, i32 b) {

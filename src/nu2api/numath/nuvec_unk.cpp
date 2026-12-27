@@ -11,6 +11,33 @@
 #include "numath_types.h"
 #include "nuplane.h"
 #include "nutrig_unk.h"
+#include "nuvec4.h"
+#include <string.h>
+
+typedef struct NURAND {
+  int value;
+} NURAND;
+
+// GLOBAL: LEGOBATMAN 0x00969628
+static f32 fetol = 0.01f;
+// GLOBAL: LEGOBATMAN 0x00969630
+extern "C" __declspec(align(16)) struct numtx_s vumtx_identity = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x009696a0
+u32 g_unk009696a0[4] = {0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000};
+// GLOBAL: LEGOBATMAN 0x009696f0
+__declspec(align(16)) numtx_s numtx_identity = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00969730
+NURAND global_rand = {1};
+// GLOBAL: LEGOBATMAN 0x00ad3b6c
+unsigned int fseed = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3b80
+__declspec(align(16)) NUVEC4 g_unk00ad3b80 = {0};
+// GLOBAL: LEGOBATMAN 0x00ad3b90
+__declspec(align(16)) numtx_s numtx_zero = {0};
 
 // FUNCTION: LEGOBATMAN 0x00683f90
 f32 FUN_00683f90(f32 a, f32 b, f32 c) {
@@ -76,9 +103,6 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
   }
   return a / b;
 }
-
-// GLOBAL: LEGOBATMAN 0x00969630
-extern "C" struct numtx_s vumtx_identity;
 
 struct NuVec4Sse {
   __m128 v;
@@ -477,9 +501,6 @@ float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d) {
   return NuVecMagSqr(&t);
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad3b90
-__declspec(align(16)) numtx_s numtx_zero;
-
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006851d0
 void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t) {
@@ -487,8 +508,6 @@ void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t) {
   out->y = ((left->y - right->y) * t) + right->y;
   out->z = ((left->z - right->z) * t) + right->z;
 }
-
-#include "nuvec4.h"
 
 // FUNCTION: LEGOBATMAN 0x00685210
 void NuVec4Add(NUVEC4 *out, NUVEC4 *a, NUVEC4 *b) {
@@ -1840,8 +1859,6 @@ f32 NuMtxSSE(NUMTX *a, NUMTX *b) {
   return sse;
 }
 
-#include <string.h>
-
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006884c0
 void NuMtxTruncate24Bit(NUMTX *out, NUMTX *input) {
@@ -2235,8 +2252,6 @@ extern "C" f32 NuFneg(f32 v) {
   return rv;
 }
 
-static f32 fetol = 0.01f;
-
 // The global NuFsign (0x00688fe0) lives in nusign_unk.cpp: this TU already
 // has the static NuFsign copy (0x684000) from nuinline_unk.h, and VC8 rejects
 // an extern "C" definition of the same name in one TU (C2732).
@@ -2264,9 +2279,6 @@ f32 FUN_006890a0(f32 value) {
 
 // FUNCTION: LEGOBATMAN 0x00689100
 float NuFmod(float a, float b) { return a - b * (int)(a / b); }
-
-// GLOBAL: LEGOBATMAN 0x00ad3b6c
-unsigned int fseed;
 
 typedef struct NuMtxIndexedView { // size 0x40
   f32 elements[4][4];             // 0x00
@@ -3221,13 +3233,6 @@ extern "C" int qrand(void) {
   return qseed;
 }
 
-typedef struct NURAND {
-  int value;
-} NURAND;
-
-// GLOBAL: LEGOBATMAN 0x00969730
-NURAND global_rand = {1};
-
 // FUNCTION: LEGOBATMAN 0x0068b5d0
 void NuRandSetSeed(NURAND *rand, int seed) {
   if (rand == 0)
@@ -4129,10 +4134,6 @@ void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *out,
   out[n - 1].y = control_points[segment_count].y;
   out[n - 1].z = control_points[segment_count].z;
 }
-
-__declspec(align(16)) numtx_s numtx_identity = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum);
 void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);

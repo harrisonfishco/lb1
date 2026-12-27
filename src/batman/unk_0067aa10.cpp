@@ -6,6 +6,19 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include <new>
 
+struct HWND__;
+
+// GLOBAL: LEGOBATMAN 0x00ad2db8
+char PcExecutableFilename[1024] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad31b8
+i32 g_unk00ad31b8 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad31bc
+i32 g_unk00ad31bc = 0;
+// GLOBAL: LEGOBATMAN 0x00ad31c4
+HWND__ *g_hwnd = 0;
+// GLOBAL: LEGOBATMAN 0x00ad31c8
+i32 g_ncmdshow_00ad31c8 = 0;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0067aa10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

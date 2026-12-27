@@ -6,6 +6,14 @@
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
 #include "../numath/nuvec4.h"
+
+// GLOBAL: LEGOBATMAN 0x009a22e4
+static f32 motionFactorPan = 0.01f;
+// GLOBAL: LEGOBATMAN 0x009a22e8
+static f32 motionFactorPanClamp = 0.02f;
+// GLOBAL: LEGOBATMAN 0x009a22ec
+static f32 motionFactorPull = -0.024f;
+
 void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
 
 struct nueffecttex_s;
@@ -70,12 +78,6 @@ void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
 void NuSpeedBlurFilterGen::destroyTextureResources() {
   NuEffectTexDestroy(texture);
 }
-
-static f32 motionFactorPanClamp = 0.02f;
-
-static f32 motionFactorPull = -0.024f;
-
-static f32 motionFactorPan = 0.01f;
 
 struct NuSpeedBlurCam {
   char pad0[4];

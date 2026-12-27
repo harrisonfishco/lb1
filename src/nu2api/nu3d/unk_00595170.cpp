@@ -7,6 +7,11 @@
 #include "nucamera.h"
 #include "nufmv_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x00a946b8
+NUCAMERA g_unk00a946b8 = {0};
+// GLOBAL: LEGOBATMAN 0x00a94724
+u8 g_unk00a94724 = 0;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00595080
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -69,10 +74,6 @@ void FUN_006f5b20(u32 primitive_type, u32 vertex_format,
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void NuRndrEndScene(void);
-// GLOBAL: LEGOBATMAN 0x00a946b8
-NUCAMERA g_unk00a946b8;
-// GLOBAL: LEGOBATMAN 0x00a94724
-u8 g_unk00a94724;
 
 // FUNCTION: LEGOBATMAN 0x005951e0
 i32 NuFmvStream::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {

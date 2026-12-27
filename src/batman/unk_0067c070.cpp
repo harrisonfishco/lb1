@@ -6,6 +6,49 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+struct NuWMtx {
+  u8 pad0[0x10];
+  f32 m10;
+  f32 m11;
+  f32 m12;
+  u8 pad1c[0x10];
+  f32 m23;
+  f32 m30;
+  f32 m31;
+  f32 m32;
+  f32 m33;
+};
+struct NuWGrp {
+  u16 in_use;
+  u8 pad2[2];
+  void *scene;
+  void *special;
+  NuWMtx *matrices;
+  u8 pad10[0xc];
+  u8 drawn;
+  u8 visible;
+  i16 matrix_count;
+  u8 pad20[0x10];
+  f32 near_distance;
+  f32 far_distance;
+  u8 pad38[0x14];
+};
+
+// GLOBAL: LEGOBATMAN 0x00ad397c
+i32 g_nuWindState0 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3980
+i32 g_nuWindState1 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3984
+i32 g_nuWindState2 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3988
+i32 g_nuWindArg = 0;
+// GLOBAL: LEGOBATMAN 0x00ad398c
+i32 g_nuWindCount = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3990
+u8 *g_nuWindBuf = 0;
+// GLOBAL: LEGOBATMAN 0x00ad3994
+NuWGrp *g_nuWindCur = 0;
+
 // FUNCTION: LEGOBATMAN 0x0067c070
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0067c110
@@ -20,20 +63,6 @@ void Unk_InlineUser_0067c070(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// GLOBAL: LEGOBATMAN 0x00ad3988
-i32 g_nuWindArg;
-// GLOBAL: LEGOBATMAN 0x00ad398c
-i32 g_nuWindCount;
-// GLOBAL: LEGOBATMAN 0x00ad3990
-u8 *g_nuWindBuf;
-
-// GLOBAL: LEGOBATMAN 0x00ad397c
-i32 g_nuWindState0;
-// GLOBAL: LEGOBATMAN 0x00ad3980
-i32 g_nuWindState1;
-// GLOBAL: LEGOBATMAN 0x00ad3984
-i32 g_nuWindState2;
 
 // FUNCTION: LEGOBATMAN 0x0067c140
 void NuWindInit(void) {
@@ -64,41 +93,12 @@ u8 *NuWindAllocateGrp(void) {
   }
   return 0;
 }
-
-struct NuWMtx {
-  u8 pad0[0x10];
-  f32 m10;
-  f32 m11;
-  f32 m12;
-  u8 pad1c[0x10];
-  f32 m23;
-  f32 m30;
-  f32 m31;
-  f32 m32;
-  f32 m33;
-};
-struct NuWGrp {
-  u16 in_use;
-  u8 pad2[2];
-  void *scene;
-  void *special;
-  NuWMtx *matrices;
-  u8 pad10[0xc];
-  u8 drawn;
-  u8 visible;
-  i16 matrix_count;
-  u8 pad20[0x10];
-  f32 near_distance;
-  f32 far_distance;
-  u8 pad38[0x14];
-};
 // ref/saga-pc nu2api/nu3d/nuhspecial.h: the 12-byte special handle.
 struct NuWSpecial {
   void *scene;           // 0x00
   void *special;         // 0x04
   void *display_special; // 0x08
 };
-NuWGrp *g_nuWindCur;
 typedef struct nuvec_s NUVEC;
 struct nuhspecial_s;
 struct numtx_s;

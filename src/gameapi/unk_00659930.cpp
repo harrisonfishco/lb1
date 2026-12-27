@@ -11,6 +11,36 @@
 #include "timer_unk.h"
 #include <stdlib.h>
 
+typedef void *(*Unk00659cc0Fn)(void *, void *);
+struct Unk65a100Entry {
+  f32 timer;      // 0x00
+  nuvec_s pos;    // 0x04
+  nuvec_s normal; // 0x10
+  i32 plat_id;    // 0x1c
+  void *obstacle; // 0x20
+  u16 angle;      // 0x24
+  char pad26[0x28 - 0x26];
+};
+
+// GLOBAL: LEGOBATMAN 0x009675c4
+i32 g_unk009675c4 = 4;
+// GLOBAL: LEGOBATMAN 0x00967724
+i32 g_unk00967724 = -1;
+// GLOBAL: LEGOBATMAN 0x00967728
+i32 g_unk00967728 = -1;
+// GLOBAL: LEGOBATMAN 0x0096772c
+i32 g_unk0096772c = -1;
+// GLOBAL: LEGOBATMAN 0x00967730
+i32 g_unk00967730 = -1;
+// GLOBAL: LEGOBATMAN 0x009677f4
+f32 g_unk009677f4 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x009677f8
+f32 g_unk009677f8 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00ad1d58
+Unk00659cc0Fn g_unk00ad1d58 = {0};
+// GLOBAL: LEGOBATMAN 0x00ad1d60
+Unk65a100Entry g_unk65a100_entries[2] = {0};
+
 // FUNCTION: LEGOBATMAN 0x00659930
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00659950
@@ -37,8 +67,6 @@ struct Unk0065a0a0Entry {
   char pad[0x18];
 };
 struct Unk65a100Entry;
-// GLOBAL: LEGOBATMAN 0x00ad1d60
-extern Unk65a100Entry g_unk65a100_entries[];
 
 struct Unk0065a0a0Obj {
   char pad0[0x5c];
@@ -64,8 +92,6 @@ struct Unk00659cc0Data {
   char pad0[0xc4];
   char f_c4;
 };
-typedef void *(*Unk00659cc0Fn)(void *, void *);
-Unk00659cc0Fn g_unk00ad1d58;
 extern i32 obstacle_gizmotype_id;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
@@ -87,7 +113,6 @@ struct Unk659c10Obj {
   char b9db;
 };
 extern i32 g_unk009604b4;
-i32 g_unk009675c4 = 4;
 i32 FUN_00659a20(Unk659c10Obj *obj, i32 *out_angle, i32 *out_type,
                  i32 *out_diff, i32 force);
 
@@ -387,16 +412,6 @@ int FUN_0065a0a0(Unk0065a0a0Obj *obj) {
   }
   return 0;
 }
-
-struct Unk65a100Entry {
-  f32 timer;      // 0x00
-  nuvec_s pos;    // 0x04
-  nuvec_s normal; // 0x10
-  i32 plat_id;    // 0x1c
-  void *obstacle; // 0x20
-  u16 angle;      // 0x24
-  char pad26[0x28 - 0x26];
-};
 struct Unk65a100Inner {
   char pad0[0x13c];
   u32 flags13c;
@@ -763,9 +778,9 @@ extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960e40
-i32 g_unk00960e40 = -1;
+extern i32 g_unk00960e40;
 // GLOBAL: LEGOBATMAN 0x00960da0
-i32 g_unk00960da0 = -1;
+extern i32 g_unk00960da0;
 // GLOBAL: LEGOBATMAN 0x00ad1fd8
 extern i32 g_unk00ad1fd8;
 
@@ -1269,5 +1284,3 @@ void PushCode(PushObj *object, i32 allow_push) {
     }
   }
 }
-
-Unk65a100Entry g_unk65a100_entries[2];

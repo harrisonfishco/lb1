@@ -2,11 +2,35 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/cheats_unk.h"
+#include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include <math.h>
 #include <string.h>
+
+struct Unk004f3110Slot {
+  nuvec_s pos;   // 0x00
+  nuvec_s hit;   // 0x0c
+  char *obj;     // 0x18
+  char *target;  // 0x1c
+  f32 f20;       // 0x20
+  f32 best_dist; // 0x24
+  f32 f28;       // 0x28
+  u16 state;     // 0x2c
+  i16 index;     // 0x2e
+};
+
+// GLOBAL: LEGOBATMAN 0x00944020
+f32 g_unk00944020 = 1.21f;
+// GLOBAL: LEGOBATMAN 0x009cce50
+Unk004f3110Slot g_unk009cce50[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009cceb0
+i32 g_unk009cceb0 = 0;
+// GLOBAL: LEGOBATMAN 0x009cceb4
+i32 g_unk009cceb4 = 0;
 
 // FUNCTION: LEGOBATMAN 0x004f28c0
 static f32 NuFabs(f32 f);
@@ -23,8 +47,6 @@ void Unk_InlineUser_004f28c0(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-extern i32 g_unk009cceb4;
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[71];
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -35,21 +57,6 @@ u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 
 struct nuhspecial_s;
-#include "../nu2api/numath/nuvec.h"
-struct Unk004f3110Slot {
-  nuvec_s pos;   // 0x00
-  nuvec_s hit;   // 0x0c
-  char *obj;     // 0x18
-  char *target;  // 0x1c
-  f32 f20;       // 0x20
-  f32 best_dist; // 0x24
-  f32 f28;       // 0x28
-  u16 state;     // 0x2c
-  i16 index;     // 0x2e
-};
-// GLOBAL: LEGOBATMAN 0x009cce50
-Unk004f3110Slot g_unk009cce50[2];
-#include "../nu2api/numath/nuvec_api.h"
 extern nuvec_s g_unk0095fd38;
 char *FUN_0066b920(struct GizFlockAllocOwner *owner, u16 value);
 i32 Unk006661b0(char *world, nuhspecial_s *special, char *name);
@@ -92,9 +99,6 @@ static f32 FUN_004f29c0(f32 value) {
 #undef POW5
   return angle;
 }
-
-#include "../gameapi/gamecamera_unk.h"
-#include "../nu2api/numath/nuvec.h"
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
@@ -441,12 +445,8 @@ struct nupad_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 arg);
 void Hint_SetComplete(i32 id);
 i32 ObjLandReady(GameObject_s *obj);
-// GLOBAL: LEGOBATMAN 0x009cceb0
-extern i32 g_unk009cceb0;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00944020
-f32 g_unk00944020 = 1.21f;
 // GLOBAL: LEGOBATMAN 0x00960e1c
 extern i32 g_unk00960e1c;
 // GLOBAL: LEGOBATMAN 0x00961b10

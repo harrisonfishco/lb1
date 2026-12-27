@@ -14,6 +14,15 @@
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x00936c74
+i32 g_unk00936c74 = 1033476506;
+// GLOBAL: LEGOBATMAN 0x00936c78
+i32 g_unk00936c78 = 0;
+// GLOBAL: LEGOBATMAN 0x00936c7c
+i32 g_unk00936c7c = 1053609165;
+// GLOBAL: LEGOBATMAN 0x00936d48
+f32 g_unk00936d48 = 32768.0f;
+
 // FUNCTION: LEGOBATMAN 0x0042f290
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0042f350
@@ -516,10 +525,6 @@ struct Unk42fec0Obj {
   f32 f1448;
 };
 
-i32 g_unk00936c74 = 1033476506;
-i32 g_unk00936c78;
-i32 g_unk00936c7c = 1053609165;
-
 // FUNCTION: LEGOBATMAN 0x0042fec0
 void FUN_0042fec0(Unk42fec0Obj *obj) {
   Unk42fec0Target *t = obj->f9a8;
@@ -556,9 +561,6 @@ struct Unk430970Obj {
 };
 
 extern WORLDINFO_s *WORLD;
-extern i32 g_unk00936c74;
-extern i32 g_unk00936c78;
-extern i32 g_unk00936c7c;
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c; // GameShadow probe height
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
@@ -653,8 +655,6 @@ struct ShockObj {
   i16 weapon_anim;
   char pad1636[0x1648 - 0x1636];
 };
-// GLOBAL: LEGOBATMAN 0x00936d48
-f32 g_unk00936d48 = 32768.0f;
 // GLOBAL: LEGOBATMAN 0x00936408
 extern i16 g_unk00936408;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,

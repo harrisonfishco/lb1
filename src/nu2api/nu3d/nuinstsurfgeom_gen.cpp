@@ -1,24 +1,52 @@
 // nu2api/nu3d/nuinstsurfgeom_gen.cpp (leaked __FILE__ in Destroy).
 
+#include "../../gameapi/gameobject_unk.h"
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
+#include "../numath/numtx.h"
+#include "../numath/numtx_api.h"
 #include "nu3d_types.h"
 #include <stddef.h>
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+struct Unk006f3fe0Out;
+struct PC_GEOMETRY_OUTPUT;
+struct InstSurfEntry44 {
+  void *key;
+  i32 x4; // element count
+  i32 x8;
+  void *xc;
+  void *x10;
+  void *x14;
+  char pad18[0x24 - 0x18];
+  i32 x24;
+  char pad28[0x2c - 0x28];
+};
 
 // GLOBAL: LEGOBATMAN 0x029f3ebc
-i32 g_nuInstSurfGeomUnk029f3ebc;
-struct Unk006f3fe0Out;
+i32 g_nuInstSurfGeomUnk029f3ebc = 0;
+// GLOBAL: LEGOBATMAN 0x029f3ec0
+i32 g_unk029f3ec0 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3ec4
+InstSurfEntry44 *g_unk029f3ec4 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3ec8
+i32 g_unk029f3ec8 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3ecc
-Unk006f3fe0Out *g_nuInstSurfGeomUnk029f3ecc;
+Unk006f3fe0Out *g_nuInstSurfGeomUnk029f3ecc = 0;
 // GLOBAL: LEGOBATMAN 0x029f3ed0
-void *g_nuInstSurfGeomUnk029f3ed0;
-struct PC_GEOMETRY_OUTPUT;
+void *g_nuInstSurfGeomUnk029f3ed0 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3ed4
+i32 g_unk029f3ed4 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3ed8
-PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
+PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3edc
-void *g_nuInstSurfGeomUnk029f3edc;
+void *g_nuInstSurfGeomUnk029f3edc = 0;
+// GLOBAL: LEGOBATMAN 0x029f3ee0
+i32 NuAnimDataBitCountInitialized = 0;
+// from saga nu2api/nu3d/nu3d_includes.cpp
+// GLOBAL: LEGOBATMAN 0x029f3ee4
+f32 nu2api_paused = 0.0f;
+
+extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 extern i32 g_nuInstSurfGeomUnk009a2464;
 
@@ -47,22 +75,6 @@ i32 NuInstSurfGeom::Destroy() {
   return 1;
 }
 
-struct InstSurfEntry44 {
-  void *key;
-  i32 x4; // element count
-  i32 x8;
-  void *xc;
-  void *x10;
-  void *x14;
-  char pad18[0x24 - 0x18];
-  i32 x24;
-  char pad28[0x2c - 0x28];
-};
-// GLOBAL: LEGOBATMAN 0x029f3ec0
-i32 g_unk029f3ec0;
-// GLOBAL: LEGOBATMAN 0x029f3ec4
-InstSurfEntry44 *g_unk029f3ec4;
-
 struct RelHolder;
 i32 FUN_006e92a0(RelHolder *h);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -90,11 +102,6 @@ struct IsgKey {
 struct GeomStrip;
 i32 PcGeometryBackendAvailable(void);
 i32 FUN_006e90b0(GeomStrip *g, i32 count);
-
-// GLOBAL: LEGOBATMAN 0x029f3ec8
-i32 g_unk029f3ec8;
-// GLOBAL: LEGOBATMAN 0x029f3ed4
-i32 g_unk029f3ed4;
 
 // NuInstSurfGeom::Add(NUINSTSURFGEOM_s*)
 // FUNCTION: LEGOBATMAN 0x00709e50
@@ -232,12 +239,8 @@ i32 Unk_0070a0a0(void *key) {
   return 0;
 }
 
-i32 NuAnimDataBitCountInitialized;
-
-u8 NuAnimDataBitCount[256];
-
-// from saga nu2api/nu3d/nu3d_includes.cpp
-f32 nu2api_paused = 0.0f;
+// GLOBAL: LEGOBATMAN 0x029f1c00
+extern u8 NuAnimDataBitCount[256];
 
 struct InstSurfSlot {
   void *x0;
@@ -404,8 +407,6 @@ void buildBitCountTable(void) {
   NuAnimDataBitCountInitialized = 1;
 }
 
-#include "../../gameapi/gameobject_unk.h"
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
@@ -469,9 +470,6 @@ f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
   result = (polynomial * (f64)t + tangent0) * t + first->value;
   return result;
 }
-
-#include "../numath/numtx.h"
-#include "../numath/numtx_api.h"
 
 #define ANI3_NODE_SCALE 0x8
 

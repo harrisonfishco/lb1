@@ -22,6 +22,26 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "fade_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x00968494
+i32 FRAMES_TO_WAIT = 1;
+// GLOBAL: LEGOBATMAN 0x00968498
+i32 g_unk00968498 = 1; // spin wipe mode
+// GLOBAL: LEGOBATMAN 0x0096849c
+i32 g_unk0096849c = 20; // spin wipe copy count
+// GLOBAL: LEGOBATMAN 0x009684a0
+f32 g_unk009684a0 = 0.005f; // spin wipe delay between copies
+// GLOBAL: LEGOBATMAN 0x009684a4
+f32 g_unk009684a4 = 720.0f; // spin wipe angle in degrees
+// GLOBAL: LEGOBATMAN 0x009684a8
+f32 SPINFADETIME = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00968550
+i32 g_unk00968550[4] = {-32, -12, 10260,
+                        3592}; // cross fade rect: x, y, width, height
+// GLOBAL: LEGOBATMAN 0x00ad29ec
+i32 wait_till_next_frame = 0;
+// GLOBAL: LEGOBATMAN 0x00ad29f0
+i32 g_unk00ad29f0 = 0;
+
 struct nuvec_s;
 
 // Raw view of the current area (((FDWORLD_s *)WORLD) + 0x12c).
@@ -45,8 +65,6 @@ extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
-// GLOBAL: LEGOBATMAN 0x00ad29f0
-i32 g_unk00ad29f0;
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NeedScreenGrab(i32 a);
@@ -75,30 +93,10 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1,
                          f32 v1, u32 *colours, numtl_s *material);
 void NuRndrEndScene();
 
-// GLOBAL: LEGOBATMAN 0x00968550
-i32 g_unk00968550[4] = {-32, -12, 10260,
-                        3592}; // cross fade rect: x, y, width, height
-
 // GLOBAL: LEGOBATMAN 0x00a97cf0
 extern numtl_s *g_unk00a97cf0; // fade material
-
-// GLOBAL: LEGOBATMAN 0x00ad29ec
-i32 wait_till_next_frame;
 // GLOBAL: LEGOBATMAN 0x00a97d34
 extern i32 g_unk00a97d34;
-// GLOBAL: LEGOBATMAN 0x00968494
-i32 FRAMES_TO_WAIT = 1;
-// GLOBAL: LEGOBATMAN 0x009684a8
-f32 SPINFADETIME = 1.0f;
-
-// GLOBAL: LEGOBATMAN 0x00968498
-i32 g_unk00968498 = 1; // spin wipe mode
-// GLOBAL: LEGOBATMAN 0x0096849c
-i32 g_unk0096849c = 20; // spin wipe copy count
-// GLOBAL: LEGOBATMAN 0x009684a0
-f32 g_unk009684a0 = 0.005f; // spin wipe delay between copies
-// GLOBAL: LEGOBATMAN 0x009684a4
-f32 g_unk009684a4 = 720.0f; // spin wipe angle in degrees
 
 void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material);
 

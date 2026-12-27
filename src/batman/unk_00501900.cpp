@@ -2,8 +2,57 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gamefog_unk.h"
+#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+// Action_JokerCopter_CathC: per-frame state machine of a scripted character
+// move (seven states in a view at +0x68): it steers the character towards one
+// of four anchor points, with camera shake and a laser beam in between.
+#include "../gameapi/gamecamera_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
+
+// GLOBAL: LEGOBATMAN 0x00945394
+nuvec_s g_unk00945394[4] = {{-1.3f, 1.6f, 6.4f},
+                            {-1.3f, 1.6f, 10.0f},
+                            {3.4f, 1.6f, 6.4f},
+                            {-6.0f, 1.6f, 6.4f}};
+// GLOBAL: LEGOBATMAN 0x009453c4
+static f32 g_unk009453c4 = 10.0f;
+// GLOBAL: LEGOBATMAN 0x009453c8
+static f32 g_unk009453c8 = 1.5f;
+// GLOBAL: LEGOBATMAN 0x009453cc
+static f32 g_unk009453cc = 10.0f;
+// GLOBAL: LEGOBATMAN 0x009453d0
+static f32 g_unk009453d0 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x009453d4
+static f32 g_unk009453d4 = 0.1f;
+// GLOBAL: LEGOBATMAN 0x009453d8
+static f32 g_unk009453d8 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x009453dc
+static f32 g_unk009453dc = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009453e0
+static f32 g_unk009453e0 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x009453e4
+static f32 g_unk009453e4 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009453e8
+i32 g_unk009453e8 = 4;
+// GLOBAL: LEGOBATMAN 0x009454c4
+static f32 g_unk009454c4 = 0.03f;
+// GLOBAL: LEGOBATMAN 0x009454c8
+static f32 g_unk009454c8 = 0.2f;
+// GLOBAL: LEGOBATMAN 0x009454cc
+static f32 g_unk009454cc = 0.1f;
+// GLOBAL: LEGOBATMAN 0x009454d0
+static f32 g_unk009454d0 = 0.1f;
+// GLOBAL: LEGOBATMAN 0x009454d4
+static i32 g_unk009454d4 = 9;
+// GLOBAL: LEGOBATMAN 0x009454d8
+static i32 g_unk009454d8 = 10;
+// GLOBAL: LEGOBATMAN 0x009ce78c
+i32 g_unk009ce78c = 0;
+// GLOBAL: LEGOBATMAN 0x009ce790
+static nuvec_s g_unk009ce790 = {0};
 
 // FUNCTION: LEGOBATMAN 0x00501900
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -33,7 +82,7 @@ struct Obj00501bd0 {
   u16 key;
 };
 // GLOBAL: LEGOBATMAN 0x009363e4
-u16 dat_009363e4 = 65535;
+extern u16 dat_009363e4;
 extern i16 g_unk00936498;
 struct GIZOBSTACLE_s;
 extern GIZOBSTACLE_s *g_fa0[8];
@@ -66,7 +115,6 @@ void KillParts(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 struct WORLDINFO_s;
 struct numtx_s;
-#include "../nu2api/nu3d/nuhspecial.h"
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s LevHSpecial[88];
 extern i32 blowup_gizmotype_id;
@@ -188,13 +236,6 @@ void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
     }
   }
 }
-
-// Action_JokerCopter_CathC: per-frame state machine of a scripted character
-// move (seven states in a view at +0x68): it steers the character towards one
-// of four anchor points, with camera shake and a laser beam in between.
-#include "../gameapi/gamecamera_unk.h"
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec_api.h"
 struct Unk00501c60State {
   char pad0[0x68];
   u8 state;
@@ -227,47 +268,6 @@ struct Unk00501c60Player {
   char pad0[0x19c];
   nuvec_s v19c;
 };
-// GLOBAL: LEGOBATMAN 0x00945394
-nuvec_s g_unk00945394[4] = {{-1.3f, 1.6f, 6.4f},
-                            {-1.3f, 1.6f, 10.0f},
-                            {3.4f, 1.6f, 6.4f},
-                            {-6.0f, 1.6f, 6.4f}};
-// GLOBAL: LEGOBATMAN 0x009ce790
-static nuvec_s g_unk009ce790;
-// GLOBAL: LEGOBATMAN 0x009ce78c
-i32 g_unk009ce78c;
-// GLOBAL: LEGOBATMAN 0x009453e8
-i32 g_unk009453e8 = 4;
-// GLOBAL: LEGOBATMAN 0x009453c4
-static f32 g_unk009453c4 = 10.0f;
-// GLOBAL: LEGOBATMAN 0x009453c8
-static f32 g_unk009453c8 = 1.5f;
-// GLOBAL: LEGOBATMAN 0x009453cc
-static f32 g_unk009453cc = 10.0f;
-// GLOBAL: LEGOBATMAN 0x009453d0
-static f32 g_unk009453d0 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x009453d4
-static f32 g_unk009453d4 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x009453d8
-static f32 g_unk009453d8 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x009453dc
-static f32 g_unk009453dc = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009453e0
-static f32 g_unk009453e0 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x009453e4
-static f32 g_unk009453e4 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x009454d4
-static i32 g_unk009454d4 = 9;
-// GLOBAL: LEGOBATMAN 0x009454d8
-static i32 g_unk009454d8 = 10;
-// GLOBAL: LEGOBATMAN 0x009454c4
-static f32 g_unk009454c4 = 0.03f;
-// GLOBAL: LEGOBATMAN 0x009454c8
-static f32 g_unk009454c8 = 0.2f;
-// GLOBAL: LEGOBATMAN 0x009454cc
-static f32 g_unk009454cc = 0.1f;
-// GLOBAL: LEGOBATMAN 0x009454d0
-static f32 g_unk009454d0 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x0095f72c

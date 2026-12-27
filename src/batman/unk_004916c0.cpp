@@ -9,6 +9,15 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
+// The rest of this TU is saga legoapi/gizmo/object/giztorpedo.cpp; PC order
+// = Mac order (GizTorp_Load .. GizTorpMachine_RegisterGizmo).
+
+#include "../nu2api/numath/nuvec.h"
+#include <stddef.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x009c8fe4
+i32 giztorpmachine_gizmotype_id = 0;
 
 // FUNCTION: LEGOBATMAN 0x004916c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -16,12 +25,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_004916c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-// The rest of this TU is saga legoapi/gizmo/object/giztorpedo.cpp; PC order
-// = Mac order (GizTorp_Load .. GizTorpMachine_RegisterGizmo).
-
-#include <stddef.h>
-#include <string.h>
 
 typedef struct GIZTORPMACHINE_s {
   char name[0x10];     // 0x00
@@ -133,8 +136,6 @@ static i32 GizTorp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   }
   return 1;
 }
-
-#include "../nu2api/numath/nuvec.h"
 struct Entry004919b0 {
   char pad0[0x10];
   nuvec_s pos;
@@ -343,9 +344,6 @@ static void GizTorpedoes_SetReset(void *world, void *system_ptr,
     machine->active = progress->active[i / 32];
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009c8fe4
-i32 giztorpmachine_gizmotype_id;
 
 static void GizTorp_Draw(void *world, void *unused, f32 dt);
 static i32 GizTorp_Load(void *world, void *unused);

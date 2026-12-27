@@ -5,6 +5,54 @@
 #include "common.h"
 #include <string.h>
 
+// numem.cpp (saga) small entry points.
+
+struct NUMEMDISCARDABLE {
+  i32 capacity;  // 0x00
+  i32 remaining; // 0x04
+  u8 *cursor;    // 0x08
+  u32 pad0c;
+};
+struct NUMEMEXTERNAL {
+  variptr_u *cursor; // 0x00
+  variptr_u end;     // 0x04
+};
+// --- NuMemAllocFn (matohero numem.c shape plus LB debug hooks) --------------
+
+struct MEMBLK_HEAD {
+  MEMBLK_HEAD *succ; // 0x00
+  MEMBLK_HEAD *prev; // 0x04
+  i32 line;          // 0x08
+  i32 cnt;           // 0x0c
+  i32 size;          // 0x10
+  char mark[12];     // 0x14
+};
+
+// GLOBAL: LEGOBATMAN 0x0099f3e0
+static char blk_hdr[13] = "MEMBLKHEADER";
+// GLOBAL: LEGOBATMAN 0x0099f3f0
+static char blk_end[13] = "MEMBLKTAIL01";
+// GLOBAL: LEGOBATMAN 0x00b03944
+static NUMEMEXTERNAL memext = {0};
+// GLOBAL: LEGOBATMAN 0x00b0394c
+static MEMBLK_HEAD *alloc_list = 0;
+// GLOBAL: LEGOBATMAN 0x00b03950
+static i32 totalloc = 0;
+// GLOBAL: LEGOBATMAN 0x00b03954
+static NUMEMDISCARDABLE *discardbuff = 0;
+// GLOBAL: LEGOBATMAN 0x00b03958
+static i32 alloccnt = 0;
+// GLOBAL: LEGOBATMAN 0x00b0395c
+static NUMEMEXTERNAL *memexternal = 0;
+// GLOBAL: LEGOBATMAN 0x00b03960
+void *NuMem_Heap = 0;
+// GLOBAL: LEGOBATMAN 0x00b03964
+i32 highallocaddr = 0;
+// GLOBAL: LEGOBATMAN 0x00b03968
+static i32 g_nuMemUnk00b03968 = 0;
+// GLOBAL: LEGOBATMAN 0x00b03ad8
+extern "C" extern "C" char g_nuFileAppDirectory[256] = {0};
+
 // Empty debug hooks (allocation failure / bad size reports).
 // FUNCTION: LEGOBATMAN 0x006e1b90
 static void NuMemDebugUnk006e1b90(...) {}
@@ -70,61 +118,12 @@ void NuMemCpy(void *destination, const void *source, u32 count) {
   }
 }
 
-// numem.cpp (saga) small entry points.
-
-struct NUMEMDISCARDABLE {
-  i32 capacity;  // 0x00
-  i32 remaining; // 0x04
-  u8 *cursor;    // 0x08
-  u32 pad0c;
-};
-
-struct NUMEMEXTERNAL {
-  variptr_u *cursor; // 0x00
-  variptr_u end;     // 0x04
-};
-
-// GLOBAL: LEGOBATMAN 0x00b03960
-void *NuMem_Heap;
-// GLOBAL: LEGOBATMAN 0x00b03954
-static NUMEMDISCARDABLE *discardbuff;
-// GLOBAL: LEGOBATMAN 0x00b03944
-static NUMEMEXTERNAL memext;
-// GLOBAL: LEGOBATMAN 0x00b0395c
-static NUMEMEXTERNAL *memexternal;
-// GLOBAL: LEGOBATMAN 0x00b03968
-static i32 g_nuMemUnk00b03968;
-
 extern "C" void NuHeapFree(void *heap, void *ptr);
 extern "C" void free(void *ptr);
-
-// --- NuMemAllocFn (matohero numem.c shape plus LB debug hooks) --------------
-
-struct MEMBLK_HEAD {
-  MEMBLK_HEAD *succ; // 0x00
-  MEMBLK_HEAD *prev; // 0x04
-  i32 line;          // 0x08
-  i32 cnt;           // 0x0c
-  i32 size;          // 0x10
-  char mark[12];     // 0x14
-};
 
 struct MEMBLK_TAIL {
   char mark[12];
 };
-
-// GLOBAL: LEGOBATMAN 0x0099f3e0
-static char blk_hdr[13] = "MEMBLKHEADER";
-// GLOBAL: LEGOBATMAN 0x0099f3f0
-static char blk_end[13] = "MEMBLKTAIL01";
-// GLOBAL: LEGOBATMAN 0x00b0394c
-static MEMBLK_HEAD *alloc_list;
-// GLOBAL: LEGOBATMAN 0x00b03950
-static i32 totalloc;
-// GLOBAL: LEGOBATMAN 0x00b03958
-static i32 alloccnt;
-// GLOBAL: LEGOBATMAN 0x00b03964
-i32 highallocaddr;
 
 extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);
 extern "C" void *malloc(unsigned int size);

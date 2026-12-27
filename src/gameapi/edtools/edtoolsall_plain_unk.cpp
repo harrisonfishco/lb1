@@ -3,18 +3,35 @@
 
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/nucore/nustring.h"
+#include "../../nu2api/numath/numtx.h"
+#include "../../nu2api/numath/numtx_api.h"
+#include "../../nu2api/numath/nutrig_unk.h"
+#include "../../nu2api/numath/nuvec.h"
+#include "../../nu2api/numusic/debris_types.h"
 #include "../gameapi_types.h"
+#include "edpp_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x009e8198
+i32 edgra_page_used[8] = {0};
+// GLOBAL: LEGOBATMAN 0x009e894e
+i8 edbits_what_game = 0;
+// GLOBAL: LEGOBATMAN 0x009e8954
+i32 g_unk009e8954[8] = {0};
+// GLOBAL: LEGOBATMAN 0x009e8984
+i32 edgra_page_on[8] = {0};
+// GLOBAL: LEGOBATMAN 0x009e89a8
+i32 g_unk009e89a8 = 0;
 
 struct NUGSCN_s;
 
 struct nugscn_s;
 
 // GLOBAL: LEGOBATMAN 0x00a28d00
-void *unk_00a28d00;
+extern void *unk_00a28d00;
 // GLOBAL: LEGOBATMAN 0x00a28d04
-struct nugscn_s *edbits_things_scene;
+extern struct nugscn_s *edbits_things_scene;
 // GLOBAL: LEGOBATMAN 0x00a28d08
-void *unk_00a28d08;
+extern void *unk_00a28d08;
 
 // FUNCTION: LEGOBATMAN 0x00561560
 extern "C" void SetUnk00a28d00(void *value) { unk_00a28d00 = value; }
@@ -26,10 +43,6 @@ extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene) {
 
 // FUNCTION: LEGOBATMAN 0x00561580
 extern "C" void SetUnk00a28d08(void *value) { unk_00a28d08 = value; }
-
-#include "../../nu2api/numath/numtx_api.h"
-#include "../../nu2api/numath/nuvec.h"
-#include "edpp_unk.h"
 
 // TCS layout, from saga-pc gameapi/edptl.h
 typedef struct PC_EDGRAINDIVIDUAL { // size 0x20
@@ -44,9 +57,8 @@ extern i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
 
 extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
 
-i8 edbits_what_game;
-
-char edbits_level_filename[256];
+// GLOBAL: LEGOBATMAN 0x00a28d18
+extern char edbits_level_filename[256];
 
 struct SpecialBuf {
   i32 b[3];
@@ -61,7 +73,7 @@ void NuGScnGetSpecial(nuhspecial_s *out, NUGSCN_s *scene, i32 idx);
 i32 Unk_00561590(void) { return -1; }
 
 // GLOBAL: LEGOBATMAN 0x0095df50
-i32 g_unk0095df50 = 100;
+extern i32 g_unk0095df50;
 
 // FUNCTION: LEGOBATMAN 0x005615a0
 void Unk_005615a0(i32 value) { g_unk0095df50 = value; }
@@ -99,17 +111,23 @@ void edbitsRegisterLevel(char *filename, i8 game) {
   edbits_what_game = game;
 }
 
-char edbits_level_save_extension[256];
+// GLOBAL: LEGOBATMAN 0x00a29318
+extern char edbits_level_save_extension[256];
 
-char edbits_level_save_name[256];
+// GLOBAL: LEGOBATMAN 0x00a29218
+extern char edbits_level_save_name[256];
 
-char edbits_level_save_directory[256];
+// GLOBAL: LEGOBATMAN 0x00a29118
+extern char edbits_level_save_directory[256];
 
-char edbits_general_save_extension[256];
+// GLOBAL: LEGOBATMAN 0x00a29018
+extern char edbits_general_save_extension[256];
 
-char edbits_general_save_name[256];
+// GLOBAL: LEGOBATMAN 0x00a28f18
+extern char edbits_general_save_name[256];
 
-char edbits_general_save_directory[256];
+// GLOBAL: LEGOBATMAN 0x00a28e18
+extern char edbits_general_save_directory[256];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -151,7 +169,8 @@ void edbitsRegisterSaveFormat(char *general_save_directory,
   }
 }
 
-char edbits_datapath[256];
+// GLOBAL: LEGOBATMAN 0x00a29418
+extern char edbits_datapath[256];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -176,8 +195,6 @@ PC_EDGRAINDIVIDUAL *GetIndGrassClump(i32 clump, i32 element) {
   return &IndGrassClumps[clump * EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP +
                          element];
 }
-
-#include "../../nu2api/numath/numtx.h"
 
 // LB1 layout, offsets from the edgra code (0x561840).
 struct PC_EDGRACLUMP { // size 0x50
@@ -245,15 +262,10 @@ struct EdgraSample {
 
 // GLOBAL: LEGOBATMAN 0x009f795c
 extern NUMTX *edgra_page_matrix_stack[8];
-
-#include "../../nu2api/numath/nutrig_unk.h"
 extern "C" f32 NuFsqrt(f32 f);
 u32 NuRandIntSeeded(u32 *seed);
 f32 NuRandFloatSeeded(u32 *seed);
 f32 *FUN_0067b920(f32 *out, void *pos);
-
-// GLOBAL: LEGOBATMAN 0x009e8984
-i32 edgra_page_on[8];
 
 // from saga-pc gameapi/gameliball.cpp (edgraCalculatePage)
 // FUNCTION: LEGOBATMAN 0x00561840
@@ -541,8 +553,6 @@ void edgraClumpsReset(void) {
   edgra_ind_clumps_used = 0;
 }
 
-#include "../../nu2api/numusic/debris_types.h"
-
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" i32 EdFileReadInt(void);
@@ -558,13 +568,13 @@ void Unk_005621d0(void) {}
 void Unk_005621e0(void) {}
 
 // GLOBAL: LEGOBATMAN 0x00a29560
-i32 g_unk00a29560;
+extern i32 g_unk00a29560;
 
 // FUNCTION: LEGOBATMAN 0x005621f0
 void Unk_005621f0(i32 value) { g_unk00a29560 = value; }
 
 // GLOBAL: LEGOBATMAN 0x00a2955c
-i32 g_unk00a2955c;
+extern i32 g_unk00a2955c;
 
 // FUNCTION: LEGOBATMAN 0x00562200
 void Unk_00562200(i32 value) { g_unk00a2955c = value; }
@@ -904,12 +914,6 @@ void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
 }
 
 extern "C" i32 edpp_page_used[8];
-
-// GLOBAL: LEGOBATMAN 0x009e8954
-i32 g_unk009e8954[8];
-
-// GLOBAL: LEGOBATMAN 0x009e89a8
-i32 g_unk009e89a8;
 
 // FUNCTION: LEGOBATMAN 0x00562be0
 void FUN_00562be0(void) {

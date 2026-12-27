@@ -119,7 +119,7 @@ struct FlagNodeView {
 };
 struct instnugcutscene_s;
 // GLOBAL: LEGOBATMAN 0x00ad7534
-instnugcutscene_s *active_cutscene_instances;
+extern instnugcutscene_s *active_cutscene_instances;
 
 // FUNCTION: LEGOBATMAN 0x006c90d0
 i32 AnyNodeFlagged(void) {
@@ -249,9 +249,9 @@ f32 instNuGCutSceneTotalTime(CsTimeInst *instance) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f18c
-i32 g_unk0099f18c = 100;
+extern i32 g_unk0099f18c;
 // GLOBAL: LEGOBATMAN 0x0099f190
-i32 g_unk0099f190 = 30;
+extern i32 g_unk0099f190;
 
 // FUNCTION: LEGOBATMAN 0x006c9370
 void FUN_006c9370(i32 a, i32 b) {
@@ -920,7 +920,7 @@ i32 instNuGCutSceneSwapBuffers(Unk006c9a80Obj *o, i32 arg) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f194
-i32 g_unk0099f194 = -1;
+extern i32 g_unk0099f194;
 
 // FUNCTION: LEGOBATMAN 0x006c9b10
 void Unk_006c9b10(i32 v) { g_unk0099f194 = v; }

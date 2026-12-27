@@ -12,6 +12,29 @@
 #include <stdarg.h>
 #include <stdio.h>
 
+struct nulst_s;
+
+// GLOBAL: LEGOBATMAN 0x00b03c60
+void (*nudebug_handler)(char *) = 0;
+// GLOBAL: LEGOBATMAN 0x00b03c64
+void (*nusevere_warning_handler)(char *) = 0;
+// GLOBAL: LEGOBATMAN 0x00b03c68
+nulst_s *bgProcList = 0;
+// GLOBAL: LEGOBATMAN 0x00b03c6c
+void (*nuwarning_handler)(char *) = 0;
+// GLOBAL: LEGOBATMAN 0x00b05070
+static char txt[1024] = {0};
+// GLOBAL: LEGOBATMAN 0x00b05470
+static char *nufile = 0;
+// GLOBAL: LEGOBATMAN 0x00b05474
+static i32 nuline = 0;
+// GLOBAL: LEGOBATMAN 0x00b05490
+void (*nuerror_handler)(char *) = 0;
+// GLOBAL: LEGOBATMAN 0x00b054a0
+static char captxt[1024] = {0};
+// GLOBAL: LEGOBATMAN 0x00b058b8
+i32 DisableDebugMsg = 0;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006e25f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -20,25 +43,6 @@ extern CNuConsole g_nuConsole;
 
 typedef void (*NuErrorFunctionPtr)(char *, ...);
 typedef void (*NuDebugTTYFunctionPtr)(i32, char *, ...);
-
-// GLOBAL: LEGOBATMAN 0x00b05470
-static char *nufile;
-// GLOBAL: LEGOBATMAN 0x00b05474
-static i32 nuline;
-// GLOBAL: LEGOBATMAN 0x00b05070
-static char txt[1024];
-// GLOBAL: LEGOBATMAN 0x00b054a0
-static char captxt[1024];
-// GLOBAL: LEGOBATMAN 0x00b05490
-void (*nuerror_handler)(char *);
-// GLOBAL: LEGOBATMAN 0x00b03c6c
-void (*nuwarning_handler)(char *);
-// GLOBAL: LEGOBATMAN 0x00b03c64
-void (*nusevere_warning_handler)(char *);
-// GLOBAL: LEGOBATMAN 0x00b03c60
-void (*nudebug_handler)(char *);
-// GLOBAL: LEGOBATMAN 0x00b058b8
-i32 DisableDebugMsg;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCore.cpp

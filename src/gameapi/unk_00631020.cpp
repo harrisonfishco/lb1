@@ -4,7 +4,27 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
+#include "gameapi_types.h"
 #include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x00965064
+f32 g_unk00965064 = 0.75f;
+// GLOBAL: LEGOBATMAN 0x00965068
+f32 g_unk00965068 = 1.2f;
+// GLOBAL: LEGOBATMAN 0x0096506c
+f32 g_unk0096506c = 1.5f;
+// GLOBAL: LEGOBATMAN 0x00965070
+f32 g_unk00965070 = 1.25f;
+// GLOBAL: LEGOBATMAN 0x00965074
+f32 g_unk00965074 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x00965078
+f32 g_unk00965078 = 8.0f;
+// GLOBAL: LEGOBATMAN 0x0096507c
+f32 g_unk0096507c = 6.0f;
+// GLOBAL: LEGOBATMAN 0x00acd814
+u32 g_unk00acd814 = 0;
 
 // FUNCTION: LEGOBATMAN 0x00631020
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -44,9 +64,6 @@ struct Unk631040Obj {
   char pad1a8[0x246 - 0x1a8];
   u16 rot;
 };
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec_api.h"
-#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00631040
 void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out) {
@@ -170,29 +187,13 @@ extern i16 g_unk00961ac0;
 // GLOBAL: LEGOBATMAN 0x009618ac
 extern i16 g_unk009618ac;
 // GLOBAL: LEGOBATMAN 0x00960de0
-i32 g_unk00960de0 = -1;
+extern i32 g_unk00960de0;
 // GLOBAL: LEGOBATMAN 0x00aca588
 extern i32 g_unk00aca588;
-// GLOBAL: LEGOBATMAN 0x00acd814
-extern u32 g_unk00acd814;
 // GLOBAL: LEGOBATMAN 0x00936444
 extern u16 g_unk00936444;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00965064
-f32 g_unk00965064 = 0.75f;
-// GLOBAL: LEGOBATMAN 0x00965068
-f32 g_unk00965068 = 1.2f;
-// GLOBAL: LEGOBATMAN 0x0096506c
-f32 g_unk0096506c = 1.5f;
-// GLOBAL: LEGOBATMAN 0x00965070
-f32 g_unk00965070 = 1.25f;
-// GLOBAL: LEGOBATMAN 0x00965074
-f32 g_unk00965074 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x00965078
-f32 g_unk00965078 = 8.0f;
-// GLOBAL: LEGOBATMAN 0x0096507c
-f32 g_unk0096507c = 6.0f;
 
 struct GameObject_s;
 i32 ObjLandReady(GameObject_s *obj);
@@ -503,7 +504,7 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
 typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x009ca8cc
-void *g_unk009ca8cc;
+extern void *g_unk009ca8cc;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern GameObject_s *Obj;
 // GLOBAL: LEGOBATMAN 0x00ab3648

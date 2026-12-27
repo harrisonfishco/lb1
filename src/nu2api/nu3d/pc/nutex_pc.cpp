@@ -67,15 +67,15 @@ struct NuTex {
 };
 
 // GLOBAL: LEGOBATMAN 0x029dcbd4
-int g_nutex_029dcbd4;
+extern int g_nutex_029dcbd4;
 // GLOBAL: LEGOBATMAN 0x029dcbdc
-int g_nutex_029dcbdc;
+extern int g_nutex_029dcbdc;
 // GLOBAL: LEGOBATMAN 0x029dcbe8
 IUnknown *g_nutex_029dcbe8;
 // GLOBAL: LEGOBATMAN 0x029dcbec
-void *g_nutex_029dcbec;
+extern void *g_nutex_029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
-void *g_nutex_029dcbf0;
+extern void *g_nutex_029dcbf0;
 // GLOBAL: LEGOBATMAN 0x00b0ba90
 D3DVIEWPORT9 g_nutex_viewport;
 
@@ -99,6 +99,30 @@ struct NuPostFilterGen {
 
 #include "../../numath/numtx.h"
 #include "../../numath/numtx_api.h"
+#include "../nucamera.h"
+// The fields of NUMTL the font material set-up writes.
+#include "../numtl.h"
+
+struct Unk6e5cf0 {
+  i32 enabled;
+  i32 color;
+  f32 f8, fc, f10, f14;
+};
+struct Unk006ec850State {
+  Unk6e5cf0 tex;
+  f32 f18;
+};
+
+// GLOBAL: LEGOBATMAN 0x009a18b8
+f32 g_unk009a18b8 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009a18bc
+f32 g_unk009a18bc = 0.26666668f;
+// GLOBAL: LEGOBATMAN 0x009a18c0
+f32 g_unk009a18c0 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x009a18c8
+i32 g_unk009a18c8 = 1;
+// GLOBAL: LEGOBATMAN 0x009a18cc
+Unk006ec850State g_unk009a18cc = {{0}, 1.0f};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -290,7 +314,7 @@ struct Unk_006e4500_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x012449d0
-__declspec(align(16)) char g_unk012449d0[24309152];
+extern char g_unk012449d0[24309152];
 
 // FUNCTION: LEGOBATMAN 0x006e4500
 static __declspec(noinline) void FUN_006e4500(Unk_006e4500_s *tuple) {
@@ -501,7 +525,8 @@ struct Unk6e47f0Tex {
 };
 struct nueffecttex_s;
 extern nueffecttex_s g_unk00b10ad8[32];
-i32 g_unk029dcbb8;
+// GLOBAL: LEGOBATMAN 0x029dcbb8
+extern i32 g_unk029dcbb8;
 
 // FUNCTION: LEGOBATMAN 0x006e47b0
 i32 Unk_006e47b0(void) { return 0; }
@@ -516,8 +541,6 @@ i32 Unk_006e47d0(void) { return 0; }
 i32 Unk_006e47e0(void) { return 0; }
 
 struct nueffecttex_s;
-// GLOBAL: LEGOBATMAN 0x0299656c
-u8 g_unk0299656c[32];
 
 // FUNCTION: LEGOBATMAN 0x006e47f0
 void NuEffectTexDestroy(nueffecttex_s *t_) {
@@ -960,10 +983,8 @@ void PCGraphicsEffectSetTexture(PCEffectTexView *texture, PCTexEffect *effect,
   effect->vt->SetTexture(effect, parameter, texture->resource);
 }
 
-// Vertex shader constants: four blocks of three vectors, cleared and set as
-// one array.
 // GLOBAL: LEGOBATMAN 0x00b10a18
-i32 dat_00b10a18[4][12];
+extern i32 dat_00b10a18[4][12];
 
 struct Unk6e5300Entry {
   IUnknown *a;
@@ -1174,11 +1195,11 @@ struct NuTexMat16 {
 // GLOBAL: LEGOBATMAN 0x00b109d0
 NuTexMat16 g_unk00b109d0;
 // GLOBAL: LEGOBATMAN 0x029965b0
-__declspec(align(16)) NUMTX g_unk029965b0;
+extern NUMTX g_unk029965b0;
 // GLOBAL: LEGOBATMAN 0x00b08080
 NuTexMat16 g_unk00b08080;
 // GLOBAL: LEGOBATMAN 0x0299659c
-extern "C" NUVEC4 PcGeometryDistanceOrigin = {0};
+extern "C" extern NUVEC4 PcGeometryDistanceOrigin;
 
 // FUNCTION: LEGOBATMAN 0x006e56e0
 NuTexMat16 *Unk_006e56e0(void) { return &g_unk00b109d0; }
@@ -1215,7 +1236,7 @@ u8 *Unk_006e5750(void) { return ((u8 *)&g_rndr_b109c0); }
 
 struct Unk006effa0Dev;
 // GLOBAL: LEGOBATMAN 0x029dcbf4
-Unk006effa0Dev *g_rndr_29dcbf4;
+extern Unk006effa0Dev *g_rndr_29dcbf4;
 
 // FUNCTION: LEGOBATMAN 0x006e5760
 static void FUN_006e5760(i32 mode) {
@@ -1406,7 +1427,7 @@ static void SetDepthMode(i32 mode) {
 void Unk_InlineUser_006e5b20(u32 attribs) { SetDepthMode((attribs >> 14) & 3); }
 
 // GLOBAL: LEGOBATMAN 0x0094e324
-u8 PCDeviceStateCacheEnabled = 1;
+extern u8 PCDeviceStateCacheEnabled;
 
 // FUNCTION: LEGOBATMAN 0x006e5bb0
 static void FUN_006e5bb0(i32 mode, u32 arg) {
@@ -1452,12 +1473,6 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
 // matched.
 void Unk_UserOf_006e5bb0(i32 mode, u32 arg) { FUN_006e5bb0(mode, arg); }
 
-struct Unk6e5cf0 {
-  i32 enabled;
-  i32 color;
-  f32 f8, fc, f10, f14;
-};
-
 // FUNCTION: LEGOBATMAN 0x006e5cd0
 void Unk_006e5cd0(void) {}
 
@@ -1486,15 +1501,6 @@ static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
     FUN_00692d10(0x44, &params.x);
   }
 }
-
-struct Unk006ec850State {
-  Unk6e5cf0 tex;
-  f32 f18;
-};
-// GLOBAL: LEGOBATMAN 0x009a18c8
-i32 g_unk009a18c8 = 1;
-// GLOBAL: LEGOBATMAN 0x009a18cc
-Unk006ec850State g_unk009a18cc = {{0}, 1.0f};
 
 // FUNCTION: LEGOBATMAN 0x006e5de0
 static __declspec(noinline) void Unk_006e5de0(const Unk006ec850State *src) {
@@ -1772,7 +1778,7 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 int NuTexCreateNative(nunativetex_s *tex);
 
 // GLOBAL: LEGOBATMAN 0x009a2190
-int g_nutex_unresolved_tid = -1; // initialised to -1
+extern int g_nutex_unresolved_tid;
 // GLOBAL: LEGOBATMAN 0x0099f830
 extern unsigned char g_nutex_unresolved_bits[];
 
@@ -1874,7 +1880,7 @@ struct NuTexBmp { // 0x24
 };
 
 // GLOBAL: LEGOBATMAN 0x029dddf0
-char g_unk029dddf0[128];
+extern char g_unk029dddf0[128];
 // GLOBAL: LEGOBATMAN 0x029dde70
 NuTexBmpColour g_unk029dde70[256];
 
@@ -2140,7 +2146,7 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
 }
 
 // GLOBAL: LEGOBATMAN 0x029dcbd8
-i32 g_unk029dcbd8;
+extern i32 g_unk029dcbd8;
 
 // FUNCTION: LEGOBATMAN 0x006e6b90
 void Unk_006e6b90(void) {
@@ -2167,16 +2173,11 @@ struct WaterMaterial {
 // GLOBAL: LEGOBATMAN 0x029dcbe0
 WaterMaterial *g_nutex_029dcbe0;
 // GLOBAL: LEGOBATMAN 0x029dcbe4
-i32 g_nutex_029dcbe4;
+extern i32 g_nutex_029dcbe4;
 // GLOBAL: LEGOBATMAN 0x00ad31b8
-i32 g_unk00ad31b8;
-// GLOBAL: LEGOBATMAN 0x009a18bc
-f32 g_unk009a18bc = 0.26666668f;
-// GLOBAL: LEGOBATMAN 0x009a18c0
-f32 g_unk009a18c0 = 0.7f;
+extern i32 g_unk00ad31b8;
 // GLOBAL: LEGOBATMAN 0x029be638
-NUVEC4 g_unk029be638[32];
-#include "../nucamera.h"
+extern NUVEC4 g_unk029be638[32];
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern "C" NUCAMERA global_camera;
 
@@ -2381,7 +2382,8 @@ NuTexMat16 g_unk02996118;
 extern NUVEC4 g_unk00ad3b80;
 
 extern i32 PCDeviceSamplerInvalidation[][2];
-u8 g_unk02993f74;
+// GLOBAL: LEGOBATMAN 0x02993f74
+extern u8 g_unk02993f74;
 extern char g_unk012449d0[];
 
 // FUNCTION: LEGOBATMAN 0x006e7090
@@ -2460,11 +2462,11 @@ struct RPV_PREFIX {
 // GLOBAL: LEGOBATMAN 0x009a19e8
 extern RPV_PREFIX RenderPostViewportPrefix;
 // GLOBAL: LEGOBATMAN 0x029de270
-__declspec(align(16)) NUMTX g_unk029de270;
+extern NUMTX g_unk029de270;
 // GLOBAL: LEGOBATMAN 0x029de2b0
-__declspec(align(16)) NUMTX g_unk029de2b0;
+extern NUMTX g_unk029de2b0;
 // GLOBAL: LEGOBATMAN 0x029de2f0
-__declspec(align(16)) NUMTX g_unk029de2f0;
+extern NUMTX g_unk029de2f0;
 
 // FUNCTION: LEGOBATMAN 0x006e7280
 void FUN_006e7280(NUMTX *view, NUMTX *projection) {
@@ -2632,9 +2634,11 @@ typedef struct nutexbmp_s { // size 0x24
   u32 unknown_18[3];        // 0x18
 } NUTEXBMP;
 
-i32 NuQFntScanY;
+// GLOBAL: LEGOBATMAN 0x00b1ba78
+extern i32 NuQFntScanY;
 
-i32 NuQFntScanX;
+// GLOBAL: LEGOBATMAN 0x029d1070
+extern i32 NuQFntScanX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
@@ -2949,9 +2953,6 @@ static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
   map[slot].index = index;
   return slot + 1;
 }
-
-// The fields of NUMTL the font material set-up writes.
-#include "../numtl.h"
 
 struct numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 void NuMtlUpdate(struct numtl_s *mtl);

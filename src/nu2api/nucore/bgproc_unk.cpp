@@ -1,14 +1,31 @@
+#include "nustring.h"
+#include <windows.h>
+
+struct nulstnode_s;
+
+// GLOBAL: LEGOBATMAN 0x00b058c0
+static nulstnode_s *bgProcActive = 0;
+// GLOBAL: LEGOBATMAN 0x00b058c4
+HANDLE g_bgProcThread = 0;
+// GLOBAL: LEGOBATMAN 0x00b058c8
+DWORD g_bgProcThreadId = 0;
+// Mac order after bgThreadMain: bgProcAbortAll, bgprocFreeze, bgprocUnFreeze,
+// bgprocIsFrozen, bgprocIsFreezing, bgProcIsBgThread, bgSuspendMain,
+// bgProcClose (then NuFileInitEarly, in nufile_ps_unk.cpp).
+
+// GLOBAL: LEGOBATMAN 0x00b058cc
+volatile int g_bgFrozen = 0;
+// GLOBAL: LEGOBATMAN 0x00b058d0
+volatile int g_bgFreezing = 0;
+
 // nu2api/nucore/bgproc_unk.cpp: background process list, between
 // nufile_gen.cpp (0x006e0830) and nufile_pc.cpp (0x006e3430).
 
 struct nulst_s;
-struct nulstnode_s;
 nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node);
 
 // GLOBAL: LEGOBATMAN 0x00b03c68
-nulst_s *bgProcList;
-// GLOBAL: LEGOBATMAN 0x00b058c0
-static nulstnode_s *bgProcActive = 0;
+extern nulst_s *bgProcList;
 
 // FUNCTION: LEGOBATMAN 0x006e2af0
 nulstnode_s *bgGetProcActive(void) {
@@ -17,24 +34,17 @@ nulstnode_s *bgGetProcActive(void) {
   return NuLstGetNext(bgProcList, bgProcActive);
 }
 
-#include "nustring.h"
-#include <windows.h>
-
 nulst_s *NuLstCreate(int element_count, int element_size);
 static DWORD WINAPI bgThreadMain(LPVOID param);
 
 // GLOBAL: LEGOBATMAN 0x00b05930
-int bgProcInitialised;
+extern int bgProcInitialised;
 // GLOBAL: LEGOBATMAN 0x00b058a0
 CRITICAL_SECTION g_bgCritSec;
 // GLOBAL: LEGOBATMAN 0x00b03bd8
 HANDLE g_bgWorkToDoEvent;
 // GLOBAL: LEGOBATMAN 0x00b03bdc
 HANDLE g_bgFreezeEvent;
-// GLOBAL: LEGOBATMAN 0x00b058c4
-HANDLE g_bgProcThread;
-// GLOBAL: LEGOBATMAN 0x00b058c8
-DWORD g_bgProcThreadId;
 
 struct BGPROCREQ {
   void *fn;     // 0x000
@@ -148,9 +158,6 @@ void NuFmvCriticalSection(int unk, int enter);
 #define BGACTIVE ((volatile BGPROCREQ *)bgProcActive)
 typedef void bgprocfn(volatile BGPROCREQ *req);
 
-// GLOBAL: LEGOBATMAN 0x00b058cc
-extern volatile int g_bgFrozen;
-
 // FUNCTION: LEGOBATMAN 0x006e2cc0
 static DWORD WINAPI bgThreadMain(LPVOID param) {
   WaitForSingleObject(g_bgWorkToDoEvent, INFINITE);
@@ -206,15 +213,6 @@ void bgProcInit(void) {
     ResumeThread(g_bgProcThread);
   }
 }
-
-// Mac order after bgThreadMain: bgProcAbortAll, bgprocFreeze, bgprocUnFreeze,
-// bgprocIsFrozen, bgprocIsFreezing, bgProcIsBgThread, bgSuspendMain,
-// bgProcClose (then NuFileInitEarly, in nufile_ps_unk.cpp).
-
-// GLOBAL: LEGOBATMAN 0x00b058cc
-volatile int g_bgFrozen;
-// GLOBAL: LEGOBATMAN 0x00b058d0
-volatile int g_bgFreezing;
 
 // FUNCTION: LEGOBATMAN 0x006e2ef0
 void bgProcCancelPending(void) {

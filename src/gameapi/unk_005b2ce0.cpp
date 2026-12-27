@@ -9,6 +9,34 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+// The rest of this TU is the Mac's Spinner file (GizSpinner_Load 0x5b30f0 ..
+// Spinner_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
+// slot.
+
+#include "../batman/batman_types.h"
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "gameanim_unk.h"
+#include "gamecamera_unk.h"
+#include "gameobject_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x0095fe54
+i32 LEGOTHINGSSCENE_TER_SPINBASE = -1;
+// GLOBAL: LEGOBATMAN 0x0095fe58
+i32 LEGOTHINGSSCENE_TER_SPINARM = -1;
+// GLOBAL: LEGOBATMAN 0x0095fe5c
+i16 GizSpinnerGDeb_Fail[3] = {-1, -1, -1};
+// GLOBAL: LEGOBATMAN 0x0095fe64
+char Spinner_OutputNameBuf[14] = "100% Complete";
+// GLOBAL: LEGOBATMAN 0x0095fe74
+i32 spinner_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00ab05ac
+nuhspecial_s g_unk00ab05ac = {0};
+// GLOBAL: LEGOBATMAN 0x00ab05b8
+nuhspecial_s thingsSceneBase = {0};
 
 // FUNCTION: LEGOBATMAN 0x005b2ce0
 static f32 NuFabs(f32 f);
@@ -38,20 +66,6 @@ void Unk_InlineUser_005b2ce0(f32 *v, f32 a, i32 i) {
   NuVec4Copy(v + 4, v);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's Spinner file (GizSpinner_Load 0x5b30f0 ..
-// Spinner_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
-// slot.
-
-#include "../batman/batman_types.h"
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include "../nu2api/nu3d/nuspecial.h"
-#include "gameanim_unk.h"
-#include "gamecamera_unk.h"
-#include "gameobject_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct SPINNERARM_s {
   numtx_s mtx;     // 0x00
@@ -125,9 +139,6 @@ typedef struct SPINNERPROGRESS_s {
   u8 data[0x100];
 } SPINNERPROGRESS;
 
-// GLOBAL: LEGOBATMAN 0x0095fe64
-char Spinner_OutputNameBuf[14] = "100% Complete";
-
 char *NuIToA(i32 value, char *buffer, i32 radix);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -143,8 +154,6 @@ GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end,
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
-nuhspecial_s g_unk00ab05ac;
-nuhspecial_s thingsSceneBase;
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 struct Unk5b2ff0Obj {
@@ -430,13 +439,6 @@ extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 extern "C" i32 NewPlatInst(numtx_s *m, i32 instance);
 
-// GLOBAL: LEGOBATMAN 0x00ab05b8
-extern nuhspecial_s thingsSceneBase;
-// GLOBAL: LEGOBATMAN 0x0095fe54
-i32 LEGOTHINGSSCENE_TER_SPINBASE = -1;
-// GLOBAL: LEGOBATMAN 0x0095fe58
-i32 LEGOTHINGSSCENE_TER_SPINARM = -1;
-
 // from saga legoapi/gizmos/door/gizspinner.cpp
 // FUNCTION: LEGOBATMAN 0x005b3a90
 void GizSpinners_InitTerrain(WORLDINFO_s *world) {
@@ -669,9 +671,6 @@ i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-
-// GLOBAL: LEGOBATMAN 0x0095fe5c
-i16 GizSpinnerGDeb_Fail[3] = {-1, -1, -1};
 
 // FUNCTION: LEGOBATMAN 0x005b45e0
 void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
@@ -1253,7 +1252,6 @@ BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern nuvec_s v000;
 extern nuvec_s v001;
-extern i32 spinner_gizmotype_id;
 
 // FUNCTION: LEGOBATMAN 0x005b53b0
 i32 *GizSpinner_GetBestBoltTarget(void *unused_set, f32 *unused_point,
@@ -1893,9 +1891,6 @@ i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
                           u32 g, u8 *h) {
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x0095fe74
-i32 spinner_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x005b6b00
 ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {

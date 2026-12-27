@@ -650,19 +650,7 @@ typedef struct nufpcomjmp_s {
 } NUFPCOMJMP;
 
 // GLOBAL: LEGOBATMAN 0x0094ec30
-NUFPCOMJMP top_jmp_tab[] = {
-    {"ALBUM", (void (*)(NUFPAR *))NuMusic::xsAlbum},
-    {"ACTION", (void (*)(NUFPAR *))NuMusic::xsAction},
-    {"QUIET", (void (*)(NUFPAR *))NuMusic::xsQuiet},
-    {"OVERLAY", (void (*)(NUFPAR *))NuMusic::xsOverlay},
-    {"SIGNATURE", (void (*)(NUFPAR *))NuMusic::xsSignature},
-    {"CUTSCENE", (void (*)(NUFPAR *))NuMusic::xsCutscene},
-    {"NOMUSIC", (void (*)(NUFPAR *))NuMusic::xsNoMusicC},
-    {"GLOBALATTENUATION", (void (*)(NUFPAR *))NuMusic::xsGlobalAttenuation},
-    {"PATH", (void (*)(NUFPAR *))NuMusic::xsPath},
-    {"STRICT", (void (*)(NUFPAR *))NuMusic::xsStrict},
-    {0, 0},
-};
+extern NUFPCOMJMP top_jmp_tab[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nusound_music.cpp
@@ -854,11 +842,9 @@ void NuQFntPopPrintMode();
 
 extern "C" {
 // GLOBAL: LEGOBATMAN 0x0094eb94
-const char *NuMusicVoiceStatusText[8] = {
-    "IDLE_PENDING",    "IDLE",    "PAUSED_PENDING", "PAUSED",
-    "SEEKING_PENDING", "SEEKING", "PLAYPENDING",    "PLAYING"};
+extern "C" extern const char *NuMusicVoiceStatusText[8];
 // GLOBAL: LEGOBATMAN 0x0094ebb4
-u32 NuMusicDebugColour = 0x80ffffff;
+extern "C" extern u32 NuMusicDebugColour;
 }
 
 // from saga-pc nu2api/nusound_music.cpp
@@ -1289,7 +1275,7 @@ i32 NuMusic::Voice::Play() {
 }
 
 extern const f64 g_unk00851130; // 0.0
-f32 g_unk0094eb90 = 1.0f;       // PCMusicDuckOverride
+extern f32 g_unk0094eb90;
 void NuSound3SetStreamVolume(int which, int vol);
 
 // Voice::SetStatusFn, expanded in place where it was inlined.
@@ -1687,23 +1673,7 @@ void NuMusic::xAttenuation(NUFPAR *parser) {
 // track keyword table
 
 // GLOBAL: LEGOBATMAN 0x0094ebb8
-NUFPCOMJMP track_jmp_tab[] = {
-    {"IDENT", (void (*)(NUFPAR *))NuMusic::xsIdent},
-    {"ID", (void (*)(NUFPAR *))NuMusic::xsIdent},
-    {"IDENT", (void (*)(NUFPAR *))NuMusic::xsIdent},
-    {"INDEX", (void (*)(NUFPAR *))NuMusic::xsIndex},
-    {"IX", (void (*)(NUFPAR *))NuMusic::xsIndex},
-    {"NOMUSIC", (void (*)(NUFPAR *))NuMusic::xsNoMusic},
-    {"STARTPOINT", (void (*)(NUFPAR *))NuMusic::xsIndex},
-    {"NODUCK", (void (*)(NUFPAR *))NuMusic::xsNoDuck},
-    {"DUCK", (void (*)(NUFPAR *))NuMusic::xsDuck},
-    {"LOOPING", (void (*)(NUFPAR *))NuMusic::xsLooping},
-    {"LOOP", (void (*)(NUFPAR *))NuMusic::xsLooping},
-    {"NONLOOPING", (void (*)(NUFPAR *))NuMusic::xsNonLooping},
-    {"NOLOOP", (void (*)(NUFPAR *))NuMusic::xsNonLooping},
-    {"ATTENUATION", (void (*)(NUFPAR *))NuMusic::xsAttenuation},
-    {0, 0},
-};
+extern NUFPCOMJMP track_jmp_tab[];
 
 // FUNCTION: LEGOBATMAN 0x00538c90
 void NuMusic::ParseTrack(i32 track_class, NUFPAR *parser) {
@@ -1821,3 +1791,44 @@ void Unk_00539200(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00539210
 void Unk_00539210(...) {}
+
+// GLOBAL: LEGOBATMAN 0x0094eb90
+f32 g_unk0094eb90 = 1.0f; // PCMusicDuckOverride
+// GLOBAL: LEGOBATMAN 0x0094eb94
+extern "C" const char *NuMusicVoiceStatusText[8] = {
+    "IDLE_PENDING",    "IDLE",    "PAUSED_PENDING", "PAUSED",
+    "SEEKING_PENDING", "SEEKING", "PLAYPENDING",    "PLAYING"};
+// GLOBAL: LEGOBATMAN 0x0094ebb4
+extern "C" extern "C" u32 NuMusicDebugColour = 0x80ffffff;
+// GLOBAL: LEGOBATMAN 0x0094ebb8
+NUFPCOMJMP track_jmp_tab[] = {
+    {"IDENT", (void (*)(NUFPAR *))NuMusic::xsIdent},
+    {"ID", (void (*)(NUFPAR *))NuMusic::xsIdent},
+    {"IDENT", (void (*)(NUFPAR *))NuMusic::xsIdent},
+    {"INDEX", (void (*)(NUFPAR *))NuMusic::xsIndex},
+    {"IX", (void (*)(NUFPAR *))NuMusic::xsIndex},
+    {"NOMUSIC", (void (*)(NUFPAR *))NuMusic::xsNoMusic},
+    {"STARTPOINT", (void (*)(NUFPAR *))NuMusic::xsIndex},
+    {"NODUCK", (void (*)(NUFPAR *))NuMusic::xsNoDuck},
+    {"DUCK", (void (*)(NUFPAR *))NuMusic::xsDuck},
+    {"LOOPING", (void (*)(NUFPAR *))NuMusic::xsLooping},
+    {"LOOP", (void (*)(NUFPAR *))NuMusic::xsLooping},
+    {"NONLOOPING", (void (*)(NUFPAR *))NuMusic::xsNonLooping},
+    {"NOLOOP", (void (*)(NUFPAR *))NuMusic::xsNonLooping},
+    {"ATTENUATION", (void (*)(NUFPAR *))NuMusic::xsAttenuation},
+    {0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x0094ec30
+NUFPCOMJMP top_jmp_tab[] = {
+    {"ALBUM", (void (*)(NUFPAR *))NuMusic::xsAlbum},
+    {"ACTION", (void (*)(NUFPAR *))NuMusic::xsAction},
+    {"QUIET", (void (*)(NUFPAR *))NuMusic::xsQuiet},
+    {"OVERLAY", (void (*)(NUFPAR *))NuMusic::xsOverlay},
+    {"SIGNATURE", (void (*)(NUFPAR *))NuMusic::xsSignature},
+    {"CUTSCENE", (void (*)(NUFPAR *))NuMusic::xsCutscene},
+    {"NOMUSIC", (void (*)(NUFPAR *))NuMusic::xsNoMusicC},
+    {"GLOBALATTENUATION", (void (*)(NUFPAR *))NuMusic::xsGlobalAttenuation},
+    {"PATH", (void (*)(NUFPAR *))NuMusic::xsPath},
+    {"STRICT", (void (*)(NUFPAR *))NuMusic::xsStrict},
+    {0, 0},
+};

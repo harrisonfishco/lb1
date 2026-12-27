@@ -5,6 +5,13 @@
 #include "../nucore/nuapi_unk.h"
 #include "nu3d_types.h"
 #include "pc/pc_types.h"
+#include <math.h>
+#include <stdlib.h>
+
+// GLOBAL: LEGOBATMAN 0x009a18e8
+u32 g_unk009a18e8 = 512;
+// GLOBAL: LEGOBATMAN 0x009a18ec
+u32 g_unk009a18ec = 512;
 
 struct nueffecttex_s;
 
@@ -154,8 +161,6 @@ public:
 struct Unk6e4dd0Tex;
 extern void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width,
                                           i32 height, i32 levels);
-extern u32 g_unk009a18e8;
-extern u32 g_unk009a18ec;
 extern nueffecttex_s *g_unk029f3e5c;
 struct PCEffectTexView;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
@@ -361,9 +366,9 @@ void PC_EFFECT_SURFACE::RestoreResources() {
 }
 
 // GLOBAL: LEGOBATMAN 0x029dcc14
-i32 g_unk029dcc14;
+extern i32 g_unk029dcc14;
 // GLOBAL: LEGOBATMAN 0x029dcc18
-i32 g_unk029dcc18;
+extern i32 g_unk029dcc18;
 struct Unk006fe540Shaders;
 // GLOBAL: LEGOBATMAN 0x029f3e88
 extern Unk006fe540Shaders *g_unk029f3e88;
@@ -476,9 +481,6 @@ void __fastcall Unk_006e8cf0(NuPostFilterGen *self) {
   self->NuPostFilterGen::~NuPostFilterGen();
 }
 
-#include <math.h>
-#include <stdlib.h>
-
 #pragma pack(push, 1)
 struct Unk006e8d00Tga {
   u8 id_length;     // 0x0
@@ -498,7 +500,7 @@ struct Unk006e8d00Tga {
 #pragma pack(pop)
 
 // GLOBAL: LEGOBATMAN 0x029dcc1c
-u32 g_unk029dcc1c;
+extern u32 g_unk029dcc1c;
 extern "C" void d3dxCreateTextureFromFileInMemory(void *data, u32 size,
                                                   void *dest);
 

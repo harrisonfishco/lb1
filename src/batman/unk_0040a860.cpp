@@ -8,9 +8,21 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numath_types.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "leveldata_unk.h"
+#include "worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x0093578c
+static char *Attracto_OutputName = "Filled";
+// GLOBAL: LEGOBATMAN 0x0009be5dc
+i32 g_unk009be5dc = 0;
 
 // FUNCTION: LEGOBATMAN 0x0040a860
 static f32 NuFabs(f32 f);
@@ -37,14 +49,6 @@ void Unk_InlineUser_0040a860(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
-#include "../nu2api/numath/nuvec.h"
-#include "leveldata_unk.h"
-#include "worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 // The rest of this TU is the Mac's Attracto file (saga
 // legoapi/gizmos/traps/attracto.cpp, Attractos_Load .. Attractos_RegisterGizmo
@@ -81,9 +85,6 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
-
-// GLOBAL: LEGOBATMAN 0x0093578c
-static char *Attracto_OutputName = "Filled";
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" i16 EdFileReadShort(void);
@@ -598,9 +599,6 @@ struct Unk0040c0d0Shard {
   u8 f3c_5 : 1;
   char pad3d[0x54 - 0x3d];
 };
-
-// GLOBAL: LEGOBATMAN 0x0009be5dc
-i32 g_unk009be5dc;
 u64 Cheats_CheckFlags(u64 flags);
 extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement,
                                     f32 radius, f32 scale_y, i32 flags,
@@ -1162,10 +1160,5 @@ void FUN_0040ca00(WORLDINFO_s *world, GameObject_s *obj_) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00960954
-i16 g_unk00960954[2] = {0, -1};
-// GLOBAL: LEGOBATMAN 0x00960958
-SHARDSYS g_unk00960958 = {g_unk00960954, {0}, 1};
 // GLOBAL: LEGOBATMAN 0x00960964
-SHARDSYS *ShardSys = &g_unk00960958;
+extern SHARDSYS *ShardSys;

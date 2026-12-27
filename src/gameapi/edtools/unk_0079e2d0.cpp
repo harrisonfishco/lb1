@@ -485,7 +485,7 @@ struct EdRegistry { // size 0x60
 // GLOBAL: LEGOBATMAN 0x009a92f0
 extern EdRegistry theRegistry;
 // GLOBAL: LEGOBATMAN 0x02a12614
-EdSubSystemList g_unk02a12614; // theEdSystem.subsystems
+extern EdSubSystemList g_unk02a12614; // theEdSystem.subsystems
 struct PlaceableObjectType {
   char *name;
   void *object_interface;
@@ -498,7 +498,7 @@ struct PlaceableHelperView {
   void Initialise();
 };
 // GLOBAL: LEGOBATMAN 0x02a12620
-PlaceableHelperView g_unk02a12620; // thePlaceableHelper
+extern PlaceableHelperView g_unk02a12620; // thePlaceableHelper
 
 struct SceneObjectInterface : public EdClassInterface {
   SceneObjectInterface() : scene_id(-1) {}
@@ -1887,7 +1887,7 @@ void SplineHelper::SerialiseObject(EdStream &stream, void *object) {
 i32 SplineHelper::GetObjectCount() { return objects.count; }
 
 // GLOBAL: LEGOBATMAN 0x02a1260c
-i32 g_unk02a1260c;
+extern i32 g_unk02a1260c;
 
 // FUNCTION: LEGOBATMAN 0x0079fd60
 void *SplineHelper::GetNextObject(void *current) {
@@ -3131,7 +3131,7 @@ Placeable *SceneObject::Clone(i32 new_attributes) const {
 // SYNTHETIC: LEGOBATMAN 0x007a22c0 SceneInstance::`scalar deleting destructor'
 
 // GLOBAL: LEGOBATMAN 0x009a9234
-f32 g_unk009a9234 = 0.1f; // saga: SplineMinStep
+extern f32 g_unk009a9234;
 
 // FUNCTION: LEGOBATMAN 0x007a2310
 void SceneObjectHelper::Initialise() {
@@ -4016,9 +4016,9 @@ Unk007a4660Entry *Unk_007a4660(const Unk007a4660Entry *key,
 }
 
 // GLOBAL: LEGOBATMAN 0x02a141a8
-i32 g_unk02a141a8;
+extern i32 g_unk02a141a8;
 // GLOBAL: LEGOBATMAN 0x02a141b0
-Unk007a4660Entry g_unk02a141b0[0x100];
+extern Unk007a4660Entry g_unk02a141b0[0x100];
 
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
@@ -4355,3 +4355,30 @@ i32 FUN_007a46d0(i32 a, i32 b) {
   }
   return record->unknown_04;
 }
+
+// GLOBAL: LEGOBATMAN 0x009a9234
+f32 g_unk009a9234 = 0.1f; // saga: SplineMinStep
+// GLOBAL: LEGOBATMAN 0x009bd9e0
+const char *PcControlText[670] = {0};
+// GLOBAL: LEGOBATMAN 0x02a1260c
+i32 g_unk02a1260c = 0;
+// GLOBAL: LEGOBATMAN 0x02a12610
+i32 g_unk02a12610 = 0;
+// GLOBAL: LEGOBATMAN 0x02a12614
+EdSubSystemList g_unk02a12614 = {0}; // theEdSystem.subsystems
+// GLOBAL: LEGOBATMAN 0x02a12620
+PlaceableHelperView g_unk02a12620 = {0}; // thePlaceableHelper
+// GLOBAL: LEGOBATMAN 0x02a141a8
+i32 g_unk02a141a8 = 0;
+// GLOBAL: LEGOBATMAN 0x02a141b0
+Unk007a4660Entry g_unk02a141b0[0x100];
+// GLOBAL: LEGOBATMAN 0x02a14db0
+f32 animduration_blendouttime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x02a14dc8
+void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *) = 0;
+// GLOBAL: LEGOBATMAN 0x02a14e18
+i32 TempSPosCount = 0;
+// GLOBAL: LEGOBATMAN 0x02a14e20
+NUVEC temp_pos = {0};
+// GLOBAL: LEGOBATMAN 0x02a14f60
+u32 TempSLoc[2] = {0};

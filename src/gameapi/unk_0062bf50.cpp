@@ -5,9 +5,111 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
+#include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 #include "timer_unk.h"
+
+typedef struct MISSIONDATA_s MISSIONDATA;
+typedef struct MISSIONSYS_s {
+  int unk0;                      // 0x00
+  MISSIONDATA *mission;          // 0x04
+  unsigned char timer[0x1d - 8]; // 0x08 TIMER_s
+  unsigned char active;          // 0x1d
+  unsigned char flags;           // 0x1e (bit 0 = pickups, saga-pc missions.h)
+  unsigned char party_count;     // 0x1f
+  short party[1];                // 0x20 characters required
+} MISSIONSYS;
+struct SHADOWMTL_s {
+  u8 pad0[0x40];
+  u32 filter_mode : 4; // 0x40
+  u32 alpha_mode : 2;
+  u32 attrib6 : 2;
+  u32 attrib8 : 2;
+  u32 attrib10 : 2;
+  u32 attrib12 : 2;
+  u32 z_mode : 2;
+  u32 attrib16 : 2;
+  u32 attrib18 : 1;
+  u32 attrib19 : 1;
+  u32 attrib20 : 3;
+  u32 attrib23 : 9;
+  u8 pad44[0x54 - 0x44];
+  f32 f54; // 0x54
+  f32 f58; // 0x58
+  f32 f5c; // 0x5c
+  u8 pad60[0x70 - 0x60];
+  f32 f70; // 0x70
+  u16 tid; // 0x74
+  u16 w76; // 0x76
+  u8 pad78[0x270 - 0x78];
+  u32 flags270; // 0x270
+};
+struct Unk0062c340Entry {
+  i32 a;
+  i32 b;
+  char *name;
+};
+struct MISSIONDATA_s { // saga-pc legoapi/world/mission.h
+  i16 find_character;
+};
+
+// GLOBAL: LEGOBATMAN 0x00964bc4
+f32 ForceGlowTime = 0.1f;
+// GLOBAL: LEGOBATMAN 0x00964bc8
+f32 ForceGlowHoldDuration = 0.1f;
+// GLOBAL: LEGOBATMAN 0x00964bd4
+Unk0062c340Entry g_unk0062c340Table[39] = {
+    {5, 0x0, "GLOW_FORCE_FORCEOBJECT"},
+    {5, 0x0, "GLOW_FORCE_GAMEOBJECT"},
+    {1, 0x1, "GLOW_FORCE_PART"},
+    {4, 0x0, "GLOW_FORCE_GIZMOBLOWUP"},
+    {2, 0x0, "GLOW_FORCE_GIZMOOBSTACLE"},
+    {6, 0x0, "GLOW_CABLE_GAMEOBJECT"},
+    {1, 0x10, "GLOW_CABLE_OBSTACLE"},
+    {6, 0x10, "GLOW_THROW_OBJ"},
+    {1, 0x1, "GLOW_THROW_BLOWUP"},
+    {2, 0x1, "GLOW_THROW_PLUG"},
+    {3, 0x1, "GLOW_THROW_NO_TGT"},
+    {0, 0x4, "GLOW_PICKUP_BLOWUP"},
+    {2, 0x2, "GLOW_PICKUP_PART"},
+    {4, 0x2, "GLOW_PLUG_PLAYERITEM"},
+    {3, 0x2, "GLOW_PLUG_SUPERCARRY"},
+    {3, 0x2, "GLOW_WHIPPICKUP_PLAYERITEM"},
+    {2, 0xa, "GLOW_WHIPPICKUP_SUPERCARRY"},
+    {2, 0x2, "GLOW_WHIPPICKUP_PART"},
+    {4, 0xa, "GLOW_WHIPPER"},
+    {7, 0x4, "GLOW_WHIPOBJ_NEAR"},
+    {1, 0x4, "GLOW_WHIPOBJ_MID"},
+    {1, 0x4, "GLOW_WHIPOBJRUN_FAR"},
+    {1, 0x4, "GLOW_WHIPBLOWUP_NEAR"},
+    {2, 0xc, "GLOW_WHIPBLOWUP_MID"},
+    {2, 0xc, "GLOW_WHIPBLOWUPRUN_FAR"},
+    {2, 0xc, "GLOW_WHIP_AIRCRACK"},
+    {0, 0x4, "GLOW_WHIPOBJ_SPECIAL"},
+    {1, 0x4, "GLOW_BUILDIT"},
+    {8, 0x4, "GLOW_LEVER"},
+    {9, 0x4, "GLOW_DIG"},
+    {10, 0x4, "GLOW_PUZZLE"},
+    {11, 0x4, "GLOW_TECHNO"},
+    {12, 0x4, "GLOW_ITEM_IN_OUT"},
+    {0, 0x4, "GLOW_RAILS_BLOWUP"},
+    {2, 0x1, "GLOW_TELEPORT"},
+    {13, 0x4, "GLOW_TRANSFORM_OBST"},
+    {6, 0x0, "GLOW_TRANSFORM_BLOW"},
+    {2, 0x0, "GLOW_GRABTHROW"},
+    {2, 0x2, 0}};
+// GLOBAL: LEGOBATMAN 0x00964e54
+i32 g_unk00964e54 = 1;
+// GLOBAL: LEGOBATMAN 0x00acd7f4
+SHADOWMTL_s *CharShadowMtl = 0;
+// GLOBAL: LEGOBATMAN 0x00acd7f8
+MISSIONSYS *MissionSys = 0;
+// GLOBAL: LEGOBATMAN 0x00acd7fc
+u8 *g_unk00acd7fc = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0062be60
@@ -44,52 +146,8 @@ void Unk0062bf20_Init(Unk0062bf20 *p) {
 // FUNCTION: LEGOBATMAN 0x0062bf50
 bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item) { return p->field_b68 == 0; }
 
-typedef struct MISSIONDATA_s MISSIONDATA;
-
-typedef struct MISSIONSYS_s {
-  int unk0;                      // 0x00
-  MISSIONDATA *mission;          // 0x04
-  unsigned char timer[0x1d - 8]; // 0x08 TIMER_s
-  unsigned char active;          // 0x1d
-  unsigned char flags;           // 0x1e (bit 0 = pickups, saga-pc missions.h)
-  unsigned char party_count;     // 0x1f
-  short party[1];                // 0x20 characters required
-} MISSIONSYS;
-
-// GLOBAL: LEGOBATMAN 0x00acd7f8
-extern MISSIONSYS *MissionSys;
-
 struct TIMER_s;
 void ResetTimer(TIMER_s *timer, float time);
-
-struct SHADOWMTL_s {
-  u8 pad0[0x40];
-  u32 filter_mode : 4; // 0x40
-  u32 alpha_mode : 2;
-  u32 attrib6 : 2;
-  u32 attrib8 : 2;
-  u32 attrib10 : 2;
-  u32 attrib12 : 2;
-  u32 z_mode : 2;
-  u32 attrib16 : 2;
-  u32 attrib18 : 1;
-  u32 attrib19 : 1;
-  u32 attrib20 : 3;
-  u32 attrib23 : 9;
-  u8 pad44[0x54 - 0x44];
-  f32 f54; // 0x54
-  f32 f58; // 0x58
-  f32 f5c; // 0x5c
-  u8 pad60[0x70 - 0x60];
-  f32 f70; // 0x70
-  u16 tid; // 0x74
-  u16 w76; // 0x76
-  u8 pad78[0x270 - 0x78];
-  u32 flags270; // 0x270
-};
-
-// GLOBAL: LEGOBATMAN 0x00acd7f4
-extern SHADOWMTL_s *CharShadowMtl;
 
 numtl_s *NuMtlCreate3D(i32 count);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
@@ -99,8 +157,6 @@ struct Unk_0062c5b0Entry {
   i32 v[3];
 };
 struct Unk0062c340Entry;
-// GLOBAL: LEGOBATMAN 0x00964bd4
-extern Unk0062c340Entry g_unk0062c340Table[];
 
 struct Unk0062c0f0Target {
   char pad0[0x148];
@@ -385,12 +441,6 @@ struct Unk0062c340 {
   u8 idx;
 };
 
-struct Unk0062c340Entry {
-  i32 a;
-  i32 b;
-  char *name;
-};
-
 struct Unk0062c240Target {
   char pad0[0x71];
   u8 f71;
@@ -651,9 +701,6 @@ static char *FUN_0062c5e0(char *obj) {
   }
   return 0;
 }
-
-#include "../nu2api/numath/nuvec.h"
-#include "../nu2api/numath/nuvec_api.h"
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z,
                                     u32 mask);
@@ -812,9 +859,6 @@ void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
 void FUN_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);
 void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
-#include "fadesys_unk.h"
-extern f32 ForceGlowTime;
-extern f32 ForceGlowHoldDuration;
 extern i32 MiniCutCam;
 
 extern ADDGAMEMSG AddGameMsg_Default;
@@ -1014,8 +1058,6 @@ void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   NuMtlUpdate((numtl_s *)CharShadowMtl);
 }
 
-#include "../nu2api/numath/nuvec.h"
-
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 typedef struct CHARACTER_SHADOW_RESET_SLOT { // size 0x14
   NUVEC position;                            // 0x00
@@ -1198,9 +1240,6 @@ void FUN_0062d160(void) {
       packet->shadows[count].position.y = 2000000.0f;
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00964e54
-extern i32 g_unk00964e54;
 extern i32 g_unk009604ec, g_unk009604f0, g_unk009604f4;
 
 struct Unk42e480;
@@ -1349,12 +1388,6 @@ i32 Missions_PartyAvailable(MISSIONSYS *ms) {
   return 1;
 }
 
-#include "gameobject_unk.h"
-
-struct MISSIONDATA_s { // saga-pc legoapi/world/mission.h
-  i16 find_character;
-};
-
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
@@ -1437,45 +1470,3 @@ i32 Missions_PickupsOff(MISSIONSYS *ms) {
   }
   return 1;
 }
-
-// GLOBAL: LEGOBATMAN 0x00964bd4
-Unk0062c340Entry g_unk0062c340Table[39] = {
-    {5, 0x0, "GLOW_FORCE_FORCEOBJECT"},
-    {5, 0x0, "GLOW_FORCE_GAMEOBJECT"},
-    {1, 0x1, "GLOW_FORCE_PART"},
-    {4, 0x0, "GLOW_FORCE_GIZMOBLOWUP"},
-    {2, 0x0, "GLOW_FORCE_GIZMOOBSTACLE"},
-    {6, 0x0, "GLOW_CABLE_GAMEOBJECT"},
-    {1, 0x10, "GLOW_CABLE_OBSTACLE"},
-    {6, 0x10, "GLOW_THROW_OBJ"},
-    {1, 0x1, "GLOW_THROW_BLOWUP"},
-    {2, 0x1, "GLOW_THROW_PLUG"},
-    {3, 0x1, "GLOW_THROW_NO_TGT"},
-    {0, 0x4, "GLOW_PICKUP_BLOWUP"},
-    {2, 0x2, "GLOW_PICKUP_PART"},
-    {4, 0x2, "GLOW_PLUG_PLAYERITEM"},
-    {3, 0x2, "GLOW_PLUG_SUPERCARRY"},
-    {3, 0x2, "GLOW_WHIPPICKUP_PLAYERITEM"},
-    {2, 0xa, "GLOW_WHIPPICKUP_SUPERCARRY"},
-    {2, 0x2, "GLOW_WHIPPICKUP_PART"},
-    {4, 0xa, "GLOW_WHIPPER"},
-    {7, 0x4, "GLOW_WHIPOBJ_NEAR"},
-    {1, 0x4, "GLOW_WHIPOBJ_MID"},
-    {1, 0x4, "GLOW_WHIPOBJRUN_FAR"},
-    {1, 0x4, "GLOW_WHIPBLOWUP_NEAR"},
-    {2, 0xc, "GLOW_WHIPBLOWUP_MID"},
-    {2, 0xc, "GLOW_WHIPBLOWUPRUN_FAR"},
-    {2, 0xc, "GLOW_WHIP_AIRCRACK"},
-    {0, 0x4, "GLOW_WHIPOBJ_SPECIAL"},
-    {1, 0x4, "GLOW_BUILDIT"},
-    {8, 0x4, "GLOW_LEVER"},
-    {9, 0x4, "GLOW_DIG"},
-    {10, 0x4, "GLOW_PUZZLE"},
-    {11, 0x4, "GLOW_TECHNO"},
-    {12, 0x4, "GLOW_ITEM_IN_OUT"},
-    {0, 0x4, "GLOW_RAILS_BLOWUP"},
-    {2, 0x1, "GLOW_TELEPORT"},
-    {13, 0x4, "GLOW_TRANSFORM_OBST"},
-    {6, 0x0, "GLOW_TRANSFORM_BLOW"},
-    {2, 0x0, "GLOW_GRABTHROW"},
-    {2, 0x2, 0}};

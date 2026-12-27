@@ -7,6 +7,37 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
+struct IndexEntryView {
+  char *name;
+  i32 *idx;
+};
+
+// GLOBAL: LEGOBATMAN 0x00967964
+char *g_unk00967964 = "EDSPLINE v. ";
+// GLOBAL: LEGOBATMAN 0x00967968
+i32 g_unk00967968 = -2;
+// GLOBAL: LEGOBATMAN 0x0096796c
+i32 g_unk0096796c = -1;
+// GLOBAL: LEGOBATMAN 0x00ad1fc8
+static IndexEntryView *g_unk00ad1fc8 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1fcc
+i32 g_unk00ad1fcc = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1fd0
+i32 dat_00ad1fd0 = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fd4
+i32 g_unk00ad1fd4 = g_unk0096796c;
+// Spline type ids, unset until edSpline_RegisterSplineTypes runs.
+// GLOBAL: LEGOBATMAN 0x00ad1fd8
+i32 g_unk00ad1fd8 = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fdc
+i32 g_unk00ad1fdc = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fe0
+i32 g_unk00ad1fe0 = g_unk0096796c;
+// GLOBAL: LEGOBATMAN 0x00ad1fe4
+i32 g_unk00ad1fe4 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1fe8
+i32 g_unk00ad1fe8 = 0;
+
 // FUNCTION: LEGOBATMAN 0x0065e670
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -33,26 +64,6 @@ i32 edSpline_GetSplinePtr(WORLDINFO_s *p_, i32 i) {
   char *p = (char *)p_;
   return *(i32 *)(*(char **)(p + 0x481c) + i * 24);
 }
-
-struct IndexEntryView {
-  char *name;
-  i32 *idx;
-};
-i32 g_unk00967968 = -2;
-i32 g_unk0096796c = -1;
-static IndexEntryView *g_unk00ad1fc8;
-i32 g_unk00ad1fcc;
-// Spline type ids, unset until edSpline_RegisterSplineTypes runs.
-// GLOBAL: LEGOBATMAN 0x00ad1fd8
-i32 g_unk00ad1fd8 = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fdc
-i32 g_unk00ad1fdc = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fd0
-i32 dat_00ad1fd0 = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fd4
-i32 g_unk00ad1fd4 = g_unk0096796c;
-// GLOBAL: LEGOBATMAN 0x00ad1fe0
-i32 g_unk00ad1fe0 = g_unk0096796c;
 
 // FUNCTION: LEGOBATMAN 0x0065e6e0
 void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
@@ -121,9 +132,6 @@ extern "C" char EdFileReadChar(void);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 extern "C" void *memset(void *dst, int c, unsigned int n);
-
-// GLOBAL: LEGOBATMAN 0x00967964
-char *g_unk00967964 = "EDSPLINE v. ";
 
 // FUNCTION: LEGOBATMAN 0x0065e780
 i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
@@ -428,7 +436,6 @@ struct Unk65efe0Obj {
   i32 count;
   Unk65efe0Entry *entries;
 };
-i32 g_unk00ad1fe4;
 i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 // FUNCTION: LEGOBATMAN 0x0065efe0
@@ -459,9 +466,8 @@ void FUN_0065efe0(Unk65efe0Obj *obj) {
     }
   }
 }
-
-i32 g_unk00ad1fe8;
-i32 g_unk009cac60;
+// GLOBAL: LEGOBATMAN 0x009cac60
+extern i32 g_unk009cac60;
 
 struct Unk65f0d0Hdr {
   short count;

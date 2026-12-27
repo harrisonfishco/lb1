@@ -4,6 +4,10 @@
 #include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00ad3c20
+extern "C" extern "C" u8 NuShaderKeyHash[16] = {0};
 
 // FUNCTION: LEGOBATMAN 0x006935c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -366,8 +370,6 @@ PC_SHADER_KEY_VERTEX::PC_SHADER_KEY_VERTEX(i32 vertex_flags) {
   bytes[3] = vertex_flags >> 24;
 }
 
-#include <string.h>
-
 // TCS layout, from saga-pc nu2api/nu3d/ShaderObjectKey.h
 class PC_SHADER_KEY_BYTES {
 public:
@@ -381,11 +383,9 @@ public:
 PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() { memset(this, 0, sizeof(*this)); }
 
 // GLOBAL: LEGOBATMAN 0x0099a98c
-u32 ShaderProgramHashPC[4] = {0xd77b321a, 0xcb8728ea, 0x7756387b, 0xa06153ad};
+extern u32 ShaderProgramHashPC[4];
 
-extern "C" {
-u8 NuShaderKeyHash[16];
-}
+extern "C" {}
 
 class CRC16 {
 public:

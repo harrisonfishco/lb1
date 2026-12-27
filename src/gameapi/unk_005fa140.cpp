@@ -48,8 +48,10 @@ typedef struct AREAX {
   f32 icon_scale;
 } AREAX;
 
-i16 g_unk009629c8 = 300;
-i16 g_unk009629cc = 600;
+// GLOBAL: LEGOBATMAN 0x009629c8
+extern i16 g_unk009629c8;
+// GLOBAL: LEGOBATMAN 0x009629cc
+extern i16 g_unk009629cc;
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
@@ -67,8 +69,10 @@ void Unk_005fa130(char *path);
 
 struct AREADATA_s;
 extern AREADATA_s *ADataList;
-i32 g_unk00aca598;
-i32 g_unk00aca59c;
+// GLOBAL: LEGOBATMAN 0x00aca598
+extern i32 g_unk00aca598;
+// GLOBAL: LEGOBATMAN 0x00aca59c
+extern i32 g_unk00aca59c;
 i32 InStory(void);
 
 // FUNCTION: LEGOBATMAN 0x005fa160

@@ -420,7 +420,7 @@ struct ChainOwnerB {
   }
 };
 // GLOBAL: LEGOBATMAN 0x02a125cc
-ChainOwnerB *g_unk02a125cc;
+extern ChainOwnerB *g_unk02a125cc;
 
 struct Unk_00795f40_s {
   u8 unk_00[0x30];
@@ -869,9 +869,9 @@ void BaseEditor::Initialise(VARIPTR &begin, VARIPTR &finish, i32 value) {
 __int64 NuFilePos(i32 file);
 
 // GLOBAL: LEGOBATMAN 0x02a12598
-i32 g_unk02a12598[8]; // saga BaseEditor::blockStart
+extern i32 g_unk02a12598[8]; // saga BaseEditor::blockStart
 // GLOBAL: LEGOBATMAN 0x02a125b8
-i32 g_unk02a125b8; // saga BaseEditor::blockDepth
+extern i32 g_unk02a125b8; // saga BaseEditor::blockDepth
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00796620
@@ -1074,7 +1074,7 @@ void ClassEditor::Unk7969f0() {
 }
 
 // GLOBAL: LEGOBATMAN 0x009a9224
-f32 g_unk009a9224 = 50.0f;
+extern f32 g_unk009a9224;
 
 // FUNCTION: LEGOBATMAN 0x00796a30
 void Unk_00796a30(f32 value) { g_unk009a9224 = value; }
@@ -1109,7 +1109,7 @@ NUMTL *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
 
 // GLOBAL: LEGOBATMAN 0x02a12590
-NUMTL *EdDrawMtl[2];
+extern NUMTL *EdDrawMtl[2];
 
 // saga EdDrawBegin's first-use material setup; LB1 splits it off.
 // FUNCTION: LEGOBATMAN 0x00796af0
@@ -1166,7 +1166,7 @@ struct NUANGVEC {
 };
 
 // GLOBAL: LEGOBATMAN 0x02a125c8
-NUMTX *NewMtx;
+extern NUMTX *NewMtx;
 
 // from saga-pc editor/edlevelall.cpp (EdDrawMtx)
 // FUNCTION: LEGOBATMAN 0x00796be0
@@ -1554,7 +1554,7 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x009a9228
-char *EdLevelFileExtension = ".led";
+extern char *EdLevelFileExtension;
 // GLOBAL: LEGOBATMAN 0x009a92e0
 extern ClassEditor theClassEditor;
 
@@ -1915,7 +1915,7 @@ i32 PlaceableHelper::IsEditorObject(ClassObject &object) {
 
 // Value type ids registered by the class editor.
 // GLOBAL: LEGOBATMAN 0x02a125d8
-i32 g_unk02a125d8; // "Char"
+extern i32 g_unk02a125d8; // "Char"
 // GLOBAL: LEGOBATMAN 0x02a125dc
 extern i32 g_unk02a125dc; // "Short"
 extern i32 g_unk02a125e0;
@@ -2397,3 +2397,28 @@ void Unk_DtorUsers() {
 #pragma inline_depth(0)
 void Unk_InlineUser_00798d40(EdString *s) { s->EdString::~EdString(); }
 #pragma inline_depth()
+
+// GLOBAL: LEGOBATMAN 0x009a9224
+f32 g_unk009a9224 = 50.0f;
+// GLOBAL: LEGOBATMAN 0x009a9228
+char *EdLevelFileExtension = ".led";
+// GLOBAL: LEGOBATMAN 0x02a12590
+NUMTL *EdDrawMtl[2] = {0};
+// GLOBAL: LEGOBATMAN 0x02a12598
+i32 g_unk02a12598[8] = {0}; // saga BaseEditor::blockStart
+// GLOBAL: LEGOBATMAN 0x02a125b8
+i32 g_unk02a125b8 = 0; // saga BaseEditor::blockDepth
+// GLOBAL: LEGOBATMAN 0x02a125c8
+NUMTX *NewMtx = 0;
+// GLOBAL: LEGOBATMAN 0x02a125cc
+ChainOwnerB *g_unk02a125cc = 0;
+// GLOBAL: LEGOBATMAN 0x02a125d8
+i32 g_unk02a125d8 = 0; // "Char"
+// GLOBAL: LEGOBATMAN 0x02a125dc
+i32 g_unk02a125dc = 0;
+// GLOBAL: LEGOBATMAN 0x02a125e0
+i32 g_unk02a125e0 = 0;
+// GLOBAL: LEGOBATMAN 0x02a125e4
+i32 g_unk02a125e4 = 0;
+// GLOBAL: LEGOBATMAN 0x02a125e8
+i32 g_unk02a125e8 = 0;

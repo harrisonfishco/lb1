@@ -1,8 +1,33 @@
 // gameapi/unk_00631d30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameobject_unk.h"
+
+// TCS layout, from saga-pc legoapi/shovesys.cpp
+typedef struct shove_object_s { // size 0x18
+  nuhspecial_s *special;        // 0x00
+  NUVEC position;               // 0x04
+  f32 radius;                   // 0x10
+  i16 platform_id;              // 0x14
+  i16 padding;                  // 0x16
+} SHOVE_OBJECT;
+// TCS layout, from saga-pc legoapi/shovesys.cpp
+typedef struct shove_system_s { // size 0x184
+  SHOVE_OBJECT objects[16];     // 0x000
+  i32 count;                    // 0x180
+} SHOVE_SYSTEM;
+
+// GLOBAL: LEGOBATMAN 0x00965124
+f32 ShoveMaximumSpeed = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00965128
+f32 ShoveMaximumPenetration = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0096512c
+f32 ShoveCollisionExpansion = 0.1f;
+// GLOBAL: LEGOBATMAN 0x00acd818
+static SHOVE_SYSTEM ShoveSystem = {0};
 
 // FUNCTION: LEGOBATMAN 0x00631d30
 static f32 NuFabs(f32 f);
@@ -16,32 +41,11 @@ void Unk_InlineUser_00631d30(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#include "gameobject_unk.h"
-
-#include "../nu2api/nu3d/nuspecial.h"
-
-// TCS layout, from saga-pc legoapi/shovesys.cpp
-typedef struct shove_object_s { // size 0x18
-  nuhspecial_s *special;        // 0x00
-  NUVEC position;               // 0x04
-  f32 radius;                   // 0x10
-  i16 platform_id;              // 0x14
-  i16 padding;                  // 0x16
-} SHOVE_OBJECT;
-
-// TCS layout, from saga-pc legoapi/shovesys.cpp
-typedef struct shove_system_s { // size 0x184
-  SHOVE_OBJECT objects[16];     // 0x000
-  i32 count;                    // 0x180
-} SHOVE_SYSTEM;
-
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
-
-static SHOVE_SYSTEM ShoveSystem = {0};
 
 // FUNCTION: LEGOBATMAN 0x00631d70
 void ResetShoveSystem(void) { ShoveSystem.count = 0; }
@@ -68,13 +72,6 @@ extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
 i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
                       NUVEC *start, NUVEC *end, f32 expansion,
                       NUVEC *intersection);
-
-// GLOBAL: LEGOBATMAN 0x00965124
-f32 ShoveMaximumSpeed = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00965128
-f32 ShoveMaximumPenetration = 0.1f;
-// GLOBAL: LEGOBATMAN 0x0096512c
-f32 ShoveCollisionExpansion = 0.1f;
 
 // GameObject_s fields that gameobject_unk.h does not name yet.
 struct ShoveGameObjectView {

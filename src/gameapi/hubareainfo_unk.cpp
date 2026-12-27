@@ -10,29 +10,22 @@
 #include <stddef.h>
 #include <string.h>
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00618070
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 struct nugspline_s {
   i16 len; // 0x00
   u8 pad02[8 - 2];
   nuvec_s *pts; // 0x08
 };
-
 // Raw view: only the area index is evidenced.
 struct HIAREADATA_s {
   u8 pad00[0x84];
   u8 index; // 0x84
 };
-
 // Raw view of LEVELDATA_s: only the episode is evidenced.
 struct HILEVELDATA_s {
   u8 pad00[0x1a];
   u8 episode; // 0x1a
   u8 pad1b[0x20 - 0x1b];
 };
-
 // 0x40 bytes, terminated by a NULL area name.
 typedef struct HUBAREAINFO_s {
   char *area;    // 0x00
@@ -52,7 +45,6 @@ typedef struct HUBAREAINFO_s {
   GIZMO_s *camera_gizmo;      // 0x38
   nugspline_s *camera_spline; // 0x3c
 } HUBAREAINFO;
-
 // 0x3c bytes, terminated by episode -1.
 typedef struct HUBEPISODEINFO_s {
   i16 episode;             // 0x00
@@ -68,16 +60,67 @@ typedef struct HUBEPISODEINFO_s {
   u32 sp2[3];              // 0x2c, an nuhspecial_s
   nugspline_s *spline_ptr; // 0x38
 } HUBEPISODEINFO;
+struct LEVELDATA_s;
+struct Hub4988f0Obj;
+i32 GetUnk00aca8b4();
+
+// GLOBAL: LEGOBATMAN 0x00963894
+i32 hub_new_level = -1;
+// GLOBAL: LEGOBATMAN 0x00963898
+i32 last_hub_area = -1;
+// GLOBAL: LEGOBATMAN 0x0096389c
+i32 hub_from_superstory = -1;
+// GLOBAL: LEGOBATMAN 0x009638a0
+i32 g_unk009638a0 = -1;
+// GLOBAL: LEGOBATMAN 0x009638a4
+i32 hub_startoutsidebonusdoor_area = -1;
+// GLOBAL: LEGOBATMAN 0x009638a8
+i32 hub_from_arcade = -1;
+// GLOBAL: LEGOBATMAN 0x009638ac
+LEVELDATA_s *(*g_unk009638ac)(i32) = (LEVELDATA_s * (*)(i32)) GetUnk00aca8b4;
+// GLOBAL: LEGOBATMAN 0x00acb6a4
+f32 HubEpisodeTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb6a8
+i32 HubArea = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6ac
+f32 HubAreaTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00acb6b0
+i32 HubLastArea = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6b4
+f32 g_unk00acb6b4[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00acb6bc
+i32 RenderHubFromCutscenePlayer = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6c0
+i32 g_unk00acb6c0 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6c4
+i32 (*g_unk00acb6c4)(void) = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6c8
+Hub4988f0Obj *g_unk00acb6c8 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6d0
+i16 **g_unk00acb6d0 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6d4
+i16 **g_unk00acb6d4 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6d8
+i32 g_unk00acb6d8 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6dc
+i32 g_unk00acb6dc = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6e0
+LEVELDATA_s *g_unk00acb6e0 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6e4
+HUBAREAINFO *g_unk00acb6e4 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6e8
+HUBEPISODEINFO *g_unk00acb6e8 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb710
+GameObject_s *g_unk00acb710 = 0; // CutDeadVehiclePlayer
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00618070
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 AREADATA_s *Area_FindByName(char *name, i32 *index);
 i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 a, i32 b);
-
-// GLOBAL: LEGOBATMAN 0x00acb6e4
-HUBAREAINFO *g_unk00acb6e4;
-// GLOBAL: LEGOBATMAN 0x00acb6e8
-HUBEPISODEINFO *g_unk00acb6e8;
 struct AREASAVE_s;
 // GLOBAL: LEGOBATMAN 0x00aca594
 extern AREASAVE_s *Game_AreaSave; // per-area progress, 12 bytes each
@@ -86,8 +129,6 @@ extern i32 EPISODECOUNT;
 struct EDATA_s;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern EDATA_s *EDataList; // level data list, 0x20 bytes each
-
-struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca8b4
 extern LEVELDATA_s *BatcaveLevelE;
 
@@ -264,18 +305,10 @@ struct HIDOORLEVEL_s {
 };
 struct DOOR_s;
 extern AREADATA_s *ADataList;
-// GLOBAL: LEGOBATMAN 0x00963898
-i32 last_hub_area = -1;
-// GLOBAL: LEGOBATMAN 0x00963894
-i32 hub_new_level = -1;
 // GLOBAL: LEGOBATMAN 0x009630b4
 extern i32 g_unk009630b4; // door menu for bonus areas
 // GLOBAL: LEGOBATMAN 0x009630b8
 extern i32 g_unk009630b8; // door menu otherwise
-// GLOBAL: LEGOBATMAN 0x00acb6ac
-extern f32 HubAreaTime;
-// GLOBAL: LEGOBATMAN 0x00acb6a4
-extern f32 HubEpisodeTime;
 // GLOBAL: LEGOBATMAN 0x00a97c58
 extern f32 MainRenderTargetTime;
 void MakeMenuPacket();
@@ -361,9 +394,6 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
   }
   return players;
 }
-
-struct Hub4988f0Obj;
-extern Hub4988f0Obj *g_unk00acb6c8; // current hub episode (worldmap_unk.cpp)
 
 // FUNCTION: LEGOBATMAN 0x00618690
 i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {

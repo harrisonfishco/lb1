@@ -13,8 +13,52 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
+
+struct Slot40d5f0 {
+  i32 id;
+  char pad4[0x14 - 4];
+};
+struct Group40d5f0 { // size 0x190
+  union {
+    Slot40d5f0 slots[19];
+    struct {
+      char pad0[0x164];
+      i32 owner; // 0x164
+      char pad168[0x174 - 0x168];
+      i32 f174;
+      char pad178[0x184 - 0x178];
+      i16 f184;
+      i16 f186;
+    };
+  };
+  u8 count;  // 0x188
+  u8 active; // 0x189
+  char pad18a[0x190 - 0x18a];
+};
+
+// GLOBAL: LEGOBATMAN 0x00851574
+char g_unk00851574[4] = {-62, -79};
+// GLOBAL: LEGOBATMAN 0x00935884
+i32 g_unk00935884 = 1;
+// GLOBAL: LEGOBATMAN 0x00935888
+f32 g_unk00935888 = 3.25f;
+// GLOBAL: LEGOBATMAN 0x0093588c
+f32 g_unk0093588c = 3.5f;
+// GLOBAL: LEGOBATMAN 0x00935890
+f32 g_unk00935890 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x009be678
+Group40d5f0 DAT_009be678[8] = {0};
+// GLOBAL: LEGOBATMAN 0x009bf2f8
+u32 g_unk009bf2f8[8][0x210] = {0};
+// GLOBAL: LEGOBATMAN 0x009c34f8
+i32 g_unk009c34f8 = 0;
+// GLOBAL: LEGOBATMAN 0x009c34fc
+i32 g_unk009c34fc = 0;
+// GLOBAL: LEGOBATMAN 0x009c3500
+f32 g_unk009c3500 = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x0040d270
 static f32 NuFabs(f32 f);
@@ -74,32 +118,6 @@ struct Unk0040e190Obj {
   char pad1[0x9db - 0x58];
   u8 type;
 };
-
-struct Slot40d5f0 {
-  i32 id;
-  char pad4[0x14 - 4];
-};
-
-struct Group40d5f0 { // size 0x190
-  union {
-    Slot40d5f0 slots[19];
-    struct {
-      char pad0[0x164];
-      i32 owner; // 0x164
-      char pad168[0x174 - 0x168];
-      i32 f174;
-      char pad178[0x184 - 0x178];
-      i16 f184;
-      i16 f186;
-    };
-  };
-  u8 count;  // 0x188
-  u8 active; // 0x189
-  char pad18a[0x190 - 0x18a];
-};
-
-// GLOBAL: LEGOBATMAN 0x009be678
-Group40d5f0 DAT_009be678[8];
 
 // FUNCTION: LEGOBATMAN 0x0040d5f0
 static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
@@ -161,8 +179,6 @@ static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
   b->f170 = GameTimer.time_elapsed;
   return 2;
 }
-
-#include "../nu2api/numath/nuvec.h"
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
@@ -231,7 +247,7 @@ extern i16 g_unk00936418;
 // GLOBAL: LEGOBATMAN 0x00936420
 extern i16 g_unk00936420;
 // GLOBAL: LEGOBATMAN 0x009ca814
-i32 g_unk009ca814;
+extern i32 g_unk009ca814;
 struct Unk4208f0Level;
 // GLOBAL: LEGOBATMAN 0x009ca870
 extern Unk4208f0Level *g_unk009ca870;
@@ -1047,8 +1063,6 @@ void SelectModeValues(i32 mode, i16 *a, i16 *b) {
   }
 }
 
-char g_unk00851574[4] = {-62, -79};
-
 // FUNCTION: LEGOBATMAN 0x0040f3a0
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name) {
   if (mode == g_unk009363c0 || mode == (i16)g_unk009364e4) {
@@ -1106,8 +1120,10 @@ extern GameObject_s *Player[8];
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-i32 g_unk009ca7bc;
-i32 g_unk009ca7c0;
+// GLOBAL: LEGOBATMAN 0x009ca7bc
+extern i32 g_unk009ca7bc;
+// GLOBAL: LEGOBATMAN 0x009ca7c0
+extern i32 g_unk009ca7c0;
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
 struct Unk40f480Sys {
@@ -1212,8 +1228,6 @@ i32 Batarang_UpdateHint(void *hint) {
   }
   return 0;
 }
-
-#include "../nu2api/numath/nuvec.h"
 void KeepPointOnScreen(NUVEC *position, NUVEC *velocity);
 
 struct Unk40f840Obj {
@@ -1330,11 +1344,6 @@ void Unk0040fa30(char *obj, ADDGAMEMSG *msg, u8 alpha, f32 scale) {
   msg->alpha = alpha;
   AddGameMsg(msg);
 }
-
-// GLOBAL: LEGOBATMAN 0x00935884
-i32 g_unk00935884 = 1;
-// GLOBAL: LEGOBATMAN 0x00935888
-f32 g_unk00935888 = 3.25f;
 extern char *g_unk00936e6c[5];
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
@@ -1748,11 +1757,8 @@ struct Unk410fe0Ent {
   u8 pad18b;
   u32 pad18c;
 };
-
-// GLOBAL: LEGOBATMAN 0x009c3500
-f32 g_unk009c3500;
 // GLOBAL: LEGOBATMAN 0x009363e8
-u16 g_unk009363e8 = 65535;
+extern u16 g_unk009363e8;
 // GLOBAL: LEGOBATMAN 0x00936438
 extern i16 g_unk00936438;
 // GLOBAL: LEGOBATMAN 0x009363fc
@@ -1763,22 +1769,14 @@ extern LEVELDATA_s *g_unk009ca7cc;
 struct GravityLevel;
 // GLOBAL: LEGOBATMAN 0x009ca80c
 extern GravityLevel *g_unk009ca80c;
-// GLOBAL: LEGOBATMAN 0x00935890
-f32 g_unk00935890 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00ac7460
 extern i32 g_unk00ac7460;
 // GLOBAL: LEGOBATMAN 0x009612e4
 extern f32 Unk009612e4;
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
-// GLOBAL: LEGOBATMAN 0x009c34fc
-i32 g_unk009c34fc;
 // GLOBAL: LEGOBATMAN 0x00ac73a8
 extern i32 g_unk00ac73a8;
-// GLOBAL: LEGOBATMAN 0x009bf2f8
-u32 g_unk009bf2f8[8][0x210];
-// GLOBAL: LEGOBATMAN 0x0093588c
-f32 g_unk0093588c = 3.5f;
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
 

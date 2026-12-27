@@ -7,14 +7,6 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x005dfcf0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005dfcf0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's Ledge file (Ledges_Load ..
 // Ledges_RegisterGizmo 0x5e0750, then the Ledge_* move code); callbacks
 // named by their RegisterGizmo slot.
@@ -24,6 +16,7 @@ void Unk_InlineUser_005dfcf0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "gamecamera_unk.h"
+#include <math.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,6 +34,58 @@ typedef struct LEDGETYPE_s {
   nuhspecial_s special;     // 0x28
   nuhspecial_s hot_special; // 0x34
 } LEDGETYPE;
+
+// GLOBAL: LEGOBATMAN 0x00961394
+i32 ledge_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00961398
+LEDGETYPE LedgeTypes[8] = {
+    {"ledge_5", "8", -1, 56, 1, {-0.3048f, 0.0f, 0.0f}, {0.3048f, 0.0f, 0.0f}},
+    {"ledge_1", "4", -1, 52, 1, {-0.1524f, 0.0f, 0.0f}, {0.1524f, 0.0f, 0.0f}},
+    {"ledge_2", "2", -1, 50, 1, {-0.0762f, 0.0f, 0.0f}, {0.0762f, 0.0f, 0.0f}},
+    {"ledge_3",
+     "inner",
+     -1,
+     105,
+     0,
+     {-0.1524f, 0.0f, 0.0f},
+     {0.0f, 0.0f, -0.1524f},
+     16384,
+     8192},
+    {"ledge_4",
+     "outer",
+     -1,
+     111,
+     0,
+     {-0.1524f, 0.0f, 0.0f},
+     {0.0f, 0.0f, 0.1524f},
+     49152,
+     24576},
+    {"ledge_6",
+     "end",
+     -1,
+     101,
+     1,
+     {-0.03048f, 0.0f, 0.0f},
+     {0.03048f, 0.0f, 0.0f}},
+    {"ledge_7", "3", -1, 51, 1, {-0.1143f, 0.0f, 0.0f}, {0.1143f, 0.0f, 0.0f}},
+    {"ledge_8", "1", -1, 49, 1, {-0.0381f, 0.0f, 0.0f}, {0.0381f, 0.0f, 0.0f}}};
+// GLOBAL: LEGOBATMAN 0x00961598
+static char *Ledge_OutputNames[2] = {"CanUse", "Occupied"};
+// GLOBAL: LEGOBATMAN 0x009615a0
+f32 g_unk009615a0 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x009615a4
+i32 g_unk009615a4 = 1;
+// GLOBAL: LEGOBATMAN 0x00961664
+i32 g_unk00961664 = -1;
+// GLOBAL: LEGOBATMAN 0x00ac7468
+i32 g_unk00ac7468 = 0;
+
+// FUNCTION: LEGOBATMAN 0x005dfcf0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_005dfcf0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct LEDGE_s {
   char name[8];           // 0x00
@@ -73,9 +118,6 @@ typedef struct LEDGEPROGRESS_s {
   u32 active[8];  // 0x00
   u32 visible[8]; // 0x20
 } LEDGEPROGRESS;
-
-// GLOBAL: LEGOBATMAN 0x00961398
-extern LEDGETYPE LedgeTypes[8];
 // GLOBAL: LEGOBATMAN 0x0096048c
 extern i32 g_unk0096048c;
 // GLOBAL: LEGOBATMAN 0x00ab3960
@@ -102,9 +144,6 @@ extern nuvec_s v001;
 extern nugscn_s *area_scene;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-
-// GLOBAL: LEGOBATMAN 0x00961598
-static char *Ledge_OutputNames[2] = {"CanUse", "Occupied"};
 
 extern "C" i32 EdFileReadInt(void);
 extern "C" char EdFileReadChar(void);
@@ -438,9 +477,6 @@ void Ledges_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00961394
-i32 ledge_gizmotype_id = -1;
-
 // FUNCTION: LEGOBATMAN 0x005e0750
 ADDGIZMOTYPE *Ledges_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00961650
@@ -512,9 +548,6 @@ struct Unk5e0970Obj {
   char pad68[0x1dc - 0x68];
   f32 f1dc;
 };
-f32 g_unk009615a0 = 2.0f;
-
-#include <math.h>
 
 struct Unk5e0870Cam {
   char pad0[8];
@@ -568,9 +601,6 @@ static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5e0970Obj *obj) {
     return 1;
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x00ac7468
-i32 g_unk00ac7468;
 struct Unk5e09e0Obj {
   char pad0[0x1fc];
   u32 f1fc;
@@ -937,8 +967,6 @@ done:
 extern i16 g_unk00961900;
 // GLOBAL: LEGOBATMAN 0x00961904
 extern i16 g_unk00961904;
-// GLOBAL: LEGOBATMAN 0x009615a4
-i32 g_unk009615a4 = 1;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -1380,8 +1408,6 @@ struct AIPATHCNXHELPER_s *
 AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
-// GLOBAL: LEGOBATMAN 0x00961664
-i32 g_unk00961664 = -1;
 
 // FUNCTION: LEGOBATMAN 0x005e1f10
 void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
@@ -1429,36 +1455,3 @@ void AddLedgeHelper(WORLDINFO_s *world_, Unk5e1f10Link *link, i32 id, i32 a,
 
 // FUNCTION: LEGOBATMAN 0x005e20b0
 void Unk_005e20b0(void) {}
-
-// GLOBAL: LEGOBATMAN 0x00961398
-LEDGETYPE LedgeTypes[8] = {
-    {"ledge_5", "8", -1, 56, 1, {-0.3048f, 0.0f, 0.0f}, {0.3048f, 0.0f, 0.0f}},
-    {"ledge_1", "4", -1, 52, 1, {-0.1524f, 0.0f, 0.0f}, {0.1524f, 0.0f, 0.0f}},
-    {"ledge_2", "2", -1, 50, 1, {-0.0762f, 0.0f, 0.0f}, {0.0762f, 0.0f, 0.0f}},
-    {"ledge_3",
-     "inner",
-     -1,
-     105,
-     0,
-     {-0.1524f, 0.0f, 0.0f},
-     {0.0f, 0.0f, -0.1524f},
-     16384,
-     8192},
-    {"ledge_4",
-     "outer",
-     -1,
-     111,
-     0,
-     {-0.1524f, 0.0f, 0.0f},
-     {0.0f, 0.0f, 0.1524f},
-     49152,
-     24576},
-    {"ledge_6",
-     "end",
-     -1,
-     101,
-     1,
-     {-0.03048f, 0.0f, 0.0f},
-     {0.03048f, 0.0f, 0.0f}},
-    {"ledge_7", "3", -1, 51, 1, {-0.1143f, 0.0f, 0.0f}, {0.1143f, 0.0f, 0.0f}},
-    {"ledge_8", "1", -1, 49, 1, {-0.0381f, 0.0f, 0.0f}, {0.0381f, 0.0f, 0.0f}}};

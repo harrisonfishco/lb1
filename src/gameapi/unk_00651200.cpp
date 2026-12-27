@@ -6,8 +6,56 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "fadesys_unk.h"
 #include "gameapi_types.h"
 #include "sfx_unk.h"
+#include <stddef.h>
+#include <stdio.h>
+
+struct CreditsType { // size 0x18
+  const char *name;
+  f32 scale;            // 0x04
+  f32 width;            // 0x08
+  u8 default_colour[4]; // 0x0c
+  u8 colour[4];         // 0x10
+  u8 pad14[3];
+  u8 type; // 0x17
+};
+struct CreditsEntry {
+  char *name;
+  f32 x, y, z;
+  u8 b10, b11, b12, b13, b14;
+  signed char type; // 0x15
+  u16 flags;
+};
+
+// GLOBAL: LEGOBATMAN 0x00966c34
+static f32 Credits_Duration = 120.0f;
+// GLOBAL: LEGOBATMAN 0x00966c38
+static i32 CreditsThreeColumns = 1;
+// GLOBAL: LEGOBATMAN 0x00966c40
+static CreditsType CreditsTypes[6] = {
+    {"heading", 0.4f, 1.65f, {255, 255, 255, 128}},
+    {"company", 0.6f, 1.65f, {255, 255, 255, 128}},
+    {"title", 0.45f, 0.825f, {255, 255, 255, 128}},
+    {"name", 0.45f, 0.825f, {255, 255, 255, 128}},
+    {"credit", 0.45f, 1.65f, {255, 255, 255, 128}},
+    {"thanks", 0.3f, 0.5f, {255, 255, 255, 128}},
+};
+// GLOBAL: LEGOBATMAN 0x00ad1a58
+CreditsEntry *g_unk00ad1a58 = 0; // CreditList
+// GLOBAL: LEGOBATMAN 0x00ad1a5c
+i32 g_unk00ad1a5c = 0; // CreditCount
+// GLOBAL: LEGOBATMAN 0x00ad1a60
+f32 CreditsTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad1a64
+f32 CreditsSize = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad1a68
+f32 CreditsFinishedTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad1a6c
+i32 CreditsFlag = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1a70
+f32 CreditsAlpha = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x00651200
 static f32 NuFabs(f32 f);
@@ -24,40 +72,6 @@ void Unk_InlineUser_00651200(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#include <stddef.h>
-#include <stdio.h>
-
-// GLOBAL: LEGOBATMAN 0x00ad1a70
-f32 CreditsAlpha;
-
-// GLOBAL: LEGOBATMAN 0x00ad1a6c
-i32 CreditsFlag;
-
-static f32 Credits_Duration = 120.0f;
-
-// GLOBAL: LEGOBATMAN 0x00966c38
-static i32 CreditsThreeColumns = 1;
-
-struct CreditsType { // size 0x18
-  const char *name;
-  f32 scale;            // 0x04
-  f32 width;            // 0x08
-  u8 default_colour[4]; // 0x0c
-  u8 colour[4];         // 0x10
-  u8 pad14[3];
-  u8 type; // 0x17
-};
-
-// GLOBAL: LEGOBATMAN 0x00966c40
-static CreditsType CreditsTypes[6] = {
-    {"heading", 0.4f, 1.65f, {255, 255, 255, 128}},
-    {"company", 0.6f, 1.65f, {255, 255, 255, 128}},
-    {"title", 0.45f, 0.825f, {255, 255, 255, 128}},
-    {"name", 0.45f, 0.825f, {255, 255, 255, 128}},
-    {"credit", 0.45f, 1.65f, {255, 255, 255, 128}},
-    {"thanks", 0.3f, 0.5f, {255, 255, 255, 128}},
-};
-
 // FUNCTION: LEGOBATMAN 0x006512e0
 CreditsType *CreditsFindType(const char *name) {
   for (i32 i = 0; i < 6; i++) {
@@ -67,23 +81,10 @@ CreditsType *CreditsFindType(const char *name) {
   }
   return NULL;
 }
-
-// GLOBAL: LEGOBATMAN 0x00ad1a60
-f32 CreditsTime;
-// GLOBAL: LEGOBATMAN 0x00ad1a68
-f32 CreditsFinishedTime;
 struct LEVELDATA_s;
 extern LEVELDATA_s *LastLData;
 extern LEVELDATA_s *STATUS_LDATA;
 void BackDrop_ResetColours(void);
-
-struct CreditsEntry {
-  char *name;
-  f32 x, y, z;
-  u8 b10, b11, b12, b13, b14;
-  signed char type; // 0x15
-  u16 flags;
-};
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 NUFPAR *NuFParCreate(char *filename);
@@ -154,12 +155,6 @@ char *Text_GetLanguagePath(i32 language);
 void Unk_006511f0(char *line);
 // GLOBAL: LEGOBATMAN 0x0095eb8c
 extern i32 Text_Language; // language
-// GLOBAL: LEGOBATMAN 0x00ad1a58
-CreditsEntry *g_unk00ad1a58; // CreditList
-// GLOBAL: LEGOBATMAN 0x00ad1a5c
-i32 g_unk00ad1a5c; // CreditCount
-// GLOBAL: LEGOBATMAN 0x00ad1a64
-f32 CreditsSize;
 
 static f32 CreditsFabs(f32 f) {
   f32 rv;
@@ -440,7 +435,6 @@ struct MENU_s {
   u8 pad0[0x44];
   u32 buttons_pressed; // 0x44
 };
-#include "fadesys_unk.h"
 struct LEVELDATA_s;
 struct OPTIONSSAVE_s;
 

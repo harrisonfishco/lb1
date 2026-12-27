@@ -10,7 +10,15 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../pcsettings_unk.h"
 
+struct NUTIME_ {
+  u32 low;
+  i32 high;
+};
+
+// GLOBAL: LEGOBATMAN 0x0094e494
 i32 g_unk0094e494 = -4;
+// GLOBAL: LEGOBATMAN 0x009d6d0c
+NUTIME_ g_unk009d6d0c = {0};
 
 // FUNCTION: LEGOBATMAN 0x00532494
 i32 GetUnk0094e494() { return g_unk0094e494; }
@@ -128,13 +136,6 @@ struct Unk_00532a20_s {
 
 // FUNCTION: LEGOBATMAN 0x00532a20
 void Unk_00532a20_s::Set(i32 v) { value = v; }
-
-struct NUTIME_ {
-  u32 low;
-  i32 high;
-};
-// GLOBAL: LEGOBATMAN 0x009d6d0c
-NUTIME_ g_unk009d6d0c;
 struct nutime_s;
 void NuTimeGet(nutime_s *t);
 void NuTimeSub(nutime_s *t, nutime_s *a, nutime_s *b);

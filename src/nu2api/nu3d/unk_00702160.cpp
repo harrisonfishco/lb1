@@ -6,6 +6,26 @@
 #include "../nucore/nuapi_unk.h"
 #include "../nucore/nustring.h"
 #include "../numath/numtx_api.h"
+#include "../numath/nuvec.h"
+#include "nulightstate_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x009a22f0
+u32 g_unk009a22f0[8] = {0x361b000, 0x1b0d8, 0x6c36000, 0x361b0,
+                        0x6c3600,  13851,   0xd86c00,  27702};
+// GLOBAL: LEGOBATMAN 0x009a2310
+i32 g_unk009a2310[8] = {13, 4, 14, 5, 10, 1, 11, 2};
+// GLOBAL: LEGOBATMAN 0x009a2330
+u8 g_unk009a2330[4] = {104, 11, 208, 22};
+// GLOBAL: LEGOBATMAN 0x009a2334
+i32 g_unk009a2334 = 1;
+// GLOBAL: LEGOBATMAN 0x009a2338
+f32 g_unk009a2338 = 0.02f;
+// GLOBAL: LEGOBATMAN 0x009a233c
+f32 g_unk009a233c = 0.005f;
+// GLOBAL: LEGOBATMAN 0x009a2340
+f32 g_unk009a2340 = 110.0f;
+// GLOBAL: LEGOBATMAN 0x009a2344
+f32 g_unk009a2344 = 1.0f;
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -48,8 +68,6 @@ void NuEdgeAAFilterGen::render() {}
 
 extern const f32 g_unk008510a4;
 
-u8 g_unk009a2330[4] = {104, 11, 208, 22};
-
 // FUNCTION: LEGOBATMAN 0x007021e0
 static i32 FUN_007021e0(i32 n, const i16 *p) {
   i32 hash = n;
@@ -89,10 +107,6 @@ static i32 FUN_007021e0(i32 n, const i16 *p) {
   hash += hash >> 6;
   return hash;
 }
-
-u32 g_unk009a22f0[8] = {0x361b000, 0x1b0d8, 0x6c36000, 0x361b0,
-                        0x6c3600,  13851,   0xd86c00,  27702};
-i32 g_unk009a2310[8] = {13, 4, 14, 5, 10, 1, 11, 2};
 
 struct Unk7022b0Entry {
   i32 value;
@@ -625,8 +639,6 @@ bool FUN_007037d0(Unk703350View *a, f32 *v, f32 *out) {
   }
   return false;
 }
-
-#include "../numath/nuvec.h"
 struct Unk703f10Obj {
   char pad[0x20c];
   void *f20c;
@@ -638,7 +650,6 @@ extern f32 g_unkadf700;
 extern f32 g_unkadf704;
 // GLOBAL: LEGOBATMAN 0x00adf708
 extern f32 g_unkadf708;
-#include "nulightstate_unk.h"
 extern PcGlobalLightingState PCGlobalLightingState;
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,

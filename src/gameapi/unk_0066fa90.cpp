@@ -6,14 +6,6 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x0066fa90
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0066fa90(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's GizRandom file (saga
 // legoapi/gizmos/trigger/gizrandom.cpp, GizRandom_GetMaxGizmos ..
 // GizRandom_RegisterGizmo 0x66fd30).
@@ -21,6 +13,16 @@ void Unk_InlineUser_0066fa90(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x00968284
+i32 gizrandom_gizmotype_id = -1;
+
+// FUNCTION: LEGOBATMAN 0x0066fa90
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_0066fa90(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct GIZRANDOM_s {
   char name[0x10];       // 0x00
@@ -38,9 +40,6 @@ typedef struct GIZRANDOMSYS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
-
-// GLOBAL: LEGOBATMAN 0x00968284
-i32 gizrandom_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x0066fab0
 i32 GizRandom_GetMaxGizmos(void *world_ptr) {

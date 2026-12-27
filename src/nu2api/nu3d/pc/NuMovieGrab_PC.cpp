@@ -6,11 +6,23 @@
 #include "../../nucore/nuapi_unk.h"
 #include "../../nucore/numem.h"
 #include "../../nucore/nustub.h"
+#include "../../numath/numtx.h"
+#include "../../numath/numtx_api.h"
+#include "../../numath/nuvec.h"
+#include "../../numath/nuvec4.h"
 #include "../nu3d_types.h"
+#include "../nudisplaylist_unk.h"
 #include "../nurndrlibscene.h"
 #include "../nurndrstat.h"
 #include "pc_types.h"
 #include <stdio.h>
+
+// GLOBAL: LEGOBATMAN 0x009a1958
+f32 RndrStateTransformScale = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00b05940
+__declspec(align(16)) NUMTX RndrStateScaledTransform = {0};
+// GLOBAL: LEGOBATMAN 0x00b05984
+i32 g_unk00b05984 = 0;
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
@@ -46,15 +58,15 @@ i32 NuInstSurfGeom::DestroyPS() {
 }
 
 // GLOBAL: LEGOBATMAN 0x029dcc11
-char g_nuScreenDumpPending;
+extern char g_nuScreenDumpPending;
 // GLOBAL: LEGOBATMAN 0x029d1048
-char *g_nuScreenDumpName;
+extern char *g_nuScreenDumpName;
 // GLOBAL: LEGOBATMAN 0x029d104c
-i32 g_nuScreenDumpIndex;
+extern i32 g_nuScreenDumpIndex;
 // GLOBAL: LEGOBATMAN 0x029d1050
-i32 g_nuScreenDumpUnk029d1050;
+extern i32 g_nuScreenDumpUnk029d1050;
 // GLOBAL: LEGOBATMAN 0x029d1054
-i32 g_nuScreenDumpUnk029d1054;
+extern i32 g_nuScreenDumpUnk029d1054;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(i32 a, i32 b);
 int NuFileOpen(char *path, int mode);
@@ -243,11 +255,6 @@ i32 FUN_006e90b0(GeomStrip *g, i32 count) {
   ((MovieVB *)g->indices)->vtbl->Unlock((MovieVB *)g->indices);
   return 1;
 }
-
-#include "../../numath/nuvec4.h"
-
-#include "../../numath/numtx_api.h"
-#include "../../numath/nuvec.h"
 
 // TCS layout, from saga-pc nu2api/nucore/nuvuvectype.h
 struct VuVec { // size 0x10
@@ -801,10 +808,10 @@ union PC_HG_SHADOW_STATE { // size 0xc
 };
 
 // GLOBAL: LEGOBATMAN 0x029f462c
-f32 g_rndr_29f462c;
+extern f32 g_rndr_29f462c;
 
 // GLOBAL: LEGOBATMAN 0x029f4628
-f32 g_rndr_29f4628;
+extern f32 g_rndr_29f4628;
 
 struct RndrV3;
 // GLOBAL: LEGOBATMAN 0x029dcc34
@@ -819,7 +826,8 @@ struct Unk006ea580Surface {
   u16 width;
   u16 height;
 };
-i32 g_unk029dcc24;
+// GLOBAL: LEGOBATMAN 0x029dcc24
+extern i32 g_unk029dcc24;
 struct GRAPHICS_RENDER_TEXTURE;
 GRAPHICS_RENDER_TEXTURE *g_unk029dcc28;
 
@@ -827,7 +835,8 @@ struct Unk006ea3e0Surface {
   char pad0[0x34];
   i32 f34;
 };
-i32 g_unk029dcc2c;
+// GLOBAL: LEGOBATMAN 0x029dcc2c
+extern i32 g_unk029dcc2c;
 extern "C" void PCDeviceClear(u32 count, const struct RECT *rectangles,
                               u32 flags, u32 colour, f32 depth, u32 stencil);
 
@@ -869,7 +878,8 @@ struct Unk006ea520Obj {
   char pad0[0x30];
   i32 f30;
 };
-i32 g_unk_009a2194 = -1;
+// GLOBAL: LEGOBATMAN 0x009a2194
+extern i32 g_unk_009a2194;
 struct nueffecttex_s;
 extern nueffecttex_s *g_unk029dcc08;
 void FUN_006ea4b0(Unk006ea520Obj *obj);
@@ -978,8 +988,6 @@ void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance,
   g_rndr_299658c = ((colour >> 1) & 0x007f7f7fu) + (colour & 0xff000000u) * 2u;
 }
 
-#include "../../numath/numtx.h"
-
 // TCS layout, from saga-pc nu2api/nustencilshadows_PC.h
 struct PC_HG_SHADOW_PACKET { // size 0x68
   NUMTX matrix;              // 0x00
@@ -998,23 +1006,28 @@ struct PC_HG_SHADOW_PACKET { // size 0x68
   u8 sequence;               // 0x67
 };
 
-i32 PCShadowPacketSequence;
+// GLOBAL: LEGOBATMAN 0x029f4624
+extern i32 PCShadowPacketSequence;
 
 struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
 
 // GLOBAL: LEGOBATMAN 0x029f4630
-i32 PCShadowPacketCount;
+extern i32 PCShadowPacketCount;
 
-i32 g_unk029dcc50;
+// GLOBAL: LEGOBATMAN 0x029dcc50
+extern i32 g_unk029dcc50;
 extern "C" void PCDeviceReleaseTexture(void **texture);
 struct UnkIBuf;
 extern UnkIBuf *g_unk029dcc44;
 
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, void *data,
                                           u32 stride);
-i32 g_unk029f4634;
-u32 g_unk029f4638;
-u32 g_unk029f463c;
+// GLOBAL: LEGOBATMAN 0x029f4634
+extern i32 g_unk029f4634;
+// GLOBAL: LEGOBATMAN 0x029f4638
+extern u32 g_unk029f4638;
+// GLOBAL: LEGOBATMAN 0x029f463c
+extern u32 g_unk029f463c;
 extern u32 *g_unk029e3c58;
 extern i32 *g_unk029ee870;
 
@@ -1246,7 +1259,8 @@ struct Unk6eac90Obj {
   Unk6eac90Group *groups;
   u8 disabled;
 };
-i32 g_unk009a727c = 1;
+// GLOBAL: LEGOBATMAN 0x009a727c
+extern i32 g_unk009a727c;
 
 // FUNCTION: LEGOBATMAN 0x006eac90
 void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
@@ -1270,8 +1284,6 @@ void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
     }
   }
 }
-
-#include "../nudisplaylist_unk.h"
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 
@@ -1279,7 +1291,7 @@ extern UnkAnimSceneList PCDisplaySceneList;
 u8 *Unk_006ead80(void) { return ((u8 *)&PCDisplaySceneList.particles); }
 
 // GLOBAL: LEGOBATMAN 0x029ee87c
-i32 g_unk029ee87c;
+extern i32 g_unk029ee87c;
 // GLOBAL: LEGOBATMAN 0x029dcac4
 extern i32 g_unk029dcac4;
 struct DLVertexGroupCursor;
@@ -1836,11 +1848,7 @@ void FUN_006eb840(char *p);
 void FUN_006eb8a0(void) { FUN_006eb840((char *)&render_state); }
 
 // GLOBAL: LEGOBATMAN 0x029960d0
-__declspec(align(16)) NUMTX RndrStateTransform;
-// GLOBAL: LEGOBATMAN 0x00b05940
-__declspec(align(16)) NUMTX RndrStateScaledTransform;
-// GLOBAL: LEGOBATMAN 0x009a1958
-f32 RndrStateTransformScale = 1.0f;
+extern NUMTX RndrStateTransform;
 
 // FUNCTION: LEGOBATMAN 0x006eb8b0
 u8 *Unk_006eb8b0(void) { return ((u8 *)&render_state); }

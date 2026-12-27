@@ -5,6 +5,11 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
 
+// GLOBAL: LEGOBATMAN 0x00ad0c0c
+i32 g_unk00ad0c0c = 0;
+// GLOBAL: LEGOBATMAN 0x00ad0c10
+u32 *g_unk00ad0c10 = 0;
+
 // FUNCTION: LEGOBATMAN 0x006410f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -129,8 +134,6 @@ char *Unk_FindItemByIds(i32 id) {
   return 0;
 }
 
-u32 *g_unk00ad0c10;
-
 // FUNCTION: LEGOBATMAN 0x006412f0
 void Unk_006412f0(void) {
   g_itemMask = 0xffffffff;
@@ -145,8 +148,6 @@ i32 Unk_ItemMaskTest(char *item) {
     return 0;
   return (g_itemMask & (1u << i)) != 0;
 }
-
-extern u32 *g_unk00ad0c10;
 
 // FUNCTION: LEGOBATMAN 0x00641360
 char *Suits_CollectedFlags(u32 mask) {
@@ -207,9 +208,10 @@ struct Unk641450Obj {
 void Hint_SetComplete(i32 id);
 extern i32 g_unk00960db0;
 extern i32 g_unk00960db4;
-i32 g_unk00966474 = -1;
-i32 g_unk00966478 = -1;
-i32 g_unk00ad0c0c;
+// GLOBAL: LEGOBATMAN 0x00966474
+extern i32 g_unk00966474;
+// GLOBAL: LEGOBATMAN 0x00966478
+extern i32 g_unk00966478;
 
 // FUNCTION: LEGOBATMAN 0x00641450
 void FUN_00641450(Unk641450Obj *o) {

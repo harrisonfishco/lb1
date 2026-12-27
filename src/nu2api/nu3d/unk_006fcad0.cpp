@@ -150,22 +150,28 @@ struct nushaderprogram_s;
 extern nushaderprogram_s *g_unk029f3e2c;
 struct Unk006fe540Shaders;
 extern Unk006fe540Shaders *g_unk029f3e38;
-i32 g_unk029f3e3c;
+// GLOBAL: LEGOBATMAN 0x029f3e3c
+extern i32 g_unk029f3e3c;
 struct Unk006fe540Shaders;
-Unk006fe540Shaders *g_unk029f3e44;
+// GLOBAL: LEGOBATMAN 0x029f3e44
+extern Unk006fe540Shaders *g_unk029f3e44;
 struct nushaderprogram_s;
 extern nushaderprogram_s *g_unk029f3e48;
 struct Unk006fe540Shaders;
 extern Unk006fe540Shaders *g_unk029f3e4c;
 struct Unk006fe540Shaders;
 extern Unk006fe540Shaders *g_unk029f3e50;
-i32 g_unk029f3e54;
+// GLOBAL: LEGOBATMAN 0x029f3e54
+extern i32 g_unk029f3e54;
 struct nushaderprogram_s;
 // GLOBAL: LEGOBATMAN 0x029dcbf8
 nushaderprogram_s *blurSM1Program;
-i32 g_unk029dcbfc;
-i32 g_unk029dcc00;
-i32 g_unk029dcc04;
+// GLOBAL: LEGOBATMAN 0x029dcbfc
+extern i32 g_unk029dcbfc;
+// GLOBAL: LEGOBATMAN 0x029dcc00
+extern i32 g_unk029dcc00;
+// GLOBAL: LEGOBATMAN 0x029dcc04
+extern i32 g_unk029dcc04;
 void Unk_006ffb40(void);
 
 // FUNCTION: LEGOBATMAN 0x006fc350

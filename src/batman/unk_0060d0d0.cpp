@@ -5,6 +5,116 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "leveldata_unk.h"
+
+struct nufpcomjmp_s;
+
+// GLOBAL: LEGOBATMAN 0x00963184
+i32 g_unk00963184 = 100;
+// GLOBAL: LEGOBATMAN 0x00963188
+i32 levspl_i_start = -1;
+// GLOBAL: LEGOBATMAN 0x0096318c
+i32 levspl_i_startcam = -1;
+// GLOBAL: LEGOBATMAN 0x00963190
+i32 g_unk00963190 = -1;
+// GLOBAL: LEGOBATMAN 0x00963194
+i32 PlayerStartSplineIndex = -1;
+// GLOBAL: LEGOBATMAN 0x00963198
+i32 LEVOBJREF_FIRSTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x0096319c
+i32 LEVOBJREF_LASTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a0
+i32 LEVOBJREF_FIRSTREFOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a4
+i32 LEVOBJREF_LASTREFOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a8
+i32 g_unk009631a8 = -1; // frame special index
+// GLOBAL: LEGOBATMAN 0x009631ac
+i32 g_unk009631ac = -1;
+// GLOBAL: LEGOBATMAN 0x009631b0
+i32 g_unk009631b0 = -1;
+// GLOBAL: LEGOBATMAN 0x009631b4
+i32 g_unk009631b4 = -1;
+// GLOBAL: LEGOBATMAN 0x009631b8
+i32 g_unk009631b8 = -1;
+// GLOBAL: LEGOBATMAN 0x009631bc
+i32 g_unk009631bc = -1;
+// GLOBAL: LEGOBATMAN 0x009631c0
+i32 g_unk009631c0 = -1;
+// GLOBAL: LEGOBATMAN 0x009631c4
+i32 g_unk009631c4 = -1;
+// GLOBAL: LEGOBATMAN 0x009631c8
+i32 g_unk009631c8 = -1;
+// GLOBAL: LEGOBATMAN 0x009631cc
+i32 g_unk009631cc = -1;
+// GLOBAL: LEGOBATMAN 0x009631d0
+i32 g_unk009631d0 = -1;
+// GLOBAL: LEGOBATMAN 0x009631d4
+i32 g_unk009631d4 = -1;
+// GLOBAL: LEGOBATMAN 0x009631d8
+i32 g_unk009631d8 = -1;
+// GLOBAL: LEGOBATMAN 0x009631dc
+i32 g_unk009631dc = -1;
+// GLOBAL: LEGOBATMAN 0x009631e0
+i32 g_unk009631e0 = -1;
+// GLOBAL: LEGOBATMAN 0x009631e4
+i32 g_unk009631e4 = -1;
+// GLOBAL: LEGOBATMAN 0x009631e8
+i32 g_unk009631e8 = -1;
+// GLOBAL: LEGOBATMAN 0x009631ec
+i32 g_unk009631ec = -1;
+// GLOBAL: LEGOBATMAN 0x009631f0
+i32 g_unk009631f0 = -1;
+// GLOBAL: LEGOBATMAN 0x009631f4
+i32 g_unk009631f4 = -1;
+// GLOBAL: LEGOBATMAN 0x009631f8
+i32 g_unk009631f8 = -1;
+// GLOBAL: LEGOBATMAN 0x009631fc
+i32 g_unk009631fc = -1;
+// GLOBAL: LEGOBATMAN 0x00963200
+i32 g_unk00963200[9] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+// GLOBAL: LEGOBATMAN 0x00963224
+i32 g_unk00963224 = -1;
+// GLOBAL: LEGOBATMAN 0x00963228
+i32 g_unk00963228 = -1;
+// GLOBAL: LEGOBATMAN 0x0096322c
+i32 g_unk0096322c = -1;
+// GLOBAL: LEGOBATMAN 0x00963230
+i32 g_unk00963230 = -1;
+// GLOBAL: LEGOBATMAN 0x00963234
+i32 g_unk00963234 = -1;
+// GLOBAL: LEGOBATMAN 0x00963238
+i32 g_unk00963238 = -1;
+// GLOBAL: LEGOBATMAN 0x0096323c
+i32 g_unk0096323c = -1;
+// GLOBAL: LEGOBATMAN 0x00963240
+i32 g_unk00963240 = -1;
+// GLOBAL: LEGOBATMAN 0x00963244
+i32 LevSafePlatID[2] = {-1, -1};
+// GLOBAL: LEGOBATMAN 0x00963274
+i32 g_unk00963274 = -1;
+// GLOBAL: LEGOBATMAN 0x00aca8ac
+LEVELDATA *g_unk00aca8ac = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8b0
+LEVELDATA *g_unk00aca8b0 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8b4
+LEVELDATA_s *BatcaveLevelE = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8b8
+LEVELDATA_s *BatcaveLevelA = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8bc
+LEVELDATA_s *STATUS_LDATA = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8c0
+LEVELDATA_s *CREDITS_LDATA = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8c4
+i32 g_unk00aca8c4 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8c8
+i32 g_unk00aca8c8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8cc
+nufpcomjmp_s *g_unk00aca8cc = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8d0
+i32 g_unk_00aca8d0 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca8d8
+i32 LEVELSPLINECOUNT = 0;
 
 // FUNCTION: LEGOBATMAN 0x0060d0d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -12,19 +122,11 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_0060d0d0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-struct nufpcomjmp_s;
-// GLOBAL: LEGOBATMAN 0x00aca8cc
-nufpcomjmp_s *g_unk00aca8cc;
-// GLOBAL: LEGOBATMAN 0x00aca8d0
-i32 g_unk_00aca8d0;
 // FUNCTION: LEGOBATMAN 0x0060d0f0
 void Unk_SetPair_0060d0f0(i32 a, i32 b) {
   (*(i32 *)&g_unk00aca8cc) = a;
   g_unk_00aca8d0 = b;
 }
-
-#include "leveldata_unk.h"
 
 struct NuPadUnk006dd5b0;
 void NuFParDestroy(nufpar_s *p);
@@ -36,13 +138,6 @@ int NuStrICmp(const char *a, const char *b);
 int NuStrLen(const char *s);
 int NuStrCpy(char *dst, const char *src);
 void Unk_0060d010(...);
-
-// GLOBAL: LEGOBATMAN 0x00963184
-i32 g_unk00963184 = 100;
-// GLOBAL: LEGOBATMAN 0x00aca8ac
-LEVELDATA *g_unk00aca8ac;
-// GLOBAL: LEGOBATMAN 0x00aca8b0
-LEVELDATA *g_unk00aca8b0;
 
 // FUNCTION: LEGOBATMAN 0x0060d110
 LEVELDATA *Levels_ConfigureList(char *path, VARIPTR *buffer,

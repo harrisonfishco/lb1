@@ -4,13 +4,42 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+#include "../gameapi/fadesys_unk.h"
+#include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/playerprogress_unk.h"
+#include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nucamera.h"
+#include "../nu2api/numath/nuvec.h"
+
+// GLOBAL: LEGOBATMAN 0x00936b74
+i32 g_unk00936b74 = 3;
+// GLOBAL: LEGOBATMAN 0x00936b78
+i32 g_unk00936b78 = 1;
+// GLOBAL: LEGOBATMAN 0x00936b7c
+i8 DropInPendingPlayer = -1;
+// GLOBAL: LEGOBATMAN 0x00936b7d
+i8 DropInConfigurationPlayer = -1;
+// GLOBAL: LEGOBATMAN 0x00936c58
+u8 g_unk00936c58[2] = {5, 5};
+// GLOBAL: LEGOBATMAN 0x00936c5c
+i16 g_unk00936c5c[2] = {-1, -1};
+// GLOBAL: LEGOBATMAN 0x00936c64
+f32 g_unk00936c64 = 0.02f;
+// GLOBAL: LEGOBATMAN 0x00936c68
+f32 g_unk00936c68 = 0.1f;
+// GLOBAL: LEGOBATMAN 0x00936c6c
+f32 g_unk00936c6c = 0.01f;
+// GLOBAL: LEGOBATMAN 0x00936c70
+f32 g_unk00936c70 = 0.1f;
+
 extern "C" NUCAMERA global_camera;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-f32 DrawGameObjectsVehicleFarClip = 50.0f;
-f32 DrawGameObjectsFarClip = 20.0f;
+// GLOBAL: LEGOBATMAN 0x00936398
+extern f32 DrawGameObjectsVehicleFarClip;
+// GLOBAL: LEGOBATMAN 0x00936394
+extern f32 DrawGameObjectsFarClip;
 void NuCameraSet(i32 a);
 extern "C" void DrawGameObjectsDraw(i32 a);
 
@@ -110,11 +139,11 @@ extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x00ab3790
-nuvec_s plr_lastpos;
+extern nuvec_s plr_lastpos;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 // GLOBAL: LEGOBATMAN 0x009ca890
-void *g_unk009ca890;
+extern void *g_unk009ca890;
 // GLOBAL: LEGOBATMAN 0x009364f8
 extern u16 g_unk009364f8;
 
@@ -309,13 +338,13 @@ extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00ab398c
-i32 UsePlayerList;
+extern i32 UsePlayerList;
 // GLOBAL: LEGOBATMAN 0x00ab36f8
-i16 PlayerList[8];
+extern i16 PlayerList[8];
 // GLOBAL: LEGOBATMAN 0x00aca274
 extern i16 Area_PlayerIDList[];
 // GLOBAL: LEGOBATMAN 0x009ca960
-i32 LevelChangesInArea;
+extern i32 LevelChangesInArea;
 struct APICHARACTERMODELLIST_s;
 // GLOBAL: LEGOBATMAN 0x00aca288
 extern APICHARACTERMODELLIST_s Area_StoryModelList[];
@@ -324,7 +353,7 @@ extern i32 g_unk009629c4;
 // GLOBAL: LEGOBATMAN 0x00aca34c
 extern i32 g_unk00aca34c;
 // GLOBAL: LEGOBATMAN 0x00ab37a0
-char g_unk00ab37a0[8][0x38];
+extern char g_unk00ab37a0[8][0x38];
 struct Group40d5f0;
 // GLOBAL: LEGOBATMAN 0x009be678
 extern Group40d5f0 DAT_009be678[8];
@@ -337,7 +366,7 @@ Unk42d220Score g_unk009c594c[2];
 // GLOBAL: LEGOBATMAN 0x009631f0
 extern i32 g_unk009631f0;
 // GLOBAL: LEGOBATMAN 0x009c62d8
-char g_unk009c62d8[2][0x630];
+extern char g_unk009c62d8[2][0x630];
 // GLOBAL: LEGOBATMAN 0x009bf2f8
 extern u32 g_unk009bf2f8[8][0x210];
 struct SuitRouteList;
@@ -532,7 +561,7 @@ struct Unk0042AiSys {
   i16 reset_flags; // 0x1692
 };
 // GLOBAL: LEGOBATMAN 0x009cac1c
-i32 g_unk009cac1c;
+extern i32 g_unk009cac1c;
 struct Slot006a7200;
 struct AIGROUP_s;
 struct Unk_AIPacketObj;
@@ -625,8 +654,6 @@ void Unk_InlineUser_0042dc90(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-#include "../nu2api/numath/nuvec.h"
 struct Unk42de40Flags {
   int pad0;
   unsigned int flags;
@@ -804,10 +831,6 @@ struct CHARCONTEXTINFO {
 // GLOBAL: LEGOBATMAN 0x0094176c
 struct CHARCONTEXTINFO_s;
 extern CHARCONTEXTINFO_s *CInfo;
-// GLOBAL: LEGOBATMAN 0x00936b74
-i32 g_unk00936b74 = 3;
-// GLOBAL: LEGOBATMAN 0x00936b78
-i32 g_unk00936b78 = 1;
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -858,9 +881,6 @@ i32 FUN_0042e010(Unk0042Obj *object) {
   }
   return 0;
 }
-
-#include "../gameapi/gamecamera_unk.h"
-#include "../gameapi/gamepads_unk.h"
 struct Unk42e280Obj {
   char pad0[0x54];
   void *f54;
@@ -999,7 +1019,6 @@ struct Unk42def0Fl148 {
   char pad0[0x148];
   u32 flags148;
 };
-#include "../gameapi/timer_unk.h"
 struct menu_s;
 struct Unk486120View;
 struct Obj0040f450;
@@ -1014,14 +1033,6 @@ extern i32 g_unk009cae58;
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x009c600c
 extern f32 drop_back_in_timer;
-// GLOBAL: LEGOBATMAN 0x00936c58
-u8 g_unk00936c58[2] = {5, 5};
-// GLOBAL: LEGOBATMAN 0x00936c5c
-i16 g_unk00936c5c[2] = {-1, -1};
-// GLOBAL: LEGOBATMAN 0x00936b7c
-i8 DropInPendingPlayer = -1;
-// GLOBAL: LEGOBATMAN 0x00936b7d
-i8 DropInConfigurationPlayer = -1;
 // GLOBAL: LEGOBATMAN 0x009c5828
 extern i32 MiniCutCam;
 
@@ -1029,11 +1040,10 @@ extern i32 MiniCutCam;
 extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00acb7b4
 extern i32 g_unk00acb7b4;
-#include "../gameapi/fadesys_unk.h"
 // GLOBAL: LEGOBATMAN 0x00960314
 extern i32 BonusWinner;
 // GLOBAL: LEGOBATMAN 0x0093af98
-f32 g_unk0093af98 = 2.0f;
+extern f32 g_unk0093af98;
 // GLOBAL: LEGOBATMAN 0x0096069c
 extern f32 TOGGLEHOLDTIME;
 // GLOBAL: LEGOBATMAN 0x00a9600c

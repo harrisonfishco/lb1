@@ -3,6 +3,54 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include <string.h>
+
+// TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
+class NETMESSAGE {
+public:
+  class MessageData { // size 0x4b4
+  public:
+    u8 bytes[0x4b0]; // 0x000
+    u32 references;  // 0x4b0
+
+    MessageData();
+    ~MessageData();
+    i32 IsReferenced() const;
+  };
+};
+// The static at 0x9cb360: its destructor drops every message's references.
+struct MessageDataPool {
+  NETMESSAGE::MessageData items[4];
+
+  MessageDataPool();
+  void ReleaseAll();
+  ~MessageDataPool();
+};
+
+// GLOBAL: LEGOBATMAN 0x009cb1e4
+void *LevelHackData = 0;
+// GLOBAL: LEGOBATMAN 0x009cb1e8
+i32 LevelHackDataSize = 0;
+// GLOBAL: LEGOBATMAN 0x009cb1ec
+void *OldLevelHackData = 0;
+// GLOBAL: LEGOBATMAN 0x009cb33c
+i32 netclient = 0;
+// GLOBAL: LEGOBATMAN 0x009cb340
+i32 g_unk009cb340 = 0;
+// GLOBAL: LEGOBATMAN 0x009cb344
+i32 g_unk009cb344 = 0;
+// GLOBAL: LEGOBATMAN 0x009cb34c
+i32 g_unk009cb34c = 0;
+// GLOBAL: LEGOBATMAN 0x009cb358
+u8 net_recievedFreePlayList = 0; // 0x009cb358
+// GLOBAL: LEGOBATMAN 0x009cb359
+i8 net_FreePlayModelCount = 0; // 0x009cb359
+// GLOBAL: LEGOBATMAN 0x009cb35c
+f32 LevelHackSendTimer = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cb360
+MessageDataPool g_unk009cb360;
+// GLOBAL: LEGOBATMAN 0x009cca68
+i32 g_unk009cca68 = 0;
 
 // FUNCTION: LEGOBATMAN 0x004db8b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -10,16 +58,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_004db8b0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-#include <string.h>
-
-i32 LevelHackDataSize;
-
-f32 LevelHackSendTimer;
-
-void *LevelHackData;
-
-void *OldLevelHackData;
 
 // FUNCTION: LEGOBATMAN 0x004db8e0
 void Unk_004db8e0(void) {}
@@ -89,20 +127,6 @@ extern "C" void NetPlay_Unpack8x4(i32 value, u8 *a, u8 *b, u8 *c, u8 *d) {
   *d = value;
 }
 
-// TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
-class NETMESSAGE {
-public:
-  class MessageData { // size 0x4b4
-  public:
-    u8 bytes[0x4b0]; // 0x000
-    u32 references;  // 0x4b0
-
-    MessageData();
-    ~MessageData();
-    i32 IsReferenced() const;
-  };
-};
-
 class ThisReturner {
 public:
   ThisReturner *GetSelf();
@@ -129,15 +153,6 @@ NETMESSAGE::MessageData::~MessageData() {}
 
 // FUNCTION: LEGOBATMAN 0x004dbab0
 i32 NETMESSAGE::MessageData::IsReferenced() const { return references > 0; }
-
-// The static at 0x9cb360: its destructor drops every message's references.
-struct MessageDataPool {
-  NETMESSAGE::MessageData items[4];
-
-  MessageDataPool();
-  void ReleaseAll();
-  ~MessageDataPool();
-};
 
 // FUNCTION: LEGOBATMAN 0x004dbac0
 void Unk_004dbac0(void) {}
@@ -176,6 +191,3 @@ MessageDataPool::~MessageDataPool() {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009cb360
-MessageDataPool g_unk009cb360;

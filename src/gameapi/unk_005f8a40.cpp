@@ -10,6 +10,25 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
 
+// GLOBAL: LEGOBATMAN 0x00aca1e8
+u32 g_unkaca1e8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1ec
+u32 g_unkaca1ec = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1f0
+u32 g_unk00aca1f0 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1f4
+u32 g_unk00aca1f4 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1f8
+u32 g_unk00aca1f8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1fc
+void *g_unk00aca1fc = 0;
+// GLOBAL: LEGOBATMAN 0x00aca200
+static u8 *g_unk00aca200 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca204
+static u8 *g_unk00aca204 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca208
+i32 g_unk00aca208 = 0;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005f8a20
 static f32 NuFabs(f32 f);
@@ -64,8 +83,6 @@ struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 extern u32 LAYER_HOVERIGNORE;
-u32 g_unkaca1e8;
-u32 g_unkaca1ec;
 struct Ent005f8b30 {
   u8 flags;
   char pad[0x1b];
@@ -142,14 +159,11 @@ extern "C" f32 ShadRoofY;
 extern "C" nuvec_s EShadNorm;
 extern nuvec_s v010;
 extern u32 g_unk009623b4;
-u32 g_unk00aca1f0;
 extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 extern i16 temp_zrot;
 extern u16 temp_xrot;
-// GLOBAL: LEGOBATMAN 0x00aca1fc
-void *g_unk00aca1fc;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // from saga-pc legoapi/surfaces.cpp (GetSurfaceInfo)
@@ -312,11 +326,6 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
   }
   return 0;
 }
-
-// GLOBAL: LEGOBATMAN 0x00aca200
-static u8 *g_unk00aca200 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca204
-static u8 *g_unk00aca204 = 0;
 
 struct Unk5f9060View {
   char pad0[0x60];
@@ -661,7 +670,7 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ac74f4
-i32 (*ClimbCheckFn)(char *);
+extern i32 (*ClimbCheckFn)(char *);
 
 // FUNCTION: LEGOBATMAN 0x005f98d0
 void FUN_005f98d0(char *obj) {
@@ -695,7 +704,8 @@ struct Unk005f9e70Entry {
 struct TERRSURFACE_s;
 // GLOBAL: LEGOBATMAN 0x009623b8
 extern TERRSURFACE_s SurfaceTypes[32];
-f32 g_unk00960afc = 0.05f;
+// GLOBAL: LEGOBATMAN 0x00960afc
+extern f32 g_unk00960afc;
 
 extern u64 Cheats_CheckFlags(u64 flags);
 
@@ -883,9 +893,6 @@ f32 FindReflectionNoPlatforms(nuvec_s *position);
 void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
                     f32 floor_height);
 extern f32 g_unk009ca98c;
-
-// GLOBAL: LEGOBATMAN 0x00aca208
-i32 g_unk00aca208;
 
 // FUNCTION: LEGOBATMAN 0x005f9f10
 i32 Unk_005f9f10(void) { return g_unk00aca208 != 0; }

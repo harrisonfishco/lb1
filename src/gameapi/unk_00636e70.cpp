@@ -3,8 +3,28 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
 #include "timer_unk.h"
+
+struct Unk00637020Entry {
+  u32 x, y, z;
+  f32 r, r2;
+  i32 extra;
+};
+struct Unk006370f0Ent {
+  u32 x, y, z;
+  f32 r, r2;
+};
+
+// GLOBAL: LEGOBATMAN 0x00acda50
+Unk006370f0Ent g_unk00acda50[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00acdb90
+Unk00637020Entry g_unk00acdb90[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00acde90
+i32 g_unk00acde90 = 0;
+// GLOBAL: LEGOBATMAN 0x00acde94
+i32 g_unk00acde94 = 0;
 
 // FUNCTION: LEGOBATMAN 0x00636e70
 static f32 NuSinApprox(i32 angle);
@@ -21,8 +41,10 @@ void Unk_InlineUser_00636e70(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-i16 g_unk00961a64 = -1;
-i16 g_unk00961a68 = -1;
+// GLOBAL: LEGOBATMAN 0x00961a64
+extern i16 g_unk00961a64;
+// GLOBAL: LEGOBATMAN 0x00961a68
+extern i16 g_unk00961a68;
 
 struct Unk006371b0Aux {
   char pad0[0x28];
@@ -38,23 +60,9 @@ struct Unk006371b0 {
   Unk006371b0Aux *aux;
   void Update();
 };
-
-struct Unk00637020Entry {
-  u32 x, y, z;
-  f32 r, r2;
-  i32 extra;
-};
-Unk00637020Entry g_unk00acdb90[32];
-i32 g_unk00acde94;
-
-struct Unk006370f0Ent {
-  u32 x, y, z;
-  f32 r, r2;
-};
 struct Unk636f40V3 {
   u32 x, y, z;
 };
-#include "../nu2api/numath/nuvec.h"
 __declspec(align(16)) struct Unk636f40V4 {
   f32 x, y, z, w;
 };
@@ -69,8 +77,6 @@ struct Unk636f40World {
   char pad0[0x5290];
   Unk636f40Aux *aux;
 };
-i32 g_unk00acde90;
-Unk006370f0Ent g_unk00acda50[16];
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct Entry006663a0 *
@@ -171,7 +177,8 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
 struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
-i32 g_unk00960e34 = -1;
+// GLOBAL: LEGOBATMAN 0x00960e34
+extern i32 g_unk00960e34;
 void Hint_SetComplete(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x006370f0
@@ -401,8 +408,6 @@ struct Unk006374f0Obj {
 };
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *Obj;
-extern i32 g_unk00acde90;
-extern i32 g_unk00acde94;
 
 // FUNCTION: LEGOBATMAN 0x006374f0
 void FUN_006374f0(i32 a, i32 b) {

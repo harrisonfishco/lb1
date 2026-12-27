@@ -4,6 +4,32 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x0099e3e8
+extern char *g_unk0099e3e8;
+// GLOBAL: LEGOBATMAN 0x0099e3ec
+extern char *g_unk0099e3ec;
+// GLOBAL: LEGOBATMAN 0x0099e3f0
+extern char *g_unk0099e3f0;
+// GLOBAL: LEGOBATMAN 0x0099e3f4
+extern char *g_unk0099e3f4;
+// GLOBAL: LEGOBATMAN 0x0099e3f8
+extern char *g_unk0099e3f8;
+// GLOBAL: LEGOBATMAN 0x0099e3fc
+extern char *g_unk0099e3fc;
+typedef struct LANGUAGEDATA_s {
+  i32 language;
+  char *name;
+} LANGUAGEDATA;
+
+// GLOBAL: LEGOBATMAN 0x00944cd0
+LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
+                                {5, g_unk0099e3ec},
+                                {4, g_unk0099e3f0},
+                                {7, g_unk0099e3f4},
+                                {6, g_unk0099e3f8},
+                                {10, g_unk0099e3fc},
+                                {-1, 0}};
+
 // FUNCTION: LEGOBATMAN 0x004f9850
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -54,51 +80,25 @@ void Text_SetLanguage_Game(i32 language) {
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x009cd6c4
-i16 tNULL;
+extern i16 tNULL;
 // GLOBAL: LEGOBATMAN 0x009cd6c8
-i16 tUNKNOWN;
+extern i16 tUNKNOWN;
 // GLOBAL: LEGOBATMAN 0x009cd6cc
-i16 g_unk009cd6cc;
+extern i16 g_unk009cd6cc;
 // GLOBAL: LEGOBATMAN 0x009cd6d0
-i16 g_unk009cd6d0;
+extern i16 g_unk009cd6d0;
 // GLOBAL: LEGOBATMAN 0x009cd6d4
-i16 g_unk009cd6d4;
+extern i16 g_unk009cd6d4;
 // GLOBAL: LEGOBATMAN 0x009cd6d8
-i16 g_unk009cd6d8;
+extern i16 g_unk009cd6d8;
 // GLOBAL: LEGOBATMAN 0x009cd6dc
-i16 g_unk009cd6dc;
+extern i16 g_unk009cd6dc;
 // GLOBAL: LEGOBATMAN 0x009cd6e0
-i16 g_unk009cd6e0;
+extern i16 g_unk009cd6e0;
 // GLOBAL: LEGOBATMAN 0x0095eb68
-char *txt_NULL = "?";
+extern char *txt_NULL;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
 extern char *txt_UNKNOWN;
-// GLOBAL: LEGOBATMAN 0x0099e3e8
-char *g_unk0099e3e8 = "English";
-// GLOBAL: LEGOBATMAN 0x0099e3ec
-char *g_unk0099e3ec = "Fran\303\247ais";
-// GLOBAL: LEGOBATMAN 0x0099e3f0
-char *g_unk0099e3f0 = "Deutsch";
-// GLOBAL: LEGOBATMAN 0x0099e3f4
-char *g_unk0099e3f4 = "Italiano";
-// GLOBAL: LEGOBATMAN 0x0099e3f8
-char *g_unk0099e3f8 = "Espa\303\261ol";
-// GLOBAL: LEGOBATMAN 0x0099e3fc
-char *g_unk0099e3fc = "Dansk";
-
-typedef struct LANGUAGEDATA_s {
-  i32 language;
-  char *name;
-} LANGUAGEDATA;
-
-// GLOBAL: LEGOBATMAN 0x00944cd0
-LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
-                                {5, g_unk0099e3ec},
-                                {4, g_unk0099e3f0},
-                                {7, g_unk0099e3f4},
-                                {6, g_unk0099e3f8},
-                                {10, g_unk0099e3fc},
-                                {-1, 0}};
 
 // from saga legoapi/menus/core/text.cpp (the language names are the six
 // after tUNKNOWN)

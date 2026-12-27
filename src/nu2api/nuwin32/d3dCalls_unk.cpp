@@ -9,6 +9,93 @@
 #include <stdio.h>
 #include <windows.h>
 
+struct CpuVendorWords {
+  i32 word0;
+  i32 word1;
+  i32 word2;
+};
+
+// GLOBAL: LEGOBATMAN 0x0094e440
+CpuVendorWords CpuVendorAmd = {1752462657, 1769238117, 1145913699};
+// GLOBAL: LEGOBATMAN 0x0094e450
+CpuVendorWords CpuVendorCyrix = {1769109827, 1936607608, 1684104564};
+// GLOBAL: LEGOBATMAN 0x0094e460
+CpuVendorWords CpuVendorName = {1061109567, 1061109567, 1061109567};
+// GLOBAL: LEGOBATMAN 0x0094e470
+CpuVendorWords CpuVendorNoCpuid = {1867407199, 1431323487, 1600078921};
+// GLOBAL: LEGOBATMAN 0x0094e480
+CpuVendorWords CpuVendorIntel = {0x756e6547, 0x49656e69, 0x6c65746e};
+// GLOBAL: LEGOBATMAN 0x009d6c60
+i32 CpuVendor = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c64
+u32 CpuHas3dNow = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c68
+i32 CpuHasSse = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c6c
+u32 CpuHasSse2 = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c70
+u32 CpuExtendedLeafMax = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c74
+u32 CpuExtendedFeatures = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c78
+u32 CpuUnk9d6c78 = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c7c
+i32 CpuHasCpuid = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c80
+i32 CpuBasicLeafMax = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c84
+u32 CpuProcessorType = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c88
+u32 CpuFamily = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c8c
+u32 CpuModel = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c90
+u32 CpuStepping = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c94
+u8 CpuBrandIndex = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c98
+u32 CpuUnk9d6c98 = 0;
+// GLOBAL: LEGOBATMAN 0x009d6c9c
+u32 CpuHasFpu = 0;
+// GLOBAL: LEGOBATMAN 0x009d6ca0
+u32 CpuHasVme = 0;
+// GLOBAL: LEGOBATMAN 0x009d6ca4
+u32 CpuHasDe = 0;
+// GLOBAL: LEGOBATMAN 0x009d6ca8
+u32 CpuHasPse = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cac
+u32 CpuHasTsc = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cb0
+u32 CpuHasMsr = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cb4
+u32 CpuHasPae = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cb8
+u32 CpuHasMce = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cbc
+u32 CpuHasCx8 = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cc0
+u32 CpuHasApic = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cc4
+u32 CpuHasMtrr = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cc8
+u32 CpuHasPge = 0;
+// GLOBAL: LEGOBATMAN 0x009d6ccc
+u32 CpuHasMca = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cd0
+u32 CpuHasCmov = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cd4
+u32 CpuHasMmx = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cd8
+u32 CpuUnk9d6cd8 = 0;
+// GLOBAL: LEGOBATMAN 0x009d6cdc
+u32 CpuUnk9d6cdc = 0;
+// GLOBAL: LEGOBATMAN 0x009d6ce0
+u32 CpuUnk9d6ce0 = 0;
+// GLOBAL: LEGOBATMAN 0x009d6ce4
+u32 CpuUnk9d6ce4 = 0;
+// GLOBAL: LEGOBATMAN 0x009d6d08
+i32 CpuFeaturesDetected = 0;
+
 extern i32 PCDeviceLastResult;
 extern "C" i32 __stdcall D3DXCreateTextureFromFileInMemoryEx(
     void *device, const void *data, u32 size, u32 width, u32 height, u32 levels,
@@ -252,93 +339,6 @@ extern "C" void NuPCSaveSurfaceToFile(const char *prefix,
 
 // FUNCTION: LEGOBATMAN 0x005318b0
 inline PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
-
-struct CpuVendorWords {
-  i32 word0;
-  i32 word1;
-  i32 word2;
-};
-
-// GLOBAL: LEGOBATMAN 0x009d6c60
-i32 CpuVendor;
-// GLOBAL: LEGOBATMAN 0x009d6c64
-u32 CpuHas3dNow;
-// GLOBAL: LEGOBATMAN 0x009d6c68
-i32 CpuHasSse;
-// GLOBAL: LEGOBATMAN 0x009d6c6c
-u32 CpuHasSse2;
-// GLOBAL: LEGOBATMAN 0x009d6c70
-u32 CpuExtendedLeafMax;
-// GLOBAL: LEGOBATMAN 0x009d6c74
-u32 CpuExtendedFeatures;
-// GLOBAL: LEGOBATMAN 0x009d6c78
-u32 CpuUnk9d6c78;
-// GLOBAL: LEGOBATMAN 0x009d6c7c
-i32 CpuHasCpuid;
-// GLOBAL: LEGOBATMAN 0x009d6c80
-i32 CpuBasicLeafMax;
-// GLOBAL: LEGOBATMAN 0x009d6c84
-u32 CpuProcessorType;
-// GLOBAL: LEGOBATMAN 0x009d6c88
-u32 CpuFamily;
-// GLOBAL: LEGOBATMAN 0x009d6c8c
-u32 CpuModel;
-// GLOBAL: LEGOBATMAN 0x009d6c90
-u32 CpuStepping;
-// GLOBAL: LEGOBATMAN 0x009d6c94
-u8 CpuBrandIndex;
-// GLOBAL: LEGOBATMAN 0x009d6c98
-u32 CpuUnk9d6c98;
-// GLOBAL: LEGOBATMAN 0x009d6c9c
-u32 CpuHasFpu;
-// GLOBAL: LEGOBATMAN 0x009d6ca0
-u32 CpuHasVme;
-// GLOBAL: LEGOBATMAN 0x009d6ca4
-u32 CpuHasDe;
-// GLOBAL: LEGOBATMAN 0x009d6ca8
-u32 CpuHasPse;
-// GLOBAL: LEGOBATMAN 0x009d6cac
-u32 CpuHasTsc;
-// GLOBAL: LEGOBATMAN 0x009d6cb0
-u32 CpuHasMsr;
-// GLOBAL: LEGOBATMAN 0x009d6cb4
-u32 CpuHasPae;
-// GLOBAL: LEGOBATMAN 0x009d6cb8
-u32 CpuHasMce;
-// GLOBAL: LEGOBATMAN 0x009d6cbc
-u32 CpuHasCx8;
-// GLOBAL: LEGOBATMAN 0x009d6cc0
-u32 CpuHasApic;
-// GLOBAL: LEGOBATMAN 0x009d6cc4
-u32 CpuHasMtrr;
-// GLOBAL: LEGOBATMAN 0x009d6cc8
-u32 CpuHasPge;
-// GLOBAL: LEGOBATMAN 0x009d6ccc
-u32 CpuHasMca;
-// GLOBAL: LEGOBATMAN 0x009d6cd0
-u32 CpuHasCmov;
-// GLOBAL: LEGOBATMAN 0x009d6cd4
-u32 CpuHasMmx;
-// GLOBAL: LEGOBATMAN 0x009d6cd8
-u32 CpuUnk9d6cd8;
-// GLOBAL: LEGOBATMAN 0x009d6cdc
-u32 CpuUnk9d6cdc;
-// GLOBAL: LEGOBATMAN 0x009d6ce0
-u32 CpuUnk9d6ce0;
-// GLOBAL: LEGOBATMAN 0x009d6ce4
-u32 CpuUnk9d6ce4;
-// GLOBAL: LEGOBATMAN 0x009d6d08
-i32 CpuFeaturesDetected;
-// GLOBAL: LEGOBATMAN 0x0094e440
-CpuVendorWords CpuVendorAmd = {1752462657, 1769238117, 1145913699};
-// GLOBAL: LEGOBATMAN 0x0094e450
-CpuVendorWords CpuVendorCyrix = {1769109827, 1936607608, 1684104564};
-// GLOBAL: LEGOBATMAN 0x0094e460
-CpuVendorWords CpuVendorName = {1061109567, 1061109567, 1061109567};
-// GLOBAL: LEGOBATMAN 0x0094e470
-CpuVendorWords CpuVendorNoCpuid = {1867407199, 1431323487, 1600078921};
-// GLOBAL: LEGOBATMAN 0x0094e480
-CpuVendorWords CpuVendorIntel = {0x756e6547, 0x49656e69, 0x6c65746e};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp

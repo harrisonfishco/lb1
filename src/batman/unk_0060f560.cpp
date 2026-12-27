@@ -3,8 +3,28 @@
 // 0x0060d030.
 
 #include "../gameapi/unk_0060f560.h"
+#include "../gameapi/fadesys_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+
+struct LEVELDATA_s;
+
+// GLOBAL: LEGOBATMAN 0x00963450
+f32 g_unk00963450 = -0.745f;
+// GLOBAL: LEGOBATMAN 0x00963454
+f32 g_unk00963454 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00963458
+f32 g_unk00963458 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x0096345c
+f32 g_unk0096345c = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00aca90c
+Unk60f560Entry *g_unk00aca90c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca910
+char g_unk00aca910[64] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca950
+LEVELDATA_s *Chapter1IntroALevel = 0;
+// GLOBAL: LEGOBATMAN 0x00aca954
+LEVELDATA_s *GothamStreetsIntroLevel = 0;
 
 static f32 NuSinApprox(i32 angle);
 
@@ -16,7 +36,6 @@ struct Unk60f560Obj {
   char *f12c;
   char *f130;
 };
-extern Unk60f560Entry *g_unk00aca90c;
 struct GAMECAMERA_s;
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern GAMECAMERA_s *GameCam;
@@ -62,14 +81,8 @@ char *FUN_0060f560(Unk60f560Obj *obj) {
 }
 
 extern f32 g_unk00aca890;
-struct LEVELDATA_s;
 extern LEVELDATA_s *TITLES_LDATA;
 extern LEVELDATA_s *CREDITS_LDATA;
-#include "../gameapi/fadesys_unk.h"
-extern f32 g_unk00963450;
-extern f32 g_unk00963454;
-extern f32 g_unk00963458;
-extern f32 g_unk0096345c;
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,

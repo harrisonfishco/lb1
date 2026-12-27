@@ -11,28 +11,6 @@
 #include "area_unk.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x005caa40
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x005caa60
-static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x005caaa0
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005cab40
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005cab50
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005caa40(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // The rest of this TU is the Mac's GizBuildIt file (saga
 // legoapi/gizmo/object/gizbuildit.cpp, .. GizBuildIts_RegisterGizmo
 // 0x5ce220); callbacks named by their RegisterGizmo slot.
@@ -90,6 +68,50 @@ typedef struct GIZBUILDIT_s {
   u16 b9 : 1; // 0x7e bit 9
 } GIZBUILDIT;
 
+// GLOBAL: LEGOBATMAN 0x00960a24
+f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
+// GLOBAL: LEGOBATMAN 0x00960a28
+i32 g_unk00960a28 = 7;
+// GLOBAL: LEGOBATMAN 0x00960a2c
+i16 g_unk00960a2c[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+// GLOBAL: LEGOBATMAN 0x00960a3c
+i32 buildit_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00abe204
+f32 BuilditHopSfxWait = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00abe208
+i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
+                                 nuvec_s *result, u16 *angle) = 0;
+// GLOBAL: LEGOBATMAN 0x00abe20c
+void *g_unk00abe20c = 0;
+// GLOBAL: LEGOBATMAN 0x00abe210
+i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit,
+                                     GameObject_s *player) = 0;
+// GLOBAL: LEGOBATMAN 0x00abe214
+void *g_unk00abe214 = 0;
+// GLOBAL: LEGOBATMAN 0x00abe218
+void *GizBuildIt_FinishFn = 0;
+
+// FUNCTION: LEGOBATMAN 0x005caa40
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x005caa60
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x005caaa0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005cab40
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005cab50
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_005caa40(f32 *v, f32 a, i32 i) {
+  v[2] = NuFabs(a);
+  v[3] = NuFdiv(a, v[4]);
+  v[0] = NuSinApprox(i);
+  v[1] = NuCosApprox(i);
+  NuVec4Set(v, a, a, a, a);
+}
+
 typedef struct GIZBUILDITSYS_s {
   GIZBUILDIT *buildits; // 0x00
   u16 count;            // 0x04
@@ -109,8 +131,6 @@ typedef struct GIZBUILDITPROGRESS_s {
 
 // GLOBAL: LEGOBATMAN 0x009604c8
 extern i32 g_unk009604c8; // the build-it special move
-// GLOBAL: LEGOBATMAN 0x00abe218
-void *GizBuildIt_FinishFn;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -186,9 +206,6 @@ void NuMtxGetZAxis(numtx_s *m, nuvec_s *axis);
 struct nuhspecial_s;
 NUMTX *NuSpecialGetDrawMtx(nuhspecial_s *special);
 void NuSpecialSetDrawMtx(nuhspecial_s *special, NUMTX *mtx);
-// GLOBAL: LEGOBATMAN 0x00abe208
-i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
-                                 nuvec_s *result, u16 *angle);
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s v010;
@@ -990,8 +1007,6 @@ i32 FUN_005cc900(Unk5cc900Obj *obj) {
 
 void GameAnimSet_DrawReflection(struct GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 NUMTX *matrix);
-// GLOBAL: LEGOBATMAN 0x00abe214
-void *g_unk00abe214;
 
 struct KPAnimData {
   char pad0[0x40];
@@ -1549,12 +1564,6 @@ i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 extern i32 g_unk00960da4; // the build-it hint
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730; // special button
-// GLOBAL: LEGOBATMAN 0x00960a24
-f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
-// GLOBAL: LEGOBATMAN 0x00abe204
-f32 BuilditHopSfxWait;
-// GLOBAL: LEGOBATMAN 0x00abe20c
-void *g_unk00abe20c;
 
 // A set piece with its running animation (Unk5ccee0Part with the special).
 struct BuildItAnimPiece {
@@ -1903,9 +1912,6 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00960a3c
-i32 buildit_gizmotype_id = -1;
-
 // FUNCTION: LEGOBATMAN 0x005ce220
 ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00960ae4
@@ -1959,8 +1965,6 @@ struct GizForceBoltSys;
 extern GizForceBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00961944
 extern i16 g_unk00961944; // build animation
-// GLOBAL: LEGOBATMAN 0x00abe210
-i32 (*GizBuildIt_CanStartBuildingFn)(GIZBUILDIT *buildit, GameObject_s *player);
 i32 NetCharMatches(struct NetCharView *p, i32 v);
 i32 ObjLandReady(GameObject_s *obj);
 bool IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
@@ -2086,7 +2090,3 @@ void BuildIt_MoveCode(GameObject_s *player) {
     GizBuildItPushAwayFromEnd(player);
   }
 }
-
-i16 g_unk00960a2c[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-
-i32 g_unk00960a28 = 7;

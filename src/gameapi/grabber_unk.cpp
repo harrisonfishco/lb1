@@ -29,49 +29,8 @@ struct GRABBERSYS_s {
 #include "../nu2api/numath/nuvec.h"
 #include "cheats_unk.h"
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00600830
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00600840
-static void NuVec4Copy(f32 *dst, f32 *src);
-// FUNCTION: LEGOBATMAN 0x00600860
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-extern "C" struct numtx_s vumtx_identity;
-
-// FUNCTION: LEGOBATMAN 0x00600880
-static void NuMtxSetRotationZInline(f32 *m, i32 a) {
-  f32 cosz = NuSinApprox(a + 0x4000);
-  f32 sinz = NuSinApprox(a);
-  m[0] = cosz;
-  m[1] = sinz;
-  m[2] = 0.0f;
-  m[3] = 0.0f;
-  m[4] = -sinz;
-  m[5] = cosz;
-  m[6] = 0.0f;
-  m[7] = 0.0f;
-  // the lower rows of the second identity
-  extern struct numtx_s vumtx_identity;
-  m[8] = vumtx_identity.m20;
-  m[9] = vumtx_identity.m21;
-  m[10] = vumtx_identity.m22;
-  m[11] = vumtx_identity.m23;
-  m[12] = vumtx_identity.m30;
-  m[13] = vumtx_identity.m31;
-  m[14] = vumtx_identity.m32;
-  m[15] = vumtx_identity.m33;
-}
-
-// FUNCTION: LEGOBATMAN 0x00600910
-static void NuMtxRotateXInline(f32 *m, i32 a);
-
-i32 NuFParGetWord(NUFPAR *parser);
-i32 NuFParGetInt(NUFPAR *parser);
-f32 NuFParGetFloat(NUFPAR *parser);
-
 // The grabber being configured by the Grab_ keyword parsers.
 struct APICHARACTERMODEL;
-
 struct GRABBER_s {
   numtx_s matrix; // 0x000
   u8 pad040[0x580 - 0x40];
@@ -111,9 +70,113 @@ struct GRABBER_s {
   };
   i16 sfx[7]; // 0x698: idle, move, down, grab, drop, up, magnetattach
 };
+typedef struct nufpcomjmp_s {
+  char *name;
+  void (*fn)(NUFPAR *parser);
+} nufpcomjmp_s;
+void Grab_radius(NUFPAR *parser);
+void Grab_speed(NUFPAR *parser);
+void Grab_rotate(NUFPAR *parser);
+void Grab_scale(NUFPAR *parser);
+void Grab_move_zy(NUFPAR *parser);
+void Grab_move_x(NUFPAR *parser);
+void Grab_character(NUFPAR *parser);
+void Grab_invert_x(NUFPAR *parser);
+void Grab_shadow(NUFPAR *parser);
+void Grab_minrot(NUFPAR *parser);
+void Grab_maxrot(NUFPAR *parser);
+void Grab_start_ang(NUFPAR *parser);
+void Grab_not_active(NUFPAR *parser);
+void Grab_hide_grabber(NUFPAR *parser);
+void Grab_can_bounce(NUFPAR *parser);
+void Grab_can_bounce_heavy(NUFPAR *parser);
+void Grab_seek_to_plug(NUFPAR *parser);
+void Grab_magnet(NUFPAR *parser);
+void Grab_crane(NUFPAR *parser);
+void Grab_grabeffect(NUFPAR *parser);
+void Grab_grabsoundeffect(NUFPAR *parser);
+void Grab_swapblowup(NUFPAR *parser);
+void Grab_sfx(NUFPAR *parser);
+void Grab_drop_when_disabled(NUFPAR *parser);
 
+// GLOBAL: LEGOBATMAN 0x00962c44
+f32 g_unk00962c44 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00962c48
+nufpcomjmp_s g_unk00962c48[25] = {
+    {"radius", (void (*)(NUFPAR *))Grab_radius},
+    {"speed", (void (*)(NUFPAR *))Grab_speed},
+    {"rotate", (void (*)(NUFPAR *))Grab_rotate},
+    {"scale", (void (*)(NUFPAR *))Grab_scale},
+    {"move_zy", (void (*)(NUFPAR *))Grab_move_zy},
+    {"move_x", (void (*)(NUFPAR *))Grab_move_x},
+    {"character", (void (*)(NUFPAR *))Grab_character},
+    {"invert_x", (void (*)(NUFPAR *))Grab_invert_x},
+    {"shadow", (void (*)(NUFPAR *))Grab_shadow},
+    {"min_rot", (void (*)(NUFPAR *))Grab_minrot},
+    {"max_rot", (void (*)(NUFPAR *))Grab_maxrot},
+    {"start_ang", (void (*)(NUFPAR *))Grab_start_ang},
+    {"not_active", (void (*)(NUFPAR *))Grab_not_active},
+    {"hide_grabber", (void (*)(NUFPAR *))Grab_hide_grabber},
+    {"can_drop", (void (*)(NUFPAR *))Grab_can_bounce},
+    {"can_bounce_heavy", (void (*)(NUFPAR *))Grab_can_bounce_heavy},
+    {"seek_to_plug", (void (*)(NUFPAR *))Grab_seek_to_plug},
+    {"magnet", (void (*)(NUFPAR *))Grab_magnet},
+    {"crane", (void (*)(NUFPAR *))Grab_crane},
+    {"grab_effect", (void (*)(NUFPAR *))Grab_grabeffect},
+    {"grab_sound_effect", (void (*)(NUFPAR *))Grab_grabsoundeffect},
+    {"swap_blowup", (void (*)(NUFPAR *))Grab_swapblowup},
+    {"sfx", (void (*)(NUFPAR *))Grab_sfx},
+    {"drop_when_disabled", (void (*)(NUFPAR *))Grab_drop_when_disabled},
+    {0, 0},
+};
+// GLOBAL: LEGOBATMAN 0x00962db0
+static f32 g_unk00962db0 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00962db4
+i32 g_unk00962db4 = 200;
+// GLOBAL: LEGOBATMAN 0x00962db8
+i32 g_unk00962db8 = 200;
 // GLOBAL: LEGOBATMAN 0x00aca69c
-GRABBER_s *Grab_grabber;
+GRABBER_s *Grab_grabber = 0;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x00600830
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00600840
+static void NuVec4Copy(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x00600860
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+extern "C" struct numtx_s vumtx_identity;
+
+// FUNCTION: LEGOBATMAN 0x00600880
+static void NuMtxSetRotationZInline(f32 *m, i32 a) {
+  f32 cosz = NuSinApprox(a + 0x4000);
+  f32 sinz = NuSinApprox(a);
+  m[0] = cosz;
+  m[1] = sinz;
+  m[2] = 0.0f;
+  m[3] = 0.0f;
+  m[4] = -sinz;
+  m[5] = cosz;
+  m[6] = 0.0f;
+  m[7] = 0.0f;
+  // the lower rows of the second identity
+  extern struct numtx_s vumtx_identity;
+  m[8] = vumtx_identity.m20;
+  m[9] = vumtx_identity.m21;
+  m[10] = vumtx_identity.m22;
+  m[11] = vumtx_identity.m23;
+  m[12] = vumtx_identity.m30;
+  m[13] = vumtx_identity.m31;
+  m[14] = vumtx_identity.m32;
+  m[15] = vumtx_identity.m33;
+}
+
+// FUNCTION: LEGOBATMAN 0x00600910
+static void NuMtxRotateXInline(f32 *m, i32 a);
+
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
 
 // FUNCTION: LEGOBATMAN 0x006009e0
 void Grab_radius(NUFPAR *parser) {
@@ -250,63 +313,6 @@ void Grab_sfx(NUFPAR *parser) {
 
 // FUNCTION: LEGOBATMAN 0x00600e80
 void Grab_drop_when_disabled(NUFPAR *parser) { Grab_grabber->flags |= 0x1000; }
-
-typedef struct nufpcomjmp_s {
-  char *name;
-  void (*fn)(NUFPAR *parser);
-} nufpcomjmp_s;
-void Grab_radius(NUFPAR *parser);
-void Grab_speed(NUFPAR *parser);
-void Grab_rotate(NUFPAR *parser);
-void Grab_scale(NUFPAR *parser);
-void Grab_move_zy(NUFPAR *parser);
-void Grab_move_x(NUFPAR *parser);
-void Grab_character(NUFPAR *parser);
-void Grab_invert_x(NUFPAR *parser);
-void Grab_shadow(NUFPAR *parser);
-void Grab_minrot(NUFPAR *parser);
-void Grab_maxrot(NUFPAR *parser);
-void Grab_start_ang(NUFPAR *parser);
-void Grab_not_active(NUFPAR *parser);
-void Grab_hide_grabber(NUFPAR *parser);
-void Grab_can_bounce(NUFPAR *parser);
-void Grab_can_bounce_heavy(NUFPAR *parser);
-void Grab_seek_to_plug(NUFPAR *parser);
-void Grab_magnet(NUFPAR *parser);
-void Grab_crane(NUFPAR *parser);
-void Grab_grabeffect(NUFPAR *parser);
-void Grab_grabsoundeffect(NUFPAR *parser);
-void Grab_swapblowup(NUFPAR *parser);
-void Grab_sfx(NUFPAR *parser);
-void Grab_drop_when_disabled(NUFPAR *parser);
-// GLOBAL: LEGOBATMAN 0x00962c48
-nufpcomjmp_s g_unk00962c48[25] = {
-    {"radius", (void (*)(NUFPAR *))Grab_radius},
-    {"speed", (void (*)(NUFPAR *))Grab_speed},
-    {"rotate", (void (*)(NUFPAR *))Grab_rotate},
-    {"scale", (void (*)(NUFPAR *))Grab_scale},
-    {"move_zy", (void (*)(NUFPAR *))Grab_move_zy},
-    {"move_x", (void (*)(NUFPAR *))Grab_move_x},
-    {"character", (void (*)(NUFPAR *))Grab_character},
-    {"invert_x", (void (*)(NUFPAR *))Grab_invert_x},
-    {"shadow", (void (*)(NUFPAR *))Grab_shadow},
-    {"min_rot", (void (*)(NUFPAR *))Grab_minrot},
-    {"max_rot", (void (*)(NUFPAR *))Grab_maxrot},
-    {"start_ang", (void (*)(NUFPAR *))Grab_start_ang},
-    {"not_active", (void (*)(NUFPAR *))Grab_not_active},
-    {"hide_grabber", (void (*)(NUFPAR *))Grab_hide_grabber},
-    {"can_drop", (void (*)(NUFPAR *))Grab_can_bounce},
-    {"can_bounce_heavy", (void (*)(NUFPAR *))Grab_can_bounce_heavy},
-    {"seek_to_plug", (void (*)(NUFPAR *))Grab_seek_to_plug},
-    {"magnet", (void (*)(NUFPAR *))Grab_magnet},
-    {"crane", (void (*)(NUFPAR *))Grab_crane},
-    {"grab_effect", (void (*)(NUFPAR *))Grab_grabeffect},
-    {"grab_sound_effect", (void (*)(NUFPAR *))Grab_grabsoundeffect},
-    {"swap_blowup", (void (*)(NUFPAR *))Grab_swapblowup},
-    {"sfx", (void (*)(NUFPAR *))Grab_sfx},
-    {"drop_when_disabled", (void (*)(NUFPAR *))Grab_drop_when_disabled},
-    {0, 0},
-};
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
 
@@ -730,8 +736,6 @@ struct Unk601750Obj {
   char padec[0x220 - 0xec];
   char *p220;
 };
-f32 g_unk00962c44 = 1.0f;
-static f32 g_unk00962db0 = 0.5f;
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *list, nuvec_s *pos,
@@ -1589,10 +1593,6 @@ extern i16 g_unk00961a54; // the idle animation
 extern i16 g_unk00961a58; // the carrying idle animation
 // GLOBAL: LEGOBATMAN 0x00961a5c
 extern i16 g_unk00961a5c; // the pickup animation
-// GLOBAL: LEGOBATMAN 0x00962db4
-i32 g_unk00962db4 = 200;
-// GLOBAL: LEGOBATMAN 0x00962db8
-i32 g_unk00962db8 = 200;
 // GLOBAL: LEGOBATMAN 0x0095f72c
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x0095f730

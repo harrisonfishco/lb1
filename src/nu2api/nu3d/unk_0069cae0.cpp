@@ -10,6 +10,26 @@
 #include "shader_alloc_unk.h"
 #include <string.h>
 
+struct Unk0069cb00Material {
+  u8 pad0[0x60];
+  f32 transform_scale; // 0x60
+  u8 pad64[8];
+  f32 amplitude; // 0x6c
+};
+
+// GLOBAL: LEGOBATMAN 0x0099dad0
+f32 g_unk0099dad0 = 4.0f;
+// GLOBAL: LEGOBATMAN 0x0099dad4
+f32 g_unk0099dad4 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x0099dad8
+i32 g_unk0099dad8 = -1;
+// GLOBAL: LEGOBATMAN 0x00ad4240
+Unk0069cb00Material *g_unk00ad4240 = 0;
+// TCS layout, from saga-pc gamelib/util/CRC16.h
+
+// GLOBAL: LEGOBATMAN 0x00ad4248
+char ShaderLexicalClasses[256] = {0};
+
 // FUNCTION: LEGOBATMAN 0x0069cae0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -29,29 +49,13 @@ void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
                                  i32 first_element, i32 count,
                                  const f32 *values);
 
-struct Unk0069cb00Material {
-  u8 pad0[0x60];
-  f32 transform_scale; // 0x60
-  u8 pad64[8];
-  f32 amplitude; // 0x6c
-};
-
 struct Unk0069cb00Water {
   NUVEC xyz;
   f32 w;
   Unk0069cb00Water() {}
 };
-
-// GLOBAL: LEGOBATMAN 0x0099dad0
-f32 g_unk0099dad0 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x0099dad4
-f32 g_unk0099dad4 = 0.7f;
-// GLOBAL: LEGOBATMAN 0x0099dad8
-i32 g_unk0099dad8 = -1;
 // GLOBAL: LEGOBATMAN 0x0099da20
-f32 PCShaderWaterThetaStep = 0.26666668f;
-// GLOBAL: LEGOBATMAN 0x00ad4240
-Unk0069cb00Material *g_unk00ad4240;
+extern f32 PCShaderWaterThetaStep;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobjectbase.cpp
@@ -97,11 +101,6 @@ void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
   g_unk00ad4240 = material;
   g_unk0099dad8 = nuapi.frame_count;
 }
-
-// TCS layout, from saga-pc gamelib/util/CRC16.h
-
-// GLOBAL: LEGOBATMAN 0x00ad4248
-char ShaderLexicalClasses[256];
 
 struct ShaderLexicalReader {
   bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor,

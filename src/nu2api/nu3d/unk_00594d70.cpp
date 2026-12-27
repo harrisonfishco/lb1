@@ -6,6 +6,17 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
+// GLOBAL: LEGOBATMAN 0x00a946a0
+static i32 g_unk00a946a0 = 0;
+// GLOBAL: LEGOBATMAN 0x00a946a4
+f32 g_unk00a946a4 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a946a8
+static f32 *g_unk00a946a8 = 0;
+// GLOBAL: LEGOBATMAN 0x00a946ac
+f32 *g_unk00a946ac = 0;
+// GLOBAL: LEGOBATMAN 0x00a946b0
+i32 g_unk00a946b0 = 0;
+
 int NuStrCpy(char *dst, const char *src);
 int NuStrLen(const char *s);
 
@@ -31,12 +42,6 @@ void Unk_InlineUser_00594d90(char **pos, const char *a, const char *b,
   out[0] = Unk_00594d90(pos, a);
   out[1] = Unk_00594d90(pos, b);
 }
-
-static i32 g_unk00a946a0;
-f32 g_unk00a946a4;
-static f32 *g_unk00a946a8;
-f32 *g_unk00a946ac;
-i32 g_unk00a946b0;
 void Unk_00711090(i32 a);
 
 struct SubParser00594dc0 {

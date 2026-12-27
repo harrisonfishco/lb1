@@ -14,6 +14,15 @@
 #include "batman_types.h"
 #include <shellapi.h>
 
+// GLOBAL: LEGOBATMAN 0x009d1490
+char g_unk009d1490[264] = {0};
+// GLOBAL: LEGOBATMAN 0x009d1598
+char PcFilePath[256] = {0};
+// GLOBAL: LEGOBATMAN 0x009d1698
+char PcFileDirectory[256] = {0};
+// GLOBAL: LEGOBATMAN 0x02a1a000
+HWND g_nuPCWindow = 0;
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00525e30
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -22,7 +31,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern "C" void *NuDatSet(void *value);
 
 // GLOBAL: LEGOBATMAN 0x009d10cc
-i32 StartupDatCount;
+extern i32 StartupDatCount;
 typedef struct nudathdr_s NUDATHDR; // saga-pc nu2api/nufile/nufile.h
 // GLOBAL: LEGOBATMAN 0x009d109c
 NUDATHDR *StartupDatList[7];
@@ -93,11 +102,11 @@ struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d10d0
-u8 g_unk009d10d0;
+extern u8 g_unk009d10d0;
 // GLOBAL: LEGOBATMAN 0x009d10c4
-i32 PCDeviceHardwareVertexProcessingPC;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x009d10c8
-u8 g_unk009d10c8;
+extern u8 g_unk009d10c8;
 
 // g_PCSettings.force_shader_model.
 
@@ -275,10 +284,7 @@ extern "C" void NuWin32SetDFS(i32 index) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d1354
-i32 g_nuWin32Unk009d1354; // launched from Media Center
-
-// GLOBAL: LEGOBATMAN 0x02a1a000
-HWND g_nuPCWindow;
+extern i32 g_nuWin32Unk009d1354; // launched from Media Center
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c
@@ -340,7 +346,8 @@ void Unk_InlineUser_nuwin32_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-static i32 NuWindowsConfigValues[19] = {0};
+// GLOBAL: LEGOBATMAN 0x009d1108
+extern "C" i32 NuWindowsConfigValues[19];
 
 // FUNCTION: LEGOBATMAN 0x00527120
 u8 *Unk_00527120(void) { return (u8 *)NuWindowsConfigValues; }
@@ -353,18 +360,17 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d136c
-i32 NuHwParameter33;
+extern i32 NuHwParameter33;
 
-i32 g_unk0094d3b0 = 1;
-// GLOBAL: LEGOBATMAN 0x009d1490
-char g_unk009d1490[264];
+// GLOBAL: LEGOBATMAN 0x0094d3b0
+extern i32 g_unk0094d3b0;
 extern "C" __declspec(dllimport) HRESULT __stdcall
 SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 
 extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 // GLOBAL: LEGOBATMAN 0x009d1184
-MSG g_pcWindowMessage;
+extern MSG g_pcWindowMessage;
 
 // FUNCTION: LEGOBATMAN 0x00527140
 i32 NuWindowsGetConfigValue(i32 index) { return NuWindowsConfigValues[index]; }
@@ -452,11 +458,6 @@ extern "C" i32 PcWriteUserFile(const char *name, const char *prefix,
   return 1;
 }
 
-// GLOBAL: LEGOBATMAN 0x009d1698
-char PcFileDirectory[256];
-// GLOBAL: LEGOBATMAN 0x009d1598
-char PcFilePath[256];
-
 extern "C" __declspec(dllimport) int __stdcall
 SHCreateDirectoryExA(HWND, LPCSTR, void *);
 
@@ -515,17 +516,10 @@ i32 Unk_00527af0(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00527b00
 void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = (char *)v; }
-
-// GLOBAL: LEGOBATMAN 0x0094d3a8
-char *g_unk0094d3a8 = "TTales";
-// GLOBAL: LEGOBATMAN 0x0094d3ac
-char *g_unk0094d3ac = "GameTitle";
-// GLOBAL: LEGOBATMAN 0x0094d3a4
-char *g_unk0094d3a4 = "TitleNotSet";
 // GLOBAL: LEGOBATMAN 0x0094d3b0
 extern i32 g_unk0094d3b0;
 // GLOBAL: LEGOBATMAN 0x009d1350
-i32 g_unk009d1350;
+extern i32 g_unk009d1350;
 
 // FUNCTION: LEGOBATMAN 0x00527b10
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
@@ -555,8 +549,10 @@ extern "C" void NuHwCallParameter33(void) {
 }
 
 extern "C" i32 PCDeviceShowCursor(i32 show);
-i32 g_unk0094d3a0 = 1;
-i32 g_unk009d1370;
+// GLOBAL: LEGOBATMAN 0x0094d3a0
+extern i32 g_unk0094d3a0;
+// GLOBAL: LEGOBATMAN 0x009d1370
+extern i32 g_unk009d1370;
 struct PC_WNDCLASSEXA { // 0x30, as in pc/windows.cpp
   u32 unk00[7];
   void *hCursor; // 0x1c
@@ -572,7 +568,7 @@ u8 *Unk_00527b90(void) { return ((u8 *)&g_pcWindowClass); }
 void Unk_00527ba0(i32 value) { g_unk009d1370 = value; }
 
 // GLOBAL: LEGOBATMAN 0x009d1330
-i32 g_unk009d1330;
+extern i32 g_unk009d1330;
 
 // FUNCTION: LEGOBATMAN 0x00527bb0
 void Unk_00527bb0(i32 value) { g_unk009d1330 = value; }
@@ -604,10 +600,10 @@ void NuPCShowWinCursor(i32 show) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d1358
-f32 g_pcMouseX;
+extern f32 g_pcMouseX;
 
 // GLOBAL: LEGOBATMAN 0x009d135c
-f32 g_pcMouseY;
+extern f32 g_pcMouseY;
 
 // FUNCTION: LEGOBATMAN 0x00527c50
 void Unk_00527c50(f32 *a, f32 *b) {
@@ -645,5 +641,3 @@ f32 Unk_00527d40(void) { return g_pcMouseX; }
 
 // FUNCTION: LEGOBATMAN 0x00527d50
 f32 Unk_00527d50(void) { return g_pcMouseY; }
-
-char g_unk009d1340[16];

@@ -9,6 +9,16 @@
 #include "../numath/nutrig_unk.h"
 #include "pc/pc_types.h"
 #include "pc/pcframestats.h"
+#include <stdarg.h>
+
+// GLOBAL: LEGOBATMAN 0x009d58f4
+i32 g_unk009d58f4 = 0;
+// GLOBAL: LEGOBATMAN 0x009d58f8
+u8 pc_flag_009d58f8 = 0;
+// GLOBAL: LEGOBATMAN 0x009d58fc
+void *g_unk009d58fc = 0;
+// GLOBAL: LEGOBATMAN 0x009d5900
+int g_unk009d5900 = 0;
 
 // FUNCTION: LEGOBATMAN 0x00528e10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -16,8 +26,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_00528e10(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-#include <stdarg.h>
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 typedef struct vufnt_s VUFNT;
@@ -51,8 +59,6 @@ public:
 struct Unk00528e60Obj {
   void FUN_00523ea0(i32 a, i32 b);
 };
-// GLOBAL: LEGOBATMAN 0x009d58f4
-i32 g_unk009d58f4;
 extern CNuConsole g_nuConsole;
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
@@ -232,8 +238,6 @@ f32 PcInputAspectRatio(void) {
   }
   return r;
 }
-
-u8 pc_flag_009d58f8;
 
 // FUNCTION: LEGOBATMAN 0x005290b0
 i32 Unk_005290b0(void) { return g_d3dCoreGrab.parameters.back_buffer_height; }
@@ -499,8 +503,6 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
   PCDeviceSetGammaRamp((const D3DGAMMARAMP *)ramp);
 }
 
-int g_unk009d5900;
-
 struct NuKeyboardOwner {
   i32 SetMouseCooperative(i32 value);
   void FUN_0051eb40();
@@ -661,8 +663,6 @@ void FUN_00529c00(void) { (*(CD3DCore *)&g_d3dCoreGrab).FUN_0052e160(); }
 
 // FUNCTION: LEGOBATMAN 0x00529c10
 i32 PcGetValue009d5900(void) { return g_unk009d5900; }
-
-void *g_unk009d58fc;
 
 // FUNCTION: LEGOBATMAN 0x00529c20
 i32 PcGetValue009d58fc(void) { return (i32)g_unk009d58fc; }

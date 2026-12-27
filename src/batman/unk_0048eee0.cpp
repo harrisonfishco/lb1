@@ -7,6 +7,48 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
+// The rest of this TU is the Mac's GizPanel file (GizPanel_Load ..
+// GizPanel_MoveCode); callbacks named by their GizPanel_RegisterGizmo slot.
+
+#include "../gameapi/area_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/nuvec.h"
+#include "leveldata_unk.h"
+#include "worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+struct GizPanelDrawInfo {
+  i32 base;       // 0x00
+  i32 i4;         // 0x04
+  i32 lid;        // 0x08
+  i32 handle;     // 0x0c
+  i32 animated;   // 0x10
+  i32 i14;        // 0x14
+  i32 transition; // 0x18
+  i32 state_on;   // 0x1c
+  i32 state_off;  // 0x20
+  i32 target;     // 0x24
+  i32 arm;        // 0x28
+  f32 arm_y;      // 0x2c
+  f32 arm_z;      // 0x30
+  char *use_sfx;  // 0x34
+  char *sfx;      // 0x38
+};
+
+// GLOBAL: LEGOBATMAN 0x0093e704
+f32 g_unk0093e704 = -0.123f;
+// GLOBAL: LEGOBATMAN 0x0093e708
+f32 g_unk0093e708 = 0.0775f;
+// GLOBAL: LEGOBATMAN 0x0093e710
+i32 panel_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x0093e714
+GizPanelDrawInfo g_unk0093e714[1] = {{237, -1, 240, -1, -1, -1, -1, 242, 241,
+                                      64, -1, 0.0f, 0.0f, "ElecHand_Mach",
+                                      "Joker_Buzzer_Motor_lp"}};
+// GLOBAL: LEGOBATMAN 0x0093e824
+f32 g_unk0093e824 = 5.76f;
 
 // FUNCTION: LEGOBATMAN 0x0048eee0
 static f32 NuSinApprox(i32 angle);
@@ -19,17 +61,6 @@ void Unk_InlineUser_0048eee0(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's GizPanel file (GizPanel_Load ..
-// GizPanel_MoveCode); callbacks named by their GizPanel_RegisterGizmo slot.
-
-#include "../gameapi/area_unk.h"
-#include "../nu2api/numath/numtx_api.h"
-#include "../nu2api/numath/nuvec.h"
-#include "leveldata_unk.h"
-#include "worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct GIZPANEL_s {
   u8 pad0[0x40];
@@ -222,8 +253,6 @@ static void GizPanel_SetVisibility(GIZMO *gizmo, i32 visible) {
     DeletePlatinst(panel->platform_id);
 }
 
-#include "../nu2api/numath/numtx.h"
-
 // TCS layout, from saga-pc legoapi/gizmos/object/hatmachine.h
 struct HATMACHINE {       // size 0xa0
   NUMTX matrix;           // 0x00
@@ -328,27 +357,6 @@ struct GizPanelPlayer {
   u8 pad200[0x257 - 0x200];
   u8 dead; // 0x257
 };
-struct GizPanelDrawInfo {
-  i32 base;       // 0x00
-  i32 i4;         // 0x04
-  i32 lid;        // 0x08
-  i32 handle;     // 0x0c
-  i32 animated;   // 0x10
-  i32 i14;        // 0x14
-  i32 transition; // 0x18
-  i32 state_on;   // 0x1c
-  i32 state_off;  // 0x20
-  i32 target;     // 0x24
-  i32 arm;        // 0x28
-  f32 arm_y;      // 0x2c
-  f32 arm_z;      // 0x30
-  char *use_sfx;  // 0x34
-  char *sfx;      // 0x38
-};
-// GLOBAL: LEGOBATMAN 0x0093e714
-GizPanelDrawInfo g_unk0093e714[1] = {{237, -1, 240, -1, -1, -1, -1, 242, 241,
-                                      64, -1, 0.0f, 0.0f, "ElecHand_Mach",
-                                      "Joker_Buzzer_Motor_lp"}};
 struct nuinstanim_s;
 struct nuhspecial_s;
 struct GameObject_s;
@@ -549,11 +557,6 @@ static void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x0093e704
-f32 g_unk0093e704 = -0.123f;
-// GLOBAL: LEGOBATMAN 0x0093e708
-f32 g_unk0093e708 = 0.0775f;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 editor_active;
 
@@ -849,9 +852,6 @@ static void GizPanel_Update(void *world, void *unused, f32 dt);
 static void GizPanels_Draw(void *world, void *unused, f32 dt);
 static void *GizPanels_ReserveBufferSpace(void *world);
 
-// GLOBAL: LEGOBATMAN 0x0093e710
-i32 panel_gizmotype_id = -1;
-
 // FUNCTION: LEGOBATMAN 0x00490850
 static void GizPanels_StoreProgress(void *world_ptr, void *unused, void *data) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -1018,15 +1018,15 @@ struct GizPanelMoveObject {
 };
 
 // GLOBAL: LEGOBATMAN 0x00936c64
-f32 g_unk00936c64 = 0.02f;
+extern f32 g_unk00936c64;
 // GLOBAL: LEGOBATMAN 0x00936c68
-f32 g_unk00936c68 = 0.1f;
+extern f32 g_unk00936c68;
 // GLOBAL: LEGOBATMAN 0x00936c6c
-f32 g_unk00936c6c = 0.01f;
+extern f32 g_unk00936c6c;
 // GLOBAL: LEGOBATMAN 0x00936c70
-f32 g_unk00936c70 = 0.1f;
+extern f32 g_unk00936c70;
 // GLOBAL: LEGOBATMAN 0x009c59c8
-i32 g_unk009c59c8;
+extern i32 g_unk009c59c8;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 

@@ -5,6 +5,29 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+// The rest of this TU is the Mac's Teleport file (saga
+// legoapi/gizmos/transport/teleport.cpp, Teleports_Load ..
+// Teleport_RegisterGizmo 0x66dcb0).
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "area_unk.h"
+#include "gamecamera_unk.h"
+#include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x00967e74
+static char *Teleport_Prefix = "TLT_";
+// GLOBAL: LEGOBATMAN 0x00967e78
+static i32 g_unk00967e78 = 2;
+// GLOBAL: LEGOBATMAN 0x00967e7c
+static char *Teleport_OutputNames[2] = {"Occupied", "Not Occupied"};
+// GLOBAL: LEGOBATMAN 0x00967e84
+i32 teleport_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00967f30
+nuvec_s g_unk00967f30 = {0.0f, 0.2515f};
+// GLOBAL: LEGOBATMAN 0x00ad2614
+i32 g_unk00ad2614 = 0;
 
 struct nuhspecial_s;
 
@@ -19,17 +42,6 @@ void Unk_InlineUser_0066c280(f32 *v, f32 a, i32 i) {
   v[2] = NuFabs(a);
   NuVec4Set(v, a, a, a, a);
 }
-
-// The rest of this TU is the Mac's Teleport file (saga
-// legoapi/gizmos/transport/teleport.cpp, Teleports_Load ..
-// Teleport_RegisterGizmo 0x66dcb0).
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include "../nu2api/nu3d/nuspecial.h"
-#include "area_unk.h"
-#include "gamecamera_unk.h"
-#include <stddef.h>
 
 typedef struct TELEPORT_s {
   char name[0x10]; // 0x00
@@ -74,15 +86,6 @@ typedef struct TELEPORTPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-
-// GLOBAL: LEGOBATMAN 0x00967e74
-static char *Teleport_Prefix = "TLT_";
-// GLOBAL: LEGOBATMAN 0x00967e78
-static i32 g_unk00967e78 = 2;
-// GLOBAL: LEGOBATMAN 0x00967e7c
-static char *Teleport_OutputNames[2] = {"Occupied", "Not Occupied"};
-// GLOBAL: LEGOBATMAN 0x00967e84
-i32 teleport_gizmotype_id = -1;
 
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
@@ -309,8 +312,6 @@ void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz,
                       f32 scale, f32 alpha, i32 a, i32 b);
-// GLOBAL: LEGOBATMAN 0x00967f30
-nuvec_s g_unk00967f30 = {0.0f, 0.2515f};
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 
@@ -359,8 +360,6 @@ extern WORLDINFO_s *WORLD;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-// GLOBAL: LEGOBATMAN 0x00ad2614
-i32 g_unk00ad2614;
 
 struct TpFindObj {
   u8 pad0[0xac];
@@ -562,9 +561,9 @@ struct Unk0062c540Target;
 // GLOBAL: LEGOBATMAN 0x009604a4
 extern i32 g_unk009604a4;
 // GLOBAL: LEGOBATMAN 0x00960dc0
-i32 g_unk00960dc0 = -1;
+extern i32 g_unk00960dc0;
 // GLOBAL: LEGOBATMAN 0x00960dc4
-i32 g_unk00960dc4 = -1;
+extern i32 g_unk00960dc4;
 // GLOBAL: LEGOBATMAN 0x00961a48
 extern i16 g_unk00961a48;
 // GLOBAL: LEGOBATMAN 0x00960544

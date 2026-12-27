@@ -1,15 +1,55 @@
 // gameapi/unk_00671b30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "customiser_settings_unk.h"
 #include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gamepads_unk.h"
 #include "timer_unk.h"
+#include <stdlib.h>
+
+struct NameFlag00672220 {
+  const char *name;
+  u32 a;
+  u32 b;
+};
+
+// GLOBAL: LEGOBATMAN 0x00968568
+char *g_unk00968568[16] = {
+    "MenuIcon_Hat",        "MenuIcon_Hair",    "MenuIcon_Head",
+    "MenuIcon_Weapons",    "MenuIcon_Special", "MenuIcon_Arms",
+    "MenuIcon_Hands",      "MenuIcon_Cape",    "MenuIcon_Body",
+    "MenuIcon_Underpants", "MenuIcon_Legs",    "MenuIcon_Random",
+    "MenuIcon_ChangeName", "MenuIcon_Swap",    "MenuIcon_TestDrive",
+    "MenuIcon_Exit"};
+// GLOBAL: LEGOBATMAN 0x009685a8
+NameFlag00672220 g_nameFlags00672220[10] = {
+    {"bountyhunter", 0x1000000, 0x0},
+    {"combat_roll", 0x0, 0x40000000},
+    {"zipup", 0x100000, 0x0},
+    {"jedi", 0x8, 0x0},
+    {"sith", 0xc, 0x2},
+    {"blaster", 0x100080, 0x40000000},
+    {"alreadygothat", 0x0, 0x10},
+    {"stormtrooperhelmet", 0x0, 0x40000},
+    {"batarang", 0x0, 0x20000000}};
+// GLOBAL: LEGOBATMAN 0x00968670
+f32 g_unk00968670[3] = {0.0f};
+// GLOBAL: LEGOBATMAN 0x009686c0
+static f32 g_unk009686c0 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x009686d4
+i32 g_unk009686d4 = -1;
+// GLOBAL: LEGOBATMAN 0x00ad29f4
+f32 HubBlipL[8] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad2a20
+f32 g_unk00ad2a20[2] = {0};
 
 // FUNCTION: LEGOBATMAN 0x00671b30
 static f32 NuFabs(f32 f);
@@ -255,24 +295,6 @@ void CustomiserInternal::UpdateCustomPieceAnim(CustomPieceAnim *anim,
     }
   }
 }
-
-struct NameFlag00672220 {
-  const char *name;
-  u32 a;
-  u32 b;
-};
-
-// GLOBAL: LEGOBATMAN 0x009685a8
-NameFlag00672220 g_nameFlags00672220[10] = {
-    {"bountyhunter", 0x1000000, 0x0},
-    {"combat_roll", 0x0, 0x40000000},
-    {"zipup", 0x100000, 0x0},
-    {"jedi", 0x8, 0x0},
-    {"sith", 0xc, 0x2},
-    {"blaster", 0x100080, 0x40000000},
-    {"alreadygothat", 0x0, 0x10},
-    {"stormtrooperhelmet", 0x0, 0x40000},
-    {"batarang", 0x0, 0x20000000}};
 
 struct Obj00672220 {
   char pad0[0x910];
@@ -735,8 +757,6 @@ i32 __stdcall Unk_NextSlotState_00672b30(i32 i) {
 
 // GLOBAL: LEGOBATMAN 0x0086ede8
 extern const f32 g_unk0086ede8[2] = {0.25f, 0.25f};
-// GLOBAL: LEGOBATMAN 0x00ad2a20
-f32 g_unk00ad2a20[2];
 
 // FUNCTION: LEGOBATMAN 0x00672b50
 static __declspec(noinline) i32 FUN_00672b50(i32 index) {
@@ -990,11 +1010,6 @@ void Mtx00672f60::FUN_00672f60() {
 
 // FUNCTION: LEGOBATMAN 0x00672f70
 i32 FUN_00672f70(i32 i) { return g_obj00acad30.rot[i * 3 + 1]; }
-
-#include <stdlib.h>
-// GLOBAL: LEGOBATMAN 0x009686c0
-static f32 g_unk009686c0 = 1.0f;
-extern f32 g_unk00ad2a20[];
 struct Vec00674140 {
   char pad[0x40];
 };
@@ -1068,7 +1083,6 @@ void PlaySfx(char *name, nuvec_s *position);
 struct nupad_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 a);
 void FUN_00611850(i32 x, i32 y);
-#include "gamepads_unk.h"
 struct Ent00673ef0 {
   char pad0[0x3a];
   u8 b3a;
@@ -1207,18 +1221,8 @@ void Cls00673370::Fn() {
   fc8 = 0;
 }
 
-f32 g_unk00968670[3] = {0.0f};
-char *g_unk00968568[16] = {
-    "MenuIcon_Hat",        "MenuIcon_Hair",    "MenuIcon_Head",
-    "MenuIcon_Weapons",    "MenuIcon_Special", "MenuIcon_Arms",
-    "MenuIcon_Hands",      "MenuIcon_Cape",    "MenuIcon_Body",
-    "MenuIcon_Underpants", "MenuIcon_Legs",    "MenuIcon_Random",
-    "MenuIcon_ChangeName", "MenuIcon_Swap",    "MenuIcon_TestDrive",
-    "MenuIcon_Exit"};
-
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-#include "../nu2api/nu3d/nuhspecial.h"
 typedef struct numtx_s numtx_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
@@ -1697,8 +1701,6 @@ void Cls00674230::Fn(i32 i, i32 d) {
   GameAudio_PlaySfx(
       0x42, (nuvec_s *)&((Vec00674140 *)&g_obj00acad30.mtx[12])[i], 0, 0);
 }
-
-extern f32 HubBlipL[8];
 extern u32 g_unk0095f72c;
 extern u32 g_unk0095f740;
 extern u32 g_unk0095f744;
@@ -1815,8 +1817,6 @@ struct ANIMPACKET_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
-
-#include "../nu2api/numath/nuvec.h"
 
 // FUNCTION: LEGOBATMAN 0x00674610
 void Cls00674610::Fn(i32 a) {

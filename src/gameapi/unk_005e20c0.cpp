@@ -4,6 +4,12 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "ai/aisys_alloc.h"
+#include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00ac74ec
+i32 g_unkac74ec = 0;
+// GLOBAL: LEGOBATMAN 0x00ac74f0
+i32 g_unk00ac74f0 = 0;
 
 // FUNCTION: LEGOBATMAN 0x005e20c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -58,15 +64,11 @@ Unk5e20e0Buf *FUN_005e20e0(void *cursor, void *end, i32 n) {
   }
   return b;
 }
-
-#include <string.h>
 struct Unk5e2130Buf {
   unsigned short pad0;
   short count;
   void *data;
 };
-// GLOBAL: LEGOBATMAN 0x00ac74ec
-extern i32 g_unkac74ec;
 
 struct WORLDINFO_s;
 // FUNCTION: LEGOBATMAN 0x005e2130

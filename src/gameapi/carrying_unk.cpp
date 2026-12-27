@@ -1,14 +1,101 @@
 // gameapi/carrying_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "gamecamera_unk.h"
 #include "gamemsg_unk.h"
 #include "gameobject_unk.h"
 #include "gizmoblowup_unk.h"
 #include "timer_unk.h"
+#include <stddef.h>
 #include <string.h>
+
+struct KnMiniKit;
+
+// GLOBAL: LEGOBATMAN 0x00966724
+i32 SuperCarry_PutDownDrop = 1;
+// GLOBAL: LEGOBATMAN 0x00966728
+f32 SUPERCARRY_JUMPSPEED = 1.4f;
+// GLOBAL: LEGOBATMAN 0x0096672c
+f32 g_unk0096672c = 2.0f; // boss lock-on range
+// GLOBAL: LEGOBATMAN 0x00966730
+f32 g_unk00966730 = 2.5f; // boss lock-off range
+// GLOBAL: LEGOBATMAN 0x00966734
+f32 g_unk00966734[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00966744
+f32 g_unk00966744 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00966748
+f32 g_unk00966748 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00966750
+i32 g_unk00966750 = 5599;
+// GLOBAL: LEGOBATMAN 0x00966754
+u16 g_unk00966754 = 70;
+// GLOBAL: LEGOBATMAN 0x00966758
+u16 g_unk00966758 = 10;
+// GLOBAL: LEGOBATMAN 0x00966804
+char *minikit_direction_names[6] = {"NegX", "PosX", "NegY",
+                                    "PosY", "NegZ", "PosZ"};
+// GLOBAL: LEGOBATMAN 0x0096681c
+f32 g_unk0096681c = -0.725f;
+// GLOBAL: LEGOBATMAN 0x00966820
+f32 g_unk00966820 = -0.7f;
+// GLOBAL: LEGOBATMAN 0x00966824
+f32 g_unk00966824 = -1.275f;
+// GLOBAL: LEGOBATMAN 0x00966828
+f32 g_unk00966828 = -1.3f;
+// GLOBAL: LEGOBATMAN 0x0096682c
+f32 g_unk0096682c = 0.25f;
+// GLOBAL: LEGOBATMAN 0x00966830
+f32 g_unk00966830 = 0.03f;
+// GLOBAL: LEGOBATMAN 0x00966834
+f32 g_unk00966834 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00966838
+f32 g_unk00966838 = -0.1f;
+// GLOBAL: LEGOBATMAN 0x0096683c
+char g_unk0096683c[16] = "chars\\minikits\\";
+// GLOBAL: LEGOBATMAN 0x0096685c
+f32 g_unk0096685c = 0.333f;
+// GLOBAL: LEGOBATMAN 0x00966860
+f32 g_unk00966860 = 0.025f;
+// GLOBAL: LEGOBATMAN 0x00ad10a8
+i32 g_unk00ad10a8 = 0; // SuperCarry_UseActionButton
+// GLOBAL: LEGOBATMAN 0x00ad10ac
+i32 g_unk00ad10ac = 0; // throwing allowed
+// GLOBAL: LEGOBATMAN 0x00ad10b0
+i32 g_unk00ad10b0 = 0; // bashing allowed
+// GLOBAL: LEGOBATMAN 0x00ad10b4
+i32 g_unk00ad10b4 = 0; // jumping allowed
+// GLOBAL: LEGOBATMAN 0x00ad10b8
+i32 g_unk00ad10b8 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad10bc
+i32 g_unk00ad10bc = 0;
+// GLOBAL: LEGOBATMAN 0x00ad10c0
+u32 g_unk00ad10c0 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad10c8
+f32 MiniKitScale = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad10cc
+i32 g_unk00ad10cc = 0;
+// GLOBAL: LEGOBATMAN 0x00ad10d8
+f32 DrawMiniKitTime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad10dc
+f32 minikittime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad1158
+KnMiniKit **Char_MiniKit = 0;
+// GLOBAL: LEGOBATMAN 0x00ad115c
+u8 *g_unk00ad115c = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1160
+u8 *g_unk00ad1160 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1164
+u8 *g_unk00ad1164 = 0;
 
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
@@ -95,9 +182,6 @@ void SuperCarry_Release(GameObject_s *object) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad10b8
-i32 g_unk00ad10b8;
-
 // FUNCTION: LEGOBATMAN 0x006454f0
 i32 FUN_006454f0(void) { return g_unk00ad10b8 != 0; }
 
@@ -114,12 +198,6 @@ GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
   }
   return 0;
 }
-
-#include "../nu2api/nu3d/nuspecial.h"
-#include "../nu2api/numath/nuinline_unk.h"
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
-#include "../nu2api/numath/nutrig_unk.h"
 
 struct HUBMINIKITPIECE_s {
   nuhspecial_s special; // 0x00
@@ -148,19 +226,10 @@ struct MiniKitCharData_s {
 struct CHARACTERDATA;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
-// GLOBAL: LEGOBATMAN 0x00966804
-char *minikit_direction_names[6] = {"NegX", "PosX", "NegY",
-                                    "PosY", "NegZ", "PosZ"};
 
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
-
-struct KnMiniKit;
-// GLOBAL: LEGOBATMAN 0x00ad1158
-KnMiniKit **Char_MiniKit;
-
-char g_unk0096683c[16] = "chars\\minikits\\";
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 
@@ -208,9 +277,6 @@ struct Unk645660Obj {
   char pad9da;
   char b9db;
 };
-
-// GLOBAL: LEGOBATMAN 0x00ad10c0
-u32 g_unk00ad10c0;
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
 
@@ -294,13 +360,8 @@ struct Unk00ad1080 {
   i32 f10;
   nuvec_s v14;
 };
-
-// GLOBAL: LEGOBATMAN 0x00966720
-i32 g_unk00966720 = 1;
 // GLOBAL: LEGOBATMAN 0x0096671c
 extern i32 g_unk0096671c;
-// GLOBAL: LEGOBATMAN 0x00966750
-i32 g_unk00966750 = 5599;
 // GLOBAL: LEGOBATMAN 0x00ab0598
 extern i32 dco_locatorposonly;
 // GLOBAL: LEGOBATMAN 0x009ca98c
@@ -489,14 +550,6 @@ extern i16 g_unk0096199c; // falling
 extern i16 LEGOACT_SUPERCARRY_FALLLAND;
 // GLOBAL: LEGOBATMAN 0x00965604
 extern f32 PUNCHGAP;
-// GLOBAL: LEGOBATMAN 0x00966724
-i32 SuperCarry_PutDownDrop = 1;
-// GLOBAL: LEGOBATMAN 0x00966728
-f32 SUPERCARRY_JUMPSPEED = 1.4f;
-// GLOBAL: LEGOBATMAN 0x0096672c
-f32 g_unk0096672c = 2.0f; // boss lock-on range
-// GLOBAL: LEGOBATMAN 0x00966730
-f32 g_unk00966730 = 2.5f; // boss lock-off range
 // GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;
 // GLOBAL: LEGOBATMAN 0x009cb0d4
@@ -504,19 +557,9 @@ extern i32 g_unk009cb0d4; // objopponent_ignoreaiopponent
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00ad10a0
-i32 (*CanSuperCarryFn)(GameObject_s *object);
+extern i32 (*CanSuperCarryFn)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00ad10a4
-i32 g_unk00ad10a4;
-// GLOBAL: LEGOBATMAN 0x00ad10a8
-i32 g_unk00ad10a8; // SuperCarry_UseActionButton
-// GLOBAL: LEGOBATMAN 0x00ad10ac
-i32 g_unk00ad10ac; // throwing allowed
-// GLOBAL: LEGOBATMAN 0x00ad10b0
-i32 g_unk00ad10b0; // bashing allowed
-// GLOBAL: LEGOBATMAN 0x00ad10b4
-i32 g_unk00ad10b4; // jumping allowed
-// GLOBAL: LEGOBATMAN 0x00ad10bc
-i32 g_unk00ad10bc;
+extern i32 g_unk00ad10a4;
 extern GameObject_s *Player[8];
 
 struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *list, nuvec_s *pos,
@@ -1297,11 +1340,6 @@ void Unk_InlineUser_carrying_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include "gamecamera_unk.h"
-#include <stddef.h>
-
 extern "C" void NuRndrEndReflectionRender(void);
 
 extern "C" void NuRndrStartReflectionRender(i32 value);
@@ -1362,8 +1400,6 @@ struct MiniKitCollection00647430 {
 struct GAMECHARACTERDATA_s;
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern GAMECHARACTERDATA_s *GCDataList;
-// GLOBAL: LEGOBATMAN 0x00ad10cc
-i32 g_unk00ad10cc;
 // GLOBAL: LEGOBATMAN 0x00a958bc
 extern variptr_u characterbuffer_ptr;
 // GLOBAL: LEGOBATMAN 0x00a958c0
@@ -1537,21 +1573,6 @@ extern i32 g_unk009631c0;
 extern i32 g_unk009631c4;
 // GLOBAL: LEGOBATMAN 0x009631c8
 extern i32 g_unk009631c8;
-// GLOBAL: LEGOBATMAN 0x0096681c
-f32 g_unk0096681c = -0.725f;
-// GLOBAL: LEGOBATMAN 0x00966820
-f32 g_unk00966820 = -0.7f;
-// GLOBAL: LEGOBATMAN 0x00966824
-f32 g_unk00966824 = -1.275f;
-// GLOBAL: LEGOBATMAN 0x00966828
-f32 g_unk00966828 = -1.3f;
-f32 g_unk0096682c = 0.25f;
-// GLOBAL: LEGOBATMAN 0x00966830
-f32 g_unk00966830 = 0.03f;
-// GLOBAL: LEGOBATMAN 0x00966834
-f32 g_unk00966834 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x00966838
-f32 g_unk00966838 = -0.1f;
 
 // from saga-pc legoapi/minikits.cpp (_DrawMiniKitCount)
 // FUNCTION: LEGOBATMAN 0x00647850
@@ -1638,8 +1659,6 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 struct GAMECAMERA_s;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void EndChallenge(i32 mode, i32 b);
-// GLOBAL: LEGOBATMAN 0x00ad10c8
-f32 MiniKitScale;
 // GLOBAL: LEGOBATMAN 0x00aca424
 extern i32 g_unk00aca424;
 // GLOBAL: LEGOBATMAN 0x00aca42c

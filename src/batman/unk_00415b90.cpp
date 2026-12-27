@@ -108,13 +108,10 @@ void FUN_00415c20(char *part) {
       (nuvec_s *)((NUVEC *)(part + 0x88)), 2, 0, 0);
 }
 
-// Keeps FUN_00415c20 alive and static until its address-taking user is in this
-// file.
-
 // GLOBAL: LEGOBATMAN 0x009364c4
-u16 g_unk009364c4 = 65535;
+extern u16 g_unk009364c4;
 // GLOBAL: LEGOBATMAN 0x009364c8
-u16 g_unk009364c8 = 65535;
+extern u16 g_unk009364c8;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
 
@@ -198,8 +195,3 @@ static f32 Unk_00415fb0(f32 x) { return (f32)ceil((f64)x); }
 // Keeps the functions above alive and static until their users are in this
 // file.
 f32 Unk_InlineUser_00415f80(f32 x) { return Unk_00415f80(x) + Unk_00415fb0(x); }
-
-// GLOBAL: LEGOBATMAN 0x0093f588
-f32 g_unk0093f588[6] = {-0.3f, 0.0f, 0.6f, -0.6f, -99.99f, 0.3f};
-// GLOBAL: LEGOBATMAN 0x0093f5b8
-f32 *HubAreaPanelX = g_unk0093f588;

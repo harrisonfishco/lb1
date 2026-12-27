@@ -9,6 +9,29 @@
 #include "timer_unk.h"
 #include <stdlib.h>
 
+struct GameObject_s;
+
+// GLOBAL: LEGOBATMAN 0x00966704
+f32 g_unk00966704 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x00966708
+f32 g_unk00966708 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x0096670c
+f32 g_unk0096670c = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00966710
+f32 g_unk00966710 = 0.1f;
+// GLOBAL: LEGOBATMAN 0x00966714
+f32 g_unk00966714 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00966718
+f32 g_unk00966718 = -6.0f;
+// GLOBAL: LEGOBATMAN 0x0096671c
+i32 g_unk0096671c = 1;
+// GLOBAL: LEGOBATMAN 0x00966720
+i32 g_unk00966720 = 1;
+// GLOBAL: LEGOBATMAN 0x00ad10a0
+i32 (*CanSuperCarryFn)(GameObject_s *object) = 0;
+// GLOBAL: LEGOBATMAN 0x00ad10a4
+i32 g_unk00ad10a4 = 0;
+
 // FUNCTION: LEGOBATMAN 0x00642690
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x006426b0
@@ -36,11 +59,11 @@ void Unk_InlineUser_00642690(f32 *v, f32 a, i32 i) {
 i32 Unk_InlineUser_NuASin_006426e0(f32 a) { return NuASin(a); }
 
 // GLOBAL: LEGOBATMAN 0x00966734
-f32 g_unk00966734[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+extern f32 g_unk00966734[4];
 // GLOBAL: LEGOBATMAN 0x00966744
-f32 g_unk00966744 = 1.0f;
+extern f32 g_unk00966744;
 // GLOBAL: LEGOBATMAN 0x00966748
-f32 g_unk00966748 = 0.5f;
+extern f32 g_unk00966748;
 
 // FUNCTION: LEGOBATMAN 0x006428f0
 void FUN_006428f0(i32 flag, f32 s) {
@@ -129,11 +152,7 @@ Slot00ad1080 *Unk_00642b40() {
   }
   return 0;
 }
-
-struct GameObject_s;
 i32 ObjLandReady(GameObject_s *obj);
-// GLOBAL: LEGOBATMAN 0x00ad10a0
-extern i32 (*CanSuperCarryFn)(GameObject_s *object);
 
 struct Unk00642b70Slot {
   u8 active;
@@ -234,7 +253,6 @@ u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
 }
 
 extern f32 g_unk009ca98c;
-extern i32 g_unk00ad10a4;
 struct ClimbType_s;
 // GLOBAL: LEGOBATMAN 0x009623b8
 extern struct TERRSURFACE_s SurfaceTypes[32];
@@ -251,7 +269,7 @@ extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
 // GLOBAL: LEGOBATMAN 0x00960e14
-i32 g_unk00960e14 = -1;
+extern i32 g_unk00960e14;
 struct Unk642e40Mtx {
   u32 w[16];
 };
@@ -510,14 +528,12 @@ void FUN_006435c0(char *obj) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00966754
-u16 g_unk00966754 = 70;
+extern u16 g_unk00966754;
 // GLOBAL: LEGOBATMAN 0x00966758
-u16 g_unk00966758 = 10;
+extern u16 g_unk00966758;
 
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
-// GLOBAL: LEGOBATMAN 0x0096671c
-i32 g_unk0096671c = 1;
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
@@ -727,19 +743,7 @@ struct AddPartParams;
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern AddPartParams Default_ADDPART;
 // GLOBAL: LEGOBATMAN 0x00960e10
-i32 g_unk00960e10 = -1;
-// GLOBAL: LEGOBATMAN 0x00966704
-f32 g_unk00966704 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x00966708
-f32 g_unk00966708 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x0096670c
-f32 g_unk0096670c = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00966710
-f32 g_unk00966710 = 0.1f;
-// GLOBAL: LEGOBATMAN 0x00966714
-f32 g_unk00966714 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00966718
-f32 g_unk00966718 = -6.0f;
+extern i32 g_unk00960e10;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 struct AddPartParams;

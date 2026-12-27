@@ -22,6 +22,30 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00968a64
+static char *Puzzle_Prefix = "PZL_";
+// GLOBAL: LEGOBATMAN 0x00968a6c
+static f32 g_unk00968a6c = 0.2f;
+// GLOBAL: LEGOBATMAN 0x00968a70
+static f32 g_unk00968a70 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00968a74
+static f32 g_unk00968a74 = 0.2f;
+// GLOBAL: LEGOBATMAN 0x00968a78
+static f32 g_unk00968a78 = 0.9f;
+// GLOBAL: LEGOBATMAN 0x00968a7c
+static i32 g_unk00968a7c = 1;
+// GLOBAL: LEGOBATMAN 0x00968a80
+static char *Puzzle_OutputName[1] = {"Solved"};
+// GLOBAL: LEGOBATMAN 0x00968a84
+i32 puzzle_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00ad2a58
+nuhspecial_s g_puzzleTarget = {0};
+// GLOBAL: LEGOBATMAN 0x00ad2a64
+nuhspecial_s g_puzzleGlow = {0};
+// GLOBAL: LEGOBATMAN 0x00ad2a70
+static u8 g_unk00ad2a70 = 0;
+
 #pragma intrinsic(memcpy)
 
 extern f32 FRAMETIME;
@@ -75,10 +99,6 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
-// GLOBAL: LEGOBATMAN 0x00ad2a58
-nuhspecial_s g_puzzleTarget;
-// GLOBAL: LEGOBATMAN 0x00ad2a64
-nuhspecial_s g_puzzleGlow;
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
@@ -100,8 +120,6 @@ void Puzzle_PreLoad(void *world_ptr, void *unused) {
       NuSpecialFind(things_scene, &g_puzzleGlow, "Ac_Glow", 0);
   }
 }
-
-static f32 g_unk00968a6c = 0.2f;
 
 struct Unk6764f0Obj {
   char pad0[0x50];
@@ -296,9 +314,6 @@ struct Unk676780Obj {
   signed char f91;
 };
 
-// GLOBAL: LEGOBATMAN 0x00968a7c
-static i32 g_unk00968a7c = 1;
-
 // Moves the cursor of the sliding puzzle one step (dir 0..3) and swaps the
 // piece under it with the picked one. The original takes obj in eax, dir in
 // esi (/GL register convention); the same-file caller is Unk_PuzzleShuffle.
@@ -464,20 +479,14 @@ extern u32 g_unk0095f728;
 extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
-// GLOBAL: LEGOBATMAN 0x00968a70
-static f32 g_unk00968a70 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00968a74
-static f32 g_unk00968a74 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x00960e20
-i32 g_unk00960e20 = -1;
+extern i32 g_unk00960e20;
 // GLOBAL: LEGOBATMAN 0x00960e24
-i32 g_unk00960e24 = -1;
+extern i32 g_unk00960e24;
 // GLOBAL: LEGOBATMAN 0x00960e28
-i32 g_unk00960e28 = -1;
+extern i32 g_unk00960e28;
 // GLOBAL: LEGOBATMAN 0x00961ac8
 extern i16 g_unk00961ac8;
-// GLOBAL: LEGOBATMAN 0x00ad2a70
-static u8 g_unk00ad2a70;
 
 // GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
@@ -487,8 +496,6 @@ extern u32 g_unk0095f744;
 extern u32 g_unk0095f748;
 // GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
-// GLOBAL: LEGOBATMAN 0x00968a78
-static f32 g_unk00968a78 = 0.9f;
 
 struct Unk676fc0Part {
   char pad0[0x10];
@@ -1215,9 +1222,6 @@ typedef struct PUZZLEPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-// GLOBAL: LEGOBATMAN 0x00968a80
-static char *Puzzle_OutputName[1] = {"Solved"};
-
 // FUNCTION: LEGOBATMAN 0x006781b0
 void *Puzzle_AllocateProgress(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(PUZZLEPROGRESS));
@@ -1562,12 +1566,6 @@ void Puzzles_PostLoadUnk006789c0(void *world_ptr, void *unused) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00968a64
-static char *Puzzle_Prefix = "PZL_";
-
-// GLOBAL: LEGOBATMAN 0x00968a84
-i32 puzzle_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x00678a70
 ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id) {

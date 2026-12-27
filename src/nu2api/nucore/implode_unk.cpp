@@ -7,6 +7,57 @@
 #include <stdlib.h>
 #include <string.h>
 
+// GLOBAL: LEGOBATMAN 0x00ad7634
+static int bytes_to_copy = 0;
+// GLOBAL: LEGOBATMAN 0x00ad7640
+int file_criticalsection = 0;
+// GLOBAL: LEGOBATMAN 0x00ad7648
+extern "C" extern "C" char read_buffer[0x8000] = {0};
+// GLOBAL: LEGOBATMAN 0x00adf73c
+unsigned char *implode_inbuffer = 0;
+// GLOBAL: LEGOBATMAN 0x00adf740
+char _fparbuffers[4 * 0x1000] = {0};
+// GLOBAL: LEGOBATMAN 0x00ae4340
+unsigned char *implode_outbuffer = 0;
+// GLOBAL: LEGOBATMAN 0x00ae4348
+unsigned int implode_bitbuf = 0;
+// GLOBAL: LEGOBATMAN 0x00ae434c
+extern "C" extern "C" int decode_buffer_pos = 0;
+// GLOBAL: LEGOBATMAN 0x00ae4350
+static unsigned short offset_table[0x100] = {0};
+// GLOBAL: LEGOBATMAN 0x00ae4550
+static unsigned int subbitbuf = 0;
+// GLOBAL: LEGOBATMAN 0x00ae4554
+static int heapsize = 0;
+// Both buffers end where the next global starts.
+// GLOBAL: LEGOBATMAN 0x00ae4558
+extern "C" extern "C" char decode_buffer[0x8000] = {0};
+// GLOBAL: LEGOBATMAN 0x00aec558
+static unsigned char literal_len[0x1fe] = {0};
+// GLOBAL: LEGOBATMAN 0x00aec758
+static unsigned int bitcount = 0;
+// GLOBAL: LEGOBATMAN 0x00aec75c
+static unsigned short *sortptr = 0;
+// GLOBAL: LEGOBATMAN 0x00aec760
+static short heap[0x1fe + 1] = {0};
+// GLOBAL: LEGOBATMAN 0x00af1188
+static unsigned short literal_table[0x1000] = {0};
+// The encoder's Huffman tree builder: ar002's maketree.c (Okumura), with the
+// make_len overflow message compiled out.
+
+// GLOBAL: LEGOBATMAN 0x00af3188
+static int n = 0;
+// GLOBAL: LEGOBATMAN 0x00af318c
+int numdevices = 0;
+// GLOBAL: LEGOBATMAN 0x00af41b0
+static unsigned int blocksize = 0;
+// GLOBAL: LEGOBATMAN 0x00af41b4
+static int g_implodeUnk00af41b4 = 0; // bytes left in implode_inbuffer
+// GLOBAL: LEGOBATMAN 0x00af41b8
+static unsigned char *len = 0;
+// GLOBAL: LEGOBATMAN 0x00af41bc
+static unsigned short *freq = 0;
+
 // FUNCTION: LEGOBATMAN 0x006d6910
 // from saga nu2api/nucore/implode.cpp
 void ImplodeError(char *msg, ...) {
@@ -21,12 +72,7 @@ void ImplodeError(char *msg, ...) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f2f0
-static unsigned int getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
-
-// GLOBAL: LEGOBATMAN 0x00adf73c
-unsigned char *implode_inbuffer;
-// GLOBAL: LEGOBATMAN 0x00ae4340
-unsigned char *implode_outbuffer;
+extern "C" unsigned int getmasktbl[5];
 
 // FUNCTION: LEGOBATMAN 0x006d6960
 // from saga nu2api/nucore/implode.cpp
@@ -56,15 +102,8 @@ unsigned char ImplodeGetByteFromMem(void) { return *implode_inbuffer++; }
 
 // FUNCTION: LEGOBATMAN 0x006d69e0
 void ImplodePutByteToMem(unsigned char c) { *implode_outbuffer++ = c; }
-
-// GLOBAL: LEGOBATMAN 0x00ae4348
-unsigned int implode_bitbuf;
-// GLOBAL: LEGOBATMAN 0x00ae4550
-static unsigned int subbitbuf;
-// GLOBAL: LEGOBATMAN 0x00aec758
-static unsigned int bitcount;
 // GLOBAL: LEGOBATMAN 0x00af90b0
-unsigned int implode_compsize;
+extern unsigned int implode_compsize;
 
 // FUNCTION: LEGOBATMAN 0x006d6a00
 // from saga nu2api/nucore/implode.cpp
@@ -102,9 +141,6 @@ unsigned int ImplodeGetBits(int count) {
 
   return value;
 }
-
-// GLOBAL: LEGOBATMAN 0x00af41b4
-static int g_implodeUnk00af41b4; // bytes left in implode_inbuffer
 extern unsigned int implode_origsize;
 
 // Reads up to size bytes from implode_inbuffer.
@@ -130,7 +166,7 @@ void ImplodeInitGetBits(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0099f304
-static int gExplodeInitialised = 1;
+extern "C" int gExplodeInitialised;
 
 // FUNCTION: LEGOBATMAN 0x006d6b10
 void ExplodeExit(void) {
@@ -174,15 +210,12 @@ int ExplodeCompressedSize(char *buf) {
 
   return size;
 }
-
-// GLOBAL: LEGOBATMAN 0x00ae4350
-static unsigned short offset_table[0x100];
 // GLOBAL: LEGOBATMAN 0x00b00860
-static unsigned char offset_len[0x13];
+extern "C" unsigned char offset_len[0x13];
 // GLOBAL: LEGOBATMAN 0x00af90b8
-unsigned short implode_left[0x3fb];
+extern unsigned short implode_left[0x3fb];
 // GLOBAL: LEGOBATMAN 0x00af98b0
-unsigned short implode_right[0x3fb];
+extern unsigned short implode_right[0x3fb];
 
 // FUNCTION: LEGOBATMAN 0x006d6c30
 // from saga nu2api/nucore/implode.cpp
@@ -210,9 +243,6 @@ unsigned int ImplodeDecodeOffset(void) {
 
   return offset;
 }
-
-// GLOBAL: LEGOBATMAN 0x00af41b0
-static unsigned int blocksize;
 
 // FUNCTION: LEGOBATMAN 0x006d6cd0
 void ImplodeHufDecodeStart(void) {
@@ -316,24 +346,8 @@ void ImplodeMakeTable(int size, unsigned char *len, int unknown,
     offsets[length] = unknown4;
   }
 }
-
-// The encoder's Huffman tree builder: ar002's maketree.c (Okumura), with the
-// make_len overflow message compiled out.
-
-// GLOBAL: LEGOBATMAN 0x00af3188
-static int n;
-// GLOBAL: LEGOBATMAN 0x00ae4554
-static int heapsize;
-// GLOBAL: LEGOBATMAN 0x00aec760
-static short heap[0x1fe + 1];
-// GLOBAL: LEGOBATMAN 0x00af41bc
-static unsigned short *freq;
-// GLOBAL: LEGOBATMAN 0x00aec75c
-static unsigned short *sortptr;
 // GLOBAL: LEGOBATMAN 0x00af6504
-static unsigned short len_cnt[17];
-// GLOBAL: LEGOBATMAN 0x00af41b8
-static unsigned char *len;
+extern "C" unsigned short len_cnt[17];
 
 // FUNCTION: LEGOBATMAN 0x006d6f90
 static void count_len(int i) {
@@ -471,14 +485,6 @@ int ImplodeMakeTree(int nparm, unsigned short freqparm[],
     ImplodeFillBuf((len)[(dst)]);                                              \
   }
 
-// GLOBAL: LEGOBATMAN 0x00af1188
-static unsigned short literal_table[0x1000];
-// GLOBAL: LEGOBATMAN 0x00aec558
-static unsigned char literal_len[0x1fe];
-
-// GLOBAL: LEGOBATMAN 0x00ad7634
-static int bytes_to_copy;
-
 // FUNCTION: LEGOBATMAN 0x006dbda0
 static void decode_start(void) {
   ImplodeHufDecodeStart();
@@ -614,9 +620,9 @@ static void decode(unsigned int size, unsigned char *buf) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00b01878
-static unsigned char buffer[0x2000];
+extern "C" unsigned char buffer[0x2000];
 // GLOBAL: LEGOBATMAN 0x00b00858
-unsigned int implode_origsize;
+extern unsigned int implode_origsize;
 
 // FUNCTION: LEGOBATMAN 0x006ddd70
 int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_size,

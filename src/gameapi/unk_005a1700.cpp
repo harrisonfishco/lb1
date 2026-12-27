@@ -231,12 +231,12 @@ struct PlayCorner {
 #include "../nu2api/numath/numtx.h"
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
-NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
-                             {0.85f, 0.85f, 1.0f},
-                             {-0.85f, -0.85f, 1.0f},
-                             {0.85f, -0.85f, 1.0f}};
-f32 PP_dist = 5.0f;
-i32 PlayPlanesUseRenderMtx;
+// GLOBAL: LEGOBATMAN 0x0095f638
+extern NUVEC PlayPlaneCorners[4];
+// GLOBAL: LEGOBATMAN 0x0095f668
+extern f32 PP_dist;
+// GLOBAL: LEGOBATMAN 0x00a96374
+extern i32 PlayPlanesUseRenderMtx;
 // GLOBAL: LEGOBATMAN 0x00a96098
 KEEP_SCREEN_PLANE PlayPlane[6];
 

@@ -21,6 +21,35 @@
 #include "../windowoptions_unk.h"
 #include <d3d9.h>
 
+struct Unk52c230Vec3 {
+  f32 x, y, z;
+};
+struct Unk52c230Vec4 {
+  Unk52c230Vec3 v;
+  f32 w;
+};
+
+// GLOBAL: LEGOBATMAN 0x00866a80
+u16 g_unk00866a80[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7,
+                         4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
+// GLOBAL: LEGOBATMAN 0x0094dff0
+D3DVERTEXELEMENT9 g_unk0094dff0[6] = {{0, 0, 3},       {0, 16, 1, 0, 5},
+                                      {255, 0, 17},    {0, 0, 1, 0, 9},
+                                      {0, 8, 1, 0, 5}, {255, 0, 17}};
+// GLOBAL: LEGOBATMAN 0x0094e020
+D3DVERTEXELEMENT9 g_unk0094e020[4] = {
+    {0, 0, 3, 0, 9}, {0, 16, 4, 0, 10}, {0, 20, 1, 0, 5}, {255, 0, 17}};
+// GLOBAL: LEGOBATMAN 0x0094e040
+u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
+// GLOBAL: LEGOBATMAN 0x0094e200
+__declspec(align(16)) Unk52c230Vec4 g_unk0094e200[8] = {
+    {{-0.5f, -0.5f, -0.5f}, 1.0f}, {{-0.5f, 0.5f, -0.5f}, 1.0f},
+    {{0.5f, 0.5f, -0.5f}, 1.0f},   {{0.5f, -0.5f, -0.5f}, 1.0f},
+    {{-0.5f, -0.5f, 0.5f}, 1.0f},  {{-0.5f, 0.5f, 0.5f}, 1.0f},
+    {{0.5f, 0.5f, 0.5f}, 1.0f},    {{0.5f, -0.5f, 0.5f}, 1.0f}};
+// GLOBAL: LEGOBATMAN 0x009d596c
+void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters) = 0;
+
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 struct CD3DCoreGrab;
 extern CD3DCoreGrab g_d3dCoreGrab;
@@ -752,9 +781,6 @@ typedef struct PC_DEVICE_BACKEND { // size 0x700
   u32 GetMultisampleType();
   bool SupportsMultisample(i32 type);
 } PC_DEVICE_BACKEND;
-
-// GLOBAL: LEGOBATMAN 0x0094e040
-u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
 
 typedef struct GRAPHICS_DISPLAY_MODE { // size 0x10
   u32 width;                           // 0x0
@@ -1950,23 +1976,6 @@ extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
 nueffecttex_s *Unk006f38d0(u32 div, i32 levels);
 nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage);
 
-struct Unk52c230Vec3 {
-  f32 x, y, z;
-};
-struct Unk52c230Vec4 {
-  Unk52c230Vec3 v;
-  f32 w;
-};
-// GLOBAL: LEGOBATMAN 0x0094e200
-__declspec(align(16)) Unk52c230Vec4 g_unk0094e200[8] = {
-    {{-0.5f, -0.5f, -0.5f}, 1.0f}, {{-0.5f, 0.5f, -0.5f}, 1.0f},
-    {{0.5f, 0.5f, -0.5f}, 1.0f},   {{0.5f, -0.5f, -0.5f}, 1.0f},
-    {{-0.5f, -0.5f, 0.5f}, 1.0f},  {{-0.5f, 0.5f, 0.5f}, 1.0f},
-    {{0.5f, 0.5f, 0.5f}, 1.0f},    {{0.5f, -0.5f, 0.5f}, 1.0f}};
-// GLOBAL: LEGOBATMAN 0x00866a80
-u16 g_unk00866a80[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7,
-                         4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
-
 #define D3DC_RELP(r)                                                           \
   if (*(r) != 0) {                                                             \
     (*(r))->Release();                                                         \
@@ -2422,8 +2431,10 @@ void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
                    (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
 }
 
-u8 g_unk0094c0c8;
-i32 g_unk0094c0cc = 0;
+// GLOBAL: LEGOBATMAN 0x0094c0c8
+extern u8 g_unk0094c0c8;
+// GLOBAL: LEGOBATMAN 0x0094c0cc
+extern i32 g_unk0094c0cc;
 extern HWND g_hwnd;
 void FUN_00533400();
 extern "C" i32 PCDeviceTestCooperativeLevel();
@@ -2440,8 +2451,6 @@ struct CD3DCorePresent {
 
 // GLOBAL: LEGOBATMAN 0x0094d3a0
 extern i32 g_unk0094d3a0;
-// GLOBAL: LEGOBATMAN 0x009d596c
-void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters);
 // GLOBAL: LEGOBATMAN 0x009d6970
 extern i32 PCDeviceLastResult;
 
@@ -2986,13 +2995,6 @@ void CD3DCoreRes::FUN_0052e230() {
 extern "C" void
 PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
                                 IDirect3DVertexDeclaration9 **decl);
-// GLOBAL: LEGOBATMAN 0x0094dff0
-D3DVERTEXELEMENT9 g_unk0094dff0[6] = {{0, 0, 3},       {0, 16, 1, 0, 5},
-                                      {255, 0, 17},    {0, 0, 1, 0, 9},
-                                      {0, 8, 1, 0, 5}, {255, 0, 17}};
-// GLOBAL: LEGOBATMAN 0x0094e020
-D3DVERTEXELEMENT9 g_unk0094e020[4] = {
-    {0, 0, 3, 0, 9}, {0, 16, 4, 0, 10}, {0, 20, 1, 0, 5}, {255, 0, 17}};
 
 // FUNCTION: LEGOBATMAN 0x0052e2d0
 void CD3DCore::FUN_0052e2d0() {

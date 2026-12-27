@@ -128,7 +128,7 @@ struct Unk0058f760Entry {
   i32 a;
   i32 b;
 };
-Unk0058f760Entry g_unk00a37550[16];
+extern Unk0058f760Entry g_unk00a37550[16];
 
 #pragma optimize("", off)
 
@@ -142,9 +142,9 @@ void StreamProcessInit(u32 a) { NuStreamProcessManager_Initialize(a); }
 // FUNCTION: LEGOBATMAN 0x0058f6e0
 i32 CallUnk_0058ff60(void) { return Unk_0058ff60(); }
 
-u32 g_unk00a374a0;
+extern u32 g_unk00a374a0;
 
-u32 g_unk00a375d4;
+extern u32 g_unk00a375d4;
 
 // FUNCTION: LEGOBATMAN 0x0058f6f0
 Unk0058f760Entry *Unk_0058f6f0(i32 key) {
@@ -449,7 +449,7 @@ void Unk_0058fc70(i32 id) {
 i32 Unk0058fce0Obj::GetF5b8() { return f5b8; }
 #pragma optimize("", on)
 
-u8 g_unk00a375d0;
+extern u8 g_unk00a375d0;
 
 #pragma optimize("", off)
 
@@ -1144,7 +1144,7 @@ i32 NuTimeBarCreateSet(i32 *colours);
 extern "C" void NuTimeBarSetRender(i32 set);
 
 // GLOBAL: LEGOBATMAN 0x00a93ffc
-ThingManager *theThingManager;
+extern ThingManager *theThingManager;
 
 struct Flag254View {
   char pad0[0x254];
@@ -1862,7 +1862,7 @@ struct Unk_00591c20_s {
 i32 Unk_00591c20_s::Get() { return value == 0; }
 
 // GLOBAL: LEGOBATMAN 0x00a93ff0
-char g_Unk00a93ff0;
+extern char g_Unk00a93ff0;
 
 // FUNCTION: LEGOBATMAN 0x00591c30
 char Unk_00591c30() { return g_Unk00a93ff0; }
@@ -2247,7 +2247,7 @@ struct ChainTracked : ChainOwnerB {
   ChainNode *sub;
   void WalkChain();
 };
-i32 g_unk00a93ff8;
+extern i32 g_unk00a93ff8;
 
 struct Unk005925a0Str {
   i32 len;
@@ -2939,3 +2939,18 @@ void Unk_00593460(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00593470
 void Unk_00593470(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00a374a0
+u32 g_unk00a374a0 = 0;
+// GLOBAL: LEGOBATMAN 0x00a37550
+Unk0058f760Entry g_unk00a37550[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00a375d0
+u8 g_unk00a375d0 = 0;
+// GLOBAL: LEGOBATMAN 0x00a375d4
+u32 g_unk00a375d4 = 0;
+// GLOBAL: LEGOBATMAN 0x00a93ff0
+char g_Unk00a93ff0 = 0;
+// GLOBAL: LEGOBATMAN 0x00a93ff8
+i32 g_unk00a93ff8 = 0;
+// GLOBAL: LEGOBATMAN 0x00a93ffc
+ThingManager *theThingManager = 0;

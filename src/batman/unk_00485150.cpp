@@ -10,14 +10,6 @@
 #include "../nu2api/numath/nuvec_api.h"
 #include <stddef.h>
 #include <string.h>
-
-// FUNCTION: LEGOBATMAN 0x00485150
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00485150(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's GizBombGen file (saga
 // legoapi/gizmos/traps/gizbombgen.cpp, Gizbombgen_ReadAnimSetData ..
 // GizBombGen_RegisterGizmo 0x485e90); callbacks named by their
@@ -27,6 +19,20 @@ void Unk_InlineUser_00485150(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../gameapi/gameobject_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x0093e064
+i32 bombgen_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x009c6234
+void *BombGenerator_PlayerBomb[2] = {0};
+// GLOBAL: LEGOBATMAN 0x009c62d8
+char g_unk009c62d8[2][0x630] = {0};
+
+// FUNCTION: LEGOBATMAN 0x00485150
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_00485150(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct GIZBOMBGEN_s {
   char name[0x10];    // 0x00
@@ -264,8 +270,6 @@ extern i16 id_DRAGBOMBLAND;
 extern i16 id_DRAGBOMBSPACE;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x009c6234
-extern void *BombGenerator_PlayerBomb[2];
 
 struct DynPathInfo;
 struct DynGroup;
@@ -545,9 +549,6 @@ static void GizBombGens_StoreProgress(void *world, void *system_ptr,
       progress->active_masks[word] &= ~mask;
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x0093e064
-i32 bombgen_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x00485e90
 ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {

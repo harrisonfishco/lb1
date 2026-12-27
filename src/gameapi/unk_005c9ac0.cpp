@@ -8,14 +8,6 @@
 #include "gameapi_types.h"
 #include "gamemsg_unk.h"
 #include "gizmo_unk.h"
-
-// FUNCTION: LEGOBATMAN 0x005c9ac0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005c9ac0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
 // The rest of this TU is the Mac's Shard file (ShardSys_Init ..
 // Shards_RegisterGizmo 0x5ca810, then Shard_Collect); callbacks named by
 // their RegisterGizmo slot.
@@ -26,6 +18,22 @@ void Unk_InlineUser_005c9ac0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../nu2api/numath/numtx_api.h"
 #include <stddef.h>
 #include <string.h>
+
+extern SHARDSYS g_unk00960958;
+
+// GLOBAL: LEGOBATMAN 0x00960964
+SHARDSYS *ShardSys = &g_unk00960958;
+// GLOBAL: LEGOBATMAN 0x0096096c
+char *Shard_OutputName = "Got";
+// GLOBAL: LEGOBATMAN 0x00960a10
+static char *Shard_Name = "Shard";
+
+// FUNCTION: LEGOBATMAN 0x005c9ac0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static copies above alive until their real callers are
+// matched.
+void Unk_InlineUser_005c9ac0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef struct SHARD_s {
   char name[0x10];         // 0x00
@@ -54,11 +62,6 @@ typedef struct SHARDPROGRESS_s {
   u32 active[4];    // 0x10
   u32 visible[4];   // 0x20
 } SHARDPROGRESS;
-
-// GLOBAL: LEGOBATMAN 0x00960964
-extern SHARDSYS *ShardSys;
-// GLOBAL: LEGOBATMAN 0x0096096c
-char *Shard_OutputName = "Got";
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -500,9 +503,6 @@ void Shards_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00960a10
-static char *Shard_Name = "Shard";
 
 // FUNCTION: LEGOBATMAN 0x005ca810
 ADDGIZMOTYPE *Shards_RegisterGizmo(i32 type_id) {

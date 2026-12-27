@@ -57,7 +57,7 @@ struct SfxMtxEntry {
   char pad304[0x330 - 0x304];
 };
 struct debris_key_s;
-debris_key_s *debkeydata;
+extern debris_key_s *debkeydata;
 void DebFreeInstantly(i32 *handle);
 
 void DebrisSetup2(VARIPTR *, VARIPTR, VARIPTR *, VARIPTR, char *, i32, i32, i32,
@@ -275,118 +275,38 @@ struct DebCollEntry {
 };
 
 // GLOBAL: LEGOBATMAN 0x00a28c8c
-u32 debris_trash_space;
+extern u32 debris_trash_space;
 // GLOBAL: LEGOBATMAN 0x00a28c94
-i32 debris_setup_called;
+extern i32 debris_setup_called;
 // GLOBAL: LEGOBATMAN 0x00a28c98
-i32 DebrisArenaInitialized;
+extern i32 DebrisArenaInitialized;
 // GLOBAL: LEGOBATMAN 0x00a28cb0
-i32 maxdebkeys;
+extern i32 maxdebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cb4
-i32 debinf_count;
+extern i32 debinf_count;
 // GLOBAL: LEGOBATMAN 0x00a0f9d0
-DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
+extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
 // GLOBAL: LEGOBATMAN 0x00a28ca0
-i16 *freedebkeys;
+extern i16 *freedebkeys;
 // GLOBAL: LEGOBATMAN 0x00a28cbc
-DEBRIS_INFO *effecttypes;
+extern DEBRIS_INFO *effecttypes;
 // GLOBAL: LEGOBATMAN 0x00a28cb8
-DEBRIS_INFO **debtab;
+extern DEBRIS_INFO **debtab;
 // GLOBAL: LEGOBATMAN 0x00a28cac
-struct debris_part_header_s **DmaDebTypes;
+extern struct debris_part_header_s **DmaDebTypes;
 // GLOBAL: LEGOBATMAN 0x0095ded8
-i32 EDPP_MAX_DMADEBTYPES = 64;
+extern i32 EDPP_MAX_DMADEBTYPES;
 // GLOBAL: LEGOBATMAN 0x009f7a50
 extern DebCollEntry *spherecolldata;
 // GLOBAL: LEGOBATMAN 0x00a28b10
 extern DebCollEntry *toruscolldata;
 struct DebScale;
 // GLOBAL: LEGOBATMAN 0x00a28cc8
-DebScale *debscale;
+extern DebScale *debscale;
 // GLOBAL: LEGOBATMAN 0x0095ded4
-i32 EDPP_SCALE_TYPES = 20;
+extern i32 EDPP_SCALE_TYPES;
 // GLOBAL: LEGOBATMAN 0x0095da90
-DEBRIS_INFO DebrisNullEffect = {"null",
-                                0,
-                                0,
-                                0,
-                                0,
-                                100,
-                                60,
-                                0.0f,
-                                1.0f,
-                                0.0f,
-                                0.0f,
-                                0.0f,
-                                0,
-                                0,
-                                0,
-                                0,
-                                40000.0f,
-                                0.0f,
-                                25.0f,
-                                0.0f,
-                                0.0f,
-                                0.5f,
-                                1.0f,
-                                0.0f,
-                                0.0f,
-                                0.0f,
-                                {0.0f},
-                                {0.0f},
-                                {0.0f},
-                                0.0f,
-                                1.0f,
-                                0,
-                                0,
-                                0,
-                                {0.0f},
-                                0.0f,
-                                0.0f,
-                                0.0f,
-                                0.0f,
-                                {{0.0f, 64, 64, 64}, {1.0f}},
-                                {{0.0f, 64.0f}, {1.0f}},
-                                0.125f,
-                                0.125f,
-                                0.0f,
-                                500.0f,
-                                {{0.0f, 500.0f}, {1.0f, 500.0f}},
-                                {{0.0f, 500.0f}, {1.0f, 500.0f}},
-                                -360.0f,
-                                360.0f,
-                                {{0.0f}, {1.0f}},
-                                {{0.0f}, {1.0f}},
-                                {{0.0f}, {1.0f}},
-                                0.0f,
-                                0.0f,
-                                256.0f,
-                                256.0f,
-                                0,
-                                0.0f,
-                                {{0.0f}, {1.0f}},
-                                0,
-                                0,
-                                3,
-                                0,
-                                4.0f,
-                                {1.0f, 1.0f, 1.0f},
-                                1.0f,
-                                0.1f,
-                                0.0f,
-                                {{0.0f}, {1.0f, 1.0f}},
-                                {{0.0f}, {1.0f, 1.0f}},
-                                {{0.0f}, {1.0f, 1.0f}},
-                                {-1, -1, -1, -1, -1, -1, -1, -1},
-                                {-1, 0, 0, -1, 0, 0, -1, 0, 0, -1},
-                                0,
-                                0,
-                                0,
-                                0,
-                                0.0f,
-                                0.0f,
-                                0.5f,
-                                1.0f};
+extern DEBRIS_INFO DebrisNullEffect;
 // GLOBAL: LEGOBATMAN 0x009f7980
 extern i32 numspherecolldata;
 // GLOBAL: LEGOBATMAN 0x009e818c
@@ -399,7 +319,7 @@ extern DdMaterial *DebMat[];
 // GLOBAL: LEGOBATMAN 0x009eaeec
 extern i32 freeDmaDebType;
 // GLOBAL: LEGOBATMAN 0x00a28c6c
-i32 debris_suspended;
+extern i32 debris_suspended;
 // GLOBAL: LEGOBATMAN 0x00a0f880
 extern NUMTX xzfacingmtx;
 // GLOBAL: LEGOBATMAN 0x00a28b14
@@ -411,8 +331,8 @@ extern debris_particle_chunk_s **freedebchunks;
 
 void NuRegisterEndFrameCallBackFn(void (*callback)(void));
 void DebrisProcessTimeSlip(void);
-u32 debris_trash_size;
-i32 freedebchkptr;
+extern u32 debris_trash_size;
+extern i32 freedebchkptr;
 extern i32 freedebchkptrg;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
@@ -1003,7 +923,7 @@ extern i32 freedebchkptr;
 // GLOBAL: LEGOBATMAN 0x00a28c78
 extern f32 globaltime;
 // GLOBAL: LEGOBATMAN 0x00a28c7c
-f32 panelglobaltime;
+extern f32 panelglobaltime;
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk,
                            DEBRIS_RENDER_CHUNK **stack);
 void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);
@@ -1213,7 +1133,7 @@ void RemoveDebrisEffectFromStack(DEBRISKEY *key);
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
 // GLOBAL: LEGOBATMAN 0x00a28cc4
-DEBRISKEY *debris_keystack;
+extern DEBRISKEY *debris_keystack;
 
 static __forceinline void DebGetLockInline() {
   while (g_unk00a28c74 != 0)
@@ -1651,7 +1571,7 @@ extern i32 debris_suspended;
 // GLOBAL: LEGOBATMAN 0x0095deb8
 extern i32 update_debris_enabled;
 // GLOBAL: LEGOBATMAN 0x00a28cd4
-i32 forced_debris_thinning;
+extern i32 forced_debris_thinning;
 // GLOBAL: LEGOBATMAN 0x0095dee4
 extern f32 debris_thinning_level;
 // GLOBAL: LEGOBATMAN 0x009e89a4
@@ -1687,21 +1607,7 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
 DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
                                       float time);
 // GLOBAL: LEGOBATMAN 0x0095deec
-DEBRISGENERATOR g_gensorttab_95deec[13] = {
-    (DEBRISGENERATOR)GenDebIndex,
-    (DEBRISGENERATOR)FUN_0055cbf0,
-    (DEBRISGENERATOR)FUN_0055cbf0,
-    (DEBRISGENERATOR)FUN_0055cbf0,
-    (DEBRISGENERATOR)FUN_0055cbf0,
-    (DEBRISGENERATOR)FUN_0055cbf0,
-    (DEBRISGENERATOR)GenDebIndexRadial,
-    (DEBRISGENERATOR)GenDebIndexRadialRotor,
-    (DEBRISGENERATOR)GenDebIndexSpheroid,
-    (DEBRISGENERATOR)GenDebIndexBounceY,
-    (DEBRISGENERATOR)GenDebIndexBounceXZ,
-    (DEBRISGENERATOR)GenDebIndexImprovedRadial,
-    (DEBRISGENERATOR)GenDebIndexRadialStar,
-};
+extern DEBRISGENERATOR g_gensorttab_95deec[13];
 void FUN_0055cc10(DEBRISKEY *key, DEBRIS_INFO *effect,
                   DEBRISPARTICLE *particle);
 void GenDebMomAdjFromPosRev(DEBRISKEY *key, DEBRIS_INFO *effect,
@@ -1714,13 +1620,7 @@ void GenDebMomAdjFromPosRevTree(DEBRISKEY *key, DEBRIS_INFO *effect,
                                 DEBRISPARTICLE *particle);
 void GenDebMomAdjFromPosAll(DEBRISKEY *key, DEBRIS_INFO *effect,
                             DEBRISPARTICLE *particle);
-DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7] = {0,
-                                                 FUN_0055cc10,
-                                                 GenDebMomAdjFromPosRev,
-                                                 FUN_0055cc80,
-                                                 FUN_0055cca0,
-                                                 GenDebMomAdjFromPosRevTree,
-                                                 GenDebMomAdjFromPosAll};
+extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7];
 
 #define DEB5_RETURN()                                                          \
   {                                                                            \
@@ -2106,7 +2006,8 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position,
 }
 
 struct nuvec_s;
-nuvec_s APIObjectZeroMomentumPC;
+// GLOBAL: LEGOBATMAN 0x00ad3b60
+extern nuvec_s APIObjectZeroMomentumPC;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0057d5a0
@@ -2391,7 +2292,7 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2a50
-SfxThingManager *g_sfxThingManager;
+extern SfxThingManager *g_sfxThingManager;
 
 // FUNCTION: LEGOBATMAN 0x00674bf0
 SfxThingManager::SfxThingManager() { g_sfxThingManager = this; }
@@ -2923,7 +2824,7 @@ public:
 // GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00968c74
-f32 g_unk00968c74 = 4.0f;
+extern f32 g_unk00968c74;
 
 // FUNCTION: LEGOBATMAN 0x00678ef0
 void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
@@ -2973,3 +2874,180 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_sfx_unk(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+// GLOBAL: LEGOBATMAN 0x0095da90
+DEBRIS_INFO DebrisNullEffect = {"null",
+                                0,
+                                0,
+                                0,
+                                0,
+                                100,
+                                60,
+                                0.0f,
+                                1.0f,
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                0,
+                                0,
+                                0,
+                                0,
+                                40000.0f,
+                                0.0f,
+                                25.0f,
+                                0.0f,
+                                0.0f,
+                                0.5f,
+                                1.0f,
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                {0.0f},
+                                {0.0f},
+                                {0.0f},
+                                0.0f,
+                                1.0f,
+                                0,
+                                0,
+                                0,
+                                {0.0f},
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                {{0.0f, 64, 64, 64}, {1.0f}},
+                                {{0.0f, 64.0f}, {1.0f}},
+                                0.125f,
+                                0.125f,
+                                0.0f,
+                                500.0f,
+                                {{0.0f, 500.0f}, {1.0f, 500.0f}},
+                                {{0.0f, 500.0f}, {1.0f, 500.0f}},
+                                -360.0f,
+                                360.0f,
+                                {{0.0f}, {1.0f}},
+                                {{0.0f}, {1.0f}},
+                                {{0.0f}, {1.0f}},
+                                0.0f,
+                                0.0f,
+                                256.0f,
+                                256.0f,
+                                0,
+                                0.0f,
+                                {{0.0f}, {1.0f}},
+                                0,
+                                0,
+                                3,
+                                0,
+                                4.0f,
+                                {1.0f, 1.0f, 1.0f},
+                                1.0f,
+                                0.1f,
+                                0.0f,
+                                {{0.0f}, {1.0f, 1.0f}},
+                                {{0.0f}, {1.0f, 1.0f}},
+                                {{0.0f}, {1.0f, 1.0f}},
+                                {-1, -1, -1, -1, -1, -1, -1, -1},
+                                {-1, 0, 0, -1, 0, 0, -1, 0, 0, -1},
+                                0,
+                                0,
+                                0,
+                                0,
+                                0.0f,
+                                0.0f,
+                                0.5f,
+                                1.0f};
+// GLOBAL: LEGOBATMAN 0x0095deb8
+i32 update_debris_enabled = 1;
+// GLOBAL: LEGOBATMAN 0x0095debc
+i32 g_unk0095debc = 1;
+// GLOBAL: LEGOBATMAN 0x0095dec0
+f32 g_debrisSetterF32 = 0.016666668f;
+// GLOBAL: LEGOBATMAN 0x0095dec4
+i32 debrischunks = 256;
+// GLOBAL: LEGOBATMAN 0x0095dec8
+i32 debrischunksglass = 32;
+// GLOBAL: LEGOBATMAN 0x0095ded4
+i32 EDPP_SCALE_TYPES = 20;
+// GLOBAL: LEGOBATMAN 0x0095ded8
+i32 EDPP_MAX_DMADEBTYPES = 64;
+// GLOBAL: LEGOBATMAN 0x0095dedc
+i32 debrisseed = 6031769;
+// GLOBAL: LEGOBATMAN 0x0095dee0
+i32 DebrisSuspendDrawObjectSwitch = -1;
+// GLOBAL: LEGOBATMAN 0x0095dee4
+f32 debris_thinning_level = 1.0f;
+// GLOBAL: LEGOBATMAN 0x0095dee8
+i32 debris_detail_level = 4;
+// GLOBAL: LEGOBATMAN 0x0095deec
+DEBRISGENERATOR g_gensorttab_95deec[13] = {
+    (DEBRISGENERATOR)GenDebIndex,
+    (DEBRISGENERATOR)FUN_0055cbf0,
+    (DEBRISGENERATOR)FUN_0055cbf0,
+    (DEBRISGENERATOR)FUN_0055cbf0,
+    (DEBRISGENERATOR)FUN_0055cbf0,
+    (DEBRISGENERATOR)FUN_0055cbf0,
+    (DEBRISGENERATOR)GenDebIndexRadial,
+    (DEBRISGENERATOR)GenDebIndexRadialRotor,
+    (DEBRISGENERATOR)GenDebIndexSpheroid,
+    (DEBRISGENERATOR)GenDebIndexBounceY,
+    (DEBRISGENERATOR)GenDebIndexBounceXZ,
+    (DEBRISGENERATOR)GenDebIndexImprovedRadial,
+    (DEBRISGENERATOR)GenDebIndexRadialStar,
+};
+// GLOBAL: LEGOBATMAN 0x0095df20
+DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[7] = {0,
+                                                 FUN_0055cc10,
+                                                 GenDebMomAdjFromPosRev,
+                                                 FUN_0055cc80,
+                                                 FUN_0055cca0,
+                                                 GenDebMomAdjFromPosRevTree,
+                                                 GenDebMomAdjFromPosAll};
+// GLOBAL: LEGOBATMAN 0x0095df3c
+i32 g_unk0095df3c = 6;
+// GLOBAL: LEGOBATMAN 0x0095df40
+i32 debris_update_delay = 3;
+// GLOBAL: LEGOBATMAN 0x00a0f9d0
+DEBRIS_CHUNK_CONTROL *debris_chunk_controls = 0;
+// GLOBAL: LEGOBATMAN 0x00a0f9d4
+i32 freedebchkptr = 0;
+// GLOBAL: LEGOBATMAN 0x00a28c6c
+i32 debris_suspended = 0;
+// GLOBAL: LEGOBATMAN 0x00a28c78
+f32 globaltime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a28c7c
+f32 panelglobaltime = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a28c80
+f32 debris_render_global_time = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a28c84
+f32 debris_render_panel_time = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00a28c88
+i32 globalframes = 0;
+// GLOBAL: LEGOBATMAN 0x00a28c8c
+u32 debris_trash_space = 0;
+// GLOBAL: LEGOBATMAN 0x00a28c90
+u32 debris_trash_size = 0;
+// GLOBAL: LEGOBATMAN 0x00a28c94
+i32 debris_setup_called = 0;
+// GLOBAL: LEGOBATMAN 0x00a28c98
+i32 DebrisArenaInitialized = 0;
+// GLOBAL: LEGOBATMAN 0x00a28c9c
+nuvec_s *g_cameraEmitterPos = 0;
+// GLOBAL: LEGOBATMAN 0x00a28ca0
+i16 *freedebkeys = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cac
+struct debris_part_header_s **DmaDebTypes = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cb0
+i32 maxdebkeys = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cb4
+i32 debinf_count = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cb8
+DEBRIS_INFO **debtab = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cbc
+DEBRIS_INFO *effecttypes = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cc0
+debris_key_s *debkeydata = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cc4
+DEBRISKEY *debris_keystack = 0;
+// GLOBAL: LEGOBATMAN 0x00a28cc8
+DebScale *debscale = 0;

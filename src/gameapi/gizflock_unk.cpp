@@ -10,6 +10,51 @@
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "sfx_unk.h"
+#include <math.h>
+// The gizmo callbacks (Mac GizFlock_*), named by their RegisterGizmo
+// 0x66c150 slot.
+
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/nuvec.h"
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct nufpar_s NUFPAR;
+typedef struct GIZFLOCKEXTRA_s {
+  u32 pad0;
+  f32 anim_speed; // 0x04
+} GIZFLOCKEXTRA;
+struct Boid0066b400 {
+  u16 kind;
+  u16 pad2;
+  f32 pos[3];
+  f32 scale;
+  f32 w;
+};
+void GizFlock_Config_anim_speed(NUFPAR *parser);
+
+// GLOBAL: LEGOBATMAN 0x00967db4
+i32 flock_gizmotype_id = -1;
+// GLOBAL: LEGOBATMAN 0x00967db8
+void *g_unk00967db8[4] = {"anim_speed", (void *)GizFlock_Config_anim_speed, 0,
+                          0};
+// GLOBAL: LEGOBATMAN 0x00ad2288
+Boid0066b400 g_unk00ad2288[32] = {0};
+// GLOBAL: LEGOBATMAN 0x00ad2588
+static i32 g_unk00ad2588 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad258c
+GIZFLOCKEXTRA *g_unk00ad258c = 0;
+// GLOBAL: LEGOBATMAN 0x00ad2590
+u8 g_unk00ad2590 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad2591
+u8 g_unk00ad2591 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad2594
+u16 g_unk00ad2594 = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00665780
@@ -125,8 +170,6 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 // FUNCTION: LEGOBATMAN 0x00665af0
 static f32 NuVecDotInline(f32 *a, f32 *b);
 
-#include <math.h>
-
 static __forceinline f32 FlockSq(f32 x) { return x * x; }
 
 // FUNCTION: LEGOBATMAN 0x00665b10
@@ -167,19 +210,7 @@ f32 Unk_InlineUser_00665b70(f32 *a, f32 *b, f32 *d) {
   return NuVecDistSqrUnk(a, b, d) + NuVecDistSqrUnk(b, a, d);
 }
 
-typedef struct nufpar_s NUFPAR;
-
 f32 NuFParGetFloat(NUFPAR *parser);
-
-typedef struct GIZFLOCKEXTRA_s {
-  u32 pad0;
-  f32 anim_speed; // 0x04
-} GIZFLOCKEXTRA;
-
-// GLOBAL: LEGOBATMAN 0x00ad258c
-GIZFLOCKEXTRA *g_unk00ad258c;
-
-u8 g_unk00ad2590;
 
 extern "C" f64 FUN_00742510(f64 x);
 
@@ -340,13 +371,8 @@ void Unk_InlineUser_00665eb0(f32 *out, f32 *in, f32 s, f32 c) {
 // FUNCTION: LEGOBATMAN 0x00665ee0
 void SetUnk00ad2590(u8 v) { g_unk00ad2590 = v; }
 
-// GLOBAL: LEGOBATMAN 0x00ad2594
-u16 g_unk00ad2594;
-
 // FUNCTION: LEGOBATMAN 0x00665ef0
 void SetUnk00ad2594(u16 v) { g_unk00ad2594 = v; }
-
-u8 g_unk00ad2591;
 
 // FUNCTION: LEGOBATMAN 0x00665f00
 void FUN_00665f00(u8 v) { g_unk00ad2591 = v; }
@@ -396,14 +422,6 @@ void Unk_InlineUser_gizflock_unk(f32 *v, f32 a, i32 i) {
   NuVecScaleInline(v + 8, v, a);
   NuVecZeroInline(v + 80);
 }
-
-// The gizmo callbacks (Mac GizFlock_*), named by their RegisterGizmo
-// 0x66c150 slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
 
 typedef struct GIZFLOCKCREATURE_s {
   u8 pad0[0x38];
@@ -520,16 +538,12 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
-#include "../nu2api/nufile/nufpar.h"
-
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-// GLOBAL: LEGOBATMAN 0x00967db8
-extern void *g_unk00967db8[];
 
 // FUNCTION: LEGOBATMAN 0x00665f80
 void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config,
@@ -908,8 +922,6 @@ void FUN_006667f0(Unk006667f0Spline *s, f32 *out, i32 i, i32 unused) {
 struct FlockRawVec3 {
   u32 x, y, z;
 };
-#include "../nu2api/numath/numtx_api.h"
-#include "../nu2api/numath/nuvec.h"
 
 // Advance along the spline from segment *seg / fraction *frac by dist; writes
 // the position to pos. Returns 1 when the end is reached without wrapping.
@@ -967,8 +979,6 @@ i32 FUN_00666890(Unk006667f0Spline *s, f32 *pos, i32 *seg, f32 *frac, f32 dist,
       *(FlockRawVec3 *)(s->hdr->data + s->hdr->stride * *seg);
   return 0;
 }
-
-#include <stdlib.h>
 
 static __inline f32 FlockRandSigned(void) {
   f32 r = (f32)(NuRandFloat() * 2.0f - 1.0);
@@ -1684,18 +1694,6 @@ static void FlockBounce_00669620(f32 *vec, f32 *pos, f32 *vel, f32 *s, f32 f) {
     }
   }
 }
-
-struct Boid0066b400 {
-  u16 kind;
-  u16 pad2;
-  f32 pos[3];
-  f32 scale;
-  f32 w;
-};
-// GLOBAL: LEGOBATMAN 0x00ad2288
-Boid0066b400 g_unk00ad2288[32];
-// GLOBAL: LEGOBATMAN 0x00ad2588
-static i32 g_unk00ad2588;
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c
@@ -1703,8 +1701,6 @@ extern GameObject_s *Obj;
 void FUN_006696e0(void *world, GIZFLOCK *f);
 void FUN_00667c60(void *world, GIZFLOCK *f);
 #define GFO(p, T, o) (*(T *)((char *)(p) + (o)))
-
-#include "../nu2api/numath/numtx.h"
 
 struct CHARACTER_MODEL_LAYERS;
 struct Blk8 {
@@ -3182,11 +3178,6 @@ char *FUN_0066b920(GizFlockAllocOwner *owner, u16 value) {
   return (char *)item;
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad2591
-extern u8 g_unk00ad2591;
-// GLOBAL: LEGOBATMAN 0x00ad2594
-extern u16 g_unk00ad2594;
-
 // FUNCTION: LEGOBATMAN 0x0066b970
 sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
   sGizFlockSys *sys;
@@ -3417,9 +3408,6 @@ void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits);
 void GizFlock_Reset(void *world, void *unused, void *progress);
 sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world);
 
-// GLOBAL: LEGOBATMAN 0x00967db4
-i32 flock_gizmotype_id = -1;
-
 // FUNCTION: LEGOBATMAN 0x0066c150
 ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00ad2598
@@ -3466,7 +3454,3 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
 
 // FUNCTION: LEGOBATMAN 0x0066c270
 void Unk_0066c270(void) {}
-
-// GLOBAL: LEGOBATMAN 0x00967db8
-void *g_unk00967db8[4] = {"anim_speed", (void *)GizFlock_Config_anim_speed, 0,
-                          0};

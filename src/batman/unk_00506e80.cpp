@@ -497,11 +497,11 @@ extern nuhspecial_s LevHSpecial[88];
 Unk507d70Anim *g_unk507d70_anims[3];
 
 // GLOBAL: LEGOBATMAN 0x009ceb7c
-i32 g_unk507d70_boss_state;
+extern i32 g_unk507d70_boss_state;
 // GLOBAL: LEGOBATMAN 0x009ceb80
-AIAREA_s *g_unk507d70_boss_area;
+extern AIAREA_s *g_unk507d70_boss_area;
 // GLOBAL: LEGOBATMAN 0x009ceb84
-GIZAIMESSAGE_s *g_unk507d70_attack_message;
+extern GIZAIMESSAGE_s *g_unk507d70_attack_message;
 
 // FUNCTION: LEGOBATMAN 0x00507d70
 void EvilHarbourC_Reset(WORLDINFO_s *world) {

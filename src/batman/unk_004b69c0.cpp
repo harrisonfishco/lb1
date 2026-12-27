@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -9,6 +10,39 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+
+// GLOBAL: LEGOBATMAN 0x00941624
+f32 MissionIconBaseSize = 0.125f;
+// GLOBAL: LEGOBATMAN 0x00941628
+f32 MissionIconSelectedSize = 0.2f;
+// GLOBAL: LEGOBATMAN 0x0094162c
+f32 MissionIconGap = 0.035f; // 0x0094162c
+// GLOBAL: LEGOBATMAN 0x00941630
+f32 MissionIconStep = 0.12f; // 0x00941630
+// GLOBAL: LEGOBATMAN 0x00941634
+f32 MissionIconY = -0.725f;
+// GLOBAL: LEGOBATMAN 0x00941638
+f32 MissionNameY = -0.525f;
+// GLOBAL: LEGOBATMAN 0x0094163c
+f32 MissionNameScale = 0.625f;
+// GLOBAL: LEGOBATMAN 0x00941640
+f32 MissionBestBrickX = -0.15f;
+// GLOBAL: LEGOBATMAN 0x00941644
+f32 MissionBestTimeX = 0.15f;
+// GLOBAL: LEGOBATMAN 0x00941648
+f32 MissionBestTimeY = -0.365f;
+// GLOBAL: LEGOBATMAN 0x0094164c
+f32 MissionBestTimeScale = 0.5f;
+// GLOBAL: LEGOBATMAN 0x009caf30
+static f32 MissionIconScale[20] = {0}; // 0x009caf30
+// GLOBAL: LEGOBATMAN 0x009caf80
+static f32 MissionIconX[20] = {0}; // 0x009caf80
+// GLOBAL: LEGOBATMAN 0x009cafd0
+static f32 MissionIconTargetX[20] = {0}; // 0x009cafd0
+// GLOBAL: LEGOBATMAN 0x009cb020
+static f32 MissionsAlpha = 0.0f; // 0x009cb020
+// GLOBAL: LEGOBATMAN 0x009cb024
+static i32 MissionMenuSelection = 0; // 0x009cb024
 
 // FUNCTION: LEGOBATMAN 0x004b69c0
 static f32 NuFabs(f32 f);
@@ -29,13 +63,6 @@ struct MISSIONSYS_s {
 };
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
-
-f32 MissionIconGap = 0.035f; // 0x0094162c
-f32 MissionIconStep = 0.12f; // 0x00941630
-
-static i32 MissionMenuSelection;   // 0x009cb024
-static f32 MissionIconTargetX[20]; // 0x009cafd0
-static f32 MissionIconX[20];       // 0x009caf80
 
 // GLOBAL: LEGOBATMAN 0x00aca82c
 extern u8 LevLock[16];
@@ -121,8 +148,6 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
                           f32 sz, i32 align, i32 red, i32 green, i32 blue,
                           f32 max_width, i32 center);
-
-#include "../gameapi/gamepads_unk.h"
 struct MS_LDATA {
   u8 pad[0x150];
 };
@@ -150,8 +175,6 @@ extern LEVELDATA_s *LDataList;
 struct LEVELDATA_s;
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA_s *NewLData;
-static f32 MissionsAlpha;        // 0x009cb020
-static f32 MissionIconScale[20]; // 0x009caf30
 
 // from saga-pc legogame/missions.cpp
 // FUNCTION: LEGOBATMAN 0x004b6b80
@@ -289,24 +312,6 @@ struct GAMESAVE_s;
 extern GAMESAVE_s *Game_;
 // GLOBAL: LEGOBATMAN 0x00ab092c
 extern i32 g_unk00ab092c; // gold brick for mission
-// GLOBAL: LEGOBATMAN 0x00941624
-f32 MissionIconBaseSize = 0.125f;
-// GLOBAL: LEGOBATMAN 0x00941628
-f32 MissionIconSelectedSize = 0.2f;
-// GLOBAL: LEGOBATMAN 0x00941634
-f32 MissionIconY = -0.725f;
-// GLOBAL: LEGOBATMAN 0x00941638
-f32 MissionNameY = -0.525f;
-// GLOBAL: LEGOBATMAN 0x0094163c
-f32 MissionNameScale = 0.625f;
-// GLOBAL: LEGOBATMAN 0x00941640
-f32 MissionBestBrickX = -0.15f;
-// GLOBAL: LEGOBATMAN 0x00941644
-f32 MissionBestTimeX = 0.15f;
-// GLOBAL: LEGOBATMAN 0x00941648
-f32 MissionBestTimeY = -0.365f;
-// GLOBAL: LEGOBATMAN 0x0094164c
-f32 MissionBestTimeScale = 0.5f;
 // GLOBAL: LEGOBATMAN 0x0093e9e4
 extern f32 HubEpisodeTitleY;
 // GLOBAL: LEGOBATMAN 0x009437e8
@@ -316,7 +321,7 @@ extern f32 MissionPlayerIconSize; // player icon size
 // GLOBAL: LEGOBATMAN 0x00943814
 extern f32 ICONX; // player icon x
 // GLOBAL: LEGOBATMAN 0x009cda80
-i16 MissionMenuInstructionText;
+extern i16 MissionMenuInstructionText;
 // GLOBAL: LEGOBATMAN 0x009cd8bc
 extern i16 g_unk009cd8bc;
 // GLOBAL: LEGOBATMAN 0x009cd878

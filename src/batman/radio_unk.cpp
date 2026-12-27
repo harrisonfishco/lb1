@@ -2,15 +2,41 @@
 
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../nu2api/nu3d/nuhspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
 #include <string.h>
+
+typedef struct RADIOBLOWUP_s {
+  numtx_s transform; // 0x00
+  u8 pad40[0xa0 - 0x40];
+  u32 flags; // 0xa0
+  u8 pada4[0xfe - 0xa4];
+  char name[1]; // 0xfe
+} RADIOBLOWUP;
+typedef struct RADIO_s {
+  RADIOBLOWUP *blowup; // 0x00
+  NUHSPECIAL special;  // 0x04
+  f32 time;            // 0x10
+} RADIO;
+
+// GLOBAL: LEGOBATMAN 0x00943b04
+f32 g_unk00943b04 = 20.0f; // radio play time
+// GLOBAL: LEGOBATMAN 0x00943b08
+f32 g_unk00943b08 = 0.5f; // radio pulse period
+// GLOBAL: LEGOBATMAN 0x00943b0c
+f32 g_unk00943b0c = 0.1f; // radio pulse scale
+// GLOBAL: LEGOBATMAN 0x009ccb00
+i32 radios_playing = 0;
+// GLOBAL: LEGOBATMAN 0x009ccb08
+RADIO radios[8] = {0};
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004e3390
@@ -24,25 +50,8 @@ void Unk_InlineUser_radio_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-#include "../nu2api/nu3d/nuhspecial.h"
-#include "../nu2api/numath/numtx.h"
 typedef struct GIZMOSYS_s GIZMOSYS;
 typedef struct nugscn_s NUGSCN;
-
-typedef struct RADIOBLOWUP_s {
-  numtx_s transform; // 0x00
-  u8 pad40[0xa0 - 0x40];
-  u32 flags; // 0xa0
-  u8 pada4[0xfe - 0xa4];
-  char name[1]; // 0xfe
-} RADIOBLOWUP;
-
-typedef struct RADIO_s {
-  RADIOBLOWUP *blowup; // 0x00
-  NUHSPECIAL special;  // 0x04
-  f32 time;            // 0x10
-} RADIO;
 
 typedef struct RADIOWORLD_s {
   u8 pad0[0x140];
@@ -50,18 +59,11 @@ typedef struct RADIOWORLD_s {
   u8 pad144[0x2b0c - 0x144];
   GIZMOSYS *gizmo_sys; // 0x2b0c
 } RADIOWORLD;
-
-// GLOBAL: LEGOBATMAN 0x009ccb08
-RADIO radios[8];
-// GLOBAL: LEGOBATMAN 0x009ccb00
-extern i32 radios_playing;
 // GLOBAL: LEGOBATMAN 0x00960894
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 // GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
-// GLOBAL: LEGOBATMAN 0x00943b04
-f32 g_unk00943b04 = 20.0f; // radio play time
 
 GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name);
 i32 NuSpecialFind(NUGSCN *scene, NUHSPECIAL *out, char *name, i32 flags);
@@ -74,10 +76,6 @@ void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-// GLOBAL: LEGOBATMAN 0x00943b08
-f32 g_unk00943b08 = 0.5f; // radio pulse period
-// GLOBAL: LEGOBATMAN 0x00943b0c
-f32 g_unk00943b0c = 0.1f; // radio pulse scale
 
 numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);

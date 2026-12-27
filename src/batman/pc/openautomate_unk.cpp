@@ -19,18 +19,15 @@ typedef int oaOptionDataType;
 typedef int oaSignalType;
 union oaValue;
 struct oaCommand;
-
 struct oaNamedOption {
   int pad0[8];
   int comparison_op; // 0x20, OA_COMP_OP_INVALID (-1) after init
   int pad24[5];
 };
-
 struct oaMessage {
   int w0;
   int w4;
 };
-
 // Table order as the Mac source lists the entry points; SendSignal last.
 struct oaiFunctionTable {
   int table_size;                                        // 0x00
@@ -50,12 +47,6 @@ struct oaiFunctionTable {
   oaBool (*SendSignal)(oaSignalType signal, struct oaMessage *message,
                        void *params); // 0x2c
 };
-
-// GLOBAL: LEGOBATMAN 0x009d6d68
-static int InitFlag;
-// GLOBAL: LEGOBATMAN 0x009d6d14
-static oaiFunctionTable FuncTable;
-
 struct oaVersion {
   int major;
   int minor;
@@ -63,20 +54,24 @@ struct oaVersion {
   int build;
 };
 
+// GLOBAL: LEGOBATMAN 0x009d6d14
+static oaiFunctionTable FuncTable = {0};
 // GLOBAL: LEGOBATMAN 0x009d6d44
-static oaVersion PluginVersion;
+static oaVersion PluginVersion = {0};
 // GLOBAL: LEGOBATMAN 0x009d6d54
-static oaVersion HarnessVersion;
+static oaVersion HarnessVersion = {0};
 // GLOBAL: LEGOBATMAN 0x009d6d64
 static oaiFunctionTable *(*PluginInitFunc)(const oaChar *init_str,
                                            oaVersion *plugin_version,
-                                           oaVersion version);
+                                           oaVersion version) = 0;
+// GLOBAL: LEGOBATMAN 0x009d6d68
+static int InitFlag = 0;
 // GLOBAL: LEGOBATMAN 0x009d6d6c
-static char *PluginPath;
+static char *PluginPath = 0;
 // GLOBAL: LEGOBATMAN 0x009d6d70
-static char *Opt;
+static char *Opt = 0;
 // GLOBAL: LEGOBATMAN 0x009d6d74
-static HMODULE PluginHandle;
+static HMODULE PluginHandle = {0};
 
 static void OaError(const char *msg) { fprintf(stderr, "ERROR: %s\n", msg); }
 

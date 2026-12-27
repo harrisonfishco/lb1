@@ -5,6 +5,12 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
 
+struct TECHNOTYPE;
+extern TECHNOTYPE *g_unk0095fa04;
+
+// GLOBAL: LEGOBATMAN 0x0095fb48
+TECHNOTYPE **g_unk0095fb48 = &g_unk0095fa04;
+
 // FUNCTION: LEGOBATMAN 0x005a63c0
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005a63e0
@@ -31,8 +37,6 @@ struct Unk5a6520Obj {
   char pad0[0x78];
   Unk5a6520Inner *inner;
 };
-struct TECHNOTYPE;
-extern TECHNOTYPE **g_unk0095fb48;
 
 struct Unk5a64b0Entry {
   i32 f0;

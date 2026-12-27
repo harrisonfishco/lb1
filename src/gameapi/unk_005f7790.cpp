@@ -6,6 +6,19 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include <stddef.h>
+// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
+
+// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
+
+#include "../nu2api/nucore/common.h"
+
+// GLOBAL: LEGOBATMAN 0x00aca1dc
+i32 part_debris_count = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1e0
+char **PDebNameList = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1e4
+f32 brickimpactwait = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x005f7790
 static f32 NuSinApprox(i32 angle);
@@ -22,12 +35,6 @@ void Unk_InlineUser_005f7790(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#include <stddef.h>
-
-extern char **PDebNameList;
-
-extern i32 part_debris_count;
-
 // from saga-pc legoapi/parts.c
 // FUNCTION: LEGOBATMAN 0x005f7860
 void InitPartTable(char **names) {
@@ -42,12 +49,6 @@ void InitPartTable(char **names) {
     part_debris_count = count;
   }
 }
-
-// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-
-// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-
-#include "../nu2api/nucore/common.h"
 
 struct Unk005f78a0PartType_s {
   char name[0xb0];
