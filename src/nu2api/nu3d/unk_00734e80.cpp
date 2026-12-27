@@ -4885,8 +4885,6 @@ struct Unk7386c0 {
   Unk7386c0 *FUN_007386c0(unsigned int flags);
 };
 
-extern void FUN_0073d2ca(void *p);
-
 extern void NuRndrEndScene(void);
 
 // FUNCTION: LEGOBATMAN 0x00737d60
@@ -5320,7 +5318,7 @@ void *FUN_007386b0(void *unused, Pool00734d00 *pool) { return pool->Alloc(); }
 Unk7386c0 *Unk7386c0::FUN_007386c0(unsigned int flags) {
   FUN_00734e20();
   if (flags & 1) {
-    FUN_0073d2ca(this);
+    operator delete(this);
   }
   return this;
 }
@@ -5603,7 +5601,7 @@ struct Unk738b70 {
 Unk738b70 *Unk738b70::FUN_00738b70(unsigned int flags) {
   FUN_00734e20();
   if (flags & 1) {
-    FUN_0073d2ca(this);
+    operator delete(this);
   }
   return this;
 }

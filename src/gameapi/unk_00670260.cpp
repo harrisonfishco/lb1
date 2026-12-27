@@ -53,7 +53,7 @@ typedef struct MINICUT_s {
 } MINICUT;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world);
 
 extern "C" i32 EdFileReadInt(void);

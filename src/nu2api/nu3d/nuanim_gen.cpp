@@ -3543,7 +3543,6 @@ struct QfVufnt {
 extern QfDim **g_unk029f1884;
 void Unk_006f01e0(QfMtl *mtl, i32 plane);
 void _NuMtlUpdatePS(QfMtl *mtl);
-extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
 
 // FUNCTION: LEGOBATMAN 0x0072dde0
 QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
@@ -3557,7 +3556,7 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
   i32 index;
   buffer->addr =
       ((buffer->addr + 15) & ~15U) + sizeof(*result) + sizeof(QfRender);
-  FUN_0073cb80(result, 0, sizeof(*result) + sizeof(QfRender));
+  memset(result, 0, sizeof(*result) + sizeof(QfRender));
   result->platform_data = (QfRender *)(result + 1);
   result->glyph_count = font->glyph_count;
   result->legacy_font = font;

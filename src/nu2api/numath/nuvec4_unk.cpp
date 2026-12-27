@@ -20,8 +20,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // TCS layout, from saga-pc externals.h
 typedef struct D3DXMATRIX D3DXMATRIX;
 
-D3DXMATRIX *__stdcall D3DXMatrixMultiply(D3DXMATRIX *, const D3DXMATRIX *,
-                                         const D3DXMATRIX *);
+extern "C" D3DXMATRIX *__stdcall
+D3DXMatrixMultiply(D3DXMATRIX *, const D3DXMATRIX *, const D3DXMATRIX *);
 
 typedef struct nuplane_s NUPLANE;
 struct NUANGVEC;
@@ -97,10 +97,6 @@ void Unk_InlineUser_nuvec4_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-// d3dx9math.h
-extern "C" numtx_s *__stdcall
-D3DXMatrixMultiply(numtx_s *out, const numtx_s *m1, const numtx_s *m2);
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x00691e60
@@ -119,7 +115,8 @@ void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix) {
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x00691ed0
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
-  D3DXMatrixMultiply(result, left, right);
+  D3DXMatrixMultiply((D3DXMATRIX *)result, (D3DXMATRIX *)left,
+                     (D3DXMATRIX *)right);
 }
 
 #include <stdarg.h>
@@ -435,8 +432,6 @@ struct Unk00693010Shader {
   i32 ref_count;
 };
 
-extern "C" NUMTX *__stdcall Unk_0076a176(NUMTX *, const NUMTX *, const NUMTX *);
-
 // FUNCTION: LEGOBATMAN 0x006928c0
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m) {
   f32 y = m->m01 * v->x + m->m11 * v->y + m->m21 * v->z + m->m31;
@@ -448,7 +443,8 @@ void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m) {
 
 // FUNCTION: LEGOBATMAN 0x00692930
 NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
-  return Unk_0076a176(dst, a, b);
+  return (NUMTX *)D3DXMatrixMultiply((D3DXMATRIX *)dst, (D3DXMATRIX *)a,
+                                     (D3DXMATRIX *)b);
 }
 
 // FUNCTION: LEGOBATMAN 0x00692950

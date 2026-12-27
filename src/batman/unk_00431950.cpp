@@ -650,7 +650,7 @@ struct Unk432480World {
   AISYS_s *aiSys;
 };
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 struct AISCRIPT_s;
 AISCRIPT_s *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 a,
                          i32 b);

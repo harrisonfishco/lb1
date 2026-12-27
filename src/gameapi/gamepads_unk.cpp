@@ -140,7 +140,6 @@ struct UnkCharSysView {
   i32 f2c;
   i32 f30;
 };
-extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
 extern i32 g_unk009629c4;
 extern i32 g_unk00aca34c;
 
@@ -167,7 +166,7 @@ i32 FUN_0059f0a0(i32 force) {
   (*(u32 *)&g_wi0_end) = mid;
   (*(u32 *)&g_wi1_start) = mid;
   g_wi1_giz = mid;
-  FUN_0073cb80((void *)base, 0, end - base);
+  memset((void *)base, 0, end - base);
   ((UnkCharSysView *)apicharsys)->f10 = ((UnkCharSysView *)apicharsys)->f0c;
   ((UnkCharSysView *)apicharsys)->f30 = ((UnkCharSysView *)apicharsys)->f28;
   ((UnkCharSysView *)apicharsys)->f2c = ((UnkCharSysView *)apicharsys)->f30;

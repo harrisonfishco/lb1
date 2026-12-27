@@ -158,7 +158,7 @@ extern CHARACTERDATA *CDataList;
 char *minikit_direction_names[6] = {"NegX", "PosX", "NegY",
                                     "PosY", "NegZ", "PosZ"};
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 

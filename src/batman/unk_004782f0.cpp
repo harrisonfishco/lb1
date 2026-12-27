@@ -699,7 +699,7 @@ f32 g_unk0093d79c = 1.0f;
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 
 static __inline f32 StatusFadeRatio(Unk47e300State *stage, f32 length) {
   f32 ratio = 0.0f;

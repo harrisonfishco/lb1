@@ -258,7 +258,6 @@ eh	af0bad23d4e381ab2191cd1a80369b34	src/nu2api/nu3d/unk_0069c7f0.cpp	__ehfuncinf
 eh	9e02339ddacd5dd253f0f72933f3b522	src/nu2api/nu3d/unk_0069c7f0.cpp	__ehhandler$?ParseFile@ShaderBuilderGen@@QAEPAUShaderParserNode@@PBDPAVShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z
 eh	ac7e5fa3181386658b167ce0a6bcd1c1	src/nu2api/nu3d/unk_0069c7f0.cpp	__unwindfunclet$?ParseFile@ShaderBuilderGen@@QAEPAUShaderParserNode@@PBDPAVShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z$0
 eh	9787154e8cf6142cb103c89a3d0020f7	src/nu2api/nu3d/unk_0069c7f0.cpp	__unwindtable$?ParseFile@ShaderBuilderGen@@QAEPAUShaderParserNode@@PBDPAVShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z
-eh	a27781ca1c5aa3fc4182c3e6154c2906	src/nu2api/nu3d/unk_0069e110.cpp	__CT??_R0?AUExcBase070@@@8??0ExcBase070@@QAE@ABU0@@Z12
 eh	1b796e6c94924cefd19e70fc9f9d3100	src/nu2api/nu3d/unk_0069e110.cpp	__CT??_R0?AULengthErrorLike@@@8??0LengthErrorLike@@QAE@ABU0@@Z40
 eh	7c5b32406f2f79b2533a5acfbe44cb07	src/nu2api/nu3d/unk_0069e110.cpp	__CT??_R0?AULogicErrorLike@@@8??0LogicErrorLike@@QAE@ABU0@@Z40
 eh	3ed370850a936172f75a6fb6948917b4	src/nu2api/nu3d/unk_0069e110.cpp	__CT??_R0?AVbad_alloc@std@@@8??0bad_alloc@std@@QAE@ABV01@@Z12
@@ -266,7 +265,7 @@ eh	728aa20210bc6cd9087461d2188701bf	src/nu2api/nu3d/unk_0069e110.cpp	__CT??_R0?A
 eh	4351009dbf6ee5b39e9a5638fc9a1d44	src/nu2api/nu3d/unk_0069e110.cpp	__CT??_R0?AVlength_error@std@@@8??0length_error@std@@QAE@ABV01@@Z40
 eh	6e2bea42c81a30e9804a4a5d227ee7bd	src/nu2api/nu3d/unk_0069e110.cpp	__CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z40
 eh	c511c04b6096b1e735acdad652746757	src/nu2api/nu3d/unk_0069e110.cpp	__CTA2?AVbad_alloc@std@@
-eh	3739174a2f0b26cda1c28ef99330f327	src/nu2api/nu3d/unk_0069e110.cpp	__CTA3?AULengthErrorLike@@
+eh	d68cb437b07a45a9e5700677217ec6e4	src/nu2api/nu3d/unk_0069e110.cpp	__CTA3?AULengthErrorLike@@
 eh	b88fcf0f6ac7128b5736a56b227d7164	src/nu2api/nu3d/unk_0069e110.cpp	__CTA3?AVlength_error@std@@
 eh	eb6382aa58a6b5d8ab1ea01dc3d9b418	src/nu2api/nu3d/unk_0069e110.cpp	__TI2?AVbad_alloc@std@@
 eh	21ee9d924eaeccebd129637b5461b0e5	src/nu2api/nu3d/unk_0069e110.cpp	__TI3?AULengthErrorLike@@
@@ -305,8 +304,8 @@ eh	ef07aca1151a614f23f0d310eaa656cd	src/nu2api/nu3d/unk_0069e110.cpp	__ehhandler
 eh	133fd02233870d01c8f5d4c27f788f92	src/nu2api/nu3d/unk_0069e110.cpp	__ehhandler$?_Xlen@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@KAXXZ
 eh	9399c66af936090aa09c7a23a3d97275	src/nu2api/nu3d/unk_0069e110.cpp	__tryblocktable$?FUN_0069f110@StdString@@QAEXII@Z
 eh	c6f4a84447d4985a1bbd3ffd4c2695d5	src/nu2api/nu3d/unk_0069e110.cpp	__tryblocktable$?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z
-eh	32d3375ebad1a11e1da7a242cf97bc57	src/nu2api/nu3d/unk_0069e110.cpp	__unwindfunclet$??0LogicErrorLike@@QAE@ABU0@@Z$0
-eh	424e5b084d4539d452bb706725cd1027	src/nu2api/nu3d/unk_0069e110.cpp	__unwindfunclet$??0LogicErrorLike@@QAE@PBX@Z$0
+eh	c3b5e9522c9b102f79fc57406f2fce55	src/nu2api/nu3d/unk_0069e110.cpp	__unwindfunclet$??0LogicErrorLike@@QAE@ABU0@@Z$0
+eh	2aa0172ca9ba8bc036b7cac2cae7cc98	src/nu2api/nu3d/unk_0069e110.cpp	__unwindfunclet$??0LogicErrorLike@@QAE@PBX@Z$0
 eh	60fa68582596f92afcda4a3ac2208b17	src/nu2api/nu3d/unk_0069e110.cpp	__unwindfunclet$??0ShaderCompilerParser@@QAE@XZ$0
 eh	881dfc6f10d1c8b517fd199868569973	src/nu2api/nu3d/unk_0069e110.cpp	__unwindfunclet$??0logic_error@std@@QAE@ABV01@@Z$0
 eh	a78e8b21dc263a422db91fe60b9965ed	src/nu2api/nu3d/unk_0069e110.cpp	__unwindfunclet$??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z$0
@@ -433,7 +432,7 @@ fn	aca22a34f567e757fe7538dce52fd1f5	src/batman/aiconditions_unk.cpp	int __cdecl 
 fn	3e4a2884ecd0795288fd1ce3b60e993a	src/batman/aiconditions_unk.cpp	struct AILOCATOR * __cdecl Unk_InlineUser_0044cd40(struct AILOCATOR **, int, float, struct nuvec_s *, float, int, float, float)
 fn	b8c1a6fc22ffbf771b73c65519b543d2	src/batman/aiconditions_unk.cpp	struct GameObject_s * __cdecl ApiObj(struct Unk_AIPacketObj *)
 fn	96c4420288dde8d7b9ad3b4c5ea8f898	src/batman/aiconditions_unk.cpp	struct GameObject_s * __cdecl FindNamedCreatureObject(struct GetNamedAISys_s *, char *)
-fn	007768823ceef3aff334c218f6c24949	src/batman/aiconditions_unk.cpp	struct GameObject_s * __cdecl FindNamedPlayerObject(char *)
+fn	385e077f651a63e4bee05dcffc58f329	src/batman/aiconditions_unk.cpp	struct GameObject_s * __cdecl FindNamedPlayerObject(char *)
 fn	3811291c0de22ac2d872d0c69df4f91f	src/batman/aiconditions_unk.cpp	unsigned int __cdecl AiBaddieFlags(struct Ai445230Data *)
 fn	6050ef8392f2e203b54d9c7fe938cc55	src/batman/aiconditions_unk.cpp	unsigned int __cdecl AiObjBaddieFlags(struct Ai445230Obj *)
 fn	e9a636a9b1f06da102060f1f32a4ef05	src/batman/aiconditions_unk.cpp	unsigned int __cdecl AiPartyFlags(struct Ai445230Data *const &)
@@ -692,7 +691,7 @@ fn	37bf33a7b2b47ac3b83305ddeceec474	src/batman/unk_0040d270.cpp	void __cdecl Unk
 fn	98d5a558ba21470bc9ff89e274a02e9e	src/batman/unk_004117f0.cpp	int __cdecl BelowLimit00413a30(char *)
 fn	ba0d0c3493d7a8e29fad358a65ca4bdc	src/batman/unk_004117f0.cpp	int __cdecl Stop413470(struct Packet00411d90 *, void *)
 fn	e2114167cfe69bb18a698e8dafd68cc4	src/batman/unk_004117f0.cpp	void __cdecl Unk_InlineUser_004117f0(float *, float, int)
-fn	681306309aae4f7b5a0aa51aafb146b6	src/batman/unk_00415b90.cpp	float __cdecl Unk_InlineUser_00415f80(float)
+fn	ca0dcaf3b85dc835c8d1896d7acdff8c	src/batman/unk_00415b90.cpp	float __cdecl Unk_InlineUser_00415f80(float)
 fn	186440583ffb81c7b34bc46f23cf4a77	src/batman/unk_00415b90.cpp	void * __cdecl Unk_InlineUser_00415c20(void)
 fn	22ef6a0c4a7232c29d89903b8fa9d7c8	src/batman/unk_00415b90.cpp	void * __cdecl Unk_InlineUser_00415c60(void)
 fn	efc7b744215e002370903e5235f8a284	src/batman/unk_00415b90.cpp	void * __cdecl Unk_InlineUser_00415ef0(void)
@@ -2248,8 +2247,8 @@ fn	3f1970ebed90cabf6c4bca1177079d96	src/nu2api/nu3d/unk_006f3b70.cpp	public: __t
 fn	8ce2b12097934169ba74bd2cc1e59af7	src/nu2api/nu3d/unk_006f3b70.cpp	public: __thiscall Unk6f7b30Vec::Unk6f7b30Vec(void)
 fn	05c03defb10984ee0e335eaa960ed0bd	src/nu2api/nu3d/unk_006f3b70.cpp	public: struct Unk006f3fe0VecA __thiscall Unk006f3fe0VecA::operator*(float) const
 fn	3c77762c3ab76ab845b2570f65994246	src/nu2api/nu3d/unk_006f3b70.cpp	public: struct Unk006f3fe0VecA __thiscall Unk006f3fe0VecA::operator+(struct Unk006f3fe0VecA const &) const
-fn	8e5e41c81eb71ae5030774afd90982ea	src/nu2api/nu3d/unk_006f3b70.cpp	public: struct Unk006fa3d0Iter & __thiscall Unk006fa3d0Iter::operator+=(int)
-fn	de16092ad7ef690635b21ffaa6074f4f	src/nu2api/nu3d/unk_006f3b70.cpp	public: struct Unk006fa410Iter & __thiscall Unk006fa410Iter::operator+=(int)
+fn	84ebf34ad56bc8d0d3d892a74202dcb4	src/nu2api/nu3d/unk_006f3b70.cpp	public: struct Unk006fa3d0Iter & __thiscall Unk006fa3d0Iter::operator+=(int)
+fn	714f71ca81be324e465d571d277a160e	src/nu2api/nu3d/unk_006f3b70.cpp	public: struct Unk006fa410Iter & __thiscall Unk006fa410Iter::operator+=(int)
 fn	30445f4284454989407675f076864e2b	src/nu2api/nu3d/unk_006f3b70.cpp	public: virtual __thiscall NuMainFilterGen::~NuMainFilterGen(void)
 fn	6a6d942d20380807936d4f13a7eebe1a	src/nu2api/nu3d/unk_006f3b70.cpp	public: virtual __thiscall NuSSAOFilterGen::~NuSSAOFilterGen(void)
 fn	d23e0a33ec7494ad8a99cfc180ebf39f	src/nu2api/nu3d/unk_006f3b70.cpp	public: void __thiscall Unk6f6e20Surf::Release(void)
@@ -2339,8 +2338,8 @@ fn	5a132b4b3fbd969ead304e030ada451d	src/nu2api/nu3d/unk_006fa8f0.cpp	protected: 
 fn	9388655bb88042fad8f70cac32d50abb	src/nu2api/nu3d/unk_006fa8f0.cpp	protected: static void __cdecl std::vector<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>>::_Xlen(void)
 fn	80e43273fa1d38178e97e00145e1dfcc	src/nu2api/nu3d/unk_006fa8f0.cpp	protected: void __thiscall std::vector<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>>::_Destroy(struct ShaderEntry006fc180 *, struct ShaderEntry006fc180 *)
 fn	b62f37bc7acab9a6415147acf6321eae	src/nu2api/nu3d/unk_006fa8f0.cpp	protected: void __thiscall std::vector<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>>::_Tidy(void)
-fn	1bd8745f6f9e0c0430ca0f087d23de3c	src/nu2api/nu3d/unk_006fa8f0.cpp	public: __thiscall Iter006fb4a0::Iter006fb4a0(unsigned int, unsigned int, unsigned int, void const *)
-fn	4053bd06995d8d4ae491c3b8f06685fb	src/nu2api/nu3d/unk_006fa8f0.cpp	public: __thiscall Iter006fc060::Iter006fc060(struct Pair006fc060 *, struct Vec006fc060 *)
+fn	f1c93b09fb43ebd976c8ebe8398f4fbb	src/nu2api/nu3d/unk_006fa8f0.cpp	public: __thiscall Iter006fb4a0::Iter006fb4a0(unsigned int, unsigned int, unsigned int, void const *)
+fn	e9b745280f26b7af586af4d623f31bc9	src/nu2api/nu3d/unk_006fa8f0.cpp	public: __thiscall Iter006fc060::Iter006fc060(struct Pair006fc060 *, struct Vec006fc060 *)
 fn	c64e14c9f374f76c87730afdb05d9397	src/nu2api/nu3d/unk_006fa8f0.cpp	public: __thiscall Iter006fc060::Iter006fc060(void)
 fn	475246aa5eb2712efa0e8b8aa2487090	src/nu2api/nu3d/unk_006fa8f0.cpp	public: __thiscall IterBase006fb4a0::IterBase006fb4a0(void)
 fn	0f08208b5b521c3887d3511218bb97b8	src/nu2api/nu3d/unk_006fa8f0.cpp	public: __thiscall std::_Ranit<struct ShaderEntry006fc180, int, struct ShaderEntry006fc180 const *, struct ShaderEntry006fc180 const &>::_Ranit<struct ShaderEntry006fc180, int, struct ShaderEntry006fc180 const *, struct ShaderEntry006fc180 const &>(void)
@@ -2356,10 +2355,10 @@ fn	1a5e75091247299483dd402047f7f554	src/nu2api/nu3d/unk_006fa8f0.cpp	public: cla
 fn	20b253327220837aeb1ff46111ba3d3d	src/nu2api/nu3d/unk_006fa8f0.cpp	public: class std::_Vector_iterator<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>> & __thiscall std::_Vector_iterator<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>>::operator++(void)
 fn	a8b25eb419eea951e1fa67b7685a00ce	src/nu2api/nu3d/unk_006fa8f0.cpp	public: class std::_Vector_iterator<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>> __thiscall std::vector<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>>::begin(void)
 fn	6dd2a98237b1d15eb4cae06f5f46dc89	src/nu2api/nu3d/unk_006fa8f0.cpp	public: class std::_Vector_iterator<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>> __thiscall std::vector<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>>::end(void)
-fn	a9306c189fdf323fdabce8e3ae0604dc	src/nu2api/nu3d/unk_006fa8f0.cpp	public: int __thiscall Iter006fc060::operator-(struct Iter006fc060 const &) const
-fn	73756218662a39ecd6dcb3681f1001f9	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Iter006fc060 & __thiscall Iter006fc060::operator+=(int)
-fn	55d5a94085dfa7a4760f10c5eca39d59	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Iter006fc060 __thiscall Iter006fc060::operator+(int) const
-fn	4261df0abd7b8ca6c6a92591a4514473	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Iter006fc060 __thiscall Vec006fc060::Begin(void)
+fn	bc749495ac9c847bb4432701c586052c	src/nu2api/nu3d/unk_006fa8f0.cpp	public: int __thiscall Iter006fc060::operator-(struct Iter006fc060 const &) const
+fn	89f00c98c9fd94f470386f52e30b2ad2	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Iter006fc060 & __thiscall Iter006fc060::operator+=(int)
+fn	67d77cd66255f43ed07babf41e93e372	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Iter006fc060 __thiscall Iter006fc060::operator+(int) const
+fn	1206557c9296b9fdf3ef6d743cd94ec1	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Iter006fc060 __thiscall Vec006fc060::Begin(void)
 fn	5ba74cdb7f583a178d2cb717ba0e14e7	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Pair006fc060 * __thiscall Vec006fc060::Umove006fba60(struct Pair006fc060 *, struct Pair006fc060 *, struct Pair006fc060 *)
 fn	925c5e9d0b828b8f2f877a05c2d9dfe5	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct Pair006fc060 * __thiscall Vec006fc060::Umove006fbcc0(struct Pair006fc060 *, struct Pair006fc060 *, struct Pair006fc060 *)
 fn	09a46a1dbbd56b57fb85e9f5cb1a75cf	src/nu2api/nu3d/unk_006fa8f0.cpp	public: struct ShaderEntry006fc180 & __thiscall std::_Vector_iterator<struct ShaderEntry006fc180, class std::allocator<struct ShaderEntry006fc180>>::operator*(void) const
@@ -2880,14 +2879,10 @@ ref	gog:9a78d0:___security_cookie	src/batman/aiactions_unk.cpp	___security_cooki
 ref	steam:9a78d0:___security_cookie	src/batman/aiactions_unk.cpp	___security_cookie
 ref	gog:73cc00:__allshl	src/batman/aiactions_unk.cpp	__allshl
 ref	steam:73cc00:__allshl	src/batman/aiactions_unk.cpp	__allshl
-ref	gog:73cb80:_memset	src/batman/aiactions_unk.cpp	_memset
-ref	steam:73cb80:_memset	src/batman/aiactions_unk.cpp	_memset
 ref	gog:44c580:?NuFdiv@@YAMMM@Z	src/batman/aiactions_unk.cpp	float __cdecl NuFdiv(float, float)
 ref	steam:44c580:?NuFdiv@@YAMMM@Z	src/batman/aiactions_unk.cpp	float __cdecl NuFdiv(float, float)
 ref	gog:44c5d0:?NuSinApprox@@YAMH@Z	src/batman/aiactions_unk.cpp	float __cdecl NuSinApprox(int)
 ref	steam:44c5d0:?NuSinApprox@@YAMH@Z	src/batman/aiactions_unk.cpp	float __cdecl NuSinApprox(int)
-ref	gog:73cd6b:?sprintf@@YAHPADPBDZZ	src/batman/aiactions_unk.cpp	int __cdecl sprintf(char *, char const *, ...)
-ref	steam:73cd6b:?sprintf@@YAHPADPBDZZ	src/batman/aiactions_unk.cpp	int __cdecl sprintf(char *, char const *, ...)
 ref	gog:44cf80:?FirstSpawnSetLocator@@YIPAUAILOCATOR_s@@PAUAILOCATORSET_s@@PAUAISYS_s@@@Z	src/batman/aiactions_unk.cpp	struct AILOCATOR_s * __fastcall FirstSpawnSetLocator(struct AILOCATORSET_s *, struct AISYS_s *)
 ref	steam:44cf80:?FirstSpawnSetLocator@@YIPAUAILOCATOR_s@@PAUAILOCATORSET_s@@PAUAISYS_s@@@Z	src/batman/aiactions_unk.cpp	struct AILOCATOR_s * __fastcall FirstSpawnSetLocator(struct AILOCATORSET_s *, struct AISYS_s *)
 ref	gog:93af7c:_AtOnce_attackersPerRow	src/batman/aiconditions_unk.cpp	_AtOnce_attackersPerRow
@@ -2900,8 +2895,6 @@ ref	gog:93af88:?g_alertConstA@@3MA	src/batman/aiconditions_unk.cpp	float g_alert
 ref	steam:93af88:?g_alertConstA@@3MA	src/batman/aiconditions_unk.cpp	float g_alertConstA
 ref	gog:93af8c:?g_alertConstB@@3MA	src/batman/aiconditions_unk.cpp	float g_alertConstB
 ref	steam:93af8c:?g_alertConstB@@3MA	src/batman/aiconditions_unk.cpp	float g_alertConstB
-ref	gog:73cc20:_ceil	src/batman/cable_unk.cpp	_ceil
-ref	steam:73cc20:_ceil	src/batman/cable_unk.cpp	_ceil
 ref	gog:415fe0:?NuFdiv@@YAMMM@Z	src/batman/cable_unk.cpp	float __cdecl NuFdiv(float, float)
 ref	steam:415fe0:?NuFdiv@@YAMMM@Z	src/batman/cable_unk.cpp	float __cdecl NuFdiv(float, float)
 ref	gog:416030:?NuSinApprox@@YAMH@Z	src/batman/cable_unk.cpp	float __cdecl NuSinApprox(int)
@@ -2912,8 +2905,6 @@ ref	gog:76a31e:_DXGetErrorString9A@4	src/batman/cnuconsole_unk.cpp	_DXGetErrorSt
 ref	steam:76a31e:_DXGetErrorString9A@4	src/batman/cnuconsole_unk.cpp	_DXGetErrorString9A@4
 ref	gog:7408d7:_raise	src/batman/cnuconsole_unk.cpp	_raise
 ref	steam:7408d7:_raise	src/batman/cnuconsole_unk.cpp	_raise
-ref	gog:73cd6b:_sprintf	src/batman/cnuconsole_unk.cpp	_sprintf
-ref	steam:73cd6b:_sprintf	src/batman/cnuconsole_unk.cpp	_sprintf
 ref	gog:7404c3:_vsprintf	src/batman/cnuconsole_unk.cpp	_vsprintf
 ref	steam:7404c3:_vsprintf	src/batman/cnuconsole_unk.cpp	_vsprintf
 ref	gog:43a870:?NuSinApprox@@YAMH@Z	src/batman/creaturecrate_unk.cpp	float __cdecl NuSinApprox(int)
@@ -3086,8 +3077,6 @@ ref	gog:73d7ad:_fclose	src/batman/nuwin32_unk.cpp	_fclose
 ref	steam:73d7ad:_fclose	src/batman/nuwin32_unk.cpp	_fclose
 ref	gog:73e84b:_fopen	src/batman/nuwin32_unk.cpp	_fopen
 ref	steam:73e84b:_fopen	src/batman/nuwin32_unk.cpp	_fopen
-ref	gog:73dae0:_fread	src/batman/nuwin32_unk.cpp	_fread
-ref	steam:73dae0:_fread	src/batman/nuwin32_unk.cpp	_fread
 ref	gog:73e05a:_fwrite	src/batman/nuwin32_unk.cpp	_fwrite
 ref	steam:73e05a:_fwrite	src/batman/nuwin32_unk.cpp	_fwrite
 ref	gog:94bc64:?PcWindowOptions@@3UPC_WINDOW_OPTIONS@@A	src/batman/nuwin32_unk.cpp	struct PC_WINDOW_OPTIONS PcWindowOptions
@@ -3260,8 +3249,6 @@ ref	gog:ab0828:?LEGO_AIPATHCNX_NO_DESTINATION_CHECK@@3IA	src/batman/unk_004117f0
 ref	steam:ab0828:?LEGO_AIPATHCNX_NO_DESTINATION_CHECK@@3IA	src/batman/unk_004117f0.cpp	unsigned int LEGO_AIPATHCNX_NO_DESTINATION_CHECK
 ref	gog:ab0824:?LEGO_AIPATHCNX_REQUIRESPERMISSION@@3IA	src/batman/unk_004117f0.cpp	unsigned int LEGO_AIPATHCNX_REQUIRESPERMISSION
 ref	steam:ab0824:?LEGO_AIPATHCNX_REQUIRESPERMISSION@@3IA	src/batman/unk_004117f0.cpp	unsigned int LEGO_AIPATHCNX_REQUIRESPERMISSION
-ref	gog:73cc20:?ceil@@YANN@Z	src/batman/unk_00415b90.cpp	double __cdecl ceil(double)
-ref	steam:73cc20:?ceil@@YANN@Z	src/batman/unk_00415b90.cpp	double __cdecl ceil(double)
 ref	gog:418dc0:?NuSinApprox@@YAMH@Z	src/batman/unk_00418d80.cpp	float __cdecl NuSinApprox(int)
 ref	steam:418dc0:?NuSinApprox@@YAMH@Z	src/batman/unk_00418d80.cpp	float __cdecl NuSinApprox(int)
 ref	gog:936938:?ComplexShadowBase@@3MA	src/batman/unk_0041d1c0.cpp	float ComplexShadowBase
@@ -4888,10 +4875,6 @@ ref	gog:697cf0:?getSemanticString@Unk699740Var@@QBEPBDXZ	src/nu2api/nu3d/unk_006
 ref	steam:697cf0:?getSemanticString@Unk699740Var@@QBEPBDXZ	src/nu2api/nu3d/unk_00698530.cpp	public: char const * __thiscall Unk699740Var::getSemanticString(void) const
 ref	gog:698350:?FindDefinition@ShaderCompilerDictionary@@QAEPAUShaderMacroDefinition@@PBD@Z	src/nu2api/nu3d/unk_00698530.cpp	public: struct ShaderMacroDefinition * __thiscall ShaderCompilerDictionary::FindDefinition(char const *)
 ref	steam:698350:?FindDefinition@ShaderCompilerDictionary@@QAEPAUShaderMacroDefinition@@PBD@Z	src/nu2api/nu3d/unk_00698530.cpp	public: struct ShaderMacroDefinition * __thiscall ShaderCompilerDictionary::FindDefinition(char const *)
-ref	gog:73cd6b:_Unk_0073cd6b2	src/nu2api/nu3d/unk_00699f00.cpp	_Unk_0073cd6b2
-ref	steam:73cd6b:_Unk_0073cd6b2	src/nu2api/nu3d/unk_00699f00.cpp	_Unk_0073cd6b2
-ref	gog:73cd6b:_Unk_0073cd6b4	src/nu2api/nu3d/unk_00699f00.cpp	_Unk_0073cd6b4
-ref	steam:73cd6b:_Unk_0073cd6b4	src/nu2api/nu3d/unk_00699f00.cpp	_Unk_0073cd6b4
 ref	gog:84a06c:__ehhandler$??0Unk69a610Obj@@QAE@AAVUnk69a610VSA@@H@Z	src/nu2api/nu3d/unk_00699f00.cpp	__ehhandler$??0Unk69a610Obj@@QAE@AAVUnk69a610VSA@@H@Z
 ref	steam:84a06c:__ehhandler$??0Unk69a610Obj@@QAE@AAVUnk69a610VSA@@H@Z	src/nu2api/nu3d/unk_00699f00.cpp	__ehhandler$??0Unk69a610Obj@@QAE@AAVUnk69a610VSA@@H@Z
 ref	gog:84a09b:__ehhandler$?Run@Unk69a6b0Obj@@QAEPAUSCPNode@@PBDHPAUSCPAlloc@@HPAUSCPArena@@@Z	src/nu2api/nu3d/unk_00699f00.cpp	__ehhandler$?Run@Unk69a6b0Obj@@QAEPAUSCPNode@@PBDHPAUSCPAlloc@@HPAUSCPArena@@@Z
@@ -4928,10 +4911,6 @@ ref	gog:699da0:?AppendBytes@Unk_00699f50@@QAEXPBDH@Z	src/nu2api/nu3d/unk_00699f0
 ref	steam:699da0:?AppendBytes@Unk_00699f50@@QAEXPBDH@Z	src/nu2api/nu3d/unk_00699f00.cpp	public: void __thiscall Unk_00699f50::AppendBytes(char const *, int)
 ref	gog:84a0db:__ehhandler$?ParseFile@ShaderBuilderGen@@QAEPAUShaderParserNode@@PBDPAVShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	__ehhandler$?ParseFile@ShaderBuilderGen@@QAEPAUShaderParserNode@@PBDPAVShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z
 ref	steam:84a0db:__ehhandler$?ParseFile@ShaderBuilderGen@@QAEPAUShaderParserNode@@PBDPAVShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	__ehhandler$?ParseFile@ShaderBuilderGen@@QAEPAUShaderParserNode@@PBDPAVShaderCompilerBufferAllocator@@HPAUVirtualStackAllocator@@@Z
-ref	gog:76a17c:?ShaderAssemble@@YGHPBDHHHHPAPAUShaderCompiler@@H@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	int __stdcall ShaderAssemble(char const *, int, int, int, int, struct ShaderCompiler **, int)
-ref	steam:76a17c:?ShaderAssemble@@YGHPBDHHHHPAPAUShaderCompiler@@H@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	int __stdcall ShaderAssemble(char const *, int, int, int, int, struct ShaderCompiler **, int)
-ref	gog:76a182:?ShaderCreateBlob@@YGHHPAPAUShaderBlob@@@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	int __stdcall ShaderCreateBlob(int, struct ShaderBlob **)
-ref	steam:76a182:?ShaderCreateBlob@@YGHHPAPAUShaderBlob@@@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	int __stdcall ShaderCreateBlob(int, struct ShaderBlob **)
 ref	gog:69a6b0:?compile@ShaderBuildView@@QAEPAXPAX00H0@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	public: void * __thiscall ShaderBuildView::compile(void *, void *, void *, int, void *)
 ref	steam:69a6b0:?compile@ShaderBuildView@@QAEPAXPAX00H0@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	public: void * __thiscall ShaderBuildView::compile(void *, void *, void *, int, void *)
 ref	gog:698b10:?addSymbol@PreInterpretor@@QAEXPBD0_N@Z	src/nu2api/nu3d/unk_0069c7f0.cpp	public: void __thiscall PreInterpretor::addSymbol(char const *, char const *, bool)
@@ -4950,8 +4929,6 @@ ref	gog:871164:??_7bad_alloc@std@@6B@	src/nu2api/nu3d/unk_0069d2f0.cpp	const std
 ref	steam:871164:??_7bad_alloc@std@@6B@	src/nu2api/nu3d/unk_0069d2f0.cpp	const std::bad_alloc::`vftable'
 ref	gog:74328a:??0exception@std@@QAE@ABQBD@Z	src/nu2api/nu3d/unk_0069d2f0.cpp	public: __thiscall std::exception::exception(char const *const &)
 ref	steam:74328a:??0exception@std@@QAE@ABQBD@Z	src/nu2api/nu3d/unk_0069d2f0.cpp	public: __thiscall std::exception::exception(char const *const &)
-ref	gog:74339e:??1exception@std@@UAE@XZ	src/nu2api/nu3d/unk_0069d2f0.cpp	public: virtual __thiscall std::exception::~exception(void)
-ref	steam:74339e:??1exception@std@@UAE@XZ	src/nu2api/nu3d/unk_0069d2f0.cpp	public: virtual __thiscall std::exception::~exception(void)
 ref	gog:7433b4:?what@exception@std@@UBEPBDXZ	src/nu2api/nu3d/unk_0069d2f0.cpp	public: virtual char const * __thiscall std::exception::what(void) const
 ref	steam:7433b4:?what@exception@std@@UBEPBDXZ	src/nu2api/nu3d/unk_0069d2f0.cpp	public: virtual char const * __thiscall std::exception::what(void) const
 ref	gog:743676:__CxxThrowException@8	src/nu2api/nu3d/unk_0069e110.cpp	__CxxThrowException@8
@@ -4980,8 +4957,6 @@ ref	gog:84a30b:__ehhandler$?ProcessDirective@ShaderCompilerParser@@QAEXPAUShader
 ref	steam:84a30b:__ehhandler$?ProcessDirective@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@PAH@Z	src/nu2api/nu3d/unk_0069e110.cpp	__ehhandler$?ProcessDirective@ShaderCompilerParser@@QAEXPAUShaderCompilerBufferAllocator@@PAH@Z
 ref	gog:84a238:__ehhandler$?ThrowVectorTooLong@@YAXXZ	src/nu2api/nu3d/unk_0069e110.cpp	__ehhandler$?ThrowVectorTooLong@@YAXXZ
 ref	steam:84a238:__ehhandler$?ThrowVectorTooLong@@YAXXZ	src/nu2api/nu3d/unk_0069e110.cpp	__ehhandler$?ThrowVectorTooLong@@YAXXZ
-ref	gog:743658:__invalid_parameter_noinfo	src/nu2api/nu3d/unk_0069e110.cpp	__invalid_parameter_noinfo
-ref	steam:743658:__invalid_parameter_noinfo	src/nu2api/nu3d/unk_0069e110.cpp	__invalid_parameter_noinfo
 ref	gog:7436c0:__strdup	src/nu2api/nu3d/unk_0069e110.cpp	__strdup
 ref	steam:7436c0:__strdup	src/nu2api/nu3d/unk_0069e110.cpp	__strdup
 ref	gog:871400:??_7LengthErrorLike@@6B@	src/nu2api/nu3d/unk_0069e110.cpp	const LengthErrorLike::`vftable'
@@ -4994,26 +4969,18 @@ ref	gog:6a06e0:?_Xlen@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderPar
 ref	steam:6a06e0:?_Xlen@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@KAXXZ	src/nu2api/nu3d/unk_0069e110.cpp	protected: static void __cdecl std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::_Xlen(void)
 ref	gog:69f110:?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z	src/nu2api/nu3d/unk_0069e110.cpp	protected: void __thiscall std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Copy(unsigned int, unsigned int)
 ref	steam:69f110:?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z	src/nu2api/nu3d/unk_0069e110.cpp	protected: void __thiscall std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::_Copy(unsigned int, unsigned int)
-ref	gog:7432f0:??0ExcBase070@@QAE@ABU0@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall ExcBase070::ExcBase070(struct ExcBase070 const &)
-ref	steam:7432f0:??0ExcBase070@@QAE@ABU0@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall ExcBase070::ExcBase070(struct ExcBase070 const &)
-ref	gog:743279:??0ExcBase070@@QAE@XZ	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall ExcBase070::ExcBase070(void)
-ref	steam:743279:??0ExcBase070@@QAE@XZ	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall ExcBase070::ExcBase070(void)
 ref	gog:6dc180:??0VirtualStackAllocator@@QAE@PAXI@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall VirtualStackAllocator::VirtualStackAllocator(void *, unsigned int)
 ref	steam:6dc180:??0VirtualStackAllocator@@QAE@PAXI@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall VirtualStackAllocator::VirtualStackAllocator(void *, unsigned int)
 ref	gog:6d7440:??1VirtualStackAllocator@@QAE@XZ	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall VirtualStackAllocator::~VirtualStackAllocator(void)
 ref	steam:6d7440:??1VirtualStackAllocator@@QAE@XZ	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall VirtualStackAllocator::~VirtualStackAllocator(void)
-ref	gog:7432f0:??0exception@std@@QAE@ABV01@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall std::exception::exception(class std::exception const &)
-ref	steam:7432f0:??0exception@std@@QAE@ABV01@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: __thiscall std::exception::exception(class std::exception const &)
 ref	gog:69cee0:?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: bool __thiscall ShaderLexicalReader::Next(struct ShaderCompilerBufferAllocator *, int *, struct ShaderLexicalSlice *)
 ref	steam:69cee0:?Next@ShaderLexicalReader@@QAE_NPAUShaderCompilerBufferAllocator@@PAHPAUShaderLexicalSlice@@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: bool __thiscall ShaderLexicalReader::Next(struct ShaderCompilerBufferAllocator *, int *, struct ShaderLexicalSlice *)
 ref	gog:6a0190:?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> & __thiscall std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::assign(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, unsigned int, unsigned int)
 ref	steam:6a0190:?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> & __thiscall std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>::assign(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, unsigned int, unsigned int)
-ref	gog:76a052:?_Xlen@_String_base@std@@SAXXZ	src/nu2api/nu3d/unk_0069e110.cpp	public: static void __cdecl std::_String_base::_Xlen(void)
-ref	steam:76a052:?_Xlen@_String_base@std@@SAXXZ	src/nu2api/nu3d/unk_0069e110.cpp	public: static void __cdecl std::_String_base::_Xlen(void)
 ref	gog:6a0a20:?insert@PtrVecPushBack@@QAE?AUPtrVecIter@@U2@ABQAH@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: struct PtrVecIter __thiscall PtrVecPushBack::insert(struct PtrVecIter, int *const &)
 ref	steam:6a0a20:?insert@PtrVecPushBack@@QAE?AUPtrVecIter@@U2@ABQAH@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: struct PtrVecIter __thiscall PtrVecPushBack::insert(struct PtrVecIter, int *const &)
-ref	gog:74339e:??1ExcBase070@@UAE@XZ	src/nu2api/nu3d/unk_0069e110.cpp	public: virtual __thiscall ExcBase070::~ExcBase070(void)
-ref	steam:74339e:??1ExcBase070@@UAE@XZ	src/nu2api/nu3d/unk_0069e110.cpp	public: virtual __thiscall ExcBase070::~ExcBase070(void)
+ref	gog:6a00c0:?what@exception@std@@UBEPBDXZ	src/nu2api/nu3d/unk_0069e110.cpp	public: virtual char const * __thiscall std::exception::what(void) const
+ref	steam:6a00c0:?what@exception@std@@UBEPBDXZ	src/nu2api/nu3d/unk_0069e110.cpp	public: virtual char const * __thiscall std::exception::what(void) const
 ref	gog:6a00c0:?what@logic_error@std@@UBEPBDXZ	src/nu2api/nu3d/unk_0069e110.cpp	public: virtual char const * __thiscall std::logic_error::what(void) const
 ref	steam:6a00c0:?what@logic_error@std@@UBEPBDXZ	src/nu2api/nu3d/unk_0069e110.cpp	public: virtual char const * __thiscall std::logic_error::what(void) const
 ref	gog:6a05d0:??_GLengthErrorLike@@UAEPAXI@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: virtual void * __thiscall LengthErrorLike::`scalar deleting dtor'(unsigned int)
@@ -5034,14 +5001,10 @@ ref	gog:6a0270:?assign@StrTmpView@@QAEXPBDI@Z	src/nu2api/nu3d/unk_0069e110.cpp	p
 ref	steam:6a0270:?assign@StrTmpView@@QAEXPBDI@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: void __thiscall StrTmpView::assign(char const *, unsigned int)
 ref	gog:6a0b70:?push_back@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAEXABQAUShaderParserInclude@@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: void __thiscall std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::push_back(struct ShaderParserInclude *const &)
 ref	steam:6a0b70:?push_back@?$vector@PAUShaderParserInclude@@V?$allocator@PAUShaderParserInclude@@@std@@@std@@QAEXABQAUShaderParserInclude@@@Z	src/nu2api/nu3d/unk_0069e110.cpp	public: void __thiscall std::vector<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::push_back(struct ShaderParserInclude *const &)
-ref	gog:76a091:?Unk0076a091_Xran@@YAXXZ	src/nu2api/nu3d/unk_0069e110.cpp	void __cdecl Unk0076a091_Xran(void)
-ref	steam:76a091:?Unk0076a091_Xran@@YAXXZ	src/nu2api/nu3d/unk_0069e110.cpp	void __cdecl Unk0076a091_Xran(void)
 ref	gog:b105a8:?PcSurfaceRegistry@@3PAPAUPC_EFFECT_SURFACE@@A	src/nu2api/nu3d/unk_006e8ec0.cpp	struct PC_EFFECT_SURFACE **PcSurfaceRegistry
 ref	steam:b105a8:?PcSurfaceRegistry@@3PAPAUPC_EFFECT_SURFACE@@A	src/nu2api/nu3d/unk_006e8ec0.cpp	struct PC_EFFECT_SURFACE **PcSurfaceRegistry
 ref	gog:743c00:__CItan	src/nu2api/nu3d/unk_006f3b70.cpp	__CItan
 ref	steam:743c00:__CItan	src/nu2api/nu3d/unk_006f3b70.cpp	__CItan
-ref	gog:743658:___invalid_parameter_noinfo	src/nu2api/nu3d/unk_006f3b70.cpp	___invalid_parameter_noinfo
-ref	steam:743658:___invalid_parameter_noinfo	src/nu2api/nu3d/unk_006f3b70.cpp	___invalid_parameter_noinfo
 ref	gog:84a3e8:__ehhandler$??0NuMainFilter@@QAE@XZ	src/nu2api/nu3d/unk_006f3b70.cpp	__ehhandler$??0NuMainFilter@@QAE@XZ
 ref	steam:84a3e8:__ehhandler$??0NuMainFilter@@QAE@XZ	src/nu2api/nu3d/unk_006f3b70.cpp	__ehhandler$??0NuMainFilter@@QAE@XZ
 ref	gog:84a418:__ehhandler$??1NuMainFilter@@UAE@XZ	src/nu2api/nu3d/unk_006f3b70.cpp	__ehhandler$??1NuMainFilter@@UAE@XZ
@@ -5078,8 +5041,6 @@ ref	gog:6e46f0:?Unk0@Unk006f3b60Base@@UAEXXZ	src/nu2api/nu3d/unk_006f3b70.cpp	pu
 ref	steam:6e46f0:?Unk0@Unk006f3b60Base@@UAEXXZ	src/nu2api/nu3d/unk_006f3b70.cpp	public: virtual void __thiscall Unk006f3b60Base::Unk0(void)
 ref	gog:52afc0:?SetDepthSurfaceFrom@Unk006f4a80Core@@QAEXPAX@Z	src/nu2api/nu3d/unk_006f3b70.cpp	public: void __thiscall Unk006f4a80Core::SetDepthSurfaceFrom(void *)
 ref	steam:52afc0:?SetDepthSurfaceFrom@Unk006f4a80Core@@QAEXPAX@Z	src/nu2api/nu3d/unk_006f3b70.cpp	public: void __thiscall Unk006f4a80Core::SetDepthSurfaceFrom(void *)
-ref	gog:76a188:?D3DXMatrixLookAtLH@@YGPAUD3DXMATRIX@@PAU1@PBUD3DXVECTOR3@@11@Z	src/nu2api/nu3d/unk_006f3b70.cpp	struct D3DXMATRIX * __stdcall D3DXMatrixLookAtLH(struct D3DXMATRIX *, struct D3DXVECTOR3 const *, struct D3DXVECTOR3 const *, struct D3DXVECTOR3 const *)
-ref	steam:76a188:?D3DXMatrixLookAtLH@@YGPAUD3DXMATRIX@@PAU1@PBUD3DXVECTOR3@@11@Z	src/nu2api/nu3d/unk_006f3b70.cpp	struct D3DXMATRIX * __stdcall D3DXMatrixLookAtLH(struct D3DXMATRIX *, struct D3DXVECTOR3 const *, struct D3DXVECTOR3 const *, struct D3DXVECTOR3 const *)
 ref	gog:29de3cc:?s_dst@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4UPC_EFFECT_SURFACE@@A	src/nu2api/nu3d/unk_006f3b70.cpp	struct PC_EFFECT_SURFACE `void __cdecl Unk6fa6d0Stretch(struct nueffecttex_s *, int, struct nueffecttex_s *, int)'::`2'::s_dst
 ref	steam:29de3cc:?s_dst@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4UPC_EFFECT_SURFACE@@A	src/nu2api/nu3d/unk_006f3b70.cpp	struct PC_EFFECT_SURFACE `void __cdecl Unk6fa6d0Stretch(struct nueffecttex_s *, int, struct nueffecttex_s *, int)'::`2'::s_dst
 ref	gog:29de3e8:?s_src@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4UPC_EFFECT_SURFACE@@A	src/nu2api/nu3d/unk_006f3b70.cpp	struct PC_EFFECT_SURFACE `void __cdecl Unk6fa6d0Stretch(struct nueffecttex_s *, int, struct nueffecttex_s *, int)'::`2'::s_src
@@ -5298,8 +5259,6 @@ ref	gog:ad3bdc:?NuPowHead@@3HA	src/nu2api/numath/nutrig_gen.cpp	int NuPowHead
 ref	steam:ad3bdc:?NuPowHead@@3HA	src/nu2api/numath/nutrig_gen.cpp	int NuPowHead
 ref	gog:969738:?ang@@3PAGA	src/nu2api/numath/nutrig_gen.cpp	unsigned short *ang
 ref	steam:969738:?ang@@3PAGA	src/nu2api/numath/nutrig_gen.cpp	unsigned short *ang
-ref	gog:76a176:_D3DXMatrixMultiply@12	src/nu2api/numath/nuvec4_unk.cpp	_D3DXMatrixMultiply@12
-ref	steam:76a176:_D3DXMatrixMultiply@12	src/nu2api/numath/nuvec4_unk.cpp	_D3DXMatrixMultiply@12
 ref	gog:ad3c00:_tempvec	src/nu2api/numath/nuvec4_unk.cpp	_tempvec
 ref	steam:ad3c00:_tempvec	src/nu2api/numath/nuvec4_unk.cpp	_tempvec
 ref	gog:ad3c0c:_tempvec4	src/nu2api/numath/nuvec4_unk.cpp	_tempvec4
@@ -5308,8 +5267,6 @@ ref	gog:691c20:?NuSinApprox@@YAMH@Z	src/nu2api/numath/nuvec4_unk.cpp	float __cde
 ref	steam:691c20:?NuSinApprox@@YAMH@Z	src/nu2api/numath/nuvec4_unk.cpp	float __cdecl NuSinApprox(int)
 ref	gog:693130:?Retrieve@PcShaderSlotsView@@QAEPAXPBX0HH_N@Z	src/nu2api/numath/nuvec4_unk.cpp	public: void * __thiscall PcShaderSlotsView::Retrieve(void const *, void const *, int, int, bool)
 ref	steam:693130:?Retrieve@PcShaderSlotsView@@QAEPAXPBX0HH_N@Z	src/nu2api/numath/nuvec4_unk.cpp	public: void * __thiscall PcShaderSlotsView::Retrieve(void const *, void const *, int, int, bool)
-ref	gog:76a176:?D3DXMatrixMultiply@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z	src/nu2api/numath/nuvec4_unk.cpp	struct D3DXMATRIX * __stdcall D3DXMatrixMultiply(struct D3DXMATRIX *, struct D3DXMATRIX const *, struct D3DXMATRIX const *)
-ref	steam:76a176:?D3DXMatrixMultiply@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z	src/nu2api/numath/nuvec4_unk.cpp	struct D3DXMATRIX * __stdcall D3DXMatrixMultiply(struct D3DXMATRIX *, struct D3DXMATRIX const *, struct D3DXMATRIX const *)
 ref	gog:969628:_fetol	src/nu2api/numath/nuvec_unk.cpp	_fetol
 ref	steam:969628:_fetol	src/nu2api/numath/nuvec_unk.cpp	_fetol
 ref	gog:94ebb8:?track_jmp_tab@@3PAEA	src/nu2api/numusic/numusic_unk.cpp	unsigned char *track_jmp_tab

@@ -975,17 +975,20 @@ struct ShaderCompiler {
   ShaderCompilerVtbl *vtbl;
 };
 
-i32 __stdcall ShaderCreateBlob(i32 size, ShaderBlob **out);
-i32 __stdcall ShaderAssemble(const char *src, i32 len, i32 a, i32 b, i32 c,
-                             ShaderCompiler **out, i32 d);
+extern "C" i32 __stdcall D3DXCreateBuffer(u32 size, ShaderBlob **out);
+extern "C" i32 __stdcall D3DXCreateEffectCompiler(const char *src, u32 len,
+                                                  const void *defines,
+                                                  void *include, u32 flags,
+                                                  ShaderCompiler **compiler,
+                                                  ShaderBlob **errors);
 
 // FUNCTION: LEGOBATMAN 0x0069c750
 i32 __stdcall ShaderBlob_Compile(const char *src, i32 len, void *dest,
                                  i32 unused) {
   ShaderBlob *blob;
   ShaderCompiler *compiler;
-  ShaderCreateBlob(0x80, &blob);
-  ShaderAssemble(src, len, 0, 0, 0, &compiler, 0);
+  D3DXCreateBuffer(0x80, &blob);
+  D3DXCreateEffectCompiler(src, len, 0, 0, 0, &compiler, 0);
   compiler->vtbl->Run(compiler, 0, &blob, 0);
   i32 size = blob->vtbl->GetSize(blob);
   NuMemCpy(dest, blob->vtbl->GetData(blob), size);

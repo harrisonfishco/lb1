@@ -5,6 +5,7 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include "shader_alloc_unk.h"
+#include <exception>
 #include <memory>
 #include <string>
 #include <vector>
@@ -735,8 +736,6 @@ template char *std::_Traits_helper::move_s<std::char_traits<char>>(
 
 extern "C" int __cdecl memmove_s(void *, unsigned int, const void *,
                                  unsigned int);
-extern void Unk0076a091_Xran();
-
 struct Unk0069f030String {
   char pad0[4];
   union {
@@ -752,7 +751,7 @@ struct Unk0069f030String {
 // FUNCTION: LEGOBATMAN 0x0069f030
 Unk0069f030String &Unk0069f030String::erase(u32 pos, u32 n) {
   if (size < pos) {
-    Unk0076a091_Xran();
+    std::_String_base::_Xran();
   }
   u32 rem = size - pos;
   if (rem < n) {
@@ -941,13 +940,6 @@ template bool
 std::basic_string<char, std::char_traits<char>, std::allocator<char>>::_Grow(
     unsigned int, bool);
 
-struct ExcBase070 {
-  char pad4[8];
-  ExcBase070();
-  ExcBase070(const ExcBase070 &);
-  virtual ~ExcBase070();
-};
-
 // The std::string member of std::logic_error.
 struct Str070 {
   u32 proxy;
@@ -967,7 +959,7 @@ struct Str070 {
   }
 };
 
-struct LogicError070 : ExcBase070 {
+struct LogicError070 : std::exception {
   Str070 msg;
   ~LogicError070();
 };
@@ -1006,21 +998,17 @@ struct Unk_006a00b0_s {
 // FUNCTION: LEGOBATMAN 0x006a00b0
 char *Unk_006a00b0_s::Myptr() { return cap >= 16 ? u.ptr : u.buf; }
 
+struct LogicErrorLike : std::exception {
+  std::string msg;
+  LogicErrorLike(const void *what);
+  virtual ~LogicErrorLike();
+  virtual const char *what() const;
+  LogicErrorLike(const LogicErrorLike &o);
+  LogicErrorLike *Destroy(i32 flags);
+};
+
 // FUNCTION: LEGOBATMAN 0x006a00c0
-extern "C" const char *__fastcall logic_error_what(void *this_,
-                                                   int /*unused*/) {
-  struct LogicError {
-    char pad0[0x10];    // offset 0x0 to 0xf
-    char storage[0x10]; // offset 0x10 to 0x1f
-    char pad1[0x4];     // offset 0x20 to 0x23
-    u32 capacity;       // offset 0x24
-  };
-  LogicError *self = (LogicError *)this_;
-  if (self->capacity >= 0x10u) {
-    return *(const char *const *)&self->storage[0];
-  }
-  return self->storage;
-}
+const char *LogicErrorLike::what() const { return msg.c_str(); }
 
 // SYNTHETIC: LEGOBATMAN 0x006a00d0 LogicErrorLike::`scalar deleting destructor'
 
@@ -1860,12 +1848,10 @@ void ShaderVecClear::clear() {
 }
 
 extern "C" int memcpy_s(void *, u32, const void *, u32);
-void __cdecl FUN_0076a052(void);
-
 // FUNCTION: LEGOBATMAN 0x006a0190
 StdString &StdString::FUN_006a0190(const StdString &s, u32 off, u32 n) {
   if (s.size < off) {
-    Unk0076a091_Xran();
+    std::_String_base::_Xran();
   }
   u32 cnt = s.size - off;
   if (n < cnt) {
@@ -1877,7 +1863,7 @@ StdString &StdString::FUN_006a0190(const StdString &s, u32 off, u32 n) {
     return *this;
   }
   if (cnt > 0xfffffffe) {
-    FUN_0076a052();
+    std::_String_base::_Xlen();
   }
   if (cap < cnt) {
     FUN_0069f110(cnt, size);
@@ -1903,7 +1889,7 @@ StdString &StdString::assign(const char *s, u32 n) {
     return FUN_006a0190(*this, s - p, n);
   }
   if (n > 0xfffffffe) {
-    FUN_0076a052();
+    std::_String_base::_Xlen();
   }
   if (cap < n) {
     FUN_0069f110(n, size);
@@ -2039,14 +2025,6 @@ struct ExceptionBase0 {
   virtual ~ExceptionBase0();
 };
 
-struct LogicErrorLike : ExcBase070 {
-  std::string msg;
-  LogicErrorLike(const void *what);
-  virtual ~LogicErrorLike();
-  LogicErrorLike(const LogicErrorLike &o);
-  LogicErrorLike *Destroy(i32 flags);
-};
-
 // std::logic_error: `what` is the std::string it copies.
 // FUNCTION: LEGOBATMAN 0x006a0500
 LogicErrorLike::LogicErrorLike(const void *what)
@@ -2129,7 +2107,7 @@ void ThrowVectorTooLong() {
 
 // FUNCTION: LEGOBATMAN 0x006a0760
 LogicErrorLike::LogicErrorLike(const LogicErrorLike &o)
-    : ExcBase070(o), msg(o.msg) {}
+    : std::exception(o), msg(o.msg) {}
 
 // FUNCTION: LEGOBATMAN 0x006a07e0
 LengthErrorLike::LengthErrorLike(const LengthErrorLike &o)

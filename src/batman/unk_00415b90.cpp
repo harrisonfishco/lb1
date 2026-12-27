@@ -4,6 +4,7 @@
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include <math.h>
 #include <stddef.h>
 
 // FUNCTION: LEGOBATMAN 0x00415b90
@@ -90,8 +91,6 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk009370a0;
-f64 ceil(f64);
-
 struct Unk415c20Set {
   char pad0[0x17c];
   i32 effect; // 0x17c

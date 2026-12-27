@@ -8,6 +8,7 @@
 #include "batman_types.h"
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 #include <wchar.h>
 #include <windows.h>
 
@@ -393,7 +394,6 @@ void PC_INPUT_RUNTIME::PromotePrimaryConfig(Rec9c *config) {
 extern "C" char *PcGetUserFolder(const char *unused_company,
                                  const char *unused_product);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
-extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
 
 struct Unk0051ccb0 {
   void FUN_0051cb90(void *dest, const char *path);
@@ -402,7 +402,6 @@ struct Unk0051ccb0 {
 
 extern "C" void *PcOpenPlatformFile(const char *name, const char *prefix, int a,
                                     const char *mode);
-extern "C" size_t FUN_0073dae0(void *, size_t, size_t, void *);
 extern const char g_str00851479[];
 extern char g_unk0094c048;
 
@@ -417,22 +416,22 @@ void Unk0051ccb0::FUN_0051cb90(void *dest, const char *path) {
   if (g_unk0094c048 == 0) {
     NuStrCpy(name, path);
     NuStrCat(name, "Mappings.dat");
-    FUN_0073cb80(dest, 0, 0x2700);
+    memset(dest, 0, 0x2700);
     FILE *f = (FILE *)PcOpenPlatformFile(name, g_str00851479, 0, "rb");
     if (f != NULL) {
       int size;
       fseek(f, 0, 2);
       size = ftell(f);
       fseek(f, 0, 0);
-      FUN_0073dae0(&magic, 4, 1, f);
+      fread(&magic, 4, 1, f);
       if (magic == 0x4d415056) {
-        FUN_0073dae0(&version, 4, 1, f);
+        fread(&version, 4, 1, f);
         size -= 8;
       } else {
         fseek(f, 0, 0);
       }
       if (version == 0x13) {
-        FUN_0073dae0(dest, size, 1, f);
+        fread(dest, size, 1, f);
       }
       fclose(f);
     }
@@ -444,7 +443,7 @@ void Unk0051ccb0::FUN_0051ccb0() {
   char buf[0x400];
   sprintf(buf, "%s\\%s\\%s\\",
           PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
-  FUN_0073cb80(this, 0, 0x2700);
+  memset(this, 0, 0x2700);
   FUN_0051cb90(this, buf);
 }
 

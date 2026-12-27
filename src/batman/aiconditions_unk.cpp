@@ -2971,7 +2971,7 @@ extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 
 static __forceinline GameObject_s *
 FindNamedCreatureObject(GetNamedAISys_s *system, char *name) {

@@ -111,7 +111,6 @@ struct CamSrcView {
   f32 pad44;
   f32 aspect;
 };
-extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
 #include "../numath/nutrig_unk.h"
 NUMTX g_unk02a10b60;
 void FUN_006922f0(NUMTX *m, NUMTX *m0);
@@ -128,7 +127,7 @@ void FUN_00715200(CamProjView *c, CamSrcView *src, int skip) {
     f32 s = cs / NuSinApprox(ang);
     f32 x = c->f8c * src->aspect * s;
     f32 y = s * c->f90;
-    FUN_0073cb80(&c->m[0], 0, 0x40);
+    memset(&c->m[0], 0, 0x40);
     c->m[0] = x;
     c->m[5] = y;
     c->m[10] = 2.0 / (a - b);

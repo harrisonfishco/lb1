@@ -3179,7 +3179,7 @@ union CutVariPtr {
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
-int sprintf(char *, const char *, ...);
+extern "C" int sprintf(char *, const char *, ...);
 
 // FUNCTION: LEGOBATMAN 0x006cd1b0
 static CUT_SCRIPT_NODE *CutScriptNodeAlloc(i32 type, CutVariPtr *buffer,

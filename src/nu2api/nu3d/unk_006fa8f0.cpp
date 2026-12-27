@@ -865,7 +865,7 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
   }
 }
 
-extern "C" void __cdecl __invalid_parameter_noinfo(void);
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 // MSVC8 _SECURE_SCL checked vector iterator: the base ctor zeroes the
 // container, the derived one validates the pointer and adopts it.
@@ -878,7 +878,7 @@ struct Iter006fb4a0 : IterBase006fb4a0 {
   u32 ptr;
   Iter006fb4a0(u32 p, u32 first, u32 last, const void *c) {
     if (!(first <= p && p <= last)) {
-      __invalid_parameter_noinfo();
+      _invalid_parameter_noinfo();
     }
     cont = c;
     ptr = p;
@@ -1223,7 +1223,7 @@ bool Vec006fba10::Buy(u32 n) {
   return true;
 }
 
-extern "C" void __invalid_parameter_noinfo(void);
+extern "C" void _invalid_parameter_noinfo(void);
 
 struct Pair006fc060 {
   u32 a;
@@ -1239,7 +1239,7 @@ struct Iter006fc060 {
   Iter006fc060(Pair006fc060 *p, Vec006fc060 *c);
   int operator-(const Iter006fc060 &r) const {
     if (cont == 0 || cont != r.cont) {
-      __invalid_parameter_noinfo();
+      _invalid_parameter_noinfo();
     }
     return ptr - r.ptr;
   }
@@ -1269,7 +1269,7 @@ struct Vec006fc060 {
 
 inline Iter006fc060::Iter006fc060(Pair006fc060 *p, Vec006fc060 *c) : ptr(p) {
   if (!(c == 0 || (c->first <= p && p <= c->last))) {
-    __invalid_parameter_noinfo();
+    _invalid_parameter_noinfo();
   }
   cont = c;
 }
@@ -1281,10 +1281,10 @@ inline Iter006fc060 Iter006fc060::operator+(int off) const {
 
 inline Iter006fc060 &Iter006fc060::operator+=(int off) {
   if (cont == 0) {
-    __invalid_parameter_noinfo();
+    _invalid_parameter_noinfo();
   }
   if (ptr + off > cont->last || ptr + off < cont->first) {
-    __invalid_parameter_noinfo();
+    _invalid_parameter_noinfo();
   }
   ptr += off;
   return *this;
@@ -1490,7 +1490,7 @@ void Vec006fc060::FUN_006fc060(u32 *val) {
   }
   Pair006fc060 *w = last;
   if (first > w) {
-    __invalid_parameter_noinfo();
+    _invalid_parameter_noinfo();
   }
   Iter006fc060 wi;
   wi.cont = this;
@@ -1512,7 +1512,7 @@ void Vec006fc060::FUN_006fc0f0(u32 *val) {
   }
   Pair006fc060 *w = last;
   if (first > w) {
-    __invalid_parameter_noinfo();
+    _invalid_parameter_noinfo();
   }
   Iter006fc060 wi;
   wi.cont = this;

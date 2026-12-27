@@ -66,12 +66,12 @@ struct Unk_00699f50 {
   void FUN_00699f50(i32 v);
 };
 
-extern "C" int Unk_0073cd6b2(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *, const char *, ...);
 
 // FUNCTION: LEGOBATMAN 0x00699f50
 void Unk_00699f50::FUN_00699f50(i32 v) {
   char buf[64];
-  Unk_0073cd6b2(buf, "%d", v);
+  sprintf(buf, "%d", v);
   AppendBytes(buf, strlen(buf));
 }
 
@@ -321,8 +321,6 @@ u32 Unk_0069a240::FUN_0069a2a0() {
   return (*(u32 *)(p + 0x1bc) >> 6) & 1;
 }
 
-extern "C" int Unk_0073cd6b(char *buf, const char *fmt, double v);
-
 struct Unk_0069a310 {
   u32 FUN_0069a310();
   char *p;
@@ -458,27 +456,24 @@ u32 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
 }
 
 // FUNCTION: LEGOBATMAN 0x0069a500
-static void FUN_0069a500(char *buf, f32 v) { Unk_0073cd6b(buf, "%f", v); }
+static void FUN_0069a500(char *buf, f32 v) { sprintf(buf, "%f", v); }
 
 // FUNCTION: LEGOBATMAN 0x0069a520
 static void FormatFloat2(char *buf, const f32 *v) {
-  Unk_0073cd6b2(buf, "float2(%f, %f)", v[0], v[1]);
+  sprintf(buf, "float2(%f, %f)", v[0], v[1]);
 }
-
-extern "C" int Unk_0073cd6b4(char *buf, const char *fmt, double a, double b,
-                             double c, double d);
 
 // FUNCTION: LEGOBATMAN 0x0069a550
 static void FormatFloat4(char *buf, f32 x, f32 y, f32 z, f32 w) {
-  Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", x, y, z, w);
+  sprintf(buf, "float4(%f, %f, %f, %f)", x, y, z, w);
 }
 
 // FUNCTION: LEGOBATMAN 0x0069a590
 static void FormatColour4(u32 colour, char *buf) {
-  Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f,
-                (f32)((colour >> 8) & 0xff) / 255.0f,
-                (f32)((colour >> 16) & 0xff) / 255.0f,
-                (f32)((colour >> 24) & 0xff) / 255.0f);
+  sprintf(buf, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f,
+          (f32)((colour >> 8) & 0xff) / 255.0f,
+          (f32)((colour >> 16) & 0xff) / 255.0f,
+          (f32)((colour >> 24) & 0xff) / 255.0f);
 }
 
 class Unk69a610VSA;
