@@ -6690,8 +6690,9 @@ struct DebrisFrame { // 0x28
 };
 struct DebrisPartHeader {
   u8 pad0[0x10];
-  f32 gravity; // 0x10
-  u8 pad14[0x28 - 0x14];
+  f32 gravity;          // 0x10
+  f32 last_render_time; // 0x14
+  u8 pad18[0x28 - 0x18];
   f32 u0; // 0x28
   f32 v0; // 0x2c
   f32 u1; // 0x30
@@ -7792,3 +7793,121 @@ ShaderConstant0099c740 g_unk0099c740 = {{0.0f}, "fog_params", 0, 1, 1,
                                         1,      0x30,         1};
 
 PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
+
+struct DdMaterial {
+  u8 pad0[0x40];
+  u32 attribs_low : 16;
+  u32 lighting : 2;
+  u32 vertex_colour : 1;
+  u32 attribs_high : 13;
+  u8 pad44[0x99 - 0x44];
+  u8 kind;
+};
+struct ParticleChunk {
+  i8 command;
+  ParticleChunk *next;
+};
+struct Unk7162f0Block {
+  u32 d[27]; // starts with the camera matrix
+};
+void GetUnk7162f0(Unk7162f0Block *out);
+void NuMtxCalcDebrisFaceOn(NUMTX *m);
+
+// GLOBAL: LEGOBATMAN 0x029dcd0c
+NUMTX *g_unk029dcd0c; // NuRndr_DebrisRotMtxPtr
+// GLOBAL: LEGOBATMAN 0x029dcd1c
+extern i32 NuDebrisVertexBufferSize;
+// GLOBAL: LEGOBATMAN 0x029dcd2c
+DebrisPartHeader *NuDebrisLastHeader;
+// GLOBAL: LEGOBATMAN 0x02996158
+extern Unk_VtObj2 *NuDebrisVertexBuffers[];
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleGroup)
+// FUNCTION: LEGOBATMAN 0x006fb1e0
+void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
+                  NUMTX *matrix, i32 particle_type, f32 a, f32 b, f32 c,
+                  f32 near_clip) {
+  DebrisPartHeader *header = (DebrisPartHeader *)header_p;
+  ParticleChunk *chunk;
+  ParticleChunk *data;
+  i32 count;
+  i32 done;
+  i32 command;
+  ParticleChunk *next;
+  if (header == NULL) {
+    NuDebrisLastHeader = NULL;
+    return;
+  }
+  if (material == NULL ||
+      (material->kind == 0x97 && PCDeviceHardwareVertexProcessingPC < 2)) {
+    return;
+  }
+  if (header != NuDebrisLastHeader) {
+    NUCAMERA camera;
+    VARIPTR *buffer;
+    if (material->lighting != 2 || material->vertex_colour == 0) {
+      material->lighting = 2;
+      material->vertex_colour = 1;
+      NuMtlUpdate((numtl_s *)material);
+    }
+    if (g_unk029dcd0c == NULL) {
+      NuMtxCalcDebrisFaceOn(&NuRndr_DebrisMtx);
+    } else {
+      NuRndr_DebrisMtx = *g_unk029dcd0c;
+    }
+    GetUnk7162f0((Unk7162f0Block *)&camera);
+    NuRndr_DebrisPlane.x = camera.mtx.m20;
+    NuRndr_DebrisPlane.y = camera.mtx.m21;
+    NuRndr_DebrisPlane.z = camera.mtx.m22;
+    NuRndr_DebrisPlane.w =
+        -(camera.mtx.m30 * camera.mtx.m20 + camera.mtx.m31 * camera.mtx.m21 +
+          camera.mtx.m32 * camera.mtx.m22);
+    header->last_render_time = time;
+    (*(VARIPTR **)&NuDisplayListStreamCursor)->addr =
+        ((*(VARIPTR **)&NuDisplayListStreamCursor)->addr + 15) & ~15;
+    buffer = (*(VARIPTR **)&NuDisplayListStreamCursor);
+    NuDebrisCurrentPacket = (DebrisPacket *)buffer->void_ptr;
+    buffer->addr += sizeof(DebrisPacket);
+    NuDebrisCurrentPacket->use_system_memory = NuDebrisUseSystemMemory;
+    NuDebrisCurrentPacket->buffer_index = NuDebrisCurrentBufferIndex;
+    NuDebrisCurrentPacket->first_vertex = (i32)NuDebrisCurrentVertexCount;
+    NuDebrisCurrentPacket->material = material;
+    NuDebrisCurrentPacket->vertex_count = 0;
+    if (NuDebrisVertexData == NULL) {
+      NudxFw_D3DBeginCriticalSection();
+      FUN_005314f0(0, NuDebrisVertexBufferSize, (i32)&NuDebrisVertexData,
+                   0x2000, NuDebrisVertexBuffers[NuDebrisUseSystemMemory]);
+      NudxFw_D3DEndCriticalSection();
+    }
+    AddParticleGroupToDisplayList((PartPacket_s *)NuDebrisCurrentPacket);
+    NuDebrisLastHeader = header;
+  }
+  done = 0;
+  count = 0;
+  chunk = (ParticleChunk *)chunks;
+  data = (ParticleChunk *)chunks;
+  while (done == 0) {
+    command = (i8)chunk->command;
+    next = chunk->next;
+    switch (command) {
+    case 0x4e:
+      if (next != NULL) {
+        BuildDebrisVerts(header, (DebrisChunk *)data,
+                         (DebrisMaterial *)material, time, matrix,
+                         particle_type, a, b, c, near_clip);
+        data = next;
+        chunk = next;
+      }
+      break;
+    case 0x52:
+      BuildDebrisVerts(header, (DebrisChunk *)data, (DebrisMaterial *)material,
+                       time, matrix, particle_type, a, b, c, near_clip);
+      done = 1;
+      break;
+    }
+    count++;
+    if (count > 0x100) {
+      break;
+    }
+  }
+}

@@ -1403,8 +1403,8 @@ i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
   return 0;
 }
 
-// Stand-in for 0x0079ca70 (lives in unk_007994c0.cpp): ReverseKnots keeps the
-// list's members in registers only when it sees the body.
+// saga: SplineKnotList::~SplineKnotList
+// FUNCTION: LEGOBATMAN 0x0079ca70
 SplineKnotList::~SplineKnotList() throw() {
   SplineKnot *knot;
   while ((knot = first) != NULL) {

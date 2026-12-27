@@ -459,12 +459,10 @@ struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
-u32 g_unk00ac6f50_u;
-
 // FUNCTION: LEGOBATMAN 0x005d8480
 void FUN_005d8480(u32 *cursor, void *tex, char *path) {
-  g_unk00ac6f50_u = (*cursor + 3) & 0xfffffffc;
-  (*(u32 *)&g_unk00ac6f68) = (g_unk00ac6f50_u + 0x7403) & 0xfffffffc;
+  g_unk00ac6f50 = (Unk5d83f0B *)((*cursor + 3) & 0xfffffffc);
+  (*(u32 *)&g_unk00ac6f68) = ((u32)g_unk00ac6f50 + 0x7403) & 0xfffffffc;
   *cursor = (*(u32 *)&g_unk00ac6f68) + 0x400;
   g_unk00ac6f6c = (Unk5d8480Mtl *)NuMtlCreate3D(1);
   g_unk00ac6f6c->flags40 &= 0xfffffcff;

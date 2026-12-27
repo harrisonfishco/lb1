@@ -3085,16 +3085,6 @@ Unk_0079ca60_s::Unk_0079ca60_s() {
   field_08 = 0;
 }
 
-// saga: SplineKnotList::~SplineKnotList
-// FUNCTION: LEGOBATMAN 0x0079ca70
-SplineKnotList::~SplineKnotList() {
-  SplineKnot *knot;
-  while ((knot = first) != NULL) {
-    Remove(knot);
-    delete knot;
-  }
-}
-
 // RTTI .?AVSplineObject@@, vtable 0x90af8c.
 class SplineObject : public Placeable, public EdPlaceableLink { // size 0x60
 public:

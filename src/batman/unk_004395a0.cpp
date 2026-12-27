@@ -2688,67 +2688,6 @@ void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16,
   NuMtxTranslate(matrix, position);
 }
 
-struct BurnParams00439fd0 {
-  i32 enabled;
-  i32 w1, w2, w3, w4;
-  f32 intensity;
-  i32 w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20;
-};
-struct CutStop00439fd0 {
-  char pad0[0x50];
-  u32 flags;
-};
-struct Light00439fd0 {
-  char pad0[4];
-  u8 enabled;
-};
-struct ShadowEd00439fd0 {
-  char pad0[0x28];
-  f32 c0, c1, c2;
-};
-struct CutStopInfo_unk;
-extern CutStopInfo_unk *g_unk00acb71c;
-extern f32 FRAMETIME;
-Light00439fd0 *PCShadowCurrentLight;
-// GLOBAL: LEGOBATMAN 0x029f3d50
-extern NUVEC FadeCamX;
-void edrtlCalculateBurnoutEx(struct BURN_SET *set, BURN_PARAMETERS *parameters,
-                             NUVEC *camera_position, f32 frame_time);
-void Unk_SetPostBlock(void *unused, struct Unk714980Block *src);
-i32 Players_AveragePos(struct nuvec_s *position,
-                       struct SOCKPOSITION_s *socket_position);
-extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value);
-void UpdateShadowFlag(void);
-
-// FUNCTION: LEGOBATMAN 0x00439fd0
-void FUN_00439fd0(void *view) {
-  BurnParams00439fd0 parameters;
-  nuvec_s average;
-  parameters.enabled = 0;
-  memset(&parameters.w1, 0, 0x50);
-  if (((CutStop00439fd0 *)g_unk00acb71c == NULL ||
-       (((CutStop00439fd0 *)g_unk00acb71c)->flags & 0x80) == 0) &&
-      ((SplashWorldView *)WORLD)->burnset != NULL) {
-    edrtlCalculateBurnoutEx(
-        (struct BURN_SET *)(((SplashWorldView *)WORLD)->burnset),
-        (BURN_PARAMETERS *)&parameters, (nuvec_s *)(((char *)&FadeCamX)),
-        FRAMETIME);
-  }
-  if (parameters.intensity > 0.0f) {
-    Unk_SetPostBlock(view, (struct Unk714980Block *)&parameters);
-  }
-  if ((Players_AveragePos(&average, NULL) != 0 || netclient != 0) &&
-      PCShadowCurrentLight->enabled != 0) {
-    NuRndrSetShadowCoefficient(0,
-                               ((SplashWorldView *)WORLD)->shadow_editor->c0);
-    NuRndrSetShadowCoefficient(1,
-                               ((SplashWorldView *)WORLD)->shadow_editor->c1);
-    NuRndrSetShadowCoefficient(2,
-                               ((SplashWorldView *)WORLD)->shadow_editor->c2);
-    UpdateShadowFlag();
-  }
-}
-
 // 0x28 bytes, the array at world+0x4808
 union RippleColor0043a110 {
   u32 value;

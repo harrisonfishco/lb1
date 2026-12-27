@@ -126,6 +126,10 @@ LAYOUT_EXEMPT = {
         "36 matched functions in 2 runs of the exe with 16 functions of 1 other file between them",
     "src/gameapi/doors_unk.cpp":
         "42 matched functions in 3 runs of the exe with 3 functions of 1 other file between them",
+    "src/gameapi/edtools/unk_0079e2d0.cpp":
+        "holds SplineKnotList::~SplineKnotList 0x79ca70, which ReverseKnots has to see",
+    "src/gameapi/gamelib/terrain.c":
+        "164 matched functions in 2 runs of the exe with 70 functions of 2 other files between them",
     "src/gameapi/gamemessages_unk.cpp":
         "17 matched functions in 2 runs of the exe with 26 functions of 2 other files between them",
     "src/gameapi/gameobjects_unk.cpp":
@@ -156,6 +160,10 @@ LAYOUT_EXEMPT = {
         "6 matched functions in 2 runs of the exe with 352 functions of 13 other files between them",
     "src/nu2api/nu3d/unk_0069c890.cpp":
         "4 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
+    "src/nu2api/nu3d/unk_0069e110.cpp":
+        "holds ShaderCompilerParser::ReadLine 0x69d700, which LoadSourceLines has to see",
+    "src/nu2api/nu3d/unk_006f3b70.cpp":
+        "holds FUN_006fb1e0, which shares the NuDebris statics",
     "src/nu2api/nu3d/unk_007040c0.cpp":
         "23 matched functions in 2 runs of the exe with 327 functions of 12 other files between them",
     "src/nu2api/nucore/implode_unk.cpp":
@@ -172,10 +180,12 @@ LAYOUT_EXEMPT = {
         "22 matched functions in 2 runs of the exe with 7 functions of 1 other file between them",
     "src/nu2api/nufile/nufpar_com_unk.cpp":
         "10 matched functions in 2 runs of the exe with 90 functions of 2 other files between them",
-    "src/nu2api/nufile/nufpar_unk.cpp":
-        "6 matched functions in 3 runs of the exe with 83 functions of 5 other files between them",
+    "src/nu2api/nulgt_unk.cpp":
+        "holds FUN_00732a40, which shares the statics at 0x9a7264 and 0x9a7268",
     "src/nu2api/numath/nuvec_unk.cpp":
         "205 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
+    "src/nu2api/numusic/sfx_unk.cpp":
+        "holds GroupBuffer_RemoveGroup 0x558b20, which shares the static at 0xa28b34",
     "src/nu2api/nuportal_unk.cpp":
         "36 matched functions in 3 runs of the exe with 328 functions of 12 other files between them"
         " (its statics VisibilityAbsoluteFour 0x6fd3a0 and VisibilityTransformFour 0x6fd880 sit among"

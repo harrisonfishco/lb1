@@ -449,7 +449,7 @@ void CutScenes_Start(CutWorld *world);
 void CutScenes_Update(CutWorld *world, i32 arg);
 f32 FUN_00431b90(Unk431ac0Ctr *c);
 void SockSlotsFixup(SockOwnerView *owner);
-void TerrainPlatformOldUpdate(void);
+extern "C" void TerrainPlatformOldUpdate(void);
 void ProcessGizFlow(GIZFLOW *system, f32 delta_time);
 void FUN_00448540(Ai447fb0System *system);
 void NuGScnUpdate(void *scene, f32 delta);

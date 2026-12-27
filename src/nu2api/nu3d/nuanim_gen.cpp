@@ -3915,36 +3915,7 @@ extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left,
 #include "nucamera.h"
 extern "C" NUCAMERA global_camera;
 
-// GLOBAL: LEGOBATMAN 0x029f3f94
-static Mtl727b60 *g_unk029f3f94 = 0;
-// GLOBAL: LEGOBATMAN 0x029f3f98
-static Mtl727b60 *g_unk029f3f98 = 0;
 void RenderPostViewportReset(void);
-
-// FUNCTION: LEGOBATMAN 0x0072f140
-void NuRndrInitGeneric(void) {
-  i32 saved_plane = (i32)numtl_renderplane;
-  numtl_renderplane = 22;
-  if (g_unk029f3f94 == NULL) {
-    Mtl727b60 *material;
-    g_unk029f3f94 = FUN_00727b60(0, 1, numtl_renderplane);
-    material = g_unk029f3f94;
-    material->word = (material->word & 0xff9fbff2u) | 0x00108002;
-    NuMtlUpdate(g_unk029f3f94);
-  }
-  if (g_unk029f3f98 == NULL) {
-    Mtl727b60 *material;
-    g_unk029f3f98 = FUN_00727b60(0, 1, numtl_renderplane);
-    material = g_unk029f3f98;
-    material->word2 &= ~3u;
-    material->word = (material->word & 0x806fbff2u) | 0x00608002;
-  }
-  if (saved_plane >= 24 || saved_plane < 0) {
-    AnimationDiagnosticNoOp();
-  }
-  numtl_renderplane = saved_plane;
-  RenderPostViewportReset();
-}
 
 struct SCREENGRAB_TILE_PARAMS {
   i8 channels[4];

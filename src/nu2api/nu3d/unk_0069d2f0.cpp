@@ -250,29 +250,6 @@ void ShaderCompilerParser::SetIncludeDirectories(const char *src) {
   } while (c != 0);
 }
 
-// from saga-pc nu2api/shader_parser.cpp
-// FUNCTION: LEGOBATMAN 0x0069d700
-bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
-                                    i32 *position,
-                                    ShaderCompilerBufferAllocator *line) {
-  if (*position >= text->length) {
-    return false;
-  }
-  const char *c = text->data + *position;
-  const char *end = text->data + text->length;
-  i32 count = 0;
-  while (c < end) {
-    ++count;
-    if (*c == '\n') {
-      break;
-    }
-    ++c;
-  }
-  line->AppendBytes(text->data + *position, count);
-  *position += count;
-  return true;
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_parser.cpp
 // FUNCTION: LEGOBATMAN 0x0069d760
@@ -482,22 +459,4 @@ void ShaderCompilerParser::AppendNodeHook(ShaderParserNode *node) {
     *tail = node;
     tail = &node->next;
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x0069db60
-bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor,
-                                                char *directory) {
-  if (*cursor >= (i32)strlen(paths)) {
-    return false;
-  }
-  paths += *cursor;
-  while (*paths != 0 && *paths != ';') {
-    *directory++ = *paths++;
-    ++*cursor;
-  }
-  *directory = 0;
-  if (*paths == ';') {
-    ++*cursor;
-  }
-  return true;
 }

@@ -4157,3 +4157,100 @@ void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *out,
 
 numtx_s numtx_identity = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                           0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+
+i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum);
+void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
+void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
+void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00690740
+i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
+                      NUVEC *start, NUVEC *end, f32 expansion,
+                      NUVEC *intersection) {
+  NUVEC a;
+  NUVEC direction;
+  NUVEC hit;
+  NUVEC lo;
+  NUVEC hi;
+  i32 ca;
+  i32 cb;
+  lo.x = minimum->x - expansion;
+  lo.y = minimum->y - expansion;
+  lo.z = minimum->z - expansion;
+  hi.x = maximum->x + expansion;
+  hi.y = maximum->y + expansion;
+  hi.z = maximum->z + expansion;
+  NuVecInvMtxTransform(&a, start, matrix);
+  ca = NuPointRelToBoundingBox(&a, &hi, &lo);
+  if (!ca && !intersection) {
+    return 1;
+  }
+  NuVecInvMtxTransform(&hit, end, matrix);
+  cb = NuPointRelToBoundingBox(&hit, &hi, &lo);
+  if (!cb && !intersection) {
+    return 1;
+  }
+  if (!ca && !cb) {
+    if (intersection) {
+      intersection->z = intersection->y = intersection->x = 0.0f;
+    }
+    return 1;
+  }
+  if (ca & cb) {
+    return 0;
+  }
+  NuVecSub(&direction, &hit, &a);
+  NuVecNorm(&direction, &direction);
+  if (ca & 1) {
+    NuClipXPlane(&hit, &a, &direction, &hi.x);
+    if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  } else if (ca & 8) {
+    NuClipXPlane(&hit, &a, &direction, &lo.x);
+    if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  }
+  if (ca & 2) {
+    NuClipYPlane(&hit, &a, &direction, &hi.y);
+    if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  } else if (ca & 16) {
+    NuClipYPlane(&hit, &a, &direction, &lo.y);
+    if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  }
+  if (ca & 4) {
+    NuClipZPlane(&hit, &a, &direction, &hi.z);
+    if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  } else if (ca & 32) {
+    NuClipZPlane(&hit, &a, &direction, &lo.z);
+    if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  }
+  return 0;
+}

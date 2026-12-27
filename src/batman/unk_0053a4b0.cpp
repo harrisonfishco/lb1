@@ -110,7 +110,7 @@ public:
 };
 #pragma pack(pop)
 
-extern char g_unk008a6ad4[];
+extern "C" const GUID IID_IDirectSoundBuffer8;
 
 // FUNCTION: LEGOBATMAN 0x005393a0
 i32 SoundQueue::Push(i32 a, i32 b) {
@@ -183,7 +183,8 @@ i32 SoundQueue::CreateBuffer(const SqFormat *format) {
     SqSoundBuffer *buffer = NULL;
     volume_sink = NULL;
     if (factory->CreateSoundBuffer(&descriptor, &buffer, NULL) >= 0) {
-      if (buffer->QueryInterface(g_unk008a6ad4, (void **)&volume_sink) >= 0) {
+      if (buffer->QueryInterface((char *)&IID_IDirectSoundBuffer8,
+                                 (void **)&volume_sink) >= 0) {
         volume_sink->SetVolume(requested_volume);
         applied_volume;
         requested_volume;
@@ -813,7 +814,8 @@ SoundQueue::SoundQueue(SqSound *factory_value, i32 mode) {
   InitializeCriticalSection((CRITICAL_SECTION *)operation_lock);
   InitializeCriticalSection((CRITICAL_SECTION *)volume_lock);
   if (factory_value->CreateSoundBuffer(&descriptor, &temporary, NULL) >= 0) {
-    if (temporary->QueryInterface(g_unk008a6ad4, (void **)&volume_sink) >= 0) {
+    if (temporary->QueryInterface((char *)&IID_IDirectSoundBuffer8,
+                                  (void **)&volume_sink) >= 0) {
       wait_events[0] = (i32)CreateEventA(NULL, FALSE, FALSE, NULL);
       wait_events[1] = (i32)CreateEventA(NULL, TRUE, FALSE, NULL);
       if (wait_events[0] != -1 && wait_events[1] != -1) {

@@ -1570,8 +1570,8 @@ extern volatile i32 g_unk029f4004;
 struct PC_TEXTURE_ANIM_LIST;
 // GLOBAL: LEGOBATMAN 0x029f3f4c
 extern PC_TEXTURE_ANIM_LIST *ntal_first;
-// GLOBAL: LEGOBATMAN 0x029f3f50
-static Unk00731b70Node *g_unk029f3f50 = 0;
+struct NuTexAnmNode;
+extern NuTexAnmNode *g_nta_free;
 // GLOBAL: LEGOBATMAN 0x009a6ddc
 extern i32 nutexanm_critical_section;
 // GLOBAL: LEGOBATMAN 0x00adf6d8
@@ -1587,12 +1587,12 @@ static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
     return;
   }
   NuThreadCriticalSectionBegin(nutexanm_critical_section);
-  if (g_unk029f3f50 != 0) {
-    node = g_unk029f3f50;
-    if (g_unk029f3f50->link == 0) {
+  if (g_nta_free != 0) {
+    node = (Unk00731b70Node *)g_nta_free;
+    if (((Unk00731b70Node *)g_nta_free)->link == 0) {
       FUN_006fcea0();
     }
-    g_unk029f3f50 = g_unk029f3f50->link;
+    g_nta_free = (NuTexAnmNode *)((Unk00731b70Node *)g_nta_free)->link;
     node->link = (*(Unk00731b70Node **)&ntal_first);
     node->back = 0;
     node->list = anims;
@@ -2263,12 +2263,6 @@ void NuDisplayListResetStateCache(struct nurndrlibstate_s *state);
 
 // GLOBAL: LEGOBATMAN 0x029f441c
 extern NUDISPLAY_LIST_VIEW g_unk029f441c;
-// GLOBAL: LEGOBATMAN 0x009a7264
-// same variable as the static in nulgt_unk.cpp; probably one file in the
-// original
-static i32 g_unk009a7264 = 8;
-// GLOBAL: LEGOBATMAN 0x009a7268
-static i32 g_unk009a7268 = 6;
 // GLOBAL: LEGOBATMAN 0x009a7830
 char *g_unk009a7830 = "Dynamic Material Display Scene";
 // GLOBAL: LEGOBATMAN 0x029f4424
@@ -2300,66 +2294,6 @@ DynItem732a40 *g_unk029f44e4;
 // Declared as PrimMtl** further down.
 struct PrimMtl;
 struct QFntLoadMtl;
-
-// from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListCreateDynMtlList)
-// FUNCTION: LEGOBATMAN 0x00732a40
-void FUN_00732a40(int buffer_ptr, int end) {
-  u32 *buffer = (u32 *)buffer_ptr;
-  i32 i;
-  NuDisplayListCreate((NUDISPLAY_LIST_VIEW *)((char *)&g_unk029f441c), buffer,
-                      end, g_unk009a7264 * 128, 128, 0, 0, 128, 0, 0);
-  i32 geometry = g_unk009a7268;
-  i32 block = g_unk009a7264;
-  g_unk029f447c = 0;
-  *(char **)((char *)&g_unk029f441c) = g_unk009a7830;
-  for (i = 0; i < 128; i += 4) {
-    g_unk029f4470[i]->mtl_item = g_unk029f4424 + i * block;
-    g_unk029f4470[i]->dynamic_geometry = g_unk029f4424 + i * block + geometry;
-    g_unk029f4470[i]->scene = ((char *)&g_unk029f441c);
-    g_unk029f4470[i]->material_id = i;
-    g_unk029f4470[i + 1]->mtl_item = g_unk029f4424 + (i + 1) * block;
-    g_unk029f4470[i + 1]->dynamic_geometry =
-        g_unk029f4424 + (i + 1) * block + geometry;
-    g_unk029f4470[i + 1]->scene = ((char *)&g_unk029f441c);
-    g_unk029f4470[i + 1]->material_id = i + 1;
-    g_unk029f4470[i + 2]->mtl_item = g_unk029f4424 + (i + 2) * block;
-    g_unk029f4470[i + 2]->dynamic_geometry =
-        g_unk029f4424 + (i + 2) * block + geometry;
-    g_unk029f4470[i + 2]->scene = ((char *)&g_unk029f441c);
-    g_unk029f4470[i + 2]->material_id = i + 2;
-    g_unk029f4470[i + 3]->mtl_item = g_unk029f4424 + (i + 3) * block;
-    g_unk029f4470[i + 3]->dynamic_geometry =
-        g_unk029f4424 + (i + 3) * block + geometry;
-    g_unk029f4470[i + 3]->scene = ((char *)&g_unk029f441c);
-    g_unk029f4470[i + 3]->material_id = i + 3;
-  }
-  *buffer = (*buffer + 15) & ~15u;
-  g_unk029f44ac = 0;
-  (*(QFntLoadMtl ***)&g_unk029f44b0) = (QFntLoadMtl **)*buffer;
-  *buffer += 0x200;
-  g_unk029f44b4 = 0;
-  (*(u32 *)&g_unk029f44b8) = *buffer;
-  *buffer += 0x200;
-  g_unk029f44bc = (u8 *)*buffer;
-  *buffer += 0x80;
-  g_unk029f44cc = (u8 *)*buffer;
-  *buffer += 0x80;
-  memset(g_unk029f44bc, 0, 0x80);
-  memset(g_unk029f44cc, 0, 0x80);
-  g_unk029f44c4 = (*buffer + 15) & ~15u;
-  *buffer = ((*buffer + 15) & ~15u) + 0x4000;
-  g_unk029f44c8 = *buffer;
-  DynItem732a40 *first = g_unk029f44e0;
-  first->type = 0x8d;
-  first->next = 0;
-  first->id = 1;
-  g_unk029f44e4 = g_unk029f44e0;
-  g_unk029f44d8 = (Unk6eaf10 *)((*buffer + 3) & ~3u);
-  *buffer = ((*buffer + 3) & ~3u) + 0x24;
-  NuDisplayListResetStateCache((struct nurndrlibstate_s *)g_unk029f44d8);
-  g_unk029f4490 |= 0x10;
-  g_unk029f44e4 = g_unk029f44e0;
-}
 
 struct Mtl732d50 {
   u8 pad0[0x10];
@@ -8826,4 +8760,36 @@ void NuGScnRndr(NUGSCN *scene) {
 // FUNCTION: LEGOBATMAN 0x0073bbb0
 void FUN_0073bbb0(Unk73b470Shadows *shadows, Unk73b470Scene *scene) {
   shadows->FUN_0073b470(scene);
+}
+
+struct MaskMtl72f140 {
+  char pad0[0x40];
+  u32 word;
+  u32 word2;
+};
+void RenderPostViewportReset(void);
+
+// FUNCTION: LEGOBATMAN 0x0072f140
+void NuRndrInitGeneric(void) {
+  i32 saved_plane = (i32)numtl_renderplane;
+  numtl_renderplane = 22;
+  if (g_unk029f3f94 == NULL) {
+    MaskMtl72f140 *material;
+    g_unk029f3f94 = (PrimMtl *)FUN_00727b60(0, 1, numtl_renderplane);
+    material = (MaskMtl72f140 *)g_unk029f3f94;
+    material->word = (material->word & 0xff9fbff2u) | 0x00108002;
+    NuMtlUpdate(g_unk029f3f94);
+  }
+  if (g_unk029f3f98 == NULL) {
+    MaskMtl72f140 *material;
+    g_unk029f3f98 = (PrimMtl *)FUN_00727b60(0, 1, numtl_renderplane);
+    material = (MaskMtl72f140 *)g_unk029f3f98;
+    material->word2 &= ~3u;
+    material->word = (material->word & 0x806fbff2u) | 0x00608002;
+  }
+  if (saved_plane >= 24 || saved_plane < 0) {
+    AnimationDiagnosticNoOp();
+  }
+  numtl_renderplane = saved_plane;
+  RenderPostViewportReset();
 }

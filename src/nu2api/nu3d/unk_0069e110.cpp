@@ -1739,6 +1739,8 @@ void ShaderCompilerParser::FlushText() {
   }
 }
 
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069d700
 bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
                                     i32 *position,
                                     ShaderCompilerBufferAllocator *line) {
@@ -2248,7 +2250,7 @@ int NuFileOpen(char *path, int mode);
 int NuFileRead(int file, void *buf, int size);
 void NuFileClose(int file);
 
-// The original sees this body here: `cursor`'s slot is free after the calls.
+// FUNCTION: LEGOBATMAN 0x0069db60
 bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor,
                                                 char *directory) {
   if (*cursor >= (i32)strlen(paths)) {

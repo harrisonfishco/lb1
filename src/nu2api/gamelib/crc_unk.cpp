@@ -473,48 +473,6 @@ typedef struct SOUNDINFO_00558c20 {
   char pad1[0x2a];
 } SOUNDINFO_00558c20;
 
-i32 g_soundNameIndex;
-// GLOBAL: LEGOBATMAN 0x00a28b44
-extern i32 g_sfxFileCount;
-
-// from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOBATMAN 0x00558b20
-void GroupBuffer_RemoveGroup(i32 group_id) {
-  i32 first_sample;
-  i32 sample_count;
-  i32 index;
-
-  if (group_id == -1) {
-    return;
-  }
-  first_sample = NuSound3Groups[group_id].first_sample;
-  sample_count = NuSound3Groups[group_id].sample_count;
-  NuMemCpy(&NuSound3GroupSampleIds[first_sample],
-           &NuSound3GroupSampleIds[first_sample + sample_count],
-           (g_lenGroupBuffer - sample_count - first_sample) * 2);
-  g_lenGroupBuffer -= sample_count;
-  for (index = 0; index < g_numGroups; index++) {
-    if (NuSound3Groups[index].first_sample > first_sample) {
-      NuSound3Groups[index].first_sample -= (i16)sample_count;
-    }
-  }
-  NuMemCpy(&NuSound3Groups[group_id], &NuSound3Groups[group_id + 1],
-           (g_numGroups - 1) * sizeof(SFX_GROUP));
-  g_numGroups--;
-  if ((SOUNDINFO_00558c20 *)g_soundInfo != 0) {
-    i32 count;
-
-    index = g_sfxFileCount;
-    for (count = g_soundNameIndex; index < count; index++) {
-      if (((SOUNDINFO_00558c20 *)g_soundInfo)[index].group > group_id) {
-        ((SOUNDINFO_00558c20 *)g_soundInfo)[index].group--;
-      } else if (((SOUNDINFO_00558c20 *)g_soundInfo)[index].group == group_id) {
-        ((SOUNDINFO_00558c20 *)g_soundInfo)[index].group = -1;
-      }
-    }
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x00558c20
 i32 GroupBuffer_MakeGroup(i32 sound_index) {
   i32 n = g_numGroups;

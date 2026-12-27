@@ -264,8 +264,7 @@ extern HWND g_hwnd;
 // GLOBAL: LEGOBATMAN 0x009e6e1c
 Unk535df0If *g_nuSoundUnk009e6e1c;
 // GLOBAL: LEGOBATMAN 0x008a6ab4
-char g_unk008a6ab4[16] = {-124, -6, -102, 39, -127, 73, -50, 17,
-                          -91,  33, 0,    32, -81,  11, -27, 96};
+extern "C" const GUID IID_IDirectSound3DListener;
 
 struct Unk533eb0Mgr {
   char pad0[5];
@@ -310,7 +309,8 @@ void Unk533eb0Mgr::FUN_00533eb0(int a, unsigned char b, unsigned char c) {
       fmt.cb = 0;
       buf->SetFormat(&fmt);
     }
-    buf->QueryInterface(g_unk008a6ab4, (void **)&g_nuSoundUnk009e6e1c);
+    buf->QueryInterface((char *)&IID_IDirectSound3DListener,
+                        (void **)&g_nuSoundUnk009e6e1c);
     NuDSound3DListener *&l = (NuDSound3DListener *&)g_nuSoundUnk009e6e1c;
     if (l) {
       l->SetPosition(0.0f, 0.0f, 0.0f, 1);
@@ -427,7 +427,7 @@ int g_unk0094eae0 = 1;
 // GLOBAL: LEGOBATMAN 0x009e6de4
 int g_nuSoundUnk009e6de4;
 // GLOBAL: LEGOBATMAN 0x0090ac54
-Unk534180Guid g_unk0090ac54 = {0};
+extern "C" const GUID GUID_NULL;
 extern "C" void NuFileGetAppDirectory(char *dest);
 void Unk_00533c40(void);
 void Unk_00533c60(void);
@@ -466,7 +466,7 @@ int Unk534180Obj::FUN_00534180(char *name, int index) {
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     desc.flags = 0xb8;
-    desc.guid = g_unk0090ac54;
+    desc.guid = *(const Unk534180Guid *)&GUID_NULL;
     desc.bytes = reader.GetSize();
     desc.wfx = &format;
     if (desc.bytes > 0x0fffffff) {
@@ -596,8 +596,7 @@ struct Unk534ac0Mgr {
   char pad0[0xc];
   Unk534ac0Ent ents[1];
 };
-extern const char g_unk008a6aa4[16] = {-122, -6, -102, 39, -127, 73, -50, 17,
-                                       -91,  33, 0,    32, -81,  11, -27, 96};
+extern "C" const GUID IID_IDirectSound3DBuffer;
 
 struct Unk5346b0If;
 struct Unk5346b0Vt {
@@ -896,7 +895,8 @@ void UnkNuSoundMgr::Unk00534ac0(int i, float *pos, int flag) {
       (Unk534ac0Ent *)((char *)&((Unk534ac0Mgr *)this)->ents[0] + i * 0x34);
   int imm = (flag == 0);
   if (e->obj3d == 0) {
-    if (e->obj->vt->query(e->obj, g_unk008a6aa4, &e->obj3d) < 0) {
+    if (e->obj->vt->query(e->obj, (const char *)&IID_IDirectSound3DBuffer,
+                          &e->obj3d) < 0) {
       return;
     }
     e->obj3d->vt->f40(e->obj3d, 1e9f, imm);

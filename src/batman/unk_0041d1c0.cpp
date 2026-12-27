@@ -2100,10 +2100,11 @@ u32 FUN_0062eed0(struct SMObjView2_s *obj);
 void FUN_005f9110(nuvec_s *normal, nuvec_s *movement, nuvec_s *result,
                   i32 mode);
 void FUN_00501bd0(struct Obj00501bd0 *obj, i32 *out, i32 *count);
-void NewTerrainScaleYMask(nuvec_s *position, nuvec_s *movement, u8 *hit_flags,
-                          i32 object_index, f32 radius, f32 collision_radius,
-                          f32 object_scale, i32 embedded_retry, i32 scan_flags,
-                          i32 terrain_mask);
+extern "C" void NewTerrainScaleYMask(nuvec_s *position, nuvec_s *movement,
+                                     u8 *hit_flags, i32 object_index,
+                                     f32 radius, f32 collision_radius,
+                                     f32 object_scale, i32 embedded_retry,
+                                     i32 scan_flags, i32 terrain_mask);
 NUANG NuAngAdd(NUANG a, NUANG b);
 void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
 void GetSurfaceInfo(GameObject_s *object, i32 update_fields, f32 floor_height);

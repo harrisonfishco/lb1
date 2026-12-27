@@ -220,8 +220,8 @@ void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control,
                             DEBRIS_CHUNK_CONTROL **stack);
 
-// Stand-in for 0x0055ba40 (lives in nu2api/numusic/sfx_unk.cpp): its visible
-// body gives GenDebIndexBounceY its stack slots.
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055ba40
 i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
   f64 four_ac;
   f64 b_squared;

@@ -584,7 +584,7 @@ extern "C" void noterraininit(void);
 extern "C" void TerrainSetCur(void *terrain);
 extern "C" void TerrSetPlatScanDist(f32 dist);
 void edgraStartPage(i8 page);
-void TerrainPlatformOldUpdate(void);
+extern "C" void TerrainPlatformOldUpdate(void);
 extern "C" void TerrainPlatformNewUpdate(void);
 extern "C" void TerrainSetWallDeflectYScale(f32 scale);
 void LevObj_FixUpPlatIDs(WORLDINFO_s *scene);

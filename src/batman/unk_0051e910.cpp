@@ -915,10 +915,8 @@ struct IWbemLocator {
                                        BSTR locale, long flags, BSTR authority,
                                        void *ctx, IWbemServices **out);
 };
-extern const GUID PcWbemClassId = {
-    0x4590f811, 7482, 4560, {137, 31, 0, 170, 0, 75, 46, 36}};
-extern const GUID PcWbemInterfaceId = {
-    0xdc12a687, 29567, 4559, {136, 77, 0, 170, 0, 75, 46, 36}};
+extern "C" const GUID CLSID_WbemLocator;
+extern "C" const GUID IID_IWbemLocator;
 
 // FUNCTION: LEGOBATMAN 0x0051e280
 // from saga-pc nu2api/PCInput.cpp
@@ -939,8 +937,8 @@ extern "C" BOOL IsXInputProduct(const GUID *product) {
   hr = CoInitialize(NULL);
   bool cleanup_com = SUCCEEDED(hr);
 
-  hr = CoCreateInstance(PcWbemClassId, NULL, CLSCTX_INPROC_SERVER,
-                        PcWbemInterfaceId, (LPVOID *)&locator);
+  hr = CoCreateInstance(CLSID_WbemLocator, NULL, CLSCTX_INPROC_SERVER,
+                        IID_IWbemLocator, (LPVOID *)&locator);
   if (FAILED(hr) || locator == NULL) {
     goto cleanup;
   }
@@ -5358,11 +5356,11 @@ static i32 PcInputSelectedPort = -1;
 // GLOBAL: LEGOBATMAN 0x009d02d0
 DiCaps PcKeyboardCapabilities;
 // GLOBAL: LEGOBATMAN 0x00909eb4
-extern u8 PcJoystickDataFormat[];
+extern "C" const struct _DIDATAFORMAT c_dfDIJoystick2;
 // GLOBAL: LEGOBATMAN 0x00909cac
-extern u8 PcKeyboardDataFormat[];
+extern "C" const struct _DIDATAFORMAT c_dfDIKeyboard;
 // GLOBAL: LEGOBATMAN 0x008a6f64
-GUID PcSystemKeyboardId = {0x6f1d2b61, 54688, 4559, {191, 199, 68, 69, 83, 84}};
+extern "C" const GUID GUID_SysKeyboard;
 extern "C" i32 __stdcall XInputGetCapabilities(u32 port, u32 flags, void *caps);
 
 // from saga-pc nu2api/PCInput.cpp
@@ -5449,7 +5447,7 @@ i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused) {
              NuStrIStr((char *)instance->product_name, "P2900") != NULL)) {
           devices[port].button_count -= 2;
         }
-        device->SetDataFormat(PcJoystickDataFormat);
+        device->SetDataFormat(&c_dfDIJoystick2);
         device->SetCooperativeLevel(g_hwnd, 9);
         device->Acquire();
         ConfigureJoystickRanges(device);
@@ -5460,14 +5458,14 @@ i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused) {
     }
     return 1;
   }
-  if (factory->CreateDevice(PcSystemKeyboardId,
+  if (factory->CreateDevice(GUID_SysKeyboard,
                             (DiDevice **)&nu_keyboard_owner.keyboard,
                             NULL) != 0) {
     return 1;
   }
   PcKeyboardCapabilities.size = sizeof(PcKeyboardCapabilities);
   ((DiDevice *)nu_keyboard_owner.keyboard)->SetCooperativeLevel(g_hwnd, 22);
-  ((DiDevice *)nu_keyboard_owner.keyboard)->SetDataFormat(PcKeyboardDataFormat);
+  ((DiDevice *)nu_keyboard_owner.keyboard)->SetDataFormat(&c_dfDIKeyboard);
   ((DiDevice *)nu_keyboard_owner.keyboard)->Acquire();
   ((DiDevice *)nu_keyboard_owner.keyboard)
       ->GetCapabilities(&PcKeyboardCapabilities);
@@ -5831,13 +5829,11 @@ extern signed char g_pcInputUnk009d02a9;
 // GLOBAL: LEGOBATMAN 0x0094aa9c
 extern i32 PcInputSelectedPort;
 // GLOBAL: LEGOBATMAN 0x008a70d4
-extern const u8 g_unk008a70d4[16] = {48,  128, 121, 191, 58,  72, 162, 77,
-                                     170, 153, 93,  100, 237, 54, 151};
+extern "C" const GUID IID_IDirectInput8A;
 // GLOBAL: LEGOBATMAN 0x008a6f74
-extern const u8 g_unk008a6f74[16] = {96, 43,  29,  111, 160, 213, 207,
-                                     17, 191, 199, 68,  69,  83,  84};
+extern "C" const GUID GUID_SysMouse;
 // GLOBAL: LEGOBATMAN 0x0090a0bc
-extern u8 g_unk0090a0bc[];
+extern "C" const struct _DIDATAFORMAT c_dfDIMouse2;
 
 extern "C" i32 __stdcall DirectInput8Create(void *instance, u32 version,
                                             const void *iid, void **out,
@@ -5945,9 +5941,9 @@ void Unk00528e60Obj::FUN_00523ea0(i32 a, i32 b) {
   PcKeyboardOwner *owner = (PcKeyboardOwner *)this;
   void *window = (void *)a;
   void *instance = (void *)b;
-  DirectInput8Create(instance, 0x800, g_unk008a70d4, (void **)&owner->factory,
-                     NULL);
-  owner->factory->CreateDevice(g_unk008a6f74, &owner->mouse, NULL);
+  DirectInput8Create(instance, 0x800, &IID_IDirectInput8A,
+                     (void **)&owner->factory, NULL);
+  owner->factory->CreateDevice(&GUID_SysMouse, &owner->mouse, NULL);
   {
     PcDiDeviceCaps capabilities;
     capabilities.size = sizeof(capabilities);
@@ -5956,7 +5952,7 @@ void Unk00528e60Obj::FUN_00523ea0(i32 a, i32 b) {
       owner->mouse_axes = capabilities.axes;
       owner->mouse_buttons = capabilities.buttons;
       owner->mouse->methods->set_cooperative_level(owner->mouse, window, 5);
-      owner->mouse->methods->set_format(owner->mouse, g_unk0090a0bc);
+      owner->mouse->methods->set_format(owner->mouse, &c_dfDIMouse2);
       PcDiProperty property;
       property.header_size = 16;
       property.size = sizeof(property);
