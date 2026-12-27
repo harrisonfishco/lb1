@@ -770,13 +770,22 @@ void WorldMapBase::LoadSettings(char *name) {
   pCurrentLoadDataMap = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca67c
-f32 g_unk00aca67c;
-// GLOBAL: LEGOBATMAN 0x00aca680
-f32 g_unk00aca680;
+// The pointer state inside it (defined in credits_unk.cpp).
+class InteractiveDisplayManager {
+public:
+  u8 pad00[0x44];
+  f32 time; // 0x44
+  f32 f48;  // 0x48
+  f32 f4c;  // 0x4c
+  f32 f50;  // 0x50
+  static InteractiveDisplayManager m_oSingleton;
+};
 
 // FUNCTION: LEGOBATMAN 0x00679c70
-f32 FUN_00679c70() { return g_unk00aca67c - g_unk00aca680; }
+f32 FUN_00679c70() {
+  return InteractiveDisplayManager::m_oSingleton.time -
+         InteractiveDisplayManager::m_oSingleton.f48;
+}
 
 // FUNCTION: LEGOBATMAN 0x00679c90
 void WorldMapBase::FUN_00679c90() { UpdateLocationNodesScale(0.0f, 1); }
@@ -792,10 +801,6 @@ void WorldMapBase::ZoomFull(f32 duration) {
   zoom_to = GetDefaultCameraPosition();
 }
 
-// GLOBAL: LEGOBATMAN 0x00aca684
-f32 g_unk00aca684;
-// GLOBAL: LEGOBATMAN 0x00aca688
-f32 g_unk00aca688;
 // GLOBAL: LEGOBATMAN 0x00968c10
 __declspec(align(16)) f32 g_unk00968c10[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00968c60
@@ -806,8 +811,8 @@ void WorldMapBase::UpdatePointer(f32 dt) {
   i950 = -1;
   hover_area = 0;
   if (IsInteractiveMode() != 0 && Unk00000054() == 0) {
-    f32 a = g_unk00aca684;
-    f32 b = g_unk00aca688;
+    f32 a = InteractiveDisplayManager::m_oSingleton.f4c;
+    f32 b = InteractiveDisplayManager::m_oSingleton.f50;
     if ((a < 0.0f && v930.x < (f64)0.1f) || (a > 0.0f && v930.x > 1.0 - 0.1f))
       a = 0.0f;
     if ((b > 0.0f && v930.y < (f64)0.1f) || (b < 0.0f && v930.y > 1.0 - 0.1f))

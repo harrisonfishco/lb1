@@ -379,7 +379,9 @@ struct SFX_GROUP { // size 0x8
   i16 unknown_0006;
 };
 // GLOBAL: LEGOBATMAN 0x009e81c8
-extern "C" SFX_GROUP NuSound3Groups[128];
+extern "C" {
+SFX_GROUP NuSound3Groups[128];
+}
 // GLOBAL: LEGOBATMAN 0x009e8a08
 extern "C" i16 NuSound3GroupSampleIds[512];
 // GLOBAL: LEGOBATMAN 0x00a28b38
@@ -847,7 +849,9 @@ extern NUFPCOMJMP g_audioCom2[];
 i32 g_sfxEntIdx;
 
 // GLOBAL: LEGOBATMAN 0x009e9468
-extern "C" u16 SfxBits[100];
+extern "C" {
+u16 SfxBits[100];
+}
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);

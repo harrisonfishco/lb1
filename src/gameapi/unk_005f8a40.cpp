@@ -37,13 +37,9 @@ void Unk_InlineUser_unk_005f8a40(f32 *v, f32 a, i32 i) { v[2] = NuFabs(a); }
 // FUNCTION: LEGOBATMAN 0x005f8b10
 void SurfaceMaskOn(u32 *surface_mask) { *surface_mask = 0x20; }
 
-struct SurfaceInfo005f8fb0 {
-  u32 flags;
-  char pad[0x18];
-};
-struct Unk005c2250TerLayer;
-// GLOBAL: LEGOBATMAN 0x0096274c
-extern Unk005c2250TerLayer TerLayer[];
+struct TERRSURFACE_s;
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
 
 struct Obj005f8fb0 {
   char pad0[0x84];
@@ -311,7 +307,7 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
     if (s >= 0x11) {
       return 0;
     }
-    if (!(((SurfaceInfo005f8fb0 *)TerLayer)[s].flags & 8)) {
+    if (!(TerLayer[s].flags & 8)) {
       return 0;
     }
   }
@@ -337,11 +333,6 @@ struct Unk5f9060View {
   char f24f;
 };
 
-struct Unk5f9000Entry {
-  u32 flags;
-  char pad4[0x1c - 4];
-};
-
 struct Unk5f9000View {
   char pad0[0x17c];
   f32 f17c;
@@ -361,7 +352,7 @@ static inline bool Unk_GroundLayerIsLiquid(char layer) {
   if (layer >= 0x11) {
     return false;
   }
-  if (((Unk5f9000Entry *)TerLayer)[layer].flags & 8) {
+  if (TerLayer[layer].flags & 8) {
     return true;
   }
   return false;

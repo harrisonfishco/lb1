@@ -13,8 +13,10 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/vuvec_unk.h"
+#include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -382,7 +384,9 @@ i32 FUN_00492fa0(void) { return 1; }
 // FUNCTION: LEGOBATMAN 0x00492fb0
 bool Hub_HasUnk009c9130() { return g_unk009c9130 != 0; }
 
-void *CutScene_Find(void *cutscene_sys, char *name);
+struct cutsys_s;
+struct CUTINFO_s;
+CUTINFO_s *CutScene_Find(cutsys_s *system, char *name);
 void *g_unk009c971c;
 
 extern i32 FreePlay;
@@ -390,7 +394,9 @@ struct LEVELDATA_s;
 extern LEVELDATA_s *LDataList;
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA_s *ADataList;
-char *EDataList;
+struct EDATA_s;
+// GLOBAL: LEGOBATMAN 0x00ad11c0
+EDATA_s *EDataList;
 // GLOBAL: LEGOBATMAN 0x00aca89c
 extern LEVELDATA_s *NewLData;
 typedef struct LEVELDATA_s LEVELDATA;
@@ -403,12 +409,13 @@ void HubSelectLevelFromEvent(void) {
       *(char *)((char *)ADataList + (*(char **)&NewLData)[0xab] * 0xbc +
                 0x8f) == 0 &&
       (*(char **)&NewLData)[0xaa] != -1 &&
-      *(i32 *)(EDataList + (*(char **)&NewLData)[0xaa] * 0x20 + 0x1c) != 0) {
+      *(i32 *)((char *)EDataList + (*(char **)&NewLData)[0xaa] * 0x20 + 0x1c) !=
+          0) {
     (*(char **)&PrevLevelData) = (*(char **)&NewLData);
     (*(char **)&NewLData) =
         ((char *)LDataList) +
-        *(i16 *)(*(char **)(EDataList + (*(char **)&NewLData)[0xaa] * 0x20 +
-                            0x1c) +
+        *(i16 *)(*(char **)((char *)EDataList +
+                            (*(char **)&NewLData)[0xaa] * 0x20 + 0x1c) +
                  0x60) *
             0x150;
   }
@@ -418,7 +425,7 @@ void HubSelectLevelFromEvent(void) {
 // FUNCTION: LEGOBATMAN 0x00493060
 void Hub_SetLevelSelectedCutscene(char *name) {
   if (name) {
-    g_unk009c971c = CutScene_Find(WORLD->cutscene_sys, name);
+    g_unk009c971c = CutScene_Find((cutsys_s *)WORLD->cutscene_sys, name);
   } else {
     g_unk009c971c = 0;
   }
@@ -427,7 +434,9 @@ void Hub_SetLevelSelectedCutscene(char *name) {
 i32 g_unk009c9f68;
 extern i32 g_unk009ca990;
 extern f32 g_unk00a97d74;
-void *NewCutScene(void *info, void *system, char *name, i32 extra);
+void *NewCutScene(void *info, cutsys_s *system, char *name);
+// The call below passes a fourth argument.
+typedef void *(*NEWCUTSCENE4FN)(void *, void *, char *, i32);
 void BackupMenu(void);
 enum HubFadeType { HUBFADE_3 = 3, HUBFADE_6 = 6 };
 struct FadeSystem {
@@ -450,7 +459,8 @@ void Hub_StartLevelEntry(char *level) {
     *(i16 *)((char *)g_unk009c971c + 0xf4) =
         *(i16 *)((*(char **)&NewLData) + 0x62);
     (*(char **)&NewLData) = 0;
-    NewCutScene(g_unk009c971c, *(void **)((char *)WORLD + 0x2af0), 0, 0);
+    ((NEWCUTSCENE4FN)NewCutScene)(g_unk009c971c,
+                                  *(void **)((char *)WORLD + 0x2af0), 0, 0);
     if (g_unk0099e384 != 0) {
       do {
         BackupMenu();
@@ -595,7 +605,8 @@ struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc
 extern GAMESAVE_s *Game_;
 extern GIZMO_s *g_unk009ca180;
-void FUN_005cd0b0(void *buildit);
+struct GIZBUILDIT_s;
+void FUN_005cd0b0(GIZBUILDIT_s *buildit);
 
 struct HubE64 {
   int a;
@@ -614,7 +625,7 @@ void HubBuildits_Update() {
       void **q = info[i].p34;
       if (q != 0) {
         if (*(u8 *)((char *)Game_ + 0x7bd8) & (1 << bit))
-          FUN_005cd0b0((*q));
+          FUN_005cd0b0((GIZBUILDIT_s *)(*q));
         bit++;
       }
       i++;
@@ -622,7 +633,7 @@ void HubBuildits_Update() {
   }
   if (*(u8 *)((char *)Game_ + 0x7bd8) & 0x80) {
     if (g_unk009ca180 != 0)
-      FUN_005cd0b0((*(void **)g_unk009ca180));
+      FUN_005cd0b0(*(GIZBUILDIT_s **)g_unk009ca180);
   }
 }
 
@@ -1816,9 +1827,15 @@ void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
 
 class InteractiveDisplay;
 struct HubWmDisp;
-struct InteractiveDisplayManager {
+class InteractiveDisplayManager {
+public:
   static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
   static InteractiveDisplay *IsDisplayOfClassPresent(char const *name);
+
+  u8 pad00[0x54];
+  i32 i54; // 0x54
+  i32 i58; // 0x58
+  static InteractiveDisplayManager m_oSingleton;
 };
 
 extern f32 *HubAreaPanelX;
@@ -3726,16 +3743,11 @@ void Unk_00499ff0_s::CopyFromGlobal() {
 // FUNCTION: LEGOBATMAN 0x0049a000
 void Unk_0049a000(i32 value) { g_obj00acad30.f34 = value; }
 
-// GLOBAL: LEGOBATMAN 0x00aca68c
-extern i32 g_unk00aca68c;
-// GLOBAL: LEGOBATMAN 0x00aca690
-i32 g_unk00aca690;
-
 // FUNCTION: LEGOBATMAN 0x0049a010
-i32 FUN_0049a010(void) { return g_unk00aca68c; }
+i32 FUN_0049a010(void) { return InteractiveDisplayManager::m_oSingleton.i54; }
 
 // FUNCTION: LEGOBATMAN 0x0049a020
-i32 FUN_0049a020(void) { return g_unk00aca690; }
+i32 FUN_0049a020(void) { return InteractiveDisplayManager::m_oSingleton.i58; }
 
 // FUNCTION: LEGOBATMAN 0x0049a590
 static void HubDrawSuperBonusStats(HubStatsArea *area, f32 alpha) {
@@ -6542,8 +6554,8 @@ void Unk_004a1e10(void) {
   if (!(FadeSysFade > 0.0f)) {
     g_unk009c9764 = FRAMETIME + g_unk009c9764;
     if (g_unk009c5870 == 0) {
-      i32 confirm = g_unk00aca68c;
-      i32 cancel = g_unk00aca690;
+      i32 confirm = InteractiveDisplayManager::m_oSingleton.i54;
+      i32 cancel = InteractiveDisplayManager::m_oSingleton.i58;
       if (confirm != 0) {
         HubWmDisp *disp = (HubWmDisp *)
             InteractiveDisplayManager::IsDisplayOfClassInteractiveMode(
@@ -6685,7 +6697,7 @@ void HubUpdateSelectMode(void) {
       if (((u8 *)MissionPacket)[player] != 0) {
         if (g_unk0095f778 & GamePad[player].buttons_pressed) {
           confirm = 1;
-        } else if (g_unk00aca690 != 0) {
+        } else if (InteractiveDisplayManager::m_oSingleton.i58 != 0) {
           cancel = 1;
         } else if ((g_unk0095f740 & GamePad[player].left_pressed) != 0 ||
                    (g_unk0095f740 & GamePad[player].buttons_pressed) != 0) {

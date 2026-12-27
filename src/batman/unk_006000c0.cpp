@@ -104,24 +104,26 @@ class DynamicMaterialManager {
 public:
   static void InitializePerm(variptr_u *buf, variptr_u *end);
 
-  // GLOBAL: LEGOBATMAN 0x00ad2af8
   static DynamicMaterialManager m_oSingleton;
 
   void *a[0x20]; // 0x000
   void *b[0x40]; // 0x080
   void *c[0x40]; // 0x180
 };
+// GLOBAL: LEGOBATMAN 0x00ad2af8
+DynamicMaterialManager DynamicMaterialManager::m_oSingleton;
 
 class HiresTextureManager {
 public:
   static void InitializePerm(variptr_u *buf, variptr_u *end);
   static void DumpLevel(WORLDINFO_s *world);
 
-  // GLOBAL: LEGOBATMAN 0x00ad2d78
   static HiresTextureManager m_oSingleton;
 
   void *a[0x10]; // 0x00
 };
+// GLOBAL: LEGOBATMAN 0x00ad2d78
+HiresTextureManager HiresTextureManager::m_oSingleton;
 
 // FUNCTION: LEGOBATMAN 0x006000c0
 InteractiveDisplayManager::InteractiveDisplayManager() {

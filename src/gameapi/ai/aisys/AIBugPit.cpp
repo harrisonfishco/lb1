@@ -3723,7 +3723,8 @@ static AIPATHSYS_s *AISysLoadPaths(VARIPTR *cursor, i32 version,
   return system;
 }
 
-extern AIANTINODE dynamic_antinodes[64];
+// GLOBAL: LEGOBATMAN 0x00ad52d0
+AIANTINODE dynamic_antinodes[64];
 
 struct Slot006a7200 {
   char pad0[8];

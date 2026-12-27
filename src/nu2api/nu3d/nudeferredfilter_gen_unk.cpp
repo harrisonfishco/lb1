@@ -265,7 +265,7 @@ void PCGraphicsEffectTextureSetSamplerExtra(nueffecttex_s *texture, i32 value);
 void FUN_00706c90(char *p, Unk006fe540Shaders *shaders);
 extern numtx_s numtx_identity;
 // GLOBAL: LEGOBATMAN 0x009d1020
-extern u8 g_unk009d1020;
+u8 g_unk009d1020;
 // GLOBAL: LEGOBATMAN 0x029f3e50
 extern Unk006fe540Shaders *g_unk029f3e50;
 // GLOBAL: LEGOBATMAN 0x029f3e70

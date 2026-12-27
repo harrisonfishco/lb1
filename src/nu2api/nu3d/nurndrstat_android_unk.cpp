@@ -577,80 +577,75 @@ struct nuvec_s;
 struct nuvec4_s;
 extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVec4Add(nuvec4_s *out, nuvec4_s *a, nuvec4_s *b);
-extern i32 dat_00b10a48[12];
 // GLOBAL: LEGOBATMAN 0x00b10a18
-extern i32 dat_00b10a18[12];
-// GLOBAL: LEGOBATMAN 0x00b10aa8
-i32 dat_00b10aa8[12];
-// GLOBAL: LEGOBATMAN 0x00b10a78
-i32 dat_00b10a78[12];
+extern i32 dat_00b10a18[4][12];
 
 // Stand-in for 0x006e5520 (lives in nutex_pc.cpp): gives FUN_006ec540 its
 // register convention.
 static void FUN_006e5520(i32 *s) {
-  dat_00b10a48[0] = s[0];
-  dat_00b10a48[1] = s[1];
-  dat_00b10a48[2] = s[2];
-  dat_00b10a48[3] = s[3];
-  dat_00b10a48[4] = s[4];
-  dat_00b10a48[5] = s[5];
-  dat_00b10a48[6] = s[6];
-  dat_00b10a48[7] = s[7];
-  dat_00b10a48[8] = s[8];
-  dat_00b10a48[9] = s[9];
-  dat_00b10a48[10] = s[10];
-  dat_00b10a48[11] = s[11];
+  dat_00b10a18[1][0] = s[0];
+  dat_00b10a18[1][1] = s[1];
+  dat_00b10a18[1][2] = s[2];
+  dat_00b10a18[1][3] = s[3];
+  dat_00b10a18[1][4] = s[4];
+  dat_00b10a18[1][5] = s[5];
+  dat_00b10a18[1][6] = s[6];
+  dat_00b10a18[1][7] = s[7];
+  dat_00b10a18[1][8] = s[8];
+  dat_00b10a18[1][9] = s[9];
+  dat_00b10a18[1][10] = s[10];
+  dat_00b10a18[1][11] = s[11];
 }
 
 // Stand-in for 0x006e5590 (lives in nutex_pc.cpp): gives FUN_006ec540 its
 // register convention.
 static void FUN_006e5590(i32 *s) {
-  dat_00b10a18[0] = s[0];
-  dat_00b10a18[1] = s[1];
-  dat_00b10a18[2] = s[2];
-  dat_00b10a18[3] = s[3];
-  dat_00b10a18[4] = s[4];
-  dat_00b10a18[5] = s[5];
-  dat_00b10a18[6] = s[6];
-  dat_00b10a18[7] = s[7];
-  dat_00b10a18[8] = s[8];
-  dat_00b10a18[9] = s[9];
-  dat_00b10a18[10] = s[10];
-  dat_00b10a18[11] = s[11];
+  dat_00b10a18[0][0] = s[0];
+  dat_00b10a18[0][1] = s[1];
+  dat_00b10a18[0][2] = s[2];
+  dat_00b10a18[0][3] = s[3];
+  dat_00b10a18[0][4] = s[4];
+  dat_00b10a18[0][5] = s[5];
+  dat_00b10a18[0][6] = s[6];
+  dat_00b10a18[0][7] = s[7];
+  dat_00b10a18[0][8] = s[8];
+  dat_00b10a18[0][9] = s[9];
+  dat_00b10a18[0][10] = s[10];
+  dat_00b10a18[0][11] = s[11];
 }
 
 // Stand-in for 0x006e5600 (lives in nutex_pc.cpp): gives FUN_006ec540 its
 // register convention.
 static void FUN_006e5600(i32 *s) {
-  dat_00b10aa8[0] = s[0];
-  dat_00b10aa8[1] = s[1];
-  dat_00b10aa8[2] = s[2];
-  dat_00b10aa8[3] = s[3];
-  dat_00b10aa8[4] = s[4];
-  dat_00b10aa8[5] = s[5];
-  dat_00b10aa8[6] = s[6];
-  dat_00b10aa8[7] = s[7];
-  dat_00b10aa8[8] = s[8];
-  dat_00b10aa8[9] = s[9];
-  dat_00b10aa8[10] = s[10];
-  dat_00b10aa8[11] = s[11];
+  dat_00b10a18[3][0] = s[0];
+  dat_00b10a18[3][1] = s[1];
+  dat_00b10a18[3][2] = s[2];
+  dat_00b10a18[3][3] = s[3];
+  dat_00b10a18[3][4] = s[4];
+  dat_00b10a18[3][5] = s[5];
+  dat_00b10a18[3][6] = s[6];
+  dat_00b10a18[3][7] = s[7];
+  dat_00b10a18[3][8] = s[8];
+  dat_00b10a18[3][9] = s[9];
+  dat_00b10a18[3][10] = s[10];
+  dat_00b10a18[3][11] = s[11];
 }
 
 // Stand-in for 0x006e5670 (lives in nutex_pc.cpp): gives FUN_006ec540 its
 // register convention.
 static void FUN_006e5670(i32 *s) {
-  dat_00b10a78[0] = s[0];
-  dat_00b10a78[1] = s[1];
-  dat_00b10a78[2] = s[2];
-  dat_00b10a78[3] = s[3];
-  dat_00b10a78[4] = s[4];
-  dat_00b10a78[5] = s[5];
-  dat_00b10a78[6] = s[6];
-  dat_00b10a78[7] = s[7];
-  dat_00b10a78[8] = s[8];
-  dat_00b10a78[9] = s[9];
-  dat_00b10a78[10] = s[10];
-  dat_00b10a78[11] = s[11];
+  dat_00b10a18[2][0] = s[0];
+  dat_00b10a18[2][1] = s[1];
+  dat_00b10a18[2][2] = s[2];
+  dat_00b10a18[2][3] = s[3];
+  dat_00b10a18[2][4] = s[4];
+  dat_00b10a18[2][5] = s[5];
+  dat_00b10a18[2][6] = s[6];
+  dat_00b10a18[2][7] = s[7];
+  dat_00b10a18[2][8] = s[8];
+  dat_00b10a18[2][9] = s[9];
+  dat_00b10a18[2][10] = s[10];
+  dat_00b10a18[2][11] = s[11];
 }
 i32 NuTexAnm_GetUnk009a6ea4(void);
 
@@ -791,7 +786,7 @@ static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
 
 struct Unk006ec850State {
   Unk6e5cf0 tex;
-  i32 f18;
+  f32 f18;
 };
 extern i32 g_unk009a18c8;
 extern Unk006ec850State g_unk009a18cc;
@@ -1424,7 +1419,6 @@ void NuRndrRect2dUV(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0,
 
 i32 PS2_REZ_W;
 i32 PS2_REZ_H;
-extern f32 g_vpCurrentMinZ;
 extern numtx_s NuCameraScalingTemplate;
 
 // FUNCTION: LEGOBATMAN 0x006ed460
@@ -1554,9 +1548,9 @@ struct VpRestoreViewport {
   u32 width, height;
   i32 min_z, max_z;
 };
-struct VpDevViewF;
+struct nuvpcurrent_s;
 // GLOBAL: LEGOBATMAN 0x029e3ae0
-extern VpDevViewF vpCurrent_29e3ae0;
+extern nuvpcurrent_s vpCurrent_29e3ae0;
 VpDevView vpDevice_29edbb0;
 extern i32 vport_inval;
 extern "C" void NuVpSubmit(const void *viewport);
@@ -1610,7 +1604,7 @@ void Unk_006ed8d0(void) { NuMtxSetIdentity(&g_unk009a7220); }
 void NuVpBuildScalingTemplate(void) {
   f32 width = (f32)PS2_REZ_W;
   f32 height = (f32)PS2_REZ_H;
-  f32 min_z = g_vpCurrentMinZ;
+  f32 min_z = *(f32 *)&(*(VpDevView *)&vpCurrent_29e3ae0).min_z;
   NuCameraScalingTemplate.m00 = width * 0.5;
   NuCameraScalingTemplate.m01 = 0.0f;
   NuCameraScalingTemplate.m02 = 0.0f;

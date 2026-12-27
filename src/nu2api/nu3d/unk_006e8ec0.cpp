@@ -403,7 +403,7 @@ struct Unk6e4dd0Tex {
 void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
                   i32 format);
 // GLOBAL: LEGOBATMAN 0x00897c00
-extern i32 g_unk00897c00;
+extern const i32 g_unk00897c00;
 // GLOBAL: LEGOBATMAN 0x029dcbb8
 extern i32 g_unk029dcbb8;
 // GLOBAL: LEGOBATMAN 0x008510f4

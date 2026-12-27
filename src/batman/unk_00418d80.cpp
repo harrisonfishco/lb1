@@ -96,11 +96,19 @@ struct Unk_00418ed0_s {
 // FUNCTION: LEGOBATMAN 0x00418ed0
 f32 Unk_00418ed0_s::Get() { return value; }
 
-// GLOBAL: LEGOBATMAN 0x00aca638
-extern u8 m_oSingleton[];
+struct nuvec_s;
+// The object is defined in credits_unk.cpp.
+class InteractiveDisplayManager {
+public:
+  void UpdateCamera_Internal(nuvec_s &pos, nuvec_s &target);
+  // GLOBAL: LEGOBATMAN 0x00aca638
+  static InteractiveDisplayManager m_oSingleton;
+};
 
 // FUNCTION: LEGOBATMAN 0x00418ee0
-u8 *Unk_00418ee0(void) { return m_oSingleton; }
+u8 *Unk_00418ee0(void) {
+  return (u8 *)&InteractiveDisplayManager::m_oSingleton;
+}
 
 // FUNCTION: LEGOBATMAN 0x00418ef0
 // Camera look-at point for one player object (custom convention: obj in eax).
@@ -615,16 +623,9 @@ i32 FUN_00419f90(GameObject_s *o_) {
   return 0;
 }
 
-struct nuvec_s;
-class InteractiveDisplayManager {
-public:
-  void UpdateCamera_Internal(nuvec_s &pos, nuvec_s &target);
-};
-
 // FUNCTION: LEGOBATMAN 0x0041a060
 void FUN_0041a060(nuvec_s *pos, nuvec_s *target) {
-  ((InteractiveDisplayManager *)m_oSingleton)
-      ->UpdateCamera_Internal(*pos, *target);
+  InteractiveDisplayManager::m_oSingleton.UpdateCamera_Internal(*pos, *target);
 }
 
 #include "../nu2api/numath/numtx_api.h"

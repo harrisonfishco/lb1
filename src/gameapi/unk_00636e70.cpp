@@ -142,16 +142,16 @@ struct Unk00637080Obj {
   u32 flags1418;
 };
 
-struct Unk005c2250TerLayer;
-// GLOBAL: LEGOBATMAN 0x0096274c
-extern Unk005c2250TerLayer TerLayer[];
+struct TERRSURFACE_s;
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
 
 // FUNCTION: LEGOBATMAN 0x00637080
 static i32 Unk_00637080(Unk00637080Obj *o) {
   if (!(o->flags1418 & 0x100)) {
     u8 b = o->mid54->info24->b232;
     if (b) {
-      u32 m = ((u32(*)[7])TerLayer)[o->b24f][0];
+      u32 m = TerLayer[o->b24f].flags;
       if (m & 0x700000) {
         if ((m & 0x100000) && (b & 1)) {
           return 1;

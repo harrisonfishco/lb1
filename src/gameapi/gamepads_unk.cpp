@@ -303,7 +303,7 @@ extern GameObject_s *Player[8];
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
 // GLOBAL: LEGOBATMAN 0x009e7bd8
-extern nuvec_s nusound_special_positions[3];
+extern nuvec_s nusound_special_positions[5];
 
 struct GAMEAUDIO {
   i32 (*override_footstep_fn)(GameObject_s *, i32);

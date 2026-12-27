@@ -134,10 +134,9 @@ class DynamicMaterialManager {
 public:
   numtl_s *GetMaterial(char const *a, char const *b, int c);
   static i32 IsDynamicMaterial(numtl_s *mtl);
+  // GLOBAL: LEGOBATMAN 0x00ad2af8
+  static DynamicMaterialManager m_oSingleton;
 };
-
-// GLOBAL: LEGOBATMAN 0x00ad2af8
-extern DynamicMaterialManager g_dynamicMaterialManager;
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" WMMTL_s *NuSpecialGetMtl(nuhspecial_s *special, int index);
@@ -853,15 +852,15 @@ void WorldMap::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
   f988 = 0.0f;
   location_depth = 0.0f;
   mtl994 = 0;
-  mtl998 = (WMMTL_s *)g_dynamicMaterialManager.GetMaterial(
+  mtl998 = (WMMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "stuff/interactivedisplay/worldmap/map_locations/map_location_outer",
       level_name, 2);
-  mtl99c = (WMMTL_s *)g_dynamicMaterialManager.GetMaterial(
+  mtl99c = (WMMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "stuff/interactivedisplay/worldmap/map_locations/map_location_inner",
       level_name, 2);
-  mtl9a0 = (WMMTL_s *)g_dynamicMaterialManager.GetMaterial(
+  mtl9a0 = (WMMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "stuff/interactivedisplay/worldmap/map_icons/rescue_no", level_name, 3);
-  mtl9a4 = (WMMTL_s *)g_dynamicMaterialManager.GetMaterial(
+  mtl9a4 = (WMMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
       "stuff/interactivedisplay/worldmap/map_icons/rescue_yes", level_name, 3);
   scene = 0;
   i9b4 = 0;

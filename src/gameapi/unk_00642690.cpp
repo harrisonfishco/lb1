@@ -469,9 +469,9 @@ void FUN_00643460(char *obj) {
 }
 
 extern "C" f32 EShadY;
-struct Unk005c2250TerLayer;
-// GLOBAL: LEGOBATMAN 0x0096274c
-extern Unk005c2250TerLayer TerLayer[];
+struct TERRSURFACE_s;
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
 
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
@@ -489,7 +489,7 @@ void FUN_006435c0(char *obj) {
       u32 flags;
       if ((u32)layer <= 0x10 && !((flags = *(u32 *)(obj + 0x148)) & 0x8000) &&
           *(f32 *)(obj + 0x34) < shady) {
-        u32 ct = *(volatile u32 *)&((u32(*)[7])TerLayer)[layer][0];
+        u32 ct = *(volatile u32 *)&TerLayer[layer].flags;
         if ((ct & 9) != 0 || layer == 9) {
           *(u32 *)(obj + 0x148) = flags | 0x8000;
         }

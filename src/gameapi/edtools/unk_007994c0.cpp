@@ -101,6 +101,7 @@ struct EdRegistry {
   i32 mapping_count;     // 0x48
   i32 notifier_cap;      // 0x4c
   i32 notifier_count;    // 0x50
+  u32 unknown_54[3];     // 0x54
   i32 AddTable14Name(char *name);
   u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
 
@@ -3444,7 +3445,7 @@ void Unk_0079d310(EdStream &stream, void *data, i32) {
 
 // theRegistry
 // GLOBAL: LEGOBATMAN 0x009a92f0
-extern EdRegistry theRegistry;
+EdRegistry theRegistry = {0, {16, 16, 16, 0}};
 void Unk_007958e0(void); // empty in the release build
 
 struct EdRefConstruct : EdRef {

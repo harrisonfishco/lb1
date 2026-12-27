@@ -8,6 +8,7 @@
 #include "../nucore/nuapi_unk.h"
 #include "../nucore/numem.h"
 #include "nu3d_types.h"
+#include "nudisplaylist_unk.h"
 #include "nudynamiclight_unk.h"
 #include "nuqfnt.h"
 #include "nurndr_dbg.h"
@@ -1620,16 +1621,9 @@ struct Unk6eaf10;
 void NuDisplayListResetStateCache(struct nurndrlibstate_s *state);
 
 // GLOBAL: LEGOBATMAN 0x029f441c
-extern NUDISPLAY_LIST_VIEW g_unk029f441c;
+NUDISPLAY_LIST_VIEW g_unk029f441c;
 // GLOBAL: LEGOBATMAN 0x009a7830
 char *g_unk009a7830 = "Dynamic Material Display Scene";
-// GLOBAL: LEGOBATMAN 0x029f4424
-DynItem732a40 *g_unk029f4424;
-// GLOBAL: LEGOBATMAN 0x029f4470
-DynList732a40 **g_unk029f4470;
-// GLOBAL: LEGOBATMAN 0x029f447c
-i32 g_unk029f447c;
-u32 g_unk029f4490;
 extern i32 g_unk029f44ac;
 // GLOBAL: LEGOBATMAN 0x029f44b4
 u32 g_unk029f44b4;
@@ -1644,11 +1638,8 @@ u32 g_unk029f44c4;
 u32 g_unk029f44c8;
 // GLOBAL: LEGOBATMAN 0x029f44cc
 u8 *g_unk029f44cc;
-// GLOBAL: LEGOBATMAN 0x029f44d8
-Unk6eaf10 *g_unk029f44d8;
-DynItem732a40 *g_unk029f44e0;
-// GLOBAL: LEGOBATMAN 0x029f44e4
-DynItem732a40 *g_unk029f44e4;
+// GLOBAL: LEGOBATMAN 0x029f44d0
+PartList_s g_unk029f44d0;
 // Declared as PrimMtl** further down.
 struct PrimMtl;
 struct QFntLoadMtl;
@@ -1781,7 +1772,8 @@ i32 NuDisplayListAddRenderScene(void) {
       }
     }
   }
-  if (n == 0 && g_unk029f44e4 == g_unk029f44e0) {
+  if (n == 0 &&
+      (*(DynItem732a40 **)&g_unk029f44d0.mtl_last) == g_unk029f44d0.first) {
     return -1;
   }
   g_unk029f4534[g_unk029f4530] = (void *)((*cursor + 3) & ~3u);
@@ -1790,14 +1782,16 @@ i32 NuDisplayListAddRenderScene(void) {
   ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->entries = list;
   ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->pad8 = 0;
   ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->padc = 0;
-  DynItem732a40 *end = g_unk029f44e4;
-  if (end != g_unk029f44e0) {
+  DynItem732a40 *end = (*(DynItem732a40 **)&g_unk029f44d0.mtl_last);
+  if (end != g_unk029f44d0.first) {
     end->type = 0x84;
     end->next = NULL;
     end->id = 4;
-    ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->item = *g_unk029f44e0;
-    NuDisplayListResetStateCache((struct nurndrlibstate_s *)g_unk029f44d8);
-    g_unk029f44e4 = g_unk029f44e0;
+    ((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->item =
+        *g_unk029f44d0.first;
+    NuDisplayListResetStateCache(
+        (struct nurndrlibstate_s *)g_unk029f44d0.state);
+    (*(DynItem732a40 **)&g_unk029f44d0.mtl_last) = g_unk029f44d0.first;
   } else {
     DynItem732a40 *item =
         &((SceneList732d50 *)g_unk029f4534[g_unk029f4530])->item;
@@ -2058,11 +2052,8 @@ static void FUN_00722300(Unk722300 *s) {
 void FUN_007200b0(void);
 void Unk_006f1af0(void);
 void FUN_00722430(void);
-struct UnkAnimSceneList;
 // GLOBAL: LEGOBATMAN 0x029f4018
-extern UnkAnimSceneList PCDisplaySceneList;
-// GLOBAL: LEGOBATMAN 0x029f401c
-NUDISPLAY_LIST_VIEW *g_unk029f401c[256];
+UnkAnimSceneList PCDisplaySceneList;
 
 // GLOBAL: LEGOBATMAN 0x029f4534
 extern void *g_unk029f4534[24];
@@ -2675,7 +2666,7 @@ void FUN_00733f50(void) {
     FUN_00722300((Unk722300 *)((char *)&g_unk029f441c));
     i32 i = 0;
     if (i < (*(i32 *)&PCDisplaySceneList)) {
-      Unk007213d0 **slot = ((Unk007213d0 **)g_unk029f401c);
+      Unk007213d0 **slot = ((Unk007213d0 **)PCDisplaySceneList.scenes);
       do {
         Unk007213d0 *scene = *slot;
         if (scene->flags & 4) {
@@ -4728,6 +4719,8 @@ u32 g_unk029f3e28;
 u32 g_unk029df984;
 // GLOBAL: LEGOBATMAN 0x029f2d98
 u32 g_unk029f2d98;
+// GLOBAL: LEGOBATMAN 0x029f2e4c
+i16 NuPortalCameraRoom;
 // GLOBAL: LEGOBATMAN 0x029f3dfc
 i32 NuPostEffectsRan;
 // GLOBAL: LEGOBATMAN 0x029f3e00
@@ -7855,6 +7848,7 @@ struct Unk73b440Eval {
   Unk73ab20Hier *hier;
 };
 
+// Joint remap that leaves every joint in place.
 // GLOBAL: LEGOBATMAN 0x009a7888
 i16 g_unk009a7888[32] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10,
                          11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,

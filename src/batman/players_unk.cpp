@@ -18,6 +18,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "adaptivedifficulty_unk.h"
 #include "batman_types.h"
+#include "framecounters_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -2257,8 +2258,6 @@ f32 g_unk00942e3c = 10.0f;
 extern nuvec_s plr_lastpos;
 extern f32 FadeSysFade;
 i32 g_unk009cca68;
-// GLOBAL: LEGOBATMAN 0x00a96003
-i8 g_unk00a96003;
 extern char *g_unk00936e6c[5];
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;
@@ -2753,10 +2752,10 @@ void UpdateGameObjects(WORLDINFO_s *world) {
   }
 
   i32 start;
-  if (g_unk00a96003 == -1)
+  if (MainFrameCounters.third_frame == -1)
     start = 0;
   else
-    start = g_unk00a96003 * HIGHGAMEOBJECT / 3;
+    start = MainFrameCounters.third_frame * HIGHGAMEOBJECT / 3;
   object = (UgoObj *)Obj;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
     if (world->p2ad8[object->room] == 0 || !object->b1fc_0 || !object->b1fc_12)
@@ -4428,10 +4427,6 @@ struct Unk005c2250CharData54 {
   u8 pad0[0x18];
   void (*move_fn)(GameObject_s *); // 0x18
 };
-struct Unk005c2250TerLayer {
-  u32 flags;
-  u32 pad4[6];
-};
 struct Unk005c2250AreaSave {
   u8 pad0[6];
   u8 minikit_complete; // 0x06
@@ -4498,30 +4493,8 @@ extern i32 BonusArea;
 // GLOBAL: LEGOBATMAN 0x00aca594
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
-// GLOBAL: LEGOBATMAN 0x0096274c
-Unk005c2250TerLayer TerLayer[22] = {
-    {0, {65535, 0x65746177, 114, 0, 0, 0x40000000}},
-    {8, {65535, 0x6f6e6769, 0x65776572, 0x6e6f7061, 115, 0x40000000}},
-    {0, {65535, 0x6c6c696b, 0, 0, 0, 0x3f800000}},
-    {1, {65535, 0x776f6e73, 0, 0, 0, 0x3f800000}},
-    {0, {65535, 0x696b7075, 27756, 0, 0, 0x3f800000}},
-    {0, {65535, 0x6b64756d, 0x6c6c69, 0, 0, 0x3f800000}},
-    {1, {65535, 0x65766f68, 114, 0, 0, 0x3f800000}},
-    {0, {65535, 0x68737570, 0, 0, 0, 0x3f800000}},
-    {0x20000, {65535, 0x6d617773, 112, 0, 0, 0x3f800000}},
-    {0, {65535, 0x6373696d, 49, 0, 0, 0x3f800000}},
-    {0, {65535, 0x6373696d, 50, 0, 0, 0x3f800000}},
-    {0, {65535, 0x6373696d, 51, 0, 0, 0x3f800000}},
-    {0, {65535, 0x626f6870, 0x316169, 0, 0, 0x3f800000}},
-    {0x100000, {65535, 0x626f6870, 0x326169, 0, 0, 0x3f800000}},
-    {0x200000, {65535, 0x626f6870, 0x336169, 0, 0, 0x3f800000}},
-    {0x400000, {65535, 0x65766f68, 12914, 0, 0, 0x3f800000}},
-    {0, {65535, 0, 0, 0, 0x3f800000}},
-    {0, {0x3f800000, 0, 0x3f800000, 0, 0x3f800000}},
-    {0, {0x3f800000, 0x3f800000, 0, 0x3f800000, 0, 0x3f800000}},
-    {0, {0xbf800000, 0, 0x3f800000}},
-    {0x3f800000, {0x3f800000, 0, 0, 0, 0, 0x3f800000}},
-    {0, {0, 0, 0, 0x3f800000}}};
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
 
 // from saga-pc legoapi/players.cpp
 // FUNCTION: LEGOBATMAN 0x005c2250
@@ -6045,6 +6018,8 @@ class DynamicMaterialManager {
 public:
   numtl_s *GetMaterial(char const *a, char const *b, int c);
   static i32 IsDynamicMaterial(numtl_s *mtl);
+  // GLOBAL: LEGOBATMAN 0x00ad2af8
+  static DynamicMaterialManager m_oSingleton;
 };
 
 struct vufnt_s;
@@ -6484,26 +6459,25 @@ void __fastcall Unk_005c71c0(f32 *dst) {
   NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad2af8
-extern DynamicMaterialManager g_dynamicMaterialManager;
-
 // FUNCTION: LEGOBATMAN 0x005c71d0
 void InteractiveDisplay::InitializePerm(char *name, variptr_u *buf,
                                         variptr_u *end) {
   if (InteractiveDisplayQFont3DZ == 0 && QFont2D != 0)
     InteractiveDisplayQFont3DZ = NuQFntDuplicate(QFont2D, 0x4c, 2, buf, end);
   if (GetUsesWhiteNoise())
-    white_noise_mtl = (IDMTL_s *)g_dynamicMaterialManager.GetMaterial(0, 0, 4);
+    white_noise_mtl =
+        (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 4);
   if (GetUsesStrobePattern())
-    strobe_mtl = (IDMTL_s *)g_dynamicMaterialManager.GetMaterial(0, 0, 6);
+    strobe_mtl =
+        (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(0, 0, 6);
   if (GetUsesInterlacePattern())
-    interlace_mtl = (IDMTL_s *)g_dynamicMaterialManager.GetMaterial(
+    interlace_mtl = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
         "stuff/interactivedisplay/common/interlacepattern", level_name, 5);
-  mtl_a = (IDMTL_s *)g_dynamicMaterialManager.GetMaterial(texture_name_a,
-                                                          level_name, 1);
+  mtl_a = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+      texture_name_a, level_name, 1);
   if (GetUsesOverlayTexture())
-    mtl_b = (IDMTL_s *)g_dynamicMaterialManager.GetMaterial(texture_name_b,
-                                                            level_name, 7);
+    mtl_b = (IDMTL_s *)DynamicMaterialManager::m_oSingleton.GetMaterial(
+        texture_name_b, level_name, 7);
   f238 = 0.0f;
   i224 = 0;
   i228 = 0;

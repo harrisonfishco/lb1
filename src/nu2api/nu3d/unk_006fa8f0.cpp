@@ -180,6 +180,11 @@ struct Unk006f3890Tex {
   GRAPHICS_RENDER_TEXTURE *target; // 0x80
   u8 pad84[0x90 - 0x84];
 };
+struct Unk006f3890TexPool {
+  Unk006f3890Tex items[16];
+  u8 occupied[4];
+  i32 cursor;
+};
 
 struct Blk28;
 struct FilterParamsSrc;
@@ -253,7 +258,7 @@ struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x029dd080
-extern Unk006f3890Tex g_Unk029dd080[16];
+extern Unk006f3890TexPool g_Unk029dd080;
 // GLOBAL: LEGOBATMAN 0x029dcd08
 void (*g_unk029dcd08)(void);
 // GLOBAL: LEGOBATMAN 0x029dcac4
@@ -605,7 +610,7 @@ i32 NuRndrSwapScreen(i32 mode) {
     if (s->texture) {
       Unk006f3890Tex *tex =
           (Unk006f3890Tex *)NuTextureGetDimensions(s->texture);
-      i32 index = tex - g_Unk029dd080;
+      i32 index = tex - g_Unk029dd080.items;
       if (index >= 0 && index < 16) {
         GRAPHICS_RENDER_TEXTURE *target = tex->target;
         if (target) {

@@ -51,7 +51,8 @@ public:
 struct Unk00528e60Obj {
   void FUN_00523ea0(i32 a, i32 b);
 };
-extern i32 g_unk009d58f4;
+// GLOBAL: LEGOBATMAN 0x009d58f4
+i32 g_unk009d58f4;
 extern CNuConsole g_nuConsole;
 struct CD3DCoreGrab;
 // GLOBAL: LEGOBATMAN 0x009d08d0

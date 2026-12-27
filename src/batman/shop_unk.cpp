@@ -96,9 +96,17 @@ struct ShopSub {
   i32 mode;
 };
 class InteractiveDisplay;
-struct InteractiveDisplayManager {
+class InteractiveDisplayManager {
+public:
   static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
   static InteractiveDisplay *IsDisplayOfClassRegistered(char const *name);
+
+  u8 pad00[0x4c];
+  f32 f4c; // 0x4c
+  f32 f50; // 0x50
+  i32 i54; // 0x54
+  i32 i58; // 0x58
+  static InteractiveDisplayManager m_oSingleton;
 };
 
 struct Unk004e59a0Ent {
@@ -666,14 +674,17 @@ void FUN_004e6e80(char *s, i32 unused) {
 struct Unk5d51e0Hint;
 void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
 void Hint_SetHint(struct HINT *h_, i32 force, i32 arg3);
+// Local view; the full struct is in gameapi_types.h.
+struct HINTSYS {
+  u8 pad00[8];
+  struct HINT *active_hint; // 0x08
+  u8 pad0c[0x18 - 0xc];
+  f32 display_elapsed; // 0x18
+  f32 alpha;           // 0x1c
+};
+extern HINTSYS hintsys;
 // GLOBAL: LEGOBATMAN 0x00943cd8
 static f32 g_unk00943cd8 = 0.35f;
-extern f32 g_unk00ac6f34;
-extern f32 g_unk00ac6f38;
-struct HINT;
-// GLOBAL: LEGOBATMAN 0x00ac6f24
-extern HINT *g_unk00ac6f24;
-
 // FUNCTION: LEGOBATMAN 0x004e8190
 i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
   u32 *bits = NULL;
@@ -717,14 +728,14 @@ i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
   items[index].unlocked = 1;
   *(f32 *)(shop + 0x13f0) = g_unk00943cd8;
   if (*type == 0) {
-    g_unk00ac6f34 = 0.0f;
-    g_unk00ac6f38 = 0.0f;
+    hintsys.display_elapsed = 0.0f;
+    hintsys.alpha = 0.0f;
     FUN_005d50f0(
         g_unk009ccd18
             [(*(ShopListItem **)(shop + 0xc80))[*(i32 *)(shop + 0x1344)].id]
                 .id,
         6.0f, 2.0f);
-    Hint_SetHint((HINT *)g_unk00ac6f24, 1, 1);
+    Hint_SetHint(hintsys.active_hint, 1, 1);
   }
   if (charge != 0) {
     PlaySfx("Shop_BuyCheat", 0);
@@ -2785,10 +2796,6 @@ struct ShopStickEdges {
   u8 menu_b;
 };
 extern f32 FRAMETIME;
-extern i32 g_unk00aca68c;
-extern i32 g_unk00aca690;
-extern f32 g_unk00aca684;
-extern f32 g_unk00aca688;
 extern f32 g_unk008510a4;
 struct ShopComputer {
   static i32 IsAnyMenuChanging();
@@ -2816,10 +2823,10 @@ void FUN_004ecfc0(i32 i) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004ecff0
-f32 Unk_004ecff0(void) { return g_unk00aca684; }
+f32 Unk_004ecff0(void) { return InteractiveDisplayManager::m_oSingleton.f4c; }
 
 // FUNCTION: LEGOBATMAN 0x004ed000
-f32 Unk_004ed000(void) { return g_unk00aca688; }
+f32 Unk_004ed000(void) { return InteractiveDisplayManager::m_oSingleton.f50; }
 
 // FUNCTION: LEGOBATMAN 0x004ed010
 static void ShopStickEdges_Get(ShopStickEdges *out) {
@@ -2827,10 +2834,10 @@ static void ShopStickEdges_Get(ShopStickEdges *out) {
   static f32 timer;
   static ShopRepeatDelay delay;
   timer = FRAMETIME + timer;
-  out->menu_a = g_unk00aca68c != 0;
-  out->menu_b = g_unk00aca690 != 0;
-  f32 x = g_unk00aca684;
-  f32 y = g_unk00aca688;
+  out->menu_a = InteractiveDisplayManager::m_oSingleton.i54 != 0;
+  out->menu_b = InteractiveDisplayManager::m_oSingleton.i58 != 0;
+  f32 x = InteractiveDisplayManager::m_oSingleton.f4c;
+  f32 y = InteractiveDisplayManager::m_oSingleton.f50;
   if (timer >= delay.time && ShopComputer::IsAnyMenuChanging() == 0) {
     if (x < 0.0f) {
       out->pressed[0] = 1;
@@ -2896,10 +2903,6 @@ int qrand(void);
 struct HINT;
 // GLOBAL: LEGOBATMAN 0x00ac6f04
 extern HINT g_unk00ac6f04;
-// GLOBAL: LEGOBATMAN 0x00ac6f34
-extern f32 g_unk00ac6f34;
-// GLOBAL: LEGOBATMAN 0x00ac6f38
-extern f32 g_unk00ac6f38;
 // GLOBAL: LEGOBATMAN 0x00960a28
 extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
@@ -2946,8 +2949,8 @@ i32 FUN_004ed2d0(void) {
       if ((*(i16 *)&g_unk00ac6f04) !=
           g_unk009ccd18[*(u16 *)(items + *(i32 *)(grid + 0xc) * 0x74 + 0x60)]
               .id) {
-        g_unk00ac6f34 = 0.0f;
-        g_unk00ac6f38 = 0.0f;
+        hintsys.display_elapsed = 0.0f;
+        hintsys.alpha = 0.0f;
         FUN_005d50f0(
             g_unk009ccd18[(*(ShopListItem **)(s + 0xc80))[*(i32 *)(s + 0x1344)]
                               .id]

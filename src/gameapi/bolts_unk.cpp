@@ -1750,6 +1750,32 @@ TERRSURFACE_s TerSurface[32] = {
     {1.0f, 0x40, -1, 0, "spinbackwards"},
     {1.0f, 0x40, -1, 0, "default"},
 };
+// The layer surfaces, indexed by terrain layer. The last entry has no name; the
+// original's unused name bytes there hold the tail of a 1.0f.
+// GLOBAL: LEGOBATMAN 0x00962748
+TERRSURFACE_s TerLayer[17] = {
+    {1.0f, 0x0, -1, 0, "water"},
+    {2.0f, 0x8, -1, 0, "ignoreweapons"},
+    {2.0f, 0x0, -1, 0, "kill"},
+    {1.0f, 0x1, -1, 0, "snow"},
+    {1.0f, 0x0, -1, 0, "upkill"},
+    {1.0f, 0x0, -1, 0, "mudkill"},
+    {1.0f, 0x1, -1, 0, "hover"},
+    {1.0f, 0x0, -1, 0, "push"},
+    {1.0f, 0x20000, -1, 0, "swamp"},
+    {1.0f, 0x0, -1, 0, "misc1"},
+    {1.0f, 0x0, -1, 0, "misc2"},
+    {1.0f, 0x0, -1, 0, "misc3"},
+    {1.0f, 0x0, -1, 0, "phobia1"},
+    {1.0f, 0x100000, -1, 0, "phobia2"},
+    {1.0f, 0x200000, -1, 0, "phobia3"},
+    {1.0f, 0x400000, -1, 0, "hover2"},
+    {1.0f,
+     0x0,
+     -1,
+     0,
+     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '\x80', '\x3f'}},
+};
 // GLOBAL: LEGOBATMAN 0x00aa0558
 extern i32 i_temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00ab0568

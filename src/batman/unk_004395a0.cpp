@@ -2999,9 +2999,9 @@ void FUN_004396c0(void) {
   }
 }
 
-struct Unk005c2250TerLayer;
-// GLOBAL: LEGOBATMAN 0x0096274c
-extern Unk005c2250TerLayer TerLayer[];
+struct TERRSURFACE_s;
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
 extern f32 FRAMETIME;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct CHARACTERMODEL_s;
@@ -3019,7 +3019,7 @@ void FUN_00439850(char *obj) {
     return;
   }
   i8 c = *(i8 *)(obj + 0x24f);
-  if (c != -1 && (((i32 *)TerLayer)[c * 7] & 1) != 0) {
+  if (c != -1 && (TerLayer[c].flags & 1) != 0) {
     return;
   }
   if (*(f32 *)(obj + 0x21c) == 2000000.0 || c != 4 ||

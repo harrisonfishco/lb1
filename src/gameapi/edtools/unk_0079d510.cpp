@@ -20,11 +20,75 @@ struct EdType {
 typedef void (*EdTypeSerialiseFn)(EdStream &stream, void *data, i32 size,
                                   i32 count);
 
-// theRegistry's type table.
-// GLOBAL: LEGOBATMAN 0x009a9308
-EdType *g_unk009a9308;
-// GLOBAL: LEGOBATMAN 0x009a9328
-i32 g_unk009a9328;
+struct EdTypeAlias {
+  char *name;
+  char *type_name;
+};
+
+struct EdClass;
+struct EdClassInterface;
+
+struct EdObjectNotifier {
+  virtual void NotifyCreateObject(void *object, EdClass *object_class,
+                                  void *source, i32 index, i32 context,
+                                  i32 flags) = 0;
+  virtual void NotifyDestroyObject(void *object, EdClass *object_class,
+                                   i32 index, i32 flags) = 0;
+  virtual void NotifyDefunctObject(void *object, EdClass *object_class,
+                                   i32 flags) = 0;
+  virtual void NotifyReviveObject(void *object, EdClass *object_class,
+                                  i32 flags) = 0;
+};
+
+// theRegistry (0x009a92f0), only the fields this file touches.
+struct EdRegistry {
+  u8 pad0[0x18];
+  EdType *types;                        // 0x18
+  EdClass *classes;                     // 0x1c
+  EdTypeAlias *aliases;                 // 0x20
+  EdObjectNotifier **notifiers;         // 0x24
+  i32 (*create_object_guid)(i32 flags); // 0x28
+  u8 pad2c[0x38 - 0x2c];
+  i32 type_count; // 0x38
+  u8 pad3c[0x40 - 0x3c];
+  i32 class_count; // 0x40
+  u8 pad44[4];
+  i32 alias_count; // 0x48
+  i32 notifier_cap;
+  i32 notifier_count; // 0x50
+
+  void RegisterBaseTypes();
+  void *CreateObject(EdClassInterface *object_interface, void *source,
+                     i32 index, i32 guid, i32 flags);
+  void DestroyObject(EdClassInterface *object_interface, void *object,
+                     i32 index, i32 flags);
+  void NotifyCreateObject(void *object, EdClass *object_class, void *source,
+                          i32 index, i32 context, i32 flags);
+  void NotifyDestroyObject(void *object, EdClass *object_class, i32 index,
+                           i32 flags);
+  void NotifyReviveObject(void *object, EdClass *object_class, i32 flags) {
+    for (i32 i = 0; i < notifier_count; i++) {
+      notifiers[i]->NotifyReviveObject(object, object_class, flags);
+    }
+  }
+  i32 RegisterType(char *name, i32 size, void (*serialise)(), void (*extra)()) {
+    i32 index = type_count++;
+    EdType *type = &types[index];
+    type->name = name;
+    type->size = size;
+    type->serialise = serialise;
+    type->extra = extra;
+    return index;
+  }
+  void RegisterAlias(char *name, char *type_name) {
+    EdTypeAlias *alias = &aliases[alias_count++];
+    alias->name = name;
+    alias->type_name = type_name;
+  }
+};
+
+// GLOBAL: LEGOBATMAN 0x009a92f0
+extern EdRegistry theRegistry;
 // GLOBAL: LEGOBATMAN 0x02a125fc
 i32 g_unk02a125fc; // a type id accepted for g_unk02a12600 (saga: VuVec)
 // GLOBAL: LEGOBATMAN 0x02a12600
@@ -33,8 +97,8 @@ i32 g_unk02a12600; // saga: EdType_NuVec
 void Unk_007958e0(void); // empty in the release build
 
 static inline EdType *GetType(i32 id) {
-  if (id >= 0 && id < g_unk009a9328)
-    return &g_unk009a9308[id];
+  if (id >= 0 && id < theRegistry.type_count)
+    return &theRegistry.types[id];
   return 0;
 }
 
@@ -109,73 +173,6 @@ void EdRefConverted::GetConvertedData(void *object, i32 requested_type,
       ((i32 (*)(char *, ...))Unk_007958e0)(own->name, requested->name);
   }
 }
-
-struct EdTypeAlias {
-  char *name;
-  char *type_name;
-};
-
-struct EdClass;
-struct EdClassInterface;
-
-struct EdObjectNotifier {
-  virtual void NotifyCreateObject(void *object, EdClass *object_class,
-                                  void *source, i32 index, i32 context,
-                                  i32 flags) = 0;
-  virtual void NotifyDestroyObject(void *object, EdClass *object_class,
-                                   i32 index, i32 flags) = 0;
-  virtual void NotifyDefunctObject(void *object, EdClass *object_class,
-                                   i32 flags) = 0;
-  virtual void NotifyReviveObject(void *object, EdClass *object_class,
-                                  i32 flags) = 0;
-};
-
-// theRegistry (0x009a92f0), only the fields this file touches.
-struct EdRegistry {
-  u8 pad0[0x18];
-  EdType *types;                        // 0x18
-  EdClass *classes;                     // 0x1c
-  EdTypeAlias *aliases;                 // 0x20
-  EdObjectNotifier **notifiers;         // 0x24
-  i32 (*create_object_guid)(i32 flags); // 0x28
-  u8 pad2c[0x38 - 0x2c];
-  i32 type_count; // 0x38
-  u8 pad3c[0x40 - 0x3c];
-  i32 class_count; // 0x40
-  u8 pad44[4];
-  i32 alias_count; // 0x48
-  i32 notifier_cap;
-  i32 notifier_count; // 0x50
-
-  void RegisterBaseTypes();
-  void *CreateObject(EdClassInterface *object_interface, void *source,
-                     i32 index, i32 guid, i32 flags);
-  void DestroyObject(EdClassInterface *object_interface, void *object,
-                     i32 index, i32 flags);
-  void NotifyCreateObject(void *object, EdClass *object_class, void *source,
-                          i32 index, i32 context, i32 flags);
-  void NotifyDestroyObject(void *object, EdClass *object_class, i32 index,
-                           i32 flags);
-  void NotifyReviveObject(void *object, EdClass *object_class, i32 flags) {
-    for (i32 i = 0; i < notifier_count; i++) {
-      notifiers[i]->NotifyReviveObject(object, object_class, flags);
-    }
-  }
-  i32 RegisterType(char *name, i32 size, void (*serialise)(), void (*extra)()) {
-    i32 index = type_count++;
-    EdType *type = &types[index];
-    type->name = name;
-    type->size = size;
-    type->serialise = serialise;
-    type->extra = extra;
-    return index;
-  }
-  void RegisterAlias(char *name, char *type_name) {
-    EdTypeAlias *alias = &aliases[alias_count++];
-    alias->name = name;
-    alias->type_name = type_name;
-  }
-};
 
 void SerialiseChar(EdStream &stream, void *data, i32);
 void SerialiseShort(EdStream &stream, void *data, i32);
@@ -252,8 +249,6 @@ void EdRegistry::RegisterBaseTypes() {
 #include <stddef.h>
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x009a92f0
-extern EdRegistry theRegistry;
 // theLevelEditor (unk_0079e2d0.cpp), as far as this file needs it.
 class LevelEditor {
 public:

@@ -876,12 +876,9 @@ void FUN_005d0400(char *obj) {
   }
 }
 
-struct Unk005c2250TerLayer {
-  u32 flags;
-  u32 pad4[6];
-};
-// GLOBAL: LEGOBATMAN 0x0096274c
-extern Unk005c2250TerLayer TerLayer[];
+struct TERRSURFACE_s;
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
 struct ClimbTypeEnt {
   u32 flags;
   char pad4[0x18];

@@ -55,6 +55,10 @@ public:
 
   void RenderBackground(u8 r, u8 g, u8 b, NUMTL *mtl);
 
+  // Defined in credits_unk.cpp.
+  // GLOBAL: LEGOBATMAN 0x009cf56c
+  static i32 m_bForceAllVisible;
+
   u8 pad004[0x22c - 4];
   f32 f22c; // 0x22c
   u8 pad230[0x234 - 0x230];
@@ -198,9 +202,6 @@ public:
   virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
   virtual void Update(f32 dt);
   virtual void Render();
-
-  // GLOBAL: LEGOBATMAN 0x009cf56c
-  static i32 m_bForceAllVisible;
 };
 
 // FUNCTION: LEGOBATMAN 0x00512560

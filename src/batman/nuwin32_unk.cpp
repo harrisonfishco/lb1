@@ -12,7 +12,6 @@
 #include "../nu2api/nu3d/pc/pcframestats.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "batman_types.h"
-#include "windowoptions_unk.h"
 #include <shellapi.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -26,7 +25,7 @@ extern "C" void *NuDatSet(void *value);
 i32 StartupDatCount;
 typedef struct nudathdr_s NUDATHDR; // saga-pc nu2api/nufile/nufile.h
 // GLOBAL: LEGOBATMAN 0x009d109c
-extern NUDATHDR *StartupDatList[7];
+NUDATHDR *StartupDatList[7];
 
 struct Unk_00525e50_s {
   u8 unk_00[0x480];
@@ -100,7 +99,7 @@ i32 PCDeviceHardwareVertexProcessingPC;
 // GLOBAL: LEGOBATMAN 0x009d10c8
 u8 g_unk009d10c8;
 
-// PcWindowOptions.forceshadermodel (the struct is declared further down).
+// g_PCSettings.force_shader_model.
 
 class CNuConsole {
 public:
@@ -281,13 +280,11 @@ i32 g_nuWin32Unk009d1354; // launched from Media Center
 // GLOBAL: LEGOBATMAN 0x02a1a000
 HWND g_nuPCWindow;
 
-extern PC_WINDOW_OPTIONS PcWindowOptions;
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c
 // FUNCTION: LEGOBATMAN 0x00526260
 void StartupDats_SelectFirst(void) {
-  if (PcWindowOptions.usehires != 0 && StartupDatCount > 0 &&
+  if (g_PCSettings.use_hires != 0 && StartupDatCount > 0 &&
       StartupDatList[0] != NULL) {
     NuDatSet(StartupDatList[0]);
   }
@@ -297,7 +294,7 @@ void StartupDats_SelectFirst(void) {
 // from saga-pc legoapi/startup_dats.c
 // FUNCTION: LEGOBATMAN 0x00526290
 void StartupDats_SelectSecond(void) {
-  if (PcWindowOptions.usehires != 0 && StartupDatCount > 0 &&
+  if (g_PCSettings.use_hires != 0 && StartupDatCount > 0 &&
       StartupDatList[0] != NULL) {
     NuDatSet(StartupDatList[1]);
   }
@@ -559,9 +556,12 @@ extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
 
 extern "C" i32 PCDeviceShowCursor(i32 show);
 i32 g_unk0094d3a0 = 1;
-void *g_unk009d1170;
 i32 g_unk009d1370;
-struct PC_WNDCLASSEXA;
+struct PC_WNDCLASSEXA { // 0x30, as in pc/windows.cpp
+  u32 unk00[7];
+  void *hCursor; // 0x1c
+  u32 unk20[4];
+};
 // GLOBAL: LEGOBATMAN 0x009d1154
 extern PC_WNDCLASSEXA g_pcWindowClass;
 
@@ -581,7 +581,7 @@ void Unk_00527bb0(i32 value) { g_unk009d1330 = value; }
 void NuPCShowWinCursor(i32 show) {
   g_unk009d1370 = show;
   if (show == 1) {
-    SetCursor((HCURSOR)g_unk009d1170);
+    SetCursor((HCURSOR)g_pcWindowClass.hCursor);
     if (g_unk0094d3a0 != 0) {
       PCDeviceShowCursor(1);
       return;

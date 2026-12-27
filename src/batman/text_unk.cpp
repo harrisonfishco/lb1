@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/nusound/nusound_types.h"
 #include "batman_types.h"
+#include "framecounters_unk.h"
 #include "pcsettings_unk.h"
 #include "windowoptions_unk.h"
 #include <stdio.h>
@@ -1458,16 +1459,8 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
   qrand();
 }
 
-// TCS layout, from saga-pc legoapi/core/input/timing.h
-typedef struct main_frame_counters_s { // size 0x5
-  i8 warmup_frame;                     // 0x0
-  i8 every_frame;                      // 0x1
-  i8 alternate_frame;                  // 0x2
-  i8 third_frame;                      // 0x3
-  i8 fourth_frame;                     // 0x4
-} MAINFRAMECOUNTERS;
-
-extern MAINFRAMECOUNTERS MainFrameCounters;
+// GLOBAL: LEGOBATMAN 0x00a96000
+MAINFRAMECOUNTERS MainFrameCounters;
 
 // from saga-pc legoapi/timing.cpp
 // FUNCTION: LEGOBATMAN 0x005a15b0

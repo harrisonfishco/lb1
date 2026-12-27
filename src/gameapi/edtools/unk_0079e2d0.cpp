@@ -354,11 +354,6 @@ public:
   virtual void DefunctObject(void *object, i32 scene_id, i32 a, i32 b);
 };
 
-// GLOBAL: LEGOBATMAN 0x009a9340
-i32 g_unk009a9340;
-// GLOBAL: LEGOBATMAN 0x009a9314
-SceneClassInterface **g_unk009a9314;
-
 // theEdSystem.subsystems
 struct EdSubSystemList {
   EdSubSystem *first;
@@ -394,11 +389,100 @@ struct EdClassEntry {
   void *object_interface; // 0x24
 };
 
-struct EdClassView;
-// GLOBAL: LEGOBATMAN 0x009a930c
-EdClassView *g_unk009a930c; // theRegistry.classes
-// GLOBAL: LEGOBATMAN 0x009a9330
-i32 g_unk009a9330; // theRegistry.class_count
+// theEdRegistry (0x799ce0 is NotifyDestroyObject, see unk_007994c0.cpp).
+class EdStream;
+struct EdClass;
+
+// theRegistry's type table entry (saga EdType).
+struct EdType { // size 0x10
+  char *name;   // 0x0
+  i32 size;     // 0x4
+  void (*serialise)(EdStream &stream, void *data, i32 size, i32 type_id); // 0x8
+  void (*extra)();                                                        // 0xc
+};
+
+struct EdNameMapping {
+  char *source;
+  char *destination;
+};
+
+struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> {
+  EdClass *object_class; // 0x8
+  void *object;          // 0xc
+};
+
+struct EdDefunctInterfaceView;
+
+struct EdRegistry { // size 0x60
+  static void *operator new(size_t, void *memory) { return memory; }
+  EdRegistry() {
+    unknown_04 = 0x10;
+    unknown_08 = 0x10;
+    unknown_0c = 0x10;
+  }
+  i32 initialised; // 0x00
+  i32 unknown_04;
+  i32 unknown_08;
+  i32 unknown_0c;
+  u32 unknown_10[1];
+  char *table_14;                  // 0x14, 0x20-byte entries, inline name
+  EdType *types;                   // 0x18
+  EdClassEntry *classes;           // 0x1c
+  EdNameMapping *mappings;         // 0x20
+  SceneClassInterface **notifiers; // 0x24
+  i32 (*create_object_guid)(i32);  // 0x28
+  u32 unknown_2c;
+  i32 table_14_count; // 0x30
+  u32 unknown_34;
+  i32 type_count; // 0x38
+  u32 unknown_3c;
+  i32 class_count; // 0x40
+  u32 unknown_44;
+  i32 mapping_count; // 0x48
+  u32 unknown_4c;
+  i32 notifier_count;                         // 0x50
+  CSList<EdDefunctListEntry> defunct_objects; // 0x54
+
+  void GetStreamClassMapping(EdStream &stream, i32 *mapping, i32 &count,
+                             i32 capacity);
+  u8 *FindTable1cEntry(char *name);
+  char *MapName(char *name);
+  u8 *FindTable18Entry(char *name);
+
+  EdType *GetType(i32 id) {
+    if (id >= 0 && id < type_count) {
+      return &types[id];
+    }
+    return NULL;
+  }
+  EdClass *GetClass(i32 id) {
+    if (id >= 0 && id < class_count) {
+      return (EdClass *)&classes[id];
+    }
+    return NULL;
+  }
+
+  void Serialise(EdStream &stream);
+  void SerialiseObjects(EdStream &stream, EdRegistry *source);
+  void Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32 table_1c_capacity,
+                  i32 table_18_capacity, i32 mapping_capacity,
+                  i32 notifier_capacity, i32 table_14_capacity);
+  void RegisterBaseTypes();
+  void DefunctObject(EdDefunctInterfaceView *object_interface, void *object,
+                     i32 index, i32 flags);
+  void NotifyDefunctObject(void *object, EdClass *object_class, i32 flags);
+  void NotifyDestroyObject(void *object, EdClass *object_class, i32 index,
+                           i32 flags);
+  void NotifyCreateObject(void *object, EdClass *object_class, void *source,
+                          i32 index, i32 context, i32 flags);
+  void *CreateObject(struct EdClassInterface *object_interface, void *source,
+                     i32 index, i32 guid, i32 flags); // 0x79da20
+  void *Unk_007a06d0(struct EdClassInterface *object_interface, void *source,
+                     i32 flags);
+};
+
+// GLOBAL: LEGOBATMAN 0x009a92f0
+extern EdRegistry theRegistry;
 // GLOBAL: LEGOBATMAN 0x02a12614
 EdSubSystemList g_unk02a12614; // theEdSystem.subsystems
 struct PlaceableObjectType {
@@ -497,8 +581,8 @@ void SceneObjectHelper::ClearScene() {
     if (instance->reserved_14 != 0) {
       g_unk02a126a8.destroying_objects = 1;
       i32 scene = (i32)object_class;
-      for (i32 index = 0; index < g_unk009a9340; index++) {
-        g_unk009a9314[index]->DefunctObject(instance, scene, 0, 0);
+      for (i32 index = 0; index < theRegistry.notifier_count; index++) {
+        theRegistry.notifiers[index]->DefunctObject(instance, scene, 0, 0);
       }
       DestroyObject(instance, 0);
       g_unk02a126a8.destroying_objects = 0;
@@ -600,8 +684,8 @@ void SceneObjectHelper::LoadLevel(u32 slot) {
     object->led_file = (char)slot;
     NuSpecialSetAppData(&object->special, object);
     i32 scene_id_copy = (i32)object_class;
-    for (i32 client = 0; client < g_unk009a9340; client++) {
-      g_unk009a9314[client]->Unk00(object, scene_id_copy, 0, 0, 0, 0);
+    for (i32 client = 0; client < theRegistry.notifier_count; client++) {
+      theRegistry.notifiers[client]->Unk00(object, scene_id_copy, 0, 0, 0, 0);
     }
     unknown_11c[0]++;
   }
@@ -610,98 +694,9 @@ void SceneObjectHelper::LoadLevel(u32 slot) {
 struct EdClass;
 class EdStream;
 
-// theEdRegistry (0x799ce0 is NotifyDestroyObject, see unk_007994c0.cpp).
-class EdStream;
-struct EdClass;
-
-// theRegistry's type table entry (saga EdType).
-struct EdType { // size 0x10
-  char *name;   // 0x0
-  i32 size;     // 0x4
-  void (*serialise)(EdStream &stream, void *data, i32 size, i32 type_id); // 0x8
-  void (*extra)();                                                        // 0xc
-};
-
-struct EdNameMapping {
-  char *source;
-  char *destination;
-};
-
-struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> {
-  EdClass *object_class; // 0x8
-  void *object;          // 0xc
-};
-
-struct EdDefunctInterfaceView;
-
-struct EdRegistry { // size 0x60
-  static void *operator new(size_t, void *memory) { return memory; }
-  EdRegistry() {
-    unknown_04 = 0x10;
-    unknown_08 = 0x10;
-    unknown_0c = 0x10;
-  }
-  i32 initialised; // 0x00
-  i32 unknown_04;
-  i32 unknown_08;
-  i32 unknown_0c;
-  u32 unknown_10[2];
-  EdType *types;           // 0x18
-  EdClassEntry *classes;   // 0x1c
-  EdNameMapping *mappings; // 0x20
-  u32 unknown_24[5];
-  i32 type_count; // 0x38
-  u32 unknown_3c;
-  i32 class_count; // 0x40
-  u32 unknown_44;
-  i32 mapping_count; // 0x48
-  u32 unknown_4c[2];
-  CSList<EdDefunctListEntry> defunct_objects; // 0x54
-
-  void GetStreamClassMapping(EdStream &stream, i32 *mapping, i32 &count,
-                             i32 capacity);
-  u8 *FindTable1cEntry(char *name);
-  char *MapName(char *name);
-  u8 *FindTable18Entry(char *name);
-
-  EdType *GetType(i32 id) {
-    if (id >= 0 && id < type_count) {
-      return &types[id];
-    }
-    return NULL;
-  }
-  EdClass *GetClass(i32 id) {
-    if (id >= 0 && id < class_count) {
-      return (EdClass *)&classes[id];
-    }
-    return NULL;
-  }
-
-  void Serialise(EdStream &stream);
-  void SerialiseObjects(EdStream &stream, EdRegistry *source);
-  void Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32 table_1c_capacity,
-                  i32 table_18_capacity, i32 mapping_capacity,
-                  i32 notifier_capacity, i32 table_14_capacity);
-  void RegisterBaseTypes();
-  void DefunctObject(EdDefunctInterfaceView *object_interface, void *object,
-                     i32 index, i32 flags);
-  void NotifyDefunctObject(void *object, EdClass *object_class, i32 flags);
-  void NotifyDestroyObject(void *object, EdClass *object_class, i32 index,
-                           i32 flags);
-  void NotifyCreateObject(void *object, EdClass *object_class, void *source,
-                          i32 index, i32 context, i32 flags);
-  void *CreateObject(struct EdClassInterface *object_interface, void *source,
-                     i32 index, i32 guid, i32 flags); // 0x79da20
-  void *Unk_007a06d0(struct EdClassInterface *object_interface, void *source,
-                     i32 flags);
-};
-
-// GLOBAL: LEGOBATMAN 0x009a92f0
-extern EdRegistry theRegistry;
-
 static inline void SceneDefunctObject(void *object, i32 scene) {
-  for (i32 client = 0; client < g_unk009a9340; client++) {
-    g_unk009a9314[client]->DefunctObject(object, scene, 0, 0);
+  for (i32 client = 0; client < theRegistry.notifier_count; client++) {
+    theRegistry.notifiers[client]->DefunctObject(object, scene, 0, 0);
   }
 }
 
@@ -1099,10 +1094,6 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern ClassEditor theClassEditor;
 
 struct ClassObjectList;
-// GLOBAL: LEGOBATMAN 0x009a9304
-char *g_unk009a9304;
-// GLOBAL: LEGOBATMAN 0x009a9320
-i32 g_unk009a9320;
 __int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
 
 struct EdRefAttribute : EdRef {
@@ -1788,9 +1779,6 @@ void SplineHelper::ClearScene() {
   objects.Clear();
 }
 
-// GLOBAL: LEGOBATMAN 0x009a9318
-i32 (*g_unk009a9318)(i32);
-
 // FUNCTION: LEGOBATMAN 0x0079f9b0
 void SplineHelper::LoadLevel(u32 slot) {
   if (unknown_1c != 0 || slot > 0x1f) {
@@ -1804,9 +1792,9 @@ void SplineHelper::LoadLevel(u32 slot) {
   SceneSplineEntry *entry = scene->splines;
   for (i32 index = 0; index < scene->spline_count; index++, entry++) {
     i32 hook_result = 0;
-    if (g_unk009a9318 != NULL && object_class != NULL &&
+    if (theRegistry.create_object_guid != NULL && object_class != NULL &&
         (object_class->flags & 0x100000) != 0) {
-      hook_result = g_unk009a9318(6);
+      hook_result = theRegistry.create_object_guid(6);
     }
     SplineObject *spline = (SplineObject *)CreateObject(0, 0, 6);
     if (spline != NULL) {
@@ -1852,8 +1840,9 @@ void SplineHelper::ClearLevel(i32 level) {
             SplineKnot *following = knot->next;
             i32 knot_class = (i32)theKnotHelper.object_class;
             g_unk02a126a8.destroying_objects = 1;
-            for (i32 index = 0; index < g_unk009a9340; index++) {
-              g_unk009a9314[index]->DefunctObject(knot, knot_class, 0, 0);
+            for (i32 index = 0; index < theRegistry.notifier_count; index++) {
+              theRegistry.notifiers[index]->DefunctObject(knot, knot_class, 0,
+                                                          0);
             }
             KnotHelper &helper = theKnotHelper;
             helper.DestroyObject(knot, 0);
@@ -1942,8 +1931,8 @@ void SplineHelper::DestroyObject(void *object, i32) {
           SplineKnot *following = knot->next;
           i32 knot_class = (i32)theKnotHelper.object_class;
           g_unk02a126a8.destroying_objects = 1;
-          for (i32 index = 0; index < g_unk009a9340; index++) {
-            g_unk009a9314[index]->DefunctObject(knot, knot_class, 0, 0);
+          for (i32 index = 0; index < theRegistry.notifier_count; index++) {
+            theRegistry.notifiers[index]->DefunctObject(knot, knot_class, 0, 0);
           }
           KnotHelper &helper = theKnotHelper;
           helper.DestroyObject(knot, 0);
@@ -2629,9 +2618,8 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
 
 // FUNCTION: LEGOBATMAN 0x007a11e0
 void PlaceableHelperView::Initialise() {
-  i32 class_index = g_unk009a9330++;
-  EdClass *object_class =
-      (EdClass *)&((EdClassEntry *)g_unk009a930c)[class_index];
+  i32 class_index = theRegistry.class_count++;
+  EdClass *object_class = (EdClass *)&theRegistry.classes[class_index];
   object_class->name = "Placeable";
   object_class->object_interface = NULL;
   object_class->flags = 0;
@@ -3071,11 +3059,6 @@ struct EdObjectSerialiseView {
   virtual void SerialiseObject(EdStream &stream, void *object);
 };
 
-// GLOBAL: LEGOBATMAN 0x009a9308
-extern EdType *g_unk009a9308; // theRegistry.types
-// GLOBAL: LEGOBATMAN 0x009a9328
-extern i32 g_unk009a9328; // theRegistry.type_count
-
 // FUNCTION: LEGOBATMAN 0x007a1de0
 void EdClass::SerialiseObject(EdStream &stream, void *object,
                               EdClass *stream_class, EdRegistry *source) {
@@ -3177,9 +3160,8 @@ f32 g_unk009a9234 = 0.1f; // saga: SplineMinStep
 
 // FUNCTION: LEGOBATMAN 0x007a2310
 void SceneObjectHelper::Initialise() {
-  i32 class_index = g_unk009a9330++;
-  EdClass *object_class =
-      (EdClass *)&((EdClassEntry *)g_unk009a930c)[class_index];
+  i32 class_index = theRegistry.class_count++;
+  EdClass *object_class = (EdClass *)&theRegistry.classes[class_index];
   object_class->name = "SceneObject";
   object_class->object_interface = this;
   object_class->flags = 0x100;
@@ -3346,8 +3328,8 @@ __declspec(noinline) void EdClassAddStandIn::AddType(EdRef *member) {
   flags |= member->attributes & 0x17a;
   if (member->attributes & 0x80000000) {
     i32 id = member->type_id;
-    EdClassEntry *member_class = id >= 0 && id < g_unk009a9330
-                                     ? &((EdClassEntry *)g_unk009a930c)[id]
+    EdClassEntry *member_class = id >= 0 && id < theRegistry.class_count
+                                     ? &theRegistry.classes[id]
                                      : NULL;
     flags |= member_class->flags & 0x17a;
   }
@@ -3356,9 +3338,8 @@ __declspec(noinline) void EdClassAddStandIn::AddType(EdRef *member) {
 
 // FUNCTION: LEGOBATMAN 0x007a2ae0
 void SplineHelper::Initialise() {
-  i32 class_index = g_unk009a9330++;
-  EdClass *spline_class =
-      (EdClass *)&((EdClassEntry *)g_unk009a930c)[class_index];
+  i32 class_index = theRegistry.class_count++;
+  EdClass *spline_class = (EdClass *)&theRegistry.classes[class_index];
   spline_class->name = "Spline";
   spline_class->object_interface = this;
   spline_class->flags = 0x8400100;
@@ -3385,9 +3366,9 @@ void SplineHelper::Initialise() {
   type->object_interface = this;
   unknown_08 = g_unk02a12620.object_type_count;
 
-  class_index = g_unk009a9330++;
+  class_index = theRegistry.class_count++;
   EdClassAddStandIn *knot_class =
-      (EdClassAddStandIn *)&((EdClassEntry *)g_unk009a930c)[class_index];
+      (EdClassAddStandIn *)&theRegistry.classes[class_index];
   knot_class->name = "Knot";
   knot_class->object_interface = &theKnotHelper;
   knot_class->flags = 0x18400000;
@@ -3473,9 +3454,9 @@ i32 LevelEditor::Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end_in,
   }
   char *suffix = NULL;
   loaded = 0;
-  for (i32 level = 0; level < g_unk009a9320; level++) {
-    if (level >= 0 && level < g_unk009a9320) {
-      suffix = (char *)g_unk009a9304 + level * 0x20;
+  for (i32 level = 0; level < theRegistry.table_14_count; level++) {
+    if (level >= 0 && level < theRegistry.table_14_count) {
+      suffix = theRegistry.table_14 + level * 0x20;
     } else {
       suffix = NULL;
     }
@@ -3550,10 +3531,10 @@ i32 LevelEditor::Save() {
   i32 saved_any = 0;
   for (i32 scene = 0; scene < 0x20; scene++) {
     theClassEditor.Unk7969b0();
-    for (i32 level = 0; level < g_unk009a9320; level++) {
+    for (i32 level = 0; level < theRegistry.table_14_count; level++) {
       char *suffix;
-      if (level >= 0 && level < g_unk009a9320) {
-        suffix = (char *)g_unk009a9304 + level * 0x20;
+      if (level >= 0 && level < theRegistry.table_14_count) {
+        suffix = theRegistry.table_14 + level * 0x20;
       } else {
         suffix = NULL;
       }
@@ -3713,9 +3694,10 @@ static __forceinline char *MapClassName(EdRegistry *registry, char *name) {
 static __forceinline void *CreateClassObject(EdObjectClassView *interface_view,
                                              void *source, i32 context) {
   i32 hook_result = 0;
-  if (g_unk009a9318 != NULL && interface_view->object_class != NULL &&
+  if (theRegistry.create_object_guid != NULL &&
+      interface_view->object_class != NULL &&
       (interface_view->object_class->flags & 0x100000) != 0) {
-    hook_result = g_unk009a9318(context);
+    hook_result = theRegistry.create_object_guid(context);
   }
   void *object = interface_view->CreateObject(source, 4, context);
   if (object != NULL) {
@@ -3726,8 +3708,9 @@ static __forceinline void *CreateClassObject(EdObjectClassView *interface_view,
 
 static __forceinline void
 NotifyCreateClassObject(void *object, EdClass *object_class, i32 flags) {
-  for (i32 client = 0; client < g_unk009a9340; client++) {
-    g_unk009a9314[client]->Unk00(object, (i32)object_class, 0, 0, 0, flags);
+  for (i32 client = 0; client < theRegistry.notifier_count; client++) {
+    theRegistry.notifiers[client]->Unk00(object, (i32)object_class, 0, 0, 0,
+                                         flags);
   }
 }
 

@@ -1990,17 +1990,12 @@ struct Unk4208f0Surface {
   u32 flags;          // 0x04
   u8 pad08[0x1c - 8];
 };
-struct Unk4208f0Layer {
-  u32 flags; // 0x00
-  u8 pad04[0x1c - 4];
-};
-
 struct TERRSURFACE_s;
 // GLOBAL: LEGOBATMAN 0x009623c8
 extern TERRSURFACE_s TerSurface[32];
-struct Unk005c2250TerLayer;
-// GLOBAL: LEGOBATMAN 0x0096274c
-extern Unk005c2250TerLayer TerLayer[];
+struct TERRSURFACE_s;
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
 // GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x009623b4
@@ -2906,8 +2901,7 @@ void TerrainPlayer(GameObject_s *obj) {
               NoLayerKill((GameObject_s *)object) == 0 &&
               object->character_context != 0x5d) {
             i32 sinking = 0;
-            u32 layer_flags =
-                ((Unk4208f0Layer *)TerLayer)[object->ground_layer].flags;
+            u32 layer_flags = TerLayer[object->ground_layer].flags;
             if (((layer_flags & 1) != 0 &&
                  object->position.y < object->water_height &&
                  !(VehicleArea != 0 && BonusArea != 0 &&
@@ -3010,16 +3004,15 @@ void TerrainPlayer(GameObject_s *obj) {
                       i32 coins =
                           FUN_0048df00((struct Unk0048df00Obj *)object, 2);
                       if (coins > 0) {
-                        AddPickups(coins, 0, 0, 0, &object->collision_position,
-                                   NULL, 2.0f, object->player_index, 1.0f,
-                                   object->water_height != 2000000.0f &&
-                                           (((Unk4208f0Layer *)
-                                                 TerLayer)[object->ground_layer]
-                                                .flags &
-                                            1) != 0
-                                       ? object->water_height
-                                       : 2000000.0f,
-                                   NULL, 1, 0);
+                        AddPickups(
+                            coins, 0, 0, 0, &object->collision_position, NULL,
+                            2.0f, object->player_index, 1.0f,
+                            object->water_height != 2000000.0f &&
+                                    (TerLayer[object->ground_layer].flags &
+                                     1) != 0
+                                ? object->water_height
+                                : 2000000.0f,
+                            NULL, 1, 0);
                       }
                       object->coin_packet->scale = 1.5f;
                     }
@@ -5245,6 +5238,8 @@ i32 GetMaxHitPoints(GameObject_s *object);
 void SetHitPoints(GameObject_s *object, i32 hp);
 i32 FUN_005a2640(GameObject_s *obj_, SOCKSYS_s *system, i32 level_index);
 f32 FUN_004ba060(GameObject_s *object, f32 a);
+// This file's copy of NuSinApprox: ResetPlayer only matches when the compiler
+// does not know the callee. tools/exe.py links the calls to NuSinApprox.
 f32 FUN_0041d1e0(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x00427660
@@ -5769,10 +5764,6 @@ void ResetAICreatures(AISYS_s *system) {
 struct Unk429060Out {
   u32 d[0x400];
 };
-struct Unk429060TerLayer {
-  u32 flags;
-  u32 pad4[6];
-};
 // GLOBAL: LEGOBATMAN 0x0096323c
 i32 g_unk0096323c = -1;
 // GLOBAL: LEGOBATMAN 0x009c5980
@@ -6001,8 +5992,7 @@ __declspec(noinline) i32 GameDrawCharacterModel(
       if (level_alpha > 0 && OF(f32, object, 0x1554) > 0.0f &&
           OF(f32, object, 0x1450) > 0.0f &&
           (OF(f32, object, 0x220) == -1.0f ||
-           (((Unk429060TerLayer *)TerLayer)[OF(i8, object, 0x24f)].flags & 1) ==
-               0) &&
+           (TerLayer[OF(i8, object, 0x24f)].flags & 1) == 0) &&
           g_unk00964e54 != 0) {
         config = OF(char *, OF(char *, object, 0x54), 0x24);
         if (OF(u8, config, 0x1da) < 0xff) {

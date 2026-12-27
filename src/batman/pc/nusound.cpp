@@ -1360,9 +1360,7 @@ void NuSoundShutdown() {
 }
 
 // GLOBAL: LEGOBATMAN 0x009e7bd8
-extern NUVEC nusound_special_positions[5];
-// GLOBAL: LEGOBATMAN 0x009e7be4
-float g_nuSoundUnk009e7be4[9];
+NUVEC nusound_special_positions[5];
 // GLOBAL: LEGOBATMAN 0x009e6df4
 int g_nuSoundUnk009e6df4;
 
@@ -1371,7 +1369,8 @@ void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
                         float p6, int p7, float p8, float p9, int p10) {
   NUVEC local;
   if (((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan) &&
-      (pos < g_nuSoundUnk009e7be4 || pos > g_nuSoundUnk009e7be4 + 9 ||
+      (pos < (const float *)&nusound_special_positions[1] ||
+       pos > (const float *)&nusound_special_positions[1] + 9 ||
        pos[0] != ((float *)nusound_special_positions)[0] ||
        pos[1] != ((float *)nusound_special_positions)[1] ||
        pos[2] != ((float *)nusound_special_positions)[2])) {
@@ -1424,7 +1423,8 @@ void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
   bool r;
   if (!Unk_00534e00Active(chan))
     return;
-  if (pos >= g_nuSoundUnk009e7be4 && pos <= g_nuSoundUnk009e7be4 + 9 &&
+  if (pos >= (const float *)&nusound_special_positions[1] &&
+      pos <= (const float *)&nusound_special_positions[1] + 9 &&
       pos[0] == ((float *)nusound_special_positions)[0] &&
       pos[1] == ((float *)nusound_special_positions)[1] &&
       pos[2] == ((float *)nusound_special_positions)[2])

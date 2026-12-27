@@ -1,5 +1,6 @@
 // batman/, file unknown: credits / titles scene (0x004a6c60..0x004aacb0).
 
+#include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/playerprogress_unk.h"
@@ -115,10 +116,12 @@ extern variptr_u characterbuffer_end;
 // GLOBAL: LEGOBATMAN 0x00935480
 i32 CHARACTERBUFFERSIZE = 41943040;
 
-// Annotated where the class is defined (unk_00512060.cpp).
-struct LoadScreenDisplay {
+class InteractiveDisplay {
+public:
   static i32 m_bForceAllVisible;
 };
+// GLOBAL: LEGOBATMAN 0x009cf56c
+i32 InteractiveDisplay::m_bForceAllVisible;
 
 // FUNCTION: LEGOBATMAN 0x004a64a0
 i32 Unk_004a64a0(void) {
@@ -134,7 +137,7 @@ i32 Unk_004a64b0(void) {
 i32 Unk_004a64c0(void) { return CHARACTERBUFFERSIZE; }
 
 // FUNCTION: LEGOBATMAN 0x004a64d0
-void Unk_004a64d0(void) { LoadScreenDisplay::m_bForceAllVisible = 1; }
+void Unk_004a64d0(void) { InteractiveDisplay::m_bForceAllVisible = 1; }
 
 // FUNCTION: LEGOBATMAN 0x004a64e0
 static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
@@ -946,7 +949,7 @@ extern u8 LevLock[16];
 // GLOBAL: LEGOBATMAN 0x00aca880
 extern i32 g_unk00aca880[4];
 // GLOBAL: LEGOBATMAN 0x00ad52d0
-extern char g_unk00ad52d0[0x1600];
+extern AIANTINODE dynamic_antinodes[64];
 
 // FUNCTION: LEGOBATMAN 0x004a7b80
 void ClearLevData(void) {
@@ -955,7 +958,7 @@ void ClearLevData(void) {
   memset(&LevTime[0], 0, 0x40);
   memset(g_unk009ca22c, 0, sizeof(g_unk009ca22c));
   memset(g_unk5081e0_lights, 0, 0x420);
-  memset(g_unk00ad52d0, 0, sizeof(g_unk00ad52d0));
+  memset(dynamic_antinodes, 0, sizeof(dynamic_antinodes));
   memset(&g_unk009c9ff0, 0, 0x10);
   memset(g_unk009ca160, 0, sizeof(g_unk009ca160));
   memset(g_unk009ca2bc, 0, sizeof(g_unk009ca2bc));
@@ -2282,8 +2285,6 @@ void Credits_Update_Game(void) {
   LevTime[0] = SeekLinearF(LevTime[0], g_unk00aca844, FRAMETIME * 2.0f);
 }
 
-i32 g_unk00aca694;
-
 struct LEVELFIXUP;
 void Levels_FixUp(LEVELFIXUP *fixup);
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
@@ -3541,16 +3542,25 @@ void FUN_004aba20(WORLDINFO_s *world) {
   FUN_0060c770((struct Unk60c770World *)world, 0);
 }
 
-// FUNCTION: LEGOBATMAN 0x004aba90
-i32 Credits_GetUnk00aca694(void) { return g_unk00aca694; }
-
 class InteractiveDisplayManager {
 public:
   static void InitializeLevel(WORLDINFO_s *world);
   void UpdateInternal(f32 dt);
   static void Render(i32 scene);
   static InteractiveDisplayManager m_oSingleton;
+
+  // unk_006000c0.cpp has the members by name.
+  u8 pad00[0x5c];
+  i32 level_load_render; // 0x5c
+  i32 i60;               // 0x60
 };
+// GLOBAL: LEGOBATMAN 0x00aca638
+InteractiveDisplayManager InteractiveDisplayManager::m_oSingleton;
+
+// FUNCTION: LEGOBATMAN 0x004aba90
+i32 Credits_GetUnk00aca694(void) {
+  return InteractiveDisplayManager::m_oSingleton.level_load_render;
+}
 
 // FUNCTION: LEGOBATMAN 0x004abaa0
 void FUN_004abaa0(f32 dt) {
@@ -3761,11 +3771,6 @@ struct FadeSystem {
 };
 struct PC_DEVICE_BACKEND {
   f32 GetActiveAspect();
-};
-class InteractiveDisplay {
-public:
-  // GLOBAL: LEGOBATMAN 0x009cf56c
-  static i32 m_bForceAllVisible;
 };
 struct Unk00ad2a50 {
   virtual void v00();
@@ -4249,7 +4254,7 @@ void FUN_004ac000(void) {
   bgPostRequest((void *)LoadAreaData, 0, 0, 0);
   faded_in = 0;
   faded_out = 0;
-  if (g_unk00aca694 == 0) {
+  if (InteractiveDisplayManager::m_oSingleton.level_load_render == 0) {
     FadeSys.SetStage(1);
   }
   while (g_unk0093fa20 == 0 || g_unk009ca298 > 0.0f) {
@@ -4346,7 +4351,8 @@ void FUN_004ac000(void) {
     loadsaveCallEachFrame();
     NuRndrBeginScene(1);
     draw_fade = 1;
-    if (g_unk00aca694 != 0 && g_unk00acb6c0 == 0) {
+    if (InteractiveDisplayManager::m_oSingleton.level_load_render != 0 &&
+        g_unk00acb6c0 == 0) {
       if (faded_in == 0) {
         FADETYPE type = {6};
         FadeSys.SetFade(type, 2);
@@ -4368,7 +4374,8 @@ void FUN_004ac000(void) {
       InteractiveDisplayManager::m_oSingleton.UpdateInternal(FRAMETIME);
       InteractiveDisplayManager::Render(0);
       draw_fade = 0;
-    } else if (load_type != 2 && g_unk00aca694 == 0) {
+    } else if (load_type != 2 &&
+               InteractiveDisplayManager::m_oSingleton.level_load_render == 0) {
       if (AREA_HAS(0x40)) {
         draw_fade = 0;
       }

@@ -2916,10 +2916,10 @@ struct numtl_s;
 class DynamicMaterialManager {
 public:
   numtl_s *GetMaterial(char const *a, char const *b, int c);
+  // GLOBAL: LEGOBATMAN 0x00ad2af8
+  static DynamicMaterialManager m_oSingleton;
 };
 
-// GLOBAL: LEGOBATMAN 0x00ad2af8
-extern DynamicMaterialManager g_dynamicMaterialManager;
 // GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00968c74
@@ -2938,7 +2938,7 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
   i8b0 = 0;
   InitializeItems(name);
   InteractiveDisplay::InitializePerm(name, buffer, buffer_end);
-  material = g_dynamicMaterialManager.GetMaterial(NULL, NULL, 2);
+  material = DynamicMaterialManager::m_oSingleton.GetMaterial(NULL, NULL, 2);
   f34c = 0.005f;
   if (g_unk009c5a00)
     f350 = g_unk00968c74;

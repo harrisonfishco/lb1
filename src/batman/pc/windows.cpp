@@ -726,8 +726,23 @@ extern f32 g_pcMouseX;
 extern f32 g_pcMouseY;
 // GLOBAL: LEGOBATMAN 0x009d1370
 extern i32 g_unk009d1370;
-// GLOBAL: LEGOBATMAN 0x009d1170
-extern void *g_unk009d1170;
+struct HINSTANCE__;
+struct PC_WNDCLASSEXA {
+  u32 cbSize;
+  u32 style;
+  i32(__stdcall *lpfnWndProc)(void *hwnd, u32 msg, u32 wparam, u32 lparam);
+  i32 cbClsExtra;
+  i32 cbWndExtra;
+  HINSTANCE__ *hInstance;
+  void *hIcon;
+  void *hCursor;
+  void *hbrBackground;
+  const char *lpszMenuName;
+  const char *lpszClassName;
+  void *hIconSm;
+};
+// GLOBAL: LEGOBATMAN 0x009d1154
+extern PC_WNDCLASSEXA g_pcWindowClass;
 // GLOBAL: LEGOBATMAN 0x009d0888
 NuKeyboardOwner nu_keyboard_owner;
 // GLOBAL: LEGOBATMAN 0x00850fe4
@@ -791,7 +806,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
         return 0;
       }
       if (g_unk009d1370 == 1) {
-        SetCursor((HCURSOR)g_unk009d1170);
+        SetCursor((HCURSOR)g_pcWindowClass.hCursor);
         PCDeviceShowCursor(1);
         return 0;
       }
@@ -806,7 +821,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
       return 0;
     }
     if (g_unk009d1370 == 1) {
-      SetCursor((HCURSOR)g_unk009d1170);
+      SetCursor((HCURSOR)g_pcWindowClass.hCursor);
       PCDeviceShowCursor(1);
       return 0;
     }
@@ -836,22 +851,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
   }
 }
 
-struct HINSTANCE__;
 struct HWND__;
-struct PC_WNDCLASSEXA {
-  u32 cbSize;
-  u32 style;
-  i32(__stdcall *lpfnWndProc)(void *hwnd, u32 msg, u32 wparam, u32 lparam);
-  i32 cbClsExtra;
-  i32 cbWndExtra;
-  HINSTANCE__ *hInstance;
-  void *hIcon;
-  void *hCursor;
-  void *hbrBackground;
-  const char *lpszMenuName;
-  const char *lpszClassName;
-  void *hIconSm;
-};
 struct PC_MSG {
   u32 data[7];
 };
@@ -870,7 +870,7 @@ __declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
 extern "C" void *memset(void *dst, int value, unsigned int size);
 i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
 // GLOBAL: LEGOBATMAN 0x009d1154
-extern PC_WNDCLASSEXA g_pcWindowClass;
+PC_WNDCLASSEXA g_pcWindowClass;
 struct tagMSG;
 typedef tagMSG MSG;
 // GLOBAL: LEGOBATMAN 0x009d1184

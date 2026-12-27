@@ -768,12 +768,10 @@ void Unk_006f01c0(void) {}
 // FUNCTION: LEGOBATMAN 0x006f01d0
 void Unk_006f01d0(void) {}
 
-// GLOBAL: LEGOBATMAN 0x00b102d4
-extern i32 g_rndr_state_global_id;
 // FUNCTION: LEGOBATMAN 0x006f01e0
 void Unk_006f01e0(struct QfMtl *mtl, i32 plane) {}
 
-// The fog part of the render state that starts at g_rndr_state_global_id.
+// The fog part of the render state that starts at render_state.global_id.
 struct RenderStateFogView {
   i32 global_id; // 0x00
   u8 pad04[0x0e - 4];
@@ -790,24 +788,24 @@ struct RenderStateFogView {
 };
 
 static inline void NuRndrStateSetFogEnabled(i32 enabled) {
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_enabled = enabled;
-  ++(*(RenderStateFogView *)&g_rndr_state_global_id).global_id;
-  ++(*(RenderStateFogView *)&g_rndr_state_global_id).fog_id;
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_packet = 0;
+  (*(RenderStateFogView *)&render_state.global_id).fog_enabled = enabled;
+  ++(*(RenderStateFogView *)&render_state.global_id).global_id;
+  ++(*(RenderStateFogView *)&render_state.global_id).fog_id;
+  (*(RenderStateFogView *)&render_state.global_id).fog_packet = 0;
 }
 
 static inline void NuRndrStateSetFogState(f32 near_distance, f32 far_distance,
                                           i32 colour, f32 density, f32 h,
                                           f32 i) {
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_near = near_distance;
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_far = far_distance;
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_colour = colour;
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_density = density;
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_value_258 = h;
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_value_25c = i;
-  (*(RenderStateFogView *)&g_rndr_state_global_id).fog_packet = 0;
-  ++(*(RenderStateFogView *)&g_rndr_state_global_id).global_id;
-  ++(*(RenderStateFogView *)&g_rndr_state_global_id).fog_id;
+  (*(RenderStateFogView *)&render_state.global_id).fog_near = near_distance;
+  (*(RenderStateFogView *)&render_state.global_id).fog_far = far_distance;
+  (*(RenderStateFogView *)&render_state.global_id).fog_colour = colour;
+  (*(RenderStateFogView *)&render_state.global_id).fog_density = density;
+  (*(RenderStateFogView *)&render_state.global_id).fog_value_258 = h;
+  (*(RenderStateFogView *)&render_state.global_id).fog_value_25c = i;
+  (*(RenderStateFogView *)&render_state.global_id).fog_packet = 0;
+  ++(*(RenderStateFogView *)&render_state.global_id).global_id;
+  ++(*(RenderStateFogView *)&render_state.global_id).fog_id;
 }
 
 // FUNCTION: LEGOBATMAN 0x006f01f0
@@ -926,18 +924,12 @@ u8 *g_unk029dcddc;
 u8 *g_unk029dcde0;
 // GLOBAL: LEGOBATMAN 0x009a1e70
 i32 g_unk009a1e70 = 41943040;
-// GLOBAL: LEGOBATMAN 0x00b109a8
-extern u32 g_unkb109a8;
-// GLOBAL: LEGOBATMAN 0x00b109ac
-extern void **g_unkb109ac;
-// GLOBAL: LEGOBATMAN 0x00b109b0
-extern u32 g_unkb109b0;
-// GLOBAL: LEGOBATMAN 0x00b109b4
-extern void **g_unkb109b4;
-// GLOBAL: LEGOBATMAN 0x00b109b8
-extern u32 g_unkb109b8;
-// GLOBAL: LEGOBATMAN 0x00b109bc
-extern void **g_unkb109bc;
+// GLOBAL: LEGOBATMAN 0x00897bf0
+extern const i32 g_unk00897bf0 = 0x400;
+// GLOBAL: LEGOBATMAN 0x00897bf4
+extern const i32 g_unk00897bf4 = 0x400;
+// GLOBAL: LEGOBATMAN 0x00897c00
+extern const i32 g_unk00897c00 = 2;
 
 struct Unk6f0520Buf;
 struct Unk6f0520BufVtbl {
@@ -1001,7 +993,7 @@ struct SceneVideoResources {
   void **textures; // 0x14
 };
 // GLOBAL: LEGOBATMAN 0x00b109a8
-extern SceneVideoResources SceneVideoResourcesPC;
+SceneVideoResources SceneVideoResourcesPC;
 // Stand-in for 0x006e40e0 (nufile_pc.cpp): the visible empty
 // body lets VC8 keep registers across the call.
 static void NuPtlDmaSlotsExhausted006e40e0(...) {

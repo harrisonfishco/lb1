@@ -46,9 +46,8 @@ extern i32 PS2_VREZ_W;
 
 extern i32 PS2_REZ_W;
 
-struct VpDevViewF;
 // GLOBAL: LEGOBATMAN 0x029e3ae0
-extern VpDevViewF vpCurrent_29e3ae0;
+extern NUVPCURRENT vpCurrent_29e3ae0;
 
 struct RPV_PREFIX;
 // GLOBAL: LEGOBATMAN 0x009a19e8

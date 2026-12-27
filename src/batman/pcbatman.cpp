@@ -762,7 +762,9 @@ extern PC_CONTROL_ITEM *PcControlRows[];
 const char *PcControlText[670];
 extern i16 *PcControlTextIds[];
 extern char **TTab;
-extern PC_CONTROL_SCREEN PcControlScreen;
+// GLOBAL: LEGOBATMAN 0x00934230
+PC_CONTROL_SCREEN PcControlScreen;
+
 // FUNCTION: LEGOBATMAN 0x00405b60
 void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer,
                        VARIPTR *end) {
@@ -778,20 +780,14 @@ void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer,
   PcControlScreen.Register(config, buffer, end);
 }
 
-// GLOBAL: LEGOBATMAN 0x00934239
-u8 g_unk00934239 = 0;
-
 // FUNCTION: LEGOBATMAN 0x00405c70
-i32 FUN_00405c70(void) { return g_unk00934239; }
-
-// GLOBAL: LEGOBATMAN 0x0093428c
-i32 pc_ctrl_port[4] = {-1, -1, -1, -1};
+i32 FUN_00405c70(void) { return PcControlScreen.active; }
 
 // FUNCTION: LEGOBATMAN 0x00405c80
 i32 PC_CtrlConfigGetPlayerPort(i32 player) {
   if (player < 0)
     return -1;
-  return pc_ctrl_port[player];
+  return PcControlScreen.saved_ports[player];
 }
 
 extern "C" struct PC_INPUT_CONFIG *PcInput_FindConfig(u8 mask, i32 port,

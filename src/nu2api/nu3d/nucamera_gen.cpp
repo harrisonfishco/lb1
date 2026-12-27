@@ -89,7 +89,8 @@ typedef struct nucamerareflect_s { // size 0x84
 
 void NuCameraSet(i32 a);
 
-extern NUCAMERAREFLECT global_reflect;
+// GLOBAL: LEGOBATMAN 0x029f3390
+NUCAMERAREFLECT global_reflect;
 
 struct Unk7162f0Block {
   u32 d[27];

@@ -443,7 +443,7 @@ union PartVariPtr {
 // GLOBAL: LEGOBATMAN 0x00a295b0
 PARTTYPE_s part_types[128];
 // GLOBAL: LEGOBATMAN 0x00a36280
-extern PART_EMIT part_emits[40];
+PART_EMIT part_emits[40];
 // GLOBAL: LEGOBATMAN 0x00a37410
 i32 g_unk00a37410; // part_types_used
 // GLOBAL: LEGOBATMAN 0x00a37414
@@ -666,8 +666,6 @@ void *PartRTL;
 void SetPartRTLSet(u32 rtl_set) { PartRTL = (void *)rtl_set; }
 
 extern i32 part_emits_used;
-// GLOBAL: LEGOBATMAN 0x00a36280
-extern PART_EMIT part_emits[40];
 // GLOBAL: LEGOBATMAN 0x0095e15c
 extern u32 partseed;
 f32 NuRandFloatSeeded(u32 *seed);
@@ -719,24 +717,6 @@ i32 PARTLookupType(char *name) {
   return -1;
 }
 
-struct PARTEMIT_s {
-  i32 effect_id; // 0x00
-  u8 pad04[0x14 - 0x04];
-  f32 time_20; // 0x14
-  f32 time_24; // 0x18
-  f32 time_28; // 0x1c
-  u8 pad20[0x26 - 0x20];
-  char page; // 0x26
-  u8 pad27[1];
-  i32 shots_remaining; // 0x28
-  u8 pad2c[0x34 - 0x2c];
-  f32 time_34; // 0x34
-  u8 pad38[0x6c - 0x38];
-};
-
-// GLOBAL: LEGOBATMAN 0x00a3628c
-extern PARTEMIT_s part_slots[40];
-
 i32 NuStrNCmp(const char *a, const char *b, i32 n);
 
 // FUNCTION: LEGOBATMAN 0x00584b10
@@ -761,7 +741,7 @@ i32 PARTLookupTypePageOnly(char *name, i32 page) {
 i32 GetPartCount(void) {
   i32 count = 0;
   for (i32 i = 0; i < 40; ++i) {
-    if (part_slots[i].effect_id != -1)
+    if (part_emits[i].effect_id != -1)
       ++count;
   }
   return count;
@@ -869,13 +849,13 @@ i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count) {
     return -1;
   i32 index = AddPARTEffect(effect, position);
   if (index != -1) {
-    part_slots[index].shots_remaining = count;
-    part_slots[index].time_24 = partglobaltime;
-    part_slots[index].time_28 = partglobaltime +
+    part_emits[index].shots_remaining = count;
+    part_emits[index].time_24 = partglobaltime;
+    part_emits[index].time_28 = partglobaltime +
                                 part_types[effect].emission_period +
                                 NuRandFloatSeeded(&partseed) *
                                     part_types[effect].emission_period_random;
-    part_slots[index].time_20 =
+    part_emits[index].time_20 =
         partglobaltime - 1.0f / part_types[effect].emission_rate;
   }
   return index;
@@ -1466,8 +1446,8 @@ i32 edpartLoadPage(char *path, i8 mode, NUGSCN *scene) {
 void edpartStartPage(char page) {
   extern i32 edpart_page_stop[];
   for (i32 i = 0; i < 40; i++) {
-    if (part_slots[i].effect_id != -1 && part_slots[i].page == page) {
-      part_slots[i].time_34 = 9999.9f;
+    if (part_emits[i].effect_id != -1 && part_emits[i].page == page) {
+      part_emits[i].camera_distance = 9999.9f;
     }
   }
   edpart_page_stop[page] = 1;
@@ -1501,8 +1481,8 @@ void FUN_00585e20(char page) {
     }
     p += 0x198;
   }
-  char *s = (char *)part_slots;
-  while ((i32)s < (i32)&part_slots[40]) {
+  char *s = (char *)&part_emits[0].effect_id;
+  while ((i32)s < (i32)&part_emits[40].effect_id) {
     if (s[0x26] == page && *(i32 *)s != -1) {
       *(i32 *)s = -1;
       part_emits_used--;
@@ -1738,9 +1718,9 @@ PART_s *AddPart(AddPartParams *parameters) {
 // from saga-pc gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00586770
 void edpartDestroy(i32 index) {
-  if (part_slots[index].effect_id != -1) {
+  if (part_emits[index].effect_id != -1) {
     --part_emits_used;
-    part_slots[index].effect_id = -1;
+    part_emits[index].effect_id = -1;
   }
 }
 
@@ -1761,8 +1741,8 @@ void FUN_005867a0(void) {
       if (partglobaltime > part_types[idx].last_used_time + 5.0) {
         if (part_types[idx].scale != 1.0f) {
           i32 used = part_emits_used;
-          char *s = (char *)part_slots;
-          while ((i32)s < (i32)&part_slots[40]) {
+          char *s = (char *)&part_emits[0].effect_id;
+          while ((i32)s < (i32)&part_emits[40].effect_id) {
             i32 e = *(i32 *)s;
             if (e == idx && e != -1) {
               *(i32 *)s = -1;

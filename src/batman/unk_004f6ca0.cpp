@@ -1225,7 +1225,7 @@ extern i32 g_unk00961c40;
 extern i32 g_unk00961c44;
 // GLOBAL: LEGOBATMAN 0x00961c48
 i32 g_unk00961c48 = -1;
-extern u8 g_unk00961c4c;
+extern i32 g_unk00961c4c;
 extern i16 g_unk00961c54;
 extern i16 g_unk00961c58;
 extern i32 g_unk00961c50;
@@ -1303,7 +1303,7 @@ BTFixUp_s g_unk00935c28[23] = {
       (void (*)(struct bolt_s *))Torpedo_InitRicochet,
       (void (*)(struct bolt_s *))Torpedo_Scale}},
     {"flight_turret", &g_unk00961c48, {0, 0, 0, 0, 0}},
-    {"evil_turret", (i32 *)&g_unk00961c4c, {0, 0, 0, 0, 0}},
+    {"evil_turret", &g_unk00961c4c, {0, 0, 0, 0, 0}},
     {"policeboss_torp",
      (i32 *)&g_unk00961c54,
      {(void (*)(struct bolt_s *))Unk_004fd9b0,

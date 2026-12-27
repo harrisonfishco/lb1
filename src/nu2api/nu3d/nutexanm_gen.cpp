@@ -1276,7 +1276,12 @@ void NuTexAnimProcessMask(f32 frame_time, u16 mask) {
 
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
 // GLOBAL: LEGOBATMAN 0x029f3eec
-extern NUANGVEC g_unk029f3eec;
+struct Unk029f3eecHook { // as in nuanim_gen.cpp
+  void *callback;
+  void **data;
+  i32 *joints;
+};
+extern Unk029f3eecHook g_unk029f3eec;
 
 // FUNCTION: LEGOBATMAN 0x00713060
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEval)
@@ -1326,9 +1331,9 @@ void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
       NuMtxMulVU0(output, local, &matrices[object->joints[i].parent_index]);
     }
   }
-  g_unk029f3eec.x = 0;
-  g_unk029f3eec.y = 0;
-  g_unk029f3eec.z = 0;
+  g_unk029f3eec.callback = 0;
+  g_unk029f3eec.data = 0;
+  g_unk029f3eec.joints = 0;
 }
 
 struct DwaTime {

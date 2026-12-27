@@ -2550,7 +2550,7 @@ struct Unk029dcd34V {
 // GLOBAL: LEGOBATMAN 0x029dcc13
 extern u8 g_unk029dcc13;
 // GLOBAL: LEGOBATMAN 0x029dcd34
-extern struct Unk029dcd34 **g_unk029dcd34;
+struct Unk029dcd34 **g_unk029dcd34;
 // GLOBAL: LEGOBATMAN 0x029dcd38
 extern i32 g_unk029dcd38;
 // GLOBAL: LEGOBATMAN 0x029dcd40

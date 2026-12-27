@@ -1948,9 +1948,8 @@ i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object) {
 
 extern i32 vport_inval;
 
-struct VpDevViewF;
 // GLOBAL: LEGOBATMAN 0x029e3ae0
-extern VpDevViewF vpCurrent_29e3ae0;
+NUVPCURRENT vpCurrent_29e3ae0;
 
 // FUNCTION: LEGOBATMAN 0x0071a010
 i32 FUN_0071a010(i32 v) {
@@ -1965,9 +1964,6 @@ i32 FUN_0071a020(i32 v) {
   nuapi.force_shadows_on_characters = v;
   return old;
 }
-
-f32 g_vpCurrentMinZ;
-f32 g_unk029e3af4;
 
 struct Unk0071a1c0Node {
   u8 pad0[0x1a4];
@@ -2057,36 +2053,26 @@ i32 FUN_0071a1c0(Unk0071a1c0Node *node, i32 index, f32 value) {
 // FUNCTION: LEGOBATMAN 0x0071a200
 void Unk_0071a200(f32 a, f32 b) {
   vport_inval = 1;
-  g_vpCurrentMinZ = a;
-  g_unk029e3af4 = b;
+  vpCurrent_29e3ae0.min_z = a;
+  vpCurrent_29e3ae0.max_z = b;
 }
-
-// GLOBAL: LEGOBATMAN 0x029e3af8
-f32 g_unk029e3af8;
-// GLOBAL: LEGOBATMAN 0x029e3afc
-f32 g_unk029e3afc;
 
 // FUNCTION: LEGOBATMAN 0x0071a220
 void Unk_0071a220(f32 a, f32 b) {
   vport_inval = 1;
-  g_unk029e3af8 = a;
-  g_unk029e3afc = b;
+  vpCurrent_29e3ae0.center_x = a;
+  vpCurrent_29e3ae0.center_y = b;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0071a240
 void NuVpSetCurrentPortal(NUVPCURRENT *viewport) {
-  (*(NUVPCURRENT *)&vpCurrent_29e3ae0) = *viewport;
+  vpCurrent_29e3ae0 = *viewport;
   vport_inval = 1;
 }
 
-struct VpDevViewF {
-  i32 x, y, width, height;
-  f32 f[12];
-};
-
 // FUNCTION: LEGOBATMAN 0x0071a260
-void Unk_0071a260(VpDevViewF *out) { *out = vpCurrent_29e3ae0; }
+void Unk_0071a260(NUVPCURRENT *out) { *out = vpCurrent_29e3ae0; }
 
 static void Unk_006fcec0(...) {}
 void Unk_HookUser_006fcec0_nuportal(void *p) { Unk_006fcec0(p); }
@@ -2429,6 +2415,7 @@ static i32 clipPartialPortal(NUPORTAL *portal, NuPortalVisRoom *room,
 }
 
 i16 NuPortalRoomsVisited[16];
+// GLOBAL: LEGOBATMAN 0x029f2e4c
 extern i16 NuPortalCameraRoom;
 
 // FUNCTION: LEGOBATMAN 0x00731370

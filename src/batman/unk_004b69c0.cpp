@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/menu_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -36,7 +37,6 @@ static i32 MissionMenuSelection;   // 0x009cb024
 static f32 MissionIconTargetX[20]; // 0x009cafd0
 static f32 MissionIconX[20];       // 0x009caf80
 
-struct MENU;
 // GLOBAL: LEGOBATMAN 0x00aca82c
 extern u8 LevLock[16];
 extern f32 LevTime[];
@@ -48,7 +48,6 @@ struct GAMEMENU_s;
 extern GAMEMENU_s GameMenu[10];
 struct TIMER_s;
 extern TIMER_s JoinInTimer;
-struct menu_s;
 void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
 struct TIMER_s;
@@ -455,10 +454,6 @@ void MenuDrawMissions(MENU *menu) {
                         back1, -1, status1);
 }
 
-struct MENU {
-  f32 menu_time;
-};
-
 struct WORLDINFO_s;
 void CompleteLevel(WORLDINFO_s *world);
 void PlaySfx(char *name, nuvec_s *position);
@@ -513,7 +508,6 @@ struct Unk4b7890Obj {
   u8 mode;
 };
 void SetBonusWinner(i32 player);
-struct menu_s;
 extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 void ResetGameMessages(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);

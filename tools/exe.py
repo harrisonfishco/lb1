@@ -39,6 +39,8 @@ LIBS = ("kernel32 user32 gdi32 advapi32 shell32 ole32 oleaut32 uuid winmm ws2_32
         "wbemuuid d3d9 d3dx9 dxerr9 dsound dinput8 xinput dxguid").split()
 FLAGS = ("/nologo /machine:x86 /subsystem:windows /base:0x400000 /fixed /incremental:no /manifest:no "
          "/opt:noref /opt:noicf").split()
+# ResetPlayer (src/batman/unk_0041d1c0.cpp) only matches when it calls its file's copy by another name
+ALIASES = {"?FUN_0041d1e0@@YAMH@Z": "?NuSinApprox@@YAMH@Z"}
 
 I386 = 0x14C  # IMAGE_FILE_MACHINE_I386
 EXTERNAL = 2
@@ -105,7 +107,8 @@ def link(objects, exe):
     files = [obj for _, obj in objects] + [NVAPI, bink_library(match.BUILD / "exe-binkw32.lib")]
     response = match.BUILD / "exe-link.rsp"
     response.write_text("\n".join([
-        *FLAGS, f'/out:"Z:{exe}"', f'/map:"Z:{exe.with_suffix(".map")}"', "/nodefaultlib:libc",
+        *FLAGS, *(f"/alternatename:{name}={real}" for name, real in ALIASES.items()),
+        f'/out:"Z:{exe}"', f'/map:"Z:{exe.with_suffix(".map")}"', "/nodefaultlib:libc",
         *(f'/libpath:"Z:{path}"' for path in LIBPATH), *(f'"Z:{file}"' for file in files),
         *(f"{lib}.lib" for lib in LIBS)]))
     exe.unlink(missing_ok=True)
