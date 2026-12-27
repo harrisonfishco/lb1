@@ -36,6 +36,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "opensagadev/lb1")
+MAINTAINER = "wasdhjklxyz"  # the person; REPO's owner is an organisation, which cannot review or be assigned
 BOT = "lb1-alfred[bot]"
 HOME = Path(os.environ.get("ALFRED_HOME", Path.home() / ".config/lb1-alfred"))
 SITE = "https://lb1.dev"
@@ -156,7 +157,8 @@ REFRESH_STALE = "`main` has caught up with this, so it is no longer wanted. I ha
 # Nothing judges brain/, which agents take instructions from
 ROOTS = ("src/",)
 TRUSTED_ROOTS = ("src/", "brain/")
-TRUSTED = ("OWNER", "MEMBER", "COLLABORATOR")
+# the permissions that make someone trusted: the right to push here (GitHub says maintain as write)
+TRUSTED = ("admin", "write")
 # what makes GitHub start no workflow for a commit
 SKIP = re.compile(r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks", re.I)
 # the lines of a PR's commit messages that the squash keeps (tools/progress.py models_of)
@@ -388,13 +390,14 @@ def post(n, notes, said):
 
 def ask_review(pr):
     """Put the maintainer on a PR that waits for him, once per head commit. Drafts wait."""
-    owner, n = REPO.split("/")[0], pr["number"]
-    if pr["draft"] or pr["user"]["login"] == owner or owner in {r["login"] for r in pr["requested_reviewers"]}:
+    n = pr["number"]
+    if pr["draft"] or pr["user"]["login"] == MAINTAINER or \
+            MAINTAINER in {r["login"] for r in pr["requested_reviewers"]}:
         return
-    if any(r["user"] and r["user"]["login"] == owner and r["commit_id"] == pr["head"]["sha"]
+    if any(r["user"] and r["user"]["login"] == MAINTAINER and r["commit_id"] == pr["head"]["sha"]
            for r in api(f"pulls/{n}/reviews?per_page=100")):
         return
-    write(f"pulls/{n}/requested_reviewers", "POST", reviewers=[owner])
+    write(f"pulls/{n}/requested_reviewers", "POST", reviewers=[MAINTAINER])
 
 
 def tree(sha):
@@ -407,8 +410,15 @@ def named(roots):
     return " and ".join(f"`{r}`" for r in roots)
 
 
+@lru_cache
+def trusted(login):
+    """Not by author_association: on an organisation's repo that says MEMBER of
+    anyone in it, whatever they may do here, and hides a private membership."""
+    return api(f"collaborators/{login}/permission")["permission"] in TRUSTED
+
+
 def roots_for(pr):
-    return TRUSTED_ROOTS if pr["author_association"] in TRUSTED else ROOTS
+    return TRUSTED_ROOTS if trusted(pr["user"]["login"]) else ROOTS
 
 
 def needs_review(pr, against):
@@ -442,7 +452,7 @@ def needs_review(pr, against):
         return CACHED.format(ref=ref)
     last = {}
     for r in pages(f"pulls/{n}/reviews"):
-        if r["user"] and r["author_association"] in TRUSTED and r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+        if r["user"] and r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED") and trusted(r["user"]["login"]):
             last[r["user"]["login"]] = r["state"]
     if objected := [who for who, state in last.items() if state == "CHANGES_REQUESTED"]:
         return OBJECTED.format(who=objected[0])
@@ -647,7 +657,7 @@ def audit():
         write(f"issues/{opened[0]['number']}/comments", "POST", body=AUDIT_AGAIN.format(sha=sha7, log=log))
     else:
         write("issues", "POST", title=AUDIT_TITLE, body=AUDIT_BODY.format(sha=sha7, log=log),
-              labels=["audit"], assignees=[REPO.split("/")[0]])
+              labels=["audit"], assignees=[MAINTAINER])
     # last: the rest should not wait on it
     try:
         write(f"statuses/{sha}", "POST", context="exe", state="success" if ok else "failure",
