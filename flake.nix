@@ -4,7 +4,7 @@
     systems.url = "github:nix-systems/default";
     # the submodule tools/decomp-tools, which a flake doesn't see: the same version
     decomp-tools = {
-      url = "github:opensagadev/decomp-tools/v42";
+      url = "github:opensagadev/decomp-tools/v43";
       flake = false;
     };
   };
