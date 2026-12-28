@@ -173,6 +173,12 @@ extern i32 EDITBUFFERENDSIZE;
 variptr_u permbuffer_ptr = {0};
 // GLOBAL: LEGOBATMAN 0x00a958a8
 variptr_u permbuffer_end = {0};
+struct nugscn_s;
+// GLOBAL: LEGOBATMAN 0x00a958ac
+nugscn_s *things_scene = 0;
+struct nugscn_s;
+// GLOBAL: LEGOBATMAN 0x00a958b4
+nugscn_s *g_unk00a958b4 = 0;
 // GLOBAL: LEGOBATMAN 0x00a958b8
 VARIPTR characterbuffer_base = {0};
 // GLOBAL: LEGOBATMAN 0x00a958bc

@@ -531,10 +531,15 @@ extern i32 g_unk029f45f4;
 // The material pool and its size. Only NuMtlInitEx (0x007349e0) and the
 // allocator below use them; both compile to the original only with them private
 // to the file.
-// GLOBAL: LEGOBATMAN 0x029ee864
-static u8 *g_unk029ee864;
 // GLOBAL: LEGOBATMAN 0x029f189c
-static i32 g_unk029f189c;
+static i32 g_unk029f189c = 0;
+Blk8 g_unk029f1920 = {0};
+// GLOBAL: LEGOBATMAN 0x029f1940
+numoviegrabinfo_s g_unk029f1940 = {0};
+// GLOBAL: LEGOBATMAN 0x029f1a60
+static TbView *g_timeBarTable[16] = {0};
+// GLOBAL: LEGOBATMAN 0x029f1aac
+static i32 *g_unk029f1aac = 0;
 
 // The word at NUMTL_PS +0x1f0.
 struct MtlPSFlags1f0 {
@@ -746,10 +751,8 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
 void SetUnk009a7280(int v) { g_unk_009a7280 = v; }
 // GLOBAL: LEGOBATMAN 0x029ee878
 extern i32 g_unk029ee878;
-// GLOBAL: LEGOBATMAN 0x029f1aac
-static i32 *g_unk029f1aac = 0;
-// GLOBAL: LEGOBATMAN 0x029e6510
-static i32 g_unk029e6510 = 0;
+// GLOBAL: LEGOBATMAN 0x029e6520
+Unk00723da0Entry g_unk029e6520[16] = {0};
 void NuTexCreatePS(NUNATIVETEX *tex);
 
 struct nulst_s;
@@ -758,7 +761,6 @@ nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node);
 void NuLstFree(nulstnode_s *node);
 struct Unk71fe90Obj;
 void NuDisplayListDestroyMtl(Unk71fe90Obj *obj);
-struct nulst_s *g_unk029f4644;
 struct nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer,
                                 VARIPTR end, int alignment);
 

@@ -89,8 +89,6 @@ Unk0062c340Entry g_unk0062c340Table[39] = {
     {6, 0x0, "GLOW_TRANSFORM_BLOW"},
     {2, 0x0, "GLOW_GRABTHROW"},
     {2, 0x2, 0}};
-// GLOBAL: LEGOBATMAN 0x00acd7fc
-u8 *g_unk00acd7fc = 0;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0062be60

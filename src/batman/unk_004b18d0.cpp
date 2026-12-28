@@ -206,7 +206,7 @@ i32 g_unk009cadf0[15] = {0};
 // GLOBAL: LEGOBATMAN 0x009cae2c
 i32 g_unk009cae2c = 0; // ShowPlayerCoordinate
 // GLOBAL: LEGOBATMAN 0x009cae30
-extern "C" extern "C" i32 g_unk009cae30 = 0;
+extern "C" i32 g_unk009cae30 = 0;
 // GLOBAL: LEGOBATMAN 0x009cae34
 i32 g_unk009cae34 = 0;
 // GLOBAL: LEGOBATMAN 0x009cae38

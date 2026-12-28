@@ -2490,11 +2490,11 @@ i32 g_unk0095df3c = 6;
 // GLOBAL: LEGOBATMAN 0x0095df40
 i32 debris_update_delay = 3;
 // GLOBAL: LEGOBATMAN 0x00968c74
-f32 g_unk00968c74 = 4.0f;
+extern f32 g_unk00968c74;
 // GLOBAL: LEGOBATMAN 0x00a0f9d0
-DEBRIS_CHUNK_CONTROL *debris_chunk_controls = 0;
+extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
 // GLOBAL: LEGOBATMAN 0x00a0f9d4
-i32 freedebchkptr = 0;
+extern i32 freedebchkptr;
 // GLOBAL: LEGOBATMAN 0x00a28c6c
 i32 debris_suspended = 0;
 // GLOBAL: LEGOBATMAN 0x00a28c78

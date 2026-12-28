@@ -97,9 +97,9 @@ extern f32 g_unk00acb078;
 // GLOBAL: LEGOBATMAN 0x00acb07c
 extern f32 g_unk00acb07c;
 // GLOBAL: LEGOBATMAN 0x00a96040
-TIMER g_unk00a96040;
+extern TIMER g_unk00a96040;
 // GLOBAL: LEGOBATMAN 0x00a95fd0
-TIMER g_unk00a95fd0;
+extern TIMER g_unk00a95fd0;
 // GLOBAL: LEGOBATMAN 0x009cca68
 extern i32 g_unk009cca68;
 // GLOBAL: LEGOBATMAN 0x00a9607c
@@ -107,15 +107,18 @@ extern f32 g_unk00a9607c;
 
 extern i32 Paused;
 extern i32 screendump;
-TIMER PauseTimer;
-TIMER g_unk00a96060;
+extern TIMER PauseTimer;
+extern TIMER g_unk00a96060;
 struct TIMER_s;
-TIMER_s JoinInTimer;
+extern TIMER_s JoinInTimer;
 extern i32 CUTSTOPGAME;
 extern i32 g_unk00a97d34;
 extern GameObject_s *Player[8];
-TIMER g_unk00a95fa4;
-TIMER g_unk00a96050;
+TIMER g_unk00a95fa4 = {0};
+TIMER PauseTimer = {0};
+// GLOBAL: LEGOBATMAN 0x00a95fd0
+TIMER g_unk00a95fd0 = {0};
+extern TIMER g_unk00a96050;
 extern i32 BonusWinner;
 extern TIMER SuperStoryTimer;
 extern i32 ChallengeMode;
@@ -127,7 +130,7 @@ extern MISSIONSYS *MissionSys;
 extern i32 netclient;
 // GLOBAL: LEGOBATMAN 0x00a96008
 extern f32 DoubleScoreTime;
-TIMER g_unk00a95ff0;
+TIMER g_unk00a95ff0 = {0};
 extern i32 menu_flash;
 // GLOBAL: LEGOBATMAN 0x00a97c58
 extern f32 MainRenderTargetTime;
@@ -229,7 +232,12 @@ void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a96000
-MAINFRAMECOUNTERS MainFrameCounters;
+MAINFRAMECOUNTERS MainFrameCounters = {0};
+TIMER_s JoinInTimer = {0};
+// GLOBAL: LEGOBATMAN 0x00a96040
+TIMER g_unk00a96040 = {0};
+TIMER g_unk00a96050 = {0};
+TIMER g_unk00a96060 = {0};
 
 // from saga-pc legoapi/timing.cpp
 // FUNCTION: LEGOBATMAN 0x005a15b0

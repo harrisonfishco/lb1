@@ -13039,7 +13039,7 @@ i32 RotDiff(u16 current, u16 target);
 // GLOBAL: LEGOBATMAN 0x0093b140
 extern f32 g_unk0093b140;
 // GLOBAL: LEGOBATMAN 0x0093b140
-f32 g_unk0093b140 = 0.1f;
+extern f32 g_unk0093b140;
 
 // FUNCTION: LEGOBATMAN 0x00469d80
 i32 FUN_00469d80(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet) {
@@ -18316,7 +18316,7 @@ extern struct nugspline_s *script_spline_selected;
 extern u32 g_unk009c61d4;
 
 // GLOBAL: LEGOBATMAN 0x0093af74
-f32 g_unk0093af74 = 1.0f;
+extern f32 g_unk0093af74;
 // GLOBAL: LEGOBATMAN 0x0093af88
 f32 g_alertConstA = 10.0f;
 // GLOBAL: LEGOBATMAN 0x0093af8c
@@ -18361,6 +18361,8 @@ f32 guided_start_time = 0.5f;
 i32 guided_rotate_speed = 240000;
 // GLOBAL: LEGOBATMAN 0x0093b130
 f32 test_missile_scale = 8.0f;
+// GLOBAL: LEGOBATMAN 0x0093b140
+f32 g_unk0093b140 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x0093b148
 AICONDITIONENTRY_s g_unk0093b148[220] = {
     {"GlynTest", (void *)Condition_GlynTest, 0},
@@ -18979,6 +18981,8 @@ float g_unk009c5b50[1] = {0};
 i32 g_unk009c5b54 = 0;
 // GLOBAL: LEGOBATMAN 0x009c5b58
 u8 aicreature_sets_alive[16] = {0};
+// GLOBAL: LEGOBATMAN 0x009c5b68
+Unk448a10Row g_unk009c5b68[8] = {0};
 // GLOBAL: LEGOBATMAN 0x009c5fa8
 f32 party_follow_offsets[8] = {0};
 // GLOBAL: LEGOBATMAN 0x009c5fc8

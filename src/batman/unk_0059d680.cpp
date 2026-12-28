@@ -20,28 +20,17 @@ extern char *g_unk0099e3f0;
 extern char *g_unk0099e3f4;
 extern char *g_unk0099e3f8;
 extern char *g_unk0099e3fc;
-extern LANGUAGEDATA g_unk0095ec80[];
 
-// GLOBAL: LEGOBATMAN 0x0095eb70
-char *txtpath_ENGLISH = "english";
-// GLOBAL: LEGOBATMAN 0x0095eb74
-char *txtpath_eb74 = "french";
-// GLOBAL: LEGOBATMAN 0x0095eb78
-char *txtpath_eb78 = "german";
-// GLOBAL: LEGOBATMAN 0x0095eb7c
-char *txtpath_eb7c = "italian";
-// GLOBAL: LEGOBATMAN 0x0095eb80
-char *txtpath_eb80 = "spanish";
-// GLOBAL: LEGOBATMAN 0x0095eb84
-char *txtpath_eb84 = "danish";
-// GLOBAL: LEGOBATMAN 0x0095eb88
-char *txtpath_eb88 = "japanese";
-// GLOBAL: LEGOBATMAN 0x0095eb8c
-i32 Text_Language = 2;
-// GLOBAL: LEGOBATMAN 0x0095eb90
-LANGUAGEDATA *Text_LanguageList = g_unk0095ec80;
-// GLOBAL: LEGOBATMAN 0x0095eb94
-i32 LANGUAGECOUNT = 6;
+extern char *txtpath_ENGLISH;
+extern char *txtpath_eb74;
+extern char *txtpath_eb78;
+extern char *txtpath_eb7c;
+extern char *txtpath_eb80;
+extern char *txtpath_eb84;
+extern char *txtpath_eb88;
+extern i32 Text_Language;
+extern LANGUAGEDATA *Text_LanguageList;
+extern i32 LANGUAGECOUNT;
 // The default language list (Text_LanguageList points here).
 // GLOBAL: LEGOBATMAN 0x0095ec80
 LANGUAGEDATA g_unk0095ec80[] = {{2, g_unk0099e3e8},

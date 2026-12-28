@@ -146,17 +146,17 @@ extern char MenuHeader[];
 struct menu_s;
 void APIMenuDrawMemCardSlots(struct menu_s *menu, f32 y);
 // GLOBAL: LEGOBATMAN 0x0099e3ac
-void (*drawslotsfn)(struct menu_s *, f32) = APIMenuDrawMemCardSlots;
+extern void (*drawslotsfn)(struct menu_s *, f32);
 // GLOBAL: LEGOBATMAN 0x0099e3c4
-f32 MenuTextScale = 0.5f;
+extern f32 MenuTextScale;
 // GLOBAL: LEGOBATMAN 0x0099e3d4
 static u8 MENUHEADERG = 0x7f;
 // GLOBAL: LEGOBATMAN 0x0099e3d5
 static u8 MENUHEADERB = 0xff;
 // GLOBAL: LEGOBATMAN 0x0099e42c
-unsigned short *g_txt_GEN_SAVEGAME = (unsigned short *)"Save Game";
+extern unsigned short *g_txt_GEN_SAVEGAME;
 // GLOBAL: LEGOBATMAN 0x0099e474
-unsigned short *g_txt_GEN_NEWSAVE = (unsigned short *)"New Save";
+extern unsigned short *g_txt_GEN_NEWSAVE;
 // GLOBAL: LEGOBATMAN 0x00ad6978
 static i32 header_g = 0;
 // GLOBAL: LEGOBATMAN 0x00ad6984
@@ -624,7 +624,7 @@ extern i32 MENUSFX_MENUNOENTRY;
 
 extern i32 SAVESLOTS;
 
-i32 Menu_InHeaderSave;
+extern i32 Menu_InHeaderSave;
 
 extern i32 MENUSFX_MENUMOVE;
 extern i32 g_unk0099e394;
@@ -1185,21 +1185,21 @@ extern i32 saveload_savepresent;
 // GLOBAL: LEGOBATMAN 0x00ad742c
 extern i32 memcard_slotsused;
 // GLOBAL: LEGOBATMAN 0x00ad72d4
-i32 MenuSaveOccurred;
+extern i32 MenuSaveOccurred;
 // GLOBAL: LEGOBATMAN 0x00ad7404
 extern i32 memcard_cardchanged;
 // GLOBAL: LEGOBATMAN 0x00ad7320
-i32 Menu_DisableCancel;
+extern i32 Menu_DisableCancel;
 // GLOBAL: LEGOBATMAN 0x00ad72ec
-i32 Menu_InSaveFlow;
+extern i32 Menu_InSaveFlow;
 // GLOBAL: LEGOBATMAN 0x00ad72fc
-i32 Menu_LastFlow;
+extern i32 Menu_LastFlow;
 // GLOBAL: LEGOBATMAN 0x00ad7324
-i32 lastslot;
+extern i32 lastslot;
 // GLOBAL: LEGOBATMAN 0x00ad7328
-i32 slideright;
+extern i32 slideright;
 // GLOBAL: LEGOBATMAN 0x00ad732c
-i32 slideleft;
+extern i32 slideleft;
 
 // FUNCTION: LEGOBATMAN 0x006c0240
 void MenuEnterSave(MENU *menu) {
@@ -2303,10 +2303,14 @@ i32 MENUSFX_MENUNOENTRY = -1;
 i32 g_enableButtonPrompts = 1;
 // GLOBAL: LEGOBATMAN 0x0099e3a4
 f32 g_menuPromptAlphaMin = 0.3f;
+// GLOBAL: LEGOBATMAN 0x0099e3ac
+void (*drawslotsfn)(struct menu_s *, f32) = APIMenuDrawMemCardSlots;
 // GLOBAL: LEGOBATMAN 0x0099e3b4
 f32 MenuTopY = 0.8f;
 // GLOBAL: LEGOBATMAN 0x0099e3b8
 f32 MENUBOTY = -0.75f;
+// GLOBAL: LEGOBATMAN 0x0099e3c4
+f32 MenuTextScale = 0.5f;
 // GLOBAL: LEGOBATMAN 0x0099e3cc
 f32 MENUDY = -0.10664f;
 // GLOBAL: LEGOBATMAN 0x0099e3d0
@@ -2365,6 +2369,8 @@ unsigned short *g_txt_GEN_EMPTY = (unsigned short *)"Empty";
 unsigned short *g_txt_GEN_NOSPACE = (unsigned short *)"No Space";
 // GLOBAL: LEGOBATMAN 0x0099e428
 unsigned short *g_txt_GEN_CONTINUE = (unsigned short *)"Continue";
+// GLOBAL: LEGOBATMAN 0x0099e42c
+unsigned short *g_txt_GEN_SAVEGAME = (unsigned short *)"Save Game";
 // GLOBAL: LEGOBATMAN 0x0099e430
 unsigned short *apitxt_LOADGAME = (unsigned short *)"Load Game";
 // GLOBAL: LEGOBATMAN 0x0099e434
@@ -2407,6 +2413,8 @@ unsigned short *apitxt_DOYOUWANTTOABORTFORMAT =
 // GLOBAL: LEGOBATMAN 0x0099e470
 unsigned short *g_txt_GEN_CONTINUEWITHOUTSAVING =
     (unsigned short *)"Continue without Saving";
+// GLOBAL: LEGOBATMAN 0x0099e474
+unsigned short *g_txt_GEN_NEWSAVE = (unsigned short *)"New Save";
 // GLOBAL: LEGOBATMAN 0x0099e478
 unsigned short *g_txt_GEN_CONTINUEWITHOUTLOADING =
     (unsigned short *)"Continue without loading";
@@ -2493,6 +2501,8 @@ i32 MenuStopDraw = 0;
 i32 MenuLoadOccurred = 0;
 // GLOBAL: LEGOBATMAN 0x00ad72d0
 i32 MenuLoadStarted = 0;
+// GLOBAL: LEGOBATMAN 0x00ad72d4
+i32 MenuSaveOccurred = 0;
 // GLOBAL: LEGOBATMAN 0x00ad72d8
 i32 MenuResult = 0;
 // GLOBAL: LEGOBATMAN 0x00ad72dc
@@ -2503,10 +2513,15 @@ i32 g_unk00ad72e0 = 0;
 i32 MenuASCancelFinished = 0;
 // GLOBAL: LEGOBATMAN 0x00ad72e8
 i32 MenuValidated = 0;
+// GLOBAL: LEGOBATMAN 0x00ad72ec
+i32 Menu_InSaveFlow = 0;
 // GLOBAL: LEGOBATMAN 0x00ad72f0
 i32 g_unk00ad72f0 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad72f4
 i32 g_unk00ad72f4 = 0;
+i32 Menu_InHeaderSave = 0;
+// GLOBAL: LEGOBATMAN 0x00ad72fc
+i32 Menu_LastFlow = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7300
 f32 MenuAlpha = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad7304
@@ -2523,6 +2538,14 @@ f32 menu_pulsate = 0.0f;
 void (*predrawfn)(menu_s *menu) = 0;
 // GLOBAL: LEGOBATMAN 0x00ad731c
 i32 MenuDrawDropShadows = 0;
+// GLOBAL: LEGOBATMAN 0x00ad7320
+i32 Menu_DisableCancel = 0;
+// GLOBAL: LEGOBATMAN 0x00ad7324
+i32 lastslot = 0;
+// GLOBAL: LEGOBATMAN 0x00ad7328
+i32 slideright = 0;
+// GLOBAL: LEGOBATMAN 0x00ad732c
+i32 slideleft = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7330
 NUMTL *MenuFadeMtl = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7334

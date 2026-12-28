@@ -14,13 +14,16 @@
 #include "worldinfo_unk.h"
 #include <string.h>
 // GLOBAL: LEGOBATMAN 0x009ceaf0
-Unk507d70Turret g_unk507d70_turrets[3];
+Unk507d70Turret g_unk507d70_turrets[3] = {0};
+struct Unk507d70Anim;
+// GLOBAL: LEGOBATMAN 0x009ceb68
+Unk507d70Anim *g_unk507d70_anims[3] = {0};
 // GLOBAL: LEGOBATMAN 0x009ceb88
-Searchlight g_unk009ceb88;
+extern Searchlight g_unk009ceb88;
 // GLOBAL: LEGOBATMAN 0x009cebb0
-Searchlight g_unk009cebb0;
+extern Searchlight g_unk009cebb0;
 // GLOBAL: LEGOBATMAN 0x009cebd8
-Searchlight g_unk009cebd8;
+extern Searchlight g_unk009cebd8;
 
 // FUNCTION: LEGOBATMAN 0x00506e80
 static f32 NuFabs(f32 f);
@@ -475,15 +478,19 @@ extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s LevHSpecial[88];
-// GLOBAL: LEGOBATMAN 0x009ceb68
-Unk507d70Anim *g_unk507d70_anims[3];
 
 // GLOBAL: LEGOBATMAN 0x009ceb7c
-extern i32 g_unk507d70_boss_state;
+i32 g_unk507d70_boss_state = 0;
 // GLOBAL: LEGOBATMAN 0x009ceb80
-extern AIAREA_s *g_unk507d70_boss_area;
+AIAREA_s *g_unk507d70_boss_area = 0;
 // GLOBAL: LEGOBATMAN 0x009ceb84
-extern GIZAIMESSAGE_s *g_unk507d70_attack_message;
+GIZAIMESSAGE_s *g_unk507d70_attack_message = 0;
+// GLOBAL: LEGOBATMAN 0x009ceb88
+Searchlight g_unk009ceb88 = {0};
+// GLOBAL: LEGOBATMAN 0x009cebb0
+Searchlight g_unk009cebb0 = {0};
+// GLOBAL: LEGOBATMAN 0x009cebd8
+Searchlight g_unk009cebd8 = {0};
 
 // FUNCTION: LEGOBATMAN 0x00507d70
 void EvilHarbourC_Reset(WORLDINFO_s *world) {
@@ -830,7 +837,7 @@ struct TRENCHRUN_s { // size 0x20
   nuhspecial_s heli_bomb; // 0x14
 };
 // GLOBAL: LEGOBATMAN 0x009ceacc
-extern TRENCHRUN_s trenchrun;
+TRENCHRUN_s trenchrun = {0};
 
 struct GIZAIMESSAGE_s {
   u8 pad0[0x28];
@@ -863,7 +870,7 @@ struct EvilArcticCState {
   char *f74;                  // 0x74
 };
 // GLOBAL: LEGOBATMAN 0x009cec00
-extern EvilArcticCState g_unk009cec00;
+EvilArcticCState g_unk009cec00 = {0};
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x009ca180
@@ -894,7 +901,7 @@ struct Unk509160State {       // size 0x70
   NuDynamicLight *light;      // 0x6c
 };
 // GLOBAL: LEGOBATMAN 0x009cec88
-Unk509160State g_unk009cec88;
+extern Unk509160State g_unk009cec88;
 
 struct AILOCATORSET_s;
 
@@ -1198,7 +1205,7 @@ struct Unk5103a0Obj {
 // GLOBAL: LEGOBATMAN 0x0093653c
 extern i16 id_BULLDOZER;
 // GLOBAL: LEGOBATMAN 0x009cec78
-extern Unk0050b6a0Obj *g_unk009cec78;
+Unk0050b6a0Obj *g_unk009cec78 = 0;
 // GLOBAL: LEGOBATMAN 0x009ceaec
 extern Unk0050b6a0Obj *g_unk009ceaec;
 extern f32 g_unk0094562c;
@@ -1267,6 +1274,7 @@ struct View50b7f0Cam {
   f32 f28;
 };
 
+// GLOBAL: LEGOBATMAN 0x009cec80
 extern f32 g_unk009cec80;
 extern f32 g_unk009455e8;
 extern f32 g_unk009455f0;
@@ -1295,7 +1303,11 @@ i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 extern u32 g_unk0095f730;
 
 // GLOBAL: LEGOBATMAN 0x009cec7c
-static u8 g_unk009cec7c;
+static u8 g_unk009cec7c = 0;
+// GLOBAL: LEGOBATMAN 0x009cec80
+f32 g_unk009cec80 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009cec88
+Unk509160State g_unk009cec88 = {0};
 // GLOBAL: LEGOBATMAN 0x00945620
 static f32 g_unk00945620 = 16.0f;
 // GLOBAL: LEGOBATMAN 0x00945628

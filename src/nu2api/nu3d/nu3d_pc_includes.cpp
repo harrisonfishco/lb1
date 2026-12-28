@@ -5,6 +5,9 @@
 
 // The header hooks. 40d0 is empty; the calls stay because nutex_pc.cpp passes
 // it arguments. 40e0 keeps its calls through the store to its own local.
+struct NuTexAnmProg;
+// GLOBAL: LEGOBATMAN 0x029f1888
+extern NuTexAnmProg *g_texAnmProg;
 // FUNCTION: LEGOBATMAN 0x006e40d0
 void Unk_006e40d0(...) {}
 

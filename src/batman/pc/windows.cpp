@@ -153,7 +153,7 @@ char PcFilePath[256] = {0};
 // GLOBAL: LEGOBATMAN 0x009d1698
 char PcFileDirectory[256] = {0};
 // GLOBAL: LEGOBATMAN 0x02a1a000
-HWND g_nuPCWindow = NULL;
+extern HWND g_nuPCWindow;
 
 // FUNCTION: LEGOBATMAN 0x005262c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

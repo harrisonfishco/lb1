@@ -44,11 +44,11 @@ typedef struct WORLDINFO_s {
   u8 pad51f4[0x53c8 - 0x51f4];
 } WORLDINFO;
 // GLOBAL: LEGOBATMAN 0x00a958c4
-NUGSCN *vehicle_scene;
+NUGSCN *vehicle_scene = 0;
 // GLOBAL: LEGOBATMAN 0x00a958c8
-NUGSCN *area_scene;
+NUGSCN *area_scene = 0;
 // GLOBAL: LEGOBATMAN 0x00a958cc
-NUGSCN *big_icon_scene;
+NUGSCN *big_icon_scene = 0;
 extern WORLDINFO_s *WORLD;
 
 typedef struct nupad_s nupad_s;
@@ -868,6 +868,10 @@ extern nugscn_s *g_unk00a958b4;
 u32 g_unk0095f724 = 2048;
 // GLOBAL: LEGOBATMAN 0x0095f728
 u32 g_unk0095f728 = 64;
+// GLOBAL: LEGOBATMAN 0x0095f72c
+u32 g_unk0095f72c = 128;
+// GLOBAL: LEGOBATMAN 0x0095f730
+u32 g_unk0095f730 = 32;
 // GLOBAL: LEGOBATMAN 0x0095f734
 u32 g_unk0095f734 = 16;
 // GLOBAL: LEGOBATMAN 0x0095f738
@@ -895,8 +899,8 @@ u32 g_unk0095f77c = 16;
 // GLOBAL: LEGOBATMAN 0x0095f780
 f32 g_unk0095f780 = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00a958ac
-nugscn_s *things_scene = 0;
+extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x00a958b0
 void *things_terrain = 0;
 // GLOBAL: LEGOBATMAN 0x00a958b4
-nugscn_s *g_unk00a958b4 = 0;
+extern nugscn_s *g_unk00a958b4;

@@ -11,7 +11,7 @@ struct BOLT_s;
 // GLOBAL: LEGOBATMAN 0x00960114
 i32 gizmoerrorlogsize = 2048;
 // GLOBAL: LEGOBATMAN 0x00960240
-i32 GizmoInfoVersion = 4;
+extern i32 GizmoInfoVersion;
 // GLOBAL: LEGOBATMAN 0x00ac744c
 struct bolt_s;
 struct NUGSCN_s;
@@ -74,6 +74,8 @@ ADDGIZMOTYPE Default_ADDGIZMOTYPE = {
     -1,
     {NULL, NULL, NULL, NULL, NULL, NULL, NULL, DefaultGizmo_GetOutput,
      DefaultGizmo_GetOutputName, DefaultGizmo_GetNumOutputs}};
+// GLOBAL: LEGOBATMAN 0x00960240
+i32 GizmoInfoVersion = 4;
 
 // from saga legoapi/gizmo/base/gizmo.cpp
 // FUNCTION: LEGOBATMAN 0x005bbaf0

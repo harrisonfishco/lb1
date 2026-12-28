@@ -14,12 +14,41 @@
 #include "../nu2api/numusic/numusic_unk.h"
 #include "credits_unk.h"
 #include "leveldata_unk.h"
+#include "nufpjmp_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
 struct nufpcomjmp_s;
 
 struct LEVELSPLINE;
+// GLOBAL: LEGOBATMAN 0x00963084
+i32 g_unk00963084 = -1;
+// GLOBAL: LEGOBATMAN 0x00963088
+i32 g_unk00963088 = -1;
+// GLOBAL: LEGOBATMAN 0x0096308c
+i32 g_unk0096308c = -1;
+// GLOBAL: LEGOBATMAN 0x00963090
+i32 g_unk00963090 = -1;
+// GLOBAL: LEGOBATMAN 0x00963094
+i32 g_unk00963094 = -1;
+// GLOBAL: LEGOBATMAN 0x009630a4
+i32 g_unk009630a4 = -1;
+// GLOBAL: LEGOBATMAN 0x009630ac
+i32 g_unk009630ac = -1;
+// GLOBAL: LEGOBATMAN 0x009630b0
+i32 g_unk009630b0 = -1;
+// GLOBAL: LEGOBATMAN 0x009630b4
+i32 g_unk009630b4 = -1;
+// GLOBAL: LEGOBATMAN 0x009630b8
+i32 g_unk009630b8 = -1;
+// GLOBAL: LEGOBATMAN 0x009630bc
+i32 g_unk009630bc = -1;
+// GLOBAL: LEGOBATMAN 0x009630c0
+i32 g_unk009630c0 = -1;
+// GLOBAL: LEGOBATMAN 0x009630cc
+i32 g_unk009630cc = -1;
+// GLOBAL: LEGOBATMAN 0x009630d0
+f32 g_unk009630d0 = 0.8f;
 // GLOBAL: LEGOBATMAN 0x00963184
 i32 g_unk00963184 = 100;
 // GLOBAL: LEGOBATMAN 0x00963188
@@ -30,6 +59,16 @@ i32 levspl_i_startcam = -1;
 i32 g_unk00963190 = -1;
 // GLOBAL: LEGOBATMAN 0x00963194
 i32 PlayerStartSplineIndex = -1;
+// GLOBAL: LEGOBATMAN 0x00963198
+i32 LEVOBJREF_FIRSTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x0096319c
+i32 LEVOBJREF_LASTOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a0
+i32 LEVOBJREF_FIRSTREFOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a4
+i32 LEVOBJREF_LASTREFOBJ = -1;
+// GLOBAL: LEGOBATMAN 0x009631a8
+i32 g_unk009631a8 = -1; // frame special index
 // GLOBAL: LEGOBATMAN 0x009631ac
 i32 g_unk009631ac = -1;
 // GLOBAL: LEGOBATMAN 0x009631b0
@@ -92,14 +131,147 @@ i32 g_unk0096323c = -1;
 i32 g_unk00963240 = -1;
 // GLOBAL: LEGOBATMAN 0x00963244
 i32 LevSafePlatID[2] = {-1, -1};
+void LC_BL_mipmapmode(NUFPAR *parser);
+void LC_BL_fix_strobing_anims(NUFPAR *parser);
+void LC_BL_max_ter_groups(NUFPAR *parser);
+void LC_BL_max_ter_platforms(NUFPAR *parser);
+// GLOBAL: LEGOBATMAN 0x0096324c
+nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5] = {
+    {"mipmapmode", LC_BL_mipmapmode},
+    {"fix_strobing_anims", LC_BL_fix_strobing_anims},
+    {"max_ter_groups", LC_BL_max_ter_groups},
+    {"max_ter_platforms", LC_BL_max_ter_platforms}};
+// GLOBAL: LEGOBATMAN 0x00963274
+i32 g_unk00963274 = -1;
+void LC_AL_backr(NUFPAR *parser);
+void LC_AL_backg(NUFPAR *parser);
+void LC_AL_backb(NUFPAR *parser);
+void LC_AL_backr_top(NUFPAR *parser);
+void LC_AL_backg_top(NUFPAR *parser);
+void LC_AL_backb_top(NUFPAR *parser);
+void LC_AL_backr_bottom(NUFPAR *parser);
+void LC_AL_backg_bottom(NUFPAR *parser);
+void LC_AL_backb_bottom(NUFPAR *parser);
+void LC_AL_farclip_hack(NUFPAR *parser);
+void LC_AL_farclip(NUFPAR *parser);
+void LC_AL_nearclip(NUFPAR *parser);
+void LC_AL_hover_height(NUFPAR *parser);
+void LC_AL_blobshadow_alpha(NUFPAR *parser);
+void LC_AL_blobshadow_fadenear(NUFPAR *parser);
+void LC_AL_blobshadow_fadefar(NUFPAR *parser);
+void LC_AL_reflect_range(NUFPAR *parser);
+void LC_AL_reflect_y(NUFPAR *parser);
+void LC_AL_metal(NUFPAR *parser);
+void LC_AL_in_space(NUFPAR *parser);
+void LC_AL_override_nopickupgravity(NUFPAR *parser);
+void LC_AL_hidden_icons(NUFPAR *parser);
+void LC_AL_underwater_hidden_icons(NUFPAR *parser);
+void LC_AL_pickups_to_panel(NUFPAR *parser);
+void LC_AL_forget_takeovers(NUFPAR *parser);
+void LC_AL_narrow_socks(NUFPAR *parser);
+void LC_AL_camera_rain(NUFPAR *parser);
+void LC_AL_terrain_rain(NUFPAR *parser);
+void LC_AL_double_score(NUFPAR *parser);
+void LC_AL_flat_terrain(NUFPAR *parser);
+void LC_AL_cam_tilt(NUFPAR *parser);
+void LC_AL_raycaststep(NUFPAR *parser);
+void LC_AL_plat_scan_dist(NUFPAR *parser);
+void LC_AL_waterripple_startcol_r(NUFPAR *parser);
+void LC_AL_waterripple_startcol_g(NUFPAR *parser);
+void LC_AL_waterripple_startcol_b(NUFPAR *parser);
+void LC_AL_waterripple_startcol_a(NUFPAR *parser);
+void LC_AL_waterripple_endcol_r(NUFPAR *parser);
+void LC_AL_waterripple_endcol_g(NUFPAR *parser);
+void LC_AL_waterripple_endcol_b(NUFPAR *parser);
+void LC_AL_waterripple_endcol_a(NUFPAR *parser);
+void LC_AL_waterripple_life(NUFPAR *parser);
+void LC_AL_cam_pullback_dist(NUFPAR *parser);
+void LC_AL_cam_lateral_dist(NUFPAR *parser);
+void LC_AL_cam_look_rot_mul(NUFPAR *parser);
+void LC_AL_cam_look_rot_mul_x(NUFPAR *parser);
+void LC_AL_cam_look_rot_mul_y(NUFPAR *parser);
+void LC_AL_campos_seek(NUFPAR *parser);
+void LC_AL_camang_seek(NUFPAR *parser);
+void LC_AL_shadowtype(NUFPAR *parser);
+void LC_AL_music(NUFPAR *parser);
+void LC_AL_music_other(NUFPAR *parser);
+void LC_AL_sfx_ambient(NUFPAR *parser);
+void LC_AL_conveyor(NUFPAR *fp);
+void LC_AL_char_clip_dist(NUFPAR *parser);
+// GLOBAL: LEGOBATMAN 0x00963278
+nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59] = {
+    {"backr", LC_AL_backr},
+    {"backg", LC_AL_backg},
+    {"backb", LC_AL_backb},
+    {"backr_top", LC_AL_backr_top},
+    {"backg_top", LC_AL_backg_top},
+    {"backb_top", LC_AL_backb_top},
+    {"backr_bottom", LC_AL_backr_bottom},
+    {"backg_bottom", LC_AL_backg_bottom},
+    {"backb_bottom", LC_AL_backb_bottom},
+    {"farclip_hack", LC_AL_farclip_hack},
+    {"farclip", LC_AL_farclip},
+    {"nearclip", LC_AL_nearclip},
+    {"farclip_pc", LC_AL_farclip},
+    {"nearclip_pc", LC_AL_nearclip},
+    {"hover_height", LC_AL_hover_height},
+    {"blobshadow_alpha", LC_AL_blobshadow_alpha},
+    {"blobshadow_fadenear", LC_AL_blobshadow_fadenear},
+    {"blobshadow_fadefar", LC_AL_blobshadow_fadefar},
+    {"reflect_range", LC_AL_reflect_range},
+    {"reflect_y", LC_AL_reflect_y},
+    {"metal", LC_AL_metal},
+    {"in_space", LC_AL_in_space},
+    {"override_nopickupgravity", LC_AL_override_nopickupgravity},
+    {"hidden_icons", LC_AL_hidden_icons},
+    {"underwater_hidden_icons", LC_AL_underwater_hidden_icons},
+    {"pickups_to_panel", LC_AL_pickups_to_panel},
+    {"forget_takeovers", LC_AL_forget_takeovers},
+    {"narrow_socks", LC_AL_narrow_socks},
+    {"camera_rain", LC_AL_camera_rain},
+    {"terrain_rain", LC_AL_terrain_rain},
+    {"double_score", LC_AL_double_score},
+    {"flat_terrain", LC_AL_flat_terrain},
+    {"cam_tilt", LC_AL_cam_tilt},
+    {"raycaststep", LC_AL_raycaststep},
+    {"plat_scan_dist", LC_AL_plat_scan_dist},
+    {"waterripple_startcol_r", LC_AL_waterripple_startcol_r},
+    {"waterripple_startcol_g", LC_AL_waterripple_startcol_g},
+    {"waterripple_startcol_b", LC_AL_waterripple_startcol_b},
+    {"waterripple_startcol_a", LC_AL_waterripple_startcol_a},
+    {"waterripple_endcol_r", LC_AL_waterripple_endcol_r},
+    {"waterripple_endcol_g", LC_AL_waterripple_endcol_g},
+    {"waterripple_endcol_b", LC_AL_waterripple_endcol_b},
+    {"waterripple_endcol_a", LC_AL_waterripple_endcol_a},
+    {"waterripple_life", LC_AL_waterripple_life},
+    {"cam_pullback_dist", LC_AL_cam_pullback_dist},
+    {"cam_lateral_dist", LC_AL_cam_lateral_dist},
+    {"cam_look_rot_mul", LC_AL_cam_look_rot_mul},
+    {"cam_look_rot_mul_x", LC_AL_cam_look_rot_mul_x},
+    {"cam_look_rot_mul_y", LC_AL_cam_look_rot_mul_y},
+    {"campos_seek", LC_AL_campos_seek},
+    {"camang_seek", LC_AL_camang_seek},
+    {"shadowtype", LC_AL_shadowtype},
+    {"shadow_type", LC_AL_shadowtype},
+    {"music", LC_AL_music},
+    {"music_other", LC_AL_music_other},
+    {"sfx_ambient", LC_AL_sfx_ambient},
+    {"conveyor", LC_AL_conveyor},
+    {"char_clip_dist", LC_AL_char_clip_dist}};
 // GLOBAL: LEGOBATMAN 0x00aca8ac
 LEVELDATA *g_unk00aca8ac = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8b0
 LEVELDATA *g_unk00aca8b0 = 0;
+struct LEVELDATA_s;
+// GLOBAL: LEGOBATMAN 0x00aca8b4
+LEVELDATA_s *BatcaveLevelE = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8b8
 LEVELDATA_s *BatcaveLevelA = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8bc
 LEVELDATA_s *STATUS_LDATA = 0;
+struct LEVELDATA_s;
+// GLOBAL: LEGOBATMAN 0x00aca8c0
+LEVELDATA_s *CREDITS_LDATA = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8c4
 i32 g_unk00aca8c4 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8c8
@@ -109,7 +281,7 @@ nufpcomjmp_s *g_unk00aca8cc = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8d0
 i32 g_unk_00aca8d0 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8d4
-LEVELSPLINE *LevSplList;
+LEVELSPLINE *LevSplList = 0;
 // GLOBAL: LEGOBATMAN 0x00aca8d8
 i32 LEVELSPLINECOUNT = 0;
 

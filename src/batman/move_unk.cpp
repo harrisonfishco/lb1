@@ -195,6 +195,7 @@ CharContextInit g_unk009417c0[125] = {
     {"Cower", -1, 0x33},
     {"Detonate", -1, 0x33},
     {"ElectricZap", -1, 0x20000000033}};
+struct SGO_Action_s;
 // The first row is for action -1.
 // GLOBAL: LEGOBATMAN 0x00941f90
 SGO_Action_s g_unk00941f90[420] = {{"?", 0},
@@ -718,6 +719,7 @@ f32 g_unk00942e94 = 4.0f;
 u8 disorientAxis = 7;
 // GLOBAL: LEGOBATMAN 0x00942eac
 f32 g_unk00942eac = 0.2f;
+struct nuvec_s;
 // GLOBAL: LEGOBATMAN 0x00943428
 nuvec_s g_unk00943428 = {-0.2f};
 // GLOBAL: LEGOBATMAN 0x00943438
@@ -796,6 +798,12 @@ i32 g_unk009cb0e4 = 0;
 i32 Unk009cb0ec = 0;
 // GLOBAL: LEGOBATMAN 0x009cb118
 u16 g_9cb118 = 0;
+struct APICHARACTERMODELLIST { // size 0x4
+  i16 model_id;                // 0x0
+  i16 unknown_02;              // 0x2
+};
+// GLOBAL: LEGOBATMAN 0x009cb120
+APICHARACTERMODELLIST NetFreePlayModelList[49] = {0};
 
 struct PART_s;
 struct ANIMPACKET_s;
@@ -2199,8 +2207,6 @@ f32 FUN_004ba060(GameObject_s *go, f32 x) {
   return x / obj->character_data->game_character->run_speed;
 }
 
-extern CHARCONTEXTINFO *CInfo;
-
 extern JObj *g_unk009cf40c;
 // GLOBAL: LEGOBATMAN 0x00936544
 extern u16 id_HOVERGUNKER;
@@ -3235,7 +3241,7 @@ i32 FUN_004bcae0(char *o) {
       if (!(unit.x < 0.0f)) {
         sign = 1;
       }
-      i32 ang = NuACos(unit.Dot(NuVec4ZAxis));
+      i32 ang = NuACos(unit.Dot(VuVec_Z));
       *(nuvec_s *)(o + 0x5c) = *(nuvec_s *)&target;
       i32 w = ang * sign;
       OF(u16, 0x246) = (u16)w;
@@ -3988,7 +3994,6 @@ extern void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos,
                        GameObject_s *obj, i32 e, i32 f);
 extern i32 BonusArea;
 extern i32 Arcade;
-struct SGO_Action_s;
 
 struct Unk4be910Config {
   i32 pad0;
@@ -4210,7 +4215,6 @@ struct CInfoEntry {
   char pad0[8];
   u64 flags;
 };
-extern CHARCONTEXTINFO *CInfo;
 struct Unk4bf140Lim {
   char pad0[0x13c];
   u32 f13c;
@@ -7591,7 +7595,6 @@ struct Unk4c6980Obj {
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
-struct nuvec_s;
 i32 GameAudio_GetSfxId(i32 sfx);
 void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused);
 
@@ -9933,8 +9936,6 @@ i32 CannotKill(GameObject_s *obj);
 static void CommunicateCode(MoveObj *object, i32 pressed, i32 mode);
 void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary,
                            nuvec_s *secondary);
-// GLOBAL: LEGOBATMAN 0x0094176c
-extern CHARCONTEXTINFO *CInfo;
 struct GAMEPAD_s;
 struct Unk4c6fa0Obj;
 // 0x40147e is the thunk of 0x4c6980 (saga EndForce), 0x4c6fa0 is ReleaseForce.
@@ -10941,9 +10942,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      nuvec_s *target_position, float target_scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
-
-// GLOBAL: LEGOBATMAN 0x0094176c
-extern CHARCONTEXTINFO *CInfo;
 
 struct Unk4cd9a0Ent {
   char pad0[0x12c];
@@ -14490,8 +14488,6 @@ struct MoveVehCInfoEntry {
   u64 pad0;
   u64 flags; // 0x08
 };
-// GLOBAL: LEGOBATMAN 0x0094176c
-extern CHARCONTEXTINFO *CInfo;
 struct MoveVehBladeInfo {
   i16 glow; // 0x02 from table start
   i16 hit_effect;

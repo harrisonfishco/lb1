@@ -95,13 +95,13 @@ extern int g_nutex_029dcbd4;
 // GLOBAL: LEGOBATMAN 0x029dcbdc
 extern int g_nutex_029dcbdc;
 // GLOBAL: LEGOBATMAN 0x029dcbe8
-IUnknown *g_nutex_029dcbe8;
+extern IUnknown *g_nutex_029dcbe8;
 // GLOBAL: LEGOBATMAN 0x029dcbec
 extern void *g_nutex_029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
 // GLOBAL: LEGOBATMAN 0x00b0ba90
-D3DVIEWPORT9 g_nutex_viewport;
+extern D3DVIEWPORT9 g_nutex_viewport;
 
 // NuPostFilterGen's inline members (saga NuPostFilterGen.h) are emitted in
 // this TU in class order.
@@ -1914,13 +1914,13 @@ int NuTexUnk006e6230(i32 unused) { return -1; }
 void NuTexUnk006e6240(i32 unused) {}
 
 // GLOBAL: LEGOBATMAN 0x029dcbbc
-IDirect3DBaseTexture9 *g_LegoEnvTexture;
+extern IDirect3DBaseTexture9 *g_LegoEnvTexture;
 // GLOBAL: LEGOBATMAN 0x029dcbc0
-IDirect3DBaseTexture9 *g_PhongEnvTexture;
+extern IDirect3DBaseTexture9 *g_PhongEnvTexture;
 // GLOBAL: LEGOBATMAN 0x00b0988c
-IDirect3DTexture9 *g_permTexture2d;
+extern IDirect3DTexture9 *g_permTexture2d;
 // GLOBAL: LEGOBATMAN 0x02996568
-IDirect3DTexture9 *g_permGradTexture;
+extern IDirect3DTexture9 *g_permGradTexture;
 
 // FUNCTION: LEGOBATMAN 0x006e6250
 void Unk_006e6250(void) {}
@@ -2068,7 +2068,7 @@ struct NuTexBmp { // 0x24
 // GLOBAL: LEGOBATMAN 0x029dddf0
 extern char g_unk029dddf0[128];
 // GLOBAL: LEGOBATMAN 0x029dde70
-NuTexBmpColour g_unk029dde70[256];
+extern NuTexBmpColour g_unk029dde70[256];
 
 // FUNCTION: LEGOBATMAN 0x006e6490
 i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
@@ -2353,7 +2353,7 @@ struct WaterMaterial {
 };
 
 // GLOBAL: LEGOBATMAN 0x029dcbe0
-WaterMaterial *g_nutex_029dcbe0;
+extern WaterMaterial *g_nutex_029dcbe0;
 // GLOBAL: LEGOBATMAN 0x029dcbe4
 extern i32 g_nutex_029dcbe4;
 // GLOBAL: LEGOBATMAN 0x00ad31b8
@@ -2537,8 +2537,8 @@ static void FUN_006e7020(void **pair) {
   }
 }
 
-NuTexMat16 g_unk029965f8;
-NuTexMat16 g_unk02996118;
+extern NuTexMat16 g_unk029965f8;
+extern NuTexMat16 g_unk02996118;
 extern NUVEC4 g_unk00ad3b80;
 
 extern i32 PCDeviceSamplerInvalidation[][2];

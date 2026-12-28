@@ -439,9 +439,6 @@ struct UnkRenderTexWrap;
 
 void NuEffectTexDestroy(nueffecttex_s *t_);
 
-// GLOBAL: LEGOBATMAN 0x029dcc08
-nueffecttex_s *g_unk029dcc08; // the back buffer's effect texture
-
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[16][2];
 
@@ -515,10 +512,6 @@ i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
                           u32(__stdcall *)(void *));
 
 struct UnkIBuf;
-// GLOBAL: LEGOBATMAN 0x029dcc44
-UnkIBuf *g_unk029dcc44;
-// GLOBAL: LEGOBATMAN 0x029dcc48
-UnkIBuf *g_unk029dcc48;
 
 extern PC_EFFECT_SURFACE g_unk029dddd0;
 extern PC_EFFECT_SURFACE g_unk029ddd94;
@@ -567,8 +560,6 @@ extern i32 PS2_REZ_H;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
 struct PCEffectTexView;
-// GLOBAL: LEGOBATMAN 0x029dcc0c
-PCEffectTexView *g_unk029dcc0c;
 
 void FUN_006f4d60(PartList_s *list, void *state);
 
@@ -576,7 +567,7 @@ struct Unk_VtObj2;
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 
 // GLOBAL: LEGOBATMAN 0x00b1ba88
-Unk006f6660Entry g_unk00b1ba88[8];
+Unk006f6660Entry g_unk00b1ba88[8] = {0};
 // GLOBAL: LEGOBATMAN 0x029dcdb8
 extern i32 g_unk029dcdb8;
 // GLOBAL: LEGOBATMAN 0x029dcdbc
@@ -1317,6 +1308,8 @@ PC_EFFECT_SURFACE g_unk029ddd94;
 PC_EFFECT_SURFACE g_unk029dddd0;
 // GLOBAL: LEGOBATMAN 0x029dddf0
 char g_unk029dddf0[128] = {0};
+// GLOBAL: LEGOBATMAN 0x029dde70
+NuTexBmpColour g_unk029dde70[256] = {0};
 // GLOBAL: LEGOBATMAN 0x029de270
 __declspec(align(16)) NUMTX g_unk029de270 = {0};
 // GLOBAL: LEGOBATMAN 0x029de2b0
@@ -1395,6 +1388,7 @@ u8 g_unk029e6410[256] = {0};
 int nuspecial_nshadowlights = 0;
 // GLOBAL: LEGOBATMAN 0x029e6518
 i32 g_unk029e6518 = 0;
+struct PC_HG_SHADOW_PACKET PCShadowPackets[280] = {0};
 // GLOBAL: LEGOBATMAN 0x029e651c
 extern "C" extern "C" VARIPTR fstack_limit = {0};
 // GLOBAL: LEGOBATMAN 0x029edb20
@@ -1405,6 +1399,7 @@ InitMtl *g_defaultMtl29edb64 = 0;
 extern "C" extern "C" u32 nta_sig_on = 0;
 // GLOBAL: LEGOBATMAN 0x029edb70
 __declspec(align(16)) NUMTX VisibilityPrimaryPlaneMatrix = {0};
+VpDevView vpDevice_29edbb0 = {0};
 // GLOBAL: LEGOBATMAN 0x029edbf0
 __declspec(align(16)) NUMTX VisibilityAlternateWorldMatrix = {0};
 // GLOBAL: LEGOBATMAN 0x029edc30
@@ -1453,6 +1448,8 @@ i32 g_unk029ee87c = 0;
 extern "C" extern "C" u8 fstackmem[0x3000] = {0};
 // GLOBAL: LEGOBATMAN 0x029f1880
 u32 g_unk029f1880 = 0;
+// GLOBAL: LEGOBATMAN 0x029f1888
+NuTexAnmProg *g_texAnmProg = 0;
 // GLOBAL: LEGOBATMAN 0x029f188c
 NUVEC NuRndrDebRangeInv = {0};
 // GLOBAL: LEGOBATMAN 0x029f189c
@@ -1477,6 +1474,8 @@ i32 NuLgtArcLaserCnt = 0;
 __declspec(align(16)) NUMTX VisibilityAlternateAbsoluteMatrix = {0};
 // GLOBAL: LEGOBATMAN 0x029f1aa0
 NUVEC NuRndrDebRange = {0};
+// GLOBAL: LEGOBATMAN 0x029f1ab0
+MovieGrabThreads g_movieGrabThreads = {0};
 // GLOBAL: LEGOBATMAN 0x029f1b04
 Unk006e92e0Geom *g_unk029f1b04 = 0;
 // GLOBAL: LEGOBATMAN 0x029f1b08

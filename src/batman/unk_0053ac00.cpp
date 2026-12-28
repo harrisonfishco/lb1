@@ -16,6 +16,14 @@
 u8 g_unk009e7c28[0x550] = {0};
 // GLOBAL: LEGOBATMAN 0x009e8178
 i32 g_unk009e8178 = 0; // OggReader critical section
+// GLOBAL: LEGOBATMAN 0x009e8188
+i32 edanim_nearest_sound = 0;
+// GLOBAL: LEGOBATMAN 0x009e818c
+i32 numtoruscolldata = 0;
+// GLOBAL: LEGOBATMAN 0x009e8194
+f32 DebrisGlassV1 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x009e8198
+i32 edgra_page_used[8] = {0};
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0053ab10

@@ -1479,7 +1479,7 @@ struct VpRestoreViewport {
 struct nuvpcurrent_s;
 // GLOBAL: LEGOBATMAN 0x029e3ae0
 extern nuvpcurrent_s vpCurrent_29e3ae0;
-VpDevView vpDevice_29edbb0;
+extern VpDevView vpDevice_29edbb0;
 extern i32 vport_inval;
 
 // FUNCTION: LEGOBATMAN 0x006ed690
@@ -2292,11 +2292,11 @@ extern Unk_VtObj2 *NuDebrisVertexBuffers[260];
 
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 // GLOBAL: LEGOBATMAN 0x029dcd10
-static i32 NuDebrisCurrentBufferIndex;
+static i32 NuDebrisCurrentBufferIndex = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd14
-static i32 NuDebrisUseSystemMemory;
+static i32 NuDebrisUseSystemMemory = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd18
-static i32 NuDebrisCurrentVertexCount;
+static i32 NuDebrisCurrentVertexCount = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd1c
 extern i32 NuDebrisVertexBufferSize;
 struct DebrisVertex;
@@ -3699,10 +3699,14 @@ NUMTX NuRndr_DebrisMtx = {0};
 i32 PCDeviceSamplerInvalidation[16][2] = {0};
 // GLOBAL: LEGOBATMAN 0x00b09888
 void *g_unk00b09888 = 0;
+// GLOBAL: LEGOBATMAN 0x00b0988c
+IDirect3DTexture9 *g_permTexture2d = 0;
 // GLOBAL: LEGOBATMAN 0x00b09890
 u8 g_unk00b09890[512] = {0};
 // GLOBAL: LEGOBATMAN 0x00b09a90
 u8 g_unk00b09a90[8192] = {0};
+// GLOBAL: LEGOBATMAN 0x00b0ba90
+D3DVIEWPORT9 g_nutex_viewport = {0};
 // GLOBAL: LEGOBATMAN 0x00b0bab0
 f32 g_unk00b0bab0 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00b0bab8
@@ -3721,6 +3725,8 @@ __declspec(align(16)) nuvec4_s g_rndr_b109c0 = {0};
 RndrTexState006ec890 *g_rndr_tex_state_last = 0;
 // GLOBAL: LEGOBATMAN 0x00b10a18
 i32 dat_00b10a18[4][12] = {0};
+// GLOBAL: LEGOBATMAN 0x00b10ad8
+nueffecttex_s g_unk00b10ad8[32] = {0}; // effect texture pool
 // GLOBAL: LEGOBATMAN 0x00b111d8
 DebrisPlane NuRndr_DebrisPlane = {0};
 // GLOBAL: LEGOBATMAN 0x00b1ba78
@@ -3751,8 +3757,11 @@ f32 g_unk02995e4c = 0.0f;
 __declspec(align(16)) NUMTX RndrStateTransform = {0};
 // GLOBAL: LEGOBATMAN 0x02996110
 RndrTexState006ec890 *g_rndr_tex_state_cur = 0;
+NuTexMat16 g_unk02996118 = {0};
 // GLOBAL: LEGOBATMAN 0x02996158
 Unk_VtObj2 *NuDebrisVertexBuffers[260] = {0};
+// GLOBAL: LEGOBATMAN 0x02996568
+IDirect3DTexture9 *g_permGradTexture = 0;
 // GLOBAL: LEGOBATMAN 0x0299656c
 u8 g_unk0299656c[32] = {0};
 // GLOBAL: LEGOBATMAN 0x0299658c
@@ -3767,6 +3776,7 @@ extern "C" NUVEC4 PcGeometryDistanceOrigin = {0};
 u32 g_unk029965ac = 0;
 // GLOBAL: LEGOBATMAN 0x029965b0
 __declspec(align(16)) NUMTX g_unk029965b0 = {0};
+NuTexMat16 g_unk029965f8 = {0};
 // GLOBAL: LEGOBATMAN 0x029be638
 NUVEC4 g_unk029be638[32] = {0};
 // GLOBAL: LEGOBATMAN 0x029d1040
@@ -3803,6 +3813,10 @@ u32 g_unk029dcb28[32] = {0};
 void *g_unk029dcba8 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbb8
 i32 g_unk029dcbb8 = 0;
+// GLOBAL: LEGOBATMAN 0x029dcbbc
+IDirect3DBaseTexture9 *g_LegoEnvTexture = 0;
+// GLOBAL: LEGOBATMAN 0x029dcbc0
+IDirect3DBaseTexture9 *g_PhongEnvTexture = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbcc
 f32 g_unk029dcbcc = 0.0f;
 // GLOBAL: LEGOBATMAN 0x029dcbd0
@@ -3813,20 +3827,30 @@ int g_nutex_029dcbd4 = 0;
 i32 g_unk029dcbd8 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbdc
 int g_nutex_029dcbdc = 0;
+// GLOBAL: LEGOBATMAN 0x029dcbe0
+WaterMaterial *g_nutex_029dcbe0 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbe4
 i32 g_nutex_029dcbe4 = 0;
+// GLOBAL: LEGOBATMAN 0x029dcbe8
+IUnknown *g_nutex_029dcbe8 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbec
 void *g_nutex_029dcbec = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 void *g_nutex_029dcbf0 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbf4
 Unk006effa0Dev *g_rndr_29dcbf4 = 0;
+// GLOBAL: LEGOBATMAN 0x029dcbf8
+nushaderprogram_s *blurSM1Program = 0;
 // GLOBAL: LEGOBATMAN 0x029dcbfc
 i32 g_unk029dcbfc = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc00
 i32 g_unk029dcc00 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc04
 i32 g_unk029dcc04 = 0;
+// GLOBAL: LEGOBATMAN 0x029dcc08
+nueffecttex_s *g_unk029dcc08 = 0; // the back buffer's effect texture
+// GLOBAL: LEGOBATMAN 0x029dcc0c
+PCEffectTexView *g_unk029dcc0c = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc10
 u8 g_pc_surface_registry_init = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc11
@@ -3843,12 +3867,18 @@ i32 g_unk029dcc18 = 0;
 u32 g_unk029dcc1c = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 i32 g_unk029dcc24 = 0;
+GRAPHICS_RENDER_TEXTURE *g_unk029dcc28 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc2c
 i32 g_unk029dcc2c = 0;
+MovieVB *g_unk029dcc30_vb = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc34
 RndrV3 g_rndr_29dcc34 = {0};
 // GLOBAL: LEGOBATMAN 0x029dcc40
 void *g_unk029dcc40 = 0;
+// GLOBAL: LEGOBATMAN 0x029dcc44
+UnkIBuf *g_unk029dcc44 = 0;
+// GLOBAL: LEGOBATMAN 0x029dcc48
+UnkIBuf *g_unk029dcc48 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc50
 i32 g_unk029dcc50 = 0;
 // GLOBAL: LEGOBATMAN 0x029dcc54

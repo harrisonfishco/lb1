@@ -52,10 +52,12 @@ extern NUMTX VisibilityPrimaryAbsoluteMatrix;
 extern NUMTX VisibilityPrimaryWorldMatrix;
 
 // GLOBAL: LEGOBATMAN 0x029f2b20
-NUPLANE VisibilityDepthPlane;
+NUPLANE VisibilityDepthPlane = {0};
+// GLOBAL: LEGOBATMAN 0x029f2b30
+NURNDRLIBSCENE currentScene = {0};
 
 // GLOBAL: LEGOBATMAN 0x029ee840
-NUPLANE VisibilityAbsoluteDepthPlane;
+extern NUPLANE VisibilityAbsoluteDepthPlane;
 
 #include "nucore/nuapi_unk.h"
 
@@ -773,11 +775,8 @@ typedef struct NUPORTAL_FRUSTUM { // size 0xa0
   i16 room_id;                    // 0x9e
 } NUPORTAL_FRUSTUM;
 
-NUPLANE NuPortalCameraPlane;
-
 // GLOBAL: LEGOBATMAN 0x029e3c64
 extern "C" i32 *NuPortalFrustumCount;
-static NUPORTAL_FRUSTUM **NuPortalFrusta;
 // FUNCTION: LEGOBATMAN 0x00718570
 static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {
   NUPORTAL_FRUSTUM *frustum = (NUPORTAL_FRUSTUM *)fstack_top.void_ptr;
@@ -1153,6 +1152,7 @@ struct NuPortalLocalViewPos {
 // GLOBAL: LEGOBATMAN 0x029df930
 extern NUMTX NuPortalLocalView;
 static NUCAMERA *NuPortalCamera = 0;
+NURAND texanim_rand = {0};
 void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1861,9 +1861,6 @@ i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object) {
 
 extern i32 vport_inval;
 
-// GLOBAL: LEGOBATMAN 0x029e3ae0
-NUVPCURRENT vpCurrent_29e3ae0;
-
 // FUNCTION: LEGOBATMAN 0x0071a010
 i32 FUN_0071a010(i32 v) {
   i32 old = nuapi.reversible_characters;
@@ -2124,6 +2121,8 @@ i32 g_unk029f3fd0 = 0;
 i32 g_unk029f3fd4 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3fd8
 i32 g_unk029f3fd8 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3fdc
+static Mtl727b60 *g_unk029f3fdc = 0;
 // GLOBAL: LEGOBATMAN 0x029f3fe4
 i32 TreeInitialised = 0;
 // GLOBAL: LEGOBATMAN 0x029f3fe8
@@ -2146,10 +2145,14 @@ volatile i32 g_unk029f4004 = 0;
 unsigned char g_unk_029f400c = 0;
 // GLOBAL: LEGOBATMAN 0x029f400d
 unsigned char g_unk_029f400d = 0;
+// GLOBAL: LEGOBATMAN 0x029f4018
+UnkAnimSceneList PCDisplaySceneList = {0};
 // GLOBAL: LEGOBATMAN 0x029f4530
 i32 g_unk029f4530 = 0;
 // GLOBAL: LEGOBATMAN 0x029f4534
 void *g_unk029f4534[24] = {0};
+struct DrawBucket007330f0;
+DrawBucket007330f0 *g_unk029f4594[24] = {0};
 // GLOBAL: LEGOBATMAN 0x029f45f4
 i32 g_unk029f45f4 = 0;
 // GLOBAL: LEGOBATMAN 0x029f45f8
@@ -2174,14 +2177,20 @@ u32 g_unk029f4638 = 0;
 u32 g_unk029f463c = 0;
 // GLOBAL: LEGOBATMAN 0x029f4640
 i32 numtl_renderplane = 0;
+struct nulst_s *g_unk029f4644 = 0;
 // GLOBAL: LEGOBATMAN 0x029f82b0
 f32 g_unk029f82b0[16] = {0};
+Unk6ff680Dst g_unk02a109b0 = {0};
 // GLOBAL: LEGOBATMAN 0x02a109d4
 f32 g_unk02a109d4 = 0.0f; // saga: PostBlurDirectOutputBias
 // GLOBAL: LEGOBATMAN 0x02a109d8
 f32 g_unk02a109d8 = 0.0f; // saga: PostBlurDirectInputBias
+// GLOBAL: LEGOBATMAN 0x02a109e0
+f32 g_unk02a109e0[16] = {0};
 // GLOBAL: LEGOBATMAN 0x02a10a20
 __declspec(align(16)) NUMTX debris_box_camera_cache = {0};
+// GLOBAL: LEGOBATMAN 0x02a10a60
+Unk714f20Buf g_unk02a10a60 = {0};
 // GLOBAL: LEGOBATMAN 0x02a10b60
 __declspec(align(16)) NUMTX g_unk02a10b60 = {0};
 // GLOBAL: LEGOBATMAN 0x02a10ba0

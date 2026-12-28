@@ -95,7 +95,7 @@ typedef struct DETONATORSYS_s {
   void (*callback)(DETONATOR_s *, float &); // 0xd0
 } DETONATORSYS_s;
 // GLOBAL: LEGOBATMAN 0x00960f94
-extern f32 g_unk00960f94;
+f32 g_unk00960f94 = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00ac6f48
 DETONATORSYS_s *Detonator = 0;
 // GLOBAL: LEGOBATMAN 0x00ac6f4c

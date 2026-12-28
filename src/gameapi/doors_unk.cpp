@@ -298,8 +298,6 @@ f32 g_unk00acb07c = 0.0f;
 DOOR_s *setlastdoor_last = 0;
 // GLOBAL: LEGOBATMAN 0x00acb084
 DoorCallback g_unk00acb084 = {0};
-// GLOBAL: LEGOBATMAN 0x00acb6a0
-u16 g_unk00acb6a0[2] = {0};
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;

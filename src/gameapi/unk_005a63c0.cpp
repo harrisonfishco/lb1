@@ -197,9 +197,9 @@ extern i32 g_unk00960e00;
 // GLOBAL: LEGOBATMAN 0x00a97dbc
 extern f32 g_unk00a97dbc[];
 // GLOBAL: LEGOBATMAN 0x0095f72c
-u32 g_unk0095f72c = 128;
+extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x0095f730
-u32 g_unk0095f730 = 32;
+extern u32 g_unk0095f730;
 
 // FUNCTION: LEGOBATMAN 0x005a6550
 TECHNO *Technos_FindControllingTechno(GameObject_s *object) {

@@ -109,7 +109,7 @@ i32 g_unk029f3f40 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f4c
 PC_TEXTURE_ANIM_LIST *ntal_first = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f50
-NuTexAnmNode *g_nta_free = 0;
+extern NuTexAnmNode *g_nta_free;
 
 // GLOBAL: LEGOBATMAN 0x029f3f04
 extern int special_debug;
@@ -1727,11 +1727,10 @@ typedef struct NURAND { // size 0x4
   i32 value;            // 0x0
 } NURAND;
 
-NURAND texanim_rand;
+extern NURAND texanim_rand;
 
 // GLOBAL: LEGOBATMAN 0x029edb68
 static u32 nta_sig_on = 0;
-
 // GLOBAL: LEGOBATMAN 0x029ee7ac
 static u32 nta_sig_off = 0;
 
@@ -1745,6 +1744,8 @@ extern "C" PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64];
 
 // GLOBAL: LEGOBATMAN 0x029f3f48
 static struct NuTexAnmProg *g_texAnmProgs = NULL;
+// GLOBAL: LEGOBATMAN 0x029f3f50
+NuTexAnmNode *g_nta_free = 0;
 
 // FUNCTION: LEGOBATMAN 0x00710ff0
 void Unk_00710ff0(void) {}

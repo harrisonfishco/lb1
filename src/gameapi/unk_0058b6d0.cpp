@@ -3929,9 +3929,9 @@ u32 g_unk00a374a0 = 0;
 // GLOBAL: LEGOBATMAN 0x00a37550
 Unk0058f760Entry g_unk00a37550[16] = {0};
 // GLOBAL: LEGOBATMAN 0x00a375d0
-u8 g_unk00a375d0 = 0;
+extern u8 g_unk00a375d0;
 // GLOBAL: LEGOBATMAN 0x00a375d4
-u32 g_unk00a375d4 = 0;
+extern u32 g_unk00a375d4;
 
 // FUNCTION: LEGOBATMAN 0x0058f540
 void *FogHelper::CreateObject(void *data, i32 index, i32 flags) {

@@ -199,6 +199,8 @@ i32 g_unk009ccad8 = 0;
 i32 g_unk009ccadc = 0;
 // GLOBAL: LEGOBATMAN 0x009ccae0
 i32 g_unk009ccae0 = 0;
+// GLOBAL: LEGOBATMAN 0x00a96030
+TIMER SuperStoryTimer = {0};
 
 // FUNCTION: LEGOBATMAN 0x004dbbc0
 static f32 NuSinApprox(i32 angle);
@@ -764,8 +766,6 @@ void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
   }
 }
 extern f32 g_unk00965314;
-// GLOBAL: LEGOBATMAN 0x00a96030
-TIMER SuperStoryTimer;
 // GLOBAL: LEGOBATMAN 0x00ab0858
 extern i32 SuperStoryScore;
 extern i32 g_unk00ab0870;

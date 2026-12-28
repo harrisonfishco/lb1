@@ -76,6 +76,8 @@ u32 LAYER_HOVERIGNORE = 0xffffffff;
 u64 CharacterMaskAll = 18446744073709551615ll;
 // GLOBAL: LEGOBATMAN 0x0095fd58
 NURAND_s GAMERAND = {0x1f3ad27f};
+// GLOBAL: LEGOBATMAN 0x0095fd5c
+i32 qseed = 0x3039;
 // GLOBAL: LEGOBATMAN 0x0095fd60
 i32 dco_id = -1;
 // GLOBAL: LEGOBATMAN 0x0095fd64
@@ -158,9 +160,6 @@ Unk005ae130Vec4 &Unk005ae130Vec4::SetPoint(const NUVEC *v) {
   w = 1.0f;
   return *this;
 }
-
-// GLOBAL: LEGOBATMAN 0x0095fd5c
-i32 qseed = 0x3039;
 
 // from saga legoapi/core/input/qrand.cpp
 // FUNCTION: LEGOBATMAN 0x005ae160

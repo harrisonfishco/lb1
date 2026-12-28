@@ -147,6 +147,10 @@ i32 g_unk029f3f88 = 0;
 i32 g_unk029f3f8c = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f90
 i32 g_nuRndrUnk029f3f90 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f94
+static PrimMtl *g_unk029f3f94 = 0; // z-clear material
+// GLOBAL: LEGOBATMAN 0x029f3f98
+static PrimMtl *g_unk029f3f98 = 0; // alpha mask material
 // GLOBAL: LEGOBATMAN 0x029f3f9c
 i32 NuRndrDoingScreenGrab = 0;
 // GLOBAL: LEGOBATMAN 0x029f3fa8
@@ -195,7 +199,7 @@ struct NuTexAnm {
 };
 
 // GLOBAL: LEGOBATMAN 0x029f1888
-NuTexAnmProg *g_texAnmProg;
+extern NuTexAnmProg *g_texAnmProg;
 // GLOBAL: LEGOBATMAN 0x029edc70
 extern int g_texAnmNumNames;
 // GLOBAL: LEGOBATMAN 0x029f2e50
@@ -210,7 +214,7 @@ extern int g_texAnmNameOp[0x40];
 // Line number of the allocation in TT's file is 564; it is an immediate.
 // from saga-pc nu2api/nu3d_includes.cpp
 // GLOBAL: LEGOBATMAN 0x029f2b30
-NURNDRLIBSCENE currentScene;
+extern NURNDRLIBSCENE currentScene;
 
 // FUNCTION: LEGOBATMAN 0x00711580
 NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
@@ -1841,7 +1845,7 @@ i32 Unk_00713ec0(void) { return g_unk029f3f8c; }
 struct Blk8 {
   i32 v[8];
 };
-Blk8 g_unk029f1920;
+extern Blk8 g_unk029f1920;
 // GLOBAL: LEGOBATMAN 0x029f2b18
 extern i32 g_unk029f2b18;
 
@@ -2412,7 +2416,7 @@ struct Unk714f20Buf {
   Unk714f20Spot spot;
 };
 // GLOBAL: LEGOBATMAN 0x02a10a60
-Unk714f20Buf g_unk02a10a60;
+extern Unk714f20Buf g_unk02a10a60;
 
 // FUNCTION: LEGOBATMAN 0x00714f20
 void FUN_00714f20(i32 a, f32 *v) {

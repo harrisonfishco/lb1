@@ -17,7 +17,7 @@
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 // GLOBAL: LEGOBATMAN 0x0099efd0
-i32 SAVESLOTS = 6;
+extern i32 SAVESLOTS;
 typedef void (*SAVE_VOID_FN)(void);
 // GLOBAL: LEGOBATMAN 0x0099efd4
 extern f32 memcard_autosavecanceldelay;
@@ -131,7 +131,7 @@ extern unsigned short *g_txt_GEN_NEWSAVE;
 extern i32 MenuA;
 extern f32 MenuTextScale;
 // GLOBAL: LEGOBATMAN 0x00ad742c
-i32 memcard_slotsused;
+extern i32 memcard_slotsused;
 // GLOBAL: LEGOBATMAN 0x00ad7350
 extern u8 MENUNORMALB;
 // GLOBAL: LEGOBATMAN 0x0099e3d0
@@ -1079,7 +1079,7 @@ struct MSGMTL_s {
 };
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(struct numtl_s *mtl);
-MSGMTL_s *MessageMtl;
+MSGMTL_s *MessageMtl = 0;
 extern i32 MessageMtlInit;
 
 i32 NuLanguageGet(void);
@@ -2156,11 +2156,9 @@ void UpdateSaveSlots(void);
 extern i32 saveload_cardchanged;
 extern i32 saveload_slotused[];
 
-static i32 slideleft = 0;
-
-static i32 slideright = 0;
-
 static i32 lastslot = 0;
+static i32 slideright = 0;
+static i32 slideleft = 0;
 
 extern char MenuHeader[];
 // GLOBAL: LEGOBATMAN 0x0099e4e0
@@ -2801,6 +2799,7 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
 extern f32 MenuTopY;
 
 static i32 header_b = 0;
+char MenuHeader[64] = {0};
 
 static i32 header_g = 0;
 
@@ -3205,6 +3204,10 @@ void MenuDrawNotEnoughSpace(MENU *menu) {
 }
 
 static i32 MenuFormattingResultShown = 0;
+static i32 MenuDeleteResultShown = 0;
+static i32 MenuSaveResultShown = 0;
+// GLOBAL: LEGOBATMAN 0x00ad7488
+static i32 MenuLoadResultShown = 0;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c7400
@@ -3231,19 +3234,14 @@ extern "C" void MenuDrawFormatting(MENU *menu) {
   MenuDrawFormattedMessage();
 }
 
-static i32 MenuDeleteResultShown = 0;
-
-static u8 MENUHEADERB = 0xff;
-
 static u8 MENUHEADERG = 0x7f;
+static u8 MENUHEADERB = 0xff;
 
 static u8 MENUHEADERR = 0;
 extern char MenuHeader[];
 
 // GLOBAL: LEGOBATMAN 0x0099e434
 extern unsigned short *apitxt_DELETEGAME;
-
-char MenuHeader[64];
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c7490
@@ -3281,8 +3279,6 @@ void MenuDrawFileCorrupt(MENU *menu) {
                   4, NULL, 0, MenuA);
 }
 
-static i32 MenuSaveResultShown = 0;
-
 // GLOBAL: LEGOBATMAN 0x0099e42c
 extern unsigned short *g_txt_GEN_SAVEGAME;
 
@@ -3314,8 +3310,6 @@ void MenuDrawSaving(MENU *menu) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ad7488
-static i32 MenuLoadResultShown = 0;
 // GLOBAL: LEGOBATMAN 0x0099e430
 extern unsigned short *apitxt_LOADGAME;
 
@@ -4188,6 +4182,8 @@ MENUFNINFO MenuInfo[0x64] = {
     {1030, (MENUFN)Unk_006bf260, (MENUFN)Unk_006bf270, (MENUFN)Unk_006bf280,
      (MENUFN)Unk_006bf290, -1, -1, 0, 0, 0},
 };
+// GLOBAL: LEGOBATMAN 0x0099efd0
+i32 SAVESLOTS = 6;
 // GLOBAL: LEGOBATMAN 0x0099efd4
 f32 memcard_autosavecanceldelay = 1.5f;
 // GLOBAL: LEGOBATMAN 0x0099efd8
@@ -4326,6 +4322,8 @@ void *memcard_headerdata = 0;
 void *memcard_headerdatabuffer = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7428
 i32 memcard_headerdatasize = 0;
+// GLOBAL: LEGOBATMAN 0x00ad742c
+i32 memcard_slotsused = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7430
 SAVE_VOID_FN savesuccessfn = {0};
 // GLOBAL: LEGOBATMAN 0x00ad7434

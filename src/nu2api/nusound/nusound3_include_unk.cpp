@@ -32,7 +32,7 @@ struct NARROWSOCKEXCEPTION {
 extern GAMECAMERA_s g_unk00a96130;
 
 // GLOBAL: LEGOBATMAN 0x0095ed7c
-i32 g_unk0095ed7c[6] = {-1, -1, -1, -1, -1, -1};
+extern i32 g_unk0095ed7c[6];
 // GLOBAL: LEGOBATMAN 0x0095edac
 i32 g_unk0095edac = -1;
 // GLOBAL: LEGOBATMAN 0x0095edb0
@@ -274,6 +274,21 @@ GAMECAMERA_s *GameCam = &g_unk00a96130;
 i32 g_unk0095f628 = -1;
 // GLOBAL: LEGOBATMAN 0x0095f62c
 i32 g_unk0095f62c = -1;
+// GLOBAL: LEGOBATMAN 0x0095f638
+NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
+                             {0.85f, 0.85f, 1.0f},
+                             {-0.85f, -0.85f, 1.0f},
+                             {0.85f, -0.85f, 1.0f}};
+// GLOBAL: LEGOBATMAN 0x0095f668
+f32 PP_dist = 5.0f;
+// GLOBAL: LEGOBATMAN 0x0095f66c
+f32 GameCamShakeRadius = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0095f670
+f32 GameCamShakeRetarget = 0.025f;
+// GLOBAL: LEGOBATMAN 0x0095f674
+f32 GameCamShakeDirSeek = 10.0f;
+// GLOBAL: LEGOBATMAN 0x0095f678
+f32 GameCamShakeOffsetSeek = 2.0f;
 // GLOBAL: LEGOBATMAN 0x00a958e8
 i32 g_unk00a958e8 = 0;
 // GLOBAL: LEGOBATMAN 0x00a958ec

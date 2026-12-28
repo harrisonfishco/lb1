@@ -1053,3 +1053,5 @@ nufpcomjmp_s g_unk00968b38[17] = {
 __declspec(align(16)) f32 g_unk00968c10[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x00968c60
 f32 g_unk00968c60[4] = {1.0f, 1.0f, 0.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00968c74
+f32 g_unk00968c74 = 4.0f;

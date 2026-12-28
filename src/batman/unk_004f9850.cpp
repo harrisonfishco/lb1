@@ -577,9 +577,9 @@ LANGUAGEDATA g_unk00944cd0[] = {{2, g_unk0099e3e8},
                                 {10, g_unk0099e3fc},
                                 {-1, 0}};
 // GLOBAL: LEGOBATMAN 0x0095eb68
-char *txt_NULL = "?";
+extern char *txt_NULL;
 // GLOBAL: LEGOBATMAN 0x0095eb6c
-char *txt_UNKNOWN = "?";
+extern char *txt_UNKNOWN;
 
 // FUNCTION: LEGOBATMAN 0x004f9850
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

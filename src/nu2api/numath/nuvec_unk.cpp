@@ -23,6 +23,8 @@ typedef struct NURAND {
 
 // GLOBAL: LEGOBATMAN 0x00969628
 static f32 fetol = 0.01f;
+// GLOBAL: LEGOBATMAN 0x0096962c
+static int qseed = 0x1365;
 // GLOBAL: LEGOBATMAN 0x00969630
 extern "C" __declspec(align(16)) struct numtx_s vumtx_identity = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
@@ -3247,9 +3249,6 @@ unsigned int NuRandInt(void) {
   fseed = fseed * 0x19660d + 0x3c6ef35f;
   return fseed;
 }
-
-// GLOBAL: LEGOBATMAN 0x0096962c
-static int qseed = 0x1365;
 
 // The game's own qrand (0x005ae160) is C++ (Mac _Z5qrandv). The Mac has only
 // that one; C linkage here is a guess, after the other NuRand* functions.

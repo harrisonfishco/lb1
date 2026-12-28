@@ -18,17 +18,11 @@ struct CollectEntry_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00965954
-f32 g_unk00965954 = 0.15f; // icon dx
+extern f32 g_unk00965954;
 // GLOBAL: LEGOBATMAN 0x00965958
-f32 g_unk00965958 = -0.2f; // icon dy
-// GLOBAL: LEGOBATMAN 0x0096595c
-f32 g_unk0096595c = 0.6f;
+extern f32 g_unk00965958;
 // GLOBAL: LEGOBATMAN 0x00965960
-f32 g_unk00965960 = 0.16f; // icon size
-// GLOBAL: LEGOBATMAN 0x00965964
-f32 g_unk00965964 = -0.5f;
-// GLOBAL: LEGOBATMAN 0x00965968
-f32 g_unk00965968 = -0.5f;
+extern f32 g_unk00965960;
 // GLOBAL: LEGOBATMAN 0x00ad0bf0
 i32 g_unk00ad0bf0 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0bf4

@@ -351,6 +351,148 @@ extern LEVELDATA_s *g_unk009ca8c4;
 extern LEVELDATA *g_unk009ca8c8;
 extern void *g_unk009ca8cc;
 // GLOBAL: LEGOBATMAN 0x0093faa8
+extern nufpcomjmp_s g_unk0093faa8[56];
+// GLOBAL: LEGOBATMAN 0x0093fc70
+extern LEVELFIXUP LevelFixupTable[70];
+// Four: the level init that clears twelve runs on through g_unk009c9fd0.
+// Defined with twelve, so that it stays inside in the linked exe.
+// GLOBAL: LEGOBATMAN 0x009c9fc0
+extern HubSpecialView *g_unk009c9fc0[12];
+// GLOBAL: LEGOBATMAN 0x009ca804
+extern Unk5073f0Sfx *g_unk009ca804;
+// GLOBAL: LEGOBATMAN 0x009ca808
+extern Unk5073f0Sfx *g_unk009ca808;
+// GLOBAL: LEGOBATMAN 0x009ca80c
+extern GravityLevel *g_unk009ca80c;
+// GLOBAL: LEGOBATMAN 0x009ca810
+extern GravityLevel *g_unk009ca810;
+// GLOBAL: LEGOBATMAN 0x009ca830
+extern Unk5073f0Sfx *g_unk009ca830;
+// GLOBAL: LEGOBATMAN 0x009ca834
+extern Unk5073f0Sfx *g_unk009ca834;
+// GLOBAL: LEGOBATMAN 0x009ca85c
+extern GravityLevel *g_unk009ca85c;
+// GLOBAL: LEGOBATMAN 0x009ca860
+extern GravityLevel *g_unk009ca860;
+// GLOBAL: LEGOBATMAN 0x009ca864
+extern GravityLevel *g_unk009ca864;
+// GLOBAL: LEGOBATMAN 0x009ca870
+extern Unk4208f0Level *g_unk009ca870;
+// GLOBAL: LEGOBATMAN 0x009ca878
+extern GravityLevel *g_unk009ca878;
+// GLOBAL: LEGOBATMAN 0x00aca554
+struct AREADATA_s;
+struct TitleFade {
+  f32 x, y, z, t0, t1;
+};
+struct GRVLevelEnt;
+// GLOBAL: LEGOBATMAN 0x009ca128
+struct GIZOBSTACLE_s;
+// GLOBAL: LEGOBATMAN 0x009ca160
+struct Unk0050d450Area;
+struct Unk601a40Obj;
+struct Unk4a84c0Mp4 {
+  u8 pad0[0x1a0];
+  u8 f1a0;
+};
+struct Unk4a84c0Model {
+  i16 id;
+  u8 b2;
+  u8 loaded;
+  Unk4a84c0Mp4 *p4;
+  i32 pad8;
+  i32 *anims;
+};
+struct AREAFIXUP {
+  char *name;
+  void *area;
+};
+struct Unk009cac90Area;
+struct CableWorldInner;
+extern Unk4a6580Area *g_unk00aca564;
+extern AREADATA_s *g_unk00aca568;
+extern char *g_unkaca56c;
+extern AREADATA_s *AREA_9ca8d0;
+extern AREADATA_s *AREA_9ca8d4;
+extern AREADATA_s *g_unk009ca8d8;
+extern AREADATA_s *AREA_9ca8dc;
+extern AREADATA_s *AREA_9ca8e0;
+extern Unk009cac90Area *g_unk009ca8e4;
+extern char *AREA_9ca8e8;
+extern AREADATA_s *AREA_9ca8ec;
+extern AREADATA_s *AREA_9ca8f0;
+extern AREADATA_s *AREA_9ca8f4;
+extern AREADATA_s *AREA_9ca8f8;
+extern AREADATA_s *AREA_9ca8fc;
+extern CableWorldInner *AREA_9ca900;
+extern i32 g_unk009ca904;
+extern AREADATA_s *AREA_9ca908;
+extern AREADATA_s *AREA_9ca90c;
+extern Unk009cac90Area *g_unk009ca910;
+extern AREADATA_s *AREA_9ca914;
+extern AREADATA_s *AREA_9ca918;
+extern AREADATA_s *AREA_9ca91c;
+extern AREADATA_s *AREA_9ca920;
+extern AREADATA_s *AREA_9ca924;
+extern char *AREA_9ca928;
+extern AREADATA_s *AREA_9ca92c;
+extern AREADATA_s *AREA_9ca930;
+extern Unk009cac90Area *g_unk009ca934;
+extern char *AREA_9ca938;
+extern AREADATA_s *AREA_9ca93c;
+extern AREADATA_s *AREA_9ca940;
+extern AREADATA_s *AREA_9ca944;
+extern AREADATA_s *AREA_9ca948;
+extern AREADATA_s *AREA_9ca94c;
+
+// GLOBAL: LEGOBATMAN 0x00851578
+extern const char g_unk00851578[56] = {
+    -62, -89, 0,   0,   83, 110, 105, 112, 101, 114, 65, 114, 101,  97,
+    0,   0,   0,   0,   0,  0,   0,   0,   64,  63,  0,  0,   0,    0,
+    0,   0,   -24, 64,  0,  0,   0,   0,   0,   0,   0,  0,   0,    0,
+    0,   -96, -86, -86, 26, 64,  0,   0,   0,   0,   0,  0,   -106, 66};
+// GLOBAL: LEGOBATMAN 0x0093fa14
+f32 g_unk0093fa14 = -0.85f;
+// GLOBAL: LEGOBATMAN 0x0093fa18
+f32 g_unk0093fa18 = -0.85f;
+// GLOBAL: LEGOBATMAN 0x0093fa1c
+i32 g_unk0093fa1c = 6;
+// GLOBAL: LEGOBATMAN 0x0093fa20
+volatile i32 g_unk0093fa20 = 1;
+// GLOBAL: LEGOBATMAN 0x0093fa24
+f32 g_unk0093fa24 = 0.5f;
+// GLOBAL: LEGOBATMAN 0x0093fa28
+TitleFade g_unk0093fa28[2] = {
+    {0.0f, 0.0f, 0.0f, 1.5f, 3.0f},
+    {2.5f, 0.0f, 0.0f, 2.25f, 3.0f},
+};
+// GLOBAL: LEGOBATMAN 0x0093fa50
+i32 g_unk0093fa50 = 15;
+// GLOBAL: LEGOBATMAN 0x0093fa54
+f32 g_unk0093fa54 = 0.075f;
+// GLOBAL: LEGOBATMAN 0x0093fa58
+f32 g_unk0093fa58 = 0.475f;
+// GLOBAL: LEGOBATMAN 0x0093fa5c
+char *g_unk0093fa5c = "LoadScreen_Blip";
+// GLOBAL: LEGOBATMAN 0x0093fa60
+i32 g_unk0093fa60 = -1;
+// GLOBAL: LEGOBATMAN 0x0093fa64
+i32 g_unk0093fa64 = -1;
+// GLOBAL: LEGOBATMAN 0x0093fa8c
+f32 g_unk0093fa8c = -0.35f;
+// GLOBAL: LEGOBATMAN 0x0093fa90
+f32 g_unk0093fa90 = -0.25f;
+// GLOBAL: LEGOBATMAN 0x0093fa94
+f32 g_unk0093fa94 = -0.3f;
+// GLOBAL: LEGOBATMAN 0x0093fa98
+i32 g_unk0093fa98 = 1;
+// GLOBAL: LEGOBATMAN 0x0093fa9c
+f32 g_unk0093fa9c = 20.0f;
+// GLOBAL: LEGOBATMAN 0x0093faa0
+f32 g_unk0093faa0 = 30.0f;
+// GLOBAL: LEGOBATMAN 0x0093faa4
+f32 g_unk0093faa4 = 0.75f;
+// GLOBAL: LEGOBATMAN 0x0093faa8
 nufpcomjmp_s g_unk0093faa8[56] = {
     {"max_tightropes", (void (*)(NUFPAR *))LC_BL_max_tightropes},
     {"max_signals", (void (*)(NUFPAR *))LC_BL_max_signals},
@@ -411,6 +553,10 @@ nufpcomjmp_s g_unk0093faa8[56] = {
     {"lateral_slide_speed", (void (*)(NUFPAR *))LC_BL_lateral_slide_speed},
     {0, 0},
 };
+// GLOBAL: LEGOBATMAN 0x0093fc68
+f32 g_unk0093fc68 = 2.5f;
+// GLOBAL: LEGOBATMAN 0x0093fc6c
+f32 g_unk0093fc6c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x0093fc70
 LEVELFIXUP LevelFixupTable[70] = {
     {"gothamstreets_a", (LEVELDATA **)&g_unk009ca7bc},
@@ -632,148 +778,6 @@ LEVELFIXUP LevelFixupTable[70] = {
      {NULL, NULL, (LEVELFIXUPFN)ArkhamAsylum_B_Reset, NULL,
       (LEVELFIXUPFN)Unk_005014a0}},
     {NULL}};
-// Four: the level init that clears twelve runs on through g_unk009c9fd0.
-// Defined with twelve, so that it stays inside in the linked exe.
-// GLOBAL: LEGOBATMAN 0x009c9fc0
-HubSpecialView *g_unk009c9fc0[12];
-// GLOBAL: LEGOBATMAN 0x009ca804
-Unk5073f0Sfx *g_unk009ca804;
-// GLOBAL: LEGOBATMAN 0x009ca808
-Unk5073f0Sfx *g_unk009ca808;
-// GLOBAL: LEGOBATMAN 0x009ca80c
-GravityLevel *g_unk009ca80c;
-// GLOBAL: LEGOBATMAN 0x009ca810
-GravityLevel *g_unk009ca810;
-// GLOBAL: LEGOBATMAN 0x009ca830
-Unk5073f0Sfx *g_unk009ca830;
-// GLOBAL: LEGOBATMAN 0x009ca834
-Unk5073f0Sfx *g_unk009ca834;
-// GLOBAL: LEGOBATMAN 0x009ca85c
-GravityLevel *g_unk009ca85c;
-// GLOBAL: LEGOBATMAN 0x009ca860
-GravityLevel *g_unk009ca860;
-// GLOBAL: LEGOBATMAN 0x009ca864
-GravityLevel *g_unk009ca864;
-// GLOBAL: LEGOBATMAN 0x009ca870
-Unk4208f0Level *g_unk009ca870;
-// GLOBAL: LEGOBATMAN 0x009ca878
-GravityLevel *g_unk009ca878;
-// GLOBAL: LEGOBATMAN 0x00aca554
-struct AREADATA_s;
-struct TitleFade {
-  f32 x, y, z, t0, t1;
-};
-struct GRVLevelEnt;
-// GLOBAL: LEGOBATMAN 0x009ca128
-struct GIZOBSTACLE_s;
-// GLOBAL: LEGOBATMAN 0x009ca160
-struct Unk0050d450Area;
-struct Unk601a40Obj;
-struct Unk4a84c0Mp4 {
-  u8 pad0[0x1a0];
-  u8 f1a0;
-};
-struct Unk4a84c0Model {
-  i16 id;
-  u8 b2;
-  u8 loaded;
-  Unk4a84c0Mp4 *p4;
-  i32 pad8;
-  i32 *anims;
-};
-struct AREAFIXUP {
-  char *name;
-  void *area;
-};
-struct Unk009cac90Area;
-struct CableWorldInner;
-extern Unk4a6580Area *g_unk00aca564;
-extern AREADATA_s *g_unk00aca568;
-extern char *g_unkaca56c;
-extern AREADATA_s *AREA_9ca8d0;
-extern AREADATA_s *AREA_9ca8d4;
-extern AREADATA_s *g_unk009ca8d8;
-extern AREADATA_s *AREA_9ca8dc;
-extern AREADATA_s *AREA_9ca8e0;
-extern Unk009cac90Area *g_unk009ca8e4;
-extern char *AREA_9ca8e8;
-extern AREADATA_s *AREA_9ca8ec;
-extern AREADATA_s *AREA_9ca8f0;
-extern AREADATA_s *AREA_9ca8f4;
-extern AREADATA_s *AREA_9ca8f8;
-extern AREADATA_s *AREA_9ca8fc;
-extern CableWorldInner *AREA_9ca900;
-extern i32 g_unk009ca904;
-extern AREADATA_s *AREA_9ca908;
-extern AREADATA_s *AREA_9ca90c;
-extern Unk009cac90Area *g_unk009ca910;
-extern AREADATA_s *AREA_9ca914;
-extern AREADATA_s *AREA_9ca918;
-extern AREADATA_s *AREA_9ca91c;
-extern AREADATA_s *AREA_9ca920;
-extern AREADATA_s *AREA_9ca924;
-extern char *AREA_9ca928;
-extern AREADATA_s *AREA_9ca92c;
-extern AREADATA_s *AREA_9ca930;
-extern Unk009cac90Area *g_unk009ca934;
-extern char *AREA_9ca938;
-extern AREADATA_s *AREA_9ca93c;
-extern AREADATA_s *AREA_9ca940;
-extern AREADATA_s *AREA_9ca944;
-extern AREADATA_s *AREA_9ca948;
-extern AREADATA_s *AREA_9ca94c;
-
-// GLOBAL: LEGOBATMAN 0x00851578
-extern const char g_unk00851578[56] = {
-    -62, -89, 0,   0,   83, 110, 105, 112, 101, 114, 65, 114, 101,  97,
-    0,   0,   0,   0,   0,  0,   0,   0,   64,  63,  0,  0,   0,    0,
-    0,   0,   -24, 64,  0,  0,   0,   0,   0,   0,   0,  0,   0,    0,
-    0,   -96, -86, -86, 26, 64,  0,   0,   0,   0,   0,  0,   -106, 66};
-// GLOBAL: LEGOBATMAN 0x0093fa14
-f32 g_unk0093fa14 = -0.85f;
-// GLOBAL: LEGOBATMAN 0x0093fa18
-f32 g_unk0093fa18 = -0.85f;
-// GLOBAL: LEGOBATMAN 0x0093fa1c
-i32 g_unk0093fa1c = 6;
-// GLOBAL: LEGOBATMAN 0x0093fa20
-volatile i32 g_unk0093fa20 = 1;
-// GLOBAL: LEGOBATMAN 0x0093fa24
-f32 g_unk0093fa24 = 0.5f;
-// GLOBAL: LEGOBATMAN 0x0093fa28
-TitleFade g_unk0093fa28[2] = {
-    {0.0f, 0.0f, 0.0f, 1.5f, 3.0f},
-    {2.5f, 0.0f, 0.0f, 2.25f, 3.0f},
-};
-// GLOBAL: LEGOBATMAN 0x0093fa50
-i32 g_unk0093fa50 = 15;
-// GLOBAL: LEGOBATMAN 0x0093fa54
-f32 g_unk0093fa54 = 0.075f;
-// GLOBAL: LEGOBATMAN 0x0093fa58
-f32 g_unk0093fa58 = 0.475f;
-// GLOBAL: LEGOBATMAN 0x0093fa5c
-char *g_unk0093fa5c = "LoadScreen_Blip";
-// GLOBAL: LEGOBATMAN 0x0093fa60
-i32 g_unk0093fa60 = -1;
-// GLOBAL: LEGOBATMAN 0x0093fa64
-i32 g_unk0093fa64 = -1;
-// GLOBAL: LEGOBATMAN 0x0093fa8c
-f32 g_unk0093fa8c = -0.35f;
-// GLOBAL: LEGOBATMAN 0x0093fa90
-f32 g_unk0093fa90 = -0.25f;
-// GLOBAL: LEGOBATMAN 0x0093fa94
-f32 g_unk0093fa94 = -0.3f;
-// GLOBAL: LEGOBATMAN 0x0093fa98
-i32 g_unk0093fa98 = 1;
-// GLOBAL: LEGOBATMAN 0x0093fa9c
-f32 g_unk0093fa9c = 20.0f;
-// GLOBAL: LEGOBATMAN 0x0093faa0
-f32 g_unk0093faa0 = 30.0f;
-// GLOBAL: LEGOBATMAN 0x0093faa4
-f32 g_unk0093faa4 = 0.75f;
-// GLOBAL: LEGOBATMAN 0x0093fc68
-f32 g_unk0093fc68 = 2.5f;
-// GLOBAL: LEGOBATMAN 0x0093fc6c
-f32 g_unk0093fc6c = 1.0f;
 // GLOBAL: LEGOBATMAN 0x00940990
 AREAFIXUP g_unk00940990[36] = {{"main_intro", &g_unk00aca568},
                                {"batcave", &g_unk00aca564},
@@ -816,6 +820,8 @@ f32 g_unk00940ee0 = 0.5f;
 u32 g_unk00940ee4 = 1;
 // GLOBAL: LEGOBATMAN 0x009c9f78
 ANIMPACKET_s g_unk009c9f78 = {0};
+// GLOBAL: LEGOBATMAN 0x009c9fc0
+HubSpecialView *g_unk009c9fc0[12] = {0};
 // GLOBAL: LEGOBATMAN 0x009c9fd0
 GameObject_s *g_unk009c9fd0[8] = {0};
 // GLOBAL: LEGOBATMAN 0x009c9ff0
@@ -916,6 +922,14 @@ char *g_unk009ca7f8 = 0;
 LEVELDATA *g_unk009ca7fc = 0;
 // GLOBAL: LEGOBATMAN 0x009ca800
 LEVELDATA *g_unk009ca800 = 0;
+// GLOBAL: LEGOBATMAN 0x009ca804
+Unk5073f0Sfx *g_unk009ca804 = 0;
+// GLOBAL: LEGOBATMAN 0x009ca808
+Unk5073f0Sfx *g_unk009ca808 = 0;
+// GLOBAL: LEGOBATMAN 0x009ca80c
+GravityLevel *g_unk009ca80c = 0;
+// GLOBAL: LEGOBATMAN 0x009ca810
+GravityLevel *g_unk009ca810 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca814
 i32 g_unk009ca814 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca818
@@ -930,6 +944,10 @@ LEVELDATA *g_unk009ca824 = 0;
 char *g_unk009ca828 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca82c
 LEVELDATA *g_unk009ca82c = 0;
+// GLOBAL: LEGOBATMAN 0x009ca830
+Unk5073f0Sfx *g_unk009ca830 = 0;
+// GLOBAL: LEGOBATMAN 0x009ca834
+Unk5073f0Sfx *g_unk009ca834 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca838
 LEVELDATA_s *g_unk009ca838 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca83c
@@ -948,12 +966,22 @@ LEVELDATA *g_unk009ca850 = 0;
 i32 g_unk009ca854 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca858
 LEVELDATA *g_unk009ca858 = 0;
+// GLOBAL: LEGOBATMAN 0x009ca85c
+GravityLevel *g_unk009ca85c = 0;
+// GLOBAL: LEGOBATMAN 0x009ca860
+GravityLevel *g_unk009ca860 = 0;
+// GLOBAL: LEGOBATMAN 0x009ca864
+GravityLevel *g_unk009ca864 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca868
 i32 g_unk009ca868 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca86c
 LEVELDATA *g_unk009ca86c = 0;
+// GLOBAL: LEGOBATMAN 0x009ca870
+Unk4208f0Level *g_unk009ca870 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca874
 void *g_unk009ca874 = 0;
+// GLOBAL: LEGOBATMAN 0x009ca878
+GravityLevel *g_unk009ca878 = 0;
 // GLOBAL: LEGOBATMAN 0x009ca87c
 LEVELDATA *g_unk009ca87c = 0;
 // GLOBAL: LEGOBATMAN 0x009ca880
@@ -1184,7 +1212,7 @@ extern i32 CHARACTERBUFFERSIZE;
 
 #include "interactivedisplay_unk.h"
 // GLOBAL: LEGOBATMAN 0x009cf56c
-i32 InteractiveDisplay::m_bForceAllVisible;
+i32 InteractiveDisplay::m_bForceAllVisible = 0;
 
 // FUNCTION: LEGOBATMAN 0x004a64a0
 i32 Unk_004a64a0(void) {
@@ -4315,7 +4343,7 @@ public:
   i32 i60;               // 0x60
 };
 // GLOBAL: LEGOBATMAN 0x00aca638
-InteractiveDisplayManager InteractiveDisplayManager::m_oSingleton;
+InteractiveDisplayManager InteractiveDisplayManager::m_oSingleton = {0};
 
 // FUNCTION: LEGOBATMAN 0x004aba90
 i32 Credits_GetUnk00aca694(void) {
@@ -5333,7 +5361,7 @@ extern i32 g_unk009cced4;
 // GLOBAL: LEGOBATMAN 0x0093e824
 extern f32 g_unk0093e824;
 // GLOBAL: LEGOBATMAN 0x009c8fe8
-f32 g_unk009c8fe8 = g_unk0093e824 * 3.0;
+extern f32 g_unk009c8fe8;
 // GLOBAL: LEGOBATMAN 0x00ad435c
 extern NULISTHDR global_aiscripts;
 

@@ -25,6 +25,8 @@ struct RIPPLEEFFECT_s {
 };
 // GLOBAL: LEGOBATMAN 0x00967130
 void RE_texture_name(NUFPAR *parser);
+// GLOBAL: LEGOBATMAN 0x00967214
+extern i32 g_unk00967214;
 void RE_effect_type(NUFPAR *parser);
 void RE_start_colour(NUFPAR *parser);
 void RE_end_colour(NUFPAR *parser);
@@ -74,6 +76,8 @@ NUFPCOMJMP RippleEffect_ConfigKeywords[] = {
     {"end_radius", RE_end_radius},
     {0, 0},
 };
+// GLOBAL: LEGOBATMAN 0x00967214
+i32 g_unk00967214 = 1;
 // GLOBAL: LEGOBATMAN 0x00967218
 NUFPCOMJMP Lightning_ConfigKeywords[] = {
     {"set_automate", (void (*)(NUFPAR *))Unk_00657110},

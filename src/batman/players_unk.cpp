@@ -39,6 +39,8 @@ typedef struct vufnt_s VUFNT;
 i32 g_unk0093ae58 = 1;
 // GLOBAL: LEGOBATMAN 0x0093ae60
 f32 g_unk0093ae60 = 0.7f;
+// GLOBAL: LEGOBATMAN 0x0093ae64
+i32 g_unk0093ae64 = 1;
 // GLOBAL: LEGOBATMAN 0x0093ae68
 static i32 g_unk0093ae68 = 200000;
 // GLOBAL: LEGOBATMAN 0x0093ae6c
@@ -51,14 +53,8 @@ f32 g_unk0093af4c = 0.1f;
 f32 g_unk0093af50[4] = {0.0f, 0.0f, -0.05f};
 // GLOBAL: LEGOBATMAN 0x0093af60
 u8 g_unk0093af60[3] = {6, 8, 7};
-// GLOBAL: LEGOBATMAN 0x009606b0
-f32 g_unk009606b0 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x009606b4
-f32 g_unk009606b4 = 0.14f;
-// GLOBAL: LEGOBATMAN 0x009606c0
-f32 g_unk009606c0 = 0.6125f;
-// GLOBAL: LEGOBATMAN 0x009606c4
-f32 g_unk009606c4 = 0.16f;
+// GLOBAL: LEGOBATMAN 0x0093af74
+f32 g_unk0093af74 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009606c8
 HeartSlot_004ddc80 g_unk009606c8 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
 // GLOBAL: LEGOBATMAN 0x009606e0
@@ -66,31 +62,16 @@ HeartSlot_004ddc80 g_unk009606e0 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
 // GLOBAL: LEGOBATMAN 0x009606f8
 HeartSlot_004ddc80 g_unk009606f8 = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1};
 // GLOBAL: LEGOBATMAN 0x00ab3708
-f32 g_unk00ab3708 = 0.0f;
+extern f32 g_unk00ab3708;
 // GLOBAL: LEGOBATMAN 0x00ab370c
-f32 g_unk00ab370c = 0.0f;
+extern f32 g_unk00ab370c;
 // GLOBAL: LEGOBATMAN 0x00ab3790
-nuvec_s plr_lastpos = {0};
-// GLOBAL: LEGOBATMAN 0x00ab37a0
-char g_unk00ab37a0[8][0x38] = {0};
+extern nuvec_s plr_lastpos;
+struct GameObject_s;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-GameObject_s *Player[8] = {0};
+extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ab3980
-GameObject_s *player = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3988
-i32 g_unk00ab3988 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab398c
-i32 UsePlayerList = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3990
-i32 g_unk00ab3990 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3994
-u8 *g_unk00ab3994 = 0;
-// GLOBAL: LEGOBATMAN 0x00ab3998
-i32 (*g_unk00ab3998)(void *obj) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39a4
-i32 (*g_unk00ab39a4)(char *) = 0;
-// GLOBAL: LEGOBATMAN 0x00ab39c8
-i32 g_unk_00ab39c8 = 0;
+extern GameObject_s *player;
 
 // TCS layout, from saga-pc nu2api/numath/nuang.h
 typedef i32 NUANG;
@@ -175,7 +156,6 @@ struct Unk43d630Obj {
   char pad1310[0x13e4 - 0x1310];
   f32 timer; // 0x13e4
 };
-struct GameObject_s;
 GameObject_s *Player_FindByID(i32 id);
 // GLOBAL: LEGOBATMAN 0x0085cb20
 extern const f32 ForcePushApproachInnerSquare = 0.1f * 0.1f;
@@ -2317,15 +2297,12 @@ extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
 // GLOBAL: LEGOBATMAN 0x00acb6b4
 extern f32 g_unk00acb6b4[2];
-// GLOBAL: LEGOBATMAN 0x0093af74
-extern f32 g_unk0093af74;
 struct JObj;
 // GLOBAL: LEGOBATMAN 0x009cf40c
 extern JObj *g_unk009cf40c;
 // GLOBAL: LEGOBATMAN 0x00936e54
 extern i8 g_unk00936e54[5][4];
-// GLOBAL: LEGOBATMAN 0x00936e68
-i8 (*g_unk00936e68)[4] = g_unk00936e54;
+extern i8 (*g_unk00936e68)[4];
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 u64 Cheats_CheckFlags(u64 flags);

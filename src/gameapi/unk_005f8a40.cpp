@@ -63,15 +63,11 @@ TERRSURFACE_s LayerTypes[17] = {
     {"hover2", 1.0f, 0x0, -1, 0},
 };
 // GLOBAL: LEGOBATMAN 0x00aca1e8
-u32 g_unkaca1e8 = 0;
+extern u32 g_unkaca1e8;
 // GLOBAL: LEGOBATMAN 0x00aca1ec
-u32 g_unkaca1ec = 0;
+extern u32 g_unkaca1ec;
 // GLOBAL: LEGOBATMAN 0x00aca1f0
-u32 g_unk00aca1f0 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca1f4
-u32 g_unk00aca1f4 = 0;
-// GLOBAL: LEGOBATMAN 0x00aca1f8
-u32 g_unk00aca1f8 = 0;
+extern u32 g_unk00aca1f0;
 // GLOBAL: LEGOBATMAN 0x00aca1fc
 void *g_unk00aca1fc = 0;
 // GLOBAL: LEGOBATMAN 0x00aca200
@@ -79,7 +75,7 @@ static u8 *g_unk00aca200 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca204
 static u8 *g_unk00aca204 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca208
-i32 g_unk00aca208 = 0;
+extern i32 g_unk00aca208;
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005f8a20

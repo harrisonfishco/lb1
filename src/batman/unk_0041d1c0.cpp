@@ -447,23 +447,24 @@ u8 g_unk00936b6c[3] = {15, 16, 17};
 // GLOBAL: LEGOBATMAN 0x009c5880
 u32 g_unk009c5880[8] = {0};
 // GLOBAL: LEGOBATMAN 0x009c58a0
-COLLECTION_s g_unk009c58a0;
+COLLECTION_s g_unk009c58a0 = {0};
 // GLOBAL: LEGOBATMAN 0x009c58b8
-COLLECTION_s g_unk009c58b8;
+COLLECTION_s g_unk009c58b8 = {0};
 // GLOBAL: LEGOBATMAN 0x009c58d0
 f32 g_unk009c58d0 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009c58d4
-UnkCollection4f7920 g_unk009c58d4;
+UnkCollection4f7920 g_unk009c58d4 = {0};
 // GLOBAL: LEGOBATMAN 0x009c58ec
-UnkCollection4f7920 g_unk009c58ec;
-// GLOBAL: LEGOBATMAN 0x009c591c
-HubCollectionView MiniKitCollection;
+UnkCollection4f7920 g_unk009c58ec = {0};
 // GLOBAL: LEGOBATMAN 0x009c5904
-COLLECTION_s g_unk009c5904;
+COLLECTION_s g_unk009c5904 = {0};
+struct HubCollectionView;
+// GLOBAL: LEGOBATMAN 0x009c591c
+HubCollectionView MiniKitCollection = {0};
 // GLOBAL: LEGOBATMAN 0x009c5934
-COLLECTION_s g_unk009c5934;
+COLLECTION_s g_unk009c5934 = {0};
 // GLOBAL: LEGOBATMAN 0x009c594c
-Unk42d220Score g_unk009c594c[2];
+Unk42d220Score g_unk009c594c[2] = {0};
 // GLOBAL: LEGOBATMAN 0x009c596c
 f32 DEFAULT_MOVE_RANGE = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009c5974
@@ -565,8 +566,6 @@ i32 Collection_CheckFlyingVehicleFn(i32 id) {
 }
 
 typedef struct COLLECTION_s COLLECTION;
-
-struct HubCollectionView;
 
 // FUNCTION: LEGOBATMAN 0x0041d830
 COLLECTION *VehicleArea_GetCollection(AREADATA *area) {

@@ -234,9 +234,9 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 void NuFParDestroy(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x02a14dcc
-NUGSCN *sockpar_scene;
+NUGSCN *sockpar_scene = 0;
 // GLOBAL: LEGOBATMAN 0x02a14e2c
-SOCK *sockpar_sock;
+SOCK *sockpar_sock = 0;
 
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067e380
@@ -956,9 +956,11 @@ void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance,
 }
 
 // GLOBAL: LEGOBATMAN 0x02a14f58
-SOCKPOSITION *TempBestSPos;
+extern SOCKPOSITION *TempBestSPos;
 // GLOBAL: LEGOBATMAN 0x02a14e40
-SOCKPOSITION TempSPosList[4];
+SOCKPOSITION TempSPosList[4] = {0};
+// GLOBAL: LEGOBATMAN 0x02a14f58
+SOCKPOSITION *TempBestSPos = 0;
 // GLOBAL: LEGOBATMAN 0x02a14e18
 extern i32 TempSPosCount;
 // GLOBAL: LEGOBATMAN 0x02a14e20

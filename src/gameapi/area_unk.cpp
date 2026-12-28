@@ -44,9 +44,9 @@ void Particles_DumpAreaPage(void);
 struct Unk_LastAData;
 struct Unk4a6580Area;
 // GLOBAL: LEGOBATMAN 0x00aca558
-Unk_LastAData *LastAData;
+extern Unk_LastAData *LastAData;
 // GLOBAL: LEGOBATMAN 0x00aca564
-Unk4a6580Area *g_unk00aca564;
+extern Unk4a6580Area *g_unk00aca564;
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
 
@@ -160,6 +160,10 @@ i32 g_unk009622f4 = -1;
 i32 g_unk009622f8 = -1;
 // GLOBAL: LEGOBATMAN 0x00aca34c
 i32 g_unk00aca34c = 0;
+// GLOBAL: LEGOBATMAN 0x00aca350
+APICHARACTERMODELLIST_s Area_FreePlayModelList[49] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca414
+i32 Area_FreePlayModelCount = 0;
 // GLOBAL: LEGOBATMAN 0x00aca418
 i32 g_unk00aca418 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca41c
@@ -190,12 +194,33 @@ u32 g_itemMask = 0;
 i32 g_unk00aca454 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca458
 i32 g_unk00aca458 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca45c
+APICHARACTERMODELLIST_s Area_PlayerModelList[9] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca480
+i32 LevelLoadCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca484
+i32 Area_MissionModelCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca488
+i32 Area_StoryModelCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca490
+APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
+struct AREADATA_s;
+// GLOBAL: LEGOBATMAN 0x00aca554
+AREADATA_s *ADataList = 0;
+// GLOBAL: LEGOBATMAN 0x00aca558
+Unk_LastAData *LastAData = 0;
+// GLOBAL: LEGOBATMAN 0x00aca560
+i32 AREACOUNT = 0;
+// GLOBAL: LEGOBATMAN 0x00aca564
+Unk4a6580Area *g_unk00aca564 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca568
 AREADATA *g_unk00aca568 = 0;
 // GLOBAL: LEGOBATMAN 0x00aca56c
 char *g_unkaca56c = 0;
 // GLOBAL: LEGOBATMAN 0x00aca570
 i32 g_unk00aca570 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca574
+i32 VehicleArea = 0;
 // GLOBAL: LEGOBATMAN 0x00aca578
 i32 BonusArea = 0;
 // GLOBAL: LEGOBATMAN 0x00aca57c
@@ -259,9 +284,9 @@ struct WORLDINFO_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aca1dc
-extern i32 part_debris_count;
+i32 part_debris_count = 0;
 // GLOBAL: LEGOBATMAN 0x00aca1e0
-extern char **PDebNameList;
+char **PDebNameList = 0;
 
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);

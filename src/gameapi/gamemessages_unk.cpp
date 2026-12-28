@@ -84,8 +84,6 @@ ADDGAMEMSG AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff,
                                  NULL, NULL,  -1,    0,    0xff};
 // GLOBAL: LEGOBATMAN 0x00960ce8
 f32 g_unk00960ce8 = 4.0f;
-// GLOBAL: LEGOBATMAN 0x00960f94
-f32 g_unk00960f94 = 0.3f;
 // GLOBAL: LEGOBATMAN 0x00abe2f8
 GAMEMESSAGE_s GameMsgs[128] = {0};
 // GLOBAL: LEGOBATMAN 0x00ac6ef8

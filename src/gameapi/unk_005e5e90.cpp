@@ -33,7 +33,7 @@ struct Unk005e7ab0Entry {
   unsigned short b;
 };
 // GLOBAL: LEGOBATMAN 0x009618d0
-i16 g_unk009618d0 = -1;
+extern i16 g_unk009618d0;
 // GLOBAL: LEGOBATMAN 0x00961b34
 static f32 HeadMovementThreshold = 0.0017453294f;
 // GLOBAL: LEGOBATMAN 0x00961be0

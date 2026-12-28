@@ -48,7 +48,7 @@ struct NuPadUnk0aecb64 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00aecb60
-NuPadUnk0aecb64 g_nuPadUnk0aecb64[3];
+extern NuPadUnk0aecb64 g_nuPadUnk0aecb64[3];
 
 // Analogue response curve: (x, y) pairs, descending x.
 struct NuPadCurvePoint {
@@ -64,7 +64,7 @@ extern int g_nuPadUnk099f2dc;
 // GLOBAL: LEGOBATMAN 0x0099f308
 extern int g_nuPadUnk099f308;
 // GLOBAL: LEGOBATMAN 0x00adf648
-NUAPI nuapi;
+NUAPI nuapi = {0};
 // GLOBAL: LEGOBATMAN 0x00b03924
 extern short g_nuPadUnk0b03924; // CurrentStringBank
 
@@ -166,7 +166,7 @@ struct NuFileUnk0b00878 {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ae3740
-FILEINFO file_info[0x21];
+FILEINFO file_info[0x21] = {0};
 // GLOBAL: LEGOBATMAN 0x00afa0a8
 struct numemfile_s {
   char *buffer;
@@ -178,7 +178,7 @@ struct numemfile_s {
 
 extern numemfile_s memfiles[20];
 // GLOBAL: LEGOBATMAN 0x00ae3f80
-NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20];
+NuFileUnk0ae3f80 g_nuFileUnk0ae3f80[20] = {0};
 // GLOBAL: LEGOBATMAN 0x00b00878
 extern NuFileUnk0b00878 g_nuFileUnk0b00878[256];
 // GLOBAL: LEGOBATMAN 0x00b038a4
@@ -254,8 +254,6 @@ typedef struct fileextinfo_s {
   char len;
 } FILEEXTINFO;
 
-// GLOBAL: LEGOBATMAN 0x00aecb88
-static FILEEXTINFO extensions[0x60];
 // GLOBAL: LEGOBATMAN 0x00ad7630
 extern "C" int num_extensions;
 // GLOBAL: LEGOBATMAN 0x0099f270
@@ -276,24 +274,14 @@ struct NUDATOPENFILEINFO {
 void NuPSFileInitDevices(int device_id, int reboot_iop, int eject);
 // GLOBAL: LEGOBATMAN 0x00ad7640
 extern int file_criticalsection;
-// GLOBAL: LEGOBATMAN 0x00b00854
-static volatile NuFileUnk0ae3f80 *unpack_file_info;
-// GLOBAL: LEGOBATMAN 0x00af90b4
-static volatile NUDATOPENFILEINFO *unpack_file_odi;
 // GLOBAL: LEGOBATMAN 0x00ad7638
-static volatile __int64 unpack_file_pos;
-// GLOBAL: LEGOBATMAN 0x00aecb84
-static int decode_buffer_left;
+static volatile __int64 unpack_file_pos = {0};
 // GLOBAL: LEGOBATMAN 0x00ae4558
 extern "C" char decode_buffer[0x8000];
 // GLOBAL: LEGOBATMAN 0x00ae434c
 extern "C" int decode_buffer_pos;
 // GLOBAL: LEGOBATMAN 0x00ad7648
 extern "C" char read_buffer[0x8000];
-// GLOBAL: LEGOBATMAN 0x00af886c
-static volatile int read_buffer_size;
-// GLOBAL: LEGOBATMAN 0x00afa23c
-static volatile int read_buffer_decoded_size;
 
 int NuFileRead(int file, void *buf, int size);
 int ExplodeBufferSize(char *buf);
@@ -301,27 +289,13 @@ int ExplodeCompressedSize(char *buf);
 int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_size,
                           int orig_size);
 
-// GLOBAL: LEGOBATMAN 0x00af3190
-static FILEBUFINFO file_buff[4];
-// GLOBAL: LEGOBATMAN 0x00b03888
-static int file_time_count;
-
 // NuFileInitAddress's address tables (saga nufile_plain.cpp); 0x006d37a0
 // frees them.
-// GLOBAL: LEGOBATMAN 0x00b038a8
-static int MAX_FILE_ADDRESS;
+struct NuFileAddress;
 struct NuFileAddress {
   void *address;
   __int64 position;
 };
-// GLOBAL: LEGOBATMAN 0x00b038ac
-static NuFileAddress *addr_ref;
-// GLOBAL: LEGOBATMAN 0x00b038b0
-static NuFileAddress *addr_pos;
-// GLOBAL: LEGOBATMAN 0x00b0085c
-static int pos_count;
-// GLOBAL: LEGOBATMAN 0x00b03878
-static int ref_count;
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 __int64 NuFilePos(int file);
@@ -345,7 +319,13 @@ int NuDatFileRead(int file, void *buf, int size);
 
 // Static: NuFParGetWordW keeps line_pos in a register across the store. So
 // GLOBAL: LEGOBATMAN 0x00ae4344
-static int old_line_pos;
+static int old_line_pos = 0;
+// GLOBAL: LEGOBATMAN 0x00aecb60
+NuPadUnk0aecb64 g_nuPadUnk0aecb64[3] = {0};
+// GLOBAL: LEGOBATMAN 0x00aecb84
+static int decode_buffer_left = 0;
+// GLOBAL: LEGOBATMAN 0x00aecb88
+static FILEEXTINFO extensions[0x60] = {0};
 
 #define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
@@ -354,8 +334,6 @@ static int old_line_pos;
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 
 struct NUDATHDR;
-// GLOBAL: LEGOBATMAN 0x00b03884
-static NUDATHDR *curr_dat;
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 
 struct NUDATFILEINFO {
@@ -440,8 +418,6 @@ class NuShadowLightManagerUnk;
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 
-// GLOBAL: LEGOBATMAN 0x0099f2a8
-static f32 g_configMsgTime = 6.0f;
 // GLOBAL: LEGOBATMAN 0x00afa238
 extern int g_nuStartupStringY;
 // GLOBAL: LEGOBATMAN 0x0094d3a0
@@ -564,14 +540,8 @@ void NuLanguageInitPS(void);
 
 typedef unsigned short NUWCHAR;
 
-// GLOBAL: LEGOBATMAN 0x0099f310
-static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'},
-                                        {'i', '1'}, {'l', '1'}, {'o', '0'},
-                                        {'t', '7'}, {0, 0}};
 // GLOBAL: LEGOBATMAN 0x0099f330
 extern unsigned short *bad_fluff;
-// GLOBAL: LEGOBATMAN 0x00b03928
-static NUWCHAR **BadWords;
 
 // Integer expression parser (saga nu2api/nucore/nurdpi.cpp).
 typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
@@ -633,7 +603,9 @@ struct NuFileReadBlock {
   __int64 position;
 };
 // GLOBAL: LEGOBATMAN 0x00aed188
-static NuFileReadBlock nufile_blkinfo[1024];
+static NuFileReadBlock nufile_blkinfo[1024] = {0};
+// GLOBAL: LEGOBATMAN 0x00af3190
+static FILEBUFINFO file_buff[4] = {0};
 // GLOBAL: LEGOBATMAN 0x0099f274
 static int blkcnt = 1;
 
@@ -644,8 +616,6 @@ struct NuFileWriteBlock {
   int size_sign;
   __int64 position;
 };
-// GLOBAL: LEGOBATMAN 0x00afc850
-static NuFileWriteBlock nufile_wblkinfo[1024];
 // GLOBAL: LEGOBATMAN 0x0099f278
 static int wblkcnt = 1;
 // GLOBAL: LEGOBATMAN 0x0099f27c
@@ -676,9 +646,6 @@ typedef struct nufilepakitem_s {
   void *pre_move_fn;
   void *post_move_fn;
 } NUFILEPAKITEM;
-
-// GLOBAL: LEGOBATMAN 0x00b038b4
-static i32 fpk_err;
 
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
@@ -743,8 +710,6 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end);
 
 void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src);
-// GLOBAL: LEGOBATMAN 0x00b0392c
-static int NumBadWords;
 
 extern char *rdp_multichar_tokens;
 
@@ -753,28 +718,7 @@ int DEV_FormatName(nudev_s *device, char *formatted_name, char *path,
                    int buf_size);
 int DEVHOST_Interrogate(nudev_s *dev);
 // GLOBAL: LEGOBATMAN 0x0099f4a0
-NUFILEDEVICE g_unk0099f4a0 = {
-    0,
-    0,
-    0xe,
-    0,
-    '\\',
-    {0},
-    0x400,
-    -1,
-    -1,
-    -1,
-    {0},
-    "",
-    4,
-    6,
-    "",
-    "Host pc filesystem",
-    "",
-    "",
-    "",
-    (int (*)(NUFILEDEVICE *, char *, char *, int))DEV_FormatName,
-    (int (*)(NUFILEDEVICE *))DEVHOST_Interrogate};
+extern NUFILEDEVICE g_unk0099f4a0;
 // GLOBAL: LEGOBATMAN 0x0099f288
 extern NuFileDevice_s *g_unk0099f288;
 
@@ -928,6 +872,8 @@ unsigned short *g_txt_GAMENAME = (unsigned short *)"Game";
 unsigned short *g_txt_GAMETITLE = (unsigned short *)"Game";
 // GLOBAL: LEGOBATMAN 0x0099f2a4
 unsigned short *g_txt_GAMESUBTITLE = (u16 *)"";
+// GLOBAL: LEGOBATMAN 0x0099f2a8
+static f32 g_configMsgTime = 6.0f;
 // GLOBAL: LEGOBATMAN 0x0099f2ac
 float ramp_rate = 0.1f;
 // GLOBAL: LEGOBATMAN 0x0099f2b0
@@ -948,8 +894,35 @@ extern "C" extern "C" int gExplodeInitialised = 1;
 int g_nuPadUnk099f308 = 1;
 // GLOBAL: LEGOBATMAN 0x0099f30c
 NUWCHAR *NuBlankString = (NUWCHAR *)L" ";
+// GLOBAL: LEGOBATMAN 0x0099f310
+static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'},
+                                        {'i', '1'}, {'l', '1'}, {'o', '0'},
+                                        {'t', '7'}, {0, 0}};
 // GLOBAL: LEGOBATMAN 0x0099f330
 unsigned short *bad_fluff = (unsigned short *)L"!$%^&*()_+-={}[]@~#?<>,. ";
+// GLOBAL: LEGOBATMAN 0x0099f4a0
+NUFILEDEVICE g_unk0099f4a0 = {
+    0,
+    0,
+    0xe,
+    0,
+    '\\',
+    {0},
+    0x400,
+    -1,
+    -1,
+    -1,
+    {0},
+    "",
+    4,
+    6,
+    "",
+    "Host pc filesystem",
+    "",
+    "",
+    "",
+    (int (*)(NUFILEDEVICE *, char *, char *, int))DEV_FormatName,
+    (int (*)(NUFILEDEVICE *))DEVHOST_Interrogate};
 // GLOBAL: LEGOBATMAN 0x00af41c0
 NUFILEDEVICE enum_devices[16] = {0};
 // GLOBAL: LEGOBATMAN 0x00af6500
@@ -958,10 +931,14 @@ f32 elapsedShaderTimeAPI = 0.0f;
 extern "C" extern "C" unsigned short len_cnt[17] = {0};
 // GLOBAL: LEGOBATMAN 0x00af6528
 NUFILEDEVICE devices[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00af886c
+static volatile int read_buffer_size = 0;
 // GLOBAL: LEGOBATMAN 0x00af8870
 NuPad g_nuPads[16] = {0};
 // GLOBAL: LEGOBATMAN 0x00af90b0
 unsigned int implode_compsize = 0;
+// GLOBAL: LEGOBATMAN 0x00af90b4
+static volatile NUDATOPENFILEINFO *unpack_file_odi = 0;
 // GLOBAL: LEGOBATMAN 0x00af90b8
 unsigned short implode_left[0x3fb] = {0};
 // GLOBAL: LEGOBATMAN 0x00af98b0
@@ -970,20 +947,34 @@ unsigned short implode_right[0x3fb] = {0};
 numemfile_s memfiles[20] = {0};
 // GLOBAL: LEGOBATMAN 0x00afa238
 int g_nuStartupStringY = 0;
+// GLOBAL: LEGOBATMAN 0x00afa23c
+static volatile int read_buffer_decoded_size = 0;
 // GLOBAL: LEGOBATMAN 0x00afa240
 NUFPAR _fpars[4] = {0};
+// GLOBAL: LEGOBATMAN 0x00afc850
+static NuFileWriteBlock nufile_wblkinfo[1024] = {0};
 // GLOBAL: LEGOBATMAN 0x00b00850
 int enum_numdevices = 0;
+// GLOBAL: LEGOBATMAN 0x00b00854
+static volatile NuFileUnk0ae3f80 *unpack_file_info = 0;
 // GLOBAL: LEGOBATMAN 0x00b00858
 unsigned int implode_origsize = 0;
+// GLOBAL: LEGOBATMAN 0x00b0085c
+static int pos_count = 0;
 // GLOBAL: LEGOBATMAN 0x00b00860
 extern "C" extern "C" unsigned char offset_len[0x13] = {0};
 // GLOBAL: LEGOBATMAN 0x00b00878
 NuFileUnk0b00878 g_nuFileUnk0b00878[256] = {0};
+// GLOBAL: LEGOBATMAN 0x00b03878
+static int ref_count = 0;
 // GLOBAL: LEGOBATMAN 0x00b01878
 extern "C" extern "C" unsigned char buffer[0x2000] = {0};
 // GLOBAL: LEGOBATMAN 0x00b03880
 int DontDoFileUpperCaseHack = 0;
+// GLOBAL: LEGOBATMAN 0x00b03884
+static NUDATHDR *curr_dat = 0;
+// GLOBAL: LEGOBATMAN 0x00b03888
+static int file_time_count = 0;
 // GLOBAL: LEGOBATMAN 0x00b0388c
 int nufile_buffering_enabled = 0;
 // GLOBAL: LEGOBATMAN 0x00b03890
@@ -996,6 +987,14 @@ int NuFile_SwapEndianOnWrite = 0;
 int nufile_lasterror = 0;
 // GLOBAL: LEGOBATMAN 0x00b038a4
 int g_nuFileUnk0b038a4 = 0;
+// GLOBAL: LEGOBATMAN 0x00b038a8
+static int MAX_FILE_ADDRESS = 0;
+// GLOBAL: LEGOBATMAN 0x00b038ac
+static NuFileAddress *addr_ref = 0;
+// GLOBAL: LEGOBATMAN 0x00b038b0
+static NuFileAddress *addr_pos = 0;
+// GLOBAL: LEGOBATMAN 0x00b038b4
+static i32 fpk_err = 0;
 // GLOBAL: LEGOBATMAN 0x00b038b8
 NUFPAR *fpars = 0;
 // GLOBAL: LEGOBATMAN 0x00b038bc
@@ -1018,6 +1017,10 @@ int g_nuStrUnk0b038fc = 0;
 NUSTRINGBANK StringBank[3] = {0};
 // GLOBAL: LEGOBATMAN 0x00b03924
 short g_nuPadUnk0b03924 = 0; // CurrentStringBank
+// GLOBAL: LEGOBATMAN 0x00b03928
+static NUWCHAR **BadWords = 0;
+// GLOBAL: LEGOBATMAN 0x00b0392c
+static int NumBadWords = 0;
 // GLOBAL: LEGOBATMAN 0x00b03938
 i32 g_unk00b03938 = 0;
 // GLOBAL: LEGOBATMAN 0x00b03940

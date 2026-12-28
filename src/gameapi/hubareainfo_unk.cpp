@@ -114,6 +114,8 @@ LEVELDATA_s *g_unk00acb6e0 = 0;
 HUBAREAINFO *g_unk00acb6e4 = 0;
 // GLOBAL: LEGOBATMAN 0x00acb6e8
 HUBEPISODEINFO *g_unk00acb6e8 = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6f0
+__declspec(align(16)) NUVEC4 g_unk00acb6f0[2] = {g_unk00963900, g_unk00963900};
 // GLOBAL: LEGOBATMAN 0x00acb710
 GameObject_s *g_unk00acb710 = 0; // CutDeadVehiclePlayer
 
@@ -452,7 +454,6 @@ HUBAREAINFO g_unk0093ea80[33] = {
     {"WayneManor", "herobonus", 0, 0, "super_01", {0}, 1.0f, 1},
     {"ArkhamAsylum", "villainbonus", 0, 0, "super_02", {0}, 1.0f, 1},
     {0}};
-
 // GLOBAL: LEGOBATMAN 0x0093f2c0
 HUBEPISODEINFO g_unk0093f2c0[9] = {
     {0, 1, "DE_1", "lock_1_on", "herolevselect1_on", "level_cam1"},

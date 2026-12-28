@@ -204,6 +204,10 @@ static i32 load_children[32] = {0};
 static i32 load_parents[16] = {0};
 // GLOBAL: LEGOBATMAN 0x00ad1bc8
 static i32 load_gizmotype = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bd0
+static VARIPTR *load_buff = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bd4
+static VARIPTR *load_endbuff = 0;
 // GLOBAL: LEGOBATMAN 0x00ad1bcc
 extern "C" extern "C" GIZACTIONDEFN_s *gizactiondefs = 0;
 // GLOBAL: LEGOBATMAN 0x00ad1bd8
@@ -850,11 +854,6 @@ static void remapChildren(i32 id) {
 }
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *end, i32 size);
-
-// GLOBAL: LEGOBATMAN 0x00ad1bd0
-static VARIPTR *load_buff;
-// GLOBAL: LEGOBATMAN 0x00ad1bd4
-static VARIPTR *load_endbuff;
 
 // FUNCTION: LEGOBATMAN 0x006541d0
 void xFlowBoxCount(nufpar_s *parser) { ++load_nflowboxes; }

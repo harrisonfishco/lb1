@@ -2426,7 +2426,7 @@ struct Unk6ff680Dst {
   f32 f0, f4, f8, fc, f10, f14, f18, f1c;
   i32 f20;
 };
-Unk6ff680Dst g_unk02a109b0;
+extern Unk6ff680Dst g_unk02a109b0;
 
 // FUNCTION: LEGOBATMAN 0x006ff680
 void FUN_006ff680(Unk6ff680Params *p) {

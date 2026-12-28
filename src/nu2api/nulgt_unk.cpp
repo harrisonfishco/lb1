@@ -39,7 +39,7 @@ extern i32 NuLgtArcLaserCnt;
 // GLOBAL: LEGOBATMAN 0x029f2d9c
 extern i32 NuLgtArcLaserFrame;
 
-NULGTLASER NuLgtLaserData[64];
+extern NULGTLASER NuLgtLaserData[64];
 
 // GLOBAL: LEGOBATMAN 0x029edc98
 extern i32 NuLgtLaserCnt;
@@ -2199,7 +2199,13 @@ struct Unk007233b0Slot {
   f32 u0, v0, u1, v1;
 };
 // GLOBAL: LEGOBATMAN 0x029ee7f0
-Unk007233b0Slot g_arr029ee7f0[4];
+Unk007233b0Slot g_arr029ee7f0[4] = {0};
+// GLOBAL: LEGOBATMAN 0x029ee840
+NUPLANE VisibilityAbsoluteDepthPlane = {0};
+// GLOBAL: LEGOBATMAN 0x029ee864
+static u8 *g_unk029ee864 = 0;
+// GLOBAL: LEGOBATMAN 0x029f1888
+extern NuTexAnmProg *g_texAnmProg;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00722720
@@ -2272,7 +2278,7 @@ struct Unk00723da0Entry {
   i32 rnd;
 };
 // GLOBAL: LEGOBATMAN 0x029e6520
-Unk00723da0Entry g_unk029e6520[16];
+extern Unk00723da0Entry g_unk029e6520[16];
 
 // GLOBAL: LEGOBATMAN 0x029e3ad4
 extern i32 g_unk029e3ad4;

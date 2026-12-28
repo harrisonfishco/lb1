@@ -40,11 +40,13 @@ static DWORD WINAPI bgThreadMain(LPVOID param);
 // GLOBAL: LEGOBATMAN 0x00b05930
 extern int bgProcInitialised;
 // GLOBAL: LEGOBATMAN 0x00b058a0
-CRITICAL_SECTION g_bgCritSec;
+extern CRITICAL_SECTION g_bgCritSec;
 // GLOBAL: LEGOBATMAN 0x00b03bd8
-HANDLE g_bgWorkToDoEvent;
+HANDLE g_bgWorkToDoEvent = 0;
 // GLOBAL: LEGOBATMAN 0x00b03bdc
-HANDLE g_bgFreezeEvent;
+HANDLE g_bgFreezeEvent = 0;
+// GLOBAL: LEGOBATMAN 0x00b058a0
+CRITICAL_SECTION g_bgCritSec = {0};
 
 struct BGPROCREQ {
   void *fn;     // 0x000

@@ -1454,11 +1454,11 @@ static void HubDrawBonusModeMenu(i32 selected, f32 alpha) {
 // GLOBAL: LEGOBATMAN 0x009cb358
 extern u8 net_recievedFreePlayList; // 0x009cb358
 // GLOBAL: LEGOBATMAN 0x009cb359
-extern i8 net_FreePlayModelCount;               // 0x009cb359
-APICHARACTERMODELLIST NetFreePlayModelList[49]; // 0x009cb120
-APICHARACTERMODELLIST FreePlayModelList[50];    // 0x009ca018
-extern i32 NextArea_FreePlay;                   // 0x00ab0884
-extern i32 FreePlay;                            // 0x00ab0894
+extern i8 net_FreePlayModelCount;                      // 0x009cb359
+extern APICHARACTERMODELLIST NetFreePlayModelList[49]; // 0x009cb120
+APICHARACTERMODELLIST FreePlayModelList[50] = {0};     // 0x009ca018
+extern i32 NextArea_FreePlay;                          // 0x00ab0884
+extern i32 FreePlay;                                   // 0x00ab0894
 
 // GLOBAL: LEGOBATMAN 0x009ca950
 extern i32 FreePlayModelCount;
@@ -5204,8 +5204,8 @@ void FUN_0049e860(i32 mode) {
     numtx_s *dm = NuSpecialGetDrawMtx(sp);
     VuMtx m;
     memcpy(&m, dm, sizeof(m));
-    *(NUVEC4 *)&m.m[12] = *(const NUVEC4 *)&NuVec4Origin;
-    VuVec src = i == 2 ? NuVec4ZAxis : NuVec4XAxis;
+    *(NUVEC4 *)&m.m[12] = *(const NUVEC4 *)&VuVec_Zero;
+    VuVec src = i == 2 ? VuVec_Z : VuVec_X;
     src = src * m;
     src.Normalise();
     i32 a = NuACos(src.x);

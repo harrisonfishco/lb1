@@ -9,9 +9,13 @@ void JobOccRun(JobOccJob *job);
 
 // The job's registration and its name hash (optimised, unlike the rest).
 // GLOBAL: LEGOBATMAN 0x029f82a4
-i32 g_unk029f82a4 = Unk_0058fdb0("job_occlusion", (i32)JobOccRun);
+extern i32 g_unk029f82a4;
 // GLOBAL: LEGOBATMAN 0x029f557c
 i32 g_unk029f557c = HashStringFNV("job_occlusion");
+// GLOBAL: LEGOBATMAN 0x029f82a4
+i32 g_unk029f82a4 = Unk_0058fdb0("job_occlusion", (i32)JobOccRun);
+// GLOBAL: LEGOBATMAN 0x02a11970
+int g_jobOccCubeInitialised = 0;
 
 #pragma optimize("", off)
 #pragma inline_depth(0)
@@ -124,21 +128,21 @@ void JobOccProject(VuVec *vec, const float *m) {
 }
 
 // Unreferenced axis vectors and identity matrix from a header's statics.
-// GLOBAL: LEGOBATMAN 0x02a11a00
-VuVec g_unk02a11a00(1.0f, 0.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x02a119f0
-VuVec g_unk02a119f0(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x02a11980
 VuVec g_unk02a11980(0.0f, 0.0f, 1.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x02a11a90
-VuVec g_unk02a11a90(0.0f, 1.0f, 0.0f, 1.0f);
-// GLOBAL: LEGOBATMAN 0x02a119a0
-VuVec g_unk02a119a0(0.0f, -1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x02a11990
 VuVec g_unk02a11990(0.0f, 0.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a119a0
+VuVec g_unk02a119a0(0.0f, -1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x02a119b0
 VuMtx g_unk02a119b0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a119f0
+VuVec g_unk02a119f0(0.0f, 1.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a11a00
+VuVec g_unk02a11a00(1.0f, 0.0f, 0.0f, 1.0f);
+// GLOBAL: LEGOBATMAN 0x02a11a90
+VuVec g_unk02a11a90(0.0f, 1.0f, 0.0f, 1.0f);
 
 // Counts edges of a 4-vertex polygon crossed by the horizontal ray from p;
 // 0 as soon as two are hit.
@@ -334,6 +338,3 @@ void Unk_0073c8fa() {}
 
 // GLOBAL: LEGOBATMAN 0x02a11970
 extern int g_jobOccCubeInitialised;
-
-// GLOBAL: LEGOBATMAN 0x02a11970
-int g_jobOccCubeInitialised = 0;

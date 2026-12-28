@@ -30,21 +30,21 @@ extern SuitRouteList g_unk00965a68;
 // GLOBAL: LEGOBATMAN 0x00965a14
 SuitRouteList *g_itemTable = &g_unk00965a68;
 // GLOBAL: LEGOBATMAN 0x00965a18
-SuitRouteItemData g_unk00965a18[1] = {{{"?", "?", "?"}, {0}, "??", -1}};
+extern SuitRouteItemData g_unk00965a18[1];
 // GLOBAL: LEGOBATMAN 0x00965a68
-SuitRouteList g_unk00965a68 = {(SuitRouteRecord *)g_unk00965a18, 1};
+extern SuitRouteList g_unk00965a68;
 // GLOBAL: LEGOBATMAN 0x00966474
-i32 g_unk00966474 = -1;
+extern i32 g_unk00966474;
 // GLOBAL: LEGOBATMAN 0x00966478
-i32 g_unk00966478 = -1;
+extern i32 g_unk00966478;
 // GLOBAL: LEGOBATMAN 0x00ad0c0c
 i32 g_unk00ad0c0c = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0c10
 u32 *g_unk00ad0c10 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad0c18
-nuhspecial_s snake_hspecials[3];
+nuhspecial_s snake_hspecials[3] = {0};
 // GLOBAL: LEGOBATMAN 0x00ad0c40
-SnakeBody_s snakebodies[4];
+SnakeBody_s snakebodies[4] = {0};
 
 // FUNCTION: LEGOBATMAN 0x006410f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

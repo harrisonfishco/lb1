@@ -9,11 +9,11 @@
 #include "gamecamera_unk.h"
 #include <stdio.h>
 // GLOBAL: LEGOBATMAN 0x009665e4
-i32 g_unk009665e4 = -1;
+extern i32 g_unk009665e4;
 // GLOBAL: LEGOBATMAN 0x009665e8
-i32 g_unk009665e8 = -1;
+extern i32 g_unk009665e8;
 // GLOBAL: LEGOBATMAN 0x009665ec
-i32 DEBPAGE_AREA = -1;
+extern i32 DEBPAGE_AREA;
 
 // FUNCTION: LEGOBATMAN 0x00642380
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

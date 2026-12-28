@@ -10,15 +10,15 @@
 #include "unk_006410f0.h"
 #include <string.h>
 // GLOBAL: LEGOBATMAN 0x00966524
-f32 g_unk00966524 = 0.15f;
+extern f32 g_unk00966524;
 // GLOBAL: LEGOBATMAN 0x00966528
-f32 g_unk00966528 = 0.15f;
+extern f32 g_unk00966528;
 // GLOBAL: LEGOBATMAN 0x0096652c
-f32 g_unk0096652c = 5.0f;
+extern f32 g_unk0096652c;
 // GLOBAL: LEGOBATMAN 0x00966530
-f32 g_unk00966530 = 0.02f;
+extern f32 g_unk00966530;
 // GLOBAL: LEGOBATMAN 0x00966534
-f32 g_unk00966534 = 1.0f;
+extern f32 g_unk00966534;
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;

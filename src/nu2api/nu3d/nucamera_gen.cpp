@@ -162,7 +162,7 @@ f32 NuAtan2DAF(f32 dx, f32 dy);
 void NuCameraSet(i32 a);
 
 // GLOBAL: LEGOBATMAN 0x029f3390
-NUCAMERAREFLECT global_reflect;
+NUCAMERAREFLECT global_reflect = {0};
 
 struct Unk7162f0Block {
   u32 d[27];
@@ -791,8 +791,10 @@ extern "C" void NuCameraGetClippingRatios(f32 *horizontal, f32 *vertical) {
   *horizontal = zx;
   *vertical = zy;
 }
-Cam716b20 g_cam29f2de0;
-Cam716b20 g_cam29f3d90;
+Cam716b20 g_cam29f2de0 = {0};
+// GLOBAL: LEGOBATMAN 0x029f2e4c
+static i16 NuPortalCameraRoom = 0;
+Cam716b20 g_cam29f3d90 = {0};
 
 // FUNCTION: LEGOBATMAN 0x00716b20
 void SetCameraUnk716b20(Cam716b20 *cam) {

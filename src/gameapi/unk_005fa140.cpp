@@ -29,29 +29,29 @@ i16 g_unk009629c8 = 300;
 // GLOBAL: LEGOBATMAN 0x009629cc
 i16 g_unk009629cc = 600;
 // GLOBAL: LEGOBATMAN 0x00aca270
-i32 Area_PlayerModelCount = 0;
+extern i32 Area_PlayerModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca274
-i16 Area_PlayerIDList[10] = {0};
+extern i16 Area_PlayerIDList[10];
 // GLOBAL: LEGOBATMAN 0x00aca288
-APICHARACTERMODELLIST_s Area_StoryModelList[49] = {0};
+extern APICHARACTERMODELLIST_s Area_StoryModelList[49];
 // GLOBAL: LEGOBATMAN 0x00aca350
-APICHARACTERMODELLIST_s Area_FreePlayModelList[49] = {0};
+extern APICHARACTERMODELLIST_s Area_FreePlayModelList[49];
 // GLOBAL: LEGOBATMAN 0x00aca414
-i32 Area_FreePlayModelCount = 0;
+extern i32 Area_FreePlayModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca45c
-APICHARACTERMODELLIST_s Area_PlayerModelList[9] = {0};
+extern APICHARACTERMODELLIST_s Area_PlayerModelList[9];
 // GLOBAL: LEGOBATMAN 0x00aca480
-i32 LevelLoadCount = 0;
+extern i32 LevelLoadCount;
 // GLOBAL: LEGOBATMAN 0x00aca484
-i32 Area_MissionModelCount = 0;
+extern i32 Area_MissionModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca488
-i32 Area_StoryModelCount = 0;
+extern i32 Area_StoryModelCount;
 // GLOBAL: LEGOBATMAN 0x00aca490
-APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
+extern APICHARACTERMODELLIST_s Area_MissionModelList[49];
 // GLOBAL: LEGOBATMAN 0x00aca554
-AREADATA_s *ADataList = 0;
+extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00aca560
-i32 AREACOUNT = 0;
+extern i32 AREACOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca594
 AREASAVE_s *Game_AreaSave = 0;
 // GLOBAL: LEGOBATMAN 0x00aca598

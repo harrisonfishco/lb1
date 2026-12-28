@@ -32,16 +32,42 @@ typedef struct textcrawl_s { // size 0x10
 } TEXTCRAWL;
 
 // GLOBAL: LEGOBATMAN 0x0093546c
-i32 g_unk0093546c = 1;
+extern i32 g_unk0093546c;
 // GLOBAL: LEGOBATMAN 0x0093547c
-i32 g_unk0093547c = 157286400;
+extern i32 g_unk0093547c;
 // GLOBAL: LEGOBATMAN 0x0093555c
-char *g_unk0093555c[7] = {
-    "GAME.DAT",     "HERO1.DAT",    "HERO2.DAT",    "HERO3.DAT",
-    "VILLAIN1.DAT", "VILLAIN2.DAT", "VILLAIN3.DAT",
-};
+extern char *g_unk0093555c[7];
 // GLOBAL: LEGOBATMAN 0x0095eb64
 char *Text_ErrString = "";
+// GLOBAL: LEGOBATMAN 0x0095eb68
+char *txt_NULL = "?";
+// GLOBAL: LEGOBATMAN 0x0095eb6c
+char *txt_UNKNOWN = "?";
+// GLOBAL: LEGOBATMAN 0x0095eb70
+char *txtpath_ENGLISH = "english";
+// GLOBAL: LEGOBATMAN 0x0095eb74
+char *txtpath_eb74 = "french";
+// GLOBAL: LEGOBATMAN 0x0095eb78
+char *txtpath_eb78 = "german";
+// GLOBAL: LEGOBATMAN 0x0095eb7c
+char *txtpath_eb7c = "italian";
+// GLOBAL: LEGOBATMAN 0x0095eb80
+char *txtpath_eb80 = "spanish";
+// GLOBAL: LEGOBATMAN 0x0095eb84
+char *txtpath_eb84 = "danish";
+// GLOBAL: LEGOBATMAN 0x0095eb88
+char *txtpath_eb88 = "japanese";
+// GLOBAL: LEGOBATMAN 0x0095eb8c
+i32 Text_Language = 2;
+typedef struct LANGUAGEDATA_s {
+  i32 language;
+  char *name;
+} LANGUAGEDATA;
+extern LANGUAGEDATA g_unk0095ec80[];
+// GLOBAL: LEGOBATMAN 0x0095eb90
+LANGUAGEDATA *Text_LanguageList = g_unk0095ec80;
+// GLOBAL: LEGOBATMAN 0x0095eb94
+i32 LANGUAGECOUNT = 6;
 // GLOBAL: LEGOBATMAN 0x0095eb98
 i32 INTROTEXT_ID = -1;
 // GLOBAL: LEGOBATMAN 0x0095eb9c
@@ -161,6 +187,8 @@ i32 permbuffer_size = 0;
 // GLOBAL: LEGOBATMAN 0x00a9589c
 VARIPTR g_unk00a9589c = {0};
 // GLOBAL: LEGOBATMAN 0x00a958a0
+union variptr_u;
+// GLOBAL: LEGOBATMAN 0x00a958a0
 variptr_u permbuffer_base = {0};
 
 extern "C" char *getbutton(i32 button, char *a, char *b);
@@ -221,8 +249,6 @@ u32 PC_DEVICE_BACKEND::GetAspectMode() {
     mode = aspect_mode;
   return mode;
 }
-// GLOBAL: LEGOBATMAN 0x00a958a0
-union variptr_u;
 // GLOBAL: LEGOBATMAN 0x00a958d8
 extern variptr_u superbuffer_end;
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);

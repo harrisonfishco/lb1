@@ -21,6 +21,8 @@
 f32 g_unk0093e824 = 5.76f;
 // GLOBAL: LEGOBATMAN 0x009c8fe4
 i32 giztorpmachine_gizmotype_id = 0;
+// GLOBAL: LEGOBATMAN 0x009c8fe8
+f32 g_unk009c8fe8 = g_unk0093e824 * 3.0;
 
 // FUNCTION: LEGOBATMAN 0x004916c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

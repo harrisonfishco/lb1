@@ -12,15 +12,15 @@
 #include "edpp_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x009e8198
-i32 edgra_page_used[8] = {0};
+extern i32 edgra_page_used[8];
 // GLOBAL: LEGOBATMAN 0x009e894e
-i8 edbits_what_game = 0;
+extern i8 edbits_what_game;
 // GLOBAL: LEGOBATMAN 0x009e8954
-i32 g_unk009e8954[8] = {0};
+extern i32 g_unk009e8954[8];
 // GLOBAL: LEGOBATMAN 0x009e8984
-i32 edgra_page_on[8] = {0};
+extern i32 edgra_page_on[8];
 // GLOBAL: LEGOBATMAN 0x009e89a8
-i32 g_unk009e89a8 = 0;
+extern i32 g_unk009e89a8;
 
 struct NUGSCN_s;
 

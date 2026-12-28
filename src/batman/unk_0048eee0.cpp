@@ -42,6 +42,8 @@ struct GizPanelDrawInfo {
 f32 g_unk0093e704 = -0.123f;
 // GLOBAL: LEGOBATMAN 0x0093e708
 f32 g_unk0093e708 = 0.0775f;
+// GLOBAL: LEGOBATMAN 0x0093e70c
+f32 g_unk0093e70c = 0.001f;
 // GLOBAL: LEGOBATMAN 0x0093e710
 i32 panel_gizmotype_id = -1;
 // GLOBAL: LEGOBATMAN 0x0093e714
@@ -1129,7 +1131,6 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *game_object, i32 use) {
   }
 }
 
-extern f32 g_unk0093e70c;
 extern "C" nuvec_s ShadNorm;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);

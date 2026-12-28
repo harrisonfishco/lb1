@@ -18,7 +18,7 @@ i32 g_unk00ad31b8 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad31bc
 i32 g_unk00ad31bc = 0;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
-HINSTANCE g_hinstance;
+HINSTANCE g_hinstance = {0};
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 HWND__ *g_hwnd = 0;
 // GLOBAL: LEGOBATMAN 0x00ad31c8

@@ -93,17 +93,7 @@ i32 g_unk00962178 = 1;
 f32 g_unk0096217c[4][2] = {
     {0.0f, 0.0f}, {0.25f, 0.25f}, {0.5f, 0.5f}, {0.75f, 0.75f}};
 // GLOBAL: LEGOBATMAN 0x00965604
-f32 PUNCHGAP = 0.3f;
-// GLOBAL: LEGOBATMAN 0x00965608
-f32 g_unk00965608 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x0096560c
-f32 g_unk0096560c = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00965610
-i32 g_unk00965610 = 1;
-// GLOBAL: LEGOBATMAN 0x00965614
-f32 g_unk00965614 = 1.25f;
-// GLOBAL: LEGOBATMAN 0x00965618
-i32 DAT_00965618 = 1;
+extern f32 PUNCHGAP;
 // GLOBAL: LEGOBATMAN 0x00ac9ce8
 UnkItemSlot g_unk00ac9ce8[32] = {0};
 // GLOBAL: LEGOBATMAN 0x00ac9fe8
@@ -129,9 +119,29 @@ i32 (*g_unk00aca00c)(void *, void *) = 0;
 // GLOBAL: LEGOBATMAN 0x00aca010
 i32 (*g_unk00aca010)(void *, void *) = 0;
 // GLOBAL: LEGOBATMAN 0x00aca018
-EXPLOSION Explosion[8];
+EXPLOSION Explosion[8] = {0};
 // GLOBAL: LEGOBATMAN 0x00aca1d8
 i32 i_explosion = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1e4
+f32 brickimpactwait = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00aca1e8
+u32 g_unkaca1e8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1ec
+u32 g_unkaca1ec = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1f0
+u32 g_unk00aca1f0 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1f4
+u32 g_unk00aca1f4 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca1f8
+u32 g_unk00aca1f8 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca208
+i32 g_unk00aca208 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca270
+i32 Area_PlayerModelCount = 0;
+// GLOBAL: LEGOBATMAN 0x00aca274
+i16 Area_PlayerIDList[10] = {0};
+// GLOBAL: LEGOBATMAN 0x00aca288
+APICHARACTERMODELLIST_s Area_StoryModelList[49] = {0};
 
 struct PLAYERITEMTYPE_s;
 PLAYERITEMTYPESYS_s *PlayerItemTypeSys_Load(char *file, nugscn_s *scene,

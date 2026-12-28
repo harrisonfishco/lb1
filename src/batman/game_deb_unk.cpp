@@ -196,8 +196,36 @@ i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 
+// GLOBAL: LEGOBATMAN 0x009e8188
+extern i32 edanim_nearest_sound;
+// GLOBAL: LEGOBATMAN 0x009e818c
+extern i32 numtoruscolldata;
+// GLOBAL: LEGOBATMAN 0x009e8194
+extern f32 DebrisGlassV1;
+// GLOBAL: LEGOBATMAN 0x009eaea4
+extern i32 edanim_particle_type;
+// GLOBAL: LEGOBATMAN 0x009f797c
+extern i32 edanim_nearest_particle;
+// GLOBAL: LEGOBATMAN 0x009f7980
+extern i32 numspherecolldata;
+// GLOBAL: LEGOBATMAN 0x009f7a10
+extern i32 edanim_page_on[8];
+// GLOBAL: LEGOBATMAN 0x009f7a38
+extern NUVEC edanim_cam_pos;
+struct DebCollEntry;
+// GLOBAL: LEGOBATMAN 0x009f7a50
+extern DebCollEntry *spherecolldata;
+// GLOBAL: LEGOBATMAN 0x00a0f7c0
 extern NUVEC debris_collide_pt;
-
+// GLOBAL: LEGOBATMAN 0x00a28ae4
+extern f32 DebrisGlassU1;
+// GLOBAL: LEGOBATMAN 0x00a28b10
+extern DebCollEntry *toruscolldata;
+// GLOBAL: LEGOBATMAN 0x00a28b28
+extern i32 edanim_nearest_param_id;
+struct DebrisGlassMtl;
+// GLOBAL: LEGOBATMAN 0x00a28ce4
+static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005601b0
 i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, NUVEC *position,
@@ -314,11 +342,6 @@ struct TorusCollData {
   i32 key_index;
   u32 flags;
 };
-struct DebCollEntry;
-// GLOBAL: LEGOBATMAN 0x00a28b10
-extern DebCollEntry *toruscolldata;
-// GLOBAL: LEGOBATMAN 0x009e818c
-extern i32 numtoruscolldata;
 
 // FUNCTION: LEGOBATMAN 0x00560530
 // from saga-pc gameapi/gameliball.cpp
@@ -428,11 +451,6 @@ struct SphereCollEntry {
   u32 flags;
 };
 struct DebCollEntry;
-// GLOBAL: LEGOBATMAN 0x009f7a50
-extern DebCollEntry *spherecolldata;
-
-// GLOBAL: LEGOBATMAN 0x009f7980
-extern i32 numspherecolldata;
 
 // FUNCTION: LEGOBATMAN 0x00560870
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale,
@@ -482,9 +500,6 @@ extern i32 freedebchkptrg;
 // FUNCTION: LEGOBATMAN 0x005609b0
 i32 FUN_005609b0(void) { return freedebchkptrg > 0; }
 
-struct DebrisGlassMtl;
-// GLOBAL: LEGOBATMAN 0x00a28ce4
-static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
 // GLOBAL: LEGOBATMAN 0x00a28ce8
 extern i32 DebrisGlassInitialized;
 struct MtlFlags;
@@ -545,10 +560,6 @@ struct DebrisGlassMtl {
 };
 extern i32 PS2_REZ_W;
 extern i32 PS2_REZ_H;
-// GLOBAL: LEGOBATMAN 0x00a28ae4
-extern f32 DebrisGlassU1;
-// GLOBAL: LEGOBATMAN 0x009e8194
-extern f32 DebrisGlassV1;
 i32 NuPower2(i32 value);
 numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 void NuMtlUpdate(numtl_s *mtl);
@@ -648,9 +659,6 @@ i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene) {
   return -1;
 }
 
-// GLOBAL: LEGOBATMAN 0x009f7a10
-extern i32 edanim_page_on[8];
-
 // FUNCTION: LEGOBATMAN 0x00560c30
 extern "C" void edanimStopPage(i32 page) { edanim_page_on[page] = 0; }
 
@@ -673,11 +681,6 @@ extern i32 edanim_nearest;
 extern void *unk_00a28d00;
 
 i32 NuGScnNumSpecials(NUGSCN *);
-
-extern NUVEC edanim_cam_pos;
-
-// GLOBAL: LEGOBATMAN 0x00a28b28
-extern i32 edanim_nearest_param_id;
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560cb0
@@ -717,9 +720,6 @@ void edanimDetermineNearestAnim(f32 distance) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009f797c
-extern i32 edanim_nearest_particle;
 
 // from saga-pc gameapi/gameliball.cpp (edanimDetermineNearestParticle)
 // FUNCTION: LEGOBATMAN 0x00560e20
@@ -764,9 +764,6 @@ void edanimDetermineNearestParticle(f32 distance) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009e8188
-extern i32 edanim_nearest_sound;
 
 // from saga-pc gameapi/gameliball.cpp (edanimDetermineNearestSound)
 // FUNCTION: LEGOBATMAN 0x00560fb0
@@ -871,8 +868,6 @@ void edanimParticlePlace(i32 particle_index, NUVEC *position) {
 
 #include <string.h>
 
-extern i32 edanim_particle_type;
-
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005612f0
 void edanimParticleCreate(NUVEC *position) {
@@ -976,57 +971,3 @@ extern "C" void edanimStartAllPages(void) {
     edanimStartPage(page);
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009e8188
-extern i32 edanim_nearest_sound;
-// GLOBAL: LEGOBATMAN 0x009e818c
-extern i32 numtoruscolldata;
-// GLOBAL: LEGOBATMAN 0x009e8194
-extern f32 DebrisGlassV1;
-// GLOBAL: LEGOBATMAN 0x009eaea4
-extern i32 edanim_particle_type;
-// GLOBAL: LEGOBATMAN 0x009f797c
-extern i32 edanim_nearest_particle;
-// GLOBAL: LEGOBATMAN 0x009f7980
-extern i32 numspherecolldata;
-// GLOBAL: LEGOBATMAN 0x009f7a10
-extern i32 edanim_page_on[8];
-// GLOBAL: LEGOBATMAN 0x009f7a38
-extern NUVEC edanim_cam_pos;
-// GLOBAL: LEGOBATMAN 0x009f7a50
-extern DebCollEntry *spherecolldata;
-// GLOBAL: LEGOBATMAN 0x00a0f7c0
-extern NUVEC debris_collide_pt;
-// GLOBAL: LEGOBATMAN 0x00a28ae4
-extern f32 DebrisGlassU1;
-// GLOBAL: LEGOBATMAN 0x00a28b10
-extern DebCollEntry *toruscolldata;
-// GLOBAL: LEGOBATMAN 0x00a28b28
-extern i32 edanim_nearest_param_id;
-
-// GLOBAL: LEGOBATMAN 0x009e8188
-i32 edanim_nearest_sound = 0;
-// GLOBAL: LEGOBATMAN 0x009e818c
-i32 numtoruscolldata = 0;
-// GLOBAL: LEGOBATMAN 0x009e8194
-f32 DebrisGlassV1 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x009eaea4
-i32 edanim_particle_type = 0;
-// GLOBAL: LEGOBATMAN 0x009f797c
-i32 edanim_nearest_particle = 0;
-// GLOBAL: LEGOBATMAN 0x009f7980
-i32 numspherecolldata = 0;
-// GLOBAL: LEGOBATMAN 0x009f7a10
-i32 edanim_page_on[8] = {0};
-// GLOBAL: LEGOBATMAN 0x009f7a38
-NUVEC edanim_cam_pos = {0};
-// GLOBAL: LEGOBATMAN 0x009f7a50
-DebCollEntry *spherecolldata = 0;
-// GLOBAL: LEGOBATMAN 0x00a0f7c0
-NUVEC debris_collide_pt = {0};
-// GLOBAL: LEGOBATMAN 0x00a28ae4
-f32 DebrisGlassU1 = 0.0f;
-// GLOBAL: LEGOBATMAN 0x00a28b10
-DebCollEntry *toruscolldata = 0;
-// GLOBAL: LEGOBATMAN 0x00a28b28
-i32 edanim_nearest_param_id = 0;

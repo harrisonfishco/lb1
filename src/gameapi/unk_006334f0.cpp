@@ -78,7 +78,7 @@ void *g_unk00acd9b0 = 0;
 // GLOBAL: LEGOBATMAN 0x00acd9b4
 void *g_unk00acd9b4 = 0;
 // GLOBAL: LEGOBATMAN 0x00acd9c0
-i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
+i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *) = 0;
 // GLOBAL: LEGOBATMAN 0x00acd9c4
 f32 g_unk00acd9c4[2] = {0};
 // GLOBAL: LEGOBATMAN 0x00acd9cc

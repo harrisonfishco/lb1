@@ -41,20 +41,48 @@ f32 PANEL_HITPOINTSX = 0.65f;
 f32 PANEL_HEARTY = -0.045f;
 // GLOBAL: LEGOBATMAN 0x009606ac
 f32 HEARTSIZE = 0.195f;
+// GLOBAL: LEGOBATMAN 0x009606b0
+f32 g_unk009606b0 = 0.3f;
+// GLOBAL: LEGOBATMAN 0x009606b4
+f32 g_unk009606b4 = 0.14f;
 // GLOBAL: LEGOBATMAN 0x009606b8
 f32 BOSSHEARTY = 0.47f;
 // GLOBAL: LEGOBATMAN 0x009606bc
 f32 BOSSHEARTSIZE = 0.2f;
+// GLOBAL: LEGOBATMAN 0x009606c0
+f32 g_unk009606c0 = 0.6125f;
+// GLOBAL: LEGOBATMAN 0x009606c4
+f32 g_unk009606c4 = 0.16f;
 // GLOBAL: LEGOBATMAN 0x00960710
 f32 LOSEHEARTMSGTIME = 0.4f;
 // GLOBAL: LEGOBATMAN 0x00960714
 f32 LOSEHEARTMSGSCALE2 = 4.0f;
 // GLOBAL: LEGOBATMAN 0x00ab3710
 PLAYERSTARTENTRY PlayerStart[8] = {0};
+// GLOBAL: LEGOBATMAN 0x00ab3790
+nuvec_s plr_lastpos = {0};
+// GLOBAL: LEGOBATMAN 0x00ab37a0
+char g_unk00ab37a0[8][0x38] = {0};
+// GLOBAL: LEGOBATMAN 0x00ab3960
+GameObject_s *Player[8] = {0};
+// GLOBAL: LEGOBATMAN 0x00ab3980
+GameObject_s *player = 0;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 GameObject_s *player2 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab3988
+i32 g_unk00ab3988 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab398c
+i32 UsePlayerList = 0;
+// GLOBAL: LEGOBATMAN 0x00ab3990
+i32 g_unk00ab3990 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab3994
+u8 *g_unk00ab3994 = 0;
+// GLOBAL: LEGOBATMAN 0x00ab3998
+i32 (*g_unk00ab3998)(void *obj) = 0;
 // GLOBAL: LEGOBATMAN 0x00ab399c
 f32 g_unk00ab399c[2] = {0};
+// GLOBAL: LEGOBATMAN 0x00ab39a4
+i32 (*g_unk00ab39a4)(char *) = 0;
 // GLOBAL: LEGOBATMAN 0x00ab39a8
 void (*Player_ClearContextFn)(GameObject_s *object, i32 mode) = 0;
 // GLOBAL: LEGOBATMAN 0x00ab39ac
@@ -71,6 +99,8 @@ void (*Player_ToggledCharacterFn)(GameObject_s *, i32) = 0;
 i32 g_unk00ab39c0 = 0;
 // GLOBAL: LEGOBATMAN 0x00ab39c4
 GameObject_s *drawbosshitpoints = 0;
+// GLOBAL: LEGOBATMAN 0x00ab39c8
+i32 g_unk_00ab39c8 = 0;
 
 struct EDATA_s {
   u8 pad[0x20];
@@ -126,7 +156,7 @@ extern nuvec_s Door_CutCamPos1;
 extern NUVEC4 g_unk00963900;
 // The two players' start positions.
 // GLOBAL: LEGOBATMAN 0x00acb6f0
-__declspec(align(16)) NUVEC4 g_unk00acb6f0[2] = {g_unk00963900, g_unk00963900};
+extern __declspec(align(16)) NUVEC4 g_unk00acb6f0[2];
 
 i32 qrand(void);
 i32 FUN_00648d80(Unk00648d80Obj *o, u32 mask, u32 value);
@@ -265,8 +295,6 @@ void Players_InitPositions(WORLDINFO_s *world) {
 static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 
-// GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
 
@@ -367,8 +395,6 @@ struct Unk00ad2110 {
   f32 f28; // 0x28
 };
 
-// GLOBAL: LEGOBATMAN 0x00ab3980
-extern GameObject_s *player;
 struct GIZAIMESSAGE_s;
 // GLOBAL: LEGOBATMAN 0x00ad2110
 extern GIZAIMESSAGE_s *g_unk00ad2110;

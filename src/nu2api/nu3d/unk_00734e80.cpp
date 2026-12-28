@@ -65,8 +65,6 @@ static inline NUMTL *NuMtlCreate3DInline(i32 count) {
 #include "../nucore/nuthread.h"
 // GLOBAL: LEGOBATMAN 0x029f45f4
 extern i32 g_unk029f45f4;
-// GLOBAL: LEGOBATMAN 0x029f4018
-UnkAnimSceneList PCDisplaySceneList;
 struct QFntLoadMtl;
 struct NUMTL_PS;
 // GLOBAL: LEGOBATMAN 0x029ee864
@@ -1548,10 +1546,6 @@ void RenderPostViewportReset(void);
 struct PrimMtl;
 // Also defined static in nuanim_gen.cpp, which creates both materials. Static
 // is needed for the match: FUN_00737e20 does not reload after storing through.
-// GLOBAL: LEGOBATMAN 0x029f3f94
-static PrimMtl *g_unk029f3f94 = 0; // z-clear material
-// GLOBAL: LEGOBATMAN 0x029f3f98
-static PrimMtl *g_unk029f3f98 = 0; // alpha mask material
 
 // FUNCTION: LEGOBATMAN 0x0072f040
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
@@ -2523,8 +2517,6 @@ static i32 clipPartialPortal(NUPORTAL *portal, NuPortalVisRoom *room,
 
 // GLOBAL: LEGOBATMAN 0x029e3c24
 extern i16 NuPortalRoomsVisited[16];
-// GLOBAL: LEGOBATMAN 0x029f2e4c
-static i16 NuPortalCameraRoom = 0;
 
 // FUNCTION: LEGOBATMAN 0x00731370
 static void roomRecursive(PortalScene *scene, NUPORTAL_FRUSTUM *frustum,
@@ -2602,7 +2594,8 @@ extern i32 g_unk009a7214;
 // GLOBAL: LEGOBATMAN 0x029df930
 extern NUMTX NuPortalLocalView;
 // GLOBAL: LEGOBATMAN 0x029f1d00
-NUPLANE NuPortalNearPlane;
+NUPLANE NuPortalNearPlane = {0};
+NULGTLASER NuLgtLaserData[64] = {0};
 // GLOBAL: LEGOBATMAN 0x009695ec
 extern NUVEC NuPortalBoundsMinusOne;
 // GLOBAL: LEGOBATMAN 0x009695e0
@@ -3754,8 +3747,6 @@ i32 g_unk009a7274 = 1;
 i32 NuLgtSeed = 12345;
 // GLOBAL: LEGOBATMAN 0x009a727c
 i32 g_unk009a727c = 1;
-// GLOBAL: LEGOBATMAN 0x02a10c44
-f32 g_unk02a10c44 = 0.0f;
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListAddRenderScene)
 // FUNCTION: LEGOBATMAN 0x00732d50
@@ -3865,7 +3856,6 @@ struct DrawBucket007330f0 {
   void **l1;
 };
 extern i32 g_unk029f45f4;
-DrawBucket007330f0 *g_unk029f4594[24];
 void NuDisplayListDrawItems(void *items);
 
 // FUNCTION: LEGOBATMAN 0x007330f0
@@ -5796,7 +5786,6 @@ void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h,
   AnimationDiagnosticNoOp();
 }
 
-NURNDRLIBSCENE g_unk029e3dc0[16];
 // GLOBAL: LEGOBATMAN 0x029df988
 extern i32 g_unk029df988;
 i32 NuDisplayListAddRenderScene(void);
@@ -6357,7 +6346,7 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
   NuPostLastFrameEffect = 0;
 }
 
-Pool00734d00 g_pool029f5580;
+Pool00734d00 g_pool029f5580 = {0};
 
 struct Unk738fb0 {
   char pad0[0xc0];

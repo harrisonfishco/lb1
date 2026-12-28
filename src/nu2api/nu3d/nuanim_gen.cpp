@@ -2782,11 +2782,7 @@ extern OcclusionManager g_OcclusionManager;
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 
 struct TbView;
-// GLOBAL: LEGOBATMAN 0x029f1a60
-static TbView *g_timeBarTable[16];
 extern i32 g_nuTimeBarEnabled;
-// GLOBAL: LEGOBATMAN 0x029f3fdc
-static Mtl727b60 *g_unk029f3fdc = 0;
 
 struct TbView {
   i32 uses_buffer;

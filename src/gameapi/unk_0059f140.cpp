@@ -388,6 +388,8 @@ extern f32 g_unk0095ed9c;
 
 // GLOBAL: LEGOBATMAN 0x0095ed74
 f32 sticky_attack_timeout[2] = {1.0f, 6.0f};
+// GLOBAL: LEGOBATMAN 0x0095ed7c
+i32 g_unk0095ed7c[6] = {-1, -1, -1, -1, -1, -1};
 // GLOBAL: LEGOBATMAN 0x0095ed94
 GAMEAUDIO *GameAudio = &GameAudio_Default;
 // GLOBAL: LEGOBATMAN 0x0095ed98

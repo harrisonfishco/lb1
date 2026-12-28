@@ -98,7 +98,7 @@ struct MovieGrabThreads {
   MovieGrabChunk chunks[4];
 };
 // GLOBAL: LEGOBATMAN 0x029f1ab0
-MovieGrabThreads g_movieGrabThreads;
+extern MovieGrabThreads g_movieGrabThreads;
 i32 FUN_006e8f40(i32 n, i32 *handles);
 
 // Waits for the worker threads and closes their handles; 0 on failure.
@@ -1067,7 +1067,7 @@ struct Unk006ea580Surface {
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 struct GRAPHICS_RENDER_TEXTURE;
-GRAPHICS_RENDER_TEXTURE *g_unk029dcc28;
+extern GRAPHICS_RENDER_TEXTURE *g_unk029dcc28;
 
 struct Unk006ea3e0Surface {
   char pad0[0x34];
@@ -2011,7 +2011,7 @@ struct PC_HG_SHADOW_PACKET { // size 0x68
 // GLOBAL: LEGOBATMAN 0x029f4624
 extern i32 PCShadowPacketSequence;
 
-struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
+extern struct PC_HG_SHADOW_PACKET PCShadowPackets[280];
 
 // GLOBAL: LEGOBATMAN 0x029f4630
 extern i32 PCShadowPacketCount;
@@ -2030,7 +2030,7 @@ extern u32 g_unk029f463c;
 extern u32 *g_unk029e3c58;
 extern i32 *g_unk029ee870;
 
-MovieVB *g_unk029dcc30_vb;
+extern MovieVB *g_unk029dcc30_vb;
 
 struct UnkIBufVtbl {
   void *pad0[2];

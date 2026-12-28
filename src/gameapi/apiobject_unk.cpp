@@ -3043,8 +3043,8 @@ struct TransMtlView {
   char pad74[2];
   u16 sort_priority;
 };
-TransMtlView *g_unk02a14dc0;
-TransMtlView *g_unk02a14dc4;
+TransMtlView *g_unk02a14dc0 = 0;
+TransMtlView *g_unk02a14dc4 = 0;
 numtl_s *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 

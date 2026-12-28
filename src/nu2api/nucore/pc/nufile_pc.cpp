@@ -45,18 +45,7 @@ HANDLE g_nuPSFileHandles[33] = {
 LONG g_nuCritSecUnlocked = -1;
 // GLOBAL: LEGOBATMAN 0x0099f820
 volatile i32 g_nuPSFileCritSec = -1; // -1 until the first open
-// GLOBAL: LEGOBATMAN 0x00b058d8
-i32 nusysdir_count = 0;
 // --- NuThread ---------------------------------------------------------------
-
-// GLOBAL: LEGOBATMAN 0x00b058dc
-volatile i32 g_nuCritSecCount = 0;
-// GLOBAL: LEGOBATMAN 0x00b058e0
-char *nusysdir_names[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00b05920
-u8 g_nuThreadUsed[16] = {0};
-// GLOBAL: LEGOBATMAN 0x00b05930
-int bgProcInitialised = 0;
 
 // --- NuSysDir ---------------------------------------------------------------
 
@@ -89,15 +78,29 @@ struct NUSYSDIRENTRY_s {
   char name[MAX_PATH]; // 0x40
 };
 // GLOBAL: LEGOBATMAN 0x00b03970
-HANDLE nusysdir_handles[16];
+HANDLE nusysdir_handles[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00b039b0
+LARGE_INTEGER g_nuTimeFrequency = {0};
+// GLOBAL: LEGOBATMAN 0x00b039b8
+volatile CRITICAL_SECTION g_nuCritSecs[12] = {0};
 // GLOBAL: LEGOBATMAN 0x00b03c70
-WIN32_FIND_DATAA nusysdir_finddata[16];
+extern WIN32_FIND_DATAA nusysdir_finddata[16];
 
 // GLOBAL: LEGOBATMAN 0x00b058d4
 static int g_nuFileEarlyInit = 0;
+// GLOBAL: LEGOBATMAN 0x00b058d8
+i32 nusysdir_count = 0;
+// GLOBAL: LEGOBATMAN 0x00b058dc
+volatile i32 g_nuCritSecCount = 0;
+// GLOBAL: LEGOBATMAN 0x00b058e0
+char *nusysdir_names[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00b05920
+u8 g_nuThreadUsed[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00b05930
+int bgProcInitialised = 0;
 
 // GLOBAL: LEGOBATMAN 0x00b05478
-CRITICAL_SECTION g_nuFileCritSec;
+extern CRITICAL_SECTION g_nuFileCritSec;
 
 // FUNCTION: LEGOBATMAN 0x006e3050
 void NuFileInitEarly(void) {
@@ -455,8 +458,6 @@ i32 NuFileDelete(char *path) { return DeleteFileA(path); }
 // Section ids start at 1: the code's base, 0x00b039a0, is one element before
 // the array and inside nusysdir_handles. NuThreadCreateCriticalSection allows a
 // 13th section, which lands on g_nuFileAppDirectory.
-// GLOBAL: LEGOBATMAN 0x00b039b8
-volatile CRITICAL_SECTION g_nuCritSecs[12];
 
 // FUNCTION: LEGOBATMAN 0x006e3950
 i32 NuThreadCreateCriticalSection(void) {
@@ -499,7 +500,13 @@ struct nuthread_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00b03be0
-nuthread_s g_nuThreads[16];
+nuthread_s g_nuThreads[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00b03c70
+WIN32_FIND_DATAA nusysdir_finddata[16] = {0};
+// GLOBAL: LEGOBATMAN 0x00b05478
+CRITICAL_SECTION g_nuFileCritSec = {0};
+// GLOBAL: LEGOBATMAN 0x00b05498
+LARGE_INTEGER g_nuTimeStart = {0};
 
 // FUNCTION: LEGOBATMAN 0x006e3a20
 i32 NuThreadCreate(LPTHREAD_START_ROUTINE func, void *param, i32 priority) {
@@ -566,11 +573,6 @@ extern "C" unsigned int NuTimeGetTime(void) {
   NuTimeGet(&t);
   return (unsigned int)(NuTimeSeconds(&t) * 1000.0f);
 }
-
-// GLOBAL: LEGOBATMAN 0x00b05498
-LARGE_INTEGER g_nuTimeStart;
-// GLOBAL: LEGOBATMAN 0x00b039b0
-LARGE_INTEGER g_nuTimeFrequency;
 
 // Ticks since NuTimeInitPS, wrapping past the 63-bit limit.
 // FUNCTION: LEGOBATMAN 0x006e3b80

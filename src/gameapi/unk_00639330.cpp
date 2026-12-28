@@ -69,7 +69,7 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
 }
 
 // GLOBAL: LEGOBATMAN 0x00962144
-i32 g_unk00962144 = 1;
+extern i32 g_unk00962144;
 // GLOBAL: LEGOBATMAN 0x0096561c
 i32 g_unk0096561c = 10;
 // GLOBAL: LEGOBATMAN 0x00965620

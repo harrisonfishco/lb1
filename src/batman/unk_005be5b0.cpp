@@ -33,9 +33,13 @@ void (*g_unk00ab3650)(GameObject_s *object) = 0;
 // GLOBAL: LEGOBATMAN 0x00ab3654
 i32 (*LastSafePosExtraFn)(GameObject_s *object) = 0;
 // GLOBAL: LEGOBATMAN 0x00ab3658
-PLAYERPROGRESS PlayerProgress[8];
+PLAYERPROGRESS PlayerProgress[8] = {0};
 // GLOBAL: LEGOBATMAN 0x00ab36f8
 i16 PlayerList[8] = {0};
+// GLOBAL: LEGOBATMAN 0x00ab3708
+f32 g_unk00ab3708 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ab370c
+f32 g_unk00ab370c = 0.0f;
 
 // FUNCTION: LEGOBATMAN 0x005be5b0
 static f32 NuFabs(f32 f);

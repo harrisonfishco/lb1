@@ -399,8 +399,6 @@ struct AiMaskOwner {
   char pad0[0x21c];
   AiMaskList *list;
 };
-// GLOBAL: LEGOBATMAN 0x009c5b68
-Unk448a10Row g_unk009c5b68[8];
 // GLOBAL: LEGOBATMAN 0x00ab0800
 extern u32 LEGO_AIPATHCNX_BLOCKAGE;
 
@@ -5337,7 +5335,7 @@ static void AIProcessor_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id,
 }
 
 // GLOBAL: LEGOBATMAN 0x009c6118
-static char g_unk009c6118[0x10];
+static char g_unk009c6118[0x10] = {0};
 
 // FUNCTION: LEGOBATMAN 0x00449c10
 static char *AIProcessor_GetGizmoName(GIZMO_s *gizmo) {

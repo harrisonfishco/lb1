@@ -16,8 +16,7 @@
 #include "worldinfo_unk.h"
 #include <string.h>
 
-// GLOBAL: LEGOBATMAN 0x0093ae64
-i32 g_unk0093ae64 = 1;
+extern i32 g_unk0093ae64;
 
 // GLOBAL: LEGOBATMAN 0x0093a4c4
 extern i32 g_unk0093a4c4[2];

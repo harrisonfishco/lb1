@@ -153,6 +153,8 @@ MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start,
 }
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 MISSIONSYS *MissionSys = 0;
+// GLOBAL: LEGOBATMAN 0x00acd7fc
+u8 *g_unk00acd7fc = 0;
 // FUNCTION: LEGOBATMAN 0x0062db70
 void Mission_Clear(MISSIONSYS *ms) {
   if (ms == 0) {

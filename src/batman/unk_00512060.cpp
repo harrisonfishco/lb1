@@ -123,7 +123,7 @@ void LightFlickerOverlay::Update(f32 dt) {
       f32 b = (a - (f64)0.3f) / (f64)0.45f;
       f348 = b * (f64)0.1f + (f64)0.1f;
       GameCam_NewShake(GameCam, f348 * 4.0, a * 1.5, 3.0f);
-      VuVec pos = NuVec4Origin;
+      VuVec pos = VuVec_Zero;
       GetUnk716ae0((nuvec_s *)&pos);
       i32 r = NuRandInt();
       f32 cosine = NuCosApprox(r);

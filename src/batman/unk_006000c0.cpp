@@ -40,10 +40,10 @@ extern i32 g_unk029dcd40; // coordinate-system stack depth
 extern i32 g_unk00b0bab8[];
 
 // GLOBAL: LEGOBATMAN 0x00ad2af8
-DynamicMaterialManager DynamicMaterialManager::m_oSingleton;
+DynamicMaterialManager DynamicMaterialManager::m_oSingleton = {0};
 
 // GLOBAL: LEGOBATMAN 0x00ad2d78
-HiresTextureManager HiresTextureManager::m_oSingleton;
+HiresTextureManager HiresTextureManager::m_oSingleton = {0};
 
 // FUNCTION: LEGOBATMAN 0x006000c0
 InteractiveDisplayManager::InteractiveDisplayManager() {

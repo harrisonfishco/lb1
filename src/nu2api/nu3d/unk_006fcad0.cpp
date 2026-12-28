@@ -29,8 +29,6 @@ struct Unk006fe540Shaders;
 // GLOBAL: LEGOBATMAN 0x029f3e54
 extern i32 g_unk029f3e54;
 struct nushaderprogram_s;
-// GLOBAL: LEGOBATMAN 0x029dcbf8
-nushaderprogram_s *blurSM1Program;
 // GLOBAL: LEGOBATMAN 0x029dcbfc
 extern i32 g_unk029dcbfc;
 // GLOBAL: LEGOBATMAN 0x029dcc00

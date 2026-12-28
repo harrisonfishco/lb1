@@ -761,6 +761,10 @@ f32 g_ad44e4 = 0.0f;
 f32 g_ad44e8 = 0.0f;
 // GLOBAL: LEGOBATMAN 0x00ad44ec
 f32 g_ad44ec = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00ad44f0
+static VARIPTR *load_buff = 0;
+// GLOBAL: LEGOBATMAN 0x00ad44f4
+static VARIPTR *load_endbuff = 0;
 // GLOBAL: LEGOBATMAN 0x00ad44f8
 AISCRIPT *load_aiscript = 0;
 // GLOBAL: LEGOBATMAN 0x00ad44fc
@@ -1240,11 +1244,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 
 i32 NuFParGetInt(NUFPAR *parser);
-
-// GLOBAL: LEGOBATMAN 0x00ad44f0
-static VARIPTR *load_buff = 0;
-// GLOBAL: LEGOBATMAN 0x00ad44f4
-static VARIPTR *load_endbuff = 0;
 
 typedef i32 nurdpgetvarfn(char *expr, f32 *float_out, i32 *int_out);
 f32 NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn);

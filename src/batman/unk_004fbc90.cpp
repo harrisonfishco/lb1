@@ -39,10 +39,16 @@ typedef struct TORPEDOPACKET { // size 0x88
   }; // 0x84
 } TORPEDOPACKET;
 
-extern i8 g_unk009ce590;
-extern i8 g_unk009ce591;
-extern i8 g_unk009ce592;
-extern i8 g_unk009ce593;
+// GLOBAL: LEGOBATMAN 0x009cdd10
+static TORPEDOPACKET TorpedoPackets[16] = {0};
+// GLOBAL: LEGOBATMAN 0x009ce590
+i8 g_unk009ce590 = 0;
+// GLOBAL: LEGOBATMAN 0x009ce591
+i8 g_unk009ce591 = 0;
+// GLOBAL: LEGOBATMAN 0x009ce592
+i8 g_unk009ce592 = 0;
+// GLOBAL: LEGOBATMAN 0x009ce593
+i8 g_unk009ce593 = 0;
 // GLOBAL: LEGOBATMAN 0x00944fd4
 TORPEDO_TYPE_s g_unk00944fd4[5] = {
     {"Torpedo - Batwing", (u8 *)&g_unk009ce590},
@@ -57,16 +63,6 @@ f32 g_unk00944ffc = 2.0f;
 f32 g_unk00945000 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x009450dc
 f32 g_unk009450dc = 10.0f;
-// GLOBAL: LEGOBATMAN 0x009cdd10
-static TORPEDOPACKET TorpedoPackets[16] = {0};
-// GLOBAL: LEGOBATMAN 0x009ce590
-i8 g_unk009ce590 = 0;
-// GLOBAL: LEGOBATMAN 0x009ce591
-i8 g_unk009ce591 = 0;
-// GLOBAL: LEGOBATMAN 0x009ce592
-i8 g_unk009ce592 = 0;
-// GLOBAL: LEGOBATMAN 0x009ce593
-i8 g_unk009ce593 = 0;
 
 // FUNCTION: LEGOBATMAN 0x004fbc90
 static f32 NuFabs(f32 f);

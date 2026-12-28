@@ -28,8 +28,6 @@ extern const u16 g_unk00898250[36] = {0, 1, 3, 3, 1, 2, 4, 0, 7, 7, 0, 3,
 __declspec(align(16)) numtx_s g_unk009a7220 = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x02a10c40
-static f32 g_unk02a10c40 = 0.0f;
 
 typedef struct PC_SPECIAL_PROJECTION_ADJUST { // size 0x10
   f32 x_scale;                                // 0x0
@@ -1639,9 +1637,13 @@ struct __declspec(align(16)) CurveV4 {
 // The end of the last ribbon segment: its two corners (w of the first is the
 // texture v) and the distance along the curve.
 // GLOBAL: LEGOBATMAN 0x02a10c20
-static CurveV4 g_unk02a10c20;
+static CurveV4 g_unk02a10c20 = {0};
 // GLOBAL: LEGOBATMAN 0x02a10c30
-static CurveV4 g_unk02a10c30;
+static CurveV4 g_unk02a10c30 = {0};
+// GLOBAL: LEGOBATMAN 0x02a10c40
+static f32 g_unk02a10c40 = 0.0f;
+// GLOBAL: LEGOBATMAN 0x02a10c44
+f32 g_unk02a10c44 = 0.0f;
 extern i32 NuVideoGetAspect(void);
 
 #define CURVE_VTX(px, py, pz, pu, pv)                                          \

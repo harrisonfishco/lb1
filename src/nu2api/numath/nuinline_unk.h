@@ -8,14 +8,15 @@
 #ifdef __cplusplus
 #include "nuvecclass_unk.h"
 
-// Names unproven.
-static const VuVec NuVec4XAxis(1.0f, 0.0f, 0.0f, 1.0f);
-static const VuVec NuVec4YAxis(0.0f, 1.0f, 0.0f, 1.0f);
-static const VuVec NuVec4ZAxis(0.0f, 0.0f, 1.0f, 1.0f);
-static const VuVec NuVec4Up(0.0f, 1.0f, 0.0f, 1.0f);
-static const VuVec NuVec4Down(0.0f, -1.0f, 0.0f, 1.0f);
-static const VuVec NuVec4Origin(0.0f, 0.0f, 0.0f, 1.0f);
-static const VuMtx NuMtxIdentity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-                                 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                                 1.0f);
+// Names from the Mac build. VC8 orders constructed variables by a hash of their
+// names, and these seven give the order they have in the exe.
+static const VuVec VuVec_X(1.0f, 0.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Y(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Z(0.0f, 0.0f, 1.0f, 1.0f);
+static const VuVec VuVec_Up(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Down(0.0f, -1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Zero(0.0f, 0.0f, 0.0f, 1.0f);
+static const VuMtx VuMtx_Identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+                                  0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+                                  0.0f, 1.0f);
 #endif

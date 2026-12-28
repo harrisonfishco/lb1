@@ -32,8 +32,6 @@ void FUN_006e4eb0(struct Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage,
 
 // GLOBAL: LEGOBATMAN 0x0299656c
 extern u8 g_unk0299656c[32]; // effect texture pool: used flags
-// GLOBAL: LEGOBATMAN 0x00b10ad8
-nueffecttex_s g_unk00b10ad8[32]; // effect texture pool
 
 // takes a free texture from the pool, or reports and yields 0
 
@@ -66,7 +64,7 @@ struct SceneVideoResources {
   void **textures; // 0x14
 };
 // GLOBAL: LEGOBATMAN 0x00b109a8
-SceneVideoResources SceneVideoResourcesPC;
+SceneVideoResources SceneVideoResourcesPC = {0};
 
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
@@ -1632,7 +1630,7 @@ struct Unk006f1ff0Entry {
 // GLOBAL: LEGOBATMAN 0x009a2010
 extern Unk006f1ff0Entry *g_unk009a2010;
 // GLOBAL: LEGOBATMAN 0x029941f8
-Unk006f1ff0Entry g_unk029941f8[64];
+Unk006f1ff0Entry g_unk029941f8[64] = {0};
 
 // FUNCTION: LEGOBATMAN 0x006f1fe0
 void FUN_006f1fe0(void) { g_unk009a2010 = g_unk029941f8; }

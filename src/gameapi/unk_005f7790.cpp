@@ -29,13 +29,13 @@
 f32 g_unk009622fc = 10.0f;
 
 // GLOBAL: LEGOBATMAN 0x00aca1dc
-i32 part_debris_count = 0;
+extern i32 part_debris_count;
 // GLOBAL: LEGOBATMAN 0x00aca1e0
-char **PDebNameList = 0;
+extern char **PDebNameList;
 // GLOBAL: LEGOBATMAN 0x00aca1e4
-f32 brickimpactwait = 0.0f;
+extern f32 brickimpactwait;
 // GLOBAL: LEGOBATMAN 0x00aca574
-i32 VehicleArea = 0;
+extern i32 VehicleArea;
 
 // FUNCTION: LEGOBATMAN 0x005f7790
 static f32 NuSinApprox(i32 angle);

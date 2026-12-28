@@ -253,18 +253,33 @@ PC_CONTROL_ITEM g_unk009340b8[25] = {
 PC_CONTROL_ITEM *PcControlRows[2] = {g_unk009340b8};
 // GLOBAL: LEGOBATMAN 0x00934230
 PC_CONTROL_SCREEN PcControlScreen;
+// GLOBAL: LEGOBATMAN 0x0093546c
+i32 g_unk0093546c = 1;
+// GLOBAL: LEGOBATMAN 0x0093547c
+i32 g_unk0093547c = 157286400;
 // GLOBAL: LEGOBATMAN 0x00935480
 i32 CHARACTERBUFFERSIZE = 41943040;
+// GLOBAL: LEGOBATMAN 0x0093555c
+char *g_unk0093555c[7] = {
+    "GAME.DAT",     "HERO1.DAT",    "HERO2.DAT",    "HERO3.DAT",
+    "VILLAIN1.DAT", "VILLAIN2.DAT", "VILLAIN3.DAT",
+};
+// GLOBAL: LEGOBATMAN 0x0094c0c8
+u8 g_unk0094c0c8 = 0;
+// GLOBAL: LEGOBATMAN 0x0094c0cc
+i32 g_unk0094c0cc = 0;
+// GLOBAL: LEGOBATMAN 0x009bd9e0
+const char *PcControlText[670] = {0};
 // GLOBAL: LEGOBATMAN 0x009be458
-extern "C" extern "C" u32 PcControlButtons = 0;
+extern "C" u32 PcControlButtons = 0;
 // GLOBAL: LEGOBATMAN 0x009be45c
-extern "C" extern "C" i32 PcControlPulseAngle = 0;
+extern "C" i32 PcControlPulseAngle = 0;
 // GLOBAL: LEGOBATMAN 0x009be460
-extern "C" extern "C" f32 PcControlRepeat[2] = {0};
+extern "C" f32 PcControlRepeat[2] = {0};
 // GLOBAL: LEGOBATMAN 0x009be46c
-extern "C" extern "C" u32 PcControlHeld[2] = {0};
+extern "C" u32 PcControlHeld[2] = {0};
 // GLOBAL: LEGOBATMAN 0x009be478
-extern "C" extern "C" u32 PcControlPressed[2] = {0};
+extern "C" u32 PcControlPressed[2] = {0};
 // GLOBAL: LEGOBATMAN 0x009be48c
 i32 g_unk009be48c = 0;
 // GLOBAL: LEGOBATMAN 0x009be490
@@ -855,8 +870,6 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
   }
   return count;
 }
-// GLOBAL: LEGOBATMAN 0x009bd9e0
-extern const char *PcControlText[670];
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x00405b60

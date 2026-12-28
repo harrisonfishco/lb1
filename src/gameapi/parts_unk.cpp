@@ -74,53 +74,55 @@ i32 g_unk0095e060 = 1;
 // GLOBAL: LEGOBATMAN 0x009e9540
 void *edgra_page_terrain[8] = {0};
 // GLOBAL: LEGOBATMAN 0x009eae84
-i32 edanim_nearest = 0;
+extern i32 edanim_nearest;
 // GLOBAL: LEGOBATMAN 0x009eae90
-i32 g_unk009eae90 = 0;
+extern i32 g_unk009eae90;
 // GLOBAL: LEGOBATMAN 0x009eaeac
-i32 edanim_sound_mode = 0;
+extern i32 edanim_sound_mode;
 // GLOBAL: LEGOBATMAN 0x009eaeb0
-i32 edanim_sound_type = 0;
+extern i32 edanim_sound_type;
 // GLOBAL: LEGOBATMAN 0x009eaeec
-i32 freeDmaDebType = 0;
+extern i32 freeDmaDebType;
 // GLOBAL: LEGOBATMAN 0x009eaef8
 EDPP_PARTICLE edpp_ptls[512] = {0};
 // GLOBAL: LEGOBATMAN 0x009f7808
-char g_credits_flags[0x80] = {0};
+extern char g_credits_flags[0x80];
 // GLOBAL: LEGOBATMAN 0x009f7890
-DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2] = {0};
+extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
 // GLOBAL: LEGOBATMAN 0x009f78a0
-i32 g_unk009f78a0[8] = {0};
+extern i32 g_unk009f78a0[8];
 // GLOBAL: LEGOBATMAN 0x009f78c0
-i32 edgra_page_calculate_done[8] = {0};
+extern i32 edgra_page_calculate_done[8];
 // GLOBAL: LEGOBATMAN 0x009f795c
-NUMTX *edgra_page_matrix_stack[8] = {0};
+extern NUMTX *edgra_page_matrix_stack[8];
 // GLOBAL: LEGOBATMAN 0x009f7984
-i32 edgra_page_vectors_valid[8] = {0};
+extern i32 edgra_page_vectors_valid[8];
 // GLOBAL: LEGOBATMAN 0x009f79a4
-struct debris_render_chunk_s *ParticleChunkRenderStack[5] = {0};
+extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
 // GLOBAL: LEGOBATMAN 0x009f79c0
-DdMaterial *DebMat[20] = {0};
+extern DdMaterial *DebMat[20];
 // GLOBAL: LEGOBATMAN 0x009f7aa0
 EDANIM_PARAM AnimParams[64] = {0};
 // GLOBAL: LEGOBATMAN 0x00a0f7e0
-i32 freechunkcontrolsptr = 0;
+extern i32 freechunkcontrolsptr;
+struct NUSOUNDINFO;
+NUSOUNDINFO *g_soundInfo = 0;
 // GLOBAL: LEGOBATMAN 0x00a0f878
-i32 edanim_next_param = 0;
+extern i32 edanim_next_param;
 // GLOBAL: LEGOBATMAN 0x00a0f880
-__declspec(align(16)) NUMTX xzfacingmtx = {0};
+extern __declspec(align(16)) NUMTX xzfacingmtx;
 // GLOBAL: LEGOBATMAN 0x00a0f8cc
-NUGSCN_s *edanim_page_scene[8] = {0};
+extern NUGSCN_s *edanim_page_scene[8];
 // GLOBAL: LEGOBATMAN 0x00a0fa1c
-i32 g_unk00a0fa1c[8] = {0};
+extern i32 g_unk00a0fa1c[8];
 // GLOBAL: LEGOBATMAN 0x00a28a90
 void *edgra_page_scene[8] = {0};
 // GLOBAL: LEGOBATMAN 0x00a28ab4
-i32 edanim_particle_mode = 0;
+extern i32 edanim_particle_mode;
 // GLOBAL: LEGOBATMAN 0x00a28ab8
-i32 edanim_page_used[8] = {0};
+extern i32 edanim_page_used[8];
 // GLOBAL: LEGOBATMAN 0x00a28c68
-i32 DebrisCutSceneMode = 0;
+extern i32 DebrisCutSceneMode;
 // GLOBAL: LEGOBATMAN 0x00a28ccc
 i32 debris_rt = 0;
 // GLOBAL: LEGOBATMAN 0x00a28cd0
@@ -457,9 +459,7 @@ struct SOUNDINFO_00558580 {
 };
 struct NUSOUNDINFO;
 // GLOBAL: LEGOBATMAN 0x00a0f7e4
-extern "C" {
-NUSOUNDINFO *g_soundInfo;
-}
+extern "C" {}
 // GLOBAL: LEGOBATMAN 0x009e9468
 extern "C" u16 SfxBits[100];
 

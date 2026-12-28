@@ -525,13 +525,15 @@ i32 g_unk0099f180 = 1;
 // GLOBAL: LEGOBATMAN 0x0099f184
 i32 g_unk0099f184 = 1;
 // GLOBAL: LEGOBATMAN 0x0099f198
-char CutLocatorSfxFilter[4] = {3, -1};
+extern char CutLocatorSfxFilter[4];
 // GLOBAL: LEGOBATMAN 0x0099f19c
-char CutLocatorFilter[4] = {6, 7, -1};
+extern char CutLocatorFilter[4];
 // GLOBAL: LEGOBATMAN 0x0099f1a0
-char CutLocatorScaleFilter[4] = {6, 7, 8, -1};
+extern char CutLocatorScaleFilter[4];
 // GLOBAL: LEGOBATMAN 0x00ad7490
 __declspec(align(16)) numtx_s cutscenecammtx = {0};
+// GLOBAL: LEGOBATMAN 0x00ad74d0
+INSTNUGCUTSCENE *g_unk00ad74d0 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad74d4
 static CUT_TRIGGER_SET *g_unk00ad74d4 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad74f8
@@ -560,6 +562,9 @@ void *g_Defrag_ad7528 = 0;
 void *g_Defrag_ad752c = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7530
 INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *) = 0;
+struct ListNodeView;
+// GLOBAL: LEGOBATMAN 0x00ad7534
+static ListNodeView *g_listB_ad7534 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad7538
 CUT_CLEANUP_ENTRY *g_Defrag_ad7538 = 0;
 // GLOBAL: LEGOBATMAN 0x00ad753c
@@ -695,6 +700,12 @@ i32 g_unk0099f18c = 100;
 i32 g_unk0099f190 = 30;
 // GLOBAL: LEGOBATMAN 0x0099f194
 i32 g_unk0099f194 = -1;
+// GLOBAL: LEGOBATMAN 0x0099f198
+char CutLocatorSfxFilter[4] = {3, -1};
+// GLOBAL: LEGOBATMAN 0x0099f19c
+char CutLocatorFilter[4] = {6, 7, -1};
+// GLOBAL: LEGOBATMAN 0x0099f1a0
+char CutLocatorScaleFilter[4] = {6, 7, 8, -1};
 struct CsVariptr {
   u32 addr;
 };
@@ -704,8 +715,6 @@ struct ListNodeView {
 };
 // GLOBAL: LEGOBATMAN 0x00ad74d0
 static ListNodeView *g_listA_ad74d0 = 0;
-// GLOBAL: LEGOBATMAN 0x00ad7534
-static ListNodeView *g_listB_ad7534 = 0;
 struct cut_locator_function_entry_s;
 extern cut_locator_function_entry_s *CutSceneLocatorFunctions;
 extern numtx_s g_unk00ad75f0;
@@ -1562,7 +1571,7 @@ typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t,
                                       void *user);
 
 // GLOBAL: LEGOBATMAN 0x00ad7590
-GCutsceneItemCallback g_cutsceneCallback_ad7590;
+extern GCutsceneItemCallback g_cutsceneCallback_ad7590;
 
 // GLOBAL: LEGOBATMAN 0x029f400c
 extern unsigned char g_unk_029f400c;
@@ -3339,7 +3348,9 @@ typedef void (*EndCharEvalFn)(void *, void *, void *, void *, f32);
 extern int nu_current_thread_id;
 
 // GLOBAL: LEGOBATMAN 0x00ad758c
-GCutsceneItemCallback g_cutsceneCallback_ad758c;
+GCutsceneItemCallback g_cutsceneCallback_ad758c = {0};
+// GLOBAL: LEGOBATMAN 0x00ad7590
+GCutsceneItemCallback g_cutsceneCallback_ad7590 = {0};
 
 typedef void (*CutCharacterCreateFn)(CUT_LOAD_CHARACTER *,
                                      CUT_LOAD_CHARACTER_INSTANCE *, VARIPTR *);
@@ -5236,9 +5247,6 @@ static void FUN_006cedc0(char *name, VARIPTR *buffer, INSTNUGCUTSCENE *instance,
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x00ad74d0
-INSTNUGCUTSCENE *g_unk00ad74d0;
 
 // FUNCTION: LEGOBATMAN 0x006ceef0
 struct instnugcutscene_s *FUN_006ceef0(void *asset, i32 a, i32 b, char *name,

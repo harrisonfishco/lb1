@@ -128,6 +128,8 @@ f32 ObstacleCamTime = 0.0f;
 nuvec_s *g_unk00acb694p = 0;
 // GLOBAL: LEGOBATMAN 0x00acb698
 nuvec_s *g_unk00acb698p = 0;
+// GLOBAL: LEGOBATMAN 0x00acb6a0
+u16 g_unk00acb6a0[2] = {0};
 
 struct nugspline_s;
 

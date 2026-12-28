@@ -81,61 +81,6 @@ struct Unk4f6ad0 {
 struct APIOBJECTSYS_s;
 int Ret6_004f6840();
 int Ret6_004f6850();
-extern Unk4f6ad0 g_unk009cd0e0;
-
-// GLOBAL: LEGOBATMAN 0x00944054
-Unk4f6ad0 *g_unk00944054 = &g_unk009cd0e0;
-// GLOBAL: LEGOBATMAN 0x00944058
-char g_unk00944058[9] = "esrb_ten";
-// GLOBAL: LEGOBATMAN 0x00944078
-char g_unk00944078[9] = "esrb_ten";
-// GLOBAL: LEGOBATMAN 0x00944098
-volatile i32 g_unk00944098 = 1;
-// GLOBAL: LEGOBATMAN 0x0094409c
-char g_unk0094409c[32] = "stuff\\biplane.gsc";
-// GLOBAL: LEGOBATMAN 0x009440dc
-nuvec_s g_unk009440dc = {0.16f, 0.16f, 0.16f};
-// GLOBAL: LEGOBATMAN 0x009440e8
-char g_unk009440e8[2][0x20] = {
-    98,  105, 112, 108, 97, 110, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0,   0,   0,   0,   0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-    112, 114, 111, 112, 0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0,   0,   0,   0,   0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0};
-// GLOBAL: LEGOBATMAN 0x00944128
-nuvec_s g_unk00944128 = {-0.5f, -0.5f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x00944134
-u16 g_unk00944134 = 2730;
-// GLOBAL: LEGOBATMAN 0x00944138
-u16 g_unk00944138 = 24576;
-// GLOBAL: LEGOBATMAN 0x0094413c
-f32 g_unk0094413c = 2.0f;
-// GLOBAL: LEGOBATMAN 0x00944140
-f32 g_unk00944140 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00944144
-f32 g_unk00944144 = 1.0f;
-// GLOBAL: LEGOBATMAN 0x00944148
-f32 g_unk00944148 = 0.3f;
-// GLOBAL: LEGOBATMAN 0x0094414c
-f32 g_unk0094414c = 0.2f;
-// GLOBAL: LEGOBATMAN 0x00944150
-int g_unk00944150 = 1;
-// GLOBAL: LEGOBATMAN 0x00944154
-char *g_unk00944154 = "Ident_WB_Batman";
-// GLOBAL: LEGOBATMAN 0x00944158
-BatIdentChar g_slots944158[4] = {{0, "batman", "batman_titles", 1050905},
-                                 {0, "batman", "batman", 1050905},
-                                 {0, "henchman", "r_goon", 99},
-                                 {0, "bat", "bat", 1}};
-// GLOBAL: LEGOBATMAN 0x00944198
-f32 g_unk00944198 = 3.0f;
-// GLOBAL: LEGOBATMAN 0x0094419c
-f32 g_unk0094419c = -1.0f;
-// GLOBAL: LEGOBATMAN 0x009441a0
-i32 (*g_unk009441a0)(void) = Ret6_004f6840;
-// GLOBAL: LEGOBATMAN 0x009441a4
-i32 (*g_unk009441a4)(void) = Ret6_004f6850;
-// GLOBAL: LEGOBATMAN 0x00944260
-f32 g_unk00944260 = 0.075f;
 // GLOBAL: LEGOBATMAN 0x009cced0
 APIOBJECTSYS_s *g_unk009cced0 = 0;
 // GLOBAL: LEGOBATMAN 0x009cced4
@@ -174,6 +119,8 @@ UnkMtl4f6230 *g_unk009cd0cc = 0;
 volatile i32 g_unk009cd0d0 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd0d4
 volatile i32 g_unk009cd0d4 = 0;
+extern f32 g_unk0094413c;
+extern f32 g_unk00944140;
 // GLOBAL: LEGOBATMAN 0x009cd0d8
 f32 g_unk009cd0d8 = g_unk0094413c + g_unk00944140;
 // GLOBAL: LEGOBATMAN 0x009cd0e0
@@ -351,11 +298,11 @@ i16 g_unk009cd848 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd84c
 i16 g_unk009cd84c = 0;
 // GLOBAL: LEGOBATMAN 0x009cd850
-extern "C" extern "C" i16 g_unk009cd850 = 0;
+extern "C" i16 g_unk009cd850 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd854
-extern "C" extern "C" i16 g_unk009cd854 = 0;
+extern "C" i16 g_unk009cd854 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd858
-extern "C" extern "C" i16 g_unk009cd858 = 0;
+extern "C" i16 g_unk009cd858 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd85c
 i16 g_unk009cd85c = 0;
 // GLOBAL: LEGOBATMAN 0x009cd860
@@ -365,19 +312,19 @@ i16 g_unk009cd864 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd868
 i16 g_unk009cd868 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd86c
-extern "C" extern "C" i16 g_unk009cd86c = 0;
+extern "C" i16 g_unk009cd86c = 0;
 // GLOBAL: LEGOBATMAN 0x009cd870
 i16 g_unk009cd870 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd874
 i16 g_unk009cd874 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd878
-extern "C" extern "C" i16 g_unk009cd878 = 0;
+extern "C" i16 g_unk009cd878 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd87c
 i16 g_unk009cd87c = 0;
 // GLOBAL: LEGOBATMAN 0x009cd880
 i16 g_unk009cd880 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd884
-extern "C" extern "C" i16 g_unk009cd884 = 0;
+extern "C" i16 g_unk009cd884 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd888
 i16 g_unk009cd888 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd88c
@@ -385,7 +332,7 @@ i16 g_unk009cd88c = 0;
 // GLOBAL: LEGOBATMAN 0x009cd890
 i16 g_unk009cd890 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd894
-extern "C" extern "C" i16 g_unk009cd894 = 0;
+extern "C" i16 g_unk009cd894 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd898
 i16 g_unk009cd898 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd89c
@@ -415,7 +362,7 @@ i16 g_unk009cd8c8 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd8cc
 i16 g_unk009cd8cc = 0;
 // GLOBAL: LEGOBATMAN 0x009cd8d0
-extern "C" extern "C" i16 g_unk009cd8d0 = 0;
+extern "C" i16 g_unk009cd8d0 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd8d4
 i16 g_unk009cd8d4 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd8d8
@@ -435,7 +382,7 @@ i16 g_unk009cd8f0 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd8f4
 i16 g_unk009cd8f4 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd8f8
-extern "C" extern "C" i16 g_unk009cd8f8 = 0;
+extern "C" i16 g_unk009cd8f8 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd8fc
 i16 g_unk009cd8fc = 0;
 // GLOBAL: LEGOBATMAN 0x009cd900
@@ -459,7 +406,7 @@ i16 g_unk009cd920 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd924
 i16 g_unk009cd924 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd928
-extern "C" extern "C" i16 g_unk009cd928 = 0;
+extern "C" i16 g_unk009cd928 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd92c
 i16 g_unk009cd92c = 0;
 // GLOBAL: LEGOBATMAN 0x009cd930
@@ -467,7 +414,7 @@ i16 g_unk009cd930 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd934
 i16 g_unk009cd934 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd938
-extern "C" extern "C" i16 g_unk009cd938 = 0;
+extern "C" i16 g_unk009cd938 = 0;
 // GLOBAL: LEGOBATMAN 0x009cd93c
 i16 g_unk009cd93c = 0;
 // GLOBAL: LEGOBATMAN 0x009cd940
@@ -636,13 +583,13 @@ i16 g_unk009cda84 = 0;
 // GLOBAL: LEGOBATMAN 0x009cda88
 i16 g_unk009cda88 = 0;
 // GLOBAL: LEGOBATMAN 0x009cda8c
-extern "C" extern "C" i16 g_unk009cda8c = 0;
+extern "C" i16 g_unk009cda8c = 0;
 // GLOBAL: LEGOBATMAN 0x009cda90
-extern "C" extern "C" i16 g_unk009cda90 = 0;
+extern "C" i16 g_unk009cda90 = 0;
 // GLOBAL: LEGOBATMAN 0x009cda94
 i16 g_unk009cda94 = 0;
 // GLOBAL: LEGOBATMAN 0x009cda98
-extern "C" extern "C" i16 g_unk009cda98 = 0;
+extern "C" i16 g_unk009cda98 = 0;
 // GLOBAL: LEGOBATMAN 0x009cda9c
 i16 g_unk009cda9c = 0;
 // GLOBAL: LEGOBATMAN 0x009cdaa0
@@ -817,6 +764,60 @@ i16 g_unk009cdbf4 = 0;
 i16 g_unk009cdbf8 = 0;
 // GLOBAL: LEGOBATMAN 0x009cdd08
 u8 g_unk009cdd08[8] = {0};
+
+// GLOBAL: LEGOBATMAN 0x00944054
+Unk4f6ad0 *g_unk00944054 = &g_unk009cd0e0;
+// GLOBAL: LEGOBATMAN 0x00944058
+char g_unk00944058[9] = "esrb_ten";
+// GLOBAL: LEGOBATMAN 0x00944078
+char g_unk00944078[9] = "esrb_ten";
+// GLOBAL: LEGOBATMAN 0x00944098
+volatile i32 g_unk00944098 = 1;
+// GLOBAL: LEGOBATMAN 0x0094409c
+char g_unk0094409c[32] = "stuff\\biplane.gsc";
+// GLOBAL: LEGOBATMAN 0x009440dc
+nuvec_s g_unk009440dc = {0.16f, 0.16f, 0.16f};
+// GLOBAL: LEGOBATMAN 0x009440e8
+char g_unk009440e8[2][0x20] = {
+    98,  105, 112, 108, 97, 110, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,   0,   0,   0,   0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+    112, 114, 111, 112, 0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,   0,   0,   0,   0,  0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0};
+// GLOBAL: LEGOBATMAN 0x00944128
+nuvec_s g_unk00944128 = {-0.5f, -0.5f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x00944134
+u16 g_unk00944134 = 2730;
+// GLOBAL: LEGOBATMAN 0x00944138
+u16 g_unk00944138 = 24576;
+// GLOBAL: LEGOBATMAN 0x0094413c
+f32 g_unk0094413c = 2.0f;
+// GLOBAL: LEGOBATMAN 0x00944140
+f32 g_unk00944140 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00944144
+f32 g_unk00944144 = 1.0f;
+// GLOBAL: LEGOBATMAN 0x00944148
+f32 g_unk00944148 = 0.3f;
+// GLOBAL: LEGOBATMAN 0x0094414c
+f32 g_unk0094414c = 0.2f;
+// GLOBAL: LEGOBATMAN 0x00944150
+int g_unk00944150 = 1;
+// GLOBAL: LEGOBATMAN 0x00944154
+char *g_unk00944154 = "Ident_WB_Batman";
+// GLOBAL: LEGOBATMAN 0x00944158
+BatIdentChar g_slots944158[4] = {{0, "batman", "batman_titles", 1050905},
+                                 {0, "batman", "batman", 1050905},
+                                 {0, "henchman", "r_goon", 99},
+                                 {0, "bat", "bat", 1}};
+// GLOBAL: LEGOBATMAN 0x00944198
+f32 g_unk00944198 = 3.0f;
+// GLOBAL: LEGOBATMAN 0x0094419c
+f32 g_unk0094419c = -1.0f;
+// GLOBAL: LEGOBATMAN 0x009441a0
+i32 (*g_unk009441a0)(void) = Ret6_004f6840;
+// GLOBAL: LEGOBATMAN 0x009441a4
+i32 (*g_unk009441a4)(void) = Ret6_004f6850;
+// GLOBAL: LEGOBATMAN 0x00944260
+f32 g_unk00944260 = 0.075f;
 
 extern TEXTENTRY g_unk009443b8[271];
 

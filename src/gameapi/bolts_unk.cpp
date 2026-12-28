@@ -225,7 +225,7 @@ void BT_scaletime(NUFPAR *parser);
 void BT_speed(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x009618dc
-i16 g_unk009618dc = -1;
+extern i16 g_unk009618dc;
 // GLOBAL: LEGOBATMAN 0x00961c04
 i32 g_unk00961c04 = -1;
 // GLOBAL: LEGOBATMAN 0x00961c08
@@ -272,6 +272,11 @@ i16 g_unk00961c54 = -1;
 i16 g_unk00961c58 = -1;
 // GLOBAL: LEGOBATMAN 0x00961c5c
 f32 BoltShootParameter = 0.1f;
+// GLOBAL: LEGOBATMAN 0x00961c60
+BoltTypeKw_s GlobalBoltType_Default = {
+    "null",   4.0f, 2.0f,  0.0f,   0.125f, 1.0f, 0.1f, -1,  {-1, -1, -1},
+    {-1, -1}, {0},  -1,    1,      -1,     0,    {0},  {0}, 0ll,
+    -1,       -1,   6.25f, 100.0f, 10922,  8192, 5461};
 // GLOBAL: LEGOBATMAN 0x00961d10
 BoltFlagName_s g_unk00961d10[32] = {{"none"},
                                     {"can_deactivate", 0, 8388608ll},
@@ -913,12 +918,6 @@ i32 LookupDebrisEffect(char *name);
 extern nugscn_s *things_scene;
 extern nugscn_s *area_scene;
 extern nugscn_s *vehicle_scene;
-
-// GLOBAL: LEGOBATMAN 0x00961c60
-BoltTypeKw_s GlobalBoltType_Default = {
-    "null",   4.0f, 2.0f,  0.0f,   0.125f, 1.0f, 0.1f, -1,  {-1, -1, -1},
-    {-1, -1}, {0},  -1,    1,      -1,     0,    {0},  {0}, 0ll,
-    -1,       -1,   6.25f, 100.0f, 10922,  8192, 5461};
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
@@ -3235,3 +3234,5 @@ GizForceBoltSys BoltSys_Default = {
              struct BoltTypeKw_s *))Bolt_GetShootDirection_Default};
 // GLOBAL: LEGOBATMAN 0x00962094
 GizForceBoltSys *BoltSys = &BoltSys_Default;
+// GLOBAL: LEGOBATMAN 0x00962144
+i32 g_unk00962144 = 1;
