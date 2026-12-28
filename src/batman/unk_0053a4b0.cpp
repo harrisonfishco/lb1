@@ -56,6 +56,43 @@ i32 Unk539260::Differs(const Unk539260Format *format) {
   return v1e != format->v02;
 }
 
+// GLOBAL: LEGOBATMAN 0x008a6ad4
+extern "C" const GUID IID_IDirectSoundBuffer8;
+
+// FUNCTION: LEGOBATMAN 0x00539290
+i32 SoundQueue::CreateBuffer(const SqFormat *format) {
+  if (volume_sink != NULL) {
+    EnterCriticalSection((CRITICAL_SECTION *)volume_lock);
+    volume_sink->Release();
+    volume_sink = NULL;
+    wave_format.samples_per_sec = format->samples_per_sec;
+    wave_format.channels = format->channels;
+    wave_format.block_align = format->block_align;
+    wave_format.bits_per_sample = format->bits_per_sample;
+    wave_format.avg_bytes_per_sec = format->avg_bytes_per_sec;
+    buffer_seconds = 4;
+    memset(&descriptor, 0, sizeof(descriptor));
+    descriptor.size = sizeof(descriptor);
+    descriptor.flags = 0x10080;
+    descriptor.bytes = buffer_seconds * wave_format.avg_bytes_per_sec;
+    descriptor.format = &wave_format;
+    SqSoundBuffer *buffer = NULL;
+    volume_sink = NULL;
+    if (factory->CreateSoundBuffer(&descriptor, &buffer, NULL) >= 0) {
+      if (buffer->QueryInterface(&IID_IDirectSoundBuffer8,
+                                 (void **)&volume_sink) >= 0) {
+        volume_sink->SetVolume(requested_volume);
+        applied_volume;
+        requested_volume;
+        applied_volume = requested_volume;
+      }
+      buffer->Release();
+    }
+    LeaveCriticalSection((CRITICAL_SECTION *)volume_lock);
+  }
+  return 0;
+}
+
 // Raw view of the dat header: only the archive file name is evidenced.
 struct nudathdr_s {
   u8 pad00[0xbc];
@@ -117,9 +154,6 @@ public:
 };
 #pragma pack(pop)
 
-// GLOBAL: LEGOBATMAN 0x008a6ad4
-extern "C" const GUID IID_IDirectSoundBuffer8;
-
 // FUNCTION: LEGOBATMAN 0x005393a0
 i32 SoundQueue::Push(i32 a, i32 b) {
   i32 r = 0;
@@ -166,40 +200,6 @@ bool SoundQueue::Contains(i32 v) {
   }
   LeaveCriticalSection((CRITICAL_SECTION *)lock);
   return found;
-}
-
-// FUNCTION: LEGOBATMAN 0x00539290
-i32 SoundQueue::CreateBuffer(const SqFormat *format) {
-  if (volume_sink != NULL) {
-    EnterCriticalSection((CRITICAL_SECTION *)volume_lock);
-    volume_sink->Release();
-    volume_sink = NULL;
-    wave_format.samples_per_sec = format->samples_per_sec;
-    wave_format.channels = format->channels;
-    wave_format.block_align = format->block_align;
-    wave_format.bits_per_sample = format->bits_per_sample;
-    wave_format.avg_bytes_per_sec = format->avg_bytes_per_sec;
-    buffer_seconds = 4;
-    memset(&descriptor, 0, sizeof(descriptor));
-    descriptor.size = sizeof(descriptor);
-    descriptor.flags = 0x10080;
-    descriptor.bytes = buffer_seconds * wave_format.avg_bytes_per_sec;
-    descriptor.format = &wave_format;
-    SqSoundBuffer *buffer = NULL;
-    volume_sink = NULL;
-    if (factory->CreateSoundBuffer(&descriptor, &buffer, NULL) >= 0) {
-      if (buffer->QueryInterface(&IID_IDirectSoundBuffer8,
-                                 (void **)&volume_sink) >= 0) {
-        volume_sink->SetVolume(requested_volume);
-        applied_volume;
-        requested_volume;
-        applied_volume = requested_volume;
-      }
-      buffer->Release();
-    }
-    LeaveCriticalSection((CRITICAL_SECTION *)volume_lock);
-  }
-  return 0;
 }
 
 // The compiled-out sprintf leaves only its buffer's security cookie (that there

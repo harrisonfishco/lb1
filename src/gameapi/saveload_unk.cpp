@@ -6,7 +6,11 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "menu_unk.h"
 #include <stddef.h>
 #include <stdio.h>
 
@@ -1574,9 +1578,6 @@ struct Fnt006c3f10 {
 extern void *g_unk00ad744c;
 extern f32 g_unk0099f02c;
 
-#include "../nu2api/numath/numtx.h"
-#include "../nu2api/numath/numtx_api.h"
-#include "menu_unk.h"
 void NuQFntPushPrintMode(u32 mode);
 void NuQFntPopPrintMode(void);
 void NuQFntPushCoordinateSystem(i32 mode);
@@ -2162,8 +2163,6 @@ static i32 slideleft = 0;
 static i32 slideright = 0;
 
 static i32 lastslot = 0;
-
-#include "../nu2api/numath/nutrig_unk.h"
 
 extern char MenuHeader[];
 // GLOBAL: LEGOBATMAN 0x0099e4e0
@@ -2803,6 +2802,23 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
 // GLOBAL: LEGOBATMAN 0x0099e3b4
 extern f32 MenuTopY;
 
+static i32 header_b = 0;
+
+static i32 header_g = 0;
+
+static i32 header_r = 0;
+
+// GLOBAL: LEGOBATMAN 0x00ad72c4
+extern i32 MenuDisableHeaders;
+// FUNCTION: LEGOBATMAN 0x006c62e0
+void DrawMenuHeader(void) {
+  if (MenuDisableHeaders == 0) {
+    MenuSmartTextEx(MenuHeader, 0, MenuTopY, 1, MenuTextScale, MenuTextScale,
+                    MenuTextScale, 0, (u8)header_r, (u8)header_g, (u8)header_b,
+                    1.2f, 1, NULL, 0, MenuA);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006c6360
 void Unk_006c6360(char *text, i32 red, i32 green, i32 blue) {
   MenuSmartTextEx(text, 0.0f, MenuTopY, 1.0f, MenuTextScale, MenuTextScale,
@@ -3221,27 +3237,10 @@ static i32 MenuDeleteResultShown = 0;
 
 static u8 MENUHEADERB = 0xff;
 
-static i32 header_b = 0;
-
 static u8 MENUHEADERG = 0x7f;
 
-static i32 header_g = 0;
-
 static u8 MENUHEADERR = 0;
-
-static i32 header_r = 0;
-
-// GLOBAL: LEGOBATMAN 0x00ad72c4
-extern i32 MenuDisableHeaders;
 extern char MenuHeader[];
-// FUNCTION: LEGOBATMAN 0x006c62e0
-void DrawMenuHeader(void) {
-  if (MenuDisableHeaders == 0) {
-    MenuSmartTextEx(MenuHeader, 0, MenuTopY, 1, MenuTextScale, MenuTextScale,
-                    MenuTextScale, 0, (u8)header_r, (u8)header_g, (u8)header_b,
-                    1.2f, 1, NULL, 0, MenuA);
-  }
-}
 
 // GLOBAL: LEGOBATMAN 0x0099e434
 extern unsigned short *apitxt_DELETEGAME;

@@ -9779,6 +9779,41 @@ Unk6b15b0 &Unk6b15b0::operator=(const Unk6b15b0 &o) {
   d[5] = o.d[5];
   return *this;
 }
+static __forceinline void BugPitCells(nuvec_s *lo, nuvec_s *hi, f32 s, i32 &nz,
+                                      i32 &nx);
+
+// FUNCTION: LEGOBATMAN 0x006b16a0
+i32 __stdcall BugPitGetMemNeeded(nuvec_s *lo, nuvec_s *hi, i32 argc,
+                                 char **argv, i32 a5, i32 a6, i32 a7) {
+  i32 density = 25;
+  for (i32 i = 0; i < argc; i++) {
+    if (NuStrNICmp("Bug=", argv[i], -1) == 0) {
+    } else if (NuStrNICmp("Density=", argv[i], -1) == 0) {
+      density = NuAToI(argv[i] + 8);
+    } else if (NuStrNICmp("Scale=", argv[i], -1) == 0) {
+      NuAToF(argv[i] + 6);
+    } else if (NuStrNICmp("SpreadScale=", argv[i], -1) == 0) {
+      NuAToF(argv[i] + 12);
+    } else if (NuStrNICmp("TerrainOffset=", argv[i], -1) == 0) {
+      NuAToF(argv[i] + 14);
+    } else if (NuStrNICmp("TerrainFlat", argv[i], -1) == 0) {
+    } else if (NuStrNICmp("ActiveDist=", argv[i], -1) == 0) {
+      NuAToF(argv[i] + 11);
+    } else if (NuStrNICmp("ActiveZMin=", argv[i], -1) == 0) {
+      NuAToF(argv[i] + 11);
+    } else if (NuStrNICmp("ActiveZMax=", argv[i], -1) == 0) {
+      NuAToF(argv[i] + 11);
+    }
+  }
+  i32 nx, nz;
+  BugPitCells(lo, hi, 1.0f, nz, nx);
+  i32 total = (nx * nz + 15) << 5;
+  if (a6 > 0) {
+    total += ((u32)(nx * nz * density << 5) / (u32)a6) * a7;
+  }
+  BugPitCells(lo, hi, 2.0f, nz, nx);
+  return ((a5 + nx * nz * 3) << 4) + total;
+}
 
 struct AIBugPitPropCell {
   unsigned char pad0[0x10];
@@ -10006,6 +10041,18 @@ void AIBugPitGrid48::WorldToCell(const AIVec *pos, int *ix, int *iz) {
   *iz = (int)d.z;
 }
 
+struct BugPitGridAt48 : AIBugPitGrid48 {
+  AIBugPitCell48 *At(int index);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2230
+AIBugPitCell48 *BugPitGridAt48::At(int index) {
+  if (index >= 0 && index < cellCount) {
+    return cells + index;
+  }
+  return 0;
+}
+
 // `inline`: FUN_006b8ed0 only matches if VC8 does not rely on the registers
 // this one leaves alone.
 // FUNCTION: LEGOBATMAN 0x006b2250
@@ -10042,6 +10089,27 @@ void AIBugPitGrid32::WorldToCell(const AIVec *pos, int *ix, int *iz) {
   d.z *= s;
   *ix = (int)d.x;
   *iz = (int)d.z;
+}
+
+struct Unk006b2330Entry {
+  u8 data[0x20];
+};
+
+struct Unk006b2330 {
+  u8 pad0[0x18];
+  i32 count;
+  u8 pad1c[8];
+  Unk006b2330Entry *entries;
+
+  Unk006b2330Entry *Get(i32 index);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2330
+Unk006b2330Entry *Unk006b2330::Get(i32 index) {
+  if (index >= 0 && index < count) {
+    return &entries[index];
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b2350
@@ -10251,23 +10319,6 @@ struct BugPitView : AIBugPitGrid32 {
   void MarkVisible(BugPitFrustum *frustum);
 };
 
-struct BugPitGridAt48 : AIBugPitGrid48 {
-  AIBugPitCell48 *At(int index);
-};
-
-struct Unk006b2330Entry {
-  u8 data[0x20];
-};
-
-struct Unk006b2330 {
-  u8 pad0[0x18];
-  i32 count;
-  u8 pad1c[8];
-  Unk006b2330Entry *entries;
-
-  Unk006b2330Entry *Get(i32 index);
-};
-
 // FUNCTION: LEGOBATMAN 0x006b2500
 AIVec AIBugPitGrid48::CellCenter(int ix, int iz) {
   AIVec v;
@@ -10359,6 +10410,80 @@ void Unk006b2610::Set(void *d, int count) {
 void AIBugPitBufferB::Free() {
   g_memPool->Free(data, size, 0);
   data = 0;
+}
+
+struct AICONDITIONDEF {
+  char pad0[4];
+  f32 (*eval_fn)(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, i32,
+                 i32); // 0x04
+};
+// FUNCTION: LEGOBATMAN 0x006b2650
+i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
+                 AIPACKET_s *packet, AICONDITION *condition, i32 stack_index) {
+  f32 comparison_value;
+  f32 (*eval_fn)(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, i32, i32);
+  AICONDITION *pc;
+
+  eval_fn = ((AICONDITIONDEF *)condition->definition)->eval_fn;
+  if (eval_fn != NULL) {
+    g_unk00ad4538 = eval_fn(system, processor, packet, condition->argument,
+                            condition->initialized_argument);
+  }
+  pc = condition->parameter_condition;
+  if (pc != NULL && pc->definition != NULL) {
+    eval_fn = ((AICONDITIONDEF *)pc->definition)->eval_fn;
+    if (eval_fn != NULL) {
+      comparison_value = eval_fn(system, processor, packet, condition->argument,
+                                 condition->initialized_argument);
+    } else {
+      comparison_value = g_unk00ad4538;
+    }
+  } else if ((condition->flags & 8) != 0) {
+    if (processor->param_stack[stack_index].is_first_time_state != 0) {
+      processor->param_stack[stack_index]
+          .complex_params[condition->param_index] =
+          AIParamToFloatEx(packet, processor, condition->complex_expression);
+    }
+    comparison_value = processor->param_stack[stack_index]
+                           .complex_params[condition->param_index];
+  } else if ((condition->flags & 4) != 0) {
+    comparison_value = processor->params[condition->param_index];
+  } else {
+    comparison_value = condition->param_value;
+  }
+  switch (condition->comparison) {
+  case 0:
+    if (NuFabs(g_unk00ad4538 - comparison_value) <= 1e-05f) {
+      return 1;
+    }
+    break;
+  case 1:
+    if (g_unk00ad4538 < comparison_value) {
+      return 1;
+    }
+    break;
+  case 2:
+    if (g_unk00ad4538 > comparison_value) {
+      return 1;
+    }
+    break;
+  case 3:
+    if (g_unk00ad4538 <= comparison_value + (f64)0.00001f) {
+      return 1;
+    }
+    break;
+  case 4:
+    if (g_unk00ad4538 >= comparison_value - (f64)0.00001f) {
+      return 1;
+    }
+    break;
+  case 5:
+    if (NuFabs(g_unk00ad4538 - comparison_value) > 1e-05f) {
+      return 1;
+    }
+    break;
+  }
+  return 0;
 }
 
 struct AISYS_s;
@@ -10703,6 +10828,39 @@ void xActions(struct nufpar_s *parser) {
     }
   }
 }
+void NuFParDestroy(struct nufpar_s *parser);
+
+// FUNCTION: LEGOBATMAN 0x006b3020
+void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak,
+                              char *filename, char *path, VARIPTR *buffer,
+                              VARIPTR *end) {
+  struct nufpar_s *parser =
+      (struct nufpar_s *)AIScriptOpenParser(pak, filename, path, buffer, end);
+  char script_name[64];
+  char *extension;
+  AISCRIPT_s *script;
+  if (parser != 0) {
+    if (*script_ref == 0) {
+      script = (AISCRIPT_s *)AIScriptBufferAlloc(buffer, end, 0x5c);
+      *script_ref = script;
+      if (script != 0) {
+        memset(script, 0, 0x5c);
+        NuStrCpy(script_name, filename);
+        extension = NuStrIStr(script_name, ".scp");
+        if (extension != 0) {
+          *extension = 0;
+        }
+        (*script_ref)->name = AIScriptCopyString(script_name, buffer, end);
+      }
+    }
+    AIScriptLoadBody(buffer, (NUFPAR *)parser, end, *script_ref);
+    NuFParDestroy(parser);
+  } else if (g_unk00ad4524 == 1) {
+    AIDebugUnk006a10b0(filename);
+  } else {
+    AIDebugUnk006a10a0(filename);
+  }
+}
 
 struct LAPNode {
   char pad0[0xc];
@@ -10855,7 +11013,6 @@ void xRefScript(struct nufpar_s *parser) {
 }
 
 struct nufpar_s *NuFParCreate(char *filename);
-void NuFParDestroy(struct nufpar_s *parser);
 i32 NuFParPushCom(struct nufpar_s *parser, void *commands);
 i32 NuFParInterpretWord(struct nufpar_s *parser);
 struct BPInner {
@@ -11048,12 +11205,6 @@ struct BugPitScanNode {
 
 void FUN_006b3b20(void *list, void *packet, void *proc);
 
-struct AICONDITIONDEF {
-  char pad0[4];
-  f32 (*eval_fn)(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, i32,
-                 i32); // 0x04
-};
-
 // FUNCTION: LEGOBATMAN 0x006b3b20
 static void FUN_006b3b20(NULISTHDR *conditions, AIPACKET_s *packet,
                          AISCRIPTPROCESS_s *processor, AICONDITION *condition,
@@ -11141,6 +11292,47 @@ void *Condition_InTriggerAreaInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
   return arg != NULL ? AISysFindArea(sys, arg) : NULL;
 }
 
+struct AIPathSysInit_s {
+  u8 path_count; // 0x00
+  u8 pad1[8 - 1];
+  void *active_path; // 0x08
+};
+
+// FUNCTION: LEGOBATMAN 0x006b3d00
+void *Condition_InLevelNodeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
+  // 0x21c: the path system.
+  AIPathSysInit_s *path_sys;
+  if (sys != NULL &&
+      (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
+      path_sys->path_count != 0)
+    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b3d40
+void *Condition_PlayerInLevelNodeInit(AISYS_s *sys, char *arg,
+                                      AISCRIPT_s *script) {
+  // 0x21c: the path system.
+  AIPathSysInit_s *path_sys;
+  if (sys != NULL &&
+      (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
+      path_sys->path_count != 0)
+    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b3d80
+void *Condition_LevelNodeRangeInit(AISYS_s *sys, char *arg,
+                                   AISCRIPT_s *script) {
+  // 0x21c: the path system.
+  AIPathSysInit_s *path_sys;
+  if (sys != NULL &&
+      (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
+      path_sys->path_count != 0)
+    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
+  return NULL;
+}
+
 // FUNCTION: LEGOBATMAN 0x006b3dc0
 void *Condition_PlayerInTriggerAreaInit(AISYS_s *sys, char *arg,
                                         AISCRIPT_s *script) {
@@ -11206,6 +11398,78 @@ i32 Action_FaceLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       return 1;
     }
     return 0;
+  }
+  return 1;
+}
+
+struct GTLCharacterData_s {
+  u8 pad0[0xc];
+  char *name; // 0x0c
+};
+
+// Action_GoToLocator's view of the object behind packet->pd0 / pe4.
+struct GTLOwner_s {
+  void *objptr; // 0x00
+  u8 pad4[0x54 - 4];
+  GTLCharacterData_s *character_data; // 0x54
+  u8 pad58[0x5c - 0x58];
+  nuvec_s position; // 0x5c
+  u8 pad68[0x22c - 0x68];
+  f32 horizontal_velocity_magnitude; // 0x22c
+  u8 pad230[0x24c - 0x230];
+  i8 locator_name_index; // 0x24c
+  u8 grounded;           // 0x24d
+};
+
+#define GTL_OWNER(p) ((GTLOwner_s *)(p)->owner)
+
+// FUNCTION: LEGOBATMAN 0x006b3f70
+i32 Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
+                      AIPACKET_s *packet, char **params, i32 param_count,
+                      i32 first_time, f32 elapsed) {
+  char *value;
+  char buffer[64];
+  i32 personal = 0;
+  i32 indexed = 0;
+  i32 random_count = 0;
+  char *name = NULL;
+  i32 index;
+
+  if (packet == NULL || GTL_OWNER(packet) == NULL ||
+      GTL_OWNER(packet)->objptr == NULL || packet->path_info.path == NULL ||
+      packet->path_info.connection == NULL || first_time == 0) {
+    return 1;
+  }
+
+  processor->locator = NULL;
+  for (index = 0; index < param_count; index++) {
+    value = NuStrIStr(params[index], "name");
+    if (value != NULL) {
+      name = value + 5;
+    } else if (NuStrIStr(params[index], "personal") != NULL) {
+      personal = 1;
+    } else if (NuStrIStr(params[index], "indexed") != NULL) {
+      indexed = 1;
+    } else {
+      value = NuStrIStr(params[index], "random");
+      if (value != NULL) {
+        random_count = (i32)AIParamToFloatEx(
+            packet, (AISCRIPTPROCESS_s *)packet, value + 7);
+      }
+    }
+  }
+
+  if (name != NULL) {
+    if (indexed != 0 && GTL_OWNER(packet)->locator_name_index != -1) {
+      sprintf(buffer, "%s_%d", name, GTL_OWNER(packet)->locator_name_index);
+    } else if (personal != 0 && GTL_OWNER(packet)->character_data != NULL) {
+      sprintf(buffer, "%s_%s", name, GTL_OWNER(packet)->character_data->name);
+    } else if (random_count != 0) {
+      sprintf(buffer, "%s_%d", name, NuRand(NULL) % random_count);
+    } else {
+      sprintf(buffer, name);
+    }
+    processor->locator = AIPathFindLocator(sys, buffer);
   }
   return 1;
 }
@@ -11492,6 +11756,74 @@ i32 Action_ClearInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
       }
     }
   }
+  return 1;
+}
+static void AiSysSetStateDebugee(AISCRIPTPROCESS_s *process);
+
+// FUNCTION: LEGOBATMAN 0x006b48a0
+i32 Action_NotifyStateChange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                             AIPACKET_s *packet, char **args, int argc,
+                             int flags, f32 time) {
+  i32 enabled = 1;
+  for (i32 i = 0; i < argc; i++) {
+    if (NuStrICmp(args[i], "false") == 0)
+      enabled = 0;
+  }
+  if (enabled)
+    AiSysSetStateDebugee(process);
+  else
+    AiSysSetStateDebugee(NULL);
+  return 1;
+}
+
+// 0xb5 bits 0-1: if/else state of the process.
+struct AIIfStateB_s {
+  u8 state : 2;
+};
+
+#define IF_STATE(process) (((AIIfStateB_s *)((u8 *)(process) + 0xb5))->state)
+
+// FUNCTION: LEGOBATMAN 0x006b4910
+i32 Action_If(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
+              char **args, int argc, int flags, f32 time) {
+  if (ConditionsParseLineRunTime(sys, packet, process, args, 0) != 0)
+    IF_STATE(process) = 0;
+  else
+    IF_STATE(process) = 1;
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b4960
+i32 Action_OrIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
+                char **args, int argc, int flags, f32 time) {
+  if (IF_STATE(process) == 1) {
+    if (ConditionsParseLineRunTime(sys, packet, process, args, 0) != 0) {
+      IF_STATE(process) = 0;
+      return 1;
+    }
+    IF_STATE(process) = 1;
+  }
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b49c0
+i32 Action_AndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
+                 char **args, int argc, int flags, f32 time) {
+  if (IF_STATE(process) == 0) {
+    if (ConditionsParseLineRunTime(sys, packet, process, args, 0) != 0)
+      IF_STATE(process) = 0;
+    else
+      IF_STATE(process) = 1;
+  }
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b4a20
+i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
+                  char **args, int argc, int flags, f32 time) {
+  if (IF_STATE(process) != 0 && IF_STATE(process) != 2)
+    return Action_If(sys, process, packet, args, argc, flags, time);
+  IF_STATE(process) = 2;
   return 1;
 }
 
@@ -12505,6 +12837,47 @@ extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
   packet->movement_mode = mode;
   *(f32 *)((u8 *)packet + 0x1c8) = movement_parameter;
 }
+static __forceinline void AIMoveInstructionFull(AIPACKET_s *packet,
+                                                nuvec_s *destination,
+                                                f32 stopping_distance,
+                                                AIPATHINFO *path_info, i32 mode,
+                                                f32 movement_parameter);
+// FUNCTION: LEGOBATMAN 0x006b71e0
+void AIFormationFollow(AIPACKET_s *packet) {
+  AIGROUP_s *group = packet->group;
+  if (packet->group_row < group->row_count) {
+    AIROW_s *row = &group->rows[packet->group_row];
+    u8 column = packet->group_column;
+    i32 side = (column + 1) / 2;
+    nuvec_s offset;
+    if ((*((u8 *)packet + 0x1f3) & 1) != 0) {
+      if ((group->count_across & 1) != 0)
+        offset.x = 0.0f;
+      else
+        offset.x = -(0.5f * group->x_spacing);
+    } else {
+      offset.x = group->x_spacing * side;
+      if ((column & 1) != 0)
+        offset.x = -offset.x;
+    }
+    if (group->is_reversed)
+      offset.x = -offset.x;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
+    NuVecRotateY(&offset, &offset, row->rotation);
+    nuvec_s destination;
+    NuVecAdd(&destination, &offset, &row->position);
+    packet->flags |= 8;
+    AIMoveInstructionFull(packet, &destination, 0.0f, &row->path_info, 5, 0.0f);
+    ((nuvec_s *)((u8 *)packet + 0x78))->x = 0.0f;
+    ((nuvec_s *)((u8 *)packet + 0x78))->y = 0.0f;
+    ((nuvec_s *)((u8 *)packet + 0x78))->z = 100.0f;
+    nuvec_s *look = (nuvec_s *)((u8 *)packet + 0x78);
+    NuVecRotateY(look, look, row->rotation);
+    NuVecAdd(look, look, &row->position);
+    packet->movement_look_target = look;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006b7360
 void FUN_006b7360(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
@@ -12660,6 +13033,473 @@ void FUN_006b7360(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object,
                  (nuvec_s *)object, checks);
   }
 #undef AI_MOVE_CALLBACK
+}
+
+// FUNCTION: LEGOBATMAN 0x006b7880
+void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet,
+                         APIOBJECT_s *object, i32 checks) {
+  if (Unk_99e278 > 1) {
+    FUN_006b7360(system, packet, object, checks);
+  } else {
+    AIPATHCNX_s *previous;
+    i32 direction;
+    nuvec_s saved_destination;
+    f32 saved_stopping_distance;
+    f32 saved_parameter;
+    AIPATHINFO saved_path_info;
+    AIPATH_s *path;
+    i32 diverted;
+    AIPATHCNX_s *connection;
+    AIPATHCNX_s *destination_connection;
+    nuvec_s difference;
+    f32 distance_squared;
+    AIPATHCNX_s *target;
+    AIPATHCNX_s *current;
+    i32 goal_index;
+    f32 endpoint_distances[2];
+    f32 best_distance;
+    u32 attempted_routes;
+    f32 destination_a;
+    f32 destination_b;
+    AIPATHNODE_s *node;
+    f32 candidate;
+    AIPATHCNX_s *next;
+    i32 flags;
+    u32 next_flags;
+    AIPATHNODE_s *shared;
+    nuvec_s target_2;
+    nuvec_s delta;
+    i32 use_left;
+    i32 angle;
+    i32 angle_2;
+    nuvec_s *position;
+
+    direction = 0;
+    attempted_routes = 0;
+    saved_destination = packet->fallback_destination;
+    saved_stopping_distance = packet->fallback_stopping_distance;
+    saved_parameter = packet->movement_parameter;
+    saved_path_info = packet->fallback_path_info;
+    path = packet->path_info.path;
+    diverted = FUN_006ac700((Unk6ac700 *)packet);
+    if (diverted < 0) {
+      position = &packet->owner->position;
+      packet->movement_destination = *position;
+      packet->movement_stopping_distance = 0.0f;
+      return;
+    }
+    path = packet->path_info.path;
+    connection = packet->path_info.connection;
+    destination_connection = packet->fallback_path_info.connection;
+
+    distance_squared = NuVecDistSqr(&packet->fallback_destination,
+                                    &object->position, &difference);
+    if ((object->supporting_platform_id == -1 ||
+         (path->nodes[connection->node_indices[0]].has_special != 0 &&
+          path->nodes[connection->node_indices[1]].has_special != 0)) &&
+        packet->movement_parameter != 0.0f &&
+        difference.y < AIMovementInstructionPositiveThreshold &&
+        difference.y > AIMovementInstructionNegativeThreshold &&
+        distance_squared <
+            packet->movement_parameter * packet->movement_parameter) {
+      if (diverted == 0) {
+        position = &object->position;
+        packet->movement_destination = *position;
+        packet->movement_stopping_distance = 0.0f;
+        return;
+      }
+      if ((packet->navigation_flags & 4) != 0) {
+        packet->fallback_destination = saved_destination;
+        packet->fallback_stopping_distance = saved_stopping_distance;
+        packet->movement_parameter = saved_parameter;
+        packet->fallback_path_info = saved_path_info;
+        AIMoveChooseExitNodePath((BugRouteCtx6ac580 *)system,
+                                 (BugRouteObj6ac580 *)packet);
+        FUN_006ac700((Unk6ac700 *)packet);
+        path = packet->path_info.path;
+        connection = packet->path_info.connection;
+        destination_connection = packet->fallback_path_info.connection;
+      }
+    }
+    if (path == NULL || connection == NULL || destination_connection == NULL) {
+      position = &packet->owner->position;
+      packet->movement_destination = *position;
+      packet->movement_stopping_distance = 0.0f;
+      return;
+    }
+    if (packet->path_info.connection != packet->fallback_path_info.connection) {
+      if (WithinConnection(
+              system, &packet->terrain_origin, packet->path_info.path,
+              packet->fallback_path_info.connection, checks,
+              packet->path_info.connection, packet->current_route,
+              object->object_id, NULL, object->collision_radius, 0) != 0) {
+        target = packet->fallback_path_info.connection;
+        current = packet->path_info.connection;
+        direction = target->node_indices[0] != current->node_indices[0] &&
+                    target->node_indices[0] != current->node_indices[1];
+        AISysCharacterSetPathCnx(packet, &object->position, target, direction);
+      }
+      if (packet->path_info.connection !=
+          packet->fallback_path_info.connection) {
+        best_distance = FLT_MAX;
+        direction = packet->path_info.direction;
+        goal_index = destination_connection->node_indices[0];
+        candidate = packet->path_info.distance;
+        if (candidate > 1.0f) {
+          candidate = 1.0f;
+        } else if (candidate < 0.0f) {
+          candidate = 0.0f;
+        }
+        endpoint_distances[0] = AIPathFabs(candidate * connection->distance);
+        endpoint_distances[1] =
+            AIPathFabs((1.0f - candidate) * connection->distance);
+        destination_a = AIPathFabs(packet->fallback_path_info.distance *
+                                   destination_connection->distance);
+        destination_b =
+            AIPathFabs((1.0f - packet->fallback_path_info.distance) *
+                       destination_connection->distance);
+        if (packet->current_route != 0xff) {
+          packet->flags |= 0x100000;
+        }
+        for (;;) {
+          if (packet->current_route != 0xff &&
+              (((u64)1 << packet->current_route) &
+               (destination_connection->route_mask)) == 0) {
+            node = &path->nodes[destination_connection->node_indices[0]];
+            if ((((u64)1 << packet->current_route) &
+                 (node->route_membership_mask & ~node->route_boundary_mask)) !=
+                0) {
+              destination_a = FLT_MAX;
+            }
+            node = &path->nodes[destination_connection->node_indices[1]];
+            if ((((u64)1 << packet->current_route) &
+                 (node->route_membership_mask & ~node->route_boundary_mask)) !=
+                0) {
+              destination_b = FLT_MAX;
+            }
+          }
+          if ((connection->traversal_flags[packet->path_info.direction] &
+               0x40000000) == 0) {
+            if (destination_a != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction == 0] !=
+                    FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction == 0],
+                  destination_connection->node_indices[0],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate +=
+                    endpoint_distances[packet->path_info.direction == 0] +
+                    destination_a;
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[0];
+              direction = packet->path_info.direction;
+              packet->flags &= ~0x100000;
+            }
+            if (destination_b != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction == 0] !=
+                    FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction == 0],
+                  destination_connection->node_indices[1],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate +=
+                    endpoint_distances[packet->path_info.direction == 0] +
+                    destination_b;
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[1];
+              direction = packet->path_info.direction;
+              packet->flags &= ~0x100000;
+            }
+          }
+          if ((connection->traversal_flags[0 == packet->path_info.direction] &
+               0x40000000) == 0) {
+            if (destination_a != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction],
+                  destination_connection->node_indices[0],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate += destination_a +
+                             endpoint_distances[packet->path_info.direction];
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[0];
+              direction = packet->path_info.direction == 0;
+              packet->flags &= ~0x100000;
+            }
+            if (destination_b != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction],
+                  destination_connection->node_indices[1],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate = candidate +
+                            (destination_b +
+                             endpoint_distances[packet->path_info.direction]);
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[1];
+              direction = packet->path_info.direction == 0;
+              packet->flags &= ~0x100000;
+            }
+          }
+          if ((packet->flags & 0x100000) == 0) {
+            break;
+          }
+          if (packet->current_route != 0xff) {
+            attempted_routes |= 1u << packet->current_route;
+          }
+          AISysFindRoute((AIRoutePacketView *)packet);
+          if ((attempted_routes & (1u << packet->current_route)) != 0) {
+            return;
+          }
+          destination_a = AIPathFabs(packet->fallback_path_info.distance *
+                                     destination_connection->distance);
+          destination_b =
+              AIPathFabs((1.0f - packet->fallback_path_info.distance) *
+                         destination_connection->distance);
+        }
+        packet->goal_path_node = &path->nodes[goal_index];
+        AISysCharacterSetPathCnx(packet, &object->position, connection,
+                                 direction);
+        previous = NULL;
+        next = GetNextConnection(packet, &direction);
+        if (next != NULL) {
+          do {
+            if (next == previous ||
+                WithinConnection(system, &packet->terrain_origin,
+                                 packet->path_info.path, next, checks,
+                                 packet->path_info.connection,
+                                 packet->current_route, object->object_id, NULL,
+                                 object->collision_radius, 0) == 0 ||
+                connection == destination_connection) {
+              break;
+            }
+            connection = next;
+            previous = next;
+            AISysCharacterSetPathCnx(packet, &object->position, next,
+                                     direction);
+            if (packet->path_info.connection != next ||
+                packet->path_info.direction != direction) {
+              break;
+            }
+            next = GetNextConnection(packet, &direction);
+          } while (next != NULL);
+        } else {
+          // The signed flags are widened to 64 bits (cdq) for this test.
+          flags = (destination_connection->traversal_flags[0] |
+                   destination_connection->traversal_flags[1]) &
+                  ~0x20000000;
+          if (((u64)flags & 0xd8000000) == 0 &&
+              (flags == 0 || (packet->capabilities & flags) != 0) &&
+              WithinConnection(system, &packet->terrain_origin,
+                               packet->path_info.path, destination_connection,
+                               checks, packet->path_info.connection,
+                               packet->current_route, object->object_id, NULL,
+                               object->collision_radius, 0) != 0) {
+            AISysCharacterSetPathCnx(packet, &object->position,
+                                     destination_connection, 0);
+          }
+        }
+      }
+    }
+    if (g_unk00ad6954 != 0) {
+      if (connection != destination_connection) {
+        packet->flags |= 0x20000000;
+      }
+      if (((i32 (*)(AIPACKET_s *, APIOBJECT_s *, i32))g_unk00ad6954)(
+              packet, object, checks) != 0) {
+        packet->flags |= 0x80000;
+        packet->flags |= 0x40000000;
+        return;
+      }
+    }
+    connection = packet->path_info.connection;
+    flags = connection->traversal_flags[packet->path_info.direction];
+    if ((flags & 0xd8000000) != 0) {
+      packet->movement_destination =
+          path->nodes[connection->node_indices[packet->path_info.direction]]
+              .position;
+      packet->flags |= 0x400000;
+      packet->movement_stopping_distance = 0.0f;
+      packet->frame_state =
+          connection->traversal_flags[packet->path_info.direction];
+      return;
+    }
+    if (connection == destination_connection &&
+        (packet->current_route == 0xff ||
+         (((u64)1 << packet->current_route) &
+          (destination_connection->route_mask)) != 0)) {
+      if (!packet->path_info.on_path || packet->movement_parameter == 0.0f) {
+        packet->movement_stopping_distance = packet->fallback_stopping_distance;
+        packet->movement_destination = packet->fallback_destination;
+        return;
+      }
+      if (distance_squared <
+          packet->movement_parameter * packet->movement_parameter) {
+        if (diverted == 0) {
+          position = &object->position;
+          packet->movement_destination = *position;
+          packet->movement_stopping_distance = 0.0f;
+          return;
+        }
+        if ((packet->navigation_flags & 4) != 0) {
+          packet->fallback_destination = saved_destination;
+          packet->fallback_stopping_distance = saved_stopping_distance;
+          packet->movement_parameter = saved_parameter;
+          packet->fallback_path_info = saved_path_info;
+          AIMoveChooseExitNodePath((BugRouteCtx6ac580 *)system,
+                                   (BugRouteObj6ac580 *)packet);
+          FUN_006ac700((Unk6ac700 *)packet);
+        }
+      }
+      distance_squared = NuFsqrt(distance_squared);
+      NuVecScale(&difference, &difference,
+                 packet->movement_parameter / distance_squared);
+      packet->movement_destination.x =
+          packet->fallback_destination.x - difference.x;
+      packet->movement_destination.y = packet->fallback_destination.y;
+      packet->movement_destination.z =
+          packet->fallback_destination.z - difference.z;
+      if (packet->movement_parameter > packet->fallback_stopping_distance) {
+        packet->movement_stopping_distance = 0.0f;
+      } else {
+        packet->movement_stopping_distance = packet->fallback_stopping_distance;
+      }
+      return;
+    }
+    shared = NULL;
+    if (connection->node_indices[0] ==
+        destination_connection->node_indices[0]) {
+      shared = &path->nodes[connection->node_indices[0]];
+      direction = 0;
+    } else if (connection->node_indices[0] ==
+               destination_connection->node_indices[1]) {
+      shared = &path->nodes[connection->node_indices[0]];
+      direction = 1;
+    } else if (connection->node_indices[1] ==
+               destination_connection->node_indices[0]) {
+      shared = &path->nodes[connection->node_indices[1]];
+      direction = 0;
+    } else if (connection->node_indices[1] ==
+               destination_connection->node_indices[1]) {
+      shared = &path->nodes[connection->node_indices[1]];
+      direction = 1;
+    }
+
+    if (shared != NULL && (packet->current_route == 0xff ||
+                           (((u64)1 << packet->current_route) &
+                            (destination_connection->route_mask)) != 0 ||
+                           (((u64)1 << packet->current_route) &
+                            (shared->route_boundary_mask)) != 0)) {
+      next = destination_connection;
+    } else {
+      next = GetNextConnection(packet, &direction);
+    }
+    if (next != NULL) {
+      next_flags = next->traversal_flags[direction];
+      if ((next_flags & ~(u64)0x20000000) != 0) {
+        if ((next_flags & 0xd8000000) != 0) {
+          packet->movement_destination = object->position;
+          packet->flags |= 0x400000;
+          packet->movement_stopping_distance = 0.0f;
+          packet->frame_state = next->traversal_flags[direction];
+          return;
+        }
+        if ((packet->capabilities & next_flags) == 0) {
+          packet->flags |= 0x00600000u;
+          packet->frame_state = next->traversal_flags[direction];
+          next = NULL;
+        } else {
+          packet->navigation_flags |= 1;
+        }
+      }
+      if (next != NULL) {
+        if (next == destination_connection) {
+          target_2 = packet->fallback_destination;
+        } else {
+          target_2 = path->nodes[next->node_indices[direction]].position;
+          packet->flags |= 0x80000;
+        }
+        if (WithinConnection(system, &target_2, packet->path_info.path,
+                             connection, checks, packet->path_info.connection,
+                             packet->current_route, object->object_id, NULL,
+                             object->collision_radius, 0) != 0) {
+          packet->movement_destination = target_2;
+          packet->movement_stopping_distance = 0.0f;
+          return;
+        }
+        if (CalculateIntersection(system, packet, object, connection, next) !=
+            0) {
+          use_left = 0;
+
+          if ((packet->flags & 0x40) != 0) {
+            NuVecSub(&delta, &packet->left_diversion, &object->position);
+            angle = NuAtan2D(delta.x, delta.z);
+            NuVecSub(&delta, &target_2, &object->position);
+            angle_2 = NuAtan2D(delta.x, delta.z);
+            if (NuAngSub(angle_2, angle) < 0) {
+              target_2 = packet->left_diversion;
+              packet->flags |= 0x80000;
+              use_left = 1;
+            }
+          }
+          if (!use_left && (packet->flags & 0x20) != 0) {
+            NuVecSub(&delta, &packet->right_diversion, &object->position);
+            angle = NuAtan2D(delta.x, delta.z);
+            NuVecSub(&delta, &target_2, &object->position);
+            angle_2 = NuAtan2D(delta.x, delta.z);
+            if (NuAngSub(angle_2, angle) > 0) {
+              target_2 = packet->right_diversion;
+              packet->flags |= 0x80000;
+            }
+          }
+        } else {
+          target_2 = path->nodes[next->node_indices[direction]].position;
+        }
+        packet->movement_stopping_distance = 0.0f;
+        packet->movement_destination = target_2;
+        return;
+      }
+    }
+    packet->movement_destination =
+        path->nodes[packet->path_info.connection
+                        ->node_indices[packet->path_info.direction == 0]]
+            .position;
+    packet->movement_stopping_distance = 0.0f;
+
+    if (NuVecDistSqr(&packet->movement_destination, &object->position, &delta) <
+        1.0f) {
+      packet->movement_destination = object->position;
+    }
+    packet->flags |= 0x400000;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006b8920
@@ -14353,27 +15193,6 @@ void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPATHINFO *info,
 
 struct AIRoutePacketView;
 void AISysFindRoute(AIRoutePacketView *packet);
-
-struct GTLCharacterData_s {
-  u8 pad0[0xc];
-  char *name; // 0x0c
-};
-
-// Action_GoToLocator's view of the object behind packet->pd0 / pe4.
-struct GTLOwner_s {
-  void *objptr; // 0x00
-  u8 pad4[0x54 - 4];
-  GTLCharacterData_s *character_data; // 0x54
-  u8 pad58[0x5c - 0x58];
-  nuvec_s position; // 0x5c
-  u8 pad68[0x22c - 0x68];
-  f32 horizontal_velocity_magnitude; // 0x22c
-  u8 pad230[0x24c - 0x230];
-  i8 locator_name_index; // 0x24c
-  u8 grounded;           // 0x24d
-};
-
-#define GTL_OWNER(p) ((GTLOwner_s *)(p)->owner)
 #define GTL_OPPONENT(p) ((GTLOwner_s *)(p)->opponent)
 
 // FUNCTION: LEGOBATMAN 0x006bb680
@@ -15784,22 +16603,9 @@ AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
 AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
 
-struct AIPathSysInit_s {
-  u8 path_count; // 0x00
-  u8 pad1[8 - 1];
-  void *active_path; // 0x08
-};
-
 static void AiSysSetStateDebugee(AISCRIPTPROCESS_s *process) {
   g_unk00ad68e0 = process;
 }
-
-// 0xb5 bits 0-1: if/else state of the process.
-struct AIIfStateB_s {
-  u8 state : 2;
-};
-
-#define IF_STATE(process) (((AIIfStateB_s *)((u8 *)(process) + 0xb5))->state)
 
 i32 FUN_006a5c40(AISYS_s *sys, char *name);
 
@@ -15980,39 +16786,6 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x006b16a0
-i32 __stdcall BugPitGetMemNeeded(nuvec_s *lo, nuvec_s *hi, i32 argc,
-                                 char **argv, i32 a5, i32 a6, i32 a7) {
-  i32 density = 25;
-  for (i32 i = 0; i < argc; i++) {
-    if (NuStrNICmp("Bug=", argv[i], -1) == 0) {
-    } else if (NuStrNICmp("Density=", argv[i], -1) == 0) {
-      density = NuAToI(argv[i] + 8);
-    } else if (NuStrNICmp("Scale=", argv[i], -1) == 0) {
-      NuAToF(argv[i] + 6);
-    } else if (NuStrNICmp("SpreadScale=", argv[i], -1) == 0) {
-      NuAToF(argv[i] + 12);
-    } else if (NuStrNICmp("TerrainOffset=", argv[i], -1) == 0) {
-      NuAToF(argv[i] + 14);
-    } else if (NuStrNICmp("TerrainFlat", argv[i], -1) == 0) {
-    } else if (NuStrNICmp("ActiveDist=", argv[i], -1) == 0) {
-      NuAToF(argv[i] + 11);
-    } else if (NuStrNICmp("ActiveZMin=", argv[i], -1) == 0) {
-      NuAToF(argv[i] + 11);
-    } else if (NuStrNICmp("ActiveZMax=", argv[i], -1) == 0) {
-      NuAToF(argv[i] + 11);
-    }
-  }
-  i32 nx, nz;
-  BugPitCells(lo, hi, 1.0f, nz, nx);
-  i32 total = (nx * nz + 15) << 5;
-  if (a6 > 0) {
-    total += ((u32)(nx * nz * density << 5) / (u32)a6) * a7;
-  }
-  BugPitCells(lo, hi, 2.0f, nz, nx);
-  return ((a5 + nx * nz * 3) << 4) + total;
-}
-
 // Builds the view frustum for a camera: corner points at 1.5 and at the clipped
 // far distance, clamped to the two height limits, then the five planes.
 // FUNCTION: LEGOBATMAN 0x006b1e90
@@ -16059,268 +16832,6 @@ void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
            (nuvec_s *)&out->far_pts[0], (nuvec_s *)&out->near_pts[0]);
   NuPlnEqn((nuplane_s *)&out->planes[4], (nuvec_s *)&out->near_pts[0],
            (nuvec_s *)&out->near_pts[1], (nuvec_s *)&out->near_pts[2]);
-}
-
-// FUNCTION: LEGOBATMAN 0x006b2230
-AIBugPitCell48 *BugPitGridAt48::At(int index) {
-  if (index >= 0 && index < cellCount) {
-    return cells + index;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b2330
-Unk006b2330Entry *Unk006b2330::Get(i32 index) {
-  if (index >= 0 && index < count) {
-    return &entries[index];
-  }
-  return 0;
-}
-// FUNCTION: LEGOBATMAN 0x006b2650
-i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
-                 AIPACKET_s *packet, AICONDITION *condition, i32 stack_index) {
-  f32 comparison_value;
-  f32 (*eval_fn)(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, i32, i32);
-  AICONDITION *pc;
-
-  eval_fn = ((AICONDITIONDEF *)condition->definition)->eval_fn;
-  if (eval_fn != NULL) {
-    g_unk00ad4538 = eval_fn(system, processor, packet, condition->argument,
-                            condition->initialized_argument);
-  }
-  pc = condition->parameter_condition;
-  if (pc != NULL && pc->definition != NULL) {
-    eval_fn = ((AICONDITIONDEF *)pc->definition)->eval_fn;
-    if (eval_fn != NULL) {
-      comparison_value = eval_fn(system, processor, packet, condition->argument,
-                                 condition->initialized_argument);
-    } else {
-      comparison_value = g_unk00ad4538;
-    }
-  } else if ((condition->flags & 8) != 0) {
-    if (processor->param_stack[stack_index].is_first_time_state != 0) {
-      processor->param_stack[stack_index]
-          .complex_params[condition->param_index] =
-          AIParamToFloatEx(packet, processor, condition->complex_expression);
-    }
-    comparison_value = processor->param_stack[stack_index]
-                           .complex_params[condition->param_index];
-  } else if ((condition->flags & 4) != 0) {
-    comparison_value = processor->params[condition->param_index];
-  } else {
-    comparison_value = condition->param_value;
-  }
-  switch (condition->comparison) {
-  case 0:
-    if (NuFabs(g_unk00ad4538 - comparison_value) <= 1e-05f) {
-      return 1;
-    }
-    break;
-  case 1:
-    if (g_unk00ad4538 < comparison_value) {
-      return 1;
-    }
-    break;
-  case 2:
-    if (g_unk00ad4538 > comparison_value) {
-      return 1;
-    }
-    break;
-  case 3:
-    if (g_unk00ad4538 <= comparison_value + (f64)0.00001f) {
-      return 1;
-    }
-    break;
-  case 4:
-    if (g_unk00ad4538 >= comparison_value - (f64)0.00001f) {
-      return 1;
-    }
-    break;
-  case 5:
-    if (NuFabs(g_unk00ad4538 - comparison_value) > 1e-05f) {
-      return 1;
-    }
-    break;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b3020
-void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak,
-                              char *filename, char *path, VARIPTR *buffer,
-                              VARIPTR *end) {
-  struct nufpar_s *parser =
-      (struct nufpar_s *)AIScriptOpenParser(pak, filename, path, buffer, end);
-  char script_name[64];
-  char *extension;
-  AISCRIPT_s *script;
-  if (parser != 0) {
-    if (*script_ref == 0) {
-      script = (AISCRIPT_s *)AIScriptBufferAlloc(buffer, end, 0x5c);
-      *script_ref = script;
-      if (script != 0) {
-        memset(script, 0, 0x5c);
-        NuStrCpy(script_name, filename);
-        extension = NuStrIStr(script_name, ".scp");
-        if (extension != 0) {
-          *extension = 0;
-        }
-        (*script_ref)->name = AIScriptCopyString(script_name, buffer, end);
-      }
-    }
-    AIScriptLoadBody(buffer, (NUFPAR *)parser, end, *script_ref);
-    NuFParDestroy(parser);
-  } else if (g_unk00ad4524 == 1) {
-    AIDebugUnk006a10b0(filename);
-  } else {
-    AIDebugUnk006a10a0(filename);
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x006b3d00
-void *Condition_InLevelNodeInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
-  // 0x21c: the path system.
-  AIPathSysInit_s *path_sys;
-  if (sys != NULL &&
-      (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
-      path_sys->path_count != 0)
-    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
-  return NULL;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b3d40
-void *Condition_PlayerInLevelNodeInit(AISYS_s *sys, char *arg,
-                                      AISCRIPT_s *script) {
-  // 0x21c: the path system.
-  AIPathSysInit_s *path_sys;
-  if (sys != NULL &&
-      (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
-      path_sys->path_count != 0)
-    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
-  return NULL;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b3d80
-void *Condition_LevelNodeRangeInit(AISYS_s *sys, char *arg,
-                                   AISCRIPT_s *script) {
-  // 0x21c: the path system.
-  AIPathSysInit_s *path_sys;
-  if (sys != NULL &&
-      (path_sys = *(AIPathSysInit_s **)((u8 *)sys + 0x21c)) != NULL &&
-      path_sys->path_count != 0)
-    return AIPathFindNode(sys, (AIPATH_s *)path_sys->active_path, arg);
-  return NULL;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b3f70
-i32 Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
-                      AIPACKET_s *packet, char **params, i32 param_count,
-                      i32 first_time, f32 elapsed) {
-  char *value;
-  char buffer[64];
-  i32 personal = 0;
-  i32 indexed = 0;
-  i32 random_count = 0;
-  char *name = NULL;
-  i32 index;
-
-  if (packet == NULL || GTL_OWNER(packet) == NULL ||
-      GTL_OWNER(packet)->objptr == NULL || packet->path_info.path == NULL ||
-      packet->path_info.connection == NULL || first_time == 0) {
-    return 1;
-  }
-
-  processor->locator = NULL;
-  for (index = 0; index < param_count; index++) {
-    value = NuStrIStr(params[index], "name");
-    if (value != NULL) {
-      name = value + 5;
-    } else if (NuStrIStr(params[index], "personal") != NULL) {
-      personal = 1;
-    } else if (NuStrIStr(params[index], "indexed") != NULL) {
-      indexed = 1;
-    } else {
-      value = NuStrIStr(params[index], "random");
-      if (value != NULL) {
-        random_count = (i32)AIParamToFloatEx(
-            packet, (AISCRIPTPROCESS_s *)packet, value + 7);
-      }
-    }
-  }
-
-  if (name != NULL) {
-    if (indexed != 0 && GTL_OWNER(packet)->locator_name_index != -1) {
-      sprintf(buffer, "%s_%d", name, GTL_OWNER(packet)->locator_name_index);
-    } else if (personal != 0 && GTL_OWNER(packet)->character_data != NULL) {
-      sprintf(buffer, "%s_%s", name, GTL_OWNER(packet)->character_data->name);
-    } else if (random_count != 0) {
-      sprintf(buffer, "%s_%d", name, NuRand(NULL) % random_count);
-    } else {
-      sprintf(buffer, name);
-    }
-    processor->locator = AIPathFindLocator(sys, buffer);
-  }
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b48a0
-i32 Action_NotifyStateChange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                             AIPACKET_s *packet, char **args, int argc,
-                             int flags, f32 time) {
-  i32 enabled = 1;
-  for (i32 i = 0; i < argc; i++) {
-    if (NuStrICmp(args[i], "false") == 0)
-      enabled = 0;
-  }
-  if (enabled)
-    AiSysSetStateDebugee(process);
-  else
-    AiSysSetStateDebugee(NULL);
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b4910
-i32 Action_If(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
-              char **args, int argc, int flags, f32 time) {
-  if (ConditionsParseLineRunTime(sys, packet, process, args, 0) != 0)
-    IF_STATE(process) = 0;
-  else
-    IF_STATE(process) = 1;
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b4960
-i32 Action_OrIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
-                char **args, int argc, int flags, f32 time) {
-  if (IF_STATE(process) == 1) {
-    if (ConditionsParseLineRunTime(sys, packet, process, args, 0) != 0) {
-      IF_STATE(process) = 0;
-      return 1;
-    }
-    IF_STATE(process) = 1;
-  }
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b49c0
-i32 Action_AndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
-                 char **args, int argc, int flags, f32 time) {
-  if (IF_STATE(process) == 0) {
-    if (ConditionsParseLineRunTime(sys, packet, process, args, 0) != 0)
-      IF_STATE(process) = 0;
-    else
-      IF_STATE(process) = 1;
-  }
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x006b4a20
-i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
-                  char **args, int argc, int flags, f32 time) {
-  if (IF_STATE(process) != 0 && IF_STATE(process) != 2)
-    return Action_If(sys, process, packet, args, argc, flags, time);
-  IF_STATE(process) = 2;
-  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b4a80
@@ -16461,509 +16972,6 @@ void Unk_006b4d00(Unk6b4d00Sys *sys, char *path) {
         }
       }
     } while (done == 0);
-  }
-}
-// FUNCTION: LEGOBATMAN 0x006b71e0
-void AIFormationFollow(AIPACKET_s *packet) {
-  AIGROUP_s *group = packet->group;
-  if (packet->group_row < group->row_count) {
-    AIROW_s *row = &group->rows[packet->group_row];
-    u8 column = packet->group_column;
-    i32 side = (column + 1) / 2;
-    nuvec_s offset;
-    if ((*((u8 *)packet + 0x1f3) & 1) != 0) {
-      if ((group->count_across & 1) != 0)
-        offset.x = 0.0f;
-      else
-        offset.x = -(0.5f * group->x_spacing);
-    } else {
-      offset.x = group->x_spacing * side;
-      if ((column & 1) != 0)
-        offset.x = -offset.x;
-    }
-    if (group->is_reversed)
-      offset.x = -offset.x;
-    offset.y = 0.0f;
-    offset.z = 0.0f;
-    NuVecRotateY(&offset, &offset, row->rotation);
-    nuvec_s destination;
-    NuVecAdd(&destination, &offset, &row->position);
-    packet->flags |= 8;
-    AIMoveInstructionFull(packet, &destination, 0.0f, &row->path_info, 5, 0.0f);
-    ((nuvec_s *)((u8 *)packet + 0x78))->x = 0.0f;
-    ((nuvec_s *)((u8 *)packet + 0x78))->y = 0.0f;
-    ((nuvec_s *)((u8 *)packet + 0x78))->z = 100.0f;
-    nuvec_s *look = (nuvec_s *)((u8 *)packet + 0x78);
-    NuVecRotateY(look, look, row->rotation);
-    NuVecAdd(look, look, &row->position);
-    packet->movement_look_target = look;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x006b7880
-void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet,
-                         APIOBJECT_s *object, i32 checks) {
-  if (Unk_99e278 > 1) {
-    FUN_006b7360(system, packet, object, checks);
-  } else {
-    AIPATHCNX_s *previous;
-    i32 direction;
-    nuvec_s saved_destination;
-    f32 saved_stopping_distance;
-    f32 saved_parameter;
-    AIPATHINFO saved_path_info;
-    AIPATH_s *path;
-    i32 diverted;
-    AIPATHCNX_s *connection;
-    AIPATHCNX_s *destination_connection;
-    nuvec_s difference;
-    f32 distance_squared;
-    AIPATHCNX_s *target;
-    AIPATHCNX_s *current;
-    i32 goal_index;
-    f32 endpoint_distances[2];
-    f32 best_distance;
-    u32 attempted_routes;
-    f32 destination_a;
-    f32 destination_b;
-    AIPATHNODE_s *node;
-    f32 candidate;
-    AIPATHCNX_s *next;
-    i32 flags;
-    u32 next_flags;
-    AIPATHNODE_s *shared;
-    nuvec_s target_2;
-    nuvec_s delta;
-    i32 use_left;
-    i32 angle;
-    i32 angle_2;
-    nuvec_s *position;
-
-    direction = 0;
-    attempted_routes = 0;
-    saved_destination = packet->fallback_destination;
-    saved_stopping_distance = packet->fallback_stopping_distance;
-    saved_parameter = packet->movement_parameter;
-    saved_path_info = packet->fallback_path_info;
-    path = packet->path_info.path;
-    diverted = FUN_006ac700((Unk6ac700 *)packet);
-    if (diverted < 0) {
-      position = &packet->owner->position;
-      packet->movement_destination = *position;
-      packet->movement_stopping_distance = 0.0f;
-      return;
-    }
-    path = packet->path_info.path;
-    connection = packet->path_info.connection;
-    destination_connection = packet->fallback_path_info.connection;
-
-    distance_squared = NuVecDistSqr(&packet->fallback_destination,
-                                    &object->position, &difference);
-    if ((object->supporting_platform_id == -1 ||
-         (path->nodes[connection->node_indices[0]].has_special != 0 &&
-          path->nodes[connection->node_indices[1]].has_special != 0)) &&
-        packet->movement_parameter != 0.0f &&
-        difference.y < AIMovementInstructionPositiveThreshold &&
-        difference.y > AIMovementInstructionNegativeThreshold &&
-        distance_squared <
-            packet->movement_parameter * packet->movement_parameter) {
-      if (diverted == 0) {
-        position = &object->position;
-        packet->movement_destination = *position;
-        packet->movement_stopping_distance = 0.0f;
-        return;
-      }
-      if ((packet->navigation_flags & 4) != 0) {
-        packet->fallback_destination = saved_destination;
-        packet->fallback_stopping_distance = saved_stopping_distance;
-        packet->movement_parameter = saved_parameter;
-        packet->fallback_path_info = saved_path_info;
-        AIMoveChooseExitNodePath((BugRouteCtx6ac580 *)system,
-                                 (BugRouteObj6ac580 *)packet);
-        FUN_006ac700((Unk6ac700 *)packet);
-        path = packet->path_info.path;
-        connection = packet->path_info.connection;
-        destination_connection = packet->fallback_path_info.connection;
-      }
-    }
-    if (path == NULL || connection == NULL || destination_connection == NULL) {
-      position = &packet->owner->position;
-      packet->movement_destination = *position;
-      packet->movement_stopping_distance = 0.0f;
-      return;
-    }
-    if (packet->path_info.connection != packet->fallback_path_info.connection) {
-      if (WithinConnection(
-              system, &packet->terrain_origin, packet->path_info.path,
-              packet->fallback_path_info.connection, checks,
-              packet->path_info.connection, packet->current_route,
-              object->object_id, NULL, object->collision_radius, 0) != 0) {
-        target = packet->fallback_path_info.connection;
-        current = packet->path_info.connection;
-        direction = target->node_indices[0] != current->node_indices[0] &&
-                    target->node_indices[0] != current->node_indices[1];
-        AISysCharacterSetPathCnx(packet, &object->position, target, direction);
-      }
-      if (packet->path_info.connection !=
-          packet->fallback_path_info.connection) {
-        best_distance = FLT_MAX;
-        direction = packet->path_info.direction;
-        goal_index = destination_connection->node_indices[0];
-        candidate = packet->path_info.distance;
-        if (candidate > 1.0f) {
-          candidate = 1.0f;
-        } else if (candidate < 0.0f) {
-          candidate = 0.0f;
-        }
-        endpoint_distances[0] = AIPathFabs(candidate * connection->distance);
-        endpoint_distances[1] =
-            AIPathFabs((1.0f - candidate) * connection->distance);
-        destination_a = AIPathFabs(packet->fallback_path_info.distance *
-                                   destination_connection->distance);
-        destination_b =
-            AIPathFabs((1.0f - packet->fallback_path_info.distance) *
-                       destination_connection->distance);
-        if (packet->current_route != 0xff) {
-          packet->flags |= 0x100000;
-        }
-        for (;;) {
-          if (packet->current_route != 0xff &&
-              (((u64)1 << packet->current_route) &
-               (destination_connection->route_mask)) == 0) {
-            node = &path->nodes[destination_connection->node_indices[0]];
-            if ((((u64)1 << packet->current_route) &
-                 (node->route_membership_mask & ~node->route_boundary_mask)) !=
-                0) {
-              destination_a = FLT_MAX;
-            }
-            node = &path->nodes[destination_connection->node_indices[1]];
-            if ((((u64)1 << packet->current_route) &
-                 (node->route_membership_mask & ~node->route_boundary_mask)) !=
-                0) {
-              destination_b = FLT_MAX;
-            }
-          }
-          if ((connection->traversal_flags[packet->path_info.direction] &
-               0x40000000) == 0) {
-            if (destination_a != FLT_MAX &&
-                endpoint_distances[packet->path_info.direction == 0] !=
-                    FLT_MAX) {
-              candidate = AIPathNodeDistanceToPathNode(
-                  packet->path_info.path,
-                  connection->node_indices[packet->path_info.direction == 0],
-                  destination_connection->node_indices[0],
-                  packet->current_route, 0);
-              if (candidate != FLT_MAX) {
-                candidate +=
-                    endpoint_distances[packet->path_info.direction == 0] +
-                    destination_a;
-              }
-            } else {
-              candidate = FLT_MAX;
-            }
-            if (candidate < best_distance) {
-              best_distance = candidate;
-              goal_index = destination_connection->node_indices[0];
-              direction = packet->path_info.direction;
-              packet->flags &= ~0x100000;
-            }
-            if (destination_b != FLT_MAX &&
-                endpoint_distances[packet->path_info.direction == 0] !=
-                    FLT_MAX) {
-              candidate = AIPathNodeDistanceToPathNode(
-                  packet->path_info.path,
-                  connection->node_indices[packet->path_info.direction == 0],
-                  destination_connection->node_indices[1],
-                  packet->current_route, 0);
-              if (candidate != FLT_MAX) {
-                candidate +=
-                    endpoint_distances[packet->path_info.direction == 0] +
-                    destination_b;
-              }
-            } else {
-              candidate = FLT_MAX;
-            }
-            if (candidate < best_distance) {
-              best_distance = candidate;
-              goal_index = destination_connection->node_indices[1];
-              direction = packet->path_info.direction;
-              packet->flags &= ~0x100000;
-            }
-          }
-          if ((connection->traversal_flags[0 == packet->path_info.direction] &
-               0x40000000) == 0) {
-            if (destination_a != FLT_MAX &&
-                endpoint_distances[packet->path_info.direction] != FLT_MAX) {
-              candidate = AIPathNodeDistanceToPathNode(
-                  packet->path_info.path,
-                  connection->node_indices[packet->path_info.direction],
-                  destination_connection->node_indices[0],
-                  packet->current_route, 0);
-              if (candidate != FLT_MAX) {
-                candidate += destination_a +
-                             endpoint_distances[packet->path_info.direction];
-              }
-            } else {
-              candidate = FLT_MAX;
-            }
-            if (candidate < best_distance) {
-              best_distance = candidate;
-              goal_index = destination_connection->node_indices[0];
-              direction = packet->path_info.direction == 0;
-              packet->flags &= ~0x100000;
-            }
-            if (destination_b != FLT_MAX &&
-                endpoint_distances[packet->path_info.direction] != FLT_MAX) {
-              candidate = AIPathNodeDistanceToPathNode(
-                  packet->path_info.path,
-                  connection->node_indices[packet->path_info.direction],
-                  destination_connection->node_indices[1],
-                  packet->current_route, 0);
-              if (candidate != FLT_MAX) {
-                candidate = candidate +
-                            (destination_b +
-                             endpoint_distances[packet->path_info.direction]);
-              }
-            } else {
-              candidate = FLT_MAX;
-            }
-            if (candidate < best_distance) {
-              best_distance = candidate;
-              goal_index = destination_connection->node_indices[1];
-              direction = packet->path_info.direction == 0;
-              packet->flags &= ~0x100000;
-            }
-          }
-          if ((packet->flags & 0x100000) == 0) {
-            break;
-          }
-          if (packet->current_route != 0xff) {
-            attempted_routes |= 1u << packet->current_route;
-          }
-          AISysFindRoute((AIRoutePacketView *)packet);
-          if ((attempted_routes & (1u << packet->current_route)) != 0) {
-            return;
-          }
-          destination_a = AIPathFabs(packet->fallback_path_info.distance *
-                                     destination_connection->distance);
-          destination_b =
-              AIPathFabs((1.0f - packet->fallback_path_info.distance) *
-                         destination_connection->distance);
-        }
-        packet->goal_path_node = &path->nodes[goal_index];
-        AISysCharacterSetPathCnx(packet, &object->position, connection,
-                                 direction);
-        previous = NULL;
-        next = GetNextConnection(packet, &direction);
-        if (next != NULL) {
-          do {
-            if (next == previous ||
-                WithinConnection(system, &packet->terrain_origin,
-                                 packet->path_info.path, next, checks,
-                                 packet->path_info.connection,
-                                 packet->current_route, object->object_id, NULL,
-                                 object->collision_radius, 0) == 0 ||
-                connection == destination_connection) {
-              break;
-            }
-            connection = next;
-            previous = next;
-            AISysCharacterSetPathCnx(packet, &object->position, next,
-                                     direction);
-            if (packet->path_info.connection != next ||
-                packet->path_info.direction != direction) {
-              break;
-            }
-            next = GetNextConnection(packet, &direction);
-          } while (next != NULL);
-        } else {
-          // The signed flags are widened to 64 bits (cdq) for this test.
-          flags = (destination_connection->traversal_flags[0] |
-                   destination_connection->traversal_flags[1]) &
-                  ~0x20000000;
-          if (((u64)flags & 0xd8000000) == 0 &&
-              (flags == 0 || (packet->capabilities & flags) != 0) &&
-              WithinConnection(system, &packet->terrain_origin,
-                               packet->path_info.path, destination_connection,
-                               checks, packet->path_info.connection,
-                               packet->current_route, object->object_id, NULL,
-                               object->collision_radius, 0) != 0) {
-            AISysCharacterSetPathCnx(packet, &object->position,
-                                     destination_connection, 0);
-          }
-        }
-      }
-    }
-    if (g_unk00ad6954 != 0) {
-      if (connection != destination_connection) {
-        packet->flags |= 0x20000000;
-      }
-      if (((i32 (*)(AIPACKET_s *, APIOBJECT_s *, i32))g_unk00ad6954)(
-              packet, object, checks) != 0) {
-        packet->flags |= 0x80000;
-        packet->flags |= 0x40000000;
-        return;
-      }
-    }
-    connection = packet->path_info.connection;
-    flags = connection->traversal_flags[packet->path_info.direction];
-    if ((flags & 0xd8000000) != 0) {
-      packet->movement_destination =
-          path->nodes[connection->node_indices[packet->path_info.direction]]
-              .position;
-      packet->flags |= 0x400000;
-      packet->movement_stopping_distance = 0.0f;
-      packet->frame_state =
-          connection->traversal_flags[packet->path_info.direction];
-      return;
-    }
-    if (connection == destination_connection &&
-        (packet->current_route == 0xff ||
-         (((u64)1 << packet->current_route) &
-          (destination_connection->route_mask)) != 0)) {
-      if (!packet->path_info.on_path || packet->movement_parameter == 0.0f) {
-        packet->movement_stopping_distance = packet->fallback_stopping_distance;
-        packet->movement_destination = packet->fallback_destination;
-        return;
-      }
-      if (distance_squared <
-          packet->movement_parameter * packet->movement_parameter) {
-        if (diverted == 0) {
-          position = &object->position;
-          packet->movement_destination = *position;
-          packet->movement_stopping_distance = 0.0f;
-          return;
-        }
-        if ((packet->navigation_flags & 4) != 0) {
-          packet->fallback_destination = saved_destination;
-          packet->fallback_stopping_distance = saved_stopping_distance;
-          packet->movement_parameter = saved_parameter;
-          packet->fallback_path_info = saved_path_info;
-          AIMoveChooseExitNodePath((BugRouteCtx6ac580 *)system,
-                                   (BugRouteObj6ac580 *)packet);
-          FUN_006ac700((Unk6ac700 *)packet);
-        }
-      }
-      distance_squared = NuFsqrt(distance_squared);
-      NuVecScale(&difference, &difference,
-                 packet->movement_parameter / distance_squared);
-      packet->movement_destination.x =
-          packet->fallback_destination.x - difference.x;
-      packet->movement_destination.y = packet->fallback_destination.y;
-      packet->movement_destination.z =
-          packet->fallback_destination.z - difference.z;
-      if (packet->movement_parameter > packet->fallback_stopping_distance) {
-        packet->movement_stopping_distance = 0.0f;
-      } else {
-        packet->movement_stopping_distance = packet->fallback_stopping_distance;
-      }
-      return;
-    }
-    shared = NULL;
-    if (connection->node_indices[0] ==
-        destination_connection->node_indices[0]) {
-      shared = &path->nodes[connection->node_indices[0]];
-      direction = 0;
-    } else if (connection->node_indices[0] ==
-               destination_connection->node_indices[1]) {
-      shared = &path->nodes[connection->node_indices[0]];
-      direction = 1;
-    } else if (connection->node_indices[1] ==
-               destination_connection->node_indices[0]) {
-      shared = &path->nodes[connection->node_indices[1]];
-      direction = 0;
-    } else if (connection->node_indices[1] ==
-               destination_connection->node_indices[1]) {
-      shared = &path->nodes[connection->node_indices[1]];
-      direction = 1;
-    }
-
-    if (shared != NULL && (packet->current_route == 0xff ||
-                           (((u64)1 << packet->current_route) &
-                            (destination_connection->route_mask)) != 0 ||
-                           (((u64)1 << packet->current_route) &
-                            (shared->route_boundary_mask)) != 0)) {
-      next = destination_connection;
-    } else {
-      next = GetNextConnection(packet, &direction);
-    }
-    if (next != NULL) {
-      next_flags = next->traversal_flags[direction];
-      if ((next_flags & ~(u64)0x20000000) != 0) {
-        if ((next_flags & 0xd8000000) != 0) {
-          packet->movement_destination = object->position;
-          packet->flags |= 0x400000;
-          packet->movement_stopping_distance = 0.0f;
-          packet->frame_state = next->traversal_flags[direction];
-          return;
-        }
-        if ((packet->capabilities & next_flags) == 0) {
-          packet->flags |= 0x00600000u;
-          packet->frame_state = next->traversal_flags[direction];
-          next = NULL;
-        } else {
-          packet->navigation_flags |= 1;
-        }
-      }
-      if (next != NULL) {
-        if (next == destination_connection) {
-          target_2 = packet->fallback_destination;
-        } else {
-          target_2 = path->nodes[next->node_indices[direction]].position;
-          packet->flags |= 0x80000;
-        }
-        if (WithinConnection(system, &target_2, packet->path_info.path,
-                             connection, checks, packet->path_info.connection,
-                             packet->current_route, object->object_id, NULL,
-                             object->collision_radius, 0) != 0) {
-          packet->movement_destination = target_2;
-          packet->movement_stopping_distance = 0.0f;
-          return;
-        }
-        if (CalculateIntersection(system, packet, object, connection, next) !=
-            0) {
-          use_left = 0;
-
-          if ((packet->flags & 0x40) != 0) {
-            NuVecSub(&delta, &packet->left_diversion, &object->position);
-            angle = NuAtan2D(delta.x, delta.z);
-            NuVecSub(&delta, &target_2, &object->position);
-            angle_2 = NuAtan2D(delta.x, delta.z);
-            if (NuAngSub(angle_2, angle) < 0) {
-              target_2 = packet->left_diversion;
-              packet->flags |= 0x80000;
-              use_left = 1;
-            }
-          }
-          if (!use_left && (packet->flags & 0x20) != 0) {
-            NuVecSub(&delta, &packet->right_diversion, &object->position);
-            angle = NuAtan2D(delta.x, delta.z);
-            NuVecSub(&delta, &target_2, &object->position);
-            angle_2 = NuAtan2D(delta.x, delta.z);
-            if (NuAngSub(angle_2, angle) > 0) {
-              target_2 = packet->right_diversion;
-              packet->flags |= 0x80000;
-            }
-          }
-        } else {
-          target_2 = path->nodes[next->node_indices[direction]].position;
-        }
-        packet->movement_stopping_distance = 0.0f;
-        packet->movement_destination = target_2;
-        return;
-      }
-    }
-    packet->movement_destination =
-        path->nodes[packet->path_info.connection
-                        ->node_indices[packet->path_info.direction == 0]]
-            .position;
-    packet->movement_stopping_distance = 0.0f;
-
-    if (NuVecDistSqr(&packet->movement_destination, &object->position, &delta) <
-        1.0f) {
-      packet->movement_destination = object->position;
-    }
-    packet->flags |= 0x400000;
   }
 }
 

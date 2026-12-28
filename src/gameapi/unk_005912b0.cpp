@@ -246,6 +246,23 @@ void Unk0058f800Obj::SetB4(i32 v) { *(i32 *)GetB4Addr() = v; }
 
 // FUNCTION: LEGOBATMAN 0x0058f800
 char *Unk0058f800Obj::GetB4Addr() { return &fb4; }
+
+struct Unk0058f820Obj {
+  char pad0[0x5c810];
+  i32 f5c810;
+  i32 f5c814;
+  void Init();
+};
+
+// FUNCTION: LEGOBATMAN 0x0058f820
+void Unk0058f820Obj::Init() {
+  f5c810 = 0;
+  f5c814 = 0;
+  for (u32 i = 0; i < 0x100; i++) {
+    ((Unk00590650Obj *)((char *)this + 0x808 + i * 0x5c0))->Init();
+    Unk_0058f780((Unk0058f780Obj *)((char *)this + 0x808 + i * 0x5c0));
+  }
+}
 #pragma optimize("", on)
 
 #pragma optimize("", off)
@@ -490,13 +507,6 @@ struct Unk0058feb0Obj {
   u32 f5c81c;
   u32 f5c820;
   i32 Init();
-};
-
-struct Unk0058f820Obj {
-  char pad0[0x5c810];
-  i32 f5c810;
-  i32 f5c814;
-  void Init();
 };
 
 extern "C" __declspec(dllimport) u32 __stdcall
@@ -852,16 +862,6 @@ void Unk00590650Obj::Init() {
   f5b8 = 0;
   f5bc = 0;
   f8 = (char *)this + 0x134;
-}
-
-// FUNCTION: LEGOBATMAN 0x0058f820
-void Unk0058f820Obj::Init() {
-  f5c810 = 0;
-  f5c814 = 0;
-  for (u32 i = 0; i < 0x100; i++) {
-    ((Unk00590650Obj *)((char *)this + 0x808 + i * 0x5c0))->Init();
-    Unk_0058f780((Unk0058f780Obj *)((char *)this + 0x808 + i * 0x5c0));
-  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00590650

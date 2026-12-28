@@ -373,6 +373,43 @@ static void RippleFreeNode(RIPPLE_SET *set, RIPPLE_NODE *node) {
     }
   }
 }
+static __forceinline RIPPLE_NODE *RippleTakeNode(RIPPLE_SET *set);
+
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern NUVEC v000;
+
+// FUNCTION: LEGOBATMAN 0x00656130
+void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
+               f32 lifetime, f32 delay, u32 start_color, u32 end_color,
+               i32 flags, void *material, NUVEC *velocity) {
+  if (material == NULL) {
+    return;
+  }
+  if (set == NULL) {
+    return;
+  }
+  RIPPLE_NODE *node = RippleTakeNode(set);
+  if (node == NULL) {
+    return;
+  }
+  *(NUMTX *)node->pad0 = *matrix;
+  node->size = size;
+  node->growth = growth;
+  node->initial_size = size;
+  *(void **)node->pad4c = material;
+  node->age = 0.0f;
+  node->lifetime = lifetime;
+  node->delay = delay;
+  node->flags = flags;
+  *(u32 *)node->rgba = start_color;
+  *(u32 *)node->start_rgba = start_color;
+  *(u32 *)node->end_rgba = end_color;
+  if (velocity != NULL) {
+    *(NUVEC *)&node->vx = *velocity;
+  } else {
+    *(NUVEC *)&node->vx = v000;
+  }
+}
 
 extern f32 FRAMETIME;
 
@@ -555,9 +592,6 @@ void RE_effect_type(NUFPAR *parser) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x00ab056c
-extern NUVEC v000;
-
 // Takes the oldest node back when the pool is full.
 static __forceinline RIPPLE_NODE *RippleTakeNode(RIPPLE_SET *set) {
   RIPPLE_NODE *node = RippleAllocNode(set);
@@ -568,39 +602,6 @@ static __forceinline RIPPLE_NODE *RippleTakeNode(RIPPLE_SET *set) {
     set->oldest = node;
   }
   return node;
-}
-
-// FUNCTION: LEGOBATMAN 0x00656130
-void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
-               f32 lifetime, f32 delay, u32 start_color, u32 end_color,
-               i32 flags, void *material, NUVEC *velocity) {
-  if (material == NULL) {
-    return;
-  }
-  if (set == NULL) {
-    return;
-  }
-  RIPPLE_NODE *node = RippleTakeNode(set);
-  if (node == NULL) {
-    return;
-  }
-  *(NUMTX *)node->pad0 = *matrix;
-  node->size = size;
-  node->growth = growth;
-  node->initial_size = size;
-  *(void **)node->pad4c = material;
-  node->age = 0.0f;
-  node->lifetime = lifetime;
-  node->delay = delay;
-  node->flags = flags;
-  *(u32 *)node->rgba = start_color;
-  *(u32 *)node->start_rgba = start_color;
-  *(u32 *)node->end_rgba = end_color;
-  if (velocity != NULL) {
-    *(NUVEC *)&node->vx = *velocity;
-  } else {
-    *(NUVEC *)&node->vx = v000;
-  }
 }
 // FUNCTION: LEGOBATMAN 0x006566a0
 static f32 NuSinApprox(i32 angle);

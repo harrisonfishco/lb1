@@ -107,6 +107,72 @@ i32 g_unk00a984d0 = 0;
 // GLOBAL: LEGOBATMAN 0x00a98558
 char MiniBuffer[32768] = {0};
 
+struct nuhspecial_s;
+
+struct TechnoType_005a7e40 {
+  u8 pad0[0x12];
+  u16 flags12; // 0x12
+  u8 pad14[0x1a - 0x14];
+  i16 angle1a; // 0x1a
+  u8 pad1c[0x58 - 0x1c];
+  i16 s58; // 0x58
+};
+struct TECHNO_s {
+  u8 pad0[0x68];
+  f32 f68; // 0x68
+  u8 pad6c[0x74 - 0x6c];
+  f32 f74;                   // 0x74
+  TechnoType_005a7e40 *type; // 0x78
+  u8 pad7c[0x83 - 0x7c];
+  u8 target_mode; // 0x83
+  u8 flags84;     // 0x84
+  u8 pad85[0x88 - 0x85];
+  u16 angle88; // 0x88
+  u8 pad8a;
+  u8 flags8b; // 0x8b
+  u8 pad8c[0xb8 - 0x8c];
+  void *controlled_object; // 0xb8
+  f32 fbc;                 // 0xbc
+  f32 fc0;                 // 0xc0
+  u8 padc4[0xcc - 0xc4];
+};
+extern i32 LEGOCONTEXT_TECHNO;
+
+i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+
+// GLOBAL: LEGOBATMAN 0x00960558
+extern i32 LEGOCONTEXT_TECHNO;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+struct GameObject_s;
+
+// FUNCTION: LEGOBATMAN 0x005a7bd0
+i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
+                        GameObject_s **operator_object) {
+  Unk_GameObject112c **pad = (Unk_GameObject112c **)pad_;
+  if (LEGOCONTEXT_TECHNO == -1)
+    return 0;
+  for (i32 index = 0; index < 8; ++index) {
+    if (Player[index] != 0 && Player[index]->b9db == LEGOCONTEXT_TECHNO &&
+        Player[index]->techno != 0) {
+      TECHNO_s *techno = Player[index]->techno;
+      if ((techno->target_mode == 2 &&
+           NuSpecialCompare((nuhspecial_s *)target,
+                            (nuhspecial_s *)techno->controlled_object) != 0) ||
+          Player[index]->techno->controlled_object == target) {
+        if (pad != 0) {
+          *pad = Player[index]->p112c;
+        }
+        if (operator_object != 0) {
+          *operator_object = Player[index];
+        }
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005a7c80
 char *Unk_005a7c80(char *obj) {
   if (LEGOCONTEXT_TECHNO != -1 && obj) {
@@ -212,8 +278,6 @@ i32 FUN_005a7d80(Unk5a7d80Obj *object) {
   }
   return 0;
 }
-
-struct nuhspecial_s;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo);
 void *Technos_FindTgt(struct TechnoTarget_s *techno);
@@ -242,34 +306,6 @@ void *FUN_005a7dd0(char *obj) {
   }
   return 0;
 }
-
-struct TechnoType_005a7e40 {
-  u8 pad0[0x12];
-  u16 flags12; // 0x12
-  u8 pad14[0x1a - 0x14];
-  i16 angle1a; // 0x1a
-  u8 pad1c[0x58 - 0x1c];
-  i16 s58; // 0x58
-};
-struct TECHNO_s {
-  u8 pad0[0x68];
-  f32 f68; // 0x68
-  u8 pad6c[0x74 - 0x6c];
-  f32 f74;                   // 0x74
-  TechnoType_005a7e40 *type; // 0x78
-  u8 pad7c[0x83 - 0x7c];
-  u8 target_mode; // 0x83
-  u8 flags84;     // 0x84
-  u8 pad85[0x88 - 0x85];
-  u16 angle88; // 0x88
-  u8 pad8a;
-  u8 flags8b; // 0x8b
-  u8 pad8c[0xb8 - 0x8c];
-  void *controlled_object; // 0xb8
-  f32 fbc;                 // 0xbc
-  f32 fc0;                 // 0xc0
-  u8 padc4[0xcc - 0xc4];
-};
 
 struct TechnoArrayWorld_005a7e40 {
   u8 pad0[0x51ec];
@@ -360,7 +396,6 @@ extern i32 obstacle_gizmotype_id;
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
-extern i32 LEGOCONTEXT_TECHNO;
 extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x005a7e40
@@ -528,43 +563,221 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 // FUNCTION: LEGOBATMAN 0x005a8de0
 static void NuVec4NormInline(f32 *out, f32 *v);
 
-i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005a8e00
+static f32 NuVecMagInline(f32 *v);
 
-// GLOBAL: LEGOBATMAN 0x00960558
-extern i32 LEGOCONTEXT_TECHNO;
-// GLOBAL: LEGOBATMAN 0x00ab3960
-extern GameObject_s *Player[8];
+extern "C" i32 EdFileReadInt(void);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" char EdFileReadChar(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// FUNCTION: LEGOBATMAN 0x005a7bd0
-i32 Techno_FindOperator(void *target, struct GAMEPAD_s **pad_,
-                        GameObject_s **operator_object) {
-  Unk_GameObject112c **pad = (Unk_GameObject112c **)pad_;
-  if (LEGOCONTEXT_TECHNO == -1)
-    return 0;
-  for (i32 index = 0; index < 8; ++index) {
-    if (Player[index] != 0 && Player[index]->b9db == LEGOCONTEXT_TECHNO &&
-        Player[index]->techno != 0) {
-      TECHNO_s *techno = Player[index]->techno;
-      if ((techno->target_mode == 2 &&
-           NuSpecialCompare((nuhspecial_s *)target,
-                            (nuhspecial_s *)techno->controlled_object) != 0) ||
-          Player[index]->techno->controlled_object == target) {
-        if (pad != 0) {
-          *pad = Player[index]->p112c;
-        }
-        if (operator_object != 0) {
-          *operator_object = Player[index];
-        }
-        return 1;
+// FUNCTION: LEGOBATMAN 0x005a8e30
+i32 Grapples_Load(void *world_ptr, void *unused) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  char special_name[256];
+  if (world->grapple_count == 0) {
+    i32 version = EdFileReadInt();
+    world->grapple_count = EdFileReadInt();
+    for (i32 index = 0; index < world->grapple_count; index++) {
+      EdFileRead(world->grapples[index].name, 16);
+      EdFileReadNuVec(&world->grapples[index].position);
+      if (version >= 2) {
+        world->grapples[index].y_rotation = EdFileReadUnsignedShort();
+      } else {
+        EdFileReadUnsignedShort();
+        world->grapples[index].y_rotation = EdFileReadUnsignedShort();
       }
+      if (version >= 3)
+        world->grapples[index].f4c = EdFileReadFloat();
+      else
+        world->grapples[index].f4c = 1.0f;
+      if (version >= 4) {
+        world->grapples[index].disabled = EdFileReadChar() != 0;
+        world->grapples[index].rope_length = EdFileReadFloat();
+      } else {
+        world->grapples[index].disabled = 0;
+        world->grapples[index].rope_length = 2.0f;
+      }
+      if (version >= 5)
+        world->grapples[index].x_rotation = EdFileReadUnsignedShort();
+      else
+        world->grapples[index].x_rotation = 0;
+      if (version >= 6)
+        world->grapples[index].reversed = EdFileReadChar() != 0;
+      else
+        world->grapples[index].reversed = 0;
+      memset(&world->grapples[index].display_special, 0, sizeof(nuhspecial_s));
+      if (version >= 7) {
+        i32 name_length = EdFileReadUnsignedChar();
+        if (name_length > 0) {
+          EdFileRead(special_name, name_length);
+          special_name[name_length] = '\0';
+          NuSpecialFind(world->scn140, &world->grapples[index].display_special,
+                        special_name, 1);
+        }
+      }
+      if (version >= 8)
+        world->grapples[index].no_special = EdFileReadChar();
+      else if (NuSpecialExistsFn(&world->grapples[index].display_special))
+        world->grapples[index].no_special = 0;
+      else
+        world->grapples[index].no_special = 1;
+      if (version >= 9)
+        world->grapples[index].b6 = EdFileReadChar();
+      else
+        world->grapples[index].b6 = 0;
+      if (version >= 10)
+        EdFileRead(world->grapples[index].name2, 16);
+      else
+        world->grapples[index].name2[0] = '\0';
+      if (version >= 11)
+        world->grapples[index].b8 = EdFileReadChar();
+      else
+        world->grapples[index].b8 = 0x80;
     }
+    return 1;
   }
   return 0;
 }
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x005a8e00
-static f32 NuVecMagInline(f32 *v);
+// FUNCTION: LEGOBATMAN 0x005a9160
+void *Grapples_ReserveBufferSpace(void *world_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  world->grapples = NULL;
+  world->grapple_count = 0;
+  if (world->current_level->max_grapples > 0) {
+    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+    world->grapples = (GRAPPLE *)world->buf104.void_ptr;
+    world->buf104.addr += world->current_level->max_grapples * sizeof(GRAPPLE);
+  }
+  return world->grapples;
+}
+
+// FUNCTION: LEGOBATMAN 0x005a91b0
+static void Grapple_ResetRopePoints(GRAPPLE *grapple) {
+  f32 segment_length = grapple->rope_length / 6.0f;
+  for (i32 i = 0; i < 6; i++) {
+    grapple->target_rope_points[i].x = grapple->hook_position.x;
+    grapple->target_rope_points[i].y =
+        grapple->hook_position.y - (segment_length * (f32)i + segment_length);
+    grapple->target_rope_points[i].z = grapple->hook_position.z;
+  }
+}
+
+extern "C" void NewTerrPlatformsOff(void);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 flags);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+
+// GLOBAL: LEGOBATMAN 0x009f7a44
+extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
+
+// FUNCTION: LEGOBATMAN 0x005a92b0
+static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset,
+                                nuvec_s *position, i32 has_terrain_platform) {
+  if (offset != NULL) {
+    NuVecRotateX(&grapple->hook_position, offset, grapple->x_rotation);
+    NuVecRotateY(&grapple->hook_position, &grapple->hook_position,
+                 grapple->y_rotation);
+    NuVecAdd(&grapple->hook_position, &grapple->hook_position, position);
+  } else {
+    grapple->hook_position = *position;
+  }
+  grapple->position = *position;
+  grapple->shadow_probe_position.x = grapple->hook_position.x;
+  grapple->shadow_probe_position.y = grapple->hook_position.y - 0.1f;
+  grapple->shadow_probe_position.z = grapple->hook_position.z;
+  grapple->ground_position.x = grapple->hook_position.x;
+  grapple->ground_position.z = grapple->hook_position.z;
+  if (!has_terrain_platform)
+    NewTerrPlatformsOff();
+  f32 ground = GameShadow(NULL, &grapple->hook_position, 0.0f, -1);
+  grapple->ground_position.y = ground;
+  if (ground != 2000000.0) {
+    grapple->ground_position.y = ground + 0.005f;
+    FindAnglesZX(&ShadNorm, &grapple->ground_x_rotation,
+                 &grapple->ground_z_rotation);
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x00961104
+extern i32 blowup_gizmotype_id;
+
+// FUNCTION: LEGOBATMAN 0x005a9390
+static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
+  Grapple_ResetShadow(grapple, offset, &grapple->position,
+                      grapple->has_terrain_platform);
+  if (grapple->ground_position.y != 2000000.0) {
+    f32 available =
+        grapple->hook_position.y - (grapple->ground_position.y + 0.1f);
+    if (available < grapple->rope_length) {
+      grapple->rope_length = available;
+      if (grapple->rope_length < 0.7f)
+        grapple->rope_length = 0.7f;
+    }
+  }
+  Grapple_ResetRopePoints(grapple);
+  for (i32 i = 0; i < 6; i++)
+    grapple->rope_points[i].pos = grapple->target_rope_points[i];
+  grapple->f58 = 0.0f;
+  grapple->active = 1;
+  grapple->visible = 1;
+  grapple->has_terrain_platform = 0;
+  if (grapple->name2[0] != '\0') {
+    grapple->gizmo = GizmoFindByName(WorldInfo_CurrentlyActive()->gizmoSys2b0c,
+                                     -1, grapple->name2);
+    if (grapple->gizmo == NULL ||
+        grapple->gizmo->type_id == blowup_gizmotype_id)
+      return;
+  }
+  grapple->gizmo = NULL;
+}
+
+// The Grapple gizmo callbacks (Mac Grapples_*), named by their
+// RegisterGizmo 0x5ab830 slot.
+
+typedef struct GRAPPLEPROGRESS_s {
+  u32 active[1];  // 0x00
+  u32 visible[1]; // 0x04
+} GRAPPLEPROGRESS;
+
+// FUNCTION: LEGOBATMAN 0x005a9520
+void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
+  if (world == NULL)
+    return;
+  GRAPPLE *grapple;
+  i32 index;
+  i32 word;
+  u32 bit;
+  grapple = world->grapples;
+  if (grapple != NULL) {
+    for (index = 0; index < world->grapple_count; ++index, ++grapple) {
+      Grapple_Reset(&world->grapples[index], &GrapplePointOffset);
+      if (progress != NULL && index < 32) {
+        word = index / 32;
+        bit = 1u << (index & 31);
+        grapple->visible = (progress->visible[word] & bit) != 0;
+        grapple->active = (progress->active[word] & bit) != 0;
+      }
+    }
+  }
+  grapple = DynamicGrapple;
+  for (index = 0; index < 4; ++index, ++grapple) {
+    NuSPrintf(grapple->name, "dynamic%i", index + 1);
+    grapple->visible = 0;
+    grapple->y_rotation = 0;
+    grapple->active = 1;
+    grapple->attached_object = NULL;
+    grapple->has_terrain_platform = 1;
+  }
+}
 
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
@@ -863,190 +1076,11 @@ void Unk_InlineUser_2_techno_unk(f32 *v, f32 a, i32 i) {
   v[48] = NuVecMagInline(v);
 }
 
-// The Grapple gizmo callbacks (Mac Grapples_*), named by their
-// RegisterGizmo 0x5ab830 slot.
-
-typedef struct GRAPPLEPROGRESS_s {
-  u32 active[1];  // 0x00
-  u32 visible[1]; // 0x04
-} GRAPPLEPROGRESS;
-
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 char *FindGameObjectByOwner(i32 a, char *skip, i32 c);
 void Grapples_Update(char *world);
 void Grapples_Draw(void *world, void *unused, f32 dt);
-
-extern "C" i32 EdFileReadInt(void);
-int NuSpecialExistsFn(nuhspecial_s *sp);
-extern "C" u16 EdFileReadUnsignedShort(void);
-extern "C" f32 EdFileReadFloat(void);
-extern "C" char EdFileReadChar(void);
-extern "C" u8 EdFileReadUnsignedChar(void);
-extern "C" void EdFileRead(void *buf, i32 len);
-extern "C" void EdFileReadNuVec(nuvec_s *out);
-
-// FUNCTION: LEGOBATMAN 0x005a8e30
-i32 Grapples_Load(void *world_ptr, void *unused) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  char special_name[256];
-  if (world->grapple_count == 0) {
-    i32 version = EdFileReadInt();
-    world->grapple_count = EdFileReadInt();
-    for (i32 index = 0; index < world->grapple_count; index++) {
-      EdFileRead(world->grapples[index].name, 16);
-      EdFileReadNuVec(&world->grapples[index].position);
-      if (version >= 2) {
-        world->grapples[index].y_rotation = EdFileReadUnsignedShort();
-      } else {
-        EdFileReadUnsignedShort();
-        world->grapples[index].y_rotation = EdFileReadUnsignedShort();
-      }
-      if (version >= 3)
-        world->grapples[index].f4c = EdFileReadFloat();
-      else
-        world->grapples[index].f4c = 1.0f;
-      if (version >= 4) {
-        world->grapples[index].disabled = EdFileReadChar() != 0;
-        world->grapples[index].rope_length = EdFileReadFloat();
-      } else {
-        world->grapples[index].disabled = 0;
-        world->grapples[index].rope_length = 2.0f;
-      }
-      if (version >= 5)
-        world->grapples[index].x_rotation = EdFileReadUnsignedShort();
-      else
-        world->grapples[index].x_rotation = 0;
-      if (version >= 6)
-        world->grapples[index].reversed = EdFileReadChar() != 0;
-      else
-        world->grapples[index].reversed = 0;
-      memset(&world->grapples[index].display_special, 0, sizeof(nuhspecial_s));
-      if (version >= 7) {
-        i32 name_length = EdFileReadUnsignedChar();
-        if (name_length > 0) {
-          EdFileRead(special_name, name_length);
-          special_name[name_length] = '\0';
-          NuSpecialFind(world->scn140, &world->grapples[index].display_special,
-                        special_name, 1);
-        }
-      }
-      if (version >= 8)
-        world->grapples[index].no_special = EdFileReadChar();
-      else if (NuSpecialExistsFn(&world->grapples[index].display_special))
-        world->grapples[index].no_special = 0;
-      else
-        world->grapples[index].no_special = 1;
-      if (version >= 9)
-        world->grapples[index].b6 = EdFileReadChar();
-      else
-        world->grapples[index].b6 = 0;
-      if (version >= 10)
-        EdFileRead(world->grapples[index].name2, 16);
-      else
-        world->grapples[index].name2[0] = '\0';
-      if (version >= 11)
-        world->grapples[index].b8 = EdFileReadChar();
-      else
-        world->grapples[index].b8 = 0x80;
-    }
-    return 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x005a9160
-void *Grapples_ReserveBufferSpace(void *world_ptr) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  world->grapples = NULL;
-  world->grapple_count = 0;
-  if (world->current_level->max_grapples > 0) {
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->grapples = (GRAPPLE *)world->buf104.void_ptr;
-    world->buf104.addr += world->current_level->max_grapples * sizeof(GRAPPLE);
-  }
-  return world->grapples;
-}
-
-// FUNCTION: LEGOBATMAN 0x005a91b0
-static void Grapple_ResetRopePoints(GRAPPLE *grapple) {
-  f32 segment_length = grapple->rope_length / 6.0f;
-  for (i32 i = 0; i < 6; i++) {
-    grapple->target_rope_points[i].x = grapple->hook_position.x;
-    grapple->target_rope_points[i].y =
-        grapple->hook_position.y - (segment_length * (f32)i + segment_length);
-    grapple->target_rope_points[i].z = grapple->hook_position.z;
-  }
-}
-
-extern "C" void NewTerrPlatformsOff(void);
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
-               i32 flags);
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-
-// GLOBAL: LEGOBATMAN 0x009f7a44
-extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
-
-// FUNCTION: LEGOBATMAN 0x005a92b0
-static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset,
-                                nuvec_s *position, i32 has_terrain_platform) {
-  if (offset != NULL) {
-    NuVecRotateX(&grapple->hook_position, offset, grapple->x_rotation);
-    NuVecRotateY(&grapple->hook_position, &grapple->hook_position,
-                 grapple->y_rotation);
-    NuVecAdd(&grapple->hook_position, &grapple->hook_position, position);
-  } else {
-    grapple->hook_position = *position;
-  }
-  grapple->position = *position;
-  grapple->shadow_probe_position.x = grapple->hook_position.x;
-  grapple->shadow_probe_position.y = grapple->hook_position.y - 0.1f;
-  grapple->shadow_probe_position.z = grapple->hook_position.z;
-  grapple->ground_position.x = grapple->hook_position.x;
-  grapple->ground_position.z = grapple->hook_position.z;
-  if (!has_terrain_platform)
-    NewTerrPlatformsOff();
-  f32 ground = GameShadow(NULL, &grapple->hook_position, 0.0f, -1);
-  grapple->ground_position.y = ground;
-  if (ground != 2000000.0) {
-    grapple->ground_position.y = ground + 0.005f;
-    FindAnglesZX(&ShadNorm, &grapple->ground_x_rotation,
-                 &grapple->ground_z_rotation);
-  }
-}
-
-// GLOBAL: LEGOBATMAN 0x00961104
-extern i32 blowup_gizmotype_id;
-
-// FUNCTION: LEGOBATMAN 0x005a9390
-static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
-  Grapple_ResetShadow(grapple, offset, &grapple->position,
-                      grapple->has_terrain_platform);
-  if (grapple->ground_position.y != 2000000.0) {
-    f32 available =
-        grapple->hook_position.y - (grapple->ground_position.y + 0.1f);
-    if (available < grapple->rope_length) {
-      grapple->rope_length = available;
-      if (grapple->rope_length < 0.7f)
-        grapple->rope_length = 0.7f;
-    }
-  }
-  Grapple_ResetRopePoints(grapple);
-  for (i32 i = 0; i < 6; i++)
-    grapple->rope_points[i].pos = grapple->target_rope_points[i];
-  grapple->f58 = 0.0f;
-  grapple->active = 1;
-  grapple->visible = 1;
-  grapple->has_terrain_platform = 0;
-  if (grapple->name2[0] != '\0') {
-    grapple->gizmo = GizmoFindByName(WorldInfo_CurrentlyActive()->gizmoSys2b0c,
-                                     -1, grapple->name2);
-    if (grapple->gizmo == NULL ||
-        grapple->gizmo->type_id == blowup_gizmotype_id)
-      return;
-  }
-  grapple->gizmo = NULL;
-}
 
 // FUNCTION: LEGOBATMAN 0x005a9c40
 GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
@@ -1181,39 +1215,6 @@ void Grapples_Draw(void *world, void *unused, f32 dt) {
                     *(i32 *)((char *)world + 0x51f8));
   Grapples_DrawList((char *)world, DynamicGrapple, 4);
   ResetShadowMapRendering();
-}
-
-// FUNCTION: LEGOBATMAN 0x005a9520
-void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
-  if (world == NULL)
-    return;
-  GRAPPLE *grapple;
-  i32 index;
-  i32 word;
-  u32 bit;
-  grapple = world->grapples;
-  if (grapple != NULL) {
-    for (index = 0; index < world->grapple_count; ++index, ++grapple) {
-      Grapple_Reset(&world->grapples[index], &GrapplePointOffset);
-      if (progress != NULL && index < 32) {
-        word = index / 32;
-        bit = 1u << (index & 31);
-        grapple->visible = (progress->visible[word] & bit) != 0;
-        grapple->active = (progress->active[word] & bit) != 0;
-      }
-    }
-  }
-  grapple = DynamicGrapple;
-  for (index = 0; index < 4; ++index, ++grapple) {
-    NuSPrintf(grapple->name, "dynamic%i", index + 1);
-    grapple->visible = 0;
-    grapple->y_rotation = 0;
-    grapple->active = 1;
-    grapple->attached_object = NULL;
-    grapple->has_terrain_platform = 1;
-  }
 }
 
 // Picks the two grapple anchor points for an object into out[0..5] (two
@@ -2119,7 +2120,6 @@ void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void Hint_SetComplete(i32 id);
 extern i32 g_unk00960da8;
 extern f32 FRAMETIME;
-struct GameObject_s;
 struct GAMEPAD_s;
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);

@@ -5660,6 +5660,731 @@ void __stdcall FUN_0051cd40(const char *src, char *dst) {
   *out = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0051cda0
+void pcfull::PC_INPUT_RUNTIME::FormatConfigText(char *destination,
+                                                PC_INPUT_CONFIG *config) {
+  char text[256];
+  char part[256];
+  char character[2];
+  sprintf(text, "\t\"%s\",\t0x%x,%d,%d, {", config->name, config->product_id,
+          config->guid_data2, config->guid_data3);
+  for (i32 i = 0; i < 8; ++i) {
+    i32 c = config->guid_data4[i];
+    if (c < 32) {
+      sprintf(part, "%d", c);
+      strcat(text, part);
+    } else {
+      character[0] = (char)c;
+      character[1] = 0;
+      sprintf(part, "'%s'", character);
+      strcat(text, part);
+    }
+    if (i < 7) {
+      strcat(text, ",");
+    } else {
+      strcat(text, "}, //Guid stuff\n");
+    }
+  }
+  NuStrCpy(destination, text);
+  sprintf(text, "\t%d,%d,%d,%d,%d,%d,0,0,\t//NumButtons etc.\n",
+          config->button_count, config->pov_count, config->axis_count,
+          config->deadzone, config->alternate_deadzone, config->key);
+  NuStrCat(destination, text);
+  NuStrCpy(text, "\t");
+  for (i32 i = 0; i < 4; ++i) {
+    sprintf(part, "%s,%d,%d, ", PcInputBindingKindNames[config->axes[i][0]],
+            config->axes[i][1], config->axes[i][2]);
+    NuStrCat(text, part);
+  }
+  NuStrCat(text, "//analogue thumb sticks\n");
+  NuStrCat(destination, text);
+  NuStrCpy(text, "\t");
+  for (i32 i = 0; i < 4; ++i) {
+    sprintf(part, "%s,%d,%d, ",
+            PcInputBindingKindNames[config->axis_bindings[i][0]],
+            config->axis_bindings[i][1], config->axis_bindings[i][2]);
+    NuStrCat(text, part);
+  }
+  NuStrCat(text, "//analogue shoulder buttons\n");
+  NuStrCat(destination, text);
+  NuStrCpy(text, "\t");
+  for (i32 i = 0; i < 4; ++i) {
+    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
+            config->buttons[i][1]);
+    NuStrCat(text, part);
+  }
+  NuStrCat(text, "//l2,r2,l1,r1\n");
+  NuStrCat(destination, text);
+  NuStrCpy(text, "\t");
+  for (i32 i = 4; i < 8; ++i) {
+    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
+            config->buttons[i][1]);
+    NuStrCat(text, part);
+  }
+  NuStrCat(text, "//rup,rright,rdown,rleft\n");
+  NuStrCat(destination, text);
+  NuStrCpy(text, "\t");
+  for (i32 i = 8; i < 12; ++i) {
+    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
+            config->buttons[i][1]);
+    NuStrCat(text, part);
+  }
+  NuStrCat(text, "//select,l3,r3,start\n");
+  NuStrCat(destination, text);
+  NuStrCpy(text, "\t");
+  for (i32 i = 12; i < 16; ++i) {
+    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
+            config->buttons[i][1]);
+    NuStrCat(text, part);
+  }
+  NuStrCat(text, "//lup,lright,ldown,lleft\n");
+  NuStrCat(destination, text);
+}
+
+// GLOBAL: LEGOBATMAN 0x0094aac0
+PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
+    {"USB Joystick     ",
+     0x30e8f,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
+     {{0}},
+     {{1, 4},
+      {1, 5},
+      {1, 6},
+      {1, 7},
+      {1},
+      {1, 1},
+      {1, 2},
+      {1, 3},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"XBOX 360 For Windows (Controller)",
+     0x28e045e,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 16},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 3, 3}, {2, 4, 4}},
+     {{0}, {2, 6, 6}, {0}, {2, 7, 7}},
+     {{0},
+      {0},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 1},
+      {1},
+      {1, 2},
+      {1, 6},
+      {1, 8},
+      {1, 9},
+      {1, 7},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Controller (Xbox 360 Wireless Receiver for Windows)",
+     0x719045e,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 16},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 3, 3}, {2, 4, 4}},
+     {{0}, {2, 6, 6}, {0}, {2, 7, 7}},
+     {{0},
+      {0},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 1},
+      {1},
+      {1, 2},
+      {1, 6},
+      {1, 8},
+      {1, 9},
+      {1, 7},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"PS Vibration Feedback Converter ",
+     0x50c12,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
+     {{0}},
+     {{1, 4},
+      {1, 5},
+      {1, 6},
+      {1, 7},
+      {1},
+      {1, 1},
+      {1, 2},
+      {1, 3},
+      {1, 11},
+      {1, 9},
+      {1, 10},
+      {1, 8},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Rockfire PSX\\USB Bridge",
+     0x20500583,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
+     {{0}},
+     {{1, 6},
+      {1, 7},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 1},
+      {1},
+      {1, 2},
+      {1, 10},
+      {1, 8},
+      {1, 9},
+      {1, 11},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Logic3 12 button vibration",
+     0x31207b5,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
+     {{0}},
+     {{1, 5},
+      {1, 7},
+      {1, 4},
+      {1, 6},
+      {1, 1},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Interact Gaming Device",
+     0x262a05fd,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 10, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
+     {{0}},
+     {{1, 8},
+      {1, 9},
+      {1, 6},
+      {1, 7},
+      {1, 1},
+      {1, 4},
+      {1, 3},
+      {1},
+      {1, 10},
+      {1, 2},
+      {1, 5},
+      {1, 11},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Keyboard",
+     1,
+     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
+      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
+     0,
+     "",
+     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
+     {{0}},
+     {{7, 16},
+      {7, 73},
+      {7, 2},
+      {7, 55},
+      {4, 2},
+      {4, 1},
+      {4},
+      {7, 82},
+      {7, 59},
+      {7, 29},
+      {7, 157},
+      {7, 60},
+      {7, 200},
+      {7, 205},
+      {7, 208},
+      {7, 203}}},
+    {"Keyboard",
+     2,
+     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
+      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
+     1,
+     "",
+     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
+     {{0}},
+     {{7, 16},
+      {7, 73},
+      {7, 2},
+      {7, 55},
+      {4, 2},
+      {4, 1},
+      {4},
+      {7, 82},
+      {7, 59},
+      {7, 29},
+      {7, 157},
+      {7, 60},
+      {7, 200},
+      {7, 205},
+      {7, 208},
+      {7, 203}}},
+    {"Keyboard",
+     3,
+     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
+      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
+     0,
+     "",
+     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
+     {{0}},
+     {{7, 16},
+      {7, 18},
+      {7, 2},
+      {7, 4},
+      {7, 72},
+      {7, 77},
+      {7, 80},
+      {7, 75},
+      {7, 59},
+      {7, 29},
+      {7, 157},
+      {7, 60},
+      {7, 20},
+      {7, 35},
+      {7, 34},
+      {7, 33}}},
+    {"Keyboard",
+     4,
+     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
+      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
+     1,
+     "",
+     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
+     {{0}},
+     {{7, 16},
+      {7, 73},
+      {7, 2},
+      {7, 55},
+      {4, 2},
+      {4, 1},
+      {4},
+      {7, 82},
+      {7, 59},
+      {7, 29},
+      {7, 157},
+      {7, 60},
+      {7, 200},
+      {7, 205},
+      {7, 208},
+      {7, 203}}},
+    {"PLAYSTATION(R)3 Controller",
+     0x268054c,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 2, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {0, 5, 5}, {0, 2, 2}},
+     {{0}},
+     {{1, 8},
+      {1, 9},
+      {1, 10},
+      {1, 11},
+      {1, 12},
+      {1, 13},
+      {1, 14},
+      {1, 15},
+      {1},
+      {1, 1},
+      {1, 2},
+      {1, 3},
+      {1, 4},
+      {1, 5},
+      {1, 6},
+      {1, 7}}},
+    {"Saitek P2900 Wireless Pad",
+     0x40c06a3,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 14, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
+     {{0}},
+     {{1, 6},
+      {1, 7},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 2},
+      {1, 1},
+      {1},
+      {1, 9},
+      {1, 10},
+      {1, 11},
+      {1, 8},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"4 axis 16 button joystick",
+     0x6676666,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 16, 0, 0, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
+     {{0}},
+     {{1, 4},
+      {1, 5},
+      {1, 6},
+      {1, 7},
+      {1},
+      {1, 1},
+      {1, 2},
+      {1, 3},
+      {1, 8},
+      {1, 9},
+      {1, 10},
+      {1, 11},
+      {1, 12},
+      {1, 13},
+      {1, 14},
+      {1, 15}}},
+    {"MP-8888 USB Joypad",
+     0x88880925,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
+     {{0}},
+     {{1, 4},
+      {1, 5},
+      {1, 6},
+      {1, 7},
+      {1},
+      {1, 1},
+      {1, 2},
+      {1, 3},
+      {1, 9},
+      {1, 10},
+      {1, 11},
+      {1, 8},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"2 in 1 DT",
+     0xb320044f,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
+     {{0}},
+     {{1, 5},
+      {1, 7},
+      {1, 4},
+      {1, 6},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Logitech RumblePad 2 USB",
+     0xc218046d,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 10},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
+     {{0}},
+     {{1, 6},
+      {1, 7},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 2},
+      {1, 1},
+      {1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Logitech Dual Action",
+     0xc216046d,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 8},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
+     {{0}},
+     {{1, 6},
+      {1, 7},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 2},
+      {1, 1},
+      {1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Dual Analog Rumble Pad",
+     0x1100f30,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 16},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
+     {{0}},
+     {{1, 5},
+      {1, 7},
+      {1, 4},
+      {1, 6},
+      {1, 1},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Thrustmaster vibrating gamepad",
+     0xb312044f,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
+     {{0}},
+     {{1, 5},
+      {1, 7},
+      {1, 4},
+      {1, 6},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"4-Axis,12-Button with POV",
+     0xa0090583,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
+     {{0}},
+     {{1, 5},
+      {1, 7},
+      {1, 4},
+      {1, 6},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Saitek P2600 Rumble Force Pad",
+     0x5f0d06a3,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
+     {{0}},
+     {{1, 6},
+      {1, 7},
+      {1, 4},
+      {1, 5},
+      {1, 3},
+      {1, 2},
+      {1, 1},
+      {1},
+      {1, 9},
+      {1, 10},
+      {1, 11},
+      {1, 8},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"T Mini",
+     0xd001044f,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
+     {{0}},
+     {{1, 5},
+      {1, 7},
+      {1, 4},
+      {1, 6},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}},
+    {"Dual Analog Pad",
+     0x1120f30,
+     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
+      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
+     0,
+     "",
+     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
+     {{0}},
+     {{1, 5},
+      {1, 7},
+      {1, 4},
+      {1, 6},
+      {1, 1},
+      {1, 3},
+      {1, 2},
+      {1},
+      {1, 8},
+      {1, 10},
+      {1, 11},
+      {1, 9},
+      {1, 128},
+      {1, 129},
+      {1, 130},
+      {1, 131}}}};
+
+// FUNCTION: LEGOBATMAN 0x0051d5f0
+PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfig(u8 mask, i32 port,
+                                                      i32 key) {
+  if (port < 0) {
+    return NULL;
+  }
+  if (mask & 4) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (secondary[i].product_id == devices[port].product.Data1 &&
+          (key < 0 || secondary[i].key == key)) {
+        return &secondary[i];
+      }
+    }
+  }
+  if (mask & 2) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (primary[i].product_id == devices[port].product.Data1 &&
+          (key < 0 || primary[i].key == key)) {
+        return &primary[i];
+      }
+    }
+  }
+  if (mask & 1) {
+    for (u32 i = 0;
+         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
+         ++i) {
+      if (PcStaticInputConfigs[i].product_id == devices[port].product.Data1 &&
+          (key < 0 || PcStaticInputConfigs[i].key == key)) {
+        return &PcStaticInputConfigs[i];
+      }
+    }
+  }
+  return NULL;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051d710
+PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfigByName(u8 mask,
+                                                            const char *name) {
+  if (mask & 4) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (NuStrICmp(secondary[i].name, name) == 0) {
+        return &secondary[i];
+      }
+    }
+  }
+  if (mask & 2) {
+    for (i32 i = 0; i < 64; ++i) {
+      if (NuStrICmp(primary[i].name, name) == 0) {
+        return &primary[i];
+      }
+    }
+  }
+  if (mask & 1) {
+    for (u32 i = 0;
+         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
+         ++i) {
+      if (NuStrICmp(PcStaticInputConfigs[i].name, name) == 0) {
+        return &PcStaticInputConfigs[i];
+      }
+    }
+  }
+  return NULL;
+}
+
 struct Unk_0051d7f0_s {
   u8 unk_00[0x6604];
   i32 value; // 0x6604
@@ -6818,585 +7543,6 @@ extern "C" i32 PcInputPlayerOnKeyboardPort(i32 player) {
   return port >= 10 && port <= 13;
 }
 
-// GLOBAL: LEGOBATMAN 0x0094aac0
-PC_INPUT_CONFIG PcStaticInputConfigs[24] = {
-    {"USB Joystick     ",
-     0x30e8f,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
-     {{0}},
-     {{1, 4},
-      {1, 5},
-      {1, 6},
-      {1, 7},
-      {1},
-      {1, 1},
-      {1, 2},
-      {1, 3},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"XBOX 360 For Windows (Controller)",
-     0x28e045e,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 16},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 3, 3}, {2, 4, 4}},
-     {{0}, {2, 6, 6}, {0}, {2, 7, 7}},
-     {{0},
-      {0},
-      {1, 4},
-      {1, 5},
-      {1, 3},
-      {1, 1},
-      {1},
-      {1, 2},
-      {1, 6},
-      {1, 8},
-      {1, 9},
-      {1, 7},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Controller (Xbox 360 Wireless Receiver for Windows)",
-     0x719045e,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 10, 0, 1, 0, 5, 0, 16},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 3, 3}, {2, 4, 4}},
-     {{0}, {2, 6, 6}, {0}, {2, 7, 7}},
-     {{0},
-      {0},
-      {1, 4},
-      {1, 5},
-      {1, 3},
-      {1, 1},
-      {1},
-      {1, 2},
-      {1, 6},
-      {1, 8},
-      {1, 9},
-      {1, 7},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"PS Vibration Feedback Converter ",
-     0x50c12,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
-     {{0}},
-     {{1, 4},
-      {1, 5},
-      {1, 6},
-      {1, 7},
-      {1},
-      {1, 1},
-      {1, 2},
-      {1, 3},
-      {1, 11},
-      {1, 9},
-      {1, 10},
-      {1, 8},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Rockfire PSX\\USB Bridge",
-     0x20500583,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
-     {{0}},
-     {{1, 6},
-      {1, 7},
-      {1, 4},
-      {1, 5},
-      {1, 3},
-      {1, 1},
-      {1},
-      {1, 2},
-      {1, 10},
-      {1, 8},
-      {1, 9},
-      {1, 11},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Logic3 12 button vibration",
-     0x31207b5,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
-     {{0}},
-     {{1, 5},
-      {1, 7},
-      {1, 4},
-      {1, 6},
-      {1, 1},
-      {1, 3},
-      {1, 2},
-      {1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Interact Gaming Device",
-     0x262a05fd,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 10, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
-     {{0}},
-     {{1, 8},
-      {1, 9},
-      {1, 6},
-      {1, 7},
-      {1, 1},
-      {1, 4},
-      {1, 3},
-      {1},
-      {1, 10},
-      {1, 2},
-      {1, 5},
-      {1, 11},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Keyboard",
-     1,
-     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
-      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
-     0,
-     "",
-     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
-     {{0}},
-     {{7, 16},
-      {7, 73},
-      {7, 2},
-      {7, 55},
-      {4, 2},
-      {4, 1},
-      {4},
-      {7, 82},
-      {7, 59},
-      {7, 29},
-      {7, 157},
-      {7, 60},
-      {7, 200},
-      {7, 205},
-      {7, 208},
-      {7, 203}}},
-    {"Keyboard",
-     2,
-     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
-      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
-     1,
-     "",
-     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
-     {{0}},
-     {{7, 16},
-      {7, 73},
-      {7, 2},
-      {7, 55},
-      {4, 2},
-      {4, 1},
-      {4},
-      {7, 82},
-      {7, 59},
-      {7, 29},
-      {7, 157},
-      {7, 60},
-      {7, 200},
-      {7, 205},
-      {7, 208},
-      {7, 203}}},
-    {"Keyboard",
-     3,
-     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
-      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
-     0,
-     "",
-     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
-     {{0}},
-     {{7, 16},
-      {7, 18},
-      {7, 2},
-      {7, 4},
-      {7, 72},
-      {7, 77},
-      {7, 80},
-      {7, 75},
-      {7, 59},
-      {7, 29},
-      {7, 157},
-      {7, 60},
-      {7, 20},
-      {7, 35},
-      {7, 34},
-      {7, 33}}},
-    {"Keyboard",
-     4,
-     {0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 80, 73, 68,
-      86, 73, 68, -1, 0, 0, 0, 0, 0, 0, 0,  5},
-     1,
-     "",
-     {{10, 30, 32}, {10, 17, 31}, {10, 203, 205}, {10, 208, 200}},
-     {{0}},
-     {{7, 16},
-      {7, 73},
-      {7, 2},
-      {7, 55},
-      {4, 2},
-      {4, 1},
-      {4},
-      {7, 82},
-      {7, 59},
-      {7, 29},
-      {7, 157},
-      {7, 60},
-      {7, 200},
-      {7, 205},
-      {7, 208},
-      {7, 203}}},
-    {"PLAYSTATION(R)3 Controller",
-     0x268054c,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 2, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {0, 5, 5}, {0, 2, 2}},
-     {{0}},
-     {{1, 8},
-      {1, 9},
-      {1, 10},
-      {1, 11},
-      {1, 12},
-      {1, 13},
-      {1, 14},
-      {1, 15},
-      {1},
-      {1, 1},
-      {1, 2},
-      {1, 3},
-      {1, 4},
-      {1, 5},
-      {1, 6},
-      {1, 7}}},
-    {"Saitek P2900 Wireless Pad",
-     0x40c06a3,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 14, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
-     {{0}},
-     {{1, 6},
-      {1, 7},
-      {1, 4},
-      {1, 5},
-      {1, 3},
-      {1, 2},
-      {1, 1},
-      {1},
-      {1, 9},
-      {1, 10},
-      {1, 11},
-      {1, 8},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"4 axis 16 button joystick",
-     0x6676666,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 16, 0, 0, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
-     {{0}},
-     {{1, 4},
-      {1, 5},
-      {1, 6},
-      {1, 7},
-      {1},
-      {1, 1},
-      {1, 2},
-      {1, 3},
-      {1, 8},
-      {1, 9},
-      {1, 10},
-      {1, 11},
-      {1, 12},
-      {1, 13},
-      {1, 14},
-      {1, 15}}},
-    {"MP-8888 USB Joypad",
-     0x88880925,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
-     {{0}},
-     {{1, 4},
-      {1, 5},
-      {1, 6},
-      {1, 7},
-      {1},
-      {1, 1},
-      {1, 2},
-      {1, 3},
-      {1, 9},
-      {1, 10},
-      {1, 11},
-      {1, 8},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"2 in 1 DT",
-     0xb320044f,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
-     {{0}},
-     {{1, 5},
-      {1, 7},
-      {1, 4},
-      {1, 6},
-      {1, 3},
-      {1, 2},
-      {1},
-      {1, 1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Logitech RumblePad 2 USB",
-     0xc218046d,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 10},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
-     {{0}},
-     {{1, 6},
-      {1, 7},
-      {1, 4},
-      {1, 5},
-      {1, 3},
-      {1, 2},
-      {1, 1},
-      {1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Logitech Dual Action",
-     0xc216046d,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 8},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 2, 2}, {2, 5, 5}},
-     {{0}},
-     {{1, 6},
-      {1, 7},
-      {1, 4},
-      {1, 5},
-      {1, 3},
-      {1, 2},
-      {1, 1},
-      {1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Dual Analog Rumble Pad",
-     0x1100f30,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 16},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
-     {{0}},
-     {{1, 5},
-      {1, 7},
-      {1, 4},
-      {1, 6},
-      {1, 1},
-      {1, 3},
-      {1, 2},
-      {1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Thrustmaster vibrating gamepad",
-     0xb312044f,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
-     {{0}},
-     {{1, 5},
-      {1, 7},
-      {1, 4},
-      {1, 6},
-      {1, 3},
-      {1, 2},
-      {1},
-      {1, 1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"4-Axis,12-Button with POV",
-     0xa0090583,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
-     {{0}},
-     {{1, 5},
-      {1, 7},
-      {1, 4},
-      {1, 6},
-      {1, 3},
-      {1, 2},
-      {1},
-      {1, 1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Saitek P2600 Rumble Force Pad",
-     0x5f0d06a3,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
-     {{0}},
-     {{1, 6},
-      {1, 7},
-      {1, 4},
-      {1, 5},
-      {1, 3},
-      {1, 2},
-      {1, 1},
-      {1},
-      {1, 9},
-      {1, 10},
-      {1, 11},
-      {1, 8},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"T Mini",
-     0xd001044f,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 6, 6}},
-     {{0}},
-     {{1, 5},
-      {1, 7},
-      {1, 4},
-      {1, 6},
-      {1, 3},
-      {1, 2},
-      {1},
-      {1, 1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}},
-    {"Dual Analog Pad",
-     0x1120f30,
-     {0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 80, 73,
-      68, 86, 73, 68, 12, 0, 1, 0, 4, 0, 32},
-     0,
-     "",
-     {{2}, {2, 1, 1}, {2, 5, 5}, {2, 2, 2}},
-     {{0}},
-     {{1, 5},
-      {1, 7},
-      {1, 4},
-      {1, 6},
-      {1, 1},
-      {1, 3},
-      {1, 2},
-      {1},
-      {1, 8},
-      {1, 10},
-      {1, 11},
-      {1, 9},
-      {1, 128},
-      {1, 129},
-      {1, 130},
-      {1, 131}}}};
-
 // FUNCTION: LEGOBATMAN 0x0051f030
 void PcInputSetRuntimeCallback(void (*callback)(void *)) {
   g_unk009cff54 = callback;
@@ -7703,6 +7849,61 @@ f32 NuTimeGetFrameTime(void);
 void PcMouseUpdateInterpolation(void) {
   f32 elapsed = NuTimeGetFrameTime();
   PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, (f32)(elapsed * 4.0));
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f650
+void pcfull::PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
+  (void)NuTimeGetFrameTime();
+  f32 goal = 0.0f;
+  PC_INPUT_RUNTIME *runtime = (PC_INPUT_RUNTIME *)g_inputRemap;
+  f32 x = (f32)(runtime->mouse.delta[0] * -4.0);
+  f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
+  f32 square = x * x + y * y;
+  if (square > 100000.0f) {
+    PcMouseTargetAngle = NuAtan2D(x, y);
+    i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+    if (difference > 32768) {
+      PcMouseCurrentAngle += 65536;
+    } else if (difference < -32768) {
+      PcMouseCurrentAngle -= 65536;
+    }
+  }
+  f32 frame_time = NuTimeGetFrameTime();
+  PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, frame_time * 4.0);
+  i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+  f32 movement = PcMouseInterpolation * (f32)difference;
+  f32 angle = movement + (f32)PcMouseCurrentAngle;
+  PcMouseCurrentAngle = (i32)angle;
+  difference = PcMouseTargetAngle - PcMouseCurrentAngle;
+  if (difference > 32768) {
+    difference -= 65536;
+  } else if (difference < -32768) {
+    difference += 65536;
+  }
+  if (abs(difference) > 100) {
+    goal = 0.3f;
+  }
+  if (sample->analog[1] < 112) {
+    goal = 0.7f;
+  }
+  if (sample->analog[1] > 144) {
+    goal = 1.0f;
+  }
+  f32 radius_delta = goal - PcMouseRadius;
+  radius_delta *= PcMouseInterpolation;
+  PcMouseRadius += radius_delta;
+  i32 cosine_angle = PcMouseCurrentAngle + 16384;
+  i32 sine_angle = PcMouseCurrentAngle;
+  f32 fx = -NuSinApprox(cosine_angle) * PcMouseRadius;
+  fx += 1.0;
+  f32 scaled_x;
+  f32 *px = &scaled_x;
+  *px = (f32)(fx * 127.5);
+  f32 fy = -NuSinApprox(sine_angle) * PcMouseRadius;
+  fy += 1.0;
+  f32 scaled_y = (f32)(fy * 127.5);
+  sample->analog[0] = (u8)(i32)scaled_y;
+  sample->analog[1] = (u8)(i32)scaled_x;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051f8b0
@@ -9404,6 +9605,27 @@ extern "C" i32 PcInputAlternateDeadzone(i32 port) {
   }
   return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e51];
 }
+static inline PC_INPUT_DEVICE *PcInputDevice(i32 port);
+
+// FUNCTION: LEGOBATMAN 0x005225b0
+extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
+  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  if ((u32)(port - 10) > 3) {
+    device->deadzone = value;
+  } else {
+    device->deadzone = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005225e0
+extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
+  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  if ((u32)(port - 10) <= 3) {
+    device->alternate_deadzone = value;
+  } else {
+    device->alternate_deadzone = 0;
+  }
+}
 
 struct PadMotorView {
   char pad[0x20];
@@ -9814,87 +10036,6 @@ void pcfull::PC_INPUT_RUNTIME::InitKeyboardProfiles() {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x0051cda0
-void pcfull::PC_INPUT_RUNTIME::FormatConfigText(char *destination,
-                                                PC_INPUT_CONFIG *config) {
-  char text[256];
-  char part[256];
-  char character[2];
-  sprintf(text, "\t\"%s\",\t0x%x,%d,%d, {", config->name, config->product_id,
-          config->guid_data2, config->guid_data3);
-  for (i32 i = 0; i < 8; ++i) {
-    i32 c = config->guid_data4[i];
-    if (c < 32) {
-      sprintf(part, "%d", c);
-      strcat(text, part);
-    } else {
-      character[0] = (char)c;
-      character[1] = 0;
-      sprintf(part, "'%s'", character);
-      strcat(text, part);
-    }
-    if (i < 7) {
-      strcat(text, ",");
-    } else {
-      strcat(text, "}, //Guid stuff\n");
-    }
-  }
-  NuStrCpy(destination, text);
-  sprintf(text, "\t%d,%d,%d,%d,%d,%d,0,0,\t//NumButtons etc.\n",
-          config->button_count, config->pov_count, config->axis_count,
-          config->deadzone, config->alternate_deadzone, config->key);
-  NuStrCat(destination, text);
-  NuStrCpy(text, "\t");
-  for (i32 i = 0; i < 4; ++i) {
-    sprintf(part, "%s,%d,%d, ", PcInputBindingKindNames[config->axes[i][0]],
-            config->axes[i][1], config->axes[i][2]);
-    NuStrCat(text, part);
-  }
-  NuStrCat(text, "//analogue thumb sticks\n");
-  NuStrCat(destination, text);
-  NuStrCpy(text, "\t");
-  for (i32 i = 0; i < 4; ++i) {
-    sprintf(part, "%s,%d,%d, ",
-            PcInputBindingKindNames[config->axis_bindings[i][0]],
-            config->axis_bindings[i][1], config->axis_bindings[i][2]);
-    NuStrCat(text, part);
-  }
-  NuStrCat(text, "//analogue shoulder buttons\n");
-  NuStrCat(destination, text);
-  NuStrCpy(text, "\t");
-  for (i32 i = 0; i < 4; ++i) {
-    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
-            config->buttons[i][1]);
-    NuStrCat(text, part);
-  }
-  NuStrCat(text, "//l2,r2,l1,r1\n");
-  NuStrCat(destination, text);
-  NuStrCpy(text, "\t");
-  for (i32 i = 4; i < 8; ++i) {
-    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
-            config->buttons[i][1]);
-    NuStrCat(text, part);
-  }
-  NuStrCat(text, "//rup,rright,rdown,rleft\n");
-  NuStrCat(destination, text);
-  NuStrCpy(text, "\t");
-  for (i32 i = 8; i < 12; ++i) {
-    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
-            config->buttons[i][1]);
-    NuStrCat(text, part);
-  }
-  NuStrCat(text, "//select,l3,r3,start\n");
-  NuStrCat(destination, text);
-  NuStrCpy(text, "\t");
-  for (i32 i = 12; i < 16; ++i) {
-    sprintf(part, "%s,%d, ", PcInputBindingKindNames[config->buttons[i][0]],
-            config->buttons[i][1]);
-    NuStrCat(text, part);
-  }
-  NuStrCat(text, "//lup,lright,ldown,lleft\n");
-  NuStrCat(destination, text);
-}
-
 // FUNCTION: LEGOBATMAN 0x0051d280
 void pcfull::PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config,
                                             i32 auxiliary, i32 bank, i32 key) {
@@ -9954,71 +10095,6 @@ void pcfull::PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config,
   config->deadzone = deadzone;
   config->alternate_deadzone = devices[port].alternate_deadzone;
   config->key = saved_key;
-}
-
-// FUNCTION: LEGOBATMAN 0x0051d5f0
-PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfig(u8 mask, i32 port,
-                                                      i32 key) {
-  if (port < 0) {
-    return NULL;
-  }
-  if (mask & 4) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (secondary[i].product_id == devices[port].product.Data1 &&
-          (key < 0 || secondary[i].key == key)) {
-        return &secondary[i];
-      }
-    }
-  }
-  if (mask & 2) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (primary[i].product_id == devices[port].product.Data1 &&
-          (key < 0 || primary[i].key == key)) {
-        return &primary[i];
-      }
-    }
-  }
-  if (mask & 1) {
-    for (u32 i = 0;
-         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
-         ++i) {
-      if (PcStaticInputConfigs[i].product_id == devices[port].product.Data1 &&
-          (key < 0 || PcStaticInputConfigs[i].key == key)) {
-        return &PcStaticInputConfigs[i];
-      }
-    }
-  }
-  return NULL;
-}
-
-// from saga-pc nu2api/PCInput.cpp
-// FUNCTION: LEGOBATMAN 0x0051d710
-PC_INPUT_CONFIG *pcfull::PC_INPUT_RUNTIME::FindConfigByName(u8 mask,
-                                                            const char *name) {
-  if (mask & 4) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (NuStrICmp(secondary[i].name, name) == 0) {
-        return &secondary[i];
-      }
-    }
-  }
-  if (mask & 2) {
-    for (i32 i = 0; i < 64; ++i) {
-      if (NuStrICmp(primary[i].name, name) == 0) {
-        return &primary[i];
-      }
-    }
-  }
-  if (mask & 1) {
-    for (u32 i = 0;
-         i < sizeof(PcStaticInputConfigs) / sizeof(PcStaticInputConfigs[0]);
-         ++i) {
-      if (NuStrICmp(PcStaticInputConfigs[i].name, name) == 0) {
-        return &PcStaticInputConfigs[i];
-      }
-    }
-  }
-  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051d800
@@ -10103,61 +10179,6 @@ void pcfull::PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port,
       }
     }
   }
-}
-
-// FUNCTION: LEGOBATMAN 0x0051f650
-void pcfull::PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
-  (void)NuTimeGetFrameTime();
-  f32 goal = 0.0f;
-  PC_INPUT_RUNTIME *runtime = (PC_INPUT_RUNTIME *)g_inputRemap;
-  f32 x = (f32)(runtime->mouse.delta[0] * -4.0);
-  f32 y = (f32)(runtime->mouse.delta[1] * -4.0);
-  f32 square = x * x + y * y;
-  if (square > 100000.0f) {
-    PcMouseTargetAngle = NuAtan2D(x, y);
-    i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
-    if (difference > 32768) {
-      PcMouseCurrentAngle += 65536;
-    } else if (difference < -32768) {
-      PcMouseCurrentAngle -= 65536;
-    }
-  }
-  f32 frame_time = NuTimeGetFrameTime();
-  PcMouseInterpolation = 1.0f - 1.0f / NuPowCached(2.0f, frame_time * 4.0);
-  i32 difference = PcMouseTargetAngle - PcMouseCurrentAngle;
-  f32 movement = PcMouseInterpolation * (f32)difference;
-  f32 angle = movement + (f32)PcMouseCurrentAngle;
-  PcMouseCurrentAngle = (i32)angle;
-  difference = PcMouseTargetAngle - PcMouseCurrentAngle;
-  if (difference > 32768) {
-    difference -= 65536;
-  } else if (difference < -32768) {
-    difference += 65536;
-  }
-  if (abs(difference) > 100) {
-    goal = 0.3f;
-  }
-  if (sample->analog[1] < 112) {
-    goal = 0.7f;
-  }
-  if (sample->analog[1] > 144) {
-    goal = 1.0f;
-  }
-  f32 radius_delta = goal - PcMouseRadius;
-  radius_delta *= PcMouseInterpolation;
-  PcMouseRadius += radius_delta;
-  i32 cosine_angle = PcMouseCurrentAngle + 16384;
-  i32 sine_angle = PcMouseCurrentAngle;
-  f32 fx = -NuSinApprox(cosine_angle) * PcMouseRadius;
-  fx += 1.0;
-  f32 scaled_x;
-  f32 *px = &scaled_x;
-  *px = (f32)(fx * 127.5);
-  f32 fy = -NuSinApprox(sine_angle) * PcMouseRadius;
-  fy += 1.0;
-  f32 scaled_y = (f32)(fy * 127.5);
-  sample->analog[0] = (u8)(i32)scaled_y;
-  sample->analog[1] = (u8)(i32)scaled_x;
 }
 
 // from saga-pc nu2api/PCInput.cpp
@@ -10358,26 +10379,6 @@ i32 pcfull::PC_INPUT_RUNTIME::SampleDevice(i32 port,
     }
   }
   return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x005225b0
-extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
-  PC_INPUT_DEVICE *device = PcInputDevice(port);
-  if ((u32)(port - 10) > 3) {
-    device->deadzone = value;
-  } else {
-    device->deadzone = 0;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005225e0
-extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
-  PC_INPUT_DEVICE *device = PcInputDevice(port);
-  if ((u32)(port - 10) <= 3) {
-    device->alternate_deadzone = value;
-  } else {
-    device->alternate_deadzone = 0;
-  }
 }
 
 struct InitKbView {
@@ -10613,6 +10614,13 @@ extern "C" void PcInputSavePlayerConfig(i32 player) {
   ((InputRemapClass *)state)->FUN_00522d00();
 }
 
+// FUNCTION: LEGOBATMAN 0x005235c0
+extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
+  ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)
+      ->ButtonName(pad, ctrl, g_pcInputName, a3, a4, 1, 1, "()");
+  return g_pcInputName;
+}
+
 // FUNCTION: LEGOBATMAN 0x00523600
 extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out) {
   InputRemapClass *remap = g_inputRemap;
@@ -10624,6 +10632,37 @@ extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out) {
         ->ButtonName(pad, ctrl, out, 0, 0, 1, 1, "()");
   *out = 0;
   return 0;
+}
+void NuPadMapPlayerToPort(int player, int port);
+void NuPadSetConnected(int pad, char connected);
+
+void NuPadMapPlayerToPort(int player, int port);
+int NuPadGetPlayer(int pad);
+
+// FUNCTION: LEGOBATMAN 0x00523650
+extern "C" void PcInputLoadPlayerConfigs(i32 player) {
+  pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)g_inputRemap;
+  PC_INPUT_CONFIG config;
+  for (i32 port = 0; port < 14; ++port) {
+    i32 owner = NuPadGetPlayer(port);
+    if (runtime->devices[port].kind != 0 && (owner == -1 || owner == player)) {
+      PC_INPUT_CONFIG *found = runtime->FindConfig(3, port, player);
+      if (found == NULL) {
+        found = runtime->FindConfig(3, port, -1);
+        if (found == NULL) {
+          continue;
+        }
+        runtime->InstallConfig(found, port, player, 1, player);
+        runtime->ExportConfig(port, &config, 1, player, player);
+        runtime->PromoteConfig(runtime->primary, 64, &config);
+        ((InputRemapClass *)runtime)->FUN_00522d00();
+        runtime->InstallConfig(&config, port, player, 0, -1);
+      }
+      NuPadMapPlayerToPort(player, port);
+      NuPadSetConnected(port, 1);
+      return;
+    }
+  }
 }
 // From here: PCSettingsManager (Mac symbols); between pcbatman.cpp and
 // pcapi.cpp by link order, file name unproven.
@@ -10641,8 +10680,6 @@ struct PadAutoCfgRuntime {
   void AutoConfigurePads(i32 count);
 };
 int NuPadGetPort(int i);
-void NuPadMapPlayerToPort(int player, int port);
-void NuPadSetConnected(int pad, char connected);
 
 // 0x006dd150; the legacy keys point straight at it. Name by Mac order
 // (NuFParGetInt, NuFParGetOptionalInt, NuFParGetIntRDP).
@@ -11016,42 +11053,6 @@ extern "C" i32 NuPadReadOutputs(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,
 
 int NuPadGetPort(int i);
 
-// FUNCTION: LEGOBATMAN 0x005235c0
-extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
-  ((pcfull::PC_INPUT_RUNTIME *)g_inputRemap)
-      ->ButtonName(pad, ctrl, g_pcInputName, a3, a4, 1, 1, "()");
-  return g_pcInputName;
-}
-
-void NuPadMapPlayerToPort(int player, int port);
-int NuPadGetPlayer(int pad);
-
-// FUNCTION: LEGOBATMAN 0x00523650
-extern "C" void PcInputLoadPlayerConfigs(i32 player) {
-  pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)g_inputRemap;
-  PC_INPUT_CONFIG config;
-  for (i32 port = 0; port < 14; ++port) {
-    i32 owner = NuPadGetPlayer(port);
-    if (runtime->devices[port].kind != 0 && (owner == -1 || owner == player)) {
-      PC_INPUT_CONFIG *found = runtime->FindConfig(3, port, player);
-      if (found == NULL) {
-        found = runtime->FindConfig(3, port, -1);
-        if (found == NULL) {
-          continue;
-        }
-        runtime->InstallConfig(found, port, player, 1, player);
-        runtime->ExportConfig(port, &config, 1, player, player);
-        runtime->PromoteConfig(runtime->primary, 64, &config);
-        ((InputRemapClass *)runtime)->FUN_00522d00();
-        runtime->InstallConfig(&config, port, player, 0, -1);
-      }
-      NuPadMapPlayerToPort(player, port);
-      NuPadSetConnected(port, 1);
-      return;
-    }
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x005240c0
 extern "C" void NuPadAutoConfigure(i32 count) {
   ((PadAutoCfgRuntime *)g_inputRemap)->AutoConfigurePads(count);
@@ -11091,6 +11092,145 @@ u8 Unk_00524120_s::Get(i32 mode) {
   if (mode == 2)
     result = value;
   return result;
+}
+
+struct CD3DCore {
+  i32 DetermineNominalAspectRatio(unsigned int width,
+                                  unsigned int height) const;
+};
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern CD3DCoreGrab g_d3dCoreGrab;
+
+// FUNCTION: LEGOBATMAN 0x00524140
+void PCSettingsManager::FUN_00524140() {
+  char buf[0x100];
+  HKEY key;
+  unsigned long size;
+  i32 value;
+#ifdef LB1_GOG // GOG's defaults stop at 1024x768
+  screen_width = (u32)((i32)g_d3dCoreGrab.desktop_mode.width) > 1024
+                     ? 1024
+                     : ((i32)g_d3dCoreGrab.desktop_mode.width);
+  screen_height = (u32)((i32)g_d3dCoreGrab.desktop_mode.width) > 1024
+                      ? 768
+                      : ((i32)g_d3dCoreGrab.desktop_mode.height);
+  window_width = 1024;
+  window_height = 768;
+#else
+  struct Res {
+    i32 w, h;
+  };
+  screen_width = ((i32)g_d3dCoreGrab.desktop_mode.width);
+  screen_height = ((i32)g_d3dCoreGrab.desktop_mode.height);
+  *(Res *)&window_width = *(Res *)&screen_width;
+#endif
+  window_left = 0;
+  window_top = 0;
+  screen_refresh_rate = ((i32)g_d3dCoreGrab.desktop_mode.refresh_rate);
+  vertical_sync = 0;
+  fsaa = 0;
+  widescreen = (*(CD3DCore *)&g_d3dCoreGrab)
+                   .DetermineNominalAspectRatio(
+                       ((i32)g_d3dCoreGrab.desktop_mode.width),
+                       ((i32)g_d3dCoreGrab.desktop_mode.height));
+  sfxvolume = 10;
+  master_volume = 10;
+  mouse_sensitivity = 10;
+  texture_quality = 1;
+  force_multithreaded_d3_d = 0;
+  ignore_vendor_presets = 0;
+  f43c = 1;
+  music_volume = 8;
+  music_enabled = 1;
+  invert_y = 0;
+  vibration = 0;
+  bloom_enabled = 1;
+  dof_enabled = 1;
+  f45c = 2;
+  desired_shadow_method = 2;
+  shadows_enabled = 1;
+  f468 = 2;
+  desired_dynamic_light_quality = 2;
+  speed_blur_enabled = 1;
+  process_colour_enabled = 1;
+  edge_aaenabled = 0;
+  ssaoenabled = 0;
+  allow_vendor_extensions = 1;
+  use_hires = 1;
+  use_hires_pending = 1;
+  if (p404 != 0 && f47e != 0) {
+    NuStrCpy(buf, "SOFTWARE\\");
+    NuStrCat(buf, p404);
+    if (RegOpenKeyExA((HKEY)0x80000001, buf, 0, 1, &key) == 0) {
+      size = 4;
+      if (RegQueryValueExA(key, "Hires", 0, 0, (unsigned char *)&value,
+                           &size) == 0) {
+        use_hires = value == 1;
+        use_hires_pending = value == 1;
+      }
+      RegCloseKey(key);
+    }
+  }
+  force_shader_model = 0;
+}
+
+// Writes the settings back to the config file (and the Hires registry value).
+// FUNCTION: LEGOBATMAN 0x00524330
+void PCSettingsManager::FUN_00524330() {
+  char buf[0x100];
+  HKEY key;
+  i32 value;
+  FILE *fp;
+  if (f408 != 0)
+    return;
+  fp = fopen(path, "w");
+  if (fp == 0)
+    return;
+  fprintf(fp, "FileVersion                 %d\n", g_unk0094bb90);
+  fprintf(fp, "ScreenWidth                 %d\n", screen_width);
+  fprintf(fp, "ScreenHeight                %d\n", screen_height);
+  fprintf(fp, "WindowWidth                 %d\n", window_width);
+  fprintf(fp, "WindowHeight                %d\n", window_height);
+  fprintf(fp, "WindowLeft                  %d\n", window_left);
+  fprintf(fp, "WindowTop                   %d\n", window_top);
+  fprintf(fp, "ScreenRefreshRate           %d\n", screen_refresh_rate);
+  fprintf(fp, "VerticalSync                %d\n", vertical_sync);
+  fprintf(fp, "FSAA                        %d\n", fsaa);
+  fprintf(fp, "Widescreen                  %d\n", widescreen);
+  fprintf(fp, "TextureQuality              %d\n", texture_quality);
+  fprintf(fp, "ForceMultithreadedD3D       %d\n", force_multithreaded_d3_d);
+  fprintf(fp, "IgnoreVendorPresets         %d\n", ignore_vendor_presets);
+  fprintf(fp, "SFXVolume                   %d\n", sfxvolume);
+  fprintf(fp, "MusicVolume                 %d\n", music_volume);
+  fprintf(fp, "MasterVolume                %d\n", master_volume);
+  fprintf(fp, "MusicEnabled                %d\n", music_enabled != 0);
+  fprintf(fp, "MouseSensitivity            %d\n", mouse_sensitivity);
+  fprintf(fp, "InvertY                     %d\n", invert_y);
+  fprintf(fp, "Vibration                   %d\n", vibration);
+  fprintf(fp, "BloomEnabled                %d\n", bloom_enabled != 0);
+  fprintf(fp, "DofEnabled                  %d\n", dof_enabled != 0);
+  fprintf(fp, "DesiredShadowMethod         %d\n", desired_shadow_method);
+  fprintf(fp, "ShadowsEnabled              %d\n", shadows_enabled != 0);
+  fprintf(fp, "DesiredDynamicLightQuality  %d\n",
+          desired_dynamic_light_quality);
+  fprintf(fp, "SpeedBlurEnabled            %d\n", speed_blur_enabled != 0);
+  fprintf(fp, "ProcessColourEnabled        %d\n", process_colour_enabled != 0);
+  fprintf(fp, "EdgeAAEnabled               %d\n", edge_aaenabled != 0);
+  fprintf(fp, "SSAOEnabled                 %d\n", ssaoenabled != 0);
+  fprintf(fp, "AllowVendorExtensions       %d\n", allow_vendor_extensions != 0);
+  fprintf(fp, "UseHires                    %d\n", use_hires != 0);
+  fprintf(fp, "UseHiresPending             %d\n", use_hires_pending != 0);
+  fprintf(fp, "ForceShaderModel            %d\n", force_shader_model);
+  if (p404 != 0 && f47e != 0) {
+    NuStrCpy(buf, "SOFTWARE\\");
+    NuStrCat(buf, p404);
+    if (RegOpenKeyExA((HKEY)0x80000001, buf, 0, 2, &key) == 0) {
+      value = use_hires_pending != 0;
+      RegSetValueExA(key, "Hires", 0, 4, (const unsigned char *)&value, 4);
+      RegCloseKey(key);
+    }
+  }
+  fclose(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x005246d0
@@ -11422,14 +11562,7 @@ void PCSettingsManager::FUN_00524df0() {
   }
   Validate();
 }
-
-struct CD3DCore {
-  i32 DetermineNominalAspectRatio(unsigned int width,
-                                  unsigned int height) const;
-};
 struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
-extern CD3DCoreGrab g_d3dCoreGrab;
 
 inline PCSettingsManager::PCSettingsManager() {
   file_version = -1;
@@ -11442,138 +11575,6 @@ inline PCSettingsManager::PCSettingsManager() {
   f473 = 1;
   f47d = 1;
   FUN_00524140();
-}
-
-// FUNCTION: LEGOBATMAN 0x00524140
-void PCSettingsManager::FUN_00524140() {
-  char buf[0x100];
-  HKEY key;
-  unsigned long size;
-  i32 value;
-#ifdef LB1_GOG // GOG's defaults stop at 1024x768
-  screen_width = (u32)((i32)g_d3dCoreGrab.desktop_mode.width) > 1024
-                     ? 1024
-                     : ((i32)g_d3dCoreGrab.desktop_mode.width);
-  screen_height = (u32)((i32)g_d3dCoreGrab.desktop_mode.width) > 1024
-                      ? 768
-                      : ((i32)g_d3dCoreGrab.desktop_mode.height);
-  window_width = 1024;
-  window_height = 768;
-#else
-  struct Res {
-    i32 w, h;
-  };
-  screen_width = ((i32)g_d3dCoreGrab.desktop_mode.width);
-  screen_height = ((i32)g_d3dCoreGrab.desktop_mode.height);
-  *(Res *)&window_width = *(Res *)&screen_width;
-#endif
-  window_left = 0;
-  window_top = 0;
-  screen_refresh_rate = ((i32)g_d3dCoreGrab.desktop_mode.refresh_rate);
-  vertical_sync = 0;
-  fsaa = 0;
-  widescreen = (*(CD3DCore *)&g_d3dCoreGrab)
-                   .DetermineNominalAspectRatio(
-                       ((i32)g_d3dCoreGrab.desktop_mode.width),
-                       ((i32)g_d3dCoreGrab.desktop_mode.height));
-  sfxvolume = 10;
-  master_volume = 10;
-  mouse_sensitivity = 10;
-  texture_quality = 1;
-  force_multithreaded_d3_d = 0;
-  ignore_vendor_presets = 0;
-  f43c = 1;
-  music_volume = 8;
-  music_enabled = 1;
-  invert_y = 0;
-  vibration = 0;
-  bloom_enabled = 1;
-  dof_enabled = 1;
-  f45c = 2;
-  desired_shadow_method = 2;
-  shadows_enabled = 1;
-  f468 = 2;
-  desired_dynamic_light_quality = 2;
-  speed_blur_enabled = 1;
-  process_colour_enabled = 1;
-  edge_aaenabled = 0;
-  ssaoenabled = 0;
-  allow_vendor_extensions = 1;
-  use_hires = 1;
-  use_hires_pending = 1;
-  if (p404 != 0 && f47e != 0) {
-    NuStrCpy(buf, "SOFTWARE\\");
-    NuStrCat(buf, p404);
-    if (RegOpenKeyExA((HKEY)0x80000001, buf, 0, 1, &key) == 0) {
-      size = 4;
-      if (RegQueryValueExA(key, "Hires", 0, 0, (unsigned char *)&value,
-                           &size) == 0) {
-        use_hires = value == 1;
-        use_hires_pending = value == 1;
-      }
-      RegCloseKey(key);
-    }
-  }
-  force_shader_model = 0;
-}
-
-// Writes the settings back to the config file (and the Hires registry value).
-// FUNCTION: LEGOBATMAN 0x00524330
-void PCSettingsManager::FUN_00524330() {
-  char buf[0x100];
-  HKEY key;
-  i32 value;
-  FILE *fp;
-  if (f408 != 0)
-    return;
-  fp = fopen(path, "w");
-  if (fp == 0)
-    return;
-  fprintf(fp, "FileVersion                 %d\n", g_unk0094bb90);
-  fprintf(fp, "ScreenWidth                 %d\n", screen_width);
-  fprintf(fp, "ScreenHeight                %d\n", screen_height);
-  fprintf(fp, "WindowWidth                 %d\n", window_width);
-  fprintf(fp, "WindowHeight                %d\n", window_height);
-  fprintf(fp, "WindowLeft                  %d\n", window_left);
-  fprintf(fp, "WindowTop                   %d\n", window_top);
-  fprintf(fp, "ScreenRefreshRate           %d\n", screen_refresh_rate);
-  fprintf(fp, "VerticalSync                %d\n", vertical_sync);
-  fprintf(fp, "FSAA                        %d\n", fsaa);
-  fprintf(fp, "Widescreen                  %d\n", widescreen);
-  fprintf(fp, "TextureQuality              %d\n", texture_quality);
-  fprintf(fp, "ForceMultithreadedD3D       %d\n", force_multithreaded_d3_d);
-  fprintf(fp, "IgnoreVendorPresets         %d\n", ignore_vendor_presets);
-  fprintf(fp, "SFXVolume                   %d\n", sfxvolume);
-  fprintf(fp, "MusicVolume                 %d\n", music_volume);
-  fprintf(fp, "MasterVolume                %d\n", master_volume);
-  fprintf(fp, "MusicEnabled                %d\n", music_enabled != 0);
-  fprintf(fp, "MouseSensitivity            %d\n", mouse_sensitivity);
-  fprintf(fp, "InvertY                     %d\n", invert_y);
-  fprintf(fp, "Vibration                   %d\n", vibration);
-  fprintf(fp, "BloomEnabled                %d\n", bloom_enabled != 0);
-  fprintf(fp, "DofEnabled                  %d\n", dof_enabled != 0);
-  fprintf(fp, "DesiredShadowMethod         %d\n", desired_shadow_method);
-  fprintf(fp, "ShadowsEnabled              %d\n", shadows_enabled != 0);
-  fprintf(fp, "DesiredDynamicLightQuality  %d\n",
-          desired_dynamic_light_quality);
-  fprintf(fp, "SpeedBlurEnabled            %d\n", speed_blur_enabled != 0);
-  fprintf(fp, "ProcessColourEnabled        %d\n", process_colour_enabled != 0);
-  fprintf(fp, "EdgeAAEnabled               %d\n", edge_aaenabled != 0);
-  fprintf(fp, "SSAOEnabled                 %d\n", ssaoenabled != 0);
-  fprintf(fp, "AllowVendorExtensions       %d\n", allow_vendor_extensions != 0);
-  fprintf(fp, "UseHires                    %d\n", use_hires != 0);
-  fprintf(fp, "UseHiresPending             %d\n", use_hires_pending != 0);
-  fprintf(fp, "ForceShaderModel            %d\n", force_shader_model);
-  if (p404 != 0 && f47e != 0) {
-    NuStrCpy(buf, "SOFTWARE\\");
-    NuStrCat(buf, p404);
-    if (RegOpenKeyExA((HKEY)0x80000001, buf, 0, 2, &key) == 0) {
-      value = use_hires_pending != 0;
-      RegSetValueExA(key, "Hires", 0, 4, (const unsigned char *)&value, 4);
-      RegCloseKey(key);
-    }
-  }
-  fclose(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524fc0

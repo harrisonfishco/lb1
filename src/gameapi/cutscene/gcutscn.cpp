@@ -677,6 +677,26 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 
 // FUNCTION: LEGOBATMAN 0x006c8f90
 static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x006c9130
+void CutSceneRemapFocus(CUT_SCENE_LOAD *scene, VARIPTR *buffer) {
+  CUT_LOAD_LOCATOR *locator;
+  i32 i;
+  if ((scene->version & 0xff) < 5 || scene->camera_system == NULL ||
+      scene->camera_system->focus_state_animation == NULL ||
+      scene->locator_system == NULL) {
+    return;
+  }
+  locator = scene->locator_system->locators;
+  buffer->addr = (buffer->addr + 1) & ~1;
+  scene->focus_indices = (u16 *)buffer->addr;
+  for (i = 0; i < scene->locator_system->count; ++i, ++locator) {
+    if ((scene->locator_system->types[locator->type_index].flags & 8) != 0) {
+      u16 *index = (u16 *)buffer->addr;
+      buffer->addr += 2;
+      *index = (u16)i;
+    }
+  }
+}
 // gameapi/cutscene/gcutscn.cpp: certain range 0x006c9ca0..0x006ceef0.
 
 struct GCutscene;
@@ -1299,6 +1319,38 @@ static i32 CutFindLocatorFunction(char *name) {
     }
   }
   return -1;
+}
+
+// Returns 1-based index of the item with the given type byte, 0 if none.
+// FUNCTION: LEGOBATMAN 0x006ca380
+int FindUnk006ca380Item(Unk006ca380 *o, int type) {
+  int i = 0;
+  if (o->itemCount > 0) {
+    Unk006ca380Item **p = o->items;
+    do {
+      i++;
+      if ((*p)->type == type)
+        return i;
+      p++;
+    } while (i < o->itemCount);
+  }
+  return 0;
+}
+
+// Returns 1-based index of the entry with the given id, 0 if none.
+// FUNCTION: LEGOBATMAN 0x006ca3c0
+int FindUnk006ca3c0Entry(Unk006ca3c0 *o, int id) {
+  int i = 0;
+  if (o->entryCount > 0) {
+    Unk006ca3c0Entry *e = o->entries;
+    do {
+      i++;
+      if (e->id == id)
+        return i;
+      e++;
+    } while (i < o->entryCount);
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006ca3f0
@@ -3958,26 +4010,6 @@ extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 bool IsUnk0094c0bbSet(void);
 void NuStrSubstituteString(char *dst, char *src, char *search,
                            char *replacement);
-// FUNCTION: LEGOBATMAN 0x006c9130
-void CutSceneRemapFocus(CUT_SCENE_LOAD *scene, VARIPTR *buffer) {
-  CUT_LOAD_LOCATOR *locator;
-  i32 i;
-  if ((scene->version & 0xff) < 5 || scene->camera_system == NULL ||
-      scene->camera_system->focus_state_animation == NULL ||
-      scene->locator_system == NULL) {
-    return;
-  }
-  locator = scene->locator_system->locators;
-  buffer->addr = (buffer->addr + 1) & ~1;
-  scene->focus_indices = (u16 *)buffer->addr;
-  for (i = 0; i < scene->locator_system->count; ++i, ++locator) {
-    if ((scene->locator_system->types[locator->type_index].flags & 8) != 0) {
-      u16 *index = (u16 *)buffer->addr;
-      buffer->addr += 2;
-      *index = (u16)i;
-    }
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x006c9bb0
 static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
@@ -4007,38 +4039,6 @@ static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
           (STATE_ANIM *)system->state_animation, relocation_delta);
     }
   }
-}
-
-// Returns 1-based index of the item with the given type byte, 0 if none.
-// FUNCTION: LEGOBATMAN 0x006ca380
-int FindUnk006ca380Item(Unk006ca380 *o, int type) {
-  int i = 0;
-  if (o->itemCount > 0) {
-    Unk006ca380Item **p = o->items;
-    do {
-      i++;
-      if ((*p)->type == type)
-        return i;
-      p++;
-    } while (i < o->itemCount);
-  }
-  return 0;
-}
-
-// Returns 1-based index of the entry with the given id, 0 if none.
-// FUNCTION: LEGOBATMAN 0x006ca3c0
-int FindUnk006ca3c0Entry(Unk006ca3c0 *o, int id) {
-  int i = 0;
-  if (o->entryCount > 0) {
-    Unk006ca3c0Entry *e = o->entries;
-    do {
-      i++;
-      if (e->id == id)
-        return i;
-      e++;
-    } while (i < o->entryCount);
-  }
-  return 0;
 }
 
 // Returns a pointer to flags3 of the matched entry; falls off the end if none.
