@@ -3,10 +3,13 @@
 
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "levels_unk.h"
+#include "worldinfo_unk.h"
 #include <string.h>
 
 struct Slot005010c0 {
@@ -97,41 +100,34 @@ struct nugscn_s;
 struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 struct Cam00705500 *NuDynamicLightAlloc(void);
+// FUNCTION: LEGOBATMAN 0x00500e50
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00500e80
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x00500ea0
+static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00500ee0
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00501070
 static i16 NuACos(f32 cos);
 
+// FUNCTION: LEGOBATMAN 0x005010a0
+static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005010c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps NuACos alive and static.
-i32 Unk_InlineUser_00501070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 
 static __forceinline void Vec4Set_005010c0(f32 *dst, f32 x, f32 y, f32 z,
                                            f32 w) {
   __declspec(align(16)) f32 t[4];
-  t[0] = x;
-  t[1] = y;
-  t[2] = z;
-  t[3] = w;
-  dst[0] = t[0];
-  dst[1] = t[1];
-  dst[2] = t[2];
-  dst[3] = t[3];
-}
-
-static __forceinline i16 Angle_005010c0(f32 sine) {
-  i16 a = 0x4000;
-  a -= (u16)NuASin(sine);
-  return a;
+  NuVec4Set(t, x, y, z, w);
+  NuVec4Copy(dst, t);
 }
 
 static __forceinline void Aim_005010c0(Slot005010c0 **light,
                                        const nuvec_s &colour, f32 sine) {
   *(nuvec_s *)(*light)->v48 = colour;
   Slot005010c0 *o = *light;
-  o->f38 = (f32)Angle_005010c0(sine) * 0.0054931640625;
+  o->f38 = (f32)NuACos(sine) * 0.0054931640625;
   o->f40 = 1.0f;
 }
 
@@ -252,6 +248,82 @@ extern i16 id_POISONBATTRAP;
 extern u16 id_BIGMOWER;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
+
+struct JObj;
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+
+// GLOBAL: LEGOBATMAN 0x009ca23c
+extern GIZMOBLOWUP_s *g_unk009ca23c[9];
+// GLOBAL: LEGOBATMAN 0x009ca264
+extern GIZAIMESSAGE_s *g_unk009ca264[8];
+// GLOBAL: LEGOBATMAN 0x009cee28
+FLIGHTDATA FlightData;
+// GLOBAL: LEGOBATMAN 0x009cf40c
+JObj *g_unk009cf40c;
+// GLOBAL: LEGOBATMAN 0x00ad210c
+extern GIZAIMESSAGESYS_s *gizaimessagesys;
+// GLOBAL: LEGOBATMAN 0x009ce960
+extern nuhspecial_s g_unk009ce960;
+// GLOBAL: LEGOBATMAN 0x009ce994
+extern nuhspecial_s g_unk009ce994;
+// GLOBAL: LEGOBATMAN 0x009ce7a4
+extern nuhspecial_s g_unk009ce7a4;
+// GLOBAL: LEGOBATMAN 0x009ce8c4
+extern nuhspecial_s g_unk009ce8c4;
+// GLOBAL: LEGOBATMAN 0x009ca180
+extern GIZMO_s *g_unk009ca180[12];
+// GLOBAL: LEGOBATMAN 0x0095fb5c
+extern i32 techno_gizmotype_id;
+
+extern u32 g_unk00aca1f8;
+
+// GLOBAL: LEGOBATMAN 0x009ce74c
+extern u8 g_unk009ce74c;
+// GLOBAL: LEGOBATMAN 0x009ce74d
+extern u8 g_unk009ce74d;
+// GLOBAL: LEGOBATMAN 0x009ce74e
+extern u8 g_unk009ce74e;
+// GLOBAL: LEGOBATMAN 0x009ce74f
+extern u8 g_unk009ce74f;
+// GLOBAL: LEGOBATMAN 0x009ce780
+extern u8 g_unk009ce780;
+// GLOBAL: LEGOBATMAN 0x009ce760
+extern i32 g_aabGhostCount;
+struct Unk005014a0Obj;
+// GLOBAL: LEGOBATMAN 0x009ce764
+extern Unk005014a0Obj *g_aabGhosts[7];
+
+GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
+
+// FUNCTION: LEGOBATMAN 0x005013a0
+void ArkhamAsylum_B_Reset(WORLDINFO_s *world) {
+  char name[12];
+  Unk_WorldInfo5220Entry *item = world->p5220->list;
+  g_unk009ce74f = 0;
+  g_unk009ce74c = 0;
+  g_unk009ce74e = 0;
+  g_unk009ce74d = 0;
+  g_unk009ce780 = 0;
+  for (i32 i = 0; item != NULL && i < world->p5220->count; i++, item++) {
+    if (!item->collected) {
+      switch (item->b17) {
+      case 1:
+      case 2:
+      case 3:
+        item->b24 = 0;
+      }
+    }
+  }
+  g_aabGhostCount = 0;
+  for (i32 i = 0; i < 7; i++) {
+    NuSPrintf(name, "GHOST%d", i + 1);
+    ((void **)g_aabGhosts)[i] = GetNamedGameObject(world->aiSys2bf8, name);
+    if (((void **)g_aabGhosts)[i] == NULL)
+      break;
+    g_aabGhostCount++;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005014a0
 void Unk_005014a0(Unk005014a0World *world) {
