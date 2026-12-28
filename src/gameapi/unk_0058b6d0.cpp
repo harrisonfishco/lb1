@@ -403,10 +403,8 @@ struct RTL_FOG_VIEW {
   u8 pad19[7];
   nuvec_s position; // 0x20
 };
-struct ChainNodeB {
-  ChainNodeB *next;
-};
 
+// GLOBAL: LEGOBATMAN 0x02a125cc
 struct ChainPool : ChainOwnerB {
   // Release() with a constant size, as inlined into the class deletes.
   __forceinline void Free(void *p, i32 size) {
@@ -421,22 +419,10 @@ struct ChainPool : ChainOwnerB {
   }
 };
 // GLOBAL: LEGOBATMAN 0x02a125cc
-// SYNTHETIC: LEGOBATMAN 0x00589550 EdClassInterface::`scalar deleting destructor'
 
 extern ChainOwnerB *g_unk02a125cc;
 
-// saga: EdRef::EdRef (0x0079d330, matched in edtools/edtoolsall_unk.cpp).
-struct EdRefConstruct : EdRef {
-  EdRefConstruct(char *type_name, char *member_name, i32 offset,
-                 i32 member_size, i32 member_attributes, EdControl *control,
-                 i32 group);
-  static void *operator new(size_t size);
-  static void operator delete(void *p) {
-    g_unk02a125cc->Release((ChainNodeB *)p, 0x28, 0);
-  }
-};
-
-struct EdRefFog : EdRefConstruct {
+struct EdRefFog : EdRef {
   EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size,
            i32 member_attributes, EdControl *control);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
@@ -467,7 +453,7 @@ struct RTL_LIGHT_VIEW {
   i8 modifier;
 };
 
-struct EdRefRTL : EdRefConstruct {
+struct EdRefRTL : EdRef {
   EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size,
            i32 member_attributes, EdControl *control);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
@@ -556,28 +542,7 @@ char *ChainOwnerB::Alloc(i32 size, i32 clear, i32 a3, i32 a4) {
   return node;
 }
 
-// FUNCTION: LEGOBATMAN 0x00589330
-void ChainOwnerB::Release(ChainNodeB *node, i32 size, char keep) {
-  if (node == NULL)
-    return;
-  i32 m = size - 1;
-  i32 a = ((m <= 0) - 1) & m;
-  i32 rounded = ((a / 32) + 1) * 32;
-  m = rounded - 1;
-  a = ((m <= 0) - 1) & m;
-  i32 idx = a / 32;
-  Unlink((char *)node, rounded);
-  if (idx < 0x8b && keep == 0) {
-    node->next = bucket[idx];
-    bucket[idx] = node;
-    count++;
-    bucket_count[idx]++;
-    return;
-  }
-  i32 r = Fn590ca0(node, rounded);
-  if (r > peak)
-    peak = r;
-}
+// SYNTHETIC: LEGOBATMAN 0x00589330 ChainOwnerB::Release
 struct Unk005896b0 : EdClassInterface {
   virtual ~Unk005896b0();
 };
@@ -652,10 +617,9 @@ i32 EdClassInterface::v29(i32 a) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00589540
 void EdClassInterface::v30() {}
 
-// SYNTHETIC: LEGOBATMAN 0x00589570 EdRefConstruct::operator new
-inline void *EdRefConstruct::operator new(size_t size) {
-  return g_unk02a125cc->Alloc(size, 1, (i32) "EdRef", 0);
-}
+// SYNTHETIC: LEGOBATMAN 0x00589550 EdClassInterface::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x00589570 EdRef::operator new
 
 // FUNCTION: LEGOBATMAN 0x00589590
 void ChainPush(void *p) { ((ChainPool *)g_unk02a125cc)->Free(p, 0x40); }
@@ -712,8 +676,8 @@ Unk005896d0::~Unk005896d0() {}
 // FUNCTION: LEGOBATMAN 0x005896e0
 EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset,
                    i32 member_size, i32 member_attributes, EdControl *control)
-    : EdRefConstruct(type_name, member_name, offset, member_size,
-                     member_attributes, control, 0) {}
+    : EdRef(type_name, member_name, offset, member_size, member_attributes,
+            control, 0) {}
 
 // FUNCTION: LEGOBATMAN 0x00589720
 void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
@@ -807,17 +771,16 @@ void __fastcall FUN_00589920(u32 *prev) {
           ->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
   table->AddType(
       new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
-  table->AddType(
-      new EdRefConstruct("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
-  table->AddType(new EdRefConstruct("Char", "Platform", 0x81, 0, 0x200, 0, 0));
+  table->AddType(new EdRef("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
+  table->AddType(new EdRef("Char", "Platform", 0x81, 0, 0x200, 0, 0));
   table->AddType(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Colour3", "Lo Col", 0x30, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "Multiplier", 0x6c, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "High Time", 0x44, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "High Rand", 0x48, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "Low Time", 0x4c, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "Low Rand", 0x50, 0, 0, 0, 0));
+  table->AddType(new EdRef("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
+  table->AddType(new EdRef("Colour3", "Lo Col", 0x30, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Multiplier", 0x6c, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "High Time", 0x44, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "High Rand", 0x48, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Low Time", 0x4c, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Low Rand", 0x50, 0, 0, 0, 0));
   table->AddType(new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0));
   table->AddType(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0));
   table->AddType(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0));
@@ -829,7 +792,7 @@ void __fastcall FUN_00589920(u32 *prev) {
   table->AddType(new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0));
   table->AddType(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0));
   table->AddType(new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
 
 // The oversized-block half of ChainOwnerB::Release, for 0x6fc0 bytes.
@@ -958,8 +921,8 @@ void RTLHelper::v25() {}
 // FUNCTION: LEGOBATMAN 0x0058a430
 EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset,
                    i32 member_size, i32 member_attributes, EdControl *control)
-    : EdRefConstruct(type_name, member_name, offset, member_size,
-                     member_attributes, control, 0) {}
+    : EdRef(type_name, member_name, offset, member_size, member_attributes,
+            control, 0) {}
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x0058a470
@@ -1069,21 +1032,20 @@ void __fastcall FUN_0058a880(u32 *prev) {
                        ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
   table->AddType(
       new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
-  table->AddType(
-      new EdRefConstruct("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
-  table->AddType(new EdRefConstruct("Char", "Platform", 0x39, 0, 0x200, 0, 0));
+  table->AddType(new EdRef("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
+  table->AddType(new EdRef("Char", "Platform", 0x39, 0, 0x200, 0, 0));
   table->AddType(new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0));
   table->AddType(
       new EdRefFog("Float", "Fog Alpha", 0x80000004, 0, 0x10000000, 0));
-  table->AddType(new EdRefConstruct("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "Fog Start", 0, 0, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "Fog End", 4, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Fog Start", 0, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Fog End", 4, 0, 0, 0, 0));
   table->AddType(new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0));
   table->AddType(
       new EdRefFog("Float", "Haze Density", 0x80000006, 0, 0x10000000, 0));
   table->AddType(new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0));
   table->AddType(new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0));
-  table->AddType(new EdRefConstruct("Float", "Range", 0x1c, 0, 0, 0, 0));
+  table->AddType(new EdRef("Float", "Range", 0x1c, 0, 0, 0, 0));
   table->AddType(new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0));
 }
 

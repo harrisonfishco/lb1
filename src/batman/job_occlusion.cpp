@@ -332,12 +332,6 @@ unsigned char JobOccUnk0073c1f0(const float *item, const float *m, void *buf,
 // FUNCTION: LEGOBATMAN 0x0073c8fa
 void Unk_0073c8fa() {}
 
-// FUNCTION: LEGOBATMAN 0x007958e0
-void Unk_007958e0() {}
-
-// FUNCTION: LEGOBATMAN 0x007958f0
-void Unk_007958f0() {}
-
 // GLOBAL: LEGOBATMAN 0x02a11970
 extern int g_jobOccCubeInitialised;
 
