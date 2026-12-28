@@ -922,7 +922,7 @@ void PlaySfx(char *name, nuvec_s *position);
 i32 GameAudio_GetPlrSfxBits(void *object);
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *position, i32 a);
 void TakeHitRumble(GameObject_s *object);
-extern "C" i32 Player_HasInvincibility(GameObject_s *object);
+i32 Player_HasInvincibility(GameObject_s *object);
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00941744
 extern f32 g_unk00941744;

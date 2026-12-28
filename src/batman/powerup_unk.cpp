@@ -1479,7 +1479,7 @@ void FUN_0048de90(i32 coins, u8 *counts) {
 extern f32 DoubleScoreTime;
 extern i8 (*g_unk00936e68)[4];
 
-extern "C" i32 Player_HasInvincibility(GameObject_s *object);
+i32 Player_HasInvincibility(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 

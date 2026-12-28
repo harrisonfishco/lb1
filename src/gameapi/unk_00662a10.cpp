@@ -74,9 +74,9 @@ void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 i32 NuStrNCat(char *dst, const char *src, i32 n);
 int NuSpecialExistsFn(nuhspecial_s *sp);
-GAMEANIMOBJ_s *GameAnimSet_AddObject(GAMEANIMSET_s *anim_set,
-                                     nuhspecial_s *special, f32 a, f32 b, i32 c,
-                                     i32 d);
+GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
+                                   f32 start, f32 end, i32 append,
+                                   i32 update_range);
 
 // FUNCTION: LEGOBATMAN 0x00662ac0
 GIZMO_s *createGizSpecial(void *unused, char *name) {

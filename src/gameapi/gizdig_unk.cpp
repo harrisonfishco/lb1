@@ -155,7 +155,7 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParPopCom(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
-extern "C" i32 GetSfxId(char *name);
+i32 GetSfxId(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x0063af70
 static GIZDIG_s *GizDigFindByNameUnk0063af70(WORLDINFO_s *world, char *name) {

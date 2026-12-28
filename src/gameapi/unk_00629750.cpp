@@ -543,7 +543,7 @@ struct Unk62a250Anim {
 struct nuinstanim_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
-extern "C" i32 GetSfxId(const char *name);
+i32 GetSfxId(const char *name);
 
 #define ANIM_PTR(ix) (&((Unk62a250Anim *)world->anims)[ix])
 #define DT (((Unk629950Type *)SecurityDoorTypes)[door->type])

@@ -1104,9 +1104,9 @@ void GameAnimSys_ReStoreProgress(GAMEANIMSYS *system, i32 index) {
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
                         i32 report, GIZMOSYS_s *ptr, char *prefix,
                         char *suffix);
-GAMEANIMOBJ_s *GameAnimSet_AddObject(GAMEANIMSET_s *anim_set,
-                                     nuhspecial_s *special, f32 a, f32 b, i32 c,
-                                     i32 d);
+GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
+                                   f32 start, f32 end, i32 append,
+                                   i32 update_range);
 
 // FUNCTION: LEGOBATMAN 0x00605570
 void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,

@@ -2898,7 +2898,7 @@ void GizObstacle_SetDefaultSFXFn_BATMAN(void *world,
                                         struct GIZOBSTACLE_s *obstacle);
 void FUN_004ab800(LEVELDATA_s *level);
 extern "C" void FUN_0063e9b0(struct Unk63e9b0Owner *object);
-extern "C" void _UCToString(void);
+extern "C" void _UCToString(i32 code, char *destination);
 struct ANI3_BUFFER;
 struct NUHGOBJ_EVAL;
 struct NUHGOBJ_JOINT_OVERRIDE;

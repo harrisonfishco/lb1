@@ -4186,7 +4186,7 @@ void GameBlowUpBlownUpFn_Batman(GIZMOBLOWUP_s *blowup) {
   }
 }
 
-extern "C" i32 GetSfxId(const char *name);
+i32 GetSfxId(const char *name);
 
 // from saga-pc legogame/game.cpp
 // FUNCTION: LEGOBATMAN 0x004373d0

@@ -241,7 +241,7 @@ void CharScenes_Init(VARIPTR *buf, VARIPTR *buf_end) {
   memset(area, 0, size);
 }
 
-extern "C" NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
+extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 i32 NuSpecialFind(NUGSCN *scene, NUHSPECIAL *out, char *name, i32 flags);
 
 // Static here (scene in ecx); the Mac name.
@@ -289,7 +289,7 @@ void CharScenes_LevelLoad(CSWORLD *world) {
 
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 i32 NuSpecialDrawAt(NUHSPECIAL *sp, struct numtx_s *mtx);
-void NuGScnRemove(nugscn_s *obj_);
+void NuGScnRemove(nugscn_s *scene);
 
 struct CharSysView {
   char pad0[0x10];

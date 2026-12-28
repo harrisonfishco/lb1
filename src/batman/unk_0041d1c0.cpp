@@ -6349,8 +6349,8 @@ void FUN_00606d60(struct CamPosView *p, nuvec_s *out_);
 void NuMtxPreRotateZ(numtx_s *m, i32 a);
 void FUN_004be180(JObj *object, numtx_s *m);
 void FUN_006928c0(nuvec_s *out, nuvec_s *v, numtx_s *m);
-i32 MatrixReflection(void *matrix, i32 axis, f32 plane, f32 override_plane,
-                     void *out);
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
+                     numtx_s *result);
 
 // FUNCTION: LEGOBATMAN 0x00429ab0
 i32 DrawGameObjectsProcess(void) {

@@ -747,7 +747,7 @@ void SecurityCamera::InitializeLevel(WORLDINFO_s *world) {
 // GLOBAL: LEGOBATMAN 0x009cf698
 extern i32 g_unk009cf698;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 struct GAMESAVE_s;
 // GLOBAL: LEGOBATMAN 0x009c59cc

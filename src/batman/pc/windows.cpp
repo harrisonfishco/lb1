@@ -707,7 +707,7 @@ __declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
 __declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
 }
 extern "C" void *memset(void *dst, int value, unsigned int size);
-i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
+int NuPCCreateWindowFromHWnd(HWND hwnd, int show);
 
 // FUNCTION: LEGOBATMAN 0x00527010
 int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {

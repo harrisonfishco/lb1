@@ -348,12 +348,13 @@ void Backdrop_initLists(u8 *obj) {
   }
 }
 
-extern "C" NULISTLNK *NuListGetHead(NULISTHDR *list);
-extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
-extern "C" NULISTLNK *NuListGetTail(NULISTHDR *list);
+NULISTLNK *NuListGetHead(NULISTHDR *list);
+NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
+NULISTLNK *NuListGetTail(NULISTHDR *list);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
+extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
+                                   nuvec_s *max);
 i32 qrand(void);
 
 // A live piece instance: list link, piece template, owner and draw matrix.

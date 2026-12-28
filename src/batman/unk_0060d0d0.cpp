@@ -479,7 +479,7 @@ extern char ConfigBuffer[];
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 i32 Text_StripComments(char *in, char *out, i32 flag);
 
-extern "C" int NuSpecialExistsFn(void *sp);
+int NuSpecialExistsFn(nuhspecial_s *sp);
 
 extern "C" i32 FindPlatInst(i32 instance);
 
@@ -802,7 +802,7 @@ void LC_AL_shadowtype(NUFPAR *parser) {
   levelconfig_ldata->shadowtype = NuFParGetInt(parser);
 }
 
-extern "C" i32 GetSfxId(char *name);
+i32 GetSfxId(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x0060e3e0
 void LC_AL_music(NUFPAR *parser) {

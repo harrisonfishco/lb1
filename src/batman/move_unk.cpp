@@ -8751,7 +8751,7 @@ void KillRumble(GameObject_s *object);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 void SetFlicker(GameObject_s *object, f32 duration);
-i32 CurrentAnim(void *packet);
+i32 CurrentAnim(ANIMPACKET_s *packet);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 void NewBuzz(nupad_s *pad, float duration, i32 a);
@@ -8761,7 +8761,7 @@ struct GameObject_s;
 struct ANIMPACKET_s;
 void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
                       float speed);
-void NewBuzz(void *pad, f32 time, i32 frames);
+void NewBuzz(nupad_s *pad, float duration, i32);
 
 struct MoveObjectSys {
   char pad0[8];
@@ -9873,7 +9873,7 @@ static void FireBountyHunterRocket(MoveObj *object);
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
-              u16 flags, i32 probe, i32 context);
+              i32 flags, i32 probe, i32 ignored);
 void GameCam_HitJudder(void);
 static void ForcePushed_MoveCode(MoveObj *object);
 
@@ -16302,7 +16302,7 @@ void FUN_005e25e0(GameObject_s *o);
 void FUN_005e3850(struct Unk5e3850Obj *o);
 void FUN_0064b630(char *o, i32 jump);
 
-void FUN_004317e0(char *obj, f32 dt);
+void FUN_004317e0(GameObject_s *object, f32 dt);
 i32 FUN_0065a100(struct Unk65a100Obj *obj, struct Unk65a100Input *input);
 void PushCode(struct PushObj *object, i32 allow_push);
 void FUN_005d0160(char *obj);

@@ -479,7 +479,7 @@ void Areas_ConfigurePlayersAndResidents(variptr_u *buffer) {
 
 typedef struct nugscn_s NUGSCN;
 
-void NuGScnRemove(NUGSCN *scene);
+void NuGScnRemove(nugscn_s *scene);
 i32 Customiser_GetUnk00acacf4(void);
 void CustomiserFlushMaterials(i32 a);
 void FUN_00612c20(struct CustOwner00612c20 *owner);
