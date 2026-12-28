@@ -38,6 +38,12 @@ i32 (*g_unk00ad1dc0)(char *obj) = 0;
 // GLOBAL: LEGOBATMAN 0x00ad1dc4
 i16 (*g_unk00ad1dc4)(void *) = 0;
 
+// FUNCTION: LEGOBATMAN 0x0065c3d0
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x0065c3f0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0065c490
+static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0065c4a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -267,10 +273,7 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32 b);
 // FUNCTION: LEGOBATMAN 0x0065c900
 void FUN_0065c900(Obj0065c900 *o) {
   if (o != 0 && (o->flags & 0x80) != 0) {
-    f32 t = o->f6c;
-    f32 a;
-    *(u32 *)&a = *(u32 *)&t & 0x7fffffff;
-    f32 v = (f32)(a / o->p54->p24->fb0 * 0.15f + 0.25);
+    f32 v = (f32)(NuFabs(o->f6c) / o->p54->p24->fb0 * 0.15f + 0.25);
     if (v > 1.0f) {
       v = 1.0f;
     }
@@ -365,7 +368,7 @@ i32 FUN_0065cad0(struct JObj *object) {
               NuSinApprox(a) * d *
               *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0);
           *(f32 *)(obj + 0x1448) +=
-              NuSinApprox(a + 0x4000) * d *
+              NuCosApprox(a) * d *
               *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0);
           return 1;
         }

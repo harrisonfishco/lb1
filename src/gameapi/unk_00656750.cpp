@@ -1,11 +1,20 @@
 // gameapi/unk_00656750.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include "emptystring_unk.h"
+#include "timer_unk.h"
+#include <stddef.h>
 
 // GLOBAL: LEGOBATMAN 0x00967214
 i32 g_unk00967214 = 1;
@@ -16,6 +25,10 @@ u8 g_unk009672e4 = 40;
 // GLOBAL: LEGOBATMAN 0x009672e8
 u8 g_unk009672e8 = 35;
 
+// FUNCTION: LEGOBATMAN 0x006566a0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00656740
+static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00656750
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -133,7 +146,9 @@ struct LightningManager {
   NUMTL_P *m3dc;
   NUMTL_P *m3e0;
 
+  LightningManager();
   void Init();
+  static void Lightning_Configure(struct WORLDINFO_s *world, char *buffer);
   int Add(void *id, Special00656990 *sp);
   int AddId(void *id);
 };
@@ -194,14 +209,10 @@ void SpecialList00656990::AddHidden(World00656990 *world, char *name) {
   }
 }
 
-struct NUFPAR;
-typedef struct WORLDINFO_s WORLDINFO;
-struct WORLDINFO_s {
-  char pad0[0x53b4];
-  SpecialList00656990 *hidden;
-};
+// WORLDINFO +0x53b4
+#define LIGHTNING_OF(w) (*(SpecialList00656990 **)((u8 *)(w) + 0x53b4))
 i32 NuFParGetWord(struct nufpar_s *);
-WORLDINFO *WorldInfo_CurrentlyLoading(void);
+struct WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 
 struct ParserView {
   char pad0[0x910];
@@ -512,10 +523,10 @@ void Obj00656ce0::Unk_00656f60() {
   } else if (f3d0 > 0.0f) {
     i32 a;
     if (flags & 8) {
-      f32 s = NuSinApprox(0x4000 - (i32)((1.0 - f3d0 / f3d4) * -32768.0));
+      f32 s = NuCosApprox(-(i32)((1.0 - f3d0 / f3d4) * -32768.0));
       a = (i32)((1.0 - (s + 1.0) * 0.5) * 20.0);
     } else if (flags & 4) {
-      f32 s = NuSinApprox(0x4000 - (i32)(f3d0 / f3d4 * -32768.0));
+      f32 s = NuCosApprox(-(i32)(f3d0 / f3d4 * -32768.0));
       a = (i32)((1.0 - (s + 1.0) * 0.5) * 20.0);
     } else {
       a = 0x14;
@@ -527,13 +538,102 @@ void Obj00656ce0::Unk_00656f60() {
 
 // FUNCTION: LEGOBATMAN 0x00657110
 void Unk_00657110(void) {
-  ((ParticleView *)WorldInfo_CurrentlyLoading()->hidden)->flags |= 0x10;
+  ((ParticleView *)LIGHTNING_OF(WorldInfo_CurrentlyLoading()))->flags |= 0x10;
 }
 
 // FUNCTION: LEGOBATMAN 0x00657120
 void ParseHiddenSpecial(ParserView *parser) {
   if (NuFParGetWord((struct nufpar_s *)parser)) {
-    WorldInfo_CurrentlyLoading()->hidden->AddHidden(
-        (World00656990 *)WorldInfo_CurrentlyLoading(), parser->name);
+    LIGHTNING_OF(WorldInfo_CurrentlyLoading())
+        ->AddHidden((World00656990 *)WorldInfo_CurrentlyLoading(),
+                    parser->name);
+  }
+}
+
+typedef struct nufpcomjmp_s {
+  char *fn_name;
+  void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+// GLOBAL: LEGOBATMAN 0x00967218
+extern NUFPCOMJMP Lightning_ConfigKeywords[];
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+
+WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
+int NuAToI(const char *s);
+
+#define LM_OF(w) (*(LightningManager **)((u8 *)(w) + 0x53b4))
+
+// FUNCTION: LEGOBATMAN 0x00657160
+void LMC_AddCutSceneStrike(NUFPAR *parser) {
+  nuhspecial_s special;
+  WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
+  i32 frame = -1;
+  char *special_name = NULL;
+  while (NuFParGetWord(parser)) {
+    if (NuStrIStr(parser->word_buf, "frame") != NULL)
+      frame = NuAToI(parser->word_buf + NuStrLen("frame "));
+    else if (NuStrIStr(parser->word_buf, "special") != NULL)
+      special_name = parser->word_buf + NuStrLen("special ");
+  }
+  if (frame != -1) {
+    if (special_name != NULL) {
+      NuSpecialFind(world->scn140, &special, special_name, 0);
+      LM_OF(world)->Add((void *)frame, (Special00656990 *)&special);
+      return;
+    }
+    LightningManager *lm = LM_OF(world);
+    if (lm->count < 32) {
+      lm->e[lm->count].id = (void *)frame;
+      lm->count++;
+    }
+  }
+}
+
+struct LightningMtlView {
+  char pad0[0x3dc];
+  void *mtl_a;
+  void *mtl_b;
+  void DestroyMtls();
+};
+
+// FUNCTION: LEGOBATMAN 0x00657260
+LightningManager::LightningManager() { Init(); }
+
+// FUNCTION: LEGOBATMAN 0x00657270
+void LightningMtlView::DestroyMtls() {
+  if (mtl_b != NULL) {
+    NuMtlDestroy((MtlFlags *)mtl_b);
+  }
+  if (mtl_a != NULL) {
+    NuMtlDestroy((MtlFlags *)mtl_a);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006572a0
+void LightningManager::Lightning_Configure(WORLDINFO_s *world, char *buffer) {
+  if (LM_OF(world) == NULL) {
+    NUFPAR *parser = NuFParCreateMem("lightning", buffer, 0xffff);
+    if (parser != NULL) {
+      NuFParPushCom(parser, Lightning_ConfigKeywords);
+      while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser)) {
+          if (NuStrICmp(parser->word_buf, "lightning_start") == 0) {
+            LightningManager *lm = (LightningManager *)GameBufferAlloc(
+                &world->buf104, &world->bufEnd108, 0x3e4);
+            LM_OF(world) = lm != NULL ? (lm->Init(), lm) : NULL;
+          } else if (NuStrICmp(parser->word_buf, "lightning_end") == 0) {
+            break;
+          } else if (LM_OF(world) != NULL) {
+            NuFParInterpretWord(parser);
+          }
+        }
+      }
+      NuFParDestroy(parser);
+    }
   }
 }

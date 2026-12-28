@@ -46,22 +46,3 @@ void Status_LoadVec(void) {
 
 // FUNCTION: LEGOBATMAN 0x00478190
 void Unk_00478190(void) {}
-
-// FUNCTION: LEGOBATMAN 0x004781a0
-static f32 NuFabs(f32 f);
-// FUNCTION: LEGOBATMAN 0x004781c0
-static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00478210
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x004782d0
-static f32 NuCosApprox(i32 angle);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_status_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-}
