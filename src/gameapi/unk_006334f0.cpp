@@ -83,14 +83,14 @@ i32 (*g_unk00acd9c0)(Pk6352d0Obj *, f32 *);
 f32 g_unk00acd9c4[2] = {0};
 // GLOBAL: LEGOBATMAN 0x00acd9cc
 i32 g_unk00acd9cc = 0;
+// FUNCTION: LEGOBATMAN 0x006334f0
+static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00633590
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006335a0
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x006335c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x006334f0
-static f32 NuSinApprox(i32 angle);
 // from saga-pc legoapi/gizmopickups.cpp (PickupSetRotationX)
 // FUNCTION: LEGOBATMAN 0x006335e0
 static void PickupSetRotationX(f32 *matrix, i32 angle) {
@@ -109,14 +109,8 @@ static void PickupSetRotationX(f32 *matrix, i32 angle) {
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00633670
-static void NuMtxSetRotationYInline(f32 *m, i32 a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00633710
-static void NuMtxRotateYInline(f32 *m, i32 a);
-// FUNCTION: LEGOBATMAN 0x006337e0
-static void NuMtxRotateZInline(f32 *m, i32 a);
 
 typedef struct GIZMOPICKUPPROGRESS_s {
   u32 collected[16]; // 0x00
@@ -130,6 +124,12 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 struct GIZMOPICKUPSYS_s;
+// FUNCTION: LEGOBATMAN 0x00633670
+static void NuMtxSetRotationYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x00633710
+static void NuMtxRotateYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x006337e0
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x006338b0
 void Unk_006338b0(GIZMOPICKUPSYS_s *value) { GizmoPickupSys = value; }

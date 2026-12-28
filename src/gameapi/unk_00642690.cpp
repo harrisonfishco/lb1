@@ -68,20 +68,21 @@ i32 (*CanSuperCarryFn)(GameObject_s *object) = 0;
 // GLOBAL: LEGOBATMAN 0x00ad10a4
 i32 g_unk00ad10a4 = 0;
 
+// Keeps the NuASin copy above alive.
+i32 Unk_InlineUser_NuASin_006426e0(f32 a) { return NuASin(a); }
+float NuFmod(float a, float b);
 // FUNCTION: LEGOBATMAN 0x00642690
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x006426b0
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x006426e0
 static i16 NuASin(f32 sin);
-// FUNCTION: LEGOBATMAN 0x006428d0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_006426e0(f32 a) { return NuASin(a); }
 // FUNCTION: LEGOBATMAN 0x00642820
 static f32 NuSinApprox(i32 angle);
-float NuFmod(float a, float b);
+// FUNCTION: LEGOBATMAN 0x006428c0
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x006428d0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x006428f0
 void FUN_006428f0(i32 flag, f32 s) {
@@ -676,8 +677,6 @@ void FUN_00643aa0(char *obj, void *m, nuvec_s *out) {
   }
   NuMtxRotateY((numtx_s *)m, s9ca);
 }
-// FUNCTION: LEGOBATMAN 0x006428c0
-static f32 NuCosApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x00643d10
 void FUN_00643d10(char *obj, f32 *out, f32 offset) {

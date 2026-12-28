@@ -26,12 +26,6 @@
 #include "timer_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
-// FUNCTION: LEGOBATMAN 0x006393e0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00639330
-static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x006393d0
-static f32 NuCosApprox(i32 angle);
 
 // The rest of this TU is saga legoapi/characters/core/playeritems.cpp
 // (FaceOpponent onwards are in playeritems_unk.cpp for now).
@@ -47,6 +41,12 @@ struct GameObject_s;
 BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *obj, f32 range,
                                     f32 extra_radius, f32 c, i32 type, i32 e,
                                     i32 f, i32 g, i32 h, i32 i, i32 j);
+// FUNCTION: LEGOBATMAN 0x00639330
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x006393d0
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x006393e0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Batman's form of saga move.cpp's SelectOpponent, results in a context
 // struct; flags 1 = characters, 2 = blowups.

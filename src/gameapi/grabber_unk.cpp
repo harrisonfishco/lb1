@@ -6,7 +6,6 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/sfx_id.h"
-#include "emptystring_unk.h"
 #include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).

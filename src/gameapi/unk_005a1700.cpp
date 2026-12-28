@@ -5,9 +5,6 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "emptystring_unk.h"
 
-// FUNCTION: LEGOBATMAN 0x005a1700
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 #include "../batman/leveldata_unk.h"
 #include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/common.h"
@@ -62,7 +59,6 @@ f32 GameCamShakeRetarget = 0.025f;
 f32 GameCamShakeDirSeek = 10.0f;
 // GLOBAL: LEGOBATMAN 0x0095f678
 f32 GameCamShakeOffsetSeek = 2.0f;
-
 // FUNCTION: LEGOBATMAN 0x005a1650
 static f32 NuFabs(f32 f);
 
@@ -101,6 +97,8 @@ NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f},
 f32 PP_dist = 5.0f;
 
 struct GAMECAMERA_s;
+// FUNCTION: LEGOBATMAN 0x005a1700
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x005a1720
 void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
   GAMECAMERA_s *cam = (GAMECAMERA_s *)cam_;

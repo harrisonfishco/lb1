@@ -104,10 +104,10 @@ struct WORLDINFO_s {
   void *cutscene_sys; // 0x2af0
   void *rtl_set;      // 0x2af4
   u8 pad5c[0x2b04 - 0x2af8];
-  LEVEL_OBJECT_RUNTIME_s *lev_objs; // 0x2b04, saga name
-  u8 pad6[0x2b0c - 0x2b08];
-  GIZMOSYS_s *gizmoSys2b0c; // 0x2b0c
-  void *p2b10;              // 0x2b10
+  LEVEL_OBJECT_RUNTIME_s *lev_objs;    // 0x2b04, saga name
+  struct nugspline_s **camera_splines; // 0x2b08
+  GIZMOSYS_s *gizmoSys2b0c;            // 0x2b0c
+  void *p2b10;                         // 0x2b10
   u8 pad7[0x2bec - 0x2b14];
   struct CHARPLATFORMSYS_s *char_platform_sys; // 0x2bec
   u8 pad7b[0x2bf8 - 0x2bf0];
@@ -124,7 +124,8 @@ struct WORLDINFO_s {
   i32 zipup_count;              // 0x479c
   struct TUBE_s *tubes;         // 0x47a0
   i32 tube_count;               // 0x47a4
-  u8 pad47a8[0x47b4 - 0x47a8];
+  u8 pad47a8[0x47b0 - 0x47a8];
+  struct DOOR_s *start_door;                         // 0x47b0
   struct GIZOBSTACLESYS_s *giz_obstacle_sys;         // 0x47b4
   struct GIZBUILDITSYS_s *giz_buildit_sys;           // 0x47b8
   struct GIZFORCESYS_s *giz_force_sys;               // 0x47bc
