@@ -530,7 +530,7 @@ extern variptr_u characterbuffer_end;
 extern VARIPTR characterbuffer_base;
 
 // FUNCTION: LEGOBATMAN 0x0041d780
-i32 Unk0041d780(void) {
+static i32 Unk0041d780(void) {
   return (*(i32 *)&characterbuffer_end) - (*(i32 *)&characterbuffer_base);
 }
 
@@ -540,6 +540,10 @@ i32 CollectionCheckUnk0041d790(i32 id) { return id == 2; }
 
 // FUNCTION: LEGOBATMAN 0x0041d7a0
 i32 Collection_CheckDrivingVehicleFn(i32 id) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk0041d780();
+  }
   if (((GCDATA *)GCDataList)[id].floating || ((GCDATA *)GCDataList)[id].flying)
     return 0;
   return 1;

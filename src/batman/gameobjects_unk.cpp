@@ -1848,8 +1848,14 @@ struct GameObject_s {
   i16 character_id; // 0x15b0
 };
 
+static void Unk_004a6250(void);
+
 // FUNCTION: LEGOBATMAN 0x004a5ac0
 void Tag_Check(GameObject_s *object) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004a6250();
+  }
   GameObject_s *from = NULL;
   GameObject_s *to = NULL;
   i32 result;
@@ -2035,7 +2041,7 @@ draw:
 }
 
 // FUNCTION: LEGOBATMAN 0x004a6250
-void Unk_004a6250(void) {}
+static void Unk_004a6250(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004a6260
 void Unk_004a6260(i32 a, i32 b) {}

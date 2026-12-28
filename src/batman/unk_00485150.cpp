@@ -542,8 +542,14 @@ static void GizBombGens_StoreProgress(void *world, void *system_ptr,
   }
 }
 
+static void Unk_00486000(void);
+
 // FUNCTION: LEGOBATMAN 0x00485e90
 ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00486000();
+  }
   // GLOBAL: LEGOBATMAN 0x0093e134
   static char *name = "BombGenerator";
   // GLOBAL: LEGOBATMAN 0x009c6240
@@ -586,4 +592,4 @@ ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00486000
-void Unk_00486000(void) {}
+static void Unk_00486000(void) {}

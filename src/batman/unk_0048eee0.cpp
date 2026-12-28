@@ -1238,8 +1238,14 @@ static void GizPanel_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
+static void Unk_004916b0(void);
+
 // FUNCTION: LEGOBATMAN 0x00491540
 ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004916b0();
+  }
   // GLOBAL: LEGOBATMAN 0x009c8f50
   static ADDGIZMOTYPE addtype;
 
@@ -1280,4 +1286,4 @@ ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004916b0
-void Unk_004916b0(void) {}
+static void Unk_004916b0(void) {}

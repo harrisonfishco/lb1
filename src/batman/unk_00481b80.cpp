@@ -1482,8 +1482,14 @@ void FUN_0063fc80(struct Unk_0063fc80Owner *o, struct Unk_0063fc80Src *s,
 void Unk_0063fc20(struct Unk_0063fc20Obj *o, struct Unk_0063fc20Vec *v);
 void Light_SetBit0(struct LightView_0063fc00 *l, i32 on);
 
+static void Unk_00485140(void);
+
 // FUNCTION: LEGOBATMAN 0x00484f20
 static void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00485140();
+  }
   nuvec_s color;
   i32 id = -1;
   i32 on = 0;
@@ -1571,4 +1577,4 @@ GIZACTIONDEFN_s g_gizActionDefs[38] = {
 void SetGizActionDefsDefault(void) { SetGizActionDefs(g_gizActionDefs); }
 
 // FUNCTION: LEGOBATMAN 0x00485140
-void Unk_00485140(void) {}
+static void Unk_00485140(void) {}

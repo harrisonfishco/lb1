@@ -565,12 +565,16 @@ void SecurityCamera::FUN_00513240() {
 }
 
 // FUNCTION: LEGOBATMAN 0x005133e0
-void __fastcall Unk_005133e0(f32 *m) {
+static void __fastcall Unk_005133e0(f32 *m) {
   NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
 }
 
 // FUNCTION: LEGOBATMAN 0x005133f0
 void *FUN_005133f0(const char *a, const char *b, int c) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_005133e0(0);
+  }
   return DynamicMaterialManager::m_oSingleton.GetMaterial(a, b, c);
 }
 
@@ -1302,12 +1306,16 @@ void ShopComputer::LoadSettings(char *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00516690
-void __fastcall Unk_00516690(f32 *m) {
+static void __fastcall Unk_00516690(f32 *m) {
   Unk_00514520(m, ((f32 *)&vumtx_identity));
 }
 
 // FUNCTION: LEGOBATMAN 0x005166a0
 void ShopComputer::InitializePerm(char *name, variptr_u *buf, variptr_u *end) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00516690(0);
+  }
   f37c = 0.0f;
   f380 = 0.0f;
   i344 = 0;

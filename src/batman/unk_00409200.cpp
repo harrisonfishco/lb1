@@ -823,12 +823,18 @@ void FUN_0040a6b0(char *a, char *objs) {
   }
 }
 
+static void Unk_0040a850(void);
+
 // FUNCTION: LEGOBATMAN 0x0040a820
 void *FUN_0040a820(void *a, void *b) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_0040a850();
+  }
   void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x4b04);
   FUN_00409230((char *)p);
   return p;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040a850
-void Unk_0040a850(void) {}
+static void Unk_0040a850(void) {}

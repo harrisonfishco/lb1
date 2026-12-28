@@ -1212,7 +1212,7 @@ extern i32 CHARACTERBUFFERSIZE;
 i32 InteractiveDisplay::m_bForceAllVisible = 0;
 
 // FUNCTION: LEGOBATMAN 0x004a64a0
-i32 Unk_004a64a0(void) {
+static i32 Unk_004a64a0(void) {
   if (0) {
     // Something in this object calls these and the call is optimised out: the
     // original has a copy of each. Which function it is isn't known.
@@ -1222,18 +1222,26 @@ i32 Unk_004a64a0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004a64b0
-i32 Unk_004a64b0(void) {
+static i32 Unk_004a64b0(void) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004a64a0();
+  }
   return characterbuffer_end.addr - characterbuffer_base.addr;
 }
 
 // FUNCTION: LEGOBATMAN 0x004a64c0
-i32 Unk_004a64c0(void) { return CHARACTERBUFFERSIZE; }
+static i32 Unk_004a64c0(void) { return CHARACTERBUFFERSIZE; }
 
 // FUNCTION: LEGOBATMAN 0x004a64d0
 void Unk_004a64d0(void) { InteractiveDisplay::m_bForceAllVisible = 1; }
 
 // FUNCTION: LEGOBATMAN 0x004a64e0
 static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004a64c0();
+  }
   i32 count;
   i32 i;
   if (id == -1) {
@@ -1310,6 +1318,10 @@ void Unk_004a6260(i32 a, i32 b);
 // FUNCTION: LEGOBATMAN 0x004a6580
 void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level,
                            i32 mode) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004a64b0();
+  }
   i32 idx;
   u32 flags;
   i32 i;
@@ -5743,9 +5755,21 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 #define LEVF(off, T) (*(T *)((char *)world->current_level + (off)))
 #define AREAF(off, T) (*(T *)((char *)world->area + (off)))
 
+static void Unk_004aed70(void);
+
+static void Unk_004aed80(void);
+
 // WorldInfo_Load
 // FUNCTION: LEGOBATMAN 0x004adf10
 void WorldInfo_Load(WORLDINFO_s *world) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004aed80();
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004aed70();
+  }
   char path[256];
   char ai_name[32];
   char title_light_path[] = "levels\\titles\\titles";
@@ -6049,7 +6073,7 @@ void WorldInfo_Load(WORLDINFO_s *world) {
 #undef AREAF
 
 // FUNCTION: LEGOBATMAN 0x004aed70
-void Unk_004aed70(void) {}
+static void Unk_004aed70(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004aed80
-void Unk_004aed80(void) {}
+static void Unk_004aed80(void) {}

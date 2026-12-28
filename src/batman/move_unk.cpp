@@ -7699,10 +7699,14 @@ static void FUN_004c5300(Unk4c5300Obj *obj) {
 #define JF(T, o) (*(T *)(obj + (o)))
 
 // FUNCTION: LEGOBATMAN 0x004c56d0
-i32 Unk_004c56d0(void) { return 0; }
+static i32 Unk_004c56d0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x004c56e0
 i32 FUN_004c56e0(char *obj) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004c56d0();
+  }
   char *q = *(char **)(*(char **)(obj + 0x50) + 0xc);
   if (*(i32 *)(q + 0xb8) == 0 && *(i32 *)(q + 0xd4) == 0) {
     return 0;

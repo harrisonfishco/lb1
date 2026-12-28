@@ -3246,11 +3246,17 @@ extern i32 CUTSTOPGAME;
 
 extern CutDrawSystem g_unk00936f04;
 
+static void Unk_004f9840(void);
+
 // The start-up screens: shows the legal/logo objects, each faded in, held and
 // faded out in turn, while Unk_004f7d80 loads the permanent data in the
 // background. Without them the data is loaded in the foreground.
 // FUNCTION: LEGOBATMAN 0x004f84b0
 void FUN_004f84b0(void) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004f9840();
+  }
   WORLDINFO_s *world;
   FUN_004f53f0();
   CreateFadeMaterials();
@@ -3504,4 +3510,4 @@ void FUN_004f84b0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004f9840
-void Unk_004f9840(void) {}
+static void Unk_004f9840(void) {}

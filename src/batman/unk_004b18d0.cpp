@@ -2358,8 +2358,14 @@ static void FUN_004b5d20(MENU *menu) {
   }
 }
 
+static void Unk_004b5e70(void);
+
 // FUNCTION: LEGOBATMAN 0x004b5d80
 static void MenuE3DrawConfirmReset(MENU *menu) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004b5e70();
+  }
   i32 alpha = (i32)((f32)MenuA * g_unk009cadec);
   menu->draw_y = g_unk00941054 - menu->centre_offset;
   SmartTextEx("Are You Sure?", 0.0f, g_unk00941528, g_unk0094152c, 0.6f, 0.6f,
@@ -2369,4 +2375,4 @@ static void MenuE3DrawConfirmReset(MENU *menu) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004b5e70
-void Unk_004b5e70(void) {}
+static void Unk_004b5e70(void) {}

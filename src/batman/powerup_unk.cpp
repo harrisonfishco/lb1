@@ -1887,9 +1887,15 @@ void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
   }
 }
 
+static void Unk_0048eed0(void);
+
 // FUNCTION: LEGOBATMAN 0x0048ee10
 void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
                   float f6) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_0048eed0();
+  }
   for (int i = 0; i < 4; i++) {
     int idx = CoinTab[i];
     for (int j = 0; j < counts[idx]; j++) {
@@ -1902,4 +1908,4 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
 }
 
 // FUNCTION: LEGOBATMAN 0x0048eed0
-void Unk_0048eed0(void) {}
+static void Unk_0048eed0(void) {}

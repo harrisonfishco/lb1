@@ -6486,9 +6486,15 @@ i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
   return 1;
 }
 
+static void Unk_0044c550(void);
+
 // from saga-pc legogame/gameai.cpp
 // FUNCTION: LEGOBATMAN 0x0044c4d0
 void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_0044c550();
+  }
   AI_CONTROL_SYSTEM *system =
       (AI_CONTROL_SYSTEM *)AISysBufferAlloc(buffer, end, sizeof(*system));
   if (system != NULL) {
@@ -6504,4 +6510,4 @@ void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0044c550
-void Unk_0044c550(void) {}
+static void Unk_0044c550(void) {}

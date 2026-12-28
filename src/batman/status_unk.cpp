@@ -35,8 +35,14 @@ extern i32 g_unk00ad1fd8;
 extern i32 g_unk00ad1fdc;
 void edSpline_RegisterSplineTypes(struct IndexEntryView *entries);
 
+static void Unk_00478190(void);
+
 // FUNCTION: LEGOBATMAN 0x00478140
 void Status_LoadVec(void) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00478190();
+  }
   edSpline_RegisterSplineTypes(dat_0093d674);
   g_unk00ad1fdc = dat_009c61d8[1];
   dat_00ad1fd0 = dat_009c61d8[2];
@@ -45,4 +51,4 @@ void Status_LoadVec(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00478190
-void Unk_00478190(void) {}
+static void Unk_00478190(void) {}

@@ -542,8 +542,14 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
 
+static void Unk_004b7af0(void);
+
 // FUNCTION: LEGOBATMAN 0x004b7950
 void FUN_004b7950(Unk4b7950Arg *system) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004b7af0();
+  }
   Unk4b7890Player *target;
   Unk4b7890Player *candidate;
   u64 mask;
@@ -589,4 +595,4 @@ void FUN_004b7950(Unk4b7950Arg *system) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004b7af0
-void Unk_004b7af0(void) {}
+static void Unk_004b7af0(void) {}

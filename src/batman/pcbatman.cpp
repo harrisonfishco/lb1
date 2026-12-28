@@ -1978,10 +1978,16 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
   PcInputResetMouseMotion();
 }
 
+static void Unk_004086f0(void);
+
 // FUNCTION: LEGOBATMAN 0x004086c0
 void PcControlInit(i32 a, i32 b, i32 c, u8 d) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004086f0();
+  }
   PcControlScreen.Initialize(a, b, c, d);
 }
 
 // FUNCTION: LEGOBATMAN 0x004086f0
-void Unk_004086f0(void) {}
+static void Unk_004086f0(void) {}

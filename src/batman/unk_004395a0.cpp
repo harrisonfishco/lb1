@@ -623,8 +623,14 @@ void AddRipple(struct RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth,
                f32 lifetime, f32 delay, u32 start_color, u32 end_color,
                i32 flags, void *material, NUVEC *velocity);
 
+static void Unk_0043a810(void);
+
 // FUNCTION: LEGOBATMAN 0x0043a110
 void AddSurfaceRipples(GameObject_s *obj) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_0043a810();
+  }
   Obj0043a110 *object = (Obj0043a110 *)obj;
 #define RIPPLE_WORLD ((World0043a110 *)WORLD)
   NUVEC position;
@@ -754,6 +760,6 @@ void AddSurfaceRipples(GameObject_s *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0043a810
-void Unk_0043a810(void) {}
+static void Unk_0043a810(void) {}
 // GLOBAL: LEGOBATMAN 0x00966a78
 extern u16 *g_unk00966a78;

@@ -1348,7 +1348,7 @@ extern "C" void Arcade_DrawEndMenu(MENU *menu) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00494450
-void Unk_00494450(void) {
+static void Unk_00494450(void) {
   g_unk009c9170 = 0;
   g_unk009c916c = *(char *)(((char *)LDataList) + hub_new_level * 0x150 + 0xab);
   g_unk009c9088 = *(char *)((char *)ADataList + g_unk009c916c * 0xbc + 0x8e);
@@ -1370,6 +1370,10 @@ i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, short *out, int *a,
 
 // FUNCTION: LEGOBATMAN 0x004944b0
 static void HubDrawBonusModeMenu(i32 selected, f32 alpha) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00494450();
+  }
   if (g_unk009c90a4 != 0) {
     HubDrawArcadeMenu(selected, alpha);
     return;

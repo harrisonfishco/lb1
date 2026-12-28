@@ -2420,8 +2420,14 @@ static __forceinline void UgoRidePosition(UgoObj *object, nuvec_s *position) {
     *position = object->upper_position;
 }
 
+static void Unk_00443b90(void);
+
 // FUNCTION: LEGOBATMAN 0x00441740
 void UpdateGameObjects(WORLDINFO_s *world) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00443b90();
+  }
   nuvec_s position;
   nuvec_s delta;
   ADDGAMEMSG message;
@@ -3005,7 +3011,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00443b90
-void Unk_00443b90(void) {}
+static void Unk_00443b90(void) {}
 
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
