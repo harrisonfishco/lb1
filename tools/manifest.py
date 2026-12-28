@@ -104,14 +104,8 @@ LAYOUT_EXEMPT = {
         "54 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
     "src/batman/levels_unk.cpp":
         "135 matched functions in 10 runs of the exe with 2926 functions of 125 other files between them",
-    "src/batman/nuwin32_unk.cpp":
-        "21 matched functions in 2 runs of the exe with 13 functions of 1 other file between them",
-    "src/batman/players_unk.cpp":
-        "107 matched functions in 10 runs of the exe with 3357 functions of 136 other files between them",
     "src/batman/text_unk.cpp":
         "29 matched functions in 5 runs of the exe with 3093 functions of 139 other files between them",
-    "src/batman/unk_00512530.cpp":
-        "4 matched functions in 2 runs of the exe with 4 functions of 1 other file between them",
     "src/batman/unk_0053a4b0.cpp":
         "29 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
     "src/gameapi/gamelib/terrain.c":

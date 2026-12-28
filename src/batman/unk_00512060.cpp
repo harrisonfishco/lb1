@@ -181,34 +181,3 @@ void LightFlickerOverlay::Render() {
   f22c = 0.0f;
   RenderBackground(0, 0, 0, mtl);
 }
-
-// Mac: LoadScreenDisplay (same file on the Mac, right after
-// LightFlickerOverlay).
-class LoadScreenDisplay : public InteractiveDisplay {
-public:
-  void Unk00512560();
-  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
-  virtual void Update(f32 dt);
-  virtual void Render();
-};
-
-// FUNCTION: LEGOBATMAN 0x00512560
-void LoadScreenDisplay::Unk00512560() { f22c += 0.05f; }
-
-// FUNCTION: LEGOBATMAN 0x00512580
-void LoadScreenDisplay::InitializePerm(char *name, variptr_u *buf,
-                                       variptr_u *end) {
-  LoadSettings(name);
-  InteractiveDisplay::InitializePerm(name, buf, end);
-}
-
-// FUNCTION: LEGOBATMAN 0x005125b0
-void LoadScreenDisplay::Update(f32 dt) { InteractiveDisplay::Update(dt); }
-
-// FUNCTION: LEGOBATMAN 0x005125d0
-void LoadScreenDisplay::Render() {
-  f22c = 0.0f;
-  RenderBackground(0, 0, 0, 0);
-  f22c += 0.05f;
-  m_bForceAllVisible = 0;
-}

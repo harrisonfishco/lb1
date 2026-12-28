@@ -899,14 +899,12 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
   char name[64];
   i32 i;
   u32 size;
-// WORLDINFO +0x2b08, saga camera_splines.
-#define splines (*(nugspline_s ***)world->pad6)
 
   world->buf104.addr = (world->buf104.addr + 3u) & ~3u;
-  splines = (nugspline_s **)world->buf104.void_ptr;
-  size = LEVELSPLINECOUNT * sizeof(*splines);
+  world->camera_splines = (nugspline_s **)world->buf104.void_ptr;
+  size = LEVELSPLINECOUNT * sizeof(*world->camera_splines);
   world->buf104.addr += size;
-  memset(splines, 0, size);
+  memset(world->camera_splines, 0, size);
   if (LevSplList == NULL) {
     return;
   }
@@ -921,16 +919,17 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
     scene =
         *(LevSplList[i].scene != NULL ? LevSplList[i].scene : &world->scn140);
     if (scene != NULL) {
-      splines[i] =
+      world->camera_splines[i] =
           (nugspline_s *)edSpline_SplineFind(world, (char *)LevSplList[i].name);
-      if (splines[i] != NULL) {
+      if (world->camera_splines[i] != NULL) {
         if (LevSplList[i].min_points > 0 &&
-            splines[i]->length < LevSplList[i].min_points) {
-          splines[i] = NULL;
+            world->camera_splines[i]->length < LevSplList[i].min_points) {
+          world->camera_splines[i] = NULL;
         } else if (LevSplList[i].max_points > 0 &&
                    LevSplList[i].max_points >= LevSplList[i].min_points &&
-                   splines[i]->length > LevSplList[i].max_points) {
-          splines[i] = NULL;
+                   world->camera_splines[i]->length >
+                       LevSplList[i].max_points) {
+          world->camera_splines[i] = NULL;
         }
       }
     }
@@ -945,13 +944,12 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
       if (name[0] != '\0') {
         spline = NuSplineFind(scene, name);
         if (spline != NULL && spline->length >= 2) {
-          splines[levspl_i_start] = spline;
+          world->camera_splines[levspl_i_start] = spline;
           if (levspl_i_startcam != -1) {
-            splines[levspl_i_startcam] = NULL;
+            world->camera_splines[levspl_i_startcam] = NULL;
           }
         }
       }
     }
   }
-#undef splines
 }

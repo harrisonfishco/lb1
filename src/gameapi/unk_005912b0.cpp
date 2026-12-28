@@ -101,8 +101,6 @@ template <> i32 AtlAlignUp<i32>(i32 n, u32 nAlign);
 #pragma optimize("", on)
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00590be0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct ThingProcessData {
   u32 u00;
@@ -129,6 +127,8 @@ struct Unk_00590c20_s {
   i32 value; // 0xc
   i32 Get();
 };
+// FUNCTION: LEGOBATMAN 0x00590be0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // A set flag bit switches the action off.
 // FUNCTION: LEGOBATMAN 0x00590c00

@@ -17,9 +17,6 @@
 #include "gizmo_unk.h"
 #include "playerprogress_unk.h"
 #include <stddef.h>
-
-// FUNCTION: LEGOBATMAN 0x006162c0
-static f32 NuSinApprox(i32 angle);
 extern nuvec_s v000;
 struct MINICAM_SUBTITLE_s {
   i16 id; // 0x00
@@ -206,18 +203,18 @@ void Hint_CancelCurrent(void);
 
 extern i32 MiniCutCam;
 
-// FUNCTION: LEGOBATMAN 0x00616280
-static f32 NuFdiv(f32 a, f32 b);
-
-// FUNCTION: LEGOBATMAN 0x00616360
-static f32 NuCosApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x00616370
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 #include <string.h>
 union MINICAM;
 // GLOBAL: LEGOBATMAN 0x00acb130
 extern MINICAM MiniCam;
+// FUNCTION: LEGOBATMAN 0x00616280
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x006162c0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00616360
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x00616370
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x00616390
 void FUN_00616390(void) { memset(((char *)&MiniCam), 0, 0x540); }

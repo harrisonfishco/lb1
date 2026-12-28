@@ -17,8 +17,10 @@
 
 #include <rpcsal.h>
 
+#include "../../nu2api/nucore/numem.h"
 #include <errno.h>
 #include <gameux.h>
+#include <stdio.h>
 
 struct PC_STICKYKEYS { // size 0x8
   u32 cbSize;
@@ -144,6 +146,14 @@ i32 g_pcWindowCallbackCount = 0;
 u32 g_pcScreenSaverEnabled = 0;
 // GLOBAL: LEGOBATMAN 0x009d1388
 char g_unk009d1388[264] = {0};
+// GLOBAL: LEGOBATMAN 0x009d1490
+char g_unk009d1490[264] = {0};
+// GLOBAL: LEGOBATMAN 0x009d1598
+char PcFilePath[256] = {0};
+// GLOBAL: LEGOBATMAN 0x009d1698
+char PcFileDirectory[256] = {0};
+// GLOBAL: LEGOBATMAN 0x02a1a000
+HWND g_nuPCWindow = NULL;
 
 // FUNCTION: LEGOBATMAN 0x005262c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -613,29 +623,6 @@ numtl_s *NuMtlCreate(i32 count);
 struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOBATMAN 0x00527d60
-void PCCreateMouseCursorMaterial() {
-  if (g_mouseCursorTid == -1) {
-    CURSORTEX_s *tex =
-        (CURSORTEX_s *)NuMemAllocFn(0x80, ".\\windows.cpp", 0x679);
-    memset(tex, 0, 0x80);
-    tex->bits = g_mouseCursorBits;
-    tex->size = 0x1080;
-    g_mouseCursorTid = NuTexCreateNative((nunativetex_s *)tex);
-  }
-  g_mouseCursorMtl = (CURSORMTL_s *)NuMtlCreate(1);
-  g_mouseCursorMtl->f54 = 1.0f;
-  g_mouseCursorMtl->f58 = 1.0f;
-  g_mouseCursorMtl->f5c = 1.0f;
-  g_mouseCursorMtl->attrib12 = 2;
-  g_mouseCursorMtl->z_mode = 3;
-  g_mouseCursorMtl->f70 = 1.0f;
-  g_mouseCursorMtl->filter_mode = 1;
-  g_mouseCursorMtl->attrib18 = 1;
-  g_mouseCursorMtl->tid = g_mouseCursorTid;
-  NuMtlUpdate((numtl_s *)g_mouseCursorMtl);
-}
-
 extern "C" f32 PcInputMouseX(void);
 extern "C" f32 PcInputMouseY(void);
 f32 PcInputAspectRatio(void);
@@ -645,24 +632,6 @@ void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0,
 extern f32 NuTimeBarSlotWidth;
 extern i32 g_unk029dcd40;
 extern i32 g_unk00b0bab8[];
-
-// FUNCTION: LEGOBATMAN 0x00527e40
-extern "C" void PCRenderMouseCursor(f32 size) {
-  f32 x = PcInputMouseX();
-  f32 y = PcInputMouseY();
-  f32 width;
-  size = (f32)(size * (f64)0.025f);
-  width = size / PcInputAspectRatio();
-  ++g_unk029dcd40;
-  FUN_006ef3d0(2);
-  NuRndrRectUV2dNoScale(x, y, 0.0f, width, size, 0.0f, 0.0f, 1.0f, 1.0f, -1,
-                        g_mouseCursorMtl);
-  FUN_006ef3d0(g_unk00b0bab8[--g_unk029dcd40]);
-}
-
-// from saga-pc nu2api/pc_window.cpp
-// FUNCTION: LEGOBATMAN 0x00527ef0
-const char *GetPCStartupMessage(void) { return NULL; }
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 struct HWND__;
@@ -677,22 +646,7 @@ void NudxFw_ReleaseThumbnailScreenshotData();
 void NuRndrShutdown_00528ea0(void);
 void PcDestroyPlatform(void);
 void RelaunchMediaCenterIfNecessary();
-
-// FUNCTION: LEGOBATMAN 0x00527f00
-extern "C" __declspec(noinline) void FUN_00527f00(void) {
-  g_PCSettings.FUN_00524330();
-  DestroyWindow(g_hwnd);
-  NudxFw_ReleaseThumbnailScreenshotData();
-  NuRndrShutdown_00528ea0();
-  PcDestroyPlatform();
-  CoUninitialize();
-  SystemParametersInfoA(0x11, g_pcScreenSaverEnabled, 0, 2);
-  SystemParametersInfoA(0x3b, 8, &PcStickyKeys, 0);
-  SystemParametersInfoA(0x35, 8, &PcToggleKeys, 0);
-  SystemParametersInfoA(0x33, 0x18, &PcFilterKeys, 0);
-  RelaunchMediaCenterIfNecessary();
-  SetThreadExecutionState(0x80000000);
-}
+extern "C" __declspec(noinline) void FUN_00527f00(void);
 typedef HINSTANCE__ *HINSTANCE;
 // GLOBAL: LEGOBATMAN 0x00ad31c0
 extern HINSTANCE g_hinstance;
@@ -704,38 +658,9 @@ extern "C" void CpuDetectFeatures(void);
 extern void NuLanguageSet(i32 value);
 i32 Batte_main(i32 argc, char **argv);
 extern "C" void Hub_ResetPanel(void);
-// FUNCTION: LEGOBATMAN 0x00527f80
-int __stdcall WinMain(HINSTANCE hinst, HINSTANCE prev, LPSTR cmdline,
-                      int ncmdshow) {
-  (*(void **)&g_hinstance) = hinst;
-  g_ncmdshow_00ad31c8 = ncmdshow;
-  SystemParametersInfoA(0x3a, 8, &PcStickyKeys, 0);
-  SystemParametersInfoA(0x34, 8, &PcToggleKeys, 0);
-  SystemParametersInfoA(0x32, 0x18, &PcFilterKeys, 0);
-  SetAccessibility(0);
-  SystemParametersInfoA(0x10, 0, &g_pcScreenSaverEnabled, 2);
-  SystemParametersInfoA(0x11, 0, 0, 2);
-  SetThreadExecutionState(0x80000003);
-  CpuDetectFeatures();
-  CoInitializeEx(0, 2);
-  NuLanguageSet(2);
-  NuPCProcessCommandLineArguments(cmdline);
-  if ((u8)PcPlatformPolicy(1)) {
-    SetThreadAffinityMask(GetCurrentThread(), 1);
-    Batte_main((i32)g_unk0094d3f4, (char **)g_009d11a0);
-  }
-  FUN_00527f00();
-  return 0;
-}
 
 extern "C" void FUN_00527f00(void);
 extern "C" __declspec(noreturn) void exit(int);
-// from saga-pc nu2api/pc_window.cpp
-// FUNCTION: LEGOBATMAN 0x00528050
-extern "C" void PcQuitToWindows(void) {
-  FUN_00527f00();
-  exit(0);
-}
 
 typedef i32(__cdecl *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam,
                                        u32 lparam, i32 *handled);
@@ -763,6 +688,435 @@ i32 FUN_0052fee0();
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PcKeyUp(i32 scan_code);
 extern "C" void PcKeyDown(i32 scan_code);
+i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam);
+
+struct HWND__;
+struct PC_MSG {
+  u32 data[7];
+};
+struct PC_RECT {
+  i32 left;
+  i32 top;
+  i32 right;
+  i32 bottom;
+};
+extern "C" {
+__declspec(dllimport) i32 __stdcall MessageBoxA(HWND__ *hwnd, const char *text,
+                                                const char *caption, u32 type);
+__declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
+__declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
+}
+extern "C" void *memset(void *dst, int value, unsigned int size);
+i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
+
+// FUNCTION: LEGOBATMAN 0x00527010
+int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
+  HANDLE mutex = CreateMutexA(NULL, TRUE,
+                              "TTales-{BB049982-BDFA-42a0-8584-3917255CBA0E} ");
+  bool already_running = GetLastError() == ERROR_ALREADY_EXISTS;
+  if (mutex)
+    ReleaseMutex(mutex);
+  if (already_running) {
+    HWND other = g_nuPCWindow;
+    if (other) {
+      SetForegroundWindow(other);
+      if (IsIconic(other))
+        ShowWindow(other, SW_RESTORE);
+    }
+    CoUninitialize();
+    return 0;
+  }
+  g_nuPCWindow = hwnd;
+  ShowWindow(hwnd, show);
+  UpdateWindow(hwnd);
+  g_hwnd = hwnd;
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005270a0
+void RelaunchMediaCenterIfNecessary() {
+  char path[MAX_PATH];
+  if (GetSystemMetrics(SM_MEDIACENTER) && g_nuWin32Unk009d1354 &&
+      ExpandEnvironmentStringsA("%SystemRoot%\\ehome\\ehshell.exe", path,
+                                MAX_PATH) &&
+      GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES)
+    ShellExecuteA(NULL, "open", path, NULL, NULL, SW_SHOWNORMAL);
+}
+
+// GLOBAL: LEGOBATMAN 0x009d1108
+extern "C" i32 NuWindowsConfigValues[19];
+
+// FUNCTION: LEGOBATMAN 0x00527120
+u8 *Unk_00527120(void) { return (u8 *)NuWindowsConfigValues; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin.c
+// FUNCTION: LEGOBATMAN 0x00527130
+void NuWindowsSetConfigValue(i32 index, i32 value) {
+  NuWindowsConfigValues[index] = value;
+}
+
+// GLOBAL: LEGOBATMAN 0x009d136c
+extern i32 NuHwParameter33;
+
+// GLOBAL: LEGOBATMAN 0x0094d3b0
+extern i32 g_unk0094d3b0;
+extern "C" __declspec(dllimport) HRESULT __stdcall
+SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
+
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
+// GLOBAL: LEGOBATMAN 0x009d1184
+extern MSG g_pcWindowMessage;
+
+// FUNCTION: LEGOBATMAN 0x00527140
+i32 NuWindowsGetConfigValue(i32 index) { return NuWindowsConfigValues[index]; }
+
+// FUNCTION: LEGOBATMAN 0x00527150
+i32 NuProcessSystemEvents(void) {
+  NudxFw_D3DBeginCriticalSection();
+  while (PeekMessageA(&g_pcWindowMessage, NULL, 0, 0, PM_REMOVE)) {
+    TranslateMessage(&g_pcWindowMessage);
+    DispatchMessageA(&g_pcWindowMessage);
+    if (g_pcWindowMessage.message == WM_QUIT) {
+      NudxFw_D3DEndCriticalSection();
+      return 0;
+    }
+  }
+  NudxFw_D3DEndCriticalSection();
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005271d0
+// from saga-pc nu2api/platform_files.cpp
+extern "C" char *PcGetUserFolder(const char *unused_company,
+                                 const char *unused_product) {
+  i32 folder = 0x1c;
+  if (g_unk0094d3b0) {
+    folder = 5;
+  }
+  HRESULT result = SHGetFolderPathA(NULL, folder, NULL, 0, g_unk009d1490);
+  if (FAILED(result)) {
+    return NULL;
+  }
+  return g_unk009d1490;
+}
+
+// FUNCTION: LEGOBATMAN 0x00527210
+// from saga-pc nu2api/platform_files.cpp (read counterpart of 0x527440)
+extern "C" i32 PcReadUserFile(const char *name, const char *prefix,
+                              i32 use_user_folder, void *buffer, i32 size) {
+  char path[256];
+  if (use_user_folder == 1) {
+    strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3a8);
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3ac);
+    strcat(path, "\\");
+    strcat(path, prefix);
+  } else {
+    strcpy(path, prefix);
+  }
+  strcat(path, name);
+  FILE *file = fopen(path, "rb");
+  if (!file) {
+    return 0;
+  }
+  fread(buffer, size, 1, file);
+  fclose(file);
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00527440
+// from saga-pc nu2api/platform_files.cpp
+extern "C" i32 PcWriteUserFile(const char *name, const char *prefix,
+                               i32 use_user_folder, const void *buffer,
+                               i32 size) {
+  char path[256];
+  if (use_user_folder == 1) {
+    strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3a8);
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3ac);
+    strcat(path, "\\");
+    strcat(path, prefix);
+  } else {
+    strcpy(path, prefix);
+  }
+  strcat(path, name);
+  FILE *file = fopen(path, "wb");
+  if (!file) {
+    return 0;
+  }
+  fwrite(buffer, size, 1, file);
+  fclose(file);
+  return 1;
+}
+
+extern "C" __declspec(dllimport) int __stdcall
+SHCreateDirectoryExA(HWND, LPCSTR, void *);
+
+// FUNCTION: LEGOBATMAN 0x00527670
+void PcCreateUserFolder(char *path) {
+  strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+  strcat(path, "\\");
+  strcat(path, (char *)g_unk0094d3a8);
+  strcat(path, "\\");
+  strcat(path, (char *)g_unk0094d3ac);
+  DWORD attr = GetFileAttributesA(path);
+  strcat(path, "\\");
+  if (attr == INVALID_FILE_ATTRIBUTES && !g_PCSettings.f408) {
+    SHCreateDirectoryExA(NULL, path, NULL);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005277a0
+// from saga-pc nu2api/platform_files.cpp
+extern "C" FILE *PcOpenPlatformFile(const char *name, const char *prefix,
+                                    i32 use_user_folder, const char *mode) {
+  if (use_user_folder == 1) {
+    strcpy(PcFileDirectory,
+           PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcat(PcFileDirectory, "\\");
+    strcat(PcFileDirectory, (char *)g_unk0094d3a8);
+    strcat(PcFileDirectory, "\\");
+    strcat(PcFileDirectory, (char *)g_unk0094d3ac);
+    strcat(PcFileDirectory, "\\");
+    strcat(PcFileDirectory, prefix);
+  } else {
+    strcpy(PcFileDirectory, prefix);
+  }
+  strcpy(PcFilePath, PcFileDirectory);
+  strcat(PcFilePath, name);
+  FILE *file = fopen(PcFilePath, mode);
+  if (!file) {
+    strcpy(PcFileDirectory,
+           PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcat(PcFileDirectory, "\\");
+    strcat(PcFileDirectory, (char *)g_unk0094d3a8);
+    CreateDirectoryA(PcFileDirectory, NULL);
+    strcat(PcFileDirectory, "\\");
+    strcat(PcFileDirectory, (char *)g_unk0094d3ac);
+    CreateDirectoryA(PcFileDirectory, NULL);
+    strcat(PcFileDirectory, "\\");
+    strcat(PcFileDirectory, prefix);
+    CreateDirectoryA(PcFileDirectory, NULL);
+    file = fopen(PcFilePath, mode);
+  }
+  return file;
+}
+
+// FUNCTION: LEGOBATMAN 0x00527af0
+i32 Unk_00527af0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00527b00
+void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = (char *)v; }
+// GLOBAL: LEGOBATMAN 0x0094d3b0
+extern i32 g_unk0094d3b0;
+// GLOBAL: LEGOBATMAN 0x009d1350
+extern i32 g_unk009d1350;
+
+// FUNCTION: LEGOBATMAN 0x00527b10
+extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
+  g_unk0094d3a8 = (char *)a;
+  g_unk0094d3ac = (char *)b;
+  g_unk0094d3a4 = (char *)c;
+  g_unk0094d3b0 = d;
+  g_unk009d1350 = 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00527b50
+void FUN_00527b50(void *src) {
+  if (src)
+    NuMemCpy(g_unk009d1340, src, 0x10);
+}
+
+// FUNCTION: LEGOBATMAN 0x00527b70
+void SetUnk009d136c(i32 v) { NuHwParameter33 = v; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/save_folder.cpp
+// FUNCTION: LEGOBATMAN 0x00527b80
+extern "C" void NuHwCallParameter33(void) {
+  if (NuHwParameter33 != NULL) {
+    ((void (*)(void))NuHwParameter33)();
+  }
+}
+// GLOBAL: LEGOBATMAN 0x0094d3a0
+extern i32 g_unk0094d3a0;
+// GLOBAL: LEGOBATMAN 0x009d1370
+extern i32 g_unk009d1370;
+// GLOBAL: LEGOBATMAN 0x009d1154
+extern PC_WNDCLASSEXA g_pcWindowClass;
+
+// FUNCTION: LEGOBATMAN 0x00527b90
+u8 *Unk_00527b90(void) { return ((u8 *)&g_pcWindowClass); }
+
+// FUNCTION: LEGOBATMAN 0x00527ba0
+void Unk_00527ba0(i32 value) { g_unk009d1370 = value; }
+
+// GLOBAL: LEGOBATMAN 0x009d1330
+extern i32 g_unk009d1330;
+
+// FUNCTION: LEGOBATMAN 0x00527bb0
+void Unk_00527bb0(i32 value) { g_unk009d1330 = value; }
+
+// FUNCTION: LEGOBATMAN 0x00527bc0
+void NuPCShowWinCursor(i32 show) {
+  g_unk009d1370 = show;
+  if (show == 1) {
+    SetCursor((HCURSOR)g_pcWindowClass.hCursor);
+    if (g_unk0094d3a0 != 0) {
+      PCDeviceShowCursor(1);
+      return;
+    }
+    if (ShowCursor(1) <= 0) {
+      while (ShowCursor(1) <= 0) {
+      }
+    }
+  } else {
+    SetCursor(NULL);
+    if (g_unk0094d3a0 != 0) {
+      PCDeviceShowCursor(0);
+      return;
+    }
+    if (ShowCursor(0) > 0) {
+      while (ShowCursor(0) > 0) {
+      }
+    }
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x009d1358
+extern f32 g_pcMouseX;
+
+// GLOBAL: LEGOBATMAN 0x009d135c
+extern f32 g_pcMouseY;
+
+// FUNCTION: LEGOBATMAN 0x00527c50
+void Unk_00527c50(f32 *a, f32 *b) {
+  if (a) {
+    *a = g_pcMouseX;
+  }
+  if (b) {
+    *b = g_pcMouseY;
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x009d1360
+extern i32 g_pcClientX;
+// GLOBAL: LEGOBATMAN 0x009d1364
+extern i32 g_pcClientY;
+// GLOBAL: LEGOBATMAN 0x0094d3c0
+extern u32 g_unk0094d3c0;
+// GLOBAL: LEGOBATMAN 0x0094d3c4
+extern u32 g_unk0094d3c4;
+extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y);
+
+// Moves the system and device cursors to a position given as screen fractions.
+// FUNCTION: LEGOBATMAN 0x00527c80
+void Unk_00527c80(f32 x, f32 y) {
+  g_pcMouseX = x;
+  g_pcMouseY = y;
+  i32 px = (u32)(g_unk0094d3c0 * x) + g_pcClientX;
+  i32 py = (u32)(g_unk0094d3c4 * y) + g_pcClientY;
+  SetCursorPos(px, py);
+  PCDeviceSetCursorPosition(px, py);
+}
+
+// FUNCTION: LEGOBATMAN 0x00527d40
+f32 Unk_00527d40(void) { return g_pcMouseX; }
+
+// FUNCTION: LEGOBATMAN 0x00527d50
+f32 Unk_00527d50(void) { return g_pcMouseY; }
+
+// FUNCTION: LEGOBATMAN 0x00527d60
+void PCCreateMouseCursorMaterial() {
+  if (g_mouseCursorTid == -1) {
+    CURSORTEX_s *tex =
+        (CURSORTEX_s *)NuMemAllocFn(0x80, ".\\windows.cpp", 0x679);
+    memset(tex, 0, 0x80);
+    tex->bits = g_mouseCursorBits;
+    tex->size = 0x1080;
+    g_mouseCursorTid = NuTexCreateNative((nunativetex_s *)tex);
+  }
+  g_mouseCursorMtl = (CURSORMTL_s *)NuMtlCreate(1);
+  g_mouseCursorMtl->f54 = 1.0f;
+  g_mouseCursorMtl->f58 = 1.0f;
+  g_mouseCursorMtl->f5c = 1.0f;
+  g_mouseCursorMtl->attrib12 = 2;
+  g_mouseCursorMtl->z_mode = 3;
+  g_mouseCursorMtl->f70 = 1.0f;
+  g_mouseCursorMtl->filter_mode = 1;
+  g_mouseCursorMtl->attrib18 = 1;
+  g_mouseCursorMtl->tid = g_mouseCursorTid;
+  NuMtlUpdate((numtl_s *)g_mouseCursorMtl);
+}
+
+// FUNCTION: LEGOBATMAN 0x00527e40
+extern "C" void PCRenderMouseCursor(f32 size) {
+  f32 x = PcInputMouseX();
+  f32 y = PcInputMouseY();
+  f32 width;
+  size = (f32)(size * (f64)0.025f);
+  width = size / PcInputAspectRatio();
+  ++g_unk029dcd40;
+  FUN_006ef3d0(2);
+  NuRndrRectUV2dNoScale(x, y, 0.0f, width, size, 0.0f, 0.0f, 1.0f, 1.0f, -1,
+                        g_mouseCursorMtl);
+  FUN_006ef3d0(g_unk00b0bab8[--g_unk029dcd40]);
+}
+
+// from saga-pc nu2api/pc_window.cpp
+// FUNCTION: LEGOBATMAN 0x00527ef0
+const char *GetPCStartupMessage(void) { return NULL; }
+
+// FUNCTION: LEGOBATMAN 0x00527f00
+extern "C" __declspec(noinline) void FUN_00527f00(void) {
+  g_PCSettings.FUN_00524330();
+  DestroyWindow(g_hwnd);
+  NudxFw_ReleaseThumbnailScreenshotData();
+  NuRndrShutdown_00528ea0();
+  PcDestroyPlatform();
+  CoUninitialize();
+  SystemParametersInfoA(0x11, g_pcScreenSaverEnabled, 0, 2);
+  SystemParametersInfoA(0x3b, 8, &PcStickyKeys, 0);
+  SystemParametersInfoA(0x35, 8, &PcToggleKeys, 0);
+  SystemParametersInfoA(0x33, 0x18, &PcFilterKeys, 0);
+  RelaunchMediaCenterIfNecessary();
+  SetThreadExecutionState(0x80000000);
+}
+// FUNCTION: LEGOBATMAN 0x00527f80
+int __stdcall WinMain(HINSTANCE hinst, HINSTANCE prev, LPSTR cmdline,
+                      int ncmdshow) {
+  (*(void **)&g_hinstance) = hinst;
+  g_ncmdshow_00ad31c8 = ncmdshow;
+  SystemParametersInfoA(0x3a, 8, &PcStickyKeys, 0);
+  SystemParametersInfoA(0x34, 8, &PcToggleKeys, 0);
+  SystemParametersInfoA(0x32, 0x18, &PcFilterKeys, 0);
+  SetAccessibility(0);
+  SystemParametersInfoA(0x10, 0, &g_pcScreenSaverEnabled, 2);
+  SystemParametersInfoA(0x11, 0, 0, 2);
+  SetThreadExecutionState(0x80000003);
+  CpuDetectFeatures();
+  CoInitializeEx(0, 2);
+  NuLanguageSet(2);
+  NuPCProcessCommandLineArguments(cmdline);
+  if ((u8)PcPlatformPolicy(1)) {
+    SetThreadAffinityMask(GetCurrentThread(), 1);
+    Batte_main((i32)g_unk0094d3f4, (char **)g_009d11a0);
+  }
+  FUN_00527f00();
+  return 0;
+}
+// from saga-pc nu2api/pc_window.cpp
+// FUNCTION: LEGOBATMAN 0x00528050
+extern "C" void PcQuitToWindows(void) {
+  FUN_00527f00();
+  exit(0);
+}
 
 // FUNCTION: LEGOBATMAN 0x00528060
 i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
@@ -858,25 +1212,6 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     return 0;
   }
 }
-
-struct HWND__;
-struct PC_MSG {
-  u32 data[7];
-};
-struct PC_RECT {
-  i32 left;
-  i32 top;
-  i32 right;
-  i32 bottom;
-};
-extern "C" {
-__declspec(dllimport) i32 __stdcall MessageBoxA(HWND__ *hwnd, const char *text,
-                                                const char *caption, u32 type);
-__declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
-__declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
-}
-extern "C" void *memset(void *dst, int value, unsigned int size);
-i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
 
 // from saga-pc nu2api/pc_window.cpp (CreateGameWindow)
 // FUNCTION: LEGOBATMAN 0x00528460
