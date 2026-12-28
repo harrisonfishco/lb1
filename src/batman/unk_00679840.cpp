@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "dynamicmaterialmanager_unk.h"
 #include "interactivedisplay_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "worldinfo_unk.h"
@@ -120,10 +121,6 @@ struct WorldMapLocation {
 
 struct WMCOLOUR_s {
   f32 r, g, b;
-};
-
-struct IDProj {
-  void Unk005c40b0(f32 *out, f32 *in);
 };
 
 class WorldMapBase : public InteractiveDisplay {
@@ -377,13 +374,6 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
 
-class DynamicMaterialManager {
-public:
-  numtl_s *GetMaterial(char const *a, char const *b, int c);
-  // GLOBAL: LEGOBATMAN 0x00ad2af8
-  static DynamicMaterialManager m_oSingleton;
-};
-
 // GLOBAL: LEGOBATMAN 0x009c5a00
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00968c74
@@ -472,7 +462,7 @@ void WorldMapBase::Unk00679170(f32 dt) {
   v.x = (f32)((v.x - 0.5) * u + 0.5);
   v.y = (f32)((v.y - 0.5) * u + 0.5);
   camera_pos = v;
-  ((IDProj *)this)->Unk005c40b0(&out.x, &v.x);
+  Unk005c40b0(&out.x, &v.x);
   if (IsCameraTransitioning()) {
     f32 *pos = (f32 *)NuSpecialGetPos(&screen);
     tmp.x = pos[0];

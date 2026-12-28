@@ -76,6 +76,9 @@ public:
   void RenderRectangle(IDVEC2_s *pos, f32 w, f32 h, u32 *colour, numtl_s *mtl,
                        f32 depth) const;
   void Unk005c3fd0(void *a, void *b);
+  void Unk005c40b0(f32 *out, f32 *in) const;
+  void Unk005c4310(f32 *out, f32 x, f32 y, f32 z) const;
+  void Unk005c4550(f32 *screen, f32 x, f32 y, f32 z) const;
   __declspec(noinline) void Unk005c45a0(f32 x, f32 y, f32 z) const;
   void FUN_00512eb0(f32 level, numtl_s *mtl); // levels_unk.cpp
   char *Unk004f7000();

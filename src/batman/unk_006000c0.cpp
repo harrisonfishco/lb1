@@ -5,6 +5,8 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "dynamicmaterialmanager_unk.h"
+#include "hirestexturemanager_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include <string.h>
 
@@ -37,28 +39,9 @@ extern i32 g_unk029dcd40; // coordinate-system stack depth
 // GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
 
-class DynamicMaterialManager {
-public:
-  static void InitializePerm(variptr_u *buf, variptr_u *end);
-
-  static DynamicMaterialManager m_oSingleton;
-
-  void *a[0x20]; // 0x000
-  void *b[0x40]; // 0x080
-  void *c[0x40]; // 0x180
-};
 // GLOBAL: LEGOBATMAN 0x00ad2af8
 DynamicMaterialManager DynamicMaterialManager::m_oSingleton;
 
-class HiresTextureManager {
-public:
-  static void InitializePerm(variptr_u *buf, variptr_u *end);
-  static void DumpLevel(WORLDINFO_s *world);
-
-  static HiresTextureManager m_oSingleton;
-
-  void *a[0x10]; // 0x00
-};
 // GLOBAL: LEGOBATMAN 0x00ad2d78
 HiresTextureManager HiresTextureManager::m_oSingleton;
 
@@ -282,14 +265,14 @@ void InteractiveDisplayManager::Render(i32 scene) {
 
 // FUNCTION: LEGOBATMAN 0x006006d0
 void DynamicMaterialManager::InitializePerm(variptr_u *buf, variptr_u *end) {
-  memset(m_oSingleton.a, 0, sizeof(m_oSingleton.a));
+  memset(m_oSingleton.mtls, 0, sizeof(m_oSingleton.mtls));
   memset(m_oSingleton.b, 0, sizeof(m_oSingleton.b));
   memset(m_oSingleton.c, 0, sizeof(m_oSingleton.c));
 }
 
 // FUNCTION: LEGOBATMAN 0x00600710
 void HiresTextureManager::InitializePerm(variptr_u *buf, variptr_u *end) {
-  memset(m_oSingleton.a, 0, sizeof(m_oSingleton.a));
+  memset(m_oSingleton.textures, 0, sizeof(m_oSingleton.textures));
 }
 
 // FUNCTION: LEGOBATMAN 0x00600730

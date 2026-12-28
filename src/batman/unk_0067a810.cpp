@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "dynamicmaterialmanager_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0067a7f0
@@ -12,20 +13,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
 #include "../nu2api/nu3d/numtl.h"
-
-class DynamicMaterialManager {
-public:
-  static u32 StringToHash(char const *str);
-  static i32 IsDynamicMaterial(numtl_s *mtl);
-  numtl_s *GetMaterial(char const *a, char const *b, i32 plane);
-
-  // GLOBAL: LEGOBATMAN 0x00ad2af8
-  static DynamicMaterialManager m_oSingleton;
-
-  numtl_s *mtls[0x20]; // 0x000
-  u32 b[0x40];         // 0x080
-  u32 c[0x40];         // 0x180
-};
 
 // FUNCTION: LEGOBATMAN 0x0067a810
 u32 DynamicMaterialManager::StringToHash(char const *str) {

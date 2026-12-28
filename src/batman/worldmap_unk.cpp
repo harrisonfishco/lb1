@@ -8,6 +8,8 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "dynamicmaterialmanager_unk.h"
+#include "hirestexturemanager_unk.h"
 #include "worldinfo_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x0085fb04
@@ -134,25 +136,10 @@ i32 MenuHasParentWithId(i32 id);
 void Hub_SetLevelSelectedCutscene(char *name);
 
 struct numtl_s;
-class DynamicMaterialManager {
-public:
-  numtl_s *GetMaterial(char const *a, char const *b, int c);
-  static i32 IsDynamicMaterial(numtl_s *mtl);
-  // GLOBAL: LEGOBATMAN 0x00ad2af8
-  static DynamicMaterialManager m_oSingleton;
-};
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" WMMTL_s *NuSpecialGetMtl(nuhspecial_s *special, int index);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
-
-class HiresTextureManager {
-public:
-  i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
-
-  // GLOBAL: LEGOBATMAN 0x00ad2d78
-  static HiresTextureManager m_oSingleton;
-};
 
 struct numtl_s;
 union variptr_u;
@@ -162,9 +149,6 @@ struct nuvec_s;
 #include "interactivedisplay_unk.h"
 
 struct WMAREA_s;
-struct IDProj {
-  void Unk005c40b0(f32 *out, f32 *in);
-};
 struct PointerDisplay {
   void Unk0067abf0(f32 scale, f32 alpha);
 };
@@ -809,10 +793,10 @@ void WorldMap::RenderTrueHeroInfo(f32 dt) {
   WorldMapLocation *loc = GetLocation((const WMAREA_s *)area);
   if ((i32)loc != i9b4) {
     if (loc != 0) {
-      ((IDProj *)this)->Unk005c40b0(&pos.x, &loc->pos.x);
+      Unk005c40b0(&pos.x, &loc->pos.x);
       GameAudio_PlaySfx(0xbf, (nuvec_s *)&pos, 0, 0);
     } else if (loc9b0 != 0) {
-      ((IDProj *)this)->Unk005c40b0(&pos.x, &loc9b0->pos.x);
+      Unk005c40b0(&pos.x, &loc9b0->pos.x);
       GameAudio_PlaySfx(0xc0, (nuvec_s *)&pos, 0, 0);
     }
     i9b4 = (i32)loc;
@@ -1103,7 +1087,7 @@ void WorldMap::Update(f32 dt) {
       }
       if (IsInteractiveMode() != 0 && beacons[j].f4 == 0.0f) {
         VuVec pos;
-        ((IDProj *)this)->Unk005c40b0(&pos.x, &beacons[j].location->pos.x);
+        Unk005c40b0(&pos.x, &beacons[j].location->pos.x);
         GameAudio_PlaySfx(0xc1, (nuvec_s *)&pos, 0, 0);
       }
     }

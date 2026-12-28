@@ -28,6 +28,8 @@ struct AIPATH_s;
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "credits_unk.h"
+#include "dynamicmaterialmanager_unk.h"
+#include "hirestexturemanager_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -253,13 +255,6 @@ struct numtl_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
 struct numtl_s;
-class DynamicMaterialManager {
-public:
-  static i32 IsDynamicMaterial(numtl_s *mtl);
-  numtl_s *GetMaterial(char const *a, char const *b, int c);
-  // GLOBAL: LEGOBATMAN 0x00ad2af8
-  static DynamicMaterialManager m_oSingleton;
-};
 
 // GLOBAL: LEGOBATMAN 0x00960684
 extern i32 g_unk00960684[2];
@@ -456,15 +451,6 @@ void Unk_00512f10_s::Set(f32 v) { value = v; }
 
 // GLOBAL: LEGOBATMAN 0x00969630
 extern "C" struct numtx_s vumtx_identity;
-
-class HiresTextureManager {
-public:
-  i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
-  static HiresTextureManager *FUN_00512f70();
-
-  // GLOBAL: LEGOBATMAN 0x00ad2d78
-  static HiresTextureManager m_oSingleton;
-};
 
 struct SCMTL_s {
   u8 pad0[0x40];
@@ -666,10 +652,6 @@ extern i32 g_unk009631a8;
 
 // GLOBAL: LEGOBATMAN 0x00945ce4
 extern char *g_shopIconNames[7];
-
-struct IDProj {
-  void Unk005c40b0(f32 *out, f32 *in);
-};
 
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x009cd704
@@ -1206,7 +1188,7 @@ void SecurityCamera::FUN_00513a40() {
     VuVec a = pos[k];
     a.z = depth;
     VuVec out;
-    ((IDProj *)this)->Unk005c40b0(&out.x, &a.x);
+    Unk005c40b0(&out.x, &a.x);
     VuMtx m1;
     m1 = *(VuMtx *)&vumtx_identity;
     struct Rot {
@@ -1638,9 +1620,9 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
     f32 ends[2][4];
     f32 *pp = &pos.x;
     pp[0] = pp[0] - k * spacing;
-    ((IDProj *)this)->Unk005c40b0(ends[0], pp);
+    Unk005c40b0(ends[0], pp);
     pp[0] = spacing * 2.0f * k + pp[0];
-    ((IDProj *)this)->Unk005c40b0(ends[1], pp);
+    Unk005c40b0(ends[1], pp);
     __declspec(align(16)) numtx_s m1, m2, m3;
     NuMtxCopyInline((f32 *)&m1, (f32 *)((char *)this + 0x120));
     NuMtxCopyInline((f32 *)&m2, ((f32 *)&vumtx_identity));

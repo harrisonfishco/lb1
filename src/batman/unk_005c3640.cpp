@@ -7,6 +7,8 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "dynamicmaterialmanager_unk.h"
+#include "hirestexturemanager_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 // GLOBAL: LEGOBATMAN 0x009607d0
@@ -201,14 +203,6 @@ i32 InteractiveDisplay::Unk005c3ed0(WORLDINFO_s *world) {
   return 1;
 }
 
-class HiresTextureManager {
-public:
-  i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
-
-  // GLOBAL: LEGOBATMAN 0x00ad2d78
-  static HiresTextureManager m_oSingleton;
-};
-
 void NuMtlUpdate(numtl_s *mtl);
 
 // FUNCTION: LEGOBATMAN 0x005c3f20
@@ -274,52 +268,22 @@ extern WORLDINFO_s *WORLD;
 
 unsigned int NuRandInt(void);
 
-struct IDProj {
-  u32 pad0[0x9c / 4];
-  f32 f9c, fa0;
-  u32 pad1[3];
-  f32 pos[3];
-  u32 pad2;
-  f32 c[3];
-  u32 pad3;
-  f32 d[3];
-  u32 pad4;
-  f32 e[3];
-  u32 pad5;
-  f32 fallback[4];
-  u32 pad6[4];
-  f32 g[3];
-  u32 pad7[0x94 / 4];
-  f32 pos2[3];
-  u32 pad8;
-  f32 c2[3];
-  u32 pad9;
-  f32 d2[3];
-  u32 pad10;
-  f32 e2[3];
-  u32 pad11;
-  f32 g2[3];
-  void Unk005c40b0(f32 *out, f32 *in);
-  void Unk005c4310(f32 *out, f32 x, f32 y, f32 z);
-  void Unk005c4550(f32 *screen, f32 x, f32 y, f32 z);
-};
-
 // FUNCTION: LEGOBATMAN 0x005c40b0
-void IDProj::Unk005c40b0(f32 *out, f32 *in) {
-  f32 len = e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
+void InteractiveDisplay::Unk005c40b0(f32 *out, f32 *in) const {
+  f32 len = ve0.x * ve0.x + ve0.y * ve0.y + ve0.z * ve0.z;
   if (f9c != 0.0f && fa0 != 0.0f && len != 0.0f) {
     __declspec(align(16)) f32 v[4];
     __declspec(align(16)) f32 p[4];
     __declspec(align(16)) f32 a[4];
-    NuVecScaleInline(v, d, in[1]);
-    NuVecScaleInline(a, c, in[0]);
+    NuVecScaleInline(v, (f32 *)&v0d0.x, in[1]);
+    NuVecScaleInline(a, (f32 *)&vc0.x, in[0]);
     NuVecAddInline(p, a, v);
-    NuVecSubInline(v, g, p);
+    NuVecSubInline(v, (f32 *)&v110.x, p);
     NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
-    f32 inv = 1.0f / NuVecDotInline(v, e);
+    f32 inv = 1.0f / NuVecDotInline(v, (f32 *)&ve0.x);
     NuVecScaleInline(v, v, inv);
     __declspec(align(16)) f32 r[4];
-    NuVecAddInline(r, pos, p);
+    NuVecAddInline(r, (f32 *)&vb0.x, p);
     out[0] = r[0];
     out[1] = r[1];
     out[2] = r[2];
@@ -331,26 +295,26 @@ void IDProj::Unk005c40b0(f32 *out, f32 *in) {
     out[3] = 1.0f;
     return;
   }
-  out[0] = fallback[0];
-  out[1] = fallback[1];
-  out[2] = fallback[2];
-  out[3] = fallback[3];
+  out[0] = vf0.x;
+  out[1] = vf0.y;
+  out[2] = vf0.z;
+  out[3] = vf0.w;
 }
 
 // FUNCTION: LEGOBATMAN 0x005c4310
-void IDProj::Unk005c4310(f32 *out, f32 x, f32 y, f32 z) {
-  f32 len = e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
+void InteractiveDisplay::Unk005c4310(f32 *out, f32 x, f32 y, f32 z) const {
+  f32 len = ve0.x * ve0.x + ve0.y * ve0.y + ve0.z * ve0.z;
   if (f9c != 0.0f && fa0 != 0.0f && len != 0.0f) {
     __declspec(align(16)) f32 v[4];
     __declspec(align(16)) f32 p[4];
     __declspec(align(16)) f32 a[4];
-    NuVecScaleInline(v, d2, y);
-    NuVecScaleInline(a, c2, x);
+    NuVecScaleInline(v, (f32 *)&v1d0.x, y);
+    NuVecScaleInline(a, (f32 *)&v1c0.x, x);
     NuVecAddInline(p, a, v);
-    NuVecSubInline(v, g2, p);
+    NuVecSubInline(v, (f32 *)&v1f0.x, p);
     NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
-    *(VuVec *)v /= NuVecDotInline(v, e2);
-    NuVecAddInline(a, pos2, p);
+    *(VuVec *)v /= NuVecDotInline(v, (f32 *)&v1e0.x);
+    NuVecAddInline(a, (f32 *)&v1b0.x, p);
     out[3] = a[3];
     f32 f = (f64)0.05f + z * (f64)0.05f;
     NuVecScaleInline(p, v, f);
@@ -364,7 +328,7 @@ void IDProj::Unk005c4310(f32 *out, f32 x, f32 y, f32 z) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005c4550
-void IDProj::Unk005c4550(f32 *screen, f32 x, f32 y, f32 z) {
+void InteractiveDisplay::Unk005c4550(f32 *screen, f32 x, f32 y, f32 z) const {
   __declspec(align(16)) f32 out[4];
   __declspec(align(16)) f32 in[4];
   in[0] = x;
@@ -378,7 +342,7 @@ void IDProj::Unk005c4550(f32 *screen, f32 x, f32 y, f32 z) {
 // FUNCTION: LEGOBATMAN 0x005c45a0
 void InteractiveDisplay::Unk005c45a0(f32 x, f32 y, f32 z) const {
   __declspec(align(16)) f32 out[4];
-  ((IDProj *)this)->Unk005c4310(out, x, y, z);
+  Unk005c4310(out, x, y, z);
   NuPrim2DAddXYZInline(out[0], out[1], out[2]);
 }
 
@@ -645,15 +609,15 @@ void InteractiveDisplay::RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs,
     }
     __declspec(align(16)) f32 out0[4];
     NuPrim2DAddCLR(colour);
-    ((IDProj *)this)->Unk005c4310(out0, cc[0], cc[1], depth);
+    Unk005c4310(out0, cc[0], cc[1], depth);
     NuPrim2DAddXYZInline(out0[0], out0[1], out0[2]);
     __declspec(align(16)) f32 out1[4];
     NuPrim2DAddCLR(colour);
-    ((IDProj *)this)->Unk005c4310(out1, p[0], p[1], depth);
+    Unk005c4310(out1, p[0], p[1], depth);
     NuPrim2DAddXYZInline(out1[0], out1[1], out1[2]);
     __declspec(align(16)) f32 out2[4];
     NuPrim2DAddCLR(colour);
-    ((IDProj *)this)->Unk005c4310(out2, q[0], q[1], depth);
+    Unk005c4310(out2, q[0], q[1], depth);
     NuPrim2DAddXYZInline(out2[0], out2[1], out2[2]);
     a += step;
     b += step;
@@ -748,7 +712,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       f32 y = a2.y;
       f32 out[4];
       NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      Unk005c4310(out, x, y, z);
       NuPrim2DAddXYZInline(out[0], out[1], out[2]);
     }
     {
@@ -756,7 +720,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       f32 y = a.y;
       f32 out[4];
       NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      Unk005c4310(out, x, y, z);
       NuPrim2DAddXYZInline(out[0], out[1], out[2]);
     }
     {
@@ -764,7 +728,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       f32 y = b.y;
       f32 out[4];
       NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      Unk005c4310(out, x, y, z);
       NuPrim2DAddXYZInline(out[0], out[1], out[2]);
     }
     {
@@ -772,7 +736,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       f32 y = a2.y;
       f32 out[4];
       NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      Unk005c4310(out, x, y, z);
       NuPrim2DAddXYZInline(out[0], out[1], out[2]);
     }
     {
@@ -780,7 +744,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       f32 y = b.y;
       f32 out[4];
       NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      Unk005c4310(out, x, y, z);
       NuPrim2DAddXYZInline(out[0], out[1], out[2]);
     }
     {
@@ -788,7 +752,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       f32 y = b2.y;
       f32 out[4];
       NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      Unk005c4310(out, x, y, z);
       NuPrim2DAddXYZInline(out[0], out[1], out[2]);
     }
   }
@@ -866,14 +830,6 @@ void InteractiveDisplay::Unk005c5e50(i32 slot, f32 x, f32 y, f32 depth, f32 h,
   }
 }
 
-class DynamicMaterialManager {
-public:
-  numtl_s *GetMaterial(char const *a, char const *b, int c);
-  static i32 IsDynamicMaterial(numtl_s *mtl);
-  // GLOBAL: LEGOBATMAN 0x00ad2af8
-  static DynamicMaterialManager m_oSingleton;
-};
-
 struct vufnt_s;
 extern "C" void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d,
                            f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
@@ -926,7 +882,7 @@ i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
   __declspec(align(16)) f32 out[4];
   __declspec(align(16)) f32 m[16];
   v.z = depth;
-  ((IDProj *)this)->Unk005c40b0(out, &v.x);
+  Unk005c40b0(out, &v.x);
   NuMtxCopyInline(m, (f32 *)this + 0x48);
   m[12] = out[0];
   m[13] = out[1];

@@ -4,6 +4,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "dynamicmaterialmanager_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00968de4
 i16 g_unk00968de4 = 1;
@@ -34,11 +35,6 @@ struct PointerPos {
 struct PointerMtl_s {
   u8 pad0[0x54];
   f32 r, g, b;
-};
-
-class DynamicMaterialManager {
-public:
-  static i32 IsDynamicMaterial(numtl_s *mtl);
 };
 
 struct numtl_s;
