@@ -114,86 +114,14 @@ NuTexAnmNode *g_nta_free = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f04
 extern int special_debug;
 
-// 0x006fceb0 and 0x006fced0 are lone `ret`s (annotated in the first half of the
-// unit): static and empty, but called with arguments, so VC8 keeps the calls
-// and knows they clobber nothing.
+// 0x006fceb0 is a lone `ret`: static and empty, but called with arguments, so
+// VC8 keeps the calls and knows they clobber nothing.
 static void NuErrorUnk006fceb0(...) {}
-static void NuDebugUnk006fced0(...) {}
-static void NuDebugUnk006fcec0(...) {}
-// A pointer passed to the hook: without one in the unit VC8 drops the calls.
-void Unk_HookUser_006fcec0b(void *p) { NuDebugUnk006fcec0(p); }
 
 // First half addresses: the unit uses these before the special objects.
 #include "../numath/numtx_api.h"
 #include "../numath/nuplane.h"
 #include "../numath/nuvec4.h"
-
-#define NU_FABS_STORE(destination, source)                                     \
-  do {                                                                         \
-    union {                                                                    \
-      f32 value;                                                               \
-      u32 bits;                                                                \
-    } storage;                                                                 \
-    u32 bits;                                                                  \
-    storage.value = (source);                                                  \
-    bits = storage.bits;                                                       \
-    bits &= 0x7fffffff;                                                        \
-    storage.bits = bits;                                                       \
-    (destination) = storage.value;                                             \
-  } while (0)
-
-// FUNCTION: LEGOBATMAN 0x006fd3a0
-static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
-                                                        NUVEC4 *source) {
-  NU_FABS_STORE(destination->x, source->x);
-  NU_FABS_STORE(destination->y, source->y);
-  NU_FABS_STORE(destination->z, source->z);
-  NU_FABS_STORE(destination->w, source->w);
-}
-
-// FUNCTION: LEGOBATMAN 0x006fd880
-static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
-  out->x = matrix->m10 * point->y + point->x * matrix->m00 +
-           matrix->m20 * point->z + matrix->m30;
-  out->y = matrix->m01 * point->x + matrix->m11 * point->y +
-           matrix->m21 * point->z + matrix->m31;
-  out->z = matrix->m02 * point->x + matrix->m12 * point->y +
-           matrix->m22 * point->z + matrix->m32;
-  out->w = matrix->m03 * point->x + matrix->m13 * point->y +
-           matrix->m23 * point->z + matrix->m33;
-}
-
-// FUNCTION: LEGOBATMAN 0x006fd8f0
-static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
-                         const NUMTX *matrix) {
-  f32 x =
-      input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
-  f32 y =
-      input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
-  f32 z =
-      input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
-  output->z = z;
-  output->x = x;
-  output->y = y;
-}
-
-// Keeps Unk_006fd8f0 alive and static until its caller is in this file.
-void Unk_InlineUser_006fd8f0(NUVEC *output, const NUVEC *input,
-                             const NUMTX *matrix) {
-  Unk_006fd8f0(output, input, matrix);
-  Unk_006fd8f0(output + 1, input + 1, matrix + 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x006fd950
-static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
-  NuMtxMulArrayVU0(out, left, right, count);
-}
-
-// Keeps Unk_006fd950 alive and static until its caller is in this file.
-void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
-  Unk_006fd950(out, left, right, count);
-  Unk_006fd950(out + 1, left + 1, right + 1, count);
-}
 
 // FUNCTION: LEGOBATMAN 0x0070eda0
 // Merged from nuanim_gen.cpp as a static so the 0x70ee40 caller below makes a
@@ -254,7 +182,6 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
 }
 
 extern int special_debug;
-void Unk_006fced0(void);
 extern i32 NuStrICmpWC(char *pattern, char *name, char *wildcards);
 
 // FUNCTION: LEGOBATMAN 0x0070eee0
@@ -286,7 +213,7 @@ static int NuSpecialFindMultiWC(nuhspecial_s *dest, nugscn_s *scene,
     }
   }
   if (flags != 0 && special_debug != 0)
-    ((void (*)(...))Unk_006fced0)(pattern);
+    NuDebugUnk006fced0(pattern);
   return count;
 }
 // FUNCTION: LEGOBATMAN 0x0070efa0
@@ -327,10 +254,10 @@ int NuSpecialFindWildcards(nugscn_s *scene, nuhspecial_s *dest,
       }
     }
     if (flags != 0 && special_debug != 0)
-      ((void (*)(...))Unk_006fced0)(pattern);
+      NuDebugUnk006fced0(pattern);
     return count;
   }
-  ((void (*)(...))Unk_006fced0)();
+  NuDebugUnk006fced0();
   return 0;
 }
 
@@ -352,7 +279,7 @@ static int NuSpecialFindMulti(nuhspecial_s *dest, nugscn_s *scene,
     }
   }
   if (flags != 0 && special_debug != 0)
-    ((void (*)(...))Unk_006fced0)(pattern);
+    NuDebugUnk006fced0(pattern);
   return count;
 }
 
@@ -381,10 +308,10 @@ int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
       }
     }
     if (flags != 0 && special_debug != 0)
-      ((void (*)(...))Unk_006fced0)(pattern);
+      NuDebugUnk006fced0(pattern);
     return count;
   }
-  ((void (*)(...))Unk_006fced0)();
+  NuDebugUnk006fced0();
   return 0;
 }
 
@@ -698,10 +625,6 @@ int NuSpecialGetNumSpecials(nugscn_s *scene) {
   return 0;
 }
 
-// 0x006fced0 is a lone `ret` (debug report compiled out); extern here keeps
-// the call (the static copy below is only seen after this function).
-void Unk_006fced0(void);
-
 // FUNCTION: LEGOBATMAN 0x0070f7d0
 int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
   if (scene->specials != 0) {
@@ -720,7 +643,7 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
   special->special = 0;
   special->display_special = 0;
   if (flags != 0)
-    Unk_006fced0();
+    NuDebugUnk006fced0();
   return 0;
 }
 

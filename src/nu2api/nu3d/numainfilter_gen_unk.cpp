@@ -48,8 +48,6 @@ u32 g_unk029f2d98 = 0;
 i32 NuLgtArcLaserFrame = 0;
 // GLOBAL: LEGOBATMAN 0x029f2da0
 __declspec(align(16)) NUMTX VisibilityPrimaryAbsoluteMatrix = {0};
-// GLOBAL: LEGOBATMAN 0x029f2e4c
-i16 NuPortalCameraRoom = 0;
 // GLOBAL: LEGOBATMAN 0x029f2e50
 char g_texAnmNames[0x40][0x15] = {0};
 // GLOBAL: LEGOBATMAN 0x029f3414
@@ -114,8 +112,7 @@ i32 g_unk029f3e54 = 0;
 nueffecttex_s *g_unk029f3e5c = 0;
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-struct NUNATIVETEX;
-struct nunativetex_s;
+#include "nutex.h"
 i32 NuTexCreateNative(nunativetex_s *tex);
 i32 Unk006fc310(i32 count, ...);
 
@@ -206,7 +203,7 @@ extern "C" void Nu360MtlInit(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006fce60
-void FUN_006fce60(u32 *) { Nu360MtlInit(); }
+void FUN_006fce60(...) { Nu360MtlInit(); }
 
 // FUNCTION: LEGOBATMAN 0x006fce70
 static i32 Unk_006fce70(const u8 *a, const u8 *b) {
@@ -223,16 +220,17 @@ i32 Unk_InlineUser_006fce70(const u8 *a, const u8 *b) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006fcea0
-void Unk_006fcea0(char *unused) {}
+void Unk_006fcea0(...) {}
 
 // Variadic, with one call passing an argument: VC8 then keeps the calls to it
-// inside this unit. The real argument calls are in the unit's second half.
+// inside this unit.
 // FUNCTION: LEGOBATMAN 0x006fcec0
 static void Unk_006fcec0(...) {}
 void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
 
+// Empty, but called with arguments, so a variadic static.
 // FUNCTION: LEGOBATMAN 0x006fced0
-void Unk_006fced0(void) {}
+static void NuDebugUnk006fced0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x006fcee0
 static __declspec(noinline) void Unk_006fcee0(NUMTX *mtx, NUVEC *eye,
@@ -336,6 +334,29 @@ static void Unk_006fd310(NUVEC *direction, NUVEC4 *intensity) {
 // Keeps Unk_006fd310 alive until its real caller is matched.
 void Unk_InlineUser_006fd310(NUVEC *direction, NUVEC4 *intensity) {
   Unk_006fd310(direction, intensity);
+}
+
+#define NU_FABS_STORE(destination, source)                                     \
+  do {                                                                         \
+    union {                                                                    \
+      f32 value;                                                               \
+      u32 bits;                                                                \
+    } storage;                                                                 \
+    u32 bits;                                                                  \
+    storage.value = (source);                                                  \
+    bits = storage.bits;                                                       \
+    bits &= 0x7fffffff;                                                        \
+    storage.bits = bits;                                                       \
+    (destination) = storage.value;                                             \
+  } while (0)
+
+// FUNCTION: LEGOBATMAN 0x006fd3a0
+static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
+                                                        NUVEC4 *source) {
+  NU_FABS_STORE(destination->x, source->x);
+  NU_FABS_STORE(destination->y, source->y);
+  NU_FABS_STORE(destination->z, source->z);
+  NU_FABS_STORE(destination->w, source->w);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd500
@@ -496,6 +517,50 @@ struct Vec4Copy {
   f32 v[4];
   Vec4Copy *assign(const Vec4Copy *o);
 };
+
+// FUNCTION: LEGOBATMAN 0x006fd880
+static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
+  out->x = matrix->m10 * point->y + point->x * matrix->m00 +
+           matrix->m20 * point->z + matrix->m30;
+  out->y = matrix->m01 * point->x + matrix->m11 * point->y +
+           matrix->m21 * point->z + matrix->m31;
+  out->z = matrix->m02 * point->x + matrix->m12 * point->y +
+           matrix->m22 * point->z + matrix->m32;
+  out->w = matrix->m03 * point->x + matrix->m13 * point->y +
+           matrix->m23 * point->z + matrix->m33;
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd8f0
+static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
+                         const NUMTX *matrix) {
+  f32 x =
+      input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
+  f32 y =
+      input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
+  f32 z =
+      input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
+  output->z = z;
+  output->x = x;
+  output->y = y;
+}
+
+// Keeps Unk_006fd8f0 alive and static until its caller is in this file.
+void Unk_InlineUser_006fd8f0(NUVEC *output, const NUVEC *input,
+                             const NUMTX *matrix) {
+  Unk_006fd8f0(output, input, matrix);
+  Unk_006fd8f0(output + 1, input + 1, matrix + 1);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd950
+static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+  NuMtxMulArrayVU0(out, left, right, count);
+}
+
+// Keeps Unk_006fd950 alive and static until its caller is in this file.
+void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+  Unk_006fd950(out, left, right, count);
+  Unk_006fd950(out + 1, left + 1, right + 1, count);
+}
 
 // FUNCTION: LEGOBATMAN 0x006fd970
 Vec4Copy *Vec4Copy::assign(const Vec4Copy *o) {
@@ -1297,12 +1362,13 @@ void NuMainFilterGen::preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth) {
   Unk006fe540Shaders *shaders;
   if (*(u8 *)&u54 != 0) {
     if (dof_bias == 1) {
-      shaders = motion_blur_enabled ? program18 : program14;
+      shaders = motion_blur_enabled ? programs[3] : programs[2];
     } else {
-      shaders = motion_blur_enabled ? program10 : (Unk006fe540Shaders *)program;
+      shaders =
+          motion_blur_enabled ? programs[1] : (Unk006fe540Shaders *)program;
     }
   } else {
-    shaders = program0c;
+    shaders = programs[0];
   }
   Nu3dSetShaders(shaders);
   if (*(u8 *)&u54 != 0) {
@@ -1360,20 +1426,8 @@ void Unk_InlineUser_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-void Unk_InlineUser_3_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
 void Unk_InlineUser_4_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
   NuVecZeroInline(v + 80);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_006fd450(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
 }
 
 // Keeps the vector dot/magnitude copies above alive.
@@ -2084,7 +2138,7 @@ struct FilterParamsDst {
 };
 
 struct Unk006ff7c0Filter18 : NuPostFilterGen {
-  u8 pad0c[0x14 - 0xc];
+  u8 pad08[0x14 - 0x8];
   u8 f14; // 0x14
 };
 
@@ -2348,17 +2402,13 @@ extern u32 g_unk009a18e8;
 
 extern "C" void PCDisplayHandlerSetZModeHook(i32 mode);
 
-struct NuMainFilter {
+struct NuMainFilter : NuPostFilterGen {
+  NuMainFilter();
   void FUN_006e8570(i32 width, i32 height);
 };
-struct NuSpeedBlurFilter {
-  void FUN_006e8ca0(i32 width, i32 height);
-};
-struct NuProcessColourFilter {
+struct NuProcessColourFilter : NuPostFilterGen {
+  NuProcessColourFilter();
   void FUN_006e8ce0(i32 width, i32 height);
-};
-struct NuDeferredFilter {
-  void FUN_006e8810(i32 width, i32 height);
 };
 void FUN_006e83b0(u32 width, u32 height);
 

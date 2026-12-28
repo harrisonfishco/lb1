@@ -10,6 +10,7 @@
 #include "../numath/nuvec.h"
 #include "../numath/nuvec4.h"
 #include "nu3d_types.h"
+#include "nupostfilter_gen_unk.h"
 #include "nuspecial.h"
 #include "shader_alloc_unk.h"
 
@@ -40,20 +41,6 @@ struct UnkGraphicsRenderTexture;
 struct UnkRenderTexFilter;
 struct UnkRenderTexWrap;
 struct PCEffectTexView;
-struct Unk006fe540Shaders {
-  void *vertex;
-  void *pixel;
-};
-struct NuPostFilter {
-  static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
-                   i32 dst_level, nushaderprogram_s *program,
-                   nueffecttex_s *depth);
-};
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
-                                                  u32 count);
-extern "C" void PCDeviceSetVertexShader(void *shader);
-extern "C" void PCDeviceSetPixelShader(void *shader);
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
@@ -75,9 +62,6 @@ void Unk_006e5fc0(void *p);
 f32 NuPowCached(f32 x, f32 y);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
-extern void *g_nutex_029dcbec;
-extern void *g_nutex_029dcbf0;
-
 struct Unk6f3d80Tex;
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern PCEffectTexView *g_unk029dcc0c;
@@ -88,26 +72,6 @@ extern i32 PCDeviceSamplerInvalidation[][2];
 extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x029f3e2c
 extern nushaderprogram_s *g_unk029f3e2c;
-
-// Stand-in for 0x006fe540 (lives in numainfilter_gen_unk.cpp): gives the
-// renders their register convention.
-static void Nu3dSetShaders(Unk006fe540Shaders *shaders) {
-  if (shaders != 0) {
-    if (g_nutex_029dcbec != shaders->vertex) {
-      PCDeviceSetVertexShader(shaders->vertex);
-      g_nutex_029dcbec = shaders->vertex;
-    }
-    if (g_nutex_029dcbf0 != shaders->pixel) {
-      PCDeviceSetPixelShader(shaders->pixel);
-      g_nutex_029dcbf0 = shaders->pixel;
-    }
-  } else {
-    PCDeviceSetVertexShader(0);
-    PCDeviceSetPixelShader(0);
-    g_nutex_029dcbec = 0;
-    g_nutex_029dcbf0 = 0;
-  }
-}
 
 static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture,
                                             u32 stage) {
@@ -153,22 +117,6 @@ public:
   NuDataPortManager *manager; // 0x04
 };
 
-// RTTI vtable 0x8982bc; fields as in src/nu2api/nu3d/numainfilter_gen_unk.cpp.
-struct NuPostFilterGen {
-  NuPostFilterGen() : enabled(false) {}
-  virtual ~NuPostFilterGen() {}
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void reset();
-  virtual void resetAll();
-  virtual bool isEnabled();
-
-  bool enabled; // 0x04
-};
-
 struct NuMotionFilterGen : NuPostFilterGen {
   NuMotionFilterGen();
   // The part of the constructor the post filter set-up inlines.
@@ -200,86 +148,21 @@ struct NuProxyAttachment {
   bool resolved;                     // 0x09
 };
 
-struct NuBloomParameters { // only the fields used here
-  u32 pad00;
-  f32 near_angle; // 0x04
-  f32 near_scale; // 0x08
-  f32 far_angle;  // 0x0c
-  f32 far_scale;  // 0x10
-  f32 intensity;  // 0x14
-  u32 pad18[2];
-  f32 blend; // 0x20
-  u32 pad24;
-  i32 directional;          // 0x28
-  f32 direction[3];         // 0x2c
-  f32 direction_near_angle; // 0x38
-  f32 direction_far_scale;  // 0x3c
-  f32 direction_far_angle;  // 0x40
-  f32 direction_near_scale; // 0x44
-  f32 direction_bias;       // 0x48
-};
-
-struct NuMainFilterGen : NuPostFilterGen {
-  NuMainFilterGen();
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void reset();
-  virtual bool isEnabled();
-  void preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal);
-  void preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth);
-
-  i32 program;                      // 0x08
-  Unk006fe540Shaders *programs[14]; // 0x0c
-  u8 pad44[0x54 - 0x44];
-  union {
-    u16 u54; // 0x54
-    struct {
-      bool dof_enabled;   // 0x54
-      bool bloom_enabled; // 0x55
-    };
-  };
-  bool motion_blur_enabled;                     // 0x56
-  u8 u57;                                       // 0x57
-  i32 active_filter_count;                      // 0x58
-  UnkGraphicsRenderTexture *blur_texture;       // 0x5c
-  UnkGraphicsRenderTexture *downsample_texture; // 0x60
-  UnkGraphicsRenderTexture *texture64;          // 0x64
-  i32 texture64_size;                           // 0x68
-  u32 texture64_levels;                         // 0x6c
-  f32 f70;                                      // 0x70, saga's blur_gain
-  i32 i74;                                      // 0x74
-  f32 f78;                                      // 0x78
-  NuBloomParameters *bloom;                     // 0x7c
-  f32 f80;                                      // 0x80
-  f32 f84;                                      // 0x84
-  f32 f88;                                      // 0x88
-  f32 f8c;                                      // 0x8c
-  i32 i90;                                      // 0x90
-  i32 i94;                                      // 0x94
-  u8 pad98[0x118 - 0x98];
-  f32 f118; // 0x118
-  f32 f11c; // 0x11c
-  f32 f120; // 0x120
-};
-
 // FUNCTION: LEGOBATMAN 0x00728920
 NuMainFilterGen::NuMainFilterGen() {
-  f80 = 1.0f;
-  f84 = 1.0f;
-  f88 = 1.0f;
-  i94 = 0;
-  f8c = 3.0f;
-  i90 = 3;
+  dof_strength = 1.0f;
+  dof_near = 1.0f;
+  dof_far = 1.0f;
+  dof_bias = 0;
+  dof_blur = 3.0f;
+  dof_mode = 3;
   bloom = 0;
-  f78 = 5.0f;
-  i74 = 0;
-  f70 = 2.1f;
-  f118 = 0.0f;
-  f11c = 0.0f;
-  f120 = 1.0f;
+  blur_radius = 5.0f;
+  downsample_lod = 0;
+  blur_gain = 2.1f;
+  motion_scale = 0.0f;
+  motion_maximum = 0.0f;
+  motion_falloff = 1.0f;
 }
 
 // SYNTHETIC: LEGOBATMAN 0x00728990 NuMainFilterGen::`scalar deleting destructor'
@@ -364,7 +247,7 @@ void NuMainFilterGen::render() {
   }
   Nu3dSetShaders(program);
   if (dof_enabled) {
-    f32 params[4] = {f8c, g_unk009a779c, 0.0f, 0.0f};
+    f32 params[4] = {dof_blur, g_unk009a779c, 0.0f, 0.0f};
     f32 jitter[4] = {(f32)(rand() / 32767.0), (f32)(rand() / 32767.0), 0.0f,
                      0.0f};
     PCDeviceSetVertexShaderConstantsF(0x80, params, 1);
@@ -373,11 +256,11 @@ void NuMainFilterGen::render() {
                                            2);
     PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)blur_texture, 2, 2);
     PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)blur_texture, 0, 13);
-    BindEffectTexture(blur_texture, 1);
+    BindEffectTexture((UnkGraphicsRenderTexture *)blur_texture, 1);
   }
   if (bloom_enabled) {
     f32 blend = bloom->blend / 10.0;
-    f32 params[4] = {bloom->intensity * f70, blend, 0.0f, 0.0f};
+    f32 params[4] = {bloom->intensity * blur_gain, blend, 0.0f, 0.0f};
     PCDeviceSetVertexShaderConstantsF(0x82, params, 1);
     f32 scale_range = (bloom->far_scale - bloom->near_scale) * bloom->intensity;
     f32 angle_start = bloom->near_angle / 180.0;
@@ -411,7 +294,7 @@ void NuMainFilterGen::render() {
                                            2, 2, 0);
     PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)downsample_texture, 2,
                                          2);
-    BindEffectTexture(downsample_texture, 3);
+    BindEffectTexture((UnkGraphicsRenderTexture *)downsample_texture, 3);
   }
   PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 0);
   PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
@@ -420,7 +303,7 @@ void NuMainFilterGen::render() {
   PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)texture64, 2, 2);
   PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)texture64, 0,
                                        texture64_levels);
-  BindEffectTexture(texture64, 4);
+  BindEffectTexture((UnkGraphicsRenderTexture *)texture64, 4);
   if (normal != 0) {
     PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)normal, 2, 2, 0);
     PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)normal, 2, 2);
@@ -468,11 +351,11 @@ void NuMotionFilterGen::render() {
       (NuProxyAttachment *)velocity_buffer.manager->ports[velocity_buffer.index]
           .u00;
   if (!color->resolved) {
-    ((void (*)(i32, i32))Unk_006e5f60)(color->kind, color->enabled);
+    Unk_006e5f60(color->kind, color->enabled);
     color->resolved = true;
   }
   if (!velocity->resolved) {
-    ((void (*)(i32, i32))Unk_006e5f60)(velocity->kind, velocity->enabled);
+    Unk_006e5f60(velocity->kind, velocity->enabled);
     velocity->resolved = true;
   }
   UnkGraphicsRenderTexture *color_texture = color->texture;
@@ -522,37 +405,6 @@ void NuMotionFilterGen::render() {
 
 struct nueffecttex_s;
 
-struct NuMotionAccumFilterGen : NuPostFilterGen {
-  NuMotionAccumFilterGen() {
-    f10 = 0;
-    blend = 1.0f;
-    f18 = 0.0f;
-    frames = 1;
-    mode = 0;
-    current_frame = 0;
-    b28 = false;
-    b29 = false;
-  }
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-
-  i32 program;                         // 0x08
-  nueffecttex_s *accumulation_texture; // 0x0c
-  f32 FUN_007017a0(i32 *out);
-  f32 *FUN_00701810();
-  i32 f10;           // 0x10
-  f32 blend;         // 0x14
-  f32 f18;           // 0x18
-  i32 frames;        // 0x1c
-  i32 mode;          // 0x20
-  i32 current_frame; // 0x24
-  bool b28;          // 0x28
-  bool b29;          // 0x29
-};
-
 struct NuMotionAccumFilter : NuMotionAccumFilterGen {
   NuMotionAccumFilter();
   ~NuMotionAccumFilter();
@@ -560,31 +412,6 @@ struct NuMotionAccumFilter : NuMotionAccumFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void render();
 };
-
-// TCS layout, from saga-pc nu2api/nudynamiclight_gen.h
-typedef struct pc_frustum_group_s { // size 0x380
-  u8 unknown_0000[0x1a0];           // 0x000
-  NUPLANE planes[12];               // 0x1a0
-  i32 plane_count;                  // 0x260
-  u8 unknown_0264[0x11c];           // 0x264
-} PC_FRUSTUM_GROUP;
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-class PCFrustumClipSet { // size 0x714
-public:
-  PC_FRUSTUM_GROUP first_group; // 0x000
-  u8 unknown_0380[0x390];       // 0x380
-  i32 active_render_set_count;  // 0x710
-  i32 TestBoxes(const NUVEC *, const NUVEC *);
-  bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
-  i32 TestSpecial(nuhspecial_s *special, NUMTX *matrix);
-  bool TestCenterExtent(const NUVEC *center, const NUVEC *extent,
-                        i32 group_index);
-  i32 TestCenterExtentBoxes(const NUVEC *center, const NUVEC *extent);
-  bool Unk_00729310(const NUVEC *center, const NUVEC *extent);
-};
-
-bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -613,87 +440,16 @@ inline NuMotionAccumFilter::NuMotionAccumFilter() {}
 // FUNCTION: LEGOBATMAN 0x00729360
 inline NuMotionAccumFilter::~NuMotionAccumFilter() {}
 
-struct NuSpeedBlurFilterGen : NuPostFilterGen {
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-
-  i32 program; // 0x08
-  u8 pad0c[0x14 - 0xc];
-  UnkGraphicsRenderTexture *texture; // 0x14
-  struct NuSpeedBlurCam *cam;        // 0x18
-  NUVEC4 computeBlurVec();
-};
-
-struct NuSpeedBlurCam {
-  char pad0[0x88];
-  f32 scale; // 0x88
-};
-
-struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
-  NuSpeedBlurFilter();
-  ~NuSpeedBlurFilter();
-  virtual void initResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-};
-
 // FUNCTION: LEGOBATMAN 0x00729370
 inline NuSpeedBlurFilter::NuSpeedBlurFilter() {}
 
 // FUNCTION: LEGOBATMAN 0x00729380
 inline NuSpeedBlurFilter::~NuSpeedBlurFilter() {}
 
-struct DeferredLight7082f0;
-struct NuDeferredFilterGen : NuPostFilterGen {
-  void FUN_007082f0(DeferredLight7082f0 *light, bool first,
-                    nueffecttex_s *normal, nueffecttex_s *depth);
-  NuDeferredFilterGen() {
-    enabled = false;
-    i38 = 0;
-    f3c = 0.0f;
-  }
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void resetAll();
-  virtual bool isEnabled();
-  virtual void template_blurLuminanceMap();
-
-  i32 program; // 0x08
-  u8 pad0c[0x38 - 0xc];
-  i32 i38; // 0x38
-  f32 f3c; // 0x3c
-};
-
-struct NuDeferredFilter : NuDeferredFilterGen {
-  NuDeferredFilter();
-  ~NuDeferredFilter();
-  virtual void initResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void template_blurLuminanceMap();
-};
-
 struct PC_EFFECT_SURFACE {
   char pad[0x1c];
   PC_EFFECT_SURFACE();
   ~PC_EFFECT_SURFACE();
-};
-
-struct NuEdgeAAFilterGen : NuPostFilterGen {
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-
-  i32 program; // 0x08
 };
 
 struct NuEdgeAAFilter : NuEdgeAAFilterGen {
@@ -728,14 +484,6 @@ inline NuDeferredFilter::~NuDeferredFilter() {}
 
 // SYNTHETIC: LEGOBATMAN 0x007294d0 NuDeferredFilter::`scalar deleting destructor'
 
-// Vtable 0x897c70, bodies in numainfilter_gen_unk.cpp.
-struct Unk897c70Filter : NuPostFilterGen {
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void reset();
-  virtual void Unk24(i32 a);
-};
-
 // SYNTHETIC: LEGOBATMAN 0x007294f0 Unk897c70Filter::`scalar deleting destructor'
 
 // GLOBAL: LEGOBATMAN 0x029f3e04
@@ -761,6 +509,12 @@ static __forceinline void ShutdownPostFilter(NuPostFilterGen *filter);
     filter = 0;                                                                \
   }
 
+static __forceinline void ShutdownPostFilter(NuPostFilterGen *filter) {
+  filter->destroyTextureResources();
+  filter->destroyResources();
+}
+
+extern i32 motionBlurAccumActiveThisFrame;
 // FUNCTION: LEGOBATMAN 0x00729510
 void FUN_00729510() {
   DESTROY_POST_FILTER(g_filterParams);
@@ -776,12 +530,6 @@ void FUN_00729510() {
   g_unk029f4648.cursor = g_unk029f4648.base;
 }
 
-static __forceinline void ShutdownPostFilter(NuPostFilterGen *filter) {
-  filter->destroyTextureResources();
-  filter->destroyResources();
-}
-
-extern i32 motionBlurAccumActiveThisFrame;
 // FUNCTION: LEGOBATMAN 0x00729660
 i32 NuMotionAccum_Process() {
   if ((NuMotionAccumFilterGen *)g_v6ff600B != 0 &&
@@ -808,10 +556,6 @@ struct GraphicsRenderTexture {
 };
 struct PcEffectTextureInfo;
 struct Unk006f4a80Tex;
-extern "C" void PCGraphicsEffectTextureDimensions(PcEffectTextureInfo *info,
-                                                  u16 shift, i32 *width,
-                                                  i32 *height);
-extern "C" void PostGaussianKernel(i32 width, i32 height, f32 *taps, f32 scale);
 void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level);
 void NuTexSetViewport(int x, int y, int w, int h);
 
@@ -845,12 +589,11 @@ extern "C" void PostBlurGaussianChain(GraphicsRenderTexture *source,
       i32 output_width;
       i32 output_height;
       __declspec(align(16)) NUVEC4 taps[13];
-      PCGraphicsEffectTextureDimensions((PcEffectTextureInfo *)input, input_lod,
-                                        &width, &height);
-      PCGraphicsEffectTextureDimensions((PcEffectTextureInfo *)output,
-                                        output_lod, &output_width,
-                                        &output_height);
-      PostGaussianKernel(width, height, &taps[0].x, 1.0f);
+      PCGraphicsEffectTextureDimensions(input, (void *)input_lod, &width,
+                                        &height);
+      PCGraphicsEffectTextureDimensions(output, (void *)output_lod,
+                                        &output_width, &output_height);
+      PostGaussianKernel(width, height, taps, 1.0f);
       f32 bias[4] = {1.0f, 1.0f, g_unk02a10c60 / (f32)width,
                      g_unk02a10c60 / (f32)height};
       FUN_006f4a80((Unk006f4a80Tex *)output, 0, output_lod);
@@ -867,12 +610,611 @@ extern "C" void PostBlurGaussianChain(GraphicsRenderTexture *source,
       PCDeviceSetVertexShaderConstantsF(0xa0, &taps[0].x, 13);
       PCDeviceSetVertexShaderConstantsF(0xad, bias, 1);
       FUN_006e84a0();
-      ((void (*)(i32, i32))Unk_006e5f60)(0, 1);
+      Unk_006e5f60(0, 1);
       input = output;
       input_lod = output_lod;
     }
   }
   PCGraphicsBindEffectTexture(0, 0);
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuSpeedBlurFilterGen::render)
+// FUNCTION: LEGOBATMAN 0x007298d0
+inline void NuSpeedBlurFilterGen::render() {
+  i32 mode = g_unk029dcc24;
+  UnkGraphicsRenderTexture *color =
+      (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[0];
+  UnkGraphicsRenderTexture *depth =
+      (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2] != 0
+          ? (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2]
+          : (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[3];
+  NuSpeedBlurConstants values(this);
+  if (texture != 0) {
+    NuPostFilter::copy(texture, 0, (nueffecttex_s *)color, 0, g_unk029f3e2c, 0);
+  }
+  Unk006fe540Shaders *shaders = (Unk006fe540Shaders *)program;
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+  Nu3dSetShaders(shaders);
+  PCDeviceSetVertexShaderConstantsF(0x80, &values.zero, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 1);
+  PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)color, 0, 2);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
+  Nu3dIncludesBindEffectTexture(color, 0);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 2, 2, 1);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)depth, 2, 2);
+  Nu3dIncludesBindEffectTexture(depth, 4);
+  Nu3dIncludesBindEffectTexture(
+      texture != 0 ? (UnkGraphicsRenderTexture *)texture : color, 9);
+  FUN_006f49e0(mode);
+  FUN_006e84b0();
+  PCGraphicsBindEffectTexture(0, 0);
+  PCGraphicsBindEffectTexture(0, 1);
+  PCGraphicsBindEffectTexture(0, 4);
+  PCGraphicsBindEffectTexture(0, 9);
+}
+
+// Draws a wireframe sphere of radius 0.1 around center.
+// FUNCTION: LEGOBATMAN 0x00729af0
+void Unk_00729af0(NUVEC *center, u32 colour) {
+  const f32 radius = 0.1f;
+  NUVEC first;
+  NUVEC second;
+  f64 radius_squared = radius * radius;
+  f32 first_radius;
+  f32 second_radius;
+  f32 first_height;
+  f32 second_height;
+  i32 latitude;
+  i32 angle;
+  f32 cosine;
+  f32 sine;
+
+  for (latitude = 0; latitude < 8; latitude++) {
+    if (latitude < 4) {
+      first_radius = radius * NuSinApprox(latitude * 0x1000);
+    } else {
+      first_radius = radius * NuSinApprox((8 - latitude) * 0x1000);
+    }
+    if (latitude < 3) {
+      second_radius = radius * NuSinApprox((latitude + 1) * 0x1000);
+    } else {
+      second_radius = radius * NuSinApprox((7 - latitude) * 0x1000);
+    }
+    first_height = NuFsqrt(radius_squared - first_radius * first_radius);
+    second_height = NuFsqrt((radius * radius) - second_radius * second_radius);
+    if (latitude > 4) {
+      first_height = -first_height;
+    }
+    if (latitude > 3) {
+      second_height = -second_height;
+    }
+    first_height += center->y;
+    second_height += center->y;
+    for (angle = 0; angle < 0x10000; angle += 0x2000) {
+      cosine = NuSinApprox(angle + 0x4000);
+      sine = NuSinApprox(angle);
+      first.x = center->x + first_radius * cosine;
+      first.y = first_height;
+      first.z = center->z + first_radius * sine;
+      second.x = center->x + second_radius * cosine;
+      second.y = second_height;
+      second.z = center->z + second_radius * sine;
+      FUN_0071b5e0(first.x, first.y, first.z, second.x, second.y, second.z,
+                   colour);
+      if (latitude != 0) {
+        second.x = center->x + first_radius * NuSinApprox(angle + 0x6000);
+        second.y = first_height;
+        second.z = center->z + first_radius * NuSinApprox(angle + 0x2000);
+        FUN_0071b5e0(first.x, first.y, first.z, second.x, second.y, second.z,
+                     colour);
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00729d50
+void FUN_00729d50(Unk_00704140_buf *buf, NUMTX *out, f32 dt) {
+  Unk_00729d50_wind *wind = (Unk_00729d50_wind *)((NUWIND *)nuapi.wind);
+  f32 speed = !wind ? 0.0f : wind->speed;
+  f32 time = (speed * dt);
+  nuvec_s windDir;
+  NUMTX *root = buf->src->p170;
+  FUN_0071f3f0((Unk71f3f0View *)((NUWIND *)nuapi.wind), &windDir.x, root->m30,
+               root->m32);
+  for (u8 i = 0; i < buf->src->count; i++) {
+    Unk_00704140_src *src = buf->src;
+    NUMTX *mtx = &out[i];
+    NUMTX *bind = &buf->src->p170[i];
+    Unk_00704140_item *item = &buf->items[i];
+    if (buf->src->p16c[i].parent == 0xff) {
+      *mtx = *bind;
+    } else {
+      Unk_00704140_bone *bones = src->p16c;
+      nuvec_s arm = {1.0f, 0.0f, 0.0f};
+      nuvec_s torque = {0.0f, 0.0f, 0.0f};
+      f32 damping = 0.0f;
+      f32 drag = 0.0f;
+      f32 stiffness = 0.0f;
+      f32 weight = 0.0f;
+      f32 strength = 0.0f;
+      NUMTX *parent = &out[bones[i].parent];
+      NuMtxMulVU0(mtx, bind, parent);
+      nuvec_s offset;
+      NuVecSub(&offset, (nuvec_s *)&parent->m30, (nuvec_s *)&bind->m30);
+      arm.x *= NuVecMag(&offset);
+
+      if (buf->src->p1f0->stiffness[i] > 0.0f) {
+        nuvec_s gust;
+        FUN_0071f6b0((Unk71f3f0View *)((NUWIND *)nuapi.wind), &gust.x, mtx->m30,
+                     mtx->m32);
+        strength = NuVecMag(&gust);
+        NuVecInvMtxRotate(&gust, &gust, bind);
+        NuVecInvMtxRotate(&gust, &gust, parent);
+        NuVecCross(&torque, &arm, &gust);
+      }
+
+      nuvec_s local;
+      NuVecInvMtxRotate(&local, &windDir, bind);
+      NuVecInvMtxRotate(&local, &local, parent);
+      nuvec_s push;
+      NuVecCross(&push, &arm, &local);
+
+      if (((NUWIND *)nuapi.wind)) {
+        Unk_00729d50_wind *w = (Unk_00729d50_wind *)((NUWIND *)nuapi.wind);
+        damping = w->damping;
+        drag = w->drag;
+        stiffness = buf->src->p1f0->stiffness[i];
+        weight = w->weight * mtx->m31 / 10.0f;
+      }
+
+      nuvec_s acc;
+      acc.x = (strength * 0.1f - item->angle.x + push.x * weight) * damping -
+              drag * item->velocity.x + torque.x * stiffness;
+      acc.y = (strength * 0.1f - item->angle.y + push.y * weight) * damping -
+              drag * item->velocity.y + torque.y * stiffness;
+      acc.z = (strength * 0.1f - item->angle.z + push.z * weight) * damping -
+              drag * item->velocity.z + torque.z * stiffness;
+
+      item->velocity.x += acc.x * time;
+      item->velocity.y += acc.y * time;
+      item->velocity.z += acc.z * time;
+      item->angle.x += item->velocity.x * time;
+      item->angle.y += item->velocity.y * time;
+      item->angle.z += item->velocity.z * time;
+
+      NuAngVecUnk ang;
+      ang.x = Unk_00729d50_Ang(item->angle.x / 6.2831855f);
+      ang.y = Unk_00729d50_Ang(item->angle.y / 6.2831855f);
+      ang.z = Unk_00729d50_Ang(item->angle.z / 6.2831855f);
+
+      NUMTX rot;
+      NuMtxSetRotateXYZUnk(&rot, (struct CutAngVec3 *)&ang);
+      NuMtxMulVU0(&rot, bind, &rot);
+      NuMtxMulVU0(mtx, &rot, parent);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a160
+OcclusionManager::OcclusionManager() : initialized(false), enabled(true) {
+  occluder_dot_threshold = 0.3f;
+  building_set = 0;
+  current_set = 0;
+  occluder_screen_threshold = -1.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a1c0
+OcclusionManager::~OcclusionManager() {}
+
+// FUNCTION: LEGOBATMAN 0x0072a1e0
+void OcclusionManager::BeginFrame() {
+  if (initialized && enabled) {
+    OccluderSet *previous = building_set;
+    building_set = current_set;
+    current_set = previous;
+    building_set->Clear();
+    occluded_count = 0;
+    query_count = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a220
+void OcclusionManager::FUN_0072a220() {
+  if (initialized && enabled) {
+    current_set->queries_prepared = false;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a240
+void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b,
+                                   const NUVEC *c, const NUVEC *d) {
+  if (!initialized || !enabled ||
+      building_set->count >= building_set->capacity) {
+    return;
+  }
+  if (occluder_dot_threshold > 0.0f || occluder_screen_threshold > 0.0f) {
+    __declspec(align(16)) PostVuVec projected[4];
+    NuVec4MtxTransform((nuvec4_s *)&projected[0], a, &g_unk009a6fd0);
+    NuVec4MtxTransform((nuvec4_s *)&projected[1], b, &g_unk009a6fd0);
+    NuVec4MtxTransform((nuvec4_s *)&projected[2], c, &g_unk009a6fd0);
+    if (occluder_dot_threshold > 0.0f) {
+      __declspec(align(16)) NUVEC normal;
+      OccluderCross(&normal, projected[1] - projected[0],
+                    projected[2] - projected[0]);
+      NuVecNorm(&normal, &normal);
+      if (Nu3dIncludesFabs(normal.z) < occluder_dot_threshold) {
+        return;
+      }
+    }
+    NuVec4MtxTransform((nuvec4_s *)&projected[3], d, &g_unk009a6fd0);
+    f32 min_x = 1000000.0f;
+    f32 min_y = 1000000.0f;
+    f32 max_x = -1000000.0f;
+    f32 max_y = -1000000.0f;
+    f32 min_depth = 1000000.0f;
+    for (u32 i = 0; i != 4; ++i) {
+      if (projected[i].w < 0.001f) {
+        return;
+      }
+      projected[i].x /= projected[i].w;
+      projected[i].y /= projected[i].w;
+      projected[i].z /= projected[i].w;
+      if (min_x > projected[i].x) {
+        min_x = projected[i].x;
+      }
+      if (projected[i].y < min_y) {
+        min_y = projected[i].y;
+      }
+      if (max_x < projected[i].x) {
+        max_x = projected[i].x;
+      }
+      if (max_y < projected[i].y) {
+        max_y = projected[i].y;
+      }
+      if (projected[i].w < min_depth) {
+        min_depth = projected[i].w;
+      }
+    }
+    if (occluder_screen_threshold > 0.0f) {
+      f32 area = (max_y - min_y) * (max_x - min_x);
+      if (area * 0.25 < occluder_screen_threshold) {
+        return;
+      }
+    }
+  }
+  building_set->AddOccluder(a, b, c, d);
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a4d0
+void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
+  if (initialized && enabled) {
+    __declspec(align(16)) OccCorner v[4];
+    __declspec(align(16)) f32 m[16];
+    NuMtxCopyInline(m, (f32 *)&vmtx);
+    OccCorner r, u, f;
+    r.x = m[0] * radius, r.y = m[4] * radius, r.z = m[8] * radius;
+    u.x = m[1] * radius, u.y = m[5] * radius, u.z = m[9] * radius;
+    f.x = m[2] * radius, f.y = m[6] * radius, f.z = m[10] * radius;
+    v[0].x = center->x;
+    v[0].y = center->y;
+    v[0].z = center->z;
+    v[0].w = 1.0f;
+    v[1].x = center->x;
+    v[1].y = center->y;
+    v[1].z = center->z;
+    v[1].w = 1.0f;
+    v[2].x = center->x;
+    v[2].y = center->y;
+    v[2].z = center->z;
+    v[2].w = 1.0f;
+    v[3].x = center->x;
+    v[3].y = center->y;
+    v[3].z = center->z;
+    v[3].w = 1.0f;
+    v[0].x += u.x;
+    v[0].y += u.y;
+    v[0].z += u.z;
+    v[0].x -= r.x;
+    v[0].y -= r.y;
+    v[0].z -= r.z;
+    v[0].x -= f.x;
+    v[0].y -= f.y;
+    v[0].z -= f.z;
+    v[1].x += u.x;
+    v[1].y += u.y;
+    v[1].z += u.z;
+    v[1].x += r.x;
+    v[1].y += r.y;
+    v[1].z += r.z;
+    v[1].x += f.x;
+    v[1].y += f.y;
+    v[1].z += f.z;
+    v[2].x -= u.x;
+    v[2].y -= u.y;
+    v[2].z -= u.z;
+    v[2].x += r.x;
+    v[2].y += r.y;
+    v[2].z += r.z;
+    v[2].x += f.x;
+    v[2].y += f.y;
+    v[2].z += f.z;
+    v[3].x -= u.x;
+    v[3].y -= u.y;
+    v[3].z -= u.z;
+    v[3].x -= r.x;
+    v[3].y -= r.y;
+    v[3].z -= r.z;
+    v[3].x -= f.x;
+    v[3].y -= f.y;
+    v[3].z -= f.z;
+    AddOccluder((const NUVEC *)&v[0], (const NUVEC *)&v[1],
+                (const NUVEC *)&v[2], (const NUVEC *)&v[3]);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a790
+void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max,
+                                   const NUMTX *mtx) {
+  OccCorner la, lb;
+  if (initialized && enabled) {
+    __declspec(align(16)) OccCorner c[8];
+    OccCorner *p = c;
+    OcclusionManager *self = this;
+    la.x = min->x;
+    la.y = min->y;
+    la.z = min->z;
+    lb.x = max->x;
+    lb.y = max->y;
+    lb.z = max->z;
+    f32 ax = la.x, ay = la.y, az = la.z;
+    f32 bx = lb.x, by = lb.y, bz = lb.z;
+    c[0].x = ax;
+    c[0].y = by;
+    c[0].z = az;
+    c[0].w = 1.0f;
+    c[1].x = bx;
+    c[1].y = by;
+    c[1].z = bz;
+    c[1].w = 1.0f;
+    c[2].x = bx;
+    c[2].y = ay;
+    c[2].z = bz;
+    c[2].w = 1.0f;
+    c[3].x = ax;
+    c[3].y = ay;
+    c[3].z = az;
+    c[3].w = 1.0f;
+    c[4].x = ax;
+    c[4].y = by;
+    c[4].z = bz;
+    c[4].w = 1.0f;
+    c[5].x = bx;
+    c[5].y = by;
+    c[5].z = az;
+    c[5].w = 1.0f;
+    c[6].x = bx;
+    c[6].y = ay;
+    c[6].z = az;
+    c[6].w = 1.0f;
+    c[7].x = ax;
+    c[7].y = ay;
+    c[7].z = bz;
+    c[7].w = 1.0f;
+    i32 i = 8;
+    do {
+      NuVecMtxTransform((nuvec_s *)p, (nuvec_s *)p, (numtx_s *)mtx);
+      ++p;
+    } while (--i != 0);
+    self->AddOccluder((const NUVEC *)&c[0], (const NUVEC *)&c[1],
+                      (const NUVEC *)&c[2], (const NUVEC *)&c[3]);
+    self->AddOccluder((const NUVEC *)&c[4], (const NUVEC *)&c[5],
+                      (const NUVEC *)&c[6], (const NUVEC *)&c[7]);
+  }
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072a920
+void OcclusionManager::RenderZPass() const {
+  if (initialized && enabled) {
+    current_set->RenderOccluders(true);
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072a940
+void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
+  capacity = max_occluders;
+  count = 0;
+  valid_count = 0;
+  occluders = (PC_OCCLUDER_RECORD *)((buffer->addr + 15) & ~15);
+  buffer->addr = (buffer->addr + 15) & ~15;
+  buffer->addr += capacity * 0xa0;
+  indices = (u32 *)((buffer->addr + 3) & ~3);
+  buffer->addr = (buffer->addr + 3) & ~3;
+  buffer->addr += capacity * sizeof(u32);
+  if (g_unk029f3e60 == NULL) {
+    g_unk029f3e60 = (struct numtl_s *)FUN_00727b60(1, 1, numtl_renderplane);
+    g_unk029f3e64 = (struct numtl_s *)FUN_00727b60(0, 1, numtl_renderplane);
+    g_unk029f3e68 = (struct numtl_s *)FUN_00727b60(0, 1, numtl_renderplane);
+    g_unk029f3e6c = (struct numtl_s *)FUN_00727b60(1, 1, numtl_renderplane);
+    OccluderShaderDesc desc2d;
+    memset(&desc2d, 0, sizeof(desc2d));
+    desc2d.flags = 0x1000;
+    desc2d.diffuse_map_id = 0;
+    desc2d.vertex_format |= 0x40001;
+    NuMtlSetShaderDesc((MtlColourView *)g_unk029f3e64,
+                       (MtlShaderDescBlob *)&desc2d);
+    ((OccluderMtlView *)g_unk029f3e64)->z_mode = 0;
+    ((OccluderMtlView *)g_unk029f3e64)->alpha_mode = 13;
+    ((OccluderMtlView *)g_unk029f3e64)->alpha_write = 0;
+    ((OccluderMtlView *)g_unk029f3e64)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e64);
+    OccluderShaderDesc desc3d;
+    memset(&desc3d, 0, sizeof(desc3d));
+    desc3d.flags = 0x1000;
+    desc3d.diffuse_map_id = 0;
+    desc3d.vertex_format |= 1;
+    NuMtlSetShaderDesc((MtlColourView *)g_unk029f3e60,
+                       (MtlShaderDescBlob *)&desc3d);
+    ((OccluderMtlView *)g_unk029f3e60)->z_mode = 0;
+    ((OccluderMtlView *)g_unk029f3e60)->alpha_mode = 13;
+    ((OccluderMtlView *)g_unk029f3e60)->alpha_write = 0;
+    ((OccluderMtlView *)g_unk029f3e60)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e60);
+    ((OccluderMtlView *)g_unk029f3e68)->z_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e68)->alpha_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e68)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e68);
+    ((OccluderMtlView *)g_unk029f3e6c)->z_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e6c)->alpha_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e6c)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e6c);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072abf0
+void OccluderSet::PrepareForQueries(const NUMTX *query,
+                                    const NUMTX *projection) {
+  projection_matrix = *projection;
+  query_matrix = *query;
+  for (u32 index = 0; index != count; ++index) {
+    PC_OCCLUDER_RECORD &record = occluders[index];
+    record.min_x = 1000000.0f;
+    record.min_y = 1000000.0f;
+    record.min_depth = 1000000.0f;
+    record.max_x = -1000000.0f;
+    record.max_y = -1000000.0f;
+    record.depth = -1000000.0f;
+    bool valid = true;
+    for (u32 vertex = 0; vertex != 4; ++vertex) {
+      NuVec4MtxTransform((nuvec4_s *)&record.transformed[vertex],
+                         (NUVEC *)&record.vertices[vertex], &projection_matrix);
+      if (!(record.transformed[vertex].w > 0.0f)) {
+        valid = false;
+        break;
+      }
+      record.transformed[vertex].x /= record.transformed[vertex].w;
+      record.transformed[vertex].y /= record.transformed[vertex].w;
+      record.transformed[vertex].z /= record.transformed[vertex].w;
+      record.min_x = record.transformed[vertex].x < record.min_x
+                         ? record.transformed[vertex].x
+                         : record.min_x;
+      record.min_y = record.transformed[vertex].y < record.min_y
+                         ? record.transformed[vertex].y
+                         : record.min_y;
+      record.max_x = record.transformed[vertex].x > record.max_x
+                         ? record.transformed[vertex].x
+                         : record.max_x;
+      record.max_y = record.transformed[vertex].y > record.max_y
+                         ? record.transformed[vertex].y
+                         : record.max_y;
+      record.min_depth = record.transformed[vertex].w < record.min_depth
+                             ? record.transformed[vertex].w
+                             : record.min_depth;
+      record.depth = record.transformed[vertex].w > record.depth
+                         ? record.transformed[vertex].w
+                         : record.depth;
+    }
+    if (valid && (record.depth < 0.0f || record.min_depth < 0.0f ||
+                  record.max_x < -1.0f || record.min_x > 1.0f ||
+                  record.max_y < -1.0f || record.min_y > 1.0f)) {
+      valid = false;
+    }
+    if (valid) {
+      indices[index] = index;
+    } else {
+      indices[index] = 0xffffffffu;
+    }
+  }
+  qsort(indices, count, sizeof(*indices), SortByDepth);
+  valid_count = count;
+  for (u32 i = 0; i != count; ++i) {
+    if (indices[i] == 0xffffffffu) {
+      valid_count = i;
+      break;
+    }
+  }
+  queries_prepared = true;
+}
+
+// FUNCTION: LEGOBATMAN 0x0072aec0
+void NuOcclusionManagerBeginFrame(void) {
+  if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
+    OccluderSet *old_building = g_OcclusionManager.building_set;
+    OccluderSet *s = g_OcclusionManager.current_set;
+    g_OcclusionManager.building_set = s;
+    g_OcclusionManager.current_set = old_building;
+    s->count = 0;
+    s->valid_count = 0;
+    s->queries_prepared = false;
+    g_OcclusionManager.occluded_count = 0;
+    g_OcclusionManager.query_count = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072af00
+void Unk_0072af00(void) {
+  if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
+    g_OcclusionManager.current_set->queries_prepared = false;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072af20
+void Unk_0072af20(const NUVEC *a, const NUVEC *b, const NUVEC *c,
+                  const NUVEC *d) {
+  g_OcclusionManager.AddOccluder(a, b, c, d);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072af40
+void NuOcclusionManagerAddOccluderSphere(const NUVEC *center, f32 radius) {
+  g_OcclusionManager.AddOccluder(center, radius);
+}
+
+// FUNCTION: LEGOBATMAN 0x0072af60
+void FUN_0072af60(const NUVEC *min, const NUVEC *max, const NUMTX *mtx) {
+  ((OcclusionManager *)&g_OcclusionManager)->AddOccluder(min, max, mtx);
+}
+
+// FUNCTION: LEGOBATMAN 0x0072af80
+void NuOcclusionManagerRenderZPass(void) {
+  if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
+    g_OcclusionManager.current_set->RenderOccluders(true);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072afa0
+void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
+  if (slot->flag) {
+    (*(InstSurfSlots *)&nuspecial_shadow_manager).Add((InstSurfSlot *)slot);
+    slot->value = value;
+    currentScene.dyn_light_count = 1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072afd0
+Cam00705500 *NuDynamicLightAlloc(void) {
+  if (!g_dynamicLightsInit) {
+    memset(g_dynamicLightUsed, 0, 20);
+    g_dynamicLightsInit = 1;
+  }
+  int i = 0;
+  do {
+    if (!g_dynamicLightUsed[i]) {
+      g_dynamicLightUsed[i] = 1;
+      ((DynLight *)g_dynamicLights)[i].Init();
+      return &((DynLight *)g_dynamicLights)[i];
+    }
+    i++;
+  } while (i != 20);
+  AnimationDiagnosticNoOp();
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0072b040
@@ -883,13 +1225,6 @@ void NuDynamicLight::destroy(NuDynamicLight *light) {
     }
   }
 }
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct ANI3_JOINT { // size 0x30
-  NUVEC4 translation;       // 0x00
-  NUVEC4 rotation;          // 0x10
-  NUVEC4 scale;             // 0x20
-} ANI3_JOINT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
@@ -1000,6 +1335,140 @@ struct Unk0072bd40Src {
   void *f12c;
 };
 
+// Fits the shadow projection of one item to the light: a basis along the light
+// that faces the camera, the bounds of the item's corners in it, and with
+// nuapi.unkd0 set the bounds of the scene box as well.
+// FUNCTION: LEGOBATMAN 0x0072b170
+void FUN_0072b170(Out00737320 *out_, Src00737320 *light_, Item00737320 *set_) {
+  ShadowOutView *out = (ShadowOutView *)out_;
+  ShadowLightView *light = (ShadowLightView *)light_;
+  ShadowSetView *set = (ShadowSetView *)set_;
+  NUMTX *projection = &light->projection;
+  NUMTX combined = ShadowMtxMul(set->view, set->projection);
+  NUMTX combined_inverse = ShadowMtxInvH(combined);
+  NUMTX original_inverse = ShadowMtxInv(set->view);
+  NUMTX captured_inverse = ShadowMtxInvH(light->view);
+  NUMTX look;
+  NUMTX basis;
+  BuildLookMtx_00707cb0((Unk707da0Mtx *)&look, (NUVEC *)&original_inverse.m20,
+                        (NUVEC *)&captured_inverse.m20, (Unk707da0Mtx *)&basis);
+  ShadowVec4 corners[10];
+  FUN_007287d0((Vec4Copy007287d0 *)corners, set->corners, 8);
+  corners[8] = corners[0] + ShadowVecScale(light->direction, 200.0);
+  corners[9] = corners[0] - ShadowVecScale(light->direction, 200.0);
+
+  NUVEC minimum;
+  minimum.x = 3.402823466e38f;
+  minimum.y = 3.402823466e38f;
+  minimum.z = 3.402823466e38f;
+  NUVEC maximum;
+  maximum.x = -3.402823466e38f;
+  maximum.y = -3.402823466e38f;
+  maximum.z = -3.402823466e38f;
+  ShadowVec4 projected[10];
+  for (i32 i = 0; i < 10; i++) {
+    ShadowVec4 point = ShadowVecTransformH(corners[i].xyz, basis);
+    projected[i] = point;
+    minimum = ShadowVecMin(point, minimum).xyz;
+    maximum = ShadowVecMax(point, maximum).xyz;
+  }
+  if (nuapi.unkd0) {
+    NUVEC &lo = set->box_min;
+    NUVEC &hi = set->box_max;
+    NUVEC box[8];
+    box[0] = lo;
+    box[1] = hi;
+    box[2].x = lo.x;
+    box[2].y = hi.y;
+    box[2].z = hi.z;
+    box[3].x = hi.x;
+    box[3].y = lo.y;
+    box[3].z = lo.z;
+    box[4].x = lo.x;
+    box[4].y = hi.y;
+    box[4].z = lo.z;
+    box[5].x = hi.x;
+    box[5].y = lo.y;
+    box[5].z = hi.z;
+    box[6].x = lo.x;
+    box[6].y = lo.y;
+    box[6].z = hi.z;
+    box[7].x = hi.x;
+    box[7].y = hi.y;
+    box[7].z = lo.z;
+    NUVEC box_minimum;
+    box_minimum.x = 3.402823466e38f;
+    box_minimum.y = 3.402823466e38f;
+    box_minimum.z = 3.402823466e38f;
+    NUVEC box_maximum;
+    box_maximum.x = -3.402823466e38f;
+    box_maximum.y = -3.402823466e38f;
+    box_maximum.z = -3.402823466e38f;
+    for (i32 k = 0; k < 8; k++) {
+      box[k] = ShadowVecTransformH(box[k], basis);
+      box_minimum = ShadowVecMin(box_minimum, box[k]).xyz;
+      box_maximum = ShadowVecMax(box_maximum, box[k]).xyz;
+    }
+    minimum = ShadowVecMax(box_minimum, minimum).xyz;
+    maximum = ShadowVecMin(box_maximum, maximum).xyz;
+    minimum.z = box_minimum.z;
+    maximum.z = box_maximum.z;
+  }
+
+  f32 fovy;
+  f32 aspect;
+  f32 near_plane;
+  f32 far_plane;
+  NuMtxGetPerspectiveD3D(projection, &fovy, &aspect, &near_plane, &far_plane);
+  far_plane = maximum.z - minimum.z;
+  f32 dot =
+      NuVecDot((NUVEC *)&captured_inverse.m20, (NUVEC *)&original_inverse.m20);
+  u32 bits = *(u32 *)&dot & 0x7fffffff;
+  f32 absolute = *(f32 *)&bits;
+  f32 range = NuFsqrt(near_plane * far_plane) + near_plane;
+  f32 distance = set->near_scale * range / (f32)(1.0f - absolute);
+  NUVEC camera_position;
+  camera_position.x = captured_inverse.m30;
+  camera_position.y = captured_inverse.m31;
+  camera_position.z = captured_inverse.m32;
+  NUVEC position = ShadowVecTransformH(camera_position, basis);
+  NUVEC shift;
+  shift.x = position.x;
+  f32 centre_y = (maximum.y + minimum.y) * 0.5;
+  shift.y = centre_y;
+  f32 centre_z = minimum.z - distance;
+  shift.z = centre_z;
+  NUVEC offset = ShadowVecNeg(shift);
+  f32 xmin;
+  f32 xmax;
+  f32 ymin;
+  f32 ymax;
+  PostShadowProjectBounds((PostVuVec *)projected, 10, &offset, distance, &xmin,
+                          &xmax, &ymin, &ymax);
+  NUMTX translation;
+  NuMtxSetTranslation(&translation, &offset);
+  f32 far_distance = maximum.z - minimum.z + distance;
+  NUMTX frustum;
+  NuMtxSetFrustumBlend(&frustum, xmin, xmax, ymin, ymax, distance,
+                       far_distance);
+  if (nuapi.unkd0) {
+    NUVEC centre;
+    centre.x = (maximum.x + minimum.x) * 0.5;
+    centre.y = centre_y;
+    centre.z = centre_z;
+    NUVEC centre_offset = ShadowVecNeg(centre);
+    NuMtxSetTranslation(&translation, &centre_offset);
+    f32 width = maximum.x - minimum.x;
+    f32 height = maximum.y - minimum.y;
+    NuMtxSetFrustumBlend(&frustum, -width * g_unk009a7828 * 0.5,
+                         width * g_unk009a7828 * 0.5,
+                         -height * g_unk009a782c * 0.5,
+                         height * g_unk009a782c * 0.5, distance, far_distance);
+  }
+  out->matrix = ShadowMtxMul(
+      ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00898390);
+}
+
 // FUNCTION: LEGOBATMAN 0x0072bd40
 void FUN_0072bd40(Unk0072bd40Obj *obj) {
   __declspec(align(16)) f32 m[16];
@@ -1055,23 +1524,6 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
   }
 }
 
-typedef struct ani3_playheader_s {
-  i32 magic;
-  i16 node_count; // 0x04
-} ANI3_PLAYHEADER;
-
-// The InstSurfEntry44 table entry (nuinstsurfgeom_gen.cpp).
-struct InstSurfEntry44 {
-  void *key;
-  u32 pad4;
-  i32 matrix_count; // 0x08
-  u32 padc[2];
-  NUMTX *matrices; // 0x14
-  u32 pad18[3];
-  i32 frame_stamp; // 0x24
-  u32 pad28;
-};
-
 InstSurfEntry44 *FUN_0070a1e0(void *key);
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
 void NuMtxSetIdentity(numtx_s *m);
@@ -1110,32 +1562,32 @@ i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
   }
   i32 matrix_count = 1;
   if (animation != NULL) {
-    matrix_count = animation->node_count + 1;
+    matrix_count = (i16)animation->node_count + 1;
   }
   InstSurfEntry44 *geometry = FUN_0070a1e0(format);
   if (geometry == NULL) {
     return 0;
   }
-  if (matrix_count > geometry->matrix_count) {
-    if (geometry->matrices != NULL) {
-      NuMemFreeFn(geometry->matrices,
+  if (matrix_count > geometry->x8) {
+    if (geometry->x14 != NULL) {
+      NuMemFreeFn(geometry->x14,
                   SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x159);
     }
-    geometry->matrix_count = matrix_count;
-    geometry->matrices = (NUMTX *)NuMemAllocFn(
+    geometry->x8 = matrix_count;
+    geometry->x14 = NuMemAllocFn(
         matrix_count * 3 * sizeof(NUMTX),
         SOURCE_DIR "\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x15c);
-    if (geometry->matrices == NULL) {
-      geometry->matrix_count = 0;
+    if (geometry->x14 == NULL) {
+      geometry->x8 = 0;
       return 0;
     }
   }
-  NuMtxSetIdentity(&geometry->matrices[0]);
-  NuMtxSetIdentity(&geometry->matrices[1]);
-  NuMtxSetIdentity(&geometry->matrices[2]);
-  if (g_unk009a2478 != 0 && geometry->frame_stamp < (i32)nuapi.frame_count &&
+  NuMtxSetIdentity(&((NUMTX *)geometry->x14)[0]);
+  NuMtxSetIdentity(&((NUMTX *)geometry->x14)[1]);
+  NuMtxSetIdentity(&((NUMTX *)geometry->x14)[2]);
+  if (g_unk009a2478 != 0 && geometry->x24 < (i32)nuapi.frame_count &&
       animation != NULL) {
-    for (i32 node = 0; node < animation->node_count; ++node) {
+    for (i32 node = 0; node < (i16)animation->node_count; ++node) {
       f32 curves[9];
       ANI_Ani3ExtractAllNodeCurves(animation, frame, curves, node, NULL);
       for (i32 axis = 0; axis < 3; ++axis) {
@@ -1149,16 +1601,16 @@ i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
         NuVecCross(&basis[1], &basis[2], &basis[0]);
         NuVecNorm(&basis[1], &basis[1]);
         NuVecCross(&basis[0], &basis[1], &basis[2]);
-        NuMtxSetIdentity(&geometry->matrices[(node + 1) * 3 + axis]);
-        geometry->matrices[(node + 1) * 3 + axis].m00 = basis[0].x;
-        geometry->matrices[(node + 1) * 3 + axis].m01 = basis[0].y;
-        geometry->matrices[(node + 1) * 3 + axis].m02 = basis[0].z;
-        geometry->matrices[(node + 1) * 3 + axis].m10 = basis[1].x;
-        geometry->matrices[(node + 1) * 3 + axis].m11 = basis[1].y;
-        geometry->matrices[(node + 1) * 3 + axis].m12 = basis[1].z;
-        geometry->matrices[(node + 1) * 3 + axis].m20 = basis[2].x;
-        geometry->matrices[(node + 1) * 3 + axis].m21 = basis[2].y;
-        geometry->matrices[(node + 1) * 3 + axis].m22 = basis[2].z;
+        NuMtxSetIdentity(&((NUMTX *)geometry->x14)[(node + 1) * 3 + axis]);
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m00 = basis[0].x;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m01 = basis[0].y;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m02 = basis[0].z;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m10 = basis[1].x;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m11 = basis[1].y;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m12 = basis[1].z;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m20 = basis[2].x;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m21 = basis[2].y;
+        ((NUMTX *)geometry->x14)[(node + 1) * 3 + axis].m22 = basis[2].z;
       }
     }
   }
@@ -1359,29 +1811,6 @@ NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count);
 
 #define NUANIM_FILE SOURCE_DIR "\\nu2api\\nu3d\\nuanim_gen.cpp"
 
-// Stand-ins for 0x0070b1f0 and 0x0070b240 (live in nuanim_gen.cpp): the
-// original inlines both into NuAnimDataRead.
-static inline AnimChunk0072c4a0 *AnimChunkCreate0072c4a0(int curve_set_count) {
-  AnimChunk0072c4a0 *chunk = (AnimChunk0072c4a0 *)NuMemAllocFn(
-      sizeof(AnimChunk0072c4a0), NUANIM_FILE, 0x51d);
-  memset(chunk, 0, sizeof(AnimChunk0072c4a0));
-  chunk->curve_set_count = curve_set_count;
-  chunk->curve_sets = (AnimCurveSet0072c4a0 **)NuMemAllocFn(
-      curve_set_count * sizeof(void *), NUANIM_FILE, 0x521);
-  memset(chunk->curve_sets, 0, curve_set_count * sizeof(void *));
-  return chunk;
-}
-
-static inline AnimData0072c4a0 *AnimDataCreate0072c4a0(int chunk_count) {
-  unsigned int size = chunk_count * sizeof(void *) + 0x10;
-  AnimData0072c4a0 *animation =
-      (AnimData0072c4a0 *)NuMemAllocFn(size, NUANIM_FILE, 0x530);
-  memset(animation, 0, size);
-  animation->chunks = animation->chunk_data;
-  animation->chunk_count = chunk_count;
-  return animation;
-}
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072c4a0
 void *_NuAnimDataRead(int file) {
@@ -1404,7 +1833,7 @@ void *_NuAnimDataRead(int file) {
   }
 
   duration = NuFileReadFloat(file);
-  animation = AnimDataCreate0072c4a0(NuFileReadInt(file));
+  animation = (AnimData0072c4a0 *)NuAnimDataCreate(NuFileReadInt(file));
   animation->duration = duration;
   animation->name = name;
 
@@ -1416,7 +1845,8 @@ void *_NuAnimDataRead(int file) {
     AnimSharedCurve0072c4a0 *shared_cursor;
     u8 *curve_data_cursor;
 
-    animation->chunks[chunk_index] = AnimChunkCreate0072c4a0(curve_set_count);
+    animation->chunks[chunk_index] =
+        (AnimChunk0072c4a0 *)NuAnimDataChunkCreate(curve_set_count);
     chunk = animation->chunks[chunk_index];
     chunk->curve_set_count = curve_set_count;
 

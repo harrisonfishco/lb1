@@ -5,8 +5,6 @@
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
 #include "../numath/numtx.h"
-#include "../numath/nurand.h"
-#include "../numath/nutrig.h"
 #include "nupostfilter_gen_unk.h"
 #include "pc/devicestatecache_unk.h"
 #include "pc/pc_types.h"
@@ -837,7 +835,7 @@ extern "C" i32 NuMovieGrabFrame(void) {
       NuFileGetAppDirectory(app_dir);
       sprintf(path, "%s_%05d.tga", g_unk009a2360,
               // The cast sets the operand order of the sum.
-              g_unk029e3ad0 + g_unk029f3ea4);
+              (u32)g_unk029e3ad0 + g_unk029f3ea4);
       file = NuFileOpen(path, 1);
       if (file == 0)
         return 0;

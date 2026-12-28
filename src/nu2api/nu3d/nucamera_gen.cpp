@@ -159,13 +159,6 @@ i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
 f32 NuAtan2DAF(f32 dx, f32 dy);
 
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct nucamerareflect_s { // size 0x84
-  u32 unknown_00;                  // 0x00
-  NUMTX mtx;                       // 0x04
-  u32 unknown_44[16];              // 0x44
-} NUCAMERAREFLECT;
-
 void NuCameraSet(i32 a);
 
 // GLOBAL: LEGOBATMAN 0x029f3390
@@ -939,23 +932,6 @@ extern "C" f32 NuCameraCalcRootFStop(f32 focal_length, f32 aperture) {
   return NuFsqrt(ratio);
 }
 
-struct __declspec(align(16)) VuVec {
-  VuVec() {}
-  VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {}
-  VuVec &operator=(const VuVec &v) {
-    x = v.x;
-    y = v.y;
-    z = v.z;
-    w = v.w;
-    return *this;
-  }
-  VuVec operator+(const VuVec &v) const {
-    return VuVec(x + v.x, y + v.y, z + v.z);
-  }
-  VuVec operator*(f32 s) const { return VuVec(x * s, y * s, z * s); }
-  f32 x, y, z, w;
-};
-
 // FUNCTION: LEGOBATMAN 0x00717030
 void FUN_00717030(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far,
                   NUCAMERA *cam) {
@@ -981,7 +957,7 @@ void FUN_00717030(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far,
     c.y = -((y - 0.5) * cam->unknown_44 * cam->aspect);
     c.z = cam->near_clip;
     a = *(NUVEC *)&c;
-    d = VuVec(0.0f, 0.0f, 1.0f) * cam->far_clip;
+    d = VuVec(0.0f, 0.0f, 1.0f, 1.0f) * cam->far_clip;
     d = d + c;
     b = *(NUVEC *)&d;
   }

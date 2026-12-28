@@ -1185,21 +1185,10 @@ typedef struct NUANIM_LEGACY_CHUNK { // size 0xc
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_HEADER {  // size 0x10
-  f32 duration;                        // 0x0
-  u32 unknown_04;                      // 0x4
-  i32 chunk_count;                     // 0x8
-  struct NUANIM_LEGACY_CHUNK **chunks; // 0xc
-} NUANIM_LEGACY_HEADER;
-
 void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *, NUANIM_TIME2 *,
                                       NUANIM_LEGACY_SET *, NUANIM_TIME2 *, f32,
                                       NUHGOBJ_EVAL_JOINT *, NUVEC *, NUVEC *,
                                       NUMTX *, NUHGOBJ_JOINT_OVERRIDE *);
-
-static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame,
-                               NUANIM_TIME2 *time);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1288,14 +1277,6 @@ void NuTexAnimProcessMask(f32 frame_time, u16 mask) {
 }
 
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
-// GLOBAL: LEGOBATMAN 0x029f3eec
-struct Unk029f3eecHook { // as in nuanim_gen.cpp
-  void *callback;
-  void **data;
-  i32 *joints;
-};
-extern Unk029f3eecHook g_unk029f3eec;
-
 // FUNCTION: LEGOBATMAN 0x00713060
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEval)
 void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
@@ -1378,106 +1359,12 @@ f32 NuAnimCurve2CalcValEx(union DWA_CURVE_CELL *curve, NUANIM_TIME2 *time,
 extern void *NuRndrAllocDWABlock(i32 count);
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
 f32 NuFloorF(f32 x);
-// Stand-in for 0x0070af80 (lives in nuinstsurfgeom_gen.cpp), as below.
-static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame,
-                               NUANIM_TIME2 *time) {
-  i32 chunk_frame;
-  u32 shift;
-  if (frame >= animation->duration) {
-    if (animation->duration == 1.0f) {
-      time->time = 1.0f;
-      time->chunk = 0;
-      time->time_byte = 0;
-      time->time_mask = 1;
-      return;
-    }
-    time->time = animation->duration - (f64)0.01f;
-  } else if (frame < 1.0f) {
-    time->time = 1.0f;
-  } else {
-    time->time = frame;
-  }
-  time->chunk = ((i32)time->time - 1) >> 5;
-  if (time->chunk >= animation->chunk_count) {
-    time->chunk = animation->chunk_count - 1;
-  }
-  time->time_offset = time->time - (i32)((u32)time->chunk << 5);
-  chunk_frame = (i32)NuFloorF(time->time_offset) - 1;
-  time->chunk_frame = chunk_frame;
-  time->time_byte = (u8)(chunk_frame / 8);
-  shift = (u32)(chunk_frame % 8 + 1);
-  time->time_mask = (u8)((1 << shift) - 1);
-}
-void (*Unk_CalcTimeUser_00713250(void))(NUANIM_LEGACY_HEADER *, f32,
-                                        NUANIM_TIME2 *) {
-  return NuAnimDataCalcTime;
-}
-
 extern u8 NuAnimDataBitCount[256];
-
-// Stand-in for 0x0070a550 (lives in nuinstsurfgeom_gen.cpp): with a visible
-// callee body NuHGobjEvalDwa rereads the chunk and the curves as the original
-// does.
-static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
-  i32 key = 0;
-  NUANIM_LEGACY_KEY *first;
-  f32 t;
-  f32 span;
-  f32 tangent0;
-  f32 tangent1;
-  f32 polynomial;
-  f32 result;
-  f64 delta;
-  switch (time->time_byte) {
-  case 0:
-    key = NuAnimDataBitCount[curve->key_mask[0] & time->time_mask];
-    break;
-  case 1:
-    key = NuAnimDataBitCount[curve->key_mask[1] & time->time_mask] +
-          NuAnimDataBitCount[curve->key_mask[0]];
-    break;
-  case 2:
-    key = NuAnimDataBitCount[curve->key_mask[2] & time->time_mask] +
-          NuAnimDataBitCount[curve->key_mask[1]] +
-          NuAnimDataBitCount[curve->key_mask[0]];
-    break;
-  case 3:
-    key = NuAnimDataBitCount[curve->key_mask[3] & time->time_mask] +
-          NuAnimDataBitCount[curve->key_mask[2]] +
-          NuAnimDataBitCount[curve->key_mask[1]] +
-          NuAnimDataBitCount[curve->key_mask[0]];
-    break;
-  }
-  first = &curve->keys[key - 1];
-  if (curve->flags & 1) {
-    if ((curve->flags & 2) && key - 1 < curve->key_count &&
-        (f64)time->time - first->time > (f64)first[1].time - time->time) {
-      result = first[1].value;
-    } else {
-      result = first->value;
-    }
-    return result;
-  }
-  t = (time->time - first->time) * first->reciprocal_span;
-  span = first[1].time - first->time;
-  tangent0 = first->tangent * span;
-  tangent1 = first[1].tangent * span;
-  delta = first->value - first[1].value;
-  polynomial = (delta * 2.0 + tangent0 + tangent1) * t - delta * 3.0 -
-               tangent0 * 2.0 - tangent1;
-  result = (polynomial * (f64)t + tangent0) * t + first->value;
-  return result;
-}
 
 void AnimationDiagnosticNoOp(void);
 
 // FUNCTION: LEGOBATMAN 0x00713240
 void Unk_00713240(void) { AnimationDiagnosticNoOp(); }
-
-// Its address taken, the stand-in keeps the stack arguments of 0x0070a550.
-f32 (*Unk_CurveEvalUser_00713250(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
-  return NuAnimCurveCalcVal2;
-}
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEvalDwa)
 // FUNCTION: LEGOBATMAN 0x00713250
@@ -1539,18 +1426,6 @@ void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices,
   }
   return weights_by_render;
 }
-// Stand-in for 0x0070b930 (lives in nuanim_gen.cpp): lets the blend
-// evaluators keep values in edx across the call. Unnamed namespace, not static:
-// static would pass the argument in eax.
-namespace {
-__declspec(noinline) int NuAnimNumNodes(void *animation) {
-  DwaAnimHeader *header = (DwaAnimHeader *)animation;
-  if ((header->magic & 0xffffff00) == 0x414e4900)
-    return header->node_count;
-  return *(short *)((unsigned char *)animation + 4);
-}
-} // namespace
-
 // FUNCTION: LEGOBATMAN 0x007133c0
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
                            f32 frame) {
@@ -2519,19 +2394,6 @@ struct Unk714f20Light {
 struct NuPostFilterGen;
 extern NuPostFilterGen *g_unk029f3e08;
 
-// stand-ins for the two in numainfilter_gen_unk.cpp: VC8 keeps ecx across them
-static __declspec(noinline) i32 Unk_006ff520(void) {
-  if (g_unk029f3e08 != 0)
-    return *(i32 *)((char *)g_unk029f3e08 + 0x50);
-  return 0;
-}
-
-static __declspec(noinline) Unk714f20Light **Unk_006ff530(void) {
-  if (g_unk029f3e08 != 0)
-    return *(Unk714f20Light ***)((char *)g_unk029f3e08 + 0x4c);
-  return 0;
-}
-
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 struct Unk714f20Vec {
@@ -2559,7 +2421,7 @@ void FUN_00714f20(i32 a, f32 *v) {
     u32 mode = (cam->flags >> 14) & 3;
     if (mode != 0 && mode != 2) {
       i32 count = Unk_006ff520();
-      Unk714f20Light **lights = Unk_006ff530();
+      Unk714f20Light **lights = (Unk714f20Light **)Unk_006ff530();
       i32 nPoint = 0;
       i32 nSpot = 0;
       i32 maxPoint = (cam->lightBits >> 4) & 7;
@@ -2599,5 +2461,15 @@ void FUN_00714f20(i32 a, f32 *v) {
       if (nSpot != 0)
         FUN_00692d10(0x69, &g_unk02a10a60.spot);
     }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00715140
+static void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip,
+                                 i32 count) {
+  i32 i;
+  for (i = 0; i < count; ++i) {
+    i32 instance = instances[i];
+    results[instance >> 2] |= (u8)(clip << ((instance & 3) * 2));
   }
 }

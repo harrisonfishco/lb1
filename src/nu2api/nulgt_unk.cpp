@@ -1052,6 +1052,16 @@ void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
   }
 }
 
+// Here and not in the header: one more symbol there changes other units.
+static __inline void NuPrim2DAddCLRInline(u32 c) {
+  if (g_unk029dcc13)
+    (*g_unk029dcd34)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) +
+                               (c & 0xff000000) + (c & 0xff00);
+  else
+    (*g_unk029dcd34)->colour = ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) +
+                               ((c >> 17) & 0x7f) + (c & 0xff000000);
+}
+
 #define NU_FABS_STORE(destination, source)                                     \
   do {                                                                         \
     union {                                                                    \
@@ -2811,7 +2821,7 @@ void FUN_007233b0(i32 paused) {
         FUN_006ef3d0(0);
         FUN_006f5b20(13, 7, (struct PrimMtl *)(*(i32 *)g_arr029ee7f0));
         for (k = 0; k < 4; ++k) {
-          NuPrim2DAddCLR(e->color);
+          NuPrim2DAddCLRInline(e->color);
           Unk029dcd34 *vertex = *g_unk029dcd34;
           vertex->u = tex_u[k];
           vertex->v = tex_v[k];
@@ -3083,7 +3093,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
         colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) |
                  ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                  (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
-        NuPrim2DAddCLR(colour);
+        NuPrim2DAddCLRInline(colour);
         NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
       }
       {
@@ -3127,7 +3137,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
         colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) |
                  ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                  (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
-        NuPrim2DAddCLR(colour);
+        NuPrim2DAddCLRInline(colour);
         NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
       }
       if (col != cols - 1) {
@@ -3175,7 +3185,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
             colour = (component | (component << 8) | (component << 16) |
                       ((u32)128 << 24));
           }
-          NuPrim2DAddCLR(colour);
+          NuPrim2DAddCLRInline(colour);
           NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
         }
         {
@@ -3222,7 +3232,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
             colour = (component | (component << 8) | (component << 16) |
                       ((u32)128 << 24));
           }
-          NuPrim2DAddCLR(colour);
+          NuPrim2DAddCLRInline(colour);
           NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
         }
         {
@@ -3269,7 +3279,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
             colour = (component | (component << 8) | (component << 16) |
                       ((u32)128 << 24));
           }
-          NuPrim2DAddCLR(colour);
+          NuPrim2DAddCLRInline(colour);
           NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
         }
         {
@@ -3316,7 +3326,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
             colour = (component | (component << 8) | (component << 16) |
                       ((u32)128 << 24));
           }
-          NuPrim2DAddCLR(colour);
+          NuPrim2DAddCLRInline(colour);
           NuPrim2DAddXYZ(x1, y1 * -1.0f, 0.0f);
         }
         {
@@ -3363,7 +3373,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
             colour = (component | (component << 8) | (component << 16) |
                       ((u32)128 << 24));
           }
-          NuPrim2DAddCLR(colour);
+          NuPrim2DAddCLRInline(colour);
           NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
         }
         {
@@ -3410,7 +3420,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
             colour = (component | (component << 8) | (component << 16) |
                       ((u32)128 << 24));
           }
-          NuPrim2DAddCLR(colour);
+          NuPrim2DAddCLRInline(colour);
           NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
         }
       }

@@ -11,4 +11,13 @@
 #include "nudeferredfilter_gen_unk.cpp"
 #include "nuinstsurfgeom_gen.cpp"
 #include "nuanim_gen.cpp"
+#include "nuspecial_unk.cpp"
+#include "nutexanm_gen.cpp"
+#include "nucamera_gen.cpp"
+#include "../nuportal_unk.cpp"
+#include "../nuvp_unk.cpp"
+#include "../nulgt_unk.cpp"
+#include "numtl_unk.cpp"
+#include "unk_00728fe0.cpp"
+#include "unk_00734e80.cpp"
 // clang-format on

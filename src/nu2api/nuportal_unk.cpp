@@ -80,18 +80,9 @@ struct TimeBarSet {
   i32 *toggle_flags;
 };
 
-struct TbView {
-  i32 uses_buffer;
-  i32 slot_count;
-  i32 *a[8];
-  i32 visible;
-};
-
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
 void AnimationDiagnosticNoOp(void);
-// GLOBAL: LEGOBATMAN 0x029f1a60
-static TbView *g_timeBarTable[16] = {0};
 extern i32 g_timeBarEngineColours[];
 extern i32 g_timeBarDefaultColours[];
 

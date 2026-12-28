@@ -38,11 +38,11 @@ struct NuPostFilterGen {
   void releaseAllResources();
 
   bool enabled; // 0x04
-  i32 program;  // 0x08
 };
 
 struct NuPostFilter : NuPostFilterGen {
   NuPostFilter();
+  i32 program; // 0x08
   static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
                    i32 dst_level, nushaderprogram_s *program,
                    nueffecttex_s *extra);
@@ -52,13 +52,31 @@ struct NuPostFilter : NuPostFilterGen {
 };
 
 struct NuBloomParameters { // only the fields used
-  u32 pad0[7];
-  f32 iterations; // 0x1c
-  f32 blend;      // 0x20
-  f32 threshold;  // 0x24
+  u32 pad00;
+  f32 near_angle; // 0x04
+  f32 near_scale; // 0x08
+  f32 far_angle;  // 0x0c
+  f32 far_scale;  // 0x10
+  f32 intensity;  // 0x14
+  u32 pad18;
+  f32 iterations;           // 0x1c
+  f32 blend;                // 0x20
+  f32 threshold;            // 0x24
+  i32 directional;          // 0x28
+  f32 direction[3];         // 0x2c
+  f32 direction_near_angle; // 0x38
+  f32 direction_far_scale;  // 0x3c
+  f32 direction_far_angle;  // 0x40
+  f32 direction_near_scale; // 0x44
+  f32 direction_bias;       // 0x48
 };
 
 struct NuMainFilterGen : NuPostFilterGen {
+  NuMainFilterGen();
+  virtual void initResources();
+  virtual void destroyResources();
+  virtual void render();
+  virtual bool isEnabled();
   void SetFilterEnabled(i32 filter, bool enable);
   void SetDofParameters(const NU_POST_DOF_PARAMETERS *parameters);
   void SetBloomParameters(NuBloomParameters *parameters);
@@ -71,17 +89,20 @@ struct NuMainFilterGen : NuPostFilterGen {
   void preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal);
   void preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth);
 
-  // 0x0c .. 0x18: the dof / motion blur shader variants
-  Unk006fe540Shaders *program0c;
-  Unk006fe540Shaders *program10;
-  Unk006fe540Shaders *program14;
-  Unk006fe540Shaders *program18;
-  u8 pad1c[0x44 - 0x1c];
-  nushaderprogram_s *program44; // 0x44
-  nushaderprogram_s *program48; // 0x48
+  i32 program; // 0x08
+  // 0x0c .. 0x18: the dof / motion blur shader variants, then render's
+  Unk006fe540Shaders *programs[14]; // 0x0c
+  nushaderprogram_s *program44;     // 0x44
+  nushaderprogram_s *program48;     // 0x48
   u8 pad4c[4];
   Unk006fe540Shaders *program50; // 0x50
-  u16 u54; // 0x54, saga's dof_enabled/bloom_enabled (one word store here)
+  union {
+    u16 u54; // 0x54, one word store in initResources
+    struct {
+      bool dof_enabled;   // 0x54
+      bool bloom_enabled; // 0x55
+    };
+  };
   bool motion_blur_enabled;          // 0x56
   u8 u57;                            // 0x57
   i32 active_filter_count;           // 0x58
@@ -121,6 +142,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
   f32 FUN_007017a0(i32 *out);
   f32 *FUN_00701810();
 
+  i32 program;                         // 0x08
   nueffecttex_s *accumulation_texture; // 0x0c
   i32 f10;                             // 0x10
   f32 blend;                           // 0x14
@@ -149,9 +171,20 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
   virtual void render();
   NUVEC4 computeBlurVec();
 
+  i32 program; // 0x08
   u8 pad0c[0x14 - 0xc];
   nueffecttex_s *texture; // 0x14
   NuSpeedBlurCam *cam;    // 0x18
+};
+
+struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
+  NuSpeedBlurFilter();
+  ~NuSpeedBlurFilter();
+  virtual void initResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  virtual void render();
+  void FUN_006e8ca0(i32 width, i32 height);
 };
 
 struct NuProcessColourFilterGen : NuPostFilterGen {
@@ -162,6 +195,7 @@ struct NuProcessColourFilterGen : NuPostFilterGen {
   virtual void destroyTextureResources();
   virtual void render();
 
+  i32 program;            // 0x08
   const f32 *constants;   // 0x0c
   nueffecttex_s *texture; // 0x10
   bool b14;               // 0x14
@@ -173,6 +207,8 @@ struct NuEdgeAAFilterGen : NuPostFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void render();
+
+  i32 program; // 0x08
 };
 
 struct NuSSAOFilterGen : NuPostFilterGen {
@@ -182,6 +218,8 @@ struct NuSSAOFilterGen : NuPostFilterGen {
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void render();
+
+  i32 program; // 0x08
 };
 
 struct NuDeferredFilterGen : NuPostFilterGen {
@@ -197,6 +235,7 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   void FUN_007082f0(DeferredLight7082f0 *light, bool first,
                     nueffecttex_s *normal, nueffecttex_s *depth);
 
+  i32 program;             // 0x08
   nueffecttex_s *tex0c;    // 0x0c
   nueffecttex_s *i10;      // 0x10
   nueffecttex_s *i14;      // 0x14
@@ -217,6 +256,16 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   i32 deferred_geometry_count; // 0x50
 };
 
+struct NuDeferredFilter : NuDeferredFilterGen {
+  NuDeferredFilter();
+  ~NuDeferredFilter();
+  virtual void initResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  virtual void template_blurLuminanceMap();
+  void FUN_006e8810(i32 width, i32 height);
+};
+
 // Vtable 0x897c70, bodies in numainfilter_gen_unk.cpp.
 struct Unk897c70Filter : NuPostFilterGen {
   Unk897c70Filter();
@@ -224,4 +273,6 @@ struct Unk897c70Filter : NuPostFilterGen {
   virtual void destroyResources();
   virtual void reset();
   virtual void Unk24(i32 a);
+
+  i32 program; // 0x08
 };

@@ -272,16 +272,6 @@ extern "C" void *NuShaderManagerRetrieveShaderVariant(const void *desc,
                                                       i32 variant);
 i32 FUN_007a46d0(i32 a, i32 b);
 
-class CD3DCore {
-public:
-  i32 FUN_0052bac0();
-  i32 FUN_0052bae0();
-  void FUN_0052bb00(char a, char b, i32 mode);
-};
-struct CD3DCoreGrab;
-// GLOBAL: LEGOBATMAN 0x009d08d0
-extern CD3DCoreGrab g_d3dCoreGrab;
-
 struct MtlShaderFlags1f0 {
   u32 lo : 11;
   u32 tex_units : 3;
@@ -751,10 +741,6 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
   numtl_renderplane = render_plane;
   return previous_render_plane;
 }
-
-// from saga nu2api/nu3d/nu3d_includes.cpp
-// GLOBAL: LEGOBATMAN 0x029f1884
-static NUNATIVETEX **g_unk029f1884 = 0;
 
 // FUNCTION: LEGOBATMAN 0x00727f40
 void SetUnk009a7280(int v) { g_unk_009a7280 = v; }
@@ -1281,18 +1267,6 @@ Unk_00728790_s::Unk_00728790_s() {
   ff20 = 0;
 }
 
-// Copied float by float (fld/fstp), not as dwords.
-struct Vec4Copy007287d0 {
-  f32 x, y, z, w;
-  Vec4Copy007287d0 &operator=(const Vec4Copy007287d0 &o) {
-    x = o.x;
-    y = o.y;
-    z = o.z;
-    w = o.w;
-    return *this;
-  }
-};
-
 // FUNCTION: LEGOBATMAN 0x007287d0
 void FUN_007287d0(Vec4Copy007287d0 *dst, Vec4Copy007287d0 *src, i32 n) {
   Vec4Copy007287d0 *end = src + n;
@@ -1331,27 +1305,6 @@ void Unk_00728750_s::SetOccupied(i32 index, bool set) {
   } else {
     occupied[index >> 3] &= ~(1 << bit);
   }
-}
-
-// Stand-in for 0x006fd7b0 (lives in nuanim_gen.cpp): gives FUN_00728910 its
-// register convention.
-static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
-  dst[0] = src[0];
-  dst[1] = src[1];
-  dst[2] = src[2];
-  dst[3] = src[3];
-  dst[4] = src[4];
-  dst[5] = src[5];
-  dst[6] = src[6];
-  dst[7] = src[7];
-  dst[8] = src[8];
-  dst[9] = src[9];
-  dst[10] = src[10];
-  dst[11] = src[11];
-  dst[12] = src[12];
-  dst[13] = src[13];
-  dst[14] = src[14];
-  dst[15] = src[15];
 }
 
 // GLOBAL: LEGOBATMAN 0x00969630
