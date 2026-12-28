@@ -1,5 +1,6 @@
 // gameapi/terrain_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../batman/interactivedisplaymanager_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
@@ -716,11 +717,6 @@ struct TIMER_s;
 
 i32 CustomiserEntryLoaded(CustomiserOwnerView *o);
 void FUN_00612c20(CustOwner00612c20 *owner);
-class InteractiveDisplayManager {
-public:
-  static void ActivateLevel(WORLDINFO_s *world);
-  static void DumpLevel(WORLDINFO_s *world);
-};
 void NuQFntDestroy(struct vufnt_s *fontp);
 void FUN_00665f10(Unk665f10 *o);
 void ClearLinkedCutSceneMusic(void *context);

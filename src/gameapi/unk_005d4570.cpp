@@ -1,6 +1,7 @@
 // gameapi/unk_005d4570.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/interactivedisplaymanager_unk.h"
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/nustring.h"
@@ -303,12 +304,6 @@ u32 Hint_isComplete(i32 id) {
 // FUNCTION: LEGOBATMAN 0x005d4830
 unsigned int Unk_GetByte16_005d4830(const unsigned char *p) { return p[0x16]; }
 
-struct IDISPLAY;
-class InteractiveDisplay;
-class InteractiveDisplayManager {
-public:
-  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
-};
 f32 CurrentHintAlpha(void);
 void Batman_Text_ExpandAllButtonStrings(char *src, char *dst);
 float NuFmod(float a, float b);

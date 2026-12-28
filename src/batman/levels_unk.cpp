@@ -28,6 +28,7 @@ struct AIPATH_s;
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "credits_unk.h"
+#include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -247,49 +248,7 @@ extern i32 lever_gizmotype_id;
 
 // Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).
 struct numtl_s;
-struct IDVEC2_s;
-class InteractiveDisplay {
-public:
-  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
-  virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
-  virtual void ActivateLevel(WORLDINFO_s *world);                          // 2
-  virtual void DumpLevel(WORLDINFO_s *world);                              // 3
-  virtual i32 GetDoesLevelLoadRender() const;                              // 4
-  virtual const char *GetClassNameA() const;                               // 5
-  virtual i32 GetUsesStrobePattern() const;                                // 6
-  virtual i32 GetUsesWhiteNoise() const;                                   // 7
-  virtual i32 GetUsesInterlacePattern() const;                             // 8
-  virtual i32 GetUsesOverlayTexture() const;                               // 9
-  virtual void Update(f32 dt);                                             // 10
-  virtual void Render();                                                   // 11
-  virtual i32 ShouldUpdate() const;                                        // 12
-  virtual i32 IsVisible() const;                                           // 13
-  virtual i32 RenderWhenPaused() const;                                    // 14
-  virtual i32 IsCameraTarget() const;                                      // 15
-  virtual i32 IsInteractiveMode() const;                                   // 16
-  virtual f32 GetDisplayAspectRatio() const;                               // 17
-  virtual void LoadSettings(char *name);                                   // 18
-
-  static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
-  void RenderWhiteNoise(f32 alpha) const;
-  void RenderBackground(u8 r, u8 g, u8 b, numtl_s *mtl);
-  void FUN_00512eb0(f32 level, numtl_s *mtl);
-  void RenderInterlacePattern();
-  void RenderStrobePattern();
-  void RenderOverlay();
-  void RenderSquare(const VuVec &pos, f32 size, const u32 &colour, numtl_s *mtl,
-                    f32 depth) const;
-  i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
-                 u8 p9, u8 wrap, i32 nodraw);
-  void RenderRectangle(IDVEC2_s *pos, f32 w, f32 h, u32 *color, numtl_s *mtl,
-                       f32 depth) const;
-  void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
-                   f32 depth, i32 z) const;
-  void RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
-  void *GetCharacterIconMaterial(WORLDINFO_s *world, i32 character,
-                                 i32 alt) const;
-  void *GetFrameMaterial(WORLDINFO_s *world, i32 index) const;
-};
+#include "interactivedisplay_unk.h"
 
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
@@ -325,16 +284,6 @@ public:
   void InitializePerm(SecurityCameraType type, variptr_u *buffer,
                       variptr_u *buffer_end);
 
-  u8 pad004[0x10 - 0x4];
-  char level_name[0x40];      // 0x010
-  char transition_name[0x40]; // 0x050
-  nuhspecial_s screen;        // 0x090
-  u8 pad09c[0x22c - 0x9c];
-  f32 depth; // 0x22c
-  u8 pad230[0x23c - 0x230];
-  char background_name[0x40]; // 0x23c
-  char frame_name[0x40];      // 0x27c
-  u8 pad2bc[0x340 - 0x2bc];
   ANIMPACKET_s anim340; // 0x340
   ANIMPACKET_s anim388; // 0x388
   u8 *p3d0;             // 0x3d0
@@ -535,18 +484,6 @@ void NuMtlUpdate(numtl_s *mtl);
 
 class InteractiveDisplay;
 
-class InteractiveDisplayManager {
-public:
-  static InteractiveDisplay *GetTransitioningDisplay();
-  static InteractiveDisplay *GetCameraTarget();
-  static i32 NumDisplaysOfClassRegistered(char const *name);
-  static InteractiveDisplay *GetDisplayOfClass(char const *name, i32 index);
-
-  u8 pad00[0x54];
-  i32 i54; // 0x54
-  static InteractiveDisplayManager m_oSingleton;
-};
-
 i32 Episode_CountOpenAreas(i32 episode, i32 area);
 
 // FUNCTION: LEGOBATMAN 0x00512f20
@@ -693,16 +630,6 @@ public:
   void FUN_005160a0();
   void FUN_00515dd0();
 
-  u8 pad4[0x10 - 4];
-  char level_name[0x40];      // 0x010
-  char transition_name[0x40]; // 0x050
-  u8 pad090[0x22c - 0x90];
-  f32 depth;             // 0x22c
-  i32 reverse_direction; // 0x230
-  u8 pad234[0x23c - 0x234];
-  char bg_name[0x40];      // 0x23c
-  char overlay_name[0x40]; // 0x27c
-  u8 pad2bc[0x340 - 0x2bc];
   i32 villain_mode; // 0x340
   i32 i344;         // 0x344
   u8 pad348[0x37c - 0x348];
@@ -789,14 +716,14 @@ void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
   if (kind == 1) {
     NuStrCpy(background_name,
              "Stuff\\interactivedisplay\\securitycamera\\bg_seevillains");
-    NuStrCpy(frame_name, "Stuff\\interactivedisplay\\frames\\frame_hero");
+    NuStrCpy(overlay_name, "Stuff\\interactivedisplay\\frames\\frame_hero");
     if (transition_name[0] == 0)
       NuStrCpy(transition_name, "transition_monitor1");
     p3d0 = ((u8 *)g_unk0096068c);
   } else {
     NuStrCpy(background_name,
              "Stuff\\interactivedisplay\\securitycamera\\bg_seeheroes");
-    NuStrCpy(frame_name, "Stuff\\interactivedisplay\\frames\\frame_villain");
+    NuStrCpy(overlay_name, "Stuff\\interactivedisplay\\frames\\frame_villain");
     if (transition_name[0] == 0)
       NuStrCpy(transition_name, "transition_monitor2");
     p3d0 = ((u8 *)g_unk00960684);
@@ -1465,7 +1392,7 @@ void ShopComputer::parse_levelpath(NUFPAR *fp) {
 // FUNCTION: LEGOBATMAN 0x005164a0
 void ShopComputer::parse_bgimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(g_unk009cf618->bg_name, fp->word_buf);
+    NuStrCpy(g_unk009cf618->background_name, fp->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00516500

@@ -13,6 +13,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "interactivedisplaymanager_unk.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -129,12 +130,6 @@ f32 Unk_00418ed0_s::Get() { return value; }
 
 struct nuvec_s;
 // The object is defined in credits_unk.cpp.
-class InteractiveDisplayManager {
-public:
-  void UpdateCamera_Internal(nuvec_s &pos, nuvec_s &target);
-  // GLOBAL: LEGOBATMAN 0x00aca638
-  static InteractiveDisplayManager m_oSingleton;
-};
 
 // FUNCTION: LEGOBATMAN 0x00418ee0
 u8 *Unk_00418ee0(void) {

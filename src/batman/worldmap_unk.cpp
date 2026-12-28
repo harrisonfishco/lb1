@@ -157,49 +157,9 @@ public:
 struct numtl_s;
 union variptr_u;
 struct nuvec_s;
-struct IDVEC2_s;
-struct VuVec;
 
 // Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).
-class InteractiveDisplay {
-public:
-  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
-  virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
-  virtual void ActivateLevel(WORLDINFO_s *world);                          // 2
-  virtual void DumpLevel(WORLDINFO_s *world);                              // 3
-  virtual i32 GetDoesLevelLoadRender() const;                              // 4
-  virtual const char *GetClassNameA() const;                               // 5
-  virtual i32 GetUsesStrobePattern() const;                                // 6
-  virtual i32 GetUsesWhiteNoise() const;                                   // 7
-  virtual i32 GetUsesInterlacePattern() const;                             // 8
-  virtual i32 GetUsesOverlayTexture() const;                               // 9
-  virtual void Update(f32 dt);                                             // 10
-  virtual void Render();                                                   // 11
-  virtual i32 ShouldUpdate() const;                                        // 12
-  virtual i32 IsVisible() const;                                           // 13
-  virtual i32 RenderWhenPaused() const;                                    // 14
-  virtual i32 IsCameraTarget() const;                                      // 15
-  virtual i32 IsInteractiveMode() const;                                   // 16
-
-  static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
-  void RenderStrobePattern();
-  void RenderInterlacePattern();
-  void RenderOverlay();
-  void RenderBackground(u8 r, u8 g, u8 b, numtl_s *mtl);
-  void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
-                   f32 depth, i32 z) const;
-  void RenderRectangle(IDVEC2_s *pos, f32 w, f32 h, u32 *color, numtl_s *mtl,
-                       f32 depth) const;
-  void RenderSquare(const VuVec &pos, f32 size, const u32 &colour, numtl_s *mtl,
-                    f32 depth) const;
-  void Unk005c5070(f32 *c, f32 r, f32 width, i32 segs, void *mtl, u32 colour);
-  void RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
-  void Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width, f32 p5, void *mtl,
-                   u32 colour, i32 p8, i32 p9, f32 *p10, f32 *p11);
-  i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
-                 u8 p9, u8 wrap, i32 nodraw);
-  void Unk005c7400(f32 *a, f32 *b, f32 f, i32 c, void *d, f32 *e, f32 *g);
-};
+#include "interactivedisplay_unk.h"
 
 struct WMAREA_s;
 struct IDProj {
@@ -224,15 +184,10 @@ struct WMSquareMtl;
 
 class WorldMap : public WorldMapBase {
 public:
-  virtual f32 Slot17(); // 17, called by RenderFadeLayer for the quad width
-  virtual void Slot18();
-  virtual void Slot19();
-  virtual void Slot20();
-  virtual void Slot21();
   virtual char *GetPointerSpecialName(WORLDINFO_s *world,
                                       int pointer) const; // 22
-  virtual void Slot23();
-  virtual f32 Slot24(); // 24, radius of the ring around the pointer
+  virtual f32 GetPointerRadiusWithMaxScale() const;       // 23
+  virtual f32 GetPointerRadiusWithScale() const;          // 24
   void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
   void InitializeLevel(WORLDINFO_s *world);
   void ActivateLevel(WORLDINFO_s *world);
@@ -249,15 +204,7 @@ public:
   const VuVec &GetPointerPos() const { return pointer_pos; }
   void RenderTrueHeroInfo(f32 dt);
 
-  u8 pad004[0x10 - 4];
-  char level_name[0x40]; // 0x010, WorldMapBase
-  u8 pad050[0x22c - 0x50];
-  f32 depth; // 0x22c, InteractiveDisplay render depth
-  u8 pad230[0x2cc - 0x230];
-  WMSquareMtl *mtl2cc; // 0x2cc
-  u8 pad2d0[0x338 - 0x2d0];
-  f32 f338; // 0x338
-  u8 pad33c[0x344 - 0x33c];
+  u8 pad340[0x344 - 0x340];
   i32 episode_id; // 0x344, WorldMapBase
   i32 mode;       // 0x348, WorldMapBase
   u8 pad34c[0x360 - 0x34c];
@@ -644,7 +591,7 @@ void WorldMap::UpdateOverallMode() {
     return;
   }
   if (mode != 0)
-    f338 = 0.0f;
+    transition = 0.0f;
   mode = 0;
   i990 = 0;
 }
@@ -777,7 +724,8 @@ struct WMVec2 {
 // FUNCTION: LEGOBATMAN 0x005193e0
 void WorldMap::RenderPointer() {
   {
-    f32 size = GetPointerRadius() + (Slot24() - GetPointerRadius()) * 1.3f;
+    f32 size = GetPointerRadius() +
+               (GetPointerRadiusWithScale() - GetPointerRadius()) * 1.3f;
     RenderSquare(GetPointerPos(), size * 2.0f,
                  MakeColour32(0xff, 0xff, 0xff, 0x3c, (WMSquareMtl *)mtl994, 0),
                  (numtl_s *)mtl994, depth);
@@ -787,7 +735,7 @@ void WorldMap::RenderPointer() {
   i32 count = location_count;
   VuVec line[2];
   VuVec axis; // never read, in the Mac build too
-  axis = NuVec4XAxis / Slot17();
+  axis = NuVec4XAxis / GetDisplayAspectRatio();
   {
     VuVec placed[10];
     i32 placed_count = 0;
@@ -800,18 +748,19 @@ void WorldMap::RenderPointer() {
         dir.z = dir.w = 0.0f;
         NuVec4NormInline(&dir.x, &dir.x);
         line[0] = dir * (GetPointerRadius() + 0.0075f);
-        line[0].x /= Slot17();
+        line[0].x /= GetDisplayAspectRatio();
         f32 inner_len = line[0].Length();
         line[0] += GetPointerPos();
-        line[1] = (Slot24() - 0.0075f) * dir;
-        line[1].x /= Slot17();
+        line[1] = (GetPointerRadiusWithScale() - 0.0075f) * dir;
+        line[1].x /= GetDisplayAspectRatio();
         f32 outer_len = line[1].Length();
         line[1] += GetPointerPos();
         if (outer_len > inner_len) {
           u32 color =
               MakeColour32(0xff, 0xff, 0xff, 0x5a, (WMSquareMtl *)mtl974, 0);
           VuVec mid = 0.5f * (line[1] + line[0]);
-          f32 r = (Slot24() - GetPointerRadius()) * 0.5f - 0.0075f;
+          f32 r = (GetPointerRadiusWithScale() - GetPointerRadius()) * 0.5f -
+                  0.0075f;
           for (i32 k = 0; k < placed_count; k++) {
             if ((mid - placed[k]).Length() < r * 2.0f) {
               depth += 0.05f;
@@ -827,7 +776,7 @@ void WorldMap::RenderPointer() {
   }
   {
     u32 color = MakeColour32(0xff, 0xff, 0xff, 0x20, (WMSquareMtl *)mtl974, 0);
-    f32 r = Slot24() + 0.01f;
+    f32 r = GetPointerRadiusWithScale() + 0.01f;
     f32 saved = depth;
     if (area954 != 0) {
       depth = location_depth;
@@ -840,10 +789,10 @@ void WorldMap::RenderPointer() {
     line[1].y = 1.0f;
     Unk005c5660(&line[0].x, 2, 1, 0.0025f, 1.0f, mtl974, color, 0, 0, 0, 0);
     line[1] = line[0] = GetPointerPos();
-    line[0].x -= r / Slot17();
+    line[0].x -= r / GetDisplayAspectRatio();
     line[1].x = 0.0f;
     Unk005c5660(&line[0].x, 2, 1, 0.0025f, 1.0f, mtl974, color, 0, 0, 0, 0);
-    line[0].x += r * 2.0f / Slot17();
+    line[0].x += r * 2.0f / GetDisplayAspectRatio();
     line[1].x = 1.0f;
     Unk005c5660(&line[0].x, 2, 1, 0.0025f, 1.0f, mtl974, color, 0, 0, 0, 0);
     if (area954 != 0) {
@@ -971,16 +920,16 @@ void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
 void WorldMap::RenderFadeLayer() {
   VuVec pos;
   if (!(f9a8 < 0.001f)) {
-    WMSquareMtl *mtl = mtl2cc;
+    WMSquareMtl *mtl = (WMSquareMtl *)white_noise_mtl;
     pos.x = (f32)(g_unk00945f10[0] * 0.5);
     pos.y = (f32)(g_unk00945f10[1] * 0.5);
     pos.z = (f32)(g_unk00945f10[2] * 0.5);
     u8 al = (u8)(f9a8 * 128.0);
     u32 color = MtlColour(mtl, 0, 0, 0, al, 0.0);
-    WMSquareMtl *m2 = mtl2cc;
+    WMSquareMtl *m2 = (WMSquareMtl *)white_noise_mtl;
     f32 depth_ = depth;
-    RenderRectangle((IDVEC2_s *)&pos, Slot17(), 1.0f, &color, (numtl_s *)m2,
-                    depth_);
+    RenderRectangle((IDVEC2_s *)&pos, GetDisplayAspectRatio(), 1.0f, &color,
+                    (numtl_s *)m2, depth_);
   }
 }
 
@@ -1216,8 +1165,8 @@ void WorldMap::RenderSelectedLocationInfo() {
   VuVec d = ref - p;
   NuVecNorm((nuvec_s *)&d, (nuvec_s *)&d);
   d.w = 1.0f;
-  d = FUN_0051a0e0(d, 1.0f / Slot17());
-  p += d * Slot24();
+  d = FUN_0051a0e0(d, 1.0f / GetDisplayAspectRatio());
+  p += d * GetPointerRadiusWithScale();
   depth += 0.05f;
   u8 glow = (u8)(f9ac * 32.0);
   u32 color =
@@ -1232,7 +1181,7 @@ void WorldMap::RenderSelectedLocationInfo() {
   depth += 0.05f;
   VuVec half = (NuVec4XAxis)*width + (NuVec4YAxis)*height;
   half -= (NuVec4XAxis + NuVec4YAxis) * (line * 2.0f);
-  half.x = half.x / Slot17();
+  half.x = half.x / GetDisplayAspectRatio();
   VuVec v[4];
   v[0] = ref - half * 0.5f;
   v[2] = ref + half * 0.5f;

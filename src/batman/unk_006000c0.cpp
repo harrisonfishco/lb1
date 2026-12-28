@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "interactivedisplaymanager_unk.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -22,72 +23,7 @@ struct nuvec_s;
 union variptr_u;
 
 // Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).
-class InteractiveDisplay {
-public:
-  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
-  virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
-  virtual void ActivateLevel(WORLDINFO_s *world);                          // 2
-  virtual void DumpLevel(WORLDINFO_s *world);                              // 3
-  virtual i32 GetDoesLevelLoadRender() const;                              // 4
-  virtual const char *GetClassNameA() const;                               // 5
-  virtual i32 GetUsesStrobePattern() const;                                // 6
-  virtual i32 GetUsesWhiteNoise() const;                                   // 7
-  virtual i32 GetUsesInterlacePattern() const;                             // 8
-  virtual i32 GetUsesOverlayTexture() const;                               // 9
-  virtual void Update(f32 dt);                                             // 10
-  virtual void Render();                                                   // 11
-  virtual i32 ShouldUpdate() const;                                        // 12
-  virtual i32 IsVisible() const;                                           // 13
-  virtual i32 RenderWhenPaused() const;                                    // 14
-  virtual i32 IsCameraTarget() const;                                      // 15
-  virtual i32 IsInteractiveMode() const;                                   // 16
-  virtual f32 GetDisplayAspectRatio() const;                               // 17
-  virtual void LoadSettings(char *name);                                   // 18
-  virtual f32 GetTextScaleMultiplier() const;                              // 19
-  virtual void UpdateGameCamera(nuvec_s &pos, nuvec_s &target);            // 20
-  virtual i32 IsCameraTransitioning() const;                               // 21
-
-  u8 pad004[0x10 - 4];
-  char level_name[0x40]; // 0x010
-};
-
-// Short name so match.py finds the long method names on one line.
-typedef InteractiveDisplay IDISPLAY;
-
-class InteractiveDisplayManager {
-public:
-  InteractiveDisplayManager();
-  static void AddDisplay(InteractiveDisplay *display);
-  static void InitializeLevel(WORLDINFO_s *world);
-  static void ActivateLevel(WORLDINFO_s *world);
-  static void DumpLevel(WORLDINFO_s *world);
-  void UpdateInputs();
-  void UpdateInternal(f32 dt);
-  static InteractiveDisplay *GetTransitioningDisplay();
-  static InteractiveDisplay *GetCameraTarget();
-  void UpdateCamera_Internal(nuvec_s &pos, nuvec_s &target);
-  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
-  static i32 NumDisplaysOfClassRegistered(char const *name);
-  static IDISPLAY *GetDisplayOfClass(char const *name, i32 index);
-  static IDISPLAY *IsDisplayOfClassPresent(char const *name);
-  static void Render(i32 scene);
-  static void InitializePerm(variptr_u *buf, variptr_u *end);
-  static IDISPLAY *IsDisplayOfClassRegistered(char const *name);
-
-  // GLOBAL: LEGOBATMAN 0x00aca638
-  static InteractiveDisplayManager m_oSingleton;
-
-  InteractiveDisplay *displays[16]; // 0x00
-  i32 count;                        // 0x40
-  f32 time;                         // 0x44
-  f32 f48;                          // 0x48
-  f32 f4c;                          // 0x4c
-  f32 f50;                          // 0x50
-  i32 i54;                          // 0x54
-  i32 i58;                          // 0x58
-  i32 level_load_render;            // 0x5c
-  i32 i60;                          // 0x60
-};
+#include "interactivedisplay_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
@@ -265,7 +201,7 @@ void InteractiveDisplayManager::UpdateCamera_Internal(nuvec_s &pos,
 
 // clang-format off: match.py needs the name on the signature's first line.
 // FUNCTION: LEGOBATMAN 0x00600470
-IDISPLAY *InteractiveDisplayManager::IsDisplayOfClassInteractiveMode(
+InteractiveDisplay *InteractiveDisplayManager::IsDisplayOfClassInteractiveMode(
     char const *name) {
   // clang-format on
   i32 n = m_oSingleton.count;
@@ -291,8 +227,8 @@ i32 InteractiveDisplayManager::NumDisplaysOfClassRegistered(char const *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00600530
-IDISPLAY *InteractiveDisplayManager::GetDisplayOfClass(char const *name,
-                                                       i32 index) {
+InteractiveDisplay *
+InteractiveDisplayManager::GetDisplayOfClass(char const *name, i32 index) {
   i32 found = 0;
   i32 n = m_oSingleton.count;
   for (i32 i = 0; i < n; i++) {
@@ -310,7 +246,8 @@ IDISPLAY *InteractiveDisplayManager::GetDisplayOfClass(char const *name,
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00600590
-IDISPLAY *InteractiveDisplayManager::IsDisplayOfClassPresent(char const *name) {
+InteractiveDisplay *
+InteractiveDisplayManager::IsDisplayOfClassPresent(char const *name) {
   if (WORLD == 0)
     return 0;
   i32 n = m_oSingleton.count;
@@ -363,7 +300,7 @@ void InteractiveDisplayManager::InitializePerm(variptr_u *buf, variptr_u *end) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00600780
-IDISPLAY *
+InteractiveDisplay *
 InteractiveDisplayManager::IsDisplayOfClassRegistered(char const *name) {
   return GetDisplayOfClass(name, 0);
 }

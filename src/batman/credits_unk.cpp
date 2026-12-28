@@ -1182,10 +1182,7 @@ extern variptr_u characterbuffer_end;
 // GLOBAL: LEGOBATMAN 0x00935480
 extern i32 CHARACTERBUFFERSIZE;
 
-class InteractiveDisplay {
-public:
-  static i32 m_bForceAllVisible;
-};
+#include "interactivedisplay_unk.h"
 // GLOBAL: LEGOBATMAN 0x009cf56c
 i32 InteractiveDisplay::m_bForceAllVisible;
 
@@ -4303,6 +4300,8 @@ void FUN_004aba20(WORLDINFO_s *world) {
   FUN_0060c770((struct Unk60c770World *)world, 0);
 }
 
+// A view of its own, not interactivedisplaymanager_unk.h: with the constructor
+// declared, defining m_oSingleton here would add a dynamic initializer.
 class InteractiveDisplayManager {
 public:
   static void InitializeLevel(WORLDINFO_s *world);
