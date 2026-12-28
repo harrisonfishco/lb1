@@ -132,8 +132,6 @@ LAYOUT_EXEMPT = {
         "81 matched functions in 6 runs of the exe with 969 functions of 36 other files between them",
     "src/gameapi/sfx_unk.cpp":
         "37 matched functions in 7 runs of the exe with 3059 functions of 138 other files between them",
-    "src/gameapi/unk_0062d7c0.cpp":
-        "4 matched functions in 2 runs of the exe with 7 functions of 1 other file between them",
     "src/gameapi/unk_006334f0.cpp":
         "30 matched functions in 2 runs of the exe with 17 functions of 4 other files between them",
     "src/nu2api/nu3d/nuanim_gen.cpp":

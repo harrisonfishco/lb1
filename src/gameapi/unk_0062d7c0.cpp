@@ -1,11 +1,18 @@
 // gameapi/unk_0062d7c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/pcsettings_unk.h"
+#include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "emptystring_unk.h"
+#include "fadesys_unk.h"
+#include "gameapi_types.h"
+#include "gamemsg_unk.h"
+#include "gameobject_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0062d7c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -143,6 +150,150 @@ MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start,
   NuMemCpy(destination, &temporary, sizeof(temporary));
   buffer_start->addr = (buffer_start->addr + sizeof(temporary) + 3) & ~3u;
   return destination;
+}
+// GLOBAL: LEGOBATMAN 0x00acd7f8
+MISSIONSYS *MissionSys = 0;
+// FUNCTION: LEGOBATMAN 0x0062db70
+void Mission_Clear(MISSIONSYS *ms) {
+  if (ms == 0) {
+    ms = MissionSys;
+    if (ms == 0) {
+      return;
+    }
+  }
+  ms->active_mission = 0;
+  ms->state = 0;
+  ResetTimer(&ms->timer, 0.0f);
+}
+
+// FUNCTION: LEGOBATMAN 0x0062dba0
+MISSIONDATA *Mission_Active(MISSIONSYS *ms) {
+  if (ms == 0) {
+    ms = MissionSys;
+    if (ms == 0) {
+      return 0;
+    }
+  }
+  if (ms->state != 0 && ms->active_mission != 0) {
+    return ms->active_mission;
+  }
+  return 0;
+}
+
+// from saga legoapi/world/missions.cpp
+// FUNCTION: LEGOBATMAN 0x0062dbd0
+i32 Mission_CurrentState(MISSIONSYS *ms) {
+  if (ms == 0) {
+    ms = MissionSys;
+    if (ms == 0) {
+      return 0;
+    }
+  }
+  if (ms->state != 0 && ms->active_mission != 0) {
+    return (i32)ms->state;
+  }
+  return 0;
+}
+
+i32 Collection_Got(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x0062dc00
+i32 Missions_PartyAvailable(MISSIONSYS *ms) {
+  i32 i;
+  if (ms == 0) {
+    ms = MissionSys;
+  }
+  if (ms != 0) {
+    for (i = 0; i < ms->character_count; i++) {
+      if (!Collection_Got(ms->character_ids[i])) {
+        return 0;
+      }
+    }
+  }
+  return 1;
+}
+
+GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
+                             i32 alive_only, i32 vehicle_only,
+                             i32 non_level_only);
+
+struct UnkMissionEntry {
+  char pad[0x10];
+  u16 time;
+  char pad2[6];
+};
+struct UnkMissionSysView {
+  UnkMissionEntry *missions;
+  char pad[0x18];
+  u8 count;
+};
+struct UnkMissionSave {
+  f32 best_times[20];
+  u8 completed[1];
+};
+
+// FUNCTION: LEGOBATMAN 0x0062dc50
+i32 Missions_NumCompleted(UnkMissionSysView *system, UnkMissionSave *save,
+                          i32 complete) {
+  i32 total = 0;
+  i32 index;
+  if (system == 0) {
+    system = (UnkMissionSysView *)MissionSys;
+  }
+  if (system != 0) {
+    for (index = 0; index < system->count; ++index) {
+      if (complete != 0) {
+        save->completed[index] = 1;
+        if (save->best_times[index] == 0.0f) {
+          save->best_times[index] = (f32)system->missions[index].time - 1.0f;
+        }
+      }
+      if (save->completed[index] != 0) {
+        ++total;
+      }
+    }
+  }
+  return total;
+}
+
+// FUNCTION: LEGOBATMAN 0x0062dce0
+GameObject_s *Mission_FindTarget(MISSIONSYS *ms, u64 *mask) {
+  if (ms == 0) {
+    ms = MissionSys;
+  }
+  if (ms != 0) {
+    GameObject_s *target =
+        FindGameObject(ms->active_mission->find_character, 0, 0, 1, 0);
+    if (mask != 0) {
+      u64 value;
+      if (target != 0) {
+        value = target->collide_mask;
+      } else {
+        value = 0;
+      }
+      *mask = value;
+    }
+    return target;
+  }
+  if (mask != 0) {
+    *mask = 0;
+  }
+  return 0;
+}
+
+// from saga-pc legoapi/missions.cpp
+// FUNCTION: LEGOBATMAN 0x0062dd50
+i32 Missions_PickupsOff(MISSIONSYS *ms) {
+  if (ms == 0) {
+    ms = MissionSys;
+    if (ms == 0) {
+      return 0;
+    }
+  }
+  if (ms->state == 0 || ms->active_mission == 0 || (ms->flags & 1) != 0) {
+    return 0;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0062dd80
