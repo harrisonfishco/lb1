@@ -32,6 +32,7 @@ struct AIPATH_s;
 #include "hirestexturemanager_unk.h"
 #include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
+#include "levels_types_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -40,33 +41,12 @@ struct GIZBUILDIT_s;
 
 struct GameObject_s;
 struct GIZMOBLOWUP_s;
-struct TRENCHRUN_s { // size 0x20
-  GameObject_s *objects[3];
-  GameObject_s *copter;   // 0x0c
-  GIZMOBLOWUP_s *safe;    // 0x10
-  nuhspecial_s heli_bomb; // 0x14
-};
 
 struct Unk507d70Anim;
 struct JObj;
 // GLOBAL: LEGOBATMAN 0x009ceacc
 extern TRENCHRUN_s trenchrun;
-
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x28];
-  f32 value;
-};
 extern GIZAIMESSAGE_s *g_unk009ca264[8];
-struct Unk00503f10View {
-  char pad0[0x28];
-  f32 value;
-};
-
-struct Unk505b70Entry {
-  GameObject_s *obj;
-  u8 flag;
-  char pad5[3];
-};
 extern i32 g_unk009cea00;
 // GLOBAL: LEGOBATMAN 0x00945a08
 #ifdef LB1_GOG // GOG's steps a frame, not by dt
@@ -110,100 +90,12 @@ extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
-
-struct EvilArcticCState {
-  void *f00;                  // 0x00
-  f32 f04;                    // 0x04
-  f32 f08;                    // 0x08
-  SPLINEPOS_s f0c;            // 0x0c
-  nuhspecial_s f2c;           // 0x2c
-  nuhspecial_s f38;           // 0x38
-  f32 f44;                    // 0x44
-  f32 f48;                    // 0x48
-  struct View50b7f0Cam *f4c;  // 0x4c
-  f32 f50;                    // 0x50
-  nuhspecial_s f54;           // 0x54
-  void **f60;                 // 0x60
-  u8 *f64;                    // 0x64
-  struct Unk0050b6a0Obj *f68; // 0x68
-  struct Unk0050b6a0Obj *f6c; // 0x6c
-  char *f70;                  // 0x70
-  char *f74;                  // 0x74
-};
 // GLOBAL: LEGOBATMAN 0x009cec00
 extern EvilArcticCState g_unk009cec00;
 struct Unk5103a0Obj;
-
-struct View_00510220 {
-  char pad0[0x28];
-  f32 f28;
-};
 // GLOBAL: LEGOBATMAN 0x009cef58
 extern View_00510220 *g_unk009cef58;
-
-struct Unk5103a0Obj {
-  i32 i0;
-  u8 pad4;
-  u8 b5;
-  u8 b6;
-  char pad7[9];
-  f32 v10[4];
-  char pad20[0x10];
-  f32 f30;
-  f32 f34;
-  f32 f38;
-  char pad3c[4];
-  f32 f40;
-  char pad44[4];
-  i32 v48[3];
-};
 extern Unk5103a0Obj *g_unk009cefb8;
-
-struct Unk510a90W7 {
-  u32 w[7];
-};
-struct Unk510a90State {
-  u8 pad0[0x28];
-  f32 f28;
-};
-struct Unk510a90Cam {
-  u8 pad0[0x10];
-  nuvec_s v10;
-  u32 pad1c;
-  Unk510a90W7 w20;
-};
-struct Unk510a90Blow {
-  u8 pad0[0x30];
-  nuvec_s v30;
-  u8 pad3c[0xa0 - 0x3c];
-  u32 flags;
-  u8 pada4[0xf6 - 0xa4];
-  u16 angle;
-};
-struct Unk510a90Src {
-  u8 pad0[0x246];
-  u16 angle;
-  u8 pad248[0x257 - 0x248];
-  u8 b257;
-  u8 pad258[0x3e8 - 0x258];
-  Unk510a90W7 w3e8;
-  u8 pad404[0xbc8 - 0x404];
-  nuvec_s vbc8;
-  u8 padbd4[0xc08 - 0xbd4];
-  nuvec_s vc08;
-};
-struct Unk510a90S {
-  Unk510a90Cam *p0;
-  u32 pad4;
-  Unk510a90Blow *p8;
-  Unk510a90Blow *pc;
-  Unk510a90State *p10;
-  Unk510a90State *p14;
-  Unk510a90State *p18;
-  Unk510a90Src *p1c;
-  void *p20;
-  GIZMO_s *p24;
-};
 
 // GLOBAL: LEGOBATMAN 0x009ced8c
 extern Unk510a90S g_unk009ced8c;

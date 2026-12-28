@@ -1,6 +1,7 @@
 // batman/unk_004dbbc0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/arcade_unk.h"
 #include "../gameapi/customiser_settings_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/fadesys_unk.h"
@@ -865,11 +866,6 @@ void FUN_004dda50(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y,
 }
 
 extern i32 Arcade;
-struct HubArcadeEntry {
-  i16 *text;
-  i8 index;
-  u8 count;
-};
 // GLOBAL: LEGOBATMAN 0x0093f544
 extern HubArcadeEntry HubArcadeEntries[5];
 extern i32 HubArcadePointGoals[];
@@ -1161,11 +1157,6 @@ struct PlayerCoinPacket_004de8f0 {
   u32 coins;
   f32 scale;
   i16 last_coin;
-};
-struct HubArcadeMode { // also in hub_unk.cpp, which defines the table
-  i16 *text;
-  u32 target;
-  u32 flags;
 };
 struct GameObject_s;
 struct IconDrawName;

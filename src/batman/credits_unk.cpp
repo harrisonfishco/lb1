@@ -3,6 +3,7 @@
 #include "credits_unk.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/arcade_unk.h"
 #include "../gameapi/cheats_unk.h"
 #include "../gameapi/emptystring_unk.h"
 #include "../gameapi/gameapi_types.h"
@@ -1270,18 +1271,8 @@ struct EXTRAMODEL_s;
 
 // GLOBAL: LEGOBATMAN 0x009c90a4
 extern i32 g_unk009c90a4;
-struct HubArcadeEntry {
-  i16 *text;
-  i8 index;
-  u8 count;
-};
 // GLOBAL: LEGOBATMAN 0x0093f544
 extern HubArcadeEntry HubArcadeEntries[5];
-struct HubArcadeMode { // also in hub_unk.cpp, which defines the table
-  i16 *text;
-  u32 target;
-  u32 flags;
-};
 // GLOBAL: LEGOBATMAN 0x0093f4f0
 extern HubArcadeMode HubArcadeModes[];
 // GLOBAL: LEGOBATMAN 0x00aca554

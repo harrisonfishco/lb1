@@ -12,6 +12,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "arcade_unk.h"
 #include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -44,18 +45,6 @@ float SeekLinearF(float current, float target, float step);
 TIMER GameTimer;
 
 void GameAudio_PlaySfx(i32, nuvec_s *, i32, i32);
-
-struct HubArcadeMode {
-  i16 *text;
-  u32 target;
-  u32 flags;
-};
-
-struct HubArcadeEntry {
-  i16 *text;
-  i8 index;
-  u8 count;
-};
 
 extern HubArcadeMode HubArcadeModes[];
 extern i16 g_unk009cd8f4;

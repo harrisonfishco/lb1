@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "levels_types_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -42,22 +43,7 @@ void Unk_InlineUser_unk_005026c0(f32 *v, f32 a, i32 i) {
 struct AIPATH_s;
 
 struct GIZBUILDIT_s;
-
-struct GIZAIMESSAGE_s {
-  u8 pad0[0x28];
-  f32 value;
-};
 extern GIZAIMESSAGE_s *g_unk009ca264[8];
-struct Unk00503f10View {
-  char pad0[0x28];
-  f32 value;
-};
-
-struct Unk505b70Entry {
-  GameObject_s *obj;
-  u8 flag;
-  char pad5[3];
-};
 // GLOBAL: LEGOBATMAN 0x009cea00
 extern i32 g_unk009cea00;
 extern i16 id_RGOON_VAN;
@@ -239,10 +225,6 @@ struct Unk504850Giz {
   char pad0[0x10];
   Unk504850Spec *spec;
 };
-struct Unk504850Msg {
-  char pad0[0x28];
-  f32 value;
-};
 struct HubSpecialView;
 extern HubSpecialView *g_unk009c9fc0[12];
 // GLOBAL: LEGOBATMAN 0x009ce7ec
@@ -287,10 +269,6 @@ struct GameObject_s;
 struct GameObject_s;
 
 struct GameObject_s;
-
-struct Unk00509fe0PathInfo {
-  i32 d[7];
-};
 
 struct AILOCATOR_s {
   char name[0x10];          // 0x00
@@ -374,27 +352,6 @@ extern f32 g_unk009ce814[16];
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
 struct AILOCATORSET_s;
-struct Unk509160State {       // size 0x70
-  nuvec_s pos;                // 0x00
-  f32 descent;                // 0x0c
-  i32 drop;                   // 0x10
-  GameObject_s *chopper;      // 0x14
-  nuhspecial_s flare;         // 0x18
-  nuhspecial_s bomb;          // 0x24
-  AILOCATORSET_s *chop_locs;  // 0x30
-  AILOCATORSET_s *flare_locs; // 0x34
-  GIZAIMESSAGE_s *goto_msg;   // 0x38
-  GIZAIMESSAGE_s *flare_msg;  // 0x3c
-  GIZAIMESSAGE_s *bomb_msg;   // 0x40
-  nuvec_s target;             // 0x44
-  f32 f50;                    // 0x50
-  f32 f54;                    // 0x54
-  f32 f58;                    // 0x58
-  u16 h60;                    // 0x5c
-  u16 h62;                    // 0x5e
-  GIZMOBLOWUP_s *blowups[3];  // 0x60
-  NuDynamicLight *light;      // 0x6c
-};
 
 struct AILOCATORSET_s;
 
@@ -403,21 +360,6 @@ struct AILOCATORSET_s {
   i8 locator_count;
   u8 pad11[3];
   u8 *locator_entries;
-};
-
-struct ZooDState {
-  nuvec_s f00;         // 0x00
-  GameObject_s *f0c;   // 0x0c
-  AILOCATORSET_s *f10; // 0x10
-  GIZMOBLOWUP_s *f14;  // 0x14
-  nuhspecial_s f18;    // 0x18
-  nuhspecial_s f24;    // 0x24
-  GIZAIMESSAGE_s *f30; // 0x30
-  GIZAIMESSAGE_s *f34; // 0x34
-  f32 f38;             // 0x38
-  u16 f3c;             // 0x3c
-  u8 candidates[10];   // 0x3e
-  u8 used[4];          // 0x48
 };
 // GLOBAL: LEGOBATMAN 0x009cea80
 extern ZooDState g_unk009cea80;
@@ -921,48 +863,8 @@ void Factory_A_Update(WORLDINFO_s *world) {
 }
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 void GizBuildit_SetVisibility(GIZBUILDIT_s *buildit, i32 visible);
-
-struct Unk509160Light {
-  i32 mode;
-  u8 pad4;
-  u8 b5;
-  u8 b6;
-  char pad7[0x29];
-  f32 f30;
-  f32 f34;
-  char pad38[0x10];
-  NUVEC pos;
-};
 struct Unk5103a0Obj;
 struct Cam00705500 *NuDynamicLightAlloc(void);
-
-struct Fun509410Part {
-  char pad0[0x30];
-  f32 x, y, z;
-  char pad1[0x44];
-  f32 f80, f84, f88;
-  char pad2[0x74];
-  f32 f100, f104;
-  char pad3[0x40];
-  u32 flags148;
-  char pad4[0xca];
-  u8 b216;
-};
-struct __declspec(align(16)) V4_509410 {
-  f32 x, y, z, w;
-  V4_509410(f32 x, f32 y, f32 z, f32 w) : x(x), y(y), z(z), w(w) {}
-};
-
-struct Fun509410Entry {
-  char pad0[0x44];
-  u8 flags;
-  char pad1[0xb];
-};
-struct Fun509410World {
-  char pad0[0x47a0];
-  Fun509410Entry *entries;
-  u32 count;
-};
 i32 FUN_005e54c0(struct Unk005e54c0A *a, struct Unk005e54c0B *b, f32 *out,
                  i32 force);
 void KillPart(PART_s *part, i32 reason);
@@ -982,11 +884,6 @@ extern Unk0050d450Area *g_unk009ca160[3];
 extern AILOCATOR_s *g_unk009ca2dc[];
 // GLOBAL: LEGOBATMAN 0x00aca1f4
 extern u32 g_unk00aca1f4;
-
-struct Unk00509fe0AiSys {
-  u8 pad0[0x244];
-  struct AIAREA_s *areas; // 0x244
-};
 
 struct AIAREA_s {
   u8 pad0[0x38];
@@ -1009,56 +906,6 @@ struct CutStopInfo_unk;
 extern CutStopInfo_unk *g_unk00acb71c;
 // GLOBAL: LEGOBATMAN 0x009f7808
 extern char g_credits_flags[0x80];
-
-struct Unk50b530Part {
-  numtx_s *matrix;
-  u32 pad4;
-  nuvec_s *velocity;
-  u32 padc[2];
-  f32 start_radius;
-  f32 end_radius;
-  f32 gravity;
-  u32 pad20;
-  nuhspecial_s *special;
-  u32 pad28;
-  u32 flags;
-  u32 pad30[3];
-  void (*impact_fn)(PART_s *);
-  void (*collide)(PART_s *);
-  void (*kill_fn)(PART_s *);
-  u32 pad48[2];
-  u32 pad50;
-  u32 pad54;
-  u32 f58;
-  u32 f5c;
-  u32 pad60[(0x9c - 0x60) / 4];
-  f32 time_step;
-  u32 pada0[(0xb4 - 0xa0) / 4];
-  f32 fade_time;
-  u32 padb8;
-  u32 fbc;
-  u32 padc0[2];
-  u32 fc8;
-  u32 padcc[(0xd4 - 0xcc) / 4];
-  u8 flicker;
-  u8 padd5;
-  u16 padd6;
-};
-struct Unk50a3e0Part {
-  u8 pad0[0x148];
-  u32 flags148;
-  u8 pad14c[0x210 - 0x14c];
-  i32 f210;
-  u8 pad214[2];
-  u8 b216;
-  u8 pad217[0x228 - 0x217];
-  i32 f228;
-  f32 f22c;
-};
-struct Unk50a3e0Dims {
-  u8 pad0[0x219];
-  i8 locator;
-};
 void PartImpact_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *obj_, i32 arg);
 struct AddPartParams;
@@ -1080,9 +927,6 @@ void PartCollide_3D(PART_s *part);
 void PartImpact_Brick(PART_s *part);
 
 extern WORLDINFO_s *WORLD;
-struct Unk00492cb0 {
-  void SetPos(const f32 *v);
-};
 static void FUN_00509620(PART_s *part);
 extern i32 PartDraw_Flickerer(PART_s *part);
 
@@ -1103,34 +947,11 @@ typedef struct GAMEANIMSET_s GAMEANIMSET;
 void GameAnimSet_JumpToAnimPos(GAMEANIMSET *set, f32 position);
 f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET *set);
 
-struct Unk0050a8c0Obj {
-  u8 pad00[0x68];
-  GAMEANIMSET *anim; // 0x68
-  u8 pad6c[4];
-  f32 ratio; // 0x70
-  u8 pad74[8];
-  u16 i7c; // 0x7c
-};
-
 struct GravityLevel;
 // GLOBAL: LEGOBATMAN 0x009ca80c
 extern GravityLevel *g_unk009ca80c;
 
-struct Unk0050a950Char {
-  u8 pad00[0x24c];
-  i8 c24c; // 0x24c
-};
-struct Unk0050a950Obj {
-  u8 pad00[0x24];
-  Unk0050a950Char *p24; // 0x24
-};
-
 struct DETONATOR_s;
-
-struct View_00510220 {
-  char pad0[0x28];
-  f32 f28;
-};
 // GLOBAL: LEGOBATMAN 0x009cef58
 extern View_00510220 *g_unk009cef58;
 // GLOBAL: LEGOBATMAN 0x009cef4c
@@ -1142,26 +963,6 @@ extern f32 g_unk009cef54;
 // GLOBAL: LEGOBATMAN 0x009cef5c
 extern GIZAIMESSAGE_s *g_unk009cef5c;
 extern nuvec_s v000;
-
-struct Unk0050b6a0V3 {
-  f32 x, y, z;
-};
-struct Unk0050b6a0Obj {
-  i32 mode;
-  u8 f4;
-  u8 b5;
-  u8 b6;
-  char pad7[9];
-  f32 v10[4];
-  f32 v[4];
-  f32 f30;
-  f32 f34;
-  f32 f38;
-  char pad3c[4];
-  f32 f40;
-  char pad44[4];
-  Unk0050b6a0V3 c48;
-};
 // GLOBAL: LEGOBATMAN 0x00945624
 extern f32 g_unk00945624;
 static i16 NuASin(f32 sin);
@@ -1196,23 +997,6 @@ struct GIZOBSTACLE_s;
 void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 
 void FUN_0050b410(PART_s *part);
-
-struct Unk5103a0Obj {
-  i32 i0;
-  u8 pad4;
-  u8 b5;
-  u8 b6;
-  char pad7[9];
-  f32 v10[4];
-  char pad20[0x10];
-  f32 f30;
-  f32 f34;
-  f32 f38;
-  char pad3c[4];
-  f32 f40;
-  char pad44[4];
-  i32 v48[3];
-};
 extern Unk5103a0Obj *g_unk009cefb8;
 extern f32 g_unk00945734;
 extern f32 g_unk00945738;
@@ -1225,11 +1009,6 @@ i32 FUN_0050be00(f32 sin);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
-
-struct Unk510930Obj {
-  char pad0[0xa0];
-  u32 flags : 1;
-};
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s LevHSpecial[88];
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
@@ -1241,58 +1020,8 @@ extern Unk0050b6a0Obj *g_unk009cec78;
 Unk0050b6a0Obj *g_unk009ceaec = 0;
 extern f32 g_unk0094562c;
 
-struct __declspec(align(16)) View50b7f0Vec {
-  f32 x, y, z, w;
-};
-
 struct Cam00705500;
 Cam00705500 *NuDynamicLightAlloc(void);
-
-struct Unk510a90W7 {
-  u32 w[7];
-};
-struct Unk510a90State {
-  u8 pad0[0x28];
-  f32 f28;
-};
-struct Unk510a90Cam {
-  u8 pad0[0x10];
-  nuvec_s v10;
-  u32 pad1c;
-  Unk510a90W7 w20;
-};
-struct Unk510a90Blow {
-  u8 pad0[0x30];
-  nuvec_s v30;
-  u8 pad3c[0xa0 - 0x3c];
-  u32 flags;
-  u8 pada4[0xf6 - 0xa4];
-  u16 angle;
-};
-struct Unk510a90Src {
-  u8 pad0[0x246];
-  u16 angle;
-  u8 pad248[0x257 - 0x248];
-  u8 b257;
-  u8 pad258[0x3e8 - 0x258];
-  Unk510a90W7 w3e8;
-  u8 pad404[0xbc8 - 0x404];
-  nuvec_s vbc8;
-  u8 padbd4[0xc08 - 0xbd4];
-  nuvec_s vc08;
-};
-struct Unk510a90S {
-  Unk510a90Cam *p0;
-  u32 pad4;
-  Unk510a90Blow *p8;
-  Unk510a90Blow *pc;
-  Unk510a90State *p10;
-  Unk510a90State *p14;
-  Unk510a90State *p18;
-  Unk510a90Src *p1c;
-  void *p20;
-  GIZMO_s *p24;
-};
 
 // GLOBAL: LEGOBATMAN 0x009ced8c
 extern Unk510a90S g_unk009ced8c;
@@ -1314,28 +1043,11 @@ void GizmoSetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 visible, i32 a);
 void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 
-struct Unk00510a30Obj {
-  i32 i00, i04, i08, i0c, i10, i14, i18, i1c, i20, i24;
-};
-
 void Hint_SetComplete(i32 id);
 
 // GLOBAL: LEGOBATMAN 0x00936514
 extern u16 id_CLOWNWALKER;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-struct Unk508b40Part {
-  u8 pad0[0x148];
-  u32 flags148;
-  u8 pad14c[0x210 - 0x14c];
-  i32 f210;
-  u8 pad214[2];
-  u8 b216;
-  u8 pad217[0x228 - 0x217];
-  f32 f228;
-  f32 f22c;
-  f32 f230;
-};
 extern nuvec_s v000;
 static void FUN_00508a10(PART_s *part);
 void PartStop_Flickerer(PART_s *part);
@@ -1343,17 +1055,6 @@ void MakeThrowVector(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel,
                      f32 spd, f32 grav);
 AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *system, char *name);
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-
-struct Unk00508a10Part {
-  u8 pad0[0x228];
-  f32 f228;
-  f32 f22c;
-  f32 f230;
-};
-struct Unk00508a10Blowup {
-  u8 pad0[0x54];
-  nuvec_s pos; // 0x54
-};
 
 void PartImpact_Seed(Unk504740Part *part);
 void PartImpact_BlackSeed(Unk504740Part *part);
@@ -1380,20 +1081,6 @@ extern void NuMtxPreRotateZ(numtx_s *m, i32 a);
 void NuSpecialSetDrawMtx(nuhspecial_s *special_, numtx_s *mtx);
 void FUN_0050b530(void);
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
-struct View50b7f0Obj {
-  char pad0[0x80];
-  nuvec_s v80;
-  char pad8c[0xac - 0x8c];
-  f32 fac;
-  char pad_b0[0x1fc - 0xb0];
-  u32 f1fc;
-  char pad200[0x257 - 0x200];
-  u8 b257;
-};
-struct View50b7f0Cam {
-  char pad0[0x28];
-  f32 f28;
-};
 
 extern f32 g_unk009cec80;
 extern f32 g_unk009455e8;
@@ -1403,17 +1090,6 @@ extern nuvec_s g_unk00945614;
 void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
                         f32 distance, i32 looping);
-
-struct Unk50af50Vec3 {
-  f32 x, y, z;
-};
-
-struct Unk0050bc50Obj {
-  u8 pad00[0x24];
-  GameObject_s *obj; // 0x24
-  u8 pad28[0x30 - 0x28];
-  f32 f30; // 0x30
-};
 // GLOBAL: LEGOBATMAN 0x00936438
 extern i16 id_PENGUIN;
 // GLOBAL: LEGOBATMAN 0x00945714
