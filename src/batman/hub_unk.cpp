@@ -2381,16 +2381,7 @@ void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
 
 class InteractiveDisplay;
 struct HubWmDisp;
-class InteractiveDisplayManager {
-public:
-  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
-  static InteractiveDisplay *IsDisplayOfClassPresent(char const *name);
-
-  u8 pad00[0x54];
-  i32 i54; // 0x54
-  i32 i58; // 0x58
-  static InteractiveDisplayManager m_oSingleton;
-};
+#include "interactivedisplaymanager_unk.h"
 // GLOBAL: LEGOBATMAN 0x009cd728
 extern i16 g_unk009cd728;
 extern i32 g_unk00ab090c;

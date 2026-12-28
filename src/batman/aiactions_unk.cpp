@@ -7270,6 +7270,27 @@ static i32 Action_GrabVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
+void EatVictim(GameObject_s *object);
+void ReleaseEat(GameObject_s *object);
+
+// FUNCTION: LEGOBATMAN 0x0045a910
+static i32 Action_EatVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                            AIPACKET_s *packet, char **args, int argc,
+                            int flags, f32 time) {
+  if (packet != 0 && packet->owner != 0 && packet->owner->obj != 0)
+    EatVictim(packet->owner->obj);
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0045a950
+static i32 Action_ReleaseVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                AIPACKET_s *packet, char **args, int argc,
+                                int flags, f32 time) {
+  if (packet != 0 && packet->owner != 0 && packet->owner->obj != 0)
+    ReleaseEat(packet->owner->obj);
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x0045a990
 static i32 Action_FollowDirection(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                   AIPACKET_s *packet, char **params,
@@ -7969,6 +7990,18 @@ int NuSplineFindAllBeg(nugscn_s *scene, char *name,
 
 // GLOBAL: LEGOBATMAN 0x009c61c8
 extern struct nugspline_s *script_spline_selected;
+
+void StartLaunch(GameObject_s *object);
+
+// FUNCTION: LEGOBATMAN 0x0045c530
+static i32 Action_Launch(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                         AIPACKET_s *packet, char **args, int argc, int flags,
+                         f32 time) {
+  if (flags != 0 && packet != 0 && packet->owner != 0 &&
+      packet->owner->obj != 0)
+    StartLaunch(packet->owner->obj);
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x0045c570
 static i32 Action_SelectRandomSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -15073,9 +15106,6 @@ static i32 Action_SetTechnoComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 void LetGoOfBalloon(GameObject_s *object);
-void EatVictim(GameObject_s *object);
-void ReleaseEat(GameObject_s *object);
-void StartLaunch(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x0046f6e0
 static i32 Action_LetGoOfBalloon(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -15498,34 +15528,6 @@ static i32 Action_SetShootOpponents(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         *(u32 *)((u8 *)object + 0x140c) &= ~0x800;
     }
   }
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0045a910
-static i32 Action_EatVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                            AIPACKET_s *packet, char **args, int argc,
-                            int flags, f32 time) {
-  if (packet != 0 && packet->owner != 0 && packet->owner->obj != 0)
-    EatVictim(packet->owner->obj);
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0045a950
-static i32 Action_ReleaseVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                                AIPACKET_s *packet, char **args, int argc,
-                                int flags, f32 time) {
-  if (packet != 0 && packet->owner != 0 && packet->owner->obj != 0)
-    ReleaseEat(packet->owner->obj);
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0045c530
-static i32 Action_Launch(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                         AIPACKET_s *packet, char **args, int argc, int flags,
-                         f32 time) {
-  if (flags != 0 && packet != 0 && packet->owner != 0 &&
-      packet->owner->obj != 0)
-    StartLaunch(packet->owner->obj);
   return 1;
 }
 

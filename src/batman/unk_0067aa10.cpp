@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "hirestexturemanager_unk.h"
 #include <new>
 #include <windows.h>
 
@@ -47,18 +48,6 @@ struct HiresTexture {
   WORLDINFO_s *world; // 0x0
   i32 tid;            // 0x4
   char *name;         // 0x8
-};
-
-class HiresTextureManager {
-public:
-  i32 IsLoaded(char *name, WORLDINFO_s *world);
-  i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
-  static void DumpLevel(WORLDINFO_s *world);
-
-  // GLOBAL: LEGOBATMAN 0x00ad2d78
-  static HiresTextureManager m_oSingleton;
-
-  HiresTexture *textures[0x10]; // 0x00
 };
 
 // FUNCTION: LEGOBATMAN 0x0067aa30

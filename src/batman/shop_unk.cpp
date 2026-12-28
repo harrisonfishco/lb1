@@ -14,6 +14,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
+#include "interactivedisplaymanager_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -274,19 +275,6 @@ struct ShopArg {
 struct ShopSub {
   char pad0[0x1334];
   i32 mode;
-};
-class InteractiveDisplay;
-class InteractiveDisplayManager {
-public:
-  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
-  static InteractiveDisplay *IsDisplayOfClassRegistered(char const *name);
-
-  u8 pad00[0x4c];
-  f32 f4c; // 0x4c
-  f32 f50; // 0x50
-  i32 i54; // 0x54
-  i32 i58; // 0x58
-  static InteractiveDisplayManager m_oSingleton;
 };
 // GLOBAL: LEGOBATMAN 0x00ab08fc
 extern i32 g_unk00ab08fc;

@@ -17,6 +17,7 @@
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "interactivedisplaymanager_unk.h"
 #include "pcsettings_unk.h"
 #include "players_unk.h"
 #include "tempoptions_unk.h"
@@ -1869,12 +1870,6 @@ void InitPanel(i32 flag) {
   PANEL3DMULY = (f32)(224.0 / (224.0 / h * g_unk00943798));
 }
 
-class InteractiveDisplayManager {
-public:
-  void UpdateInternal(f32 dt);
-  static void Render(i32 scene);
-  static InteractiveDisplayManager m_oSingleton;
-};
 struct Unk4e2520Disp {
   virtual void v0();
   virtual void v1();

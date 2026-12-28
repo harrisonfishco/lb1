@@ -15,6 +15,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "interactivedisplaymanager_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -170,12 +171,6 @@ static f32 NuFabs(f32 f);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 void Cheats_TurnOff(i32 cheat);
-
-class InteractiveDisplay;
-class InteractiveDisplayManager {
-public:
-  static InteractiveDisplay *GetTransitioningDisplay();
-};
 
 void NuPause(i32 a);
 void NuSound3StopRumble(void);

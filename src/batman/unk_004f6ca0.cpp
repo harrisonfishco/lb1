@@ -19,6 +19,7 @@
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "move_unk.h"
 #include "nufpjmp_unk.h"
@@ -2130,50 +2131,7 @@ struct NearestPlayerView {
 // GetUsesOverlayTexture, RenderWhenPaused, IsCameraTarget, IsInteractiveMode,
 // LoadSettings, GetTextScaleMultiplier, IsCameraTransitioning), which the PC
 // emission order follows.
-class InteractiveDisplay {
-public:
-  InteractiveDisplay();
-  char *Unk004f7000();
-  i32 Unk004f6d40() const;
-
-  virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end); // 0
-  virtual void InitializeLevel(WORLDINFO_s *world);                        // 1
-  virtual void ActivateLevel(WORLDINFO_s *world);                          // 2
-  virtual void DumpLevel(WORLDINFO_s *world);                              // 3
-  virtual i32 GetDoesLevelLoadRender() const;                              // 4
-  virtual const char *GetClassNameA() const;                               // 5
-  virtual i32 GetUsesStrobePattern() const;                                // 6
-  virtual i32 GetUsesWhiteNoise() const;                                   // 7
-  virtual i32 GetUsesInterlacePattern() const;                             // 8
-  virtual i32 GetUsesOverlayTexture() const;                               // 9
-  virtual void Update(f32 dt);                                             // 10
-  virtual void Render();                                                   // 11
-  virtual i32 ShouldUpdate() const;                                        // 12
-  virtual i32 IsVisible() const;                                           // 13
-  virtual i32 RenderWhenPaused() const;                                    // 14
-  virtual i32 IsCameraTarget() const;                                      // 15
-  virtual i32 IsInteractiveMode() const;                                   // 16
-  virtual f32 GetDisplayAspectRatio() const;                               // 17
-  virtual void LoadSettings(char *name);                                   // 18
-  virtual f32 GetTextScaleMultiplier() const;                              // 19
-  virtual void Unk005c6df0(f32 *pos, f32 *target);                         // 20
-  virtual i32 IsCameraTransitioning() const;                               // 21
-
-  char level_name[0x40];      // 0x010
-  char transition_name[0x40]; // 0x050
-  u8 pad090[0x1c0 - 0x90];
-  VuVec v1c0; // 0x1c0
-  VuVec v1d0; // 0x1d0
-  u8 pad1e0[0x220 - 0x1e0];
-  f32 f220; // 0x220
-  u8 pad224[0x228 - 0x224];
-  i32 i228; // 0x228
-  u8 pad22c[0x230 - 0x22c];
-  i32 i230; // 0x230
-  f32 f234; // 0x234
-  u8 pad238[0x338 - 0x238];
-  f32 transition; // 0x338
-};
+#include "interactivedisplay_unk.h"
 
 // vtable 0x0085d7e4: overrides slots 8 and 16, adds 22..24.
 class WorldMapBase : public InteractiveDisplay {
@@ -2330,7 +2288,7 @@ InteractiveDisplay::InteractiveDisplay() {
   NuStrCpy(level_name, "");
   memset(transition_name, 0, sizeof(transition_name));
   f234 = 0.0f;
-  i230 = 0;
+  reverse_direction = 0;
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -2633,11 +2591,6 @@ void Unk_InlineUser_2_unk_004f6ca0(f32 *v, f32 a, i32 i) {
 inline void *operator new(size_t, void *p) { return p; }
 #define PERMPTR (*(u32 *)&permbuffer_ptr)
 #define PERMALIGN (PERMPTR = (PERMPTR + 15) & ~15u)
-class InteractiveDisplayManager {
-public:
-  static void InitializePerm(variptr_u *buf, variptr_u *end);
-  static void AddDisplay(InteractiveDisplay *display);
-};
 
 // FUNCTION: LEGOBATMAN 0x004f7560
 static void LoadPerm2(void) {

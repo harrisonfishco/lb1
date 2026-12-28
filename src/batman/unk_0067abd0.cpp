@@ -4,6 +4,7 @@
 #include "../gameapi/emptystring_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "dynamicmaterialmanager_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00968de4
 i16 g_unk00968de4 = 1;
@@ -36,19 +37,9 @@ struct PointerMtl_s {
   f32 r, g, b;
 };
 
-class DynamicMaterialManager {
-public:
-  static i32 IsDynamicMaterial(numtl_s *mtl);
-};
-
-struct IDVEC2_s;
 struct numtl_s;
 
-class InteractiveDisplay {
-public:
-  void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
-                   f32 depth, i32 z) const;
-};
+#include "interactivedisplay_unk.h"
 
 // Slots 0..16 are other virtuals; 17 is GetDisplayAspectRatio.
 class PointerDisplay {

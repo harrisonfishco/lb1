@@ -17,6 +17,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "interactivedisplaymanager_unk.h"
 #include "leveldata_unk.h"
 #include "pcsettings_unk.h"
 #include "tempoptions_unk.h"
@@ -1446,10 +1447,6 @@ extern const f32 g_unk_00851108;
 extern const f32 g_unk_00851120;
 i32 FUN_004e5ae0(struct ShopArg *a);
 void ReCalculateCompletionPoints(void);
-class InteractiveDisplay;
-struct InteractiveDisplayManager {
-  static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
-};
 void MenuRememberCursor(menu_s *menu);
 void MenuReset(void);
 void Hint_Reset(void);

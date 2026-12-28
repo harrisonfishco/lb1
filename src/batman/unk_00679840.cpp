@@ -9,6 +9,10 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "dynamicmaterialmanager_unk.h"
+#include "interactivedisplay_unk.h"
+#include "interactivedisplaymanager_unk.h"
+#include "worldinfo_unk.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -44,10 +48,6 @@ i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void Unk_00678b90(char *name); // empty in the release build
-
-struct WORLDINFO_s;
-struct nugscn_s;
-union variptr_u;
 
 // Raw view of AREADATA_s.
 struct WMAREA_s {
@@ -123,11 +123,7 @@ struct WMCOLOUR_s {
   f32 r, g, b;
 };
 
-struct IDProj {
-  void Unk005c40b0(f32 *out, f32 *in);
-};
-
-class WorldMapBase {
+class WorldMapBase : public InteractiveDisplay {
 public:
   static void parse_worldmap_end(NUFPAR *fp);
   static void parse_levelpath(NUFPAR *fp);
@@ -163,49 +159,24 @@ public:
   void Unk00679170(f32 dt);
   void ToggleInteractive(int a, int b);
   void Unk00679020(i32 id, f32 duration, f32 scale);
-  // Slots 0..16 as in InteractiveDisplay (src/batman/unk_006000c0.cpp).
   virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
   virtual void InitializeLevel(WORLDINFO_s *world);
-  virtual void ActivateLevel(WORLDINFO_s *world);
   virtual void DumpLevel(WORLDINFO_s *world);
-  virtual i32 GetDoesLevelLoadRender() const;
-  virtual const char *GetClassNameA() const;
-  virtual i32 GetUsesStrobePattern() const;
-  virtual i32 GetUsesWhiteNoise() const;
-  virtual i32 GetUsesInterlacePattern() const;
-  virtual i32 GetUsesOverlayTexture() const;
   virtual void Update(f32 dt);
-  virtual void Render();
-  virtual i32 ShouldUpdate() const;
-  virtual i32 IsVisible() const;
-  virtual i32 RenderWhenPaused() const;
-  virtual i32 IsCameraTarget() const;
-  virtual i32 IsInteractiveMode() const;
-  virtual f32 Unk00000044();
   virtual void LoadSettings(char *name);
-  virtual void Unk0000004c();
-  virtual void Unk00000050();
-  virtual i32 Unk00000054();
-  virtual void Unk00000058();
-  virtual f32 Unk0000005c();
+  virtual const char *GetClassNameA() const;
+  virtual i32 GetUsesInterlacePattern() const;
+  virtual i32 IsInteractiveMode() const;
+  virtual char *GetPointerSpecialName(WORLDINFO_s *world, i32 pointer) const;
+  virtual f32 GetPointerRadiusWithMaxScale() const;
+  virtual f32 GetPointerRadiusWithScale() const;
 
-  // members start at 0x10: the vfptr is padded to the 16-byte alignment
-  char level_name[0x40];      // 0x010
-  char transition_name[0x40]; // 0x050
-  u8 pad090[0x100 - 0x90];
-  VuVec v100; // 0x100
-  u8 pad110[0x220 - 0x110];
-  f32 f220; // 0x220
-  u8 pad224[0x230 - 0x224];
-  i32 reverse_direction; // 0x230
-  u8 pad234[0x23c - 0x234];
-  char map_name[0x40];     // 0x23c
-  char overlay_name[0x40]; // 0x27c
-  u8 pad2bc[0x340 - 0x2bc];
   i32 active;     // 0x340
   i32 episode_id; // 0x344
   i32 mode;       // 0x348, 1 = interactive, 2 = playback
-  u8 pad34c[0x360 - 0x34c];
+  f32 f34c;       // 0x34c
+  f32 f350;       // 0x350
+  u8 pad354[0x360 - 0x354];
   i32 i360; // 0x360, WorldMapInfo starts here
   u8 pad364[0x370 - 0x364];
   WorldMapLocation locations[16]; // 0x370
@@ -240,14 +211,14 @@ public:
   i32 i924;         // 0x924
   i32 location_idx; // 0x928
   u8 pad92c[0x930 - 0x92c];
-  VuVec v930;           // 0x930
-  VuVec v940;           // 0x940
-  i32 i950;             // 0x950, hovered location index
-  WMAREA_s *hover_area; // 0x954
-  nugscn_s *scene;      // 0x958
-  struct {
-    i32 a, b, c;
-  } v95c; // 0x95c
+  VuVec v930;            // 0x930
+  VuVec v940;            // 0x940
+  i32 i950;              // 0x950, hovered location index
+  WMAREA_s *hover_area;  // 0x954
+  nugscn_s *scene;       // 0x958
+  void *pointer_mtls[3]; // 0x95c
+  void *p968[3];         // 0x968
+  void *material;        // 0x974
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2af4
@@ -262,12 +233,6 @@ extern nufpcomjmp_s g_unk00968b38[17];
 extern i32 g_unk009c5870;
 // GLOBAL: LEGOBATMAN 0x00ab093c
 extern i32 Paused;
-
-class InteractiveDisplay {
-public:
-  virtual void DumpLevel(WORLDINFO_s *world);
-  virtual void Update(f32 dt);
-};
 
 void NuGScnRemove(nugscn_s *scene);
 
@@ -405,14 +370,43 @@ f32 WorldMapBase::GetTotalDistance(int from, int to) {
   return total;
 }
 
+extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
+
+// GLOBAL: LEGOBATMAN 0x009c5a00
+extern i32 g_unk009c5a00;
+// GLOBAL: LEGOBATMAN 0x00968c74
+extern f32 g_unk00968c74;
+
+// FUNCTION: LEGOBATMAN 0x00678ef0
+void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
+  nuhspecial_s special;
+  InteractiveDisplay::InitializeLevel(world);
+  if (NuStrICmp((char *)world, level_name) == 0) {
+    scene = NULL;
+    memset(pointer_mtls, 0, sizeof(pointer_mtls));
+    i32 plane = NuMtlSetCurrentRenderPlane(3);
+    scene = NuGScnRead(
+        &world->buf104, world->bufEnd108,
+        "stuff/interactivedisplay/worldmap/map_pointers/map_pointers.gsc");
+    NuMtlSetCurrentRenderPlane(plane);
+    for (i32 i = 0; i < 3; i++) {
+      NuSpecialFind(scene, &special, GetPointerSpecialName(world, i), 0);
+      if (NuSpecialExistsFn(&special))
+        pointer_mtls[i] = NuSpecialGetMtl(&special, 0);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00678fc0
 void WorldMapBase::DumpLevel(WORLDINFO_s *world) {
-  ((InteractiveDisplay *)this)->InteractiveDisplay::DumpLevel(world);
+  InteractiveDisplay::DumpLevel(world);
   if (NuStrICmp((char *)world, level_name) == 0) {
     if (scene != 0) {
       NuGScnRemove(scene);
       scene = 0;
-      memset(&v95c, 0, sizeof(v95c));
+      memset(pointer_mtls, 0, sizeof(pointer_mtls));
     }
   }
 }
@@ -464,13 +458,13 @@ void WorldMapBase::Unk00679170(f32 dt) {
   VuVec tmp;
   VuVec *p;
   v = v930;
-  f32 u = (f32)((Unk00000044() - 1.0) * 0.375);
+  f32 u = (f32)((GetDisplayAspectRatio() - 1.0) * 0.375);
   v.x = (f32)((v.x - 0.5) * u + 0.5);
   v.y = (f32)((v.y - 0.5) * u + 0.5);
   camera_pos = v;
-  ((IDProj *)this)->Unk005c40b0(&out.x, &v.x);
-  if (Unk00000054()) {
-    f32 *pos = (f32 *)NuSpecialGetPos((nuhspecial_s *)((char *)this + 0x90));
+  Unk005c40b0(&out.x, &v.x);
+  if (IsCameraTransitioning()) {
+    f32 *pos = (f32 *)NuSpecialGetPos(&screen);
     tmp.x = pos[0];
     tmp.y = pos[1];
     tmp.z = pos[2];
@@ -480,7 +474,10 @@ void WorldMapBase::Unk00679170(f32 dt) {
     p = &out;
   }
   out = *p;
-  v100 = out;
+  v100.x = out.x;
+  v100.y = out.y;
+  v100.z = out.z;
+  v100.w = out.w;
   f220 = 0.8f;
 }
 
@@ -587,7 +584,7 @@ VuVec WorldMapBase::GetDefaultCameraPosition() const {
   v.x = half.x * zmax;
   v.y = half.y * zmax;
   v.z = half.z * zmax;
-  v.x = (f32)((f64)v.x / ((WorldMapBase *)this)->Unk00000044());
+  v.x = (f32)((f64)v.x / ((WorldMapBase *)this)->GetDisplayAspectRatio());
   VuVec r = v930;
   r.x = WMBlend(r.x, v.x);
   r.y = WMBlend(r.y, v.y);
@@ -634,7 +631,7 @@ void WorldMapBase::parse_worldmap_start(NUFPAR *fp) {
   WorldMapBase *map = pCurrentLoadDataMap;
   map->i360 = 0;
   map->location_count = 0;
-  NuStrCpy(map->map_name, "");
+  NuStrCpy(map->background_name, "");
 }
 
 // FUNCTION: LEGOBATMAN 0x00679840
@@ -694,7 +691,7 @@ void WorldMapBase::parse_colour_nextlocationnode(NUFPAR *fp) {
 // FUNCTION: LEGOBATMAN 0x00679a30
 void WorldMapBase::parse_mapimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(pCurrentLoadDataMap->map_name, fp->word_buf);
+    NuStrCpy(pCurrentLoadDataMap->background_name, fp->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679a80
@@ -756,15 +753,6 @@ void WorldMapBase::LoadSettings(char *name) {
 }
 
 // The pointer state inside it (defined in credits_unk.cpp).
-class InteractiveDisplayManager {
-public:
-  u8 pad00[0x44];
-  f32 time; // 0x44
-  f32 f48;  // 0x48
-  f32 f4c;  // 0x4c
-  f32 f50;  // 0x50
-  static InteractiveDisplayManager m_oSingleton;
-};
 
 // FUNCTION: LEGOBATMAN 0x00679c70
 f32 FUN_00679c70() {
@@ -774,6 +762,30 @@ f32 FUN_00679c70() {
 
 // FUNCTION: LEGOBATMAN 0x00679c90
 void WorldMapBase::FUN_00679c90() { UpdateLocationNodesScale(0.0f, 1); }
+
+// FUNCTION: LEGOBATMAN 0x00679ca0
+void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
+                                  variptr_u *buffer_end) {
+  fade_end = 1.0f;
+  alpha = 1.0f;
+  fade_duration = 2.0f;
+  v930.y = 0.5f;
+  v930.x = 0.5f;
+  v930.z = 0.0f;
+  mode = 0;
+  fade_mode = 0;
+  LoadSettings(name);
+  InteractiveDisplay::InitializePerm(name, buffer, buffer_end);
+  material = DynamicMaterialManager::m_oSingleton.GetMaterial(NULL, NULL, 2);
+  f34c = 0.005f;
+  if (g_unk009c5a00)
+    f350 = g_unk00968c74;
+  else
+    f350 = g_unk00968c74 * 0.5;
+  scene = NULL;
+  memset(pointer_mtls, 0, sizeof(pointer_mtls) + sizeof(p968));
+  active = 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x00679d90
 void WorldMapBase::ZoomFull(f32 duration) {
@@ -795,7 +807,7 @@ extern f32 g_unk00968c60[4];
 void WorldMapBase::UpdatePointer(f32 dt) {
   i950 = -1;
   hover_area = 0;
-  if (IsInteractiveMode() != 0 && Unk00000054() == 0) {
+  if (IsInteractiveMode() != 0 && IsCameraTransitioning() == 0) {
     f32 a = InteractiveDisplayManager::m_oSingleton.f4c;
     f32 b = InteractiveDisplayManager::m_oSingleton.f50;
     if ((a < 0.0f && v930.x < (f64)0.1f) || (a > 0.0f && v930.x > 1.0 - 0.1f))
@@ -833,9 +845,10 @@ void WorldMapBase::UpdatePointer(f32 dt) {
         continue;
       VuVec d = locations[i].pos - v930;
       d.z = 0.0f;
-      d.x = Unk00000044() * d.x;
+      d.x = GetDisplayAspectRatio() * d.x;
       f32 dist2 = d.LengthSq();
-      if (dist2 > Unk0000005c() * Unk0000005c())
+      if (dist2 >
+          GetPointerRadiusWithMaxScale() * GetPointerRadiusWithMaxScale())
         continue;
       if (dist2 < best)
         best = dist2;
@@ -858,7 +871,7 @@ void WorldMapBase::UpdatePointer(f32 dt) {
 void WorldMapBase::Update(f32 dt) {
   if (active == 0)
     return;
-  ((InteractiveDisplay *)this)->InteractiveDisplay::Update(dt);
+  InteractiveDisplay::Update(dt);
   if (Paused && !IsInteractiveMode())
     dt = 0.0f;
   UpdatePointer(dt);
