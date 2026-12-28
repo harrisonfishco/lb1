@@ -92,15 +92,8 @@ static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
   return NuSpecialExistsFn(special) != 0;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005b2ce0(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
+// Keeps the header-static copy above alive until its real caller is found.
+void Unk_InlineUser_005b2ce0(f32 *v) { NuVec4Copy(v + 4, v); }
 
 typedef struct SPINNERARM_s {
   numtx_s mtx;     // 0x00

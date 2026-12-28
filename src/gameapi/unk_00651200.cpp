@@ -65,14 +65,6 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006512c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00651200(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // FUNCTION: LEGOBATMAN 0x006512e0
 CreditsType *CreditsFindType(const char *name) {
   for (i32 i = 0; i < 6; i++) {
@@ -238,8 +230,7 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
             FUN_00651330(parser, &type->colour[3], 128);
           } else if (NuStrICmp(parser->word_buf, "scale") == 0) {
             f32 scale = NuFParGetFloat(parser);
-            f32 positive;
-            *(i32 *)&positive = *(i32 *)&scale & 0x7fffffff;
+            f32 positive = NuFabs(scale);
             type->scale = positive;
           } else if (g_unk00ad1a5c < 1000) {
             credit->type = type->type;

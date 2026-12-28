@@ -114,26 +114,14 @@ LAYOUT_EXEMPT = {
         "4 matched functions in 2 runs of the exe with 4 functions of 1 other file between them",
     "src/batman/unk_0053a4b0.cpp":
         "29 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
-    "src/batman/unk_005a63c0.cpp":
-        "18 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
-    "src/gameapi/cutscene/gcutscn.cpp":
-        "36 matched functions in 2 runs of the exe with 16 functions of 1 other file between them",
-    "src/gameapi/doors_unk.cpp":
-        "42 matched functions in 3 runs of the exe with 3 functions of 1 other file between them",
     "src/gameapi/gamelib/terrain.c":
         "164 matched functions in 2 runs of the exe with 70 functions of 2 other files between them",
     "src/gameapi/gameobjects_unk.cpp":
         "9 matched functions in 5 runs of the exe with 85 functions of 4 other files between them",
-    "src/gameapi/gamepads_unk.cpp":
-        "54 matched functions in 7 runs of the exe with 100 functions of 8 other files between them",
     "src/gameapi/lighting_unk.cpp":
         "45 matched functions in 6 runs of the exe with 25 functions of 5 other files between them",
-    "src/gameapi/playeritems_unk.cpp":
-        "81 matched functions in 6 runs of the exe with 969 functions of 36 other files between them",
     "src/gameapi/sfx_unk.cpp":
         "37 matched functions in 7 runs of the exe with 3059 functions of 138 other files between them",
-    "src/gameapi/unk_006334f0.cpp":
-        "30 matched functions in 2 runs of the exe with 17 functions of 4 other files between them",
     "src/nu2api/nu3d/nuanim_gen.cpp":
         "41 matched functions in 3 runs of the exe with 295 functions of 11 other files between them",
     "src/nu2api/nu3d/numtl_unk.cpp":

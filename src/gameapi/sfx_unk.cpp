@@ -36,9 +36,6 @@ typedef struct WORLDINFO_s {
   struct PUZZLE_s *puzzle; // 0x52fc
 } WORLDINFO;
 
-i32 NuFileExists(char *name);
-i32 SpecialSfxLoad(char *path, WORLDINFO_s *world_);
-
 void AddVariableShotDebrisEffectTimed5(i32, NUVEC *, NUVEC *, NUVEC *, i32, f32,
                                        NUMTX *, NUMTX *, u16, i8);
 
@@ -2279,39 +2276,9 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   debkeydata[key_index].allocation_locked = 0;
   effecttypes[effect_index].disabled = 0;
 }
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00674bd0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-class SfxThingManager : public ThingManager {
-public:
-  SfxThingManager();
-  virtual ~SfxThingManager();
-};
-
-// GLOBAL: LEGOBATMAN 0x00ad2a50
-extern SfxThingManager *g_sfxThingManager;
-
-// FUNCTION: LEGOBATMAN 0x00674bf0
-SfxThingManager::SfxThingManager() { g_sfxThingManager = this; }
-
-// FUNCTION: LEGOBATMAN 0x00674c10
-SfxThingManager::~SfxThingManager() { g_sfxThingManager = 0; }
-
-// FUNCTION: LEGOBATMAN 0x00674c30
-void Unk_00674c30(void) {}
-
-// FUNCTION: LEGOBATMAN 0x00674c40
-void Unk_00674c40(void) {}
-
-// FUNCTION: LEGOBATMAN 0x00674c50
-void SfxThingManager_Create(void) { g_sfxThingManager = new SfxThingManager(); }
-
-// SYNTHETIC: LEGOBATMAN 0x00674cd0 SfxThingManager::`scalar deleting destructor'
-
-// FUNCTION: LEGOBATMAN 0x00674d00
-void Unk_00674d00(void) {}
+void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
+extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);

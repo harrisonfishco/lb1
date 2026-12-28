@@ -3796,18 +3796,6 @@ void MenuDrawQuit(MENU *menu) {
   _DrawMenuEntryEx(menu, (char *)MenuSettingsString(1), (u8)MenuA);
 }
 
-// FUNCTION: LEGOBATMAN 0x006c8d20
-void Unk_006c8d20(char *unused) {}
-
-// FUNCTION: LEGOBATMAN 0x006c8d30
-void Unk_006c8d30(void) {}
-
-// FUNCTION: LEGOBATMAN 0x006c8d40
-void Unk_006c8d40(char *name) {}
-
-// FUNCTION: LEGOBATMAN 0x006c8d50
-void Unk_006c8d50(i32 unused) {}
-
 void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
 
 void (*headerdrawfn)(void) = DrawMenuHeader;

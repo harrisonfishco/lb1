@@ -22,6 +22,9 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct WORLDINFO_s;
 
 #include "../batman/leveldata_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
 
@@ -53,10 +56,22 @@ struct LightningMtlView {
   void DestroyMtls();
 };
 typedef struct PORTALDOOR_s {
-  u32 pad0[3];
-  u16 flags; // 0xc
-  u16 pade;
+  nuhspecial_s special; // 0x00
+  u16 flags;            // 0x0c
+  u8 portal_id;         // 0x0e
+  u8 pad_0f;
 } PORTALDOOR;
+// Only the room table is evidenced (WorldInfo_UpdateRoomVisibility).
+struct WorldScene_s {
+  unsigned char pad0[0x74];
+  i32 num_rooms; // 0x74
+  u8 *rooms;     // 0x78, 0x18 bytes per room, byte 0x10 bit 2 = visible
+};
+struct DOOR_s {
+  unsigned char pad0[0xd4];
+  nuvec_s pos; // 0xd4
+  unsigned char pade0[0x128 - 0xe0];
+};
 typedef struct WORLDINFO_s {
   char name[0x80];
   char config_file[0x80]; // 0x80
@@ -99,7 +114,10 @@ typedef struct WORLDINFO_s {
   unsigned char pad2af8[0x47a8 - 0x2af8];
   struct DOOR_s *doors; // 0x47a8
   i32 door_count;       // 0x47ac
-  unsigned char pad47b0[0x51bc - 0x47b0];
+  unsigned char pad47b0[0x47c4 - 0x47b0];
+  struct EQUIVALENTOBJECTGROUP_s *equivalent_groups; // 0x47c4
+  i32 equivalent_group_count;                        // 0x47c8
+  unsigned char pad47cc[0x51bc - 0x47cc];
   PORTALDOOR *portal_doors; // 0x51bc
   i32 portal_door_count;    // 0x51c0
   unsigned char pad51c4[0x5304 - 0x51c4];
@@ -116,17 +134,6 @@ typedef struct WORLDINFO_s {
   LightningMtlView *lightning; // 0x53b4
   unsigned char pad53b8[0x53c8 - 0x53b8];
 } WORLDINFO;
-// Only the room table is evidenced (WorldInfo_UpdateRoomVisibility).
-struct WorldScene_s {
-  unsigned char pad0[0x74];
-  i32 num_rooms; // 0x74
-  u8 *rooms;     // 0x78, 0x18 bytes per room, byte 0x10 bit 2 = visible
-};
-struct DOOR_s {
-  unsigned char pad0[0xd4];
-  nuvec_s pos; // 0xd4
-  unsigned char pade0[0x128 - 0xe0];
-};
 extern WORLDINFO WorldInfo[2];
 
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -157,6 +164,7 @@ void *g_unk00abe17c = 0;
 i32 Grass_Available = 0;
 
 i32 NuFileExists(char *name);
+struct NUGSCN_s;
 i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain);
 
 // FUNCTION: LEGOBATMAN 0x005c8120
@@ -398,7 +406,6 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        u8 green, u8 blue);
 // GLOBAL: LEGOBATMAN 0x009cac28
 extern i32 g_unk009cac28;
-extern LEVELDATA *LDataList;
 
 // FUNCTION: LEGOBATMAN 0x005c8670
 void LevelStreaming_DrawDebugText(int idx, float time) {
@@ -483,6 +490,105 @@ void LevelStreaming_DrawDebugDestination(WorldView005c9920 *world) {
   }
 }
 
+struct EQUIVALENTOBJECTGROUP_s {
+  i16 object_count;
+  i16 byte_size;
+  nuhspecial_s objects[];
+};
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+
+i32 NuSpecialCompare(nuhspecial_s *first, nuhspecial_s *second);
+
+i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
+extern "C" f32 NuAnimEndFrameOld(void *animation);
+void NuPortalSetActive(NUGSCN_s *scene, i32 portal_id, i32 active);
+
+// from saga legoapi/gizmos/transport/gizportal.cpp
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+
+// FUNCTION: LEGOBATMAN 0x005c8a00
+void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
+  world->portal_doors = NULL;
+  world->portal_door_count = 0;
+  if (world->current_gscn == NULL)
+    return;
+
+  NUFPAR *parser = NuFParCreateMem("portaldoors", config, 0xffff);
+  if (parser == NULL)
+    return;
+
+  world->giz_buffer = (world->giz_buffer + 3) & ~3;
+  PORTALDOOR *portal_door = (PORTALDOOR *)world->giz_buffer;
+  world->portal_doors = portal_door;
+
+  while (NuFParGetLine(parser) != 0) {
+    NuFParGetWord(parser);
+    if (NuStrICmp(parser->word_buf, "portaldoor") != 0)
+      continue;
+
+    memset(portal_door, 0, sizeof(PORTALDOOR));
+    if (NuFParGetWord(parser) == 0 ||
+        NuSpecialFind((nugscn_s *)world->current_gscn, &portal_door->special,
+                      parser->word_buf, 1) == 0)
+      continue;
+
+    portal_door->portal_id = (u8)NuFParGetInt(parser);
+    while (NuFParGetWord(parser) != 0) {
+      if (NuStrICmp(parser->word_buf, "trigger_at_end") == 0) {
+        portal_door->flags |= 1;
+      }
+    }
+
+    ++world->portal_door_count;
+    ++portal_door;
+  }
+
+  NuFParDestroy(parser);
+  if (world->portal_door_count > 0)
+    world->giz_buffer = ((u32)portal_door + 15) & ~15;
+  else
+    world->portal_doors = NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x005c8b60
+void PortalDoors_Update(WORLDINFO_s *world) {
+  PORTALDOOR *door = world->portal_doors;
+  if (door == NULL)
+    return;
+
+  for (i32 i = 0; i < world->portal_door_count; i++, door++) {
+    nuinstanim_s *anim = NuSpecialGetInstAnim(&door->special);
+    if (anim == NULL)
+      continue;
+    f32 end_frame = NuAnimEndFrameOld(
+        door->special.scene->instance_animation_data[anim->anim_ix]);
+    u16 flags = door->flags;
+    bool closed;
+    if (flags & 1)
+      closed = !(anim->ltime >= end_frame);
+    else
+      closed = !(anim->ltime > 1.0f);
+    if (!closed) {
+      if (!(flags & 2)) {
+        NuPortalSetActive((NUGSCN_s *)world->current_gscn, door->portal_id, 1);
+        door->flags = (door->flags & ~4) | 2;
+      }
+    } else if ((flags & 2) || !(flags & 4)) {
+      NuPortalSetActive((NUGSCN_s *)world->current_gscn, door->portal_id, 0);
+      door->flags = (door->flags & ~2) | 4;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005c8c50
 void PortalDoors_Reset(WORLDINFO *world_info) {
   PORTALDOOR *door = world_info->portal_doors;
@@ -491,6 +597,74 @@ void PortalDoors_Reset(WORLDINFO *world_info) {
       door->flags &= ~6;
     }
   }
+}
+
+// from saga legoapi/items/objects/objectsall.cpp
+// FUNCTION: LEGOBATMAN 0x005c8c90
+void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
+  world->equivalent_groups = NULL;
+  world->equivalent_group_count = 0;
+  if (world->current_gscn == NULL)
+    return;
+
+  NUFPAR *parser = NuFParCreateMem("equivalentobjects", config, 0xffff);
+  if (parser == NULL)
+    return;
+
+  world->giz_buffer = (world->giz_buffer + 3) & ~3;
+  u8 *cursor = (u8 *)world->giz_buffer;
+  world->equivalent_groups = (EQUIVALENTOBJECTGROUP_s *)cursor;
+  while (NuFParGetLine(parser) != 0) {
+    NuFParGetWord(parser);
+    if (NuStrICmp(parser->word_buf, "equivalentobjects") != 0)
+      continue;
+
+    EQUIVALENTOBJECTGROUP_s *group = (EQUIVALENTOBJECTGROUP_s *)cursor;
+    group->object_count = 0;
+    group->byte_size = 4;
+    while (NuFParGetWord(parser) != 0) {
+      if (NuSpecialFind((nugscn_s *)world->current_gscn,
+                        &group->objects[group->object_count], parser->word_buf,
+                        1) != 0) {
+        ++group->object_count;
+        group->byte_size += sizeof(nuhspecial_s);
+      }
+    }
+    if (group->object_count > 0) {
+      cursor += group->byte_size;
+      ++world->equivalent_group_count;
+    }
+  }
+  NuFParDestroy(parser);
+  if (world->equivalent_group_count > 0)
+    world->giz_buffer = ((u32)cursor + 15) & ~15;
+  else
+    world->equivalent_groups = NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x005c8de0
+i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special) {
+  if (special != 0 && NuSpecialExistsFn(special)) {
+    EQUIVALENTOBJECTGROUP_s *group = world->equivalent_groups;
+    if (group != 0) {
+      for (i32 group_index = 0; group_index < world->equivalent_group_count;
+           ++group_index) {
+        for (i32 i = 0; i < group->object_count; ++i) {
+          if (NuSpecialCompare(special, &group->objects[i])) {
+            for (i32 j = 0; j < group->object_count; ++j) {
+              if (NuSpecialGetVisibilityFn(&group->objects[j])) {
+                *special = group->objects[j];
+                return 1;
+              }
+            }
+            return 0;
+          }
+        }
+        group = (EQUIVALENTOBJECTGROUP_s *)((u8 *)group + group->byte_size);
+      }
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005c8eb0
@@ -644,7 +818,6 @@ extern i32 edpart_page_stop[];
 struct GRVLevelEnt;
 // GLOBAL: LEGOBATMAN 0x009ca958
 extern GRVLevelEnt *LevelProgressData;
-extern LEVELDATA *LDataList;
 extern AREADATA_s *ADataList;
 // GLOBAL: LEGOBATMAN 0x00aca8a8
 extern LEVELDATA_s *TITLES_LDATA;
@@ -966,7 +1139,6 @@ void WorldInfo_ClearAllIfScreenFaded(void) {
 extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 extern void PCDeviceSetDefaultRenderStates(void);
-extern i32 FUN_005fa160(i32 area);
 void WorldInfo_Load(WORLDINFO_s *w);
 // FUNCTION: LEGOBATMAN 0x005c9860
 void FUN_005c9860(i32 unused) {

@@ -2,10 +2,28 @@
 // copies (the functions after them are not matched yet).
 
 #include "unk_006410f0.h"
+#include "../batman/pcsettings_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nu3d/nucamera.h"
+#include "../nu2api/nu3d/nulightstate_unk.h"
+#include "../nu2api/nu3d/nurndrlibscene.h"
+#include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numath/nuvec_api.h"
 #include "emptystring_unk.h"
+#include "gameapi_types.h"
+#include "gamecamera_unk.h"
+#include "gamepads_unk.h"
+#include "lighting_unk.h"
+#include "timer_unk.h"
+#include <stdio.h>
+#include <string.h>
 
 extern SuitRouteList g_unk00965a68;
 

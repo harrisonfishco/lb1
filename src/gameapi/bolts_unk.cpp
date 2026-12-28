@@ -180,6 +180,7 @@ struct BoltFlagName_s {
   u32 pad4;
   unsigned __int64 flag;
 };
+struct GIZMOSYS_s;
 struct BTWorld_s {
   u8 pad0[0x138];
   i32 i138; // 0x138
@@ -215,7 +216,6 @@ typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
-struct GIZMOSYS_s;
 void BT_duration(NUFPAR *parser);
 void BT_gravity(NUFPAR *parser);
 void BT_radius(NUFPAR *parser);
@@ -1300,14 +1300,8 @@ struct NETMESSAGE {
   }
 };
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_bolts_unk(f32 *v, f32 a, i32 i) {
-  v[3] = NuFdiv(a, v[4]);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
+// Keeps the header-static copy above alive until its real caller is found.
+void Unk_InlineUser_bolts_unk(f32 *v) { NuVec4Copy(v + 4, v); }
 
 struct BoltPart_s {
   u8 pad0[0x30];
@@ -1339,7 +1333,6 @@ struct BoltPlayerRef_s {
   u8 pad0[0x112c];
   BoltPad_s *pad112c; // 0x112c
 };
-struct PART_s;
 void KillPart(PART_s *part, i32 reason);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
@@ -1810,7 +1803,6 @@ i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, bolt_s *bolt_,
                          unsigned char *hit);
 struct GIZMOBLOWUP_s;
 GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
-struct GIZMOBLOWUP_s;
 struct GameObject_s;
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *obj, i32 flag);
@@ -1950,17 +1942,12 @@ extern f32 Unk009612e4;
 extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00ac744c
 extern BOLT *g_unk00ac744c;
-
-struct GameObject_s;
 struct BOLT_s;
-struct nupad_s;
 
 i32 Player_HasDeflectBolts(GameObject_s *object);
 i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
-void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 void NewBuzz(nupad_s *pad, float duration, i32 unused);
-void GameCam_HitJudder(void);
 struct FlagView;
 u32 ObjBlocking(GameObject_s *object);
 struct Obj005dfb50;
@@ -1975,9 +1962,6 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
                   BOLT_s *bolt);
 void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
                               f32 speed, NUVEC *out, NUVEC *extra);
-i32 qrand();
-BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
-               u32 hit_flags);
 
 // View of the struck object.
 struct BoltHitChar_s {
@@ -2354,9 +2338,6 @@ extern u16 temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
-                              f32 speed, NUVEC *out, NUVEC *extra);
-
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s v010;
 // GLOBAL: LEGOBATMAN 0x009f7a44
@@ -2447,14 +2428,6 @@ i32 ObjHitObj_Flags(GameObject_s *object);
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
                                 NUVEC *emitter_momentum,
                                 NUVEC *particle_momentum, i32 count);
-extern "C" f32 NewRayCastGetTOFI(void);
-struct GIZMOSYS_s;
-struct Unk0048acaBolt;
-i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,
-                     nuvec_s *points, nuvec_s *minimum, nuvec_s *maximum,
-                     f32 radius, u8 *hit_flags);
-i32 FUN_005eb160(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximum,
-                 f32 radius, u8 *hit_flags);
 
 // FUNCTION: LEGOBATMAN 0x005eb160
 i32 FUN_005eb160(BOLT *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maximum,

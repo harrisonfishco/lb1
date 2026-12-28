@@ -8,11 +8,85 @@
 // FUNCTION: LEGOBATMAN 0x005a1700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+#include "../batman/leveldata_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
+#include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_api.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec4.h"
+#include "../nu2api/numusic/numusic_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
+#include "../nu2api/nusound/nusound_api.h"
+#include "fadesys_unk.h"
+#include "gameapi_types.h"
 #include "gamecamera_unk.h"
+#include "gamepads_unk.h"
 #include "playplane_unk.h"
+#include "streamstate_unk.h"
+#include "timer_unk.h"
+#include <string.h>
+
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+
+__declspec(noinline) void GameCam_NewShake(GAMECAMERA_s *camera, float amount,
+                                           float duration, float speed);
+
+extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
+                                    const NUVEC4 *intensity);
+
+// GLOBAL: LEGOBATMAN 0x029f1bdc
+extern NUVEC g_unk029f1bdc;
+// GLOBAL: LEGOBATMAN 0x029f1be8
+extern i32 g_unk029f1be8;
+// GLOBAL: LEGOBATMAN 0x029f1bec
+extern NUVEC4 g_unk029f1bec;
+// GLOBAL: LEGOBATMAN 0x029f1bfc
+extern i32 g_unk029f1bfc;
+void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
+// GLOBAL: LEGOBATMAN 0x0095f66c
+extern f32 GameCamShakeRadius;
+// GLOBAL: LEGOBATMAN 0x0095f670
+extern f32 GameCamShakeRetarget;
+// GLOBAL: LEGOBATMAN 0x0095f674
+extern f32 GameCamShakeDirSeek;
+// GLOBAL: LEGOBATMAN 0x0095f678
+extern f32 GameCamShakeOffsetSeek;
+// GLOBAL: LEGOBATMAN 0x0095f66c
+f32 GameCamShakeRadius = 0.1f;
+// GLOBAL: LEGOBATMAN 0x0095f670
+f32 GameCamShakeRetarget = 0.025f;
+// GLOBAL: LEGOBATMAN 0x0095f674
+f32 GameCamShakeDirSeek = 10.0f;
+// GLOBAL: LEGOBATMAN 0x0095f678
+f32 GameCamShakeOffsetSeek = 2.0f;
+
+// FUNCTION: LEGOBATMAN 0x005a1650
+static f32 NuFabs(f32 f);
+
+// FUNCTION: LEGOBATMAN 0x005a1670
+static void FUN_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
+  if (direction != NULL) {
+    g_unk029f1bdc = *direction;
+    g_unk029f1be8 = 0;
+  } else {
+    g_unk029f1be8 = 1;
+  }
+  if (intensity != NULL) {
+    g_unk029f1bec = *intensity;
+    g_unk029f1bfc = 1;
+  } else {
+    g_unk029f1bfc = 0;
+  }
+  NuRndrSetSpecularLightPS(direction, intensity);
+}
+
+// Keeps FUN_005a1670 alive and static until its caller is in this file.
+void Unk_InlineUser_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
+  FUN_005a1670(direction, intensity);
+}
 
 // GLOBAL: LEGOBATMAN 0x0095f630
 static i32 g_unk0095f630 = 10;
@@ -69,7 +143,6 @@ struct Unk5a1770World {
   u8 pad0[0x12c];
   Unk5a1770Wx *f12c;
 };
-f32 SeekLinearF(f32 current, f32 target, f32 step);
 f32 SeekValF(f32 current, f32 target, f32 step);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 qrand(void);
@@ -272,4 +345,62 @@ void MakePlayPlanes(GAMECAMERA_s *camera) {
                 &corners[3].near_point, &corners[1].near_point);
   MakePlayPlane(&PlayPlane[5], &corners[0].far_point, &corners[1].far_point,
                 &corners[3].far_point, &corners[2].far_point);
+}
+
+// FUNCTION: LEGOBATMAN 0x005a1fb0
+void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
+                      float speed) {
+  if (camera == 0) {
+    camera = GameCam;
+  }
+  camera->shake_intensity = amount;
+  camera->shake_decay = duration;
+  camera->shake_freq = speed;
+}
+
+// FUNCTION: LEGOBATMAN 0x005a1fe0
+void GameCam_UpdateShake(GAMECAMERA_s *camera, f32 ambient_amount) {
+  nuvec_s offset;
+  f32 amount;
+  f32 rate;
+  if (camera == 0) {
+    camera = GameCam;
+  }
+  if (camera->shake_decay > 0.0f) {
+    camera->shake_decay -= FRAMETIME;
+  }
+  if (camera->shake_decay > 0.0f) {
+    amount = camera->shake_intensity;
+  } else {
+    amount = ambient_amount > 0.0f ? ambient_amount : 0.0f;
+  }
+  camera->shake_amplitude =
+      SeekLinearF(camera->shake_amplitude, amount, FRAMETIME * 2.0f);
+  if (NuVecDistSqr(&camera->shake_direction, &camera->shake_target, 0) <
+      GameCamShakeRetarget * GameCamShakeRetarget) {
+    camera->shake_target.x = 0.0f;
+    camera->shake_target.y = qrand() * (1.0f / 65535.0f) * GameCamShakeRadius;
+    camera->shake_target.z = 0.0f;
+    NuVecRotateZ(&camera->shake_target, &camera->shake_target, qrand());
+    camera->shake_target.x *= 4.0f / 3.0f;
+  }
+  rate = GameCamShakeDirSeek;
+  if (camera->shake_decay > 0.0f) {
+    rate = GameCamShakeDirSeek * camera->shake_freq;
+  }
+  SeekVec(&camera->shake_direction, &camera->shake_direction,
+          &camera->shake_target, rate);
+  rate = GameCamShakeOffsetSeek;
+  if (camera->shake_decay > 0.0f) {
+    rate = GameCamShakeOffsetSeek * camera->shake_freq;
+  }
+  SeekVec(&camera->shake_offset, &camera->shake_offset,
+          &camera->shake_direction, rate);
+  NuVecScale(&offset, &camera->shake_offset, camera->shake_amplitude);
+  NuMtxPreRotateX(&camera->render_mtx,
+                  (i32)(offset.y / GameCamShakeRadius *
+                        (camera->shake_amplitude * 910.0f)));
+  NuMtxPreRotateY(&camera->render_mtx,
+                  (i32)(offset.x / GameCamShakeRadius *
+                        (camera->shake_amplitude * 910.0f)));
 }

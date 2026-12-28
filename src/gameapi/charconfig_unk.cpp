@@ -1063,15 +1063,8 @@ static i32 RedirectTextFile(char *text, char *filename, i32 name_size,
   return result;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_definedlocators_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
+// Keeps the header-static copy above alive until its real caller is found.
+f32 Unk_InlineUser_006208a0(i32 i) { return NuCosApprox(i); }
 
 // FUNCTION: LEGOBATMAN 0x00620c30
 i32 Unk_00620c30(void) { return 0; }

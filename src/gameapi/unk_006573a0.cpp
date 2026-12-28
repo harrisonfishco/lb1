@@ -12,13 +12,6 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x006573c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006573a0(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  NuVec4Set(v, a, a, a, a);
-}
-
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nufile/nufpar.h"
 
@@ -384,12 +377,7 @@ void Pulses_Update(LEVEL_SFX_PULSE *system) {
         NuVecRotateY(&offset, &offset, 0x4000);
         distance = direction.x * offset.x + direction.z * offset.z;
       }
-      f32 positive;
-      {
-        f32 f = distance, rv;
-        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-        positive = rv;
-      }
+      f32 positive = NuFabs(distance);
       if (!(positive < collide_radius)) {
         continue;
       }

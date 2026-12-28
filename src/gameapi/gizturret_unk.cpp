@@ -21,22 +21,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct GIZAIMESSAGE_s {
-  NULISTLNK links;     // 0x00
-  char name[0x20];     // 0x08
-  f32 value;           // 0x28
-  i8 output_values[8]; // 0x2c
-  i8 output_count;     // 0x34
-  u8 field_0x35;
-  u16 flags; // 0x36, bit 0 add as gizmo, bit 1 gizmo added
-};
-struct GIZAIMESSAGESYS_s {
-  i32 count;                // 0x00
-  GIZAIMESSAGE_s *messages; // 0x04
-  NULISTHDR free_list;      // 0x08
-  NULISTHDR active_list;    // 0x10
-};
-
 // GLOBAL: LEGOBATMAN 0x00967a14
 i32 turret_gizmotype_id = -1;
 // GLOBAL: LEGOBATMAN 0x00967a18
@@ -1471,10 +1455,6 @@ GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name) {
   }
   return turret;
 }
-
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-i32 NuStrNICmp(const char *a, const char *b, i32 n);
 int sprintf(char *buf, const char *fmt, ...);
 
 struct TurretEntryView {

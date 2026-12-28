@@ -61,15 +61,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006763d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_006763d0(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-}
-
 typedef struct PUZZLE_s {
   char name[0x10]; // 0x00
   nuvec_s pos;     // 0x10
@@ -1076,19 +1067,17 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
             alpha = 0.0f;
             if (item->showing) {
               if (item->step != -1 && cell == item->sequence[item->step]) {
-                f32 magnitude;
                 alpha = NuCosApprox(
                     -(i32)(item->timer * (1.0f / g_unk00968a78) * -32768.0));
-                *(i32 *)&magnitude = *(i32 *)&alpha & 0x7fffffff; // NuFabs
+                f32 magnitude = NuFabs(alpha);
                 alpha = (1.0f - magnitude) * 0.75 + 0.0;
               }
             } else if (item->pressed & (1 << cell)) {
               if (item->failed) {
                 if (item->timer > 0.0f) {
-                  f32 magnitude;
                   alpha = NuCosApprox(
                       -(i32)(item->timer * (1.0f / g_unk00968a70) * -32768.0));
-                  *(i32 *)&magnitude = *(i32 *)&alpha & 0x7fffffff; // NuFabs
+                  f32 magnitude = NuFabs(alpha);
                   alpha = 1.0f - (1.0f - magnitude);
                 }
               } else if (item->lit & (1 << cell)) {
@@ -1120,10 +1109,9 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
               }
             } else if (item->failed) {
               if (item->timer > 0.0f) {
-                f32 magnitude;
                 alpha = NuCosApprox(
                     -(i32)(item->timer * (1.0f / g_unk00968a70) * -32768.0));
-                *(i32 *)&magnitude = *(i32 *)&alpha & 0x7fffffff; // NuFabs
+                f32 magnitude = NuFabs(alpha);
                 alpha = 1.0f - (1.0f - magnitude);
               }
             }
