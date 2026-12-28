@@ -4,10 +4,29 @@
 #include "../gameapi/emptystring_unk.h"
 #include <string.h>
 
+#include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/area_unk.h"
+#include "../gameapi/cheats_unk.h"
+#include "../gameapi/gameanim_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gamecamera_unk.h"
+#include "../gameapi/gizmo_unk.h"
+#include "../gameapi/gizobstacle_unk.h"
+#include "../gameapi/sfx_unk.h"
+#include "../gameapi/timer_unk.h"
+#include "../nu2api/gamelib/socksys_unk.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
+#include "../nu2api/numusic/numusic_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
+#include "leveldata_unk.h"
+#include "worldinfo_unk.h"
+#include <stddef.h>
 
 // FUNCTION: LEGOBATMAN 0x00481b80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -592,3 +611,918 @@ void GizAction_SetAIMessage(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
     break;
   }
 }
+
+struct GIZFLOW_s;
+
+struct GIZFLOW_s {
+  GIZMOSYS_s *gizmo_sys; // 0x00
+};
+
+// GLOBAL: LEGOBATMAN 0x0095ff24
+extern i32 obstacle_gizmotype_id;
+
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
+void GizObstacle_JumpToEnd(GIZOBSTACLE_s *obstacle);
+void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
+void GizObstacle_JumpToStart(GIZOBSTACLE_s *obstacle);
+void GizObstacle_PlayBackwards(GIZOBSTACLE_s *obstacle);
+
+extern nuvec_s v000;
+GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
+AISTATE *AIStateFind(char *name, AISCRIPT *script);
+i32 CharIDFromName(char *name);
+
+// from saga-pc legogame/gizactions.cpp
+// FUNCTION: LEGOBATMAN 0x00483070
+void GizAction_SetAIState(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char **params,
+                          int count) {
+  i32 index;
+  i32 object_index;
+  f32 range_squared = 0.0f;
+  i32 type_count = 0;
+  i32 matching_type = 0;
+  nuvec_s origin = v000;
+  GameObject_s *named_object = NULL;
+  char *state_name = NULL;
+  i32 types[10];
+  for (index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "Character");
+    if (value != NULL) {
+      named_object = GetNamedGameObject(WORLD->aiSys2bf8, value + 10);
+    }
+    if ((value = NuStrIStr(params[index], "range")) != NULL) {
+      value += NuStrLen("range") + 1;
+      range_squared = NuAToF(value);
+      range_squared *= range_squared;
+    } else if ((value = NuStrIStr(params[index], "type")) != NULL) {
+      value += NuStrLen("type") + 1;
+      i32 global_type = CharIDFromName(value);
+      if (global_type != -1) {
+        types[type_count++] = global_type;
+      }
+    } else if ((value = NuStrIStr(params[index], "State")) != NULL) {
+      state_name = value + NuStrLen("State") + 1;
+    }
+  }
+
+  if (state_name == NULL || (type_count <= 0 && !(range_squared > 0.0f))) {
+    if (named_object != NULL) {
+      ((AISCRIPTPROCESS_s *)named_object->process290)->next_state = AIStateFind(
+          state_name, ((AISCRIPTPROCESS_s *)named_object->process290)->script);
+    }
+    return;
+  }
+  if (named_object != NULL) {
+    origin = named_object->v80;
+  }
+  for (object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index) {
+    nuvec_s difference;
+    f32 distance_squared;
+    i32 type_index;
+    GameObject_s *object;
+    if ((Obj[object_index].flags1fc & 1) == 0 ||
+        (Obj[object_index].flags1fc & 0x1000) == 0 ||
+        (Obj[object_index].flags1f8 & 0x400) == 0) {
+      continue;
+    }
+    object = &Obj[object_index];
+    NuVecSub(&difference, &origin, &object->position);
+    distance_squared = difference.x * difference.x +
+                       difference.y * difference.y +
+                       difference.z * difference.z;
+    if (type_count != 0) {
+      for (type_index = 0; type_index < type_count; ++type_index) {
+        if (object->character_id == types[type_index]) {
+          matching_type = 1;
+        }
+      }
+      if (matching_type != 0 && range_squared > distance_squared) {
+        ((AISCRIPTPROCESS_s *)object->process290)->next_state =
+            AIStateFind(state_name, ((AISCRIPTPROCESS_s *)object->p4)->script);
+      }
+    } else if (range_squared > distance_squared) {
+      ((AISCRIPTPROCESS_s *)object->process290)->next_state = AIStateFind(
+          state_name, ((AISCRIPTPROCESS_s *)object->process290)->script);
+    }
+  }
+}
+
+struct LEVELDATA_s483510 {
+  char pad0[0x62];
+  i16 idx;
+};
+LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
+void *NewCutScene(void *info, struct cutsys_s *system, char *name);
+void GoToNewLevel(i32 idx);
+void CompleteLevel(WORLDINFO_s *world);
+extern i32 FreePlay;
+
+// FUNCTION: LEGOBATMAN 0x004833e0
+void GizActions_CompleteLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+                              char **params, int count) {
+  char *cutscene = 0;
+  LEVELDATA_s483510 *level = 0;
+  if (netclient != 0)
+    return;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "cutscene=");
+    if (value != 0) {
+      cutscene = value + NuStrLen("cutscene=");
+    } else if ((value = NuStrIStr(params[index], "newlevel=")) != 0) {
+      value += NuStrLen("newlevel=");
+      level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
+    }
+  }
+  if (FreePlay == 0 && cutscene != 0 &&
+      ((void *(*)(void *, void *, char *, i32))NewCutScene)(
+          0, WORLD->cutscene_sys, cutscene, 1) != 0)
+    return;
+  if (FreePlay == 0 && level != 0) {
+    GoToNewLevel(level->idx);
+  } else {
+    CompleteLevel(WORLD);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00483510
+void GizActions_GoToNewLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+                             char **params, int count) {
+  LEVELDATA_s483510 *level = 0;
+  LEVELDATA_s483510 *freeplay_level = 0;
+  char *cutscene = 0;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "freeplay_level=");
+    if (value != 0) {
+      value += NuStrLen("freeplay_level=");
+      freeplay_level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
+    } else if ((value = NuStrIStr(params[index], "level=")) != 0) {
+      value += NuStrLen("level=");
+      level = (LEVELDATA_s483510 *)Level_FindByName(value, 0);
+    } else if ((value = NuStrIStr(params[index], "cutscene=")) != 0) {
+      cutscene = value + NuStrLen("cutscene=");
+    }
+  }
+  if (FreePlay == 0 && cutscene != 0 &&
+      ((void *(*)(void *, void *, char *, i32))NewCutScene)(
+          0, *(void **)((u8 *)WORLD + 0x2af0), cutscene, 0) != 0)
+    return;
+  if (netclient == 0) {
+    if (FreePlay != 0 && freeplay_level != 0) {
+      GoToNewLevel(freeplay_level->idx);
+      return;
+    }
+    if (level != 0)
+      GoToNewLevel(level->idx);
+  }
+}
+
+struct DOOR_s;
+DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
+void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
+                  i32 mode);
+
+// FUNCTION: LEGOBATMAN 0x004836a0
+void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+                              char **params, int param_count) {
+  i32 param_index;
+  char *door_name = NULL;
+
+  for (param_index = 0; param_index < param_count; ++param_index) {
+    char *value = NuStrIStr(params[param_index], "Name");
+    if (value != NULL) {
+      door_name = value + NuStrLen("Name=");
+    }
+  }
+
+  if (door_name != NULL) {
+    DOOR_s *door = Door_FindByName(WORLD, door_name);
+    if (door != NULL) {
+      FUN_006158f0(WORLD, door, NULL, 1);
+    }
+  }
+}
+
+// from saga legoapi/gizmo/gizmos/gizactions.cpp
+// FUNCTION: LEGOBATMAN 0x00483750
+void GizActions_PlayObstacle(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                             int count) {
+  i32 forwards = 1;
+  i32 snap = 0;
+  i32 stay_open = 0;
+  char *name = 0;
+  i32 stay_shut = 0;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "Name");
+    if (value != 0) {
+      name = value + NuStrLen("Name") + 1;
+    } else if (NuStrICmp(params[index], "BACKWARD") == 0) {
+      forwards = 0;
+    } else if (NuStrICmp(params[index], "FORWARD") == 0) {
+      forwards = 1;
+    } else if (NuStrICmp(params[index], "SNAP") == 0) {
+      snap = 1;
+    } else if (NuStrICmp(params[index], "STAYOPEN") == 0) {
+      stay_open = 1;
+    } else if (NuStrICmp(params[index], "STAYSHUT") == 0) {
+      stay_shut = 1;
+    }
+  }
+  if (name == 0)
+    return;
+  GIZMO_s *gizmo =
+      GizmoFindByName(flow->gizmo_sys, obstacle_gizmotype_id, name);
+  GIZOBSTACLE_s *obstacle = gizmo != 0 ? (GIZOBSTACLE_s *)gizmo->object : 0;
+  if (obstacle == 0)
+    return;
+  if (forwards != 0) {
+    if (snap != 0)
+      GizObstacle_JumpToEnd(obstacle);
+    else
+      GizObstacle_PlayForwards(obstacle);
+  } else if (snap != 0) {
+    GizObstacle_JumpToStart(obstacle);
+  } else {
+    GizObstacle_PlayBackwards(obstacle);
+  }
+  obstacle->stay_open = stay_open;
+  obstacle->stay_shut = stay_shut;
+}
+
+void GizObstacle_StopLooping(GIZOBSTACLE_s *obstacle, i32 looping);
+
+// FUNCTION: LEGOBATMAN 0x00483940
+void GizActions_SetObstacleLooping(GIZFLOW_s *flow, FLOWBOX_s *box,
+                                   char **params, int count) {
+  i32 looping = 1;
+  char *name = 0;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "Name");
+    if (value != 0) {
+      name = value + NuStrLen("Name") + 1;
+    } else if (NuStrICmp(params[index], "TRUE") == 0) {
+      looping = 0;
+    } else if (NuStrICmp(params[index], "FALSE") == 0) {
+      looping = 1;
+    }
+  }
+  if (name != 0) {
+    GIZMO_s *gizmo =
+        GizmoFindByName(flow->gizmo_sys, obstacle_gizmotype_id, name);
+    if (gizmo != 0 && gizmo->object != 0)
+      GizObstacle_StopLooping((GIZOBSTACLE_s *)gizmo->object, looping);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00483a40
+void GizActions_PlayOverlay(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                            i32 count) {
+  char *name = 0;
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "name");
+    if (value != 0) {
+      name = value + NuStrLen("name") + 1;
+    }
+  }
+  if (name != 0) {
+    i32 handle = music_man.GetTrackHandle(8, name);
+    if (handle != -1) {
+      music_man.SelectTrackByHandle(8, handle);
+      music_man.PlayTrack(8);
+    }
+  }
+}
+
+void PlayRadio(char *special, char *blowup, i32 loop);
+
+struct GAMEANIMSET_s;
+struct GIZSPECIAL_s {
+  u8 pad0[0x20];
+  GAMEANIMSET_s *anim_set; // 0x20
+};
+extern i32 gizspecial_gizmotype_id;
+i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
+i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
+i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
+i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
+
+// FUNCTION: LEGOBATMAN 0x00483ae0
+// from saga-pc legogame/gizactions.cpp
+void GizActions_PlaySpecial(GIZFLOW_s *flow, FLOWBOX_s *unused, char **params,
+                            i32 count) {
+  i32 i;
+  char *name = NULL;
+  i32 forward = 1;
+  i32 snap = 0;
+  for (i = 0; i < count; ++i) {
+    char *value = NuStrIStr(params[i], "Name");
+    if (value != NULL) {
+      name = value + NuStrLen("Name") + 1;
+    } else if (NuStrICmp(params[i], "BACKWARD") == 0) {
+      forward = 0;
+    } else if (NuStrICmp(params[i], "FORWARD") == 0) {
+      forward = 1;
+    } else if (NuStrICmp(params[i], "SNAP") == 0) {
+      snap = 1;
+    }
+  }
+  if (name != NULL) {
+    GIZMO_s *gizmo =
+        GizmoFindByName(flow->gizmo_sys, gizspecial_gizmotype_id, name);
+    if (gizmo != NULL) {
+      GIZSPECIAL_s *special = (GIZSPECIAL_s *)gizmo->object;
+      if (special != NULL) {
+        if (forward != 0) {
+          if (snap != 0) {
+            GameAnimSet_JumpToEnd(special->anim_set);
+          } else {
+            GameAnimSet_Play(special->anim_set, 1.0f, 0);
+          }
+        } else if (snap != 0) {
+          GameAnimSet_JumpToStart(special->anim_set);
+        } else {
+          GameAnimSet_Play(special->anim_set, -1.0f, 0);
+        }
+      }
+    }
+  }
+}
+
+extern i32 force_gizmotype_id;
+struct GIZFORCE_s;
+struct GIZFORCEV {
+  u8 pad0[0x28];
+  GAMEANIMSET_s *anim_set;
+  u8 pad2c[0xa0 - 0x2c];
+  u32 runtime_flags;
+};
+__declspec(noinline) void GizForce_PlayForwards(GIZFORCE_s *force);
+__declspec(noinline) void GizForce_PlayBackwards(GIZFORCE_s *force);
+
+// FUNCTION: LEGOBATMAN 0x00483c90
+void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX_s *unused, char **params,
+                          i32 count) {
+  i32 i;
+  char *name = NULL;
+  i32 forward = 1;
+  i32 snap = 0;
+  for (i = 0; i < count; ++i) {
+    char *value = NuStrIStr(params[i], "Name");
+    if (value != NULL) {
+      name = value + NuStrLen("Name") + 1;
+    } else if (NuStrICmp(params[i], "BACKWARD") == 0) {
+      forward = 0;
+    } else if (NuStrICmp(params[i], "FORWARD") == 0) {
+      forward = 1;
+    } else if (NuStrICmp(params[i], "SNAP") == 0) {
+      snap = 1;
+    }
+  }
+  if (name != NULL) {
+    GIZMO_s *gizmo = GizmoFindByName(flow->gizmo_sys, force_gizmotype_id, name);
+    if (gizmo != NULL) {
+      GIZFORCEV *force;
+      force = (GIZFORCEV *)gizmo->object;
+      if (force != NULL) {
+        if (forward != 0) {
+          if (snap != 0) {
+            force->runtime_flags |= 0x8000;
+            GameAnimSet_JumpToEnd(force->anim_set);
+          } else {
+            GizForce_PlayForwards((GIZFORCE_s *)force);
+          }
+        } else if (snap != 0) {
+          GameAnimSet_JumpToStart(force->anim_set);
+        } else {
+          GizForce_PlayBackwards((GIZFORCE_s *)force);
+        }
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00483e20
+void GizActions_PlayRadio(GIZFLOW_s *flow, FLOWBOX_s *box, char **args,
+                          int argc) {
+  i32 loop = 1;
+  char *special = 0;
+  char *blowup = 0;
+  char *s;
+  i32 i;
+  for (i = 0; i < argc; i++) {
+    if ((s = NuStrIStr(args[i], "BlowUp=")))
+      blowup = s + NuStrLen("BlowUp=");
+    else if ((s = NuStrIStr(args[i], "Special=")))
+      special = s + NuStrLen("Special=");
+    else if (!NuStrICmp(args[i], "FALSE"))
+      loop = 0;
+  }
+  if (special || blowup)
+    PlayRadio(special, blowup, loop);
+}
+
+struct GIZACTIONDEFN_s {
+  char *name;
+  void *action;
+  void *load;
+};
+void SetGizActionDefs(GIZACTIONDEFN_s *defs);
+extern GIZACTIONDEFN_s g_gizActionDefs[];
+
+struct Unk00487280Player;
+struct Unk483f20ItemTable {
+  char pad0[4];
+  i32 count;
+};
+struct SuitRouteList;
+// GLOBAL: LEGOBATMAN 0x00965a14
+extern SuitRouteList *g_itemTable;
+char *FindPickupByName(struct PickupHolder_s *w, char *name);
+i32 Unk_ItemMaskTest(char *item);
+char *Unk_NextItem(char *obj);
+
+// FUNCTION: LEGOBATMAN 0x00483f20
+void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
+                                  i32 count) {
+  char *name = 0;
+  for (i32 i = 0; i < count; i++) {
+    char *s = NuStrIStr(params[i], "name=");
+    if (s != 0) {
+      name = s + NuStrLen("name=");
+    }
+  }
+  char *obj = FindPickupByName((struct PickupHolder_s *)WORLD, name);
+  if (obj != 0) {
+    char *pp[2];
+    pp[0] = ((Unk00487280Player *)Player[0])
+                ? *(char **)((char *)((Unk00487280Player *)Player[0]) + 0x1144)
+                : 0;
+    pp[1] = ((Unk00487280Player *)Player[1])
+                ? *(char **)((char *)((Unk00487280Player *)Player[1]) + 0x1144)
+                : 0;
+    *(char **)(obj + 0x8c) = Unk_NextItem(*(char **)(obj + 0x8c));
+    i32 n = ((Unk483f20ItemTable *)g_itemTable)->count;
+    for (i32 k = 1; k < n; k++) {
+      i32 mask = Unk_ItemMaskTest(*(char **)(obj + 0x8c));
+      char *item = *(char **)(obj + 0x8c);
+      i32 isp = item && (item == pp[0] || item == pp[1]);
+      u16 w = *(u16 *)(obj + 0xae);
+      if ((w == *(u16 *)(item + 0x48) || w == *(u16 *)(item + 0x4a)) && mask &&
+          !isp) {
+        break;
+      }
+      *(char **)(obj + 0x8c) = Unk_NextItem(item);
+    }
+  }
+}
+
+struct HUBEPISODEINFO_s;
+struct Hub4988f0Obj;
+HUBEPISODEINFO_s *HubEpisodeInfo_FindFromEpisodeIndex(i32 index);
+void Unk_004988f0(Hub4988f0Obj *obj);
+
+// FUNCTION: LEGOBATMAN 0x00484090
+void GizActions_ActivateEpisodeLevelSelect(GIZFLOW_s *flow, FLOWBOX_s *box,
+                                           char **params, i32 count) {
+  i32 episode = -1;
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "episodeId=");
+    if (value != 0) {
+      value += NuStrLen("episodeId=");
+      episode = NuAToI(value);
+    }
+  }
+  Unk_004988f0((Hub4988f0Obj *)HubEpisodeInfo_FindFromEpisodeIndex(episode));
+}
+
+enum HubSwitchMode {};
+void Hub_SignalSwitchHeroVillain(HubSwitchMode mode);
+
+// FUNCTION: LEGOBATMAN 0x00484110
+void GizActions_HubSwitchHeroVillain(GIZFLOW_s *flow, FLOWBOX_s *box,
+                                     char **params, i32 count) {
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "dest=");
+    if (value != 0) {
+      value += NuStrLen("dest=");
+      if (NuStrICmp(value, "hero") == 0) {
+        Hub_SignalSwitchHeroVillain((HubSwitchMode)1);
+      } else if (NuStrICmp(value, "villain") == 0) {
+        Hub_SignalSwitchHeroVillain((HubSwitchMode)2);
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004841a0
+void GizActions_PlayCutscene(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                             i32 count) {
+  char *name = 0;
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "name=");
+    if (value != 0) {
+      name = value + NuStrLen("name=");
+    }
+  }
+  ((void *(*)(void *, void *, char *, i32))NewCutScene)(
+      0, WorldInfo_CurrentlyActive()->cutscene_sys, name, 0);
+}
+
+typedef struct cutsys_s CUTSYS;
+struct CUTINFO_s;
+struct CutsceneHolder_unk;
+CUTINFO_s *CutScene_Find(CUTSYS *system, char *name);
+void FUN_0061b540(CutsceneHolder_unk *h);
+
+// FUNCTION: LEGOBATMAN 0x00484220
+void GizActions_StopCutscene(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                             i32 count) {
+  char *name = 0;
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "name=");
+    if (value != 0) {
+      name = value + NuStrLen("name=");
+    }
+  }
+  if (name != 0) {
+    CUTINFO_s *cutscene = CutScene_Find((CUTSYS *)WORLD->cutscene_sys, name);
+    if (cutscene != 0) {
+      FUN_0061b540((CutsceneHolder_unk *)cutscene);
+    }
+  }
+}
+
+struct GIZTURRET_s;
+struct GIZMOBLOWUP_s;
+
+// GLOBAL: LEGOBATMAN 0x00967a14
+extern i32 turret_gizmotype_id;
+// GLOBAL: LEGOBATMAN 0x00961104
+extern i32 blowup_gizmotype_id;
+
+i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
+                   i32 player, i32 damage);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *object, i32 hit_context);
+f32 NuAToF(char *string);
+
+// GLOBAL: LEGOBATMAN 0x00967e84
+extern i32 teleport_gizmotype_id;
+struct SUPERCOUNTER;
+struct SUPERCOUNTERSAVE;
+// GLOBAL: LEGOBATMAN 0x00ab096c
+extern SUPERCOUNTER *g_unk00ab096c;
+struct GAMESAVE_s;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern GAMESAVE_s *Game_;
+GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
+i32 SuperCounter_CharCheck(i32 id1, nuvec_s *pos, i32 id3, char *base,
+                           char *mask, i32 count);
+
+// FUNCTION: LEGOBATMAN 0x004842b0
+void GizActions_SetSuperCounter(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                                int count) {
+  i32 char_id = -1;
+  i32 teleport_index = -1;
+  char *char_name = 0;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  GIZMOBLOWUP_s *blowup = 0;
+  char *obstacle = 0;
+  char *teleport = 0;
+  char *out = 0;
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "char_name=");
+    if (value != 0) {
+      char_name = value + NuStrLen("char_name") + 1;
+    } else if ((value = NuStrIStr(params[i], "blowup=")) != 0) {
+      value += NuStrLen("blowup") + 1;
+      blowup = GizmoBlowUp_FindByName(world, value);
+    } else if ((value = NuStrIStr(params[i], "obstacle=")) != 0) {
+      value += NuStrLen("obstacle") + 1;
+      GIZMO_s *gizmo =
+          GizmoFindByName(world->gizmoSys2b0c, obstacle_gizmotype_id, value);
+      if (gizmo != 0 && gizmo->object != 0)
+        obstacle = (char *)gizmo->object;
+    } else if ((value = NuStrIStr(params[i], "teleport0=")) != 0) {
+      value += NuStrLen("teleport0") + 1;
+      GIZMO_s *gizmo =
+          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
+      if (gizmo != 0 && gizmo->object != 0) {
+        teleport_index = 1;
+        teleport = (char *)gizmo->object;
+      }
+    } else if ((value = NuStrIStr(params[i], "teleport1=")) != 0) {
+      value += NuStrLen("teleport1") + 1;
+      GIZMO_s *gizmo =
+          GizmoFindByName(world->gizmoSys2b0c, teleport_gizmotype_id, value);
+      if (gizmo != 0 && gizmo->object != 0) {
+        teleport_index = 3;
+        teleport = (char *)gizmo->object;
+      }
+    }
+  }
+  if (char_name != 0)
+    char_id = CharIDFromName(char_name);
+  if (blowup != 0)
+    out = (char *)blowup + 0x58;
+  else if (obstacle != 0)
+    out = obstacle + 0x10;
+  else if (teleport != 0 && teleport_index != -1)
+    out = teleport + 0x40 + teleport_index * 12;
+  if (char_id != -1 && out != 0)
+    SuperCounter_CharCheck(char_id, (nuvec_s *)out, WORLD->level_idx,
+                           (char *)g_unk00ab096c,
+                           (char *)((char *)Game_ + 0x7e10), 1);
+}
+
+// from saga legoapi/gizmo/gizmos/gizactions.cpp
+// FUNCTION: LEGOBATMAN 0x00484590
+void GizActions_HitBlowup(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                          int count) {
+  i8 gizmo_type = 0;
+  i32 damage = 0;
+  char *name = 0;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "name=");
+    if (value != 0) {
+      name = value + NuStrLen("name=");
+    } else if (NuStrICmp(params[index], "BLOWUP") == 0) {
+      gizmo_type = 0;
+    } else if (NuStrICmp(params[index], "TURRET") == 0) {
+      gizmo_type = 1;
+    } else if ((value = NuStrIStr(params[index], "damage=")) != 0) {
+      value += NuStrLen("damage=");
+      damage = (i32)NuAToF(value);
+    }
+  }
+  if (name == 0 || damage == 0)
+    return;
+  switch (gizmo_type) {
+  case 0: {
+    GIZMO_s *gizmo =
+        GizmoFindByName(WORLD->gizmoSys2b0c, blowup_gizmotype_id, name);
+    if (gizmo != 0 && gizmo->object != 0)
+      GizmoBlowupBlowup((GIZMOBLOWUP_s *)gizmo->object, 1, -1, damage, 0, 1);
+    break;
+  }
+  case 1: {
+    GIZMO_s *gizmo =
+        GizmoFindByName(WORLD->gizmoSys2b0c, turret_gizmotype_id, name);
+    if (gizmo != 0 && gizmo->object != 0)
+      GizTurrets_Hit(WORLD, (GIZTURRET_s *)gizmo->object, 0, -1, damage);
+    break;
+  }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00484760
+void GizActions_ActivateBelt(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                             int count) {
+  i8 active = 1;
+  for (i32 index = 0; index < count; ++index) {
+    if (NuStrICmp(params[index], "FALSE") == 0) {
+      active = 0;
+    } else if (NuStrICmp(params[index], "TRUE") == 0) {
+      active = 1;
+    }
+  }
+  *(i32 *)((u8 *)WorldInfo_CurrentlyActive() + 0x5304) = active;
+}
+
+SOCK_s *FindSock(SOCKSYS_s *sys, char *name);
+void SockOn(SOCKSYS_s *sys, i32 index);
+void SockOff(SOCKSYS_s *sys, i32 index);
+
+// FUNCTION: LEGOBATMAN 0x004847e0
+void GizActions_EnableSock(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+                           char **params, i32 count) {
+  i32 i;
+  i32 enabled = 1;
+  i32 index = -1;
+  for (i = 0; i < count; ++i) {
+    char *value = NuStrIStr(params[i], "ix=");
+    if (value != 0) {
+      index = (i32)NuAToF(value + 3);
+    } else {
+      value = NuStrIStr(params[i], "name=");
+      if (value != 0) {
+        SOCK_s *sock = FindSock(WORLD->sock_sys, value + 5);
+        if (sock != 0) {
+          index = sock - WORLD->sock_sys->socks;
+        }
+      } else if (NuStrIStr(params[i], "FALSE") != 0) {
+        enabled = 0;
+      }
+    }
+  }
+  if (enabled != 0) {
+    SockOn(WORLD->sock_sys, index);
+  } else {
+    SockOff(WORLD->sock_sys, index);
+  }
+}
+
+struct GRABBERSYS_s {
+  u8 pad0[0x692];
+  u8 active;  // 0x692
+  u8 visible; // 0x693
+};
+
+// FUNCTION: LEGOBATMAN 0x00484920
+void GizActions_ActivateGrabber(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                                int count) {
+  if (WORLD->grabber_sys != 0) {
+    for (i32 index = 0; index < count; ++index) {
+      if (NuStrICmp(params[index], "TRUE") == 0)
+        WORLD->grabber_sys->active = 1;
+      if (NuStrICmp(params[index], "FALSE") == 0)
+        WORLD->grabber_sys->active = 0;
+      if (NuStrICmp(params[index], "GrabberVisible") == 0)
+        WORLD->grabber_sys->visible = 1;
+      if (NuStrICmp(params[index], "GrabberInvisible") == 0)
+        WORLD->grabber_sys->visible = 1;
+    }
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x009c9f68
+extern i32 g_unk009c9f68;
+
+// FUNCTION: LEGOBATMAN 0x00484a40
+void GizActions_CanReleaseTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box,
+                                   char **params, int count) {
+  for (i32 index = 0; index < count; ++index) {
+    if (NuStrICmp(params[index], "TRUE") == 0)
+      g_unk009c9f68 = 0;
+    if (NuStrICmp(params[index], "FALSE") == 0)
+      g_unk009c9f68 = 1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00484ab0
+void GizActions_CanTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                            int count) {
+  i32 can_take_over = 1;
+  i32 disable = 0;
+  GameObject_s *obj = 0;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "name");
+    if (value != 0)
+      obj = GetNamedGameObject(WORLD->aiSys2bf8, value + 5);
+    if (NuStrICmp(params[index], "TRUE") == 0)
+      can_take_over = 1;
+    if (NuStrICmp(params[index], "FALSE") == 0)
+      can_take_over = 0;
+    if (NuStrICmp(params[index], "Disable") == 0)
+      disable = 1;
+  }
+  if (obj != 0) {
+    if (disable != 0 && *(i32 *)((char *)obj + 0x1158) != 0)
+      ReleaseTakeOver(obj, 0);
+    if (can_take_over == 0) {
+      if (WORLD->grabber_sys != 0)
+        WORLD->grabber_sys->active = 0;
+    } else {
+      if (WORLD->grabber_sys != 0)
+        WORLD->grabber_sys->active = 1;
+    }
+  }
+}
+
+int NuSpecialExistsFn(nuhspecial_s *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+void Rail_SetRailSpecial(struct EntryList00632630 *list, i32 index, u32 *pos);
+void Rail_SetJump(struct List006326a0 *list, i32 index, i32 on);
+
+// FUNCTION: LEGOBATMAN 0x00484c00
+void GizActions_SetRailSpecial(void *flow, void *box, char **params,
+                               i32 count) {
+  char *name = 0;
+  i32 player_id = -1;
+  char *world = (char *)WorldInfo_CurrentlyActive();
+  char jump = 0;
+  nuhspecial_s special;
+  for (i32 i = 0; i < count; i++) {
+    char *s = NuStrIStr(params[i], "playerid");
+    if (s != 0) {
+      s += NuStrLen("playerid") + 1;
+      player_id = NuAToI(s);
+    } else if ((s = NuStrIStr(params[i], "special")) != 0) {
+      i32 len = NuStrLen("special");
+      name = s + len + 1;
+      void *scene = *(void **)(world + 0x140);
+      NuSpecialFind((nugscn_s *)scene, &special, name, 0);
+    } else if (NuStrICmp(params[i], "jump") == 0) {
+      jump = 1;
+    }
+  }
+  if (player_id != -1) {
+    if (name != 0) {
+      if (NuSpecialExistsFn(&special)) {
+        *(f32 *)((char *)NuSpecialGetInstAnim(&special) + 0x4c) = 1.0f;
+        Rail_SetRailSpecial(
+            (struct EntryList00632630 *)(*(void **)(world + 0x528c)), player_id,
+            (u32 *)&special);
+      } else {
+        Rail_SetRailSpecial(
+            (struct EntryList00632630 *)(*(void **)(world + 0x528c)), player_id,
+            0);
+      }
+    }
+    Rail_SetJump((struct List006326a0 *)(*(void **)(world + 0x528c)), player_id,
+                 jump);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00484db0
+void GizActions_PlaySfxInit(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                            i32 count) {
+  char *name = 0;
+  char *world = (char *)WorldInfo_CurrentlyActive();
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "name");
+    if (value != 0) {
+      name = value + NuStrLen("name") + 1;
+    }
+  }
+  if (name != 0) {
+    i32 id = GetSfxId(name);
+    if (id != -1) {
+      ((u16 *)(world + 0x2b20))[id / 16] |= 1 << (id % 16);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00484e70
+void GizActions_PlaySfx(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
+                        i32 count) {
+  char *name = 0;
+  WorldInfo_CurrentlyActive();
+  for (i32 i = 0; i < count; i++) {
+    char *value = NuStrIStr(params[i], "name");
+    if (value != 0) {
+      name = value + NuStrLen("name") + 1;
+    }
+  }
+  if (name != 0) {
+    i32 id = GetSfxId(name);
+    if (id != -1) {
+      GameAudio_PlaySfxById(id, 0, 0, 0);
+    }
+  }
+}
+
+char *RtlFindEntryByUserId(u32 user_id);
+void FUN_0063fc80(struct Unk_0063fc80Owner *o, struct Unk_0063fc80Src *s,
+                  i32 id);
+void Unk_0063fc20(struct Unk_0063fc20Obj *o, struct Unk_0063fc20Vec *v);
+void Light_SetBit0(struct LightView_0063fc00 *l, i32 on);
+
+// FUNCTION: LEGOBATMAN 0x00484f20
+void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
+  nuvec_s color;
+  i32 id = -1;
+  i32 on = 0;
+  i32 have_color = 0;
+  char *s;
+  for (i32 i = 0; i < count; i++) {
+    s = NuStrIStr(params[i], "rtl_id");
+    if (s != 0) {
+      s += NuStrLen("rtl_id") + 1;
+      id = NuAToI(s);
+    } else if ((s = NuStrIStr(params[i], "r=")) != 0) {
+      s += NuStrLen("r") + 1;
+      color.x = NuAToF(s);
+      have_color = 1;
+    } else if ((s = NuStrIStr(params[i], "g=")) != 0) {
+      s += NuStrLen("g") + 1;
+      color.y = NuAToF(s);
+      have_color = 1;
+    } else if ((s = NuStrIStr(params[i], "b=")) != 0) {
+      s += NuStrLen("b") + 1;
+      color.z = NuAToF(s);
+      have_color = 1;
+    } else if (NuStrIStr(params[i], "TRUE") != 0) {
+      on = 0;
+    } else if (NuStrIStr(params[i], "FALSE") != 0) {
+      on = 1;
+    }
+  }
+  if (id != -1) {
+    char *e = RtlFindEntryByUserId(id);
+    if (e != 0) {
+      FUN_0063fc80((struct Unk_0063fc80Owner *)WORLD,
+                   (struct Unk_0063fc80Src *)e, id);
+      if (have_color) {
+        Unk_0063fc20((struct Unk_0063fc20Obj *)e,
+                     (struct Unk_0063fc20Vec *)&color);
+      }
+      Light_SetBit0((struct LightView_0063fc00 *)e, on);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00485130
+void SetGizActionDefsDefault(void) { SetGizActionDefs(g_gizActionDefs); }
+
+// FUNCTION: LEGOBATMAN 0x00485140
+void Unk_00485140(void) {}
