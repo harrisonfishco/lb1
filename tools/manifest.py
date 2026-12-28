@@ -100,8 +100,6 @@ LAYOUT_EXEMPT = {
         "56 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
     "src/batman/credits_unk.cpp":
         "23 matched functions in 2 runs of the exe with 55 functions of 1 other file between them",
-    "src/batman/gizactions_unk.cpp":
-        "44 matched functions in 2 runs of the exe with 17 functions of 1 other file between them",
     "src/batman/hub_unk.cpp":
         "54 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
     "src/batman/levels_unk.cpp":
@@ -130,8 +128,6 @@ LAYOUT_EXEMPT = {
         "9 matched functions in 5 runs of the exe with 85 functions of 4 other files between them",
     "src/gameapi/gamepads_unk.cpp":
         "54 matched functions in 7 runs of the exe with 100 functions of 8 other files between them",
-    "src/gameapi/gizturret_unk.cpp":
-        "39 matched functions in 2 runs of the exe with 22 functions of 2 other files between them",
     "src/gameapi/lighting_unk.cpp":
         "45 matched functions in 6 runs of the exe with 25 functions of 5 other files between them",
     "src/gameapi/playeritems_unk.cpp":
