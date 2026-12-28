@@ -2034,7 +2034,7 @@ static char *FUN_00447020(u8 id) {
 
 // from saga-pc legogame/gameai.cpp
 // FUNCTION: LEGOBATMAN 0x00447150
-extern "C" i32 LevelCharacterGlobalID(u8 index) {
+static i32 LevelCharacterGlobalID(u8 index) {
   if (index != 0xff && CurrentStoryCList != NULL) {
     return CurrentStoryCList[index].model_id;
   }

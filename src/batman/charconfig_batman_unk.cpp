@@ -38,7 +38,7 @@ struct CCState00628a70 {
 extern CCState00628a70 CCS;
 
 // FUNCTION: LEGOBATMAN 0x0041d020
-void CC_variant(NUFPAR *parser) {
+static void CC_variant(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "off") == 0)
       CCS.runtime->variant = -1;
@@ -49,7 +49,7 @@ void CC_variant(NUFPAR *parser) {
 
 // keywords "security_guard" and "security_type"
 // FUNCTION: LEGOBATMAN 0x0041d090
-void CC_security_guard(NUFPAR *parser) {
+static void CC_security_guard(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     CCS.runtime->security_guard = SecurityDoor_FindTypeIX(parser->word_buf);
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
@@ -58,7 +58,7 @@ void CC_security_guard(NUFPAR *parser) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0041d110
-void CC_security_access(NUFPAR *parser) {
+static void CC_security_access(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     CCS.runtime->security_access = SecurityDoor_FindTypeIX(parser->word_buf);
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)

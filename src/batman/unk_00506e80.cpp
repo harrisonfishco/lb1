@@ -1571,7 +1571,7 @@ void RoofBottoms_A_Reset(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005093e0
-extern "C" void FUN_005093e0(PART_s *part) {
+static void FUN_005093e0(PART_s *part) {
   part->flags148 &= ~0x10;
   if ((part->flags148 & 2) != 0) {
     part->pos.y = part->radius + part->impact_position.y;

@@ -15,6 +15,7 @@
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -97,61 +98,61 @@ struct HubSpecialView;
 struct Unk5073f0Sfx;
 struct GravityLevel;
 struct Unk4208f0Level;
-void LC_BL_flock_extras(NUFPAR *parser);
-void LC_BL_lateral_slide_speed(NUFPAR *parser);
-void LC_BL_max_attractos(NUFPAR *parser);
-void LC_BL_max_bombgen_objects(NUFPAR *parser);
-void LC_BL_max_bombgens(NUFPAR *parser);
-void LC_BL_max_buildit_objects(NUFPAR *parser);
-void LC_BL_max_buildits(NUFPAR *parser);
-void LC_BL_max_climb_objects(NUFPAR *parser);
-void LC_BL_max_doors(NUFPAR *parser);
-void LC_BL_max_dynamic_flock_antinodes(NUFPAR *parser);
-void LC_BL_max_dynamic_flock_creatures(NUFPAR *parser);
-void LC_BL_max_dynamic_flocks(NUFPAR *parser);
-void LC_BL_max_flock_antinodes(NUFPAR *parser);
-void LC_BL_max_flock_creatures(NUFPAR *parser);
-void LC_BL_max_flocks(NUFPAR *parser);
-void LC_BL_max_force(NUFPAR *parser);
-void LC_BL_max_force_objects(NUFPAR *parser);
-void LC_BL_max_gameantinodes(NUFPAR *parser);
-void LC_BL_max_gizmoblowups(NUFPAR *parser);
-void LC_BL_max_gizmoblowuptypes(NUFPAR *parser);
-void LC_BL_max_gizpanels(NUFPAR *parser);
-void LC_BL_max_gizrandoms(NUFPAR *parser);
-void LC_BL_max_gizspecials(NUFPAR *parser);
-void LC_BL_max_grapples(NUFPAR *parser);
-void LC_BL_max_ledges(NUFPAR *parser);
-void LC_BL_max_levers(NUFPAR *parser);
-void LC_BL_max_minicutParts(NUFPAR *parser);
-void LC_BL_max_minicuts(NUFPAR *parser);
-void LC_BL_max_obstacle_objects(NUFPAR *parser);
-void LC_BL_max_obstacles(NUFPAR *parser);
-void LC_BL_max_pickups(NUFPAR *parser);
-void LC_BL_max_plugs(NUFPAR *parser);
-void LC_BL_max_pushblock_endpos(NUFPAR *parser);
-void LC_BL_max_pushblocks(NUFPAR *parser);
-void LC_BL_max_puzzles(NUFPAR *parser);
-void LC_BL_max_railcreatures(NUFPAR *parser);
-void LC_BL_max_securitydoors(NUFPAR *parser);
-void LC_BL_max_shards(NUFPAR *parser);
-void LC_BL_max_signals(NUFPAR *parser);
-void LC_BL_max_spinneranim_objs(NUFPAR *parser);
-void LC_BL_max_spinners(NUFPAR *parser);
-void LC_BL_max_technos(NUFPAR *parser);
-void LC_BL_max_teleports(NUFPAR *parser);
-void LC_BL_max_tightropes(NUFPAR *parser);
-void LC_BL_max_timers(NUFPAR *parser);
-void LC_BL_max_torpmachines(NUFPAR *parser);
-void LC_BL_max_tubes(NUFPAR *parser);
-void LC_BL_max_turrets(NUFPAR *parser);
-void LC_BL_max_whippers(NUFPAR *parser);
-void LC_BL_max_zipups(NUFPAR *parser);
-void LC_BL_maxdig(NUFPAR *parser);
-void LC_BL_maxdig_objects(NUFPAR *parser);
-void LC_BL_slide_speed(NUFPAR *parser);
-void LC_BL_wind_size(NUFPAR *parser);
-void LC_BL_wind_speed(NUFPAR *parser);
+static void LC_BL_flock_extras(NUFPAR *parser);
+static void LC_BL_lateral_slide_speed(NUFPAR *parser);
+static void LC_BL_max_attractos(NUFPAR *parser);
+static void LC_BL_max_bombgen_objects(NUFPAR *parser);
+static void LC_BL_max_bombgens(NUFPAR *parser);
+static void LC_BL_max_buildit_objects(NUFPAR *parser);
+static void LC_BL_max_buildits(NUFPAR *parser);
+static void LC_BL_max_climb_objects(NUFPAR *parser);
+static void LC_BL_max_doors(NUFPAR *parser);
+static void LC_BL_max_dynamic_flock_antinodes(NUFPAR *parser);
+static void LC_BL_max_dynamic_flock_creatures(NUFPAR *parser);
+static void LC_BL_max_dynamic_flocks(NUFPAR *parser);
+static void LC_BL_max_flock_antinodes(NUFPAR *parser);
+static void LC_BL_max_flock_creatures(NUFPAR *parser);
+static void LC_BL_max_flocks(NUFPAR *parser);
+static void LC_BL_max_force(NUFPAR *parser);
+static void LC_BL_max_force_objects(NUFPAR *parser);
+static void LC_BL_max_gameantinodes(NUFPAR *parser);
+static void LC_BL_max_gizmoblowups(NUFPAR *parser);
+static void LC_BL_max_gizmoblowuptypes(NUFPAR *parser);
+static void LC_BL_max_gizpanels(NUFPAR *parser);
+static void LC_BL_max_gizrandoms(NUFPAR *parser);
+static void LC_BL_max_gizspecials(NUFPAR *parser);
+static void LC_BL_max_grapples(NUFPAR *parser);
+static void LC_BL_max_ledges(NUFPAR *parser);
+static void LC_BL_max_levers(NUFPAR *parser);
+static void LC_BL_max_minicutParts(NUFPAR *parser);
+static void LC_BL_max_minicuts(NUFPAR *parser);
+static void LC_BL_max_obstacle_objects(NUFPAR *parser);
+static void LC_BL_max_obstacles(NUFPAR *parser);
+static void LC_BL_max_pickups(NUFPAR *parser);
+static void LC_BL_max_plugs(NUFPAR *parser);
+static void LC_BL_max_pushblock_endpos(NUFPAR *parser);
+static void LC_BL_max_pushblocks(NUFPAR *parser);
+static void LC_BL_max_puzzles(NUFPAR *parser);
+static void LC_BL_max_railcreatures(NUFPAR *parser);
+static void LC_BL_max_securitydoors(NUFPAR *parser);
+static void LC_BL_max_shards(NUFPAR *parser);
+static void LC_BL_max_signals(NUFPAR *parser);
+static void LC_BL_max_spinneranim_objs(NUFPAR *parser);
+static void LC_BL_max_spinners(NUFPAR *parser);
+static void LC_BL_max_technos(NUFPAR *parser);
+static void LC_BL_max_teleports(NUFPAR *parser);
+static void LC_BL_max_tightropes(NUFPAR *parser);
+static void LC_BL_max_timers(NUFPAR *parser);
+static void LC_BL_max_torpmachines(NUFPAR *parser);
+static void LC_BL_max_tubes(NUFPAR *parser);
+static void LC_BL_max_turrets(NUFPAR *parser);
+static void LC_BL_max_whippers(NUFPAR *parser);
+static void LC_BL_max_zipups(NUFPAR *parser);
+static void LC_BL_maxdig(NUFPAR *parser);
+static void LC_BL_maxdig_objects(NUFPAR *parser);
+static void LC_BL_slide_speed(NUFPAR *parser);
+static void LC_BL_wind_size(NUFPAR *parser);
+static void LC_BL_wind_speed(NUFPAR *parser);
 struct World00501100;
 struct Unk5081e0World;
 struct Unk005014a0World;
@@ -3139,6 +3140,299 @@ void Unk_00497e30(WORLDINFO_s *wi);
 static void Level_StatusUpdate2(WORLDINFO_s *world);
 
 char *Text_GetLanguagePath(i32 language);
+
+i32 NuFParGetInt(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+extern LEVELDATA *levelconfig_ldata;
+
+// FUNCTION: LEGOBATMAN 0x004aa400
+static void LC_BL_max_tightropes(NUFPAR *parser) {
+  levelconfig_ldata->max_tightropes = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa420
+static void LC_BL_max_signals(NUFPAR *parser) {
+  levelconfig_ldata->max_signals = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa440
+static void LC_BL_max_levers(NUFPAR *parser) {
+  levelconfig_ldata->max_levers = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa460
+static void LC_BL_max_technos(NUFPAR *parser) {
+  levelconfig_ldata->max_technos = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa480
+static void LC_BL_max_zipups(NUFPAR *parser) {
+  levelconfig_ldata->max_zipups = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa4a0
+static void LC_BL_max_grapples(NUFPAR *parser) {
+  levelconfig_ldata->max_grapples = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa4c0
+static void LC_BL_max_obstacles(NUFPAR *parser) {
+  levelconfig_ldata->max_obstacles = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa4e0
+static void LC_BL_max_obstacle_objects(NUFPAR *parser) {
+  levelconfig_ldata->max_obstacle_objects = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa510
+static void LC_BL_maxdig(NUFPAR *parser) {
+  levelconfig_ldata->maxdig = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa530
+static void LC_BL_maxdig_objects(NUFPAR *parser) {
+  levelconfig_ldata->maxdig_objects = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa550
+static void LC_BL_max_turrets(NUFPAR *parser) {
+  levelconfig_ldata->max_turrets = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa570
+static void LC_BL_max_buildits(NUFPAR *parser) {
+  levelconfig_ldata->max_buildits = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa590
+static void LC_BL_max_buildit_objects(NUFPAR *parser) {
+  levelconfig_ldata->max_buildit_objects = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa5c0
+static void LC_BL_max_spinneranim_objs(NUFPAR *parser) {
+  levelconfig_ldata->max_spinneranim_objs = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa5e0
+static void LC_BL_max_climb_objects(NUFPAR *parser) {
+  levelconfig_ldata->max_climb_objects = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa600
+static void LC_BL_max_shards(NUFPAR *parser) {
+  levelconfig_ldata->max_shards = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa620
+static void LC_BL_max_spinners(NUFPAR *parser) {
+  levelconfig_ldata->max_spinners = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_spinners > 0x20)
+    levelconfig_ldata->max_spinners = 0x20;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa660
+static void LC_BL_max_minicuts(NUFPAR *parser) {
+  levelconfig_ldata->max_minicuts = NuFParGetInt(parser);
+}
+
+// keyword "max_minicut_stages"
+// FUNCTION: LEGOBATMAN 0x004aa680
+static void LC_BL_max_minicutParts(NUFPAR *parser) {
+  levelconfig_ldata->max_minicutParts = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa6a0
+static void LC_BL_max_gizmoblowuptypes(NUFPAR *parser) {
+  levelconfig_ldata->max_gizmoblowuptypes = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_gizmoblowuptypes > 0xff)
+    levelconfig_ldata->max_gizmoblowuptypes = 0xff;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa6f0
+static void LC_BL_max_gizmoblowups(NUFPAR *parser) {
+  levelconfig_ldata->max_gizmoblowups = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_gizmoblowups > 0x200)
+    levelconfig_ldata->max_gizmoblowups = 0x200;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa740
+static void LC_BL_max_pushblocks(NUFPAR *parser) {
+  levelconfig_ldata->max_pushblocks = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_pushblocks > 16)
+    levelconfig_ldata->max_pushblocks = 16;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa780
+static void LC_BL_max_pushblock_endpos(NUFPAR *parser) {
+  levelconfig_ldata->max_pushblock_endpos = NuFParGetInt(parser);
+  if (levelconfig_ldata->max_pushblock_endpos > 0x40)
+    levelconfig_ldata->max_pushblock_endpos = 0x40;
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa7c0
+static void LC_BL_max_attractos(NUFPAR *parser) {
+  levelconfig_ldata->max_attractos = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa7e0
+static void LC_BL_max_whippers(NUFPAR *parser) {
+  levelconfig_ldata->max_whippers = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa800
+static void LC_BL_max_timers(NUFPAR *parser) {
+  levelconfig_ldata->max_timers = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa820
+static void LC_BL_max_ledges(NUFPAR *parser) {
+  levelconfig_ldata->max_ledges = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa840
+static void LC_BL_max_securitydoors(NUFPAR *parser) {
+  levelconfig_ldata->max_securitydoors = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa860
+static void LC_BL_max_tubes(NUFPAR *parser) {
+  levelconfig_ldata->max_tubes = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa880
+static void LC_BL_max_pickups(NUFPAR *parser) {
+  levelconfig_ldata->max_pickups = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa8b0
+static void LC_BL_max_gameantinodes(NUFPAR *parser) {
+  levelconfig_ldata->max_gameantinodes = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa8e0
+static void LC_BL_max_gizpanels(NUFPAR *parser) {
+  levelconfig_ldata->max_gizpanels = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa900
+static void LC_BL_max_force(NUFPAR *parser) {
+  levelconfig_ldata->max_force = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa920
+static void LC_BL_max_force_objects(NUFPAR *parser) {
+  levelconfig_ldata->max_force_objects = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa950
+static void LC_BL_max_bombgen_objects(NUFPAR *parser) {
+  levelconfig_ldata->max_bombgen_objects = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa980
+static void LC_BL_max_bombgens(NUFPAR *parser) {
+  levelconfig_ldata->max_bombgens = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa9a0
+static void LC_BL_max_gizspecials(NUFPAR *parser) {
+  levelconfig_ldata->max_gizspecials = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa9c0
+static void LC_BL_max_doors(NUFPAR *parser) {
+  levelconfig_ldata->max_doors = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aa9e0
+static void LC_BL_max_teleports(NUFPAR *parser) {
+  levelconfig_ldata->max_teleports = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaa00
+static void LC_BL_max_puzzles(NUFPAR *parser) {
+  levelconfig_ldata->max_puzzles = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaa20
+static void LC_BL_max_gizrandoms(NUFPAR *parser) {
+  levelconfig_ldata->max_gizrandoms = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaa40
+static void LC_BL_max_torpmachines(NUFPAR *parser) {
+  levelconfig_ldata->max_torpmachines = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaa60
+static void LC_BL_max_plugs(NUFPAR *parser) {
+  levelconfig_ldata->max_plugs = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaa80
+static void LC_BL_max_railcreatures(NUFPAR *parser) {
+  levelconfig_ldata->max_railcreatures = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaaa0
+static void LC_BL_max_flocks(NUFPAR *parser) {
+  levelconfig_ldata->max_flocks = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaac0
+static void LC_BL_max_flock_creatures(NUFPAR *parser) {
+  levelconfig_ldata->max_flock_creatures = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aaaf0
+static void LC_BL_max_flock_antinodes(NUFPAR *parser) {
+  levelconfig_ldata->max_flock_antinodes = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aab10
+static void LC_BL_max_dynamic_flocks(NUFPAR *parser) {
+  levelconfig_ldata->max_dynamic_flocks = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aab30
+static void LC_BL_max_dynamic_flock_creatures(NUFPAR *parser) {
+  levelconfig_ldata->max_dynamic_flock_creatures = NuFParGetInt(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aab60
+static void LC_BL_max_dynamic_flock_antinodes(NUFPAR *parser) {
+  levelconfig_ldata->max_dynamic_flock_antinodes = NuFParGetInt(parser);
+}
+
+// Shares the field with max_dynamic_flock_antinodes in the shipped code.
+// FUNCTION: LEGOBATMAN 0x004aab80
+static void LC_BL_flock_extras(NUFPAR *parser) {
+  levelconfig_ldata->max_dynamic_flock_antinodes = NuFParGetInt(parser);
+}
+
+// keyword "windspeed"
+// FUNCTION: LEGOBATMAN 0x004aaba0
+static void LC_BL_wind_speed(NUFPAR *parser) {
+  levelconfig_ldata->wind_speed = NuFParGetFloat(parser);
+}
+
+// keyword "windsize"
+// FUNCTION: LEGOBATMAN 0x004aabc0
+static void LC_BL_wind_size(NUFPAR *parser) {
+  levelconfig_ldata->wind_size = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aabe0
+static void LC_BL_slide_speed(NUFPAR *parser) {
+  levelconfig_ldata->slide_speed = NuFParGetFloat(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x004aac00
+static void LC_BL_lateral_slide_speed(NUFPAR *parser) {
+  levelconfig_ldata->lateral_slide_speed = NuFParGetFloat(parser);
+}
 
 // FUNCTION: LEGOBATMAN 0x004aac20
 static void DemoLevelPath(char *dst) {

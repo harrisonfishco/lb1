@@ -98,8 +98,6 @@ LAYOUT_EXEMPT = {
         "holds the old aiconditions_unk.cpp too; 13 functions of 2 other files lie between its runs",
     "src/batman/cnuconsole_unk.cpp":
         "56 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
-    "src/batman/credits_unk.cpp":
-        "23 matched functions in 2 runs of the exe with 55 functions of 1 other file between them",
     "src/batman/hub_unk.cpp":
         "54 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
     "src/batman/levels_unk.cpp":

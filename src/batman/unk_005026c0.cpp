@@ -1083,7 +1083,6 @@ extern WORLDINFO_s *WORLD;
 struct Unk00492cb0 {
   void SetPos(const f32 *v);
 };
-extern "C" void FUN_005093e0(PART_s *part);
 static void FUN_00509620(PART_s *part);
 extern i32 PartDraw_Flickerer(PART_s *part);
 

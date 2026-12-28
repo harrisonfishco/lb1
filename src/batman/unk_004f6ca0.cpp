@@ -1888,19 +1888,16 @@ extern i32 g_unk00961c4c;
 extern i16 g_unk00961c54;
 extern i16 g_unk00961c58;
 extern i32 g_unk00961c50;
-void FUN_00415ef0(u8 *part);
 void Unk_004fd9b0(TorpBolt *bolt);
 void Torpedo_UpdateBolt(TorpBolt *bolt);
 void FUN_004fdc00(TorpBolt *bolt);
 void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position);
 f32 Torpedo_Scale(TorpBolt *bolt);
-void FUN_00415c20(char *part);
 void FUN_00502c60(Unk004fdce0Bolt *bolt);
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 struct MoveObj;
 struct MoveBolt;
 u16 FUN_004cb3a0(MoveObj *object, nuvec_s *direction, MoveBolt *bolt);
-i32 FUN_00415c60(char *object, i32 kind);
 extern GizForceBoltSys g_unk00935c04;
 
 // FUNCTION: LEGOBATMAN 0x004f61f0
@@ -2692,9 +2689,6 @@ void SpecialMoves_Configure(char *filename, variptr_u *buffer,
 void initHose();
 
 typedef struct nufpar_s NUFPAR;
-void CC_variant(NUFPAR *parser);
-void CC_security_guard(NUFPAR *parser);
-void CC_security_access(NUFPAR *parser);
 extern nufpcomjmp_s g_unk00936288[5];
 // GLOBAL: LEGOBATMAN 0x00936570
 extern char g_unk00936570[8];

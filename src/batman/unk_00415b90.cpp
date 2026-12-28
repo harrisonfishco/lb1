@@ -73,9 +73,9 @@ struct TorpBolt;
 struct Unk004fdce0Bolt;
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
 u16 FUN_004cb3a0(MoveObj *object, nuvec_s *direction, MoveBolt *bolt);
-i32 FUN_00415c60(char *object, i32 kind);
-void FUN_00415c20(char *part);
-void FUN_00415ef0(u8 *part);
+static i32 FUN_00415c60(char *object, i32 kind);
+static void FUN_00415c20(char *part);
+static void FUN_00415ef0(u8 *part);
 void FUN_004fdc00(TorpBolt *bolt);
 void FUN_00502c60(Unk004fdce0Bolt *bolt);
 void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position);
@@ -232,7 +232,7 @@ struct Unk415c20Debris {
 };
 
 // FUNCTION: LEGOBATMAN 0x00415c20
-void FUN_00415c20(char *part) {
+static void FUN_00415c20(char *part) {
   AddVariableShotDebrisEffect(
       ((Unk415c20Debris *)((Unk415d00World *)WORLD)->debris)->set->effect,
       (nuvec_s *)((NUVEC *)(part + 0x88)), 2, 0, 0);
@@ -246,7 +246,7 @@ extern u16 id_BATTANK;
 extern u16 id_POLICECHOPPERBOSS;
 
 // FUNCTION: LEGOBATMAN 0x00415c60
-i32 FUN_00415c60(char *object, i32 kind) {
+static i32 FUN_00415c60(char *object, i32 kind) {
   u16 id = *(u16 *)(object + 0x15b0);
   if (id == id_SCARECROWPLANE) {
     if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 2)) ||
@@ -297,7 +297,7 @@ EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00415ef0
-void FUN_00415ef0(u8 *part) {
+static void FUN_00415ef0(u8 *part) {
   u8 *owner = *(u8 **)(part + 4);
   i32 flags = 0x227;
   if (owner != NULL && (owner[0x1fc] & 0x80) &&
