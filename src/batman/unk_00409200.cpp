@@ -35,15 +35,13 @@ struct AITriggerSetSys00409230 { // size 0x4b04
 static AITriggerSetView00409230 *FUN_004092a0(AITriggerSetSys00409230 *system,
                                               i32 index, i32 owner);
 
-// Keeps FUN_004092a0 alive and static; the exe has no reference to it.
-i32 Unk_InlineUser_004092a0(AITriggerSetSys00409230 *system, i32 *index,
-                            i32 *owner) {
-  return FUN_004092a0(system, index[0], owner[0])->owner +
-         FUN_004092a0(system, index[1], owner[1])->owner;
-}
-
 // FUNCTION: LEGOBATMAN 0x00409230
 void FUN_00409230(char *p) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    FUN_004092a0(0, 0, 0);
+  }
   AITriggerSetSys00409230 *system = (AITriggerSetSys00409230 *)p;
   i32 index;
   if (system == 0) {

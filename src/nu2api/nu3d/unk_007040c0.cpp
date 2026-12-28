@@ -803,27 +803,17 @@ static __declspec(noinline) void *Unk_00705070(DlItem *item) {
   return item->next;
 }
 
-void *Unk_InlineUser_00705070(DlItem *item) { return Unk_00705070(item); }
-
 // FUNCTION: LEGOBATMAN 0x00705080
 static __declspec(noinline) void Unk_00705080(DlItem *item) { item->id = 3; }
-
-void Unk_InlineUser_00705080(DlItem *item) { Unk_00705080(item); }
 
 // FUNCTION: LEGOBATMAN 0x00705090
 static __declspec(noinline) void Unk_00705090(DlItem *item) { item->id = 0; }
 
-void Unk_InlineUser_00705090(DlItem *item) { Unk_00705090(item); }
-
 // FUNCTION: LEGOBATMAN 0x007050a0
 static __declspec(noinline) void Unk_007050a0(DlItem *item) { item->id = 1; }
 
-void Unk_InlineUser_007050a0(DlItem *item) { Unk_007050a0(item); }
-
 // FUNCTION: LEGOBATMAN 0x007050b0
 static __declspec(noinline) void Unk_007050b0(DlItem *item) { item->id = 4; }
-
-void Unk_InlineUser_007050b0(DlItem *item) { Unk_007050b0(item); }
 
 // FUNCTION: LEGOBATMAN 0x007050c0
 static __declspec(noinline) void Unk_007050c0(DlItem *item, u8 mode) {
@@ -843,10 +833,6 @@ static __declspec(noinline) void Unk_007050c0(DlItem *item, u8 mode) {
   }
 }
 
-void Unk_InlineUser_007050c0(DlItem *item, u8 mode) {
-  Unk_007050c0(item, mode);
-}
-
 struct DlCursor_00705100 {
   u8 pad_00[0x24];
   char *current; // 0x24
@@ -860,10 +846,6 @@ static __declspec(noinline) DlItem *Unk_00705100(DlCursor_00705100 *list,
   ((DlItem *)list->current)->next = next;
   list->current += 0x10;
   return (DlItem *)(list->current - 0x10);
-}
-
-DlItem *Unk_InlineUser_00705100(DlCursor_00705100 *list, u8 type, void *next) {
-  return Unk_00705100(list, type, next);
 }
 
 // FUNCTION: LEGOBATMAN 0x00705130
@@ -887,10 +869,6 @@ static __declspec(noinline) void Unk_00705130(DlItem *item, u8 type, u8 mode,
   }
 }
 
-void Unk_InlineUser_00705130(DlItem *item, u8 type, u8 mode, void *next) {
-  Unk_00705130(item, type, mode, next);
-}
-
 __declspec(noinline) static void Nu3dIncludesAddMaterialState(DlItem *item,
                                                               void *material);
 
@@ -901,8 +879,6 @@ static __declspec(noinline) void Unk_00705180(DlItem *item) {
   item->id = 0;
 }
 
-void Unk_InlineUser_00705180(DlItem *item) { Unk_00705180(item); }
-
 // FUNCTION: LEGOBATMAN 0x00705190
 static __declspec(noinline) void Unk_00705190(DlItem *item) {
   item->type = 0x87;
@@ -910,17 +886,17 @@ static __declspec(noinline) void Unk_00705190(DlItem *item) {
   item->id = 0;
 }
 
-void Unk_InlineUser_00705190(DlItem *item) { Unk_00705190(item); }
+static __declspec(noinline) void Unk_007051b0(DlItem *item);
 
 // FUNCTION: LEGOBATMAN 0x007051a0
 static void Nu3dIncludesAddMaterialState(DlItem *item, void *material) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_007051b0(0);
+  }
   item->type = 0x80;
   item->next = material;
   item->id = 3;
-}
-
-void Unk_InlineUser_007051a0(DlItem *item, void *material) {
-  Nu3dIncludesAddMaterialState(item, material);
 }
 
 // FUNCTION: LEGOBATMAN 0x007051b0
@@ -930,16 +906,12 @@ static __declspec(noinline) void Unk_007051b0(DlItem *item) {
   item->id = 0;
 }
 
-void Unk_InlineUser_007051b0(DlItem *item) { Unk_007051b0(item); }
-
 // FUNCTION: LEGOBATMAN 0x007051c0
 static __declspec(noinline) void Unk_007051c0(DlItem *item) {
   item->type = 0x87;
   item->next = 0;
   item->id = 0;
 }
-
-void Unk_InlineUser_007051c0(DlItem *item) { Unk_007051c0(item); }
 
 // FUNCTION: LEGOBATMAN 0x007051d0
 void Unk_007051d0(void) {}
@@ -950,6 +922,21 @@ static inline f32 PlnDot(const NUVEC *left, const NUVEC *right) {
 
 // FUNCTION: LEGOBATMAN 0x007051e0
 f32 Unk_007051e0(NUPLANE *plane, NUVEC *point) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00705070(0);
+    Unk_00705080(0);
+    Unk_00705090(0);
+    Unk_007050a0(0);
+    Unk_007050b0(0);
+    Unk_007050c0(0, 0);
+    Unk_00705100(0, 0, 0);
+    Unk_00705130(0, 0, 0, 0);
+    Unk_00705180(0);
+    Unk_00705190(0);
+    Nu3dIncludesAddMaterialState(0, 0);
+    Unk_007051c0(0);
+  }
   f32 distance = PlnDot(point, (const NUVEC *)plane) + plane->d;
   return distance;
 }
@@ -1123,9 +1110,6 @@ Unk007054d0::~Unk007054d0() {}
 
 // SYNTHETIC: LEGOBATMAN 0x007054d0 Unk007054d0::`scalar deleting destructor'
 
-// The explicit destructor call that leaves the deleting destructor above.
-void Unk_InlineUser_007054d0(Unk007054d0 *p) { p->~Unk007054d0(); }
-
 struct Unk_007054f0_s {
   Unk_007054f0_s *Get();
 };
@@ -1135,6 +1119,10 @@ Unk_007054f0_s *Unk_007054f0_s::Get() { return this; }
 
 // FUNCTION: LEGOBATMAN 0x00705500
 void Cam00705500::Init() {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    ((Unk007054d0 *)0)->~Unk007054d0();
+  }
   f30 = 1.0f;
   f0 = 0;
   f34 = 2.0f;
@@ -2163,8 +2151,18 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
   PCDeviceSetRenderState(0x34, 0);
 }
 
+static __declspec(noinline) NUVEC *Unk_00707b30(NUVEC *out, NUVEC *v, NUMTX *m);
+
+static __declspec(noinline) NUMTX *Unk_00707b20(NUMTX *dst, const NUMTX *a,
+                                                const NUMTX *b);
+
 // FUNCTION: LEGOBATMAN 0x00707840
 static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00707b20(0, 0, 0);
+    Unk_00707b30(0, 0, 0);
+  }
   Unk707da0Mtx inv;
   Unk707da0Mtx tmp;
   Unk707da0Mtx bias;
@@ -2260,19 +2258,11 @@ static __declspec(noinline) NUMTX *Unk_00707b20(NUMTX *dst, const NUMTX *a,
   return dst;
 }
 
-NUMTX *Unk_InlineUser_00707b20(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
-  return Unk_00707b20(dst, a, b);
-}
-
 // FUNCTION: LEGOBATMAN 0x00707b30
 static __declspec(noinline) NUVEC *Unk_00707b30(NUVEC *out, NUVEC *v,
                                                 NUMTX *m) {
   NuVecMtxTransformH(out, v, m);
   return out;
-}
-
-NUVEC *Unk_InlineUser_00707b30(NUVEC *out, NUVEC *v, NUMTX *m) {
-  return Unk_00707b30(out, v, m);
 }
 
 // FUNCTION: LEGOBATMAN 0x00707b40
@@ -2282,19 +2272,11 @@ static __declspec(noinline) Unk707da0Mtx *Unk_00707b40(Unk707da0Mtx *mi,
   return mi;
 }
 
-Unk707da0Mtx *Unk_InlineUser_00707b40(Unk707da0Mtx *mi, Unk707da0Mtx *m0) {
-  return Unk_00707b40(mi, m0);
-}
-
 // FUNCTION: LEGOBATMAN 0x00707b50
 static __declspec(noinline) Unk707da0Mtx *Unk_00707b50(Unk707da0Mtx *m,
                                                        Unk707da0Mtx *m0) {
   NuMtxInv((numtx_s *)m, (numtx_s *)m0);
   return m;
-}
-
-Unk707da0Mtx *Unk_InlineUser_00707b50(Unk707da0Mtx *m, Unk707da0Mtx *m0) {
-  return Unk_00707b50(m, m0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00707b60
@@ -2306,18 +2288,10 @@ static __declspec(noinline) NUVEC *Unk_00707b70(NUVEC *out, NUVEC *v) {
   return out;
 }
 
-NUVEC *Unk_InlineUser_00707b70(NUVEC *out, NUVEC *v) {
-  return Unk_00707b70(out, v);
-}
-
 // FUNCTION: LEGOBATMAN 0x00707b80
 static __declspec(noinline) NUVEC *Unk_00707b80(NUVEC *out, NUVEC *v) {
   NuVecNorm(out, v);
   return out;
-}
-
-NUVEC *Unk_InlineUser_00707b80(NUVEC *out, NUVEC *v) {
-  return Unk_00707b80(out, v);
 }
 
 // FUNCTION: LEGOBATMAN 0x00707b90
@@ -2327,17 +2301,9 @@ static __declspec(noinline) NUVEC *Unk_00707b90(NUVEC *out, const NUVEC *l,
   return out;
 }
 
-NUVEC *Unk_InlineUser_00707b90(NUVEC *out, const NUVEC *l, const NUVEC *r) {
-  return Unk_00707b90(out, l, r);
-}
-
 // FUNCTION: LEGOBATMAN 0x00707ba0
 static __declspec(noinline) float Unk_00707ba0(nuvec_s *a, nuvec_s *b) {
   return NuVecDot(a, b);
-}
-
-float Unk_InlineUser_00707ba0(nuvec_s *a, nuvec_s *b) {
-  return Unk_00707ba0(a, b);
 }
 
 // FUNCTION: LEGOBATMAN 0x00707bb0
@@ -2347,13 +2313,19 @@ static __declspec(noinline) NUVEC *Unk_00707bb0(NUVEC *out, NUVEC *a,
   return out;
 }
 
-NUVEC *Unk_InlineUser_00707bb0(NUVEC *out, NUVEC *a, NUVEC *b) {
-  return Unk_00707bb0(out, a, b);
-}
-
 // FUNCTION: LEGOBATMAN 0x00707bc0
 static VuVec00707bc0 FUN_00707bc0(const VuVec00707bc0 &a,
                                   const VuVec00707bc0 &b) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00707b40(0, 0);
+    Unk_00707b50(0, 0);
+    Unk_00707b70(0, 0);
+    Unk_00707b80(0, 0);
+    Unk_00707b90(0, 0, 0);
+    Unk_00707ba0(0, 0);
+    Unk_00707bb0(0, 0, 0);
+  }
   return VuVec00707bc0(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y,
                        a.z < b.z ? a.z : b.z, 1.0f);
 }
@@ -2365,22 +2337,17 @@ static VuVec00707bc0 FUN_00707c30(const VuVec00707bc0 &a,
                        a.z > b.z ? a.z : b.z, 1.0f);
 }
 
-// Keeps FUN_00707bc0 and FUN_00707c30 alive and static; their callers are
-// unknown.
-void Unk_InlineUser_00707bc0(VuVec00707bc0 *out, const VuVec00707bc0 *a,
-                             const VuVec00707bc0 *b) {
-  out[0] = FUN_00707bc0(a[0], b[0]);
-  out[1] = FUN_00707c30(a[0], b[0]);
-  out[2] = FUN_00707bc0(a[1], b[1]);
-  out[3] = FUN_00707c30(a[1], b[1]);
-}
-
 // FUNCTION: LEGOBATMAN 0x00707ca0
 void Unk_00707ca0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00707cb0
 static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,
                                   Unk707da0Mtx *out) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_00707bc0(*(VuVec00707bc0 *)0, *(VuVec00707bc0 *)0);
+    FUN_00707c30(*(VuVec00707bc0 *)0, *(VuVec00707bc0 *)0);
+  }
   Unk707da0Mtx inv;
   NuMtxSetIdentity((numtx_s *)m);
   NUVEC *r0 = (NUVEC *)&m->f[0];

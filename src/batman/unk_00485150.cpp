@@ -162,12 +162,6 @@ static void Unk_004853c0(GIZBOMBGEN *bomb_generator, i32 visible) {
   }
 }
 
-// Keeps Unk_004853c0 alive and static: no caller of it is known.
-void Unk_InlineUser_004853c0(GIZBOMBGEN *a, GIZBOMBGEN *b, i32 v) {
-  Unk_004853c0(a, v);
-  Unk_004853c0(b, v);
-}
-
 // FUNCTION: LEGOBATMAN 0x004853f0
 static void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL && gizmo->object != NULL) {
@@ -211,12 +205,6 @@ i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 static __declspec(noinline) void FUN_00485460(GIZBOMBGEN *generator,
                                               GIZBOMBGENSYS *system) {
   BOMBGENRESET00485460(generator, system);
-}
-
-// Keeps FUN_00485460 static and in its register convention until its caller is
-// in this file.
-void Unk_InlineUser_00485460(GIZBOMBGENSYS *system) {
-  FUN_00485460(system->bomb_generators, system);
 }
 
 // View of WORLDINFO_s reset words.
@@ -386,13 +374,6 @@ static __declspec(noinline) void FUN_00485890(GAMEANIMSET_s *set, i32 visible) {
     SETANIMSETVISIBILITY00485890(set, visible);
 }
 
-// Keeps FUN_00485890 static and in its register convention until its caller is
-// in this file.
-void Unk_InlineUser_00485890(GAMEANIMSET_s **sets, i32 *visible) {
-  FUN_00485890(sets[0], visible[0]);
-  FUN_00485890(sets[1], visible[1]);
-}
-
 // FUNCTION: LEGOBATMAN 0x004858d0
 static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -470,6 +451,13 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
 
 // FUNCTION: LEGOBATMAN 0x00485c50
 static i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_004853c0(0, 0);
+    FUN_00485460(0, 0);
+    FUN_00485890(0, 0);
+  }
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   return world != NULL ? world->current_level->max_bombgens : 0;
 }

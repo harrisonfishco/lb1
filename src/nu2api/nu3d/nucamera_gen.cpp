@@ -1028,8 +1028,17 @@ struct TbView;
 extern TbView *g_timeBarTable[16];
 void AnimationDiagnosticNoOp(void);
 
+static __declspec(noinline) void *TimeBarGetSet(i32 set);
+
+static __declspec(noinline) void TimeBarRemoveSet(i32 set);
+
 // FUNCTION: LEGOBATMAN 0x00717370
 i32 TimeBarAddSet(void *timebar) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    TimeBarRemoveSet(0);
+    TimeBarGetSet(0);
+  }
   for (i32 i = 0; i < 16; ++i) {
     if (((void **)g_timeBarTable)[i] == NULL) {
       ((void **)g_timeBarTable)[i] = timebar;
@@ -1046,13 +1055,7 @@ static __declspec(noinline) void TimeBarRemoveSet(i32 set) {
   ((void **)g_timeBarTable)[set + 1] = NULL;
 }
 
-// Keeps TimeBarRemoveSet alive and static: its callers are not known.
-void Unk_InlineUser_007173a0(i32 set) { TimeBarRemoveSet(set); }
-
 // FUNCTION: LEGOBATMAN 0x007173b0
 static __declspec(noinline) void *TimeBarGetSet(i32 set) {
   return ((void **)g_timeBarTable)[set + 1];
 }
-
-// Keeps TimeBarGetSet alive and static: its callers are not known.
-void *Unk_InlineUser_007173b0(i32 set) { return TimeBarGetSet(set); }

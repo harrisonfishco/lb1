@@ -44,6 +44,11 @@ void AISysGetPathPos2(AISYS_s *system, nuvec_s *position,
 
 // FUNCTION: LEGOBATMAN 0x00511870
 void FUN_00511870(WORLDINFO_s *world) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuFabs(0);
+  }
   i32 count = 0;
   GameObject_s *found = NULL;
   nuvec_s *position = NULL;
@@ -85,10 +90,3 @@ void Unk_00511a10(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00511a20
 static f32 NuFabs(f32 f);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00511810(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[2] = NuFabs(a);
-}

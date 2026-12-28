@@ -1167,11 +1167,6 @@ static __declspec(noinline) i32 Unk_004a6440(Unk4a84c0Vec *colour) {
   return ((i32 (*)(nuvec_s *))NuRndrSetAmbientLightPS)((nuvec_s *)colour);
 }
 
-// Keeps Unk_004a6440 alive and static until its caller is in this file.
-i32 Unk_InlineUser_004a6440(Unk4a84c0Vec *colour) {
-  return Unk_004a6440(colour);
-}
-
 // FUNCTION: LEGOBATMAN 0x004a6470
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -1218,6 +1213,11 @@ i32 InteractiveDisplay::m_bForceAllVisible = 0;
 
 // FUNCTION: LEGOBATMAN 0x004a64a0
 i32 Unk_004a64a0(void) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_004a6440(0);
+  }
   return characterbuffer_ptr.addr - characterbuffer_base.addr;
 }
 

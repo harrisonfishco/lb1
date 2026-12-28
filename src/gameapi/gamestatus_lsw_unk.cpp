@@ -164,15 +164,13 @@ static __declspec(noinline) const char *Unk_0064c580(i32 id) {
   return g_pcStringTable[id];
 }
 
-// Keeps Unk_0064c580 alive and static until its caller is in this file.
-void Unk_InlineUser_0064c580(void) {
-  for (i32 i = 0; i < 40; i++) {
-    printf("%s\n", Unk_0064c580(i));
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x0064c5a0
 char *SetDrawGoldBrick(struct STATUSPACKET_s *packet, i32 unused) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_0064c580(0);
+  }
   char *o = (char *)packet;
   i32 i = *(signed char *)(o + 0xc6);
   if (*(char *)(o + i + 0xfe) != 0) {

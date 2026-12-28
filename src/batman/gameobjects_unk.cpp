@@ -344,23 +344,6 @@ i32 CurrentAnim(ANIMPACKET_s *packet);
 
 #endif
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_batman_gameobjects_unk(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_gameobjects_unk(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_004a3500(f32 *v) { NuVecSubInline(v, v + 4, v + 8); }
-
 struct Inner_004a3fc0 {
   char pad0[0x21a];
   char slot;
@@ -404,6 +387,11 @@ unsigned __int64 PlayerItems_GetAllCarriedItemFlags(struct GameObject_s *obj);
 
 // FUNCTION: LEGOBATMAN 0x004a3630
 static void TakeOver_SetAction(char *rider, char *vehicle) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuCosApprox(0);
+  }
   char *data = *(char **)(*(char **)(vehicle + 0x54) + 0x24);
   i32 action = *(i16 *)(data + 0x1d6);
   if (action == -1) {

@@ -413,14 +413,6 @@ i32 Grabber_IsActiveGrabber(GameObject_s *object) {
   return sys->active != 0;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_grabber_unk(f32 *v, f32 a, i32 i) {
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
-
 struct GRVVicModel {
   char pad0[0xc];
   void **anims;
@@ -518,6 +510,11 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // FUNCTION: LEGOBATMAN 0x006012c0
 static i32 Grabber_Terrain(GrabberTerrainView *g, nuvec_s *pos, i32 off) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Copy(0, 0);
+  }
   f32 p[3];
   p[0] = pos->x;
   p[1] = pos->y + 0.25;

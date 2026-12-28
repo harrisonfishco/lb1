@@ -117,25 +117,6 @@ static void NuMtxSetDiagInline(f32 *m, f32 *v) {
   m[15] = v[3];
 }
 
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_00671c80(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_00671ce0(f32 *v) {
-  NuVec4NormInline(v, v + 4);
-  NuVecCrossInline(v, v + 4, v + 8);
-}
-
-// Keeps the angle-difference and diagonal copies above alive.
-void Unk_InlineUser_00671b50(f32 *v, i32 *a, i32 i) {
-  a[0] = NuAngSubInline(a[1], i);
-  a[2] = NuRotDiffInline(a[3], i);
-  NuMtxSetDiagInline(v + 16, v);
-}
-
 struct NuVecAng_s {
   f32 x, y, z;
   i16 ax, ay, az;
@@ -166,9 +147,6 @@ static void MtxMul_00671e10(f32 *dst, f32 *a, f32 *b) {
 // FUNCTION: LEGOBATMAN 0x00671fd0
 static __declspec(noinline) u8 *FUN_00671fd0(u8 *p) { return p + 0x30; }
 
-// Keeps FUN_00671fd0 alive and static: its callers are not known.
-u8 *Unk_InlineUser_00671fd0(u8 *p) { return FUN_00671fd0(p); }
-
 struct Mtx00671fe0 {
   f32 m[16];
   Mtx00671fe0 *FUN_00671fe0(f32 *src);
@@ -193,13 +171,6 @@ static i32 Customise_FindLetter(char character) {
   }
   return letter;
 }
-// Keeps Customise_FindLetter alive and static until its callers are in this
-// file.
-void Unk_InlineUser_00671ff0(char *s, i32 *out) {
-  out[0] = Customise_FindLetter(s[0]);
-  out[1] = Customise_FindLetter(s[1]);
-}
-
 struct Unk672870Vec;
 struct CustomPieceAnim;
 struct Out00672220;
@@ -754,10 +725,6 @@ static __declspec(noinline) i32 FUN_00672b50(i32 index) {
   return 1;
 }
 
-// Keeps FUN_00672b50 static and in its register convention until its caller is
-// in this file.
-i32 Unk_InlineUser_00672b50(i32 *p) { return FUN_00672b50(p[0]); }
-
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 i32 AllMiniKitsDone(char *p, u32 mask);
@@ -795,6 +762,19 @@ struct Unk672b80View {
 
 // FUNCTION: LEGOBATMAN 0x00672b80
 i32 Unk672b80View::Exists(i32 a, i32 b) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVecSubInline(0, 0, 0);
+    NuVec4NormInline(0, 0);
+    NuVecCrossInline(0, 0, 0);
+    NuAngSubInline(0, 0);
+    NuRotDiffInline(0, 0);
+    NuMtxSetDiagInline(0, 0);
+    FUN_00671fd0(0);
+    Customise_FindLetter(0);
+    FUN_00672b50(0);
+  }
   if (a == 3 || a == 4) {
     return 1;
   }

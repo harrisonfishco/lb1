@@ -9899,20 +9899,15 @@ static Unk00461f70Node *Unk_00461f70(Unk00461f70Path *path, i32 index,
   return NULL;
 }
 
-// Keeps Unk_00461f70 alive until its real caller is matched.
-i32 Unk_InlineUser_00461f70(Unk00461f70Path *a, Unk00461f70Path *b, i32 i,
-                            i32 j) {
-  f32 first;
-  f32 second;
-  Unk00461f70Node *m = Unk_00461f70(a, i, &first);
-  Unk00461f70Node *n = Unk_00461f70(b, j, &second);
-  return m != n && first < second;
-}
-
 // FUNCTION: LEGOBATMAN 0x00461ff0
 static i32 Action_SetPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char **args, int argc, int flags,
                           f32 time) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_00461f70(0, 0, 0);
+  }
   SetPathAIPathSys_s *path_sys;
   GameObject_s *obj;
   SetPathAIPath_s *path;

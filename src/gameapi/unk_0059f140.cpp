@@ -1022,11 +1022,13 @@ static __declspec(noinline) void RepeatSfxClear(RepeatSfx *entry) {
   entry->state = 0;
 }
 
-// Its caller is in nu2api/nusound/nusound3_include_unk.cpp.
-void Unk_InlineUser_005a0530(RepeatSfx *entry) { RepeatSfxClear(entry); }
-
 // FUNCTION: LEGOBATMAN 0x005a0550
 void ResetRepeatSfx(void) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    RepeatSfxClear(0);
+  }
   memset(repsfxtab, 0, sizeof(repsfxtab));
   repsfxcount = 0;
   for (i32 i = 0; i < 32; i++)

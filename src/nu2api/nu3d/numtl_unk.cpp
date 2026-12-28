@@ -501,13 +501,6 @@ static void Nu3dIncludesMtlSetDefaults(Unk_00727b10_Mtl *mtl) {
   mtl->attribs2 |= 0x10;
 }
 
-// Keeps Nu3dIncludesMtlSetDefaults alive and static until its callers are in
-// this file.
-void Unk_InlineUser_00727b10(Unk_00727b10_Mtl *mtls) {
-  Nu3dIncludesMtlSetDefaults(mtls);
-  Nu3dIncludesMtlSetDefaults(mtls + 1);
-}
-
 // FUNCTION: LEGOBATMAN 0x00727b40
 void NuMtlUpdate(NUMTL *mtl) {
   NuMtlUpdatePS(mtl);
@@ -1226,19 +1219,6 @@ static void FUN_00728720(Unk_007285a0_Obj **obj) {
   }
 }
 
-// Keeps the releasers alive and static until their callers are in this file.
-void Unk_InlineUser_007285a0(Unk_007285a0_Obj **obj) {
-  FUN_007285a0(obj);
-  FUN_007285d0(obj + 1);
-  FUN_00728600(obj + 2);
-  FUN_00728630(obj + 3);
-  FUN_00728660(obj + 4);
-  FUN_00728690(obj + 5);
-  FUN_007286c0(obj + 6);
-  FUN_007286f0(obj + 7);
-  FUN_00728720(obj + 8);
-}
-
 // Shader program pools: 240 entries of 0x30 or 0x10 bytes, then one occupied
 // bit per entry.
 struct Unk_00728750_s {
@@ -1259,6 +1239,20 @@ struct Unk_00728790_s {
 
 // FUNCTION: LEGOBATMAN 0x00728750
 Unk_00728750_s::Unk_00728750_s() {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Nu3dIncludesMtlSetDefaults(0);
+    FUN_007285a0(0);
+    FUN_007285d0(0);
+    FUN_00728600(0);
+    FUN_00728630(0);
+    FUN_00728660(0);
+    FUN_00728690(0);
+    FUN_007286c0(0);
+    FUN_007286f0(0);
+    FUN_00728720(0);
+  }
   memset(occupied, 0, sizeof(occupied));
   f2d20 = 0;
 }

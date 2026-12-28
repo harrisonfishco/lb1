@@ -44,24 +44,6 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005070d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00506e80(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00506e80(f32 *v, f32 a, i32 i) {
-  NuVecZeroInline(v + 80);
-}
-
-// Keeps NuACos alive and static until its caller is known.
-i32 Unk_InlineUser_00507070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
-
 void FreeTorpedoPacket(struct TORPEDOPACKET **packet);
 
 struct nuvec_s;

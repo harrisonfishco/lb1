@@ -5598,12 +5598,6 @@ AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name) {
   return NULL;
 }
 
-// Keeps the header-static matrix copy above alive until its real caller is
-// matched.
-void Unk_InlineUser_2_aistate_unk(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
-}
-
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
                         f32 *t);
@@ -5615,6 +5609,11 @@ i32 NuAngSub(i32 a, i32 b);
 struct AIPATHCNXOBS_s *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path,
                                          char *from_name, char *to_name,
                                          i32 *direction) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuMtxCopyInline(0, 0);
+  }
   AIPATHNODE_s *from;
   AIPATHNODE_s *to;
   i32 to_index;

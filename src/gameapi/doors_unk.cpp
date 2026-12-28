@@ -305,15 +305,6 @@ extern LEVELDATA *LDataList;
 i32 FUN_0061b460(i32 *key);
 static void *Door_UnplayedCutScene(DOOR_s *door);
 
-// Keeps Door_UnplayedCutScene alive and static until its caller is found.
-void *Unk_InlineUser_006152c0(DOOR_s *a, DOOR_s *b) {
-  void *first = Door_UnplayedCutScene(a);
-  if (first != NULL) {
-    return first;
-  }
-  return Door_UnplayedCutScene(b);
-}
-
 // 0x2e90 bytes per entry; only the completion flag byte is evidenced.
 struct Unk009ca958 {
   u8 pad0000[0x2800];
@@ -391,6 +382,11 @@ nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00614840
 void D_spline(NUFPAR *parser) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Door_UnplayedCutScene(0);
+  }
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 64) {
     NuStrCpy(D_door->name, parser->word_buf);
     D_door->spline =

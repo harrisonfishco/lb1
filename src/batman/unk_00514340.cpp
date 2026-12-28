@@ -30,28 +30,6 @@ static __declspec(noinline) void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005145a0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00514340(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_00514490(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005145a0(f32 *v, i32 i) {
-  NuMtxSetTransInline(v + 16, v);
-}
-
 struct FloatAt8 {
   char pad0[4];
   i32 count;
@@ -73,21 +51,8 @@ struct __declspec(align(16)) Vec3At514820 {
 // FUNCTION: LEGOBATMAN 0x005145d0
 static void NuMtxSetDiagonalInline(f32 *dst, f32 *src);
 
-// Keeps NuMtxSetDiagonal alive and static until its caller is in this file.
-void Unk_InlineUser_005145d0(f32 *m, i32 i) {
-  NuMtxSetDiagonalInline(m + 16, m + i);
-  NuMtxSetDiagonalInline(m + 32, m);
-}
-
 // FUNCTION: LEGOBATMAN 0x005145f0
 static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b);
-
-// Keeps NuMtxMulInline alive and static until its caller (0x00516e90) is in
-// this file.
-void Unk_InlineUser_005145f0(f32 *d, f32 *a, f32 *b) {
-  NuMtxMulAffineInline(d, a, b);
-  NuMtxMulAffineInline(a, b, d);
-}
 
 // FUNCTION: LEGOBATMAN 0x00514820
 Vec3At514820 Vec3At514820::Add(const Vec3At514820 &o) {
@@ -127,6 +92,19 @@ f32 Unk_00514870_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00514880
 void SeekSixAt514880::Update(f32 dt) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuSinApprox(0);
+    NuCosApprox(0);
+    NuVec4Copy(0, 0);
+    NuVecScaleInline(0, 0, 0);
+    NuVecAddInline(0, 0, 0);
+    NuVecSubInline(0, 0, 0);
+    NuMtxSetTransInline(0, 0);
+    NuMtxSetDiagonalInline(0, 0);
+    NuMtxMulAffineInline(0, 0, 0);
+  }
   f32 bestVal = 0.0f;
   i32 i;
   dt = dt * 100.0;

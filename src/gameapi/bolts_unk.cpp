@@ -1299,9 +1299,6 @@ struct NETMESSAGE {
   }
 };
 
-// Keeps the header-static copy above alive until its real caller is found.
-void Unk_InlineUser_bolts_unk(f32 *v) { NuVec4Copy(v + 4, v); }
-
 struct BoltPart_s {
   u8 pad0[0x30];
   NUVEC position; // 0x30
@@ -1357,6 +1354,11 @@ BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
 // FUNCTION: LEGOBATMAN 0x005e8210
 void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal,
                            u8 *processed) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Copy(0, 0);
+  }
   BoltTypeKw_s *type = bolt->type;
   NUVEC reflected;
   NUVEC position;

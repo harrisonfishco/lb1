@@ -2973,6 +2973,11 @@ PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
 
 // FUNCTION: LEGOBATMAN 0x0052e2d0
 void CD3DCore::FUN_0052e2d0() {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    ((PC_DEVICE_BACKEND *)0)->SupportsMultisample(0);
+  }
   u32 total = d3d->GetAdapterModeCount(0, D3DFMT_X8R8G8B8);
   D3DDISPLAYMODE *all_modes = new D3DDISPLAYMODE[total];
   f0 = 0;
@@ -3048,7 +3053,4 @@ void Unk_0052e500(char *unused) {}
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 #pragma inline_depth(0)
-bool Unk_InlineUser_0052a240(PC_DEVICE_BACKEND *b) {
-  return b->SupportsMultisample(0);
-}
 #pragma inline_depth()

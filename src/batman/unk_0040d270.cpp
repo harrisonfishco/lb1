@@ -72,9 +72,6 @@ static f32 NuFsign(f32 f);
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x0040d4b0
 static i16 NuACos(f32 cos);
-// Keeps NuACos alive until its callers are in this file.
-i32 Unk_InlineUser_0040d4b0(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
-
 // FUNCTION: LEGOBATMAN 0x0040d4e0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0040d5a0
@@ -147,6 +144,11 @@ struct Batarang40d670 {
 
 // FUNCTION: LEGOBATMAN 0x0040d670
 static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuACos(0);
+  }
   i32 limit = 5;
   if (selected == 0)
     return 0;

@@ -608,13 +608,6 @@ void MenuReset(void) {
   Unk_0051fd10(-1);
 }
 
-// Keeps Unk_006bed90 alive and static; no caller is recorded.
-const char *Unk_InlineUser_006bed90(i32 *ids) {
-  const char *a = Unk_006bed90(ids[0]);
-  const char *b = Unk_006bed90(ids[1]);
-  return a != 0 ? a : b;
-}
-
 extern i32 saveload_slotused[6];
 
 // GLOBAL: LEGOBATMAN 0x00ad7368
@@ -632,6 +625,11 @@ extern i32 MENUSFX_MENUBACK;
 
 // FUNCTION: LEGOBATMAN 0x006bf590
 void MenuRegisterSoundFX(int a, int b, int c, int d) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_006bed90(0);
+  }
   MENUSFX_MENUMOVE = a;
   g_unk0099e394 = b;
   MENUSFX_MENUBACK = c;

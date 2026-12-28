@@ -594,12 +594,14 @@ static void NuVec4Set696220(f32 *v, f32 x, f32 y, f32 z, f32 w) {
   v[3] = w;
 }
 
-// Keeps NuVec4Set696220 alive and static until its caller is matched.
-void Unk_InlineUser_00696220(f32 *v, f32 a) { NuVec4Set696220(v, a, a, a, a); }
-
 // Takes lo in eax and hi in edx.
 // FUNCTION: LEGOBATMAN 0x00696240
 static i32 Unk_00696240(i32 value, i32 lo, i32 hi) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Set696220(0, 0, 0, 0, 0);
+  }
   return value < lo ? lo : value > hi ? hi : value;
 }
 

@@ -214,11 +214,6 @@ static i32 Unk_006fce70(const u8 *a, const u8 *b) {
   return 1;
 }
 
-// Keeps Unk_006fce70 alive until its real caller is matched.
-i32 Unk_InlineUser_006fce70(const u8 *a, const u8 *b) {
-  return Unk_006fce70(a, b) + Unk_006fce70(b + 16, a + 16);
-}
-
 // FUNCTION: LEGOBATMAN 0x006fcea0
 void Unk_006fcea0(...) {}
 
@@ -238,11 +233,6 @@ static __declspec(noinline) void Unk_006fcee0(NUMTX *mtx, NUVEC *eye,
   NuMtxLookAtD3D(mtx, eye, center, up);
 }
 
-// Keeps Unk_006fcee0 alive and static until its caller is in this file.
-void Unk_InlineUser_006fcee0(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
-  Unk_006fcee0(mtx, eye, center, up);
-}
-
 void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
                             f32 *zFar);
 
@@ -251,15 +241,6 @@ static __declspec(noinline) void
 Nu3dIncludesMtxGetPerspective(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
                               f32 *zFar) {
   NuMtxGetPerspectiveD3D(mtx, fovy, aspect, zNear, zFar);
-}
-
-// Keeps Nu3dIncludesMtxGetPerspective alive until its real caller is matched.
-void Unk_InlineUser_006fcf00(NUMTX *mtx) {
-  f32 fovy;
-  f32 aspect;
-  f32 zNear;
-  f32 zFar;
-  Nu3dIncludesMtxGetPerspective(mtx, &fovy, &aspect, &zNear, &zFar);
 }
 
 // GLOBAL: LEGOBATMAN 0x029f3f9c
@@ -306,11 +287,6 @@ static i32 Unk_006fd2e0(NUVEC *colour) {
   return ((i32 (*)(const NUVEC *))NuRndrSetAmbientLightPS)(colour);
 }
 
-// Keeps Unk_006fd2e0 alive until its real caller is matched.
-void Unk_InlineUser_006fd2e0(NUVEC *a, NUVEC *b) {
-  Unk_006fd2e0(a);
-  Unk_006fd2e0(b);
-}
 i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -329,11 +305,6 @@ static void Unk_006fd310(NUVEC *direction, NUVEC4 *intensity) {
     g_unk029f1bfc = 0;
   }
   NuRndrSetSpecularLightPS(direction, intensity);
-}
-
-// Keeps Unk_006fd310 alive until its real caller is matched.
-void Unk_InlineUser_006fd310(NUVEC *direction, NUVEC4 *intensity) {
-  Unk_006fd310(direction, intensity);
 }
 
 #define NU_FABS_STORE(destination, source)                                     \
@@ -380,12 +351,6 @@ static void AnimQuatAlign(f32 *quat, const f32 *reference) {
   }
 }
 
-// Keeps AnimQuatAlign (and Vec4Dot) alive, emitted out-of-line with the
-// original's convention, until its real caller is matched.
-void Unk_InlineUser_006fd560(f32 *quat, const f32 *reference) {
-  AnimQuatAlign(quat, reference);
-}
-
 // FUNCTION: LEGOBATMAN 0x006fd5b0
 // from saga-pc nu2api/nu3d_includes.cpp (AnimQuatLerp)
 static void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
@@ -393,13 +358,6 @@ static void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
                _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(b), _mm_load_ps(a)),
                                      _mm_set1_ps(fraction)),
                           _mm_load_ps(a)));
-}
-
-// Keeps AnimQuatLerp alive, emitted out-of-line with the original's
-// convention, until its real caller is matched.
-void Unk_InlineUser_006fd5b0(f32 *out, const f32 *a, const f32 *b,
-                             f32 fraction) {
-  AnimQuatLerp(out, a, b, fraction);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd5e0
@@ -410,12 +368,6 @@ static void VuVecNormaliseSse(f32 *out, f32 *src_) {
   t = _mm_add_ps(_mm_shuffle_ps(t, t, 0xb1), t);
   __m128 inv = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity), _mm_sqrt_ss(t));
   _mm_store_ps(out, _mm_mul_ps(_mm_shuffle_ps(inv, inv, 0), v));
-}
-
-// Keeps VuVecNormaliseSse alive, emitted out-of-line with the original's
-// convention, until its real caller is matched.
-void Unk_InlineUser_006fd5e0(f32 *out, f32 *src_) {
-  VuVecNormaliseSse(out, src_);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd630
@@ -469,12 +421,6 @@ static void NuVec4AbsPrivate(f32 *out, const f32 *in) {
   NuVec4FabsStore(out[1], in[1]);
   NuVec4FabsStore(out[2], in[2]);
   NuVec4FabsStore(out[3], in[3]);
-}
-
-// Keeps NuVec4AbsPrivate alive, emitted out-of-line with the original's
-// convention, until its caller (0x00720f40) can call it across files.
-void Unk_InlineUser_006fd730(f32 *out, const f32 *in) {
-  NuVec4AbsPrivate(out, in);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd790
@@ -544,22 +490,9 @@ static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
   output->y = y;
 }
 
-// Keeps Unk_006fd8f0 alive and static until its caller is in this file.
-void Unk_InlineUser_006fd8f0(NUVEC *output, const NUVEC *input,
-                             const NUMTX *matrix) {
-  Unk_006fd8f0(output, input, matrix);
-  Unk_006fd8f0(output + 1, input + 1, matrix + 1);
-}
-
 // FUNCTION: LEGOBATMAN 0x006fd950
 static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
   NuMtxMulArrayVU0(out, left, right, count);
-}
-
-// Keeps Unk_006fd950 alive and static until its caller is in this file.
-void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
-  Unk_006fd950(out, left, right, count);
-  Unk_006fd950(out + 1, left + 1, right + 1, count);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd970
@@ -686,11 +619,6 @@ static __declspec(noinline) void Nu3dIncludesVecNeg(NUVEC *destination,
   destination->x = -source->x;
   destination->y = -source->y;
   destination->z = -source->z;
-}
-
-// Keeps Nu3dIncludesVecNeg alive and static until its caller is in this file.
-void Unk_InlineUser_006fd4b0(NUVEC *destination, const NUVEC *source) {
-  Nu3dIncludesVecNeg(destination, source);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd4d0
@@ -849,12 +777,6 @@ static __declspec(noinline) i32 Unk_006fddd0(const Unk_006fddd0_s *left,
   return left->a == right->a && left->b == right->b;
 }
 
-// Keeps Unk_006fddd0 alive and static until its caller is in this file.
-i32 Unk_InlineUser_006fddd0(const Unk_006fddd0_s *left,
-                            const Unk_006fddd0_s *right) {
-  return Unk_006fddd0(left, right);
-}
-
 // FUNCTION: LEGOBATMAN 0x006fddf0
 void __fastcall Unk_006fddf0(nueffecttex_s *tex) { NuEffectTexDestroy(tex); }
 
@@ -917,9 +839,6 @@ static __declspec(noinline) void FUN_006fdec0(i32 p) {
   FUN_00692d70(0x11, 0, 1, p);
 }
 
-// Keeps FUN_006fdec0 alive and static until its caller is in this file.
-void Unk_InlineUser_006fdec0(i32 p) { FUN_006fdec0(p); }
-
 struct NuTexMat16;
 // GLOBAL: LEGOBATMAN 0x00b109d0
 extern NuTexMat16 g_unk00b109d0;
@@ -950,9 +869,6 @@ static void Unk_006fdf00(const NUVEC4 *tint) {
   g_rndr_b109c0 = *tint;
   ((void (*)(i32, i32))FUN_00692d10)(0x37, (i32)&tint->x);
 }
-
-// Keeps Unk_006fdf00 alive until its real caller is matched.
-void Unk_InlineUser_006fdf00(const NUVEC4 *tint) { Unk_006fdf00(tint); }
 
 // GLOBAL: LEGOBATMAN 0x009a1a7c
 extern i32 g_unk009a1a7c;
@@ -993,9 +909,6 @@ static void Unk_006fdf30(i32 mode) {
     break;
   }
 }
-
-// Keeps Unk_006fdf30 alive and static until its real caller is matched.
-void Unk_InlineUser_006fdf30(i32 mode) { Unk_006fdf30(mode); }
 
 // FUNCTION: LEGOBATMAN 0x006fe030
 static void Unk_006fe030(i32 mode) {
@@ -1094,9 +1007,6 @@ static void Unk_006fe030(i32 mode) {
   }
 }
 
-// Keeps Unk_006fe030 alive and static until its real caller is matched.
-void Unk_InlineUser_006fe030(i32 mode) { Unk_006fe030(mode); }
-
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006fe2d0
 static void Unk_006fe2d0(i32 mode) {
@@ -1122,9 +1032,6 @@ static void Unk_006fe2d0(i32 mode) {
     break;
   }
 }
-
-// Keeps Unk_006fe2d0 alive until its real caller is matched.
-void Unk_InlineUser_006fe2d0(i32 mode) { Unk_006fe2d0(mode); }
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 PCDeviceStateCacheEnabled;
@@ -1169,9 +1076,6 @@ static void Unk_006fe360(i32 mode, u32 value) {
   g_unk009d6978.state_key = mode;
 }
 
-// Keeps Unk_006fe360 alive and static until its real caller is matched.
-void Unk_InlineUser_006fe360(i32 mode, u32 value) { Unk_006fe360(mode, value); }
-
 // FUNCTION: LEGOBATMAN 0x006fe480
 void Unk_006fe480(void) {}
 
@@ -1193,9 +1097,6 @@ static __declspec(noinline) void Unk_006fe4a0(i32 mode) {
   }
 }
 
-// Keeps Unk_006fe4a0 alive until its real caller is matched.
-void Unk_InlineUser_006fe4a0(i32 mode) { Unk_006fe4a0(mode); }
-
 i32 Unk_006e5eb0(void);
 
 struct Unk_006fe4e0_s {
@@ -1216,15 +1117,6 @@ static void Unk_006fe500(u32 reg, const f32 *data, i32 floats) {
 // FUNCTION: LEGOBATMAN 0x006fe520
 static void Unk_006fe520(u32 reg, const f32 *data, i32 floats) {
   PCDeviceSetPixelShaderConstantsF(reg, data, (floats + 3) / 4);
-}
-
-// Keeps Unk_006fe500 and Unk_006fe520 alive until their real callers are
-// matched.
-void Unk_InlineUser_006fe500(u32 reg, const f32 *data, i32 floats) {
-  Unk_006fe500(reg, data, floats);
-  Unk_006fe500(reg + 1, data + 4, floats + 1);
-  Unk_006fe520(reg, data, floats);
-  Unk_006fe520(reg + 1, data + 4, floats + 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fe540
@@ -1415,45 +1307,6 @@ void NuMainFilterGen::preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth) {
   }
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
-  v[3] = NuFdiv(a, v[4]);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_4_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
-  NuVecZeroInline(v + 80);
-}
-
-// Keeps the vector dot/magnitude copies above alive.
-void Unk_InlineUser_Dot_006fd6b0(f32 *v) {
-  v[12] = NuVecDotInline(v, v + 4);
-  v[13] = NuVecMagSqrInline(v);
-}
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_006fd4d0(f32 *v) {
-  NuVec4NormInline(v, v + 4);
-  NuVecCrossInline(v, v + 4, v + 8);
-  NuVecMinInline(v, v + 4, v + 8);
-  NuVecMaxInline(v, v + 4, v + 8);
-  NuVecMtxTransformInline(v, v + 4, v + 8);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006fd440(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006fdb00(f32 *v, i32 i) {
-  NuPrimPushCoordSystemInline(i);
-  NuPrimPopCoordSystemInline();
-}
-
 struct PC_POST_BUFFER_PROXY {
   i32 unk00;
   i32 kind;
@@ -1535,11 +1388,6 @@ extern i32 PS2_REZ_H;
 static __declspec(noinline) void Unk_006fec20(i32 *width, i32 *height) {
   *width = PS2_REZ_W;
   *height = PS2_REZ_H;
-}
-
-// Keeps Unk_006fec20 alive and static until its caller is in this file.
-void Unk_InlineUser_006fec20(i32 *width, i32 *height) {
-  Unk_006fec20(width, height);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fec40
@@ -2063,6 +1911,44 @@ inline Unk897c70Filter::Unk897c70Filter() {}
 
 // FUNCTION: LEGOBATMAN 0x006ff0d0
 void __fastcall Unk_006ff0d0(NuPostFilterGen *self) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_006fce70(0, 0);
+    Unk_006fcee0(0, 0, 0, 0);
+    Nu3dIncludesMtxGetPerspective(0, 0, 0, 0, 0);
+    Unk_006fd2e0(0);
+    Unk_006fd310(0, 0);
+    AnimQuatAlign(0, 0);
+    AnimQuatLerp(0, 0, 0, 0);
+    VuVecNormaliseSse(0, 0);
+    NuVec4AbsPrivate(0, 0);
+    Unk_006fd8f0(0, 0, 0);
+    Unk_006fd950(0, 0, 0, 0);
+    Nu3dIncludesVecNeg(0, 0);
+    Unk_006fddd0(0, 0);
+    FUN_006fdec0(0);
+    Unk_006fdf00(0);
+    Unk_006fdf30(0);
+    Unk_006fe030(0);
+    Unk_006fe2d0(0);
+    Unk_006fe360(0, 0);
+    Unk_006fe4a0(0);
+    Unk_006fe500(0, 0, 0);
+    Unk_006fe520(0, 0, 0);
+    NuVecZeroInline(0);
+    NuVecDotInline(0, 0);
+    NuVecMagSqrInline(0);
+    NuVec4NormInline(0, 0);
+    NuVecCrossInline(0, 0, 0);
+    NuVecMinInline(0, 0, 0);
+    NuVecMaxInline(0, 0, 0);
+    NuVecMtxTransformInline(0, 0, 0);
+    NuVec4ZeroW1Inline(0);
+    NuPrimPushCoordSystemInline(0);
+    NuPrimPopCoordSystemInline();
+    Unk_006fec20(0, 0);
+  }
   self->NuPostFilterGen::~NuPostFilterGen();
 }
 
@@ -3185,5 +3071,4 @@ void Unk897c70Filter::reset() {}
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 #pragma inline_depth(0)
-NuPostFilterGen *Unk_InlineUser_006ff0b0() { return new Unk897c70Filter; }
 #pragma inline_depth()

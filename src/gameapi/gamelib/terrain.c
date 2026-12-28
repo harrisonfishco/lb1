@@ -9930,9 +9930,15 @@ i32 TerrainSkinCreateInfo(NUMTX *matrix, void *blend, void *sample_rows,
   return CurTerr->group_count - 1;
 }
 
+static void Unk_00579690(f32 *dst);
+
 // FUNCTION: LEGOBATMAN 0x00578fe0
 i32 TerrainSkinCreateInfoCurrent(NUMTX *matrix, void *blend, void *sample_rows,
                                  f32 scale, i32 source_scene_index, i16 mode) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00579690(0);
+  }
   return TerrainSkinCreateInfo(matrix, blend, sample_rows, scale,
                                source_scene_index, mode, CurTerr);
 }
@@ -10154,9 +10160,6 @@ extern struct numtx_s vumtx_identity;
 static void Unk_00579690(f32 *dst) {
   NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
 }
-
-// Keeps Unk_00579690 alive until its callers are in this file.
-void Unk_InlineUser_00579690(f32 *dst) { Unk_00579690(dst); }
 
 // FUNCTION: LEGOBATMAN 0x005796a0
 void RegisterSounds(SOUND_REGISTRY *registry) {

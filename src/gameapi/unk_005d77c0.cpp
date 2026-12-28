@@ -147,26 +147,18 @@ static Unk5d7ee0Node *StreakHeaderAlloc(void) {
   return header;
 }
 
-// Keeps the streak list helpers above alive and static until their real
-// callers are matched.
-void Unk_InlineUser_005d77e0(Unk5d7ee0Node **handle, Unk5d7ee0Child *node,
-                             Unk5d7ee0Node *header) {
-  StreakNodeFree(node, header);
-  StreakNodeFree(header->child, header);
-  *handle = StreakHeaderAlloc();
-  StreakNodeAlloc(*handle);
-  StreakNodeAlloc(header);
-  StreakHeaderFree(header);
-  StreakHeaderFree(*handle);
-  *handle = StreakHeaderAlloc();
-}
-
 // from saga-pc legoapi/streaks.cpp
 // FUNCTION: LEGOBATMAN 0x005d78d0
 static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
                                      NUVEC *start_tangent, NUVEC *end_tangent,
                                      i32 negate_start, i32 negate_end,
                                      f32 amount) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    StreakNodeFree(0, 0);
+    StreakHeaderFree(0);
+  }
   NUVEC negative_start;
   NUVEC negative_end;
   NUVEC control_a;

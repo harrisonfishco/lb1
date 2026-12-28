@@ -476,29 +476,6 @@ static void NuPrim2DAddCLR(u32 c);
 // FUNCTION: LEGOBATMAN 0x00795ce0
 static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00795900(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[5] = (f32)NuAngSubInline(i, (i32)a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVec4ZeroW1Inline(v + 12);
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-  NuVecScaleInline(v + 8, v, a);
-  v[6] = NuVecDotInline(v, v + 4);
-  v[7] = NuVecMagSqrInline(v);
-  v[48] = NuVecMagInline(v);
-  NuMtxCopyInline(v + 32, v + 16);
-  NuVecMtxTransformInline(v, v + 4, v + 8);
-  NuMtxSetTransInline(v + 16, v);
-  v[49] = NuMtxGetTransInline(v + 32)[0];
-}
-
 #define EDDRAW_PRIM_TRIANGLES 3
 
 #define EDDRAW_PRIM_LINES 2
@@ -602,6 +579,13 @@ struct EdString { // size 0x4
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00795df0
 char *EdString::GetText() {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    NuVec4ZeroW1Inline(0);
+    NuVecMtxTransformInline(0, 0, 0);
+    NuMtxSetTransInline(0, 0);
+    NuMtxGetTransInline(0);
+  }
   if (data != NULL) {
     return data + 1;
   }
@@ -2101,12 +2085,6 @@ static __forceinline f32 VuVecMagnitude(VuVec &vector) {
   return NuFsqrt(squared);
 }
 
-// Keeps Unk_007a4640 alive and static until its caller is in this file.
-void Unk_InlineUser_007a4640(f32 *out, const f32 *v) {
-  Unk_007a4640(out, v[0], v[1], v[2], v[3]);
-  Unk_007a4640(out + 4, v[4], v[5], v[6], v[7]);
-}
-
 // FUNCTION: LEGOBATMAN 0x007965b0
 void LevelEditor::SetMultiLoadActive(u8 value) { multi_load_active = value; }
 
@@ -2118,6 +2096,10 @@ void LevelEditor::SetDestroyingObjects(u8 value) { destroying_objects = value; }
 
 // FUNCTION: LEGOBATMAN 0x007965e0
 void LevelEditor::SetCurrentEditor(BaseEditor *editor) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_007a4640(0, 0, 0, 0, 0);
+  }
   current_editor = editor;
 }
 

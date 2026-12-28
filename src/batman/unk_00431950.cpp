@@ -1357,13 +1357,6 @@ static void InitOptionsSaveDefaults_00431d20(Unk431d20Options *options) {
   options->brightness = 10;
 }
 
-// Keeps InitOptionsSaveDefaults_00431d20 alive and static until its caller is
-// in this file.
-void Unk_InlineUser_00431d20(Unk431d20Options *a, Unk431d20Options *b) {
-  InitOptionsSaveDefaults_00431d20(a);
-  InitOptionsSaveDefaults_00431d20(b);
-}
-
 // FUNCTION: LEGOBATMAN 0x00431d70
 i32 GetGameU16_00431d70() { return (*(EpisodeCheckGame **)&Game_)->v; }
 
@@ -1480,6 +1473,11 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
 
 // FUNCTION: LEGOBATMAN 0x00431d80
 void InitGameBeforeConfig(void) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    InitOptionsSaveDefaults_00431d20(0);
+  }
   if (g_unk00a96070 != 0) {
     NuStrCpy(g_unk009cabdc, "BESLES-55135");
     g_unk00a95fe4 = 0.02f;

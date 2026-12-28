@@ -216,14 +216,6 @@ static void NuPrimPushCoordSystemInline(i32 cs);
 // FUNCTION: LEGOBATMAN 0x004dbd80
 static void NuPrimPopCoordSystemInline(void);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004dbbc0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 void Arcade_ResetPanel();
 
 extern f32 BuildUpScale;
@@ -566,13 +558,6 @@ static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
   *blue = menu_flash != 0 ? g_unk00943848 : g_unk0094383c;
 }
 
-// Keeps GetHubPromptColour alive and static (the exe has no direct call to it).
-void Unk_InlineUser_004dc880(i32 *a, i32 *b, i32 *c) {
-  GetHubPromptColour(a, b, c);
-  GetHubPromptColour(b, c, a);
-  GetHubPromptColour(c, a, b);
-}
-
 // FUNCTION: LEGOBATMAN 0x004dc8e0
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
                            i32 back0, i32 alternate0, i32 selecting0,
@@ -743,6 +728,12 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
 
 // FUNCTION: LEGOBATMAN 0x004dd510
 void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuCosApprox(0);
+    GetHubPromptColour(0, 0, 0);
+  }
   char time_buf[256];
   char text[256];
   Text_MakeTime(time, show_hours, 1, 1, time_buf);

@@ -77,11 +77,6 @@ static void FUN_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
   NuRndrSetSpecularLightPS(direction, intensity);
 }
 
-// Keeps FUN_005a1670 alive and static until its caller is in this file.
-void Unk_InlineUser_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
-  FUN_005a1670(direction, intensity);
-}
-
 // GLOBAL: LEGOBATMAN 0x0095f630
 static i32 g_unk0095f630 = 10;
 // GLOBAL: LEGOBATMAN 0x0095f634
@@ -104,6 +99,11 @@ struct GAMECAMERA_s;
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x005a1720
 void CamResetFloats_005a1720(GAMECAMERA_s *cam_) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    FUN_005a1670(0, 0);
+  }
   GAMECAMERA_s *cam = (GAMECAMERA_s *)cam_;
   if (cam == 0) {
     cam = GameCam;

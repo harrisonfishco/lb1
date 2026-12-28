@@ -1243,25 +1243,3 @@ void WorldMap::Render() {
   depth += 0.05f;
   RenderOverlay();
 }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_worldmap_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_worldmap_unk(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_00518380(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}

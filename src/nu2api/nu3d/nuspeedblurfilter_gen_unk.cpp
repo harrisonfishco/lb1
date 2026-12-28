@@ -103,5 +103,4 @@ struct __declspec(align(16)) NuSpeedBlurConstants {
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 #pragma inline_depth(0)
-NuPostFilterGen *Unk_InlineUser_00701bf0() { return new NuSpeedBlurFilterGen; }
 #pragma inline_depth()

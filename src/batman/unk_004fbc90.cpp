@@ -92,12 +92,6 @@ static void FUN_004fbfe0(numtx_s *m, i32 x, i32 y) {
   FUN_006921e0(m, angles);
 }
 
-// Keeps FUN_004fbfe0 alive and static until its caller is in this file.
-void Unk_InlineUser_004fbfe0(numtx_s *m, i32 *a, i32 *b) {
-  FUN_004fbfe0(m, a[0], b[0]);
-  FUN_004fbfe0(m, a[1], b[1]);
-}
-
 // FUNCTION: LEGOBATMAN 0x004fc010
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x004fc030
@@ -113,21 +107,14 @@ static void NuMtxSetRotationYInline(f32 *m, i32 a);
 // FUNCTION: LEGOBATMAN 0x004fc1a0
 static void NuMtxRotateYInline(f32 *m, i32 a);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004fbc90(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc2a0
 extern "C" void InitTorpedoPackets(void) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_004fbfe0(0, 0, 0);
+    NuVec4Copy(0, 0);
+  }
   memset(TorpedoPackets, 0, sizeof(TorpedoPackets));
 }
 
@@ -187,15 +174,13 @@ static void *FUN_004fc380(Unk004fc380Obj *obj) {
   return GetTurretTorpedoPacket();
 }
 
-// Keeps FUN_004fc380 alive and static (its caller is unknown).
-void *Unk_InlineUser_004fc380(Unk004fc380Obj *a, Unk004fc380Obj *b) {
-  void *first = FUN_004fc380(a);
-  return first != NULL ? FUN_004fc380(b) : first;
-}
-
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc3a0
 void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_004fc380(0);
+  }
   i32 index;
   if (packet == NULL || count == 0) {
     return;
@@ -1274,11 +1259,12 @@ static __declspec(noinline) void Unk_004fe0b0(f32 *dst) {
   NuMtxCopyInline(dst, (f32 *)&vumtx_identity);
 }
 
-// Keeps Unk_004fe0b0 alive and static until its caller is in this file.
-void Unk_InlineUser_004fe0b0(f32 *dst) { Unk_004fe0b0(dst); }
-
 // FUNCTION: LEGOBATMAN 0x004fe0c0
 void TorpedoCode(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_004fe0b0(0);
+  }
   if (obj->packet == NULL) {
     return;
   }

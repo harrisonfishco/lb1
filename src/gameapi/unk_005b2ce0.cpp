@@ -92,9 +92,6 @@ static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
   return NuSpecialExistsFn(special) != 0;
 }
 
-// Keeps the header-static copy above alive until its real caller is found.
-void Unk_InlineUser_005b2ce0(f32 *v) { NuVec4Copy(v + 4, v); }
-
 typedef struct SPINNERARM_s {
   numtx_s mtx;     // 0x00
   i16 platform_id; // 0x40
@@ -208,6 +205,11 @@ struct Unk5b2ff0Obj {
 
 // FUNCTION: LEGOBATMAN 0x005b2ff0
 static void FUN_005b2ff0(Unk5b2ff0Obj *o) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Copy(0, 0);
+  }
   nuvec_s min;
   nuvec_s max;
   nuvec_s min2;

@@ -492,12 +492,6 @@ static void TagGetPoint(GameObject_s *object, nuvec_s *point, f32 height) {
   point->y = lower + (object->collision_max.y - lower) * height;
 }
 
-// Keeps TagGetPoint alive and static until its callers are in this file.
-void Unk_InlineUser_00638040(GameObject_s **objects, nuvec_s *points, f32 h) {
-  TagGetPoint(objects[0], &points[0], h);
-  TagGetPoint(objects[1], &points[1], h);
-}
-
 // from saga-pc legoapi/tagging.cpp
 // FUNCTION: LEGOBATMAN 0x00638080
 void Tag_ResetTransfers(void) {

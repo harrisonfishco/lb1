@@ -12,13 +12,6 @@
 // FUNCTION: LEGOBATMAN 0x0060ce80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0060ce80(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[0] = NuSinApprox(i);
-}
-
 struct PlayerView_0060cfb0;
 extern GameObject_s *Player[8];
 
@@ -57,6 +50,11 @@ extern MENUFNINFO MenuInfo[0x64];
 
 // FUNCTION: LEGOBATMAN 0x0060cee0
 i32 GetMenuID() {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuSinApprox(0);
+  }
   i16 menu = GameMenu[g_unk0099e384].menu;
   if (menu == -1) {
     return -1;

@@ -265,15 +265,14 @@ static void Unk_0066e890(Unk66e8b0Ent *e) {
   e->f28 = -1;
 }
 
-// Keeps Unk_0066e890 alive and static until its caller is in this file.
-void Unk_InlineUser_0066e890(Unk66e8b0Ent *e) {
-  Unk_0066e890(e);
-  Unk_0066e890(e + 1);
-}
-
 // FUNCTION: LEGOBATMAN 0x0066e8b0
 Unk66e8b0Ent *Plug_FindNearest(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
                                i32 filter, u32 mask, Unk66e8b0Ent *only) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_0066e890(0);
+  }
   f32 best = 1e9f;
   Unk66e8b0Ent *result = 0;
   if (list != 0) {

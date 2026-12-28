@@ -162,12 +162,6 @@ static void NuPrimPushCoordSystemInline(i32 cs);
 // FUNCTION: LEGOBATMAN 0x005262f0
 static void NuPrimPopCoordSystemInline(void);
 
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005262e0(f32 *v, i32 i) {
-  NuPrimPushCoordSystemInline(i);
-  NuPrimPopCoordSystemInline();
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/hardware_dispatch.cpp
 // FUNCTION: LEGOBATMAN 0x00526310
@@ -222,6 +216,12 @@ i32 Unk_00526380_s::IsOne() const { return value == 1; }
 // from saga-pc nu2api/pc_window.cpp
 // FUNCTION: LEGOBATMAN 0x00526390
 extern "C" void RegisterWindowCallback(PcWindowCallback callback) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuPrimPushCoordSystemInline(0);
+    NuPrimPopCoordSystemInline();
+  }
   g_pcWindowCallbacks[g_pcWindowCallbackCount++] = callback;
 }
 

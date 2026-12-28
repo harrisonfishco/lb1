@@ -3007,12 +3007,6 @@ void UpdateGameObjects(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x00443b90
 void Unk_00443b90(void) {}
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_3_players_unk(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-}
-
 // GLOBAL: LEGOBATMAN 0x00960308
 extern i32 pause_i_pad;
 // GLOBAL: LEGOBATMAN 0x00960480

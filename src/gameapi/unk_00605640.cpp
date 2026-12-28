@@ -81,9 +81,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006056f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copy above alive until its real caller is found.
-f32 Unk_InlineUser_006056e0(i32 i) { return NuCosApprox(i); }
-
 typedef struct WHIPPER_s {
   char name[0x10];  // 0x00
   nuvec_s position; // 0x10
@@ -124,6 +121,11 @@ extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x00605710
 static void Whipper_RestartSfx(WHIPPER *whipper) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuCosApprox(0);
+  }
   if (whipper->sfx != -1) {
     DeletePlatinst(whipper->sfx);
     whipper->sfx = -1;

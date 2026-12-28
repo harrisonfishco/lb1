@@ -306,8 +306,6 @@ static __declspec(noinline) i32 Unk_005838c0(NUVEC *colour) {
   return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)(colour);
 }
 
-// Keeps Unk_005838c0 alive and static until its caller is matched.
-i32 Unk_InlineUser_005838c0(NUVEC *colour) { return Unk_005838c0(colour); }
 // FUNCTION: LEGOBATMAN 0x005838f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -1517,12 +1515,15 @@ static __declspec(noinline) void FUN_00585f90(f32 *dst) {
   NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
 }
 
-// Keeps FUN_00585f90 alive and static; no caller is known.
-void Unk_InlineUser_00585f90(f32 *dst) { FUN_00585f90(dst); }
-
 // from saga-pc gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00585fa0
 PART_s *AddPart(AddPartParams *parameters) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_005838c0(0);
+    FUN_00585f90(0);
+  }
   NUVEC forward = {0.0f, 0.0f, -1.0f};
   PartX *part;
   i32 scanned;

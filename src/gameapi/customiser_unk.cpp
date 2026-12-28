@@ -283,9 +283,6 @@ static __declspec(noinline) i32 *Unk_0060fdd0(Unk_0060fdd0_s *p) {
   return &p->value;
 }
 
-// Keeps Unk_0060fdd0 alive and static until its caller is in this file.
-i32 *Unk_InlineUser_0060fdd0(Unk_0060fdd0_s *p) { return Unk_0060fdd0(p); }
-
 // Like the header's VuVec (16 bytes, 16-aligned).
 struct __declspec(align(16)) CustomiserVec {
   f32 x, y, z, w;
@@ -335,6 +332,11 @@ struct __declspec(align(16)) CustomiserVec {
 
 // FUNCTION: LEGOBATMAN 0x0060fe00
 PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_0060fdd0(0);
+  }
   NuVec4Set(&x, vector.x, vector.y, vector.z, vector.w);
 }
 

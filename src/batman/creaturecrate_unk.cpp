@@ -86,14 +86,6 @@ i32 FUN_0043aae0(CC_Part_s *part) {
   return 1;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_creaturecrate_unk(f32 *v, f32 a, i32 i) {
-  v[3] = NuFdiv(a, v[4]);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 struct CC_AddPart_s {
   numtx_s *matrix;
   u32 pad4;
@@ -142,6 +134,12 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x0043ab10
 void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuFdiv(0, 0);
+    NuCosApprox(0);
+  }
   nuvec_s velocity = {0.0f, 0.0f, 0.0f};
   numtx_s matrix;
   CC_AddPart_s parameters;

@@ -44,14 +44,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005f7840
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005f7790(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // from saga-pc legoapi/parts.c
 // FUNCTION: LEGOBATMAN 0x005f7860
 void InitPartTable(char **names) {

@@ -114,17 +114,6 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
 // FUNCTION: LEGOBATMAN 0x005fcf70
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005fcc40(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
-
 typedef struct ZIPUP_s {
   numtx_s lower_mtx;             // 0x00
   numtx_s upper_mtx;             // 0x40
@@ -637,9 +626,6 @@ static __declspec(noinline) i32 Unk_005fd970(Unk5fd7a0Ent *e) {
   return ~(e->flags >> 8) & 1;
 }
 
-// Keeps Unk_005fd970 alive and static until its caller is matched.
-i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e) { return Unk_005fd970(e); }
-
 // GLOBAL: LEGOBATMAN 0x0096055c
 extern i32 g_unk0096055c; // the zipup special move
 // GLOBAL: LEGOBATMAN 0x00960ddc
@@ -667,6 +653,12 @@ static inline i32 ZipUpFree(ZIPUP *zipup) {
 // FUNCTION: LEGOBATMAN 0x005fd990
 void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                   u32 jump_pressed) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Copy(0, 0);
+    Unk_005fd970(0);
+  }
   ZipUpMoveObj *object;
   nuvec_s delta;
   nuvec_s offset;

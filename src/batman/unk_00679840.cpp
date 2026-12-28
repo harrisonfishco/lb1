@@ -935,6 +935,19 @@ struct WorldMapInfoView {
 
 // FUNCTION: LEGOBATMAN 0x0067a590
 void WorldMapBase::parse_location(NUFPAR *fp) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Copy(0, 0);
+    NuVecScaleInline(0, 0, 0);
+    NuVecMagInline(0);
+    NuVecAddInline(0, 0, 0);
+    NuVecSubInline(0, 0, 0);
+    NuVecMagSqrInline(0);
+    NuVecMinInline(0, 0, 0);
+    NuVecMaxInline(0, 0, 0);
+    NuVec4ZeroW1Inline(0);
+  }
   WorldMapBase *map = pCurrentLoadDataMap;
   WorldMapInfoView *info = (WorldMapInfoView *)&map->i360;
   WorldMapLocation *loc = &info->locations[info->count];
@@ -986,38 +999,6 @@ void WorldMapBase::parse_location(NUFPAR *fp) {
     }
   }
 }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_00679840(f32 *v, f32 a, i32 i) {
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_unk_00679840(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_00678bf0(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}
-
-// Keeps the vector dot/magnitude copies above alive.
-void Unk_InlineUser_Dot_00678c50(f32 *v) { v[13] = NuVecMagSqrInline(v); }
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_00678cb0(f32 *v) {
-  NuVecMinInline(v, v + 4, v + 8);
-  NuVecMaxInline(v, v + 4, v + 8);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00678be0(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
 
 // FUNCTION: LEGOBATMAN 0x0067a7e0
 void Unk_0067a7e0(void) {}

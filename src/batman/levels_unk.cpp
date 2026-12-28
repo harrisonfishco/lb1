@@ -1781,6 +1781,10 @@ extern const f32 g_unk0085caec;
 
 // FUNCTION: LEGOBATMAN 0x00517f60
 void ShopComputer::Render() {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    NuVecScaleInline(0, 0, 0);
+  }
   char *base = (char *)this;
   depth = 0.0f;
   if (villain_mode != 0) {
@@ -1892,23 +1896,6 @@ void LC_AL_music_other(NUFPAR *parser);
 void LC_AL_sfx_ambient(NUFPAR *parser);
 void LC_AL_conveyor(NUFPAR *fp);
 void LC_AL_char_clip_dist(NUFPAR *parser);
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_levels_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  NuVec4Copy(v + 4, v);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00512800(f32 *v, i32 i) {
-  NuMtxSetTransInline(v + 16, v);
-}
 
 extern nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[59];
 

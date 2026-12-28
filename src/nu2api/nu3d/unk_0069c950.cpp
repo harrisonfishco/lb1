@@ -38,19 +38,14 @@ static i32 Unk_0069c990(Unk0069c990Table *table, i32 i) {
   return table->entries[i].index >= 0;
 }
 
-// Keeps Unk_0069c990 alive until its callers are in this file.
-i32 Unk_InlineUser_0069c990(Unk0069c990Table **tables, i32 *ids, i32 n) {
-  i32 count = 0;
-  for (i32 i = 0; i < n; i++) {
-    count += Unk_0069c990(tables[i], ids[i]);
-    count += Unk_0069c990(tables[i + 1], ids[i + 1]);
-  }
-  return count;
-}
-
 // from saga nu2api/nu3d/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x0069c9a0
 void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_0069c990(0, 0);
+  }
   shader->field0 = -1;
   shader->field1 = 0;
   shader->field3 = 0;

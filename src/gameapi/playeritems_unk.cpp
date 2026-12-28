@@ -189,12 +189,6 @@ static i32 Unk_005edb00(Unk5edb40Item *item) {
   return 0;
 }
 
-// Keeps Unk_005edb00 alive and static until its caller is in this file.
-void Unk_InlineUser_005edb00(Unk5edb40Item **items, i32 *out) {
-  out[0] = Unk_005edb00(items[0]);
-  out[1] = Unk_005edb00(items[1]);
-}
-
 // FUNCTION: LEGOBATMAN 0x005edb40
 static __declspec(noinline) i32 Unk_005edb40(Unk5edb40Item *item) {
   if (g_unk00aca8f8 != 0 &&
@@ -1697,12 +1691,6 @@ static void Unk_005f0ec0(Unk5f0ec0Obj *obj, Unk5f0ec0Type *type) {
 static void Unk_005f0f20(Unk5f0ec0Obj *obj) {
   GameAudio_PlaySfx(0x91, &obj->pos, GameAudio_GetPlrSfxBits(obj), 0);
   NewBuzzFrames((nupad_s *)(*obj->pad), 1, 0);
-}
-
-// Keeps Unk_005f0f20 alive and static until its caller is in this file.
-void Unk_InlineUser_005f0f20(Unk5f0ec0Obj **objs) {
-  Unk_005f0f20(objs[0]);
-  Unk_005f0f20(objs[1]);
 }
 
 // FUNCTION: LEGOBATMAN 0x005f0f60
@@ -5080,6 +5068,13 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
 // FUNCTION: LEGOBATMAN 0x005f56d0
 void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                   i32 mode) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_005edb00(0);
+    Unk_005f0f20(0);
+    NuVec4Copy(0, 0);
+  }
   i32 plug_flags = 0;
   i32 attack;
   i32 use;
@@ -5719,6 +5714,3 @@ struct AiAlertObj;
 i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
                           f32 gap);
 void NewRumble(nupad_s *pad, f32 strength, i32);
-
-// Keeps the header-static copy above alive until its real caller is found.
-void Unk_InlineUser_005edac0(f32 *v) { NuVec4Copy(v + 4, v); }

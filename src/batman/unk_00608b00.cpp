@@ -109,15 +109,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00608bd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00608b00(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 struct PUSHBOUNDS {
   nuvec_s min;
   nuvec_s max;
@@ -222,6 +213,11 @@ struct PushBlockDirView {
 
 // FUNCTION: LEGOBATMAN 0x00608bf0
 void PushBlock_SetDirection(PushBlockDirView *block, nuvec_s *v) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuFabs(0);
+  }
   if (block != NULL) {
     block->dir.x = -v->x;
     block->dir.y = -v->y;

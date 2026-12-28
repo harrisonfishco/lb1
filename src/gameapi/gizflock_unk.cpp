@@ -188,11 +188,6 @@ static f32 NuVecDistSqrUnk(f32 *v0, f32 *v1, f32 *d) {
   }
 }
 
-// Keeps NuVecDistSqrUnk alive and static until its caller is in this file.
-f32 Unk_InlineUser_00665b70(f32 *a, f32 *b, f32 *d) {
-  return NuVecDistSqrUnk(a, b, d) + NuVecDistSqrUnk(b, a, d);
-}
-
 f32 NuFParGetFloat(NUFPAR *parser);
 
 extern "C" f64 FUN_00742510(f64 x);
@@ -229,11 +224,6 @@ static __declspec(noinline) void FUN_00665d00(f32 *out, f32 *in, f32 s, f32 c) {
   out[2] = in[2] * c - in[0] * s;
   out[0] = x;
   out[1] = in[1];
-}
-
-// Keeps FUN_00665d00 alive and static; no caller is known.
-void Unk_InlineUser_00665d00(f32 *out, f32 *in, f32 s, f32 c) {
-  FUN_00665d00(out, in, s, c);
 }
 
 // FUNCTION: LEGOBATMAN 0x00665d40
@@ -279,9 +269,6 @@ static __declspec(noinline) f32 FUN_00665df0(f32 *a, f32 *b) {
   f32 r = a[0] * b[0] + a[2] * b[2];
   return r;
 }
-
-// Keeps FUN_00665df0 alive and static; no caller is known.
-f32 Unk_InlineUser_00665df0(f32 *a, f32 *b) { return FUN_00665df0(a, b); }
 
 // FUNCTION: LEGOBATMAN 0x00665e10
 static f32 FUN_00665e10(f32 *v) {
@@ -2625,20 +2612,19 @@ static __declspec(noinline) void FUN_0066ad20(numtx_s *m, nuvec_s *pos,
   m->m32 = pos->z;
 }
 
-// Keeps FUN_0066acd0 alive and static; no caller is known.
-void Unk_InlineUser_0066acd0(void *world, GIZFLOCK *f) {
-  FUN_0066acd0(world, f);
-}
-
-// Keeps FUN_0066ad20 alive and static; no caller is known.
-void Unk_InlineUser_0066ad20(numtx_s *m, nuvec_s *pos, f32 angle) {
-  FUN_0066ad20(m, pos, angle);
-}
-
 // Animates one flock's creature models (char special) or draws its creature
 // specials (extra special); the flock arrives in esi.
 // FUNCTION: LEGOBATMAN 0x0066ad60
 static void FUN_0066ad60(FlockDrawView *f) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVecDistSqrUnk(0, 0, 0);
+    FUN_00665d00(0, 0, 0, 0);
+    FUN_00665df0(0, 0);
+    FUN_0066acd0(0, 0);
+    FUN_0066ad20(0, 0, 0);
+  }
   Blk8 blks[5];
   ANIMPACKET_s full;
   numtx_s mtx;

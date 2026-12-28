@@ -324,15 +324,6 @@ static __declspec(noinline) const char *Unk_004b1a00(i32 index) {
   return g_pcStringTable[index];
 }
 
-// Keeps Unk_004b1a00 alive and static: it has no direct caller in the exe.
-const char *Unk_InlineUser_004b1a00(i32 *indices) {
-  const char *s = 0;
-  for (i32 i = 0; i < 4; i++) {
-    s = Unk_004b1a00(indices[i]);
-  }
-  return s;
-}
-
 // Draws pulsing menu text (colour and alpha lerp between two palettes).
 // FUNCTION: LEGOBATMAN 0x004b1a20
 static void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset,
@@ -577,11 +568,6 @@ static __declspec(noinline) f32 Unk_004b2250(OPTIONSSAVE_s *options) {
   return GameGetMusicVolume((OPTIONSSAVE_s *)((char *)&TempOptions));
 }
 
-// Keeps Unk_004b2250 alive and static: it has no direct caller in the exe.
-f32 Unk_InlineUser_004b2250(OPTIONSSAVE_s *options) {
-  return Unk_004b2250(options);
-}
-
 // FUNCTION: LEGOBATMAN 0x004b2270
 static f32 FUN_004b2270(OPTIONSSAVE_s *options) {
   f32 volume = OPTIONSMUSICVOLUME004B2250(options);
@@ -589,15 +575,16 @@ static f32 FUN_004b2270(OPTIONSSAVE_s *options) {
   return volume;
 }
 
-// Keeps FUN_004b2270 alive and static until its caller is in this file.
-void Unk_InlineUser_004b2270(OPTIONSSAVE_s *a, OPTIONSSAVE_s *b, f32 *out) {
-  out[0] = FUN_004b2270(a);
-  out[1] = FUN_004b2270(b);
-}
-
 // from saga-pc legogame/menu.cpp
 // FUNCTION: LEGOBATMAN 0x004b22b0
 void FUN_004b22b0(void) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_004b1a00(0);
+    Unk_004b2250(0);
+    FUN_004b2270(0);
+  }
   i32 parent = GetParentMenuID();
   if (parent == 2 || parent == 1) {
     *(OPTIONSSAVE_s *)((char *)&TempOptions) =

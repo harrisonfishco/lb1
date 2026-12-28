@@ -318,9 +318,6 @@ static __declspec(noinline) i32 FUN_00588f10(nuvec_s *colour) {
   return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)((NUVEC *)colour);
 }
 
-// Keeps FUN_00588f10 alive and static until its caller is in this file.
-void Unk_InlineUser_00588f10(nuvec_s *colour) { FUN_00588f10(colour); }
-
 // GLOBAL: LEGOBATMAN 0x029f1bdc
 extern NUVEC g_unk029f1bdc;
 // GLOBAL: LEGOBATMAN 0x029f1be8
@@ -2035,12 +2032,6 @@ static __declspec(noinline) void InsertAntiLight(RTL_LIGHT *light,
   }
 }
 
-// Keeps InsertAntiLight alive and static until its caller (0x58cc00) is in
-// this file.
-void Unk_InlineUser_0058c2b0(RTL_LIGHT *light, RTL_DATA *data, f32 strength) {
-  InsertAntiLight(light, data, strength);
-}
-
 // from saga-pc gameapi/rtl.cpp
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058c2d0
@@ -2065,6 +2056,12 @@ static f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data,
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058c410
 void rtlSetModifiers(f32 *values, char **names, i32 count) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    FUN_00588f10(0);
+    InsertAntiLight(0, 0, 0);
+  }
   modifiers = values;
   modifier_names = names;
   modifier_cnt = count > 32 ? 32 : count;

@@ -6,15 +6,6 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_00512530(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-}
-
 struct WORLDINFO_s;
 
 // Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).
@@ -38,6 +29,13 @@ void LoadScreenDisplay::Unk00512560() { depth += 0.05f; }
 // FUNCTION: LEGOBATMAN 0x00512580
 void LoadScreenDisplay::InitializePerm(char *name, variptr_u *buf,
                                        variptr_u *end) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuSinApprox(0);
+    NuCosApprox(0);
+    NuVec4Copy(0, 0);
+  }
   LoadSettings(name);
   InteractiveDisplay::InitializePerm(name, buf, end);
 }

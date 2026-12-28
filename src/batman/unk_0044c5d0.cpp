@@ -16,20 +16,6 @@ static void NuVecZeroInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x0044c6c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0044c5d0(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_0044c5d0(f32 *v, f32 a, i32 i) {
-  NuVecZeroInline(v + 80);
-}
-
 #include "../nu2api/numath/nurand.h"
 
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
@@ -57,6 +43,13 @@ extern i16 id_RIDDLER_GOON_GUN;
 
 // FUNCTION: LEGOBATMAN 0x0044c6f0
 u16 GetGenericGoon(i32 second, i32 random) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuSinApprox(0);
+    NuCosApprox(0);
+    NuVecZeroInline(0);
+  }
   i32 ids[3];
   i32 count;
 

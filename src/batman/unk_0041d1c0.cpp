@@ -517,16 +517,6 @@ static void NuMtxRotateYInline(f32 *m, i32 a);
 // FUNCTION: LEGOBATMAN 0x0041d680
 static void NuMtxRotateZInline(f32 *m, i32 a);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0041d1c0(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // Mac order: Collection_CheckDrivingVehicleFn, ..Floating.., ..Flying..,
 // VehicleArea_GetCollection, FixUpCharacters (after InitDefaultGame).
 
@@ -5222,9 +5212,6 @@ static __declspec(noinline) void Unk_00426fc0(f32 *dst) {
   NuMtxCopyInline(dst, (f32 *)&vumtx_identity);
 }
 
-// Keeps Unk_00426fc0 alive and static until its caller is in this file.
-void Unk_InlineUser_00426fc0(f32 *dst) { Unk_00426fc0(dst); }
-
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x0096069c
@@ -5241,6 +5228,12 @@ void ResetCoinPacket(COINPACKET_s *packet);
 
 // FUNCTION: LEGOBATMAN 0x00426fd0
 void ResetPlayerMoves(GameObject_s *object_) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Copy(0, 0);
+    Unk_00426fc0(0);
+  }
   char *object = (char *)object_;
   char *character_data;
   FUN_00423780(object, 1);

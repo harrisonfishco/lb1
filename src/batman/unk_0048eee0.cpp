@@ -149,13 +149,13 @@ static __declspec(noinline) void Unk_0048f100(Unk0048f100Obj *obj,
   *out = obj->pos;
 }
 
-// Keeps Unk_0048f100 alive and static: it has no direct caller in the exe.
-void Unk_InlineUser_0048f100(nuvec_s *out, Unk0048f100Obj *obj) {
-  Unk_0048f100(obj, out);
-}
-
 // FUNCTION: LEGOBATMAN 0x0048f120
 static i32 GizPanels_Load(void *world_pointer, void *unused) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_0048f100(0, 0);
+  }
   WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
   GIZPANELSYS *system;
   i32 version;

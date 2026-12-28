@@ -1291,26 +1291,14 @@ void FUN_006e53d0(i32 unused) {
 // FUNCTION: LEGOBATMAN 0x006e5440
 static __declspec(noinline) void FUN_006e5440(i32 *value) { value[1]--; }
 
-// Keeps FUN_006e5440 alive and static: its callers are not known.
-void Unk_InlineUser_006e5440(i32 *value) { FUN_006e5440(value); }
-
 // FUNCTION: LEGOBATMAN 0x006e5450
 static __declspec(noinline) i32 FUN_006e5450(i32 *value) { return *value; }
-
-// Keeps FUN_006e5450 alive and static: its callers are not known.
-i32 Unk_InlineUser_006e5450(i32 *value) { return FUN_006e5450(value); }
 
 // FUNCTION: LEGOBATMAN 0x006e5460
 static __declspec(noinline) i32 FUN_006e5460(i32 *value) { return *value; }
 
-// Keeps FUN_006e5460 alive and static: its callers are not known.
-i32 Unk_InlineUser_006e5460(i32 *value) { return FUN_006e5460(value); }
-
 // FUNCTION: LEGOBATMAN 0x006e5470
 static __declspec(noinline) void FUN_006e5470(i32 *value) { value[1]--; }
-
-// Keeps FUN_006e5470 alive and static: its callers are not known.
-void Unk_InlineUser_006e5470(i32 *value) { FUN_006e5470(value); }
 
 struct Unk006f6410Obj;
 void FUN_006964a0(char *, Unk006f6410Obj *);
@@ -1321,14 +1309,8 @@ static void FUN_006e5480(char *p, Unk006f6410Obj *o) { FUN_006964a0(p, o); }
 // FUNCTION: LEGOBATMAN 0x006e5490
 static __declspec(noinline) i32 FUN_006e5490(i32 *value) { return *value; }
 
-// Keeps FUN_006e5490 alive and static: its callers are not known.
-i32 Unk_InlineUser_006e5490(i32 *value) { return FUN_006e5490(value); }
-
 // FUNCTION: LEGOBATMAN 0x006e54a0
 static __declspec(noinline) void FUN_006e54a0(i32 *value) { value[1]--; }
-
-// Keeps FUN_006e54a0 alive and static: its callers are not known.
-void Unk_InlineUser_006e54a0(i32 *value) { FUN_006e54a0(value); }
 
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 PCDeviceHardwareVertexProcessingPC;
@@ -1358,6 +1340,30 @@ u8 *Unk_006e5510(void) { return ((u8 *)dat_00b10a18[2]); }
 
 // FUNCTION: LEGOBATMAN 0x006e5520
 static void FUN_006e5520(i32 *s) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e5440(0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e5450(0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e5460(0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e5470(0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e5490(0);
+  }
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_006e54a0(0);
+  }
   dat_00b10a18[1][0] = s[0];
   dat_00b10a18[1][1] = s[1];
   dat_00b10a18[1][2] = s[2];

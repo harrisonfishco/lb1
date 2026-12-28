@@ -36,9 +36,6 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006297f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copy above alive until its real caller is found.
-f32 Unk_InlineUser_00629750(i32 i) { return NuSinApprox(i); }
-
 typedef struct SECURITYDOOR_s {
   u8 pad0[0x140];
   char name[0x10];  // 0x140
@@ -80,6 +77,11 @@ extern "C" void PlatOnOff(i32 index, i32 enabled);
 
 // FUNCTION: LEGOBATMAN 0x00629810
 void SecurityDoorType_SetTable(SECURITYDOORTYPE *types) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuSinApprox(0);
+  }
   SecurityDoorTypes = types;
   g_unk00964b04 = -1;
   if (types != 0) {

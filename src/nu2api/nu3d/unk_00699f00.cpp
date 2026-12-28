@@ -133,53 +133,53 @@ void Unk_0069a010::ResetDefinitionExpansion() {
 #include "shader_filter_light_unk.h"
 #include "shader_filter_vertex_unk.h"
 
-// Calls the header-inline tests above until their real callers are matched.
-void Unk_InlineUser_00699f00(PC_SHADER_MATERIAL_FILTER *f) {
-  f->IsAlphaBlended();
-  f->GetTargetCount();
-  f->HasAnisoFlip();
-  f->HasFresnel();
-  f->HasFresnelEdgeAlpha();
-  f->HasFresnelFinAlpha();
-  f->HasFresnelCentreAlpha();
-  f->HasEnvmapCube();
-  f->HasEnvmapShinemap();
-  f->HasShinemap();
-  f->HasRefraction();
-  f->HasVertexFastBlend();
-  f->HasPhong();
-  f->HasAniso();
-  f->HasNoExtraLayer();
-  f->HasGooch();
-  f->HasDiffuseEnv();
-  f->HasDiffuseEnvSpecular();
-  f->HasDiffuseEnvFresnel();
-  f->HasSmoothSpecular();
-  f->ModulatesAmbient();
-  f->HasNoExtraLighting();
-  f->HasSmoothLightmap();
-  f->HasSharpLightmap();
-  f->HasDeferredPath();
-  f->ReceivesShadow();
-  f->HasCarPaint();
-  f->HasLego();
-  f->HasWater();
-  f->HasRefractedGlass();
-  f->HasRefractedGlassSm11();
-  f->FlipsParallax();
-  f->HasWind();
-  f->IsVariantOrLayerFlag12();
-  f->HasFractal();
-  f->HasFractalBump();
-  f->HasPlantWind();
-  f->HasWindOnly();
-}
-
 // FUNCTION: LEGOBATMAN 0x0069a500
 static void FUN_0069a500(char *buf, f32 v) { sprintf(buf, "%f", v); }
 
 // FUNCTION: LEGOBATMAN 0x0069a520
 static void FormatFloat2(char *buf, const f32 *v) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    ((PC_SHADER_MATERIAL_FILTER *)0)->IsAlphaBlended();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->GetTargetCount();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasAnisoFlip();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasFresnel();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasFresnelEdgeAlpha();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasFresnelFinAlpha();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasFresnelCentreAlpha();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasEnvmapCube();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasEnvmapShinemap();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasShinemap();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasRefraction();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasVertexFastBlend();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasPhong();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasAniso();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasNoExtraLayer();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasGooch();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasDiffuseEnv();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasDiffuseEnvSpecular();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasDiffuseEnvFresnel();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasSmoothSpecular();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->ModulatesAmbient();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasNoExtraLighting();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasSmoothLightmap();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasSharpLightmap();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasDeferredPath();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->ReceivesShadow();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasCarPaint();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasLego();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasWater();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasRefractedGlass();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasRefractedGlassSm11();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->FlipsParallax();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasWind();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->IsVariantOrLayerFlag12();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasFractal();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasFractalBump();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasPlantWind();
+    ((PC_SHADER_MATERIAL_FILTER *)0)->HasWindOnly();
+  }
   sprintf(buf, "float2(%f, %f)", v[0], v[1]);
 }
 

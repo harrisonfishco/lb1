@@ -115,16 +115,15 @@ static char *CreditsCopyString(char *text, variptr_u *buf, variptr_u *buf_end) {
   return copy;
 }
 
-// Keeps CreditsCopyString alive and static until its callers are in this file.
-void Unk_InlineUser_006513e0(char **text, variptr_u *buf, variptr_u *buf_end) {
-  text[0] = CreditsCopyString(text[0], buf, buf_end);
-  text[1] = CreditsCopyString(text[1], buf, buf_end);
-}
-
 // FUNCTION: LEGOBATMAN 0x00651420
 static void FUN_00651420(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
                          u8 b0, u8 b1, u8 b2, u8 b3, u8 b4, variptr_u *buf,
                          variptr_u *buf_end) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    CreditsCopyString(0, 0, 0);
+  }
   char *s = NULL;
   i32 len = NuStrLen(name);
   if (len != 0) {

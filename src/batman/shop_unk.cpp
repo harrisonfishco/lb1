@@ -204,12 +204,6 @@ struct NUANGVEC {
 void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 static void FUN_004e5600(i32 matrix, i32 x, i32 y, i32 z);
 
-// Keeps FUN_004e5600 alive and static (its callers are not in this file).
-void Unk_InlineUser_004e5600(i32 *p) {
-  FUN_004e5600(p[0], p[1], p[2], p[3]);
-  FUN_004e5600(p[4], p[5], p[6], p[7]);
-}
-
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004e5520
 static f32 NuSinApprox(i32 angle);
@@ -1240,11 +1234,6 @@ static i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
   return 1;
 }
 
-// Keeps FUN_004e8160 alive and static until its caller is in this file.
-i32 Unk_InlineUser_004e8160(ShopListItem *items, i32 index) {
-  return FUN_004e8160(items, index);
-}
-
 struct Unk4e83f0Obj {
   char pad0[0x60];
   u16 f60;
@@ -1286,6 +1275,12 @@ struct JObj;
 
 // FUNCTION: LEGOBATMAN 0x004e8430
 static i32 SelectSubItem(char *shop, ShopListItem *items, i32 idx) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    FUN_004e5600(0, 0, 0, 0);
+    FUN_004e8160(0, 0);
+  }
   i32 bought = 0;
   char *world = (char *)WorldInfo_CurrentlyActive();
   ShopListItem *it = &items[idx];

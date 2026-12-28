@@ -419,11 +419,6 @@ static __declspec(noinline) void Unk_0052fe40(f32 *out, f32 x, f32 y, f32 z,
   out[3] = w;
 }
 
-// Keeps Unk_0052fe40 alive and static; its callers are not known.
-void Unk_InlineUser_0052fe40(f32 *out, f32 x, f32 y, f32 z, f32 w) {
-  Unk_0052fe40(out, x, y, z, w);
-}
-
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
 
@@ -483,6 +478,11 @@ i32 FUN_0052fee0() { return g_d3dCoreGrab.device == 0; }
 
 // FUNCTION: LEGOBATMAN 0x0052fef0
 void FUN_0052fef0() {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_0052fe40(0, 0, 0, 0, 0);
+  }
   g_unk009d6978.Invalidate();
   ((CD3DCore *)&g_d3dCoreGrab)->FUN_0052af60();
 }

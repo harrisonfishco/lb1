@@ -296,8 +296,16 @@ EXPLOSION *Detonate(nuvec_s *position, i32 flags, f32 radius) {
   return 0;
 }
 
+static f32 Unk_00415f80(f32 x);
+static f32 Unk_00415fb0(f32 x);
+
 // FUNCTION: LEGOBATMAN 0x00415ef0
 static void FUN_00415ef0(u8 *part) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    Unk_00415f80(0);
+    Unk_00415fb0(0);
+  }
   u8 *owner = *(u8 **)(part + 4);
   i32 flags = 0x227;
   if (owner != NULL && (owner[0x1fc] & 0x80) &&
@@ -321,7 +329,3 @@ static f32 Unk_00415f80(f32 x) { return (f32)ceil((f64)x); }
 
 // FUNCTION: LEGOBATMAN 0x00415fb0
 static f32 Unk_00415fb0(f32 x) { return (f32)ceil((f64)x); }
-
-// Keeps the functions above alive and static until their users are in this
-// file.
-f32 Unk_InlineUser_00415f80(f32 x) { return Unk_00415f80(x) + Unk_00415fb0(x); }

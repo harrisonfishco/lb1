@@ -193,17 +193,18 @@ inline u8 PC_SHADER_MATERIAL_FILTER::SwizzlesNormalMaps() const {
   return (desc->selector_flags >> 11) & 1;
 }
 
-void Unk_InlineUser_006935c0(const PC_SHADER_MATERIAL_FILTER *filter) {
-  filter->GetPointLightCount();
-  filter->GetSpotLightCount();
-  filter->HasVtfNormal();
-  filter->HasVertexFetch();
-  filter->HasDapple();
-  filter->SwizzlesNormalMaps();
-}
-
 // FUNCTION: LEGOBATMAN 0x00693a60
 PC_SHADER_MATERIAL_FILTER::LayerWord PC_SHADER_MATERIAL_FILTER::GetLayerWord() {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->GetPointLightCount();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->GetSpotLightCount();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasVtfNormal();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasVertexFetch();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasDapple();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->SwizzlesNormalMaps();
+  }
   LayerWord layers;
   if (variant10) {
     memset(&layers, 0, sizeof(layers));

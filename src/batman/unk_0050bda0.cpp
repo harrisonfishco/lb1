@@ -81,20 +81,6 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x0050c0c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0050bda0(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-}
-
-// Keeps NuACos alive and static.
-i32 Unk_InlineUser_0050bf90(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
-
 struct AILOCATOR_s;
 // GLOBAL: LEGOBATMAN 0x009ced78
 static AILOCATOR_s *g_unk009ced78 = 0;
@@ -195,6 +181,12 @@ extern i32 g_9cedb8;
 
 // FUNCTION: LEGOBATMAN 0x0050c100
 void SlumsB_Init(WORLDINFO_s *world_) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4Copy(0, 0);
+    NuACos(0);
+  }
   Unk50c100World *world = (Unk50c100World *)world_;
   char buf[32];
   if ((*(Unk0050db90Tgt **)&g_unk009ca264[0]) == 0) {

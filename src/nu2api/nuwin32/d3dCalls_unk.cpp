@@ -730,6 +730,11 @@ u32 Unk_00531fb0(void) {
 
 // FUNCTION: LEGOBATMAN 0x00531fd0
 u32 Unk_00531fd0(void) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    new PC_DEVICE_STATE_CACHE;
+  }
   CPU_ENSURE_DETECTED();
   return CpuHasSse2;
 }
@@ -737,7 +742,4 @@ u32 Unk_00531fd0(void) {
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 #pragma inline_depth(0)
-PC_DEVICE_STATE_CACHE *Unk_InlineUser_005318b0() {
-  return new PC_DEVICE_STATE_CACHE;
-}
 #pragma inline_depth()

@@ -759,6 +759,12 @@ void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
 
 // FUNCTION: LEGOBATMAN 0x005d4480
 void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuFabs(0);
+    NuCosApprox(0);
+  }
   i32 alpha =
       (i32)((NuSinApprox(
                  (i32)(u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds,
@@ -773,14 +779,4 @@ void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
   u8 al = v->f100;
   Text3DEx(g_unk00a95800, pos->x, pos->y + scale * g_unk00851460, pos->z, scale,
            scale, scale, al, r, g, b, alpha);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_gamemessages_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[3] = NuFdiv(a, v[4]);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
 }

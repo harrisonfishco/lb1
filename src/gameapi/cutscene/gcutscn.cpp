@@ -683,10 +683,6 @@ static void Nu3dIncludesMtxFlipZ(numtx_s *matrix) {
   matrix->m32 = -matrix->m32;
 }
 
-// Keeps Nu3dIncludesMtxFlipZ alive and static until its caller is in this
-// file.
-void Unk_InlineUser_006c8e70(numtx_s *matrix) { Nu3dIncludesMtxFlipZ(matrix); }
-
 // FUNCTION: LEGOBATMAN 0x006c8eb0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -6532,11 +6528,6 @@ static __declspec(noinline) void FUN_006d0e90(void *inst, f32 frame) {
   FUN_006d0ce0(inst, frame, 0);
 }
 
-// Keeps FUN_006d0e90 alive and static until its caller is matched.
-void Unk_InlineUser_006d0e90(void *inst, f32 frame) {
-  FUN_006d0e90(inst, frame);
-}
-
 // FUNCTION: LEGOBATMAN 0x006d0eb0
 void FUN_006d0eb0(void *inst_p, f32 frame, i32 paused) {
   CutRigidInst_s *inst = (CutRigidInst_s *)inst_p;
@@ -6649,6 +6640,12 @@ struct CutDrawInst_s {
 
 // FUNCTION: LEGOBATMAN 0x006d1080
 void FUN_006d1080(CutDrawInst_s *instance) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Nu3dIncludesMtxFlipZ(0);
+    FUN_006d0e90(0, 0);
+  }
   instance->render_frame = instance->current_frame;
   CutDrawScene_s *scene = instance->scene;
   if (instance->flags_88 & 0x40000) {

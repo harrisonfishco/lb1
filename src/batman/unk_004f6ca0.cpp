@@ -1321,11 +1321,6 @@ static __declspec(noinline) i32 FUN_004f5110(ShModel *model, u16 *list,
   return count;
 }
 
-// Keeps FUN_004f5110 alive and static until its caller is known.
-i32 Unk_InlineUser_004f5110(u16 *list, u32 mask, ShModel *model) {
-  return FUN_004f5110(model, list, mask);
-}
-
 // FUNCTION: LEGOBATMAN 0x004f5150
 static void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
   u16 list[32];
@@ -1907,9 +1902,6 @@ static __declspec(noinline) void Unk_004f61f0() {
     g_unk009cd0c8 = 0;
   }
 }
-
-// Keeps Unk_004f61f0 alive and static until its caller is in this file.
-void Unk_InlineUser_004f61f0() { Unk_004f61f0(); }
 
 // FUNCTION: LEGOBATMAN 0x004f6220
 void Unk_004f6220(void) {}
@@ -2579,19 +2571,20 @@ i32 LightFlickerOverlay::IsVisible() const {
   return 0;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_unk_004f6ca0(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-  v[49] = NuVecMagSqrInline(v);
-}
-
 inline void *operator new(size_t, void *p) { return p; }
 #define PERMPTR (*(u32 *)&permbuffer_ptr)
 #define PERMALIGN (PERMPTR = (PERMPTR + 15) & ~15u)
 
 // FUNCTION: LEGOBATMAN 0x004f7560
 static void LoadPerm2(void) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    FUN_004f5110(0, 0, 0);
+    Unk_004f61f0();
+    NuVecMagInline(0);
+    NuVecMagSqrInline(0);
+  }
   WorldMap *maps[6];
   ShopComputer *shops[2];
   SecurityCamera *cams[2];

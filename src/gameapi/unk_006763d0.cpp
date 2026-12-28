@@ -273,11 +273,13 @@ static PuzzleItemView0094 *FUN_00676650(char *obj) {
 // FUNCTION: LEGOBATMAN 0x00676740
 static void Unk_00676740(PuzzleItemView0094 *item) { item->flags54 |= 4; }
 
-// Keeps Unk_00676740 alive until its callers are in this file.
-void Unk_InlineUser_00676740(PuzzleItemView0094 *item) { Unk_00676740(item); }
-
 // FUNCTION: LEGOBATMAN 0x00676750
 i32 Unk676750Obj::Check() {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_00676740(0);
+  }
   if (this == 0) {
     return 0;
   }

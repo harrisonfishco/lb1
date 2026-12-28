@@ -1455,15 +1455,6 @@ ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_005a8d80(f32 *v) {
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-}
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_005a8de0(f32 *v) { NuVec4NormInline(v, v + 4); }
-
 struct GrappleAngleObj {
   u8 pad[0x20];
   u16 angle; // 0x20
@@ -1473,6 +1464,11 @@ i32 RotDiff(u16 current, u16 target);
 
 // FUNCTION: LEGOBATMAN 0x005ab950
 GRAPPLE *DynamicGrapple_Attach(void *object, u8 value) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVec4NormInline(0, 0);
+  }
   for (i32 i = 0; i < 4; i++) {
     if (DynamicGrapple[i].attached_object == object)
       return &DynamicGrapple[i];

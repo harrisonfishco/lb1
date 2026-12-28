@@ -34,20 +34,6 @@ static void NuVecZeroInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x005d5650
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005d5590(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_005d5590(f32 *v, f32 a, i32 i) {
-  NuVecZeroInline(v + 80);
-}
-
 struct GameObject_s;
 typedef struct DETONATOR_s {
   nuvec_s pos; // 0x00
@@ -124,6 +110,11 @@ void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
 
 // FUNCTION: LEGOBATMAN 0x005d5670
 void DetonatorSys_RegisterCallbacks(void (*callback)(DETONATOR_s *, float &)) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVecZeroInline(0);
+  }
   if (Detonator != 0)
     Detonator->callback = callback;
 }

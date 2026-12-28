@@ -359,17 +359,16 @@ static i32 FindPickupTypeIndex(u8 type_code) {
   }
   return 0;
 }
-// Keeps FindPickupTypeIndex alive and static until its callers are in this
-// file.
-void Unk_InlineUser_00633e40(u8 *codes, i32 *out) {
-  out[0] = FindPickupTypeIndex(codes[0]);
-  out[1] = FindPickupTypeIndex(codes[1]);
-}
 struct Unk_WorldInfo5220Entry;
 
 // FUNCTION: LEGOBATMAN 0x00633e70
 Unk_WorldInfo5220Entry *FUN_00633e70(WORLDINFO_s *world, nuvec_s *position,
                                      f32 *distance_squared) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    FindPickupTypeIndex(0);
+  }
   Unk_WorldInfo5220Entry *pickup = world->p5220->list;
   Unk_WorldInfo5220Entry *nearest = NULL;
   f32 best_distance = 1000000000.0f;

@@ -285,11 +285,11 @@ void InteractiveDisplayManager::InitializePerm(variptr_u *buf, variptr_u *end) {
 // FUNCTION: LEGOBATMAN 0x00600780
 InteractiveDisplay *
 InteractiveDisplayManager::IsDisplayOfClassRegistered(char const *name) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuPrimPushCoordSystemInline(0);
+    NuPrimPopCoordSystemInline();
+  }
   return GetDisplayOfClass(name, 0);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00600090(f32 *v, i32 i) {
-  NuPrimPushCoordSystemInline(i);
-  NuPrimPopCoordSystemInline();
 }

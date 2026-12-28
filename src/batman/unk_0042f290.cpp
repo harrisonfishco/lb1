@@ -35,14 +35,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0042f370
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_0042f290(f32 *v, f32 a, i32 i) {
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 struct Unk42f3a0Cfg {
   char pad0[0x1ec];
   signed char idxB;
@@ -68,6 +60,11 @@ struct Unk42f3a0 {
 
 // FUNCTION: LEGOBATMAN 0x0042f3a0
 char *FUN_0042f3a0(Unk42f3a0 *o) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    NuSinApprox(0);
+    NuCosApprox(0);
+  }
   if (o->enabled != 0) {
     Unk42f3a0Cfg *c = o->ref->cfg;
     int a = c->idxA;

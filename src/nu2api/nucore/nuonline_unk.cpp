@@ -34,8 +34,14 @@ int NuOnlineAchievementAchieved(int achievement, void *callback) {
   return NuOnlineAchievementAchievedPS(achievement, callback);
 }
 
+static i32 isnum(char c);
+
 // FUNCTION: LEGOBATMAN 0x006d6680
 int NuOnlineAchievementAchievedEx(int player, int achievement, void *callback) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    isnum(0);
+  }
   return NuOnlineAchievementAchievedExPS(player, achievement, callback);
 }
 
@@ -79,16 +85,4 @@ static i32 isnum(char c) {
     return 1;
   }
   return 0;
-}
-
-// Keeps isnum alive and static until its caller is in this file.
-i32 Unk_InlineUser_006d6710(const char *s) {
-  i32 n = 0;
-  while (isnum(*s)) {
-    n = n * 10 + *s++ - '0';
-  }
-  while (isnum(*s)) {
-    s++;
-  }
-  return n;
 }

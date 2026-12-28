@@ -263,11 +263,6 @@ struct Unk533e00Obj {
 static __declspec(noinline) int Unk_00533dc0(int value, int rate) {
   return ((abs(value) * rate) / 4096) * 48 / (rate / 1000);
 }
-// Keeps Unk_00533dc0 alive and static until its caller is in this file.
-int Unk_InlineUser_00533dc0(int value, int rate) {
-  return Unk_00533dc0(value, rate);
-}
-
 // FUNCTION: LEGOBATMAN 0x00533e00
 Unk533e00Obj::Unk533e00Obj() {
   memset(this, 0, 0xda8);
@@ -1498,15 +1493,6 @@ i32 Unk_00535920(void) { return 1; }
 void NuSoundSetUnk009e6e18(int value) { g_nuSoundUnk009e6e18 = value; }
 static __declspec(noinline) void NuSoundUnk00535270(int *a, int *b);
 
-// Keeps NuSoundUnk00535270 alive and static until its caller is in this file.
-void Unk_InlineUser_00535270(int x, int y, int *out) {
-  int a = x;
-  int b = y;
-  NuSoundUnk00535270(&a, &b);
-  out[0] = a;
-  out[1] = b;
-}
-
 void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
                         float p6, int p7, float p8, float p9, int p10);
 
@@ -1524,6 +1510,12 @@ void Unk_00535960(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00535970
 void NuSoundUnk00535970(int value, int count) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_00533dc0(0, 0);
+    NuSoundUnk00535270(0, 0);
+  }
   if (g_nuSoundUnk009e6dd8 != count) {
     if (g_nuSoundUnk009e6ddc)
       Unk_00533c40();

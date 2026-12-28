@@ -34,12 +34,6 @@ static __declspec(noinline) void FUN_00502690(NUMTX *m, i32 x, i32 y) {
 // FUNCTION: LEGOBATMAN 0x005026c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_005026c0(f32 *v, f32 a, i32 i) {
-  NuVecZeroInline(v + 80);
-}
-
 struct AIPATH_s;
 
 struct GIZBUILDIT_s;
@@ -200,6 +194,11 @@ i32 g_unk009cea00 = 0;
 
 // FUNCTION: LEGOBATMAN 0x005026f0
 void FortBloxHero_B_Init(WORLDINFO_s *wi) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVecZeroInline(0);
+  }
   g_unk009ce9f0 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
   g_unk009ce9f4 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_2");
   g_unk009ce9f8 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_3");

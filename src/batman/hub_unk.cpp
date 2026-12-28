@@ -3593,8 +3593,14 @@ extern i16 g_unk009cda64;
 // GLOBAL: LEGOBATMAN 0x009cda68
 extern i16 g_unk009cda68;
 
+static void FUN_00499fe0(f32 *dst);
+
 // FUNCTION: LEGOBATMAN 0x00499f20
 void FUN_00499f20(i32 unused, i32 *a, i32 *b) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_00499fe0(0);
+  }
   if (a != NULL) {
     *a = g_unk009cd710;
     if (WORLD->area != NULL) {
@@ -3653,12 +3659,6 @@ extern "C" struct numtx_s vumtx_identity;
 // FUNCTION: LEGOBATMAN 0x00499fe0
 static void FUN_00499fe0(f32 *dst) {
   NuMtxCopyInline(dst, ((f32 *)&vumtx_identity));
-}
-
-// Keeps FUN_00499fe0 alive and static until its caller is in this file.
-void Unk_InlineUser_00499fe0(f32 *a, f32 *b) {
-  FUN_00499fe0(a);
-  FUN_00499fe0(b);
 }
 
 struct Unk_00499ff0_s {

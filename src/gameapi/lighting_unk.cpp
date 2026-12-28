@@ -675,12 +675,6 @@ void SetLevelLights(void *set, f32 scale) {
 }
 static void FUN_0063dad0(NUVEC *direction, NUVEC4 *intensity);
 
-// Keeps FUN_0063dad0 alive and static until its caller is in this file.
-void Unk_InlineUser_0063dad0(NUVEC *a, NUVEC4 *b, NUVEC *c, NUVEC4 *d) {
-  FUN_0063dad0(a, b);
-  FUN_0063dad0(c, d);
-}
-
 static __forceinline void PanelLightScale(NUVEC *out, const NUVEC *in, f32 s) {
   out->x = in->x * s;
   out->y = in->y * s;
@@ -1591,6 +1585,12 @@ void FUN_0058e6f0(struct RtlUpdView *view, f32 v);
 // from saga-pc legoapi/lighting.cpp LightProcessCharacters
 // FUNCTION: LEGOBATMAN 0x0063fe20
 void FUN_0063fe20(void *set) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    FUN_0063dad0(0, 0);
+    NuVec4NormInline(0, 0);
+  }
   FUN_0058e6f0((struct RtlUpdView *)set, FRAMETIME);
   GameObject_s *object = Obj;
   for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
@@ -1606,6 +1606,3 @@ void Unk_0063fe90(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0063fea0
 void CollectionConfigDiagnostic(void) {}
-
-// Keeps the vector wrapper copies above alive.
-void Unk_InlineUser_VecWrap_0063db80(f32 *v) { NuVec4NormInline(v, v + 4); }

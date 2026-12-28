@@ -66,30 +66,6 @@ static void NuMtxSetRotY3x3Inline(f32 *m, i32 a);
 static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b);
 
 // SYNTHETIC: LEGOBATMAN 0x005c3d90 VuVec::operator^
-void Unk_InlineUser_VuVec_005c3d90(VuVec *a, const VuVec *b) { *a = *a ^ *b; }
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_005c3640(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-  v[3] = NuACos(a);
-  NuVecAddInline(v, v + 4, v + 8);
-  NuVecSubInline(v, v + 4, v + 8);
-  v[12] = NuVecDotInline(v, v + 4);
-  v[13] = NuVecMagSqrInline(v);
-  NuVec4NormInline(v, v + 4);
-  NuVecCrossInline(v, v + 4, v + 8);
-  NuVecMtxTransformInline(v, v + 4, v + 8);
-}
-
-// Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_005c3a60(f32 *v, i32 i) {
-  NuMtxSetTransInline(v + 16, v);
-}
-
 struct Blk64 {
   int d[16];
 };
@@ -101,6 +77,12 @@ struct Blk64Holder {
 
 // FUNCTION: LEGOBATMAN 0x005c3dd0
 Blk64Holder &Blk64Holder::operator=(const Blk64Holder &o) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuVecMagSqrInline(0);
+    NuMtxSetTransInline(0, 0);
+  }
   b = o.b;
   return *this;
 }

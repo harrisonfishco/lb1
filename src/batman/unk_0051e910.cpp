@@ -7943,19 +7943,14 @@ extern "C" f32 PcInputRampCurve(f32 period, f32 time) {
   return 1.0f - 1.0f / NuPowCached(2.0f, time);
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_0051e910(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051f590
 extern "C" void PcInputSeekInt(i32 *value, i32 target, f32 rate) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    NuCosApprox(0);
+  }
   i32 current = *value;
   f32 step = (target - current) * rate;
   step += current;
@@ -11499,8 +11494,15 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 extern "C" void NuFileGetAppDirectory(char *dest);
 
+static __declspec(noinline) void FUN_00524fc0(f32 *out, f32 x, f32 y, f32 z,
+                                              f32 w);
+
 // FUNCTION: LEGOBATMAN 0x00524df0
 void PCSettingsManager::FUN_00524df0() {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_00524fc0(0, 0, 0, 0, 0);
+  }
   char buf[0x104];
   HKEY key;
   unsigned long size;
@@ -11566,11 +11568,6 @@ static __declspec(noinline) void FUN_00524fc0(f32 *out, f32 x, f32 y, f32 z,
   out[1] = y;
   out[2] = z;
   out[3] = w;
-}
-
-// Keeps FUN_00524fc0 alive and static until its caller is in this file.
-void Unk_InlineUser_00524fc0(f32 *out, const f32 *v) {
-  FUN_00524fc0(out, v[0], v[1], v[2], v[3]);
 }
 
 // FUNCTION: LEGOBATMAN 0x00524fe0

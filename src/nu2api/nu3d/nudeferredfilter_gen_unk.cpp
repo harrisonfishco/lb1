@@ -397,11 +397,6 @@ static __declspec(noinline) u32 Unk_00708ce0(u32 value, u32 align) {
   return (value + align - 1) & ~(align - 1);
 }
 
-// Keeps Unk_00708ce0 alive and static: its callers are not known.
-u32 Unk_InlineUser_00708ce0(u32 value, u32 align) {
-  return Unk_00708ce0(value, align);
-}
-
 void Unk_0058fc70(i32 id);
 // GLOBAL: LEGOBATMAN 0x029f557c
 extern i32 g_unk029f557c;
@@ -532,11 +527,6 @@ extern i32 g_unk029f3eac;
 // FUNCTION: LEGOBATMAN 0x00709010
 static __declspec(noinline) void Unk_00709010(i32 file, i32 *value) {
   NuFileWriteInt(file, *value);
-}
-
-// Keeps Unk_00709010 alive and static: its callers are not known.
-void Unk_InlineUser_00709010(i32 file, i32 *value) {
-  Unk_00709010(file, value);
 }
 
 int NuStrCpy(char *dst, const char *src);
@@ -742,6 +732,12 @@ opened:
 
 // FUNCTION: LEGOBATMAN 0x00709550
 void FUN_00709550(void) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    Unk_00708ce0(0, 0);
+    Unk_00709010(0, 0);
+  }
   u32 avih[14];
   Unk708f60Data strh;
   i32 file;
@@ -960,7 +956,6 @@ i32 Unk_00709db0(void) { return g_unk009a2460; }
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 #pragma inline_depth(0)
-NuPostFilterGen *Unk_InlineUser_007080e0() { return new NuDeferredFilterGen; }
 #pragma inline_depth()
 
 // GLOBAL: LEGOBATMAN 0x009a234c

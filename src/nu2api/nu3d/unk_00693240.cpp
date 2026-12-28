@@ -80,16 +80,6 @@ inline u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
-void Unk_InlineUser_00693240(const PC_SHADER_MATERIAL_FILTER *filter) {
-  filter->HasVertexRaw();
-  filter->HasVertexSkin();
-  filter->HasVertexSkinAlt();
-  filter->HasVertexGroup();
-  filter->HasWaterCoefAmplitude();
-  filter->HasVertexPlant();
-  filter->HasPrelightFx();
-}
-
 // FUNCTION: LEGOBATMAN 0x00693330
 i32 FUN_00693330(void) { return PCDeviceHardwareVertexProcessingPC; }
 
@@ -108,6 +98,17 @@ struct Unk693340Mtl {
 // FUNCTION: LEGOBATMAN 0x00693340
 void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
                                numtl_s const *mtl_, i32 a, i32 b) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasVertexRaw();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasVertexSkin();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasVertexSkinAlt();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasVertexGroup();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasWaterCoefAmplitude();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasVertexPlant();
+    ((const PC_SHADER_MATERIAL_FILTER *)0)->HasPrelightFx();
+  }
   Unk693340Filter *f = (Unk693340Filter *)this;
   Unk693340Desc *desc = (Unk693340Desc *)desc_;
   Unk693340Mtl *mtl = (Unk693340Mtl *)mtl_;

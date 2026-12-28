@@ -159,9 +159,6 @@ MessageDataPool::MessageDataPool() {}
 
 // SYNTHETIC: LEGOBATMAN 0x004dbb00 NETMESSAGE::MessageData::`scalar deleting destructor'
 
-// The explicit destructor call that leaves the deleting destructor above.
-void Unk_InlineUser_004dbb00(NETMESSAGE::MessageData *p) { p->~MessageData(); }
-
 struct Unk_004dbb20_s {
   u8 unk_00[0x4b0];
   i32 value; // 0x4b0
@@ -173,6 +170,10 @@ void Unk_004dbb20_s::Set() { value = 0; }
 
 // FUNCTION: LEGOBATMAN 0x004dbb30
 void MessageDataPool::ReleaseAll() {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    ((NETMESSAGE::MessageData *)0)->~MessageData();
+  }
   for (NETMESSAGE::MessageData *p = items; p != items + 4; ++p) {
     if (p->references > 0) {
       p->references = 0;

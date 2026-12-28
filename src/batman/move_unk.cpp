@@ -5141,30 +5141,6 @@ void StartBallooning(GameObject_s *object, i32 movement_state) {
   }
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_jumping_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
-  NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_3_jumping_unk(f32 *v, f32 a, i32 i) {
-  v[48] = NuVecMagInline(v);
-}
-
-// Keeps the vector add/sub copies above alive.
-void Unk_InlineUser_AddSub_004b7e50(f32 *v) { NuVecSubInline(v, v + 4, v + 8); }
-
-// Keeps the vector dot/magnitude copies above alive.
-void Unk_InlineUser_Dot_004b7ed0(f32 *v) { v[12] = NuVecDotInline(v, v + 4); }
-
 struct JumpAnimData {
   char pad0[0xc0];
   f32 jump_speed;
@@ -10832,19 +10808,17 @@ static void UpdateFallAnimationTimer(MoveObj *object) {
   }
 }
 
-// Keeps UpdateFallAnimationTimer alive and static until its caller is in this
-// file.
-void Unk_InlineUser_004ccad0(MoveObj *a, MoveObj *b) {
-  UpdateFallAnimationTimer(a);
-  UpdateFallAnimationTimer(b);
-}
-
 i32 FUN_005cfe60(struct MoveObj *obj_, i32 action);
 
 // FUNCTION: LEGOBATMAN 0x004ccb30
 // BeastStartFallCode (saga-pc move.cpp); register-convention static (object in
 // esi).
 static void BeastStartFallCode(MoveObj *object) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    UpdateFallAnimationTimer(0);
+  }
   if (object->character_context == 0xff && object->jump_variant_state == 0 &&
       object->ground_flags != 0 && object->previous_ground_flags == 0 &&
       object->f127c <= 0.0f) {

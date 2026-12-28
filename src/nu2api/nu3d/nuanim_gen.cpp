@@ -788,16 +788,16 @@ static f32 ANI_GetBlend2(u32 bits, i32 sub_key) {
   return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
 
-// Keeps ANI_GetKeyParts2 alive until its callers use it.
-u32 Unk_InlineUser_0070bf30(u8 *keys, u32 *blend_bits) {
-  return ANI_GetKeyParts2(keys, blend_bits);
-}
-
 // A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
 // with the next key `stride` bytes on, at `quarter`/4 of the way.
 // FUNCTION: LEGOBATMAN 0x0070bf70
 f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
                  ANI3_SCALEMIN *scale_min) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    ANI_GetKeyParts2(0, 0);
+  }
   u32 word = *(u32 *)data;
   u32 blend_bits = word >> 8;
   u32 value0 = (u8)word;

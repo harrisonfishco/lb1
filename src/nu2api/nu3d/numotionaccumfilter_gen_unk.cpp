@@ -377,7 +377,4 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
 // Keeps the header-inline copies above alive until their real callers are
 // matched.
 #pragma inline_depth(0)
-NuPostFilterGen *Unk_InlineUser_00701300() {
-  return new NuMotionAccumFilterGen;
-}
 #pragma inline_depth()

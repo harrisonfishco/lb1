@@ -47,16 +47,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004ff420
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004ff120(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
-  v[1] = NuCosApprox(i);
-  NuVec4Set(v, a, a, a, a);
-}
-
 struct TfGameCharData {
   char pad0[0x13c];
   u32 flags_13c;
@@ -155,6 +145,12 @@ struct Tf450World {
 // FUNCTION: LEGOBATMAN 0x004ff450
 static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
                                f32 radius) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuSinApprox(0);
+    NuCosApprox(0);
+  }
   Tf450Item *found;
   Tf450Item *item;
   nuvec_s dir;

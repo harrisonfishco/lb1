@@ -68,8 +68,6 @@ i32 (*CanSuperCarryFn)(GameObject_s *object) = 0;
 // GLOBAL: LEGOBATMAN 0x00ad10a4
 i32 g_unk00ad10a4 = 0;
 
-// Keeps the NuASin copy above alive.
-i32 Unk_InlineUser_NuASin_006426e0(f32 a) { return NuASin(a); }
 float NuFmod(float a, float b);
 // FUNCTION: LEGOBATMAN 0x00642690
 static f32 NuFabs(f32 f);

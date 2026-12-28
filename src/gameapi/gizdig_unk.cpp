@@ -1630,9 +1630,16 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     u32 terrain_mask);
 extern "C" i32 TerrainPlatId(void);
 
+static __declspec(noinline) void FUN_0063d910(NUMTX *mtx, NUVEC *eye,
+                                              NUVEC *center, NUVEC *up);
+
 // from saga legogame/gizforce.cpp: GizForce_FindBestForceTarget
 // FUNCTION: LEGOBATMAN 0x0063d1f0
 i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
+  if (0) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    FUN_0063d910(0, 0, 0, 0);
+  }
   Unk0063d1f0Target *best = NULL;
   Unk0063d1f0Target *oldest = NULL;
   Unk0063d1f0Target *record;
@@ -1788,9 +1795,4 @@ void Unk_0063d900(void) {}
 static __declspec(noinline) void FUN_0063d910(NUMTX *mtx, NUVEC *eye,
                                               NUVEC *center, NUVEC *up) {
   NuMtxLookAtD3D(mtx, eye, center, up);
-}
-
-// Keeps FUN_0063d910 alive and static until its caller is in this file.
-void Unk_InlineUser_0063d910(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
-  FUN_0063d910(mtx, eye, center, up);
 }

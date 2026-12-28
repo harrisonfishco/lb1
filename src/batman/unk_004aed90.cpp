@@ -663,13 +663,6 @@ static void DrawSortedDebris(i32 paused) {
   DebrisDraw(paused ^ editor_active, 0);
 }
 
-// Keeps DrawSortedDebris alive and static; its caller is not known.
-void Unk_InlineUser_004aee50(i32 paused) {
-  DrawSortedDebris(paused);
-  DrawSortedDebris(paused);
-  DrawSortedDebris(paused);
-}
-
 // FUNCTION: LEGOBATMAN 0x004aee90
 static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
                                                    i32 *frame_flag) {
@@ -1364,6 +1357,11 @@ i32 Game_Exit(i32 last_area);
 
 // FUNCTION: LEGOBATMAN 0x004b01d0
 i32 Batte_main(i32 argc, char **argv) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    DrawSortedDebris(0);
+  }
   World004afd60 *saved_world;
   World004afd60 *active;
   GIZAIMESSAGE_s *message;

@@ -1063,9 +1063,6 @@ static i32 RedirectTextFile(char *text, char *filename, i32 name_size,
   return result;
 }
 
-// Keeps the header-static copy above alive until its real caller is found.
-f32 Unk_InlineUser_006208a0(i32 i) { return NuCosApprox(i); }
-
 // FUNCTION: LEGOBATMAN 0x00620c30
 i32 Unk_00620c30(void) { return 0; }
 
@@ -4080,13 +4077,6 @@ done:
 
 #undef CCDATA
 
-// Keeps CC_ReadOnOff alive and static until its callers are matched.
-void Unk_InlineUser_00620e10(NUFPAR *parser, i32 *out) {
-  out[0] = CC_ReadOnOff(parser);
-  out[1] = CC_ReadOnOff(parser);
-  out[2] = CC_ReadOnOff(parser);
-}
-
 struct CharData00629270 {
   char pad0[8];
   char *dir;
@@ -4113,6 +4103,12 @@ i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
 
 // FUNCTION: LEGOBATMAN 0x00629270
 void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
+  if (0) {
+    // Something in this object calls these and the call is optimised out: the
+    // original has a copy of each. Which function it is isn't known.
+    NuCosApprox(0);
+    CC_ReadOnOff(0);
+  }
   i32 size;
   void *address;
   void *pak;
