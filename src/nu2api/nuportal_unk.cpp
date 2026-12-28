@@ -48,50 +48,6 @@ extern NUMTX VisibilityAlternateWorldMatrix;
 // GLOBAL: LEGOBATMAN 0x029f2da0
 extern NUMTX VisibilityPrimaryAbsoluteMatrix;
 
-// FUNCTION: LEGOBATMAN 0x006fd880
-static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
-  out->x = matrix->m10 * point->y + point->x * matrix->m00 +
-           matrix->m20 * point->z + matrix->m30;
-  out->y = matrix->m01 * point->x + matrix->m11 * point->y +
-           matrix->m21 * point->z + matrix->m31;
-  out->z = matrix->m02 * point->x + matrix->m12 * point->y +
-           matrix->m22 * point->z + matrix->m32;
-  out->w = matrix->m03 * point->x + matrix->m13 * point->y +
-           matrix->m23 * point->z + matrix->m33;
-}
-
-// FUNCTION: LEGOBATMAN 0x006fd8f0
-static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
-                         const NUMTX *matrix) {
-  f32 x =
-      input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
-  f32 y =
-      input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
-  f32 z =
-      input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
-  output->z = z;
-  output->x = x;
-  output->y = y;
-}
-
-// Keeps Unk_006fd8f0 alive and static until its caller is in this file.
-void Unk_InlineUser_006fd8f0(NUVEC *output, const NUVEC *input,
-                             const NUMTX *matrix) {
-  Unk_006fd8f0(output, input, matrix);
-  Unk_006fd8f0(output + 1, input + 1, matrix + 1);
-}
-
-// FUNCTION: LEGOBATMAN 0x006fd950
-static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
-  NuMtxMulArrayVU0(out, left, right, count);
-}
-
-// Keeps Unk_006fd950 alive and static until its caller is in this file.
-void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
-  Unk_006fd950(out, left, right, count);
-  Unk_006fd950(out + 1, left + 1, right + 1, count);
-}
-
 // GLOBAL: LEGOBATMAN 0x029ee7b0
 extern NUMTX VisibilityPrimaryWorldMatrix;
 
@@ -381,35 +337,12 @@ void Unk_00717ad0(void) {}
 // FUNCTION: LEGOBATMAN 0x00717ae0
 extern "C" void NuTimeBarSetRender() {}
 
-#define NU_FABS_STORE(destination, source)                                     \
-  do {                                                                         \
-    union {                                                                    \
-      f32 value;                                                               \
-      u32 bits;                                                                \
-    } storage;                                                                 \
-    u32 bits;                                                                  \
-    storage.value = (source);                                                  \
-    bits = storage.bits;                                                       \
-    bits &= 0x7fffffff;                                                        \
-    storage.bits = bits;                                                       \
-    (destination) = storage.value;                                             \
-  } while (0)
-
 // GLOBAL: LEGOBATMAN 0x009a6ed0
 extern NUMTX vmtx;
 // GLOBAL: LEGOBATMAN 0x029edb70
 extern NUMTX VisibilityPrimaryPlaneMatrix;
 // GLOBAL: LEGOBATMAN 0x029edc30
 extern NUMTX VisibilityAlternatePlaneMatrix;
-
-// FUNCTION: LEGOBATMAN 0x006fd3a0
-static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
-                                                        NUVEC4 *source) {
-  NU_FABS_STORE(destination->x, source->x);
-  NU_FABS_STORE(destination->y, source->y);
-  NU_FABS_STORE(destination->z, source->z);
-  NU_FABS_STORE(destination->w, source->w);
-}
 
 extern i32 TreeInitialised;
 extern f32 zx;
@@ -854,28 +787,26 @@ NUPLANE NuPortalCameraPlane;
 // GLOBAL: LEGOBATMAN 0x029e3c64
 extern "C" i32 *NuPortalFrustumCount;
 static NUPORTAL_FRUSTUM **NuPortalFrusta;
-static void Hook_006fceb0(...) {}
-void Unk_HookUser_006fceb0_nuportal(void *p) { Hook_006fceb0(p); }
 // FUNCTION: LEGOBATMAN 0x00718570
 static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {
   NUPORTAL_FRUSTUM *frustum = (NUPORTAL_FRUSTUM *)fstack_top.void_ptr;
   u32 limit = fstack_limit.addr;
   u32 top = ((fstack_top.addr + 15) & ~15U) + sizeof(*frustum);
   if (top >= limit) {
-    Hook_006fceb0();
+    NuErrorUnk006fceb0();
   }
   frustum->planes = (NUPLANE *)top;
   top += plane_count * sizeof(NUPLANE);
   fstack_top.addr = top;
   if (top >= limit) {
-    Hook_006fceb0();
+    NuErrorUnk006fceb0();
   }
   i32 *count = NuPortalFrustumCount;
   frustum->plane_count = plane_count;
   NuPortalFrusta[*count] = frustum;
   ++*count;
   if (*count >= 16) {
-    Hook_006fceb0();
+    NuErrorUnk006fceb0();
   }
   return frustum;
 }
@@ -889,16 +820,6 @@ NUPORTAL_FRUSTUM *copyFrustrum(NUPORTAL_FRUSTUM *source) {
     copy->planes[i] = source->planes[i];
   }
   return copy;
-}
-
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x007186c0
-u16 NuPortalGetRoomCount(NUGSCN *scene) {
-  if (scene != NULL) {
-    return scene->num_rooms;
-  }
-  return 0;
 }
 
 struct NUGSCNROOM_s {
@@ -934,6 +855,16 @@ static i16 PortalPointInRoom(NUGSCNROOM *room, NUVEC *position) {
   return 0;
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007186c0
+u16 NuPortalGetRoomCount(NUGSCN *scene) {
+  if (scene != NULL) {
+    return scene->num_rooms;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x007186e0
 // from saga-pc nu2api/nu3d_includes.cpp
 i16 NuPortalWhichRoom(NUGSCN *scene, NUVEC *position) {
@@ -958,16 +889,16 @@ i16 NuPortalWhichRoom(NUGSCN *scene, NUVEC *position) {
     second = &info->rooms[candidates[1]];
     if (candidate_count == 2) {
       if (first->priority == second->priority) {
-        Hook_006fceb0();
+        NuErrorUnk006fceb0();
       }
       if (first->priority < second->priority) {
         if ((first->flags & 1) == 0) {
-          Hook_006fceb0();
+          NuErrorUnk006fceb0();
         }
         candidates[0] = room_index;
       } else {
         if ((second->flags & 1) == 0) {
-          Hook_006fceb0();
+          NuErrorUnk006fceb0();
         }
         candidates[1] = room_index;
       }
@@ -1598,9 +1529,6 @@ struct Unk719950Table {
   u8 *values;
 };
 
-static void Hook_006fced0(...) {}
-void Unk_HookUser_006fced0_nuportal(void *p) { Hook_006fced0(p); }
-
 // FUNCTION: LEGOBATMAN 0x00719950
 i32 StateAnimEvaluate(struct TfAnim *animation, u8 *idx, u8 *out, f32 t) {
   Unk719950Table *tbl = (Unk719950Table *)animation;
@@ -1622,7 +1550,7 @@ i32 StateAnimEvaluate(struct TfAnim *animation, u8 *idx, u8 *out, f32 t) {
         if (*idx != 0) {
           *out = tbl->values[*idx - 1];
         } else {
-          Hook_006fced0();
+          NuDebugUnk006fced0();
           *out = tbl->values[0];
         }
         changed = 1;
@@ -1872,17 +1800,12 @@ void FUN_00719db0(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs) {
   }
 }
 
-struct nudisplay_list_s { // partial layout
-  u8 pad0[0x74];
-  u32 flags_74 : 5;
-  u32 material_layer_mask : 8; // 0x74 bit 5
-};
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00719ec0
 u8 NuGScnMtlLayerMask(NUGSCN *scene, u8 mask) {
-  scene->display_list->material_layer_mask = mask;
-  return scene->display_list->material_layer_mask;
+  NuDisplayListData *list = (NuDisplayListData *)scene->display_list;
+  list->material_layer_mask = mask;
+  return ((NuDisplayListData *)scene->display_list)->material_layer_mask;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2073,9 +1996,6 @@ void NuVpSetCurrentPortal(NUVPCURRENT *viewport) {
 // FUNCTION: LEGOBATMAN 0x0071a260
 void Unk_0071a260(NUVPCURRENT *out) { *out = vpCurrent_29e3ae0; }
 
-static void Unk_006fcec0(...) {}
-void Unk_HookUser_006fcec0_nuportal(void *p) { Unk_006fcec0(p); }
-
 typedef struct NuPortalVisRoom { // size 0x18
   i16 *instance_indices;         // 0x00
   NUPLANE *planes;               // 0x04
@@ -2106,459 +2026,6 @@ extern Cam716b20 g_cam29f3d90;
 struct Cam716b20;
 // GLOBAL: LEGOBATMAN 0x029f3fb8
 extern Cam716b20 *g_cam29f3fb8;
-
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOBATMAN 0x00730890
-void NuPortalDrawDebugBox(NUVEC *center, NUVEC *extent, i32 colour) {
-  __declspec(align(16)) NUVEC maximum;
-  __declspec(align(16)) NUVEC minimum;
-  maximum.x = center->x + extent->x;
-  maximum.y = center->y + extent->y;
-  maximum.z = center->z + extent->z;
-  minimum.x = center->x - extent->x;
-  minimum.y = center->y - extent->y;
-  minimum.z = center->z - extent->z;
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f3d90));
-  }
-  NuRndrBoundingBox(&minimum, &maximum, &numtx_identity, colour);
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f2de0));
-  }
-}
-
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out);
-extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *v);
-extern i32 NuPortalDebugEnabled;
-
-// FUNCTION: LEGOBATMAN 0x00730930
-static void drawFullPortal(NUPORTAL *portal, NuPortalVisRoom *room) {
-  i32 i;
-  NUVEC nearest;
-  NUVEC direction;
-  if (NuPortalDebugEnabled == 0) {
-    return;
-  }
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f3d90));
-  }
-  for (i = 0; i < portal->vertex_count; ++i) {
-    NUVEC *a = &portal->vertices[i];
-    NUVEC *b = &portal->vertices[(i + 1) % portal->vertex_count];
-    NuVecSub(&direction, a, b);
-    NuRndrLine3dDbg(a->x, a->y, a->z, b->x, b->y, b->z, (i32)0xffff00ffU);
-  }
-  for (i = 0; i < portal->vertex_count; ++i) {
-    f32 nearest_distance;
-    i32 plane_index;
-    NuVecSub(&direction, &portal->vertices[i], &NuPortalWorldCamera);
-    NuVecNorm(&direction, &direction);
-    nearest_distance = 3.402823466e+38f;
-    nearest.x = 0.0f;
-    nearest.y = 0.0f;
-    nearest.z = 0.0f;
-    for (plane_index = 0; plane_index < room->plane_count; ++plane_index) {
-      NUVEC point;
-      f32 distance = NuPlnLine3(&room->planes[plane_index],
-                                &portal->vertices[i], &direction, &point);
-      if (distance > 0.0f && distance < nearest_distance) {
-        nearest = point;
-        nearest_distance = distance;
-      }
-    }
-    NuRndrLine3dDbg(nearest.x, nearest.y, nearest.z, portal->vertices[i].x,
-                    portal->vertices[i].y, portal->vertices[i].z,
-                    (i32)0xffff00ffU);
-  }
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f2de0));
-  }
-}
-
-// Partial view of the scene (TCS NUGSCN layout, offsets checked against
-// 0x731560, 0x731370 and 0x731140).
-typedef struct PortalScene {
-  char pad0[0x6c];
-  i32 max_portals;        // 0x6c
-  NUPORTAL *portals;      // 0x70
-  i32 num_rooms;          // 0x74
-  NuPortalVisRoom *rooms; // 0x78
-  char pad7c[0x9c - 0x7c];
-  NUPORTAL_FRUSTUM *portal_frusta[16]; // 0x9c
-  i32 num_portal_frusta;               // 0xdc
-  i32 camera_room;                     // 0xe0
-  i32 portal_depth;                    // 0xe4
-  char pade8[0xf0 - 0xe8];
-  i32 sphere_count;          // 0xf0
-  i32 portal_instance_count; // 0xf4
-  char *spheres;             // 0xf8
-} PortalScene;
-void NuRndrSphere(nuvec_s *center, f32 radius, i32 colour, f32 a);
-
-void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
-void NuVecScale(NUVEC *out, NUVEC *v, float s);
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-extern "C" NUCAMERA global_camera;
-
-struct Unk00730b40Vert {
-  f32 x, y, z, w;
-  u32 col;
-  f32 u, v;
-};
-i32 FUN_0071b1e0(f32 *p, void *material, i32 count);
-
-// FUNCTION: LEGOBATMAN 0x00730b40
-static void drawPortalRectangle(NUVEC *minimum, NUVEC *maximum, i32 colour) {
-  Unk00730b40Vert vertices[8];
-  vertices[0].x = minimum->x * 0.5 + 0.5;
-  vertices[0].y = 0.5 - minimum->y * 0.5;
-  vertices[0].z = 1.0f;
-  vertices[0].col = (u32)colour;
-  vertices[1].x = minimum->x * 0.5 + 0.5;
-  vertices[1].y = 0.5 - maximum->y * 0.5;
-  vertices[1].z = 1.0f;
-  vertices[1].col = (u32)colour;
-  vertices[2].x = minimum->x * 0.5 + 0.5;
-  vertices[2].y = 0.5 - maximum->y * 0.5;
-  vertices[2].z = 1.0f;
-  vertices[2].col = (u32)colour;
-  vertices[3].x = maximum->x * 0.5 + 0.5;
-  vertices[3].y = 0.5 - maximum->y * 0.5;
-  vertices[3].z = 1.0f;
-  vertices[3].col = (u32)colour;
-  vertices[4].x = maximum->x * 0.5 + 0.5;
-  vertices[4].y = 0.5 - maximum->y * 0.5;
-  vertices[4].z = 1.0f;
-  vertices[4].col = (u32)colour;
-  vertices[5].x = maximum->x * 0.5 + 0.5;
-  vertices[5].y = 0.5 - minimum->y * 0.5;
-  vertices[5].z = 1.0f;
-  vertices[5].col = (u32)colour;
-  vertices[6].x = maximum->x * 0.5 + 0.5;
-  vertices[6].y = 0.5 - minimum->y * 0.5;
-  vertices[6].z = 1.0f;
-  vertices[6].col = (u32)colour;
-  vertices[7].x = minimum->x * 0.5 + 0.5;
-  vertices[7].y = 0.5 - minimum->y * 0.5;
-  vertices[7].z = 1.0f;
-  vertices[7].col = (u32)colour;
-  FUN_0071b1e0((f32 *)vertices, 0, 8);
-}
-
-// FUNCTION: LEGOBATMAN 0x00730c80
-void drawInitialFrustum(void) {
-  NUVEC rays[4];
-  NUVEC corners[4];
-  i32 i;
-  if (NuPortalDebugEnabled == 0) {
-    return;
-  }
-  rays[0].x = zx * -1.0;
-  rays[0].y = zy * -1.0;
-  rays[0].z = 1.0f;
-  NuVecMtxRotate(&rays[0], &rays[0], &global_camera.mtx);
-  rays[1].x = zx * -1.0;
-  rays[1].y = zy;
-  rays[1].z = 1.0f;
-  NuVecMtxRotate(&rays[1], &rays[1], &global_camera.mtx);
-  rays[2].x = zx;
-  rays[2].y = zy;
-  rays[2].z = 1.0f;
-  NuVecMtxRotate(&rays[2], &rays[2], &global_camera.mtx);
-  rays[3].x = zx;
-  rays[3].y = zy * -1.0;
-  rays[3].z = 1.0f;
-  NuVecMtxRotate(&rays[3], &rays[3], &global_camera.mtx);
-  for (i = 0; i < 4; ++i) {
-    NuVecScale(&corners[i], &rays[i], 0.2f);
-    NuVecAdd(&corners[i], &corners[i], &NuPortalWorldCamera);
-  }
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f3d90));
-  }
-  for (i = 0; i < 4; ++i) {
-    NUVEC *a = &corners[i];
-    NUVEC *b = &corners[(i + 1) % 4];
-    NuRndrLine3dDbg(NuPortalWorldCamera.x, NuPortalWorldCamera.y,
-                    NuPortalWorldCamera.z, a->x, a->y, a->z, -1);
-    NuRndrLine3dDbg(a->x, a->y, a->z, b->x, b->y, b->z, (i32)0xffff0000U);
-  }
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f2de0));
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00730e70
-static void drawPartialPortal(NUPORTAL *portal, NuPortalVisRoom *room,
-                              NUVEC *minimum, NUVEC *maximum) {
-  NUVEC rays[4];
-  NUVEC corners[4];
-  NUVEC nearest;
-  i32 i;
-  f32 temp3;
-  if (NuPortalDebugEnabled == 0) {
-    return;
-  }
-  temp3 = minimum->x;
-  rays[0].x = temp3 * zx;
-  rays[0].y = zy * minimum->y;
-  rays[0].z = 1.0f;
-  NuVecMtxRotate(&rays[0], &rays[0], &global_camera.mtx);
-  rays[1].x = minimum->x * zx;
-  rays[1].y = maximum->y * zy;
-  rays[1].z = 1.0f;
-  NuVecMtxRotate(&rays[1], &rays[1], &global_camera.mtx);
-  rays[2].x = maximum->x * zx;
-  rays[2].y = maximum->y * zy;
-  rays[2].z = 1.0f;
-  NuVecMtxRotate(&rays[2], &rays[2], &global_camera.mtx);
-  rays[3].x = maximum->x * zx;
-  rays[3].y = zy * minimum->y;
-  rays[3].z = 1.0f;
-  NuVecMtxRotate(&rays[3], &rays[3], &global_camera.mtx);
-  for (i = 0; i < 4; ++i) {
-    NuPlnLine3(&portal->plane, &NuPortalWorldCamera, &rays[i], &corners[i]);
-  }
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f3d90));
-  }
-  drawPortalRectangle(minimum, maximum, 0xff00);
-  for (i = 0; i < 4; ++i) {
-    NUVEC *a = &corners[i];
-    NUVEC *b = &corners[(i + 1) % 4];
-    NuRndrLine3dDbg(a->x, a->y, a->z, b->x, b->y, b->z, (i32)0xff0000ffU);
-  }
-  for (i = 0; i < 4; ++i) {
-    f32 nearest_distance;
-    i32 plane_index;
-    NuVecNorm(&rays[i], &rays[i]);
-    nearest_distance = 3.402823466e+38f;
-    nearest.x = 0.0f;
-    nearest.y = 0.0f;
-    nearest.z = 0.0f;
-    for (plane_index = 0; plane_index < room->plane_count; ++plane_index) {
-      NUVEC point;
-      f32 distance =
-          NuPlnLine3(&room->planes[plane_index], &corners[i], &rays[i], &point);
-      if (distance > 0.0f && nearest_distance > distance) {
-        nearest = point;
-        nearest_distance = distance;
-      }
-    }
-    NuRndrLine3dDbg(nearest.x, nearest.y, nearest.z, corners[i].x, corners[i].y,
-                    corners[i].z, (i32)0xff0000ffU);
-  }
-  if ((i32)g_cam29f3fb8 == 1) {
-    NuCameraSet((i32)((NUCAMERA *)&g_cam29f2de0));
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00731140
-static void drawSceneSphere(PortalScene *scene, i32 sphere_index) {
-  if (sphere_index != -1 && sphere_index < scene->sphere_count) {
-    char *sphere = scene->spheres + sphere_index * 16;
-    NuRndrSphere((nuvec_s *)sphere, *(f32 *)(sphere + 0xc), 0x400000, 1.0f);
-  }
-}
-
-extern "C" void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
-// GLOBAL: LEGOBATMAN 0x029df930
-extern NUMTX NuPortalLocalView;
-
-struct PFR_ROOM;
-struct PFR_SCN;
-void PortalFlagRoomVisible(PFR_ROOM *room, PFR_SCN *scene);
-void FUN_006ef5e0(PortalScene *scene, NUGSCNROOM *room,
-                  NUPORTAL_FRUSTUM *frustum);
-
-// FUNCTION: LEGOBATMAN 0x00731180
-// drawPartialPortal's caller.
-static i32 clipPartialPortal(NUPORTAL *portal, NuPortalVisRoom *room,
-                             i32 room_id, NUPORTAL_FRUSTUM *frustum,
-                             NUPORTAL_FRUSTUM **result) {
-  i32 i;
-  i32 in_front = 0;
-  NUVEC portal_minimum;
-  NUVEC portal_maximum;
-  for (i = 0; i < portal->vertex_count; ++i) {
-    NUVEC *vertex = &portal->vertices[i];
-    f32 distance = NuPortalCameraPlane.a * vertex->x +
-                   NuPortalCameraPlane.b * vertex->y +
-                   NuPortalCameraPlane.c * vertex->z + NuPortalCameraPlane.d;
-    if (distance > 0.0f) {
-      ++in_front;
-    }
-  }
-  if (in_front == 0) {
-    return 0;
-  }
-  if (in_front != portal->vertex_count) {
-    return 4;
-  }
-  computePortalExtents(portal, &portal_maximum, &portal_minimum);
-  if (!intersectPortalExtents(&portal_minimum, &portal_maximum,
-                              &frustum->minimum, &frustum->maximum,
-                              &portal_minimum, &portal_maximum)) {
-    return 0;
-  }
-  drawPartialPortal(portal, room, &portal_minimum, &portal_maximum);
-  *result = buildFrustrum(&portal_minimum, &portal_maximum, room_id);
-  return 1;
-}
-
-// GLOBAL: LEGOBATMAN 0x029e3c24
-extern i16 NuPortalRoomsVisited[16];
-// GLOBAL: LEGOBATMAN 0x029f2e4c
-extern i16 NuPortalCameraRoom;
-
-// FUNCTION: LEGOBATMAN 0x00731370
-static void roomRecursive(PortalScene *scene, NUPORTAL_FRUSTUM *frustum,
-                          i16 room_id, i16 previous_room, i32 depth) {
-  NuPortalVisRoom *room = &scene->rooms[room_id];
-  NUPORTAL_FRUSTUM *next;
-  i32 i;
-  for (i = 0; i < depth - 1; ++i) {
-    if (NuPortalRoomsVisited[i] == room_id) {
-      return;
-    }
-  }
-  if (depth < 16) {
-    NuPortalRoomsVisited[depth] = room_id;
-    if (room_id == NuPortalCameraRoom) {
-      PortalFlagRoomVisible((PFR_ROOM *)room, (PFR_SCN *)scene);
-    } else {
-      FUN_006ef5e0(scene, (NUGSCNROOM *)room, frustum);
-    }
-    room->flags |= 4;
-    if (depth >= scene->portal_depth) {
-      return;
-    }
-    for (i = 0; (u32)i < room->portal_count; ++i) {
-      NUPORTAL *portal = &scene->portals[room->portal_indices[i]];
-      i16 next_room = portal->front_room;
-      i32 clip;
-      if (portal->front_room == (u16)room_id) {
-        next_room = portal->back_room;
-      }
-      if (next_room == previous_room) {
-        continue;
-      }
-      clip = (portal->flags & 1) != 0
-                 ? clipPortalAgainstFrustrum((NUGSCN *)scene, room_id, portal,
-                                             frustum, next_room)
-                 : 0;
-      switch (clip) {
-      case 0:
-        break;
-      case 1: {
-        drawFullPortal(portal, &scene->rooms[next_room]);
-        next = buildPortalFrustrum(portal, next_room);
-        roomRecursive(scene, next, next_room, room_id, depth + 1);
-        break;
-      }
-      case 2: {
-        switch (clipPartialPortal(portal, &scene->rooms[next_room], next_room,
-                                  frustum, &next)) {
-        case 1:
-          roomRecursive(scene, next, next_room, room_id, depth + 1);
-          break;
-        case 4:
-          next = copyFrustrum(frustum);
-          next->room_id = next_room;
-          roomRecursive(scene, next, next_room, room_id, depth + 1);
-          break;
-        }
-        break;
-      }
-      default:
-        roomRecursive(scene, frustum, next_room, room_id, depth + 1);
-        break;
-      }
-    }
-  } else {
-    Unk_006fcec0();
-  }
-}
-
-// GLOBAL: LEGOBATMAN 0x029f3ff0
-extern NUVEC *NuPortalOverrideCamera;
-// GLOBAL: LEGOBATMAN 0x009a7214
-extern i32 g_unk009a7214;
-// GLOBAL: LEGOBATMAN 0x029df930
-extern NUMTX NuPortalLocalView;
-// GLOBAL: LEGOBATMAN 0x029f1d00
-NUPLANE NuPortalNearPlane;
-// GLOBAL: LEGOBATMAN 0x009695ec
-extern NUVEC NuPortalBoundsMinusOne;
-// GLOBAL: LEGOBATMAN 0x009695e0
-extern NUVEC NuPortalBoundsOne;
-// GLOBAL: LEGOBATMAN 0x009a7218
-extern i32 NuPortalDebugDraw;
-extern "C" void Initialise_PS(void *state);
-struct SAIV_SCN;
-void SetAllInstancesVisible(SAIV_SCN *scene);
-void SetAllInstancesHidden(SAIV_SCN *scene);
-struct NUGSCN_s;
-struct nuvec_s;
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
-
-// FUNCTION: LEGOBATMAN 0x00731560
-i32 NuPortalVisibility(PortalScene *scene) {
-  NUVEC *camera_position;
-  f32 near_clip;
-  NUVEC near_position;
-  NUPORTAL_FRUSTUM *frustum;
-  i16 camera_room;
-  u32 i;
-  Initialise_PS(scene);
-  camera_position = NuPortalOverrideCamera != NULL ? NuPortalOverrideCamera
-                                                   : &NuPortalWorldCamera;
-  if (g_unk009a7214 == 0) {
-    SetAllInstancesVisible((SAIV_SCN *)scene);
-    return 0;
-  }
-  if (scene->max_portals == 0 || scene->num_rooms == 0 ||
-      scene->portal_instance_count == 0) {
-    return 0;
-  }
-  NuPortalFrustumCount = &scene->num_portal_frusta;
-  scene->num_portal_frusta = 0;
-  NuPortalFrusta = scene->portal_frusta;
-  SetAllInstancesHidden((SAIV_SCN *)scene);
-  NuPortalCamera = &global_camera;
-  NuPortalLocalView = global_camera.mtx;
-  NuPortalWorldCamera = *(NUVEC *)&global_camera.mtx.m30;
-  near_clip = global_camera.near_clip;
-  camera_room = NuPortalCameraRoom =
-      NuPortalWhichRoom((NUGSCN_s *)scene, camera_position);
-  scene->camera_room = camera_room;
-  if (camera_room == -1) {
-    return 0;
-  }
-  NuPortalCameraPlane.a = NuPortalNearPlane.a = NuPortalLocalView.m20;
-  NuPortalCameraPlane.b = NuPortalNearPlane.b = NuPortalLocalView.m21;
-  NuPortalCameraPlane.c = NuPortalNearPlane.c = NuPortalLocalView.m22;
-  near_position.x = near_clip * NuPortalLocalView.m20 + NuPortalWorldCamera.x;
-  near_position.y = near_clip * NuPortalLocalView.m21 + NuPortalWorldCamera.y;
-  near_position.z = near_clip * NuPortalLocalView.m22 + NuPortalWorldCamera.z;
-  NuPortalNearPlane.d = -(NuPortalNearPlane.a * near_position.x +
-                          NuPortalNearPlane.b * near_position.y +
-                          NuPortalNearPlane.c * near_position.z);
-  NuPortalCameraPlane.d = -(NuPortalCameraPlane.a * NuPortalWorldCamera.x +
-                            NuPortalCameraPlane.b * NuPortalWorldCamera.y +
-                            NuPortalCameraPlane.c * NuPortalWorldCamera.z);
-  frustum = buildFrustrum(&NuPortalBoundsMinusOne, &NuPortalBoundsOne, -2);
-  drawInitialFrustum();
-  for (i = 0; i < (u32)scene->num_rooms; ++i) {
-    u32 *flags = &scene->rooms[i].flags;
-    *flags &= ~4U;
-  }
-  roomRecursive(scene, frustum, (u16)NuPortalCameraRoom, -1, 0);
-  drawSceneSphere(scene, NuPortalDebugDraw);
-  return 1;
-}
 
 // GLOBAL: LEGOBATMAN 0x009a71a8
 extern i32 g_timeBarEngineColours[10];

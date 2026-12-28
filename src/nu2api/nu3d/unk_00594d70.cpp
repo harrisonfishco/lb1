@@ -24,7 +24,7 @@ int NuStrLen(const char *s);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x00594d90
-static __declspec(noinline) char *Unk_00594d90(char **pos, const char *s) {
+static char *Unk_00594d90(char **pos, const char *s) {
   int len = NuStrLen(s);
   char *dst = *pos;
   *pos = dst + len + 1;
@@ -32,12 +32,6 @@ static __declspec(noinline) char *Unk_00594d90(char **pos, const char *s) {
   return dst;
 }
 
-// Keeps Unk_00594d90 alive and static until its caller is in this file.
-void Unk_InlineUser_00594d90(char **pos, const char *a, const char *b,
-                             char **out) {
-  out[0] = Unk_00594d90(pos, a);
-  out[1] = Unk_00594d90(pos, b);
-}
 void Unk_00711090(i32 a);
 
 struct SubParser00594dc0 {
@@ -95,12 +89,7 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
         if (from_strings != 0) {
           e->text = (char *)NuStringTableGetByName(p->word);
         } else {
-          char *src = p->word;
-          int len = NuStrLen(src);
-          char *dst = mem->char_ptr;
-          mem->char_ptr = dst + len + 1;
-          NuStrCpy(dst, src);
-          e->text = dst;
+          e->text = Unk_00594d90(&mem->char_ptr, p->word);
         }
         NuFParGetLine((nufpar_s *)p);
         g_unk00a946a0++;

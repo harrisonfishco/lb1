@@ -87,7 +87,6 @@ public:
   virtual void buildHeader(const nushadermtldesc_s *desc,
                            PreInterpretor &interp);
 
-  ShaderBuilderGen *ScalarDelete(u32 flags);
   ShaderParserNode *
   loadShaderGraphFromString(const char *src, i32 len,
                             ShaderCompilerBufferAllocator *buf, i32 off,

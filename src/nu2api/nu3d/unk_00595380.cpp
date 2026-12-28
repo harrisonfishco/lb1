@@ -6,13 +6,11 @@
 #include <d3d9.h>
 
 // GLOBAL: LEGOBATMAN 0x0095e940
-u8 g_unk0095e940[60] = {0,  2,   149, 63,  0,   67,  204, 63,  0,  0,  0,
+u8 g_unk0095e940[64] = {0,  2,   149, 63,  0,   67,  204, 63,  0,  0,  0,
                         0,  64,  227, 94,  191, 0,   2,   149, 63, 0,  64,
                         80, 191, 0,   108, 200, 190, 192, 154, 7,  63, 0,
                         2,  149, 63,  0,   0,   0,   0,   0,   36, 1,  64,
                         32, 116, 138, 191, 0,   0,   128, 63};
-// GLOBAL: LEGOBATMAN 0x0095e97c
-f32 g_unk0095e97c = 0.0f;
 // GLOBAL: LEGOBATMAN 0x0095e980
 D3DVERTEXELEMENT9 g_unk0095e980[24] = {{0, 0, 3, 0, 9},
                                        {0, 16, 1, 0, 5},
@@ -543,7 +541,7 @@ void FUN_00595ba0(IDirect3DDevice9 *d, char *obj, i32 a, i32 b, f32 x, f32 y,
   d->SetTexture(0, *(IDirect3DTexture9 **)(obj + 0xc8));
   d->SetTexture(1, *(IDirect3DTexture9 **)(obj + 0xcc));
   d->SetTexture(2, *(IDirect3DTexture9 **)(obj + 0xd0));
-  g_unk0095e97c = level;
+  *(f32 *)&g_unk0095e940[60] = level;
   d->SetPixelShaderConstantF(0, (f32 *)g_unk0095e940, 4);
   if (slot[7] != 0) {
     d->SetTexture(3, *(IDirect3DTexture9 **)(obj + 0xd4));

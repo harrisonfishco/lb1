@@ -21,9 +21,6 @@ typedef struct nushaderobjectbase_s NUSHADEROBJECTBASE;
 // FUNCTION: LEGOBATMAN 0x0069c970
 static void Unk_0069c970(i32 *p) { *p = 0; }
 
-// Keeps Unk_0069c970 alive until its callers are in this file.
-void Unk_InlineUser_0069c970(i32 *p) { Unk_0069c970(p); }
-
 // FUNCTION: LEGOBATMAN 0x0069c980
 void Unk_0069c980(void) {}
 
@@ -57,7 +54,7 @@ void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {
   shader->field0 = -1;
   shader->field1 = 0;
   shader->field3 = 0;
-  shader->key = 0;
+  Unk_0069c970((i32 *)&shader->key);
 }
 
 // from saga nu2api/nu3d/nushaderobjectbase.cpp

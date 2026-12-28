@@ -4,51 +4,10 @@
 
 #include "../nucore/common.h"
 #include "../nucore/nuapi_unk.h"
+#include "nupostfilter_gen_unk.h"
 #include "pc/pc_types.h"
+#include "pc/pcdevice_unk.h"
 #include <string.h>
-
-struct nueffecttex_s;
-
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
-                                              i32 format, i32 usage);
-void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
-
-struct NuPostFilterGen {
-  NuPostFilterGen() : enabled(false) {}
-  virtual ~NuPostFilterGen() {}
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void reset();
-  virtual void resetAll();
-  virtual bool isEnabled();
-
-  bool enabled; // 0x04
-  i32 program;  // 0x08
-};
-
-struct NuMotionAccumFilterGen : NuPostFilterGen {
-  NuMotionAccumFilterGen();
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-
-  nueffecttex_s *accumulation_texture; // 0x0c
-  i32 f10;                             // 0x10
-  f32 blend;                           // 0x14
-  f32 f18;                             // 0x18
-  i32 frames;                          // 0x1c
-  i32 mode;                            // 0x20
-  i32 current_frame;                   // 0x24
-  bool b28;                            // 0x28
-  bool b29;                            // 0x29
-  f32 FUN_007017a0(i32 *out);
-  f32 *FUN_00701810();
-};
 
 // FUNCTION: LEGOBATMAN 0x00701300
 inline NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
@@ -81,43 +40,12 @@ void NuMotionAccumFilterGen::destroyTextureResources() {
 }
 
 f32 NuPowCached(f32 x, f32 y);
-struct IDirect3DVertexShader9;
-struct IDirect3DPixelShader9;
-extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
-extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
-                                                 u32 count);
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-
-struct UnkRenderTexFilter;
-struct UnkRenderTexWrap;
-struct UnkGraphicsRenderTexture;
-struct PCEffectTexView;
-struct Unk006f4a80Tex;
-void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 first,
-                                            i32 second, i32 third);
-void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first,
-                                          i32 second);
-u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
-void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
-void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
-void FUN_006f49e0(i32 mode);
-void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level);
-void FUN_006e84a0();
-
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
-extern void *g_nutex_029dcbec;
-extern void *g_nutex_029dcbf0;
 
-struct MotionAccumShaders {
-  IDirect3DVertexShader9 *vertex;
-  IDirect3DPixelShader9 *pixel;
-};
-
-static inline void MotionAccumSetShaders(MotionAccumShaders *shaders) {
+static inline void MotionAccumSetShaders(Unk006fe540Shaders *shaders) {
   if (shaders != 0) {
     if (g_nutex_029dcbec != shaders->vertex) {
       PCDeviceSetVertexShader(shaders->vertex);
@@ -148,12 +76,12 @@ static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
   PCGraphicsBindEffectTexture(texture, stage);
 }
 
-// By reference: the member is re-read for each call.
-template <class T>
-static inline void MotionAccumSetSampling(T *const &texture) {
-  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)texture, 1, 1, 0);
-  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)texture, 2, 2);
-}
+#define MOTION_ACCUM_SET_SAMPLING(texture)                                     \
+  do {                                                                         \
+    PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)(texture), 1, 1,   \
+                                           0);                                 \
+    PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)(texture), 2, 2);    \
+  } while (0)
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x007013b0
@@ -185,16 +113,16 @@ void NuMotionAccumFilterGen::render() {
   if (++current_frame == mode) {
     current_frame = 0;
   }
-  MotionAccumSetShaders((MotionAccumShaders *)program);
+  MotionAccumSetShaders((Unk006fe540Shaders *)program);
   f32 params[4];
   params[1] = 0.0f;
   params[2] = 0.0f;
   params[3] = 0.0f;
   params[0] = weights[current_frame / frames];
   PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
-  MotionAccumSetSampling(color);
+  MOTION_ACCUM_SET_SAMPLING(color);
   MotionAccumBindTexture(color, 0);
-  MotionAccumSetSampling(accumulation_texture);
+  MOTION_ACCUM_SET_SAMPLING(accumulation_texture);
   MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 1);
   FUN_006f4a80((Unk006f4a80Tex *)accumulation_texture, 0, 0);
   PCDeviceSetRenderState(0x16, 1);
@@ -203,11 +131,11 @@ void NuMotionAccumFilterGen::render() {
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
   FUN_006e84a0();
-  MotionAccumSetShaders((MotionAccumShaders *)program);
+  MotionAccumSetShaders((Unk006fe540Shaders *)program);
   PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
-  MotionAccumSetSampling(color);
+  MOTION_ACCUM_SET_SAMPLING(color);
   MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 0);
-  MotionAccumSetSampling(accumulation_texture);
+  MOTION_ACCUM_SET_SAMPLING(accumulation_texture);
   MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 1);
   FUN_006f49e0(saved);
   PCDeviceSetRenderState(0x16, 1);

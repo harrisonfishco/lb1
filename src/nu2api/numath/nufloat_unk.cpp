@@ -15,7 +15,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern "C" f32 NuFsqrt(f32 f) {
   if (f < 0.0f)
     return 0.0f;
-  return sqrtf(f);
+  return (f32)sqrt((f64)f);
 }
 
 // Mac order: NuFsqrt, NuFmin, NuFmax, NuFrsqrt; here NuFrsqrt comes first.
@@ -23,7 +23,7 @@ extern "C" f32 NuFsqrt(f32 f) {
 f32 NuFrsqrt(f32 f) {
   if (f <= 0.0f)
     return 0.0f;
-  return 1.0f / sqrtf(f);
+  return 1.0f / (f32)sqrt((f64)f);
 }
 
 // FUNCTION: LEGOBATMAN 0x00691b90
@@ -34,7 +34,7 @@ f32 NuFmin(f32 a, f32 b) { return a < b ? a : b; }
 
 // Plain sqrtf; no Mac counterpart (inlined there).
 // FUNCTION: LEGOBATMAN 0x00691bf0
-f32 SqrtfUnk00691bf0(f32 f) { return sqrtf(f); }
+f32 SqrtfUnk00691bf0(f32 f) { return (f32)sqrt((f64)f); }
 
 // FUNCTION: LEGOBATMAN 0x00691c10
 void Unk_00691c10(void) {}

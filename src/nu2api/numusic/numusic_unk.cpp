@@ -9,7 +9,6 @@
 #include "../nucore/nustring.h"
 #include "../nucore/nustub.h"
 #include "../nufile/nufpar.h"
-#include "../numath/nuinline_unk.h"
 #include "../numath/nuvec.h"
 #include "../nusound/nusound_api.h"
 #include "numusic_types.h"
@@ -19,9 +18,6 @@
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00536270
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloatRDP(NUFPAR *parser);
 typedef void (*NUFPCOMFN)(NUFPAR *parser);
@@ -49,6 +45,11 @@ static void Unk00536250(...) {}
 // Empty in this build; called with the name when a track lookup fails.
 // FUNCTION: LEGOBATMAN 0x00536260
 extern "C" void PCMusicTrackNotFound(...) {}
+
+#include "../numath/nuinline_unk.h"
+
+// FUNCTION: LEGOBATMAN 0x00536270
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 int NuSound3PauseStereoStream(int which);
 int NuSound3ResumeStereoStream(int which);
@@ -1569,76 +1570,6 @@ void NuMusic::xsNonLooping(NUFPAR *parser, void *thisptr) {
   ((NuMusic *)thisptr)->xNonLooping(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00538ea0
-void NuMusic::xsPath(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xPath(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00538ed0
-void NuMusic::xsStrict(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xStrict(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x005390d0
-void NuMusic::xsIdent(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xIdent(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x005390e0
-void NuMusic::xsNoMusic(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xNoMusic(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x005390f0
-void NuMusic::xsDuck(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xDuck(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00539100
-void NuMusic::xsAttenuation(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xAttenuation(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00539110
-void NuMusic::xsAlbum(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xAlbum(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00539120
-void NuMusic::xsAction(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xAction(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00539140
-void NuMusic::xsQuiet(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xQuiet(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00539160
-void NuMusic::xsOverlay(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xOverlay(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x00539180
-void NuMusic::xsSignature(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xSignature(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x005391a0
-void NuMusic::xsCutscene(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xCutscene(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x005391c0
-void NuMusic::xsNoMusicC(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xNoMusicC(parser);
-}
-
-// FUNCTION: LEGOBATMAN 0x005391e0
-void NuMusic::xsGlobalAttenuation(NUFPAR *parser, void *thisptr) {
-  ((NuMusic *)thisptr)->xGlobalAttenuation(parser);
-}
-
 // FUNCTION: LEGOBATMAN 0x005389e0
 void NuMusic::xIdent(NUFPAR *parser) {
   NuFParGetWord(parser);
@@ -1714,11 +1645,14 @@ void NuMusic::ParseTrack(i32 track_class, NUFPAR *parser) {
     NuFParSetInterpreterErrorHandler(prev_handler);
 }
 
-// FUNCTION: LEGOBATMAN 0x00538ff0
-void NuMusic::xGlobalAttenuation(NUFPAR *parser) {
-  global_attenuation = NuFParGetFloatRDP(parser);
-  if (global_attenuation < 0.0f)
-    global_attenuation = NuMusicDecibelsToGain(global_attenuation);
+// FUNCTION: LEGOBATMAN 0x00538ea0
+void NuMusic::xsPath(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xPath(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00538ed0
+void NuMusic::xsStrict(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xStrict(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00538ef0
@@ -1756,6 +1690,13 @@ void NuMusic::xCutscene(NUFPAR *parser) { ParseTrack(0x10, parser); }
 // FUNCTION: LEGOBATMAN 0x00538fe0
 void NuMusic::xNoMusicC(NUFPAR *parser) { ParseTrack(0x20, parser); }
 
+// FUNCTION: LEGOBATMAN 0x00538ff0
+void NuMusic::xGlobalAttenuation(NUFPAR *parser) {
+  global_attenuation = NuFParGetFloatRDP(parser);
+  if (global_attenuation < 0.0f)
+    global_attenuation = NuMusicDecibelsToGain(global_attenuation);
+}
+
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x00539080
 i32 NuMusic::SetAlbum(const char *name) {
@@ -1773,6 +1714,66 @@ i32 NuMusic::SetAlbum(const char *name) {
 // FUNCTION: LEGOBATMAN 0x005390c0
 i32 NuMusic::PlayTrack(u32 class_mask, u32 prepare_only) {
   return PlayTrackI(class_mask, prepare_only);
+}
+
+// FUNCTION: LEGOBATMAN 0x005390d0
+void NuMusic::xsIdent(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xIdent(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x005390e0
+void NuMusic::xsNoMusic(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xNoMusic(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x005390f0
+void NuMusic::xsDuck(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xDuck(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539100
+void NuMusic::xsAttenuation(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xAttenuation(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539110
+void NuMusic::xsAlbum(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xAlbum(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539120
+void NuMusic::xsAction(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xAction(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539140
+void NuMusic::xsQuiet(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xQuiet(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539160
+void NuMusic::xsOverlay(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xOverlay(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539180
+void NuMusic::xsSignature(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xSignature(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x005391a0
+void NuMusic::xsCutscene(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xCutscene(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x005391c0
+void NuMusic::xsNoMusicC(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xNoMusicC(parser);
+}
+
+// FUNCTION: LEGOBATMAN 0x005391e0
+void NuMusic::xsGlobalAttenuation(NUFPAR *parser, void *thisptr) {
+  ((NuMusic *)thisptr)->xGlobalAttenuation(parser);
 }
 
 // saga-pc calls PlayTrack(class_mask, 0), a wrapper that inlines to this.

@@ -63,10 +63,8 @@ void Unk_005934a0_s::Clear() { flag = 0; }
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
 // FUNCTION: LEGOBATMAN 0x005934b0
-static __declspec(noinline) void Unk_005934b0(u32 ms) { Sleep(ms); }
+static void Unk_005934b0(u32 ms) { Sleep(ms); }
 
-// Keeps Unk_005934b0 alive and static; no caller of it is known.
-void Unk_InlineUser_005934b0(u32 ms) { Unk_005934b0(ms); }
 struct numtl_s;
 numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
@@ -102,12 +100,9 @@ void FUN_005934c0(void) {
 i32 NuFileExists(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00593560
-static __declspec(noinline) bool Unk_00593560(char *name) {
+static bool Unk_00593560(char *name) {
   return NuFileExists(name) ? true : false;
 }
-
-// Keeps Unk_00593560 alive and static; no caller of it is known.
-bool Unk_InlineUser_00593560(char *name) { return Unk_00593560(name); }
 
 // FUNCTION: LEGOBATMAN 0x00593570
 void NuFmvCriticalSection(i32 index, i32 lock) {
@@ -303,7 +298,7 @@ i32 NuFmvPlayV(i32 option, ...) {
     NuFmvCriticalSection(-1, 0);
     return 0;
   }
-  if (NuStrICmp(path, "FMVLEGAL.BIK") != 0 && !NuFileExists(path)) {
+  if (NuStrICmp(path, "FMVLEGAL.BIK") != 0 && !Unk_00593560(path)) {
     NuFmvCriticalSection(-1, 0);
     return 0;
   }
@@ -410,11 +405,11 @@ Unk593ff0 *Unk_00593da0(char *name, void *start, i32 end) {
   char path[0x200];
   if (name == 0)
     return 0;
-  if (NuStrIStr(name, ".bik") != 0 && NuFileExists(name))
+  if (NuStrIStr(name, ".bik") != 0 && Unk_00593560(name))
     NuStrCpy(path, name);
   else
     NuFileExtConvert(path, name, 0x200);
-  if (!NuFileExists(path))
+  if (!Unk_00593560(path))
     return 0;
   Unk593ff0 *movie =
       g_unk00a94004[0].open ? &g_unk00a94004[1] : &g_unk00a94004[0];
@@ -442,14 +437,14 @@ Unk593ff0 *Unk_00593da0(char *name, void *start, i32 end) {
 // FUNCTION: LEGOBATMAN 0x00593ef0
 void Unk_00593ef0(Unk593ff0 *movie, char *name) {
   char path[0x200];
-  if (NuStrIStr(name, ".bik") != 0 && NuFileExists(name))
+  if (NuStrIStr(name, ".bik") != 0 && Unk_00593560(name))
     NuStrCpy(path, name);
   else
     NuFileExtConvert(path, name, 0x200);
   if (!movie->stream->ReOpen(path)) {
     movie->stream->Stop();
     while (movie->stream->GetState() != 3)
-      Sleep(1);
+      Unk_005934b0(1);
     movie->stream->Close();
     i32 lang = NuLanguageGet();
     if (lang == 3)
@@ -463,7 +458,7 @@ void Unk_00593ef0(Unk593ff0 *movie, char *name) {
 void Unk_00593ff0(Unk593ff0 *movie) {
   movie->stream->Stop();
   while (movie->stream->GetState() != 3)
-    Sleep(1);
+    Unk_005934b0(1);
   movie->stream->Close();
   movie->stream->open = 0;
   movie->buf->Close();

@@ -7,6 +7,7 @@
 #include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "pc/d3dxmatrix_unk.h"
 #include "pc/pc_types.h"
 #include "pc/pcframestats.h"
 #include <stdarg.h>
@@ -381,34 +382,12 @@ extern "C" void PCDeviceSetGammaRamp(const struct D3DGAMMARAMP *ramp);
 
 f32 NuPowCached(f32 base, f32 exponent);
 
-struct UnkD3DMatrix {
-  f32 m[16];
-  UnkD3DMatrix(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i,
-               f32 j, f32 k, f32 l, f32 m2, f32 n, f32 o, f32 p) {
-    m[0] = a;
-    m[1] = b;
-    m[2] = c;
-    m[3] = d;
-    m[4] = e;
-    m[5] = f;
-    m[6] = g;
-    m[7] = h;
-    m[8] = i;
-    m[9] = j;
-    m[10] = k;
-    m[11] = l;
-    m[12] = m2;
-    m[13] = n;
-    m[14] = o;
-    m[15] = p;
-  }
-};
 extern "C" void PCDeviceSetTransform(i32 state, const void *matrix);
 
 // FUNCTION: LEGOBATMAN 0x00529680
 extern "C" void PCDeviceSetWorldIdentity(void) {
-  static UnkD3DMatrix identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-                               0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+  static D3DXMATRIX identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                             0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
   PCDeviceSetTransform(0x100, &identity);
 }
 

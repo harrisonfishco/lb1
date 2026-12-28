@@ -12,6 +12,9 @@
 #include "../numath/nufloat.h"
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
+#include "../numath/nuvec4.h"
+extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in,
+                                      struct numtx_s *m);
 #include "../numath/nutrig.h"
 #include "../numath/nuvec.h"
 #include "../numath/nuvec4_state.h"
@@ -19,6 +22,7 @@
 #include "nurndrlibscene.h"
 #include "nurndrstat.h"
 #include "nuspecial.h"
+#include "nutexanm.h"
 #include <string.h>
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
@@ -157,10 +161,6 @@ i32 NuFParGetWord(nufpar_s *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 int NuStrICmp(const char *a, const char *b);
 int NuStrCpy(char *dst, const char *src);
-// An empty inline function in TT.s build (0x006fceb0 is a lone `ret`): the
-// compiler knows it clobbers nothing, so callers keep values in ecx across it.
-static void NuErrorUnk006fceb0(...) {}
-
 struct NuTexAnmProg {
   int f0;
   int f4;
@@ -560,9 +560,6 @@ i32 NuFParInterpretWord(NUFPAR *parser);           // NuFParInterpretWord
 void NuFParClose(NUFPAR *parser);                  // NuFParClose
 void NuTexAnimProgInit(struct TEXTURE_ANIM_PROGRAM *program);
 void NuTexAnimProgAssembleEnd(struct TEXTURE_ANIM_PROGRAM *program);
-// GLOBAL: LEGOBATMAN 0x029f3f48
-NuTexAnmProg *g_texAnmProgs;
-
 // FUNCTION: LEGOBATMAN 0x00712030
 NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
                                      int p4) {
@@ -624,47 +621,6 @@ void RndrStateSetReflection(i32 reflection);
 // GLOBAL: LEGOBATMAN 0x029f3f20
 extern i32 g_unk029f3f20;
 
-// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
-typedef struct PC_TEXTURE_ANIM_ENV { // size 0xec
-  void *program;                     // 0x00
-  i32 instruction_index;             // 0x04
-  i32 loop_counts[16];               // 0x08
-  i32 loop_starts[16];               // 0x48
-  i32 loop_depth;                    // 0x88
-  i32 return_stack[16];              // 0x8c
-  i32 call_depth;                    // 0xcc
-  i32 wait_base;                     // 0xd0
-  i32 wait_random;                   // 0xd4
-  i32 wait_remaining;                // 0xd8
-  struct numtl_s *material;          // 0xdc
-  u16 *texture_ids;                  // 0xe0
-  i32 texture_index;                 // 0xe4
-  u32 flags;                         // 0xe8
-} PC_TEXTURE_ANIM_ENV;
-
-// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
-struct TEXTURE_ANIMATION {          // size 0x20
-  TEXTURE_ANIMATION *next;          // 0x00
-  TEXTURE_ANIMATION *previous;      // 0x04
-  u16 *texture_ids;                 // 0x08
-  i16 texture_count;                // 0x0c
-  u8 flags;                         // 0x0e
-  u8 reserved_0f;                   // 0x0f
-  struct numtl_s *material;         // 0x10
-  PC_TEXTURE_ANIM_ENV *environment; // 0x14
-  char *name;                       // 0x18
-  char *program_name;               // 0x1c
-};
-
-// GLOBAL: LEGOBATMAN 0x029ee7ac
-extern "C" u32 nta_sig_off;
-
-// GLOBAL: LEGOBATMAN 0x029edb68
-extern "C" u32 nta_sig_on;
-
-// GLOBAL: LEGOBATMAN 0x029df98c
-extern "C" u32 nta_sig_old;
-
 // GLOBAL: LEGOBATMAN 0x029f3d1c
 extern "C" u16 nta_script_mask;
 
@@ -698,9 +654,6 @@ i32 NuFParGetWord(nufpar_s *parser);
 void NuFParClose(nufpar_s *parser);
 struct NuPadUnk006dd5b0;
 void NuFParDestroy(nufpar_s *p); // NuFParDestroy
-// 0x006fced0: empty, but called with an argument, so a variadic static.
-static void NuDebugUnk006fced0(...) {}
-
 // FUNCTION: LEGOBATMAN 0x007121e0
 // from saga-pc nu2api/nu3d_includes.cpp (NuTexAnimProgReadCFG)
 i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
@@ -1131,8 +1084,6 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 }
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
-
-void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
 
 struct NuTexAnmNode {
   i32 key;
@@ -1836,6 +1787,42 @@ void SetUnk009a6ea4(i32 v) { g_nuTexAnmUnk009a6ea4 = v; }
 // FUNCTION: LEGOBATMAN 0x00713a00
 i32 NuTexAnm_GetUnk009a6ea4(void) { return g_nuTexAnmUnk009a6ea4; }
 
+// FUNCTION: LEGOBATMAN 0x00713a10
+i32 FUN_00713a10(void) {
+  currentScene.clear_flags_08 = 0;
+  currentScene.shadow_coefficients[0] = 0.0f;
+  currentScene.clear_flags = 0;
+  currentScene.render_frame_flags = 0;
+  currentScene.burnout_enabled = 0;
+  currentScene.burnout_parameters.enabled = 0;
+  currentScene.dyn_light_count = 0;
+  currentScene.unknown_3c = 0;
+  currentScene.unknown_4c = 0;
+  currentScene.unknown_50 = 0;
+  currentScene.unknown_54 = 0;
+  currentScene.dof.enabled = 0;
+  currentScene.texture_blend_enabled = 0;
+  currentScene.motion_effect_set = 0;
+  currentScene.motion_params_set = 0;
+  currentScene.accumulation_effect_set = 0;
+  currentScene.accumulation_params_set = 0;
+  currentScene.speed_blur.enabled = 0;
+  currentScene.unknown_218.enabled = 0;
+  currentScene.unknown_23c.enabled = 0;
+  currentScene.backbuffer_copy_texture = 0;
+  currentScene.scene_id = -1;
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00713a90
+i32 NuRndrBeginScene(i32) { return FUN_00713a10(); }
+
+// FUNCTION: LEGOBATMAN 0x00713aa0
+i32 FUN_00713aa0(i32, i32, i32) { return FUN_00713a10(); }
+
+// FUNCTION: LEGOBATMAN 0x00713ab0
+void Unk_00713ab0(void) { currentScene.render_frame_flags = 1; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00713ac0
@@ -1976,6 +1963,23 @@ void Unk_00713eb0(void) { g_unk029f3f8c = 0; }
 // FUNCTION: LEGOBATMAN 0x00713ec0
 i32 Unk_00713ec0(void) { return g_unk029f3f8c; }
 
+struct Blk8 {
+  i32 v[8];
+};
+Blk8 g_unk029f1920;
+// GLOBAL: LEGOBATMAN 0x029f2b18
+extern i32 g_unk029f2b18;
+
+// FUNCTION: LEGOBATMAN 0x00713ed0
+i32 SetRndrBlock(Blk8 *src, i32 value) {
+  g_unk029f1920 = *src;
+  g_unk029f2b18 = value;
+  render_state.global_id += 1;
+  render_state.unknown_020 += 1;
+  render_state.unknown_298 = 0;
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00713f10
 void Unk_00713f10(void) {}
 
@@ -2024,23 +2028,6 @@ static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
             amplitude);
 }
 
-struct Blk8 {
-  i32 v[8];
-};
-Blk8 g_unk029f1920;
-// GLOBAL: LEGOBATMAN 0x029f2b18
-extern i32 g_unk029f2b18;
-
-// FUNCTION: LEGOBATMAN 0x00713ed0
-i32 SetRndrBlock(Blk8 *src, i32 value) {
-  g_unk029f1920 = *src;
-  g_unk029f2b18 = value;
-  render_state.global_id += 1;
-  render_state.unknown_020 += 1;
-  render_state.unknown_298 = 0;
-  return 1;
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714110
@@ -2060,8 +2047,6 @@ i32 Unk_007141a0(void) { return g_unk029f3f80; }
 
 // FUNCTION: LEGOBATMAN 0x007141b0
 void SetUnk029f3f84(i32 v) { g_unk029f3f84 = v; }
-
-extern "C" void NuVec4MtxTransformVU0(void *out, void *in, void *m);
 
 struct Unk7142e0Mtx {
   f32 t[3];
@@ -2085,7 +2070,7 @@ void FUN_007141c0(f32 *out, void *vu0m, Unk7142e0Mtx *m) {
   out[1] = m->r[0][1] * v[0] + m->r[1][1] * v[1] + m->r[2][1] * v[2] + m->t[1];
   out[2] = m->r[0][2] * v[0] + m->r[1][2] * v[1] + m->r[2][2] * v[2] + m->t[2];
   out[3] = 1.0f;
-  NuVec4MtxTransformVU0(out, out, vu0m);
+  NuVec4MtxTransformVU0((nuvec4_s *)out, (nuvec4_s *)out, (numtx_s *)vu0m);
 }
 
 // FUNCTION: LEGOBATMAN 0x007142e0
@@ -2104,7 +2089,7 @@ void FUN_007142e0(f32 *out, void *vu0m, Unk7142e0Mtx *m) {
   out[1] = m->r[0][1] * v[0] + m->r[1][1] * v[1] + m->r[2][1] * v[2] + m->t[1];
   out[2] = m->r[0][2] * v[0] + m->r[1][2] * v[1] + m->r[2][2] * v[2] + m->t[2];
   out[3] = 1.0f;
-  NuVec4MtxTransformVU0(out, out, vu0m);
+  NuVec4MtxTransformVU0((nuvec4_s *)out, (nuvec4_s *)out, (numtx_s *)vu0m);
 }
 
 struct PC_HG_SHADOW_ELLIPSE { // size 0x30
@@ -2479,42 +2464,6 @@ void SetUnk029f2d6c(Unk714e50Params *p) {
 
 // FUNCTION: LEGOBATMAN 0x00714e70
 void SetUnk029f2d88(i32 v) { currentScene.backbuffer_copy_texture = v; }
-
-// FUNCTION: LEGOBATMAN 0x00713a10
-i32 FUN_00713a10(void) {
-  currentScene.clear_flags_08 = 0;
-  currentScene.shadow_coefficients[0] = 0.0f;
-  currentScene.clear_flags = 0;
-  currentScene.render_frame_flags = 0;
-  currentScene.burnout_enabled = 0;
-  currentScene.burnout_parameters.enabled = 0;
-  currentScene.dyn_light_count = 0;
-  currentScene.unknown_3c = 0;
-  currentScene.unknown_4c = 0;
-  currentScene.unknown_50 = 0;
-  currentScene.unknown_54 = 0;
-  currentScene.dof.enabled = 0;
-  currentScene.texture_blend_enabled = 0;
-  currentScene.motion_effect_set = 0;
-  currentScene.motion_params_set = 0;
-  currentScene.accumulation_effect_set = 0;
-  currentScene.accumulation_params_set = 0;
-  currentScene.speed_blur.enabled = 0;
-  currentScene.unknown_218.enabled = 0;
-  currentScene.unknown_23c.enabled = 0;
-  currentScene.backbuffer_copy_texture = 0;
-  currentScene.scene_id = -1;
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x00713a90
-i32 NuRndrBeginScene(i32) { return FUN_00713a10(); }
-
-// FUNCTION: LEGOBATMAN 0x00713aa0
-i32 FUN_00713aa0(i32, i32, i32) { return FUN_00713a10(); }
-
-// FUNCTION: LEGOBATMAN 0x00713ab0
-void Unk_00713ab0(void) { currentScene.render_frame_flags = 1; }
 
 // FUNCTION: LEGOBATMAN 0x00714e80
 void Unk_00714e80(i32 value) { g_unk009a6ea0 = value; }

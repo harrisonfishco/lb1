@@ -9,6 +9,8 @@
 #include "../numath/nuinline_unk.h"
 #include "pc/pc_types.h"
 #include "shader_builder_unk.h"
+#include "shader_filter_light_unk.h"
+#include "shader_filter_vertex_unk.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -16,335 +18,17 @@
 // FUNCTION: LEGOBATMAN 0x0069ae20
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct ShaderMtlVertexBits {
-  u32 unk0 : 8;
-  u32 has_diffuse : 1;
-  u32 unk9 : 7;
-  u32 skin_a : 1;
-  u32 skin_b : 1;
-  u32 raw : 1;
-  u32 group : 1;
-  u32 unk20 : 2;
-  u32 skin_alt : 1;
-  u32 unk23 : 1;
-  u32 water : 1;
-  u32 plant : 1;
-  u32 unk26 : 2;
-  u32 fast_blend : 1;
-  u32 unk29 : 3;
-};
-
-struct ShaderMtlLayerBits {
-  u32 normal_map : 1;
-  u32 parallax_map : 1;
-  u32 fresnel : 1;
-  u32 phong : 1;
-  u32 aniso : 1;
-  u32 envmap_cube : 1;
-  u32 unk6 : 3;
-  u32 water : 1;
-  u32 refraction : 1;
-  u32 unk11 : 2;
-  u32 vertex_fetch : 1;
-  u32 vtf_normal : 1;
-  u32 shinemap : 1;
-  u32 unk16 : 1;
-  u32 gooch : 1;
-  u32 car_paint : 1;
-  u32 diffuse_env : 1;
-  u32 reflectivity2 : 1;
-  u32 dapple : 1;
-  u32 wind : 1;
-  u32 unk23 : 2;
-  u32 aniso_flip : 1;
-  u32 lightmapped : 1;
-  u32 unk27 : 1;
-  u32 fractal : 1;
-  u32 refracted_glass : 1;
-  u32 lego : 1;
-  u32 prelight_fx : 1;
-};
-
-struct ShaderMtlSelectorBits {
-  u32 plant_wind : 1;
-  u32 wind_only : 1;
-  u32 lightmap_smooth : 1;
-  u32 diffuse_env_specular : 1;
-  u32 diffuse_env_fresnel : 1;
-  u32 smooth_specular : 1;
-  u32 modulate_ambient : 1;
-  u32 fractal_bump : 1;
-  u32 dont_receive_shadow : 1;
-  u32 fresnel_edge_alpha : 1;
-  u32 fresnel_centre_alpha : 1;
-  u32 swizzle_normal_maps : 1;
-  u32 fresnel_fin_alpha : 1;
-  u32 unk13 : 4;
-  u32 flip_parallax : 1;
-  u32 lightmap_uv_set : 2;
-  u32 unk20 : 12;
-};
-
-struct ShaderMtlFilterDesc {
-  u8 pad0[0x4];
-  i32 diffuse_tids[4]; // 0x4
-  u8 pad14[0x34 - 0x14];
-  i32 lightmap_tids[2]; // 0x34
-  u8 pad3c[0x44 - 0x3c];
-  u8 blend_ops[3]; // 0x44
-  u8 pad47;
-  i32 specular_tid; // 0x48
-  u8 pad4c[0x90 - 0x4c];
-  f32 fresnel; // 0x90
-  u8 pad94[0xa8 - 0x94];
-  u8 lightmap_uv;        // 0xa8, one-based
-  u8 sampler_indices[6]; // 0xa9, one-based
-  u8 padaf[0x13c - 0xaf];
-  union { // 0x13c
-    u32 vertex_flags;
-    ShaderMtlVertexBits vertex;
-  };
-  u8 pad140[0x1b4 - 0x140];
-  u8 shadow_layers : 4; // 0x1b4
-  u8 point_lights : 3;
-  u8 spot_lights : 1;
-  u8 pad1b5[0x1b8 - 0x1b5];
-  union { // 0x1b8
-    u32 layer_flags;
-    ShaderMtlLayerBits layer;
-  };
-  ShaderMtlSelectorBits selector; // 0x1bc
-  u8 pad1c0[0x1e4 - 0x1c0];
-  i32 extra_texture;       // 0x1e4
-  i32 environment_texture; // 0x1e8
-};
-
-struct ShaderMtlFilterMtl {
-  u8 pad0[0x40];
-  u32 attributes; // 0x40
-};
-
-struct ShaderMtlFilterView {
-  ShaderMtlFilterDesc *descriptor; // 0x0
-  ShaderMtlFilterMtl *material;    // 0x4
-  i32 profile;                     // 0x8
-  u8 flags;                        // 0xc
-  u8 padd[0x10 - 0xd];
-  u8 variant10;     // 0x10
-  u8 unk11;         // 0x11
-  u8 normal_path;   // 0x12
-  u8 motion_path;   // 0x13
-  u8 depth_path;    // 0x14
-  u8 deferred_path; // 0x15
-  u8 variant16;     // 0x16
-  u8 blended_path;  // 0x17
-  i8 target_count;  // 0x18
-  u8 pad19[3];
-  i32 parameter; // 0x1c
-  bool LacksVariantAndLayerFlag12() const;
-
-  u8 HasAniso() const {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.aniso;
-  }
-  u8 HasEnvmapCube() const {
-    return variant10 != 0 ? 0 : descriptor->layer.envmap_cube;
-  }
-  u8 HasShinemap() const {
-    return variant10 != 0 ? 0 : descriptor->layer.shinemap;
-  }
-  u8 HasWater() const { return variant10 != 0 ? 0 : descriptor->layer.water; }
-  u8 HasVertexFetch() const {
-    return variant10 != 0 ? 0 : descriptor->layer.vertex_fetch;
-  }
-  u8 HasVtfNormal() const {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.vtf_normal;
-  }
-  u8 HasGooch() const {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.gooch;
-  }
-  u8 HasCarPaint() const {
-    return variant10 != 0 ? 0 : descriptor->layer.car_paint;
-  }
-  u8 HasDiffuseEnv() const {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.diffuse_env;
-  }
-  // Always false on PC (0x69a1f0, 0x69a2c0).
-  bool HasNoExtraLayer() const { return false; }
-  bool HasNoExtraLighting() const { return false; }
-  u8 HasDapple() const { return variant10 != 0 ? 0 : descriptor->layer.dapple; }
-  u8 HasFractal() const {
-    return variant10 != 0 ? 0 : descriptor->layer.fractal;
-  }
-  u8 HasLego() const { return variant10 != 0 ? 0 : descriptor->layer.lego; }
-  u8 HasPrelightFx() const {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.prelight_fx;
-  }
-  u8 HasDiffuseEnvFresnel() const {
-    return variant10 != 0 ? 0 : descriptor->selector.diffuse_env_fresnel;
-  }
-  u8 HasSmoothSpecular() const {
-    return variant10 != 0 ? 0 : descriptor->selector.smooth_specular;
-  }
-  u8 ModulatesAmbient() const {
-    return variant10 != 0 ? 0 : descriptor->selector.modulate_ambient;
-  }
-  u8 HasFractalBump() const {
-    return variant10 != 0 ? 0 : descriptor->selector.fractal_bump;
-  }
-  u8 HasFresnelEdgeAlpha() const {
-    return variant10 != 0 ? 0 : descriptor->selector.fresnel_edge_alpha;
-  }
-  u8 HasFresnelCentreAlpha() const {
-    return variant10 != 0 ? 0 : descriptor->selector.fresnel_centre_alpha;
-  }
-  u8 HasFresnelFinAlpha() const {
-    return variant10 != 0 ? 0 : descriptor->selector.fresnel_fin_alpha;
-  }
-  u8 FlipsParallax() const {
-    return variant10 != 0 ? 0 : descriptor->selector.flip_parallax;
-  }
-  u32 GetPointLightCount() const {
-    return variant10 != 0 ? 0 : descriptor->point_lights;
-  }
-  u32 GetSpotLightCount() const {
-    return variant10 != 0 ? 0 : descriptor->spot_lights;
-  }
-  u8 HasFresnel() const {
-    if (variant10 == 0 && descriptor->layer.fresnel) {
-      return descriptor->fresnel < 1.0f;
-    }
-    return 0;
-  }
-  u8 HasRefractedGlass() const {
-    if (variant10 == 0 && descriptor->layer.refracted_glass && profile > 1) {
-      return 1;
-    }
-    return 0;
-  }
-  u8 HasRefractedGlassSm11() const {
-    if (variant10 == 0 && descriptor->layer.refracted_glass && profile == 1) {
-      return 1;
-    }
-    return 0;
-  }
-  u8 HasSmoothLightmap() const {
-    if (variant10 == 0 && descriptor->layer.lightmapped &&
-        (descriptor->selector.lightmap_smooth || (flags & 0x40)) &&
-        descriptor->lightmap_uv > 0) {
-      return 1;
-    }
-    return 0;
-  }
-  u8 IsVariantOrLayerFlag12() const {
-    if (variant10 == 0 && variant16 == 0 &&
-        !(descriptor->layer_flags & 0x1000)) {
-      return 0;
-    }
-    return 1;
-  }
-  bool HasLayerVertexFlag8() const {
-    if (variant10 != 0 && descriptor->shadow_layers == 0) {
-      return false;
-    }
-    return descriptor->vertex.has_diffuse;
-  }
-  bool HasSpecular() const {
-    return variant10 == 0 ? descriptor->specular_tid > parameter : false;
-  }
-  u8 IsAlphaBlended() const { return (material->attributes & 0xf) != 0; }
-  u8 HasWind() const { return descriptor->layer.wind; }
-  u8 HasPlantWind() const { return descriptor->selector.plant_wind; }
-  u8 HasWindOnly() const { return descriptor->selector.wind_only; }
-  u8 ReceivesShadow() const {
-    return !descriptor->selector.dont_receive_shadow;
-  }
-  u8 SwizzlesNormalMaps() const {
-    return descriptor->selector.swizzle_normal_maps;
-  }
-  bool HasVertexRaw() const { return descriptor->vertex.raw; }
-  bool HasVertexGroup() const { return descriptor->vertex.group; }
-  bool HasWaterCoefAmplitude() const { return descriptor->vertex.water; }
-  bool HasVertexPlant() const { return descriptor->vertex.plant; }
-  u8 HasVertexFastBlend() const { return descriptor->vertex.fast_blend; }
-};
-
 #define SHADER_FILTER_LAYER_BIT(filter, bit)                                   \
-  ((filter)->variant10 == 0 ? ((filter)->descriptor->layer_flags >> (bit)) & 1 \
-                            : 0)
-
-// The tests below keep the names they have where their own copies are matched
-// (unk_00693240.cpp, unk_006935c0.cpp, unk_00699f00.cpp).
-class PC_SHADER_MATERIAL_FILTER {
-public:
-  ShaderMtlFilterDesc *desc;
-
-  bool HasVertexSkin() {
-    return (desc->vertex.skin_a || desc->vertex.skin_b) &&
-           !desc->vertex.skin_alt;
-  }
-  bool HasVertexSkinAlt() {
-    return (desc->vertex.skin_a || desc->vertex.skin_b) &&
-           desc->vertex.skin_alt;
-  }
-  bool HasLayer(i32 layer);
-  i32 HasEnoughLayers(i32 layer);
-};
+  ((filter)->variant10 == 0 ? ((filter)->desc->layer_flags >> (bit)) & 1 : 0)
 
 struct LayerCheck {
   bool Check(i32 idx);
 };
 
-struct Unk_0069a060 : ShaderMtlFilterView {
-  u8 FUN_0069a060() {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.aniso_flip;
-  }
-};
-
-struct Unk_0069a180 : ShaderMtlFilterView {
-  u8 FUN_0069a180() {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.refraction;
-  }
-};
-
-struct Unk_0069a1b0 : ShaderMtlFilterView {
-  u8 FUN_0069a1b0() {
-    return variant10 != 0 || variant16 != 0 ? 0 : descriptor->layer.phong;
-  }
-};
-
-struct Unk_0069a240 : ShaderMtlFilterView {
-  u8 FUN_0069a240() {
-    return variant10 != 0 ? 0 : descriptor->selector.diffuse_env_specular;
-  }
-};
-
-struct Unk_0069a130 : ShaderMtlFilterView {
-  u8 FUN_0069a130() {
-    if (variant10 == 0) {
-      u32 v = descriptor->layer_flags;
-      if ((v & 0x20) && (v & 0x8000)) {
-        return 1;
-      }
-    }
-    return 0;
-  }
-};
-
-struct Unk_0069a310 : ShaderMtlFilterView {
-  u8 FUN_0069a310() {
-    if (variant10 == 0 && descriptor->layer.lightmapped &&
-        !descriptor->selector.lightmap_smooth && !(flags & 0x40) &&
-        descriptor->lightmap_uv > 0) {
-      return 1;
-    }
-    return 0;
-  }
-};
-
 // FUNCTION: LEGOBATMAN 0x0069ae40
-bool ShaderMtlFilterView::LacksVariantAndLayerFlag12() const {
-  i32 flagged = variant10 != 0 || variant16 != 0 ||
-                (descriptor->layer_flags & 0x1000) != 0;
+bool PC_SHADER_MATERIAL_FILTER::LacksVariantAndLayerFlag12() const {
+  i32 flagged =
+      variant10 != 0 || variant16 != 0 || (desc->layer_flags & 0x1000) != 0;
   return (u8)flagged == 0;
 }
 
@@ -368,8 +52,8 @@ __int64 NuFileOpenSize(int id);
 int NuFileRead(int file, void *buf, int size);
 void NuFileClose(int file);
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
-// Stand-in for 0x0069a950 (lives in unk_00699f00.cpp), diagnostics compiled
-// out: the varargs keep the calls.
+// Stand-in for 0x0069a950 (unk_00699f00.cpp), an empty debug print: an
+// extern declaration gives another argument order.
 static void Unk_0069a950(...) {}
 
 class HLSLShaderBuilder : public ShaderBuilderGen {
@@ -441,8 +125,8 @@ ShaderBuilderGen::ParseFile(const char *filename,
 // FUNCTION: LEGOBATMAN 0x0069b0a0
 void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
                                    PreInterpretor &interp) {
-  ShaderMtlFilterView *filter = (ShaderMtlFilterView *)filter_;
-  const ShaderMtlFilterDesc *desc = filter->descriptor;
+  PC_SHADER_MATERIAL_FILTER *filter = (PC_SHADER_MATERIAL_FILTER *)filter_;
+  const PC_SHADER_MATERIAL_DESC *desc = filter->desc;
   u8 used_uvs[4] = {0, 0, 0, 0};
   const char *uv_functions[4] = {"FUNC_UVSET_0", "FUNC_UVSET_1", "FUNC_UVSET_2",
                                  "FUNC_UVSET_3"};
@@ -523,8 +207,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
     interp.addSymbol("VERTEX_FETCH_UVSET",
                      vertex_uvs[desc->sampler_indices[5] - 1], true);
     interp.addSymbol("FUNC_pipePosition", "VERTEX_FETCH_DISPLACEMENT", false);
-  } else if (filter->HasRefractedGlass() &&
-             ((PC_SHADER_MATERIAL_FILTER *)filter)->HasVertexSkin()) {
+  } else if (filter->HasRefractedGlass() && filter->HasVertexSkin()) {
     interp.addSymbol("FUNC_pipePosition",
                      "VERTEX_TRANSFORM_REFRACTED_GLASS_SKINNING", false);
     interp.addSymbol("FUNC_computeNormal", "VERTEX_TRANSFORM_SKINNING", false);
@@ -536,11 +219,11 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
     interp.addSymbol("FUNC_pipePosition", "VERTEX_TRANSFORM_WATER", false);
   } else if (filter->HasVertexRaw()) {
     interp.addSymbol("FUNC_pipePosition", "VERTEX_RAW", false);
-  } else if (((PC_SHADER_MATERIAL_FILTER *)filter)->HasVertexSkin()) {
+  } else if (filter->HasVertexSkin()) {
     interp.addSymbol("FUNC_pipePosition", "VERTEX_TRANSFORM_SKINNING", false);
     interp.addSymbol("FUNC_computeNormal", "VERTEX_TRANSFORM_SKINNING", false);
     interp.addSymbol("FUNC_computeTangent", "VERTEX_TRANSFORM_SKINNING", false);
-  } else if (((PC_SHADER_MATERIAL_FILTER *)filter)->HasVertexSkinAlt()) {
+  } else if (filter->HasVertexSkinAlt()) {
     interp.addSymbol("FUNC_pipePosition", "VERTEX_TRANSFORM_SKINNING", false);
     interp.addSymbol("FUNC_computeNormal", "VERTEX_TRANSFORM_SKINNING", false);
     interp.addSymbol("FUNC_computeTangent", "VERTEX_TRANSFORM_SKINNING", false);
@@ -565,12 +248,12 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
     interp.addSymbol("SURFACE_TYPE", "SURFACE_SMOOTH", false);
   }
   if (SHADER_FILTER_LAYER_BIT(filter, 1) &&
-      filter->descriptor->lightmap_tids[1] > filter->parameter) {
+      filter->desc->lightmap_tids[1] > filter->parameter) {
     interp.addSymbol("SURFACE_TYPE2", "SURFACE_PARALLAX_MAP", false);
     interp.addSymbol("LAYER1_UVSET", uv_names[desc->sampler_indices[2] - 1],
                      true);
   } else if (SHADER_FILTER_LAYER_BIT(filter, 0) &&
-             filter->descriptor->lightmap_tids[1] > filter->parameter) {
+             filter->desc->lightmap_tids[1] > filter->parameter) {
     interp.addSymbol("SURFACE_TYPE2", "SURFACE_NORMAL_MAP", false);
     interp.addSymbol("LAYER1_UVSET", uv_names[desc->sampler_indices[2] - 1],
                      true);
@@ -580,22 +263,22 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
   if (filter->HasLayerVertexFlag8()) {
     interp.addSymbol("LAYER0_COLORSET", "0", false);
   }
-  if (((PC_SHADER_MATERIAL_FILTER *)filter)->HasLayer(0)) {
+  if (filter->HasLayer(0)) {
     interp.addSymbol("COMBINE_OP_0", "COMBINE_BASE", false);
     if (((LayerCheck *)filter)->Check(0)) {
       interp.addSymbol("LAYER0_UVSET", "varying_uvSet0", true);
       used_uvs[0] = 1;
-      if (filter->descriptor->extra_texture > 0 &&
-          filter->descriptor->environment_texture > 0) {
+      if (filter->desc->extra_texture > 0 &&
+          filter->desc->environment_texture > 0) {
         interp.addSymbol("TEXTURE_ANIMATION_MAP", NULL, false);
       }
     } else {
       interp.addSymbol("LAYER0_DIFFUSEENABLE", NULL, false);
     }
   }
-  if (((PC_SHADER_MATERIAL_FILTER *)filter)->HasLayer(1)) {
+  if (filter->HasLayer(1)) {
     interp.addSymbol("COMBINE_OP_1", combine[desc->blend_ops[0]], true);
-    if ((u8)((PC_SHADER_MATERIAL_FILTER *)filter)->HasEnoughLayers(1)) {
+    if ((u8)filter->HasEnoughLayers(1)) {
       interp.addSymbol("LAYER1_ALPHA", NULL, false);
       interp.addSymbol("LAYER1_COLORSET", "varying_colorSet1", true);
     }
@@ -607,9 +290,9 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
       interp.addSymbol("LAYER1_DIFFUSEENABLE", NULL, false);
     }
   }
-  if (((PC_SHADER_MATERIAL_FILTER *)filter)->HasLayer(2)) {
+  if (filter->HasLayer(2)) {
     interp.addSymbol("COMBINE_OP_2", combine[desc->blend_ops[1]], true);
-    if ((u8)((PC_SHADER_MATERIAL_FILTER *)filter)->HasEnoughLayers(2)) {
+    if ((u8)filter->HasEnoughLayers(2)) {
       interp.addSymbol("LAYER2_ALPHA", NULL, false);
       interp.addSymbol("LAYER1_COLORSET", "varying_colorSet1", true);
     }
@@ -621,9 +304,9 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
       interp.addSymbol("LAYER2_DIFFUSEENABLE", NULL, false);
     }
   }
-  if (((PC_SHADER_MATERIAL_FILTER *)filter)->HasLayer(3)) {
+  if (filter->HasLayer(3)) {
     interp.addSymbol("COMBINE_OP_3", combine[desc->blend_ops[2]], true);
-    if ((u8)((PC_SHADER_MATERIAL_FILTER *)filter)->HasEnoughLayers(3)) {
+    if ((u8)filter->HasEnoughLayers(3)) {
       interp.addSymbol("LAYER3_ALPHA", NULL, false);
       interp.addSymbol("LAYER1_COLORSET", "varying_colorSet1", true);
     }
@@ -638,7 +321,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
   if (filter->HasSmoothSpecular()) {
     interp.addSymbol("SMOOTH_SPECULAR", NULL, false);
   }
-  if (filter->HasDiffuseEnv() && ((Unk_0069a240 *)filter)->FUN_0069a240()) {
+  if (filter->HasDiffuseEnv() && filter->HasDiffuseEnvSpecular()) {
     interp.addSymbol("DIFFUSE_ENV_SPECULAR", NULL, false);
     if (filter->HasDiffuseEnvFresnel()) {
       interp.addSymbol("DIFFUSE_ENV_FRESNEL", NULL, false);
@@ -655,11 +338,11 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
       interp.addSymbol("LIGHTING_STAGE", "LIGHTING_GOOCH", false);
     } else if (filter->HasAniso()) {
       interp.addSymbol("LIGHTING_STAGE", "LIGHTING_ANISO", false);
-      if (((Unk_0069a060 *)filter)->FUN_0069a060()) {
+      if (filter->HasAnisoFlip()) {
         interp.addSymbol("ANISO_FLIP", NULL, false);
       }
     } else if (!filter->HasNoExtraLighting()) {
-      if (((Unk_0069a1b0 *)filter)->FUN_0069a1b0()) {
+      if (filter->HasPhong()) {
         interp.addSymbol("LIGHTING_STAGE", "LIGHTING_PHONG", false);
       } else {
         interp.addSymbol("LIGHTING_STAGE", "LIGHTING_LAMBERT", false);
@@ -667,17 +350,17 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
     }
   } else if (filter->HasPrelightFx()) {
     interp.addSymbol("PRELIGHT_FX", NULL, false);
-    if (((Unk_0069a1b0 *)filter)->FUN_0069a1b0() || filter->HasAniso()) {
+    if (filter->HasPhong() || filter->HasAniso()) {
       interp.addSymbol("PRELIGHT_FX_LIVE_SPECULAR", NULL, false);
     }
     if (filter->HasGooch()) {
       interp.addSymbol("LIGHTING_STAGE", "DISABLE", false);
     } else if (filter->HasAniso()) {
       interp.addSymbol("LIGHTING_STAGE", "LIGHTING_ANISO", false);
-      if (((Unk_0069a060 *)filter)->FUN_0069a060()) {
+      if (filter->HasAnisoFlip()) {
         interp.addSymbol("ANISO_FLIP", NULL, false);
       }
-    } else if (((Unk_0069a1b0 *)filter)->FUN_0069a1b0()) {
+    } else if (filter->HasPhong()) {
       interp.addSymbol("LIGHTING_STAGE", "LIGHTING_PHONG", false);
     } else {
       interp.addSymbol("LIGHTING_STAGE", "LIGHTING_LAMBERT", false);
@@ -700,7 +383,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
     interp.addSymbol("g_spotLightCount", numbers[filter->GetSpotLightCount()],
                      true);
   }
-  if (filter->HasSmoothLightmap() || ((Unk_0069a310 *)filter)->FUN_0069a310()) {
+  if (filter->HasSmoothLightmap() || (u8)filter->HasSharpLightmap()) {
     if (profile == 1) {
       if (desc->selector.lightmap_uv_set <= 0) {
         interp.addSymbol("LIGHTMAP_UVSET", uv_names[desc->lightmap_uv - 1],
@@ -715,12 +398,12 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
       interp.addSymbol("LIGHTMAP_UVSET", uv_names[desc->lightmap_uv - 1], true);
     }
     bool smooth = false;
-    if (((Unk_0069a310 *)filter)->FUN_0069a310() && !g_PCSettings.use_hires) {
+    if ((u8)filter->HasSharpLightmap() && !g_PCSettings.use_hires) {
       smooth = true;
     }
     if (filter->HasSmoothLightmap() || smooth) {
       interp.addSymbol("LIGHTMAP_STAGE", "LIGHTMAP_SMOOTH", false);
-    } else if (((Unk_0069a310 *)filter)->FUN_0069a310()) {
+    } else if ((u8)filter->HasSharpLightmap()) {
       interp.addSymbol("LIGHTMAP_STAGE", "LIGHTMAP_DIRECTIONAL", false);
     }
   } else {
@@ -741,15 +424,14 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
   } else if (filter->HasShinemap()) {
     environment = true;
     interp.addSymbol("ENVMAP_STAGE", "PS2_SHINEMAP", false);
-  } else if (((Unk_0069a130 *)filter)->FUN_0069a130()) {
+  } else if ((u8)filter->HasEnvmapShinemap()) {
     environment = true;
     interp.addSymbol("ENVMAP_STAGE", "ENVMAP_SPHERE", false);
   }
-  bool lighting = ((Unk_0069a1b0 *)filter)->FUN_0069a1b0() ||
-                  filter->HasAniso() || filter->HasNoExtraLayer() ||
-                  filter->HasNoExtraLighting() ||
+  bool lighting = filter->HasPhong() || filter->HasAniso() ||
+                  filter->HasNoExtraLayer() || filter->HasNoExtraLighting() ||
                   filter->HasDiffuseEnvFresnel() ||
-                  ((Unk_0069a240 *)filter)->FUN_0069a240();
+                  filter->HasDiffuseEnvSpecular();
   if (environment || lighting) {
     if (profile != 1) {
       interp.addSymbol("REFLECTIVITY_STAGE", NULL, false);
@@ -762,18 +444,18 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
       interp.addSymbol("SPECULAR_SPECULARENABLE", NULL, false);
     }
     if (SHADER_FILTER_LAYER_BIT(filter, 20) &&
-        filter->descriptor->lightmap_tids[0] > filter->parameter) {
+        filter->desc->lightmap_tids[0] > filter->parameter) {
       interp.addSymbol("REFLECTIVITY_STAGE2", NULL, false);
       interp.addSymbol("LAYER1_UVSET", uv_names[desc->sampler_indices[2] - 1],
                        true);
     } else if (SHADER_FILTER_LAYER_BIT(filter, 20) &&
-               filter->descriptor->lightmap_tids[0] <= filter->parameter) {
+               filter->desc->lightmap_tids[0] <= filter->parameter) {
       interp.addSymbol("REFLECTIVITY_STAGE2", NULL, false);
       interp.addSymbol("SPECULAR_SPECULARENABLE2", NULL, false);
     }
   }
   if ((filter->HasFresnelCentreAlpha() || filter->HasFresnelFinAlpha() ||
-       environment || lighting || ((Unk_0069a180 *)filter)->FUN_0069a180()) &&
+       environment || lighting || filter->HasRefraction()) &&
       filter->HasFresnel()) {
     interp.addSymbol("FRESNEL_STAGE", "YES", false);
   } else {
@@ -788,7 +470,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
   if (filter->HasFresnelCentreAlpha()) {
     interp.addSymbol("FRESNEL_CENTRE_ALPHA", NULL, false);
   }
-  if (((Unk_0069a180 *)filter)->FUN_0069a180()) {
+  if (filter->HasRefraction()) {
     if (filter->HasWater()) {
       if (profile == 1) {
         interp.addSymbol("REFRACTION_STAGE", "REFRACTION_WATER_SM11", false);
@@ -814,7 +496,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
     }
   }
   interp.addSymbol("UVSET_COUNT", numbers[uv_count], false);
-  if (!filter->ReceivesShadow()) {
+  if (!(u8)filter->ReceivesShadow()) {
     interp.addSymbol("DONT_RECEIVE_SHADOW", NULL, false);
   }
   if (filter->deferred_path) {
@@ -823,11 +505,11 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
   }
   if (filter->normal_path) {
     interp.addSymbol("NORMAL_OUTPUT", "1", true);
-    if (!(filter->descriptor->vertex_flags & 0xc)) {
+    if (!(filter->desc->vertex_flags & 0xc)) {
       interp.addSymbol("NORMAL_OUTPUT_IS_NULL", NULL, false);
     }
   }
-  if (filter->HasSmoothLightmap() || ((Unk_0069a310 *)filter)->FUN_0069a310() ||
+  if (filter->HasSmoothLightmap() || (u8)filter->HasSharpLightmap() ||
       filter->HasPrelightFx() || filter->IsVariantOrLayerFlag12()) {
     interp.addSymbol("DONT_SELF_SHADOW", NULL, false);
   }
@@ -848,8 +530,7 @@ void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter_,
                    numbers[filter->target_count < 1 ? 1 : filter->target_count],
                    true);
   if (filter->motion_path &&
-      (((PC_SHADER_MATERIAL_FILTER *)filter)->HasVertexSkin() ||
-       ((PC_SHADER_MATERIAL_FILTER *)filter)->HasVertexSkinAlt())) {
+      (filter->HasVertexSkin() || filter->HasVertexSkinAlt())) {
     interp.addSymbol("HACK_MOTION_VECTOR_NULL", NULL, false);
   }
   interp.addSymbol("COLOR_FACTOR", "1.0", true);

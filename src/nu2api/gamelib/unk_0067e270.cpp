@@ -239,6 +239,7 @@ NUGSCN *sockpar_scene;
 SOCK *sockpar_sock;
 
 // from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067e380
 static i32 SockAngleDifference(u16 from, u16 to) {
   i32 difference = to - from;
   if (difference > 0x8000) {
@@ -247,18 +248,6 @@ static i32 SockAngleDifference(u16 from, u16 to) {
     difference += 0x10000;
   }
   return difference;
-}
-
-// The out-of-line copy of SockAngleDifference; its own callers in this file
-// expand it.
-// FUNCTION: LEGOBATMAN 0x0067e380
-static __declspec(noinline) i32 Unk_0067e380(u16 from, u16 to) {
-  return SockAngleDifference(from, to);
-}
-
-// Keeps Unk_0067e380 alive and static until its caller is in this file.
-void Unk_InlineUser_0067e380(u16 *a, i32 *out) {
-  *out = Unk_0067e380(a[0], a[1]);
 }
 
 // FUNCTION: LEGOBATMAN 0x0067e3b0
@@ -1197,11 +1186,6 @@ void SockParMidRangeInner(NUFPAR *parser, void *) {
   sockpar_sock->mid_force_inner_radius = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOBATMAN 0x00680180
-void Unk_00680180(NUFPAR *parser, void *) {
-  sockpar_sock->look_scale = NuFParGetFloat(parser);
-}
-
 // from saga-pc nu2api/socksysall.c (exact there, same size)
 // FUNCTION: LEGOBATMAN 0x00680140
 void SockParMidRangeOuter(NUFPAR *parser, void *) {
@@ -1211,6 +1195,11 @@ void SockParMidRangeOuter(NUFPAR *parser, void *) {
   } else {
     sockpar_sock->mid_force_outer_radius = sockpar_sock->mid_force_inner_radius;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00680180
+void Unk_00680180(NUFPAR *parser, void *) {
+  sockpar_sock->look_scale = NuFParGetFloat(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x006801a0
@@ -2428,13 +2417,6 @@ retry:
 
 extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 
-static f32 SockFabs(f32 f) {
-  f32 rv;
-
-  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-  return rv;
-}
-
 // FUNCTION: LEGOBATMAN 0x006826d0
 i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
                   i32 socket_changed, NUVEC *player_camera_positions,
@@ -2882,8 +2864,8 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
             0) {
       if ((sock_sys->socks[camera_socket_position->sock_index].flags &
            0x4000) != 0) {
-        pair_offset = SockFabs(player_camera_positions[0].y -
-                               player_camera_positions[1].y);
+        pair_offset =
+            NuFabs(player_camera_positions[0].y - player_camera_positions[1].y);
       } else {
         pair_offset = NuVecXZDist(&player_camera_positions[0],
                                   &player_camera_positions[1], NULL);
@@ -2899,8 +2881,8 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
     } else {
       if ((sock_sys->socks[camera_socket_position->sock_index].flags &
            0x4000) != 0) {
-        pair_offset = SockFabs(player_camera_positions[0].y -
-                               player_camera_positions[1].y);
+        pair_offset =
+            NuFabs(player_camera_positions[0].y - player_camera_positions[1].y);
       } else {
         pair_offset = NuVecDist(&player_camera_positions[0],
                                 &player_camera_positions[1], NULL);

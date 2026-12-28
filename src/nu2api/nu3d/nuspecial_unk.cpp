@@ -14,11 +14,47 @@
 #include "nuqfnt.h"
 #include "nurndrstat.h"
 #include "nuspecial.h"
+#include "nutexanm.h"
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+// The whole of a scene's nudisplay_list_s. Not in nuspecial.h: the extra
+// members there change the code of other files.
+struct NuDisplayListData {
+  unsigned char pad0[0x0c];
+  float *fade_ranges; // 0x0c
+  int clip_count;     // 0x10
+  unsigned char pad14[0x28 - 0x14];
+  float *fade_levels; // 0x28
+  unsigned char pad2c[0x44 - 0x2c];
+  struct nuvec4_s *clip_bounds;    // 0x44
+  unsigned char *visibility_flags; // 0x48, per instance, bit 0 = visible
+  unsigned char pad4c[0x50 - 0x4c];
+  struct numtl_s **display_materials; // 0x50
+  unsigned char pad54[0x60 - 0x54];
+  int sort_count;                // 0x60
+  struct nusortpri_s *sort_pris; // 0x64
+  unsigned char pad68[0x6c - 0x68];
+  int nspecials;              // 0x6c
+  NUDISPLAYSPECIAL *specials; // 0x70
+  union {
+    unsigned int render_flags; // 0x74: bit 2 clipped
+    struct {
+      unsigned int flags_74 : 5;
+      unsigned int material_layer_mask : 8; // 0x74 bit 5
+    };
+    struct {
+      unsigned char pad74[2];
+      unsigned char instance_visibility_enabled; // 0x76, bit 0
+    };
+  };
+  struct Unk73b110Item *gscene; // 0x78
+  unsigned char pad7c[0x80 - 0x7c];
+  struct nuglobalrndrstate_s *local_state; // 0x80
+};
 
 struct NuTexAnmNode;
 
@@ -78,10 +114,86 @@ NuTexAnmNode *g_nta_free = 0;
 // GLOBAL: LEGOBATMAN 0x029f3f04
 extern int special_debug;
 
-// 0x006fced0 again: static and empty, but called with a pointer argument, so
-// VC8 keeps the call and knows it clobbers nothing (matches the original's
-// register allocation around the guard below).
+// 0x006fceb0 and 0x006fced0 are lone `ret`s (annotated in the first half of the
+// unit): static and empty, but called with arguments, so VC8 keeps the calls
+// and knows they clobber nothing.
+static void NuErrorUnk006fceb0(...) {}
 static void NuDebugUnk006fced0(...) {}
+static void NuDebugUnk006fcec0(...) {}
+// A pointer passed to the hook: without one in the unit VC8 drops the calls.
+void Unk_HookUser_006fcec0b(void *p) { NuDebugUnk006fcec0(p); }
+
+// First half addresses: the unit uses these before the special objects.
+#include "../numath/numtx_api.h"
+#include "../numath/nuplane.h"
+#include "../numath/nuvec4.h"
+
+#define NU_FABS_STORE(destination, source)                                     \
+  do {                                                                         \
+    union {                                                                    \
+      f32 value;                                                               \
+      u32 bits;                                                                \
+    } storage;                                                                 \
+    u32 bits;                                                                  \
+    storage.value = (source);                                                  \
+    bits = storage.bits;                                                       \
+    bits &= 0x7fffffff;                                                        \
+    storage.bits = bits;                                                       \
+    (destination) = storage.value;                                             \
+  } while (0)
+
+// FUNCTION: LEGOBATMAN 0x006fd3a0
+static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
+                                                        NUVEC4 *source) {
+  NU_FABS_STORE(destination->x, source->x);
+  NU_FABS_STORE(destination->y, source->y);
+  NU_FABS_STORE(destination->z, source->z);
+  NU_FABS_STORE(destination->w, source->w);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd880
+static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
+  out->x = matrix->m10 * point->y + point->x * matrix->m00 +
+           matrix->m20 * point->z + matrix->m30;
+  out->y = matrix->m01 * point->x + matrix->m11 * point->y +
+           matrix->m21 * point->z + matrix->m31;
+  out->z = matrix->m02 * point->x + matrix->m12 * point->y +
+           matrix->m22 * point->z + matrix->m32;
+  out->w = matrix->m03 * point->x + matrix->m13 * point->y +
+           matrix->m23 * point->z + matrix->m33;
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd8f0
+static void Unk_006fd8f0(NUVEC *output, const NUVEC *input,
+                         const NUMTX *matrix) {
+  f32 x =
+      input->x * matrix->m00 + input->y * matrix->m10 + input->z * matrix->m20;
+  f32 y =
+      input->x * matrix->m01 + input->y * matrix->m11 + input->z * matrix->m21;
+  f32 z =
+      input->x * matrix->m02 + input->y * matrix->m12 + input->z * matrix->m22;
+  output->z = z;
+  output->x = x;
+  output->y = y;
+}
+
+// Keeps Unk_006fd8f0 alive and static until its caller is in this file.
+void Unk_InlineUser_006fd8f0(NUVEC *output, const NUVEC *input,
+                             const NUMTX *matrix) {
+  Unk_006fd8f0(output, input, matrix);
+  Unk_006fd8f0(output + 1, input + 1, matrix + 1);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd950
+static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+  NuMtxMulArrayVU0(out, left, right, count);
+}
+
+// Keeps Unk_006fd950 alive and static until its caller is in this file.
+void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+  Unk_006fd950(out, left, right, count);
+  Unk_006fd950(out + 1, left + 1, right + 1, count);
+}
 
 // FUNCTION: LEGOBATMAN 0x0070eda0
 // Merged from nuanim_gen.cpp as a static so the 0x70ee40 caller below makes a
@@ -683,8 +795,8 @@ extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index) {
     int level = 0;
     while (display->clip_range[level] != 0.0f)
       ++level;
-    return special->scene->display_list
-        ->mtls[display->clip_objects[level].material_ids[index]];
+    return ((NuDisplayListData *)special->scene->display_list)
+        ->display_materials[display->clip_objects[level].material_ids[index]];
   }
   return 0;
 }
@@ -922,14 +1034,11 @@ extern unsigned char g_dynamicLightUsed[20];
 // GLOBAL: LEGOBATMAN 0x029f8ef0
 extern NuDynamicLight g_dynamicLights[20];
 
-static inline nulight_s *Unk_GetDynamicLight(int i) {
-  return g_dynamicLightUsed[i] ? (nulight_s *)&g_dynamicLights[i] : 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x0070fe80
 void Unk_0070fe80(void) {
   for (int i = 0; i != 20; i++) {
-    nulight_s *light = Unk_GetDynamicLight(i);
+    nulight_s *light =
+        g_dynamicLightUsed[i] ? (nulight_s *)&g_dynamicLights[i] : 0;
     if (light != 0 && light->enabled != 0 && light->casts_shadow != 0)
       NuSpecialAddShadowLight(light);
   }
@@ -1697,10 +1806,13 @@ typedef struct NURAND { // size 0x4
 
 NURAND texanim_rand;
 
+// GLOBAL: LEGOBATMAN 0x029edb68
 static u32 nta_sig_on = 0;
 
+// GLOBAL: LEGOBATMAN 0x029ee7ac
 static u32 nta_sig_off = 0;
 
+// GLOBAL: LEGOBATMAN 0x029df98c
 static u32 nta_sig_old = 0;
 
 extern int g_texAnmNumVars;
@@ -1709,7 +1821,7 @@ extern int g_texAnmNumVars;
 extern "C" PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64];
 
 // GLOBAL: LEGOBATMAN 0x029f3f48
-extern struct NuTexAnmProg *g_texAnmProgs;
+static struct NuTexAnmProg *g_texAnmProgs = NULL;
 
 // FUNCTION: LEGOBATMAN 0x00710ff0
 void Unk_00710ff0(void) {}
@@ -2045,12 +2157,6 @@ void NuTexAnimProgAssembleEnd(TEXTURE_ANIM_PROGRAM *program) {
     }
   }
 }
-
-// TCS PC_TEXTURE_ANIM_ENV: only the flags are used here.
-struct PC_TEXTURE_ANIM_ENV {
-  u8 pad0[0xe8];
-  u8 flags;
-};
 
 // FUNCTION: LEGOBATMAN 0x00711550
 void _NuTexAnimEnvDestroy(PC_TEXTURE_ANIM_ENV *environment) {

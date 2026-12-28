@@ -4,3 +4,4 @@
 
 void Unk_00539210(...);
 void Unk_006e40d0(...);
+void Unk_006e40e0(...);

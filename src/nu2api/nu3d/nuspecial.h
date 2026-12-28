@@ -122,11 +122,11 @@ struct nugscn_s {
   numtx_s *instance_animation_matrices; // 0x50, parallel to 0x4c
   void **instance_animation_data;       // 0x54
   unsigned char pad4[0x110 - 0x58];
-  struct nudisplaylist_s
+  struct nudisplay_list_s
       *display_list; // 0x110, non-zero once specials became display specials
 };
 
-struct nudisplaylist_s {
+struct nudisplay_list_s {
   unsigned char pad0[0x48];
   unsigned char *visibility_flags; // 0x48, per instance, bit 0 = visible
   unsigned char pad4c[0x50 - 0x4c];

@@ -2,23 +2,28 @@
 
 #include "nu2api_types.h"
 #include "nu3d/nurndr_dbg.h"
+#include "nu3d/nuwind.h"
 #include "nucore/common.h"
 #include "nucore/nuapi_unk.h"
+#include "numath/nuinline_fn_unk.h"
 #include "numath/numtx.h"
 #include "numath/numtx_api.h"
 #include "numath/nutrig_unk.h"
 #include "numath/nuvec.h"
+#include "numath/nuvec4.h"
 #include <stddef.h>
 
 // GLOBAL: LEGOBATMAN 0x00897b18
-u16 g_unk00897b18[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7,
-                         4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
+extern const u16 g_unk00897b18[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3,
+                                      7, 6, 5, 5, 4, 7, 4, 5, 1, 1, 0, 4,
+                                      1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
 // GLOBAL: LEGOBATMAN 0x00898220
-u16 g_unk00898220[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6,
-                         6, 7, 7, 4, 1, 5, 2, 6, 0, 4, 3, 7};
+extern const u16 g_unk00898220[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6,
+                                      6, 7, 7, 4, 1, 5, 2, 6, 0, 4, 3, 7};
 // GLOBAL: LEGOBATMAN 0x00898250
-u16 g_unk00898250[36] = {0, 1, 3, 3, 1, 2, 4, 0, 7, 7, 0, 3, 3, 2, 7, 7, 2, 6,
-                         6, 2, 5, 5, 2, 1, 5, 1, 4, 4, 1, 0, 4, 7, 5, 5, 7, 6};
+extern const u16 g_unk00898250[36] = {0, 1, 3, 3, 1, 2, 4, 0, 7, 7, 0, 3,
+                                      3, 2, 7, 7, 2, 6, 6, 2, 5, 5, 2, 1,
+                                      5, 1, 4, 4, 1, 0, 4, 7, 5, 5, 7, 6};
 // GLOBAL: LEGOBATMAN 0x009a7220
 __declspec(align(16)) numtx_s g_unk009a7220 = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
@@ -84,13 +89,6 @@ void NuVpSetPosition2(f32 x, f32 y) {
              ((f32)PS2_VCNTR_Y - (PS2_REZ_H >> 1))) *
             16.0f);
   vport_inval = 1;
-}
-
-static f32 NuFdiv(f32 a, f32 b) {
-  if (a == 0.0f || b == 0.0f) {
-    return 0.0f;
-  }
-  return a / b;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -968,7 +966,7 @@ struct __declspec(align(16)) BoxCorner {
   f32 x, y, z, w;
 };
 // GLOBAL: LEGOBATMAN 0x00897b60
-extern u16 cubeEdgeIndices[12][2];
+extern const u16 cubeEdgeIndices[12][2];
 struct InitMtl;
 extern InitMtl *g_unk029e3c5c;
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
@@ -1771,27 +1769,17 @@ static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc,
   return 1;
 }
 
-extern "C" void NuVec4MtxTransformVU0(CurveV4 *out, CurveV4 *in, void *m);
 // GLOBAL: LEGOBATMAN 0x009a7050
 extern numtx_s vpc_vport_mtx;
 // GLOBAL: LEGOBATMAN 0x00b0bab8
 extern i32 g_unk00b0bab8[];
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
-static f32 NuFabs(f32 f) {
+// NuFabs writing straight to its result (the header's copies the bits).
+static f32 NuFabsOut(f32 f) {
   f32 r;
   *(u32 *)&r = *(u32 *)&f & 0x7fffffff;
   return r;
-}
-
-static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
-  out[0] = a[0] - b[0];
-  out[1] = a[1] - b[1];
-  out[2] = a[2] - b[2];
-}
-
-static f32 NuVecMagInline(f32 *v) {
-  return NuFsqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
 
 // Draws a ribbon along the points: a quadratic curve from the middle of one
@@ -1814,15 +1802,15 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h,
   pos.y = pts[0].y;
   pos.z = pts[0].z;
   pos.w = 1.0f;
-  NuVec4MtxTransformVU0(&spos, &pos, ((u8 *)&vpc_vport_mtx));
-  len = NuFdiv(1.0f, NuFabs(spos.w));
+  NuVec4MtxTransformVU0((nuvec4_s *)&spos, (nuvec4_s *)&pos, &vpc_vport_mtx);
+  len = NuFdiv(1.0f, NuFabsOut(spos.w));
   NuVecScale((nuvec_s *)&spos, (nuvec_s *)&spos, len);
   mid.x = (pts[1].x - pts[0].x) * 0.5 + pts[0].x;
   mid.y = (pts[1].y - pts[0].y) * 0.5 + pts[0].y;
   mid.z = (pts[1].z - pts[0].z) * 0.5 + pts[0].z;
   mid.w = 1.0f;
-  NuVec4MtxTransformVU0(&smid, &mid, ((u8 *)&vpc_vport_mtx));
-  len = NuFdiv(1.0f, NuFabs(smid.w));
+  NuVec4MtxTransformVU0((nuvec4_s *)&smid, (nuvec4_s *)&mid, &vpc_vport_mtx);
+  len = NuFdiv(1.0f, NuFabsOut(smid.w));
   NuVecScale((nuvec_s *)&smid, (nuvec_s *)&smid, len);
   NuVecSubInline(&diff.x, &pos.x, &mid.x);
   len = NuVecMagInline(&diff.x);
@@ -1839,15 +1827,16 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h,
     ctl.y = pts[i].y;
     ctl.z = pts[i].z;
     ctl.w = 1.0f;
-    NuVec4MtxTransformVU0(&sctl, &ctl, ((u8 *)&vpc_vport_mtx));
-    len = NuFdiv(1.0f, NuFabs(sctl.w));
+    NuVec4MtxTransformVU0((nuvec4_s *)&sctl, (nuvec4_s *)&ctl, &vpc_vport_mtx);
+    len = NuFdiv(1.0f, NuFabsOut(sctl.w));
     NuVecScale((nuvec_s *)&sctl, (nuvec_s *)&sctl, len);
     next.x = (pts[i + 1].x - pts[i].x) * 0.5 + pts[i].x;
     next.y = (pts[i + 1].y - pts[i].y) * 0.5 + pts[i].y;
     next.z = (pts[i + 1].z - pts[i].z) * 0.5 + pts[i].z;
     next.w = 1.0f;
-    NuVec4MtxTransformVU0(&snext, &next, ((u8 *)&vpc_vport_mtx));
-    len = NuFdiv(1.0f, NuFabs(snext.w));
+    NuVec4MtxTransformVU0((nuvec4_s *)&snext, (nuvec4_s *)&next,
+                          &vpc_vport_mtx);
+    len = NuFdiv(1.0f, NuFabsOut(snext.w));
     NuVecScale((nuvec_s *)&snext, (nuvec_s *)&snext, len);
     NuVecSubInline(&diff.x, &mid.x, &next.x);
     len = NuVecMagInline(&diff.x) / n;
@@ -1876,8 +1865,8 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h,
   pos.y = pts[count - 1].y;
   pos.z = pts[count - 1].z;
   pos.w = 1.0f;
-  NuVec4MtxTransformVU0(&spos, &pos, ((u8 *)&vpc_vport_mtx));
-  len = NuFdiv(1.0f, NuFabs(spos.w));
+  NuVec4MtxTransformVU0((nuvec4_s *)&spos, (nuvec4_s *)&pos, &vpc_vport_mtx);
+  len = NuFdiv(1.0f, NuFabsOut(spos.w));
   NuVecScale((nuvec_s *)&spos, (nuvec_s *)&spos, len);
   NuVecSubInline(&diff.x, &mid.x, &pos.x);
   len = NuVecMagInline(&diff.x);
@@ -1900,23 +1889,6 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h,
   g_unk029dcd40--;
   FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
 }
-
-struct NUWIND {
-  i32 texture_ids[8];  // 0x00
-  i32 texture_ids2[8]; // 0x20
-  u8 unk40[0x48 - 0x40];
-  i32 current; // 0x48
-  f32 unk4c;   // 0x4c
-  f32 unk50;   // 0x50
-  u8 unk54[0x58 - 0x54];
-  f32 unk58; // 0x58
-  u8 unk5c[0x64 - 0x5c];
-  f32 unk64; // 0x64
-  f32 unk68; // 0x68
-  f32 unk6c; // 0x6c
-  f32 unk70; // 0x70
-  f32 unk74; // 0x74
-};
 
 struct Unk71f0e0 {
   i32 a[8];
@@ -1994,9 +1966,9 @@ void FUN_0071f1d0(NUWIND *wind, f32 value) {
 void FUN_0071f200(NUWIND *wind, f32 value) {
   if (wind != NULL) {
     if (value > 0.0f) {
-      wind->unk58 = value;
+      wind->phase_speed_scale = value;
     } else {
-      wind->unk58 = 0.0f;
+      wind->phase_speed_scale = 0.0f;
     }
   }
 }
@@ -2005,9 +1977,9 @@ void FUN_0071f200(NUWIND *wind, f32 value) {
 void FUN_0071f230(NUWIND *wind, f32 value) {
   if (wind != NULL) {
     if (value > 0.0f) {
-      wind->unk64 = value;
+      wind->scale64 = value;
     } else {
-      wind->unk64 = 0.0f;
+      wind->scale64 = 0.0f;
     }
   }
 }

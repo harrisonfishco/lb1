@@ -1,5 +1,5 @@
 #pragma once
-// Platform file layer (nufile/pc/nufile_ps_unk.cpp; Open is in
+// Platform file layer (nucore/pc/nufile_pc.cpp; Open is in
 // nucore/pc/nufile_pc.cpp). C linkage: nupad_gen.cpp's callers need it.
 
 #include "../nucore/common.h"

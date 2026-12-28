@@ -122,22 +122,12 @@ LAYOUT_EXEMPT = {
         "45 matched functions in 6 runs of the exe with 25 functions of 5 other files between them",
     "src/gameapi/sfx_unk.cpp":
         "37 matched functions in 7 runs of the exe with 3059 functions of 138 other files between them",
-    "src/nu2api/nu3d/nuanim_gen.cpp":
-        "41 matched functions in 3 runs of the exe with 295 functions of 11 other files between them",
-    "src/nu2api/nu3d/numtl_unk.cpp":
-        "27 matched functions in 3 runs of the exe with 553 functions of 19 other files between them",
-    "src/nu2api/nu3d/nuprocesscolourfilter_gen.cpp":
-        "6 matched functions in 2 runs of the exe with 352 functions of 13 other files between them",
-    "src/nu2api/nu3d/unk_0069c890.cpp":
-        "4 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
-    "src/nu2api/nu3d/unk_0069e110.cpp":
-        "holds ShaderCompilerParser::ReadLine 0x69d700, which LoadSourceLines has to see",
-    "src/nu2api/nu3d/unk_006f3b70.cpp":
-        "holds FUN_006fb1e0, which shares the NuDebris statics",
-    "src/nu2api/nu3d/unk_007040c0.cpp":
-        "23 matched functions in 2 runs of the exe with 327 functions of 12 other files between them",
-    "src/nu2api/nu3d/unk_00728fe0.cpp":
-        "emits the implicit constructor and deleting destructor of NuEdgeAAFilterGen, whose file is unk_00702160.cpp",
+    "src/nu2api/nu3d/nudiagnostic_unk.cpp":
+        "one empty function 0x6fceb0 inside nu3dall_unk.cpp's run, whose callers did not see its body",
+    "src/nu2api/nu3d/unk_006951b0.cpp":
+        "holds ClampPositiveF32 0x695db0, which lies in unk_00696180.cpp's run",
+    "src/nu2api/nu3dall2_unk.cpp":
+        "the second half of the unit nu3dall_unk.cpp, still compiled on its own",
     "src/nu2api/nucore/implode_unk.cpp":
         "27 matched functions in 5 runs of the exe with 163 functions of 5 other files between them",
     "src/nu2api/nucore/nucmdline_unk.cpp":
@@ -148,20 +138,8 @@ LAYOUT_EXEMPT = {
         "8 matched functions in 2 runs of the exe with 230 functions of 8 other files between them",
     "src/nu2api/nucore/nupad_gen.cpp":
         "318 matched functions in 18 runs of the exe with 138 functions of 13 other files between them",
-    "src/nu2api/nucore/pc/nufile_pc.cpp":
-        "22 matched functions in 2 runs of the exe with 7 functions of 1 other file between them",
     "src/nu2api/nufile/nufpar_com_unk.cpp":
         "10 matched functions in 2 runs of the exe with 90 functions of 2 other files between them",
-    "src/nu2api/nulgt_unk.cpp":
-        "holds FUN_00732a40, which shares the statics at 0x9a7264 and 0x9a7268",
-    "src/nu2api/numath/nuvec_unk.cpp":
-        "205 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
-    "src/nu2api/numusic/sfx_unk.cpp":
-        "holds GroupBuffer_RemoveGroup 0x558b20, which shares the static at 0xa28b34",
-    "src/nu2api/nuportal_unk.cpp":
-        "36 matched functions in 3 runs of the exe with 328 functions of 12 other files between them"
-        " (its statics VisibilityAbsoluteFour 0x6fd3a0 and VisibilityTransformFour 0x6fd880 sit among"
-        " numainfilter's helpers; they only take the original's register convention beside their callers)",
     "src/nu2api/nusound/nusound3_include_unk.cpp":
         "15 matched functions in 2 runs of the exe with 12 functions of 4 other files between them",
 }

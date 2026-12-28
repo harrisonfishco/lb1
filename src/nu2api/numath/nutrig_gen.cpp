@@ -65,52 +65,48 @@ static f32 *NuLog10Table = 0;
 // GLOBAL: LEGOBATMAN 0x00ad3be4
 static f32 *NuExp10Table = 0;
 
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// The same code as the header's NuSinApprox (0x00684190), here twice in the
+// original object. Name unproven.
 // FUNCTION: LEGOBATMAN 0x0068f4c0
-static f32 NuSinApprox(i32 angle);
+static f32 NuTrigSinApprox(i32 angle) {
+  f32 x;
+  f64 x2;
+  f64 x3;
+  f64 x5;
+  f64 x7;
+  f64 x9;
+
+  angle &= 0xffff;
+  if (angle > 0xc000)
+    angle -= 0xc000;
+  else if (angle > 0x4000)
+    angle = 0xc000 - angle;
+  else
+    angle += 0x4000;
+  x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+  x = x - 3.1415927f / 2.0;
+  x2 = x * x;
+  x3 = x * x2;
+  x5 = x3 * x2;
+  x7 = x5 * x2;
+  x9 = x7 * x2;
+  return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) +
+         (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
 
 // LUT helpers (static in saga nutrig.cpp); their own bodies are not matched
 // yet.
 u16 NuAngAtanQuadrant(f32 dx, f32 dy);
 u16 fxyda(f32 dx, f32 dy);
 
-static f32 NuSinApprox3(i32 angle) {
-  f32 x;
-  f64 x2;
-  f64 x3;
-  f64 x5;
-  f64 x7;
-  f64 term3;
-  f64 term5;
-  f64 term7;
-  f64 term9;
-  angle &= 0xffff;
-  if (angle > 0xc000) {
-    angle -= 0xc000;
-  } else if (angle > 0x4000) {
-    angle = 0xc000 - angle;
-  } else {
-    angle += 0x4000;
-  }
-  x = angle * 9.58738019107841e-05;
-  x -= 1.5707963705062866;
-  x2 = x * x;
-  x3 = x * x2;
-  x5 = x3 * x2;
-  x7 = x5 * x2;
-  term3 = x3 * -0.16666656732559204;
-  term5 = x5 * 0.008333025500178337;
-  term7 = -0.00019807413627859205 * x7;
-  term9 = x7 * x2 * 2.601886990305502e-6;
-  return x + term3 + term5 + term7 + term9;
-}
-
 // FUNCTION: LEGOBATMAN 0x0068f560
-f32 Unk_0068f560(i32 angle) { return NuSinApprox(angle); }
+f32 Unk_0068f560(i32 angle) { return NuTrigSinApprox(angle); }
 
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0068f570
-extern "C" f32 NuCosApprox2(i32 angle) { return NuSinApprox3(angle + 0x4000); }
+extern "C" f32 NuCosApprox2(i32 angle) {
+  return NuTrigSinApprox(angle + 0x4000);
+}
 
 // FUNCTION: LEGOBATMAN 0x0068f590
 static u16 NuAngAtanQuadrantI(u32 dx, u32 dy) {
@@ -212,35 +208,31 @@ u16 fxyda(f32 dx, f32 dy) {
   return (u16)result;
 }
 
-// FUNCTION: LEGOBATMAN 0x0068f8f0
-// does not compile yet: C2375: 'NuAngAtanQuadrantInterpF' : redefinition;
-// different linkage
-#if 0
 // from saga-pc nu2api/numath_includes.cpp
-f32 NuAngAtanQuadrantInterpF(f32 dx, f32 dy) {
-    f32 fraction;
-    i32 index;
-    f32 result;
+// FUNCTION: LEGOBATMAN 0x0068f8f0
+static f32 NuAngAtanQuadrantInterpF(f32 dx, f32 dy) {
+  f32 fraction;
+  i32 index;
+  f32 result;
 
-    if (dx > dy) {
-        fraction = dy * 512.0f / dx;
-        index = (i32)fraction;
-        fraction -= index;
-        result = (0x4000 - ang[index]) * (1.0f - fraction);
-        result += (0x4000 - ang[index + 1]) * fraction;
-        return result;
-    }
-    if (dx == dy) {
-        return (f32)ang[512];
-    }
-    fraction = dx * 512.0f / dy;
+  if (dx > dy) {
+    fraction = dy * 512.0f / dx;
     index = (i32)fraction;
     fraction -= index;
-    result = ang[index] * (1.0f - fraction);
-    result += ang[index + 1] * fraction;
+    result = (0x4000 - ang[index]) * (1.0f - fraction);
+    result += (0x4000 - ang[index + 1]) * fraction;
     return result;
+  }
+  if (dx == dy) {
+    return (f32)ang[512];
+  }
+  fraction = dx * 512.0f / dy;
+  index = (i32)fraction;
+  fraction -= index;
+  result = ang[index] * (1.0f - fraction);
+  result += ang[index + 1] * fraction;
+  return result;
 }
-#endif
 
 // FUNCTION: LEGOBATMAN 0x0068fa00
 i32 NuAtan2D(f32 dx, f32 dy) {
@@ -272,30 +264,6 @@ extern "C" i32 NuAtan2DA(f32 dx, f32 dy) {
   if (dy < 0.0f)
     return 0x8000 - fxyda(dx, -dy);
   return fxyda(dx, dy);
-}
-
-static f32 NuAngAtanQuadrantInterpF(f32 dx, f32 dy) {
-  f32 fraction;
-  i32 index;
-  f32 result;
-
-  if (dx > dy) {
-    fraction = dy * 512.0f / dx;
-    index = (i32)fraction;
-    fraction -= index;
-    result = (0x4000 - ang[index]) * (1.0f - fraction);
-    result += (0x4000 - ang[index + 1]) * fraction;
-    return result;
-  }
-  if (dx == dy) {
-    return (f32)ang[512];
-  }
-  fraction = dx * 512.0f / dy;
-  index = (i32)fraction;
-  fraction -= index;
-  result = ang[index] * (1.0f - fraction);
-  result += ang[index + 1] * fraction;
-  return result;
 }
 
 // from saga-pc nu2api/numath_includes.cpp

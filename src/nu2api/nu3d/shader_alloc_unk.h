@@ -36,7 +36,6 @@ struct ShaderCompilerBufferAllocator { // size 0x10
   ShaderCompilerBufferAllocator(VirtualStackAllocator &memory, i32 size);
   ~ShaderCompilerBufferAllocator();
   char *CopyTerminated();
-  void Grow(i32 size); // Resize's body, which AppendBytes has inline
   void Resize(i32 size);
   void AppendBytes(const char *source, i32 count);
   i32 Find(const char *text, i32 start);

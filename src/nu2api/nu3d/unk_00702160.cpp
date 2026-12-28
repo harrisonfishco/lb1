@@ -7,7 +7,9 @@
 #include "../nucore/nustring.h"
 #include "../numath/numtx_api.h"
 #include "../numath/nuvec.h"
+#include "nu3d_types.h"
 #include "nulightstate_unk.h"
+#include "nupostfilter_gen_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x009a22f0
 u32 g_unk009a22f0[8] = {0x361b000, 0x1b0d8, 0x6c36000, 0x361b0,
@@ -26,30 +28,6 @@ f32 g_unk009a233c = 0.005f;
 f32 g_unk009a2340 = 110.0f;
 // GLOBAL: LEGOBATMAN 0x009a2344
 f32 g_unk009a2344 = 1.0f;
-
-struct NuPostFilterGen {
-  NuPostFilterGen() : enabled(false) {}
-  virtual ~NuPostFilterGen() {}
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void reset();
-  virtual void resetAll();
-  virtual bool isEnabled();
-
-  bool enabled; // 0x04
-  i32 program;  // 0x08
-};
-
-struct NuEdgeAAFilterGen : NuPostFilterGen {
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-};
 
 // FUNCTION: LEGOBATMAN 0x00702190
 void NuEdgeAAFilterGen::initResources() {}
@@ -108,36 +86,23 @@ static i32 FUN_007021e0(i32 n, const i16 *p) {
   return hash;
 }
 
-struct Unk7022b0Entry {
-  i32 value;
-  i32 hash;
-  i32 count;
-};
-
-class NuDataPortManager {
-public:
-  Unk7022b0Entry e[256];
-  i32 registerPort(const char *name, void *value);
-  i32 FUN_00702340(const char *name);
-};
-
 // FUNCTION: LEGOBATMAN 0x007022b0
 i32 NuDataPortManager::registerPort(const char *name, void *value) {
   i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
-  Unk7022b0Entry *end = e + 256;
-  Unk7022b0Entry *p;
-  for (p = e; p < end; p++) {
-    if (p->count > 0 && p->hash == h) {
-      p->value = (i32)value;
-      return p - e;
+  NuDataPortEntry *end = ports + 256;
+  NuDataPortEntry *p;
+  for (p = ports; p < end; p++) {
+    if (p->refs > 0 && p->u04 == h) {
+      p->u00 = (i32)value;
+      return p - ports;
     }
   }
-  for (p = e; p < end; p++) {
-    if (p->count == 0) {
-      p->count++;
-      p->hash = h;
-      p->value = (i32)value;
-      return p - e;
+  for (p = ports; p < end; p++) {
+    if (p->refs == 0) {
+      p->refs++;
+      p->u04 = h;
+      p->u00 = (i32)value;
+      return p - ports;
     }
   }
   return -1;
@@ -146,10 +111,10 @@ i32 NuDataPortManager::registerPort(const char *name, void *value) {
 // FUNCTION: LEGOBATMAN 0x00702340
 i32 NuDataPortManager::FUN_00702340(const char *name) {
   i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
-  Unk7022b0Entry *end = e + 256;
-  for (Unk7022b0Entry *p = e; p < end; p++) {
-    if (p->count > 0 && p->hash == h)
-      return p - e;
+  NuDataPortEntry *end = ports + 256;
+  for (NuDataPortEntry *p = ports; p < end; p++) {
+    if (p->refs > 0 && p->u04 == h)
+      return p - ports;
   }
   return -1;
 }
@@ -654,18 +619,6 @@ extern PcGlobalLightingState PCGlobalLightingState;
 i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
-// Stand-in for 0x006fd220 (lives in numainfilter_gen_unk.cpp): gives
-// FUN_00703f10 its register convention.
-static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1,
-                              nuvec_s *a4, nuvec_s *a2, nuvec_s *a5) {
-  PCGlobalLightingState.direction[0] = *a0;
-  PCGlobalLightingState.direction[1] = *a1;
-  PCGlobalLightingState.direction[2] = *a2;
-  PCGlobalLightingState.intensity[0] = *a3;
-  PCGlobalLightingState.intensity[1] = *a4;
-  PCGlobalLightingState.intensity[2] = *a5;
-  NuRndrSetDirectionalLightsPS(a0, a1, a2, a3, a4, a5);
-}
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
 
 struct Unk7038b0View {

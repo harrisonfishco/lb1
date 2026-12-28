@@ -252,7 +252,7 @@ void NuLanguageSet(int value);
 void NuRegionSet(int value);
 int NuLanguageGet(void);
 
-// saga-pc PcNativeSelectLanguage; the caller (nutime_pc.cpp) declares the
+// saga-pc PcNativeSelectLanguage; the caller (nufile_pc.cpp) declares the
 // argument as i32, it is really the registry configuration name.
 // FUNCTION: LEGOBATMAN 0x005264c0
 i32 NuPCDetermineLanguage(i32 configuration_name) {

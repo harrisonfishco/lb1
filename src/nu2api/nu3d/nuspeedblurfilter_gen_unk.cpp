@@ -6,6 +6,9 @@
 #include "../numath/numtx.h"
 #include "../numath/numtx_api.h"
 #include "../numath/nuvec4.h"
+#include "nupostfilter_gen_unk.h"
+#include "pc/pc_types.h"
+#include "pc/pcdevice_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x009a22e4
 static f32 motionFactorPan = 0.01f;
@@ -15,46 +18,6 @@ static f32 motionFactorPanClamp = 0.02f;
 static f32 motionFactorPull = -0.024f;
 
 void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
-
-struct nueffecttex_s;
-
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
-                                              i32 format, i32 usage);
-void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 a, i32 b,
-                                            i32 c); // sampler state
-void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 a,
-                                          i32 b); // address mode
-void NuEffectTexDestroy(nueffecttex_s *tex);      // releases the effect texture
-
-struct NuPostFilterGen {
-  NuPostFilterGen() : enabled(false) {}
-  virtual ~NuPostFilterGen() {}
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void reset();
-  virtual void resetAll();
-  virtual bool isEnabled();
-
-  bool enabled; // 0x04
-  i32 program;  // 0x08
-};
-
-struct NuSpeedBlurFilterGen : NuPostFilterGen {
-  NuSpeedBlurFilterGen();
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-
-  u8 pad0c[0x14 - 0xc];
-  nueffecttex_s *texture;     // 0x14
-  struct NuSpeedBlurCam *cam; // 0x18
-  NUVEC4 computeBlurVec();
-};
 
 // FUNCTION: LEGOBATMAN 0x00701bf0
 inline NuSpeedBlurFilterGen::NuSpeedBlurFilterGen() {}
@@ -78,14 +41,6 @@ void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
 void NuSpeedBlurFilterGen::destroyTextureResources() {
   NuEffectTexDestroy(texture);
 }
-
-struct NuSpeedBlurCam {
-  char pad0[4];
-  NUMTX view;
-  NUMTX proj;
-  char pad84[4];
-  f32 scale;
-};
 
 void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
@@ -128,6 +83,60 @@ void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
   motionFactorPan = pan;
   motionFactorPull = pull;
   motionFactorPanClamp = clamp;
+}
+
+// GLOBAL: LEGOBATMAN 0x009a22e0
+extern f32 g_unk009a22e0;
+// GLOBAL: LEGOBATMAN 0x029dcc24
+extern i32 g_unk029dcc24;
+
+struct __declspec(align(16)) NuSpeedBlurConstants {
+  NuSpeedBlurConstants(NuSpeedBlurFilterGen *filter)
+      : zero(0.0f), scale(filter->cam->scale * g_unk009a22e0),
+        blur(filter->computeBlurVec()) {}
+  f32 zero;
+  f32 scale;
+  f32 pad[2];
+  NUVEC4 blur;
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuSpeedBlurFilterGen::render)
+// FUNCTION: LEGOBATMAN 0x007298d0
+inline void NuSpeedBlurFilterGen::render() {
+  i32 mode = g_unk029dcc24;
+  UnkGraphicsRenderTexture *color =
+      (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[0];
+  UnkGraphicsRenderTexture *depth =
+      (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2] != 0
+          ? (UnkGraphicsRenderTexture *)g_d3dCoreGrab.surfaces[2]
+          : (UnkGraphicsRenderTexture *)g_d3dCoreGrab.textures[3];
+  NuSpeedBlurConstants values(this);
+  if (texture != 0) {
+    NuPostFilter::copy(texture, 0, (nueffecttex_s *)color, 0, g_unk029f3e2c, 0);
+  }
+  Unk006fe540Shaders *shaders = (Unk006fe540Shaders *)program;
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+  Nu3dSetShaders(shaders);
+  PCDeviceSetVertexShaderConstantsF(0x80, &values.zero, 2);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)color, 2, 2, 1);
+  PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)color, 0, 2);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)color, 2, 2);
+  Nu3dIncludesBindEffectTexture(color, 0);
+  PCGraphicsEffectTextureSetFilterFields((nueffecttex_s *)depth, 2, 2, 1);
+  PCGraphicsEffectTextureSetWrapFields((nueffecttex_s *)depth, 2, 2);
+  Nu3dIncludesBindEffectTexture(depth, 4);
+  Nu3dIncludesBindEffectTexture(
+      texture != 0 ? (UnkGraphicsRenderTexture *)texture : color, 9);
+  FUN_006f49e0(mode);
+  FUN_006e84b0();
+  PCGraphicsBindEffectTexture(0, 0);
+  PCGraphicsBindEffectTexture(0, 1);
+  PCGraphicsBindEffectTexture(0, 4);
+  PCGraphicsBindEffectTexture(0, 9);
 }
 
 // Keeps the header-inline copies above alive until their real callers are

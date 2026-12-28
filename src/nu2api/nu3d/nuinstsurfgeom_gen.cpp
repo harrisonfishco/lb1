@@ -482,15 +482,6 @@ typedef i32 NUANG;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
-  matrix->m02 = -matrix->m02;
-  matrix->m12 = -matrix->m12;
-  matrix->m20 = -matrix->m20;
-  matrix->m21 = -matrix->m21;
-  matrix->m23 = -matrix->m23;
-  matrix->m32 = -matrix->m32;
-}
-
 void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
 void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
@@ -561,7 +552,12 @@ void NuAnimCurveSetApplyToMatrix(NUANIM_LEGACY_SET *set, NUANIM_TIME2 *time,
     translation.z = set->constants[2];
   }
   NuMtxTranslate(matrix, &translation);
-  Nu3dIncludesMtxFlipZ(matrix);
+  matrix->m02 = -matrix->m02;
+  matrix->m12 = -matrix->m12;
+  matrix->m20 = -matrix->m20;
+  matrix->m21 = -matrix->m21;
+  matrix->m23 = -matrix->m23;
+  matrix->m32 = -matrix->m32;
 }
 
 f32 NuFloorF(f32 x);

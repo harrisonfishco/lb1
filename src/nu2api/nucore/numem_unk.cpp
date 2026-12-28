@@ -1,7 +1,6 @@
 // nu2api/nucore/numem_unk.cpp: between nufile_gen.cpp (0x006e0830) and
 // nufile_pc.cpp (0x006e3430).
 
-#include "../numath/nuinline_unk.h"
 #include "common.h"
 #include <string.h>
 
@@ -53,6 +52,30 @@ static i32 g_nuMemUnk00b03968 = 0;
 // GLOBAL: LEGOBATMAN 0x00b03ad8
 extern "C" extern "C" char g_nuFileAppDirectory[256] = {0};
 
+void *NuFilePakLoadKeyPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
+                             i32 alignment, unsigned char *key, u32 key_len,
+                             i32 pre_pad);
+
+// FUNCTION: LEGOBATMAN 0x006e0d90
+void *NuFilePakLoadKey(char *filepath, VARIPTR *buf, VARIPTR buf_end,
+                       i32 alignment, unsigned char *key, u32 key_len) {
+  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, key, key_len,
+                                0);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e0dc0
+void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
+                    i32 alignment) {
+  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e0df0
+void *NuFilePakLoadPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
+                          i32 alignment, i32 pre_pad) {
+  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0,
+                                pre_pad);
+}
+
 // Empty debug hooks (allocation failure / bad size reports).
 // FUNCTION: LEGOBATMAN 0x006e1b90
 static void NuMemDebugUnk006e1b90(...) {}
@@ -65,58 +88,11 @@ void Unk_006e1ba0(void) {}
 // FUNCTION: LEGOBATMAN 0x006e1bb0
 static void NuMemDebugUnk006e1bb0(...) {}
 
+#include "../numath/nuinline_unk.h"
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006e1bc0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-void *NuFilePakLoadKeyPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                             i32 alignment, unsigned char *key, u32 key_len,
-                             i32 pre_pad);
-
-// FUNCTION: LEGOBATMAN 0x006e0dc0
-void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                    i32 alignment) {
-  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0, 0);
-}
-
-// FUNCTION: LEGOBATMAN 0x006e0d90
-void *NuFilePakLoadKey(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                       i32 alignment, unsigned char *key, u32 key_len) {
-  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, key, key_len,
-                                0);
-}
-
-// FUNCTION: LEGOBATMAN 0x006e0df0
-void *NuFilePakLoadPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
-                          i32 alignment, i32 pre_pad) {
-  return NuFilePakLoadKeyPrePad(filepath, buf, buf_end, alignment, 0, 0,
-                                pre_pad);
-}
-
-// from saga-pc nu2api/nucore_includes.c (PCByteCopy there)
-// FUNCTION: LEGOBATMAN 0x006e2470
-void NuMemCpy(void *destination, const void *source, u32 count) {
-  u8 *dst = (u8 *)destination;
-  const u8 *src = (const u8 *)source;
-
-  if (dst < src) {
-    while (count != 0) {
-      count--;
-      *dst = *src;
-      dst = dst + 1;
-      src = src + 1;
-    }
-  } else {
-    dst += count;
-    src += count;
-    while (count != 0) {
-      count--;
-      dst--;
-      src--;
-      *dst = *src;
-    }
-  }
-}
 
 extern "C" void NuHeapFree(void *heap, void *ptr);
 extern "C" void free(void *ptr);
@@ -127,6 +103,108 @@ struct MEMBLK_TAIL {
 
 extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);
 extern "C" void *malloc(unsigned int size);
+
+extern "C" void *realloc(void *ptr, unsigned int size);
+
+// Returning memcmp through a local gives the direct branch and loads the
+// block's mark before the expected one.
+static __forceinline int NuMemMarkDiffers(const char *mark, const char *want) {
+  int different = memcmp(mark, want, 12);
+  return different;
+}
+
+// Batman's version returns the previous heap.
+// FUNCTION: LEGOBATMAN 0x006e1be0
+void *NuMemSetHeap(void *heap) {
+  void *previous = NuMem_Heap;
+  NuMem_Heap = heap;
+  return previous;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e1bf0
+NUMEMDISCARDABLE *NuMemSetDiscardable(NUMEMDISCARDABLE *buffer) {
+  NUMEMDISCARDABLE *previous = discardbuff;
+  discardbuff = buffer;
+  return previous;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e1c00
+void NuMemFlushDiscardable(NUMEMDISCARDABLE *buffer) {
+  if (buffer != 0) {
+    NUMEMDISCARDABLE *pool = buffer;
+    pool->cursor = (u8 *)(pool + 1);
+    pool->remaining = pool->capacity;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e1c20
+void NuMemSetExternal(variptr_u *cursor, variptr_u *end) {
+  if (cursor != 0) {
+    memexternal = &memext;
+    memexternal->cursor = cursor;
+    if (end != 0)
+      memexternal->end = *end;
+  } else {
+    memexternal = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e1c60
+i32 NuMemGetUnk00b03968(void) { return g_nuMemUnk00b03968; }
+
+// FUNCTION: LEGOBATMAN 0x006e1c70
+extern "C" void *NuMemAlloc(int size) {
+  void *ptr;
+  int endaddr;
+
+  if (memexternal != 0) {
+    memexternal->cursor->addr = (memexternal->cursor->addr + 0xf) & ~0xf;
+    if (memexternal->end.addr - memexternal->cursor->addr >= (u32)size) {
+      ptr = memexternal->cursor->void_ptr;
+      memexternal->cursor->addr += size;
+      return ptr;
+    }
+    return 0;
+  }
+
+  if (discardbuff != 0) {
+    size = (size + 0xf) & ~0xf;
+    if (size < discardbuff->remaining) {
+      ptr = discardbuff->cursor;
+      discardbuff->cursor += size;
+      discardbuff->remaining -= size;
+      return ptr;
+    }
+    return 0;
+  }
+
+  totalloc += size;
+  if (NuMem_Heap != 0)
+    ptr = NuHeapAllocAligned(NuMem_Heap, size, 4);
+  else
+    ptr = malloc(size);
+  memset(ptr, 0, size);
+  endaddr = (int)ptr + size;
+  if (endaddr > highallocaddr)
+    highallocaddr = endaddr;
+  if (endaddr > g_nuMemUnk00b03968)
+    g_nuMemUnk00b03968 = endaddr;
+  return ptr;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e1d30
+void NuMemFree(void *ptr) {
+  if (NuMem_Heap != 0)
+    NuHeapFree(NuMem_Heap, ptr);
+  else
+    free(ptr);
+}
+
+// Mac order after NuMemCpy: numeminit, NuMemGetExternal, NuMemSet128,
+// NuMemCheck, NuMemAllocFn, NuMemCreateDiscardable, NuMemCopy128.
+
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 // FUNCTION: LEGOBATMAN 0x006e1d50
 extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
@@ -197,48 +275,6 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line) {
   return rv;
 }
 
-// FUNCTION: LEGOBATMAN 0x006e1c70
-extern "C" void *NuMemAlloc(int size) {
-  void *ptr;
-  int endaddr;
-
-  if (memexternal != 0) {
-    memexternal->cursor->addr = (memexternal->cursor->addr + 0xf) & ~0xf;
-    if (memexternal->end.addr - memexternal->cursor->addr >= (u32)size) {
-      ptr = memexternal->cursor->void_ptr;
-      memexternal->cursor->addr += size;
-      return ptr;
-    }
-    return 0;
-  }
-
-  if (discardbuff != 0) {
-    size = (size + 0xf) & ~0xf;
-    if (size < discardbuff->remaining) {
-      ptr = discardbuff->cursor;
-      discardbuff->cursor += size;
-      discardbuff->remaining -= size;
-      return ptr;
-    }
-    return 0;
-  }
-
-  totalloc += size;
-  if (NuMem_Heap != 0)
-    ptr = NuHeapAllocAligned(NuMem_Heap, size, 4);
-  else
-    ptr = malloc(size);
-  memset(ptr, 0, size);
-  endaddr = (int)ptr + size;
-  if (endaddr > highallocaddr)
-    highallocaddr = endaddr;
-  if (endaddr > g_nuMemUnk00b03968)
-    g_nuMemUnk00b03968 = endaddr;
-  return ptr;
-}
-
-extern "C" void *realloc(void *ptr, unsigned int size);
-
 // FUNCTION: LEGOBATMAN 0x006e1f30
 extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
                                 int line) {
@@ -306,13 +342,6 @@ extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
   if (endaddr > g_nuMemUnk00b03968)
     g_nuMemUnk00b03968 = endaddr;
   return rv;
-}
-
-// Returning memcmp through a local gives the direct branch and loads the
-// block's mark before the expected one.
-static __forceinline int NuMemMarkDiffers(const char *mark, const char *want) {
-  int different = memcmp(mark, want, 12);
-  return different;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e2090
@@ -411,58 +440,30 @@ extern "C" void NuMemFlushFn(void) {
   }
 }
 
-// Batman's version returns the previous heap.
-// FUNCTION: LEGOBATMAN 0x006e1be0
-void *NuMemSetHeap(void *heap) {
-  void *previous = NuMem_Heap;
-  NuMem_Heap = heap;
-  return previous;
-}
+// from saga-pc nu2api/nucore_includes.c (PCByteCopy there)
+// FUNCTION: LEGOBATMAN 0x006e2470
+void NuMemCpy(void *destination, const void *source, u32 count) {
+  u8 *dst = (u8 *)destination;
+  const u8 *src = (const u8 *)source;
 
-// FUNCTION: LEGOBATMAN 0x006e1bf0
-NUMEMDISCARDABLE *NuMemSetDiscardable(NUMEMDISCARDABLE *buffer) {
-  NUMEMDISCARDABLE *previous = discardbuff;
-  discardbuff = buffer;
-  return previous;
-}
-
-// FUNCTION: LEGOBATMAN 0x006e1c00
-void NuMemFlushDiscardable(NUMEMDISCARDABLE *buffer) {
-  if (buffer != 0) {
-    NUMEMDISCARDABLE *pool = buffer;
-    pool->cursor = (u8 *)(pool + 1);
-    pool->remaining = pool->capacity;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x006e1c20
-void NuMemSetExternal(variptr_u *cursor, variptr_u *end) {
-  if (cursor != 0) {
-    memexternal = &memext;
-    memexternal->cursor = cursor;
-    if (end != 0)
-      memexternal->end = *end;
+  if (dst < src) {
+    while (count != 0) {
+      count--;
+      *dst = *src;
+      dst = dst + 1;
+      src = src + 1;
+    }
   } else {
-    memexternal = 0;
+    dst += count;
+    src += count;
+    while (count != 0) {
+      count--;
+      dst--;
+      src--;
+      *dst = *src;
+    }
   }
 }
-
-// FUNCTION: LEGOBATMAN 0x006e1c60
-i32 NuMemGetUnk00b03968(void) { return g_nuMemUnk00b03968; }
-
-// FUNCTION: LEGOBATMAN 0x006e1d30
-void NuMemFree(void *ptr) {
-  if (NuMem_Heap != 0)
-    NuHeapFree(NuMem_Heap, ptr);
-  else
-    free(ptr);
-}
-
-// Mac order after NuMemCpy: numeminit, NuMemGetExternal, NuMemSet128,
-// NuMemCheck, NuMemAllocFn, NuMemCreateDiscardable, NuMemCopy128.
-
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 // FUNCTION: LEGOBATMAN 0x006e24d0
 int numeminit(void) { return 0; }

@@ -656,20 +656,6 @@ typedef i32 NUANG;
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef union DWA_CURVE_CELL { // size 0x4
-  f32 constant;
-  void *encoded;
-} DWA_CURVE_CELL;
-
-static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
-  matrix->m02 = -matrix->m02;
-  matrix->m12 = -matrix->m12;
-  matrix->m20 = -matrix->m20;
-  matrix->m21 = -matrix->m21;
-  matrix->m23 = -matrix->m23;
-  matrix->m32 = -matrix->m32;
-}
-
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
@@ -728,10 +714,6 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
                  ANI3_SCALEMIN *scale_min);
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
                                   i32 node, char *curve_mask);
-
-static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
-  return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
-}
 
 // The fifth 12-bit sample of a type 5 key, spread over the high nibbles of
 // the other three.
@@ -798,21 +780,15 @@ static u32 ANI_GetKeyParts2(u8 *keys, u32 *blend_bits) {
   return (u8)v;
 }
 
-// Keeps ANI_GetKeyParts2 alive until its callers use it.
-u32 Unk_InlineUser_0070bf30(u8 *keys, u32 *blend_bits) {
-  return ANI_GetKeyParts2(keys, blend_bits);
-}
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0070bf40
 static f32 ANI_GetBlend2(u32 bits, i32 sub_key) {
   return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
 
-// Keeps ANI_GetBlend2 alive until its callers use it.
-f32 Unk_InlineUser_0070bf40(u32 *bits, i32 sub_key) {
-  return ANI_GetBlend2(bits[0], sub_key) + ANI_GetBlend2(bits[1], sub_key + 1) +
-         ANI_GetBlend2(bits[2], sub_key + 2);
+// Keeps ANI_GetKeyParts2 alive until its callers use it.
+u32 Unk_InlineUser_0070bf30(u8 *keys, u32 *blend_bits) {
+  return ANI_GetKeyParts2(keys, blend_bits);
 }
 
 // A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
@@ -825,11 +801,11 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
   u32 value0 = (u8)word;
   u32 v = *(u32 *)(data + stride);
   u32 value1 = (u8)v;
-  f32 blend = Ani3GetBlend6(blend_bits, quarter);
+  f32 blend = ANI_GetBlend2(blend_bits, quarter);
   f32 start;
   if (quarter < 3) {
     start = (f32)value0;
-    blend = (Ani3GetBlend6(blend_bits, quarter + 1) - blend) * fraction + blend;
+    blend = (ANI_GetBlend2(blend_bits, quarter + 1) - blend) * fraction + blend;
     return (((f32)value1 - start) * blend + start) * scale_min->scale +
            scale_min->minimum;
   } else {
@@ -838,7 +814,7 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
     f32 next = (f32)value1;
     start = (f32)value0;
     a = (next - start) * blend + start;
-    b = ((f32)(u8)data[stride * 2] - next) * Ani3GetBlend6(v >> 8, 0) + next;
+    b = ((f32)(u8)data[stride * 2] - next) * ANI_GetBlend2(v >> 8, 0) + next;
     return ((b - a) * fraction + a) * scale_min->scale + scale_min->minimum;
   }
 }
@@ -873,7 +849,7 @@ extern u8 ForcePlayEndFrame;
 // GLOBAL: LEGOBATMAN 0x029f3e02
 extern u8 ForceEulerToQuat;
 // GLOBAL: LEGOBATMAN 0x00897c0c
-extern u8 CurveGroupMasks[4];
+extern const u8 CurveGroupMasks[4];
 // GLOBAL: LEGOBATMAN 0x00897c10
 extern const u8 KeyStructSizes[16] = {3, 4, 4, 3, 4, 3, 4, 8, 4, 8, 4};
 
@@ -1885,67 +1861,6 @@ f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
   return values;
 }
 
-extern u8 NuAnimDataBitCount[256];
-
-// Stand-in for 0x0070a550 (lives in nuinstsurfgeom_gen.cpp): a visible callee
-// body lets NuAnimCurveSetApplyBlendToJoint2 keep the sets' pointers across
-// the calls.
-static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
-  i32 key = 0;
-  NUANIM_LEGACY_KEY *first;
-  f32 t;
-  f32 span;
-  f32 tangent0;
-  f32 tangent1;
-  f32 polynomial;
-  f32 result;
-  f64 delta;
-  switch (time->time_byte) {
-  case 0:
-    key = NuAnimDataBitCount[curve->key_mask[0] & time->time_mask];
-    break;
-  case 1:
-    key = NuAnimDataBitCount[curve->key_mask[1] & time->time_mask] +
-          NuAnimDataBitCount[curve->key_mask[0]];
-    break;
-  case 2:
-    key = NuAnimDataBitCount[curve->key_mask[2] & time->time_mask] +
-          NuAnimDataBitCount[curve->key_mask[1]] +
-          NuAnimDataBitCount[curve->key_mask[0]];
-    break;
-  case 3:
-    key = NuAnimDataBitCount[curve->key_mask[3] & time->time_mask] +
-          NuAnimDataBitCount[curve->key_mask[2]] +
-          NuAnimDataBitCount[curve->key_mask[1]] +
-          NuAnimDataBitCount[curve->key_mask[0]];
-    break;
-  }
-  first = &curve->keys[key - 1];
-  if (curve->flags & 1) {
-    if ((curve->flags & 2) && key - 1 < curve->key_count &&
-        (f64)time->time - first->time > (f64)first[1].time - time->time) {
-      result = first[1].value;
-    } else {
-      result = first->value;
-    }
-    return result;
-  }
-  t = (time->time - first->time) * first->reciprocal_span;
-  span = first[1].time - first->time;
-  tangent0 = first->tangent * span;
-  tangent1 = first[1].tangent * span;
-  delta = first->value - first[1].value;
-  polynomial = (delta * 2.0 + tangent0 + tangent1) * t - delta * 3.0 -
-               tangent0 * 2.0 - tangent1;
-  result = (polynomial * (f64)t + tangent0) * t + first->value;
-  return result;
-}
-
-// Its address taken, the stand-in keeps the stack arguments of 0x0070a550.
-f32 (*Unk_CurveEvalUser_0070e0a0(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
-  return NuAnimCurveCalcVal2;
-}
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0070e0a0
 void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
@@ -2433,25 +2348,6 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
   return (f32)fallback_table->end_frame_lookup[animation_index - 1].end_frame;
 }
 
-static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
-  dst[0] = src[0];
-  dst[1] = src[1];
-  dst[2] = src[2];
-  dst[3] = src[3];
-  dst[4] = src[4];
-  dst[5] = src[5];
-  dst[6] = src[6];
-  dst[7] = src[7];
-  dst[8] = src[8];
-  dst[9] = src[9];
-  dst[10] = src[10];
-  dst[11] = src[11];
-  dst[12] = src[12];
-  dst[13] = src[13];
-  dst[14] = src[14];
-  dst[15] = src[15];
-}
-
 typedef void (*Unk0072d000RootFn)(NUMTX *matrix, void *data, NUVEC *values,
                                   NUVEC *out, NUVEC *translation, f32 blend);
 // GLOBAL: LEGOBATMAN 0x02a10c68
@@ -2464,40 +2360,6 @@ NUVEC NuMtxGetScale(NUMTX *m);
 void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
-
-// Stand-in for 0x006fd630 (lives in numainfilter_gen_unk.cpp): gives
-// FUN_0072c870 its register convention.
-static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
-  __m128 q = _mm_load_ps(rotation);
-  __m128 p = _mm_load_ps(parent);
-  __m128 a = q;
-  __m128 b;
-  __m128 c;
-  __m128 d;
-  __m128 lo0;
-  __m128 lo1;
-  __m128 hi1;
-  __m128 sum;
-  q = _mm_shuffle_ps(q, q, 0x1b);
-  b = q;
-  q = _mm_shuffle_ps(q, q, 0xb1);
-  c = q;
-  a = _mm_sub_ps(_mm_setzero_ps(), _mm_mul_ps(a, p));
-  b = _mm_mul_ps(b, p);
-  c = _mm_mul_ps(c, p);
-  q = _mm_shuffle_ps(q, q, 0x1b);
-  d = _mm_mul_ps(q, p);
-  c = _mm_shuffle_ps(c, c, 0x36);
-  d = _mm_shuffle_ps(d, d, 0x6c);
-  b = _mm_shuffle_ps(b, b, 0xb4);
-  lo0 = _mm_unpacklo_ps(d, a);
-  d = _mm_unpackhi_ps(d, a);
-  lo1 = _mm_unpacklo_ps(b, c);
-  hi1 = _mm_unpackhi_ps(b, c);
-  sum = _mm_add_ps(_mm_add_ps(_mm_movelh_ps(lo1, lo0), _mm_movehl_ps(lo0, lo1)),
-                   _mm_movelh_ps(hi1, d));
-  _mm_store_ps(out, _mm_sub_ps(sum, _mm_movehl_ps(d, hi1)));
-}
 
 static __forceinline void NuMtxMirrorZ(NUMTX *matrix) {
   matrix->m02 = -matrix->m02;
@@ -2763,9 +2625,9 @@ void FUN_0072d000(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX *matrices,
       }
     } else {
       if ((flags & 0x20) != 0) {
-        NuMtxCopyRaw((f32 *)matrix, (f32 *)&hierarchy_joint->bind_matrix);
+        NuMtxCopyRaw(matrix, &hierarchy_joint->bind_matrix);
       } else {
-        NuMtxCopyRaw((f32 *)matrix, (f32 *)&vumtx_identity);
+        NuMtxCopyRaw(matrix, &vumtx_identity);
       }
     }
     if ((flags & 8) != 0) {
@@ -2957,10 +2819,8 @@ struct Mtl727b60 {
   u16 pad6;
 };
 
-extern "C" void NuMtlUpdatePS(Mtl727b60 *material);
-
 static inline void NuMtlUpdate(Mtl727b60 *material) {
-  NuMtlUpdatePS(material);
+  NuMtlUpdatePS((NUMTL *)material);
   ++material->version;
 }
 
@@ -3234,64 +3094,6 @@ struct NUMTL_PS;
 // GLOBAL: LEGOBATMAN 0x029f4018
 extern UnkAnimSceneList PCDisplaySceneList;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
-extern "C" void NuMtlUpdatePS(Mtl727b60 *material);
-
-static void NuErrorUnk006fceb0(...) {}
-void Unk_HookUser_006fceb0_0072d980(void *p) { NuErrorUnk006fceb0(p); }
-
-// Stand-in for 0x00727b60 (lives in numtl_unk.cpp): gives the callers here its
-// register convention (count in ecx, plane in eax).
-static __declspec(noinline) Mtl727b60 *FUN_00727b60(i32 is_3d, i32 count,
-                                                    u32 plane) {
-  Mtl727b60 *m = NULL;
-  Mtl727b60 *prev = NULL;
-  i32 i;
-  if (count > 0) {
-    i32 planebits = (plane & 0xff) << 4;
-    i32 n = count;
-    do {
-      u8 *p = NULL;
-      u8 *q = (u8 *)g_unk029ee864;
-      for (i = 0; i < g_unk029f189c; i++) {
-        if (!(*q & 1) && *(i32 *)(q + 0x3c) == 0) {
-          p = (u8 *)g_unk029ee864 + i * 0x2c4;
-          break;
-        }
-        q += 0x2c4;
-      }
-      if (p == NULL) {
-        NuErrorUnk006fceb0();
-      }
-      m = (Mtl727b60 *)p;
-      memset(p, 0, 0x2c4);
-      *(f32 *)(p + 0x54) = 1.0f;
-      *(f32 *)(p + 0x58) = 1.0f;
-      *(f32 *)(p + 0x5c) = 1.0f;
-      *(f32 *)(p + 0x70) = 1.0f;
-      *(u32 *)(p + 0x44) |= 0x10;
-      *(u16 *)p = (*(u16 *)p & 0xf00f) | planebits | 5;
-      *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
-      if (is_3d != 0) {
-        NuThreadCriticalSectionBegin(g_unk029f45f4);
-        if (PCDisplaySceneList.new_material_count == 0x80) {
-          NuErrorUnk006fceb0();
-        } else {
-          ((Mtl727b60 **)PCDisplaySceneList
-               .new_materials)[PCDisplaySceneList.new_material_count] = m;
-          PCDisplaySceneList.new_material_count++;
-          NuThreadCriticalSectionEnd(g_unk029f45f4);
-        }
-      } else {
-        *(u32 *)(p + 0x44) |= 0x800000;
-      }
-      m->is_2d = is_3d == 0;
-      *(Mtl727b60 **)(p + 0x30) = prev;
-      prev = m;
-    } while (--n != 0);
-  }
-  NuMtlCreatePS((NUMTL_PS *)m, is_3d);
-  return m;
-}
 
 struct QDesc {
   u32 flags;
@@ -3336,7 +3138,7 @@ QFntLoadResult *NuQFntReadPS(void *font, i32 texture_id, i32 flags, i32 plane,
   QFntW *reader = (QFntW *)font;
   NUQFNT_RENDER_DATA *platform;
   QBuffer *buffer = (QBuffer *)buffer_in;
-  reader->material = FUN_00727b60(0, 1, numtl_renderplane);
+  reader->material = (Mtl727b60 *)FUN_00727b60(0, 1, numtl_renderplane);
   reader->material->diffuse_r = 1.0f;
   reader->material->diffuse_g = 1.0f;
   reader->material->diffuse_b = 1.0f;
@@ -3389,12 +3191,6 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
 }
 
 extern i64 NuFileOpenSize(i32 id);
-// Stand-in for 0x006fcec0 (lives in numainfilter_gen_unk.cpp): an empty
-// report hook that clobbers nothing, so FUN_0072db50 keeps eax across it.
-static void Unk_006fcec0(...) {}
-
-void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
-
 // FUNCTION: LEGOBATMAN 0x0072db50
 QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit) {
   char path[0x404];
@@ -3647,7 +3443,7 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
   }
   result->material->sort_priority = (i16)sort_priority;
   QfMtl *m = result->material;
-  NuMtlUpdatePS((Mtl727b60 *)m);
+  NuMtlUpdatePS((NUMTL *)m);
   m->count += 1;
   result->platform_data->x = result->platform_data->y =
       result->platform_data->z = 0.0f;
@@ -4785,14 +4581,14 @@ void NuTimeBarInitEx(i32 a, i32 b) {
   memset(g_timeBarTable, 0, 0x40);
   CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 10);
   CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 0x10);
-  g_unk029f3fdc = FUN_00727b60(0, 1, numtl_renderplane);
+  g_unk029f3fdc = (Mtl727b60 *)FUN_00727b60(0, 1, numtl_renderplane);
   g_unk029f3fdc->word = (g_unk029f3fdc->word & 0xfffffff2u) | 2;
   NuMtlUpdate(g_unk029f3fdc);
   g_nuTimeBarEnabled = 1;
 }
 
 // GLOBAL: LEGOBATMAN 0x00897c0c
-extern u8 CurveGroupMasks[4];
+extern const u8 CurveGroupMasks[4];
 // GLOBAL: LEGOBATMAN 0x029f3ee8
 extern i32 MaxAnimJoints;
 // GLOBAL: LEGOBATMAN 0x029f3eec
@@ -4808,7 +4604,7 @@ extern int NumQuatPushes;
 extern int special_debug;
 
 // GLOBAL: LEGOBATMAN 0x00897c0c
-u8 CurveGroupMasks[4] = {2, 1, 8};
+extern const u8 CurveGroupMasks[4] = {2, 1, 8};
 // GLOBAL: LEGOBATMAN 0x029f3ee8
 i32 MaxAnimJoints = 0;
 // GLOBAL: LEGOBATMAN 0x029f3eec

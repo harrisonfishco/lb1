@@ -1,5 +1,5 @@
-// nu2api/numath/numaths_unk.cpp: the TU after the nutrig_gen.cpp anchor
-// (0x006900c0); NuVecMag is inlined into NuVecDist, so they share it.
+// nu2api/numath/numaths_unk.cpp: the last part of numath_includes.cpp
+// (0x006903d0..0x00691b00).
 
 #include "../nu2api_types.h"
 #include "../nucore/nufile.h"
@@ -8,13 +8,6 @@
 #include "numath_types.h"
 #include "nutrig.h"
 #include "nuvec4.h"
-
-// Same-TU copy: NuVecDist only matches with this inlined, not hand-expanded.
-static void NuVecSub(nuvec_s *v, nuvec_s *v0, nuvec_s *v1) {
-  v->x = v0->x - v1->x;
-  v->y = v0->y - v1->y;
-  v->z = v0->z - v1->z;
-}
 
 // FUNCTION: LEGOBATMAN 0x006903d0
 f32 NuVecMag(nuvec_s *v) {
@@ -51,23 +44,6 @@ f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d) {
     dist.z = v0->z - v1->z;
     return NuVecMag(&dist);
   }
-}
-
-static void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right) {
-  f32 y;
-  f32 z;
-
-  y = (left->z * right->x) - (left->x * right->z);
-  z = left->x * right->y - left->y * right->x;
-  out->x = left->y * right->z - left->z * right->y;
-  out->y = y;
-  out->z = z;
-}
-
-static f32 NuMtxDet3(NUMTX *m) {
-  return m->m00 * (m->m11 * m->m22 - m->m12 * m->m21) -
-         m->m01 * (m->m10 * m->m22 - m->m12 * m->m20) +
-         m->m02 * (m->m10 * m->m21 - m->m11 * m->m20);
 }
 
 // from saga-pc nu2api/numath_includes.cpp
@@ -120,6 +96,103 @@ i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
 }
 
 i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum);
+void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
+void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
+void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00690740
+i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
+                      NUVEC *start, NUVEC *end, f32 expansion,
+                      NUVEC *intersection) {
+  NUVEC a;
+  NUVEC direction;
+  NUVEC hit;
+  NUVEC lo;
+  NUVEC hi;
+  i32 ca;
+  i32 cb;
+  lo.x = minimum->x - expansion;
+  lo.y = minimum->y - expansion;
+  lo.z = minimum->z - expansion;
+  hi.x = maximum->x + expansion;
+  hi.y = maximum->y + expansion;
+  hi.z = maximum->z + expansion;
+  NuVecInvMtxTransform(&a, start, matrix);
+  ca = NuPointRelToBoundingBox(&a, &hi, &lo);
+  if (!ca && !intersection) {
+    return 1;
+  }
+  NuVecInvMtxTransform(&hit, end, matrix);
+  cb = NuPointRelToBoundingBox(&hit, &hi, &lo);
+  if (!cb && !intersection) {
+    return 1;
+  }
+  if (!ca && !cb) {
+    if (intersection) {
+      intersection->z = intersection->y = intersection->x = 0.0f;
+    }
+    return 1;
+  }
+  if (ca & cb) {
+    return 0;
+  }
+  NuVecSub(&direction, &hit, &a);
+  NuVecNorm(&direction, &direction);
+  if (ca & 1) {
+    NuClipXPlane(&hit, &a, &direction, &hi.x);
+    if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  } else if (ca & 8) {
+    NuClipXPlane(&hit, &a, &direction, &lo.x);
+    if (hit.y < hi.y && hit.y > lo.y && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  }
+  if (ca & 2) {
+    NuClipYPlane(&hit, &a, &direction, &hi.y);
+    if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  } else if (ca & 16) {
+    NuClipYPlane(&hit, &a, &direction, &lo.y);
+    if (hit.x < hi.x && hit.x > lo.x && hit.z < hi.z && hit.z > lo.z) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  }
+  if (ca & 4) {
+    NuClipZPlane(&hit, &a, &direction, &hi.z);
+    if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  } else if (ca & 32) {
+    NuClipZPlane(&hit, &a, &direction, &lo.z);
+    if (hit.x < hi.x && hit.x > lo.x && hit.y < hi.y && hit.y > lo.y) {
+      if (intersection) {
+        *intersection = hit;
+      }
+      return 1;
+    }
+  }
+  return 0;
+}
+
+i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum);
 extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
@@ -151,24 +224,6 @@ void NuVec4ToNuHalfVec4(NUVEC4 *v, NUHALFVEC4 *out) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-static __inline f32 NuHalfToFloat(i16 value) {
-  u16 bits = (u16)value;
-
-  union {
-    u32 bits;
-    f32 value;
-  } packed;
-
-  if (bits == 0) {
-    return 0.0f;
-  }
-  packed.bits = ((u32)(bits >> 15) << 31) |
-                ((u32)(((bits >> 10) & 31) + 112) << 23) |
-                ((u32)(bits & 0x3ff) << 13);
-  return packed.value;
-}
-
-// from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00690c90
 void NuHalfVec4ToNuVec4(NUHALFVEC4 *v, NUVEC4 *out) {
   out->x = NuHalfToFloat(v->x);
@@ -182,14 +237,6 @@ typedef i32 NUANG;
 void NuMtxVecToEulerXYZ(NUVEC *, NUVEC *, NUANG *, NUANG *, NUANG *);
 
 #include "./nutrig_unk.h"
-
-static __inline void NuMtxRotateAng(NUANG angle, f32 x, f32 z, f32 *rx,
-                                    f32 *rz) {
-  f32 sine = NuSinApprox(angle);
-  f32 cosine = NuSinApprox(angle + 0x4000);
-  *rx = x * cosine - z * sine;
-  *rz = x * sine + z * cosine;
-}
 
 // FUNCTION: LEGOBATMAN 0x00690dc0
 void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y,
@@ -218,6 +265,29 @@ void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
   z_vector.y = matrix->m21;
   z_vector.z = matrix->m22;
   NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
+}
+
+i32 NuAtan2D(f32 dx, f32 dy);
+typedef i32 NUANG;
+
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00690f40
+extern "C" void NuEulerXYZFromQuat(NUANG *x, NUANG *y, NUANG *z,
+                                   NUQUAT *input) {
+  NUQUAT q = *input;
+  f32 sin_y = -2.0f * (q.x * q.z - q.w * q.y);
+  if (sin_y < -1.0f) {
+    sin_y = -1.0f;
+  }
+  if (sin_y > 1.0f) {
+    sin_y = 1.0f;
+  }
+
+  *y = NuASin(sin_y);
+  *x = NuAtan2D(2.0f * (q.y * q.z + q.w * q.x),
+                q.w * q.w - q.x * q.x - q.y * q.y + q.z * q.z);
+  *z = NuAtan2D(2.0f * (q.x * q.y + q.w * q.z),
+                q.w * q.w + q.x * q.x - q.y * q.y - q.z * q.z);
 }
 
 #include "nuplane.h"
@@ -290,31 +360,6 @@ void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 
 f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
 
-// Inline copies of NuFdiv (nuinline_unk.h, which clashes with this file),
-// NuVecScale, NuVecDot and NuVecAdd (nuvec_unk.cpp) for the function below,
-// which has them inlined.
-static inline f32 NuFdivInline(f32 a, f32 b) {
-  if (a == 0.0f || b == 0.0f)
-    return 0.0f;
-  return a / b;
-}
-
-static inline void NuVecScaleInline(NUVEC *out, NUVEC *v, f32 s) {
-  out->x = v->x * s;
-  out->y = v->y * s;
-  out->z = v->z * s;
-}
-
-static inline f32 NuVecDotInline(NUVEC *a, NUVEC *b) {
-  return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-static inline void NuVecAddInline(NUVEC *out, NUVEC *a, NUVEC *b) {
-  out->x = a->x + b->x;
-  out->y = a->y + b->y;
-  out->z = a->z + b->z;
-}
-
 // FUNCTION: LEGOBATMAN 0x00691210
 f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
                               NUVEC *closest) {
@@ -327,18 +372,18 @@ f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
   NuVecSub(&s_to_e, end, start);
   len = NuVecMag(&s_to_e);
 
-  NuVecScaleInline(&s_to_e, &s_to_e, NuFdivInline(1.0f, len));
+  NuVecScale(&s_to_e, &s_to_e, NuFdiv(1.0f, len));
 
   NuVecSub(&pnt_to_s, point, start);
-  dot = NuVecDotInline(&s_to_e, &pnt_to_s);
+  dot = NuVecDot(&s_to_e, &pnt_to_s);
 
   if (dot <= 0.0f) {
     s_to_e = *start;
   } else if (dot >= len) {
     s_to_e = *end;
   } else {
-    NuVecScaleInline(&s_to_e, &s_to_e, dot);
-    NuVecAddInline(&s_to_e, &s_to_e, start);
+    NuVecScale(&s_to_e, &s_to_e, dot);
+    NuVecAdd(&s_to_e, &s_to_e, start);
   }
 
   dist = NuVecDistSqr(&s_to_e, point, &pnt_to_s);
@@ -413,23 +458,15 @@ extern "C" f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
 int NuFileWrite(int file, void *data, int size);
 extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, i32 file);
 
-// Inlined into nugraphFileSaveGraphOnly; its own copy is in nugraph_gen.cpp.
-static i32 nugraphFileSaveGraphOnlyToFile(nugraph_s *graph, i32 file) {
-  i32 version = 2;
-  if (file != 0) {
-    NuFileWrite(file, &version, sizeof(version));
-    NuFileWrite(file, graph, sizeof(*graph));
-    return 1;
-  }
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x00691680
 extern "C" i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
   i32 result = 0;
   i32 file = NuFileOpen(filename, 1);
   if (file != 0) {
-    result = nugraphFileSaveGraphOnlyToFile(graph, file);
+    i32 version = 2;
+    NuFileWrite(file, &version, sizeof(version));
+    NuFileWrite(file, graph, sizeof(*graph));
+    result = 1;
     NuFileClose(file);
   }
   return result;

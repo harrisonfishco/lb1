@@ -225,6 +225,7 @@ struct NuDataPortEntry { // size 0xc
 class NuDataPortManager {
 public:
   i32 registerPort(char const *name, void *data);
+  i32 FUN_00702340(char const *name);
 
   NuDataPortEntry ports[256];
 };
@@ -265,7 +266,7 @@ struct ShaderLexicalSlice { // size 0x8
   const char *begin;        // 0x0
   i32 length;               // 0x4
 
-  ShaderLexicalSlice(const char *text, i32 size) : begin(text), length(size) {}
+  ShaderLexicalSlice(const char *text, i32 size);
 
   bool Equals(const char *text);
   bool StartsWith(const char *text);

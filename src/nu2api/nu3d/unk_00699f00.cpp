@@ -14,158 +14,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 #include <stdio.h>
 #include <string.h>
 
-// FUNCTION: LEGOBATMAN 0x00699cc0
-__declspec(noinline)
-ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(
-    VirtualStackAllocator &memory, i32 size) {
-  i32 s = size;
-  i32 align = (s < 0x10) ? s : 0x10;
-  u32 p = ((u32)memory.cursor + align - 1) & ~(align - 1);
-  memory.cursor = (u8 *)(p + s);
-  data = (char *)p;
-  capacity = s;
-  length = 0;
-  owns_memory = 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x00699d00
-ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
-  if (data != NULL && owns_memory) {
-    ::operator delete(data);
-    data = NULL;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00699c90
-ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size,
-                                                             bool owns) {
-  data = (char *)::operator new(size);
-  capacity = size;
-  owns_memory = owns;
-  length = 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x00699d20
-char *ShaderCompilerBufferAllocator::CopyTerminated() {
-  char *copy = (char *)::operator new(length + 1);
-  memcpy(copy, data, length);
-  copy[length] = 0;
-  return copy;
-}
-
-__forceinline void ShaderCompilerBufferAllocator::Grow(i32 size) {
-  char *memory = (char *)::operator new(size);
-  i32 copied = length < size ? length : size;
-  memcpy(memory, data, copied);
-  ::operator delete(data);
-  data = memory;
-  capacity = size;
-  if (length > size) {
-    length = size;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00699d50
-__declspec(noinline) void ShaderCompilerBufferAllocator::Resize(i32 size) {
-  Grow(size);
-}
-
-// FUNCTION: LEGOBATMAN 0x00699da0
-__declspec(noinline) void
-ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
-  if (length + count > capacity) {
-    Grow((3 * (length + count)) / 2);
-  }
-  strncpy(data + length, source, count);
-  length += count;
-}
-
-// FUNCTION: LEGOBATMAN 0x00699e20
-i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
-  const char *match = text;
-  char *cursor = data + start;
-  for (; start < length; ++start, ++cursor) {
-    if (*match == 0) {
-      return start - (match - text);
-    }
-    if (*cursor != *match) {
-      if (match != text) {
-        match = text;
-      }
-    } else {
-      ++match;
-    }
-  }
-  return -1;
-}
-
-// FUNCTION: LEGOBATMAN 0x00699e70
-bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
-  char *cursor = data + start;
-  for (; start < length && *text != 0; ++start, ++cursor, ++text) {
-    if (*cursor != *text) {
-      return false;
-    }
-  }
-  return true;
-}
-
-// FUNCTION: LEGOBATMAN 0x00699eb0
-void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
-  char *cursor = data + start;
-  for (; start < length && *text != 0; ++start, ++cursor, ++text) {
-    *cursor = *text;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x00699ee0
-void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source,
-                                               i32 count) {
-  memcpy(data + offset, source, count);
-}
-
-struct Unk_0069a240 {
-  u32 FUN_0069a0b0();
-  u32 FUN_0069a0d0();
-  u32 FUN_0069a0f0();
-  u32 FUN_0069a110();
-  u32 FUN_0069a160();
-  u32 FUN_0069a240();
-  u32 FUN_0069a260();
-  u32 FUN_0069a280();
-  u32 FUN_0069a2a0();
-  u32 FUN_0069a360();
-  u32 FUN_0069a380();
-  u32 FUN_0069a3a0();
-  u32 FUN_0069a3c0();
-  u32 FUN_0069a440();
-  u32 FUN_0069a4a0();
-  u32 FUN_0069a4c0();
-  u32 FUN_0069a080();
-  u32 FUN_0069a2d0();
-  u32 FUN_0069a3e0();
-  u32 FUN_0069a410();
-  char *p;
-  char pad[4];
-  i32 f8;   // 0x8
-  u8 flags; // 0xc
-  char pad2[3];
-  u8 flag; // 0x10
-};
-
-struct Unk_0069a060 {
-  u32 FUN_0069a060();
-  u32 FUN_0069a1d0();
-  u32 FUN_0069a200();
-  u32 FUN_0069a220();
-  u32 FUN_0069a470();
-  char *p;
-  char pad[0xc];
-  u8 flag;
-  char pad2[5];
-  u8 flag2;
-};
-
 // FUNCTION: LEGOBATMAN 0x00699f20
 void ShaderCompilerBufferAllocator::Append(const char *s) {
   AppendBytes(s, strlen(s));
@@ -242,322 +90,89 @@ void Unk_0069a010::ResetDefinitionExpansion() {
   }
 }
 
-struct Unk_0069a040 {
-  u32 FUN_0069a040();
-  u8 unk_00[4];
-  char *p; // 0x4
-};
+// SYNTHETIC: LEGOBATMAN 0x0069a040 PC_SHADER_MATERIAL_FILTER::IsAlphaBlended
+// SYNTHETIC: LEGOBATMAN 0x0069a050 PC_SHADER_MATERIAL_FILTER::GetTargetCount
+// SYNTHETIC: LEGOBATMAN 0x0069a060 PC_SHADER_MATERIAL_FILTER::HasAnisoFlip
+// SYNTHETIC: LEGOBATMAN 0x0069a080 PC_SHADER_MATERIAL_FILTER::HasFresnel
+// SYNTHETIC: LEGOBATMAN 0x0069a0b0 PC_SHADER_MATERIAL_FILTER::HasFresnelEdgeAlpha
+// SYNTHETIC: LEGOBATMAN 0x0069a0d0 PC_SHADER_MATERIAL_FILTER::HasFresnelFinAlpha
+// SYNTHETIC: LEGOBATMAN 0x0069a0f0 PC_SHADER_MATERIAL_FILTER::HasFresnelCentreAlpha
+// SYNTHETIC: LEGOBATMAN 0x0069a110 PC_SHADER_MATERIAL_FILTER::HasEnvmapCube
+// SYNTHETIC: LEGOBATMAN 0x0069a130 PC_SHADER_MATERIAL_FILTER::HasEnvmapShinemap
+// SYNTHETIC: LEGOBATMAN 0x0069a160 PC_SHADER_MATERIAL_FILTER::HasShinemap
+// SYNTHETIC: LEGOBATMAN 0x0069a180 PC_SHADER_MATERIAL_FILTER::HasRefraction
+// SYNTHETIC: LEGOBATMAN 0x0069a1a0 PC_SHADER_MATERIAL_FILTER::HasVertexFastBlend
+// SYNTHETIC: LEGOBATMAN 0x0069a1b0 PC_SHADER_MATERIAL_FILTER::HasPhong
+// SYNTHETIC: LEGOBATMAN 0x0069a1d0 PC_SHADER_MATERIAL_FILTER::HasAniso
+// SYNTHETIC: LEGOBATMAN 0x0069a1f0 PC_SHADER_MATERIAL_FILTER::HasNoExtraLayer
+// SYNTHETIC: LEGOBATMAN 0x0069a200 PC_SHADER_MATERIAL_FILTER::HasGooch
+// SYNTHETIC: LEGOBATMAN 0x0069a220 PC_SHADER_MATERIAL_FILTER::HasDiffuseEnv
+// SYNTHETIC: LEGOBATMAN 0x0069a240 PC_SHADER_MATERIAL_FILTER::HasDiffuseEnvSpecular
+// SYNTHETIC: LEGOBATMAN 0x0069a260 PC_SHADER_MATERIAL_FILTER::HasDiffuseEnvFresnel
+// SYNTHETIC: LEGOBATMAN 0x0069a280 PC_SHADER_MATERIAL_FILTER::HasSmoothSpecular
+// SYNTHETIC: LEGOBATMAN 0x0069a2a0 PC_SHADER_MATERIAL_FILTER::ModulatesAmbient
+// SYNTHETIC: LEGOBATMAN 0x0069a2c0 PC_SHADER_MATERIAL_FILTER::HasNoExtraLighting
+// SYNTHETIC: LEGOBATMAN 0x0069a2d0 PC_SHADER_MATERIAL_FILTER::HasSmoothLightmap
+// SYNTHETIC: LEGOBATMAN 0x0069a310 PC_SHADER_MATERIAL_FILTER::HasSharpLightmap
+// SYNTHETIC: LEGOBATMAN 0x0069a350 PC_SHADER_MATERIAL_FILTER::HasDeferredPath
+// SYNTHETIC: LEGOBATMAN 0x0069a360 PC_SHADER_MATERIAL_FILTER::ReceivesShadow
+// SYNTHETIC: LEGOBATMAN 0x0069a380 PC_SHADER_MATERIAL_FILTER::HasCarPaint
+// SYNTHETIC: LEGOBATMAN 0x0069a3a0 PC_SHADER_MATERIAL_FILTER::HasLego
+// SYNTHETIC: LEGOBATMAN 0x0069a3c0 PC_SHADER_MATERIAL_FILTER::HasWater
+// SYNTHETIC: LEGOBATMAN 0x0069a3e0 PC_SHADER_MATERIAL_FILTER::HasRefractedGlass
+// SYNTHETIC: LEGOBATMAN 0x0069a410 PC_SHADER_MATERIAL_FILTER::HasRefractedGlassSm11
+// SYNTHETIC: LEGOBATMAN 0x0069a440 PC_SHADER_MATERIAL_FILTER::FlipsParallax
+// SYNTHETIC: LEGOBATMAN 0x0069a460 PC_SHADER_MATERIAL_FILTER::HasWind
+// SYNTHETIC: LEGOBATMAN 0x0069a470 PC_SHADER_MATERIAL_FILTER::IsVariantOrLayerFlag12
+// SYNTHETIC: LEGOBATMAN 0x0069a4a0 PC_SHADER_MATERIAL_FILTER::HasFractal
+// SYNTHETIC: LEGOBATMAN 0x0069a4c0 PC_SHADER_MATERIAL_FILTER::HasFractalBump
+// SYNTHETIC: LEGOBATMAN 0x0069a4e0 PC_SHADER_MATERIAL_FILTER::HasPlantWind
+// SYNTHETIC: LEGOBATMAN 0x0069a4f0 PC_SHADER_MATERIAL_FILTER::HasWindOnly
 
-// FUNCTION: LEGOBATMAN 0x0069a040
-u32 Unk_0069a040::FUN_0069a040() { return (*(u32 *)(p + 0x40) & 0xf) != 0; }
+// Included here so the filter's inline copies are emitted at this point.
+#include "shader_filter_light_unk.h"
+#include "shader_filter_vertex_unk.h"
 
-struct Unk_0069a050 {
-  i32 FUN_0069a050();
-  u8 unk_00[0x18];
-  signed char f18; // 0x18
-};
-
-// FUNCTION: LEGOBATMAN 0x0069a050
-i32 Unk_0069a050::FUN_0069a050() { return f18; }
-
-// FUNCTION: LEGOBATMAN 0x0069a060
-u32 Unk_0069a060::FUN_0069a060() {
-  if (flag == 0 && flag2 == 0) {
-    return (*(u32 *)(p + 0x1b8) >> 25) & 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a080
-u32 Unk_0069a240::FUN_0069a080() {
-  if (flag == 0 && (*(u8 *)(p + 0x1b8) & 4)) {
-    return *(f32 *)(p + 0x90) < 1.0f;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a0b0
-u32 Unk_0069a240::FUN_0069a0b0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 9) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a0d0
-u32 Unk_0069a240::FUN_0069a0d0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 12) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a0f0
-u32 Unk_0069a240::FUN_0069a0f0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 10) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a110
-u32 Unk_0069a240::FUN_0069a110() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1b8) >> 5) & 1;
-}
-
-struct Unk_0069a130 {
-  u32 FUN_0069a130();
-  char *p;
-  char pad[0xc];
-  u8 flag;
-};
-
-// FUNCTION: LEGOBATMAN 0x0069a130
-u32 Unk_0069a130::FUN_0069a130() {
-  if (flag == 0) {
-    u32 v = *(u32 *)(p + 0x1b8);
-    if ((v & 0x20) && (v & 0x8000)) {
-      return 1;
-    }
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a160
-u32 Unk_0069a240::FUN_0069a160() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1b8) >> 15) & 1;
-}
-
-struct Unk_0069a180 {
-  u32 FUN_0069a180();
-  char *p;
-  char pad[0xc];
-  u8 flag;
-  char pad2[5];
-  u8 flag2;
-};
-
-// FUNCTION: LEGOBATMAN 0x0069a180
-u32 Unk_0069a180::FUN_0069a180() {
-  if (flag == 0 && flag2 == 0) {
-    return (*(u32 *)(p + 0x1b8) >> 10) & 1;
-  }
-  return 0;
-}
-
-struct Unk_0069a1a0 {
-  u32 FUN_0069a1a0();
-  char *p;
-};
-
-// FUNCTION: LEGOBATMAN 0x0069a1a0
-u32 Unk_0069a1a0::FUN_0069a1a0() { return (*(u32 *)(p + 0x13c) >> 28) & 1; }
-
-struct Unk_0069a1b0 {
-  u32 FUN_0069a1b0();
-  char *p;
-  char pad[0xc];
-  u8 flag;
-  char pad2[5];
-  u8 flag2;
-};
-
-// FUNCTION: LEGOBATMAN 0x0069a1b0
-u32 Unk_0069a1b0::FUN_0069a1b0() {
-  if (flag == 0 && flag2 == 0) {
-    return (*(u32 *)(p + 0x1b8) >> 3) & 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a1d0
-u32 Unk_0069a060::FUN_0069a1d0() {
-  if (flag == 0 && flag2 == 0) {
-    return (*(u32 *)(p + 0x1b8) >> 4) & 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a1f0
-u8 Unk_0069a1f0(void) { return 0; }
-
-// FUNCTION: LEGOBATMAN 0x0069a200
-u32 Unk_0069a060::FUN_0069a200() {
-  if (flag == 0 && flag2 == 0) {
-    return (*(u32 *)(p + 0x1b8) >> 17) & 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a220
-u32 Unk_0069a060::FUN_0069a220() {
-  if (flag == 0 && flag2 == 0) {
-    return (*(u32 *)(p + 0x1b8) >> 19) & 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a240
-u32 Unk_0069a240::FUN_0069a240() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 3) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a260
-u32 Unk_0069a240::FUN_0069a260() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 4) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a280
-u32 Unk_0069a240::FUN_0069a280() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 5) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a2a0
-u32 Unk_0069a240::FUN_0069a2a0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 6) & 1;
-}
-
-struct Unk_0069a310 {
-  u32 FUN_0069a310();
-  char *p;
-  char pad[8];
-  u8 flags;
-  char pad2[3];
-  u8 flag;
-};
-
-// FUNCTION: LEGOBATMAN 0x0069a2c0
-u8 Unk_0069a2c0(void) { return 0; }
-
-// FUNCTION: LEGOBATMAN 0x0069a2d0
-u32 Unk_0069a240::FUN_0069a2d0() {
-  if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x4000000) &&
-      ((*(u8 *)(p + 0x1bc) & 4) || (flags & 0x40)) && *(u8 *)(p + 0xa8) > 0) {
-    return 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a310
-u32 Unk_0069a310::FUN_0069a310() {
-  if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x4000000) &&
-      !(*(u8 *)(p + 0x1bc) & 4) && !(flags & 0x40) && *(u8 *)(p + 0xa8) > 0) {
-    return 1;
-  }
-  return 0;
-}
-
-struct Unk_0069a350 {
-  u32 FUN_0069a350();
-  u8 unk_00[0x15];
-  u8 f15; // 0x15
-};
-
-// FUNCTION: LEGOBATMAN 0x0069a350
-u32 Unk_0069a350::FUN_0069a350() { return f15 != 0; }
-
-// FUNCTION: LEGOBATMAN 0x0069a360
-u32 Unk_0069a240::FUN_0069a360() { return ~(*(u32 *)(p + 0x1bc) >> 8) & 1; }
-
-// FUNCTION: LEGOBATMAN 0x0069a380
-u32 Unk_0069a240::FUN_0069a380() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1b8) >> 18) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a3a0
-u32 Unk_0069a240::FUN_0069a3a0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1b8) >> 30) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a3c0
-u32 Unk_0069a240::FUN_0069a3c0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1b8) >> 9) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a3e0
-u32 Unk_0069a240::FUN_0069a3e0() {
-  if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x20000000) && f8 > 1) {
-    return 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a410
-u32 Unk_0069a240::FUN_0069a410() {
-  if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x20000000) && f8 == 1) {
-    return 1;
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a440
-u32 Unk_0069a240::FUN_0069a440() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 17) & 1;
-}
-
-class PC_SHADER_MATERIAL_FILTER {
-public:
-  u32 HasUnfilteredLayerFlag22() const;
-  u32 HasSelector0() const;
-  u32 HasSelector1() const;
-  char *descriptor;
-};
-
-// name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOBATMAN 0x0069a460
-u32 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
-  return (*(u32 *)(descriptor + 0x1b8) >> 22) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a470
-u32 Unk_0069a060::FUN_0069a470() {
-  if (flag == 0 && flag2 == 0 && !(*(u32 *)(p + 0x1b8) & 0x1000)) {
-    return 0;
-  }
-  return 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a4a0
-u32 Unk_0069a240::FUN_0069a4a0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1b8) >> 28) & 1;
-}
-
-// FUNCTION: LEGOBATMAN 0x0069a4c0
-u32 Unk_0069a240::FUN_0069a4c0() {
-  if (flag)
-    return 0;
-  return (*(u32 *)(p + 0x1bc) >> 7) & 1;
-}
-
-// name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOBATMAN 0x0069a4e0
-u32 PC_SHADER_MATERIAL_FILTER::HasSelector0() const {
-  return *(u32 *)(descriptor + 0x1bc) & 1;
-}
-
-// name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOBATMAN 0x0069a4f0
-u32 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
-  return (*(u32 *)(descriptor + 0x1bc) >> 1) & 1;
+// Calls the header-inline tests above until their real callers are matched.
+void Unk_InlineUser_00699f00(PC_SHADER_MATERIAL_FILTER *f) {
+  f->IsAlphaBlended();
+  f->GetTargetCount();
+  f->HasAnisoFlip();
+  f->HasFresnel();
+  f->HasFresnelEdgeAlpha();
+  f->HasFresnelFinAlpha();
+  f->HasFresnelCentreAlpha();
+  f->HasEnvmapCube();
+  f->HasEnvmapShinemap();
+  f->HasShinemap();
+  f->HasRefraction();
+  f->HasVertexFastBlend();
+  f->HasPhong();
+  f->HasAniso();
+  f->HasNoExtraLayer();
+  f->HasGooch();
+  f->HasDiffuseEnv();
+  f->HasDiffuseEnvSpecular();
+  f->HasDiffuseEnvFresnel();
+  f->HasSmoothSpecular();
+  f->ModulatesAmbient();
+  f->HasNoExtraLighting();
+  f->HasSmoothLightmap();
+  f->HasSharpLightmap();
+  f->HasDeferredPath();
+  f->ReceivesShadow();
+  f->HasCarPaint();
+  f->HasLego();
+  f->HasWater();
+  f->HasRefractedGlass();
+  f->HasRefractedGlassSm11();
+  f->FlipsParallax();
+  f->HasWind();
+  f->IsVariantOrLayerFlag12();
+  f->HasFractal();
+  f->HasFractalBump();
+  f->HasPlantWind();
+  f->HasWindOnly();
 }
 
 // FUNCTION: LEGOBATMAN 0x0069a500
@@ -675,7 +290,7 @@ void ShaderBuilderGen::buildShaderCode(const ShaderMtlDescFilter *filter,
 }
 
 // FUNCTION: LEGOBATMAN 0x0069a950
-void Unk_0069a950(void) {}
+void Unk_0069a950(...) {}
 
 int NuFileOpen(char *path, int mode);
 int NuFileWrite(int file, void *data, int size);

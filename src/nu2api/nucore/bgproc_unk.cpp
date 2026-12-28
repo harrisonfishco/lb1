@@ -11,7 +11,7 @@ HANDLE g_bgProcThread = 0;
 DWORD g_bgProcThreadId = 0;
 // Mac order after bgThreadMain: bgProcAbortAll, bgprocFreeze, bgprocUnFreeze,
 // bgprocIsFrozen, bgprocIsFreezing, bgProcIsBgThread, bgSuspendMain,
-// bgProcClose (then NuFileInitEarly, in nufile_ps_unk.cpp).
+// bgProcClose (then NuFileInitEarly, in nufile_pc.cpp).
 
 // GLOBAL: LEGOBATMAN 0x00b058cc
 volatile int g_bgFrozen = 0;

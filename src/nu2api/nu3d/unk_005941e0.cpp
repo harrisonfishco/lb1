@@ -220,27 +220,19 @@ void Unk_005940d0(void) {
 // FUNCTION: LEGOBATMAN 0x005940e0
 i32 Unk_005940e0(void) { return PCDeviceHardwareVertexProcessingPC; }
 
-struct Unk_00594110_s {
-  u8 value; // 0x0
-  Unk_00594110_s();
-  bool Acquire();
-  u8 Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x005940f0
-Unk_00594110_s::Unk_00594110_s() { value = 0; }
+// SYNTHETIC: LEGOBATMAN 0x005940f0 NuFmvRefCountedObject::NuFmvRefCountedObject
 
 // FUNCTION: LEGOBATMAN 0x00594100
-bool Unk_00594110_s::Acquire() {
-  if (value == 1) {
+bool NuFmvRefCountedObject::Acquire() {
+  if (open == 1) {
     return false;
   }
-  value = 1;
+  open = 1;
   return true;
 }
 
 // FUNCTION: LEGOBATMAN 0x00594110
-u8 Unk_00594110_s::Get() { return value; }
+u8 NuFmvRefCountedObject::Get() { return open; }
 
 // FUNCTION: LEGOBATMAN 0x00594120
 NuFmvBuffer::NuFmvBuffer() {}

@@ -1,13 +1,13 @@
-// nu2api/nu3d/unk_0069cae0.cpp: TU of unknown name, found by its header-static
-// copies (the functions after them are not matched yet).
+// nu2api/nu3d/unk_0069cae0.cpp: TU of unknown name, starting at its
+// header-static copies (0x0069ca30).
 
 #include "../nucore/nuapi_unk.h"
-#include "../numath/nuinline_unk.h"
 #include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 #include "nucamera.h"
 #include "shader_alloc_unk.h"
+#include "shader_parser_unk.h"
 #include <string.h>
 
 struct Unk0069cb00Material {
@@ -25,14 +25,14 @@ f32 g_unk0099dad4 = 0.7f;
 i32 g_unk0099dad8 = -1;
 // GLOBAL: LEGOBATMAN 0x00ad4240
 Unk0069cb00Material *g_unk00ad4240 = 0;
-// TCS layout, from saga-pc gamelib/util/CRC16.h
 
 // GLOBAL: LEGOBATMAN 0x00ad4248
 char ShaderLexicalClasses[256] = {0};
 
-// FUNCTION: LEGOBATMAN 0x0069cae0
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
+// FUNCTION: LEGOBATMAN 0x0069ca30
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x0069cad0
+static f32 NuCosApprox(i32 angle);
 float NuRandFloatSeeded(unsigned int *seed);
 
 extern "C" NUCAMERA global_camera;
@@ -52,6 +52,11 @@ struct Unk0069cb00Water {
 };
 // GLOBAL: LEGOBATMAN 0x0099da20
 extern f32 PCShaderWaterThetaStep;
+
+#include "../numath/nuinline_unk.h"
+
+// FUNCTION: LEGOBATMAN 0x0069cae0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobjectbase.cpp
@@ -97,13 +102,6 @@ void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
   g_unk00ad4240 = material;
   g_unk0099dad8 = nuapi.frame_count;
 }
-
-struct ShaderLexicalReader {
-  bool Next(ShaderCompilerBufferAllocator *input, i32 *cursor,
-            ShaderLexicalSlice *slice);
-  i32 IsWordChar(u8 c);
-  i32 IsTokenChar(u8 c);
-};
 
 // FUNCTION: LEGOBATMAN 0x0069cd50
 i32 ShaderLexicalReader::IsWordChar(u8 c) {
@@ -201,10 +199,6 @@ i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
 
 #define SHADER_CHAR_IDENTIFIER 0x1 /* letters and '_' */
 
-static inline bool IsDigitChar(char c) {
-  return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x0069cee0
 bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input,
                                i32 *cursor, ShaderLexicalSlice *slice) {
@@ -232,11 +226,11 @@ bool ShaderLexicalReader::Next(ShaderCompilerBufferAllocator *input,
     return true;
   }
   u8 token = (u8)*p;
-  if (IsDigitChar(token)) {
+  if (Unk_IsClassDigit(token)) {
     do {
       ++*cursor;
       ++p;
-    } while (*cursor < input->length && IsDigitChar(*p));
+    } while (*cursor < input->length && Unk_IsClassDigit(*p));
     slice->length = *cursor - first;
     return true;
   }

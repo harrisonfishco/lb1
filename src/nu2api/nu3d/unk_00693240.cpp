@@ -3,35 +3,10 @@
 // (numath/nuvec4_unk.cpp) saves `this` around its call to 0x00693340, so it did
 // not see that body.
 
-#include "../nu2api_types.h"
+#include "shader_filter_light_unk.h"
 
 struct Unk693340Desc;
 struct Unk693340Mtl;
-struct PC_SHADER_MATERIAL_DESC {
-  u8 pad0[0x44];
-  u8 layer_index[3]; // 0x44, 0xff = layer absent
-  u8 pad47[0x13c - 0x47];
-  u32 flags; // 0x13c
-  u8 pad140[0x1b4 - 0x140];
-  u8 byte1b4; // 0x1b4
-  u8 pad1b5[0x1b8 - 0x1b5];
-  u32 layer_flags; // 0x1b8, bit 0x40 << layer - 1
-};
-
-class PC_SHADER_MATERIAL_FILTER {
-public:
-  PC_SHADER_MATERIAL_DESC *desc;
-
-  bool HasVertexSkin();
-  bool HasVertexSkinAlt();
-  bool UnfilteredHasLayer(i32 layer);
-  bool HasVertexRaw();
-  bool HasVertexGroup();
-  bool HasWaterCoefAmplitude();
-  bool HasVertexPlant();
-  i32 Unk_006932b0();
-  i32 HasShadowSetLayer(i32 layer);
-};
 
 // Layout of ShaderMtlDescFilter (0x20 B); the shared header only models it as
 // eight words.
@@ -46,41 +21,41 @@ struct Unk693340Filter {
 };
 
 // FUNCTION: LEGOBATMAN 0x00693240
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexRaw() {
-  return (desc->flags >> 18) & 1;
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexRaw() const {
+  return (desc->vertex_flags >> 18) & 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00693250
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() {
-  u32 f = desc->flags;
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() const {
+  u32 f = desc->vertex_flags;
   return (f & 0x30000) != 0 && (f & 0x400000) == 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00693270
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() {
-  u32 f = desc->flags;
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() const {
+  u32 f = desc->vertex_flags;
   return (f & 0x30000) != 0 && (f & 0x400000) != 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00693290
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexGroup() {
-  return (desc->flags >> 19) & 1;
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexGroup() const {
+  return (desc->vertex_flags >> 19) & 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006932a0
-inline bool PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() {
-  return (desc->flags >> 24) & 1;
+inline bool PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() const {
+  return (desc->vertex_flags >> 24) & 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006932b0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_006932b0() {
-  return (desc->byte1b4 & 0xf) != 0;
+  return (desc->lighting_flags & 0xf) != 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006932d0
 i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) {
   if (layer == 0)
-    return desc->byte1b4 & 1;
+    return desc->lighting_flags & 1;
   return 0;
 }
 
@@ -94,27 +69,26 @@ struct Unk006932f0Obj {
 i32 Unk006932f0Obj::Unk006932f0() const { return byte10 == 0; }
 
 // FUNCTION: LEGOBATMAN 0x00693300
-inline bool PC_SHADER_MATERIAL_FILTER::HasVertexPlant() {
-  return (desc->flags >> 25) & 1;
+inline bool PC_SHADER_MATERIAL_FILTER::HasVertexPlant() const {
+  return (desc->vertex_flags >> 25) & 1;
 }
 
-struct Unk00693310Obj {
-  PC_SHADER_MATERIAL_DESC *desc;
-  u8 pad4[0x10 - 4];
-  u8 byte10; // 0x10
-  u8 pad11[0x16 - 0x11];
-  u8 byte16; // 0x16
-  i32 Unk00693310() const;
-};
-
 // FUNCTION: LEGOBATMAN 0x00693310
-i32 Unk00693310Obj::Unk00693310() const {
-  if (byte10 == 0 && byte16 == 0)
-    return desc->layer_flags >> 31;
-  return 0;
+inline u8 PC_SHADER_MATERIAL_FILTER::HasPrelightFx() const {
+  return variant10 != 0 || variant16 != 0 ? 0 : desc->layer.prelight_fx;
 }
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
+
+void Unk_InlineUser_00693240(const PC_SHADER_MATERIAL_FILTER *filter) {
+  filter->HasVertexRaw();
+  filter->HasVertexSkin();
+  filter->HasVertexSkinAlt();
+  filter->HasVertexGroup();
+  filter->HasWaterCoefAmplitude();
+  filter->HasVertexPlant();
+  filter->HasPrelightFx();
+}
 
 // FUNCTION: LEGOBATMAN 0x00693330
 i32 FUN_00693330(void) { return PCDeviceHardwareVertexProcessingPC; }
@@ -123,7 +97,7 @@ struct Unk693340Desc {
   char pad0[0x13c];
   u32 vf;
 };
-static inline u8 Sh18(Unk693340Desc *d) { return d->vf >> 0x12; }
+#define SH18(d) ((u8)((d)->vf >> 0x12))
 struct Unk693340Mtl {
   char pad0[0x40];
   u32 word;
@@ -143,7 +117,7 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
   f->b = b;
   f->a = a;
   u8 b10;
-  if ((Sh18(desc) & 1) == 0 && (a & 1) != 0) {
+  if ((SH18(desc) & 1) == 0 && (a & 1) != 0) {
     b10 = 1;
   } else {
     b10 = 0;
@@ -151,7 +125,7 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
   f->b10 = b10;
   u8 b15;
   u32 m;
-  if ((Sh18(desc) & 1) == 0 && b10 == 0 &&
+  if ((SH18(desc) & 1) == 0 && b10 == 0 &&
       ((m = mtl->word >> 0xe & 3) == 0 || m == 2) && (a & 0x10) != 0) {
     b15 = 1;
   } else {
@@ -167,7 +141,7 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
   } else {
     f->b11 = 0;
     u8 b12;
-    if ((Sh18(desc) & 1) == 0 && b10 == 0 &&
+    if ((SH18(desc) & 1) == 0 && b10 == 0 &&
         ((m = mtl->word >> 0xe & 3) == 0 || m == 2) && (a & 0x10) != 0) {
       b12 = 1;
     } else {
@@ -175,7 +149,7 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_,
     }
     f->b12 = b12;
     u8 b13;
-    if ((Sh18(desc) & 1) == 0 && b10 == 0 &&
+    if ((SH18(desc) & 1) == 0 && b10 == 0 &&
         ((m = mtl->word >> 0xe & 3) == 0 || m == 2) && (a & 0x20) != 0) {
       b13 = 1;
     } else {
@@ -210,11 +184,11 @@ bool PC_SHADER_MATERIAL_FILTER::UnfilteredHasLayer(i32 layer) {
   case 0:
     return true;
   case 1:
-    return (desc->layer_flags & 0x40) != 0 && desc->layer_index[0] != 0xff;
+    return (desc->layer_flags & 0x40) != 0 && desc->blend_ops[0] != 0xff;
   case 2:
-    return (desc->layer_flags & 0x80) != 0 && desc->layer_index[1] != 0xff;
+    return (desc->layer_flags & 0x80) != 0 && desc->blend_ops[1] != 0xff;
   case 3:
-    return (desc->layer_flags & 0x100) != 0 && desc->layer_index[2] != 0xff;
+    return (desc->layer_flags & 0x100) != 0 && desc->blend_ops[2] != 0xff;
   default:
     return false;
   }
@@ -259,16 +233,3 @@ bool LayerCheck::Check(i32 idx) {
   }
   return false;
 }
-
-// Keeps the header-inline copies above alive until their real callers are
-// matched.
-#pragma inline_depth(0)
-void Unk_InlineUser_00693240(PC_SHADER_MATERIAL_FILTER *f) {
-  f->HasVertexRaw();
-  f->HasVertexSkin();
-  f->HasVertexSkinAlt();
-  f->HasVertexGroup();
-  f->HasWaterCoefAmplitude();
-  f->HasVertexPlant();
-}
-#pragma inline_depth()

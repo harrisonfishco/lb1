@@ -82,3 +82,5 @@ typedef struct numtl_s { // size 0x2c4
   u16 version; // 0x2c0, bumped by NuMtlUpdate
   u16 pad2c2;
 } NUMTL;
+
+void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u, f32 v);

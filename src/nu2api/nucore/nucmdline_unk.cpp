@@ -17,15 +17,6 @@ struct nucmdline_s {
 // GLOBAL: LEGOBATMAN 0x00b038e0
 nucmdline_s nucmdline;
 
-// __restrict: without it VC8 reloads through argv after the first store,
-// unlike the original.
-// from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006d5540
-void NuCommandLine(int *__restrict argc, char ***__restrict argv) {
-  nucmdline.argc = *argc;
-  nucmdline.argv = *argv;
-}
-
 // Mac order after NuTimeScanlines: NuLanguageGet, NuFrameBegin,
 // NuFrameSetMinDelay, PrintStartupString, NuPadRecordEndFrame,
 // NuRegisterEndFrameCallBackFn, NuTerminateHardware, NuCommandLine,
@@ -149,6 +140,15 @@ void NuRegisterEndFrameCallBackFn(void (*callback)(void)) {
 
 // FUNCTION: LEGOBATMAN 0x006d5530
 void NuTerminateHardware(void) {}
+
+// __restrict: without it VC8 reloads through argv after the first store,
+// unlike the original.
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d5540
+void NuCommandLine(int *__restrict argc, char ***__restrict argv) {
+  nucmdline.argc = *argc;
+  nucmdline.argv = *argv;
+}
 
 // FUNCTION: LEGOBATMAN 0x006d5560
 void NuDisableOSMenuFreeze(void) { nuapi.disable_os_menu_freeze = 1; }

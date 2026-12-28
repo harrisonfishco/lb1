@@ -13,7 +13,10 @@
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 #include "nudynamiclight_unk.h"
+#include "nupostfilter_gen_unk.h"
+#include "nurndrlibscene.h"
 #include "pc/devicestatecache_unk.h"
+#include "pc/pcdevice_unk.h"
 
 #include "../numath/nuvec.h"
 #include "../numath/nuvec4.h"
@@ -21,28 +24,6 @@
 #include <math.h>
 #include <string.h>
 
-struct nueffecttex_s;
-struct NuPostFilterGen {
-  NuPostFilterGen();
-  virtual ~NuPostFilterGen() {}
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void render();
-  virtual void reset();
-  virtual void resetAll();
-  virtual bool isEnabled();
-  void releaseAllResources();
-
-  bool enabled; // 0x04
-  i32 program;  // 0x08
-};
-struct nushaderprogram_s;
-struct Unk006fe540Shaders {
-  void *vertex;
-  void *pixel;
-};
 struct DLVertexGroupCursor;
 
 // GLOBAL: LEGOBATMAN 0x029f1bdc
@@ -133,8 +114,6 @@ i32 g_unk029f3e54 = 0;
 nueffecttex_s *g_unk029f3e5c = 0;
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-extern "C" void PCDeviceCreateVertexDeclaration(const void *elements,
-                                                void **out);
 struct NUNATIVETEX;
 struct nunativetex_s;
 i32 NuTexCreateNative(nunativetex_s *tex);
@@ -147,7 +126,6 @@ struct Nu360DistortTex {
   char pad1[0x80 - 0x7c];
 };
 
-extern i32 PCDeviceHardwareVertexProcessingPC;
 extern u32 g_unk00895b70[], g_unk00895ca0[], g_unk00895d50[], g_unk00895eb8[];
 extern u32 g_unk008960a8[], g_unk00896208[], g_unk008962e0[], g_unk00896708[];
 extern u32 g_unk00896838[], g_unk008969a8[], g_unk00896a58[], g_unk00896b08[];
@@ -247,11 +225,11 @@ i32 Unk_InlineUser_006fce70(const u8 *a, const u8 *b) {
 // FUNCTION: LEGOBATMAN 0x006fcea0
 void Unk_006fcea0(char *unused) {}
 
-// FUNCTION: LEGOBATMAN 0x006fceb0
-void AnimationDiagnosticNoOp(void) {}
-
+// Variadic, with one call passing an argument: VC8 then keeps the calls to it
+// inside this unit. The real argument calls are in the unit's second half.
 // FUNCTION: LEGOBATMAN 0x006fcec0
-void Unk_006fcec0(void) {}
+static void Unk_006fcec0(...) {}
+void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
 
 // FUNCTION: LEGOBATMAN 0x006fced0
 void Unk_006fced0(void) {}
@@ -306,8 +284,6 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
   matrix->m32 = -matrix->m32;
 }
 
-// Keeps Nu3dIncludesMtxFlipZ alive until its real caller is matched.
-void Unk_InlineUser_006fd1e0(NUMTX *matrix) { Nu3dIncludesMtxFlipZ(matrix); }
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2,
                                   nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 // GLOBAL: LEGOBATMAN 0x029f1b40
@@ -360,13 +336,6 @@ static void Unk_006fd310(NUVEC *direction, NUVEC4 *intensity) {
 // Keeps Unk_006fd310 alive until its real caller is matched.
 void Unk_InlineUser_006fd310(NUVEC *direction, NUVEC4 *intensity) {
   Unk_006fd310(direction, intensity);
-}
-
-// Keeps SetGlobalsAndCall alive and static until its caller (0x00703f10) is in
-// this file.
-void Unk_InlineUser_006fd220(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d,
-                             nuvec_s *e, nuvec_s *f) {
-  SetGlobalsAndCall(a, b, c, d, e, f);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd500
@@ -456,12 +425,6 @@ static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
   _mm_store_ps(out, _mm_sub_ps(a, d));
 }
 
-// Keeps NuQuatMulAligned alive, emitted out-of-line with the original's
-// convention, until its caller (0x0072c870) is matched.
-void Unk_InlineUser_006fd630(f32 *out, const f32 *parent, const f32 *rotation) {
-  NuQuatMulAligned(out, parent, rotation);
-}
-
 static __forceinline void NuVec4FabsStore(f32 &destination, f32 source) {
   union {
     f32 value;
@@ -529,19 +492,6 @@ struct __declspec(align(16)) ScaleVec {
   __forceinline ScaleVec(f32 s) : w(s) {}
 };
 
-struct Vec3Scale {
-  f32 x, y, z;
-  void scale(f32 *out, int n);
-};
-
-// FUNCTION: LEGOBATMAN 0x006fda00
-void Vec3Scale::scale(f32 *out, int n) {
-  ScaleVec s((f32)n);
-  out[0] = x * s.w;
-  out[1] = y * s.w;
-  out[2] = z * s.w;
-}
-
 struct Vec4Copy {
   f32 v[4];
   Vec4Copy *assign(const Vec4Copy *o);
@@ -581,6 +531,19 @@ Unk006fd9d0Vec4 Unk006fd9d0Vec4::operator-() const {
   result.z = -z;
   result.w = 1.0f;
   return result;
+}
+
+struct Vec3Scale {
+  f32 x, y, z;
+  void scale(f32 *out, int n);
+};
+
+// FUNCTION: LEGOBATMAN 0x006fda00
+void Vec3Scale::scale(f32 *out, int n) {
+  ScaleVec s((f32)n);
+  out[0] = x * s.w;
+  out[1] = y * s.w;
+  out[2] = z * s.w;
 }
 
 struct Unk006fda40Mtx {
@@ -674,93 +637,6 @@ static f32 NuVecDotInline(f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006fd6d0
 static f32 NuVecMagSqrInline(f32 *v);
 
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
-                                              i32 format, i32 usage);
-i32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
-void NuEffectTexDestroy(nueffecttex_s *tex);  // releases the effect texture
-struct UnkRenderTexFilter;
-struct UnkRenderTexWrap;
-struct UnkGraphicsRenderTexture;
-struct Unk006fe540Shaders;
-struct Unk006fe5bloom { // bloom parameters, only the fields used here
-  u32 pad0[7];
-  f32 iterations; // 0x1c
-  u32 pad20;
-  f32 threshold; // 0x24
-};
-
-struct NU_POST_DOF_PARAMETERS {
-  u32 unk0;
-  f32 strength;      // 0x04
-  f32 near_distance; // 0x08
-  f32 far_distance;  // 0x0c
-  i32 mode;          // 0x10
-  i32 bias;          // 0x14
-};
-
-struct NuMainFilterGen : NuPostFilterGen {
-  void SetFilterEnabled(i32 filter, bool enable);
-  void SetDofParameters(const NU_POST_DOF_PARAMETERS *parameters);
-  void SetBloomParameters(Unk006fe5bloom *parameters);
-  void SetMotion(const NUMTX *previous, const NUMTX *current, f32 scale,
-                 f32 maximum, f32 falloff);
-  void Unk_006fdda0(i32 a, f32 b, f32 c, i32 d);
-  virtual void initTextureResources(i32 width, i32 height);
-  virtual void destroyTextureResources();
-  virtual void reset();
-  void preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal);
-  void preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth);
-
-  // +8 (program) .. +0x18: the dof / motion blur shader variants
-  Unk006fe540Shaders *program0c;
-  Unk006fe540Shaders *program10;
-  Unk006fe540Shaders *program14;
-  Unk006fe540Shaders *program18;
-  u8 pad1c[0x44 - 0x1c];
-  nushaderprogram_s *program44; // 0x44
-  nushaderprogram_s *program48; // 0x48
-  u8 pad4c[4];
-  Unk006fe540Shaders *program50; // 0x50
-  u16 u54; // 0x54, saga's dof_enabled/bloom_enabled (one word store here)
-  bool motion_blur_enabled;          // 0x56
-  u8 u57;                            // 0x57
-  i32 active_filter_count;           // 0x58
-  nueffecttex_s *blur_texture;       // 0x5c
-  nueffecttex_s *downsample_texture; // 0x60
-  nueffecttex_s *texture64;          // 0x64
-  i32 texture64_size;                // 0x68
-  u32 texture64_levels;              // 0x6c
-  f32 blur_gain;                     // 0x70
-  u32 downsample_lod;                // 0x74
-  f32 blur_radius;                   // 0x78
-  Unk006fe5bloom *bloom;             // 0x7c
-  f32 dof_strength;                  // 0x80
-  f32 dof_near;                      // 0x84
-  f32 dof_far;                       // 0x88
-  f32 dof_blur;                      // 0x8c
-  i32 dof_mode;                      // 0x90
-  i32 dof_bias;                      // 0x94
-  NUMTX motion_previous;             // 0x98
-  NUMTX motion_current;              // 0xd8
-  f32 motion_scale;                  // 0x118
-  f32 motion_maximum;                // 0x11c
-  f32 motion_falloff;                // 0x120
-  i32 unk124;                        // 0x124
-  f32 unk128;                        // 0x128
-  f32 unk12c;                        // 0x12c
-  i32 unk130;                        // 0x130
-};
-
-struct NuPostFilter : NuPostFilterGen {
-  NuPostFilter();
-  static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
-                   i32 dst_level, nushaderprogram_s *program,
-                   nueffecttex_s *extra);
-  static void blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst,
-                      i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                      nushaderprogram_s *program);
-};
-
 // FUNCTION: LEGOBATMAN 0x006fdb90
 NuDataPortEntry::NuDataPortEntry() { refs = 0; }
 
@@ -839,8 +715,7 @@ i32 Unk_006fdc60_s::Unk_006fdc60(i32 i) { return ((Entry *)this)[i].value; }
 // FUNCTION: LEGOBATMAN 0x006fdc70
 u8 Unk_006fdc70(void) { return 0; }
 
-// FUNCTION: LEGOBATMAN 0x006fdc80
-inline NuPostFilterGen::NuPostFilterGen() : enabled(false) {}
+// SYNTHETIC: LEGOBATMAN 0x006fdc80 NuPostFilterGen::NuPostFilterGen
 
 // FUNCTION: LEGOBATMAN 0x006fdc90
 void NuPostFilterGen::releaseAllResources() {
@@ -874,7 +749,7 @@ void NuMainFilterGen::SetDofParameters(
 }
 
 // FUNCTION: LEGOBATMAN 0x006fdd30
-void NuMainFilterGen::SetBloomParameters(Unk006fe5bloom *parameters) {
+void NuMainFilterGen::SetBloomParameters(NuBloomParameters *parameters) {
   bloom = parameters;
   if (bloom->iterations <= 1.0f)
     bloom->iterations = 1.0f;
@@ -923,9 +798,6 @@ u32 __fastcall Unk_006fde00(nueffecttex_s *tex) {
   return NuEffectTexGetLevels(tex);
 }
 
-struct UnkGraphicsRenderTexture;
-void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, u32 low,
-                                          u32 high);
 struct Unk_006fde10_s {
   void SetLowNibbles(u32 low, u32 high);
 };
@@ -935,7 +807,6 @@ void Unk_006fde10_s::SetLowNibbles(u32 low, u32 high) {
   PCGraphicsEffectTextureSetLowNibbles((nueffecttex_s *)this, low, high);
 }
 
-void PCGraphicsEffectTextureSetSamplerExtra(nueffecttex_s *tex, i32 value);
 struct Unk_006fde30_s {
   void SetSamplerExtra(i32 value);
 };
@@ -948,10 +819,6 @@ void Unk_006fde30_s::SetSamplerExtra(i32 value) {
 // FUNCTION: LEGOBATMAN 0x006fde50
 i32 Unk_006fde50(void) { return PCDeviceHardwareVertexProcessingPC; }
 
-struct UnkGraphicsRenderTexture;
-u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
-void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
-void PCGraphicsBindEffectTexture(struct PCEffectTexView *texture, u32 stage);
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern i32 PCDeviceSamplerInvalidation[][2];
 // FUNCTION: LEGOBATMAN 0x006fde60
@@ -987,10 +854,6 @@ static __declspec(noinline) void FUN_006fdec0(i32 p) {
 
 // Keeps FUN_006fdec0 alive and static until its caller is in this file.
 void Unk_InlineUser_006fdec0(i32 p) { FUN_006fdec0(p); }
-extern "C" void PCDeviceSetPixelShader(void *shader);
-extern "C" void PCDeviceSetVertexShader(void *shader);
-extern void *g_nutex_029dcbec;
-extern void *g_nutex_029dcbf0;
 
 struct NuTexMat16;
 // GLOBAL: LEGOBATMAN 0x00b109d0
@@ -1028,7 +891,6 @@ void Unk_InlineUser_006fdf00(const NUVEC4 *tint) { Unk_006fdf00(tint); }
 
 // GLOBAL: LEGOBATMAN 0x009a1a7c
 extern i32 g_unk009a1a7c;
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006fdf30
@@ -1281,11 +1143,6 @@ i32 Unk_006fe4e0_s::Call(i32 a, i32 b, i32 c) {
                                                                   c);
 }
 
-extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
-                                                  u32 count);
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
-                                                 u32 count);
-
 // FUNCTION: LEGOBATMAN 0x006fe500
 static void Unk_006fe500(u32 reg, const f32 *data, i32 floats) {
   PCDeviceSetVertexShaderConstantsF(reg, data, (floats + 3) / 4);
@@ -1384,13 +1241,6 @@ void NuMainFilterGen::reset() {
   active_filter_count = 0;
 }
 
-extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
-                                                  u32 count);
-void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 first,
-                                            i32 second, i32 third);
-void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first,
-                                          i32 second);
-
 // GLOBAL: LEGOBATMAN 0x009a7620
 extern f32 g_unk009a7620[4];
 
@@ -1437,11 +1287,6 @@ void NuMainFilterGen::preprocessBlurTextures(nueffecttex_s *color,
   }
 }
 
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
-                                                 u32 count);
-void FUN_006f4a80(struct Unk006f4a80Tex *color, struct Unk006f4a80Tex *depth,
-                  u32 level);
-void FUN_006e84a0();
 extern NUMTX g_unk029965b0;
 // GLOBAL: LEGOBATMAN 0x009a7630
 extern f32 g_unk009a7630;
@@ -1507,20 +1352,10 @@ void NuMainFilterGen::preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth) {
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
-  v[2] = NuFabs(a);
   v[3] = NuFdiv(a, v[4]);
-  v[5] = NuFsign(a);
-  v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
   NuVec4Copy(v + 4, v);
-  NuVec4Set(v, a, a, a, a);
   NuVecScaleInline(v + 8, v, a);
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_2_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
-  NuMtxCopyInline(v + 32, v + 16);
 }
 
 // Keeps the header-static copies above alive until their real callers are
@@ -1560,12 +1395,7 @@ void Unk_InlineUser_VecWrap_006fd4d0(f32 *v) {
 void Unk_InlineUser_Hs_006fd440(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
 
 // Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006fda90(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
-
-// Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_006fdb00(f32 *v, i32 i) {
-  NuPrim2DAddUVInline(v[0], v[1]);
-  NuPrim2DAddXYZInline(v[0], v[1], v[2]);
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
 }
@@ -2171,22 +2001,11 @@ struct Unk_006ff0a0_s {
 // FUNCTION: LEGOBATMAN 0x006ff0a0
 void Unk_006ff0a0_s::Set(i32 v) { value = v; }
 
-struct Unk897c70Filter : NuPostFilterGen {
-  Unk897c70Filter();
-  virtual void initResources();
-  virtual void destroyResources();
-  virtual void reset();
-  virtual void Unk24(i32 a);
-};
-
 // FUNCTION: LEGOBATMAN 0x006ff0b0
 inline Unk897c70Filter::Unk897c70Filter() {}
 
 // NuPostFilterGen's destructor body, as emitted for five filters' destructors.
-// FUNCTION: LEGOBATMAN 0x006ff0c0
-void __fastcall Unk_006ff0c0(NuPostFilterGen *self) {
-  self->NuPostFilterGen::~NuPostFilterGen();
-}
+// SYNTHETIC: LEGOBATMAN 0x006ff0c0 Unk897c70Filter::~Unk897c70Filter
 
 // FUNCTION: LEGOBATMAN 0x006ff0d0
 void __fastcall Unk_006ff0d0(NuPostFilterGen *self) {
@@ -2524,17 +2343,10 @@ void Unk_006ff660(i32 v) {
     *(i32 *)((char *)g_unk029f3e14 + 0x18) = v;
 }
 
-struct nueffecttex_s;
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
-                                              i32 format, i32 usage);
 extern u32 g_unk009a18ec;
 extern u32 g_unk009a18e8;
 
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
-                                                 u32 count);
 extern "C" void PCDisplayHandlerSetZModeHook(i32 mode);
-void FUN_006e84a0();
 
 struct NuMainFilter {
   void FUN_006e8570(i32 width, i32 height);
@@ -2595,8 +2407,6 @@ void FUN_006ff680(Unk6ff680Params *p) {
     }
   }
 }
-
-void FUN_006f49e0(i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x006ff7a0
 i32 Unk_006ff7a0(void) { return 0; }
@@ -2739,15 +2549,10 @@ void Unk_006ffb10(u32 unused0, u32 unused1) {
 // FUNCTION: LEGOBATMAN 0x006ffb40
 void Unk_006ffb40(void) {}
 
-struct UnkRenderTexFilter;
-i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture_);
-i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture_);
-
 void Unk_006e5fc0(void *p);
 i32 Unk_006e5ec0(void *p);
 i32 Unk_006e5ed0(void *p);
 
-void NuEffectTexDestroy(nueffecttex_s *p);
 // FUNCTION: LEGOBATMAN 0x006ffb50
 void FUN_006ffb50() {
   if (g_unk029f3e5c != 0) {
@@ -2834,9 +2639,6 @@ void FUN_006ffc40(UnkGraphicsRenderTexture *texture, void *src) {
   Unk_006e5ef0(src, 0, 0);
   PCGraphicsBindEffectTexture(0, 5);
 }
-
-extern "C" void PCGraphicsEffectTextureDimensions(void *info, void *tex, i32 *a,
-                                                  i32 *b);
 
 void Unk_006e5f60(void);
 
@@ -3018,14 +2820,6 @@ extern f32 g_unk02a109d8; // saga: PostBlurDirectInputBias
 // GLOBAL: LEGOBATMAN 0x02a109d4
 extern f32 g_unk02a109d4; // saga: PostBlurDirectOutputBias
 
-static __forceinline void PostBlurTapSet(UnkPostBlurVec4 *v, f32 x, f32 y,
-                                         f32 z, f32 w) {
-  v->x = x;
-  v->y = y;
-  v->z = z;
-  v->w = w;
-}
-
 // GLOBAL: LEGOBATMAN 0x009a7654
 extern f32 g_unk009a7654;
 // GLOBAL: LEGOBATMAN 0x009a7650
@@ -3097,20 +2891,21 @@ void Unk007002c0(nueffecttex_s *source, i32 source_lod, nueffecttex_s *textures,
       f32 dy = radius / (f32)height;
       __declspec(align(16)) UnkPostBlurVec4 horizontal[7];
       UnkPostBlurVec4 vertical[7];
-      PostBlurTapSet(&horizontal[0], dx * offset, 0, .34f, 0);
-      PostBlurTapSet(&vertical[0], 0, dy * offset, .34f, 0);
-      PostBlurTapSet(&horizontal[1], dx, 0, .18f, 0);
-      PostBlurTapSet(&vertical[1], 0, dy, .18f, 0);
-      PostBlurTapSet(&horizontal[2], (f32)(dx * 2.0), 0, .10f, 0);
-      PostBlurTapSet(&vertical[2], 0, (f32)(dy * 2.0), .10f, 0);
-      PostBlurTapSet(&horizontal[3], (f32)(dx * 3.0), 0, .05f, 0);
-      PostBlurTapSet(&vertical[3], 0, (f32)(dy * 3.0), .05f, 0);
-      PostBlurTapSet(&horizontal[4], (f32) - (dx * (offset + 1.0)), 0, .18f, 0);
-      PostBlurTapSet(&vertical[4], 0, (f32) - (dy * (offset + 1.0)), .18f, 0);
-      PostBlurTapSet(&horizontal[5], (f32) - (dx * 2.0), 0, .10f, 0);
-      PostBlurTapSet(&vertical[5], 0, (f32) - (dy * 2.0), .10f, 0);
-      PostBlurTapSet(&horizontal[6], (f32) - (dx * 3.0), 0, .05f, 0);
-      PostBlurTapSet(&vertical[6], 0, (f32) - (dy * 3.0), .05f, 0);
+      NuVec4Set((f32 *)&horizontal[0], dx * offset, 0, .34f, 0);
+      NuVec4Set((f32 *)&vertical[0], 0, dy * offset, .34f, 0);
+      NuVec4Set((f32 *)&horizontal[1], dx, 0, .18f, 0);
+      NuVec4Set((f32 *)&vertical[1], 0, dy, .18f, 0);
+      NuVec4Set((f32 *)&horizontal[2], (f32)(dx * 2.0), 0, .10f, 0);
+      NuVec4Set((f32 *)&vertical[2], 0, (f32)(dy * 2.0), .10f, 0);
+      NuVec4Set((f32 *)&horizontal[3], (f32)(dx * 3.0), 0, .05f, 0);
+      NuVec4Set((f32 *)&vertical[3], 0, (f32)(dy * 3.0), .05f, 0);
+      NuVec4Set((f32 *)&horizontal[4], (f32) - (dx * (offset + 1.0)), 0, .18f,
+                0);
+      NuVec4Set((f32 *)&vertical[4], 0, (f32) - (dy * (offset + 1.0)), .18f, 0);
+      NuVec4Set((f32 *)&horizontal[5], (f32) - (dx * 2.0), 0, .10f, 0);
+      NuVec4Set((f32 *)&vertical[5], 0, (f32) - (dy * 2.0), .10f, 0);
+      NuVec4Set((f32 *)&horizontal[6], (f32) - (dx * 3.0), 0, .05f, 0);
+      NuVec4Set((f32 *)&vertical[6], 0, (f32) - (dy * 3.0), .05f, 0);
       f32 bias[4] = {1, 1, g_unk009a7654 / (f32)width,
                      g_unk009a7654 / (f32)height};
       f32 output_bias[4] = {(f32)output_width / (f32)work_width,
@@ -3205,21 +3000,22 @@ extern "C" void PostBlur7x7Direct(UnkPostBlurTex *source, i32 source_lod,
       f32 dy = radius / (f32)height;
       __declspec(align(16)) UnkPostBlurVec4 horizontal[7];
       UnkPostBlurVec4 vertical[7];
-      PostBlurTapSet(&horizontal[0], dx * offset, 0, .34f, 0);
-      PostBlurTapSet(&vertical[0], 0, dy * offset, .34f, 0);
-      PostBlurTapSet(&horizontal[1], (f32)(dx * step), 0, .18f, 0);
-      PostBlurTapSet(&vertical[1], 0, dy, .18f, 0);
-      PostBlurTapSet(&horizontal[2], (f32)(dx * 2.0), 0, .10f, 0);
-      PostBlurTapSet(&vertical[2], 0, (f32)(dy * 2.0), .10f, 0);
-      PostBlurTapSet(&horizontal[3], (f32)(dx * 3.0), 0, .05f, 0);
-      PostBlurTapSet(&vertical[3], 0, (f32)(dy * 3.0), .05f, 0);
-      PostBlurTapSet(&horizontal[4], (f32) - (dx * (offset + step)), 0, .18f,
-                     0);
-      PostBlurTapSet(&vertical[4], 0, (f32) - (dy * (offset + step)), .18f, 0);
-      PostBlurTapSet(&horizontal[5], (f32) - (dx * 2.0), 0, .10f, 0);
-      PostBlurTapSet(&vertical[5], 0, (f32) - (dy * 2.0), .10f, 0);
-      PostBlurTapSet(&horizontal[6], (f32) - (dx * 3.0), 0, .05f, 0);
-      PostBlurTapSet(&vertical[6], 0, (f32) - (dy * 3.0), .05f, 0);
+      NuVec4Set((f32 *)&horizontal[0], dx * offset, 0, .34f, 0);
+      NuVec4Set((f32 *)&vertical[0], 0, dy * offset, .34f, 0);
+      NuVec4Set((f32 *)&horizontal[1], (f32)(dx * step), 0, .18f, 0);
+      NuVec4Set((f32 *)&vertical[1], 0, dy, .18f, 0);
+      NuVec4Set((f32 *)&horizontal[2], (f32)(dx * 2.0), 0, .10f, 0);
+      NuVec4Set((f32 *)&vertical[2], 0, (f32)(dy * 2.0), .10f, 0);
+      NuVec4Set((f32 *)&horizontal[3], (f32)(dx * 3.0), 0, .05f, 0);
+      NuVec4Set((f32 *)&vertical[3], 0, (f32)(dy * 3.0), .05f, 0);
+      NuVec4Set((f32 *)&horizontal[4], (f32) - (dx * (offset + step)), 0, .18f,
+                0);
+      NuVec4Set((f32 *)&vertical[4], 0, (f32) - (dy * (offset + step)), .18f,
+                0);
+      NuVec4Set((f32 *)&horizontal[5], (f32) - (dx * 2.0), 0, .10f, 0);
+      NuVec4Set((f32 *)&vertical[5], 0, (f32) - (dy * 2.0), .10f, 0);
+      NuVec4Set((f32 *)&horizontal[6], (f32) - (dx * 3.0), 0, .05f, 0);
+      NuVec4Set((f32 *)&vertical[6], 0, (f32) - (dy * 3.0), .05f, 0);
       f32 bias[4] = {1, 1, g_unk02a109d8 / (f32)width,
                      g_unk02a109d8 / (f32)height};
       f32 output_bias[4] = {1, 1, g_unk02a109d4 / output_width,
