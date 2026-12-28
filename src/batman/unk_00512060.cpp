@@ -6,7 +6,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
-#include "../nu2api/numath/vuvec_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00511ea0
@@ -27,13 +27,6 @@ union variptr_u;
 
 #include "../gameapi/gamecamera_unk.h"
 #include "../nu2api/nu3d/numtl.h"
-
-struct Unk512150Vec {
-  f32 x, y, z, w;
-};
-
-// GLOBAL: LEGOBATMAN 0x00945a70
-Unk512150Vec g_945a70 = {0.0f, 0.0f, 0.0f, 1.0f};
 
 NUMTL *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(NUMTL *mtl);
@@ -91,13 +84,7 @@ public:
   NUMTL *mtl; // 0x350
 };
 
-// FUNCTION: LEGOBATMAN 0x00512030
-JobOccVec &JobOccVec::operator*=(float s) {
-  v[0] *= s;
-  v[1] *= s;
-  v[2] *= s;
-  return *this;
-}
+// SYNTHETIC: LEGOBATMAN 0x00512030 VuVec::operator*=
 
 // FUNCTION: LEGOBATMAN 0x00512060
 void LightFlickerOverlay::Unk00512060(f32 value) { f22c = value; }
@@ -170,14 +157,13 @@ void LightFlickerOverlay::Update(f32 dt) {
       f32 b = (a - (f64)0.3f) / (f64)0.45f;
       f348 = b * (f64)0.1f + (f64)0.1f;
       GameCam_NewShake(GameCam, f348 * 4.0, a * 1.5, 3.0f);
-      __declspec(align(16)) Unk512150Vec pos = g_945a70;
+      VuVec pos = NuVec4Origin;
       GetUnk716ae0((nuvec_s *)&pos);
       i32 r = NuRandInt();
       f32 cosine = NuCosApprox(r);
       f32 sine = NuSinApprox(r);
-      Unk512150Vec d;
-      NuVec4Set(&d.x, sine, 0.0f, cosine, 1.0f);
-      NuVecScaleInline(&d.x, &d.x, (f64)0.2f / f348);
+      VuVec d(sine, 0.0f, cosine, 1.0f);
+      d *= (f64)0.2f / f348;
       NuVecAddInline(&pos.x, &pos.x, &d.x);
       GameAudio_PlaySfx(0x83, (nuvec_s *)&pos, 0, 0);
     }

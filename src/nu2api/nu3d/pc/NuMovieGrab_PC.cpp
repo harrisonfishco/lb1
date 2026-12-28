@@ -257,7 +257,7 @@ i32 FUN_006e90b0(GeomStrip *g, i32 count) {
 }
 
 // TCS layout, from saga-pc nu2api/nucore/nuvuvectype.h
-struct VuVec { // size 0x10
+struct MovieVec { // size 0x10
 
   union { // size 0xc
 
@@ -278,13 +278,13 @@ struct VuVec { // size 0x10
   void SetUnitY();
   void SetUnitZ();
   f32 &Component(i32 index);
-  VuVec DividedBy(f32 value) const;
-  f32 Dot(const VuVec &other) const;
+  MovieVec DividedBy(f32 value) const;
+  f32 Dot(const MovieVec &other) const;
 #endif
 };
 
 // TCS layout, from saga-pc nu2api/nu3d_pc_includes.cpp
-typedef __declspec(align(16)) VuVec PC_GEOMETRY_BASIS_VECTOR;
+typedef __declspec(align(16)) MovieVec PC_GEOMETRY_BASIS_VECTOR;
 
 // TCS layout, from saga-pc nu2api/nu3d_pc_includes.cpp
 typedef struct PC_GEOMETRY_CORNER { // size 0x10
@@ -306,7 +306,7 @@ typedef struct PC_GEOMETRY_OUTPUT { // size 0x50
   f32 distance_squared;             // 0x4c
 } PC_GEOMETRY_OUTPUT;
 
-static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
+static f32 Nu3dPcIncludesVuVecLengthSq(const MovieVec &v) {
   return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
@@ -1632,11 +1632,11 @@ void FUN_006eb420(i32 value) {
 }
 
 struct Unk6eb4c0Out {
-  VuVec pos;
-  VuVec a[3];
-  VuVec b[3];
-  VuVec c[3];
-  VuVec d[3];
+  MovieVec pos;
+  MovieVec a[3];
+  MovieVec b[3];
+  MovieVec c[3];
+  MovieVec d[3];
   numtx_s mtx;
   NUVEC t;
 };

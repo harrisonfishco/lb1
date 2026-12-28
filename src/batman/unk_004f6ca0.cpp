@@ -2120,11 +2120,6 @@ void Unk4f6ad0::FUN_004f6ad0(int *cursor, int unused, int size) {
 struct WORLDINFO_s;
 union variptr_u;
 
-// Mac: class VuVec (16 bytes, the display corners and axes).
-struct VuVec {
-  f32 x, y, z, w;
-};
-
 struct NearestPlayerView {
   f32 NearestPlayerDist();
 };
@@ -2164,7 +2159,6 @@ public:
   virtual void Unk005c6df0(f32 *pos, f32 *target);                         // 20
   virtual i32 IsCameraTransitioning() const;                               // 21
 
-  u8 pad004[0x10 - 4];
   char level_name[0x40];      // 0x010
   char transition_name[0x40]; // 0x050
   u8 pad090[0x1c0 - 0x90];
@@ -2200,7 +2194,6 @@ public:
   f32 Unk004f6fb0() const;
   i32 Unk004f7070() const;
 
-  u8 pad33c[0x340 - 0x33c];
   i32 i340; // 0x340
   i32 i344; // 0x344
   i32 mode; // 0x348, 1 = interactive, 2 = playback
@@ -2232,7 +2225,7 @@ public:
   virtual void Update(f32 dt);
   virtual void Render();
 
-  u8 pad8b8[0x984 - 0x8b8];
+  u8 pad8c0[0x984 - 0x8c0];
   f32 pointer_scale; // 0x984
   u8 pad988[0x990 - 0x988];
   i32 i990; // 0x990
@@ -2256,7 +2249,7 @@ public:
 
   enum SecurityCameraType {};
   void InitializePerm(SecurityCameraType type, variptr_u *buf, variptr_u *end);
-  u8 pad33c[0x3ec - 0x33c];
+  u8 pad340[0x3ec - 0x340];
   i32 kind; // 0x3ec
 };
 
@@ -2294,7 +2287,6 @@ public:
   virtual void Render();
   virtual i32 IsVillainMode() const; // 22
 
-  u8 pad33c[0x340 - 0x33c];
   i32 villain_mode; // 0x340
   u8 pad344[0x390 - 0x344];
   ShopSlot_004f7210 s0;

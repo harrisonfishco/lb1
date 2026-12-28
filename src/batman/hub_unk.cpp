@@ -13,6 +13,7 @@
 #include "../gameapi/streamstate_unk.h"
 #include "../gameapi/timer_unk.h"
 #include "../nu2api/nu3d/nudynamiclight_unk.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nupad.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -21,7 +22,8 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
-#include "../nu2api/numath/vuvec_unk.h"
+#include "../nu2api/numath/nuvec4.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
 #include "adaptivedifficulty_unk.h"
 #include "leveldata_unk.h"
 #include "pcsettings_unk.h"
@@ -343,9 +345,7 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004921c0
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00492350
-static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
-// Keeps NuACos alive and static until its caller is known.
-i32 Unk_InlineUser_00492350(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
+static i16 NuACos(f32 cos);
 // FUNCTION: LEGOBATMAN 0x00492380
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00492440
@@ -359,16 +359,7 @@ static void NuMtxSetRotationXInline(f32 *m, i32 a);
 // FUNCTION: LEGOBATMAN 0x00492660
 static void NuMtxSetRotationYInline(f32 *m, i32 a);
 // FUNCTION: LEGOBATMAN 0x00492720
-static void FUN_00492720(nuvec_s *m, i32 a) {
-  f32 *p = (f32 *)m;
-  f32 c = NuCosApprox(a);
-  f32 s = NuSinApprox(a);
-  p[0] = c;
-  p[1] = 0.0f;
-  p[2] = -s;
-  NuVec4Set(p + 4, 0.0f, 1.0f, 0.0f, p[7]);
-  NuVec4Set(p + 8, s, 0.0f, c, p[11]);
-}
+static void NuMtxSetRotY3x3Inline(f32 *m, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x004927b0
 static void NuMtxRotateXInline(f32 *m, i32 a);
@@ -384,53 +375,13 @@ GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
 
 enum HubSwitchMode {};
 
-struct __declspec(align(16)) NUVEC4 {
-  f32 x;
-  f32 y;
-  f32 z;
-  f32 w;
+// SYNTHETIC: LEGOBATMAN 0x00492ab0 VuVec::VuVec(void)
 
-  void NormaliseXYZ();
-};
+// SYNTHETIC: LEGOBATMAN 0x00492ac0 VuVec::operator=(struct nuvec_s const &)
 
-// FUNCTION: LEGOBATMAN 0x00492ab0
-JobOccVec::JobOccVec() {}
+// SYNTHETIC: LEGOBATMAN 0x00492b00 VuVec::VuVec(struct nuvec4_s const &)
 
-struct Vec4FromVec3 {
-  f32 x, y, z, w;
-  Vec4FromVec3 *Set(f32 *v);
-};
-
-// FUNCTION: LEGOBATMAN 0x00492ac0
-Vec4FromVec3 *Vec4FromVec3::Set(f32 *v) {
-  f32 b = v[1];
-  f32 c = v[2];
-  x = v[0];
-  y = b;
-  z = c;
-  w = 1.0f;
-  return this;
-}
-
-struct Vec4Rot_492b00 {
-  f32 x, y, z, w;
-  Vec4Rot_492b00 *Rot(const Vec4Rot_492b00 *o);
-};
-
-// FUNCTION: LEGOBATMAN 0x00492b00
-inline Vec4Rot_492b00 *Vec4Rot_492b00::Rot(const Vec4Rot_492b00 *o) {
-  f32 a = o->y;
-  f32 b = o->z;
-  f32 c = o->w;
-  x = o->x;
-  y = a;
-  z = b;
-  w = c;
-  return this;
-}
-
-// FUNCTION: LEGOBATMAN 0x00492b50
-inline void NUVEC4::NormaliseXYZ() { NuVec4NormInline(&x, &x); }
+// SYNTHETIC: LEGOBATMAN 0x00492b50 VuVec::Normalise
 
 struct Byte5Setter {
   char pad0[5];
@@ -438,48 +389,18 @@ struct Byte5Setter {
   void Set(char c);
 };
 
-// FUNCTION: LEGOBATMAN 0x00492b70
-JobOccVec &JobOccVec::Set(const float *src) {
-  v[0] = src[0];
-  v[1] = src[1];
-  v[2] = src[2];
-  v[3] = src[3];
-  return *this;
-}
+// SYNTHETIC: LEGOBATMAN 0x00492b70 VuVec::operator=(struct VuVec const &)
 
-// FUNCTION: LEGOBATMAN 0x00492ba0
-JobOccVec &JobOccVec::Add(const float *o) {
-  v[0] = o[0] + v[0];
-  v[1] = o[1] + v[1];
-  v[2] = o[2] + v[2];
-  return *this;
-}
+// SYNTHETIC: LEGOBATMAN 0x00492ba0 VuVec::operator+=
 
 struct nuvec_s;
 struct numtx_s;
 
-struct Unk_00492bd0_s {
-  Unk_00492bd0_s *Get();
-};
+// SYNTHETIC: LEGOBATMAN 0x00492bd0 VuMtx::VuMtx(void)
 
-// FUNCTION: LEGOBATMAN 0x00492bd0
-Unk_00492bd0_s *Unk_00492bd0_s::Get() { return this; }
+// SYNTHETIC: LEGOBATMAN 0x00492be0 VuMtx::SetRotY
 
-static void FUN_00492720(nuvec_s *m, i32 a);
-
-struct Unk_00492be0_s {
-  void Set(i32 a);
-};
-
-// FUNCTION: LEGOBATMAN 0x00492be0
-void Unk_00492be0_s::Set(i32 a) { FUN_00492720((nuvec_s *)this, a); }
-
-// FUNCTION: LEGOBATMAN 0x00492c00
-nuvec_s *Unk_00492c00(nuvec_s *out, nuvec_s *v, numtx_s *m) {
-  NUVEC4 tmp = {0.0f, 0.0f, 0.0f, 0.0f};
-  NuVecMtxTransform(out, v, m);
-  return out;
-}
+// SYNTHETIC: LEGOBATMAN 0x00492c00 operator*(struct VuVec const &, struct VuMtx const &)
 
 struct Unk_00492c80_s {
   i32 value; // 0x0
@@ -938,10 +859,6 @@ static void Hub_SetSpecialsVisible(HubSpecialView *obj, i32 limit) {
         NuSpecialSetVisibility((char *)obj->specials[i] + 4, 0);
     }
   }
-}
-
-void Hub_SetSpecialsVisible_User(HubSpecialView *obj, i32 limit) {
-  Hub_SetSpecialsVisible(obj, limit);
 }
 
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
@@ -5202,25 +5119,8 @@ extern i32 last_hub_area;
 
 // GLOBAL: LEGOBATMAN 0x00936940
 extern i32 g_unk00936940;
-// GLOBAL: LEGOBATMAN 0x0093f5e0
-NUVEC4 g_unk0093f5e0 = {1.0f, 0.0f, 0.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0093f600
-NUVEC4 g_unk0093f600 = {0.0f, 0.0f, 1.0f, 1.0f};
-// GLOBAL: LEGOBATMAN 0x0093f630
-NUVEC4 g_unk0093f630 = {0.0f, 0.0f, 0.0f, 1.0f};
-
 extern numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void SetLevelSfxBits(WORLDINFO_s *a);
-
-struct Unk49e860Vec4 {
-  f32 x, y, z, w;
-  Unk49e860Vec4(f32 a, f32 b, f32 c, f32 d) {
-    x = a;
-    y = b;
-    z = c;
-    w = d;
-  }
-};
 
 struct HubUpdateView9114;
 struct nugspline_s;
@@ -5311,37 +5211,27 @@ void FUN_0049e860(i32 mode) {
     if (!NuSpecialExistsFn(sp))
       continue;
     numtx_s *dm = NuSpecialGetDrawMtx(sp);
-    f32 m[16];
-    memcpy(m, dm, 64);
-    NUVEC4 *tail = (NUVEC4 *)&m[12];
-    *tail = g_unk0093f630;
-    NUVEC4 src = i == 2 ? g_unk0093f600 : g_unk0093f5e0;
-    NUVEC4 out;
-    NuVecMtxTransform((nuvec_s *)&out, (nuvec_s *)&src, (numtx_s *)m);
-    NuVec4Copy(&src.x, &out.x);
-    NuVecNorm((nuvec_s *)&src, (nuvec_s *)&src);
-    src.w = 1.0f;
-    i32 a = (i16)(0x4000 - NuASin(src.x));
+    VuMtx m;
+    memcpy(&m, dm, sizeof(m));
+    *(NUVEC4 *)&m.m[12] = *(const NUVEC4 *)&NuVec4Origin;
+    VuVec src = i == 2 ? NuVec4ZAxis : NuVec4XAxis;
+    src = src * m;
+    src.Normalise();
+    i32 a = NuACos(src.x);
     i32 yaw = (src.z < 0.0f ? 1 : -1) * a + (i >= 2 ? 0 : 0x8000);
     slots[i].obj->u246 = yaw;
     slots[i].obj->facing_angle = yaw;
     slots[i].obj->yaw58 = yaw;
-    static Unk49e860Vec4 offs[3] = {Unk49e860Vec4(0.0f, -0.15f, -0.45f, 1.0f),
-                                    Unk49e860Vec4(0.0f, -0.25f, 0.15f, 1.0f),
-                                    Unk49e860Vec4(0.1f, -0.1f, -0.65f, 1.0f)};
-    NuMtxCopyInline(m, (f32 *)&vumtx_identity);
-    FUN_00492720((nuvec_s *)m, yaw);
-    NUVEC4 off = *(NUVEC4 *)&offs[i];
-    NUVEC4 res;
-    NuVecMtxTransform((nuvec_s *)&res, (nuvec_s *)&off, (numtx_s *)m);
-    NuVec4Copy(&off.x, &res.x);
-    NUVEC4 pos;
-    pos.x = dm->m30;
-    pos.y = dm->m31;
-    pos.z = dm->m32;
-    pos.x += off.x;
-    pos.y += off.y;
-    pos.z += off.z;
+    static VuVec offs[3] = {VuVec(0.0f, -0.15f, -0.45f, 1.0f),
+                            VuVec(0.0f, -0.25f, 0.15f, 1.0f),
+                            VuVec(0.1f, -0.1f, -0.65f, 1.0f)};
+    NuMtxCopyInline(m.m, (f32 *)&vumtx_identity);
+    m.SetRotY(yaw);
+    VuVec off = offs[i];
+    off = off * m;
+    VuVec pos;
+    pos = *(nuvec_s *)&dm->m30;
+    pos += off;
     slots[i].obj->position = *(nuvec_s *)&pos;
   }
 }
@@ -6231,14 +6121,6 @@ struct HubPanelSave {
   f32 challenge_trial_time; // 0x08
 };
 
-static __forceinline void Unk_HubDrawViewerPanel(i32 index, f32 phase) {
-  if (*(i32 *)((char *)ADataList + index * 0xbc + 0x7c) & 0x100) {
-    Hub_DrawSuperBonusStats(index, phase);
-  } else {
-    Hub_DrawMiniKitPanel(index, phase);
-  }
-}
-
 // from saga-pc legogame/hub.cpp Hub_DrawPanel
 // FUNCTION: LEGOBATMAN 0x004a0fb0
 void Hub_DrawPanel(WORLDINFO_s *world) {
@@ -6438,10 +6320,18 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
     if (g_unk009c9130 != 0) {
       Hub_DrawMiniKitPanel(g_unk009c96ec, g_unk009c96f0);
     } else {
-      Unk_HubDrawViewerPanel(HubMiniKitArea, 1.0f);
+      if (*(i32 *)((char *)ADataList + HubMiniKitArea * 0xbc + 0x7c) & 0x100) {
+        Hub_DrawSuperBonusStats(HubMiniKitArea, 1.0f);
+      } else {
+        Hub_DrawMiniKitPanel(HubMiniKitArea, 1.0f);
+      }
     }
   } else if (HubMiniKitArea != -1 && HubMiniKitPanelTime > 0.0f) {
-    Unk_HubDrawViewerPanel(HubMiniKitArea, HubMiniKitPanelTime);
+    if (*(i32 *)((char *)ADataList + HubMiniKitArea * 0xbc + 0x7c) & 0x100) {
+      Hub_DrawSuperBonusStats(HubMiniKitArea, HubMiniKitPanelTime);
+    } else {
+      Hub_DrawMiniKitPanel(HubMiniKitArea, HubMiniKitPanelTime);
+    }
   }
 
   if (HubEpisode != -1 && HubStatsTime > 0.0f) {
@@ -7076,11 +6966,7 @@ void Unk_004a33d0(void) { HubUpdateSelectMode(); }
 // FUNCTION: LEGOBATMAN 0x004a33e0
 void Unk_004a33e0(void) { HubUpdateBonusMode(); }
 
-// Keeps the header-inline copies above alive until their real callers are
-// matched.
-#pragma inline_depth(0)
-void Unk_InlineUser_00492b00(Vec4Rot_492b00 *r, NUVEC4 *v) {
-  r->Rot(r);
-  v->NormaliseXYZ();
+// Keeps the constructor's copy until its caller in this file is known.
+void Unk_InlineUser_00492b00(VuVec *out, const nuvec4_s *v) {
+  *out = VuVec(*v);
 }
-#pragma inline_depth()

@@ -977,6 +977,7 @@ extern "C" i32 NuMovieGrabFrame(void) {
       NuMovieGrabGetFrame(&g_unk029f1940);
       NuFileGetAppDirectory(app_dir);
       sprintf(path, "%s_%05d.tga", g_unk009a2360,
+              // The cast sets the operand order of the sum.
               g_unk029e3ad0 + g_unk029f3ea4);
       file = NuFileOpen(path, 1);
       if (file == 0)

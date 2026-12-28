@@ -71,12 +71,9 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x0040d320
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x0040d4b0
-static __declspec(noinline) u16 NuACos(f32 cos) {
-  return (u16)(0x4000 - NuASin(cos));
-}
-
-// Keeps NuACos alive and static until its callers are in this file.
-u16 Unk_InlineUser_0040d4b0(f32 a) { return NuACos(a); }
+static i16 NuACos(f32 cos);
+// Keeps NuACos alive until its callers are in this file.
+i32 Unk_InlineUser_0040d4b0(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 
 // FUNCTION: LEGOBATMAN 0x0040d4e0
 static f32 NuSinApprox(i32 angle);

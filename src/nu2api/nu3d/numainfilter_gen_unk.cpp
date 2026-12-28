@@ -524,35 +524,6 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x006fd870
 static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 
-struct VuVec { // size 0x10
-
-  union { // size 0xc
-
-    struct { // size 0xc
-      f32 x; // 0x0
-      f32 y; // 0x4
-      f32 z; // 0x8
-    };
-
-    NUVEC xyz;
-  }; // 0x0
-
-  f32 w; // 0xc
-#ifdef __cplusplus
-  f32 Length();
-  void SetOrigin();
-  void SetUnitX();
-  void SetUnitY();
-  void SetUnitZ();
-  f32 &Component(i32 index);
-  VuVec DividedBy(f32 value) const;
-  f32 Dot(const VuVec &other) const;
-#endif
-};
-
-/* Unit-length copy of a direction, as a point (w = 1). */
-static inline void VuVecNormalise(VuVec &destination, VuVec &source);
-
 struct __declspec(align(16)) ScaleVec {
   f32 x, y, z, w;
   __forceinline ScaleVec(f32 s) : w(s) {}

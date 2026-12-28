@@ -2565,17 +2565,6 @@ void NuPrimFlushCount(void);
 void NuPrimFlushCount2(void);
 u32 NuRandInt(void);
 
-static void NuPrim2DAddCLR(u32 c) {
-  if (g_unk029dcc13)
-    (*(struct Unk029dcd34V **)g_unk029dcd34)->colour =
-        ((c >> 16) & 0xff) + ((c & 0xff) << 16) + (c & 0xff000000) +
-        (c & 0xff00);
-  else
-    (*(struct Unk029dcd34V **)g_unk029dcd34)->colour =
-        ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) + ((c >> 17) & 0x7f) +
-        (c & 0xff000000);
-}
-
 static void NuPrim3DAddXYZInline(f32 x, f32 y, f32 z) {
   (*(struct Unk029dcd34V **)g_unk029dcd34)->x = x;
   (*(struct Unk029dcd34V **)g_unk029dcd34)->y = y;

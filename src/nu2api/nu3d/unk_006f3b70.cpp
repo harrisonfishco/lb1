@@ -1750,6 +1750,8 @@ i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
 }
 
 #include "../numath/numtx_api.h"
+#include "../numath/nuplane.h"
+#include "../numath/nutrig.h"
 #include "../numath/nutrig_unk.h"
 i32 FUN_0073c990(f32 v);
 // GLOBAL: LEGOBATMAN 0x029d1278

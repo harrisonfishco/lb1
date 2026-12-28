@@ -653,8 +653,6 @@ extern i16 g_unk00961a20;
 // GLOBAL: LEGOBATMAN 0x00961a24
 extern i16 g_unk00961a24;
 
-static inline i16 NuACos(f32 cosine) { return 0x4000 - NuASin(cosine); }
-
 static inline i32 ZipUpFree(ZIPUP *zipup) {
   if (zipup == NULL) {
     return 0;

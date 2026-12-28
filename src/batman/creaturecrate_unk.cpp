@@ -41,9 +41,6 @@ i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 void GameCam_Judder(GAMECAMERA_s *cam, f32 amount, i32 a, nuvec_s *pos);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
-// Keeps the static NuSinApprox copy alive until its real caller is matched.
-f32 Unk_CreatureCrate_NuSinApproxUser(i32 angle) { return NuSinApprox(angle); }
-
 // FUNCTION: LEGOBATMAN 0x0043a980
 void CreatureCrate_Stop(PART_s *part) {
   GameObject_s *obj = part->objd4;
@@ -403,36 +400,6 @@ void TakeOverGameObject(struct GameObject_s *rider,
                         struct GameObject_s *vehicle, i32 blend_camera,
                         i32 immediate);
 
-static __forceinline void RemoveAIObject(MGO_Obj_s *object) {
-  if (object->group) {
-    i32 alive = 0;
-    i32 j;
-    for (j = 0; j < 4; ++j) {
-      if (object->group->rows[j].is_alive) {
-        alive = 1;
-        break;
-      }
-    }
-    if (!alive) {
-      AiClear144(object->group);
-    } else {
-      for (j = 0; j < object->group->member_count; ++j) {
-        if (object->group->members[j] == (MGO_Member_s *)object)
-          object->group->members[j] = 0;
-      }
-    }
-  }
-  FreeTorpedoPacket(&object->torpedo);
-  RemoveGameObject((GameObject_s *)object, 1);
-}
-
-static __forceinline void ProcessAIScript(MGO_Sys_s *system,
-                                          MGO_Obj_s *object) {
-  AIScriptProcess((AISYS_s *)system, (GameObject_s *)object,
-                  (AIPACKET_s *)object->process290,
-                  (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
-}
-
 #define MGO_SYS ((MGO_Sys_s *)WORLD->aiSys2bf8)
 
 // FUNCTION: LEGOBATMAN 0x0043acd0
@@ -462,9 +429,33 @@ void FUN_0043acd0(void) {
             }
           } else if (object->reset_mode != 3) {
             if ((object->flags1f8 & 0x4000) == 0) {
-              RemoveAIObject(object);
+              {
+                if (object->group) {
+                  i32 alive = 0;
+                  i32 j;
+                  for (j = 0; j < 4; ++j) {
+                    if (object->group->rows[j].is_alive) {
+                      alive = 1;
+                      break;
+                    }
+                  }
+                  if (!alive) {
+                    AiClear144(object->group);
+                  } else {
+                    for (j = 0; j < object->group->member_count; ++j) {
+                      if (object->group->members[j] == (MGO_Member_s *)object)
+                        object->group->members[j] = 0;
+                    }
+                  }
+                }
+                FreeTorpedoPacket(&object->torpedo);
+                RemoveGameObject((GameObject_s *)object, 1);
+              }
             } else {
-              ProcessAIScript(MGO_SYS, object);
+              AIScriptProcess((AISYS_s *)MGO_SYS, (GameObject_s *)object,
+                              (AIPACKET_s *)object->process290,
+                              (AISCRIPTPROCESS_s *)object->process290,
+                              FRAMETIME);
             }
           }
         } else {
@@ -507,7 +498,10 @@ void FUN_0043acd0(void) {
               break;
             case 2:
               if (((u8 *)Game_)[1] >= creature->activation_difficulty)
-                ProcessAIScript(system, object);
+                AIScriptProcess((AISYS_s *)system, (GameObject_s *)object,
+                                (AIPACKET_s *)object->process290,
+                                (AISCRIPTPROCESS_s *)object->process290,
+                                FRAMETIME);
               break;
             }
             break;
@@ -665,7 +659,28 @@ void FUN_0043acd0(void) {
             } else if (object->respawnable) {
               object->invulnerable_timer = 1.0f;
             } else {
-              RemoveAIObject(object);
+              {
+                if (object->group) {
+                  i32 alive = 0;
+                  i32 j;
+                  for (j = 0; j < 4; ++j) {
+                    if (object->group->rows[j].is_alive) {
+                      alive = 1;
+                      break;
+                    }
+                  }
+                  if (!alive) {
+                    AiClear144(object->group);
+                  } else {
+                    for (j = 0; j < object->group->member_count; ++j) {
+                      if (object->group->members[j] == (MGO_Member_s *)object)
+                        object->group->members[j] = 0;
+                    }
+                  }
+                }
+                FreeTorpedoPacket(&object->torpedo);
+                RemoveGameObject((GameObject_s *)object, 1);
+              }
             }
           }
         }
@@ -673,7 +688,9 @@ void FUN_0043acd0(void) {
     } else if (g_unk009cb340 != 0 && (object->flags1fc & 0x1000) == 0 &&
                object->creature_index == 0xff && object->reset_mode != 1 &&
                object->reset_mode != 3 && (object->flags1f8 & 0x4000) != 0) {
-      ProcessAIScript(MGO_SYS, object);
+      AIScriptProcess((AISYS_s *)MGO_SYS, (GameObject_s *)object,
+                      (AIPACKET_s *)object->process290,
+                      (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
     }
   }
 }
@@ -961,7 +978,9 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
     }
     if (AIScriptSetBaseScriptStateByName(
             (AISCRIPTPROCESS_s *)object->process290, "BeenKilled")) {
-      ProcessAIScript(MGO_SYS, object);
+      AIScriptProcess((AISYS_s *)MGO_SYS, (GameObject_s *)object,
+                      (AIPACKET_s *)object->process290,
+                      (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
     }
     group = object->group;
     if (group != NULL) {

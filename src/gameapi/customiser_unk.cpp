@@ -286,44 +286,46 @@ static __declspec(noinline) i32 *Unk_0060fdd0(Unk_0060fdd0_s *p) {
 // Keeps Unk_0060fdd0 alive and static until its caller is in this file.
 i32 *Unk_InlineUser_0060fdd0(Unk_0060fdd0_s *p) { return Unk_0060fdd0(p); }
 
-// Mac: class VuVec (16 bytes, 16-aligned).
-struct __declspec(align(16)) VuVec {
+// Like the header's VuVec (16 bytes, 16-aligned).
+struct __declspec(align(16)) CustomiserVec {
   f32 x, y, z, w;
-  // SYNTHETIC: LEGOBATMAN 0x0060fe80 VuVec::VuVec(void)
-  VuVec() {}
-  VuVec(f32 ax, f32 ay, f32 az) {
+  // SYNTHETIC: LEGOBATMAN 0x0060fe80 CustomiserVec::CustomiserVec(void)
+  CustomiserVec() {}
+  CustomiserVec(f32 ax, f32 ay, f32 az) {
     x = ax;
     y = ay;
     z = az;
   }
-  VuVec(f32 ax, f32 ay, f32 az, f32 aw) {
+  CustomiserVec(f32 ax, f32 ay, f32 az, f32 aw) {
     x = ax;
     y = ay;
     z = az;
     w = aw;
   }
-  VuVec(const f32 *p) {
+  CustomiserVec(const f32 *p) {
     x = p[0];
     y = p[1];
     z = p[2];
     w = 1.0f;
   }
-  // SYNTHETIC: LEGOBATMAN 0x0060fde0 VuVec::operator=
-  VuVec &operator=(const VuVec &v) {
+  // SYNTHETIC: LEGOBATMAN 0x0060fde0 CustomiserVec::operator=
+  CustomiserVec &operator=(const CustomiserVec &v) {
     x = v.x;
     y = v.y;
     z = v.z;
     w = v.w;
     return *this;
   }
-  VuVec operator+(const VuVec &o) const {
-    return VuVec(x + o.x, y + o.y, z + o.z);
+  CustomiserVec operator+(const CustomiserVec &o) const {
+    return CustomiserVec(x + o.x, y + o.y, z + o.z);
   }
-  VuVec operator-(const VuVec &o) const {
-    return VuVec(x - o.x, y - o.y, z - o.z);
+  CustomiserVec operator-(const CustomiserVec &o) const {
+    return CustomiserVec(x - o.x, y - o.y, z - o.z);
   }
-  VuVec operator*(f32 s) const { return VuVec(x * s, y * s, z * s); }
-  VuVec &operator+=(const VuVec &v) {
+  CustomiserVec operator*(f32 s) const {
+    return CustomiserVec(x * s, y * s, z * s);
+  }
+  CustomiserVec &operator+=(const CustomiserVec &v) {
     x += v.x;
     y += v.y;
     z += v.z;
@@ -1665,15 +1667,15 @@ void FUN_006118e0(World006118e0 *world) {
         m[14] = ((f32 *)&vumtx_identity)[14];
         m[15] = ((f32 *)&vumtx_identity)[15];
       }
-      VuVec a((f32 *)(((World006118e0 *)(World00610ce0 *)WORLD)
-                          ->table[g_unk00963508][2] +
-                      i * 24));
-      VuVec b((f32 *)(((World006118e0 *)(World00610ce0 *)WORLD)
-                          ->table[g_unk00963508][2] +
-                      i * 24 + 12));
-      VuVec d = b - a;
+      CustomiserVec a((f32 *)(((World006118e0 *)(World00610ce0 *)WORLD)
+                                  ->table[g_unk00963508][2] +
+                              i * 24));
+      CustomiserVec b((f32 *)(((World006118e0 *)(World00610ce0 *)WORLD)
+                                  ->table[g_unk00963508][2] +
+                              i * 24 + 12));
+      CustomiserVec d = b - a;
       NuVec4NormInline(&d.x, &d.x);
-      VuVec e = d;
+      CustomiserVec e = d;
       e.y = 0.0f;
       NuVec4NormInline(&e.x, &e.x);
       CUSTOMISER_SETTINGS->rot[i * 3] = 0;
@@ -2437,9 +2439,9 @@ i32 FUN_00612dd0(void) {
       res[i] = 0;
       continue;
     }
-    VuVec a(&CUSTOMISER_SETTINGS->mtx[i * 16 + 12]);
-    VuVec b(pl->pos);
-    VuVec v = b - a;
+    CustomiserVec a(&CUSTOMISER_SETTINGS->mtx[i * 16 + 12]);
+    CustomiserVec b(pl->pos);
+    CustomiserVec v = b - a;
     f32 d = NuVecMagInline(&v.x);
     if (CUSTOMISER_SETTINGS->records[i].active == 0) {
       CUSTOMISER_SETTINGS->records[i].active =
@@ -2610,16 +2612,16 @@ void FUN_006130b0(CustomiserOwnerView *world) {
           0.0f);
       f32 time_x = (side != 0 ? 0.56f : 0.0f) + g_unk00acafa0;
       f32 time_y = (side != 0 ? 0.64f : 0.0f) + g_unk00acafa0;
-      ((VuVec *)CUSTOMISER_SETTINGS->f150)[side] =
-          *(VuVec *)g_unk009635a0 * 0.01f *
+      ((CustomiserVec *)CUSTOMISER_SETTINGS->f150)[side] =
+          *(CustomiserVec *)g_unk009635a0 * 0.01f *
           NuSinApprox((i32)(NuFmod(time_x * 360.0 * 0.3f, 360.0f) *
                             182.04444885253906));
-      ((VuVec *)CUSTOMISER_SETTINGS->f150)[side] +=
-          *(VuVec *)g_unk009635c0 * 0.025f *
+      ((CustomiserVec *)CUSTOMISER_SETTINGS->f150)[side] +=
+          *(CustomiserVec *)g_unk009635c0 * 0.025f *
           NuSinApprox((i32)(NuFmod(time_y * 360.0 * 0.18f, 360.0f) *
                             182.04444885253906));
-      ((VuVec *)CUSTOMISER_SETTINGS->f150)[side] +=
-          *(VuVec *)g_unk009635b0 * 0.2f;
+      ((CustomiserVec *)CUSTOMISER_SETTINGS->f150)[side] +=
+          *(CustomiserVec *)g_unk009635b0 * 0.2f;
       if (Customiser_GetSlotState_00610300(0) == 2 ||
           Customiser_GetSlotState_00610300(1) == 2) {
         continue;
@@ -2704,12 +2706,6 @@ struct Cust006137e0 {
   f32 vz[11];
 };
 #define CUST006137E0 ((Cust006137e0 *)CustomiserMenu::g_obj00acad30.chars)
-struct VuVector;
-struct __declspec(align(16)) VuMtx {
-  f32 m[12];
-  f32 t[4];
-  void SetTranslation(const VuVector &v);
-};
 struct Unk5a73d0World;
 struct nuvec_s;
 struct Unk429060Mtx;
@@ -2867,16 +2863,16 @@ void Customiser::Draw3D() {
         continue;
       }
       {
-        VuVec pts[3];
+        CustomiserVec pts[3];
         f32 *root = CUST006137E0->mtx[i * 20];
         NuVec4Set(&pts[0].x, root[12], root[13], root[14], root[15]);
         SETROW006137E0(&pts[1].x, i, 0);
-        VuVec up(g_unk009635b0[0] * 1.25, g_unk009635b0[1] * 1.25,
-                 g_unk009635b0[2] * 1.25);
-        VuVec pos(((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][0],
-                  ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][1],
-                  ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][2]);
-        VuVec sum = pos + up;
+        CustomiserVec up(g_unk009635b0[0] * 1.25, g_unk009635b0[1] * 1.25,
+                         g_unk009635b0[2] * 1.25);
+        CustomiserVec pos(((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][0],
+                          ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][1],
+                          ((f32(*)[16]) & CUSTOMISER_SETTINGS->mtx[12])[i][2]);
+        CustomiserVec sum = pos + up;
         NuVec4Copy(&pts[2].x, &sum.x);
         NuRndrCurve(&pts[0].x, 3, 1, 4.0f, 1.0f, CUSTOMISER_SETTINGS->material,
                     0, 0.0f);
@@ -2903,7 +2899,8 @@ void Customiser::Draw3D() {
           continue;
         }
         memcpy(draw, CUST006137E0->mtx[i * 20 + joint], 0x40);
-        VuVec v(CUST006137E0->vx[k], CUST006137E0->vy[k], CUST006137E0->vz[k]);
+        CustomiserVec v(CUST006137E0->vx[k], CUST006137E0->vy[k],
+                        CUST006137E0->vz[k]);
         NuMtxCopyInline(trans, ((f32 *)&vumtx_identity));
         trans[12] = v.x;
         trans[13] = v.y;
@@ -2963,14 +2960,14 @@ void Customiser::Draw3D() {
                                     "MachineGun") == 0) {
         NuMtxPreRotateX((numtx_s *)rot, -5000);
       }
-      static VuVec offset(0.01f, -0.01f, 0.005f, 1.0f);
+      static CustomiserVec offset(0.01f, -0.01f, 0.005f, 1.0f);
       if (item == NULL && NuStrICmp(NuSpecialGetName((nuhspecial_s *)special),
                                     "batarang") == 0) {
         NuMtxPreRotateZ((numtx_s *)rot, g_unk00963644);
         NuMtxPreRotateY((numtx_s *)rot, g_unk00963640);
         NuMtxPreRotateZ((numtx_s *)rot, CUSTOMISER_SETTINGS->f274);
         NuMtxCopyInline(tmp, ((f32 *)&vumtx_identity));
-        ((VuMtx *)tmp)->SetTranslation(*(VuVector *)&offset);
+        ((VuMtx *)tmp)->SetTranslation(*(VuVec *)&offset);
         CustomiserMtxMulUnk(tmp2, tmp, rot);
         NuMtxCopyInline(rot, tmp2);
       }

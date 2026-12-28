@@ -37,9 +37,8 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004ff180
 static i16 NuASin(f32 sin);
 
-// saga-pc's NuACos.
 // FUNCTION: LEGOBATMAN 0x004ff310
-extern "C" i16 FUN_004ff310(f32 cos) { return 0x4000 - NuASin(cos); }
+static i16 NuACos(f32 cos);
 
 // FUNCTION: LEGOBATMAN 0x004ff340
 static f32 NuSinApprox(i32 angle);
@@ -238,13 +237,13 @@ static FzItem *Transform_FindFreezeObstacleTarget(FzObj *obj, FzWorld *world,
         d.y = 0.0f;
         NuVecNorm(&d, &d);
         if (dist < *out) {
-          if (FUN_004ff310(d.x * dir.x + d.z * dir.z) < g_unk009451c8) {
-            NuSPrintf(buf, "%p [%p]", FUN_004ff310(d.x * dir.x + d.z * dir.z),
+          if (NuACos(d.x * dir.x + d.z * dir.z) < g_unk009451c8) {
+            NuSPrintf(buf, "%p [%p]", NuACos(d.x * dir.x + d.z * dir.z),
                       g_unk009451c8);
             *out = dist;
             found = item;
           } else {
-            NuSPrintf(buf, "%p [%p]", FUN_004ff310(d.x * dir.x + d.z * dir.z),
+            NuSPrintf(buf, "%p [%p]", NuACos(d.x * dir.x + d.z * dir.z),
                       g_unk009451c8);
           }
         }

@@ -607,33 +607,6 @@ extern u16 id_POLICECHOPPERBOSS;
 extern u32 g_unk0095f730;
 i32 SuperWeirdo(GameObject_s *object);
 
-static __forceinline void ThermalDetonator_StartThrow(GameObject_s *object) {
-  TAT(object, 0x9db, i8) = 0x2e;
-  if (TAT(object, 0x131c, u8) == 1) {
-    TAT(object, 0x9d0, i16) = 0x6f;
-  } else if (TAT(object, 0x130c, u32) & 0x80000) {
-    TAT(object, 0x9d0, i16) = 0x6e;
-  } else {
-    TAT(object, 0x9d0, i16) = 0x65;
-  }
-  if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] ==
-      0) {
-    TAT(object, 0x9d0, i16) = 0x65;
-  }
-  if (AnimPlaying((ANIMPACKET_s *)((char *)object + 8), TAT(object, 0x9d0, i16),
-                  1, 1) != 0) {
-    ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), -1);
-  }
-  TAT(object, 0x9e4, u32) &= ~0x40;
-  if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] !=
-      0) {
-    TAT(object, 0x98c, f32) = AnimDuration(
-        TAT(object, 0x15b0, i16), TAT(object, 0x9d0, i16), 0.0f, 0.0f, 1);
-  } else {
-    TAT(object, 0x98c, f32) = 1.0f;
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x004fb2d0
 i32 FUN_004fb2d0(GameObject_s *object) {
   i32 result = 0;
@@ -681,7 +654,33 @@ i32 FUN_004fb2d0(GameObject_s *object) {
           result = 1;
         }
       } else {
-        ThermalDetonator_StartThrow(object);
+        {
+          TAT(object, 0x9db, i8) = 0x2e;
+          if (TAT(object, 0x131c, u8) == 1) {
+            TAT(object, 0x9d0, i16) = 0x6f;
+          } else if (TAT(object, 0x130c, u32) & 0x80000) {
+            TAT(object, 0x9d0, i16) = 0x6e;
+          } else {
+            TAT(object, 0x9d0, i16) = 0x65;
+          }
+          if (TAT(TAT(object, 0x50, char *), 0xc,
+                  void **)[TAT(object, 0x9d0, i16)] == 0) {
+            TAT(object, 0x9d0, i16) = 0x65;
+          }
+          if (AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
+                          TAT(object, 0x9d0, i16), 1, 1) != 0) {
+            ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), -1);
+          }
+          TAT(object, 0x9e4, u32) &= ~0x40;
+          if (TAT(TAT(object, 0x50, char *), 0xc,
+                  void **)[TAT(object, 0x9d0, i16)] != 0) {
+            TAT(object, 0x98c, f32) =
+                AnimDuration(TAT(object, 0x15b0, i16), TAT(object, 0x9d0, i16),
+                             0.0f, 0.0f, 1);
+          } else {
+            TAT(object, 0x98c, f32) = 1.0f;
+          }
+        }
       }
     }
   }
@@ -736,7 +735,32 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
         result = 1;
       }
     } else if (TAT(TAT(object, 0x112c, char *), 8, u32) & g_unk0095f730) {
-      ThermalDetonator_StartThrow(object);
+      {
+        TAT(object, 0x9db, i8) = 0x2e;
+        if (TAT(object, 0x131c, u8) == 1) {
+          TAT(object, 0x9d0, i16) = 0x6f;
+        } else if (TAT(object, 0x130c, u32) & 0x80000) {
+          TAT(object, 0x9d0, i16) = 0x6e;
+        } else {
+          TAT(object, 0x9d0, i16) = 0x65;
+        }
+        if (TAT(TAT(object, 0x50, char *), 0xc,
+                void **)[TAT(object, 0x9d0, i16)] == 0) {
+          TAT(object, 0x9d0, i16) = 0x65;
+        }
+        if (AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
+                        TAT(object, 0x9d0, i16), 1, 1) != 0) {
+          ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), -1);
+        }
+        TAT(object, 0x9e4, u32) &= ~0x40;
+        if (TAT(TAT(object, 0x50, char *), 0xc,
+                void **)[TAT(object, 0x9d0, i16)] != 0) {
+          TAT(object, 0x98c, f32) = AnimDuration(
+              TAT(object, 0x15b0, i16), TAT(object, 0x9d0, i16), 0.0f, 0.0f, 1);
+        } else {
+          TAT(object, 0x98c, f32) = 1.0f;
+        }
+      }
     }
   }
   return result;

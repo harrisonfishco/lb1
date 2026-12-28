@@ -9,13 +9,13 @@
 #include "nuvecclass_unk.h"
 
 // Names unproven.
-static const Unk00404420 NuVec4XAxis(1.0f, 0.0f, 0.0f, 1.0f);
-static const Unk00404420 NuVec4YAxis(0.0f, 1.0f, 0.0f, 1.0f);
-static const Unk00404420 NuVec4ZAxis(0.0f, 0.0f, 1.0f, 1.0f);
-static const Unk00404420 NuVec4Up(0.0f, 1.0f, 0.0f, 1.0f);
-static const Unk00404420 NuVec4Down(0.0f, -1.0f, 0.0f, 1.0f);
-static const Unk00404420 NuVec4Origin(0.0f, 0.0f, 0.0f, 1.0f);
-static const Unk00404450 NuMtxIdentity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
-                                       0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-                                       0.0f, 1.0f);
+static const VuVec NuVec4XAxis(1.0f, 0.0f, 0.0f, 1.0f);
+static const VuVec NuVec4YAxis(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec NuVec4ZAxis(0.0f, 0.0f, 1.0f, 1.0f);
+static const VuVec NuVec4Up(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec NuVec4Down(0.0f, -1.0f, 0.0f, 1.0f);
+static const VuVec NuVec4Origin(0.0f, 0.0f, 0.0f, 1.0f);
+static const VuMtx NuMtxIdentity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                                 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                                 1.0f);
 #endif

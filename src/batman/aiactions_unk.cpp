@@ -762,13 +762,6 @@ static __forceinline u32 AiObjBaddieFlags(Ai445230Obj *obj) {
   return 0;
 }
 
-static __forceinline u32 AiPartyFlags(Ai445230Data *const &data) {
-  if (WORLD->area != NULL && !(*(u32 *)((u8 *)WORLD->area + 0x7c) & 0x4000)) {
-    return ~(data->f4 >> 2) & 1;
-  }
-  return data->f4 & 0x204;
-}
-
 // Makes the two sides forget each other and works out whether the party is
 // under cover (saga-pc MakeBaddiesForgetAboutParty).
 // FUNCTION: LEGOBATMAN 0x00445230
@@ -852,12 +845,19 @@ void FUN_00445230(i32 check_hostility) {
         continue;
       }
       Ai445230Data *disguise = player->disguise;
-      if (disguise != NULL && AiPartyFlags(disguise) != 0) {
+      if (disguise != NULL && ((WORLD->area != NULL &&
+                                !(*(u32 *)((u8 *)WORLD->area + 0x7c) & 0x4000))
+                                   ? (~(disguise->f4 >> 2) & 1)
+                                   : (disguise->f4 & 0x204)) != 0) {
         continue;
       }
       if ((FreePlay != 0 ||
            (*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x1000000)) &&
-          AiPartyFlags(player->data) != 0 && player->takeover_source == NULL) {
+          ((WORLD->area != NULL &&
+            !(*(u32 *)((u8 *)WORLD->area + 0x7c) & 0x4000))
+               ? (~(player->data->f4 >> 2) & 1)
+               : (player->data->f4 & 0x204)) != 0 &&
+          player->takeover_source == NULL) {
         continue;
       }
       if ((player->data->f4 & 0x80000) == 0) {
@@ -1133,12 +1133,6 @@ static void GameCreatureInteraction2D(void *system, i32 object_count,
                immovable);
 }
 
-static inline i32 EntryReverse(Ai445Entry *e) {
-  if (e != NULL)
-    return e->b0e;
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x00445f00
 static i32 FUN_00445f00(Ai445Obj *o) {
   GameObjectSetCanUse((GameObject_s *)o, 0, 6, 0, 1.0f);
@@ -1158,7 +1152,7 @@ static i32 FUN_00445f00(Ai445Obj *o) {
                             o->f3ec, o->f3f0, 2, 0);
   }
   i32 c;
-  if (EntryReverse(o->p15d0)) {
+  if ((o->p15d0 != NULL) ? o->p15d0->b0e : 0) {
     c = o->f3f0;
   } else {
     c = o->f3f0 == 0;
@@ -4528,8 +4522,11 @@ extern GameObject_s *Player[8];
 
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-static __forceinline GameObject_s *
-FindNamedCreatureObject(GetNamedAISys_s *system, char *name) {
+// from saga gameapi/ai/aisys/aisys.cpp
+// FUNCTION: LEGOBATMAN 0x00447560
+static GameObject_s *GetNamedAPIObject(AISYS_s *sys, char *name) {
+  GetNamedAISys_s *system = (GetNamedAISys_s *)sys;
+  GameObject_s *obj = NULL;
   if (system != NULL) {
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index) {
       if ((Obj[index].flags1fc & 1) == 0)
@@ -4537,39 +4534,35 @@ FindNamedCreatureObject(GetNamedAISys_s *system, char *name) {
 
       if ((Obj[index].flags1f8 & 0x400) != 0 && Obj[index].b3c8 != 0xff) {
         GetNamedAICreature_s *creature = &system->creatures[Obj[index].b3c8];
-        if (creature != NULL && NuStrICmp(creature->name, name) == 0)
-          return &Obj[index];
+        if (creature != NULL && NuStrICmp(creature->name, name) == 0) {
+          obj = &Obj[index];
+          break;
+        }
       }
-      if (NuStrICmp(Obj[index].p54->file, name) == 0)
-        return &Obj[index];
+      if (NuStrICmp(Obj[index].p54->file, name) == 0) {
+        obj = &Obj[index];
+        break;
+      }
     }
   }
-  return NULL;
-}
-
-static __forceinline GameObject_s *FindNamedPlayerObject(char *name) {
-  if (NuStrICmp(name, "player") == 0)
-    return player;
-  if (NuStrICmp(name, "player_2") == 0)
-    return player == Player[0] ? Player[1] : Player[0];
-  for (i32 index = 0; index < 8; ++index) {
-    if (Player[index] == NULL)
-      continue;
-    char player_name[64];
-    sprintf(player_name, "Player%d", index);
-    if (NuStrICmp(player_name, name) == 0)
-      return Player[index];
-  }
-  return NULL;
-}
-
-// from saga gameapi/ai/aisys/aisys.cpp
-// FUNCTION: LEGOBATMAN 0x00447560
-static GameObject_s *GetNamedAPIObject(AISYS_s *sys, char *name) {
-  GameObject_s *obj = FindNamedCreatureObject((GetNamedAISys_s *)sys, name);
   if (obj != NULL)
     return obj;
-  obj = FindNamedPlayerObject(name);
+  if (NuStrICmp(name, "player") == 0) {
+    obj = player;
+  } else if (NuStrICmp(name, "player_2") == 0) {
+    obj = player == Player[0] ? Player[1] : Player[0];
+  } else {
+    for (i32 index = 0; index < 8; ++index) {
+      if (Player[index] == NULL)
+        continue;
+      char player_name[64];
+      sprintf(player_name, "Player%d", index);
+      if (NuStrICmp(player_name, name) == 0) {
+        obj = Player[index];
+        break;
+      }
+    }
+  }
   if (obj != NULL)
     return obj;
   return NULL;
@@ -5171,13 +5164,11 @@ extern i16 id_MRFREEZE;
 extern u16 id_POISONIVY;
 
 // AiPartyFlags with the test for the disguise area in front.
-static __forceinline u32 GameAIBaddieFlags(Ai445230Data *const &data) {
-  if (g_unk00936e34 != 0 && WORLD->area != NULL &&
-      !(*(u32 *)((u8 *)WORLD->area + 0x7c) & 0x4000)) {
-    return ~(data->f4 >> 2) & 1;
-  }
-  return data->f4 & 0x204;
-}
+#define GAME_AI_BADDIE_FLAGS(data)                                             \
+  (g_unk00936e34 != 0 && WORLD->area != NULL &&                                \
+           !(*(u32 *)((u8 *)WORLD->area + 0x7c) & 0x4000)                      \
+       ? ~((data)->f4 >> 2) & 1                                                \
+       : (data)->f4 & 0x204)
 
 void oneAtOnce_MaintainArray(void);
 
@@ -5301,10 +5292,11 @@ void FUN_00449ff0(void) {
         party_cant_be_under_cover == 0) {
       disguised = 0;
       Ai445230Data *disguise = object->disguise;
-      if ((disguise != NULL && GameAIBaddieFlags(disguise) != 0) ||
+      if ((disguise != NULL && GAME_AI_BADDIE_FLAGS(disguise) != 0) ||
           ((FreePlay != 0 ||
             (GAME_AI_WORLD->current_level->flags_64 & 0x1000000) != 0) &&
-           GameAIBaddieFlags(*(Ai445230Data **)&object->character_data) != 0 &&
+           GAME_AI_BADDIE_FLAGS(*(Ai445230Data **)&object->character_data) !=
+               0 &&
            object->takeover_source == NULL)) {
         if (g_alertObjA == NULL ||
             ((GameAIObj *)g_alertObjA)->player_index == -1 ||
@@ -7135,55 +7127,36 @@ struct UnkInterfaceTarget {
   char pad0[0x40];
   char name[1];
 };
-struct UnkInterfaceUser {
-  char pad0[0x9bc];
-  void *target; // 0x9bc
-  char pad9c0[0x9db - 0x9c0];
-  u8 context; // 0x9db
-};
-
 // from saga-pc legogame/gameaiscript.cpp (PlayerUsingPanel)
 // FUNCTION: LEGOBATMAN 0x0044e1e0
-static i32 FUN_0044e1e0(UnkInterfaceUser *object, char *name) {
+static i32 PlayerPullingLever(GameObject_s *object, char *name) {
   UnkInterfaceTarget4a *target;
-  if (object != NULL && object->context == 0x4a &&
-      (target = (UnkInterfaceTarget4a *)object->target) != NULL &&
+  if (object != NULL && object->b9db == 0x4a &&
+      (target = (UnkInterfaceTarget4a *)object->techno) != NULL &&
       (name == NULL || NuStrICmp(target->name, name) == 0)) {
     return 1;
   }
   return 0;
-}
-
-// Keeps FUN_0044e1e0 alive and static until its callers are in this file.
-i32 Unk_InlineUser_0044e1e0(UnkInterfaceUser **o, char **n) {
-  return FUN_0044e1e0(o[0], n[0]) + FUN_0044e1e0(o[1], n[1]) +
-         FUN_0044e1e0(o[2], n[2]);
 }
 
 // from saga-pc legogame/gameaiscript.cpp (PlayerUsingPanel)
 // FUNCTION: LEGOBATMAN 0x0044e230
-static i32 FUN_0044e230(UnkInterfaceUser *object, char *name) {
+static i32 PlayerUsingPanel(GameObject_s *object, char *name) {
   UnkInterfaceTarget *target;
-  if (object != NULL && object->context == 0xb &&
-      (target = (UnkInterfaceTarget *)object->target) != NULL &&
+  if (object != NULL && object->b9db == 0xb &&
+      (target = (UnkInterfaceTarget *)object->techno) != NULL &&
       (name == NULL || NuStrICmp(target->name, name) == 0)) {
     return 1;
   }
   return 0;
 }
 
-// Keeps FUN_0044e230 alive and static until its callers are in this file.
-i32 Unk_InlineUser_0044e230(UnkInterfaceUser **o, char **n) {
-  return FUN_0044e230(o[0], n[0]) + FUN_0044e230(o[1], n[1]) +
-         FUN_0044e230(o[2], n[2]);
-}
-
 // from saga-pc legogame/gameaiscript.cpp (PlayerUsingPanel)
 // FUNCTION: LEGOBATMAN 0x0044e280
-static i32 FUN_0044e280(UnkInterfaceUser *object, char *name) {
+static i32 PlayerUsingTechno(GameObject_s *object, char *name) {
   UnkInterfaceTarget *target;
-  if (object != NULL && object->context == 0x51 &&
-      (target = (UnkInterfaceTarget *)object->target) != NULL &&
+  if (object != NULL && object->b9db == 0x51 &&
+      (target = (UnkInterfaceTarget *)object->techno) != NULL &&
       (name == NULL || NuStrICmp(target->name, name) == 0)) {
     return 1;
   }
@@ -7195,16 +7168,10 @@ static f32 Condition_EitherPlayerPullingLever(AISYS_s *sys,
                                               AISCRIPTPROCESS_s *process,
                                               AIPACKET_s *packet, char *str,
                                               void *argument) {
-  if (player != NULL && player->b9db == 0x4a) {
-    char *techno = (char *)player->techno;
-    if (techno != NULL && (str == NULL || NuStrICmp(techno + 0x58, str) == 0))
-      return 1.0f;
-  }
-  if (player2 != NULL && player2->b9db == 0x4a) {
-    char *techno = (char *)player2->techno;
-    if (techno != NULL && (str == NULL || NuStrICmp(techno + 0x58, str) == 0))
-      return 1.0f;
-  }
+  if (PlayerPullingLever(player, str))
+    return 1.0f;
+  if (PlayerPullingLever(player2, str))
+    return 1.0f;
   return 0.0f;
 }
 
@@ -7213,16 +7180,10 @@ static f32 Condition_EitherPlayerUsingPanel(AISYS_s *sys,
                                             AISCRIPTPROCESS_s *process,
                                             AIPACKET_s *packet, char *str,
                                             void *argument) {
-  if (player != NULL && player->b9db == 0xb) {
-    char *techno = (char *)player->techno;
-    if (techno != NULL && (str == NULL || NuStrICmp(techno + 0x40, str) == 0))
-      return 1.0f;
-  }
-  if (player2 != NULL && player2->b9db == 0xb) {
-    char *techno = (char *)player2->techno;
-    if (techno != NULL && (str == NULL || NuStrICmp(techno + 0x40, str) == 0))
-      return 1.0f;
-  }
+  if (PlayerUsingPanel(player, str))
+    return 1.0f;
+  if (PlayerUsingPanel(player2, str))
+    return 1.0f;
   return 0.0f;
 }
 
@@ -7231,16 +7192,10 @@ static f32 Condition_EitherPlayerUsingTechno(AISYS_s *sys,
                                              AISCRIPTPROCESS_s *process,
                                              AIPACKET_s *packet, char *str,
                                              void *argument) {
-  if (player != NULL && player->b9db == 0x51) {
-    char *techno = (char *)player->techno;
-    if (techno != NULL && (str == NULL || NuStrICmp(techno + 0x40, str) == 0))
-      return 1.0f;
-  }
-  if (player2 != NULL && player2->b9db == 0x51) {
-    char *techno = (char *)player2->techno;
-    if (techno != NULL && (str == NULL || NuStrICmp(techno + 0x40, str) == 0))
-      return 1.0f;
-  }
+  if (PlayerUsingTechno(player, str))
+    return 1.0f;
+  if (PlayerUsingTechno(player2, str))
+    return 1.0f;
   return 0.0f;
 }
 
@@ -7869,12 +7824,6 @@ static f32 Condition_CollidingWithObject(AISYS_s *sys,
   return 0.0f;
 }
 
-// Keeps FUN_0044e280 alive and static until its callers are in this file.
-i32 Unk_InlineUser_0044e280(UnkInterfaceUser **o, char **n) {
-  return FUN_0044e280(o[0], n[0]) + FUN_0044e280(o[1], n[1]) +
-         FUN_0044e280(o[2], n[2]);
-}
-
 // FUNCTION: LEGOBATMAN 0x0044f390
 static f32 Condition_Colliding(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                AIPACKET_s *packet, char *str, void *data) {
@@ -8458,12 +8407,6 @@ extern char g_Unk_009ccafc_bytes[2];
 i16 PlayerItemType_FindIXFromName(char *name);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
-static inline GameObject_s *ApiObj(APIOBJECT_s *api) {
-  if (api != NULL)
-    return api->obj;
-  return NULL;
-}
-
 AIPATHNODE_s *AIPathFindNode(AISYS_s *sys, AIPATH_s *set, char *name);
 
 // GLOBAL: LEGOBATMAN 0x009c5fc8
@@ -8842,21 +8785,17 @@ static f32 Condition_FurthestPlayerDistanceAlongSock(AISYS_s *sys,
   return 0.0f;
 }
 
-static inline i32 MovementSplineDone(GameObject_s *object) {
-  if (object->movement_spline == NULL)
-    return 1;
-  if (object->movement_spline_finished == 0)
-    return 0;
-  return 1;
-}
-
 // FUNCTION: LEGOBATMAN 0x004505d0
 static f32 Condition_FinishedSpline(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                     AIPACKET_s *packet, char *str, void *data) {
   if (packet != NULL && packet->owner != NULL && packet->owner->obj != NULL) {
-    if (MovementSplineDone(packet->owner->obj))
-      return 1.0f;
-    return 0.0f;
+    GameObject_s *object = packet->owner->obj;
+    if (object->movement_spline != NULL) {
+      if (object->movement_spline_finished != 0)
+        return 1.0f;
+      return 0.0f;
+    }
+    return 1.0f;
   }
   return -1.0f;
 }
@@ -10245,15 +10184,14 @@ static f32 Condition_IsCarryingPlayerItem(AISYS_s *sys,
                                           AISCRIPTPROCESS_s *process,
                                           AIPACKET_s *packet, char *str,
                                           void *data) {
-  if (packet != NULL && packet->owner != NULL &&
-      ApiObj(packet->owner) != NULL) {
+  if (packet != NULL && packet->owner != NULL && packet->owner->obj != NULL) {
+    GameObject_s *obj = packet->owner->obj;
     // 0xb18: list of carried player items, item type at node + 8.
-    NULISTHDR *items = (NULISTHDR *)((char *)ApiObj(packet->owner) + 0xb18);
-    NULISTLNK *node = NuListGetHead(items);
+    NULISTLNK *node = NuListGetHead((NULISTHDR *)((char *)obj + 0xb18));
     while (node != NULL) {
       if (data == NULL || data == ((void **)node)[2])
         return 1.0f;
-      node = NuListGetNext(items, node);
+      node = NuListGetNext((NULISTHDR *)((char *)obj + 0xb18), node);
     }
   }
   return 0.0f;
@@ -13650,11 +13588,6 @@ void LoseHitPoints(GameObject_s *obj, i32 amount);
 
 float SeekValF(float current, float target, float step);
 
-static inline f32 RunSpeedFabs(f32 f) {
-  u32 bits = *(u32 *)&f & 0x7fffffff;
-  return *(f32 *)&bits;
-}
-
 struct Unk0045c150Item {
   char pad0[0x80];
   char name[0x10];        // 0x80
@@ -14120,8 +14053,8 @@ static i32 Action_SetRunSpeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         else
           speed = AIParamToFloat(process, args[i]);
       }
-    minimum = RunSpeedFabs(minimum);
-    maximum = RunSpeedFabs(maximum);
+    minimum = NuFabs(minimum);
+    maximum = NuFabs(maximum);
     if (process->action_data_4 == 0.0f) {
       if (multiply) {
         if (obj->run_speed_override == 1000000000.0f)
@@ -14165,8 +14098,7 @@ static i32 Action_SetRunSpeed(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     obj->run_speed_override =
         SeekValF(obj->run_speed_override, process->action_data_5,
                  process->action_data_4);
-    if (RunSpeedFabs(obj->run_speed_override - process->action_data_5) <
-        0.01f) {
+    if (NuFabs(obj->run_speed_override - process->action_data_5) < 0.01f) {
       obj->run_speed_override = process->action_data_5;
       return 1;
     }
@@ -17241,20 +17173,10 @@ static i32 Action_ForcePush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 0;
 }
-static inline GameObject_s *NamedGameObject(AISYS_s *sys, char *name);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 
 // GLOBAL: LEGOBATMAN 0x00ad695c
 extern APIOBJECT_s *(*GetNamedAPIObjectFn)(AISYS_s *sys, char *name);
-
-static inline GameObject_s *NamedGameObject(AISYS_s *sys, char *name) {
-  if (GetNamedAPIObjectFn != NULL) {
-    APIOBJECT_s *named = GetNamedAPIObjectFn(sys, name);
-    if (named != NULL)
-      return named->obj;
-  }
-  return NULL;
-}
 
 // FUNCTION: LEGOBATMAN 0x004653d0
 static i32 Action_ZapOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -17269,7 +17191,10 @@ static i32 Action_ZapOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     for (i32 i = 0; i < argc; i++) {
       char *s;
       if ((s = NuStrIStr(args[i], "target=")) != NULL) {
-        process->action_data_3 = NamedGameObject(sys, s + 7);
+        APIOBJECT_s *named = NULL;
+        if (GetNamedAPIObjectFn != NULL)
+          named = GetNamedAPIObjectFn(sys, s + 7);
+        process->action_data_3 = named != NULL ? named->obj : NULL;
         if (process->action_data_3 == NULL)
           return 1;
       } else if ((s = NuStrIStr(args[i], "duration=")) != NULL) {

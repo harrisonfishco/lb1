@@ -1368,30 +1368,6 @@ i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
 
 #define UNK5AA370_GRAPPLE(object) (*(GRAPPLE **)((object) + 0x9bc))
 
-// A 16-byte aligned nuvec_s with operators.
-struct __declspec(align(16)) VuVec {
-  f32 x, y, z;
-  VuVec(f32 ax, f32 ay, f32 az) {
-    x = ax;
-    y = ay;
-    z = az;
-  }
-  VuVec(const nuvec_s &v) {
-    x = v.x;
-    y = v.y;
-    z = v.z;
-  }
-  VuVec operator+(const VuVec &v) const {
-    return VuVec(x + v.x, y + v.y, z + v.z);
-  }
-  VuVec operator-(const VuVec &v) const {
-    return VuVec(x - v.x, y - v.y, z - v.z);
-  }
-  VuVec operator*(f32 s) const { return VuVec(x * s, y * s, z * s); }
-  f32 Length() const { return NuFsqrt(x * x + y * y + z * z); }
-  nuvec_s &Vec() { return *(nuvec_s *)this; }
-};
-
 // Draws one grapple rope (and, with an attached object, the rope to it).
 // FUNCTION: LEGOBATMAN 0x005aa370
 void FUN_005aa370(i32 a, i32 b) {
@@ -1426,11 +1402,11 @@ void FUN_005aa370(i32 a, i32 b) {
     VuVec anchor(ends[0][0]);
     VuVec dir = hook - anchor;
     f32 len = dir.Length();
-    NuVecNorm(&dir.Vec(), &dir.Vec());
+    NuVecNorm((nuvec_s *)&dir, (nuvec_s *)&dir);
     f32 t = (len / g_unk0095fd00) * (0.3f - *(f32 *)(obj + 0x98c));
     VuVec step = dir * t;
     VuVec top = step + anchor;
-    vtx[0].pos = top.Vec();
+    vtx[0].pos = *(nuvec_s *)&top;
     vtx[1].pos = ends[0][0];
     k = 2;
   } else {

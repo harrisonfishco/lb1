@@ -16,7 +16,7 @@ static f32 NuFsign(f32 f);
 static i16 NuASin(f32 sin);
 
 // FUNCTION: LEGOBATMAN 0x00507070
-static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
+static i16 NuACos(f32 cos);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005070a0

@@ -2644,11 +2644,6 @@ void Unk004ecb50() {
   }
 }
 
-// FUN_004e8160, inlined.
-static __forceinline i32 Unk004e8160Inline(Unk004e8d90Item *items, i32 index) {
-  return *(u32 *)((*(char **)&Game_) + 0x7bd0) >= (u32)items[index].price;
-}
-
 // FUNCTION: LEGOBATMAN 0x004ecb80
 static i32 __fastcall FUN_004ecb80(char *s) {
   Unk004e8d90Item *e;
@@ -2667,7 +2662,8 @@ static i32 __fastcall FUN_004ecb80(char *s) {
   case 0:
     index = *(i32 *)(s + 0x1344);
     e = &((Unk004e8d90Shop *)s)->i80[index];
-    if (Unk004e8160Inline(((Unk004e8d90Shop *)s)->i80, index) &&
+    if ((*(u32 *)((*(char **)&Game_) + 0x7bd0) >=
+         (u32)(((Unk004e8d90Shop *)s)->i80)[index].price) &&
         e->unlocked != 1) {
       return FUN_004e83f0((Unk4e83f0Obj *)e) != 0;
     }
@@ -2675,7 +2671,8 @@ static i32 __fastcall FUN_004ecb80(char *s) {
   case 2:
     index = *(i32 *)(s + 0x137c);
     e = &((Unk004e8d90Shop *)s)->i74[index];
-    if (Unk004e8160Inline(((Unk004e8d90Shop *)s)->i74, index)) {
+    if (*(u32 *)((*(char **)&Game_) + 0x7bd0) >=
+        (u32)(((Unk004e8d90Shop *)s)->i74)[index].price) {
       char c = *(char *)(*(char **)(ShopCheatSystem *)CheatSystem + e->id * 28 +
                          0xf);
       if (c == -1 || (*(u8 *)((*(char **)&Game_) + c * 12 + 0x77df) & 1)) {
@@ -2697,7 +2694,8 @@ static i32 __fastcall FUN_004ecb80(char *s) {
   case 5:
     index = *(i32 *)(s + 0x13d0);
     e = &((Unk004e8d90Shop *)s)->i8c[index];
-    if (Unk004e8160Inline(((Unk004e8d90Shop *)s)->i8c, index)) {
+    if (*(u32 *)((*(char **)&Game_) + 0x7bd0) >=
+        (u32)(((Unk004e8d90Shop *)s)->i8c)[index].price) {
       char c = *(char *)(*(char **)(ShopCheatSystem *)CheatSystem + e->id * 28 +
                          0xf);
       if (c == -1 || (*(u8 *)((*(char **)&Game_) + c * 12 + 0x77df) & 1)) {

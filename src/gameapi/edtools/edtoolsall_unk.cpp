@@ -1,6 +1,9 @@
 // gameapi/edtools: one original object, 0x795900..0x7a4640 (saga
 // gameapi/edtools/edtoolsall.cpp).
 
+// This file has its own VuVec and VuMtx, with a NUVEC member.
+#define VuVec EdVuVec
+#define VuMtx EdVuMtx
 #include "../../nu2api/nu3d/nucamera.h"
 #include "../../nu2api/nu3d/nuhspecial.h"
 #include "../../nu2api/nu3d/numtl.h"
@@ -12,6 +15,8 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
+#undef VuVec
+#undef VuMtx
 #include "../../nu2api/numath/nutrig.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../../nu2api/numath/nuvec.h"

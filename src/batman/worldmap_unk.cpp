@@ -76,29 +76,6 @@ struct numtl_s;
 void NuMtlUpdate(numtl_s *mtl);
 void NuGScnRemove(nugscn_s *scene);
 
-// Mac: class VuVec (16-byte aligned).
-struct __declspec(align(16)) VuVec {
-  f32 x, y, z, w;
-  VuVec() {}
-  VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {}
-  VuVec &operator=(const VuVec &v) {
-    x = v.x;
-    y = v.y;
-    z = v.z;
-    w = v.w;
-    return *this;
-  }
-  VuVec &operator+=(const VuVec &v) {
-    x += v.x;
-    y += v.y;
-    z += v.z;
-    return *this;
-  }
-  f32 Length() const { return NuFsqrt(x * x + y * y + z * z); }
-  VuVec DividedBy(f32 s) const;
-  VuVec &operator-=(const VuVec &v);
-};
-
 // Mac WorldMapLocation, see src/batman/unk_00679840.cpp.
 struct WorldMapLocation {
   VuVec pos; // 0x00
@@ -319,55 +296,9 @@ public:
   void *icons[8];           // 0x9c4
 };
 
-// FUNCTION: LEGOBATMAN 0x00518470
-VuVec VuVec::DividedBy(f32 s) const {
-  VuVec r;
-  f32 inv = 1.0f / s;
-  r.x = x * inv;
-  r.y = y * inv;
-  r.z = z * inv;
-  return r;
-}
+// SYNTHETIC: LEGOBATMAN 0x00518470 VuVec::operator/
 
-// FUNCTION: LEGOBATMAN 0x005184c0
-inline VuVec &VuVec::operator-=(const VuVec &v) {
-  x -= v.x;
-  y -= v.y;
-  z -= v.z;
-  return *this;
-}
-
-static inline VuVec operator+(const VuVec &a, const VuVec &b) {
-  VuVec r;
-  r.x = a.x + b.x;
-  r.y = a.y + b.y;
-  r.z = a.z + b.z;
-  return r;
-}
-
-static inline VuVec operator-(const VuVec &a, const VuVec &b) {
-  VuVec r;
-  r.x = a.x - b.x;
-  r.y = a.y - b.y;
-  r.z = a.z - b.z;
-  return r;
-}
-
-static inline VuVec operator*(const VuVec &a, f32 s) {
-  VuVec r;
-  r.x = a.x * s;
-  r.y = a.y * s;
-  r.z = a.z * s;
-  return r;
-}
-
-static inline VuVec operator*(f32 s, const VuVec &v) {
-  VuVec r;
-  r.x = s * v.x;
-  r.y = s * v.y;
-  r.z = s * v.z;
-  return r;
-}
+// SYNTHETIC: LEGOBATMAN 0x005184c0 VuVec::operator-=
 
 struct ThisRet_00518560 {
   ThisRet_00518560 *Self();
@@ -486,13 +417,12 @@ struct Unk_005185c0_s {
 // FUNCTION: LEGOBATMAN 0x005185c0
 i32 Unk_005185c0_s::Get() { return value; }
 
-static __forceinline u32 Unk_Pack(i32 r, i32 g, i32 b, i32 a) {
-  return ((((a & 0xff) << 8 | (b & 0xff)) << 8 | (g & 0xff)) << 8) | (r & 0xff);
-}
-
 // FUNCTION: LEGOBATMAN 0x005185d0
 u32 __stdcall Unk_005185d0(f32 r, f32 g, f32 b, u8 a) {
-  return Unk_Pack((i32)(r * 255.0), (i32)(g * 255.0), (i32)(b * 255.0), a);
+  return ((((a & 0xff) << 8 | (((i32)(b * 255.0)) & 0xff)) << 8 |
+           (((i32)(g * 255.0)) & 0xff))
+          << 8) |
+         (((i32)(r * 255.0)) & 0xff);
 }
 
 // FUNCTION: LEGOBATMAN 0x00518630
@@ -500,8 +430,10 @@ u32 Color_00518630::Pack(u8 a) {
   struct C3 {
     f32 r, g, b;
   } c = *(C3 *)&r;
-  return Unk_Pack((i32)(c.r * 255.0), (i32)(c.g * 255.0), (i32)(c.b * 255.0),
-                  a);
+  return ((((a & 0xff) << 8 | (((i32)(c.b * 255.0)) & 0xff)) << 8 |
+           (((i32)(c.g * 255.0)) & 0xff))
+          << 8) |
+         (((i32)(c.r * 255.0)) & 0xff);
 }
 
 struct Color_005186c0 {
@@ -517,8 +449,10 @@ u32 Color_005186c0::Pack(u8 a) {
   struct C3 {
     f32 r, g, b;
   } c = *(C3 *)&r;
-  return Unk_Pack((i32)(c.r * 255.0), (i32)(c.g * 255.0), (i32)(c.b * 255.0),
-                  a);
+  return ((((a & 0xff) << 8 | (((i32)(c.b * 255.0)) & 0xff)) << 8 |
+           (((i32)(c.g * 255.0)) & 0xff))
+          << 8) |
+         (((i32)(c.r * 255.0)) & 0xff);
 }
 
 extern f32 FRAMETIME;
@@ -840,8 +774,6 @@ struct WMVec2 {
   f32 x, y;
 };
 
-static VuVec VuVec_X(1.0f, 0.0f, 0.0f);
-
 // FUNCTION: LEGOBATMAN 0x005193e0
 void WorldMap::RenderPointer() {
   {
@@ -855,7 +787,7 @@ void WorldMap::RenderPointer() {
   i32 count = location_count;
   VuVec line[2];
   VuVec axis; // never read, in the Mac build too
-  axis = VuVec_X.DividedBy(Slot17());
+  axis = NuVec4XAxis / Slot17();
   {
     VuVec placed[10];
     i32 placed_count = 0;
@@ -953,7 +885,7 @@ void WorldMap::RenderTrueHeroInfo(f32 dt) {
 
 // FUNCTION: LEGOBATMAN 0x0051a0e0
 VuVec FUN_0051a0e0(const VuVec &v, f32 s) {
-  VuVec r = *(const VuVec *)g_unk00945ec0;
+  VuVec r = NuVec4Origin;
   f32 q = v.y / v.x;
   f32 t = 1.0f + q * q * s * s;
   f32 u = t / (s * s);
@@ -971,8 +903,8 @@ VuVec FUN_0051a0e0(const VuVec &v, f32 s) {
 // FUNCTION: LEGOBATMAN 0x0051a1e0
 void WMGrid::FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha) {
   static f32 width = g_unk0085f90c;
-  const VuVec &right = *(const VuVec *)g_unk00945e70;
-  const VuVec &up = *(const VuVec *)g_unk00945e80;
+  const VuVec &right = NuVec4XAxis;
+  const VuVec &up = NuVec4YAxis;
   u8 a = (u8)(alpha * 128.0);
   f32 size =
       (f32)(g_unk00945f28 / (f64)(*(WMGridVFn *)(*(char **)this + 0x44))(this));
@@ -1298,10 +1230,8 @@ void WorldMap::RenderSelectedLocationInfo() {
                   depth);
   depth += 0.05f;
   depth += 0.05f;
-  VuVec half = (*(const VuVec *)g_unk00945e70) * width +
-               (*(const VuVec *)g_unk00945e80) * height;
-  half -= (*(const VuVec *)g_unk00945e70 + *(const VuVec *)g_unk00945e80) *
-          (line * 2.0f);
+  VuVec half = (NuVec4XAxis)*width + (NuVec4YAxis)*height;
+  half -= (NuVec4XAxis + NuVec4YAxis) * (line * 2.0f);
   half.x = half.x / Slot17();
   VuVec v[4];
   v[0] = ref - half * 0.5f;

@@ -1218,11 +1218,6 @@ extern f32 g_unk00936e3c;
 // GLOBAL: LEGOBATMAN 0x00936e40
 extern f32 g_unk00936e40;
 
-static __forceinline i32 PlayerSlotBits(GameObject_s *object) {
-  return object && (object->b24c == 0 || object->b24c == 1) ? 1 << object->b24c
-                                                            : 0;
-}
-
 // A hit by attacker (may be NULL) on target: shields, blocking, stun, sounds,
 // hit points, and death with its pickups. damage -1 kills. Returns 0 for no
 // hit, 1 for a hit, 2 for a kill.
@@ -1492,7 +1487,12 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
         }
       }
       if (VehicleArea) {
-        GameAudio_PlaySfx(0x3b, &target->v80, PlayerSlotBits(attacker), 0);
+        GameAudio_PlaySfx(
+            0x3b, &target->v80,
+            (attacker && (attacker->b24c == 0 || attacker->b24c == 1)
+                 ? 1 << attacker->b24c
+                 : 0),
+            0);
       } else if (item && item->type->hit_sfx != -1) {
         GameAudio_PlaySfxById(item->type->hit_sfx, &target->v80, 0, 0);
       } else if (flags & 0x40) {
@@ -1501,7 +1501,12 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
              0x1000000)) {
           GameAudio_PlaySfx(0x70, &target->v80, 0, 0);
         } else {
-          GameAudio_PlaySfx(0x6d, &target->v80, PlayerSlotBits(attacker), 0);
+          GameAudio_PlaySfx(
+              0x6d, &target->v80,
+              (attacker && (attacker->b24c == 0 || attacker->b24c == 1)
+                   ? 1 << attacker->b24c
+                   : 0),
+              0);
         }
       } else if (attacker) {
         if (attacker->p54->model_flags & 8) {
@@ -1779,21 +1784,6 @@ struct Unk440960Flags {
   u32 crushes : 1;
 };
 
-static __forceinline void ClampCollisionSpeed(GameObject_s *o) {
-  f32 maximum_velocity = o->p54->p24->run_speed * 1.25;
-  if (maximum_velocity < 1.0f) {
-    maximum_velocity = 1.0f;
-  }
-  f32 velocity_squared =
-      o->velocity.x * o->velocity.x + o->velocity.z * o->velocity.z;
-  f32 maximum_squared = maximum_velocity * maximum_velocity;
-  if (velocity_squared > maximum_squared) {
-    f32 scale = maximum_velocity / NuFsqrt(velocity_squared);
-    o->velocity.x *= scale;
-    o->velocity.z *= scale;
-  }
-}
-
 // from saga-pc legogame/game_obj.cpp
 // FUNCTION: LEGOBATMAN 0x00440960
 static i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
@@ -1882,8 +1872,34 @@ static i32 Collide2Objects(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
       }
     }
   }
-  ClampCollisionSpeed(first);
-  ClampCollisionSpeed(second);
+  {
+    f32 maximum_velocity = first->p54->p24->run_speed * 1.25;
+    if (maximum_velocity < 1.0f) {
+      maximum_velocity = 1.0f;
+    }
+    f32 velocity_squared = first->velocity.x * first->velocity.x +
+                           first->velocity.z * first->velocity.z;
+    f32 maximum_squared = maximum_velocity * maximum_velocity;
+    if (velocity_squared > maximum_squared) {
+      f32 scale = maximum_velocity / NuFsqrt(velocity_squared);
+      first->velocity.x *= scale;
+      first->velocity.z *= scale;
+    }
+  }
+  {
+    f32 maximum_velocity = second->p54->p24->run_speed * 1.25;
+    if (maximum_velocity < 1.0f) {
+      maximum_velocity = 1.0f;
+    }
+    f32 velocity_squared = second->velocity.x * second->velocity.x +
+                           second->velocity.z * second->velocity.z;
+    f32 maximum_squared = maximum_velocity * maximum_velocity;
+    if (velocity_squared > maximum_squared) {
+      f32 scale = maximum_velocity / NuFsqrt(velocity_squared);
+      second->velocity.x *= scale;
+      second->velocity.z *= scale;
+    }
+  }
   return result;
 }
 
@@ -2487,83 +2503,6 @@ i32 TagCode(GameObject_s *to, GameObject_s *from, i32 a, i32 b, i32 c);
 
 #define UGO_GAME(object) ((GameObject_s *)(object))
 
-static __forceinline void UgoTickTimers(UgoObj *object) {
-  if (object->f11d0 > 0.0f)
-    object->f11d0 -= FRAMETIME;
-  if (object->f11f4 > 0.0f)
-    object->f11f4 -= FRAMETIME;
-  if (object->f11f8 > 0.0f)
-    object->f11f8 -= FRAMETIME;
-  if (object->f11fc > 0.0f)
-    object->f11fc -= FRAMETIME;
-  if (object->f1200 > 0.0f)
-    object->f1200 -= FRAMETIME;
-}
-
-static __forceinline void UgoMove(UgoObj *object) {
-  if (object->move_fn != 0)
-    object->move_fn(object);
-  else if (object->movement_spline != 0)
-    FUN_0041f150(UGO_GAME(object));
-  else
-    MovePlayer(UGO_GAME(object));
-}
-
-static __forceinline void UgoUpdateRoom(WORLDINFO_s *world, UgoObj *object) {
-  if (object->b140c_26 && !object->b1fc_2) {
-    object->room = -1;
-    if (object->b140c_27 && world->scn140 != 0)
-      object->room = NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
-  }
-}
-
-static __forceinline void UgoTerrain(UgoObj *object) {
-  TerrainPlayer(UGO_GAME(object));
-  object->saved_position = object->position;
-  object->ai_vvel =
-      NuFdiv(object->position.y - object->v8c.y, object->ai_elapsed);
-}
-
-static __forceinline i32 UgoMustDie(UgoObj *object) {
-  return VehicleArea == 0 && object->context == g_unk00960574 &&
-         (object->cd->model_flags & 0x2000) &&
-         !(object->cd->cfg->flags14c & 0x6000);
-}
-
-static __forceinline void UgoDie(UgoObj *object) {
-  ReleaseTakeOver(UGO_GAME(object), 0);
-  KillParts(UGO_GAME(object), -1, -1, 1, 0.0f, 0, 0, 0.0f);
-  KillGameObject(UGO_GAME(object), 2, 0);
-}
-
-static __forceinline void UgoScale(UgoObj *object) {
-  object->collision_scale =
-      object->dead == 1 ? 1.0f - object->death_timer / object->death_delay
-                        : 1.0f;
-  if (object->scale_override != 1000000000.0f)
-    object->collision_scale = object->scale_override;
-  object->scale = object->cd->model_scale * object->collision_scale;
-  ScaleGameObject(UGO_GAME(object));
-  GameObjectDimensions(UGO_GAME(object));
-}
-
-static __forceinline i32 UgoInPhase(UgoObj *object, i32 context) {
-  return object->context == context && object->b9d9 == 1;
-}
-
-static __forceinline i32 UgoCanCollect(UgoObj *object) {
-  return object->context != 0x2b && !UgoInPhase(object, 0xf) &&
-         !UgoInPhase(object, 0x68);
-}
-
-static __forceinline void UgoEndUpdate(UgoObj *object) {
-  if (object->b15c1 < 0xff)
-    object->b15c1++;
-  NuCameraTransformScreenClip((nuvec_s *)&object->screen_position,
-                              (nuvec_s *)&object->v80, 1, 0);
-  FUN_0043d6a0((Unk43d6a0Obj *)object);
-}
-
 static __forceinline void UgoRidePosition(UgoObj *object, nuvec_s *position) {
   i32 locator = object->cd->cfg->ride_locator;
   if (locator != -1 && *(i32 *)(object->p50 + 0x14 + locator * 4) != 0)
@@ -2697,7 +2636,18 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     object->flicker_time -= FRAMETIME;
     if (object->flicker_time < -1.0f)
       SetFlicker(UGO_GAME(object), 0.0f);
-    UgoTickTimers(object);
+    {
+      if (object->f11d0 > 0.0f)
+        object->f11d0 -= FRAMETIME;
+      if (object->f11f4 > 0.0f)
+        object->f11f4 -= FRAMETIME;
+      if (object->f11f8 > 0.0f)
+        object->f11f8 -= FRAMETIME;
+      if (object->f11fc > 0.0f)
+        object->f11fc -= FRAMETIME;
+      if (object->f1200 > 0.0f)
+        object->f1200 -= FRAMETIME;
+    }
     object->f133c = 1.0f;
     if (object->b1f8_18) {
       MovePlayer_NETWORK(UGO_GAME(object));
@@ -2708,8 +2658,22 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       if (object->f1534 > 0.0f)
         object->f1534 -= FRAMETIME;
       object->powerup_time = 0.0f;
-      UgoMove(object);
-      UgoUpdateRoom(world, object);
+      {
+        if (object->move_fn != 0)
+          object->move_fn(object);
+        else if (object->movement_spline != 0)
+          FUN_0041f150(UGO_GAME(object));
+        else
+          MovePlayer(UGO_GAME(object));
+      }
+      {
+        if (object->b140c_26 && !object->b1fc_2) {
+          object->room = -1;
+          if (object->b140c_27 && world->scn140 != 0)
+            object->room =
+                NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
+        }
+      }
       FRAMETIME = frame_time;
     }
     if (object->cd->cfg->variant == 5) {
@@ -2761,7 +2725,18 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     object->flicker_time -= FRAMETIME * decay;
     if (object->flicker_time < -1.0f)
       SetFlicker(UGO_GAME(object), 0.0f);
-    UgoTickTimers(object);
+    {
+      if (object->f11d0 > 0.0f)
+        object->f11d0 -= FRAMETIME;
+      if (object->f11f4 > 0.0f)
+        object->f11f4 -= FRAMETIME;
+      if (object->f11f8 > 0.0f)
+        object->f11f8 -= FRAMETIME;
+      if (object->f11fc > 0.0f)
+        object->f11fc -= FRAMETIME;
+      if (object->f1200 > 0.0f)
+        object->f1200 -= FRAMETIME;
+    }
     object->jumping = object->context == 0;
     if (object->b1f8_18) {
       MovePlayer_NETWORK(UGO_GAME(object));
@@ -2774,9 +2749,23 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       } else if (FreePlay != 0) {
         Player_ToggleCharacter(UGO_GAME(object), 0, 0);
       }
-      UgoMove(object);
+      {
+        if (object->move_fn != 0)
+          object->move_fn(object);
+        else if (object->movement_spline != 0)
+          FUN_0041f150(UGO_GAME(object));
+        else
+          MovePlayer(UGO_GAME(object));
+      }
     }
-    UgoUpdateRoom(world, object);
+    {
+      if (object->b140c_26 && !object->b1fc_2) {
+        object->room = -1;
+        if (object->b140c_27 && world->scn140 != 0)
+          object->room =
+              NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
+      }
+    }
   }
   g_unk009cb0cc = -1000.0f;
   Jump_AvgPlayerValue();
@@ -2788,7 +2777,12 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         if (object->b1414_6 != 0) {
           frame_time = FRAMETIME;
           FRAMETIME = object->ai_elapsed;
-          UgoTerrain(object);
+          {
+            TerrainPlayer(UGO_GAME(object));
+            object->saved_position = object->position;
+            object->ai_vvel =
+                NuFdiv(object->position.y - object->v8c.y, object->ai_elapsed);
+          }
           FRAMETIME = frame_time;
         } else {
           FUN_004b8eb0(UGO_GAME(object));
@@ -2814,17 +2808,42 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         object->sock.segment = -1;
         object->sock.sock_index = -1;
       }
-      if (UgoMustDie(object))
+      if (VehicleArea == 0 && object->context == g_unk00960574 &&
+          (object->cd->model_flags & 0x2000) &&
+          !(object->cd->cfg->flags14c & 0x6000))
         object->b1414_5 = 1;
       UpdateLastSafePosition(UGO_GAME(object));
-      if (UgoMustDie(object))
-        UgoDie(object);
-      UgoScale(object);
-      if (object->dead == 0 && UgoCanCollect(object) &&
+      if (VehicleArea == 0 && object->context == g_unk00960574 &&
+          (object->cd->model_flags & 0x2000) &&
+          !(object->cd->cfg->flags14c & 0x6000)) {
+        ReleaseTakeOver(UGO_GAME(object), 0);
+        KillParts(UGO_GAME(object), -1, -1, 1, 0.0f, 0, 0, 0.0f);
+        KillGameObject(UGO_GAME(object), 2, 0);
+      }
+      {
+        object->collision_scale =
+            object->dead == 1 ? 1.0f - object->death_timer / object->death_delay
+                              : 1.0f;
+        if (object->scale_override != 1000000000.0f)
+          object->collision_scale = object->scale_override;
+        object->scale = object->cd->model_scale * object->collision_scale;
+        ScaleGameObject(UGO_GAME(object));
+        GameObjectDimensions(UGO_GAME(object));
+      }
+      if (object->dead == 0 &&
+          (object->context != 0x2b &&
+           !(object->context == 0xf && object->b9d9 == 1) &&
+           !(object->context == 0x68 && object->b9d9 == 1)) &&
           Techno_GetFlag25((TechnoFlagView *)object))
         GizmoPickups_Collide(world, UGO_GAME(object), 1);
       AddSurfaceRipples(UGO_GAME(object));
-      UgoEndUpdate(object);
+      {
+        if (object->b15c1 < 0xff)
+          object->b15c1++;
+        NuCameraTransformScreenClip((nuvec_s *)&object->screen_position,
+                                    (nuvec_s *)&object->v80, 1, 0);
+        FUN_0043d6a0((Unk43d6a0Obj *)object);
+      }
     }
     object->b140c_0 = 0;
     if (object->f13e4 > 0.0f)
@@ -2843,8 +2862,12 @@ void UpdateGameObjects(WORLDINFO_s *world) {
                   object->reset_velocity.y * object->reset_velocity.y +
                   object->reset_velocity.z * object->reset_velocity.z);
     }
-    if (!object->b1418_16)
-      UgoTerrain(object);
+    if (!object->b1418_16) {
+      TerrainPlayer(UGO_GAME(object));
+      object->saved_position = object->position;
+      object->ai_vvel =
+          NuFdiv(object->position.y - object->v8c.y, object->ai_elapsed);
+    }
     FUN_00424090((char *)object);
     object->p13c4 = 0;
     if (VehicleArea != 0 || (object->cd->model_flags & 0x2000))
@@ -2874,11 +2897,18 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       if (g_unk009cb0cc != -1000.0f)
         g_unk00942e38 = g_unk009cb0cc;
     }
-    if (UgoMustDie(object))
+    if (VehicleArea == 0 && object->context == g_unk00960574 &&
+        (object->cd->model_flags & 0x2000) &&
+        !(object->cd->cfg->flags14c & 0x6000))
       object->b1414_5 = 1;
     UpdateLastSafePosition(UGO_GAME(object));
-    if (UgoMustDie(object))
-      UgoDie(object);
+    if (VehicleArea == 0 && object->context == g_unk00960574 &&
+        (object->cd->model_flags & 0x2000) &&
+        !(object->cd->cfg->flags14c & 0x6000)) {
+      ReleaseTakeOver(UGO_GAME(object), 0);
+      KillParts(UGO_GAME(object), -1, -1, 1, 0.0f, 0, 0, 0.0f);
+      KillGameObject(UGO_GAME(object), 2, 0);
+    }
     if (object->sock.sock_index != -1) {
       plr_lastpos = object->v8c;
       if (object->previous_sock != 0 && object->previous_sock->sock_index == -1)
@@ -2888,17 +2918,35 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     }
     FUN_0041eb50(UGO_GAME(object));
     Doors_Check(world, UGO_GAME(object));
-    UgoScale(object);
+    {
+      object->collision_scale =
+          object->dead == 1 ? 1.0f - object->death_timer / object->death_delay
+                            : 1.0f;
+      if (object->scale_override != 1000000000.0f)
+        object->collision_scale = object->scale_override;
+      object->scale = object->cd->model_scale * object->collision_scale;
+      ScaleGameObject(UGO_GAME(object));
+      GameObjectDimensions(UGO_GAME(object));
+    }
     if (object->b1fc_7 && FadeSys.fade == 0.0f && FUN_004de700((char *)object))
       g_unk009cca68 |= 1 << object->player_index;
     UpdateCoinPacket(object->coin_packet, object->b1fc_7, object->player_index);
-    if (object->b1fc_7 && object->dead == 0 && UgoCanCollect(object))
+    if (object->b1fc_7 && object->dead == 0 &&
+        (object->context != 0x2b &&
+         !(object->context == 0xf && object->b9d9 == 1) &&
+         !(object->context == 0x68 && object->b9d9 == 1)))
       GizmoPickups_Collide(world, UGO_GAME(object), 1);
     else
       ResetCoinPacket(object->coin_packet);
     AddSurfaceRipples(UGO_GAME(object));
     FUN_00439850((char *)object);
-    UgoEndUpdate(object);
+    {
+      if (object->b15c1 < 0xff)
+        object->b15c1++;
+      NuCameraTransformScreenClip((nuvec_s *)&object->screen_position,
+                                  (nuvec_s *)&object->v80, 1, 0);
+      FUN_0043d6a0((Unk43d6a0Obj *)object);
+    }
   }
 
   i32 start;
@@ -5175,27 +5223,7 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 // a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
 // aligned temporary.
 // FUNCTION: LEGOBATMAN 0x005c3b60
-// differs: x87 operand order in some products (the open NuMtxMul puzzle).
-static void MtxMulAffineUnk005c3b60(f32 *dst, f32 *a, f32 *b) {
-  __declspec(align(16)) f32 t[16];
-  t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
-  t[1] = a[1] * b[5] + a[0] * b[1] + a[2] * b[9] + a[3] * b[13];
-  t[2] = a[1] * b[6] + a[0] * b[2] + a[2] * b[10] + a[3] * b[14];
-  t[3] = 0.0f;
-  t[4] = a[5] * b[4] + b[0] * a[4] + a[6] * b[8] + b[12] * a[7];
-  t[5] = a[5] * b[5] + a[4] * b[1] + a[6] * b[9] + b[13] * a[7];
-  t[6] = a[5] * b[6] + a[4] * b[2] + a[6] * b[10] + b[14] * a[7];
-  t[7] = 0.0f;
-  t[8] = a[9] * b[4] + b[0] * a[8] + a[10] * b[8] + a[11] * b[12];
-  t[9] = a[9] * b[5] + a[8] * b[1] + a[10] * b[9] + a[11] * b[13];
-  t[10] = a[9] * b[6] + a[8] * b[2] + a[10] * b[10] + a[11] * b[14];
-  t[11] = 0.0f;
-  t[12] = a[13] * b[4] + b[0] * a[12] + a[14] * b[8] + a[15] * b[12];
-  t[13] = a[13] * b[5] + a[12] * b[1] + a[14] * b[9] + a[15] * b[13];
-  t[14] = a[13] * b[6] + a[12] * b[2] + a[14] * b[10] + a[15] * b[14];
-  t[15] = 1.0f;
-  NuMtxCopyInline(dst, t);
-}
+static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b);
 
 // Two 16-byte float types with their copy assignment out of line.
 struct Unk005c3d20Vec4 {
@@ -5226,22 +5254,15 @@ Unk005c3d40Vec4 &Unk005c3d40Vec4::operator=(const Unk005c3d40Vec4 &v) {
   return *this;
 }
 
-// The NUVEC4 of ref/saga-pc's nuvec4.h, which has the operators.
-struct Unk005c3d60Vec4 {
-  f32 x, y, z, w;
-  Unk005c3d60Vec4 &operator*=(f32 s) {
-    x *= s;
-    y *= s;
-    z *= s;
-    return *this;
-  }
-  Unk005c3d60Vec4 &operator/=(f32 s);
-};
+// FUNCTION: LEGOBATMAN 0x005c3a80
+static void NuMtxSetRotX3x3Inline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x005c3af0
+static void NuMtxSetRotY3x3Inline(f32 *m, i32 a);
 
-// FUNCTION: LEGOBATMAN 0x005c3d60
-Unk005c3d60Vec4 &Unk005c3d60Vec4::operator/=(f32 s) {
-  return *this *= 1.0f / s;
-}
+// SYNTHETIC: LEGOBATMAN 0x005c3d60 VuVec::operator/=
+
+// SYNTHETIC: LEGOBATMAN 0x005c3dc0 VuMtx::SetRotX
+
 // FUNCTION: LEGOBATMAN 0x005c3e00
 static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 // FUNCTION: LEGOBATMAN 0x005c3e70
@@ -5266,12 +5287,6 @@ struct IDVEC_s {
 struct __declspec(align(16)) IDVEC2_s {
   f32 x, y, z, w;
 };
-struct NUVEC4 {
-  f32 x, y, z, w;
-  f32 Length() const;
-};
-// GLOBAL: LEGOBATMAN 0x00942ed0
-__declspec(align(16)) NUVEC4 g_unk00942ed0 = {0.0f, 0.0f, 1.0f, 1.0f};
 struct IDSub0 {
   u8 pad[0x10];
 };
@@ -5549,8 +5564,7 @@ void IDProj::Unk005c4310(f32 *out, f32 x, f32 y, f32 z) {
     NuVecAddInline(p, a, v);
     NuVecSubInline(v, g2, p);
     NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
-    f32 inv = 1.0f / NuVecDotInline(v, e2);
-    NuVecScaleInline(v, v, inv);
+    *(VuVec *)v /= NuVecDotInline(v, e2);
     NuVecAddInline(a, pos2, p);
     out[3] = a[3];
     f32 f = (f64)0.05f + z * (f64)0.05f;
@@ -5732,52 +5746,11 @@ void InteractiveDisplay::RenderSquare(VuVec const &pos, f32 size,
   RenderRectangle((IDVEC2_s *)&pos, size, size, (u32 *)&colour, mtl, depth);
 }
 
-// Mac: class VuVec; the clipper's operators (xyz only).
-struct __declspec(align(16)) ClipVec {
-  f32 x, y, z, w;
-  ClipVec operator-(const ClipVec &o) const {
-    ClipVec r;
-    r.x = x - o.x;
-    r.y = y - o.y;
-    r.z = z - o.z;
-    return r;
-  }
-  ClipVec operator*(f32 s) const {
-    ClipVec r;
-    r.x = x * s;
-    r.y = y * s;
-    r.z = z * s;
-    return r;
-  }
-  ClipVec operator/(f32 s) const {
-    ClipVec r;
-    f32 inv = 1.0f / s;
-    r.x = x * inv;
-    r.y = y * inv;
-    r.z = z * inv;
-    return r;
-  }
-  ClipVec operator+(const ClipVec &o) const {
-    ClipVec r;
-    r.x = o.x + x;
-    r.y = o.y + y;
-    r.z = o.z + z;
-    return r;
-  }
-  ClipVec &operator=(const ClipVec &o) {
-    x = o.x;
-    y = o.y;
-    z = o.z;
-    w = o.w;
-    return *this;
-  }
-};
-
 // FUNCTION: LEGOBATMAN 0x005c4c60
 i32 FUN_005c4c60(f32 *pa, f32 *pb) {
-  ClipVec &a = *(ClipVec *)pa;
-  ClipVec &b = *(ClipVec *)pb;
-  ClipVec d = b - a;
+  VuVec &a = *(VuVec *)pa;
+  VuVec &b = *(VuVec *)pb;
+  VuVec d = b - a;
   if ((a.x > 1.0f && b.x > 1.0f) || (a.y > 1.0f && b.y > 1.0f) ||
       (a.x < 0.0f && b.x < 0.0f) || (a.y < 0.0f && b.y < 0.0f)) {
     return 1;
@@ -5941,50 +5914,6 @@ void FUN_005c55a0(i32 unused, f32 *dir, f32 *p1, f32 *p2) {
   p1[2] = p1[2] - v[2];
 }
 
-struct __declspec(align(16)) IDVec {
-  f32 x, y, z, w;
-  IDVec operator*(f32 s) const {
-    IDVec r;
-    f32 rx = x * s;
-    f32 ry = y * s;
-    f32 rz = z * s;
-    r.x = rx;
-    r.y = ry;
-    r.z = rz;
-    return r;
-  }
-  IDVec &operator+=(const IDVec &o) {
-    x += o.x;
-    y += o.y;
-    z += o.z;
-    return *this;
-  }
-  IDVec &operator-=(const IDVec &o) {
-    x -= o.x;
-    y -= o.y;
-    z -= o.z;
-    return *this;
-  }
-  void SetCopy(const f32 *src) {
-    x = src[0];
-    y = src[1];
-    z = src[2];
-    w = src[3];
-  }
-};
-
-__forceinline void AddLineVertex(IDProj *proj, u32 colour, f32 x, f32 y,
-                                 f32 z) {
-  f32 out[4];
-  NuPrim2DAddCLR(colour);
-  proj->Unk005c4310(out, x, y, z);
-  (*g_unk029dcd34)->x = out[0];
-  (*g_unk029dcd34)->y = out[1];
-  (*g_unk029dcd34)->z = out[2];
-  (*g_unk029dcd34)++;
-  g_unk029dcd38++;
-}
-
 // Draws a thick line strip: per segment, two triangles offset sideways by
 // width.
 // FUNCTION: LEGOBATMAN 0x005c5660
@@ -6001,13 +5930,13 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
     if (i >= last) {
       break;
     }
-    IDVec a, b;
-    a.SetCopy(p);
-    b.SetCopy(pts + ((i + 1) % count) * 4);
+    VuVec a, b;
+    a = *(VuVec *)(p);
+    b = *(VuVec *)(pts + ((i + 1) % count) * 4);
     if (FUN_005c4c60(&b.x, &a.x) == 1) {
       continue;
     }
-    IDVec d;
+    VuVec d;
     d.x = b.x - a.x;
     d.y = b.y - a.y;
     d.z = b.z - a.z;
@@ -6016,7 +5945,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
     }
     NuVecNorm((nuvec_s *)&d.x, (nuvec_s *)&d.x);
     d.w = 1.0f;
-    IDVec dir = d;
+    VuVec dir = d;
     if (aspect) {
       dir.x = (f64)d.x / GetDisplayAspectRatio();
       a += dir * width;
@@ -6024,8 +5953,8 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       dir.x = GetDisplayAspectRatio() * dir.x;
     }
     f32 k = dir.x;
-    IDVec a2 = a;
-    IDVec b2 = b;
+    VuVec a2 = a;
+    VuVec b2 = b;
     dir.x = dir.y * -1.0;
     dir.y = k;
     dir.x = (f64)dir.x / GetDisplayAspectRatio();
@@ -6045,12 +5974,78 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       started = 1;
     }
     f32 z = f22c;
-    AddLineVertex((IDProj *)this, colour, a2.x, a2.y, z);
-    AddLineVertex((IDProj *)this, colour, a.x, a.y, z);
-    AddLineVertex((IDProj *)this, colour, b.x, b.y, z);
-    AddLineVertex((IDProj *)this, colour, a2.x, a2.y, z);
-    AddLineVertex((IDProj *)this, colour, b.x, b.y, z);
-    AddLineVertex((IDProj *)this, colour, b2.x, b2.y, z);
+    {
+      f32 x = a2.x;
+      f32 y = a2.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      (*g_unk029dcd34)->x = out[0];
+      (*g_unk029dcd34)->y = out[1];
+      (*g_unk029dcd34)->z = out[2];
+      (*g_unk029dcd34)++;
+      g_unk029dcd38++;
+    }
+    {
+      f32 x = a.x;
+      f32 y = a.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      (*g_unk029dcd34)->x = out[0];
+      (*g_unk029dcd34)->y = out[1];
+      (*g_unk029dcd34)->z = out[2];
+      (*g_unk029dcd34)++;
+      g_unk029dcd38++;
+    }
+    {
+      f32 x = b.x;
+      f32 y = b.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      (*g_unk029dcd34)->x = out[0];
+      (*g_unk029dcd34)->y = out[1];
+      (*g_unk029dcd34)->z = out[2];
+      (*g_unk029dcd34)++;
+      g_unk029dcd38++;
+    }
+    {
+      f32 x = a2.x;
+      f32 y = a2.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      (*g_unk029dcd34)->x = out[0];
+      (*g_unk029dcd34)->y = out[1];
+      (*g_unk029dcd34)->z = out[2];
+      (*g_unk029dcd34)++;
+      g_unk029dcd38++;
+    }
+    {
+      f32 x = b.x;
+      f32 y = b.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      (*g_unk029dcd34)->x = out[0];
+      (*g_unk029dcd34)->y = out[1];
+      (*g_unk029dcd34)->z = out[2];
+      (*g_unk029dcd34)++;
+      g_unk029dcd38++;
+    }
+    {
+      f32 x = b2.x;
+      f32 y = b2.y;
+      f32 out[4];
+      NuPrim2DAddCLR(colour);
+      ((IDProj *)this)->Unk005c4310(out, x, y, z);
+      (*g_unk029dcd34)->x = out[0];
+      (*g_unk029dcd34)->y = out[1];
+      (*g_unk029dcd34)->z = out[2];
+      (*g_unk029dcd34)++;
+      g_unk029dcd38++;
+    }
   }
   if (started) {
     NuPrimFlushCount2();
@@ -6412,7 +6407,7 @@ void InteractiveDisplay::Unk005c6df0(f32 *pos, f32 *target) {
   tg.y = v100.y;
   tg.z = v100.z;
   if (fa0 > 0.001f && f9c > 0.001f) {
-    f32 t = ((NUVEC4 *)&sub0d0)->Length();
+    f32 t = ((VuVec *)&sub0d0)->Length();
     f32 s1;
     t = t > 0.01f ? t : 0.01f;
     s1 = NuSinApprox(0x4000 -
@@ -6574,87 +6569,6 @@ struct IDU4 {
   u32 a, b, c, d;
 };
 
-// Mac: class VuVec (16 bytes, 16-aligned) and its inline operators, as far as
-// they are used here.
-struct __declspec(align(16)) VuVec {
-  f32 x, y, z, w;
-  VuVec() {}
-  VuVec(f32 x, f32 y, f32 z, f32 w) { NuVec4Set(&this->x, x, y, z, w); }
-  VuVec &operator=(const VuVec &v) {
-    NuVec4Copy(&x, (f32 *)&v.x);
-    return *this;
-  }
-  VuVec operator+(const VuVec &v) const {
-    VuVec r;
-    NuVecAddInline(&r.x, (f32 *)&x, (f32 *)&v.x);
-    return r;
-  }
-  VuVec operator-(const VuVec &v) const {
-    VuVec r;
-    NuVecSubInline(&r.x, (f32 *)&x, (f32 *)&v.x);
-    return r;
-  }
-  VuVec operator*(f32 s) const {
-    VuVec r;
-    NuVecScaleInline(&r.x, (f32 *)&x, s);
-    return r;
-  }
-  VuVec operator^(const VuVec &v) const {
-    VuVec r;
-    NuVecCrossInline(&r.x, (f32 *)&x, (f32 *)&v.x);
-    return r;
-  }
-  VuVec operator*(const numtx_s &m) const {
-    VuVec r;
-    NuVecMtxTransformInline(&r.x, (f32 *)&x, (f32 *)&m);
-    return r;
-  }
-  VuVec &operator*=(f32 s) {
-    NuVecScaleInline(&x, &x, s);
-    return *this;
-  }
-  f32 Dot(const VuVec &v) const {
-    return NuVecDotInline((f32 *)&x, (f32 *)&v.x);
-  }
-  f32 LengthSq() const { return NuVecMagSqrInline((f32 *)&x); }
-  f32 Length() const { return NuFsqrt(LengthSq()); }
-  void Normalise() { NuVec4NormInline(&x, &x); }
-};
-struct __declspec(align(16)) VuMtx {
-  f32 m[16];
-  VuMtx() {}
-  VuMtx(const f32 *s) { NuMtxCopyInline(m, (f32 *)s); }
-  VuMtx operator*(const VuMtx &b) const {
-    VuMtx r;
-    MtxMulAffineUnk005c3b60(r.m, (f32 *)m, (f32 *)b.m);
-    return r;
-  }
-  VuMtx &operator=(const VuMtx &s) {
-    NuMtxCopyInline(m, (f32 *)s.m);
-    return *this;
-  }
-  void SetRotX(i32 angle) {
-    f32 c = NuCosApprox(angle);
-    f32 s = NuSinApprox(angle);
-    m[0] = 1.0f;
-    m[1] = 0.0f;
-    m[2] = 0.0f;
-    NuVec4Set(m + 4, 0.0f, c, s, m[7]);
-    NuVec4Set(m + 8, 0.0f, -s, c, m[11]);
-  }
-  void SetRotY(i32 angle) {
-    f32 c = NuCosApprox(angle);
-    f32 s = NuSinApprox(angle);
-    m[0] = c;
-    m[1] = 0.0f;
-    m[2] = -s;
-    NuVec4Set(m + 4, 0.0f, 1.0f, 0.0f, m[7]);
-    NuVec4Set(m + 8, s, 0.0f, c, m[11]);
-  }
-};
-// NuACos of nutrig, inlined.
-static inline i16 NuACosInline(f32 cos) { return 0x4000 - NuASin(cos); }
-
 // A 16-byte vector member viewed as the class.
 #define IDV(v) (*(VuVec *)(v))
 
@@ -6678,7 +6592,7 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   }
   for (i = 0; i < 4; i++) {
     P[i].w = 1.0f;
-    Q[i] = P[i] * *(numtx_s *)m160;
+    Q[i] = P[i] * *(VuMtx *)m160;
   }
   IDV(v1b0) = i230 != 0 ? P[1] : P[0];
   IDV(v1c0) = P[1] - P[0];
@@ -6709,12 +6623,12 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   f9c = IDV(vc0).Length();
   VuVec n(e0[0], 0.0f, e0[2], 1.0f);
   n.Normalise();
-  i32 yaw = NuACosInline(n.Dot(IDV(g_unk009607d0)));
+  i32 yaw = NuACos(n.Dot(IDV(g_unk009607d0)));
   yaw = (e0[2] < 0.0f ? 1 : -1) * yaw - 0x4000;
   VuMtx yaw_mtx(((f32 *)&vumtx_identity));
   yaw_mtx.SetRotY(yaw);
-  f32 cos_pitch = IDV(e0).Dot(n);
-  i32 pitch = NuACosInline(cos_pitch);
+  f32 cos_pitch = n.Dot(IDV(e0));
+  i32 pitch = NuACos(cos_pitch);
   pitch = (e0[1] > 0.0f ? 1 : -1) * pitch;
   VuMtx pitch_mtx(((f32 *)&vumtx_identity));
   pitch_mtx.SetRotX(pitch);
@@ -6724,13 +6638,13 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   *(IDU4 *)&local.m[12] = *(IDU4 *)g_unk00960820;
   local.m[15] = 1.0f;
   NuMtxTranspose((numtx_s *)inverse.m, (numtx_s *)local.m);
-  IDV(v1f0) = IDV(v110) * *(numtx_s *)inverse.m;
+  IDV(v1f0) = IDV(v110) * *(VuMtx *)inverse.m;
   if (IsInteractiveMode() != 0 ||
       (IsCameraTarget() != 0 && IsCameraTransitioning() == 0)) {
     VuVec origin;
     origin = IDV(m160 + 12);
     VuVec world;
-    world = IDV(v1f0) * *(numtx_s *)m160;
+    world = IDV(v1f0) * *(VuMtx *)m160;
     f32 dy = world.y - origin.y;
     v1f0[1] += v110[1] - dy;
   }

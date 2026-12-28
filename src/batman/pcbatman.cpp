@@ -3,7 +3,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
-#include "../nu2api/numath/vuvec_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
 
 // TCS layout, from saga-pc gameapi/apitext.h
 struct PC_CONTROL_ITEM { // size 0x8
@@ -283,8 +283,8 @@ static f32 NuSinApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // pcbatman.cpp: first object linked; 0x00401000..0x00408900 by link order.
 
-// SYNTHETIC: LEGOBATMAN 0x00404420 Unk00404420::Unk00404420
-// SYNTHETIC: LEGOBATMAN 0x00404450 Unk00404450::Unk00404450
+// SYNTHETIC: LEGOBATMAN 0x00404420 VuVec::VuVec(float, float, float, float)
+// SYNTHETIC: LEGOBATMAN 0x00404450 VuMtx::VuMtx
 // FUNCTION: LEGOBATMAN 0x004044f0
 static void NuPrim2DAddCLR(u32 c);
 // FUNCTION: LEGOBATMAN 0x00404580

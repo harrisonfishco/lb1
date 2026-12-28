@@ -71,46 +71,22 @@ struct __declspec(align(16)) Vec3At514820 {
 };
 
 // FUNCTION: LEGOBATMAN 0x005145d0
-static void NuMtxSetDiagonal(f32 *m, f32 *v) {
-  m[0] = v[0];
-  m[5] = v[1];
-  m[10] = v[2];
-  m[15] = v[3];
-}
+static void NuMtxSetDiagonalInline(f32 *dst, f32 *src);
 
 // Keeps NuMtxSetDiagonal alive and static until its caller is in this file.
 void Unk_InlineUser_005145d0(f32 *m, i32 i) {
-  NuMtxSetDiagonal(m + 16, m + i);
-  NuMtxSetDiagonal(m + 32, m);
+  NuMtxSetDiagonalInline(m + 16, m + i);
+  NuMtxSetDiagonalInline(m + 32, m);
 }
 
 // FUNCTION: LEGOBATMAN 0x005145f0
-static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
-  __declspec(align(16)) f32 t[16];
-  t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
-  t[1] = a[1] * b[5] + a[0] * b[1] + a[2] * b[9] + a[3] * b[13];
-  t[2] = a[1] * b[6] + a[0] * b[2] + a[2] * b[10] + a[3] * b[14];
-  t[3] = 0.0f;
-  t[4] = a[5] * b[4] + b[0] * a[4] + a[6] * b[8] + b[12] * a[7];
-  t[5] = a[5] * b[5] + a[4] * b[1] + a[6] * b[9] + b[13] * a[7];
-  t[6] = a[5] * b[6] + a[4] * b[2] + a[6] * b[10] + b[14] * a[7];
-  t[7] = 0.0f;
-  t[8] = a[9] * b[4] + b[0] * a[8] + a[10] * b[8] + a[11] * b[12];
-  t[9] = a[9] * b[5] + a[8] * b[1] + a[10] * b[9] + a[11] * b[13];
-  t[10] = a[9] * b[6] + a[8] * b[2] + a[10] * b[10] + a[11] * b[14];
-  t[11] = 0.0f;
-  t[12] = a[13] * b[4] + b[0] * a[12] + a[14] * b[8] + a[15] * b[12];
-  t[13] = a[13] * b[5] + a[12] * b[1] + a[14] * b[9] + a[15] * b[13];
-  t[14] = a[13] * b[6] + a[12] * b[2] + a[14] * b[10] + a[15] * b[14];
-  t[15] = 1.0f;
-  NuMtxCopyInline(dst, t);
-}
+static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b);
 
 // Keeps NuMtxMulInline alive and static until its caller (0x00516e90) is in
 // this file.
 void Unk_InlineUser_005145f0(f32 *d, f32 *a, f32 *b) {
-  NuMtxMulInline(d, a, b);
-  NuMtxMulInline(a, b, d);
+  NuMtxMulAffineInline(d, a, b);
+  NuMtxMulAffineInline(a, b, d);
 }
 
 // FUNCTION: LEGOBATMAN 0x00514820

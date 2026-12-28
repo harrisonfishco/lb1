@@ -46,7 +46,7 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x0050be00
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x0050bf90
-static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
+static i16 NuACos(f32 cos);
 // FUNCTION: LEGOBATMAN 0x0050bfc0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0050c080
@@ -435,17 +435,6 @@ struct Unk0050cc30AiSys {
   Unk0050cc30Obj *p169c; // 0x169c
 };
 
-// Both callers in the original test ai->p1698's mask, whichever slot they
-// checked first.
-static __forceinline i32 Unk0050cc30AreaSeen(WORLDINFO_s *world_, void *area) {
-  return area != 0 &&
-         ((1i64 << ((Unk0050cc30Area *)area -
-                    ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
-                        ->areas)) &
-          ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
-              ->p1698->area_mask) != 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x0050cc30
 void FUN_0050cc30(WORLDINFO_s *world_) {
   i32 i;
@@ -554,10 +543,20 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
         IsByte71Two((Byte71View *)(*(void **)&g_unk009c9fc0[2]))) {
       if ((((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p1698 !=
                0 &&
-           Unk0050cc30AreaSeen(world_, g_disco.area)) ||
+           (g_disco.area != 0 &&
+            ((1i64 << ((Unk0050cc30Area *)g_disco.area -
+                       ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
+                           ->areas)) &
+             ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
+                 ->p1698->area_mask) != 0)) ||
           (((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)->p169c !=
                0 &&
-           Unk0050cc30AreaSeen(world_, g_disco.area))) {
+           (g_disco.area != 0 &&
+            ((1i64 << ((Unk0050cc30Area *)g_disco.area -
+                       ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
+                           ->areas)) &
+             ((Unk0050cc30AiSys *)((Unk50c100World *)world_)->ai_sys)
+                 ->p1698->area_mask) != 0))) {
         g_disco.timer = 0.0f;
         g_unk009cf404 = 0;
         g_disco.state = 1;
@@ -1140,10 +1139,6 @@ static __forceinline f32 Unk0050e0d0Ratio(const f32 &p, f32 a, f32 b,
   return (p - b) / (a - b);
 }
 
-static __forceinline f32 Unk0050e0d0Clamp(f32 v, f32 lo, f32 hi) {
-  return v < lo ? lo : (v > hi ? hi : v);
-}
-
 static __forceinline f32 Unk0050e0d0Rand(f32 hi, f32 lo) {
   return qrand() * ((hi - lo) / 65535.0) + lo;
 }
@@ -1240,12 +1235,14 @@ void ChemicalWorks_C_Update(WORLDINFO_s *world) {
             ratio = Unk0050e0d0Ratio(Player[0]->v80.z, start.z, end.z, 0);
             nuvec_s *draw_pos = NuSpecialGetDrawPos(&LevHSpecial[0]);
             NuVecSub(&diff, &Player[0]->v80, draw_pos);
-            g_unk009ceff0 = Unk0050e0d0Clamp(diff.x, -0.0f, 5.0f);
+            g_unk009ceff0 =
+                diff.x < (-0.0f) ? (-0.0f) : (diff.x > 5.0f ? 5.0f : diff.x);
           } else if (Player[1] != 0) {
             ratio = Unk0050e0d0Ratio(Player[1]->v80.z, start.z, end.z, 1);
             nuvec_s *draw_pos = NuSpecialGetDrawPos(&LevHSpecial[0]);
             NuVecSub(&diff, &Player[1]->v80, draw_pos);
-            g_unk009ceff0 = Unk0050e0d0Clamp(diff.x, -0.0f, 5.0f);
+            g_unk009ceff0 =
+                diff.x < (-0.0f) ? (-0.0f) : (diff.x > 5.0f ? 5.0f : diff.x);
           }
           frame = hi + (lo - hi) * ratio;
         } else {
@@ -1630,14 +1627,6 @@ static __forceinline i16 Unk0050b6a0Angle(f32 sine) {
   return a;
 }
 
-static __forceinline void
-Unk0050b6a0Aim(Unk0050b6a0Obj **light, const Unk0050b6a0V3 &colour, f32 sine) {
-  (*light)->c48 = colour;
-  Unk0050b6a0Obj *o = *light;
-  o->f38 = (f32)Unk0050b6a0Angle(sine) * 0.0054931640625;
-  o->f40 = 1.0f;
-}
-
 struct Unk5103a0Obj {
   i32 i0;
   u8 pad4;
@@ -1822,8 +1811,11 @@ void FUN_005103a0(void) {
   v[1] = t[1];
   v[2] = t[2];
   v[3] = 1.0f;
-  Unk0050b6a0Aim((Unk0050b6a0Obj **)&g_unk009cefb8,
-                 *(Unk0050b6a0V3 *)&g_unk0094574c, g_unk00945730);
+  Unk0050b6a0Obj **light = (Unk0050b6a0Obj **)&g_unk009cefb8;
+  (*light)->c48 = *(Unk0050b6a0V3 *)&g_unk0094574c;
+  Unk0050b6a0Obj *o = *light;
+  o->f38 = (f32)Unk0050b6a0Angle(g_unk00945730) * 0.0054931640625;
+  o->f40 = 1.0f;
   g_unk009cefb8->f30 = g_unk00945728;
   g_unk009cefb8->f34 = g_unk0094572c;
 }

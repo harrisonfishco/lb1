@@ -1881,11 +1881,6 @@ void FUN_004ba1a0(GameObject_s *obj);
 void FUN_004d1100(struct Unk4d1100Obj *object);
 i32 Unk_004d5280(GameObject_s *obj);
 
-static __inline f32 PlayersFabs(f32 value) {
-  u32 bits = *(u32 *)&value & 0x7fffffff;
-  return *(f32 *)&bits;
-}
-
 // FUNCTION: LEGOBATMAN 0x0041f700
 void MovePlayer(GameObject_s *obj) {
   Unk41f150Obj *object = (Unk41f150Obj *)obj;
@@ -1979,9 +1974,8 @@ void MovePlayer(GameObject_s *obj) {
         input.z = (f32)(z * (f64)0.007843138f);
         angle = NuAtan2D(input.x, input.z);
         axis.x = axis.y = 0.0f;
-        axis.z = PlayersFabs(input.x) > PlayersFabs(input.z)
-                     ? PlayersFabs(input.x)
-                     : PlayersFabs(input.z);
+        axis.z = NuFabs(input.x) > NuFabs(input.z) ? NuFabs(input.x)
+                                                   : NuFabs(input.z);
         NuVecRotateY(&input, &axis, angle);
         magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
         if (magnitude < (f64)0.2f) {
@@ -3885,13 +3879,6 @@ void FUN_00424090(char *obj) {
   AddFootSteps((struct HeadObj *)obj);
 }
 
-static __forceinline void Set_00424630(i32 *out, char *obj, i32 x, i32 y) {
-  out[1] = x;
-  out[2] = y;
-  if (*(u32 *)(obj + 0x130c) & 0x200000)
-    out[3] = y;
-}
-
 // FUNCTION: LEGOBATMAN 0x00424630
 static __declspec(noinline) void FUN_00424630(char *obj, i32 a, i32 *out, i32 b,
                                               i32 c, i32 d, i32 *out2) {
@@ -3902,19 +3889,39 @@ static __declspec(noinline) void FUN_00424630(char *obj, i32 a, i32 *out, i32 b,
   if (a != 0) {
     if (*(u8 *)(obj + 0x257) != 0)
       return;
-    Set_00424630(out, obj, 0x5a, 0x5b);
+    {
+      out[1] = 0x5a;
+      out[2] = 0x5b;
+      if (*(u32 *)(obj + 0x130c) & 0x200000)
+        out[3] = 0x5b;
+    }
   } else if (b != 0) {
     if (*(u8 *)(obj + 0x257) != 0)
       return;
-    Set_00424630(out, obj, 0x5c, 0x5d);
+    {
+      out[1] = 0x5c;
+      out[2] = 0x5d;
+      if (*(u32 *)(obj + 0x130c) & 0x200000)
+        out[3] = 0x5d;
+    }
   } else if (c != 0) {
     if (*(u8 *)(obj + 0x257) != 0)
       return;
-    Set_00424630(out, obj, 0x5e, 0x5f);
+    {
+      out[1] = 0x5e;
+      out[2] = 0x5f;
+      if (*(u32 *)(obj + 0x130c) & 0x200000)
+        out[3] = 0x5f;
+    }
   } else {
     if (d == 0 || *(u8 *)(obj + 0x257) != 0)
       return;
-    Set_00424630(out, obj, 0x60, 0x61);
+    {
+      out[1] = 0x60;
+      out[2] = 0x61;
+      if (*(u32 *)(obj + 0x130c) & 0x200000)
+        out[3] = 0x61;
+    }
   }
 }
 
@@ -4081,8 +4088,6 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
     }
   }
 }
-
-void Unk_Caller_00424720(char *obj) { FUN_00424720(obj); }
 // FUNCTION: LEGOBATMAN 0x00424a20
 static __declspec(noinline) void FUN_00424a20(Unk424a20Obj *obj, i32 reflect) {
   Unk424a20Ch *ch = obj->f54->f24;
@@ -4590,22 +4595,6 @@ void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
 // are matched.
 void Unk_Caller_0041d2c0(NUMTX *m, i32 x, i32 y) {
   MtxSetRotationXY_0041d2c0(m, x, y);
-}
-i32 Unk_Caller_00425560(AnimObjView *o, i32 a, f32 *out) {
-  return AnimFrameFraction_00425560(o, a, out);
-}
-i32 Unk_Caller_00425af0(AnimObjView *o, i32 a, f32 *out) {
-  return AnimFrameFraction_00425af0(o, a, out);
-}
-void Unk_Caller_00425c60(GameObject_s *o, i32 r) { FUN_00425c60(o, r); }
-void Unk_Caller_00424a20(Unk424a20Obj *obj, i32 reflect) {
-  FUN_00424a20(obj, reflect);
-}
-void Unk_Caller_004251d0(i32 l, GameObject_s *o, i32 m, i32 e, i32 r, i32 n) {
-  FUN_004251d0(l, o, m, e, r, n);
-}
-void Unk_Caller_004256d0(i32 l, GameObject_s *o, i32 m, i32 e, i32 r, i32 n) {
-  FUN_004256d0(l, o, m, e, r, n);
 }
 
 void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,

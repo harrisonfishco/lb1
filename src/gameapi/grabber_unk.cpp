@@ -20,6 +20,8 @@ struct GRABBERSYS_s {
 
 #include "../batman/leveldata_unk.h"
 #include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/nu3d/numtl.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"

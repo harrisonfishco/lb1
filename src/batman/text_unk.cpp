@@ -1389,22 +1389,20 @@ extern i32 menu_flash;
 extern f32 MainRenderTargetTime;
 extern f32 MainRenderTime;
 
-static inline f32 GameTimingPromptTarget(i32 menu) {
-  if (g_unk009630cc != -1 && menu == g_unk009630cc)
-    return 0.0f;
-  if (MenuAutosaveBusyCheck() != 0)
-    return 0.0f;
-  return g_unk00aca83c > 0.0f ? 1.0f : 0.0f;
-}
-
 // from saga-pc legoapi/timing.cpp (GameTiming)
 // FUNCTION: LEGOBATMAN 0x005a1100
 void FUN_005a1100(GameTimingWorld *world, f32 *game_time) {
   i32 menu = GetMenuID();
   if (g_unk00aca83c > 0.0f)
     g_unk00aca83c -= FRAMETIME;
-  g_unk00aca890 = SeekLinearF(g_unk00aca890, GameTimingPromptTarget(menu),
-                              FRAMETIME + FRAMETIME);
+  g_unk00aca890 =
+      SeekLinearF(g_unk00aca890,
+                  ((g_unk009630cc != -1 && menu == g_unk009630cc)
+                       ? 0.0f
+                       : ((MenuAutosaveBusyCheck() != 0)
+                              ? 0.0f
+                              : (g_unk00aca83c > 0.0f ? 1.0f : 0.0f))),
+                  FRAMETIME + FRAMETIME);
   if (g_unk00aca890 == 1.0f)
     g_unk00aca458 |= 1;
   if (g_unk009630cc != -1 && menu == g_unk009630cc && g_unk00aca890 <= 0.0f)

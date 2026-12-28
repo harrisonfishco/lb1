@@ -77,10 +77,7 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004fbd40
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x004fbed0
-static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
-
-// Keeps NuACos alive and static.
-i32 Unk_InlineUser_004fbed0(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
+static i16 NuACos(f32 cos);
 
 // FUNCTION: LEGOBATMAN 0x004fbf00
 static f32 NuSinApprox(i32 angle);
@@ -798,9 +795,6 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
   }
 }
 
-// As move_unk.cpp's Jumping_AcosFromSin.
-static __inline i16 TorpedoACos(f32 ratio) { return 0x4000 - NuASin(ratio); }
-
 void *GetTurretTorpedoPacket();
 
 // FUNCTION: LEGOBATMAN 0x004fd630
@@ -844,7 +838,7 @@ void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET *packet) {
     lengths = (f32)(NuVecMag(&packet->ricochet_position) * velocity_length);
     dot = NuVecDot(&packet->ricochet_position, &bolt->velocity);
     ratio = NuFdiv(dot, lengths);
-    angle = TorpedoACos(ratio);
+    angle = NuACos(ratio);
     FUN_006858d0((numtx_s *)matrix, 2 * (0x4000 - angle), &axis);
     NuVecMtxRotate(&bolt->velocity, &bolt->velocity, (numtx_s *)matrix);
     NuVecScale(&bolt->velocity, &bolt->velocity, 0.8f);

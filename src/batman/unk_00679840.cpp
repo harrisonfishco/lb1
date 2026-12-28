@@ -60,7 +60,9 @@ struct WMAREA_s {
   i8 b8e; // 0x8e
 };
 
-// Mac: class VuVec.
+// Mac: class VuVec. UpdatePointer 0x679e40 needs Length and operator* spelled
+// this way, which the shared VuVec cannot have, so it has its own name here.
+#define VuVec WmVuVec
 struct __declspec(align(16)) VuVec {
   VuVec() {}
   VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {}
@@ -270,7 +272,7 @@ public:
 void NuGScnRemove(nugscn_s *scene);
 
 // FUNCTION: LEGOBATMAN 0x00678cd0
-void VuVec::SetOrigin() {
+void WmVuVec::SetOrigin() {
   x = 0.0f;
   y = 0.0f;
   z = 0.0f;

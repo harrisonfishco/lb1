@@ -6,6 +6,7 @@
 // NuSinApprox in nutrig_unk.h). NuFabs/NuFdiv after saga nufloat.h; the other
 // names are unproven (the Mac inlines them all). The vector helpers take raw
 // float pointers so this header does not pull in the vector types.
+// The order is the exe's: VC8 emits the copies in the order written here.
 
 #include "../nucore/common.h"
 #include "nufloat.h"
@@ -40,13 +41,46 @@ static f32 NuFsign(f32 f) {
   return 0.0f;
 }
 
-// 28 bytes, v in eax.
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
-  v[0] = x;
-  v[1] = y;
-  v[2] = z;
-  v[3] = w;
+#define POW2(x) ((x) * (x))
+#define POW3(x) ((x) * POW2(x))
+#define POW4(x) (POW2(x) * POW2(x))
+#define POW5(x) (POW2(x) * POW3(x))
+
+// 319 bytes. Mac `_NuASin` is a local 't' in many TUs; saga nutrig.h body,
+// with Batman's clamps compiled as NuFsign. The parenthesised products keep
+// faddp with negative constants.
+// numainfilter_gen_unk.cpp defines NUASIN_LINKAGE empty: other files call its
+// copy (0x006fcfc0).
+#ifndef NUASIN_LINKAGE
+#define NUASIN_LINKAGE static
+#endif
+NUASIN_LINKAGE i16 NuASin(f32 sin) {
+  f32 abs = NuFabs(sin);
+  f32 sqrt = NuFsqrt(1.0f - sin * sin);
+  f32 a = sqrt < abs ? sqrt : abs;
+  f32 b = NuFsign(abs - 0.70710677f);
+  f32 c = NuFsign(sin);
+  f32 d = b * c + c;
+  return (i16)((d * 0.785398f + (-1.0f * (b * c * a)) +
+                (-0.166667f * (b * c * a) * POW2(b * c * a)) +
+                (-0.075f * POW2(b * c * a) * POW3(b * c * a)) +
+                (-0.0446429f * POW3(b * c * a) * POW4(b * c * a)) +
+                (-0.0303819f * POW4(b * c * a) * POW5(b * c * a))) *
+               10430.4f);
 }
+
+// saga-pc's NuACos.
+static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
+
+#undef POW2
+#undef POW3
+#undef POW4
+#undef POW5
+
+#include "nutrig_unk.h" // NuSinApprox, NuCosApprox: here in the exe's order
+
+// 11 bytes, v in eax; name unproven.
+static void NuVecZeroInline(f32 *v) { v[0] = v[1] = v[2] = 0.0f; }
 
 // 23 bytes, dst in ecx, src in eax.
 static void NuVec4Copy(f32 *dst, f32 *src) {
@@ -56,6 +90,36 @@ static void NuVec4Copy(f32 *dst, f32 *src) {
   dst[3] = src[3];
 }
 
+// 28 bytes, v in eax.
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+  v[0] = x;
+  v[1] = y;
+  v[2] = z;
+  v[3] = w;
+}
+
+// 16 bytes, v in eax: xyz = 0, w = 1; name unproven.
+static void NuVec4ZeroW1Inline(f32 *v) {
+  v[0] = 0.0f;
+  v[1] = 0.0f;
+  v[2] = 0.0f;
+  v[3] = 1.0f;
+}
+
+// 29 bytes, out on the stack, a in ecx, b in eax; name unproven.
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] + b[0];
+  out[1] = a[1] + b[1];
+  out[2] = a[2] + b[2];
+}
+
+// 29 bytes, out on the stack, a in ecx, b in eax; name unproven.
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] - b[0];
+  out[1] = a[1] - b[1];
+  out[2] = a[2] - b[2];
+}
+
 // 29 bytes, dst in ecx, src in eax.
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s) {
   dst[0] = src[0] * s;
@@ -63,21 +127,33 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s) {
   dst[2] = src[2] * s;
 }
 
-// NuFsqrt is declared in nufloat.h.
+// Global vector functions (nuvec_unk.cpp) wrapped by the statics below; struct
+// tags only, so this header still needs no vector types.
+struct nuvec_s;
+struct numtx_s;
+#ifdef __cplusplus
+extern "C" {
+#endif
+f32 NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
+void NuVecCross(struct nuvec_s *out, const struct nuvec_s *left,
+                const struct nuvec_s *right);
+#ifdef __cplusplus
+}
+#endif
+void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v,
+                       struct numtx_s *m);
 
-// 46 bytes, v in eax; name unproven.
-static f32 NuVecMagInline(f32 *v) {
-  return NuFsqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+// 18 bytes, out in esi, v in eax: normalise xyz, w = 1; name unproven.
+static void NuVec4NormInline(f32 *out, f32 *v) {
+  NuVecNorm((struct nuvec_s *)out, (struct nuvec_s *)v);
+  out[3] = 1.0f;
 }
 
-// 11 bytes, v in eax; name unproven.
-static void NuVecZeroInline(f32 *v) { v[0] = v[1] = v[2] = 0.0f; }
-
-// 29 bytes, out on the stack, a in ecx, b in eax; name unproven.
-static void NuVecAddInline(f32 *out, f32 *a, f32 *b) {
-  out[0] = a[0] + b[0];
-  out[1] = a[1] + b[1];
-  out[2] = a[2] + b[2];
+// 16-byte wrappers, out on the stack, a in ecx, b in eax; names unproven.
+static void NuVecCrossInline(f32 *out, f32 *a, f32 *b) {
+  NuVecCross((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
 }
 
 // 29 bytes, a in ecx, b in eax; name unproven.
@@ -90,19 +166,60 @@ static f32 NuVecMagSqrInline(f32 *v) {
   return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
 }
 
-// 29 bytes, out on the stack, a in ecx, b in eax; name unproven.
-static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
-  out[0] = a[0] - b[0];
-  out[1] = a[1] - b[1];
-  out[2] = a[2] - b[2];
+// NuFsqrt is declared in nufloat.h.
+
+// 46 bytes, v in eax; name unproven.
+static f32 NuVecMagInline(f32 *v) {
+  return NuFsqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
 
-// 16 bytes, v in eax: xyz = 0, w = 1; name unproven.
-static void NuVec4ZeroW1Inline(f32 *v) {
-  v[0] = 0.0f;
-  v[1] = 0.0f;
-  v[2] = 0.0f;
-  v[3] = 1.0f;
+static void NuVecMinInline(f32 *out, f32 *a, f32 *b) {
+  NuVecMin((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
+}
+
+static void NuVecMaxInline(f32 *out, f32 *a, f32 *b) {
+  NuVecMax((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
+}
+
+// 128 bytes, dst in ecx, src in eax; name unproven.
+static void NuMtxCopyInline(f32 *dst, f32 *src) {
+  dst[0] = src[0];
+  dst[1] = src[1];
+  dst[2] = src[2];
+  dst[3] = src[3];
+  dst[4] = src[4];
+  dst[5] = src[5];
+  dst[6] = src[6];
+  dst[7] = src[7];
+  dst[8] = src[8];
+  dst[9] = src[9];
+  dst[10] = src[10];
+  dst[11] = src[11];
+  dst[12] = src[12];
+  dst[13] = src[13];
+  dst[14] = src[14];
+  dst[15] = src[15];
+}
+
+// Name unproven; the exe's only copy is job_occlusion.cpp's, unoptimised.
+static void NuVec4MulInline(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] * b[0];
+  out[1] = a[1] * b[1];
+  out[2] = a[2] * b[2];
+  out[3] = a[3] * b[3];
+}
+
+// The point (v, 1) by a 4x4 matrix. Name unproven; one copy, as above.
+static void NuVec4MtxTransformInline(f32 *out, f32 *v, f32 *m) {
+  out[0] = v[0] * m[0] + v[1] * m[4] + v[2] * m[8] + m[12];
+  out[1] = v[0] * m[1] + v[1] * m[5] + v[2] * m[9] + m[13];
+  out[2] = v[0] * m[2] + v[1] * m[6] + v[2] * m[10] + m[14];
+  out[3] = v[0] * m[3] + v[1] * m[7] + v[2] * m[11] + m[15];
+}
+
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m) {
+  NuVecMtxTransform((struct nuvec_s *)out, (struct nuvec_s *)v,
+                    (struct numtx_s *)m);
 }
 
 // 29 bytes, m in eax, v in ecx: row 3 = v, then w = 1. The copy has to be the
@@ -173,78 +290,3 @@ static void NuPrimPopCoordSystemInline(void) {
   g_unk029dcd40--;
   FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
 }
-
-// Global vector functions (nuvec_unk.cpp) wrapped by the statics below; struct
-// tags only, so this header still needs no vector types.
-struct nuvec_s;
-struct numtx_s;
-#ifdef __cplusplus
-extern "C" {
-#endif
-f32 NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
-void NuVecCross(struct nuvec_s *out, const struct nuvec_s *left,
-                const struct nuvec_s *right);
-#ifdef __cplusplus
-}
-#endif
-void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
-void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
-void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v,
-                       struct numtx_s *m);
-
-// 18 bytes, out in esi, v in eax: normalise xyz, w = 1; name unproven.
-static void NuVec4NormInline(f32 *out, f32 *v) {
-  NuVecNorm((struct nuvec_s *)out, (struct nuvec_s *)v);
-  out[3] = 1.0f;
-}
-
-// 16-byte wrappers, out on the stack, a in ecx, b in eax; names unproven.
-static void NuVecCrossInline(f32 *out, f32 *a, f32 *b) {
-  NuVecCross((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
-}
-
-static void NuVecMinInline(f32 *out, f32 *a, f32 *b) {
-  NuVecMin((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
-}
-
-static void NuVecMaxInline(f32 *out, f32 *a, f32 *b) {
-  NuVecMax((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
-}
-
-static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m) {
-  NuVecMtxTransform((struct nuvec_s *)out, (struct nuvec_s *)v,
-                    (struct numtx_s *)m);
-}
-
-#define POW2(x) ((x) * (x))
-#define POW3(x) ((x) * POW2(x))
-#define POW4(x) (POW2(x) * POW2(x))
-#define POW5(x) (POW2(x) * POW3(x))
-
-// 319 bytes. Mac `_NuASin` is a local 't' in many TUs; saga nutrig.h body,
-// with Batman's clamps compiled as NuFsign. The parenthesised products keep
-// faddp with negative constants.
-// numainfilter_gen_unk.cpp defines NUASIN_LINKAGE empty: other files call its
-// copy (0x006fcfc0).
-#ifndef NUASIN_LINKAGE
-#define NUASIN_LINKAGE static
-#endif
-NUASIN_LINKAGE i16 NuASin(f32 sin) {
-  f32 abs = NuFabs(sin);
-  f32 sqrt = NuFsqrt(1.0f - sin * sin);
-  f32 a = sqrt < abs ? sqrt : abs;
-  f32 b = NuFsign(abs - 0.70710677f);
-  f32 c = NuFsign(sin);
-  f32 d = b * c + c;
-  return (i16)((d * 0.785398f + (-1.0f * (b * c * a)) +
-                (-0.166667f * (b * c * a) * POW2(b * c * a)) +
-                (-0.075f * POW2(b * c * a) * POW3(b * c * a)) +
-                (-0.0446429f * POW3(b * c * a) * POW4(b * c * a)) +
-                (-0.0303819f * POW4(b * c * a) * POW5(b * c * a))) *
-               10430.4f);
-}
-
-#undef POW2
-#undef POW3
-#undef POW4
-#undef POW5

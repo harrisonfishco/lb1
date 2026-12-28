@@ -100,7 +100,7 @@ struct Cam00705500 *NuDynamicLightAlloc(void);
 // FUNCTION: LEGOBATMAN 0x00500ee0
 static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00501070
-static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
+static i16 NuACos(f32 cos);
 
 // FUNCTION: LEGOBATMAN 0x005010c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -135,20 +135,6 @@ static __forceinline void Aim_005010c0(Slot005010c0 **light,
   o->f40 = 1.0f;
 }
 
-static __forceinline void Vec4SetP_005010c0(Slot005010c0 **o, f32 x, f32 y,
-                                            f32 z, f32 w) {
-  __declspec(align(16)) f32 t[4];
-  t[0] = x;
-  t[1] = y;
-  t[2] = z;
-  t[3] = w;
-  f32 *dst = (*o)->a;
-  dst[0] = t[0];
-  dst[1] = t[1];
-  dst[2] = t[2];
-  dst[3] = t[3];
-}
-
 struct Unk_005010f0_s {
   u8 unk_00[0x6];
   u8 value; // 0x6
@@ -169,7 +155,18 @@ void FUN_00501100(World00501100 *world) {
     g_unk009ce750[0]->b6 = 0;
     g_unk009ce750[0]->i0 = 2;
     nuvec_s *pos = NuSpecialGetPos((nuhspecial_s *)g_unk009ce754);
-    Vec4SetP_005010c0(&g_unk009ce750[0], pos->x, pos->y, pos->z, 1.0f);
+    {
+      __declspec(align(16)) f32 t[4];
+      t[0] = pos->x;
+      t[1] = pos->y;
+      t[2] = pos->z;
+      t[3] = 1.0f;
+      f32 *dst = (*(&g_unk009ce750[0]))->a;
+      dst[0] = t[0];
+      dst[1] = t[1];
+      dst[2] = t[2];
+      dst[3] = t[3];
+    }
     Aim_005010c0(&g_unk009ce750[0], g_unk0085e09c, g_unk0085e0ac);
     Slot005010c0 *o = g_unk009ce750[0];
     o->f30 = 1.0f;

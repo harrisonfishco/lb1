@@ -4,7 +4,142 @@
 // esi, matrix in edx); NuMtxCopyInline's name is unproven (dst in ecx, src in
 // eax). Raw float pointers: m[0..15] is m00..m33.
 
-#include "nutrig_unk.h"
+#include "nuinline_fn_unk.h"
+
+// The second identity matrix, Mac vumtx_identity: the PC .data here is the
+// Mac order reversed (vumtx_identity, vuvec_oneB, vuvec_m1m1m11,
+// vuvec_m1m1m1m1, nuvec4_one, nuvec4_x..w, numtx_identity 0x9696f0; the zero
+// objects went to .bss).
+// GLOBAL: LEGOBATMAN 0x00969630
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern struct numtx_s vumtx_identity;
+#ifdef __cplusplus
+}
+#endif
+
+// 144 bytes; rows 0 and 3 come from vumtx_identity. Name unproven.
+static void NuMtxSetRotationXInline(f32 *m, i32 a) {
+  f32 *id = (f32 *)&vumtx_identity;
+  f32 c = NuCosApprox(a);
+  f32 s = NuSinApprox(a);
+  m[0] = id[0];
+  m[1] = id[1];
+  m[2] = id[2];
+  m[3] = id[3];
+  m[4] = 0.0f;
+  m[5] = c;
+  m[6] = s;
+  m[7] = 0.0f;
+  m[8] = 0.0f;
+  m[9] = -s;
+  m[10] = c;
+  m[11] = 0.0f;
+  m[12] = id[12];
+  m[13] = id[13];
+  m[14] = id[14];
+  m[15] = id[15];
+}
+
+// saga NuMtxSetRotationYInline; rows 1 and 3 come from vumtx_identity.
+static void NuMtxSetRotationYInline(f32 *m, i32 a) {
+  f32 *id = (f32 *)&vumtx_identity;
+  f32 c = NuCosApprox(a);
+  f32 s = NuSinApprox(a);
+  m[0] = c;
+  m[1] = 0.0f;
+  m[2] = -s;
+  m[3] = 0.0f;
+  m[4] = id[4];
+  m[5] = id[5];
+  m[6] = id[6];
+  m[7] = id[7];
+  m[8] = s;
+  m[9] = 0.0f;
+  m[11] = 0.0f;
+  m[10] = c;
+  m[12] = id[12];
+  m[13] = id[13];
+  m[14] = id[14];
+  m[15] = id[15];
+}
+
+// The 3x3 part only. Names of the five below unproven.
+static void NuMtxSetRotX3x3Inline(f32 *m, i32 angle) {
+  f32 c = NuCosApprox(angle);
+  f32 s = NuSinApprox(angle);
+  m[0] = 1.0f;
+  m[1] = 0.0f;
+  m[2] = 0.0f;
+  NuVec4Set(m + 4, 0.0f, c, s, m[7]);
+  NuVec4Set(m + 8, 0.0f, -s, c, m[11]);
+}
+
+static void NuMtxSetRotY3x3Inline(f32 *m, i32 angle) {
+  f32 c = NuCosApprox(angle);
+  f32 s = NuSinApprox(angle);
+  m[0] = c;
+  m[1] = 0.0f;
+  m[2] = -s;
+  NuVec4Set(m + 4, 0.0f, 1.0f, 0.0f, m[7]);
+  NuVec4Set(m + 8, s, 0.0f, c, m[11]);
+}
+
+static void NuMtxSetRotXYZ3x3Inline(f32 *m, i32 *rot) {
+  f32 c0 = NuCosApprox(rot[0]);
+  f32 s0 = NuSinApprox(rot[0]);
+  f32 c1 = NuCosApprox(rot[1]);
+  f32 s1 = NuSinApprox(rot[1]);
+  f32 c2 = NuCosApprox(rot[2]);
+  f32 s2 = NuSinApprox(rot[2]);
+  volatile f32 t7;
+  volatile f32 t11;
+  f64 s0s1;
+  m[0] = c1 * c2;
+  m[1] = c1 * s2;
+  m[2] = -s1;
+  t7 = m[7];
+  s0s1 = s0 * s1;
+  m[4] = s0s1 * c2 - c0 * s2;
+  m[5] = c0 * c2 + s2 * s0s1;
+  m[6] = s0 * c1;
+  m[7] = t7;
+  t11 = m[11];
+  m[8] = c2 * (s1 * c0) + s2 * s0;
+  m[9] = s2 * (s1 * c0) - s0 * c2;
+  m[10] = c1 * c0;
+  m[11] = t11;
+}
+
+static void NuMtxSetDiagonalInline(f32 *dst, f32 *src) {
+  dst[0] = src[0];
+  dst[5] = src[1];
+  dst[10] = src[2];
+  dst[15] = src[3];
+}
+
+// The last column is taken as 0, 0, 0, 1.
+static void NuMtxMulAffineInline(f32 *dst, f32 *a, f32 *b) {
+  __declspec(align(16)) f32 t[16];
+  t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
+  t[1] = a[1] * b[5] + a[0] * b[1] + a[2] * b[9] + a[3] * b[13];
+  t[2] = a[1] * b[6] + a[0] * b[2] + a[2] * b[10] + a[3] * b[14];
+  t[3] = 0.0f;
+  t[4] = a[5] * b[4] + b[0] * a[4] + a[6] * b[8] + b[12] * a[7];
+  t[5] = a[5] * b[5] + a[4] * b[1] + a[6] * b[9] + b[13] * a[7];
+  t[6] = a[5] * b[6] + a[4] * b[2] + a[6] * b[10] + b[14] * a[7];
+  t[7] = 0.0f;
+  t[8] = a[9] * b[4] + b[0] * a[8] + a[10] * b[8] + a[11] * b[12];
+  t[9] = a[9] * b[5] + a[8] * b[1] + a[10] * b[9] + a[11] * b[13];
+  t[10] = a[9] * b[6] + a[8] * b[2] + a[10] * b[10] + a[11] * b[14];
+  t[11] = 0.0f;
+  t[12] = a[13] * b[4] + b[0] * a[12] + a[14] * b[8] + a[15] * b[12];
+  t[13] = a[13] * b[5] + a[12] * b[1] + a[14] * b[9] + a[15] * b[13];
+  t[14] = a[13] * b[6] + a[12] * b[2] + a[14] * b[10] + a[15] * b[14];
+  t[15] = 1.0f;
+  NuMtxCopyInline(dst, t);
+}
 
 // saga NuMtxRotateXInline (angle in esi, matrix in edx). The first row is
 // written -(B) + A: that flips the x87 operand order of the second row.
@@ -62,83 +197,4 @@ static void NuMtxRotateZInline(f32 *m, i32 a) {
   m[9] = m20 * sinx + m[9] * cosx;
   m[12] = m30 * cosx - m[13] * sinx;
   m[13] = m30 * sinx + m[13] * cosx;
-}
-
-static void NuMtxCopyInline(f32 *dst, f32 *src) {
-  dst[0] = src[0];
-  dst[1] = src[1];
-  dst[2] = src[2];
-  dst[3] = src[3];
-  dst[4] = src[4];
-  dst[5] = src[5];
-  dst[6] = src[6];
-  dst[7] = src[7];
-  dst[8] = src[8];
-  dst[9] = src[9];
-  dst[10] = src[10];
-  dst[11] = src[11];
-  dst[12] = src[12];
-  dst[13] = src[13];
-  dst[14] = src[14];
-  dst[15] = src[15];
-}
-
-// The second identity matrix, Mac vumtx_identity: the PC .data here is the
-// Mac order reversed (vumtx_identity, vuvec_oneB, vuvec_m1m1m11,
-// vuvec_m1m1m1m1, nuvec4_one, nuvec4_x..w, numtx_identity 0x9696f0; the zero
-// objects went to .bss).
-// GLOBAL: LEGOBATMAN 0x00969630
-#ifdef __cplusplus
-extern "C" {
-#endif
-extern struct numtx_s vumtx_identity;
-#ifdef __cplusplus
-}
-#endif
-
-// saga NuMtxSetRotationYInline; rows 1 and 3 come from vumtx_identity.
-static void NuMtxSetRotationYInline(f32 *m, i32 a) {
-  f32 *id = (f32 *)&vumtx_identity;
-  f32 c = NuCosApprox(a);
-  f32 s = NuSinApprox(a);
-  m[0] = c;
-  m[1] = 0.0f;
-  m[2] = -s;
-  m[3] = 0.0f;
-  m[4] = id[4];
-  m[5] = id[5];
-  m[6] = id[6];
-  m[7] = id[7];
-  m[8] = s;
-  m[9] = 0.0f;
-  m[11] = 0.0f;
-  m[10] = c;
-  m[12] = id[12];
-  m[13] = id[13];
-  m[14] = id[14];
-  m[15] = id[15];
-}
-
-// The X twin of NuMtxSetRotationYInline (144 bytes); rows 0 and 3 come from
-// vumtx_identity. Name unproven.
-static void NuMtxSetRotationXInline(f32 *m, i32 a) {
-  f32 *id = (f32 *)&vumtx_identity;
-  f32 c = NuCosApprox(a);
-  f32 s = NuSinApprox(a);
-  m[0] = id[0];
-  m[1] = id[1];
-  m[2] = id[2];
-  m[3] = id[3];
-  m[4] = 0.0f;
-  m[5] = c;
-  m[6] = s;
-  m[7] = 0.0f;
-  m[8] = 0.0f;
-  m[9] = -s;
-  m[10] = c;
-  m[11] = 0.0f;
-  m[12] = id[12];
-  m[13] = id[13];
-  m[14] = id[14];
-  m[15] = id[15];
 }

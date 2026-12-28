@@ -229,13 +229,6 @@ void FUN_00532a90(void) {
   oaAddOption(&opt);
 }
 
-static i32 Unk532cb0Both(u8 x, u8 y) {
-  if (x == 0 || y == 0) {
-    return 0;
-  }
-  return 1;
-}
-
 extern "C" void oaAddOptionValue(const char *name, i32 type, const void *value);
 
 // FUNCTION: LEGOBATMAN 0x00532cb0
@@ -286,14 +279,19 @@ add_resolution:
     val.s = "16x";
   }
   oaAddOptionValue("FSAA", 4, &val);
-  val.v =
-      (u8)Unk532cb0Both(g_PCSettings.edge_aaenabled, g_PCSettings.f475) != 0;
+  val.v = (u8)((g_PCSettings.edge_aaenabled == 0 || g_PCSettings.f475 == 0)
+                   ? 0
+                   : 1) != 0;
   oaAddOptionValue("EdgeAA", 5, &val);
   val.v = g_PCSettings.shadows_enabled != 0;
   oaAddOptionValue("Shadows", 5, &val);
-  val.v = (u8)Unk532cb0Both(g_PCSettings.bloom_enabled, g_PCSettings.f456) != 0;
+  val.v = (u8)((g_PCSettings.bloom_enabled == 0 || g_PCSettings.f456 == 0)
+                   ? 0
+                   : 1) != 0;
   oaAddOptionValue("Bloom", 5, &val);
-  val.v = (u8)Unk532cb0Both(g_PCSettings.dof_enabled, g_PCSettings.f459) != 0;
+  val.v =
+      (u8)((g_PCSettings.dof_enabled == 0 || g_PCSettings.f459 == 0) ? 0 : 1) !=
+      0;
   oaAddOptionValue("DoF", 5, &val);
 }
 

@@ -2587,11 +2587,6 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode);
 void SetupWorldBuffers(i32 size, i32 mode);
 void FUN_005c9860(i32 a);
 
-static inline void Unk_MarkSceneBuild(nugscn_s *scene) {
-  if (scene != NULL && scene->display_list != NULL)
-    ((Unk4a9310DisplayList *)scene->display_list)->flags |= 0x10;
-}
-
 // FUNCTION: LEGOBATMAN 0x004a9310
 static void LoadAreaData(bgprocinfo_s *) {
   char path[0x100];
@@ -2626,7 +2621,11 @@ static void LoadAreaData(bgprocinfo_s *) {
       area_scene = (nugscn_s *)(NuGScnRead(&characterbuffer_ptr,
                                            characterbuffer_end, path));
       NuWin32SetDFS(0);
-      Unk_MarkSceneBuild((nugscn_s *)area_scene);
+      {
+        nugscn_s *scene = (nugscn_s *)area_scene;
+        if (scene != NULL && scene->display_list != NULL)
+          ((Unk4a9310DisplayList *)scene->display_list)->flags |= 0x10;
+      }
       ((Unk4a6580Area *)ADataList)[area].player_item_types = 0;
       if (area_scene != NULL) {
         NuStrCpy(path, "levels\\");
@@ -2643,7 +2642,11 @@ static void LoadAreaData(bgprocinfo_s *) {
       (*(void **)&vehicle_scene) =
           NuGScnRead(&characterbuffer_ptr, characterbuffer_end,
                      "stuff\\vehicle_things.gsc");
-      Unk_MarkSceneBuild((nugscn_s *)(*(void **)&vehicle_scene));
+      {
+        nugscn_s *scene = (nugscn_s *)(*(void **)&vehicle_scene);
+        if (scene != NULL && scene->display_list != NULL)
+          ((Unk4a9310DisplayList *)scene->display_list)->flags |= 0x10;
+      }
     }
     if ((((Unk4a6580Area *)ADataList)[area].flags & 0x40) != 0 &&
         area != g_unk00aca34c) {
@@ -2651,7 +2654,11 @@ static void LoadAreaData(bgprocinfo_s *) {
       characterbuffer_ptr.addr = (characterbuffer_ptr.addr + 0x3f) & ~0x3f;
       (*(void **)&big_icon_scene) =
           NuGScnRead(&characterbuffer_ptr, characterbuffer_end, g_unk00963c98);
-      Unk_MarkSceneBuild((nugscn_s *)(*(void **)&big_icon_scene));
+      {
+        nugscn_s *scene = (nugscn_s *)(*(void **)&big_icon_scene);
+        if (scene != NULL && scene->display_list != NULL)
+          ((Unk4a9310DisplayList *)scene->display_list)->flags |= 0x10;
+      }
       NuMtlSetCurrentRenderPlane(plane);
     }
   }

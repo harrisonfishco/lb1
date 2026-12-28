@@ -3419,15 +3419,6 @@ extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
 struct StatusPacket64;
 void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha);
 
-static __forceinline f32 getFinishedStatusAlpha(STATUSPACKET_s *packet) {
-  if (packet->stage->type == 12 || packet->stage->type == 11 ||
-      packet->stage->type == 10)
-    return 0.0f;
-  if (packet->stage == 0)
-    return 0.0f;
-  return 1.0f;
-}
-
 // FUNCTION: LEGOBATMAN 0x004811a0
 void FUN_004811a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   f32 alpha;
@@ -3452,7 +3443,10 @@ void FUN_004811a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
       }
     }
   } else if (stage->shown != 0) {
-    alpha = getFinishedStatusAlpha(packet);
+    alpha = (packet->stage->type == 12 || packet->stage->type == 11 ||
+             packet->stage->type == 10)
+                ? 0.0f
+                : ((packet->stage == 0) ? 0.0f : 1.0f);
     i32 opacity = (i32)((f64)alpha * 128.0);
     FUN_0064fa60((StatusPacket64 *)packet, 1.0f, opacity);
   }
@@ -3525,14 +3519,6 @@ void BonusWin_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet,
   }
 }
 
-static inline f32 StatusFinishedAlpha(STATUSPACKET_s *packet) {
-  if (packet->stage->type == 12 || packet->stage->type == 11 ||
-      packet->stage->type == 10 || packet->stage == 0) {
-    return 0.0f;
-  }
-  return 1.0f;
-}
-
 // FUNCTION: LEGOBATMAN 0x00481630
 void BonusWin_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   if (current != 0) {
@@ -3556,7 +3542,10 @@ void BonusWin_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     FUN_004de370(STATSPOSY, g_unk00ad18a8.player_active[0],
                  g_unk00ad18a8.player_active[1], g_unk00ad12a4, g_unk00ab0878);
   } else if (stage->shown != 0) {
-    f32 alpha = StatusFinishedAlpha(packet);
+    f32 alpha = (packet->stage->type == 12 || packet->stage->type == 11 ||
+                 packet->stage->type == 10 || packet->stage == 0)
+                    ? 0.0f
+                    : 1.0f;
     if (packet->stage->type != 0x19) {
       FUN_004de370(STATSPOSY, g_unk00ad18a8.player_active[0],
                    g_unk00ad18a8.player_active[1], alpha, g_unk00ab0878);

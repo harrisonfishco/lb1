@@ -1323,11 +1323,6 @@ void Signal_MoveCode(char *world, GameObject_s *object_) {
   }
 }
 
-// Stands in for the unmatched callers (Move_JEDI and 0x004dabe0).
-void Unk_StandIn_004f2340(char *world, SignalObject *object) {
-  Signal_MoveCode(world, (GameObject_s *)object);
-}
-
 struct Unk004f2810Target {
   char pad0[0x90];
   f32 x;

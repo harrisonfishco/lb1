@@ -9619,15 +9619,11 @@ extern "C" i32 PcInputAlternateDeadzone(i32 port) {
   }
   return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e51];
 }
-static inline PC_INPUT_DEVICE *PcInputDevice(i32 port);
-
-static inline PC_INPUT_DEVICE *PcInputDevice(i32 port) {
-  return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
-}
 
 // FUNCTION: LEGOBATMAN 0x005225b0
 extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
-  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  PC_INPUT_DEVICE *device =
+      (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
   if ((u32)(port - 10) > 3) {
     device->deadzone = value;
   } else {
@@ -9637,7 +9633,8 @@ extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
 
 // FUNCTION: LEGOBATMAN 0x005225e0
 extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
-  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  PC_INPUT_DEVICE *device =
+      (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
   if ((u32)(port - 10) <= 3) {
     device->alternate_deadzone = value;
   } else {
@@ -10897,14 +10894,6 @@ void PcInput_EnableKeyboards(const i16 *keys, i32 count);
 f32 NuTimeGetFrameTime(void);
 i32 NuPadGetPort(i32 player);
 
-static inline i32 PcInput_OutputEnabled() {
-  return !(nu_keyboard_device_flags & 4) && g_unk0094d3a0;
-}
-
-static inline i32 PcInput_IsKeyboardPort(i32 port) {
-  return port >= 10 && port < 14;
-}
-
 // __restrict: the original tests nu_keyboard_device_flags before the *buttons
 // store, so it knew the store cannot reach that global.
 // FUNCTION: LEGOBATMAN 0x00523c30
@@ -10914,8 +10903,7 @@ i32 InputRemapClass::FUN_00523c30(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,
                                   i32 *flags) {
   pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)this;
   i32 valid = 0;
-  if (PcInput_IsKeyboardPort(port) &&
-      !runtime->devices[port].action_keys_active) {
+  if ((port >= 10 && port < 14) && !runtime->devices[port].action_keys_active) {
     return 0;
   }
   if (!runtime->keyboard_polled) {
@@ -10948,19 +10936,19 @@ i32 InputRemapClass::FUN_00523c30(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,
       runtime->ApplyMouseAxis(sample);
     }
     if (runtime->keyboard_ui_override && valid) {
-      if (PcInput_IsKeyboardPort(port)) {
+      if (port >= 10 && port < 14) {
         sample->buttons = 0;
       }
       int player = g_pcInputUnk009d02a9;
       i32 linked = NuPadGetPort(player);
-      if (port == linked || (linked == -1 && PcInput_IsKeyboardPort(port))) {
+      if (port == linked || (linked == -1 && (port >= 10 && port < 14))) {
         sample->buttons =
             ((Unk00521550Obj *)runtime)->Fn(port, sample->buttons);
       }
     }
   }
   *buttons = sample->buttons;
-  if (PcInput_OutputEnabled()) {
+  if (!(nu_keyboard_device_flags & 4) && g_unk0094d3a0) {
     *lx = sample->analog[0];
     *ly = sample->analog[1];
     *rx = sample->analog[2];

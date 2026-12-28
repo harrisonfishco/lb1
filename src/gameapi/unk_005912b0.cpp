@@ -9,7 +9,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nucore/nuthread.h"
 #include "../nu2api/numath/nuinline_fn_unk.h"
-#include "../nu2api/numath/vuvec_unk.h"
+#include "../nu2api/numath/nuvecclass_unk.h"
 #include "basething_unk.h"
 #include "emptystring_unk.h"
 #include "gameapi_types.h"
@@ -777,69 +777,69 @@ Unk590590::Unk590590() {}
 // Unreferenced axis vectors and identity matrix from a header's statics, one
 // set per source file.
 // GLOBAL: LEGOBATMAN 0x00a37530
-Unk00404420 g_unk00a37530(1.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a37530(1.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a37520
-Unk00404420 g_unk00a37520(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a37520(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a374b0
-Unk00404420 g_unk00a374b0(0.0f, 0.0f, 1.0f, 1.0f);
+VuVec g_unk00a374b0(0.0f, 0.0f, 1.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a37540
-Unk00404420 g_unk00a37540(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a37540(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a374d0
-Unk00404420 g_unk00a374d0(0.0f, -1.0f, 0.0f, 1.0f);
+VuVec g_unk00a374d0(0.0f, -1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a374c0
-Unk00404420 g_unk00a374c0(0.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a374c0(0.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a374e0
-Unk00404450 g_unk00a374e0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-                          0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+VuMtx g_unk00a374e0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93e90
-Unk00404420 g_unk00a93e90(1.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a93e90(1.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93e80
-Unk00404420 g_unk00a93e80(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93e80(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93e10
-Unk00404420 g_unk00a93e10(0.0f, 0.0f, 1.0f, 1.0f);
+VuVec g_unk00a93e10(0.0f, 0.0f, 1.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93ea0
-Unk00404420 g_unk00a93ea0(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93ea0(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93e30
-Unk00404420 g_unk00a93e30(0.0f, -1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93e30(0.0f, -1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93e20
-Unk00404420 g_unk00a93e20(0.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a93e20(0.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93e40
-Unk00404450 g_unk00a93e40(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-                          0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+VuMtx g_unk00a93e40(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
 // GLOBAL: LEGOBATMAN 0x00a375d8
 Unk590590 g_unk00a375d8;
 
 // GLOBAL: LEGOBATMAN 0x00a93f30
-Unk00404420 g_unk00a93f30(1.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a93f30(1.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93f20
-Unk00404420 g_unk00a93f20(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93f20(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93eb0
-Unk00404420 g_unk00a93eb0(0.0f, 0.0f, 1.0f, 1.0f);
+VuVec g_unk00a93eb0(0.0f, 0.0f, 1.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93f40
-Unk00404420 g_unk00a93f40(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93f40(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93ed0
-Unk00404420 g_unk00a93ed0(0.0f, -1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93ed0(0.0f, -1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93ec0
-Unk00404420 g_unk00a93ec0(0.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a93ec0(0.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93ee0
-Unk00404450 g_unk00a93ee0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-                          0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+VuMtx g_unk00a93ee0(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93fd0
-Unk00404420 g_unk00a93fd0(1.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a93fd0(1.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93fc0
-Unk00404420 g_unk00a93fc0(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93fc0(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93f50
-Unk00404420 g_unk00a93f50(0.0f, 0.0f, 1.0f, 1.0f);
+VuVec g_unk00a93f50(0.0f, 0.0f, 1.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93fe0
-Unk00404420 g_unk00a93fe0(0.0f, 1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93fe0(0.0f, 1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93f70
-Unk00404420 g_unk00a93f70(0.0f, -1.0f, 0.0f, 1.0f);
+VuVec g_unk00a93f70(0.0f, -1.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93f60
-Unk00404420 g_unk00a93f60(0.0f, 0.0f, 0.0f, 1.0f);
+VuVec g_unk00a93f60(0.0f, 0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGOBATMAN 0x00a93f80
-Unk00404450 g_unk00a93f80(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-                          0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+VuMtx g_unk00a93f80(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 #pragma optimize("", on)
 
 struct Unk005907f0Obj {

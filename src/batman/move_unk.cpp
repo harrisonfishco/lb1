@@ -1185,7 +1185,7 @@ static i16 NuASin(f32 sin);
 // JOBJ-END
 
 // FUNCTION: LEGOBATMAN 0x004b7cf0
-static i16 Jumping_AcosFromSin(f32 s) { return 0x4000 - NuASin(s); }
+static i16 NuACos(f32 cos);
 // FUNCTION: LEGOBATMAN 0x004b7d20
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004b7de0
@@ -1219,83 +1219,15 @@ static void NuMtxRotateZInline(f32 *m, i32 a);
 
 i16 DefinedLocators_FindIX(char *name);
 
-struct __declspec(align(16)) NUVEC4 {
-  f32 x, y, z, w;
-  NUVEC4() {}
-  NUVEC4(const nuvec_s &v);
-  f32 Length() const;
-  f32 Dot(const NUVEC4 &o) const;
-  NUVEC4 operator-(const NUVEC4 &o) const;
-  NUVEC4 operator*(f32 s) const;
-  void NormaliseXYZ();
-};
-
-extern NUVEC4 g_unk00942ed0;
-
-// NUVEC4's copy constructor, under the name batman/hub_unk.cpp gives it.
-struct Vec4Rot_492b00 {
-  f32 x, y, z, w;
-  Vec4Rot_492b00 *Rot(const Vec4Rot_492b00 *o);
-};
-
-// Header inlines (out-of-line copies: 0x00492b00, 0x004a3570, 0x004a35b0,
-// 0x004a35f0, 0x00492b50).
-inline Vec4Rot_492b00 *Vec4Rot_492b00::Rot(const Vec4Rot_492b00 *o) {
-  f32 a = o->y;
-  f32 b = o->z;
-  f32 c = o->w;
-  x = o->x;
-  y = a;
-  z = b;
-  w = c;
-  return this;
-}
-inline NUVEC4::NUVEC4(const nuvec_s &v) {
-  f32 vy = v.y;
-  f32 vz = v.z;
-  x = v.x;
-  y = vy;
-  z = vz;
-  w = 1.0f;
-}
-inline f32 NUVEC4::Length() const { return NuFsqrt(x * x + y * y + z * z); }
-inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
-  NUVEC4 out;
-  out.x = x - o.x;
-  out.y = y - o.y;
-  out.z = z - o.z;
-  return out;
-}
-
-inline void NUVEC4::NormaliseXYZ() { NuVec4NormInline(&x, &x); }
-
-// FUNCTION: LEGOBATMAN 0x004b8300
-NUVEC4 NUVEC4::operator*(f32 s) const {
-  NUVEC4 out;
-  out.x = x * s;
-  out.y = y * s;
-  out.z = z * s;
-  return out;
-}
-
-// FUNCTION: LEGOBATMAN 0x004b8340
-inline f32 NUVEC4::Dot(const NUVEC4 &o) const {
-  return o.y * y + o.x * x + o.z * z;
-}
+// SYNTHETIC: LEGOBATMAN 0x004b8300 VuVec::operator*
+// SYNTHETIC: LEGOBATMAN 0x004b8340 VuVec::Dot
 struct ThisRet {
   void *Self();
 };
 // FUNCTION: LEGOBATMAN 0x004b8370
 void *ThisRet::Self() { return this; }
 
-// FUNCTION: LEGOBATMAN 0x004b8380
-inline NUVEC4 operator*(f32 s, const NUVEC4 &v) {
-  NUVEC4 out;
-  out.x = v.x * s;
-  out.y = v.y * s;
-  out.z = v.z * s;
-  return out;
-}
+// SYNTHETIC: LEGOBATMAN 0x004b8380 operator*(float, struct VuVec const &)
 
 // FUNCTION: LEGOBATMAN 0x004b83c0
 static f32 InverseLerpFactor(f32 a, f32 b, f32 c) {
@@ -1847,11 +1779,6 @@ void FUN_004b8eb0(GameObject_s *go) {
   }
 }
 
-static inline f32 JumpFabs(f32 value) {
-  u32 bits = *(u32 *)&value & 0x7fffffff;
-  return *(f32 *)&bits;
-}
-
 // FUNCTION: LEGOBATMAN 0x004b92c0
 void Unk_004b92c0(void) {}
 
@@ -1887,7 +1814,7 @@ f32 FUN_004b92d0(JObj *object) {
     if (inner > 0.0f && outer > 0.0f) {
       dy = object->sock_midpoint.y - object->position.y;
       if (dy * dy >= inner * inner) {
-        ratio = (JumpFabs(dy) - inner) / (outer - inner);
+        ratio = (NuFabs(dy) - inner) / (outer - inner);
         object->target_velocity.y +=
             (dy * object->character_data->game_character->run_speed) * ratio;
         amount = ratio;
@@ -2355,31 +2282,6 @@ i32 FUN_00419f90(GameObject_s *object);
 struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object);
 i32 OutSideSplineArea(nuvec_s *position, nugspline_s *spline, nuvec_s *edge_end,
                       nuvec_s *edge_start, i32 inside);
-
-// Mac: class VuVec (16 bytes, 16-aligned), as far as it is used here.
-struct __declspec(align(16)) VuVec {
-  f32 x, y, z, w;
-  VuVec() {}
-  VuVec(const nuvec_s &v, f32 w) : x(v.x), y(v.y), z(v.z), w(w) {}
-  VuVec(f32 ax, f32 ay, f32 az) {
-    x = ax;
-    y = ay;
-    z = az;
-    w = 1.0f;
-  }
-  void Norm() {
-    NuVecNorm((nuvec_s *)this, (nuvec_s *)this);
-    w = 1.0f;
-  }
-  VuVec operator*(f32 s) const { return VuVec(x * s, y * s, z * s); }
-  VuVec &operator=(const VuVec &v) {
-    x = v.x;
-    y = v.y;
-    z = v.z;
-    w = v.w;
-    return *this;
-  }
-};
 
 #define VEHICLE_WORLD ((VehicleWorld *)WORLD)
 
@@ -2935,8 +2837,8 @@ void FUN_004ba1a0(GameObject_s *obj) {
         // its own without taking its address, so the stores and reloads of the
         // slot it shares are scheduled as in the original.
         __assume(cosine <= 1.0f);
-        VuVec direction(NuSinApprox(angle), 0.0f, cosine);
-        direction.Norm();
+        VuVec direction(NuSinApprox(angle), 0.0f, cosine, 1.0f);
+        direction.Normalise();
         object->target_velocity =
             *(nuvec_s *)&(direction * object->attached_tube->momentum_y);
         object->velocity_x =
@@ -3274,7 +3176,6 @@ void FUN_004bc680(GameObject_s *go) {
 void FUN_0062fd70(char *obj);
 void Torpedo_UpdateJobbies(struct GameObject_s *obj);
 void Tag_Check(GameObject_s *obj);
-static i16 Jumping_AcosFromSin(f32 s);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *out);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -3319,26 +3220,22 @@ i32 FUN_004bcae0(char *o) {
   Tag_Check((GameObject_s *)o);
   if (*(i32 *)(*(char **)(link + 0x50) + 0x14 + OF(i32, 0x1168) * 4) != 0) {
     if (OF(i32, 0x116c) > -1) {
-      NUVEC4 p0;
-      ((Vec4Rot_492b00 *)&p0)
-          ->Rot((Vec4Rot_492b00 *)(link + 0xbc8 + OF(i32, 0x1168) * 64));
-      NUVEC4 pos(*(nuvec_s *)(o + 0x5c));
-      NUVEC4 p1;
-      ((Vec4Rot_492b00 *)&p1)
-          ->Rot((Vec4Rot_492b00 *)(o + 0xbc8 + OF(i32, 0x116c) * 64));
+      VuVec p0(*(nuvec4_s *)(link + 0xbc8 + OF(i32, 0x1168) * 64));
+      VuVec pos(*(nuvec_s *)(o + 0x5c));
+      VuVec p1(*(nuvec4_s *)(o + 0xbc8 + OF(i32, 0x116c) * 64));
       p1.y = pos.y;
       p0.y = pos.y;
-      NUVEC4 grip = p1 - pos;
-      NUVEC4 dir = p0 - (pos - grip);
-      dir.NormaliseXYZ();
-      NUVEC4 offset = grip.Length() * dir;
-      NUVEC4 target = p0 - offset;
-      NUVEC4 unit = offset * (1.0f / offset.Length());
+      VuVec grip = p1 - pos;
+      VuVec dir = p0 - (pos - grip);
+      dir.Normalise();
+      VuVec offset = grip.Length() * dir;
+      VuVec target = p0 - offset;
+      VuVec unit = offset * (1.0f / offset.Length());
       i32 sign = -1;
       if (!(unit.x < 0.0f)) {
         sign = 1;
       }
-      i32 ang = Jumping_AcosFromSin(unit.Dot(g_unk00942ed0));
+      i32 ang = NuACos(unit.Dot(NuVec4ZAxis));
       *(nuvec_s *)(o + 0x5c) = *(nuvec_s *)&target;
       i32 w = ang * sign;
       OF(u16, 0x246) = (u16)w;
@@ -4392,35 +4289,18 @@ extern u32 g_unk009c61d4;
 // GLOBAL: LEGOBATMAN 0x00aca58c
 extern i32 g_unk00aca58c;
 
-static __forceinline Unk4bee60Obj *Unk4bee60FindById(i16 id) {
-  if ((JObj *)Player[0] != 0 && ((Unk4bee60Obj *)(JObj *)Player[0])->id == id) {
-    return (Unk4bee60Obj *)(JObj *)Player[0];
-  }
-  if (Player[1] != 0 && ((Unk4bee60Obj *)Player[1])->id == id) {
-    return (Unk4bee60Obj *)Player[1];
-  }
-  return 0;
-}
-
-static __forceinline Unk4bee60Obj *Unk4bee60FindByFlag(u32 mask) {
-  if ((JObj *)Player[0] != 0 &&
-      (((Unk4bee60Obj *)(JObj *)Player[0])->data->game_character->f148 &
-       mask)) {
-    return (Unk4bee60Obj *)(JObj *)Player[0];
-  }
-  if (Player[1] != 0 &&
-      (((Unk4bee60Obj *)Player[1])->data->game_character->f148 & mask)) {
-    return (Unk4bee60Obj *)Player[1];
-  }
-  return 0;
-}
-
 // FUNCTION: LEGOBATMAN 0x004bee60
 i32 Fire_UpdateHint(HINT_s *hint) {
   Unk4bee60Obj *p;
   switch (*(i16 *)hint) {
   case 0x1b6:
-    p = Unk4bee60FindById(id_MRFREEZE);
+    p = ((JObj *)Player[0] != 0 &&
+         ((Unk4bee60Obj *)(JObj *)Player[0])->id == id_MRFREEZE)
+            ? ((Unk4bee60Obj *)(JObj *)Player[0])
+            : ((Player[1] != 0 &&
+                ((Unk4bee60Obj *)Player[1])->id == id_MRFREEZE)
+                   ? ((Unk4bee60Obj *)Player[1])
+                   : 0);
     return p != 0 && p->p4->held != 0 && (p->flags_1fc & 0x80) &&
            p->p4->held->dead == 0;
   case 0x1b8: {
@@ -4441,7 +4321,15 @@ i32 Fire_UpdateHint(HINT_s *hint) {
     }
     break;
   case 0x1b2:
-    p = Unk4bee60FindByFlag(0x4000000);
+    p = ((JObj *)Player[0] != 0 &&
+         (((Unk4bee60Obj *)(JObj *)Player[0])->data->game_character->f148 &
+          0x4000000))
+            ? ((Unk4bee60Obj *)(JObj *)Player[0])
+            : ((Player[1] != 0 &&
+                (((Unk4bee60Obj *)Player[1])->data->game_character->f148 &
+                 0x4000000))
+                   ? ((Unk4bee60Obj *)Player[1])
+                   : 0);
     if (p != 0 && (p->flags_1fc & 0x80) && (g_unk009c61d4 & 1)) {
       g_unk009c61d4 &= ~1;
       return 1;
@@ -5467,8 +5355,6 @@ static void JumpStart(JumpObj *obj) {
   }
   obj->timer = 0.0f;
 }
-
-void Unk_JumpStartUser(JumpObj *obj) { JumpStart(obj); }
 
 struct FlagView {
   char pad0[0x9db];
@@ -7760,21 +7646,12 @@ struct Unk4c5300Obj {
 struct Cam00705500 *NuDynamicLightAlloc(void);
 
 static __inline void Unk4c5300_SetCone(Unk4c5300Fx *fx, f32 sin) {
-  fx->f38 = Jumping_AcosFromSin(sin) * 0.0054931640625;
+  fx->f38 = NuACos(sin) * 0.0054931640625;
   fx->f40 = 1.0f;
 }
 static __inline void Unk4c5300_SetRange(Unk4c5300Fx *fx) {
   fx->f30 = g_943444;
   fx->f34 = g_943440;
-}
-static __inline void Unk4c5300_SetPos(Unk4c5300Fx *fx, nuvec_s *pos) {
-  fx->pos10 = VuVec(*pos, 1.0f);
-}
-static __inline void Unk4c5300_SetColour(Unk4c5300Fx *fx, nuvec_s *colour) {
-  fx->v48 = *colour;
-}
-static __inline void Unk4c5300_SetDir(Unk4c5300Fx *fx, nuvec_s *dir) {
-  fx->dir20 = VuVec(*dir, 1.0f);
 }
 
 // FUNCTION: LEGOBATMAN 0x004c5300
@@ -7803,7 +7680,8 @@ static void FUN_004c5300(Unk4c5300Obj *obj) {
     } else if (s->a == 0.0f || s->b == 0.0f) {
       s->fx->b4 = 1;
     } else {
-      f32 t = s->a + s->b;
+      f32 t = s->a;
+      t += s->b;
       i32 k = ((char *)obj - (char *)Obj) / 0x1648 * (i + 1);
       f32 o = k * 0.666f;
       f32 r = NuFmod(GameTimer.time_elapsed + o, t);
@@ -7832,9 +7710,9 @@ static void FUN_004c5300(Unk4c5300Obj *obj) {
     }
     Unk4c5300_SetCone(s->fx, s->f10);
     Unk4c5300_SetRange(s->fx);
-    Unk4c5300_SetPos(s->fx, src);
-    Unk4c5300_SetColour(s->fx, &s->v);
-    Unk4c5300_SetDir(s->fx, &dir);
+    s->fx->pos10 = VuVec(*src);
+    s->fx->v48 = *(&s->v);
+    s->fx->dir20 = VuVec(dir);
     s->target = 0;
   }
 }
@@ -9654,10 +9532,6 @@ void DrawForceBackEffect(nuhspecial_s *special) {
 }
 static inline i32 ForceBack_Ignores(MoveObj *object);
 static void Unk004caa70Pick(Unk004caa70 *self, f32 x, i32 flag);
-// Keeps the register-convention Pick alive until its callers are ported.
-void MoveUnk4caa70Keep(Unk004caa70 *self, f32 x, i32 flag) {
-  Unk004caa70Pick(self, x, flag);
-}
 extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00936490
 extern u16 id_WATER_CANNON;
@@ -9973,11 +9847,6 @@ static void ForceGlowCode(MoveObj *object, i32 model) {
   object->glow.glow_radius =
       (f32)((f64)ForceGlowRadiusMultiplier * object->glow.glow_radius);
 }
-
-// Keeps the register-convention static alive until its in-TU caller is ported.
-void MoveForceGlowKeep(MoveObj *object, i32 model) {
-  ForceGlowCode(object, model);
-}
 struct nupad_s;
 struct Unk5e6150Obj;
 struct APIANIMPACKET;
@@ -9991,10 +9860,6 @@ void Hint_SetComplete(i32 id);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 static void ForceThrowCode(MoveObj *object, i32 pressed);
 
-void MoveForceThrowKeep(MoveObj *object, i32 pressed) {
-  ForceThrowCode(object, pressed);
-}
-
 // GLOBAL: LEGOBATMAN 0x0095f734
 extern u32 g_unk0095f734;
 void PlaySfx(char *name, nuvec_s *position);
@@ -10005,16 +9870,12 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 a);
 void PartRandomizeSeedsUnk(char *p);
 static void FireBountyHunterRocket(MoveObj *object);
-
-void MoveRocketKeep(MoveObj *object) { FireBountyHunterRocket(object); }
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               u16 flags, i32 probe, i32 context);
 void GameCam_HitJudder(void);
 static void ForcePushed_MoveCode(MoveObj *object);
-
-void MoveForcePushedKeep(MoveObj *object) { ForcePushed_MoveCode(object); }
 
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
@@ -10070,10 +9931,6 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 i32 FUN_0042f410(GameObject_s *o);
 i32 CannotKill(GameObject_s *obj);
 static void CommunicateCode(MoveObj *object, i32 pressed, i32 mode);
-
-void MoveCommunicateKeep(MoveObj *object, i32 pressed, i32 mode) {
-  CommunicateCode(object, pressed, mode);
-}
 void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary,
                            nuvec_s *secondary);
 // GLOBAL: LEGOBATMAN 0x0094176c
@@ -10220,10 +10077,6 @@ static void Unk_004cab90(MvAnim004cab90 *o) {
   o->s1302 = -1;
   o->f121c = 0.1f;
 }
-
-// Keeps the register-convention helper above alive until its callers are
-// matched.
-void Unk_UserOf_004cab90(MvAnim004cab90 *o) { Unk_004cab90(o); }
 
 // FUNCTION: LEGOBATMAN 0x004cadf0
 // from saga-pc legogame/move.cpp BobaRocket_Move
@@ -10530,13 +10383,6 @@ extern i32 FireBoltCreatureSmall;
 extern nuvec_s v001;
 static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
                      f32 delay_threshold);
-
-// Keeps the register-convention FireCode alive until Move_VEHICLE/Move_CANNON
-// are ported.
-void MoveFireKeep(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
-                  f32 delay_threshold) {
-  FireCode(object, pressed, held, fire_delay, delay_threshold);
-}
 
 // FUNCTION: LEGOBATMAN 0x004cb870
 static i32 FUN_004cb870(char *obj, char *other, i32 a, i32 b) {
@@ -11081,7 +10927,6 @@ static void FUN_004ccc30(char *o) {
 }
 
 void KeepWeaponOut(GameObject_s *object);
-void MoveBeastStartFallKeep(MoveObj *object) { BeastStartFallCode(object); }
 
 void PartStop_Flickerer(PART_s *part);
 
@@ -12926,23 +12771,6 @@ void FUN_004d0f60(GameObject_s *obj) {
 
 // ---- 0x004d1100
 
-struct __declspec(align(16)) Unk4d1100VuVec {
-  f32 x, y, z, w;
-  Unk4d1100VuVec(f32 ax, f32 ay, f32 az) {
-    x = ax;
-    y = ay;
-    z = az;
-    w = 1.0f;
-  }
-  void Norm() {
-    NuVecNorm((nuvec_s *)this, (nuvec_s *)this);
-    w = 1.0f;
-  }
-  Unk4d1100VuVec operator*(f32 s) const {
-    return Unk4d1100VuVec(x * s, y * s, z * s);
-  }
-};
-
 struct Unk4d1100GameChar {
   u8 pad00[0xac];
   f32 walk_speed;       // 0xac
@@ -13925,8 +13753,8 @@ void FUN_004d1100(Unk4d1100Obj *object) {
       f32 cosine;
       f32 *out = &cosine;
       *out = NuCosApprox(angle);
-      Unk4d1100VuVec direction(NuSinApprox(angle), 0.0f, cosine);
-      direction.Norm();
+      VuVec direction(NuSinApprox(angle), 0.0f, cosine, 1.0f);
+      direction.Normalise();
       object->target_velocity =
           *(nuvec_s *)&(direction * object->attached->tube.speed34);
     } else {
@@ -15567,10 +15395,6 @@ struct Unk004d6360Model {
 struct StreakObj;
 void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect);
 
-static __forceinline u32 PackColour(i32 r, i32 g, i32 b, i32 a) {
-  return (a << 24) | ((b & 0xff) << 16) | ((g & 0xff) << 8) | (r & 0xff);
-}
-
 // from saga-pc legogame/move.cpp GameObjectStuffAfterAnimation
 // FUNCTION: LEGOBATMAN 0x004d6360
 void FUN_004d6360(void) {
@@ -15645,7 +15469,8 @@ void FUN_004d6360(void) {
             OF(u32, 0x1fc) |= 0x200000;
             FUN_005d7a10(
                 points, StreakTimeFloatFromChar(GAMECHAR->streak_times[streak]),
-                PackColour(r, g, b, 0xff),
+                ((0xff << 24) | ((b & 0xff) << 16) | ((g & 0xff) << 8) |
+                 (r & 0xff)),
                 &((Unk5d7ee0Node **)(object + 0x117c))[streak * 2], 0, object);
           }
         }
@@ -15699,8 +15524,10 @@ void FUN_004d6360(void) {
           time = 0.25f;
           a = 0xff;
         }
-        FUN_005d7a10(points, time, PackColour(r, g, b, a),
-                     (Unk5d7ee0Node **)(object + 0x117c), 0, object);
+        FUN_005d7a10(
+            points, time,
+            ((a << 24) | ((b & 0xff) << 16) | ((g & 0xff) << 8) | (r & 0xff)),
+            (Unk5d7ee0Node **)(object + 0x117c), 0, object);
       }
     }
     if (OF(i8, 0x132a) != -1) {
@@ -16066,13 +15893,6 @@ int ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 
 #define VEH_DATA (*(char **)(OF(char *, 0x54) + 0x24))
 
-static inline i32 VehPlayerSfxBits(char *object) {
-  if ((OF(u8, 0x1fc) & 0x80) && (OF(u8, 0x24c) == 0 || OF(u8, 0x24c) == 1)) {
-    return 1 << OF(u8, 0x24c);
-  }
-  return 0;
-}
-
 #define VEH_JOINT ((VehJoint *)(object + 0x1470))
 
 // from saga-pc legogame/move.cpp
@@ -16191,7 +16011,11 @@ void Move_VEHICLE(GameObject_s *go) {
     i32 sfx = GCData_GetSfxId(OF(i16, 0x15b0));
     if (sfx != -1) {
       GameAudio_PlaySfxById(sfx, (nuvec_s *)(object + 0x80),
-                            VehPlayerSfxBits(object), 0);
+                            (((OF(u8, 0x1fc) & 0x80) &&
+                              (OF(u8, 0x24c) == 0 || OF(u8, 0x24c) == 1))
+                                 ? (1 << OF(u8, 0x24c))
+                                 : 0),
+                            0);
     }
   }
   if (((VehCharData *)(StreakClass *)GCDataList)[OF(i16, 0x15b0)].flags &

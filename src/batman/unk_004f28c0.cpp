@@ -428,8 +428,6 @@ static void FUN_004f3370(u32 index) {
 seek:
   SeekVec(&SOBJ->v28, &SOBJ->v28, &SOBJ->v1c, 1.0f);
 }
-
-void Unk_Caller_004f3370(u32 i) { FUN_004f3370(i); }
 #undef S
 #undef SOBJ
 

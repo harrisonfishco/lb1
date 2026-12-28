@@ -28,36 +28,11 @@ static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x004a3530
 static f32 NuVecMagInline(f32 *v);
 
-struct __declspec(align(16)) NUVEC4 {
-  f32 x, y, z, w;
+// SYNTHETIC: LEGOBATMAN 0x004a3570 VuVec::VuVec(struct nuvec_s const &)
 
-  NUVEC4() {}
-  NUVEC4(const nuvec_s &v);
-  f32 Length() const;
-  NUVEC4 operator-(const NUVEC4 &o) const;
-};
+// SYNTHETIC: LEGOBATMAN 0x004a35b0 VuVec::Length
 
-// FUNCTION: LEGOBATMAN 0x004a3570
-inline NUVEC4::NUVEC4(const nuvec_s &v) {
-  f32 vy = v.y;
-  f32 vz = v.z;
-  x = v.x;
-  y = vy;
-  z = vz;
-  w = 1.0f;
-}
-
-// FUNCTION: LEGOBATMAN 0x004a35b0
-inline f32 NUVEC4::Length() const { return NuFsqrt(x * x + y * y + z * z); }
-
-// FUNCTION: LEGOBATMAN 0x004a35f0
-inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
-  NUVEC4 out;
-  out.x = x - o.x;
-  out.y = y - o.y;
-  out.z = z - o.z;
-  return out;
-}
+// SYNTHETIC: LEGOBATMAN 0x004a35f0 VuVec::operator-
 
 #if 0
 #include "../gameapi/gameobject_unk.h"
@@ -576,13 +551,6 @@ extern f32 g_unk00965494;
 extern f32 FRAMETIME;
 extern void (*g_unk00ab08a0)(struct GameObject_s *obj);
 
-static inline void Tag_SwapFlags(u32 *a, u32 *b, u32 mask) {
-  u32 saved = *a & mask;
-  *a &= ~mask;
-  *a |= *b & mask;
-  *b = (*b & ~mask) | (saved & mask);
-}
-
 // FUNCTION: LEGOBATMAN 0x004a36c0
 i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
             i32 blend_camera, i32 unused) {
@@ -654,8 +622,14 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
     FUN_0040f450((GameObject_s *)source);
     FUN_0040f450((GameObject_s *)destination);
     mask = takeover != 0 ? 0x146fd : 0x46f8;
-    Tag_SwapFlags((u32 *)&source->flags1f8, (u32 *)&destination->flags1f8,
-                  mask);
+    {
+      u32 *a = (u32 *)&source->flags1f8;
+      u32 *b = (u32 *)&destination->flags1f8;
+      u32 saved = *a & mask;
+      *a &= ~mask;
+      *a |= *b & mask;
+      *b = (*b & ~mask) | (saved & mask);
+    }
     callback = source->tag_callback;
     source->tag_callback = destination->tag_callback;
     destination->tag_callback = callback;
@@ -1067,7 +1041,7 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a) {
       Locator004a40f0 *loc = (Locator004a40f0 *)AIPathFindLocator(
           ((World004a40f0 *)WORLD)->ai_sys, name);
       if (loc != NULL) {
-        NUVEC4 delta = NUVEC4(loc->pos) - NUVEC4(rider->pos);
+        VuVec delta = VuVec(loc->pos) - VuVec(rider->pos);
         f32 dist = delta.Length();
         if (best == NULL || best_dist > dist) {
           best_dist = dist;
